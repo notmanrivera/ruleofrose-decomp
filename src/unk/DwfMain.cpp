@@ -677,13 +677,13 @@ extern "C" int func_0015CF30(DwfMain *self)
     } else {
         targetId = 0;
     }
-    int r1 = func_00169BAC(sp0, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
+    int r1 = emyIsNearAhead(sp0, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
     if (D_007812C0.m_dog != 0) {
         targetId = D_007812C0.m_dog->m_oid;
     } else {
         targetId = 0;
     }
-    int r2 = func_00169BAC(sp0, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
+    int r2 = emyIsNearAhead(sp0, 3.1415926218032837f, mode, targetId, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 
@@ -1185,7 +1185,7 @@ extern "C" int func_0015DAA8(ObjStat *obj)
         float distance = dz < 0.0f ? dx - dz : dx + dz;
         float bz = bestDelta.z;
         if (distance < (bz < 0.0f ? bx - bz : bx + bz)) {
-            if (func_0016976C(&origin.x, &delta.x) != 0) {
+            if (emyHasPath(&origin.x, &delta.x) != 0) {
                 result = oid;
                 bestDelta.x = delta.x;
                 bestDelta.z = delta.z;
@@ -1257,7 +1257,7 @@ extern "C" int func_0015DD74(ACHRstat *stat)
         }
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
             fchrGetPos(*it, &position.x);
-            if (func_0016976C(&origin.x, &position.x) != 0) {
+            if (emyHasPath(&origin.x, &position.x) != 0) {
                 float dx = position.x - origin.x;
                 float dz = position.z - origin.z;
                 dx *= dx;
@@ -1406,7 +1406,7 @@ int DwfOutWalk::exec()
         }
         targetPos[1] = gamGetGroundYAt(&D_007812C0, basePos);
         int ok;
-        if (func_0016976C(basePos, targetPos) != 0) {
+        if (emyHasPath(basePos, targetPos) != 0) {
             emyOutGetPos(self, curPos);
             float dx = curPos[0] - targetPos[0];
             if ((dx < 0.0f ? -dx : dx) > 100.0f) {
@@ -1914,7 +1914,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
     case 2: {
         register float range PS2_REG("$f12") = self->m_range;
         register float angle PS2_REG("$f13") = 0.7853981405496597f;
-        if (func_00169BAC(range, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+        if (emyIsNearAhead(range, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             if (func_0015F744(self) != 0) {
                 self->m_step = 1;
             } else {
@@ -2062,7 +2062,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
         if ((float)DwfInRange(self->m_unk64, 5, 15) != 0.0f) {
             if (self->m_unk7C == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 12.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 12.0f) != 0) {
                     emyOutPlaySound(self, 5);
                     self->m_unk7C = 1;
                     self->m_hitCount++;
@@ -2079,7 +2079,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                 D_006E9840.getBwnState() != 0xA &&
                 D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 12.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, 12.0f) != 0) {
                     emyOutPlaySound(self, 5);
                     self->m_unk80 = 1;
                     damageHit(0xB, self->m_id, 0, 0, 0xD, self->m_targetOid, 0);
@@ -2125,7 +2125,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
     case 4: {
         register float dist PS2_REG("$f12") = 60.0f;
         register float angle PS2_REG("$f13") = 0.7853981405496597f;
-        if (func_00169BAC(dist, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+        if (emyIsNearAhead(dist, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             if (func_0015FEE8(self) != 0) {
                 self->m_step = 1;
             } else {
@@ -2148,7 +2148,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
         if (DwfAnimDone(&D_007812C0, self)) {
             register float dist PS2_REG("$f12") = 60.0f;
             register float angle PS2_REG("$f13") = 0.7853981405496597f;
-            if (func_00169BAC(dist, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+            if (emyIsNearAhead(dist, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 if (func_0015FEE8(self) != 0) {
                     self->m_step = 1;
                 } else {
@@ -2218,7 +2218,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
         self->m_unk50++;
         if (!DwfAnimDone(&D_007812C0, self)) {
             if (self->m_unk50 >= 17 && self->m_unk50 <= 23) {
-                if (func_00169BAC(D_002F1030[self->m_type], 0.6283185482025146f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
+                if (emyIsNearAhead(D_002F1030[self->m_type], 0.6283185482025146f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
                     if (scenePcMessage(D_006E9840.getScene(), 0x16, 0)) break;
                     if (D_007812C0.m_sysFlg & 0x2000) break;
                     if (!(D_007812C0.m_sysFlg & 4)) break;

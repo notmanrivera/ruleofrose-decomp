@@ -102,7 +102,7 @@ int TskEnemyMove::exec(int, int, void *)
     D_006E97D8[0] = temp_v1->m_pos.m_x;
     D_006E97D8[1] = temp_v1->m_pos.m_y;
     D_006E97D8[2] = temp_v1->m_pos.m_z;
-    func_0016A594(m_oid, stack.v);
+    gamGetBodyPos(m_oid, stack.v);
     if (func_00200988(this, stack.v) != 0) {
         func_00200D18(this, stack.v);
     }
@@ -278,7 +278,7 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
             }
         } else {
             if (mag < arg0->m_stopAngle) {
-                if (func_00169A98(arg1, arg0->m_work.m_targetPos, arg0->m_stopDist) != 0) {
+                if (isNearXZ(arg1, arg0->m_work.m_targetPos, arg0->m_stopDist) != 0) {
                     *arg0->m_work.m_donePtr = 1;
                 } else {
                     *arg0->m_work.m_donePtr = 0;
@@ -333,14 +333,14 @@ extern "C" int func_00201164(TskEnemyMove *arg0, float *arg1)
     float startRot;
 
     if (arg0->m_work.m_pathIdx < arg0->m_work.m_pathNum - 1) {
-        if (func_00169A98(arg1, arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx], 2.0f * arg0->m_selfRadius) != 0) {
+        if (isNearXZ(arg1, arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx], 2.0f * arg0->m_selfRadius) != 0) {
             arg0->m_work.m_pathIdx++;
         }
         if (arg0->m_work.m_pathIdx < arg0->m_work.m_pathNum - 1) {
             goto ret1;
         }
     }
-    if (func_00169A98(arg1, arg0->m_work.m_targetPos, arg0->m_stopDist) != 0) {
+    if (isNearXZ(arg1, arg0->m_work.m_targetPos, arg0->m_stopDist) != 0) {
         arg0->get_dest_and_start_rot(arg1, destRot, startRot);
         float absangle = ABS_F(wrap_angle(destRot - startRot));
         if (absangle > arg0->m_stopAngle) {
@@ -395,8 +395,8 @@ extern "C" void func_00201524(TskEnemyMove *arg0, float *arg1)
             break;
         }
         if (arg0->m_work.m_pathIdx == arg0->m_work.m_pathNum - 1) {
-            func_0016A594(arg0->m_oid, pos);
-            if (func_00169A98(arg1, arg0->m_work.m_targetPos, arg0->m_stopDist) != 0) {
+            gamGetBodyPos(arg0->m_oid, pos);
+            if (isNearXZ(arg1, arg0->m_work.m_targetPos, arg0->m_stopDist) != 0) {
                 arg0->get_dest_and_start_rot(pos, destRot, startRot);
                 float absangle = ABS_F(wrap_angle(destRot - startRot));
                 if (absangle < arg0->m_stopAngle) {
@@ -587,7 +587,7 @@ extern "C" int func_00202234(TskEnemyMove *arg0, float *arg1)
     int mot;
 
     if (gamFindHit(&D_007812C0, arg1, arg0->m_oid, 0, 0, info) != 0) {
-        func_0016A594(info[4], pos);
+        gamGetBodyPos(info[4], pos);
         yaw = atan2f(pos[0] - arg1[0], pos[2] - arg1[2]) - arg0->m_actor->getCurRotY();
         if (yaw < -3.14159265358979323846) {
             yaw += 2.0 * 3.14159265358979323846;
@@ -851,7 +851,7 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
     if (--arg0->m_sndTimer > 0) {
         return;
     }
-    if (func_00169A98(arg1, arg0->m_work.m_targetPos, 60.0f) != 0) {
+    if (isNearXZ(arg1, arg0->m_work.m_targetPos, 60.0f) != 0) {
         return;
     }
     arg0->m_sndTimer = func_0010423C(0x1E, 0x50);
@@ -882,7 +882,7 @@ extern "C" void func_0020313C(TskEnemyMove *arg0, unsigned int arg1, float *arg2
     float pos[4];
     unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
     if (arg1 != pcOid) {
-        func_0016A594(arg1, arg2);
+        gamGetBodyPos(arg1, arg2);
         return;
     }
     gamGetPos(&D_007812C0, arg1, arg2);
@@ -897,7 +897,7 @@ extern "C" void func_0020313C(TskEnemyMove *arg0, unsigned int arg1, float *arg2
         arg2[0] = pos[0];
         arg2[2] = pos[2];
     }
-    func_0016A594(arg0->m_oid, pos);
+    gamGetBodyPos(arg0->m_oid, pos);
     float dx = arg2[0] - pos[0];
     float dz = arg2[2] - pos[2];
     float dist = sqrtf(dx * dx + dz * dz) / arg0->m_work.m_walkSpeed;

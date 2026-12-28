@@ -266,7 +266,7 @@ extern "C" int func_0014B910(BdlMain *self)
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
-    return func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
+    return emyIsNearAhead(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
 }
 
 void BdlOutWalk::enter()
@@ -362,22 +362,22 @@ extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
             } while (n-- != 0);
             cand[0] += rx[1];
             cand[2] += rz[1];
-            if (func_0016976C(pSelfPos, cand) != 0) {
+            if (emyHasPath(pSelfPos, cand) != 0) {
                 BdlCopyVec4(out, cand);
                 return;
             }
             cand[0] = pos[0] - rx[1];
-            if (func_0016976C(pSelfPos, cand) != 0) {
+            if (emyHasPath(pSelfPos, cand) != 0) {
                 BdlCopyVec4(out, cand);
                 return;
             }
             cand[2] = pos[2] - rz[1];
-            if (func_0016976C(pSelfPos, cand) != 0) {
+            if (emyHasPath(pSelfPos, cand) != 0) {
                 BdlCopyVec4(out, cand);
                 return;
             }
             cand[0] = pos[0] + rx[1];
-            if (func_0016976C(pSelfPos, cand) != 0) {
+            if (emyHasPath(pSelfPos, cand) != 0) {
                 BdlCopyVec4(out, cand);
                 return;
             }
@@ -501,7 +501,7 @@ extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
     float half;
 
     emyOutGetPos(self, posA);
-    func_0016A7AC(posB);
+    gamGetDogBodyPos(posB);
     yaw = getCurRotY__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((ACHRstat *)self->m_objStat)->m_chrID]);
     ang = atan2f(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {

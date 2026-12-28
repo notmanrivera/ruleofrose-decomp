@@ -84,7 +84,7 @@ int TskEnemyTurn::exec(int, int, void *)
         *self->m_donePtr = 2;
         self->m_targetPos[0] = self->m_targetPos[1] = self->m_targetPos[2] = 0.0f;
     } else {
-        func_0016A594(self->m_oid, pos);
+        gamGetBodyPos(self->m_oid, pos);
         enemyTurnAimAhead(self, self->m_targetOid, self->m_targetPos);
         func_00203828(self, pos);
         func_00203684(self, pos);

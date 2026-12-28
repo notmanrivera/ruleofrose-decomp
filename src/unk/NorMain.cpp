@@ -302,13 +302,13 @@ extern "C" int func_00151328(NorMain *self)
     } else {
         oid = 0;
     }
-    r1 = func_00169BAC(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
+    r1 = emyIsNearAhead(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
     if (D_007812C0.m_dog != 0) {
         oid = D_007812C0.m_dog->m_oid;
     } else {
         oid = 0;
     }
-    r2 = func_00169BAC(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
+    r2 = emyIsNearAhead(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 

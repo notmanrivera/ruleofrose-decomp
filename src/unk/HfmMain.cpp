@@ -780,7 +780,7 @@ extern "C" int func_00145788(HfmMain *self)
     if (D_007A3350 != 0) {
         v = D_007A3350->m_oid;
     }
-    return func_00169BAC(f, 3.14159265f, 1, v, (ACHRstat *)self->m_objStat);
+    return emyIsNearAhead(f, 3.14159265f, 1, v, (ACHRstat *)self->m_objStat);
 }
 
 extern "C" int HfmMain__vfunc_07(void)
@@ -845,7 +845,7 @@ int HfmOutWalk::exec()
                 if (D_007A3350 != 0) {
                     v = D_007A3350->m_oid;
                 }
-                if (func_00169BAC(114.9999924f, 6.283185124397278f, 0, v, (ACHRstat *)self->m_objStat) == 0) {
+                if (emyIsNearAhead(114.9999924f, 6.283185124397278f, 0, v, (ACHRstat *)self->m_objStat) == 0) {
                     emyOutMoveToPos(self, sp, 0.0f);
                     self->setStep(1);
                     break;
@@ -909,22 +909,22 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
         } while (n-- != 0);
         cand[0] += rx[1];
         cand[2] += rz[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             HfmCopyVec4(out, cand);
             return;
         }
         cand[0] = pos[0] - rx[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             HfmCopyVec4(out, cand);
             return;
         }
         cand[2] = pos[2] - rz[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             HfmCopyVec4(out, cand);
             return;
         }
         cand[0] = pos[0] + rx[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             HfmCopyVec4(out, cand);
             return;
         }
@@ -1046,7 +1046,7 @@ int HfmOutSlap::exec()
             if (self->m_unk5C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
                 self->m_unk5C = 1;
                 unsigned int pcOid = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, self->m_unk58) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, self->m_unk58) != 0) {
                     int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, dmg, pcOid, 0);
@@ -1055,7 +1055,7 @@ int HfmOutSlap::exec()
             if (self->m_unk60 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk60 = 1;
                 unsigned int dogOid = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 1, dogOid, self->m_unk58) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, self->m_unk58) != 0) {
                     int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, dmg, dogOid, 0);
@@ -1072,7 +1072,7 @@ int HfmOutSlap::exec()
     }
     case 2:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            if (func_00169BAC(91.99999237060547f, 1.0471974611282349f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0 &&
+            if (emyIsNearAhead(91.99999237060547f, 1.0471974611282349f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0 &&
                 func_0010423C(0, 0x63) < 0x32) {
                 self->m_unk38++;
                 if (self->m_unk40 == 0x15) {
@@ -1254,22 +1254,22 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
         } while (n-- != 0);
         cand[0] += rx[1];
         cand[2] += rz[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             HfmWalk2CopyVec4(out, cand);
             return;
         }
         cand[0] = pos[0] - rx[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             HfmWalk2CopyVec4(out, cand);
             return;
         }
         cand[2] = pos[2] - rz[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             HfmWalk2CopyVec4(out, cand);
             return;
         }
         cand[0] = pos[0] + rx[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             HfmWalk2CopyVec4(out, cand);
             return;
         }
@@ -1504,7 +1504,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 self->m_unk7C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
-                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 90.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 90.0f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x26, targetPc, 0);
                 }
@@ -1513,7 +1513,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 self->m_unk80 = 1;
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int targetDog = dogOid;
-                if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 90.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, 90.0f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x26, targetDog, 0);
                 }
@@ -1561,7 +1561,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 self->m_unk7C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
-                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 85.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 85.0f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x27, targetPc, 0);
                 }
@@ -1569,7 +1569,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
             if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk80 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 85.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 85.0f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x27, targetDog, 0);
                 }
@@ -1635,7 +1635,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                 self->m_unk7C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
-                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 105.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 105.0f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x28, targetPc, 0);
                 }
@@ -1643,7 +1643,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
             if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk80 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 105.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 105.0f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x28, targetDog, 0);
                 }
@@ -1780,7 +1780,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
         if ((float)HfmInRange(self->m_unk48, 0x1B, 0x20) == 0.0f) {
             return;
         }
-        if (func_00169BAC(60.0f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
+        if (emyIsNearAhead(60.0f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
             return;
         }
         MagScene *scene = (MagScene *)(D_006E9840.getScene());
@@ -2095,7 +2095,7 @@ extern "C" void func_00148620(HfmOutRide *self)
 
     if (HfmAnimDone(self, &D_007812C0) == 0) {
         if ((float)HfmInRange(self->m_unk48, 0xF, 0x13) != 0.0f &&
-            func_00169BAC(90.4999924f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+            emyIsNearAhead(90.4999924f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             MagScene *scene = (MagScene *)(D_006E9840.getScene());
             if (!(bool)scenePcMessage(scene, 0x16, 0) && !D_007812C0.chkSysFlg(0x2000)) {
                 if (D_007812C0.chkSysFlg(4)) {
@@ -2404,7 +2404,7 @@ int HfmOutCounter::exec()
                 self->m_unk3C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
                 unsigned int targetPc = pcOid;
-                if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 126.4999924f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 126.4999924f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x2C, targetPc, 0);
                 }
@@ -2412,7 +2412,7 @@ int HfmOutCounter::exec()
             if (self->m_unk40 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk40 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 126.4999924f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 126.4999924f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x2C, targetDog, 0);
                 }

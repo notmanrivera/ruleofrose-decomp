@@ -98,7 +98,7 @@ int DwfOutFort::exec()
         self->m_unk3C++;
         if (DwfFortAnimDone(&D_007812C0, self) == 0) {
             if (self->m_unk3C >= 0x11 && self->m_unk3C <= 0x17) {
-                if (func_00169BAC(D_002F1148[self->m_unk38], 0.5235987901687622f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
+                if (emyIsNearAhead(D_002F1148[self->m_unk38], 0.5235987901687622f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
                     break;
                 }
                 if (scenePcMessage(D_006E9840.getScene(), 0x16, 0) != 0) {
@@ -224,7 +224,7 @@ void DwfOutFort::exit()
 
 extern "C" int func_00161AAC(DwfOutFort *self)
 {
-    if (func_00169BAC(D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+    if (emyIsNearAhead(D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
         emyOutPlaySound(self, 0xB);
         emyOutPlayByKind(self, 0x48, 0);
         self->m_unk3C = 0;
@@ -382,9 +382,9 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
     float tgt[4];
     float unused[4];            // the frame has room for one more vector
     emyOutGetPos(self, pos);
-    func_0016A6B4(tgt);
+    gamGetPcBodyPos(tgt);
     float range = func_00161DA8(self);
-    if (func_00169BAC(range, 3.1415926f, 0, DwfPlayerOid(&D_007812C0), (ACHRstat *)self->m_objStat) != 0) {
+    if (emyIsNearAhead(range, 3.1415926f, 0, DwfPlayerOid(&D_007812C0), (ACHRstat *)self->m_objStat) != 0) {
         int i = 0;
         self->m_unk40 = 0;
     loop:
@@ -398,7 +398,7 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
         self->m_unk3C = D_002F11B8[i];
         emyOutPlayByKind(self, self->m_unk3C, 0);
         self->m_step = 2;
-    } else if (func_00169A98(pos, tgt, range + 200.0f) == 0) {
+    } else if (isNearXZ(pos, tgt, range + 200.0f) == 0) {
         emyOutMoveTo(self, DwfPlayerOid(&D_007812C0), 10.0f);
         self->m_step = 1;
     } else {

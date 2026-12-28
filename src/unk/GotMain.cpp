@@ -480,13 +480,13 @@ extern "C" int func_00158F2C(GotMain *self)
     } else {
         oid = 0;
     }
-    r1 = func_00169BAC(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    r1 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     if (D_007812C0.m_dog != 0) {
         oid = D_007812C0.m_dog->m_oid;
     } else {
         oid = 0;
     }
-    r2 = func_00169BAC(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    r2 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 
@@ -681,7 +681,7 @@ extern "C" int func_00159800(ACHRstat *arg0)
         float d = (dz < 0.0f) ? (dx - dz) : (dx + dz);
         float bz = bestDelta[2];
         if (d < ((bz < 0.0f) ? (bx - bz) : (bx + bz))) {
-            if (func_0016976C(selfPos, pos) != 0) {
+            if (emyHasPath(selfPos, pos) != 0) {
                 result = oid;
                 bestDelta[0] = pos[0];
                 bestDelta[2] = pos[2];
@@ -753,7 +753,7 @@ extern "C" int func_00159AF8(ACHRstat *stat)
         }
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
             fchrGetPos(*it, &position.x);
-            if (func_0016976C(&origin.x, &position.x) != 0) {
+            if (emyHasPath(&origin.x, &position.x) != 0) {
                 float dx = position.x - origin.x;
                 float dz = position.z - origin.z;
                 dx *= dx;

@@ -459,7 +459,7 @@ extern "C" int func_0014E38C(ClrMain *self)
     if (D_007A3350 != 0) {
         var_a1 = D_007A3350->m_oid;
     }
-    return func_00169BAC(0.0f, 2.356194317340851f, 1, var_a1, (ACHRstat *)self->m_objStat);
+    return emyIsNearAhead(0.0f, 2.356194317340851f, 1, var_a1, (ACHRstat *)self->m_objStat);
 }
 
 extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration, int kind, float radius)
@@ -526,11 +526,11 @@ extern "C" int clrStepDmgList(ClrMain *self)
                 } else {
                     self->m_dmgList[i].m_duration--;
                 }
-                if (func_0016A424(&self->m_dmgList[i].m_pos, 1, pcOid, self->m_dmgList[i].m_radius) == 1) {
+                if (emyPointsHit(&self->m_dmgList[i].m_pos, 1, pcOid, self->m_dmgList[i].m_radius) == 1) {
                     ret = 1;
                     self->m_dmgList[i].m_active = 0;
                 }
-                if (func_0016A424(&self->m_dmgList[i].m_pos, 1, dogOid, self->m_dmgList[i].m_radius) == 1) {
+                if (emyPointsHit(&self->m_dmgList[i].m_pos, 1, dogOid, self->m_dmgList[i].m_radius) == 1) {
                     ret = 2;
                     self->m_dmgList[i].m_active = 0;
                 }
@@ -1368,7 +1368,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
 
     actor = (char *)&D_006FE6A0[gamGetChrID(&D_007812C0, self->m_id)];
     emyOutGetPos(self, selfPos);
-    func_0016A6B4(targetPos);
+    gamGetPcBodyPos(targetPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
     yaw -= getCurRotY__8DogActor(actor);
     if ((double)yaw < -3.14159265358979323846) {
@@ -1413,7 +1413,7 @@ extern "C" int func_00150804(ClrOutAtk *self, unsigned int target)
         ClrGetBonePos(self->m_id, "nodel_p_arm_l", pos2);
     }
 
-    return func_00169B0C(pos2, pos1, radius) != 0;
+    return isNearXZHeight(pos2, pos1, radius) != 0;
 }
 
 extern "C" int func_00150A1C(ClrOutAtk *self, int)

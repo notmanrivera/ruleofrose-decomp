@@ -416,7 +416,7 @@ extern "C" int func_00154584(GrgMain *self)
         if (self->m_unk238 == 1) {
             achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
             obj = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
-            if (func_00169BAC(dist, 3.1415926218032837f, 1, obj, (ACHRstat *)self->m_objStat) != 0) {
+            if (emyIsNearAhead(dist, 3.1415926218032837f, 1, obj, (ACHRstat *)self->m_objStat) != 0) {
                 self->m_unk234 = 0;
                 return 1;
             }
@@ -441,9 +441,9 @@ extern "C" int func_00154668(GrgMain *self)
     }
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj0 = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
-    r0 = func_00169BAC(dist, 3.1415926218032837f, 1, obj0, (ACHRstat *)self->m_objStat);
+    r0 = emyIsNearAhead(dist, 3.1415926218032837f, 1, obj0, (ACHRstat *)self->m_objStat);
     obj1 = (D_007812C0.getDogPtr() != 0) ? D_007812C0.getDogPtr()->getOID() : 0;
-    r1 = func_00169BAC(dist, 3.1415926218032837f, 1, obj1, (ACHRstat *)self->m_objStat);
+    r1 = emyIsNearAhead(dist, 3.1415926218032837f, 1, obj1, (ACHRstat *)self->m_objStat);
     return (r0 != 0) | (r1 != 0);
 }
 
@@ -499,7 +499,7 @@ int GrgOutCatch::exec()
             } else {
                 anim = 0xD;
             }
-            if (func_00169BAC(50.0f, 0.7853981405496597f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+            if (emyIsNearAhead(50.0f, 0.7853981405496597f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 emyPlayMotion(self, anim, 0);
                 ret = 9;
                 self->m_step = 1;
@@ -866,7 +866,7 @@ extern "C" int func_00155648(GrgOutWalk *self)
     target[2] = D_002F01D0[(unsigned short)self->m_unk3A][r][2];
     target[3] = D_002F01D0[(unsigned short)self->m_unk3A][r][3];
     objGetPos((ObjStat *)self->m_objStat, pos);
-    if (func_0016976C(target, pos) == 0) {
+    if (emyHasPath(target, pos) == 0) {
         return 0;
     }
     ACHRstat *obj = (ACHRstat *)self->m_objStat;

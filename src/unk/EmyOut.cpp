@@ -278,10 +278,10 @@ extern "C" int emyCheckStare(EmyMain *self)
         return 0;
     }
     if (func_00144244() != 0) {
-        func_0016A7AC(targetPos);
+        gamGetDogBodyPos(targetPos);
         emyGetPos(self, selfPos);
         self->m_stareDelay--;
-        if (self->m_stareDelay < 0 && func_00169A98(selfPos, targetPos, 300.0f) != 0) {
+        if (self->m_stareDelay < 0 && isNearXZ(selfPos, targetPos, 300.0f) != 0) {
             float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
             targetRot[1] = D_006FE6A0[D_007A3354->m_chrID].getCurRotY();
             float diff = yaw - targetRot[1];
@@ -314,7 +314,7 @@ extern "C" int emyIsPcAimingAhead(EmyMain *self)
     }
     MagSystem *sys = &D_006E9840;
     if ((unsigned int)(sys->getPcState() - 6) < 3U) {
-        func_0016A6B4(targetPos);
+        gamGetPcBodyPos(targetPos);
         emyGetPos(self, selfPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
                      sys->m_scene.m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
@@ -345,7 +345,7 @@ extern "C" int func_00165D7C(EmyMain *self)
     MagSystem *sys = &D_006E9840;
     if (sys->getPcState() == 7) {
         emyGetPos(self, selfPos);
-        func_0016A6B4(targetPos);
+        gamGetPcBodyPos(targetPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
                      sys->m_scene.m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
         if (ABS_F(wrap_angle(diff)) > 0.0) {
@@ -363,15 +363,15 @@ extern "C" int emyIsNearPc(EmyMain *self)
     } stack;
 
     emyGetPos(self, (float *)&stack);
-    func_0016A6B4(&stack.sp10);
-    return func_00169A98((const float *)&stack, &stack.sp10, 60.0f);
+    gamGetPcBodyPos(&stack.sp10);
+    return isNearXZ((const float *)&stack, &stack.sp10, 60.0f);
 }
 
 int EmyMain::isPlayerOrDogNear()
 {
     int pcOid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    int r1 = func_00169BAC(60.0f, 6.2831853f, 0, pcOid, (ACHRstat *)m_objStat);
-    int r2 = func_00169BAC(60.0f, 6.2831853f, 0, D_007812C0.m_dog->m_oid, (ACHRstat *)m_objStat);
+    int r1 = emyIsNearAhead(60.0f, 6.2831853f, 0, pcOid, (ACHRstat *)m_objStat);
+    int r2 = emyIsNearAhead(60.0f, 6.2831853f, 0, D_007812C0.m_dog->m_oid, (ACHRstat *)m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 

@@ -33,14 +33,14 @@ extern "C" int attackBody(TskEnemyAct *arg0)
             int hit = 0;
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
             if (D_006E9840.getPcState() != 9 &&
-                func_00169F94(arg0->m_oid, 1U, pcOid, arg0->m_unk40) != 0) {
+                emyWeaponHits(arg0->m_oid, 1U, pcOid, arg0->m_unk40) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
             if (D_006E9840.getBwnState() != 0xA &&
                 D_006E9840.getBwnState() != 0xD &&
-                func_00169F94(arg0->m_oid, 1U, dogOid, arg0->m_unk40) != 0) {
+                emyWeaponHits(arg0->m_oid, 1U, dogOid, arg0->m_unk40) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
             }
@@ -96,14 +96,14 @@ extern "C" int attackWeapon(TskEnemyAct *arg0)
             unqGetValue(D_007812C0.getUnqMan(), uid, 0x30, &range);
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
             if (D_006E9840.getPcState() != 9 &&
-                func_00169F94(wepOid, hitType, pcOid, range) != 0) {
+                emyWeaponHits(wepOid, hitType, pcOid, range) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
             if (D_006E9840.getBwnState() != 0xA &&
                 D_006E9840.getBwnState() != 0xD &&
-                func_00169F94(wepOid, hitType, dogOid, range) != 0) {
+                emyWeaponHits(wepOid, hitType, dogOid, range) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
             }
@@ -953,14 +953,14 @@ extern "C" int attackWeapon2(TskEnemyAct *arg0)
             unqGetValue(D_007812C0.getUnqMan(), uid, 0x30, &range);
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
             if (D_006E9840.getPcState() != 9 &&
-                func_00169F94(wepOid, hitType, pcOid, range) != 0) {
+                emyWeaponHits(wepOid, hitType, pcOid, range) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
             if (D_006E9840.getBwnState() != 0xA &&
                 D_006E9840.getBwnState() != 0xD &&
-                func_00169F94(wepOid, hitType, dogOid, range) != 0) {
+                emyWeaponHits(wepOid, hitType, dogOid, range) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
             }

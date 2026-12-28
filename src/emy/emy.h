@@ -259,18 +259,18 @@ extern "C" int emyTickVoice(EmyOut *theOut, int theWaitMin, int theWaitMax, int 
 extern "C" int emyOutPlaySound(EmyOut *theOut, int theVoice);
 extern "C" int brainTake(EmyBrain *theBrain, int theInput);
 extern "C" int brainPeek(EmyBrain *theBrain, int theInput);
-extern "C" int func_0016976C(const float *thePos1, const float *thePos2);
+extern "C" int emyHasPath(const float *thePos1, const float *thePos2);
 extern "C" int emyHoldItem(unsigned int theOid, unsigned int theObjOid);
-extern "C" void func_00169A68(float *theA, float *theB);
-extern "C" int func_00169A98(const float *thePos1, const float *thePos2, float theDist);
-extern "C" int func_00169B0C(const float *thePos1, const float *thePos2, float theDist);
-extern "C" int func_00169BAC(float theDist, float theAngle, int theCheckAngle, unsigned int theOid, ACHRstat *theStat);
-extern "C" int func_00169F94(unsigned int theOid, int theNum, unsigned int theTargetOid, float theDist);
-extern "C" int func_0016A1DC(unsigned int theOid, int theNum, unsigned int theTargetOid, float theDist);
-extern "C" int func_0016A424(float (*thePoints)[3], int theNum, unsigned int theTargetOid, float theDist);
-extern "C" void func_0016A594(unsigned int theOid, float *theOut);
-extern "C" void func_0016A6B4(float *theOut);
-extern "C" void func_0016A7AC(float *theOut);
+extern "C" void emyDistance(float *theA, float *theB);
+extern "C" int isNearXZ(const float *thePos1, const float *thePos2, float theDist);
+extern "C" int isNearXZHeight(const float *thePos1, const float *thePos2, float theDist);
+extern "C" int emyIsNearAhead(float theDist, float theAngle, int theCheckAngle, unsigned int theOid, ACHRstat *theStat);
+extern "C" int emyWeaponHits(unsigned int theOid, int theNum, unsigned int theTargetOid, float theDist);
+extern "C" int emyWeaponHitsXZ(unsigned int theOid, int theNum, unsigned int theTargetOid, float theDist);
+extern "C" int emyPointsHit(float (*thePoints)[3], int theNum, unsigned int theTargetOid, float theDist);
+extern "C" void gamGetBodyPos(unsigned int theOid, float *theOut);
+extern "C" void gamGetPcBodyPos(float *theOut);
+extern "C" void gamGetDogBodyPos(float *theOut);
 
 // EmyOut helpers defined in unk/00166AD0.cpp (which reads the object
 // through its own EmyOutView).

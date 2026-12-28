@@ -1632,7 +1632,7 @@ stopVoice__6EmyOut = 0x0016947C; // type:func
 // setVoiceWait__6EmyOuti: sets +0x30, the wait the ctor and stopVoice roll
 setVoiceWait__6EmyOuti = 0x001694C4; // type:func
 // unk/EmyOut.cpp, EmyMain (helpers the *Main state machines and EmyOut states call).
-// isPlayerOrDogNear__7EmyMain: func_00169BAC range test (60, full circle) vs PC oid and dog oid, OR of both
+// isPlayerOrDogNear__7EmyMain: emyIsNearAhead range test (60, full circle) vs PC oid and dog oid, OR of both
 isPlayerOrDogNear__7EmyMain = 0x00166048; // type:func
 // isHpBelowQuarter__7EmyMain: ObjStat hp < (ushort)+0x1D8 (max HP) >> 2
 isHpBelowQuarter__7EmyMain = 0x00166108; // type:func
@@ -1734,7 +1734,7 @@ effRand__Fv = 0x0016AD94; // type:func
 // effApplyAmbient__FPf: multiplies an RGB(A) by DogLightPool ambient 0's color
 effApplyAmbient__FPf = 0x0016AF20; // type:func
 // unk/Eff0.cpp (enemy code just before Eff0), free function.
-// emyPlaySound__FUii: gets the oid's position (func_0016A594), looks up the sound id for (oid, index) in EmyManager (emyManGetSound) and plays it there (GamSnd gamSndPlaySeAt); returns the handle; TskEnemyMove/TskEnemyTurn/001FD424 call it with (m_oid, index)
+// emyPlaySound__FUii: gets the oid's position (gamGetBodyPos), looks up the sound id for (oid, index) in EmyManager (emyManGetSound) and plays it there (GamSnd gamSndPlaySeAt); returns the handle; TskEnemyMove/TskEnemyTurn/001FD424 call it with (m_oid, index)
 emyPlaySound__FUii = 0x0016A8A4; // type:func
 // unk/EffBreath2Prim.cpp, effect math helpers (free functions).
 // effVecLength3__FPCf: sqrtf(x*x + y*y + z*z)
@@ -4196,3 +4196,15 @@ emyOutDropWeapon = 0x0016913C; // type:func
 emyOutPlaySound = 0x001694CC; // type:func
 brainTake = 0x0016968C; // type:func
 brainPeek = 0x001696FC; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Places and reach of the enemies.
+emyHasPath = 0x0016976C; // type:func
+emyDistance = 0x00169A68; // type:func
+isNearXZ = 0x00169A98; // type:func
+isNearXZHeight = 0x00169B0C; // type:func
+emyIsNearAhead = 0x00169BAC; // type:func
+emyWeaponHits = 0x00169F94; // type:func
+emyWeaponHitsXZ = 0x0016A1DC; // type:func
+emyPointsHit = 0x0016A424; // type:func
+gamGetBodyPos = 0x0016A594; // type:func
+gamGetPcBodyPos = 0x0016A6B4; // type:func
+gamGetDogBodyPos = 0x0016A7AC; // type:func

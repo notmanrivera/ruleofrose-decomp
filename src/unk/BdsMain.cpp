@@ -325,7 +325,7 @@ extern "C" int func_0014A268(BdsMain *self)
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
-    return func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
+    return emyIsNearAhead(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
 }
 
 void BdsOutWalk::enter()
@@ -421,22 +421,22 @@ extern "C" void func_0014A450(BdsOutWalk *self, float *out)
         } while (n-- != 0);
         cand[0] += rx[1];
         cand[2] += rz[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             BdsCopyVec4(out, cand);
             return;
         }
         cand[0] = pos[0] - rx[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             BdsCopyVec4(out, cand);
             return;
         }
         cand[2] = pos[2] - rz[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             BdsCopyVec4(out, cand);
             return;
         }
         cand[0] = pos[0] + rx[1];
-        if (func_0016976C(pSelfPos, cand) != 0) {
+        if (emyHasPath(pSelfPos, cand) != 0) {
             BdsCopyVec4(out, cand);
             return;
         }
@@ -553,7 +553,7 @@ extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
     float half;
 
     emyOutGetPos(self, posA);
-    func_0016A7AC(posB);
+    gamGetDogBodyPos(posB);
     yaw = getCurRotY__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((ACHRstat *)self->m_objStat)->m_chrID]);
     ang = atan2f(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
@@ -629,7 +629,7 @@ int BdsOutAtk::exec()
     BdsOutAtk *self = this;
     switch (self->m_step) {
     case 0:
-        if (func_00169BAC(150.0f, 1.0471974909305573f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+        if (emyIsNearAhead(150.0f, 1.0471974909305573f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             self->m_owner->m_moveTask->stop();
             int anim;
             if (func_0010423C(0, 0x63) < 0x42) {
@@ -649,7 +649,7 @@ int BdsOutAtk::exec()
             if (self->m_unk3C == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
-                if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_unk3C = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
                     emyOutPlaySound(self, 1);
@@ -658,7 +658,7 @@ int BdsOutAtk::exec()
             if (self->m_unk40 == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int target = dogOid;
-                if (func_00169F94((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
                     self->m_unk40 = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
                     emyOutPlaySound(self, 1);
@@ -677,7 +677,7 @@ int BdsOutAtk::exec()
             if (self->m_unk3C == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
-                if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_unk3C = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
                     emyOutPlaySound(self, 1);
@@ -685,7 +685,7 @@ int BdsOutAtk::exec()
             }
             if (self->m_unk40 == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
                     self->m_unk40 = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
                     emyOutPlaySound(self, 1);

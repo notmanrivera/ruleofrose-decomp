@@ -89,7 +89,7 @@ int DwfOutAtkFar::exec()
             register float dist PS2_REG("$f12") = 150.0f;
             register int mode PS2_REG("$4") = 1;
             register float angle PS2_REG("$f13") = 0.39269906282424927f;
-            if (func_00169BAC(dist, angle, mode, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+            if (emyIsNearAhead(dist, angle, mode, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 func_00160998(self, &ret);
             } else if (DwfAnimDone(&D_007812C0, self)) {
                 if (self->m_unk3C >= 3 || func_0010423C(0, 0x63) >= 0x28) {

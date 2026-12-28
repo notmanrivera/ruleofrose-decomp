@@ -512,9 +512,9 @@ extern "C" int func_0015AD18(PigMain *self)
         mode = 0;
     }
     int pcOid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    int r1 = func_00169BAC(dist, 3.1415926218032837f, mode, pcOid, (ACHRstat *)self->m_objStat);
+    int r1 = emyIsNearAhead(dist, 3.1415926218032837f, mode, pcOid, (ACHRstat *)self->m_objStat);
     int dogOid = D_007812C0.m_dog ? D_007812C0.m_dog->m_oid : 0;
-    int r2 = func_00169BAC(dist, 3.1415926218032837f, mode, dogOid, (ACHRstat *)self->m_objStat);
+    int r2 = emyIsNearAhead(dist, 3.1415926218032837f, mode, dogOid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 
@@ -702,7 +702,7 @@ extern "C" int func_0015B5EC(ObjStat *obj)
         float distance = dz < 0.0f ? dx - dz : dx + dz;
         float bz = bestDelta.z;
         if (distance < (bz < 0.0f ? bx - bz : bx + bz)) {
-            if (func_0016976C(&origin.x, &delta.x) != 0) {
+            if (emyHasPath(&origin.x, &delta.x) != 0) {
                 result = oid;
                 bestDelta.x = delta.x;
                 bestDelta.z = delta.z;
@@ -774,7 +774,7 @@ extern "C" int func_0015B8B8(ACHRstat *stat)
         }
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
             fchrGetPos(*it, &position.x);
-            if (func_0016976C(&origin.x, &position.x) != 0) {
+            if (emyHasPath(&origin.x, &position.x) != 0) {
                 float dx = position.x - origin.x;
                 float dz = position.z - origin.z;
                 dx *= dx;
@@ -853,7 +853,7 @@ static inline unsigned int pigOidOf(ObjStat *theObj)
 }
 static inline void pigHit(PigOutTackle *self, unsigned int target, int *flag)
 {
-    if (func_00169F94(self->m_id, 1, target, 50.0f)) {
+    if (emyWeaponHits(self->m_id, 1, target, 50.0f)) {
         *flag = 1;
         emyOutPlaySound(self, 0);
         damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
@@ -912,7 +912,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                 if (D_006E9840.getPcState() != 9) {
                     unsigned int pc = D_007A3350 ? D_007A3350->m_oid : 0;
                     target = pc;
-                    if (func_00169F94(self->m_id, 1, target, 50.0f)) {
+                    if (emyWeaponHits(self->m_id, 1, target, 50.0f)) {
                         self->m_unk38 = 1;
                         emyOutPlaySound(self, 0);
                         damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
@@ -925,7 +925,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                     if (D_007A3354 != 0) {
                         target = D_007A3354->m_oid;
                     }
-                    if (func_00169F94(self->m_id, 1, target, 50.0f)) {
+                    if (emyWeaponHits(self->m_id, 1, target, 50.0f)) {
                         self->m_unk3C = 1;
                         emyOutPlaySound(self, 0);
                         damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);

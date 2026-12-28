@@ -78,7 +78,7 @@ int BdlOutAtk::exec()
 
     switch (self->m_step) {
     case 1:
-        if (func_00169BAC(200.0f, 0.7853981405496597f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+        if (emyIsNearAhead(200.0f, 0.7853981405496597f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             self->m_unk4C = 0;
             self->m_unk48 = 0;
             int anim;
@@ -193,7 +193,7 @@ int BdlOutAtk::exec()
             if (self->m_unk48 == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
-                if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
                     self->m_unk48 = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1F, target, 0);
                     emyOutPlaySound(self, 1);
@@ -202,7 +202,7 @@ int BdlOutAtk::exec()
             if (self->m_unk4C == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int target = dogOid;
-                if (func_00169F94((unsigned int)self->m_id, 4, dogOid, 40.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 4, dogOid, 40.0f) != 0) {
                     self->m_unk4C = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1F, target, 0);
                     emyOutPlaySound(self, 1);
@@ -221,7 +221,7 @@ int BdlOutAtk::exec()
             if (self->m_unk48 == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
-                if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
                     self->m_unk48 = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x20, target, 0);
                     emyOutPlaySound(self, 1);
@@ -229,7 +229,7 @@ int BdlOutAtk::exec()
             }
             if (self->m_unk4C == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 4, target, 40.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 4, target, 40.0f) != 0) {
                     self->m_unk4C = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x20, target, 0);
                     emyOutPlaySound(self, 1);

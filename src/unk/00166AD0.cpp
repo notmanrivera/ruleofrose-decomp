@@ -121,8 +121,8 @@ extern "C" void emyPickTarget(EmyOut *theOut, int arg1)
     if (rate < 0x63) {
         register float f60 PS2_REG("$f21") = 60.0f;
         register float f2pi PS2_REG("$f20") = 6.283185124397278f;
-        if (func_00169BAC(f60, f2pi, 0, pc, temp_a2) == 0) {
-            if (func_00169BAC(f60, f2pi, 0, dog, self->m_achr) != 0 ||
+        if (emyIsNearAhead(f60, f2pi, 0, pc, temp_a2) == 0) {
+            if (emyIsNearAhead(f60, f2pi, 0, dog, self->m_achr) != 0 ||
                 func_0010423C(0, 0x63) >= rate) {
                 self->m_targetKind = one;
                 self->m_targetOid = dog;
@@ -143,8 +143,8 @@ extern "C" void emyOutPickNearer(EmyOut *theOut, int arg1)
     float dx1, dz1, dx2, dz2;
 
     emyOutGetPos(theOut, c);
-    func_0016A6B4(a);
-    func_0016A7AC(b);
+    gamGetPcBodyPos(a);
+    gamGetDogBodyPos(b);
     dx1 = a[0] - c[0];
     dz1 = a[2] - c[2];
     dx2 = b[0] - c[0];
@@ -355,7 +355,7 @@ extern "C" int emyOutCheckReach(EmyOut *theOut, unsigned int arg1, int arg2, flo
         ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 2;
     }
-    if (func_00169BAC(fparg0, fparg1, arg2, arg1, arg0->m_achr) != 0) {
+    if (emyIsNearAhead(fparg0, fparg1, arg2, arg1, arg0->m_achr) != 0) {
         ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 1;
     }
@@ -445,10 +445,10 @@ extern "C" float emyOutGetTargetAngle(EmyOut *rawArg0)
 
     switch (arg0->m_targetKind) {
     case 0:
-        func_0016A6B4(targetPos);
+        gamGetPcBodyPos(targetPos);
         break;
     case 1:
-        func_0016A7AC(targetPos);
+        gamGetDogBodyPos(targetPos);
         break;
     }
     emyOutGetPos(rawArg0, selfPos);

@@ -46,7 +46,7 @@ extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
     if (--self->m_sndTimer > 0) {
         return;
     }
-    if (func_00169A98(pos, self->m_targetPos, 180.0f) != 0) {
+    if (isNearXZ(pos, self->m_targetPos, 180.0f) != 0) {
         return;
     }
     self->m_sndTimer = func_0010423C(0x1E, 0x50);
@@ -73,7 +73,7 @@ extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
     float pos[4];
     int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
     if (oid != pcOid) {
-        func_0016A594(oid, outPos);
+        gamGetBodyPos(oid, outPos);
         return;
     }
     gamGetPos(&D_007812C0, oid, outPos);

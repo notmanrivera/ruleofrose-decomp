@@ -68,7 +68,7 @@ static inline int NorAnimDone(GamMan *world, EmyOut *obj)
 
 static inline void NorHitSlash(NorOutAttack *self, unsigned int target)
 {
-    if (func_0016A1DC((unsigned int)self->m_id, 4, target, 55.0f) != 0) {
+    if (emyWeaponHitsXZ((unsigned int)self->m_id, 4, target, 55.0f) != 0) {
         self->m_unk60 = 1;
         emyOutPlaySound(self, 0x51);
         damageHit(0xBU, self->m_id, 0, 0, 0x23, target, 0);
@@ -77,7 +77,7 @@ static inline void NorHitSlash(NorOutAttack *self, unsigned int target)
 
 static inline void NorHitBite(NorOutAttack *self, unsigned int target)
 {
-    if (func_0016A1DC((unsigned int)self->m_id, 2, target, 20.0f) != 0) {
+    if (emyWeaponHitsXZ((unsigned int)self->m_id, 2, target, 20.0f) != 0) {
         NorMain *owner = (NorMain *)self->m_owner;
         NorInc(&owner->m_unk23C);
         emyOutPlaySound(self, 0x50);
@@ -280,7 +280,7 @@ extern "C" int norSlashStep(NorOutAttack *self)
                         if (D_007A3354 != 0) {
                             targetDog = D_007A3354->m_oid;
                         }
-                        if (func_0016A1DC((unsigned int)self->m_id, 4, targetDog, 55.0f) != 0) {
+                        if (emyWeaponHitsXZ((unsigned int)self->m_id, 4, targetDog, 55.0f) != 0) {
                             self->m_unk64 = 1;
                             emyOutPlaySound(self, 0x51);
                             damageHit(0xBU, self->m_id, 0, 0, 0x23, targetDog, 0);
@@ -339,7 +339,7 @@ extern "C" int func_00151D4C(NorOutAttack *self, unsigned int target)
     p2[1] = mat[3][1];
     p2[2] = mat[3][2];
 
-    return func_00169A98(p2, pos1, 55.0f) != 0;
+    return isNearXZ(p2, pos1, 55.0f) != 0;
 }
 
 extern "C" int norThrownOff(NorOutAttack *self)
@@ -438,7 +438,7 @@ extern "C" int norWalkToBite(NorOutAttack *self)
                     if (D_007A3354 != 0) {
                         targetDog = D_007A3354->m_oid;
                     }
-                    if (func_0016A1DC((unsigned int)self->m_id, 2, targetDog, 20.0f) != 0) {
+                    if (emyWeaponHitsXZ((unsigned int)self->m_id, 2, targetDog, 20.0f) != 0) {
                         emyOutPlaySound(self, 0x50);
                         self->m_unk64 = 1;
                         damageHit(0xBU, self->m_id, 0, 0, 0x21, targetDog, 0);
@@ -586,7 +586,7 @@ extern "C" void norGrab(NorOutAttack *self)
         if ((float)NorInRange(self->m_unk48, 0x15, 0x19) == 0.0f) {
             return;
         }
-        if (func_00169BAC(80.0f, 0.7853981633974483f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
+        if (emyIsNearAhead(80.0f, 0.7853981633974483f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
             return;
         }
         MagScene *scene = (MagScene *)(D_006E9840.getScene());
@@ -809,7 +809,7 @@ int NorOutBitten::exec()
             inRange = (float)NorInRange(self->m_unk3C, 0x1D, 0x2B);
             if ((inRange != 0.0f) && (self->m_unk40 == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
                 targetPc = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
-                if (func_00169F94((unsigned int)self->m_id, 3, targetPc, 40.0f) != 0) {
+                if (emyWeaponHits((unsigned int)self->m_id, 3, targetPc, 40.0f) != 0) {
                     self->m_unk40 = 1;
                     emyOutPlaySound(self, 0x51);
                     damageHit(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
@@ -922,7 +922,7 @@ block_11:
                     }
                 }
                 stack.target[1] += gamGetGroundYAt(&D_007812C0, &stack.origin[0]);
-                if (func_0016976C(&stack.origin[0], &stack.target[0]) == 0) {
+                if (emyHasPath(&stack.origin[0], &stack.target[0]) == 0) {
                     tries += 1;
                 } else {
                     goto walk_success;
@@ -1064,7 +1064,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                 if ((self->m_unk3C == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
                     register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
                     targetPc = pcOid;
-                    if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 65.0f) != 0) {
+                    if (emyWeaponHits((unsigned int)self->m_id, 4, pcOid, 65.0f) != 0) {
                         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
                         emyOutPlaySound(self, 0x50);
                         self->m_unk3C = 1;
@@ -1074,7 +1074,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                 NorMain *norOwner = (NorMain *)self->m_owner;
                 if (((norOwner->m_unk218 == 0) || (norOwner->m_isAngry != 0)) && (self->m_unk40 == 0) && (getBwnState__9MagSystem(&D_006E9840) != 0xA) && (getBwnState__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                    if (func_00169F94((unsigned int)self->m_id, 4, targetDog, 65.0f) != 0) {
+                    if (emyWeaponHits((unsigned int)self->m_id, 4, targetDog, 65.0f) != 0) {
                         emyOutPlaySound(self, 0x50);
                         self->m_unk40 = 1;
                         damageHit(0xBU, self->m_id, 0, 0, 0x24, targetDog, 0);

@@ -114,7 +114,7 @@ int emyPlaySound(unsigned int arg0, int arg1)
     float pos[4];
     int id;
 
-    func_0016A594(arg0, pos);
+    gamGetBodyPos(arg0, pos);
     id = emyManGetSound(&D_007B2140, arg0, arg1);
     return gamSndPlaySeAt(D_007812C0.getGamSnd(), id, 0, (EffVec4 *)pos, 0);
 }

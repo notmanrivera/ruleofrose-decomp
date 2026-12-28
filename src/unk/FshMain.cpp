@@ -421,9 +421,9 @@ extern "C" int func_001562AC(FshMain *self)
     mode = 0;
 call_trg:
     oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    r1 = func_00169BAC(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    r1 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     oid = D_007812C0.m_dog ? D_007812C0.m_dog->m_oid : 0;
-    r2 = func_00169BAC(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    r2 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 
@@ -438,11 +438,11 @@ extern "C" int func_0015640C(FshMain *self)
     ACHRstat *pc;
 
     emyGetPos(self, (float *)&stack);
-    func_0016A6B4(&stack.sp10);
+    gamGetPcBodyPos(&stack.sp10);
     radius = func_001D4A3C(&D_007812C0, self->m_id, 0);
     pc = D_007812C0.getPCPtr();
     target = (pc != 0) ? pc->getOID() : 0;
-    return func_00169A98((const float *)&stack, &stack.sp10, radius + func_001D4A3C(&D_007812C0, target, 0) + 10.0f);
+    return isNearXZ((const float *)&stack, &stack.sp10, radius + func_001D4A3C(&D_007812C0, target, 0) + 10.0f);
 }
 
 extern "C" int func_001564C0(FshMain *self)
@@ -933,7 +933,7 @@ extern "C" int func_00157230(FshOutAtk *self, int theUseMat, void *theTarget)
         pos[1] = selfPos[1] + 0.0f;
         pos[2] = selfPos[2] + cosf(rot[1]) * dist;
         float range = func_001D4A3C(&D_007812C0, (unsigned int)theTarget, 0) + 10.0f;
-        hit1 |= func_00169A98(pos, targetPos, range);
+        hit1 |= isNearXZ(pos, targetPos, range);
     }
     int hit2 = 0;
     if (theUseMat == 1) {
@@ -944,7 +944,7 @@ extern "C" int func_00157230(FshOutAtk *self, int theUseMat, void *theTarget)
             pos[0] = selfPos[0] + sinf(rot[1]) * dist;
             pos[1] = selfPos[1] + 0.0f;
             pos[2] = selfPos[2] + cosf(rot[1]) * dist;
-            hit2 |= func_00169A98(pos, mat[0], mat[0][3] + 10.0f);
+            hit2 |= isNearXZ(pos, mat[0], mat[0][3] + 10.0f);
         }
     }
     return (hit1 | hit2) != 0;
@@ -992,7 +992,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         }
         target[1] = gamGetGroundYAt(&D_007812C0, pos);
         int ok;
-        if (func_0016976C(pos, target) != 0) {
+        if (emyHasPath(pos, target) != 0) {
             emyOutGetPos(self, selfPos);
             ok = (ABS_F(selfPos[0] - target[0]) > 100.0f &&
              ABS_F(selfPos[2] - target[2]) > 100.0f) ? 1 : 0;
@@ -1215,7 +1215,7 @@ void FshOutCollision::enter()
     float yaw;
     int mtn;
 
-    func_0016A6B4(targetPos);
+    gamGetPcBodyPos(targetPos);
     emyOutGetPos(self, selfPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
     objGetRot((ObjStat *)self->m_objStat, rot);

@@ -182,7 +182,7 @@ extern "C" int brainPeek(EmyBrain *arg0, int arg1)
     return valueTableGet((GamTrg0 *)v, arg1);
 }
 
-extern "C" int func_0016976C(const float *arg0, const float *arg1)
+extern "C" int emyHasPath(const float *arg0, const float *arg1)
 {
     SctCell *p0 = gamFindSectorAt(&D_007812C0, (float *)arg0, 0);
     SctCell *p1 = gamFindSectorAt(&D_007812C0, (float *)arg1, 0);
@@ -245,14 +245,14 @@ float emyVecLength3(float *v)
     return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }
 
-extern "C" void func_00169A68(float *arg0, float *arg1)
+extern "C" void emyDistance(float *arg0, float *arg1)
 {
     sceVu0FVECTOR diff;
     sceVu0SubVector(diff, arg0, arg1);
     emyVecLength3(diff);
 }
 
-extern "C" int func_00169A98(const float *arg0, const float *arg1, float fparg0)
+extern "C" int isNearXZ(const float *arg0, const float *arg1, float fparg0)
 {
     int ret = 0;
     float dx = arg0[0] - arg1[0];
@@ -272,7 +272,7 @@ extern "C" int func_00169A98(const float *arg0, const float *arg1, float fparg0)
     return ret;
 }
 
-extern "C" int func_00169B0C(const float *arg0, const float *arg1, float fparg0)
+extern "C" int isNearXZHeight(const float *arg0, const float *arg1, float fparg0)
 {
     int ret = 0;
     float dx = arg0[0] - arg1[0];
@@ -310,7 +310,7 @@ static inline float wrap_angle(float a)
     return a;
 }
 
-extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int arg3, ACHRstat *arg4)
+extern "C" int emyIsNearAhead(float farg0, float farg1, int arg2, unsigned int arg3, ACHRstat *arg4)
 {
     const char *bone = D_002F1E38;
     UtlVector pos2;
@@ -346,7 +346,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
     register const float *hitTarget PS2_REG("$5") = &target.x;
     pos2.z = mat[3][2];
     register const float *hitPos PS2_REG("$4") = &pPos2->x;
-    if (func_00169A98(hitPos, hitTarget, farg0) != 0) {
+    if (isNearXZ(hitPos, hitTarget, farg0) != 0) {
         if (arg2 == 0) {
             ret = 1;
         } else {
@@ -367,7 +367,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
     return ret;
 }
 
-extern "C" int func_00169F94(unsigned int arg0, int arg1, unsigned int arg2, float fparg0)
+extern "C" int emyWeaponHits(unsigned int arg0, int arg1, unsigned int arg2, float fparg0)
 {
     float pos2[4];
     float pos1[4];
@@ -393,14 +393,14 @@ extern "C" int func_00169F94(unsigned int arg0, int arg1, unsigned int arg2, flo
         pPos[0] = mat[3][0];
         pos1[1] = mat[3][1];
         pos1[2] = mat[3][2];
-        if (func_00169B0C(pPos, pos2, fparg0) != 0) {
+        if (isNearXZHeight(pPos, pos2, fparg0) != 0) {
             return 1;
         }
     }
     return 0;
 }
 
-extern "C" int func_0016A1DC(unsigned int arg0, int arg1, unsigned int arg2, float fparg0)
+extern "C" int emyWeaponHitsXZ(unsigned int arg0, int arg1, unsigned int arg2, float fparg0)
 {
     float pos2[4];
     float pos1[4];
@@ -426,14 +426,14 @@ extern "C" int func_0016A1DC(unsigned int arg0, int arg1, unsigned int arg2, flo
         pPos[0] = mat[3][0];
         pos1[1] = mat[3][1];
         pos1[2] = mat[3][2];
-        if (func_00169A98(pPos, pos2, fparg0) != 0) {
+        if (isNearXZ(pPos, pos2, fparg0) != 0) {
             return 1;
         }
     }
     return 0;
 }
 
-extern "C" int func_0016A424(float (*arg0)[3], int arg1, unsigned int arg2, float fparg0)
+extern "C" int emyPointsHit(float (*arg0)[3], int arg1, unsigned int arg2, float fparg0)
 {
     if (arg1 >= 9) {
         return 0;
@@ -450,14 +450,14 @@ extern "C" int func_0016A424(float (*arg0)[3], int arg1, unsigned int arg2, floa
     pos[2] = mat[3][2];
     fparg0 += func_001D4A3C(&D_007812C0, arg2, 0);
     for (int i = 0; i < arg1; i++) {
-        if (func_00169A98(arg0[i], pos, fparg0) != 0) {
+        if (isNearXZ(arg0[i], pos, fparg0) != 0) {
             return 1;
         }
     }
     return 0;
 }
 
-extern "C" void func_0016A594(unsigned int arg0, float *arg1)
+extern "C" void gamGetBodyPos(unsigned int arg0, float *arg1)
 {
     int type = (arg0 >> 28) & 3;
     gamGetPos(&D_007812C0, arg0, arg1);
@@ -477,7 +477,7 @@ extern "C" void func_0016A594(unsigned int arg0, float *arg1)
     }
 }
 
-extern "C" void func_0016A6B4(float *arg0)
+extern "C" void gamGetPcBodyPos(float *arg0)
 {
     int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
     const char *bone = D_002F1E38;
@@ -491,7 +491,7 @@ extern "C" void func_0016A6B4(float *arg0)
     arg0[2] = mat[3][2];
 }
 
-extern "C" void func_0016A7AC(float *arg0)
+extern "C" void gamGetDogBodyPos(float *arg0)
 {
     ACHRstat *dog = D_007812C0.getDogPtr();
     int oid = dog ? dog->getOID() : 0;
