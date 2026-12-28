@@ -3345,7 +3345,7 @@ extern const u_long128 D_00302970[2][4];
 // A DMA tag that sends theCount quadwords of theAddress and goes on.
 static inline unsigned long long refTag(const void *theAddress, unsigned short theCount)
 {
-    unsigned long long tag = ((unsigned long long)(int)(__SIZE_TYPE__)theAddress << 32) | 0x30000000ULL;
+    unsigned long long tag = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)theAddress << 32) | 0x30000000ULL;
 
     return tag | theCount;
 }
@@ -3431,7 +3431,89 @@ void *func_0021D378(void *thePacket, const I3dMatrix *theMatrix, int theCount,
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D5A0);
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D8B0);
+// Two VIF codes, in the order the VIF reads them.
+static inline unsigned long long vifCodes(unsigned int theFirst, unsigned int theSecond)
+{
+    return ((unsigned long long)theSecond << 32) | theFirst;
+}
+
+// Like func_0021D378, but every vertex has the same normal: the VIF's row
+// registers take it and a masked unpack writes it theCount times.
+void *func_0021D8B0(void *thePacket, const I3dMatrix *theMatrix, int theCount,
+                    const u_long128 *theColors, const u_long128 *theNormal,
+                    const u_long128 *thePositions, const unsigned char *theFlags)
+{
+    unsigned long long *packet = (unsigned long long *)thePacket;
+    unsigned long long *colorTag;
+    unsigned long long *normalTag;
+
+    func_0021CFB0(packet, theColors != 0);
+    packet[2] = refTag(theMatrix, 4);
+    packet[3] = (0x6C048006ULL << 32) | (unsigned int)theCount;
+    {
+        unsigned short positionCount = theCount;
+        unsigned int positionCode = ((unsigned int)theCount << 16) | 0x6C0001DC;
+
+        packet[4] = refTag(thePositions, positionCount);
+        packet[5] = (unsigned long long)positionCode << 32;
+    }
+
+    colorTag = packet + 6;
+    if (theColors != 0) {
+        normalTag = packet + 8;
+        {
+            unsigned long long codes = unpackCodes(0x14000001, theCount, 0x6C008028);
+
+            packet[6] = refTag(theColors, theCount);
+            colorTag[1] = codes;
+        }
+    } else {
+        // No colors: a tag that only jumps to the next one.
+        normalTag = packet + 8;
+        packet[6] = ((unsigned long long)(int)(__SIZE_TYPE__)normalTag << 32) | 0x20000000ULL;
+        colorTag[1] = 0x14000001ULL;
+    }
+
+    // STCYCL (theCount writes for each read) and STROW with the normal; then
+    // STMASK (all from the row), the unpack and STCYCL back to normal.
+    packet[8] = 0x10000002ULL;
+    normalTag[1] = vifCodes((theCount << 8) | 0x01000000, 0x30000000);
+    {
+        I3dVifQuadword *quadwords = (I3dVifQuadword *)packet;
+
+        quadwords[5] = *(const I3dVifQuadword *)theNormal;
+        quadwords[6].m_words[0] = 0x20000000;
+        quadwords[6].m_words[1] = 0x55555555;
+        quadwords[6].m_words[2] = (theCount << 16) | 0x7C00803C;
+        quadwords[6].m_words[3] = 0x01000101;
+    }
+
+    // The flags: 16 bits for 8 vertices by default, or theFlags, a byte each.
+    if (theFlags == 0) {
+        unsigned int groups = (unsigned int)(theCount + 7) >> 3;
+
+        packet[15] = unpackCodes(0, groups << 3, 0x66008050);
+        packet[14] = refTag(D_003026D0, groups);
+    } else {
+        unsigned int groups = (unsigned int)(theCount + 3) >> 2;
+
+        packet[15] = unpackCodes(0, groups << 2, 0x65008050);
+        packet[14] = refTag(theFlags, groups);
+    }
+
+    {
+        const u_long128 *setup = D_00302970[0];
+
+        if (theColors != 0) {
+            setup = D_00302970[1];
+        }
+        packet[16] = refTag(setup, 4);
+    }
+    packet[17] = 0x19068048000ULL;
+    packet[18] = 0x60000000ULL;
+    packet[19] = (0x14000001ULL << 32) | (unsigned int)theCount;
+    return packet;
+}
 
 void *func_0021DB18(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                    const I3dVector *theTexCoords, const I3dVector *theNormals,
