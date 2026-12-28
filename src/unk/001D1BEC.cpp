@@ -5,14 +5,14 @@
 
 extern "C" {
 float func_001D4A3C(GamMan *, unsigned int, int *);   // unk/001D3B44.cpp
-void func_001D8A8C(ObjStat *, float *);
-float func_001D8C50(ObjStat *);
+void objSetRot(ObjStat *, float *);
+float objGetGroundHeight(ObjStat *);
 void func_001D9F08(ACHRstat *);
 void func_001DA740(ACHRstat *, int, void *);
 void func_001DAC8C(ACHRstat *, int, int);
-int func_001DB17C(ObjStat *, int);
-void func_001DB18C(ObjStat *, int, int);
-void func_001DB19C(ObjStat *, int, int);
+int objGetWork(ObjStat *, int);
+void objSetWork(ObjStat *, int, int);
+void objAddWork(ObjStat *, int, int);
 void func_001DB520(FCHRstat *, int, void *);   // game/gamtrg.cpp
 }
 
@@ -100,9 +100,9 @@ extern "C" float func_001D1F14(GamMan *arg0, unsigned int arg1)
 {
     switch ((arg1 >> 0x1C) & 3) {
     case 1:
-        return func_001D8C50(arg0->getACHRstat(arg1));
+        return objGetGroundHeight(arg0->getACHRstat(arg1));
     case 2:
-        return func_001D8C50(arg0->getObjStat(arg1));
+        return objGetGroundHeight(arg0->getObjStat(arg1));
     default:
         return 0.0f;
     }
@@ -178,11 +178,11 @@ extern "C" int func_001D217C(GamMan *arg0, unsigned int arg1, int arg2)
     }
     switch ((arg1 >> 0x1C) & 3) {
     case 0:
-        return func_001DB17C(func_001D2D00(arg0, arg1), arg2);
+        return objGetWork(func_001D2D00(arg0, arg1), arg2);
     case 1:
-        return func_001DB17C(arg0->getACHRstat(arg1), arg2);
+        return objGetWork(arg0->getACHRstat(arg1), arg2);
     case 2:
-        return func_001DB17C(arg0->getObjStat(arg1), arg2);
+        return objGetWork(arg0->getObjStat(arg1), arg2);
     }
     return 0;
 }
@@ -192,13 +192,13 @@ extern "C" int func_001D2270(GamMan *arg0, unsigned int arg1, int arg2, int arg3
     if (gamExists(arg0, arg1) != 0) {
         switch ((arg1 >> 0x1C) & 3) {
         case 0:
-            func_001DB18C(func_001D2D00(arg0, arg1), arg2, arg3);
+            objSetWork(func_001D2D00(arg0, arg1), arg2, arg3);
             break;
         case 1:
-            func_001DB18C(arg0->getACHRstat(arg1), arg2, arg3);
+            objSetWork(arg0->getACHRstat(arg1), arg2, arg3);
             break;
         case 2:
-            func_001DB18C(arg0->getObjStat(arg1), arg2, arg3);
+            objSetWork(arg0->getObjStat(arg1), arg2, arg3);
             break;
         }
     }
@@ -212,13 +212,13 @@ extern "C" int func_001D2334(GamMan *arg0, unsigned int arg1, int arg2, int arg3
     if (gamExists(arg0, arg1) != 0) {
         switch ((arg1 >> 0x1C) & 3) {
         case 0:
-            func_001DB19C(func_001D2D00(arg0, arg1), arg2, arg3);
+            objAddWork(func_001D2D00(arg0, arg1), arg2, arg3);
             break;
         case 1:
-            func_001DB19C(arg0->getACHRstat(arg1), arg2, arg3);
+            objAddWork(arg0->getACHRstat(arg1), arg2, arg3);
             break;
         case 2:
-            func_001DB19C(arg0->getObjStat(arg1), arg2, arg3);
+            objAddWork(arg0->getObjStat(arg1), arg2, arg3);
             break;
         }
     }
@@ -336,14 +336,14 @@ extern "C" void func_001D27DC(GamMan *arg0, unsigned int arg1, GamVec3 *arg2)
 
     if (((arg1 >> 0x1C) & 3) == 1) {
         ACHRstat *obj = arg0->getACHRstat(arg1);
-        func_001D8964(obj, &rot.x);
+        objGetRot(obj, &rot.x);
         rot.x += x;
         rot.y += y;
         rot.z += z;
         rot.x = wrapAngle(rot.x);
         rot.y = wrapAngle(rot.y);
         rot.z = wrapAngle(rot.z);
-        func_001D8A8C(obj, &rot.x);
+        objSetRot(obj, &rot.x);
     }
 }
 
@@ -357,11 +357,11 @@ extern "C" void func_001D2A14(GamMan *arg0, unsigned int arg1, GamVec3 *arg2)
 
     if (((arg1 >> 0x1C) & 3) == 1) {
         temp_v0 = arg0->getACHRstat(arg1);
-        func_001D890C(temp_v0, &stack.x);
+        objGetPos(temp_v0, &stack.x);
         stack.x += x;
         stack.y += y;
         stack.z += z;
-        func_001D89C4(temp_v0, &stack.x);
+        objSetPos(temp_v0, &stack.x);
     }
 }
 
@@ -533,7 +533,7 @@ extern "C" void func_001D2FF0(GamMan *arg0, GamVec3 *arg1, GamList<ACHRstat *> *
         } else if (arg5 != 0 && (*it)->checkFlg(arg5)) {
             ++it;
         } else {
-            func_001D890C(*it, &pos.x);
+            objGetPos(*it, &pos.x);
             float dx = arg1->x - pos.x;
             if (dx < 0.0f) {
                 dx = -dx;

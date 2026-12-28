@@ -156,7 +156,7 @@ extern "C" int func_0014FEBC(ClrOutAtk *, int);
 extern "C" void func_00150290(ClrOutAtk *);
 extern "C" int func_00150804(ClrOutAtk *, unsigned int);
 extern "C" int func_00150A1C(ClrOutAtk *, int);
-extern "C" void func_001D8A8C(ObjStat *, float *);   // game/gamtrg.cpp
+extern "C" void objSetRot(ObjStat *, float *);   // game/gamtrg.cpp
 extern "C" float atan2f(float, float);
 
 extern "C" int func_0014E2EC(ClrMain *self);
@@ -195,9 +195,9 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     self->m_stateFlags[5] = 1;
     self->m_heightMode = 1;
     self->m_unk26C = func_0010423C(0x5A, 0xD2);
-    func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+    objGetPos((ObjStat *)self->m_objStat, self->m_pos);
     self->m_pos[1] = -52.652984619140625f;
-    func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
+    objSetPos((ObjStat *)self->m_objStat, self->m_pos);
     {
         EmyOut *out = (EmyOut *)__builtin_new(0x100);
         __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
@@ -615,7 +615,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
         if (ClrAnimDone(&D_007812C0, self)) {
             emyPlayMotion(self, 0xA, 0x100);
         }
-        func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+        objGetPos((ObjStat *)self->m_objStat, self->m_pos);
         self->m_timer += 1.0f;
         if (((int)self->m_timer & 3) == 0) {
             func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
@@ -633,7 +633,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
             self->m_timer = 0.0f;
             ret = 1;
         }
-        func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
+        objSetPos((ObjStat *)self->m_objStat, self->m_pos);
         break;
     case 2:
         if ((int)self->m_timer % 3 == 0) {
@@ -738,7 +738,7 @@ extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset)
         self->m_unk90 = 0;
         emyPlayMotion(self, 0xA, 0x100);
     case 1:
-        func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+        objGetPos((ObjStat *)self->m_objStat, self->m_pos);
         self->m_pos[1] -= 2.0f;
         if (self->m_pos[1] <= -347.345977783203125f) {
             self->m_pos[1] = -347.345977783203125f;
@@ -746,7 +746,7 @@ extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset)
             self->m_step = 2;
             ret = 1;
         }
-        func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
+        objSetPos((ObjStat *)self->m_objStat, self->m_pos);
         break;
     case 2:
         self->m_step = 9999;
@@ -784,13 +784,13 @@ int ClrOutMove::exec()
         gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
         ((ClrMain *)self->m_owner)->m_unk248 = 1;
         if (func_0010423C(0, 100) < 50) {
-            func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+            objGetPos((ObjStat *)self->m_objStat, self->m_pos);
             self->m_pos[0] = func_001044B8(-340.0f, 340.0f);
             self->m_pos[2] = func_001044B8(-340.0f, 340.0f);
         } else {
             func_00166C8C((EmyOut *)((EmyOutView *)self), pcPos);
-            func_001D890C((ObjStat *)D_007812C0.getPCPtr(), pcPos);
-            func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+            objGetPos((ObjStat *)D_007812C0.getPCPtr(), pcPos);
+            objGetPos((ObjStat *)self->m_objStat, self->m_pos);
             self->m_pos[0] = pcPos[0] + func_001044B8(-60.0f, 60.0f);
             self->m_pos[2] = pcPos[2] + func_001044B8(-60.0f, 60.0f);
             if (self->m_pos[0] < -340.0f) {
@@ -804,9 +804,9 @@ int ClrOutMove::exec()
                 self->m_pos[2] = 340.0f;
             }
         }
-        func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
+        objSetPos((ObjStat *)self->m_objStat, self->m_pos);
         self->m_rot[1] = 0.0f;
-        func_001D8A8C((ObjStat *)self->m_objStat, self->m_rot);
+        objSetRot((ObjStat *)self->m_objStat, self->m_rot);
         func_0014F23C(self, 1);
         self->m_waitTimer = func_0010423C(0x3C, 0x96);
         ((ClrMain *)self->m_owner)->m_phase = 1;
@@ -872,10 +872,10 @@ extern "C" int func_0014F23C(ClrOutMove *self, int)
     float rot[4];
     float yaw;
 
-    func_001D890C(D_007A3350, targetPos);
-    func_001D890C((ObjStat *)self->m_objStat, selfPos);
+    objGetPos(D_007A3350, targetPos);
+    objGetPos((ObjStat *)self->m_objStat, selfPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
-    func_001D8964((ObjStat *)self->m_objStat, rot);
+    objGetRot((ObjStat *)self->m_objStat, rot);
     yaw -= rot[1];
     if ((double)yaw < -3.14159265358979323846) {
         yaw = (float)((double)yaw + 6.28318530717958647692);
@@ -884,7 +884,7 @@ extern "C" int func_0014F23C(ClrOutMove *self, int)
         yaw = (float)((double)yaw - 6.28318530717958647692);
     }
     rot[1] = yaw;
-    func_001D8A8C((ObjStat *)self->m_objStat, rot);
+    objSetRot((ObjStat *)self->m_objStat, rot);
     return 0;
 }
 
@@ -913,7 +913,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
             break;
         }
         owner->m_unk268 = 4;
-        func_001D890C((ObjStat *)self->m_objStat, self->m_basePos);
+        objGetPos((ObjStat *)self->m_objStat, self->m_basePos);
         self->m_timer = 0.0f;
         self->m_hit0 = 0;
         self->m_hit1 = 0;
@@ -921,7 +921,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         break;
     }
     case 1: {
-        func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
+        objGetPos((ObjStat *)self->m_objStat, self->m_pos);
         float t = self->m_timer;
         float a = t * 0.8f;
         self->m_pos[1] = self->m_basePos[1] + a * a + t + 1.0f;
@@ -938,7 +938,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
             self->m_step = 2;
             self->m_timer = 0.0f;
         }
-        func_001D89C4((ObjStat *)self->m_objStat, self->m_pos);
+        objSetPos((ObjStat *)self->m_objStat, self->m_pos);
         if (self->m_hit0 == 0) {
             register unsigned int pcOid PS2_REG("$5") = ((&D_007812C0)->m_pc) ? D_007812C0.getPCPtr()->getOID() : 0;
             unsigned int target = pcOid;
@@ -1117,7 +1117,7 @@ int ClrOutAtk::exec()
             yaw = (float)((double)yaw - 6.28318530717958647692);
         }
         rot[1] = yaw;
-        func_001D8A8C((ObjStat *)self->m_objStat, rot);
+        objSetRot((ObjStat *)self->m_objStat, rot);
         self->m_unk18C++;
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);

@@ -290,7 +290,7 @@ void GrgMain::execState()
 
     func_001DA228((ACHRstat *)self->m_objStat, 8, &val);
     ((GamSysWork *)D_007A4440.m_varBufA)->m_unk150 = val;
-    func_001D890C((ObjStat *)self->m_objStat, (float *)pos);
+    objGetPos((ObjStat *)self->m_objStat, (float *)pos);
     neg1 = -1;
     ((GamSysWork *)D_007A4440.m_varBufA)->m_unk154 = neg1;
     if (self->m_stateChanged != 0) {
@@ -487,8 +487,8 @@ int GrgOutCatch::exec()
         case 1: {
             float selfPos[4];
             float pcPos[4];
-            func_001D890C((ObjStat *)pc, pcPos);
-            func_001D890C((ObjStat *)self->m_objStat, selfPos);
+            objGetPos((ObjStat *)pc, pcPos);
+            objGetPos((ObjStat *)self->m_objStat, selfPos);
             SctCell *sect = func_001D7F48(&D_007812C0, selfPos, 0);
             if (sect == 0) {
                 return 0xA;
@@ -681,7 +681,7 @@ extern "C" int func_00154E20(GrgOutDisappear *self)
     target[0] = D_002EFC98[area][idx][0];
     target[1] = D_002EFC98[area][idx][1];
     target[2] = D_002EFC98[area][idx][2];
-    func_001D890C((ObjStat *)self->m_objStat, pos);
+    objGetPos((ObjStat *)self->m_objStat, pos);
     float dx = target[0] - pos[0];
     float dz = target[2] - pos[2];
     float half = sqrtf(dx * dx + dz * dz) * 0.5f;
@@ -744,7 +744,7 @@ int GrgOutWalk::exec()
     case 1:
         if (GrgMoveDone(self) != 0) {
             func_001DB71C(D_007812C0.getObjStat(self->m_unk3C), target);
-            func_001D890C((ObjStat *)self->m_objStat, pos);
+            objGetPos((ObjStat *)self->m_objStat, pos);
             float yaw = atan2f(target[0] - pos[0], target[2] - pos[2]);
             rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(yaw - rot[1]);
@@ -826,7 +826,7 @@ extern "C" short func_0015558C(GrgOutWalk *self)
     float pos[4];
 
     func_001DA228((ACHRstat *)self->m_objStat, 8, &id);
-    func_001D890C((ObjStat *)self->m_objStat, pos);
+    objGetPos((ObjStat *)self->m_objStat, pos);
     switch (id) {
         case 0x88:
             return 3;
@@ -865,7 +865,7 @@ extern "C" int func_00155648(GrgOutWalk *self)
     target[1] = D_002F01D0[(unsigned short)self->m_unk3A][r][1];
     target[2] = D_002F01D0[(unsigned short)self->m_unk3A][r][2];
     target[3] = D_002F01D0[(unsigned short)self->m_unk3A][r][3];
-    func_001D890C((ObjStat *)self->m_objStat, pos);
+    objGetPos((ObjStat *)self->m_objStat, pos);
     if (func_0016976C(target, pos) == 0) {
         return 0;
     }

@@ -307,7 +307,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
         } else {
             self->m_unk38 = 0;
             func_001687BC(self, 0x44, 0);
-            func_001D89C4((ObjStat *)self->m_objStat, D_002F1090);
+            objSetPos((ObjStat *)self->m_objStat, D_002F1090);
         }
         break;
     case 1:

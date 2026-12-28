@@ -124,9 +124,9 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         self->m_turnTask->resume();
         break;
     case 4:
-        func_001D890C((ObjStat *)self->m_objStat, pos);
+        objGetPos((ObjStat *)self->m_objStat, pos);
         pos[1] += 0.5f;
-        func_001D89C4((ObjStat *)self->m_objStat, pos);
+        objSetPos((ObjStat *)self->m_objStat, pos);
         self->m_unk1D2++;
         if (self->m_unk1D2 >= 0x1AU) {
             func_001D23F8(&D_007812C0, self->m_id, 1);
@@ -170,7 +170,7 @@ extern "C" void func_00165280(EmyMain *arg0, float *arg1)
     float mat[4][4];
     float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_id);
     copyVec_5280(arg1, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_id)]));
-    func_001D890C((ObjStat *)temp_s3, sp);
+    objGetPos((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
 

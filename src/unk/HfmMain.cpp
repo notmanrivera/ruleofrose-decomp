@@ -1440,7 +1440,7 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
             func_00166C8C(self, stack.vec);
             func_0017C340(&sys->getScene()->m_sctMap, stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
-                func_001D89C4((ObjStat *)self->m_objStat, stack.vec);
+                objSetPos((ObjStat *)self->m_objStat, stack.vec);
             }
         }
     }

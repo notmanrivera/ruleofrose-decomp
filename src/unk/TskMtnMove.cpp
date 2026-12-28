@@ -11,7 +11,7 @@
 #include "sdk/string.h"
 struct GamStatOut;
 extern "C" int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
-extern "C" int func_001D8B5C(ObjStat *, float *);
+extern "C" int objCanStandAt(ObjStat *, float *);
 inline void *operator new(unsigned int, void *p) { return p; }
 extern "C" int sceneGetMotionNo(MagScene *, int);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
@@ -265,12 +265,12 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
                 self->m_vec50.f[2] = self->m_vec40.f[0] * sinf(wrapMtnAngle(-self->m_unk6C)) + self->m_vec40.f[2] * cosf(wrapMtnAngle(-self->m_unk6C));
                 self->m_vec50.f[1] = 0.0f;
                 self->m_vec50.f[3] = 1.0f;
-                func_001D890C((ObjStat *)self->m_obj, self->m_vec20.f);
+                objGetPos((ObjStat *)self->m_obj, self->m_vec20.f);
                 self->m_vec20.f[0] += self->m_vec50.f[0];
                 self->m_vec20.f[2] += self->m_vec50.f[2];
                 if (func_001D5A0C(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 0, 0) != 0) {
                     D_006E9840.moveActorBy(self->m_chrID, *(DogVector *)&sp10, self->m_vec30.f[1], sp0);
-                } else if (func_001D8B5C((ObjStat *)self->m_obj, self->m_vec20.f) == 0) {
+                } else if (objCanStandAt((ObjStat *)self->m_obj, self->m_vec20.f) == 0) {
                     D_006E9840.moveActorBy(self->m_chrID, *(DogVector *)&sp10, self->m_vec30.f[1], sp0);
                 } else {
                     D_006E9840.moveActorBy(self->m_chrID, *(DogVector *)&self->m_vec50, self->m_vec30.f[1], sp0);
@@ -436,7 +436,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FDA70);
 struct GamStatOut;
 extern GamTaskMan D_007A3D80;
 extern "C" int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
-extern "C" int func_001D8B5C(ObjStat *, float *);
+extern "C" int objCanStandAt(ObjStat *, float *);
 extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
 {
     TskVec4 sp10[2];
@@ -459,11 +459,11 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
         self->m_chrID = gamGetChrID(&D_007812C0, self->m_oid);
         if (self->m_chrID != -1) {
             if (self->m_actor->getAuxMove(time, time + self->m_unk6C * 2.0f, self->m_unk40, &sp30, &self->m_unk30) != 0) {
-                func_001D890C((ObjStat *)self->m_obj, self->m_vec70.f);
+                objGetPos((ObjStat *)self->m_obj, self->m_vec70.f);
                 self->m_unk40.m_y = 0.0f;
                 self->m_unk40.m_w = 1.0f;
                 if (func_001F5558(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
-                    func_001D890C((ObjStat *)self->m_obj, self->m_vec20.f);
+                    objGetPos((ObjStat *)self->m_obj, self->m_vec20.f);
                 }
                 self->m_vec20.f[0] += self->m_unk40.m_x;
                 self->m_vec20.f[2] += self->m_unk40.m_z;
@@ -500,7 +500,7 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
                     hit = 1;
                     sceVu0ApplyMatrix(&sp60.m_x, mat, &sp60.m_x);
                     self->m_actor->moveBy(sp60, self->m_unk30.m_y, sp30);
-                } else if (func_001D8B5C((ObjStat *)self->m_obj, sp10[1].f) == 0) {
+                } else if (objCanStandAt((ObjStat *)self->m_obj, sp10[1].f) == 0) {
                     hit = 1;
                     sceVu0ApplyMatrix(&sp60.m_x, mat, &sp60.m_x);
                     self->m_actor->moveBy(sp60, self->m_unk30.m_y, sp30);
@@ -510,7 +510,7 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
 
                 if (hit != 0) {
                     if (func_001F5558(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
-                        func_001D890C((ObjStat *)self->m_obj, self->m_vec20.f);
+                        objGetPos((ObjStat *)self->m_obj, self->m_vec20.f);
                     }
                     if (func_001D5A0C(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 1, &sp40) != 0
                         && func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_obj)->m_unk3E8) == 0) {

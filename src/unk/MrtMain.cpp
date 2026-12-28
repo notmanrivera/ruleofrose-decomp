@@ -386,16 +386,16 @@ int MrtOutAtk::exec()
             if (r == 1) {
                 if (self->m_targetKind == 0) {
                     GamMan *gm = &D_007812C0;
-                    func_001D890C(gm->m_pc, self->m_unk40);
+                    objGetPos(gm->m_pc, self->m_unk40);
                 } else {
                     GamMan *gm = &D_007812C0;
-                    func_001D890C(gm->m_dog, self->m_unk40);
+                    objGetPos(gm->m_dog, self->m_unk40);
                 }
                 float myPos[4];
-                func_001D890C((ACHRstat *)self->m_objStat, myPos);
+                objGetPos((ACHRstat *)self->m_objStat, myPos);
                 float ang = atan2f(self->m_unk40[0] - myPos[0], self->m_unk40[2] - myPos[2]);
                 float myRot[4];
-                func_001D8964((ACHRstat *)self->m_objStat, myRot);
+                objGetRot((ACHRstat *)self->m_objStat, myRot);
                 ang -= myRot[1];
                 if (ang < -3.14159265358979323846) {
                     ang += 6.28318530717958647692;

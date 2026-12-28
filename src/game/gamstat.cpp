@@ -12,7 +12,7 @@ extern "C" int func_001D5610(GamMan *arg0, unsigned int arg1)
         return 0;
     }
     u_long128 pos;
-    func_001D890C(obj, (float *)&pos);
+    objGetPos(obj, (float *)&pos);
     u_long128 *dst = (u_long128 *)arg0->m_unk225B0;
     do {
         register u_long128 tmp PS2_REG("$6") = pos;
@@ -266,8 +266,8 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
     p += func_00214E98(&D_007A4440, p);
     p += func_002150B0(&D_007A4440, p);
     p += 8;
-    p += func_001D96EC(arg0->m_pc, (ObjStatSave *)p);
-    p += func_001D96EC(arg0->m_dog, (ObjStatSave *)p);
+    p += objSave(arg0->m_pc, (ObjStatSave *)p);
+    p += objSave(arg0->m_dog, (ObjStatSave *)p);
 
     {
         GamList<GamItemStock>::iterator sit;
@@ -417,10 +417,10 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     arg0->m_unk21F80 = -1;
 
     memcpy(arg0->m_pcSave, p, 0xB0);
-    p += func_001D9830(arg0->m_pc, (const ObjStatSave *)p);
+    p += objLoad(arg0->m_pc, (const ObjStatSave *)p);
 
     memcpy(arg0->m_dogSave, p, 0xB0);
-    p += func_001D9830(arg0->m_dog, (const ObjStatSave *)p);
+    p += objLoad(arg0->m_dog, (const ObjStatSave *)p);
 
     arg0->m_sysFlg2 |= 0x40;
     arg0->m_pc->getPosParam(arg0->m_pcPosSave);
@@ -625,9 +625,9 @@ extern "C" int func_001D7B08(GamMan *arg0, unsigned int arg1, int arg2)
     case 1: {
         ACHRstat *obj = arg0->getACHRstat(arg1);
         if (((arg1 >> 23) & 0x1F) == 0) {
-            func_001D8DC4(arg0->m_pc);
+            objUpdateSector(arg0->m_pc);
         }
-        func_001D890C(obj, pos);
+        objGetPos(obj, pos);
         break;
     }
     case 2:

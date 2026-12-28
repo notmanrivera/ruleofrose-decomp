@@ -208,7 +208,7 @@ extern "C" int func_001FDDB8(TskEnemyAct *arg0)
     float pos0[4];
     float pos1[4];
     float baseYaw = D_006FE6A0[arg0->m_chrID].getCurRotY();
-    func_001D890C(arg0->m_obj, pos0);
+    objGetPos(arg0->m_obj, pos0);
     for (int i = 0; i < 3; i++) {
         float yaw = baseYaw - kBackYaw[i];
         if (yaw < -3.14159265358979323846) {
@@ -235,7 +235,7 @@ extern "C" int func_001FDF8C(TskEnemyAct *arg0)
     float pos0[4];
     float pos1[4];
     float baseYaw = D_006FE6A0[arg0->m_chrID].getCurRotY();
-    func_001D890C(arg0->m_obj, pos0);
+    objGetPos(arg0->m_obj, pos0);
     for (int i = 0; i < 3; i++) {
         float yaw = baseYaw - kFrontYaw[i];
         if (yaw < -3.14159265358979323846) {
@@ -425,7 +425,7 @@ block_6:
         }
         arg0->m_step++;
         if (arg0->m_obj->m_mtnTaskID == -1) {
-            func_001D8964(arg0->m_obj, rot);
+            objGetRot(arg0->m_obj, rot);
         } else {
             rot[1] = 32769.0f;
         }
@@ -554,8 +554,8 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
         break;
     }
 
-    func_001D890C(arg1, pos);
-    func_001D8964(arg1, rot);
+    objGetPos(arg1, pos);
+    objGetRot(arg1, rot);
     func_001FE87C(arg1, arg0->m_oid, chrID, uid, arg0->m_flags);
 
     arg0->m_unk50 = D_006FBD80.getActor(chrID);

@@ -880,7 +880,7 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
 
     float *pos = arg0->m_unk225B0;
     if (func_001F5558(arg1, pos, D_002FC178) == 0) {
-        func_001D890C(obj, pos);
+        objGetPos(obj, pos);
     }
     arg0->m_statRadius = func_001D4A3C(arg0, arg1, 0);
     arg0->m_statCbRaw = D_002FC1D8;

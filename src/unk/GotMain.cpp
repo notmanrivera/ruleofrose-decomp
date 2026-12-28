@@ -645,7 +645,7 @@ extern "C" int func_00159800(ACHRstat *arg0)
     GamDynPool<ObjStat *>::iterator it;
     GamDynPool<ObjStat *>::iterator end;
 
-    func_001D890C(reinterpret_cast<ObjStat *>(arg0), selfPos);
+    objGetPos(reinterpret_cast<ObjStat *>(arg0), selfPos);
     {
         register GamMan *game PS2_REG("$4") = &D_007812C0;
         register float queryRange PS2_REG("$f12") = range;
@@ -715,7 +715,7 @@ extern "C" int func_00159AF8(ACHRstat *stat)
         return 0;
     }
     float bestZ = 490000.0f;
-    func_001D890C(stat, &origin.x);
+    objGetPos(stat, &origin.x);
     int result = 0;
     func_001D35AC(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;

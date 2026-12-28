@@ -141,7 +141,7 @@ extern "C" void emyUpdateGroups(EmyManager *self)
                     EmyGroupMember *member = &enemy->m_groupMember;
                     if (enemy && member->m_groupNo == groupNo && member->m_unk1CC == 5 &&
                         member->m_unk1D4 == group->m_unk34) {
-                        func_001D890C((ObjStat *)enemy->m_objStat, pos);
+                        objGetPos((ObjStat *)enemy->m_objStat, pos);
                         float y = func_001D7DE4(&D_007812C0, pos);
                         register float normalY PS2_REG("$f4") = -1.0f;
                         register float x PS2_REG("$f1") = pos[0];
@@ -1219,7 +1219,7 @@ extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param
                     EmyBrainPair *src = buf;
                     do {
                         rem--;
-                        func_001D85F8(node, src->m_col, src->m_val);
+                        valueTableAdd(node, src->m_col, src->m_val);
                         src++;
                     } while (rem != 0);
                 }

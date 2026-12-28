@@ -152,7 +152,7 @@ struct GamCb225D0 {
 };
 
 // Takes the object's ObjStat (game/gamtrg.cpp).
-extern "C" void func_001D966C(ObjStat *theStat);
+extern "C" void objRemoveActor(ObjStat *theStat);
 
 // Aligned to 64: arrays at an offset that is no multiple of 64 are addressed
 // as (this + remainder) + (multiple + index) (gamPushCamera, gamPopCamera).
@@ -383,7 +383,7 @@ public:
 #ifdef GAME_GAMTRG_H
     void delete_fchr_core(FCHRstat *theStat)
     {
-        func_001D966C(theStat);
+        objRemoveActor(theStat);
         m_fchrTbl[theStat->getOID() & 0x1FF] = 0;
     }
 #endif

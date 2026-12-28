@@ -102,7 +102,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
     rot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(self->m_chrID));
     part = 0;
     gamGetPos(&D_007812C0, (unsigned int)theArg1, from);
-    func_001D890C(self->m_obj, pos);
+    objGetPos(self->m_obj, pos);
     float ang = atan2f(pos[0] - from[0], pos[2] - from[2]);
     if (ABS(wrapPi(rot[1] - ang)) < 3.14159265358979323846 / 2) {
         part = 1;
@@ -275,7 +275,7 @@ extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
         func_001E71FC(taskMan, 1, -1, 1, 0, task, 0, slot, 0x11);
         float pos[4];
         TskDamageEffParam param;
-        func_001D890C(obj, pos);
+        objGetPos(obj, pos);
         param.m_kind = 1;
         param.m_x = pos[0];
         param.m_y = pos[1] - 40.0f;

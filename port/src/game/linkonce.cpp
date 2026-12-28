@@ -324,8 +324,8 @@ extern "C" void get_o_secta_id__7ObjStatPv(ObjStat *self, void *out)
 {
     *(int *)out = self->m_secta ? self->m_secta->m_id : -1;
 }
-extern "C" void get_o_pos__7ObjStatPv(ObjStat *self, void *out) { func_001D890C(self, (float *)out); }
-extern "C" void get_o_rot__7ObjStatPv(ObjStat *self, void *out) { func_001D8964(self, (float *)out); }
+extern "C" void get_o_pos__7ObjStatPv(ObjStat *self, void *out) { objGetPos(self, (float *)out); }
+extern "C" void get_o_rot__7ObjStatPv(ObjStat *self, void *out) { objGetRot(self, (float *)out); }
 
 GETS(get_a_move_type__8ACHRstatPv, ACHRstat, int, m_moveTaskID)
 GETS(get_a_offset_rot__8ACHRstatPv, ACHRstat, float, m_offsetRot)

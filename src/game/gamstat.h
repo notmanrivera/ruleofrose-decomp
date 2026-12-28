@@ -92,9 +92,9 @@ void gamMakePlacedObject(GamMan *, int, unsigned int, int, unsigned short, void 
 void gamDropPlacedObjects(GamMan *, int);
 ObjStat *func_001D2D00(GamMan *, unsigned int);
 float func_001D4A3C(GamMan *, unsigned int, int);
-void func_001D8DC4(ObjStat *);
-int func_001D96EC(ObjStat *, ObjStatSave *);
-int func_001D9830(ObjStat *, const ObjStatSave *);
+void objUpdateSector(ObjStat *);
+int objSave(ObjStat *, ObjStatSave *);
+int objLoad(ObjStat *, const ObjStatSave *);
 void func_001DB520(FCHRstat *, int, void *);
 GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 int func_001DD00C(GamUnqMan *, unsigned short, unsigned int);

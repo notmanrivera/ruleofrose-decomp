@@ -95,7 +95,7 @@ extern "C" int s2dMesSetFlag2(S2dMes *, int);
 extern "C" int s2dMesFadeOut(S2dMes *, int, int);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
-extern "C" int func_001D8B5C(ObjStat *, float *);
+extern "C" int objCanStandAt(ObjStat *, float *);
 extern "C" void func_0018761C(MsgWin *, int);
 static inline void pause_v2(unsigned int no, MagSystem *sys)
 {
@@ -638,18 +638,18 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
         probe.f[1] = pos.f[1];
         probe.f[0] = pos.f[0] + sinf(angle) * 50.0f;
         probe.f[2] = pos.f[2] + cosf(angle) * 50.0f;
-        if (func_001D8B5C(pc, probe.f)) return 0;
+        if (objCanStandAt(pc, probe.f)) return 0;
         probe.f[0] = pos.f[0] + sinf(angle) * 140.0f;
         probe.f[2] = pos.f[2] + cosf(angle) * 140.0f;
-        if (func_001D8B5C(pc, probe.f)) return 0;
+        if (objCanStandAt(pc, probe.f)) return 0;
         for (i = 0; i < 15; i++) {
             angle = wrapPi(angle + 3.14159265358979323846f / 8);
             probe.f[0] = pos.f[0] + sinf(angle) * 50.0f;
             probe.f[2] = pos.f[2] + cosf(angle) * 50.0f;
-            if (func_001D8B5C(pc, probe.f)) {
+            if (objCanStandAt(pc, probe.f)) {
                 probe.f[0] = pos.f[0] + sinf(angle) * 140.0f;
                 probe.f[2] = pos.f[2] + cosf(angle) * 140.0f;
-                if (func_001D8B5C(pc, probe.f)) {
+                if (objCanStandAt(pc, probe.f)) {
                     func_001F0F9C(getPCOid(&D_007812C0), angle, 1.0f);
                     return 0;
                 }

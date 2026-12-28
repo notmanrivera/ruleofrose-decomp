@@ -339,7 +339,7 @@ extern "C" void func_001F68BC(unsigned int arg0, unsigned int arg1)
     }
     ACHRstat *obj = D_007812C0.getACHRstat(arg1);
     gamGetPos(&D_007812C0, arg0, pos0);
-    func_001D890C(obj, pos1);
+    objGetPos(obj, pos1);
     float ang = func_00217F10(pos1[0] - pos0[0], pos1[2] - pos0[2]);
     dir[0] = sinf(ang);
     dir[1] = 0.0f;
@@ -365,7 +365,7 @@ extern "C" void func_001F68BC(unsigned int arg0, unsigned int arg1)
     dir[0] *= 10.0f;
     dir[2] *= 10.0f;
     sceVu0AddVector(pos3, pos1, dir);
-    if (func_001D5A0C(&D_007812C0, pos3, arg1, 0, 1, 0) == 0 && func_001D8ADC(obj, pos2) != 0) {
+    if (func_001D5A0C(&D_007812C0, pos3, arg1, 0, 1, 0) == 0 && objMoveTo(obj, pos2) != 0) {
         D_002D8F70[D_002D8F68++] = (int)arg0;
     }
 }

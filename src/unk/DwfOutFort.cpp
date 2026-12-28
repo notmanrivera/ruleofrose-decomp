@@ -54,7 +54,7 @@ extern "C" int func_0010423C(int, int);
 extern "C" int func_001636E4(EmyManager *self, int idx);
 extern "C" void func_00163700(EmyManager *self, int idx, int val);
 extern "C" void func_00163720(EmyManager *self, int idx);
-extern "C" void func_001D8A8C(ObjStat *, float *);
+extern "C" void objSetRot(ObjStat *, float *);
 extern "C" int func_00161AAC(DwfOutFort *self);
 
 static inline int DwfFortAnimDone(GamMan *world, EmyOut *obj)
@@ -128,8 +128,8 @@ int DwfOutFort::exec()
                 float rot[4];
                 pos[0] = pos[1] = pos[2] = pos[3] = 0.0f;
                 rot[0] = rot[1] = rot[2] = rot[3] = 0.0f;
-                func_001D89C4((ObjStat *)self->m_objStat, pos);
-                func_001D8A8C((ObjStat *)self->m_objStat, rot);
+                objSetPos((ObjStat *)self->m_objStat, pos);
+                objSetRot((ObjStat *)self->m_objStat, rot);
                 D_006E9840.attachActor(actor, target, self->m_unk44);
                 scenePcMessage(D_006E9840.getScene(), 0, 0);
                 func_001687BC(self, D_002F1158[self->m_unk40], 0x100);
@@ -465,7 +465,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
         self->m_unk38 = 2;
         break;
     }
-    func_001D890C((ACHRstat *)self->m_objStat, pos);
+    objGetPos((ACHRstat *)self->m_objStat, pos);
     float y = func_001D7DE4(&D_007812C0, pos);
     param.m_pos[0] = pos[0];
     param.m_pos[1] = y;

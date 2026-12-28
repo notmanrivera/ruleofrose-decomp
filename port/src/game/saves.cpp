@@ -62,7 +62,7 @@ static bool load(int which)
     const int half = ((GamUnqA0 *)pc->m_unk424)->m_stat.m_maxLp / 2;
     if (which != ROR_SAVE_QUICK && pc->m_lp < half) {
         pc->m_lp = half;
-        func_001D96EC(pc, (ObjStatSave *)D_007812C0.m_pcSave);
+        objSave(pc, (ObjStatSave *)D_007812C0.m_pcSave);
     }
     s_calm = 0;
     s_chapter = work()->m_chapter;

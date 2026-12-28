@@ -685,7 +685,7 @@ items and their stock, the trigger manager (`m_trg`, +0x40), map objects
 - **Before the tasks** `gamManUpdate` (`gamman.cpp:1242`) **[M]**: counts
   the frame (`m_vcount`), sets system flag bit 0 every 25 frames, copies
   the player's and the dog's actor positions into their `ObjStat` objects
-  (`func_001D8F04`, `src/game/gamtrg.cpp:404`), moves the sound listener
+  (`objUpdatePos`, `src/game/gamtrg.cpp:404`), moves the sound listener
   (`func_001E100C`) and, when system flag 2 is set, checks triggers
   against the player (`func_001DEE78`).
 - **After the frame** `func_001C53D8` (line 1265) is empty. **[M]**

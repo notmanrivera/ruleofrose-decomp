@@ -1218,7 +1218,7 @@ void FshOutCollision::enter()
     func_0016A6B4(targetPos);
     func_00166B74(self, selfPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
-    func_001D8964((ObjStat *)self->m_objStat, rot);
+    objGetRot((ObjStat *)self->m_objStat, rot);
     mtn = (ABS_F(fshWrapAngle(yaw - rot[1])) < 3.14159265358979323846 / 2.0) ? 0x1D : 0x20;
     func_001694CC(self, 8);
     emyPlayMotion(self, mtn, 0);
@@ -1387,7 +1387,7 @@ void FshOutDead::enter()
     float pos[4];
     FshDeadEffParam param;
 
-    func_001D890C((ObjStat *)self->m_objStat, pos);
+    objGetPos((ObjStat *)self->m_objStat, pos);
     {
         float y = func_001D7DE4(&D_007812C0, pos);
         param.m_pos[0] = pos[0];

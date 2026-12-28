@@ -58,14 +58,14 @@ extern "C" void func_001DE104(GamTrgMan *, GamTrgElem);
 extern "C" void func_001DDDAC(GamTrgMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
-extern "C" int func_001D8D28(ObjStat *, SctCell *);
+extern "C" int objSetSector(ObjStat *, SctCell *);
 #include "game/gamstat.h"
 extern "C" int func_001F6878(unsigned int);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" int gamGetMapNo(GamMan *);
-extern "C" void func_001D9044(ObjStat *, int, void *);
-extern "C" void func_001D932C(ObjStat *, int, void *);
+extern "C" void objGetValue(ObjStat *, int, void *);
+extern "C" void objSetValue(ObjStat *, int, void *);
 extern "C" void func_001DBC5C(GamMapObj *, int, const float *, float *);
 extern "C" void *func_001F5BDC(int, int, int, int, const char *, float, float);
 extern "C" void sceneRemoveActor(MagScene *, int);
@@ -110,7 +110,7 @@ extern ACHRstat::GetterSlot D_002FC500;
 extern ACHRstat::GetterSlot D_002FC508;
 extern ACHRstat::GetterSlot D_002FC510;
 
-extern "C" void func_001D859C(GamTrg0 *arg0, int arg1)
+extern "C" void valueTableDtor(GamTrg0 *arg0, int arg1)
 {
     heapFree(arg0->m_keys);
     heapFree(arg0->m_vals);
@@ -119,7 +119,7 @@ extern "C" void func_001D859C(GamTrg0 *arg0, int arg1)
     }
 }
 
-extern "C" void func_001D85F8(GamTrg0 *arg0, unsigned short arg1, unsigned short arg2)
+extern "C" void valueTableAdd(GamTrg0 *arg0, unsigned short arg1, unsigned short arg2)
 {
     unsigned int i;
 
@@ -134,7 +134,7 @@ extern "C" void func_001D85F8(GamTrg0 *arg0, unsigned short arg1, unsigned short
     }
 }
 
-extern "C" void func_001D8674(GamTrg0 *arg0, int arg1)
+extern "C" void valueTableRemove(GamTrg0 *arg0, int arg1)
 {
     unsigned int i;
 
@@ -156,7 +156,7 @@ extern "C" void func_001D8674(GamTrg0 *arg0, int arg1)
     }
 }
 
-extern "C" int func_001D8778(GamTrg0 *arg0, int arg1)
+extern "C" int valueTableGet(GamTrg0 *arg0, int arg1)
 {
     unsigned int i;
     int ret = arg0->m_defaultVal;
@@ -173,7 +173,7 @@ extern "C" int func_001D8778(GamTrg0 *arg0, int arg1)
     return (i == arg0->m_count) ? 0 : ret;
 }
 
-extern "C" void func_001D87F4(ObjStat *arg0, int arg1, int arg2, int arg3, unsigned short arg4)
+extern "C" void objStatInit(ObjStat *arg0, int arg1, int arg2, int arg3, unsigned short arg4)
 {
     SET_VTABLE(arg0, 0x258, &_vt$7ObjStat);
     arg0->m_pool.init();
@@ -196,14 +196,14 @@ extern "C" void Xv_ObjStatDtor(ObjStat *arg0, int arg1)
     }
 }
 
-extern "C" void func_001D88FC(ObjStat *arg0)
+extern "C" void objForgetSector(ObjStat *arg0)
 {
     arg0->m_secta = 0;
     arg0->m_unk110 = 0;
     arg0->m_sectaKeep = 0;
 }
 
-extern "C" void func_001D890C(ObjStat *arg0, float *arg1)
+extern "C" void objGetPos(ObjStat *arg0, float *arg1)
 {
     int chrID = arg0->m_chrID;
     if (chrID == -1) {
@@ -218,7 +218,7 @@ extern "C" void func_001D890C(ObjStat *arg0, float *arg1)
     arg1[2] = actor->m_pos.m_z;
 }
 
-extern "C" void func_001D8964(ObjStat *arg0, float *arg1)
+extern "C" void objGetRot(ObjStat *arg0, float *arg1)
 {
     int chrID = arg0->m_chrID;
     if (chrID == -1) {
@@ -238,7 +238,7 @@ extern "C" int func_001D89BC()
     return 0;
 }
 
-extern "C" void func_001D89C4(ObjStat *arg0, float *arg1)
+extern "C" void objSetPos(ObjStat *arg0, float *arg1)
 {
     arg0->m_posParam[0] = arg1[0];
     arg0->m_posParam[1] = arg1[1];
@@ -253,12 +253,12 @@ extern "C" void func_001D89C4(ObjStat *arg0, float *arg1)
         actor->m_dirty = 1;
         SctCell *secta = arg0->m_secta;
         if (secta == 0 || (arg0->m_flg & 0x40)) {
-            func_001D8D28(arg0, func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
+            objSetSector(arg0, func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
         }
     }
 }
 
-extern "C" void func_001D8A8C(ObjStat *arg0, float *arg1)
+extern "C" void objSetRot(ObjStat *arg0, float *arg1)
 {
     int chrID = arg0->m_chrID;
     arg0->m_rotParam[0] = arg1[0];
@@ -269,36 +269,36 @@ extern "C" void func_001D8A8C(ObjStat *arg0, float *arg1)
     }
 }
 
-extern "C" int func_001D8ADC(ObjStat *arg0, float *arg1)
+extern "C" int objMoveTo(ObjStat *arg0, float *arg1)
 {
     SctCell *a = func_001D8064(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     if (a != 0) {
-        func_001D8D28(arg0, a);
+        objSetSector(arg0, a);
         arg1[1] = arg0->m_posParam[1];
-        func_001D89C4(arg0, arg1);
+        objSetPos(arg0, arg1);
         return 1;
     }
     return 0;
 }
 
-extern "C" int func_001D8B5C(ObjStat *arg0, float *arg1)
+extern "C" int objCanStandAt(ObjStat *arg0, float *arg1)
 {
     return func_001D8064(&D_007812C0, arg1, arg0->m_secta,
                            (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2) != 0;
 }
 
-extern "C" void func_001D8B9C(ObjStat *arg0, float *arg1)
+extern "C" void objPutOnGround(ObjStat *arg0, float *arg1)
 {
     SctCell *secta = func_001D8064(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
-    func_001D8D28(arg0, secta);
+    objSetSector(arg0, secta);
     float y = func_001D817C(&D_007812C0, secta, arg1, 0);
     if (y != 100000.0f) {
         arg1[1] = y;
     }
-    func_001D89C4(arg0, arg1);
+    objSetPos(arg0, arg1);
 }
 
-extern "C" float func_001D8C50(ObjStat *arg0)
+extern "C" float objGetGroundHeight(ObjStat *arg0)
 {
     SctCell *var_s2 = 0;
 
@@ -308,16 +308,16 @@ extern "C" float func_001D8C50(ObjStat *arg0)
         var_s2 = func_001D7F48(&D_007812C0, arg0->m_posParam, 0);
         func_001D7EB8(&D_007812C0, 0);
         if (var_s2 != 0) {
-            func_001D8D28(arg0, var_s2);
+            objSetSector(arg0, var_s2);
         } else {
             return 0.0f;
         }
     }
-    func_001D890C(arg0, arg0->m_posParam);
+    objGetPos(arg0, arg0->m_posParam);
     return func_001D817C(&D_007812C0, var_s2, arg0->m_posParam, 0);
 }
 
-extern "C" int func_001D8D28(ObjStat *arg0, SctCell *arg1)
+extern "C" int objSetSector(ObjStat *arg0, SctCell *arg1)
 {
     unsigned int flg = arg0->m_flg;
     if (flg & 0x40) {
@@ -340,7 +340,7 @@ extern "C" int func_001D8D28(ObjStat *arg0, SctCell *arg1)
     return 0;
 }
 
-extern "C" void func_001D8DC4(ObjStat *arg0)
+extern "C" void objUpdateSector(ObjStat *arg0)
 {
     float *pos = arg0->m_posParam;
     int chrID = arg0->m_chrID;
@@ -353,21 +353,21 @@ extern "C" void func_001D8DC4(ObjStat *arg0)
     if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, arg0->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = arg0->m_secta, (secta == 0)) || !(secta->m_rect[0] <= x) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3]))) {
         newSecta = func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
-            func_001D8D28(arg0, newSecta);
+            objSetSector(arg0, newSecta);
         }
     }
 }
 
-extern "C" void func_001D8EA8(ObjStat *arg0)
+extern "C" void objFindSector(ObjStat *arg0)
 {
     SctCell *secta = func_001D8064(&D_007812C0, arg0->m_posParam, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     if (secta != 0) {
         arg0->m_unk110 = 0;
-        func_001D8D28(arg0, secta);
+        objSetSector(arg0, secta);
     }
 }
 
-extern "C" void func_001D8F04(ObjStat *arg0, float *arg1)
+extern "C" void objUpdatePos(ObjStat *arg0, float *arg1)
 {
     DogActor *actor = &D_006FE6A0[arg0->m_chrID];
     float *pos = arg0->m_posParam;
@@ -381,22 +381,22 @@ extern "C" void func_001D8F04(ObjStat *arg0, float *arg1)
     if ((secta == 0) || (x = pos[0], !(secta->m_rect[0] <= x)) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3])) {
         SctCell *newSecta = func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
-            func_001D8D28(arg0, newSecta);
+            objSetSector(arg0, newSecta);
         }
     }
 }
 
-extern "C" void func_001D8FEC(ObjStat *arg0, int arg1)
+extern "C" void objSetSectorNo(ObjStat *arg0, int arg1)
 {
     float buf[4];
 
-    func_001D8D28(arg0, func_001D811C(&D_007812C0, arg1, buf, 0));
+    objSetSector(arg0, func_001D811C(&D_007812C0, arg1, buf, 0));
     if (arg0->m_secta != 0) {
-        func_001D89C4(arg0, buf);
+        objSetPos(arg0, buf);
     }
 }
 
-extern "C" void func_001D9044(ObjStat *arg0, int arg1, void *arg2)
+extern "C" void objGetValue(ObjStat *arg0, int arg1, void *arg2)
 {
     switch (arg1) {
     case 1:
@@ -412,10 +412,10 @@ extern "C" void func_001D9044(ObjStat *arg0, int arg1, void *arg2)
         *(int *)arg2 = arg0->getSectaID();
         break;
     case 5:
-        func_001D890C(arg0, (float *)arg2);
+        objGetPos(arg0, (float *)arg2);
         break;
     case 6:
-        func_001D8964(arg0, (float *)arg2);
+        objGetRot(arg0, (float *)arg2);
         break;
     case 7:
         *(int *)arg2 = arg0->m_curStat;
@@ -465,7 +465,7 @@ extern "C" void func_001D9044(ObjStat *arg0, int arg1, void *arg2)
     }
 }
 
-extern "C" void func_001D932C(ObjStat *arg0, int arg1, void *arg2)
+extern "C" void objSetValue(ObjStat *arg0, int arg1, void *arg2)
 {
     switch (arg1) {
     case 1:
@@ -478,10 +478,10 @@ extern "C" void func_001D932C(ObjStat *arg0, int arg1, void *arg2)
         arg0->m_uid = *(unsigned short *)arg2;
         break;
     case 5:
-        func_001D89C4(arg0, (float *)arg2);
+        objSetPos(arg0, (float *)arg2);
         break;
     case 6:
-        func_001D8A8C(arg0, (float *)arg2);
+        objSetRot(arg0, (float *)arg2);
         break;
     case 7:
         arg0->m_curStat = *(int *)arg2;
@@ -526,7 +526,7 @@ extern "C" void func_001D932C(ObjStat *arg0, int arg1, void *arg2)
 }
 
 extern "C" void func_001D5DA0(GamMan *, unsigned int);
-extern "C" void func_001D95C4(ObjStat *arg0, int arg1)
+extern "C" void objSetHide(ObjStat *arg0, int arg1)
 {
     int idx;
 
@@ -536,7 +536,7 @@ extern "C" void func_001D95C4(ObjStat *arg0, int arg1)
         }
     } else {
         if (arg0->m_flg & 0x40) {
-            func_001D8EA8(arg0);
+            objFindSector(arg0);
         }
     }
     idx = arg0->m_chrID;
@@ -545,7 +545,7 @@ extern "C" void func_001D95C4(ObjStat *arg0, int arg1)
     }
 }
 
-extern "C" void func_001D966C(ObjStat *arg0)
+extern "C" void objRemoveActor(ObjStat *arg0)
 {
     if (arg0->m_chrID != -1) {
         sceneRemoveActor(D_006E9840.getScene(), arg0->m_chrID);
@@ -556,13 +556,13 @@ extern "C" void func_001D966C(ObjStat *arg0)
     }
 }
 
-extern "C" void func_001D96E0(ObjStat *arg0)
+extern "C" void objLeaveSector(ObjStat *arg0)
 {
     arg0->m_secta = 0;
     arg0->m_unk110 = 0;
 }
 
-extern "C" int func_001D96EC(ObjStat *arg0, ObjStatSave *arg1)
+extern "C" int objSave(ObjStat *arg0, ObjStatSave *arg1)
 {
     if (arg0->m_chrID != -1) {
         getActorPos(D_006FBD80.getActor(arg0->m_chrID), arg0->m_posParam);
@@ -572,7 +572,7 @@ extern "C" int func_001D96EC(ObjStat *arg0, ObjStatSave *arg1)
     return 0xB0;
 }
 
-extern "C" int func_001D9830(ObjStat *arg0, const ObjStatSave *arg1)
+extern "C" int objLoad(ObjStat *arg0, const ObjStatSave *arg1)
 {
     *(ObjStatSave *)&arg0->m_oid = *arg1;
     arg0->m_sectaKeep = 0;
@@ -695,7 +695,7 @@ extern "C" void func_001D9B2C(ACHRstat *arg0)
 
 extern "C" void func_001D9E9C(ACHRstat *arg0)
 {
-    func_001D966C(arg0);
+    objRemoveActor(arg0);
     if (func_001E7D7C(&D_007A3D80, arg0->m_unk3E8) != 0) {
         func_001E7724(&D_007A3D80, arg0->m_unk3E8);
     }
@@ -809,7 +809,7 @@ extern "C" void func_001DA228(ACHRstat *arg0, int arg1, void *arg2)
         case 0x1003:
         case 0x1004:
         case 0x1005:
-            func_001D9044(arg0, arg1, arg2);
+            objGetValue(arg0, arg1, arg2);
             break;
         case 0x1100:
             *(int *)arg2 = arg0->m_walkMtn;
@@ -993,7 +993,7 @@ extern "C" void func_001DA740(ACHRstat *arg0, int arg1, void *arg2)
     case 0x1002:
     case 0x1003:
     case 0x1004:
-        func_001D932C(arg0, arg1, arg2);
+        objSetValue(arg0, arg1, arg2);
     case 0x32:
         arg0->m_unk428 = *(unsigned short *)arg2;
         break;
@@ -1238,14 +1238,14 @@ extern "C" void func_001DAC8C(ACHRstat *arg0, int arg1, int arg2)
 
     switch (arg1) {
     case 0x5:
-        func_001D890C(arg0, vec);
+        objGetPos(arg0, vec);
         sceVu0AddVector(vec, vec, (float *)arg2);
-        func_001D89C4(arg0, vec);
+        objSetPos(arg0, vec);
         break;
     case 0x6:
-        func_001D8964(arg0, vec);
+        objGetRot(arg0, vec);
         sceVu0AddVector(vec, vec, (float *)arg2);
-        func_001D8A8C(arg0, (float *)arg2);
+        objSetRot(arg0, (float *)arg2);
         break;
     case 0x7:
         arg0->m_curStat = *(int *)arg2;
@@ -1409,17 +1409,17 @@ extern "C" void func_001DAC8C(ACHRstat *arg0, int arg1, int arg2)
     }
 }
 
-extern "C" int func_001DB17C(ObjStat *arg0, int arg1)
+extern "C" int objGetWork(ObjStat *arg0, int arg1)
 {
     return arg0->m_unk1B0[arg1];
 }
 
-extern "C" void func_001DB18C(ObjStat *arg0, int arg1, int arg2)
+extern "C" void objSetWork(ObjStat *arg0, int arg1, int arg2)
 {
     arg0->m_unk1B0[arg1] = arg2;
 }
 
-extern "C" void func_001DB19C(ObjStat *arg0, int arg1, int arg2)
+extern "C" void objAddWork(ObjStat *arg0, int arg1, int arg2)
 {
     arg0->m_unk1B0[arg1] += arg2;
 }
@@ -1506,7 +1506,7 @@ extern "C" void func_001DB31C(ObjStat *arg0, int arg1, void *arg2)
     case 0x1003:
     case 0x1004:
     case 0x1005:
-        func_001D9044(arg0, arg1, arg2);
+        objGetValue(arg0, arg1, arg2);
         break;
     case 0x1F:
         *(unsigned short *)arg2 = fchr->m_lp;
@@ -1570,7 +1570,7 @@ extern "C" void func_001DB520(FCHRstat *arg0, int arg1, void *arg2)
     case 0x1002:
     case 0x1003:
     case 0x1004:
-        func_001D932C(arg0, arg1, arg2);
+        objSetValue(arg0, arg1, arg2);
         break;
     case 0x1F:
         arg0->m_lp = *(unsigned short *)arg2;
@@ -1659,7 +1659,7 @@ extern "C" void func_001DB7CC(ObjStat *arg0, float *arg1)
     }
     SctCell *secta = arg0->m_secta;
     if ((secta == 0) || (arg0->m_flg & 0x40)) {
-        func_001D8D28(arg0, func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
+        objSetSector(arg0, func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
     }
 }
 

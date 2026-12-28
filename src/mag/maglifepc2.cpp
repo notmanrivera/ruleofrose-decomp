@@ -99,7 +99,7 @@ extern "C" int func_0011C52C(MagLifePC *self, char *thePos, int theMax)
         int obj_secta;
         func_001DA228(obj, 0, &obj_secta);
         if (secta == obj_secta) {
-            func_001D890C(*it, (float *)(thePos + count * 0x10));
+            objGetPos(*it, (float *)(thePos + count * 0x10));
             count++;
             if (count >= theMax) {
                 break;

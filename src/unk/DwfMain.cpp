@@ -121,7 +121,7 @@ extern "C" int func_001637CC(EmyManager *, int);
 extern "C" void func_00163700(EmyManager *, int, int);
 extern "C" void func_00163720(EmyManager *, int);
 extern "C" float func_00167E38(EmyOut *);
-extern "C" void func_001D8A8C(ObjStat *, float *);
+extern "C" void objSetRot(ObjStat *, float *);
 extern const int D_002F1020[];
 extern const float D_002F1030[];
 extern const int D_002F1040[];
@@ -1156,7 +1156,7 @@ extern "C" int func_0015DAA8(ObjStat *obj)
     GamDynPool<ObjStat *>::iterator end;
 
     register float range PS2_REG("$f20") = 700.0f;
-    func_001D890C(obj, &origin.x);
+    objGetPos(obj, &origin.x);
     register GamList<ObjStat *> *candidates PS2_REG("$6") = &list;
     register GamVec3 *center PS2_REG("$5") = &origin;
     register GamMan *game PS2_REG("$4") = &D_007812C0;
@@ -1219,7 +1219,7 @@ extern "C" int func_0015DD74(ACHRstat *stat)
         return 0;
     }
     float bestZ = 490000.0f;
-    func_001D890C(stat, &origin.x);
+    objGetPos(stat, &origin.x);
     int result = 0;
     func_001D35AC(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;
@@ -2244,8 +2244,8 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
                     float rot[4];
                     pos[0] = pos[1] = pos[2] = pos[3] = 0.0f;
                     rot[0] = rot[1] = rot[2] = rot[3] = 0.0f;
-                    func_001D89C4((ObjStat *)self->m_objStat, pos);
-                    func_001D8A8C((ObjStat *)self->m_objStat, rot);
+                    objSetPos((ObjStat *)self->m_objStat, pos);
+                    objSetRot((ObjStat *)self->m_objStat, rot);
                     D_006E9840.attachActor(no, target, self->m_grabNode);
                     scenePcMessage(D_006E9840.getScene(), 0, 0);
                     func_001687BC(self, D_002F1040[self->m_grabSide], 0x100);

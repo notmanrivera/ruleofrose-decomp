@@ -750,10 +750,10 @@ extern "C" void func_00152F3C(NorOutAttack *self)
             func_00166C8C(self, stack.vec);
             func_0017C340((SctMap *)(base + 0x9796C), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
-                func_001D89C4((ObjStat *)self->m_objStat, stack.vec);
+                objSetPos((ObjStat *)self->m_objStat, stack.vec);
             }
         } else {
-            func_001D89C4((ObjStat *)self->m_objStat, stack.vec);
+            objSetPos((ObjStat *)self->m_objStat, stack.vec);
         }
     }
 }

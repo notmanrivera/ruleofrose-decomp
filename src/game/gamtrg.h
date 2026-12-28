@@ -125,7 +125,7 @@ struct GamUnq200 {
 };
 
 // Small lookup table helper (ctor func_001D84C8 in game/gamstat.cpp; methods
-// func_001D859C-0x001D8778 in game/gamtrg.cpp; 0x20 bytes in emy/emy_main.cpp).
+// valueTableDtor-0x001D8778 in game/gamtrg.cpp; 0x20 bytes in emy/emy_main.cpp).
 struct GamTrg0 {
     unsigned int m_count;           // +0x00
     unsigned short *m_keys;         // +0x04
@@ -136,7 +136,7 @@ struct GamTrg0 {
     unsigned char m_pad18[0x8];     // +0x18..+0x1F
 };
 
-// 0xB0-byte snapshot of ObjStat +0x100..+0x1AF (func_001D96EC / func_001D9830).
+// 0xB0-byte snapshot of ObjStat +0x100..+0x1AF (objSave / objLoad).
 struct ObjStatSave {
     int m_data[0xB0 / 4];
 };
@@ -171,8 +171,8 @@ public:
     unsigned char m_unk180[0x10];
     float m_posParam[4];            // +0x190: getPosParam
     float m_rotParam[4];            // +0x1A0: getRotParam
-    int m_unk1B0[0x10];             // +0x1B0..+0x1EF: func_001DB17C/18C/19C
-    float m_keepPos[4];             // +0x1F0: getKeepPosPtr, setKeepPos; func_001D8D28 copies 4 floats
+    int m_unk1B0[0x10];             // +0x1B0..+0x1EF: objGetWork/18C/19C
+    float m_keepPos[4];             // +0x1F0: getKeepPosPtr, setKeepPos; objSetSector copies 4 floats
     unsigned char m_unk200[0x10];
     char m_unk210[0x10];            // +0x210: a 16-character name (parameter 0x1004)
     tagColParam m_colPrmKeep;       // +0x220: getColPrmKeep, setColPrm (which also sets m_colPrm)
@@ -183,7 +183,7 @@ public:
     // Vtable pointer at +0x258: GamMan's gamDeleteFchr deletes one through
     // it (slot 1, the destructor at 0x001D88C8). Two slots. Tail-padded to 0x280.
     ObjStat() {}
-    ObjStat(int theStat, int theOID, int theChrID, unsigned short theUID, int thePoolMax) asm("func_001D87F4");
+    ObjStat(int theStat, int theOID, int theChrID, unsigned short theUID, int thePoolMax) asm("objStatInit");
     virtual ~ObjStat();
 
     int getOID() const { return m_oid; }
@@ -371,7 +371,7 @@ extern "C" void func_001DA07C(ACHRstat *theStat);
 extern "C" void func_001DA228(ACHRstat *theStat, int theId, void *theOut);
 // Moves theStat to thePos when a sector cell holds it (the height comes from
 // the object); returns 1, or 0 when no cell does.
-extern "C" int func_001D8ADC(ObjStat *theStat, float *thePos);
+extern "C" int objMoveTo(ObjStat *theStat, float *thePos);
 
 inline ACHRstat::ACHRstat(int theStat, int theOID, int theChrID, unsigned short theUID)
     : ObjStat(theStat, theOID, theChrID, theUID, 0x40)
@@ -614,13 +614,13 @@ void func_001DB71C(ObjStat *obj, float *pos);              // position
 
 // game/gamtrg.cpp: the position and the rotation of an object, from its
 // actor when it has one (m_chrID != -1), else from m_posParam / m_rotParam.
-extern "C" void func_001D890C(ObjStat *obj, float *pos);
-extern "C" void func_001D8964(ObjStat *obj, float *rot);
+extern "C" void objGetPos(ObjStat *obj, float *pos);
+extern "C" void objGetRot(ObjStat *obj, float *rot);
 
-extern "C" void func_001D89C4(ObjStat *self, float *thePos);
+extern "C" void objSetPos(ObjStat *self, float *thePos);
 
 // GamTrg0's add (game/gamtrg.cpp): theKey and theVal into the first free slot.
-extern "C" void func_001D85F8(GamTrg0 *self, unsigned short theKey, unsigned short theVal);
+extern "C" void valueTableAdd(GamTrg0 *self, unsigned short theKey, unsigned short theVal);
 
 // Whether the unique object theUid has any of theFlags set (game/gamtrg.cpp).
 // game/gamstat.h declares it too, for gamstat.cpp.

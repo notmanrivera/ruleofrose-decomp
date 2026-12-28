@@ -126,7 +126,7 @@ void ror_enhance_fell(EmyMain *foe)
     f->id = foe->m_id;
     f->chr = foe->m_unk04;
     f->visit = s_visit;
-    func_001D890C((ObjStat *)foe->m_objStat, f->pos);
+    objGetPos((ObjStat *)foe->m_objStat, f->pos);
 }
 
 static void hideFoe(EmyMain *foe)
@@ -156,7 +156,7 @@ void ror_enhance_foe(EmyMain *foe)
         foe->m_unk1CC = DEAD;
     else
         func_001661DC(foe, 2);  // dead, from its next frame on
-    func_001D89C4((ObjStat *)foe->m_objStat, f->pos);
+    objSetPos((ObjStat *)foe->m_objStat, f->pos);
     hideFoe(foe);
 }
 

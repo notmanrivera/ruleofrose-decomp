@@ -939,7 +939,35 @@ address	name	confidence	their_description
 0x001d3a38	GamMan::setNoise	medium	Scale a scalar and pass to downstream setter 130DE0 (they call it a shared scalar/brightness)
 0x001d3ac8	GamMan::holdNoise	medium	Preserve/restore stored scalar through setNoise
 0x001d3b44	GamMan::onScriptExit	medium	Script-context actions during exit notification
-0x001d890c	GamMan::getActorPosition	high	Copy model-slot position or fallback object coordinates
+0x001d859c	valueTableDtor	high	GamTrg0's destructor: frees its two arrays [task 37]
+0x001d85f8	valueTableAdd	high	Puts a key and a value in the table's first free place [task 37]
+0x001d8674	valueTableRemove	high	Takes a value out of the table and moves the later ones up [task 37]
+0x001d8778	valueTableGet	high	The value of a key, the default one when the key is not there [task 37]
+0x001d87f4	objStatInit	high	Constructor body of ObjStat: id, uid, actor, stat; no sector, no area [task 37]
+0x001d88fc	objForgetSector	high	Clears the present and the kept sector [task 37]
+0x001d890c	objGetPos	high	Copies the place, from the actor when it has one (R33: GamMan::getActorPosition) [task 37]
+0x001d8964	objGetRot	high	Copies the angles, from the actor when it has one [task 37]
+0x001d89c4	objSetPos	high	Sets the place, moves the actor and finds the sector again [task 37]
+0x001d8a8c	objSetRot	high	Sets the angles and turns the actor [task 37]
+0x001d8adc	objMoveTo	high	Goes to a place if a sector is there, at the last height; 1 when it did [task 37]
+0x001d8b5c	objCanStandAt	high	Whether a sector is at a place [task 37]
+0x001d8b9c	objPutOnGround	high	Goes to a place at the ground's height there [task 37]
+0x001d8c50	objGetGroundHeight	high	Height of the ground under the object, 0 with no sector [task 37]
+0x001d8d28	objSetSector	high	Sets the sector; for one with collision also lists it and keeps the place as good [task 37]
+0x001d8dc4	objUpdateSector	high	Takes the actor's place and finds the sector again when it left the old one [task 37]
+0x001d8ea8	objFindSector	high	Finds the sector of the object's place [task 37]
+0x001d8f04	objUpdatePos	high	objUpdateSector that also gives the place back [task 37]
+0x001d8fec	objSetSectorNo	high	Puts the object on the middle of a sector, by number [task 37]
+0x001d9044	objGetValue	high	Reads one of the object's values by number [task 37]
+0x001d932c	objSetValue	high	Sets one of the object's values by number [task 37]
+0x001d95c4	objSetHide	high	Hides or shows the actor and takes its collision out or in [task 37]
+0x001d966c	objRemoveActor	high	Takes the actor out of the scene; for an item also its glint [task 37]
+0x001d96e0	objLeaveSector	high	Clears the present sector, not the kept one [task 37]
+0x001d96ec	objSave	high	Copies the saved part (0xB0 bytes), after taking place and angles from the actor [task 37]
+0x001d9830	objLoad	high	Puts the saved part back, with no sector [task 37]
+0x001db17c	objGetWork	medium	Reads word n of m_unk1B0, which only the scripts use [task 37]
+0x001db18c	objSetWork	medium	Sets word n of m_unk1B0 [task 37]
+0x001db19c	objAddWork	medium	Adds to word n of m_unk1B0 [task 37]
 0x001db71c	GamMan::getWorldObjectPosition	medium	Same for world objects
 0x001db8e8	GamMan::lookupMapName	high	Look up selected map metadata, choose name/path string
 0x001dbcf0	GamMan::bindMapMetadata	high	Set embedded map fields from metadata lookup (+0x1C0/+0x1D0)

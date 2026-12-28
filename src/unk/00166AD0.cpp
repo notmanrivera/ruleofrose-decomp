@@ -27,7 +27,7 @@ extern "C" float sinf(float);
 extern "C" float cosf(float);
 extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
 extern char D_002F1C10[],D_002F1C18[];
-extern "C" void func_001D8A8C(ObjStat *, float *);
+extern "C" void objSetRot(ObjStat *, float *);
 #include "sdk/libvu0.h"
 #include "game/gamoid.h"
 extern "C" float atan2f(float,float);
@@ -92,7 +92,7 @@ extern "C" void func_00166B74(EmyOut *theOut, float *arg1)
     float mat[16];
     float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_oid);
     cCopy(arg1, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]));
-    func_001D890C((ObjStat *)temp_s3, sp);
+    objGetPos((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
 
@@ -103,7 +103,7 @@ extern "C" void func_00166C8C(EmyOut *theOut, float *arg1)
     float mat[16];
     float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_targetOid);
     cCopy(arg1, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_targetOid)]));
-    func_001D890C((ObjStat *)temp_s3, sp);
+    objGetPos((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
 
@@ -836,8 +836,8 @@ extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, in
         float diff = wrap_angle(targetRot[1] - rot[1]);
         rot[1] = wrap_angle(rot[1] + diff * t);
     }
-    func_001D89C4((ObjStat *)arg0->m_achr, pos);
-    func_001D8A8C((ObjStat *)arg0->m_achr, rot);
+    objSetPos((ObjStat *)arg0->m_achr, pos);
+    objSetRot((ObjStat *)arg0->m_achr, rot);
     return ret;
 }
 
@@ -880,14 +880,14 @@ extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
     pos[1] = mat[13];
     pos[2] = mat[14];
     pos[1] = func_001D7DE4(&D_007812C0, pos);
-    func_001D89C4((ObjStat *)arg0->m_achr, pos);
+    objSetPos((ObjStat *)arg0->m_achr, pos);
     float zero = 0.0f;
     rot[2] = zero;
     rot[0] = zero;
     float yaw = getCurRotY__8DogActor(actor);
     rot[1] = yaw;
     rot[1] = wrap_angle((float)((double)(yaw + rotOffset) + 3.14159265358979323846));
-    func_001D8A8C((ObjStat *)arg0->m_achr, rot);
+    objSetRot((ObjStat *)arg0->m_achr, rot);
 }
 
 struct EmyOut;

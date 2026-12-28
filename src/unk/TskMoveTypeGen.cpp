@@ -49,8 +49,8 @@ extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const cha
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" float sceneGetMotionLength(MagScene *, int, int);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
-extern "C" int func_001D8B5C(ObjStat *, float *);
-extern "C" void func_001D8B9C(ObjStat *, float *);
+extern "C" int objCanStandAt(ObjStat *, float *);
+extern "C" void objPutOnGround(ObjStat *, float *);
 extern "C" float func_00217F10(float, float);
 extern "C" void func_001F61EC(unsigned int);
 extern "C" const char D_002FDBF0[];
@@ -369,7 +369,7 @@ extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
 {
     if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0 ||
         arg0->m_cnt == 1) {
-        func_001D8964(arg0->m_obj, arg0->m_rot.f);
+        objGetRot(arg0->m_obj, arg0->m_rot.f);
         arg0->m_cnt = 2;
         return 0;
     }
@@ -416,7 +416,7 @@ extern "C" int moveGenStepHit(TskMoveTypeGen *arg0)
         return 0;
     }
     sceVu0AddVector((float *)temp_s1, (float *)temp_s1, (const float *)&arg0->m_vel);
-    if (func_001D8ADC(arg0->m_obj, (float *)temp_s1) != 0) {
+    if (objMoveTo(arg0->m_obj, (float *)temp_s1) != 0) {
         arg0->m_cnt--;
         vu0CopyVector((float *)&arg0->m_lastPos, temp_s1);
         return 0;
@@ -434,7 +434,7 @@ extern "C" int moveGenStep(TskMoveTypeGen *arg0)
         }
     }
     sceVu0AddVector((float *)pos, (float *)pos, (const float *)&arg0->m_vel);
-    func_001D8B9C(arg0->m_obj, pos->f);
+    objPutOnGround(arg0->m_obj, pos->f);
     arg0->m_cnt = arg0->m_cnt - 1;
     return 0;
 }
@@ -643,14 +643,14 @@ void TskMoveTypeRound::term()
 {
 }
 
-extern "C" void func_001D8A8C(ObjStat *, float *);
+extern "C" void objSetRot(ObjStat *, float *);
 extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
 {
     GamStatOut out;
 
     (arg0->*(arg0->m_func))();
     if ((func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0 && arg0->m_obj->checkFlg(0x40)) ||
-        func_001D8ADC(arg0->m_obj, arg0->m_pos.f) == 0) {
+        objMoveTo(arg0->m_obj, arg0->m_pos.f) == 0) {
         scePrintf(D_002FDBF0, out.m_oid);
         if (!(arg0->m_flg & 1)) {
             arg0->m_obj->setFlg(0x1000);
@@ -672,7 +672,7 @@ extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
         }
         arg0->m_flg &= ~1;
     }
-    func_001D8A8C(arg0->m_obj, arg0->m_rot.f);
+    objSetRot(arg0->m_obj, arg0->m_rot.f);
     return 0;
 }
 
@@ -870,9 +870,9 @@ int TskMovePointPath::exec(int, int, void *)
         if (arg0->m_type < 4) {
             sceVu0AddVector((float *)arg0->m_pos.f, (float *)arg0->m_pos.f, (const float *)arg0->m_vel.f);
         } else {
-            func_001D890C((ObjStat *)arg0->m_obj, (float *)arg0->m_pos.f);
+            objGetPos((ObjStat *)arg0->m_obj, (float *)arg0->m_pos.f);
         }
-        if (func_001D8ADC((ObjStat *)arg0->m_obj, (float *)arg0->m_pos.f) != 0) {
+        if (objMoveTo((ObjStat *)arg0->m_obj, (float *)arg0->m_pos.f) != 0) {
             arg0->m_cnt--;
         }
         return 0;
@@ -1027,7 +1027,7 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
 {
     float dist, angle;
     if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0 || (unsigned int)arg0->m_cnt == 1) {
-        func_001D8964(arg0->m_obj, arg0->m_rot.f);
+        objGetRot(arg0->m_obj, arg0->m_rot.f);
         arg0->m_cnt = 2;
     } else {
         arg0->m_unk294 = 0;
@@ -1080,7 +1080,7 @@ extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
         return 0;
     }
     sceVu0AddVector((float *)pos, (float *)pos, (const float *)&arg0->m_vel);
-    if (func_001D8ADC((ObjStat *)arg0->m_obj, (float *)pos) != 0) {
+    if (objMoveTo((ObjStat *)arg0->m_obj, (float *)pos) != 0) {
         arg0->m_cnt--;
         vu0CopyVector((float *)&arg0->m_prevPos, pos->f);
         return 0;
@@ -1099,7 +1099,7 @@ extern "C" int func_001ECEBC(TskMoveSectaFindPath *arg0)
         }
     }
     sceVu0AddVector((float *)pos, (float *)pos, (const float *)&arg0->m_vel);
-    func_001D8B9C(arg0->m_obj, pos->f);
+    objPutOnGround(arg0->m_obj, pos->f);
     arg0->m_cnt = arg0->m_cnt - 1;
     return 0;
 }
@@ -1736,7 +1736,7 @@ TskAvoidMove::TskAvoidMove(unsigned int theOid, GamStatOut *theHit, int theSteps
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFD8;
         return;
     }
-    if (!func_001F5558(m_oid, pos, D_002FDFE0)) func_001D890C(m_obj, pos);
+    if (!func_001F5558(m_oid, pos, D_002FDFE0)) objGetPos(m_obj, pos);
     if (theHit) {
         int kind = oidKind(&theHit->m_oid);
         if (theAvoid && (kind == 1 || kind == 2)) {
@@ -1798,15 +1798,15 @@ extern "C" int func_001EF498(TskAvoidMove *arg0) {
     float probe[4] ALIGNED(16);
     GamStatOut hit;
     hit.m_oid = 0;
-    func_001D890C(arg0->m_obj, arg0->m_pos.f);
+    objGetPos(arg0->m_obj, arg0->m_pos.f);
     sceVu0AddVector(next, arg0->m_pos.f, arg0->m_vel.f);
     sceVu0AddVector(probe, arg0->m_pos.f, arg0->m_probe.f);
-    if (!func_001D8B5C(arg0->m_obj, probe)) {
+    if (!objCanStandAt(arg0->m_obj, probe)) {
         int i = 0;
         float angle = arg0->m_yaw + 3.14159265358979323846 / 4;
         for (;;) {
             if (i < 16) {
-                if (func_001D8B5C(arg0->m_obj, probe)) goto done;
+                if (objCanStandAt(arg0->m_obj, probe)) goto done;
             } else break;
             i++;
             arg0->m_probe.f[0] = sinf(angle) * arg0->m_speed * 1.25f;
@@ -1818,7 +1818,7 @@ extern "C" int func_001EF498(TskAvoidMove *arg0) {
         arg0->m_speed = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
         i = 0;
         while (i < 16) {
-            if (func_001D8B5C(arg0->m_obj, probe)) break;
+            if (objCanStandAt(arg0->m_obj, probe)) break;
             i++;
             arg0->m_probe.f[0] = sinf(angle) * arg0->m_speed * 1.25f;
             arg0->m_probe.f[1] = 0.0f;
@@ -1834,7 +1834,7 @@ done:
         if (i >= 16) return 1;
         arg0->m_yaw = angle;
     } else {
-        func_001D89C4(arg0->m_obj, next);
+        objSetPos(arg0->m_obj, next);
         if (arg0->m_step++ > arg0->m_stepNum) {
             if (!func_001D5A0C(&D_007812C0, next, arg0->m_oid, 0, 0, &hit)) return 1;
         }
@@ -1848,7 +1848,7 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
     TskVec4 node;
     GamStatOut info;
     info.m_oid = 0;
-    func_001D890C(arg0->m_obj, arg0->m_pos.f);
+    objGetPos(arg0->m_obj, arg0->m_pos.f);
     if (func_001F5558(arg0->m_oid, node.f, D_002FDFE0) == 0) {
         vu0CopyVector(node.f, arg0->m_pos.f);
     }
@@ -1859,7 +1859,7 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
         }
     }
     sceVu0AddVector(pos.f, arg0->m_pos.f, arg0->m_vel.f);
-    func_001D89C4(arg0->m_obj, pos.f);
+    objSetPos(arg0->m_obj, pos.f);
     GamMan *man;
     int *step;
     register GamStatOut *out PS2_REG("$9");
@@ -1886,10 +1886,10 @@ extern "C" int func_001EF9CC(TskAvoidMove *arg0)
     TskVec4 *p20;
 
     p20 = &arg0->m_pos;
-    func_001D890C(arg0->m_obj, (float *)p20);
+    objGetPos(arg0->m_obj, (float *)p20);
     sceVu0AddVector((float *)&pos, (float *)p20, (const float *)&arg0->m_vel);
-    if (func_001D8B5C(arg0->m_obj, (float *)&pos) != 0) {
-        func_001D89C4(arg0->m_obj, (float *)&pos);
+    if (objCanStandAt(arg0->m_obj, (float *)&pos) != 0) {
+        objSetPos(arg0->m_obj, (float *)&pos);
         if (arg0->m_moveCnt++ >= 9) {
             return 1;
         }
@@ -1931,14 +1931,14 @@ extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2
     point[0] = arg2[0] + sinf(angle) * length;
     point[1] = arg2[1];
     point[2] = arg2[2] + cosf(angle) * length;
-    if (!func_001D8B5C(arg0->m_obj, point)) {
+    if (!objCanStandAt(arg0->m_obj, point)) {
         i = 0;
         angle += 3.14159265358979323846 / 4;
         for (;;) {
             bool more = i < 16;
             i++;
             if (more) {
-                if (func_001D8B5C(arg0->m_obj, point)) goto done;
+                if (objCanStandAt(arg0->m_obj, point)) goto done;
             } else break;
             point[0] = arg2[0] + sinf(angle) * length;
             point[1] = arg2[1];
@@ -1950,7 +1950,7 @@ extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2
         i = 0;
         while (i < 16) {
             i++;
-            if (func_001D8B5C(arg0->m_obj, point)) break;
+            if (objCanStandAt(arg0->m_obj, point)) break;
             point[0] = arg2[0] + sinf(angle) * arg0->m_speed;
             point[1] = arg2[1];
             point[2] = arg2[2] + cosf(angle) * arg0->m_speed;
@@ -1983,14 +1983,14 @@ extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2
     point[0] = arg2[0] + sinf(angle) * r;
     point[1] = arg2[1];
     point[2] = arg2[2] + cosf(angle) * r;
-    if (!func_001D8B5C(arg0->m_obj, point)) {
+    if (!objCanStandAt(arg0->m_obj, point)) {
         i = 0;
         angle += 3.14159265358979323846 / 4;
         for (;;) {
             bool more = i < 16;
             i++;
             if (more) {
-                if (func_001D8B5C(arg0->m_obj, point)) goto done;
+                if (objCanStandAt(arg0->m_obj, point)) goto done;
             } else break;
             len = dist;
             point[0] = arg2[0] + sinf(angle) * len;
@@ -2004,7 +2004,7 @@ extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2
         for (;;) {
             bool more = i < 16;
             i++;
-            if (!more || func_001D8B5C(arg0->m_obj, point)) break;
+            if (!more || objCanStandAt(arg0->m_obj, point)) break;
             point[0] = arg2[0] + sinf(angle) * r;
             point[1] = arg2[1];
             point[2] = arg2[2] + cosf(angle) * r;
