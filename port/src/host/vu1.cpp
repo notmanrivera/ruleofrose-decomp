@@ -10,6 +10,7 @@
 #include <math.h>
 #include <string.h>
 
+#include <utility>
 #include <vector>
 
 namespace ror {
@@ -253,12 +254,184 @@ bool turned_away(List &l)
     return true;
 }
 
-// 3DC, 3DE: the strip as a packet for the GS, with the strip's texture places
-// or with those the routines made.
-template <bool MADE> bool strip(List &l)
+// Which sides of the view a corner is out of, as CLIP gives them: x > w, x < -w,
+// then y and z.
+inline unsigned outside(__m128 p)
+{
+    alignas(16) float f[4];
+    _mm_store_ps(f, p);
+    const float w = fabsf(f[3]);
+    unsigned bits = 0;
+    for (int k = 0; k < 3; k++)
+        bits |= (f[k] > w ? 1u : 0u) << 2 * k | (f[k] < -w ? 2u : 0u) << 2 * k;
+    return bits;
+}
+
+// A strip with corners outside the view: TO_CLIP has made the positions, and
+// the two rows after it lead from there to the screen.
+struct Cutter {
+    enum { PACKET = 876, CORNERS = 918, OTHER = 948, KEPT = 1020 };      // places in memory
+    struct Corner { __m128 place, colour, texture; };
+    List &l;
+    __m128 scale, offset;
+    float fog, fog_by;
+
+    explicit Cutter(List &list)
+        : l(list), scale(get(l.mem(TO_CLIP + 4))), offset(get(l.mem(TO_CLIP + 5))), fog(ps2_float(l.mem(FOG).f[2])),
+          fog_by(ps2_float(l.mem(FOG).f[3]))
+    {
+    }
+    __m128 on_screen(__m128 p) const { return add(mul(scale, p), mul(offset, _mm_shuffle_ps(p, p, 0xFF))); }
+    static float w(__m128 v) { return _mm_shuffle_ps(v, v, 0xFF)[0]; }
+    float fog_at(float q) const { return under(over(fog + fog_by * q, 0.0f), 255.0f); }
+    Corner corner(uint32_t at) const { return {get(l.mem(at)), get(l.mem(at + 1)), get(l.mem(at + 2))}; }
+    void keep(uint32_t &at, const Corner &c)
+    {
+        put(l.mem(at++), c.place);
+        put(l.mem(at++), c.colour);
+        put(l.mem(at++), c.texture);
+    }
+    // Where the side between two corners crosses a plane of the view.
+    Corner crossing(const Corner &a, const Corner &b, int axis, float side)
+    {
+        alignas(16) float p[4], q[4];
+        _mm_store_ps(p, a.place);
+        _mm_store_ps(q, b.place);
+        const float da = p[axis] - p[3] * side, db = q[axis] - q[3] * side;
+        const __m128 of_a = all(fabsf(db)), of_b = all(fabsf(da)), by = all(fabsf(divide(1.0f, db - da)));
+        const auto between = [&](__m128 x, __m128 y) { return mul(add(mul(x, of_a), mul(y, of_b)), by); };
+        const VuReg tag = l.mem(TAG);
+        for (int k = 1; k < 4; k++)
+            l.mem(PACKET).u[k] = tag.u[k];
+        return {between(a.place, b.place), add(between(a.colour, b.colour), all(0.001f)), between(a.texture, b.texture)};
+    }
+    // The part of a triangle (its corners at `in`, the first again at the
+    // end) inside each plane in turn, sent as a fan.
+    void cut()
+    {
+        static const struct { int axis; float side; unsigned bit; } planes[6] = {
+            {2, -1.0f, 32}, {2, 1.0f, 16}, {0, -1.0f, 2}, {0, 1.0f, 1}, {1, -1.0f, 8}, {1, 1.0f, 4}};
+        uint32_t in = CORNERS, out = OTHER, n = 3;
+        const __m128 zero = _mm_setzero_ps();
+        for (const auto &plane : planes) {
+            uint32_t to = out, kept = 0;
+            Corner a = corner(in);
+            a.texture = add(a.texture, zero);       // which makes a -0 0
+            bool a_out = outside(a.place) & plane.bit;
+            for (uint32_t k = 1; k <= n; k++) {
+                const Corner b = corner(in + 3 * k);
+                const bool b_out = outside(b.place) & plane.bit;
+                if (!a_out) {
+                    keep(to, a);
+                    kept++;
+                }
+                if (a_out != b_out) {
+                    keep(to, crossing(a, b, plane.axis, plane.side));
+                    kept++;
+                }
+                a = {add(b.place, zero), add(b.colour, zero), add(b.texture, zero)};
+                a_out = b_out;
+            }
+            if (!kept)
+                return;
+            keep(to, corner(out));
+            n = kept;
+            std::swap(in, out);
+        }
+        l.mem(PACKET).u[0] = (n + 0x8000) & 0xFFFF;
+        l.v.xgkick(l.v, PACKETS);
+        for (uint32_t k = 0; k < n; k++) {
+            const Corner c = corner(in + 3 * k);
+            const __m128 place = on_screen(c.place);
+            const float q = divide(1.0f, w(place));
+            VuReg *const to = &l.mem(PACKET + 1 + 4 * k);
+            alignas(16) VuReg f;
+            put(f, whole(all(fog_at(q)), 16.0f));
+            to[0].u[3] = f.u[3];
+            put(to[1], _mm_blendv_ps(c.texture, mul(c.texture, all(q)), xyz_mask()));
+            put(to[2], whole(c.colour, 1.0f));
+            put(to[3], whole(mul(place, all(q)), 16.0f));
+        }
+        l.v.xgkick(l.v, PACKET);
+    }
+};
+
+template <bool MADE> bool strip_cut(List &l, uint32_t back)
 {
     const uint32_t n = l.whole(STRIP, 3), top = l.v.top, to = l.whole(PACKETS, 2);
-    if (n < 3 || l.mem(VERTICES).u[1] & 0x8000)     // it cuts triangles
+    if (!n)
+        return false;
+    const uint32_t places = l.whole(STRIP, 0) + top, colours = l.whole(STRIP, 1) + top, indices = l.whole(STRIP, 2) + top;
+    const __m128 zero = _mm_setzero_ps(), full = all(255.0f), factor = get(l.mem(COLOUR_FACTOR)), added = get(l.mem(LIGHT_ADDED));
+    VuReg tag = l.mem(TAG);
+    tag.u[0] = (uint32_t)(int32_t)(int16_t)(n + 0x8000);
+    tag.u[1] = l.mem(l.at++).u[1];
+    l.mem(to) = tag;
+    Cutter cutter(l);
+    Cutter::Corner last[3] = {};                    // this corner and the two before
+    unsigned out[3] = {0, 0, 0};
+    for (uint32_t j = 0; j < n; j++) {
+        const uint32_t index = l.whole(indices + j, 0), i = index & 0x7FFF;
+        const __m128 own = mul(get(l.mem(colours + j)), factor);
+        last[0] = last[1];
+        last[1] = last[2];
+        out[0] = out[1];
+        out[1] = out[2];
+        last[2].place = get(l.mem(PLACED + i));
+        last[2].colour = most(least(add(mul(added, own), mul(get(l.mem(LIGHT + i)), own)), full), zero);
+        last[2].texture = _mm_blendv_ps(all(2048.0f), get(l.mem(MADE ? TEXTURE + i : places + j)), xyz_mask());
+        out[2] = outside(last[2].place);
+        const uint32_t at = to + 1 + 4 * j;
+        bool draws = !(index & 0x8000);
+        if (draws && j >= 2 && (out[0] | out[1] | out[2])) {
+            draws = false;
+            const unsigned beyond = out[0] & out[1] & out[2];
+            if (beyond == 1)                        // the last test's branch stores this on its way out
+                l.mem(Cutter::KEPT + 2).u[0] = n - j;
+            if (!beyond) {
+                // The program keeps its registers here.
+                const uint32_t kept[10] = {n - j, at, index, (uint32_t)(out[0] != 0) + (out[1] != 0) + (out[2] != 0), out[1] != 0,
+                                           out[2] != 0, 0x7FFF, MADE ? 0x4E4u : 0x49Fu, l.at & 0xFFFF, back};
+                for (int k = 0; k < 4; k++) {
+                    l.mem(Cutter::KEPT + 2).u[k] = kept[k];
+                    l.mem(Cutter::KEPT + 1).u[k] = kept[4 + k];
+                }
+                l.mem(Cutter::KEPT).u[0] = kept[8];
+                l.mem(Cutter::KEPT).u[1] = kept[9];
+                const bool flat = l.mem(TAG).u[1] & 1;
+                uint32_t in = Cutter::CORNERS;
+                for (const int k : {0, 1, 2, 0}) {
+                    Cutter::Corner c = last[k];
+                    if (flat)
+                        c.colour = last[2].colour;
+                    cutter.keep(in, c);
+                }
+                cutter.cut();
+            }
+        }
+        const __m128 place = cutter.on_screen(last[2].place);
+        const float q = divide(1.0f, Cutter::w(place));
+        const __m128 done = whole(_mm_blendv_ps(all(cutter.fog_at(q) + (draws ? 0.0f : 2048.0f)), mul(place, all(q)), xyz_mask()), 16.0f);
+        put(l.mem(at), done);
+        put_xyz(l.mem(at + 1), mul(last[2].texture, all(q)));
+        put(l.mem(at + 2), whole(last[2].colour, 1.0f));
+        put(l.mem(at + 3), done);
+    }
+    VuReg &packets = l.mem(PACKETS);
+    packets.u[2] = packets.u[3] & 0xFFFF;
+    packets.u[3] = to;
+    l.v.xgkick(l.v, to);
+    return true;
+}
+
+// 3DC, 3DE: the strip as a packet for the GS, with the strip's texture places
+// or with those the routines made.
+template <bool MADE> bool strip(List &l, uint32_t back)
+{
+    if (l.mem(VERTICES).u[1] & 0x8000)
+        return strip_cut<MADE>(l, back);
+    const uint32_t n = l.whole(STRIP, 3), top = l.v.top, to = l.whole(PACKETS, 2);
+    if (n < 3)
         return false;
     const uint32_t places = l.whole(STRIP, 0) + top, colours = l.whole(STRIP, 1) + top, indices = l.whole(STRIP, 2) + top;
     const __m128 zero = _mm_setzero_ps(), full = all(255.0f), factor = get(l.mem(COLOUR_FACTOR)),
@@ -299,7 +472,7 @@ bool send_ready(List &l)                // 011: a packet in the list, entry_y qu
     return true;
 }
 
-bool routine(List &l, uint32_t place)
+bool routine(List &l, uint32_t place, uint32_t back)
 {
     switch (place) {
     case 0x00A: l.v.xgkick(l.v, PACKETS); return true;
@@ -315,8 +488,8 @@ bool routine(List &l, uint32_t place)
     case 0x19A: return spot(l);
     case 0x321: return texture_from_position(l);
     case 0x389: return texture_by_matrix(l);
-    case 0x3DC: return strip<false>(l);
-    case 0x3DE: return strip<true>(l);
+    case 0x3DC: return strip<false>(l, back);
+    case 0x3DE: return strip<true>(l, back);
     }
     return false;
 }
@@ -353,7 +526,7 @@ bool run_list(Vu &v, uint32_t pc)
         if (!place)
             return true;
         const uint32_t before = l.at;
-        if (!routine(l, place)) {
+        if (!routine(l, place, back)) {
             v.vi[2] = (uint16_t)l.entry_y;
             v.vi[12] = v.top;
             v.vi[13] = (uint16_t)before;
