@@ -1469,7 +1469,7 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302380);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A158);
 
-// NON_MATCHING: 32/94 differ, 16 edits: the game keeps the last VIF words (three zeros, 0x60000000 and 0x0C008000) in registers, ours are folded into the stores.
+// NON_MATCHING: 28/94 differ, 10 edits: the game keeps the three zeros of the last VIF words in registers, ours are folded into the stores
 #ifdef NON_MATCHING
 unsigned int *func_0021A270(unsigned int *p, const u_long128 *theFog)
 {
@@ -1512,7 +1512,15 @@ unsigned int *func_0021A270(unsigned int *p, const u_long128 *theFog)
         }
         *(PACKET_ORDER unsigned int *)p = 0xA; p += 4;
         *(PACKET_ORDER unsigned int *)p = 0;  p += 4;
-        { int a = (unsigned int)p - (unsigned int)direct; int b = a - 4; int c = (unsigned int)b >> 4; c <<= 16; c |= 0x60000000; c |= 0x0C008000; *direct = c; }
+        {
+            // The game has the second word in a register of its own.
+            register unsigned int mode PS2_REG("$12") = 0x0C008000;
+            int code = (((unsigned int)p - (unsigned int)direct - 4) >> 4) << 16;
+
+            code |= 0x60000000;
+            code |= mode;
+            *direct = code;
+        }
         y = 0; z = 0; w = 0;
         ((PACKET_ORDER unsigned int *)p)[0] = 0x14000001;
         ((PACKET_ORDER unsigned int *)p)[1] = y;
@@ -1749,89 +1757,57 @@ int func_0021A8E0(I3rRoot *theRoot)
     return 0;
 }
 
-// NON_MATCHING: 18/53 differ, 25 edits
-#ifdef NON_MATCHING
+// Puts a map of the caller's in place of every map with the same number that the
+// textures under theRoot use, and marks the animations of those textures as active.
 int func_0021A938(I3rRoot *theRoot, I3rStqMapEntity *theEntity)
 {
-    register I3rItemData *rootData PS2_REG("$4") = &theRoot->m_itemData;
-    register I3rItemData *list PS2_REG("$14");
-    register int active PS2_REG("$3");
-    register unsigned int id PS2_REG("$7") = theEntity->m_unk41;
-    register int count PS2_REG("$25");
-    register int i PS2_REG("$24");
-    register int j PS2_REG("$6");
-    register int k PS2_REG("$11");
-    register int itemCount PS2_REG("$2");
-    register int mapCount PS2_REG("$10");
-    register I3rItemEntry *group PS2_REG("$8");
-    register I3rItemEntry *item PS2_REG("$9");
+    I3rItemData *root = &theRoot->m_itemData;
+    unsigned int id = theEntity->m_unk41;
+    // The list of groups is read again for each group.
+    int groupCount = I3D_U24(((I3rItemData *)*(I3rItemEntry *volatile *)&root->m_entries)->m_unk4);
+    int i;
 
-    list = (I3rItemData *)rootData->m_entries;
-    count = I3D_U24(list->m_unk4);
-    i = 0;
-    if (count != 0) {
-        do {
-            list = (I3rItemData *)rootData->m_entries;
-            group = &list->m_entries[i];
-            list = (I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
-            itemCount = I3D_U24(list->m_unk4);
-            j = 0;
-            if (itemCount != 0) {
-                goto readItem;
-                do {
-                    list = (I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
-                readItem:
-                    k = 0;
-                    item = &list->m_entries[j];
-                    list = (I3rItemData *)(__SIZE_TYPE__)item->m_unk8;
-                    mapCount = I3D_U24(list[3].m_unk4);
-                    active = 1;
-                    if (mapCount != 0) {
-                        goto visitMaps;
-                    }
-                nextItem:
-                    ++j;
-                } while (j < itemCount);
+    for (i = 0; i < groupCount; ++i) {
+        I3rItemEntry *group = &((I3rItemData *)root->m_entries)->m_entries[i];
+        int itemCount = I3D_U24(group->m_itemData->m_unk4);
+        int j;
+
+        for (j = 0; j < itemCount; ++j) {
+            I3rItemEntry *item = &group->m_itemData->m_entries[j];
+            int mapCount = I3D_U24(item->m_itemData[3].m_unk4);
+            int k;
+
+            for (k = 0; k < mapCount; ++k) {
+                I3rItemEntry *entry = &item->m_itemData[3].m_entries[k];
+
+                if (((I3rStqMapEntity *)(__SIZE_TYPE__)entry->m_unk0)->m_unk41 == id) {
+                    entry->m_unk0 = (int)(__SIZE_TYPE__)theEntity;
+                    ((I3rAnimationState *)(__SIZE_TYPE__)group->m_unk0)->m_unkC = 1;
+                }
             }
-            ++i;
-        } while (i < count);
+        }
     }
     return 0;
-
-visitMaps:
-    do {
-        register I3rItemEntry *entries PS2_REG("$14") = list[3].m_entries;
-        I3rItemEntry *entry = &entries[k++];
-        I3rStqMapEntity *map = (I3rStqMapEntity *)(__SIZE_TYPE__)entry->m_unk0;
-        if (map->m_unk41 == id) {
-            I3rAnimationState *state;
-            entry->m_unk0 = (int)(__SIZE_TYPE__)theEntity;
-            state = (I3rAnimationState *)(__SIZE_TYPE__)group->m_unk0;
-            state->m_unkC = active;
-        }
-        if (k >= mapCount) {
-            goto nextItem;
-        }
-        list = (I3rItemData *)(__SIZE_TYPE__)item->m_unk8;
-    } while (1);
 }
 
+// The data of the item that the second list of a texture holds, or 0 when there is none.
 void *func_0021AA10(I3rItem *theTexture)
 {
-    I3rItem *item;
+    void *result;
 
     if (!func_0022A988(theTexture)) {
-        return 0;
+        result = 0;
+    } else {
+        I3rItem *item = (I3rItem *)func_0022A978(theTexture);
+
+        if (!func_0022A898(item)) {
+            result = 0;
+        } else {
+            result = (void *)(__SIZE_TYPE__)func_0022A890(item)->m_unk0;
+        }
     }
-    item = (I3rItem *)func_0022A978(theTexture);
-    if (!func_0022A898(item)) {
-        return 0;
-    }
-    return (void *)(__SIZE_TYPE__)func_0022A890(item)->m_unk0;
+    return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A938);
-#endif
 
 void *func_0021AA70(I3rItem *theTexture)
 {
@@ -12252,75 +12228,69 @@ void func_0022C318(void) {
 void func_0022C320(void) {
 }
 
-// NON_MATCHING: 38/81 differ, 22 edits
+// NON_MATCHING: 9/83 differ, 6 edits: the call that undoes the data takes it from its copy on the stack, the game from the register
 #ifdef NON_MATCHING
 extern void (*D_002DB360[90])(void *);
+// The opposite of loading an item: undoes what its type set up, does the same with
+// every item of its list, and turns its three addresses back into offsets from theBase.
 int func_0022C328(I3rItemData *theData, const void *theBase)
 {
     register I3rItemData *list PS2_REG("$18") = theData;
     register const void *base PS2_REG("$19") = theBase;
-    register unsigned int header PS2_REG("$15") = list->m_unk4;
-    register I3rItemEntry *entries PS2_REG("$22") = list->m_entries;
-    unsigned int type = header >> 24;
-    register int data PS2_REG("$20") = list->m_unk0;
-    register int extra PS2_REG("$21") = list->m_unkC;
-    int skipFixup = 0;
-    unsigned int count;
-    register I3rItemEntry *originalEntries PS2_REG("$23");
-    struct {
-        int data;
-        int extra;
-    } original;
-    register int result PS2_REG("$14");
-    int status;
-    int childResult;
-    register unsigned int index PS2_REG("$17");
+    unsigned int header = list->m_unk4;
+    register int data PS2_REG("$20");
+    register I3rItemEntry *entries PS2_REG("$22");
+    register int extra PS2_REG("$21");
+    register I3rItemEntry *oldEntries PS2_REG("$23");
+    int oldData;
+    int oldExtra;
     register int dataOffset PS2_REG("$14");
     register I3rItemEntry *entryOffset PS2_REG("$13");
     register int extraOffset PS2_REG("$15");
+    unsigned int i;
+    register int result PS2_REG("$14");
+    int status;
+    int childResult;
+    unsigned int type;
+    unsigned int count;
+    int skip = 0;
 
-    type &= 0x7F;
+    entries = list->m_entries;
+    type = (header >> 24) & 0x7F;
+    data = list->m_unk0;
+    extra = list->m_unkC;
+    count = header << 8;
     if ((int)header < 0) {
-        skipFixup = 1;
+        skip = 1;
     }
-    count = I3D_U24(header);
+    count >>= 8;
     status = func_0022C2A0(type);
-    originalEntries = entries;
-    original.data = data;
+    oldEntries = entries;
+    oldData = data;
+    oldExtra = extra;
     result = 4;
-    original.extra = extra;
     if (status == 0) {
         goto done;
     }
-
-    if (data && !skipFixup) {
+    if (data && !skip) {
         result = 3;
         if (type >= 90) {
             goto done;
         }
         D_002DB360[type]((void *)(__SIZE_TYPE__)data);
     }
-
-    index = 0;
-    if (count != 0) {
-        I3rItemData *entry = (I3rItemData *)originalEntries;
-        do {
-            register const void *childBase PS2_REG("$5") = base;
-            I3rItemData *child = entry++;
-
-            childResult = func_0022C328(child, childBase);
-            if (childResult != 0) {
-                goto childFailed;
-            }
-        } while (++index < count);
+    for (i = 0; i < count; ++i) {
+        childResult = func_0022C328((I3rItemData *)&oldEntries[i], base);
+        if (childResult != 0) {
+            goto failed;
+        }
     }
-
-    dataOffset = original.data - (__SIZE_TYPE__)base;
-    entryOffset = (I3rItemEntry *)((__SIZE_TYPE__)originalEntries - (__SIZE_TYPE__)base);
-    extraOffset = original.extra - (__SIZE_TYPE__)base;
-    entries = originalEntries ? entryOffset : entries;
-    data = original.data ? dataOffset : data;
-    extra = original.extra ? extraOffset : extra;
+    dataOffset = oldData - (int)(__SIZE_TYPE__)base;
+    entryOffset = (I3rItemEntry *)((char *)oldEntries - (int)(__SIZE_TYPE__)base);
+    extraOffset = oldExtra - (int)(__SIZE_TYPE__)base;
+    entries = oldEntries ? entryOffset : entries;
+    data = oldData ? dataOffset : data;
+    extra = oldExtra ? extraOffset : extra;
     list->m_unk0 = data;
     list->m_unkC = extra;
     list->m_entries = entries;
@@ -12328,7 +12298,7 @@ int func_0022C328(I3rItemData *theData, const void *theBase)
 done:
     return result;
 
-childFailed:
+failed:
     result = childResult;
     goto done;
 }

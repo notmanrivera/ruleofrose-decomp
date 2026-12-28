@@ -4953,3 +4953,5 @@ vmAreaTransition = 0x00208B98; // type:func
 vmAreaLinkQuery = 0x002090E0; // type:func
 vmActorPosition = 0x00209D4C; // type:func
 vmGroundQuery = 0x0020ABFC; // type:func
+func_0021A938 = 0x0021A938; // type:func size:0xD8
+func_0021AA10 = 0x0021AA10; // type:func size:0x60
