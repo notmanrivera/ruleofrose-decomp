@@ -3062,3 +3062,15 @@ mapReadInfo = 0x001DBCF0; // type:func
 mapGetPlace = 0x001DBD54; // type:func
 mapGetFloor = 0x001DBD90; // type:func
 mapGetMarkers = 0x001DBDF0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamUnqMan: the records of every uid.
+unqInit = 0x001DBEF8; // type:func
+unqGetRecord = 0x001DBFA0; // type:func
+unqSetValue = 0x001DC070; // type:func
+unqGetValue = 0x001DC48C; // type:func
+unqSetFlag = 0x001DCD38; // type:func
+unqClearFlag = 0x001DCE30; // type:func
+unqGetFlags = 0x001DCF28; // type:func
+unqCheckFlag = 0x001DD00C; // type:func
+unqSetFlag94 = 0x001DD118; // type:func
+unqClearFlag94 = 0x001DD154; // type:func
+unqCheckFlag94 = 0x001DD194; // type:func

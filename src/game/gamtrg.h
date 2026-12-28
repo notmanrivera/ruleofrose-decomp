@@ -83,7 +83,7 @@ struct GamUnqC0_90 {
     GamUnqCommon m_common;          // +0x00
     ACHRUnqStat m_stat;             // +0x80
     unsigned int m_flg;             // +0x90
-    unsigned int m_flg94;           // +0x94: func_001DD118/154/194
+    unsigned int m_flg94;           // +0x94: unqSetFlag94/154/194
     unsigned short m_unk98[0x14];
 };
 
@@ -470,7 +470,7 @@ struct GamMapMarker {
 };
 STATIC_ASSERT(sizeof(GamMapMarker) == 0x20, GamMapMarker_size);
 
-// The unique-object data's header (the pack file func_001DBEF8 is given).
+// The unique-object data's header (the pack file unqInit is given).
 struct GamTrgUnqHeader {
     unsigned int m_unk00[4];            // +0x00
     int m_off[10];                      // +0x10..+0x37: each table's start
@@ -479,7 +479,7 @@ struct GamTrgUnqHeader {
 };
 
 // Unique-object table manager at GamMan + 0x22220 (size 0x5C).
-// Methods: func_001DBEF8..func_001DD1E0.
+// Methods: unqInit..func_001DD1E0.
 struct GamUnqMan {
     GamUnqA0 *m_a0;                     // +0x00: stride 0xA0, flg +0x90
     GamUnqA0 *m_a1;                     // +0x04: stride 0xA0, flg +0x90
@@ -492,18 +492,18 @@ struct GamUnqMan {
     GamUnqC0_B0 *m_a8;                  // +0x20: stride 0xC0, flg +0xB0
     GamUnqC0_B0 *m_a9;                  // +0x24: stride 0xC0, flg +0xB0
     unsigned char m_unk28[0x30];
-    GamTrgUnqHeader *m_raw;             // +0x58: the raw unq data (func_001DBEF8)
+    GamTrgUnqHeader *m_raw;             // +0x58: the raw unq data (unqInit)
 };
 
 // The unique-object table's property accessors (game/gamtrg.cpp). theUid's
 // top bits pick the record list (m_a0..m_a9), its low 9 bits the record;
-// theKind picks the field. func_001DC070 writes the field from *theValue,
-// func_001DC48C reads it into *theValue: its callers all pass
+// theKind picks the field. unqSetValue writes the field from *theValue,
+// unqGetValue reads it into *theValue: its callers all pass
 // (table, uid, kind, pointer) and none uses a result. Its uid is declared
 // int: callers hand it values that are not zero-extended yet, and an
 // unsigned short parameter adds an andi to matched callers (utlgame).
-extern "C" void func_001DC070(GamUnqMan *theMan, unsigned short theUid, int theKind, void *theValue);
-extern "C" void func_001DC48C(GamUnqMan *theMan, int theUid, int theKind, void *theValue);
+extern "C" void unqSetValue(GamUnqMan *theMan, unsigned short theUid, int theKind, void *theValue);
+extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *theValue);
 
 struct GamTrgFtb;
 
@@ -624,10 +624,10 @@ extern "C" void valueTableAdd(GamTrg0 *self, unsigned short theKey, unsigned sho
 
 // Whether the unique object theUid has any of theFlags set (game/gamtrg.cpp).
 // game/gamstat.h declares it too, for gamstat.cpp.
-extern "C" int func_001DD00C(GamUnqMan *self, unsigned short theUid, unsigned int theFlags);
+extern "C" int unqCheckFlag(GamUnqMan *self, unsigned short theUid, unsigned int theFlags);
 
 // Sets theFlags on the unique object theUid (game/gamtrg.cpp).
-extern "C" void func_001DCD38(GamUnqMan *self, unsigned short theUid, unsigned int theFlags);
+extern "C" void unqSetFlag(GamUnqMan *self, unsigned short theUid, unsigned int theFlags);
 
 // Sets theMapObj's m_unk1D0 / m_unk1C0 from the current room's WrdRoom
 // (0 when there is none). The map loader (game/gamman.cpp) also passes the

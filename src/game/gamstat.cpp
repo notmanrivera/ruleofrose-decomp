@@ -373,7 +373,7 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
     memcpy(p, bgm, sizeof(GamSndBgm));
     p += sizeof(GamSndBgm);
 
-    GamUnq200 *unq = func_001DBFA0((GamUnqMan *)arg0->m_unq, 0xA00);
+    GamUnq200 *unq = unqGetRecord((GamUnqMan *)arg0->m_unq, 0xA00);
     for (cnt = 0; cnt < 0x1C7; cnt++, unq++) {
         *p++ = (unsigned char)(unq->m_flg & 0xD5);
     }
@@ -441,7 +441,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
         GamSaveItem *si = (GamSaveItem *)p;
         tmp.m_item.m_uid = si->m_uid;
         tmp.m_item.m_num = si->m_num;
-        tmp.m_item.m_unq = (int)func_001DBFA0((GamUnqMan *)arg0->m_unq, si->m_uid);
+        tmp.m_item.m_unq = (int)unqGetRecord((GamUnqMan *)arg0->m_unq, si->m_uid);
         p += sizeof(GamSaveItem);
         *itemAt_68A0(arg0->m_itemHave.m_begin, i) = tmp.m_item;
     }
@@ -458,7 +458,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
         GamSaveItem *si = (GamSaveItem *)p;
         tmp.m_item.m_uid = si->m_uid;
         tmp.m_item.m_num = si->m_num;
-        tmp.m_item.m_unq = (int)func_001DBFA0((GamUnqMan *)arg0->m_unq, si->m_uid);
+        tmp.m_item.m_unq = (int)unqGetRecord((GamUnqMan *)arg0->m_unq, si->m_uid);
         p += sizeof(GamSaveItem);
         arg0->m_itemStock.push_back(tmp);
     }
@@ -552,7 +552,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
             fchrSetValue((FCHRstat *)obj, 3, &tmp);
             fchrSetValue((FCHRstat *)obj, 0x1000, &vf->m_unk0C);
             fchrSetValue((FCHRstat *)obj, 0x43, vf->m_pos);
-            if (func_001DD00C((GamUnqMan *)arg0->m_unq, vf->m_uid, 0x200000) != 0) {
+            if (unqCheckFlag((GamUnqMan *)arg0->m_unq, vf->m_uid, 0x200000) != 0) {
                 obj->setFlg(1);
             }
             p += sizeof(GamSaveVFchr1);
@@ -581,7 +581,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
         memset(arg0->m_unk1F240, 0, 0x5A4);
         arg0->m_playTime = 0;
         arg0->m_sysFlg2 &= ~0x40;
-        GamUnq200 *unq = func_001DBFA0((GamUnqMan *)arg0->m_unq, 0xA00);
+        GamUnq200 *unq = unqGetRecord((GamUnqMan *)arg0->m_unq, 0xA00);
         for (i = 0; i < 0x1C7; i++) {
             unq->m_flg &= ~0xD5;
             p++;
@@ -589,7 +589,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
         }
         p += 0x39;
     } else {
-        GamUnq200 *unq = func_001DBFA0((GamUnqMan *)arg0->m_unq, 0xA00);
+        GamUnq200 *unq = unqGetRecord((GamUnqMan *)arg0->m_unq, 0xA00);
         for (i = 0; i < 0x1C7; i++) {
             unq->m_flg &= ~0xD5;
             unq->m_flg |= *p++;

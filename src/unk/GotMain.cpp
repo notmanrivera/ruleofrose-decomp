@@ -730,24 +730,24 @@ extern "C" int func_00159AF8(ACHRstat *stat)
         int uid = (*it)->getUID();
         if (uid == 0xBCE && stat->hasDamageFlag(1)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x4F, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x50, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x4F, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x50, &lookup.secondUid);
         } else if (uid == 0xBD2 && stat->hasDamageFlag(2)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x51, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x52, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x51, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x52, &lookup.secondUid);
         } else if (uid == 0xBD0 && stat->hasDamageFlag(4)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x53, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x54, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x53, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x54, &lookup.secondUid);
         } else if (uid == 0xBD1 && stat->hasDamageFlag(8)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x55, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x56, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x55, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x56, &lookup.secondUid);
         } else if (uid == 0xBCF && stat->hasDamageFlag(0x10)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x57, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x58, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x57, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x58, &lookup.secondUid);
         } else {
             continue;
         }

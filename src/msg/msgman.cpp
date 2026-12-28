@@ -603,7 +603,7 @@ extern "C" char *func_00184048(MsgWin *arg0, int arg1)
 {
     void *unq = uniqueObjects(&D_007812C0);
     int v = 0;
-    func_001DC48C((GamUnqMan *)unq, arg1 & 0xFFFF, 0xC, &v);
+    unqGetValue((GamUnqMan *)unq, arg1 & 0xFFFF, 0xC, &v);
     if (!v) {
         return D_002F71F0;
     }

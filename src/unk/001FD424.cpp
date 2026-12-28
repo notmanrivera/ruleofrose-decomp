@@ -92,8 +92,8 @@ extern "C" int func_001FD6BC(TskEnemyAct *arg0)
             int hit = 0;
             func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
             func_001D1C80(&D_007812C0, arg0->m_oid, 0x67, &wepOid);
-            func_001DC48C(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
-            func_001DC48C(D_007812C0.getUnqMan(), uid, 0x30, &range);
+            unqGetValue(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
+            unqGetValue(D_007812C0.getUnqMan(), uid, 0x30, &range);
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
             if (D_006E9840.getPcState() != 9 &&
                 func_00169F94(wepOid, hitType, pcOid, range) != 0) {
@@ -949,8 +949,8 @@ extern "C" int func_001FFCE0(TskEnemyAct *arg0)
             int hit = 0;
             func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
             func_001D1C80(&D_007812C0, arg0->m_oid, 0x67, &wepOid);
-            func_001DC48C(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
-            func_001DC48C(D_007812C0.getUnqMan(), uid, 0x30, &range);
+            unqGetValue(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
+            unqGetValue(D_007812C0.getUnqMan(), uid, 0x30, &range);
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
             if (D_006E9840.getPcState() != 9 &&
                 func_00169F94(wepOid, hitType, pcOid, range) != 0) {

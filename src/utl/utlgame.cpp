@@ -74,7 +74,7 @@ extern "C" int func_00102490(unsigned short theA)
 {
     int v;
 
-    func_001DC48C((GamUnqMan *)(gamSub22220()), theA, 0xF, &v);
+    unqGetValue((GamUnqMan *)(gamSub22220()), theA, 0xF, &v);
     return (unsigned short)v;
 }
 
@@ -420,11 +420,11 @@ extern "C" int func_00103240(int *theOut, int theMax, int theA)
 #line 797
     ASSERT_S(theMax >= 4, D_002E57B8);
 
-    func_001DC48C((GamUnqMan *)(gamSub22220()), id, 0x10, &v);
+    unqGetValue((GamUnqMan *)(gamSub22220()), id, 0x10, &v);
     theOut[0] = v;
-    func_001DC48C((GamUnqMan *)(gamSub22220()), id, 0x11, &v);
+    unqGetValue((GamUnqMan *)(gamSub22220()), id, 0x11, &v);
     theOut[1] = v;
-    func_001DC48C((GamUnqMan *)(gamSub22220()), id, 0x12, &v);
+    unqGetValue((GamUnqMan *)(gamSub22220()), id, 0x12, &v);
     theOut[2] = v;
 
     if ((theA >> 9) != 6) {
@@ -457,12 +457,12 @@ extern "C" int func_00103390(unsigned int arg0)
 
 extern "C" void func_001033B8(unsigned short theA)
 {
-    func_001DCD38(gamSub22220(), theA, 2);
+    unqSetFlag(gamSub22220(), theA, 2);
 }
 
 extern "C" void func_001033F0(unsigned short theA)
 {
-    func_001DD00C(gamSub22220(), theA, 2);
+    unqCheckFlag(gamSub22220(), theA, 2);
 }
 
 extern "C" void func_00103428(int theA)

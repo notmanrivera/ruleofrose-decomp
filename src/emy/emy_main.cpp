@@ -1275,8 +1275,8 @@ extern "C" int func_00164508(EmyMain *self, const NorInitParam *theParam)
     achrSetValue(((ACHRstat *)self->m_objStat), 5, pos);
     unsigned int chrNo = gamGetUid(&D_007812C0, self->m_id);
     unsigned short *hpPtr = &hp;
-    func_001DC48C((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1C, hpPtr);
-    func_001DC48C((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1F, &range);
+    unqGetValue((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1C, hpPtr);
+    unqGetValue((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1F, &range);
     hp = func_0010423C(hp - range, hp + range);
     achrSetValue(((ACHRstat *)self->m_objStat), 0x1B, hpPtr);
     self->m_maxHp = hp;

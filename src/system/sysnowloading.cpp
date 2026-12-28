@@ -1752,7 +1752,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         GamMan *man = &D_007812C0;
         unsigned int uid = arg1 & 0xFFFF;
         unsigned short oid;
-        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
             gamLoadChara(man, oid, arg2, uid, 0, -1, 1);
         } else {
@@ -1764,7 +1764,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         GamMan *man = &D_007812C0;
         unsigned int uid = arg1 & 0xFFFF;
         unsigned short oid;
-        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
             gamLoadChara(man, oid, arg2, uid, arg3, -1, 1);
         } else {
@@ -1776,7 +1776,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         GamMan *man = &D_007812C0;
         unsigned int uid = arg1 & 0xFFFF;
         unsigned short oid;
-        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
             gamLoadChara(man, oid, arg2, uid, arg4, arg3, 1);
         } else {
@@ -1788,7 +1788,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         GamMan *man = &D_007812C0;
         unsigned int uid = arg1 & 0xFFFF;
         unsigned short oid;
-        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         if (arg3 != 0xFFFF) {
             gamLoadChara(man, oid, arg2, uid, arg5, arg4, 1);
         } else {
@@ -1801,7 +1801,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         unsigned int uid = arg1 & 0xFFFF;
         unsigned short oid;
         SysNowLoadSpawnArgs *args = (SysNowLoadSpawnArgs *)arg5;
-        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         gamMakeEnemyGroup(man, oid, arg2, args->m_args[0], args->m_args[1], args->m_args[2], args->m_args[3], args->m_args[4], (float)args->m_unk1C, args->m_unk18, uid, (const float *)arg4, args->m_unk00);
         break;
     }
@@ -1833,7 +1833,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         GamMan *man = &D_007812C0;
         unsigned int uid = arg2 & 0xFFFF;
         unsigned short oid;
-        func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
+        unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         gamLoadChara(man, oid, arg3, uid, arg4, D_007B205C->m_unkB8, 1);
         break;
     }
@@ -2720,7 +2720,7 @@ extern "C" int func_002099BC(unsigned int arg0, unsigned int arg1, unsigned int 
     case 0x4:
         if (arg1 != 0xFFFF) {
             base = (int)&D_007812C0;
-            func_001DC48C(((GamMan *)base)->getUnqMan(), arg1 & 0xFFFF, (int) 0xF, &stack);
+            unqGetValue(((GamMan *)base)->getUnqMan(), arg1 & 0xFFFF, (int) 0xF, &stack);
         } else {
             stack.sp0 = -1U;
         }
@@ -3022,9 +3022,9 @@ extern "C" void gamSetBoxCollision(GamMan *, unsigned int, float *);
 extern "C" void gamSetQuadCollision(GamMan *, unsigned int, GamColliQuad *);
 extern "C" void gamSetDamageFlag(GamMan *, unsigned int, unsigned int);
 extern "C" void gamClearDamageFlag(GamMan *, unsigned int, unsigned int);
-extern "C" void func_001DCE30(GamUnqMan *, unsigned short, unsigned int);
-extern "C" void func_001DD118(GamUnqMan *, unsigned short, int, int);
-extern "C" void func_001DD154(GamUnqMan *, unsigned short, int, int);
+extern "C" void unqClearFlag(GamUnqMan *, unsigned short, unsigned int);
+extern "C" void unqSetFlag94(GamUnqMan *, unsigned short, int, int);
+extern "C" void unqClearFlag94(GamUnqMan *, unsigned short, int, int);
 
 // The box a script gives for an actor's collision (gamSetBoxCollision's floats).
 struct ScrColliBox {
@@ -3073,23 +3073,23 @@ extern "C" int func_00209D4C(unsigned int theCmd, int theArg, int theArg2, int t
         gamClearObjFlag(&D_007812C0, theOid, theArg);
         break;
     case 15:
-        func_001DC070(D_007812C0.getUnqMan(), theOid, theArg, (void *)theArg2);
+        unqSetValue(D_007812C0.getUnqMan(), theOid, theArg, (void *)theArg2);
         break;
     case 16: {
         unsigned short uid = theOid;
         if (theArg == 0) {
-            func_001DCD38(D_007812C0.getUnqMan(), uid, theArg2);
+            unqSetFlag(D_007812C0.getUnqMan(), uid, theArg2);
         } else {
-            func_001DD118(D_007812C0.getUnqMan(), uid, (unsigned short)theArg, theArg2);
+            unqSetFlag94(D_007812C0.getUnqMan(), uid, (unsigned short)theArg, theArg2);
         }
         break;
     }
     case 17: {
         unsigned short uid = theOid;
         if (theArg == 0) {
-            func_001DCE30(D_007812C0.getUnqMan(), uid, theArg2);
+            unqClearFlag(D_007812C0.getUnqMan(), uid, theArg2);
         } else {
-            func_001DD154(D_007812C0.getUnqMan(), uid, (unsigned short)theArg, theArg2);
+            unqClearFlag94(D_007812C0.getUnqMan(), uid, (unsigned short)theArg, theArg2);
         }
         break;
     }
@@ -3192,7 +3192,7 @@ extern "C" int func_00209D4C(unsigned int theCmd, int theArg, int theArg2, int t
 
 extern "C" void gamAttach(GamMan *, unsigned int, unsigned int, const char *);
 extern "C" int func_001D217C(GamMan *, unsigned int, int);
-extern "C" int func_001DD194(GamUnqMan *, unsigned short, int, int);
+extern "C" int unqCheckFlag94(GamUnqMan *, unsigned short, int, int);
 extern "C" void detachActor__6GamManUiUi(GamMan *, unsigned int, unsigned int);
 void vecMoveByYaw(float *thePos, float theAngle, float theDist);   // unk/DisplayMessage.h
 
@@ -3254,14 +3254,14 @@ extern "C" int func_0020A368(unsigned int theCmd, int theArg, int theArg2, int t
     case 22:
         return gamCheckDamageFlag(&D_007812C0, theOid, theArg2);
     case 25:
-        func_001DC48C(D_007812C0.getUnqMan(), theOid & 0xFFFF, theArg, (void *)theArg2);
+        unqGetValue(D_007812C0.getUnqMan(), theOid & 0xFFFF, theArg, (void *)theArg2);
         break;
     case 26: {
         unsigned short uid = theOid;
         if (theArg == 0) {
-            return func_001DD00C(D_007812C0.getUnqMan(), uid, theArg2);
+            return unqCheckFlag(D_007812C0.getUnqMan(), uid, theArg2);
         }
-        return func_001DD194(D_007812C0.getUnqMan(), uid, theArg & 0xFFFF, theArg2);
+        return unqCheckFlag94(D_007812C0.getUnqMan(), uid, theArg & 0xFFFF, theArg2);
     }
     case 30:
         return func_001D217C(&D_007812C0, theOid, theArg);
@@ -3391,7 +3391,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
             var_v0 = gamHasDoorTo((GamMan *)base, value3);
             if (var_v0 != 0) {
                 p8 = (int)&stack.sp8;
-                func_001DC48C(((GamMan *)base)->getUnqMan(), (int) (unsigned short) stack.sp0, (int)0xF, (void *)p8);
+                unqGetValue(((GamMan *)base)->getUnqMan(), (int) (unsigned short) stack.sp0, (int)0xF, (void *)p8);
                 if ((int) stack.sp8 == 0xFFFF) {
                     stack.sp8 = 0x800;
                 }
@@ -3417,8 +3417,8 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         p14 = (int)&stack.sp14;
         temp_s0 = (int)((GamMan *)base20)->getUnqMan();
         stack.sp10 = value2;
-        func_001DC48C((GamUnqMan *)temp_s0, tid, (int)0xF, (void *)p14);
-        func_001DC48C((GamUnqMan *)temp_s0, tid, (int)0xB, &stack.spC);
+        unqGetValue((GamUnqMan *)temp_s0, tid, (int)0xF, (void *)p14);
+        unqGetValue((GamUnqMan *)temp_s0, tid, (int)0xB, &stack.spC);
         temp_v0_3 = gamMakeOid((GamMan *)base20, 0, 5, value3);
         gamMakePlacedObject((GamMan *)base20, -1U, temp_v0_3, stack.sp10, tid, (void *)((int) stack.sp4));
         gamQuery((GamMan *)base20, (int)5, &stack.sp10);

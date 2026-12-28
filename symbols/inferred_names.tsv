@@ -1000,8 +1000,17 @@ address	name	confidence	their_description
 0x001dbd54	mapGetPlace	medium	Which place's map to show: the present one, or the one of the paper used elsewhere [task 37]
 0x001dbd90	mapGetFloor	medium	Which floor to show, 1 to 4: flags of the scripts first, then the map's own [task 37]
 0x001dbdf0	mapGetMarkers	high	Fills the map screen's marks of Jennifer and Brown; how many [task 37]
-0x001dbfa0	GamMan::getIdRecord	high	Encoded ID category -> table and stride
-0x001dd00c	GamMan::chkIdFlag	high	Check mask in category-specific metadata flag word
+0x001dbef8	unqInit	high	Sets the ten tables of records from the pack's header [task 37]
+0x001dbfa0	unqGetRecord	high	The record of a uid: table by its top bits, entry by the low nine (R33: GamMan::getIdRecord) [task 37]
+0x001dc070	unqSetValue	high	Sets one value of a uid's record by number (for some tables it reads instead, as in the game) [task 37]
+0x001dc48c	unqGetValue	high	Reads one value of a uid's record by number [task 37]
+0x001dcd38	unqSetFlag	high	Sets flags of a uid's record [task 37]
+0x001dce30	unqClearFlag	high	Clears flags of a uid's record [task 37]
+0x001dcf28	unqGetFlags	high	The flags of a uid's record [task 37]
+0x001dd00c	unqCheckFlag	high	Whether a uid's record has one of some flags (R33: GamMan::chkIdFlag) [task 37]
+0x001dd118	unqSetFlag94	high	Sets bits of m_flg94 in an enemy's record [task 37]
+0x001dd154	unqClearFlag94	high	Clears bits of m_flg94 in an enemy's record [task 37]
+0x001dd194	unqCheckFlag94	high	Whether an enemy's record has bits of m_flg94 [task 37]
 0x001dd5e8	GamMan::registerTrg	high	Register 0xB0-byte descriptor, optionally activate
 0x001de104	GamMan::activateTrg	medium	Copy registered context into active list ordered by priority
 0x001dea40	pcPlayLastMotion	high	Plays GamMan's m_pcLastMot on Jennifer [task 34]

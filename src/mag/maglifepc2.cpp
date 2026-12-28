@@ -295,7 +295,7 @@ extern "C" int func_0011CAF8(MagLifePC *self, int theId)
         return 2;
     }
     int attack_type = 0;
-    func_001DC48C((GamUnqMan *)(gamSub22220()), theId & 0xFFFF, 0x27, &attack_type);
+    unqGetValue((GamUnqMan *)(gamSub22220()), theId & 0xFFFF, 0x27, &attack_type);
     if (!(attack_type >= 0 && attack_type < 0x10000)) ror_assert(D_002EA208, 0x14E, "attack_type >= 0 && attack_type < 0x10000");
     return attack_type;
 }

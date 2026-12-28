@@ -1234,24 +1234,24 @@ extern "C" int func_0015DD74(ACHRstat *stat)
         int uid = (*it)->getUID();
         if (uid == 0xBBF && stat->hasDamageFlag(1)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x4F, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x50, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x4F, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x50, &lookup.secondUid);
         } else if (uid == 0xBC3 && stat->hasDamageFlag(2)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x51, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x52, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x51, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x52, &lookup.secondUid);
         } else if (uid == 0xBC1 && stat->hasDamageFlag(4)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x53, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x54, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x53, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x54, &lookup.secondUid);
         } else if (uid == 0xBC2 && stat->hasDamageFlag(8)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x55, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x56, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x55, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x56, &lookup.secondUid);
         } else if (uid == 0xBC0 && stat->hasDamageFlag(0x10)) {
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, stat->getUID(), 0x57, &lookup.firstUid);
-            func_001DC48C(unq, stat->getUID(), 0x58, &lookup.secondUid);
+            unqGetValue(unq, stat->getUID(), 0x57, &lookup.firstUid);
+            unqGetValue(unq, stat->getUID(), 0x58, &lookup.secondUid);
         } else {
             continue;
         }
@@ -1778,8 +1778,8 @@ void DwfOutAtkNear::enter()
     if (heldOid != 0) {
         int itemUid = gamGetUid(&D_007812C0, heldOid);
         GamUnqMan *unq = D_007812C0.getUnqMan();
-        func_001DC48C(unq, itemUid, 0x1B, &attr1B);
-        func_001DC48C(unq, itemUid, 0x28, &attr28);
+        unqGetValue(unq, itemUid, 0x1B, &attr1B);
+        unqGetValue(unq, itemUid, 0x28, &attr28);
 
         float baseRange;
         if (attr28 == 4) {
@@ -1992,7 +1992,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
             param.m_unk28 = self->m_range;
         } else {
             param.m_kind = 0x12;
-            func_001DC48C(D_007812C0.getUnqMan(), itemId, 0x28, &atkType);
+            unqGetValue(D_007812C0.getUnqMan(), itemId, 0x28, &atkType);
             if (atkType == 4) {
                 param.m_unk28 = D_002F0FC0[self->m_type];
             } else {

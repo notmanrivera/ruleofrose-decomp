@@ -602,7 +602,7 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
 
     switch (id >> 9) {
     case 0: {
-        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(D_007812C0.getUnqMan(), id);
+        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
         arg0->m_unk424 = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -619,7 +619,7 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
         break;
     }
     case 2: {
-        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(D_007812C0.getUnqMan(), id);
+        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
         arg0->m_unk424 = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -634,7 +634,7 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
     }
     case 1:
     case 3: {
-        GamUnqA0 *p = (GamUnqA0 *)func_001DBFA0(D_007812C0.getUnqMan(), id);
+        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
         arg0->m_unk424 = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -1453,7 +1453,7 @@ extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
         arg0->m_flg = 0;
         break;
     case 5: {
-        GamUnq200 *p = func_001DBFA0(D_007812C0.getUnqMan(), id);
+        GamUnq200 *p = unqGetRecord(D_007812C0.getUnqMan(), id);
         arg0->m_unk134 = 0;
         arg0->m_unk288 = p;
         register void *sub PS2_REG("$5") = p->m_sub80;
@@ -1867,7 +1867,7 @@ extern "C" int mapGetMarkers(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
 extern "C" void func_001DBEF0(void) {
 }
 
-extern "C" void func_001DBEF8(GamUnqMan *arg0, GamTrgUnqHeader *arg1)
+extern "C" void unqInit(GamUnqMan *arg0, GamTrgUnqHeader *arg1)
 {
     arg0->m_raw = arg1;
     int *off = arg1->m_off;
@@ -1888,7 +1888,7 @@ extern "C" void func_001DBEF8(GamUnqMan *arg0, GamTrgUnqHeader *arg1)
 extern const float D_002FC748[26] ALIGNED(8) = {
 38400,6400,3072,512,24,514,6400,6400,512,512,128,354,6400,6400,512,512,155,185,0,0,0,0,0,0,0,0};
 
-extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *arg0, unsigned short arg1)
+extern "C" GamUnq200 *unqGetRecord(GamUnqMan *arg0, unsigned short arg1)
 {
     int idx = arg1 & 0x1FF;
     switch (arg1 >> 9) {
@@ -1917,7 +1917,7 @@ extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *arg0, unsigned short arg1)
     }
 }
 
-extern "C" void func_001DC070(GamUnqMan *arg0, unsigned short arg1, int arg2, void *arg3)
+extern "C" void unqSetValue(GamUnqMan *arg0, unsigned short arg1, int arg2, void *arg3)
 {
     int idx = arg1 & 0x1FF;
 
@@ -2168,7 +2168,7 @@ extern "C" void func_001DC070(GamUnqMan *arg0, unsigned short arg1, int arg2, vo
     }
 }
 
-extern "C" void func_001DC48C(GamUnqMan *theMan, int theUid, int theKind, void *theValue)
+extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *theValue)
 {
     unsigned short uid = theUid;
     int idx = uid & 0x1FF;
@@ -2898,7 +2898,7 @@ extern "C" void func_001DC48C(GamUnqMan *theMan, int theUid, int theKind, void *
 
 
 
-extern "C" void func_001DCD38(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
+extern "C" void unqSetFlag(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
 {
     int idx = arg1 & 0x1FF;
 
@@ -2916,7 +2916,7 @@ extern "C" void func_001DCD38(GamUnqMan *arg0, unsigned short arg1, unsigned int
     }
 }
 
-extern "C" void func_001DCE30(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
+extern "C" void unqClearFlag(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
 {
     int idx = arg1 & 0x1FF;
 
@@ -2934,7 +2934,7 @@ extern "C" void func_001DCE30(GamUnqMan *arg0, unsigned short arg1, unsigned int
     }
 }
 
-extern "C" unsigned int func_001DCF28(GamUnqMan *arg0, unsigned short arg1)
+extern "C" unsigned int unqGetFlags(GamUnqMan *arg0, unsigned short arg1)
 {
     int idx = arg1 & 0x1FF;
 
@@ -2953,7 +2953,7 @@ extern "C" unsigned int func_001DCF28(GamUnqMan *arg0, unsigned short arg1)
     return 0;
 }
 
-extern "C" int func_001DD00C(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
+extern "C" int unqCheckFlag(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
 {
     int idx = arg1 & 0x1FF;
 
@@ -2972,7 +2972,7 @@ extern "C" int func_001DD00C(GamUnqMan *arg0, unsigned short arg1, unsigned int 
     return 0;
 }
 
-extern "C" void func_001DD118(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
+extern "C" void unqSetFlag94(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
 {
     unsigned int hi = arg1 >> 9;
     unsigned int idx = arg1 & 0x1FF;
@@ -2983,7 +2983,7 @@ extern "C" void func_001DD118(GamUnqMan *arg0, unsigned short arg1, int arg2, in
     }
 }
 
-extern "C" void func_001DD154(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
+extern "C" void unqClearFlag94(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
 {
     unsigned int hi = arg1 >> 9;
     unsigned int idx = arg1 & 0x1FF;
@@ -2994,7 +2994,7 @@ extern "C" void func_001DD154(GamUnqMan *arg0, unsigned short arg1, int arg2, in
     }
 }
 
-extern "C" int func_001DD194(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
+extern "C" int unqCheckFlag94(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
 {
     unsigned int hi;
     unsigned int idx;

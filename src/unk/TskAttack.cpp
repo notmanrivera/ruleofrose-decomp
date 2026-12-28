@@ -79,7 +79,7 @@ extern "C" void func_001F98C0(TskAttack *arg0, int arg1, int arg2)
         unsigned short attr;
         unsigned short uid;
         func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
-        func_001DC48C(D_007812C0.getUnqMan(), uid, 0x28, &attr);
+        unqGetValue(D_007812C0.getUnqMan(), uid, 0x28, &attr);
         if (attr == 4) {
             if (func_0010423C(0, 100) < 50) {
                 arg0->m_mtnNo = 0x42;
@@ -126,10 +126,10 @@ extern "C" void func_001F98C0(TskAttack *arg0, int arg1, int arg2)
         int kind;
         func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
         func_001D1C80(&D_007812C0, arg0->m_oid, 0x67, &arg0->m_unk4C);
-        func_001DC48C(D_007812C0.getUnqMan(), uid, 0x28, &attr);
+        unqGetValue(D_007812C0.getUnqMan(), uid, 0x28, &attr);
         arg0->m_mtnNo = 0x45;
         arg0->m_unk44 = 0x2E;
-        func_001DC48C(D_007812C0.getUnqMan(), uid, 0x1B, &kind);
+        unqGetValue(D_007812C0.getUnqMan(), uid, 0x1B, &kind);
         if (kind == 3) {
             arg0->m_unk40 = 70.0f;
         } else if (kind == 2) {

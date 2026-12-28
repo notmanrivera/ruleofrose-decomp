@@ -36,7 +36,7 @@ extern int D_002B8DA8[];
 extern "C" void func_001D3588(GamMan *);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern "C" void gamSetFindTarget(GamMan *, unsigned short);
-extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
+extern "C" GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
 extern "C" void rxGsVSync(int);
 extern "C" int func_001BE084(MnuSelectLanguage *);
 extern "C" void func_001BDC54(MnuSelectLanguage *);

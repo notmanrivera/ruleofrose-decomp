@@ -442,7 +442,7 @@ extern "C" void func_0016621C(EmyMain *self)
         return;
     }
     achrGetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
-    func_001DC48C(D_007812C0.getUnqMan(), sp0, 0xF, &sp2);
+    unqGetValue(D_007812C0.getUnqMan(), sp0, 0xF, &sp2);
     if (sp2 != 0xFFFF) {
         gamLoadChara(&D_007812C0, sp2, sp4, sp0, 0, -1, 1);
     } else {
@@ -708,7 +708,7 @@ extern "C" void *func_001669A4(EmyMain *self)
 {
     unsigned short idx;
 
-    func_001DC48C((GamUnqMan *)D_007812C0.m_unq, gamGetUid(&D_007812C0, self->m_id), 0x20, &idx);
+    unqGetValue((GamUnqMan *)D_007812C0.m_unq, gamGetUid(&D_007812C0, self->m_id), 0x20, &idx);
     return &D_002F18B8[idx];
 }
 

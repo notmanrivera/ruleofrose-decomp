@@ -1367,7 +1367,7 @@ extern "C" int func_0019AF34(MnuStock *arg0, int arg1)
     if ((arg1 == 0xA00) || (arg1 == 0xB3B)) {
         return 0;
     }
-    func_001DC48C((GamUnqMan *)(gamUnq()), arg1 & 0xFFFF, 0xD, &stack);
+    unqGetValue((GamUnqMan *)(gamUnq()), arg1 & 0xFFFF, 0xD, &stack);
     if (stack.sp0 != 0) {
         stack.sp0 += 0xFFFF;
     }
@@ -1561,7 +1561,7 @@ extern "C" void func_0019B384(MnuStock *self, int idx)
             rpk->setSprVis10(num, 1);
             rpk->m_sprTbl[num].m_color = &D_002A42A8;
             stockSprRgba(rpk, num, 0x80, 0x80, 0x80, 0x80);
-            if (func_001DD00C(gamUnq(), item->m_uid, 0x20000) != 0) {
+            if (unqCheckFlag(gamUnq(), item->m_uid, 0x20000) != 0) {
                 char *text = D_002A4500[i];
                 sprintf(text, "%2d", item->m_num);
                 stockSprText(rpk, i + 0x59, text);
@@ -1671,7 +1671,7 @@ extern "C" void func_0019B7F4(MnuStock *self)
         }
 
         stockSprColor(rpk, i + 0x59, &D_002A42A8);
-        if (func_001DD00C(gamUnq(), self->m_haveItems[i]->m_uid, 0x20000) != 0) {
+        if (unqCheckFlag(gamUnq(), self->m_haveItems[i]->m_uid, 0x20000) != 0) {
             stockSprNum(self, rpk, i, i + 0x59);
         } else if (self->m_haveItems[i]->m_uid == 0xA3E || self->m_haveItems[i]->m_uid == 0xA43) {
             stockSprNum(self, rpk, i, i + 0x59);
@@ -2257,7 +2257,7 @@ extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
         if (arg2 == 0) {
             str = (char *)arg0->m_stockItems[0]->m_unq;
         } else {
-            func_001DC48C((GamUnqMan *)(gamUnq()), arg0->m_stockItems[arg2]->m_uid, 0xC, &str);
+            unqGetValue((GamUnqMan *)(gamUnq()), arg0->m_stockItems[arg2]->m_uid, 0xC, &str);
         }
         spr->setText(arg1, str);
     }
@@ -2279,7 +2279,7 @@ extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx)
     if (idx != 0) {
         GamItem *item = self->m_stockItems[idx];
         int num = item->m_num;
-        if (func_001DD00C(gamUnq(), item->m_uid, 0x20000) == 0) {
+        if (unqCheckFlag(gamUnq(), item->m_uid, 0x20000) == 0) {
             num = 0;
         }
         if (num >= 100) {
@@ -2325,8 +2325,8 @@ extern "C" char *func_0019DEDC(MnuStock *arg0, int no)
     char *p = 0;
     GamUnqMan *base = gamUnq();
     (void)arg0;
-    if (func_001DD00C(base, arg1, 4) != 0) {
-        func_001DC48C(base, arg1, 0xC, &p);
+    if (unqCheckFlag(base, arg1, 4) != 0) {
+        unqGetValue(base, arg1, 0xC, &p);
     } else {
         p = D_002A42E0;
     }
@@ -2357,7 +2357,7 @@ extern "C" void func_0019DF78(char *dst, char *src)
 }
 
 
-static inline void stockItemText(int uid, int kind, void *text) { func_001DC48C(gamUnq(), uid, kind, text); }
+static inline void stockItemText(int uid, int kind, void *text) { unqGetValue(gamUnq(), uid, kind, text); }
 extern "C" void func_0019E010(MnuStock *self, GamItem *item)
 {
     short id;
@@ -2371,14 +2371,14 @@ extern "C" void func_0019E010(MnuStock *self, GamItem *item)
     rpk->m_sprTbl[0x42].m_color = D_002A42D0;
     if (item != 0) {
         if (item->m_uid != 0xA00) {
-            func_001DC48C(gamUnq(), item->m_uid, 0x25, &text);
+            unqGetValue(gamUnq(), item->m_uid, 0x25, &text);
             memset(buf, 0, 0x100);
             func_0019DF78(buf, text);
             textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[0], 0);
             int one = 1;
             textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[1], 1);
             textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[2], 2);
-            func_001DC48C(gamUnq(), item->m_uid, 0x10, &id);
+            unqGetValue(gamUnq(), item->m_uid, 0x10, &id);
             if (self->m_flg2B == one) {
                 if (id != 0xA00) {
                     text = func_0019DEDC(self, id);
@@ -2386,14 +2386,14 @@ extern "C" void func_0019E010(MnuStock *self, GamItem *item)
                 } else {
                     textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 }
-                func_001DC48C(gamUnq(), item->m_uid, 17, &id);
+                unqGetValue(gamUnq(), item->m_uid, 17, &id);
                 if (id != 0xA00) {
                     text = func_0019DEDC(self, id);
                     textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 } else {
                     textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 }
-                func_001DC48C(gamUnq(), item->m_uid, 18, &id);
+                unqGetValue(gamUnq(), item->m_uid, 18, &id);
                 if (id != 0xA00) {
                     text = func_0019DEDC(self, id);
                     textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[5], 0);
@@ -2408,7 +2408,7 @@ extern "C" void func_0019E010(MnuStock *self, GamItem *item)
             stockSprText(&self->m_rpk, 0x3E, self->m_rpk.m_textBuf[3]);
             stockSprText(&self->m_rpk, 0x3F, self->m_rpk.m_textBuf[4]);
             stockSprText(&self->m_rpk, 0x40, self->m_rpk.m_textBuf[5]);
-            func_001DC48C(gamUnq(), item->m_uid, 0xC, &text);
+            unqGetValue(gamUnq(), item->m_uid, 0xC, &text);
             mnuRpkGetTextWidth(&self->m_rpk, text);
             stockSprText(&self->m_rpk, 0x42, text);
             stockSprFrame(&self->m_rpk, 0x43, 0);
@@ -2720,7 +2720,7 @@ extern "C" int func_0019FB88(MnuStock *self, int uid, int arg2)
     register int ret PS2_REG("$2") = 0;
     (void)self;
     if (uid != 0xA00) {
-        ret = func_001DD00C(gamUnq(), (unsigned short)uid, arg2);
+        ret = unqCheckFlag(gamUnq(), (unsigned short)uid, arg2);
     }
     return ret;
 }

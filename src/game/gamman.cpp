@@ -234,10 +234,10 @@ struct Item1A6C0 {
 };
 extern "C" void gamEquipItem(GamMan *, unsigned short) ASM_NOTHROW;
 extern "C" void gamSetFindTarget(GamMan *, unsigned short);
-extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
+extern "C" GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
 inline Item1A6C0::Item1A6C0(void *sub, unsigned short id)
 {
-    unk0 = (int)func_001DBFA0((GamUnqMan *)sub, id);
+    unk0 = (int)unqGetRecord((GamUnqMan *)sub, id);
     unk8 = id;
 }
 extern "C" int s2dMesSetShown(S2dMes *, int, int);
@@ -600,7 +600,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB3C8);
 extern "C" void func_001E6734(GamSndMan *, int, int, int, int, int);
 extern "C" char *func_0020E40C(char *, int, int);
 struct GamTrgUnqHeader;
-extern "C" void func_001DBEF8(GamUnqMan *, GamTrgUnqHeader *);
+extern "C" void unqInit(GamUnqMan *, GamTrgUnqHeader *);
 extern "C" void func_001E4790(GamSndMan *, int, const GamSndSETable *);
 extern "C" void func_001E484C(GamSndMan *, int, const GamSndStreamTable *);
 extern "C" void func_0020EEA8(ScrMan *, void *);
@@ -638,7 +638,7 @@ extern "C" void gamLoadCommon(GamMan *self)
         view->getNumFile();
         heapRealloc(top, end - top);
 
-        func_001DBEF8(reinterpret_cast<GamUnqMan *>(self->m_unq),
+        unqInit(reinterpret_cast<GamUnqMan *>(self->m_unq),
                       reinterpret_cast<GamTrgUnqHeader *>(pack.getFileTop(0)));
         void *initialBank = pack.getFileTop(1);
         register unsigned int soundOffset PS2_REG("$17") = offsetof(GamMan, m_snd);
@@ -2582,7 +2582,7 @@ extern "C" int gamAddItem(register GamMan *self, int uid, int quantity)
     }
 
     int slot = 0;
-    func_001DCD38(self->getUnqMan(), itemId, 4);
+    unqSetFlag(self->getUnqMan(), itemId, 4);
     register unsigned short firstId PS2_REG("$2") = self->m_itemHave.m_begin->m_uid;
     if (firstId == itemId) {
         present = 0;
@@ -2613,9 +2613,9 @@ extern "C" int gamAddItem(register GamMan *self, int uid, int quantity)
 
     GamItem item;
     GamUnqMan *unq = self->getUnqMan();
-    item.m_unq = (int)func_001DBFA0(unq, itemId);
+    item.m_unq = (int)unqGetRecord(unq, itemId);
     item.m_uid = itemId;
-    if (func_001DD00C(unq, itemId, 0x20000)) {
+    if (unqCheckFlag(unq, itemId, 0x20000)) {
         if (quantity == 0) {
             if (present == -1) {
                 for (int i = slot; i < 12; ++i) {
@@ -2708,7 +2708,7 @@ extern "C" void gamTakeItem(GamMan *self, unsigned short theUID, int theOne)
     for (int i = 0; i < 12; i++) {
         int off = i * 0x10;
         if (((GamItem *)((char *)self->getItemHavePtr()->m_begin + off))->m_uid == theUID) {
-            if (func_001DD00C(self->getUnqMan(), theUID, 0x20000) != 0) {
+            if (unqCheckFlag(self->getUnqMan(), theUID, 0x20000) != 0) {
                 if (((GamItem *)((char *)self->getItemHavePtr()->m_begin + off))->m_num >= 2) {
                     ((GamItem *)((char *)self->getItemHavePtr()->m_begin + off))->m_num--;
                     return;
@@ -2984,7 +2984,7 @@ extern "C" int gamCountItem(GamMan *self, unsigned short theUID, int theStock)
 
     for (int i = 0; i < 12; i++) {
         if (itemAt_8AE8(self->getItemHavePtr()->m_begin, i * 0x10)->m_uid == theUID) {
-            if (func_001DD00C(self->getUnqMan(), itemAt_8AE8(self->getItemHavePtr()->m_begin, i * 0x10)->m_uid, 0x20000) != 0) {
+            if (unqCheckFlag(self->getUnqMan(), itemAt_8AE8(self->getItemHavePtr()->m_begin, i * 0x10)->m_uid, 0x20000) != 0) {
                 count += itemAt_8AE8(self->getItemHavePtr()->m_begin, i * 0x10)->m_num;
             } else {
                 count++;
@@ -3000,7 +3000,7 @@ extern "C" int gamCountItem(GamMan *self, unsigned short theUID, int theStock)
         last = list->end();
         while (it != last) {
             if ((*it).m_item.m_uid == theUID) {
-                if (func_001DD00C(self->getUnqMan(), (*it).m_item.m_uid, 0x20000) != 0) {
+                if (unqCheckFlag(self->getUnqMan(), (*it).m_item.m_uid, 0x20000) != 0) {
                     count += (*it).m_item.m_num;
                 } else {
                     count++;
@@ -3054,7 +3054,7 @@ extern "C" int gamCanTakeItem(GamMan *self, unsigned int theOID, unsigned short 
             break;
         }
         if (itemAt(self->getItemHavePtr()->m_begin, i * 0x10)->m_uid == sp0 && itemAt(self->getItemHavePtr()->m_begin, i * 0x10)->m_uid != 0) {
-            if (func_001DD00C(self->getUnqMan(), sp0, 0x20000) != 0) {
+            if (unqCheckFlag(self->getUnqMan(), sp0, 0x20000) != 0) {
                 if (itemAt(self->getItemHavePtr()->m_begin, i * 0x10)->m_num < 99) {
                     return 1;
                 }
@@ -3086,7 +3086,7 @@ extern "C" int func_001C8E14()
 
 extern "C" void gamShowItemObject(GamMan *arg0, int arg1)
 {
-    func_001DCD38((GamUnqMan *)arg0->m_unq, gamGetUid(arg0, arg1), 4);
+    unqSetFlag((GamUnqMan *)arg0->m_unq, gamGetUid(arg0, arg1), 4);
     gamSetObjFlag(arg0, arg1, 2);
     gamClearObjFlag(arg0, arg1, 1);
     if (gamIsItemTakeable(arg0, arg1) != 0) {
@@ -3101,7 +3101,7 @@ extern "C" void gamDropItemObject(GamMan *arg0, int arg1, int arg2)
 {
     int sp0;
     unsigned short temp_s3 = arg1 & 0xFFFF;
-    func_001DC48C((GamUnqMan *)arg0->m_unq, temp_s3, 0xF, &sp0);
+    unqGetValue((GamUnqMan *)arg0->m_unq, temp_s3, 0xF, &sp0);
     int temp_s2 = loadModel__9MagSystemii(&D_006E9840, (unsigned short)sp0, -1);
     int temp_v0 = gamMakeOid(arg0, 2, 5, -1);
     gamMakeObject(&D_007812C0, temp_s2, temp_v0, temp_s3, 0, 0);
@@ -3118,7 +3118,7 @@ extern "C" int gamStoreItem(GamMan *self, unsigned short theUID, int theNum)
     GamPool<GamItemStock, 0x14E> *list = self->getItemStockPtr();
 
     if ((unsigned int)list->size() < 0x14E) {
-        if (func_001DD00C(self->getUnqMan(), theUID, 0x20000) != 0) {
+        if (unqCheckFlag(self->getUnqMan(), theUID, 0x20000) != 0) {
             it = list->begin();
             last = list->end();
             while (it != last) {
@@ -3146,7 +3146,7 @@ extern "C" int gamStoreItem(GamMan *self, unsigned short theUID, int theNum)
             item.m_item.m_num = 99;
         }
         item.m_item.m_uid = theUID;
-        item.m_item.m_unq = (int)func_001DBFA0(self->getUnqMan(), theUID);
+        item.m_item.m_unq = (int)unqGetRecord(self->getUnqMan(), theUID);
         item.m_item.m_oid = gamMakeOid(self, 2, 5, -1);
         self->m_itemStock.push_back(item);
     } else {
@@ -3229,7 +3229,7 @@ extern "C" int gamTakeFromStore(GamMan *self, unsigned short theUID, int theOne)
         last = list->end();
         while (it != last) {
             if ((*it).m_item.m_uid == theUID) {
-                if (func_001DD00C(self->getUnqMan(), theUID, 0x20000) != 0 && theOne != 0) {
+                if (unqCheckFlag(self->getUnqMan(), theUID, 0x20000) != 0 && theOne != 0) {
                     if ((*it).m_item.m_num >= 2) {
                         (*it).m_item.m_num--;
                         return 0;
@@ -4411,7 +4411,7 @@ extern "C" void gamMakeObject(GamMan *arg0, int arg1, int arg2, int arg3, int ar
         }
         arg0->m_achrList.push_back(chr);
         if ((((unsigned int)arg2 >> 23) & 0x1F) == 2) {
-            func_001DC48C((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
+            unqGetValue((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
             func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_unk222E4[arg5], (const float *)arg4, arg2, 0);
             if (arg4 != 0) {
                 gamSetPos(arg0, arg2, (float *)arg4);
@@ -4437,12 +4437,12 @@ extern "C" void gamMakeEnemyGroup(GamMan *arg0, unsigned short arg1, int arg2, i
     int sp18;
     unsigned short uid = arg10 & 0xFFFF;
 
-    func_001DC48C((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
+    unqGetValue((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
     func_00162B68(&D_007B2140, arg3, arg4, arg5, arg6, arg7, arg11, fparg0);
     if (arg6 > 0) {
         int i = arg6;
         do {
-            func_001DC48C((GamUnqMan *)(gamSub22220()), uid, 0xF, (int *)&sp10);
+            unqGetValue((GamUnqMan *)(gamSub22220()), uid, 0xF, (int *)&sp10);
             int chrID = gamLoadChara(arg0, sp10, 0U, uid, (int)arg11, arg12, 0);
             chr = new ACHRstat(0, 0, chrID, uid);
             unsigned int oid = func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_unk222E4[arg12], arg11, 0U, arg3);

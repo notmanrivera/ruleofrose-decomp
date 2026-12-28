@@ -6,7 +6,7 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 
-extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
+extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
 extern "C" ObjStat *func_001D2D00(GamMan *self, unsigned int oid);
 extern "C" void fchrSetValue(FCHRstat *self, int kind, void *value);
 extern "C" void fchrSetPos(ObjStat *self, float *pos);
@@ -29,7 +29,7 @@ void ror_enhance_placed(unsigned int oid, unsigned short uid, int area, const fl
 {
     if (s_done || pos == 0 || oid >> 30 != 0 || s_num == sizeof s_lies / sizeof s_lies[0])      // 1 << 30: one that a saved game brings back
         return;
-    if ((func_001DBFA0(D_007812C0.getUnqMan(), uid)->m_flg & (FOUND | WEAPON | STORY)) != FOUND)
+    if ((unqGetRecord(D_007812C0.getUnqMan(), uid)->m_flg & (FOUND | WEAPON | STORY)) != FOUND)
         return;
     Lies &lies = s_lies[s_num++];
     lies.oid = oid;

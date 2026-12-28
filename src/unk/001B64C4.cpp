@@ -606,7 +606,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         rpk->m_sprTbl[0x70].m_vis10 = 4;
         rpk->m_sprTbl[0x71].m_vis10 = 4;
         int item = (unsigned short)func_001B1B34(self, self->m_curSlot);
-        func_001DC48C(D_007812C0.getUnqMan(), item, 0x42, &picture);
+        unqGetValue(D_007812C0.getUnqMan(), item, 0x42, &picture);
         if (picture == 0) {
             picture = 0x40000;
         }
@@ -642,8 +642,8 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         GamUnqMan *unq = D_007812C0.getUnqMan();
         requestFadeIn(&((MagSystem *)self->m_unk1B5C)->m_scene, D_007B205C->m_unk164, 7, 0);
         int item = (unsigned short)func_001B1B34(self, self->m_curSlot);
-        func_001DC48C(unq, item, 0x42, &picture);
-        func_001DC48C(unq, item, 0x25, &text);
+        unqGetValue(unq, item, 0x42, &picture);
+        unqGetValue(unq, item, 0x25, &text);
         gamShowMessage(&D_007812C0, text, 0, 0xB4);
         break;
     }
@@ -1455,12 +1455,12 @@ extern "C" void func_001BC790(MnuItemView *self, int arg1)
         if (item != 0xA00) {
             int id = item & 0xFFFF;
             GamUnqMan *unq = D_007812C0.getUnqMan();
-            func_001DC48C(unq, id, 0xB, (int *)&str);
+            unqGetValue(unq, id, 0xB, (int *)&str);
             if (str == 0) {
                 str = *(char **)&D_002B8848;
             }
             mnuRpkGetTextWidth(rpk, str);
-            func_001DC48C(unq, id, 0xC, (int *)&str);
+            unqGetValue(unq, id, 0xC, (int *)&str);
             if (str == 0) {
                 str = *(char **)&D_002B8848;
             }
@@ -1504,12 +1504,12 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
         if (var_a2 != 0xA00) {
             temp_s0 = var_a2 & 0xFFFF;
             temp_s1 = BC8F8_game(&D_007812C0);
-            func_001DC48C((GamUnqMan *)temp_s1, temp_s0, 0xB, (int *)&stack);
+            unqGetValue((GamUnqMan *)temp_s1, temp_s0, 0xB, (int *)&stack);
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
             }
             mnuRpkGetTextWidth(temp_s4, stack.sp0);
-            func_001DC48C((GamUnqMan *)temp_s1, temp_s0, 0xC, (int *)&stack);
+            unqGetValue((GamUnqMan *)temp_s1, temp_s0, 0xC, (int *)&stack);
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
             }
@@ -1520,7 +1520,7 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
             temp_s4->m_sprTbl[0x5C].m_text = value;
             sprSetTrackNo(temp_s4, 0x5C, 0);
             temp_s4->m_sprTbl[0x5C].m_vis0C = 1;
-            func_001DC48C((GamUnqMan *)temp_s1, temp_s0, 0x25, (int *)&stack);
+            unqGetValue((GamUnqMan *)temp_s1, temp_s0, 0x25, (int *)&stack);
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
             }
@@ -1559,8 +1559,8 @@ extern "C" int func_001BCB84(int unused, unsigned int arg1)
     GamUnqMan *temp_s0 = gamSub22220();
     unsigned short temp_s1 = arg1 & 0xFFFF;
     sp0 = 0;
-    if (func_001DD00C(temp_s0, temp_s1, 4) != 0) {
-        func_001DC48C(temp_s0, temp_s1, 0xC, &sp0);
+    if (unqCheckFlag(temp_s0, temp_s1, 4) != 0) {
+        unqGetValue(temp_s0, temp_s1, 0xC, &sp0);
     } else {
         sp0 = D_002B8870;
     }
@@ -1610,7 +1610,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
         if (item != 0xA00) {
             short v;
             int id = item & 0xFFFF;
-            func_001DC48C(D_007812C0.getUnqMan(), id, 0x10, &v);
+            unqGetValue(D_007812C0.getUnqMan(), id, 0x10, &v);
             if (v != 0xA00) {
                 char *text = (char *)func_001BCB84((int)self, v);
                 if (text == 0) {
@@ -1622,7 +1622,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
                 sprSetTrackNo(rpk, 0x6F, track);
                 rpk->setSprVis0C(0x6F, 1);
             }
-            func_001DC48C(D_007812C0.getUnqMan(), id, 0x11, &v);
+            unqGetValue(D_007812C0.getUnqMan(), id, 0x11, &v);
             if (v != 0xA00) {
                 char *text = (char *)func_001BCB84((int)self, v);
                 if (text == 0) {
@@ -1634,7 +1634,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
                 sprSetTrackNo(rpk, 0x70, track);
                 rpk->setSprVis0C(0x70, 1);
             }
-            func_001DC48C(D_007812C0.getUnqMan(), id, 0x12, &v);
+            unqGetValue(D_007812C0.getUnqMan(), id, 0x12, &v);
             if (v != 0xA00) {
                 char *text = (char *)func_001BCB84((int)self, v);
                 if (text == 0) {
@@ -1663,13 +1663,13 @@ extern "C" void func_001BD028(MnuItemView *self, int slot)
                 short v;
                 GamUnqMan *unq = D_007812C0.getUnqMan();
                 int id = uid & 0xFFFF;
-                func_001DC48C(unq, id, 0x10, &v);
+                unqGetValue(unq, id, 0x10, &v);
                 found = v != 0xA00;
-                func_001DC48C(unq, id, 0x11, &v);
+                unqGetValue(unq, id, 0x11, &v);
                 if (v != 0xA00) {
                     found = 1;
                 }
-                func_001DC48C(unq, id, 0x12, &v);
+                unqGetValue(unq, id, 0x12, &v);
                 if (v != 0xA00) {
                     found = 1;
                 }

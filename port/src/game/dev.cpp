@@ -21,7 +21,7 @@ extern "C" void gamPlacePlayer(GamMan *self);
 extern "C" void gamClearItemAt(GamMan *self, int place);
 extern "C" void gamSetFindTarget(GamMan *self, unsigned short theA);
 extern "C" int gamQueryDoor(GamMan *self, int id, int what, void *a, void *b);
-extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
+extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
 extern "C" ObjStat *func_00102D54(int uid);
 extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
@@ -72,7 +72,7 @@ static const char *thingName(int uid)
     const int num = man->m_a5 == 0 ? 0 : ((char *)man->m_a6 - (char *)man->m_a5) / (int)sizeof(GamUnq200);
     if (uid <= THINGS || uid >= THINGS + num)
         return 0;
-    const char *name = func_001DBFA0(D_007812C0.getUnqMan(), uid)->m_common.m_nameEng;
+    const char *name = unqGetRecord(D_007812C0.getUnqMan(), uid)->m_common.m_nameEng;
     return *name > ' ' ? name : 0;
 }
 

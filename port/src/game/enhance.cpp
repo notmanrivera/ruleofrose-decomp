@@ -33,7 +33,7 @@ extern "C" void achrSetValue(ACHRstat *self, int kind, void *value);
 extern "C" void gamEquipItem(GamMan *self, unsigned short uid);
 extern "C" int gamAddItem(GamMan *self, int uid, int num);
 extern "C" int gamStoreItem(GamMan *self, unsigned short uid, int num);
-extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
+extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
 
 enum { MODE_WAIT = 1, MODE_READY = 5, MODE_READY_MOVE = 6, MODE_ATTACKING = 10, MODE_DAMAGE = 14 };     // MagLifePC::m_no
 enum { DAMAGE_FALL_BACK = 4, DAMAGE_FALL_FRONT = 5 };   // MagLifePCModeDamage::m_type
@@ -333,7 +333,7 @@ enum { SLOTS = 12 };
 
 static unsigned int itemFlags(unsigned short uid)
 {
-    return ((const GamUnq200 *)func_001DBFA0(D_007812C0.getUnqMan(), uid))->m_flg;
+    return ((const GamUnq200 *)unqGetRecord(D_007812C0.getUnqMan(), uid))->m_flg;
 }
 
 static bool inUse(unsigned short uid)

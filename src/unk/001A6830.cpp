@@ -4093,7 +4093,7 @@ extern "C" int func_001AF4FC(MnuItem *, int arg1)
         return 0;
     }
     char *base = (char *)&D_007812C0;
-    func_001DC48C(((GamMan *)base)->getUnqMan(), arg1 & 0xFFFF, 0xD, (void *)&stack);
+    unqGetValue(((GamMan *)base)->getUnqMan(), arg1 & 0xFFFF, 0xD, (void *)&stack);
     if (stack.sp0 != 0) {
         stack.sp0 += 0xFFFF;
     }
@@ -4532,7 +4532,7 @@ extern "C" int func_001B070C(MnuItemView *in0, int arg1, int arg2)
     if (uid == 0xA00) {
         ret = 0;
     } else {
-        ret = func_001DD00C(D_007812C0.getUnqMan(), uid, arg2);
+        ret = unqCheckFlag(D_007812C0.getUnqMan(), uid, arg2);
     }
     return ret;
 }
@@ -6441,7 +6441,7 @@ extern "C" int mnuItemReload(MnuItem *arg0)
                         func_0017F8FC(&D_007B2580, 3);
                     } else {
                         int uid = func_001B1B34(arg0, arg0->m_cursor[menu]);
-                        func_001DC48C(D_007812C0.getUnqMan(), uid & 0xFFFF, 0x2D, &pct);
+                        unqGetValue(D_007812C0.getUnqMan(), uid & 0xFFFF, 0x2D, &pct);
                         if (pct > 100) {
                             pct = 100;
                         }
@@ -6485,7 +6485,7 @@ extern "C" int mnuItemReload(MnuItem *arg0)
                         func_0017F8FC(&D_007B2580, 3);
                     } else {
                         int uid = func_001B1B34(arg0, arg0->m_cursor[menu]);
-                        func_001DC48C(D_007812C0.getUnqMan(), uid & 0xFFFF, 0x2D, &pct);
+                        unqGetValue(D_007812C0.getUnqMan(), uid & 0xFFFF, 0x2D, &pct);
                         if (pct > 100) {
                             pct = 100;
                         }
