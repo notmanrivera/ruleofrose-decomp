@@ -5690,13 +5690,13 @@ void func_002210F0(const I3rItemEntry *theItem, I3dPacketState *thePacket,
 
                 // A table with the address of each group's packet, and then
                 // the packets.
-                base = (((out + 0x7F) & ~0x7F) << 4) >> 4;
+                base = ((((out + 0x7F) & ~0x7F) << 4) >> 4) | I3D_SAME_VIEW;
                 part->m_addresses = base;
                 groups = entry->m_itemData;
                 groupCount = I3D_U24(groups->m_unk4);
                 group = groups->m_entries;
                 groupEnd = group + groupCount;
-                out = ((((base + groupCount * 4 + 0x7F) & ~0x7F) << 4) >> 4) | 0x30000000;
+                out = ((((base + groupCount * 4 + 0x7F) & ~0x7F) << 4) >> 4) | I3D_UNCACHED;
                 addresses = (I3dAddressWord *)(__SIZE_TYPE__)base;
                 do {
                     unsigned long long *packet;
