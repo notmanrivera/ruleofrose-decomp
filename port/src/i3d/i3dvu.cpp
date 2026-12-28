@@ -553,3 +553,47 @@ void func_00237340(I3dMatrix theMatrix)
 {
     identity37340.run(theMatrix, 0, 0);
 }
+
+static void matrixOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    writes.add(i3dAddress(args[0]), args[5] * sizeof(I3dMatrix));
+    writes.add(i3dAddress(args[1]), args[5] * sizeof(I3dMatrix));
+}
+
+static unsigned int indexedMatrices(const unsigned int *args)
+{
+    I3dMatrix *model = (I3dMatrix *)i3dAddress(args[0]);
+    I3dMatrix *normal = (I3dMatrix *)i3dAddress(args[1]);
+    const I3dMatrix *bones = (const I3dMatrix *)i3dAddress(args[2]);
+    const I3dMatrix *bind = (const I3dMatrix *)i3dAddress(args[3]);
+    const unsigned short *indices = (const unsigned short *)i3dAddress(args[4]);
+    for (unsigned int i = 0; i < args[5]; ++i) {
+        vuProduct(model[i], bones[indices[i]], bind[i]);
+        for (int row = 0; row < 3; ++row) {
+            normalizeVector(normal[i][row], model[i][row], 0);
+            normal[i][row][3] = bind[i][row][3];
+        }
+    }
+    return 0;
+}
+
+static void testMatrices(unsigned int test);
+static const I3dWideKernel matrices25EC8(0x00225EC8, indexedMatrices, matrixOutputs, testMatrices);
+
+static void testMatrices(unsigned int test)
+{
+    I3dMatrix model[4] = {}, normal[4] = {}, bones[4], bind[4];
+    unsigned short indices[4] = {2, 1, 3, 0};
+    unsigned int seed = test + 1;
+    for (int i = 0; i < 4; ++i)
+        for (int row = 0; row < 4; ++row)
+            for (int lane = 0; lane < 4; ++lane) {
+                seed = seed * 1664525u + 1013904223u;
+                bones[i][row][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+                seed = seed * 1664525u + 1013904223u;
+                bind[i][row][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+            }
+    unsigned int args[8] = {(unsigned int)model, (unsigned int)normal, (unsigned int)bones,
+                            (unsigned int)bind, (unsigned int)indices, test % 5, 0, 0};
+    matrices25EC8.run(args);
+}
