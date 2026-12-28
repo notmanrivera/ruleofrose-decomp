@@ -51,7 +51,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import ror_symbols  # noqa: E402  (its GCC 2.x demangler)
 
 # The host C library provides these: the game calls them under their
-# standard names, from the SDK's newlib. Left unresolved here on purpose.
+# standard names, from the SDK's newlib. Left unresolved here on purpose. (The ror_ ones are
+# the PS2's own, src/sdk/ps2math.c.)
 HOST_LIBC = set("""
 abs atoi atof atol bsearch qsort calloc malloc realloc free exit abort atexit getenv
 rand srand strtol strtoul strtod div labs memchr memcmp memcpy memmove memset
@@ -64,6 +65,7 @@ ldexp frexp sinf cosf tanf asinf acosf atanf atan2f sqrtf expf logf log10f powf
 fabsf floorf ceilf fmodf modff ldexpf frexpf
 isalpha isdigit isalnum isspace isupper islower isxdigit isprint ispunct iscntrl
 toupper tolower strlwr strupr
+ror_asinf ror_acosf ror_atanf ror_atan2f ror_tanf
 _impure_ptr
 __cxa_pure_virtual __cxa_atexit __dso_handle __gxx_personality_v0 _GLOBAL_OFFSET_TABLE_
 """.split())

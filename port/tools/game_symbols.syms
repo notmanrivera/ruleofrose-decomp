@@ -19,3 +19,9 @@ srand ror_game_srand
 _end ror_ps2__end
 # newlib's too, on a PS Vita: its own <ctype.h> would read the PS2's table.
 _ctype_ ror_ps2__ctype_
+# The PS2's own, for the game's code only (src/sdk/ps2math.c).
+asinf ror_asinf
+acosf ror_acosf
+atanf ror_atanf
+atan2f ror_atan2f
+tanf ror_tanf

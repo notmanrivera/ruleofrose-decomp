@@ -195,6 +195,38 @@ if(ROR_GAME_ZERO)
 endif()
 set(ROR_GAME_OPT "" CACHE STRING "Flags after the others for the game's own code, such as -O1")
 target_compile_options(ror_game PRIVATE ${ROR_GAME_OPT})
+# The PS2's asinf, acosf, atanf, atan2f and tanf (src/sdk/ps2math.c) for the game's code,
+# in place of the C library's: newlib's source, with its two options for the EE's floats
+# as tools/configure.py has them. In SSE on x86 whatever the game's own code uses, so
+# that every system gives the same. The PS2's compiler cut every constant towards zero:
+# tools/cut_constants.py writes them so in a copy, and -frounding-math leaves what is
+# worked out from constants alone (pi + tiny) to the program, which cuts too.
+set(ROR_NEWLIB ${ROR_ROOT}/src/third_party/newlib)
+set(ROR_PS2_MATH src/sdk/ps2math.c)
+foreach(ROR_FILE math/ef_acos math/ef_asin math/ef_atan2 math/ef_sqrt math/ef_rem_pio2 math/kf_rem_pio2 math/kf_tan
+        math/sf_atan math/sf_tan math/sf_floor common/sf_scalbn common/sf_copysign)
+    get_filename_component(ROR_NAME ${ROR_FILE} NAME)
+    add_custom_command(OUTPUT ${ROR_GEN}/ps2math/${ROR_NAME}.c
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${ROR_GEN}/ps2math
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/cut_constants.py ${ROR_NEWLIB}/libm/${ROR_FILE}.c
+            ${ROR_GEN}/ps2math/${ROR_NAME}.c
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/cut_constants.py ${ROR_NEWLIB}/libm/${ROR_FILE}.c VERBATIM)
+    list(APPEND ROR_PS2_MATH ${ROR_GEN}/ps2math/${ROR_NAME}.c)
+endforeach()
+add_library(ror_ps2_math OBJECT ${ROR_PS2_MATH})
+# But 1 - 1e-30 and 1 + 1e-30 in its square root the PS2's compiler worked out in more
+# bits, where both are 1: so its root is the nearest float, not one cut off.
+set_source_files_properties(${ROR_GEN}/ps2math/ef_sqrt.c PROPERTIES COMPILE_OPTIONS -fno-rounding-math)
+target_include_directories(ror_ps2_math PRIVATE ${ROR_NEWLIB}/gcc ${ROR_NEWLIB}/libc/include ${ROR_NEWLIB}/libm/common)
+target_compile_definitions(ror_ps2_math PRIVATE _FLT_LARGEST_EXPONENT_IS_NORMAL _FLT_NO_DENORMALS
+    __ieee754_acosf=ror_ps2_e_acosf __ieee754_asinf=ror_ps2_e_asinf __ieee754_atan2f=ror_ps2_e_atan2f __ieee754_sqrtf=ror_ps2_e_sqrtf
+    __ieee754_rem_pio2f=ror_ps2_e_rem_pio2f __kernel_rem_pio2f=ror_ps2_k_rem_pio2f __kernel_tanf=ror_ps2_k_tanf
+    atanf=ror_ps2_atanf tanf=ror_ps2_tanf floorf=ror_ps2_floorf scalbnf=ror_ps2_scalbnf copysignf=ror_ps2_copysignf)
+target_compile_options(ror_ps2_math PRIVATE -O2 -w -frounding-math -ffp-contract=off -fno-strict-aliasing -fno-stack-protector ${ROR_NO_PIE} ${ROR_ARM_OPTIONS})
+if(NOT ROR_ARM)
+    target_compile_options(ror_ps2_math PRIVATE -msse2 -mfpmath=sse -mtune=i686)
+endif()
+# The game's calls get their names in tools/game_symbols.syms.
 # To tell whether a fault comes from a draft of i3d that does not match yet.
 option(ROR_I3D_FROM_ELF "Run i3d functions without matching C from the ELF, not from their drafts" OFF)
 if(ROR_I3D_FROM_ELF)
@@ -381,7 +413,7 @@ if(ROR_GAME_ZERO)
 endif()
 set_source_files_properties(${ROR_GAME_LINKED} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
 add_executable(rorpc
-    ${ROR_GAME_LINKED} $<TARGET_OBJECTS:ror_runtime>
+    ${ROR_GAME_LINKED} $<TARGET_OBJECTS:ror_runtime> $<TARGET_OBJECTS:ror_ps2_math>
     ${ROR_GEN_SOURCES})
 set_source_files_properties(${ROR_GEN_SOURCES}
     PROPERTIES COMPILE_OPTIONS "-w;-fno-stack-protector;${ROR_ARM_OPTIONS};$<$<BOOL:${WIN32}>:-mabi=sysv>")
@@ -454,13 +486,16 @@ if(NOT WIN32)       # <windows.h> brings the compiler's SSE header along
 endif()
 foreach(ROR_TEST ${ROR_TESTS})
     add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp tests/no_gl.cpp
-        src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp)
+        src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp $<TARGET_OBJECTS:ror_ps2_math>)
     target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
     target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host)
     target_compile_definitions(${ROR_TEST} PRIVATE TARGET_PC ROR_VU_CHECK)
     target_compile_options(${ROR_TEST} PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS}
         ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
     target_link_libraries(${ROR_TEST} PRIVATE Threads::Threads m)
+    if(ROR_NO_PIE AND NOT WIN32)    # ror_ps2_math is built for a fixed address
+        target_link_options(${ROR_TEST} PRIVATE -no-pie)
+    endif()
 endforeach()
 if(TARGET arith-plain)
     target_compile_definitions(arith-plain PRIVATE ROR_PLAIN_SIMD)

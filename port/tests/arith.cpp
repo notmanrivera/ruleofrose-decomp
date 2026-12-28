@@ -670,6 +670,34 @@ static void test_libm()
     }
 }
 
+// The PS2's own, for the game's code (src/sdk/ps2math.c): the same everywhere.
+extern "C" {
+float ror_asinf(float x);
+float ror_acosf(float x);
+float ror_atanf(float x);
+float ror_atan2f(float y, float x);
+float ror_tanf(float x);
+}
+static void test_ps2_math()
+{
+    static const struct { const char *name; float (*one)(float); float (*two)(float, float); float most; } functions[] = {
+        {"asinf", ror_asinf, nullptr, 1}, {"acosf", ror_acosf, nullptr, 1}, {"atanf", ror_atanf, nullptr, 40},
+        {"tanf", ror_tanf, nullptr, 40}, {"atan2f", nullptr, ror_atan2f, 2000}};
+    static const float ends[] = {0, -0.0f, 1, -1, 0.5f, -0.5f, 1.0000001f, -1.0000001f, 1.5f, 1e-30f, -1e-30f, 1e30f, -1e30f, 1.5707964f, 3.1415927f, -3.1415927f};
+    for (const auto &f : functions) {
+        group("ps2math", f.name);
+        Random r(81);
+        for (int n = 0; n < 6000; n++) {
+            Four a, o;
+            for (int k = 0; k < 2; k++)     // the ends, any size, then the sizes a game has
+                a.f[k] = n < 256 ? ends[k ? n / 16 : n % 16] : n < 2000 ? r.usual(100, 40) : ((float)r.below(1 << 24) / (1 << 23) - 1) * f.most;
+            o.f[0] = f.one ? f.one(a.f[0]) : f.two(a.f[0], a.f[1]);
+            row();
+            value(o.u[0]);
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     const char *only = nullptr;
@@ -677,10 +705,10 @@ int main(int argc, char **argv)
         if (!strcmp(argv[k], "--sums"))
             g_sums = true;
         else
-            only = argv[k];         // simd, vu, ee, vif, gs or libm
+            only = argv[k];         // simd, vu, ee, vif, gs, libm or ps2math
     }
     static const struct { const char *name; void (*test)(); } tests[] = {
-        {"simd", test_simd}, {"vu", test_vu}, {"ee", test_ee}, {"vif", test_unpack}, {"gs", test_gs}, {"libm", test_libm}};
+        {"simd", test_simd}, {"vu", test_vu}, {"ee", test_ee}, {"vif", test_unpack}, {"gs", test_gs}, {"libm", test_libm}, {"ps2math", test_ps2_math}};
     for (const auto &t : tests)
         if (!only || !strcmp(only, t.name))
             t.test();

@@ -98,8 +98,8 @@ mode on either side. The runtime's own arithmetic does not change: `tests/arith.
 - 72 of the game's functions add, subtract, multiply or divide in `double`, most to keep an angle within a turn. The PS2 does
   that in software, to the nearest; here it goes towards zero, for it is the same unit.
 - A division by zero gives infinity, on the PS2 the largest float. (An overflow gives the largest float in both.)
-- `sinf` and the rest of the C library's are this system's, to the nearest. The PS2's are newlib's, on its own unit. `sqrtf` is
-  one instruction there and rounds as the game does.
+- `sinf`, `cosf`, `fmodf` and `powf` are this system's, to the nearest. The PS2's are newlib's, on its own unit. (`asinf`, `acosf`,
+  `atanf`, `atan2f` and `tanf` are the PS2's in every build: `src/sdk/ps2math.c`.) `sqrtf` is one instruction there and rounds as the game does.
 - The PS2's multiplier is said to be one bit low now and then, even towards zero (a guess: not checked).
 - A crash report does not see past those instructions: it names fewer callers.
 
