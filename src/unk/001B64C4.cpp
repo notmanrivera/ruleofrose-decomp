@@ -613,7 +613,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         strcpy(D_002B8878, func_001AD7D4(picture));
         addText(D_002B8878, ".tm2");
         int next = 1;
-        func_0018F808(loader, D_002B8598, "data/mnurpk/mnuboard.rpk", next);
+        sprTexStartLoadMode(loader, D_002B8598, "data/mnurpk/mnuboard.rpk", next);
         self->m_subState = next;
         func_001CF95C(&D_007812C0);
         requestFadeOut(sysScene(&D_006E9840), 0xA, 7, 0);
@@ -624,7 +624,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
     }
     case 1: {
         MnuRpk *rpk = &self->m_rpk2;
-        if (func_0018FEBC(&self->m_rpk2.m_loader)) {
+        if (sprTexStep(&self->m_rpk2.m_loader)) {
             requestFadeIn(sysScene(&D_006E9840), 0xA, 7, 0);
             func_001C5094(&D_007812C0, 2, 1, 3);
             func_001C5168(&D_007812C0, 2, 0x100, 0x180);

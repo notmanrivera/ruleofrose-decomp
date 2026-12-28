@@ -1777,7 +1777,7 @@ open__6S2dManP7I3dDrawP8MagScene = 0x00192318; // type:func
 close__6S2dMan = 0x0019237C; // type:func
 // isOpen__6S2dMan: returns m_open
 isOpen__6S2dMan = 0x001923BC; // type:func
-// loadRpk__6S2dMan: loads "data/mnurpk/s2dman.rpk" and spins until func_0018FEBC says it is loaded
+// loadRpk__6S2dMan: loads "data/mnurpk/s2dman.rpk" and spins until sprTexStep says it is loaded
 loadRpk__6S2dMan = 0x001923C4; // type:func
 // playMovie__6S2dManPCc: playMovieSized(path, 0x200, 0x180)
 playMovie__6S2dManPCc = 0x00192834; // type:func
@@ -2484,3 +2484,25 @@ mnuRestoreNoise = 0x0018F024; // type:func
 mnuSaveNoise = 0x0018F060; // type:func
 mnuKeepNoiseState = 0x0018F09C; // type:func
 mnuPutNoiseStateBack = 0x0018F0B4; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): SprTexture: the loader of the menus' packs.
+sprTexCtor = 0x0018F5B0; // type:func
+sprTexDtor = 0x0018F5E4; // type:func
+sprTexInit = 0x0018F60C; // type:func
+sprTexGetIndex = 0x0018F6DC; // type:func
+sprTexGetTexNo = 0x0018F6F8; // type:func
+sprTexGetTexInfo = 0x0018F734; // type:func
+sprTexStartLoad = 0x0018F744; // type:func
+sprTexStartLoadMode = 0x0018F808; // type:func
+sprTexRelease = 0x0018F824; // type:func
+sprTexFreeEntryData = 0x0018F9CC; // type:func
+sprTexUnloadTexture = 0x0018FAB4; // type:func
+sprTexLoadTexture = 0x0018FBB0; // type:func
+sprTexFindFile = 0x0018FE8C; // type:func
+sprTexStep = 0x0018FEBC; // type:func
+sprTexSetState = 0x001905A0; // type:func
+sprTexSetReadState = 0x001905A8; // type:func
+sprTexRequestRead = 0x001905B0; // type:func
+sprTexStepRead = 0x00190618; // type:func
+sprTexCompareName = 0x00190884; // type:func
+sprTexIsRtcm = 0x001908D0; // type:func
+sprTexUnpackRtcm = 0x00190904; // type:func

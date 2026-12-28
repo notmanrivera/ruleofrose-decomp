@@ -93,24 +93,24 @@ STATIC_ASSERT(sizeof(S2dBg) == 0x940, S2dBg_size);
 STATIC_ASSERT(sizeof(S2dMes) == 0x950, S2dMes_size);
 
 extern "C" {
-int func_0018F6DC(SprTexture *, int);
-int func_0018F6F8(SprTexture *, int);
-tag_I3dTexInfo_s *func_0018F734(SprTexture *, int);
-void func_0018F744(SprTexture *, MnuRpkEntry *, const char *);
-void func_0018F808(SprTexture *, MnuRpkEntry *, const char *, int);
-void func_0018F824(SprTexture *);
-int func_0018F9CC(SprTexture *, int);
-int func_0018FBB0(SprTexture *, int);
-int func_00190618(SprTexture *);
-int func_0018FAB4(SprTexture *, int);
-int func_0018FE8C(SprTexture *, const char *);
-int func_0018FEBC(SprTexture *);
-void func_001905A0(SprTexture *, int);
-void func_001905A8(SprTexture *, int);
-int func_001905B0(SprTexture *, const char *, void *, unsigned int, int);
-int func_00190884(SprTexture *, const unsigned char *, const unsigned char *);
-int func_001908D0(SprTexture *, const RtcmHeader *);
-void *func_00190904(SprTexture *, const RtcmHeader *);
+int sprTexGetIndex(SprTexture *, int);
+int sprTexGetTexNo(SprTexture *, int);
+tag_I3dTexInfo_s *sprTexGetTexInfo(SprTexture *, int);
+void sprTexStartLoad(SprTexture *, MnuRpkEntry *, const char *);
+void sprTexStartLoadMode(SprTexture *, MnuRpkEntry *, const char *, int);
+void sprTexRelease(SprTexture *);
+int sprTexFreeEntryData(SprTexture *, int);
+int sprTexLoadTexture(SprTexture *, int);
+int sprTexStepRead(SprTexture *);
+int sprTexUnloadTexture(SprTexture *, int);
+int sprTexFindFile(SprTexture *, const char *);
+int sprTexStep(SprTexture *);
+void sprTexSetState(SprTexture *, int);
+void sprTexSetReadState(SprTexture *, int);
+int sprTexRequestRead(SprTexture *, const char *, void *, unsigned int, int);
+int sprTexCompareName(SprTexture *, const unsigned char *, const unsigned char *);
+int sprTexIsRtcm(SprTexture *, const RtcmHeader *);
+void *sprTexUnpackRtcm(SprTexture *, const RtcmHeader *);
 }
 
 extern "C" int func_00191068(S2dBg *self, DogTexInfo *theTex);

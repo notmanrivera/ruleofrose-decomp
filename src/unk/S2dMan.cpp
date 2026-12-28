@@ -130,10 +130,10 @@ int S2dMan::isOpen()
 void S2dMan::loadRpk()
 {
     SprTexture *loader = &m_rpk.m_loader;
-    func_0018F744(loader, D_0029BCF8, "data/mnurpk/s2dman.rpk");
+    sprTexStartLoad(loader, D_0029BCF8, "data/mnurpk/s2dman.rpk");
     do {
 
-    } while (func_0018FEBC(loader) == 0);
+    } while (sprTexStep(loader) == 0);
 }
 
 extern "C" int func_00192408(S2dMan *arg0)

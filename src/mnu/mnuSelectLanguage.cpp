@@ -223,10 +223,10 @@ extern "C" void func_001BDFE0(MnuSelectLanguage *self, I3dRenderStage *theRender
 extern "C" void func_001BE004(MnuSelectLanguage *self)
 {
     SprTexture *loader = &self->m_rpk.m_loader;
-    func_0018F744(loader, D_002B89E0, "data/mnurpk/mnusllg.rpk");
+    sprTexStartLoad(loader, D_002B89E0, "data/mnurpk/mnusllg.rpk");
     do {
 
-    } while (func_0018FEBC(loader) == 0);
+    } while (sprTexStep(loader) == 0);
 }
 
 extern "C" int func_001BE048(MnuSelectLanguage *self)

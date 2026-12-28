@@ -120,7 +120,7 @@ extern "C" int mnuRpkStep(MnuRpk *arg0)
 extern "C" int mnuRpkTerm(MnuRpk *arg0)
 {
     if (arg0->m_sprTbl == 0) return -1;
-    func_0018F824(&arg0->m_loader);
+    sprTexRelease(&arg0->m_loader);
     heapFree(arg0->m_sprTbl);
     arg0->m_sprTbl = 0;
     FntDataHdr **p = &arg0->m_font;
@@ -172,7 +172,7 @@ extern "C" int mnuRpkOpenFont(MnuRpk *arg0, const char *arg1, int arg2)
     if (*p != 0) return 0;
     if (arg0->m_unk8E8 == 1) {
         SprTexture *sub = &arg0->m_loader;
-        int n = func_0018FE8C(sub, arg1);
+        int n = sprTexFindFile(sub, arg1);
         if (n < 0) return 1;
         BedPfh *pfh = sub->m_pfh;
         FntDataHdr *top = (FntDataHdr *)pfh->getFileTop(n);
@@ -972,7 +972,7 @@ extern "C" void sprStepTexFrame(MnuRpk *arg0, MnuSprElem *arg1)
     case 4:
     case 5:
         temp_a1 = arg1->m_unk10C;
-        if ((temp_a1 != -1) && (arg1->m_unk130 != 0) && (func_0018F734(&arg0->m_loader, temp_a1) != 0)) {
+        if ((temp_a1 != -1) && (arg1->m_unk130 != 0) && (sprTexGetTexInfo(&arg0->m_loader, temp_a1) != 0)) {
             temp_v0 = arg1->m_unk120;
             if (temp_v0 <= 0) {
                 temp_v0_2 = arg1->m_unk11C + arg1->m_unk124;
@@ -995,7 +995,7 @@ extern "C" int sprGetPixels(MnuRpk *arg0, int arg1)
     MnuSprElem *p = arg0->m_sprTbl;
     tag_I3dTexInfo_s *r;
     p += arg1;
-    r = func_0018F734(&arg0->m_loader, p->m_unk10C);
+    r = sprTexGetTexInfo(&arg0->m_loader, p->m_unk10C);
     if (r == 0) return 0;
     return (int)((I3dPicture *)r->pPicture)->m_pixels;
 }
@@ -1180,8 +1180,8 @@ extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
                               arg1->m_offsetPos[1] + arg1->m_unkCC) != 1) {
                 return;
             }
-            int index = func_0018F6DC(&arg0->m_loader, arg1->m_unk10C);
-            tag_I3dTexInfo_s *info = func_0018F734(&arg0->m_loader, arg1->m_unk10C);
+            int index = sprTexGetIndex(&arg0->m_loader, arg1->m_unk10C);
+            tag_I3dTexInfo_s *info = sprTexGetTexInfo(&arg0->m_loader, arg1->m_unk10C);
             if (info == 0) {
                 return;
             }
@@ -1602,26 +1602,26 @@ extern "C" void sprFadeOutIfShown(MnuRpk *arg0, int arg1, int arg2, int *arg3, i
     }
 }
 
-extern "C" void func_0018F5B0(SprTexture *arg0)
+extern "C" void sprTexCtor(SprTexture *arg0)
 {
     arg0->m_pack.clear();
-    func_0018F60C(arg0);
+    sprTexInit(arg0);
     arg0->m_unk418 = 0;
 }
 
 
-extern "C" void func_0018F5E4(void *self, int theFlags)
+extern "C" void sprTexDtor(void *self, int theFlags)
 {
     if (theFlags & 1) {
         return operator delete(self);
     }
 }
 
-extern "C" void func_0018F60C(SprTexture *arg0)
+extern "C" void sprTexInit(SprTexture *arg0)
 {
     int i;
-    func_001905A0(arg0, 0);
-    func_001905A8(arg0, 0);
+    sprTexSetState(arg0, 0);
+    sprTexSetReadState(arg0, 0);
     arg0->m_reader = 0;
     arg0->m_entries = 0;
     arg0->m_unk400 = 0x40;

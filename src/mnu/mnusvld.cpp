@@ -426,9 +426,9 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F91F8);
 
 extern "C" void func_001A5C80(MnuSvld *arg0)
 {
-    func_0018F744(&arg0->m_rpk.m_loader, (MnuRpkEntry *)&D_002A4530, "data/mnurpk/mnusvld.rpk");
+    sprTexStartLoad(&arg0->m_rpk.m_loader, (MnuRpkEntry *)&D_002A4530, "data/mnurpk/mnusvld.rpk");
     do {
-    } while (func_0018FEBC(&arg0->m_rpk.m_loader) == 0);
+    } while (sprTexStep(&arg0->m_rpk.m_loader) == 0);
 }
 
 extern "C" int func_001A5CC4(MnuSvld *self, const BedPad *pad)

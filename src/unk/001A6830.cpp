@@ -60,11 +60,11 @@ extern "C" int mnuRpkDraw(MnuRpk *);
 extern "C" int mnuRpkStep(MnuRpk *);
 extern "C" int mnuRpkTerm(MnuRpk *);
 extern "C" int mnuRpkOpenFont(MnuRpk *, const char *, int);
-extern "C" void func_0018F744(SprTexture *, MnuRpkEntry *, const char *);
-extern "C" int func_0018F9CC(SprTexture *, int);
-extern "C" int func_0018FAB4(SprTexture *, int);
-extern "C" int func_0018FBB0(SprTexture *, int);
-extern "C" int func_0018FEBC(SprTexture *);
+extern "C" void sprTexStartLoad(SprTexture *, MnuRpkEntry *, const char *);
+extern "C" int sprTexFreeEntryData(SprTexture *, int);
+extern "C" int sprTexUnloadTexture(SprTexture *, int);
+extern "C" int sprTexLoadTexture(SprTexture *, int);
+extern "C" int sprTexStep(SprTexture *);
 extern "C" int func_001A066C(MnuSub104 *);
 extern "C" void func_001A0684(MnuSub104 *, int);
 extern "C" void func_001A59B8(MnuSvld *);
@@ -594,10 +594,10 @@ extern "C" void func_001A97B0(MnuTitle *arg0)
 {
     unsigned char *loader = (unsigned char *)&arg0->m_rpk.m_loader;
 
-    func_0018F744((SprTexture *)loader, (MnuRpkEntry *)&D_002A7798, (const char *)((int) "data/mnurpk/mnutitle.rpk"));
+    sprTexStartLoad((SprTexture *)loader, (MnuRpkEntry *)&D_002A7798, (const char *)((int) "data/mnurpk/mnutitle.rpk"));
     do {
 
-    } while (func_0018FEBC((SprTexture *)loader) == 0);
+    } while (sprTexStep((SprTexture *)loader) == 0);
 }
 
 extern "C" int func_001A97F4(MnuTitle *arg0)
@@ -1787,11 +1787,11 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         // fall through
     }
     case 1:
-        func_0018F744(&self->m_rpk.m_loader, D_002A87E8, "data/mnurpk/mnuopt.rpk");
+        sprTexStartLoad(&self->m_rpk.m_loader, D_002A87E8, "data/mnurpk/mnuopt.rpk");
         self->m_step0 = 2;
         break;
     case 2:
-        if (func_0018FEBC(&self->m_rpk.m_loader)) {
+        if (sprTexStep(&self->m_rpk.m_loader)) {
             self->m_step0 = 3;
         }
         break;
@@ -3022,11 +3022,11 @@ extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
         self->m_step0 = 2;
         strcpy(filename, func_001AD7D4(self->m_unk10B8));
         strcpy(strlen(filename) + filename, suffix);
-        func_0018F808(&self->m_rpk.m_loader, D_002ABAD8, "data/mnurpk/mnuboard.rpk", 1);
+        sprTexStartLoadMode(&self->m_rpk.m_loader, D_002ABAD8, "data/mnurpk/mnuboard.rpk", 1);
         break;
     }
     case 2:
-        if (func_0018FEBC(&self->m_rpk.m_loader)) {
+        if (sprTexStep(&self->m_rpk.m_loader)) {
             self->m_step0 = 3;
         }
         break;
@@ -3509,10 +3509,10 @@ extern "C" void func_001AE5BC(MnuNow *arg0)
 {
     unsigned char *loader = (unsigned char *)&arg0->m_rpk.m_loader;
 
-    func_0018F744((SprTexture *)loader, (MnuRpkEntry *)&D_002AC788, (const char *)((int) "data/mnurpk/mnunow.rpk"));
+    sprTexStartLoad((SprTexture *)loader, (MnuRpkEntry *)&D_002AC788, (const char *)((int) "data/mnurpk/mnunow.rpk"));
     do {
 
-    } while (func_0018FEBC((SprTexture *)loader) == 0);
+    } while (sprTexStep((SprTexture *)loader) == 0);
 }
 
 extern "C" int func_001AE600(MnuNow * arg0, int arg1)
@@ -3823,8 +3823,8 @@ extern "C" void func_001AEC50(MnuItem *arg0)
         }
     }
     p = &arg0->m_rpk[0].m_loader;
-    func_0018F744((SprTexture *)p, (MnuRpkEntry *)D_002ACA20, (const char *)("data/mnurpk/mnuitem.rpk"));
-    while (func_0018FEBC((SprTexture *)p) == 0) {
+    sprTexStartLoad((SprTexture *)p, (MnuRpkEntry *)D_002ACA20, (const char *)("data/mnurpk/mnuitem.rpk"));
+    while (sprTexStep((SprTexture *)p) == 0) {
     }
 }
 
@@ -3895,21 +3895,21 @@ extern "C" int func_001AEE50(MnuItem *arg0)
 extern "C" void func_001AEE8C(MnuItem *arg0)
 {
     for (int i = 0; D_002ACA20[i].m_id != -1; i++) {
-        func_0018FBB0((SprTexture *)(&arg0->m_rpk[0].m_loader), D_002ACA20[i].m_id);
+        sprTexLoadTexture((SprTexture *)(&arg0->m_rpk[0].m_loader), D_002ACA20[i].m_id);
     }
 }
 
 extern "C" void func_001AEF14(MnuItem *arg0)
 {
     for (int i = 0; D_002ACA20[i].m_id != -1; i++) {
-        func_0018F9CC((SprTexture *)(&arg0->m_rpk[0].m_loader), D_002ACA20[i].m_id);
+        sprTexFreeEntryData((SprTexture *)(&arg0->m_rpk[0].m_loader), D_002ACA20[i].m_id);
     }
 }
 
 extern "C" void func_001AEF9C(MnuItem *arg0)
 {
     for (int i = 0; D_002ACA20[i].m_id != -1; i++) {
-        func_0018FAB4((SprTexture *)(&arg0->m_rpk[0].m_loader), D_002ACA20[i].m_id);
+        sprTexUnloadTexture((SprTexture *)(&arg0->m_rpk[0].m_loader), D_002ACA20[i].m_id);
     }
 }
 
@@ -4660,7 +4660,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
         loader->m_texInfo = (DogTexInfo *)arg0->m_param;
         func_001AF44C(arg0, 0);
         if (gameFlagOn(40)) {
-            func_0018F808(loader, D_002B8430, "data/mnurpk/findpt.rpk", 1);
+            sprTexStartLoadMode(loader, D_002B8430, "data/mnurpk/findpt.rpk", 1);
             arg0->m_unk54 = 2;
         } else {
             arg0->m_unk54 = 3;
@@ -4670,7 +4670,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
     case 2:
     {
         MnuRpk *rpk = &arg0->m_rpk[1];
-        if (func_0018FEBC(&arg0->m_rpk[1].m_loader) != 0) {
+        if (sprTexStep(&arg0->m_rpk[1].m_loader) != 0) {
             arg0->m_unk54 = 4;
             rpk->m_tbl = D_002B8460;
             mnuRpkInitSprites(rpk, D_002B8530);

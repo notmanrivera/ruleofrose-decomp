@@ -1141,8 +1141,8 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83E0);
 
 extern int D_002999B0[], D_002999A0[];
 extern MnuRpkEntry D_0029C430[];
-extern "C" void func_0018F744(SprTexture *, MnuRpkEntry *, const char *);
-extern "C" int func_0018FEBC(SprTexture *);
+extern "C" void sprTexStartLoad(SprTexture *, MnuRpkEntry *, const char *);
+extern "C" int sprTexStep(SprTexture *);
 extern "C" void func_0019C16C(MnuStock *);
 extern "C" void func_0019AE78(MnuStock *);
 extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx);
@@ -1187,12 +1187,12 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
         break;
     }
     case 1:
-        func_0018F744(&self->m_rpk.m_loader, D_0029C430, "data/mnurpk/mnustock.rpk");
+        sprTexStartLoad(&self->m_rpk.m_loader, D_0029C430, "data/mnurpk/mnustock.rpk");
         self->m_unk3C = 2;
         break;
     case 2: {
         MnuRpk *rpk = &self->m_rpk;
-        if (func_0018FEBC(&self->m_rpk.m_loader) != 0) {
+        if (sprTexStep(&self->m_rpk.m_loader) != 0) {
             self->m_unk3C = 3;
             rpk->m_unk8E8 = 1;
             mnuRpkOpenFont(rpk, "fnt16US.bin", 0);

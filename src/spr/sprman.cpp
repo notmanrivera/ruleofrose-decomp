@@ -38,7 +38,7 @@ extern "C" void mnuRpkClear(MnuRpk *arg0)
 
     var_s2 = 0;
     var_s1 = arg0->m_canvas;
-    func_0018F5B0(&arg0->m_loader);
+    sprTexCtor(&arg0->m_loader);
     var_a0 = var_s1;
     do {
         func_001BEB70(var_a0);
@@ -79,7 +79,7 @@ extern "C" int mnuRpkInit(MnuRpk *self, int theN)
 {
     self->m_sprCount = theN;
     self->m_active = 0;
-    func_0018F60C(&self->m_loader);
+    sprTexInit(&self->m_loader);
     self->m_renderCtx[0] = 0;
     self->m_renderCtx[1] = 0;
     self->m_sprTbl = (MnuSprElem *)D_006E9800.alloc(

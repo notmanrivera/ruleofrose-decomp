@@ -66,9 +66,9 @@ void sprHide(MnuRpk *, int);
 void sprFadeOut(MnuRpk *, int, int);
 void sprFadeOutColors(MnuRpk *, int, int, int *, int *);
 void sprFadeOutIfShown(MnuRpk *, int, int, int *, int *);
-void func_0018F5B0(SprTexture *);
-void func_0018F5E4(void *, int);
-void func_0018F60C(SprTexture *);
+void sprTexCtor(SprTexture *);
+void sprTexDtor(void *, int);
+void sprTexInit(SprTexture *);
 }
 
 // Shared animation setup keeps the two input IDs in their argument homes.

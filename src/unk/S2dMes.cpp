@@ -474,10 +474,10 @@ extern "C" void func_00191640(S2dMes *arg0)
     SprTexture *temp_s0;
 
     temp_s0 = (SprTexture *)&arg0->m_rpk.m_loader;
-    func_0018F744(temp_s0, D_0029A340, "data/mnurpk/s2dman.rpk");
+    sprTexStartLoad(temp_s0, D_0029A340, "data/mnurpk/s2dman.rpk");
     do {
 
-    } while (func_0018FEBC(temp_s0) == 0);
+    } while (sprTexStep(temp_s0) == 0);
 }
 
 void S2dMes::live()

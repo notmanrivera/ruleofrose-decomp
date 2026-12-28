@@ -195,7 +195,7 @@ static void drawCell(unsigned char *pixels, const unsigned char *clut, const Cel
 void ror_enhance_buttons(S2dMes *self)
 {
     if (self->m_open == 0) return;
-    tag_I3dTexInfo_s *info = func_0018F734((SprTexture *)&self->m_rpk.m_loader, SHEET);
+    tag_I3dTexInfo_s *info = sprTexGetTexInfo((SprTexture *)&self->m_rpk.m_loader, SHEET);
     if (info == 0 || info->pPicture == 0 || info->pUnk08 == 0) return;
     I3dPicture *picture = (I3dPicture *)info->pPicture;
     const unsigned char *clut = *(const unsigned char **)((const char *)info->pUnk08 + 0x34);

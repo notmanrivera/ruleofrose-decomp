@@ -307,13 +307,13 @@ extern "C" int func_001912A0(S2dBg *arg0)
         DogTexInfo *val = arg0->m_texInfo;
         SprTexture *sub = (SprTexture *)&arg0->m_rpk.m_loader;
         sub->m_texInfo = val;
-        func_0018F808(sub, D_00299C60, "data/mnurpk/s2dgen.rpk", 1);
+        sprTexStartLoadMode(sub, D_00299C60, "data/mnurpk/s2dgen.rpk", 1);
         arg0->m_loadState = 4U;
         break;
     }
     case 4:
         temp_s1 = &arg0->m_rpk;
-        if (func_0018FEBC((SprTexture *)&arg0->m_rpk.m_loader) != 0) {
+        if (sprTexStep((SprTexture *)&arg0->m_rpk.m_loader) != 0) {
             temp_s1->m_tbl = D_00299D20;
             mnuRpkInitSprites(temp_s1, D_00299FE0);
             temp_s1->m_active = 1;

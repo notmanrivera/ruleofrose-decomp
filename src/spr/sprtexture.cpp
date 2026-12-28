@@ -85,26 +85,26 @@ MnuRpkInitEnt D_00299B90[] = {
     { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, D_00299B18 },
 };
 
-extern "C" int func_0018F6DC(SprTexture *self, int id)
+extern "C" int sprTexGetIndex(SprTexture *self, int id)
 {
     int n = self->m_indices[id];
     if (n < 0) n = -1;
     return n;
 }
 
-extern "C" int func_0018F6F8(SprTexture *self, int id)
+extern "C" int sprTexGetTexNo(SprTexture *self, int id)
 {
-    int idx = func_0018F6DC(self, id);
+    int idx = sprTexGetIndex(self, id);
     if (idx < 0) return -1;
     return self->m_texIds[idx];
 }
 
-extern "C" tag_I3dTexInfo_s *func_0018F734(SprTexture *self, int id)
+extern "C" tag_I3dTexInfo_s *sprTexGetTexInfo(SprTexture *self, int id)
 {
     return self->m_unk30C[id];
 }
 
-extern "C" void func_0018F744(SprTexture *self, MnuRpkEntry *entries, const char *packName)
+extern "C" void sprTexStartLoad(SprTexture *self, MnuRpkEntry *entries, const char *packName)
 {
     self->m_packName = packName;
     self->m_entries = entries;
@@ -120,23 +120,23 @@ extern "C" void func_0018F744(SprTexture *self, MnuRpkEntry *entries, const char
     }
     if (self->m_packName == 0) {
         self->m_pfh = 0;
-        func_001905A0(self, 5);
+        sprTexSetState(self, 5);
     } else {
         switch (self->m_loadMode) {
-        case 0: func_001905A0(self, 3); break;
-        case 1: func_001905A0(self, 1); break;
+        case 0: sprTexSetState(self, 3); break;
+        case 1: sprTexSetState(self, 1); break;
         }
     }
     self->m_unk124 = 0;
 }
 
-extern "C" void func_0018F808(SprTexture *self, MnuRpkEntry *entries, const char *packName, int mode)
+extern "C" void sprTexStartLoadMode(SprTexture *self, MnuRpkEntry *entries, const char *packName, int mode)
 {
     self->m_loadMode = mode;
-    func_0018F744(self, entries, packName);
+    sprTexStartLoad(self, entries, packName);
 }
 
-extern "C" void func_0018F824(SprTexture *self)
+extern "C" void sprTexRelease(SprTexture *self)
 {
     int i;
     for (i = 0; i < self->m_count; i++) {
@@ -179,7 +179,7 @@ extern "C" void func_0018F824(SprTexture *self)
     self->m_unk124 = 0;
 }
 
-extern "C" int func_0018F9CC(SprTexture *self, int id)
+extern "C" int sprTexFreeEntryData(SprTexture *self, int id)
 {
     unsigned int i = 0;
     MnuRpkEntry *entry;
@@ -205,7 +205,7 @@ fail:
     return 1;
 }
 
-extern "C" int func_0018FAB4(SprTexture *self, int id)
+extern "C" int sprTexUnloadTexture(SprTexture *self, int id)
 {
     int i = 0;
     if (self->m_indices[id] < 0) return 0;
@@ -218,7 +218,7 @@ extern "C" int func_0018FAB4(SprTexture *self, int id)
     return 1;
 }
 
-extern "C" int func_0018FBB0(SprTexture *self, int id)
+extern "C" int sprTexLoadTexture(SprTexture *self, int id)
 {
     int i = 0;
     if (self->m_indices[id] < 0) return 0;
@@ -237,8 +237,8 @@ extern "C" int func_0018FBB0(SprTexture *self, int id)
         self->m_entries[i].m_data = self->m_pfh->getFileTop(n);
         if (self->m_entries[i].m_data == 0) return 0;
         self->m_entries[i].m_flags &= ~8;
-        if (func_001908D0(self, (const RtcmHeader *)self->m_entries[i].m_data) == 1) {
-            self->m_entries[i].m_data = func_00190904(self, (const RtcmHeader *)self->m_entries[i].m_data);
+        if (sprTexIsRtcm(self, (const RtcmHeader *)self->m_entries[i].m_data) == 1) {
+            self->m_entries[i].m_data = sprTexUnpackRtcm(self, (const RtcmHeader *)self->m_entries[i].m_data);
             if (self->m_entries[i].m_data == 0) return 0;
             self->m_entries[i].m_flags |= 8;
         }
@@ -253,14 +253,14 @@ extern "C" int func_0018FBB0(SprTexture *self, int id)
     return 1;
 }
 
-extern "C" int func_0018FE8C(SprTexture *self, const char *name)
+extern "C" int sprTexFindFile(SprTexture *self, const char *name)
 {
     if (self->m_pfh == 0) return -1;
     return self->m_pfh->getIndex(name);
 }
 
 extern "C" int func_001BE768(const char *);
-extern "C" int func_0018FEBC(SprTexture *self)
+extern "C" int sprTexStep(SprTexture *self)
 {
     int result = 0;
     switch (self->m_state) {
@@ -273,13 +273,13 @@ extern "C" int func_0018FEBC(SprTexture *self)
             self->m_unk0C = 0x1000;
             self->m_data = D_006E9800.alloc(self->m_unk0C, __FILE__, 0x1A9, 0, 2);
             if (self->m_data == 0) {
-                func_001905A0(self, 0);
+                sprTexSetState(self, 0);
             } else {
-                func_001905B0(self, self->m_packName, self->m_data, self->m_unk0C, 0);
-                func_001905A0(self, 4);
+                sprTexRequestRead(self, self->m_packName, self->m_data, self->m_unk0C, 0);
+                sprTexSetState(self, 4);
             }
         } else {
-            func_001905A0(self, 5);
+            sprTexSetState(self, 5);
         }
         break;
     case 3:
@@ -288,33 +288,33 @@ extern "C" int func_0018FEBC(SprTexture *self)
             self->m_unk0C = func_001BE768(self->m_packName);
             self->m_data = D_006E9800.alloc(self->m_unk0C, __FILE__, 0x1D2, 0, 2);
             if (self->m_data == 0) {
-                func_001905A0(self, 0);
+                sprTexSetState(self, 0);
             } else {
-                func_001905B0(self, self->m_packName, self->m_data, self->m_unk0C, 0);
-                func_001905A0(self, 4);
+                sprTexRequestRead(self, self->m_packName, self->m_data, self->m_unk0C, 0);
+                sprTexSetState(self, 4);
             }
         } else {
-            func_001905A0(self, 5);
+            sprTexSetState(self, 5);
         }
         break;
     case 2:
     case 4: {
-        int read = func_00190618(self);
+        int read = sprTexStepRead(self);
         if (read > 0) {
-            func_001905A0(self, 5);
+            sprTexSetState(self, 5);
             self->m_pfh = &self->m_pack;
             self->m_pfh->setTop(self->m_data);
         } else if (read < 0) {
-            func_001905A0(self, 0);
+            sprTexSetState(self, 0);
         }
         break;
     }
     case 5:
     {
-        if (self->m_count >= 60) func_001905A0(self, 0);
-        if (self->m_entries[self->m_unk124].m_id < 0 || self->m_entries[self->m_unk124].m_name[0] == 0) func_001905A0(self, 10);
-        else if (self->m_entries[self->m_unk124].m_id < 60) func_001905A0(self, 6);
-        else func_001905A0(self, 0);
+        if (self->m_count >= 60) sprTexSetState(self, 0);
+        if (self->m_entries[self->m_unk124].m_id < 0 || self->m_entries[self->m_unk124].m_name[0] == 0) sprTexSetState(self, 10);
+        else if (self->m_entries[self->m_unk124].m_id < 60) sprTexSetState(self, 6);
+        else sprTexSetState(self, 0);
         break;
     }
     case 6:
@@ -323,29 +323,29 @@ extern "C" int func_0018FEBC(SprTexture *self)
             heapFree(self->m_entries[self->m_unk124].m_data);
             self->m_entries[self->m_unk124].m_data = 0;
         }
-        int n = func_0018FE8C(self, self->m_entries[self->m_unk124].m_name);
+        int n = sprTexFindFile(self, self->m_entries[self->m_unk124].m_name);
         if (n < 0) {
             self->m_entries[self->m_unk124].m_unk0C = func_001BE768(self->m_entries[self->m_unk124].m_name);
-            if (self->m_entries[self->m_unk124].m_unk0C < 0) { func_001905A0(self, 0); break; }
+            if (self->m_entries[self->m_unk124].m_unk0C < 0) { sprTexSetState(self, 0); break; }
             self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_unk0C, __FILE__, 0x21E, 0, 2);
-            if (self->m_entries[self->m_unk124].m_data == 0) { func_001905A0(self, 0); break; }
-            func_001905B0(self, self->m_entries[self->m_unk124].m_name, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_unk0C, 0);
+            if (self->m_entries[self->m_unk124].m_data == 0) { sprTexSetState(self, 0); break; }
+            sprTexRequestRead(self, self->m_entries[self->m_unk124].m_name, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_unk0C, 0);
             self->m_entries[self->m_unk124].m_flags &= ~4;
-            func_001905A0(self, 7);
+            sprTexSetState(self, 7);
         } else {
             self->m_entries[self->m_unk124].m_unk0C = self->m_pfh->getFileSize(n);
-            if (self->m_entries[self->m_unk124].m_unk0C < 0) { func_001905A0(self, 0); break; }
+            if (self->m_entries[self->m_unk124].m_unk0C < 0) { sprTexSetState(self, 0); break; }
             if (self->m_loadMode == 0) {
                 self->m_entries[self->m_unk124].m_data = self->m_pfh->getFileTop(n);
-                if (self->m_entries[self->m_unk124].m_data == 0) { func_001905A0(self, 0); break; }
+                if (self->m_entries[self->m_unk124].m_data == 0) { sprTexSetState(self, 0); break; }
                 self->m_entries[self->m_unk124].m_flags |= 4;
-                func_001905A0(self, 8);
+                sprTexSetState(self, 8);
             } else {
                 self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_unk0C, __FILE__, 0x242, 0, 2);
                 int offset = self->m_pfh->getFileOffset(n);
-                func_001905B0(self, self->m_packName, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_unk0C, offset);
+                sprTexRequestRead(self, self->m_packName, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_unk0C, offset);
                 self->m_entries[self->m_unk124].m_flags &= ~4;
-                func_001905A0(self, 7);
+                sprTexSetState(self, 7);
             }
             break;
         }
@@ -353,28 +353,28 @@ extern "C" int func_0018FEBC(SprTexture *self)
     }
     case 7:
     {
-        int read = func_00190618(self);
-        if (read > 0) func_001905A0(self, 8);
-        else if (read < 0) func_001905A0(self, 0);
+        int read = sprTexStepRead(self);
+        if (read > 0) sprTexSetState(self, 8);
+        else if (read < 0) sprTexSetState(self, 0);
         break;
     }
     case 8:
     {
-        if ((self->m_entries[self->m_unk124].m_flags & 1) && func_001908D0(self, (const RtcmHeader *)self->m_entries[self->m_unk124].m_data) == 1) {
-            void *data = func_00190904(self, (const RtcmHeader *)self->m_entries[self->m_unk124].m_data);
+        if ((self->m_entries[self->m_unk124].m_flags & 1) && sprTexIsRtcm(self, (const RtcmHeader *)self->m_entries[self->m_unk124].m_data) == 1) {
+            void *data = sprTexUnpackRtcm(self, (const RtcmHeader *)self->m_entries[self->m_unk124].m_data);
             if (!(self->m_entries[self->m_unk124].m_flags & 4)) heapFree(self->m_entries[self->m_unk124].m_data);
             self->m_entries[self->m_unk124].m_data = data;
         }
         self->m_indices[self->m_entries[self->m_unk124].m_id] = self->m_count;
-        if (self->m_entries[self->m_unk124].m_flags & 1) func_0018FBB0(self, self->m_entries[self->m_unk124].m_id);
+        if (self->m_entries[self->m_unk124].m_flags & 1) sprTexLoadTexture(self, self->m_entries[self->m_unk124].m_id);
         else if (self->m_loadMode == 0) self->m_entries[self->m_unk124].m_data = 0;
-        func_001905A0(self, 9);
+        sprTexSetState(self, 9);
         // fall through
     }
     case 9:
         self->m_unk124++;
         self->m_count++;
-        func_001905A0(self, 5);
+        sprTexSetState(self, 5);
         break;
     case 10:
         if (self->m_unk418 != 0) {
@@ -386,23 +386,23 @@ extern "C" int func_0018FEBC(SprTexture *self)
     return result;
 }
 
-extern "C" void func_001905A0(SprTexture *self, int state)
+extern "C" void sprTexSetState(SprTexture *self, int state)
 {
     self->m_state = state;
 }
 
-extern "C" void func_001905A8(SprTexture *self, int state)
+extern "C" void sprTexSetReadState(SprTexture *self, int state)
 {
     self->m_readState = state;
 }
 
-extern "C" int func_001905B0(SprTexture *self, const char *name, void *arg2, unsigned int arg3, int arg4)
+extern "C" int sprTexRequestRead(SprTexture *self, const char *name, void *arg2, unsigned int arg3, int arg4)
 {
     strcpy(self->m_filename, name);
     self->m_unk110 = arg2;
     self->m_unk114 = arg3;
     self->m_unk118 = arg4;
-    func_001905A8(self, 1);
+    sprTexSetReadState(self, 1);
     return 0;
 }
 
@@ -413,7 +413,7 @@ extern "C" int func_001BE3C4(FileReader *, int);
 extern "C" int func_001BE444(FileReader *, int, int, int);
 extern "C" int func_001BE4C8(FileReader *, int *, int *);
 extern "C" void rxGsVSync(int);
-extern "C" int func_00190618(SprTexture *self)
+extern "C" int sprTexStepRead(SprTexture *self)
 {
     int result = 0;
     switch (self->m_readState) {
@@ -422,20 +422,20 @@ extern "C" int func_00190618(SprTexture *self)
         break;
     case 1:
         self->m_reader = new FileReader;
-        func_001905A8(self, 2);
+        sprTexSetReadState(self, 2);
         break;
     case 2:
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_readResult)) func_001905A8(self, 3);
+        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_readResult)) sprTexSetReadState(self, 3);
         break;
     case 3:
         if ((int)self->m_unk114 < 0) {
             result = -1;
-            func_001905A8(self, 0);
+            sprTexSetReadState(self, 0);
         } else if (self->m_reader->open(self->m_filename)) {
             result = -1;
-            func_001905A8(self, 0);
+            sprTexSetReadState(self, 0);
         } else {
-            func_001905A8(self, 4);
+            sprTexSetReadState(self, 4);
         }
         break;
     case 4:
@@ -444,36 +444,36 @@ extern "C" int func_00190618(SprTexture *self)
                 result = self->m_readResult;
             }
             if (self->m_unk118 != 0) {
-                func_001905A8(self, 5);
+                sprTexSetReadState(self, 5);
             } else {
-                func_001905A8(self, 7);
+                sprTexSetReadState(self, 7);
             }
         }
         break;
     case 5:
         func_001BE444(self->m_reader, self->m_readResult, self->m_unk118, 0);
-        func_001905A8(self, 6);
+        sprTexSetReadState(self, 6);
         break;
     case 6:
         rxGsVSync(1);
         func_0017F200(&D_007B2580);
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) func_001905A8(self, 7);
+        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 7);
         break;
     case 7:
         func_001BE36C(self->m_reader, self->m_readResult, (void *)self->m_unk110, self->m_unk114);
-        func_001905A8(self, 8);
+        sprTexSetReadState(self, 8);
         break;
     case 8:
         rxGsVSync(1);
         func_0017F200(&D_007B2580);
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) func_001905A8(self, 9);
+        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 9);
         break;
     case 9:
         func_001BE3C4(self->m_reader, self->m_readResult);
-        func_001905A8(self, 10);
+        sprTexSetReadState(self, 10);
         break;
     case 10:
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) func_001905A8(self, 11);
+        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 11);
         break;
     case 11:
         delete self->m_reader;
@@ -483,7 +483,7 @@ extern "C" int func_00190618(SprTexture *self)
     return result;
 }
 
-extern "C" int func_00190884(SprTexture *arg0, const unsigned char *arg1, const unsigned char *arg2)
+extern "C" int sprTexCompareName(SprTexture *arg0, const unsigned char *arg1, const unsigned char *arg2)
 {
     while (*arg1 != 0) {
         if (*arg1 != *arg2) {
@@ -495,19 +495,19 @@ extern "C" int func_00190884(SprTexture *arg0, const unsigned char *arg1, const 
     return *arg1 != *arg2;
 }
 
-extern "C" int func_001908D0(SprTexture *arg0, const RtcmHeader *arg1)
+extern "C" int sprTexIsRtcm(SprTexture *arg0, const RtcmHeader *arg1)
 {
     static const char sMagic[16] = "RTCM";
     unsigned int var_v0;
 
     var_v0 = 0;
     if (arg1 != 0) {
-        var_v0 = (unsigned int) ~func_00190884(arg0, (const unsigned char *)sMagic, arg1->m_magic) >> 0x1F;
+        var_v0 = (unsigned int) ~sprTexCompareName(arg0, (const unsigned char *)sMagic, arg1->m_magic) >> 0x1F;
     }
     return var_v0;
 }
 
-extern "C" void *func_00190904(SprTexture *arg0, const RtcmHeader *arg1)
+extern "C" void *sprTexUnpackRtcm(SprTexture *arg0, const RtcmHeader *arg1)
 {
     const unsigned char *src = (const unsigned char *)(arg1 + 1);
     unsigned int pos = 0;
@@ -516,7 +516,7 @@ extern "C" void *func_00190904(SprTexture *arg0, const RtcmHeader *arg1)
     unsigned char *buf;
     unsigned char *dst;
 
-    if (func_001908D0(arg0, arg1) == 0) {
+    if (sprTexIsRtcm(arg0, arg1) == 0) {
         return 0;
     }
 
