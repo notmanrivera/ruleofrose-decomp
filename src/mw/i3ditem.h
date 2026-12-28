@@ -780,7 +780,7 @@ typedef struct I3dFogState {
     I3dVector m_unk00 ALIGNED(16);
     float m_unk10;
     float m_unk14;
-    float m_unk18;
+    union { float m_unk18; unsigned int m_packet; }; /* The address of the packet that sets the fog. */
     float m_unk1C;
 } I3dFogState;
 

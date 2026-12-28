@@ -1254,32 +1254,24 @@ void func_00219DA8(void *thePicture, int theTfx)
     picture->m_tex0 = (picture->m_tex0 & ~(3ULL << 35)) | tfx;
 }
 
-void func_00219DD0(struct I3dPicture *thePicture, int theMagFilter)
+void func_00219DD0(struct I3dPicture *thePicture, unsigned long long theMagFilter)
 {
-    register unsigned long long magFilter PS2_REG("$5") = (unsigned long long)theMagFilter << 5;
-
-    thePicture->m_tex1 = (thePicture->m_tex1 & ~(1ULL << 5)) | magFilter;
+    thePicture->m_tex1 = (thePicture->m_tex1 & ~(1ULL << 5)) | (theMagFilter << 5);
 }
 
-void func_00219DF0(struct I3dPicture *thePicture, int theMinFilter)
+void func_00219DF0(struct I3dPicture *thePicture, unsigned long long theMinFilter)
 {
-    register unsigned long long minFilter PS2_REG("$5") = (unsigned long long)theMinFilter << 6;
-
-    thePicture->m_tex1 = (thePicture->m_tex1 & ~(7ULL << 6)) | minFilter;
+    thePicture->m_tex1 = (thePicture->m_tex1 & ~(7ULL << 6)) | (theMinFilter << 6);
 }
 
-void func_00219E10(struct I3dPicture *thePicture, int theLodShift)
+void func_00219E10(struct I3dPicture *thePicture, unsigned long long theLodShift)
 {
-    register unsigned long long lodShift PS2_REG("$5") = (unsigned long long)theLodShift << 19;
-
-    thePicture->m_tex1 = (thePicture->m_tex1 & ~(3ULL << 19)) | lodShift;
+    thePicture->m_tex1 = (thePicture->m_tex1 & ~(3ULL << 19)) | (theLodShift << 19);
 }
 
-void func_00219E30(struct I3dPicture *thePicture, int theLodBias)
+void func_00219E30(struct I3dPicture *thePicture, unsigned long long theLodBias)
 {
-    register unsigned long long lodBias PS2_REG("$5") = (unsigned long long)theLodBias << 32;
-
-    thePicture->m_tex1 = (thePicture->m_tex1 & ~(0xFFFULL << 32)) | lodBias;
+    thePicture->m_tex1 = (thePicture->m_tex1 & ~(0xFFFULL << 32)) | (theLodBias << 32);
 }
 
 int func_00219E58(struct I3dPicture *thePicture)
@@ -2192,11 +2184,11 @@ unsigned long long *func_0021B5D0(unsigned long long *thePacket, const I3dRender
     unsigned long long *next = thePacket + 2;
 
     if (fog != 0) {
-        unsigned int address;
+        I3dGsWord *words = (I3dGsWord *)thePacket;
+        unsigned long long address = (unsigned long long)fog->m_packet << 32;
 
-        __builtin_memcpy(&address, &fog->m_unk18, sizeof(address));
-        thePacket[1] = 0;
-        thePacket[0] = ((unsigned long long)address << 32) | 0x50000000ULL;
+        words[1].m_value = 0;
+        words[0].m_value = address | 0x50000000ULL;
     } else {
         next = thePacket;
     }
