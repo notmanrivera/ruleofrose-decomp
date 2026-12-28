@@ -719,3 +719,23 @@ void func_002373A8(I3dVector out, const I3dMatrix matrix, const I3dVector in)
 {
     transform373A8.run(out, matrix, in);
 }
+
+static unsigned int translateMatrix(void *out, const void *first, const void *second)
+{
+    const I3dMatrix &matrix = *(const I3dMatrix *)first;
+    const I3dVector &delta = *(const I3dVector *)second;
+    I3dMatrix result;
+    memcpy(result, matrix, sizeof result);
+    for (int i = 0; i < 3; ++i)
+        result[3][i] = vuAdd(matrix[3][i], delta[i]);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel translate37640(0x00237640, I3dKernel::Memory, sizeof(I3dMatrix),
+                                       sizeof(I3dMatrix), sizeof(I3dVector), translateMatrix);
+
+void func_00237640(I3dMatrix out, const I3dMatrix matrix, const I3dVector delta)
+{
+    translate37640.run(out, matrix, delta);
+}
