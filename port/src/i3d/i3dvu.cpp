@@ -529,3 +529,11 @@ void func_002375D8(I3dVector theOut, const I3dVector theIn)
 // The draft in mw/i3d.cpp already supplies the direct call.
 static const I3dKernel normalize36B38(0x00236B38, I3dKernel::Memory, sizeof(I3dVector),
                                       sizeof(I3dVector), 0, normalizeVector);
+
+static const I3dKernel product377D0(0x002377D0, I3dKernel::Memory, sizeof(I3dMatrix),
+                                    sizeof(I3dMatrix), sizeof(I3dMatrix), vuProduct);
+
+void func_002377D0(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
+{
+    product377D0.run(theOut, theLeft, theRight);
+}
