@@ -89,9 +89,17 @@ void log_backtrace();       // where the game is, now (Linux)
 void print_summary();       // first calls of every stub, in order
 void last_stubs(char *out, size_t size);  // the last few stubs hit, for crash reports
 
-// Guest memory: the PS2's main RAM at the addresses the game uses.
-constexpr uint32_t GUEST_BASE = 0x00100000;   // the ELF's first segment (crt0)
-constexpr uint32_t GUEST_END = 0x06000000;    // 32 MB of EE RAM, and 64 more for --improve models (ror_memory_more)
+// Guest memory: the PS2's main RAM. `ps2` is always an address of the PS2, in
+// [PS2_RAM, PS2_RAM_END); guest_at gives the place where the port has it, and
+// guest_ps2 goes back. The two are the same today; nothing may count on that.
+constexpr uint32_t PS2_RAM = 0x00100000;        // the ELF's first segment (crt0)
+constexpr uint32_t PS2_RAM_END = 0x06000000;    // 32 MB of EE RAM, and 64 more for --improve models (ror_memory_more)
+constexpr uint32_t PS2_RAM_SIZE = PS2_RAM_END - PS2_RAM;
+constexpr uint32_t GUEST_BASE = PS2_RAM, GUEST_END = PS2_RAM_END;   // gif.cpp's
+constexpr uint32_t guest_distance() { return 0; }
+constexpr bool ps2_has(uint32_t ps2) { return ps2 - PS2_RAM < PS2_RAM_SIZE; }
+inline uint8_t *guest_at(uint32_t ps2) { return (uint8_t *)(uintptr_t)(ps2 + guest_distance()); }
+inline uint32_t guest_ps2(const void *at) { return (uint32_t)(uintptr_t)at - guest_distance(); }
 bool guest_reserve(std::string &err);         // before anything touches guest data
 bool guest_load_elf(const std::string &path, std::string &err);
 bool guest_load_disc(std::string &err);       // the same, from --iso or --disc

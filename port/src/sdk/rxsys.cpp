@@ -11,10 +11,10 @@ static void *fail_malloc(int) { return 0; }
 static void *fail_realloc(void *, int) { return 0; }
 static void no_free(void *) {}
 
-// Sets the library's pointer at thePtr and returns the old one.
+// Sets the library's pointer at thePtr (the PS2's address) and returns the old one.
 template <class F> static F set_hook(unsigned int thePtr, F theFn, F theDefault)
 {
-    F *hook = reinterpret_cast<F *>(thePtr);
+    F *hook = reinterpret_cast<F *>(ror::guest_at(thePtr));
     F old = *hook;
     *hook = theFn ? theFn : theDefault;
     return old;

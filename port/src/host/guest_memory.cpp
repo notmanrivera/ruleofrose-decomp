@@ -1,7 +1,8 @@
 // Guest memory: the game's code reads and writes its data at the addresses
 // the PS2 executable links it to (D_XXXXXXXX are absolute symbols, see
 // port/tools/gen_link.py), so the port reserves the PS2's RAM at the same
-// addresses and copies the user's own ELF there. Nothing of the game is in
+// addresses and copies the user's own ELF there. Everything here goes from an
+// address of the PS2 to its place through guest_at (runtime.h). Nothing of the game is in
 // the repository: without --elf the memory stays zero, which is enough to
 // see how far init gets.
 //
@@ -84,13 +85,13 @@ static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
 static void close_views()
 {
     for (uint32_t v : {0x20000000u, 0x30000000u}) {
-        void *at = (void *)(uintptr_t)(GUEST_BASE + v);
+        void *at = guest_at(PS2_RAM) + v;
 #ifdef _WIN32
-        VirtualAlloc(at, GUEST_END - GUEST_BASE, MEM_RESERVE, PAGE_NOACCESS);
+        VirtualAlloc(at, PS2_RAM_SIZE, MEM_RESERVE, PAGE_NOACCESS);
 #else
-        void *p = mmap(at, GUEST_END - GUEST_BASE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        void *p = mmap(at, PS2_RAM_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
         if (p != at && p != MAP_FAILED)
-            munmap(p, GUEST_END - GUEST_BASE);
+            munmap(p, PS2_RAM_SIZE);
 #endif
     }
 }
@@ -107,14 +108,14 @@ extern "C" uint8_t ror_guest_ram[];
 
 static bool map_ram(std::string &err)
 {
-    if ((uint32_t)(uintptr_t)ror_guest_ram == GUEST_BASE + kHeaders)
+    if (ror_guest_ram == guest_at(PS2_RAM + kHeaders))
         return true;
     err = "the program is not at its address (see tools/pe_script.py)";
     return false;
 }
 #else
 static const uint32_t kHeaders = 0;
-static bool map_ram(std::string &err) { return map_fixed(GUEST_BASE, GUEST_END - GUEST_BASE, err); }
+static bool map_ram(std::string &err) { return map_fixed((uint32_t)(uintptr_t)guest_at(PS2_RAM), PS2_RAM_SIZE, err); }
 #endif
 
 bool guest_reserve(std::string &err)
@@ -184,7 +185,7 @@ bool guest_load_elf(const std::string &path, std::string &err)
 static void largest_floats()
 {
     for (uint32_t at : {0x002F1ED0u, 0x002F2240u, 0x002F2FB0u}) {
-        uint32_t *v = (uint32_t *)(uintptr_t)at;
+        uint32_t *v = (uint32_t *)guest_at(at);
         if ((*v & 0x7FFFFFFF) == 0x7FFFFFFF)
             *v &= 0xFF7FFFFF;
     }
@@ -217,16 +218,16 @@ static bool load_elf(const std::vector<uint8_t> &elf, const std::string &path, s
         if (rd32(ph) != 1)  // PT_LOAD
             continue;
         uint32_t off = rd32(ph + 4), vaddr = rd32(ph + 8), filesz = rd32(ph + 16), memsz = rd32(ph + 20);
-        if (vaddr < GUEST_BASE || (uint64_t)vaddr + memsz > GUEST_END || off + (uint64_t)filesz > elf.size()) {
+        if (vaddr < PS2_RAM || (uint64_t)vaddr + memsz > PS2_RAM_END || off + (uint64_t)filesz > elf.size()) {
             char b[128];
             snprintf(b, sizeof b, "segment %d (0x%08X, 0x%X bytes) is outside guest memory", i, vaddr, memsz);
             err = b;
             return false;
         }
-        const uint32_t skip = vaddr < GUEST_BASE + kHeaders ? GUEST_BASE + kHeaders - vaddr : 0;
+        const uint32_t skip = vaddr < PS2_RAM + kHeaders ? PS2_RAM + kHeaders - vaddr : 0;
         if (filesz > skip)
-            memcpy((void *)(uintptr_t)(vaddr + skip), &elf[off + skip], filesz - skip);
-        memset((void *)(uintptr_t)(vaddr + filesz), 0, memsz - filesz);
+            memcpy(guest_at(vaddr + skip), &elf[off + skip], filesz - skip);
+        memset(guest_at(vaddr + filesz), 0, memsz - filesz);
         log("ELF segment %d: 0x%08X-0x%08X (0x%X bytes from the file)", i, vaddr, vaddr + memsz, filesz);
         loaded++;
     }
@@ -252,11 +253,11 @@ void guest_vtables_install()
     const int max_slots = 64;
     for (int i = 0; i < ror_guest_vtable_count; i++) {
         const ror_guest_vtable &vt = ror_guest_vtables[i];
-        const uint32_t *entry = (const uint32_t *)(uintptr_t)vt.addr + 2;
+        const uint32_t *entry = (const uint32_t *)guest_at(vt.addr) + 2;
         int n = 0;
         for (; n + 2 <= max_slots; entry += 2) {
             uint32_t fn = entry[1];
-            if (fn < GUEST_BASE || fn >= kGuestCodeEnd)
+            if (fn < PS2_RAM || fn >= kGuestCodeEnd)
                 break;
             const ror_guest_destructor *d = nullptr;
             for (int k = 0; k < ror_guest_destructor_count && !d; k++)
@@ -266,7 +267,7 @@ void guest_vtables_install()
                 vt.slots[n++] = d->complete;
                 vt.slots[n++] = d->deleting;
             } else {
-                vt.slots[n++] = (const void *)(uintptr_t)fn;
+                vt.slots[n++] = guest_at(fn);
             }
         }
         while (n < max_slots)
@@ -295,7 +296,7 @@ void guest_member_pointers_install()
     const uint32_t data = 0x00295F00, end = 0x00307FFC;     // the second segment's bytes
     int n = 0;
     for (uint32_t at = data; at + 8 <= end; at += 4) {
-        uint32_t *p = (uint32_t *)(uintptr_t)at;
+        uint32_t *p = (uint32_t *)guest_at(at);
         if (p[0] == 0xFFFF0000 && is_function(p[1])) {
             p[0] = p[1];
             p[1] = 0;
@@ -312,31 +313,31 @@ void guest_member_pointers_install()
 // microcode that follows (.vutext) is data for the game and stays.
 bool guest_code_install()
 {
-    const uint32_t start = GUEST_BASE + kHeaders, end = kGuestCodeEnd;
+    const uint32_t start = PS2_RAM + kHeaders, end = kGuestCodeEnd;
 #ifdef __arm__
     // PS2 addresses are even, so a call to one enters ARM code, not Thumb.
     // `udf` stops there; a jump is `ldr pc` with its target in the next word
     // (`b` reaches 32 MB, and our code is farther). The smallest function of
     // the PS2, `jr $ra` and its delay slot, has room for the two.
     for (uint32_t at = start; at < end; at += 4)
-        *(uint32_t *)(uintptr_t)at = 0xE7F000F0;
+        *(uint32_t *)guest_at(at) = 0xE7F000F0;
     for (int i = 0; i < ror_guest_function_count; i++) {
         const uint32_t at = ror_guest_functions[i].addr;
         if (at < start || at + 8 > end)
             continue;
-        uint32_t *p = (uint32_t *)(uintptr_t)at;
+        uint32_t *p = (uint32_t *)guest_at(at);
         p[0] = 0xE51FF004;  // ldr pc, [pc, #-4]
         p[1] = (uint32_t)(uintptr_t)ror_guest_functions[i].host;
     }
-    __builtin___clear_cache((char *)(uintptr_t)start, (char *)(uintptr_t)end);
+    __builtin___clear_cache((char *)guest_at(start), (char *)guest_at(end));
 #else
-    memset((void *)(uintptr_t)start, 0xCC, end - start);
+    memset(guest_at(start), 0xCC, end - start);
     for (int i = 0; i < ror_guest_function_count; i++) {
         uint32_t at = ror_guest_functions[i].addr;
         if (at < start || at + 5 > end)
             continue;
-        uint8_t *p = (uint8_t *)(uintptr_t)at;
-        uint32_t rel = (uint32_t)(uintptr_t)ror_guest_functions[i].host - (at + 5);
+        uint8_t *p = guest_at(at);
+        uint32_t rel = (uint32_t)(uintptr_t)ror_guest_functions[i].host - (uint32_t)(uintptr_t)(p + 5);
         p[0] = 0xE9;        // jmp rel32
         memcpy(p + 1, &rel, 4);
     }
@@ -344,9 +345,9 @@ bool guest_code_install()
     uint32_t size = (end - start + 0xFFF) & ~0xFFFu;
 #ifdef _WIN32
     DWORD old;
-    return VirtualProtect((void *)(uintptr_t)start, size, PAGE_EXECUTE_READWRITE, &old) != 0;
+    return VirtualProtect(guest_at(start), size, PAGE_EXECUTE_READWRITE, &old) != 0;
 #else
-    return mprotect((void *)(uintptr_t)start, size, PROT_READ | PROT_WRITE | PROT_EXEC) == 0;
+    return mprotect(guest_at(start), size, PROT_READ | PROT_WRITE | PROT_EXEC) == 0;
 #endif
 }
 

@@ -376,7 +376,7 @@ int main(int argc, char **argv)
         g_setup_error = "guest memory was not reserved (the early constructor did not run)";
     if (!g_setup_error.empty())
         finish(EXIT_SETUP, g_setup_error.c_str());
-    log("guest memory: 0x%08X-0x%08X reserved%s", GUEST_BASE, GUEST_END,
+    log("guest memory: 0x%08X-0x%08X reserved%s", PS2_RAM, PS2_RAM_END,
         g_opt.elf.empty() && g_opt.iso.empty() && g_opt.disc.empty() ? ", zero (no --elf)" : ", ELF loaded");
     gfx_reset();
     ee_init();                    // reads the MIPS code guest_code_install overwrites

@@ -72,7 +72,7 @@ unsigned char *ror_packets(unsigned char *own, int *size)
     if (g_enhance.models == 0.0f)
         return own;
     *size = MORE_PACKETS;
-    return (unsigned char *)(uintptr_t)(GUEST_END - MORE_PACKETS);
+    return guest_at(PS2_RAM_END - MORE_PACKETS);
 }
 
 // The PS2's own rand (newlib's, src/sdk/libc/rand.cpp): 31 bits, which the game
@@ -92,14 +92,14 @@ int ror_game_rand(void)
 // its own heap (heapInit, src/unk/001056E8.cpp), which has to be in the PS2's
 // RAM: scripts are MIPS code that the game loads into it and interprets
 // (vmRun), and their jumps reach only the low 256 MB.
-static uint32_t g_guest_heap_top = 0x00828EA0;      // after the ELF's _end
+static uint32_t g_guest_heap_top = 0x00828EA0;      // after the ELF's _end; the PS2's address
 
 void *ror_game_malloc(size_t size)
 {
     size = (size + 15) & ~(size_t)15;
-    if (size > GUEST_END - g_guest_heap_top)
+    if (size > PS2_RAM_END - g_guest_heap_top)
         return nullptr;
-    void *p = (void *)(uintptr_t)g_guest_heap_top;
+    void *p = guest_at(g_guest_heap_top);
     g_guest_heap_top += size;
     return p;
 }
@@ -108,7 +108,7 @@ void *ror_game_malloc(size_t size)
 void ror_game_free(void *p)
 {
     if (p)
-        g_guest_heap_top = (uint32_t)(uintptr_t)p;
+        g_guest_heap_top = guest_ps2(p);
 }
 
 // GCC 2's operator new and delete, called by name from some files: the

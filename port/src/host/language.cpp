@@ -315,7 +315,7 @@ void pair_numbers(const Bytes &elf, const Language &to)
     for (size_t p = 0; p + 4 * TEXTS <= elf.size(); p += 4)
         if (word(elf, p) == where) {
             for (int k = 1; k < TEXTS; k++) {
-                const char *from = ((const char *const *)(uintptr_t)kTable)[k];
+                const char *from = ((const char *const *)guest_at(kTable))[k];
                 const uint32_t at = word(elf, p + 4 * k) - base + offset;
                 if (from && at < elf.size())
                     pair(from, to_game(text_at(elf, at)));

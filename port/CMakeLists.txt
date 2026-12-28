@@ -312,7 +312,7 @@ else()
     target_link_options(rorpc PRIVATE -no-pie -rdynamic)
     if(ROR_ARM)
         # x86 programs start at 0x08048000; ARM's at 0x10000, in the way of the
-        # PS2's memory (GUEST_BASE and GUEST_END, host/runtime.h).
+        # PS2's memory (PS2_RAM and PS2_RAM_END, host/runtime.h).
         target_link_options(rorpc PRIVATE -Wl,-Ttext-segment=0x08000000)
     endif()
     target_link_libraries(rorpc PRIVATE m)

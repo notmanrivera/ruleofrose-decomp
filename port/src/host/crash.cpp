@@ -56,7 +56,7 @@ static void describe(uint32_t pc, uint32_t fault, uint32_t sp, uint32_t frame, c
 {
     char where[160] = "";
     uint32_t off;
-    if (pc >= GUEST_BASE && pc < GUEST_END) {
+    if (ps2_has(pc)) {
         const char *name = guest_symbol(pc, &off);
         snprintf(where, sizeof where, " = PS2 code %s+0x%X: a call through a pointer read from the "
                  "game's data (a GCC 2 vtable or a callback) reached a function still in asm",
@@ -66,7 +66,7 @@ static void describe(uint32_t pc, uint32_t fault, uint32_t sp, uint32_t frame, c
     if (fault || strstr(what, "signal 11") || strstr(what, "0xC0000005"))
         log("  address %08X%s", fault,
             fault < 0x1000 ? " (null pointer: often a guest object that the PS2 fills at start-up, from the ELF or from a global constructor that does not run here; see port/README.md)" : "");
-    if (pc >= GUEST_BASE && pc < GUEST_END && sp) {
+    if (ps2_has(pc) && sp) {
 #ifdef __arm__
         const uint32_t ret = g_link & ~1u;      // bit 0: it was Thumb code
 #else
@@ -144,7 +144,7 @@ static void on_signal(int sig, siginfo_t *si, void *ctx)
 #else
     uint32_t pc = (uint32_t)uc->uc_mcontext.gregs[REG_EIP];
     uint32_t sp = (uint32_t)uc->uc_mcontext.gregs[REG_ESP];
-    if (sig == SIGTRAP && pc > GUEST_BASE && pc < GUEST_END)
+    if (sig == SIGTRAP && ps2_has(pc))
         pc--;               // past the breakpoint
 #endif
     if (sig == SIGUSR1) {
@@ -152,7 +152,7 @@ static void on_signal(int sig, siginfo_t *si, void *ctx)
     } else {
         char what[64];
         snprintf(what, sizeof what, "signal %d (%s)", sig, strsignal(sig));
-        if (!(pc >= GUEST_BASE && pc < GUEST_END))
+        if (!ps2_has(pc))
             log("source line of the fault: addr2line -f -C -e <rorpc> %08X", pc);
         describe(pc, (uint32_t)(uintptr_t)si->si_addr, sp, 0, what);
     }

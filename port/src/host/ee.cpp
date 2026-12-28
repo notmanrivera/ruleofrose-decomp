@@ -58,7 +58,7 @@ alignas(16) static uint8_t g_stack[256 * 1024];
 
 void ee_init()
 {
-    const uint32_t *text = (const uint32_t *)(uintptr_t)kStart;
+    const uint32_t *text = (const uint32_t *)guest_at(kStart);
     g_code.assign(text, text + (kEnd - kStart) / 4);
     g_ready = false;
     for (uint32_t w : g_code)
@@ -72,14 +72,14 @@ void ee_init()
     g_vu0.reset();
     int programs = 0;
     for (uint32_t at = kVu0Code; at + 4 <= kVu0CodeEnd;) {
-        uint32_t code = *(const uint32_t *)(uintptr_t)at;
+        uint32_t code = *(const uint32_t *)guest_at(at);
         at += 4;
         if (code >> 24 != 0x4A)     // MPG
             continue;
         uint32_t n = code >> 16 & 0xFF ? code >> 16 & 0xFF : 256, to = code & 511;
         if (at + 8 * n > kVu0CodeEnd || to + n > 512)
             break;
-        memcpy(g_vu0.micro + 8 * to, (const void *)(uintptr_t)at, 8 * n);
+        memcpy(g_vu0.micro + 8 * to, guest_at(at), 8 * n);
         at += 8 * n;
         programs++;
     }
@@ -187,7 +187,7 @@ static void call_host(Cpu &c, uint32_t target, uint32_t from)
     if (call_library(c, target))
         return;
     void *fn = nullptr;
-    if (target < GUEST_BASE || target >= GUEST_END) {
+    if (!ps2_has(target)) {
         fn = (void *)(uintptr_t)target;
     } else {
         for (int i = 0; i < ror_guest_function_count && !fn; i++)
@@ -228,7 +228,7 @@ static void call_host(Cpu &c, uint32_t target, uint32_t from)
 static inline bool uncached(uint32_t a)
 {
     const uint32_t ram = a & 0x0FFFFFFF;
-    return (a >> 28 == 2 || a >> 28 == 3) && ram >= GUEST_BASE && ram < GUEST_END;
+    return (a >> 28 == 2 || a >> 28 == 3) && ps2_has(ram);
 }
 static inline uint8_t *mem(uint32_t a) { return (uint8_t *)(uintptr_t)(uncached(a) ? a & 0x0FFFFFFF : a); }
 template <class T> static inline T load(uint32_t a)
