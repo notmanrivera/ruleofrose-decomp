@@ -13,16 +13,16 @@ void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
 void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
 }
 extern "C" {
-int cineScoClear(S2dCineSco *arg0);
-void cineScoClose(S2dCineSco *arg0);
-int cineScoIsOpen(S2dCineSco *arg0);
-int cineScoStart(S2dCineSco *arg0);
-int cineScoStop(S2dCineSco *arg0);
-int cineScoStep(S2dCineSco *arg0);
-void cineScoSetup(S2dCineSco *arg0);
-int cineScoStepSprites(S2dCineSco *arg0);
-int cineScoShow(S2dCineSco *arg0, int arg1);
-int cineScoHide(S2dCineSco *arg0, int arg1);
+int cineScoClear(S2dCineSco *cine);
+void cineScoClose(S2dCineSco *cine);
+int cineScoIsOpen(S2dCineSco *cine);
+int cineScoStart(S2dCineSco *cine);
+int cineScoStop(S2dCineSco *cine);
+int cineScoStep(S2dCineSco *cine);
+void cineScoSetup(S2dCineSco *cine);
+int cineScoStepSprites(S2dCineSco *cine);
+int cineScoShow(S2dCineSco *cine, int fadeFrames);
+int cineScoHide(S2dCineSco *cine, int fadeFrames);
 }
 extern BedMemory g_bedMemory;
 
@@ -85,23 +85,23 @@ MnuRpkInitEnt D_00299B90[] = {
     { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, s_sprTexPrimaryTracks },
 };
 
-extern "C" int sprTexGetIndex(SprTexture *self, int id)
+extern "C" int sprTexGetIndex(SprTexture *self, int texSlot)
 {
-    int n = self->m_indices[id];
-    if (n < 0) n = -1;
-    return n;
+    int texIdx = self->m_indices[texSlot];
+    if (texIdx < 0) texIdx = -1;
+    return texIdx;
 }
 
-extern "C" int sprTexGetTexNo(SprTexture *self, int id)
+extern "C" int sprTexGetTexNo(SprTexture *self, int texSlot)
 {
-    int idx = sprTexGetIndex(self, id);
+    int idx = sprTexGetIndex(self, texSlot);
     if (idx < 0) return -1;
     return self->m_texIds[idx];
 }
 
-extern "C" tag_I3dTexInfo_s *sprTexGetTexInfo(SprTexture *self, int id)
+extern "C" tag_I3dTexInfo_s *sprTexGetTexInfo(SprTexture *self, int texSlot)
 {
-    return self->m_texPtrs[id];
+    return self->m_texPtrs[texSlot];
 }
 
 extern "C" void sprTexStartLoad(SprTexture *self, MnuRpkEntry *entries, const char *packName)
@@ -179,12 +179,12 @@ extern "C" void sprTexRelease(SprTexture *self)
     self->m_entryIdx = 0;
 }
 
-extern "C" int sprTexFreeEntryData(SprTexture *self, int id)
+extern "C" int sprTexFreeEntryData(SprTexture *self, int texSlot)
 {
     unsigned int i = 0;
     MnuRpkEntry *entry;
     if (self->m_entries[i].m_id < 0) goto fail;
-    while (id != self->m_entries[i].m_id) {
+    while (texSlot != self->m_entries[i].m_id) {
         i++;
         if (self->m_entries[i].m_id < 0) goto fail;
     }
@@ -205,36 +205,36 @@ fail:
     return 1;
 }
 
-extern "C" int sprTexUnloadTexture(SprTexture *self, int id)
+extern "C" int sprTexUnloadTexture(SprTexture *self, int texSlot)
 {
     int i = 0;
-    if (self->m_indices[id] < 0) return 0;
-    if (self->m_texIds[self->m_indices[id]] <= 0) return 0;
-    while (self->m_entries[i].m_id >= 0 && id != self->m_entries[i].m_id) i++;
+    if (self->m_indices[texSlot] < 0) return 0;
+    if (self->m_texIds[self->m_indices[texSlot]] <= 0) return 0;
+    while (self->m_entries[i].m_id >= 0 && texSlot != self->m_entries[i].m_id) i++;
     if (self->m_entries[i].m_id < 0) return 0;
-    self->m_texInfo->releaseTex(self->m_texIds[self->m_indices[id]]);
-    self->m_texIds[self->m_indices[id]] = 0;
-    self->m_texPtrs[id] = 0;
+    self->m_texInfo->releaseTex(self->m_texIds[self->m_indices[texSlot]]);
+    self->m_texIds[self->m_indices[texSlot]] = 0;
+    self->m_texPtrs[texSlot] = 0;
     return 1;
 }
 
-extern "C" int sprTexLoadTexture(SprTexture *self, int id)
+extern "C" int sprTexLoadTexture(SprTexture *self, int texSlot)
 {
     int i = 0;
-    if (self->m_indices[id] < 0) return 0;
-    if (self->m_texIds[self->m_indices[id]] != 0) return 0;
+    if (self->m_indices[texSlot] < 0) return 0;
+    if (self->m_texIds[self->m_indices[texSlot]] != 0) return 0;
     while (self->m_entries[i].m_id >= 0) {
-        if (id == self->m_entries[i].m_id) break;
+        if (texSlot == self->m_entries[i].m_id) break;
         i++;
     }
     if (self->m_entries[i].m_id < 0) return 0;
     if (self->m_entries[i].m_data == 0) {
         if (self->m_pfh == 0) return 0;
-        int n = self->m_pfh->getIndex(self->m_entries[i].m_name);
-        if (n < 0) return 0;
-        self->m_entries[i].m_size = self->m_pfh->getFileSize(n);
+        int fileIdx = self->m_pfh->getIndex(self->m_entries[i].m_name);
+        if (fileIdx < 0) return 0;
+        self->m_entries[i].m_size = self->m_pfh->getFileSize(fileIdx);
         if (self->m_entries[i].m_size < 0) return 0;
-        self->m_entries[i].m_data = self->m_pfh->getFileTop(n);
+        self->m_entries[i].m_data = self->m_pfh->getFileTop(fileIdx);
         if (self->m_entries[i].m_data == 0) return 0;
         self->m_entries[i].m_flags &= ~8;
         if (sprTexIsRtcm(self, (const RtcmHeader *)self->m_entries[i].m_data) == 1) {
@@ -243,13 +243,13 @@ extern "C" int sprTexLoadTexture(SprTexture *self, int id)
             self->m_entries[i].m_flags |= 8;
         }
     }
-    self->m_texIds[self->m_indices[id]] = self->m_texInfo->loadTM2(
+    self->m_texIds[self->m_indices[texSlot]] = self->m_texInfo->loadTM2(
         self->m_entries[i].m_texName, self->m_entries[i].m_data, 0, 1);
-    if (self->m_texIds[self->m_indices[id]] <= 0) {
-        self->m_texIds[self->m_indices[id]] = 0;
+    if (self->m_texIds[self->m_indices[texSlot]] <= 0) {
+        self->m_texIds[self->m_indices[texSlot]] = 0;
         return 0;
     }
-    self->m_texPtrs[id] = self->m_texInfo->getTexInfo(self->m_texIds[self->m_indices[id]]);
+    self->m_texPtrs[texSlot] = self->m_texInfo->getTexInfo(self->m_texIds[self->m_indices[texSlot]]);
     return 1;
 }
 
@@ -262,10 +262,10 @@ extern "C" int sprTexFindFile(SprTexture *self, const char *name)
 extern "C" int fileGetSize(const char *);
 extern "C" int sprTexStep(SprTexture *self)
 {
-    int result = 0;
+    int stepStatus = 0;
     switch (self->m_state) {
     case 0:
-        result = -1;
+        stepStatus = -1;
         break;
     case 1:
         if (self->m_data == 0) {
@@ -323,8 +323,8 @@ extern "C" int sprTexStep(SprTexture *self)
             heapFree(self->m_entries[self->m_entryIdx].m_data);
             self->m_entries[self->m_entryIdx].m_data = 0;
         }
-        int n = sprTexFindFile(self, self->m_entries[self->m_entryIdx].m_name);
-        if (n < 0) {
+        int fileIdx = sprTexFindFile(self, self->m_entries[self->m_entryIdx].m_name);
+        if (fileIdx < 0) {
             self->m_entries[self->m_entryIdx].m_size = fileGetSize(self->m_entries[self->m_entryIdx].m_name);
             if (self->m_entries[self->m_entryIdx].m_size < 0) { sprTexSetState(self, 0); break; }
             self->m_entries[self->m_entryIdx].m_data = g_bedMemory.alloc(self->m_entries[self->m_entryIdx].m_size, __FILE__, 0x21E, 0, 2);
@@ -333,16 +333,16 @@ extern "C" int sprTexStep(SprTexture *self)
             self->m_entries[self->m_entryIdx].m_flags &= ~4;
             sprTexSetState(self, 7);
         } else {
-            self->m_entries[self->m_entryIdx].m_size = self->m_pfh->getFileSize(n);
+            self->m_entries[self->m_entryIdx].m_size = self->m_pfh->getFileSize(fileIdx);
             if (self->m_entries[self->m_entryIdx].m_size < 0) { sprTexSetState(self, 0); break; }
             if (self->m_loadMode == 0) {
-                self->m_entries[self->m_entryIdx].m_data = self->m_pfh->getFileTop(n);
+                self->m_entries[self->m_entryIdx].m_data = self->m_pfh->getFileTop(fileIdx);
                 if (self->m_entries[self->m_entryIdx].m_data == 0) { sprTexSetState(self, 0); break; }
                 self->m_entries[self->m_entryIdx].m_flags |= 4;
                 sprTexSetState(self, 8);
             } else {
                 self->m_entries[self->m_entryIdx].m_data = g_bedMemory.alloc(self->m_entries[self->m_entryIdx].m_size, __FILE__, 0x242, 0, 2);
-                int offset = self->m_pfh->getFileOffset(n);
+                int offset = self->m_pfh->getFileOffset(fileIdx);
                 sprTexRequestRead(self, self->m_packName, self->m_entries[self->m_entryIdx].m_data, self->m_entries[self->m_entryIdx].m_size, offset);
                 self->m_entries[self->m_entryIdx].m_flags &= ~4;
                 sprTexSetState(self, 7);
@@ -380,10 +380,10 @@ extern "C" int sprTexStep(SprTexture *self)
         if (self->m_drawCmd != 0) {
             self->m_texInfo->sendToDraw(self->m_drawCmd);
         }
-        result = 1;
+        stepStatus = 1;
         break;
     }
-    return result;
+    return stepStatus;
 }
 
 extern "C" void sprTexSetState(SprTexture *self, int state)
@@ -396,12 +396,12 @@ extern "C" void sprTexSetReadState(SprTexture *self, int state)
     self->m_readState = state;
 }
 
-extern "C" int sprTexRequestRead(SprTexture *self, const char *name, void *arg2, unsigned int arg3, int arg4)
+extern "C" int sprTexRequestRead(SprTexture *self, const char *name, void *readBuf, unsigned int readLen, int readOffset)
 {
     strcpy(self->m_filename, name);
-    self->m_readBuf = arg2;
-    self->m_readLen = arg3;
-    self->m_readOffset = arg4;
+    self->m_readBuf = readBuf;
+    self->m_readLen = readLen;
+    self->m_readOffset = readOffset;
     sprTexSetReadState(self, 1);
     return 0;
 }
@@ -415,10 +415,10 @@ extern "C" int fileReaderPoll(FileReader *, int *, int *);
 extern "C" void rxGsVSync(int);
 extern "C" int sprTexStepRead(SprTexture *self)
 {
-    int result = 0;
+    int stepStatus = 0;
     switch (self->m_readState) {
     case 0:
-        result = -1;
+        stepStatus = -1;
         break;
     case 1:
         self->m_reader = new FileReader;
@@ -429,10 +429,10 @@ extern "C" int sprTexStepRead(SprTexture *self)
         break;
     case 3:
         if ((int)self->m_readLen < 0) {
-            result = -1;
+            stepStatus = -1;
             sprTexSetReadState(self, 0);
         } else if (self->m_reader->open(self->m_filename)) {
-            result = -1;
+            stepStatus = -1;
             sprTexSetReadState(self, 0);
         } else {
             sprTexSetReadState(self, 4);
@@ -441,7 +441,7 @@ extern "C" int sprTexStepRead(SprTexture *self)
     case 4:
         if (fileReaderPoll(self->m_reader, self->m_pollOut, &self->m_readResult)) {
             if (self->m_readResult < 0) {
-                result = self->m_readResult;
+                stepStatus = self->m_readResult;
             }
             if (self->m_readOffset != 0) {
                 sprTexSetReadState(self, 5);
@@ -477,52 +477,52 @@ extern "C" int sprTexStepRead(SprTexture *self)
         break;
     case 11:
         delete self->m_reader;
-        result = 1;
+        stepStatus = 1;
         break;
     }
-    return result;
+    return stepStatus;
 }
 
-extern "C" int sprTexCompareName(SprTexture *arg0, const unsigned char *arg1, const unsigned char *arg2)
+extern "C" int sprTexCompareName(SprTexture *sprTex, const unsigned char *lhs, const unsigned char *rhs)
 {
-    while (*arg1 != 0) {
-        if (*arg1 != *arg2) {
+    while (*lhs != 0) {
+        if (*lhs != *rhs) {
             return -1;
         }
-        arg1++;
-        arg2++;
+        lhs++;
+        rhs++;
     }
-    return *arg1 != *arg2;
+    return *lhs != *rhs;
 }
 
-extern "C" int sprTexIsRtcm(SprTexture *arg0, const RtcmHeader *arg1)
+extern "C" int sprTexIsRtcm(SprTexture *sprTex, const RtcmHeader *hdr)
 {
     static const char sMagic[16] = "RTCM";
-    unsigned int var_v0;
+    unsigned int isRtcm;
 
-    var_v0 = 0;
-    if (arg1 != 0) {
-        var_v0 = (unsigned int) ~sprTexCompareName(arg0, (const unsigned char *)sMagic, arg1->m_magic) >> 0x1F;
+    isRtcm = 0;
+    if (hdr != 0) {
+        isRtcm = (unsigned int) ~sprTexCompareName(sprTex, (const unsigned char *)sMagic, hdr->m_magic) >> 0x1F;
     }
-    return var_v0;
+    return isRtcm;
 }
 
-extern "C" void *sprTexUnpackRtcm(SprTexture *arg0, const RtcmHeader *arg1)
+extern "C" void *sprTexUnpackRtcm(SprTexture *sprTex, const RtcmHeader *hdr)
 {
-    const unsigned char *src = (const unsigned char *)(arg1 + 1);
+    const unsigned char *src = (const unsigned char *)(hdr + 1);
     unsigned int pos = 0;
     short unitSize;
     unsigned int dataSize;
     unsigned char *buf;
     unsigned char *dst;
 
-    if (sprTexIsRtcm(arg0, arg1) == 0) {
+    if (sprTexIsRtcm(sprTex, hdr) == 0) {
         return 0;
     }
 
-    unitSize = arg1->m_unitSize;
-    dataSize = arg1->m_fileSize - 0x20;
-    buf = (unsigned char *)g_bedMemory.alloc(arg1->m_outputSize + unitSize, __FILE__, 0x42B, 0, 2);
+    unitSize = hdr->m_unitSize;
+    dataSize = hdr->m_fileSize - 0x20;
+    buf = (unsigned char *)g_bedMemory.alloc(hdr->m_outputSize + unitSize, __FILE__, 0x42B, 0, 2);
     if (buf == 0) {
         return 0;
     }
@@ -574,34 +574,34 @@ S2dCineSco::~S2dCineSco()
     }
 }
 
-extern "C" int cineScoClear(S2dCineSco *arg0)
+extern "C" int cineScoClear(S2dCineSco *cine)
 {
-    arg0->m_active = 0;
-    arg0->m_open = 0;
+    cine->m_active = 0;
+    cine->m_open = 0;
     return 0;
 }
 
-extern "C" int cineScoOpen(S2dCineSco *arg0, DogTexInfo *arg1)
+extern "C" int cineScoOpen(S2dCineSco *cine, DogTexInfo *texInfo)
 {
-    mnuRpkInit(&arg0->m_rpk, 3);
-    ((SprTexture *)&arg0->m_rpk.m_loader)->m_texInfo = arg1;
-    cineScoStart(arg0);
-    arg0->m_open = 1;
+    mnuRpkInit(&cine->m_rpk, 3);
+    ((SprTexture *)&cine->m_rpk.m_loader)->m_texInfo = texInfo;
+    cineScoStart(cine);
+    cine->m_open = 1;
     return 1;
 }
 
-extern "C" void cineScoClose(S2dCineSco *arg0)
+extern "C" void cineScoClose(S2dCineSco *cine)
 {
-    if (arg0->m_open != 0) {
-        mnuRpkTerm(&arg0->m_rpk);
-        cineScoStop(arg0);
-        arg0->m_open = 0;
+    if (cine->m_open != 0) {
+        mnuRpkTerm(&cine->m_rpk);
+        cineScoStop(cine);
+        cine->m_open = 0;
     }
 }
 
-extern "C" int cineScoIsOpen(S2dCineSco *arg0)
+extern "C" int cineScoIsOpen(S2dCineSco *cine)
 {
-    return arg0->m_open;
+    return cine->m_open;
 }
 
 void S2dCineSco::live()
@@ -609,88 +609,88 @@ void S2dCineSco::live()
     cineScoStep(this);
 }
 
-void S2dCineSco::render(tag_I3dRenderStage_s *arg1)
+void S2dCineSco::render(tag_I3dRenderStage_s *stage)
 {
-    if (arg1) {
+    if (stage) {
         MnuRpk *rpk = &this->m_rpk;
-        rpk->m_renderCtx[0] = arg1;
+        rpk->m_renderCtx[0] = stage;
         mnuRpkDraw(rpk);
     }
 }
 
-extern "C" int cineScoStart(S2dCineSco *arg0)
+extern "C" int cineScoStart(S2dCineSco *cine)
 {
-    if (arg0->m_active == 1) {
+    if (cine->m_active == 1) {
         return -1;
     }
-    arg0->m_active = 1;
-    arg0->m_state = 0;
+    cine->m_active = 1;
+    cine->m_state = 0;
     return 0;
 }
 
-extern "C" int cineScoStop(S2dCineSco *arg0)
+extern "C" int cineScoStop(S2dCineSco *cine)
 {
-    if (arg0->m_active == 0) {
+    if (cine->m_active == 0) {
         return -1;
     }
-    arg0->m_active = 0;
+    cine->m_active = 0;
     return 0;
 }
 
-extern "C" int cineScoStep(S2dCineSco *arg0)
+extern "C" int cineScoStep(S2dCineSco *cine)
 {
-    int var_s0 = 0;
-    unsigned int temp_v1;
+    int done = 0;
+    unsigned int state;
 
-    if (arg0->m_active == 0) {
+    if (cine->m_active == 0) {
         return -1;
     }
-    temp_v1 = arg0->m_state;
-    switch (temp_v1) {
+    state = cine->m_state;
+    switch (state) {
     case 0:
-        arg0->m_state = 3U;
+        cine->m_state = 3U;
     case 3:
-        arg0->m_state = 4U;
-        cineScoSetup(arg0);
+        cine->m_state = 4U;
+        cineScoSetup(cine);
         break;
     case 4:
-        cineScoStepSprites(arg0);
+        cineScoStepSprites(cine);
         break;
     case 6:
-        arg0->m_state = 7U;
+        cine->m_state = 7U;
     case 1:
     case 2:
     case 5:
     case 7:
     default:
-        arg0->m_state = 0U;
-        var_s0 = 1;
+        cine->m_state = 0U;
+        done = 1;
         break;
     }
-    return var_s0;
+    return done;
 }
 
-extern "C" void cineScoSetup(S2dCineSco *arg0)
+extern "C" void cineScoSetup(S2dCineSco *cine)
 {
-    MnuRpk *temp_s0;
+    MnuRpk *rpk;
 
-    temp_s0 = &arg0->m_rpk;
-    arg0->m_system = MagSystem::m_current_system;
-    temp_s0->m_tbl = D_002999D8;
-    mnuRpkInitSprites(temp_s0, D_00299B90);
-    temp_s0->m_active = 1;
+    rpk = &cine->m_rpk;
+    cine->m_system = MagSystem::m_current_system;
+    rpk->m_tbl = D_002999D8;
+    mnuRpkInitSprites(rpk, D_00299B90);
+    rpk->m_active = 1;
 }
 
-extern "C" int cineScoStepSprites(S2dCineSco *arg0)
+extern "C" int cineScoStepSprites(S2dCineSco *cine)
 {
-    mnuRpkStep(&arg0->m_rpk);
+    mnuRpkStep(&cine->m_rpk);
     return 0;
 }
 
-extern "C" int cineScoShow(S2dCineSco *arg0, int arg1)
+extern "C" int cineScoShow(S2dCineSco *cine, int fadeFrames)
 {
-    if (arg1 == 0) {
-        MnuRpk *sub = &arg0->m_rpk;
+    if (fadeFrames == 0) {
+        MnuRpk *sub = &cine->m_rpk;
         sub->m_sprTbl[1].m_rgba[0] = 0;
         sub->m_sprTbl[1].m_rgba[1] = 0;
         sub->m_sprTbl[1].m_rgba[2] = 0;
@@ -700,11 +700,11 @@ extern "C" int cineScoShow(S2dCineSco *arg0, int arg1)
         sub->m_sprTbl[2].m_rgba[2] = 0;
         sub->m_sprTbl[2].m_rgba[3] = 0x80;
     } else {
-        MnuRpk *sub = &arg0->m_rpk;
-        sprSetColorFade(sub, 1, 1, arg1, s_texBlackClearRgba, s_texBlackOpaqueRgba);
-        sprSetColorFade(sub, 2, 1, arg1, s_texBlackClearRgba, s_texBlackOpaqueRgba);
+        MnuRpk *sub = &cine->m_rpk;
+        sprSetColorFade(sub, 1, 1, fadeFrames, s_texBlackClearRgba, s_texBlackOpaqueRgba);
+        sprSetColorFade(sub, 2, 1, fadeFrames, s_texBlackClearRgba, s_texBlackOpaqueRgba);
     }
-    MnuRpk *sub2 = &arg0->m_rpk;
+    MnuRpk *sub2 = &cine->m_rpk;
     sub2->m_sprTbl[1].m_vis0C = 1;
     sub2->m_sprTbl[2].m_vis0C = 1;
     sub2->m_sprTbl[1].m_vis10 = 1;
@@ -712,24 +712,24 @@ extern "C" int cineScoShow(S2dCineSco *arg0, int arg1)
     return 0;
 }
 
-extern "C" int cineScoHide(S2dCineSco *arg0, int arg1)
+extern "C" int cineScoHide(S2dCineSco *cine, int fadeFrames)
 {
-    MnuRpk *temp_s2;
+    MnuRpk *rpk;
 
-    temp_s2 = &arg0->m_rpk;
-    if (arg1 == 0) {
-        temp_s2->m_sprTbl[1].m_vis0C = 0;
-        temp_s2->m_sprTbl[2].m_vis0C = 0;
-        temp_s2->m_sprTbl[1].m_vis10 = 0;
-        temp_s2->m_sprTbl[2].m_vis10 = 0;
+    rpk = &cine->m_rpk;
+    if (fadeFrames == 0) {
+        rpk->m_sprTbl[1].m_vis0C = 0;
+        rpk->m_sprTbl[2].m_vis0C = 0;
+        rpk->m_sprTbl[1].m_vis10 = 0;
+        rpk->m_sprTbl[2].m_vis10 = 0;
     } else {
-        sprSetColorFade(temp_s2, 1, 2, arg1, s_texBlackClearRgba, s_texBlackOpaqueRgba);
-        sprSetColorFade(temp_s2, 2, 2, arg1, s_texBlackClearRgba, s_texBlackOpaqueRgba);
-        int v = 4;
-        temp_s2->m_sprTbl[1].m_vis10 = v;
-        temp_s2->m_sprTbl[1].m_time = arg1;
-        temp_s2->m_sprTbl[2].m_vis10 = v;
-        temp_s2->m_sprTbl[2].m_time = arg1;
+        sprSetColorFade(rpk, 1, 2, fadeFrames, s_texBlackClearRgba, s_texBlackOpaqueRgba);
+        sprSetColorFade(rpk, 2, 2, fadeFrames, s_texBlackClearRgba, s_texBlackOpaqueRgba);
+        int visMode = 4;
+        rpk->m_sprTbl[1].m_vis10 = visMode;
+        rpk->m_sprTbl[1].m_time = fadeFrames;
+        rpk->m_sprTbl[2].m_vis10 = visMode;
+        rpk->m_sprTbl[2].m_time = fadeFrames;
     }
     return 0;
 }
