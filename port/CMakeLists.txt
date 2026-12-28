@@ -356,7 +356,10 @@ if(WIN32)
         -Wl,-T,${CMAKE_CURRENT_BINARY_DIR}/pe.ld
         -Wl,--stack,0x800000 -static -static-libgcc -static-libstdc++)
 elseif(VITA)
-    target_link_libraries(rorpc PRIVATE pthread m)
+    # All of pthread: libstdc++ only asks whether its functions are there (weak
+    # names), and a static library gives none for that. std::thread then throws,
+    # and mutexes and condition variables do nothing, without a word at link time.
+    target_link_libraries(rorpc PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive m)
     # rorpc.vpk, the package to install: the program as the system wants it, its
     # name and an icon of our own. Nothing of the game's is in it; the player puts
     # a disc's image in ux0:data/ruleofrose (notes/VITA_TEST.md). "Safe" (no
