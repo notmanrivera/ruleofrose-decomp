@@ -354,7 +354,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MrtMain", D_002EF770);
 
 static inline int chkMotionEnd(MrtOutAtk *self)
 {
-    int r = func_001D19A8(&D_007812C0, self->m_id);
+    int r = gamIsMotionDone(&D_007812C0, self->m_id);
     if (r != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -377,7 +377,7 @@ int MrtOutAtk::exec()
     MrtOutAtk *self = this;
     int ret = -1;
     int *moveTaskId = &((ACHRstat *)self->m_objStat)->m_moveTaskID;
-    int chrNo = func_001CBE38(&D_007812C0, self->m_id);
+    int chrNo = gamGetChrID(&D_007812C0, self->m_id);
 
     switch (self->m_step) {
     case 0: {
@@ -416,7 +416,7 @@ int MrtOutAtk::exec()
         break;
     }
     case 1:
-        if (func_001D19F8(&D_007812C0, self->m_id) != 0) {
+        if (gamIsTurnDone(&D_007812C0, self->m_id) != 0) {
             MagSystem *sys = &D_006E9840;
             if (sceneGetMotionNo(&sys->m_scene, chrNo) != 0xB) {
                 if (func_001E7D7C(&D_007A3D80, *moveTaskId) != 0) {

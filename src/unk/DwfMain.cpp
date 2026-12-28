@@ -150,7 +150,7 @@ extern "C" int func_0015DA00(DwfMain *self);
 
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, obj->m_id);
+    int r = gamIsMotionDone(world, obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }
@@ -638,7 +638,7 @@ static inline int DwfHasPartObj(const ACHRstat *s, int mask)
 
 static inline int DwfHasItemA2E(int oid)
 {
-    return func_001CBEDC(&D_007812C0, oid) == 0xA2E;
+    return gamGetUid(&D_007812C0, oid) == 0xA2E;
 }
 
 extern "C" int func_0015CF30(DwfMain *self)
@@ -1169,7 +1169,7 @@ extern "C" int func_0015DAA8(ObjStat *obj)
     end = list.end();
     for (; it != end; it++) {
         int oid = (*it)->m_oid;
-        if (oid == 0 || func_001D1720(&D_007812C0, oid, 1)) {
+        if (oid == 0 || gamCheckObjFlag(&D_007812C0, oid, 1)) {
             continue;
         }
         if (func_001637CC(&D_007B2140, oid) != 0) {
@@ -1279,9 +1279,9 @@ void DwfOutDisappear::enter()
     func_001D23F8(&D_007812C0, self->m_id, 1);
     func_001687BC(self, 0x1D, 0x100);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     self->m_step = 0;
 }
 
@@ -1290,9 +1290,9 @@ void DwfOutDisappear::exit()
     EmyOut *self = this;
     func_001D23F8(&D_007812C0, self->m_id, 0);
     self->m_owner->m_unk0C = 1;
-    func_001D10D0(&D_007812C0, self->m_id, 0x40);
-    func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-    func_001D1410(&D_007812C0, self->m_id, 0x400);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
     func_00166AD0(self);
 }
 
@@ -1315,18 +1315,18 @@ int DwfOutAppear::exec()
     switch (self->m_step) {
     case 0:
         func_001D23F8(&D_007812C0, self->m_id, 0);
-        func_001D1410(&D_007812C0, self->m_id, 0x40);
-        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         func_001687BC(self, D_007B2294[self->m_owner->m_groupNo].m_anim, 0);
         self->m_step = 1;
         break;
     case 1:
         if (DwfAnimDone(&D_007812C0, self) != 0) {
             ret = 0x16;
-            func_001D10D0(&D_007812C0, self->m_id, 0x40);
-            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             self->m_owner->m_unk0C = 1;
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
@@ -1680,7 +1680,7 @@ int DwfOutPickup::exec()
     case 3:
         if (DwfAnimDone(&D_007812C0, self)) {
             if (emyHoldItem(self->m_id, self->m_targetId) != 0) {
-                uid = func_001CBEDC(&D_007812C0, self->m_targetId);
+                uid = gamGetUid(&D_007812C0, self->m_targetId);
                 func_001DA740((ACHRstat *)self->m_objStat, 0x66, &uid);
                 func_001DA740((ACHRstat *)self->m_objStat, 0x67, &self->m_targetId);
                 self->m_step = 4;
@@ -1776,7 +1776,7 @@ void DwfOutAtkNear::enter()
 
     func_001DA228((ACHRstat *)self->m_objStat, 0x67, &heldOid);
     if (heldOid != 0) {
-        int itemUid = func_001CBEDC(&D_007812C0, heldOid);
+        int itemUid = gamGetUid(&D_007812C0, heldOid);
         GamUnqMan *unq = D_007812C0.getUnqMan();
         func_001DC48C(unq, itemUid, 0x1B, &attr1B);
         func_001DC48C(unq, itemUid, 0x28, &attr28);
@@ -1969,7 +1969,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
         self->m_owner->setThinkEnable(0);
         param.m_targetOid = self->m_targetOid;
         param.m_unk04 = self->m_type;
-        itemId = func_001CBEDC(&D_007812C0, weapon);
+        itemId = gamGetUid(&D_007812C0, weapon);
         if (self->m_type == 2 && itemId == 0xA2E) {
             int hits = self->m_hitCount;
             param.m_unk14 = weapon;
@@ -2195,7 +2195,7 @@ extern "C" int func_0015FEE8(DwfOutAtkNear *self)
 extern "C" int func_0015FF54(DwfOutAtkNear *self)
 {
     int next = -1;
-    int no = func_001CBE38(&D_007812C0, self->m_id);
+    int no = gamGetChrID(&D_007812C0, self->m_id);
     switch (self->m_step) {
     case 0:
         if (self->m_moveResult == 0) break;
@@ -2222,7 +2222,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
                     if (scenePcMessage(D_006E9840.getScene(), 0x16, 0)) break;
                     if (D_007812C0.m_sysFlg & 0x2000) break;
                     if (!(D_007812C0.m_sysFlg & 4)) break;
-                    int target = func_001CBE38(&D_007812C0, self->m_targetOid);
+                    int target = gamGetChrID(&D_007812C0, self->m_targetOid);
                     float angle = func_00167E38(self);
                     if (angle < 3.14159265358979323846 / 4) {
                         self->m_grabSide = 0;
@@ -2235,9 +2235,9 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
                     }
                     if (func_001636E4(&D_007B2140, self->m_grabSide)) break;
                     self->m_owner->setThinkEnable(0);
-                    func_001D1410(&D_007812C0, self->m_id, 0x40);
-                    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-                    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+                    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+                    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+                    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
                     func_00163700(&D_007B2140, self->m_grabSide, self->m_id);
                     self->m_owner->m_unk150 = 1;
                     float pos[4];
@@ -2253,13 +2253,13 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
                 }
             }
         } else {
-            func_001D10D0(&D_007812C0, self->m_id, 0x40);
-            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
-            func_001D1410(&D_007812C0, self->m_id, 0x4000000);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
             func_001687BC(self, 0x30, 0);
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
             self->m_step = 7;
         }
         break;
@@ -2278,7 +2278,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
                 func_00163720(&D_007B2140, self->m_grabSide);
                 self->m_owner->m_unk150 = 0;
                 func_00168EA0(self, &self->m_grabNode, &self->m_grabSide);
-                func_001D10D0(&D_007812C0, self->m_id, 0x4000000);
+                gamSetObjFlag(&D_007812C0, self->m_id, 0x4000000);
                 if (self->m_grabSide == 0) {
                     func_001687BC(self, 0x3B, 0);
                 } else {
@@ -2296,10 +2296,10 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
         break;
     case 4:
         if (DwfAnimDone(&D_007812C0, self)) {
-            func_001D10D0(&D_007812C0, self->m_id, 0x40);
-            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
-            func_001D1410(&D_007812C0, self->m_id, 0x4000000);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
             func_001687BC(self, func_0010423C(0, 2) + 0x2B, 0);
             self->m_owner->m_unk10 = 1;
             self->m_step = 5;
@@ -2313,7 +2313,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
         break;
     case 6:
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (DwfAnimDone(&D_007812C0, self)) {
             func_001687BC(self, 0x30, 0);
             self->m_owner->m_unk10 = 0;
@@ -2322,12 +2322,12 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
         break;
     case 7:
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (DwfAnimDone(&D_007812C0, self)) {
             self->m_owner->setThinkEnable(1);
             next = D_002F1010[self->m_type];
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
         }
         break;
     }

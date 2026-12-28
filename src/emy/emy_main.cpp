@@ -463,7 +463,7 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
         }
         func_00164508(self->m_emy[no], param);
         func_0016621C(self->m_emy[no]);
-        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 1: {
@@ -471,7 +471,7 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
         func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         func_00164508(self->m_emy[no], param);
         func_0016621C(self->m_emy[no]);
-        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12D0);
+        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12D0);
         break;
     }
     case 2: {
@@ -479,28 +479,28 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
         func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         func_00164508(self->m_emy[no], param);
         func_0016621C(self->m_emy[no]);
-        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 3: {
         self->m_emy[no] = newFshMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         func_00164508(self->m_emy[no], param);
-        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 4: {
         self->m_emy[no] = newBdsMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         func_00164508(self->m_emy[no], param);
-        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 5: {
         self->m_emy[no] = newBdlMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         func_00164508(self->m_emy[no], param);
-        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 6: {
@@ -508,7 +508,7 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
         func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         func_00164508(self->m_emy[no], param);
         func_001452FC((HfmMain *)self->m_emy[no]);
-        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F1300);
+        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F1300);
         break;
     }
     case 7: {
@@ -533,7 +533,7 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
         self->m_emy[no] = newNorMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         func_00164508(self->m_emy[no], param);
-        EmySetActorSnd(func_001CBE38(&D_007812C0, oid), D_002F1330);
+        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F1330);
         break;
     }
     case 11:
@@ -1157,10 +1157,10 @@ EmyMain::~EmyMain()
     if (sp0 != 0) {
 #ifdef AVOID_UB
         // When a chapter ends, what she held may be gone first: -1 then
-        if (func_001CBE38(&D_007812C0, sp0) >= 0)
+        if (gamGetChrID(&D_007812C0, sp0) >= 0)
 #endif
-        attachActor__9MagSystemiii(&D_006E9840, func_001CBE38(&D_007812C0, sp0), -1, 0);
-        func_001CCC30(&D_007812C0, sp0);
+        attachActor__9MagSystemiii(&D_006E9840, gamGetChrID(&D_007812C0, sp0), -1, 0);
+        gamRemoveObject(&D_007812C0, sp0);
         sp0 = 0;
         func_001DA740((ACHRstat *)m_objStat, 0x67, &sp0);
     }
@@ -1262,9 +1262,9 @@ extern "C" int func_00164508(EmyMain *self, const NorInitParam *theParam)
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x200000;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400000;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x20000000;
-    func_001D10D0(&D_007812C0, self->m_id, 0x40);
-    func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-    func_001D1410(&D_007812C0, self->m_id, 0x400);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
     float rot = 3.1415926f;
     func_001DA740(((ACHRstat *)self->m_objStat), 0x1105, &rot);
     NorInitParam *param = (NorInitParam *)D_006E9800.alloc(sizeof(NorInitParam), D_002F14B8, 0xD3, 0, 2);
@@ -1273,7 +1273,7 @@ extern "C" int func_00164508(EmyMain *self, const NorInitParam *theParam)
     func_001DA740(((ACHRstat *)self->m_objStat), 6, param);
     func_001DA228(((ACHRstat *)self->m_objStat), 0x59, pos);
     func_001DA740(((ACHRstat *)self->m_objStat), 5, pos);
-    unsigned int chrNo = func_001CBEDC(&D_007812C0, self->m_id);
+    unsigned int chrNo = gamGetUid(&D_007812C0, self->m_id);
     unsigned short *hpPtr = &hp;
     func_001DC48C((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1C, hpPtr);
     func_001DC48C((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1F, &range);

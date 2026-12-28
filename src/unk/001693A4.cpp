@@ -18,7 +18,7 @@ struct EmyOutView;
 struct SctCell;
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" void ror_assert(const char *, int, const char *);
-extern "C" int func_001CBE38(GamMan *, unsigned int oid) throw(); // nothrow here: see ASM_NOTHROW in ror.h
+extern "C" int gamGetChrID(GamMan *, unsigned int oid) throw(); // nothrow here: see ASM_NOTHROW in ror.h
 extern "C" int func_0022B3D8(void *, const char *) throw();
 extern char D_002F1E10[];
 extern char D_002F1E20[];
@@ -203,23 +203,23 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1DF0);
 
 extern "C" int emyHoldItem(unsigned int arg0, unsigned int arg1)
 {
-    if (func_001D046C(&D_007812C0, arg1) != 0) {
-        int idx1 = func_001CBE38(&D_007812C0, arg1);
+    if (gamExists(&D_007812C0, arg1) != 0) {
+        int idx1 = gamGetChrID(&D_007812C0, arg1);
         FCHRstat *obj = (FCHRstat *)D_007812C0.getObjStat(arg1);
-        if (obj != 0 && func_001D1720(&D_007812C0, arg1, 0x04000000) == 0) {
+        if (obj != 0 && gamCheckObjFlag(&D_007812C0, arg1, 0x04000000) == 0) {
             float vec[4];
             vec[0] = vec[1] = vec[2] = vec[3] = 0.0f;
             func_001DB520(obj, 5, vec);
             func_001DB520(obj, 6, vec);
-            int idx0 = func_001CBE38(&D_007812C0, arg0);
+            int idx0 = gamGetChrID(&D_007812C0, arg0);
             const char *bone = "p_hn_r";
             DogActor *actor0 = getSceneActor(&D_006FBD80, idx0);
             int node = getActorNodeIndex(actor0, bone);
             attachActor__9MagSystemiii(&D_006E9840, idx1, idx0, node);
-            func_001D10D0(&D_007812C0, arg1, 0x04000000);
+            gamSetObjFlag(&D_007812C0, arg1, 0x04000000);
             scenePlayMotion(&D_006FBD80, idx1, 2, 0, 0, arg1, 0.016666694f);
             EmyMain *emy = func_001636A4(&D_007B2140, arg0);
-            if (func_001CBEDC(&D_007812C0, arg1) == 0xA2E) {
+            if (gamGetUid(&D_007812C0, arg1) == 0xA2E) {
                 emy->m_stateModes[0] = 0xA;
                 emy->m_stateModes[2] = 0xB;
                 emy->m_stateModes[11] = 0xE;
@@ -319,7 +319,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
     int id;
     float mat[4][4];
     int ret = 0;
-    int idx = func_001CBE38(&D_007812C0, arg3);
+    int idx = gamGetChrID(&D_007812C0, arg3);
     MagScene *scene = &D_006FBD80;
     DogActor *actor = getSceneActor(scene, idx);
     int node = getActorNodeIndex(actor, bone);
@@ -334,7 +334,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
     coord = mat[3][1];
     pos1.y = coord;
     func_001DA228(arg4, 1, &id);
-    idx = func_001CBE38(&D_007812C0, id);
+    idx = gamGetChrID(&D_007812C0, id);
     actor = getSceneActor(scene, idx);
     node = getActorNodeIndex(actor, bone);
     actor->vfunc17(mat, node);
@@ -357,7 +357,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
             register float dx PS2_REG("$f12") = tx - sx;
             register float dz PS2_REG("$f13") = tz - sz;
             yaw = atan2f(dx, dz);
-            rot = getSceneActor(scene, func_001CBE38(&D_007812C0, id))->getCurRotY();
+            rot = getSceneActor(scene, gamGetChrID(&D_007812C0, id))->getCurRotY();
             ang = ABS_F(wrap_angle(yaw - rot));
             if (ang < farg1) {
                 ret = 1;
@@ -376,7 +376,7 @@ extern "C" int func_00169F94(unsigned int arg0, int arg1, unsigned int arg2, flo
         return 0;
     }
     const char *bone = D_002F1E38;
-    int idx = func_001CBE38(&D_007812C0, arg2);
+    int idx = gamGetChrID(&D_007812C0, arg2);
     DogActor *actor = D_006FBD80.getActor(idx);
     int node = getActorNodeIndex(actor, bone);
     actor->vfunc17(mat, node);
@@ -387,7 +387,7 @@ extern "C" int func_00169F94(unsigned int arg0, int arg1, unsigned int arg2, flo
     for (int i = 0; i < arg1; i++) {
         const char *name = D_00298DE8[i];
         float *pPos = pos1;
-        DogActor *actor0 = D_006FBD80.getActor(func_001CBE38(&D_007812C0, arg0));
+        DogActor *actor0 = D_006FBD80.getActor(gamGetChrID(&D_007812C0, arg0));
         int node0 = getActorNodeIndex(actor0, name);
         actor0->vfunc17(mat, node0);
         pPos[0] = mat[3][0];
@@ -409,7 +409,7 @@ extern "C" int func_0016A1DC(unsigned int arg0, int arg1, unsigned int arg2, flo
         return 0;
     }
     const char *bone = D_002F1E38;
-    int idx = func_001CBE38(&D_007812C0, arg2);
+    int idx = gamGetChrID(&D_007812C0, arg2);
     DogActor *actor = D_006FBD80.getActor(idx);
     int node = getActorNodeIndex(actor, bone);
     actor->vfunc17(mat, node);
@@ -420,7 +420,7 @@ extern "C" int func_0016A1DC(unsigned int arg0, int arg1, unsigned int arg2, flo
     for (int i = 0; i < arg1; i++) {
         const char *name = D_00298DE8[i];
         float *pPos = pos1;
-        DogActor *actor0 = D_006FBD80.getActor(func_001CBE38(&D_007812C0, arg0));
+        DogActor *actor0 = D_006FBD80.getActor(gamGetChrID(&D_007812C0, arg0));
         int node0 = getActorNodeIndex(actor0, name);
         actor0->vfunc17(mat, node0);
         pPos[0] = mat[3][0];
@@ -439,7 +439,7 @@ extern "C" int func_0016A424(float (*arg0)[3], int arg1, unsigned int arg2, floa
         return 0;
     }
     const char *bone = D_002F1E38;
-    int idx = func_001CBE38(&D_007812C0, arg2);
+    int idx = gamGetChrID(&D_007812C0, arg2);
     DogActor *actor = &D_006FE6A0[idx];
     int node = getActorNodeIndex(actor, bone);
     float pos[4];
@@ -460,10 +460,10 @@ extern "C" int func_0016A424(float (*arg0)[3], int arg1, unsigned int arg2, floa
 extern "C" void func_0016A594(unsigned int arg0, float *arg1)
 {
     int type = (arg0 >> 28) & 3;
-    func_001D05F4(&D_007812C0, arg0, arg1);
+    gamGetPos(&D_007812C0, arg0, arg1);
     if (type == 1) {
         const char *bone = D_002F1E38;
-        int idx = func_001CBE38(&D_007812C0, arg0);
+        int idx = gamGetChrID(&D_007812C0, arg0);
         DogActor *actor = &D_006FE6A0[idx];
         int node = getActorNodeIndex(actor, bone);
         float pos[4];
@@ -481,7 +481,7 @@ extern "C" void func_0016A6B4(float *arg0)
 {
     int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
     const char *bone = D_002F1E38;
-    int idx = func_001CBE38(&D_007812C0, oid);
+    int idx = gamGetChrID(&D_007812C0, oid);
     DogActor *actor = &D_006FE6A0[idx];
     int node = getActorNodeIndex(actor, bone);
     float mat[4][4];
@@ -496,7 +496,7 @@ extern "C" void func_0016A7AC(float *arg0)
     ACHRstat *dog = D_007812C0.getDogPtr();
     int oid = dog ? dog->getOID() : 0;
     const char *bone = D_002F1E38;
-    int idx = func_001CBE38(&D_007812C0, oid);
+    int idx = gamGetChrID(&D_007812C0, oid);
     DogActor *actor = &D_006FE6A0[idx];
     int node = getActorNodeIndex(actor, bone);
     float mat[4][4];

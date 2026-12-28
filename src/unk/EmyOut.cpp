@@ -37,7 +37,7 @@ extern "C" void func_001DA740(ACHRstat *, int, void *);   // game/gamtrg.cpp
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" int func_001F5680(int, unsigned int);
-extern "C" void func_001CC250(GamMan *, int, int, int, int, int);   // game/gamman.cpp
+extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);   // game/gamman.cpp
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
 extern "C" void func_001DA130(ACHRstat *, int, int);   // game/gamtrg.cpp
 extern "C" int func_00104394(int, int, int);
@@ -113,9 +113,9 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         rot[0] = rot[2] = rot[3] = 0.0f;
         rot[1] = angle;
         func_001DA740((ACHRstat *)self->m_objStat, 6, rot);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
         self->m_unk1CC = 3;
         self->m_nextState = 0;
@@ -169,7 +169,7 @@ extern "C" void func_00165280(EmyMain *arg0, float *arg1)
     float sp[4];
     float mat[4][4];
     float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_id);
-    copyVec_5280(arg1, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_id)]));
+    copyVec_5280(arg1, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_id)]));
     func_001D890C((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
@@ -317,7 +317,7 @@ extern "C" int func_00165AA8(EmyMain *self)
         func_0016A6B4(targetPos);
         func_00165280(self, selfPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
-                     sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                     sys->m_scene.m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
         if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 8.0) {
             return 1;
         }
@@ -347,7 +347,7 @@ extern "C" int func_00165D7C(EmyMain *self)
         func_00165280(self, selfPos);
         func_0016A6B4(targetPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
-                     sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                     sys->m_scene.m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
         if (ABS_F(wrap_angle(diff)) > 0.0) {
             return 1;
         }
@@ -446,7 +446,7 @@ extern "C" void func_0016621C(EmyMain *self)
     if (sp2 != 0xFFFF) {
         gamLoadChara(&D_007812C0, sp2, sp4, sp0, 0, -1, 1);
     } else {
-        func_001CC250(&D_007812C0, -1, (unsigned int)sp4, sp0, 0, 0);
+        gamMakeObject(&D_007812C0, -1, (unsigned int)sp4, sp0, 0, 0);
     }
     emyHoldItem(self->m_id, (unsigned int)sp4);
 }
@@ -708,7 +708,7 @@ extern "C" void *func_001669A4(EmyMain *self)
 {
     unsigned short idx;
 
-    func_001DC48C((GamUnqMan *)D_007812C0.m_unq, func_001CBEDC(&D_007812C0, self->m_id), 0x20, &idx);
+    func_001DC48C((GamUnqMan *)D_007812C0.m_unq, gamGetUid(&D_007812C0, self->m_id), 0x20, &idx);
     return &D_002F18B8[idx];
 }
 

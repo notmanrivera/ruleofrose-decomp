@@ -440,7 +440,7 @@ extern "C" void func_00217260(EventTestTask *self)
     }
     case 6: {
         int pcFlg = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->checkFlg(0x400) : 0;
-        int dogFlg = func_001D1720(&D_007812C0, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0x400);
+        int dogFlg = gamCheckObjFlag(&D_007812C0, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0x400);
         int *sp40;
         gamQuery(&D_007812C0, 0x15, &sp40);
         func_00217DA4(self, 5, 0x11);
@@ -460,9 +460,9 @@ extern "C" void func_00217260(EventTestTask *self)
                 break;
             case 1:
                 if (dogFlg != 0) {
-                    func_001D1410(&D_007812C0, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0x400);
+                    gamClearObjFlag(&D_007812C0, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0x400);
                 } else {
-                    func_001D10D0(&D_007812C0, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0x400);
+                    gamSetObjFlag(&D_007812C0, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0x400);
                 }
                 break;
             case 2:

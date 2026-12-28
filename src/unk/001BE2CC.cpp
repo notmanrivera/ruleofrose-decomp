@@ -40,7 +40,7 @@ extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 extern "C" void rxGsVSync(int);
 extern "C" int func_001BE084(MnuSelectLanguage *);
 extern "C" void func_001BDC54(MnuSelectLanguage *);
-extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
+extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
 extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
 extern char D_006E9640[];
 extern "C" int func_001D2B10(GamMan *, int);

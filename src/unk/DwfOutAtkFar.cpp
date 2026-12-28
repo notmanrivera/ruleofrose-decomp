@@ -16,7 +16,7 @@ extern "C" void func_00160998(DwfOutAtkFar *, int *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, obj->m_id);
+    int r = gamIsMotionDone(world, obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }
@@ -75,7 +75,7 @@ int DwfOutAtkFar::exec()
         if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             int val;
             func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
-            func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
+            gamClearObjFlag(&D_007812C0, (unsigned int)val, 0x04000000);
             self->m_owner->setThinkEnable(1);
             s = 0xA00;
             func_001DA740((ACHRstat *)self->m_objStat, 0x66, &s);
@@ -163,7 +163,7 @@ void DwfOutStared::enter()
 }
 
 extern const int D_002F1070[];
-static inline int stIsA2E(int oid) { return func_001CBEDC(&D_007812C0, oid) == 0xA2E; }
+static inline int stIsA2E(int oid) { return gamGetUid(&D_007812C0, oid) == 0xA2E; }
 extern "C" int func_00144244(void);
 extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 {
@@ -285,10 +285,10 @@ extern "C" void func_00160D94(DwfOutWin *self)
 static inline void DwfWinClearFlags(DwfOutWin *self)
 {
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
 }
 
 extern "C" void func_00160E44(DwfOutWin *self)
@@ -330,7 +330,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
             int taskId = ((ACHRstat *)self->m_objStat)->m_actionTaskID;
             if (func_001E7D7C(&D_007A3D80, taskId) == 0) {
             func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
-            func_001D1410(&D_007812C0, (unsigned int)val, 0x04000000);
+            gamClearObjFlag(&D_007812C0, (unsigned int)val, 0x04000000);
             s = 0xA00;
             func_001DA740((ACHRstat *)self->m_objStat, 0x66, &s);
             val = 0;

@@ -123,7 +123,7 @@ extern "C" void mtnMoveInit(TskMtnMove *self, int arg1, int arg2, int arg3, int 
     unsigned int oid = self->m_oid;
     if (((oid >> 28) & 3) == 1) {
         self->m_obj = D_007812C0.getACHRstat(oid);
-        self->m_actor = (DogActor *)func_001CBDB8(&D_007812C0, self->m_oid);
+        self->m_actor = (DogActor *)gamGetActor(&D_007812C0, self->m_oid);
     } else {
         self->m_obj = 0;
         self->m_actor = 0;
@@ -209,7 +209,7 @@ extern "C" int mtnMoveTravel(TskMtnMove *self)
         goto ret0;
     }
 
-    self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
+    self->m_chrID = gamGetChrID(&D_007812C0, self->m_oid);
     if (self->m_chrID == -1) {
         return 1;
     }
@@ -243,7 +243,7 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
     if (time < 0.001f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
         self->m_unk6C = self->m_actor->getCurRotY();
     } else if (time < self->m_unk74 && !(self->m_flags & 1)) {
-        self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
+        self->m_chrID = gamGetChrID(&D_007812C0, self->m_oid);
         if (self->m_chrID != -1) {
             if (D_006E9840.getActorAuxMove(self->m_chrID, time, time + self->m_unk7C * 2.0f, *(DogVector *)&self->m_vec40, &sp0, (DogVector *)&self->m_vec30) != 0) {
                 self->m_vec40.f[1] = 0.0f;
@@ -310,7 +310,7 @@ extern "C" void mtnMove2Init(TskMtnMove2 *self, int arg1, int arg2, int arg3, in
 
     if (((arg5 >> 28) & 3) == 1) {
         self->m_obj = D_007812C0.getACHRstat(arg5);
-        self->m_actor = (DogActor *)func_001CBDB8(&D_007812C0, self->m_oid);
+        self->m_actor = (DogActor *)gamGetActor(&D_007812C0, self->m_oid);
     } else {
         self->m_obj = 0;
         self->m_actor = 0;
@@ -403,7 +403,7 @@ extern "C" int mtnMove2Travel(TskMtnMove2 *self)
             self->m_actor->moveBy(zero, self->m_unk30.m_y, turn);
         }
     } else if (time < self->m_unk64) {
-        self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
+        self->m_chrID = gamGetChrID(&D_007812C0, self->m_oid);
         if (self->m_chrID == -1) {
             return 1;
         }
@@ -456,7 +456,7 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
     if (time < 0.0f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
         self->m_unk5C = self->m_actor->getCurRotY();
     } else if (time < self->m_unk64 && !(self->m_flags & 1)) {
-        self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
+        self->m_chrID = gamGetChrID(&D_007812C0, self->m_oid);
         if (self->m_chrID != -1) {
             if (self->m_actor->getAuxMove(time, time + self->m_unk6C * 2.0f, self->m_unk40, &sp30, &self->m_unk30) != 0) {
                 func_001D890C((ObjStat *)self->m_obj, self->m_vec70.f);

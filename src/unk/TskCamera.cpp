@@ -115,22 +115,22 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
     unsigned int oid1 = param->m_oid1;
     int flag = param->m_flag;
 
-    func_001D05F4(&D_007812C0, oid0, v3);
-    func_001D05F4(&D_007812C0, oid1, v4);
+    gamGetPos(&D_007812C0, oid0, v3);
+    gamGetPos(&D_007812C0, oid1, v4);
     sceVu0SubVector(v0, v4, v3);
-    func_001D06B8(&D_007812C0, oid0, v7);
+    gamGetRot(&D_007812C0, oid0, v7);
     v7[1] = atan2f(v0[0], v0[2]);
-    func_001CFE78(&D_007812C0, oid0, v7);
+    gamSetRot(&D_007812C0, oid0, v7);
     if (flag != 0) {
-        func_001D06B8(&D_007812C0, oid1, v7);
+        gamGetRot(&D_007812C0, oid1, v7);
         v7[1] = atan2f(v0[0], v0[2]) + 3.1415918f;
-        func_001CFE78(&D_007812C0, oid1, v7);
+        gamSetRot(&D_007812C0, oid1, v7);
     }
     memset(v7, 0, sizeof(v7));
     v7[0] = -0.2f;
     gamSetCameraMode(&D_007812C0, 1, 0, 0);
-    func_001D05F4(&D_007812C0, oid0, v5);
-    func_001D06B8(&D_007812C0, oid0, v6);
+    gamGetPos(&D_007812C0, oid0, v5);
+    gamGetRot(&D_007812C0, oid0, v6);
 
     sceVu0FVECTOR v8 = { 30.0f, 0.0f, 0.0f, 1.0f };
     float rotY = v6[1];
@@ -138,7 +138,7 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
     v3[1] = v8[1] + v5[1];
     v3[2] = (-sinf(rotY) * v8[0]) + (cosf(rotY) * v8[2]) + v5[2];
 
-    func_001D05F4(&D_007812C0, oid1, v4);
+    gamGetPos(&D_007812C0, oid1, v4);
     v3[1] -= 160.0f;
     v4[1] -= 160.0f;
     sceVu0SubVector(v0, v3, v4);

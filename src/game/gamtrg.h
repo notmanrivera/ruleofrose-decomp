@@ -180,7 +180,7 @@ public:
     int m_attachID;                 // +0x254: get_attach_id, set_attach_id
     ROR_PC_TAIL(m_pcTail, 0x28)     // PC: ACHRstat/FCHRstat start at +0x280 (target.h)
 
-    // Vtable pointer at +0x258: GamMan's func_001CC7C8 deletes one through
+    // Vtable pointer at +0x258: GamMan's gamDeleteFchr deletes one through
     // it (slot 1, the destructor at 0x001D88C8). Two slots. Tail-padded to 0x280.
     ObjStat() {}
     ObjStat(int theStat, int theOID, int theChrID, unsigned short theUID, int thePoolMax) asm("func_001D87F4");
@@ -268,7 +268,7 @@ public:
     int m_actionTaskID;                 // +0x3E0: task ID of TskAttack, TskDamage or TskMoveSecta; cleared in func_001DA07C / 1DA1B4
     int m_unk3E4;                       // +0x3E4: task ID cleared in func_001D9E9C
     int m_unk3E8;                       // +0x3E8: task ID cleared in func_001D9E9C
-    int m_damageFlg[4];                 // +0x3EC..+0x3FB: flag words; a flag is word (f >> 24), bits (f & 0xFFFFFF): hasDamageFlag, func_001D1838 sets them, TskDamage too
+    int m_damageFlg[4];                 // +0x3EC..+0x3FB: flag words; a flag is word (f >> 24), bits (f & 0xFFFFFF): hasDamageFlag, gamSetDamageFlag sets them, TskDamage too
     float m_offsetRot;                  // +0x3FC: get_a_offset_rot
     GamUnqCommon *m_unqInfo;            // +0x400: get_o_name_jpn..get_o_node_name
     ACHRUnqStat *m_unqStat;             // +0x404: get_a_max_lp..get_a_neck_rot_range

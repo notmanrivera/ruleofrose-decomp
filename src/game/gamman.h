@@ -193,7 +193,7 @@ public:
     int *m_unk1F240;                                // +0x1F240: 0x169 ints: gamRemoveForGood, gamIsRemovedForGood, gamForgetRemovedOfArea
     int m_unk1F244;                                 // +0x1F244
     FCHRstat *m_unk1F248;                           // +0x1F248: backing storage for m_unk1F24C's slots
-    int m_unk1F24C[0x180];                          // +0x1F24C: func_001CC004 fills it with one value
+    int m_unk1F24C[0x180];                          // +0x1F24C: gamFreePlaced fills it with one value
     unsigned char m_pad1F84C[0x34];
     GamPool<GamElem1F880, 0x80> m_unk1F880;         // +0x1F880: ctor; gamLoadArea
     GamPool<GamPair, 0x80> m_unk202C0;              // +0x202C0: ctor; gamResetWorld (8-byte elements, layout unknown)
@@ -337,7 +337,7 @@ public:
     int hasFCHR(unsigned int);
     ACHRstat *getACHRstat(unsigned int);
     ObjStat *getObjStat(unsigned int);
-    int func_001D1A48() asm("func_001D1A48");
+    int gamIsMenuOpen() asm("gamIsMenuOpen");
 
     // Original inline methods (bodies written from their linkonce copies;
     // only those decompiled code needs so far).
@@ -404,16 +404,16 @@ extern EmyManager D_007B2140;
 extern "C" int gamGetPlaceNo(GamMan *theGamMan);    // 0-2 or -1: which sound-id column is in use
 
 // game/gamman.cpp: the state bits (ObjStat m_flg) of the object with id
-// `oid`. func_001D10D0 and func_001D1410 change them (callers use the two as
+// `oid`. gamSetObjFlag and gamClearObjFlag change them (callers use the two as
 // a pair on the same bits) and return the lookup's result, 0 when no object
-// has that id; func_001D1720 returns whether any of `flags` is set.
-extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags);
-extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags);
-extern "C" int func_001D1720(GamMan *self, unsigned int oid, int flags);
+// has that id; gamCheckObjFlag returns whether any of `flags` is set.
+extern "C" int gamSetObjFlag(GamMan *self, unsigned int oid, int flags);
+extern "C" int gamClearObjFlag(GamMan *self, unsigned int oid, int flags);
+extern "C" int gamCheckObjFlag(GamMan *self, unsigned int oid, int flags);
 extern "C" void gamShowHeld(GamMan *self, unsigned int theOID);  // shows an object's actors
 extern "C" void gamFindGrabbers(GamMan *self);
 extern "C" void gamDropArea(GamMan *self, int, int);
-extern "C" void func_001CCC30(GamMan *self, int oid);
+extern "C" void gamRemoveObject(GamMan *self, int oid);
 
 // gamman.cpp functions that take the GamMan as their first argument. Many of
 // them were written with an int for it; callers outside gamman.cpp use these
@@ -432,25 +432,25 @@ extern "C" int gamChangeModel(GamMan *self, int, int, int, int);
 extern "C" int gamReplaceModel(GamMan *self, unsigned short, int);
 extern "C" void gamStartGlint(GamMan *self, int, int, int);
 extern "C" void gamStartGlintAt(GamMan *self, void *, int, float *);
-extern "C" int func_001CBDB8(GamMan *self, int);
-extern "C" int func_001CBE38(GamMan *self, unsigned int oid);
-extern "C" int func_001CBF4C(GamMan *self, unsigned int oid);
+extern "C" int gamGetActor(GamMan *self, int);
+extern "C" int gamGetChrID(GamMan *self, unsigned int oid);
+extern "C" int gamGetSectorId(GamMan *self, unsigned int oid);
 extern "C" void gamPrepareArea(GamMan *self);
-extern "C" float func_001CFB48(GamMan *self, unsigned int oid, unsigned int other);
-extern "C" int func_001CFBE4(GamMan *self, unsigned int oid, float *pos);
-extern "C" void func_001CFE78(GamMan *self, unsigned int oid, float *rotation);
-extern "C" void func_001CFDA4(GamMan *self, unsigned int oid, int);
-extern "C" void func_001CFE1C(GamMan *self, unsigned int oid);
-extern "C" void func_001D024C(GamMan *self, unsigned int oid, float angle);
-extern "C" int func_001D046C(GamMan *self, unsigned int oid);
-extern "C" int func_001D05F4(GamMan *self, unsigned int oid, float *out);
-extern "C" int func_001D06B8(GamMan *self, unsigned int oid, float *out);
-extern "C" int func_001D0758(GamMan *self, unsigned int oid, float *);
-extern "C" void func_001D080C(GamMan *self, unsigned int oid, int);
-extern "C" int func_001D17C8(GamMan *self, unsigned int oid, unsigned int);
-extern "C" int func_001D1958(GamMan *self, unsigned int oid);
-extern "C" int func_001D19A8(GamMan *self, unsigned int oid);
-extern "C" int func_001D19F8(GamMan *self, unsigned int oid);
+extern "C" float gamGetDistanceXZ(GamMan *self, unsigned int oid, unsigned int other);
+extern "C" int gamSetPos(GamMan *self, unsigned int oid, float *pos);
+extern "C" void gamSetRot(GamMan *self, unsigned int oid, float *rotation);
+extern "C" void gamSetSector(GamMan *self, unsigned int oid, int);
+extern "C" void gamUpdateSector(GamMan *self, unsigned int oid);
+extern "C" void gamSetRotY(GamMan *self, unsigned int oid, float angle);
+extern "C" int gamExists(GamMan *self, unsigned int oid);
+extern "C" int gamGetPos(GamMan *self, unsigned int oid, float *out);
+extern "C" int gamGetRot(GamMan *self, unsigned int oid, float *out);
+extern "C" int gamGetCurRotY(GamMan *self, unsigned int oid, float *);
+extern "C" void gamSetEdgeCollision(GamMan *self, unsigned int oid, int);
+extern "C" int gamCheckDamageFlag(GamMan *self, unsigned int oid, unsigned int);
+extern "C" int gamIsMoveDone(GamMan *self, unsigned int oid);
+extern "C" int gamIsMotionDone(GamMan *self, unsigned int oid);
+extern "C" int gamIsTurnDone(GamMan *self, unsigned int oid);
 
 // gamman.cpp functions that already took a GamMan *, declared once here for
 // the files that had their own declarations.
@@ -461,7 +461,7 @@ extern "C" unsigned int gamLoadCharaByName(GamMan *self, unsigned short theCode,
 extern "C" void gamLoadPcMotion(GamMan *self, int);
 extern "C" void func_001CA0D4(GamMan *self, int, int);     // empty in the game
 extern "C" void gamLoadMap(GamMan *self, const char *theName, int, int);
-extern "C" void func_001CC560(GamMan *self, unsigned short, int, int, int, int, int, int, float, int, int, const float *, int);
+extern "C" void gamMakeEnemyGroup(GamMan *self, unsigned short, int, int, int, int, int, int, float, int, int, const float *, int);
 extern "C" void func_001CD7C0(GamMan *self, int);          // empty in the game
 extern "C" void gamSetPcStat(GamMan *self, int kind, void *data);
 extern "C" void gamGetPcStat(GamMan *self, int kind, void *data);
@@ -471,7 +471,7 @@ extern "C" void gamQuery(GamMan *self, int, void *);
 extern "C" void gamResume(GamMan *self, int);
 extern "C" int gamIsMenuAllowed(GamMan *self);
 extern "C" int gamCanOpenMap(GamMan *self);
-extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid);
+extern "C" unsigned short gamGetUid(GamMan *self, unsigned int oid);
 extern "C" void gamManUpdate(GamMan *self);
 extern "C" void gamControlOff(GamMan *self, unsigned int flags);
 // Sets m_sysFlg2 bit 4, calls gamControlOff(2), then by theEvent calls
@@ -501,7 +501,7 @@ extern "C" int gamAddItem(GamMan *self, int theItemUid, int theFlag);
 // (0xA3E or 0xA43), or 0; *theCount, when given, gets how many slots match.
 extern "C" int gamFindBullets(GamMan *self, int *theCount);
 
-extern "C" void func_001D0EFC(GamMan *self, ACHRstat *theActor, float theDist, int theMode);
+extern "C" void gamStartCollisionGrow(GamMan *self, ACHRstat *theActor, float theDist, int theMode);
 
 // func_001D84A8 / func_001D84B0 (game/gamstat.cpp) return 1 / 0 and ignore the GamMan they are given
 extern "C" int func_001D84A8(GamMan *self);

@@ -59,7 +59,7 @@ static inline unsigned int NorInRange(int n, int lo, int hi)
 
 static inline int NorAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, (unsigned int)obj->m_id);
+    int r = gamIsMotionDone(world, (unsigned int)obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }
@@ -145,12 +145,12 @@ void NorOutAttack::exit()
     NorOutAttack *self = this;
     func_00166AD0(this);
     D_007B205C->m_unk650 = 0;
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
 }
 
 extern "C" void func_001517E0(NorOutAttack *self)
@@ -240,11 +240,11 @@ extern "C" int norSlashStep(NorOutAttack *self)
                 self->m_owner->m_moveTask->stop();
                 arrived = self->m_moveResult;
                 if (arrived == 1) {
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x20000000);
-                    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+                    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x20000000);
+                    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                     func_001694CC(self, 0x54);
                     func_001694CC(self, 0x62);
                     emyPlayMotion(self, 0x2B, 0);
@@ -260,10 +260,10 @@ extern "C" int norSlashStep(NorOutAttack *self)
             inRange1 = (float)NorInRange(frame, 15, 55);
             if (inRange1 != 0.0f) {
                 self->m_owner->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             } else {
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             inRange2 = (float)NorInRange(self->m_unk48, 20, 50);
             if (inRange2 != 0.0f) {
@@ -291,11 +291,11 @@ extern "C" int norSlashStep(NorOutAttack *self)
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
             }
             break;
         default:
@@ -323,7 +323,7 @@ extern "C" int func_00151D4C(NorOutAttack *self, unsigned int target)
     float mat[4][4];
 
     const char *name1 = "Bip01 Spine1";
-    int idx1 = func_001CBE38(&D_007812C0, target);
+    int idx1 = gamGetChrID(&D_007812C0, target);
     DogActor *targetActor = D_006FBD80.getActor(idx1);
     targetActor->vfunc17(mat, targetActor->getNodeIndexByName(name1));
     float *p2 = pos2;
@@ -332,7 +332,7 @@ extern "C" int func_00151D4C(NorOutAttack *self, unsigned int target)
     pos1[2] = mat[3][2];
 
     const char *name2 = "p_hit";
-    int idx2 = func_001CBE38(&D_007812C0, (unsigned int)self->m_id);
+    int idx2 = gamGetChrID(&D_007812C0, (unsigned int)self->m_id);
     DogActor *selfActor = D_006FBD80.getActor(idx2);
     selfActor->vfunc17(mat, selfActor->getNodeIndexByName(name2));
     p2[0] = mat[3][0];
@@ -347,7 +347,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
     float pos[4];
 
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     switch (self->m_step) {
     case 0:
         if (self->m_unk28 != 0) {
@@ -370,7 +370,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
     case 2:
         if (--self->m_unk78 <= 0) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
             self->m_owner->m_flag400Timer = 6;
@@ -418,10 +418,10 @@ extern "C" int norWalkToBite(NorOutAttack *self)
             self->m_unk48 = (int)frame1;
             if (frame1 >= 0xFU) {
                 owner1->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             } else {
                 owner1->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             inRange = (float)NorInRange(self->m_unk48, 19, 25);
             if (inRange != 0.0f) {
@@ -455,14 +455,14 @@ extern "C" int norWalkToBite(NorOutAttack *self)
             self->m_unk48 = (int)frame3;
             if (frame3 < 0x1EU) {
                 owner3->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             } else {
                 owner3->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             if (NorAnimDone(&D_007812C0, self)) {
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 self->m_unk48 = 0;
                 func_001517E0(self);
             }
@@ -529,9 +529,9 @@ extern "C" int func_00152544(NorOutAttack *self)
                     } else {
                         func_001694CC(self, 0x54);
                         func_001694CC(self, 0x61);
-                        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+                        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                         emyPlayMotion(self, 0x21, 0);
                         self->m_unk48 = 0;
                         self->m_step = (int)arrived_2;
@@ -576,10 +576,10 @@ extern "C" void norGrab(NorOutAttack *self)
     self->m_unk48++;
     if ((unsigned int)self->m_unk48 >= 11U) {
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     } else {
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     }
 
     if (NorAnimDone(&D_007812C0, self) == 0) {
@@ -602,11 +602,11 @@ extern "C" void norGrab(NorOutAttack *self)
         {
             int anim;
             self->m_owner->setThinkEnable(0);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-            self->m_unk74 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
-            func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+            self->m_unk74 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+            gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid);
             int side = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
             self->m_unk50 = side;
             ((NorMain *)self->m_owner)->m_unk24C = side;
@@ -631,12 +631,12 @@ extern "C" void norGrab(NorOutAttack *self)
             self->m_step = 2;
         }
     } else {
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         func_001517E0(self);
     }
 }
@@ -697,10 +697,10 @@ extern "C" void func_00152CFC(NorOutAttack *self)
 extern "C" void func_00152DA4(NorOutAttack *self)
 {
     if (NorAnimDone(&D_007812C0, self)) {
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         func_001517E0(self);
     }
 }
@@ -785,14 +785,14 @@ int NorOutBitten::exec()
             if (norTickHoldTimer((NorMain *)self->m_owner) == 0) {
                 self->stopVoice();
                 self->m_owner->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 emyPlayMotion(self, 0x18, 0);
                 self->m_unk3C = 0;
                 self->m_unk38 = 0;
                 func_001694CC(self, 0x56);
                 func_001694CC(self, 0x63);
                 self->m_owner->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 self->m_step = 1;
             }
             goto done;
@@ -801,10 +801,10 @@ int NorOutBitten::exec()
             self->m_unk3C = frame;
             if (frame < 0x30) {
                 self->m_owner->setThinkEnable(0);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             } else {
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             inRange = (float)NorInRange(self->m_unk3C, 0x1D, 0x2B);
             if ((inRange != 0.0f) && (self->m_unk40 == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
@@ -822,7 +822,7 @@ int NorOutBitten::exec()
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             goto done;
         default:
@@ -956,7 +956,7 @@ walk_after:
             break;
 
         case 4:
-            animDone = func_001D19A8(&D_007812C0, (unsigned int)self->m_id);
+            animDone = gamIsMotionDone(&D_007812C0, (unsigned int)self->m_id);
             if (animDone != 0) {
                 tries = animDone != 0;
                 self->m_owner->m_actionDone = 1;
@@ -1059,7 +1059,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
         case 0:
             self->m_unk38++;
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             if ((float)NorInRange(self->m_unk38, 17, 38) != 0.0f) {
                 if ((self->m_unk3C == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
                     register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
@@ -1088,11 +1088,11 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
         case 2:
             self->m_unk38++;
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;
                 self->m_owner->setThinkEnable(1);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
             break;
     }
@@ -1116,7 +1116,7 @@ int NorOutCoax::exec()
 {
     NorOutCoax *self = this;
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     if (func_001513EC((NorMain *)self->m_owner) == 0 && self->m_step != 2) {
         emyPlayMotion(self, 0x14, 0);
         self->m_step = 2;
@@ -1138,7 +1138,7 @@ int NorOutCoax::exec()
     case 2:
         if (NorAnimDone(&D_007812C0, self)) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
             return 8;
         }

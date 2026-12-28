@@ -88,7 +88,7 @@ extern "C" int func_001F5D90(int arg0, const char *arg1, int arg2, int arg3, flo
     int temp_v0;
     int temp_v0_2;
 
-    temp_v0 = func_001CBE38(&D_007812C0, (unsigned int)arg0);
+    temp_v0 = gamGetChrID(&D_007812C0, (unsigned int)arg0);
     if (temp_v0 != -1) {
         temp_v0_2 = D_006FE6A0[temp_v0].getMotionIDByName(arg1);
         func_001F5E48(arg0, (temp_v0_2 >= 0) ? temp_v0_2 : 0, arg2, arg3, fparg0, fparg1);
@@ -98,7 +98,7 @@ extern "C" int func_001F5D90(int arg0, const char *arg1, int arg2, int arg3, flo
 
 extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1)
 {
-    int no = func_001CBE38(&D_007812C0, (unsigned int)arg0);
+    int no = gamGetChrID(&D_007812C0, (unsigned int)arg0);
     if (((arg0 >> 0x1C) & 3) == 1) {
         ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
         int *p = &obj->m_mtnTaskID;
@@ -163,7 +163,7 @@ extern "C" void func_001F616C(unsigned int arg0, float fparg0)
 
 extern "C" void func_001F61EC(unsigned int arg0)
 {
-    if (func_001D046C(&D_007812C0, arg0) != 0 && ((arg0 >> 0x1C) & 3) == 1) {
+    if (gamExists(&D_007812C0, arg0) != 0 && ((arg0 >> 0x1C) & 3) == 1) {
         ACHRstat *obj = D_007812C0.getACHRstat(arg0);
         int *p = &obj->m_mtnTaskID;
         if (func_001E7D7C(&D_007A3D80, *p) != 0) {
@@ -175,7 +175,7 @@ extern "C" void func_001F61EC(unsigned int arg0)
 
 extern "C" void func_001F627C(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float unused, const char *arg4)
 {
-    chrPlayMotion(func_001CBE38(&D_007812C0, arg0), arg1, arg2, arg3, arg0, fparg0, arg4);
+    chrPlayMotion(gamGetChrID(&D_007812C0, arg0), arg1, arg2, arg3, arg0, fparg0, arg4);
 }
 
 extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned int arg4, float fparg0, const char *arg5)
@@ -244,13 +244,13 @@ extern "C" unsigned int func_001F6578(unsigned short arg0, float *thePos, float 
         ret = gamLoadCharaByName(&D_007812C0, sp0, sp4, 5, 0, 0xFFFF, 0, -1);
     } else {
         ret = 0;
-        func_001CC250(&D_007812C0, -1, 0, arg0, 0, 0);
+        gamMakeObject(&D_007812C0, -1, 0, arg0, 0, 0);
     }
     if (thePos != 0) {
-        func_001CFBE4(&D_007812C0, ret, thePos);
+        gamSetPos(&D_007812C0, ret, thePos);
     }
     if (theRot != 0) {
-        func_001CFE78(&D_007812C0, ret, theRot);
+        gamSetRot(&D_007812C0, ret, theRot);
     }
     return ret;
 }
@@ -282,12 +282,12 @@ extern "C" int func_001F6694(unsigned short arg0, int arg1, float *thePos, float
         break;
     }
     int r = gamMakeOid(&D_007812C0, type, arg1, -1);
-    func_001CC250(&D_007812C0, model, r, (unsigned short)arg1, 0, 0);
+    gamMakeObject(&D_007812C0, model, r, (unsigned short)arg1, 0, 0);
     if (thePos != 0) {
-        func_001CFBE4(&D_007812C0, r, thePos);
+        gamSetPos(&D_007812C0, r, thePos);
     }
     if (theRot != 0) {
-        func_001CFE78(&D_007812C0, r, theRot);
+        gamSetRot(&D_007812C0, r, theRot);
     }
     return r;
 }
@@ -295,12 +295,12 @@ extern "C" int func_001F6694(unsigned short arg0, int arg1, float *thePos, float
 extern "C" int func_001F67A0(float *thePos, float *theRot, short arg2, float fparg0)
 {
     int r = gamMakeOid(&D_007812C0, 2, 6, -1);
-    func_001CC250(&D_007812C0, -1, r, 0xFFFF, 0, 0);
+    gamMakeObject(&D_007812C0, -1, r, 0xFFFF, 0, 0);
     if (thePos != 0) {
-        func_001CFBE4(&D_007812C0, r, thePos);
+        gamSetPos(&D_007812C0, r, thePos);
     }
     if (theRot != 0) {
-        func_001CFE78(&D_007812C0, r, theRot);
+        gamSetRot(&D_007812C0, r, theRot);
     }
     func_001D1D5C(&D_007812C0, r, 0x32, &arg2);
     func_001D1D5C(&D_007812C0, r, 0x33, &fparg0);
@@ -326,7 +326,7 @@ extern "C" void func_001F68BC(unsigned int arg0, unsigned int arg1)
     float pos2[4] __attribute__((aligned(16)));
     float pos3[4] __attribute__((aligned(16)));
 
-    if (func_001D046C(&D_007812C0, arg1) == 0) {
+    if (gamExists(&D_007812C0, arg1) == 0) {
         return;
     }
     if (D_002D8F68 > 0) {
@@ -338,7 +338,7 @@ extern "C" void func_001F68BC(unsigned int arg0, unsigned int arg1)
         }
     }
     ACHRstat *obj = D_007812C0.getACHRstat(arg1);
-    func_001D05F4(&D_007812C0, arg0, pos0);
+    gamGetPos(&D_007812C0, arg0, pos0);
     func_001D890C(obj, pos1);
     float ang = func_00217F10(pos1[0] - pos0[0], pos1[2] - pos0[2]);
     dir[0] = sinf(ang);

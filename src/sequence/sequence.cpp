@@ -642,7 +642,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
         break;
     case 0x15:
     {
-        DogActor *actor = (DogActor *)func_001CBDB8(&D_007812C0, arg1);
+        DogActor *actor = (DogActor *)gamGetActor(&D_007812C0, arg1);
         switch ((unsigned int)arg2) {
         case 0:
             actor->startBlink();
@@ -664,7 +664,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
     case 0x26:
         param.m_kind = 0x15;
         param.m_delay = 0;
-        param.u.m_26.m_actor = func_001CBDB8(&D_007812C0, ((int *)arg2)[0]);
+        param.u.m_26.m_actor = gamGetActor(&D_007812C0, ((int *)arg2)[0]);
         param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)arg2 + 1);
         gamAddObjectEffect(&D_007812C0, (void *)arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
         break;

@@ -1,7 +1,7 @@
 #ifndef GAME_GAMSCRIPTBLOCK_H
 #define GAME_GAMSCRIPTBLOCK_H
 
-// Block registered in GamMan's script table by func_001CBDFC.
+// Block registered in GamMan's script table by gamSetScriptBlock.
 struct GamScriptBlock {
     unsigned char m_unk00;
     unsigned char m_unk01;

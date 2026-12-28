@@ -278,7 +278,7 @@ void BdlOutWalk::enter()
 
 static inline int checkHit(BdlOutWalk *self)
 {
-    int r = func_001D19A8(&D_007812C0, self->m_id);
+    int r = gamIsMotionDone(&D_007812C0, self->m_id);
     if (r) {
         self->m_owner->m_actionDone = 1;
     }

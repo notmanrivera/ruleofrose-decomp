@@ -361,7 +361,7 @@ extern "C" int func_0011CC14(MagLifePC *self, int theA)
     setSysWork(offsetof(GamSysWork, m_evtArg) / sizeof(int), v);
     setSysWork(offsetof(GamSysWork, m_evtOid) / sizeof(int), theA);
     func_001D4540(g);
-    func_001CCC30(g, theA);
+    gamRemoveObject(g, theA);
     return 0;
 }
 
@@ -431,7 +431,7 @@ static inline int getNodeIndexByName_ce5c(DogActor *self, const char *p)
 
 extern "C" float func_0011CE5C(MagLifePC *self, DogVector *theOut, int theId, int theFlag)
 {
-    int id = (short)func_001CBE38(&D_007812C0, theId);
+    int id = (short)gamGetChrID(&D_007812C0, theId);
     if (id < 0 || id >= 0x80) {
         return 0.0f;
     }
@@ -610,7 +610,7 @@ extern "C" int func_0011D3D0(MagLifePC *self, int theId, float theDist)
     int idx;
     if (kind == 6) {
         idx = 8;
-        int id = (short)func_001CBE38(&D_007812C0, theId);
+        int id = (short)gamGetChrID(&D_007812C0, theId);
         if (id >= 0) {
             if (!self->m_scene) ror_assert(D_002EA208, 0x3A9, D_002EA280);
             DogActor *actor = &self->m_scene->m_actor[id];

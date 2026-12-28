@@ -686,7 +686,7 @@ extern "C" int func_0015B5EC(ObjStat *obj)
     end = list.end();
     for (; it != end; it++) {
         int oid = (*it)->m_oid;
-        if (oid == 0 || func_001D1720(&D_007812C0, oid, 1)) {
+        if (oid == 0 || gamCheckObjFlag(&D_007812C0, oid, 1)) {
             continue;
         }
         if (func_001637CC(&D_007B2140, oid) != 0) {
@@ -840,7 +840,7 @@ void PigOutTackle::enter()
 
 static inline int PigAnimDone(EmyOut *self)
 {
-    int ret = func_001D19A8(&D_007812C0, self->m_id);
+    int ret = gamIsMotionDone(&D_007812C0, self->m_id);
     if (ret != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -890,10 +890,10 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                 self->m_timer = 0x2A;
             }
             GamMan *game = &D_007812C0;
-            func_001D1410(game, self->m_id, 0x40);
-            func_001D10D0(game, self->m_id, 0x10000000);
-            func_001D10D0(game, self->m_id, 0x400);
-            func_001D10D0(game, self->m_id, 0x04000000);
+            gamClearObjFlag(game, self->m_id, 0x40);
+            gamSetObjFlag(game, self->m_id, 0x10000000);
+            gamSetObjFlag(game, self->m_id, 0x400);
+            gamSetObjFlag(game, self->m_id, 0x04000000);
             self->m_step = 2;
         }
         break;
@@ -901,10 +901,10 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
     case 2: {
         if (--self->m_timer == 0) {
             GamMan *game = &D_007812C0;
-            func_001D10D0(game, self->m_id, 0x40);
-            func_001D1410(game, self->m_id, 0x10000000);
-            func_001D1410(game, self->m_id, 0x400);
-            func_001D1410(game, self->m_id, 0x04000000);
+            gamSetObjFlag(game, self->m_id, 0x40);
+            gamClearObjFlag(game, self->m_id, 0x10000000);
+            gamClearObjFlag(game, self->m_id, 0x400);
+            gamClearObjFlag(game, self->m_id, 0x04000000);
             emyPlayMotion(self, 0x4E, 0);
             self->m_step = 3;
         } else {

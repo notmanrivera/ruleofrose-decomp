@@ -88,7 +88,7 @@ int func_0017D298(SctLayer *, SctPathReq *);
 int func_0017DED0(SctLayer *, int, float *, float);
 int gamGetPlayTime(GamMan *);
 void gamClearItems(GamMan *);
-void func_001CC044(GamMan *, int, unsigned int, int, unsigned short, void *);
+void gamMakePlacedObject(GamMan *, int, unsigned int, int, unsigned short, void *);
 void gamDropPlacedObjects(GamMan *, int);
 ObjStat *func_001D2D00(GamMan *, unsigned int);
 float func_001D4A3C(GamMan *, unsigned int, int);

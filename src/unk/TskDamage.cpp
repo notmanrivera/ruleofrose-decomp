@@ -101,7 +101,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
     float pos[4];
     rot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(self->m_chrID));
     part = 0;
-    func_001D05F4(&D_007812C0, (unsigned int)theArg1, from);
+    gamGetPos(&D_007812C0, (unsigned int)theArg1, from);
     func_001D890C(self->m_obj, pos);
     float ang = atan2f(pos[0] - from[0], pos[2] - from[2]);
     if (ABS(wrapPi(rot[1] - ang)) < 3.14159265358979323846 / 2) {
@@ -470,7 +470,7 @@ extern "C" void func_001FAC60(unsigned int arg0, unsigned int arg1, int arg2, vo
             arg0 = 3;
             break;
         case 2:
-            func_001DC48C((GamUnqMan *)D_007812C0.m_unq, func_001CBEDC(&D_007812C0, arg5), 0x72, &val);
+            func_001DC48C((GamUnqMan *)D_007812C0.m_unq, gamGetUid(&D_007812C0, arg5), 0x72, &val);
             arg0 = 0;
             switch ((unsigned short)val) {
             case 3:
@@ -525,7 +525,7 @@ extern "C" void func_001FAC60(unsigned int arg0, unsigned int arg1, int arg2, vo
     case 8:
     case 9:
     case 10:
-        func_001D05F4(&D_007812C0, arg5, pos);
+        gamGetPos(&D_007812C0, arg5, pos);
         sp20[0] = arg2;
         sp20[1] = arg4;
         func_001FA5BC((int)arg5, (void *)arg1, sp20, arg6);
@@ -577,10 +577,10 @@ extern "C" void func_001FAE14(unsigned int attacker, int hit)
     int damage = func_001FB624(attacker, oid, hit);
     func_001D1C80(game, oid, 0x1C, &maxHp);
     func_001D1C80(game, oid, 0x1B, &hp);
-    DogActor *actor = D_006E9840.m_scene.getActor(func_001CBE38(game, attacker));
+    DogActor *actor = D_006E9840.m_scene.getActor(gamGetChrID(game, attacker));
     getActorRot(rot, actor);
     getActorPos(pos, actor);
-    func_001D05F4(game, oid, dogPos);
+    gamGetPos(game, oid, dogPos);
     func_00217F10(dogPos[0] - pos[0], dogPos[2] - pos[2]);
     int percent = damage * 100 / maxHp;
     int effect;
@@ -633,13 +633,13 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
     damage = ror_enhance_hurt(damage);
 #endif
     gamGetPcStat(&D_007812C0, 0x1B, &hp);
-    DogActor *actor = &D_006E9840.getScene()->m_actor[func_001CBE38(&D_007812C0, theAttacker)];
+    DogActor *actor = &D_006E9840.getScene()->m_actor[gamGetChrID(&D_007812C0, theAttacker)];
     from.f[0] = actor->m_pos.m_x;
     from.f[1] = actor->m_pos.m_y;
     from.f[2] = actor->m_pos.m_z;
     vu0CopyVector(to.f, D_007812C0.m_pcPos);
     float dir = atan2f(from.f[0] - to.f[0], from.f[2] - to.f[2]);
-    func_001D0758(&D_007812C0, getPCOid(&D_007812C0), &yaw);
+    gamGetCurRotY(&D_007812C0, getPCOid(&D_007812C0), &yaw);
     int react = !pc->checkFlg(0x800);
     if (hp > damage) {
         if (!pc->checkFlg(0x400)) {

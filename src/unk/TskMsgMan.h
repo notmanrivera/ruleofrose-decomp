@@ -62,7 +62,7 @@ public:
     int m_cnt;                          // +0x60
     int m_halfCnt;                      // +0x64
     int m_fixedCnt;                     // +0x68: the step count that types 4 and 12 use
-    unsigned int m_targetOid;           // +0x6C: the object to move to (func_001D05F4 gives its position)
+    unsigned int m_targetOid;           // +0x6C: the object to move to (gamGetPos gives its position)
     int m_mtn;                          // +0x70: the walk motion (ACHRstat property 0x1100; chrPlayMotion)
     float m_mtnSpeed;                   // +0x74: its frame step (property 0x1103 times 1/60)
     float m_rotSpeed;                   // +0x78: turn rate (property 0x1104; func_001F0F9C)
@@ -478,7 +478,7 @@ public:
         int m_frameMax;                 // +0x00
         float m_colScaleDist;           // +0x04
         int m_unk08[2];                 // +0x08
-        tagColParam m_col;              // +0x10: func_001D0EFC fills it; type 0 reads
+        tagColParam m_col;              // +0x10: gamStartCollisionGrow fills it; type 0 reads
                                         // only the two above
     };
 

@@ -59,7 +59,7 @@ extern "C" int func_00161AAC(DwfOutFort *self);
 
 static inline int DwfFortAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, obj->m_id);
+    int r = gamIsMotionDone(world, obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }
@@ -76,7 +76,7 @@ int DwfOutFort::exec()
 {
     DwfOutFort *self = this;
     int ret = -1;
-    int actor = func_001CBE38(&D_007812C0, self->m_id);
+    int actor = gamGetChrID(&D_007812C0, self->m_id);
     ACHRstat *stat = (ACHRstat *)self->m_objStat;
     if (DwfChkDamage(self, 8) && DwfChkDamage(self, 16)) {
         return D_002F1170[self->m_unk38];
@@ -107,7 +107,7 @@ int DwfOutFort::exec()
                 if (D_007812C0.chkSysFlg(0x2000) || !D_007812C0.chkSysFlg(4)) {
                     break;
                 }
-                int target = func_001CBE38(&D_007812C0, self->m_targetOid);
+                int target = gamGetChrID(&D_007812C0, self->m_targetOid);
                 if ((double)func_00167E38(self) < 1.5707963267948966) {
                     self->m_unk40 = 0;
                     self->m_unk44 = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_f");
@@ -119,9 +119,9 @@ int DwfOutFort::exec()
                     break;
                 }
                 self->m_owner->setThinkEnable(0);
-                func_001D1410(&D_007812C0, self->m_id, 0x40);
-                func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-                func_001D10D0(&D_007812C0, self->m_id, 0x400);
+                gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+                gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+                gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
                 func_00163700(&D_007B2140, self->m_unk40, self->m_id);
                 self->m_owner->m_unk150 = 1;
                 float pos[4];
@@ -136,10 +136,10 @@ int DwfOutFort::exec()
                 self->m_step = 3;
             }
         } else {
-            func_001D10D0(&D_007812C0, self->m_id, 0x40);
-            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
-            func_001D1410(&D_007812C0, self->m_id, 0x4000000);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
             func_001687BC(self, 0x30, 0);
             self->m_step = 0xA;
         }
@@ -157,7 +157,7 @@ int DwfOutFort::exec()
             func_00163720(&D_007B2140, self->m_unk40);
             self->m_owner->m_unk150 = 0;
             func_00168EA0(self, &self->m_unk44, &self->m_unk40);
-            func_001D10D0(&D_007812C0, self->m_id, 0x4000000);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x4000000);
             func_001687BC(self, self->m_unk40 == 0 ? 0x3B : 0x3A, 0);
             self->m_step = 5;
         }
@@ -170,10 +170,10 @@ int DwfOutFort::exec()
         break;
     case 5:
         if (DwfFortAnimDone(&D_007812C0, self) != 0) {
-            func_001D10D0(&D_007812C0, self->m_id, 0x40);
-            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
-            func_001D1410(&D_007812C0, self->m_id, 0x4000000);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
             func_001687BC(self, func_0010423C(0, 2) + 0x2B, 0);
             self->m_owner->m_unk10 = 1;
             self->m_step = 6;
@@ -187,7 +187,7 @@ int DwfOutFort::exec()
         break;
     case 7:
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (DwfFortAnimDone(&D_007812C0, self) != 0) {
             func_001687BC(self, 0x30, 0);
             self->m_owner->m_unk10 = 0;
@@ -196,12 +196,12 @@ int DwfOutFort::exec()
         break;
     case 0xA:
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (DwfFortAnimDone(&D_007812C0, self) != 0) {
             self->m_owner->setThinkEnable(1);
             ret = D_002F1180[self->m_unk38];
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
         }
         break;
     case 0xB:
@@ -263,7 +263,7 @@ void DwfOutIrritate::enter()
 
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, obj->m_id);
+    int r = gamIsMotionDone(world, obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }
@@ -361,7 +361,7 @@ extern "C" float func_00161DA8(DwfOutIrritate *self)
 
 extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
 {
-    int actorIdx = func_001CBE38(&D_007812C0, self->m_id);
+    int actorIdx = gamGetChrID(&D_007812C0, self->m_id);
     float rot[8];
     rot[1] = D_006FE6A0[actorIdx].getCurRotY();
     float s = sinf(rot[1]);
@@ -480,9 +480,9 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     func_0016913C(self);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     self->m_unk3C = 0;
     func_00165570(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
@@ -553,9 +553,9 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
             } else if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
                 self->m_owner->m_unk0C = 1;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
-                func_001D10D0(&D_007812C0, self->m_id, 0x40);
-                func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-                func_001D1410(&D_007812C0, self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+                gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+                gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
                 ret = D_002F11F8[self->m_unk38];
                 motion = 0xA;
             } else {
@@ -570,9 +570,9 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
             if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {
                 self->m_owner->m_unk0C = 1;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
-                func_001D10D0(&D_007812C0, self->m_id, 0x40);
-                func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-                func_001D1410(&D_007812C0, self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+                gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+                gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
                 ret = D_002F11F8[self->m_unk38];
                 motion = 0xA;
             } else {
@@ -586,9 +586,9 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
         if (DwfAnimDone(&D_007812C0, self)) {
             self->m_owner->m_unk0C = 1;
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
-            func_001D10D0(&D_007812C0, self->m_id, 0x40);
-            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             ret = D_002F11F8[self->m_unk38];
         }
         break;

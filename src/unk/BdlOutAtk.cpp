@@ -64,7 +64,7 @@ static inline unsigned int BdlInRange(int n, int lo, int hi)
 
 static inline int BdlAnimDone(EmyOut *self)
 {
-    int ret = func_001D19A8(&D_007812C0, self->m_id);
+    int ret = gamIsMotionDone(&D_007812C0, self->m_id);
     if (ret != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -312,9 +312,9 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
     param.m_unk08 = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     func_00165570(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;

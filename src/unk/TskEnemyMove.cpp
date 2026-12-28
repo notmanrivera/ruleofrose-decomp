@@ -127,7 +127,7 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
         func_0017C340(D_006FBD80.getSctMap(), cur, startCells, 0, 40.0f, 30.0f);
         req.m_startCells = startCells;
         if (arg0->m_work.m_targetOid != 0) {
-            if (func_001D046C(&D_007812C0, arg0->m_work.m_targetOid) == 0) {
+            if (gamExists(&D_007812C0, arg0->m_work.m_targetOid) == 0) {
                 *arg0->m_work.m_donePtr = 2;
                 arg0->m_work.m_targetPos[0] = arg0->m_work.m_targetPos[1] = arg0->m_work.m_targetPos[2] = 0.0f;
                 return 0;
@@ -885,11 +885,11 @@ extern "C" void func_0020313C(TskEnemyMove *arg0, unsigned int arg1, float *arg2
         func_0016A594(arg1, arg2);
         return;
     }
-    func_001D05F4(&D_007812C0, arg1, arg2);
+    gamGetPos(&D_007812C0, arg1, arg2);
     {
         float mtx[4][4];
         const char *nodeName = "Bip01 Spine1";
-        DogActor *actor = &D_006FE6A0[func_001CBE38(&D_007812C0, arg1)];
+        DogActor *actor = &D_006FE6A0[gamGetChrID(&D_007812C0, arg1)];
         actor->vfunc17(mtx, actor->getNodeIndexByName(nodeName));
         pos[0] = mtx[3][0];
         pos[1] = mtx[3][1];

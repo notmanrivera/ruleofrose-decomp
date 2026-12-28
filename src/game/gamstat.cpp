@@ -3,7 +3,7 @@
 
 extern "C" int func_001D5610(GamMan *arg0, unsigned int arg1)
 {
-    if (func_001D046C(arg0, arg1) == 0) {
+    if (gamExists(arg0, arg1) == 0) {
         return 0;
     }
     ACHRstat *obj = arg0->getACHRstat(arg1);
@@ -117,7 +117,7 @@ extern "C" int func_001D5A0C(GamMan *arg0, const u_long128 *arg1, unsigned int a
     int ret;
 
     (void)arg4;
-    if (func_001D1720(arg0, arg2, 0x80) != 0) {
+    if (gamCheckObjFlag(arg0, arg2, 0x80) != 0) {
         return 0;
     }
 
@@ -526,7 +526,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
             if (vf->m_oid == 0) {
                 break;
             }
-            func_001CC044(arg0, -1, vf->m_oid, vf->m_area, vf->m_uid, vf->m_pos);
+            gamMakePlacedObject(arg0, -1, vf->m_oid, vf->m_area, vf->m_uid, vf->m_pos);
             int tmp = -1;
             ObjStat *obj = func_001D2D00(arg0, vf->m_oid);
             if (vf->m_flg & 4) {

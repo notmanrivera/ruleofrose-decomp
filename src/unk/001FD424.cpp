@@ -59,7 +59,7 @@ extern "C" int func_001FD424(TskEnemyAct *arg0)
         }
         break;
     case 3:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -122,7 +122,7 @@ extern "C" int func_001FD6BC(TskEnemyAct *arg0)
         }
         break;
     case 20:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -155,9 +155,9 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
         break;
     case 1:
         if (arg0->m_timer >= arg0->m_unk44) {
-            int index = func_001CBE38(&D_007812C0, arg0->m_unk4C);
+            int index = gamGetChrID(&D_007812C0, arg0->m_unk4C);
             D_006E9840.attachActor(index, -1, 0);
-            func_001D06B8(&D_007812C0, arg0->m_oid, rot);
+            gamGetRot(&D_007812C0, arg0->m_oid, rot);
             int bone = D_006FBD80.getActor(arg0->m_chrID)->getNodeIndexByName("p_hn_r");
             offset[0] = 0.0f;
             offset[1] = 0.0f;
@@ -166,8 +166,8 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
             pos[0] = mtx[3][0] + offset[0];
             pos[1] = mtx[3][1] + offset[1];
             pos[2] = mtx[3][2] + offset[2];
-            func_001D06B8(&D_007812C0, arg0->m_oid, rot);
-            func_001CFBE4(&D_007812C0, arg0->m_unk4C, pos);
+            gamGetRot(&D_007812C0, arg0->m_oid, rot);
+            gamSetPos(&D_007812C0, arg0->m_unk4C, pos);
             float vx = sinf(rot[1]) * arg0->m_unk58[0];
             float vz = cosf(rot[1]) * arg0->m_unk58[0];
             float len = sqrtf(vx * vx + vz * vz);
@@ -178,7 +178,7 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
             temp.m_v[4] = 1.0f;
             temp.m_v[1] = vy;
             motion = temp;
-            func_001CFE78(&D_007812C0, arg0->m_unk4C, rot);
+            gamSetRot(&D_007812C0, arg0->m_unk4C, rot);
             sceneChangeMotion(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
             CmnITask *task = (CmnITask *)operator new(0x80);
             func_001EEAEC(task, arg0->m_unk4C, &motion);
@@ -192,7 +192,7 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
         }
         break;
     case 20:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -266,7 +266,7 @@ extern "C" int func_001FE160(TskEnemyAct *arg0)
 {
     float rot[4];
 
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             return 1;
         }
@@ -466,7 +466,7 @@ extern "C" void func_001FE87C(ACHRstat *arg0, unsigned int arg1, int arg2, unsig
             drop = 1;
         }
         if (func_00163BE4(&D_007B2140, arg1) == 2) {
-            uid = func_001CBEDC(&D_007812C0, itemOid);
+            uid = gamGetUid(&D_007812C0, itemOid);
             if (uid == 0xA2E && (arg3 == 0xBC3 || arg3 == 0xBC1)) {
                 drop = 1;
             }
@@ -481,9 +481,9 @@ extern "C" void func_001FE87C(ACHRstat *arg0, unsigned int arg1, int arg2, unsig
             pos[0] = mtx[3][0] + offset[0];
             pos[1] = mtx[3][1] + offset[1];
             pos[2] = mtx[3][2] + offset[2];
-            func_001CFBE4(&D_007812C0, itemOid, pos);
-            func_001D1410(&D_007812C0, itemOid, 0x04000000);
-            D_006E9840.attachActor(func_001CBE38(&D_007812C0, itemOid), -1, 0);
+            gamSetPos(&D_007812C0, itemOid, pos);
+            gamClearObjFlag(&D_007812C0, itemOid, 0x04000000);
+            D_006E9840.attachActor(gamGetChrID(&D_007812C0, itemOid), -1, 0);
             static const TskEnemyDropParam initParam = { 2.0f, -15.0f, 2.0f, 0, 0 };
             dropParam = initParam;
             func_001E71FC(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(itemOid, &dropParam), 0, 0, 1);
@@ -650,7 +650,7 @@ extern "C" void func_001FF25C(TskEnemyAct *arg0)
 
 extern "C" int func_001FF2E0(TskEnemyAct *arg0)
 {
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             return 1;
         }
@@ -718,7 +718,7 @@ extern "C" int func_001FF494(TskEnemyAct *arg0)
         }
         break;
     case 2:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) == 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_unk48) {
                 const char *s = "b_fg_l";
                 if (s != 0) {
@@ -739,7 +739,7 @@ extern "C" int func_001FF494(TskEnemyAct *arg0)
         }
         break;
     case 4:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -769,7 +769,7 @@ extern "C" int func_001FF664(TskEnemyAct *arg0)
         }
         break;
     case 2:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) == 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_unk48) {
                 if (func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
                     func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
@@ -786,7 +786,7 @@ extern "C" int func_001FF664(TskEnemyAct *arg0)
         }
         break;
     case 4:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -816,7 +816,7 @@ extern "C" int func_001FF830(TskEnemyAct *arg0)
         }
         break;
     case 2:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) == 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_unk48) {
                 if (func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
                     func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
@@ -833,7 +833,7 @@ extern "C" int func_001FF830(TskEnemyAct *arg0)
         }
         break;
     case 4:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -846,7 +846,7 @@ extern "C" int func_001FF830(TskEnemyAct *arg0)
 
 extern "C" int func_001FF9FC(TskEnemyAct *arg0)
 {
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             return 1;
         }
@@ -896,7 +896,7 @@ block_6:
 
 extern "C" int func_001FFBC0(TskEnemyAct *arg0)
 {
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             return 1;
         }
@@ -972,7 +972,7 @@ extern "C" int func_001FFCE0(TskEnemyAct *arg0)
         break;
     }
     case 20:
-        if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -985,7 +985,7 @@ extern "C" int func_001FFCE0(TskEnemyAct *arg0)
 
 extern "C" int func_001FFFC0(TskEnemyAct *arg0)
 {
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             func_00163EE4(&D_007B2140, arg0->m_oid, func_0010423C(8, 0x10));
             return 1;
@@ -1026,7 +1026,7 @@ block_6:
 
 extern "C" int func_0020014C(TskEnemyAct *arg0)
 {
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             return 1;
         }
@@ -1067,7 +1067,7 @@ block_6:
 
 extern "C" int func_002002CC(TskEnemyAct *arg0)
 {
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             return 1;
         }
@@ -1110,7 +1110,7 @@ block_6:
 
 extern "C" int func_00200444(TskEnemyAct *arg0)
 {
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             return 1;
         }
@@ -1153,7 +1153,7 @@ block_6:
 
 extern "C" int func_002005B8(TskEnemyAct *arg0)
 {
-    if (func_001D19A8(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (func_001FBB04(arg0) != 0) {
             return 1;
         }

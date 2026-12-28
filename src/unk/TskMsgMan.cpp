@@ -234,8 +234,8 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         float height = door->m_height;
         float ang = door->m_yaw;           // the angle at hand
         float yaw = ang;
-        kind = func_001CBEDC(&D_007812C0, oid);
-        func_001D05F4(&D_007812C0, oid, pos.f);
+        kind = gamGetUid(&D_007812C0, oid);
+        gamGetPos(&D_007812C0, oid, pos.f);
         float side = wrapPi(ang - 3.14159265358979323846 / 2);
         float back = wrapPi(ang - 3.14159265358979323846);
         ang = side;
@@ -251,7 +251,7 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         rot.f[2] = 0.0f;
         rot.f[3] = 0.0f;
         cam->setRot(rot.f);
-        func_001D06B8(&D_007812C0, oid, rot.f);
+        gamGetRot(&D_007812C0, oid, rot.f);
         if (kind == 0x1201) {
             arg0->m_param.i[1] = ABS(back - rot.f[1]) - 0.1f > 3.14159265358979323846 ? mtnO : mtnT;
             vu0CopyVector(eye.f, pos.f);
@@ -288,8 +288,8 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         rot.f[3] = rot.f[0] = rot.f[2] = 0.0f;
         arg0->m_param.i[0] = getPCOid(&D_007812C0);
         gamSetPcRot(&D_007812C0, rot.f);
-        func_001D10D0(&D_007812C0, getPCOid(&D_007812C0), 0x80);
-        chrPlayMotion(func_001CBE38(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
+        gamSetObjFlag(&D_007812C0, getPCOid(&D_007812C0), 0x80);
+        chrPlayMotion(gamGetChrID(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
         func_001F5BDC(arg0->m_param.i[0], arg0->m_param.i[1], 0, 0, 0, 1.0f / 60.0f, rot.f[1]);
         eye.f[1] = pos.f[1];
         gamSetPcPos(&D_007812C0, eye.f);
@@ -596,7 +596,7 @@ extern "C" int func_001F2D38(TskFrameFunc *arg0)
 extern "C" int func_001F2EC4(TskFrameFunc *arg0)
 {
     if (arg0->m_step == 0x64) {
-        return func_001D19A8(&D_007812C0, arg0->m_param.u[0]) != 0;
+        return gamIsMotionDone(&D_007812C0, arg0->m_param.u[0]) != 0;
     }
     arg0->m_cnt = arg0->m_cnt + 1;
     return 0;
@@ -952,13 +952,13 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
         }
         break;
     case 202:
-        if (D_007812C0.func_001D1A48() == 0) {
+        if (D_007812C0.gamIsMenuOpen() == 0) {
             return 0;
         }
         arg0->m_step = 203;
         break;
     case 203:
-        if (D_007812C0.func_001D1A48() != 0) {
+        if (D_007812C0.gamIsMenuOpen() != 0) {
             break;
         }
         D_007A4440.m_flags &= ~1;
@@ -1213,7 +1213,7 @@ extern "C" int seqEventGrowCol(TskSeqEvent *arg0)
 {
     int prev = arg0->m_frameCnt++;
     if (prev < arg0->m_frameMax) {
-        if (func_001D046C(&D_007812C0, arg0->m_obj->getOID()) != 0) {
+        if (gamExists(&D_007812C0, arg0->m_obj->getOID()) != 0) {
             float ratio = (float)arg0->m_frameCnt / (float)arg0->m_frameMax;
             arg0->m_unk4C = ratio;
             tagColParam::Quad col;
@@ -1417,7 +1417,7 @@ TskAttachCtor::TskAttachCtor(unsigned int arg1, int *arg2, const char *arg3)
     : m_oid(arg1)
 {
     vt = (void *)&_vt$9TskAttach;
-    m_chrID = func_001CBE38(&D_007812C0, arg1);
+    m_chrID = gamGetChrID(&D_007812C0, arg1);
     m_nodeName = arg3;
     m_attachID = *arg2;
 }
@@ -1447,9 +1447,9 @@ extern "C" int func_001F5350(unsigned int arg0, unsigned int arg1, float fparg0)
     TskVec4 pos0;
     TskVec4 rot0;
 
-    func_001D05F4(&D_007812C0, arg1, (float *)&pos1);
-    func_001D06B8(&D_007812C0, arg0, (float *)&rot0);
-    func_001D05F4(&D_007812C0, arg0, (float *)&pos0);
+    gamGetPos(&D_007812C0, arg1, (float *)&pos1);
+    gamGetRot(&D_007812C0, arg0, (float *)&rot0);
+    gamGetPos(&D_007812C0, arg0, (float *)&pos0);
     pos1.f[3] = func_001D4A3C(&D_007812C0, arg1, 0);
     pos0.f[3] = fparg0;
     hit.m_origin_pos = pos0.f;
@@ -1464,13 +1464,13 @@ extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, flo
     TskVec4 pos0;
     TskVec4 pos1;
     UtlHitLine hit;
-    DogActor *actor = &D_006FE6A0[func_001CBE38(&D_007812C0, arg0)];
+    DogActor *actor = &D_006FE6A0[gamGetChrID(&D_007812C0, arg0)];
 
     int idx = actor->getNodeIndexByName((const char *)arg2);
     pos0.f[0] = pos0.f[1] = pos0.f[2] = 0.0f;
     pos0.f[3] = 1.0f;
     actor->vfunc18(*(DogVector *)&pos0, idx);
-    func_001D05F4(&D_007812C0, arg1, (float *)&pos1);
+    gamGetPos(&D_007812C0, arg1, (float *)&pos1);
     pos1.f[3] = 50.0f;
     pos0.f[3] = fparg0;
     hit.m_origin_pos = pos0.f;
@@ -1483,7 +1483,7 @@ extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, flo
 
 extern "C" int func_001F5558(unsigned int arg0, float *arg1, const char *arg2)
 {
-    DogActor *actor = (DogActor *)func_001CBDB8(&D_007812C0, arg0);
+    DogActor *actor = (DogActor *)gamGetActor(&D_007812C0, arg0);
     if (actor == 0) {
         return 0;
     }

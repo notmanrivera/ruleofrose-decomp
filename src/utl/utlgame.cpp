@@ -240,7 +240,7 @@ extern "C" void func_001029C4(int theA, int theB, int theC, int theD)
 
 extern "C" void func_00102AB8(DogVector *theOut, int theA)
 {
-    func_001D05F4(&D_007812C0, theA, (float *)theOut);
+    gamGetPos(&D_007812C0, theA, (float *)theOut);
 }
 
 
@@ -442,7 +442,7 @@ extern "C" void func_0010332C(int theA)
 
     func_001D1C80(g, theA, 2, &v);
     gamAddItem(g, (unsigned short)v, 0);
-    func_001CCC30(g, theA);
+    gamRemoveObject(g, theA);
 }
 
 extern "C" int func_00103390(unsigned int arg0)
@@ -472,7 +472,7 @@ extern "C" void func_00103428(int theA)
 
 extern "C" int func_0010344C(int arg0)
 {
-    return func_001D046C(&D_007812C0, arg0);
+    return gamExists(&D_007812C0, arg0);
 }
 
 extern "C" int func_0010346C()
@@ -501,12 +501,12 @@ extern "C" int func_001034B8()
 
 extern "C" short func_001034E4(int theA)
 {
-    return func_001CBE38(&D_007812C0, theA);
+    return gamGetChrID(&D_007812C0, theA);
 }
 
 extern "C" float func_00103510(void *theOut, int theId, int theFlag)
 {
-    int id = (short)func_001CBE38(&D_007812C0, theId);
+    int id = (short)gamGetChrID(&D_007812C0, theId);
     float r = 0.0f;
     if ((unsigned int)id < 0x80U) {
         DogActor *actor = &D_006FE6A0[id];
@@ -714,7 +714,7 @@ extern "C" int func_00103DE4()
 {
     GamMan *g = &D_007812C0;
 
-    if (g->func_001D1A48()) {
+    if (g->gamIsMenuOpen()) {
         return 0;
     }
     gamControlOff(g, 0x100000);

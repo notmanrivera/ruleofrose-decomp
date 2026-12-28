@@ -343,7 +343,7 @@ zero:
 void ClrMain::execState()
 {
     ClrMain *self = this;
-    int idx = func_001CBE38(&D_007812C0, self->m_id) & 0xFFFF;
+    int idx = gamGetChrID(&D_007812C0, self->m_id) & 0xFFFF;
     D_00724EA0[idx] &= ~0x60;
     clrStepDmgList(self);
     if (self->m_stateChanged != 0) {
@@ -563,7 +563,7 @@ int ClrOutUp::exec()
     case 5:
         owner->m_phase = 6;
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     case 6:
         clrUpStep(self, 1);
         ((ClrMain *)self->m_owner)->m_phase = 7;
@@ -588,7 +588,7 @@ void ClrOutUp::exit()
 
 static inline int ClrAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, obj->m_id);
+    int r = gamIsMotionDone(world, obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }
@@ -600,7 +600,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
     int ret = 0;
 
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     if (reset == 1) {
         self->m_step = 0;
     }
@@ -653,7 +653,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
     }
     if (self->m_unkA8 == 1) {
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     }
     if (self->m_unkA8 == 0) {
         if (self->m_owner->m_flags30 & 1) {
@@ -668,9 +668,9 @@ void ClrOutDeathUp::enter()
     ClrOutDeathUp *self = this;
     ClrMain *owner;
 
-    func_001D1410(&D_007812C0, self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     owner = (ClrMain *)self->m_owner;
     if (owner->m_phase == 5) {
         owner->m_phase = 6;
@@ -694,9 +694,9 @@ int ClrOutDeathUp::exec()
     case 8:
         break;
     case 5:
-        func_001D1410(&D_007812C0, self->m_id, 0x40);
-        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         ((ClrMain *)self->m_owner)->m_phase = 6;
         break;
     case 6:
@@ -704,9 +704,9 @@ int ClrOutDeathUp::exec()
         ((ClrMain *)self->m_owner)->m_phase = 7;
         break;
     case 7:
-        func_001D1410(&D_007812C0, self->m_id, 0x40);
-        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (clrDeathUpStep(self, 0) == 1) {
             ClrMain *o;
             ((ClrMain *)self->m_owner)->m_phase = 0;
@@ -728,7 +728,7 @@ extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset)
     int ret = 0;
 
     self->m_owner->setThinkEnable(0);
-    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     if (reset == 1) {
         self->m_step = 0;
     }
@@ -761,7 +761,7 @@ void ClrOutMove::enter()
 {
     ClrOutMove *self = this;
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
     emyPickTarget(self, 0x64);
     self->m_effId = D_007B205C->m_effId;
 }
@@ -781,7 +781,7 @@ int ClrOutMove::exec()
     case 0: {
         float pcPos[4];
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
         ((ClrMain *)self->m_owner)->m_unk248 = 1;
         if (func_0010423C(0, 100) < 50) {
             func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
@@ -1022,7 +1022,7 @@ void ClrOutAtk::enter()
     emyPickTarget(self, 0x64);
     func_0014FEBC(self, 1);
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
     self->m_unk184 = -1;
 }
 
@@ -1046,11 +1046,11 @@ int ClrOutAtk::exec()
     case 1:
         if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         }
         if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
             ret = func_0014FEBC(self, 0);
         }
         break;
@@ -1060,17 +1060,17 @@ int ClrOutAtk::exec()
             self->m_step = 3;
             self->m_unk178 = 0;
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105A7, 0, 0, 0);
         }
         if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
             ret = func_0014FEBC(self, 0);
         }
         if (self->m_owner->m_flags30 & 1) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
             ret = func_0014FEBC(self, 0);
             self->m_unk184 = self->m_unk180;
         }
@@ -1078,7 +1078,7 @@ int ClrOutAtk::exec()
     case 3:
         if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         }
         self->m_unk17C--;
         if (self->m_unk17C <= 0) {
@@ -1086,7 +1086,7 @@ int ClrOutAtk::exec()
         }
         if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
             ret = func_0014FEBC(self, 0);
         } else {
             self->m_unk178++;
@@ -1096,7 +1096,7 @@ int ClrOutAtk::exec()
     case 4:
         if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         }
         if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             ret = func_0014FEBC(self, 0);
@@ -1106,7 +1106,7 @@ int ClrOutAtk::exec()
         break;
     case 5: {
         float rot[4];
-        DogActor *actor = &D_006FE6A0[func_001CBE38(&D_007812C0, self->m_id)];
+        DogActor *actor = &D_006FE6A0[gamGetChrID(&D_007812C0, self->m_id)];
         rot[0] = rot[2] = 0.0f;
         rot[1] = getCurRotY__8DogActor(actor);
         float yaw = rot[1] + self->m_yawSpeed;
@@ -1120,7 +1120,7 @@ int ClrOutAtk::exec()
         func_001D8A8C((ObjStat *)self->m_objStat, rot);
         self->m_unk18C++;
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (ClrInFrame(self->m_unk18C, 11, 28) != 0.0f) {
             if (self->m_unk190 == 0) {
                 if (func_00150804(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
@@ -1139,10 +1139,10 @@ int ClrOutAtk::exec()
         }
         if (ClrAnimDone(&D_007812C0, self)) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
-            func_001D10D0(&D_007812C0, self->m_id, 0x40);
-            func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-            func_001D1410(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             ret = func_0014FEBC(self, 0);
         }
         break;
@@ -1176,7 +1176,7 @@ extern "C" int func_0014FEBC(ClrOutAtk *self, int flag)
     }
     if (func_0010423C(0, 99) < prob) {
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         self->m_unk184 = -1;
         return 0xD;
     }
@@ -1219,7 +1219,7 @@ select_atk:
         self->m_unk17C = 0x78;
         self->m_step = 2;
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         break;
     }
     case 19: {
@@ -1235,12 +1235,12 @@ select_atk:
         self->m_unk17C = 0x12C;
         self->m_step = 2;
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         break;
     }
     case 20: {
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
         param.m_kind = 0x2E;
         param.m_unk28 = 80.0f;
         param.m_mtnNo = 0x14;
@@ -1259,24 +1259,24 @@ select_atk:
         self->m_step = 5;
         emyPlayMotion(self, atk, 0);
         self->m_yawSpeed = 0.095199775f;
-        func_001D1410(&D_007812C0, self->m_id, 0x40);
-        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         break;
     case 3:
         self->m_unk198 = 1;
         self->m_step = 5;
         emyPlayMotion(self, atk, 0);
         self->m_yawSpeed = -0.095199775f;
-        func_001D1410(&D_007812C0, self->m_id, 0x40);
-        func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-        func_001D10D0(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         break;
     default:
         break;
     }
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
     self->m_unk184 = self->m_unk180;
     return -1;
 }
@@ -1366,7 +1366,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     float yaw;
     register int ret PS2_REG("$2");
 
-    actor = (char *)&D_006FE6A0[func_001CBE38(&D_007812C0, self->m_id)];
+    actor = (char *)&D_006FE6A0[gamGetChrID(&D_007812C0, self->m_id)];
     func_00166B74(self, selfPos);
     func_0016A6B4(targetPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
@@ -1390,7 +1390,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
 static inline void ClrGetBonePos(unsigned int id, const char *name, float *out)
 {
     float mat[4][4];
-    int idx = func_001CBE38(&D_007812C0, id);
+    int idx = gamGetChrID(&D_007812C0, id);
     MagScene *scene = &D_006FBD80;
     DogActor *actor = scene->getActor(idx);
     actor->vfunc17(mat, actor->getNodeIndexByName(name));

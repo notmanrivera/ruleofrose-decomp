@@ -38,7 +38,7 @@ int rand(void);
 float func_00217F10(float, float);
 
 void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
-void func_001CC250(GamMan *, int, int, int, int, int);
+void gamMakeObject(GamMan *, int, int, int, int, int);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
 void mtnMoveInit(void *, int, int, int, int, int, float, float);
 void mtnMove2Init(void *, int, int, int, int, unsigned int, float);

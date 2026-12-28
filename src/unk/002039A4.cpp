@@ -76,11 +76,11 @@ extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
         func_0016A594(oid, outPos);
         return;
     }
-    func_001D05F4(&D_007812C0, oid, outPos);
+    gamGetPos(&D_007812C0, oid, outPos);
     {
         float mtx[4][4];
         const char *nodeName = "Bip01 Spine1";
-        DogActor *actor = &D_006FE6A0[func_001CBE38(&D_007812C0, oid)];
+        DogActor *actor = &D_006FE6A0[gamGetChrID(&D_007812C0, oid)];
         actor->vfunc17(mtx, actor->getNodeIndexByName(nodeName));
         pos[0] = mtx[3][0];
         pos[1] = mtx[3][1];

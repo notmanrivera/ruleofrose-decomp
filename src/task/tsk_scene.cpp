@@ -483,7 +483,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
             if (func_001FCCF4(&data, "name")) {
                 name = func_001FCDB8(&data);
             }
-            if (*theOids == -1 || func_001D046C(&D_007812C0, *theOids) == 0) {
+            if (*theOids == -1 || gamExists(&D_007812C0, *theOids) == 0) {
                 char low[0x80];
                 int size = 0;
                 int stat = 0;
@@ -528,7 +528,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
                 gamSetClassLight(&D_007812C0, actor, stat);
                 play->m_imd_load_chr_id[play->m_imd_load_chr_num++] = actor;
             } else {
-                actor = func_001CBE38(&D_007812C0, *theOids);
+                actor = gamGetChrID(&D_007812C0, *theOids);
             }
             setMagSceneActorHide(D_006FBD80, actor, false);
             func_001FCBF8(&data);

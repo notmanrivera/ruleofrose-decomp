@@ -664,7 +664,7 @@ extern "C" int func_00159800(ACHRstat *arg0)
         if (func_001637CC(&D_007B2140, oid) != 0) {
             continue;
         }
-        if (func_001CBEDC(&D_007812C0, oid) == 0xA2E) {
+        if (gamGetUid(&D_007812C0, oid) == 0xA2E) {
             int f = arg0->m_damageFlg[0];
             if (!(f & 2)) {
                 if (!(f & 4)) {
@@ -784,7 +784,7 @@ void GotOutParts::enter()
     } else {
         int val;
         func_001DA228((ACHRstat *)stat, 0x67, &val);
-        if (func_001CBEDC(&D_007812C0, val) == 0xA2E)
+        if (gamGetUid(&D_007812C0, val) == 0xA2E)
         {
             anim = 0x4F;
         }
@@ -815,7 +815,7 @@ void GotOutTest::enter()
 
 static inline int GotAnimDone(EmyOut *self)
 {
-    int ret = func_001D19A8(&D_007812C0, self->m_id);
+    int ret = gamIsMotionDone(&D_007812C0, self->m_id);
     if (ret != 0) {
         self->m_owner->m_actionDone = 1;
     }

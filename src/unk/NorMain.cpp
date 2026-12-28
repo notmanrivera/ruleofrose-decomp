@@ -272,9 +272,9 @@ extern "C" int norCheckAnger(NorMain *self)
         ret = 1;
     }
     if (self->m_isAngry == 0) {
-        func_001D10D0(&D_007812C0, self->m_id, 0x800);
+        gamSetObjFlag(&D_007812C0, self->m_id, 0x800);
     } else {
-        func_001D1410(&D_007812C0, self->m_id, 0x800);
+        gamClearObjFlag(&D_007812C0, self->m_id, 0x800);
     }
     return ret;
 }

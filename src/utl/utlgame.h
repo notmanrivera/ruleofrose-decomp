@@ -21,7 +21,7 @@ int func_001026B0(int theN, int theFade, EffVec4 *thePos);
 int func_0010254C(int theOID, EffVec4 *thePos);
 // GamMan gamShowItemObject on D_007812C0 with theA.
 void func_00103428(int theA);
-// Object theOid's position into *theOut (func_001D05F4).
+// Object theOid's position into *theOut (gamGetPos).
 void func_00102AB8(DogVector *theOut, int theOid);
 }
 

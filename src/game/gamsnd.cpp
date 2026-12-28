@@ -850,7 +850,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
             while(it!=end) {
                 float distance;
                 if ((*it).zero) {
-                    if (!func_001D05F4(&D_007812C0,(*it).zero,(float *)&v) || (((*it).flags&2) && (*it).scene!=scene)) {
+                    if (!gamGetPos(&D_007812C0,(*it).zero,(float *)&v) || (((*it).flags&2) && (*it).scene!=scene)) {
                         ++it;
                         continue;
                     }
@@ -2454,7 +2454,7 @@ int TskTest::exec(int, int, void *)
 TskLogger::TskLogger(int arg1)
 {
     m_unk04 = arg1;
-    m_unk08 = func_001CBE38(&D_007812C0, (unsigned int)arg1);
+    m_unk08 = gamGetChrID(&D_007812C0, (unsigned int)arg1);
 }
 
 int TskLogger::exec(int, int, void *)

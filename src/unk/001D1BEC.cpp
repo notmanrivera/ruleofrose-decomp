@@ -25,8 +25,8 @@ static inline MagLifeNoise *getSceneNoiseObj(MagScene *scene) { return &scene->m
 // hasFCHR, getACHRstat and getObjStat below are real members.
 extern "C" void detachActor__6GamManUiUi(GamMan *arg0, unsigned int arg1, unsigned int arg2)
 {
-    if (func_001D046C(arg0, arg1) != 0) {
-        D_006E9840.attachActor(func_001CBE38(&D_007812C0, arg1), -1, 0);
+    if (gamExists(arg0, arg1) != 0) {
+        D_006E9840.attachActor(gamGetChrID(&D_007812C0, arg1), -1, 0);
         if (((arg2 >> 0x1C) & 3) == 1) {
             arg0->getACHRstat(arg2)->m_attachID = -1;
         }
@@ -35,7 +35,7 @@ extern "C" void detachActor__6GamManUiUi(GamMan *arg0, unsigned int arg1, unsign
 
 extern "C" int func_001D1C80(GamMan *arg0, unsigned int arg1, int arg2, void *arg3)
 {
-    int var_v0 = func_001D046C(arg0, arg1);
+    int var_v0 = gamExists(arg0, arg1);
 
     if (var_v0 != 0) {
         switch ((arg1 >> 0x1C) & 3) {
@@ -56,7 +56,7 @@ extern "C" int func_001D1C80(GamMan *arg0, unsigned int arg1, int arg2, void *ar
 
 extern "C" int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *arg3)
 {
-    if (func_001D046C(arg0, arg1) == 0) {
+    if (gamExists(arg0, arg1) == 0) {
         return 0;
     }
     switch ((arg1 >> 0x1C) & 3) {
@@ -68,7 +68,7 @@ extern "C" int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *ar
             ACHRstat *obj = arg0->getACHRstat(arg1);
             func_001DA740(obj, arg2, arg3);
             if (arg2 == 0x18 && ((arg1 >> 0x17) & 0x1F) == 2) {
-                func_001D0EFC(arg0, obj, func_001D4A3C(arg0, arg1, 0), 0);
+                gamStartCollisionGrow(arg0, obj, func_001D4A3C(arg0, arg1, 0), 0);
             }
         }
         break;
@@ -81,12 +81,12 @@ extern "C" int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *ar
 
 extern "C" void func_001D1E88(GamMan *arg0, unsigned int arg1, float fparg0)
 {
-    func_001D046C(arg0, arg1);
+    gamExists(arg0, arg1);
     switch ((arg1 >> 0x1C) & 3) {
     case 1:
     case 2:
         {
-            DogActor *actor = &D_006FE6A0[func_001CBE38(arg0, arg1)];
+            DogActor *actor = &D_006FE6A0[gamGetChrID(arg0, arg1)];
             actor->m_scale.m_z = fparg0;
             actor->m_scale.m_y = fparg0;
             actor->m_scale.m_x = fparg0;
@@ -173,7 +173,7 @@ extern "C" void func_001D1FD8(GamMan *arg0, unsigned int arg1, int arg2, int arg
 
 extern "C" int func_001D217C(GamMan *arg0, unsigned int arg1, int arg2)
 {
-    if (func_001D046C(arg0, arg1) == 0) {
+    if (gamExists(arg0, arg1) == 0) {
         return -1;
     }
     switch ((arg1 >> 0x1C) & 3) {
@@ -189,7 +189,7 @@ extern "C" int func_001D217C(GamMan *arg0, unsigned int arg1, int arg2)
 
 extern "C" int func_001D2270(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
 {
-    if (func_001D046C(arg0, arg1) != 0) {
+    if (gamExists(arg0, arg1) != 0) {
         switch ((arg1 >> 0x1C) & 3) {
         case 0:
             func_001DB18C(func_001D2D00(arg0, arg1), arg2, arg3);
@@ -209,7 +209,7 @@ extern "C" int func_001D2270(GamMan *arg0, unsigned int arg1, int arg2, int arg3
 
 extern "C" int func_001D2334(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
 {
-    if (func_001D046C(arg0, arg1) != 0) {
+    if (gamExists(arg0, arg1) != 0) {
         switch ((arg1 >> 0x1C) & 3) {
         case 0:
             func_001DB19C(func_001D2D00(arg0, arg1), arg2, arg3);
@@ -230,10 +230,10 @@ extern "C" int func_001D2334(GamMan *arg0, unsigned int arg1, int arg2, int arg3
 extern "C" void func_001D23F8(GamMan *arg0, unsigned int arg1, int arg2)
 {
     if (arg2 != 0) {
-        func_001D10D0(arg0, arg1, 1);
+        gamSetObjFlag(arg0, arg1, 1);
         return;
     }
-    func_001D1410(arg0, arg1, 1);
+    gamClearObjFlag(arg0, arg1, 1);
 }
 
 extern "C" void func_001D2428(GamMan *arg0, unsigned int arg1, int arg2)
@@ -243,7 +243,7 @@ extern "C" void func_001D2428(GamMan *arg0, unsigned int arg1, int arg2)
     switch ((arg1 >> 0x1C) & 3) {
     case 1:
     case 2:
-        temp_v0 = &D_00724EA0[func_001CBE38(arg0, arg1)];
+        temp_v0 = &D_00724EA0[gamGetChrID(arg0, arg1)];
         *temp_v0 = (*temp_v0 & ~0x60) | ((arg2 & 3) << 5);
         break;
     }

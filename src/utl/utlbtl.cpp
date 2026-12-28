@@ -142,10 +142,10 @@ extern "C" int func_0010411C(int a)
 extern "C" void func_00104150(int a)
 {
     if (a) {
-        func_001D10D0(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
+        gamSetObjFlag(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
         return;
     }
-    func_001D10D0(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
+    gamSetObjFlag(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
 }
 
 // 0x001041C4: next random number state.

@@ -370,7 +370,7 @@ extern "C" void func_001D4730(GamMan *arg0, Vec2_4730 *arg1)
     arg1[2] = tmp;
 }
 
-extern "C" int func_001CFBE4(GamMan *, unsigned int, float *) ASM_NOTHROW;
+extern "C" int gamSetPos(GamMan *, unsigned int, float *) ASM_NOTHROW;
 extern "C" void func_001D480C(GamMan *arg0, unsigned int arg1)
 {
     float pos[4];
@@ -392,7 +392,7 @@ extern "C" void func_001D480C(GamMan *arg0, unsigned int arg1)
     float size;
     int i;
 
-    func_001D05F4(arg0, arg1, pos);
+    gamGetPos(arg0, arg1, pos);
     minY = 10000.0f;
     func_001D1C80(arg0, arg1, 0x1003, pts);
     maxY = -10000.0f;
@@ -402,7 +402,7 @@ extern "C" void func_001D480C(GamMan *arg0, unsigned int arg1)
     maxX = -10000.0f;
     pos[0] = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) * 0.25f;
     pos[2] = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) * 0.25f;
-    func_001CFBE4(arg0, arg1, pos);
+    gamSetPos(arg0, arg1, pos);
     i = 0;
     do {
         if (pts[i].x < minX) {
@@ -549,7 +549,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
     switch (work.query.type) {
     case 2:
         if (func_001F5558(arg1, pos, D_002FC178) == 0) {
-            if (func_001D05F4(arg0, arg1, pos) == 0) {
+            if (gamGetPos(arg0, arg1, pos) == 0) {
                 return 0;
             }
         }
@@ -561,11 +561,11 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         break;
     case 3:
         if (func_001F5558(arg1, pos, D_002FC178) == 0) {
-            if (func_001D05F4(arg0, arg1, pos) == 0) {
+            if (gamGetPos(arg0, arg1, pos) == 0) {
                 return 0;
             }
         } else {
-            if (func_001D05F4(arg0, arg1, pos) == 0) {
+            if (gamGetPos(arg0, arg1, pos) == 0) {
                 return 0;
             }
         }
@@ -576,7 +576,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         box[3] = pos[2] + rad;
         break;
     default:
-        if (func_001D05F4(arg0, arg1, pos) == 0) {
+        if (gamGetPos(arg0, arg1, pos) == 0) {
             return 0;
         }
         rad = r + arg0->m_statRadius;
@@ -720,7 +720,7 @@ extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
     int type;
     register int s2 PS2_REG("$18") = 0;
     register float r PS2_REG("$f20") = func_001D4A3C(arg0, arg1, &type);
-    func_001D05F4(arg0, arg1, pos);
+    gamGetPos(arg0, arg1, pos);
 
     register float radius PS2_REG("$f10") = arg0->m_statRadius;
     register float otherRadius PS2_REG("$f11") = arg0->m_unk225A4;

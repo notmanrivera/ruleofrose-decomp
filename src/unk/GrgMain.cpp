@@ -110,7 +110,7 @@ extern GamTaskMan D_007A3D80;
 
 static inline int GrgAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = func_001D19A8(world, obj->m_id);
+    int r = gamIsMotionDone(world, obj->m_id);
     if (r) {
         obj->m_owner->m_actionDone = 1;
     }
@@ -564,7 +564,7 @@ int GrgOutBitten::exec()
             self->m_step = 1;
             break;
         case 1: {
-            int res = func_001D19A8(&D_007812C0, self->m_id);
+            int res = gamIsMotionDone(&D_007812C0, self->m_id);
             if (res != 0) {
                 ret = 9;
             }
@@ -746,7 +746,7 @@ int GrgOutWalk::exec()
             func_001DB71C(D_007812C0.getObjStat(self->m_unk3C), target);
             func_001D890C((ObjStat *)self->m_objStat, pos);
             float yaw = atan2f(target[0] - pos[0], target[2] - pos[2]);
-            rot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_id))->getCurRotY();
+            rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(yaw - rot[1]);
             int dir = (diff < 0.0f) ? 3 : 4;
             func_001F13A8(self->m_id, dir, 0, 1, (diff < 0.0f) ? -diff : diff, 1.0f, 32769.0f);
@@ -755,8 +755,8 @@ int GrgOutWalk::exec()
         break;
     case 2:
         if (GrgMoveDone(self) != 0) {
-            targetRot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_unk3C))->getCurRotY();
-            rot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_id))->getCurRotY();
+            targetRot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_unk3C))->getCurRotY();
+            rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(targetRot[1] - rot[1]);
             int anim;
             if (diff > -1.5707963267948966 && diff < 1.5707963267948966) {
@@ -765,7 +765,7 @@ int GrgOutWalk::exec()
                 anim = 0x23;
             }
             emyPlayMotion(self, anim, 0);
-            int chrNo = func_001CBE38(&D_007812C0, self->m_unk3C);
+            int chrNo = gamGetChrID(&D_007812C0, self->m_unk3C);
             scenePlayMotion(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_unk3C, 0.016666694f);
             self->m_step = 3;
         }

@@ -80,7 +80,7 @@ int TskEnemyTurn::exec(int, int, void *)
     if (self->m_active == 0) {
         return 0;
     }
-    if (func_001D046C(&D_007812C0, self->m_targetOid) == 0) {
+    if (gamExists(&D_007812C0, self->m_targetOid) == 0) {
         *self->m_donePtr = 2;
         self->m_targetPos[0] = self->m_targetPos[1] = self->m_targetPos[2] = 0.0f;
     } else {

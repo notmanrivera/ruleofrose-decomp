@@ -3242,17 +3242,17 @@ extern "C" void func_001DE104(GamTrgMan *arg0, GamTrgElem arg1)
         arg1.m_nextTime = D_007A3DD8 + arg1.m_interval;
     }
     if (arg1.m_flg & 0x82C00) {
-        if (func_001D046C(&D_007812C0, arg1.m_unk44) == 0) {
+        if (gamExists(&D_007812C0, arg1.m_unk44) == 0) {
             return;
         }
-        arg1.m_chr1 = func_001CBE38(&D_007812C0, arg1.m_unk44);
-        arg1.m_chr2 = func_001CBE38(&D_007812C0, arg1.m_oid2);
+        arg1.m_chr1 = gamGetChrID(&D_007812C0, arg1.m_unk44);
+        arg1.m_chr2 = gamGetChrID(&D_007812C0, arg1.m_oid2);
     }
     if (arg1.m_flg & 0x5000) {
-        if (func_001D046C(&D_007812C0, arg1.m_unk44) == 0) {
+        if (gamExists(&D_007812C0, arg1.m_unk44) == 0) {
             arg1.m_chr1 = -1;
         } else {
-            arg1.m_chr1 = func_001CBE38(&D_007812C0, arg1.m_unk44);
+            arg1.m_chr1 = gamGetChrID(&D_007812C0, arg1.m_unk44);
         }
     }
     if (arg1.m_flg & 0x80002) {
@@ -3411,7 +3411,7 @@ extern "C" void func_001DEAAC(GamTrgMan *arg0)
     float pos[4];
     int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
 
-    func_001D05F4(&D_007812C0, oid, pos);
+    gamGetPos(&D_007812C0, oid, pos);
     if (arg0->m_list1.size() != 0) {
         it = arg0->m_list1.begin();
         last = arg0->m_list1.end();
@@ -3434,7 +3434,7 @@ extern "C" void func_001DEC14(GamTrgMan *arg0)
     GamList<GamTrgElem>::iterator last;
     float pos[4];
     int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    func_001D05F4(&D_007812C0, oid, pos);
+    gamGetPos(&D_007812C0, oid, pos);
     if (arg0->m_list1.size() != 0) {
         it = arg0->m_list1.begin();
         last = arg0->m_list1.end();
@@ -3603,10 +3603,10 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3635,19 +3635,19 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
                 }
                 if ((*it).m_chr2 == -1) {
-                    if (func_001D046C(&D_007812C0, (*it).m_oid2) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_oid2) == 0) {
                         continue;
                     }
-                    (*it).m_chr2 = func_001CBE38(&D_007812C0, (*it).m_oid2);
+                    (*it).m_chr2 = gamGetChrID(&D_007812C0, (*it).m_oid2);
                     if ((*it).m_chr2 == -1) {
                         continue;
                     }
@@ -3674,19 +3674,19 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
             }
             if (flg & 0x80800) {
                 if ((*it).m_chr1 == -1) {
-                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
                 }
                 if ((*it).m_chr2 == -1) {
-                    if (func_001D046C(&D_007812C0, (*it).m_oid2) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_oid2) == 0) {
                         continue;
                     }
-                    (*it).m_chr2 = func_001CBE38(&D_007812C0, (*it).m_oid2);
+                    (*it).m_chr2 = gamGetChrID(&D_007812C0, (*it).m_oid2);
                     if ((*it).m_chr2 == -1) {
                         continue;
                     }
@@ -3734,19 +3734,19 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
                 }
                 if ((*it).m_chr2 == -1) {
-                    if (func_001D046C(&D_007812C0, (*it).m_oid2) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_oid2) == 0) {
                         continue;
                     }
-                    (*it).m_chr2 = func_001CBE38(&D_007812C0, (*it).m_oid2);
+                    (*it).m_chr2 = gamGetChrID(&D_007812C0, (*it).m_oid2);
                     if ((*it).m_chr2 == -1) {
                         continue;
                     }
@@ -3766,10 +3766,10 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (func_001D046C(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = func_001CBE38(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3912,7 +3912,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
 #ifdef ROR_ENHANCE
                 if (!ror_enhance_looking())
 #endif
-                func_001CCC30(&D_007812C0, oid);
+                gamRemoveObject(&D_007812C0, oid);
                 result |= 0x200;
             }
             if (flg & 0x40000) {
@@ -4021,7 +4021,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
             if (!((*act).m_flg & 0x8000000) && !((*act).m_flg & 0x4000000) && D_007812C0.chkSysFlg(0x8000)) {
                 continue;
             }
-            if (D_007812C0.func_001D1A48() != 0) {
+            if (D_007812C0.gamIsMenuOpen() != 0) {
                 continue;
             }
             if ((*act).m_unk34 == 0) {

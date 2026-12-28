@@ -152,7 +152,7 @@ extern const unsigned short D_002F0C78[];
 
 static inline int FshAnimDone(EmyOut *self)
 {
-    int r = func_001D19A8(&D_007812C0, self->m_id);
+    int r = gamIsMotionDone(&D_007812C0, self->m_id);
     if (r != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -639,9 +639,9 @@ void FshOutDisappear::enter()
     func_001D23F8(&D_007812C0, self->m_id, 1);
     emyPlayMotion(self, 0x16, 0x100);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     self->m_step = 0;
 }
 
@@ -650,9 +650,9 @@ void FshOutDisappear::exit()
     FshOutDisappear *self = this;
     func_001D23F8(&D_007812C0, self->m_id, 0);
     self->m_owner->m_unk0C = 1;
-    func_001D10D0(&D_007812C0, self->m_id, 0x40);
-    func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-    func_001D1410(&D_007812C0, self->m_id, 0x400);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
     func_00166AD0(self);
 }
 
@@ -669,7 +669,7 @@ void FshOutAppear::enter()
 
 static inline int appearDone(FshOutAppear *self)
 {
-    int res = func_001D19A8(&D_007812C0, self->m_id);
+    int res = gamIsMotionDone(&D_007812C0, self->m_id);
     if (res != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -915,7 +915,7 @@ extern "C" int func_00157230(FshOutAtk *self, int theUseMat, void *theTarget)
     float *targetPos = target;
     const char *nodeName = "Bip01 Spine1";
     GamMan *game = &D_007812C0;
-    int no = func_001CBE38(game, (unsigned int)theTarget);
+    int no = gamGetChrID(game, (unsigned int)theTarget);
     MagScene *scene = &D_006FBD80;
     DogActor *actor = &scene->m_actor[no];
     int node = actor->getNodeIndexByName(nodeName);
@@ -924,7 +924,7 @@ extern "C" int func_00157230(FshOutAtk *self, int theUseMat, void *theTarget)
     targetPos[0] = mat[3][0];
     targetPos[1] = mat[3][1];
     targetPos[2] = mat[3][2];
-    rot[1] = scene->m_actor[func_001CBE38(game, self->m_id)].getCurRotY();
+    rot[1] = scene->m_actor[gamGetChrID(game, self->m_id)].getCurRotY();
     func_00166B74(self, selfPos);
     for (i = 0; i < 4; i++) {
         float step = i * 20.0f;
@@ -1227,7 +1227,7 @@ void FshOutCollision::enter()
 int FshOutCollision::exec()
 {
     FshOutCollision *self = this;
-    register int r PS2_REG("$4") = func_001D19A8(&D_007812C0, self->m_id);
+    register int r PS2_REG("$4") = gamIsMotionDone(&D_007812C0, self->m_id);
     register int ret PS2_REG("$2") = (r != 0) ? 0x13 : -1;
     if (r != 0) {
         self->m_owner->m_actionDone = 1;
@@ -1284,7 +1284,7 @@ int FshOutTest::exec()
 
     switch (self->m_step) {
     case 1:
-        animDone = func_001D19A8(&D_007812C0, self->m_id);
+        animDone = gamIsMotionDone(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
             self->m_owner->m_actionDone = 1;
@@ -1295,7 +1295,7 @@ int FshOutTest::exec()
         }
         break;
     case 2:
-        animDone = func_001D19A8(&D_007812C0, self->m_id);
+        animDone = gamIsMotionDone(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
             self->m_owner->m_actionDone = 1;
@@ -1306,7 +1306,7 @@ int FshOutTest::exec()
         }
         break;
     case 3:
-        animDone = func_001D19A8(&D_007812C0, self->m_id);
+        animDone = gamIsMotionDone(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
             self->m_owner->m_actionDone = 1;
@@ -1317,7 +1317,7 @@ int FshOutTest::exec()
         }
         break;
     case 4:
-        animDone = func_001D19A8(&D_007812C0, self->m_id);
+        animDone = gamIsMotionDone(&D_007812C0, self->m_id);
         if (animDone != 0) {
             tries = animDone != 0;
             self->m_owner->m_actionDone = 1;
@@ -1350,9 +1350,9 @@ int FshOutDead::exec()
                 func_001DA740((ACHRstat *)self->m_objStat, 0x1B, buf);
                 self->m_owner->m_unk0C = 1;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
-                func_001D10D0(&D_007812C0, self->m_id, 0x40);
-                func_001D1410(&D_007812C0, self->m_id, 0x10000000);
-                func_001D1410(&D_007812C0, self->m_id, 0x400);
+                gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
+                gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
+                gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             }
             break;
         case 1:
@@ -1403,9 +1403,9 @@ void FshOutDead::enter()
     }
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
+    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     self->m_unk38 = 0;
     func_00165570(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;

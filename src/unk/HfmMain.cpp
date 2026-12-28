@@ -204,12 +204,12 @@ extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
 extern "C" float func_00167E38(EmyOut *);
 // (emyPlayStandMotion comes from unk/00166AD0.h.)
-extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
+extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 
 static inline int HfmAnimDone(EmyOut *self, GamMan *world)
 {
-    int ret = func_001D19A8(world, self->m_id);
+    int ret = gamIsMotionDone(world, self->m_id);
     if (ret != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -620,7 +620,7 @@ extern "C" void func_001452FC(HfmMain *self)
         if (stack.sp2 != 0xFFFF) {
             gamLoadChara((GamMan *)base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
         } else {
-            func_001CC250((GamMan *)base, -1, stack.sp4, stack.sp0, 0, 0);
+            gamMakeObject((GamMan *)base, -1, stack.sp4, stack.sp0, 0, 0);
         }
         emyHoldItem(self->m_id, stack.sp4);
     }
@@ -1036,7 +1036,7 @@ int HfmOutSlap::exec()
         }
         if (self->m_unk48 > thresh) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if (self->m_unk48 > self->m_unk54 && self->m_unk64 == 0) {
             func_001694CC(self, 0x38);
@@ -1064,7 +1064,7 @@ int HfmOutSlap::exec()
         }
         if (self->m_unk48 == self->m_unk50) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_unk48 = 0;
             self->m_step = (self->m_unk3C == 0) ? 2 : 3;
         }
@@ -1497,7 +1497,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
         }
         if (self->m_unk48 > thresh) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_unk48, 0xE, 0x11) != 0.0f) {
             if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
@@ -1521,7 +1521,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
         }
         if (self->m_unk48 == 0x11) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_unk48 = 0;
             self->m_step = 2;
         }
@@ -1554,7 +1554,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
         }
         if (self->m_unk48 > thresh) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_unk48, 8, 0xB) != 0.0f) {
             if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
@@ -1577,7 +1577,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
         }
         if (self->m_unk48 == 0xB) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_unk48 = 0;
             self->m_step = 4;
         }
@@ -1625,10 +1625,10 @@ extern "C" int hfmRideJump(HfmOutRide *self)
         }
         if (self->m_unk48 >= 0x42) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         } else {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_unk48, 0x4B, 0x4E) != 0.0f) {
             if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
@@ -1657,14 +1657,14 @@ extern "C" int hfmRideJump(HfmOutRide *self)
         self->m_unk48++;
         if (self->m_unk48 >= 0x59) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         } else {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_unk48 = 0;
             func_00146AE4(self);
         }
@@ -1687,7 +1687,7 @@ extern "C" void func_00147760(HfmOutRide *self)
     ((HfmMain *)self->m_owner)->m_unk238 = 1;
     func_001694CC(self, 0x39);
     self->m_owner->setThinkEnable(1);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     self->m_unk48 = 0;
     self->m_step = 7;
     {
@@ -1769,11 +1769,11 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
     self->m_unk48++;
     if (self->m_unk48 >= 7) {
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         ((HfmMain *)self->m_owner)->m_unk238 = 1;
     } else {
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     }
 
     if (HfmAnimDone(self, &D_007812C0) == 0) {
@@ -1798,11 +1798,11 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                 ((HfmMain *)self->m_owner)->m_unk238 = 0;
                 self->m_owner->setThinkEnable(0);
                 ((HfmMain *)self->m_owner)->setWait(0x28);
-                func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
-                func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
+                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+                self->m_unk94 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid);
                 int side = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
                 self->m_unk60 = side;
                 ((HfmMain *)self->m_owner)->m_unk23C = side;
@@ -1832,7 +1832,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
         }
     } else {
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         ((HfmMain *)self->m_owner)->m_unk238 = 0;
         self->m_unk48 = 0;
         self->m_unk84 = 0;
@@ -1960,9 +1960,9 @@ extern "C" void func_001481B8(HfmOutRide *self)
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
         ((HfmMain *)self->m_owner)->m_unk238 = 0;
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
         func_00146AE4(self);
     }
 }
@@ -2087,10 +2087,10 @@ extern "C" void func_00148620(HfmOutRide *self)
     self->m_unk48++;
     if (self->m_unk48 >= 7) {
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     } else {
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     }
 
     if (HfmAnimDone(self, &D_007812C0) == 0) {
@@ -2101,18 +2101,18 @@ extern "C" void func_00148620(HfmOutRide *self)
                 if (D_007812C0.chkSysFlg(4)) {
                     self->m_owner->setThinkEnable(0);
                     ((HfmMain *)self->m_owner)->setWait(0x28);
-                    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+                    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+                    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+                    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                     self->m_unk68 = func_0010423C(0x14, 0x28);
                     self->m_owner->m_unk150 = 2;
-                    DogActor *actor = &scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid)];
+                    DogActor *actor = &scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid)];
                     func_00167D88(self, vec, 26.5f);
                     actor->m_pos.m_x = vec[0];
                     actor->m_pos.m_y = vec[1];
                     actor->m_pos.m_z = vec[2];
                     actor->m_dirty = 1;
-                    self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                    self->m_unk94 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
                     self->m_unk60 = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
                     ((HfmMain *)self->m_owner)->m_unk23C = self->m_unk60;
                     if (self->m_unk60 == 0) {
@@ -2139,7 +2139,7 @@ extern "C" void func_00148620(HfmOutRide *self)
         }
     } else {
         self->m_owner->setThinkEnable(1);
-        func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         self->m_unk48 = 0;
         self->m_unk84 = 0;
         func_00146AE4(self);
@@ -2157,9 +2157,9 @@ extern "C" void func_00148A00(HfmOutRide *self)
     }
     func_001680A0_v0(self, 0x19, 0);
     func_001694CC(self, 0x37);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
     self->m_owner->setThinkEnable(1);
     self->m_unk48 = 0;
     self->m_unk84 = 0;
@@ -2274,9 +2274,9 @@ void HfmOutDead::enter()
     param.m_unk08 = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_unk0C = 0;
-    func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
+    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     func_001680A0_v0(self, 0x31, 0x100);
     func_00165570(self->m_owner);
     self->m_owner->m_unk150 = 0;
@@ -2341,7 +2341,7 @@ int HfmOutBitten::exec()
         if (hfmTickHoldTimer((HfmMain *)self->m_owner) == 0) {
             self->stopVoice();
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             func_001680A0_v0(self, 0xE, 0);
             self->m_unk38 = 0x19;
             func_001694CC(self, 0x12);
@@ -2350,7 +2350,7 @@ int HfmOutBitten::exec()
         break;
     case 1:
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if (--self->m_unk38 == 0) {
             func_001FAC60(0xBU, self->m_id, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
             func_00144308(0);
@@ -2359,11 +2359,11 @@ int HfmOutBitten::exec()
         break;
     case 2:
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             ret = 7;
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         break;
     }
@@ -2398,7 +2398,7 @@ int HfmOutCounter::exec()
     case 0:
         self->m_unk38++;
         self->m_owner->setThinkEnable(0);
-        func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if ((float)HfmInRange(self->m_unk38, 8, 0x17) != 0.0f) {
             if (self->m_unk3C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
                 self->m_unk3C = 1;
@@ -2426,15 +2426,15 @@ int HfmOutCounter::exec()
     case 2:
         if ((unsigned int)self->m_unk38 < 0x1CU) {
             self->m_owner->setThinkEnable(0);
-            func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         } else {
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             ret = 7;
             self->m_owner->setThinkEnable(1);
-            func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
         }
         break;

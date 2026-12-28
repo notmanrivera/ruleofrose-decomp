@@ -1807,7 +1807,7 @@ fileExists__FPCc = 0x001BE84C; // type:func
 // cmpU16__FPUsT0: -1/0/1 compare of two unsigned shorts; bsearch comparator for FntCanvas's code table (fntFindGlyph)
 cmpU16__FPUsT0 = 0x001BFFAC; // type:func
 // unk/001D1BEC.cpp, GamMan (detachActor stays an extern "C" function under its mangled name: as a fifth member in game/gamman.h it changes snd/rxmpeg.cpp).
-// detachActor__6GamManUiUi: when func_001D046C(oid) is set: MagSystem::attachActor(chr, -1, 0), and for an ACHR second id (kind 1) clears its m_attachID
+// detachActor__6GamManUiUi: when gamExists(oid) is set: MagSystem::attachActor(chr, -1, 0), and for an ACHR second id (kind 1) clears its m_attachID
 detachActor__6GamManUiUi = 0x001D1BEC; // type:func
 // hasACHR__6GamManUi: index < 0x80 and m_achrTbl[index] != 0
 hasACHR__6GamManUi = 0x001D2AAC; // type:func
@@ -2957,3 +2957,44 @@ gamAddObjectEffect = 0x001CBA0C; // type:func
 gamGetObjectEffect = 0x001CBAFC; // type:func
 gamStopGlint = 0x001CBB80; // type:func
 gamDropEffects = 0x001CBD0C; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamMan: characters and objects by id.
+gamGetActor = 0x001CBDB8; // type:func
+gamGetChrID = 0x001CBE38; // type:func
+gamGetUid = 0x001CBEDC; // type:func
+gamGetSectorId = 0x001CBF4C; // type:func
+gamSetScriptBlock = 0x001CBDFC; // type:func
+gamAllocPlaced = 0x001CBFB0; // type:func
+gamFreePlaced = 0x001CC004; // type:func
+gamMakePlacedObject = 0x001CC044; // type:func
+gamMakeObject = 0x001CC250; // type:func
+gamMakeEnemyGroup = 0x001CC560; // type:func
+gamDeleteFchr = 0x001CC7C8; // type:func
+gamDeletePlaced = 0x001CC970; // type:func
+gamRemoveObject = 0x001CCC30; // type:func
+gamCountAchr = 0x001D044C; // type:func
+gamCountFchr = 0x001D045C; // type:func
+gamExists = 0x001D046C; // type:func
+gamGetDistanceXZ = 0x001CFB48; // type:func
+gamSetPos = 0x001CFBE4; // type:func
+gamSetSector = 0x001CFDA4; // type:func
+gamUpdateSector = 0x001CFE1C; // type:func
+gamSetRot = 0x001CFE78; // type:func
+gamSetRotY = 0x001D024C; // type:func
+gamGetPos = 0x001D05F4; // type:func
+gamGetRot = 0x001D06B8; // type:func
+gamGetCurRotY = 0x001D0758; // type:func
+gamSetEdgeCollision = 0x001D080C; // type:func
+gamSetBoxCollision = 0x001D091C; // type:func
+gamSetQuadCollision = 0x001D0C64; // type:func
+gamStartCollisionGrow = 0x001D0EFC; // type:func
+gamSetObjFlag = 0x001D10D0; // type:func
+gamClearObjFlag = 0x001D1410; // type:func
+gamCheckObjFlag = 0x001D1720; // type:func
+gamCheckDamageFlag = 0x001D17C8; // type:func
+gamSetDamageFlag = 0x001D1838; // type:func
+gamClearDamageFlag = 0x001D18C4; // type:func
+gamIsMoveDone = 0x001D1958; // type:func
+gamIsMotionDone = 0x001D19A8; // type:func
+gamIsTurnDone = 0x001D19F8; // type:func
+gamIsMenuOpen = 0x001D1A48; // type:func
+gamAttach = 0x001D1A5C; // type:func

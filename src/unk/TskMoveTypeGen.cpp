@@ -198,7 +198,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
     case 12:
         arg0->m_curTargetOid = arg0->m_targetOid;
         arg0->m_speed = arg0->m_baseSpeed;
-        func_001D05F4(&D_007812C0, arg0->m_targetOid, arg0->m_targetPos.f);
+        gamGetPos(&D_007812C0, arg0->m_targetOid, arg0->m_targetPos.f);
         angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         angle = arg0->m_speed < 0.0f ? wrapPi(angle + 3.14159265358979323846) : wrapPi(angle);
         arg0->m_unk84 = 0;
@@ -335,7 +335,7 @@ extern "C" float moveGenAim(TskMoveTypeGen *arg0)
     case 12: {
         arg0->m_curTargetOid = arg0->m_targetOid;
         arg0->m_speed = arg0->m_baseSpeed;
-        func_001D05F4(&D_007812C0, arg0->m_targetOid, arg0->m_targetPos.f);
+        gamGetPos(&D_007812C0, arg0->m_targetOid, arg0->m_targetPos.f);
         angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - pos[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         angle = arg0->m_speed < 0.0f ? wrapPi(angle + 3.14159265358979323846) : wrapPi(angle);
         arg0->m_unk84 = 0;
@@ -606,7 +606,7 @@ TskMoveTypeRound::TskMoveTypeRound(int theOid, int theMode, int theTarget, int t
     switch (theMode) {
     case 0:
         m_targetOid = theTarget;
-        m_targetChrID = func_001CBE38(&D_007812C0, theTarget);
+        m_targetChrID = gamGetChrID(&D_007812C0, theTarget);
         GET_ACTOR_VEC(m_targetPos, m_targetChrID, m_pos);
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCB8;
         chrPlayMotion(m_chrID, theMtn, 0, 0x100, theOid, theMtnSpeed, 0);
@@ -620,7 +620,7 @@ TskMoveTypeRound::TskMoveTypeRound(int theOid, int theMode, int theTarget, int t
         break;
     case 2:
         m_targetOid = theTarget;
-        m_targetChrID = func_001CBE38(&D_007812C0, theTarget);
+        m_targetChrID = gamGetChrID(&D_007812C0, theTarget);
         GET_ACTOR_VEC(m_targetPos, m_targetChrID, m_pos);
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCC8;
         m_mtnTask = (TskMtnMove *)func_001F59B4(theOid, theMtn, -1, 0x100, 0, theMtnSpeed, 32769.0f);
@@ -932,7 +932,7 @@ extern "C" void movePathAim(TskMovePointPath *arg0)
     float *p;
     TskVec4 *pos = &arg0->m_pos;
 
-    func_001D05F4(&D_007812C0, arg0->m_oid, (float *)pos);
+    gamGetPos(&D_007812C0, arg0->m_oid, (float *)pos);
     p = arg0->m_points;
     angle = func_002180E4(&dist, p[0] - pos->f[0], p[1] - arg0->m_pos.f[2]);
     if (arg0->m_type < 4) {
@@ -944,7 +944,7 @@ extern "C" void movePathAim(TskMovePointPath *arg0)
         arg0->m_rot.f[1] = angle;
         arg0->m_vel.f[2] = c;
         arg0->m_cnt = steps;
-        func_001CFE78(&D_007812C0, arg0->m_oid, arg0->m_rot.f);
+        gamSetRot(&D_007812C0, arg0->m_oid, arg0->m_rot.f);
     } else {
         arg0->m_cnt = mtnStepsForWay(
             arg0->m_oid,
@@ -1640,7 +1640,7 @@ extern "C" int movePhysicStep(TskMovePhysic *arg0)
     TskVec4 next;
     DogModelHit hit;
     arg0->m_frame++;
-    func_001D05F4(&D_007812C0, arg0->m_oid, arg0->m_pos.f);
+    gamGetPos(&D_007812C0, arg0->m_oid, arg0->m_pos.f);
     float time = (float)arg0->m_frame / 30.0f;
     float up, len;
     if (time > 0.5f) up = func_001EF0D8(arg0, time) - func_001EF0D8(arg0, time - 0.5f);
@@ -1743,7 +1743,7 @@ TskAvoidMove::TskAvoidMove(unsigned int theOid, GamStatOut *theHit, int theSteps
             *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFD8;
             return;
         }
-        if (((theHit->m_oid >> 28) & 3) == 1 && func_001D1720(&D_007812C0, theHit->m_oid, 0x4000)) {
+        if (((theHit->m_oid >> 28) & 3) == 1 && gamCheckObjFlag(&D_007812C0, theHit->m_oid, 0x4000)) {
             *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFD8;
             return;
         }
@@ -1785,7 +1785,7 @@ void TskAvoidMove::term()
     TskAvoidMove *arg0 = this;
     ObjStat *obj;
 
-    if (func_001D046C(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamExists(&D_007812C0, arg0->m_oid) != 0) {
         obj = arg0->m_obj;
         if (obj != 0) {
             obj->unsetFlg(0x4000);
@@ -1923,7 +1923,7 @@ extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2
     arg0->m_avoidOid = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
-    if (!func_001F5558(arg1, point, D_002FDFE0)) func_001D05F4(&D_007812C0, arg1, point);
+    if (!func_001F5558(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
     float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
     float length = dist;
     arg0->m_yaw = angle;
@@ -1976,7 +1976,7 @@ extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2
     arg0->m_avoidOid = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
-    if (!func_001F5558(arg1, point, D_002FDFE0)) func_001D05F4(&D_007812C0, arg1, point);
+    if (!func_001F5558(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
     float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
     float len = dist;
     float r = func_001D4A3C(&D_007812C0, arg1, 0);
@@ -2056,7 +2056,7 @@ extern "C" void func_001F0358(TskAvoidMove *arg0, int arg1, float *arg2, int arg
 int TskAvoidMove::exec(int, int, void *)
 {
     TskAvoidMove *arg0 = this;
-    if (func_001D046C(&D_007812C0, arg0->m_oid) == 0) {
+    if (gamExists(&D_007812C0, arg0->m_oid) == 0) {
         return 1;
     }
     return (arg0->*(arg0->m_func))();
@@ -2074,7 +2074,7 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
     TskChrRot *arg0 = (TskChrRot *)theTask;
     *(void **)arg0 = (void *)&_vt$9TskChrRot;
     arg0->m_oid = arg1;
-    arg0->m_chrID = func_001CBE38(&D_007812C0, arg1);
+    arg0->m_chrID = gamGetChrID(&D_007812C0, arg1);
     arg0->m_unk30 = wrapPi(f0);
     arg0->m_unk40 = arg4;
     ACHRstat *obj = D_007812C0.getACHRstat(arg0->m_oid);
@@ -2155,7 +2155,7 @@ extern "C" int chrRotStep(TskChrRot *arg0) {
         if (angle < -3.14159265358979323846) angle += 6.28318530717958647692;
         if (angle > 3.14159265358979323846) angle -= 6.28318530717958647692;
         arg0->m_rot.f[1] = angle;
-        func_001CFE78(&D_007812C0, arg0->m_oid, arg0->m_rot.f);
+        gamSetRot(&D_007812C0, arg0->m_oid, arg0->m_rot.f);
         int *id = &arg0->m_achr->m_mtnTaskID;
         if (func_001E7D7C(&D_007A3D80, *id)) {
         arg0->m_mtnTask = (TskMtnMove *)func_001E79C0(&D_007A3D80, *id);
@@ -2188,7 +2188,7 @@ extern "C" int chrRotCheckDone(TskChrRot *arg0) {
         arg0->m_rot.f[3] = 1.0f;
         arg0->m_rot.f[0] = 0.0f;
         arg0->m_rot.f[2] = 0.0f;
-        func_001CFE78(&D_007812C0, arg0->m_oid, &arg0->m_rot.f[0]);
+        gamSetRot(&D_007812C0, arg0->m_oid, &arg0->m_rot.f[0]);
         return 1;
     }
     return 0;
@@ -2236,7 +2236,7 @@ extern "C" void func_001F0F9C(unsigned int arg0, float fparg0, float fparg1)
     TskVec4 rot;
     float diff;
 
-    func_001D06B8(&D_007812C0, arg0, (float *)&rot);
+    gamGetRot(&D_007812C0, arg0, (float *)&rot);
     if (rot.f[1] != fparg0) {
         diff = fparg0 - rot.f[1];
         if (diff < -3.14159265358979323846) {
@@ -2254,7 +2254,7 @@ extern "C" void func_001F10A4(unsigned int arg0, float fparg0, int arg1)
     TskVec4 rot;
     float diff;
 
-    func_001D06B8(&D_007812C0, arg0, (float *)&rot);
+    gamGetRot(&D_007812C0, arg0, (float *)&rot);
     if (rot.f[1] != fparg0) {
         diff = fparg0 - rot.f[1];
         if (diff < -3.14159265358979323846) {
@@ -2352,7 +2352,7 @@ extern "C" void func_001F1670(unsigned int arg0, float fparg0, int arg1, float f
         *slot = -1;
     }
     if (fparg2 >= 32769.0f) {
-        func_001D06B8(&D_007812C0, arg0, (float *)&rot);
+        gamGetRot(&D_007812C0, arg0, (float *)&rot);
         fparg2 = rot.f[1];
     }
     diff = fparg0 - fparg2;
