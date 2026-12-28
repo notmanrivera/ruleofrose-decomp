@@ -386,6 +386,7 @@ Movies: `src/sdk/libmpeg.cpp` hands the packets to the game's callbacks as
 Sony's library did, and `src/host/mpeg2.cpp`, our own decoder, turns them into
 pictures (what the disc has: progressive MPEG-2). Music and movie sound go through
 `src/sdk/rxsnd.cpp`, which decodes the SPU's ADPCM and mixes one vsync at a time.
+Samples in between go through the chip's own Gaussian filter (`g_spu_filter`).
 
 ### Guest memory
 
@@ -437,8 +438,9 @@ not seen there.
 
 ## Known limits
 
-- No reverb, and the sound effects are new: volumes were not compared with
-  the console yet.
+- No reverb: the game asks for it, but in the room whose sound chip was read
+  (chapter 2's cafeteria, in PCSX2) its return volume is 0. Music, room sounds
+  and the menu's effect are within 0.3 dB of PCSX2 there.
 - Drawing is done by the processor (several threads, four pixels at a time),
   or with `--improve resolution=2` by the graphics card (`gsgl.cpp`).
 - `rxfile` reads finish at once.

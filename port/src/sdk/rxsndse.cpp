@@ -221,8 +221,9 @@ bool mix_voice(Voice &v, const Effect &e, const float volume[2], float *out, int
             v.at = loop + fmod(v.at - count, count - loop);
         }
         const int k = (int)v.at;
-        const float a = pcm[k], b = k + 1 < count ? pcm[k + 1] : loop >= 0 ? pcm[loop] : a;
-        const float sample = (a + (b - a) * (float)(v.at - k)) * v.level;
+        // Past the end: the loop's start, or silence.
+        auto after = [&](int j) { return j < count ? pcm[j] : loop >= 0 ? pcm[loop + (j - count) % (count - loop)] : 0; };
+        const float sample = spu_between(k ? pcm[k - 1] : 0.0f, pcm[k], after(k + 1), after(k + 2), (float)(v.at - k)) * v.level;
         out[i * 2] += sample * v.volume[0] * volume[0];
         out[i * 2 + 1] += sample * v.volume[1] * volume[1];
         if ((v.level -= v.fall) <= 0)
