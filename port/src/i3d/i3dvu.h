@@ -17,6 +17,8 @@ struct I3dKernel {
 };
 
 extern bool i3dChecking;
+extern bool i3dInterpreting;
+unsigned int i3dInterpret(const I3dKernel &, void *, const void *, const void *);
 unsigned int i3dVerify(const I3dKernel &, void *, const void *, const void *);
 void i3dRegister(const I3dKernel &);
 
@@ -32,7 +34,27 @@ inline unsigned int I3dKernel::run(void *out, const void *first, const void *sec
 {
     if (i3dChecking)
         return i3dVerify(*this, out, first, second);
+    if (i3dInterpreting)
+        return i3dInterpret(*this, out, first, second);
     return compute(out, first, second);
 }
+
+// Routines with several outputs describe their write set before either
+// implementation runs. Addresses here are the words passed in EE registers.
+struct I3dWrites {
+    virtual void add(const void *address, unsigned int size) = 0;
+};
+
+struct I3dWideKernel {
+    unsigned int address;
+    unsigned int (*compute)(const unsigned int *);
+    void (*outputs)(const unsigned int *, I3dWrites &);
+    void (*randomCase)(unsigned int);
+    I3dWideKernel(unsigned int, unsigned int (*)(const unsigned int *),
+                  void (*)(const unsigned int *, I3dWrites &), void (*)(unsigned int));
+    unsigned int run(const unsigned int *) const;
+};
+
+void *i3dAddress(unsigned int address);
 
 #endif

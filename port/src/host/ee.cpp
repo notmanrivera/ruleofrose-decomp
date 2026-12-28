@@ -42,6 +42,7 @@ int sceGsSyncPath(int, unsigned short);
 }
 
 bool i3dChecking;
+bool i3dInterpreting;
 
 namespace ror {
 
@@ -57,6 +58,7 @@ static std::vector<uint32_t> g_code;            // the MIPS code, before guest_c
 static bool g_ready;
 static Vu g_vu0;
 static const I3dKernel *native[(kEnd - kStart) / 4];
+static const I3dWideKernel *wide[(kEnd - kStart) / 4];
 static bool useNative;
 static uint64_t checked[(kEnd - kStart) / 4];
 static void checkRandomInputs();
@@ -70,6 +72,11 @@ void ee_profile_report()
 {
     if (i3dChecking)
         for (const I3dKernel *kernel : native)
+            if (kernel)
+                log("EE verified %08X: %llu game calls exact", kernel->address,
+                    (unsigned long long)checked[(kernel->address - kStart) / 4]);
+    if (i3dChecking)
+        for (const I3dWideKernel *kernel : wide)
             if (kernel)
                 log("EE verified %08X: %llu game calls exact", kernel->address,
                     (unsigned long long)checked[(kernel->address - kStart) / 4]);
@@ -153,6 +160,7 @@ void ee_init()
     g_vu0.mem_mask = 255;
     g_vu0.reset();
     useNative = !getenv("ROR_EE_INTERPRET");
+    i3dInterpreting = !useNative;
     i3dChecking = getenv("ROR_EE_CHECK") != nullptr;
     int programs = 0;
     for (uint32_t at = kVu0Code; at + 4 <= kVu0CodeEnd;) {
@@ -314,13 +322,44 @@ static inline bool uncached(uint32_t a)
     const uint32_t ram = a & 0x0FFFFFFF;
     return (a >> 28 == 2 || a >> 28 == 3) && ps2_has(ram);
 }
+struct OutputCopies : I3dWrites {
+    struct Region {
+        uint8_t *live;
+        std::vector<uint8_t> expected, actual;
+    };
+    std::vector<Region> regions;
+    bool original = true;
+
+    void add(const void *address, unsigned int size) override
+    {
+        if (!size)
+            return;
+        auto p = (uint8_t *)address;
+        regions.push_back({p, {p, p + size}, {p, p + size}});
+    }
+
+    uint8_t *redirect(uint8_t *p)
+    {
+        for (Region &r : regions) {
+            uintptr_t offset = (uintptr_t)p - (uintptr_t)r.live;
+            if (offset < r.expected.size())
+                return (original ? r.expected : r.actual).data() + offset;
+        }
+        return p;
+    }
+};
+static thread_local OutputCopies *copies;
+
 static inline uint8_t *mem(uint32_t a)
 {
+    uint8_t *p;
     if (GUEST_MOVED) {
         a = guest_whole(a);
-        return ps2_has(a) ? guest_at(a) : hardware_at(a);
+        p = ps2_has(a) ? guest_at(a) : hardware_at(a);
+    } else {
+        p = (uint8_t *)(uintptr_t)(uncached(a) ? a & 0x0FFFFFFF : a);
     }
-    return (uint8_t *)(uintptr_t)(uncached(a) ? a & 0x0FFFFFFF : a);
+    return copies ? copies->redirect(p) : p;
 }
 
 // GUEST_MOVED: an address of the PS2 that `lui` and `addiu` just made. (A number
@@ -373,12 +412,12 @@ static uint32_t scratchpad_offset(uint32_t at) { return at; }
 #endif
 static void scratchpad_dma(uint32_t channel)
 {
-    volatile uint32_t *reg = (volatile uint32_t *)hardware_at(channel);
+    volatile uint32_t *reg = (volatile uint32_t *)mem(channel);
     if (!(reg[0] & 0x100))
         return;
     uint32_t to = reg[4], n = reg[8] & 0xFFFF, spr = scratchpad_offset(reg[32]);
     for (; n; n--, to += 16, spr += 16) {
-        void *pad = hardware_at(PS2_SCRATCHPAD | (spr & 0x3FF0));
+        void *pad = mem(PS2_SCRATCHPAD | (spr & 0x3FF0));
         if (channel == 0x1000D000)
             memcpy(mem(to), pad, 16);
         else
@@ -769,6 +808,16 @@ static void run(Cpu &c, bool original = false)
             continue;
         }
         const I3dKernel *kernel = native[(pc - kStart) / 4];
+        const I3dWideKernel *extended = wide[(pc - kStart) / 4];
+        if (extended && useNative && !original) {
+            unsigned args[8];
+            for (int i = 0; i < 8; i++)
+                args[i] = c.r[4+i].w[0];
+            ret_i(c, extended->run(args));
+            c.pc = c.r[31].w[0];
+            entry = false;
+            continue;
+        }
         if (kernel && useNative && !original) {
             int arg = 0;
             void *out = kernel->outputSize ? mem(c.r[4 + arg++].w[0]) : nullptr;
@@ -903,11 +952,103 @@ static void checkRandomInputs()
         randomCheck = false;
         log("EE %08X: 1024 random cases exact", kernel->address);
     }
+    for (const I3dWideKernel *kernel : wide) {
+        if (!kernel || !kernel->randomCase)
+            continue;
+        randomCheck = true;
+        for (unsigned test = 0; test < 1024; ++test)
+            kernel->randomCase(test);
+        randomCheck = false;
+        log("EE %08X: 1024 random cases exact", kernel->address);
+    }
 }
 
 }  // namespace ror
 
 using namespace ror;
+
+void *i3dAddress(unsigned address)
+{
+    return mem(address);
+}
+
+static Cpu interpret(unsigned address, const unsigned *args, int count)
+{
+    Cpu c = {};
+    c.pc = address;
+    c.r[31].w[0] = kReturn;
+    c.r[29].w[0] = g_sp ? g_sp : (uintptr_t)(g_stack + sizeof g_stack);
+    for (int i = 0; i < count; ++i)
+        c.r[4+i].sd[0] = (int32_t)args[i];
+    FloatMode mode;
+    run(c, true);
+    return c;
+}
+
+unsigned int i3dInterpret(const I3dKernel &kernel, void *out, const void *first, const void *second)
+{
+    unsigned args[3];
+    int count = 0;
+    if (kernel.outputSize)
+        args[count++] = (uintptr_t)out;
+    if (kernel.firstSize)
+        args[count++] = (uintptr_t)first;
+    if (kernel.secondSize)
+        args[count++] = (uintptr_t)second;
+    Cpu c = interpret(kernel.address, args, count);
+    return kernel.result == I3dKernel::Float ? c.fw[0] : c.r[2].w[0];
+}
+
+I3dWideKernel::I3dWideKernel(unsigned address, unsigned (*compute)(const unsigned *),
+                             void (*outputs)(const unsigned *, I3dWrites &), void (*randomCase)(unsigned))
+    : address(address), compute(compute), outputs(outputs), randomCase(randomCase)
+{
+    wide[(address - kStart) / 4] = this;
+}
+
+unsigned I3dWideKernel::run(const unsigned *args) const
+{
+    if (i3dInterpreting)
+        return interpret(address, args, 8).r[2].w[0];
+    if (!i3dChecking)
+        return compute(args);
+
+    OutputCopies writes;
+    if (outputs)
+        outputs(args, writes);
+    Vu saved = g_vu0;
+    copies = &writes;
+    unsigned expected = interpret(address, args, 8).r[2].w[0];
+    g_vu0 = saved;
+    copies->original = false;
+    unsigned actual = compute(args);
+    copies = nullptr;
+    uint64_t &count = checked[(address - kStart) / 4];
+    if (!outputs && expected != actual) {
+        log("EE %08X mismatch on %s case %llu, return EE %08X C++ %08X",
+            address, randomCheck ? "random" : "game", (unsigned long long)count, expected, actual);
+        dumpWords("arguments", args, 8 * sizeof(unsigned));
+        finish(EXIT_CRASH, "portable i3d mismatch");
+    }
+    for (const auto &r : writes.regions) {
+        if (r.expected != r.actual) {
+            log("EE %08X mismatch on %s case %llu", address, randomCheck ? "random" : "game",
+                (unsigned long long)count);
+            dumpWords("arguments", args, 8 * sizeof(unsigned));
+            for (unsigned i = 0; i < r.expected.size(); ++i)
+                if (r.expected[i] != r.actual[i]) {
+                    log("  output %p byte %u: EE %02X, C++ %02X", r.live, i, r.expected[i], r.actual[i]);
+                    break;
+                }
+            finish(EXIT_CRASH, "portable i3d mismatch");
+        }
+    }
+    for (const auto &r : writes.regions)
+        memcpy(r.live, r.actual.data(), r.actual.size());
+    if (!randomCheck)
+        count++;
+    return actual;
+}
 
 void i3dRegister(const I3dKernel &kernel)
 {
