@@ -17,7 +17,7 @@ enum { NO_THING = 0xFFFF, NO_ROOM = -1 };
 
 struct MapPlace { float v[8]; };
 struct MapPlaces { MapPlace row[13]; };
-extern MapPlaces D_002F7DC0;        // where each area's picture lies on the world, as in func_00196878
+extern MapPlaces D_002F7DC0;        // where each area's picture lies on the world, as in mnuMapWorldToPicture
 
 // The upper deck has a picture for each room.
 static int placeOf(const WrdRoom *room)

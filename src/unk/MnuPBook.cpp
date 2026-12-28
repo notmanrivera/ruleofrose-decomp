@@ -75,9 +75,9 @@ struct PBookElem20 {
     char *unk00;
     int pad[7];
 };
-extern "C" void func_001959EC(MnuMap *, float *);
+extern "C" void mnuMapGetViewSize(MnuMap *, float *);
 extern "C" void func_00193FEC(MnuBase *, int, int);
-extern "C" void func_001949BC(MnuMap *);
+extern "C" void mnuMapLoad(MnuMap *);
 struct MnuTexCtx {
     int m_unk00;
     int m_unk04;
@@ -139,7 +139,7 @@ extern "C" void init__6MnuMapi(MnuMap *arg0, int arg1)
     func_00192BA4((MnuPBook *)arg0, arg1, 0x1B, 0, 0, 0x1A);
     arg0->m_state = 0;
     arg0->vfunc10();
-    func_001949BC((MnuMap *)arg0);
+    mnuMapLoad((MnuMap *)arg0);
 }
 
 extern "C" void term__6MnuMap(MnuMap *arg0)
@@ -162,16 +162,16 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 #include "mag/magscenewin.h"
 extern "C" int mapGetMarkers(GamMapObj *, int, GamMapMarker *);
 extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
-extern "C" void func_00196878(int, float *);
-extern "C" void func_0019586C(MnuMap *, float *);
-extern "C" int func_00195A34(MnuMap *);
+extern "C" void mnuMapWorldToPicture(int, float *);
+extern "C" void mnuMapClampView(MnuMap *, float *);
+extern "C" int mnuMapStepTiles(MnuMap *);
 extern MnuMapEntry D_0029BFB8[];
 
 static inline void getPcPos(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcPos); }
 static inline void getPcRot(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcRot); }
 static inline void getDogPos(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_dogPos); }
 
-extern "C" void func_001949BC(MnuMap *self)
+extern "C" void mnuMapLoad(MnuMap *self)
 {
     GamMapMarker markers[0x80];
     float pos[4] __attribute__((aligned(16)));
@@ -211,12 +211,12 @@ extern "C" void func_001949BC(MnuMap *self)
         for (int i = 0; i < count; i++, marker++) {
             if (marker->m_kind == 1) {
                 getPcPos(&D_007812C0, pos);
-                func_00196878((int)self, pos);
+                mnuMapWorldToPicture((int)self, pos);
                 self->m_unk8CC = pos[0];
                 self->m_unk8D0 = pos[2];
             } else if (marker->m_kind == 2) {
                 getDogPos(&D_007812C0, pos);
-                func_00196878((int)self, pos);
+                mnuMapWorldToPicture((int)self, pos);
                 self->m_unk8D8 = pos[0];
                 self->m_unk8DC = pos[2];
             }
@@ -231,10 +231,10 @@ extern "C" void func_001949BC(MnuMap *self)
         }
     }
     float *view = &self->m_unk11C;
-    func_001959EC(self, view);
+    mnuMapGetViewSize(self, view);
     view[0] = self->m_unk8CC - view[0] * 0.5f;
     self->m_unk120 = self->m_unk8D0 - self->m_unk120 * 0.5f;
-    func_0019586C(self, view);
+    mnuMapClampView(self, view);
     if (!(self->m_flags & 0x01000000)) {
         height = 0;
         self->m_unk144 = sceneOpenWindow((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
@@ -267,10 +267,10 @@ extern "C" void func_001949BC(MnuMap *self)
     }
     func_0019397C(self, "map01_tcc.tm2", 4, 0);
     func_0019397C(self, "map_bg_tcc.tm2", 4, 1);
-    func_00195A34(self);
+    mnuMapStepTiles(self);
 }
 
-extern "C" void func_00194FA4(MnuMap *arg0) throw()
+extern "C" void mnuMapStart(MnuMap *arg0) throw()
 {
     func_00192E94(arg0, 256.0f, 1.57079616189003f);
     func_0019381C(arg0);
@@ -278,16 +278,16 @@ extern "C" void func_00194FA4(MnuMap *arg0) throw()
 
 extern "C" void func_00193A1C(MnuBase *);
 extern "C" void func_00193DFC(MnuBase *);
-extern "C" void func_00194FA4(MnuMap *) throw();
+extern "C" void mnuMapStart(MnuMap *) throw();
 // func_001943D8 again by an asm label: called by its own name (defined above),
 // the first test below compiles to beq where the game has beql.
 extern "C" int Map05_Xiii_func_001943D8(MnuMap *, int) asm("func_001943D8");
-extern "C" int func_00195A34(MnuMap *);
-extern "C" int func_00196760(MnuMap *);
+extern "C" int mnuMapStepTiles(MnuMap *);
+extern "C" int mnuMapIsHereShown(MnuMap *);
 extern "C" void func_00194370(MnuBase *, int);
 extern "C" int mapRun(MnuMap *, BedPad *);
-extern "C" void func_0019586C(MnuMap *, float *);
-extern "C" void func_00195B78(MnuMap *, int);
+extern "C" void mnuMapClampView(MnuMap *, float *);
+extern "C" void mnuMapShowIcons(MnuMap *, int);
 static inline bool Map05Ready(int object) { return getFadeState((MagScene *)object) >= 5; }
 extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
 {
@@ -349,7 +349,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
     case 1:
         if (Map05_Xiii_func_001943D8(arg0, 1) != 0) {
             if (Map05_Xiii_func_001943D8(arg0, 0) != 0) {
-                func_00194FA4(arg0);
+                mnuMapStart(arg0);
                 requestFadeIn((MagScene *)arg0->m_scene, 0xF, 7, 0);
                 arg0->m_unk134 = 0;
                 func_0017F8FC(&D_007B2580, 5);
@@ -376,7 +376,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         if (arg0->m_unk13C == 0) {
             sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
             func_0018741C((MsgWin *)arg0->m_msgWin);
-            func_00195B78(arg0, 1);
+            mnuMapShowIcons(arg0, 1);
             int flags = arg0->m_flags & ~2;
             arg0->m_state = 4;
             arg0->m_flags = flags;
@@ -387,7 +387,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
-            func_00195B78(arg0, 0);
+            mnuMapShowIcons(arg0, 0);
             arg0->m_state = 5;
         }
         break;
@@ -417,7 +417,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
                         *position = baseX - 192.0f;
                         arg0->m_unk120 = baseY - 128.0f;
                     }
-                    func_0019586C(arg0, position);
+                    mnuMapClampView(arg0, position);
                 } else {
                     var_s1 = 0;
                     if (arg0->m_unk110->m_tileCount > 0) {
@@ -437,7 +437,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
                     arg0->m_unk110 = var_v0_3;
 page_unchanged:;
                 }
-                func_00195A34(arg0);
+                mnuMapStepTiles(arg0);
                 arg0->m_state = 8;
                 break;
             }
@@ -455,7 +455,7 @@ block_48:
     case 9:
         if (arg0->m_unk138 == 0xF) {
             arg0->m_flags = arg0->m_flags & 0xFFC7FFFD;
-            if (func_00196760(arg0) != 0) {
+            if (mnuMapIsHereShown(arg0) != 0) {
                 sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
             }
             arg0->m_state = 4;
@@ -525,13 +525,13 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
                     arg0->m_unk11C = x + 192.0f;
                     arg0->m_unk120 = y + 128.0f;
                 }
-                func_0019586C(arg0, &arg0->m_unk11C);
+                mnuMapClampView(arg0, &arg0->m_unk11C);
                 func_0017F8FC(&D_007B2580, 4);
             } else {
                 func_0017F8FC(&D_007B2580, 3);
             }
         } else if (PBookButton(trig, 12)) {
-            if (func_00196760(arg0) != 0 && !(arg0->m_flags & 0x01000000)) {
+            if (mnuMapIsHereShown(arg0) != 0 && !(arg0->m_flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags |= 0x200002;
                 func_0017F8FC(&D_007B2580, 4);
@@ -563,13 +563,13 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
 #ifdef ROR_ENHANCE
             {
                 float view[2];
-                func_001959EC(arg0, view);
+                mnuMapGetViewSize(arg0, view);
                 ror_map_drag(&sp[0], &sp[1], view[0], view[1]);
             }
 #endif
             sp[0] += arg0->m_unk11C;
             sp[1] += arg0->m_unk120;
-            func_0019586C(arg0, sp);
+            mnuMapClampView(arg0, sp);
             float dx = sp[0] - arg0->m_unk11C;
             if (dx >= 0.5f) {
                 arg0->m_unk11C = sp[0];
@@ -597,18 +597,18 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
             }
         }
     }
-    func_00195A34(arg0);
+    mnuMapStepTiles(arg0);
     return 1;
 }
 
-extern "C" void func_0019586C(MnuMap *arg0, float *arg1)
+extern "C" void mnuMapClampView(MnuMap *arg0, float *arg1)
 {
     float sp[2];
     float target;
     float ratio;
     float d;
 
-    func_001959EC(arg0, sp);
+    mnuMapGetViewSize(arg0, sp);
 
     target = (float)arg0->m_unk114;
     ratio = sp[0];
@@ -641,12 +641,12 @@ extern "C" void func_0019586C(MnuMap *arg0, float *arg1)
     }
 }
 
-extern "C" int func_00195958(MnuMap *arg0, float fparg0, float fparg1)
+extern "C" int mnuMapIsViewInside(MnuMap *arg0, float fparg0, float fparg1)
 {
     float sp[2];
     int var_v0;
 
-    func_001959EC(arg0, sp);
+    mnuMapGetViewSize(arg0, sp);
     var_v0 = 0;
     if (!(fparg0 < 0.0f) && !(((float)arg0->m_unk114 - sp[0]) < fparg0) && !(fparg1 < 0.0f) && !(((float)arg0->m_unk118 - sp[1]) < fparg1)) {
         var_v0 = 1;
@@ -654,7 +654,7 @@ extern "C" int func_00195958(MnuMap *arg0, float fparg0, float fparg1)
     return var_v0;
 }
 
-extern "C" void func_001959EC(MnuMap *arg0, float *arg1)
+extern "C" void mnuMapGetViewSize(MnuMap *arg0, float *arg1)
 {
     float var_f0;
     float var_f1;
@@ -671,7 +671,7 @@ extern "C" void func_001959EC(MnuMap *arg0, float *arg1)
 }
 
 extern "C" float mapZoomRatio(MnuMap *arg0);
-extern "C" int func_00195A34(MnuMap *arg0)
+extern "C" int mnuMapStepTiles(MnuMap *arg0)
 {
     float t;
     float v;
@@ -712,7 +712,7 @@ extern "C" int func_00195A34(MnuMap *arg0)
     return 1;
 }
 
-extern "C" void func_00195B78(MnuMap *arg0, int arg1)
+extern "C" void mnuMapShowIcons(MnuMap *arg0, int arg1)
 {
     int temp_a1;
     int temp_s0;
@@ -771,8 +771,8 @@ extern "C" void func_001930F8(MnuBase *, I3dRenderStage *);
 extern "C" void func_00193210(MnuBase *, int);
 extern "C" void func_00193258(MnuBase *, float, float, const MnuQuad *);
 extern "C" float mapZoomRatio(MnuMap *);
-extern "C" float func_00196804(MnuMap *);
-extern "C" int func_00196760(MnuMap *);
+extern "C" float mnuMapGetEase(MnuMap *);
+extern "C" int mnuMapIsHereShown(MnuMap *);
 extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
 {
     if ((unsigned int)(self->m_unk10 - 2) < 8U) {
@@ -782,7 +782,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
         float scale = (self->m_flags & 0x10000) ? 1.0f : 0.5f;
 
         if (self->m_flags & 0x20000) {
-            t = func_00196804(self);
+            t = mnuMapGetEase(self);
             view[0] = self->m_unk124 + (self->m_unk11C - self->m_unk124) * t;
             view[1] = self->m_unk128 + (self->m_unk120 - self->m_unk128) * t;
             if (self->m_flags & 0x10000) {
@@ -821,7 +821,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
                 }
             }
         }
-        if (self->m_unk138 == 15 && func_00196760(self) != 0) {
+        if (self->m_unk138 == 15 && mnuMapIsHereShown(self) != 0) {
             func_00193210(self, 0);
             q.m_x = scale * 16.0f;
             q.m_y = scale * 12.0f;
@@ -935,7 +935,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
     }
 }
 
-extern "C" int func_00196760(MnuMap *arg0)
+extern "C" int mnuMapIsHereShown(MnuMap *arg0)
 {
     int var_a2;
     MnuMapEntry *temp_a0;
@@ -955,7 +955,7 @@ extern "C" float mapZoomRatio(MnuMap *arg0)
     return (-cosf(((((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen) * 3.141592562198639f) / 180.0f) * 0.5f) + 0.5f;
 }
 
-extern "C" float func_00196804(MnuMap *arg0)
+extern "C" float mnuMapGetEase(MnuMap *arg0)
 {
     return (-cosf(((((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen) * 3.141592562198639f) / 180.0f) * 0.5f) + 0.5f;
 }
@@ -963,7 +963,7 @@ extern "C" float func_00196804(MnuMap *arg0)
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F7DC0);
 
 
-extern "C" void func_00196878(int arg0, float *arg1)
+extern "C" void mnuMapWorldToPicture(int arg0, float *arg1)
 {
     PBookMapTable table = D_002F7DC0;
     int mapObj = PBookMapObject((int)&D_007812C0);
