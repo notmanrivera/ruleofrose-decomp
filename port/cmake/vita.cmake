@@ -9,6 +9,7 @@ set(ROR_VITA_FLAGS "-fno-short-enums -marm -mtune=cortex-a9 -mfpu=neon -mfloat-a
 # The system places the program, and vitasdk has no SDL3.
 set(ROR_GUEST_AT "program" CACHE STRING "Where the PS2's 0x00100000 lies: in the program, on a Vita")
 set(ROR_SDL3 "fetch" CACHE STRING "Where SDL3 comes from")
+option(ROR_MORE_MEMORY "Room for --improve models (64 MB)" OFF)
 # Before vitasdk's own file, which would leave them empty and define DEBUG.
 set(CMAKE_C_FLAGS "${ROR_VITA_FLAGS}" CACHE STRING "c flags")
 set(CMAKE_CXX_FLAGS "${ROR_VITA_FLAGS}" CACHE STRING "c++ flags")

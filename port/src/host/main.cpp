@@ -85,6 +85,7 @@ static const char kUsage[] =
     "                      list of --press faster; an N:more already answered takes none\n"
     "  --queue MB          less memory for drawing that waits for its thread (4 on a PS\n"
     "                      Vita; the game waits sooner)\n"
+    "  --draw-threads N    how many threads draw the pixels (default: by the machine)\n"
     "  --gs-trace N:FILE   list what the GS draws in the frame that ends at vsync N\n"
     "  --wav FILE          write the sound as a WAV file, also with --headless\n"
     "  --fast              do not hold the game to 60 vsyncs a second\n"
@@ -277,6 +278,8 @@ static void parse_args(int argc, char **argv)
             g_opt.draw_last = std::max(0L, atol(value("--draw-last")));
         } else if (a == "--queue") {
             g_opt.queue_mb = std::min(64L, std::max(1L, atol(value("--queue"))));
+        } else if (a == "--draw-threads") {
+            g_opt.draw_threads = std::min(8, std::max(1, atoi(value("--draw-threads"))));
         } else if (a == "--gs-trace") {
             g_opt.gs_trace = value("--gs-trace");
         } else if (a == "--wav") {
@@ -385,6 +388,10 @@ static char **g_game_argv;
 
 static void run_game()
 {
+    if (g_enhance.models != 0.0f && PS2_RAM_END == 0x02000000) {
+        log("models: this program was built without the memory they need (-DROR_MORE_MEMORY=ON)");
+        g_enhance.models = 0.0f;
+    }
     enhance_report();
     enhance_playing();
     log("running the game's global constructors");
@@ -404,28 +411,32 @@ static void run_game()
 // Linux puts the stack at the top of the address space, so the game gets one
 // of its own lower down. If the PS2's RAM was moved above 0x80000000, the stack
 // goes there too, as a system that puts one there would put the other.
-#ifdef __vita__
-// The system's own names: the main thread has 4 KB if the program says nothing.
-extern "C" const unsigned int sceUserMainThreadStackSize = 8 << 20;
-#endif
+static void *g_low_stack;
+static const size_t kLowStack = 8 << 20;
+static void run_game_there()
+{
+    room_thread("game", g_low_stack, kLowStack);
+    run_game();
+}
 static void run_game_on_low_stack()
 {
 #if !defined(_WIN32) && !defined(__vita__)
-    const size_t size = 8 << 20;
     const uint32_t ram = (uint32_t)(uintptr_t)guest_at(PS2_RAM);
     void *want = (void *)(uintptr_t)(ram >> 31 ? (ram & 0xF0000000) + 0x0E000000 : 0x60000000);
-    void *stack = mmap(want, size, PROT_READ | PROT_WRITE,
+    void *stack = mmap(want, kLowStack, PROT_READ | PROT_WRITE,
                        MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
     if (stack != want)
         finish(EXIT_SETUP, "no memory for the game's stack where it has to be");
+    g_low_stack = stack;
     static ucontext_t game;
     getcontext(&game);
     game.uc_stack.ss_sp = stack;
-    game.uc_stack.ss_size = size;
+    game.uc_stack.ss_size = kLowStack;
     game.uc_link = nullptr;
-    makecontext(&game, run_game, 0);
+    makecontext(&game, run_game_there, 0);
     setcontext(&game);
 #else
+    room_thread("game");
     run_game();
 #endif
 }

@@ -15,19 +15,39 @@ where the software GS says whether the picture is right.
 | What the port takes | MB |
 |---|---|
 | The PS2's 32 MB at 0x00100000: program, data, the game's heap up to 0x01FFF000 | 31 |
-| 64 more above it, reserved for `--improve models` only | 64 |
+| 64 more above it, for `--improve models` only: left out of a Vita's program (`ROR_MORE_MEMORY`) | (64) |
 | Program at `-O0`: 5.6 of code, the rest tables and names | 8 |
 | Software GS: its memory, and a copy for textures that are also targets | 8 |
 | Everything else the program keeps in fixed places | 1.3 |
 | Registers, VU memories, scratchpad (four small ranges) | 0.2 |
-| Pictures to show (4), VU1 decoded, packets, sound, films: allocated as it runs | not measured |
+| The C library's heap: pictures to show (4), packets on their way, VU1 decoded, sound, films | at most 61 |
+| Stacks: 1 for the game, 256 KB for each of up to 6 threads | 2.5 |
 
 A Vita program has 256 MB of main memory (365 if its package asks) and 112 for
-graphics (vita-rust's book, and a comment in SDL). **Size is no problem**, even
-with the larger models. The default heap and stacks are: 128 MB and 4 KB for
-the main thread (same book), 64 KB for SDL's threads. Set all three.
+graphics (vita-rust's book, and a comment in SDL). **Size is no problem**: the program asks for
+about 180, 128 of them for the heap.
+The rest is for the system's graphics library and SDL.
 So the package asks for nothing: no `ATTRIBUTE2` in `param.sfo` (which gives 29, 77 or 109 MB
 more and takes them from what runs beside the program, G) and no memory budget in the program's file.
+
+**How that was measured** (`host/room.cpp`; the line `room:` in the log). With `--folder` each thread
+paints its stack when it starts, and the heap is looked at every 30 vsyncs. The game on i686: the films, the title,
+the storybook, the first road, chapters 2 and 3 begun by `--do`.
+
+| | Used | Given on a Vita |
+|---|---|---|
+| Heap, as it was | 114 MB | |
+| Heap, with `--queue 4` | 61 MB | 128 MB (`_newlib_heap_size_user`) |
+| Game's stack | 30 KB | 1 MB (`sceUserMainThreadStackSize`) |
+| VIF1, GIF and GS, each drawing thread | 8 KB at most | 256 KB (`_pthread_stack_default_user`) |
+
+Half of the heap was the packets of jobs already done, kept for the next ones: up to 64 for each of three threads, each as
+large as the largest it ever held. `--queue MB` limits what may wait for a thread and what is kept; a Vita has 4. The
+pictures are the same, and on a PC the speed too. Without the option a PC does as before.
+
+**Threads.** `std::thread` gives 4 KB of stack on a Vita unless the program says otherwise, and works only with all of
+pthread linked in (`port/CMakeLists.txt`). The C library does not tell how many processors there are, so the number of threads that draw is
+set: 3, as many as a program may use (G). `--draw-threads N` in `options.txt` tries others.
 
 **Addresses are the problem.** The code reads 914 names at fixed PS2 addresses,
 and the port writes jumps at those of the PS2's functions. A Vita program cannot
@@ -119,7 +139,7 @@ for the Vita's own library.
 
 | | What the port uses | On the Vita |
 |---|---|---|
-| Threads | `std::thread`: one for VIF1, one for the GS, up to 8 drawing | SDL has threads; `std::thread` works in vitasdk (G). Three cores for a program (G). With a native renderer one drawing thread is left. `hardware_concurrency()` has to be checked, and stacks set |
+| Threads | `std::thread`: one for VIF1, one for the GS, up to 8 drawing | done: see section 1. Three cores for a program (G). With a native renderer one drawing thread is left |
 | Sound | 48 kHz float stream, mixed once a vsync | SDL has it, 16-bit stereo, and converts. Nothing to do |
 | Films | our MPEG-2 decoder, on the game's thread | plain C++, it runs; speed unknown. The console's own decoder wants another format (G), so converting would be the player's step. Measure first, then give it a thread |
 | Files | `std::filesystem` in the disc, card, launcher and gallery code | SDL gives `app0:/` and `ux0:/data/`. Whether vitasdk's `filesystem` is whole is not known; the uses are few |
@@ -153,9 +173,8 @@ Nothing was run.
 | `host/launcher.cpp` | not used: no window to choose a file, no second process (`SDL_CreateProcess`), no `/proc/self/exe` |
 | `host/start.cpp` | done, in its place (`--folder`, port/README.md): everything is in `ux0:data/ruleofrose`, the disc is the `.iso` that lies there, and what goes wrong is told on a plain screen, drawn by SDL's software renderer straight into the display's memory (`sceDisplaySetFrameBuf`), and in `messages.txt` |
 | `host/keep.cpp` | the quick save is a copy of the process (`fork`): off, as on Windows |
-| `host/gs.cpp`, `host/stage.cpp` | how many threads `hardware_concurrency()` gives and how large their stacks are (not looked at) |
 | `host/gsgl.cpp` | OpenGL 3.3: `gl_start` should fail and leave the drawing to the software GS (G) |
-| the C library's heap | its size (`_newlib_heap_size_user`), next to the 95 MB of the PS2's memory, which can be 32 without the larger models |
+| `host/room.cpp` | done: the heap, the stacks and how many threads draw (section 1) |
 
 ## 4. Order of the work
 

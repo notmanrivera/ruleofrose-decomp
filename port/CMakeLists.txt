@@ -123,6 +123,13 @@ if(ROR_GUEST_AT)
     endif()
 endif()
 
+# 64 MB more than the PS2 has, for --improve models. Without them the program
+# asks for 31 MB in place of 95.
+option(ROR_MORE_MEMORY "Room for --improve models (64 MB)" ON)
+if(NOT ROR_MORE_MEMORY)
+    list(APPEND ROR_MOVED_DEFINITIONS ROR_NO_MORE_MEMORY)
+endif()
+
 # ---------------------------------------------------------------- the game
 # The same sources and options as tools/host_check.py (TARGET_PC,
 # NON_MATCHING, AVOID_UB), compiled for real. -ffunction-sections lets
@@ -197,6 +204,7 @@ add_library(ror_runtime OBJECT
     src/host/gs.cpp
     src/host/gsgl.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/host/smooth.cpp
+    src/host/room.cpp
     src/host/stage.cpp
     src/host/start.cpp
     src/host/guest_memory.cpp

@@ -1,5 +1,5 @@
-// What gs.cpp asks of the files that the tests leave out: no graphics card, no
-// pictures of the user's.
+// What gs.cpp and stage.cpp ask of the files that the tests leave out: no graphics
+// card, no pictures of the user's, no report of the stacks.
 #include "host/gsgl.h"
 #include "host/newtex.h"
 #include "host/runtime.h"
@@ -7,6 +7,8 @@
 
 extern "C" int ror_wide(void) { return 0; }
 namespace ror {
+void room_thread(const char *, void *, size_t) {}
+int drawing_threads() { return 2; }
 bool gl_start() { return false; }
 void gl_lost() {}
 void gl_scale(int) {}

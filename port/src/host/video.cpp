@@ -495,6 +495,8 @@ void video_frame(const char *who)
         trace = fopen(g_opt.gs_trace.c_str() + colon + 1, "w");
         gs_trace(trace);
     }
+    if (g_opt.folder && g_vsyncs % 30 == 0)
+        room_look();
     if (g_vsyncs == 1)
         log("first vsync (from %s)", who);
     SDL_Event e;

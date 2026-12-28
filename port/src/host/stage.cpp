@@ -65,6 +65,7 @@ void Stage::wait()
 
 void Stage::loop()
 {
+    room_thread("stage");
     std::unique_lock<std::mutex> hold(m_lock);
     for (;;) {
         m_sleeps = true;

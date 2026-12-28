@@ -144,6 +144,7 @@ void last_stubs(char *out, size_t size)
     print_summary();
     gfx_report();
     sound_report();
+    room_report();
     fflush(stdout);
     if (g_opt.folder && code != EXIT_FRAMES)
         start_failed(why);

@@ -76,6 +76,7 @@ cmake -S port -B build/port-vita -G Ninja -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake
 cmake --build build/port-vita          # rorpc.vpk, some 3 MB
 ```
 
+`-DROR_MORE_MEMORY=OFF`, the default there, leaves out the 64 MB for `--improve models`.
 `rorpc.vpk` installs as "Rule of Rose (port)", title id `RORP00001`
 (`-DROR_VITA_ID`). It holds the program and an icon of our own, nothing of the
 game's. `notes/VITA_TEST.md` says how to try it.
@@ -152,6 +153,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--improve LIST`, `--settings FILE` | optional changes to how the game plays, all off by default (see "Improvements") |
 | `--keys NAME` | the keys, `modern` or `classic` (see the controls below) |
 | `--prompts NAME` | the button pictures of the menus: `auto` (what was used last, the default), `keys` or `pad` |
+| `--draw-threads N` | how many threads draw the software GS's pixels, 1 to 8 (by default two fewer than the processors there are) |
 | `--queue MB` | how much drawing may wait for its thread, and how much of its memory is kept: less memory, and the game waits sooner. 4 on a PS Vita; by default 16, and what is kept has no limit |
 | `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |

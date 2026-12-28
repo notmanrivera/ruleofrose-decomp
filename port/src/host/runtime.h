@@ -67,6 +67,7 @@ struct Options {
 #else
     long queue_mb = 0;          // 0: as the port has it
 #endif
+    int draw_threads = 0;       // --draw-threads: of the software GS; 0: by the machine
     bool folder = false;        // --folder: everything in the current folder; what goes wrong is told on a screen
     bool from_launcher = false; // --play: what goes wrong is told in a window
     std::vector<std::string> game_args;  // after `--`: the game's argv[1...]
@@ -106,7 +107,11 @@ void last_stubs(char *out, size_t size);  // the last few stubs hit, for crash r
 // -DROR_GUEST_AT (CMakeLists.txt): then ror_guest_ram is where the PS2's
 // 0x00100000 lies, a number for the linker or an array of the program.
 constexpr uint32_t PS2_RAM = 0x00100000;        // the ELF's first segment (crt0)
+#ifdef ROR_NO_MORE_MEMORY       // -DROR_MORE_MEMORY=OFF: no --improve models
+constexpr uint32_t PS2_RAM_END = 0x02000000;    // the 32 MB of EE RAM
+#else
 constexpr uint32_t PS2_RAM_END = 0x06000000;    // 32 MB of EE RAM, and 64 more for --improve models (ror_memory_more)
+#endif
 constexpr uint32_t PS2_RAM_SIZE = PS2_RAM_END - PS2_RAM;
 #ifdef ROR_GUEST_MOVED
 constexpr bool GUEST_MOVED = true;
@@ -348,6 +353,12 @@ bool gfx_picture_ready(GsPicture &p);
 // threads it needs again.
 void gfx_settle();
 void gfx_restart_threads();
+
+// room.cpp: the heap, the stacks and the threads that draw.
+void room_thread(const char *name, void *base = nullptr, size_t size = 0);     // first thing in a thread: its stack will be in the report
+void room_look();                              // keeps how large the heap gets
+void room_report();
+int drawing_threads();
 
 void ee_report();                              // where the bridge was, for crash reports
 void crash_install();
