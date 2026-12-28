@@ -275,7 +275,7 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                             }
                         } else {
                             param = 0;
-                            func_001E4908(self, active->m_seId, &param, 1);
+                            gamSndFindSe(self, active->m_seId, &param, 1);
                             GamSndChannel *entry = channelAt(entries, offset);
                             if ((entry->flags & 0x10) || (param && param->m_unk36)) {
                                 self->m_ambient[self->m_ambientNum].m_unk00 = entry->m_seId;
@@ -547,7 +547,7 @@ extern "C" void gamSndAddSeAt(GamSndMan *self, unsigned int id, EffVec3 *positio
         item.position.z = position->z + entry->m_origin[2];
         float horizontal = sqrtf(item.position.x * item.position.x + item.position.z * item.position.z);
         float distance = sqrtf(item.position.y * item.position.y + horizontal * horizontal);
-        func_001E4908(self, id, &item.data, 1);
+        gamSndFindSe(self, id, &item.data, 1);
         if (item.data) {
             if (flags & 0x20) {
                 if (func_001E5E58(self, item.id, 0x16, 0) != 0) return;
@@ -581,7 +581,7 @@ extern "C" void gamSndAddSeOn(GamSndMan *self, unsigned int id, int key, int fla
     item.scene = gamGetMapNo(&D_007812C0);
     item.handle = -1;
     mapConvertPos((GamMapObj *)D_007812C0.m_mapObj, 2, &item.position.x, 0);
-    func_001E4908(self, id, &item.data, 1);
+    gamSndFindSe(self, id, &item.data, 1);
     float horizontal = sqrtf(item.position.x * item.position.x + item.position.z * item.position.z);
     float distance = sqrtf(item.position.y * item.position.y + horizontal * horizontal);
     if (flags & 0x20) {
@@ -659,7 +659,7 @@ extern "C" void gamSndAddStreamAt(GamSndMan *self, unsigned int id, EffVec3 *pos
         item.position.y = position->y + entry->m_origin[1];
         item.position.z = position->z + entry->m_origin[2];
         SND_PARAM *data;
-        if (func_001E4C1C(self, id, &data)) item.data = data;
+        if (gamSndFindStream(self, id, &data)) item.data = data;
         else item.data = 0;
         float horizontal = sqrtf(item.position.x * item.position.x + item.position.z * item.position.z);
         float distance = sqrtf(item.position.y * item.position.y + horizontal * horizontal);
@@ -955,20 +955,20 @@ extern "C" void gamSndFadeOutPlaced(GamSndMan *self)
 extern "C" void func_001E4354(void) {
 }
 
-extern "C" int func_001E435C(GamSndMan *arg0, int arg1)
+extern "C" int gamSndIsReady(GamSndMan *arg0, int arg1)
 {
     SND_PARAM *p;
     int r;
 
-    r = func_001E4908(arg0, arg1, &p, 1);
+    r = gamSndFindSe(arg0, arg1, &p, 1);
     if (r != 0) {
-        r = func_001E43A4(arg0, p->m_unk20,
+        r = gamSndIsBankLoaded(arg0, p->m_unk20,
                           p->m_unk32, 1);
     }
     return r;
 }
 
-extern "C" int func_001E43A4(GamSndMan *self, unsigned int bank, int, unsigned int check)
+extern "C" int gamSndIsBankLoaded(GamSndMan *self, unsigned int bank, int, unsigned int check)
 {
     // The result stays in a0 until the final boolean normalization.
     register int result PS2_REG("$4") = 1;
@@ -981,7 +981,7 @@ extern "C" int func_001E43A4(GamSndMan *self, unsigned int bank, int, unsigned i
     return result != 0;
 }
 
-extern "C" void func_001E43E0(GamSndMan *arg0, char *arg1, int *arg2, int *arg3)
+extern "C" void gamSndReadBankName(GamSndMan *arg0, char *arg1, int *arg2, int *arg3)
 {
     char buf[4];
 
@@ -995,16 +995,16 @@ extern "C" void func_001E43E0(GamSndMan *arg0, char *arg1, int *arg2, int *arg3)
     *arg2 = atoi(buf);
 }
 
-extern "C" void func_001E4458(GamSndMan *arg0, char *arg1, void *arg2, int arg3)
+extern "C" void gamSndOpenBankByName(GamSndMan *arg0, char *arg1, void *arg2, int arg3)
 {
     int a;
     int b;
 
-    func_001E43E0(arg0, arg1, &a, &b);
-    func_001E44B4(arg0, a, b, arg2, arg3);
+    gamSndReadBankName(arg0, arg1, &a, &b);
+    gamSndOpenBank(arg0, a, b, arg2, arg3);
 }
 
-extern "C" void func_001E44B4(GamSndMan *arg0, int arg1, int arg2, void *arg3, int arg4)
+extern "C" void gamSndOpenBank(GamSndMan *arg0, int arg1, int arg2, void *arg3, int arg4)
 {
     func_001E6734(arg0, 0x11, 0, 0, 0, -1);
     func_001809D8(&D_007B2580, arg1, arg3, arg4);
@@ -1015,7 +1015,7 @@ extern const char D_002FD770[] __attribute__((section(".rodata"), aligned(16))) 
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamsnd", D_002FD780);
 
-extern "C" void func_001E4540(GamSndMan *arg0, char *arg1, int arg2) {
+extern "C" void gamSndLoadBank(GamSndMan *arg0, char *arg1, int arg2) {
     char path[0x40];
     int bank;
     int val;
@@ -1025,7 +1025,7 @@ extern "C" void func_001E4540(GamSndMan *arg0, char *arg1, int arg2) {
     func_001E6734(arg0, 0x11, 0, 0, 0, -1);
     FileReader reader;
     buf = D_006E9800.alloc( 0x80040, D_002FD770, 0x616, 0, 1);
-    func_001E43E0(arg0, arg1, &bank, &val);
+    gamSndReadBankName(arg0, arg1, &bank, &val);
     name = arg0->m_filename;
     strcpy(name, arg1);
     arg0->m_filename[4] = '.';
@@ -1043,42 +1043,42 @@ extern "C" void func_001E4540(GamSndMan *arg0, char *arg1, int arg2) {
     req.m_size = 0x80000;
     req.m_unk20 = 1;
     reader.beginRead(&req, 0);
-    func_001E44B4(arg0, bank, val, buf, arg2);
+    gamSndOpenBank(arg0, bank, val, buf, arg2);
     arg0->m_bankIds[bank] = val;
     heapFree(buf);
 }
 
 
-extern "C" void func_001E46B8(GamSndMan *arg0, int arg1)
+extern "C" void gamSndCloseBank(GamSndMan *arg0, int arg1)
 {
     func_00180B30(&D_007B2580, arg1);
     arg0->m_bankIds[arg1] = -1;
 }
 
-extern "C" void func_001E4700(GamSndMan *arg0)
+extern "C" void gamSndCloseGameBanks(GamSndMan *arg0)
 {
     func_0017F5E8(&D_007B2580, 8);
-    func_001E46B8(arg0, 0);
-    func_001E46B8(arg0, 0xA);
-    func_001E46B8(arg0, 0xB);
-    func_001E46B8(arg0, 0xC);
-    func_001E46B8(arg0, 0x1F);
-    func_001E46B8(arg0, 0x20);
-    func_001E46B8(arg0, 0x21);
-    func_001E46B8(arg0, 0x40);
+    gamSndCloseBank(arg0, 0);
+    gamSndCloseBank(arg0, 0xA);
+    gamSndCloseBank(arg0, 0xB);
+    gamSndCloseBank(arg0, 0xC);
+    gamSndCloseBank(arg0, 0x1F);
+    gamSndCloseBank(arg0, 0x20);
+    gamSndCloseBank(arg0, 0x21);
+    gamSndCloseBank(arg0, 0x40);
 }
 
-extern "C" void func_001E4790(GamSndMan *arg0, int arg1, const GamSndSETable *arg2)
+extern "C" void gamSndSetSeTable(GamSndMan *arg0, int arg1, const GamSndSETable *arg2)
 {
     *(GamSndSETable *)arg0->m_seTable = *arg2;
 }
 
-extern "C" void func_001E484C(GamSndMan *arg0, int arg1, const GamSndStreamTable *arg2)
+extern "C" void gamSndSetStreamTable(GamSndMan *arg0, int arg1, const GamSndStreamTable *arg2)
 {
     *(GamSndStreamTable *)arg0->m_streamTable = *arg2;
 }
 
-extern "C" int func_001E4908(GamSndMan *arg0, int arg1, SND_PARAM **arg2, int arg3)
+extern "C" int gamSndFindSe(GamSndMan *arg0, int arg1, SND_PARAM **arg2, int arg3)
 {
     SND_PARAM *e = arg0->m_seTable;
     if (e == 0) {
@@ -1101,7 +1101,7 @@ extern "C" int func_001E4908(GamSndMan *arg0, int arg1, SND_PARAM **arg2, int ar
     return 0;
 }
 
-extern "C" int func_001E4970(GamSndMan *arg0, const char *arg1, SND_PARAM **arg2)
+extern "C" int gamSndFindSeByName(GamSndMan *arg0, const char *arg1, SND_PARAM **arg2)
 {
     SND_PARAM *p = arg0->m_seTable;
     if (p == 0) {
@@ -1119,7 +1119,7 @@ extern "C" int func_001E4970(GamSndMan *arg0, const char *arg1, SND_PARAM **arg2
     return 0;
 }
 
-extern "C" int func_001E4A0C(GamSndMan *arg0, const char *arg1)
+extern "C" int gamSndGetSeIdRaw(GamSndMan *arg0, const char *arg1)
 {
     SND_PARAM *p = arg0->m_seTable;
     if (*arg1 == '.' || *arg1 == '*') {
@@ -1138,7 +1138,7 @@ extern "C" int func_001E4A0C(GamSndMan *arg0, const char *arg1)
     return 0;
 }
 
-extern "C" int func_001E4AB8(GamSndMan *arg0, const char *arg1)
+extern "C" int gamSndGetStreamId(GamSndMan *arg0, const char *arg1)
 {
     SND_PARAM *p = arg0->m_streamTable;
     if (p == 0) {
@@ -1154,7 +1154,7 @@ extern "C" int func_001E4AB8(GamSndMan *arg0, const char *arg1)
     return 0;
 }
 
-extern "C" int func_001E4B48(GamSndMan *arg0, int arg1, SND_PARAM *arg2)
+extern "C" int gamSndSetStreamParam(GamSndMan *arg0, int arg1, SND_PARAM *arg2)
 {
     int idx = (arg1 % 100000) / 2;
     for (int i = 0; i < 0x384; i++, idx++) {
@@ -1170,7 +1170,7 @@ extern "C" int func_001E4B48(GamSndMan *arg0, int arg1, SND_PARAM *arg2)
     return 0;
 }
 
-extern "C" int func_001E4C1C(GamSndMan *arg0, int arg1, SND_PARAM **arg2)
+extern "C" int gamSndFindStream(GamSndMan *arg0, int arg1, SND_PARAM **arg2)
 {
     int idx = (arg1 % 100000) / 2;
     for (int i = 0; i < 0x384; i++, idx++) {
@@ -1191,7 +1191,7 @@ extern "C" int func_001E4CBC(GamSndMan *, int)
     return 0;
 }
 
-extern "C" void func_001E4CC4(GamSndMan *arg0, int arg1, int arg2, int arg3)
+extern "C" void gamSndSetReverb(GamSndMan *arg0, int arg1, int arg2, int arg3)
 {
     arg0->m_reverbLeft = arg2;
     arg0->m_reverbRight = arg3;
@@ -1200,9 +1200,9 @@ extern "C" void func_001E4CC4(GamSndMan *arg0, int arg1, int arg2, int arg3)
     rxSndReverbSetDepth(arg0->m_reverbLeft, arg0->m_reverbRight);
 }
 
-extern "C" int func_001E4D04(GamSndMan *arg0, const char *name)
+extern "C" int gamSndGetSeId(GamSndMan *arg0, const char *name)
 {
-    return func_001E4A0C(arg0, name);
+    return gamSndGetSeIdRaw(arg0, name);
 }
 
 extern "C" void func_001E4D18(GamSndMan *arg0, int arg1)
@@ -1226,7 +1226,7 @@ extern "C" int func_001E4DB0(GamSndMan *arg0, int arg1, int arg2, int arg3)
 {
     int temp_v0;
 
-    temp_v0 = func_001E4D04(arg0, (const char *)arg1);
+    temp_v0 = gamSndGetSeId(arg0, (const char *)arg1);
     if (temp_v0 != 0) {
         return func_001E4EBC(arg0, temp_v0, arg2, (EffVec4 *)arg3, 0);
     }
@@ -1235,7 +1235,7 @@ extern "C" int func_001E4DB0(GamSndMan *arg0, int arg1, int arg2, int arg3)
 
 extern "C" int func_001E4E20(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, float fparg0)
 {
-    int temp_v0 = func_001E4D04(arg0, (const char *)arg1);
+    int temp_v0 = gamSndGetSeId(arg0, (const char *)arg1);
     if (temp_v0 != 0) {
         return func_001E50C8(arg0, temp_v0, arg2, arg3, fparg0, arg4, 0, 0);
     }
@@ -1247,7 +1247,7 @@ extern "C" int func_001E4EBC(GamSndMan *self, unsigned int id, int pan, EffVec4 
     struct { int left, right; SND_PARAM *param; TskVec4 vec; } stack;
     int handle;
     if (soundDisabled(&D_007A320C, 1)) return -1;
-    if (!func_001E4908(self, id, &stack.param, 1)) return -1;
+    if (!gamSndFindSe(self, id, &stack.param, 1)) return -1;
     if (position) {
         stack.vec.f[0] = position->x; stack.vec.f[1] = position->y;
         stack.vec.f[2] = position->z; stack.vec.f[3] = position->w;
@@ -1317,7 +1317,7 @@ extern "C" int func_001E5250(GamSndMan *arg0, int arg1, int arg2, EffVec4 *arg3,
 
     snprintf(buf, 0x40, "s%06d.str", arg1);
     if (arg3 != 0) {
-        if (!func_001E4C1C(arg0, arg1, &sp48)) {
+        if (!gamSndFindStream(arg0, arg1, &sp48)) {
             return -1;
         }
         EffVec4 v;
@@ -1364,7 +1364,7 @@ extern "C" void func_001E5540(GamSndMan *arg0, int arg1, int arg2, int arg3, int
     SND_PARAM *p;
     SND_PARAM tmp;
 
-    if (func_001E4C1C(arg0, arg1, &p) != 0) {
+    if (gamSndFindStream(arg0, arg1, &p) != 0) {
         p->m_unk2A = arg2;
         p->m_unk2C = arg3;
         p->m_unk2E = arg4;
@@ -1376,7 +1376,7 @@ extern "C" void func_001E5540(GamSndMan *arg0, int arg1, int arg2, int arg3, int
     tmp.m_unk2C = arg3;
     tmp.m_unk2E = arg4;
     tmp.m_unk30 = arg5;
-    func_001E4B48(arg0, arg1, &tmp);
+    gamSndSetStreamParam(arg0, arg1, &tmp);
 }
 
 static inline GamSndChannel *channelPtr(GamSndChannel *begin, int idx)
@@ -1591,7 +1591,7 @@ extern "C" void func_001E5DE4(GamSndMan *arg0, int arg1, int arg2, int arg3, int
 {
     int p[4];
 
-    if (func_001E4908(arg0, arg1, (SND_PARAM **)p, 1) != 0) {
+    if (gamSndFindSe(arg0, arg1, (SND_PARAM **)p, 1) != 0) {
         *(short *)(p[0] + 0x2A) = arg2;
         *(short *)(p[0] + 0x2C) = arg3;
         *(short *)(p[0] + 0x2E) = arg4;

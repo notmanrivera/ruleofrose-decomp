@@ -41,7 +41,7 @@ void func_00237DB0(void);
 
 int func_001809D8(SndMan *, int, void *, int);
 int func_00180A90(SndMan *, int);
-int func_001E435C(GamSndMan *, int);
+int gamSndIsReady(GamSndMan *, int);
 void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
 
 void sndUpdateMasterFade(SndMan *);
@@ -290,7 +290,7 @@ extern "C" void func_0017F6B8(SndMan *arg0)
 extern "C" int func_0017F7AC(SndMan *arg0, int arg1, int arg2)
 {
     SND_PARAM *v;
-    if (func_001E4908(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
+    if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
         return -1;
     }
     return func_001809D8(arg0, v->m_unk20, v, arg2);
@@ -299,7 +299,7 @@ extern "C" int func_0017F7AC(SndMan *arg0, int arg1, int arg2)
 extern "C" int func_0017F81C(SndMan *arg0, int arg1)
 {
     SND_PARAM *v;
-    if (func_001E4908(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
+    if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
         return -1;
     }
     return func_00180A90(arg0, v->m_unk20);
@@ -327,11 +327,11 @@ extern "C" int func_0017F8FC(SndMan *arg0, int arg1)
     SND_PARAM *p;
     int id = sndConvertId(arg1);
     GamSndMan *snd = getSnd(&D_007812C0);
-    if (func_001E435C(snd, id) == 0) {
+    if (gamSndIsReady(snd, id) == 0) {
         return -1;
     }
-    func_001E4908(snd, id, &p, 1);
-    if (func_001E4908(snd, id, &p, 1) == 0) {
+    gamSndFindSe(snd, id, &p, 1);
+    if (gamSndFindSe(snd, id, &p, 1) == 0) {
         return -1;
     }
     return func_00180BE4(arg0, p->m_unk20, p->m_unk22, p->m_unk24);

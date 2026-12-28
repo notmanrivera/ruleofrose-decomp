@@ -907,7 +907,7 @@ Three layers **[M]** unless noted:
    distance (`m_queue`; insertion in `gamSndAddSeAt`, line 573, a draft),
    BGM and ambient state, and the listener position, updated each frame
    by `gamSndStep3D` (line 197). Sound banks are loaded from
-   `data/snd/xv/` (`func_001E4540`, line 1075). Some commands run as a
+   `data/snd/xv/` (`gamSndLoadBank`, line 1075). Some commands run as a
    `TskSnd` task, whose `exec` calls a stored member-function pointer
    (`src/unk/TskSnd.cpp:74`).
 2. **`SndMan`** (`src/snd/sndman.h`, `src/snd/sndman.cpp`, global

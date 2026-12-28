@@ -179,10 +179,10 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         if (theSkip == 0) {
             const char *name = cmd->m_name;
             if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
-                int id = func_001E4D04(getSnd(&D_007812C0), name);
+                int id = gamSndGetSeId(getSnd(&D_007812C0), name);
                 func_001F6F4C(&self->m_unk18->m_seManager, id, self->m_unk08, cmd->m_timer);
             } else {
-                int id = func_001E4D04(getSnd(&D_007812C0), name);
+                int id = gamSndGetSeId(getSnd(&D_007812C0), name);
                 func_001F70C8(&self->m_unk18->m_seManager, id, cmd->m_vol, cmd->m_pan, cmd->m_timer);
             }
         }
@@ -191,10 +191,10 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         if (theSkip == 0) {
             const char *name = cmd->m_name;
             if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
-                int id = func_001E4AB8(getSnd(&D_007812C0), name);
+                int id = gamSndGetStreamId(getSnd(&D_007812C0), name);
                 func_001F7444(&self->m_unk18->m_voiceManager, id, self->m_unk08, 0);
             } else {
-                int id = func_001E4AB8(getSnd(&D_007812C0), name);
+                int id = gamSndGetStreamId(getSnd(&D_007812C0), name);
                 func_001F7570(&self->m_unk18->m_voiceManager, id, cmd->m_vol, cmd->m_pan, 0);
             }
         }

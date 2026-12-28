@@ -75,7 +75,7 @@ extern BedMemory D_006E9800;
 extern const char D_002FB3C8[];
 extern const char D_002FB418[];
 extern const char D_002FB438[];
-extern "C" void func_001E4458(GamSndMan *, char *, void *, int);
+extern "C" void gamSndOpenBankByName(GamSndMan *, char *, void *, int);
 extern "C" void gamFindGunItem(GamMan *, unsigned short, int);
 extern "C" void gamClearItems(GamMan *);
 extern "C" unsigned int func_001F6578(unsigned short, float *, float *);   // unk/DisplayMessage.h
@@ -265,7 +265,7 @@ extern "C" void fchrSetPos(ObjStat *, float *);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" void GamSndMan__vfunc_01(void *, int);
 extern "C" void trgManDtor(GamTrgMan *, int);
-extern "C" void func_001E4540(GamSndMan *, char *, int);
+extern "C" void gamSndLoadBank(GamSndMan *, char *, int);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int);
@@ -601,8 +601,8 @@ extern "C" void func_001E6734(GamSndMan *, int, int, int, int, int);
 extern "C" char *seqGetGlobalName(char *, int, int);
 struct GamTrgUnqHeader;
 extern "C" void unqInit(GamUnqMan *, GamTrgUnqHeader *);
-extern "C" void func_001E4790(GamSndMan *, int, const GamSndSETable *);
-extern "C" void func_001E484C(GamSndMan *, int, const GamSndStreamTable *);
+extern "C" void gamSndSetSeTable(GamSndMan *, int, const GamSndSETable *);
+extern "C" void gamSndSetStreamTable(GamSndMan *, int, const GamSndStreamTable *);
 extern "C" void scrLoadGlobal(ScrMan *, void *);
 extern "C" void func_001F8FB8();
 extern void *heapRealloc(void *, int);
@@ -642,20 +642,20 @@ extern "C" void gamLoadCommon(GamMan *self)
                       reinterpret_cast<GamTrgUnqHeader *>(pack.getFileTop(0)));
         void *initialBank = pack.getFileTop(1);
         register unsigned int soundOffset PS2_REG("$17") = offsetof(GamMan, m_snd);
-        func_001E4458(sound, const_cast<char *>("0000.se"), initialBank, 0);
+        gamSndOpenBankByName(sound, const_cast<char *>("0000.se"), initialBank, 0);
 
         void *bank = pack.getFileTop(2);
         register GamSndMan *bankSound PS2_REG("$4") = sound;
-        func_001E4458(bankSound, const_cast<char *>(D_002FB418), bank, 0);
+        gamSndOpenBankByName(bankSound, const_cast<char *>(D_002FB418), bank, 0);
 
         const GamSndSETable *effects = reinterpret_cast<const GamSndSETable *>(pack.getFileTop(3));
         register GamSndMan *tableSound PS2_REG("$17");
         tableSound = reinterpret_cast<GamSndMan *>(reinterpret_cast<char *>(self) + soundOffset);
-        func_001E4790(tableSound, 0, effects);
+        gamSndSetSeTable(tableSound, 0, effects);
 
         void *script = pack.getFileTop(4);
         scrLoadGlobal(&D_007A4440, script);
-        func_001E484C(tableSound, 0, reinterpret_cast<const GamSndStreamTable *>(pack.getFileTop(5)));
+        gamSndSetStreamTable(tableSound, 0, reinterpret_cast<const GamSndStreamTable *>(pack.getFileTop(5)));
         heapRealloc(top, 0x60000);
     }
 
@@ -691,8 +691,8 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     system->func_00117EC0();
     GamSndMan *sound = self->getGamSnd();
-    func_001E46B8(sound, 0xC);
-    func_001E46B8(sound, 0x1F);
+    gamSndCloseBank(sound, 0xC);
+    gamSndCloseBank(sound, 0x1F);
     func_0017E5C0(&D_00298EE0, chapter);
     self->setSysFlg2(0x3800);
     sound->m_mode = 1;
@@ -810,7 +810,7 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
         request.m_buf = buffer; \
         request.m_unk20 = 1; \
         reader.beginRead(&request, 0); \
-        func_001E4458(self->getGamSnd(), const_cast<char *>(bank), buffer, 0); \
+        gamSndOpenBankByName(self->getGamSnd(), const_cast<char *>(bank), buffer, 0); \
     }
 
 extern "C" void gamLoadChapterSe(GamMan *self, int chapter, int loadCommon)
@@ -888,11 +888,11 @@ extern "C" void gamLoadChapterAudio(GamMan *self, int chapter)
     FileReader reader;
     GamSndMan *sound = self->getGamSnd();
     func_001E6734(sound, 0x11, 0, 0, 0, -1);
-    func_001E46B8(sound, 0xA);
-    func_001E46B8(sound, 0xB);
-    func_001E46B8(sound, 0x20);
-    func_001E46B8(sound, 0x1F);
-    func_001E46B8(sound, 0xC);
+    gamSndCloseBank(sound, 0xA);
+    gamSndCloseBank(sound, 0xB);
+    gamSndCloseBank(sound, 0x20);
+    gamSndCloseBank(sound, 0x1F);
+    gamSndCloseBank(sound, 0xC);
 
     switch (chapter) {
     case 1:
@@ -2298,7 +2298,7 @@ extern "C" void gamLoadEventSeAll(GamMan *arg0, int arg1)
 
     char *base = (char *)&D_007812C0;
     int off = 0x18E00;
-    func_001E4540(reinterpret_cast<GamSndMan *>(base + off), reinterpret_cast<char *>(arg1), 0);
+    gamSndLoadBank(reinterpret_cast<GamSndMan *>(base + off), reinterpret_cast<char *>(arg1), 0);
     gamLoadItemSe((GamMan *)base, 0xA00, 1);
     (*(int *)&arg0->m_sysFlg2) |= 0x1000000;
 }
@@ -2312,7 +2312,7 @@ extern "C" void gamLoadEventSe(GamMan *arg0, int arg1)
 
     char *base = (char *)&D_007812C0;
     int off = 0x18E00;
-    func_001E4540(reinterpret_cast<GamSndMan *>(base + off), reinterpret_cast<char *>(arg1), 0);
+    gamSndLoadBank(reinterpret_cast<GamSndMan *>(base + off), reinterpret_cast<char *>(arg1), 0);
     gamLoadItemSe((GamMan *)base, 0xA00, 1);
     (*(int *)&arg0->m_sysFlg2) |= 0x2000000;
 }
@@ -2439,7 +2439,7 @@ extern "C" void gamLoadItemSe(GamMan *self, unsigned short item, int useEquipped
     req.m_unk14 = 0;
     req.m_offset = 0;
     reader.beginRead(&req, 0);
-    func_001E4458(self->getGamSnd(), const_cast<char *>(bank), buffer, 0);
+    gamSndOpenBankByName(self->getGamSnd(), const_cast<char *>(bank), buffer, 0);
     heapFree(buffer);
 }
 

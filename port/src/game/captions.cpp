@@ -6,7 +6,7 @@
 #include "game/gamsnd.h"
 #include "sdk/string.h"
 
-extern "C" int func_001E4908(GamSndMan *arg0, int arg1, SND_PARAM **arg2, int arg3);
+extern "C" int gamSndFindSe(GamSndMan *arg0, int arg1, SND_PARAM **arg2, int arg3);
 
 enum {
     QUIET = 12,         // of 128: not heard over the rest
@@ -62,7 +62,7 @@ void ror_enhance_sound(GamSndMan *self, int id, int left, int right)
 {
     if (g_enhance.captions == 0.0f || (left < QUIET && right < QUIET)) return;
     SND_PARAM *sound;
-    if (!func_001E4908(self, id, &sound, 1)) return;
+    if (!gamSndFindSe(self, id, &sound, 1)) return;
     for (int i = 0; i < CAPTIONS; i++) {
         const Caption &c = kCaptions[i];
         if (strncmp(sound->name, c.name, strlen(c.name)) != 0) continue;
