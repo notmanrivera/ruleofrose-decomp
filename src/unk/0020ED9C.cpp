@@ -692,13 +692,13 @@ taken:
 
 extern "C" void vmOpJ(int arg0, int arg1, int arg2, int arg3)
 {
-    D_007B47C0 = ((arg3 & 0x03FFFFFF) * 4) | (D_007B4780 & 0xF8000000) | 0x80000000;
+    D_007B47C0 = ((arg3 & 0x03FFFFFF) * 4) | JUMP_TOP(D_007B4780 & 0xF8000000) | 0x80000000;
 }
 
 
 extern "C" void vmOpJal(int arg0, int arg1, unsigned int arg2)
 {
-    int v = ((arg2 * 4) & 0x03FFFFFF) | ((*(int *)&D_007B4780) & 0xF0000000) | 0x80000000;
+    int v = ((arg2 * 4) & 0x03FFFFFF) | JUMP_TOP((*(int *)&D_007B4780) & 0xF0000000) | 0x80000000;
 
     (*(int *)&D_007B477C) = ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8168;
     (*(int *)&D_007B47C0) = v;

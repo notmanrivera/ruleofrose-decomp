@@ -397,4 +397,13 @@ extern "C" void scrRestart(ScrMan *self);
 extern "C" void scrSetup(ScrMan *self);
 extern "C" void scrFreeThreads(ScrMan *self);
 
+// A script's `j` and `jal` keep the top bits of the place, as the processor's
+// do. On the PS2 they are all 0, and the target counts from the script's start;
+// where a script lies higher (ROR_GUEST_MOVED, include/ror.h) they stay out.
+#ifdef ROR_GUEST_MOVED
+#define JUMP_TOP(bits) 0
+#else
+#define JUMP_TOP(bits) (bits)
+#endif
+
 #endif // UNK_0020ED9C_H
