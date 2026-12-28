@@ -4051,7 +4051,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
             }
             if (!((*act).m_flg & bit26)) {
                 D_007812C0.setSysFlg2(0x400800);
-                int prio = D_007A3D80.m_base.m_prio + 0x10;
+                int prio = D_007A3D80.m_base.m_stepCount + 0x10;
                 TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
                 func_001F184C(task, 0x16, 0, 0);
                 func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);

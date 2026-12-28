@@ -3114,7 +3114,7 @@ const char *DogActor::func_0010DA98(int theID)
 // command list runs and its last command is not reached.
 float DogActor::func_0010DAD8()
 {
-    if (m_unk45C > 0 && m_unk460 != m_unk45C - 1) {
+    if (m_poseInterval > 0 && m_poseCount != m_poseInterval - 1) {
         return 0.0f;
     }
     return m_motion_now.m_main.m_speed / 0.016666694f;
@@ -3834,16 +3834,16 @@ void DogActor::vfunc20(void *theRenderStage)
 
 
 
-// 0x0010E5C0: one frame: advances the motion (every m_unk45C ticks), moves
+// 0x0010E5C0: one frame: advances the motion (every m_poseInterval ticks), moves
 // and draws the model, applies the pending turn.
 void DogActor::vfunc12(void *theRenderStage, void *a, void *b)
 {
     ASSERT(theRenderStage);
     ASSERT(m_i3r_root);
     int tick = 1;
-    if (m_unk45C > 0) {
-        if (++m_unk460 >= m_unk45C) {
-            m_unk460 = 0;
+    if (m_poseInterval > 0) {
+        if (++m_poseCount >= m_poseInterval) {
+            m_poseCount = 0;
         } else {
             tick = 0;
         }

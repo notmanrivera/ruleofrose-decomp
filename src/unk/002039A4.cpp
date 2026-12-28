@@ -130,37 +130,37 @@ extern "C" void taskClockInit(GamTaskBase *arg0)
 {
     unsigned int t;
 
-    arg0->m_vtable = 0;
+    arg0->m_running = 0;
     D_007812C0.m_sysTime = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
     t = D_007812C0.m_sysTime;
-    arg0->m_unk04 = t;
-    arg0->m_unk08 = t;
+    arg0->m_now = t;
+    arg0->m_prev = t;
     arg0->m_unk10 = t;
-    arg0->m_unk0C = 0;
-    arg0->m_unk14 = 0;
-    arg0->m_prio = 0;
+    arg0->m_total = 0;
+    arg0->m_stopTotal = 0;
+    arg0->m_stepCount = 0;
     arg0->m_unk1C = 0;
     arg0->m_unk20 = 0;
     arg0->m_unk24 = 0;
-    arg0->m_unk28 = 0;
+    arg0->m_pausedTotal = 0;
 }
 
 extern "C" void taskClockStart(GamTaskBase *arg0)
 {
-    if (arg0->m_vtable == 0) {
+    if (arg0->m_running == 0) {
         taskClockRead(arg0);
-        arg0->m_unk28 += arg0->m_unk0C - arg0->m_unk14;
+        arg0->m_pausedTotal += arg0->m_total - arg0->m_stopTotal;
     }
-    arg0->m_vtable = (void *)1;
+    arg0->m_running = (void *)1;
 }
 
 extern "C" void taskClockStop(GamTaskBase *arg0)
 {
-    if (arg0->m_vtable != 0) {
+    if (arg0->m_running != 0) {
         taskClockRead(arg0);
-        arg0->m_unk14 = arg0->m_unk0C;
+        arg0->m_stopTotal = arg0->m_total;
     }
-    arg0->m_vtable = 0;
+    arg0->m_running = 0;
 }
 
 extern "C" void taskClockRead(GamTaskBase *arg0)
@@ -169,39 +169,39 @@ extern "C" void taskClockRead(GamTaskBase *arg0)
     unsigned int prev;
     unsigned int diff;
 
-    arg0->m_unk08 = arg0->m_unk04;
+    arg0->m_prev = arg0->m_now;
     D_007812C0.getSysTime();
     cur = D_007812C0.m_sysTime;
-    prev = (unsigned int)arg0->m_unk08;
+    prev = (unsigned int)arg0->m_prev;
     diff = (cur < prev) ? (prev - cur) : (cur - prev);
-    arg0->m_unk04 = cur;
-    arg0->m_unk0C += diff;
+    arg0->m_now = cur;
+    arg0->m_total += diff;
 }
 
 extern "C" void taskClockStep(GamTaskBase *arg0)
 {
     int temp_a0;
 
-    arg0->m_prio = arg0->m_prio + 1;
+    arg0->m_stepCount = arg0->m_stepCount + 1;
     taskClockRead(arg0);
-    if (arg0->m_vtable != 0) {
+    if (arg0->m_running != 0) {
         temp_a0 = arg0->m_unk20;
         arg0->m_unk1C = temp_a0;
-        arg0->m_unk20 = arg0->m_unk0C - arg0->m_unk28;
+        arg0->m_unk20 = arg0->m_total - arg0->m_pausedTotal;
         arg0->m_unk24 = temp_a0;
     }
 }
 
 extern "C" void func_0020406C(GamTaskBase *arg0, unsigned int arg1)
 {
-    if ((arg0->m_vtable != 0) && (arg1 >= (unsigned int)arg0->m_unk24)) {
+    if ((arg0->m_running != 0) && (arg1 >= (unsigned int)arg0->m_unk24)) {
         arg0->m_unk24 = arg1;
     }
 }
 
 extern "C" void func_00204090(GamTaskBase *arg0)
 {
-    if (arg0->m_vtable != 0) {
+    if (arg0->m_running != 0) {
         arg0->m_unk24 = arg0->m_unk20;
     }
 }

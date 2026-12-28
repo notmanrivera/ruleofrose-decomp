@@ -12,7 +12,7 @@ class TskCamera : public CmnITask {
 public:
     int (TskCamera::*m_func)();         // +0x04 (8 bytes)
     int m_unk0C;                        // +0x0C
-    float m_unk10;                      // +0x10
+    float m_lookSpeed;                  // +0x10
     int m_mode;                         // +0x14
     int m_pad18[2];                     // +0x18..+0x1F
     TskVec4 m_vec20;                    // +0x20

@@ -61,8 +61,8 @@ public:
     int m_unk450;                   // +0x450
     int m_unk454;                   // +0x454
     float m_unk458;                 // +0x458
-    int m_unk45C;                   // +0x45C
-    int m_unk460;                   // +0x460
+    int m_poseInterval;             // +0x45C
+    int m_poseCount;                // +0x460
     unsigned char m_unk464[0xC];    // +0x464
     float m_unk470[4];              // +0x470: eye texture rectangle
     int m_unk480;                   // +0x480: eye texture

@@ -107,7 +107,7 @@ extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
     func_001DA228((ACHRstat *)self->m_objStat, 0x18, &param);
     param.m_unk04 = c3;
     func_001DA740((ACHRstat *)self->m_objStat, 0x18, &param);
-    self->m_unk230 = 0;
+    self->m_isAngry = 0;
     self->m_unk238 = 0;
     self->m_unk23C = 0;
     func_001CB460(&D_007812C0, 0x1C, &self->m_unk234);
@@ -157,7 +157,7 @@ extern "C" void think__7NorMain(NorMain *self)
             }
         }
         if (self->m_unk204[2] != 0 && func_001442DC(self->m_id) != -1) {
-            self->m_unk248 = func_0010423C(0x1E, 0x3C);
+            self->m_holdTimer = func_0010423C(0x1E, 0x3C);
             self->m_nextState = 2;
         }
         int seen = func_00151328(self);
@@ -260,7 +260,7 @@ extern "C" int norCheckAnger(NorMain *self)
     int ret = 0;
 
     func_001CB460(&D_007812C0, 0x1B, &sp0);
-    if (self->m_unk230 != 0) {
+    if (self->m_isAngry != 0) {
         return 0;
     }
     register int max PS2_REG("$2") = self->m_unk234;
@@ -268,10 +268,10 @@ extern "C" int norCheckAnger(NorMain *self)
     if ((int)sp0 < half || self->m_funcCount >= 0xE11 || self->m_unk23C >= 4) {
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
         self->m_flag400Timer = 6;
-        self->m_unk230 = 1;
+        self->m_isAngry = 1;
         ret = 1;
     }
-    if (self->m_unk230 == 0) {
+    if (self->m_isAngry == 0) {
         func_001D10D0(&D_007812C0, self->m_id, 0x800);
     } else {
         func_001D1410(&D_007812C0, self->m_id, 0x800);
@@ -326,21 +326,21 @@ extern "C" int func_001513EC(NorMain *self)
 
 extern "C" int norTickWait(NorMain *self)
 {
-    int v = self->m_unk244 + 1;
-    self->m_unk244 = v;
-    return self->m_unk240 < v;
+    int v = self->m_waitCount + 1;
+    self->m_waitCount = v;
+    return self->m_waitLen < v;
 }
 
 extern "C" void func_0015143C(NorMain *self, int val)
 {
-    self->m_unk240 = val;
-    self->m_unk244 = 0;
+    self->m_waitLen = val;
+    self->m_waitCount = 0;
 }
 
 extern "C" int norTickHoldTimer(NorMain *self)
 {
-    int v = self->m_unk248 - 1;
-    self->m_unk248 = v;
+    int v = self->m_holdTimer - 1;
+    self->m_holdTimer = v;
     return (unsigned int)~v >> 0x1F;
 }
 
@@ -362,7 +362,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
     if (sp0 < ((unsigned int)self->m_unk236 >> 1)) {
         flag = 1;
     }
-    if (self->m_unk230 != 0 || flag == 0) {
+    if (self->m_isAngry != 0 || flag == 0) {
         return 0;
     }
     else

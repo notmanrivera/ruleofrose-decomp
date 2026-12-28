@@ -189,7 +189,7 @@ extern "C" void func_001517E0(NorOutAttack *self)
         }
     } else {
         int r = func_0010423C(0, 0x63);
-        if (((NorMain *)self->m_owner)->m_unk230 == 0) {
+        if (((NorMain *)self->m_owner)->m_isAngry == 0) {
             r = 0;
         }
         if (r < 0x32) {
@@ -433,7 +433,7 @@ extern "C" int func_001520CC(NorOutAttack *self)
                     NorHitBite(self, targetPc);
                 }
                 norOwner = (NorMain *)self->m_owner;
-                if (((norOwner->m_unk218 == 0) || (norOwner->m_unk230 != 0)) && (self->m_unk64 == 0) && (func_00119090__9MagSystem(&D_006E9840) != 0xA) && (func_00119090__9MagSystem(&D_006E9840) != 0xD)) {
+                if (((norOwner->m_unk218 == 0) || (norOwner->m_isAngry != 0)) && (self->m_unk64 == 0) && (func_00119090__9MagSystem(&D_006E9840) != 0xA) && (func_00119090__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = 0;
                     if (D_007A3354 != 0) {
                         targetDog = D_007A3354->m_oid;
@@ -1072,7 +1072,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                     }
                 }
                 NorMain *norOwner = (NorMain *)self->m_owner;
-                if (((norOwner->m_unk218 == 0) || (norOwner->m_unk230 != 0)) && (self->m_unk40 == 0) && (func_00119090__9MagSystem(&D_006E9840) != 0xA) && (func_00119090__9MagSystem(&D_006E9840) != 0xD)) {
+                if (((norOwner->m_unk218 == 0) || (norOwner->m_isAngry != 0)) && (self->m_unk40 == 0) && (func_00119090__9MagSystem(&D_006E9840) != 0xA) && (func_00119090__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                     if (func_00169F94((unsigned int)self->m_id, 4, targetDog, 65.0f) != 0) {
                         func_001694CC(self, 0x50);

@@ -45,10 +45,10 @@ struct SndMan {
     int m_vabHandles[0x41];
     int m_unk130[0x41];
     SndSlot m_slots[0x30];
-    int m_unk1AF4, m_unk1AF8;
-    int m_unk1AFC, m_unk1B00;
+    int m_unk1AF4, m_fadeState;
+    int m_fadeCount, m_fadeLen;
     int m_masterLeft, m_masterRight;
-    int m_unk1B0C, m_unk1B10;
+    int m_fadeVolLeft, m_fadeVolRight;
     int m_unk1B14;
     unsigned char m_unk1B18[0x28];
 };

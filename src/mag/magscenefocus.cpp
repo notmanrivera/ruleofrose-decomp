@@ -205,13 +205,13 @@ extern "C" void func_00140B20(MagScene *arg0, int arg1) {
 
 extern "C" void func_00140C68(MagScene *arg0)
 {
-    if (arg0->m_focus.m_lerpStrength.m_unk0C > 0) {
+    if (arg0->m_focus.m_lerpStrength.m_len > 0) {
         arg0->m_focus.m_strength = focusLerpStep(arg0, &arg0->m_focus.m_lerpStrength);
     }
-    if (arg0->m_focus.m_lerpFar1.m_unk0C > 0) {
+    if (arg0->m_focus.m_lerpFar1.m_len > 0) {
         arg0->m_focus.m_far1 = focusLerpStep(arg0, &arg0->m_focus.m_lerpFar1);
     }
-    if (arg0->m_focus.m_lerpFar2.m_unk0C > 0) {
+    if (arg0->m_focus.m_lerpFar2.m_len > 0) {
         arg0->m_focus.m_far2 = focusLerpStep(arg0, &arg0->m_focus.m_lerpFar2);
     }
     if (arg0->m_focus.m_scriptBuf != 0) {
@@ -221,13 +221,13 @@ extern "C" void func_00140C68(MagScene *arg0)
 
 extern "C" float focusLerpStep(MagScene *arg0, MagSceneFocusLerp *arg1)
 {
-    int count = arg1->m_unk08 + 1;
-    int max = arg1->m_unk0C;
-    float start = arg1->m_unk00;
-    arg1->m_unk08 = count;
-    float res = start + ((arg1->m_unk04 - start) * (float)count) / (float)max;
+    int count = arg1->m_count + 1;
+    int max = arg1->m_len;
+    float start = arg1->m_from;
+    arg1->m_count = count;
+    float res = start + ((arg1->m_to - start) * (float)count) / (float)max;
     if (count >= max) {
-        arg1->m_unk0C = 0;
+        arg1->m_len = 0;
     }
     return res;
 }
@@ -251,13 +251,13 @@ extern "C" void func_00140D94(MagScene *arg0, int arg1, float fparg0, float fpar
 extern "C" float func_00140E60(MagScene *arg0, MagSceneFocusLerp *arg1, float fparg0, float fparg1, int arg2)
 {
     if (arg2 == 0) {
-        arg1->m_unk0C = 0;
+        arg1->m_len = 0;
         return fparg1;
     }
-    arg1->m_unk0C = arg2;
-    arg1->m_unk04 = fparg1;
-    arg1->m_unk08 = 0;
-    arg1->m_unk00 = fparg0;
+    arg1->m_len = arg2;
+    arg1->m_to = fparg1;
+    arg1->m_count = 0;
+    arg1->m_from = fparg0;
     return fparg0;
 }
 

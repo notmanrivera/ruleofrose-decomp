@@ -18,7 +18,7 @@ struct HfmMain : EmyMain {
     unsigned char m_pad22B;             // +0x22B
     int m_waitLen;                      // +0x22C: set by setWait
     int m_waitCnt;                      // +0x230: counted up by tickWait
-    int m_unk234;                       // +0x234
+    int m_holdTimer;                    // +0x234
     int m_unk238;                       // +0x238
     int m_unk23C;                       // +0x23C
 

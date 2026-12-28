@@ -255,10 +255,10 @@ struct MagLifePC : public MagLifeControlChara {
     float m_unk104;                 // +0x104 (size 0x04) - 0x0011AC88: swc1 $f20, 0x104($s1); 0x0011ACD0: sw $zero, 0x104($s1)
 
     // Proposed name: m_stick_x (1st float output of BedPad::getStick, used as X in vecYaw in func_0011B128)
-    float m_unk108;                 // +0x108 (size 0x04) - 0x0011AC3C: addiu $a1, $s1, 0x108; 0x0011B154: lwc1 $f1, 0x108($s0)
+    float m_stickX;                 // +0x108 (size 0x04) - 0x0011AC3C: addiu $a1, $s1, 0x108; 0x0011B154: lwc1 $f1, 0x108($s0)
 
     // Proposed name: m_stick_y (2nd float output of BedPad::getStick, negated as Z in vecYaw in func_0011B128)
-    float m_unk10C;                 // +0x10C (size 0x04) - 0x0011AC38: addiu $a2, $s1, 0x10C; 0x0011B150: lwc1 $f0, 0x10C($s0)
+    float m_stickY;                 // +0x10C (size 0x04) - 0x0011AC38: addiu $a2, $s1, 0x10C; 0x0011B150: lwc1 $f0, 0x10C($s0)
 
     // Proposed name: m_stick_yaw (world-space stick yaw angle in radians relative to DogCamera::getYaw)
     float m_unk110;                 // +0x110 (size 0x04) - 0x0011B1E8: swc1 $f1, 0x110($s0); 0x0011B1EC: lwc1 $f0, 0x110($s0)
@@ -266,7 +266,7 @@ struct MagLifePC : public MagLifeControlChara {
     // Proposed name: m_stick_change (result of BedPad::getChange(), or 9999.0f on mode change in func_0011C2AC)
     float m_unk114;                 // +0x114 (size 0x04) - 0x0011AC70: swc1 $f0, 0x114($s1); 0x0011B13C: lwc1 $f1, 0x114($s0)
 
-    int m_unk118;                   // +0x118 (size 0x04) - 0x0011C074: sw $zero, 0x118($fp)
+    int m_shellNum;                 // +0x118 (size 0x04) - 0x0011C074: sw $zero, 0x118($fp)
     int m_unk11C;                   // +0x11C
     int m_unk120;                   // +0x120
     int m_atk_weapon;               // +0x124 (0..3, maglifepcbtl)
@@ -328,8 +328,8 @@ struct MagLifePC : public MagLifeControlChara {
     float m_unk204;                 // +0x204 (size 0x04) - 0x0011BADC: swc1 $f20, 0x204($s0) (range [0, 10)); 0x0011C160: swc1 $f6, 0x204($fp) (0.07f)
     float m_unk208;                 // +0x208 (size 0x04) - 0x0011BB50: swc1 $f0, 0x208($s0) (deg / 180.0f); 0x0011C164: swc1 $f5, 0x208($fp) (0.9f)
 
-    // Proposed name: m_stick_change_min (init 0.001f, range (0, 1); compared against m_unk114 in func_0011B128)
-    float m_unk20C;                 // +0x20C (size 0x04) - 0x0011B140: lwc1 $f0, 0x20C($s0); 0x0011BB74: swc1 $f20, 0x20C($s0)
+    // Name of ours (init 0.001f, range (0, 1); compared against m_unk114 in func_0011B128)
+    float m_stick_change_min;       // +0x20C (size 0x04) - 0x0011B140: lwc1 $f0, 0x20C($s0); 0x0011BB74: swc1 $f20, 0x20C($s0)
 
     float m_unk210;                 // +0x210 (size 0x04) - 0x0011B74C: lwc1 $f12, 0x210($s1); 0x0011BBB8: swc1 $f20, 0x210($s0) (init 45.0f)
     float m_unk214;                 // +0x214 (size 0x04) - 0x0011B72C: lwc1 $f1, 0x214($s1); 0x0011BBFC: swc1 $f20, 0x214($s0) (init 20.0f)

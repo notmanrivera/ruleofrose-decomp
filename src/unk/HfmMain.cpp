@@ -634,7 +634,7 @@ extern "C" void think__7HfmMain(HfmMain *self)
     if ((self->m_thinkEnable != 0) && (next = self->m_nextState, (next == -1))) {
         if ((self->m_condFlags[1] != 0) && (func_001442DC(self->m_id) != next)) {
             self->m_nextState = 1;
-            self->m_unk234 = func_0010423C(0x3C, 0x78);
+            self->m_holdTimer = func_0010423C(0x3C, 0x78);
             return;
         }
         if ((self->m_condFlags[2] != 0) && ((self->m_flags30 & 0x11) == 1)) {
@@ -803,15 +803,15 @@ void HfmMain::setWait(int theN)
 
 extern "C" int hfmTickHoldTimer(HfmMain *self)
 {
-    int v = self->m_unk234 - 1;
-    self->m_unk234 = v;
+    int v = self->m_holdTimer - 1;
+    self->m_holdTimer = v;
     return (unsigned int)~v >> 0x1F;
 }
 
 extern "C" void hfmCutHoldTimer(HfmMain *self, int delta)
 {
-    int v = self->m_unk234 - delta;
-    self->m_unk234 = (v < 0) ? 0 : v;
+    int v = self->m_holdTimer - delta;
+    self->m_holdTimer = (v < 0) ? 0 : v;
 }
 
 void HfmOutWalk::enter()

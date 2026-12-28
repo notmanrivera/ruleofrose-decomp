@@ -7,10 +7,10 @@ extern "C" void displayMessageTick(DisplayMessage *self)
     int temp_v0;
     int temp_v1;
 
-    temp_v0 = self->m_unk88;
+    temp_v0 = self->m_timer;
     temp_v1 = temp_v0 - 1;
     if (temp_v0 != 0) {
-        self->m_unk88 = temp_v1;
+        self->m_timer = temp_v1;
         if (temp_v1 == 0) {
             func_001CF95C(&D_007812C0);
         }
@@ -21,7 +21,7 @@ void DisplayMessage::reset()
 {
     m_unk84 = -1;
     m_lineNum = 0;
-    m_unk88 = 0;
+    m_timer = 0;
     func_001CF95C(&D_007812C0);
 }
 
@@ -58,7 +58,7 @@ extern "C" void func_001F6D8C(DisplayMessage *self, void *arg1)
     BgIter iter;
     func_001FCA84(&iter, arg1);
     self->m_lineNum = 0;
-    self->m_unk88 = 0;
+    self->m_timer = 0;
     self->m_unk84 = -1;
     while (func_001FCCF4(&iter, "strings")) {
         self->addLine(func_001FCDB8(&iter));
@@ -85,7 +85,7 @@ extern "C" void func_001F6DFC(DisplayMessage *self, int idx, int timer)
             rect.m_unk1C = 0;
             func_001CF7D0(&D_007812C0, &rect);
             func_001CF854(&D_007812C0, self->m_lines[idx], 0, 0xB4);
-            self->m_unk88 = timer;
+            self->m_timer = timer;
         } else {
             idx = -1;
         }

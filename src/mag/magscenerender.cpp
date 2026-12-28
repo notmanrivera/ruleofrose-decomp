@@ -13,8 +13,8 @@ extern "C" void func_00139664(MagScene *, I3dDraw *, DogActor *, DogEntity *);
 extern "C" void func_00139B4C(MagScene *, int, I3dDraw *, DogActor *, float (*)[4]);
 extern "C" int func_0021A8E0(tag_I3rRoot_s *);
 extern "C" void func_0013AB30(MagScene *, int, int, I3dDraw *, int, int, I3dViewState *);
-// Draws theActor (its topmost parent) mirrored in the plane m_unk85494 (0: x,
-// 1: z, 2: y, the floor) at m_unk85498, when it and the camera are on the same
+// Draws theActor (its topmost parent) mirrored in the plane m_mirrorAxis (0: x,
+// 1: z, 2: y, the floor) at m_mirrorPos, when it and the camera are on the same
 // side: position and scale are flipped, drawn and put back.
 extern "C" void func_0013B870(MagScene *, DogActor *, void *);
 extern "C" void func_0013B20C(MagScene *, I3dRenderStage *);
@@ -680,7 +680,7 @@ extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int t
 
     int lightsetno;
     DogActor *pactor;
-    if (arg5 == 0 && scene->m_unk85494 != 0) {
+    if (arg5 == 0 && scene->m_mirrorAxis != 0) {
         for (int i = 0; i < theMaxArray; i++) {
             pactor = theArray[i].m_unk00;
             ((pactor) ? (void)0 : ror_assert(D_002EDFD0, 0x770, "pactor"));
@@ -734,12 +734,12 @@ extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
     float pos[4];
     float rot[4];
     float scale[4];
-    int ax = axis_tbl[arg0->m_unk85494];
+    int ax = axis_tbl[arg0->m_mirrorAxis];
     getPos3(arg1, pos);
     DogEntityEx *camera = &arg0->m_camera;
     camera->transform();
     float *camTrans = arg0->m_camera.m_mat[3];
-    if (pos[ax] > arg0->m_unk85498 ? camTrans[ax] < arg0->m_unk85498 : camTrans[ax] > arg0->m_unk85498) {
+    if (pos[ax] > arg0->m_mirrorPos ? camTrans[ax] < arg0->m_mirrorPos : camTrans[ax] > arg0->m_mirrorPos) {
         return;
     }
     DogEntityEx *root = arg1;
@@ -751,9 +751,9 @@ extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
     getPos3(root, pos);
     getRot3(root, rot);
     getScale3(root, scale);
-    if (arg0->m_unk85494 != 2) {
+    if (arg0->m_mirrorAxis != 2) {
         pos[3] = pos[ax];
-        pos[ax] -= 2.0f * (pos[3] - arg0->m_unk85498);
+        pos[ax] -= 2.0f * (pos[3] - arg0->m_mirrorPos);
         root->setPos(pos);
         rot[3] = rot[1];
         rot[1] = -rot[3];
@@ -772,7 +772,7 @@ extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
         root->transform();
         pos[3] = pos[ax];
         float *trans = root->m_mat[3];
-        pos[ax] -= 2.0f * (trans[ax] - arg0->m_unk85498);
+        pos[ax] -= 2.0f * (trans[ax] - arg0->m_mirrorPos);
         root->setPos(pos);
         scale[3] = scale[ax];
         scale[ax] = -scale[3];
@@ -802,8 +802,8 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     }
 
     DogCamera *cam = getCamera();
-    if (m_unk2AA80 != cam->m_fov) {
-        m_unk2AA80 = cam->m_fov;
+    if (m_drawnFov != cam->m_fov) {
+        m_drawnFov = cam->m_fov;
         float h = tanf(cam->func_0010FAC0() * 0.5f) * -0.5f * m_view.m_dist;
         float w = h * 0.75f;
         m_shadow_view.m_minX = h;

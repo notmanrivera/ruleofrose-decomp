@@ -255,7 +255,7 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
 ### GamTaskMan, the scheduler
 
 - **Clock.** `GamTaskMan::m_base` (`GamTaskBase`, +0x40) holds a frame
-  counter (the header calls this field `m_prio`); `taskClockStep` adds one
+  counter (`m_stepCount`); `taskClockStep` adds one
   per frame (`src/unk/002039A4.cpp:178-189`). While the clock runs
   (`taskClockStart` starts it, `taskClockStop` stops it) the same call also
   updates an elapsed-time value from `GamMan`'s system time

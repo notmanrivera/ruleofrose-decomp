@@ -1284,7 +1284,7 @@ extern "C" int func_001E50C8(GamSndMan *arg0, int arg1, int arg2, int arg3, floa
         msg.m_unk08 = arg3;
         msg.m_unk18 = fparg0;
         msg.m_unk10 = arg4;
-        int prio = D_007A3D80.m_base.m_prio + arg5;
+        int prio = D_007A3D80.m_base.m_stepCount + arg5;
         TskSnd *node = (TskSnd *)operator new(0xC0);
         func_001F8FC0(node, 5, &msg);
         func_001E71FC(&D_007A3D80, 1, prio, 1, 0, (CmnITask *)node, 0, 0, 1);
@@ -2105,7 +2105,7 @@ extern "C" void func_001E71F4(void) {
 extern "C" int func_001E71FC(GamTaskMan *arg0, int arg1, int arg2, int arg3, int arg4, CmnITask *arg5, void *arg6, int *arg7, int arg8)
 {
     if (arg2 == -1) {
-        arg2 = arg0->m_base.m_prio;
+        arg2 = arg0->m_base.m_stepCount;
     }
     GamTaskNode *node = (GamTaskNode *)operator new(sizeof(GamTaskNode));
     if (node == 0) {
@@ -2320,7 +2320,7 @@ extern "C" int func_001E7A20(GamTaskMan *self)
     GamTaskNode *p = self->head0;
     current = p;
     if (p != 0) {
-        if ((unsigned int)base->m_prio >= p->prio) {
+        if ((unsigned int)base->m_stepCount >= p->prio) {
             self->head0 = p->next;
             p->next = 0;
             current = p;

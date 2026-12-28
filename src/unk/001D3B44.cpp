@@ -264,7 +264,7 @@ extern "C" void func_001D3B44(GamMan *self)
     varFlags(D_007A4440)->clrFlag(0x3C);
     varFlags(D_007A4440)->clrFlag(0x3D);
 
-    int prio = D_007A3D80.m_base.m_prio + 1;
+    int prio = D_007A3D80.m_base.m_stepCount + 1;
     TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
     func_001F184C(task, 9, 0, 0);
     func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
@@ -340,7 +340,7 @@ extern "C" void func_001D4540(GamMan *arg0)
         arg0->m_sysFlg2 |= 0x100;
     }
 
-    int prio = D_007A3D80.m_base.m_prio + 1;
+    int prio = D_007A3D80.m_base.m_stepCount + 1;
     TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
     func_001F184C(task, 0x11, 0, 0);
     func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);

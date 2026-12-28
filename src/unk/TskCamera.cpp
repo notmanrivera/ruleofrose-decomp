@@ -78,7 +78,7 @@ extern "C" void func_001FBC6C(TskCamera *self, void *arg1)
     self->m_vec40.f[1] = param->m_up[1];
     self->m_vec40.f[2] = param->m_up[2];
     self->m_vec40.f[3] = 0.0f;
-    self->m_unk10 = param->m_unk28;
+    self->m_lookSpeed = param->m_unk28;
     self->m_vec70.f[0] = self->m_vec70.f[1] = self->m_vec70.f[2] = self->m_vec70.f[3] = 0.0f;
     self->m_vec80.f[0] = self->m_vec80.f[1] = self->m_vec80.f[2] = self->m_vec80.f[3] = 0.0f;
     self->m_unk50 = self->m_unk54[0] = self->m_unk54[1] = self->m_unk54[2] = self->m_unk54[3] = self->m_unk54[4] = self->m_unk54[5] = self->m_unk54[6] = 0.0f;
@@ -192,8 +192,8 @@ extern "C" int func_001FC210(TskCamera *self)
     sceVu0FVECTOR v1;
     MagSystem *sys = &D_006E9840;
     BedPad *pad = &sys->m_pad[0];
-    float dy = pad->getLeftY() * self->m_unk10;
-    float dx = pad->getLeftX() * self->m_unk10;
+    float dy = pad->getLeftY() * self->m_lookSpeed;
+    float dx = pad->getLeftX() * self->m_lookSpeed;
     float x = self->m_unk50 - dy;
     float y;
 

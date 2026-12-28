@@ -335,10 +335,10 @@ struct MagSceneLightPoolStorage {
 
 // Interpolation of one focus value (mag/magscenefocus.cpp).
 struct MagSceneFocusLerp {
-    float m_unk00;                  // +0x00: start value
-    float m_unk04;                  // +0x04: end value
-    int m_unk08;                    // +0x08: frame counter
-    int m_unk0C;                    // +0x0C: duration (0 = inactive)
+    float m_from;                   // +0x00: start value
+    float m_to;                     // +0x04: end value
+    int m_count;                    // +0x08: frame counter
+    int m_len;                      // +0x0C: duration (0 = inactive)
 };
 
 // MagScene's fog block at +0x2AA90 (func_00131840 sets it up;
@@ -491,13 +491,13 @@ public:
     unsigned char m_unk2A9F8[0x18];
     MagViewParam m_view;            // +0x2AA10: the scene's
     MagViewParam m_shadow_view;     // +0x2AA48: the shadow pass's
-    float m_unk2AA80;               // +0x2AA80
+    float m_drawnFov;               // +0x2AA80
     int m_unk2AA84;                 // +0x2AA84
     unsigned char m_unk2AA88[0x8];
     MagFogBlock m_fogBlock;         // +0x2AA90..+0x2AB6F
     DogCamera m_camera;             // +0x2AB70..+0x2AD4F: the scene camera, also the sound listener
     int m_cam_mode;                 // +0x2AD50
-    int m_unk2AD54;                 // +0x2AD54
+    int m_cam_slide_count;          // +0x2AD54
     int m_cam_actor;                // +0x2AD58
     float m_cam_max_dist;           // +0x2AD5C
     float m_cam_min_dist;           // +0x2AD60
@@ -546,8 +546,8 @@ public:
     int m_pc_actor_no;              // +0x853B8
     MagSceneFocusState m_focus;     // +0x853BC..+0x8542B: depth-of-field state
     SctMap m_sctMap;                // +0x8542C
-    int m_unk85494;                 // +0x85494
-    float m_unk85498;               // +0x85498: a coordinate on axis m_unk85494; magscenerender
+    int m_mirrorAxis;               // +0x85494
+    float m_mirrorPos;              // +0x85498: a coordinate on axis m_mirrorAxis; magscenerender
                                     // compares actor and listener positions with it
     int m_unk8549C;                 // +0x8549C
     int m_unk854A0;                 // +0x854A0

@@ -233,13 +233,13 @@ extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *a
     if (healthsw != 0) {
         int dir = 0;
         if (mag > 0.0f) {
-            if (arg1->m_unk108 > 0.3f) {
+            if (arg1->m_stickX > 0.3f) {
                 dir = 2;
-            } else if (arg1->m_unk108 < -0.3f) {
+            } else if (arg1->m_stickX < -0.3f) {
                 dir = 1;
-            } else if (arg1->m_unk10C > 0.3f) {
+            } else if (arg1->m_stickY > 0.3f) {
                 dir = 4;
-            } else if (arg1->m_unk10C < -0.3f) {
+            } else if (arg1->m_stickY < -0.3f) {
                 dir = 3;
             }
         }
@@ -1168,13 +1168,13 @@ extern "C" int pad__18MagLifePCModeRopedR9MagLifePCRC6BedPad(MagLifePCModeRoped 
     if (arg1->func_0011A054() != 0 || arg1->func_0011A028() == mot) {
         int dir = 0;
         if (arg1->m_unk104 > 0.0f) {
-            if (arg1->m_unk108 > 0.3f) {
+            if (arg1->m_stickX > 0.3f) {
                 dir = 2;
-            } else if (arg1->m_unk108 < -0.3f) {
+            } else if (arg1->m_stickX < -0.3f) {
                 dir = 1;
-            } else if (arg1->m_unk10C > 0.3f) {
+            } else if (arg1->m_stickY > 0.3f) {
                 dir = 4;
-            } else if (arg1->m_unk10C < -0.3f) {
+            } else if (arg1->m_stickY < -0.3f) {
                 dir = 3;
             }
         }

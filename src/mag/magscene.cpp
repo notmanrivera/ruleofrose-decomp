@@ -393,7 +393,7 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
 {
     m_view = D_002ED538;
     m_shadow_view = D_002ED538;
-    m_unk2AA80 = -1.0f;
+    m_drawnFov = -1.0f;
     m_shadow_view.m_unk18 = D_002ED538.m_unk18 * m_opt_shadow_offset;
     m_shadow_view.m_unk1C = D_002ED538.m_unk1C * m_opt_shadow_offset;
     func_0013F4D0(-1);
@@ -2199,7 +2199,7 @@ MagScene::MagScene()
     m_unk2A9C4 = -1;
     m_unk2A9C8 = 3;
     m_unk2AA84 = 1;
-    m_unk85494 = 0;
+    m_mirrorAxis = 0;
     for (int i = 0; i < 4; i++) {
         m_dbg_window[i] = -1;
     }

@@ -477,7 +477,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA2D0);
 extern "C" void pcStartReload(MagLifePC *self)
 {
     func_001C870C(&D_007812C0, -1);
-    if (self->m_unk118 > 0) {
+    if (self->m_shellNum > 0) {
         EffKind27Param param;
         param.m_kind = 0x27;
         param.m_unk04 = param.m_unk08 = 0;
@@ -488,10 +488,10 @@ extern "C" void pcStartReload(MagLifePC *self)
         param.m_rot[0] = actor->m_rot.m_x;
         param.m_rot[1] = actor->m_rot.m_y;
         param.m_rot[2] = actor->m_rot.m_z;
-        param.m_num = self->m_unk118;
+        param.m_num = self->m_shellNum;
         func_00176CC8((EffMan *)self->m_scene->m_eff_man, (Eff0Arg *)&param);
     }
-    self->m_unk118 = 0;
+    self->m_shellNum = 0;
     int id = func_0011CE50(self);
     if (id >= 0) {
         DogActor *actor = &self->m_scene->m_actor[id];
@@ -508,7 +508,7 @@ extern "C" int func_0011D15C(MagLifePC *self)
 extern "C" void func_0011D178(MagLifePC *self)
 {
     func_001C899C(&D_007812C0);
-    self->m_unk118++;
+    self->m_shellNum++;
 }
 
 

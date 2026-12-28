@@ -338,7 +338,7 @@ extern "C" void camPathSwitch(MagScene *self)
             if (numpos == 1) {
                 if (ppath->m_unk02 == 1) {
                     ppath->m_unk03 = (ppath->m_unk03 + 1) & 1;
-                    self->m_unk2AD54 = 0;
+                    self->m_cam_slide_count = 0;
                     self->m_cam_mode |= 0x10;
                 }
             } else {
@@ -376,7 +376,7 @@ extern "C" void camPathSwitch(MagScene *self)
                 if (new_pa != pa || new_pb != pb) {
                     ppath->m_unk24 = new_pa;
                     ppath->m_unk2C = new_pb;
-                    self->m_unk2AD54 = 0;
+                    self->m_cam_slide_count = 0;
                     self->m_cam_mode |= 0x10;
                 }
             }

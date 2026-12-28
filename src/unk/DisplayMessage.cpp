@@ -417,7 +417,7 @@ extern "C" void __14DisplayMessage(DisplayMessage *arg0)
     arg0->m_vtable = &_vt$14DisplayMessage;
     arg0->m_unk84 = -1;
     arg0->m_lineNum = 0;
-    arg0->m_unk88 = 0;
+    arg0->m_timer = 0;
 }
 
 DisplayMessage::~DisplayMessage()

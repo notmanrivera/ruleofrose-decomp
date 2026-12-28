@@ -46,9 +46,9 @@ struct MsgWin {
     int m_unk88; // +0x088
     int m_unk8C; // +0x08C
     int m_unk90; // +0x090
-    int m_unk94; // +0x094
-    int m_unk98; // +0x098
-    int m_unk9C; // +0x09C
+    int m_isWaiting; // +0x094
+    int m_waitCount; // +0x098
+    int m_waitLen; // +0x09C
     int m_unkA0; // +0x0A0
     int m_unkA4; // +0x0A4
     int m_unkA8; // +0x0A8
@@ -65,13 +65,13 @@ struct MsgWin {
     int m_unkD4; // +0x0D4
     int m_unkD8; // +0x0D8
     int m_unkDC; // +0x0DC
-    int m_unkE0; // +0x0E0
-    int m_unkE4; // +0x0E4
-    int m_unkE8; // +0x0E8
-    float m_unkEC; // +0x0EC
-    int m_unkF0; // +0x0F0
-    int m_unkF4; // +0x0F4
-    int m_unkF8; // +0x0F8
+    int m_isScrolling; // +0x0E0
+    int m_scrollFrames; // +0x0E4
+    int m_scrollLines; // +0x0E8
+    float m_scrollSpeed; // +0x0EC
+    int m_scrollPos; // +0x0F0
+    int m_scrollDist; // +0x0F4
+    int m_scrollCount; // +0x0F8
     int m_unkFC; // +0x0FC
     int m_unk100; // +0x100
     char * m_str104; // +0x104

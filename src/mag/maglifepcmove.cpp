@@ -726,7 +726,7 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
     }
     float x, y;
     pad->getStick(&x, &y);
-    if (self->m_unk114 > self->m_unk20C) {
+    if (self->m_unk114 > self->m_stick_change_min) {
         DogVector dir;
         dir.m_y = 0.0f;
         dir.m_x = x;
@@ -860,7 +860,7 @@ extern "C" int func_0011FF10(MagLifePC *self, const BedPad *pad)
     }
     float x, y;
     pad->getStick(&x, &y);
-    if (self->m_unk114 > self->m_unk20C) {
+    if (self->m_unk114 > self->m_stick_change_min) {
         DogVector dir;
         dir.m_y = 0.0f;
         dir.m_x = x;

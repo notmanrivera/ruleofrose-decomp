@@ -85,7 +85,7 @@ extern "C" void func_0017F13C(SndMan *arg0, int arg1)
 extern "C" void func_0017F164(SndMan *arg0)
 {
     arg0->m_unk00 = 1;
-    arg0->m_unk1AF8 = 0;
+    arg0->m_fadeState = 0;
     func_00237D80();
 }
 
@@ -115,84 +115,84 @@ extern "C" void func_0017F200(SndMan *arg0)
 
 extern "C" void sndStartFadeIn(SndMan *arg0, int arg1)
 {
-    switch (arg0->m_unk1AF8) {
+    switch (arg0->m_fadeState) {
     case 0:
-        arg0->m_unk1AF8 = 2;
-        arg0->m_unk1B00 = arg1;
-        arg0->m_unk1AFC = 0;
-        arg0->m_unk1B0C = 0;
-        arg0->m_unk1B10 = 0;
+        arg0->m_fadeState = 2;
+        arg0->m_fadeLen = arg1;
+        arg0->m_fadeCount = 0;
+        arg0->m_fadeVolLeft = 0;
+        arg0->m_fadeVolRight = 0;
         break;
     case 1:
     case 2:
-        if (arg0->m_unk1B0C > 0 && arg0->m_masterLeft > 0) {
-            arg0->m_unk1AFC = (int)((float)arg1 / ((float)arg0->m_masterLeft / (float)arg0->m_unk1B0C));
+        if (arg0->m_fadeVolLeft > 0 && arg0->m_masterLeft > 0) {
+            arg0->m_fadeCount = (int)((float)arg1 / ((float)arg0->m_masterLeft / (float)arg0->m_fadeVolLeft));
         } else {
-            arg0->m_unk1AFC = 0;
+            arg0->m_fadeCount = 0;
         }
-        arg0->m_unk1AF8 = 2;
-        arg0->m_unk1B00 = arg1;
+        arg0->m_fadeState = 2;
+        arg0->m_fadeLen = arg1;
         break;
     }
 }
 
 extern "C" void sndStartFadeOut(SndMan *arg0, int arg1)
 {
-    switch (arg0->m_unk1AF8) {
+    switch (arg0->m_fadeState) {
     case 0:
-        arg0->m_unk1B00 = arg1;
-        arg0->m_unk1AFC = arg1;
-        arg0->m_unk1AF8 = 1;
-        arg0->m_unk1B0C = arg0->m_masterLeft;
-        arg0->m_unk1B10 = arg0->m_masterRight;
+        arg0->m_fadeLen = arg1;
+        arg0->m_fadeCount = arg1;
+        arg0->m_fadeState = 1;
+        arg0->m_fadeVolLeft = arg0->m_masterLeft;
+        arg0->m_fadeVolRight = arg0->m_masterRight;
         break;
     case 1:
     case 2:
-        if (arg0->m_unk1B0C > 0 && arg0->m_masterLeft > 0) {
-            arg0->m_unk1AFC = (int)((float)arg1 / ((float)arg0->m_masterLeft / (float)arg0->m_unk1B0C));
+        if (arg0->m_fadeVolLeft > 0 && arg0->m_masterLeft > 0) {
+            arg0->m_fadeCount = (int)((float)arg1 / ((float)arg0->m_masterLeft / (float)arg0->m_fadeVolLeft));
         } else {
-            arg0->m_unk1AFC = 0;
+            arg0->m_fadeCount = 0;
         }
-        arg0->m_unk1AF8 = 1;
-        arg0->m_unk1B00 = arg1;
+        arg0->m_fadeState = 1;
+        arg0->m_fadeLen = arg1;
         break;
     }
 }
 
 extern "C" void sndUpdateMasterFade(SndMan *arg0)
 {
-    switch (arg0->m_unk1AF8) {
+    switch (arg0->m_fadeState) {
     case 0:
         break;
     case 1: {
-        int t = arg0->m_unk1AFC;
+        int t = arg0->m_fadeCount;
         if (t > 0) {
-            arg0->m_unk1AFC = t - 1;
-            arg0->m_unk1B0C = (int)(((float)arg0->m_masterLeft / (float)arg0->m_unk1B00) * (float)t);
-            arg0->m_unk1B10 = (int)(((float)arg0->m_masterRight / (float)arg0->m_unk1B00) * (float)t);
+            arg0->m_fadeCount = t - 1;
+            arg0->m_fadeVolLeft = (int)(((float)arg0->m_masterLeft / (float)arg0->m_fadeLen) * (float)t);
+            arg0->m_fadeVolRight = (int)(((float)arg0->m_masterRight / (float)arg0->m_fadeLen) * (float)t);
         } else {
-            arg0->m_unk1B0C = 0;
-            arg0->m_unk1B10 = 0;
-            arg0->m_unk1AF8 = 0;
+            arg0->m_fadeVolLeft = 0;
+            arg0->m_fadeVolRight = 0;
+            arg0->m_fadeState = 0;
         }
-        rxSndSetMasterVolume(arg0->m_unk1B0C, arg0->m_unk1B10);
+        rxSndSetMasterVolume(arg0->m_fadeVolLeft, arg0->m_fadeVolRight);
         break;
     }
     case 2: {
-        int t = arg0->m_unk1AFC;
-        int n = arg0->m_unk1B00;
+        int t = arg0->m_fadeCount;
+        int n = arg0->m_fadeLen;
         if (t < n) {
             float fn = (float)n;
             float ft = (float)t;
-            arg0->m_unk1AFC = t + 1;
-            arg0->m_unk1B0C = (int)(((float)arg0->m_masterLeft / fn) * ft);
-            arg0->m_unk1B10 = (int)(((float)arg0->m_masterRight / fn) * ft);
+            arg0->m_fadeCount = t + 1;
+            arg0->m_fadeVolLeft = (int)(((float)arg0->m_masterLeft / fn) * ft);
+            arg0->m_fadeVolRight = (int)(((float)arg0->m_masterRight / fn) * ft);
         } else {
-            arg0->m_unk1B0C = arg0->m_masterLeft;
-            arg0->m_unk1B10 = arg0->m_masterRight;
-            arg0->m_unk1AF8 = 0;
+            arg0->m_fadeVolLeft = arg0->m_masterLeft;
+            arg0->m_fadeVolRight = arg0->m_masterRight;
+            arg0->m_fadeState = 0;
         }
-        rxSndSetMasterVolume(arg0->m_unk1B0C, arg0->m_unk1B10);
+        rxSndSetMasterVolume(arg0->m_fadeVolLeft, arg0->m_fadeVolRight);
         break;
     }
     }

@@ -130,11 +130,11 @@ struct GamTaskNode {
     int m_unk38, m_unk3C;
 };
 struct GamTaskBase {
-    void *m_vtable;
-    int m_unk04, m_unk08, m_unk0C, m_unk10, m_unk14;
-    int m_prio;
+    void *m_running;
+    int m_now, m_prev, m_total, m_unk10, m_stopTotal;
+    int m_stepCount;
     int m_unk1C, m_unk20, m_unk24;
-    int m_unk28;
+    int m_pausedTotal;
     unsigned char m_unk2C[0x18];
     GamTaskBase() asm("func_00203D94");
     ~GamTaskBase() asm("func_00203DA8");
@@ -151,7 +151,7 @@ struct GamTaskMan {
     {
         GamTaskNode *p = head0;
         if (p != 0) {
-            if ((unsigned int)m_base.m_prio >= p->prio) {
+            if ((unsigned int)m_base.m_stepCount >= p->prio) {
                 head0 = p->next;
                 p->next = 0;
                 *out = p;

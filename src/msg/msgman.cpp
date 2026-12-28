@@ -540,10 +540,10 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
     arg0->m_unk88 = 0;
     arg0->m_unk8C = 2;
     func_00185704(arg0);
-    arg0->m_unk98 = 0;
+    arg0->m_waitCount = 0;
     arg0->m_id = -1;
-    arg0->m_unk9C = 0;
-    arg0->m_unk94 = 0;
+    arg0->m_waitLen = 0;
+    arg0->m_isWaiting = 0;
     arg0->m_unkAC = 0;
     arg0->m_unkB0 = 0;
     arg0->m_unkA0 = 0;
@@ -561,13 +561,13 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
     arg0->m_unkD4 = 0;
     arg0->m_unkD8 = 0;
     arg0->m_unkDC = 0;
-    arg0->m_unkE0 = 0;
-    arg0->m_unkE4 = 0;
-    arg0->m_unkE8 = 0;
-    arg0->m_unkEC = 0;
-    arg0->m_unkF0 = 0;
-    arg0->m_unkF4 = 0;
-    arg0->m_unkF8 = 0;
+    arg0->m_isScrolling = 0;
+    arg0->m_scrollFrames = 0;
+    arg0->m_scrollLines = 0;
+    arg0->m_scrollSpeed = 0;
+    arg0->m_scrollPos = 0;
+    arg0->m_scrollDist = 0;
+    arg0->m_scrollCount = 0;
     arg0->m_unk04 = 0;
     arg0->m_str104 = 0;
     if (arg0->m_unk0C == 0) {
@@ -1618,12 +1618,12 @@ extern "C" int msgWinRun(MsgWin *self)
     func_00185348(self);
     func_001854AC(self);
     func_00185670(self);
-    if (self->m_unk94 == 1) {
-        self->m_unk98--;
-        if (self->m_unk98 > 0) {
+    if (self->m_isWaiting == 1) {
+        self->m_waitCount--;
+        if (self->m_waitCount > 0) {
             return 0;
         }
-        self->m_unk94 = 0;
+        self->m_isWaiting = 0;
     }
     if (self->m_unkC0 == 1) {
         if ((padTriggerU(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1) {
@@ -1633,17 +1633,17 @@ extern "C" int msgWinRun(MsgWin *self)
         }
         return 0;
     }
-    if (self->m_unkE0 == 1) {
+    if (self->m_isScrolling == 1) {
         int diff;
         cont = 0;
-        if (self->m_unkF8 < self->m_unkE4) {
-            self->m_unkF8++;
-            diff = (int)(self->m_unkEC * (float)self->m_unkF8 - (float)self->m_unkF0);
-            self->m_unkF0 += diff;
+        if (self->m_scrollCount < self->m_scrollFrames) {
+            self->m_scrollCount++;
+            diff = (int)(self->m_scrollSpeed * (float)self->m_scrollCount - (float)self->m_scrollPos);
+            self->m_scrollPos += diff;
         } else {
-            self->m_unkE0 = 0;
-            diff = self->m_unkF4 - self->m_unkF0;
-            self->m_unkF0 = self->m_unkF4;
+            self->m_isScrolling = 0;
+            diff = self->m_scrollDist - self->m_scrollPos;
+            self->m_scrollPos = self->m_scrollDist;
         }
         func_0013569C(&self->m_system->m_scene, self->m_no, -diff);
     }
@@ -2273,12 +2273,12 @@ extern "C" int msgCmdWait(MsgWin *arg0)
     }
     c = v;
     if (c == 0) {
-        arg0->m_unk94 = 0;
+        arg0->m_isWaiting = 0;
     } else {
-        arg0->m_unk94 = 1;
+        arg0->m_isWaiting = 1;
     }
-    arg0->m_unk9C = c;
-    arg0->m_unk98 = c;
+    arg0->m_waitLen = c;
+    arg0->m_waitCount = c;
     return 1;
 }
 
@@ -2833,28 +2833,28 @@ extern "C" int msgCmdScroll(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    self->m_unkE0 = 1;
+    self->m_isScrolling = 1;
     int lines = value % 10;
     int frames = value / 10;
     float step;
     if (frames != 0) {
-        self->m_unkF8 = 0;
-        self->m_unkE4 = frames;
-        self->m_unkE8 = lines;
+        self->m_scrollCount = 0;
+        self->m_scrollFrames = frames;
+        self->m_scrollLines = lines;
         int dist = self->m_pitch * lines;
         step = (float)dist / (float)frames;
-        self->m_unkF4 = dist;
-        self->m_unkF0 = 0;
+        self->m_scrollDist = dist;
+        self->m_scrollPos = 0;
     } else {
-        self->m_unkF8 = 0;
-        self->m_unkE4 = 0;
-        self->m_unkE8 = lines;
+        self->m_scrollCount = 0;
+        self->m_scrollFrames = 0;
+        self->m_scrollLines = lines;
         int dist = self->m_pitch * lines;
         step = (float)dist;
-        self->m_unkF4 = dist;
-        self->m_unkF0 = 0;
+        self->m_scrollDist = dist;
+        self->m_scrollPos = 0;
     }
-    self->m_unkEC = step;
+    self->m_scrollSpeed = step;
     return 1;
 }
 

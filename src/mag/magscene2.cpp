@@ -410,8 +410,8 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
             self->m_unk2AA84 = 1;
             if (pfh.getFileSize(i) > 0x20) {
                 self->m_defaultSndId = param->m_defaultSndId;
-                self->m_unk85494 = param->m_unk24;
-                self->m_unk85498 = param->m_unk28;
+                self->m_mirrorAxis = param->m_unk24;
+                self->m_mirrorPos = param->m_unk28;
             }
             self->m_unk2A9CC = (float)param->m_unk2C / 100.0f;
             if (self->m_unk2A9CC == 0.0f) {

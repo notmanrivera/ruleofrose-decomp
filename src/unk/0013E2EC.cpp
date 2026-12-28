@@ -104,10 +104,10 @@ extern "C" void sceneUpdateCamera(MagScene *self)
             ppath = self->m_map[mapNo].m_path[pathNo];
             if (ppath->m_pos_num == 1) {
                 self->m_cam_mode = base;
-                self->m_unk2AD54 = 0;
+                self->m_cam_slide_count = 0;
                 return;
             }
-            self->m_unk2AD54++;
+            self->m_cam_slide_count++;
             if (isAliveModel(&self->m_actor[self->m_cam_actor])) {
                 DogVector pos;
                 pos = self->m_actor[self->m_cam_actor].m_pos;
@@ -117,16 +117,16 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                 func_0013D8F8(self, ppath, &pos, 0);
                 float from = (float)ppath->m_unk20 + ppath->m_unk28;
                 float to = (float)ppath->m_unk24 + ppath->m_unk2C;
-                float t = (float)self->m_unk2AD54 / 30.0f;
+                float t = (float)self->m_cam_slide_count / 30.0f;
                 float ipart;
                 float f = modff(from * (1.0f - t) + to * t, &ipart);
                 func_0013E190(self, ppos, (int)ipart, f, ppath->m_pos_num);
                 self->getCamera()->lookAt(pos, 0);
             }
-            if (self->m_unk2AD54 >= 30) {
+            if (self->m_cam_slide_count >= 30) {
                 ppath->m_unk20 = ppath->m_unk24;
                 ppath->m_unk28 = ppath->m_unk2C;
-                self->m_unk2AD54 = 0;
+                self->m_cam_slide_count = 0;
                 self->m_cam_mode &= 0xF;
             }
             return;

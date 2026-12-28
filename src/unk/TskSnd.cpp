@@ -229,7 +229,7 @@ extern "C" int func_001F97C0()
 
 extern "C" void func_001F97C8(int arg0, int arg1)
 {
-    int prio = D_007A3D80.m_base.m_prio + arg1;
+    int prio = D_007A3D80.m_base.m_stepCount + arg1;
     CmnITask *task = new TskGenFrameFunc(1, (void *)arg0, 0);
     func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
 }

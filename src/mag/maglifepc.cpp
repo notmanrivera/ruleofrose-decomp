@@ -144,7 +144,7 @@ extern "C" int func_0011AB88(MagLifePC *self)
 extern "C" int pcReadMoveStick(MagLifePC *self, BedPad *thePad)
 {
     int r = 0;
-    float s = thePad->getStick(&self->m_unk108, &self->m_unk10C);
+    float s = thePad->getStick(&self->m_stickX, &self->m_stickY);
     self->m_unk114 = thePad->getChange();
     if (self->m_analog_stick_min <= s) {
         self->m_unk104 = s;
@@ -589,11 +589,11 @@ PS2_ONLY(__asm__(".section .rodata\n    .align 3\n    .word 0, 0\n.section .text
 
 extern "C" float func_0011B128(MagLifePC *self)
 {
-    if (self->m_unk114 > self->m_unk20C) {
+    if (self->m_unk114 > self->m_stick_change_min) {
         DogVector v;
-        v.m_x = self->m_unk108;
+        v.m_x = self->m_stickX;
         v.m_y = 0.0f;
-        v.m_z = -self->m_unk10C;
+        v.m_z = -self->m_stickY;
         v.m_w = 1.0f;
         float yaw = vecYaw(&v.m_x);
         yaw += self->m_scene->getCamera()->getYaw();
@@ -842,7 +842,7 @@ extern "C" void func_0011B964(MagLifePC *self, int theType, float theValue)
         break;
     case 11:
         PC_ASSERT(theValue > 0.0f && theValue < 1.0f, 0x66A);
-        self->m_unk20C = theValue;
+        self->m_stick_change_min = theValue;
         break;
     case 12:
         PC_ASSERT(theValue > 0.0f && theValue < 1000.0f, 0x66E);
@@ -965,7 +965,7 @@ MagLifePC::MagLifePC()
       m_unkF8(0),
       m_unkFC(-1),
       m_unk100(-1),
-      m_unk118(0),
+      m_shellNum(0),
       m_current_mode_ptr(0),
       m_forced_weapon(-1),
       m_unk1B0(-1),
@@ -974,7 +974,7 @@ MagLifePC::MagLifePC()
       m_analog_stick_min(0.1f),
       m_unk204(0.07f),
       m_unk208(0.9f),
-      m_unk20C(0.001f),
+      m_stick_change_min(0.001f),
       m_unk210(45.0f),
       m_unk214(20.0f),
       m_unk218(0.0f),

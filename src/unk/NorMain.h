@@ -34,14 +34,14 @@ struct NorMain : public EmyMain {
     unsigned char m_pad224[8];          // +0x224..+0x22B
     unsigned char m_unk22C;             // +0x22C
     unsigned char m_pad22D[3];          // +0x22D..+0x22F
-    int m_unk230;                       // +0x230
+    int m_isAngry;                      // +0x230
     unsigned short m_unk234;            // +0x234
     unsigned short m_unk236;            // +0x236
     int m_unk238;                       // +0x238
     int m_unk23C;                       // +0x23C
-    int m_unk240;                       // +0x240
-    int m_unk244;                       // +0x244
-    int m_unk248;                       // +0x248
+    int m_waitLen;                      // +0x240
+    int m_waitCount;                    // +0x244
+    int m_holdTimer;                    // +0x248
     int m_unk24C;                       // +0x24C
     int m_unk250;                       // +0x250
     int m_unk254;                       // +0x254
@@ -55,7 +55,7 @@ STATIC_ASSERT(sizeof(NorMain) == 0x258, NorMain_size);
 
 // NorOutAttack's tests on its NorMain (unk/NorMain.cpp): func_001513EC is 1
 // for 200 of every 700 ticks of m_funcCount past 1000; norTickHoldTimer counts
-// m_unk248 down and is 1 while it stays >= 0.
+// m_holdTimer down and is 1 while it stays >= 0.
 extern "C" int func_001513EC(NorMain *self);
 extern "C" int norTickHoldTimer(NorMain *self);
 
