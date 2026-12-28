@@ -99,9 +99,9 @@ int sctLayerSearchPath(SctLayer *, SctPathReq *);
 int sndSeGetState(SndMan *, int);
 
 // GamMan / ObjStat / ACHRstat / GamUnqMan.
-int func_001D1C80(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
-float func_001D4A3C(GamMan *, unsigned int, int);
-float func_001D4AEC(GamMan *, unsigned int, int);
+int gamGetValue(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
+float gamGetRadius(GamMan *, unsigned int, int);
+float gamGetRadius2(GamMan *, unsigned int, int);
 int gamFindHit(GamMan *, float *, unsigned int, int, int, void *);
 SctCell *gamFindSectorAt(GamMan *, float *, int);
 void achrSetValue(ACHRstat *, int, void *);

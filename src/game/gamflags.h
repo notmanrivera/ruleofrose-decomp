@@ -60,7 +60,7 @@ struct GamSysWork {
             unsigned char m_unk178[0x10];
             unsigned int m_unk188;          // +0x188
             int m_unk18C;                   // +0x18C
-            int m_unk190;                   // +0x190: func_001D44E4 compares these two
+            int m_unk190;                   // +0x190: gamHasEhonCallback compares these two
             int m_unk194;                   // +0x194
             unsigned char m_unk198[0x434];  // +0x198..+0x5CB
             int m_unk5CC;                   // +0x5CC: DwfOutAtkFar reads these two

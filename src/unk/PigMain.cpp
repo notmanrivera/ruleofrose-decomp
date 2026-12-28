@@ -678,7 +678,7 @@ extern "C" int pigFindWeapon(ObjStat *obj)
     register GamVec3 *center PS2_REG("$5") = &origin;
     register GamMan *game PS2_REG("$4") = &D_007812C0;
     register float queryRange PS2_REG("$f12") = range;
-    func_001D35AC(game, center, candidates, 5, 0x800000U, 0x04000000U, queryRange);
+    gamListFchrNear(game, center, candidates, 5, 0x800000U, 0x04000000U, queryRange);
     bestDelta.z = range;
     bestDelta.x = range;
 
@@ -738,7 +738,7 @@ extern "C" int pigFindLimb(ACHRstat *stat)
     float bestZ = 490000.0f;
     objGetPos(stat, &origin.x);
     int result = 0;
-    func_001D35AC(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
+    gamListFchrNear(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;
 
     it = list.begin();

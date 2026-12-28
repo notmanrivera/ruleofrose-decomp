@@ -33,7 +33,7 @@ class S2dMes;
 class SysNowLoadingCtor;
 extern "C" int fntDropBuffer(FntCanvas *);
 extern int D_002B8DA8[];
-extern "C" void func_001D3588(GamMan *);
+extern "C" void gamSetSysFlg40000(GamMan *);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern "C" void gamSetFindTarget(GamMan *, unsigned short);
 extern "C" GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
@@ -43,7 +43,7 @@ extern "C" void selectLanguageTerm(MnuSelectLanguage *);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
 extern "C" int mapGetName(GamMapObj *, unsigned int, int);
 extern char D_006E9640[];
-extern "C" int func_001D2B10(GamMan *, int);
+extern "C" int gamHasVFchr(GamMan *, int);
 extern "C" void fchrSetPos(ObjStat *, float *);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 #ifdef TARGET_PC

@@ -16,7 +16,7 @@
 struct SndMan;
 struct EmyOutView;
 struct SctCell;
-extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern "C" float gamGetRadius(GamMan *, unsigned int, int *);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" int gamGetChrID(GamMan *, unsigned int oid) throw(); // nothrow here: see ASM_NOTHROW in ror.h
 extern "C" int func_0022B3D8(void *, const char *) throw();
@@ -383,7 +383,7 @@ extern "C" int emyWeaponHits(unsigned int arg0, int arg1, unsigned int arg2, flo
     pos2[0] = mat[3][0];
     pos2[1] = mat[3][1];
     pos2[2] = mat[3][2];
-    fparg0 += func_001D4A3C(&D_007812C0, arg2, 0);
+    fparg0 += gamGetRadius(&D_007812C0, arg2, 0);
     for (int i = 0; i < arg1; i++) {
         const char *name = D_00298DE8[i];
         float *pPos = pos1;
@@ -416,7 +416,7 @@ extern "C" int emyWeaponHitsXZ(unsigned int arg0, int arg1, unsigned int arg2, f
     pos2[0] = mat[3][0];
     pos2[1] = mat[3][1];
     pos2[2] = mat[3][2];
-    fparg0 += func_001D4A3C(&D_007812C0, arg2, 0);
+    fparg0 += gamGetRadius(&D_007812C0, arg2, 0);
     for (int i = 0; i < arg1; i++) {
         const char *name = D_00298DE8[i];
         float *pPos = pos1;
@@ -448,7 +448,7 @@ extern "C" int emyPointsHit(float (*arg0)[3], int arg1, unsigned int arg2, float
     pos[0] = mat[3][0];
     pos[1] = mat[3][1];
     pos[2] = mat[3][2];
-    fparg0 += func_001D4A3C(&D_007812C0, arg2, 0);
+    fparg0 += gamGetRadius(&D_007812C0, arg2, 0);
     for (int i = 0; i < arg1; i++) {
         if (isNearXZ(arg0[i], pos, fparg0) != 0) {
             return 1;

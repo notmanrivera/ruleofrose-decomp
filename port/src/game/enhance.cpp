@@ -132,10 +132,10 @@ void ror_enhance_fell(EmyMain *foe)
 static void hideFoe(EmyMain *foe)
 {
     int weapon = 0, life = 0;
-    func_001D23F8(&D_007812C0, foe->m_id, 1);
+    gamSetHidden(&D_007812C0, foe->m_id, 1);
     achrGetValue((ACHRstat *)foe->m_objStat, 0x67, &weapon);
     if (weapon != 0)
-        func_001D23F8(&D_007812C0, weapon, 1);
+        gamSetHidden(&D_007812C0, weapon, 1);
     achrSetValue((ACHRstat *)foe->m_objStat, 0x1B, &life);
     ((ACHRstat *)foe->m_objStat)->m_flg |= 0x2400;
 }

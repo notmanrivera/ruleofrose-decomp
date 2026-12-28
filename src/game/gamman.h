@@ -132,7 +132,7 @@ struct GamStatElem {
 
 // Collision/status hit output (0x20 bytes, 8-byte aligned) written by
 // gamCheckSolids callbacks and copied to callers of gamFindHit / gamFindPcHit;
-// func_001D544C (unk/001D3B44.cpp) fills one too, and its callers print m_oid.
+// gamCheckHitAt (unk/001D3B44.cpp) fills one too, and its callers print m_oid.
 struct GamStatOut {
     int m_unk00;                    // +0x00
     int m_unk04;                    // +0x04
@@ -225,7 +225,7 @@ public:
     int m_unk21F94;                                 // +0x21F94
     int m_optNoise;                                 // +0x21F98
     int m_optMasterVol;                             // +0x21F9C
-    int m_noiseScale;                               // +0x21FA0: 32 + m_optNoise * 24; func_001D3A38 scales the noise by it
+    int m_noiseScale;                               // +0x21FA0: 32 + m_optNoise * 24; gamSetNoise scales the noise by it
     int m_optSeVol;                                 // +0x21FA4: SE volume option 0..8 (option 3, channel 14)
     int m_optAdpcmVol;                              // +0x21FA8: ADPCM volume option 0..8 (option 2, channel 15)
     unsigned char m_pad21FAC[0x10];
@@ -243,7 +243,7 @@ public:
     int m_pcType;                                   // +0x21FF0: is_pc_jnfc: == 2
     int m_pcCostume;                                // +0x21FF4: setPcCostume, first argument
     int m_pcCostume2;                               // +0x21FF8: setPcCostume, second argument
-    float m_pcMotionSpeed;                          // +0x21FFC: put back as the PC's main motion speed by func_001D4370 (m_sysFlg2 0x40000000)
+    float m_pcMotionSpeed;                          // +0x21FFC: put back as the PC's main motion speed by gamResumeAfterMenu (m_sysFlg2 0x40000000)
     float m_dogMotionSpeed;                         // +0x22000: the same for the dog (m_dogChrNo)
     int m_emyOid1;                                  // +0x22004: two object ids gamFindGrabbers copies from the enemy manager
     int m_emyOid2;                                  // +0x22008: (EmyManager +0x138/+0x13C); gamShowHeld shows their actors
@@ -299,7 +299,7 @@ public:
     int m_camDepth;                                 // +0x22530
     unsigned char m_pad22534[0xC];
     MagFogParam m_savedFog[3];                      // +0x22540: gamPushFog saves the scene's fog (m_fogBlock.m_cur) here, sceneFadeFog puts it back; m_color[0] -1.0f means unused
-    float m_statRadius;                             // +0x225A0: the queried object's radius (func_001D4A3C), set before gamCheckSolids
+    float m_statRadius;                             // +0x225A0: the queried object's radius (gamGetRadius), set before gamCheckSolids
     float m_unk225A4;                               // +0x225A4
     unsigned char m_pad225A8[0x8];
     float m_unk225B0[4];                            // +0x225B0
@@ -492,7 +492,7 @@ extern "C" void gamSetDogStat(GamMan *self, int kind, void *data);
 
 // 1 when the picture-book (ehon) callback is registered, GamSysWork's
 // m_unk190 and m_unk194 agree and m_sysFlg's 0x8000 is clear (unk/001D3B44.cpp).
-extern "C" int func_001D44E4(GamMan *self);
+extern "C" int gamHasEhonCallback(GamMan *self);
 
 // Called with an item uid and 0 (unk/EventTestTask.cpp, utl/utlgame.cpp).
 extern "C" int gamAddItem(GamMan *self, int theItemUid, int theFlag);

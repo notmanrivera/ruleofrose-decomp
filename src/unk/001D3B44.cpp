@@ -12,13 +12,13 @@
 #include "unk/001D3B44.h"
 #include "unk/001D1BEC.h"
 #include "mag/magscene.h"
-extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
+extern "C" ObjStat *gamGetVFchr(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int sceneGetMotionNo(MagScene *, int) ASM_NOTHROW;
 extern "C" void gamRemoveForGood(GamMan *, int) ASM_NOTHROW;
 extern "C" void gamControlOn(GamMan *, int);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void gamEndItemUse(GamMan *, int);
-extern "C" void func_001D4370(GamMan *, int);
+extern "C" void gamResumeAfterMenu(GamMan *, int);
 extern "C" int gamLookUpItem(GamMan *, int, int, int);
 extern "C" void scrStartSingle(ScrMan *, unsigned int, int, int, int);
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int) ASM_NOTHROW;
@@ -127,8 +127,8 @@ struct Obj2B10 {
     iterator begin() { return iterator(m_head.m_next); }
     iterator end() { return iterator(&m_head); }
 };
-extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
-extern "C" int func_001D1D5C(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
+extern "C" int gamGetValue(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
+extern "C" int gamSetValue(GamMan *, unsigned int, int, void *) ASM_NOTHROW;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 #include "game/gamflags.h"
 
@@ -146,7 +146,7 @@ static inline ScrVarBufB *varFlags(ScrMan &theScr)
 }
 
 // Uses the item the script put in m_unk44 when the request in m_unk54 is 3.
-extern "C" void func_001D3B44(GamMan *self)
+extern "C" void gamAfterMenu(GamMan *self)
 {
     unsigned short uid = varWork(D_007A4440)->m_unk44;
     int noFlag = !varFlags(D_007A4440)->chkFlag(0x3A);
@@ -215,13 +215,13 @@ extern "C" void func_001D3B44(GamMan *self)
             GamDynPool<ObjStat *> objs(0x20);
             GamDynPool<ObjStat *>::iterator obj;
             GamDynPool<ObjStat *>::iterator objEnd;
-            func_001D2FF0(self, reinterpret_cast<GamVec3 *>(self->m_pcPos), &chrs, -1, 0, 0, 150.0f);
+            gamListAchrNear(self, reinterpret_cast<GamVec3 *>(self->m_pcPos), &chrs, -1, 0, 0, 150.0f);
             chr = chrs.begin();
             chrEnd = chrs.end();
             while (chr != chrEnd) {
                 ++chr;
             }
-            func_001D35AC(self, reinterpret_cast<GamVec3 *>(self->m_pcPos), &objs, -1, 0, 0, 150.0f);
+            gamListFchrNear(self, reinterpret_cast<GamVec3 *>(self->m_pcPos), &objs, -1, 0, 0, 150.0f);
             obj = objs.begin();
             objEnd = objs.end();
             while (obj != objEnd) {
@@ -268,14 +268,14 @@ extern "C" void func_001D3B44(GamMan *self)
     TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
     frameFuncCtor(task, 9, 0, 0);
     taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
-    func_001D4370(self, noFlag && !self->chkSysFlg2(0x80000));
+    gamResumeAfterMenu(self, noFlag && !self->chkSysFlg2(0x80000));
     if (self->m_sysFlg & 4) {
         gamControlOn(self, 0x100);
     }
     self->m_unk22A84 = -1;
 }
 
-extern "C" void func_001D4370(GamMan *arg0, int arg1)
+extern "C" void gamResumeAfterMenu(GamMan *arg0, int arg1)
 {
     if (arg1 != 0) {
         gamSndPlayKept((GamSndMan *)arg0->m_snd, 0, 0, 1);
@@ -296,7 +296,7 @@ extern "C" void func_001D4370(GamMan *arg0, int arg1)
     }
 }
 
-extern "C" int func_001D44E4(GamMan *arg0)
+extern "C" int gamHasEhonCallback(GamMan *arg0)
 {
     int a = arg0->m_callBackEhon[0];
     int b = arg0->m_callBackEhon[1];
@@ -309,7 +309,7 @@ extern "C" int func_001D44E4(GamMan *arg0)
     return var_a1;
 }
 
-extern "C" void func_001D4540(GamMan *arg0)
+extern "C" void gamAfterEvent(GamMan *arg0)
 {
     unsigned int a = arg0->m_callBackSeqEvt[0];
     unsigned int b = arg0->m_callBackSeqEvt[1];
@@ -318,7 +318,7 @@ extern "C" void func_001D4540(GamMan *arg0)
     register int st PS2_REG("$3") = ((GamSysWork *)D_007A4440.m_varBufA)->m_evtKind;
     if (st == 0x13) {
         unsigned int oid = ((GamSysWork *)D_007A4440.m_varBufA)->m_evtOid;
-        ObjStat *obj = func_001D2D00(arg0, oid);
+        ObjStat *obj = gamGetVFchr(arg0, oid);
         if (obj != 0) {
             fchrGetValue(obj, 0x40, &tmp);
 #ifdef AVOID_UB
@@ -351,7 +351,7 @@ extern "C" void func_001D4540(GamMan *arg0)
     }
 }
 
-extern "C" void func_001D4730(GamMan *arg0, Vec2_4730 *arg1)
+extern "C" void gamSortCorners(GamMan *arg0, Vec2_4730 *arg1)
 {
     int i;
     int j;
@@ -371,7 +371,7 @@ extern "C" void func_001D4730(GamMan *arg0, Vec2_4730 *arg1)
 }
 
 extern "C" int gamSetPos(GamMan *, unsigned int, float *) ASM_NOTHROW;
-extern "C" void func_001D480C(GamMan *arg0, unsigned int arg1)
+extern "C" void gamFitCorners(GamMan *arg0, unsigned int arg1)
 {
     float pos[4];
     Vec2_4730 pts[4];
@@ -394,11 +394,11 @@ extern "C" void func_001D480C(GamMan *arg0, unsigned int arg1)
 
     gamGetPos(arg0, arg1, pos);
     minY = 10000.0f;
-    func_001D1C80(arg0, arg1, 0x1003, pts);
+    gamGetValue(arg0, arg1, 0x1003, pts);
     maxY = -10000.0f;
-    func_001D4730(arg0, pts);
+    gamSortCorners(arg0, pts);
     minX = 10000.0f;
-    func_001D1D5C(arg0, arg1, 0x1003, pts);
+    gamSetValue(arg0, arg1, 0x1003, pts);
     maxX = -10000.0f;
     pos[0] = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) * 0.25f;
     pos[2] = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) * 0.25f;
@@ -421,13 +421,13 @@ extern "C" void func_001D480C(GamMan *arg0, unsigned int arg1)
     dx = maxX - minX;
     dy = maxY - minY;
     size = (dy < dx) ? dx : dy;
-    func_001D1C80(&D_007812C0, arg1, 0x18, &stack);
+    gamGetValue(&D_007812C0, arg1, 0x18, &stack);
     stack.f4 = 4;
     stack.f10 = size;
-    func_001D1D5C(&D_007812C0, arg1, 0x18, &stack);
+    gamSetValue(&D_007812C0, arg1, 0x18, &stack);
 }
 
-extern "C" void func_001D49D0(GamMan *arg0, int arg1, float fparg0)
+extern "C" void gamSetRadius(GamMan *arg0, int arg1, float fparg0)
 {
     struct {
         int f0;
@@ -437,15 +437,15 @@ extern "C" void func_001D49D0(GamMan *arg0, int arg1, float fparg0)
         float f10;
         char pad[0x1C];
     } stack;
-    func_001D1C80(&D_007812C0, arg1, 0x18, &stack);
+    gamGetValue(&D_007812C0, arg1, 0x18, &stack);
     stack.f4 = 4;
     stack.f10 = fparg0;
-    func_001D1D5C(&D_007812C0, arg1, 0x18, &stack);
+    gamSetValue(&D_007812C0, arg1, 0x18, &stack);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001D3B44", D_002FC130);
 
-extern "C" float func_001D4A3C(GamMan *arg0, unsigned int arg1, int *arg2)
+extern "C" float gamGetRadius(GamMan *arg0, unsigned int arg1, int *arg2)
 {
     struct {
         int f0;
@@ -457,7 +457,7 @@ extern "C" float func_001D4A3C(GamMan *arg0, unsigned int arg1, int *arg2)
     } stack;
     float ret = 0.0f;
 
-    func_001D1C80(arg0, arg1, 0x18, &stack);
+    gamGetValue(arg0, arg1, 0x18, &stack);
     switch (stack.f4) {
     case 0:
         ret = 0.0f;
@@ -483,7 +483,7 @@ extern "C" float func_001D4A3C(GamMan *arg0, unsigned int arg1, int *arg2)
     return ret;
 }
 
-extern "C" float func_001D4AEC(GamMan *arg0, unsigned int arg1, int *arg2)
+extern "C" float gamGetRadius2(GamMan *arg0, unsigned int arg1, int *arg2)
 {
     struct {
         int f0;
@@ -495,7 +495,7 @@ extern "C" float func_001D4AEC(GamMan *arg0, unsigned int arg1, int *arg2)
     } stack;
     float ret = 0.0f;
 
-    func_001D1C80(arg0, arg1, 0x1005, &stack);
+    gamGetValue(arg0, arg1, 0x1005, &stack);
     switch (stack.f4) {
     case 0:
         ret = 0.0f;
@@ -527,7 +527,7 @@ extern const char D_002FC178[];
 
 struct GamTrgVec2;
 extern "C" bool trgIsInPolygon(GamTrgMan *, const float *, const GamTrgVec2 *const *);
-extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
+extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 {
     float box[4];
     float pos[4];
@@ -540,7 +540,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         } query;
     } work;
     register float rad PS2_REG("$f0");
-    float r = func_001D4A3C(arg0, arg1, &work.query.type);
+    float r = gamGetRadius(arg0, arg1, &work.query.type);
 
     if (arg2 != 0) {
         memset(arg2, 0, sizeof(*arg2));
@@ -603,7 +603,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
     switch (work.query.type) {
     case 1: {
         Vec2_4730 pts[4];
-        func_001D1C80(arg0, arg1, 0x1003, pts);
+        gamGetValue(arg0, arg1, 0x1003, pts);
         work.ptrs[1] = &pts[1];
         work.ptrs[2] = &pts[2];
         work.ptrs[3] = &pts[3];
@@ -712,14 +712,14 @@ fail:
     return 0;
 }
 
-extern "C" int func_001D50A8(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
+extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 {
     float box[4];
     float otherBox[4];
     float pos[4];
     int type;
     register int s2 PS2_REG("$18") = 0;
-    register float r PS2_REG("$f20") = func_001D4A3C(arg0, arg1, &type);
+    register float r PS2_REG("$f20") = gamGetRadius(arg0, arg1, &type);
     gamGetPos(arg0, arg1, pos);
 
     register float radius PS2_REG("$f10") = arg0->m_statRadius;
@@ -865,12 +865,12 @@ extern "C" void func_001D5444(void) {
 
 extern const GamCb225D0 D_002FC1D8;
 // GamMan::getACHRstat through its mangled name: a nothrow declaration (as
-// for an asm function) is what makes func_001D544C below match.
+// for an asm function) is what makes gamCheckHitAt below match.
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int gamCheckSolids(GamMan *, void *, unsigned int, GamStatOut *, unsigned int);   // game/gamstat.h
 extern "C" int taskIsAlive(GamTaskMan *, int);
 extern "C" void avoidMoveCtor(void *, unsigned int, GamStatOut *, int, int, int, int);
-extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, int arg3)
+extern "C" int gamCheckHitAt(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, int arg3)
 {
     ObjStat *obj = getACHRstat__6GamManUi(arg0, arg1);
     SctCell *secta = obj->m_secta;
@@ -882,7 +882,7 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
     if (objGetNodePos(arg1, pos, D_002FC178) == 0) {
         objGetPos(obj, pos);
     }
-    arg0->m_statRadius = func_001D4A3C(arg0, arg1, 0);
+    arg0->m_statRadius = gamGetRadius(arg0, arg1, 0);
     arg0->m_statCbRaw = D_002FC1D8;
 
     int ret = gamCheckSolids(arg0, secta, arg1, arg2, 0);

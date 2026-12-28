@@ -46,7 +46,7 @@ extern "C" void movePathAim(TskMovePointPath *);
 extern "C" float speedForSteps(int, float);
 extern "C" int stepsForTurn(float, float);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
-extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern "C" float gamGetRadius(GamMan *, unsigned int, int *);
 extern "C" float sceneGetMotionLength(MagScene *, int, int);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" int objCanStandAt(ObjStat *, float *);
@@ -410,7 +410,7 @@ extern "C" int moveGenStepHit(TskMoveTypeGen *arg0)
             return 0;
         }
     }
-    if (func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0) {
+    if (gamCheckHitAt(&D_007812C0, arg0->m_oid, &out, 0) != 0) {
         vu0CopyVector(temp_s1, (const float *)&arg0->m_lastPos);
         scePrintf(D_002FDBF0, out.m_oid);
         return 0;
@@ -649,7 +649,7 @@ extern "C" int TskMoveTypeRound__vfunc_04(TskMoveTypeRound *arg0)
     GamStatOut out;
 
     (arg0->*(arg0->m_func))();
-    if ((func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0 && arg0->m_obj->checkFlg(0x40)) ||
+    if ((gamCheckHitAt(&D_007812C0, arg0->m_oid, &out, 0) != 0 && arg0->m_obj->checkFlg(0x40)) ||
         objMoveTo(arg0->m_obj, arg0->m_pos.f) == 0) {
         scePrintf(D_002FDBF0, out.m_oid);
         if (!(arg0->m_flg & 1)) {
@@ -1074,7 +1074,7 @@ extern "C" int moveSectaStepHit(TskMoveSectaFindPath *arg0)
             return 0;
         }
     }
-    if (func_001D544C(&D_007812C0, arg0->m_oid, &out, 0) != 0) {
+    if (gamCheckHitAt(&D_007812C0, arg0->m_oid, &out, 0) != 0) {
         vu0CopyVector(pos->f, (const float *)&arg0->m_prevPos);
         scePrintf(D_002FDBF0, out.m_oid);
         return 0;
@@ -1815,7 +1815,7 @@ extern "C" int avoidStepProbe(TskAvoidMove *arg0) {
             sceVu0AddVector(probe, arg0->m_pos.f, arg0->m_probe.f);
             angle = wrapPi(angle + 3.14159265358979323846 / 4);
         }
-        arg0->m_speed = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
+        arg0->m_speed = gamGetRadius(&D_007812C0, arg0->m_oid, 0);
         i = 0;
         while (i < 16) {
             if (objCanStandAt(arg0->m_obj, probe)) break;
@@ -1921,8 +1921,8 @@ extern "C" void avoidAimFar(TskAvoidMove *arg0, unsigned int arg1, float *arg2, 
     float point[4] ALIGNED(16);
     int i;
     arg0->m_avoidOid = arg1;
-    func_001D4A3C(&D_007812C0, arg1, 0);
-    func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
+    gamGetRadius(&D_007812C0, arg1, 0);
+    gamGetRadius(&D_007812C0, arg0->m_oid, 0);
     if (!objGetNodePos(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
     float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
     float length = dist;
@@ -1946,7 +1946,7 @@ extern "C" void avoidAimFar(TskAvoidMove *arg0, unsigned int arg1, float *arg2, 
             angle += 3.14159265358979323846 / 4;
             angle = wrapPi(angle);
         }
-        arg0->m_speed = func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
+        arg0->m_speed = gamGetRadius(&D_007812C0, arg0->m_oid, 0);
         i = 0;
         while (i < 16) {
             i++;
@@ -1974,12 +1974,12 @@ extern "C" void avoidAimNear(TskAvoidMove *arg0, unsigned int arg1, float *arg2,
     float point[4] ALIGNED(16);
     int i;
     arg0->m_avoidOid = arg1;
-    func_001D4A3C(&D_007812C0, arg1, 0);
-    func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
+    gamGetRadius(&D_007812C0, arg1, 0);
+    gamGetRadius(&D_007812C0, arg0->m_oid, 0);
     if (!objGetNodePos(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
     float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
     float len = dist;
-    float r = func_001D4A3C(&D_007812C0, arg1, 0);
+    float r = gamGetRadius(&D_007812C0, arg1, 0);
     point[0] = arg2[0] + sinf(angle) * r;
     point[1] = arg2[1];
     point[2] = arg2[2] + cosf(angle) * r;

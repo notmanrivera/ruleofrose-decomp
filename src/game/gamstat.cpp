@@ -19,7 +19,7 @@ extern "C" int gamIsTouching(GamMan *arg0, unsigned int arg1)
         *dst = tmp;
     } while (0);
     register int zero PS2_REG("$6") = 0;
-    arg0->m_statRadius = func_001D4A3C(arg0, arg1, zero);
+    arg0->m_statRadius = gamGetRadius(arg0, arg1, zero);
     arg0->m_statCbRaw = D_002FC1D8;
     return gamCheckSolids(arg0, unk114, arg1, 0, 0);
 }
@@ -39,7 +39,7 @@ extern "C" int gamFindPcHit(GamMan *arg0, const u_long128 *arg1, GamStatOut *arg
         } while (0);
     }
     register int zero PS2_REG("$6") = 0;
-    arg0->m_statRadius = func_001D4A3C(arg0, arg0->m_pcOid, zero);
+    arg0->m_statRadius = gamGetRadius(arg0, arg0->m_pcOid, zero);
     arg0->m_statCbRaw = D_002FC1D8;
     int ret = gamCheckSolids(arg0, secta, arg0->m_pcOid, arg2, arg0->m_dogOid);
     if (ret != 0 && arg2 != 0) {
@@ -130,7 +130,7 @@ extern "C" int gamFindHit(GamMan *arg0, const u_long128 *arg1, unsigned int arg2
     }
 
     register GamMan *ctx PS2_REG("$4") = arg0;
-    arg0->m_statRadius = (arg2 != 0) ? func_001D4A3C(ctx, arg2, 0) : 25.0f;
+    arg0->m_statRadius = (arg2 != 0) ? gamGetRadius(ctx, arg2, 0) : 25.0f;
     arg0->m_statCbRaw = D_002FC1D8;
 
     ret = gamCheckSolids(arg0, 0, arg2, &sp10, arg3);
@@ -528,7 +528,7 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
             }
             gamMakePlacedObject(arg0, -1, vf->m_oid, vf->m_area, vf->m_uid, vf->m_pos);
             int tmp = -1;
-            ObjStat *obj = func_001D2D00(arg0, vf->m_oid);
+            ObjStat *obj = gamGetVFchr(arg0, vf->m_oid);
             if (vf->m_flg & 4) {
                 obj->setFlg(4);
             } else {

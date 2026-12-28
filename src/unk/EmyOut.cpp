@@ -34,7 +34,7 @@ extern int D_002F1748[];
 extern int D_002F1750[];
 extern "C" int bwnIsBarking();
 extern "C" void achrSetValue(ACHRstat *, int, void *);   // game/gamtrg.cpp
-extern "C" void func_001D23F8(GamMan *, unsigned int, int);   // unk/001D1BEC.h
+extern "C" void gamSetHidden(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" int objPutLimbBack(int, unsigned int);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);   // game/gamman.cpp
@@ -129,7 +129,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         objSetPos((ObjStat *)self->m_objStat, pos);
         self->m_unk1D2++;
         if (self->m_unk1D2 >= 0x1AU) {
-            func_001D23F8(&D_007812C0, self->m_id, 1);
+            gamSetHidden(&D_007812C0, self->m_id, 1);
             for (i = 0; i < 5; i++) {
                 objPutLimbBack(self->m_id, i);
             }
@@ -140,7 +140,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         }
         break;
     case 0:
-        func_001D23F8(&D_007812C0, self->m_id, 1);
+        gamSetHidden(&D_007812C0, self->m_id, 1);
         break;
     case 3:
     case 5:

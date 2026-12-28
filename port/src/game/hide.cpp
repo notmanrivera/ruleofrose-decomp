@@ -7,7 +7,7 @@
 #include "game/gamtrg.h"
 
 extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
-extern "C" ObjStat *func_001D2D00(GamMan *self, unsigned int oid);
+extern "C" ObjStat *gamGetVFchr(GamMan *self, unsigned int oid);
 extern "C" void fchrSetValue(FCHRstat *self, int kind, void *value);
 extern "C" void fchrSetPos(ObjStat *self, float *pos);
 
@@ -56,7 +56,7 @@ void ror_enhance_hide()
         from[k] = was;
     }
     for (int i = 0; i < s_num; i++) {
-        FCHRstat *thing = (FCHRstat *)func_001D2D00(&D_007812C0, s_lies[i].oid);
+        FCHRstat *thing = (FCHRstat *)gamGetVFchr(&D_007812C0, s_lies[i].oid);
         if (thing == 0)
             continue;
         Lies to = s_lies[from[i]];

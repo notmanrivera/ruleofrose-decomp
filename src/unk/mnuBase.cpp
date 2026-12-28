@@ -33,7 +33,7 @@ extern "C" void mnuBaseDrawModelMatrix(MnuBase *, int, float (*)[4], int, int, i
 extern "C" void sceneSetFarClip(MagScene *, float);
 extern "C" void gamPopCamera(GamMan *);
 extern "C" void gamPushCamera(GamMan *);
-extern "C" void func_001D3AC8(GamMan *, int);
+extern "C" void gamHoldNoise(GamMan *, int);
 extern "C" int mnuBaseHasTexture(MnuBase *, int);
 extern "C" void mnuBaseFreeTexture(MnuBase *, int);
 extern "C" void mnuBaseFreeAnim(MnuBase *, int);
@@ -419,7 +419,7 @@ extern "C" void mnuBaseHoldNoise(MnuBase *arg0)
     GamMan *manager = &D_007812C0;
     if (~manager->m_noiseSaved == 0) {
         arg0->m_flags = arg0->m_flags | 0x10;
-        func_001D3AC8(manager, 0);
+        gamHoldNoise(manager, 0);
     }
 }
 
@@ -430,7 +430,7 @@ extern "C" void mnuBasePutNoiseBack(MnuBase *arg0)
     temp_v1 = arg0->m_flags;
     if (temp_v1 & 0x10) {
         arg0->m_flags = temp_v1 & ~0x10;
-        func_001D3AC8(&D_007812C0, 1);
+        gamHoldNoise(&D_007812C0, 1);
     }
 }
 

@@ -54,7 +54,7 @@ static void arrive()
     for (int i = 0; i < man->m_doorObjHead->m_unk08; i++, door++) {
         int sides[2];
         gamQueryDoor(man, door->m_unk00, 0xC, sides, 0);
-        if ((sides[0] == man->m_mapNo || sides[1] == man->m_mapNo) && func_001D2C0C(man, door->m_unk00) != 0) {
+        if ((sides[0] == man->m_mapNo || sides[1] == man->m_mapNo) && gamFindDoor(man, door->m_unk00) != 0) {
             const int flags = man->m_sysFlg, flags2 = man->m_sysFlg2;
             s_arriving = 0;
             man->m_placement = door->m_unk00;

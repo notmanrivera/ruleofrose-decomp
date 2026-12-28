@@ -275,7 +275,7 @@ extern "C" int emyMakeBrain(EmyMain *self, int arg1, const EmyBrainParam *param)
 extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6);
 extern "C" int emySetParam(EmyMain *self, const NorInitParam *param);
 extern "C" void hfmMakeItem(HfmMain *self);
-extern "C" void func_001D2428(GamMan *arg0, unsigned int arg1, int arg2);
+extern "C" void gamSetActorBits(GamMan *arg0, unsigned int arg1, int arg2);
 extern int D_002F12A0[];
 extern int D_002F12D0[];
 extern int D_002F1300[];
@@ -545,7 +545,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
     if (group == 0) {
         self->m_groups[0].m_unk0C = 0x1E;
     }
-    func_001D2428(&D_007812C0, oid, 1);
+    gamSetActorBits(&D_007812C0, oid, 1);
 #ifdef ROR_ENHANCE
     ror_enhance_foe(self->m_emy[no]);
 #endif

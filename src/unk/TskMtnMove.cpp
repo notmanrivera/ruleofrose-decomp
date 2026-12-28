@@ -16,7 +16,7 @@ inline void *operator new(unsigned int, void *p) { return p; }
 extern "C" int sceneGetMotionNo(MagScene *, int);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" float sceneGetMotionLength(MagScene *, int, int);
-extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern "C" float gamGetRadius(GamMan *, unsigned int, int *);
 extern int (TskMtnMove::* const D_002FD940)();
 extern int (TskMtnMove::* const D_002FD948)();
 extern int (TskMtnMove::* const D_002FD950)();
@@ -331,7 +331,7 @@ extern "C" void mtnMove2Init(TskMtnMove2 *self, int arg1, int arg2, int arg3, in
     ACHRstat *obj = (ACHRstat *)self->m_obj;
     if (obj != 0) {
         if ((obj->checkFlg(0x40) && !obj->checkFlg(0x80)) || obj->checkFlg(0x04000000)) {
-            self->m_unkC8 = func_001D4A3C(&D_007812C0, self->m_oid, 0);
+            self->m_unkC8 = gamGetRadius(&D_007812C0, self->m_oid, 0);
             self->m_func = D_002FDA68;
             return;
         }

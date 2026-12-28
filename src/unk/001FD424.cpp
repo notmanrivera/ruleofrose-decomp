@@ -90,8 +90,8 @@ extern "C" int attackWeapon(TskEnemyAct *arg0)
             unsigned int wepOid;
             float range;
             int hit = 0;
-            func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
-            func_001D1C80(&D_007812C0, arg0->m_oid, 0x67, &wepOid);
+            gamGetValue(&D_007812C0, arg0->m_oid, 0x66, &uid);
+            gamGetValue(&D_007812C0, arg0->m_oid, 0x67, &wepOid);
             unqGetValue(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
             unqGetValue(D_007812C0.getUnqMan(), uid, 0x30, &range);
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
@@ -947,8 +947,8 @@ extern "C" int attackWeapon2(TskEnemyAct *arg0)
             unsigned int wepOid;
             float range;
             int hit = 0;
-            func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
-            func_001D1C80(&D_007812C0, arg0->m_oid, 0x67, &wepOid);
+            gamGetValue(&D_007812C0, arg0->m_oid, 0x66, &uid);
+            gamGetValue(&D_007812C0, arg0->m_oid, 0x67, &wepOid);
             unqGetValue(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
             unqGetValue(D_007812C0.getUnqMan(), uid, 0x30, &range);
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;

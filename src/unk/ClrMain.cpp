@@ -17,7 +17,7 @@ struct EmyOutView;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
 extern "C" void objPlayMotionPlain(unsigned int, int, int, int, float, float, const char *);
-extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern "C" float gamGetRadius(GamMan *, unsigned int, int *);
 extern int D_00298DD0;
 
 struct ClrOutUp : public EmyOut {
@@ -1405,7 +1405,7 @@ extern "C" int clrAtkReaches(ClrOutAtk *self, unsigned int target)
     float pos2[4];
 
     ClrGetBonePos(target, "Bip01 Spine1", pos1);
-    float radius = func_001D4A3C(&D_007812C0, target, 0) + 32.0f;
+    float radius = gamGetRadius(&D_007812C0, target, 0) + 32.0f;
 
     if (self->m_unk198 != 0) {
         ClrGetBonePos(self->m_id, "nodel_p_arm_r", pos2);

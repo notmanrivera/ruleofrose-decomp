@@ -6,7 +6,7 @@ list to start from when the game fixes begin.
 
 | Where | What happens | In the port |
 |---|---|---|
-| `src/unk/001D3B44.cpp`, `func_001D4540` | An item without a pick-up flag has flag -1, and picking it up writes outside the flag table (the group photo in the Filth Room). Harmless on the PS2, where the address exists. | Fixed under `AVOID_UB`; it crashed. |
+| `src/unk/001D3B44.cpp`, `gamAfterEvent` | An item without a pick-up flag has flag -1, and picking it up writes outside the flag table (the group photo in the Filth Room). Harmless on the PS2, where the address exists. | Fixed under `AVOID_UB`; it crashed. |
 | `src/mag/magscenecamera.cpp`, `sceneUpdateCameraPath` | The score of a camera whose view is blocked is changed by `score -= -1000000.0f`: it goes up, where the lines above it take points away. Probably a sign error, but it never runs: the four calls in the game pass 0 for the flag that asks for this test. | Kept, harmless |
 | `src/snd/rxmpeg.cpp`, the stream of a movie | The status of the sound is compared with `== 8` and `!= 8` in two places and tested as bits (`& 4`) in a third. Suspicious, not proven wrong. | Kept |
 | Glow of the candles and lamps | Each glow writes depth over its whole square wherever its texture's alpha is not zero after fading. A glow behind it, drawn later, is then cut along a straight line. Seen at the altar in the attic, with the camera over Jennifer. Read from the list of what the GS draws; not compared with a real PS2. | Kept; `--improve glows` cures it |

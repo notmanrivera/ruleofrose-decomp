@@ -52,7 +52,7 @@ extern const char D_002E5830[];
 #include "utl/utlenemy.h"
 extern const char D_002E57B8[];
 extern "C" int X_func_001033F0(int theA) asm("utlCheckUidFlag2");
-extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
+extern "C" int gamGetValue(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
 static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return g->getUnqMan(); }
 #include "game/gamflags.h"
 struct TblSound {
@@ -440,7 +440,7 @@ extern "C" void utlTakeItem(int theA)
     GamMan *g = &D_007812C0;
     int v = 0;
 
-    func_001D1C80(g, theA, 2, &v);
+    gamGetValue(g, theA, 2, &v);
     gamAddItem(g, (unsigned short)v, 0);
     gamRemoveObject(g, theA);
 }

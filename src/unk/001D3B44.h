@@ -5,6 +5,6 @@
 
 #include "game/gamman.h"
 
-extern "C" int func_001D544C(GamMan *self, unsigned int theOid, GamStatOut *theOut, int theMode);
+extern "C" int gamCheckHitAt(GamMan *self, unsigned int theOid, GamStatOut *theOut, int theMode);
 
 #endif

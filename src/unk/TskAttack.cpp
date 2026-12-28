@@ -9,7 +9,7 @@
 #include "game/gamsnd.h"
 #include "game/gamstat.h"
 extern "C" int utlRandRange(int, int);
-extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
+extern "C" int gamGetValue(GamMan *, unsigned int, int, void *);
 typedef int (TskAttack::*TskAttackFunc)();
 extern TskAttackFunc D_002FEA90;
 extern TskAttackFunc D_002FEA98;
@@ -78,7 +78,7 @@ extern "C" void attackInit(TskAttack *arg0, int arg1, int arg2)
     case 18: {
         unsigned short attr;
         unsigned short uid;
-        func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
+        gamGetValue(&D_007812C0, arg0->m_oid, 0x66, &uid);
         unqGetValue(D_007812C0.getUnqMan(), uid, 0x28, &attr);
         if (attr == 4) {
             if (utlRandRange(0, 100) < 50) {
@@ -124,8 +124,8 @@ extern "C" void attackInit(TskAttack *arg0, int arg1, int arg2)
         unsigned short attr;
         unsigned short uid;
         int kind;
-        func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
-        func_001D1C80(&D_007812C0, arg0->m_oid, 0x67, &arg0->m_unk4C);
+        gamGetValue(&D_007812C0, arg0->m_oid, 0x66, &uid);
+        gamGetValue(&D_007812C0, arg0->m_oid, 0x67, &arg0->m_unk4C);
         unqGetValue(D_007812C0.getUnqMan(), uid, 0x28, &attr);
         arg0->m_mtnNo = 0x45;
         arg0->m_unk44 = 0x2E;

@@ -302,8 +302,8 @@ extern "C" int gamMakePlace(float *thePos, float *theRot, short arg2, float fpar
     if (theRot != 0) {
         gamSetRot(&D_007812C0, r, theRot);
     }
-    func_001D1D5C(&D_007812C0, r, 0x32, &arg2);
-    func_001D1D5C(&D_007812C0, r, 0x33, &fparg0);
+    gamSetValue(&D_007812C0, r, 0x32, &arg2);
+    gamSetValue(&D_007812C0, r, 0x33, &fparg0);
     return r;
 }
 

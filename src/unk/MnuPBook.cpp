@@ -1375,7 +1375,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         int page = arg0->m_unk118;
         PBookStateSetPage(PBookStateObject1(&D_007A4440), page);
         PBookStateClear(PBookStateObject2(&D_007A4440) + 1, 0x04000000);
-        if (func_001D44E4(&D_007812C0) != 0) {
+        if (gamHasEhonCallback(&D_007812C0) != 0) {
             PBookStateSet(PBookStateObject2(&D_007A4440) + 1, 0x02000000);
         }
         temp_v0_3 = gamLookUpItem(&D_007812C0, 1, arg0->m_unk114, 6);

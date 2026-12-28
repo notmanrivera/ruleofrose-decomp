@@ -649,7 +649,7 @@ extern "C" int gotFindWeapon(ACHRstat *arg0)
     {
         register GamMan *game PS2_REG("$4") = &D_007812C0;
         register float queryRange PS2_REG("$f12") = range;
-        func_001D35AC(game, reinterpret_cast<GamVec3 *>(selfPos), &list, 5, 0x800000U, 0x04000000U, queryRange);
+        gamListFchrNear(game, reinterpret_cast<GamVec3 *>(selfPos), &list, 5, 0x800000U, 0x04000000U, queryRange);
     }
     bestDelta[2] = range;
     bestDelta[0] = range;
@@ -717,7 +717,7 @@ extern "C" int gotFindLimb(ACHRstat *stat)
     float bestZ = 490000.0f;
     objGetPos(stat, &origin.x);
     int result = 0;
-    func_001D35AC(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
+    gamListFchrNear(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;
 
     it = list.begin();

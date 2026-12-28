@@ -522,7 +522,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         int item = self->m_unk118;
         sysWork()->m_unk194 = item;
         clearBits(&scriptFlags()->m_flags, 0x04000000);
-        if (func_001D44E4(&D_007812C0) != 0) {
+        if (gamHasEhonCallback(&D_007812C0) != 0) {
             setBits(&scriptFlags()->m_flags, 0x02000000);
         }
         unsigned int no = gamLookUpItem(&D_007812C0, 1, self->m_diaryId, 6);

@@ -3204,7 +3204,7 @@ extern "C" void trgDropActive(GamTrgMan *arg0, int arg1)
 extern "C" int trgFindDropped(GamTrgMan *arg0, float *arg1, unsigned short arg2)
 {
     GamDynPool<ObjStat *> list(8);
-    func_001D35AC(&D_007812C0, (GamVec3 *)arg1, &list, 5, 0x8000, 0x04000001, 50.0f);
+    gamListFchrNear(&D_007812C0, (GamVec3 *)arg1, &list, 5, 0x8000, 0x04000001, 50.0f);
     if (list.size() != 0) {
         GamDynPool<ObjStat *>::iterator last = list.end();
         int count = 0;

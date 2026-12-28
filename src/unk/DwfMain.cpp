@@ -1161,7 +1161,7 @@ extern "C" int dwfFindWeapon(ObjStat *obj)
     register GamVec3 *center PS2_REG("$5") = &origin;
     register GamMan *game PS2_REG("$4") = &D_007812C0;
     register float queryRange PS2_REG("$f12") = range;
-    func_001D35AC(game, center, candidates, 5, 0x800000U, 0x04000000U, queryRange);
+    gamListFchrNear(game, center, candidates, 5, 0x800000U, 0x04000000U, queryRange);
     bestDelta.z = range;
     bestDelta.x = range;
 
@@ -1221,7 +1221,7 @@ extern "C" int dwfFindLimb(ACHRstat *stat)
     float bestZ = 490000.0f;
     objGetPos(stat, &origin.x);
     int result = 0;
-    func_001D35AC(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
+    gamListFchrNear(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;
 
     it = list.begin();
@@ -1276,7 +1276,7 @@ extern "C" int dwfFindLimb(ACHRstat *stat)
 void DwfOutDisappear::enter()
 {
     EmyOut *self = this;
-    func_001D23F8(&D_007812C0, self->m_id, 1);
+    gamSetHidden(&D_007812C0, self->m_id, 1);
     emyOutPlayByKind(self, 0x1D, 0x100);
     self->m_owner->m_unk0C = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
@@ -1288,7 +1288,7 @@ void DwfOutDisappear::enter()
 void DwfOutDisappear::exit()
 {
     EmyOut *self = this;
-    func_001D23F8(&D_007812C0, self->m_id, 0);
+    gamSetHidden(&D_007812C0, self->m_id, 0);
     self->m_owner->m_unk0C = 1;
     gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
@@ -1314,7 +1314,7 @@ int DwfOutAppear::exec()
 
     switch (self->m_step) {
     case 0:
-        func_001D23F8(&D_007812C0, self->m_id, 0);
+        gamSetHidden(&D_007812C0, self->m_id, 0);
         gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);

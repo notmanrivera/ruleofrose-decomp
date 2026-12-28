@@ -468,7 +468,7 @@ void GrgOutCatch::enter()
 {
     GrgOutCatch *self = this;
     D_007B205C->m_unk14C = 1;
-    func_001D23F8(&D_007812C0, self->m_id, 0);
+    gamSetHidden(&D_007812C0, self->m_id, 0);
     emyPickTarget(self, 0x64);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
@@ -588,7 +588,7 @@ void GrgOutDisappear::enter()
     int res;
 
     D_007B205C->m_unk14C = 1;
-    func_001D23F8(&D_007812C0, self->m_id, 1);
+    gamSetHidden(&D_007812C0, self->m_id, 1);
     self->m_unk3C = 0;
     gamQuery(&D_007812C0, 5, &self->m_unk44);
     self->m_unk48 = 0;
@@ -624,7 +624,7 @@ int GrgOutDisappear::exec()
             rot[0] = rot[2] = rot[3] = 0.0f;
             rot[1] = D_002EFC98[a][0][3];
             achrSetValue((ACHRstat *)self->m_objStat, 6, rot);
-            func_001D23F8(&D_007812C0, self->m_id, 0);
+            gamSetHidden(&D_007812C0, self->m_id, 0);
             self->m_step = 1;
         }
         break;
@@ -692,14 +692,14 @@ void GrgOutDisappear::exit()
 {
     GrgOutDisappear *self = this;
     emyOutReset(this);
-    func_001D23F8(&D_007812C0, self->m_id, 0);
+    gamSetHidden(&D_007812C0, self->m_id, 0);
 }
 
 void GrgOutEvent::enter()
 {
     GrgOutEvent *self = this;
     D_007B205C->m_unk14C = 0;
-    func_001D23F8(&D_007812C0, self->m_id, 1);
+    gamSetHidden(&D_007812C0, self->m_id, 1);
 }
 
 int GrgOutEvent::exec()
@@ -773,7 +773,7 @@ int GrgOutWalk::exec()
     case 3:
         if (GrgAnimDone(&D_007812C0, self)) {
             ret = 3;
-            func_001D23F8(&D_007812C0, self->m_id, 1);
+            gamSetHidden(&D_007812C0, self->m_id, 1);
             self->m_step = 6;
         }
         break;
@@ -900,7 +900,7 @@ extern "C" int grgWalkToDoor(GrgOutWalk *self)
     int count;
     int limit;
 
-    func_001D35AC(&D_007812C0, &pos, &list, 9, 0, 0, 1000.0f);
+    gamListFchrNear(&D_007812C0, &pos, &list, 9, 0, 0, 1000.0f);
     it = list.begin();
     end = list.end();
     limit = D_002F08B0[(unsigned short)self->m_unk3A][utlRandRange(0, 0x40)];

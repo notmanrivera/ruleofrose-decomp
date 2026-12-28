@@ -439,10 +439,10 @@ extern "C" int fshCheckTouch(FshMain *self)
 
     emyGetPos(self, (float *)&stack);
     gamGetPcBodyPos(&stack.sp10);
-    radius = func_001D4A3C(&D_007812C0, self->m_id, 0);
+    radius = gamGetRadius(&D_007812C0, self->m_id, 0);
     pc = D_007812C0.getPCPtr();
     target = (pc != 0) ? pc->getOID() : 0;
-    return isNearXZ((const float *)&stack, &stack.sp10, radius + func_001D4A3C(&D_007812C0, target, 0) + 10.0f);
+    return isNearXZ((const float *)&stack, &stack.sp10, radius + gamGetRadius(&D_007812C0, target, 0) + 10.0f);
 }
 
 extern "C" int fshCheckPcState1(FshMain *self)
@@ -636,7 +636,7 @@ extern "C" void fshMainInit(FshMain *self)
 void FshOutDisappear::enter()
 {
     FshOutDisappear *self = this;
-    func_001D23F8(&D_007812C0, self->m_id, 1);
+    gamSetHidden(&D_007812C0, self->m_id, 1);
     emyPlayMotion(self, 0x16, 0x100);
     self->m_owner->m_unk0C = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
@@ -648,7 +648,7 @@ void FshOutDisappear::enter()
 void FshOutDisappear::exit()
 {
     FshOutDisappear *self = this;
-    func_001D23F8(&D_007812C0, self->m_id, 0);
+    gamSetHidden(&D_007812C0, self->m_id, 0);
     self->m_owner->m_unk0C = 1;
     gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
@@ -685,7 +685,7 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
     ret = -1;
     switch (state) {
         case 0:
-            func_001D23F8(&D_007812C0, self->m_id, 0);
+            gamSetHidden(&D_007812C0, self->m_id, 0);
             emyPlayMotion(self, 0x17, 0);
             self->m_step = 1;
             break;
@@ -932,7 +932,7 @@ extern "C" int fshAtkReaches(FshOutAtk *self, int theUseMat, void *theTarget)
         pos[0] = selfPos[0] + sinf(rot[1]) * dist;
         pos[1] = selfPos[1] + 0.0f;
         pos[2] = selfPos[2] + cosf(rot[1]) * dist;
-        float range = func_001D4A3C(&D_007812C0, (unsigned int)theTarget, 0) + 10.0f;
+        float range = gamGetRadius(&D_007812C0, (unsigned int)theTarget, 0) + 10.0f;
         hit1 |= isNearXZ(pos, targetPos, range);
     }
     int hit2 = 0;

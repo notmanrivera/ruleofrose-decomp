@@ -19,7 +19,7 @@
 extern FntDataHdr *D_006E93D4;      // the loaded font of the last texture pack
 extern int D_007A34D4;
 extern "C" {
-void func_001D3AC8(GamMan *, int);
+void gamHoldNoise(GamMan *, int);
 int fntFillRect(FntCanvas *, int, int, int, int);
 }
 
@@ -1480,14 +1480,14 @@ extern "C" void mnuRpkEndPacket(MnuRpk *arg0, int arg1)
 extern "C" void mnuRestoreNoise(MnuRpk *)
 {
     if (~D_007812C0.m_noiseSaved != 0) {
-        func_001D3AC8(&D_007812C0, 1);
+        gamHoldNoise(&D_007812C0, 1);
     }
 }
 
 extern "C" void mnuSaveNoise(MnuRpk *)
 {
     if (~D_007812C0.m_noiseSaved == 0) {
-        func_001D3AC8(&D_007812C0, 0);
+        gamHoldNoise(&D_007812C0, 0);
     }
 }
 

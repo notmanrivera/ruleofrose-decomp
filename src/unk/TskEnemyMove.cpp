@@ -67,10 +67,10 @@ extern "C" void enemyMoveInit(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     arg0->m_work.m_unk70 = arg1->m_unk24;
     arg0->m_work.m_pathCount = 0;
     arg0->m_stopAngle = arg1->m_stopAngle;
-    arg0->m_selfRadius = func_001D4AEC(&D_007812C0, arg0->m_oid, 0);
+    arg0->m_selfRadius = gamGetRadius2(&D_007812C0, arg0->m_oid, 0);
     temp_a1_2 = arg0->m_work.m_targetOid;
     if (temp_a1_2 != 0) {
-        var_f2 = func_001D4A3C(&D_007812C0, temp_a1_2, 0);
+        var_f2 = gamGetRadius(&D_007812C0, temp_a1_2, 0);
     } else {
         var_f2 = 0.0f;
     }

@@ -123,7 +123,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     if (!(self->m_obj->m_flg & 0xC00)) {
         if (self->m_unk48 > self->m_power) {
             self->m_unk48 -= self->m_power;
-            func_001D1D5C(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
+            gamSetValue(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
         } else {
             damageKill(self);
         }
@@ -403,7 +403,7 @@ extern "C" void damageKill(TskDamage *self)
     self->m_unk48 = 0;
     self->m_flags |= 0x100;
     self->m_damage = d + 10000;
-    func_001D1D5C(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
+    gamSetValue(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
 }
 
 extern "C" int utlRandRange(int, int);
@@ -575,8 +575,8 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     ACHRstat *dog = game->m_dog;
     unsigned int oid = dog->getOID();
     int damage = damageCalc(attacker, oid, hit);
-    func_001D1C80(game, oid, 0x1C, &maxHp);
-    func_001D1C80(game, oid, 0x1B, &hp);
+    gamGetValue(game, oid, 0x1C, &maxHp);
+    gamGetValue(game, oid, 0x1B, &hp);
     DogActor *actor = D_006E9840.m_scene.getActor(gamGetChrID(game, attacker));
     getActorRot(rot, actor);
     getActorPos(pos, actor);
@@ -598,7 +598,7 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     if (damage < hp) {
         if (!isFlgOn(flg, 0x400)) {
             hp -= damage;
-            func_001D1D5C(&D_007812C0, oid, 0x1B, &hp);
+            gamSetValue(&D_007812C0, oid, 0x1B, &hp);
         }
         switch (effect) {
         case 0:
@@ -612,7 +612,7 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     } else {
         if (!isFlgOn(flg, 0x400)) {
             hp = 0;
-            func_001D1D5C(&D_007812C0, oid, 0x1B, &hp);
+            gamSetValue(&D_007812C0, oid, 0x1B, &hp);
         }
     }
 }
@@ -709,8 +709,8 @@ extern "C" int damageCalc(int attacker, int target, int hit)
         unsigned short weaponUid;
     } values;
     GamMan *game = &D_007812C0;
-    func_001D1C80(game, target, 2, &values.targetUid);
-    func_001D1C80(game, attacker, 2, &values.attackerUid);
+    gamGetValue(game, target, 2, &values.targetUid);
+    gamGetValue(game, attacker, 2, &values.attackerUid);
 
     unsigned int kind = (static_cast<unsigned int>(attacker) >> 23) & 0x1F;
     if (kind == 0) {
@@ -721,8 +721,8 @@ extern "C" int damageCalc(int attacker, int target, int hit)
         }
         goto unarmed;
     } else if (kind == 2) {
-        func_001D1C80(game, attacker, 0x1D, &values.power);
-        func_001D1C80(game, attacker, 0x66, &values.weaponUid);
+        gamGetValue(game, attacker, 0x1D, &values.power);
+        gamGetValue(game, attacker, 0x66, &values.weaponUid);
         if (values.weaponUid == 0xA00 || values.weaponUid == 0) {
             goto unarmed;
         }
@@ -734,14 +734,14 @@ weaponStats:
         }
         goto calculate;
     } else if (kind == 5) {
-        func_001D1C80(game, attacker, 2, &values.weaponUid);
+        gamGetValue(game, attacker, 2, &values.weaponUid);
         void *unq = game->m_unq;
         unqGetValue((GamUnqMan *)unq, values.weaponUid, 0x2A, &values.bonus);
         unqGetValue((GamUnqMan *)unq, values.weaponUid, 0x2B, &values.multiplier);
         int factor = utlRandRange(70, 100);
         return static_cast<int>(values.multiplier * factor / 100.0f) * values.bonus;
     } else {
-        func_001D1C80(game, attacker, 0x1D, &values.power);
+        gamGetValue(game, attacker, 0x1D, &values.power);
     }
 unarmed:
     values.bonus = 0;

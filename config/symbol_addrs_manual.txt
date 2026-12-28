@@ -1815,7 +1815,7 @@ hasACHR__6GamManUi = 0x001D2AAC; // type:func
 hasFCHR__6GamManUi = 0x001D2ADC; // type:func
 // getACHRstat__6GamManUi: returns m_achrTbl[oid & 0x1FF]; used wherever an ACHRstat is needed
 getACHRstat__6GamManUi = 0x001D2B8C; // type:func
-// getObjStat__6GamManUi: for oid kind 5 tries func_001D2D00 first, else m_fchrTbl[oid & 0x1FF]
+// getObjStat__6GamManUi: for oid kind 5 tries gamGetVFchr first, else m_fchrTbl[oid & 0x1FF]
 getObjStat__6GamManUi = 0x001D2BA8; // type:func
 // unk/WrdSrv.cpp, SctGroup and SctLayer (relocate is a member; clearGroupMarks stays an extern "C" function under its mangled name, see WrdSrv.cpp).
 // relocate__8SctGroup: once (sets flag bit 0), turns the m_cells file offset into a pointer
@@ -4786,3 +4786,43 @@ scenePcDamage = 0x00131690; // type:func
 bwnRotatePickMotion = 0x001264F8; // type:func
 menuBoardGetMotionId = 0x0012CF3C; // type:func
 bwnClearMode = 0x00125A90; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamMan: values, lists and what the player touches.
+gamGetValue = 0x001D1C80; // type:func
+gamSetValue = 0x001D1D5C; // type:func
+gamSetScale = 0x001D1E88; // type:func
+gamGetGroundHeight = 0x001D1F14; // type:func
+gamAddValue = 0x001D1F74; // type:func
+gamSetUidFlag = 0x001D1FD8; // type:func
+gamGetWork = 0x001D217C; // type:func
+gamSetWork = 0x001D2270; // type:func
+gamAddWork = 0x001D2334; // type:func
+gamSetHidden = 0x001D23F8; // type:func
+gamSetActorBits = 0x001D2428; // type:func
+gamKeepLights = 0x001D2494; // type:func
+gamRestoreLights = 0x001D25E4; // type:func
+gamCopyLights = 0x001D2724; // type:func
+gamAddRot = 0x001D27DC; // type:func
+gamAddPos = 0x001D2A14; // type:func
+gamHasVFchr = 0x001D2B10; // type:func
+gamFindDoor = 0x001D2C0C; // type:func
+gamGetVFchr = 0x001D2D00; // type:func
+gamHasVFchrValue = 0x001D2D7C; // type:func
+gamListAchr = 0x001D2E2C; // type:func
+gamListAchrNear = 0x001D2FF0; // type:func
+gamListFchr = 0x001D327C; // type:func
+gamListFchrNear = 0x001D35AC; // type:func
+gamSetSysFlg40000 = 0x001D3588; // type:func
+gamSetNoise = 0x001D3A38; // type:func
+gamHoldNoise = 0x001D3AC8; // type:func
+gamAfterMenu = 0x001D3B44; // type:func
+gamResumeAfterMenu = 0x001D4370; // type:func
+gamHasEhonCallback = 0x001D44E4; // type:func
+gamAfterEvent = 0x001D4540; // type:func
+gamSortCorners = 0x001D4730; // type:func
+gamFitCorners = 0x001D480C; // type:func
+gamSetRadius = 0x001D49D0; // type:func
+gamGetRadius = 0x001D4A3C; // type:func
+gamGetRadius2 = 0x001D4AEC; // type:func
+gamHitObject = 0x001D4B9C; // type:func
+gamHitObjectSide = 0x001D50A8; // type:func
+gamCheckHitAt = 0x001D544C; // type:func

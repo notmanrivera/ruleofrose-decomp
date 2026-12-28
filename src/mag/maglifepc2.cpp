@@ -221,7 +221,7 @@ extern "C" int pcListItemsAhead(MagLifePC *self, MagPCItemData *theData, int the
 #ifdef ROR_ENHANCE
     theRange += g_enhance.touch;
 #endif
-    func_001D35AC(&D_007812C0, (GamVec3 *)&pos, (GamList<ObjStat *> *)&list, 5, 0x100000, 0x04008001, theRange);
+    gamListFchrNear(&D_007812C0, (GamVec3 *)&pos, (GamList<ObjStat *> *)&list, 5, 0x100000, 0x04008001, theRange);
 
     GamPoolList<ObjStat *>::iterator last = list.end();
     GamPoolList<ObjStat *>::iterator it = list.begin();
@@ -342,7 +342,7 @@ extern "C" int pcCanTakeItem(MagLifePC *self, int theA)
 }
 
 
-extern "C" void func_001D4540(GamMan *theGamMan);
+extern "C" void gamAfterEvent(GamMan *theGamMan);
 // The pointer at +0xDC1C of the object at D_007A4440, reached the way an
 // inline method would (see gamSub22220).
 static inline GamSysWork *sysWork() { ScrMan *p = &D_007A4440; return (GamSysWork *)p->m_varBufA; }
@@ -355,12 +355,12 @@ extern "C" int pcTakeItem(MagLifePC *self, int theA)
     }
     GamMan *g = &D_007812C0;
     int v = 0;
-    func_001D1C80(g, theA, 2, &v);
+    gamGetValue(g, theA, 2, &v);
     gamAddItem(g, (unsigned short)v, 0);
     setSysWork(offsetof(GamSysWork, m_evtKind) / sizeof(int), 0x13);
     setSysWork(offsetof(GamSysWork, m_evtArg) / sizeof(int), v);
     setSysWork(offsetof(GamSysWork, m_evtOid) / sizeof(int), theA);
-    func_001D4540(g);
+    gamAfterEvent(g);
     gamRemoveObject(g, theA);
     return 0;
 }

@@ -94,7 +94,7 @@ extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" int s2dMesSetFlag2(S2dMes *, int);
 extern "C" int s2dMesFadeOut(S2dMes *, int, int);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
-extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
+extern "C" float gamGetRadius(GamMan *, unsigned int, int *);
 extern "C" int objCanStandAt(ObjStat *, float *);
 extern "C" void msgWinRelease(MsgWin *, int);
 static inline void pause_v2(unsigned int no, MagSystem *sys)
@@ -1450,7 +1450,7 @@ extern "C" int objIsNear(unsigned int arg0, unsigned int arg1, float fparg0)
     gamGetPos(&D_007812C0, arg1, (float *)&pos1);
     gamGetRot(&D_007812C0, arg0, (float *)&rot0);
     gamGetPos(&D_007812C0, arg0, (float *)&pos0);
-    pos1.f[3] = func_001D4A3C(&D_007812C0, arg1, 0);
+    pos1.f[3] = gamGetRadius(&D_007812C0, arg1, 0);
     pos0.f[3] = fparg0;
     hit.m_origin_pos = pos0.f;
     hit.m_dir = 0;

@@ -26,14 +26,14 @@ int emyManGetState(EmyManager *obj, int a);
 // The game's callers leave out the last argument, a float: on the PS2 it is
 // what $f12 holds, their own float argument.
 #ifdef TARGET_PS2
-void func_001D49D0(GamMan *g, int oid);
-#define func_001D49D0(theMan, theOID, theValue) func_001D49D0(theMan, theOID)
+void gamSetRadius(GamMan *g, int oid);
+#define gamSetRadius(theMan, theOID, theValue) gamSetRadius(theMan, theOID)
 #else
-void func_001D49D0(GamMan *g, int oid, float theValue);
+void gamSetRadius(GamMan *g, int oid, float theValue);
 #endif
 int gamFindHit(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
-float func_001D4A3C(GamMan *g, unsigned int oid, int *a);   // unk/001D3B44.cpp
-int func_001D1C80(GamMan *g, unsigned int oid, int kind, void *value);   // unk/001D1BEC.cpp
+float gamGetRadius(GamMan *g, unsigned int oid, int *a);   // unk/001D3B44.cpp
+int gamGetValue(GamMan *g, unsigned int oid, int kind, void *value);   // unk/001D1BEC.cpp
 int func_00235608(float *target, float *v, float *origin, float *q);
 int func_00234DC0(float *target, float *origin, float *q);
 int func_00234ED0(float *origin, float *target, float *v);
@@ -111,7 +111,7 @@ extern "C" int utlFindHitAt(DogVector *thePos, unsigned int *theOut, float theA)
     GamStatOut out;
     DogVector vec = *thePos;
     int oid = utlPlayerOID(&D_007812C0);
-    func_001D49D0(&D_007812C0, oid, theA);
+    gamSetRadius(&D_007812C0, oid, theA);
     int ret = gamFindHit(&D_007812C0, (const u_long128 *)&vec, oid, 0, 1, &out);
     if (theOut) *theOut = out.m_oid;
     return ret;
@@ -121,20 +121,20 @@ extern "C" int utlFindHitAt(DogVector *thePos, unsigned int *theOut, float theA)
 extern "C" float utlGetPlayerRadius()
 {
     int oid = utlPlayerOID(&D_007812C0);
-    return func_001D4A3C(&D_007812C0, oid, 0);
+    return gamGetRadius(&D_007812C0, oid, 0);
 }
 
 // 0x001040DC
 extern "C" void utlSetPlayerRadius(float theValue)
 {
-    func_001D49D0(&D_007812C0, utlPlayerOID(&D_007812C0), theValue);
+    gamSetRadius(&D_007812C0, utlPlayerOID(&D_007812C0), theValue);
 }
 
 // 0x0010411C
 extern "C" int utlGetUid(int a)
 {
     int v = 0;
-    func_001D1C80(&D_007812C0, a, 2, &v);
+    gamGetValue(&D_007812C0, a, 2, &v);
     return v;
 }
 
