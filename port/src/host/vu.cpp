@@ -4,11 +4,11 @@
 #include "vu.h"
 
 #include "runtime.h"
+#include "simd.h"
 
 #include <math.h>
 #include <string.h>
 #include <algorithm>
-#include <smmintrin.h>
 
 // Rows of calls made as the programs run (VuCalls). Elsewhere, and where the
 // system gives no memory for them, VuFast::run goes on by itself.
@@ -27,11 +27,22 @@
 
 namespace ror {
 
+#ifdef __arm__
+// The VFP's register: round towards zero (bits 22 and 23), flush to zero (24),
+// which covers operands too. It flushes a result that is too small before it is
+// rounded and SSE after, which is the same when rounding never goes up.
+FloatMode::FloatMode() : m_old(__builtin_arm_get_fpscr())
+{
+    __builtin_arm_set_fpscr((m_old & ~0x02C00000u) | 0x01C00000);
+}
+FloatMode::~FloatMode() { __builtin_arm_set_fpscr(m_old); }
+#else
 FloatMode::FloatMode() : m_old(_mm_getcsr())
 {
     _mm_setcsr(0x1F80 | 0x6000 | 0x8000 | 0x0040);  // truncate, flush to zero, denormals are zero
 }
 FloatMode::~FloatMode() { _mm_setcsr(m_old); }
+#endif
 
 // Destination mask: bit 3 is x, bit 0 is w.
 static inline bool has(uint32_t mask, int i) { return mask & (8u >> i); }

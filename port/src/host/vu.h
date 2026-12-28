@@ -100,7 +100,7 @@ private:
 };
 
 // The PS2's floats: no infinities, NaNs or denormals; results are truncated.
-// While a FloatMode lives, the host's SSE unit truncates and flushes too.
+// While a FloatMode lives, the host's SSE unit (ARM's VFP) truncates and flushes too.
 struct FloatMode {
     FloatMode();
     ~FloatMode();
