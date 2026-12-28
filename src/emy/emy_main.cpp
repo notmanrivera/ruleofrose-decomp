@@ -668,13 +668,13 @@ extern "C" int func_0016373C(EmyManager *self, int id)
     return func_001656B4(p);
 }
 
-extern "C" int func_00163770(EmyManager *self, int id)
+extern "C" int emyManCanBeBitten(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
-    return func_00165710(p);
+    return emyCanBeBitten(p);
 }
 
 extern "C" int func_001637A4(EmyManager *self, int id)

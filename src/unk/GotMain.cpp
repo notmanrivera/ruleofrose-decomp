@@ -431,7 +431,7 @@ int GotMain::enterState()
 
 extern "C" int func_00158EA0(GotMain *self)
 {
-    return func_00165734(self);
+    return emyIsInPcArea(self);
 }
 
 extern "C" int func_00158EB4(GotMain *self)
@@ -517,7 +517,7 @@ extern "C" int func_0015917C(GotMain *self)
 extern "C" int func_001591F4(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xA) == 0) {
-        return func_00165D7C(self);
+        return emyIsPcState7(self);
     }
     return 0;
 }
@@ -541,7 +541,7 @@ extern "C" int func_001592F0(GotMain *self)
 extern "C" int func_00159368(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xD) == 0) {
-        return func_00166128(self);
+        return emyIsPcHeld(self);
     }
     return 0;
 }

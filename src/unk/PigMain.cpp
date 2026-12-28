@@ -463,7 +463,7 @@ int PigMain::enterState()
 
 extern "C" int func_0015AC8C(PigMain *self)
 {
-    return func_00165734(self);
+    return emyIsInPcArea(self);
 }
 
 extern "C" int func_0015ACA0(PigMain *self)
@@ -545,7 +545,7 @@ extern "C" int func_0015AF68(PigMain *self)
 extern "C" int func_0015AFE0(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xA) == 0) {
-        return func_00165D7C(self);
+        return emyIsPcState7(self);
     }
     return 0;
 }
@@ -569,7 +569,7 @@ extern "C" int func_0015B0DC(PigMain *self)
 extern "C" int func_0015B154(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xD) == 0) {
-        return func_00166128(self);
+        return emyIsPcHeld(self);
     }
     return 0;
 }

@@ -588,7 +588,7 @@ int DwfMain::enterState()
 
 extern "C" int func_0015CE74(DwfMain *self)
 {
-    return func_00165734(self);
+    return emyIsInPcArea(self);
 }
 
 extern "C" int func_0015CE88(DwfMain *self)
@@ -800,7 +800,7 @@ extern "C" int func_0015D284(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00165D7C(self);
+    return emyIsPcState7(self);
 }
 
 extern "C" int func_0015D32C(DwfMain *self)
@@ -888,7 +888,7 @@ extern "C" int func_0015D488(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00166128(self);
+    return emyIsPcHeld(self);
 }
 
 extern "C" int func_0015D530(DwfMain *self)

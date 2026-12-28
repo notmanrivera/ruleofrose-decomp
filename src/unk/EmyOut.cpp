@@ -246,7 +246,7 @@ extern "C" int func_001656B4(EmyMain *self)
     return self->m_unk10 == 0;
 }
 
-extern "C" int func_00165710(EmyMain *self)
+extern "C" int emyCanBeBitten(EmyMain *self)
 {
     if (self->m_unk10 != 0) {
         return 0;
@@ -254,7 +254,7 @@ extern "C" int func_00165710(EmyMain *self)
     return self->m_stateFlags[self->m_curState] != 0;
 }
 
-extern "C" int func_00165734(EmyMain *self)
+extern "C" int emyIsInPcArea(EmyMain *self)
 {
     int a;
     int b;
@@ -333,7 +333,7 @@ extern "C" int emyIsPcState2(EmyMain *self)
     return 0;
 }
 
-extern "C" int func_00165D7C(EmyMain *self)
+extern "C" int emyIsPcState7(EmyMain *self)
 {
     float targetPos[4];
     float selfPos[4];
@@ -383,7 +383,7 @@ int EmyMain::isHpBelowQuarter()
     return ((ACHRstat *)m_objStat)->m_lp < (unsigned int)((unsigned short)m_maxHp >> 2);
 }
 
-extern "C" int func_00166128(EmyMain *self)
+extern "C" int emyIsPcHeld(EmyMain *self)
 {
     if (emyManHasChosen(&D_007B2140, 0) && emyManHasChosen(&D_007B2140, 0)) {
         return 1;

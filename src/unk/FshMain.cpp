@@ -369,7 +369,7 @@ int FshMain::enterState()
 
 extern "C" int func_00156284(FshMain *self)
 {
-    return func_00165734(self);
+    return emyIsInPcArea(self);
 }
 
 extern "C" int func_00156298(FshMain *self)
@@ -462,7 +462,7 @@ extern "C" int func_001564E8(FshMain *self)
 
 extern "C" int func_001564FC(FshMain *self)
 {
-    return func_00165D7C(self);
+    return emyIsPcState7(self);
 }
 
 extern "C" int func_00156510(FshMain *self)

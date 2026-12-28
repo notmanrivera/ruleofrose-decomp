@@ -414,12 +414,12 @@ extern "C" int func_0014E328(ClrMain *self)
 
 extern "C" int func_0014E33C(ClrMain *self)
 {
-    return func_00165D7C(self);
+    return emyIsPcState7(self);
 }
 
 extern "C" int func_0014E350(ClrMain *self)
 {
-    return func_00165D7C(self);
+    return emyIsPcState7(self);
 }
 
 extern "C" int func_0014E364(void)

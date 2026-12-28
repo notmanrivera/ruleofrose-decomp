@@ -303,7 +303,7 @@ int BdsMain::enterState()
 
 extern "C" int func_0014A21C(BdsMain *self)
 {
-    return func_00165734(self);
+    return emyIsInPcArea(self);
 }
 
 extern "C" int func_0014A230(BdsMain *)

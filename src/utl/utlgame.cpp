@@ -252,11 +252,11 @@ extern "C" int utlIsEnemyInDamage(int theOID)
 }
 
 
-extern "C" int func_00102B24(int theOID)
+extern "C" int utlCanBeBitten(int theOID)
 {
 #line 584
     ASSERT_S(theOID != 0, D_002E57A8);
-    return func_00163770(&D_007B2140, theOID);
+    return emyManCanBeBitten(&D_007B2140, theOID);
 }
 
 

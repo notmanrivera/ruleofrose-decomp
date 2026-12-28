@@ -327,14 +327,14 @@ extern "C" void emyStopSound(EmyMain *theMain, int);
 extern "C" void emyStopSounds(EmyMain *theMain);
 extern "C" void emyForgetSounds(EmyMain *theMain, int);
 extern "C" int func_001656B4(EmyMain *theMain);
-extern "C" int func_00165710(EmyMain *theMain);
-extern "C" int func_00165734(EmyMain *theMain);
+extern "C" int emyCanBeBitten(EmyMain *theMain);
+extern "C" int emyIsInPcArea(EmyMain *theMain);
 extern "C" int emyCheckStare(EmyMain *theMain);
 extern "C" int emyIsPcState1(EmyMain *theMain);
 extern "C" int emyIsPcAimingAhead(EmyMain *theMain);
 extern "C" int emyIsPcState2(EmyMain *theMain);
-extern "C" int func_00165D7C(EmyMain *theMain);
-extern "C" int func_00166128(EmyMain *theMain);
+extern "C" int emyIsPcState7(EmyMain *theMain);
+extern "C" int emyIsPcHeld(EmyMain *theMain);
 extern "C" int emyIsPcState4(EmyMain *theMain);
 extern "C" void emySetFlags30(EmyMain *theMain, int theFlag);
 extern "C" void emyMakeWeapon(EmyMain *theMain);
@@ -394,7 +394,7 @@ extern "C" {
 void emyManSetFlags30(EmyManager *self, int id, int arg2);
 void emyManSetActive(EmyManager *self, int id, int arg2);
 int func_0016373C(EmyManager *self, int id);
-int func_00163770(EmyManager *self, int id);
+int emyManCanBeBitten(EmyManager *self, int id);
 int func_001637A4(EmyManager *self, int id);
 float emyManGetBodyRadius(EmyManager *self, int id);
 float emyManGetAimRadius(EmyManager *self, int id);
@@ -426,7 +426,7 @@ extern "C" void emyManSetActive(EmyManager *self, int id, int arg2);
 
 extern "C" int func_0016373C(EmyManager *self, int id);
 
-extern "C" int func_00163770(EmyManager *self, int id);
+extern "C" int emyManCanBeBitten(EmyManager *self, int id);
 
 extern "C" int func_001637A4(EmyManager *self, int id);
 

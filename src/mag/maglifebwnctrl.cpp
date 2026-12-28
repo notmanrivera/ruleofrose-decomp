@@ -1135,7 +1135,7 @@ extern "C" int func_00128E6C(int arg0, MagLifeBwnCtrl *arg1, UtlEnemyList *arg2,
     return ret;
 }
 
-extern "C" int func_00102B24(int);
+extern "C" int utlCanBeBitten(int);
 extern "C" int func_00103F68(int);
 extern "C" int func_00103F88(int);
 extern "C" int utlIsEnemyState7(int);
@@ -1207,7 +1207,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         }
     }
     if (work != MODE_START && work != MODE_GO_ENEMY && arg0->m_unk24 != 0) {
-        if (func_00102B24(arg0->m_unk24) == 0) {
+        if (utlCanBeBitten(arg0->m_unk24) == 0) {
             work = MODE_START;
         }
     }

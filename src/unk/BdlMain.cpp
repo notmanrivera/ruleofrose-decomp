@@ -246,7 +246,7 @@ int BdlMain::enterState()
 
 extern "C" int func_0014B8C0(BdlMain *self)
 {
-    return func_00165734(self);
+    return emyIsInPcArea(self);
 }
 
 extern "C" int func_0014B8D4(BdlMain *self)

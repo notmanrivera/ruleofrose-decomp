@@ -757,7 +757,7 @@ int HfmMain::enterState()
 
 extern "C" int func_00145744(HfmMain *self)
 {
-    return func_00165734(self);
+    return emyIsInPcArea(self);
 }
 
 extern "C" int func_00145758(void)

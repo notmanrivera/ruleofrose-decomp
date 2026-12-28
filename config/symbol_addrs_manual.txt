@@ -4402,3 +4402,10 @@ movieGetVolume = 0x001830C4; // type:func
 movieGetFile = 0x001830D0; // type:func
 movieSetPause = 0x001830DC; // type:func
 movieIsAtEnd = 0x001830F0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): What the enemies can know of the player.
+emyIsInPcArea = 0x00165734; // type:func
+emyIsPcState7 = 0x00165D7C; // type:func
+emyIsPcHeld = 0x00166128; // type:func
+emyCanBeBitten = 0x00165710; // type:func
+emyManCanBeBitten = 0x00163770; // type:func
+utlCanBeBitten = 0x00102B24; // type:func

@@ -218,7 +218,7 @@ extern "C" int func_0014D33C(MrtMain *self)
 
 extern "C" int func_0014D350(MrtMain *self)
 {
-    return func_00165D7C(self);
+    return emyIsPcState7(self);
 }
 
 extern "C" int func_0014D364()
