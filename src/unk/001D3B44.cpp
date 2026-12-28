@@ -869,7 +869,7 @@ extern const GamCb225D0 D_002FC1D8;
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int gamCheckSolids(GamMan *, void *, unsigned int, GamStatOut *, unsigned int);   // game/gamstat.h
 extern "C" int taskIsAlive(GamTaskMan *, int);
-extern "C" void func_001EF184(void *, unsigned int, GamStatOut *, int, int, int, int);
+extern "C" void avoidMoveCtor(void *, unsigned int, GamStatOut *, int, int, int, int);
 extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, int arg3)
 {
     ObjStat *obj = getACHRstat__6GamManUi(arg0, arg1);
@@ -895,7 +895,7 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
                 int *slot = &chr->m_unk3E8;
                 if (taskIsAlive(&D_007A3D80, *slot) == 0) {
                     void *buf = (void *)new BufC0_544C;
-                    func_001EF184(buf, oid, arg2, 8, 0x1E, 0, 0);
+                    avoidMoveCtor(buf, oid, arg2, 8, 0x1E, 0, 0);
                     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)buf, 0, slot, 0x11);
                 }
             }

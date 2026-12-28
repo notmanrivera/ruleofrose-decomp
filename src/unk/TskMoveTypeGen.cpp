@@ -1704,9 +1704,9 @@ int TskMovePhysic::exec(int, int, void *)
 }
 
 static inline int oidKind(const unsigned int *o) { return (*o >> 23) & 0x1F; }
-extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3);
-extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3);
-extern "C" void func_001F0288(TskAvoidMove *arg0, int arg1, float *arg2, float *arg3, int arg4);
+extern "C" void avoidAimFar(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3);
+extern "C" void avoidAimNear(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3);
+extern "C" void avoidAimToward(TskAvoidMove *arg0, int arg1, float *arg2, float *arg3, int arg4);
 extern const char D_002FDFE0[];           // "Spine"
 // The states m_func points to (pointers to members).
 extern const int D_002FDFD8[2];
@@ -1715,7 +1715,7 @@ extern const int D_002FDFF8[2];
 extern const int D_002FE000[2];
 
 
-// func_001EF184
+// avoidMoveCtor
 TskAvoidMove::TskAvoidMove(unsigned int theOid, GamStatOut *theHit, int theSteps, int theTime, float *theDir, int theAvoid)
 {
     m_setupSteps = theSteps;
@@ -1749,14 +1749,14 @@ TskAvoidMove::TskAvoidMove(unsigned int theOid, GamStatOut *theHit, int theSteps
         }
         if (theAvoid) {
             *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFF0;
-            func_001EFEB8(this, theHit->m_oid, pos, m_setupSteps);
+            avoidAimNear(this, theHit->m_oid, pos, m_setupSteps);
         } else {
             *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFF8;
-            func_001EFAB8(this, theHit->m_oid, pos, m_setupSteps);
+            avoidAimFar(this, theHit->m_oid, pos, m_setupSteps);
         }
     } else if (theDir) {
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FE000;
-        func_001F0288(this, m_oid, pos, theDir, m_setupSteps);
+        avoidAimToward(this, m_oid, pos, theDir, m_setupSteps);
     }
     m_obj->setFlg(0x4000);
 }
@@ -1793,7 +1793,7 @@ void TskAvoidMove::term()
     }
 }
 
-extern "C" int func_001EF498(TskAvoidMove *arg0) {
+extern "C" int avoidStepProbe(TskAvoidMove *arg0) {
     float next[4] ALIGNED(16);
     float probe[4] ALIGNED(16);
     GamStatOut hit;
@@ -1842,7 +1842,7 @@ done:
     return arg0->m_time++ > arg0->m_timeLimit;
 }
 
-extern "C" int func_001EF888(TskAvoidMove *arg0)
+extern "C" int avoidStepPast(TskAvoidMove *arg0)
 {
     TskVec4 pos;
     TskVec4 node;
@@ -1879,7 +1879,7 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
     return arg0->m_time++ > arg0->m_timeLimit;
 }
 
-extern "C" int func_001EF9CC(TskAvoidMove *arg0)
+extern "C" int avoidStepAway(TskAvoidMove *arg0)
 {
     TskVec4 pos;
     GamHitInfo info;
@@ -1916,7 +1916,7 @@ extern "C" int func_001EFAB0()
 }
 
 
-extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3) {
+extern "C" void avoidAimFar(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3) {
     float dist;
     float point[4] ALIGNED(16);
     int i;
@@ -1969,7 +1969,7 @@ done:
     arg0->m_probe.f[2] = arg0->m_vel.f[2] * 1.25f;
 }
 
-extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3) {
+extern "C" void avoidAimNear(TskAvoidMove *arg0, unsigned int arg1, float *arg2, int arg3) {
     float dist;
     float point[4] ALIGNED(16);
     int i;
@@ -2022,7 +2022,7 @@ done:
     arg0->m_step = 0;
 }
 
-extern "C" void func_001F0288(TskAvoidMove *arg0, int arg1, float *arg2, float *arg3, int arg4)
+extern "C" void avoidAimToward(TskAvoidMove *arg0, int arg1, float *arg2, float *arg3, int arg4)
 {
     float dist;
     float ang;
@@ -2043,7 +2043,7 @@ extern "C" void func_001F0288(TskAvoidMove *arg0, int arg1, float *arg2, float *
     arg0->m_vel.f[2] = c * spd;
 }
 
-extern "C" void func_001F0358(TskAvoidMove *arg0, int arg1, float *arg2, int arg3)
+extern "C" void avoidAimBack(TskAvoidMove *arg0, int arg1, float *arg2, int arg3)
 {
     float temp_f1;
 

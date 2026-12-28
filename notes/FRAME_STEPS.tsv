@@ -211,11 +211,11 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/unk/TskMoveTypeGen.cpp	rotAdjCtor	m_turnStep	step	Turn per step for the above	radians per step	nothing: divides by the doubled count	sure	arg0->m_turnStep = (float)(fparg0 / (float)arg2)
 2	src/unk/TskMoveTypeGen.cpp	movePhysicStep	m_frame	timer	A thrown or falling thing: seconds of flight	steps / 30	double limit: 30.0 -> 60.0	sure	(float)arg0->m_frame / 30.0f
 2	src/unk/TskMoveTypeGen.cpp	movePhysicStep	0.5f	step	Same: the travel of this step is the path from time - 0.5 to time, half a second each step	seconds	new factor: 0.5 -> 0.25 to keep the landing point	likely	movePhysicHeightAt(arg0, time) - movePhysicHeightAt(arg0, time - 0.5f); the 16.0 floor on the length needs 8.0
-2	src/unk/TskMoveTypeGen.cpp	func_001EF498	m_step m_time	timer	Step aside for another character: length and time limit	steps	double limit: m_stepNum and m_timeLimit, and halve m_speed	sure	arg0->m_time++ > arg0->m_timeLimit
-2	src/unk/TskMoveTypeGen.cpp	func_001EF888	m_step m_time	timer	Same, second kind	steps	double limit: m_stepNum and m_timeLimit, and halve m_vel	sure	arg0->m_time++ > arg0->m_timeLimit
-2	src/unk/TskMoveTypeGen.cpp	func_001EF9CC	m_moveCnt m_time	timer	Same, third kind: free after 10 good steps, 1.25 times faster each time the limit passes	steps	double limit: 9 -> 19 and m_timeLimit, and halve m_vel	sure	arg0->m_moveCnt++ >= 9
-2	src/unk/TskMoveTypeGen.cpp	func_001F0288	spd	step	Pushes a character away, at most 1/30 unit per step	units per step	halve step: 1/60, and arg4 x 2	sure	spd > (1.0f / 30.0f)
-2	src/unk/TskMoveTypeGen.cpp	func_001F0358	m_vel	step	Same, split over arg3 steps	units per step	nothing if arg3 is doubled	sure	arg0->m_vel.f[0] = -arg2[0] / temp_f1
+2	src/unk/TskMoveTypeGen.cpp	avoidStepProbe	m_step m_time	timer	Step aside for another character: length and time limit	steps	double limit: m_stepNum and m_timeLimit, and halve m_speed	sure	arg0->m_time++ > arg0->m_timeLimit
+2	src/unk/TskMoveTypeGen.cpp	avoidStepPast	m_step m_time	timer	Same, second kind	steps	double limit: m_stepNum and m_timeLimit, and halve m_vel	sure	arg0->m_time++ > arg0->m_timeLimit
+2	src/unk/TskMoveTypeGen.cpp	avoidStepAway	m_moveCnt m_time	timer	Same, third kind: free after 10 good steps, 1.25 times faster each time the limit passes	steps	double limit: 9 -> 19 and m_timeLimit, and halve m_vel	sure	arg0->m_moveCnt++ >= 9
+2	src/unk/TskMoveTypeGen.cpp	avoidAimToward	spd	step	Pushes a character away, at most 1/30 unit per step	units per step	halve step: 1/60, and arg4 x 2	sure	spd > (1.0f / 30.0f)
+2	src/unk/TskMoveTypeGen.cpp	avoidAimBack	m_vel	step	Same, split over arg3 steps	units per step	nothing if arg3 is doubled	sure	arg0->m_vel.f[0] = -arg2[0] / temp_f1
 2	src/unk/TskMoveTypeGen.cpp	func_001F0434	m_unk34 m_unk38	step	Scripted turn over arg2 steps	steps, from the disc	double at call: arg2 x 2, the step follows	sure	arg0->m_unk34 = arg0->m_unk30 / (float)arg2
 2	src/unk/TskMoveTypeGen.cpp	func_001F0434	m_mtnSpeed	motion	Scripted turn with a turning motion	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	arg0->m_mtnSpeed = f2 * (1.0f / 60.0f)
 2	src/unk/TskMoveTypeGen.cpp	chrRotStep	m_unk38	timer	Counts the turn down	steps	nothing: follows func_001F0434	sure	arg0->m_unk38-- >= 0

@@ -4045,3 +4045,12 @@ rotAdjCtor = 0x001EE4A8; // type:func
 movePhysicCtor = 0x001EEAEC; // type:func
 movePhysicHeightAt = 0x001EF0D8; // type:func
 movePhysicSpeedAt = 0x001EF100; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): TskAvoidMove: stepping out of the way.
+avoidMoveCtor = 0x001EF184; // type:func
+avoidStepProbe = 0x001EF498; // type:func
+avoidStepPast = 0x001EF888; // type:func
+avoidStepAway = 0x001EF9CC; // type:func
+avoidAimFar = 0x001EFAB8; // type:func
+avoidAimNear = 0x001EFEB8; // type:func
+avoidAimToward = 0x001F0288; // type:func
+avoidAimBack = 0x001F0358; // type:func
