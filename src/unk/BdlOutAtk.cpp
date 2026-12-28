@@ -40,7 +40,7 @@ void BdlOutAtk::enter()
 {
     BdlOutAtk *self = this;
     unsigned short val;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     self->m_unk38 = 0;
     func_001DA228((ACHRstat *)self->m_objStat, 0x68, &val);
     int v = val;
@@ -89,7 +89,7 @@ int BdlOutAtk::exec()
                 anim = 0x21;
                 self->m_step = 4;
             }
-            func_001680A0(self, anim, 0);
+            emyPlayMotion(self, anim, 0);
             self->m_owner->setThinkEnable(0);
             func_001694CC(self, 0xB);
         }
@@ -128,7 +128,7 @@ int BdlOutAtk::exec()
         }
         if (hit == 0) {
             self->m_owner->m_turnTask->m_active = 0;
-            func_001680A0(self, 1, 0);
+            emyPlayMotion(self, 1, 0);
             self->m_step = 2;
         } else if (self->m_unk28 != 0) {
             self->m_owner->m_turnTask->m_active = 0;
@@ -143,7 +143,7 @@ int BdlOutAtk::exec()
                     anim = 0x21;
                     self->m_step = 4;
                 }
-                func_001680A0(self, anim, 0);
+                emyPlayMotion(self, anim, 0);
                 self->m_owner->setThinkEnable(0);
                 func_001694CC(self, 0xB);
             } else {
@@ -266,7 +266,7 @@ void BdlOutAtk::exit()
 void BdlOutWin::enter()
 {
     BdlOutWin *self = this;
-    func_001680A0(self, 0x15, 0x100);
+    emyPlayMotion(self, 0x15, 0x100);
     int snd = func_001694CC(self, 0xD);
     self->m_voiceHandle = snd;
     func_00180EEC(&D_007B2580, snd, 1);

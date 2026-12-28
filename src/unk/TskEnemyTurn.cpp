@@ -14,8 +14,8 @@ extern "C" int func_0010A834__8DogActor(void *);
 extern "C" int func_0010B1B0__8DogActoriifii(void *, int, int, float, int, int);
 extern "C" void func_00203684(TskEnemyTurn *, float *);
 extern "C" void func_00203828(TskEnemyTurn *, float *);
-extern "C" void func_00203A28(TskEnemyTurn *, const float *);
-extern "C" void func_00203B44(TskEnemyTurn *, int, float *);
+extern "C" void enemyTurnTickVoice(TskEnemyTurn *, const float *);
+extern "C" void enemyTurnAimAhead(TskEnemyTurn *, int, float *);
 extern "C" float atan2f(float, float);
 extern DogActor D_006FE6A0[];
 extern MagScene D_006FBD80;
@@ -48,7 +48,7 @@ TskEnemyTurn::~TskEnemyTurn()
 {
 }
 
-extern "C" void func_0020350C(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
+extern "C" void enemyTurnInit(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
 {
     self->m_active = 1;
     int oid = arg1->m_oid;
@@ -85,10 +85,10 @@ int TskEnemyTurn::exec(int, int, void *)
         self->m_targetPos[0] = self->m_targetPos[1] = self->m_targetPos[2] = 0.0f;
     } else {
         func_0016A594(self->m_oid, pos);
-        func_00203B44(self, self->m_targetOid, self->m_targetPos);
+        enemyTurnAimAhead(self, self->m_targetOid, self->m_targetPos);
         func_00203828(self, pos);
         func_00203684(self, pos);
-        func_00203A28(self, pos);
+        enemyTurnTickVoice(self, pos);
     }
     return 0;
 }

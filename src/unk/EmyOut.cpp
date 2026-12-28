@@ -92,7 +92,7 @@ extern "C" void func_00165060(EmyMain *self)
     }
 }
 
-extern "C" int func_00165074(EmyMain *self, int theUnused, const float *thePos, float angle)
+extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, float angle)
 {
     int ret = 0;
     float rot[4];
@@ -267,7 +267,7 @@ extern "C" int func_00165734(EmyMain *self)
     return a == b;
 }
 
-extern "C" int func_00165794(EmyMain *self)
+extern "C" int emyCheckStare(EmyMain *self)
 {
     float selfPos[4];
     float targetPos[4];
@@ -448,7 +448,7 @@ extern "C" void func_0016621C(EmyMain *self)
     } else {
         func_001CC250(&D_007812C0, -1, (unsigned int)sp4, sp0, 0, 0);
     }
-    func_00169810(self->m_id, (unsigned int)sp4);
+    emyHoldItem(self->m_id, (unsigned int)sp4);
 }
 
 void EmyMain::setGroup(int theGroup)
@@ -526,7 +526,7 @@ extern "C" void func_00166518(EmyMain *self)
     func_0016913C(self->m_curOut);
 }
 
-extern "C" void func_00166534(EmyMain *self)
+extern "C" void emyTickFlag400(EmyMain *self)
 {
     int v = self->m_flag400Timer - 1;
     self->m_flag400Timer = v;

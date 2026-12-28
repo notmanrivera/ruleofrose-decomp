@@ -255,12 +255,12 @@ float emyVecLength3(float *theVec);
 // Helpers shared by the enemy files, defined in unk/001693A4.cpp.
 struct ACHRstat;
 extern "C" int func_001693A4(EmyOut *theOut);
-extern "C" int func_001693EC(EmyOut *theOut, int theWaitMin, int theWaitMax, int theVoice);
+extern "C" int emyTickVoice(EmyOut *theOut, int theWaitMin, int theWaitMax, int theVoice);
 extern "C" int func_001694CC(EmyOut *theOut, int theVoice);
 extern "C" int func_0016968C(EmyBrain *theBrain, int theInput);
 extern "C" int func_001696FC(EmyBrain *theBrain, int theInput);
 extern "C" int func_0016976C(const float *thePos1, const float *thePos2);
-extern "C" int func_00169810(unsigned int theOid, unsigned int theObjOid);
+extern "C" int emyHoldItem(unsigned int theOid, unsigned int theObjOid);
 extern "C" void func_00169A68(float *theA, float *theB);
 extern "C" int func_00169A98(const float *thePos1, const float *thePos2, float theDist);
 extern "C" int func_00169B0C(const float *thePos1, const float *thePos2, float theDist);
@@ -276,7 +276,7 @@ extern "C" void func_0016A7AC(float *theOut);
 // through its own EmyOutView).
 extern "C" void func_00166B74(EmyOut *theOut, float *);
 extern "C" void func_00166C8C(EmyOut *theOut, float *);
-extern "C" void func_00166DA4(EmyOut *theOut, int);
+extern "C" void emyPickTarget(EmyOut *theOut, int);
 extern "C" void func_00166EB4(EmyOut *theOut, int);
 extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float);
 extern "C" void func_001670DC(EmyOut *theOut, float *, float);
@@ -293,9 +293,9 @@ extern "C" void func_0016834C(EmyOut *theOut);
 extern "C" void func_001683E8(EmyOut *theOut);
 extern "C" void func_00168478(EmyOut *theOut);
 extern "C" void func_00168520(EmyOut *theOut);
-extern "C" void func_001685C0(EmyOut *theOut, int, int);
+extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int, int);
 extern "C" void func_001687BC(EmyOut *theOut, int, int);
-extern "C" void func_00168844(EmyOut *theOut);
+extern "C" void emyPlayStandWithItem(EmyOut *theOut);
 extern "C" int func_001689A8(EmyOut *theOut);
 extern "C" void func_001689E8(EmyOut *theOut);
 extern "C" int func_00168A30(EmyOut *theOut, int *, int *, int *, int);
@@ -313,10 +313,10 @@ extern "C" void func_001FAC60(unsigned int theKind, unsigned int theOwner, int t
 // EmyMain helpers defined in unk/EmyOut.cpp. The enemy controllers' vtables
 // point at one-line wrappers that pass their own object straight through.
 extern "C" int func_00166004(EmyMain *theMain);
-// func_00165074 steps the enemy's appear/vanish state (m_unk1CC), handing
+// emyWaitEntry steps the enemy's appear/vanish state (m_unk1CC), handing
 // thePos to its object (ACHRstat kind 5) and facing it theAngle; EmyManager
 // passes its group's values. theUnused is not read.
-extern "C" int func_00165074(EmyMain *theMain, int theUnused, const float *thePos, float theAngle);
+extern "C" int emyWaitEntry(EmyMain *theMain, int theUnused, const float *thePos, float theAngle);
 extern "C" void func_00165010(EmyMain *theMain);
 extern "C" void func_00165038(EmyMain *theMain);
 extern "C" void func_00165060(EmyMain *theMain);
@@ -329,7 +329,7 @@ extern "C" void func_00165638(EmyMain *theMain, int);
 extern "C" int func_001656B4(EmyMain *theMain);
 extern "C" int func_00165710(EmyMain *theMain);
 extern "C" int func_00165734(EmyMain *theMain);
-extern "C" int func_00165794(EmyMain *theMain);
+extern "C" int emyCheckStare(EmyMain *theMain);
 extern "C" int func_00165A68(EmyMain *theMain);
 extern "C" int func_00165AA8(EmyMain *theMain);
 extern "C" int func_00165D38(EmyMain *theMain);
@@ -342,7 +342,7 @@ extern "C" void func_00166378(EmyMain *theMain, int);
 extern "C" int func_0016640C(EmyMain *theMain);
 extern "C" void func_00166434(EmyMain *theMain);
 extern "C" void func_00166518(EmyMain *theMain);
-extern "C" void func_00166534(EmyMain *theMain);
+extern "C" void emyTickFlag400(EmyMain *theMain);
 extern "C" int func_001665B8(EmyMain *theMain, int);
 extern "C" void *func_001669A4(EmyMain *theMain);
 
@@ -484,7 +484,7 @@ extern "C" int func_00162B14(EmyManager *self, int theGroup);
 // (unk/GrgMain.cpp).
 struct HfmMain;
 struct GrgMain;
-extern "C" void func_0014582C(HfmMain *self, int theDelta);
+extern "C" void hfmCutHoldTimer(HfmMain *self, int theDelta);
 extern "C" void func_00154748(GrgMain *self);
 
 #endif // EMY_EMY_H

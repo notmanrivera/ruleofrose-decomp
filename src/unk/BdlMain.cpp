@@ -251,7 +251,7 @@ extern "C" int func_0014B8C0(BdlMain *self)
 
 extern "C" int func_0014B8D4(BdlMain *self)
 {
-    return func_00165794(self);
+    return emyCheckStare(self);
 }
 
 extern "C" int func_0014B8E8(BdlMain *)
@@ -401,7 +401,7 @@ extern "C" void func_0014BDBC(BdlOutWalk *self, int arg1)
         func_0014BE48(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
         return func_0014BED0(self, 2);
     }
-    func_001680A0(self, 0x14, 0);
+    emyPlayMotion(self, 0x14, 0);
     func_0014BED0(self, 3);
 }
 
@@ -452,7 +452,7 @@ int BdlOutStared::exec()
                 func_001F13A8(self->m_id, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
                 self->m_step = 1;
             } else {
-                func_001680A0(self, 0x17, 0x100);
+                emyPlayMotion(self, 0x17, 0x100);
                 self->m_step = 2;
             }
             break;
@@ -461,7 +461,7 @@ int BdlOutStared::exec()
                 return 6;
             }
             if (self->m_moveResult != 0) {
-                func_001680A0(self, 0x17, 0x100);
+                emyPlayMotion(self, 0x17, 0x100);
                 self->m_step = 2;
             }
             break;
@@ -473,7 +473,7 @@ int BdlOutStared::exec()
             self->m_step = 3;
             break;
         case 3:
-            func_001693EC(self, 8, 0x18, 9);
+            emyTickVoice(self, 8, 0x18, 9);
             if (func_00144244() != 0) {
                 self->m_step = 0;
                 break;
@@ -526,7 +526,7 @@ extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
 void BdlOutSearch::enter()
 {
     BdlOutSearch *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
 }
 

@@ -35,7 +35,7 @@ extern int _vt$7EmyMain;
 extern int _vt$10EmyManager;
 
 extern "C" int func_00154734(EmyMain *);
-extern "C" void func_0016278C(EmyManager *);
+extern "C" void emyUpdateGroups(EmyManager *);
 extern "C" void func_001629C0(EmyManager *);
 extern "C" unsigned int func_00162C88(EmyManager *, int, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int, int, int);
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
@@ -92,12 +92,12 @@ extern "C" int exec__10EmyManageriiPv(EmyManager *self, int, int, void *)
 #ifdef ROR_ENHANCE
     ror_enhance_fallen(self);
 #endif
-    func_0016278C(self);
+    emyUpdateGroups(self);
     func_001629C0(self);
     return 0;
 }
 
-extern "C" void func_0016278C(EmyManager *self)
+extern "C" void emyUpdateGroups(EmyManager *self)
 {
     float pos[4];
     union {
@@ -189,7 +189,7 @@ extern "C" void func_001629C0(EmyManager *self)
         int *sub = &e->m_groupNo;
         if (sub[0] != 0) {
             EmyGroup *g = &self->m_groups[sub[0]];
-            func_00165074(e, g->m_unk0C, g->m_unk10, g->m_unk20);
+            emyWaitEntry(e, g->m_unk0C, g->m_unk10, g->m_unk20);
             if (sub[1] != 3) {
                 continue;
             }
@@ -199,7 +199,7 @@ extern "C" void func_001629C0(EmyManager *self)
                 func_00165060(e);
             } else {
                 if (e->m_flag400Timer > 0) {
-                    func_00166534(e);
+                    emyTickFlag400(e);
                 }
                 func_00165038(e);
                 EmyVtblEntry *e4 = (EmyVtblEntry *)e->m_vtbl + 4;
@@ -1017,7 +1017,7 @@ extern "C" void func_00163EE4(EmyManager *self, int id, int arg2)
     (void)id;
     EmyMain *p = func_001636A4(self, id);
     if (p != 0) {
-        func_0014582C((HfmMain *)p, arg2);
+        hfmCutHoldTimer((HfmMain *)p, arg2);
     }
 }
 

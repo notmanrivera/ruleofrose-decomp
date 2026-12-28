@@ -53,6 +53,6 @@ struct TskEnemyTurnParam {
 STATIC_ASSERT(sizeof(TskEnemyTurnParam) == 0x18, TskEnemyTurnParam_size);
 
 // Starts a turn.
-extern "C" void func_0020350C(TskEnemyTurn *theTask, TskEnemyTurnParam *theParam);
+extern "C" void enemyTurnInit(TskEnemyTurn *theTask, TskEnemyTurnParam *theParam);
 
 #endif

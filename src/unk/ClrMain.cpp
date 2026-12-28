@@ -150,7 +150,7 @@ extern GamTaskMan D_007A3D80;
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" float func_0010A650__8DogActor(void *);
-extern "C" int func_0014E4D4(ClrMain *);
+extern "C" int clrStepDmgList(ClrMain *);
 extern "C" int func_0014E850(ClrOutUp *, int);
 extern "C" int func_0014FEBC(ClrOutAtk *, int);
 extern "C" void func_00150290(ClrOutAtk *);
@@ -345,7 +345,7 @@ void ClrMain::execState()
     ClrMain *self = this;
     int idx = func_001CBE38(&D_007812C0, self->m_id) & 0xFFFF;
     D_00724EA0[idx] &= ~0x60;
-    func_0014E4D4(self);
+    clrStepDmgList(self);
     if (self->m_stateChanged != 0) {
         ((EmyOutVCall *)self->m_curOut)->exit();
         ((EmyMainVCall *)self)->stateChanged();
@@ -501,7 +501,7 @@ extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration,
     return ret;
 }
 
-extern "C" int func_0014E4D4(ClrMain *self)
+extern "C" int clrStepDmgList(ClrMain *self)
 {
     int ret = 0;
     unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
@@ -609,11 +609,11 @@ extern "C" int func_0014E850(ClrOutUp *self, int reset)
         self->m_step = 1;
         self->m_unkA8 = 0;
         self->m_unk90 = 0;
-        func_001680A0(self, 0xA, 0x100);
+        emyPlayMotion(self, 0xA, 0x100);
         self->m_timer = 0.0f;
     case 1:
         if (ClrAnimDone(&D_007812C0, self)) {
-            func_001680A0(self, 0xA, 0x100);
+            emyPlayMotion(self, 0xA, 0x100);
         }
         func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
         self->m_timer += 1.0f;
@@ -628,7 +628,7 @@ extern "C" int func_0014E850(ClrOutUp *self, int reset)
             self->m_pos[0] = -800.0f;
             self->m_pos[1] = -347.345977783203125f;
             self->m_pos[2] = -800.0f;
-            func_001680A0(self, 1, 0x100);
+            emyPlayMotion(self, 1, 0x100);
             self->m_step = 2;
             self->m_timer = 0.0f;
             ret = 1;
@@ -736,13 +736,13 @@ extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
     case 0:
         self->m_step = 1;
         self->m_unk90 = 0;
-        func_001680A0(self, 0xA, 0x100);
+        emyPlayMotion(self, 0xA, 0x100);
     case 1:
         func_001D890C((ObjStat *)self->m_objStat, self->m_pos);
         self->m_pos[1] -= 2.0f;
         if (self->m_pos[1] <= -347.345977783203125f) {
             self->m_pos[1] = -347.345977783203125f;
-            func_001680A0(self, 1, 0x100);
+            emyPlayMotion(self, 1, 0x100);
             self->m_step = 2;
             ret = 1;
         }
@@ -762,7 +762,7 @@ void ClrOutMove::enter()
     ClrOutMove *self = this;
     self->m_owner->setThinkEnable(1);
     func_001D1410(&D_007812C0, self->m_id, 0x400);
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     self->m_effId = D_007B205C->m_effId;
 }
 
@@ -818,7 +818,7 @@ int ClrOutMove::exec()
             self->stopVoice();
             self->m_seHandle = func_001694CC(self, D_002EF8B0[func_0010423C(0, 3)]);
         } else if (self->m_waitTimer > 10) {
-            func_001693EC(self, 4, 20, D_002EF898[func_0010423C(0, 5)]);
+            emyTickVoice(self, 4, 20, D_002EF898[func_0010423C(0, 5)]);
         }
         if (self->m_waitTimer < 0) {
             ((ClrMain *)self->m_owner)->m_phase = 2;
@@ -934,7 +934,7 @@ extern "C" int func_0014F360(ClrOutMove *self, int reset)
         }
         if (self->m_pos[1] >= self->m_targetY) {
             self->m_pos[1] = self->m_targetY;
-            func_001680A0(self, 9, 0);
+            emyPlayMotion(self, 9, 0);
             self->m_step = 2;
             self->m_timer = 0.0f;
         }
@@ -962,7 +962,7 @@ extern "C" int func_0014F360(ClrOutMove *self, int reset)
             self->m_hit0 = 0;
             self->m_step = 9999;
             ret = 1;
-            func_001680A0(self, 1, 0x100);
+            emyPlayMotion(self, 1, 0x100);
         }
         break;
     case 9999:
@@ -1019,7 +1019,7 @@ extern "C" void func_0014F72C(ClrOutMove *self)
 void ClrOutAtk::enter()
 {
     ClrOutAtk *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_0014FEBC(self, 1);
     self->m_owner->setThinkEnable(1);
     func_001D1410(&D_007812C0, self->m_id, 0x400);
@@ -1257,7 +1257,7 @@ select_atk:
     case 4:
         self->m_unk198 = 0;
         self->m_step = 5;
-        func_001680A0(self, atk, 0);
+        emyPlayMotion(self, atk, 0);
         self->m_yawSpeed = 0.095199775f;
         func_001D1410(&D_007812C0, self->m_id, 0x40);
         func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
@@ -1266,7 +1266,7 @@ select_atk:
     case 3:
         self->m_unk198 = 1;
         self->m_step = 5;
-        func_001680A0(self, atk, 0);
+        emyPlayMotion(self, atk, 0);
         self->m_yawSpeed = -0.095199775f;
         func_001D1410(&D_007812C0, self->m_id, 0x40);
         func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
@@ -1439,7 +1439,7 @@ int ClrOutWin::exec()
     ClrOutWin *self = this;
     if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_dist, 0.7853981405496597f) != 0)) {
         self->m_owner->m_moveTask->stop();
-        func_001680A0(self, 0x15, 0x100);
+        emyPlayMotion(self, 0x15, 0x100);
         self->m_step = 1;
     }
     return -1;

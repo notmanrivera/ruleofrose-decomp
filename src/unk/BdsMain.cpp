@@ -93,7 +93,7 @@ extern "C" int func_0014A240(BdsMain *);
 extern "C" int func_0014A268(BdsMain *);
 extern "C" void func_0014A450(BdsOutWalk *, float *);
 extern "C" void func_0014A700(BdsOutWalk *, int);
-extern "C" void func_0014A78C(BdsOutWalk *, int);
+extern "C" void bdsWalkPlayMotion(BdsOutWalk *, int);
 extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
@@ -331,7 +331,7 @@ extern "C" int func_0014A268(BdsMain *self)
 void BdsOutWalk::enter()
 {
     BdsOutWalk *self = this;
-    func_0014A78C(self, 1);
+    bdsWalkPlayMotion(self, 1);
     self->m_step = 0;
 }
 
@@ -450,14 +450,14 @@ extern "C" void func_0014A700(BdsOutWalk *self, int arg1)
 {
     if (arg1 < 0x56) {
         int r = func_0010423C(1, 0x64);
-        func_0014A78C(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
+        bdsWalkPlayMotion(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
         return func_0014A814(self, 2);
     }
-    func_001680A0(self, 0x14, 0);
+    emyPlayMotion(self, 0x14, 0);
     func_0014A814(self, 3);
 }
 
-extern "C" void func_0014A78C(BdsOutWalk *self, int anim)
+extern "C" void bdsWalkPlayMotion(BdsOutWalk *self, int anim)
 {
     float v;
 
@@ -504,7 +504,7 @@ int BdsOutStared::exec()
                 func_001F13A8(self->m_id, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
                 self->m_step = 1;
             } else {
-                func_001680A0(self, 0x17, 0x100);
+                emyPlayMotion(self, 0x17, 0x100);
                 self->m_step = 2;
             }
             break;
@@ -513,7 +513,7 @@ int BdsOutStared::exec()
                 return 6;
             }
             if (self->m_moveResult != 0) {
-                func_001680A0(self, 0x17, 0x100);
+                emyPlayMotion(self, 0x17, 0x100);
                 self->m_step = 2;
             }
             break;
@@ -525,7 +525,7 @@ int BdsOutStared::exec()
             self->m_step = 3;
             break;
         case 3:
-            func_001693EC(self, 8, 0x18, 9);
+            emyTickVoice(self, 8, 0x18, 9);
             if (func_00144244() == 0) {
                 self->m_step = 0;
                 break;
@@ -578,7 +578,7 @@ extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
 void BdsOutSearch::enter()
 {
     BdsOutSearch *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
 }
 
@@ -617,7 +617,7 @@ void BdsOutAtk::enter()
     BdsOutAtk *self = this;
     self->m_unk40 = 0;
     self->m_unk3C = 0;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     self->m_step = 0;
     func_00166F50(self, self->m_targetOid, 75.0f);
     self->m_unk38 = 0;
@@ -639,7 +639,7 @@ int BdsOutAtk::exec()
                 anim = 0x21;
                 self->m_step = 2;
             }
-            func_001680A0(self, anim, 0);
+            emyPlayMotion(self, anim, 0);
             self->m_owner->setThinkEnable(0);
         }
         break;
@@ -720,7 +720,7 @@ void BdsOutWin::enter()
     BdsOutWin *self = this;
     int id;
 
-    func_001680A0(self, 0x15, 0x100);
+    emyPlayMotion(self, 0x15, 0x100);
     id = func_001694CC(self, 0xD);
     self->m_voiceHandle = id;
     func_00180EEC(&D_007B2580, id, 1);

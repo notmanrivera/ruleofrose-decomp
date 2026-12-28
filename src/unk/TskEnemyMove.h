@@ -143,14 +143,14 @@ void func_00201524(TskEnemyMove *, float *);
 void func_002019D0(TskEnemyMove *);
 unsigned int func_00201D58(TskEnemyMove *, float *);
 int func_00201FA4(TskEnemyMove *, float *, float, float);
-int func_00202138(TskEnemyMove *, float *);
+int enemyMoveCheckAhead(TskEnemyMove *, float *);
 int func_00202234(TskEnemyMove *, float *);
-int func_00202380(TskEnemyMove *, float);
-int func_00202638(TskEnemyMove *);
+int enemyMoveTravel(TskEnemyMove *, float);
+int enemyMoveTravelAround(TskEnemyMove *);
 void func_00202874(TskEnemyMove *, float);
-void func_00202900(TskEnemyMove *, float *, float);
+void enemyMovePickSide(TskEnemyMove *, float *, float);
 int func_00202E20(TskEnemyMove *, float *, float *, int);
-void func_00202FE4(TskEnemyMove *, float *);
+void enemyMoveTickVoice(TskEnemyMove *, float *);
 void func_0020313C(TskEnemyMove *, unsigned int, float *);
 
 } // extern "C"

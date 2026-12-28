@@ -469,7 +469,7 @@ extern "C" int func_0015AC8C(PigMain *self)
 extern "C" int func_0015ACA0(PigMain *self)
 {
     if (PigCheckBlocked(self, 1) == 0) {
-        return func_00165794(self);
+        return emyCheckStare(self);
     }
     return 0;
 }
@@ -815,7 +815,7 @@ void PigOutParts::enter()
   done:
   self->m_step = 0;
 
-  func_001680A0(self, motion, 0);
+  emyPlayMotion(self, motion, 0);
 }
 
 int PigOutParts::exec()
@@ -871,7 +871,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             self->m_owner->m_moveTask->stop();
             int arrived = self->m_moveResult;
             if (arrived == 1) {
-                func_001680A0(self, 0x4D, 0);
+                emyPlayMotion(self, 0x4D, 0);
                 int sound = func_001694CC(self, 0xB);
                 self->m_step = arrived;
                 self->m_voiceHandle = sound;
@@ -883,7 +883,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
     }
     case 1: {
         if (PigAnimDone(self)) {
-            func_001680A0(self, 0x4C, 0x100);
+            emyPlayMotion(self, 0x4C, 0x100);
             if (func_0010423C(0, 0x63) < 0x46) {
                 self->m_timer = 0x1C;
             } else {
@@ -905,7 +905,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             func_001D1410(game, self->m_id, 0x10000000);
             func_001D1410(game, self->m_id, 0x400);
             func_001D1410(game, self->m_id, 0x04000000);
-            func_001680A0(self, 0x4E, 0);
+            emyPlayMotion(self, 0x4E, 0);
             self->m_step = 3;
         } else {
             if (!self->m_unk38) {
@@ -962,24 +962,24 @@ int PigOutTest::exec()
     PigOutTest *self = this;
     switch (self->m_step) {
     case 0:
-        func_001680A0(self, 0x36, 0);
+        emyPlayMotion(self, 0x36, 0);
         self->m_step = 1;
         break;
     case 1:
         if (PigAnimDone(self) != 0) {
-            func_001680A0(self, 0x36, 0);
+            emyPlayMotion(self, 0x36, 0);
             self->m_step = 1;
         }
         break;
     case 2:
         if (PigAnimDone(self) != 0) {
-            func_001680A0(self, 0x34, 0);
+            emyPlayMotion(self, 0x34, 0);
             self->m_step = 3;
         }
         break;
     case 3:
         if (PigAnimDone(self) != 0) {
-            func_001680A0(self, 0x30, 0);
+            emyPlayMotion(self, 0x30, 0);
             self->m_step = 1;
         }
         break;

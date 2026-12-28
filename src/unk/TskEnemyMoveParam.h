@@ -34,6 +34,6 @@ struct TskEnemyMoveParam {
 STATIC_ASSERT(sizeof(TskEnemyMoveParam) == 0x60, TskEnemyMoveParam_size);
 
 // Starts a move (unk/TskEnemyMove.cpp).
-extern "C" void func_00200700(TskEnemyMove *theTask, TskEnemyMoveParam *theParam);
+extern "C" void enemyMoveInit(TskEnemyMove *theTask, TskEnemyMoveParam *theParam);
 
 #endif // UNK_TSKENEMYMOVEPARAM_H

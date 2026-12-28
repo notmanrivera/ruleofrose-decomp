@@ -55,8 +55,8 @@ void func_001C0D70(GamMan *);
 void rxGsVSync(int);
 int LoadExecPS2(const char *, int, char **);
 
-void func_00203A28(TskEnemyTurn *, const float *);
-void func_00203B44(TskEnemyTurn *, int, float *);
+void enemyTurnTickVoice(TskEnemyTurn *, const float *);
+void enemyTurnAimAhead(TskEnemyTurn *, int, float *);
 void func_00203DD0(GamTaskBase *);
 void func_00203EA8(GamTaskBase *);
 void func_00203EFC(GamTaskBase *);

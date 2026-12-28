@@ -108,7 +108,7 @@ extern "C" void func_00166C8C(EmyOut *theOut, float *arg1)
 }
 
 extern "C" int func_0010423C(int, int);
-extern "C" void func_00166DA4(EmyOut *theOut, int arg1)
+extern "C" void emyPickTarget(EmyOut *theOut, int arg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     register EmyOutView *self PS2_REG("$16") = arg0;
@@ -152,7 +152,7 @@ extern "C" void func_00166EB4(EmyOut *theOut, int arg1)
     if ((dx1 * dx1 + dz1 * dz1) < (dx2 * dx2 + dz2 * dz2)) {
         arg1 = 0x64;
     }
-    func_00166DA4(theOut, arg1);
+    emyPickTarget(theOut, arg1);
 }
 
 struct MvSpeed { float m_walk; float m_unk4; float m_stop; int m_unkC; };
@@ -194,7 +194,7 @@ extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
     param.m_unk58 = snd->m_f;
     param.m_sndType = kind;
     func_001DA07C((ACHRstat *)theOut->m_objStat);
-    func_00200700(theOut->m_owner->m_moveTask, &param);
+    enemyMoveInit(theOut->m_owner->m_moveTask, &param);
 }
 
 extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
@@ -225,7 +225,7 @@ extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
     param.m_unk58 = snd->m_f;
     param.m_sndType = kind;
     func_001DA07C((ACHRstat *)theOut->m_objStat);
-    func_00200700(theOut->m_owner->m_moveTask, &param);
+    enemyMoveInit(theOut->m_owner->m_moveTask, &param);
 }
 
 
@@ -241,7 +241,7 @@ extern "C" void func_00167230(EmyOut *theOut, int theTarget, float theStopAngle)
     param.m_stopAngle = theStopAngle;
     param.m_sndType = ((EmyMainVCall *)owner)->getType();
     func_001DA07C((ACHRstat *)theOut->m_objStat);
-    func_0020350C(theOut->m_owner->m_turnTask, &param);
+    enemyTurnInit(theOut->m_owner->m_turnTask, &param);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F19E0);
@@ -457,7 +457,7 @@ extern "C" float func_00167E38(EmyOut *rawArg0)
     return ABS_F(wrap_angle(yaw - rot[1]));
 }
 
-extern "C" void func_001680A0(EmyOut *theOut, int arg1, int arg2)
+extern "C" void emyPlayMotion(EmyOut *theOut, int arg1, int arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     if (arg2 == 0) {
@@ -495,7 +495,7 @@ extern "C" void func_001681C8(EmyOut *theOut, int arg1, int arg2, float fparg0)
     }
 }
 
-extern "C" void func_001682B0(EmyOut *theOut)
+extern "C" void emyPlayStandMotion(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     int temp_v0 = arg0->achrFlags3EC();
@@ -580,7 +580,7 @@ extern "C" void func_00168478(EmyOut *theOut)
             if ((temp_v0 != 1) && ((temp_v0 >= 2) || (var_a1 = 8, (temp_v0 != 0)))) {
                 var_a1 = 0xA;
             }
-            func_001680A0(theOut, arg0->m_owner->m_mot[var_a1], 0x100);
+            emyPlayMotion(theOut, arg0->m_owner->m_mot[var_a1], 0x100);
             temp_v1 = arg0->m_achr;
             temp_v1->m_flg |= 0x400;
         }
@@ -639,7 +639,7 @@ extern "C" void func_00168520(EmyOut *theOut)
             func_0016834C(theOut);
             break;
         case 2:
-            func_00168844(theOut);
+            emyPlayStandWithItem(theOut);
             break;
         case 4:
         case 5:
@@ -648,7 +648,7 @@ extern "C" void func_00168520(EmyOut *theOut)
         case 8:
         case 9:
         case 10:
-            func_001682B0(theOut);
+            emyPlayStandMotion(theOut);
             break;
         }
     }
@@ -656,7 +656,7 @@ extern "C" void func_00168520(EmyOut *theOut)
 }
 
 inline void bSetYaw(float *out,float v) { out[1] = v; }
-extern "C" void func_001685C0(EmyOut *theOut, int arg1, int arg2)
+extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     register EmyOutView *self PS2_REG("$16") = arg0;
@@ -708,13 +708,13 @@ extern "C" void func_001687BC(EmyOut *theOut, int arg1, int arg2)
     EmyOutView *arg0 = (EmyOutView *)theOut;
     EmyMainView *temp_v1 = arg0->m_owner;
     if (temp_v1->getType() == 2) {
-        func_001685C0(theOut, arg1, arg2);
+        emyPlayMotionWithItem(theOut, arg1, arg2);
         return;
     }
-    func_001680A0(theOut, arg1, arg2);
+    emyPlayMotion(theOut, arg1, arg2);
 }
 
-extern "C" void func_00168844(EmyOut *theOut)
+extern "C" void emyPlayStandWithItem(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     unsigned int sp0, sp4;
@@ -749,7 +749,7 @@ play:
 
 extern "C" void func_0016898C(EmyOut *theOut, int theMotion, int theFlag)
 {
-    func_001680A0(theOut, theMotion, theFlag);
+    emyPlayMotion(theOut, theMotion, theFlag);
 }
 
 

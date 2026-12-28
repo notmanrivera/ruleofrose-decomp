@@ -574,7 +574,7 @@ decides which state transitions are allowed. **[M]** layout from
 `src/emy/emy.h`.
 
 **EmyManager::exec** (`EmyManager__vfunc_04`, `src/emy/emy_main.cpp:113`)
-**[M]**: a group pass (`func_0016278C`, assembly), then `func_001629C0`
+**[M]**: a group pass (`emyUpdateGroups`, assembly), then `func_001629C0`
 (line 122): for each of the 64 enemy slots, group handling, then, if the
 enemy is active, slots 4, 5 and 6 of its `EmyMain` vtable, in that order.
 

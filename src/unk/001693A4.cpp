@@ -62,7 +62,7 @@ extern "C" int func_001693A4(EmyOut *arg0)
     return D_002F1DF0[n];
 }
 
-extern "C" int func_001693EC(EmyOut *arg0, int arg1, int arg2, int arg3)
+extern "C" int emyTickVoice(EmyOut *arg0, int arg1, int arg2, int arg3)
 {
     int handle;
     int wait;
@@ -201,7 +201,7 @@ extern "C" int func_0016976C(const float *arg0, const float *arg1)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001693A4", D_002F1DF0);
 
-extern "C" int func_00169810(unsigned int arg0, unsigned int arg1)
+extern "C" int emyHoldItem(unsigned int arg0, unsigned int arg1)
 {
     if (func_001D046C(&D_007812C0, arg1) != 0) {
         int idx1 = func_001CBE38(&D_007812C0, arg1);

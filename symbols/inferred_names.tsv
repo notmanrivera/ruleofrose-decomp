@@ -58,6 +58,25 @@ address	name	confidence	their_description
 0x00140d40	focusLerpStep	high	One step of a MagSceneFocusLerp: from + (to - from) * count / length [task 34]
 0x0014186c	focusRunScript	high	Counts the wait of the focus script and runs its lines until the next wait [task 34]
 0x00143fd0	sceneStepFog	high	One step of the fog from m_from to m_to over m_frames [task 34]
+0x00145814	hfmTickHoldTimer	medium	m_unk234 - 1; true while it is not below 0. How long Brown holds on, by its callers [task 34]
+0x0014582c	hfmCutHoldTimer	medium	Takes delta off the same timer, not below 0 [task 34]
+0x00146944	hfmWalkPlayMotion	high	Plays a motion at the foe's own speed (m_motSpeed / 60, or 1 / 60) [task 34]
+0x0014a78c	bdsWalkPlayMotion	high	The same for BdsOutWalk [task 34]
+0x0014e4d4	clrStepDmgList	high	One step of the 64 places on the floor that hurt: delay, then duration [task 34]
+0x0015122c	norCheckAnger	medium	Under half health, after 3601 steps or 4 hits: sets m_unk230 once, flag 0x400 for 6 steps [task 34]
+0x00151424	norTickWait	high	m_unk244 + 1; true once it is over m_unk240 [task 34]
+0x00151448	norTickHoldTimer	medium	m_unk248 - 1; true while it is not below 0. Twin of hfmTickHoldTimer [task 34]
+0x0016278c	emyUpdateGroups	medium	For each group of foes that may send one: picks the next member and its delay (random, half to one and a half) [task 34]
+0x00165074	emyWaitEntry	medium	State m_unk1CC of a group's member: counts its delay, then puts it in place [task 34]
+0x00165794	emyCheckStare	high	Foe notices that it is stared at (within 300, 45 degrees) after m_stareDelay, not again for m_stareCooldown [task 34]
+0x00166534	emyTickFlag400	high	Counts m_flag400Timer down, then clears object flag 0x400 [task 34]
+0x00166da4	emyPickTarget	high	Picks Jennifer or Brown as target, by who is near and a chance in percent [task 34]
+0x001680a0	emyPlayMotion	high	Plays a motion at the foe's own speed; keeps the yaw when it does not play one already [task 34]
+0x001682b0	emyPlayStandMotion	high	The same with the foe's standing motion m_mot[0], or m_mot[1] under flags 8 and 0x10 [task 34]
+0x001685c0	emyPlayMotionWithItem	medium	emyPlayMotion for a foe and for the thing in its hand [task 34]
+0x00168844	emyPlayStandWithItem	medium	emyPlayStandMotion for a foe that holds something [task 34]
+0x001693ec	emyTickVoice	high	Waits for a foe's voice to end, then a random time, then plays the next [task 34]
+0x00169810	emyHoldItem	high	Attaches an object to node "p_hn_r" (right hand) of a foe and zeroes its place [task 34]
 0x0017c340	querySurfaces	medium	Visit four descriptors (stride 0x18) and accumulate result records
 0x0017cb50	findNearestCandidate	medium	Search 0x90-byte records, choose nearest accepted (squared distance)
 0x0017cc68	checkCandidateHeight	medium	Compare computed height against query Y with tolerance
@@ -137,6 +156,15 @@ address	name	confidence	their_description
 0x001f184c	newTaskByKind	medium	Task-kind dispatch through jump table 0x2FE420
 0x001f4a24	TskMsgMan::TskMsgMan	high	Init two embedded text controllers and kind-4 message task
 0x001f4f5c	exec__10TskMsgManiiPv (vfunc_04)	high	CmnITask slot 4 is exec (exact linkonce exec__11PLScenePlayiiPv; Duet 2026-12); R33 had update
+0x00200700	enemyMoveInit	high	Fills a TskEnemyMove from its TskEnemyMoveParam [task 34]
+0x00202138	enemyMoveCheckAhead	high	Tests the way one step ahead; if blocked, picks a side [task 34]
+0x00202380	enemyMoveTravel	high	Travel of a walking foe by its motion, on the floor map [task 34]
+0x00202638	enemyMoveTravelAround	medium	The same while it goes round something, with a hit test [task 34]
+0x00202900	enemyMovePickSide	high	Left or right round something: tries one at random, then the other [task 34]
+0x00202fe4	enemyMoveTickVoice	high	Voice of a walking foe every 30 to 80 steps, unless the target is near [task 34]
+0x0020350c	enemyTurnInit	high	Fills a TskEnemyTurn from its TskEnemyTurnParam [task 34]
+0x00203a28	enemyTurnTickVoice	high	Voice of a turning foe every 30 to 80 steps [task 34]
+0x00203b44	enemyTurnAimAhead	medium	Where the target will be a little later: its place plus a lead by its speed [task 34]
 0x00205570	vmWait	medium	Dispatch wait condition; selector 7 checks message task
 0x00206640	vmCamera	high	Selectors stage kind/eye/rotation/lens; restore region camera
 0x00208b98	vmAreaTransition	high	Selector 2 requests kind-2 transition with map and placement

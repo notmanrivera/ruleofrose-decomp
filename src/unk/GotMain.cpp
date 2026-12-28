@@ -437,7 +437,7 @@ extern "C" int func_00158EA0(GotMain *self)
 extern "C" int func_00158EB4(GotMain *self)
 {
     if (GotCheckBlocked(self, 1) == 0) {
-        return func_00165794(self);
+        return emyCheckStare(self);
     }
     return 0;
 }
@@ -793,7 +793,7 @@ void GotOutParts::enter()
             anim = 0x14;
         }
     }
-    func_001685C0(self, anim, 0);
+    emyPlayMotionWithItem(self, anim, 0);
     self->m_step = 0;
 }
 
@@ -827,24 +827,24 @@ int GotOutTest::exec()
     GotOutTest *self = this;
     switch (self->m_step) {
     case 0:
-        func_001685C0(self, 0x36, 0);
+        emyPlayMotionWithItem(self, 0x36, 0);
         self->m_step = 1;
         break;
     case 1:
         if (GotAnimDone(self) != 0) {
-            func_001685C0(self, 0x36, 0);
+            emyPlayMotionWithItem(self, 0x36, 0);
             self->m_step = 1;
         }
         break;
     case 2:
         if (GotAnimDone(self) != 0) {
-            func_001685C0(self, 0x34, 0);
+            emyPlayMotionWithItem(self, 0x34, 0);
             self->m_step = 3;
         }
         break;
     case 3:
         if (GotAnimDone(self) != 0) {
-            func_001685C0(self, 0x30, 0);
+            emyPlayMotionWithItem(self, 0x30, 0);
             self->m_step = 1;
         }
         break;

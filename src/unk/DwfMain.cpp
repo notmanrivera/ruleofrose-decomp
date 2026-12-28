@@ -617,7 +617,7 @@ extern "C" int func_0015CE88(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00165794(self);
+    return emyCheckStare(self);
 }
 
 // D_002F0DD8: the end of unk/PigMain's .rodata now (config/splits_manual.tsv)
@@ -1340,9 +1340,9 @@ void DwfOutWait::enter()
 {
     EmyOut *self = this;
     if (((EmyMainVCall *)self->m_owner)->getType() == 2) {
-        func_00168844(self);
+        emyPlayStandWithItem(self);
     } else {
-        func_001682B0(self);
+        emyPlayStandMotion(self);
     }
     self->m_step = 0;
 }
@@ -1370,11 +1370,11 @@ void DwfOutWalk::enter()
         break;
     }
     if (self->m_type == 2) {
-        func_00168844(self);
+        emyPlayStandWithItem(self);
     } else {
-        func_001682B0(self);
+        emyPlayStandMotion(self);
     }
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     self->m_step = 0;
 }
 
@@ -1427,9 +1427,9 @@ int DwfOutWalk::exec()
             func_0015EAA8(self, 1);
         } else {
             if (self->m_type == 2) {
-                func_00168844(self);
+                emyPlayStandWithItem(self);
             } else {
-                func_001682B0(self);
+                emyPlayStandMotion(self);
             }
             func_0015EAA8(self, 2);
         }
@@ -1440,9 +1440,9 @@ int DwfOutWalk::exec()
             self->m_owner->m_moveTask->stop();
             func_0015EAA8(self, 0);
             if (self->m_type == 2) {
-                func_00168844(self);
+                emyPlayStandWithItem(self);
             } else {
-                func_001682B0(self);
+                emyPlayStandMotion(self);
             }
         }
         break;
@@ -1478,9 +1478,9 @@ int DwfOutWalk::exec()
         if (DwfAnimDone(&D_007812C0, self)) {
             func_0015EAA8(self, 0);
             if (self->m_type == 2) {
-                func_00168844(self);
+                emyPlayStandWithItem(self);
             } else {
-                func_001682B0(self);
+                emyPlayStandMotion(self);
             }
         }
         break;
@@ -1529,9 +1529,9 @@ int DwfOutWalk::exec()
         if (DwfAnimDone(&D_007812C0, self)) {
             func_0015EAA8(self, 0);
             if (self->m_type == 2) {
-                func_00168844(self);
+                emyPlayStandWithItem(self);
             } else {
-                func_001682B0(self);
+                emyPlayStandMotion(self);
             }
         }
         break;
@@ -1556,7 +1556,7 @@ extern "C" void func_0015EAA8(DwfOutWalk *self, int state)
 void DwfOutSerch::enter()
 {
     EmyOut *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
 }
 
@@ -1679,7 +1679,7 @@ int DwfOutPickup::exec()
         break;
     case 3:
         if (DwfAnimDone(&D_007812C0, self)) {
-            if (func_00169810(self->m_id, self->m_targetId) != 0) {
+            if (emyHoldItem(self->m_id, self->m_targetId) != 0) {
                 uid = func_001CBEDC(&D_007812C0, self->m_targetId);
                 func_001DA740((ACHRstat *)self->m_objStat, 0x66, &uid);
                 func_001DA740((ACHRstat *)self->m_objStat, 0x67, &self->m_targetId);
@@ -1894,7 +1894,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
                 if (r <= 100) {
                     if (func_0010423C(0, 99) < 20) {
                         if (self->m_type == 2) {
-                            func_00168844(self);
+                            emyPlayStandWithItem(self);
                         } else {
                             func_001683E8(self);
                         }
@@ -1923,7 +1923,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
         } else if (DwfAnimDone(&D_007812C0, self)) {
             if (self->m_unk4C < 3 && func_0010423C(0, 99) < 5) {
                 if (self->m_type == 2) {
-                    func_00168844(self);
+                    emyPlayStandWithItem(self);
                 } else {
                     func_001683E8(self);
                 }

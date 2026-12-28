@@ -114,7 +114,7 @@ def apply(body, subst):
     nums = {number(a): number(b) for a, b in subst.items() if number(a) is not None and number(b) is not None}
     for a, b in syms.items():
         # also inside an alias of it: Xiii_func_00166DA4 (declared with
-        # asm("func_00166DA4") in this project's style) -> Xiii_func_0014BE48
+        # asm("emyPickTarget") in this project's style) -> Xiii_func_0014BE48
         # on the code only: a string or a comment keeps its text (tools/ctext.py)
         body = ctext.code_sub(rf"(?<![\w$])((?:X\w*?_)?){re.escape(a)}(?![\w$])", lambda m: m.group(1) + b, body)
 

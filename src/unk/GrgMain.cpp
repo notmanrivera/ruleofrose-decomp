@@ -469,7 +469,7 @@ void GrgOutCatch::enter()
     GrgOutCatch *self = this;
     D_007B205C->m_unk14C = 1;
     func_001D23F8(&D_007812C0, self->m_id, 0);
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
@@ -500,11 +500,11 @@ int GrgOutCatch::exec()
                 anim = 0xD;
             }
             if (func_00169BAC(50.0f, 0.7853981405496597f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-                func_001680A0(self, anim, 0);
+                emyPlayMotion(self, anim, 0);
                 ret = 9;
                 self->m_step = 1;
             } else {
-                func_001680A0(self, 0xE, 0);
+                emyPlayMotion(self, 0xE, 0);
                 self->m_step = 3;
             }
             break;
@@ -516,7 +516,7 @@ int GrgOutCatch::exec()
         break;
     case 1:
         if (GrgAnimDone(&D_007812C0, self)) {
-            func_001680A0(self, 0xF, 0x100);
+            emyPlayMotion(self, 0xF, 0x100);
             self->m_step = 2;
         }
         break;
@@ -546,7 +546,7 @@ void GrgOutBitten::enter()
     rnd = func_0010423C(0x3C, 0xB4);
     self->m_unk38 = 1;
     self->m_unk3C = rnd;
-    func_001680A0(self, 0x13, 0x100);
+    emyPlayMotion(self, 0x13, 0x100);
     self->m_step = 0;
 }
 
@@ -560,7 +560,7 @@ int GrgOutBitten::exec()
             if (--self->m_unk3C != 0) {
                 return -1;
             }
-            func_001680A0(self, self->m_unk38 == 0 ? 0x16 : 0x14, 0);
+            emyPlayMotion(self, self->m_unk38 == 0 ? 0x16 : 0x14, 0);
             self->m_step = 1;
             break;
         case 1: {
@@ -764,7 +764,7 @@ int GrgOutWalk::exec()
             } else {
                 anim = 0x23;
             }
-            func_001680A0(self, anim, 0);
+            emyPlayMotion(self, anim, 0);
             int chrNo = func_001CBE38(&D_007812C0, self->m_unk3C);
             func_00133144(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_unk3C, 0.016666694f);
             self->m_step = 3;
@@ -780,9 +780,9 @@ int GrgOutWalk::exec()
     case 4:
         if (GrgAnimDone(&D_007812C0, self)) {
             if (--self->m_unk39 != 0) {
-                func_001680A0(self, func_0010423C(0x2A, 0x2B), 0);
+                emyPlayMotion(self, func_0010423C(0x2A, 0x2B), 0);
             } else {
-                func_001680A0(self, 0x29, 0);
+                emyPlayMotion(self, 0x29, 0);
                 self->m_step = 5;
             }
         }
@@ -947,7 +947,7 @@ extern "C" int func_0015582C(GrgOutWalk *self)
 extern "C" int func_00155BB4(GrgOutWalk *self)
 {
     self->m_unk39 = func_0010423C(2, 6);
-    func_001680A0(self, 0x28, 0);
+    emyPlayMotion(self, 0x28, 0);
     return 4U;
 }
 
@@ -968,18 +968,18 @@ int GrgOutTest::exec()
     GrgOutTest *self = this;
     switch (self->m_step) {
     case 0:
-        func_001680A0(self, 0x15, 0);
+        emyPlayMotion(self, 0x15, 0);
         self->m_step = 1;
         break;
     case 1:
         if (GrgAnimDone(&D_007812C0, self)) {
-            func_001680A0(self, 0x16, 0);
+            emyPlayMotion(self, 0x16, 0);
             self->m_step = 2;
         }
         break;
     case 2:
         if (GrgAnimDone(&D_007812C0, self)) {
-            func_001680A0(self, 0x15, 0);
+            emyPlayMotion(self, 0x15, 0);
             self->m_step = 1;
         }
         break;

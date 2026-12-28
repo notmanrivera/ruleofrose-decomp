@@ -6,7 +6,7 @@
 extern "C" int func_0010423C(int, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00151218(NorMain *);
-extern "C" int func_0015122C(NorMain *);
+extern "C" int norCheckAnger(NorMain *);
 extern "C" int func_0015130C(NorMain *);
 extern "C" int func_00151314(NorMain *);
 extern "C" int func_00151328(NorMain *);
@@ -134,7 +134,7 @@ NorMain::~NorMain()
 extern "C" void think__7NorMain(NorMain *self)
 {
     if (self->m_thinkEnable != 0 && self->m_nextState == -1) {
-        if (self->m_unk218 != 0 && func_0015122C(self) != 0) {
+        if (self->m_unk218 != 0 && norCheckAnger(self) != 0) {
             self->m_nextState = 5;
             return;
         }
@@ -254,7 +254,7 @@ extern "C" int func_00151218(NorMain *self)
     return self->isHpBelowQuarter();
 }
 
-extern "C" int func_0015122C(NorMain *self)
+extern "C" int norCheckAnger(NorMain *self)
 {
     unsigned short sp0;
     int ret = 0;
@@ -324,7 +324,7 @@ extern "C" int func_001513EC(NorMain *self)
     return (t % 700) < 200;
 }
 
-extern "C" int func_00151424(NorMain *self)
+extern "C" int norTickWait(NorMain *self)
 {
     int v = self->m_unk244 + 1;
     self->m_unk244 = v;
@@ -337,7 +337,7 @@ extern "C" void func_0015143C(NorMain *self, int val)
     self->m_unk244 = 0;
 }
 
-extern "C" int func_00151448(NorMain *self)
+extern "C" int norTickHoldTimer(NorMain *self)
 {
     int v = self->m_unk248 - 1;
     self->m_unk248 = v;

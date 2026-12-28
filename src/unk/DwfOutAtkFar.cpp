@@ -198,7 +198,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
         }
         break;
     case 1:
-        func_001693EC(self, 8, 0x18, 9);
+        emyTickVoice(self, 8, 0x18, 9);
         if (func_00144244() == 0) {
             if (self->m_unk44 == 0) {
                 self->m_unk44 = 1;
@@ -237,7 +237,7 @@ void DwfOutWin::enter()
         return;
     }
     if ((unsigned int)self->m_targetKind >= 2U) {
-        func_00166DA4(self, 0x64);
+        emyPickTarget(self, 0x64);
     }
     float dist = func_001044B8(100.0f, 200.0f);
     self->m_unk3C = dist;
@@ -379,7 +379,7 @@ void DwfOutTest::enter()
 {
     DwfOutTest *self = this;
     self->m_step = 0;
-    func_001680A0(self, 6, 0);
+    emyPlayMotion(self, 6, 0);
 }
 
 int DwfOutTest::exec()

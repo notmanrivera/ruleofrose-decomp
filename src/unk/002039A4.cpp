@@ -34,7 +34,7 @@ void TskEnemyTurn::resume()
     }
 }
 
-extern "C" void func_00203A28(TskEnemyTurn *self, const float *pos)
+extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
 {
     if (self->m_sndHandle >= 0) {
         int h = func_00180CA8(&D_007B2580, self->m_sndHandle);
@@ -68,7 +68,7 @@ extern "C" void func_00203A28(TskEnemyTurn *self, const float *pos)
     }
 }
 
-extern "C" void func_00203B44(TskEnemyTurn *self, int oid, float *outPos)
+extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
 {
     float pos[4];
     int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;

@@ -33,12 +33,12 @@ extern int _vt$10HfmOutDead;
 extern int _vt$9HfmOutWin;
 extern int _vt$10HfmOutTest;
 struct HfmOutBitten;
-extern "C" int func_00145814(HfmMain *self);
+extern "C" int hfmTickHoldTimer(HfmMain *self);
 struct HfmOutRide;
 extern "C" int func_001442DC(int id);
-// This file's matched code needs an int-returning func_001680A0 (a void one
+// This file's matched code needs an int-returning emyPlayMotion (a void one
 // drops a nop in HfmOutCounter::enter); unk/00166AD0.h declares it void.
-extern "C" int func_001680A0_v0(EmyOut *out, int mtn, int flg) asm("func_001680A0");
+extern "C" int func_001680A0_v0(EmyOut *out, int mtn, int flg) asm("emyPlayMotion");
 extern "C" void func_00147A28(HfmOutRide *self);
 extern "C" void func_00147E04(HfmOutRide *self);
 extern "C" void func_00147E94(HfmOutRide *self);
@@ -187,7 +187,7 @@ extern "C" void func_00145A10(HfmOutWalk *, float *);
 extern "C" void func_00145CC8(HfmOutWalk *, int);
 extern "C" void func_00146628(HfmOutWalk2 *, float *);
 extern "C" void func_001468E0(HfmOutWalk2 *, int);
-extern "C" void func_00146944(HfmOutWalk2 *, int);
+extern "C" void hfmWalkPlayMotion(HfmOutWalk2 *, int);
 extern "C" void func_00146AE4(HfmOutRide *);
 extern "C" void func_00146BF0(HfmOutRide *);
 extern "C" void func_00146C8C(HfmOutRide *, float);
@@ -203,7 +203,7 @@ extern "C" void func_00148AF0(HfmOutRide *);
 extern "C" void func_00148BD0(HfmOutRide *);
 extern "C" void func_00148CB4(HfmOutRide *);
 extern "C" float func_00167E38(EmyOut *);
-// (func_001682B0 comes from unk/00166AD0.h.)
+// (emyPlayStandMotion comes from unk/00166AD0.h.)
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 
@@ -622,7 +622,7 @@ extern "C" void func_001452FC(HfmMain *self)
         } else {
             func_001CC250((GamMan *)base, -1, stack.sp4, stack.sp0, 0, 0);
         }
-        func_00169810(self->m_id, stack.sp4);
+        emyHoldItem(self->m_id, stack.sp4);
     }
 }
 
@@ -801,14 +801,14 @@ void HfmMain::setWait(int theN)
     m_waitCnt = 0;
 }
 
-extern "C" int func_00145814(HfmMain *self)
+extern "C" int hfmTickHoldTimer(HfmMain *self)
 {
     int v = self->m_unk234 - 1;
     self->m_unk234 = v;
     return (unsigned int)~v >> 0x1F;
 }
 
-extern "C" void func_0014582C(HfmMain *self, int delta)
+extern "C" void hfmCutHoldTimer(HfmMain *self, int delta)
 {
     int v = self->m_unk234 - delta;
     self->m_unk234 = (v < 0) ? 0 : v;
@@ -817,7 +817,7 @@ extern "C" void func_0014582C(HfmMain *self, int delta)
 void HfmOutWalk::enter()
 {
     HfmOutWalk *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_001680A0_v0(self, 0xC, 0);
     self->m_step = 0;
     self->setStep(3);
@@ -936,7 +936,7 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
 extern "C" void func_00145CC8(HfmOutWalk *self, int arg1)
 {
     if (arg1 < 0x5B) {
-        func_001682B0(self);
+        emyPlayStandMotion(self);
         return self->setStep(2);
     }
     func_001680A0_v0(self, 0xC, 0);
@@ -964,7 +964,7 @@ void HfmOutSlap::enter()
     self->m_unk3C = 0;
     self->m_unk40 = 0;
     self->m_unk48 = 0;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
     self->m_owner->m_unk150 = 0;
     self->m_step = 0;
@@ -1120,7 +1120,7 @@ void HfmOutSlap::exit()
 void HfmOutBreak::enter()
 {
     HfmOutBreak *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     self->m_step = 0;
     self->m_owner->setThinkEnable(0);
     self->m_owner->m_unk150 = 0;
@@ -1155,7 +1155,7 @@ void HfmOutBreak::exit()
 void HfmOutWalk2::enter()
 {
     HfmOutWalk2 *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_001680A0_v0(self, 0xC, 0);
     self->m_step = 0;
     self->setStep(3);
@@ -1281,14 +1281,14 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
 extern "C" void func_001468E0(HfmOutWalk2 *self, int arg1)
 {
     if (arg1 < 0x5B) {
-        func_00146944(self, 1);
+        hfmWalkPlayMotion(self, 1);
         return self->setStep(2);
     }
     func_001680A0_v0(self, 0xC, 0);
     self->setStep(3);
 }
 
-extern "C" void func_00146944(HfmOutWalk2 *self, int anim)
+extern "C" void hfmWalkPlayMotion(HfmOutWalk2 *self, int anim)
 {
     float v;
 
@@ -1317,7 +1317,7 @@ void HfmOutWalk2::setStep(int theStep)
 void HfmOutRide::enter()
 {
     HfmOutRide *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     self->m_owner->m_unk150 = 0;
     func_00146AE4(self);
 }
@@ -1866,7 +1866,7 @@ extern "C" void func_00147F00(HfmOutRide *self)
     int timer;
     int anim;
 
-    func_001693EC(self, 5, 0xF, 0x25);
+    emyTickVoice(self, 5, 0xF, 0x25);
     sysState = func_00118FEC__9MagSystem(&D_006E9840);
     if (sysState != 9) {
         func_00146C8C(self, -3.0f);
@@ -1998,7 +1998,7 @@ extern "C" void func_00148304(HfmOutRide *self)
 extern "C" void func_0014837C(HfmOutRide *self)
 {
     self->m_unk6C = self->m_unk6C - 1;
-    func_001693EC(self, 1, 0xA, 0x13);
+    emyTickVoice(self, 1, 0xA, 0x13);
     if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
         if (((HfmMain *)self->m_owner)->tickWait() != 0) {
             self->stopVoice();
@@ -2298,7 +2298,7 @@ void HfmOutWin::enter()
 {
     HfmOutWin *self = this;
     self->m_unk38 = func_001044B8(114.99999237060547f, 172.49998474121094f);
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, self->m_unk38);
     self->m_step = 0;
     self->m_owner->m_unk150 = 0;
@@ -2337,8 +2337,8 @@ int HfmOutBitten::exec()
     }
     switch (self->m_step) {
     case 0:
-        func_001693EC(self, 0xA, 0x19, 0x32);
-        if (func_00145814((HfmMain *)self->m_owner) == 0) {
+        emyTickVoice(self, 0xA, 0x19, 0x32);
+        if (hfmTickHoldTimer((HfmMain *)self->m_owner) == 0) {
             self->stopVoice();
             self->m_owner->setThinkEnable(0);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
@@ -2386,7 +2386,7 @@ void HfmOutCounter::enter()
     self->m_owner->setThinkEnable(0);
     self->m_unk40 = 0;
     self->m_unk3C = 0;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
 }
 
 int HfmOutCounter::exec()
@@ -2468,109 +2468,109 @@ extern "C" int HfmOutTest__vfunc_03(HfmOutTest *self)
     switch (self->m_step) {
     case 0:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x10, 0);
+            emyPlayMotion(self, 0x10, 0);
             self->m_step++;
         }
         break;
     case 1:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x10, 0);
+            emyPlayMotion(self, 0x10, 0);
             self->m_step++;
         }
         break;
     case 2:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x10, 0);
+            emyPlayMotion(self, 0x10, 0);
             self->m_step++;
         }
         break;
     case 3:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x10, 0);
+            emyPlayMotion(self, 0x10, 0);
             self->m_step++;
         }
         break;
     case 4:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x10, 0);
+            emyPlayMotion(self, 0x10, 0);
             self->m_step = 0;
         }
         break;
     case 5:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x7, 0);
+            emyPlayMotion(self, 0x7, 0);
             self->m_step++;
         }
         break;
     case 6:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0xC, 0);
+            emyPlayMotion(self, 0xC, 0);
             self->m_step++;
         }
         break;
     case 7:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x14, 0);
+            emyPlayMotion(self, 0x14, 0);
             self->m_step++;
         }
         break;
     case 8:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x15, 0);
+            emyPlayMotion(self, 0x15, 0);
             self->m_step++;
         }
         break;
     case 9:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0, 0);
+            emyPlayMotion(self, 0, 0);
             self->m_step++;
         }
         break;
     case 10:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0, 0);
+            emyPlayMotion(self, 0, 0);
             self->m_step++;
         }
         break;
     case 11:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x16, 0);
+            emyPlayMotion(self, 0x16, 0);
             self->m_step++;
         }
         break;
     case 12:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x17, 0);
+            emyPlayMotion(self, 0x17, 0);
             self->m_step++;
         }
         break;
     case 13:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x18, 0);
+            emyPlayMotion(self, 0x18, 0);
             self->m_step++;
         }
         break;
     case 14:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x19, 0);
+            emyPlayMotion(self, 0x19, 0);
             self->m_step++;
         }
         break;
     case 15:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x1A, 0);
+            emyPlayMotion(self, 0x1A, 0);
             self->m_step++;
         }
         break;
     case 16:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x1C, 0);
+            emyPlayMotion(self, 0x1C, 0);
             self->m_step++;
         }
         break;
     case 17:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x1C, 0);
+            emyPlayMotion(self, 0x1C, 0);
             self->m_step++;
         }
         break;
@@ -2581,61 +2581,61 @@ extern "C" int HfmOutTest__vfunc_03(HfmOutTest *self)
         break;
     case 19:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x24, 0);
+            emyPlayMotion(self, 0x24, 0);
             self->m_step++;
         }
         break;
     case 20:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x21, 0);
+            emyPlayMotion(self, 0x21, 0);
             self->m_step++;
         }
         break;
     case 21:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x1F, 0);
+            emyPlayMotion(self, 0x1F, 0);
             self->m_step++;
         }
         break;
     case 22:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x23, 0);
+            emyPlayMotion(self, 0x23, 0);
             self->m_step++;
         }
         break;
     case 23:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x26, 0);
+            emyPlayMotion(self, 0x26, 0);
             self->m_step++;
         }
         break;
     case 24:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x27, 0);
+            emyPlayMotion(self, 0x27, 0);
             self->m_step++;
         }
         break;
     case 25:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x28, 0);
+            emyPlayMotion(self, 0x28, 0);
             self->m_step++;
         }
         break;
     case 26:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x29, 0);
+            emyPlayMotion(self, 0x29, 0);
             self->m_step++;
         }
         break;
     case 27:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x2E, 0);
+            emyPlayMotion(self, 0x2E, 0);
             self->m_step++;
         }
         break;
     case 28:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x2F, 0);
+            emyPlayMotion(self, 0x2F, 0);
             self->m_step++;
         }
         break;
@@ -2656,79 +2656,79 @@ extern "C" int HfmOutTest__vfunc_03(HfmOutTest *self)
         break;
     case 32:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x25, 0);
+            emyPlayMotion(self, 0x25, 0);
             self->m_step++;
         }
         break;
     case 33:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x20, 0);
+            emyPlayMotion(self, 0x20, 0);
             self->m_step++;
         }
         break;
     case 34:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x30, 0);
+            emyPlayMotion(self, 0x30, 0);
             self->m_step++;
         }
         break;
     case 35:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x13, 0);
+            emyPlayMotion(self, 0x13, 0);
             self->m_step++;
         }
         break;
     case 36:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x32, 0);
+            emyPlayMotion(self, 0x32, 0);
             self->m_step++;
         }
         break;
     case 37:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x33, 0);
+            emyPlayMotion(self, 0x33, 0);
             self->m_step++;
         }
         break;
     case 38:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0xD, 0);
+            emyPlayMotion(self, 0xD, 0);
             self->m_step++;
         }
         break;
     case 39:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0xE, 0);
+            emyPlayMotion(self, 0xE, 0);
             self->m_step++;
         }
         break;
     case 40:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0xF, 0);
+            emyPlayMotion(self, 0xF, 0);
             self->m_step++;
         }
         break;
     case 41:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x12, 0);
+            emyPlayMotion(self, 0x12, 0);
             self->m_step++;
         }
         break;
     case 42:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0xB, 0);
+            emyPlayMotion(self, 0xB, 0);
             self->m_step++;
         }
         break;
     case 43:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0xA, 0);
+            emyPlayMotion(self, 0xA, 0);
             self->m_step++;
         }
         break;
     case 44:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
-            func_001680A0(self, 0x31, 0);
+            emyPlayMotion(self, 0x31, 0);
             self->m_step = 0;
         }
         break;

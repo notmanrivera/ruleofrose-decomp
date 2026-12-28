@@ -137,10 +137,10 @@ extern "C" int func_00144244(void);
 extern "C" void func_001570FC(FshOutAtk *self);
 extern "C" int func_00157230(FshOutAtk *, int, void *);
 
-// This file's matched code needs an int-returning func_001680A0;
+// This file's matched code needs an int-returning emyPlayMotion;
 // unk/00166AD0.h declares it void.
 
-// (func_001682B0 comes from unk/00166AD0.h: the enter()s pass self.)
+// (emyPlayStandMotion comes from unk/00166AD0.h: the enter()s pass self.)
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
@@ -374,7 +374,7 @@ extern "C" int func_00156284(FshMain *self)
 
 extern "C" int func_00156298(FshMain *self)
 {
-    return func_00165794(self);
+    return emyCheckStare(self);
 }
 
 static inline int FshHasBit0(ACHRstat *s)
@@ -637,7 +637,7 @@ void FshOutDisappear::enter()
 {
     FshOutDisappear *self = this;
     func_001D23F8(&D_007812C0, self->m_id, 1);
-    func_001680A0(self, 0x16, 0x100);
+    emyPlayMotion(self, 0x16, 0x100);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, self->m_id, 0x40);
     func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
@@ -686,7 +686,7 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
     switch (state) {
         case 0:
             func_001D23F8(&D_007812C0, self->m_id, 0);
-            func_001680A0(self, 0x17, 0);
+            emyPlayMotion(self, 0x17, 0);
             self->m_step = 1;
             break;
         case 1:
@@ -718,7 +718,7 @@ void FshOutAtk::enter()
     }
     entry = D_002F0BF8[self->m_unk40];
     self->m_step = 0;
-    func_001680A0(self, entry, 0x100);
+    emyPlayMotion(self, entry, 0x100);
     self->m_unk54 = 0;
     self->m_unk58 = 0;
 }
@@ -734,7 +734,7 @@ int FshOutAtk::exec()
         } else {
             self->m_unk3C = 0;
             if (func_0010423C(0, 0x63) < 0x1E) {
-                func_001680A0(self, D_002F0C08[self->m_unk40], 0);
+                emyPlayMotion(self, D_002F0C08[self->m_unk40], 0);
                 self->m_voiceHandle = func_001694CC(self, 0xB);
                 self->m_step = 1;
             } else {
@@ -745,16 +745,16 @@ int FshOutAtk::exec()
                 self->m_unk38 = func_0010423C(0x1E, 0x96);
                 if (self->m_unk42 != 0) {
                     if (self->m_unk40 == 0) {
-                        func_001680A0(self, 0x22, 0);
+                        emyPlayMotion(self, 0x22, 0);
                         self->m_unk42 = 0;
                         goto turn0;
                     }
                 } else if (self->m_unk40 != 0) {
-                    func_001680A0(self, 0x23, 0);
+                    emyPlayMotion(self, 0x23, 0);
                     self->m_unk42 = 1;
                     goto turn0;
                 }
-                func_001680A0(self, D_002F0C18[self->m_unk40], 0x100);
+                emyPlayMotion(self, D_002F0C18[self->m_unk40], 0x100);
                 self->m_step = 2;
                 break;
             turn0:
@@ -775,16 +775,16 @@ int FshOutAtk::exec()
             self->m_unk38 = func_0010423C(0x1E, 0x3C);
             if (self->m_unk42 != 0) {
                 if (self->m_unk40 == 0) {
-                    func_001680A0(self, 0x22, 0);
+                    emyPlayMotion(self, 0x22, 0);
                     self->m_unk42 = 0;
                     goto turn1;
                 }
             } else if (self->m_unk40 != 0) {
-                func_001680A0(self, 0x23, 0);
+                emyPlayMotion(self, 0x23, 0);
                 self->m_unk42 = 1;
                 goto turn1;
             }
-            func_001680A0(self, D_002F0C18[self->m_unk40], 0x100);
+            emyPlayMotion(self, D_002F0C18[self->m_unk40], 0x100);
             self->m_step = 2;
             break;
         turn1:
@@ -818,19 +818,19 @@ int FshOutAtk::exec()
             self->m_unk38 = func_0010423C(0x32, 0x50);
             if (self->m_unk42 != 0) {
                 if (self->m_unk40 == 0) {
-                    func_001680A0(self, 0x22, 0);
+                    emyPlayMotion(self, 0x22, 0);
                     self->m_unk42 = 0;
                     goto turn2;
                 }
             } else if (self->m_unk40 != 0) {
-                func_001680A0(self, 0x23, 0);
+                emyPlayMotion(self, 0x23, 0);
                 self->m_unk42 = 1;
                 goto turn2;
             }
             if (nextStep == 1) {
-                func_001680A0(self, nextAnim, 0);
+                emyPlayMotion(self, nextAnim, 0);
             } else {
-                func_001680A0(self, nextAnim, 0x100);
+                emyPlayMotion(self, nextAnim, 0x100);
             }
             self->m_step = nextStep;
             self->m_voiceHandle = func_001694CC(self, 0xB);
@@ -847,7 +847,7 @@ int FshOutAtk::exec()
         break;
     case 3:
         if (FshAnimDone(self)) {
-            func_001680A0(self, self->m_unk48, self->m_unk4C);
+            emyPlayMotion(self, self->m_unk48, self->m_unk4C);
             if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                 self->m_voiceHandle = func_001694CC(self, self->m_unk50);
             }
@@ -953,7 +953,7 @@ extern "C" int func_00157230(FshOutAtk *self, int theUseMat, void *theTarget)
 void FshOutWait::enter()
 {
     FshOutWait *self = this;
-    func_001682B0(self);
+    emyPlayStandMotion(self);
     self->m_step = 0;
 }
 
@@ -965,8 +965,8 @@ int FshOutWait::exec()
 void FshOutWalk::enter()
 {
     FshOutWalk *self = this;
-    func_001682B0(self);
-    func_00166DA4(self, 0x64);
+    emyPlayStandMotion(self);
+    emyPickTarget(self, 0x64);
     self->m_step = 0;
 }
 
@@ -1003,7 +1003,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
             func_001670DC(self, target, 0.0f);
             func_001577F8(self, 1);
         } else {
-            func_001682B0(self);
+            emyPlayStandMotion(self);
             func_001577F8(self, 2);
         }
         break;
@@ -1012,7 +1012,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             func_001577F8(self, 0);
-            func_001682B0(self);
+            emyPlayStandMotion(self);
         }
         break;
     case 2:
@@ -1027,7 +1027,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
     case 3:
         if (FshAnimDone(self) != 0) {
             func_001577F8(self, 0);
-            func_001682B0(self);
+            emyPlayStandMotion(self);
         }
         break;
     }
@@ -1050,7 +1050,7 @@ extern "C" void func_001577F8(FshOutWalk *self, int state)
 void FshOutSerch::enter()
 {
     FshOutSerch *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
     func_00165398(self->m_owner, 1, 2, 0x5A);
 }
@@ -1084,7 +1084,7 @@ void FshOutRound::enter()
 {
     FshOutRound *self = this;
     func_00165398(self->m_owner, 1, 2, 0x5A);
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
 }
 
@@ -1150,11 +1150,11 @@ int FshOutStared::exec()
         }
         sel = (func_0010423C(0, sel) < 0x1E) ? 0x19 : 0x2E;
     play:
-        func_001680A0(self, sel, 0x100);
+        emyPlayMotion(self, sel, 0x100);
         self->m_step = 1;
         break;
     case 1:
-        func_001693EC(self, 8, 0x18, 9);
+        emyTickVoice(self, 8, 0x18, 9);
         if (func_00144244() == 0) {
             if (self->m_unk3C == 0) {
                 self->m_unk3C = state;
@@ -1221,7 +1221,7 @@ void FshOutCollision::enter()
     func_001D8964((ObjStat *)self->m_objStat, rot);
     mtn = (ABS_F(fshWrapAngle(yaw - rot[1])) < 3.14159265358979323846 / 2.0) ? 0x1D : 0x20;
     func_001694CC(self, 8);
-    func_001680A0(self, mtn, 0);
+    emyPlayMotion(self, mtn, 0);
 }
 
 int FshOutCollision::exec()
@@ -1239,7 +1239,7 @@ void FshOutWin::enter()
 {
     FshOutWin *self = this;
     if ((unsigned int)self->m_targetKind >= 2U) {
-        func_00166DA4(self, 0x64);
+        emyPickTarget(self, 0x64);
     }
     self->m_unk38 = func_001044B8(100.0f, 200.0f);
     func_00166F50(self, self->m_targetOid, 10.0f);
@@ -1252,7 +1252,7 @@ int FshOutWin::exec()
     int id;
 
     if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
-        func_001680A0(self, 1, 0x100);
+        emyPlayMotion(self, 1, 0x100);
         id = func_001694CC(self, 0xD);
         self->m_voiceHandle = id;
         func_00180EEC(&D_007B2580, id, 1);
@@ -1289,7 +1289,7 @@ int FshOutTest::exec()
             tries = animDone != 0;
             self->m_owner->m_actionDone = 1;
             if (tries) {
-                func_001680A0(self, 0x2C, 0);
+                emyPlayMotion(self, 0x2C, 0);
                 self->m_step = 2;
             }
         }
@@ -1300,7 +1300,7 @@ int FshOutTest::exec()
             tries = animDone != 0;
             self->m_owner->m_actionDone = 1;
             if (tries) {
-                func_001680A0(self, 0x2D, 0);
+                emyPlayMotion(self, 0x2D, 0);
                 self->m_step = 3;
             }
         }
@@ -1311,7 +1311,7 @@ int FshOutTest::exec()
             tries = animDone != 0;
             self->m_owner->m_actionDone = 1;
             if (tries) {
-                func_001680A0(self, 0x28, 0);
+                emyPlayMotion(self, 0x28, 0);
                 self->m_step = 4;
             }
         }
@@ -1328,7 +1328,7 @@ int FshOutTest::exec()
         break;
     case 0:
     test_done:
-        func_001680A0(self, 0x2A, 0);
+        emyPlayMotion(self, 0x2A, 0);
         self->m_step = 1;
         break;
     }
@@ -1410,7 +1410,7 @@ void FshOutDead::enter()
     func_00165570(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
-    func_001680A0(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
+    emyPlayMotion(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
     func_001DA228((ACHRstat *)self->m_objStat, 0x5E, &sp0);
     if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
         self->m_step = 0;

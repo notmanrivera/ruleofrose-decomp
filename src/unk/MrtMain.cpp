@@ -253,7 +253,7 @@ extern "C" int func_0014D384(MrtMain *self)
 void MrtOutYyy::enter()
 {
     EmyOut *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     self->m_step = 0;
 }
 
@@ -273,11 +273,11 @@ void MrtOutSerch::enter()
     EmyOut *self = this;
     switch (self->m_owner->m_curState) {
     case 2:
-        func_00166DA4(self, 0);
+        emyPickTarget(self, 0);
         func_00166F50(self, self->m_targetOid, 10.0f);
         break;
     case 3:
-        func_00166DA4(self, 0x64);
+        emyPickTarget(self, 0x64);
         func_00166F50(self, self->m_targetOid, 10.0f);
         break;
     }
@@ -339,7 +339,7 @@ extern "C" int func_0014D598(EmyOut *self)
 void MrtOutAtk::enter()
 {
     MrtOutAtk *self = this;
-    func_00166DA4(self, 0x64);
+    emyPickTarget(self, 0x64);
     self->m_unk38 = 0;
     self->m_unk3C = 0;
     func_00166F50(self, self->m_targetOid, 10.0f);
@@ -451,19 +451,19 @@ int MrtOutAtk::exec()
                 }
             }
         } else {
-            func_001680A0(self, 0x14, 0);
+            emyPlayMotion(self, 0x14, 0);
             self->m_step = 3;
         }
         break;
     case 3:
         if (chkMotionEnd(self) != 0) {
-            func_001680A0(self, 0x17, 0);
+            emyPlayMotion(self, 0x17, 0);
             self->m_step = 4;
         }
         break;
     case 4:
         if (chkMotionEnd(self) != 0) {
-            func_001680A0(self, 0x16, 0);
+            emyPlayMotion(self, 0x16, 0);
             self->m_step = 5;
         }
         break;
@@ -495,7 +495,7 @@ int MrtOutWin::exec()
 {
     MrtOutWin *self = this;
     if ((self->m_step == 0) && (func_001679B4(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
-        func_001680A0(self, 0x15, 0x100);
+        emyPlayMotion(self, 0x15, 0x100);
         self->m_step = 1;
     }
     return -1;
