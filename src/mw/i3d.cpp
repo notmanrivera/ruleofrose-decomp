@@ -369,200 +369,180 @@ void func_00218638(const unsigned char *theSource, unsigned int *theDestination)
     }
 }
 
-// NON_MATCHING: 352/368 differ, 2 relocs differ, 142 edits
+// NON_MATCHING: 228/370 differ: the size register; the game keeps the width's mask (& 0x7FF)
 #ifdef NON_MATCHING
 extern void func_00218638(const unsigned char *theSource, unsigned int *theDestination);
 extern void func_00219FB8(const unsigned char *theSource, unsigned int *theDestination);
+// Rearranges the levels of a 4-bit or 8-bit picture whose size is a multiple
+// of a video memory page, so that they are sent as 32-bit pixels (faster), and
+// sets the width of their buffer and their size in those pixels.
 int func_00218778(struct I3dPicture *thePicture)
 {
     union {
         struct {
-            unsigned int rowSrc[512];
-            unsigned int rowDst[512];
-            unsigned int tileSrc[2048];
-            unsigned int tileDst[2048];
-        } psmt4;
+            unsigned int source[512];
+            unsigned int converted[512];
+            unsigned int pageSource[2048];
+            unsigned int pageConverted[2048];
+        } bits4;
         struct {
-            unsigned int rowSrc[1024];
-            unsigned int rowDst[1024];
-        } psmt8Row;
+            unsigned int source[1024];
+            unsigned int converted[1024];
+        } bits8Row;
         struct {
-            unsigned int tileSrc[2048];
-            unsigned int tileDst[2048];
-        } psmt8Tile;
-    } scratch;
-    unsigned int levelCount;
+            unsigned int pageSource[2048];
+            unsigned int pageConverted[2048];
+        } bits8;
+    } buffer;
+    unsigned int count = thePicture->m_unk120;
     unsigned int level;
 
-    level = 0;
-    levelCount = thePicture->m_unk120;
-    if (levelCount != 0) {
-        do {
-            unsigned long long trxreg = thePicture->m_levels[level].m_trxreg;
-        unsigned int newW = 0;
-        int swizzled = 0;
+    for (level = 0; level < count; ++level) {
+        unsigned long long size = thePicture->m_levels[level].m_trxreg;
+        unsigned int newWidth = 0;
+        int converted = 0;
         unsigned int rows = 0;
         unsigned int *pixels = (unsigned int *)thePicture->m_levels[level].m_pixels;
-        int dpsm = (int)((thePicture->m_levels[level].m_bitbltbuf >> 24) & 0x3F);
-        int rrw = (int)(trxreg & 0xFFF);
-        int rrh = (int)((trxreg >> 32) & 0xFFF);
+        int format = (int)((thePicture->m_levels[level].m_bitbltbuf >> 24) & 0x3F);
+        unsigned int width = (int)(size & 0xFFF);
+        unsigned int height = (int)((size >> 32) & 0xFFF);
 
-        switch (dpsm) {
+        switch (format) {
         case 0x14:
-            if ((rrw & 0x7F) == 0 && (rrh & 0x7F) == 0) {
-                unsigned int blocksX = (unsigned int)rrw >> 7;
-                unsigned int blocksY;
+            if ((width & 0x7F) == 0 && (height & 0x7F) == 0) {
+                unsigned int blocksY = height >> 7;
+                unsigned int blocksX = width >> 7;
                 unsigned int row;
-                unsigned int by;
+                unsigned int blockX;
+                unsigned int blockY;
 
-                rows = (unsigned int)rrh >> 2;
-                blocksY = (unsigned int)rrh >> 7;
-                newW = (unsigned int)rrw >> 1;
-
-                row = 0;
-                if (rows != 0) {
-                    unsigned int offset = 0;
-                    do {
-                        {
-                            unsigned int i;
-                            for (i = 0; i < newW; i++) {
-                                scratch.psmt4.rowSrc[i] = pixels[offset + i];
-                            }
+                rows = height >> 2;
+                newWidth = width >> 1;
+                // 4-bit texels: a row holds four lines.
+                for (row = 0; row < rows; ++row) {
+                    {
+                        unsigned int i;
+                        for (i = 0; i < newWidth; ++i) {
+                            buffer.bits4.source[i] = pixels[row * newWidth + i];
                         }
-                        {
-                            unsigned int i;
-                            for (i = 0; i < newW; i++) {
-                                unsigned int idx = (i & 0xF) + ((i >> 4) << 6);
-                                scratch.psmt4.rowDst[(idx % newW) | ((i / (newW >> 2)) * 16)] = scratch.psmt4.rowSrc[i];
-                            }
+                    }
+                    {
+                        unsigned int i;
+                        for (i = 0; i < newWidth; ++i) {
+                            buffer.bits4.converted[((i & 0xF) + ((i >> 4) << 6)) % newWidth |
+                                               ((i / (newWidth >> 2)) << 4)] = buffer.bits4.source[i];
                         }
-                        {
-                            unsigned int i;
-                            for (i = 0; i < newW; i++) {
-                                pixels[offset + i] = scratch.psmt4.rowDst[i];
-                            }
+                    }
+                    {
+                        unsigned int i;
+                        for (i = 0; i < newWidth; ++i) {
+                            pixels[row * newWidth + i] = buffer.bits4.converted[i];
                         }
-                        row++;
-                        offset += newW;
-                    } while (row < rows);
+                    }
                 }
-
-                by = 0;
-                if (blocksY != 0) {
-                    do {
-                        unsigned int bx;
-                        for (bx = 0; bx < blocksX; bx++) {
-                            unsigned int tileIdx = 0;
+                for (blockY = 0; blockY < blocksY; ++blockY) {
+                    for (blockX = 0; blockX < blocksX; ++blockX) {
+                        {
+                            unsigned int n = 0;
+                            unsigned int x;
                             unsigned int y;
-                            for (y = by << 5; y < (by << 5) + 32; y++) {
-                                unsigned int x;
-                                unsigned int xStart = bx << 6;
-                                for (x = xStart; x < xStart + 64; x++) {
-                                    scratch.psmt4.tileSrc[tileIdx++] = pixels[y * newW + x];
-                                }
-                            }
-                            func_00219FB8((const unsigned char *)scratch.psmt4.tileSrc, scratch.psmt4.tileDst);
-                            tileIdx = 0;
-                            for (y = by << 5; y < (by << 5) + 32; y++) {
-                                unsigned int x;
-                                unsigned int xStart = bx << 6;
-                                for (x = xStart; x < xStart + 64; x++) {
-                                    pixels[y * newW + x] = scratch.psmt4.tileDst[tileIdx++];
+                            for (y = blockY << 5; y < (blockY << 5) + 32; ++y) {
+                                for (x = blockX << 6; x < (blockX << 6) + 64; ++x) {
+                                    buffer.bits4.pageSource[n++] = pixels[y * newWidth + x];
                                 }
                             }
                         }
-                        by++;
-                    } while (by < blocksY);
+                        func_00219FB8((const unsigned char *)buffer.bits4.pageSource,
+                                      buffer.bits4.pageConverted);
+                        {
+                            unsigned int n = 0;
+                            unsigned int x;
+                            unsigned int y;
+                            for (y = blockY << 5; y < (blockY << 5) + 32; ++y) {
+                                for (x = blockX << 6; x < (blockX << 6) + 64; ++x) {
+                                    pixels[y * newWidth + x] = buffer.bits4.pageConverted[n++];
+                                }
+                            }
+                        }
+                    }
                 }
-                swizzled = 1;
+                converted = 1;
             }
             break;
-
         case 0x13:
-            if ((rrw & 0x7F) == 0 && (rrh & 0x3F) == 0) {
-                unsigned int blocksX = (unsigned int)rrw >> 7;
-                unsigned int blocksY;
+            if ((width & 0x7F) == 0 && (height & 0x3F) == 0) {
+                unsigned int blocksY = height >> 6;
+                unsigned int blocksX = width >> 7;
                 unsigned int row;
-                unsigned int by;
+                unsigned int blockX;
+                unsigned int blockY;
 
-                blocksY = (unsigned int)rrh >> 6;
-                rows = (unsigned int)rrh >> 1;
-                newW = (unsigned int)rrw >> 1;
-
-                row = 0;
-                if (rows != 0) {
-                    unsigned int offset = 0;
-                    do {
-                        {
-                            unsigned int i;
-                            for (i = 0; i < newW; i++) {
-                                scratch.psmt8Row.rowSrc[i] = pixels[offset + i];
-                            }
+                rows = height >> 1;
+                newWidth = width >> 1;
+                // 8-bit texels: a row holds two lines.
+                for (row = 0; row < rows; ++row) {
+                    {
+                        unsigned int i;
+                        for (i = 0; i < newWidth; ++i) {
+                            buffer.bits8Row.source[i] = pixels[row * newWidth + i];
                         }
-                        {
-                            unsigned int i;
-                            for (i = 0; i < newW; i++) {
-                                unsigned int idx = (i & 0x1F) + ((i >> 5) << 6);
-                                scratch.psmt8Row.rowDst[(idx % newW) | ((i / (newW >> 1)) << 5)] = scratch.psmt8Row.rowSrc[i];
-                            }
+                    }
+                    {
+                        unsigned int i;
+                        for (i = 0; i < newWidth; ++i) {
+                            buffer.bits8Row.converted[((i & 0x1F) + ((i >> 5) << 6)) % newWidth |
+                                               ((i / (newWidth >> 1)) << 5)] = buffer.bits8Row.source[i];
                         }
-                        {
-                            unsigned int i;
-                            for (i = 0; i < newW; i++) {
-                                pixels[offset + i] = scratch.psmt8Row.rowDst[i];
-                            }
+                    }
+                    {
+                        unsigned int i;
+                        for (i = 0; i < newWidth; ++i) {
+                            pixels[row * newWidth + i] = buffer.bits8Row.converted[i];
                         }
-                        row++;
-                        offset += newW;
-                    } while (row < rows);
+                    }
                 }
-
-                by = 0;
-                if (blocksY != 0) {
-                    do {
-                        unsigned int bx;
-                        for (bx = 0; bx < blocksX; bx++) {
-                            unsigned int tileIdx = 0;
+                for (blockY = 0; blockY < blocksY; ++blockY) {
+                    for (blockX = 0; blockX < blocksX; ++blockX) {
+                        {
+                            unsigned int n = 0;
+                            unsigned int x;
                             unsigned int y;
-                            for (y = by << 5; y < (by << 5) + 32; y++) {
-                                unsigned int x;
-                                unsigned int xStart = bx << 6;
-                                for (x = xStart; x < xStart + 64; x++) {
-                                    scratch.psmt8Tile.tileSrc[tileIdx++] = pixels[y * newW + x];
-                                }
-                            }
-                            func_00218638((const unsigned char *)scratch.psmt8Tile.tileSrc, scratch.psmt8Tile.tileDst);
-                            tileIdx = 0;
-                            for (y = by << 5; y < (by << 5) + 32; y++) {
-                                unsigned int x;
-                                unsigned int xStart = bx << 6;
-                                for (x = xStart; x < xStart + 64; x++) {
-                                    pixels[y * newW + x] = scratch.psmt8Tile.tileDst[tileIdx++];
+                            for (y = blockY << 5; y < (blockY << 5) + 32; ++y) {
+                                for (x = blockX << 6; x < (blockX << 6) + 64; ++x) {
+                                    buffer.bits8.pageSource[n++] = pixels[y * newWidth + x];
                                 }
                             }
                         }
-                        by++;
-                    } while (by < blocksY);
+                        func_00218638((const unsigned char *)buffer.bits8.pageSource,
+                                      buffer.bits8.pageConverted);
+                        {
+                            unsigned int n = 0;
+                            unsigned int x;
+                            unsigned int y;
+                            for (y = blockY << 5; y < (blockY << 5) + 32; ++y) {
+                                for (x = blockX << 6; x < (blockX << 6) + 64; ++x) {
+                                    pixels[y * newWidth + x] = buffer.bits8.pageConverted[n++];
+                                }
+                            }
+                        }
+                    }
                 }
-                swizzled = 1;
+                converted = 1;
             }
             break;
         }
 
-        if (swizzled != 0) {
+        if (converted) {
             unsigned long long bitbltbuf = thePicture->m_levels[level].m_bitbltbuf;
-            unsigned long long dbw = (unsigned int)(newW + 0x3F) >> 6;
-            unsigned long long hi = (bitbltbuf & ((unsigned long long)0x3FFF << 32)) | (dbw << 16);
-            unsigned long long lo = (bitbltbuf & 0x3FFFULL) | (dbw << 48);
-            thePicture->m_levels[level].m_bitbltbuf = lo | hi;
+            unsigned long long dbw = (newWidth + 0x3F) >> 6;
+            unsigned long long high = (bitbltbuf & (0x3FFFULL << 32)) | (dbw << 16);
+            unsigned long long low = (bitbltbuf & 0x3FFFULL) | (dbw << 48);
+
+            thePicture->m_levels[level].m_bitbltbuf = low | high;
             thePicture->m_levels[level].m_trxreg =
-                ((long long)newW & 0x7FF) | ((long long)(int)rows << 32);
+                (newWidth & 0x7FF) | ((long long)(int)rows << 32);
         }
-
-        level++;
-        } while (level < levelCount);
     }
-
     return 0;
 }
 #else
