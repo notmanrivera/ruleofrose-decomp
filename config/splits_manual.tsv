@@ -76,7 +76,7 @@ text	rodata	file	evidence
 0020313C	-	-	Drops the generated start: 0x20313C is TskEnemyMove's last function (see the unk/TskEnemyTurn row at 0x203468).
 00125A20	002EBC60	unk/MagLifeBwnModeSit	Keeps the start; moves .rodata from 0x2EBBF8 (R15). 0x2EBBF8-0x2EBC5F are 10MagLifeBwn, mag/maglifebwn.h assert strings and 8MagLife0, used only by linkonce MagLifeBwn inlines (getLastSearchPos, __tf10MagLifeBwn): mag/maglifebwn's tail. The file's first own data, D_002EBC60, is used at 0x125ECC.
 00190F6C	002F7AF0	unk/S2dBg	S2dBg's constructor. The .rodata before it ends with the RTTI names 8MagLife0, 10S2dCineSco, 7MagLife, which close the file that emits a class's vtable; this file's own end the same way (5S2dBg). Its .data starts at 0x299C60 (the table of sgbg0N_tcc names).
-00191494	002F7C00	unk/S2dMes	S2dMes's constructor. .rodata ends with the RTTI name 6S2dMes; .data 0x29A340..0x29BCF7. func_00191DC8 matches only with the table D_0029BB70 defined in the same file as S2dMes's methods.
+00191494	002F7C00	unk/S2dMes	S2dMes's constructor. .rodata ends with the RTTI name 6S2dMes; .data 0x29A340..0x29BCF7. s2dMesSetTrackNo matches only with the table D_0029BB70 defined in the same file as S2dMes's methods.
 0019226C	002F7CB0	unk/S2dMan	S2dMan's constructor. The strings of its rpk table (loading.tm2) follow S2dMes's RTTI names; .data starts at 0x29BCF8 with that table.
 00192AC0	002F7D10	unk/mnuBase	mnuBase's constructor; .rodata ends with its RTTI name 7mnuBase. Its .data is the menu heap's pointer, 0x29BFB4.
 0019397C	-	-	Not a start: unk/mnuBase goes on to 0x1947A3 (see unk/MnuPBook's row).

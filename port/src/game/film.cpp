@@ -10,7 +10,7 @@
 
 void *operator new(unsigned int);
 void operator delete(void *);
-extern "C" int func_00192408(S2dMan *);
+extern "C" int s2dManStep(S2dMan *);
 extern "C" void requestFadeOut(MagScene *arg0, int arg1, int arg2, int arg3);
 extern "C" void func_001F438C(TskMovie *, const char *);
 extern "C" int TskMovie__vfunc_04(TskMovie *arg0);
@@ -54,7 +54,7 @@ int ror_enhance_film()
 int ror_enhance_film_frame(MagScene *scene)
 {
     if (s_name == 0) return 0;
-    func_00192408((S2dMan *)scene->m_s2d_man);
+    s2dManStep((S2dMan *)scene->m_s2d_man);
     scene->m_life_man.live(1);
     return 1;
 }

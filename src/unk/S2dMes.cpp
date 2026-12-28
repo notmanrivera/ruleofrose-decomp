@@ -32,14 +32,14 @@ int mnuRpkStep(MnuRpk *);
 int mnuRpkTerm(MnuRpk *);
 void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
 void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
-int func_001916C4(S2dMes *);
-int func_001916F8(S2dMes *);
-int func_00191718(S2dMes *);
+int s2dMesStart(S2dMes *);
+int s2dMesStop(S2dMes *);
+int s2dMesStep(S2dMes *);
 int func_0019183C(S2dMes *);
-int func_00191588(S2dMes *arg0, DogTexInfo *arg1);
-void func_001915F8(S2dMes *arg0);
-int func_00191638(S2dMes *arg0);
-void func_00191640(S2dMes *arg0);
+int s2dMesOpen(S2dMes *arg0, DogTexInfo *arg1);
+void s2dMesClose(S2dMes *arg0);
+int s2dMesIsOpen(S2dMes *arg0);
+void s2dMesLoad(S2dMes *arg0);
 }
 extern int D_00299990[];
 extern int D_002999B0[];
@@ -51,10 +51,10 @@ struct S2dMesBuf : public S2dMes {
 };
 STATIC_ASSERT(sizeof(S2dMesBuf) == 0xB50, S2dMesBuf_size);
 
-extern "C" int func_00191938(S2dMes *);
-extern "C" int func_001918C8(S2dMes *);
-extern "C" int func_001918A8(S2dMes *);
-extern "C" void func_00191844(S2dMes *);
+extern "C" int s2dMesStepRoomName(S2dMes *);
+extern "C" int s2dMesStepIdle(S2dMes *);
+extern "C" int s2dMesStepSprites(S2dMes *);
+extern "C" void s2dMesSetup(S2dMes *);
 
 // Sprite tables of the menu file: picture cells, key frames, tracks and the
 // sprites they make up (mnu/mnucommon.h).
@@ -438,38 +438,38 @@ S2dMes::S2dMes()
 
 S2dMes::~S2dMes()
 {
-    func_001916F8(this);
+    s2dMesStop(this);
     if (m_open == 1) {
-        func_001915F8(this);
+        s2dMesClose(this);
     }
 }
 
-extern "C" int func_00191588(S2dMes *arg0, DogTexInfo *arg1)
+extern "C" int s2dMesOpen(S2dMes *arg0, DogTexInfo *arg1)
 {
     mnuRpkInit(&arg0->m_rpk, 0x10);
     ((SprTexture *)&arg0->m_rpk.m_loader)->m_texInfo = arg1;
     arg0->m_rpk.m_unk00 = 1;
-    func_001916C4(arg0);
-    func_00191640(arg0);
+    s2dMesStart(arg0);
+    s2dMesLoad(arg0);
     arg0->m_open = 1;
     return 1;
 }
 
-extern "C" void func_001915F8(S2dMes *arg0)
+extern "C" void s2dMesClose(S2dMes *arg0)
 {
     if (arg0->m_open != 0) {
         mnuRpkTerm(&arg0->m_rpk);
-        func_001916F8(arg0);
+        s2dMesStop(arg0);
         arg0->m_open = 0;
     }
 }
 
-extern "C" int func_00191638(S2dMes *arg0)
+extern "C" int s2dMesIsOpen(S2dMes *arg0)
 {
     return arg0->m_open;
 }
 
-extern "C" void func_00191640(S2dMes *arg0)
+extern "C" void s2dMesLoad(S2dMes *arg0)
 {
     SprTexture *temp_s0;
 
@@ -482,7 +482,7 @@ extern "C" void func_00191640(S2dMes *arg0)
 
 void S2dMes::live()
 {
-    func_00191718(this);
+    s2dMesStep(this);
 #ifdef ROR_ENHANCE
     ror_enhance_buttons(this);
 #endif
@@ -497,7 +497,7 @@ void S2dMes::render(tag_I3dRenderStage_s *arg1)
     }
 }
 
-extern "C" int func_001916C4(S2dMes *arg0)
+extern "C" int s2dMesStart(S2dMes *arg0)
 {
     if (arg0->m_active == 1) {
         return -1;
@@ -510,7 +510,7 @@ extern "C" int func_001916C4(S2dMes *arg0)
     return 0;
 }
 
-extern "C" int func_001916F8(S2dMes *arg0)
+extern "C" int s2dMesStop(S2dMes *arg0)
 {
     if (arg0->m_active == 0) {
         return -1;
@@ -520,7 +520,7 @@ extern "C" int func_001916F8(S2dMes *arg0)
     return 0;
 }
 
-extern "C" int func_00191718(S2dMes *arg0)
+extern "C" int s2dMesStep(S2dMes *arg0)
 {
     int temp_s1;
     int temp_v0;
@@ -537,13 +537,13 @@ extern "C" int func_00191718(S2dMes *arg0)
         arg0->m_state = 3U;
     case 3:
         arg0->m_state = 4U;
-        func_00191844(arg0);
+        s2dMesSetup(arg0);
         break;
     case 4:
         temp_s1 = arg0->m_unk3C;
         switch (temp_s1) {
         case 0:
-            temp_v0 = func_001918C8(arg0);
+            temp_v0 = s2dMesStepIdle(arg0);
             switch (temp_v0) {
             case 0:
                 break;
@@ -556,13 +556,13 @@ extern "C" int func_00191718(S2dMes *arg0)
             }
             break;
         case 1:
-            temp_v0_2 = func_00191938(arg0);
+            temp_v0_2 = s2dMesStepRoomName(arg0);
             if ((temp_v0_2 != 0) && (temp_v0_2 == temp_s1)) {
                 arg0->m_unk3C = 0;
             }
             break;
         }
-        func_001918A8(arg0);
+        s2dMesStepSprites(arg0);
         break;
     case 6:
         arg0->m_state = 7U;
@@ -584,7 +584,7 @@ extern "C" int func_0019183C(S2dMes *)
     return 0;
 }
 
-extern "C" void func_00191844(S2dMes *arg0)
+extern "C" void s2dMesSetup(S2dMes *arg0)
 {
     MnuRpk *rpk;
 
@@ -596,13 +596,13 @@ extern "C" void func_00191844(S2dMes *arg0)
     arg0->m_unk94C = 0x1E;
 }
 
-extern "C" int func_001918A8(S2dMes *arg0)
+extern "C" int s2dMesStepSprites(S2dMes *arg0)
 {
     mnuRpkStep(&arg0->m_rpk);
     return 0;
 }
 
-extern "C" int func_001918C8(S2dMes *arg0)
+extern "C" int s2dMesStepIdle(S2dMes *arg0)
 {
     int temp_v1;
     int var_a2;
@@ -626,7 +626,7 @@ extern "C" int func_001918C8(S2dMes *arg0)
     return var_a2;
 }
 
-extern "C" int func_00191938(S2dMes *arg0)
+extern "C" int s2dMesStepRoomName(S2dMes *arg0)
 {
     S2dMesBuf *mes = static_cast<S2dMesBuf *>(arg0);
     int ret = 0;
@@ -681,7 +681,7 @@ extern "C" int func_00191938(S2dMes *arg0)
     return ret;
 }
 
-extern "C" int func_00191BA8(S2dMes *arg0, int arg1, int arg2, int arg3)
+extern "C" int s2dMesSetOffset(S2dMes *arg0, int arg1, int arg2, int arg3)
 {
     MnuRpk *sub;
     int idx;
@@ -696,7 +696,7 @@ extern "C" int func_00191BA8(S2dMes *arg0, int arg1, int arg2, int arg3)
     return 1;
 }
 
-extern "C" int func_00191C00(S2dMes *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int s2dMesSetOffset3(S2dMes *arg0, int arg1, int arg2, int arg3, int arg4)
 {
     MnuRpk *sub;
     int idx;
@@ -712,7 +712,7 @@ extern "C" int func_00191C00(S2dMes *arg0, int arg1, int arg2, int arg3, int arg
     return 1;
 }
 
-extern "C" int func_00191C64(S2dMes *arg0, int arg1, int arg2, int arg3)
+extern "C" int s2dMesSetPos(S2dMes *arg0, int arg1, int arg2, int arg3)
 {
     MnuRpk *sub;
     int idx;
@@ -727,7 +727,7 @@ extern "C" int func_00191C64(S2dMes *arg0, int arg1, int arg2, int arg3)
     return 1;
 }
 
-extern "C" int func_00191CBC(S2dMes *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int s2dMesSetPos3(S2dMes *arg0, int arg1, int arg2, int arg3, int arg4)
 {
     MnuRpk *sub;
     int idx;
@@ -743,7 +743,7 @@ extern "C" int func_00191CBC(S2dMes *arg0, int arg1, int arg2, int arg3, int arg
     return 1;
 }
 
-extern "C" int func_00191D20(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesSetShown(S2dMes *arg0, int arg1, int arg2)
 {
     int flag;
 
@@ -755,7 +755,7 @@ extern "C" int func_00191D20(S2dMes *arg0, int arg1, int arg2)
     return 1;
 }
 
-extern "C" int func_00191D74(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesSetAnimated(S2dMes *arg0, int arg1, int arg2)
 {
     int flag;
 
@@ -767,7 +767,7 @@ extern "C" int func_00191D74(S2dMes *arg0, int arg1, int arg2)
     return 1;
 }
 
-extern "C" int func_00191DC8(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesSetTrackNo(S2dMes *arg0, int arg1, int arg2)
 {
     if (arg1 >= 0xE) {
         return 0;
@@ -777,7 +777,7 @@ extern "C" int func_00191DC8(S2dMes *arg0, int arg1, int arg2)
     return 1;
 }
 
-extern "C" int func_00191E04(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesFadeIn(S2dMes *arg0, int arg1, int arg2)
 {
     int var_v0;
 
@@ -789,7 +789,7 @@ extern "C" int func_00191E04(S2dMes *arg0, int arg1, int arg2)
     return var_v0;
 }
 
-extern "C" int func_00191E58(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesFadeOut(S2dMes *arg0, int arg1, int arg2)
 {
     MnuRpk *sub;
     int entry;
@@ -807,7 +807,7 @@ extern "C" int func_00191E58(S2dMes *arg0, int arg1, int arg2)
     return 1;
 }
 
-extern "C" int func_00191ED0(S2dMes *arg0, int arg1)
+extern "C" int s2dMesResetColor(S2dMes *arg0, int arg1)
 {
     MnuRpk *sub;
     int idx;
@@ -824,7 +824,7 @@ extern "C" int func_00191ED0(S2dMes *arg0, int arg1)
     return 1;
 }
 
-extern "C" int func_00191F44(S2dMes *arg0, int arg1)
+extern "C" int s2dMesSetFlag2(S2dMes *arg0, int arg1)
 {
     MnuSprElem *p;
 
@@ -837,7 +837,7 @@ extern "C" int func_00191F44(S2dMes *arg0, int arg1)
     return 1;
 }
 
-extern "C" int func_00191F98(S2dMes *arg0, int arg1)
+extern "C" int s2dMesClearFlag2(S2dMes *arg0, int arg1)
 {
     MnuSprElem *p;
 
@@ -850,7 +850,7 @@ extern "C" int func_00191F98(S2dMes *arg0, int arg1)
     return 1;
 }
 
-extern "C" int func_00191FF0(S2dMes *arg0, int arg1)
+extern "C" int s2dMesSaveIcon(S2dMes *arg0, int arg1)
 {
     int temp_a0;
     MnuRpk *rpk;
@@ -869,14 +869,14 @@ extern "C" int func_00191FF0(S2dMes *arg0, int arg1)
     return 1;
 }
 
-extern "C" int func_00191DC8(S2dMes *, int, int);
+extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
 static inline void sprSetFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags |= flag; }
 static inline void sprClrFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags &= ~flag; }
 static inline void sprUnk58(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_unk58 = v; }
 static inline void sprX(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[0] = v; }
 static inline void sprY(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[1] = v; }
 static inline void sprVis(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_vis10 = v; }
-extern "C" int func_001920C4(S2dMes *arg0, int arg1)
+extern "C" int s2dMesRestoreIcon(S2dMes *arg0, int arg1)
 {
     if (arg1 >= 0xE) {
         return 0;
@@ -893,14 +893,14 @@ extern "C" int func_001920C4(S2dMes *arg0, int arg1)
     sprY(&arg0->m_rpk, idx, D_0029BC88[arg1]);
     sprVis(&arg0->m_rpk, idx, D_0029BCC0[arg1]);
     if (D_0029BCC0[arg1] == 0) {
-        func_00191D20(arg0, arg1, 0);
-        func_00191D74(arg0, arg1, 0);
+        s2dMesSetShown(arg0, arg1, 0);
+        s2dMesSetAnimated(arg0, arg1, 0);
         return 1;
     } else {
-        func_00191ED0(arg0, arg1);
-        func_00191D20(arg0, arg1, 1);
-        func_00191D74(arg0, arg1, 1);
-        func_00191DC8(arg0, arg1, 0);
+        s2dMesResetColor(arg0, arg1);
+        s2dMesSetShown(arg0, arg1, 1);
+        s2dMesSetAnimated(arg0, arg1, 1);
+        s2dMesSetTrackNo(arg0, arg1, 0);
         return 1;
     }
 }

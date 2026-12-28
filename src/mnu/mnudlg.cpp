@@ -22,7 +22,7 @@ extern "C" int func_001A3B80(MnuMcd *, BedPad *);
 extern "C" int func_001A3C4C(MnuMcd *, BedPad *);
 extern "C" int func_001A44FC(MnuMcd *, BedPad *);
 extern "C" int func_001A1CE4(MnuMcd *self);
-extern "C" int func_0018BB28(McdMan *);
+extern "C" int mcdHasRoomForSave(McdMan *);
 extern "C" void func_001A47F0(MnuMcd *);
 extern BedMemory D_006E9800;
 extern const char D_002F88E0[];
@@ -156,13 +156,13 @@ extern "C" int func_001A0BDC(MnuSub104 *self, int theArg)
 
 extern int D_002A4524;                          // frames since the cursor moved
 extern int D_002A4528;                          // the cursor line is lit
-extern "C" int func_00191BA8(S2dMes *, int, int, int);
-extern "C" int func_00191C64(S2dMes *, int, int, int);
-extern "C" int func_00191D20(S2dMes *, int, int);
-extern "C" int func_00191D74(S2dMes *, int, int);
-extern "C" int func_00191DC8(S2dMes *, int, int);
-extern "C" int func_00191ED0(S2dMes *, int);
-extern "C" int func_00191F98(S2dMes *, int);
+extern "C" int s2dMesSetOffset(S2dMes *, int, int, int);
+extern "C" int s2dMesSetPos(S2dMes *, int, int, int);
+extern "C" int s2dMesSetShown(S2dMes *, int, int);
+extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
+extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
+extern "C" int s2dMesResetColor(S2dMes *, int);
+extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
 extern MagScene D_006FBD80;
 
@@ -189,28 +189,28 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
             sceneGetWindowCharH(scene, arg0->m_unk60, pitch);
             *pitch = 0x12;
             S2dMes *mes = D_006FBD80.getS2dMes();
-            func_00191BA8(mes, 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
-            func_00191C64(mes, 1, 0, 0);
-            func_00191F98(mes, 1);
-            func_00191ED0(mes, 1);
-            func_00191D20(mes, 1, 1);
-            func_00191D74(mes, 1, 1);
-            func_00191DC8(mes, 1, 0);
+            s2dMesSetOffset(mes, 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
+            s2dMesSetPos(mes, 1, 0, 0);
+            s2dMesClearFlag2(mes, 1);
+            s2dMesResetColor(mes, 1);
+            s2dMesSetShown(mes, 1, 1);
+            s2dMesSetAnimated(mes, 1, 1);
+            s2dMesSetTrackNo(mes, 1, 0);
             moved = 1;
             arg0->m_subStep = 3;
         }
         break;
     case 3:
         system->setWindowRect(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
-        func_00191BA8(D_006FBD80.getS2dMes(), 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
+        s2dMesSetOffset(D_006FBD80.getS2dMes(), 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
         break;
     case 4: {
         MagScene *scene = &system->m_scene;
         sceneHideWindow(scene, arg0->m_unk60, 1);
         sceneCloseWindow(scene, arg0->m_unk60);
         S2dMes *mes = D_006FBD80.getS2dMes();
-        func_00191D20(mes, 1, 0);
-        func_00191D74(mes, 1, 0);
+        s2dMesSetShown(mes, 1, 0);
+        s2dMesSetAnimated(mes, 1, 0);
         arg0->m_subStep = 1;
         arg0->m_active = 0;
         ret = 1;
@@ -304,7 +304,7 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                         if (n == lines.m_cursor[menu]) {
                             show = D_002A4528 != 0;
                             color = 0;
-                            func_00191C64(D_006FBD80.getS2dMes(), 1, 0, (arg0->m_pitch * n) << 4);
+                            s2dMesSetPos(D_006FBD80.getS2dMes(), 1, 0, (arg0->m_pitch * n) << 4);
                         }
                         if (show == 1) {
                             system->drawWindowText(arg0->m_unk60, 0x20, arg0->m_pitch * n, (int)lines.getLine(i), color);
@@ -324,7 +324,7 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                         if (i == lines.m_cursor[menu]) {
                             show = D_002A4528 != 0;
                             color = 0;
-                            func_00191C64(D_006FBD80.getS2dMes(), 1, x << 4, 0);
+                            s2dMesSetPos(D_006FBD80.getS2dMes(), 1, x << 4, 0);
                         }
                         if (show == 1) {
                             system->drawWindowText(arg0->m_unk60, x + 0x20, 0, (int)lines.getLine(i), color);
@@ -1205,7 +1205,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
                 break;
             case 6:
             case 7:
-                if (func_0018BB28(&arg0->m_card) == 1) {
+                if (mcdHasRoomForSave(&arg0->m_card) == 1) {
                     arg0->m_cursor[menu] = 1;
                     arg0->m_subStep = 0x32;
                 } else {
@@ -1253,7 +1253,7 @@ extern "C" int func_001A239C(MnuMcd *arg0, BedPad *arg1)
                 break;
             case 6:
             case 7:
-                r = func_0018BB28(&arg0->m_card);
+                r = mcdHasRoomForSave(&arg0->m_card);
                 if (r == 1) {
                     arg0->m_cursor[menu] = r;
                     arg0->m_subStep = 0x32;
@@ -1648,7 +1648,7 @@ extern "C" int func_001A30CC(MnuMcd *arg0, BedPad *arg1)
                 break;
             case 6:
             case 7:
-                r = func_0018BB28(&arg0->m_card);
+                r = mcdHasRoomForSave(&arg0->m_card);
                 if (r == 1) {
                     arg0->m_cursor[2] = r;
                     arg0->m_result = r;
@@ -2235,7 +2235,7 @@ extern "C" int func_001A3C4C(MnuMcd *arg0, BedPad *arg1)
             switch (func_001A1684(arg0, arg0->m_port)) {
             case 6:
             case 7:
-                if (func_0018BB28(&arg0->m_card) == 1) {
+                if (mcdHasRoomForSave(&arg0->m_card) == 1) {
                     arg0->m_subStep = 0xE;
                     func_001A177C(arg0, 0xB);
                 } else {

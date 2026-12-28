@@ -180,9 +180,9 @@ extern "C" void func_001CEBF8(GamMan *);
 extern "C" int func_001C574C(GamMan *self) throw();
 extern "C" int func_001C58C0(GamMan *, int);
 extern "C" void func_001D3B44(GamMan *);
-extern "C" int func_00191E04(S2dMes *, int, int);
-extern "C" int func_00191E58(S2dMes *, int, int);
-extern "C" int func_00191C00(S2dMes *, int, int, int, int);
+extern "C" int s2dMesFadeIn(S2dMes *, int, int);
+extern "C" int s2dMesFadeOut(S2dMes *, int, int);
+extern "C" int s2dMesSetOffset3(S2dMes *, int, int, int, int);
 extern "C" void func_001CF95C(GamMan *);
 extern "C" void func_001CDBF0(GamMan *);
 extern "C" void func_001C143C(GamMan *);
@@ -240,10 +240,10 @@ inline Item1A6C0::Item1A6C0(void *sub, unsigned short id)
     unk0 = (int)func_001DBFA0((GamUnqMan *)sub, id);
     unk8 = id;
 }
-extern "C" int func_00191D20(S2dMes *, int, int);
-extern "C" int func_00191DC8(S2dMes *, int, int);
-extern "C" int func_00191ED0(S2dMes *, int);
-extern "C" int func_00191F98(S2dMes *, int);
+extern "C" int s2dMesSetShown(S2dMes *, int, int);
+extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
+extern "C" int s2dMesResetColor(S2dMes *, int);
+extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
 extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
@@ -281,11 +281,11 @@ struct PcEffParam {
     int m_pad[20];
 };
 extern "C" void func_001CBA0C(GamMan *, void *, int);
-extern "C" int func_00191D74(S2dMes *, int, int);
+extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
 extern int D_002B8870;
-extern "C" int func_00191BA8(S2dMes *, int, int, int);
-extern "C" int func_00191C64(S2dMes *, int, int, int);
+extern "C" int s2dMesSetOffset(S2dMes *, int, int, int);
+extern "C" int s2dMesSetPos(S2dMes *, int, int, int);
 extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void func_001CB01C(GamMan *, int);
@@ -1430,38 +1430,38 @@ extern "C" void func_001C5094(GamMan *arg0, int arg1, int arg2, int arg3)
 {
     if (arg2 != 0) {
         S2dMes *p = D_006FBD80.getS2dMes();
-        func_00191F98(p, arg1);
-        func_00191ED0(p, arg1);
-        func_00191D20(p, arg1, 1);
-        func_00191D74(p, arg1, 1);
-        func_00191DC8(p, arg1, (arg3 <= 0) ? 0 : (arg3 - 1));
+        s2dMesClearFlag2(p, arg1);
+        s2dMesResetColor(p, arg1);
+        s2dMesSetShown(p, arg1, 1);
+        s2dMesSetAnimated(p, arg1, 1);
+        s2dMesSetTrackNo(p, arg1, (arg3 <= 0) ? 0 : (arg3 - 1));
         return;
     }
 
     S2dMes *p = D_006FBD80.getS2dMes();
-    func_00191D20(p, arg1, arg2);
-    func_00191D74(p, arg1, 0);
+    s2dMesSetShown(p, arg1, arg2);
+    s2dMesSetAnimated(p, arg1, 0);
 }
 
 extern "C" void func_001C5168(GamMan *unused, int arg1, int arg2, int arg3)
 {
     S2dMes *p = D_006FBD80.getS2dMes();
-    func_00191BA8(p, arg1, 0, 0);
-    func_00191C64(p, arg1, arg2 << 4, arg3 << 4);
+    s2dMesSetOffset(p, arg1, 0, 0);
+    s2dMesSetPos(p, arg1, arg2 << 4, arg3 << 4);
 }
 
 extern "C" void func_001C51E0(GamMan *arg0, int arg1, int arg2)
 {
     S2dMes *p = D_006FBD80.getS2dMes();
 
-    func_00191F98(p, arg1);
-    func_00191E04(p, arg1, arg2);
+    s2dMesClearFlag2(p, arg1);
+    s2dMesFadeIn(p, arg1, arg2);
 }
 
 extern "C" void func_001C5240(GamMan *, int theFirst, int theSecond)
 {
     MagScene *scene = &D_006FBD80;
-    func_00191E58(&scene->m_s2dMes, theFirst, theSecond);
+    s2dMesFadeOut(&scene->m_s2dMes, theFirst, theSecond);
 }
 
 extern "C" void gamManUpdate(GamMan *arg0)
@@ -1752,8 +1752,8 @@ extern "C" void func_001C5F70(GamMan *arg0, int)
 {
     if ((int)arg0->m_sysFlg2 & 0x20) {
         S2dMes *p = D_006FBD80.getS2dMes();
-        func_00191D20(p, 2, 0);
-        func_00191D74(p, 2, 0);
+        s2dMesSetShown(p, 2, 0);
+        s2dMesSetAnimated(p, 2, 0);
     }
     (*(int *)&arg0->m_sysFlg2) |= 8;
 }
@@ -5326,30 +5326,30 @@ extern "C" void func_001CF518(GamMan *self, int arg1)
 
 inline void S2dMes::setMessageSpriteDispOn_(int a, int b, bool c)
     {
-        func_00191F98(this, a);
-        func_00191ED0(this, a);
-        func_00191D20(this, a, 1);
-        func_00191D74(this, a, 1);
+        s2dMesClearFlag2(this, a);
+        s2dMesResetColor(this, a);
+        s2dMesSetShown(this, a, 1);
+        s2dMesSetAnimated(this, a, 1);
         if (c) {
-            func_00191DC8(this, a, b);
+            s2dMesSetTrackNo(this, a, b);
         }
     }
 inline void S2dMes::setMessageSpriteStdPoint(int a, int b, int c, int d)
     {
-        func_00191C00(this, a, b, c, d);
+        s2dMesSetOffset3(this, a, b, c, d);
     }
 inline void S2dMes::setMessageSpriteOffPoint(int a, int b, int c)
     {
-        func_00191C64(this, a, b, c);
+        s2dMesSetPos(this, a, b, c);
     }
 inline void S2dMes::setMessageSpriteFadeIn_(int a, int b)
     {
-        func_00191F98(this, a);
-        func_00191E04(this, a, b);
+        s2dMesClearFlag2(this, a);
+        s2dMesFadeIn(this, a, b);
     }
 inline void S2dMes::setMessageSpriteFadeOut(int a, int b)
     {
-        func_00191E58(this, a, b);
+        s2dMesFadeOut(this, a, b);
     }
 
 static inline S2dMes *getS2dMes()

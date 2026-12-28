@@ -386,7 +386,7 @@ void MagScene::initCommonResources()
 
 
 extern const MagViewParam D_002ED538;
-extern "C" int func_00191588(S2dMes *, DogTexInfo *);
+extern "C" int s2dMesOpen(S2dMes *, DogTexInfo *);
 void pbookHeapCreate();                  // unk/MnuPBook.cpp
 
 int MagScene::init(I3dDraw *theDraw)
@@ -415,7 +415,7 @@ int MagScene::init(I3dDraw *theDraw)
     m_life_man.add(s3, 0x8006);
     m_life_man.add(&m_color_fader, 0x8008);
     S2dMes *s4 = &m_s2dMes;
-    func_00191588(s4, &m_tex_info);
+    s2dMesOpen(s4, &m_tex_info);
     s4->m_mask = 7;
     m_life_man.add(s4, 0x800A);
     func_00176AFC((EffMan *)m_eff_man, theDraw, this);
@@ -638,7 +638,7 @@ extern "C" void sceneUpdateMode8(MagScene *self, BedPad *, BedPad *)
 
 
 #include "bed/bedpad.h"
-extern "C" int func_00192408(S2dMan *);
+extern "C" int s2dManStep(S2dMan *);
 extern "C" void sceneStepFog(MagScene *);
 extern "C" void func_0017772C(EffMan *);
 extern "C" void sceneUpdateCamera(MagScene *);
@@ -677,7 +677,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
 #ifdef ROR_ENHANCE
     if (ror_enhance_photo_frame(this) || ror_enhance_film_frame(this)) return;
 #endif
-    func_00192408((S2dMan *)m_s2d_man);
+    s2dManStep((S2dMan *)m_s2d_man);
     BedSubMode *sub = &m_sub_mode;
     int mode = sub->m_mode;
     if (mode == 9) {

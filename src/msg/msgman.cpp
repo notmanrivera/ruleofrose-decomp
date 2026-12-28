@@ -13,15 +13,15 @@
 extern "C" void sceneSetWindowFixedStep(MagScene *, int, int);
 extern "C" void sceneSetWindowPropStep(MagScene *, int, int);
 extern "C" void sceneSetWindowUseProp(MagScene *, int, int);
-extern "C" int func_00191BA8(S2dMes *, int, int, int);
-extern "C" int func_00191C64(S2dMes *, int, int, int);
-extern "C" int func_00191D20(S2dMes *, int, int);
-extern "C" int func_00191D74(S2dMes *, int, int);
-extern "C" int func_00191DC8(S2dMes *, int, int);
-extern "C" int func_00191E04(S2dMes *, int, int);
-extern "C" int func_00191E58(S2dMes *, int, int);
-extern "C" int func_00191ED0(S2dMes *, int);
-extern "C" int func_00191F98(S2dMes *, int);
+extern "C" int s2dMesSetOffset(S2dMes *, int, int, int);
+extern "C" int s2dMesSetPos(S2dMes *, int, int, int);
+extern "C" int s2dMesSetShown(S2dMes *, int, int);
+extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
+extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
+extern "C" int s2dMesFadeIn(S2dMes *, int, int);
+extern "C" int s2dMesFadeOut(S2dMes *, int, int);
+extern "C" int s2dMesResetColor(S2dMes *, int);
+extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" long long strtol(const char *, int, int);
 extern "C" int func_00183BB8(MsgWin *);
 extern "C" int msgWinRun(MsgWin *);
@@ -233,8 +233,8 @@ static inline void *uniqueObjects(GamMan *game) { return game->m_unq; }
 static inline void *getGamSnd(GamMan *game) { return game->m_snd; }
 static inline void msg6624_set(S2dMes *sub, int ch, int val)
 {
-    func_00191F98(sub, ch);
-    func_00191E04(sub, ch, val);
+    s2dMesClearFlag2(sub, ch);
+    s2dMesFadeIn(sub, ch, val);
 }
 extern char *D_002997D0[];
 
@@ -1811,17 +1811,17 @@ extern "C" void func_00185268(MsgWin *self, int arg1)
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *s = s2d;
         int n = self->m_unkCC;
-        func_00191F98(s, 0);
-        func_00191ED0(s, 0);
-        func_00191D20(s, 0, 1);
-        func_00191D74(s, 0, 1);
-        func_00191DC8(s, 0, (n <= 0) ? 0 : (n - 1));
+        s2dMesClearFlag2(s, 0);
+        s2dMesResetColor(s, 0);
+        s2dMesSetShown(s, 0, 1);
+        s2dMesSetAnimated(s, 0, 1);
+        s2dMesSetTrackNo(s, 0, (n <= 0) ? 0 : (n - 1));
     } else {
         self->m_unkC8 = 0;
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *s = s2d;
-        func_00191D20(s, 0, 0);
-        func_00191D74(s, 0, 0);
+        s2dMesSetShown(s, 0, 0);
+        s2dMesSetAnimated(s, 0, 0);
     }
 }
 
@@ -1830,8 +1830,8 @@ extern "C" void func_00185348(MsgWin *self)
     if (self->m_unkC8 == 1) {
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *sub = s2d;
-        func_00191BA8(sub, 0, self->m_x * 0x10, self->m_y * 0x10);
-        func_00191C64(sub, 0, self->m_unk38 * 0x10, self->m_unk3C * 0x10);
+        s2dMesSetOffset(sub, 0, self->m_x * 0x10, self->m_y * 0x10);
+        s2dMesSetPos(sub, 0, self->m_unk38 * 0x10, self->m_unk3C * 0x10);
     }
 }
 
@@ -1843,17 +1843,17 @@ extern "C" void func_001853CC(MsgWin *arg0, int arg1)
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *s = s2d;
         int n = self->m_unkD4;
-        func_00191F98(s, 2);
-        func_00191ED0(s, 2);
-        func_00191D20(s, 2, 1);
-        func_00191D74(s, 2, 1);
-        func_00191DC8(s, 2, (n <= 0) ? 0 : (n - 1));
+        s2dMesClearFlag2(s, 2);
+        s2dMesResetColor(s, 2);
+        s2dMesSetShown(s, 2, 1);
+        s2dMesSetAnimated(s, 2, 1);
+        s2dMesSetTrackNo(s, 2, (n <= 0) ? 0 : (n - 1));
     } else {
         self->m_unkD0 = 0;
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *s = s2d;
-        func_00191D20(s, 2, 0);
-        func_00191D74(s, 2, 0);
+        s2dMesSetShown(s, 2, 0);
+        s2dMesSetAnimated(s, 2, 0);
     }
 }
 
@@ -1863,14 +1863,14 @@ extern "C" void func_001854AC(MsgWin *self)
         if (self->m_unkC4 == 2) {
             S2dMes *s2d = messageSprites(&D_006FBD80);
             S2dMes *sub = s2d;
-            func_00191BA8(sub, 2, self->m_unk50 * 0x10, self->m_top * 0x10);
+            s2dMesSetOffset(sub, 2, self->m_unk50 * 0x10, self->m_top * 0x10);
             int x = (self->m_w >> 1) - 0xC;
-            func_00191C64(sub, 2, x * 0x10, 0xBA0);
+            s2dMesSetPos(sub, 2, x * 0x10, 0xBA0);
         } else {
             S2dMes *s2d = messageSprites(&D_006FBD80);
             S2dMes *sub = s2d;
-            func_00191BA8(sub, 2, self->m_x * 0x10, self->m_y * 0x10);
-            func_00191C64(sub, 2, self->m_unk38 * 0x10, self->m_unk3C * 0x10);
+            s2dMesSetOffset(sub, 2, self->m_x * 0x10, self->m_y * 0x10);
+            s2dMesSetPos(sub, 2, self->m_unk38 * 0x10, self->m_unk3C * 0x10);
         }
     }
 }
@@ -1885,16 +1885,16 @@ extern "C" void func_00185594(MsgWin *self, int arg1)
         S2dMes *s = messageSprites(&D_006FBD80);
         self->m_unkD8 = 1;
         int n = self->m_unkDC;
-        func_00191F98(s, 1);
-        func_00191ED0(s, 1);
-        func_00191D20(s, 1, 1);
-        func_00191D74(s, 1, 1);
-        func_00191DC8(s, 1, (n <= 0) ? 0 : (n - 1));
+        s2dMesClearFlag2(s, 1);
+        s2dMesResetColor(s, 1);
+        s2dMesSetShown(s, 1, 1);
+        s2dMesSetAnimated(s, 1, 1);
+        s2dMesSetTrackNo(s, 1, (n <= 0) ? 0 : (n - 1));
     } else {
         S2dMes *s = messageSprites(&D_006FBD80);
         self->m_unkD8 = 0;
-        func_00191D20(s, 1, 0);
-        func_00191D74(s, 1, 0);
+        s2dMesSetShown(s, 1, 0);
+        s2dMesSetAnimated(s, 1, 0);
     }
 }
 
@@ -1903,8 +1903,8 @@ extern "C" void func_00185670(MsgWin *self)
     if (self->m_unkD8 == 1) {
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *sub = s2d;
-        func_00191BA8(sub, 1, self->m_x * 0x10, self->m_y * 0x10);
-        func_00191C64(sub, 1, self->m_unk48 * 0x10, self->m_unk4C * 0x10);
+        s2dMesSetOffset(sub, 1, self->m_x * 0x10, self->m_y * 0x10);
+        s2dMesSetPos(sub, 1, self->m_unk48 * 0x10, self->m_unk4C * 0x10);
     }
 }
 
@@ -2512,9 +2512,9 @@ extern "C" int msgCmdFadeOut(MsgWin *self)
     sceneFadeOutWindow(&self->m_system->m_scene, self->m_no, v, 0, 0x80);
     S2dMes *s2d = messageSprites(&D_006FBD80);
     S2dMes *sub = s2d;
-    func_00191E58(sub, 0, v);
-    func_00191E58(sub, 2, v);
-    func_00191E58(sub, 1, v);
+    s2dMesFadeOut(sub, 0, v);
+    s2dMesFadeOut(sub, 2, v);
+    s2dMesFadeOut(sub, 1, v);
     return 0;
 }
 
@@ -2552,7 +2552,7 @@ extern "C" int msgCmdFadeBar(MsgWin *arg0)
         return 0;
     }
     S2dMes *s2d = messageSprites(&D_006FBD80);
-    func_00191E58(s2d, 3, v);
+    s2dMesFadeOut(s2d, 3, v);
     return 0;
 }
 
@@ -2731,14 +2731,14 @@ extern "C" int func_00186DF4(MsgWin *self, const char *arg1, int *arg2, int arg3
     func_00185268(self, 0);
     self->m_unkD0 = 0;
     S2dMes *s2d = messageSprites(&D_006FBD80);
-    func_00191BA8(s2d, 2, 0, 0);
-    func_00191C64(s2d, 2, 0xEC * 0x10, y * 0x10);
+    s2dMesSetOffset(s2d, 2, 0, 0);
+    s2dMesSetPos(s2d, 2, 0xEC * 0x10, y * 0x10);
     int n = v;
-    func_00191F98(s2d, 2);
-    func_00191ED0(s2d, 2);
-    func_00191D20(s2d, 2, 1);
-    func_00191D74(s2d, 2, 1);
-    func_00191DC8(s2d, 2, (n <= 0) ? 0 : (n - 1));
+    s2dMesClearFlag2(s2d, 2);
+    s2dMesResetColor(s2d, 2);
+    s2dMesSetShown(s2d, 2, 1);
+    s2dMesSetAnimated(s2d, 2, 1);
+    s2dMesSetTrackNo(s2d, 2, (n <= 0) ? 0 : (n - 1));
     return 0;
 }
 

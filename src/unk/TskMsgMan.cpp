@@ -90,9 +90,9 @@ extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" int func_001A06D4(MnuSub104 *, int);
 extern "C" void func_001CF95C(GamMan *);
 extern "C" void func_001F0F9C(unsigned int, float, float);
-extern "C" int func_00191F98(S2dMes *, int);
-extern "C" int func_00191F44(S2dMes *, int);
-extern "C" int func_00191E58(S2dMes *, int, int);
+extern "C" int s2dMesClearFlag2(S2dMes *, int);
+extern "C" int s2dMesSetFlag2(S2dMes *, int);
+extern "C" int s2dMesFadeOut(S2dMes *, int, int);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" int func_001D8B5C(ObjStat *, float *);
@@ -101,39 +101,39 @@ static inline void pause_v2(unsigned int no, MagSystem *sys)
 {
     sceneHideWindow(&sys->m_scene, no, 1);
     S2dMes *s = &sys->m_scene.m_s2dMes;
-    func_00191F44(s, 0);
-    func_00191F44(s, 2);
-    func_00191F44(s, 1);
-    func_00191F44(s, 3);
-    func_00191F44(s, 5);
-    func_00191F44(s, 4);
-    func_00191F44(s, 6);
-    func_00191F44(s, 7);
-    func_00191F44(s, 8);
-    func_00191F44(s, 9);
-    func_00191F44(s, 0xA);
-    func_00191F44(s, 0xB);
-    func_00191F44(s, 0xC);
-    func_00191F44(s, 0xD);
+    s2dMesSetFlag2(s, 0);
+    s2dMesSetFlag2(s, 2);
+    s2dMesSetFlag2(s, 1);
+    s2dMesSetFlag2(s, 3);
+    s2dMesSetFlag2(s, 5);
+    s2dMesSetFlag2(s, 4);
+    s2dMesSetFlag2(s, 6);
+    s2dMesSetFlag2(s, 7);
+    s2dMesSetFlag2(s, 8);
+    s2dMesSetFlag2(s, 9);
+    s2dMesSetFlag2(s, 0xA);
+    s2dMesSetFlag2(s, 0xB);
+    s2dMesSetFlag2(s, 0xC);
+    s2dMesSetFlag2(s, 0xD);
 }
 static inline void resume_v2(unsigned int no, MagSystem *sys)
 {
     sceneHideWindow(&sys->m_scene, no, 0);
     S2dMes *s = &sys->m_scene.m_s2dMes;
-    func_00191F98(s, 0);
-    func_00191F98(s, 2);
-    func_00191F98(s, 1);
-    func_00191F98(s, 3);
-    func_00191F98(s, 5);
-    func_00191F98(s, 4);
-    func_00191F98(s, 6);
-    func_00191F98(s, 7);
-    func_00191F98(s, 8);
-    func_00191F98(s, 9);
-    func_00191F98(s, 0xA);
-    func_00191F98(s, 0xB);
-    func_00191F98(s, 0xC);
-    func_00191F98(s, 0xD);
+    s2dMesClearFlag2(s, 0);
+    s2dMesClearFlag2(s, 2);
+    s2dMesClearFlag2(s, 1);
+    s2dMesClearFlag2(s, 3);
+    s2dMesClearFlag2(s, 5);
+    s2dMesClearFlag2(s, 4);
+    s2dMesClearFlag2(s, 6);
+    s2dMesClearFlag2(s, 7);
+    s2dMesClearFlag2(s, 8);
+    s2dMesClearFlag2(s, 9);
+    s2dMesClearFlag2(s, 0xA);
+    s2dMesClearFlag2(s, 0xB);
+    s2dMesClearFlag2(s, 0xC);
+    s2dMesClearFlag2(s, 0xD);
 }
 extern DogActor D_006FE6A0[];
 #ifdef TARGET_PC
@@ -777,10 +777,10 @@ extern "C" int func_001F37B8()
 }
 
 extern "C" int func_001C574C(GamMan *);
-extern "C" int func_00191D20(S2dMes *, int, int);
-extern "C" int func_00191D74(S2dMes *, int, int);
-extern "C" int func_00191DC8(S2dMes *, int, int);
-extern "C" int func_00191ED0(S2dMes *, int);
+extern "C" int s2dMesSetShown(S2dMes *, int, int);
+extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
+extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
+extern "C" int s2dMesResetColor(S2dMes *, int);
 static inline S2dMes *s2dMesOf(MagScene *s) { return &s->m_s2dMes; }
 extern "C" int func_001F3824(TskFrameFunc *arg0)
 {
@@ -821,11 +821,11 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
     case 3:
         if (arg0->m_cnt-- > 0) {
             S2dMes *mes = s2dMesOf(&D_006FBD80);
-            func_00191F98(mes, 2);
-            func_00191ED0(mes, 2);
-            func_00191D20(mes, 2, 1);
-            func_00191D74(mes, 2, 1);
-            func_00191DC8(mes, 2, 2);
+            s2dMesClearFlag2(mes, 2);
+            s2dMesResetColor(mes, 2);
+            s2dMesSetShown(mes, 2, 1);
+            s2dMesSetAnimated(mes, 2, 1);
+            s2dMesSetTrackNo(mes, 2, 2);
         }
         if (!D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2])) arg0->m_step = 4;
         break;
@@ -1082,7 +1082,7 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
     char *s = arg0->m_fileName;
     strncpy(s, arg1, 0x40);
     MagScene *scene = &D_006FBD80;
-    func_00191E58(&scene->m_s2dMes, 3, 0x1E);
+    s2dMesFadeOut(&scene->m_s2dMes, 3, 0x1E);
     arg0->m_step = 0x64;
     int *p = &D_007B2060->m_flags;
     *p |= 0x08000000;

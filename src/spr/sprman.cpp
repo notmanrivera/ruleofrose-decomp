@@ -13,7 +13,7 @@ static inline int fileSize(McdMan *self, int i)
     }
     return 0;
 }
-extern "C" int func_0018BB28(McdMan *self)
+extern "C" int mcdHasRoomForSave(McdMan *self)
 {
     int total = 0;
     for (int i = 0; i < self->m_dirCount; i++) {

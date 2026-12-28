@@ -1769,11 +1769,11 @@ loadEhonTextures__8MnuPBook = 0x00196EA4; // type:func
 // unk/mnuBase.cpp, S2dMan (class moved to unk/S2dMan.h; real C++ constructor, destructor and methods).
 // __6S2dMan: MnuRpk ctor on +0x18, m_active = 0, func_00192794, m_open = 0
 __6S2dMan = 0x0019226C; // type:func
-// _$_6S2dMan: func_001926A4, close() if open, ~MnuRpk, delete when (flags & 1)
+// _$_6S2dMan: s2dManStop, close() if open, ~MnuRpk, delete when (flags & 1)
 _$_6S2dMan = 0x001922A4; // type:func
 // open__6S2dManP7I3dDrawP8MagScene: stores the scene, sets up the rpk with its tex info, loads s2dman.rpk, m_open = 1; MagScene's init calls it
 open__6S2dManP7I3dDrawP8MagScene = 0x00192318; // type:func
-// close__6S2dMan: if open: releases the rpk (mnuRpkTerm), func_001926A4, m_open = 0; MagScene's term calls it
+// close__6S2dMan: if open: releases the rpk (mnuRpkTerm), s2dManStop, m_open = 0; MagScene's term calls it
 close__6S2dMan = 0x0019237C; // type:func
 // isOpen__6S2dMan: returns m_open
 isOpen__6S2dMan = 0x001923BC; // type:func
@@ -1787,7 +1787,7 @@ playMovieSized__6S2dManPCcii = 0x00192850; // type:func
 startMovie__6S2dMan = 0x001928D4; // type:func
 // closeMovie__6S2dMan: closes the movie (func_001816B0) and resumes the scene when that succeeds
 closeMovie__6S2dMan = 0x00192920; // type:func
-// unk/mnuBase.cpp, MnuBase (kept as an extern "C" function under the method's mangled name: a member declaration changes func_00191F98).
+// unk/mnuBase.cpp, MnuBase (kept as an extern "C" function under the method's mangled name: a member declaration changes s2dMesClearFlag2).
 // restoreCamera__7MnuBase: puts the scene's camera fov back to m_savedFov (+0x108, sceneSetFarClip) and pops GamMan's camera snapshot (func_001C621C); MnuPBook and MnuDiary call it before closing
 restoreCamera__7MnuBase = 0x00192F3C; // type:func
 // unk/001BE2CC.cpp, FntCanvas (clear stays an extern "C" function under its mangled name: as a fifth member in utl/fntcanvas.h it changes TskMtnMove::isMotionDone).
@@ -2532,3 +2532,44 @@ s2dBgStepLoad = 0x001912A0; // type:func
 s2dBgSetPictureName = 0x001913C4; // type:func
 s2dBgFadeIn = 0x0019143C; // type:func
 s2dBgFadeOut = 0x00191478; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): S2dMes, S2dMan: room names, icons, film.
+s2dMesOpen = 0x00191588; // type:func
+s2dMesClose = 0x001915F8; // type:func
+s2dMesIsOpen = 0x00191638; // type:func
+s2dMesLoad = 0x00191640; // type:func
+s2dMesStart = 0x001916C4; // type:func
+s2dMesStop = 0x001916F8; // type:func
+s2dMesStep = 0x00191718; // type:func
+s2dMesSetup = 0x00191844; // type:func
+s2dMesStepSprites = 0x001918A8; // type:func
+s2dMesStepIdle = 0x001918C8; // type:func
+s2dMesStepRoomName = 0x00191938; // type:func
+s2dMesSetOffset = 0x00191BA8; // type:func
+s2dMesSetOffset3 = 0x00191C00; // type:func
+s2dMesSetPos = 0x00191C64; // type:func
+s2dMesSetPos3 = 0x00191CBC; // type:func
+s2dMesSetShown = 0x00191D20; // type:func
+s2dMesSetAnimated = 0x00191D74; // type:func
+s2dMesSetTrackNo = 0x00191DC8; // type:func
+s2dMesFadeIn = 0x00191E04; // type:func
+s2dMesFadeOut = 0x00191E58; // type:func
+s2dMesResetColor = 0x00191ED0; // type:func
+s2dMesSetFlag2 = 0x00191F44; // type:func
+s2dMesClearFlag2 = 0x00191F98; // type:func
+s2dMesSaveIcon = 0x00191FF0; // type:func
+s2dMesRestoreIcon = 0x001920C4; // type:func
+s2dManStep = 0x00192408; // type:func
+s2dManDrawFilm = 0x0019241C; // type:func
+s2dManDrawSprites = 0x001924E0; // type:func
+s2dManOpenStage = 0x001925F0; // type:func
+s2dManStart = 0x00192670; // type:func
+s2dManStop = 0x001926A4; // type:func
+s2dManStepStates = 0x001926C0; // type:func
+s2dManSetup = 0x0019279C; // type:func
+s2dManStepSprites = 0x001927EC; // type:func
+s2dManStepIdle = 0x0019280C; // type:func
+s2dManSetOffset = 0x00192978; // type:func
+s2dManSetPos = 0x001929CC; // type:func
+s2dManSetShown = 0x00192A20; // type:func
+s2dManSetAnimated = 0x00192A70; // type:func
+mcdHasRoomForSave = 0x0018BB28; // type:func

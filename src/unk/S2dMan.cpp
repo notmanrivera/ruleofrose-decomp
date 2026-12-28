@@ -24,12 +24,12 @@ extern "C" void scenePopMode(MagScene *);
 extern "C" void scenePushMode8(MagScene *);
 extern "C" int func_00192794(S2dMan *);
 extern "C" int mnuRpkInit(MnuRpk *, int);
-extern "C" int func_0019280C(S2dMan *);
-extern "C" int func_001927EC(S2dMan *);
-extern "C" void func_0019279C(S2dMan *);
-extern "C" int func_001926C0(S2dMan *);
-extern "C" int func_001926A4(S2dMan *);
-extern "C" int func_00192670(S2dMan *);
+extern "C" int s2dManStepIdle(S2dMan *);
+extern "C" int s2dManStepSprites(S2dMan *);
+extern "C" void s2dManSetup(S2dMan *);
+extern "C" int s2dManStepStates(S2dMan *);
+extern "C" int s2dManStop(S2dMan *);
+extern "C" int s2dManStart(S2dMan *);
 extern "C" void func_001812A8(RxMpegPlayer *, int);
 extern "C" void func_00181150(RxMpegPlayer *);
 extern "C" int func_00181644(RxMpegPlayer *);
@@ -97,7 +97,7 @@ S2dMan::S2dMan()
 
 S2dMan::~S2dMan()
 {
-    func_001926A4(this);
+    s2dManStop(this);
     if (m_open == 1) {
         close();
     }
@@ -108,7 +108,7 @@ void S2dMan::open(I3dDraw *theDraw, MagScene *theScene)
     m_scene = theScene;
     mnuRpkInit(&m_rpk, 2);
     m_rpk.m_loader.m_texInfo = &theScene->m_tex_info;
-    func_00192670(this);
+    s2dManStart(this);
     loadRpk();
     m_open = 1;
 }
@@ -117,7 +117,7 @@ void S2dMan::close()
 {
     if (m_open != 0) {
         mnuRpkTerm(&m_rpk);
-        func_001926A4(this);
+        s2dManStop(this);
         m_open = 0;
     }
 }
@@ -136,18 +136,18 @@ void S2dMan::loadRpk()
     } while (sprTexStep(loader) == 0);
 }
 
-extern "C" int func_00192408(S2dMan *arg0)
+extern "C" int s2dManStep(S2dMan *arg0)
 {
-    return func_001926C0(arg0);
+    return s2dManStepStates(arg0);
 }
 
-extern "C" void func_0019241C(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
+extern "C" void s2dManDrawFilm(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
 {
     I3dRenderStage *temp_v0;
     RxMpegPlayer *p = &D_007B40C0;
 
     if (p->m_unk04 == 1) {
-        temp_v0 = func_001925F0(arg0, arg1, 890.0f);
+        temp_v0 = s2dManOpenStage(arg0, arg1, 890.0f);
         if (temp_v0 != 0) {
             func_00223240(temp_v0, arg2);
             func_00223260(temp_v0, arg3);
@@ -160,14 +160,14 @@ extern "C" void func_0019241C(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, 
 extern "C" void func_001924D8(void) {
 }
 
-extern "C" void func_001924E0(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
+extern "C" void s2dManDrawSprites(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
 {
     MnuRpk *rpk;
     I3dRenderStage *temp_s0;
     I3dRenderStage *temp_s1;
 
-    temp_s1 = func_001925F0(arg0, arg1, 900.0f);
-    temp_s0 = func_001925F0(arg0, arg1, 1000.0f);
+    temp_s1 = s2dManOpenStage(arg0, arg1, 900.0f);
+    temp_s0 = s2dManOpenStage(arg0, arg1, 1000.0f);
     if ((temp_s1 != 0) && (temp_s0 != 0)) {
         func_00223240(temp_s1, arg2);
         func_00223260(temp_s1, arg3);
@@ -182,7 +182,7 @@ extern "C" void func_001924E0(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, 
     }
 }
 
-extern "C" I3dRenderStage *func_001925F0(S2dMan *arg0, I3dDraw *arg1, float fparg0)
+extern "C" I3dRenderStage *s2dManOpenStage(S2dMan *arg0, I3dDraw *arg1, float fparg0)
 {
     MagScene *scene;
     I3dRenderStage *temp_s2;
@@ -194,7 +194,7 @@ extern "C" I3dRenderStage *func_001925F0(S2dMan *arg0, I3dDraw *arg1, float fpar
     return temp_s2;
 }
 
-extern "C" int func_00192670(S2dMan *arg0)
+extern "C" int s2dManStart(S2dMan *arg0)
 {
     if (arg0->m_active == 1) {
         return -1;
@@ -207,7 +207,7 @@ extern "C" int func_00192670(S2dMan *arg0)
     return 0;
 }
 
-extern "C" int func_001926A4(S2dMan *arg0)
+extern "C" int s2dManStop(S2dMan *arg0)
 {
     if (arg0->m_active == 0) {
         return -1;
@@ -216,7 +216,7 @@ extern "C" int func_001926A4(S2dMan *arg0)
     return 0;
 }
 
-extern "C" int func_001926C0(S2dMan *arg0)
+extern "C" int s2dManStepStates(S2dMan *arg0)
 {
     int temp_v0;
     int var_s1 = 0;
@@ -231,11 +231,11 @@ extern "C" int func_001926C0(S2dMan *arg0)
         arg0->m_state = 3U;
     case 3:
         arg0->m_state = 4U;
-        func_0019279C(arg0);
+        s2dManSetup(arg0);
         break;
     case 4:
         if (arg0->m_unk0C == 0) {
-            temp_v0 = func_0019280C(arg0);
+            temp_v0 = s2dManStepIdle(arg0);
             switch (temp_v0) {
             case 0:
                 break;
@@ -244,7 +244,7 @@ extern "C" int func_001926C0(S2dMan *arg0)
                 break;
             }
         }
-        func_001927EC(arg0);
+        s2dManStepSprites(arg0);
         break;
     case 6:
         arg0->m_state = 7U;
@@ -266,7 +266,7 @@ extern "C" int func_00192794(S2dMan *)
     return 0;
 }
 
-extern "C" void func_0019279C(S2dMan *arg0)
+extern "C" void s2dManSetup(S2dMan *arg0)
 {
     MnuRpk *rpk = &arg0->m_rpk;
     arg0->m_system = MagSystem::m_current_system;
@@ -275,13 +275,13 @@ extern "C" void func_0019279C(S2dMan *arg0)
     rpk->m_active = 1;
 }
 
-extern "C" int func_001927EC(S2dMan *arg0)
+extern "C" int s2dManStepSprites(S2dMan *arg0)
 {
     mnuRpkStep(&arg0->m_rpk);
     return 0;
 }
 
-extern "C" int func_0019280C(S2dMan *arg0)
+extern "C" int s2dManStepIdle(S2dMan *arg0)
 {
     int v = arg0->m_unk10;
 
@@ -339,7 +339,7 @@ int S2dMan::closeMovie()
     return temp_v0;
 }
 
-extern "C" int func_00192978(S2dMan *arg0, int arg1, int arg2, int arg3)
+extern "C" int s2dManSetOffset(S2dMan *arg0, int arg1, int arg2, int arg3)
 {
     MnuRpk *sub;
     int idx;
@@ -354,7 +354,7 @@ extern "C" int func_00192978(S2dMan *arg0, int arg1, int arg2, int arg3)
     return 1;
 }
 
-extern "C" int func_001929CC(S2dMan *arg0, int arg1, int arg2, int arg3)
+extern "C" int s2dManSetPos(S2dMan *arg0, int arg1, int arg2, int arg3)
 {
     MnuRpk *sub;
     int idx;
@@ -369,7 +369,7 @@ extern "C" int func_001929CC(S2dMan *arg0, int arg1, int arg2, int arg3)
     return 1;
 }
 
-extern "C" int func_00192A20(S2dMan *arg0, int arg1, int arg2)
+extern "C" int s2dManSetShown(S2dMan *arg0, int arg1, int arg2)
 {
     int flag;
 
@@ -381,7 +381,7 @@ extern "C" int func_00192A20(S2dMan *arg0, int arg1, int arg2)
     return 1;
 }
 
-extern "C" int func_00192A70(S2dMan *arg0, int arg1, int arg2)
+extern "C" int s2dManSetAnimated(S2dMan *arg0, int arg1, int arg2)
 {
     int flag;
 

@@ -913,7 +913,7 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         func_00177830((EffMan *)m_eff_man, theDraw);
     }
 
-    func_0019241C((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
+    s2dManDrawFilm((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
     pStage = func_0021F7E0(theDraw, 900.0f);
     if (!pStage) {
         ror_assert(D_002EDFD0, 0x9E2, "pRenderStage");
@@ -924,5 +924,5 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         m_life_man.render(pStage, 0x8000);
     }
     sceneDrawFocus(this, theDraw, theFrame);
-    func_001924E0((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
+    s2dManDrawSprites((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
 }
