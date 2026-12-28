@@ -418,7 +418,7 @@ int MagScene::init(I3dDraw *theDraw)
     s2dMesOpen(s4, &m_tex_info);
     s4->m_mask = 7;
     m_life_man.add(s4, 0x800A);
-    func_00176AFC((EffMan *)m_eff_man, theDraw, this);
+    effManInit((EffMan *)m_eff_man, theDraw, this);
     ((S2dMan *)m_s2d_man)->open(theDraw, this);
     BedSubMode *sub = &m_sub_mode;
     sub->m_step = -1;
@@ -434,7 +434,7 @@ void func_00131F6C(void) {
 
 extern "C" void sceneTerm(MagScene *self)
 {
-    func_00176C50((EffMan *)self->m_eff_man);
+    effManTerm((EffMan *)self->m_eff_man);
     ((S2dMan *)self->m_s2d_man)->close();
     if (self->m_fnt_data) {
         D_006E9800.free(self->m_fnt_data);
@@ -640,7 +640,7 @@ extern "C" void sceneUpdateMode8(MagScene *self, BedPad *, BedPad *)
 #include "bed/bedpad.h"
 extern "C" int s2dManStep(S2dMan *);
 extern "C" void sceneStepFog(MagScene *);
-extern "C" void func_0017772C(EffMan *);
+extern "C" void effManExec(EffMan *);
 extern "C" void sceneUpdateCamera(MagScene *);
 extern "C" void sceneTurnTenkyu(MagScene *);
 extern "C" void sceneStepFocus(MagScene *);
@@ -686,7 +686,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         sceneUpdateMode8(this, thePad0, thePad1);
     } else if (mode == 0) {
         sceneStepFog(this);
-        func_0017772C((EffMan *)m_eff_man);
+        effManExec((EffMan *)m_eff_man);
         m_life_man.live(2);
         m_pc.live();
         sceneLiveBwn(this);
@@ -723,7 +723,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         m_life_man.live(1);
     } else if (mode == 1) {
         sceneStepFog(this);
-        func_0017772C((EffMan *)m_eff_man);
+        effManExec((EffMan *)m_eff_man);
         m_life_man.live(1);
 #line 1102
         ASSERT_S(m_pMenuBase == __null, "m_pMenuBase == __null");
@@ -865,7 +865,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         }
     } else if (mode == 5) {
         sceneStepFog(this);
-        func_0017772C((EffMan *)m_eff_man);
+        effManExec((EffMan *)m_eff_man);
         m_life_man.live(1);
         sceneTurnTenkyu(this);
         sceneStepFocus(this);

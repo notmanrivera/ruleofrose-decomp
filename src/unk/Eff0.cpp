@@ -1341,7 +1341,7 @@ extern "C" int func_0016D8E8(int arg0, int arg1)
     if (D_00298E10 == -1) {
         param.m_kind = 5;
         param.m_unk08 = 0;
-        D_00298E10 = func_00176CC8((EffMan *)D_00298E08->m_eff_man, (Eff0Arg *)&param);
+        D_00298E10 = effSpawn((EffMan *)D_00298E08->m_eff_man, (Eff0Arg *)&param);
         if (D_00298E10 == -1) {
             return 0;
         }
@@ -1781,7 +1781,7 @@ extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
             }
         } else {
             if (!m->isAlive()) {
-                func_0017756C((EffMan *)D_00298E08->m_eff_man, arg0->m_unk50[idx]);
+                effManRemove((EffMan *)D_00298E08->m_eff_man, arg0->m_unk50[idx]);
                 arg0->m_unk50[idx] = -1;
             }
         }
@@ -1803,7 +1803,7 @@ struct EffBreath1Param {
     unsigned char m_pad40[0x40];        // +0x40
 };
 
-static inline int breathSpawn(MagScene *s, Eff0Arg *a) { return func_00176CC8(s->getEffMan(), a); }
+static inline int breathSpawn(MagScene *s, Eff0Arg *a) { return effSpawn(s->getEffMan(), a); }
 extern "C" void func_0016E92C(EffBreath1Space *arg0, int arg1)
 {
     EffBreath1Param param;

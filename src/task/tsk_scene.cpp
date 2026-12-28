@@ -302,7 +302,7 @@ void ScenePlay::term()
     }
     self->m_unk30 = 0;
     if (self->m_camera_eff_id != -1) {
-        func_0017756C((EffMan *)(getEffMan(&D_006FBD80)), self->m_camera_eff_id);
+        effManRemove((EffMan *)(getEffMan(&D_006FBD80)), self->m_camera_eff_id);
         self->m_camera_eff_id = -1;
     }
     func_001F6DFC(&self->m_displayMessage, -1, 0);
@@ -360,7 +360,7 @@ extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
         param.m_unk10 = self->m_unk44;
         param.m_kind = 0xD;
         param.m_unk08 = 0;
-        self->m_camera_eff_id = func_00176CC8((EffMan *)(MagSystem::m_current_system->m_scene.m_eff_man), (Eff0Arg *)&param);
+        self->m_camera_eff_id = effSpawn((EffMan *)(MagSystem::m_current_system->m_scene.m_eff_man), (Eff0Arg *)&param);
     }
 }
 
@@ -583,7 +583,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
         param.m_unk08 = 0;
         param.m_kind = 0xD;
         param.m_unk10 = pack.getFileTop(1);
-        play->m_camera_eff_id = func_00176CC8((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
+        play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
         if (pack.getNumFile() >= 3) {
             void *focus = pack.getFileTop(2);
             int size = pack.getFileSize(2);
@@ -615,7 +615,7 @@ extern "C" void func_001F8CEC(const char *theName)
     param.m_kind = 0xD;
     param.m_unk08 = 0;
     param.m_unk10 = pack.getFileTop(1);
-    play->m_camera_eff_id = func_00176CC8((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
+    play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
     func_001F836C(play, theName);
     func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
     func_001FCAAC(&chunk, 2);

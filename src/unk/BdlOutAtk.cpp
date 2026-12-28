@@ -310,7 +310,7 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
     param.m_unk1C = 0.0f;
     param.m_unk24 = 0.0f;
     param.m_unk08 = 0;
-    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
+    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, self->m_id, 0x40);
     func_001D10D0(&D_007812C0, self->m_id, 0x10000000);

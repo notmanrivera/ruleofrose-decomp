@@ -114,7 +114,7 @@ extern "C" void func_00176430(EffLight3 *, int);
 extern "C" int func_001764FC(EffLight3 *, int);
 extern "C" void func_0017653C(EffLight3 *);
 int effRand();                        // unk/Eff0.cpp
-extern "C" int func_00176CC8(EffMan *, Eff0Arg *);
+extern "C" int effSpawn(EffMan *, Eff0Arg *);
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" float powf(float, float);
 extern const EffVec4A8 D_002F2760;
@@ -215,7 +215,7 @@ extern "C" void func_001730D4(EffFoot1 *self, void *actor)
                 param.m_pos[0] = chk.m_pts[i][0];
                 param.m_pos[1] = chk.m_pts[i][1];
                 param.m_pos[2] = chk.m_pts[i][2];
-                func_00176CC8((EffMan *)(D_00298E08->m_eff_man), (Eff0Arg *)&param);
+                effSpawn((EffMan *)(D_00298E08->m_eff_man), (Eff0Arg *)&param);
             }
         }
     }
@@ -426,7 +426,7 @@ extern "C" void func_00173948(void *, DogActor *actor, const char *name, EffFoot
     param.m_unk20 = actor->m_rot.m_y;
     param.m_unk24 = state->m_unk08;
     param.m_delay = 0;
-    func_00176CC8((EffMan *)D_00298E08->m_eff_man, &param);
+    effSpawn((EffMan *)D_00298E08->m_eff_man, &param);
     --state->m_unk04;
 }
 

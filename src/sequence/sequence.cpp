@@ -666,7 +666,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
         param.m_delay = 0;
         param.u.m_26.m_actor = func_001CBDB8(&D_007812C0, ((int *)arg2)[0]);
         param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)arg2 + 1);
-        func_001CBA0C(&D_007812C0, (void *)arg1, func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
+        func_001CBA0C(&D_007812C0, (void *)arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
         break;
     case 0x62:
     {
@@ -688,7 +688,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
         if (func_0020DEA8(arg0, &param.m_kind, &flag) >= 0) {
             param.m_delay = 0;
             *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)arg2;
-            int effId = func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
+            int effId = effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
             if (flag != 0) {
                 func_001CBA0C(&D_007812C0, (void *)arg1, effId);
             }

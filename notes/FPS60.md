@@ -41,7 +41,7 @@ The full picture comes 1/60 s later than today.
    moves the whole room: do it first.
 3. Effects: 42 classes with their own fields. At first drawn where they are,
    with the half camera; later `m_pos` half way around the `render` call in
-   `func_00177830`, class by class.
+   `effManRender`, class by class.
 4. Cuts: no mean across a camera cut, nor for a model that is new, was hidden
    or was put elsewhere. Limits on distance and angle per step; the values are
    a guess to be tuned.

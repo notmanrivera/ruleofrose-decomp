@@ -387,7 +387,7 @@ read from the draft; the names in brackets are ours **[I]**:
 
 | Mode | Runs | Leaves to |
 |---|---|---|
-| 0 (start-up) | effects (`func_0017772C`), lives with mask 2, the player (`m_pc.live()`), actors, camera and listener transform | 1, as soon as the player has an actor |
+| 0 (start-up) | effects (`effManExec`), lives with mask 2, the player (`m_pc.live()`), actors, camera and listener transform | 1, as soon as the player has an actor |
 | 1 (normal play) | effects, lives with mask 1, Start or Select open a menu (`sceneRequestMenu` with 0x10000 or 0x10001, lines 779 and 785), L2 or R2, the player's pad (`m_pc.vfunc16(pad0)`), the player, the dog's pad (`MagLifeBwnCtrl__vfunc_09(pad1)`), actors, transform | 6 |
 | 2 (message windows) | closes each of the 4 windows when its text is done or on Cross, lives with mask 1 | 1, when no window is left |
 | 3, 4 (opening a menu) | lives with mask 1; 4 also the player and actors | 7 (from 3), 1 (from 4) |
@@ -408,7 +408,7 @@ flowchart TD
     Update["MagSystem::update<br/>mag/magsystem.cpp:912"] --> Pads["BedPad::update x2"]
     Update --> Movie["RxMpegPlayer field<br/>snd/rxmpeg"]
     Update --> SceneUpd["MagScene::update<br/>scene update, by sub-mode"]
-    SceneUpd --> EffExec["EffMan exec<br/>func_0017772C"]
+    SceneUpd --> EffExec["EffMan exec<br/>effManExec"]
     SceneUpd --> LifeLive["MagLifeManager::live(mask)"]
     SceneUpd --> PC["MagLifePC::live"]
     SceneUpd --> Actors["sceneUpdateActors<br/>DogActor::updateMotion x128"]
@@ -416,12 +416,12 @@ flowchart TD
     Update --> Draw["beginDraw, i3d"]
     Draw --> SceneDraw["MagScene::render<br/>scene render, asm"]
     SceneDraw --> LifeRender["MagLifeManager::render"]
-    SceneDraw --> EffRender["EffMan render<br/>func_00177830"]
+    SceneDraw --> EffRender["EffMan render<br/>effManRender"]
     SceneDraw --> End["endFrame, waitVSync, sendPacket"]
 ```
 
 The render step is still assembly; which lives and effects it draws is
-[I] from the callers of `MagLifeManager::render` and `func_00177830`.
+[I] from the callers of `MagLifeManager::render` and `effManRender`.
 
 ## 6. Lives: the MagLife objects
 
@@ -643,31 +643,31 @@ assembly). `EffMan` lives inside the scene (`MagScene + 0x837E0`).
 
 `EffMan` **[M]** unless noted:
 
-- `func_00176AFC` init (`EffMan.cpp:126`): remembers the scene, clears
-  the 0x110 effect pointers and calls `func_0017820C` for kinds 1, 2, 3,
+- `effManInit` init (`EffMan.cpp:126`): remembers the scene, clears
+  the 0x110 effect pointers and calls `effManLoadRes` for kinds 1, 2, 3,
   4, 0x32, 0x1F, 0x26, 0x27 and 0x1A (that this preloads those kinds is
   [I]). The effect data come from `data/eff/eff.bin` (line 500).
-- `func_00176CC8` create an effect (assembly, line 173), called by
+- `effSpawn` create an effect (assembly, line 173), called by
   cutscenes (`src/task/tsk_scene.cpp:263`), `GamMan`
   (`src/game/gamman.cpp:3712`), the player (`src/mag/maglifepc2.cpp:491`)
   and by effects that spawn others (`src/unk/EffWater1.cpp:639`,
   `src/unk/EffFire1.cpp:519`).
-- `func_0017772C` exec (line 238): first the 16 persistent slots
+- `effManExec` exec (line 238): first the 16 persistent slots
   0x100-0x10F, then, if any are active, the 256 regular slots 0-0xFF; each
   effect's slot 4 runs and an effect that returns 0 is deleted. Called
   from the scene update.
-- `func_00177830` render (line 264): sets up two draw stages, calls slot
-  12 on every effect, sorts them by depth (`func_001779B8`, line 288), then
+- `effManRender` render (line 264): sets up two draw stages, calls slot
+  12 on every effect, sorts them by depth (`effManSort`, line 288), then
   calls slot 6 on each in that order.
 
 ```mermaid
 flowchart TD
-    Init["EffMan init func_00176AFC<br/>preload kinds, data/eff/eff.bin"] --> Pool
-    Create["func_00176CC8 create<br/>from tsk_scene, maglifepc2"] --> Pool["EffMan<br/>0x100 effects + 16 persistent"]
-    SceneUpd["MagScene update"] --> Exec["func_0017772C<br/>Eff0 slot 4 exec"]
+    Init["EffMan init effManInit<br/>preload kinds, data/eff/eff.bin"] --> Pool
+    Create["effSpawn create<br/>from tsk_scene, maglifepc2"] --> Pool["EffMan<br/>0x100 effects + 16 persistent"]
+    SceneUpd["MagScene update"] --> Exec["effManExec<br/>Eff0 slot 4 exec"]
     Exec -->|"returns 0"| Del["delete, slot 1"]
     Exec --> Pool
-    SceneDraw["MagScene render"] --> Rend["func_00177830"]
+    SceneDraw["MagScene render"] --> Rend["effManRender"]
     Rend --> Z["slot 12 updateZDepth, sort"]
     Z --> Draw["slot 6 render"]
     Draw --> I3D["i3d packets"]

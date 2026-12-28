@@ -477,7 +477,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     param.m_rot[1] = 0.0f;
     param.m_kind = 3;
     param.m_unk08 = 0;
-    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
+    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     func_0016913C(self);
     self->m_owner->m_unk0C = 0;
     func_001D1410(&D_007812C0, self->m_id, 0x40);

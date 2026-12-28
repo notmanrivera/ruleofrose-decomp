@@ -1747,7 +1747,7 @@ applyAmbient__9EffLight3f = 0x001765E8; // type:func
 // unk/EffMan.cpp, EffMan (now real C++ constructor, destructor and methods).
 // __6EffMan: constructs the FileReader at +0x129C, clears scene, counters, pointer/sort tables and the 16 resource entries
 __6EffMan = 0x00176A3C; // type:func
-// _$_6EffMan: func_00176C50, FileReader dtor, __builtin_delete when (flags & 1)
+// _$_6EffMan: effManTerm, FileReader dtor, __builtin_delete when (flags & 1)
 _$_6EffMan = 0x00176AA0; // type:func
 // pushQueue__6EffMani: m_queue[m_queueCount++] = idx
 pushQueue__6EffMani = 0x00177E04; // type:func
@@ -2573,3 +2573,24 @@ s2dManSetPos = 0x001929CC; // type:func
 s2dManSetShown = 0x00192A20; // type:func
 s2dManSetAnimated = 0x00192A70; // type:func
 mcdHasRoomForSave = 0x0018BB28; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): EffMan: start, step, sort and load of the effects.
+effManInit = 0x00176AFC; // type:func
+effManTerm = 0x00176C50; // type:func
+effSpawn = 0x00176CC8; // type:func
+effManAdd = 0x001774E0; // type:func
+effManRemove = 0x0017756C; // type:func
+effManRemoveAll = 0x0017762C; // type:func
+effManFindFree = 0x001776C4; // type:func
+effManExec = 0x0017772C; // type:func
+effManRender = 0x00177830; // type:func
+effManSort = 0x001779B8; // type:func
+effManPackSortList = 0x00177A8C; // type:func
+effManSortInsert = 0x00177C00; // type:func
+effManOpenStage = 0x00177D20; // type:func
+effManMoveToDying = 0x00177EF8; // type:func
+effMakeResName = 0x00177F54; // type:func
+effManReadHeader = 0x001780C0; // type:func
+effManLoadRes = 0x0017820C; // type:func
+effManReadRes = 0x001782CC; // type:func
+effManFreeRes = 0x001787B0; // type:func
+effManFreeAllRes = 0x00178894; // type:func

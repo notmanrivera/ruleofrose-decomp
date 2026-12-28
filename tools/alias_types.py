@@ -8,8 +8,8 @@ writing them ($a0-$a3 integers or pointers, $f12-$f15 floats) and whether it
 sets $v0 / $f0 before returning. For every such alias in matched code this
 writes build/alias_types.md:
 
-    func_00177D20   unk/EffMan.cpp:74   X_func_00177D20(EffMan *, int, float)
-        also: unk/EffMan.cpp:360 int func_00177D20(EffMan *arg0, int arg1)
+    effManOpenStage   unk/EffMan.cpp:74   X_func_00177D20(EffMan *, int, float)
+        also: unk/EffMan.cpp:360 int effManOpenStage(EffMan *arg0, int arg1)
         code reads: $a0 $a1 $f12 ; returns $v0
 
 A task per file for a worker: make the one declaration agree with the code

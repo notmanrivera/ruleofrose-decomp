@@ -603,7 +603,7 @@ extern "C" int func_001F2EC4(TskFrameFunc *arg0)
 }
 
 extern "C" void func_001E7544(GamTaskMan *, int);
-extern "C" void func_0017762C(EffMan *);
+extern "C" void effManRemoveAll(EffMan *);
 extern "C" void func_001CB638(GamMan *);
 extern "C" void sceneSetFocusMode(MagScene *, int);
 extern "C" void func_001F438C(TskMovie *, const char *);
@@ -660,7 +660,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
     case 102:
         if (arg0->m_cnt-- <= 0) {
             func_001E7544(&D_007A3D80, 1);
-            func_0017762C(D_006FBD80.getEffMan());
+            effManRemoveAll(D_006FBD80.getEffMan());
             func_001CB638(&D_007812C0);
             arg0->m_cnt = 0;
             arg0->m_step = 103;

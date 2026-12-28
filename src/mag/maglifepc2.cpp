@@ -489,7 +489,7 @@ extern "C" void pcStartReload(MagLifePC *self)
         param.m_rot[1] = actor->m_rot.m_y;
         param.m_rot[2] = actor->m_rot.m_z;
         param.m_num = self->m_shellNum;
-        func_00176CC8((EffMan *)self->m_scene->m_eff_man, (Eff0Arg *)&param);
+        effSpawn((EffMan *)self->m_scene->m_eff_man, (Eff0Arg *)&param);
     }
     self->m_shellNum = 0;
     int id = func_0011CE50(self);

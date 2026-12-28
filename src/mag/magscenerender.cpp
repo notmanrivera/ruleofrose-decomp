@@ -910,7 +910,7 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         } else {
             sceneDrawShadows(this, theDraw, (int)theDb, theFrame);
         }
-        func_00177830((EffMan *)m_eff_man, theDraw);
+        effManRender((EffMan *)m_eff_man, theDraw);
     }
 
     s2dManDrawFilm((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);

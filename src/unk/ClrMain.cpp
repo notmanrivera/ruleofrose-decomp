@@ -998,7 +998,7 @@ extern "C" void func_0014F72C(ClrOutMove *self)
     param0.m_f2C = 1.0f;
     param0.m_f30 = 1.0f;
     param0.m_i34 = 8;
-    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param0);
+    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param0);
 
     param1.m_kind = 0xC;
     param1.m_unk08 = 0x14;
@@ -1011,7 +1011,7 @@ extern "C" void func_0014F72C(ClrOutMove *self)
     param1.m_col[2] = 1.0f;
     param1.m_col[3] = 0.5f;
     param1.m_dur = 0x64;
-    func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param1);
+    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param1);
 
     func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 1, 25.0f);
 }
@@ -1326,7 +1326,7 @@ extern "C" void func_00150290(ClrOutAtk *self)
         param0.m_f30 = 1.0f;
         param0.m_i34 = 8;
         if (D_00298DD0 == 0 || D_00298DD0 == 4) {
-            func_00176CC8(scene->getEffMan(), (Eff0Arg *)&param0);
+            effSpawn(scene->getEffMan(), (Eff0Arg *)&param0);
         }
     }
 
@@ -1352,7 +1352,7 @@ extern "C" void func_00150290(ClrOutAtk *self)
             param1.m_col[3] = 0.5f;
             param1.m_unk1C = 100.0f;
             param1.m_dur = 0xC8;
-            func_00176CC8((&D_006FBD80)->getEffMan(), (Eff0Arg *)&param1);
+            effSpawn((&D_006FBD80)->getEffMan(), (Eff0Arg *)&param1);
             func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f);
         }
     }

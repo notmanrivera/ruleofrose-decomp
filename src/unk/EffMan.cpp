@@ -35,16 +35,16 @@ inline void *operator new(unsigned int, void *p) { return p; }   // as mag/maglo
 
 extern "C" void func_0016AC84();   // unk/Eff0.cpp
 extern "C" void func_0016ADD8();
-extern "C" int func_001774E0(EffMan *, Eff0 *);
-extern "C" int func_001776C4(EffMan *);
-extern "C" int func_001779B8(EffMan *);
-extern "C" int func_00177A8C(EffMan *);
-extern "C" void func_00177C00(EffMan *, int);
-extern "C" void func_00177EF8(EffMan *, int);
-extern "C" void func_00177F54(int, char *, const char *);
-extern "C" void func_001780C0(EffMan *);
-extern "C" int func_0017820C(EffMan *, int, const char *, void *);
-extern "C" int func_001782CC(EffMan *, EffLoadInfo *);
+extern "C" int effManAdd(EffMan *, Eff0 *);
+extern "C" int effManFindFree(EffMan *);
+extern "C" int effManSort(EffMan *);
+extern "C" int effManPackSortList(EffMan *);
+extern "C" void effManSortInsert(EffMan *, int);
+extern "C" void effManMoveToDying(EffMan *, int);
+extern "C" void effMakeResName(int, char *, const char *);
+extern "C" void effManReadHeader(EffMan *);
+extern "C" int effManLoadRes(EffMan *, int, const char *, void *);
+extern "C" int effManReadRes(EffMan *, EffLoadInfo *);
 
 
 extern int D_00298E0C;
@@ -67,10 +67,10 @@ EffMan::EffMan()
 
 EffMan::~EffMan()
 {
-    func_00176C50(this);
+    effManTerm(this);
 }
 
-extern "C" int func_00176AFC(EffMan *self, I3dDraw *theDraw, MagScene *theScene)
+extern "C" int effManInit(EffMan *self, I3dDraw *theDraw, MagScene *theScene)
 {
     self->m_scene = theScene;
     self->m_nextIdx = 0;
@@ -85,25 +85,25 @@ extern "C" int func_00176AFC(EffMan *self, I3dDraw *theDraw, MagScene *theScene)
     D_00298E08 = (MagScene *)self->m_scene;
     D_00298E0C = (int)theDraw;
     func_0016AC84();
-    func_001780C0(self);
-    func_0017820C(self, 1, 0, (void *)1);
-    func_0017820C(self, 2, 0, (void *)1);
-    func_0017820C(self, 3, 0, (void *)1);
-    func_0017820C(self, 4, 0, (void *)1);
-    func_0017820C(self, 0x32, 0, (void *)1);
-    func_0017820C(self, 0x1F, 0, (void *)1);
-    func_0017820C(self, 0x26, 0, (void *)1);
-    func_0017820C(self, 0x27, 0, (void *)1);
-    func_0017820C(self, 0x1A, 0, (void *)1);
+    effManReadHeader(self);
+    effManLoadRes(self, 1, 0, (void *)1);
+    effManLoadRes(self, 2, 0, (void *)1);
+    effManLoadRes(self, 3, 0, (void *)1);
+    effManLoadRes(self, 4, 0, (void *)1);
+    effManLoadRes(self, 0x32, 0, (void *)1);
+    effManLoadRes(self, 0x1F, 0, (void *)1);
+    effManLoadRes(self, 0x26, 0, (void *)1);
+    effManLoadRes(self, 0x27, 0, (void *)1);
+    effManLoadRes(self, 0x1A, 0, (void *)1);
     return 1;
 }
 
-extern "C" void func_00176C50(EffMan *self)
+extern "C" void effManTerm(EffMan *self)
 {
     void *buf;
 
-    func_0017762C(self);
-    func_00178894(self, 1);
+    effManRemoveAll(self);
+    effManFreeAllRes(self, 1);
     buf = self->m_effBinBuf;
     if (buf != 0) {
         D_006E9800.free(buf);
@@ -169,7 +169,7 @@ extern "C" void __9EffLight3(EffLight3 *);
     }
 
 // Starts the effect theArg describes; returns its slot, or -1.
-extern "C" int func_00176CC8(EffMan *self, Eff0Arg *theArg)
+extern "C" int effSpawn(EffMan *self, Eff0Arg *theArg)
 {
     Eff0 *eff = 0;
     switch (theArg->m_kind) {
@@ -327,13 +327,13 @@ extern "C" int func_00176CC8(EffMan *self, Eff0Arg *theArg)
     int idx;
     switch (theArg->m_kind) {
     case 0x33:
-        idx = func_0017820C(self, 0x33, ((EffGeneric1Arg *)theArg)->m_name, 0);
+        idx = effManLoadRes(self, 0x33, ((EffGeneric1Arg *)theArg)->m_name, 0);
         break;
     case 0x34:
-        idx = func_0017820C(self, 0x34, ((EffGeneric1Arg *)theArg)->m_name, 0);
+        idx = effManLoadRes(self, 0x34, ((EffGeneric1Arg *)theArg)->m_name, 0);
         break;
     default:
-        idx = func_0017820C(self, theArg->m_kind, 0, 0);
+        idx = effManLoadRes(self, theArg->m_kind, 0, 0);
     }
     theArg->m_parent = idx != -1 ? &self->m_entries[idx] : 0;
     if (!((Eff0VCall *)eff)->init(theArg)) {
@@ -341,7 +341,7 @@ extern "C" int func_00176CC8(EffMan *self, Eff0Arg *theArg)
             ((Eff0VCall *)eff)->destroy(3);
         }
     } else {
-        idx = func_001774E0(self, eff);
+        idx = effManAdd(self, eff);
         if (idx == -1 && eff != 0) {
             ((Eff0VCall *)eff)->destroy(3);
         }
@@ -361,22 +361,22 @@ extern "C" int func_00176CC8(EffMan *self, Eff0Arg *theArg)
     return idx;
 }
 
-extern "C" int func_001774E0(EffMan *self, Eff0 *arg1)
+extern "C" int effManAdd(EffMan *self, Eff0 *arg1)
 {
-    int idx = func_001776C4(self);
+    int idx = effManFindFree(self);
     if (idx == -1) {
         idx = self->popQueue();
         if (idx == -1) {
             return -1;
         }
-        func_00177EF8(self, idx);
+        effManMoveToDying(self, idx);
     }
     self->m_ptrs[idx] = arg1;
     self->m_activeCount++;
     return idx;
 }
 
-extern "C" void func_0017756C(EffMan *self, int arg1)
+extern "C" void effManRemove(EffMan *self, int arg1)
 {
     if (self->m_ptrs[arg1] != 0) {
         if (arg1 == self->m_unk1294) {
@@ -396,7 +396,7 @@ extern "C" void func_0017756C(EffMan *self, int arg1)
     }
 }
 
-extern "C" void func_0017762C(EffMan *self)
+extern "C" void effManRemoveAll(EffMan *self)
 {
     for (int i = 0; i < 0x110; i++) {
         if (self->m_ptrs[i] != 0) {
@@ -408,10 +408,10 @@ extern "C" void func_0017762C(EffMan *self)
     self->m_unk1294 = -1;
     self->m_unk1298 = -1;
     self->m_queueCount = 0;
-    func_00178894(self, 0);
+    effManFreeAllRes(self, 0);
 }
 
-extern "C" int func_001776C4(EffMan *self)
+extern "C" int effManFindFree(EffMan *self)
 {
     int idx = self->m_nextIdx;
     for (int i = 0; i < 0x100; i++) {
@@ -424,7 +424,7 @@ extern "C" int func_001776C4(EffMan *self)
     return -1;
 }
 
-extern "C" void func_0017772C(EffMan *self)
+extern "C" void effManExec(EffMan *self)
 {
     int i;
     Eff0 **p = &self->m_ptrs[0x100];
@@ -443,30 +443,30 @@ extern "C" void func_0017772C(EffMan *self)
         for (i = 0; i < 0x100; i++, p++) {
             if (*p != 0) {
                 if (((Eff0VCall *)*p)->exec() == 0) {
-                    func_0017756C(self, i);
+                    effManRemove(self, i);
                 }
             }
         }
     }
 }
 
-extern "C" void func_00177830(EffMan *self, I3dDraw *arg1)
+extern "C" void effManRender(EffMan *self, I3dDraw *arg1)
 {
     EffRenderParam param;
     if (self->m_activeCount != 0) {
         int i;
         Eff0 **ptrs = self->m_ptrs;
         Eff0 **p = ptrs;
-        param.m_unk00 = func_00177D20(self, arg1, 850.0f);
+        param.m_unk00 = effManOpenStage(self, arg1, 850.0f);
         func_00223398(param.m_unk00, func_0021B550(func_0021B550(func_00223378(param.m_unk00), 8, 0), 0x47, 0x5000D));
-        param.m_unk04 = func_00177D20(self, arg1, 855.0f);
+        param.m_unk04 = effManOpenStage(self, arg1, 855.0f);
         func_00223398(param.m_unk04, func_0021B550(func_0021B550(func_00223378(param.m_unk04), 8, 0), 0x47, 0x3000D));
         for (i = 0; i < 0x110; i++, p++) {
             if (*p != 0) {
                 ((Eff0VCall *)*p)->updateZDepth();
             }
         }
-        int n = func_001779B8(self);
+        int n = effManSort(self);
         func_0016ADD8();
         for (i = 0; i < n; i++) {
             ((Eff0VCall *)self->m_ptrs[self->m_sortList[i]])->render(&param);
@@ -474,14 +474,14 @@ extern "C" void func_00177830(EffMan *self, I3dDraw *arg1)
     }
 }
 
-extern "C" int func_001779B8(EffMan *self)
+extern "C" int effManSort(EffMan *self)
 {
-    int n = func_00177A8C(self);
+    int n = effManPackSortList(self);
     Eff0 *prev = self->m_ptrs[self->m_sortList[0]];
     for (int i = 1; i < n; i++) {
         Eff0 *cur = self->m_ptrs[self->m_sortList[i]];
         if (prev->m_zDepth < cur->m_zDepth) {
-            func_00177C00(self, i);
+            effManSortInsert(self, i);
             prev = self->m_ptrs[self->m_sortList[i]];
         } else {
             prev = cur;
@@ -490,7 +490,7 @@ extern "C" int func_001779B8(EffMan *self)
     return n;
 }
 
-extern "C" int func_00177A8C(EffMan *self)
+extern "C" int effManPackSortList(EffMan *self)
 {
     int tmp[0x110];
     int i;
@@ -520,7 +520,7 @@ extern "C" int func_00177A8C(EffMan *self)
     return i;
 }
 
-extern "C" void func_00177C00(EffMan *self, int arg1)
+extern "C" void effManSortInsert(EffMan *self, int arg1)
 {
     int lo = 0;
     int hi = arg1 - 1;
@@ -545,7 +545,7 @@ extern "C" void func_00177C00(EffMan *self, int arg1)
     self->m_sortList[lo] = idx;
 }
 
-extern "C" I3dRenderStage *func_00177D20(EffMan *self, I3dDraw *arg1, float theDepth)
+extern "C" I3dRenderStage *effManOpenStage(EffMan *self, I3dDraw *arg1, float theDepth)
 {
     I3dRenderStage *temp_s2;
     MagScene *scene;
@@ -589,7 +589,7 @@ int EffMan::popQueue()
     return first;
 }
 
-extern "C" void func_00177EF8(EffMan *self, int arg1)
+extern "C" void effManMoveToDying(EffMan *self, int arg1)
 {
     for (int i = 0x100; i < 0x110; i++) {
         if (self->m_ptrs[i] == 0) {
@@ -602,7 +602,7 @@ extern "C" void func_00177EF8(EffMan *self, int arg1)
     }
 }
 
-extern "C" void func_00177F54(int arg0, char *arg1, const char *arg2)
+extern "C" void effMakeResName(int arg0, char *arg1, const char *arg2)
 {
     EffNameTable table = D_002F2CD0;
     const char *s = table.names[arg0];
@@ -682,7 +682,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2CC8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2CD0);
 
-extern "C" void func_001780C0(EffMan *self)
+extern "C" void effManReadHeader(EffMan *self)
 {
     self->m_effBinBuf = D_006E9800.alloc(0x800, -1);
     self->m_req.init();
@@ -718,10 +718,10 @@ int EffMan::findFreeEntry()
     return -1;
 }
 
-extern "C" int func_0017820C(EffMan *self, int arg1, const char *arg2, void *arg3)
+extern "C" int effManLoadRes(EffMan *self, int arg1, const char *arg2, void *arg3)
 {
     EffLoadInfo info;
-    func_00177F54(arg1, info.name, arg2);
+    effMakeResName(arg1, info.name, arg2);
     if (info.name[0] == 0) {
         return -1;
     }
@@ -733,7 +733,7 @@ extern "C" int func_0017820C(EffMan *self, int arg1, const char *arg2, void *arg
     info.arg1 = arg1;
     info.arg3 = arg3;
     info.entry = &self->m_entries[idx];
-    if (func_001782CC(self, &info) == 0) {
+    if (effManReadRes(self, &info) == 0) {
         idx = -1;
     }
     return idx;
@@ -743,7 +743,7 @@ extern "C" int func_0017820C(EffMan *self, int arg1, const char *arg2, void *arg
 #include "dog/dogtexinfo.h"
 #include "mag/magscene.h"
 #include "mw/i3d.h"
-extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
+extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
 {
     register EffMan *self PS2_REG("$18") = selfArg;
     register EffLoadInfo *info PS2_REG("$19") = infoArg;

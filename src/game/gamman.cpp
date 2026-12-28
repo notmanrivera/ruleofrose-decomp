@@ -4158,7 +4158,7 @@ extern "C" void func_001CB970(GamMan *arg0, void *arg1, int arg2, float *arg3)
         param.m_kind = arg2;
         param.m_pos = pos;
         param.m_unk08 = 0;
-        func_001CBA0C(arg0, arg1, func_00176CC8(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
+        func_001CBA0C(arg0, arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
     }
 }
 
@@ -4207,7 +4207,7 @@ extern "C" void func_001CBB80(GamMan *self, int theKey)
                 char *v0 = (char *)&D_006FBD80;
                 unsigned int off = 0x837E0;
                 v0 += off;
-                func_0017756C((EffMan *)v0, (*it).m_val);
+                effManRemove((EffMan *)v0, (*it).m_val);
             }
             it = self->m_unk20B00.erase(it);
         } else {
@@ -4221,7 +4221,7 @@ extern "C" void func_001CBD0C(GamMan *arg0, int arg1)
     char *v0 = (char *)&D_006FBD80;
     unsigned int off = 0x837E0;
     v0 += off;
-    func_0017762C((EffMan *)v0);
+    effManRemoveAll((EffMan *)v0);
 
     typedef GamList<GamPair> List;
     List::Chain *used = &arg0->m_unk20B00.m_used;

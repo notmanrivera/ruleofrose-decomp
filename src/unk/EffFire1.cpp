@@ -200,7 +200,7 @@ extern "C" int func_00170624(EffDust2 *arg0, int arg1)
         }
     }
     param.m_color.w *= k * (1.0f - 0.2f) + 0.2f;
-    return func_00176CC8(D_00298E08->getEffMan(), &param);
+    return effSpawn(D_00298E08->getEffMan(), &param);
 }
 
 extern "C" int init__12EffDust2PrimP7Eff0Arg(EffDust2Prim *arg0, EffDust2PrimArg *arg1)
@@ -614,7 +614,7 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
         param.m_angle = effWrapAngle(arg0->m_angle + (r * 90.0f * 3.1415926f) / 180.0f);
         param.m_scale = arg0->m_scale;
         param.m_color = arg0->m_color;
-        func_00176CC8(D_00298E08->getEffMan(), &param);
+        effSpawn(D_00298E08->getEffMan(), &param);
     }
     return 1;
 }
@@ -767,7 +767,7 @@ extern "C" void func_00172678()
     param.unk00 = 0x1A;
     param.unk08 = 0;
     MagScene *scene = &D_006FBD80;
-    func_00176CC8(scene->getEffMan(), (Eff0Arg *)&param);
+    effSpawn(scene->getEffMan(), (Eff0Arg *)&param);
 }
 
 extern "C" int func_001726B4()
@@ -938,7 +938,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
             if (func_001727EC()) {
                 param.unk00 = 0x1C;
                 param.unk08 = 0x96;
-                func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
+                effSpawn((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
                 var_v0 = 0xB4;
                 goto done;
             }
@@ -946,7 +946,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
             if (func_001726B4()) {
                 param.unk08 = 0;
                 param.unk00 = 0x1B;
-                func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
+                effSpawn((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
             }
         }
         var_v0 = 0x1E;

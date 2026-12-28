@@ -33,5 +33,5 @@ extern "C" void func_0012CCAC(MagLifePC *self)
     arg.m_pos.y = mat[3][1];
     arg.m_pos.z = mat[3][2];
     arg.m_delay = 0;
-    func_00176CC8(self->m_scene->getEffMan(), &arg);
+    effSpawn(self->m_scene->getEffMan(), &arg);
 }

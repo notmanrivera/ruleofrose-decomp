@@ -92,7 +92,7 @@ extern "C" char _vt$9EffWater3[];
 extern BedMemory D_006E9800;
 extern int D_00298E1C;
 
-extern "C" void func_001787B0(EffMan *arg0, int arg1, int arg2)
+extern "C" void effManFreeRes(EffMan *arg0, int arg1, int arg2)
 {
     int *var_s1;
     int temp_s3;
@@ -128,12 +128,12 @@ extern "C" void func_001787B0(EffMan *arg0, int arg1, int arg2)
     temp_s0->unk2C = 0;
 }
 
-extern "C" void func_00178894(EffMan *arg0, int arg1)
+extern "C" void effManFreeAllRes(EffMan *arg0, int arg1)
 {
     int i;
 
     for (i = 0; i < 16; i++) {
-        func_001787B0(arg0, i, arg1);
+        effManFreeRes(arg0, i, arg1);
     }
 }
 
@@ -482,7 +482,7 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
                 }
                 param.m_fadeSpeed = f;
             }
-            func_00176CC8((EffMan *)D_00298E08->m_eff_man, &param);
+            effSpawn((EffMan *)D_00298E08->m_eff_man, &param);
         }
     }
     return 1;
@@ -606,7 +606,7 @@ extern "C" int liveExec__9EffSteam2(EffSteam2 *arg0)
         param.pos[1] = y;
         int rnd = effRand();
         param.unk20 = arg0->m_alpha * (1.0 - (float)rnd / 510.0f);
-        func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
+        effSpawn((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
         arg0->m_wait = (effRand() * 0x1E) / 255 - 0x4C;
     } else {
         arg0->m_wait--;

@@ -95,7 +95,7 @@ extern "C" int liveExec__10EffBreath2(EffBreath2 *arg0)
         *(EffVec3 *)&param.m_dirX = *(EffVec3 *)&tmp;
         param.m_color = arg0->m_color;
         param.m_unk44 = arg0->m_unk48 & 1;
-        func_00176CC8((EffMan *)((D_00298E08->m_eff_man)), &param);
+        effSpawn((EffMan *)((D_00298E08->m_eff_man)), &param);
     }
     if ((unsigned int)arg0->m_unk48 < (unsigned int)arg0->m_unk4C) {
         if (!(arg0->m_flags & 2)) {

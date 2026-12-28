@@ -56,33 +56,33 @@ typedef char EffMan_size_check[sizeof(EffMan) == 0x12C8 ? 1 : -1];
 
 // EffMan's spawn: starts the effect theArg describes and returns
 // its slot index, which callers keep as the effect's id.
-extern "C" int func_00176CC8(EffMan *theMan, Eff0Arg *theArg);
+extern "C" int effSpawn(EffMan *theMan, Eff0Arg *theArg);
 
-extern "C" void func_0017756C(EffMan *self, int arg1);
+extern "C" void effManRemove(EffMan *self, int arg1);
 
-extern "C" void func_0017762C(EffMan *self);
+extern "C" void effManRemoveAll(EffMan *self);
 
-extern "C" void func_00176C50(EffMan *self);
+extern "C" void effManTerm(EffMan *self);
 
 struct I3dDraw;
 class MagScene;
 // EffMan's init: theDraw and theScene become the effects' D_00298E0C and
 // D_00298E08.
-extern "C" int func_00176AFC(EffMan *self, I3dDraw *theDraw, MagScene *theScene);
+extern "C" int effManInit(EffMan *self, I3dDraw *theDraw, MagScene *theScene);
 
 struct tag_I3dRenderStage_s;
 // A render stage of theDraw at theDepth, with the scene's lights, fog and
 // view.
-extern "C" tag_I3dRenderStage_s *func_00177D20(EffMan *self, I3dDraw *theDraw, float theDepth);
+extern "C" tag_I3dRenderStage_s *effManOpenStage(EffMan *self, I3dDraw *theDraw, float theDepth);
 // EffMan's render: every live effect into two stages of theDraw, at depths
 // 850 and 855.
-extern "C" void func_00177830(EffMan *self, I3dDraw *theDraw);
+extern "C" void effManRender(EffMan *self, I3dDraw *theDraw);
 
 // Frees the resources of entry theIdx (unk/EffWater1.cpp); an entry with
 // bit 0 of its +0x24 set is kept unless theForce != 0.
-extern "C" void func_001787B0(EffMan *self, int theIdx, int theForce);
+extern "C" void effManFreeRes(EffMan *self, int theIdx, int theForce);
 
-// func_001787B0 on all 16 entries.
-extern "C" void func_00178894(EffMan *self, int theForce);
+// effManFreeRes on all 16 entries.
+extern "C" void effManFreeAllRes(EffMan *self, int theForce);
 
 #endif

@@ -285,7 +285,7 @@ extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
         param.m_unk1C = 0;
         param.m_unk24 = 0;
         param.m_unk28 = (arg3 == 2) ? 1.75f : 1.0f;
-        func_00176CC8((EffMan *)(getEffMan(&D_006FBD80)), (Eff0Arg *)&param);
+        effSpawn((EffMan *)(getEffMan(&D_006FBD80)), (Eff0Arg *)&param);
     }
 }
 
