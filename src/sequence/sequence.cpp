@@ -4,8 +4,8 @@
 #include "unk/0020ED9C.h"
 #include "sdk/stdio.h"
 extern MagScene D_006FBD80;
-extern "C" void sctMapSetFlags(SctMap *self, int arg1, int arg2, int arg3);
-extern "C" void sctMapClearFlags(SctMap *self, int arg1, int arg2, int arg3);
+extern "C" void sctMapSetFlags(SctMap *self, int flagName, int flags, int layerIdx);
+extern "C" void sctMapClearFlags(SctMap *self, int flagName, int flags, int layerIdx);
 // The sequence folder name ("SEQ"), seqInitDir.
 char g_seqDebugName[0x40] = { 0 };
 
@@ -525,22 +525,22 @@ extern "C" int func_0020DE24() { return 0; }
 
 extern "C" int func_0020DE2C() { return 0; }
 
-extern "C" int vmSetSectorFlag(int arg0, int arg1, int arg2, int, int, int)
+extern "C" int vmSetSectorFlag(int flagOp, int flagName, int flags, int, int, int)
 {
-    switch (arg0 - 0xC8) {
+    switch (flagOp - 0xC8) {
     case 0:
-        sctMapSetFlags(D_006FBD80.getSctMap(), arg1, arg2, -1);
+        sctMapSetFlags(D_006FBD80.getSctMap(), flagName, flags, -1);
         break;
     case 1:
-        sctMapClearFlags(D_006FBD80.getSctMap(), arg1, arg2, -1);
+        sctMapClearFlags(D_006FBD80.getSctMap(), flagName, flags, -1);
         break;
     }
     return 0;
 }
 
-extern "C" int vmGetEffectKind(int arg0, int *arg1, int *arg2)
+extern "C" int vmGetEffectKind(int kindIdx, int *outKind, int *outObjFlag)
 {
-    if ((unsigned int)arg0 >= 50) {
+    if ((unsigned int)kindIdx >= 50) {
         return -1;
     }
     const signed char tbl[50][2] = {
@@ -558,9 +558,9 @@ extern "C" int vmGetEffectKind(int arg0, int *arg1, int *arg2)
         { -1, 0 }, { -1, 0 }, { -1, 0 }, { -1, 0 },
         { -1, 0 }, { -1, 0 },
     };
-    *arg1 = tbl[arg0][0];
-    *arg2 = tbl[arg0][1];
-    return *arg1;
+    *outKind = tbl[kindIdx][0];
+    *outObjFlag = tbl[kindIdx][1];
+    return *outKind;
 }
 
 #include "mag/magsystem.h"
@@ -605,23 +605,23 @@ struct SeqFocusFar {
     float m_rate;               // +0x08
     int m_frames;               // +0x0C
 };
-extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int arg4, int arg5)
+extern "C" int vmEffect(unsigned int effOp, int targetOid, void *argBuf, int extra0, int extra1, int extra2)
 {
     SeqEffParam param;
 
-    if (arg0 / 100 == 2) {
-        return vmSetSectorFlag(arg0, arg1, (int)arg2, arg3, arg4, arg5);
+    if (effOp / 100 == 2) {
+        return vmSetSectorFlag(effOp, targetOid, (int)argBuf, extra0, extra1, extra2);
     }
 
-    switch (arg0) {
+    switch (effOp) {
     case 0x0D:
-        switch ((unsigned int)arg1) {
+        switch ((unsigned int)targetOid) {
         case 0:
-            sceneSetFocusMode(g_magSystem.getScene(), ((int *)arg2)[0]);
+            sceneSetFocusMode(g_magSystem.getScene(), ((int *)argBuf)[0]);
             break;
         case 1:
         {
-            SeqFocusStrength *arg = (SeqFocusStrength *)arg2;
+            SeqFocusStrength *arg = (SeqFocusStrength *)argBuf;
             float strength = arg->m_strength;
             float rate = arg->m_rate;
             int frames = arg->m_frames;
@@ -632,7 +632,7 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
         }
         case 2:
         {
-            SeqFocusFar *arg = (SeqFocusFar *)arg2;
+            SeqFocusFar *arg = (SeqFocusFar *)argBuf;
             sceneMoveFocusDist(g_magSystem.getScene(), arg->m_which, arg->m_far, arg->m_rate, arg->m_frames);
             break;
         }
@@ -642,8 +642,8 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
         break;
     case 0x15:
     {
-        DogActor *actor = (DogActor *)gamGetActor(&g_gamMan, arg1);
-        switch ((unsigned int)arg2) {
+        DogActor *actor = (DogActor *)gamGetActor(&g_gamMan, targetOid);
+        switch ((unsigned int)argBuf) {
         case 0:
             actor->startBlink();
             break;
@@ -664,33 +664,33 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
     case 0x26:
         param.m_kind = 0x15;
         param.m_delay = 0;
-        param.u.m_26.m_actor = gamGetActor(&g_gamMan, ((int *)arg2)[0]);
-        param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)arg2 + 1);
-        gamAddObjectEffect(&g_gamMan, (void *)arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
+        param.u.m_26.m_actor = gamGetActor(&g_gamMan, ((int *)argBuf)[0]);
+        param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)argBuf + 1);
+        gamAddObjectEffect(&g_gamMan, (void *)targetOid, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
         break;
     case 0x62:
     {
-        int idx = gamGetObjectEffect(&g_gamMan, arg1);
-        ((Eff0VCall *)D_006FBD80.getEffMan()->m_ptrs[idx])->setVisible(((int *)arg2)[0] != 0);
+        int idx = gamGetObjectEffect(&g_gamMan, targetOid);
+        ((Eff0VCall *)D_006FBD80.getEffMan()->m_ptrs[idx])->setVisible(((int *)argBuf)[0] != 0);
         break;
     }
     case 0x63:
         break;
     case 0x64:
-        gamStartGlint(&g_gamMan, arg1, (int)arg2, 0);
+        gamStartGlint(&g_gamMan, targetOid, (int)argBuf, 0);
         break;
     case 0x65:
-        gamStopGlint(&g_gamMan, arg1);
+        gamStopGlint(&g_gamMan, targetOid);
         break;
     default:
     {
         int flag;
-        if (vmGetEffectKind(arg0, &param.m_kind, &flag) >= 0) {
+        if (vmGetEffectKind(effOp, &param.m_kind, &flag) >= 0) {
             param.m_delay = 0;
-            *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)arg2;
+            *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)argBuf;
             int effId = effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
             if (flag != 0) {
-                gamAddObjectEffect(&g_gamMan, (void *)arg1, effId);
+                gamAddObjectEffect(&g_gamMan, (void *)targetOid, effId);
             }
         }
         break;
@@ -700,7 +700,7 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
     return 0;
 }
 
-extern "C" int seqInitDir(int arg0, int arg1)
+extern "C" int seqInitDir(int dirMode, int unused)
 {
     if (1) {
         return snprintf(g_seqDebugName, 0x40, "SEQ");
@@ -726,34 +726,34 @@ extern "C" int seqGetDir()
 }
 
 
-extern "C" char *seqGetGlobalName(char *arg0, int arg1, int arg2)
+extern "C" char *seqGetGlobalName(char *outBuf, int bufSize, int isGrb)
 {
-    if (arg2 != 0) {
-        snprintf(arg0, arg1, "data/SEQ/G000.GRB");
+    if (isGrb != 0) {
+        snprintf(outBuf, bufSize, "data/SEQ/G000.GRB");
     } else {
-        snprintf(arg0, arg1, "data/seq/seq_global/g000.seq");
+        snprintf(outBuf, bufSize, "data/seq/seq_global/g000.seq");
     }
-    return arg0;
+    return outBuf;
 }
 
-extern "C" void scrManInit(ScrMan *arg0)
+extern "C" void scrManInit(ScrMan *scrMan)
 {
-    arg0->m_queuePool.init();
-    arg0->m_donePool.init();
-    arg0->m_hookPool.init();
+    scrMan->m_queuePool.init();
+    scrMan->m_donePool.init();
+    scrMan->m_hookPool.init();
 }
 
-extern "C" void scrManDtor(ScrMan *arg0, int arg1)
+extern "C" void scrManDtor(ScrMan *scrMan, int delFlag)
 {
-    if (arg1 & 1) {
-        return ::operator delete(arg0);
+    if (delFlag & 1) {
+        return ::operator delete(scrMan);
     }
 }
 
-extern "C" void scrRestart(ScrMan *arg0)
+extern "C" void scrRestart(ScrMan *scrMan)
 {
-    scrFreeThreads(arg0);
-    scrSetup(arg0);
+    scrFreeThreads(scrMan);
+    scrSetup(scrMan);
 }
 
 
@@ -778,9 +778,9 @@ static inline void ScrClearSlot(GamList<ScrCtxElem> *slot)
     }
 }
 
-static inline void ScrSetVar(ScrMan *self, int no, int val)
+static inline void ScrSetVar(ScrMan *self, int varIdx, int varNum)
 {
-    ((GamSysWork *)self->m_varBufA)->m_var[no] = val;
+    ((GamSysWork *)self->m_varBufA)->m_var[varIdx] = varNum;
 }
 
 extern "C" void scrSetup(ScrMan *self)
@@ -818,12 +818,12 @@ extern "C" void scrSetup(ScrMan *self)
     D_007B4914 = (char *)((ScrStack *)g_scrStackPool + 8);
     memset(self->m_varBufB, 0, 0x800);
     scrClearVars(self);
-    float a = 100.0f;
-    float b = 100.0f;
-    float c = 1.56f;
-    ScrSetVar(self, 9, *(int *)&a);
-    ScrSetVar(self, 48, *(int *)&b);
-    ScrSetVar(self, 48, *(int *)&c);
+    float var9Float = 100.0f;
+    float var48Init = 100.0f;
+    float var48Float = 1.56f;
+    ScrSetVar(self, 9, *(int *)&var9Float);
+    ScrSetVar(self, 48, *(int *)&var48Init);
+    ScrSetVar(self, 48, *(int *)&var48Float);
     memset(g_scrSavedArgs, 0xCCCCCCCC, 0x400);
     self->m_unkDC00 = 0;
     self->m_unkDC04 = 0;
