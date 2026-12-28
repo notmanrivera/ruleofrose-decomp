@@ -8763,59 +8763,58 @@ unsigned char *func_00224FF0(struct Tm2Picture *thePicture)
     return clut;
 }
 
-// NON_MATCHING: 7/25 differ, 7 edits
-#ifdef NON_MATCHING
+// The index of the last time not after theTime (-1: before the first), by
+// halves.
 int func_00225018(const float *theTimes, int theCount, float theTime)
 {
     int high = theCount - 1;
     int low = 0;
-    int result;
+    int done;
+    register int result PS2_REG("$2");
 
-    do {
+    for (;;) {
         int middle = low + ((high - low) >> 1);
         float difference = theTime - theTimes[middle];
 
-        result = middle;
         if (difference < 0.0f) {
             high = middle - 1;
+            done = high < low;
             result = high;
         } else if (difference > 0.0f) {
             low = middle + 1;
+            result = middle;
+            done = high < low;
         } else {
+            result = middle;
             break;
         }
-    } while (low <= high);
+        if (done) {
+            return result;
+        }
+    }
     return result;
 }
 
+// A curve's value at theTime: a line for each stretch, with one value for
+// before the first and another for after the last.
 float func_00225080(const I3dScalarCurve *theCurve, float theTime)
 {
     unsigned short count = theCurve->m_count;
     const float *times = theCurve->m_unk10;
+    const float *segment;
     int index;
     int last;
 
-    if (count == 0) {
-        goto beforeStart;
+    if (count == 0 || (index = func_00225018(times, count, theTime)) < 0) {
+        return theCurve->m_unk04;
     }
-    index = func_00225018(times, count, theTime);
     last = count - 1;
-    if (index < 0) {
-        goto beforeStart;
+    if (index >= last) {
+        return theCurve->m_unk00;
     }
-    if (index < last) {
-        const float *segment = theCurve->m_unk0C[index];
-
-        return segment[0] * theTime + segment[1];
-    }
-    return theCurve->m_unk00;
-
-beforeStart:
-    return theCurve->m_unk04;
+    segment = theCurve->m_unk0C[index];
+    return segment[0] * theTime + segment[1];
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225018);
-#endif
 
 float func_00225108(const I3dAnimatedValue *theValue, float theTime)
 {
