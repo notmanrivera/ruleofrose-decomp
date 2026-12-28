@@ -713,7 +713,11 @@ int main(int argc, char **argv)
     g_report = fopen("ux0:data/ruleofrose/card.txt", "w");
 #endif
     if (!pictures.empty())
+#ifdef _WIN32
+        mkdir(pictures.c_str());
+#else
         mkdir(pictures.c_str(), 0777);
+#endif
     g_enhance.bright = 1;
     gl_prepare();
     int wrong = 0;
