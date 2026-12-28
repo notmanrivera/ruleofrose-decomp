@@ -214,13 +214,13 @@ extern "C" void gamUpdateSysTime()
 extern "C" void func_00204148()
 {
     func_0020E690(&D_007A4440);
-    func_001C0D70(&D_007812C0);
+    gamInit(&D_007812C0);
 }
 
 extern "C" void func_00204174()
 {
     func_0020E664(&D_007A4440);
-    func_001C0D44(&D_007812C0);
+    gamDropAndInit(&D_007812C0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", D_002FF698);

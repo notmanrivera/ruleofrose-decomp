@@ -65,7 +65,7 @@ extern "C" int s2dMesSetPos(S2dMes *, int, int, int);
 extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void func_001CB01C(GamMan *, int);
-extern "C" void func_001CDF5C(GamMan *, int, int);
+extern "C" void gamDropArea(GamMan *, int, int);
 extern "C" int rxFileSeek(int, int, int);
 void operator delete(void *);
 extern "C" float func_00217F10(float, float);

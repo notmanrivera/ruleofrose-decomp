@@ -299,7 +299,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
 extern void *nagaLoadFile(const char *theName);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
-extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
+extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
 extern "C" void func_00217BEC(EventTestTask *self, int arg1);
 extern "C" void func_00217CAC(EventTestTask *self, int arg1, int arg2, int arg3);
@@ -505,7 +505,7 @@ extern "C" void func_00217260(EventTestTask *self)
         dbgPrint("Chapter 12");
         func_00217BEC(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
-            func_001CD044(&D_007812C0, 1, -1, -1, D_002DB2F8[self->m_unk14], (int)0xCCCCCCCC);
+            gamRequestJump(&D_007812C0, 1, -1, -1, D_002DB2F8[self->m_unk14], (int)0xCCCCCCCC);
             D_002DB2A4 = 0;
         } else if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
             self->m_unk10 = 0;
@@ -553,7 +553,7 @@ extern "C" void func_00217260(EventTestTask *self)
             memset(pos, 0, sizeof(pos));
             func_001C6A40(&D_007812C0, 0x20);
             setPcPosAMJ(&D_007812C0, pos);
-            func_001CD044(&D_007812C0, 2, self->m_unk0C[self->m_unk14].m_id, 0, -1, (int)0xCCCCCCCD);
+            gamRequestJump(&D_007812C0, 2, self->m_unk0C[self->m_unk14].m_id, 0, -1, (int)0xCCCCCCCD);
             D_002DB2A4 = 0;
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {

@@ -57,8 +57,8 @@ extern "C" void func_00204148();
 extern "C" void func_002052AC(SysNowLoading *);
 extern "C" void func_0013C928(MagScene *);
 extern "C" int func_0020E3D8(int, int);   // sequence/sequence.cpp
-extern "C" void func_001C1B48(GamMan *);
-extern "C" void func_001C204C(GamMan *, int);
+extern "C" void gamLoadCommon(GamMan *);
+extern "C" void gamLoadChapter(GamMan *, int);
 extern "C" void func_00205394(SysNowLoading *);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 void sysTermDevices();
@@ -183,9 +183,9 @@ extern "C" void func_002046D4(int arg0)
         func_0013C928(&D_006E9840.m_scene);
         D_006E9840.start();
         func_0020E3D8(D_006E9840.m_unk97A6C, 1);
-        func_001C1B48(&D_007812C0);
+        gamLoadCommon(&D_007812C0);
         if (arg0 != -1) {
-            func_001C204C(&D_007812C0, arg0);
+            gamLoadChapter(&D_007812C0, arg0);
         }
         func_00205394(D_002D8FFC);
         SysNowLoadingCtor *p = D_002D8FFC;

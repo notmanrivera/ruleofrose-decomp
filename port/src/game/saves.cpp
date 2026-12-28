@@ -13,7 +13,7 @@
 
 extern "C" int memcmp(const void *, const void *, __SIZE_TYPE__);
 extern "C" int func_001CF9D4(GamMan *self);
-extern "C" void func_001CD044(GamMan *self, int stat, int map, int theC, int chapter, int placement);
+extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" void func_001C7A4C(GamMan *self, unsigned short uid);
 extern "C" int func_001D6078(GamMan *self, void *buf);
 extern "C" int func_001D68A0(GamMan *self, void *buf);
@@ -69,7 +69,7 @@ static bool load(int which)
     s_map = work()->m_unkC4;
     s_step = work()->m_unk9C;
     s_ours = true;
-    func_001CD044(&D_007812C0, 1, -1, -1, work()->m_chapter, (int)0xCCCCCCCC);
+    gamRequestJump(&D_007812C0, 1, -1, -1, work()->m_chapter, (int)0xCCCCCCCC);
     return true;
 }
 

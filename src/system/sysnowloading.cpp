@@ -46,8 +46,8 @@ extern "C" int func_00164078(EmyManager *, int);
 extern "C" int func_00182BE8();
 extern "C" int cineScoShow(S2dCineSco *, int);
 extern "C" int cineScoHide(S2dCineSco *, int);
-extern "C" void func_001C143C(GamMan *);
-extern "C" void func_001C4F70(GamMan *, int);
+extern "C" void gamResetWorld(GamMan *);
+extern "C" void gamUnloadPcMotion(GamMan *, int);
 extern "C" void func_001C53E0(GamMan *, int);
 extern "C" void func_001C541C(GamMan *, int);
 extern "C" void func_001C5A5C(GamMan *, int);
@@ -68,7 +68,7 @@ extern "C" void func_001CB424(GamMan *, int);
 extern "C" void func_001CC044(GamMan *, int, unsigned int, int, unsigned short, void *);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" void func_001CC970(GamMan *, int);
-extern "C" void func_001CEA44(GamMan *, int);
+extern "C" void gamDropPlacedObjects(GamMan *, int);
 extern "C" void func_001CF6BC(GamMan *, int, int *);
 extern "C" void func_001CF7D0(GamMan *, const GamMsgRect *);
 extern "C" void func_001CF95C(GamMan *);
@@ -346,7 +346,7 @@ extern "C" int func_002053F4(int arg0, int arg1)
 extern "C" int func_0020541C()
 {
     func_0020F1A8(&D_007A4440);
-    func_001C143C(&D_007812C0);
+    gamResetWorld(&D_007812C0);
     return 0;
 }
 
@@ -968,7 +968,7 @@ extern "C" void func_001C82F8(GamMan *, unsigned short, int);
 extern "C" void func_001CFB38(GamMan *, int);
 extern "C" void func_001CBDFC(GamMan *, int, GamScriptBlock *);
 extern "C" void requestFadeIn(MagScene *, int, int, int);
-extern "C" void func_001C3D38(GamMan *);
+extern "C" void gamPlacePlayer(GamMan *);
 extern "C" void func_001DEAAC(GamTrgMan *);
 extern "C" void pcPlayLastMotion(GamTrgMan *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
@@ -980,7 +980,7 @@ extern "C" int func_001C8AE8(GamMan *, unsigned short, int);
 extern "C" void func_001C7A4C(GamMan *, unsigned short);
 extern "C" int func_001F83F4(const char *, int *, int);
 extern "C" void func_001F8CEC(const char *);
-extern "C" void func_001CD404(GamMan *);
+extern "C" void gamPlaceDogByPc(GamMan *);
 extern "C" void sceneOpenKeyHole(MagScene *, const char *);
 extern "C" void sceneSetKeyHoleZoom(MagScene *, float, int);
 extern "C" void sceneCloseKeyHole(MagScene *);
@@ -1112,7 +1112,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         D_007B2048[theArg1] = theArg2;
         break;
     case 31:
-        func_001C3D38(&D_007812C0);
+        gamPlacePlayer(&D_007812C0);
         break;
     case 33:
         func_001DEAAC(D_007812C0.getTrgMan());
@@ -1205,7 +1205,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         break;
     }
     case 102:
-        func_001CD404(&D_007812C0);
+        gamPlaceDogByPc(&D_007812C0);
         break;
     case 103:
         setPCPosAMJ(&D_007812C0, (const float *)theArg1);
@@ -1824,7 +1824,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         func_001CAD88(&D_007812C0, arg1 & 0xFFFF, 0, arg2, 1);
         break;
     case 20:
-        func_001C4F38(&D_007812C0, arg1);
+        gamLoadPcMotion(&D_007812C0, arg1);
         break;
     case 35:
         func_001CA72C(&D_007812C0, arg5, (const char *)arg1, 9, arg3, arg2, 0, -1);
@@ -1882,7 +1882,7 @@ extern "C" int func_00208B10(unsigned int arg0, int arg1)
         func_001CB01C(&D_007812C0, 0);
         break;
     case 20:
-        func_001C4F70(&D_007812C0, arg1);
+        gamUnloadPcMotion(&D_007812C0, arg1);
         break;
     case 30:
         break;
@@ -1890,7 +1890,7 @@ extern "C" int func_00208B10(unsigned int arg0, int arg1)
     return 0;
 }
 
-extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
+extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 
 // The change of area a frame task is asked to make (func_001F184C, kind 11).
 struct ScrJumpArg {
@@ -1923,7 +1923,7 @@ extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
             func_001F184C(task, 0xB, &arg, 0);
             func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         } else {
-            func_001CD044(man, 2, theArg, 0, -1, 0xCCCCCCCC);
+            gamRequestJump(man, 2, theArg, 0, -1, 0xCCCCCCCC);
         }
         break;
     }
@@ -1943,12 +1943,12 @@ extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
             func_001F184C(task, 0xB, &arg, 0);
             func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         } else {
-            func_001CD044(man, 2, theArg, 0, -1, theArg2);
+            gamRequestJump(man, 2, theArg, 0, -1, theArg2);
         }
         break;
     }
     case 10:
-        func_001CD044(&D_007812C0, 1, -1, -1, theArg, 0xCCCCCCCC);
+        gamRequestJump(&D_007812C0, 1, -1, -1, theArg, 0xCCCCCCCC);
         break;
     }
     return 0xCCCCCCCA;
@@ -3428,7 +3428,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         func_001DB520((FCHRstat *)func_001D2D00((GamMan *)base20, temp_v0_3), (int)0x1000, (void *)p14);
         break;
     case 10:
-        func_001CEA44((GamMan *)&D_007812C0, 0);
+        gamDropPlacedObjects((GamMan *)&D_007812C0, 0);
         break;
     case 11:
         func_001CC970((GamMan *)&D_007812C0, value2);

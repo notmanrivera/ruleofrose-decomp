@@ -3,7 +3,7 @@
 does not have to search the asm by hand.
 
     tools/.venv/Scripts/python.exe tools/ctxcard.py func_001C7E40          # prints; also build/ctx/<fn>.md
-    tools/.venv/Scripts/python.exe tools/ctxcard.py func_001C7E40 func_001C3A48
+    tools/.venv/Scripts/python.exe tools/ctxcard.py func_001C7E40 gamLoadAreaFromPack
     tools/.venv/Scripts/python.exe tools/ctxcard.py --top 20 [--file game/gamman]
                                     # the most-called functions still in asm, a card each
 

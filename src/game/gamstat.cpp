@@ -509,7 +509,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
         p += 0x600;
     }
 
-    func_001CEA44(arg0, 0);
+    gamDropPlacedObjects(arg0, 0);
     p += 8;
     int i;
     if (hdr->m_unk28 >= 0xA) {

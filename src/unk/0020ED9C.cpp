@@ -40,9 +40,9 @@ extern int D_007B4DB0;
 extern int D_007B4DC0;
 extern int D_007B4DD0;
 
-extern "C" void func_001C4168(GamMan *);
-extern "C" void func_001C43F0(GamMan *);
-extern "C" void func_001CD25C(GamMan *);
+extern "C" void gamRestoreChars(GamMan *);
+extern "C" void gamRestoreObjects(GamMan *);
+extern "C" void gamStepJump(GamMan *);
 extern "C" void func_0020F428(ScrMan *, ScrCtx *);
 extern "C" void func_0020F4FC(ScrMan *) ASM_NOTHROW;
 extern "C" void func_0020FF34(int, int, int, int);
@@ -223,8 +223,8 @@ extern "C" void func_0020F4FC(ScrMan *self)
         unsigned int id = (*it).m_id;
         int kind = id >> 30;
         if (func_00213C6C(self, id, &found.m_node, (*it).m_arg)) {
-            if ((*it).m_id == 0x44000000) func_001C4168(&D_007812C0);
-            if ((*it).m_id == 0x84000000) func_001C43F0(&D_007812C0);
+            if ((*it).m_id == 0x44000000) gamRestoreChars(&D_007812C0);
+            if ((*it).m_id == 0x84000000) gamRestoreObjects(&D_007812C0);
             switch (kind) {
             case 0: self->m_slot0->erase(found); break;
             case 1: self->m_slot1->erase(found); break;
@@ -385,7 +385,7 @@ extern "C" void func_0020F98C(void *rawArg)
             func_0020F788(arg0);
         }
         D_007B4DD0 = 0;
-        func_001CD25C(&D_007812C0);
+        gamStepJump(&D_007812C0);
     }
 }
 

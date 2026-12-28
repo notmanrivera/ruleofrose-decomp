@@ -741,14 +741,31 @@ address	name	confidence	their_description
 0x001c0490	fntGetWidthNoStep	high	Width of a text without the space between characters [task 37]
 0x001c0534	fntSjisToGlyph	high	Number of a two-byte character among the ranges the font covers [task 37]
 0x001c05c0	GamMan::GamMan	medium	Shared game/script/resource state (0x7812C0) constructor
-0x001c0d70	GamMan::initDefaults	medium	Initialize shared game defaults, settings, buffers, lists
+0x001c0d44	gamDropAndInit	medium	Drops every character and object, then gamInit [task 37]
+0x001c0d70	gamInit	high	First state of GamMan: tables, options, sound, triggers, next free object numbers, then gamResetWorld (R33: GamMan::initDefaults) [task 37]
+0x001c1378	gamResetForContinue	medium	Gives Jennifer and Brown full life and clears the grab, type and frame count before a game goes on [task 37]
+0x001c143c	gamResetWorld	high	First state of what belongs to a play: item in hand, task handles, callbacks, message box, camera and fog stacks, lists, items [task 37]
 0x001c1a88	GamMan::noopPrepareArea	medium	Original empty area-preparation routine
-0x001c1b48	GamMan::loadCommonPackage	medium	Load/bind common script package DATA/SEQ/G000.GRB
-0x001c204c	GamMan::loadChapter	high	Chapter package script and context binding (+0x21F50 chapter)
-0x001c2f50	GamMan::loadChapterAudio	high	Select audio-bank requests by chapter
+0x001c1a90	gamClearFrameBuffer	high	Clears 1 MB at the address given and loads it as image over the first frame buffer [task 37]
+0x001c1b48	gamLoadCommon	high	Loads data/SEQ/G000.GRB: unique records, sound banks and tables, the global script (R33: GamMan::loadCommonPackage) [task 37]
+0x001c1f84	gamCopyOldDoors	medium	Copies the door records of a pack in the shorter form (header word 0x1C not 1) into the game's longer ones [task 37]
+0x001c204c	gamLoadChapter	high	Loads a chapter's data/SEQ/Wnnn/W000.WRD: script, doors, entry points, event pack; then its sounds, and hides Jennifer and Brown (R33: GamMan::loadChapter) [task 37]
+0x001c2848	gamLoadChapterSe	high	Loads the chapter's 32nn sound bank and, when asked, its 11nn one [task 37]
+0x001c2f50	gamLoadChapterAudio	high	Closes the chapter's sound banks and loads the three of the new chapter: 10nn, 11nn, 32nn (R33: GamMan::loadChapterAudio) [task 37]
+0x001c387c	gamShowMapObjects	high	Rebuilds the list of placed objects (VFchr) that stand in the present map, with their models [task 37]
+0x001c3a48	gamLoadAreaFromPack	high	The part of gamLoadArea for a pack already in memory: script and map data [task 37]
+0x001c3d38	gamPlacePlayer	high	Puts Jennifer and Brown where m_placement says: an entry point, a door, or the saved places [task 37]
+0x001c4168	gamRestoreChars	high	After a load, gives back the saved state of Jennifer and Brown, the doors' states and the sound options [task 37]
+0x001c43f0	gamRestoreObjects	high	After a load, puts the item in hand, the player's place, the music and the saved flags of each object [task 37]
+0x001c4610	gamResetObjectMotions	high	Starts motion 0 again on every placed object of the map [task 37]
+0x001c46c8	gamHoldPcMotion	high	Stops Jennifer's motion by a speed of almost 0 [task 37]
 0x001c46f4	GamMan::noopAreaLoaded	medium	Original empty post-allocation callback
-0x001c47c4	GamMan::loadArea	high	Read area package, bind VM sections, map owner, actor resources
+0x001c46fc	gamShowMapName	high	Shows the map's name as a message for 180 frames [task 37]
+0x001c47c4	gamLoadArea	high	Loads data/SEQ/Wnnn/Annn/Annn.ARA: script, map data, and a hidden actor for each model in it (R33: GamMan::loadArea) [task 37]
 0x001c4f30	GamMan::noopTransitionKind3	medium	Original empty kind-3 transition target
+0x001c4f38	gamLoadPcMotion	high	Loads a set of Jennifer's motions [task 37]
+0x001c4f70	gamUnloadPcMotion	high	Frees a set of Jennifer's motions [task 37]
+0x001c4fa4	gamDropAllObjects	high	Only calls gamDropObjects [task 37]
 0x001c526c	gamManUpdate	high	GamMan before the tasks: m_vcount + 1, places of Jennifer and Brown, listener, triggers (R33: GamMan::updateWorld) [task 34]
 0x001c574c	isFadeBusy	medium	Predicate over fade state via 131550
 0x001c57a0	GamMan::onExitNotify	medium	Exit-notification handler called by task scheduler
@@ -764,11 +781,22 @@ address	name	confidence	their_description
 0x001c97f0	GamMan::canSelectMap	medium	Chapter-dependent map item (0x0AD0/0AD1/0AD2) plus menu gate
 0x001c9920	GamMan::findAreaLink	medium	Find ID in 0x50-byte chapter records, dispatch query
 0x001c9c1c	GamMan::setSetting	medium	Selector-based apply (restore applied value)
+0x001cb638	gamEndWorld	high	Leaves the play: control off, maps and objects dropped, world state reset, tasks of three kinds stopped [task 37]
 0x001ccc30	GamMan::removeObject	medium	Remove actor or placed world object and links
-0x001cd044	GamMan::requestTransition	medium	Publish pending transition fields, notify scheduler
-0x001cd224	GamMan::prepareArea	medium	Call 1CB01C and lifetime worker 1CDF5C with kind 2
-0x001cd7c8	GamMan::dispatchTransition	high	Dispatch transition kinds 1/2/3 then commit to script context
-0x001cdf5c	GamMan::cleanupObjects	medium	Filter lists by ID category; clean/unlink/recycle (+0x1D350/+0x1D990)
+0x001cd044	gamRequestJump	high	Asks for a move to another chapter or area with a place to arrive at; the frame after does it (R33: GamMan::requestTransition) [task 37]
+0x001cd224	gamPrepareArea	high	Drops the map and what belongs to the area left (R33: GamMan::prepareArea) [task 37]
+0x001cd25c	gamStepJump	high	Does a move gamRequestJump asked for: control off, drops scripts, triggers and effects, then gamDoJump [task 37]
+0x001cd404	gamPlaceDogByPc	high	Puts Brown 35 to Jennifer's side, turned as Jennifer is [task 37]
+0x001cd60c	gamPlacePcFromLastMap	high	Puts Jennifer where the last map's place falls in the new one, 50 further on, and Brown with them [task 37]
+0x001cd7c8	gamDoJump	high	Loads the chapter or the area of m_curStat and tells the scripts where the player is (R33: GamMan::dispatchTransition) [task 37]
+0x001cd954	gamDressPlayers	high	Loads Jennifer's and Brown's models by costume (out of range: the usual one) and the chapter's motions [task 37]
+0x001cdbf0	gamDropWorld	high	Drops all a chapter holds: menu, stats, actors, sounds, callbacks, effects, scripts, objects, triggers [task 37]
+0x001cdf5c	gamDropArea	high	Drops what belongs to an area or, by mode, to all: characters, objects, triggers, effects, callbacks (R33: GamMan::cleanupObjects) [task 37]
+0x001cea44	gamDropPlacedObjects	high	Frees the models of the placed objects (VFchr) and, unless told to keep it, their list [task 37]
+0x001cebf8	gamForgetSectors	high	Clears the sector of every character and object [task 37]
+0x001ced18	gamDropObjects	high	Deletes every character and object; keeps Jennifer and Brown while the script flag 0x8000 says so [task 37]
+0x001cf2e8	gamDropEnemies	high	Stops the enemies' tasks and deletes every enemy [task 37]
+0x001cf518	gamHideAll	high	Hides or shows every character and object [task 37]
 0x001cf854	GamMan::createMsgTask	medium	Allocate message owner (0x9C0 bytes), register handle (+0x222A0)
 0x001cf9d4	GamMan::isMsgTaskDone	medium	Message wait completion: stored handle (+0x222A0), modal handle +0x2227C
 0x001cfbe4	GamMan::setActorPos	medium	Resolve actor ID, invoke position setter 1D89C4

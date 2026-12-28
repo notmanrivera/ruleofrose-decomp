@@ -50,8 +50,8 @@ void func_00181128(void *, int);
 void func_001E70DC(GamTaskMan *, int);
 int func_00180CA8(SndMan *, int);
 int func_0010423C(int, int);
-void func_001C0D44(GamMan *);
-void func_001C0D70(GamMan *);
+void gamDropAndInit(GamMan *);
+void gamInit(GamMan *);
 void rxGsVSync(int);
 int LoadExecPS2(const char *, int, char **);
 

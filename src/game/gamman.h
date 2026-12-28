@@ -68,7 +68,7 @@ struct GamItemStock {
     }
 } __attribute__((aligned(16)));
 
-// m_unk18BC0's element, 6 bytes (func_001C4168).
+// m_unk18BC0's element, 6 bytes (gamRestoreChars).
 struct GamElem18BC0 {
     short m_unk00;
     unsigned short m_unk02;
@@ -95,7 +95,7 @@ struct GamPair {
     int m_val;
 };
 
-// 0x20 bytes copied whole into GamMan by func_001CF7D0; func_001C46FC fills
+// 0x20 bytes copied whole into GamMan by func_001CF7D0; gamShowMapName fills
 // the first 0x1C on its stack. Field names are guesses.
 struct GamMsgRect {
     int m_x;
@@ -195,14 +195,14 @@ public:
     FCHRstat *m_unk1F248;                           // +0x1F248: backing storage for m_unk1F24C's slots
     int m_unk1F24C[0x180];                          // +0x1F24C: func_001CC004 fills it with one value
     unsigned char m_pad1F84C[0x34];
-    GamPool<GamElem1F880, 0x80> m_unk1F880;         // +0x1F880: ctor; func_001C47C4
-    GamPool<GamPair, 0x80> m_unk202C0;              // +0x202C0: ctor; func_001C143C (8-byte elements, layout unknown)
+    GamPool<GamElem1F880, 0x80> m_unk1F880;         // +0x1F880: ctor; gamLoadArea
+    GamPool<GamPair, 0x80> m_unk202C0;              // +0x202C0: ctor; gamResetWorld (8-byte elements, layout unknown)
     GamPool<GamPair, 0x80> m_unk20B00;              // +0x20B00: key/value pairs: func_001CBAFC, func_001CBB80, func_001CBD0C
     ACHRstat *m_achrTbl[0x80];                      // +0x21340: set_achr: [oid & 0x1FF]
     FCHRstat *m_fchrTbl[0x200];                     // +0x21540: delete_fchr_core: [oid & 0x1FF]; the size is a guess (0x40 + 0x180 + 0x40 list nodes)
     unsigned char m_pad21D40[0x200];
     int m_curStat;                                  // +0x21F40: getCurStat
-    int m_prevStat;                                 // +0x21F44: m_curStat before the last change (func_001CD044)
+    int m_prevStat;                                 // +0x21F44: m_curStat before the last change (gamRequestJump)
     unsigned int m_sysFlg;                          // +0x21F48: getSysFlg, chkSysFlg, isOneSec (bit 0), setExistMenu (0x400)
     unsigned int m_sysFlg2;                         // +0x21F4C: chkSysFlg2, setSysFlg2, unsetSysFlg2
     int m_chapter;                                  // +0x21F50: getChapter
@@ -292,7 +292,7 @@ public:
     int m_unk222E4[0x20];                           // +0x222E4
     unsigned int m_emyParam;                        // +0x22364: setEmyParam
     unsigned int m_sysTime;                         // +0x22368
-    char m_unk2236C[4][0x40];                       // +0x2236C: four strings: func_001C143C clears the first byte of each
+    char m_unk2236C[4][0x40];                       // +0x2236C: four strings: gamResetWorld clears the first byte of each
     GamList<GamStatElem> *m_statList;               // +0x2246C
     GamElem22470 m_unk22470[3];                     // +0x22470..+0x224FF
     unsigned char m_pad22500[0x30];
@@ -315,7 +315,7 @@ public:
     int m_p_keep_buf;                               // +0x225E8: original name (dropMap, drop_stat debug strings); heapFree'd by dropMap
     unsigned char m_pad225EC[0x4];
     int m_unk225F0;                                 // +0x225F0
-    int m_unk225F4[26];                             // +0x225F4: func_001C0D70 sets them one by one
+    int m_unk225F4[26];                             // +0x225F4: gamInit sets them one by one
     unsigned char m_pad2265C[0x400];
     unsigned char m_unk22A5C[0x24];                 // +0x22A5C
     int m_evtPack;                                  // +0x22A80: getEvtPack (a pointer)
@@ -412,7 +412,7 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags);
 extern "C" int func_001D1720(GamMan *self, unsigned int oid, int flags);
 extern "C" void func_001C687C(GamMan *self, unsigned int theOID);  // shows an object's actors
 extern "C" void func_001C6A04(GamMan *self);
-extern "C" void func_001CDF5C(GamMan *self, int, int);
+extern "C" void gamDropArea(GamMan *self, int, int);
 extern "C" void func_001CCC30(GamMan *self, int oid);
 
 // gamman.cpp functions that take the GamMan as their first argument. Many of
@@ -435,7 +435,7 @@ extern "C" void func_001CB970(GamMan *self, void *, int, float *);
 extern "C" int func_001CBDB8(GamMan *self, int);
 extern "C" int func_001CBE38(GamMan *self, unsigned int oid);
 extern "C" int func_001CBF4C(GamMan *self, unsigned int oid);
-extern "C" void func_001CD224(GamMan *self);
+extern "C" void gamPrepareArea(GamMan *self);
 extern "C" float func_001CFB48(GamMan *self, unsigned int oid, unsigned int other);
 extern "C" int func_001CFBE4(GamMan *self, unsigned int oid, float *pos);
 extern "C" void func_001CFE78(GamMan *self, unsigned int oid, float *rotation);
@@ -458,7 +458,7 @@ extern "C" int func_001C6FE0(GamMan *self, int, int, int);
 // Makes an object of kind theCode >> 10 unless theOid names one already,
 // loads the model theName into the scene for it and returns its object id.
 extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short theCode, const char *theName, int theUnused, unsigned int theOid, unsigned short theUid, int theA, int theB);
-extern "C" void func_001C4F38(GamMan *self, int);
+extern "C" void gamLoadPcMotion(GamMan *self, int);
 extern "C" void func_001CA0D4(GamMan *self, int, int);     // empty in the game
 extern "C" void func_001CA0DC(GamMan *self, const char *theName, int, int);
 extern "C" void func_001CC560(GamMan *self, unsigned short, int, int, int, int, int, int, float, int, int, const float *, int);

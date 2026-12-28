@@ -377,7 +377,7 @@ extern "C" int func_001AABB4(MnuTitle *, const BedPad *);
 extern "C" int func_001AAED0(MnuTitle *, const BedPad *);
 extern "C" int func_001AAF98(MnuTitle *, const BedPad *);
 extern "C" int func_001AB04C(MnuTitle *, const BedPad *);
-extern "C" void func_001C1378(GamMan *);
+extern "C" void gamResetForContinue(GamMan *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void func_001E107C(GamSndMan *);
 extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
@@ -538,7 +538,7 @@ close:
         break;
     case 6:
         self->m_step0 = 8;
-        func_001C1378(&D_007812C0);
+        gamResetForContinue(&D_007812C0);
         // fall through
     case 5:
     case 8:

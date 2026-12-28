@@ -84,7 +84,7 @@ extern "C" int func_001A074C(MnuSub104 *);
 extern "C" void func_001A0684(MnuSub104 *, int);
 extern "C" void func_00211BE4(ScrMan *, unsigned int, int, int, int);
 extern "C" int func_00213D00(ScrMan *, unsigned int, int);
-extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
+extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 extern "C" void func_001C5D08(GamMan *, int);
 extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" int func_001A06D4(MnuSub104 *, int);
@@ -604,7 +604,7 @@ extern "C" int func_001F2EC4(TskFrameFunc *arg0)
 
 extern "C" void func_001E7544(GamTaskMan *, int);
 extern "C" void effManRemoveAll(EffMan *);
-extern "C" void func_001CB638(GamMan *);
+extern "C" void gamEndWorld(GamMan *);
 extern "C" void sceneSetFocusMode(MagScene *, int);
 extern "C" void func_001F438C(TskMovie *, const char *);
 #ifdef ROR_ENHANCE
@@ -661,7 +661,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
         if (arg0->m_cnt-- <= 0) {
             func_001E7544(&D_007A3D80, 1);
             effManRemoveAll(D_006FBD80.getEffMan());
-            func_001CB638(&D_007812C0);
+            gamEndWorld(&D_007812C0);
             arg0->m_cnt = 0;
             arg0->m_step = 103;
         }
@@ -689,7 +689,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
 #ifdef ROR_ENHANCE
         ror_enhance_retry();
 #endif
-        func_001CD044(&D_007812C0, 1, -1, -1, 0x63, 0xCCCCCCCC);
+        gamRequestJump(&D_007812C0, 1, -1, -1, 0x63, 0xCCCCCCCC);
         arg0->m_step = 999;
         break;
     case 999:
@@ -861,7 +861,7 @@ block_6:
         return 0;
     case 1:
         if (func_00213D00(&D_007A4440, arg0->m_param.u[0], 0) == 0) {
-            func_001CD044(&D_007812C0, 2, arg0->m_param.i[2], 0, -1, arg0->m_param.i[3]);
+            gamRequestJump(&D_007812C0, 2, arg0->m_param.i[2], 0, -1, arg0->m_param.i[3]);
             D_007812C0.m_jumpAreaAct[1] = 0;
             D_007812C0.m_jumpAreaAct[0] = 0;
             return 1;

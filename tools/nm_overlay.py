@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Boot-test NON_MATCHING drafts in the real game (phase 3, step S2).
 
-    tools/dock python3 tools/nm_overlay.py game/gamman:func_001C1B48 [file:sym ...]
+    tools/dock python3 tools/nm_overlay.py game/gamman:gamLoadCommon [file:sym ...]
     tools/dock python3 tools/nm_overlay.py --none        # the harness alone
 
 Builds build/nm/run/SLUS_214.48: the matching ELF, unchanged, plus a "cave"
@@ -22,14 +22,14 @@ No game data is written anywhere but build/.
 
 Proof that a draft runs: build again with --poison (a break at its first
 instruction). If that copy hangs where the plain one goes on, the game
-reached the draft. First result (2026-12-12): game/gamman func_001C1B48
+reached the draft. First result (2026-12-12): game/gamman gamLoadCommon
 (56 of 271 instructions differ) runs at boot and the game reaches the
 intro movie.
 
 Beyond the title screen (tools/nm_pad.py, tools/nm_state.py):
 
     tools/dock python3 tools/nm_overlay.py --none --pad --reserve 0x80000
-    tools/dock python3 tools/nm_overlay.py --pad first_room.txt --reserve 0x80000 game/gamman:func_001C1B48
+    tools/dock python3 tools/nm_overlay.py --pad first_room.txt --reserve 0x80000 game/gamman:gamLoadCommon
 
 --pad puts a pad hook in front of the cave (a page for its code, one for
 its state and script, a ring for recordings) and points BedPad::update's
@@ -305,7 +305,7 @@ def unpatchable(sym, gsyms):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("drafts", nargs="*", help="file:symbol, e.g. game/gamman:func_001C1B48")
+    ap.add_argument("drafts", nargs="*", help="file:symbol, e.g. game/gamman:gamLoadCommon")
     ap.add_argument("--none", action="store_true", help="no draft: only rewrite the ELF (harness test)")
     ap.add_argument("--poison", action="store_true",
                     help="put a break at the first draft's first instruction: if the game then hangs, the draft runs")

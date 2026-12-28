@@ -15,9 +15,9 @@
 #include "utl/utlfind.h"
 #include "sdk/stdio.h"
 
-extern "C" void func_001CD044(GamMan *self, int stat, int map, int theC, int chapter, int placement);
+extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" int func_001C7E40(GamMan *self, int uid, int num);
-extern "C" void func_001C3D38(GamMan *self);
+extern "C" void gamPlacePlayer(GamMan *self);
 extern "C" void func_001C8214(GamMan *self, int place);
 extern "C" void func_001C9784(GamMan *self, unsigned short theA);
 extern "C" int func_001C9920(GamMan *self, int id, int what, void *a, void *b);
@@ -58,7 +58,7 @@ static void arrive()
             const int flags = man->m_sysFlg, flags2 = man->m_sysFlg2;
             s_arriving = 0;
             man->m_placement = door->m_unk00;
-            func_001C3D38(man);
+            gamPlacePlayer(man);
             man->m_sysFlg = flags;
             man->m_sysFlg2 = flags2;
             return;
@@ -158,7 +158,7 @@ void ror_enhance_dev(EmyManager *foes)
         switch (kind) {
         case ROR_DEV_ROOM:
             if (hasRoom(value)) {
-                func_001CD044(&D_007812C0, 2, value, 0, -1, SAME_PLACE);
+                gamRequestJump(&D_007812C0, 2, value, 0, -1, SAME_PLACE);
                 s_arriving = value;
                 s_tries = 60;
             } else
@@ -192,7 +192,7 @@ void ror_enhance_dev(EmyManager *foes)
             D_007812C0.m_pc->m_lp = ((GamUnqA0 *)D_007812C0.m_pc->m_unk424)->m_stat.m_maxLp;
             break;
         case ROR_DEV_CHAPTER:
-            func_001CD044(&D_007812C0, 1, -1, -1, value, SAME_PLACE);
+            gamRequestJump(&D_007812C0, 1, -1, -1, value, SAME_PLACE);
             break;
         case ROR_DEV_STEP:
             D_007B205C->m_unk9C = value;

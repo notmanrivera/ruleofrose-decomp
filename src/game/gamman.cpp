@@ -49,9 +49,9 @@ extern "C" void func_001DDAA8(GamTrgMan *);
 extern "C" void func_001CF6BC(GamMan *, int, int *);
 extern "C" void func_001C65E8(GamMan *, int) ASM_NOTHROW;
 extern "C" int func_001C58B8(GamMan *, int);
-extern "C" void func_001CD404(GamMan *);
+extern "C" void gamPlaceDogByPc(GamMan *);
 extern "C" void func_001CBB80(GamMan *, int);
-extern "C" void func_001C4FA4(GamMan *);
+extern "C" void gamDropAllObjects(GamMan *);
 extern "C" int func_001CBAFC(GamMan *, int);
 extern "C" void func_001CB24C(GamMan *, int);
 extern "C" void func_001CB384(GamMan *, int);
@@ -86,7 +86,7 @@ struct GamColliQuad {
     float m_y;
     float m_h;
 };
-extern "C" void func_001C3D38(GamMan *);
+extern "C" void gamPlacePlayer(GamMan *);
 extern "C" void func_001E15D0(GamSndMan *, const GamSndBgm *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
@@ -138,7 +138,7 @@ extern "C" void func_0020F1FC(ScrMan *);
 extern "C" void func_001DD7BC(GamTrgMan *, int);
 extern "C" void func_001DDDBC(GamTrgMan *, int);
 extern "C" void func_001CBD0C(GamMan *, int);
-extern "C" void func_001CD7C8(GamMan *);
+extern "C" void gamDoJump(GamMan *);
 struct Tbl4_C58C0 {
     int a, b, c, d; };
 extern const Tbl4_C58C0 D_002FB920;
@@ -176,7 +176,7 @@ extern "C" void func_001E7544(GamTaskMan *, int);
 extern "C" void func_001E7618(GamTaskMan *);
 extern "C" void func_001635E0(EmyManager *);
 extern "C" void func_001E2178(GamSndMan *);
-extern "C" void func_001CEBF8(GamMan *);
+extern "C" void gamForgetSectors(GamMan *);
 extern "C" int func_001C574C(GamMan *self) throw();
 extern "C" int func_001C58C0(GamMan *, int);
 extern "C" void func_001D3B44(GamMan *);
@@ -184,11 +184,11 @@ extern "C" int s2dMesFadeIn(S2dMes *, int, int);
 extern "C" int s2dMesFadeOut(S2dMes *, int, int);
 extern "C" int s2dMesSetOffset3(S2dMes *, int, int, int, int);
 extern "C" void func_001CF95C(GamMan *);
-extern "C" void func_001CDBF0(GamMan *);
-extern "C" void func_001C143C(GamMan *);
+extern "C" void gamDropWorld(GamMan *);
+extern "C" void gamResetWorld(GamMan *);
 extern "C" void func_001DD414(GamTrgMan *);
 extern "C" void func_001E0F1C(GamSndMan *);
-extern "C" void func_001CF518(GamMan *, int);
+extern "C" void gamHideAll(GamMan *, int);
 extern "C" void func_001E77B4(GamTaskMan *, int);
 struct GamList16 {
     struct Node {
@@ -309,10 +309,10 @@ extern const char D_002FB330[];
 extern const char D_002FB350[];
 extern int D_006FE04C;
 extern int D_00727BD0;
-extern "C" void func_001C0D70(GamMan *);
-extern "C" void func_001C2848(GamMan *, int, int);
+extern "C" void gamInit(GamMan *);
+extern "C" void gamLoadChapterSe(GamMan *, int, int);
 extern "C" int func_001C96C8(GamMan *, unsigned int);
-extern "C" void func_001CED18(GamMan *);
+extern "C" void gamDropObjects(GamMan *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern int D_002B8F50;
 extern GamTaskMan D_007A3D80;
@@ -320,13 +320,13 @@ extern GamTaskMan D_007A3D80;
 
 static inline void *gamSub22220() { return D_007812C0.getUnqMan(); }
 
-extern "C" void func_001C0D44(GamMan *self)
+extern "C" void gamDropAndInit(GamMan *self)
 {
-    func_001C4FA4(self);
-    func_001C0D70(self);
+    gamDropAllObjects(self);
+    gamInit(self);
 }
 
-extern "C" void func_001C0D70(GamMan *self)
+extern "C" void gamInit(GamMan *self)
 {
     self->m_sysFlg2 = 0x8000;
     self->m_vcount = 0;
@@ -422,10 +422,10 @@ extern "C" void func_001C0D70(GamMan *self)
     self->m_unk225F4[12] = 0;
     doorHead->m_unk08 = 0;
     self->m_placement = invalidOffset;
-    func_001C143C(self);
+    gamResetWorld(self);
 }
 
-extern "C" void func_001C1378(GamMan *arg0)
+extern "C" void gamResetForContinue(GamMan *arg0)
 {
     struct { char pad0[16]; } stack;
     int temp_a0;
@@ -448,7 +448,7 @@ extern "C" void func_001C1378(GamMan *arg0)
     (*(int *)&arg0->m_vcount) = 0;
 }
 
-extern "C" void func_001C143C(GamMan *self)
+extern "C" void gamResetWorld(GamMan *self)
 {
     int noTask = -1;
     unsigned short emptyItem = 0xA00;
@@ -579,7 +579,7 @@ extern "C" int func_001C1A6C(GamMan *self, int theIdx)
 extern "C" void func_001C1A88(GamMan *) {
 }
 
-extern "C" void func_001C1A90(int arg0, int arg1)
+extern "C" void gamClearFrameBuffer(int arg0, int arg1)
 {
     struct { char pad0[96]; } stack;
     memset((void *)arg1, 0, 0x100000);
@@ -607,7 +607,7 @@ extern "C" void func_0020EEA8(ScrMan *, void *);
 extern "C" void func_001F8FB8();
 extern void *heapRealloc(void *, int);
 
-extern "C" void func_001C1B48(GamMan *self)
+extern "C" void gamLoadCommon(GamMan *self)
 {
     GamSndMan *sound = self->getGamSnd();
     func_001E6734(sound, 0x11, 0, 0, 0, -1);
@@ -662,7 +662,7 @@ extern "C" void func_001C1B48(GamMan *self)
     func_001F8FB8();
 }
 
-extern "C" void func_001C1F84(GamMan *, DOOR_OBJ_HEAD *dst_header, const DOOR_OBJ_HEAD *src_header, int count)
+extern "C" void gamCopyOldDoors(GamMan *, DOOR_OBJ_HEAD *dst_header, const DOOR_OBJ_HEAD *src_header, int count)
 {
     *dst_header = *src_header;
     DstEntry1F84 *dst = (DstEntry1F84 *)(dst_header + 1);
@@ -684,9 +684,9 @@ extern "C" int func_0017E5C0(WrdSrv *, int);
 extern "C" int func_001D96EC(ObjStat *, ObjStatSave *);
 extern "C" void func_0020EDA4(ScrMan *, ScrBlock18000 *);
 extern "C" void func_001C46F4(GamMan *, void *);
-extern "C" void func_001C2F50(GamMan *, int);
+extern "C" void gamLoadChapterAudio(GamMan *, int);
 
-extern "C" void func_001C204C(GamMan *self, int chapter)
+extern "C" void gamLoadChapter(GamMan *self, int chapter)
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     system->func_00117EC0();
@@ -758,7 +758,7 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
             *self->m_doorObjHead = *doors;
             memcpy(self->m_doorObj, doors + 1, count * sizeof(DOOR_OBJ));
         } else {
-            func_001C1F84(self, self->m_doorObjHead, doors, count);
+            gamCopyOldDoors(self, self->m_doorObjHead, doors, count);
         }
 
         int size = pfh1.getFileOffset(3) - pfh2.getFileOffset(2);
@@ -781,7 +781,7 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
         self->m_chapter = chapter;
     }
 
-    func_001C2F50(self, self->m_chapter);
+    gamLoadChapterAudio(self, self->m_chapter);
     float position[4];
     float rotation[4];
     memset(position, 0, sizeof(position));
@@ -813,7 +813,7 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
         func_001E4458(self->getGamSnd(), const_cast<char *>(bank), buffer, 0); \
     }
 
-extern "C" void func_001C2848(GamMan *self, int chapter, int loadCommon)
+extern "C" void gamLoadChapterSe(GamMan *self, int chapter, int loadCommon)
 {
     void *buffer = D_006E9800.alloc(0x101480, D_002FB3C8, 0x5E5, 0, 1);
     FileReader reader;
@@ -882,7 +882,7 @@ extern "C" void func_001C2848(GamMan *self, int chapter, int loadCommon)
     heapFree(buffer);
 }
 
-extern "C" void func_001C2F50(GamMan *self, int chapter)
+extern "C" void gamLoadChapterAudio(GamMan *self, int chapter)
 {
     void *buffer = D_006E9800.alloc(0x101480, D_002FB3C8, 0x62B, 0, 1);
     FileReader reader;
@@ -962,7 +962,7 @@ extern "C" void func_001C2F50(GamMan *self, int chapter)
     heapFree(buffer);
 }
 
-extern "C" void func_001C387C(GamMan *self)
+extern "C" void gamShowMapObjects(GamMan *self)
 {
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *>::iterator last;
@@ -995,10 +995,10 @@ extern "C" void func_001C387C(GamMan *self)
     }
 }
 
-extern "C" void func_001C3A48(GamMan *arg0, void *arg1)
+extern "C" void gamLoadAreaFromPack(GamMan *arg0, void *arg1)
 {
     int cnt = 0;
-    func_001C387C(arg0);
+    gamShowMapObjects(arg0);
     func_001C1A88(arg0);
     BedPfh pfh(arg1);
     int num = pfh.getSize();
@@ -1027,7 +1027,7 @@ struct GamMapEntryPoint {
     float m_yaw;
 };
 
-extern "C" void func_001C3D38(GamMan *self)
+extern "C" void gamPlacePlayer(GamMan *self)
 {
     float position[4];
     float rotation[4];
@@ -1140,13 +1140,13 @@ extern "C" void func_001C3D38(GamMan *self)
 place_player:
     func_001CB520(placeSubject, placePosition);
     func_001CB57C(self, angles);
-    func_001CD404(self);
+    gamPlaceDogByPc(self);
 
 placed:
     self->m_sysFlg |= 0x20;
 }
 
-extern "C" void func_001C4168(GamMan *arg0)
+extern "C" void gamRestoreChars(GamMan *arg0)
 {
     if (arg0->chkSysFlg2(0x40)) {
         func_001C541C(arg0, arg0->m_inuMode);
@@ -1186,7 +1186,7 @@ extern "C" void func_001C4168(GamMan *arg0)
     arg0->unsetSysFlg2(0x2000);
 }
 
-extern "C" void func_001C43F0(GamMan *arg0)
+extern "C" void gamRestoreObjects(GamMan *arg0)
 {
     if (arg0->m_pcEquipItem != 0xA00) {
         func_001C7A4C(arg0, arg0->m_pcEquipItem);
@@ -1195,7 +1195,7 @@ extern "C" void func_001C43F0(GamMan *arg0)
         arg0->unsetSysFlg2(0x40);
         arg0->m_placement = -0x33333335;
         int i = 0;
-        func_001C3D38(arg0);
+        gamPlacePlayer(arg0);
         func_001E15D0(arg0->getGamSnd(), arg0->getBgm());
         func_001E1920(arg0->getGamSnd(), 1, 0, 0);
         GamPair *p = arg0->m_unk18BC4;
@@ -1235,7 +1235,7 @@ extern "C" void func_001C43F0(GamMan *arg0)
     arg0->unsetSysFlg2(0x800);
 }
 
-extern "C" void func_001C4610(GamMan *arg0)
+extern "C" void gamResetObjectMotions(GamMan *arg0)
 {
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *>::iterator last;
@@ -1253,7 +1253,7 @@ extern "C" void func_001C4610(GamMan *arg0)
     }
 }
 
-extern "C" void func_001C46C8(GamMan *arg0)
+extern "C" void gamHoldPcMotion(GamMan *arg0)
 {
     DogActor *actor = arg0->m_pcActor;
     if (actor != 0) {
@@ -1264,7 +1264,7 @@ extern "C" void func_001C46C8(GamMan *arg0)
 extern "C" void func_001C46F4(GamMan *, void *) {
 }
 
-extern "C" void func_001C46FC(GamMan *arg0)
+extern "C" void gamShowMapName(GamMan *arg0)
 {
     if (func_0017EA44(&D_00298EE0, arg0->m_mapNo) != 0) {
         sprintf(D_006E9640, "%s #f060 \n", func_001DB8E8(static_cast<GamMapObj *>(arg0->getMapObjPtr()), 2, -1));
@@ -1284,14 +1284,14 @@ extern "C" void func_001C46FC(GamMan *arg0)
 extern "C" void effStartFog3();
 extern "C" int func_0020E400();
 extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
-extern "C" void func_001CD954(GamMan *arg0);
+extern "C" void gamDressPlayers(GamMan *arg0);
 extern "C" void func_001C766C(GamMan *arg0);
 extern "C" void func_001C76CC(GamMan *arg0);
 void printFreeMem();                    // unk/TskCamera.cpp
 // Builds the area self->m_mapNo: reads its pack (data/<lang>/Wnnn/Annn/
 // Annn.ARA; its first sectors, then all of it), hands the script to ScrMan and
 // makes a hidden actor of every model in it, listed in m_unk1F880.
-extern "C" void func_001C47C4(GamMan *self)
+extern "C" void gamLoadArea(GamMan *self)
 {
     self->m_realMemSize = 0;
     self->setSysFlg2(0x8001800);
@@ -1308,10 +1308,10 @@ extern "C" void func_001C47C4(GamMan *self)
     ror_enhance_dress(self);
 #endif
     if (self->chkSysFlg2(0x10000000)) {
-        func_001CD954(self);
+        gamDressPlayers(self);
     }
     effStartFog3();
-    func_001C387C(self);
+    gamShowMapObjects(self);
     if (self->m_sysFlg2 & 0x1000000) {
         func_001C766C(self);
         self->m_sysFlg2 &= ~0x1000000;
@@ -1392,19 +1392,19 @@ extern "C" void func_001C47C4(GamMan *self)
 extern "C" void func_001C4F30(void) {
 }
 
-extern "C" void func_001C4F38(GamMan *arg0, int arg1)
+extern "C" void gamLoadPcMotion(GamMan *arg0, int arg1)
 {
     reinterpret_cast<MagSystem *>(&D_006E9840)->loadPcMotion(arg0->m_pcChrNo, arg1, 1);
 }
 
-extern "C" void func_001C4F70(GamMan *arg0, int arg1)
+extern "C" void gamUnloadPcMotion(GamMan *arg0, int arg1)
 {
     reinterpret_cast<MagSystem *>(&D_006E9840)->unloadActorMotion(arg0->m_pcChrNo, arg1);
 }
 
-extern "C" void func_001C4FA4(GamMan *self)
+extern "C" void gamDropAllObjects(GamMan *self)
 {
-    func_001CED18(self);
+    gamDropObjects(self);
 }
 
 // Through a parameter the address of D_007812C0 is not folded into the member's.
@@ -2321,14 +2321,14 @@ extern "C" void func_001C766C(GamMan *arg0)
 {
     func_0017F5E8((SndMan *)&D_007B2580, 8);
     func_00180B30(reinterpret_cast<SndMan *>(&D_007B2580), 0x1F);
-    func_001C2848(arg0, arg0->m_chapter, 1);
+    gamLoadChapterSe(arg0, arg0->m_chapter, 1);
 }
 
 extern "C" void func_001C76CC(GamMan *arg0)
 {
     func_0017F5E8((SndMan *)&D_007B2580, 8);
     func_00180B30(reinterpret_cast<SndMan *>(&D_007B2580), 0xC);
-    func_001C2848(arg0, arg0->m_chapter, 0);
+    gamLoadChapterSe(arg0, arg0->m_chapter, 0);
 }
 
 extern "C" void func_001C772C(GamMan *self, unsigned short item, int useEquipped)
@@ -3653,7 +3653,7 @@ extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int s
 
     elem.m_unk04[0] = id;
     elem.m_unk04[1] = D_006E9840.addMap(id, (int)data, 0);
-    func_001C4610(self);
+    gamResetObjectMotions(self);
     elem.m_flg = status << 30;
     self->m_unk1D240.push_back(elem);
     self->m_mapModelNo = elem.m_unk04[1];
@@ -4078,15 +4078,15 @@ extern "C" void func_001CB608(GamMan *arg0, int kind, void *data)
     }
 }
 
-extern "C" void func_001CB638(GamMan *arg0)
+extern "C" void gamEndWorld(GamMan *arg0)
 {
     func_001C6A40((GamMan *)arg0, 0x100000);
     func_001CF95C(arg0);
     func_001CB01C(arg0, 2);
-    func_001CDBF0(arg0);
-    func_001C143C(arg0);
-    func_001CF518(arg0, 1);
-    func_001CED18(arg0);
+    gamDropWorld(arg0);
+    gamResetWorld(arg0);
+    gamHideAll(arg0, 1);
+    gamDropObjects(arg0);
     func_001E77B4(&D_007A3D80, 0x13);
     func_001E77B4(&D_007A3D80, 0x14);
     func_001E77B4(&D_007A3D80, 5);
@@ -4598,7 +4598,7 @@ extern "C" void func_001CCC30(GamMan *self, int theOID)
 }
 
 static inline GamSysWork *sysWork() { return reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA); }
-extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
+extern "C" void gamRequestJump(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
     arg0->m_placement = arg5;
     arg0->setSysFlg2(0x80000000);
     if (arg1 == 1) {
@@ -4640,13 +4640,13 @@ extern "C" void func_001CD044(GamMan *arg0, int arg1, int arg2, int arg3, int ar
     }
 }
 
-extern "C" void func_001CD224(GamMan *arg0)
+extern "C" void gamPrepareArea(GamMan *arg0)
 {
     func_001CB01C(arg0, 2);
-    func_001CDF5C(arg0, 2, 0);
+    gamDropArea(arg0, 2, 0);
 }
 
-extern "C" void func_001CD25C(GamMan *self)
+extern "C" void gamStepJump(GamMan *self)
 {
     if (self->chkSysFlg(0x8000)) {
         return;
@@ -4665,7 +4665,7 @@ extern "C" void func_001CD25C(GamMan *self)
             func_001C6A40((GamMan *)self, 0x100000);
             if (self->m_unk2221C != 3) {
                 if (self->m_unk2221C == 5) {
-                    func_001CDBF0(self);
+                    gamDropWorld(self);
                     func_001CB01C(self, 0);
                     func_0020F1FC(&D_007A4440);
                 }
@@ -4675,7 +4675,7 @@ extern "C" void func_001CD25C(GamMan *self)
                 func_001DDDBC(self->getTrgMan(), 2);
                 func_001CBD0C(self, 2);
             }
-            func_001CD7C8(self);
+            gamDoJump(self);
             self->unsetSysFlg2(2);
         } else if (flg & 1) {
             if (func_001E7D7C((GamTaskMan *)&D_007A3D80, self->m_bgLoadTaskID) != 0) {
@@ -4687,7 +4687,7 @@ extern "C" void func_001CD25C(GamMan *self)
 
 extern "C" void func_00144398(float *);
 extern "C" void func_001443D8(float *);
-extern "C" void func_001CD404(GamMan *self)
+extern "C" void gamPlaceDogByPc(GamMan *self)
 {
     float offset[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
@@ -4714,7 +4714,7 @@ extern "C" void func_001CD404(GamMan *self)
 
 extern "C" float func_001DB9C4(GamMapObj *);
 extern "C" float func_001DBA00(GamMapObj *);
-extern "C" void func_001CD60C(GamMan *self)
+extern "C" void gamPlacePcFromLastMap(GamMan *self)
 {
     if (self->chkSysFlg(0x20)) {
         self->m_sysFlg |= 0x4000;
@@ -4738,7 +4738,7 @@ extern "C" void func_001CD60C(GamMan *self)
         vu0CopyVector(self->m_pcPos, self->m_pcPosAMJ);
         sceVu0AddVector(pos, self->m_pcPos, ofs);
         func_001D89C4(self->m_pc, pos);
-        if (self->m_dog != 0) func_001CD404(self);
+        if (self->m_dog != 0) gamPlaceDogByPc(self);
     }
     sysWork()->m_mapX = (int)func_001DB9C4(static_cast<GamMapObj *>(self->getMapObjPtr()));
     sysWork()->m_mapZ = (int)func_001DBA00(static_cast<GamMapObj *>(self->getMapObjPtr()));
@@ -4747,17 +4747,17 @@ extern "C" void func_001CD60C(GamMan *self)
 extern "C" void func_001CD7C0(GamMan *, int) {
 }
 
-extern "C" void func_001C47C4(GamMan *);
-extern "C" void func_001CD60C(GamMan *);
+extern "C" void gamLoadArea(GamMan *);
+extern "C" void gamPlacePcFromLastMap(GamMan *);
 void printFreeMem();                    // unk/TskCamera.cpp
-extern "C" void func_001C204C(GamMan *, int);
-extern "C" void func_001CD7C8(GamMan *self)
+extern "C" void gamLoadChapter(GamMan *, int);
+extern "C" void gamDoJump(GamMan *self)
 {
     if (self->m_curStat == 2) {
-        func_001CD224(self);
-        func_001C47C4(self);
+        gamPrepareArea(self);
+        gamLoadArea(self);
         self->m_unk225E4 = 0;
-        func_001CD60C(self);
+        gamPlacePcFromLastMap(self);
         printFreeMem();
     } else if (self->m_curStat == 3) {
         func_001C4F30();
@@ -4768,7 +4768,7 @@ extern "C" void func_001CD7C8(GamMan *self)
         self->m_sysFlg &= ~0x20;
         sysWork()->m_mapX = 0;
         sysWork()->m_mapZ = 0;
-        func_001C204C(self, self->m_chapter);
+        gamLoadChapter(self, self->m_chapter);
     }
     sysWork()->m_prevMapNo = self->m_prevMapNo;
     int unk10 = self->m_unk21F88;
@@ -4792,7 +4792,7 @@ extern "C" void func_001CD7C8(GamMan *self)
 
 
 
-extern "C" void func_001CD954(GamMan *arg0)
+extern "C" void gamDressPlayers(GamMan *arg0)
 {
     arg0->m_sysFlg2 = (arg0->m_sysFlg2 & ~0x10000000) | 0x20000000;
     if ((unsigned int)(arg0->m_pcCostume - 0x2005) >= 5U) {
@@ -4813,37 +4813,37 @@ extern "C" void func_001CD954(GamMan *arg0)
     }
     switch (arg0->m_chapter) {
     case 1:
-        func_001C4F38(arg0, 4);
+        gamLoadPcMotion(arg0, 4);
         break;
     case 2:
-        func_001C4F38(arg0, 5);
+        gamLoadPcMotion(arg0, 5);
         break;
     case 3:
-        func_001C4F38(arg0, 6);
+        gamLoadPcMotion(arg0, 6);
         break;
     case 4:
-        func_001C4F38(arg0, 7);
+        gamLoadPcMotion(arg0, 7);
         break;
     case 5:
-        func_001C4F38(arg0, 8);
+        gamLoadPcMotion(arg0, 8);
         break;
     case 6:
-        func_001C4F38(arg0, 9);
+        gamLoadPcMotion(arg0, 9);
         break;
     case 8:
-        func_001C4F38(arg0, 10);
+        gamLoadPcMotion(arg0, 10);
         break;
     case 10:
-        func_001C4F38(arg0, 11);
+        gamLoadPcMotion(arg0, 11);
         break;
     case 11:
-        func_001C4F38(arg0, 12);
+        gamLoadPcMotion(arg0, 12);
         break;
     case 12:
-        func_001C4F38(arg0, 13);
+        gamLoadPcMotion(arg0, 13);
         break;
     case 7:
-        func_001C4F38(arg0, 6);
+        gamLoadPcMotion(arg0, 6);
         break;
     default:
         break;
@@ -4853,7 +4853,7 @@ extern "C" void func_001CD954(GamMan *arg0)
     sysWork()->m_pcCostume2 = c2;
 }
 
-extern "C" void func_001CDBF0(GamMan *self)
+extern "C" void gamDropWorld(GamMan *self)
 {
     self->m_mapNo = -1;
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
@@ -4919,7 +4919,7 @@ extern "C" void func_001CDBF0(GamMan *self)
     func_001CF6BC(self, 0, fade);
     func_001CBD0C(self, 0);
     func_0020F0C8(&D_007A4440, 1);
-    func_001CED18(self);
+    gamDropObjects(self);
     func_001DDC80(triggers);
     func_001DDAA8(triggers);
 
@@ -4937,7 +4937,7 @@ extern "C" void func_001CDBF0(GamMan *self)
 // objects of kind 1; 3: only the objects of kind 3 (the kind is oid >> 30).
 // The do-while loops keep the case after them out of the path the compiler
 // follows, so it reads the iterator again there, as the original does.
-extern "C" void func_001CDF5C(GamMan *self, int mode, int keepObjects)
+extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
 {
     typedef GamList<ObjStat *> ObjectList;
     GamList<ACHRstat *>::iterator actor;
@@ -4986,7 +4986,7 @@ extern "C" void func_001CDF5C(GamMan *self, int mode, int keepObjects)
         break;
     }
 
-    func_001CEBF8(self);
+    gamForgetSectors(self);
     if (!self->m_statList->empty()) {
         self->m_statList->clear();
     }
@@ -5144,7 +5144,7 @@ extern "C" void func_001CDF5C(GamMan *self, int mode, int keepObjects)
 
 // Frees the model of every object of the VFchr list; with theKeep 0 the list
 // is emptied too.
-extern "C" void func_001CEA44(GamMan *self, int theKeep)
+extern "C" void gamDropPlacedObjects(GamMan *self, int theKeep)
 {
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *>::iterator last;
@@ -5169,7 +5169,7 @@ extern "C" void func_001CEA44(GamMan *self, int theKeep)
     }
 }
 
-extern "C" void func_001CEBF8(GamMan *self)
+extern "C" void gamForgetSectors(GamMan *self)
 {
     GamList<ACHRstat *>::iterator it1;
     GamList<ACHRstat *>::iterator last1;
@@ -5191,7 +5191,7 @@ extern "C" void func_001CEBF8(GamMan *self)
     }
 }
 
-extern "C" void func_001CED18(GamMan *self)
+extern "C" void gamDropObjects(GamMan *self)
 {
     GamList<ACHRstat *>::iterator actor;
     GamList<ACHRstat *>::iterator actorEnd;
@@ -5266,11 +5266,11 @@ extern "C" void func_001CED18(GamMan *self)
     }
     self->m_avfchrList.clearUsed();
     if (!(D_007B2060->m_words[7] & 0x80000000)) {
-        func_001CEA44(self, 0);
+        gamDropPlacedObjects(self, 0);
     }
 }
 
-extern "C" void func_001CF2E8(GamMan *self)
+extern "C" void gamDropEnemies(GamMan *self)
 {
     GamList<ACHRstat *>::iterator it;
     GamList<ACHRstat *>::iterator last;
@@ -5301,7 +5301,7 @@ extern "C" void func_001CF2E8(GamMan *self)
     }
 }
 
-extern "C" void func_001CF518(GamMan *self, int arg1)
+extern "C" void gamHideAll(GamMan *self, int arg1)
 {
     GamList<ACHRstat *>::iterator it1;
     GamList<ACHRstat *>::iterator last1;

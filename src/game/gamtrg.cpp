@@ -3495,7 +3495,7 @@ extern "C" int func_00144A40(HfmCmdArg *);
 extern "C" int func_001445C8();
 extern "C" int func_001445D0();
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
-extern "C" void func_001C46C8(GamMan *);
+extern "C" void gamHoldPcMotion(GamMan *);
 extern "C" void func_001C65E8(GamMan *, int);
 extern float D_002D8F64;
 
@@ -4047,7 +4047,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                 D_007812C0.unsetSysFlg2(0x80000);
             }
             if ((*act).m_flg & 0x280) {
-                func_001C46C8(&D_007812C0);
+                gamHoldPcMotion(&D_007812C0);
             }
             if (!((*act).m_flg & bit26)) {
                 D_007812C0.setSysFlg2(0x400800);

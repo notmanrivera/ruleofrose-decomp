@@ -203,7 +203,7 @@ int TskBGLoadArea::exec(int, int, void *)
             buf = heapAlloc(&D_006E9800, full, __FILE__, 187, 1);
         }
         if (buf == 0) {
-            func_001CDF5C(&D_007812C0, 2, 1);
+            gamDropArea(&D_007812C0, 2, 1);
             if (D_002FB3C0) {
                 buf = heapAlloc(&D_006E9800, full, __FILE__, 216, 0x101);
             } else {

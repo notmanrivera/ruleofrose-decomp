@@ -6,11 +6,11 @@ best-first search over chains of a few changes).
 
     # against the game (match.py's compile server; asm/ from splat and the ELF):
     tools/.venv/Scripts/python.exe tools/match.py --server start
-    tools/.venv/Scripts/python.exe tools/shape_perm.py game/gamman func_001CD044 --minutes 10
+    tools/.venv/Scripts/python.exe tools/shape_perm.py game/gamman gamRequestJump --minutes 10
 
     # no game data: the target is our own compile of a reference tree
     # (tools/shape_perm_bench.py uses this to replay matches from history)
-    tools/.venv/Scripts/python.exe tools/shape_perm.py game/gamman func_001CD044 \\
+    tools/.venv/Scripts/python.exe tools/shape_perm.py game/gamman gamRequestJump \\
         --backend local --root /tmp/before --target-root /tmp/after
 
 How it differs from tools/permute.py (Cyrax), tools/perm_official.py
