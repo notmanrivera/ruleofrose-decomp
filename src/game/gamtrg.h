@@ -434,17 +434,17 @@ inline FCHRstat::FCHRstat(int theStat, int theOID, int theChrID, unsigned short 
 }
 
 // Map object sub-struct at GamMan + 0x18C00 (size 0x200).
-// Methods: func_001DB8E8..func_001DBDF0.
+// Methods: mapGetName..mapGetMarkers.
 struct GamMapObj {
     unsigned char m_unk000[0x1C0];
-    int m_unk1C0;                       // +0x1C0: func_001DBCF0, func_001DBD54
+    int m_unk1C0;                       // +0x1C0: mapReadInfo, mapGetPlace
     unsigned char m_unk1C4[0x0C];
-    int m_unk1D0;                       // +0x1D0: func_001DBCF0
+    int m_unk1D0;                       // +0x1D0: mapReadInfo
     unsigned char m_unk1D4[0x2C];       // -> 0x200
 };
 
 // The world-to-map scales: rows of MAPSCALE_NUM floats, one per map, read by
-// func_001DBB74 and func_001DBC5C:
+// mapWorldToScreen and mapToScreen:
 // map x = MAP_W * -x / WORLD_W + MAP_X, map y = MAP_H * z / WORLD_D + MAP_Y.
 // A flat array: only "[map * 6 + n]" indexes give the game's code.
 enum {
@@ -458,7 +458,7 @@ enum {
 };
 extern const float D_002FC748[26];
 
-// A marker on the map menu's map: func_001DBDF0 fills two, kind 1 from the
+// A marker on the map menu's map: mapGetMarkers fills two, kind 1 from the
 // player's position and yaw, kind 2 from func_00144418 / func_0014448C;
 // MnuMap reads them (unk/MnuPBook.cpp).
 struct GamMapMarker {
@@ -466,7 +466,7 @@ struct GamMapMarker {
     int m_kind;                         // +0x04
     int m_unk08;                        // +0x08
     float m_yaw;                        // +0x0C
-    float m_pos[4] __attribute__((aligned(16))); // +0x10: map coordinates (func_001DBB74)
+    float m_pos[4] __attribute__((aligned(16))); // +0x10: map coordinates (mapWorldToScreen)
 };
 STATIC_ASSERT(sizeof(GamMapMarker) == 0x20, GamMapMarker_size);
 
@@ -632,6 +632,6 @@ extern "C" void func_001DCD38(GamUnqMan *self, unsigned short theUid, unsigned i
 // Sets theMapObj's m_unk1D0 / m_unk1C0 from the current room's WrdRoom
 // (0 when there is none). The map loader (game/gamman.cpp) also passes the
 // map pack's next file, which it does not read.
-extern "C" void func_001DBCF0(GamMapObj *theMapObj, void *theUnused);
+extern "C" void mapReadInfo(GamMapObj *theMapObj, void *theUnused);
 
 #endif

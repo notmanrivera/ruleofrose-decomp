@@ -173,7 +173,7 @@ public:
     DOOR_OBJ_HEAD *m_doorObjHead;                   // +0x18BCC: getDoorObj
     DOOR_OBJ *m_doorObj;                            // +0x18BD0: getDoorObj
     unsigned char m_pad18BD4[0x2C];
-    unsigned char m_mapObj[0x200];                  // +0x18C00: getMapObjPtr (getMapName, cnvPosW2L: func_001DB8E8, func_001DBA3C); the ctor clears +0x1C4 and +0x1C8
+    unsigned char m_mapObj[0x200];                  // +0x18C00: getMapObjPtr (getMapName, cnvPosW2L: mapGetName, mapConvertPos); the ctor clears +0x1C4 and +0x1C8
     unsigned char m_snd[0x1880];                    // +0x18E00: GamSndMan (game/gamsnd.cpp: ctor __9GamSndMan). +0x0 setSnd3DCnt, +0x1500 getSndFileName, +0x1540 getSndParam, +0x1588 getMstVol, +0x1598 getMstVolStr; real size unknown
     int m_entryPoints;                              // +0x1A680
     int m_placement;                                // +0x1A684
@@ -216,7 +216,7 @@ public:
     int m_cameraTarget;                             // +0x21F70: setCameraTarget
     int m_camPathSet;                               // +0x21F74
     int m_camPath;                                  // +0x21F78
-    int m_mapNo;                                    // +0x21F7C: getMapName passes it to func_001DB8E8: the map (area) number
+    int m_mapNo;                                    // +0x21F7C: getMapName passes it to mapGetName: the map (area) number
     int m_unk21F80;                                 // +0x21F80
     int m_prevMapNo;                                // +0x21F84
     int m_unk21F88;                                 // +0x21F88

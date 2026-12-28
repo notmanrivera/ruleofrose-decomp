@@ -66,7 +66,7 @@ extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" int gamGetMapNo(GamMan *);
 extern "C" void objGetValue(ObjStat *, int, void *);
 extern "C" void objSetValue(ObjStat *, int, void *);
-extern "C" void func_001DBC5C(GamMapObj *, int, const float *, float *);
+extern "C" void mapToScreen(GamMapObj *, int, const float *, float *);
 extern "C" void *func_001F5BDC(int, int, int, int, const char *, float, float);
 extern "C" void sceneRemoveActor(MagScene *, int);
 extern "C" void gamStopGlint(GamMan *, int);
@@ -1678,7 +1678,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC6E8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC700);
 
-extern "C" int func_001DB8E8(GamMapObj *arg0, unsigned int arg1, int arg2)
+extern "C" int mapGetName(GamMapObj *arg0, unsigned int arg1, int arg2)
 {
     WrdRoom *info;
 
@@ -1705,7 +1705,7 @@ extern "C" int func_001DB8E8(GamMapObj *arg0, unsigned int arg1, int arg2)
     return D_002D8F60;
 }
 
-extern "C" float func_001DB9C4(GamMapObj *)
+extern "C" float mapGetOriginX(GamMapObj *)
 {
     float var_f0;
     WrdRoom *info;
@@ -1718,7 +1718,7 @@ extern "C" float func_001DB9C4(GamMapObj *)
     return var_f0;
 }
 
-extern "C" float func_001DBA00(GamMapObj *)
+extern "C" float mapGetOriginZ(GamMapObj *)
 {
     float var_f0;
     WrdRoom *info;
@@ -1731,7 +1731,7 @@ extern "C" float func_001DBA00(GamMapObj *)
     return var_f0;
 }
 
-extern "C" void func_001DBA3C(GamMapObj *arg0, unsigned int arg1, float *arg2, int arg3)
+extern "C" void mapConvertPos(GamMapObj *arg0, unsigned int arg1, float *arg2, int arg3)
 {
     WrdRoom *info;
 
@@ -1756,18 +1756,18 @@ extern "C" void func_001DBA3C(GamMapObj *arg0, unsigned int arg1, float *arg2, i
 
 static inline void getPcPos_1DBB38(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcPos); }
 
-extern "C" void func_001DBB38(GamMapObj *arg0, int arg1, float *arg2)
+extern "C" void mapGetPcScreenPos(GamMapObj *arg0, int arg1, float *arg2)
 {
     float pos[4] __attribute__((aligned(16)));
     getPcPos_1DBB38(&D_007812C0, pos);
-    func_001DBC5C(arg0, arg1, pos, arg2);
+    mapToScreen(arg0, arg1, pos, arg2);
 }
 
-extern "C" void func_001DBB74(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
+extern "C" void mapWorldToScreen(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
 {
     float v[4] __attribute__((aligned(16)));
-    float ofsX = func_001DB9C4(arg0);
-    float ofsZ = func_001DBA00(arg0);
+    float ofsX = mapGetOriginX(arg0);
+    float ofsZ = mapGetOriginZ(arg0);
     vu0CopyVector(v, arg2);
     v[0] = (D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_W] * -(v[0] + ofsX)) / D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_W] + D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_X];
     v[2] = (D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_H] * (v[2] + ofsZ)) / D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_D] + D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_Y];
@@ -1775,7 +1775,7 @@ extern "C" void func_001DBB74(GamMapObj *arg0, int arg1, const float *arg2, floa
 }
 
 
-extern "C" void func_001DBC5C(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
+extern "C" void mapToScreen(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
 {
     float v[4] __attribute__((aligned(16)));
     vu0CopyVector(v, arg2);
@@ -1785,7 +1785,7 @@ extern "C" void func_001DBC5C(GamMapObj *arg0, int arg1, const float *arg2, floa
 }
 
 
-extern "C" void func_001DBCF0(GamMapObj *arg0, void *)
+extern "C" void mapReadInfo(GamMapObj *arg0, void *)
 {
     WrdRoom *info =
         func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
@@ -1800,7 +1800,7 @@ extern "C" void func_001DBCF0(GamMapObj *arg0, void *)
 extern "C" void func_001DBD4C(void) {
 }
 
-extern "C" int func_001DBD54(GamMapObj *arg0)
+extern "C" int mapGetPlace(GamMapObj *arg0)
 {
     if (!D_007812C0.chkSysFlg2(0x40000)) {
         return arg0->m_unk1C0;
@@ -1813,7 +1813,7 @@ static inline bool chkGameFlag(unsigned int flags, unsigned int mask)
     return (flags & mask) != 0;
 }
 
-extern "C" int func_001DBD90(GamMapObj *arg0)
+extern "C" int mapGetFloor(GamMapObj *arg0)
 {
     int ret;
 
@@ -1840,7 +1840,7 @@ extern "C" int func_001DBD90(GamMapObj *arg0)
 #include "unk/MagLifeWindowDebug.h"
 static inline void pcPosOf(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcPos); }
 static inline void pcRotOf(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcRot); }
-extern "C" int func_001DBDF0(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
+extern "C" int mapGetMarkers(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
 {
     int ret = 0;
     float v0[4] __attribute__((aligned(16)));
@@ -1851,13 +1851,13 @@ extern "C" int func_001DBDF0(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
         arg2->m_kind = 1;
         pcPosOf(&D_007812C0, v0);
         pcRotOf(&D_007812C0, v1);
-        func_001DBB74(arg0, s1, v0, arg2->m_pos);
+        mapWorldToScreen(arg0, s1, v0, arg2->m_pos);
         arg2->m_yaw = v1[1];
         arg2++;
         arg2->m_kind = 2;
         func_00144418(v0);
         func_0014448C(v1);
-        func_001DBB74(arg0, s1, v0, arg2->m_pos);
+        mapWorldToScreen(arg0, s1, v0, arg2->m_pos);
         arg2->m_yaw = v1[1];
         ret = 2;
     }

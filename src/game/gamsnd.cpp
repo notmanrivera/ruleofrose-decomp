@@ -31,7 +31,7 @@ int atoi(const char *);
 int abs(int);
 int snprintf(char *, unsigned int, const char *, ...);
 int gamGetMapNo(GamMan *);
-void func_001DBA3C(GamMapObj *, unsigned int, float *, int);
+void mapConvertPos(GamMapObj *, unsigned int, float *, int);
 int func_001800D0(SndMan *, int);
 int func_00180108(SndMan *, int);
 int func_00180168(SndMan *, int);
@@ -580,7 +580,7 @@ extern "C" void func_001E2704(GamSndMan *self, unsigned int id, int key, int fla
     item.zero = key;
     item.scene = gamGetMapNo(&D_007812C0);
     item.handle = -1;
-    func_001DBA3C((GamMapObj *)D_007812C0.m_mapObj, 2, &item.position.x, 0);
+    mapConvertPos((GamMapObj *)D_007812C0.m_mapObj, 2, &item.position.x, 0);
     func_001E4908(self, id, &item.data, 1);
     float horizontal = sqrtf(item.position.x * item.position.x + item.position.z * item.position.z);
     float distance = sqrtf(item.position.y * item.position.y + horizontal * horizontal);
@@ -696,7 +696,7 @@ extern "C" void func_001E3138(GamSndMan *self, unsigned int id, unsigned int key
     if (kind == 0) item.scene = gamGetMapNo(&D_007812C0);
     else item.scene = -1;
     register GamMapObj *world PS2_REG("$4") = soundMap(&D_007812C0);
-    func_001DBA3C(world, 2, &item.position.x, 0);
+    mapConvertPos(world, 2, &item.position.x, 0);
     item.data = 0;
     float horizontal = sqrtf(item.position.x * item.position.x + item.position.z * item.position.z);
     float distance = sqrtf(item.position.y * item.position.y + horizontal * horizontal);

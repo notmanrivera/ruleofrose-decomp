@@ -149,7 +149,7 @@ struct WrdRoomState {
 struct WrdRoom {
     int m_id;                   // +0x00
     const char *m_name;         // +0x04
-    // +0x08..+0x14: four strings in the world file; func_001DB8E8 (gamtrg)
+    // +0x08..+0x14: four strings in the world file; mapGetName (gamtrg)
     // picks one by kind (0: [0], 1 and 4: [1], 2: [2], 3: [3]), and the
     // menus show [2] as the room's name (mnuBase).
     const char *m_strings[4];   // +0x08

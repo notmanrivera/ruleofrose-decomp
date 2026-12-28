@@ -41,7 +41,7 @@ extern "C" void rxGsVSync(int);
 extern "C" int func_001BE084(MnuSelectLanguage *);
 extern "C" void func_001BDC54(MnuSelectLanguage *);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
-extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
+extern "C" int mapGetName(GamMapObj *, unsigned int, int);
 extern char D_006E9640[];
 extern "C" int func_001D2B10(GamMan *, int);
 extern "C" void fchrSetPos(ObjStat *, float *);

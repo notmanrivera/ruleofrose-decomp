@@ -989,8 +989,17 @@ address	name	confidence	their_description
 0x001db774	fchrGetRot	high	Copies the angles, from the actor when it has one [task 37]
 0x001db7cc	fchrSetPos	high	Sets the place, moves the actor and finds the sector again [task 37]
 0x001db898	fchrSetRot	high	Sets the angles and turns the actor [task 37]
-0x001db8e8	GamMan::lookupMapName	high	Look up selected map metadata, choose name/path string
-0x001dbcf0	GamMan::bindMapMetadata	high	Set embedded map fields from metadata lookup (+0x1C0/+0x1D0)
+0x001db8e8	mapGetName	high	One of the texts of a map (the present one for -1) (R33: GamMan::lookupMapName) [task 37]
+0x001db9c4	mapGetOriginX	high	x of the present map's origin in the world [task 37]
+0x001dba00	mapGetOriginZ	high	z of the present map's origin in the world [task 37]
+0x001dba3c	mapConvertPos	high	By number: world to map, map to world, or the map's origin [task 37]
+0x001dbb38	mapGetPcScreenPos	high	Where Jennifer falls on the map screen [task 37]
+0x001dbb74	mapWorldToScreen	high	A place of the present map to the map screen's scale, with the map's origin [task 37]
+0x001dbc5c	mapToScreen	high	The same without the map's origin [task 37]
+0x001dbcf0	mapReadInfo	high	Takes floor and place of the present map from WrdSrv (R33: GamMan::bindMapMetadata) [task 37]
+0x001dbd54	mapGetPlace	medium	Which place's map to show: the present one, or the one of the paper used elsewhere [task 37]
+0x001dbd90	mapGetFloor	medium	Which floor to show, 1 to 4: flags of the scripts first, then the map's own [task 37]
+0x001dbdf0	mapGetMarkers	high	Fills the map screen's marks of Jennifer and Brown; how many [task 37]
 0x001dbfa0	GamMan::getIdRecord	high	Encoded ID category -> table and stride
 0x001dd00c	GamMan::chkIdFlag	high	Check mask in category-specific metadata flag word
 0x001dd5e8	GamMan::registerTrg	high	Register 0xB0-byte descriptor, optionally activate

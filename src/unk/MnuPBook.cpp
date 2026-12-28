@@ -41,7 +41,7 @@ struct PBookMapCoords { float v[8]; };
 struct PBookMapTable { PBookMapCoords row[13]; };
 extern PBookMapTable D_002F7DC0;
 struct GamMapObj;
-extern "C" int func_001DBD90(GamMapObj *);
+extern "C" int mapGetFloor(GamMapObj *);
 extern "C" int gamGetMapNo(GamMan *);
 static inline int PBookMapObject(int game)
 {
@@ -160,7 +160,7 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 #include "game/gamtrg.h"   // GamMapMarker
 #include "sdk/vu0copy.h"
 #include "mag/magscenewin.h"
-extern "C" int func_001DBDF0(GamMapObj *, int, GamMapMarker *);
+extern "C" int mapGetMarkers(GamMapObj *, int, GamMapMarker *);
 extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
 extern "C" void func_00196878(int, float *);
 extern "C" void func_0019586C(MnuMap *, float *);
@@ -189,7 +189,7 @@ extern "C" void func_001949BC(MnuMap *self)
     self->m_unk13C = 0;
     self->m_unk140 = 0;
     int area = gamGetPlaceNo(game);
-    int floor = func_001DBD90(mapObj);
+    int floor = mapGetFloor(mapObj);
     if (room->m_unk18[0] == 0) {
         floor = 0;
     }
@@ -204,7 +204,7 @@ extern "C" void func_001949BC(MnuMap *self)
     }
     self->m_unk114 = self->m_unk110->m_tileCount << 7;
     self->m_unk118 = 0x200;
-    int count = func_001DBDF0(mapObj, self->m_unk110->m_floor, markers);
+    int count = mapGetMarkers(mapObj, self->m_unk110->m_floor, markers);
     self->m_unk8D8 = self->m_unk8DC = self->m_unk8CC = self->m_unk8D0 = -100000.0f;
     if (!(self->m_flags & 0x01000000)) {
         GamMapMarker *marker = markers;
@@ -968,7 +968,7 @@ extern "C" void func_00196878(int arg0, float *arg1)
     PBookMapTable table = D_002F7DC0;
     int mapObj = PBookMapObject((int)&D_007812C0);
     int map = gamGetPlaceNo(&D_007812C0);
-    int mode = func_001DBD90((GamMapObj *)mapObj);
+    int mode = mapGetFloor((GamMapObj *)mapObj);
     int id = gamGetMapNo(reinterpret_cast<GamMan *>(&D_007812C0));
     WrdRoom *obj = func_0017EA44(&D_00298EE0, id);
     if (map != -1) {

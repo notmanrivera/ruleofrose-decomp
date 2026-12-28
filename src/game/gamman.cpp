@@ -245,7 +245,7 @@ extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
 extern "C" int s2dMesResetColor(S2dMes *, int);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
-extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
+extern "C" int mapGetName(GamMapObj *, unsigned int, int);
 extern "C" void gamSetMessageRect(GamMan *, const GamMsgRect *);
 extern char D_006E9640[];   // a text buffer: sprintf writes it
 struct Entry1F84 {
@@ -1013,7 +1013,7 @@ extern "C" void gamLoadAreaFromPack(GamMan *arg0, void *arg1)
     cnt = (unsigned short)(num - idx - 6) + idx + 2;
     func_0020EFAC(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
     pfh.getFileTop(cnt + 1);
-    func_001DBCF0((GamMapObj *)arg0->m_mapObj, pfh.getFileTop(cnt + 2));
+    mapReadInfo((GamMapObj *)arg0->m_mapObj, pfh.getFileTop(cnt + 2));
 }
 
 extern "C" void gamSetPcPos(GamMan *, float *);
@@ -1267,7 +1267,7 @@ extern "C" void func_001C46F4(GamMan *, void *) {
 extern "C" void gamShowMapName(GamMan *arg0)
 {
     if (func_0017EA44(&D_00298EE0, arg0->m_mapNo) != 0) {
-        sprintf(D_006E9640, "%s #f060 \n", func_001DB8E8(static_cast<GamMapObj *>(arg0->getMapObjPtr()), 2, -1));
+        sprintf(D_006E9640, "%s #f060 \n", mapGetName(static_cast<GamMapObj *>(arg0->getMapObjPtr()), 2, -1));
         GamMsgRect param;
         param.m_x = 0x30;
         param.m_y = 0xE0;
@@ -1371,7 +1371,7 @@ extern "C" void gamLoadArea(GamMan *self)
     cnt = (unsigned short)(num - idx - 6) + idx + 2;
     func_0020EFAC(&D_007A4440, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
     pfh.getFileTop(cnt + 1);
-    func_001DBCF0((GamMapObj *)self->m_mapObj, pfh.getFileTop(cnt + 2));
+    mapReadInfo((GamMapObj *)self->m_mapObj, pfh.getFileTop(cnt + 2));
     cnt--;
     while (idx != 0) {
         void *p = pfh.getFileTop(cnt);
@@ -4712,8 +4712,8 @@ extern "C" void gamPlaceDogByPc(GamMan *self)
     func_001443D8(vec);
 }
 
-extern "C" float func_001DB9C4(GamMapObj *);
-extern "C" float func_001DBA00(GamMapObj *);
+extern "C" float mapGetOriginX(GamMapObj *);
+extern "C" float mapGetOriginZ(GamMapObj *);
 extern "C" void gamPlacePcFromLastMap(GamMan *self)
 {
     if (self->chkSysFlg(0x20)) {
@@ -4733,15 +4733,15 @@ extern "C" void gamPlacePcFromLastMap(GamMan *self)
         ofs[1] = 0.0f;
         ofs[2] = cosf(ang) * 50.0f;
         ofs[3] = 0.0f;
-        ofs[0] += func_001DB9C4(static_cast<GamMapObj *>(self->getMapObjPtr())) - pos[0];
-        ofs[2] += func_001DBA00(static_cast<GamMapObj *>(self->getMapObjPtr())) - pos[2];
+        ofs[0] += mapGetOriginX(static_cast<GamMapObj *>(self->getMapObjPtr())) - pos[0];
+        ofs[2] += mapGetOriginZ(static_cast<GamMapObj *>(self->getMapObjPtr())) - pos[2];
         vu0CopyVector(self->m_pcPos, self->m_pcPosAMJ);
         sceVu0AddVector(pos, self->m_pcPos, ofs);
         objSetPos(self->m_pc, pos);
         if (self->m_dog != 0) gamPlaceDogByPc(self);
     }
-    sysWork()->m_mapX = (int)func_001DB9C4(static_cast<GamMapObj *>(self->getMapObjPtr()));
-    sysWork()->m_mapZ = (int)func_001DBA00(static_cast<GamMapObj *>(self->getMapObjPtr()));
+    sysWork()->m_mapX = (int)mapGetOriginX(static_cast<GamMapObj *>(self->getMapObjPtr()));
+    sysWork()->m_mapZ = (int)mapGetOriginZ(static_cast<GamMapObj *>(self->getMapObjPtr()));
 }
 
 extern "C" void func_001CD7C0(GamMan *, int) {
@@ -5482,9 +5482,9 @@ extern "C" void func_001CFCA8(GamMan *self, unsigned int id, float *pos, float *
 {
     GamMapObj *map = static_cast<GamMapObj *>(self->getMapObjPtr());
     float origin[4] __attribute__((aligned(16)));
-    origin[0] = func_001DB9C4(map);
+    origin[0] = mapGetOriginX(map);
     origin[1] = 0.0f;
-    origin[2] = func_001DBA00(map);
+    origin[2] = mapGetOriginZ(map);
     origin[3] = 0.0f;
     sceVu0SubVector(pos, pos, origin);
     if (delta) {

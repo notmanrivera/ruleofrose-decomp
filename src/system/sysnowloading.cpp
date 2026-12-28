@@ -79,7 +79,7 @@ extern "C" int func_001D2D7C(GamMan *, int, int);
 extern "C" void func_001D3A38(GamMan *, int);
 extern "C" void achrSetMotionSpeed(ACHRstat *, float);
 extern "C" void fchrSetValue(FCHRstat *, int, void *);
-extern "C" void func_001DBA3C(GamMapObj *, unsigned int, float *, int);
+extern "C" void mapConvertPos(GamMapObj *, unsigned int, float *, int);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_001DE4E4(GamTrgMan *);
 extern "C" void func_001DE6FC(GamTrgMan *, int, unsigned int);
@@ -3435,15 +3435,15 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         break;
     case 20:
         base4 = (int)&D_007812C0;
-        func_001DBA3C((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 1, (float *)value2, stack.sp0);
+        mapConvertPos((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 1, (float *)value2, stack.sp0);
         break;
     case 21:
         base4 = (int)&D_007812C0;
-        func_001DBA3C((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 0, (float *)value2, stack.sp0);
+        mapConvertPos((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 0, (float *)value2, stack.sp0);
         break;
     case 22:
         base4 = (int)&D_007812C0;
-        func_001DBA3C((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 2, (float *)(stack.sp0), 0);
+        mapConvertPos((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 2, (float *)(stack.sp0), 0);
         break;
     case 23:
         return func_001D2D7C(&D_007812C0, 2, stack.sp0);
