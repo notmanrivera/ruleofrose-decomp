@@ -9904,86 +9904,62 @@ int func_00228320(I3dTextureCache *theCache, I3dTextureCacheNode *theNode, unsig
     return 0;
 }
 
-// NON_MATCHING: 58/75 differ, 33 edits
-#ifdef NON_MATCHING
+static __inline__ int i3dTextureCacheNodeIsFree(const I3dTextureCacheNode *theNode)
+{
+    unsigned char isFree = ((int)theNode->m_unk30 >> 12) & 1;
+
+    return isFree;
+}
+
+// Finds the run of free nodes around theNode with room for theSize that throws
+// away the fewest textures: [*theFirst, *theEnd), or null when there is none.
 void func_002283E8(I3dTextureCache *theCache, I3dTextureCacheNode *theNode, unsigned int theSize,
                   I3dTextureCacheNode **theFirst, I3dTextureCacheNode **theEnd)
 {
-    I3dTextureCacheNode *sentinel;
-    register I3dTextureCacheNode *previous PS2_REG("$14");
-    register I3dTextureCacheNode *end PS2_REG("$12");
-    register unsigned int flags PS2_REG("$9");
-    register unsigned int endFlags PS2_REG("$14");
-    register unsigned int total PS2_REG("$10");
-    register unsigned int cost PS2_REG("$11");
-    register unsigned int best PS2_REG("$4");
-    register unsigned int size PS2_REG("$13");
-    register unsigned char available PS2_REG("$15");
+    I3dTextureCacheNode *end;
+    unsigned int cost;
+    unsigned int total;
+    unsigned int best;
+    I3dTextureCacheNode *previous;
 
     *theFirst = 0;
-    sentinel = &theCache->m_sentinel;
     *theEnd = 0;
     previous = theNode->m_links[0].m_prev;
-    while (previous != sentinel) {
-        available = ((int)previous->m_unk30 >> 12) & 1;
-        if (!available) {
-            break;
-        }
+    while (previous != &theCache->m_sentinel && i3dTextureCacheNodeIsFree(previous)) {
         theNode = previous;
         previous = previous->m_links[0].m_prev;
     }
-
-    flags = theNode->m_unk30;
-    best = 0x7FFFFFFF;
     end = theNode;
-    available = ((int)flags >> 12) & 1;
+    best = 0x7FFFFFFF;
     cost = 0;
     total = 0;
-    if (!available) {
-        return;
-    }
-    do {
-        endFlags = end->m_unk30;
-        available = ((int)endFlags >> 12) & 1;
-        if (!available) {
-            goto testSize;
-        }
-        while (total < theSize) {
-            size = end->m_unk38;
-            cost = (endFlags & 1) ? cost : cost + size;
-            end = end->m_links[0].m_next;
-            total += size;
-            endFlags = end->m_unk30;
-            available = ((int)endFlags >> 12) & 1;
-            if (!available) {
-                goto testSize;
-            }
-        }
+    while (i3dTextureCacheNodeIsFree(theNode)) {
+        unsigned int size;
 
-    record:
+        while (i3dTextureCacheNodeIsFree(end) && total < theSize) {
+            size = end->m_unk38;
+            if (!(end->m_unk30 & 1)) {
+                cost += size;
+            }
+            total += size;
+            end = end->m_links[0].m_next;
+        }
+        if (total < theSize) {
+            return;
+        }
         if (cost < best) {
             *theFirst = theNode;
-            best = cost;
             *theEnd = end;
-            flags = theNode->m_unk30;
+            best = cost;
         }
         size = theNode->m_unk38;
-        cost = (flags & 1) ? cost : cost - size;
-        theNode = theNode->m_links[0].m_next;
+        if (!(theNode->m_unk30 & 1)) {
+            cost -= size;
+        }
         total -= size;
-        flags = theNode->m_unk30;
-        available = ((int)flags >> 12) & 1;
-    } while (available);
-    return;
-
-testSize:
-    if (total >= theSize) {
-        goto record;
+        theNode = theNode->m_links[0].m_next;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002283E8);
-#endif
 
 I3dTextureCacheNode *func_00228528(I3dTextureCache *theCache, I3dTextureResource *theResource)
 {
