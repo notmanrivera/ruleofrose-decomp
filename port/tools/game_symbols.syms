@@ -17,3 +17,5 @@ srand ror_game_srand
 # Symbols the host's linker defines too: the game's own refer to the PS2
 # executable (gen_link.py looks them up without the ror_ps2_ prefix).
 _end ror_ps2__end
+# newlib's too, on a PS Vita: its own <ctype.h> would read the PS2's table.
+_ctype_ ror_ps2__ctype_

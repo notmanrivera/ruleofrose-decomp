@@ -6,7 +6,8 @@
 #       -DROR_GUEST_AT=0x41230000
 #   port/tests/places.sh build/port-moved
 #   ROR_RUN="qemu-arm -L /usr/arm-linux-gnueabihf" port/tests/places.sh build/port-arm-moved
-# With places of your own: places.sh DIR "0x84000000" "program 0x81000000"
+# With places of your own: places.sh DIR "0x84000000" "program any"
+# (`any`: x86 only, the system chooses, differently at each start)
 set -u
 dir=${1:?usage: places.sh BUILD_DIR [PLACE...]}
 shift

@@ -457,9 +457,10 @@ program there, much as a Vita has it). Then:
 
 Code of the port that has an address of the PS2 goes through `guest_at`, and
 back through `guest_ps2` (`runtime.h`). The place has to be a multiple of
-`0x10000`, inside one block of `0x10000000`, and its low 28 bits must not be the
+`0x1000`, inside one block of `0x10000000`, and its low 28 bits must not be the
 program's own; the program says so at start. Registers and scratchpad stay where
-the PS2 has them. `tests/places.sh DIR` builds and tries four places, with an ELF
+the PS2 has them. `-DROR_PROGRAM_AT=any` (x86) lets the system
+choose, differently at each start. `tests/places.sh DIR` builds and tries four places, with an ELF
 made up by `tests/guest.cpp`. **Above `0x0FFFFFFF` the game itself needs a change in
 `src/mw/i3d.cpp` too** (`I3D_UNCACHED` has to be the RAM's top four bits: the
 library follows such addresses itself).
