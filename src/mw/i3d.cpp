@@ -2100,68 +2100,53 @@ extern const unsigned int D_003024B0_table[36] ALIGNED(8) = {
     0x400, 0x18, 0x20, 0x38,
 };
 
-// NON_MATCHING: 5/108 differ, 8 edits
-#ifdef NON_MATCHING
+// Copies a draw's spot lights, with what VU1 needs of their cones: the angles
+// are kept between 0.001 and just under a quarter turn, and the inner one
+// under 95% of the outer one.
 int func_0021AF50(I3dRenderData *theData, unsigned int theCount, const void *theSource)
 {
-    register const I3dSpotLight *source PS2_REG("$20") = (const I3dSpotLight *)theSource;
-    register I3dSpotLight *lights PS2_REG("$21");
-    register unsigned int i PS2_REG("$18");
+    const I3dSpotLightSource *source = (const I3dSpotLightSource *)theSource;
 
     theData->m_unk20 = theCount;
     if (theCount != 0) {
-        i = 0;
-        lights = (I3dSpotLight *)func_0021F280(theData->m_unk38, theCount * 4);
-        if (i < theCount) {
-            const float maxAngle = 1.569796324f;
-            const float coneScale = 0.95f;
-            const float unit = 1.0f;
-            do {
-                register const I3dSpotLight *in PS2_REG("$16") = &source[i];
-                register I3dSpotLight *out PS2_REG("$17") = &lights[i];
-                register float outerAngle PS2_REG("$f21");
-                register float innerAngle PS2_REG("$f12");
-                float minAngle;
-                float innerCos;
-                float outerCos;
-                float cutoff;
+        I3dSpotLight *lights =
+            (I3dSpotLight *)func_0021F280(theData->m_unk38, theData->m_unk20 * 4);
+        unsigned int i;
 
-                register u_long128 first PS2_REG("$14") = in->m_unk00;
+        for (i = 0; i < theCount; ++i) {
+            const I3dSpotLightSource *in = &source[i];
+            I3dSpotLight *out = &lights[i];
+            float outerAngle;
+            float innerAngle;
+            float innerCos;
+            float outerCos;
 
-                out->m_unk00 = first;
-                func_002375D8(out->m_direction, in->m_direction);
-                {
-                    register u_long128 color PS2_REG("$15") = in->m_unk20;
-                    out->m_unk20 = color;
-                }
-                outerAngle = in->m_unk34;
-                innerAngle = in->m_unk30;
-                if (maxAngle < outerAngle) {
-                    outerAngle = maxAngle;
-                }
-                minAngle = 0.001f;
-                if (outerAngle < minAngle) {
-                    outerAngle = minAngle;
-                }
-                if (innerAngle > maxAngle) {
-                    innerAngle = maxAngle;
-                }
-                if (innerAngle < minAngle) {
-                    innerAngle = minAngle;
-                }
-                cutoff = outerAngle * coneScale;
-                if (cutoff < innerAngle) {
-                    innerAngle = cutoff;
-                }
-
-                ++i;
-                innerCos = __builtin_cosf(innerAngle);
-                outerCos = __builtin_cosf(outerAngle);
-                out->m_unk30 = outerCos;
-                out->m_unk38 = outerCos * outerCos;
-                out->m_unk34 = unit / (innerCos - outerCos);
-                out->m_unk3C = unit / __builtin_sinf(outerAngle);
-            } while (i < theCount);
+            out->m_unk00 = in->m_unk00;
+            func_002375D8(out->m_direction, in->m_direction);
+            out->m_unk20 = in->m_unk20;
+            outerAngle = in->m_outerAngle;
+            innerAngle = in->m_innerAngle;
+            if (outerAngle > 1.569796324f) {
+                outerAngle = 1.569796324f;
+            }
+            if (outerAngle < 0.001f) {
+                outerAngle = 0.001f;
+            }
+            if (innerAngle > 1.569796324f) {
+                innerAngle = 1.569796324f;
+            }
+            if (innerAngle < 0.001f) {
+                innerAngle = 0.001f;
+            }
+            if (innerAngle > outerAngle * 0.95f) {
+                innerAngle = outerAngle * 0.95f;
+            }
+            innerCos = __builtin_cosf(innerAngle);
+            outerCos = __builtin_cosf(outerAngle);
+            out->m_unk30 = outerCos;
+            out->m_unk34 = 1.0f / (innerCos - outerCos);
+            out->m_unk38 = outerCos * outerCos;
+            out->m_unk3C = 1.0f / __builtin_sinf(outerAngle);
         }
         theData->m_unk24 = lights;
     } else {
@@ -2169,9 +2154,6 @@ int func_0021AF50(I3dRenderData *theData, unsigned int theCount, const void *the
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021AF50);
-#endif
 
 int func_0021B100(void *theOut, const void *theIn)
 {
@@ -2441,7 +2423,21 @@ unsigned long long *func_0021B5D0(unsigned long long *thePacket, const I3dRender
     return next;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302554);
+// Splat's D_00302554 starts with func_0021AF50's literal and its
+// alignment padding; the rest is this read-only table.
+extern const unsigned int D_00302554_table[86] ALIGNED(8) = {
+    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18,
+    0x8, 0x20, 0x20, 0x20, 0x20, 0x40, 0x40, 0x40,
+    0x40, 0x20, 0x4D0, 0x3B0, 0x80, 0xA0, 0x8, 0x44,
+    0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18, 0x60, 0x400,
+    0x400, 0x18, 0x20, 0x38, 0x20, 0x130, 0x130, 0x1E,
+    0x38, 0x38, 0x6, 0x18, 0x8, 0x20, 0x20, 0x20,
+    0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x4D0, 0x3B0,
+    0x80, 0xA0, 0x8, 0x44, 0x18, 0x20, 0x12168, 0x12168,
+    0x10, 0x18, 0x60, 0x400, 0x400, 0x18, 0x20, 0x38,
+    0x0, 0x0, 0x40, 0x0, 0x50, 0x0, 0x150, 0x0,
+    0x48, 0x0, 0x58, 0x0, 0x158, 0x0,
+};
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003026B0);
 

@@ -516,11 +516,25 @@ typedef struct I3dSpotLight {
     u_long128 m_unk00;
     I3dVector m_direction;
     u_long128 m_unk20;
-    float m_unk30;
-    float m_unk34;
-    float m_unk38;
-    float m_unk3C;
+    float m_unk30; /* the outer angle's cosine */
+    float m_unk34; /* 1 / (cos inner - cos outer) */
+    float m_unk38; /* the square of the outer angle's cosine */
+    float m_unk3C; /* 1 / sin outer */
 } I3dSpotLight;
+
+// What the caller gives for each spot light: angles instead of cosines.
+typedef struct I3dSpotLightSource {
+    u_long128 m_unk00;
+    I3dVector m_direction;
+    u_long128 m_unk20;
+    union {
+        struct {
+            float m_innerAngle;
+            float m_outerAngle;
+        };
+        u_long128 m_unk30;
+    };
+} I3dSpotLightSource;
 
 typedef struct I3dRenderData {
     u_long128 m_unk00;
