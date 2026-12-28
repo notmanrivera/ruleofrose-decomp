@@ -65,6 +65,15 @@ typedef unsigned long long u_long64 __attribute__((aligned(8)));
 #define PS2_REG(r)
 #endif
 
+// A shift count that can be 32 or more. The EE's sllv, srlv and srav look at
+// its low 5 bits only, and so does x86, so the game never bothers to mask it;
+// ARM looks at 8, and nothing is left of the number.
+#ifdef __arm__
+#define SHIFT_COUNT(n) ((n) & 31)
+#else
+#define SHIFT_COUNT(n) (n)
+#endif
+
 // Compile-time checks of recovered layouts (C++98 has no static_assert):
 //   STATIC_ASSERT(sizeof(GamMan) == 0x22AC0, GamMan_size);
 #define STATIC_ASSERT(cond, name) typedef char ror_static_assert_##name[(cond) ? 1 : -1]

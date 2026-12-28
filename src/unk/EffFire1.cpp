@@ -304,7 +304,7 @@ extern "C" int liveExec__8EffFire1(EffFire1 *arg0)
     arg0->m_intensity = var_f2;
     temp_hi = ((*(volatile unsigned int *)&arg0->m_tick) >> 1) % 96U;
     *(m2c_block12 *)bits = *(m2c_block12 *)&D_002F23E0;
-    if (bits[temp_hi >> 5] & (1 << temp_hi)) {
+    if (bits[temp_hi >> 5] & (1 << SHIFT_COUNT(temp_hi))) {
         var_f0 = 1.0f;
         var_f2 += 0.75f;
         arg0->m_intensity = var_f2;

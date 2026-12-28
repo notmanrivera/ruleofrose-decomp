@@ -515,7 +515,7 @@ extern "C" void func_002102A0(int arg0, int arg1, int arg2, int arg3)
 
 extern "C" void func_002102C8(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg1] << ((int *)&D_007B4700)[arg0];
+    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg1] << SHIFT_COUNT(((int *)&D_007B4700)[arg0]);
 }
 
 extern "C" void func_002102FC(int arg0, int arg1, int arg2, int arg3)
@@ -525,7 +525,7 @@ extern "C" void func_002102FC(int arg0, int arg1, int arg2, int arg3)
 
 extern "C" void func_00210324(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = (int) ((int *)&D_007B4700)[arg1] >> ((int *)&D_007B4700)[arg0];
+    ((int *)&D_007B4700)[arg2] = (int) ((int *)&D_007B4700)[arg1] >> SHIFT_COUNT(((int *)&D_007B4700)[arg0]);
 }
 
 extern "C" void func_00210358(int arg0, int arg1, int arg2, int arg3)
@@ -535,7 +535,7 @@ extern "C" void func_00210358(int arg0, int arg1, int arg2, int arg3)
 
 extern "C" void func_00210380(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = (int) ((unsigned int) ((int *)&D_007B4700)[arg1] >> ((int *)&D_007B4700)[arg0]);
+    ((int *)&D_007B4700)[arg2] = (int) ((unsigned int) ((int *)&D_007B4700)[arg1] >> SHIFT_COUNT(((int *)&D_007B4700)[arg0]));
 }
 
 extern "C" void func_002103B4(int arg0, int arg1, int arg2)

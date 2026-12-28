@@ -1969,7 +1969,7 @@ int DogActor::func_0010B328(int theSub, int theID, const char **theNodes)
     for (const char **p = theNodes; *p; p++) {
         int i = i3mGetNodeIndexByName(n, *p);
         ASSERT(i >= 0);
-        m_motion_now.m_sub[theSub].m_mask[i / 32] |= 1 << i;
+        m_motion_now.m_sub[theSub].m_mask[i / 32] |= 1 << SHIFT_COUNT(i);
         m_unk1D0[i] = m_posture[i];
     }
     m_motion_now.setSubMotion(theSub, n);
@@ -2026,7 +2026,7 @@ int DogActor::func_0010B620(int theSub, const char *theName, const char **theNod
     for (const char **p = theNodes; *p; p++) {
         int i = i3mGetNodeIndexByName(n, *p);
         ASSERT(i >= 0);
-        m_motion_now.m_sub[theSub].m_mask[i / 32] |= 1 << i;
+        m_motion_now.m_sub[theSub].m_mask[i / 32] |= 1 << SHIFT_COUNT(i);
         m_unk1D0[i] = m_posture[i];
     }
     m_motion_now.setSubMotion(theSub, n);
