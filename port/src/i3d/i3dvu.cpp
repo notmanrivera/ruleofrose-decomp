@@ -1241,3 +1241,68 @@ static void testSkinBones(unsigned int test)
                   data.entries + 1 + (test & 1), data.matrices[0], (unsigned int)data.matrices[1],
                   (unsigned int)data.indices);
 }
+
+// The routines from here on build packets with the game's own functions, so
+// they are checked by what they leave in memory (AnyMemory).
+extern void *func_0021F280(I3dDraw *theDraw, unsigned int theCount);
+extern unsigned int func_0021F320(I3dDraw *theDraw);
+extern int func_0021F328(I3dDraw *theDraw, unsigned int theAddress);
+extern unsigned int *func_0021A270(unsigned int *thePacket, const u_long128 *theFog);
+
+// The unit of the main processor: a division by zero gives the greatest number.
+static float fpuDivide(float a, float b)
+{
+    I3dFloat x, y;
+    x.value = vuInput(a);
+    y.value = vuInput(b);
+    if (y.value == 0.0f) {
+        x.bits = ((x.bits ^ y.bits) & 0x80000000u) | 0x7F7FFFFFu;
+        return x.value;
+    }
+    return vuRound((double)x.value / y.value);
+}
+
+// Its colour, where it is nearest and farthest, and how strong it is at each.
+struct FogSettings {
+    I3dVector color;
+    float nearest, nearestLight, farthest, farthestLight;
+};
+
+static unsigned int makeFog(const unsigned int *args)
+{
+    I3dDraw *draw = (I3dDraw *)args[0];
+    const FogSettings &settings = *(const FogSettings *)args[1];
+    I3dFogState *fog = (I3dFogState *)func_0021F280(draw, 2);
+    I3dFloat color;
+
+    color.bits = 0;
+    for (int lane = 0; lane < 3; ++lane) {
+        float value = vuInput(settings.color[lane]);
+        value = value > 0.0f ? value : 0.0f;
+        value = value < 1.0f ? value : 1.0f;
+        color.bits |= (unsigned int)(int)vuMul(value, 255.0f) << (8 * lane);
+    }
+    fog->m_unk10 = color.value;
+    fog->m_unk14 = 0.0f;
+
+    float base = vuMul(vuAdd(1.0f, -settings.nearestLight), 255.0f);
+    float range = vuAdd(base, -vuMul(vuAdd(1.0f, -settings.farthestLight), 255.0f));
+    float slope = fpuDivide(vuMul(settings.farthest, range), vuAdd(settings.farthest, -settings.nearest));
+    fog->m_unk00[0] = 0.0f;
+    fog->m_unk00[1] = 0.0f;
+    fog->m_unk00[2] = vuAdd(base, -slope);
+    fog->m_unk00[3] = vuMul(settings.nearest, slope);
+
+    unsigned int packet = func_0021F320(draw);
+    fog->m_packet = (packet << 4) >> 4;     // for a DMA tag
+    func_0021F328(draw, (unsigned int)func_0021A270((unsigned int *)packet, (const u_long128 *)fog));
+    return (unsigned int)fog;
+}
+
+static const I3dWideKernel fog1A158(0x0021A158, makeFog, 0, 0, -1, I3dWideKernel::AnyMemory);
+
+extern "C" I3dFogState *func_0021A158(I3dDraw *theDraw, const void *theFog)
+{
+    unsigned int args[8] = {(unsigned int)theDraw, (unsigned int)theFog, 0, 0, 0, 0, 0, 0};
+    return (I3dFogState *)fog1A158.run(args);
+}
