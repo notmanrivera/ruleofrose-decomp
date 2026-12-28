@@ -780,3 +780,22 @@ void func_00237A40(I3dMatrix out, I3dMatrix matrix, const I3dVector scale)
 {
     scale37A40.run(out, matrix, scale);
 }
+
+static unsigned int subtractVector(void *out, const void *first, const void *second)
+{
+    const I3dVector &a = *(const I3dVector *)first;
+    const I3dVector &b = *(const I3dVector *)second;
+    I3dVector result;
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = vuAdd(a[lane], -b[lane]);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel subtract37408(0x00237408, I3dKernel::Memory, sizeof(I3dVector),
+                                      sizeof(I3dVector), sizeof(I3dVector), subtractVector);
+
+void func_00237408(I3dVector out, const I3dVector a, const I3dVector b)
+{
+    subtract37408.run(out, a, b);
+}
