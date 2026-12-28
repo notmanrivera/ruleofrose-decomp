@@ -15,19 +15,19 @@ void sprFadeInWithTrack(MnuRpk *, int, int, int, int, int, int *, int *);
 void sprFadeOut(MnuRpk *, int, int);
 }
 extern "C" {
-int s2dBgClear(S2dBg *arg0);
-void s2dBgClose(S2dBg *arg0);
-int s2dBgIsOpen(S2dBg *arg0);
-int s2dBgActivate(S2dBg *arg0);
-int s2dBgStop(S2dBg *arg0);
-int s2dBgStep(S2dBg *arg0);
-void s2dBgSetup(S2dBg *arg0);
-int s2dBgStepSprites(S2dBg *arg0);
-int s2dBgStepIdle(S2dBg *arg0);
-int s2dBgStepLoad(S2dBg *arg0);
-int s2dBgSetPictureName(S2dBg *arg0, int arg1, const char *arg2);
-void s2dBgFadeIn(S2dBg *arg0, int arg1, int arg2);
-void s2dBgFadeOut(S2dBg *arg0, int arg1, int arg2);
+int s2dBgClear(S2dBg *bg);
+void s2dBgClose(S2dBg *bg);
+int s2dBgIsOpen(S2dBg *bg);
+int s2dBgActivate(S2dBg *bg);
+int s2dBgStop(S2dBg *bg);
+int s2dBgStep(S2dBg *bg);
+void s2dBgSetup(S2dBg *bg);
+int s2dBgStepSprites(S2dBg *bg);
+int s2dBgStepIdle(S2dBg *bg);
+int s2dBgStepLoad(S2dBg *bg);
+int s2dBgSetPictureName(S2dBg *bg, int sprIdx, const char *texName);
+void s2dBgFadeIn(S2dBg *bg, int sprIdx, int fadeFrames);
+void s2dBgFadeOut(S2dBg *bg, int sprIdx, int fadeFrames);
 }
 extern int g_sprOpaqueWhiteRgba[];
 extern int g_sprClearWhiteRgba[];
@@ -147,33 +147,33 @@ S2dBg::~S2dBg()
     }
 }
 
-extern "C" int s2dBgClear(S2dBg *arg0)
+extern "C" int s2dBgClear(S2dBg *bg)
 {
-    arg0->m_active = 0;
-    arg0->m_open = 0;
-    arg0->m_loadState = 0;
+    bg->m_active = 0;
+    bg->m_open = 0;
+    bg->m_loadState = 0;
     return 0;
 }
 
-extern "C" int s2dBgOpen(S2dBg *arg0, DogTexInfo *arg1)
+extern "C" int s2dBgOpen(S2dBg *bg, DogTexInfo *texInfo)
 {
-    arg0->m_texInfo = arg1;
-    s2dBgActivate(arg0);
-    arg0->m_open = 1;
+    bg->m_texInfo = texInfo;
+    s2dBgActivate(bg);
+    bg->m_open = 1;
     return 1;
 }
 
-extern "C" void s2dBgClose(S2dBg *arg0)
+extern "C" void s2dBgClose(S2dBg *bg)
 {
-    if (arg0->m_open != 0) {
-        s2dBgStop(arg0);
-        arg0->m_open = 0;
+    if (bg->m_open != 0) {
+        s2dBgStop(bg);
+        bg->m_open = 0;
     }
 }
 
-extern "C" int s2dBgIsOpen(S2dBg *arg0)
+extern "C" int s2dBgIsOpen(S2dBg *bg)
 {
-    return arg0->m_open;
+    return bg->m_open;
 }
 
 void S2dBg::live()
@@ -182,180 +182,180 @@ void S2dBg::live()
     s2dBgStep(this);
 }
 
-void S2dBg::render(tag_I3dRenderStage_s *arg1)
+void S2dBg::render(tag_I3dRenderStage_s *stage)
 {
-    if (arg1) {
+    if (stage) {
         MnuRpk *rpk = &this->m_rpk;
-        rpk->m_renderCtx[0] = arg1;
+        rpk->m_renderCtx[0] = stage;
         mnuRpkDraw(rpk);
     }
 }
 
-extern "C" int s2dBgActivate(S2dBg *arg0)
+extern "C" int s2dBgActivate(S2dBg *bg)
 {
-    if (arg0->m_active == 1) {
+    if (bg->m_active == 1) {
         return -1;
     }
-    arg0->m_active = 1;
-    arg0->m_pauseIdle = 0;
-    arg0->m_idleState = 0;
-    arg0->m_unk44 = 2;
-    arg0->m_state = 0;
+    bg->m_active = 1;
+    bg->m_pauseIdle = 0;
+    bg->m_idleState = 0;
+    bg->m_unk44 = 2;
+    bg->m_state = 0;
     return 0;
 }
 
-extern "C" int s2dBgStop(S2dBg *arg0)
+extern "C" int s2dBgStop(S2dBg *bg)
 {
-    if (arg0->m_active == 0) {
+    if (bg->m_active == 0) {
         return -1;
     }
-    arg0->m_active = 0;
+    bg->m_active = 0;
     return 0;
 }
 
-extern "C" int s2dBgStep(S2dBg *arg0)
+extern "C" int s2dBgStep(S2dBg *bg)
 {
-    int temp_v0;
-    int var_s1 = 0;
-    unsigned int temp_v1;
+    int idleResult;
+    int done = 0;
+    unsigned int state;
 
-    if (arg0->m_active == 0) {
+    if (bg->m_active == 0) {
         return -1;
     }
-    temp_v1 = arg0->m_state;
-    switch (temp_v1) {
+    state = bg->m_state;
+    switch (state) {
     case 0:
-        arg0->m_state = 3U;
+        bg->m_state = 3U;
     case 3:
-        arg0->m_state = 4U;
-        s2dBgSetup(arg0);
+        bg->m_state = 4U;
+        s2dBgSetup(bg);
         break;
     case 4:
-        if (arg0->m_pauseIdle == 0) {
-            temp_v0 = s2dBgStepIdle(arg0);
-            switch (temp_v0) {
+        if (bg->m_pauseIdle == 0) {
+            idleResult = s2dBgStepIdle(bg);
+            switch (idleResult) {
             case 0:
                 break;
             case 1:
-                arg0->m_state = 6U;
+                bg->m_state = 6U;
                 break;
             }
         }
-        s2dBgStepSprites(arg0);
+        s2dBgStepSprites(bg);
         break;
     case 6:
-        arg0->m_state = 7U;
+        bg->m_state = 7U;
     case 1:
     case 2:
     case 5:
     case 7:
     default:
-        arg0->m_state = 0U;
-        var_s1 = 1;
-        arg0->m_idleState = 0;
+        bg->m_state = 0U;
+        done = 1;
+        bg->m_idleState = 0;
         break;
     }
-    return var_s1;
+    return done;
 }
 
-extern "C" void s2dBgSetup(S2dBg *arg0)
+extern "C" void s2dBgSetup(S2dBg *bg)
 {
-    arg0->m_system = MagSystem::m_current_system;
+    bg->m_system = MagSystem::m_current_system;
 }
 
-extern "C" int s2dBgStepSprites(S2dBg *arg0)
+extern "C" int s2dBgStepSprites(S2dBg *bg)
 {
-    s2dBgStepLoad(arg0);
+    s2dBgStepLoad(bg);
     return 0;
 }
 
-extern "C" int s2dBgStepIdle(S2dBg *arg0)
+extern "C" int s2dBgStepIdle(S2dBg *bg)
 {
-    int v = arg0->m_idleState;
+    int idleState = bg->m_idleState;
 
-    if (v != 3) {
-        if (v < 4) {
-            if (v == 0) {
-                arg0->m_idleState = 3;
+    if (idleState != 3) {
+        if (idleState < 4) {
+            if (idleState == 0) {
+                bg->m_idleState = 3;
             }
         }
     }
     return 0;
 }
 
-extern "C" int s2dBgStepLoad(S2dBg *arg0)
+extern "C" int s2dBgStepLoad(S2dBg *bg)
 {
     int i;
-    unsigned int temp_v1;
-    MnuRpk *temp_s1;
+    unsigned int loadState;
+    MnuRpk *rpk;
 
-    temp_v1 = arg0->m_loadState;
-    switch (temp_v1) {
+    loadState = bg->m_loadState;
+    switch (loadState) {
     case 0:
         break;
     case 1:
         for (i = 0; i < 7; i++) {
             g_bgRpkEntries[i].m_id = -1;
         }
-        arg0->m_loadState = 2U;
+        bg->m_loadState = 2U;
         break;
     case 2:
         break;
     case 3:
     {
-        mnuRpkInit(&arg0->m_rpk, 7);
-        DogTexInfo *val = arg0->m_texInfo;
-        SprTexture *sub = (SprTexture *)&arg0->m_rpk.m_loader;
-        sub->m_texInfo = val;
+        mnuRpkInit(&bg->m_rpk, 7);
+        DogTexInfo *texInfo = bg->m_texInfo;
+        SprTexture *sub = (SprTexture *)&bg->m_rpk.m_loader;
+        sub->m_texInfo = texInfo;
         sprTexStartLoadMode(sub, g_bgRpkEntries, "data/mnurpk/s2dgen.rpk", 1);
-        arg0->m_loadState = 4U;
+        bg->m_loadState = 4U;
         break;
     }
     case 4:
-        temp_s1 = &arg0->m_rpk;
-        if (sprTexStep((SprTexture *)&arg0->m_rpk.m_loader) != 0) {
-            temp_s1->m_tbl = D_00299D20;
-            mnuRpkInitSprites(temp_s1, D_00299FE0);
-            temp_s1->m_active = 1;
-            arg0->m_loadState = 5U;
+        rpk = &bg->m_rpk;
+        if (sprTexStep((SprTexture *)&bg->m_rpk.m_loader) != 0) {
+            rpk->m_tbl = D_00299D20;
+            mnuRpkInitSprites(rpk, D_00299FE0);
+            rpk->m_active = 1;
+            bg->m_loadState = 5U;
         }
         break;
     case 5:
     case 6:
         break;
     case 7:
-        arg0->m_loadState = 8U;
+        bg->m_loadState = 8U;
     case 8:
-        mnuRpkTerm(&arg0->m_rpk);
-        arg0->m_loadState = 0U;
+        mnuRpkTerm(&bg->m_rpk);
+        bg->m_loadState = 0U;
         break;
     default:
         break;
     }
-    mnuRpkStep(&arg0->m_rpk);
+    mnuRpkStep(&bg->m_rpk);
     return 0;
 }
 
-extern "C" int s2dBgSetPictureName(S2dBg *arg0, int arg1, const char *arg2)
+extern "C" int s2dBgSetPictureName(S2dBg *bg, int sprIdx, const char *texName)
 {
-    if (arg1 >= 7) {
+    if (sprIdx >= 7) {
         return -1;
     }
-    char *dst = g_bgTexNames[arg1];
+    char *dst = g_bgTexNames[sprIdx];
     *dst = 0;
-    strcpy(dst, arg2);
-    g_bgRpkEntries[arg1].m_id = arg1;
-    g_bgRpkEntries[arg1 + 1].m_id = -1;
+    strcpy(dst, texName);
+    g_bgRpkEntries[sprIdx].m_id = sprIdx;
+    g_bgRpkEntries[sprIdx + 1].m_id = -1;
     return 0;
 }
 
-extern "C" void s2dBgFadeIn(S2dBg *arg0, int arg1, int arg2)
+extern "C" void s2dBgFadeIn(S2dBg *bg, int sprIdx, int fadeFrames)
 {
-    sprFadeInWithTrack(&arg0->m_rpk, arg1, 1, arg2, 0, -1, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
+    sprFadeInWithTrack(&bg->m_rpk, sprIdx, 1, fadeFrames, 0, -1, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
 }
 
-extern "C" void s2dBgFadeOut(S2dBg *arg0, int arg1, int arg2)
+extern "C" void s2dBgFadeOut(S2dBg *bg, int sprIdx, int fadeFrames)
 {
-    sprFadeOut(&arg0->m_rpk, arg1, arg2);
+    sprFadeOut(&bg->m_rpk, sprIdx, fadeFrames);
 }
 
