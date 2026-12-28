@@ -41,11 +41,19 @@ old ones:
 | Scripts (MIPS code, `vmRun`) | jumps are relative to where the script lies (`D_007B47D0`). Bit 31 marks a jump taken. `j` and `jal` kept the top bits of the place, which only worked from 0x80000000 to 0x87FFFFFF; with `ROR_GUEST_AT` they are left out. Their data too: a `lui` of 0x41, 0x42, 0x45 or 0x46 gives the script's own place (`vmOpLui`), any other stays a number |
 | i3d's DMA tags | 36 places drop the top four bits of an address (`<< 4 >> 4`). They are put back where VIF1 follows a tag (`guest_whole`). But at seven of them the library follows the address itself, after `\| I3D_UNCACHED`, and at one more (`subAddrBase` in `func_002210F0`) without: there i3d.cpp has to put them back |
 | The bridge (`ee.cpp`), whose MIPS code holds addresses | add the distance in its `mem()`, or finish the functions first |
-| Registers and scratchpad: `T0_*`, `GS_*`, the IPU in `rxmpeg.cpp`, 0x70000000 in `i3d.cpp` | point the few macros at arrays of ours |
+| Registers and scratchpad: `T0_*`, `GS_*`, the IPU in `rxmpeg.cpp`, 0x70000000 in `i3d.cpp` | point the few macros at arrays of ours (`EE_REGISTER`, `GS_REGISTER`, `SCRATCHPAD`, target.h) |
 
 Built since: `-DROR_GUEST_AT` (port/README.md, "Guest memory") does the first,
-second, third, fifth, sixth and seventh rows on Linux, for i686 and ARM, and with it no code is written. The registers
-and the scratchpad are left.
+second, third, fifth, sixth, seventh and last rows on Linux, for i686 and ARM, and with it no code is written.
+The registers and the scratchpad are arrays of the program (`hardware_at`, `runtime.h`).
+
+**On a Vita the code and the data may be two blocks**, each where the system puts
+it (G). `ROR_GUEST_AT=program` takes the program for one piece inside one block of
+0x10000000: the DMA is also given tables of ours without their top four bits, and gets
+them back from where the program lies. `guest_whole` counts from `__executable_start`, in
+the code's block, to `_end`, in the data's. If the two have other top bits,
+`place_is_good` says so at start; if something of the system's lies between them, that is
+counted too. Then `guest_whole` has to count the data's block alone.
 
 **Recommendation: correct the pointers.** The other way, linking the program so
 that its own data lies at the PS2's addresses, is what the Windows build does
@@ -139,7 +147,6 @@ Nothing was run.
 
 | File | What |
 |---|---|
-| `host/guest_memory.cpp` | the four ranges of registers, VU memories and scratchpad: `map_fixed` says that the system gives none, and the program ends there. They need places of ours, and who uses them has to ask for these: `system/sysnowloading.h` (`T0_*`), `sdk/libgraph.h` (`GS_*`), `snd/rxmpeg.cpp` (944 to 987), `mw/i3d.cpp` (0x70000000, 0x1000D000); `sdk/libdma.cpp`, `sdk/libmpeg.cpp`, `host/ee.cpp`, `host/gif.cpp`, `host/video.cpp` |
 | `host/vfs.cpp` | the disc past 2 GB, see above |
 | `host/crash.cpp` | no report: the system writes its own dump (G) |
 | `host/launcher.cpp` | no window to choose a file, no second process (`SDL_CreateProcess`), no `/proc/self/exe`: a list of the images in one folder, and the game in the same process |

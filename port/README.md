@@ -458,13 +458,20 @@ program there, much as a Vita has it). Then:
 Code of the port that has an address of the PS2 goes through `guest_at`, and
 back through `guest_ps2` (`runtime.h`). The place has to be a multiple of
 `0x1000`, inside one block of `0x10000000`, and its low 28 bits must not be the
-program's own; the program says so at start. Registers and scratchpad stay where
-the PS2 has them. `-DROR_PROGRAM_AT=any` (x86) lets the system
+program's own; the program says so at start.
+
+The registers, VU0's memories and the scratchpad are then arrays of the program.
+The game's code finds them through `EE_REGISTER`, `GS_REGISTER` and `SCRATCHPAD`
+(`target.h`), the runtime through `hardware_at`; the bridge turns the addresses in
+its MIPS code when it uses them. On Linux the PS2's four ranges are taken and
+closed, so that a use of one stops the program and the report says so.
+
+`-DROR_PROGRAM_AT=any` (x86) lets the system
 choose, differently at each start (one that crosses a multiple of `0x10000000`
 is refused: `setarch -R` before the program gives the same place always). `tests/places.sh DIR` builds and tries four places, with an ELF
-made up by `tests/guest.cpp`. **Above `0x0FFFFFFF` the game itself needs a change in
-`src/mw/i3d.cpp` too** (`I3D_UNCACHED` has to be the RAM's top four bits: the
-library follows such addresses itself).
+made up by `tests/guest.cpp`. `src/mw/i3d.cpp` does its part
+(`I3D_UNCACHED` is the RAM's top four bits, `EE_REGISTER`, `SCRATCHPAD`): the
+library follows such addresses itself.
 
 ## Where it is today (2026-12-24)
 
