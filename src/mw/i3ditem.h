@@ -382,19 +382,21 @@ typedef struct I3dPacketEntry {
     unsigned int m_unk0C;
 } I3dPacketEntry;
 
+/* Its fields are in unions: read again after every store. */
 typedef struct I3dDmaBuffer {
-    unsigned int m_unk00;
-    unsigned int m_unk04;
-    unsigned int m_unk08;
-    unsigned int m_unk0C;
-    unsigned int m_unk10;
+    union { unsigned int m_unk00; };
+    union { unsigned int m_unk04; };
+    union { unsigned int m_unk08; };
+    union { unsigned int m_unk0C; };
+    union { unsigned int m_unk10; };
 } I3dDmaBuffer;
 
+/* Its fields are in unions: read again after every store. */
 typedef struct I3dDmaBufferDesc {
-    unsigned int m_unk00;
-    unsigned short m_unk04;
-    unsigned short m_unk06;
-    unsigned char m_unk08;
+    union { unsigned int m_unk00; };
+    union { unsigned short m_unk04; };
+    union { unsigned short m_unk06; };
+    union { unsigned char m_unk08; };
 } I3dDmaBufferDesc;
 
 typedef struct I3dDmaBufferRef {
