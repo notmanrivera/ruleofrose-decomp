@@ -134,7 +134,7 @@ for the Vita's own library.
 | `int32_t` | is `int`, not `long` as I had guessed. No warning about a format in any file |
 | `char` | has a sign already |
 | Instruction set | Thumb by default. 52 of the port's own files were tried, and compile either way; `vita.cmake` asks for ARM code, which is what ran under qemu |
-| `off_t` | **32 bits**, whatever `_FILE_OFFSET_BITS` says. The disc has more than 2 GB: `vfs.cpp` has to read it with the system's own calls. Until then it refuses to look past 2 GB instead of reading the wrong place |
+| `off_t` | **32 bits**, whatever `_FILE_OFFSET_BITS` says. The disc has more than 2 GB, so its image is read with the system's own calls (`host/disc_file.h`) |
 | `_ctype_` and `_impure_ptr` | the C library is newlib, as on the PS2, and the game's table of names has both. `gen_link.py` would have given the PS2's table to the C library itself: `isspace` and the rest would have read zeros before the ELF is loaded |
 | Constructors | get no `argc` and `argv`: only glibc does that. `main.cpp` read its options there |
 | `symbol + number` in a linker script | becomes a number, not a place, and would stay behind if the program is loaded elsewhere. `LD_FEATURE("SANE_EXPR")` keeps it a place. On Linux `-DROR_PROGRAM_AT=any` tries that: the program lies elsewhere at each start |
@@ -147,10 +147,10 @@ Nothing was run.
 
 | File | What |
 |---|---|
-| `host/vfs.cpp` | the disc past 2 GB, see above |
+| `host/disc_file.h` | done: the disc's image goes through `sceIoOpen` and `sceIoPread`, with 64 bits. Tried on Linux with calls of the same form (`tests/disc.cpp`). A disc given as a folder of files still goes through the C library, which is enough for files below 2 GB |
 | `host/crash.cpp` | no report: the system writes its own dump (G) |
 | `host/launcher.cpp` | no window to choose a file, no second process (`SDL_CreateProcess`), no `/proc/self/exe`: a list of the images in one folder, and the game in the same process |
-| `host/main.cpp` | options come from nowhere: a file in `ux0:/data/` |
+| `host/main.cpp` | options come from `ux0:data/ruleofrose/options.txt` (`--options`, port/README.md). That folder is the current one, so the card, the settings and the disc's image can be there by name alone. What the program says goes to `messages.txt` there |
 | `host/keep.cpp` | the quick save is a copy of the process (`fork`): off, as on Windows |
 | `host/gs.cpp`, `host/stage.cpp` | how many threads `hardware_concurrency()` gives and how large their stacks are (not looked at) |
 | `host/gsgl.cpp` | OpenGL 3.3: `gl_start` should fail and leave the drawing to the software GS (G) |

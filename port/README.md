@@ -211,6 +211,16 @@ last, and the pad's own buttons once the gamepad is touched
 (`src/game/keycaps.cpp`; `--prompts` or `prompts=` keeps one of them). The keys
 are drawn from the ones in use. The game's documents still name the buttons.
 
+`--options FILE` takes options from a file: one a line, and after a space its value,
+to the end of the line. Lines that start with `#` are for you. A PS Vita has no command
+line, so there it is always read, from `ux0:data/ruleofrose/options.txt`:
+
+```
+# the American disc, in the same folder
+--iso Rule of Rose.iso
+--log log.txt
+```
+
 ## Improvements
 
 The port plays as the original does. These changes are optional; each has its

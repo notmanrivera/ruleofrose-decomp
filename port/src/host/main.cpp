@@ -10,7 +10,10 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#elif !defined(__vita__)
+#elif defined(__vita__)
+#include <sys/stat.h>
+#include <unistd.h>
+#else
 #include <sys/mman.h>
 #include <ucontext.h>
 #endif
@@ -62,6 +65,7 @@ static const char kUsage[] =
     "  --card DIR          the memory card in slot 1 (default: ./ror-card)\n"
     "  --improve LIST      optional changes, off by default: all, or name[=value],...\n"
     "  --settings FILE     the same from a file, one name=value a line\n"
+    "  --options FILE      options like these from a file, one a line with its value\n"
     "  --keys NAME         the keys: modern (the default) or classic\n"
     "  --prompts NAME      the menus' button pictures: auto (what was used last), keys or pad\n"
     "  --frames N          exit after N vsyncs\n"
@@ -157,6 +161,39 @@ bool read_press_file()
     return g_opt.presses.size() > had;
 }
 
+// --options: a line is an option and, after a space, its value to the end of the
+// line. Empty lines and those that start with # say nothing.
+static bool read_options(const std::string &path, std::vector<std::string> &out)
+{
+    FILE *f = fopen(path.c_str(), "r");
+    if (!f)
+        return false;
+    std::string line;
+    const auto trim = [](std::string s) {
+        const size_t from = s.find_first_not_of(" \t\r"), to = s.find_last_not_of(" \t\r");
+        return from == std::string::npos ? std::string() : s.substr(from, to + 1 - from);
+    };
+    for (int c = 0; c != EOF;) {
+        c = fgetc(f);
+        if (c != EOF && c != '\n') {
+            line += (char)c;
+            continue;
+        }
+        if (out.empty() && line.compare(0, 3, "\xEF\xBB\xBF") == 0)
+            line.erase(0, 3);       // some editors put this first
+        line = trim(line);
+        if (!line.empty() && line[0] != '#') {
+            const size_t space = line.find_first_of(" \t");
+            out.push_back(line.substr(0, space));
+            if (space != std::string::npos)
+                out.push_back(trim(line.substr(space)));
+        }
+        line.clear();
+    }
+    fclose(f);
+    return true;
+}
+
 static void parse_args(int argc, char **argv)
 {
     if (argc < 2 || (argc == 2 && argv[1][0] != '-')) {
@@ -164,18 +201,30 @@ static void parse_args(int argc, char **argv)
         g_dropped = argc < 2 ? "" : argv[1];
         return;
     }
-    for (int i = 1; i < argc; i++) {
-        std::string a = argv[i];
+    std::vector<std::string> args(argv, argv + argc);
+    int files = 0;
+    for (size_t i = 1; i < args.size(); i++) {
+        std::string a = args[i];
         auto value = [&](const char *name) -> const char * {
-            if (i + 1 >= argc) {
+            if (i + 1 >= args.size()) {
                 g_arg_error = std::string(name) + " needs a value";
                 return "";
             }
-            return argv[++i];
+            return args[++i].c_str();
         };
         if (a == "--") {
-            for (i++; i < argc; i++)
-                g_opt.game_args.push_back(argv[i]);
+            for (i++; i < args.size(); i++)
+                g_opt.game_args.push_back(args[i]);
+        } else if (a == "--options") {
+            const std::string path = value("--options");
+            std::vector<std::string> more;
+            if (!g_arg_error.empty())
+                break;
+            if (++files > 8 || !read_options(path, more)) {
+                g_arg_error = files > 8 ? "--options: files that ask for each other" : "--options: cannot read " + path;
+                break;
+            }
+            args.insert(args.begin() + (long)i + 1, more.begin(), more.end());
         } else if (a == "--play") {
             launcher_play(g_arg_error);
         } else if (a == "--fullscreen") {
@@ -292,11 +341,22 @@ __attribute__((constructor(102))) static void ror_early_init()
     int argc = __argc;
     char **argv = __argv;
 #elif defined(__vita__)
-// Only glibc hands a constructor the program's arguments; there are none here.
+// Nobody gives a program options here, and only glibc would hand them to a
+// constructor. They come from a file in the program's folder, which is also the
+// current one: the names in it, and ./ror-card and the like, are in there.
+static const char kVitaFolder[] = "ux0:data/ruleofrose";
 __attribute__((constructor(102))) static void ror_early_init()
 {
-    static char name[] = "rorpc", *argv[] = {name, nullptr};
-    const int argc = 1;
+    mkdir(kVitaFolder, 0777);
+    if (chdir(kVitaFolder) != 0) {
+        g_arg_error = std::string("no folder ") + kVitaFolder;
+        return;
+    }
+    freopen("messages.txt", "w", stderr);
+    setvbuf(stderr, nullptr, _IOLBF, 1024);
+    static char name[] = "rorpc", option[] = "--options", file[] = "options.txt";
+    static char *argv[] = {name, option, file, nullptr};
+    const int argc = 3;
 #else
 __attribute__((constructor(102))) static void ror_early_init(int argc, char **argv, char **)
 {
