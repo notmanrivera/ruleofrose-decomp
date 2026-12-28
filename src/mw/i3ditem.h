@@ -522,7 +522,7 @@ typedef struct I3dPacketState {
     int m_unk18;
     int m_unk1C;
     I3dPacketEntry *m_unk20;
-    unsigned int m_unk24;
+    union { unsigned int m_unk24; }; /* Commands in the list; in a union: counted after every store before it. */
     unsigned int m_unk28;
 } I3dPacketState;
 

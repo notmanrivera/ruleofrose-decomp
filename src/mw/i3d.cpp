@@ -5,6 +5,7 @@
 #include "sdk/eekernel.h"
 #include "utl/utltm2.h"
 #include "sdk/stdio.h"
+#include "sdk/string.h"
 #include "sdk/libdma.h"
 extern void func_00222850(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
 extern void func_00222AA0(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
@@ -8034,44 +8035,34 @@ void func_002249E0(I3dPacketState *theState, unsigned int theSortKey,
     appendCommand(theState, command);
 }
 
-// NON_MATCHING: 19/41 differ, 1 reloc differs, 19 edits
-#ifdef NON_MATCHING
+// Adds a packet that prints a text: its copy and the command go at the end of
+// the frame's buffer. The pointers are stored with the types that keep the
+// library's order of the stores.
 void func_00224A30(I3dPacketState *theState, unsigned int theSortKey, const char *theFormat)
 {
     register I3dPacketState *state PS2_REG("$17") = theState;
-    __SIZE_TYPE__ length;
-    I3dDraw *buffer;
-    char *format;
-
+    unsigned int text = (unsigned int)strlen(theFormat);
+    register unsigned int end PS2_REG("$18");
     I3dPacketPrint *print;
+    I3dDraw *draw;
 
-    const unsigned int empty = 0;
-    I3dPacketCommand *command;
-    register I3dPacketCommand *tail PS2_REG("$15");
-    unsigned int count;
-    int (*callback)(I3dPacketContext *, I3dPacketCommand *);
-
-    length = __builtin_strlen(theFormat);
-    __builtin_memcpy(&buffer, &state->m_unk10, sizeof(buffer));
-    __builtin_strcpy((format = (char *)buffer->m_unkF8 - ((length + 16) & ~(__SIZE_TYPE__)15),
-                      print = (I3dPacketPrint *)format - 1,
-                      buffer->m_unkF8 = (unsigned char *)print, format), theFormat);
-    command = &print->m_command;
-    callback = func_00224670;
-    print->m_format = format;
-    __builtin_memcpy(&((I3dPacketPrint *)format - 1)->m_command.m_sortKey, &theSortKey, sizeof(theSortKey));
-    __builtin_memcpy(&command->m_callback, &callback, sizeof(callback));
-    __builtin_memcpy(&command->m_unk08, &empty, sizeof(empty));
-    tail = state->m_tail;
-    __builtin_memcpy(&tail->m_next, &command, sizeof(command));
-    state->m_tail = tail->m_next;
-    __builtin_memcpy(&count, &state->m_unk24, sizeof(count));
-    count += 1;
-    __builtin_memcpy(&state->m_unk24, &count, sizeof(count));
+    text += 16;
+    text &= ~15U;
+    draw = state->m_unk10;
+    end = (unsigned int)(__SIZE_TYPE__)draw->m_unkF8;
+    text = end - text;
+    print = (I3dPacketPrint *)(__SIZE_TYPE__)text;
+    --print;
+    draw->m_unkF8 = (unsigned char *)print;
+    strcpy((char *)(__SIZE_TYPE__)text, theFormat);
+    *(I3dPacketCommand **)&print->m_format = (I3dPacketCommand *)(__SIZE_TYPE__)text;
+    ((I3dPacketPrint *)(__SIZE_TYPE__)text)[-1].m_command.m_sortKey = theSortKey;
+    *(I3dPacketCommand **)&print->m_command.m_callback = (I3dPacketCommand *)func_00224670;
+    print->m_command.m_unk08 = 0;
+    *(I3dPacketPrint **)&state->m_tail->m_next = print;
+    state->m_tail = &print->m_command;
+    ++state->m_unk24;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224A30);
-#endif
 
 void func_00224AD8(I3dPacketState *theState, unsigned int theSortKey,
                    int (*theCallback)(I3dRenderStage *, int), I3dRenderStage *theStage, int theArg)
