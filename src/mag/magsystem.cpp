@@ -1229,7 +1229,7 @@ void MagSystem::sendPacket()
 // 0x00118880
 void MagSystem::setCameraMode(int theA, int theB, int *theOpt)
 {
-    m_scene.func_0013CAF0(theA, theB, theOpt);
+    m_scene.setCameraMode(theA, theB, theOpt);
 }
 
 // 0x001188A8
@@ -1258,7 +1258,7 @@ void MagSystem::getLightParam(int theType, int theNo, int theMode, float *r, flo
 // 0x00118960
 void MagSystem::getCameraMode(int *theOut)
 {
-    return m_scene.func_0013D5AC(theOut);
+    return m_scene.getCameraMode(theOut);
 }
 
 // 0x00118980

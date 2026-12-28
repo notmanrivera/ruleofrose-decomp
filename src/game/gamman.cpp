@@ -260,7 +260,7 @@ extern "C" void func_001D9F10(ACHRstat *, int);
 extern "C" void func_001634D4(EmyManager *, int);
 extern "C" int func_001C7494(GamMan *);
 extern "C" void setCameraMode__9MagSystemiiPi(void *, int, int, int *);
-extern "C" void func_0013D52C(MagScene *, float);
+extern "C" void sceneSetCameraPathPos(MagScene *, float);
 extern "C" void func_001DB7CC(ObjStat *, float *);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" void GamSndMan__vfunc_01(void *, int);
@@ -1758,9 +1758,9 @@ extern "C" void func_001C5F70(GamMan *arg0, int)
     (*(int *)&arg0->m_sysFlg2) |= 8;
 }
 
-extern "C" float func_0013D4D0(MagScene *);
+extern "C" float sceneGetCameraPathPos(MagScene *);
 // The inline getter makes the game compute the destination before the call.
-static inline float camFov(MagScene &scene) { float fov = func_0013D4D0(&scene); return fov; }
+static inline float camFov(MagScene &scene) { float fov = sceneGetCameraPathPos(&scene); return fov; }
 extern "C" void func_001C5FFC(GamMan *self)
 {
     if (self->m_unk22530 >= 3) {
@@ -1807,7 +1807,7 @@ extern "C" void func_001C621C(GamMan *self)
         args[1] = -1;
         args[2] = self->m_unk22470[self->m_unk22530].m_unk04;
         setCameraMode__9MagSystemiiPi(&D_006E9840, self->m_unk22470[self->m_unk22530].m_unk00, self->m_unk22470[self->m_unk22530].m_unk08, args);
-        func_0013D52C(D_006E9840.getScene(), self->m_unk22470[self->m_unk22530].m_unk28);
+        sceneSetCameraPathPos(D_006E9840.getScene(), self->m_unk22470[self->m_unk22530].m_unk28);
         break;
     }
     case 0:

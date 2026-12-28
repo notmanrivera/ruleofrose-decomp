@@ -28,7 +28,7 @@ float vecYaw(const float *);
             theAngle = theFrom + theMax; \
         } \
     }
-extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const float *theRot, float theMaxPitch, float theMaxYaw)
+extern "C" void sceneAimCamera(MagScene *self, const DogVector *theDir, const float *theRot, float theMaxPitch, float theMaxYaw)
 {
     DogVector v = *theDir;
     vecNormalize(&v.m_x);
@@ -56,7 +56,7 @@ extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const flo
 }
 
 
-extern "C" void func_0013E4C0(MagScene *self, int theN, float *theA, float *theB)
+extern "C" void camCodeToAngles(MagScene *self, int theN, float *theA, float *theB)
 {
     if (theN == 0) {
         *theA = *theB = 0.0f;
@@ -82,7 +82,7 @@ static inline bool isAliveModel(const DogModel *m)
     }
     return m->m_i3r_root != __null;
 }
-extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const float *theRot, float theMaxPitch, float theMaxYaw);
+extern "C" void sceneAimCamera(MagScene *self, const DogVector *theDir, const float *theRot, float theMaxPitch, float theMaxYaw);
 // Updates the scene camera by m_cam_mode: 1 looks at the actor, 3 takes the
 // path point nearest to it over every path of the loaded maps, 4 and 5 follow
 // the current path (4 moves along it), 6 lets the camera run by itself. Bit
@@ -114,13 +114,13 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                 pos.m_y -= 120.0f;
                 ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
                 DogVector *ppos = ppath->getPos();
-                func_0013D8F8(self, ppath, &pos, 0);
+                sceneUpdateCameraPath(self, ppath, &pos, 0);
                 float from = (float)ppath->m_unk20 + ppath->m_unk28;
                 float to = (float)ppath->m_unk24 + ppath->m_unk2C;
                 float t = (float)self->m_cam_slide_count / 30.0f;
                 float ipart;
                 float f = modff(from * (1.0f - t) + to * t, &ipart);
-                func_0013E190(self, ppos, (int)ipart, f, ppath->m_pos_num);
+                sceneInterpolateCameraPath(self, ppos, (int)ipart, f, ppath->m_pos_num);
                 self->getCamera()->lookAt(pos, 0);
             }
             if (self->m_cam_slide_count >= 30) {
@@ -162,7 +162,7 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                 MagSceneMapModels *map = self->getMap(m);
                 for (i = 0; i < map->m_path_num; i++) {
                     ppath = map->m_path[i];
-                    float d = func_0013D8F8(self, ppath, &pos, 0);
+                    float d = sceneUpdateCameraPath(self, ppath, &pos, 0);
                     ppath->m_unk2C = d;
                     if (i == self->m_cam_path_no && m == self->m_cam_map_no) {
                         ppath->m_unk2C = d + 200000.0f;
@@ -192,7 +192,7 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                 self->m_cam_map_no = bestMap;
             }
             ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
-            func_0013E190(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
             self->getCamera()->lookAt(pos, 0);
         }
         break;
@@ -211,15 +211,15 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                     ppath++;
                 }
             }
-            func_0013D8F8(self, ppath, &pos, 0);
-            func_0013E190(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+            sceneUpdateCameraPath(self, ppath, &pos, 0);
+            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
             if (ppath->m_unk1F == 0) {
                 self->getCamera()->lookAt(pos, 0);
             } else {
                 float pitch;
                 float yaw;
-                func_0013E4C0(self, ppath->m_unk1F - 'a', &pitch, &yaw);
-                func_0013E2EC(self, &pos, ppath->m_rot, pitch, yaw);
+                camCodeToAngles(self, ppath->m_unk1F - 'a', &pitch, &yaw);
+                sceneAimCamera(self, &pos, ppath->m_rot, pitch, yaw);
             }
         }
         break;
@@ -238,14 +238,14 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                     ppath++;
                 }
             }
-            func_0013E190(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
             if (ppath->m_unk1F == 0) {
                 self->getCamera()->lookAt(pos, 0);
             } else {
                 float pitch;
                 float yaw;
-                func_0013E4C0(self, ppath->m_unk1F - 'a', &pitch, &yaw);
-                func_0013E2EC(self, &pos, ppath->m_rot, pitch, yaw);
+                camCodeToAngles(self, ppath->m_unk1F - 'a', &pitch, &yaw);
+                sceneAimCamera(self, &pos, ppath->m_rot, pitch, yaw);
             }
         }
         break;

@@ -31,7 +31,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenecamera", D_002EE5D0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenecamera", D_002EE5E8);
 
-extern "C" void func_0013C664(MagScene *self, MagCamWork &theWork, MagCamPathData *ppath)
+extern "C" void camPathGetWork(MagScene *self, MagCamWork &theWork, MagCamPathData *ppath)
 {
     int numpos = ppath->m_pos_num;
     if (!(numpos > 0 && numpos < 256)) {
@@ -95,7 +95,7 @@ extern "C" void func_0013C664(MagScene *self, MagCamWork &theWork, MagCamPathDat
 extern "C" void func_0013C928(MagScene *) {
 }
 
-extern "C" void func_0013C930(MagScene *arg0)
+extern "C" void sceneSaveCamera(MagScene *arg0)
 {
     arg0->getCamera()->save();
     arg0->m_cam_save_mode = arg0->m_cam_mode;
@@ -107,7 +107,7 @@ extern "C" void func_0013C930(MagScene *arg0)
     arg0->m_cam_save_cnt++;
 }
 
-extern "C" void func_0013CA10(MagScene *arg0)
+extern "C" void sceneRestoreCamera(MagScene *arg0)
 {
     arg0->getCamera()->restore();
     arg0->m_cam_mode = arg0->m_cam_save_mode;
@@ -146,7 +146,7 @@ static inline void setCameraFallback(MagScene *self, int *theOpt)
     cam->setRot(-0.16999999f, 0.0f, 0.0f);
 }
 
-extern "C" void func_0013CAF0__8MagSceneiiPi(MagScene *self, int theMode, int theParam, int *theOpt)
+extern "C" void setCameraMode__8MagSceneiiPi(MagScene *self, int theMode, int theParam, int *theOpt)
 {
     MagCamPathData *ppath;
     self->m_cam_mode = theMode;
@@ -272,10 +272,10 @@ extern "C" void camPathSettle(MagScene *self, float fparg0)
                 ror_assert(D_002EE5D0, 0x177, "ppath->m_pos_num > 0");
             }
             if (ppath->m_pos_num == 1) {
-                func_0013E190(self, ppos, 0, 0.0f, ppath->m_pos_num);
+                sceneInterpolateCameraPath(self, ppos, 0, 0.0f, ppath->m_pos_num);
                 self->getCamera()->lookAt(pos, 0);
             } else {
-                int idx = func_0013DFE0(self, ppath, &pos, fparg0);
+                int idx = sceneFindCameraPathPoint(self, ppath, &pos, fparg0);
                 if (idx < ppath->m_pos_num - 1) {
                     ppath->m_unk20 = idx;
                     ppath->m_unk28 = 0.0f;
@@ -285,13 +285,13 @@ extern "C" void camPathSettle(MagScene *self, float fparg0)
                 }
                 float prev = 0.0f;
                 for (int i = 0; i < 1000; i++) {
-                    float cur = func_0013D8F8(self, ppath, &pos, 0);
+                    float cur = sceneUpdateCameraPath(self, ppath, &pos, 0);
                     float diff = prev - cur;
                     prev = cur;
                     if (diff < 5.0f && diff > -5.0f) {
                         break;
                     }
-                    func_0013E190(self, ppos, ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+                    sceneInterpolateCameraPath(self, ppos, ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
                 }
                 self->getCamera()->lookAt(pos, 0);
             }
@@ -299,13 +299,13 @@ extern "C" void camPathSettle(MagScene *self, float fparg0)
     }
 }
 
-extern "C" float func_0013D4D0(MagScene *arg0)
+extern "C" float sceneGetCameraPathPos(MagScene *arg0)
 {
     MagCamPathData *p = arg0->m_map[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
     return (float)p->m_unk20 + p->m_unk28;
 }
 
-extern "C" void func_0013D52C(MagScene *arg0, float fparg0)
+extern "C" void sceneSetCameraPathPos(MagScene *arg0, float fparg0)
 {
     float ipart;
     MagCamPathData *p = arg0->m_map[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
@@ -313,7 +313,7 @@ extern "C" void func_0013D52C(MagScene *arg0, float fparg0)
     p->m_unk20 = (int)ipart;
 }
 
-extern "C" int func_0013D5AC__8MagScenePi(MagScene *arg0, int *arg1)
+extern "C" int getCameraMode__8MagScenePi(MagScene *arg0, int *arg1)
 {
     if (arg1 != 0) {
         arg1[0] = arg0->m_cam_mode;
@@ -347,7 +347,7 @@ extern "C" void camPathSwitch(MagScene *self)
                 pos.m_y -= 120.0f;
                 MagCamWork work;
                 MagCamWork *pwork = &work;
-                func_0013C664(self, *pwork, ppath);
+                camPathGetWork(self, *pwork, ppath);
                 DogVector delta = pos;
                 DogVector *pdelta = &delta;
                 pdelta->m_x -= pwork->m_pos.m_x;
@@ -384,7 +384,7 @@ extern "C" void camPathSwitch(MagScene *self)
     }
 }
 
-extern "C" float func_0013D8F8(MagScene *self, MagCamPathData *thePath, const DogVector *thePos, int theFlag)
+extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, const DogVector *thePos, int theFlag)
 {
     if (!thePath) {
         ror_assert(D_002EE5D0, 0x238, "thePath");
@@ -425,7 +425,7 @@ extern "C" float func_0013D8F8(MagScene *self, MagCamPathData *thePath, const Do
     if (numpos >= 2) {
         MagCamWork work;
         ppos = thePath->getPos();
-        func_0013C664(self, work, thePath);
+        camPathGetWork(self, work, thePath);
         DogVector delta = *thePos;
         subVec3(&delta, &work.m_pos);
         float len = vecLength(&delta.m_x);
@@ -564,7 +564,7 @@ static inline void subV(DogVector *a, const DogVector *b)
     a->m_y -= b->m_y;
     a->m_z -= b->m_z;
 }
-extern "C" int func_0013DFE0(MagScene *arg0, MagCamPathData *arg1, const DogVector *arg2, float fparg0)
+extern "C" int sceneFindCameraPathPoint(MagScene *arg0, MagCamPathData *arg1, const DogVector *arg2, float fparg0)
 {
     int n = arg1->m_pos_num;
     if (n < 2) {
@@ -597,7 +597,7 @@ extern "C" int func_0013DFE0(MagScene *arg0, MagCamPathData *arg1, const DogVect
     return best;
 }
 
-extern "C" void func_0013E190(MagScene *self, const DogVector *thePos, int theI, float theF, int theMax)
+extern "C" void sceneInterpolateCameraPath(MagScene *self, const DogVector *thePos, int theI, float theF, int theMax)
 {
     if (!thePos) {
         ror_assert(D_002EE5D0, 0x398, "thePos");

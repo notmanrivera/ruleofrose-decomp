@@ -604,8 +604,8 @@ public:
     void renderPostProcess();
     void func_0013C2EC(const DogVector &thePos, const DogVector &theDir);
     void setOptions(char *theText) asm("setOptions");
-    void func_0013CAF0(int theA, int theB, int *theOpt);
-    void func_0013D5AC(int *theOut);
+    void setCameraMode(int theA, int theB, int *theOpt);
+    void getCameraMode(int *theOut);
     void func_0013F07C(int theA = 0) asm("func_0013F07C");
     void func_0013F09C() asm("func_0013F09C");
     int func_0013F0C0() asm("func_0013F0C0");

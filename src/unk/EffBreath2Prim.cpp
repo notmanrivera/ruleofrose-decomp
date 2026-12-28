@@ -41,8 +41,8 @@ struct Mat4_fda0 { EffVec4A8 x, y, z, w; };
 class MagScene;
 // mag/magscenecamera.h declares these; not included, it clashes with the
 // local i3d declarations in this file.
-extern "C" int func_0013D5AC__8MagScenePi(MagScene *, int *);
-extern "C" void func_0013CAF0__8MagSceneiiPi(MagScene *, int, int, int *);
+extern "C" int getCameraMode__8MagScenePi(MagScene *, int *);
+extern "C" void setCameraMode__8MagSceneiiPi(MagScene *, int, int, int *);
 extern "C" void effCameraAnimApply(EffCameraAnim1 *, EffCamAnimFrame *);
 extern BedMemory D_006E9800;
 int effRand();                        // unk/Eff0.cpp
@@ -311,7 +311,7 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
         return 0;
     }
     cam = D_00298E08->getCamera();
-    arg0->m_savedCamId = func_0013D5AC__8MagScenePi((MagScene *)D_00298E08, 0);
+    arg0->m_savedCamId = getCameraMode__8MagScenePi((MagScene *)D_00298E08, 0);
     arg0->m_savedPosX = cam->m_pos.m_x;
     arg0->m_savedPosY = cam->m_pos.m_y;
     arg0->m_savedPosZ = cam->m_pos.m_z;
@@ -322,15 +322,15 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
     arg0->m_frame = 0;
     arg0->m_frameCount = data->m_frameCount;
     arg0->m_curFrame = data->m_frames;
-    func_0013CAF0__8MagSceneiiPi((MagScene *)D_00298E08, 0, 0, 0);
+    setCameraMode__8MagSceneiiPi((MagScene *)D_00298E08, 0, 0, 0);
     effCameraAnimApply(arg0, arg0->m_curFrame);
     return 1;
 }
 
 extern "C" void effCameraAnimApply(EffCameraAnim1 *arg0, EffCamAnimFrame *frame)
 {
-    if (func_0013D5AC__8MagScenePi((MagScene *)D_00298E08, 0) != 0) {
-        func_0013CAF0__8MagSceneiiPi((MagScene *)D_00298E08, 0, 0, 0);
+    if (getCameraMode__8MagScenePi((MagScene *)D_00298E08, 0) != 0) {
+        setCameraMode__8MagSceneiiPi((MagScene *)D_00298E08, 0, 0, 0);
     }
     EffVec3 rot;
     {
@@ -382,7 +382,7 @@ extern "C" int liveExec__14EffCameraAnim1(EffCameraAnim1 *arg0)
     effCamSetPos(cam, arg0->m_savedPosX, arg0->m_savedPosY, arg0->m_savedPosZ);
     cam->setRot(arg0->m_savedRotX, arg0->m_savedRotY, arg0->m_savedRotZ);
     cam->m_fov = arg0->m_savedFov;
-    func_0013CAF0__8MagSceneiiPi((MagScene *)D_00298E08, arg0->m_savedCamId, 0, 0);
+    setCameraMode__8MagSceneiiPi((MagScene *)D_00298E08, arg0->m_savedCamId, 0, 0);
     return 0;
 }
 

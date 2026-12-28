@@ -38,7 +38,7 @@ struct Tbl5_v09 {
 extern const Tbl5_v09 D_002ED090;
 extern "C" int addCharaByID__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" int func_0010423C(int, int);
-extern "C" void func_0013C930(MagScene *);   // mag/magscenecamera.h
+extern "C" void sceneSaveCamera(MagScene *);   // mag/magscenecamera.h
 struct MagMenuSp2 : public MagLifeHead {
     void *m_scene;                  // +0x30
     int m_unk34;                    // +0x34
@@ -79,7 +79,7 @@ struct MagMenuSp {
     int m_chara[5];                 // +0x40
 };
 extern "C" void sceneRemoveActor(MagScene *theScene, int theN);   // mag/magscene2.cpp
-extern "C" void func_0013CA10(MagScene *theScene);   // mag/magscenecamera.h
+extern "C" void sceneRestoreCamera(MagScene *theScene);   // mag/magscenecamera.h
 
 extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
 {
@@ -93,7 +93,7 @@ extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
         self->m_chara[i] = id;
         ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
     }
-    func_0013C930((MagScene *)self->m_scene);
+    sceneSaveCamera((MagScene *)self->m_scene);
     self->m_unk04 = -1;
     self->m_mode = 0;
 }
@@ -109,7 +109,7 @@ extern "C" void term__18MagLifeMenuSpecial(MagMenuSp *self)
             *p = -1;
             p++;
         }
-        func_0013CA10((MagScene *)self->m_scene);
+        sceneRestoreCamera((MagScene *)self->m_scene);
     }
 }
 
@@ -401,7 +401,7 @@ extern "C" void init__19MagLifeMenuSpecial2P10DogTexInfo(MagMenuSp2 *self)
         *p++ = id;
         ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
     }
-    func_0013C930((MagScene *)self->m_scene);
+    sceneSaveCamera((MagScene *)self->m_scene);
     self->m_unk04 = -1;
     self->m_mode = 0;
 }
@@ -418,7 +418,7 @@ extern "C" void term__19MagLifeMenuSpecial2(MagMenuSp *self)
             *p = -1;
             p--;
         }
-        func_0013CA10((MagScene *)self->m_scene);
+        sceneRestoreCamera((MagScene *)self->m_scene);
     }
 }
 

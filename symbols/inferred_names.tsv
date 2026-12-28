@@ -269,10 +269,20 @@ address	name	confidence	their_description
 0x0013bcc0	MagScene::render	high	Draws the scene: views, fog, lights, actors, maps, shadows, lives, effects, 2D, focus [task 37]
 0x0013c29c	MagScene::renderPostProcess	high	What the player and Brown do after the drawing [task 37]
 0x0013c328	MagScene::setOptions	high	Reads options.txt: zoom, shadows, ambient, the player's walk [task 37]
+0x0013c664	camPathGetWork	high	Fills MagCamWork with the place, direction and length of the path's piece it is on [task 37]
+0x0013c930	sceneSaveCamera	high	Keeps the camera and its mode, actor, distances and path aside [task 37]
+0x0013ca10	sceneRestoreCamera	high	Puts back what sceneSaveCamera kept [task 37]
+0x0013caf0	MagScene::setCameraMode	high	Sets m_cam_mode: 0 free, 1 and 2 on an actor, 3 nearest path, 4 a given path, 5 fixed on a path [task 37]
 0x0013d240	camPathSettle	medium	Puts the camera at its end place on a path: runs the easing up to 1000 times at once [task 34]
+0x0013d4d0	sceneGetCameraPathPos	high	Where the camera is on its path: the point and the fraction to the next [task 37]
+0x0013d52c	sceneSetCameraPathPos	high	Puts the camera's path at a point and a fraction [task 37]
+0x0013d5ac	MagScene::getCameraMode	high	Reads m_cam_mode, and m_cam_actor when there is where to put them [task 37]
 0x0013d5e4	camPathSwitch	medium	L2 or R2: goes to the path's other place or the next path and starts the 30 step slide (mode bit 0x10) [task 34]
-0x0013d8f8	updateCameraPath	high	Update selected path position and evaluate range
-0x0013e190	interpolateCameraPath	high	Interpolate selected point and next point
+0x0013d8f8	sceneUpdateCameraPath	high	Moves a path's place to keep its distance to a point and returns how good the path is for it (R33: updateCameraPath) [task 37]
+0x0013dfe0	sceneFindCameraPathPoint	high	The path's nearest point farther than 500 from a place, or the one at a percentage [task 37]
+0x0013e190	sceneInterpolateCameraPath	high	Puts the camera between two points of a path (R33: interpolateCameraPath) [task 37]
+0x0013e2ec	sceneAimCamera	high	Turns the camera toward a direction, at most so far from given angles [task 37]
+0x0013e4c0	camCodeToAngles	high	Splits a path's angle code: its eighths by 30 degrees, the rest by 10 [task 37]
 0x0013e548	sceneUpdateCamera	high	One step of the scene camera by m_cam_mode (R33: updatePathCamera) [task 34]
 0x0013f0c0	canOpenStartMenu	medium	Exclude player states 7, 19, 10 then shared flag gate 1C97C8
 0x00140390	tenkyuInitMotion	medium	Reads the sky model's motion once and works out a turn per step for each node (m_tenkyu.m_speed) [task 34]

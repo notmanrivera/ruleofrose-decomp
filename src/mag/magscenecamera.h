@@ -11,7 +11,7 @@ struct MagCamPathData {
     signed char m_unk03;            // +0x03
     float m_fov;                    // +0x04
     unsigned char m_unk08[0x8];     // +0x08..+0x0F
-    float m_rot[3];                 // +0x10: func_0013E2EC turns the camera from it
+    float m_rot[3];                 // +0x10: sceneAimCamera turns the camera from it
     signed char m_unk1C;            // +0x1C
     signed char m_unk1D;            // +0x1D
     signed char m_unk1E;            // +0x1E
@@ -43,19 +43,19 @@ float vecLength(float *v);
 extern "C" {
 
 float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
-void func_0013C664(MagScene *, MagCamWork &, MagCamPathData *);
+void camPathGetWork(MagScene *, MagCamWork &, MagCamPathData *);
 void func_0013C928(MagScene *);   // does nothing
-void func_0013C930(MagScene *);
-void func_0013CA10(MagScene *);
-void func_0013CAF0__8MagSceneiiPi(MagScene *, int, int, int *);
+void sceneSaveCamera(MagScene *);
+void sceneRestoreCamera(MagScene *);
+void setCameraMode__8MagSceneiiPi(MagScene *, int, int, int *);
 void camPathSettle(MagScene *, float);
-float func_0013D4D0(MagScene *);
-void func_0013D52C(MagScene *, float);
-int func_0013D5AC__8MagScenePi(MagScene *, int *);
+float sceneGetCameraPathPos(MagScene *);
+void sceneSetCameraPathPos(MagScene *, float);
+int getCameraMode__8MagScenePi(MagScene *, int *);
 void camPathSwitch(MagScene *);
-float func_0013D8F8(MagScene *, MagCamPathData *, const DogVector *, int);
-int func_0013DFE0(MagScene *, MagCamPathData *, const DogVector *, float);
-void func_0013E190(MagScene *, const DogVector *, int, float, int);
+float sceneUpdateCameraPath(MagScene *, MagCamPathData *, const DogVector *, int);
+int sceneFindCameraPathPoint(MagScene *, MagCamPathData *, const DogVector *, float);
+void sceneInterpolateCameraPath(MagScene *, const DogVector *, int, float, int);
 
 }
 
