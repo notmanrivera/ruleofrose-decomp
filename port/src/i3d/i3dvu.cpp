@@ -871,3 +871,42 @@ void func_00237468(I3dVector out, const I3dVector in)
 {
     negate37468.run(out, in, 0);
 }
+
+static void scaleOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    writes.add(i3dAddress(args[0]), sizeof(I3dVector));
+}
+
+static unsigned int scaleVector(const unsigned int *args)
+{
+    const I3dVector &in = *(const I3dVector *)i3dAddress(args[1]);
+    I3dFloat factor;
+    factor.bits = args[2];
+    I3dVector result;
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = vuMul(in[lane], factor.value);
+    memcpy(i3dAddress(args[0]), result, sizeof result);
+    return 0;
+}
+
+static void testScale(unsigned int test);
+static const I3dWideKernel scale37360(0x00237360, scaleVector, scaleOutputs, testScale, 2);
+
+void func_00237360(I3dVector out, const I3dVector in, float factor)
+{
+    I3dFloat value;
+    value.value = factor;
+    unsigned int args[8] = {(unsigned int)out, (unsigned int)in, value.bits, 0, 0, 0, 0, 0};
+    scale37360.run(args);
+}
+
+static void testScale(unsigned int test)
+{
+    I3dVector in, out = {};
+    unsigned int seed = test + 1;
+    for (int lane = 0; lane < 4; ++lane) {
+        seed = 1664525u * seed + 1013904223u;
+        in[lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+    }
+    func_00237360(test & 1 ? in : out, in, (int)(test % 65) - 32.0f);
+}
