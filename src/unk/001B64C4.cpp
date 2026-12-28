@@ -55,12 +55,12 @@ extern "C" int mnuItemRunDrop(MnuItemView *arg0, const BedPad *arg1) {
     case 6:
         if ((arg1->m_dpadRepeat & 0x10) && ((choice = &arg0->m_choice0, *choice) == 1)) {
             var_s3 = 1;
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             *choice = 0;
         }
         if ((arg1->m_dpadRepeat & 0x40) && ((choice = &arg0->m_choice0, *choice) == 0)) {
             var_s3 |= 2;
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             *choice = 1;
         }
         temp_a1 = arg1->m_trigger;
@@ -91,11 +91,11 @@ extern "C" int mnuItemRunDrop(MnuItemView *arg0, const BedPad *arg1) {
                     arg0->m_unk246C = temp_s2;
                 }
             }
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             arg0->m_subState = 7U;
         }
         if (var_s3 & 8) {
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
             goto block_35;
         }
         break;
@@ -762,7 +762,7 @@ extern "C" int mnuItemRunMakeRoom(MnuItemView *self, const BedPad *pad)
         break;
     }
     if (padRepeat(pad, 0x10) || padRepeat(pad, 0x40) || padRepeat(pad, 0x80) || padRepeat(pad, 0x20)) {
-        func_0017F8FC(&D_007B2580, 1);
+        sndPlaySe(&D_007B2580, 1);
         if (self->m_cursor[list] == 2) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 0);
@@ -772,7 +772,7 @@ extern "C" int mnuItemRunMakeRoom(MnuItemView *self, const BedPad *pad)
     if ((padTriggerU(pad) >> 12) & 1) {
         if (self->m_equipIdx >= 0) {
             gamEquipItem(&D_007812C0, 0xA00);
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             if (self->m_weaponIdx != -1 && self->m_equipIdx == self->m_weaponIdx) {
                 sprShow(&self->m_rpk0, 0x50, 0);
             }
@@ -785,7 +785,7 @@ extern "C" int mnuItemRunMakeRoom(MnuItemView *self, const BedPad *pad)
             sprSetXyz(rpk, 0x4F, D_002B6E88[self->m_equipIdx + 2].x, D_002B6E88[self->m_equipIdx + 2].y, D_002B6E88[self->m_equipIdx + 2].z);
             self->m_equipIdx = -1;
         } else if (mnuItemGetUid(self, self->m_cursor[menu]) != 0xA00) {
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
         }
     }
     if (pad->m_dpadRepeat & 0x10) {
@@ -828,16 +828,16 @@ extern "C" int mnuItemRunMakeRoom(MnuItemView *self, const BedPad *pad)
             self->m_state = 4;
             self->m_prevState[4] = 9;
             self->m_subState = 0;
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             sprSetColorFade(rpk, 0x51, 3, 0xA, D_002999C0, D_00299990);
         }
     }
     if (((padTriggerU(pad) >> 13) & 1) || ((padTriggerU(pad) >> 3) & 1)) {
         if (self->m_unk248C == 1) {
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             result = 1;
         } else {
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
         }
     }
     if (changed != 0) {
@@ -953,10 +953,10 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         int res = mnuSelectGetResult(sel);
         self->m_selRes = res;
         if (res >= 0) {
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             self->m_subState = 0xC;
         } else if (res == -3) {
-            func_0017F8FC(&D_007B2580, 2);
+            sndPlaySe(&D_007B2580, 2);
             self->m_subState = 0xC;
         }
         break;
@@ -1071,7 +1071,7 @@ extern "C" int mnuItemRunGift(MnuItemView *self, const BedPad *pad)
         break;
     }
     if (padRepeat(pad, 0x10) || padRepeat(pad, 0x40) || padRepeat(pad, 0x80) || padRepeat(pad, 0x20)) {
-        func_0017F8FC(&D_007B2580, 1);
+        sndPlaySe(&D_007B2580, 1);
         if (self->m_cursor[list] == 2) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 0);
@@ -1118,12 +1118,12 @@ extern "C" int mnuItemRunGift(MnuItemView *self, const BedPad *pad)
             self->m_state = 0xD;
             self->m_prevState[0xD] = 0xB;
             self->m_subState = 0;
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             sprSetColorFade(rpk, 0x51, 4, 0xA, D_002999C0, D_00299990);
         }
     }
     if (((padTriggerU(pad) >> 13) & 1) || ((padTriggerU(pad) >> 3) & 1)) {
-        func_0017F8FC(&D_007B2580, 4);
+        sndPlaySe(&D_007B2580, 4);
         result = 1;
         sceneFadeOutWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
         ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 1;
@@ -1247,7 +1247,7 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
         int *cur = &self->m_unk24;
         if (*cur > 0) {
             *cur = *cur - 1;
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             changed |= 1;
         }
     }
@@ -1255,24 +1255,24 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
         int *cur = &self->m_unk24;
         if (self->nextOptSpr(*cur) != -1) {
             *cur = *cur + 1;
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             changed |= 1;
         }
     }
     if ((unsigned short)((pad->m_trigger >> 14) & 1)) {
         switch (self->optSpr(self->m_unk24)) {
         case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24:
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
             break;
         case 0x25:
             self->m_subState = 0x10;
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             break;
         }
     }
     if ((padTriggerU(pad) >> 13) & 1) {
         self->m_subState = 0xC;
-        func_0017F8FC(&D_007B2580, 2);
+        sndPlaySe(&D_007B2580, 2);
         changed |= 2;
     }
     if (changed != 0) {
@@ -1322,12 +1322,12 @@ extern "C" int mnuItemRunGiftConfirm(MnuItemView *arg0, const BedPad *arg1)
     case 6:
         if ((arg1->m_dpadRepeat & 0x10) && ((choice = &arg0->m_choice1, *choice) == 1)) {
             var_s3 = 1;
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             *choice = 0;
         }
         if ((arg1->m_dpadRepeat & 0x40) && ((choice = &arg0->m_choice1, *choice) == 0)) {
             var_s3 |= 2;
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             *choice = 1;
         }
         temp_a1 = arg1->m_trigger;
@@ -1346,11 +1346,11 @@ extern "C" int mnuItemRunGiftConfirm(MnuItemView *arg0, const BedPad *arg1)
             arg0->m_choice1 = 1;
         }
         if (var_s3 & 4) {
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             arg0->m_subState = 7U;
         }
         if (var_s3 & 8) {
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
             goto block_35;
         }
         break;

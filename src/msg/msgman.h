@@ -19,7 +19,7 @@ struct MsgWin {
     int m_pos; // +0x01C
     int m_unk20; // +0x020
     int m_unk24; // +0x024
-    int m_id; // +0x028: handle of the sound a message command started (gamSndPlayStreamAt), stopped with func_001801C8; -1 = none
+    int m_id; // +0x028: handle of the sound a message command started (gamSndPlayStreamAt), stopped with sndStopStream; -1 = none
     int m_unk2C; // +0x02C
     int m_unk30; // +0x030
     int m_unk34; // +0x034

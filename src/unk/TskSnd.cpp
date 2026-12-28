@@ -17,7 +17,7 @@ extern int (TskSnd::* const D_002FEA48)(int, int);
 #include "unk/TskMsgMan.h"
 extern GamTaskMan D_007A3D80;
 struct SndMan;
-extern "C" int func_001800D0(SndMan *, int);
+extern "C" int sndGetStreamState(SndMan *, int);
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 
 extern "C" void func_001F8FB8(void) {
@@ -197,13 +197,13 @@ extern "C" int func_001F9670(TskSnd *self)
 
 extern "C" int func_001F96C0(TskSnd *self)
 {
-    if (func_001800D0(&D_007B2580, self->m_unk8C) != -1) {
-        func_001801C8(&D_007B2580, self->m_unk8C);
+    if (sndGetStreamState(&D_007B2580, self->m_unk8C) != -1) {
+        sndStopStream(&D_007B2580, self->m_unk8C);
         return 0;
     }
-    func_0017FD58(&D_007B2580, self->m_name04, self->m_unkAC, self->m_unkB0, self->m_unkA8);
+    sndOpenStreamIn(&D_007B2580, self->m_name04, self->m_unkAC, self->m_unkB0, self->m_unkA8);
     if (self->m_unkA8 != 0) {
-        func_00180078(&D_007B2580, self->m_unkB0, 1);
+        sndSetStreamLoop(&D_007B2580, self->m_unkB0, 1);
     }
     return 1;
 }

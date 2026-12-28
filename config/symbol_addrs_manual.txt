@@ -1841,7 +1841,7 @@ setSitMode__10MagLifeBwni = 0x00125A20; // type:func
 // setTargetPos__10MagLifeBwnP10MagBwnVec4: copies a vec4 into m_targetPos and sets m_isDirty when x, y or z changes
 setTargetPos__10MagLifeBwnP10MagBwnVec4 = 0x00125A3C; // type:func
 // unk/002043DC.cpp, system start-up and shutdown (free functions; sysTermDevices' entry is in the donor section above, replacing func_002049D4).
-// sysInitDevices__Fv: enables SndMan (func_0017F164 on D_007B2580), then sceDbcInit, scePad2Init(0), sceMcInit; main's init (sysStartGame) calls it first
+// sysInitDevices__Fv: enables SndMan (sndInit on D_007B2580), then sceDbcInit, scePad2Init(0), sceMcInit; main's init (sysStartGame) calls it first
 sysInitDevices__Fv = 0x0020499C; // type:func
 // sysTermDevices__Fv (0x002049D4): sceMcEnd, scePad2End, sceDbcEnd, the reverse of sysInitDevices
 // sysTerm__Fv: MagSystem::term on D_006E9840, then sysTermDevices; the last call in main
@@ -3778,3 +3778,40 @@ taskEnd = 0x001E7D08; // type:func
 taskIsAlive = 0x001E7D7C; // type:func
 taskForgetId = 0x001E7DE8; // type:func
 taskNoteId = 0x001E7E50; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): SndMan: slots, sounds and streams.
+sndCtor = 0x0017F0D0; // type:func
+sndDtor = 0x0017F13C; // type:func
+sndInit = 0x0017F164; // type:func
+sndTerm = 0x0017F188; // type:func
+sndStep = 0x0017F200; // type:func
+sndClearSlot = 0x0017F514; // type:func
+sndClearSlots = 0x0017F530; // type:func
+sndFindSlot = 0x0017F584; // type:func
+sndStopKinds = 0x0017F5E8; // type:func
+sndStepSlots = 0x0017F6B8; // type:func
+sndOpenBankOf = 0x0017F7AC; // type:func
+sndGetBankStateOf = 0x0017F81C; // type:func
+sndOpenBankNamed = 0x0017F878; // type:func
+sndGetLastBankState = 0x0017F8E4; // type:func
+sndPlaySe = 0x0017F8FC; // type:func
+sndFindFreeNo = 0x0017F9AC; // type:func
+sndCheckFreeNo = 0x0017FA5C; // type:func
+sndUseNo = 0x0017FA90; // type:func
+sndFreeNo = 0x0017FAC4; // type:func
+sndInitStreamSlot = 0x0017FB00; // type:func
+sndFindEmptySlot = 0x0017FB5C; // type:func
+sndFreeSlot = 0x0017FBA4; // type:func
+sndTakeStreamSlot = 0x0017FBC4; // type:func
+sndFreeStreamSlot = 0x0017FC74; // type:func
+sndCountStreams = 0x0017FC90; // type:func
+sndOpenStream = 0x0017FD1C; // type:func
+sndOpenStreamKind = 0x0017FD3C; // type:func
+sndOpenStreamIn = 0x0017FD58; // type:func
+sndSetStream = 0x0017FF58; // type:func
+sndSetStreamReverb = 0x0018000C; // type:func
+sndSetStreamLoop = 0x00180078; // type:func
+sndGetStreamState = 0x001800D0; // type:func
+sndPauseStream = 0x00180108; // type:func
+sndResumeStream = 0x00180168; // type:func
+sndStopStream = 0x001801C8; // type:func
+sndStepStream = 0x00180230; // type:func

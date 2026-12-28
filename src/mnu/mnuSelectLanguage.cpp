@@ -279,18 +279,18 @@ extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
             if (*cur > 0) {
                 (*cur)--;
             }
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             sceneClearPage(self->m_scene, (unsigned int)self->m_unk1084);
         } else if (thePad->m_dpadRepeat & BEDPAD_DOWN) {
             if (self->m_unk107C < 4) {
                 self->m_unk107C++;
             }
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             sceneClearPage(self->m_scene, (unsigned int)self->m_unk1084);
         }
         if ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) {
             D_006E9840.startSequence(self->m_unk107C);
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
             self->m_mode = 2;
         }
         selectLanguageShowText(self);

@@ -220,7 +220,7 @@ extern MsgWin::Parser D_002F71B8;
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 struct SndMan;
-extern "C" int func_001800D0(SndMan *, int);
+extern "C" int sndGetStreamState(SndMan *, int);
 extern "C" void sceneScrollPage(MagScene *, int, int);
 extern "C" void func_001848C4(MsgWin *, const char *, int *);
 extern "C" void func_001856FC(MsgWin *);
@@ -469,7 +469,7 @@ extern "C" int func_00183C4C(MsgWin *self)
     self->m_system = 0;
     self->m_open = 0;
     if (self->m_id != -1) {
-        func_001801C8(&D_007B2580, self->m_id);
+        sndStopStream(&D_007B2580, self->m_id);
         self->m_id = -1;
     }
     return 0;
@@ -1593,7 +1593,7 @@ extern "C" int msgWinRun(MsgWin *self)
         }
     }
     if (self->m_id != -1) {
-        int id = func_001800D0(&D_007B2580, self->m_id);
+        int id = sndGetStreamState(&D_007B2580, self->m_id);
         if (id == -1) {
             self->m_id = id;
         }
@@ -2573,7 +2573,7 @@ extern "C" int msgCmdVoice(MsgWin *self)
         return 0;
     }
     if (self->m_id != -1) {
-        func_001801C8(&D_007B2580, self->m_id);
+        sndStopStream(&D_007B2580, self->m_id);
         self->m_id = -1;
     }
     self->m_id = gamSndPlayStreamAt((GamSndMan *)(getGamSnd(&D_007812C0)), v, -1, 0, 0, 0);
@@ -2599,7 +2599,7 @@ extern "C" int func_00186A3C(MsgWin *self)
     if (self->m_id == -1) {
         return 0;
     }
-    func_001801C8(&D_007B2580, self->m_id);
+    sndStopStream(&D_007B2580, self->m_id);
     self->m_id = -1;
     return 0;
 }

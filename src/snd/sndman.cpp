@@ -45,14 +45,14 @@ int gamSndIsReady(GamSndMan *, int);
 void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
 
 void sndUpdateMasterFade(SndMan *);
-void func_0017F514(SndMan *, SndSlot *);
-void func_0017F530(SndMan *);
-void func_0017F6B8(SndMan *);
-void func_0017FAC4(SndMan *, int);
-void func_0017FB00(SndMan *, SndSlot *);
-void func_0017FBA4(SndMan *, SndSlot *);
-void func_0017FC74(SndMan *, SndSlot *);
-int func_00180230(SndMan *, SndSlot *);
+void sndClearSlot(SndMan *, SndSlot *);
+void sndClearSlots(SndMan *);
+void sndStepSlots(SndMan *);
+void sndFreeNo(SndMan *, int);
+void sndInitStreamSlot(SndMan *, SndSlot *);
+void sndFreeSlot(SndMan *, SndSlot *);
+void sndFreeStreamSlot(SndMan *, SndSlot *);
+int sndStepStream(SndMan *, SndSlot *);
 }
 
 // The two stream buffers, 0x40000 bytes each once aligned to 64.
@@ -61,35 +61,35 @@ extern GamTaskMan D_007A3D80;
 
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 
-extern "C" void func_0017F0D0(SndMan *arg0)
+extern "C" void sndCtor(SndMan *arg0)
 {
     arg0->m_unk00 = 0;
     arg0->m_unk24[0] = 0;
     arg0->m_unk24[1] = 0;
     arg0->m_masterLeft = 0x80;
     arg0->m_masterRight = 0x80;
-    func_0017F530(arg0);
+    sndClearSlots(arg0);
     for (int i = 0; i < 0x41; i++) {
         arg0->m_vabHandles[i] = -1;
         arg0->m_unk130[i] = 0;
     }
 }
 
-extern "C" void func_0017F13C(SndMan *arg0, int arg1)
+extern "C" void sndDtor(SndMan *arg0, int arg1)
 {
     if (arg1 & 1) {
         return operator delete(arg0);
     }
 }
 
-extern "C" void func_0017F164(SndMan *arg0)
+extern "C" void sndInit(SndMan *arg0)
 {
     arg0->m_unk00 = 1;
     arg0->m_fadeState = 0;
     func_00237D80();
 }
 
-extern "C" void func_0017F188(SndMan *arg0)
+extern "C" void sndTerm(SndMan *arg0)
 {
     if (arg0->m_unk00 == 1) {
         func_00237DB0();
@@ -98,14 +98,14 @@ extern "C" void func_0017F188(SndMan *arg0)
             arg0->m_vabHandles[i] = -1;
             arg0->m_unk130[i] = 0;
         }
-        func_0017F530(arg0);
+        sndClearSlots(arg0);
     }
 }
 
-extern "C" void func_0017F200(SndMan *arg0)
+extern "C" void sndStep(SndMan *arg0)
 {
     if (arg0->m_unk00 == 1) {
-        func_0017F6B8(arg0);
+        sndStepSlots(arg0);
         func_0018120C(&D_007B40C0);
         rxSndProc();
         func_00181494(&D_007B40C0);
@@ -198,7 +198,7 @@ extern "C" void sndUpdateMasterFade(SndMan *arg0)
     }
 }
 
-extern "C" void func_0017F514(SndMan *arg0, SndSlot *arg1)
+extern "C" void sndClearSlot(SndMan *arg0, SndSlot *arg1)
 {
     arg1->m_unk00 = -1;
     arg1->m_unk04 = -1;
@@ -207,17 +207,17 @@ extern "C" void func_0017F514(SndMan *arg0, SndSlot *arg1)
     arg1->m_unk10 = -1;
 }
 
-extern "C" void func_0017F530(SndMan *arg0)
+extern "C" void sndClearSlots(SndMan *arg0)
 {
     SndSlot *p = arg0->m_slots;
     int i;
     for (i = 0x2F; i >= 0; i--) {
-        func_0017F514(arg0, p);
+        sndClearSlot(arg0, p);
         p++;
     }
 }
 
-extern "C" SndSlot *func_0017F584(SndMan *arg0, int arg1)
+extern "C" SndSlot *sndFindSlot(SndMan *arg0, int arg1)
 {
     if (arg1 < 0) {
         return 0;
@@ -233,11 +233,11 @@ extern "C" SndSlot *func_0017F584(SndMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" void func_0017F5E8(SndMan *arg0, int arg1)
+extern "C" void sndStopKinds(SndMan *arg0, int arg1)
 {
     int i;
     for (i = 0; i < 0x30; i++) {
-        SndSlot *p = func_0017F584(arg0, i);
+        SndSlot *p = sndFindSlot(arg0, i);
         if (p != 0) {
             switch (arg1 & p->m_unk00) {
             case 1:
@@ -250,8 +250,8 @@ extern "C" void func_0017F5E8(SndMan *arg0, int arg1)
                     rxSndSeStop(v, 1);
                 }
                 p->m_unk14 = -1;
-                func_0017FAC4(arg0, p->m_unk04);
-                func_0017FBA4(arg0, p);
+                sndFreeNo(arg0, p->m_unk04);
+                sndFreeSlot(arg0, p);
                 break;
             }
             }
@@ -259,11 +259,11 @@ extern "C" void func_0017F5E8(SndMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_0017F6B8(SndMan *arg0)
+extern "C" void sndStepSlots(SndMan *arg0)
 {
     int i;
     for (i = 0; i < 0x30; i++) {
-        SndSlot *p = func_0017F584(arg0, i);
+        SndSlot *p = sndFindSlot(arg0, i);
         if (p != 0) {
             switch (p->m_unk00) {
             case 2:
@@ -271,15 +271,15 @@ extern "C" void func_0017F6B8(SndMan *arg0)
             case 4:
                 break;
             case 1:
-                if (func_00180230(arg0, p) < 0) {
-                    func_0017FAC4(arg0, p->m_unk04);
-                    func_0017FC74(arg0, p);
+                if (sndStepStream(arg0, p) < 0) {
+                    sndFreeNo(arg0, p->m_unk04);
+                    sndFreeStreamSlot(arg0, p);
                 }
                 break;
             case 8:
                 if (func_00180F44(arg0, p) < 0) {
-                    func_0017FAC4(arg0, p->m_unk04);
-                    func_0017FBA4(arg0, p);
+                    sndFreeNo(arg0, p->m_unk04);
+                    sndFreeSlot(arg0, p);
                 }
                 break;
             }
@@ -287,7 +287,7 @@ extern "C" void func_0017F6B8(SndMan *arg0)
     }
 }
 
-extern "C" int func_0017F7AC(SndMan *arg0, int arg1, int arg2)
+extern "C" int sndOpenBankOf(SndMan *arg0, int arg1, int arg2)
 {
     SND_PARAM *v;
     if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
@@ -296,7 +296,7 @@ extern "C" int func_0017F7AC(SndMan *arg0, int arg1, int arg2)
     return func_001809D8(arg0, v->m_unk20, v, arg2);
 }
 
-extern "C" int func_0017F81C(SndMan *arg0, int arg1)
+extern "C" int sndGetBankStateOf(SndMan *arg0, int arg1)
 {
     SND_PARAM *v;
     if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
@@ -305,7 +305,7 @@ extern "C" int func_0017F81C(SndMan *arg0, int arg1)
     return func_00180A90(arg0, v->m_unk20);
 }
 
-extern "C" void func_0017F878(SndMan *arg0, unsigned char *arg1, int arg2)
+extern "C" void sndOpenBankNamed(SndMan *arg0, unsigned char *arg1, int arg2)
 {
     char buf[3];
 
@@ -317,12 +317,12 @@ extern "C" void func_0017F878(SndMan *arg0, unsigned char *arg1, int arg2)
     func_001809D8(arg0, n, arg1, arg2);
 }
 
-extern "C" int func_0017F8E4(SndMan *arg0)
+extern "C" int sndGetLastBankState(SndMan *arg0)
 {
     return func_00180A90(arg0, arg0->m_unk1AF4);
 }
 
-extern "C" int func_0017F8FC(SndMan *arg0, int arg1)
+extern "C" int sndPlaySe(SndMan *arg0, int arg1)
 {
     SND_PARAM *p;
     int id = sndConvertId(arg1);
@@ -337,7 +337,7 @@ extern "C" int func_0017F8FC(SndMan *arg0, int arg1)
     return func_00180BE4(arg0, p->m_unk20, p->m_unk22, p->m_unk24);
 }
 
-extern "C" int func_0017F9AC(SndMan *arg0, int arg1)
+extern "C" int sndFindFreeNo(SndMan *arg0, int arg1)
 {
     int i;
 
@@ -365,7 +365,7 @@ extern "C" int func_0017F9AC(SndMan *arg0, int arg1)
     }
 }
 
-extern "C" int func_0017FA5C(SndMan *arg0, int arg1, int arg2)
+extern "C" int sndCheckFreeNo(SndMan *arg0, int arg1, int arg2)
 {
     switch (arg1) {
     case 0:
@@ -377,7 +377,7 @@ extern "C" int func_0017FA5C(SndMan *arg0, int arg1, int arg2)
     }
 }
 
-extern "C" void func_0017FA90(SndMan *arg0, int arg1)
+extern "C" void sndUseNo(SndMan *arg0, int arg1)
 {
     int low = 1 << arg1;
     int high = 1 << (arg1 - 0x20);
@@ -388,7 +388,7 @@ extern "C" void func_0017FA90(SndMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_0017FAC4(SndMan *arg0, int arg1)
+extern "C" void sndFreeNo(SndMan *arg0, int arg1)
 {
     int high = 1 << (arg1 - 0x20);
     bool isLow = arg1 < 0x20;
@@ -402,7 +402,7 @@ extern "C" void func_0017FAC4(SndMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_0017FB00(SndMan *arg0, SndSlot *arg1)
+extern "C" void sndInitStreamSlot(SndMan *arg0, SndSlot *arg1)
 {
     arg1->m_unk00 = 1;
     arg1->m_unk0C = 0;
@@ -422,7 +422,7 @@ extern "C" void func_0017FB00(SndMan *arg0, SndSlot *arg1)
     arg1->m_adpcm.m_name[0] = 0;
 }
 
-extern "C" SndSlot *func_0017FB5C(SndMan *arg0)
+extern "C" SndSlot *sndFindEmptySlot(SndMan *arg0)
 {
     int i;
     for (i = 0; i < 0x30; i++) {
@@ -433,25 +433,25 @@ extern "C" SndSlot *func_0017FB5C(SndMan *arg0)
     return 0;
 }
 
-extern "C" void func_0017FBA4(SndMan *arg0, SndSlot *arg1)
+extern "C" void sndFreeSlot(SndMan *arg0, SndSlot *arg1)
 {
     if (arg1 != 0) {
-        func_0017F514(arg0, arg1);
+        sndClearSlot(arg0, arg1);
     }
 }
 
-extern "C" SndSlot *func_0017FBC4(SndMan *arg0, int arg1)
+extern "C" SndSlot *sndTakeStreamSlot(SndMan *arg0, int arg1)
 {
-    SndSlot *slot = func_0017FB5C(arg0);
+    SndSlot *slot = sndFindEmptySlot(arg0);
     if (slot != 0) {
-        func_0017FB00(arg0, slot);
+        sndInitStreamSlot(arg0, slot);
         if (arg1 == 0) {
             slot->m_adpcm.m_buf = (void *)(((unsigned int)s_streamBuf[0] + 0x3F) & ~0x3FU);
         } else {
             slot->m_adpcm.m_buf = (void *)(((unsigned int)s_streamBuf[1] + 0x3F) & ~0x3FU);
         }
         if (slot->m_adpcm.m_buf == 0) {
-            func_0017FBA4(arg0, slot);
+            sndFreeSlot(arg0, slot);
             return 0;
         }
         memset(slot->m_adpcm.m_buf, 0, 0x40000);
@@ -460,17 +460,17 @@ extern "C" SndSlot *func_0017FBC4(SndMan *arg0, int arg1)
     return slot;
 }
 
-extern "C" void func_0017FC74(SndMan *arg0, SndSlot *arg1)
+extern "C" void sndFreeStreamSlot(SndMan *arg0, SndSlot *arg1)
 {
-    func_0017FBA4(arg0, arg1);
+    sndFreeSlot(arg0, arg1);
 }
 
-extern "C" int func_0017FC90(SndMan *arg0)
+extern "C" int sndCountStreams(SndMan *arg0)
 {
     int count = 0;
     for (int i = 0; i < 0x30; i++) {
         if ((arg0->m_unk24[i >> 5] >> (i & 0x1F)) & 1) {
-            SndSlot *p = func_0017F584(arg0, i);
+            SndSlot *p = sndFindSlot(arg0, i);
             if (p != 0 && p->m_unk00 == 1) {
                 count++;
             }
@@ -479,17 +479,17 @@ extern "C" int func_0017FC90(SndMan *arg0)
     return count;
 }
 
-extern "C" int func_0017FD1C(SndMan *arg0, const char *arg1)
+extern "C" int sndOpenStream(SndMan *arg0, const char *arg1)
 {
-    return func_0017FD58(arg0, arg1, 1, -1, 0);
+    return sndOpenStreamIn(arg0, arg1, 1, -1, 0);
 }
 
-extern "C" int func_0017FD3C(SndMan *arg0, const char *arg1, int arg2)
+extern "C" int sndOpenStreamKind(SndMan *arg0, const char *arg1, int arg2)
 {
-    return func_0017FD58(arg0, arg1, arg2, -1, 0);
+    return sndOpenStreamIn(arg0, arg1, arg2, -1, 0);
 }
 
-extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3, int arg4)
+extern "C" int sndOpenStreamIn(SndMan *arg0, const char *arg1, int arg2, int arg3, int arg4)
 {
     GamSndMessage msg;
     int slotId = -1;
@@ -497,13 +497,13 @@ extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3,
     SndSlot *slot;
 
     if (arg3 == -1) {
-        slotId = func_0017F9AC(arg0, 0);
+        slotId = sndFindFreeNo(arg0, 0);
         if (slotId < 0) {
             slotId = 1;
             reuse = 1;
         }
     } else {
-        slotId = func_0017FA5C(arg0, 0, arg3);
+        slotId = sndCheckFreeNo(arg0, 0, arg3);
         if (slotId < 0) {
             slotId = arg3;
             reuse = 1;
@@ -511,7 +511,7 @@ extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3,
     }
 
     if (reuse == 1) {
-        slot = func_0017F584(arg0, slotId);
+        slot = sndFindSlot(arg0, slotId);
         if (slot == 0) {
             return -1;
         }
@@ -521,7 +521,7 @@ extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3,
             slot->m_adpcm.m_adpcmHandle = -1;
             slot->m_adpcm.m_unk20 = 0;
         } else if (slot->m_adpcm.m_adpcmHandle != -1) {
-            func_001801C8(arg0, slotId);
+            sndStopStream(arg0, slotId);
             msg.m_unk1C = (int)arg1;
             msg.m_unk2C = arg2;
             msg.m_unk28 = arg4;
@@ -535,7 +535,7 @@ extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3,
             return slotId;
         }
     } else {
-        slot = func_0017FBC4(arg0, slotId);
+        slot = sndTakeStreamSlot(arg0, slotId);
         if (slot == 0) {
             return -1;
         }
@@ -553,15 +553,15 @@ extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3,
         slot->m_adpcm.m_name[0] = 0;
     }
 
-    func_0017FA90(arg0, slotId);
+    sndUseNo(arg0, slotId);
     slot->m_unk04 = slotId;
     slot->m_unk10 = 0;
     return slotId;
 }
 
-extern "C" int func_0017FF58(SndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4)
+extern "C" int sndSetStream(SndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -589,9 +589,9 @@ extern "C" int func_0017FF58(SndMan *arg0, int arg1, int arg2, int arg3, float f
     return 0;
 }
 
-extern "C" int func_0018000C(SndMan *arg0, int arg1, int arg2)
+extern "C" int sndSetStreamReverb(SndMan *arg0, int arg1, int arg2)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -610,9 +610,9 @@ extern "C" int func_0018000C(SndMan *arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_00180078(SndMan *arg0, int arg1, int arg2)
+extern "C" int sndSetStreamLoop(SndMan *arg0, int arg1, int arg2)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -630,9 +630,9 @@ extern "C" int func_00180078(SndMan *arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_001800D0(SndMan *arg0, int arg1)
+extern "C" int sndGetStreamState(SndMan *arg0, int arg1)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -642,9 +642,9 @@ extern "C" int func_001800D0(SndMan *arg0, int arg1)
     return -1;
 }
 
-extern "C" int func_00180108(SndMan *arg0, int arg1)
+extern "C" int sndPauseStream(SndMan *arg0, int arg1)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -662,9 +662,9 @@ extern "C" int func_00180108(SndMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" int func_00180168(SndMan *arg0, int arg1)
+extern "C" int sndResumeStream(SndMan *arg0, int arg1)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -682,9 +682,9 @@ extern "C" int func_00180168(SndMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" int func_001801C8(SndMan *arg0, int arg1)
+extern "C" int sndStopStream(SndMan *arg0, int arg1)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -715,7 +715,7 @@ struct SndLoopParam {
     int unk0C;
     int unk10;
 };
-extern "C" int func_00180230(SndMan *arg0, SndSlot *arg1)
+extern "C" int sndStepStream(SndMan *arg0, SndSlot *arg1)
 {
     char path[0x60];
     SndLoopParam loopParam;

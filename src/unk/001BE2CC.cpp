@@ -256,7 +256,7 @@ extern "C" int fileReaderRun(FileReader *self, int arg1)
                     nowLoadingDraw((SysNowLoading *)D_002D8FFC);
                 } else {
                     rxGsVSync(1);
-                    func_0017F200(&D_007B2580);
+                    sndStep(&D_007B2580);
                 }
             } while (fileReaderPoll(self, 0, 0) != 1);
         } else {
@@ -287,21 +287,21 @@ extern "C" int fileGetSize(const char *theName)
 
     while (rxFileSync(fd, 1) != 0) {
         rxGsVSync(1);
-        func_0017F200(&D_007B2580);
+        sndStep(&D_007B2580);
     }
 
     int size = rxFileSeek(fd, 0, 2);
 
     while (rxFileSync(fd, 1) != 0) {
         rxGsVSync(1);
-        func_0017F200(&D_007B2580);
+        sndStep(&D_007B2580);
     }
 
     rxFileClose(fd);
 
     while (rxFileSync(fd, 1) != 0) {
         rxGsVSync(1);
-        func_0017F200(&D_007B2580);
+        sndStep(&D_007B2580);
     }
 
     return size;

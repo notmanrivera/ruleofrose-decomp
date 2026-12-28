@@ -32,9 +32,9 @@ int abs(int);
 int snprintf(char *, unsigned int, const char *, ...);
 int gamGetMapNo(GamMan *);
 void mapConvertPos(GamMapObj *, unsigned int, float *, int);
-int func_001800D0(SndMan *, int);
-int func_00180108(SndMan *, int);
-int func_00180168(SndMan *, int);
+int sndGetStreamState(SndMan *, int);
+int sndPauseStream(SndMan *, int);
+int sndResumeStream(SndMan *, int);
 int func_001809D8(SndMan *, int, void *, int);
 int func_00180CA8(SndMan *, int);
 void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
@@ -1057,7 +1057,7 @@ extern "C" void gamSndCloseBank(GamSndMan *arg0, int arg1)
 
 extern "C" void gamSndCloseGameBanks(GamSndMan *arg0)
 {
-    func_0017F5E8(&D_007B2580, 8);
+    sndStopKinds(&D_007B2580, 8);
     gamSndCloseBank(arg0, 0);
     gamSndCloseBank(arg0, 0xA);
     gamSndCloseBank(arg0, 0xB);
@@ -1252,10 +1252,10 @@ extern "C" int gamSndPlaySeAt(GamSndMan *self, unsigned int id, int pan, EffVec4
         stack.vec.f[0] = position->x; stack.vec.f[1] = position->y;
         stack.vec.f[2] = position->z; stack.vec.f[3] = position->w;
         gamSndCalcVolumes(self->m_mode, &stack.vec, stack.param, &stack.left, &stack.right, 100.0f);
-        handle = func_0017F8FC(&D_007B2580, id);
+        handle = sndPlaySe(&D_007B2580, id);
         func_00180CE0(&D_007B2580, handle, stack.left, stack.right, -1024.0f, 0);
     } else {
-        handle = func_0017F8FC(&D_007B2580, id);
+        handle = sndPlaySe(&D_007B2580, id);
         if (pan) {
             float factor = (float)stack.param->m_pan * 0.00390625f;
             stack.left = (int)((float)stack.param->m_vol * factor);
@@ -1293,7 +1293,7 @@ extern "C" int gamSndPlaySe(GamSndMan *arg0, int arg1, int arg2, int arg3, float
     if (soundDisabled(&D_007A320C, 1)) {
         return -1;
     }
-    int idx = func_0017F8FC(&D_007B2580, arg1);
+    int idx = sndPlaySe(&D_007B2580, arg1);
     func_00180CE0(&D_007B2580, idx, arg2, arg3, fparg0, arg4);
     GamSndChannels *r = &arg0->m_channels;
     int off = idx * sizeof(GamSndChannel);
@@ -1326,11 +1326,11 @@ extern "C" int gamSndPlayStreamAt(GamSndMan *arg0, int arg1, int arg2, EffVec4 *
         v.z = arg3->z;
         v.w = arg3->w;
         gamSndCalcVolumes(arg0->m_mode, &v, sp48, &sp40, &sp44, 100.0f);
-        s1 = func_0017FD58(&D_007B2580, buf, arg1 > 0x1869F, arg2, (arg5 >> 8) & 1);
-        func_00180078(&D_007B2580, s1, 0);
-        func_0017FF58(&D_007B2580, s1, sp40, sp44, -1024.0f, 0);
+        s1 = sndOpenStreamIn(&D_007B2580, buf, arg1 > 0x1869F, arg2, (arg5 >> 8) & 1);
+        sndSetStreamLoop(&D_007B2580, s1, 0);
+        sndSetStream(&D_007B2580, s1, sp40, sp44, -1024.0f, 0);
     } else {
-        s1 = func_0017FD58(&D_007B2580, buf, arg1 > 0x1869F, arg2, (arg5 >> 8) & 1);
+        s1 = sndOpenStreamIn(&D_007B2580, buf, arg1 > 0x1869F, arg2, (arg5 >> 8) & 1);
         sp40 = 0x80;
         sp44 = 0x80;
     }
@@ -1347,8 +1347,8 @@ extern "C" int gamSndPlayStreamAt(GamSndMan *arg0, int arg1, int arg2, EffVec4 *
 extern "C" int gamSndPlayStream(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, float fparg0)
 {
     int idx = gamSndPlayStreamAt(arg0, arg1, arg5, 0, 0, arg6);
-    func_0017FF58(&D_007B2580, idx, arg2, arg3, fparg0, 0);
-    func_00180078(&D_007B2580, idx, arg4);
+    sndSetStream(&D_007B2580, idx, arg2, arg3, fparg0, 0);
+    sndSetStreamLoop(&D_007B2580, idx, arg4);
     GamSndChannels *sub = &arg0->m_channels;
     int off = idx * sizeof(GamSndChannel);
     ((GamSndChannel *)((char *)sub->m_begin + off))->flags = arg6 | 1;
@@ -1393,17 +1393,17 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
             switch (arg2) {
             case 23:
                 if (ch->m_strId == (int)arg1 && ch->m_hnd != -1) {
-                    func_00180108(&D_007B2580, ch->m_hnd);
+                    sndPauseStream(&D_007B2580, ch->m_hnd);
                 }
                 break;
             case 24:
                 if (ch->m_strId == (int)arg1 && ch->m_hnd != -1) {
-                    func_00180168(&D_007B2580, ch->m_hnd);
+                    sndResumeStream(&D_007B2580, ch->m_hnd);
                 }
                 break;
             case 4:
                 if (ch->m_strId == (int)arg1 && ch->m_hnd != -1) {
-                    func_00180078(&D_007B2580, ch->m_hnd, (int)arg3);
+                    sndSetStreamLoop(&D_007B2580, ch->m_hnd, (int)arg3);
                 }
                 return 0;
             default:
@@ -1413,16 +1413,16 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                 GamSndChannel *ch2 = channelPtr(begin2, i);
                 if (ch2->m_strId == (int)arg1) {
                     if (arg2 == 0x1A) {
-                        return func_001800D0(&D_007B2580, ch2->m_hnd) == 5;
+                        return sndGetStreamState(&D_007B2580, ch2->m_hnd) == 5;
                     }
-                    int status = func_001800D0(&D_007B2580, ch2->m_hnd);
+                    int status = sndGetStreamState(&D_007B2580, ch2->m_hnd);
                     if (status == -1) {
                         channelPtr(channels->m_begin, i)->m_strId = -1;
                     } else {
                         switch (arg2) {
                         case 1:
                         case 8:
-                            func_001801C8(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd);
+                            sndStopStream(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd);
                             channelAt(channels, i * sizeof(GamSndChannel))->m_strId = -1;
                             channelAt(channels, i * sizeof(GamSndChannel))->m_hnd = -1;
                             if (arg2 == 1) {
@@ -1436,7 +1436,7 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                             }
                             channelAt(channels, i * sizeof(GamSndChannel))->m_right = arg3->m_u00;
                             channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_unk04;
-                            func_0017FF58(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, -1024.0f, 0);
+                            sndSetStream(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, -1024.0f, 0);
                             if (arg2 == 2) {
                                 return 0;
                             }
@@ -1446,7 +1446,7 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                             if (arg3 == 0) {
                                 return 0;
                             }
-                            func_0017FF58(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, -0x400U, -0x400, arg3->m_f00, 0);
+                            sndSetStream(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, -0x400U, -0x400, arg3->m_f00, 0);
                             if (arg2 == 3) {
                                 return 0;
                             }
@@ -1458,7 +1458,7 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                             }
                             channelAt(channels, i * sizeof(GamSndChannel))->m_right = arg3->m_u00;
                             channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_unk04;
-                            func_0017FF58(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, arg3->m_f08, 0);
+                            sndSetStream(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, arg3->m_f08, 0);
                             if (arg2 == 5) {
                                 return 0;
                             }
@@ -1528,7 +1528,7 @@ extern "C" int gamSndIsStreamOn(GamSndMan *arg0, int arg1, int arg2)
     if (arg2 < 0) {
         return 0;
     }
-    if (func_001800D0(&D_007B2580, arg2) == -1) {
+    if (sndGetStreamState(&D_007B2580, arg2) == -1) {
         return 0;
     }
     GamSndChannels *sub = &arg0->m_channels;
@@ -1541,7 +1541,7 @@ extern "C" int gamSndGetStreamIn(GamSndMan *arg0, int arg1)
     if (arg1 < 0) {
         return -1;
     }
-    if (func_001800D0(&D_007B2580, arg1) == -1) {
+    if (sndGetStreamState(&D_007B2580, arg1) == -1) {
         return -1;
     }
     GamSndChannels *sub = &arg0->m_channels;
@@ -1554,7 +1554,7 @@ extern "C" int gamSndSetStreamVolume(GamSndMan *arg0, int arg1, int arg2, int ar
     if (arg2 < 0) {
         return 0;
     }
-    if (func_001800D0(&D_007B2580, arg2) == -1) {
+    if (sndGetStreamState(&D_007B2580, arg2) == -1) {
         return 0;
     }
     GamSndChannels *sub = &arg0->m_channels;
@@ -1564,7 +1564,7 @@ extern "C" int gamSndSetStreamVolume(GamSndMan *arg0, int arg1, int arg2, int ar
     }
     ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = arg3;
     ((GamSndChannel *)((char *)sub->m_begin + off))->m_right = arg4;
-    func_0017FF58(&D_007B2580, arg2, arg3, arg4, -1024.0f, 0);
+    sndSetStream(&D_007B2580, arg2, arg3, arg4, -1024.0f, 0);
     return 1;
 }
 
@@ -1573,7 +1573,7 @@ extern "C" int gamSndStopStream(GamSndMan *arg0, int arg1, int arg2)
     if (arg2 < 0) {
         return 0;
     }
-    if (func_001800D0(&D_007B2580, arg2) == -1) {
+    if (sndGetStreamState(&D_007B2580, arg2) == -1) {
         return 0;
     }
     GamSndChannels *sub = &arg0->m_channels;
@@ -1581,7 +1581,7 @@ extern "C" int gamSndStopStream(GamSndMan *arg0, int arg1, int arg2)
     if (((GamSndChannel *)((char *)sub->m_begin + off))->m_strId != arg1) {
         return 0;
     }
-    func_001801C8(&D_007B2580, arg2);
+    sndStopStream(&D_007B2580, arg2);
     ((GamSndChannel *)((char *)sub->m_begin + off))->m_strId = -1;
     ((GamSndChannel *)((char *)sub->m_begin + off))->m_hnd = -1;
     return 1;
@@ -1932,19 +1932,19 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         break;
     }
     case 16:
-        func_0017F5E8(&D_007B2580, 9);
+        sndStopKinds(&D_007B2580, 9);
         gamSndClearChannels(arg0, 0);
         break;
     case 17:
-        func_0017F5E8(&D_007B2580, 8);
+        sndStopKinds(&D_007B2580, 8);
         gamSndClearChannels(arg0, 1);
         break;
     case 18:
-        func_0017F5E8(&D_007B2580, 1);
+        sndStopKinds(&D_007B2580, 1);
         gamSndClearChannels(arg0, 2);
         break;
     case 25:
-        func_0017F5E8(&D_007B2580, 9);
+        sndStopKinds(&D_007B2580, 9);
         func_00180B30(&D_007B2580, arg5);
         break;
     case 28:
@@ -1977,7 +1977,7 @@ extern "C" int gamSndIsVoiceOn(GamSndMan *arg0)
     for (int i = 0; i < 0x30; i++) {
         GamSndChannel *p = &arg0->m_channels.m_begin[i];
         if (!p->isFree() && (p->flags & 8)) {
-            if (p->m_strId != -1 && func_001800D0(&D_007B2580, p->m_hnd) != -1) {
+            if (p->m_strId != -1 && sndGetStreamState(&D_007B2580, p->m_hnd) != -1) {
                 return 1;
             }
         }

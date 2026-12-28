@@ -352,7 +352,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
                 mnuMapStart(arg0);
                 requestFadeIn((MagScene *)arg0->m_scene, 0xF, 7, 0);
                 arg0->m_unk134 = 0;
-                func_0017F8FC(&D_007B2580, 5);
+                sndPlaySe(&D_007B2580, 5);
                 arg0->m_state = 2;
                 break;
             }
@@ -385,7 +385,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
     case 4:
         if (mapRun(arg0, arg1) == 0) {
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
-            func_0017F8FC(&D_007B2580, 2);
+            sndPlaySe(&D_007B2580, 2);
             sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
             mnuMapShowIcons(arg0, 0);
             arg0->m_state = 5;
@@ -495,18 +495,18 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
             if (cur[0].m_room == cur[1].m_room && !(flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags = flags | 0x80002;
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
             } else {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             }
         } else if (PBookButton(trig, 10)) {
             MnuMapEntry *cur = arg0->m_unk110;
             if ((unsigned int)D_0029BFB8 < (unsigned int)cur && cur[0].m_room == cur[-1].m_room && !(flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags = flags | 0x100002;
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
             } else {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             }
         } else if ((trig >> 15) != 0) {
             if (!(flags & 0x01000000)) {
@@ -526,17 +526,17 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
                     arg0->m_unk120 = y + 128.0f;
                 }
                 mnuMapClampView(arg0, &arg0->m_unk11C);
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
             } else {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             }
         } else if (PBookButton(trig, 12)) {
             if (mnuMapIsHereShown(arg0) != 0 && !(arg0->m_flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags |= 0x200002;
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
             } else {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             }
         } else {
             var_s2 = 1;
@@ -1359,7 +1359,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
     case 3:
         if (pbookRun(arg0, arg1) == 0) {
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
-            func_0017F8FC(&D_007B2580, 2);
+            sndPlaySe(&D_007B2580, 2);
             gamShowIcon(&D_007812C0, 4, 0, 0);
             sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
             arg0->m_state = 4;
@@ -1433,7 +1433,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
                 }
                 pbookTurnPaper(arg0, var_a1_2, 1);
                 arg0->m_flags |= 0x100002;
-                func_0017F8FC(&D_007B2580, 8);
+                sndPlaySe(&D_007B2580, 8);
                 pbookShowText(arg0, -0x63U);
             } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || arg1->getLeftX() <= -0.75f) && pbookCanTurn(arg0, 0)) {
                 temp_v1_2 = (unsigned int)arg0->m_curPage;
@@ -1445,7 +1445,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
                 pbookTurnPaper(arg0, var_a1, 0);
                 arg0->m_curPage -= 2;
                 arg0->m_flags |= 0x80002;
-                func_0017F8FC(&D_007B2580, 8);
+                sndPlaySe(&D_007B2580, 8);
                 pbookShowText(arg0, -0x63U);
             }
         }

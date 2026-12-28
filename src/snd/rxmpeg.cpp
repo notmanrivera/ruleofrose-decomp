@@ -250,12 +250,12 @@ extern "C" int func_00180BE4(SndMan *arg0, int arg1, int arg2, int arg3)
         return -1;
     }
 
-    int s1 = func_0017F9AC(arg0, 1);
+    int s1 = sndFindFreeNo(arg0, 1);
     if (s1 < 0) {
         return -1;
     }
 
-    SndSlot *s0 = func_0017FB5C(arg0);
+    SndSlot *s0 = sndFindEmptySlot(arg0);
     if (s0 == 0) {
         return -1;
     }
@@ -264,14 +264,14 @@ extern "C" int func_00180BE4(SndMan *arg0, int arg1, int arg2, int arg3)
     s0->m_mpeg.m_unk18 = arg1;
     s0->m_mpeg.m_unk1C = arg2;
     s0->m_mpeg.m_unk20 = arg3;
-    func_0017FA90(arg0, s1);
+    sndUseNo(arg0, s1);
     s0->m_unk04 = s1;
     return s1;
 }
 
 extern "C" int func_00180CA8(SndMan *arg0, int arg1)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p != 0 && p->m_unk00 == 8) {
         return p->m_unk10;
     }
@@ -280,7 +280,7 @@ extern "C" int func_00180CA8(SndMan *arg0, int arg1)
 
 extern "C" int func_00180CE0(SndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -310,7 +310,7 @@ extern "C" int func_00180CE0(SndMan *arg0, int arg1, int arg2, int arg3, float f
 
 extern "C" int func_00180D94(SndMan *arg0, int arg1, int arg2)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -331,7 +331,7 @@ extern "C" int func_00180D94(SndMan *arg0, int arg1, int arg2)
 
 extern "C" int func_00180E00(SndMan *arg0, int arg1)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -346,7 +346,7 @@ extern "C" int func_00180E00(SndMan *arg0, int arg1)
 
 extern "C" int func_00180E54(SndMan *arg0, int arg1)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }
@@ -361,7 +361,7 @@ extern "C" int func_00180E54(SndMan *arg0, int arg1)
 
 extern "C" int func_00180EA8(SndMan *arg0, int arg1)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p != 0) {
         if (p->m_unk00 == 8) {
             p->m_unk10 = 7;
@@ -373,7 +373,7 @@ extern "C" int func_00180EA8(SndMan *arg0, int arg1)
 
 extern "C" int func_00180EEC(SndMan *arg0, int arg1, int arg2)
 {
-    SndSlot *p = func_0017F584(arg0, arg1);
+    SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
         return -1;
     }

@@ -34,7 +34,7 @@ extern "C" int func_00103484();             // the vibration option
 // Other modules (names ours): the movie player and the sound manager (their
 // global objects), the sequencer and a debug print.
 #include "snd/rxmpeg.h"    // D_007B40C0 and func_00181204
-#include "snd/sndman.h"    // D_007B2580 and func_0017F200
+#include "snd/sndman.h"    // D_007B2580 and sndStep
 extern "C" void func_00182118(int theCount);
 // (These lines replace four local declarations one for one, so the
 // asserts' __LINE__s below stay.)
@@ -929,7 +929,7 @@ void MagSystem::update()
     m_pad[1].update();
     func_00181204(&D_007B40C0, m_frame & 1);
     m_scene.update(&m_pad[0], &m_pad[1]);
-    func_0017F200(&D_007B2580);
+    sndStep(&D_007B2580);
     beginDraw();
     m_scene.render(&m_draw, &m_db, m_frame);
     m_scene.renderPostProcess();

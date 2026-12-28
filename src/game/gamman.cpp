@@ -2291,7 +2291,7 @@ extern "C" int gamGetCameraPathNum(GamMan *arg0)
 extern "C" void gamLoadEventSeAll(GamMan *arg0, int arg1)
 {
     char *snd = (char *)&D_007B2580;
-    func_0017F5E8((SndMan *)snd, 8);
+    sndStopKinds((SndMan *)snd, 8);
     func_00180B30(reinterpret_cast<SndMan *>(snd), 0xB);
     func_00180B30(reinterpret_cast<SndMan *>(snd), 0x20);
     func_00180B30(reinterpret_cast<SndMan *>(snd), 0x40);
@@ -2306,7 +2306,7 @@ extern "C" void gamLoadEventSeAll(GamMan *arg0, int arg1)
 extern "C" void gamLoadEventSe(GamMan *arg0, int arg1)
 {
     char *snd = (char *)&D_007B2580;
-    func_0017F5E8((SndMan *)snd, 8);
+    sndStopKinds((SndMan *)snd, 8);
     func_00180B30(reinterpret_cast<SndMan *>(snd), 0x20);
     func_00180B30(reinterpret_cast<SndMan *>(snd), 0x40);
 
@@ -2319,14 +2319,14 @@ extern "C" void gamLoadEventSe(GamMan *arg0, int arg1)
 
 extern "C" void gamReloadSeAll(GamMan *arg0)
 {
-    func_0017F5E8((SndMan *)&D_007B2580, 8);
+    sndStopKinds((SndMan *)&D_007B2580, 8);
     func_00180B30(reinterpret_cast<SndMan *>(&D_007B2580), 0x1F);
     gamLoadChapterSe(arg0, arg0->m_chapter, 1);
 }
 
 extern "C" void gamReloadSe(GamMan *arg0)
 {
-    func_0017F5E8((SndMan *)&D_007B2580, 8);
+    sndStopKinds((SndMan *)&D_007B2580, 8);
     func_00180B30(reinterpret_cast<SndMan *>(&D_007B2580), 0xC);
     gamLoadChapterSe(arg0, arg0->m_chapter, 0);
 }
@@ -4902,8 +4902,8 @@ extern "C" void gamDropWorld(GamMan *self)
     }
 
     DBG_PRINTF("drop_stat() : m_p_keep_buf %x \n", self->m_p_keep_buf);
-    func_0017F5E8(&D_007B2580, 1);
-    func_0017F5E8(&D_007B2580, 8);
+    sndStopKinds(&D_007B2580, 1);
+    sndStopKinds(&D_007B2580, 8);
     GamTrgMan *triggers = self->getTrgMan();
     gamSndClear(self->getGamSnd());
 

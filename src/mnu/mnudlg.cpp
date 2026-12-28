@@ -1350,7 +1350,7 @@ extern "C" int mnuMcdRunBoot(MnuMcd *arg0, BedPad *arg1)
     default: {
         if (arg0->m_cursor[menu] != 2) {
             if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
                 if (arg0->m_cursor[menu] == 1) {
                     arg0->m_subStep = 0x32;
                 } else {
@@ -1370,12 +1370,12 @@ extern "C" int mnuMcdRunBoot(MnuMcd *arg0, BedPad *arg1)
                 if (arg1->m_dpadRepeat & 0x80) {
                     if (arg0->m_cursor[menu] != 0) {
                         arg0->m_cursor[menu] = 0;
-                        func_0017F8FC(&D_007B2580, 1);
+                        sndPlaySe(&D_007B2580, 1);
                     }
                 } else if (arg1->m_dpadRepeat & 0x20) {
                     if (arg0->m_cursor[menu] != 1) {
                         arg0->m_cursor[menu] = 1;
-                        func_0017F8FC(&D_007B2580, 1);
+                        sndPlaySe(&D_007B2580, 1);
                     }
                 }
             }
@@ -1501,7 +1501,7 @@ extern "C" int mnuMcdRunChoosePort(MnuMcd *arg0, BedPad *arg1)
             case 2:
             case 8:
                 step = 2;
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
                 break;
             case 1:
             case 3:
@@ -1514,7 +1514,7 @@ extern "C" int mnuMcdRunChoosePort(MnuMcd *arg0, BedPad *arg1)
                 case 0:
                 case 1:
                     arg0->m_pad38[0] = 0x32;
-                    func_0017F8FC(&D_007B2580, 4);
+                    sndPlaySe(&D_007B2580, 4);
                     break;
                 }
                 break;
@@ -1522,19 +1522,19 @@ extern "C" int mnuMcdRunChoosePort(MnuMcd *arg0, BedPad *arg1)
         } else if ((padRepeatU(arg1) >> BEDPAD_BIT_CIRCLE) & 1) {
             arg0->m_pad38[0] = 0x32;
             arg0->m_cursor[menu] = 2;
-            func_0017F8FC(&D_007B2580, 2);
+            sndPlaySe(&D_007B2580, 2);
         } else {
             if (arg1->m_dpadRepeat & 0x80) {
                 step = 1;
                 if (arg0->m_cursor[menu] != 0) {
                     arg0->m_cursor[menu] = 0;
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                 }
             } else if (arg1->m_dpadRepeat & 0x20) {
                 step = 1;
                 if (arg0->m_cursor[menu] != 1) {
                     arg0->m_cursor[menu] = 1;
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                 }
             }
         }
@@ -1697,7 +1697,7 @@ extern "C" int mnuMcdRunCheckSave(MnuMcd *arg0, BedPad *arg1)
         int cur = *cursor;
         if (cur != 2) {
             if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
                 if (*cursor == 1) {
                     arg0->m_result = 2;
                     arg0->m_subStep = 0x32;
@@ -1712,12 +1712,12 @@ extern "C" int mnuMcdRunCheckSave(MnuMcd *arg0, BedPad *arg1)
                 if (arg1->m_dpadRepeat & 0x80) {
                     if (cur != 0) {
                         *cursor = 0;
-                        func_0017F8FC(&D_007B2580, 1);
+                        sndPlaySe(&D_007B2580, 1);
                     }
                 } else if (arg1->m_dpadRepeat & 0x20) {
                     if (cur != 1) {
                         *cursor = 1;
-                        func_0017F8FC(&D_007B2580, 1);
+                        sndPlaySe(&D_007B2580, 1);
                     }
                 }
             }
@@ -1924,7 +1924,7 @@ extern "C" int mnuMcdRunCheckLoad(MnuMcd *arg0, BedPad *arg1)
         int cur = *cursor;
         if (cur != 2) {
             if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
                 if (*cursor == 1) {
                     arg0->m_result = 2;
                     arg0->m_subStep = 0x32;
@@ -1939,12 +1939,12 @@ extern "C" int mnuMcdRunCheckLoad(MnuMcd *arg0, BedPad *arg1)
                 if (arg1->m_dpadRepeat & 0x80) {
                     if (cur != 0) {
                         *cursor = 0;
-                        func_0017F8FC(&D_007B2580, 1);
+                        sndPlaySe(&D_007B2580, 1);
                     }
                 } else if (arg1->m_dpadRepeat & 0x20) {
                     if (cur != 1) {
                         *cursor = 1;
-                        func_0017F8FC(&D_007B2580, 1);
+                        sndPlaySe(&D_007B2580, 1);
                     }
                 }
             }
@@ -2096,19 +2096,19 @@ extern "C" int mnuMcdRunSave(MnuMcd *arg0, BedPad *arg1)
         int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
         if (on != 0) {
             arg0->m_decided = on;
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
         } else if (arg0->m_decided == 0) {
             if (arg1->m_dpadRepeat & 0x80) {
                 int *cursor = &arg0->m_cursor[5];
                 if (*cursor != 0) {
                     *cursor = 0;
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                 }
             } else if (arg1->m_dpadRepeat & 0x20) {
                 int *cursor = &arg0->m_cursor[5];
                 if (*cursor != 1) {
                     *cursor = 1;
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                 }
             }
         }
@@ -2293,20 +2293,20 @@ extern "C" int mnuMcdRunSave(MnuMcd *arg0, BedPad *arg1)
         int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
         if (on != 0) {
             arg0->m_decided = on;
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
         } else if (arg0->m_decided == 0) {
             if (arg1->m_dpadRepeat & 0x80) {
                 int *cursor = &arg0->m_cursor[5];
                 if (*cursor != 0) {
                     *cursor = 0;
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                 }
             }
             if (arg1->m_dpadRepeat & 0x20) {
                 int *cursor = &arg0->m_cursor[5];
                 if (*cursor != 1) {
                     *cursor = 1;
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                 }
             }
         }
@@ -2390,7 +2390,7 @@ extern "C" int mnuMcdRunSave(MnuMcd *arg0, BedPad *arg1)
         int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
         if (on != 0) {
             arg0->m_decided = on;
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
         }
         if (arg0->m_decided != 0) {
             arg0->m_result = 2;
@@ -2509,7 +2509,7 @@ extern "C" int mnuMcdRunLoad(MnuMcd *arg0, BedPad *arg1)
     wait_btn:
         if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
             arg0->m_subStep = 0x32;
-            func_0017F8FC(&D_007B2580, 4);
+            sndPlaySe(&D_007B2580, 4);
         }
         break;
     case 0x32:

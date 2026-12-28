@@ -456,7 +456,7 @@ extern "C" int sprTexStepRead(SprTexture *self)
         break;
     case 6:
         rxGsVSync(1);
-        func_0017F200(&D_007B2580);
+        sndStep(&D_007B2580);
         if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 7);
         break;
     case 7:
@@ -465,7 +465,7 @@ extern "C" int sprTexStepRead(SprTexture *self)
         break;
     case 8:
         rxGsVSync(1);
-        func_0017F200(&D_007B2580);
+        sndStep(&D_007B2580);
         if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 9);
         break;
     case 9:

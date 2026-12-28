@@ -83,7 +83,7 @@ extern "C" int func_00181780(RxMpegPlayer *self);
 
 // Called by MagSystem every frame with the field (m_frame & 1).
 extern "C" void func_00181204(RxMpegPlayer *self, int theField);
-// SndMan::func_0017F200 calls these two each frame around rxSndProc; the
+// SndMan::sndStep calls these two each frame around rxSndProc; the
 // second is empty.
 extern "C" void func_0018120C(RxMpegPlayer *self);
 extern "C" void func_00181494(RxMpegPlayer *self);

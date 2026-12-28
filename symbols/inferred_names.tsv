@@ -530,14 +530,45 @@ address	name	confidence	their_description
 0x0017dd5c	getSurfaceHeight	medium	Constant/slope height cases, 100000 invalid sentinel
 0x0017e5c0	loadMapMetadata	medium	Non-99 chapter loads a part of data/wrd/WRD.BIN
 0x0017ea44	getMapRecord	high	Bounded map-ID table lookup (owner +4 -> table +8)
-0x0017f0d0	sndManCtor	medium	Sound manager (0x7B2580) constructor
-0x0017f164	sndEnable	medium	Enable original sound (called from startup 20499C)
-0x0017f188	sndShutdown	medium	Shut down audio
-0x0017f200	sndUpdate	high	Original sound job updates on mapped object
+0x0017f0d0	sndCtor	high	Constructor: no slot used, no bank open (R33: sndManCtor) [task 37]
+0x0017f13c	sndDtor	high	Destructor [task 37]
+0x0017f164	sndInit	high	Marks it ready and starts the sound system (R33: sndEnable) [task 37]
+0x0017f188	sndTerm	high	Ends the sound system and clears banks and slots (R33: sndShutdown) [task 37]
+0x0017f200	sndStep	high	Steps slots, movie sound and master fade (R33: sndUpdate) [task 37]
 0x0017f264	sndStartFadeIn	high	State 2: raises the master volume to its old value over arg1 steps [task 34]
 0x0017f308	sndStartFadeOut	high	State 1: lowers the master volume to 0 over arg1 steps [task 34]
 0x0017f3b8	sndUpdateMasterFade	high	One step of either fade, sets rxSndSetMasterVolume [task 34]
-0x00180230	sndOpenStream	medium	Stream handles/looping/job feeds
+0x0017f514	sndClearSlot	high	Sets a slot's fields to -1 [task 37]
+0x0017f530	sndClearSlots	high	All 48 [task 37]
+0x0017f584	sndFindSlot	high	The slot whose number is that; 0 when it is free [task 37]
+0x0017f5e8	sndStopKinds	high	Stops the slots of the kinds in a mask: 1 streams, 8 sounds [task 37]
+0x0017f6b8	sndStepSlots	high	Steps each slot by kind and frees the ones that end [task 37]
+0x0017f7ac	sndOpenBankOf	high	Opens the bank of a sound [task 37]
+0x0017f81c	sndGetBankStateOf	medium	func_00180A90 for the bank of a sound [task 37]
+0x0017f878	sndOpenBankNamed	high	Opens a bank whose number is in the data's name [task 37]
+0x0017f8e4	sndGetLastBankState	medium	func_00180A90 for the bank sndOpenBankNamed opened [task 37]
+0x0017f8fc	sndPlaySe	high	Plays a sound by id; -1 when its bank is not loaded [task 37]
+0x0017f9ac	sndFindFreeNo	high	The first free slot number for a kind [task 37]
+0x0017fa5c	sndCheckFreeNo	high	That slot number if it is free, or -1 [task 37]
+0x0017fa90	sndUseNo	high	Marks a slot number used [task 37]
+0x0017fac4	sndFreeNo	high	Marks a slot number free [task 37]
+0x0017fb00	sndInitStreamSlot	high	Sets a slot up for a stream [task 37]
+0x0017fb5c	sndFindEmptySlot	high	A slot with no number [task 37]
+0x0017fba4	sndFreeSlot	high	Clears a slot if there is one [task 37]
+0x0017fbc4	sndTakeStreamSlot	high	An empty slot set for a stream, with its buffer [task 37]
+0x0017fc74	sndFreeStreamSlot	high	Calls sndFreeSlot [task 37]
+0x0017fc90	sndCountStreams	high	How many streams are in use [task 37]
+0x0017fd1c	sndOpenStream	high	sndOpenStreamIn with the usual kind, in any slot [task 37]
+0x0017fd3c	sndOpenStreamKind	high	sndOpenStreamIn in any slot [task 37]
+0x0017fd58	sndOpenStreamIn	high	Opens a stream in a slot; when it is busy, by a task after it stops [task 37]
+0x0017ff58	sndSetStream	high	Sets a stream's volumes, pitch and reverb; -0x400 leaves one as it is [task 37]
+0x0018000c	sndSetStreamReverb	high	Sets a stream's reverb [task 37]
+0x00180078	sndSetStreamLoop	high	Sets whether a stream loops [task 37]
+0x001800d0	sndGetStreamState	high	A stream's state; -1 when there is none [task 37]
+0x00180108	sndPauseStream	high	Asks a stream which plays to pause [task 37]
+0x00180168	sndResumeStream	high	Asks a paused stream to go on [task 37]
+0x001801c8	sndStopStream	high	Asks a stream to stop [task 37]
+0x00180230	sndStepStream	high	Opens, feeds, pauses and closes a stream by its state; -1 when it ends (R33: sndOpenStream) [task 37]
 0x001809d8	sndOpenXVab	high	Register uploaded XVAB bank handle in registry
 0x00180f44	sndPlaySe	medium	Request jobs for sound effects
 0x0018120c	movieUpdate	medium	Movie update wrapper (called from sound update)

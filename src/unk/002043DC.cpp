@@ -247,7 +247,7 @@ extern "C" void sysInitGraph()
 
 void sysInitDevices()
 {
-    func_0017F164(&D_007B2580);
+    sndInit(&D_007B2580);
     sceDbcInit();
     scePad2Init(0);
     sceMcInit();

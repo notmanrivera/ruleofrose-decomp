@@ -1741,7 +1741,7 @@ WIDEN_TYPES = ("unsigned long", "long", "long long", "u_long")
 def widen_temp(lines):
     """One copied local widened to a 64-bit type: ee-gcc 2.96 moves a long
     with 'daddu x,y,zero', which the game's 4-8-byte-larger functions keep in
-    a branch delay slot (snd/sndman func_0017FA90)."""
+    a branch delay slot (snd/sndman sndUseNo)."""
     out = []
     for i in cyrax.body(lines):
         m = LOCAL_DECL.match(lines[i])

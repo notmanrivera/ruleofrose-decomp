@@ -506,7 +506,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
     case 3:
         if (diaryRun(self, pad) == 0) {
             requestFadeOut(diaryScene(self), 0xF, 7, 0);
-            func_0017F8FC(&D_007B2580, 2);
+            sndPlaySe(&D_007B2580, 2);
             gamShowIcon(&D_007812C0, 4, 0, 0);
             sceneHideWindow(diaryScene(self), self->m_unk130, 1);
             self->m_state = 4;
@@ -578,13 +578,13 @@ extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
                 arg0->m_curPage = (int) (temp_v0_3 + 2);
                 diaryTurn(arg0, ((int) (temp_a1 + (temp_a1 >> 0x1F)) >> 1) - 1, 1);
                 arg0->m_flags = (int) (arg0->m_flags | 0x100002);
-                func_0017F8FC(&D_007B2580, 8);
+                sndPlaySe(&D_007B2580, 8);
                 diaryShowText(arg0, -1);
             } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || (arg1->getLeftX() <= -0.75f)) && (diaryCanTurn(arg0, 0) != 0)) {
                 diaryTurn(arg0, ((int) (arg0->m_curPage + 1) / 2) - 1, 0);
                 arg0->m_curPage = (int) (arg0->m_curPage - 2);
                 arg0->m_flags = (int) (arg0->m_flags | 0x80002);
-                func_0017F8FC(&D_007B2580, 8);
+                sndPlaySe(&D_007B2580, 8);
                 diaryShowText(arg0, -1);
             }
         }
@@ -1231,7 +1231,7 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
         gamFadeInIcon(&D_007812C0, 4, 0xF);
         mnuKeepNoiseState(&self->m_rpk);
         mnuSaveNoise(&self->m_rpk);
-        func_0017F8FC(&D_007B2580, 5);
+        sndPlaySe(&D_007B2580, 5);
         break;
     }
     case 4: {
@@ -2160,29 +2160,29 @@ extern "C" int mnuStockRunKinds(MnuStock *self, BedPad *pad)
     if (stockPadOn(pad, 0x10)) {
         changed |= 3;
         if (old > 0) {
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             stockCursor(self, 0)--;
         } else {
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
         }
     } else if (stockPadOn(pad, 0x40)) {
         changed |= 3;
         if (old < self->m_max[0] - 1) {
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             stockCursor(self, 0)++;
         } else {
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
         }
     } else if ((stockPadOn(pad, 0x80)) || (stockPadOn(pad, 0x20))) {
-        func_0017F8FC(&D_007B2580, 3);
+        sndPlaySe(&D_007B2580, 3);
     } else if ((stockPadHit(pad) >> BEDPAD_BIT_CROSS) & 1) {
         self->m_unk44 = 0;
         self->m_unk40 = 1;
         changed |= 4;
-        func_0017F8FC(&D_007B2580, 4);
+        sndPlaySe(&D_007B2580, 4);
     } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
         result = 1;
-        func_0017F8FC(&D_007B2580, 2);
+        sndPlaySe(&D_007B2580, 2);
     }
 
     if (changed != 0 && (changed & 7) != 0) {
@@ -2474,7 +2474,7 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
         if (stockPadOn(pad, 0x10)) {
             if (stockMax(self, row) < stockMax(self, list)) {
                 if (stockCursor(self, list) > 0) {
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                     changed |= 1;
                     if (stockCursor(self, row) == 0) {
                         mnuStockScrollRows(self, 1);
@@ -2496,20 +2496,20 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                     }
                     sprSetTrackNo(&self->m_rpk, 0x35, 1);
                 } else {
-                    func_0017F8FC(&D_007B2580, 3);
+                    sndPlaySe(&D_007B2580, 3);
                 }
             } else if (stockCursor(self, list) > 0) {
-                func_0017F8FC(&D_007B2580, 1);
+                sndPlaySe(&D_007B2580, 1);
                 changed |= 1;
                 stockCursor(self, list)--;
                 stockCursor(self, row)--;
             } else {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             }
         } else if (stockPadOn(pad, 0x40)) {
             if (stockMax(self, row) < stockMax(self, list)) {
                 if (stockCursor(self, list) < stockMax(self, list) - 1) {
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                     changed |= 1;
                     stockCursor(self, list)++;
                     if (stockCursor(self, row) < stockMax(self, row) - 1) {
@@ -2522,23 +2522,23 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                     }
                     sprSetTrackNo(&self->m_rpk, 0x36, 1);
                 } else {
-                    func_0017F8FC(&D_007B2580, 3);
+                    sndPlaySe(&D_007B2580, 3);
                 }
             } else if (stockCursor(self, list) < stockMax(self, list) - 1) {
-                func_0017F8FC(&D_007B2580, 1);
+                sndPlaySe(&D_007B2580, 1);
                 changed |= 1;
                 stockCursor(self, list)++;
                 stockCursor(self, row)++;
             } else {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             }
         } else if (stockPadOn(pad, 0x80)) {
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
         } else if (stockPadOn(pad, 0x20)) {
-            func_0017F8FC(&D_007B2580, 3);
+            sndPlaySe(&D_007B2580, 3);
         } else if ((stockPadRepeat(pad) >> BEDPAD_BIT_L1) & 1) {
             if (stockMax(self, row) < stockMax(self, list)) {
-                func_0017F8FC(&D_007B2580, 1);
+                sndPlaySe(&D_007B2580, 1);
                 int top;
                 if (stockCursor(self, list) < stockMax(self, row)) {
                     top = stockCursor(self, list) - stockCursor(self, row);
@@ -2576,7 +2576,7 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
         } else if ((stockPadRepeat(pad) >> BEDPAD_BIT_R1) & 1) {
             if (stockMax(self, row) < stockMax(self, list)) {
                 if (stockAt(cursor, list) + (stockMax(self, row) - stockAt(cursor, row)) < stockMax(self, list)) {
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                     int top;
                     if (stockAt(cursor, list) < stockMax(self, row)) {
                         top = stockAt(cursor, list) + (stockMax(self, row) - stockAt(cursor, row));
@@ -2626,7 +2626,7 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                 stockSprType(rpk, self->m_unk10E8[stockAt(cursor, row)], 0);
                 stockSprRgba(rpk, self->m_unk10E8[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x80);
                 stockSprFrame(rpk, 0x22, 0);
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
             } else {
                 changed |= 2;
                 self->m_unk1554 = stockSpareSprite(rpk);
@@ -2651,11 +2651,11 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                 self->m_unk40 = 2;
                 self->m_unk44 = 0;
                 stockSprFrame(rpk, 0x22, 0);
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
             }
         } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
             MnuRpk *rpk = &self->m_rpk;
-            func_0017F8FC(&D_007B2580, 2);
+            sndPlaySe(&D_007B2580, 2);
             self->m_unk40 = 0;
             self->m_unk44 = 1;
             stockSprType(rpk, self->m_unk10C4[stockAt(cursor, row)], 0);
@@ -2774,7 +2774,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
     int old = stockCursor(self, have);
     if (self->m_unk44 == 3) {
         if (stockPadOn(pad, 0x10)) {
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             changed |= 1;
             if (stockCursor(self, have) >= 4) {
                 stockCursor(self, have) -= 4;
@@ -2782,7 +2782,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                 stockCursor(self, have) = self->m_max[2] + stockCursor(self, have) - 4;
             }
         } else if (stockPadOn(pad, 0x40)) {
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             changed |= 1;
             if (stockCursor(self, have) < self->m_max[2] - 4) {
                 stockCursor(self, have) += 4;
@@ -2790,7 +2790,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                 stockCursor(self, have) -= 8;
             }
         } else if (stockPadOn(pad, 0x80)) {
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             if ((stockCursor(self, have) & 3) == 0) {
                 if (self->m_unk54 == 3) {
                     MnuRpk *rpk = &self->m_rpk;
@@ -2808,7 +2808,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                 changed |= 1;
             }
         } else if (stockPadOn(pad, 0x20)) {
-            func_0017F8FC(&D_007B2580, 1);
+            sndPlaySe(&D_007B2580, 1);
             if (stockCursor(self, have) % 4 == 3) {
                 if (self->m_unk54 == 3) {
                     MnuRpk *rpk = &self->m_rpk;
@@ -2827,9 +2827,9 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
             }
         } else if ((stockPadHit(pad) >> BEDPAD_BIT_CROSS) & 1) {
             if (old == self->m_equipIdx || old == self->m_findIdx) {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             } else if (self->m_stockItems[stockCursor(self, list)]->m_uid == 0xA00 && self->m_haveItems[old]->m_uid == 0xA00) {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             } else if (mnuStockCheckFlag(self, self->m_haveItems[stockAt(cursor, 2)]->m_uid, 0x1000000) != 1) {
                 if (self->m_unk54 == 3) {
                     self->m_unk40 = 1;
@@ -2855,14 +2855,14 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                     sprSetTrackNo(rpk, stockAt(cursor, 2) + 0x4D, 0);
                 }
                 sprSetColorFade(&self->m_rpk, 0x67, 3, 0xA, D_002999B0, D_00299990);
-                func_0017F8FC(&D_007B2580, 4);
+                sndPlaySe(&D_007B2580, 4);
             } else {
-                func_0017F8FC(&D_007B2580, 3);
+                sndPlaySe(&D_007B2580, 3);
             }
         } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
             if (self->m_unk54 == 3) {
                 result = 1;
-                func_0017F8FC(&D_007B2580, 2);
+                sndPlaySe(&D_007B2580, 2);
             } else {
                 MnuRpk *rpk = &self->m_rpk;
                 self->m_unk54 = 3;
@@ -2871,7 +2871,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                 sprSetColorFade(rpk, 0x67, 3, 0xA, D_002999B0, D_00299990);
                 changed |= 2;
                 sprSetTrackNo(rpk, stockCursor(self, have) + 0x4D, 0);
-                func_0017F8FC(&D_007B2580, 2);
+                sndPlaySe(&D_007B2580, 2);
             }
         }
     }

@@ -449,7 +449,7 @@ static void nextWeapon(MagLifePC *pc, BedPad *pad)
         if (uid == ITEM_NONE || !(itemFlags(uid) & ITEM_WEAPON) || uid == D_007812C0.getPcEquipItem())
             continue;
         gamEquipItem(&D_007812C0, uid);
-        func_0017F8FC(&D_007B2580, 4);      // the item menu's sound for it
+        sndPlaySe(&D_007B2580, 4);      // the item menu's sound for it
         return;
     }
 }

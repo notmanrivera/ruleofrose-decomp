@@ -48,7 +48,7 @@ DATA = (0x00295F00, 0x002E014C)
 BSS = (0x00308100, 0x00828E94)
 # .bss starts known better than assign_owned can infer (text start -> address).
 # snd/sndman: its only two references are s_buf + 0x3F and s_buf + 0x4043F
-# (func_0017FBC4), so its .bss is s_buf[2][0x40400] at 0x668980, which ends at
+# (sndTakeStreamSlot), so its .bss is s_buf[2][0x40400] at 0x668980, which ends at
 # 0x6E9180, 0x80 before rxmpeg's first symbol.
 MANUAL_BSS = {0x0017F0D0: 0x00668980, 0x001809D8: 0x006E9180}
 # The same for .data. The 0x20 bytes at 0x298EE0 are the WrdSrv object that

@@ -989,7 +989,7 @@ int TskGenFrameFunc::exec(int, int, void *)
 
 extern "C" int func_001F415C(TskGenFrameFunc *arg0)
 {
-    func_0017F8FC(&D_007B2580, arg0->m_param);
+    sndPlaySe(&D_007B2580, arg0->m_param);
     return 1;
 }
 
@@ -1077,7 +1077,7 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
     int v = 1;
     *(void **)arg0 = (void *)&_vt$8TskMovie;
     gamSndCommand((GamSndMan *)((int)&D_007812C0 + off), 0x1D, 1, 0x40, 0, -1);
-    func_0017F5E8(&D_007B2580, 8);
+    sndStopKinds(&D_007B2580, 8);
     arg0->m_unk04 = 0;
     char *s = arg0->m_fileName;
     strncpy(s, arg1, 0x40);

@@ -4710,7 +4710,7 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
       if (taskIsAlive(&D_007A3D80, ((GamMan *)base)->m_movieTaskID) == 0)
     {
       field = &((GamMan *)base)->m_movieTaskID;
-      func_0017F5E8(&D_007B2580, 1);
+      sndStopKinds(&D_007B2580, 1);
       if (taskIsAlive(&D_007A3D80, *field) == 0)
       {
         temp_v0 = (int)operator new(0x80);

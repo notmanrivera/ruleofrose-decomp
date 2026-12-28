@@ -437,7 +437,7 @@ int MrtOutAtk::exec()
                 int oid = pcOid;
                 if (func_001F5350(self->m_id, pcOid, 50.0f) != 0) {
                     self->m_unk38 = 1;
-                    func_0017F8FC(&D_007B2580, 0x30);
+                    sndPlaySe(&D_007B2580, 0x30);
                     func_001FAC60(0xB, self->m_id, 0, 0, 0x18, oid, 0);
                 }
             }
@@ -446,7 +446,7 @@ int MrtOutAtk::exec()
                 int oid = dog ? dog->getOID() : 0;
                 if (func_001F5350(self->m_id, oid, 50.0f) != 0) {
                     self->m_unk3C = 1;
-                    func_0017F8FC(&D_007B2580, 0x19);
+                    sndPlaySe(&D_007B2580, 0x19);
                     func_001FAC60(0xB, self->m_id, 0, 0, 0x18, oid, 0);
                 }
             }

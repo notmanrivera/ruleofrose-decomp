@@ -1,5 +1,5 @@
 // snd/sndman.h: low-level sound driver state (name inferred from the module).
-// func_0017F0D0 initializes the master volumes at +0x1B04/+0x1B08.
+// sndCtor initializes the master volumes at +0x1B04/+0x1B08.
 // D_007B2580 occupies 0x1B40 bytes before D_007B40C0.
 #ifndef SND_SNDMAN_H
 #define SND_SNDMAN_H
@@ -54,11 +54,11 @@ struct SndMan {
 };
 STATIC_ASSERT(sizeof(SndMan) == 0x1B40, SndMan_size);
 
-extern "C" SndSlot *func_0017F584(SndMan *, int);
-extern "C" int func_0017F8FC(SndMan *theMan, int theId);
-extern "C" int func_0017F9AC(SndMan *, int);
-extern "C" void func_0017FA90(SndMan *, int);
-extern "C" SndSlot *func_0017FB5C(SndMan *);
+extern "C" SndSlot *sndFindSlot(SndMan *, int);
+extern "C" int sndPlaySe(SndMan *theMan, int theId);
+extern "C" int sndFindFreeNo(SndMan *, int);
+extern "C" void sndUseNo(SndMan *, int);
+extern "C" SndSlot *sndFindEmptySlot(SndMan *);
 // Turns a playing slot's flag at +0x0C on (theOn != 0) or off; -1 when the
 // handle is not a playing slot.
 extern "C" int func_00180EEC(SndMan *theMan, int theHandle, int theOn);
@@ -67,16 +67,16 @@ extern SndMan D_007B2580;
 
 // SndMan's sound and stream calls (snd/sndman.cpp).
 // Marks the manager started (m_unk00 = 1) and starts the sound driver.
-extern "C" void func_0017F164(SndMan *theMan);
+extern "C" void sndInit(SndMan *theMan);
 // SndMan's per-frame update: MagSystem calls it every frame, and loaders
 // (unk/001BE2CC.cpp, spr/sprtexture.cpp) while they wait.
-extern "C" void func_0017F200(SndMan *theMan);
-extern "C" void func_0017F5E8(SndMan *theMan, int theId);
-extern "C" int func_0017FD58(SndMan *theMan, const char *theName, int theA, int theB, int theC);
+extern "C" void sndStep(SndMan *theMan);
+extern "C" void sndStopKinds(SndMan *theMan, int theId);
+extern "C" int sndOpenStreamIn(SndMan *theMan, const char *theName, int theA, int theB, int theC);
 // Sets an ADPCM slot's left and right volume, pitch and reverb; -0x400 (and
 // -1024.0f) leave one as it is. The pitch comes first: gamsnd's calls order it so.
-extern "C" int func_0017FF58(SndMan *theMan, int theHandle, int theLeft, int theRight, float thePitch, int theReverb);
-extern "C" int func_00180078(SndMan *theMan, int theA, int theB);
-extern "C" int func_001801C8(SndMan *theMan, int theHandle);
+extern "C" int sndSetStream(SndMan *theMan, int theHandle, int theLeft, int theRight, float thePitch, int theReverb);
+extern "C" int sndSetStreamLoop(SndMan *theMan, int theA, int theB);
+extern "C" int sndStopStream(SndMan *theMan, int theHandle);
 
 #endif

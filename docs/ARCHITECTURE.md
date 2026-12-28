@@ -347,7 +347,7 @@ table and stops with the i3d package version if they differ
 2. `func_00181204`: tells the movie player (`snd/rxmpeg`) which field
    is being shown (`m_frame & 1`, line 922);
 3. `m_scene.update(pad0, pad1)`: **scene update** (below);
-4. `func_0017F200`: the sound driver's frame (`snd/sndman`), which also
+4. `sndStep`: the sound driver's frame (`snd/sndman`), which also
    runs the movie player;
 5. `beginDraw()` (line 940, starts an i3d draw with `func_0021F6A0`);
 6. `m_scene.render(...)`: **scene render** (`mag/magscenerender`,
@@ -412,7 +412,7 @@ flowchart TD
     SceneUpd --> LifeLive["MagLifeManager::live(mask)"]
     SceneUpd --> PC["MagLifePC::live"]
     SceneUpd --> Actors["sceneUpdateActors<br/>DogActor::updateMotion x128"]
-    Update --> SndFrame["SndMan frame<br/>func_0017F200"]
+    Update --> SndFrame["SndMan frame<br/>sndStep"]
     Update --> Draw["beginDraw, i3d"]
     Draw --> SceneDraw["MagScene::render<br/>scene render, asm"]
     SceneDraw --> LifeRender["MagLifeManager::render"]
@@ -913,9 +913,9 @@ Three layers **[M]** unless noted:
 2. **`SndMan`** (`src/snd/sndman.h`, `src/snd/sndman.cpp`, global
    `D_007B2580`; the name is ours, `sndman.h:1`): 48 playback slots
    (`SndSlot`, 0x84 bytes each), 65 bank handles, master volume.
-   `func_0017F200` (line 109) is its frame, called by `MagSystem::update`:
+   `sndStep` (line 109) is its frame, called by `MagSystem::update`:
    slot updates, the movie player's frame (`func_0018120C`), `rxSndProc`,
-   the master fade. Streamed ADPCM playback (`func_0017FD58`, line 497)
+   the master fade. Streamed ADPCM playback (`sndOpenStreamIn`, line 497)
    creates a `TskSnd` and opens files with the RX file calls.
 3. **`RxMpegPlayer`** (our name; `src/snd/rxmpeg.cpp`, `D_007B40C0`)
    plays movies and streams. Below all of it is Sony's RX library
@@ -940,7 +940,7 @@ flowchart TD
     Pre["GamMan before the tasks"] -->|"listener position"| GS
     GS --> SM["SndMan D_007B2580<br/>48 slots, banks, master volume"]
     TskSnd --> SM
-    Sys["MagSystem::update"] -->|"func_0017F200"| SM
+    Sys["MagSystem::update"] -->|"sndStep"| SM
     SM --> Mpeg["RxMpegPlayer D_007B40C0"]
     SM --> RX["rx/ sound library"]
     Mpeg --> RX

@@ -611,7 +611,7 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
         MnuRpk *rpk = &self->m_rpk;
         mnuKeepNoiseState(rpk);
         mnuSaveNoise(rpk);
-        func_0017F8FC(&D_007B2580, 5);
+        sndPlaySe(&D_007B2580, 5);
         break;
     }
     case 4:
@@ -1368,7 +1368,7 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
     }
     if ((padTrigU_F40(arg1) >> 0xD) & 1) {
         var_s2 = 2;
-        func_0017F8FC(&D_007B2580, 2);
+        sndPlaySe(&D_007B2580, 2);
     }
     return var_s2;
 }
@@ -1541,14 +1541,14 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
                 case 0:
                     if (mnuSvldHasData(self, cursor) == 1) {
                         self->m_unk273C = 1;
-                        func_0017F8FC(&D_007B2580, 4);
+                        sndPlaySe(&D_007B2580, 4);
                     } else {
-                        func_0017F8FC(&D_007B2580, 3);
+                        sndPlaySe(&D_007B2580, 3);
                     }
                     break;
                 case 1:
                     self->m_unk273C = 1;
-                    func_0017F8FC(&D_007B2580, 4);
+                    sndPlaySe(&D_007B2580, 4);
                     break;
                 }
             }
@@ -1557,7 +1557,7 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
             if (rpk->m_sprTbl[1].m_mode == 0 && self->m_unk273C == 0) {
                 if ((pad->m_dpadRepeat & 0x10) && cursor > 0) {
                     dirty |= 1;
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                     self->m_cursor[menu]--;
                     sprSetTrackNo(rpk, 0x3C, 1);
                     rpk->setSprVis0C(0x3C, one);
@@ -1578,7 +1578,7 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
                     }
                 }
                 if ((pad->m_dpadRepeat & 0x40) && self->m_max[1] - 1 > self->m_cursor[menu]) {
-                    func_0017F8FC(&D_007B2580, 1);
+                    sndPlaySe(&D_007B2580, 1);
                     self->m_cursor[menu]++;
                     int row2 = menu + 1;
                     dirty |= 1;
@@ -1604,7 +1604,7 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
         }
         if (((padTrigU_F40((int)pad) >> 13) & 1) && self->m_unk273C == 0) {
             self->m_unk273C = 2;
-            func_0017F8FC(&D_007B2580, 2);
+            sndPlaySe(&D_007B2580, 2);
         }
         break;
     }
