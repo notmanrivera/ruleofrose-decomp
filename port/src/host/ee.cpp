@@ -301,12 +301,22 @@ template <class T> static inline void store(uint32_t a, T v) { memcpy(mem(a), &v
 // The skinning functions move vertices in and out of the scratchpad with
 // these two channels: 0x1000D000 from it, 0x1000D400 to it. Writing the
 // channel's control register starts one; here it also ends it.
+// The place in the scratchpad: the low 14 bits, or how far a pointer to ours is.
+#ifdef ROR_GUEST_MOVED
+static uint32_t scratchpad_offset(uint32_t at)
+{
+    const uint32_t in = at - (uint32_t)(uintptr_t)ror_scratchpad;
+    return in < PS2_SCRATCHPAD_SIZE ? in : at;
+}
+#else
+static uint32_t scratchpad_offset(uint32_t at) { return at; }
+#endif
 static void scratchpad_dma(uint32_t channel)
 {
     volatile uint32_t *reg = (volatile uint32_t *)hardware_at(channel);
     if (!(reg[0] & 0x100))
         return;
-    uint32_t to = reg[4], n = reg[8] & 0xFFFF, spr = reg[32];
+    uint32_t to = reg[4], n = reg[8] & 0xFFFF, spr = scratchpad_offset(reg[32]);
     for (; n; n--, to += 16, spr += 16) {
         void *pad = hardware_at(PS2_SCRATCHPAD | (spr & 0x3FF0));
         if (channel == 0x1000D000)

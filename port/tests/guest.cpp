@@ -216,9 +216,9 @@ static void make_elf(const char *path)
 
     // *(int *)(0x70000010 + a0) = a1; return *(int *)0x70000010;
     words(LIB_PAD, {lui(V1, 0x7000), addu(AT, V1, A0), sw(A1, 0x10, AT), jr(RA), lw(V0, 0x10, V1)});
-    // 16 bytes from a1 to the scratchpad's 0x40, by its DMA channel: a0, or 0x1000D400 if that is 0
+    // 16 bytes from a1 to a2 in the scratchpad, by its DMA channel: a0, or 0x1000D400 if that is 0
     words(LIB_PAD_DMA, {imm(5, ZERO, A0, 3), NOP, lui(A0, 0x1001), addiu(A0, A0, 0xD400), sw(A1, 0x10, A0),
-                        addiu(V0, ZERO, 1), sw(V0, 0x20, A0), lui(V0, 0x7000), ori(V0, V0, 0x40), sw(V0, 0x80, A0),
+                        addiu(V0, ZERO, 1), sw(V0, 0x20, A0), sw(A2, 0x80, A0),
                         addiu(V0, ZERO, 0x100), sw(V0, 0, A0), jr(RA), lw(V0, 0, A0)});
     // *T0_MODE = a0; return *T0_COUNT;
     words(LIB_REGISTERS, {lui(V1, 0x1000), sw(A0, 0x10, V1), jr(RA), lw(V0, 0, V1)});
@@ -343,18 +343,17 @@ static void ask_hardware()
     ask("registers: the game's place is the runtime's", num(count) == num(hardware_at(0x10000000))
         && num((void *)GS_REGISTER(0x12000000)) == num(hardware_at(0x12000000)) && num(pad) == num(hardware_at(0x70000000)));
     ask("registers: there where the PS2 has them, or not", num(count) == 0x10000000 && num(pad) == 0x70000000, !GUEST_MOVED);
-    ask("scratchpad: its low 14 bits are the PS2's", num(pad) & 0x3FFF, 0);
     *count = 1234;
     ask("bridge: a register", bridge(LIB_REGISTERS, 0x83) == 1234 && *mode == 0x83);
     pad[4] = 7;
     ask("bridge: the scratchpad", bridge(LIB_PAD, 0x3FE0, 99) == 7 && pad[0x3FF0 / 4] == 99);
-    for (int k = 0; k < 2; k++) {           // by the PS2's address of the channel, then by our pointer to it
+    for (int k = 0; k < 2; k++) {           // by the PS2's addresses of the channel and the scratchpad, then by our pointers
         uint32_t *data = (uint32_t *)guest_at(VERTICES + 0x300 + 16 * k);
         for (uint32_t i = 0; i < 4; i++)
             data[i] = 0x1000 * (k + 1) + i;
-        const uint32_t left = bridge(LIB_PAD_DMA, k ? num(hardware_at(0x1000D400)) : 0, num(data));
-        ask(k ? "bridge: ... by our pointer to the channel" : "bridge: DMA to the scratchpad",
-            !left && !memcmp(pad + 0x40 / 4, data, 16));
+        const unsigned int args[3] = {k ? num(hardware_at(0x1000D400)) : 0, num(data), k ? num(pad + 16) : 0x70000040};
+        const uint32_t left = (uint32_t)ror_ee_call(0, LIB_PAD_DMA, "iiii", args);
+        ask(k ? "bridge: ... by our pointers" : "bridge: DMA to the scratchpad", !left && !memcmp(pad + 16, data, 16));
     }
 }
 

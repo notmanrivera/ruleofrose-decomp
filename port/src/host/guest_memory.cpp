@@ -50,10 +50,8 @@ static const Region kRegions[] = {
     {PS2_SCRATCHPAD, PS2_SCRATCHPAD_SIZE, "scratchpad"},
 };
 #ifdef ROR_GUEST_MOVED
-// The scratchpad's DMA channels look only at the low 14 bits of an address in
-// it (ee.cpp), so those have to be the PS2's.
 extern "C" {
-alignas(PS2_SCRATCHPAD_SIZE) uint8_t ror_scratchpad[PS2_SCRATCHPAD_SIZE];
+alignas(0x1000) uint8_t ror_scratchpad[PS2_SCRATCHPAD_SIZE];
 alignas(0x1000) uint8_t ror_ee_registers[PS2_EE_REGISTERS_SIZE];
 alignas(0x1000) uint8_t ror_vu_memory[PS2_VU_MEMORY_SIZE];
 alignas(0x1000) uint8_t ror_gs_registers[PS2_GS_REGISTERS_SIZE];
