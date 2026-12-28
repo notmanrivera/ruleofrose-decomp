@@ -1,0 +1,152 @@
+# Trying the game on a PS Vita
+
+For whoever has the console. No programming is needed. Allow half an hour, most of it
+for copying the disc.
+
+**Nobody has seen this run on a real PS Vita yet.** It runs in an emulator (Vita3K) up to the
+game's first films. So the first try may well fail, and that is useful: the program
+writes down how far it got. What this page says about the console itself and was not seen by us has a **(G)**,
+for "guess".
+
+It will be **slow**, much slower than the real game, and the sound will break up. Speed is not
+what this try is about. The question is only: does a picture of the game appear?
+
+## What you need
+
+- A PS Vita that already runs homebrew, with the program **VitaShell** on it. If yours does not, stop here and
+  say so: that comes first and this page does not cover it.
+- **3.5 GB** free on its memory card.
+- **`rorpc.vpk`**: the program, some 3 MB. It holds nothing of the game.
+- **Your own disc's image**: the `.iso` of the American Rule of Rose (SLUS-21448). It is the same file that
+  the PC version uses. Do not send it to anyone, and do not take it from anyone.
+- The cable to a computer, or Wi-Fi.
+
+## Copy two files
+
+1. On the Vita, open VitaShell. Press **SELECT**. It joins the computer by cable, or shows an address for an
+   FTP program, as its settings say **(G)**.
+2. On the computer, open the Vita's memory card (`ux0:`). Go into the folder **`data`** and make a folder in it
+   called **`ruleofrose`**, all in small letters.
+3. Copy your **`.iso`** into `ruleofrose`. Its name does not matter. It takes a while: 3.4 GB.
+4. Copy **`rorpc.vpk`** to `data`, beside that folder.
+5. Leave the USB or FTP screen on the Vita. In VitaShell go to `ux0:`, `data`, put the mark on
+   `rorpc.vpk` and press **X** to install it. Say yes.
+
+You should now have:
+
+```
+ux0:data/rorpc.vpk
+ux0:data/ruleofrose/anything.iso
+```
+
+On the Vita's home screen there is a new bubble, **Rule of Rose (port)**, with a rose.
+
+## Start it
+
+Close other games first. Open the bubble and press nothing. This should happen, in this order:
+
+| | What you see | How long |
+|---|---|---|
+| 1 | A dark green screen with the title "Rule of Rose" and lines that say `step 1 of 13`, `step 2 of 13`... up to 10 | seconds, maybe a minute (G) |
+| 2 | Black, then "Now Loading" with a small figure, bottom right | up to some minutes (G) |
+| 3 | The first films and names of companies, slow | minutes |
+| 4 | The title | **START** skips a film |
+
+If you get to 2, **it works**: that is what this try was for. Take a photo of the screen. Go on if you like.
+
+**How long to wait.** Give it **ten minutes** before you decide that it has stopped. The console stays awake by itself.
+To leave, press the **PS** button and close the bubble's page. Nothing on the console can be harmed by closing it.
+
+## If something else happens
+
+| What you see | What it means | What to do |
+|---|---|---|
+| "There is no disc image..." | The `.iso` is not in `ux0:data/ruleofrose`, or its name does not end in `.iso` | Copy it there. **X** looks again |
+| "The disc image cannot be used" | It says why: another edition, compressed, or the copy was cut short | Copy it again, or use the right disc's |
+| "There are several images" | More than one good `.iso` | Choose with up and down, then **X** |
+| "Rule of Rose stopped" | The program met a problem, and the screen says which | Take a photo. Send `messages.txt` |
+| The green screen stays at a step | It stopped there | Take a photo: the last number matters. After ten minutes close it. Send `messages.txt` |
+| An error of the console's own, such as `C2-12828-1` **(G)** | The program broke | Send `messages.txt` **and** the dump (below) |
+| Black for more than ten minutes | Not known yet; the file knows | Send `messages.txt` |
+| The bubble closes at once, and there is no `messages.txt` | It never began | Say so, and send the dump if there is one |
+| VitaShell does not install the `.vpk` | The package is at fault | Send the error's number |
+
+## What to send back
+
+1. **`ux0:data/ruleofrose/messages.txt`**. Always, also when it worked. It is a text of a few pages. Copy it with VitaShell,
+   the same way as before. The program keeps the last five: `messages.txt` is the newest try, `messages-1.txt` the one
+   before, up to `messages-4.txt`.
+2. A **photo** of the screen where it stopped.
+3. After a console error: the newest file in **`ux0:data`** whose name ends in **`.psp2dmp`**. It is a copy of the program's memory. As
+   the game's data is in that memory, send it **only to the person who builds the program**, never to a public place.
+4. Which Vita it is (the first, the Slim, or a PS TV) and its system version (Settings, System, System Information).
+
+`messages.txt` holds nothing of yours: the names of the `.iso` files in that folder, what the program did, and when
+it was built.
+
+## Two more tries, if you feel like it
+
+Make a text file called **`options.txt`** in `ruleofrose`, with one of these in it. Send `messages.txt` after each.
+
+| In `options.txt` | When |
+|---|---|
+| `--no-gl` | The steps go by and then the screen stays black. It shows the picture another way, even slower |
+| `--draw-threads 1` | It breaks after the first pictures. It uses less of the console at once |
+
+Delete `options.txt` afterwards.
+
+## Taking it away
+
+Hold a finger on the bubble and delete it. In VitaShell delete the folder `ux0:data/ruleofrose` and `ux0:data/rorpc.vpk`.
+
+---
+
+## For the person who builds it
+
+**Keep the file `rorpc` that the build leaves beside each `rorpc.vpk` you give away.** It holds the names and lines; without it
+the addresses below mean nothing. `messages.txt` begins with the build's date and time, and `vita_where.py` refuses
+the wrong one.
+
+The steps in `messages.txt`, each on the card before the next begins (`kSteps`, `port/src/host/start.cpp`):
+
+| Last step | What did not finish |
+|---|---|
+| none, no file | the package or its start: heap, a constructor, or the folder could not be made |
+| 1 | `options.txt`, or looking for the disc |
+| 2 | the PS2's memory: is it where the program can use it? |
+| 3 | reading `SLUS_214.48` from the image |
+| 4 | correcting its pointers |
+| 5 | opening the disc |
+| 6 | SDL's window: the graphics library |
+| 7 | SDL's sound |
+| 8 | the stack for the game, or the improvements |
+| 9 | the game's own constructors |
+| 10 | the game's `main` before its first vsync |
+| 11 | the first picture: the software GS and its threads |
+| 12 | the game shows one flat colour |
+| 13 | nothing: it works. What follows is the game |
+
+After step 8 a line `pulse:` comes at 10, 20 and 30 seconds and then each minute, with the speed; when no vsync came it names the last stubs called
+instead, up to three times. `room:` gives the memory in use and the depth of each stack against its size.
+
+**An address in the messages:**
+
+```sh
+port/tools/vita_where.py build/port-vita/rorpc messages.txt
+```
+
+**A dump** (`.psp2dmp`), with [vita-parse-core](https://github.com/xyzz/vita-parse-core), which is not part of this
+project (it names no licence):
+
+```sh
+python3 main.py FILE.psp2dmp build/port-vita/rorpc
+```
+
+It wants the same file `rorpc`, neither the `.velf` nor `eboot.bin`, and names the thread that broke, where, and its stack. For
+an address that it writes as `NAME@1 + 0x1ABCD` and does not explain:
+
+```sh
+port/tools/vita_where.py build/port-vita/rorpc NAME@1+0x1ABCD
+```
+
+It was read, not tried: there is no dump yet (G).
