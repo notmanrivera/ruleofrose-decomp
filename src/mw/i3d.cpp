@@ -2556,36 +2556,24 @@ unsigned long long *func_0021B9D0(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 8, 0x10, 0) + 16;
 }
 
-// NON_MATCHING: 6/60 differ, 6 edits
-#ifdef NON_MATCHING
 extern const unsigned long long D_00302868;
 unsigned long long *func_0021BAC8(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theVertex2,
                                   const I3dVector theColor0, const I3dVector theColor1,
                                   const I3dVector theColor2)
 {
-    register unsigned long long registers PS2_REG("$15") = 0x515151;
-    register const unsigned long long *tagAddress PS2_REG("$14");
-    register unsigned long long tag PS2_REG("$15");
-    const float *scale;
-    const I3dVector *color1 = (const I3dVector *)theColor1;
+    volatile unsigned long long *packet = thePacket;
 
-    thePacket[3] = registers;
-    tagAddress = &D_00302868;
-    scale = D_003026C0;
-    tag = *tagAddress;
-    thePacket[2] = tag;
-    func_0021B790((int *)(thePacket + 4), theColor0, scale);
-    func_0021B740((int *)&thePacket[6], theVertex0);
-    func_0021B790((int *)&thePacket[8], *color1, scale);
-    func_0021B740((int *)&thePacket[10], theVertex1);
-    func_0021B790((int *)&thePacket[12], theColor2, scale);
-    func_0021B740((int *)&thePacket[14], theVertex2);
+    packet[3] = 0x515151;
+    packet[2] = D_00302868;
+    func_0021B790((int *)(thePacket + 4), theColor0, D_003026C0);
+    func_0021B740((int *)(thePacket + 6), theVertex0);
+    func_0021B790((int *)(thePacket + 8), theColor1, D_003026C0);
+    func_0021B740((int *)(thePacket + 10), theVertex1);
+    func_0021B790((int *)(thePacket + 12), theColor2, D_003026C0);
+    func_0021B740((int *)(thePacket + 14), theVertex2);
     return func_0021B4D0(thePacket, 7, 0x10, 0) + 14;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021BAC8);
-#endif
 
 // NON_MATCHING: 2/73 differ, 2 edits
 #ifdef NON_MATCHING
@@ -2739,28 +2727,19 @@ void func_0021C120(const float *theVector)
     func_002372D0(D_002DB340, theVector);
 }
 
-// NON_MATCHING: 4/23 differ, 4 edits
-#ifdef NON_MATCHING
 unsigned long long *func_0021C140(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theColor)
 {
-    register unsigned long long vertex0 PS2_REG("$13") = theVertex0;
-    register unsigned long long color PS2_REG("$14") = theColor;
-
     thePacket[2] = 0x4400000000008001ULL;
     thePacket[3] = 0x5510;
     thePacket[4] = 0x46;
-    thePacket[5] = color;
-    thePacket[6] = vertex0;
+    thePacket[5] = theColor;
+    thePacket[6] = theVertex0;
     thePacket[7] = theVertex1;
-    return func_0021B4D0(thePacket, 3, 0x10, 0) + 6;
+    thePacket = func_0021B4D0(thePacket, 3, 0x10, 0);
+    return thePacket + 6;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C140);
-#endif
 
-// NON_MATCHING: 4/26 differ, 4 edits
-#ifdef NON_MATCHING
 unsigned long long *func_0021C1A0(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theUv0,
                                   unsigned long long theUv1, unsigned long long theColor)
@@ -2774,11 +2753,9 @@ unsigned long long *func_0021C1A0(unsigned long long *thePacket, unsigned long l
     *gif++ = theVertex0;
     *gif++ = theUv1;
     *gif = theVertex1;
-    return func_0021B4D0(thePacket, 4, 0x10, 0) + 8;
+    thePacket = func_0021B4D0(thePacket, 4, 0x10, 0);
+    return thePacket + 8;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C1A0);
-#endif
 
 unsigned long long *func_0021C208(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theSt0,
@@ -2802,8 +2779,6 @@ unsigned long long *func_0021C208(unsigned long long *thePacket, unsigned long l
     return func_0021B4D0(thePacket, 4, 0x10, 0) + 8;
 }
 
-// NON_MATCHING: 4/25 differ, 4 edits
-#ifdef NON_MATCHING
 unsigned long long *func_0021C270(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theVertex2,
                                   unsigned long long theColor)
@@ -2817,11 +2792,9 @@ unsigned long long *func_0021C270(unsigned long long *thePacket, unsigned long l
     *gif++ = theVertex0;
     *gif++ = theVertex1;
     *gif = theVertex2;
-    return func_0021B4D0(thePacket, 4, 0x10, 0) + 8;
+    thePacket = func_0021B4D0(thePacket, 4, 0x10, 0);
+    return thePacket + 8;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C270);
-#endif
 
 unsigned long long *func_0021C2D8(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theVertex2,
@@ -8497,37 +8470,36 @@ void func_00224AD8(I3dPacketState *theState, unsigned int theSortKey,
     appendCommand(theState, command);
 }
 
-// NON_MATCHING: 60/150 differ, 44 edits
-#ifdef NON_MATCHING
 void func_00224B28(unsigned long long thePacket[12], struct I3dPicture *thePicture,
                    I3dClut *theClut, unsigned int theIndex)
 {
+    I3dGsWord *packet = (I3dGsWord *)thePacket;
     int cbp = 0;
-    int csa = 0;
+    unsigned long long csa = 0;
     int tbp = 0;
     unsigned long long tbpBits;
     unsigned long long miptbp;
 
-    thePacket[0] = 0x1000000000008005ULL;
-    thePacket[1] = 0xE;
-    thePacket[3] = 6;
-    thePacket[5] = 0x14;
-    thePacket[7] = 0x16;
-    thePacket[9] = 0x34;
-    thePacket[11] = 0x36;
+    packet[0].m_value = 0x1000000000008005ULL;
+    packet[1].m_value = 0xE;
+    packet[3].m_value = 6;
+    packet[5].m_value = 0x14;
+    packet[7].m_value = 0x16;
+    packet[9].m_value = 0x34;
+    packet[11].m_value = 0x36;
 
     if (thePicture == 0) {
-        thePacket[2] = 0;
-        thePacket[4] = 0;
-        thePacket[6] = 0;
-        thePacket[8] = 0;
-        thePacket[10] = 0;
+        packet[2].m_value = 0;
+        packet[4].m_value = 0;
+        packet[6].m_value = 0;
+        packet[8].m_value = 0;
+        packet[10].m_value = 0;
     } else {
-        thePacket[2] = thePicture->m_tex0;
-        thePacket[4] = thePicture->m_tex1;
-        thePacket[6] = thePicture->m_unk28;
-        thePacket[8] = thePicture->m_unk30;
-        thePacket[10] = thePicture->m_unk38;
+        packet[2].m_value = thePicture->m_tex0;
+        packet[4].m_value = thePicture->m_tex1;
+        packet[6].m_value = thePicture->m_unk28;
+        packet[8].m_value = thePicture->m_unk30;
+        packet[10].m_value = thePicture->m_unk38;
         if (thePicture->m_unk14 == 0) {
             I3dTextureCacheNode *node = thePicture->m_resource.m_cacheNode;
 
@@ -8544,8 +8516,8 @@ void func_00224B28(unsigned long long thePacket[12], struct I3dPicture *thePictu
         int psmBpp;
         int cpsmBpp;
 
-        thePacket[2] |= theClut->m_unk18;
-        thePacket[6] |= theClut->m_unk20;
+        packet[2].m_value |= theClut->m_unk18;
+        packet[6].m_value |= theClut->m_unk20;
         if (theClut->m_unk14 == 0) {
             I3dTextureCacheNode *node = theClut->m_resource.m_cacheNode;
 
@@ -8553,7 +8525,7 @@ void func_00224B28(unsigned long long thePacket[12], struct I3dPicture *thePictu
                 cbp = node->m_unk34 * 4;
             }
         }
-        tex2 = thePacket[6];
+        tex2 = packet[6].m_value;
         psm = (int)((tex2 >> 20) & 0x3F);
         cpsm = (int)((tex2 >> 51) & 0xF);
         psmBpp = func_00218DB8(psm);
@@ -8561,31 +8533,26 @@ void func_00224B28(unsigned long long thePacket[12], struct I3dPicture *thePictu
         if (cpsmBpp == 32 && psmBpp == 8) {
             cbp += theIndex * 4;
         } else if (cpsmBpp == 32 && psmBpp == 4) {
-            csa = theIndex & 0xF;
+            csa = (int)theIndex;
+            csa &= 0xF;
             cbp += (theIndex >> 4) * 4;
         } else if (cpsmBpp == 16 && psmBpp == 8) {
             cbp += theIndex * 2;
         } else if (cpsmBpp == 16 && psmBpp == 4) {
-            csa = theIndex & 0xF;
+            csa = (int)theIndex;
+            csa &= 0xF;
             cbp += (theIndex >> 4) * 2;
         }
     }
 
-    {
-        register unsigned long long csaBits PS2_REG("$12");
-
-        tbpBits = tbp;
-        miptbp = tbpBits | (tbpBits << 20) | (tbpBits << 40);
-        thePacket[2] += tbpBits | ((unsigned long long)cbp << 37);
-        csaBits = (unsigned long long)csa << 56;
-        thePacket[6] += csaBits;
-        thePacket[8] += miptbp;
-        thePacket[10] += miptbp;
-    }
+    tbpBits = tbp;
+    miptbp = tbpBits | (tbpBits << 20) | (tbpBits << 40);
+    tbpBits |= (unsigned long long)cbp << 37;
+    packet[2].m_value += tbpBits;
+    packet[6].m_value += csa << 56;
+    packet[8].m_value += miptbp;
+    packet[10].m_value += miptbp;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224B28);
-#endif
 
 void func_00224D88(unsigned long long thePacket[12])
 {

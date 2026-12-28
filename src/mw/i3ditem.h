@@ -424,6 +424,12 @@ typedef struct I3dPacketBucket {
     I3dPacketCommand *m_tail;
 } I3dPacketBucket;
 
+// A word of a packet for the GS, the GIF or the DMA, whole or by halves.
+typedef union I3dGsWord {
+    unsigned long long m_value;
+    unsigned int m_word[2];
+} I3dGsWord;
+
 typedef struct I3dPacketExtendedEntry {
     I3dPacketCommand m_command;
     unsigned char m_pad10[8];
