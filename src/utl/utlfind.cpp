@@ -82,24 +82,24 @@ int utlFindIsSet(UtlFind *theFind)
     return 0;
 }
 
-// 0x00106280: the objects for theKey (utl/utlgame's func_00103240).
+// 0x00106280: the objects for theKey (utl/utlgame's utlGetItemSmells).
 void utlFindSet(UtlFind *theFind, int theKey, int theFlag)
 {
     theFind->m_unk14 = theFlag;
-    theFind->m_num = func_00103240(theFind->m_uid, 4, theKey);
+    theFind->m_num = utlGetItemSmells(theFind->m_uid, 4, theKey);
 }
 
 // 0x001062B4
 unsigned long long utlFindIsTarget(UtlFind *theFind, int theOut)
 {
-    return func_00102B6C((float *)theOut, theFind->m_uid, theFind->m_num);
+    return utlFindAny((float *)theOut, theFind->m_uid, theFind->m_num);
 }
 
 // 0x001062D8: the first of them that exists.
 ObjStat *utlFindFirst(UtlFind *theFind)
 {
     for (int i = 0; i < theFind->m_num; i++) {
-        ObjStat *obj = func_00102D54(theFind->m_uid[i]);
+        ObjStat *obj = utlFindVFchr(theFind->m_uid[i]);
         if (obj) {
             return obj;
         }
@@ -193,7 +193,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
             smell = range / smell;
             func_00215BB4(wpos);
             if (smell >= 1.0f) {
-                if (theFind->m_unk14 == 0 && func_001033F0(uid)) {
+                if (theFind->m_unk14 == 0 && utlCheckUidFlag2(uid)) {
                     smell /= 10.0f;
                 }
                 if (best < smell) {

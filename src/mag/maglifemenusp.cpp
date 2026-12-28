@@ -463,7 +463,7 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
                 self->setMode(5);
                 self->m_unk6C = 0;
             }
-            func_001026B0(0xC2, 0, 0);
+            utlPlaySound(0xC2, 0, 0);
         }
 
         int dpad = pad->m_dpadRepeat;
@@ -511,7 +511,7 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
             }
         }
         if (changed) {
-            func_001026B0(0xC1, 0, 0);
+            utlPlaySound(0xC1, 0, 0);
         }
     }
     return 0;
@@ -640,10 +640,10 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                     a->m_dirty = 1;
                 }
             } else if (self->m_unk6C != 0) {
-                func_001026B0(0xC3, 0, 0);
+                utlPlaySound(0xC3, 0, 0);
                 self->setMode(6);
             } else {
-                func_001026B0(0xC4, 0, 0);
+                utlPlaySound(0xC4, 0, 0);
                 self->setMode(3);
             }
             break;

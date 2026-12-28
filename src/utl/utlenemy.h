@@ -1,5 +1,5 @@
-// utl/utlenemy.h: the enemy list that utl/utlgame.cpp's func_0010376C fills
-// and func_00103654 picks from (Pc targeting and Brown's controls use it).
+// utl/utlenemy.h: the enemy list that utl/utlgame.cpp's utlListEnemiesNear fills
+// and utlPickNearestEnemy picks from (Pc targeting and Brown's controls use it).
 // Names are ours.
 #ifndef UTL_UTLENEMY_H
 #define UTL_UTLENEMY_H
@@ -35,17 +35,17 @@ struct UtlEnemyList : UtlEnemyInfoBuf {
 extern "C" {
 // The index in theInfo of the enemy closest to straight ahead within theR
 // radians, or -1.
-int func_00103654(UtlEnemyInfoBuf &theInfo, float theR);
+int utlPickNearestEnemy(UtlEnemyInfoBuf &theInfo, float theR);
 // Fills theOut with every enemy (theFlg filters); returns how many.
-int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg);
+int utlListEnemies(UtlEnemyInfoBuf *theOut, int theFlg);
 // Fills theOut with the enemies around thePos (theAng the facing, theDist
 // the range); returns how many.
-int func_0010376C(UtlEnemyInfoBuf *theOut, const DogVector *thePos, float theAng,
+int utlListEnemiesNear(UtlEnemyInfoBuf *theOut, const DogVector *thePos, float theAng,
                   int theMode, int theFlg, float theDist);
 // Fills theOut (MAX_INFO entries) with the positions and ids of the objects
 // in GamMan's AVF list, skipping those with flag 0x20 when theFlg; returns
 // how many. Only m_pos, m_obj_id and m_uid are written.
-int func_00103CCC(UtlEnemyInfo *theOut, int theFlg);
+int utlListItems(UtlEnemyInfo *theOut, int theFlg);
 }
 
 #endif

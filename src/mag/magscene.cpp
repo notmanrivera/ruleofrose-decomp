@@ -581,7 +581,7 @@ extern "C" void scenePlayFootstep(MagScene *self, int theNo)
             int se = self->m_actor_snd[theNo][sndid];
             if (se >= 0) {
                 DogVector sePos = self->m_actor[theNo].m_pos;
-                func_0010254C(se, (EffVec4 *)&sePos);
+                utlPlaySe(se, (EffVec4 *)&sePos);
             }
         }
     }

@@ -553,7 +553,7 @@ extern "C" void init__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
 #include "utl/utlenemy.h"
 extern "C" void func_0012C014(MagLifePC *, float *, float *);
 extern "C" float func_0012BC98(MagLifePC *, DogVector *, int, unsigned int);
-extern "C" int func_00102ADC(int);
+extern "C" int utlIsEnemyInDamage(int);
 extern "C" void func_00215BB4(float *);
 float vecDist(const float *, const float *);
 extern "C" void func_0011C974(MagLifePC *, int, int, int);
@@ -605,13 +605,13 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
 #endif
     }
     UtlEnemyList eib;
-    int num = func_00103A90(&eib, 0);
+    int num = utlListEnemies(&eib, 0);
     if (num > 0) {
         for (int i = 0; i < num; i++) {
             if (eib.m_info[i].m_obj_id == 0) {
                 ror_assert(D_002EAD28, 0x489, "eib.m_info[i].m_obj_id != 0");
             }
-            if (func_00102ADC(eib.m_info[i].m_obj_id) != 0) {
+            if (utlIsEnemyInDamage(eib.m_info[i].m_obj_id) != 0) {
                 continue;
             }
             func_00215BB4(&eib.m_info[i].m_pos.m_x);
@@ -623,7 +623,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
                     func_0011C974(arg1, eib.m_info[i].m_obj_id, arg0->m_unk04, 0);
                     int snd = func_0011D1CC(arg1, (unsigned short)arg0->m_unk0C, arg0->m_unk04, 1);
                     if (snd > 0) {
-                        func_001026B0(snd, 0, 0);
+                        utlPlaySound(snd, 0, 0);
                     }
                     break;
                 }
@@ -674,12 +674,12 @@ extern "C" void init__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
     if (valid) {
         switch (type) {
         case 1:
-            func_001026B0(0x1E, 0, 0);
+            utlPlaySound(0x1E, 0, 0);
             changeMotionState(arg1, 0x1C, -1);
             arg0->m_motion = 0x1C;
             break;
         case 2:
-            func_001026B0(0x1F, 0, 0);
+            utlPlaySound(0x1F, 0, 0);
             if (arg1->m_health_stat == 2) {
                 changeMotionState(arg1, 0x1E, -1);
                 arg0->m_motion = 0x1E;
@@ -689,18 +689,18 @@ extern "C" void init__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
             }
             break;
         case 3:
-            func_001026B0(0x22, 0, 0);
+            utlPlaySound(0x22, 0, 0);
             arg0->m_motion = -1;
             break;
         case 4:
-            func_001026B0(0x20, 0, 0);
-            func_001026B0(1, 0, 0);
+            utlPlaySound(0x20, 0, 0);
+            utlPlaySound(1, 0, 0);
             changeMotionState(arg1, 0x20, -1);
             arg0->m_motion = 0x20;
             break;
         case 5:
-            func_001026B0(0x20, 0, 0);
-            func_001026B0(1, 0, 0);
+            utlPlaySound(0x20, 0, 0);
+            utlPlaySound(1, 0, 0);
             changeMotionState(arg1, 0x23, -1);
             arg0->m_motion = 0x23;
             break;
@@ -794,7 +794,7 @@ extern "C" void init__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, Ma
         ror_assert(D_002EAD28, 0x5CE, "oid != 0");
     }
     DogVector pos;
-    func_00102AB8(&pos, oid);
+    utlGetPos(&pos, oid);
     DogActor *actor = arg1->m_actor;
     if (actor == 0) {
         ror_assert(D_002EAD28, 0x5D4, "actor != __null");
@@ -827,7 +827,7 @@ extern "C" void live__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, Ma
             MagPCItemData itemdata[10];
             if (func_0011C64C(arg1, itemdata, 10, 50.0f) > 0) {
                 if (func_0011CBF4(arg1, itemdata[0].m_obj_id) != 0) {
-                    func_001026B0(3, 0, 0);
+                    utlPlaySound(3, 0, 0);
                     func_0011CC14(arg1, itemdata[0].m_obj_id);
                     int param[16];
                     param[0] = itemdata[0].m_unk14[0];
@@ -994,7 +994,7 @@ block_8:
 extern "C" void init__23MagLifePCModeHoldAttackR9MagLifePC(MagLifePCModeHoldAttack *arg0, MagLifePC *arg1)
 {
     changeMotionState(arg1, 0xD, -1);
-    func_001026B0(0x2E, 0, 0);
+    utlPlaySound(0x2E, 0, 0);
 }
 
 extern "C" void init__19MagLifePCModeUnholdR9MagLifePC(MagLifePCModeUnhold *arg0, MagLifePC *arg1)
@@ -1196,7 +1196,7 @@ extern "C" int pad__18MagLifePCModeRopedR9MagLifePCRC6BedPad(MagLifePCModeRoped 
                 snd = -1;
             }
             if (snd >= 0) {
-                func_001026B0(snd, 0xF, 0);
+                utlPlaySound(snd, 0xF, 0);
             }
         }
     }

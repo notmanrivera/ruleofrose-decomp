@@ -582,7 +582,7 @@ extern "C" void playSoundAtActor(MagLifeControlChara *self, int theSound)
 {
     if (self->m_actor) {
         DogVector v = self->m_actor->m_pos;
-        func_001026B0(theSound, 0, (EffVec4 *)&v);
+        utlPlaySound(theSound, 0, (EffVec4 *)&v);
     }
 }
 

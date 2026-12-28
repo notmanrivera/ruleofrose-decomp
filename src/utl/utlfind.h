@@ -12,7 +12,7 @@ class FCHRstat;
 struct UtlFind {
     int m_uid[4];       // +0x00: -1 when unused
     int m_num;          // +0x10
-    int m_unk14;        // +0x14: when 0, objects func_001033F0 accepts smell 10 times weaker
+    int m_unk14;        // +0x14: when 0, objects utlCheckUidFlag2 accepts smell 10 times weaker
 };
 
 int utlFindGetArea(ObjStat *theHandle);
@@ -26,7 +26,7 @@ unsigned long long utlFindIsTarget(UtlFind *theFind, int theOut);
 ObjStat *utlFindFirst(UtlFind *theFind);
 ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea);
 
-// One object func_00102DC0 found (utl/utlgame.cpp).
+// One object utlFindDoor found (utl/utlgame.cpp).
 struct UtlFindInfo {
     DogVector m_pos;                    // +0x00
     int m_oid;                          // +0x10
@@ -36,6 +36,6 @@ struct UtlFindInfo {
     int m_state;                        // +0x20
 };
 
-extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const float *thePos);
+extern "C" int utlFindDoor(UtlFindInfo *theOut, int theA, int theB, const float *thePos);
 
 #endif

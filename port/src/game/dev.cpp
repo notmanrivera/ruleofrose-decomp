@@ -23,7 +23,7 @@ extern "C" void gamSetFindTarget(GamMan *self, unsigned short theA);
 extern "C" int gamQueryDoor(GamMan *self, int id, int what, void *a, void *b);
 extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
 extern "C" WrdRoom *wrdGetRoom(WrdSrv *, int);
-extern "C" ObjStat *func_00102D54(int uid);
+extern "C" ObjStat *utlFindVFchr(int uid);
 extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
 extern "C" const char *seqGetDir();
 
@@ -116,7 +116,7 @@ static void tellSmells()
         utlFindClear(&find);
         utlFindSet(&find, uid, 0);
         for (int i = 0; i < find.m_num; i++) {
-            ObjStat *thing = find.m_uid[i] > THINGS ? func_00102D54(find.m_uid[i]) : 0;
+            ObjStat *thing = find.m_uid[i] > THINGS ? utlFindVFchr(find.m_uid[i]) : 0;
             if (thing == 0)
                 continue;
             WrdRoomPath way;

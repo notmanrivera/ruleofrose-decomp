@@ -417,7 +417,7 @@ extern "C" void func_0012C1FC(MagLifePC *arg0, unsigned int arg1, unsigned int a
     arg0->m_atk_combo = theCombo;
     func_0011D7C0(arg0, func_0012C104(arg0, arg1, arg2, theCombo), 0, 0, -1, 0.01666669361293316f);
     func_0011DFD0(arg0);
-    func_001026B0(func_0011D1CC(arg0, arg2, theCombo, 0), 0, 0);
+    utlPlaySound(func_0011D1CC(arg0, arg2, theCombo, 0), 0, 0);
 }
 
 extern "C" void utlClearHitCone(void *);
@@ -447,10 +447,10 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
     if (arg0->m_last0 == 5) {
         UtlEnemyList list;
         DogVector *pos = getActorPosPtr(arg0);
-        int num = func_0010376C(&list, pos, getActorRotY(arg0), 0, 1, 500.0f);
+        int num = utlListEnemiesNear(&list, pos, getActorRotY(arg0), 0, 1, 500.0f);
         if (arg0->m_weapon != 1) {
             int i;
-            if (num > 0 && (i = func_00103654(list, DOG_PI / 4.0f)) >= 0) {
+            if (num > 0 && (i = utlPickNearestEnemy(list, DOG_PI / 4.0f)) >= 0) {
                 int id = list.m_info[i].m_obj_id;
                 int uid = list.m_info[i].m_uid;
                 arg0->m_target_id = id;
@@ -484,15 +484,15 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
 
     if (height != 4 && arg0->m_weapon == 1) {
         if (func_0011D15C(arg0) <= 0) {
-            func_001026B0(0x80, 0, 0);
+            utlPlaySound(0x80, 0, 0);
         } else {
-            func_001026B0(0x7F, 0, 0);
+            utlPlaySound(0x7F, 0, 0);
             func_0012CCAC(arg0);
             func_0011D178(arg0);
 
             UtlEnemyList list;
             DogVector *me = getActorPosPtr(arg0);
-            int num = func_0010376C(&list, me, getActorRotY(arg0), 2, 0, 800.0f);
+            int num = utlListEnemiesNear(&list, me, getActorRotY(arg0), 2, 0, 800.0f);
             if (num >= 2) {
                 for (int i = 0; i < num - 1; i++) {
                     for (int j = num - 1; j > i; j--) {
@@ -537,9 +537,9 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
                 }
             }
             if (hits > 0) {
-                func_001026B0(0x83, 0, 0);
+                utlPlaySound(0x83, 0, 0);
             } else {
-                func_001026B0(0x85, 0, 0);
+                utlPlaySound(0x85, 0, 0);
             }
         }
     }
@@ -584,15 +584,15 @@ extern "C" void func_0012CB50(MagLifePC *arg0)
         ror_assert(D_002EC8B0, 0x4AF, "m_submode.getMode() == MAG_PC_MODE_TARGETTING");
     }
     if (arg0->m_weapon == 1) {
-        func_001026B0(0x7D, 0, 0);
+        utlPlaySound(0x7D, 0, 0);
     }
     arg0->m_target_id = 0;
     arg0->m_target_unk = -1;
     UtlEnemyInfoBuf list;
     list.m_count = 0;
     DogVector *a = getActorPosPtr(arg0);
-    if (func_0010376C(&list, a, getActorRotY(arg0), 0, 1, 500.0f) > 0) {
-        int i = func_00103654(list, 1.5707965f);
+    if (utlListEnemiesNear(&list, a, getActorRotY(arg0), 0, 1, 500.0f) > 0) {
+        int i = utlPickNearestEnemy(list, 1.5707965f);
         if (i >= 0) {
             int id = list.m_info[i].m_obj_id;
             int u = list.m_info[i].m_uid;

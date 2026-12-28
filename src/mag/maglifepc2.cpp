@@ -386,7 +386,7 @@ extern "C" void func_0011CD20(MagLifePC *self, DogVector *theOut, DogVector *the
     DogVector pos = self->m_actor->m_pos;
     DogVector dir;
     DogVector *dp = &dir;
-    func_00102AB8(dp, theA);
+    utlGetPos(dp, theA);
     dp->m_x -= pos.m_x;
     dp->m_y = 0.0f;
     dp->m_z -= pos.m_z;

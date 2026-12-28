@@ -172,7 +172,7 @@ extern int D_00727AE4;
 extern int D_00727B1C;
 struct SndMan;
 
-extern "C" int func_00103DE4(void);
+extern "C" int utlBeginMenu(void);
 extern "C" int utlRandRange(int, int);
 extern "C" int utlRandHigh(int, int, int);
 extern "C" float utlRandFloat(float, float);
@@ -255,7 +255,7 @@ extern "C" int func_001446B8(HfmCmdArg *arg0)
     };
     unsigned int i;
 
-    if (func_00103DE4() == 0) {
+    if (utlBeginMenu() == 0) {
         return 0;
     }
     for (i = 0; i < 26; i += 2) {
@@ -366,7 +366,7 @@ extern "C" int func_00144AA8(void)
     return 0;
 }
 
-extern "C" short func_001034E4(int);
+extern "C" short utlGetChrID(int);
 #include "mag/maglifebwn.h"  // func_0012A758, func_0012A808, func_0012A89C
 extern "C" void func_0012AA70(MagLifeBwnCtrl *, const float *);
 extern "C" void func_0012AAC0(MagLifeBwnCtrl *, float);
@@ -469,7 +469,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         break;
     }
     case 0x616D7362: {
-        int idx = func_001034E4(arg0->m_arg1);
+        int idx = utlGetChrID(arg0->m_arg1);
         if (idx < 0) {
             idx = 0;
         }

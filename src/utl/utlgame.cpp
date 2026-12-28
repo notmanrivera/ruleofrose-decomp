@@ -32,7 +32,7 @@ static inline void wrapAngle_2DC0(float *theAng)
     }
 }
 #include "dog/dogactor.h"
-extern DogActor D_006FE6A0[];    // unk/001D1BEC.h (whose mag/ chain moves func_00103510)
+extern DogActor D_006FE6A0[];    // unk/001D1BEC.h (whose mag/ chain moves utlGetBodyPos)
 extern "C" int func_0022B3D8(void *theRoot, const char *theName);
 extern const char D_002E57C8[];
 extern const char D_002E57D8[];
@@ -51,7 +51,7 @@ extern const char D_002E5808[];
 extern const char D_002E5830[];
 #include "utl/utlenemy.h"
 extern const char D_002E57B8[];
-extern "C" int X_func_001033F0(int theA) asm("func_001033F0");
+extern "C" int X_func_001033F0(int theA) asm("utlCheckUidFlag2");
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
 static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return g->getUnqMan(); }
 #include "game/gamflags.h"
@@ -62,15 +62,15 @@ struct TblSound {
     const char *m_name;
 };
 extern TblSound tbl_sound[];
-extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos);   // utl/utlgame.h
-extern "C" int func_001025C0(unsigned int theN);
+extern "C" int utlPlaySound(int theN, int theFade, EffVec4 *thePos);   // utl/utlgame.h
+extern "C" int utlGetSoundId(unsigned int theN);
 static inline char *getSnd(GamMan *g) { return (char *)g->m_snd; }
 extern "C" void taskAddFrameFunc(int theOID, int theFade);
 extern "C" int utlRandRange(int theMin, int theMax);
-extern "C" unsigned long long func_0010315C(float *theOut, int theA);
-extern "C" unsigned long long func_00102BF0(float *theOut, unsigned int theA);
+extern "C" unsigned long long utlFindFchr(float *theOut, int theA);
+extern "C" unsigned long long utlFindAVFchr(float *theOut, unsigned int theA);
 
-extern "C" int func_00102490(unsigned short theA)
+extern "C" int utlGetModelNo(unsigned short theA)
 {
     int v;
 
@@ -78,7 +78,7 @@ extern "C" int func_00102490(unsigned short theA)
     return (unsigned short)v;
 }
 
-extern "C" const char *func_001024D0(int theN)
+extern "C" const char *utlGetSoundName(int theN)
 {
   int alias = tbl_sound[theN].m_alias;
   int no = theN;
@@ -91,7 +91,7 @@ extern "C" const char *func_001024D0(int theN)
 }
 
 
-extern "C" int func_0010254C(int theOID, EffVec4 *thePos)
+extern "C" int utlPlaySe(int theOID, EffVec4 *thePos)
 {
     if (thePos) {
         gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, thePos, 0);
@@ -108,7 +108,7 @@ INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5728);
 
 INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5738);
 
-extern "C" int func_001025C0(unsigned int theN)
+extern "C" int utlGetSoundId(unsigned int theN)
 {
   if (theN >= 200)
   {
@@ -141,9 +141,9 @@ extern "C" int func_001025C0(unsigned int theN)
 
 
 // Returns nothing although it is an int: the calls are not sibling calls.
-extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos)
+extern "C" int utlPlaySound(int theN, int theFade, EffVec4 *thePos)
 {
-    int oid = func_001025C0(theN);
+    int oid = utlGetSoundId(theN);
     if (oid) {
         if (thePos) {
             gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, thePos, 0);
@@ -159,9 +159,9 @@ extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos)
 }
 
 
-extern "C" void func_00102758(int theN)
+extern "C" void utlPlaySoundOnce(int theN)
 {
-    int oid = func_001025C0(theN);
+    int oid = utlGetSoundId(theN);
 
     if (oid == 0) return;
     if (gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) return;
@@ -171,9 +171,9 @@ extern "C" void func_00102758(int theN)
 }
 
 
-extern "C" int func_001027D4(int theN)
+extern "C" int utlStopSound(int theN)
 {
-    int oid = func_001025C0(theN);
+    int oid = utlGetSoundId(theN);
 
     if (oid && gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) {
         gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0);
@@ -184,67 +184,67 @@ extern "C" int func_001027D4(int theN)
 }
 
 
-extern "C" int func_0010284C(int theN, int theLimit, int theMax)
+extern "C" int utlPlaySoundChance(int theN, int theLimit, int theMax)
 {
     if (utlRandRange(0, theMax) < theLimit) {
-        func_001026B0(theN, 0, 0);
+        utlPlaySound(theN, 0, 0);
         return 1;
     }
     return 0;
 }
 
 
-extern "C" void func_001028A8(int theA, int theB)
+extern "C" void utlPlaySound2(int theA, int theB)
 {
     if (utlRandRange(0, 200) < 100) {
-        func_001026B0(theA, 0, 0);
+        utlPlaySound(theA, 0, 0);
         return;
     }
-    func_001026B0(theB, 0, 0);
+    utlPlaySound(theB, 0, 0);
 }
 
 
-extern "C" void func_00102918(int theA, int theB, int theC)
+extern "C" void utlPlaySound3(int theA, int theB, int theC)
 {
     int r = utlRandRange(0, 300);
     if (r < 100) {
-        func_001026B0(theA, 0, 0);
+        utlPlaySound(theA, 0, 0);
         return;
     }
     if (r < 200) {
-        func_001026B0(theB, 0, 0);
+        utlPlaySound(theB, 0, 0);
         return;
     }
-    func_001026B0(theC, 0, 0);
+    utlPlaySound(theC, 0, 0);
 }
 
 
-extern "C" void func_001029C4(int theA, int theB, int theC, int theD)
+extern "C" void utlPlaySound4(int theA, int theB, int theC, int theD)
 {
     int r = utlRandRange(0, 400);
     if (r < 100) {
-        func_001026B0(theA, 0, 0);
+        utlPlaySound(theA, 0, 0);
         return;
     }
     if (r < 200) {
-        func_001026B0(theB, 0, 0);
+        utlPlaySound(theB, 0, 0);
         return;
     }
     if (r < 300) {
-        func_001026B0(theC, 0, 0);
+        utlPlaySound(theC, 0, 0);
         return;
     }
-    func_001026B0(theD, 0, 0);
+    utlPlaySound(theD, 0, 0);
 }
 
 
-extern "C" void func_00102AB8(DogVector *theOut, int theA)
+extern "C" void utlGetPos(DogVector *theOut, int theA)
 {
     gamGetPos(&D_007812C0, theA, (float *)theOut);
 }
 
 
-extern "C" int func_00102ADC(int theOID)
+extern "C" int utlIsEnemyInDamage(int theOID)
 {
 #line 575
     ASSERT_S(theOID != 0, D_002E57A8);
@@ -260,14 +260,14 @@ extern "C" int func_00102B24(int theOID)
 }
 
 
-extern "C" unsigned long long func_00102B6C(float *theOut, int *theList, int theNum)
+extern "C" unsigned long long utlFindAny(float *theOut, int *theList, int theNum)
 {
     for (int i = 0; i < theNum; i++) {
-        unsigned long long r = func_0010315C(theOut, theList[i]);
+        unsigned long long r = utlFindFchr(theOut, theList[i]);
         if (r) {
             return r;
         }
-        r = func_00102BF0(theOut, theList[i]);
+        r = utlFindAVFchr(theOut, theList[i]);
         if (r) {
             return r;
         }
@@ -278,7 +278,7 @@ extern "C" unsigned long long func_00102B6C(float *theOut, int *theList, int the
 
 // The handle is the object's id with its key in the upper word. The two
 // casts differ: written the same, gcse would share the shift.
-extern "C" unsigned long long func_00102BF0(float *theOut, unsigned int theA)
+extern "C" unsigned long long utlFindAVFchr(float *theOut, unsigned int theA)
 {
     unsigned long long ret = 0;
     int found = 0;
@@ -304,7 +304,7 @@ extern "C" unsigned long long func_00102BF0(float *theOut, unsigned int theA)
     return 0;
 }
 
-extern "C" ObjStat *func_00102D54(int theUid)
+extern "C" ObjStat *utlFindVFchr(int theUid)
 {
     GamList<ObjStat *> *list = D_007812C0.getVFchrListPtr();
 
@@ -341,7 +341,7 @@ INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5884);
 
 INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5888);
 
-extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const float *thePos)
+extern "C" int utlFindDoor(UtlFindInfo *theOut, int theA, int theB, const float *thePos)
 {
     // the space key: rodata 0x2E588C (splat put it in this function's .s)
     static const int D_002E588C = ' ';
@@ -398,7 +398,7 @@ extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const floa
     return best < 1000000.0f;
 }
 
-extern "C" unsigned long long func_0010315C(float *theOut, int theA)
+extern "C" unsigned long long utlFindFchr(float *theOut, int theA)
 {
     GamList<FCHRstat *> *list = D_007812C0.getFchrListPtr();
 
@@ -413,7 +413,7 @@ extern "C" unsigned long long func_0010315C(float *theOut, int theA)
     return 0;
 }
 
-extern "C" int func_00103240(int *theOut, int theMax, int theA)
+extern "C" int utlGetItemSmells(int *theOut, int theMax, int theA)
 {
     short v;
     int id = theA & 0xFFFF;
@@ -435,7 +435,7 @@ extern "C" int func_00103240(int *theOut, int theMax, int theA)
     return 3;
 }
 
-extern "C" void func_0010332C(int theA)
+extern "C" void utlTakeItem(int theA)
 {
     GamMan *g = &D_007812C0;
     int v = 0;
@@ -445,7 +445,7 @@ extern "C" void func_0010332C(int theA)
     gamRemoveObject(g, theA);
 }
 
-extern "C" int func_00103390(unsigned int arg0)
+extern "C" int utlGetItemClass(unsigned int arg0)
 {
     int t = (arg0 >> 0x17) & 0x1F;
 
@@ -455,22 +455,22 @@ extern "C" int func_00103390(unsigned int arg0)
     return t == 6 ? 2 : 0;
 }
 
-extern "C" void func_001033B8(unsigned short theA)
+extern "C" void utlSetUidFlag2(unsigned short theA)
 {
     unqSetFlag(gamSub22220(), theA, 2);
 }
 
-extern "C" void func_001033F0(unsigned short theA)
+extern "C" void utlCheckUidFlag2(unsigned short theA)
 {
     unqCheckFlag(gamSub22220(), theA, 2);
 }
 
-extern "C" void func_00103428(int theA)
+extern "C" void utlShowItemObject(int theA)
 {
     gamShowItemObject(&D_007812C0, theA);
 }
 
-extern "C" int func_0010344C(int arg0)
+extern "C" int utlExists(int arg0)
 {
     return gamExists(&D_007812C0, arg0);
 }
@@ -499,12 +499,12 @@ extern "C" int func_001034B8()
     return v;
 }
 
-extern "C" short func_001034E4(int theA)
+extern "C" short utlGetChrID(int theA)
 {
     return gamGetChrID(&D_007812C0, theA);
 }
 
-extern "C" float func_00103510(void *theOut, int theId, int theFlag)
+extern "C" float utlGetBodyPos(void *theOut, int theId, int theFlag)
 {
     int id = (short)gamGetChrID(&D_007812C0, theId);
     float r = 0.0f;
@@ -523,7 +523,7 @@ extern "C" float func_00103510(void *theOut, int theId, int theFlag)
     return r;
 }
 
-extern "C" int func_00103654(UtlEnemyInfoBuf &theInfo, float theR)
+extern "C" int utlPickNearestEnemy(UtlEnemyInfoBuf &theInfo, float theR)
 {
 #line 967
     ASSERT_S(-3.141593039035797f <= theR && theR < 3.141593039035797f, D_002E5808);
@@ -561,7 +561,7 @@ extern "C" int func_00103654(UtlEnemyInfoBuf &theInfo, float theR)
 }
 
 // Included here and not at the top: the mag/ chain it pulls in moves
-// func_00103510's register allocation.
+// utlGetBodyPos's register allocation.
 #include "mag/magscene.h"
 extern MagScene D_006FBD80;
 
@@ -573,7 +573,7 @@ static inline int nodeIndexByName_376C(DogActor *self, const char *p)
     return func_0022B3D8(self->m_i3r_root, p);
 }
 
-extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const DogVector *thePos, float theAng,
+extern "C" int utlListEnemiesNear(UtlEnemyInfoBuf *theOut, const DogVector *thePos, float theAng,
                              int theMode, int theFlg, float theDist)
 {
     GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
@@ -633,7 +633,7 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const DogVector *thePos, f
     return count;
 }
 
-extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
+extern "C" int utlListEnemies(UtlEnemyInfoBuf *theOut, int theFlg)
 {
     GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
     int count = 0;
@@ -683,7 +683,7 @@ extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
 
 // The ids, at m_obj_id, are reached through a pointer of their own.
 struct UtlEnemySub { int m_obj_id; int m_uid; };
-extern "C" int func_00103CCC(UtlEnemyInfo *theOut, int theFlg)
+extern "C" int utlListItems(UtlEnemyInfo *theOut, int theFlg)
 {
     int count = 0;
     GamList<ObjStat *> *list = D_007812C0.getAVFchrListPtr();
@@ -710,7 +710,7 @@ extern "C" int func_00103CCC(UtlEnemyInfo *theOut, int theFlg)
     return count;
 }
 
-extern "C" int func_00103DE4()
+extern "C" int utlBeginMenu()
 {
     GamMan *g = &D_007812C0;
 

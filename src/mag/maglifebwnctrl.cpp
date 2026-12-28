@@ -46,7 +46,7 @@ struct MagLifeBwnCtrlModeV {
 };
 
 extern "C" void ror_assert(const char *, int, const char *);
-extern "C" int func_0010344C(int);
+extern "C" int utlExists(int);
 extern "C" void func_00104150(int);
 
 extern "C" int func_00129F50(MagLifeBwnCtrlModeBark *, MagLifeBwnCtrl *, int);
@@ -72,7 +72,7 @@ extern "C" int func_001267F4(int arg0, MagLifeBwnCtrl *arg1, float arg2)
         DogVector pos;
         arg1->m_bwn->getPosOfActor(&pos);
         UtlEnemyList list;
-        ret = func_0010376C(&list, &pos, 0.0f, 0, 1, arg2);
+        ret = utlListEnemiesNear(&list, &pos, 0.0f, 0, 1, arg2);
     }
     return ret;
 }
@@ -626,7 +626,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             for (int i = 0; i < areapath.m_count; i++) {
             }
             UtlFindInfo info;
-            if (func_00102DC0(&info, area, areapath.m_rooms[1]->m_id, &bwnpos.m_x) != 0) {
+            if (utlFindDoor(&info, area, areapath.m_rooms[1]->m_id, &bwnpos.m_x) != 0) {
                 *(DogVector *)&arg0->m_doorPos = info.m_pos;
                 arg0->m_unk20 = info.m_ang;
                 arg0->m_unk26 = arg0->m_unk27 = info.m_oid == area;
@@ -929,9 +929,9 @@ extern "C" int func_00128854(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1,
 extern "C" void init__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_mission = MISSION_NONE;
-    if (func_0010344C(arg1->m_unk64) != 0) {
+    if (utlExists(arg1->m_unk64) != 0) {
         arg1->m_unk7C = 1;
-        func_00103428(arg1->m_unk64);
+        utlShowItemObject(arg1->m_unk64);
         arg1->m_data = 0;
         return;
     }
@@ -967,7 +967,7 @@ extern "C" void live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtr
         return;
     }
     case 1: {
-        if (func_0010344C(arg1->m_unk64) == 0) {
+        if (utlExists(arg1->m_unk64) == 0) {
             func_0012A56C(arg1, 1, 0, 0);
         }
         float t = arg1->m_bwn->getActor()->getMotionFrame();
@@ -1114,7 +1114,7 @@ extern "C" int func_00128E6C(int arg0, MagLifeBwnCtrl *arg1, UtlEnemyList *arg2,
                 ror_assert(D_002EBE28, 0x851, D_002EBE40);
                 break;
             }
-            int n = func_0010376C(arg2, &pos, 0.0f, 0, 1, 500.0f);
+            int n = utlListEnemiesNear(arg2, &pos, 0.0f, 0, 1, 500.0f);
             ret = -1;
             if (n > 0) {
                 ret = 0;
@@ -1389,7 +1389,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     }
     case MODE_ROTATE2: {
         DogVector dir;
-        func_00102AB8(&dir, arg0->m_unk24);
+        utlGetPos(&dir, arg0->m_unk24);
         subVec(dir, pos);
         float yaw = vecYaw(&dir.m_x);
         float diff = yaw - arg1->m_bwn->getActorRotY();
@@ -1408,7 +1408,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     }
     case MODE_ROTATING2: {
         DogVector dir;
-        func_00102AB8(&dir, arg0->m_unk24);
+        utlGetPos(&dir, arg0->m_unk24);
         func_00215BB4(&dir.m_x);
         func_00215BB4(&arg1->m_targetPos.x);
         subVec(dir, *(DogVector *)&arg1->m_targetPos);
@@ -1451,7 +1451,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     }
     case MODE_BITING: {
         DogVector dir;
-        func_00102AB8(&dir, arg0->m_unk24);
+        utlGetPos(&dir, arg0->m_unk24);
         subVec(dir, pos);
         float diff = clampRot(wrapRot(vecYaw(&dir.m_x) - arg1->m_bwn->getActorRotY()));
         arg1->m_bwn->getActor()->addRotY(diff);
@@ -1864,7 +1864,7 @@ extern "C" void func_0012AB18(MagLifeBwnCtrl *) {
 }
 
 float vecDot(float *a, float *b);
-// (func_00103CCC comes from utl/utlenemy.h.)
+// (utlListItems comes from utl/utlenemy.h.)
 
 static inline void subtractPosition(DogVector *dst, const DogVector *src)
 {
@@ -1876,7 +1876,7 @@ static inline void subtractPosition(DogVector *dst, const DogVector *src)
 extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
 {
     UtlEnemyList list;
-    int num = func_00103CCC(list.m_info, 1);
+    int num = utlListItems(list.m_info, 1);
     if (num <= 0) {
         return 0;
     }
@@ -1991,7 +1991,7 @@ extern "C" int func_0012AF70(MagLifeBwnCtrl *arg0)
             pos.m_y += pOfs->m_y;
             pos.m_z += pOfs->m_z;
             pos.m_w = 1.0f;
-            return func_0010376C(&list, &pos, 0.0f, 0, 1, 500.0f) > 0;
+            return utlListEnemiesNear(&list, &pos, 0.0f, 0, 1, 500.0f) > 0;
 }
 
 extern "C" int func_0012B0D0(MagLifeBwnCtrl *arg0)
@@ -2004,7 +2004,7 @@ extern "C" int func_0012B0D0(MagLifeBwnCtrl *arg0)
             DogVector pos;
             ch->getPosOfActor(&pos);
             UtlEnemyList list;
-            ret = func_0010376C(&list, &pos, 0.0f, 0, 1, 500.0f) > 0;
+            ret = utlListEnemiesNear(&list, &pos, 0.0f, 0, 1, 500.0f) > 0;
         }
     }
     return ret;

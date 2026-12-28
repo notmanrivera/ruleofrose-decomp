@@ -79,8 +79,8 @@ extern const char D_002E9F40[];
 float vecYaw(const float *v);
 
 extern "C" {
-void func_00102918(int theA, int theB, int theC);
-void func_001029C4(int theA, int theB, int theC, int theD);
+void utlPlaySound3(int theA, int theB, int theC);
+void utlPlaySound4(int theA, int theB, int theC, int theD);
 int func_0010346C();
 int func_0011AB88(MagLifePC *self);
 int pcReadMoveStick(MagLifePC *self, BedPad *thePad);
@@ -254,7 +254,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
     switch (theType) {
     case 15:
         if (theFlag & 1) {
-            func_00102918(0x26, 0x27, 0x28);
+            utlPlaySound3(0x26, 0x27, 0x28);
         }
         if (theFlag & 2) {
             func_0012B65C((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
@@ -262,7 +262,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
         break;
     case 16:
         if (theFlag & 1) {
-            func_001029C4(0x25, 0x38, 0x23, 0x24);
+            utlPlaySound4(0x25, 0x38, 0x23, 0x24);
         }
         if (theFlag & 2) {
             func_0012B4A0((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
@@ -270,7 +270,7 @@ extern "C" void func_0011AF30(MagLifePC *self, int theType, int theFlag)
         break;
     case 17:
         if (theFlag & 1) {
-            func_00102918(0x29, 0x2A, 0x37);
+            utlPlaySound3(0x29, 0x2A, 0x37);
         }
         if (theFlag & 2) {
             func_0012B5F8((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl, 0);
