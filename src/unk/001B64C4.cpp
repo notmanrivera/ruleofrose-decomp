@@ -21,7 +21,7 @@ struct MnuItem;
 extern "C" void mnuItemInitSlots(MnuItem *) ASM_NOTHROW;
 extern "C" void sprFadeOut(MnuRpk *, int, int);
 extern "C" int sprSetTrackNo(MnuRpk *, int, int);
-extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
+extern "C" int mnuItemRunDrop(MnuItemView *arg0, const BedPad *arg1) {
     int *choice;
     int temp_a1_2;
     int temp_s2;
@@ -174,7 +174,7 @@ block_35:
     return 0;
 }
 
-extern "C" void func_001BD028(MnuItemView *, int);
+extern "C" void mnuItemShowSmellBox(MnuItemView *, int);
 extern "C" void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
 extern "C" void sprFadeInWithTrack(MnuRpk *, int, int, int, int, int, int *, int *);
 extern int D_002B6D60[];
@@ -214,7 +214,7 @@ static inline void sprFade(MnuRpk *rpk, int no, int mode, int time)
     rpk->m_sprTbl[no].m_vis10 = mode;
     rpk->m_sprTbl[no].m_time = time;
 }
-extern "C" int func_001B69D0(MnuItemView *self, int mode)
+extern "C" int mnuItemSwitchPage(MnuItemView *self, int mode)
 {
     switch (mode) {
     case 0: {
@@ -537,7 +537,7 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
             sprSetTrackNo(rpk, 7, 1);
             sprSetTrackNo(rpk, 8, 1);
             sprSetTrackNo(rpk, 9, 1);
-            func_001BD028(self, self->m_curSlot);
+            mnuItemShowSmellBox(self, self->m_curSlot);
             sprLoadColor(rpk, 0x63);
             sprSetTrackNo(rpk, 0x63, 1);
             sprLoadColor(rpk, 0x64);
@@ -580,7 +580,7 @@ static inline unsigned short padButton(const BedPad *pad, int bit) { return (pad
 static inline void addText(char *name, const char *ext) { strcpy(strlen(name) + name, ext); }
 // The selected item's picture on the board (its texture is the item's own),
 // with its description below.
-extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
+extern "C" int mnuItemRunLook(MnuItemView *self, const BedPad *pad)
 {
     int picture = 0;
     const char *text;
@@ -688,8 +688,8 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
 }
 
 extern "C" int mnuItemGetUid(MnuItemView *, int) ASM_NOTHROW;
-extern "C" void func_001BCC08(MnuItemView *, int, int);
-extern "C" void func_001BC790(MnuItemView *, int);
+extern "C" void mnuItemShowSmells(MnuItemView *, int, int);
+extern "C" void mnuItemShowName(MnuItemView *, int);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern MnuFixedVec3 D_002B6E88[];
 extern MnuFixedVec3 D_002B6EA0[];
@@ -717,7 +717,7 @@ static inline void sprSetXyz(MnuRpk *rpk, int no, int x, int y, int z)
     rpk->m_sprTbl[no].m_basePos[2] = z;
 }
 // case 6 sets result again: without a statement there the compiler keeps menu's 1.
-extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
+extern "C" int mnuItemRunMakeRoom(MnuItemView *self, const BedPad *pad)
 {
     int changed = 0;
     int result = 0;
@@ -845,9 +845,9 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
             MnuRpk *rpk = &self->m_rpk0;
             sprShow(rpk, 0xA, 0);
             sprShow(rpk, 0xB, 0);
-            func_001BCC08(self, self->m_cursor[menu], 0);
-            func_001BD028(self, self->m_cursor[menu]);
-            func_001BC790(self, self->m_cursor[menu]);
+            mnuItemShowSmells(self, self->m_cursor[menu], 0);
+            mnuItemShowSmellBox(self, self->m_cursor[menu]);
+            mnuItemShowName(self, self->m_cursor[menu]);
             sprShow(rpk, 0x49, 0);
             sprShow(rpk, 0x4B, 0);
             sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 1);
@@ -869,7 +869,7 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
 #include "msg/msgman.h"
 #include "sdk/stdio.h"
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern "C" void func_001BAFF4(MnuItemView *self)
+extern "C" void mnuItemReadExtraLines(MnuItemView *self)
 {
     int i;
     int n = 0;
@@ -902,11 +902,11 @@ extern "C" int func_001A06E8(MnuSub104 *);
 extern "C" int func_001A074C(MnuSub104 *);
 extern "C" int func_001A0BA0(MnuSub104 *);
 extern "C" void func_001A0BB8(MnuSub104 *);
-extern "C" void func_001BAFF4(MnuItemView *);
+extern "C" void mnuItemReadExtraLines(MnuItemView *);
 extern int D_00299950[];
 extern int D_00299970[];
 extern ScrMan D_007A4440;
-extern "C" int func_001BB12C(MnuItemView *self, int pad)
+extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
 {
     int result = 0;
 
@@ -916,7 +916,7 @@ extern "C" int func_001BB12C(MnuItemView *self, int pad)
         self->m_selRes = -1;
         MnuSub104 *sel = &self->m_select;
         func_001A06E8(sel);
-        func_001BAFF4(self);
+        mnuItemReadExtraLines(self);
         int buttons = 0;
         for (int i = 0;; i++) {
             const MnuItemViewBase2 &items = *self;
@@ -993,7 +993,7 @@ extern "C" int func_001BB12C(MnuItemView *self, int pad)
     return result;
 }
 
-extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
+extern "C" int mnuItemRunGift(MnuItemView *self, const BedPad *pad)
 {
     int changed = 0;
     int result = 0;
@@ -1134,9 +1134,9 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
             MnuRpk *rpk = &self->m_rpk0;
             sprShow(rpk, 0xA, 0);
             sprShow(rpk, 0xB, 0);
-            func_001BCC08(self, self->m_cursor[menu], 0);
-            func_001BD028(self, self->m_cursor[menu]);
-            func_001BC790(self, self->m_cursor[menu]);
+            mnuItemShowSmells(self, self->m_cursor[menu], 0);
+            mnuItemShowSmellBox(self, self->m_cursor[menu]);
+            mnuItemShowName(self, self->m_cursor[menu]);
             sprShow(rpk, 0x49, 0);
             sprShow(rpk, 0x4B, 0);
             sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 1);
@@ -1154,7 +1154,7 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
     return result;
 }
 
-extern "C" int func_001BBCFC(MnuItemView *self, const BedPad *pad)
+extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
 {
     int changed = 0;
 
@@ -1290,7 +1290,7 @@ extern "C" int func_001BBCFC(MnuItemView *self, const BedPad *pad)
     return 0;
 }
 
-extern "C" int func_001BC370(MnuItemView *arg0, const BedPad *arg1)
+extern "C" int mnuItemRunGiftConfirm(MnuItemView *arg0, const BedPad *arg1)
 {
     int *choice;
     int var_s3;
@@ -1437,7 +1437,7 @@ extern "C" int mnuRpkGetTextWidth(MnuRpk *, const char *theText);
 extern "C" void textGetLine(MnuRpk *, unsigned char *, unsigned char *, int);
 extern int D_002B8848;
 extern int D_002B8850;
-extern "C" void func_001BC790(MnuItemView *self, int arg1)
+extern "C" void mnuItemShowName(MnuItemView *self, int arg1)
 {
     char *str;
     MnuRpk *rpk = &self->m_rpk0;
@@ -1480,7 +1480,7 @@ static inline int BC8F8_game(GamMan *p) { return (int)p->getUnqMan(); }
 extern int D_002B8848;
 extern int D_002B8850;
 extern int D_002B8920;
-extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
+extern "C" void mnuItemShowText(MnuItemView *arg0, int arg1, int arg2)
 {
     struct { char *sp0; } stack;
     char *temp_s2;
@@ -1553,7 +1553,7 @@ static inline GamUnqMan *gamSub22220() {
     return D_007812C0.getUnqMan();
 }
 
-extern "C" int func_001BCB84(int unused, unsigned int arg1)
+extern "C" int mnuItemGetSmellName(int unused, unsigned int arg1)
 {
     int sp0;
     GamUnqMan *temp_s0 = gamSub22220();
@@ -1568,7 +1568,7 @@ extern "C" int func_001BCB84(int unused, unsigned int arg1)
 }
 
 extern int D_002B8860;
-extern "C" int func_001BCB84(int, unsigned int);
+extern "C" int mnuItemGetSmellName(int, unsigned int);
 static inline void sprSetWidth(MnuRpk *rpk, int no, int w)
 {
     rpk->m_sprTbl[no].m_unkD0 = 0xA00;
@@ -1582,7 +1582,7 @@ static inline void sprSetText(MnuRpk *rpk, int no, char *text)
     rpk->m_sprTbl[no].m_unk148 = 0;
     rpk->m_sprTbl[no].m_text = text;
 }
-extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
+extern "C" void mnuItemShowSmells(MnuItemView *self, int slot, int mode)
 {
     int item = 0xA00;
     int track;
@@ -1612,7 +1612,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
             int id = item & 0xFFFF;
             unqGetValue(D_007812C0.getUnqMan(), id, 0x10, &v);
             if (v != 0xA00) {
-                char *text = (char *)func_001BCB84((int)self, v);
+                char *text = (char *)mnuItemGetSmellName((int)self, v);
                 if (text == 0) {
                     text = *(char **)&D_002B8848;
                 }
@@ -1624,7 +1624,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
             }
             unqGetValue(D_007812C0.getUnqMan(), id, 0x11, &v);
             if (v != 0xA00) {
-                char *text = (char *)func_001BCB84((int)self, v);
+                char *text = (char *)mnuItemGetSmellName((int)self, v);
                 if (text == 0) {
                     text = *(char **)&D_002B8848;
                 }
@@ -1636,7 +1636,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
             }
             unqGetValue(D_007812C0.getUnqMan(), id, 0x12, &v);
             if (v != 0xA00) {
-                char *text = (char *)func_001BCB84((int)self, v);
+                char *text = (char *)mnuItemGetSmellName((int)self, v);
                 if (text == 0) {
                     text = *(char **)&D_002B8848;
                 }
@@ -1652,7 +1652,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
 
 extern int D_002B6D80[];
 // A sprite's colour kept in its spare one, to fade from or to it.
-extern "C" void func_001BD028(MnuItemView *self, int slot)
+extern "C" void mnuItemShowSmellBox(MnuItemView *self, int slot)
 {
     int found = 0;
 

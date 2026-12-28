@@ -116,8 +116,8 @@ extern "C" void mnuItemShow(MnuItem *, int);
 struct MnuItemView;
 extern MnuFixedVec3 D_002B6E88[];
 extern MnuFixedVec3 D_002B6EA0[];
-extern "C" void func_001BC790(MnuItemView *, int);
-extern "C" void func_001BCC08(MnuItemView *, int, int);
+extern "C" void mnuItemShowName(MnuItemView *, int);
+extern "C" void mnuItemShowSmells(MnuItemView *, int, int);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern "C" void gamSetFindTarget(GamMan *, unsigned short);
 extern "C" int mnuItemCheckFlag(MnuItemView *, int, int);
@@ -137,7 +137,7 @@ extern "C" int func_0018173C(RxMpegPlayer *);
 extern "C" int func_001814AC(RxMpegPlayer *, const char *, int, int);
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 extern "C" int mnuItemRunList(MnuItem *, const BedPad *);
-extern "C" void func_001BD028(MnuItemView *, int);
+extern "C" void mnuItemShowSmellBox(MnuItemView *, int);
 extern "C" int mnuItemRunEquip(MnuItem *, const BedPad *);
 extern "C" int mnuItemRunTarget(MnuItem *, const BedPad *);
 extern "C" int func_001B3E20(MnuItem *);
@@ -152,13 +152,13 @@ extern "C" void gamCloseSystemMessage(GamMan *);
 extern "C" int gamFindEquippedSlot(GamMan *, unsigned short);
 extern "C" int gamReload(GamMan *, int);
 struct MnuItemView;   // unk/001B64C4.h: the same menu, as the item view sees it
-extern "C" int func_001B64C4(MnuItemView *, const BedPad *);
-extern "C" int func_001BA3A0(MnuItemView *, const BedPad *);
-extern "C" int func_001BA8E4(MnuItemView *, const BedPad *);
-extern "C" int func_001BB12C(MnuItemView *, int);
-extern "C" int func_001BB4F0(MnuItemView *, const BedPad *);
-extern "C" int func_001BBCFC(MnuItemView *, const BedPad *);
-extern "C" int func_001BC370(MnuItemView *, const BedPad *);
+extern "C" int mnuItemRunDrop(MnuItemView *, const BedPad *);
+extern "C" int mnuItemRunLook(MnuItemView *, const BedPad *);
+extern "C" int mnuItemRunMakeRoom(MnuItemView *, const BedPad *);
+extern "C" int mnuItemRunExtra(MnuItemView *, int);
+extern "C" int mnuItemRunGift(MnuItemView *, const BedPad *);
+extern "C" int mnuItemRunGiftAction(MnuItemView *, const BedPad *);
+extern "C" int mnuItemRunGiftConfirm(MnuItemView *, const BedPad *);
 extern "C" void mnuItemReadLife(MnuItem *);
 struct Sub1B64_AE9F4 {
     unsigned char m_unk[0x104];
@@ -5069,33 +5069,33 @@ extern "C" int mnuItemStepState(MnuItem *arg0, const BedPad *arg1)
         }
         break;
     case 7:
-        if (func_001B64C4((MnuItemView *)arg0, arg1) == 1) {
+        if (mnuItemRunDrop((MnuItemView *)arg0, arg1) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
     case 6:
-        func_001BA3A0((MnuItemView *)arg0, arg1);
+        mnuItemRunLook((MnuItemView *)arg0, arg1);
         break;
     case 9:
-        if (func_001BA8E4((MnuItemView *)arg0, arg1) == 1) {
+        if (mnuItemRunMakeRoom((MnuItemView *)arg0, arg1) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
     case 10:
-        if (func_001BB12C((MnuItemView *)arg0, (int)arg1) == 1) {
+        if (mnuItemRunExtra((MnuItemView *)arg0, (int)arg1) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
     case 11:
-        if (func_001BB4F0((MnuItemView *)arg0, arg1) == 1) {
+        if (mnuItemRunGift((MnuItemView *)arg0, arg1) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
     case 12:
-        func_001BBCFC((MnuItemView *)arg0, arg1);
+        mnuItemRunGiftAction((MnuItemView *)arg0, arg1);
         break;
     case 13:
-        if (func_001BC370((MnuItemView *)arg0, arg1) == 1) {
+        if (mnuItemRunGiftConfirm((MnuItemView *)arg0, arg1) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
@@ -5396,8 +5396,8 @@ extern "C" int mnuItemRunList(MnuItem *arg0, const BedPad *arg1)
                     MnuRpk *rpk = &arg0->m_rpk[0];
                     itemSprFrame(rpk, 0xA, 0);
                     itemSprFrame(rpk, 0xB, 0);
-                    func_001BCC08((MnuItemView *)arg0, arg0->m_cursor[menu], 0);
-                    func_001BD028((MnuItemView *)arg0, arg0->m_cursor[menu]);
+                    mnuItemShowSmells((MnuItemView *)arg0, arg0->m_cursor[menu], 0);
+                    mnuItemShowSmellBox((MnuItemView *)arg0, arg0->m_cursor[menu]);
                 }
                 break;
             case 3:
@@ -5405,8 +5405,8 @@ extern "C" int mnuItemRunList(MnuItem *arg0, const BedPad *arg1)
                     MnuRpk *rpk = &arg0->m_rpk[0];
                     itemSprFrame(rpk, 0xA, 0);
                     itemSprFrame(rpk, 0xB, 0);
-                    func_001BCC08((MnuItemView *)arg0, 0xC, 0);
-                    func_001BD028((MnuItemView *)arg0, arg0->m_cursor[menu]);
+                    mnuItemShowSmells((MnuItemView *)arg0, 0xC, 0);
+                    mnuItemShowSmellBox((MnuItemView *)arg0, arg0->m_cursor[menu]);
                 }
                 break;
             }
@@ -5414,7 +5414,7 @@ extern "C" int mnuItemRunList(MnuItem *arg0, const BedPad *arg1)
             case 2:
                 {
                     MnuRpk *rpk = &arg0->m_rpk[0];
-                    func_001BC790((MnuItemView *)arg0, arg0->m_cursor[menu]);
+                    mnuItemShowName((MnuItemView *)arg0, arg0->m_cursor[menu]);
                     itemSprFrame(rpk, 0x49, 0);
                     itemSprFrame(rpk, 0x4B, 0);
                     sprSetTrackNo(rpk, arg0->m_cursor[menu] + 0x30, 1);
@@ -5423,7 +5423,7 @@ extern "C" int mnuItemRunList(MnuItem *arg0, const BedPad *arg1)
                 break;
             case 3:
                 {
-                    func_001BC790((MnuItemView *)arg0, 0xC);
+                    mnuItemShowName((MnuItemView *)arg0, 0xC);
                     MnuRpk *rpk = &arg0->m_rpk[0];
                     itemSprFrame(rpk, 0x49, 0);
                     itemSprFrame(rpk, 0x4B, 0);
@@ -5564,7 +5564,7 @@ extern "C" int mnuItemRunEquip(MnuItem *arg0, const BedPad *arg1)
     if (dirty != 0) {
         if (dirty & 1) {
             MnuRpk *rpk = &arg0->m_rpk[0];
-            func_001BC790((MnuItemView *)arg0, arg0->m_cursor[menu]);
+            mnuItemShowName((MnuItemView *)arg0, arg0->m_cursor[menu]);
             sprSetTrackNo(rpk, arg0->m_cursor[menu] + 0x30, 1);
             rpk->setSprVis0C(arg0->m_cursor[menu] + 0x30, 1);
             rpk->m_sprTbl[0x51].m_layer = 2;
@@ -5745,13 +5745,13 @@ extern "C" int mnuItemRunTarget(MnuItem *arg0, const BedPad *arg1)
     if (dirty != 0) {
         if (dirty & 1) {
             MnuRpk *rpk = &arg0->m_rpk[0];
-            func_001BC790((MnuItemView *)arg0, arg0->m_cursor[menu]);
+            mnuItemShowName((MnuItemView *)arg0, arg0->m_cursor[menu]);
             sprSetTrackNo(rpk, arg0->m_cursor[menu] + 0x30, 1);
             rpk->setSprVis0C(arg0->m_cursor[menu] + 0x30, 1);
             rpk->m_sprTbl[0x51].m_layer = 2;
             itemSprFrame(rpk, 0x51, 1);
             itemSprPos(rpk, 0x51, &D_002B6EA0[arg0->m_cursor[menu]]);
-            func_001BCC08((MnuItemView *)arg0, arg0->m_cursor[menu], 0);
+            mnuItemShowSmells((MnuItemView *)arg0, arg0->m_cursor[menu], 0);
         }
         if (dirty & 2) {
             MnuRpk *rpk = &arg0->m_rpk[0];

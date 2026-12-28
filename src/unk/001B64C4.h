@@ -13,7 +13,7 @@ struct MnuItemViewBase1 {
     int m_unk00;                        // +0x0000
 }; // size 0x4
 
-// The view proper, 4 bytes into MnuItemView: func_001BB12C reads m_selItems
+// The view proper, 4 bytes into MnuItemView: mnuItemRunExtra reads m_selItems
 // through this base (this + 4). Offsets are from the base: add 4 for the
 // offset in MnuItemView.
 struct MnuItemViewBase2 {
