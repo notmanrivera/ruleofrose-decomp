@@ -90,12 +90,12 @@ extern "C" int mnuBoardOpen(MnuBoard *);
 extern "C" int mnuBoardClose(MnuBoard *);
 extern "C" int mnuBoardRun(MnuBoard *, const BedPad *);
 extern "C" int mnuBoardResetCursors(MnuBoard *);
-extern "C" void func_001ADFE4(MnuMovie *);
+extern "C" void mnuMovieTerm(MnuMovie *);
 extern "C" void func_001AE024(MnuMovie *);
-extern "C" int func_001AE188(MnuMovie *);
-extern "C" int func_001AE1BC(MnuMovie *);
-extern "C" int func_001AE1E8(MnuMovie *, const BedPad *);
-extern "C" int func_001AE2D8(MnuMovie *);
+extern "C" int mnuMovieOpen(MnuMovie *);
+extern "C" int mnuMovieClose(MnuMovie *);
+extern "C" int mnuMovieRun(MnuMovie *, const BedPad *);
+extern "C" int mnuMovieResetCursors(MnuMovie *);
 extern "C" void func_001AE574(MnuNow *);
 extern "C" void func_001AE5BC(MnuNow *);
 extern "C" int func_001AE640(MnuNow *);
@@ -3223,20 +3223,20 @@ extern "C" int mnuBoardWaitPad(MnuBoard *arg0, const BedPad *arg1)
 
 
 
-extern "C" void func_001ADF04(MnuMovie *arg0)
+extern "C" void mnuMovieClear(MnuMovie *arg0)
 {
     mnuRpkClear((MnuRpk *)&arg0->m_rpk);
     arg0->m_open = 0;
-    func_001AE2D8((MnuMovie *)arg0);
+    mnuMovieResetCursors((MnuMovie *)arg0);
     arg0->m_active = 0;
 }
 
 
-extern "C" void func_001ADF3C(MnuMovie *arg0, int arg1)
+extern "C" void mnuMovieDtor(MnuMovie *arg0, int arg1)
 {
-    func_001AE1BC((MnuMovie *)arg0);
+    mnuMovieClose((MnuMovie *)arg0);
     if (arg0->m_active == 1) {
-        func_001ADFE4((MnuMovie *)arg0);
+        mnuMovieTerm((MnuMovie *)arg0);
     }
     func_0018BC18((MnuRpk *)&arg0->m_rpk, 2);
     if (arg1 & 1) {
@@ -3244,24 +3244,24 @@ extern "C" void func_001ADF3C(MnuMovie *arg0, int arg1)
     }
 }
 
-extern "C" void func_001ADFB0(MnuMovie *arg0)
+extern "C" void mnuMovieInit(MnuMovie *arg0)
 {
-    func_001AE188((MnuMovie *)arg0);
+    mnuMovieOpen((MnuMovie *)arg0);
     func_001AE024((MnuMovie *)arg0);
     arg0->m_active = 1;
 }
 
 
-extern "C" void func_001ADFE4(MnuMovie *arg0)
+extern "C" void mnuMovieTerm(MnuMovie *arg0)
 {
     if (arg0->m_active != 0) {
-        func_001AE1BC((MnuMovie *)arg0);
+        mnuMovieClose((MnuMovie *)arg0);
         arg0->m_active = 0;
     }
 }
 
 
-extern "C" int func_001AE01C(MnuMovie *arg0)
+extern "C" int mnuMovieIsActive(MnuMovie *arg0)
 {
     return arg0->m_active;
 }
@@ -3270,13 +3270,13 @@ extern "C" int func_001AE01C(MnuMovie *arg0)
 extern "C" void func_001AE024(MnuMovie *) {
 }
 
-extern "C" int func_001AE02C(MnuMovie * arg0, const BedPad * arg1)
+extern "C" int mnuMovieStep(MnuMovie * arg0, const BedPad * arg1)
 {
-    return func_001AE1E8((MnuMovie *)arg0, (const BedPad *)arg1);
+    return mnuMovieRun((MnuMovie *)arg0, (const BedPad *)arg1);
 }
 
 
-extern "C" void func_001AE040(MnuMovie *arg0, int arg1)
+extern "C" void mnuMovieDraw(MnuMovie *arg0, int arg1)
 {
     unsigned long long *t0;
     unsigned long long t1;
@@ -3301,7 +3301,7 @@ extern "C" void func_001AE040(MnuMovie *arg0, int arg1)
     }
 }
 
-extern "C" int func_001AE188(MnuMovie *arg0)
+extern "C" int mnuMovieOpen(MnuMovie *arg0)
 {
     if (arg0->m_open == 1) {
         return -1;
@@ -3314,7 +3314,7 @@ extern "C" int func_001AE188(MnuMovie *arg0)
     return 0;
 }
 
-extern "C" int func_001AE1BC(MnuMovie *arg0)
+extern "C" int mnuMovieClose(MnuMovie *arg0)
 {
     if (arg0->m_open == 0) {
         return -1;
@@ -3340,10 +3340,10 @@ extern const char D_002FAC50[8] ALIGNED(16) = "";
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FAC58);
 
-extern "C" void func_001AE318(MnuMovie *);
+extern "C" void mnuMovieInitSys(MnuMovie *);
 extern "C" int func_001AE328(MnuMovie *, const BedPad *);
-extern "C" int func_001AE330(MnuMovie *, const BedPad *);
-extern "C" int func_001AE1E8(MnuMovie *arg0, const BedPad *arg1)
+extern "C" int mnuMoviePlay(MnuMovie *, const BedPad *);
+extern "C" int mnuMovieRun(MnuMovie *arg0, const BedPad *arg1)
 {
     int ret = 0;
 
@@ -3357,12 +3357,12 @@ extern "C" int func_001AE1E8(MnuMovie *arg0, const BedPad *arg1)
         arg0->m_step0 = 2;
     case 2:
         arg0->m_step0 = 3;
-        func_001AE318(arg0);
+        mnuMovieInitSys(arg0);
     case 3:
         arg0->m_step0 = 4;
     case 4:
         if (arg0->m_mode == 0) {
-            int r = func_001AE330(arg0, arg1);
+            int r = mnuMoviePlay(arg0, arg1);
             if (r != 0) {
                 if (r == 1) {
                     arg0->m_step0 = 6;
@@ -3384,7 +3384,7 @@ extern "C" int func_001AE1E8(MnuMovie *arg0, const BedPad *arg1)
     return ret;
 }
 
-extern "C" int func_001AE2D8(MnuMovie *arg0)
+extern "C" int mnuMovieResetCursors(MnuMovie *arg0)
 {
     for (int i = 0; i < 7; i++) {
         arg0->m_cursor[i] = 0;
@@ -3395,7 +3395,7 @@ extern "C" int func_001AE2D8(MnuMovie *arg0)
     return 0;
 }
 
-extern "C" void func_001AE318(MnuMovie *arg0)
+extern "C" void mnuMovieInitSys(MnuMovie *arg0)
 {
     arg0->m_sys = (int)MagSystem::m_current_system;
 }
@@ -3406,7 +3406,7 @@ extern "C" int func_001AE328(MnuMovie *, const BedPad *)
 }
 
 
-extern "C" int func_001AE330(MnuMovie *arg0, const BedPad *arg1)
+extern "C" int mnuMoviePlay(MnuMovie *arg0, const BedPad *arg1)
 {
     int ret = 0;
 

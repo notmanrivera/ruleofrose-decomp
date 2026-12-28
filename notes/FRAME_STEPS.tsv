@@ -531,7 +531,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 5	src/unk/001A6830.cpp	mnuTitleRunLevel	m_unk4DB8	timer	Wait of 16 steps for a fade	steps	double limit: 16 -> 32	sure	++self->m_unk4DB8 >= 16
 5	src/unk/001A6830.cpp	mnuTitleRunCard	m_v_rate	sync	A film played from a menu: rate 1 and back	vsyncs	halve step: the way back, 2 -> 1	sure	int rate = 2
 5	src/unk/001A6830.cpp	mnuTitleRunMovies	titleRate	sync	Film chosen from a list of the title: rate 1 and back	vsyncs	halve step: the way back, 2 -> 1	sure	titleRate(2)
-5	src/unk/001A6830.cpp	func_001AE330	m_v_rate	sync	Film gallery: rate 1 and back	vsyncs	halve step: the way back, 2 -> 1	sure	int v = 2
+5	src/unk/001A6830.cpp	mnuMoviePlay	m_v_rate	sync	Film gallery: rate 1 and back	vsyncs	halve step: the way back, 2 -> 1	sure	int v = 2
 5	src/unk/001A6830.cpp	mnuOptRunMain	m_config	pad	Option bars move one place each repeat of the pad	repeats	nothing: follows BedPad's repeat	likely	self->m_config[7]++
 5	src/unk/001A6830.cpp	func_001B113C	m_shown	step	Bars of health and so on in the item menu run by 1 point per step to their new value	points per step	every second step	sure	arg0->m_shown[i]++
 5	src/unk/001A6830.cpp	func_001B113C	m_unk2464	timer	Item menu: opens over 60 steps (any key skips it), and its first help text comes on step 150	steps	double limit: 0x3B, 0x3C, 0x96 and 0x4650; or count every second step, but then the two tests for an exact number hold twice	sure	arg0->m_unk2464 == 0x96 && arg0->m_unk2494 == 0

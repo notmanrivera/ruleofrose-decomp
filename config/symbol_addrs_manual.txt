@@ -3326,3 +3326,17 @@ mnuBoardInitSprites = 0x001ADC0C; // type:func
 mnuBoardStepSprites = 0x001ADC6C; // type:func
 mnuBoardWaitFlag = 0x001ADCD8; // type:func
 mnuBoardWaitPad = 0x001ADDD0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): MnuMovie: a movie over the menus.
+mnuMovieClear = 0x001ADF04; // type:func
+mnuMovieDtor = 0x001ADF3C; // type:func
+mnuMovieInit = 0x001ADFB0; // type:func
+mnuMovieTerm = 0x001ADFE4; // type:func
+mnuMovieIsActive = 0x001AE01C; // type:func
+mnuMovieStep = 0x001AE02C; // type:func
+mnuMovieDraw = 0x001AE040; // type:func
+mnuMovieOpen = 0x001AE188; // type:func
+mnuMovieClose = 0x001AE1BC; // type:func
+mnuMovieRun = 0x001AE1E8; // type:func
+mnuMovieResetCursors = 0x001AE2D8; // type:func
+mnuMovieInitSys = 0x001AE318; // type:func
+mnuMoviePlay = 0x001AE330; // type:func
