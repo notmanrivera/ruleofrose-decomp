@@ -554,7 +554,7 @@ extern "C" void func_001C19C4(GamMan *arg0, int *arg1)
         var_a5++;
     }
     if ((int)var_a2 & 0xF) {
-        var_a2 = (int *)((int)var_a2 / 0x10 * 0x10 + 0x10);
+        var_a2 = (int *)((ADDRESS_INT)var_a2 / 0x10 * 0x10 + 0x10);
     }
     temp_a3 = (int)var_a2;
     var_a2 = temp_t0;
@@ -723,7 +723,7 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
         char path[0x40];
         snprintf(path, sizeof(path), "data/SEQ/W%03d/W000.WRD", chapter);
         char storage[0x1840];
-        int i = 0x40 - reinterpret_cast<int>(storage) % 0x40;
+        int i = 0x40 - reinterpret_cast<ADDRESS_INT>(storage) % 0x40;
         request.init();
         request.m_name = path;
         request.m_unk08 = 1;
@@ -1326,7 +1326,7 @@ extern "C" void gamLoadArea(GamMan *self)
     GamElem1F880 elem;
     snprintf(path, sizeof(path), "data/%s/W%03d/A%03d/A%03d.ARA", (const char *)seqGetDir(), self->m_chapter, self->m_mapNo, self->m_mapNo);
     char storage[0x1840];
-    int cnt = 0x40 - reinterpret_cast<int>(storage) % 0x40;
+    int cnt = 0x40 - reinterpret_cast<ADDRESS_INT>(storage) % 0x40;
     request.init();
     request.m_name = path;
     request.m_unk08 = 1;
@@ -3601,7 +3601,7 @@ extern "C" void gamLoadMap(GamMan *arg0, const char *arg1, int arg2, int arg3)
         req.init();
         req.m_unk08 = 1;
         req.m_name = "data/bg/mapunit.bin";
-        req.m_buf = (void *)(((int)work / 64 + 1) * 64);
+        req.m_buf = (void *)(((ADDRESS_INT)work / 64 + 1) * 64);
         req.m_size = 0x1800;
         reader.beginRead(&req, 0);
         BedPfh pfh(req.m_buf);

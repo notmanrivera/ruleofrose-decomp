@@ -438,7 +438,7 @@ int MagCharaLoader::readCharaList()
     memset(tmp, 0, sizeof(tmp));
     m_req.m_unk08 = 1;
     m_req.m_name = "data/ch/CHARA.RPK";
-    m_req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
+    m_req.m_buf = (void *)((ADDRESS_INT)tmp / 0x40 * 0x40 + 0x40);
     m_req.m_size = 0x800;
     m_reader.beginRead(req, 0);
     BedPfh pfh(m_req.m_buf);
@@ -738,7 +738,7 @@ int MagMapLoader::readMapList()
     m_req.m_unk08 = 1;
     m_req.m_name = "data/bg/mapunit.bin";
     m_req.m_size = 0x2000;
-    m_req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
+    m_req.m_buf = (void *)((ADDRESS_INT)tmp / 0x40 * 0x40 + 0x40);
     m_reader.beginRead(req, 0);
     BedPfh pfh(m_req.m_buf);
     list->createNames(pfh.getNumFile(), pfh.m_name, pfh.m_file_offset, pfh.m_file_size, 0);

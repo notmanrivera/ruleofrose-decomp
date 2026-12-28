@@ -151,7 +151,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     req.init();
     req.m_unk08 = 1;
     req.m_name = theFileName;
-    req.m_buf = (void *)(((int)work / 64 + 1) * 64);
+    req.m_buf = (void *)(((ADDRESS_INT)work / 64 + 1) * 64);
     req.m_size = 0x800;
     reader.beginRead(&req, 0);
     BedPfh pfh1(req.m_buf);

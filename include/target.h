@@ -115,4 +115,15 @@ extern "C" void __builtin_delete(void *);
 #define UNUSED __attribute__((unused))
 #define ALIGNED(n) __attribute__((aligned(n)))
 
+// An address as a number to be divided or rounded. On the PS2 (and in today's
+// PC builds) they are all below 0x80000000 and the sign does not matter; with
+// ROR_GUEST_MOVED (-DROR_GUEST_AT, port/CMakeLists.txt) they may not be, and
+// `int` would round the other way. A macro: the PS2's compiler sees `int`.
+#ifdef ROR_GUEST_MOVED
+#define ADDRESS_INT unsigned int
+extern "C" char ror_guest_ram[];    // where the PS2's 0x00100000 lies
+#else
+#define ADDRESS_INT int
+#endif
+
 #endif

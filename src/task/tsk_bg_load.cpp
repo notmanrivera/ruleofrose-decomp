@@ -172,7 +172,7 @@ void TskBGLoadArea::vfunc_07(const char *theName, int arg2, int arg3)
     func_0021838C(m_fileName, theName, 0x100);
     m_step = 0;
     m_outBuf = (void **)arg2;
-    func_001FCE40(this, m_fileName, &m_buf[0x40 - ((int)m_buf % 0x40)], 0x800, 0, 1);
+    func_001FCE40(this, m_fileName, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
 
@@ -238,7 +238,7 @@ void TskBGLoadMap::vfunc_07(int arg1, void **arg2)
 {
     m_outBuf = arg2;
     m_step = 0;
-    func_001FCE40(this, D_002D8FF4, &m_buf[0x40 - ((int)m_buf % 0x40)], 0x800, 0, 1);
+    func_001FCE40(this, D_002D8FF4, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
 

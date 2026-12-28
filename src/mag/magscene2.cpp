@@ -183,7 +183,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
     char tmp[0x840];
     FileReader reader;
     memset(tmp, 0, sizeof(tmp));
-    int i = 0x40 - (int)tmp % 0x40;
+    int i = 0x40 - (ADDRESS_INT)tmp % 0x40;
 
     if (fileExists("data/options.txt") != 0) {
         FileReadReq req;
@@ -484,7 +484,7 @@ extern "C" int sceneLoadMapByNo(MagScene *self, I3dDraw *theDraw, int theNo)
     req.init();
     req.m_unk08 = 1;
     req.m_name = "data/bg/mapunit.bin";
-    req.m_buf = (void *)((int)buf / 64 * 64 + 0x40);
+    req.m_buf = (void *)((ADDRESS_INT)buf / 64 * 64 + 0x40);
     req.m_size = SIZE_HEADER;
     reader.beginRead(&req, 0);
     BedPfh pfh1(req.m_buf);
@@ -755,7 +755,7 @@ extern "C" int loadActorMotion__8MagSceneiii(MagScene *self, int theA, int theB,
     FileReadReq req;
     req.init();
     req.m_name = (const char *)theC;
-    req.m_buf = (void *)((int)buf / 64 * 64 + 0x40);
+    req.m_buf = (void *)((ADDRESS_INT)buf / 64 * 64 + 0x40);
     req.m_size = 0x800;
     req.m_unk08 = 1;
     reader.beginRead(&req, 0);
@@ -785,7 +785,7 @@ extern "C" int sceneLoadTexFromPack(MagScene *self, const char *thePack, const c
     FileReadReq req;
     req.init();
     req.m_name = thePack;
-    req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
+    req.m_buf = (void *)((ADDRESS_INT)tmp / 0x40 * 0x40 + 0x40);
     req.m_size = 0x800;
     reader.beginRead(&req, 0);
     BedPfh pfh_head(req.m_buf);
