@@ -193,8 +193,6 @@ Later the same day, with the registers, VU0's memories and the scratchpad in arr
 and the program at 0x81000000, 70 of 70; a second saved game 61 of 61; the films of the start 60 of 60.
 
 **The pixels that ARM changes are the PC's doing.** The PC's game code uses the x87, which rounds
-`a * b + c * d` once; the PS2 and ARM round each step. A PC build with
-`-DROR_GAME_OPT="-msse2;-mfpmath=sse"` gives ARM's pictures exactly (64 of 64 compared), and differs from
-today's PC in the same ones. That build needs one thing more before anyone can use it: the
-library copies 16 bytes at places that are not multiples of 16 (`func_002372F0`), which SSE's `movaps`
-refuses. The trial changed those instructions in the finished program.
+`a * b + c * d` once; ARM rounds each step. A PC build with `-DROR_GAME_SSE=ON` gives ARM's pictures exactly
+(70 of 70), and differs from today's PC in 19 of them, at the same speed. The PS2 also rounds each step, but
+towards zero and not to the nearest: whether this build is nearer to a PS2 than today's is not measured yet.
