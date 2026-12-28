@@ -690,7 +690,7 @@ D_002EDFA0 = 0x002EDFA0; // type:u8 size:0x10
 // Resident Evil 4 review donor (2026-11-30): CRI's sfaoap_OutputServer lands on a
 // 12-instruction function of task/tsk_scene (called by ScenePlay::exec): a
 // coincidence of a tiny body in the game's own code, not its name.
-func_001F76B0 = 0x001F76B0; // type:func size:0x30
+sceneSingleExec = 0x001F76B0; // type:func size:0x30
 
 // coddog near twins (tools/coddog_donors.py, 2026-12-07), checked instruction by
 // instruction with only relocated fields masked: Arc the Lad: End of Darkness's
@@ -1707,12 +1707,12 @@ printFreeMem__Fv = 0x001FBBD0; // type:func
 __14DisplayMessage = 0x001F6C64; // type:func
 // reset__14DisplayMessage: the ctor's three fields again, then closes the message (GamMan gamCloseMessage)
 reset__14DisplayMessage = 0x001F6CEC; // type:func
-// addLine__14DisplayMessagePc: m_unk00[m_unk80++] = str; func_001F6D8C adds each "strings" chunk
+// addLine__14DisplayMessagePc: m_unk00[m_unk80++] = str; displayLoadMessages adds each "strings" chunk
 addLine__14DisplayMessagePc = 0x001F6D20; // type:func
 // clearLines__14DisplayMessage: m_unk80 = 0
 clearLines__14DisplayMessage = 0x001F6D84; // type:func
 // unk/SeManager.cpp, SeManager (vtable stored by the constructor itself).
-// __9SeManager: m_count = 0, stores _vt$9SeManager; ScenePlay's ctor (func_001F7D54) calls it on its m_seManager
+// __9SeManager: m_count = 0, stores _vt$9SeManager; ScenePlay's ctor (scenePlayCtor) calls it on its m_seManager
 __9SeManager = 0x001F6EDC; // type:func
 // unk/DisplayMessage.cpp, free function.
 // vecMoveByYaw__FPfff: pos[0] += sinf(a) * d; pos[2] += cosf(a) * d (y kept)
@@ -4858,3 +4858,23 @@ chunkGetData = 0x001FCDB8; // type:func
 chunkGetInt = 0x001FCDD4; // type:func
 chunkGetSize = 0x001FCDF4; // type:func
 bgLoadCtor = 0x001FCE40; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): ScenePlay: scenes with their motions, sounds and camera.
+voicePlay = 0x001F7570; // type:func
+voicePlayAtActor = 0x001F7444; // type:func
+sceneSingleInit = 0x001F764C; // type:func
+scenePlayCtor = 0x001F7D54; // type:func
+scenePlayAddActor = 0x001F7F68; // type:func
+scenePlaySetLength = 0x001F8028; // type:func
+scenePlayLoadCamera = 0x001F8034; // type:func
+scenePlayLoadFocus = 0x001F81A8; // type:func
+scenePlaySetName = 0x001F836C; // type:func
+scenePlayPackName = 0x001F839C; // type:func
+scenePlayStart = 0x001F83F4; // type:func
+scenePlayStartCamera = 0x001F8CEC; // type:func
+sePlayAtActor = 0x001F6F4C; // type:func
+sePlay = 0x001F70C8; // type:func
+seStopAll = 0x001F723C; // type:func
+seStop = 0x001F728C; // type:func
+seStopOf = 0x001F7338; // type:func
+displayLoadMessages = 0x001F6D8C; // type:func
+displayShowMessage = 0x001F6DFC; // type:func

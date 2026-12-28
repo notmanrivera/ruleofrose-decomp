@@ -53,7 +53,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/SeManager", D_002FE7A0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/SeManager", D_002FE7B0);
 
-extern "C" void func_001F6D8C(DisplayMessage *self, void *arg1)
+extern "C" void displayLoadMessages(DisplayMessage *self, void *arg1)
 {
     BgIter iter;
     chunkOpen(&iter, arg1);
@@ -66,7 +66,7 @@ extern "C" void func_001F6D8C(DisplayMessage *self, void *arg1)
     chunkDtor(&iter, 2);
 }
 
-extern "C" void func_001F6DFC(DisplayMessage *self, int idx, int timer)
+extern "C" void displayShowMessage(DisplayMessage *self, int idx, int timer)
 {
     if (idx < -1) {
         idx = -1;
@@ -103,5 +103,5 @@ SeManager::~SeManager()
 {
     SeManager *self = this;
     self->m_vtable = &_vt$9SeManager;
-    func_001F723C(self);
+    seStopAll(self);
 }

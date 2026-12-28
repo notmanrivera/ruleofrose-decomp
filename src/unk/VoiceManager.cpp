@@ -4,7 +4,7 @@
 #include "unk/SeManager.h"
 #include "unk/VoiceManager.h"
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
-extern "C" void func_001F728C(SeManager *self, int theIdx);
+extern "C" void seStop(SeManager *self, int theIdx);
 extern int _vt$12VoiceManager;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
@@ -23,7 +23,7 @@ static inline int getNodeIndexByName_F6F4C(DogActor *actor, const char *p)
     return func_0022B3D8(actor->m_i3r_root, p);
 }
 
-extern "C" void func_001F6F4C(SeManager *self, int arg1, int arg2, int arg3)
+extern "C" void sePlayAtActor(SeManager *self, int arg1, int arg2, int arg3)
 {
     register int one PS2_REG("$9") = 1;
     float mat[4][4];
@@ -48,7 +48,7 @@ extern "C" void func_001F6F4C(SeManager *self, int arg1, int arg2, int arg3)
     self->m_count++;
 }
 
-extern "C" void func_001F70C8(SeManager *self, int arg1, int arg2, int arg3, int arg4)
+extern "C" void sePlay(SeManager *self, int arg1, int arg2, int arg3, int arg4)
 {
     int left;
     int right;
@@ -67,21 +67,21 @@ extern "C" void seManagerTick(SeManager *self)
     for (int i = 0; i < self->m_count; i++) {
         if (self->m_entries[i].m_timer != 0) {
             if (--self->m_entries[i].m_timer == 0) {
-                func_001F728C(self, i--);
+                seStop(self, i--);
             }
         }
     }
 }
 
-extern "C" void func_001F723C(SeManager *self)
+extern "C" void seStopAll(SeManager *self)
 {
     int n = self->m_count;
     for (int i = 0; i < n; i++) {
-        func_001F728C(self, 0);
+        seStop(self, 0);
     }
 }
 
-extern "C" void func_001F728C(SeManager *self, int idx)
+extern "C" void seStop(SeManager *self, int idx)
 {
     if (idx < self->m_count) {
         gamSndSeMessage((GamSndMan *)(getGamSnd(&D_007812C0)), self->m_entries[idx].m_id, 1, 0);
@@ -92,12 +92,12 @@ extern "C" void func_001F728C(SeManager *self, int idx)
     }
 }
 
-extern "C" void func_001F7338(SeManager *self, int arg1, int arg2)
+extern "C" void seStopOf(SeManager *self, int arg1, int arg2)
 {
     for (int i = 0; i < self->m_count; i++) {
         if (self->m_entries[self->m_count].m_unk04 == arg2 &&
             self->m_entries[self->m_count].m_id == arg1) {
-            func_001F728C(self, i--);
+            seStop(self, i--);
         }
     }
 }
@@ -131,7 +131,7 @@ static inline int getNodeIndexByName_S(DogActor *actor, const char *p)
     return func_0022B3D8(actor->m_i3r_root, p);
 }
 
-extern "C" void func_001F7444(VoiceManager *self, int arg1, int arg2, int arg3)
+extern "C" void voicePlayAtActor(VoiceManager *self, int arg1, int arg2, int arg3)
 {
     register int one PS2_REG("$8") = 1;
     self->m_actorId = arg2;

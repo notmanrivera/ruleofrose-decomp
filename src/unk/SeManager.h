@@ -34,12 +34,12 @@ int chunkFind(BgIter *, const char *);
 char *chunkGetData(BgIter *);
 
 void displayMessageTick(DisplayMessage *);
-void func_001F6D8C(DisplayMessage *, void *);
-void func_001F6DFC(DisplayMessage *, int, int);
+void displayLoadMessages(DisplayMessage *, void *);
+void displayShowMessage(DisplayMessage *, int, int);
 // SeManager's constructor; it stores its vtable itself, so it stays a function
 // under the constructor's mangled name for now.
 void __9SeManager(SeManager *);
-void func_001F723C(SeManager *);   // stops every sound effect
+void seStopAll(SeManager *);   // stops every sound effect
 void seManagerTick(SeManager *);   // counts the effects' timers down, stopping those at 0
 
 }

@@ -978,8 +978,8 @@ extern "C" int gamStoreItem(GamMan *, unsigned short, int);
 extern "C" void gamFindGunItem(GamMan *, unsigned short, int);
 extern "C" int gamCountItem(GamMan *, unsigned short, int);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
-extern "C" int func_001F83F4(const char *, int *, int);
-extern "C" void func_001F8CEC(const char *);
+extern "C" int scenePlayStart(const char *, int *, int);
+extern "C" void scenePlayStartCamera(const char *);
 extern "C" void gamPlaceDogByPc(GamMan *);
 extern "C" void sceneOpenKeyHole(MagScene *, const char *);
 extern "C" void sceneSetKeyHoleZoom(MagScene *, float, int);
@@ -1184,12 +1184,12 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         gamEquipItem(&D_007812C0, D_007812C0.getPcEquipItem());
         break;
     case 70:
-        return func_001F83F4((const char *)theArg1, (int *)theArg2, 1);
+        return scenePlayStart((const char *)theArg1, (int *)theArg2, 1);
     case 71:
-        func_001F83F4((const char *)theArg1, (int *)theArg2, 0);
+        scenePlayStart((const char *)theArg1, (int *)theArg2, 0);
         break;
     case 72:
-        func_001F8CEC((const char *)theArg1);
+        scenePlayStartCamera((const char *)theArg1);
         break;
     case 80:
         gamQuery(&D_007812C0, theArg1, (void *)theArg2);
