@@ -642,3 +642,57 @@ static void testCenter(unsigned int test)
         }
     func_00225FD8(&buffer, out);
 }
+
+static void singleKeyOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    writes.add(i3dAddress(args[0]), 3 * sizeof(I3dVector));
+}
+
+static unsigned int singleKey(const unsigned int *args)
+{
+    I3dVector *out = (I3dVector *)i3dAddress(args[0]);
+    const unsigned short *key = (const unsigned short *)i3dAddress(args[1]);
+    const QuantizedRoot &root = *(const QuantizedRoot *)i3dAddress(args[2]);
+    unsigned int flags = root.root.m_unk10;
+    decodeKey(out[0], root, key[2], flags & 8, root.translationScale, root.translationBase);
+    decodeKey(out[1], root, key[3], flags & 1, 0, 0);
+    if (flags & 2) {
+        for (int lane = 0; lane < 4; ++lane)
+            out[2][lane] = 1.0f;
+    } else {
+        decodeKey(out[2], root, key[4], flags & 16, root.scaleScale, root.scaleBase);
+    }
+    return 0;
+}
+
+static void testSingle(unsigned int test);
+static const I3dWideKernel single2F8D0(0x0022F8D0, singleKey, singleKeyOutputs, testSingle);
+
+void func_0022F8D0(I3dVector (*out)[3], const unsigned short *key, const I3mRoot *root)
+{
+    unsigned int args[8] = {(unsigned int)out, (unsigned int)key, (unsigned int)root, 0, 0, 0, 0, 0};
+    single2F8D0.run(args);
+}
+
+static void testSingle(unsigned int test)
+{
+    QuantizedRoot root = {};
+    I3dVector table[4], out[3] = {};
+    PackedVector packed[4];
+    unsigned short key[5] = {0, 0, 1, 2, 3};
+    root.root.m_unk10 = test & 31;
+    root.root.m_unk20 = (unsigned int)table;
+    root.root.m_unk28 = (unsigned int)packed;
+    unsigned int seed = test + 1;
+    for (int i = 0; i < 4; ++i)
+        for (int lane = 0; lane < 4; ++lane) {
+            seed = seed * 1664525u + 1013904223u;
+            packed[i].lanes[lane] = (short)seed;
+            table[i][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+        }
+    memcpy(root.translationScale, table[0], sizeof(I3dVector));
+    memcpy(root.translationBase, table[1], sizeof(I3dVector));
+    memcpy(root.scaleScale, table[2], sizeof(I3dVector));
+    memcpy(root.scaleBase, table[3], sizeof(I3dVector));
+    func_0022F8D0(&out, key, &root.root);
+}
