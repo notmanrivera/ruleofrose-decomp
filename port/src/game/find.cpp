@@ -15,6 +15,7 @@
 extern "C" int func_001034B8();             // the room they are in
 extern "C" void func_0012A56C(MagLifeBwnCtrl *self, int theMode, int theData, int theForce);
 extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
+extern "C" int scePrintf(const char *format, ...);
 extern "C" float tanf(float);
 extern "C" float fabsf(float);
 extern "C" int func_0017E0A8(SctLayer *theLayer, const float *theFrom, const float *theTo, float theWidth);
@@ -217,6 +218,8 @@ void ror_enhance_find(MagScene *scene)
     MagLifeBwnCtrl *brown = (MagLifeBwnCtrl *)&scene->m_bwn_ctrl;
     if (brown->m_no == BROWN_FIND_END && was == BROWN_FIND)
         ror_feat(ROR_FEAT_TRAIL, 0);
+    if (g_enhance.dev != 0.0f && brown->m_no != was && was == BROWN_FIND)
+        scePrintf("find: room %d, %s", D_007812C0.m_mapNo, brown->m_no == BROWN_FIND_END ? "Brown has it" : "no more");
     was = brown->m_no;
     if (g_enhance.find == 0.0f || brown->m_bwn == 0 || brown->m_bwn->getActor() == 0 || scene->m_pc.m_actor == 0) {
         s_finding = false;

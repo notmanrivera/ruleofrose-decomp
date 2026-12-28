@@ -81,7 +81,7 @@ static const char kUsage[] =
     "  --gs-trace N:FILE   list what the GS draws in the frame that ends at vsync N\n"
     "  --wav FILE          write the sound as a WAV file, also with --headless\n"
     "  --fast              do not hold the game to 60 vsyncs a second\n"
-    "  --do N:WHAT[=V],..  for tests, at vsync N: room, thing, foes, hurt, health, step or chapter\n"
+    "  --do N:WHAT[=V],..  for tests, at vsync N: room, thing, foes, hurt, health, step, chapter or smell\n"
     "  --press N:BUTTON,.. press buttons by themselves, each at vsync N for 6 vsyncs:\n"
     "                      up down left right start select cross circle square\n"
     "                      triangle l1 l2 r1 r2 (for tests). N-M:BUTTON holds it from N\n"
@@ -231,7 +231,7 @@ static void parse_args(int argc, char **argv)
         } else if (a == "--fast") {
             g_opt.fast = true;
         } else if (a == "--do") {
-            static const char *const kinds[ROR_DEV_KINDS] = {"room", "thing", "foes", "hurt", "health", "step", "chapter"};
+            static const char *const kinds[ROR_DEV_KINDS] = {"room", "thing", "foes", "hurt", "health", "step", "chapter", "smell"};
             for (const char *s = value("--do"); *s;) {
                 char what[12] = "";
                 long at;

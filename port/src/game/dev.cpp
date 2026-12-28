@@ -12,14 +12,18 @@
 #include "game/gamtrg.h"
 #include "unk/0020ED9C.h"
 #include "unk/WrdSrv.h"
+#include "utl/utlfind.h"
 #include "sdk/stdio.h"
 
 extern "C" void func_001CD044(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" int func_001C7E40(GamMan *self, int uid, int num);
 extern "C" void func_001C3D38(GamMan *self);
+extern "C" void func_001C9784(GamMan *self, unsigned short theA);
 extern "C" int func_001C9920(GamMan *self, int id, int what, void *a, void *b);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
+extern "C" ObjStat *func_00102D54(int uid);
+extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
 extern "C" const char *func_0020E400();
 
 enum { THINGS = 0xA00, CHANGING = 2, SAME_PLACE = (int)0xCCCCCCCD, SEARCH = 512 };
@@ -100,6 +104,31 @@ const char *ror_dev_name(int kind, int which)
 extern BedMemory D_006E9800;     // the global heap
 extern "C" int scePrintf(const char *format, ...);
 
+// The log says what each thing makes Brown look for that is in this chapter now,
+// in which room, and through how many he would go from here.
+static void tellSmells()
+{
+    for (int uid = THINGS + 1; uid < THINGS + SEARCH; uid++) {
+        if (thingName(uid) == 0)
+            continue;
+        UtlFind find;
+        utlFindClear(&find);
+        utlFindSet(&find, uid, 0);
+        for (int i = 0; i < find.m_num; i++) {
+            ObjStat *thing = find.m_uid[i] > THINGS ? func_00102D54(find.m_uid[i]) : 0;
+            if (thing == 0)
+                continue;
+            WrdRoomPath way;
+            const int there = utlFindGetArea(thing);
+            const WrdRoom *room = there < 0 ? 0 : func_0017EA44(&D_00298EE0, there);
+            const int rooms = room == 0 ? -1 : there == D_007812C0.m_mapNo ? 1 : func_0017EC1C(&D_00298EE0, D_007812C0.m_mapNo, there, &way) ? way.m_count : 0;
+            scePrintf("smell: %s", thingName(uid));
+            scePrintf("smell:   -> %s in %d", thingName(find.m_uid[i]) ? thingName(find.m_uid[i]) : "?", there);
+            scePrintf("smell:   %s, %d rooms", room && room->m_name ? room->m_name : "nowhere", rooms);
+        }
+    }
+}
+
 int ror_dev_step()
 {
     return D_007B205C->m_unk9C;
@@ -137,6 +166,14 @@ void ror_enhance_dev(EmyManager *foes)
         case ROR_DEV_THING:
             if (thingName(value) != 0)
                 func_001C7E40(&D_007812C0, value, 1);
+            break;
+        case ROR_DEV_SMELL:                     // she has it, and it is what Brown is to smell; 0: only tells
+            if (value == 0)
+                tellSmells();
+            if (thingName(value) != 0) {
+                func_001C7E40(&D_007812C0, value, 1);
+                func_001C9784(&D_007812C0, (unsigned short)value);
+            }
             break;
         case ROR_DEV_FOES:
             for (int i = 0; i < 0x40; i++)
