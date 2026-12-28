@@ -163,3 +163,19 @@ port/tools/vita_where.py build/port-vita/rorpc NAME@1+0x1ABCD
 ```
 
 It was read, not tried: there is no dump yet (G).
+
+## The drawing test
+
+Another package, **`rorcard.vpk`**, asks one thing: does the console's graphics chip draw as we think it does? It needs no disc and holds
+nothing of the game.
+
+1. Install it like the other one. Its bubble is **Rule of Rose (port): drawing test**.
+2. Open it and wait. Coloured triangles, then a room of bricks, appear one after the other for a minute or two **(G)**. It closes by itself.
+3. Copy from the Vita to the computer: `ux0:data/ruleofrose/card.txt` and the folder `ux0:data/ruleofrose/card`. The first is a table of
+   numbers and is what matters; the folder has the pictures behind them. Send both.
+
+If the screen stays still for more than five minutes, or the console says that an error happened: that is an answer too. Say which picture was
+on the screen, and send `card.txt` as it is, for it is written line by line. If the console does not answer, hold its power button until it turns off.
+
+**If the last line of `card.txt` says "all: right"**, the game itself can try the chip: put `--improve card` in `options.txt`, or
+"Lighter drawing" in the options, and start it again.

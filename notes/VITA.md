@@ -173,7 +173,7 @@ Nothing was run on a Vita; in Vita3K the package plays the films of the start.
 | `host/launcher.cpp` | not used: no window to choose a file, no second process (`SDL_CreateProcess`), no `/proc/self/exe` |
 | `host/start.cpp` | done, in its place (`--folder`, port/README.md): everything is in `ux0:data/ruleofrose`, the disc is the `.iso` that lies there, and what goes wrong is told on a plain screen, drawn by SDL's software renderer straight into the display's memory (`sceDisplaySetFrameBuf`), and in `messages.txt` |
 | `host/keep.cpp` | the quick save is a copy of the process (`fork`): off, as on Windows |
-| `host/gsgl.cpp` | done, nothing changed: SDL has no OpenGL there (its two ways to it, PVR and PIB, are off unless asked for when it is built, and need libraries that vitasdk does not bring), so `gl_start` says so and the software GS draws. Seen in Vita3K with `--improve resolution=2` |
+| `host/gsgl.cpp` | `host/gsgxm.cpp` takes its place there: the console's graphics chip, off unless `--improve card` asks for it (`notes/VITA_GXM.md`). Before that: SDL has no OpenGL there (its two ways to it, PVR and PIB, are off unless asked for when it is built, and need libraries that vitasdk does not bring), so `gl_start` says so and the software GS draws. Seen in Vita3K with `--improve resolution=2` |
 | `host/video.cpp` | done: the window is 960 x 544, for SDL believes any size it is asked for; SDL's own gxm renderer shows the software GS's picture. If it does not start, or with `--no-gl`, SDL's software renderer draws in memory and `start.cpp` puts that on the screen: SDL's own window for that renderer is switched off in its sources on a Vita |
 | `host/room.cpp` | done: the heap, the stacks and how many threads draw (section 1) |
 

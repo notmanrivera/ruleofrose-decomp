@@ -306,7 +306,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `music`, `voices`, `effects` | 1 | 1 | loudness of each, 0 to 2 (films keep theirs) |
 | `grain` | 1 | 1 | the film grain over the picture, 0 to 1 |
 | `resolution` | 2 | 1 | the picture drawn by the graphics card (OpenGL 3.3) so many times larger each way, 2 to 4; 1 is the original, drawn by the processor |
-| `card` | 1 | 0 | the graphics card draws the original size too: lighter for a slow processor, and nearly the same picture |
+| `card` | 1 | 0 | the graphics card draws the original size too: lighter for a slow processor, and nearly the same picture. On a PS Vita, its graphics chip; there 2 takes the GS's own texture filter, slower (`notes/VITA_GXM.md`). Not seen on a console yet |
 | `smooth` | 1 | 0 | 60 pictures a second instead of 30: between two pictures of the game, one with everything half way. The game itself goes as always. Drawn by the graphics card (OpenGL 3.3); without it, 30 |
 | `wide` | 1 | 0 | the scene seen 4/3 as wide, for a 16:9 screen; menus and texts keep their shape, films stay at 4:3 |
 | `bright` | 1 | 1 | the picture brighter, up to 2, the dark parts most |
@@ -564,7 +564,8 @@ not seen there.
   (chapter 2's cafeteria, in PCSX2) its return volume is 0. Music, room sounds
   and the menu's effect are within 0.3 dB of PCSX2 there.
 - Drawing is done by the processor (several threads, four pixels at a time),
-  or with `--improve resolution=2` by the graphics card (`gsgl.cpp`).
+  or with `--improve resolution=2` by the graphics card (`gsgl.cpp`; `gsgxm.cpp`
+  on a PS Vita).
 - `rxfile` reads finish at once.
 - Without `--elf` all game data is zero.
 - `T0_COUNT` and the other timers do not count.
@@ -603,6 +604,10 @@ where a missing argument moves the others in fewer cases.
 bridge's EE, UNPACK, the GS) with `tests/arith.sums`, which every processor must
 give; first `cmake --build BUILD_DIR --target arith arith-plain`. After a change
 that is meant to alter a result, `--write` makes the new sums.
+
+`cmake --build BUILD_DIR --target card && BUILD_DIR/card` draws lists of made-up GS
+commands twice, by the processor and by the graphics card, and counts the pixels that
+differ. For a PS Vita it is a package, `rorcard.vpk` (`notes/VITA_TEST.md`).
 
 For a wrong picture, `--gs-trace N:FILE` lists what the GS and VIF1 received
 in the two vsyncs before vsync N.

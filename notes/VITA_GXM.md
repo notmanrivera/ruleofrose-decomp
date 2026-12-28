@@ -2,7 +2,8 @@
 
 What `port/src/host/gsgl.h` needs to be done by the Vita's own library, GXM. Read from `gsgl.cpp`, `gs.cpp`,
 `video.cpp`, SDL 3.4.22, vitasdk's headers and VitaGX (below). **Nothing here was run on a Vita**; **G** marks a
-guess.
+guess. It is written now: `port/src/host/gsgxm.cpp`, with its shaders in `port/src/host/gxm/`. Chapter 8 says how close it comes
+in an emulator.
 
 **In short:** GXM directly, no vitaGL. Shaders of our own in Cg, compiled on a PC with **vcg**, kept compiled in this
 repository: neither the console nor a build needs a compiler. Whole numbers in floats, as `kFragment` has them.
@@ -32,9 +33,11 @@ its library: only our own shaders go in, and only what comes out of them goes in
 
 **How each shader is checked**, in this order:
 
-1. `vcg --eval`: the compiled program against its own source, 1000 random inputs, on the PC.
+1. `vcg --eval`: the compiled program against its own source, 4000 random inputs, on the PC. Its inputs go from -0.5 to 1.5, which
+   for numbers of 0 to 255 tries next to nothing (the first version of this page said "agrees in 1000 of 1000": it was that weak
+   test). So `gs_f.cg` multiplies them up to the GS's sizes when it is compiled with `TRY`. All 64 agree, with a largest difference of 0.
 2. In Vita3K, our own test package draws lists of GS commands twice, by `gs.cpp`'s software and by the chip's path, and
-   counts the pixels that differ and by how much. No game data in it.
+   counts the pixels that differ and by how much. No game data in it (`port/tests/card.cpp`; chapter 8).
 3. **The same package on a console.** It writes a table of numbers, so whoever has the Vita copies one file. This is the only proof
    for the chip, and it needs no disc.
 
@@ -43,7 +46,7 @@ address, commit and licence.
 
 ## 3. `kFragment`
 
-Tried: a shader with the texture function, fog, alpha test and blend factor compiles, and agrees with its source in 1000 of 1000.
+Sixty variants of one source (`gxm/gs_f.cg`), chosen for each draw: fog, alpha test, five ways to read the texture, three to blend.
 
 | `kFragment` | On the Vita |
 |---|---|
@@ -71,16 +74,18 @@ the factor is the alpha that is written, or one.
 exactly, for almost nothing. vcg cannot write that yet, none of the open shaders we may look at does it, and VitaGX's runs show that a wrong header
 stops the console. So not now: a scene ends, the target is copied, and the copy is a texture. It is the first thing to try when a console is at hand.
 
-**What it costs**, in instructions for each pixel (vcg, no blending):
+**What it costs**, in instructions for each pixel (vcg):
 
-| | Without alpha test | With |
+| | Plain | With fog and alpha test |
 |---|---|---|
-| No texture | 26 | 42 |
-| Texture, the chip's filter | 48 | 62 |
-| Texture, the GS's filter | 96 | 108 |
+| No texture | 20 | 43 |
+| Texture, the chip's filter | 46 | 68 |
+| Texture, one texel | 52 | 74 |
+| Texture, the GS's filter | 126 | 148 |
+| The same, reading the picture | 152 | 178 |
 
 VitaGX measured, on a Vita, 18 frames a second for a scene of 960 x 544 where every lit pixel took some 150 instructions. By that
-chapter 4's 480,000 pixels a frame would take some 30 ms with the exact filter and 15 with the chip's (G). Hence the fast one by default.
+chapter 4's 480,000 pixels a frame would take some 45 ms with the exact filter and 20 with the chip's (G). Hence the fast one by default.
 Without fog, without a depth or alpha that matters, shorter ones can follow once a console says where the time goes.
 
 ## 4. Memory
@@ -137,6 +142,31 @@ With `card` off all is as it is today. It should stay off until a console has sh
 3. vcg's code for what its author has not run on a console: our mix of `discard`, several reads and long programs.
 4. All times. And the driver's memory, which Vita3K does not have.
 5. Anything about waiting: Vita3K forgives a missing wait.
+
+## 8. How close it comes, in Vita3K
+
+`port/tests/card.cpp`: 28 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
+by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's llvmpipe) for the same lists.
+
+| | Exact filter (`card=2`) | The chip's filter (`card=1`) | OpenGL |
+|---|---|---|---|
+| Triangles, sprites, lines, masks, scissor, depth | 0 to 318 | the same | 0 to 319 |
+| One texel, functions, wrapping | 3270 to 7383 | the same | 3269 to 7383 |
+| Filter over noise | 32022 | 42589 | 32025 |
+| Fog, alpha test | 4107, 5419 | 4198, 6444 | 4109, 5418 |
+| Blending: glass, glow, dark | 1501, 670, 4034 | 2230, 717, 9418 | 2631, 788, 2309 |
+| Factors over 128 | 8373 | 11611 | 8884 |
+| The picture's alpha, its tests | 502, 121 | 670, 121 | 504, 121 |
+| Small targets and back | 9520 | 35321 | 15775 |
+| A room, with everything | 7949 | 14323 | 8342 |
+| **The same wall twice, cut otherwise** | **6137** | 6137 | 109 |
+
+Nearly all of it is one texel beside the other where a texture is small, and edges. **The last line is the one real difference**: the GS
+compares whole steps of depth, the chip what lies between them too, so of two things in one plane that both write their depth the first may win. What writes no
+depth (shadows, lights) gets half a step more, and is right (`laid-on`: 108). A game that ran on the GS has few of the first kind, for its corners are
+cut to whole steps too (G).
+
+This says that the arithmetic is right **if the chip does what Vita3K does**. It says nothing about speed, about waiting, or about chapter 7.
 
 ## Read, and under which licence
 
