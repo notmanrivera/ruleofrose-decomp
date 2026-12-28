@@ -189,6 +189,9 @@ Whole games of 4200 frames, one picture every 60, against today's PC build:
 | 0x00100000, 0x81230000, in a program at 0x81000000, in a program anywhere (i686) | 70 of 70 each |
 | in a program at 0x81000000, on ARM (qemu) | the same picture but for a few pixels (next paragraph) |
 
+Later the same day, with the registers, VU0's memories and the scratchpad in arrays of the program too: 0x41230000
+and the program at 0x81000000, 70 of 70; a second saved game 61 of 61; the films of the start 60 of 60.
+
 **The pixels that ARM changes are the PC's doing.** The PC's game code uses the x87, which rounds
 `a * b + c * d` once; the PS2 and ARM round each step. A PC build with
 `-DROR_GAME_OPT="-msse2;-mfpmath=sse"` gives ARM's pictures exactly (64 of 64 compared), and differs from
