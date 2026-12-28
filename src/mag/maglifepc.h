@@ -383,6 +383,6 @@ extern "C" void pcDamage(MagLifePC *self, int theA, int theB);
 // Switches the PC to mode theMode (mag/maglifepc.cpp).
 extern "C" void pcSetMode(MagLifePC *self, int theMode, int theA, int theForce);
 // The attack step (mag/maglifepcmove.cpp).
-extern "C" int func_0011FF10(MagLifePC *self, const BedPad *thePad);
+extern "C" int pcAimMove(MagLifePC *self, const BedPad *thePad);
 
 #endif // MAG_MAGLIFEPC_H

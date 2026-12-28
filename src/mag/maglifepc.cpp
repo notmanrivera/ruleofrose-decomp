@@ -99,8 +99,8 @@ int pcGetWeaponKind(MagLifePC *self, int theA);
 int pcGetWeaponChrNo(MagLifePC *self);
 int pcHasBullets(MagLifePC *self);
 void pcUpdateWeapon(MagLifePC *self);
-int func_0011E0AC(MagLifePC *self);
-float func_0011EA04(MagLifePC *self, DogVector *thePos, DogVector *theDelta, DogVector *theOut, float theA, float theB);
+int pcIsModeMoving(MagLifePC *self);
+float pcCheckMove(MagLifePC *self, DogVector *thePos, DogVector *theDelta, DogVector *theOut, float theA, float theB);
 void pcMoveByMotion(MagLifePC *self);
 void func_00122C9C(MagLifePCModeRide *theMode, MagLifePC *thePC, int theMsg);
 void bwnCtrlCall(MagLifeBwnCtrl *theCtrl, int theA);
@@ -229,7 +229,7 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
         ror_enhance_pc_live(self);
 #endif
         self->m_frames++;
-        if (func_0011E0AC(self) == 0) {
+        if (pcIsModeMoving(self) == 0) {
             pcMoveByMotion(self);
         }
         self->m_unkF8 = 0;
@@ -772,7 +772,7 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
             subVec(&delta, &pos);
             DogVector out;
             int r;
-            if (func_0011EA04(self, &pos, &delta, &out, self->m_unk210 + self->m_unk214, self->m_unk214) < 0.0f) {
+            if (pcCheckMove(self, &pos, &delta, &out, self->m_unk210 + self->m_unk214, self->m_unk214) < 0.0f) {
                 setEntityPos(self->m_actor, p);
                 func_00215BB4(p);
                 r = 1;

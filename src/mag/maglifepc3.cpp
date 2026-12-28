@@ -15,7 +15,7 @@ struct PcWeaponInfo {
 extern "C" void pcInitMode(MagLifePC *, int);
 extern "C" int pcGetWeaponUid(MagLifePC *self);
 extern "C" int pcGetWeaponKind(MagLifePC *, int);
-extern "C" void func_0011DF7C(MagLifePC *);
+extern "C" void pcPlayArmMotion(MagLifePC *);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" int func_0011D790(MagLifePC *, int, int, int, int, float);
 extern "C" int pcPlayMotion(MagLifePC *, const char *, int, const char *, int, float);
@@ -229,7 +229,7 @@ extern "C" void pcUpdateWeapon(MagLifePC *arg0)
         arg0->m_weapon = wep;
         if (arg0->m_actor->getMotionNoByName(D_00298178[wep].m_motion) < 0) {
             pcLoadWeaponMotions(arg0, s_weaponPack[arg0->m_weapon], -1);
-            func_0011DF7C(arg0);
+            pcPlayArmMotion(arg0);
             if (arg0->m_actor->m_motion_now.getMainMotionNo() <= 0) {
                 pcInitMode(arg0, 1);
             }
