@@ -181,7 +181,7 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
             gamSetRot(&D_007812C0, arg0->m_unk4C, rot);
             sceneChangeMotion(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
             CmnITask *task = (CmnITask *)operator new(0x80);
-            func_001EEAEC(task, arg0->m_unk4C, &motion);
+            movePhysicCtor(task, arg0->m_unk4C, &motion);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
             arg0->m_step = 20;
         }

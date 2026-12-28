@@ -79,7 +79,7 @@ public:
     unsigned char m_padB8[0x8];
 
     TskMoveTypeGen() {}
-    TskMoveTypeGen(unsigned int theOid, int theType, int theTarget, int theMtn, float theA, float theB) asm("func_001E9A3C");
+    TskMoveTypeGen(unsigned int theOid, int theType, int theTarget, int theMtn, float theA, float theB) asm("moveGenCtor");
     virtual int get_task_type() { return 8; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -111,7 +111,7 @@ public:
     TskVec4 m_prevPos;                  // +0x70
 
     TskMoveTypeRound() {}
-    TskMoveTypeRound(int theOid, int theMode, int theTarget, int theMtn, float theRadius, float theSpeed, float theMtnSpeed) asm("func_001EB63C");
+    TskMoveTypeRound(int theOid, int theMode, int theTarget, int theMtn, float theRadius, float theSpeed, float theMtnSpeed) asm("moveRoundCtor");
     virtual int get_task_type() { return 9; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -151,7 +151,7 @@ public:
     int nextPointRandom();
 
     TskMovePointPath() {}
-    TskMovePointPath(int theOid, unsigned int theType, int theNum, int thePath, float theSpeed, int theMtn, float theMtnSpeed) asm("func_001EC344");
+    TskMovePointPath(int theOid, unsigned int theType, int theNum, int thePath, float theSpeed, int theMtn, float theMtnSpeed) asm("movePathCtor");
     virtual int get_task_type() { return 0xA; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -169,7 +169,7 @@ public:
     TskPathWaypoint *m_waypoints[0x7F];       // +0x010
     int m_waypointNum;                      // +0x20C: waypoints in m_waypoints; exec() ends after the last
     unsigned char m_pad210[0x8];
-    int m_waypointIdx;                      // +0x218: the waypoint walked to (func_001ECBE0 turns toward it)
+    int m_waypointIdx;                      // +0x218: the waypoint walked to (moveSectaStart turns toward it)
     int m_cnt;                              // +0x21C
     int m_halfCnt;                          // +0x220
     int m_unk224;                           // +0x224
@@ -194,7 +194,7 @@ public:
     int (TskMoveSectaFindPath::*m_func)();  // +0x2B8
 
     TskMoveSectaFindPath() {}
-    TskMoveSectaFindPath(unsigned int theOid, int theSecta, int *theFlg, int theMtn, int theTurn, int theE, float theSpeed, float theMtnSpeed) asm("func_001EC940");
+    TskMoveSectaFindPath(unsigned int theOid, int theSecta, int *theFlg, int theMtn, int theTurn, int theE, float theSpeed, float theMtnSpeed) asm("moveSectaPathCtor");
     virtual int get_task_type() { return 0xB; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -224,7 +224,7 @@ public:
     unsigned char m_pad48[0x38];
 
     TskMoveSecta() {}
-    TskMoveSecta(int theOid, int theType, int theNum, int theTarget, float theSpeed, int theMtn, float theMtnSpeed) asm("func_001ED998");
+    TskMoveSecta(int theOid, int theType, int theNum, int theTarget, float theSpeed, int theMtn, float theMtnSpeed) asm("moveSectaCtor");
     virtual int get_task_type() { return 0xC; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -292,7 +292,7 @@ public:
     int (TskMovePhysic::*m_func)();     // +0x70
     unsigned char m_pad78[0x8];
 
-    TskMovePhysic(unsigned int, void *) asm("func_001EEAEC");
+    TskMovePhysic(unsigned int, void *) asm("movePhysicCtor");
     virtual int get_task_type() { return 0; }
     virtual void init() {}
     virtual int exec(int, int, void *);
