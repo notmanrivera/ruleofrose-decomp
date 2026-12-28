@@ -1306,3 +1306,92 @@ extern "C" I3dFogState *func_0021A158(I3dDraw *theDraw, const void *theFog)
     unsigned int args[8] = {(unsigned int)theDraw, (unsigned int)theFog, 0, 0, 0, 0, 0, 0};
     return (I3dFogState *)fog1A158.run(args);
 }
+
+extern const I3dMatrix D_00303800;
+
+// How an entry's texture gets its place: by a matrix, by the view's (what the
+// surface reflects) or by a scale and an offset.
+struct TextureMap {
+    I3dMatrix matrix;
+    unsigned char target;       // 1, 2: which of the two textures
+    unsigned char kind;
+};
+
+static unsigned int *addMapMatrix(unsigned int *packet, const I3dMatrix matrix, unsigned int program)
+{
+    unsigned long long tag[2] = {(0x3F2ull << 32) | 0x190, 0x3EE};
+    unsigned int words[2] = {program, 0x3EE};
+
+    memcpy(packet, tag, sizeof tag);
+    memcpy(packet + 4, matrix, sizeof(I3dMatrix));
+    memcpy(packet + 20, words, sizeof words);
+    return packet + 24;
+}
+
+static unsigned int textureMaps(const unsigned int *args)
+{
+    unsigned int *start = (unsigned int *)args[0];
+    const I3rItemData &list = ((const I3rItemEntry *)args[1])->m_itemData[3];
+    const I3dViewState &view = *(const I3dViewState *)args[2];
+    unsigned int count = I3D_U24(list.m_unk4);
+    unsigned int *packet = start;
+    bool used = false;
+
+    if (count != 0) {
+        unsigned int i = 0;
+
+        start[2] = 0x01000101;
+        packet += 3;
+        do {
+            unsigned int end = i + 4 < count ? i + 4 : count;
+            unsigned int *code = packet++;
+
+            for (; i < end; ++i) {
+                const TextureMap &map = *(const TextureMap *)list.m_entries[i].m_unk0;
+                if (map.kind == 0 || map.target == 0)
+                    continue;
+                used = true;
+                if (map.kind == 2) {
+                    packet[0] = 0x34D;
+                    memcpy(packet + 4, map.matrix, 2 * sizeof(I3dVector));
+                    packet += 12;
+                } else if (map.kind <= 4 && map.target <= 2) {
+                    I3dMatrix matrix;
+                    if (map.kind == 1) {
+                        I3dMatrix turn = {{0}, {0}, {0}, {0.0f, 0.0f, 0.0f, 1.0f}};
+                        memcpy(turn, view.m_unkE0, 3 * sizeof(I3dVector));
+                        vuProduct(matrix, D_00303800, turn);
+                    } else {
+                        memcpy(matrix, map.matrix, sizeof matrix);
+                    }
+                    unsigned int program = map.target == 1 ? 0x320 : 0x398;
+                    if (map.kind == 3)
+                        program = map.target == 1 ? 0x321 : 0x39B;
+                    packet = addMapMatrix(packet, matrix, program);
+                }
+            }
+            packet[0] = 0;
+            packet += 4;
+            *code = (unsigned int)(packet - code - 1) / 4 << 16 | 0x6C008000;
+            packet[0] = 0x14000001;
+            packet[1] = 0;
+            packet[2] = 0;
+            packet += 3;
+        } while (i < count);
+        *packet++ = 0;
+        unsigned long long tag = (unsigned int)(packet - start - 4) / 4 | 0x10000000;
+        memcpy(start, &tag, sizeof tag);
+    }
+    *(unsigned char *)args[3] = used;
+    return (unsigned int)packet;
+}
+
+static const I3dWideKernel maps29B70(0x00229B70, textureMaps, 0, 0, -1, I3dWideKernel::AnyMemory);
+
+unsigned long long *func_00229B70(unsigned long long *thePacket, const I3rItemEntry *theEntry,
+                                  const I3dViewState *theView, unsigned char *theUsed)
+{
+    unsigned int args[8] = {(unsigned int)thePacket, (unsigned int)theEntry, (unsigned int)theView,
+                            (unsigned int)theUsed, 0, 0, 0, 0};
+    return (unsigned long long *)maps29B70.run(args);
+}
