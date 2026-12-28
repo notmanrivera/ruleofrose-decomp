@@ -220,6 +220,7 @@ extern void func_00227A98(I3dTextureCacheNode *, int);
 extern unsigned long long *func_0021B490(unsigned long long *, unsigned long long, unsigned int,
                                          unsigned int, unsigned int, unsigned long long);
 void func_002372F0(I3dMatrix, const I3dMatrix);
+extern void func_0021D310(unsigned int [][4], const unsigned char *, unsigned int);
 extern int func_00227C90(I3dTextureResource *);
 extern int func_00228AE0(I3dTextureCache *);
 extern unsigned int func_00223CC0(I3dPacketState *, unsigned int, unsigned int);
@@ -3189,109 +3190,153 @@ void func_0021CFB0(unsigned long long thePacket[2], unsigned char theMode)
     thePacket[0] = ((unsigned long long)(__PTRDIFF_TYPE__)setup << 32) | 0x30000006;
 }
 
-// NON_MATCHING: 157/194 differ, 5 relocs differ, 135 edits
-#ifdef NON_MATCHING
-extern void func_0021CFB0(unsigned long long *, unsigned char);
-extern void func_002372F0(I3dMatrix, const I3dMatrix);
-extern void func_0021D310(unsigned int [][4], const unsigned char *, unsigned int);
 extern const unsigned short D_003026D0[];
 extern const u_long128 D_00302970[2][4];
-void *func_0021CFE8(void *thePacket, const I3dMatrix *theMatrix, int theCount,
-                    unsigned char theMode, const u_long128 *theColors,
-                    const u_long128 *theNormals, const u_long128 *thePositions,
-                    const unsigned char *theFlags)
-{
-    unsigned long long *q = (unsigned long long *)thePacket;
-    u_long128 *qw = (u_long128 *)thePacket;
-    unsigned long long count64;
-    int vifCount;
-    unsigned long long *ptr1B0;
-    unsigned long long *ptr300;
-    unsigned long long *ptr450;
-    unsigned long long *ptr4B0;
 
-    func_0021CFB0(q, theMode);
-    count64 = (unsigned int)theCount;
-    q[2] = 0x10000004ULL;
-    q[3] = ((unsigned long long)0x36024003 << 33) | count64;
-    if (theMatrix != 0) {
-        func_002372F0((I3dVector *)(qw + 2), *theMatrix);
+// A DMA tag that sends theCount quadwords of theAddress and goes on.
+static inline unsigned long long refTag(const void *theAddress, unsigned short theCount)
+{
+    unsigned long long tag = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)theAddress << 32) | 0x30000000ULL;
+
+    return tag | theCount;
+}
+
+// A DMA tag that sends the theCount quadwords after it and jumps to theNext.
+static inline unsigned long long nextTag(const void *theNext, unsigned short theCount)
+{
+    unsigned long long tag = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)theNext << 32) | 0x20000000ULL;
+
+    return tag | theCount;
+}
+
+// The two VIF codes after a tag: theFirst, and an unpack of theCount elements.
+static inline unsigned long long unpackCodes(unsigned int theFirst, unsigned int theCount, unsigned int theCode)
+{
+    return ((unsigned long long)((theCount << 16) | theCode) << 32) | theFirst;
+}
+
+// Two VIF codes, in the order the VIF reads them.
+static inline unsigned long long vifCodes(unsigned int theFirst, unsigned int theSecond)
+{
+    return ((unsigned long long)theSecond << 32) | theFirst;
+}
+
+// Writes the packet that draws a group of theCount vertices from a copy of
+// their data inside the packet itself: the matrix, the positions, the colors
+// (when theMode asks for them), the normals and the flags. What is null is
+// left for the caller to fill. Each array has room for 20 vertices.
+void *func_0021CFE8(void *thePacket, const I3dMatrix *theMatrix, int theCount, unsigned char theMode,
+                    const u_long128 *theColors, const u_long128 *theNormals,
+                    const u_long128 *thePositions, const unsigned char *theFlags)
+{
+    unsigned long long *packet = (unsigned long long *)thePacket;
+    I3dVifQuadword *quadwords = (I3dVifQuadword *)packet;
+    unsigned long long *colorTag;
+    unsigned long long *normalTag;
+    unsigned long long *flagTag;
+    unsigned long long *setupTag;
+
+    func_0021CFB0(packet, theMode);
+    packet[2] = 0x10000004ULL;
+    packet[3] = (0x6C048006ULL << 32) | (unsigned int)theCount;
+    {
+        I3dVector *matrix = (I3dVector *)(packet + 4);
+
+        if (theMatrix != 0) {
+            func_002372F0(matrix, *theMatrix);
+        }
     }
 
-    ptr1B0 = (unsigned long long *)(qw + 0x1B);
-    vifCount = theCount << 16;
-    q[0x0C] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr1B0 << 32) | 0x20000000ULL |
-              ((unsigned long long)(theCount + 1) & 0xFFFF);
-    q[0x0D] = (unsigned long long)(vifCount | 0x6C0001DC) << 32;
+    colorTag = packet + 54;
+    {
+        unsigned short positionCount = theCount + 1;
+        unsigned int positionCode = ((unsigned int)theCount << 16) | 0x6C0001DC;
+
+        packet[12] = nextTag(colorTag, positionCount);
+        packet[13] = (unsigned long long)positionCode << 32;
+    }
     if (thePositions != 0) {
+        const I3dVifQuadword *positions = (const I3dVifQuadword *)thePositions;
         int i = theCount - 1;
 
         do {
-            qw[7 + i] = thePositions[i];
+            quadwords[7 + i] = positions[i];
             --i;
         } while (i >= 0);
     }
 
-    ptr300 = (unsigned long long *)(qw + 0x30);
     if (theMode != 0) {
-        q[0x36] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr300 << 32) | 0x20000000ULL |
-                  (count64 & 0xFFFF);
-        ptr1B0[1] = ((unsigned long long)(vifCount | 0x6C008028) << 32) | 0x14000001ULL;
+        normalTag = packet + 96;
+        {
+            unsigned short colorCount = theCount;
+            unsigned int colorCode = ((unsigned int)theCount << 16) | 0x6C008028;
+
+            packet[54] = nextTag(normalTag, colorCount);
+            colorTag[1] = vifCodes(0x14000001, colorCode);
+        }
         if (theColors != 0) {
+            const I3dVifQuadword *colors = (const I3dVifQuadword *)theColors;
             int i = theCount - 1;
 
             do {
-                qw[0x1C + i] = theColors[i];
+                quadwords[28 + i] = colors[i];
                 --i;
             } while (i >= 0);
         }
     } else {
-        q[0x36] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr300 << 32) | 0x20000000ULL;
-        ptr1B0[1] = 0x14000001ULL;
+        normalTag = packet + 96;
+        packet[54] = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)normalTag << 32) | 0x20000000ULL;
+        colorTag[1] = 0x14000001ULL;
     }
 
-    ptr450 = (unsigned long long *)(qw + 0x45);
-    q[0x60] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr450 << 32) | 0x20000000ULL |
-              (count64 & 0xFFFF);
-    ptr300[1] = (unsigned long long)(vifCount | 0x6C00803C) << 32;
+    flagTag = packet + 138;
+    {
+        unsigned long long codes = unpackCodes(0, theCount, 0x6C00803C);
+
+        packet[96] = nextTag(flagTag, theCount);
+        normalTag[1] = codes;
+    }
     if (theNormals != 0) {
+        const I3dVifQuadword *normals = (const I3dVifQuadword *)theNormals;
         int i = theCount - 1;
 
         do {
-            qw[0x31 + i] = theNormals[i];
+            quadwords[49 + i] = normals[i];
             --i;
         } while (i >= 0);
     }
 
+    // The flags: 16 bits for 8 vertices by default, or theFlags, a byte each.
     if (theFlags == 0) {
-        unsigned int n = ((unsigned int)theCount + 7) >> 3;
+        unsigned int groups = (unsigned int)(theCount + 7) >> 3;
 
-        q[0x8A] = ((unsigned long long)(__PTRDIFF_TYPE__)D_003026D0 << 32) | 0x30000000ULL |
-                  ((unsigned long long)n & 0xFFFF);
-        ptr4B0 = (unsigned long long *)(qw + 0x4B);
-        ptr450[1] = (unsigned long long)(((int)n << 19) | 0x66008050) << 32;
-        q[0x8D] = 0;
-        q[0x8C] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr4B0 << 32) | 0x20000000ULL;
+        packet[138] = refTag(D_003026D0, groups);
+        setupTag = packet + 150;
+        flagTag[1] = unpackCodes(0, groups << 3, 0x66008050);
+        packet[140] = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)setupTag << 32) | 0x20000000ULL;
+        packet[141] = 0;
     } else {
-        unsigned int n = ((unsigned int)theCount + 3) >> 2;
+        unsigned int groups = (unsigned int)(theCount + 3) >> 2;
 
-        ptr4B0 = (unsigned long long *)(qw + 0x4B);
-        q[0x8A] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr4B0 << 32) | 0x20000000ULL |
-                  ((unsigned long long)n & 0xFFFF);
-        ptr450[1] = (unsigned long long)(((int)n << 18) | 0x65008050) << 32;
-        func_0021D310((unsigned int (*)[4])(qw + 0x46), theFlags, theCount);
+        setupTag = packet + 150;
+        packet[138] = nextTag(setupTag, groups);
+        flagTag[1] = unpackCodes(0, groups << 2, 0x65008050);
+        func_0021D310((unsigned int (*)[4])(packet + 140), theFlags, theCount);
     }
 
-    q[0x96] = ((unsigned long long)(__PTRDIFF_TYPE__)(theMode != 0 ? D_00302970[1] : D_00302970[0]) << 32) |
-              0x30000004ULL;
-    ptr4B0[1] = (unsigned long long)0x0320D009 << 15;
-    q[0x98] = 0x60000000ULL;
-    q[0x99] = (0x14000001ULL << 32) | count64;
-    return thePacket;
+    {
+        const u_long128 *setup = D_00302970[0];
+
+        if (theMode != 0) {
+            setup = D_00302970[1];
+        }
+        packet[150] = refTag(setup, 4);
+    }
+    setupTag[1] = 0x19068048000ULL;
+    packet[152] = 0x60000000ULL;
+    packet[153] = (0x14000001ULL << 32) | (unsigned int)theCount;
+    return packet;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021CFE8);
-#endif
 
 // A DMA tag to send (all but the last of a packet), its address and kind, with
 // the two VIF codes after it.
@@ -3339,22 +3384,6 @@ void func_0021D310(unsigned int theOut[][4], const unsigned char *theFlags, unsi
     }
 }
 
-extern const unsigned short D_003026D0[];
-extern const u_long128 D_00302970[2][4];
-
-// A DMA tag that sends theCount quadwords of theAddress and goes on.
-static inline unsigned long long refTag(const void *theAddress, unsigned short theCount)
-{
-    unsigned long long tag = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)theAddress << 32) | 0x30000000ULL;
-
-    return tag | theCount;
-}
-
-// The two VIF codes after a tag: theFirst, and an unpack of theCount elements.
-static inline unsigned long long unpackCodes(unsigned int theFirst, unsigned int theCount, unsigned int theCode)
-{
-    return ((unsigned long long)((theCount << 16) | theCode) << 32) | theFirst;
-}
 
 // The packet that draws a group of vertices left where they are: DMA tags to
 // the matrix, the positions, the colors, the normals and the strip flags, then
@@ -3427,20 +3456,6 @@ void *func_0021D378(void *thePacket, const I3dMatrix *theMatrix, int theCount,
     packet[14] = 0x60000000ULL;
     packet[15] = (0x14000001ULL << 32) | (unsigned int)theCount;
     return packet;
-}
-
-// Two VIF codes, in the order the VIF reads them.
-static inline unsigned long long vifCodes(unsigned int theFirst, unsigned int theSecond)
-{
-    return ((unsigned long long)theSecond << 32) | theFirst;
-}
-
-// A DMA tag that sends the theCount quadwords after it and jumps to theNext.
-static inline unsigned long long nextTag(const void *theNext, unsigned short theCount)
-{
-    unsigned long long tag = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)theNext << 32) | 0x20000000ULL;
-
-    return tag | theCount;
 }
 
 // Like func_0021CFE8, a packet with a copy of what it draws (what is null is
