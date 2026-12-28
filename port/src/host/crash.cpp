@@ -45,6 +45,13 @@ static void callers(uint32_t sp, uint32_t frame)
         log("  called from%s (addr2line -f -C -e <rorpc>)", list);
 }
 
+#ifdef __arm__
+#define ROR_PC "PC"
+static uint32_t g_link;         // the register with the return address, at the signal
+#else
+#define ROR_PC "EIP"
+#endif
+
 static void describe(uint32_t pc, uint32_t fault, uint32_t sp, uint32_t frame, const char *what)
 {
     char where[160] = "";
@@ -55,13 +62,17 @@ static void describe(uint32_t pc, uint32_t fault, uint32_t sp, uint32_t frame, c
                  "game's data (a GCC 2 vtable or a callback) reached a function still in asm",
                  name ? name : "?", name ? off : 0);
     }
-    log("%s at EIP %08X%s", what, pc, where);
+    log("%s at " ROR_PC " %08X%s", what, pc, where);
     if (fault || strstr(what, "signal 11") || strstr(what, "0xC0000005"))
         log("  address %08X%s", fault,
             fault < 0x1000 ? " (null pointer: often a guest object that the PS2 fills at start-up, from the ELF or from a global constructor that does not run here; see port/README.md)" : "");
     if (pc >= GUEST_BASE && pc < GUEST_END && sp) {
+#ifdef __arm__
+        const uint32_t ret = g_link & ~1u;      // bit 0: it was Thumb code
+#else
         // The call that got there pushed its return address.
         uint32_t ret = *(volatile uint32_t *)(uintptr_t)sp;
+#endif
         log("  called from host code at %08X (addr2line -f -C -e <rorpc> %08X)", ret, ret);
     }
     if (sp && frame)
@@ -127,10 +138,15 @@ static pthread_t g_main_thread;
 static void on_signal(int sig, siginfo_t *si, void *ctx)
 {
     ucontext_t *uc = (ucontext_t *)ctx;
+#ifdef __arm__
+    const uint32_t pc = (uint32_t)uc->uc_mcontext.arm_pc, sp = (uint32_t)uc->uc_mcontext.arm_sp;
+    g_link = (uint32_t)uc->uc_mcontext.arm_lr;
+#else
     uint32_t pc = (uint32_t)uc->uc_mcontext.gregs[REG_EIP];
     uint32_t sp = (uint32_t)uc->uc_mcontext.gregs[REG_ESP];
     if (sig == SIGTRAP && pc > GUEST_BASE && pc < GUEST_END)
         pc--;               // past the breakpoint
+#endif
     if (sig == SIGUSR1) {
         describe(pc, 0, 0, 0, "the game thread is");
     } else {

@@ -313,6 +313,23 @@ void guest_member_pointers_install()
 bool guest_code_install()
 {
     const uint32_t start = GUEST_BASE + kHeaders, end = kGuestCodeEnd;
+#ifdef __arm__
+    // PS2 addresses are even, so a call to one enters ARM code, not Thumb.
+    // `udf` stops there; a jump is `ldr pc` with its target in the next word
+    // (`b` reaches 32 MB, and our code is farther). The smallest function of
+    // the PS2, `jr $ra` and its delay slot, has room for the two.
+    for (uint32_t at = start; at < end; at += 4)
+        *(uint32_t *)(uintptr_t)at = 0xE7F000F0;
+    for (int i = 0; i < ror_guest_function_count; i++) {
+        const uint32_t at = ror_guest_functions[i].addr;
+        if (at < start || at + 8 > end)
+            continue;
+        uint32_t *p = (uint32_t *)(uintptr_t)at;
+        p[0] = 0xE51FF004;  // ldr pc, [pc, #-4]
+        p[1] = (uint32_t)(uintptr_t)ror_guest_functions[i].host;
+    }
+    __builtin___clear_cache((char *)(uintptr_t)start, (char *)(uintptr_t)end);
+#else
     memset((void *)(uintptr_t)start, 0xCC, end - start);
     for (int i = 0; i < ror_guest_function_count; i++) {
         uint32_t at = ror_guest_functions[i].addr;
@@ -323,6 +340,7 @@ bool guest_code_install()
         p[0] = 0xE9;        // jmp rel32
         memcpy(p + 1, &rel, 4);
     }
+#endif
     uint32_t size = (end - start + 0xFFF) & ~0xFFFu;
 #ifdef _WIN32
     DWORD old;

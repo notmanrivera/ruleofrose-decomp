@@ -201,16 +201,25 @@ static void call_host(Cpu &c, uint32_t target, uint32_t from)
         finish(EXIT_CRASH, "the bridge called a function that is missing");
     }
     typedef int (*Fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+#ifdef __arm__
+    const uint32_t old = __builtin_arm_get_fpscr();
+    __builtin_arm_set_fpscr(0);
+#else
     const uint32_t mode = 0x1F80;
     uint32_t old;
     __asm__ __volatile__("stmxcsr %0" : "=m"(old));
     __asm__ __volatile__("ldmxcsr %0" : : "m"(mode));
+#endif
     const uint32_t sp = g_sp;
     g_sp = c.r[29].w[0];
     ret_i(c, ((Fn)fn)(c.r[4].w[0], c.r[5].w[0], c.r[6].w[0], c.r[7].w[0], c.r[8].w[0], c.r[9].w[0],
                       c.r[10].w[0], c.r[11].w[0]));
     g_sp = sp;
+#ifdef __arm__
+    __builtin_arm_set_fpscr(old);
+#else
     __asm__ __volatile__("ldmxcsr %0" : : "m"(old));
+#endif
 }
 
 // ------------------------------------------------------------ the processor
