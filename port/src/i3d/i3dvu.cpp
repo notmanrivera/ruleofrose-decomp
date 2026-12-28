@@ -1174,3 +1174,68 @@ static void testSkin(unsigned int test)
     func_00225AF0(&data.buffers[0], &data.buffers[1], (unsigned long long *)&data.out[test & 3], data.entries,
                   data.entries + 1 + (test & 1), data.matrices[0], data.matrices[1]);
 }
+
+// The same from a bone's matrix and the part's place under it: positions go
+// through the product, normals through its rows at length one. Their fourth
+// numbers stay the bone's.
+static __attribute__((noinline)) void skinBone(SkinPad *pad, const SkinPart &part, const I3dMatrix bone,
+                                               const I3dMatrix bind)
+{
+    I3dMatrix position, normal;
+
+    for (int row = 0; row < 4; ++row)
+        for (int lane = 0; lane < 4; ++lane) {
+            float sum = skinInput(bone[0][lane]) * skinInput(bind[row][0]);
+            for (int axis = 1; axis < 4; ++axis)
+                sum += skinInput(bone[axis][lane]) * skinInput(bind[row][axis]);
+            position[row][lane] = sum;
+        }
+    for (int row = 0; row < 3; ++row) {
+        const float *in = position[row];
+        float length = sqrtf(in[0] * in[0] + in[1] * in[1] + in[2] * in[2]);
+        float scale = vuReciprocal(length);
+        for (int lane = 0; lane < 3; ++lane)
+            normal[row][lane] = in[lane] * scale;
+        normal[row][3] = bone[row][3];
+    }
+    memset(normal[3], 0, sizeof normal[3]);     // not used
+    skinPart(pad, part, position, normal);
+}
+
+static unsigned int skinWithBones(const unsigned int *args)
+{
+    const I3rItemEntry *entry = (const I3rItemEntry *)i3dAddress(args[3]);
+    unsigned int count = (args[4] - args[3]) / sizeof(I3rItemEntry);
+    const I3dMatrix *bones = (const I3dMatrix *)i3dAddress(args[5]);
+    const I3dMatrix *binds = (const I3dMatrix *)i3dAddress(args[6]);
+    const unsigned short *indices = (const unsigned short *)i3dAddress(args[7]);
+    SkinPad *pad = skinBegin(args);
+    {
+        SkinFloatMode mode;
+        for (unsigned int i = 0; i < count; ++i) {
+            const SkinPart &part = *(const SkinPart *)i3dAddress(entry[i].m_unk0);
+            skinBone(pad, part, bones[indices[part.matrix]], binds[part.matrix]);
+        }
+    }
+    return skinEnd(args, pad);
+}
+
+static void testSkinBones(unsigned int test);
+static const I3dWideKernel skin25670(0x00225670, skinWithBones, skinOutputs, testSkinBones);
+
+unsigned int func_00225670(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsigned long long *out,
+                           const I3rItemEntry *entry, const I3rItemEntry *end, I3dMatrix *bones,
+                           unsigned int binds, unsigned int indices)
+{
+    unsigned int args[8] = {(unsigned int)positions, (unsigned int)normals, (unsigned int)out, (unsigned int)entry,
+                            (unsigned int)end, (unsigned int)bones, binds, indices};
+    return skin25670.run(args);
+}
+
+static void testSkinBones(unsigned int test)
+{
+    SkinTest &data = skinTest(test);
+    func_00225670(&data.buffers[0], &data.buffers[1], (unsigned long long *)&data.out[test & 3], data.entries,
+                  data.entries + 1 + (test & 1), data.matrices[0], (unsigned int)data.matrices[1],
+                  (unsigned int)data.indices);
+}
