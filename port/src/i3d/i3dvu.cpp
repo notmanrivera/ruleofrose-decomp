@@ -537,3 +537,19 @@ void func_002377D0(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
 {
     product377D0.run(theOut, theLeft, theRight);
 }
+
+static unsigned int identity(void *out, const void *, const void *)
+{
+    static const I3dMatrix unit = {
+        {1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}
+    };
+    memcpy(out, unit, sizeof unit);
+    return 0;
+}
+
+static const I3dKernel identity37340(0x00237340, I3dKernel::Memory, sizeof(I3dMatrix), 0, 0, identity);
+
+void func_00237340(I3dMatrix theMatrix)
+{
+    identity37340.run(theMatrix, 0, 0);
+}
