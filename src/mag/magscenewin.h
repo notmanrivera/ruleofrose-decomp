@@ -12,18 +12,18 @@ extern "C" {
 void requestFadeIn(MagScene *self, int theA, int theB, int theC);
 void requestFadeOut(MagScene *self, int theA, int theB, int theC);
 int getFadeState(MagScene *self);
-int func_00134730(MagScene *self, int theW, int theH, int theA, int theFlag);
-void func_001348B0(MagScene *self, int winNo);
-void func_00134A00(MagScene *self, int winNo, int theX, int theY, int theZ);
-void func_00134AB8(MagScene *self, int winNo, int theW, int theH);
-void func_00134CD0(MagScene *self, int theN, int theX, int theY, int theW, int theH);
-void func_00135088(MagScene *self, int theN, int theA, int theB, int theC);
-void func_0013511C(MagScene *self, int theN, int theA, int theB, int theC);
-void func_001351B0(MagScene *self, int winNo, int theHide);
-void func_00135418(MagScene *self, int winNo, int theA);
-void func_00135494(MagScene *self, int winNo, int theA);
-int func_0013555C(MagScene *self, int theN, const char *theText);   // width of theText in window theN
-void func_00135594(MagScene *self, int winNo);
+int sceneOpenWindow(MagScene *self, int theW, int theH, int theA, int theFlag);
+void sceneCloseWindow(MagScene *self, int winNo);
+void sceneSetWindowPos(MagScene *self, int winNo, int theX, int theY, int theZ);
+void sceneSetWindowSize(MagScene *self, int winNo, int theW, int theH);
+void sceneSetWindowTexRect(MagScene *self, int theN, int theX, int theY, int theW, int theH);
+void sceneFadeInWindow(MagScene *self, int theN, int theA, int theB, int theC);
+void sceneFadeOutWindow(MagScene *self, int theN, int theA, int theB, int theC);
+void sceneHideWindow(MagScene *self, int winNo, int theHide);
+void sceneSetPageBgColor(MagScene *self, int winNo, int theA);
+void sceneSetPageAlpha(MagScene *self, int winNo, int theA);
+int sceneGetTextWidth(MagScene *self, int theN, const char *theText);   // width of theText in window theN
+void sceneClearPage(MagScene *self, int winNo);
 }
 
 extern "C" int func_0013164C(MagScene *self);

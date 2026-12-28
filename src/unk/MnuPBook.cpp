@@ -148,7 +148,7 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 
     temp_v0 = arg0->m_unk144;
     if (temp_v0 != -1) {
-        func_001348B0((MagScene *)arg0->m_scene, temp_v0);
+        sceneCloseWindow((MagScene *)arg0->m_scene, temp_v0);
         arg0->m_unk144 = -1;
     }
     func_00193868(reinterpret_cast<MnuBase *>(arg0));
@@ -161,7 +161,7 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 #include "sdk/vu0copy.h"
 #include "mag/magscenewin.h"
 extern "C" int func_001DBDF0(GamMapObj *, int, GamMapMarker *);
-extern "C" void func_00134E18(MagScene *, int, int *);
+extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
 extern "C" void func_00196878(int, float *);
 extern "C" void func_0019586C(MnuMap *, float *);
 extern "C" int func_00195A34(MnuMap *);
@@ -237,33 +237,33 @@ extern "C" void func_001949BC(MnuMap *self)
     func_0019586C(self, view);
     if (!(self->m_flags & 0x01000000)) {
         height = 0;
-        self->m_unk144 = func_00134730((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
-        int width = func_0013555C((MagScene *)self->m_scene, self->m_unk144, room->m_strings[2]);
-        func_00134E18((MagScene *)self->m_scene, self->m_unk144, &height);
-        func_00134A00((MagScene *)self->m_scene, self->m_unk144, (0x200 - width) / 2, 0x188 - height, 0x7FFF);
-        func_00134AB8((MagScene *)self->m_scene, self->m_unk144, 0x100, 0x20);
-        func_00134CD0((MagScene *)self->m_scene, self->m_unk144, 0, 0, 0x100, 0x20);
-        func_00135494((MagScene *)self->m_scene, self->m_unk144, 1);
-        func_00135418((MagScene *)self->m_scene, self->m_unk144, 0);
-        func_00135594((MagScene *)self->m_scene, self->m_unk144);
-        func_001351B0((MagScene *)self->m_scene, self->m_unk144, 1);
-        ((MagScene *)self->m_scene)->func_00135234(self->m_unk144, 0, 0, (int)SHOWN(room->m_strings[2]), 0);
+        self->m_unk144 = sceneOpenWindow((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
+        int width = sceneGetTextWidth((MagScene *)self->m_scene, self->m_unk144, room->m_strings[2]);
+        sceneGetWindowCharH((MagScene *)self->m_scene, self->m_unk144, &height);
+        sceneSetWindowPos((MagScene *)self->m_scene, self->m_unk144, (0x200 - width) / 2, 0x188 - height, 0x7FFF);
+        sceneSetWindowSize((MagScene *)self->m_scene, self->m_unk144, 0x100, 0x20);
+        sceneSetWindowTexRect((MagScene *)self->m_scene, self->m_unk144, 0, 0, 0x100, 0x20);
+        sceneSetPageAlpha((MagScene *)self->m_scene, self->m_unk144, 1);
+        sceneSetPageBgColor((MagScene *)self->m_scene, self->m_unk144, 0);
+        sceneClearPage((MagScene *)self->m_scene, self->m_unk144);
+        sceneHideWindow((MagScene *)self->m_scene, self->m_unk144, 1);
+        ((MagScene *)self->m_scene)->drawWindowText(self->m_unk144, 0, 0, (int)SHOWN(room->m_strings[2]), 0);
     }
     if (self->m_flags & 0x01000000) {
         char *text = (char *)markers;
         strcpy(text, "N O     M A P");
         height = 0;
-        self->m_unk144 = func_00134730((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
-        int width = func_0013555C((MagScene *)self->m_scene, self->m_unk144, text);
-        func_00134E18((MagScene *)self->m_scene, self->m_unk144, &height);
-        func_00134A00((MagScene *)self->m_scene, self->m_unk144, (0x200 - width) / 2, 0xF0 - height / 2, 0x7FFF);
-        func_00134AB8((MagScene *)self->m_scene, self->m_unk144, 0x100, 0x20);
-        func_00134CD0((MagScene *)self->m_scene, self->m_unk144, 0, 0, 0x100, 0x20);
-        func_00135494((MagScene *)self->m_scene, self->m_unk144, 1);
-        func_00135418((MagScene *)self->m_scene, self->m_unk144, 0);
-        func_00135594((MagScene *)self->m_scene, self->m_unk144);
-        func_001351B0((MagScene *)self->m_scene, self->m_unk144, 1);
-        ((MagScene *)self->m_scene)->func_00135234(self->m_unk144, 0, 0, (int)text, 0);
+        self->m_unk144 = sceneOpenWindow((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
+        int width = sceneGetTextWidth((MagScene *)self->m_scene, self->m_unk144, text);
+        sceneGetWindowCharH((MagScene *)self->m_scene, self->m_unk144, &height);
+        sceneSetWindowPos((MagScene *)self->m_scene, self->m_unk144, (0x200 - width) / 2, 0xF0 - height / 2, 0x7FFF);
+        sceneSetWindowSize((MagScene *)self->m_scene, self->m_unk144, 0x100, 0x20);
+        sceneSetWindowTexRect((MagScene *)self->m_scene, self->m_unk144, 0, 0, 0x100, 0x20);
+        sceneSetPageAlpha((MagScene *)self->m_scene, self->m_unk144, 1);
+        sceneSetPageBgColor((MagScene *)self->m_scene, self->m_unk144, 0);
+        sceneClearPage((MagScene *)self->m_scene, self->m_unk144);
+        sceneHideWindow((MagScene *)self->m_scene, self->m_unk144, 1);
+        ((MagScene *)self->m_scene)->drawWindowText(self->m_unk144, 0, 0, (int)text, 0);
     }
     func_0019397C(self, "map01_tcc.tm2", 4, 0);
     func_0019397C(self, "map_bg_tcc.tm2", 4, 1);
@@ -374,7 +374,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         break;
     case 3:
         if (arg0->m_unk13C == 0) {
-            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
+            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
             func_0018741C((MsgWin *)arg0->m_msgWin);
             func_00195B78(arg0, 1);
             int flags = arg0->m_flags & ~2;
@@ -386,7 +386,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         if (mapRun(arg0, arg1) == 0) {
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
-            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
+            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
             func_00195B78(arg0, 0);
             arg0->m_state = 5;
         }
@@ -398,7 +398,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         break;
     case 6:
         func_00193DFC(arg0);
-        func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
+        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
         arg0->m_unk13C = -1;
         arg0->m_state = 7;
         break;
@@ -456,7 +456,7 @@ block_48:
         if (arg0->m_unk138 == 0xF) {
             arg0->m_flags = arg0->m_flags & 0xFFC7FFFD;
             if (func_00196760(arg0) != 0) {
-                func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
+                sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
             }
             arg0->m_state = 4;
             break;
@@ -737,16 +737,16 @@ extern "C" void func_00195B78(MnuMap *arg0, int arg1)
         func_001C51E0(&D_007812C0, 4, 0);
         func_001C5094(&D_007812C0, 4, 1, 0);
         if (arg0->m_unk148 == -1) {
-            arg0->m_unk148 = func_00134730((MagScene *)arg0->m_scene, 0x200, 0x20, 0, -1);
+            arg0->m_unk148 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x20, 0, -1);
         }
         int ctrl = (int)arg0->m_msgWin;
-        func_00134A00((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0x19A, 0x7FFF);
-        func_00134AB8((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0x200, 0x20);
-        func_00134CD0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0, 0x200, 0x20);
-        func_00135494((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
-        func_00135418((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
-        func_00135594((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148);
-        func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
+        sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0x19A, 0x7FFF);
+        sceneSetWindowSize((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0x200, 0x20);
+        sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0, 0x200, 0x20);
+        sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
+        sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
+        sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148);
+        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
         temp_s0 = arg0->m_unk148;
         int texture = (int)func_001832E8(0x18U);
         func_001874F4((MsgWin *)ctrl, temp_s0, (const char *)texture, 0);
@@ -758,10 +758,10 @@ extern "C" void func_00195B78(MnuMap *arg0, int arg1)
     func_001C5094(&D_007812C0, 0xA, 0, 0);
     func_001C5094(&D_007812C0, 9, 0, 0);
     func_001C5094(&D_007812C0, 4, 0, 0);
-    func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
+    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
     temp_a1 = arg0->m_unk148;
     if (temp_a1 != -1) {
-        func_001348B0((MagScene *)arg0->m_scene, (unsigned int)temp_a1);
+        sceneCloseWindow((MagScene *)arg0->m_scene, (unsigned int)temp_a1);
         arg0->m_unk148 = -1;
     }
 }
@@ -1086,12 +1086,12 @@ extern "C" void term__8MnuPBook(MnuPBook *arg0)
     func_00193868(reinterpret_cast<MnuBase *>(arg0));
     temp_v0_2 = arg0->m_unk134;
     if (temp_v0_2 != -1) {
-        func_001348B0((MagScene *)arg0->m_scene, temp_v0_2);
+        sceneCloseWindow((MagScene *)arg0->m_scene, temp_v0_2);
         arg0->m_unk134 = -1;
     }
     temp_a1 = arg0->m_msgId;
     if (temp_a1 != -1) {
-        func_001348B0((MagScene *)arg0->m_scene, temp_a1);
+        sceneCloseWindow((MagScene *)arg0->m_scene, temp_a1);
         arg0->m_msgId = -1;
     }
     func_00187464((MsgWin *)arg0->m_msgWin);
@@ -1261,27 +1261,27 @@ extern "C" void func_001973FC(MnuPBook *arg0)
     temp_s1 = (int)arg0->m_msgWin;
     *(PBookPageLabel *)temp_v1_6 = *(PBookPageLabel *)&D_002F80F0;
     func_0018741C((MsgWin *)temp_s1);
-    temp_v0 = func_00134730((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
+    temp_v0 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
     arg0->m_msgId = temp_v0;
-    func_00134A00((MagScene *)arg0->m_scene, (unsigned int)temp_v0, 0, 0x20, 0x7FFF);
-    func_00134CD0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0, 0, 0x200, 0x100);
-    func_00135494((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
-    func_00135418((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
-    func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
-    func_00135594((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId);
+    sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int)temp_v0, 0, 0x20, 0x7FFF);
+    sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0, 0, 0x200, 0x100);
+    sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
+    sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
+    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
+    sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId);
     func_001985B0(arg0, (unsigned int)arg0->m_curPage);
     func_001C5168(&D_007812C0, 4, 0xDC, 0x198);
     func_001C51E0(&D_007812C0, 4, 0);
     func_001C5094(&D_007812C0, 4, 0, 0);
     func_0018741C((MsgWin *)temp_s1);
-    temp_v0_2 = func_00134730((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
+    temp_v0_2 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk134 = temp_v0_2;
-    func_00134A00((MagScene *)arg0->m_scene, (unsigned int)temp_v0_2, 0xF6, 0x19A, 0x7FFF);
-    func_00134CD0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0, 0, 0x40, 0x20);
-    func_00135494((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
-    func_00135418((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
-    func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
-    func_00135594((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134);
+    sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int)temp_v0_2, 0xF6, 0x19A, 0x7FFF);
+    sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0, 0, 0x40, 0x20);
+    sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
+    sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
+    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
+    sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134);
     int texture = (int)func_001832E8(0x1AU);
     func_001874F4((MsgWin *)temp_s1, arg0->m_unk134, (const char *)texture, 0);
 }
@@ -1361,7 +1361,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, 4, 0, 0);
-            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
+            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
             arg0->m_state = 4;
         }
         break;
@@ -1400,7 +1400,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
 
     if (arg0->m_flags & 0x40000) {
         func_001C5094(&D_007812C0, 4, 1, 0);
-        func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
+        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
     }
     temp_v0 = arg0->m_unk124;
     if (temp_v0 > 0) {
@@ -1418,7 +1418,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
     temp_v1 = arg0->m_flags;
     if (!(temp_v1 & 2)) {
         if (PBookButton(arg1->m_trigger, 13) && (temp_v1 & 0x40000)) {
-            func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
+            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
             arg0->m_flags = arg0->m_flags | 2;
             return 0;
         }

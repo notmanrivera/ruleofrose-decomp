@@ -99,7 +99,7 @@ extern "C" int func_001D8B5C(ObjStat *, float *);
 extern "C" void func_0018761C(MsgWin *, int);
 static inline void pause_v2(unsigned int no, MagSystem *sys)
 {
-    func_001351B0(&sys->m_scene, no, 1);
+    sceneHideWindow(&sys->m_scene, no, 1);
     S2dMes *s = &sys->m_scene.m_s2dMes;
     func_00191F44(s, 0);
     func_00191F44(s, 2);
@@ -118,7 +118,7 @@ static inline void pause_v2(unsigned int no, MagSystem *sys)
 }
 static inline void resume_v2(unsigned int no, MagSystem *sys)
 {
-    func_001351B0(&sys->m_scene, no, 0);
+    sceneHideWindow(&sys->m_scene, no, 0);
     S2dMes *s = &sys->m_scene.m_s2dMes;
     func_00191F98(s, 0);
     func_00191F98(s, 2);
@@ -1257,22 +1257,22 @@ extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsg
     scene = D_006E9840.getScene();
     arg0->m_mode = arg5;
     arg0->m_cnt = 0;
-    temp_v0_2 = func_00134730(scene, arg3->m_h, arg3->m_unk10, arg3->m_unk18, -1);
+    temp_v0_2 = sceneOpenWindow(scene, arg3->m_h, arg3->m_unk10, arg3->m_unk18, -1);
     arg0->m_time = arg6;
     arg0->m_window_no = temp_v0_2;
     arg0->m_cnt = 0;
     arg3->m_w = 0x8001;
     D_006E9840.setWindowRect(arg0->m_window_no, arg3->m_x, arg3->m_y, 0x8001, arg3->m_h, arg3->m_unk10);
-    func_00134CD0(scene, arg0->m_window_no, 0, 0, arg3->m_h, arg3->m_unk10);
+    sceneSetWindowTexRect(scene, arg0->m_window_no, 0, 0, arg3->m_h, arg3->m_unk10);
     temp_a1 = arg0->m_window_no;
     if (arg4 != 0) {
-        func_00135494(scene, temp_a1, 1);
-        func_00135418(scene, arg0->m_window_no, 0);
+        sceneSetPageAlpha(scene, temp_a1, 1);
+        sceneSetPageBgColor(scene, arg0->m_window_no, 0);
     } else {
-        func_00135494(scene, temp_a1, 0);
-        func_00135418(scene, arg0->m_window_no, 1);
+        sceneSetPageAlpha(scene, temp_a1, 0);
+        sceneSetPageBgColor(scene, arg0->m_window_no, 1);
     }
-    func_00135594(D_006E9840.getScene(), arg0->m_window_no);
+    sceneClearPage(D_006E9840.getScene(), arg0->m_window_no);
     func_0018741C(arg0->m_sub);
     func_001874F4(arg0->m_sub, arg0->m_window_no, arg0->m_msgPtr, arg3->m_unk14);
     scePrintf("TskMsgMan::TskMsgMan \n");
@@ -1311,9 +1311,9 @@ void TskMsgMan::term()
 
     func_00187464(arg0->m_sub);
     MagScene *scene = &sys->m_scene;
-    func_001351B0(scene, (unsigned int)arg0->m_window_no, 1);
-    func_00135594(scene, (unsigned int)arg0->m_window_no);
-    func_001348B0(scene, (unsigned int)arg0->m_window_no);
+    sceneHideWindow(scene, (unsigned int)arg0->m_window_no, 1);
+    sceneClearPage(scene, (unsigned int)arg0->m_window_no);
+    sceneCloseWindow(scene, (unsigned int)arg0->m_window_no);
     arg0->m_mode = 0;
 }
 
@@ -1384,22 +1384,22 @@ extern "C" void func_001F50B8(TskMsgMan *arg0, const char *arg1, int arg2, int a
     arg0->m_unk208 = arg2;
     func_00187464(sub);
     scene = D_006E9840.getScene();
-    func_001351B0(scene, (unsigned int)arg0->m_window_no, 1);
-    func_00135594(scene, (unsigned int)arg0->m_window_no);
-    func_001348B0(scene, (unsigned int)arg0->m_window_no);
+    sceneHideWindow(scene, (unsigned int)arg0->m_window_no, 1);
+    sceneClearPage(scene, (unsigned int)arg0->m_window_no);
+    sceneCloseWindow(scene, (unsigned int)arg0->m_window_no);
     arg0->m_rect.m_w = 0x8001;
-    no = func_00134730(scene, arg0->m_rect.m_h, arg0->m_rect.m_unk10, arg0->m_rect.m_unk18, -1);
+    no = sceneOpenWindow(scene, arg0->m_rect.m_h, arg0->m_rect.m_unk10, arg0->m_rect.m_unk18, -1);
     arg0->m_window_no = no;
     D_006E9840.setWindowRect(no, arg0->m_rect.m_x, arg0->m_rect.m_y, arg0->m_rect.m_w, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
-    func_00134CD0(scene, (unsigned int)arg0->m_window_no, 0, 0, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
+    sceneSetWindowTexRect(scene, (unsigned int)arg0->m_window_no, 0, 0, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
     if (arg4 != 0) {
-        func_00135494(scene, (unsigned int)arg0->m_window_no, 1);
-        func_00135418(scene, (unsigned int)arg0->m_window_no, 0);
+        sceneSetPageAlpha(scene, (unsigned int)arg0->m_window_no, 1);
+        sceneSetPageBgColor(scene, (unsigned int)arg0->m_window_no, 0);
     } else {
-        func_00135494(scene, (unsigned int)arg0->m_window_no, 0);
-        func_00135418(scene, (unsigned int)arg0->m_window_no, 1);
+        sceneSetPageAlpha(scene, (unsigned int)arg0->m_window_no, 0);
+        sceneSetPageBgColor(scene, (unsigned int)arg0->m_window_no, 1);
     }
-    func_00135594(D_006E9840.getScene(), (unsigned int)arg0->m_window_no);
+    sceneClearPage(D_006E9840.getScene(), (unsigned int)arg0->m_window_no);
     func_0018741C(sub);
     func_001874F4((MsgWin *)sub, 0, arg0->m_msgPtr, arg0->m_rect.m_unk14);
 }

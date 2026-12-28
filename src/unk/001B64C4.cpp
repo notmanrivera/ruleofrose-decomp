@@ -81,9 +81,9 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
                 if (arg0->m_unk246C == 0) {
                     sys = &D_006E9840;
                     scene = &sys->m_scene;
-                    func_0013511C(scene, arg0->m_texHandle, 0, 0, 0x80);
-                    func_001351B0(scene, arg0->m_texHandle, 0);
-                    func_00135088(scene, arg0->m_texHandle, 0xF, 0, 0x80);
+                    sceneFadeOutWindow(scene, arg0->m_texHandle, 0, 0, 0x80);
+                    sceneHideWindow(scene, arg0->m_texHandle, 0);
+                    sceneFadeInWindow(scene, arg0->m_texHandle, 0xF, 0, 0x80);
                     func_001C5094(&D_007812C0, 8, 1, 0);
                     func_001C5094(&D_007812C0, 4, 1, 0);
                     func_001C51E0(&D_007812C0, 8, 0xF);
@@ -617,7 +617,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         self->m_subState = next;
         func_001CF95C(&D_007812C0);
         requestFadeOut(sysScene(&D_006E9840), 0xA, 7, 0);
-        func_0013511C(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
+        sceneFadeOutWindow(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
         func_001C5240(&D_007812C0, 8, 0xA);
         func_001C5240(&D_007812C0, 4, 0xA);
         break;
@@ -664,7 +664,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         if (self->m_fadeTimer-- <= 0) {
                 func_001C5094(&D_007812C0, 2, 0, 0);
             requestFadeIn(sysScene(&D_006E9840), 0xA, 7, 0);
-            func_00135088(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
+            sceneFadeInWindow(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
             if (!D_007B2060->chkFlag(60) || self->m_unk246C == 1) {
                 func_001C5094(&D_007812C0, 8, 1, 0);
                 func_001C5094(&D_007812C0, 4, 1, 0);
@@ -1002,13 +1002,13 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
 
     switch ((int)self->m_subState) {
     case 0: {
-        self->m_giftWin = func_00134730(&((MagSystem *)self->m_unk1B5C)->m_scene, 0x200, 0x100, 0, -1);
-        func_00135594(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin);
+        self->m_giftWin = sceneOpenWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, 0x200, 0x100, 0, -1);
+        sceneClearPage(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin);
         MnuRpk *rpk = &self->m_rpk0;
         ((MagSystem *)self->m_unk1B5C)->setWindowRect(self->m_giftWin, 0xA0, 0x82, 0x32767, 0x200, 0x100);
-        func_001351B0(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0);
+        sceneHideWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0);
         ((MagSystem *)self->m_unk1B5C)->drawWindowText(self->m_giftWin, 0, 0, (int)"Choose a gift to offer.", 0);
-        func_00135088(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
+        sceneFadeInWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
         self->m_cursor[list] = 2;
         self->m_cursor[menu] = 0;
         sprSetLayer(rpk, 3, 2);
@@ -1125,7 +1125,7 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
     if (((padTriggerU(pad) >> 13) & 1) || ((padTriggerU(pad) >> 3) & 1)) {
         func_0017F8FC(&D_007B2580, 4);
         result = 1;
-        func_0013511C(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
+        sceneFadeOutWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
         ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 1;
         ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = 0xA00;
     }

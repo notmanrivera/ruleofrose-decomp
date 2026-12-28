@@ -38,8 +38,8 @@ struct MagPCMoveMotions {
 };
 extern const MagPCMoveMotions D_00297240[];
 extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
-extern "C" int func_00133F68(MagScene *, int, int, unsigned int, int);
-extern "C" int func_00133E94(MagScene *, int, int, int, int, int);
+extern "C" int sceneAddLineStrip(MagScene *, int, int, unsigned int, int);
+extern "C" int sceneAddStrip(MagScene *, int, int, int, int, int);
 void vecCross(float *, float *, float *);
 extern DogModelHit D_00664590;
 extern DogVector D_00664600[4];
@@ -201,8 +201,8 @@ extern "C" float func_0011E0D8(MagLifePC *self, DogVector *out, const DogVector 
         end->m_x = endX + offset->m_x;
         if (initialized == 0) {
             D_00297308 = 1;
-            func_00133F68(self->m_scene, 2, (int)D_00664600, 0x80FF8030U, 0);
-            func_00133E94(self->m_scene, 3, (int)D_00664590.m_tri, (int)D_00297310, 0, -1);
+            sceneAddLineStrip(self->m_scene, 2, (int)D_00664600, 0x80FF8030U, 0);
+            sceneAddStrip(self->m_scene, 3, (int)D_00664590.m_tri, (int)D_00297310, 0, -1);
         }
     }
     return distance;
@@ -436,7 +436,7 @@ extern "C" float func_0011EA04(MagLifePC *self, DogVector *origin, DogVector *mo
     }
     if (self->m_unk218 != 0.0f && D_00297344 == 0) {
         D_00297344 = 1;
-        func_00133E94(self->m_scene, 3, (int)D_00664640.m_tri, (int)D_00297350, 0, -1);
+        sceneAddStrip(self->m_scene, 3, (int)D_00664640.m_tri, (int)D_00297350, 0, -1);
     }
     return result;
 }

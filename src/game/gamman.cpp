@@ -5427,8 +5427,8 @@ extern "C" void func_001CFAA8(GamMan *arg0)
     int temp_v0 = arg0->m_sysMsgHND;
     if (temp_v0 != -1) {
         MagScene *scene = D_006E9840.getScene();
-        func_00135594(scene, temp_v0);
-        func_001348B0(scene, arg0->m_sysMsgHND);
+        sceneClearPage(scene, temp_v0);
+        sceneCloseWindow(scene, arg0->m_sysMsgHND);
         arg0->m_sysMsgHND = -1;
     }
     arg0->m_msgMode = 0;

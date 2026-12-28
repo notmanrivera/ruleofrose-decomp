@@ -355,14 +355,14 @@ int MagScene::func_0013F280(int theType, const int *theParam, int theA)
         buf[0x3FF] = 0;
         msg = buf;
     }
-    int no = func_00134730(this, 0x100, 0x100, 0, 100);
+    int no = sceneOpenWindow(this, 0x100, 0x100, 0, 100);
     if (no >= 0) {
-        func_00135494(this, no, theA);
-        func_00135594(this, no);
-        func_00134AB8(this, no, 0x100, 0x60);
-        func_00135234(no, 0, 0, (int)msg, 0);
-        func_00134A00(this, no, 0x80, 0xE0, 30000);
-        func_00134CD0(this, no, 0, 0, 0x100, 0x60);
+        sceneSetPageAlpha(this, no, theA);
+        sceneClearPage(this, no);
+        sceneSetWindowSize(this, no, 0x100, 0x60);
+        drawWindowText(no, 0, 0, (int)msg, 0);
+        sceneSetWindowPos(this, no, 0x80, 0xE0, 30000);
+        sceneSetWindowTexRect(this, no, 0, 0, 0x100, 0x60);
     }
     BedSubMode *sub = &m_sub_mode;
     int mode = 5;
@@ -380,6 +380,6 @@ int MagScene::isWindowOpen(int theNo)
 void MagScene::func_0013F458(int theNo)
 {
     func_0013F09C();
-    func_001348B0(this, theNo);
+    sceneCloseWindow(this, theNo);
     m_sub_mode.pop();
 }

@@ -1681,8 +1681,8 @@ extern "C" void func_001AB5E4(MnuOpt *arg0)
         func_0018C130((MnuRpk *)&arg0->m_rpk);
         MagSystem *sys = &D_006E9840;
         MagScene *scene = &sys->m_scene;
-        func_00135594(scene, arg0->m_winId);
-        func_001348B0(scene, arg0->m_winId);
+        sceneClearPage(scene, arg0->m_winId);
+        sceneCloseWindow(scene, arg0->m_winId);
         func_00187464((MsgWin *)&arg0->m_msgWin[0]);
         func_001AB6F4((MnuOpt *)arg0);
         arg0->m_active = 0;
@@ -1776,11 +1776,11 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
     case 0: {
         register MagSystem *system PS2_REG("$16") = &D_006E9840;
         MagScene *scene = &system->m_scene;
-        int window = func_00134730(scene, 0x200, 0xE0, 0, -1);
+        int window = sceneOpenWindow(scene, 0x200, 0xE0, 0, -1);
         self->m_winId = window;
-        func_00135594(scene, window);
+        sceneClearPage(scene, window);
         system->setWindowRect(self->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
-        func_001351B0(scene, self->m_winId, 0);
+        sceneHideWindow(scene, self->m_winId, 0);
         const char *text = func_001832E8(0x1C);
         func_001874F4(&self->m_msgWin[0], self->m_winId, text, 0);
         self->m_step0 = 1;
@@ -1802,7 +1802,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
         register MagSystem *system PS2_REG("$4") = &D_006E9840;
         register MagScene *scene PS2_REG("$4") = &system->m_scene;
-        func_00135088(scene, self->m_winId, 0xF, 0, 0x80);
+        sceneFadeInWindow(scene, self->m_winId, 0xF, 0, 0x80);
         func_001C5094(&D_007812C0, 4, 1, 0);
         func_001C5168(&D_007812C0, 4, 0x1A8, 0x19A);
         func_001C51E0(&D_007812C0, 4, 0xF);
@@ -1820,7 +1820,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         register int next PS2_REG("$16") = 7;
         requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
         register MagSystem *system PS2_REG("$4") = &D_006E9840;
-        func_0013511C(&system->m_scene, self->m_winId, 0xF, 0, 0x80);
+        sceneFadeOutWindow(&system->m_scene, self->m_winId, 0xF, 0, 0x80);
         func_001C5240(&D_007812C0, 4, 0xF);
         self->m_step0 = next;
         // fall through
@@ -1831,8 +1831,8 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
             register MagSystem *system PS2_REG("$16") = &D_006E9840;
             MagScene *scene = &system->m_scene;
             self->m_rpk.m_active = 0;
-            func_00135594(scene, self->m_winId);
-            func_001348B0(scene, self->m_winId);
+            sceneClearPage(scene, self->m_winId);
+            sceneCloseWindow(scene, self->m_winId);
             func_001C5094(&D_007812C0, 4, 0, 0);
             self->m_step0 = 8;
         }
@@ -3790,8 +3790,8 @@ extern "C" void func_001AEBC8(MnuItem *arg0)
         func_0018C130((MnuRpk *)&arg0->m_rpk[0]);
         MagSystem *sys = &D_006E9840;
         MagScene *scene = &sys->m_scene;
-        func_00135594(scene, arg0->m_winId);
-        func_001348B0(scene, arg0->m_winId);
+        sceneClearPage(scene, arg0->m_winId);
+        sceneCloseWindow(scene, arg0->m_winId);
         func_00187464((MsgWin *)&arg0->m_msgWin[0]);
         func_001AEE50((MnuItem *)arg0);
         arg0->m_active = 0;
@@ -4629,13 +4629,13 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
     case 0:
         {
             MagScene *scene = D_006E9840.getScene();
-            arg0->m_winId = func_00134730(scene, 0x200, 0xE0, 0, -1);
-            func_00135594(scene, arg0->m_winId);
+            arg0->m_winId = sceneOpenWindow(scene, 0x200, 0xE0, 0, -1);
+            sceneClearPage(scene, arg0->m_winId);
             D_006E9840.setWindowRect(arg0->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
             if (D_007B2060->m_flags & 0x10000000) {
-                func_001351B0(scene, arg0->m_winId, 1);
+                sceneHideWindow(scene, arg0->m_winId, 1);
             } else {
-                func_001351B0(scene, arg0->m_winId, 0);
+                sceneHideWindow(scene, arg0->m_winId, 0);
             }
             func_001874F4(arg0->m_msgWin, arg0->m_winId, func_001832E8(0x17), 0);
             arg0->m_unk26FC = -1;
@@ -4719,7 +4719,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
                 break;
             }
             requestFadeIn(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
-            func_00135088(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
+            sceneFadeInWindow(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
             func_001C51E0(&D_007812C0, 8, 0xF);
             func_001C51E0(&D_007812C0, 4, 0xF);
             arg0->m_unk2470 = itemFlagOn(60);
@@ -4755,7 +4755,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
         break;
     case 6:
         requestFadeOut(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
-        func_0013511C(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
+        sceneFadeOutWindow(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
         {
         int next = 7;
         func_001C5240(&D_007812C0, 8, 0xF);
@@ -4769,13 +4769,13 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
         {
             int ready = getFadeState(&((MagSystem *)arg0->m_unk1B5C)->m_scene) >= 5;
             if (ready == 1) {
-                func_00135594(D_006E9840.getScene(), arg0->m_winId);
-                func_001348B0(D_006E9840.getScene(), arg0->m_winId);
+                sceneClearPage(D_006E9840.getScene(), arg0->m_winId);
+                sceneCloseWindow(D_006E9840.getScene(), arg0->m_winId);
                 func_001C5094(&D_007812C0, 8, 0, 0);
                 func_001C5094(&D_007812C0, 4, 0, 0);
                 ((MagSystem *)arg0->m_unk1B5C)->m_scene.m_unk2AA84 = ready;
                 if (arg0->m_unk26FC >= 0) {
-                    func_001348B0(&((MagSystem *)arg0->m_unk1B5C)->m_scene, arg0->m_unk26FC);
+                    sceneCloseWindow(&((MagSystem *)arg0->m_unk1B5C)->m_scene, arg0->m_unk26FC);
                 }
                 ret = 1;
                 itemFlagClear(62);

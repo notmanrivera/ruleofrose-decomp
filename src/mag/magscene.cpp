@@ -705,9 +705,9 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
             if (m_window[i]) {
                 int w80 = m_window[i]->m_unk80;
                 if (w80 == 0) {
-                    func_001348B0(this, i);
+                    sceneCloseWindow(this, i);
                 } else if (w80 > 0 && (unsigned short)((thePad0->m_press >> BEDPAD_BIT_CROSS) & 1)) {
-                    func_001348B0(this, i);
+                    sceneCloseWindow(this, i);
                 }
             }
         }
@@ -1199,7 +1199,7 @@ extern "C" float sceneCollideWall(MagScene *self, const float *theFrom, const fl
     return -1.0f;
 }
 
-extern "C" int func_00133E94(MagScene *self, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int sceneAddStrip(MagScene *self, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     for (int i = 0; 0x2000 > i; i++) {
         switch (self->m_strip[i].m_sub.m_unk0E)
@@ -1217,7 +1217,7 @@ extern "C" int func_00133E94(MagScene *self, int arg1, int arg2, int arg3, int a
     return -1;
 }
 
-extern "C" int func_00133EFC(MagScene *self, int arg1, int arg2, int arg3, int arg4)
+extern "C" int sceneAddStripKind1(MagScene *self, int arg1, int arg2, int arg3, int arg4)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_unk0E == -1) {
@@ -1232,7 +1232,7 @@ extern "C" int func_00133EFC(MagScene *self, int arg1, int arg2, int arg3, int a
     return -1;
 }
 
-extern "C" int func_00133F68(MagScene *self, int arg1, int arg2, unsigned int arg3, int arg4)
+extern "C" int sceneAddLineStrip(MagScene *self, int arg1, int arg2, unsigned int arg3, int arg4)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_unk0E == -1) {
@@ -1250,7 +1250,7 @@ extern "C" int func_00133F68(MagScene *self, int arg1, int arg2, unsigned int ar
     return -1;
 }
 
-extern "C" int func_00134114(MagScene *self, int arg1, int arg2, unsigned int arg3)
+extern "C" int sceneAddStripKind3(MagScene *self, int arg1, int arg2, unsigned int arg3)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_unk0E == -1) {
@@ -1267,7 +1267,7 @@ extern "C" int func_00134114(MagScene *self, int arg1, int arg2, unsigned int ar
     return -1;
 }
 
-extern "C" int func_001342BC(MagScene *self, int arg1, unsigned int arg2)
+extern "C" int sceneAddStripKind4(MagScene *self, int arg1, unsigned int arg2)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_unk0E == -1) {
@@ -1283,7 +1283,7 @@ extern "C" int func_001342BC(MagScene *self, int arg1, unsigned int arg2)
     return -1;
 }
 
-extern "C" int func_00134460(MagScene *self, int arg1, float fparg0)
+extern "C" int sceneAddStripKind5(MagScene *self, int arg1, float fparg0)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_unk0E == -1) {
@@ -1296,7 +1296,7 @@ extern "C" int func_00134460(MagScene *self, int arg1, float fparg0)
     return -1;
 }
 
-extern "C" int func_001344C4(MagScene *self, int arg1, unsigned int arg2)
+extern "C" int sceneSetStripColor(MagScene *self, int arg1, unsigned int arg2)
 {
     self->m_strip[arg1].m_unk00 = (float)(arg2 & 0xFF) / 255.0f;
     self->m_strip[arg1].m_unk04 = (float)((arg2 >> 8) & 0xFF) / 255.0f;
@@ -1305,7 +1305,7 @@ extern "C" int func_001344C4(MagScene *self, int arg1, unsigned int arg2)
     return 1;
 }
 
-extern "C" int func_00134624(MagScene *self, const MagUnk437E0 *arg1)
+extern "C" int sceneCopyStrip(MagScene *self, const MagUnk437E0 *arg1)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_unk0E == -1) {
@@ -1316,7 +1316,7 @@ extern "C" int func_00134624(MagScene *self, const MagUnk437E0 *arg1)
     return -1;
 }
 
-extern "C" void func_00134698(MagScene *self, int arg1)
+extern "C" void sceneClearStrip(MagScene *self, int arg1)
 {
     if (arg1 < 0) {
         for (int i = 0; i < 0x2000; i++) {
@@ -1333,7 +1333,7 @@ extern "C" void func_00134698(MagScene *self, int arg1)
     }
 }
 
-extern "C" int func_00134730(MagScene *self, int theW, int theH, int theA, int theFlag)
+extern "C" int sceneOpenWindow(MagScene *self, int theW, int theH, int theA, int theFlag)
 {
     int n;
     for (n = 0; n < 4; n++) {
@@ -1362,7 +1362,7 @@ extern "C" int func_00134730(MagScene *self, int theW, int theH, int theA, int t
 }
 
 
-extern "C" void func_001348B0(MagScene *self, int winNo)
+extern "C" void sceneCloseWindow(MagScene *self, int winNo)
 {
 #line 2137
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1374,7 +1374,7 @@ extern "C" void func_001348B0(MagScene *self, int winNo)
 }
 
 
-void MagScene::func_00134944(int theN, int *theParam)
+void MagScene::setWindowRect(int theN, int *theParam)
 {
 #line 2156
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
@@ -1389,7 +1389,7 @@ void MagScene::func_00134944(int theN, int *theParam)
 }
 
 
-extern "C" void func_00134A00(MagScene *self, int winNo, int theX, int theY, int theZ)
+extern "C" void sceneSetWindowPos(MagScene *self, int winNo, int theX, int theY, int theZ)
 {
 #line 2179
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1409,7 +1409,7 @@ extern "C" void func_00134A00(MagScene *self, int winNo, int theX, int theY, int
 }
 
 
-extern "C" void func_00134AB8(MagScene *self, int winNo, int theW, int theH)
+extern "C" void sceneSetWindowSize(MagScene *self, int winNo, int theW, int theH)
 {
 #line 2194
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1421,7 +1421,7 @@ extern "C" void func_00134AB8(MagScene *self, int winNo, int theW, int theH)
 }
 
 
-extern "C" void func_00134B34(MagScene *self, int winNo, int a, int b)
+extern "C" void sceneGetWindowPosXY(MagScene *self, int winNo, int a, int b)
 {
 #line 2205
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1431,7 +1431,7 @@ extern "C" void func_00134B34(MagScene *self, int winNo, int a, int b)
 }
 
 
-extern "C" void func_00134BB8(MagScene *self, int winNo, int *theX, int *theY, int *theZ)
+extern "C" void sceneGetWindowPos(MagScene *self, int winNo, int *theX, int *theY, int *theZ)
 {
 #line 2215
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1441,7 +1441,7 @@ extern "C" void func_00134BB8(MagScene *self, int winNo, int *theX, int *theY, i
 }
 
 
-extern "C" void func_00134C4C(MagScene *self, int theN, int *theW, int *theH)
+extern "C" void sceneGetWindowSize(MagScene *self, int theN, int *theW, int *theH)
 {
 #line 2225
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
@@ -1453,7 +1453,7 @@ extern "C" void func_00134C4C(MagScene *self, int theN, int *theW, int *theH)
 }
 
 
-extern "C" void func_00134CD0(MagScene *self, int theN, int theX, int theY, int theW, int theH)
+extern "C" void sceneSetWindowTexRect(MagScene *self, int theN, int theX, int theY, int theW, int theH)
 {
 #line 2242
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
@@ -1467,7 +1467,7 @@ extern "C" void func_00134CD0(MagScene *self, int theN, int theX, int theY, int 
 }
 
 
-extern "C" void func_00134D6C(MagScene *self, int theN, int *theX, int *theY, int *theW, int *theH)
+extern "C" void sceneGetWindowTexRect(MagScene *self, int theN, int *theX, int *theY, int *theW, int *theH)
 {
 #line 2252
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
@@ -1481,7 +1481,7 @@ extern "C" void func_00134D6C(MagScene *self, int theN, int *theX, int *theY, in
 }
 
 
-extern "C" void func_00134E18(MagScene *self, int theN, int *theOut)
+extern "C" void sceneGetWindowCharH(MagScene *self, int theN, int *theOut)
 {
 #line 2262
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
@@ -1492,7 +1492,7 @@ extern "C" void func_00134E18(MagScene *self, int theN, int *theOut)
 }
 
 
-extern "C" void func_00134E88(MagScene *self, int winNo, int a, int b, int c, int d)
+extern "C" void sceneGetWindowCharMetrics(MagScene *self, int winNo, int a, int b, int c, int d)
 {
 #line 2272
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1502,7 +1502,7 @@ extern "C" void func_00134E88(MagScene *self, int winNo, int a, int b, int c, in
 }
 
 
-extern "C" void func_00134F2C(MagScene *self, int winNo, int a)
+extern "C" void sceneSetWindowUseProp(MagScene *self, int winNo, int a)
 {
 #line 2282
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1512,7 +1512,7 @@ extern "C" void func_00134F2C(MagScene *self, int winNo, int a)
 }
 
 
-extern "C" void func_00134FA0(MagScene *self, int winNo, int a)
+extern "C" void sceneSetWindowFixedStep(MagScene *self, int winNo, int a)
 {
 #line 2292
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1522,7 +1522,7 @@ extern "C" void func_00134FA0(MagScene *self, int winNo, int a)
 }
 
 
-extern "C" void func_00135014(MagScene *self, int winNo, int a)
+extern "C" void sceneSetWindowPropStep(MagScene *self, int winNo, int a)
 {
 #line 2302
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1532,7 +1532,7 @@ extern "C" void func_00135014(MagScene *self, int winNo, int a)
 }
 
 
-extern "C" void func_00135088(MagScene *self, int theN, int a, int b, int c)
+extern "C" void sceneFadeInWindow(MagScene *self, int theN, int a, int b, int c)
 {
 #line 2318
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
@@ -1542,7 +1542,7 @@ extern "C" void func_00135088(MagScene *self, int theN, int a, int b, int c)
 }
 
 
-extern "C" void func_0013511C(MagScene *self, int theN, int a, int b, int c)
+extern "C" void sceneFadeOutWindow(MagScene *self, int theN, int a, int b, int c)
 {
 #line 2333
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
@@ -1552,7 +1552,7 @@ extern "C" void func_0013511C(MagScene *self, int theN, int a, int b, int c)
 }
 
 
-extern "C" void func_001351B0(MagScene *self, int winNo, int theHide)
+extern "C" void sceneHideWindow(MagScene *self, int winNo, int theHide)
 {
 #line 2349
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1566,7 +1566,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED680);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED6A8);
 
-void MagScene::func_00135234(int winNo, int theB, int theC, int str, int theE)
+void MagScene::drawWindowText(int winNo, int theB, int theC, int str, int theE)
 {
 #line 2369
     ASSERT(str != __null);
@@ -1582,7 +1582,7 @@ void MagScene::func_00135234(int winNo, int theB, int theC, int str, int theE)
     }
 }
 
-extern "C" void func_00135364(MagScene *self, int winNo, int theA, int theB)
+extern "C" void sceneAddWindowText(MagScene *self, int winNo, int theA, int theB)
 {
 #line 2395
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1594,7 +1594,7 @@ extern "C" void func_00135364(MagScene *self, int winNo, int theA, int theB)
 }
 
 
-extern "C" void func_00135418(MagScene *self, int winNo, int theA)
+extern "C" void sceneSetPageBgColor(MagScene *self, int winNo, int theA)
 {
 #line 2409
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1602,28 +1602,28 @@ extern "C" void func_00135418(MagScene *self, int winNo, int theA)
 }
 
 
-extern "C" void func_00135494(MagScene *self, int winNo, int theA)
+extern "C" void sceneSetPageAlpha(MagScene *self, int winNo, int theA)
 {
 #line 2417
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     func_001BFF5C(&self->m_fnt_man[winNo].m_canvas, theA);
-    func_00135418(self, winNo, 0);
+    sceneSetPageBgColor(self, winNo, 0);
 }
 
 
-extern "C" void func_00135520(MagScene *self, int theN, int theA)
+extern "C" void sceneSetPageFgColor(MagScene *self, int theN, int theA)
 {
     func_001BFF64(&self->m_fnt_man[theN].m_canvas, theA);
 }
 
 
-extern "C" int func_0013555C(MagScene *self, int theN, const char *theText)
+extern "C" int sceneGetTextWidth(MagScene *self, int theN, const char *theText)
 {
     return func_001C047C(&self->m_fnt_man[theN].m_canvas, (const unsigned char *)theText);
 }
 
 
-extern "C" void func_00135594(MagScene *self, int winNo)
+extern "C" void sceneClearPage(MagScene *self, int winNo)
 {
 #line 2452
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1633,7 +1633,7 @@ extern "C" void func_00135594(MagScene *self, int winNo)
 }
 
 
-extern "C" void func_00135628(MagScene *self, int winNo)
+extern "C" void sceneSendPage(MagScene *self, int winNo)
 {
 #line 2469
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
@@ -1642,7 +1642,7 @@ extern "C" void func_00135628(MagScene *self, int winNo)
 }
 
 
-extern "C" void func_0013569C(MagScene *self, int theN, int theA)
+extern "C" void sceneScrollPage(MagScene *self, int theN, int theA)
 {
 #line 2478
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
@@ -1652,7 +1652,7 @@ extern "C" void func_0013569C(MagScene *self, int theN, int theA)
 }
 
 
-extern "C" void func_00135740(MagScene *self, int winNo)
+extern "C" void sceneSetPageFont(MagScene *self, int winNo)
 {
 #line 2489
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);

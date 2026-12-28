@@ -643,15 +643,15 @@ extern "C" int func_00191938(S2dMes *arg0)
         if (name != 0) {
             strcpy(mes->m_text, SHOWN(name));
         }
-        int win = func_00134730(&mes->m_system->m_scene, 0x200, 0x100, 0, -1);
+        int win = sceneOpenWindow(&mes->m_system->m_scene, 0x200, 0x100, 0, -1);
         mes->m_unk948 = win;
-        int w = func_0013555C(&mes->m_system->m_scene, win, mes->m_text);
+        int w = sceneGetTextWidth(&mes->m_system->m_scene, win, mes->m_text);
         int x = 0x100 - w / 2;
-        func_00135594(&mes->m_system->m_scene, mes->m_unk948);
+        sceneClearPage(&mes->m_system->m_scene, mes->m_unk948);
         mes->m_system->setWindowRect(mes->m_unk948, x, 0x168, 0xFFFF, 0x200, 0x100);
-        func_001351B0(&mes->m_system->m_scene, mes->m_unk948, 0);
+        sceneHideWindow(&mes->m_system->m_scene, mes->m_unk948, 0);
         mes->m_system->drawWindowText(mes->m_unk948, 0, 0, (int)mes->m_text, 0);
-        func_00135088(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
+        sceneFadeInWindow(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
         MnuRpk *rpk = &mes->m_rpk;
         rpk->m_sprTbl[2].m_basePos[0] = 0x9C0;
         rpk->m_sprTbl[2].m_basePos[1] = 0x17C0;
@@ -666,14 +666,14 @@ extern "C" int func_00191938(S2dMes *arg0)
     case 15:
         mes->m_unk940 = 0;
         func_0018F520(&mes->m_rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
-        func_0013511C(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
+        sceneFadeOutWindow(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
         mes->m_unk40 = 0xE;
         break;
     case 14:
         mes->m_unk940++;
         if (mes->m_unk940 > mes->m_unk94C) {
             ret = 1;
-            func_001348B0(&mes->m_system->m_scene, mes->m_unk948);
+            sceneCloseWindow(&mes->m_system->m_scene, mes->m_unk948);
             mes->m_unk40 = 0;
         }
         break;

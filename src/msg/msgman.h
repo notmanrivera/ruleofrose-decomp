@@ -32,9 +32,9 @@ struct MsgWin {
     int m_unk50; // +0x050: window base x, set with m_x by a command
     int m_top; // +0x054: window base y; m_y is m_top, or m_top plus the text height when m_flg == 1
     int m_unk58; // +0x058
-    int m_x; // +0x05C: window x passed to func_00134A00
-    int m_y; // +0x060: window y passed to func_00134A00
-    int m_z; // +0x064: window z passed to func_00134A00
+    int m_x; // +0x05C: window x passed to sceneSetWindowPos
+    int m_y; // +0x060: window y passed to sceneSetWindowPos
+    int m_z; // +0x064: window z passed to sceneSetWindowPos
     int m_w; // +0x068: text area width (default 0x9C)
     int m_unk6C; // +0x06C
     int m_unk70; // +0x070

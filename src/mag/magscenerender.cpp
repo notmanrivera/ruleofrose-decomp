@@ -485,7 +485,7 @@ extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, I3dDr
 #include "mag/magscenecamera.h"
 extern "C" void *func_0021DD10(void *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector *, const I3dVector *, const I3dVector *, const unsigned char *);
 extern "C" unsigned long long *func_0021E1D8(unsigned long long *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector, const I3dVector *, const unsigned char *);
-extern "C" void func_00134698(MagScene *, int);
+extern "C" void sceneClearStrip(MagScene *, int);
 extern "C" int func_002230E8(I3dRenderStage *, const I3dMatrix, const I3dVector, const I3dVector, const I3dVector);
 extern "C" int func_00222F88(I3dRenderStage *, const I3dVector, const I3dVector, const I3dVector);
 extern "C" int func_00223050(I3dRenderStage *, const I3dMatrix, const I3dVector, float);
@@ -527,7 +527,7 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *arg1)
             }
             if (scene->m_strip[i].m_sub.m_unk08 > 0) {
                 if (--scene->m_strip[i].m_sub.m_unk08 <= 0) {
-                    func_00134698(scene, i);
+                    sceneClearStrip(scene, i);
                 }
             }
         }

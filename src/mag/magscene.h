@@ -586,8 +586,8 @@ public:
     void setPcActor(int theNo, int theType);
     void setBwnActor(int theA, int theB);
     void update(BedPad *thePad0, BedPad *thePad1);
-    void func_00134944(int theA, int *theParam);
-    void func_00135234(int theA, int theB, int theC, int theD, int theE);
+    void setWindowRect(int theA, int *theParam);
+    void drawWindowText(int theA, int theB, int theC, int theD, int theE);
     void termWorld();
     // Builds a model from the loaded pack theData as number theNo (9999: the
     // next free one; mag/magscene2.cpp) and returns its number.

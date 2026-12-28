@@ -253,26 +253,26 @@ extern "C" int func_001A5584(void *rawArg0, int rawArg1)
     case 1:
         if (arg0->m_active == 1) {
             arg0->m_subStep = 3;
-            arg0->m_winId = func_00134730(&((MagSystem *)arg0->m_sys)->m_scene, 0x100, 0x100, 0, -1);
+            arg0->m_winId = sceneOpenWindow(&((MagSystem *)arg0->m_sys)->m_scene, 0x100, 0x100, 0, -1);
             ((MagSystem *)arg0->m_sys)->setWindowRect(arg0->m_winId, arg0->m_arg3, arg0->m_arg4, 0x7FFF, 0x100, 0x100);
-            func_00134CD0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0, 0, 0x100, 0x100);
-            func_00135494(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
-            func_00135418(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0);
-            func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
+            sceneSetWindowTexRect(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0, 0, 0x100, 0x100);
+            sceneSetPageAlpha(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
+            sceneSetPageBgColor(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0);
+            sceneClearPage(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
             for (int i = 0; i < arg0->m_max[0]; i++) {
                 func_001874F4((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
                 func_001874AC((MsgWin *)arg0->m_msgWin);
             }
             arg0->m_cursor[0] = 0;
             dirty = 1;
-            func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0);
+            sceneHideWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0);
         }
         break;
     case 3:
         break;
     case 4:
-        func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
-        func_001348B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
+        sceneHideWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
+        sceneCloseWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
         arg0->m_winId = -1;
         arg0->m_subStep = 1;
         arg0->m_active = 0;
@@ -312,7 +312,7 @@ extern "C" int func_001A5584(void *rawArg0, int rawArg1)
     if (dirty != 0 && (dirty & 7)) {
         if (dirty & 1) {
             arg0->m_pad7EC[0] = 0;
-            func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
+            sceneClearPage(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
             for (int i = 0; i < arg0->m_max[0]; i++) {
                 func_001874F4((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
                 func_001874AC((MsgWin *)arg0->m_msgWin);
@@ -406,8 +406,8 @@ extern "C" void func_001A5BF4(MnuSvld *arg0)
         register MagSystem *sys PS2_REG("$16") = &D_006E9840;
         func_001A5D74(arg0);
         MagScene *sc = sys->getScene();
-        func_00135594(sc, arg0->m_winId);
-        func_001348B0(sc, arg0->m_winId);
+        sceneClearPage(sc, arg0->m_winId);
+        sceneCloseWindow(sc, arg0->m_winId);
         func_00187464(arg0->m_msgWin);
         heapFree(arg0->m_saveBuf);
         arg0->m_saveBuf = 0;
@@ -494,10 +494,10 @@ extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
         if (arg0->m_winShown == 0) {
             register MagSystem *sys PS2_REG("$16") = &D_006E9840;
             MagScene *sc = sys->getScene();
-            func_001351B0(sc, arg0->m_winId, 0);
+            sceneHideWindow(sc, arg0->m_winId, 0);
             func_001C5094(&D_007812C0, 5, 1, 0);
             func_001C5094(&D_007812C0, 4, 1, 0);
-            func_00135088(sc, arg0->m_winId, 0xF, 0, 0x80);
+            sceneFadeInWindow(sc, arg0->m_winId, 0xF, 0, 0x80);
             func_001C51E0(&D_007812C0, 5, 0xF);
             func_001C51E0(&D_007812C0, 4, 0xF);
             arg0->m_winShown = 1;
@@ -506,7 +506,7 @@ extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
         if (arg0->m_winShown != 0) {
             register MagSystem *sys PS2_REG("$4") = &D_006E9840;
             MagScene *sc = sys->getScene();
-            func_0013511C(sc, arg0->m_winId, 0xF, 0, 0x80);
+            sceneFadeOutWindow(sc, arg0->m_winId, 0xF, 0, 0x80);
             func_001C5240(&D_007812C0, 5, 0xF);
             func_001C5240(&D_007812C0, 4, 0xF);
             arg0->m_winShown = 0;
@@ -514,7 +514,7 @@ extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
     }
 }
 
-extern "C" int func_00134730(MagScene *, int, int, int, int);
+extern "C" int sceneOpenWindow(MagScene *, int, int, int, int);
 extern "C" int func_00191F98(S2dMes *, int);
 extern "C" int func_00191FF0(S2dMes *, int);
 extern "C" int func_001920C4(S2dMes *, int);
@@ -543,11 +543,11 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         self->m_winShown = 0;
         self->m_doneFlag = 0;
         MagScene *scene = sys->getScene();
-        self->m_winId = func_00134730(scene, 0x200, 0xE0, 0, -1);
+        self->m_winId = sceneOpenWindow(scene, 0x200, 0xE0, 0, -1);
         S2dMes *mes = scene->getS2dMes();
-        func_00135594(scene, self->m_winId);
+        sceneClearPage(scene, self->m_winId);
         sys->setWindowRect(self->m_winId, 0x88, 0x1A0, 0x8001, 0x200, 0xE0);
-        func_001351B0(scene, self->m_winId, 1);
+        sceneHideWindow(scene, self->m_winId, 1);
         func_001874F4(self->m_msgWin, self->m_winId, func_001832E8(0x19), 0);
         func_001A6BF8(self);
         func_00191FF0(mes, 0);
@@ -686,7 +686,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
     case 6:
         requestFadeOut(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
         if (self->m_winShown != 0) {
-            func_0013511C(D_006E9840.getScene(), self->m_winId, 0xF, 0, 0x80);
+            sceneFadeOutWindow(D_006E9840.getScene(), self->m_winId, 0xF, 0, 0x80);
             func_001C5240(&D_007812C0, 5, 0xF);
             func_001C5240(&D_007812C0, 4, 0xF);
         }
@@ -718,8 +718,8 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         func_0018F0B4(rpk);
         self->m_step = 0;
         self->m_subStep = 0;
-        func_00135594(scene, self->m_winId);
-        func_001348B0(scene, self->m_winId);
+        sceneClearPage(scene, self->m_winId);
+        sceneCloseWindow(scene, self->m_winId);
         func_001C5094(&D_007812C0, 5, 0, 0);
         func_001C5094(&D_007812C0, 4, 0, 0);
         S2dMes *mes = scene->getS2dMes();

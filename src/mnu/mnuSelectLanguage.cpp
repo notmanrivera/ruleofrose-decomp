@@ -103,12 +103,12 @@ extern "C" void func_001BDC9C(MnuSelectLanguage *self)
         ror_assert(D_002FB330, 0xA0, D_002FB350);
     }
     func_0018741C(&self->m_msgWin[0]);
-    win = func_00134730(self->m_scene, 0x200, 0x100, 0, -1);
+    win = sceneOpenWindow(self->m_scene, 0x200, 0x100, 0, -1);
     self->m_unk1084 = win;
-    func_00135594(self->m_scene, (unsigned int)win);
-    func_00134A00(self->m_scene, (unsigned int)self->m_unk1084, 0xDC, 0x78, 0x7FFF);
-    func_00134AB8(self->m_scene, (unsigned int)self->m_unk1084, 0x200, 0x100);
-    func_001351B0(self->m_scene, (unsigned int)self->m_unk1084, 0);
+    sceneClearPage(self->m_scene, (unsigned int)win);
+    sceneSetWindowPos(self->m_scene, (unsigned int)self->m_unk1084, 0xDC, 0x78, 0x7FFF);
+    sceneSetWindowSize(self->m_scene, (unsigned int)self->m_unk1084, 0x200, 0x100);
+    sceneHideWindow(self->m_scene, (unsigned int)self->m_unk1084, 0);
 }
 
 extern "C" void func_001BDD48(MnuSelectLanguage *self)
@@ -120,8 +120,8 @@ extern "C" void func_001BDD48(MnuSelectLanguage *self)
     }
     win = self->m_unk1084;
     if (win >= 0) {
-        func_00135594(self->m_scene, (unsigned int)win);
-        func_001348B0(self->m_scene, (unsigned int)self->m_unk1084);
+        sceneClearPage(self->m_scene, (unsigned int)win);
+        sceneCloseWindow(self->m_scene, (unsigned int)self->m_unk1084);
         self->m_unk1084 = -1;
     }
     func_00187464(&self->m_msgWin[0]);
@@ -280,13 +280,13 @@ extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
                 (*cur)--;
             }
             func_0017F8FC(&D_007B2580, 1);
-            func_00135594(self->m_scene, (unsigned int)self->m_unk1084);
+            sceneClearPage(self->m_scene, (unsigned int)self->m_unk1084);
         } else if (thePad->m_dpadRepeat & BEDPAD_DOWN) {
             if (self->m_unk107C < 4) {
                 self->m_unk107C++;
             }
             func_0017F8FC(&D_007B2580, 1);
-            func_00135594(self->m_scene, (unsigned int)self->m_unk1084);
+            sceneClearPage(self->m_scene, (unsigned int)self->m_unk1084);
         }
         if ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) {
             D_006E9840.startSequence(self->m_unk107C);
@@ -297,7 +297,7 @@ extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
         break;
     case 2:
         fadeOutScene(&D_006E9840, 7, 7, 0);
-        func_00135594(self->m_scene, (unsigned int)self->m_unk1084);
+        sceneClearPage(self->m_scene, (unsigned int)self->m_unk1084);
         self->m_mode = 3;
         break;
     case 3:

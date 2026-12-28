@@ -54,11 +54,11 @@ int MagScene::func_0014324C(int theLevel)
     m_window[n]->func_00130778(&m_fnt_man[n].m_canvas);
     m_window[n]->m_font_tex = m_font_tex[n];
     m_life_man.add(m_window[n], 0x8000);
-    func_00135494(this, n, 1);
-    func_00135594(this, n);
-    func_00134AB8(this, n, 0x200, 0x100);
-    func_00134A00(this, n, 0, 0xA0, 30000);
-    func_00134CD0(this, n, 0, 0, 0x200, 0x100);
+    sceneSetPageAlpha(this, n, 1);
+    sceneClearPage(this, n);
+    sceneSetWindowSize(this, n, 0x200, 0x100);
+    sceneSetWindowPos(this, n, 0, 0xA0, 30000);
+    sceneSetWindowTexRect(this, n, 0, 0, 0x200, 0x100);
     m_dbg_window[theLevel] = n;
     return n;
 }
@@ -82,6 +82,6 @@ int MagScene::func_0014324C(int theLevel)
 void MagScene::func_00143430(int theLevel)
 {
     ASSERT(m_dbg_window[theLevel] >= 0);
-    func_001348B0(this, m_dbg_window[theLevel]);
+    sceneCloseWindow(this, m_dbg_window[theLevel]);
     m_dbg_window[theLevel] = -1;
 }

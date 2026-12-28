@@ -1265,13 +1265,13 @@ void MagSystem::getCameraMode(int *theOut)
 void MagSystem::setWindowRect(int theA, int theB, int theC, int theD, int theE, int theF)
 {
     int param[5] = {theB, theC, theD, theE, theF};
-    m_scene.func_00134944(theA, param);
+    m_scene.setWindowRect(theA, param);
 }
 
 // 0x001189BC
 void MagSystem::drawWindowText(int theA, int theB, int theC, int theD, int theE)
 {
-    m_scene.func_00135234(theA, theB, theC, theD, theE);
+    m_scene.drawWindowText(theA, theB, theC, theD, theE);
 }
 
 // 0x001189E4

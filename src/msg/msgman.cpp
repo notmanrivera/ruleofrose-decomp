@@ -10,9 +10,9 @@
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" void func_00134FA0(MagScene *, int, int);
-extern "C" void func_00135014(MagScene *, int, int);
-extern "C" void func_00134F2C(MagScene *, int, int);
+extern "C" void sceneSetWindowFixedStep(MagScene *, int, int);
+extern "C" void sceneSetWindowPropStep(MagScene *, int, int);
+extern "C" void sceneSetWindowUseProp(MagScene *, int, int);
 extern "C" int func_00191BA8(S2dMes *, int, int, int);
 extern "C" int func_00191C64(S2dMes *, int, int, int);
 extern "C" int func_00191D20(S2dMes *, int, int);
@@ -221,7 +221,7 @@ extern MsgWin::Parser D_002F71B8;
 #include "sdk/stdio.h"
 struct SndMan;
 extern "C" int func_001800D0(SndMan *, int);
-extern "C" void func_0013569C(MagScene *, int, int);
+extern "C" void sceneScrollPage(MagScene *, int, int);
 extern "C" void func_001848C4(MsgWin *, const char *, int *);
 extern "C" void func_001856FC(MsgWin *);
 extern "C" void func_002155F4(const char *file, int line, const char *expr);
@@ -510,10 +510,10 @@ extern "C" char *func_00183CE0(char *theOut, const char *theText)
     return theOut;
 }
 
-extern "C" void func_00134BB8(MagScene *, int, int *, int *, int *);
-extern "C" void func_00134C4C(MagScene *, int, int *, int *);
-extern "C" void func_00134D6C(MagScene *, int, int *, int *, int *, int *);
-extern "C" void func_00134E18(MagScene *, int, int *);
+extern "C" void sceneGetWindowPos(MagScene *, int, int *, int *, int *);
+extern "C" void sceneGetWindowSize(MagScene *, int, int *, int *);
+extern "C" void sceneGetWindowTexRect(MagScene *, int, int *, int *, int *, int *);
+extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
 extern "C" void func_002155F4(const char *, int, const char *);
 extern char D_006E92D0[];
 extern const char D_002F71C0[];
@@ -536,7 +536,7 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
     arg0->m_pos = 0;
     arg0->m_unk14 = 1;
     arg0->m_unk30 = 1;
-    func_00134F2C(&arg0->m_system->m_scene, arg0->m_no, 1);
+    sceneSetWindowUseProp(&arg0->m_system->m_scene, arg0->m_no, 1);
     arg0->m_unk88 = 0;
     arg0->m_unk8C = 2;
     func_00185704(arg0);
@@ -571,19 +571,19 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
     arg0->m_unk04 = 0;
     arg0->m_str104 = 0;
     if (arg0->m_unk0C == 0) {
-        func_00134BB8(&arg0->m_system->m_scene, arg1, &arg0->m_x, &arg0->m_y, &arg0->m_z);
+        sceneGetWindowPos(&arg0->m_system->m_scene, arg1, &arg0->m_x, &arg0->m_y, &arg0->m_z);
         arg0->m_unk50 = arg0->m_x;
         arg0->m_top = arg0->m_y;
         arg0->m_unk58 = arg0->m_z;
-        func_00134C4C(&arg0->m_system->m_scene, arg1, &arg0->m_w, &arg0->m_unk6C);
-        func_00134D6C(&arg0->m_system->m_scene, arg1, &arg0->m_unk70, &arg0->m_unk74, &arg0->m_unk78, &arg0->m_unk7C);
-        func_00134E18(&arg0->m_system->m_scene, arg1, &arg0->m_pitch);
+        sceneGetWindowSize(&arg0->m_system->m_scene, arg1, &arg0->m_w, &arg0->m_unk6C);
+        sceneGetWindowTexRect(&arg0->m_system->m_scene, arg1, &arg0->m_unk70, &arg0->m_unk74, &arg0->m_unk78, &arg0->m_unk7C);
+        sceneGetWindowCharH(&arg0->m_system->m_scene, arg1, &arg0->m_pitch);
         arg0->m_unk0C = 1;
     } else {
         arg0->m_x = arg0->m_unk50;
         arg0->m_y = arg0->m_top;
         arg0->m_z = arg0->m_unk58;
-        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, arg0->m_y, arg0->m_z);
+        sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, arg0->m_y, arg0->m_z);
     }
     arg0->m_unk90 = 0;
 }
@@ -1574,7 +1574,7 @@ extern "C" void func_001848C4(MsgWin *self, const char *str, int *outLen)
     }
 
     self->m_system->drawWindowText(self->m_no, self->m_unk38, self->m_unk3C, (int)buf, self->m_unk90);
-    int w = func_0013555C(&self->m_system->m_scene, self->m_no, buf);
+    int w = sceneGetTextWidth(&self->m_system->m_scene, self->m_no, buf);
     const char *k2 = D_002F72B8;
     const char *k3 = D_002F72C0;
     if (buf[0] == k2[0] && buf[1] == k2[1]) {
@@ -1645,7 +1645,7 @@ extern "C" int msgWinRun(MsgWin *self)
             diff = self->m_scrollDist - self->m_scrollPos;
             self->m_scrollPos = self->m_scrollDist;
         }
-        func_0013569C(&self->m_system->m_scene, self->m_no, -diff);
+        sceneScrollPage(&self->m_system->m_scene, self->m_no, -diff);
     }
     while (cont) {
         if (self->m_str104 == 0) {
@@ -1750,10 +1750,10 @@ extern "C" int func_00184F2C(MsgWin *self, const char *theStr)
                     buf[1] = 0;
                     str += 1;
                 }
-                width += func_0013555C(&self->m_system->m_scene, self->m_no, buf);
+                width += sceneGetTextWidth(&self->m_system->m_scene, self->m_no, buf);
             }
         } else {
-            width += func_0013555C(&self->m_system->m_scene, self->m_no, self->m_str108);
+            width += sceneGetTextWidth(&self->m_system->m_scene, self->m_no, self->m_str108);
             self->m_str108 = 0;
         }
     } while (cont);
@@ -1920,8 +1920,8 @@ extern "C" void func_001856FC(MsgWin *arg0) {
 extern "C" void func_00185704(MsgWin *self)
 {
     if (self->m_system) {
-        func_00134FA0(&self->m_system->m_scene, self->m_no, self->m_unk88);
-        func_00135014(&self->m_system->m_scene, self->m_no, self->m_unk8C);
+        sceneSetWindowFixedStep(&self->m_system->m_scene, self->m_no, self->m_unk88);
+        sceneSetWindowPropStep(&self->m_system->m_scene, self->m_no, self->m_unk8C);
     }
 }
 
@@ -1983,7 +1983,7 @@ extern "C" int func_00185850(MsgWin *arg0)
     int temp_v0_2;
 
     if (arg0->m_unk2C == 1) {
-        func_00135594(&arg0->m_system->m_scene, arg0->m_no);
+        sceneClearPage(&arg0->m_system->m_scene, arg0->m_no);
     }
     arg0->m_unk38 = func_00185760(arg0);
     arg0->m_unk3C = 0;
@@ -1995,11 +1995,11 @@ extern "C" int func_00185850(MsgWin *arg0)
         arg0->m_unk80 = temp_v0;
         temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
         arg0->m_y = temp_a3;
-        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
+        sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
     } else {
         temp_v0_2 = arg0->m_top;
         arg0->m_y = temp_v0_2;
-        func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v0_2, arg0->m_z);
+        sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v0_2, arg0->m_z);
     }
     return 1;
 }
@@ -2132,7 +2132,7 @@ extern "C" int func_00185C04(MsgWin *arg0)
     arg0->m_unk80 = temp_v0;
     temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
     arg0->m_y = temp_a3;
-    func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
+    sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
     return 0;
 }
 
@@ -2150,7 +2150,7 @@ extern "C" int func_00185C90(MsgWin *arg0)
     arg0->m_flg = 0;
     temp_v1 = arg0->m_top;
     arg0->m_y = temp_v1;
-    func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v1, arg0->m_z);
+    sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v1, arg0->m_z);
     return 0;
 }
 
@@ -2308,7 +2308,7 @@ extern "C" int func_001860C0(MsgWin *arg0)
             temp_v0_2 = arg0->m_top;
             arg0->m_flg = 0;
             arg0->m_y = temp_v0_2;
-            func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v0_2, arg0->m_z);
+            sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_v0_2, arg0->m_z);
         } else {
             arg0->m_pitch = 0x26;
             arg0->m_flg = 1;
@@ -2316,7 +2316,7 @@ extern "C" int func_001860C0(MsgWin *arg0)
             arg0->m_unk80 = temp_v0_3;
             temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0_3, arg0->m_unk6C);
             arg0->m_y = temp_a3;
-            func_00134A00(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
+            sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
         }
         func_001856F4(arg0, arg0->m_unk24);
         func_001856FC(arg0);
@@ -2386,7 +2386,7 @@ extern "C" int func_0018631C(MsgWin *self)
     {
         self->m_unk50 = v;
         self->m_x = v;
-        func_00134A00(&self->m_system->m_scene, self->m_no, v, self->m_y, self->m_z);
+        sceneSetWindowPos(&self->m_system->m_scene, self->m_no, v, self->m_y, self->m_z);
         func_001856FC(self);
         func_001854AC(self);
         func_00185348(self);
@@ -2412,7 +2412,7 @@ extern "C" int func_001863F4(MsgWin *self)
     if (n > 0) {
         self->m_top = v;
         self->m_y = v;
-        func_00134A00(&self->m_system->m_scene, self->m_no, self->m_x, v, self->m_z);
+        sceneSetWindowPos(&self->m_system->m_scene, self->m_no, self->m_x, v, self->m_z);
         func_001856FC(self);
         func_001854AC(self);
         func_00185348(self);
@@ -2440,7 +2440,7 @@ extern "C" int func_001864CC(MsgWin *self)
         return 0;
     }
     self->m_unk88 = v;
-    func_00134FA0(&self->m_system->m_scene, self->m_no, v);
+    sceneSetWindowFixedStep(&self->m_system->m_scene, self->m_no, v);
     return 0;
 }
 
@@ -2463,7 +2463,7 @@ extern "C" int func_00186578(MsgWin *self)
         return 0;
     }
     self->m_unk8C = v;
-    func_00135014(&self->m_system->m_scene, self->m_no, v);
+    sceneSetWindowPropStep(&self->m_system->m_scene, self->m_no, v);
     return 0;
 }
 
@@ -2484,7 +2484,7 @@ extern "C" int func_00186624(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    func_00135088(&self->m_system->m_scene, self->m_no, v, 0, 0x80);
+    sceneFadeInWindow(&self->m_system->m_scene, self->m_no, v, 0, 0x80);
     S2dMes *s2d = messageSprites(&D_006FBD80);
     S2dMes *sub = s2d;
     msg6624_set(sub, 0, v);
@@ -2509,7 +2509,7 @@ extern "C" int msgCmdFadeOut(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    func_0013511C(&self->m_system->m_scene, self->m_no, v, 0, 0x80);
+    sceneFadeOutWindow(&self->m_system->m_scene, self->m_no, v, 0, 0x80);
     S2dMes *s2d = messageSprites(&D_006FBD80);
     S2dMes *sub = s2d;
     func_00191E58(sub, 0, v);
@@ -2648,7 +2648,7 @@ extern "C" int func_00186B80(MsgWin *self)
         self->m_unk80 = a;
         int y = self->m_top + func_001857C8(self, self->m_pitch, a, (unsigned int)self->m_unk6C);
         self->m_y = y;
-        func_00134A00(&self->m_system->m_scene, (unsigned int)self->m_no, self->m_x, y, self->m_z);
+        sceneSetWindowPos(&self->m_system->m_scene, (unsigned int)self->m_no, self->m_x, y, self->m_z);
     }
     return 0;
 }
@@ -2869,7 +2869,7 @@ extern "C" int func_00187220(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00187250(MsgWin *self)
 {
     self->m_unk30 = 1;
-    func_00134F2C(&self->m_system->m_scene, self->m_no, 1);
+    sceneSetWindowUseProp(&self->m_system->m_scene, self->m_no, 1);
     return 0;
 }
 
@@ -2883,7 +2883,7 @@ extern "C" int func_0018728C()
 extern "C" int func_00187294(MsgWin *self)
 {
     self->m_unk30 = 0;
-    func_00134F2C(&self->m_system->m_scene, self->m_no, 0);
+    sceneSetWindowUseProp(&self->m_system->m_scene, self->m_no, 0);
     return 0;
 }
 
