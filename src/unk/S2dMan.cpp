@@ -312,7 +312,7 @@ void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
     return (void)movieOpen(base, p, arg2, arg3);
 }
 
-extern "C" int func_001928B8(S2dMan *self)
+extern "C" int s2dIsMovieReady(S2dMan *self)
 {
     return movieIsReady(&D_007B40C0);
 }
@@ -323,7 +323,7 @@ int S2dMan::startMovie()
     return movieStart(&D_007B40C0);
 }
 
-extern "C" int func_00192904(S2dMan *)
+extern "C" int s2dIsMovieOver(S2dMan *)
 {
     return movieIsOver(&D_007B40C0);
 }

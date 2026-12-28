@@ -1039,7 +1039,7 @@ int TskSysFunc::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-extern "C" int func_001F42C4(TskSysFunc *arg0)
+extern "C" int sysFuncMessageLight(TskSysFunc *arg0)
 {
     int level;
     switch (arg0->m_step) {
@@ -1119,7 +1119,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     int padOff = offsetof(MagSystem, m_pad_ref);
     switch(arg0->m_step) {
     case 100:
-        if(func_001928B8((S2dMan *)((int)&D_006FBD80 + movieOff)) == 1) arg0->m_step = 101;
+        if(s2dIsMovieReady((S2dMan *)((int)&D_006FBD80 + movieOff)) == 1) arg0->m_step = 101;
         break;
     case 101:
         if(((S2dMan *)((int)&D_006FBD80 + movieOff))->startMovie() >= 0) {
@@ -1232,7 +1232,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE5E0);
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE5E8);
 
 typedef MsgWin MnuMsgWin;
-extern "C" void func_0018330C(MnuMsgWin *);
+extern "C" void msgWinCtor(MnuMsgWin *);
 extern "C" int taskMsgCtor(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRect *arg3, int arg4, int arg5, int arg6)
 {
     int temp_a1;
@@ -1246,7 +1246,7 @@ extern "C" int taskMsgCtor(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRe
     cur = arg0->m_sub;
     *(void **)arg0 = (void *)&_vt$9TskMsgMan;
     do {
-        func_0018330C((MnuMsgWin *)cur++);
+        msgWinCtor((MnuMsgWin *)cur++);
         var_s1 -= 1;
     } while (var_s1 != -1);
     text = arg0->m_text;
@@ -1296,7 +1296,7 @@ extern "C" void dtor_9TskMsgMan(TskMsgMan *arg0, int arg1)
         end = begin + 2;
         while (begin != end) {
             end--;
-            func_00183B24((MsgWin *)end, 2);
+            msgWinDtor((MsgWin *)end, 2);
         }
     }
     if (arg1 & 1) {
@@ -1410,7 +1410,7 @@ struct TskAttachCtor {
     int m_chrID;
     const char *m_nodeName;
     int m_attachID;
-    TskAttachCtor(unsigned int arg1, int *arg2, const char *arg3) asm("func_001F5244");
+    TskAttachCtor(unsigned int arg1, int *arg2, const char *arg3) asm("tskAttachCtor");
 };
 
 TskAttachCtor::TskAttachCtor(unsigned int arg1, int *arg2, const char *arg3)

@@ -52,7 +52,7 @@ extern "C" int mnuBoardWaitPad(MnuBoard *, const BedPad *);
 extern "C" void requestFadeIn(MagScene *, int, int, int);
 extern "C" void requestFadeOut(MagScene *, int, int, int);
 extern "C" int getFadeState(MagScene *);
-extern "C" void func_0018330C(MnuMsgWin *);
+extern "C" void msgWinCtor(MnuMsgWin *);
 extern "C" void mnuRpkClear(MnuRpk *);
 extern "C" void func_0018BC18(MnuRpk *, int);
 extern "C" int mnuRpkInit(MnuRpk *, int);
@@ -1317,7 +1317,7 @@ extern "C" int mnuTitleRunCard(MnuTitle *self, const BedPad *pad)
     case 15: {
         unsigned int buttons = pad->m_repeat;
         if (((buttons >> 11) & 1) &&
-            func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == -1) {
+            s2dIsMovieOver((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == -1) {
             ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->playMovie("test000.pss");
             int rate = 1;
             int *vsyncRate = &MagSystem::m_v_rate;
@@ -1325,10 +1325,10 @@ extern "C" int mnuTitleRunCard(MnuTitle *self, const BedPad *pad)
         }
         buttons = pad->m_repeat;
         if (((buttons >> 9) & 1) &&
-            func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 0) {
+            s2dIsMovieOver((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 0) {
             ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->startMovie();
         }
-        if (func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 1) {
+        if (s2dIsMovieOver((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 1) {
             ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->closeMovie();
             int rate = 2;
             int *vsyncRate = &MagSystem::m_v_rate;
@@ -1616,7 +1616,7 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
         break;
     }
     case 22:
-        if (func_00192904((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 1) {
+        if (s2dIsMovieOver((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man) == 1) {
             ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->closeMovie();
             if (D_002A8428[self->m_cursor[5]].m_sizes[self->m_cursor[6]].m_width >= 0x280) {
                 ((MagSystem *)self->m_sys)->setDisplay448();
@@ -1648,7 +1648,7 @@ extern "C" void mnuOptClear(MnuOpt *arg0)
     do {
         MnuMsgWin *cur = w;
         w += 1;
-        func_0018330C((MnuMsgWin *)cur);
+        msgWinCtor((MnuMsgWin *)cur);
         i -= 1;
     } while (i != -1);
     mnuRpkClear((MnuRpk *)&arg0->m_rpk);
@@ -2429,7 +2429,7 @@ extern "C" void mnuBoardClear(MnuBoard *arg0)
     do {
         MnuMsgWin *cur = w;
         w += 1;
-        func_0018330C((MnuMsgWin *)cur);
+        msgWinCtor((MnuMsgWin *)cur);
         i -= 1;
     } while (i != -1);
     mnuRpkClear((MnuRpk *)&arg0->m_rpk);
@@ -3681,7 +3681,7 @@ extern "C" void mnuItemClear(MnuItem *arg0)
     do {
         MnuMsgWin *cur = w;
         w += 1;
-        func_0018330C((MnuMsgWin *)cur);
+        msgWinCtor((MnuMsgWin *)cur);
         i -= 1;
     } while (i != -1);
     arg0->m_open = 0;

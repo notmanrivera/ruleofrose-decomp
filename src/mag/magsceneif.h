@@ -23,7 +23,7 @@ class MagSceneIFMap : public MagSceneIF {
 public:
     virtual ~MagSceneIFMap() {}
 
-    int getMax() asm("func_00143498");
+    int getMax() asm("getMapListMax");
     const char *getMapListName(int theIndex) asm("getMapListName");
     void findMapByName(const char *theName) asm("findMapByName");
 };
@@ -32,7 +32,7 @@ class MagSceneIFChara : public MagSceneIF {
 public:
     virtual ~MagSceneIFChara() {}
 
-    int getMax() asm("func_001435F4");
+    int getMax() asm("getCharaListMax");
     const char *getCharaListName(int theIndex) asm("getCharaListName");
     void findCharaByName(const char *theName) asm("findCharaByName");
     int ifGetCharaCategory(int theArg) asm("ifGetCharaCategory");

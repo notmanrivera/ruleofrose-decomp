@@ -192,7 +192,7 @@ extern "C" void taskClockStep(GamTaskBase *arg0)
     }
 }
 
-extern "C" void func_0020406C(GamTaskBase *arg0, unsigned int arg1)
+extern "C" void taskSetNo(GamTaskBase *arg0, unsigned int arg1)
 {
     if ((arg0->m_running != 0) && (arg1 >= (unsigned int)arg0->m_unk24)) {
         arg0->m_unk24 = arg1;
@@ -211,13 +211,13 @@ extern "C" void gamUpdateSysTime()
     D_007812C0.m_sysTime = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
 }
 
-extern "C" void func_00204148()
+extern "C" void gameSetup()
 {
     scrSetup(&D_007A4440);
     gamInit(&D_007812C0);
 }
 
-extern "C" void func_00204174()
+extern "C" void gameRestart()
 {
     scrRestart(&D_007A4440);
     gamDropAndInit(&D_007812C0);
@@ -229,7 +229,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", D_002FF6A8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", D_002FF6E8);
 
-extern "C" void func_002041A0()
+extern "C" void gameReloadElf()
 {
     char path[256];
     int fd;
@@ -250,7 +250,7 @@ extern "C" void func_002041F8(int arg0, int arg1)
     if (arg1 == 0xFFFF && arg0 == 1) __9BedMemory(&D_006E9800);
     if (arg1 == 0xFFFF && arg0 == 1) __9MagSystem(&D_006E9840);
     if (arg1 == 0xFFFF && arg0 == 1) __6GamMan(&D_007812C0);
-    if (arg1 == 0xFFFF && arg0 == 1) func_001E7094(&D_007A3D80);
+    if (arg1 == 0xFFFF && arg0 == 1) taskManCtor(&D_007A3D80);
     if (arg1 == 0xFFFF && arg0 == 1) scrManInit(&D_007A4440);
     if (arg1 == 0xFFFF && arg0 == 1) __10EmyManager(&D_007B2140);
     if (arg1 == 0xFFFF && arg0 == 1) sndCtor(&D_007B2580);
@@ -260,7 +260,7 @@ extern "C" void func_002041F8(int arg0, int arg1)
     if (arg1 == 0xFFFF && arg0 == 0) sndDtor(&D_007B2580, 2);
     if (arg1 == 0xFFFF && arg0 == 0) dtor_10EmyManager(&D_007B2140, 2);
     if (arg1 == 0xFFFF && arg0 == 0) scrManDtor(&D_007A4440, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) func_001E70DC(&D_007A3D80, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) taskManDtor(&D_007A3D80, 2);
     if (arg1 == 0xFFFF && arg0 == 0) _$_6GamMan(&D_007812C0, 2);
     if (arg1 == 0xFFFF && arg0 == 0) _$_9MagSystem(&D_006E9840, 2);
     if (arg1 == 0xFFFF && arg0 == 0) destroy__9BedMemory(&D_006E9800);

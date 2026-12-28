@@ -160,8 +160,8 @@ struct GamTaskMan {
         }
         *out = 0;
     }
-    GamTaskMan() asm("func_001E7094");
-    ~GamTaskMan() asm("func_001E70DC");
+    GamTaskMan() asm("taskManCtor");
+    ~GamTaskMan() asm("taskManDtor");
 };
 struct GamSndPan { const TskVec4 *m_position; const TskVec4 *m_direction; float m_angle; const TskVec4 *m_source; };
 class TskSnd;

@@ -13,10 +13,10 @@
 extern "C" void *memset(void *theDest, int theByte, unsigned int theSize);
 extern "C" char *utlStrCopyUpper__FPciPCc(char *theDest, int theSize, const char *theSrc);
 extern "C" int ifGetCharaCategory(void *theSelf, int theArg);
-extern "C" void func_00143498(void *theSelf);
+extern "C" void getMapListMax(void *theSelf);
 extern "C" void getMapListName(void *theSelf);
 extern "C" void findMapByName(void *theSelf);
-extern "C" void func_001435F4(void *theSelf);
+extern "C" void getCharaListMax(void *theSelf);
 extern "C" const char *getCharaListName(void *theSelf, int theNo);
 extern "C" int findCharaByName(void *theSelf, const char *theStr);
 extern "C" void ifGetNumMotion(void *theSelf);
@@ -36,7 +36,7 @@ int motFunc0(int theArg)
 void motFunc1()
 {
     int off = offsetof(MagScene, m_if_map);
-    return func_00143498((char *)&D_006FBD80 + off);
+    return getMapListMax((char *)&D_006FBD80 + off);
 }
 
 // 0x00216334
@@ -57,7 +57,7 @@ void motFunc3()
 void motFunc4()
 {
     int off = offsetof(MagScene, m_if_chara);
-    return func_001435F4((char *)&D_006FBD80 + off);
+    return getCharaListMax((char *)&D_006FBD80 + off);
 }
 
 // 0x002163AC: the name of motion theNo, "----" if negative.

@@ -2,7 +2,7 @@
 //   MnuRpkEntry (0x018): RPK table entry
 //   MnuSprElem  (0x154): Sprite/text element in MnuRpk::m_sprTbl
 //   MnuRpk      (0x8EC): RPK/sprite manager (ctor mnuRpkClear, dtor func_0018BC18)
-//   MnuMsgWin   (0x3BC): Message window (ctor func_0018330C, dtor func_00183B24)
+//   MnuMsgWin   (0x3BC): Message window (ctor msgWinCtor, dtor msgWinDtor)
 //   MnuSub104   (0x104): Selection sub-menu (ctor mnuSelectCtor, dtor mnuSelectDtor,
 //                        implemented in mnu/mnuselect.cpp and mnu/mnudlg.cpp)
 #ifndef MNU_MNUCOMMON_H

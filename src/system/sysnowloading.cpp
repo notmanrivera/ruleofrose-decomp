@@ -576,7 +576,7 @@ extern "C" void gamPopFog(GamMan *);
 extern "C" void gamKeepLights(GamMan *, int);
 extern "C" void gamRestoreLights(GamMan *, int);
 extern "C" void sceneFadeFog(MagScene *, MagFogParam *, int);
-extern "C" void func_001F5244(TskAttach *, unsigned int, int, const char *);
+extern "C" void tskAttachCtor(TskAttach *, unsigned int, int, const char *);
 
 static inline MagFogParam *curFog(MagScene *theScene) { return &theScene->m_fogBlock.m_cur; }
 
@@ -790,7 +790,7 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
     }
     case 60: {
         TskAttach *task = (TskAttach *)operator new(sizeof(TskAttach));
-        func_001F5244(task, (unsigned int)theVal, theVal2, theName);
+        tskAttachCtor(task, (unsigned int)theVal, theVal2, theName);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         break;
     }

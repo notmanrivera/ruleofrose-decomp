@@ -48,9 +48,9 @@ extern "C" tag_I3dRenderStage_s *s2dManOpenStage(S2dMan *self, I3dDraw *theDraw,
 
 // The menu movie's state (movieIsOver on D_007B40C0); the S2dMan is not
 // read (unk/mnuBase.cpp).
-extern "C" int func_00192904(S2dMan *self);
+extern "C" int s2dIsMovieOver(S2dMan *self);
 // The menu movie's state (movieIsReady on D_007B40C0); the S2dMan is not
 // read (unk/mnuBase.cpp).
-extern "C" int func_001928B8(S2dMan *self);
+extern "C" int s2dIsMovieReady(S2dMan *self);
 
 #endif // UNK_S2DMAN_H

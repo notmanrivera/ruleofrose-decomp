@@ -14,7 +14,7 @@ STATIC_ASSERT(sizeof(EffMuzzleFlash1Param) == 0x80, EffMuzzleFlash1Param_size);
 extern "C" int pcGetWeaponChrNo(MagLifePC *self);
 
 // Starts effect 38 (EffMuzzleFlash1) at the player model's "gun_mazzle" node.
-extern "C" void func_0012CCAC(MagLifePC *self)
+extern "C" void pcMuzzleFlash(MagLifePC *self)
 {
     unsigned int id = pcGetWeaponChrNo(self);
     if (id >= 0x80) {

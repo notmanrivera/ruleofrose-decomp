@@ -53,7 +53,7 @@ static inline void setVRate(int r) { MagSystem::m_v_rate = r; }
 extern SysNowLoadingCtor *D_002D8FFC;
 void sysInitDevices();
 extern "C" void sysInitGraph();
-extern "C" void func_00204148();
+extern "C" void gameSetup();
 extern "C" void nowLoadingStart(SysNowLoading *);
 extern "C" void func_0013C928(MagScene *);
 extern "C" int seqInitDir(int, int);   // sequence/sequence.cpp
@@ -174,7 +174,7 @@ extern "C" void sysStartGame(int arg0)
 {
     sysInitDevices();
     sysInitGraph();
-    func_00204148();
+    gameSetup();
     D_006E9840.initSceneState();
     D_002D8FFC = new SysNowLoadingCtor;
     if (D_002D8FFC != 0) {

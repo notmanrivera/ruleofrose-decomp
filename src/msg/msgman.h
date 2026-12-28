@@ -79,8 +79,8 @@ struct MsgWin {
     char m_buf10C[0x20];               // +0x10C
     Command m_commands[41];            // +0x12C
     Parser m_parsers[41];              // +0x274
-    MsgWin() asm("func_0018330C");
-    ~MsgWin() asm("func_00183B24");
+    MsgWin() asm("msgWinCtor");
+    ~MsgWin() asm("msgWinDtor");
     int msgExpand(MagMsgReq *) asm("msgExpand");
 };
 struct MsgQueue {
@@ -133,6 +133,6 @@ extern "C" int msgWinGetState(MsgWin *theWins, int theWinNo);
 extern "C" int msgWinStepAll(MsgWin *theWins);
 
 // MsgWin's destructor (~MsgWin above) by its C name, for the array delete loops.
-extern "C" void func_00183B24(MsgWin *self, int theFlags);
+extern "C" void msgWinDtor(MsgWin *self, int theFlags);
 
 #endif

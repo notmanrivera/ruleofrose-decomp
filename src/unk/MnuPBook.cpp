@@ -51,7 +51,7 @@ extern "C" void pbookSetPaperTex(MnuPBook *, int, int, int);
 extern "C" int mnuBaseHasTexture(MnuBase *, int);
 extern "C" void mnuBasePutNoiseBack(MnuBase *);
 extern "C" void mnuBaseCtor(MnuBase *);
-extern "C" void func_0018330C(MnuMsgWin *);
+extern "C" void msgWinCtor(MnuMsgWin *);
 #ifdef TARGET_PC
 extern int _vt$6MnuMap;
 extern int _vt$8MnuPBook;
@@ -98,7 +98,7 @@ extern "C" void __6MnuMap(MnuMap *arg0)
     mnuBaseCtor(self);
     SET_VTABLE(self, 0x10C, &_vt$6MnuMap);
     do {
-        func_0018330C((MnuMsgWin *)p);
+        msgWinCtor((MnuMsgWin *)p);
         p += 0x3BC;
         i -= 1;
     } while (i != -1);
@@ -124,7 +124,7 @@ extern "C" void dtor_6MnuMap(char *arg0, int arg1)
         if (start != p) {
             do {
                 p -= 0x3BC;
-                func_00183B24((MsgWin *)p, 2);
+                msgWinDtor((MsgWin *)p, 2);
             } while (start != p);
         }
     }
@@ -994,7 +994,7 @@ extern "C" void mnuMapWorldToPicture(int arg0, float *arg1)
 
 struct PBookMsg6A9C {
     unsigned char m_data[0x3BC];
-    PBookMsg6A9C() asm("func_0018330C");
+    PBookMsg6A9C() asm("msgWinCtor");
 };
 inline void *operator new(unsigned int, void *p) { return p; }
 MnuPBook::MnuPBook()
@@ -1028,7 +1028,7 @@ extern "C" void dtor_8MnuPBook(char *arg0, int arg1)
         if (start != p) {
             do {
                 p -= 0x3BC;
-                func_00183B24((MsgWin *)p, 2);
+                msgWinDtor((MsgWin *)p, 2);
             } while (start != p);
         }
     }

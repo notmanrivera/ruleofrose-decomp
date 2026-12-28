@@ -74,7 +74,7 @@ struct UnkItem_9AB4 {
 #include "vtable.h"
 struct Msg_9A598 {
     unsigned char m_unk[0x3BC];
-    ~Msg_9A598() asm("func_00183B24");
+    ~Msg_9A598() asm("msgWinDtor");
 };
 struct Spr_9A598 {
     unsigned char m_unk[0xD70];
@@ -239,7 +239,7 @@ extern "C" void dtor_8MnuDiary(MnuDiary *arg0, int arg1)
         if (start != p) {
             do {
                 --p;
-                func_00183B24(p, 2);
+                msgWinDtor(p, 2);
             } while (start != p);
         }
     }

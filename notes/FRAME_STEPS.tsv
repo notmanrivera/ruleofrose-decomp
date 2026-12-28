@@ -80,7 +80,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 1	src/unk/TskMsgMan.cpp	frameFuncPicture	m_cnt	timer	Shows a picture for a number of steps	steps, from the disc	double limit	likely	m_cnt is loaded from a parameter and counts down
 1	src/unk/TskMsgMan.cpp	func_001F3824	0x1E	motion	Blend of 30 steps back to the standing motion	steps	nothing if setInterpolation doubles it or DogActor::nextStep runs every second step	likely	objPlayMotion(getPCOid(&D_007812C0), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f)
 1	src/unk/TskMsgMan.cpp	frameFuncFadeFog	m_cnt	timer	Changes the fog of a scene over a number of steps	steps, from the disc	double limit	sure	weight is m_cnt over the parameter
-1	src/unk/TskMsgMan.cpp	func_001F42C4	m_cnt m_waitCnt	timer	Steps between the parts of leaving a map (0x1E, 0x1B and 0xF)	steps	double limit	likely	arg0->m_cnt = arg0->m_waitCnt
+1	src/unk/TskMsgMan.cpp	sysFuncMessageLight	m_cnt m_waitCnt	timer	Steps between the parts of leaving a map (0x1E, 0x1B and 0xF)	steps	double limit	likely	arg0->m_cnt = arg0->m_waitCnt
 1	src/unk/TskMsgMan.cpp	seqEventGrowCol	m_frameCnt m_frameMax	timer	The touch area of an object grows to full size over m_frameMax steps	steps, from the disc	double limit: m_frameMax	sure	(float)arg0->m_frameCnt / (float)arg0->m_frameMax
 1	src/unk/TskMsgMan.cpp	taskMovieCtor	m_v_rate	sync	While a film plays the game already steps 60 times a second	vsyncs	nothing: already 1	sure	sets the rate to 1 for the film
 1	src/unk/TskMsgMan.cpp	TskMovie::term	m_v_rate	sync	Film cut short: puts the step rate back to 2	vsyncs	halve step: 2 -> 1	sure	int v = 2

@@ -4,33 +4,33 @@
 #include "msg/msgman.h"
 
 extern "C" void assertFailed(const char *theFile, int theLine, const char *theExpr);
-extern "C" MsgQueue *func_001830FC(int theSize);
-extern "C" void func_0018316C(MsgQueue *theQue);
-extern "C" void func_00183194(MsgQueue *theQue);
+extern "C" MsgQueue *msgQueueMake(int theSize);
+extern "C" void msgQueueFree(MsgQueue *theQue);
+extern "C" void msgQueueReset(MsgQueue *theQue);
 extern int (*D_002DBE8C)(int);                 // malloc (rx/ memory hooks)
 extern void (*D_002DBE98)(int);                // free
 
 // Allocates an empty queue of theSize bytes.
-extern "C" MsgQueue *func_001830FC(int theSize)
+extern "C" MsgQueue *msgQueueMake(int theSize)
 {
     int p = D_002DBE8C(theSize + 0x40);
     MsgQueue *pQue = (MsgQueue *)p;
     if (p) {
         pQue->m_size = theSize;
-        func_00183194(pQue);
+        msgQueueReset(pQue);
     }
     pQue ? (void)0 : assertFailed(__FILE__, 27, "pQue");
     return pQue;
 }
 
-extern "C" void func_0018316C(MsgQueue *theQue)
+extern "C" void msgQueueFree(MsgQueue *theQue)
 {
     if (theQue) {
         D_002DBE98((int)theQue);
     }
 }
 
-extern "C" void func_00183194(MsgQueue *theQue)
+extern "C" void msgQueueReset(MsgQueue *theQue)
 {
     theQue->m_wpos = 0;
     theQue->m_pos = 0;

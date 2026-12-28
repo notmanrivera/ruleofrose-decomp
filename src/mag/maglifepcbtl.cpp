@@ -427,7 +427,7 @@ extern "C" float utlRandFloat(float a, float b);
 extern "C" void pcHitObject(MagLifePC *, int, int, int);
 extern "C" float pcGetAimWeight(MagLifePC *, int);
 extern "C" void pcUseBullet(MagLifePC *);
-extern "C" void func_0012CCAC(MagLifePC *);
+extern "C" void pcMuzzleFlash(MagLifePC *);
 void vecTurnY(float *, float);
 static inline void subVec(DogVector &a, const DogVector &b)
 {
@@ -487,7 +487,7 @@ extern "C" int pcStartAttack(MagLifePC *arg0, unsigned int theCombo)
             utlPlaySound(0x80, 0, 0);
         } else {
             utlPlaySound(0x7F, 0, 0);
-            func_0012CCAC(arg0);
+            pcMuzzleFlash(arg0);
             pcUseBullet(arg0);
 
             UtlEnemyList list;

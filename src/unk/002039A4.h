@@ -42,12 +42,12 @@ void __10EmyManager(void *);
 void sndCtor(SndMan *);
 void movieCtor(void *);
 void __6GamMan(GamMan *);
-void func_001E7094(GamTaskMan *);
+void taskManCtor(GamTaskMan *);
 void scrManInit(void *);
 void _$_6GamMan(GamMan *, int);
 void sndDtor(SndMan *, int);
 void movieDtor(void *, int);
-void func_001E70DC(GamTaskMan *, int);
+void taskManDtor(GamTaskMan *, int);
 int sndSeGetState(SndMan *, int);
 int utlRandRange(int, int);
 void gamDropAndInit(GamMan *);
@@ -62,7 +62,7 @@ void taskClockStart(GamTaskBase *);
 void taskClockStop(GamTaskBase *);
 void taskClockRead(GamTaskBase *);
 void taskClockStep(GamTaskBase *);
-void func_0020406C(GamTaskBase *, unsigned int);
+void taskSetNo(GamTaskBase *, unsigned int);
 void func_00204090(GamTaskBase *);
 }
 

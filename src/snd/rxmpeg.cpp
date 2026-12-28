@@ -45,9 +45,9 @@ extern "C" int sceMpegAddCallback(SceMpeg *, int, SceMpegCallback, int);
 #define RXMPEG_CHECK(e, str) ((e) ? (void)0 : assertFailed(__FILE__, __LINE__, str))
 extern "C" int DIntr();
 extern "C" int EIntr();
-extern "C" MsgQueue *func_001830FC(int);
-extern "C" void func_0018316C(MsgQueue *);
-extern "C" void func_00183194(MsgQueue *);
+extern "C" MsgQueue *msgQueueMake(int);
+extern "C" void msgQueueFree(MsgQueue *);
+extern "C" void msgQueueReset(MsgQueue *);
 extern "C" int msgQueueGetUsed(MsgQueue *);
 extern "C" int msgQueueGetFree(MsgQueue *);
 extern "C" void msgQueuePut(MsgQueue *, const char *, int);
@@ -757,7 +757,7 @@ extern "C" void movieAudioInit(int arg0)
 extern "C" void movieAudioReset(int arg0)
 {
     RxMpegAudioStream *temp_s0 = &D_006E9288[arg0];
-    func_00183194(temp_s0->m_unk14);
+    msgQueueReset(temp_s0->m_unk14);
     temp_s0->m_unk00 = arg0;
     temp_s0->m_unk08 = -1;
     temp_s0->m_unk04 = -1;
@@ -804,7 +804,7 @@ extern "C" int movieAudioIsOpen(int arg0)
 extern "C" void movieAudioMake(int arg0)
 {
     RxMpegAudioStream *elem = &D_006E9288[arg0];
-    elem->m_unk14 = func_001830FC(0x20000);
+    elem->m_unk14 = msgQueueMake(0x20000);
     movieAudioReset(arg0);
 }
 
@@ -816,7 +816,7 @@ extern "C" void movieAudioFree(int arg0)
     temp_s0 = &D_006E9288[arg0];
     temp_v0 = temp_s0->m_unk14;
     if (temp_v0 != 0) {
-        func_0018316C(temp_v0);
+        msgQueueFree(temp_v0);
         temp_s0->m_unk14 = 0;
     }
 }
@@ -1142,7 +1142,7 @@ extern "C" void movieReset()
         D_00298F48 = 0;
         sceMpegReset(&D_006E9200);
         movieAudioReset(0);
-        func_00183194(D_00298F2C);
+        msgQueueReset(D_00298F2C);
         movieSetIpuDma(1);
         D_00298F24 = one;
         D_00298F28 = 0;
@@ -1173,7 +1173,7 @@ extern "C" void movieMakeDecoder()
     RXMPEG_CHECK(*p20, "gMpegWork");
     movieBufMake();
     movieAudioMake(0);
-    D_00298F2C = func_001830FC(0x80000);
+    D_00298F2C = msgQueueMake(0x80000);
     sceMpegCreate(&D_006E9200, (void *)((D_00298F20 + 0x3F) & ~0x3F), D_00298F58 * D_00298F5C * 9 / 2 + 0x2800);
     sceMpegSetBuffType(&D_006E9200, 1);
     sceMpegAddStrCallback(&D_006E9200, 0, 0, movieOnVideo, D_00298F2C);
@@ -1195,7 +1195,7 @@ extern "C" void movieFreeDecoder()
         sceMpegReset(p_6e9200);
         sceMpegDelete(p_6e9200);
         MsgQueue **p2c = &D_00298F2C;
-        func_0018316C(*p2c);
+        msgQueueFree(*p2c);
         *p2c = 0;
         movieAudioFree(0);
         movieBufFree();

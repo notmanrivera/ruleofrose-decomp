@@ -6,7 +6,7 @@
 // - Source filename literal "mnu/mnudlg.cpp" in mnuDlgAllocLines (BedMemory::alloc).
 // - MnuMcd embeds a card sub-object at +0x00C0 (ctor mcdCtor, dtor
 //   mcdDtor, size 0xAC0; dir count at +0x90, 0x40-byte entries at +0x1C0)
-//   and two MnuMsgWin at +0x0B80..+0x12F7 (ctor func_0018330C, dtor func_00183B24).
+//   and two MnuMsgWin at +0x0B80..+0x12F7 (ctor msgWinCtor, dtor msgWinDtor).
 // - MnuDlgObj embeds two MnuMsgWin at +0x0054..+0x07CB and calls mnuDlgClear
 //   / mnuDlgClose from its ctor/dtor (mnuDlgCtor / mnuDlgDtor).
 #ifndef MNU_MNUDLG_H
