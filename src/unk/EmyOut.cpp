@@ -203,9 +203,9 @@ extern "C" void func_00165498(EmyMain *self, int arg1)
     for (int i = 0; i < 4; i++) {
         if (self->m_sndSlots[i].m_unk00 == arg1) {
             if (self->m_sndSlots[i].m_unk0C < 3) {
-                func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
+                gamSndSeMessage((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
             } else {
-                func_001E5660((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
+                gamSndStreamMessage((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
             }
             memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
@@ -218,9 +218,9 @@ extern "C" void func_00165570(EmyMain *self)
         int id = self->m_sndSlots[i].m_unk00;
         if (id != 0) {
             if (self->m_sndSlots[i].m_unk0C < 3) {
-                func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
+                gamSndSeMessage((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
             } else {
-                func_001E5660((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
+                gamSndStreamMessage((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
             }
             memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }

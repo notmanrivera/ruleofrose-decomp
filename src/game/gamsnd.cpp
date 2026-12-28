@@ -202,13 +202,13 @@ extern "C" void gamSndResetVolumes(GamSndMan *arg0)
     arg0->m_reverbLeft = 0x80;
     arg0->m_reverbRight = 0x80;
     arg0->m_mode = 0;
-    func_001E6734(arg0, 0xD, 0x80, 0x80, 0, -1);
+    gamSndCommand(arg0, 0xD, 0x80, 0x80, 0, -1);
     arg0->m_adpcmLeft = 0x80;
     arg0->m_adpcmRight = 0x80;
     arg0->m_seLeft = 0x80;
     arg0->m_seRight = 0x80;
-    func_001E6734(arg0, 0xE, 0x80, 0x80, 0, -1);
-    func_001E6734(arg0, 0xF, 0x80, 0x80, 0, -1);
+    gamSndCommand(arg0, 0xE, 0x80, 0x80, 0, -1);
+    gamSndCommand(arg0, 0xF, 0x80, 0x80, 0, -1);
 }
 
 extern "C" int func_001F9658(TskSnd *, int *, int *);
@@ -233,7 +233,7 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                     if (mode != 1) {
                         unsigned int id = channel->m_strId;
                         if (id != -1U && (flags & 0x100)) {
-                            int status = func_001E5B60(self, id, channel->m_hnd);
+                            int status = gamSndIsStreamOn(self, id, channel->m_hnd);
                             if (status != 5 && status != -1) {
                                 self->m_bgmSlots[self->m_currentBgm].m_unk0C = channelAt(entries, offset)->m_strId;
                                 if (func_001E7D7C(&D_007A3D80, self->m_adpcmFadeTask)) {
@@ -254,7 +254,7 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                     }
                 } else if (mode != 2) {
                     unsigned int id = channel->m_seId;
-                    if (id != 0 && id != 0x0B030352 && func_001E6368(self, id, channel->m_hnd)) {
+                    if (id != 0 && id != 0x0B030352 && gamSndIsSeOn(self, id, channel->m_hnd)) {
                         GamSndChannel *active = channelAt(entries, offset);
                         id = active->m_seId;
                         if ((id >> 24) == 0xB) {
@@ -358,7 +358,7 @@ extern "C" void gamSndFadeOutKept(GamSndMan *arg0, int arg1)
         msg.m_unk14 = 0x1E;
         msg.m_unk04 = 0;
         msg.m_unk08 = 0;
-        func_001E5660(arg0, val, 0x1B, &msg);
+        gamSndStreamMessage(arg0, val, 0x1B, &msg);
     }
     if (arg1 != 2) {
         int val2 = arg0->m_bgmSlots[arg0->m_currentBgm].m_unk00;
@@ -366,21 +366,21 @@ extern "C" void gamSndFadeOutKept(GamSndMan *arg0, int arg1)
             msg.m_unk14 = 0x1E;
             msg.m_unk04 = 0;
             msg.m_unk08 = 0;
-            func_001E5E58(arg0, val2, 0x13, &msg);
+            gamSndSeMessage(arg0, val2, 0x13, &msg);
         }
         int val3 = arg0->m_stream[arg0->m_currentBgm].m_unk00;
         if (val3 != 0) {
             msg.m_unk14 = 0x1E;
             msg.m_unk04 = 0;
             msg.m_unk08 = 0;
-            func_001E5E58(arg0, val3, 0x14, &msg);
+            gamSndSeMessage(arg0, val3, 0x14, &msg);
         }
     }
     for (int i = 0; i < arg0->m_ambientNum; i++) {
         msg.m_unk14 = 0x1E;
         msg.m_unk04 = 0;
         msg.m_unk08 = 0;
-        func_001E5E58(arg0, arg0->m_ambient[i].m_unk00, 0x15, &msg);
+        gamSndSeMessage(arg0, arg0->m_ambient[i].m_unk00, 0x15, &msg);
     }
     gamSndFadeOutPlaced(arg0);
     arg0->m_unk1870 |= 1;
@@ -399,68 +399,68 @@ extern "C" void gamSndPlayKept(GamSndMan *self, int restart, int mode, int reset
         if (mode != 1) {
             int id = self->m_bgmSlots[self->m_currentBgm].m_unk0C;
             if (id != -1) {
-                if (restart || !func_001E5660(self, id, 0x16, 0)) {
-                    func_001E5250(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0, 0, 0, 0x100);
-                    func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 4, (GamSndMessage *)1);
-                } else func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x18, 0);
-                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 2, (GamSndMessage *)volume);
+                if (restart || !gamSndStreamMessage(self, id, 0x16, 0)) {
+                    gamSndPlayStreamAt(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0, 0, 0, 0x100);
+                    gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 4, (GamSndMessage *)1);
+                } else gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x18, 0);
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 2, (GamSndMessage *)volume);
                 fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk10;
                 fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk14;
                 fade.m_unk14 = 30;
-                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x13, &fade);
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x13, &fade);
                 self->m_bgmSlots[self->m_currentBgm].m_unk0C = -1;
             }
             if (self->m_bgmSlots[self->m_currentBgm].m_unk18 != -1) {
-                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 0x18, 0);
-                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 2, (GamSndMessage *)volume);
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 0x18, 0);
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 2, (GamSndMessage *)volume);
                 fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk1C;
                 fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk20;
                 fade.m_unk14 = 30;
-                func_001E5660(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 0x14, &fade);
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 0x14, &fade);
                 self->m_bgmSlots[self->m_currentBgm].m_unk18 = -1;
             }
         }
         if (mode != 2) {
             int id = self->m_bgmSlots[self->m_currentBgm].m_unk00;
             if (id) {
-                if (!func_001E5E58(self, id, 0x16, 0)) func_001E4EBC(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0, 0, 0);
-                if (self->m_bgmSlots[self->m_currentBgm].m_unk00 == 0x0B030352) func_001E5E58(self, 0x0B030352, 4, 0);
+                if (!gamSndSeMessage(self, id, 0x16, 0)) gamSndPlaySeAt(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0, 0, 0);
+                if (self->m_bgmSlots[self->m_currentBgm].m_unk00 == 0x0B030352) gamSndSeMessage(self, 0x0B030352, 4, 0);
                 query[0] = self->m_bgmSlots[self->m_currentBgm].m_unk04;
                 query[1] = self->m_bgmSlots[self->m_currentBgm].m_unk08;
-                if (!func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x21, (GamSndMessage *)query)) {
-                    func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 2, (GamSndMessage *)volume);
+                if (!gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x21, (GamSndMessage *)query)) {
+                    gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 2, (GamSndMessage *)volume);
                     fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk04;
                     fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk08;
                     fade.m_unk14 = 30;
-                    func_001E5E58(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x13, &fade);
+                    gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x13, &fade);
                 }
                 self->m_bgmSlots[self->m_currentBgm].m_unk00 = 0;
             }
             id = self->m_stream[self->m_currentBgm].m_unk00;
             if (id) {
-                if (!func_001E5E58(self, id, 0x16, 0)) func_001E4EBC(self, self->m_stream[self->m_currentBgm].m_unk00, 0, 0, 0);
-                if (self->m_stream[self->m_currentBgm].m_unk00 == 0x0B030352) func_001E5E58(self, 0x0B030352, 4, 0);
+                if (!gamSndSeMessage(self, id, 0x16, 0)) gamSndPlaySeAt(self, self->m_stream[self->m_currentBgm].m_unk00, 0, 0, 0);
+                if (self->m_stream[self->m_currentBgm].m_unk00 == 0x0B030352) gamSndSeMessage(self, 0x0B030352, 4, 0);
                 query[0] = self->m_stream[self->m_currentBgm].m_unk04;
                 query[1] = self->m_stream[self->m_currentBgm].m_unk08;
-                if (!func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 0x21, (GamSndMessage *)query)) {
-                    func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 2, (GamSndMessage *)volume);
+                if (!gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_unk00, 0x21, (GamSndMessage *)query)) {
+                    gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_unk00, 2, (GamSndMessage *)volume);
                     fade.m_unk04 = self->m_stream[self->m_currentBgm].m_unk04;
                     fade.m_unk08 = self->m_stream[self->m_currentBgm].m_unk08;
                     fade.m_unk14 = 30;
-                    func_001E5E58(self, self->m_stream[self->m_currentBgm].m_unk00, 0x14, &fade);
+                    gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_unk00, 0x14, &fade);
                 }
                 self->m_stream[self->m_currentBgm].m_unk00 = 0;
             }
         }
         if (self->m_ambientNum > 0) {
             for (int i = 0; i < self->m_ambientNum; i++) {
-                if (!func_001E5E58(self, self->m_ambient[i].m_unk00, 0x16, 0)) func_001E4EBC(self, self->m_ambient[self->m_currentBgm].m_unk00, 0, 0, 0);
-                func_001E5E58(self, self->m_ambient[i].m_unk00, 4, (GamSndMessage *)1);
-                func_001E5E58(self, self->m_ambient[i].m_unk00, 2, (GamSndMessage *)volume);
+                if (!gamSndSeMessage(self, self->m_ambient[i].m_unk00, 0x16, 0)) gamSndPlaySeAt(self, self->m_ambient[self->m_currentBgm].m_unk00, 0, 0, 0);
+                gamSndSeMessage(self, self->m_ambient[i].m_unk00, 4, (GamSndMessage *)1);
+                gamSndSeMessage(self, self->m_ambient[i].m_unk00, 2, (GamSndMessage *)volume);
                 fade.m_unk04 = self->m_ambient[i].m_unk04;
                 fade.m_unk08 = self->m_ambient[i].m_unk08;
                 fade.m_unk14 = 30;
-                func_001E5E58(self, self->m_ambient[i].m_unk00, 0x15, &fade);
+                gamSndSeMessage(self, self->m_ambient[i].m_unk00, 0x15, &fade);
             }
             self->m_ambientNum = 0;
         }
@@ -503,10 +503,10 @@ extern "C" void gamSndLeaveMap(GamSndMan *self)
     end = self->m_queue.end();
     while (it != end) {
         if ((*it).flags & 2) {
-            if ((*it).flags & 1) func_001E5660(self, (*it).id, 1, 0);
+            if ((*it).flags & 1) gamSndStreamMessage(self, (*it).id, 1, 0);
             it = self->m_queue.erase(it);
         } else if ((*it).flags & 4) {
-            func_001E649C(self, (*it).id, (*it).handle);
+            gamSndStopSe(self, (*it).id, (*it).handle);
             (*it).handle = -1;
             it = self->m_queue.erase(it);
         } else ++it;
@@ -550,9 +550,9 @@ extern "C" void gamSndAddSeAt(GamSndMan *self, unsigned int id, EffVec3 *positio
         gamSndFindSe(self, id, &item.data, 1);
         if (item.data) {
             if (flags & 0x20) {
-                if (func_001E5E58(self, item.id, 0x16, 0) != 0) return;
+                if (gamSndSeMessage(self, item.id, 0x16, 0) != 0) return;
                 item.flags |= 0x200;
-                item.handle = func_001E4EBC(self, item.id, 0, (EffVec4 *)position, 0x80);
+                item.handle = gamSndPlaySeAt(self, item.id, 0, (EffVec4 *)position, 0x80);
             }
             GamList<GamSnd3D> *queue = &self->m_queue;
             GamList<GamSnd3D>::iterator it;
@@ -585,9 +585,9 @@ extern "C" void gamSndAddSeOn(GamSndMan *self, unsigned int id, int key, int fla
     float horizontal = sqrtf(item.position.x * item.position.x + item.position.z * item.position.z);
     float distance = sqrtf(item.position.y * item.position.y + horizontal * horizontal);
     if (flags & 0x20) {
-        if (func_001E5E58(self, item.id, 0x16, 0) != 0) return;
+        if (gamSndSeMessage(self, item.id, 0x16, 0) != 0) return;
         item.flags |= 0x200;
-        item.handle = func_001E50C8(self, item.id, 1, 1, 1.0f, 1, 0, 0x80);
+        item.handle = gamSndPlaySe(self, item.id, 1, 1, 1.0f, 1, 0, 0x80);
     }
     GamList<GamSnd3D> *queue = &self->m_queue;
     GamList<GamSnd3D>::iterator it;
@@ -619,7 +619,7 @@ extern "C" void gamSndRemoveSeAt(GamSndMan *arg0, unsigned int arg1, int arg2) {
     last = arg0->m_queue.end();
     while (it != last) {
         if ((*it).id == arg1 && (arg2 == -1 || (*it).scene == arg2)) {
-            func_001E649C(arg0, (*it).id, (*it).handle);
+            gamSndStopSe(arg0, (*it).id, (*it).handle);
             (*it).handle = -1;
             it = arg0->m_queue.erase(it);
         } else {
@@ -634,7 +634,7 @@ extern "C" void gamSndRemoveSeOn(GamSndMan *arg0, int arg1) {
     last = arg0->m_queue.end();
     while (it != last) {
         if ((*it).zero == arg1) {
-            func_001E649C(arg0, (*it).id, (*it).handle);
+            gamSndStopSe(arg0, (*it).id, (*it).handle);
             (*it).handle = -1;
             it = arg0->m_queue.erase(it);
         } else {
@@ -669,9 +669,9 @@ extern "C" void gamSndAddStreamAt(GamSndMan *self, unsigned int id, EffVec3 *pos
         it = queue->begin();
         last = queue->end();
         if (flags & 0x20) {
-            if (func_001E5660(self, item.id, 0x16, 0) != 0) return;
+            if (gamSndStreamMessage(self, item.id, 0x16, 0) != 0) return;
             item.flags |= 0x200;
-            item.handle = func_001E5250(self, item.id, 1, (EffVec4 *)position, 0, 0x80);
+            item.handle = gamSndPlayStreamAt(self, item.id, 1, (EffVec4 *)position, 0, 0x80);
         }
             while (it != last) {
                 if (distance <= (*it).distance) {
@@ -711,9 +711,9 @@ extern "C" void gamSndAddStreamOn(GamSndMan *self, unsigned int id, unsigned int
         ++it;
     }
     if (flags & 0x20) {
-        if (func_001E5660(self, item.id, 0x16, 0) != 0) return;
+        if (gamSndStreamMessage(self, item.id, 0x16, 0) != 0) return;
         item.flags |= 0x200;
-        item.handle = func_001E5428(self, item.id, 1, 1, 0, 1, 0, 1.0f);
+        item.handle = gamSndPlayStream(self, item.id, 1, 1, 0, 1, 0, 1.0f);
     }
     it = queue->begin();
     last = GamList<GamSnd3D>::iterator(sentinel);
@@ -733,7 +733,7 @@ extern "C" void gamSndRemoveStreamAt(GamSndMan *arg0, int arg1, int arg2) {
     last = arg0->m_queue.end();
     while (it != last) {
         if ((*it).id == arg1 && (arg2 == -1 || (*it).scene == arg2)) {
-            func_001E5660(arg0, arg1, 1, 0);
+            gamSndStreamMessage(arg0, arg1, 1, 0);
             it = arg0->m_queue.erase(it);
             func_001E4CBC(arg0, arg1);
         } else {
@@ -750,7 +750,7 @@ extern "C" void gamSndRemoveStreamOn(GamSndMan *self, int key)
     end = self->m_queue.end();
     while (it != end) {
         if ((*it).zero == key) {
-            func_001E5660(self, (*it).id, 1, 0);
+            gamSndStreamMessage(self, (*it).id, 1, 0);
             it = self->m_queue.erase(it);
         } else ++it;
     }
@@ -779,9 +779,9 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
     register int is3D PS2_REG("$2") = item->flags & 1;
     if (is3D) {
         if (data) {
-            func_001E6E00(mode, item, data, &left, &right, distance);
+            gamSndCalcVolumes(mode, item, data, &left, &right, distance);
         } else {
-            func_001E6E00(mode, item, &self->m_default, &left, &right, distance);
+            gamSndCalcVolumes(mode, item, &self->m_default, &left, &right, distance);
         }
         if (!left || abs(left - oldLeft) >= 33) left = (int)((left + oldLeft) * 0.75f);
         if (!right || abs(right - oldRight) >= 33) right = (int)((right + oldRight) * 0.75f);
@@ -792,21 +792,21 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
         }
         item->a = left;
         item->b = right;
-        if (!func_001E5B60(self, item->id, item->handle)) {
+        if (!gamSndIsStreamOn(self, item->id, item->handle)) {
             if ((*(long long *)&item->flags & 0x60) == 0x60 || (item->flags & 0x200)) {
                 gamSndRemoveStreamAt(self, item->id, -1);
             } else {
-                item->handle = func_001E5428(self, item->id, left, right, 0, 1, 0x80, 1.0f);
+                item->handle = gamSndPlayStream(self, item->id, left, right, 0, 1, 0x80, 1.0f);
                 item->flags |= 0x40;
             }
         }
-        func_001E5C40(self, item->id, item->handle, left, right);
+        gamSndSetStreamVolume(self, item->id, item->handle, left, right);
         return;
     }
         if (data) {
-            func_001E6E00(mode, item, data, &left, &right, distance);
+            gamSndCalcVolumes(mode, item, data, &left, &right, distance);
         } else {
-            func_001E6E00(mode, item, &self->m_default, &left, &right, distance);
+            gamSndCalcVolumes(mode, item, &self->m_default, &left, &right, distance);
         }
         if (!left || abs(left - oldLeft) >= 33) left = (int)((left + oldLeft) * 0.75f);
         if (!right || abs(right - oldRight) >= 33) right = (int)((right + oldRight) * 0.75f);
@@ -819,15 +819,15 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
         right = (unsigned int)right >= 256 ? 0 : right;
         item->a = left;
         item->b = right;
-        if (!func_001E6368(self, item->id, item->handle)) {
+        if (!gamSndIsSeOn(self, item->id, item->handle)) {
             if ((*(long long *)&item->flags & 0x60) == 0x60 || (item->flags & 0x200)) {
                 gamSndRemoveSeAt(self, item->id, -1);
             } else {
-                item->handle = func_001E50C8(self, item->id, left, right, 1.0f, 1, 0, 0x80);
+                item->handle = gamSndPlaySe(self, item->id, left, right, 1.0f, 1, 0, 0x80);
                 item->flags |= 0x40;
             }
         }
-        func_001E63C0(self, item->id, item->handle, left, right);
+        gamSndSetSeVolume(self, item->id, item->handle, left, right);
 #ifdef ROR_ENHANCE
         ror_enhance_sound(self, item->id, left, right);
 #endif
@@ -885,7 +885,7 @@ extern "C" void gamSndUpdatePlaced(GamSndMan *self, EffVec3 *position)
                             TskSnd *task=(TskSnd *)operator new(0xC0);
                             func_001F8FC0(task,1,&msg);
                             func_001E71FC(&D_007A3D80,1,-1,1,0,(CmnITask *)task,0,&self->m_adpcmFadeTask,0x11);
-                        } else func_001E649C(self,p->id,handle);
+                        } else gamSndStopSe(self,p->id,handle);
                         (*it).handle=-1;
                     }
                 } else {
@@ -917,7 +917,7 @@ extern "C" void gamSndFadeOutPlaced(GamSndMan *self)
         unsigned int id = item->id;
         int handle = item->handle;
         if (item->flags & 1) {
-            if (func_001E5B60(self, id, handle)) {
+            if (gamSndIsStreamOn(self, id, handle)) {
                 unsigned int id = (*it).id;
                 int offset = handle * sizeof(GamSndChannel);
                 GamSndChannels *channels = &self->m_channels;
@@ -932,9 +932,9 @@ extern "C" void gamSndFadeOutPlaced(GamSndMan *self)
                 self->m_bgmSlots[self->m_currentBgm].m_unk18 = (*it).id;
                 self->m_bgmSlots[self->m_currentBgm].m_unk1C = channelAt(channels, offset)->m_left;
                 self->m_bgmSlots[self->m_currentBgm].m_unk20 = channelAt(channels, offset)->m_right;
-                func_001E5660(self, id, 0x15, &msg);
+                gamSndStreamMessage(self, id, 0x15, &msg);
             }
-        } else if (func_001E6368(self, id, handle)) {
+        } else if (gamSndIsSeOn(self, id, handle)) {
             GamSndChannel *channel = &self->m_channels.m_begin[handle];
             msg.m_u00 = (*it).id;
             msg.m_unk0C = channel->m_hnd;
@@ -1006,7 +1006,7 @@ extern "C" void gamSndOpenBankByName(GamSndMan *arg0, char *arg1, void *arg2, in
 
 extern "C" void gamSndOpenBank(GamSndMan *arg0, int arg1, int arg2, void *arg3, int arg4)
 {
-    func_001E6734(arg0, 0x11, 0, 0, 0, -1);
+    gamSndCommand(arg0, 0x11, 0, 0, 0, -1);
     func_001809D8(&D_007B2580, arg1, arg3, arg4);
     arg0->m_bankIds[arg1] = arg2;
 }
@@ -1022,7 +1022,7 @@ extern "C" void gamSndLoadBank(GamSndMan *arg0, char *arg1, int arg2) {
     void *buf;
     char *name;
 
-    func_001E6734(arg0, 0x11, 0, 0, 0, -1);
+    gamSndCommand(arg0, 0x11, 0, 0, 0, -1);
     FileReader reader;
     buf = D_006E9800.alloc( 0x80040, D_002FD770, 0x616, 0, 1);
     gamSndReadBankName(arg0, arg1, &bank, &val);
@@ -1205,7 +1205,7 @@ extern "C" int gamSndGetSeId(GamSndMan *arg0, const char *name)
     return gamSndGetSeIdRaw(arg0, name);
 }
 
-extern "C" void func_001E4D18(GamSndMan *arg0, int arg1)
+extern "C" void gamSndStopAll(GamSndMan *arg0, int arg1)
 {
     if (arg1 == 0) {
         return;
@@ -1215,34 +1215,34 @@ extern "C" void func_001E4D18(GamSndMan *arg0, int arg1)
             if (arg1 == 1) {
                 GamSndChannel *e = &arg0->m_channels.m_begin[i];
                 if ((e->m_seId >> 24) != 0xB) {
-                    func_001E649C(arg0, e->m_seId, e->m_hnd);
+                    gamSndStopSe(arg0, e->m_seId, e->m_hnd);
                 }
             }
         }
     }
 }
 
-extern "C" int func_001E4DB0(GamSndMan *arg0, int arg1, int arg2, int arg3)
+extern "C" int gamSndPlaySeByName(GamSndMan *arg0, int arg1, int arg2, int arg3)
 {
     int temp_v0;
 
     temp_v0 = gamSndGetSeId(arg0, (const char *)arg1);
     if (temp_v0 != 0) {
-        return func_001E4EBC(arg0, temp_v0, arg2, (EffVec4 *)arg3, 0);
+        return gamSndPlaySeAt(arg0, temp_v0, arg2, (EffVec4 *)arg3, 0);
     }
     return -1;
 }
 
-extern "C" int func_001E4E20(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, float fparg0)
+extern "C" int gamSndPlaySeVolumeByName(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, float fparg0)
 {
     int temp_v0 = gamSndGetSeId(arg0, (const char *)arg1);
     if (temp_v0 != 0) {
-        return func_001E50C8(arg0, temp_v0, arg2, arg3, fparg0, arg4, 0, 0);
+        return gamSndPlaySe(arg0, temp_v0, arg2, arg3, fparg0, arg4, 0, 0);
     }
     return -1;
 }
 
-extern "C" int func_001E4EBC(GamSndMan *self, unsigned int id, int pan, EffVec4 *position, int flags)
+extern "C" int gamSndPlaySeAt(GamSndMan *self, unsigned int id, int pan, EffVec4 *position, int flags)
 {
     struct { int left, right; SND_PARAM *param; TskVec4 vec; } stack;
     int handle;
@@ -1251,7 +1251,7 @@ extern "C" int func_001E4EBC(GamSndMan *self, unsigned int id, int pan, EffVec4 
     if (position) {
         stack.vec.f[0] = position->x; stack.vec.f[1] = position->y;
         stack.vec.f[2] = position->z; stack.vec.f[3] = position->w;
-        func_001E6E00(self->m_mode, &stack.vec, stack.param, &stack.left, &stack.right, 100.0f);
+        gamSndCalcVolumes(self->m_mode, &stack.vec, stack.param, &stack.left, &stack.right, 100.0f);
         handle = func_0017F8FC(&D_007B2580, id);
         func_00180CE0(&D_007B2580, handle, stack.left, stack.right, -1024.0f, 0);
     } else {
@@ -1276,7 +1276,7 @@ extern "C" int func_001E4EBC(GamSndMan *self, unsigned int id, int pan, EffVec4 
     return handle;
 }
 
-extern "C" int func_001E50C8(GamSndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4, int arg5, int arg6) {
+extern "C" int gamSndPlaySe(GamSndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4, int arg5, int arg6) {
     GamSndMessage msg;
     if (arg5 != 0) {
         msg.m_unk00 = arg1;
@@ -1308,7 +1308,7 @@ extern "C" int func_001E50C8(GamSndMan *arg0, int arg1, int arg2, int arg3, floa
     return idx;
 }
 
-extern "C" int func_001E5250(GamSndMan *arg0, int arg1, int arg2, EffVec4 *arg3, int arg4, int arg5) {
+extern "C" int gamSndPlayStreamAt(GamSndMan *arg0, int arg1, int arg2, EffVec4 *arg3, int arg4, int arg5) {
     char buf[0x40];
     int sp40;
     int sp44;
@@ -1325,7 +1325,7 @@ extern "C" int func_001E5250(GamSndMan *arg0, int arg1, int arg2, EffVec4 *arg3,
         v.y = arg3->y;
         v.z = arg3->z;
         v.w = arg3->w;
-        func_001E6E00(arg0->m_mode, &v, sp48, &sp40, &sp44, 100.0f);
+        gamSndCalcVolumes(arg0->m_mode, &v, sp48, &sp40, &sp44, 100.0f);
         s1 = func_0017FD58(&D_007B2580, buf, arg1 > 0x1869F, arg2, (arg5 >> 8) & 1);
         func_00180078(&D_007B2580, s1, 0);
         func_0017FF58(&D_007B2580, s1, sp40, sp44, -1024.0f, 0);
@@ -1344,9 +1344,9 @@ extern "C" int func_001E5250(GamSndMan *arg0, int arg1, int arg2, EffVec4 *arg3,
     return s1;
 }
 
-extern "C" int func_001E5428(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, float fparg0)
+extern "C" int gamSndPlayStream(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, float fparg0)
 {
-    int idx = func_001E5250(arg0, arg1, arg5, 0, 0, arg6);
+    int idx = gamSndPlayStreamAt(arg0, arg1, arg5, 0, 0, arg6);
     func_0017FF58(&D_007B2580, idx, arg2, arg3, fparg0, 0);
     func_00180078(&D_007B2580, idx, arg4);
     GamSndChannels *sub = &arg0->m_channels;
@@ -1359,7 +1359,7 @@ extern "C" int func_001E5428(GamSndMan *arg0, int arg1, int arg2, int arg3, int 
     return idx;
 }
 
-extern "C" void func_001E5540(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" void gamSndSetStreamRange(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     SND_PARAM *p;
     SND_PARAM tmp;
@@ -1383,7 +1383,7 @@ static inline GamSndChannel *channelPtr(GamSndChannel *begin, int idx)
 {
     return (GamSndChannel *)((char *)begin + idx * sizeof(GamSndChannel));
 }
-extern "C" int func_001E5660(GamSndMan *arg0, unsigned int arg1, int arg2, GamSndMessage *arg3)
+extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2, GamSndMessage *arg3)
 {
     for (int i = 0; i < 0x30; i++) {
         GamSndChannels *channels = &arg0->m_channels;
@@ -1523,7 +1523,7 @@ extern "C" int func_001E5660(GamSndMan *arg0, unsigned int arg1, int arg2, GamSn
     return 0;
 }
 
-extern "C" int func_001E5B60(GamSndMan *arg0, int arg1, int arg2)
+extern "C" int gamSndIsStreamOn(GamSndMan *arg0, int arg1, int arg2)
 {
     if (arg2 < 0) {
         return 0;
@@ -1536,7 +1536,7 @@ extern "C" int func_001E5B60(GamSndMan *arg0, int arg1, int arg2)
     return ((GamSndChannel *)((char *)sub->m_begin + off))->m_strId == arg1;
 }
 
-extern "C" int func_001E5BE0(GamSndMan *arg0, int arg1)
+extern "C" int gamSndGetStreamIn(GamSndMan *arg0, int arg1)
 {
     if (arg1 < 0) {
         return -1;
@@ -1549,7 +1549,7 @@ extern "C" int func_001E5BE0(GamSndMan *arg0, int arg1)
     return ((GamSndChannel *)((char *)sub->m_begin + off))->m_strId;
 }
 
-extern "C" int func_001E5C40(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int gamSndSetStreamVolume(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4)
 {
     if (arg2 < 0) {
         return 0;
@@ -1568,7 +1568,7 @@ extern "C" int func_001E5C40(GamSndMan *arg0, int arg1, int arg2, int arg3, int 
     return 1;
 }
 
-extern "C" int func_001E5D1C(GamSndMan *arg0, int arg1, int arg2)
+extern "C" int gamSndStopStream(GamSndMan *arg0, int arg1, int arg2)
 {
     if (arg2 < 0) {
         return 0;
@@ -1587,7 +1587,7 @@ extern "C" int func_001E5D1C(GamSndMan *arg0, int arg1, int arg2)
     return 1;
 }
 
-extern "C" void func_001E5DE4(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" void gamSndSetSeRange(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     int p[4];
 
@@ -1599,7 +1599,7 @@ extern "C" void func_001E5DE4(GamSndMan *arg0, int arg1, int arg2, int arg3, int
     }
 }
 
-extern "C" int func_001E5E58(GamSndMan *arg0, unsigned int arg1, int arg2, GamSndMessage *arg3) {
+extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, GamSndMessage *arg3) {
     GamSndMessage *sp10 = 0;
     for (int i = 0; i < 0x30; i++) {
         GamSndChannels *chans = &arg0->m_channels;
@@ -1734,7 +1734,7 @@ extern "C" int func_001E5E58(GamSndMan *arg0, unsigned int arg1, int arg2, GamSn
     return 0;
 }
 
-extern "C" int func_001E6368(GamSndMan *arg0, int arg1, int arg2)
+extern "C" int gamSndIsSeOn(GamSndMan *arg0, int arg1, int arg2)
 {
     if (arg2 < 0) {
         return 0;
@@ -1747,7 +1747,7 @@ extern "C" int func_001E6368(GamSndMan *arg0, int arg1, int arg2)
     return func_00180CA8(&D_007B2580, arg2) != -1;
 }
 
-extern "C" int func_001E63C0(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int gamSndSetSeVolume(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4)
 {
     if (arg2 < 0) {
         return 0;
@@ -1766,7 +1766,7 @@ extern "C" int func_001E63C0(GamSndMan *arg0, int arg1, int arg2, int arg3, int 
     return 1;
 }
 
-extern "C" int func_001E649C(GamSndMan *arg0, unsigned int arg1, int arg2)
+extern "C" int gamSndStopSe(GamSndMan *arg0, unsigned int arg1, int arg2)
 {
     register int scaled PS2_REG("$2") = arg2 * 5;
     int off = scaled << 3;
@@ -1791,7 +1791,7 @@ extern "C" int func_001E649C(GamSndMan *arg0, unsigned int arg1, int arg2)
     return result;
 }
 
-extern "C" void func_001E6570(GamSndMan *arg0, int arg1) {
+extern "C" void gamSndClearChannels(GamSndMan *arg0, int arg1) {
     GamSndChannel def;
     int i;
     switch (arg1) {
@@ -1823,7 +1823,7 @@ extern "C" void rxSndSetMasterVolume(int,int);
 extern "C" void rxSndSeSetMasterVolume(int,int);
 extern "C" void rxSndAdpcmSetMasterVolume(int,int);
 extern "C" int gamApplySetting(GamMan *, unsigned int, int);
-extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
+extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
     GamSndMessage msg;
 
     switch (arg1) {
@@ -1933,15 +1933,15 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
     }
     case 16:
         func_0017F5E8(&D_007B2580, 9);
-        func_001E6570(arg0, 0);
+        gamSndClearChannels(arg0, 0);
         break;
     case 17:
         func_0017F5E8(&D_007B2580, 8);
-        func_001E6570(arg0, 1);
+        gamSndClearChannels(arg0, 1);
         break;
     case 18:
         func_0017F5E8(&D_007B2580, 1);
-        func_001E6570(arg0, 2);
+        gamSndClearChannels(arg0, 2);
         break;
     case 25:
         func_0017F5E8(&D_007B2580, 9);
@@ -1972,7 +1972,7 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
     }
 }
 
-extern "C" int func_001E6CAC(GamSndMan *arg0)
+extern "C" int gamSndIsVoiceOn(GamSndMan *arg0)
 {
     for (int i = 0; i < 0x30; i++) {
         GamSndChannel *p = &arg0->m_channels.m_begin[i];
@@ -1985,7 +1985,7 @@ extern "C" int func_001E6CAC(GamSndMan *arg0)
     return 0;
 }
 
-extern "C" float func_001E6D54(GamSndPan *arg0)
+extern "C" float gamSndGetEarVolume(GamSndPan *arg0)
 {
     float mat[4][4];
     char vec[0x10];
@@ -1998,7 +1998,7 @@ extern "C" float func_001E6D54(GamSndPan *arg0)
     return ((func_00237580(mat[2], (const float *)vec) + 1.0f) * 0.5f * 0.7f) + 0.3f;
 }
 
-extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, int *right, float)
+extern "C" void gamSndCalcVolumes(int mode, void *src, SND_PARAM *info, int *left, int *right, float)
 {
     const TskVec4 *source = (const TskVec4 *)src;
     TskVec4 pos, dir;
@@ -2039,9 +2039,9 @@ extern "C" void func_001E6E00(int mode, void *src, SND_PARAM *info, int *left, i
     if (volume <= 0.0f) { *right = 0; *left = 0; return; }
     pan.m_position = &pos; pan.m_direction = direction;
     pan.m_source = source; pan.m_angle = -1.0471976f;
-    *left = (int)(volume * func_001E6D54(&pan));
+    *left = (int)(volume * gamSndGetEarVolume(&pan));
     pan.m_angle = 1.0471976f;
-    *right = (int)(volume * func_001E6D54(&pan));
+    *right = (int)(volume * gamSndGetEarVolume(&pan));
 }
 
 GamTaskMan::GamTaskMan()

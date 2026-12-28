@@ -354,7 +354,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
             int off = 0x18E00;
             self->m_owner->m_turnTask->m_active = 0;
             func_00166B74(self, pos);
-            func_001E5250((GamSndMan *)((int)&D_007812C0 + off), 0x3B8, 1, (EffVec4 *)pos, 0, 0);
+            gamSndPlayStreamAt((GamSndMan *)((int)&D_007812C0 + off), 0x3B8, 1, (EffVec4 *)pos, 0, 0);
             emyPlayMotion(self, 0x12, 0);
             D_007B205C->m_unk650 = 1;
             self->m_step = 1;

@@ -94,9 +94,9 @@ extern "C" const char *func_001024D0(int theN)
 extern "C" int func_0010254C(int theOID, EffVec4 *thePos)
 {
     if (thePos) {
-        func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, thePos, 0);
+        gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, thePos, 0);
     } else {
-        func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, 0, 0);
+        gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, 0, 0);
     }
 #ifdef AVOID_UB
     return 0;                       // the original returns nothing here
@@ -146,11 +146,11 @@ extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos)
     int oid = func_001025C0(theN);
     if (oid) {
         if (thePos) {
-            func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, thePos, 0);
+            gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, thePos, 0);
         } else if (theFade > 0) {
             func_001F97C8(oid, theFade);
         } else {
-            func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
+            gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
         }
     }
 #ifdef AVOID_UB
@@ -164,9 +164,9 @@ extern "C" void func_00102758(int theN)
     int oid = func_001025C0(theN);
 
     if (oid == 0) return;
-    if (func_001E5E58((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) return;
+    if (gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) return;
     {
-        func_001E4EBC((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
+        gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
     }
 }
 
@@ -175,8 +175,8 @@ extern "C" int func_001027D4(int theN)
 {
     int oid = func_001025C0(theN);
 
-    if (oid && func_001E5E58((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) {
-        func_001E5E58((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0);
+    if (oid && gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) {
+        gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0);
     }
 #ifdef AVOID_UB
     return 0;                       // the original returns nothing here

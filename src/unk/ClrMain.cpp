@@ -512,10 +512,10 @@ extern "C" int clrStepDmgList(ClrMain *self)
             if (self->m_dmgList[i].m_delay == 1) {
                 if (self->m_dmgList[i].m_kind == 0) {
                     if (i % 20 == 0) {
-                        func_001E4EBC(D_007812C0.getGamSnd(), 0x1F010594, 0, 0, 0);
+                        gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010594, 0, 0, 0);
                     }
                 } else {
-                    func_001E4EBC(D_007812C0.getGamSnd(), 0x1F010594, 0, 0, 0);
+                    gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010594, 0, 0, 0);
                 }
             }
             if (self->m_dmgList[i].m_delay > 0) {
@@ -621,7 +621,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
             func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
         }
         if ((int)self->m_timer % 20 == 0) {
-            func_001E4EBC(D_007812C0.getGamSnd(), 0x1F010596, 0, 0, 0);
+            gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010596, 0, 0, 0);
         }
         self->m_pos[1] -= 4.0f;
         if (self->m_pos[1] <= -347.345977783203125f) {
@@ -930,7 +930,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
             func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
         }
         if ((int)self->m_timer % 10 == 0) {
-            func_001E4EBC(D_007812C0.getGamSnd(), 0x1F010597, 0, 0, 0);
+            gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010597, 0, 0, 0);
         }
         if (self->m_pos[1] >= self->m_targetY) {
             self->m_pos[1] = self->m_targetY;
@@ -945,7 +945,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
             if (func_001F5350(self->m_id, pcOid, 60.0f) != 0) {
                 func_001FAC60(0xB, self->m_id, 0, 0, 0x31, target, 0);
                 self->m_hit0 = 1;
-                func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
+                gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
             }
         }
         if (self->m_hit1 == 0) {
@@ -1061,7 +1061,7 @@ int ClrOutAtk::exec()
             self->m_unk178 = 0;
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-            func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105A7, 0, 0, 0);
+            gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105A7, 0, 0, 0);
         }
         if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
@@ -1249,7 +1249,7 @@ select_atk:
         param.m_targetOid = self->m_targetOid;
         param.m_unk20 = 1;
         TskAttack::create(self->m_id, &param);
-        func_001E4EBC(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
+        gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
         self->m_unk178 = 0;
         self->m_step = 1;
         break;

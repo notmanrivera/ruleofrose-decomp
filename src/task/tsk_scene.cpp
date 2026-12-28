@@ -74,7 +74,7 @@ extern "C" void func_001F7570(VoiceManager *self, int id, int vol, int pan, int 
     self->m_id = id;
     int left = (pan >= 0) ? ((0x3F - pan) * vol) / 64 : vol;
     int right = (pan > 0) ? vol : ((pan + 0x3F) * vol) / 64;
-    func_001E5428(getSnd(&D_007812C0), id, left, right, 0, 1, 0, 1.0f);
+    gamSndPlayStream(getSnd(&D_007812C0), id, left, right, 0, 1, 0, 1.0f);
 }
 
 

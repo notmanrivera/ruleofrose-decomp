@@ -507,7 +507,7 @@ extern "C" void gamResetWorld(GamMan *self)
     struct { int m_level; int m_saved; } noise;
     noise.m_level = 0x80;
     noise.m_saved = -1;
-    func_001E6570(self->getGamSnd(), 0);
+    gamSndClearChannels(self->getGamSnd(), 0);
     self->m_unk21FBC[0] = 35.0f;
     self->m_unk21FBC[1] = 40.0f;
     self->m_unk21FBC[2] = 55.0f;
@@ -597,7 +597,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB3C0);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB3C8);
 
-extern "C" void func_001E6734(GamSndMan *, int, int, int, int, int);
+extern "C" void gamSndCommand(GamSndMan *, int, int, int, int, int);
 extern "C" char *seqGetGlobalName(char *, int, int);
 struct GamTrgUnqHeader;
 extern "C" void unqInit(GamUnqMan *, GamTrgUnqHeader *);
@@ -610,7 +610,7 @@ extern void *heapRealloc(void *, int);
 extern "C" void gamLoadCommon(GamMan *self)
 {
     GamSndMan *sound = self->getGamSnd();
-    func_001E6734(sound, 0x11, 0, 0, 0, -1);
+    gamSndCommand(sound, 0x11, 0, 0, 0, -1);
 
     {
         FileReader reader;
@@ -887,7 +887,7 @@ extern "C" void gamLoadChapterAudio(GamMan *self, int chapter)
     void *buffer = D_006E9800.alloc(0x101480, D_002FB3C8, 0x62B, 0, 1);
     FileReader reader;
     GamSndMan *sound = self->getGamSnd();
-    func_001E6734(sound, 0x11, 0, 0, 0, -1);
+    gamSndCommand(sound, 0x11, 0, 0, 0, -1);
     gamSndCloseBank(sound, 0xA);
     gamSndCloseBank(sound, 0xB);
     gamSndCloseBank(sound, 0x20);
@@ -3472,7 +3472,7 @@ extern "C" int gamApplySetting(GamMan *self, unsigned int mode, int value)
         GamSndMan *snd = self->getGamSnd();
         pair[0] = snd->m_adpcmLeft;
         pair[1] = snd->m_adpcmRight;
-        func_001E6734(snd, 15, pair[0], pair[1], 0, -1);
+        gamSndCommand(snd, 15, pair[0], pair[1], 0, -1);
         break;
     }
     case 3: {
@@ -3482,7 +3482,7 @@ extern "C" int gamApplySetting(GamMan *self, unsigned int mode, int value)
         GamSndMan *snd = self->getGamSnd();
         pair[0] = snd->m_seLeft;
         pair[1] = snd->m_seRight;
-        func_001E6734(snd, 14, pair[0], pair[1], 0, -1);
+        gamSndCommand(snd, 14, pair[0], pair[1], 0, -1);
         break;
     }
     case 4:

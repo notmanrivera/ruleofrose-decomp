@@ -44,7 +44,7 @@ extern "C" void func_001F6F4C(SeManager *self, int arg1, int arg2, int arg3)
         D_006E9780[2] = actor->m_pos.m_z;
         pos = D_006E9780;
     }
-    func_001E4EBC((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 0, (EffVec4 *)pos, 0);
+    gamSndPlaySeAt((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 0, (EffVec4 *)pos, 0);
     self->m_count++;
 }
 
@@ -58,7 +58,7 @@ extern "C" void func_001F70C8(SeManager *self, int arg1, int arg2, int arg3, int
     self->m_entries[self->m_count].m_timer = arg4;
     left = (arg3 >= 0) ? ((0x3F - arg3) * arg2) / 64 : arg2;
     right = (arg3 <= 0) ? ((arg3 + 0x3F) * arg2) / 64 : arg2;
-    func_001E50C8((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, left, right, 1.0f, 0, 0, 0);
+    gamSndPlaySe((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, left, right, 1.0f, 0, 0, 0);
     self->m_count++;
 }
 
@@ -84,7 +84,7 @@ extern "C" void func_001F723C(SeManager *self)
 extern "C" void func_001F728C(SeManager *self, int idx)
 {
     if (idx < self->m_count) {
-        func_001E5E58((GamSndMan *)(getGamSnd(&D_007812C0)), self->m_entries[idx].m_id, 1, 0);
+        gamSndSeMessage((GamSndMan *)(getGamSnd(&D_007812C0)), self->m_entries[idx].m_id, 1, 0);
         int last = --self->m_count;
         if (last != idx) {
             self->m_entries[idx] = self->m_entries[last];
@@ -152,7 +152,7 @@ extern "C" void func_001F7444(VoiceManager *self, int arg1, int arg2, int arg3)
         D_006E9780[2] = actor->m_pos.m_z;
         pos = D_006E9780;
     }
-    func_001E5250((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, -1, (EffVec4 *)pos, 0, 0);
+    gamSndPlayStreamAt((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, -1, (EffVec4 *)pos, 0, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/VoiceManager", D_002FE7D8);

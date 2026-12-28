@@ -45,7 +45,7 @@ struct GamSndChannel {
 #ifdef TARGET_PS2
     GamSndChannel() { m_strId = -1; m_hnd = -1; }
 #else
-    // The original leaves the rest as the stack had it, and func_001E6570 copies
+    // The original leaves the rest as the stack had it, and gamSndClearChannels copies
     // that over every channel when a room is left: its next sound then faded from
     // whatever volume was there. On the PS2 that was out of range, so 0.
     GamSndChannel()
@@ -210,20 +210,20 @@ int gamSndFindStream(GamSndMan *, int, SND_PARAM **);
 int func_001E4CBC(GamSndMan *, int);
 int gamSndGetStreamId(GamSndMan *, const char *);
 int gamSndGetSeId(GamSndMan *, const char *);
-int func_001E4EBC(GamSndMan *, unsigned int, int, EffVec4 *, int);
-int func_001E50C8(GamSndMan *, int, int, int, float, int, int, int);
-int func_001E5250(GamSndMan *, int, int, EffVec4 *, int, int);
-int func_001E5428(GamSndMan *, int, int, int, int, int, int, float);
-int func_001E5660(GamSndMan *, unsigned int, int, GamSndMessage *);
-int func_001E5B60(GamSndMan *, int, int);
-int func_001E5C40(GamSndMan *, int, int, int, int);
-int func_001E5E58(GamSndMan *, unsigned int, int, GamSndMessage *);
-int func_001E6368(GamSndMan *, int, int);
-int func_001E63C0(GamSndMan *, int, int, int, int);
-int func_001E649C(GamSndMan *, unsigned int, int);
-void func_001E6570(GamSndMan *, int);
-void func_001E6734(GamSndMan *, int, int, int, int, int);
-void func_001E6E00(int, void *, SND_PARAM *, int *, int *, float);
+int gamSndPlaySeAt(GamSndMan *, unsigned int, int, EffVec4 *, int);
+int gamSndPlaySe(GamSndMan *, int, int, int, float, int, int, int);
+int gamSndPlayStreamAt(GamSndMan *, int, int, EffVec4 *, int, int);
+int gamSndPlayStream(GamSndMan *, int, int, int, int, int, int, float);
+int gamSndStreamMessage(GamSndMan *, unsigned int, int, GamSndMessage *);
+int gamSndIsStreamOn(GamSndMan *, int, int);
+int gamSndSetStreamVolume(GamSndMan *, int, int, int, int);
+int gamSndSeMessage(GamSndMan *, unsigned int, int, GamSndMessage *);
+int gamSndIsSeOn(GamSndMan *, int, int);
+int gamSndSetSeVolume(GamSndMan *, int, int, int, int);
+int gamSndStopSe(GamSndMan *, unsigned int, int);
+void gamSndClearChannels(GamSndMan *, int);
+void gamSndCommand(GamSndMan *, int, int, int, int, int);
+void gamSndCalcVolumes(int, void *, SND_PARAM *, int *, int *, float);
 void gamSndRemoveStreamAt(GamSndMan *, int, int);
 void gamSndRemoveSeAt(GamSndMan *, unsigned int, int);
 void func_001E7184(GamTaskMan *, GamTaskNode *);

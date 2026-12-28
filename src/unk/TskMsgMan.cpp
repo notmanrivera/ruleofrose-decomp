@@ -922,7 +922,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
     switch (arg0->m_step) {
     case 100:
         memset(data, 0, sizeof(data));
-        func_001E4EBC(D_007812C0.getGamSnd(), 17, 0, 0, 0);
+        gamSndPlaySeAt(D_007812C0.getGamSnd(), 17, 0, 0, 0);
         data[0] = arg0->m_param.us[0];
         data[1] = 1;
         arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(17, data, 1);
@@ -937,7 +937,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
         return 1;
     case 200:
         memset(data, 0, sizeof(data));
-        func_001E4EBC(D_007812C0.getGamSnd(), 17, 0, 0, 0);
+        gamSndPlaySeAt(D_007812C0.getGamSnd(), 17, 0, 0, 0);
         data[0] = arg0->m_param.us[0];
         arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(19, data, 1);
         arg0->m_step = 201;
@@ -1076,7 +1076,7 @@ extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
     int off = offsetof(GamMan, m_snd);
     int v = 1;
     *(void **)arg0 = (void *)&_vt$8TskMovie;
-    func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0x1D, 1, 0x40, 0, -1);
+    gamSndCommand((GamSndMan *)((int)&D_007812C0 + off), 0x1D, 1, 0x40, 0, -1);
     func_0017F5E8(&D_007B2580, 8);
     arg0->m_unk04 = 0;
     char *s = arg0->m_fileName;
@@ -1148,7 +1148,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         GamSndMan *p = (GamSndMan *)&D_0079A0C0;
         arg0->m_savedVolL = p->m_masterLeft;
         arg0->m_savedVolR = p->m_masterRight;
-        func_001E6734(p, 13, 0, 0, 20, -1);
+        gamSndCommand(p, 13, 0, 0, 20, -1);
         arg0->m_cnt = 0;
         arg0->m_step = 105;
         break;
@@ -1164,8 +1164,8 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
             MagSystem::m_v_rate = rate;
             arg0->m_step = 106;
             GamSndMan *actor = (GamSndMan *)((int)&D_007812C0 + actorOff);
-            func_001E6734(actor, 13, arg0->m_savedVolL, arg0->m_savedVolR, 10, -1);
-            func_001E6734(actor, 30, 1, 64, 0, -1);
+            gamSndCommand(actor, 13, arg0->m_savedVolL, arg0->m_savedVolR, 10, -1);
+            gamSndCommand(actor, 30, 1, 64, 0, -1);
         }
         break;
     case 106:

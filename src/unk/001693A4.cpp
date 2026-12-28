@@ -109,7 +109,7 @@ extern "C" int func_001694CC(EmyOut *arg0, int arg1)
     EmyMain *owner = arg0->m_owner;
     pos.w = 0.0f;
     int oid = func_001665B8(owner, arg1);
-    return func_001E4EBC(D_007812C0.getGamSnd(), oid, 0, &pos, 0);
+    return gamSndPlaySeAt(D_007812C0.getGamSnd(), oid, 0, &pos, 0);
 }
 
 EmyBrain::EmyBrain(int theState)

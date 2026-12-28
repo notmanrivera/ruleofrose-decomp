@@ -2576,7 +2576,7 @@ extern "C" int msgCmdVoice(MsgWin *self)
         func_001801C8(&D_007B2580, self->m_id);
         self->m_id = -1;
     }
-    self->m_id = func_001E5250((GamSndMan *)(getGamSnd(&D_007812C0)), v, -1, 0, 0, 0);
+    self->m_id = gamSndPlayStreamAt((GamSndMan *)(getGamSnd(&D_007812C0)), v, -1, 0, 0, 0);
     return 0;
 }
 

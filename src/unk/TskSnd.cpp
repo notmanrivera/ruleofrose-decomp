@@ -74,7 +74,7 @@ TskSnd::TskSnd(unsigned int mode, GamSndMessage *msg)
         m_func2C = D_002FEA38;
         break;
     case 6:
-        if (func_001E5E58(getSnd(&D_007812C0), m_unk80, 0x16, 0) != 0) {
+        if (gamSndSeMessage(getSnd(&D_007812C0), m_unk80, 0x16, 0) != 0) {
             m_func2C = D_002FEA40;
         } else {
             m_func2C = D_002FEA48;
@@ -96,7 +96,7 @@ void TskSnd::term()
 
     if (m_mode == 2) {
         temp_a2 = m_val84;
-        func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0xD, temp_a2, temp_a2, 0, -1);
+        gamSndCommand((GamSndMan *)((int)&D_007812C0 + off), 0xD, temp_a2, temp_a2, 0, -1);
     }
 }
 
@@ -134,9 +134,9 @@ extern "C" int tskSndFade(TskSnd *self)
 extern "C" int func_001F93D8(TskSnd *self, int arg1, int arg2)
 {
     if (arg1 == 0 && arg2 == 0) {
-        func_001E5E58(getSnd(&D_007812C0), self->m_unk80, 1, 0);
+        gamSndSeMessage(getSnd(&D_007812C0), self->m_unk80, 1, 0);
     }
-    if (func_001E63C0(getSnd(&D_007812C0), self->m_unk80, self->m_unk8C, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
+    if (gamSndSetSeVolume(getSnd(&D_007812C0), self->m_unk80, self->m_unk8C, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
         return 0;
     }
     return 1;
@@ -146,13 +146,13 @@ extern "C" int func_001F9484(TskSnd *self, int arg1, int arg2)
 {
     if (arg1 == 0 && arg2 == 0) {
         if (self->m_unkA8 != 0) {
-            func_001E5660(getSnd(&D_007812C0), self->m_unk80, 0x17, 0);
+            gamSndStreamMessage(getSnd(&D_007812C0), self->m_unk80, 0x17, 0);
         } else {
-            func_001E5660(getSnd(&D_007812C0), self->m_unk80, 1, 0);
+            gamSndStreamMessage(getSnd(&D_007812C0), self->m_unk80, 1, 0);
         }
         return 1;
     }
-    if (func_001E5C40(getSnd(&D_007812C0), self->m_unk80, self->m_unk8C, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
+    if (gamSndSetStreamVolume(getSnd(&D_007812C0), self->m_unk80, self->m_unk8C, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
         return 0;
     }
     return 1;
@@ -162,7 +162,7 @@ extern "C" int func_001F9550(TskSnd *self, int arg1, int arg2)
 {
     int off = 0x18E00;
 
-    func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0xD, arg1, arg2, 0, -1);
+    gamSndCommand((GamSndMan *)((int)&D_007812C0 + off), 0xD, arg1, arg2, 0, -1);
     return self->m_cnt > self->m_maxCnt;
 }
 
@@ -170,7 +170,7 @@ extern "C" int func_001F95A8(TskSnd *self, int arg1, int arg2)
 {
     int off = 0x18E00;
 
-    func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0xE, arg1, arg2, 0, -1);
+    gamSndCommand((GamSndMan *)((int)&D_007812C0 + off), 0xE, arg1, arg2, 0, -1);
     return self->m_cnt > self->m_maxCnt;
 }
 
@@ -178,7 +178,7 @@ extern "C" int func_001F9600(TskSnd *self, int arg1, int arg2)
 {
     int off = 0x18E00;
 
-    func_001E6734((GamSndMan *)((int)&D_007812C0 + off), 0xF, arg1, arg2, 0, -1);
+    gamSndCommand((GamSndMan *)((int)&D_007812C0 + off), 0xF, arg1, arg2, 0, -1);
     return self->m_cnt > self->m_maxCnt;
 }
 
@@ -191,7 +191,7 @@ extern "C" int func_001F9658(TskSnd *self, int *arg1, int *arg2)
 
 extern "C" int func_001F9670(TskSnd *self)
 {
-    func_001E50C8(getSnd(&D_007812C0), self->m_unk80, self->m_val84, self->m_val88, self->m_unk98, self->m_unk90, 0, 0);
+    gamSndPlaySe(getSnd(&D_007812C0), self->m_unk80, self->m_val84, self->m_val88, self->m_unk98, self->m_unk90, 0, 0);
     return 1;
 }
 
@@ -216,7 +216,7 @@ extern "C" int tskSndStopLate(TskSnd *self)
         msg.m_unk04 = 0;
         msg.m_unk08 = 0;
         msg.m_unk14 = 10;
-        func_001E5E58(getSnd(&D_007812C0), self->m_unk80, 0x13, &msg);
+        gamSndSeMessage(getSnd(&D_007812C0), self->m_unk80, 0x13, &msg);
         return 1;
     }
     return 0;

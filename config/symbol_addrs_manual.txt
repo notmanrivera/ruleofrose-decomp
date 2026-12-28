@@ -1734,7 +1734,7 @@ effRand__Fv = 0x0016AD94; // type:func
 // effApplyAmbient__FPf: multiplies an RGB(A) by DogLightPool ambient 0's color
 effApplyAmbient__FPf = 0x0016AF20; // type:func
 // unk/Eff0.cpp (enemy code just before Eff0), free function.
-// emyPlaySound__FUii: gets the oid's position (func_0016A594), looks up the sound id for (oid, index) in EmyManager (func_00163EA0) and plays it there (GamSnd func_001E4EBC); returns the handle; TskEnemyMove/TskEnemyTurn/001FD424 call it with (m_oid, index)
+// emyPlaySound__FUii: gets the oid's position (func_0016A594), looks up the sound id for (oid, index) in EmyManager (func_00163EA0) and plays it there (GamSnd gamSndPlaySeAt); returns the handle; TskEnemyMove/TskEnemyTurn/001FD424 call it with (m_oid, index)
 emyPlaySound__FUii = 0x0016A8A4; // type:func
 // unk/EffBreath2Prim.cpp, effect math helpers (free functions).
 // effVecLength3__FPCf: sqrtf(x*x + y*y + z*z)
@@ -3733,3 +3733,27 @@ gamSndSetStreamParam = 0x001E4B48; // type:func
 gamSndFindStream = 0x001E4C1C; // type:func
 gamSndSetReverb = 0x001E4CC4; // type:func
 gamSndGetSeId = 0x001E4D04; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamSndMan: playing and messages.
+gamSndStopAll = 0x001E4D18; // type:func
+gamSndPlaySeByName = 0x001E4DB0; // type:func
+gamSndPlaySeVolumeByName = 0x001E4E20; // type:func
+gamSndPlaySeAt = 0x001E4EBC; // type:func
+gamSndPlaySe = 0x001E50C8; // type:func
+gamSndPlayStreamAt = 0x001E5250; // type:func
+gamSndPlayStream = 0x001E5428; // type:func
+gamSndSetStreamRange = 0x001E5540; // type:func
+gamSndStreamMessage = 0x001E5660; // type:func
+gamSndIsStreamOn = 0x001E5B60; // type:func
+gamSndGetStreamIn = 0x001E5BE0; // type:func
+gamSndSetStreamVolume = 0x001E5C40; // type:func
+gamSndStopStream = 0x001E5D1C; // type:func
+gamSndSetSeRange = 0x001E5DE4; // type:func
+gamSndSeMessage = 0x001E5E58; // type:func
+gamSndIsSeOn = 0x001E6368; // type:func
+gamSndSetSeVolume = 0x001E63C0; // type:func
+gamSndStopSe = 0x001E649C; // type:func
+gamSndClearChannels = 0x001E6570; // type:func
+gamSndCommand = 0x001E6734; // type:func
+gamSndIsVoiceOn = 0x001E6CAC; // type:func
+gamSndGetEarVolume = 0x001E6D54; // type:func
+gamSndCalcVolumes = 0x001E6E00; // type:func

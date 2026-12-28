@@ -4364,8 +4364,8 @@ extern "C" int func_0020C6F4()
 extern "C" int atoi(const char *);
 extern "C" void gamSndForgetKept(GamSndMan *, int, int, int);
 extern "C" void gamSndSetReverb(GamSndMan *, int, int, int);
-extern "C" void func_001E5DE4(GamSndMan *, int, int, int, int, int);
-extern "C" void func_001E5540(GamSndMan *, int, int, int, int, int);
+extern "C" void gamSndSetSeRange(GamSndMan *, int, int, int, int, int);
+extern "C" void gamSndSetStreamRange(GamSndMan *, int, int, int, int, int);
 extern "C" void gamSndAddSeAt(GamSndMan *, unsigned int, EffVec3 *, int, int);
 extern "C" void gamSndAddSeOn(GamSndMan *, unsigned int, int, int);
 extern "C" void gamSndRemoveSeOn(GamSndMan *, int);
@@ -4373,8 +4373,8 @@ extern "C" void gamSndLoadBank(GamSndMan *, char *, int);
 extern "C" void gamSndAddStreamAt(GamSndMan *, unsigned int, EffVec3 *, int, int);
 extern "C" void gamSndAddStreamOn(GamSndMan *, unsigned int, unsigned int, int);
 extern "C" void gamSndRemoveStreamOn(GamSndMan *, int);
-extern "C" int func_001E6CAC(GamSndMan *);
-extern "C" int func_001E5BE0(GamSndMan *, int);
+extern "C" int gamSndIsVoiceOn(GamSndMan *);
+extern "C" int gamSndGetStreamIn(GamSndMan *, int);
 extern "C" int gamGetMapNo(GamMan *);
 extern "C" void gamLoadEventSeAll(GamMan *, int);
 extern "C" void gamLoadEventSe(GamMan *, int);
@@ -4400,10 +4400,10 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
     case 0:
         break;
     case 1:
-        func_001E6734(D_007812C0.getGamSnd(), 0xD, theArg, theArg2, 0, -1);
+        gamSndCommand(D_007812C0.getGamSnd(), 0xD, theArg, theArg2, 0, -1);
         break;
     case 2:
-        func_001E6734(D_007812C0.getGamSnd(), 0xD, theArg, theArg2, theArg3, -1);
+        gamSndCommand(D_007812C0.getGamSnd(), 0xD, theArg, theArg2, theArg3, -1);
         break;
     case 3:
         D_007812C0.getGamSnd()->m_mode = theArg != 0;
@@ -4411,66 +4411,66 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
     case 4: {
         GamSndMan *snd = D_007812C0.getGamSnd();
         gamSndForgetKept(snd, 1, 0, -1);
-        func_001E6734(snd, 0x11, 0x40, 0x40, 0, -1);
+        gamSndCommand(snd, 0x11, 0x40, 0x40, 0, -1);
         break;
     }
     case 5:
-        func_001E6734(D_007812C0.getGamSnd(), 0x12, 0x40, 0x40, 0, -1);
+        gamSndCommand(D_007812C0.getGamSnd(), 0x12, 0x40, 0x40, 0, -1);
         break;
     case 6:
-        func_001E6734(D_007812C0.getGamSnd(), 0xE, theArg, theArg2, theArg3, -1);
+        gamSndCommand(D_007812C0.getGamSnd(), 0xE, theArg, theArg2, theArg3, -1);
         break;
     case 7:
-        func_001E6734(D_007812C0.getGamSnd(), 0xF, theArg, theArg2, theArg3, -1);
+        gamSndCommand(D_007812C0.getGamSnd(), 0xF, theArg, theArg2, theArg3, -1);
         break;
     case 8:
         gamSndSetReverb(D_007812C0.getGamSnd(), theArg, theArg2, theArg3);
         break;
     case 40:
-        func_001E5DE4(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg4, theArg5);
+        gamSndSetSeRange(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg4, theArg5);
         break;
     case 41:
-        func_001E5540(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg4, theArg5);
+        gamSndSetStreamRange(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg4, theArg5);
         break;
     case 42:
-        func_001E6734(D_007812C0.getGamSnd(), 0x1C, theArg, 0x40, 0, -1);
+        gamSndCommand(D_007812C0.getGamSnd(), 0x1C, theArg, 0x40, 0, -1);
         break;
     case 43:
-        func_001E6734(D_007812C0.getGamSnd(), 0x1D, theArg, 0x40, 0, -1);
+        gamSndCommand(D_007812C0.getGamSnd(), 0x1D, theArg, 0x40, 0, -1);
         break;
     case 44:
-        func_001E6734(D_007812C0.getGamSnd(), 0x1E, theArg, 0x40, 0, -1);
+        gamSndCommand(D_007812C0.getGamSnd(), 0x1E, theArg, 0x40, 0, -1);
         break;
     case 10:
         if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
-            func_001E4EBC(D_007812C0.getGamSnd(), theArg, 1, 0, 0);
+            gamSndPlaySeAt(D_007812C0.getGamSnd(), theArg, 1, 0, 0);
         }
         break;
     case 11: {
         GamSndMan *snd = D_007812C0.getGamSnd();
         gamSndForgetKept(snd, 1, theArg, -1);
-        func_001E5E58(snd, theArg, 1, 0);
+        gamSndSeMessage(snd, theArg, 1, 0);
         break;
     }
     case 12:
         if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
-            func_001E4EBC(D_007812C0.getGamSnd(), theArg, 0, (EffVec4 *)theArg2, 0);
+            gamSndPlaySeAt(D_007812C0.getGamSnd(), theArg, 0, (EffVec4 *)theArg2, 0);
         }
         break;
     case 13:
         if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
-            func_001E4EBC(D_007812C0.getGamSnd(), theArg, 1, 0, 0);
+            gamSndPlaySeAt(D_007812C0.getGamSnd(), theArg, 1, 0, 0);
         }
         break;
     case 14:
         if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
-            func_001E50C8(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, *(float *)&theArg4, theArg5, 0, 0);
+            gamSndPlaySe(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, *(float *)&theArg4, theArg5, 0, 0);
         }
         break;
     case 15: {
         GamSndMan *snd = D_007812C0.getGamSnd();
         gamSndForgetKept(snd, 1, theArg, -1);
-        func_001E5E58(snd, theArg, 8, 0);
+        gamSndSeMessage(snd, theArg, 8, 0);
         break;
     }
     case 16: {
@@ -4478,7 +4478,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         arg.m_unk04 = theArg3;
         arg.m_unk08 = *(float *)theArg4;
         arg.m_unk10 = theArg5;
-        func_001E5E58(D_007812C0.getGamSnd(), theArg, 5, (GamSndMessage *)&arg);
+        gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 5, (GamSndMessage *)&arg);
         break;
     }
     case 17: {
@@ -4486,7 +4486,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         arg.m_unk04 = theArg3;
         arg.m_unk08 = *(float *)theArg4;
         arg.m_unk10 = theArg5;
-        func_001E5E58(D_007812C0.getGamSnd(), theArg, 0xB, (GamSndMessage *)&arg);
+        gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 0xB, (GamSndMessage *)&arg);
         break;
     }
     case 18: {
@@ -4495,7 +4495,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         msg.m_unk08 = theArg3;
         msg.m_unk14 = theArg4;
         msg.m_unk00 = theArg;
-        func_001E5E58(D_007812C0.getGamSnd(), theArg, 0x13, &msg);
+        gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 0x13, &msg);
         break;
     }
     case 19:
@@ -4517,17 +4517,17 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     }
     case 25:
-        return func_001E5E58(D_007812C0.getGamSnd(), theArg, 0x16, 0);
+        return gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 0x16, 0);
     case 26:
-        func_001E5E58(D_007812C0.getGamSnd(), theArg, 6, (GamSndMessage *)&theArg2);
+        gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 6, (GamSndMessage *)&theArg2);
         break;
     case 27:
-        func_001E5E58(D_007812C0.getGamSnd(), theArg, 0xC, (GamSndMessage *)&theArg2);
+        gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 0xC, (GamSndMessage *)&theArg2);
         break;
     case 28:
         return gamSndGetSeId(D_007812C0.getGamSnd(), (const char *)theArg);
     case 29:
-        func_001E5E58(D_007812C0.getGamSnd(), theArg, 4, (GamSndMessage *)theArg2);
+        gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 4, (GamSndMessage *)theArg2);
         break;
     case 30: {
         req.m_unk00 = theArg;
@@ -4555,7 +4555,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         num[1] = text[1];
         num[2] = 0;
         int n = atoi(num);
-        func_001E6734(D_007812C0.getGamSnd(), 0x19, 0, 0, 0, n);
+        gamSndCommand(D_007812C0.getGamSnd(), 0x19, 0, 0, 0, n);
         break;
     }
     case 48:
@@ -4571,48 +4571,48 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         gamReloadSe(&D_007812C0);
         break;
     case 52:
-        return func_001E5250(D_007812C0.getGamSnd(), theArg, 1, 0, 0, 0);
+        return gamSndPlayStreamAt(D_007812C0.getGamSnd(), theArg, 1, 0, 0, 0);
     case 53: {
         GamSndMan *snd = D_007812C0.getGamSnd();
         gamSndForgetKept(snd, 2, 0, theArg);
-        func_001E5660(snd, theArg, 1, 0);
+        gamSndStreamMessage(snd, theArg, 1, 0);
         break;
     }
     case 54:
-        func_001E5428(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg5, -1, 0, *(float *)&theArg4);
+        gamSndPlayStream(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg5, -1, 0, *(float *)&theArg4);
         break;
     case 55: {
         GamSndMan *snd = D_007812C0.getGamSnd();
         gamSndForgetKept(snd, 2, 0, theArg);
-        func_001E5660(snd, theArg, 8, 0);
+        gamSndStreamMessage(snd, theArg, 8, 0);
         break;
     }
     case 56: {
         arg.m_unk00 = theArg2;
         arg.m_unk04 = theArg3;
-        func_001E5660(D_007812C0.getGamSnd(), theArg, 2, (GamSndMessage *)&arg);
+        gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 2, (GamSndMessage *)&arg);
         break;
     }
     case 57: {
         arg.m_unk08 = *(float *)&theArg2;
-        func_001E5660(D_007812C0.getGamSnd(), theArg, 3, reinterpret_cast<GamSndMessage *>(&arg.m_unk08));
+        gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 3, reinterpret_cast<GamSndMessage *>(&arg.m_unk08));
         break;
     }
     case 58:
-        func_001E5660(D_007812C0.getGamSnd(), theArg, 4, (GamSndMessage *)theArg2);
+        gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 4, (GamSndMessage *)theArg2);
         break;
     case 59: {
         arg.m_unk00 = theArg2;
         arg.m_unk04 = theArg3;
         arg.m_unk08 = *(float *)&theArg4;
-        func_001E5660(D_007812C0.getGamSnd(), theArg, 5, (GamSndMessage *)&arg);
+        gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 5, (GamSndMessage *)&arg);
         break;
     }
     case 60: {
         arg.m_unk00 = theArg2;
         arg.m_unk04 = theArg3;
         arg.m_unk08 = *(float *)&theArg4;
-        func_001E5660(D_007812C0.getGamSnd(), theArg, 0xB, (GamSndMessage *)&arg);
+        gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 0xB, (GamSndMessage *)&arg);
         break;
     }
     case 61: {
@@ -4621,7 +4621,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         msg.m_unk08 = theArg3;
         msg.m_unk14 = theArg4;
         msg.m_unk00 = theArg;
-        func_001E5660(D_007812C0.getGamSnd(), theArg, 0x13, &msg);
+        gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 0x13, &msg);
         break;
     }
     case 63:
@@ -4643,14 +4643,14 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     }
     case 68:
-        return func_001E5250(D_007812C0.getGamSnd(), theArg, theArg2, 0, 0, 0);
+        return gamSndPlayStreamAt(D_007812C0.getGamSnd(), theArg, theArg2, 0, 0, 0);
     case 69:
-        func_001E5428(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg5, -1, 0, *(float *)&theArg4);
+        gamSndPlayStream(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, theArg5, -1, 0, *(float *)&theArg4);
         break;
     case 70:
         return gamSndGetStreamId(D_007812C0.getGamSnd(), (const char *)theArg);
     case 71:
-        func_001E5250(D_007812C0.getGamSnd(), theArg, -1, (EffVec4 *)theArg2, 0, 0);
+        gamSndPlayStreamAt(D_007812C0.getGamSnd(), theArg, -1, (EffVec4 *)theArg2, 0, 0);
         break;
     case 72:
         gamSndAddStreamAt(D_007812C0.getGamSnd(), theArg, (EffVec3 *)theArg2, theArg3, 0x20);
@@ -4659,18 +4659,18 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         gamSndAddStreamOn(D_007812C0.getGamSnd(), theArg, theArg2, 0x20);
         break;
     case 80:
-        return func_001E5660(D_007812C0.getGamSnd(), theArg, 0x16, 0);
+        return gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 0x16, 0);
     case 81:
-        return func_001E5660(D_007812C0.getGamSnd(), theArg, 0x16, 0) != 0 ? 0 : 0xCCCCCCCC;
+        return gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 0x16, 0) != 0 ? 0 : 0xCCCCCCCC;
     case 82:
-        return func_001E5660(D_007812C0.getGamSnd(), theArg, 0x16, 0) == 0 ? 0 : 0xCCCCCCCC;
+        return gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 0x16, 0) == 0 ? 0 : 0xCCCCCCCC;
     case 90:
-        return func_001E5250(D_007812C0.getGamSnd(), theArg, 0, 0, 1, 0);
+        return gamSndPlayStreamAt(D_007812C0.getGamSnd(), theArg, 0, 0, 1, 0);
     case 91:
-        return func_001E6CAC(D_007812C0.getGamSnd());
+        return gamSndIsVoiceOn(D_007812C0.getGamSnd());
     case 92: {
         GamSndMan *snd = D_007812C0.getGamSnd();
-        int id = func_001E5BE0(snd, theArg);
+        int id = gamSndGetStreamIn(snd, theArg);
         if (id == -1) {
             return 0;
         }
@@ -4679,13 +4679,13 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         msg.m_unk08 = theArg3;
         msg.m_unk14 = theArg4;
         msg.m_unk00 = id;
-        func_001E5660(snd, id, 0x13, &msg);
+        gamSndStreamMessage(snd, id, 0x13, &msg);
         break;
     }
     case 200: {
         GamSndMan *snd = D_007812C0.getGamSnd();
-        func_001E5250(snd, theArg, 0, 0, 0, 0x100);
-        func_001E5660(snd, theArg, 4, (GamSndMessage *)1);
+        gamSndPlayStreamAt(snd, theArg, 0, 0, 0, 0x100);
+        gamSndStreamMessage(snd, theArg, 4, (GamSndMessage *)1);
         break;
     }
     }
