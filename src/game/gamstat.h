@@ -37,10 +37,10 @@ struct GamSaveHeader {
     int m_chapter;                  // +0x10
     int m_inuMode;                  // +0x14
     int m_unk18;                    // +0x18 (0x2D10)
-    int m_unk1C;                    // +0x1C
+    int m_playTime;                    // +0x1C
     int m_pcEquipItem;              // +0x20
     int m_findTargetItem;           // +0x24
-    int m_unk28;                    // +0x28 (0x10)
+    int m_version;                    // +0x28 (0x10)
     unsigned char m_pad2C[0x14];    // +0x2C..+0x3F
 };
 
@@ -50,9 +50,9 @@ struct GamSaveItem {
 };
 
 struct GamSaveDoor {
-    unsigned short m_unk00;         // +0x00
-    unsigned short m_unk02;         // +0x02
-    unsigned short m_unk04;         // +0x04
+    unsigned short m_oid;         // +0x00
+    unsigned short m_doorBits;         // +0x02
+    unsigned short m_state;         // +0x04
 };
 
 struct GamSaveVFchr1 {
@@ -60,7 +60,7 @@ struct GamSaveVFchr1 {
     unsigned short m_uid;           // +0x04
     unsigned short m_flg;           // +0x06
     int m_area;                     // +0x08
-    int m_unk0C;                    // +0x0C
+    int m_modelNo;                    // +0x0C
     float m_pos[4];                 // +0x10
 } ALIGNED(8);
 

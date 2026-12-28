@@ -50,8 +50,8 @@ class MagScene;
 extern "C" void processFadeRequest(MagScene *, int *);
 struct MagLifeTest : public MagLifeHead {
     unsigned char m_unk30[0x50];
-    int m_unk80;
-    int m_unk84;
+    int m_testState;
+    int m_turnYaw;
     MagLifeTest();
 };
 extern "C" void __19MagLifeControlChara(MagLifeTest *);
@@ -89,8 +89,8 @@ MagLifeTest::MagLifeTest()
 {
     __19MagLifeControlChara(this);
     m_vtable = _vt$11MagLifeTest;
-    m_unk80 = 0;
-    m_unk84 = 0;
+    m_testState = 0;
+    m_turnYaw = 0;
 }
 
 extern "C" void requestFadeIn(MagScene *arg0, int arg1, int arg2, int arg3)
@@ -123,10 +123,10 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED4B8);
 struct MagFadeReq24 {
     int m_type;
     int m_cmd;
-    int m_unk08;
+    int m_count;
     int m_unk0C;
     int m_unk10;
-    int m_unk14;
+    int m_mask;
 };
 
 extern "C" void processFadeRequest(MagScene *self, int *theParam)
@@ -175,32 +175,32 @@ extern "C" void processFadeRequest(MagScene *self, int *theParam)
                 switch (req->m_type) {
                 case 0: {
                     MagLifeFader *f = &self->m_color_fader;
-                    f->m_unk38 = 0;
-                    f->m_mask = req->m_unk14;
+                    f->m_color = 0;
+                    f->m_mask = req->m_mask;
                     break;
                 }
                 case 4: {
                     MagLifeFader *f = &self->m_color_fader;
-                    f->m_unk38 = 0xFF;
-                    f->m_mask = req->m_unk14;
+                    f->m_color = 0xFF;
+                    f->m_mask = req->m_mask;
                     break;
                 }
                 case 1: {
                     MagLife *f = &self->m_tex_fader;
                     faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
-                    f->m_mask = req->m_unk14;
+                    f->m_mask = req->m_mask;
                     break;
                 }
                 case 2: {
                     MagLife *f = &self->m_tex_fader;
                     faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
-                    f->m_mask = req->m_unk14;
+                    f->m_mask = req->m_mask;
                     break;
                 }
                 case 3: {
                     MagLife *f = &self->m_tex_fader;
                     faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
-                    f->m_mask = req->m_unk14;
+                    f->m_mask = req->m_mask;
                     break;
                 }
                 default:
@@ -569,7 +569,7 @@ extern "C" void scenePlayFootstep(MagScene *self, int theNo)
         if (cell) {
             SctGroup *g = getSctGroup(&self->m_sctMap.m_layers[0], cell->m_groupId);
             if (g) {
-                sndid = g->m_unk48;
+                sndid = g->m_soundId;
             }
         }
         if (sndid < 0) {
@@ -703,7 +703,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         int i;
         for (i = 0; i < 4; i++) {
             if (m_window[i]) {
-                int w80 = m_window[i]->m_unk80;
+                int w80 = m_window[i]->m_lifeTimer;
                 if (w80 == 0) {
                     sceneCloseWindow(this, i);
                 } else if (w80 > 0 && (unsigned short)((thePad0->m_press >> BEDPAD_BIT_CROSS) & 1)) {
@@ -713,7 +713,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         }
         int cnt = 0;
         for (i = 0; i < 4; i++) {
-            if (m_window[i] && m_window[i]->m_unk80 > 0) {
+            if (m_window[i] && m_window[i]->m_lifeTimer > 0) {
                 cnt++;
             }
         }
@@ -776,10 +776,10 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         m_life_man.live(1);
         sceneTurnTenkyu(this);
         sceneStepFocus(this);
-        if (m_sub_mode.m_unk08 == 0x10007) {
+        if (m_sub_mode.m_menuNo == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
-            int t = getMenuFadeOutFrames(m_sub_mode.m_unk08);
+            int t = getMenuFadeOutFrames(m_sub_mode.m_menuNo);
             if (t > 0) {
                 int arr[8];
                 arr[0] = 0;
@@ -798,7 +798,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
             }
         }
         if (done) {
-            sceneOpenMenu(this, m_sub_mode.m_unk08);
+            sceneOpenMenu(this, m_sub_mode.m_menuNo);
             sub->set(7);
         }
     } else if (mode == 7) {
@@ -831,10 +831,10 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         sceneUpdateActors(this, 0);
         sceneTurnTenkyu(this);
         sceneStepFocus(this);
-        if (m_sub_mode.m_unk08 == 0x10007) {
+        if (m_sub_mode.m_menuNo == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
-            int t = getMenuFadeInFrames(m_sub_mode.m_unk08);
+            int t = getMenuFadeInFrames(m_sub_mode.m_menuNo);
             if (t > 0) {
                 int arr[8];
                 arr[0] = 0;
@@ -1351,7 +1351,7 @@ extern "C" int sceneOpenWindow(MagScene *self, int theW, int theH, int theA, int
     fntSetFont(&self->m_fnt_man[n].m_canvas, self->m_fnt_data);
     self->m_window[n]->setFontManager(&self->m_fnt_man[n].m_canvas);
     self->m_window[n]->m_font_tex = self->m_font_tex[n];
-    self->m_window[n]->m_unk80 = theFlag;
+    self->m_window[n]->m_lifeTimer = theFlag;
     if (theFlag > 0) {
         BedSubMode *sub = &self->m_sub_mode;
         sub->m_mode = 2;
@@ -1667,7 +1667,7 @@ extern "C" void sceneRequestMenu(MagScene *self, int theA, int theB)
     register int next PS2_REG("$3") = -1;
     sub->m_step = next;
     self->m_menu_param = theB;
-    self->m_sub_mode.m_unk08 = theA;
+    self->m_sub_mode.m_menuNo = theA;
     self->m_sub_mode.m_unk0C = *(unsigned short *)&self->m_pc_actor_no | (*(unsigned short *)&self->m_pc_type << 16);
     pauseGame(self, theA);
 }
@@ -1676,8 +1676,8 @@ extern "C" void sceneRequestMenu(MagScene *self, int theA, int theB)
 class MagLifeMenuEx : public MagLife {
 public:
     MagScene *m_menu_scene;         // +0x30
-    int m_unk34;                    // +0x34
-    int m_unk38;                    // +0x38
+    int m_menuKind;                    // +0x34
+    int m_param;                    // +0x38
 
     virtual void init(DogTexInfo *theTex);
     virtual void term();
@@ -1685,7 +1685,7 @@ public:
 
     void setSceneParam(MagScene *theScene, int theParam) {
         m_menu_scene = theScene;
-        m_unk38 = theParam;
+        m_param = theParam;
     }
 };
 
@@ -1739,7 +1739,7 @@ extern "C" void sceneOpenMenu(MagScene *self, int theNo)
     case 0x1000E:
     case 0x1000F:
         self->m_pMenuBase = (MagLifeMenu *)new MagMenuSp2;
-        ((MagLifeMenuEx *)self->m_pMenuBase)->m_unk34 = theNo - 0x1000C;
+        ((MagLifeMenuEx *)self->m_pMenuBase)->m_menuKind = theNo - 0x1000C;
         break;
     case 0x10010:
         self->m_pMenuBase = (MagLifeMenu *)&self->m_menu_buf[0x40780 - 0x2BE60];
@@ -1748,16 +1748,16 @@ extern "C" void sceneOpenMenu(MagScene *self, int theNo)
         if (theNo > 0x20000 && theNo < 0x800000) {
             if (theNo & 0x40000) {
                 self->m_pMenuBase = (MagLifeMenu *)&self->m_menu_buf[0x3F620 - 0x2BE60];
-                ((MagLifeMenuEx *)self->m_pMenuBase)->m_unk34 = theNo;
+                ((MagLifeMenuEx *)self->m_pMenuBase)->m_menuKind = theNo;
             } else if (theNo & 0x80000) {
                 self->m_pMenuBase = (MagLifeMenu *)&self->m_menu_buf[0x40720 - 0x2BE60];
-                ((MagLifeMenuEx *)self->m_pMenuBase)->m_unk34 = theNo;
+                ((MagLifeMenuEx *)self->m_pMenuBase)->m_menuKind = theNo;
             } else if (theNo & 0x100000) {
                 self->m_pMenuBase = (MagLifeMenu *)&self->m_menu_buf[0x35440 - 0x2BE60];
-                ((MagLifeMenuEx *)self->m_pMenuBase)->m_unk34 = theNo;
+                ((MagLifeMenuEx *)self->m_pMenuBase)->m_menuKind = theNo;
             } else if (theNo & 0x200000) {
                 self->m_pMenuBase = (MagLifeMenu *)&self->m_menu_buf[0x35440 - 0x2BE60];
-                ((MagLifeMenuEx *)self->m_pMenuBase)->m_unk34 = theNo;
+                ((MagLifeMenuEx *)self->m_pMenuBase)->m_menuKind = theNo;
             } else {
 #line 2602
                 ASSERT_S(0, D_002ED4B8);

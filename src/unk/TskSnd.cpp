@@ -45,8 +45,8 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskSnd", D_002FEA48);
 
 TskSnd::TskSnd(unsigned int mode, GamSndMessage *msg)
 {
-    *(GamSndMessage *)&m_unk80 = *msg;
-    m_maxCnt = m_unk94;
+    *(GamSndMessage *)&m_id = *msg;
+    m_maxCnt = m_frames;
     m_cnt = 0;
     m_func = D_002FEA00;
     m_mode = mode;
@@ -74,14 +74,14 @@ TskSnd::TskSnd(unsigned int mode, GamSndMessage *msg)
         m_func2C = D_002FEA38;
         break;
     case 6:
-        if (gamSndSeMessage(getSnd(&D_007812C0), m_unk80, 0x16, 0) != 0) {
+        if (gamSndSeMessage(getSnd(&D_007812C0), m_id, 0x16, 0) != 0) {
             m_func2C = D_002FEA40;
         } else {
             m_func2C = D_002FEA48;
         }
         break;
     }
-    m_unk40 = 0x64;
+    m_state = 0x64;
 }
 
 int TskSnd::exec(int, int, void *)
@@ -115,13 +115,13 @@ extern "C" float sndFadeGetRatio(TskSnd *self)
 
 extern "C" int tskSndFade(TskSnd *self)
 {
-    switch (self->m_unk40) {
+    switch (self->m_state) {
     case 0x64: {
         float t = sndFadeGetRatio(self);
         float inv = 1.0f - t;
         self->m_cnt++;
-        int v1 = (int)((float)self->m_val84 * t + (float)self->m_unkA0 * inv);
-        int v2 = (int)((float)self->m_val88 * t + (float)self->m_unkA4 * inv);
+        int v1 = (int)((float)self->m_val84 * t + (float)self->m_startL * inv);
+        int v2 = (int)((float)self->m_val88 * t + (float)self->m_startR * inv);
         return (self->*(self->m_func2C))(v1, v2);
     }
     case 0x65:
@@ -134,9 +134,9 @@ extern "C" int tskSndFade(TskSnd *self)
 extern "C" int sndFadeSe(TskSnd *self, int arg1, int arg2)
 {
     if (arg1 == 0 && arg2 == 0) {
-        gamSndSeMessage(getSnd(&D_007812C0), self->m_unk80, 1, 0);
+        gamSndSeMessage(getSnd(&D_007812C0), self->m_id, 1, 0);
     }
-    if (gamSndSetSeVolume(getSnd(&D_007812C0), self->m_unk80, self->m_unk8C, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
+    if (gamSndSetSeVolume(getSnd(&D_007812C0), self->m_id, self->m_hnd, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
         return 0;
     }
     return 1;
@@ -145,14 +145,14 @@ extern "C" int sndFadeSe(TskSnd *self, int arg1, int arg2)
 extern "C" int sndFadeStream(TskSnd *self, int arg1, int arg2)
 {
     if (arg1 == 0 && arg2 == 0) {
-        if (self->m_unkA8 != 0) {
-            gamSndStreamMessage(getSnd(&D_007812C0), self->m_unk80, 0x17, 0);
+        if (self->m_fadeMode != 0) {
+            gamSndStreamMessage(getSnd(&D_007812C0), self->m_id, 0x17, 0);
         } else {
-            gamSndStreamMessage(getSnd(&D_007812C0), self->m_unk80, 1, 0);
+            gamSndStreamMessage(getSnd(&D_007812C0), self->m_id, 1, 0);
         }
         return 1;
     }
-    if (gamSndSetStreamVolume(getSnd(&D_007812C0), self->m_unk80, self->m_unk8C, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
+    if (gamSndSetStreamVolume(getSnd(&D_007812C0), self->m_id, self->m_hnd, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
         return 0;
     }
     return 1;
@@ -191,19 +191,19 @@ extern "C" int sndFadeGetTarget(TskSnd *self, int *arg1, int *arg2)
 
 extern "C" int sndFadePlaySe(TskSnd *self)
 {
-    gamSndPlaySe(getSnd(&D_007812C0), self->m_unk80, self->m_val84, self->m_val88, self->m_unk98, self->m_unk90, 0, 0);
+    gamSndPlaySe(getSnd(&D_007812C0), self->m_id, self->m_val84, self->m_val88, self->m_pitch, self->m_reverb, 0, 0);
     return 1;
 }
 
 extern "C" int sndFadeOpenStream(TskSnd *self)
 {
-    if (sndGetStreamState(&D_007B2580, self->m_unk8C) != -1) {
-        sndStopStream(&D_007B2580, self->m_unk8C);
+    if (sndGetStreamState(&D_007B2580, self->m_hnd) != -1) {
+        sndStopStream(&D_007B2580, self->m_hnd);
         return 0;
     }
-    sndOpenStreamIn(&D_007B2580, self->m_name04, self->m_unkAC, self->m_unkB0, self->m_unkA8);
-    if (self->m_unkA8 != 0) {
-        sndSetStreamLoop(&D_007B2580, self->m_unkB0, 1);
+    sndOpenStreamIn(&D_007B2580, self->m_name04, self->m_streamType, self->m_slotId, self->m_fadeMode);
+    if (self->m_fadeMode != 0) {
+        sndSetStreamLoop(&D_007B2580, self->m_slotId, 1);
     }
     return 1;
 }
@@ -216,7 +216,7 @@ extern "C" int tskSndStopLate(TskSnd *self)
         msg.m_volL = 0;
         msg.m_volR = 0;
         msg.m_frames = 10;
-        gamSndSeMessage(getSnd(&D_007812C0), self->m_unk80, 0x13, &msg);
+        gamSndSeMessage(getSnd(&D_007812C0), self->m_id, 0x13, &msg);
         return 1;
     }
     return 0;

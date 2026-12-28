@@ -503,8 +503,8 @@ extern "C" int s2dMesStart(S2dMes *arg0)
         return -1;
     }
     arg0->m_active = 1;
-    arg0->m_unk3C = 0;
-    arg0->m_unk40 = 0;
+    arg0->m_roomMode = 0;
+    arg0->m_subState = 0;
     arg0->m_unk44 = 2;
     arg0->m_state = 0;
     return 0;
@@ -516,7 +516,7 @@ extern "C" int s2dMesStop(S2dMes *arg0)
         return -1;
     }
     arg0->m_active = 0;
-    arg0->m_unk93C = 0;
+    arg0->m_roomNo = 0;
     return 0;
 }
 
@@ -540,7 +540,7 @@ extern "C" int s2dMesStep(S2dMes *arg0)
         s2dMesSetup(arg0);
         break;
     case 4:
-        temp_s1 = arg0->m_unk3C;
+        temp_s1 = arg0->m_roomMode;
         switch (temp_s1) {
         case 0:
             temp_v0 = s2dMesStepIdle(arg0);
@@ -548,7 +548,7 @@ extern "C" int s2dMesStep(S2dMes *arg0)
             case 0:
                 break;
             case 0x1:
-                arg0->m_unk3C = temp_v0;
+                arg0->m_roomMode = temp_v0;
                 break;
             case 0x3E7:
                 arg0->m_state = 6U;
@@ -558,7 +558,7 @@ extern "C" int s2dMesStep(S2dMes *arg0)
         case 1:
             temp_v0_2 = s2dMesStepRoomName(arg0);
             if ((temp_v0_2 != 0) && (temp_v0_2 == temp_s1)) {
-                arg0->m_unk3C = 0;
+                arg0->m_roomMode = 0;
             }
             break;
         }
@@ -573,7 +573,7 @@ extern "C" int s2dMesStep(S2dMes *arg0)
     default:
         arg0->m_state = 0U;
         var_s2 = 1;
-        arg0->m_unk40 = 0;
+        arg0->m_subState = 0;
         break;
     }
     return var_s2;
@@ -593,7 +593,7 @@ extern "C" void s2dMesSetup(S2dMes *arg0)
     rpk->m_tbl = D_0029A388;
     mnuRpkInitSprites(rpk, D_0029B7F8);
     rpk->m_active = 1;
-    arg0->m_unk94C = 0x1E;
+    arg0->m_fadeFrames = 0x1E;
 }
 
 extern "C" int s2dMesStepSprites(S2dMes *arg0)
@@ -607,19 +607,19 @@ extern "C" int s2dMesStepIdle(S2dMes *arg0)
     int temp_v1;
     int var_a2;
 
-    temp_v1 = arg0->m_unk40;
+    temp_v1 = arg0->m_subState;
     var_a2 = 0;
     switch (temp_v1) {
     case 0:
-        arg0->m_unk40 = 6;
-        arg0->m_unk944 = 0;
+        arg0->m_subState = 6;
+        arg0->m_showReq = 0;
     case 6:
-        if (arg0->m_unk944 == 1) {
-            arg0->m_unk40 = 0xE;
+        if (arg0->m_showReq == 1) {
+            arg0->m_subState = 0xE;
         }
         break;
     case 0xE:
-        arg0->m_unk40 = 0;
+        arg0->m_subState = 0;
         var_a2 = 1;
         break;
     }
@@ -631,12 +631,12 @@ extern "C" int s2dMesStepRoomName(S2dMes *arg0)
     S2dMesBuf *mes = static_cast<S2dMesBuf *>(arg0);
     int ret = 0;
 
-    switch (mes->m_unk40) {
+    switch (mes->m_subState) {
     case 0: {
-        mes->m_unk40 = 6;
+        mes->m_subState = 6;
         mes->m_text[0] = 0;
         const char *name = 0;
-        WrdRoom *info = wrdGetRoom(&D_00298EE0, mes->m_unk93C);
+        WrdRoom *info = wrdGetRoom(&D_00298EE0, mes->m_roomNo);
         if (info != 0) {
             name = info->m_strings[2];
         }
@@ -644,37 +644,37 @@ extern "C" int s2dMesStepRoomName(S2dMes *arg0)
             strcpy(mes->m_text, SHOWN(name));
         }
         int win = sceneOpenWindow(&mes->m_system->m_scene, 0x200, 0x100, 0, -1);
-        mes->m_unk948 = win;
+        mes->m_winId = win;
         int w = sceneGetTextWidth(&mes->m_system->m_scene, win, mes->m_text);
         int x = 0x100 - w / 2;
-        sceneClearPage(&mes->m_system->m_scene, mes->m_unk948);
-        mes->m_system->setWindowRect(mes->m_unk948, x, 0x168, 0xFFFF, 0x200, 0x100);
-        sceneHideWindow(&mes->m_system->m_scene, mes->m_unk948, 0);
-        mes->m_system->drawWindowText(mes->m_unk948, 0, 0, (int)mes->m_text, 0);
-        sceneFadeInWindow(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
+        sceneClearPage(&mes->m_system->m_scene, mes->m_winId);
+        mes->m_system->setWindowRect(mes->m_winId, x, 0x168, 0xFFFF, 0x200, 0x100);
+        sceneHideWindow(&mes->m_system->m_scene, mes->m_winId, 0);
+        mes->m_system->drawWindowText(mes->m_winId, 0, 0, (int)mes->m_text, 0);
+        sceneFadeInWindow(&mes->m_system->m_scene, mes->m_winId, mes->m_fadeFrames, 0, 0x80);
         MnuRpk *rpk = &mes->m_rpk;
         rpk->m_sprTbl[2].m_basePos[0] = 0x9C0;
         rpk->m_sprTbl[2].m_basePos[1] = 0x17C0;
-        sprFadeInIfHidden(rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
+        sprFadeInIfHidden(rpk, 2, mes->m_fadeFrames, D_002999B0, D_00299990);
         break;
     }
     case 6:
-        if (mes->m_unk944 != 1) {
-            mes->m_unk40 = 0xF;
+        if (mes->m_showReq != 1) {
+            mes->m_subState = 0xF;
         }
         break;
     case 15:
-        mes->m_unk940 = 0;
-        sprFadeOutIfShown(&mes->m_rpk, 2, mes->m_unk94C, D_002999B0, D_00299990);
-        sceneFadeOutWindow(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
-        mes->m_unk40 = 0xE;
+        mes->m_fadeTimer = 0;
+        sprFadeOutIfShown(&mes->m_rpk, 2, mes->m_fadeFrames, D_002999B0, D_00299990);
+        sceneFadeOutWindow(&mes->m_system->m_scene, mes->m_winId, mes->m_fadeFrames, 0, 0x80);
+        mes->m_subState = 0xE;
         break;
     case 14:
-        mes->m_unk940++;
-        if (mes->m_unk940 > mes->m_unk94C) {
+        mes->m_fadeTimer++;
+        if (mes->m_fadeTimer > mes->m_fadeFrames) {
             ret = 1;
-            sceneCloseWindow(&mes->m_system->m_scene, mes->m_unk948);
-            mes->m_unk40 = 0;
+            sceneCloseWindow(&mes->m_system->m_scene, mes->m_winId);
+            mes->m_subState = 0;
         }
         break;
     }

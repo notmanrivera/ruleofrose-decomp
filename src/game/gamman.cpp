@@ -225,10 +225,10 @@ extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" void gamRemoveSolid(GamMan *, unsigned int);
 extern "C" void gamSetSysFlg40000(GamMan *);
 struct Item1A6C0 {
-    int unk0;
-    int unk4;
-    unsigned short unk8;
-    unsigned short unkA;
+    int m_unq;
+    int m_oid;
+    unsigned short m_uid;
+    unsigned short m_num;
     int unkC;
     Item1A6C0(void *sub, unsigned short id);
 };
@@ -237,8 +237,8 @@ extern "C" void gamSetFindTarget(GamMan *, unsigned short);
 extern "C" GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
 inline Item1A6C0::Item1A6C0(void *sub, unsigned short id)
 {
-    unk0 = (int)unqGetRecord((GamUnqMan *)sub, id);
-    unk8 = id;
+    m_unq = (int)unqGetRecord((GamUnqMan *)sub, id);
+    m_uid = id;
 }
 extern "C" int s2dMesSetShown(S2dMes *, int, int);
 extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
@@ -273,8 +273,8 @@ extern "C" ObjStat *gamGetVFchr(GamMan *, unsigned int);
 struct PcEffParam {
     int m_kind;
     int m_unk04;
-    int m_unk08;
-    int m_unk0C;
+    int m_delay;
+    int m_parent;
     EffVec4A8 m_pos;
     float m_rot[3];
     int m_num;
@@ -420,7 +420,7 @@ extern "C" void gamInit(GamMan *self)
     self->m_nextNo[2] = third;
     self->m_nextNo[3] = fourth;
     self->m_nextNo[12] = 0;
-    doorHead->m_unk08 = 0;
+    doorHead->m_doorCount = 0;
     self->m_placement = invalidOffset;
     gamResetWorld(self);
 }
@@ -626,8 +626,8 @@ extern "C" void gamLoadCommon(GamMan *self)
         request.m_size = readSize;
         request.m_buf = buffer;
         request.m_unk08 = readFlag;
-        request.m_unk20 = readFlag;
-        request.m_unk14 = 0;
+        request.m_closeOnEnd = readFlag;
+        request.m_seekMode = 0;
         request.m_offset = 0;
         reader.beginRead(&request, 0);
 
@@ -727,11 +727,11 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
         request.init();
         request.m_name = path;
         request.m_unk08 = 1;
-        request.m_unk14 = 0;
+        request.m_seekMode = 0;
         request.m_offset = 0;
         request.m_size = 0x1800;
         request.m_buf = &storage[i];
-        request.m_unk20 = 1;
+        request.m_closeOnEnd = 1;
         reader.beginRead(&request, 0);
         BedPfh pfh1(request.m_buf);
         if (pfh1.getFileOffset(0) > 0x1800) {
@@ -744,17 +744,17 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
         request.m_size = readSize;
         request.m_name = path;
         request.m_unk08 = 1;
-        request.m_unk14 = 0;
+        request.m_seekMode = 0;
         request.m_offset = 0;
         request.m_buf = buffer;
-        request.m_unk20 = 1;
+        request.m_closeOnEnd = 1;
         reader.beginRead(&request, 0);
 
         BedPfh pfh2(request.m_buf);
         scrLoadWorld(&D_007A4440, static_cast<ScrBlock18000 *>(pfh2.getFileTop(0)));
         const DOOR_OBJ_HEAD *doors = static_cast<const DOOR_OBJ_HEAD *>(pfh2.getFileTop(1));
-        int count = doors->m_unk08;
-        if (doors->m_unk1C == 1) {
+        int count = doors->m_doorCount;
+        if (doors->m_version == 1) {
             *self->m_doorObjHead = *doors;
             memcpy(self->m_doorObj, doors + 1, count * sizeof(DOOR_OBJ));
         } else {
@@ -804,11 +804,11 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
         request.init(); \
         request.m_name = path; \
         request.m_unk08 = 1; \
-        request.m_unk14 = 0; \
+        request.m_seekMode = 0; \
         request.m_offset = 0; \
         request.m_size = 0x80000; \
         request.m_buf = buffer; \
-        request.m_unk20 = 1; \
+        request.m_closeOnEnd = 1; \
         reader.beginRead(&request, 0); \
         gamSndOpenBankByName(self->getGamSnd(), const_cast<char *>(bank), buffer, 0); \
     }
@@ -1330,11 +1330,11 @@ extern "C" void gamLoadArea(GamMan *self)
     request.init();
     request.m_name = path;
     request.m_unk08 = 1;
-    request.m_unk14 = 0;
+    request.m_seekMode = 0;
     request.m_offset = 0;
     request.m_size = 0x1800;
     request.m_buf = &storage[cnt];
-    request.m_unk20 = 1;
+    request.m_closeOnEnd = 1;
     reader.beginRead(&request, 0);
     BedPfh pfh1(request.m_buf);
     int readSize = (pfh1.getSize() + 0x7FF) / 0x800 * 0x800;
@@ -1343,11 +1343,11 @@ extern "C" void gamLoadArea(GamMan *self)
     request.init();
     request.m_name = path;
     request.m_unk08 = 1;
-    request.m_unk14 = 0;
+    request.m_seekMode = 0;
     request.m_offset = 0;
     request.m_size = readSize;
     request.m_buf = buffer;
-    request.m_unk20 = 1;
+    request.m_closeOnEnd = 1;
     reader.beginRead(&request, 0);
     BedPfh pfh(request.m_buf);
     if (0) {
@@ -2010,7 +2010,7 @@ extern "C" int gamGetPlaceNo(GamMan *self)
     if (info == 0) {
         return -1;
     }
-    return info->m_unk18[1];
+    return info->m_floorPlace[1];
 }
 
 extern "C" int gamGetPlayTime(GamMan *arg0)
@@ -2435,8 +2435,8 @@ extern "C" void gamLoadItemSe(GamMan *self, unsigned short item, int useEquipped
     req.m_buf = buffer;
     req.m_size = 0x18000;
     req.m_unk08 = readFlag;
-    req.m_unk20 = readFlag;
-    req.m_unk14 = 0;
+    req.m_closeOnEnd = readFlag;
+    req.m_seekMode = 0;
     req.m_offset = 0;
     reader.beginRead(&req, 0);
     gamSndOpenBankByName(self->getGamSnd(), const_cast<char *>(bank), buffer, 0);
@@ -2687,10 +2687,10 @@ extern "C" void gamClearItemAt(GamMan *arg0, int arg1)
     // array reloads m_begin in another register order.
     char **vec = (char **)((char *)&arg0->m_itemHave.m_begin);
     int off = arg1 * 0x10;
-    if (((Item1A6C0 *)(*vec + off))->unk8 == arg0->m_pcEquipItem) {
+    if (((Item1A6C0 *)(*vec + off))->m_uid == arg0->m_pcEquipItem) {
         gamEquipItem(arg0, 0xA00);
     }
-    if (((Item1A6C0 *)(*vec + off))->unk8 == arg0->m_findTargetItem) {
+    if (((Item1A6C0 *)(*vec + off))->m_uid == arg0->m_findTargetItem) {
         gamSetFindTarget(arg0, 0xA00);
     }
     Item1A6C0 tmp(gamSub22220(), 0xA00);
@@ -3304,13 +3304,13 @@ extern "C" int gamHasDoorTo(GamMan *self, int area)
     register DOOR_OBJ_HEAD *header PS2_REG("$7") = self->m_doorObjHead;
     DOOR_OBJ *door = self->m_doorObj;
     int i = 0;
-    if (header->m_unk08 != 0) {
+    if (header->m_doorCount != 0) {
         do {
-            if (door->m_unk28 == area || door->m_unk2C == area) {
+            if (door->m_frontMap == area || door->m_backMap == area) {
                 return 1;
             }
             ++door;
-        } while (++i < header->m_unk08);
+        } while (++i < header->m_doorCount);
     }
     return 0;
 }
@@ -3341,71 +3341,71 @@ extern "C" int gamQueryDoor(GamMan *arg0, int arg1, int arg2, void *arg3, void *
     if (arg1 == -1) {
         return 0;
     }
-    for (int i = 0; i < arg0->m_doorObjHead->m_unk08; i++, p++) {
-            if (p->m_unk00 == arg1) {
+    for (int i = 0; i < arg0->m_doorObjHead->m_doorCount; i++, p++) {
+            if (p->m_oid == arg1) {
                 switch (arg2) {
                 case 0:
                     ret = 0;
-                    p->m_unk04 |= *(int *)arg3;
+                    p->m_flg |= *(int *)arg3;
                     break;
                 case 17:
                     ret = 0;
-                    p->m_unk04 = *(int *)arg3;
+                    p->m_flg = *(int *)arg3;
                     break;
                 case 1:
                     ret = 0;
-                    p->m_unk04 &= ~*(int *)arg3;
+                    p->m_flg &= ~*(int *)arg3;
                     break;
                 case 2:
-                    ret = (p->m_unk04 & *(int *)arg3) != 0;
+                    ret = (p->m_flg & *(int *)arg3) != 0;
                     break;
                 case 4:
                     ret = 0;
-                    p->m_unk0C = *(int *)arg3;
+                    p->m_state = *(int *)arg3;
                     break;
                 case 5:
-                    *(int *)arg3 = p->m_unk0C;
+                    *(int *)arg3 = p->m_state;
                     ret = 0;
                     break;
                 case 6:
-                    *(int *)arg3 = p->m_unk28;
+                    *(int *)arg3 = p->m_frontMap;
                     ret = 0;
                     break;
                 case 7:
-                    *(int *)arg3 = p->m_unk2C;
+                    *(int *)arg3 = p->m_backMap;
                     ret = 0;
                     break;
                 case 8:
-                    *(DoorVec4 *)arg3 = p->m_unk10;
+                    *(DoorVec4 *)arg3 = p->m_linkPos;
                     ret = 0;
                     break;
                 case 9:
                     ret = 0;
-                    p->m_unk08 = *(int *)arg3;
+                    p->m_linkKind = *(int *)arg3;
                     break;
                 case 10:
-                    *(int *)arg3 = p->m_unk08;
+                    *(int *)arg3 = p->m_linkKind;
                     ret = 0;
                     break;
                 case 11:
                     if (arg4 == 0) {
-                        *(DoorVec4 *)arg3 = p->m_unk30[0];
+                        *(DoorVec4 *)arg3 = p->m_sidePos[0];
                     } else {
-                        *(DoorVec4 *)arg3 = p->m_unk30[1];
+                        *(DoorVec4 *)arg3 = p->m_sidePos[1];
                     }
                     break;
                 case 12:
-                    ((DoorMaps *)arg3)->m_front = p->m_unk28;
-                    ((DoorMaps *)arg3)->m_back = p->m_unk2C;
+                    ((DoorMaps *)arg3)->m_front = p->m_frontMap;
+                    ((DoorMaps *)arg3)->m_back = p->m_backMap;
                     break;
                 case 13:
-                    *(float *)arg3 = p->m_unk20;
+                    *(float *)arg3 = p->m_rotY;
                     break;
                 case 14:
-                    *(DoorVec4 *)arg3 = p->m_unk10;
+                    *(DoorVec4 *)arg3 = p->m_linkPos;
                     break;
                 case 15:
-                    *(int *)arg3 = p->m_unk08;
+                    *(int *)arg3 = p->m_linkKind;
                     break;
                 case 16: {
                     ObjStat *obj = gamFindDoor(arg0, arg1);
@@ -3415,14 +3415,14 @@ extern "C" int gamQueryDoor(GamMan *arg0, int arg1, int arg2, void *arg3, void *
                     DoorInfo16 info;
                     float rot[4];
                     fchrGetRot((ObjStat *)obj, (float *)rot);
-                    int side = (p->m_unk28 != arg0->m_mapNo);
+                    int side = (p->m_frontMap != arg0->m_mapNo);
                     info.m_side = side;
                     info.m_oid = obj->m_oid;
                     info.m_rotY = rot[1];
-                    info.m_pos[0] = p->m_unk30[side].x;
-                    info.m_pos[1] = p->m_unk30[side].y;
-                    info.m_pos[2] = p->m_unk30[side].z;
-                    info.m_flg = p->m_unk04 & 0xF8;
+                    info.m_pos[0] = p->m_sidePos[side].x;
+                    info.m_pos[1] = p->m_sidePos[side].y;
+                    info.m_pos[2] = p->m_sidePos[side].z;
+                    info.m_flg = p->m_flg & 0xF8;
                     *(DoorInfo16 *)arg3 = info;
                     break;
                 }
@@ -3615,10 +3615,10 @@ extern "C" void gamLoadMap(GamMan *arg0, const char *arg1, int arg2, int arg3)
         int bytes = (size + 2047) / 2048 * 2048;
         p = D_006E9800.alloc(bytes, D_002FB3C8, 0x19CB, 0, 0x102);
         req.m_offset = pfh.getFileOffset(arg2);
-        req.m_unk14 = 0;
+        req.m_seekMode = 0;
         req.m_buf = p;
         req.m_size = bytes;
-        req.m_unk20 = 1;
+        req.m_closeOnEnd = 1;
         reader.beginRead(&req, 0);
     }
     gamLoadMapPack(arg0, (unsigned short)arg2, (char *)p, arg3);
@@ -4157,7 +4157,7 @@ extern "C" void gamStartGlintAt(GamMan *arg0, void *arg1, int arg2, float *arg3)
         PcEffParam param;
         param.m_kind = arg2;
         param.m_pos = pos;
-        param.m_unk08 = 0;
+        param.m_delay = 0;
         gamAddObjectEffect(arg0, arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
     }
 }
@@ -4257,11 +4257,11 @@ extern "C" void gamSetScriptBlock(GamMan *gamman, int slot, GamScriptBlock *bloc
 {
     int var_v1;
 
-    var_v1 = block->m_unk00 * block->m_unk01;
+    var_v1 = block->m_rows * block->m_cols;
     if (var_v1 & 0xF) {
         var_v1 = (var_v1 & 0xFFF0) + 0x10;
     }
-    block->m_unk0C = reinterpret_cast<unsigned char *>(block) - var_v1;
+    block->m_table = reinterpret_cast<unsigned char *>(block) - var_v1;
     gamman->m_emyBlocks[slot] = reinterpret_cast<int>(block);
 }
 
@@ -4871,8 +4871,8 @@ extern "C" void gamDropWorld(GamMan *self)
     gamSetDog(self, -1);
 
     DOOR_OBJ *door = self->m_doorObj;
-    for (int i = 0; i < self->m_doorObjHead->m_unk08; ++i, ++door) {
-        door->m_unk04 &= ~0x8000;
+    for (int i = 0; i < self->m_doorObjHead->m_doorCount; ++i, ++door) {
+        door->m_flg &= ~0x8000;
     }
 
     ScrVarBufB *vars = reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB);

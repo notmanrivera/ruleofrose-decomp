@@ -3,10 +3,10 @@
 
 // Block registered in GamMan's script table by gamSetScriptBlock.
 struct GamScriptBlock {
-    unsigned char m_unk00;
-    unsigned char m_unk01;
+    unsigned char m_rows;
+    unsigned char m_cols;
     unsigned char m_pad02[0xA];
-    unsigned char *m_unk0C;
+    unsigned char *m_table;
 };
 
 #endif

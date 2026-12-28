@@ -10,10 +10,10 @@ struct MagLifeHead {
     void *m_vtable;
 #endif
     int m_mode;                     // PS2: +0x00
-    int m_unk04;                    // PS2: +0x04
+    int m_frame;                    // PS2: +0x04
     int m_unk08;                    // PS2: +0x08
     int m_unk0C;                    // PS2: +0x0C
-    int m_unk10;                    // PS2: +0x10
+    int m_mask;                    // PS2: +0x10
 #ifdef TARGET_PS2
     void *m_vtable;                 // +0x14
 #endif

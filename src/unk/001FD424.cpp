@@ -27,28 +27,28 @@ extern "C" int attackBody(TskEnemyAct *arg0)
         break;
     case 1: {
         int cur = arg0->m_timer;
-        int start = arg0->m_unk44;
-        int end = arg0->m_unk48;
+        int start = arg0->m_hitStart;
+        int end = arg0->m_hitEnd;
         if ((float)(unsigned int)(cur >= start && cur <= end) != 0.0f) {
             int hit = 0;
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
             if (D_006E9840.getPcState() != 9 &&
-                emyWeaponHits(arg0->m_oid, 1U, pcOid, arg0->m_unk40) != 0) {
+                emyWeaponHits(arg0->m_oid, 1U, pcOid, arg0->m_hitRange) != 0) {
                 hit = 1;
-                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
+                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
             if (D_006E9840.getBwnState() != 0xA &&
                 D_006E9840.getBwnState() != 0xD &&
-                emyWeaponHits(arg0->m_oid, 1U, dogOid, arg0->m_unk40) != 0) {
+                emyWeaponHits(arg0->m_oid, 1U, dogOid, arg0->m_hitRange) != 0) {
                 hit = 1;
-                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
+                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, dogOid, 0);
             }
             if (hit != 0) {
                 emyPlaySound(arg0->m_oid, 1);
             }
         }
-        if (arg0->m_timer == arg0->m_unk48) {
+        if (arg0->m_timer == arg0->m_hitEnd) {
             arg0->m_step = 3;
         }
         break;
@@ -82,8 +82,8 @@ extern "C" int attackWeapon(TskEnemyAct *arg0)
         break;
     case 1: {
         int cur = arg0->m_timer;
-        int start = arg0->m_unk44;
-        int end = arg0->m_unk48;
+        int start = arg0->m_hitStart;
+        int end = arg0->m_hitEnd;
         if ((float)(unsigned int)(cur >= start && cur <= end) != 0.0f) {
             unsigned short uid;
             unsigned short hitType;
@@ -98,20 +98,20 @@ extern "C" int attackWeapon(TskEnemyAct *arg0)
             if (D_006E9840.getPcState() != 9 &&
                 emyWeaponHits(wepOid, hitType, pcOid, range) != 0) {
                 hit = 1;
-                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
+                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
             if (D_006E9840.getBwnState() != 0xA &&
                 D_006E9840.getBwnState() != 0xD &&
                 emyWeaponHits(wepOid, hitType, dogOid, range) != 0) {
                 hit = 1;
-                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
+                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, dogOid, 0);
             }
             if (hit != 0) {
                 emyPlaySound(arg0->m_oid, 3);
             }
         }
-        if (arg0->m_timer == arg0->m_unk48) {
+        if (arg0->m_timer == arg0->m_hitEnd) {
             arg0->m_step = 20;
         }
         break;
@@ -154,8 +154,8 @@ extern "C" int attackThrow(TskEnemyAct *arg0)
         arg0->m_timer = 0;
         break;
     case 1:
-        if (arg0->m_timer >= arg0->m_unk44) {
-            int index = gamGetChrID(&D_007812C0, arg0->m_unk4C);
+        if (arg0->m_timer >= arg0->m_hitStart) {
+            int index = gamGetChrID(&D_007812C0, arg0->m_itemOid);
             D_006E9840.attachActor(index, -1, 0);
             gamGetRot(&D_007812C0, arg0->m_oid, rot);
             int bone = D_006FBD80.getActor(arg0->m_chrID)->getNodeIndexByName("p_hn_r");
@@ -167,21 +167,21 @@ extern "C" int attackThrow(TskEnemyAct *arg0)
             pos[1] = mtx[3][1] + offset[1];
             pos[2] = mtx[3][2] + offset[2];
             gamGetRot(&D_007812C0, arg0->m_oid, rot);
-            gamSetPos(&D_007812C0, arg0->m_unk4C, pos);
-            float vx = sinf(rot[1]) * arg0->m_unk58[0];
-            float vz = cosf(rot[1]) * arg0->m_unk58[0];
+            gamSetPos(&D_007812C0, arg0->m_itemOid, pos);
+            float vx = sinf(rot[1]) * arg0->m_sprayPos[0];
+            float vz = cosf(rot[1]) * arg0->m_sprayPos[0];
             float len = sqrtf(vx * vx + vz * vz);
             memset(&temp, 0, sizeof(temp));
             temp.m_v[0] = vx;
-            float vy = len * cosf(arg0->m_unk54f);
+            float vy = len * cosf(arg0->m_throwAngle);
             temp.m_v[2] = vz;
             temp.m_v[4] = 1.0f;
             temp.m_v[1] = vy;
             motion = temp;
-            gamSetRot(&D_007812C0, arg0->m_unk4C, rot);
+            gamSetRot(&D_007812C0, arg0->m_itemOid, rot);
             sceneChangeMotion(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
             CmnITask *task = (CmnITask *)operator new(0x80);
-            movePhysicCtor(task, arg0->m_unk4C, &motion);
+            movePhysicCtor(task, arg0->m_itemOid, &motion);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
             arg0->m_step = 20;
         }
@@ -558,7 +558,7 @@ extern "C" void enemyLoseLimb(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
     objGetRot(arg1, rot);
     enemyDropWeapon(arg1, arg0->m_oid, chrID, uid, arg0->m_flags);
 
-    arg0->m_unk50 = D_006FBD80.getActor(chrID);
+    arg0->m_actor = D_006FBD80.getActor(chrID);
     switch (arg2) {
     case 1:
     case 2:
@@ -571,13 +571,13 @@ extern "C" void enemyLoseLimb(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
         bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 L Thigh");
         break;
     }
-    arg0->m_unk54 = bone;
+    arg0->m_boneIdx = bone;
 
     efx.m_kind = 2;
     efx.m_unk04 = 4;
     efx.m_delay = 0;
-    efx.m_pos = arg0->m_unk58;
-    efx.m_dir = arg0->m_unk68;
+    efx.m_pos = arg0->m_sprayPos;
+    efx.m_dir = arg0->m_sprayDir;
     efx.m_scale = 1.0f;
     efx.m_duration = 0x2D;
     effSpawn(D_006FBD80.getEffMan(), &efx);
@@ -637,15 +637,15 @@ extern "C" void enemyBloodAtNode(TskEnemyAct *arg0)
         float m[4][4];
     } stack;
 
-    arg0->m_unk50->vfunc17(stack.m, arg0->m_unk54);
-    arg0->m_unk58[0] = stack.m[3][0];
-    arg0->m_unk58[1] = stack.m[3][1];
-    arg0->m_unk58[2] = stack.m[3][2];
-    arg0->m_unk58[3] = stack.m[3][3];
-    arg0->m_unk68[0] = stack.m[2][0];
-    arg0->m_unk68[1] = stack.m[2][1];
-    arg0->m_unk68[2] = stack.m[2][2];
-    arg0->m_unk68[3] = stack.m[2][3];
+    arg0->m_actor->vfunc17(stack.m, arg0->m_boneIdx);
+    arg0->m_sprayPos[0] = stack.m[3][0];
+    arg0->m_sprayPos[1] = stack.m[3][1];
+    arg0->m_sprayPos[2] = stack.m[3][2];
+    arg0->m_sprayPos[3] = stack.m[3][3];
+    arg0->m_sprayDir[0] = stack.m[2][0];
+    arg0->m_sprayDir[1] = stack.m[2][1];
+    arg0->m_sprayDir[2] = stack.m[2][2];
+    arg0->m_sprayDir[3] = stack.m[2][3];
 }
 
 extern "C" int damageReact1(TskEnemyAct *arg0)
@@ -713,18 +713,18 @@ extern "C" int attackClaw(TskEnemyAct *arg0)
         break;
     }
     case 1:
-        if (arg0->m_timer >= arg0->m_unk44) {
+        if (arg0->m_timer >= arg0->m_hitStart) {
             arg0->m_step = 2;
         }
         break;
     case 2:
         if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
-            if (arg0->m_timer <= arg0->m_unk48) {
+            if (arg0->m_timer <= arg0->m_hitEnd) {
                 const char *s = "b_fg_l";
                 if (s != 0) {
-                    if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, s, arg0->m_unk40) != 0 ||
-                        objIsNearNode(arg0->m_oid, arg0->m_targetOid, "b_fg_r", arg0->m_unk40) != 0) {
-                        damageHit(0xBU, arg0->m_oid, 0, 0, arg0->m_unk3C, arg0->m_targetOid, 0);
+                    if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, s, arg0->m_hitRange) != 0 ||
+                        objIsNearNode(arg0->m_oid, arg0->m_targetOid, "b_fg_r", arg0->m_hitRange) != 0) {
+                        damageHit(0xBU, arg0->m_oid, 0, 0, arg0->m_atkKind, arg0->m_targetOid, 0);
                         arg0->m_step = 4;
                     }
                 }
@@ -764,16 +764,16 @@ extern "C" int attackVomit(TskEnemyAct *arg0)
         break;
     }
     case 1:
-        if (arg0->m_timer >= arg0->m_unk44) {
+        if (arg0->m_timer >= arg0->m_hitStart) {
             arg0->m_step = 2;
         }
         break;
     case 2:
         if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
-            if (arg0->m_timer <= arg0->m_unk48) {
-                if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
-                    objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
-                    damageHit(0xBU, arg0->m_oid, 0, 0, arg0->m_unk3C, arg0->m_targetOid, 0);
+            if (arg0->m_timer <= arg0->m_hitEnd) {
+                if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_hitRange) != 0 ||
+                    objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_hitRange) != 0) {
+                    damageHit(0xBU, arg0->m_oid, 0, 0, arg0->m_atkKind, arg0->m_targetOid, 0);
                 }
             }
         } else {
@@ -811,16 +811,16 @@ extern "C" int attackVomit2(TskEnemyAct *arg0)
         break;
     }
     case 1:
-        if (arg0->m_timer >= arg0->m_unk44) {
+        if (arg0->m_timer >= arg0->m_hitStart) {
             arg0->m_step = 2;
         }
         break;
     case 2:
         if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
-            if (arg0->m_timer <= arg0->m_unk48) {
-                if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
-                    objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
-                    damageHit(0xBU, arg0->m_oid, 0, 0, arg0->m_unk3C, arg0->m_targetOid, 0);
+            if (arg0->m_timer <= arg0->m_hitEnd) {
+                if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_hitRange) != 0 ||
+                    objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_hitRange) != 0) {
+                    damageHit(0xBU, arg0->m_oid, 0, 0, arg0->m_atkKind, arg0->m_targetOid, 0);
                 }
             }
         } else {
@@ -939,8 +939,8 @@ extern "C" int attackWeapon2(TskEnemyAct *arg0)
         break;
     case 1: {
         int cur = arg0->m_timer;
-        int start = arg0->m_unk44;
-        int end = arg0->m_unk48;
+        int start = arg0->m_hitStart;
+        int end = arg0->m_hitEnd;
         if ((float)(unsigned int)(cur >= start && cur <= end) != 0.0f) {
             unsigned short uid;
             unsigned short hitType;
@@ -955,18 +955,18 @@ extern "C" int attackWeapon2(TskEnemyAct *arg0)
             if (D_006E9840.getPcState() != 9 &&
                 emyWeaponHits(wepOid, hitType, pcOid, range) != 0) {
                 hit = 1;
-                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
+                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
             if (D_006E9840.getBwnState() != 0xA &&
                 D_006E9840.getBwnState() != 0xD &&
                 emyWeaponHits(wepOid, hitType, dogOid, range) != 0) {
                 hit = 1;
-                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
+                damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, dogOid, 0);
             }
             emyPlaySound(arg0->m_oid, (hit != 0) ? 0x10 : 0xF);
         }
-        if (arg0->m_timer == arg0->m_unk48) {
+        if (arg0->m_timer == arg0->m_hitEnd) {
             arg0->m_step = 20;
         }
         break;

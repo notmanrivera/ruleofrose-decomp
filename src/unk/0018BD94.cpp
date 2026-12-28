@@ -1606,7 +1606,7 @@ extern "C" void sprTexCtor(SprTexture *arg0)
 {
     arg0->m_pack.clear();
     sprTexInit(arg0);
-    arg0->m_unk418 = 0;
+    arg0->m_drawCmd = 0;
 }
 
 
@@ -1626,13 +1626,13 @@ extern "C" void sprTexInit(SprTexture *arg0)
     arg0->m_entries = 0;
     arg0->m_unk400 = 0x40;
     arg0->m_count = 0;
-    arg0->m_unk124 = 0;
+    arg0->m_entryIdx = 0;
     arg0->m_texInfo = 0;
     arg0->m_packName = 0;
     arg0->m_data = 0;
     arg0->m_loadMode = 0;
     for (i = 0; i < 60; i++) arg0->m_texIds[i] = 0;
     for (i = 0; i < 60; i++) arg0->m_indices[i] = -1;
-    for (i = 0; i < 60; i++) arg0->m_unk30C[i] = 0;
+    for (i = 0; i < 60; i++) arg0->m_texPtrs[i] = 0;
     arg0->m_pfh = 0;
 }

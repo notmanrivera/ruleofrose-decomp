@@ -98,7 +98,7 @@ extern "C" void init__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, Ma
     {
         int var_a1 = arg1->m_attack_stat;
         unsigned int var_a2;
-        if (arg1->m_unk54 == 1 || arg1->m_unk54 == 3) {
+        if (arg1->m_ctrlMode == 1 || arg1->m_ctrlMode == 3) {
             var_a1 = 7;
             var_a2 = 0;
             goto set_mode;
@@ -619,7 +619,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
                 if (rad[j] <= 0.0f) {
                     break;
                 }
-                if (vecDist(&eib.m_info[i].m_pos.m_x, &pos[j].m_x) < eib.m_info[i].m_unk2C + rad[j]) {
+                if (vecDist(&eib.m_info[i].m_pos.m_x, &pos[j].m_x) < eib.m_info[i].m_radius + rad[j]) {
                     pcHitObject(arg1, eib.m_info[i].m_obj_id, arg0->m_combo, 0);
                     int snd = pcGetAttackSound(arg1, (unsigned short)arg0->m_atkKind, arg0->m_combo, 1);
                     if (snd > 0) {
@@ -764,7 +764,7 @@ extern "C" void live__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
     pcModeMoveByMotion(arg0, arg1);
     if (arg1->isMotionEnded() != 0) {
         int dc = arg1->m_attack_stat;
-        if (arg1->m_unk54 == 1 || arg1->m_unk54 == 3) {
+        if (arg1->m_ctrlMode == 1 || arg1->m_ctrlMode == 3) {
             pcSetMode(arg1, 7, 0U, 0);
             return;
         }
@@ -811,14 +811,14 @@ extern "C" void init__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, Ma
     } else {
         mot = 0x87;
     }
-    arg1->m_unk0C = mot;
+    arg1->m_param = mot;
     changeMotionState(arg1, mot, -1);
 }
 
 extern "C" void live__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, MagLifePC *arg1)
 {
     int end = arg1->isMotionEnded();
-    int &mot = arg1->m_unk0C;
+    int &mot = arg1->m_param;
     MagScene *scene = arg1->m_scene;
     if (((mot - 0x81) & 1) == 0) {
         if (end != 0) {
@@ -850,7 +850,7 @@ extern "C" void init__18MagLifePCModeDogGoR9MagLifePC(MagLifePCModeDogGo *arg0, 
 {
     int v = pcIsAttackStance(arg1);
     int mot = 0xF;
-    if (arg1->m_unk54 == 3) {
+    if (arg1->m_ctrlMode == 3) {
         mot = 0x7E;
     } else if (v != 0) {
         mot = 0x12;
@@ -903,7 +903,7 @@ extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *ar
     }
     int v = pcIsAttackStance(arg1);
     int mot = 0x10;
-    if (arg1->m_unk54 == 3) {
+    if (arg1->m_ctrlMode == 3) {
         mot = 0x7F;
     } else if (v != 0) {
         mot = 0x13;
@@ -928,7 +928,7 @@ extern "C" void init__20MagLifePCModeDogStayR9MagLifePC(MagLifePCModeDogStay *ar
     pcCallDog(arg1, 0x11, 3);
     int v = pcIsAttackStance(arg1);
     int mot = 0x11;
-    if (arg1->m_unk54 == 3) {
+    if (arg1->m_ctrlMode == 3) {
         mot = 0x80;
     } else if (v != 0) {
         mot = 0x14;
@@ -1045,13 +1045,13 @@ extern "C" void init__17MagLifePCModeRideR9MagLifePC(MagLifePCModeRide *arg0, Ma
         break;
     }
     arg0->m_active = 1;
-    arg1->m_unk0C = 0;
+    arg1->m_param = 0;
 }
 
 extern "C" void live__17MagLifePCModeRideR9MagLifePC(MagLifePCModeRide *arg0, MagLifePC *arg1)
 {
     pcModeMoveByMotion(arg0, arg1);
-    int &flag = arg1->m_unk0C;
+    int &flag = arg1->m_param;
     if (flag >= 2) {
         if (arg1->isMotionEnded() != 0) {
             pcSetMode(arg1, 0, 0U, 0);
@@ -1072,7 +1072,7 @@ extern "C" void live__17MagLifePCModeRideR9MagLifePC(MagLifePCModeRide *arg0, Ma
 
 extern "C" int pad__17MagLifePCModeRideR9MagLifePCRC6BedPad(MagLifePCModeRide *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
-    int &flag = arg1->m_unk0C;
+    int &flag = arg1->m_param;
     if (flag <= 0 && arg1->m_stick_mag > 0.0f) {
         int mot = arg1->getMotionState();
         if ((unsigned int)(mot - 0x8A) < 4U) {
@@ -1095,7 +1095,7 @@ extern "C" int pad__17MagLifePCModeRideR9MagLifePCRC6BedPad(MagLifePCModeRide *a
 extern "C" void pcRideThrowOff(MagLifePCModeRide *arg0, MagLifePC *arg1, int arg2)
 {
     int &step = arg1->m_data;
-    int &flag = arg1->m_unk0C;
+    int &flag = arg1->m_param;
     if (flag < 2) {
         step = arg2;
         switch (arg2) {
@@ -1129,7 +1129,7 @@ extern "C" void pcRideThrowOff(MagLifePCModeRide *arg0, MagLifePC *arg1, int arg
 extern "C" void init__18MagLifePCModeRopedR9MagLifePC(MagLifePCModeRoped *arg0, MagLifePC *arg1)
 {
     int var_s0 = 0;
-    switch (arg1->m_unk54) {
+    switch (arg1->m_ctrlMode) {
     case 1:
         var_s0 = 0x74;
         break;
@@ -1155,7 +1155,7 @@ extern "C" int pad__18MagLifePCModeRopedR9MagLifePCRC6BedPad(MagLifePCModeRoped 
         pcSetMode(arg1, 5, 0U, 0);
         return 2;
     }
-    int flag = arg1->m_unk54;
+    int flag = arg1->m_ctrlMode;
     int mot;
     if (flag == 1) {
         mot = 0x74;

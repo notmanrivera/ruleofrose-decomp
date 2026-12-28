@@ -21,14 +21,14 @@ struct ClrDmgEntry {
 };
 
 struct ClrMain : public EmyMain {
-    unsigned char m_unk204;             // +0x204
+    unsigned char m_isAhead;             // +0x204
     unsigned char m_pad205[3];
     int m_condFlags[14];                // +0x208..+0x23F
     int m_unk240;                       // +0x240
     unsigned char m_unk244;             // +0x244
     unsigned char m_pad245[3];
     int m_unk248;                       // +0x248
-    int m_unk24C;                       // +0x24C
+    int m_atkChain;                       // +0x24C
     float m_pos[4];                     // +0x250..+0x25F
     int m_phase;                        // +0x260
     int m_heightMode;                   // +0x264

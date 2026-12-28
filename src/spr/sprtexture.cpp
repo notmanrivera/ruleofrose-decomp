@@ -101,7 +101,7 @@ extern "C" int sprTexGetTexNo(SprTexture *self, int id)
 
 extern "C" tag_I3dTexInfo_s *sprTexGetTexInfo(SprTexture *self, int id)
 {
-    return self->m_unk30C[id];
+    return self->m_texPtrs[id];
 }
 
 extern "C" void sprTexStartLoad(SprTexture *self, MnuRpkEntry *entries, const char *packName)
@@ -127,7 +127,7 @@ extern "C" void sprTexStartLoad(SprTexture *self, MnuRpkEntry *entries, const ch
         case 1: sprTexSetState(self, 1); break;
         }
     }
-    self->m_unk124 = 0;
+    self->m_entryIdx = 0;
 }
 
 extern "C" void sprTexStartLoadMode(SprTexture *self, MnuRpkEntry *entries, const char *packName, int mode)
@@ -169,14 +169,14 @@ extern "C" void sprTexRelease(SprTexture *self)
         self->m_indices[i] = -1;
     }
     for (i = 0; i < 60; i++) {
-        self->m_unk30C[i] = 0;
+        self->m_texPtrs[i] = 0;
     }
     if (self->m_data != 0) {
         heapFree(self->m_data);
         self->m_data = 0;
     }
     self->m_count = 0;
-    self->m_unk124 = 0;
+    self->m_entryIdx = 0;
 }
 
 extern "C" int sprTexFreeEntryData(SprTexture *self, int id)
@@ -214,7 +214,7 @@ extern "C" int sprTexUnloadTexture(SprTexture *self, int id)
     if (self->m_entries[i].m_id < 0) return 0;
     self->m_texInfo->releaseTex(self->m_texIds[self->m_indices[id]]);
     self->m_texIds[self->m_indices[id]] = 0;
-    self->m_unk30C[id] = 0;
+    self->m_texPtrs[id] = 0;
     return 1;
 }
 
@@ -249,7 +249,7 @@ extern "C" int sprTexLoadTexture(SprTexture *self, int id)
         self->m_texIds[self->m_indices[id]] = 0;
         return 0;
     }
-    self->m_unk30C[id] = self->m_texInfo->getTexInfo(self->m_texIds[self->m_indices[id]]);
+    self->m_texPtrs[id] = self->m_texInfo->getTexInfo(self->m_texIds[self->m_indices[id]]);
     return 1;
 }
 
@@ -270,12 +270,12 @@ extern "C" int sprTexStep(SprTexture *self)
     case 1:
         if (self->m_data == 0) {
             self->m_pfh = 0;
-            self->m_unk0C = 0x1000;
-            self->m_data = D_006E9800.alloc(self->m_unk0C, __FILE__, 0x1A9, 0, 2);
+            self->m_readSize = 0x1000;
+            self->m_data = D_006E9800.alloc(self->m_readSize, __FILE__, 0x1A9, 0, 2);
             if (self->m_data == 0) {
                 sprTexSetState(self, 0);
             } else {
-                sprTexRequestRead(self, self->m_packName, self->m_data, self->m_unk0C, 0);
+                sprTexRequestRead(self, self->m_packName, self->m_data, self->m_readSize, 0);
                 sprTexSetState(self, 4);
             }
         } else {
@@ -285,12 +285,12 @@ extern "C" int sprTexStep(SprTexture *self)
     case 3:
         if (self->m_data == 0) {
             self->m_pfh = 0;
-            self->m_unk0C = fileGetSize(self->m_packName);
-            self->m_data = D_006E9800.alloc(self->m_unk0C, __FILE__, 0x1D2, 0, 2);
+            self->m_readSize = fileGetSize(self->m_packName);
+            self->m_data = D_006E9800.alloc(self->m_readSize, __FILE__, 0x1D2, 0, 2);
             if (self->m_data == 0) {
                 sprTexSetState(self, 0);
             } else {
-                sprTexRequestRead(self, self->m_packName, self->m_data, self->m_unk0C, 0);
+                sprTexRequestRead(self, self->m_packName, self->m_data, self->m_readSize, 0);
                 sprTexSetState(self, 4);
             }
         } else {
@@ -312,39 +312,39 @@ extern "C" int sprTexStep(SprTexture *self)
     case 5:
     {
         if (self->m_count >= 60) sprTexSetState(self, 0);
-        if (self->m_entries[self->m_unk124].m_id < 0 || self->m_entries[self->m_unk124].m_name[0] == 0) sprTexSetState(self, 10);
-        else if (self->m_entries[self->m_unk124].m_id < 60) sprTexSetState(self, 6);
+        if (self->m_entries[self->m_entryIdx].m_id < 0 || self->m_entries[self->m_entryIdx].m_name[0] == 0) sprTexSetState(self, 10);
+        else if (self->m_entries[self->m_entryIdx].m_id < 60) sprTexSetState(self, 6);
         else sprTexSetState(self, 0);
         break;
     }
     case 6:
     {
-        if (self->m_entries[self->m_unk124].m_data != 0) {
-            heapFree(self->m_entries[self->m_unk124].m_data);
-            self->m_entries[self->m_unk124].m_data = 0;
+        if (self->m_entries[self->m_entryIdx].m_data != 0) {
+            heapFree(self->m_entries[self->m_entryIdx].m_data);
+            self->m_entries[self->m_entryIdx].m_data = 0;
         }
-        int n = sprTexFindFile(self, self->m_entries[self->m_unk124].m_name);
+        int n = sprTexFindFile(self, self->m_entries[self->m_entryIdx].m_name);
         if (n < 0) {
-            self->m_entries[self->m_unk124].m_size = fileGetSize(self->m_entries[self->m_unk124].m_name);
-            if (self->m_entries[self->m_unk124].m_size < 0) { sprTexSetState(self, 0); break; }
-            self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_size, __FILE__, 0x21E, 0, 2);
-            if (self->m_entries[self->m_unk124].m_data == 0) { sprTexSetState(self, 0); break; }
-            sprTexRequestRead(self, self->m_entries[self->m_unk124].m_name, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_size, 0);
-            self->m_entries[self->m_unk124].m_flags &= ~4;
+            self->m_entries[self->m_entryIdx].m_size = fileGetSize(self->m_entries[self->m_entryIdx].m_name);
+            if (self->m_entries[self->m_entryIdx].m_size < 0) { sprTexSetState(self, 0); break; }
+            self->m_entries[self->m_entryIdx].m_data = D_006E9800.alloc(self->m_entries[self->m_entryIdx].m_size, __FILE__, 0x21E, 0, 2);
+            if (self->m_entries[self->m_entryIdx].m_data == 0) { sprTexSetState(self, 0); break; }
+            sprTexRequestRead(self, self->m_entries[self->m_entryIdx].m_name, self->m_entries[self->m_entryIdx].m_data, self->m_entries[self->m_entryIdx].m_size, 0);
+            self->m_entries[self->m_entryIdx].m_flags &= ~4;
             sprTexSetState(self, 7);
         } else {
-            self->m_entries[self->m_unk124].m_size = self->m_pfh->getFileSize(n);
-            if (self->m_entries[self->m_unk124].m_size < 0) { sprTexSetState(self, 0); break; }
+            self->m_entries[self->m_entryIdx].m_size = self->m_pfh->getFileSize(n);
+            if (self->m_entries[self->m_entryIdx].m_size < 0) { sprTexSetState(self, 0); break; }
             if (self->m_loadMode == 0) {
-                self->m_entries[self->m_unk124].m_data = self->m_pfh->getFileTop(n);
-                if (self->m_entries[self->m_unk124].m_data == 0) { sprTexSetState(self, 0); break; }
-                self->m_entries[self->m_unk124].m_flags |= 4;
+                self->m_entries[self->m_entryIdx].m_data = self->m_pfh->getFileTop(n);
+                if (self->m_entries[self->m_entryIdx].m_data == 0) { sprTexSetState(self, 0); break; }
+                self->m_entries[self->m_entryIdx].m_flags |= 4;
                 sprTexSetState(self, 8);
             } else {
-                self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_size, __FILE__, 0x242, 0, 2);
+                self->m_entries[self->m_entryIdx].m_data = D_006E9800.alloc(self->m_entries[self->m_entryIdx].m_size, __FILE__, 0x242, 0, 2);
                 int offset = self->m_pfh->getFileOffset(n);
-                sprTexRequestRead(self, self->m_packName, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_size, offset);
-                self->m_entries[self->m_unk124].m_flags &= ~4;
+                sprTexRequestRead(self, self->m_packName, self->m_entries[self->m_entryIdx].m_data, self->m_entries[self->m_entryIdx].m_size, offset);
+                self->m_entries[self->m_entryIdx].m_flags &= ~4;
                 sprTexSetState(self, 7);
             }
             break;
@@ -360,25 +360,25 @@ extern "C" int sprTexStep(SprTexture *self)
     }
     case 8:
     {
-        if ((self->m_entries[self->m_unk124].m_flags & 1) && sprTexIsRtcm(self, (const RtcmHeader *)self->m_entries[self->m_unk124].m_data) == 1) {
-            void *data = sprTexUnpackRtcm(self, (const RtcmHeader *)self->m_entries[self->m_unk124].m_data);
-            if (!(self->m_entries[self->m_unk124].m_flags & 4)) heapFree(self->m_entries[self->m_unk124].m_data);
-            self->m_entries[self->m_unk124].m_data = data;
+        if ((self->m_entries[self->m_entryIdx].m_flags & 1) && sprTexIsRtcm(self, (const RtcmHeader *)self->m_entries[self->m_entryIdx].m_data) == 1) {
+            void *data = sprTexUnpackRtcm(self, (const RtcmHeader *)self->m_entries[self->m_entryIdx].m_data);
+            if (!(self->m_entries[self->m_entryIdx].m_flags & 4)) heapFree(self->m_entries[self->m_entryIdx].m_data);
+            self->m_entries[self->m_entryIdx].m_data = data;
         }
-        self->m_indices[self->m_entries[self->m_unk124].m_id] = self->m_count;
-        if (self->m_entries[self->m_unk124].m_flags & 1) sprTexLoadTexture(self, self->m_entries[self->m_unk124].m_id);
-        else if (self->m_loadMode == 0) self->m_entries[self->m_unk124].m_data = 0;
+        self->m_indices[self->m_entries[self->m_entryIdx].m_id] = self->m_count;
+        if (self->m_entries[self->m_entryIdx].m_flags & 1) sprTexLoadTexture(self, self->m_entries[self->m_entryIdx].m_id);
+        else if (self->m_loadMode == 0) self->m_entries[self->m_entryIdx].m_data = 0;
         sprTexSetState(self, 9);
         // fall through
     }
     case 9:
-        self->m_unk124++;
+        self->m_entryIdx++;
         self->m_count++;
         sprTexSetState(self, 5);
         break;
     case 10:
-        if (self->m_unk418 != 0) {
-            self->m_texInfo->sendToDraw(self->m_unk418);
+        if (self->m_drawCmd != 0) {
+            self->m_texInfo->sendToDraw(self->m_drawCmd);
         }
         result = 1;
         break;
@@ -399,9 +399,9 @@ extern "C" void sprTexSetReadState(SprTexture *self, int state)
 extern "C" int sprTexRequestRead(SprTexture *self, const char *name, void *arg2, unsigned int arg3, int arg4)
 {
     strcpy(self->m_filename, name);
-    self->m_unk110 = arg2;
-    self->m_unk114 = arg3;
-    self->m_unk118 = arg4;
+    self->m_readBuf = arg2;
+    self->m_readLen = arg3;
+    self->m_readOffset = arg4;
     sprTexSetReadState(self, 1);
     return 0;
 }
@@ -425,10 +425,10 @@ extern "C" int sprTexStepRead(SprTexture *self)
         sprTexSetReadState(self, 2);
         break;
     case 2:
-        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_readResult)) sprTexSetReadState(self, 3);
+        if (fileReaderPoll(self->m_reader, self->m_pollOut, &self->m_readResult)) sprTexSetReadState(self, 3);
         break;
     case 3:
-        if ((int)self->m_unk114 < 0) {
+        if ((int)self->m_readLen < 0) {
             result = -1;
             sprTexSetReadState(self, 0);
         } else if (self->m_reader->open(self->m_filename)) {
@@ -439,11 +439,11 @@ extern "C" int sprTexStepRead(SprTexture *self)
         }
         break;
     case 4:
-        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_readResult)) {
+        if (fileReaderPoll(self->m_reader, self->m_pollOut, &self->m_readResult)) {
             if (self->m_readResult < 0) {
                 result = self->m_readResult;
             }
-            if (self->m_unk118 != 0) {
+            if (self->m_readOffset != 0) {
                 sprTexSetReadState(self, 5);
             } else {
                 sprTexSetReadState(self, 7);
@@ -451,29 +451,29 @@ extern "C" int sprTexStepRead(SprTexture *self)
         }
         break;
     case 5:
-        fileReaderSeekFd(self->m_reader, self->m_readResult, self->m_unk118, 0);
+        fileReaderSeekFd(self->m_reader, self->m_readResult, self->m_readOffset, 0);
         sprTexSetReadState(self, 6);
         break;
     case 6:
         rxGsVSync(1);
         sndStep(&D_007B2580);
-        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 7);
+        if (fileReaderPoll(self->m_reader, self->m_pollOut, &self->m_pollOut[1])) sprTexSetReadState(self, 7);
         break;
     case 7:
-        fileReaderRead(self->m_reader, self->m_readResult, (void *)self->m_unk110, self->m_unk114);
+        fileReaderRead(self->m_reader, self->m_readResult, (void *)self->m_readBuf, self->m_readLen);
         sprTexSetReadState(self, 8);
         break;
     case 8:
         rxGsVSync(1);
         sndStep(&D_007B2580);
-        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 9);
+        if (fileReaderPoll(self->m_reader, self->m_pollOut, &self->m_pollOut[1])) sprTexSetReadState(self, 9);
         break;
     case 9:
         fileReaderClose(self->m_reader, self->m_readResult);
         sprTexSetReadState(self, 10);
         break;
     case 10:
-        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 11);
+        if (fileReaderPoll(self->m_reader, self->m_pollOut, &self->m_pollOut[1])) sprTexSetReadState(self, 11);
         break;
     case 11:
         delete self->m_reader;

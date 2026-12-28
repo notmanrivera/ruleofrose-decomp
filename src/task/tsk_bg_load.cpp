@@ -155,8 +155,8 @@ extern "C" int bgLoadCtor(TskBGLoad *arg0, const char *arg1, void *arg2, int arg
     arg0->m_req.m_offset = arg4;
     arg0->m_req.m_size = arg3;
     arg0->m_req.m_buf = arg2;
-    arg0->m_req.m_unk20 = 1;
-    arg0->m_req.m_unk14 = 0;
+    arg0->m_req.m_closeOnEnd = 1;
+    arg0->m_req.m_seekMode = 0;
     arg0->m_reader.beginRead(temp_s0, 1);
     return 0;
 }

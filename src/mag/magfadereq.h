@@ -4,7 +4,7 @@
 #define MAG_MAGFADEREQ_H
 
 struct MagFadeReq {
-    int m_unk00;                    // +0x00
+    int m_type;                    // +0x00
     int m_mode;                     // +0x04
     int m_count;                    // +0x08
 };

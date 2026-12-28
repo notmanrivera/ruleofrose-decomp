@@ -6,25 +6,25 @@
 
 struct DwfOutAtkFar : public EmyOut {
     int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
+    int m_stepCount;                        // +0x3C
 
     int exec();
     void exit();
 };
 
 struct DwfOutStared : public EmyOut {
-    short m_unk38;
-    unsigned short m_unk3A;
-    int m_unk3C;
-    int m_unk40;
-    int m_unk44;
+    short m_waitTimer;
+    unsigned short m_waitLimit;
+    int m_dwfType;
+    int m_stareMotion;
+    int m_barkStopped;
 
     void enter();
     void exit();
 };
 
 struct DwfOutWin : public EmyOut {
-    int m_unk38;                        // +0x38
+    int m_soundTimer;                        // +0x38
     float m_unk3C;                      // +0x3C
 
     void enter();

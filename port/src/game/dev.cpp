@@ -51,13 +51,13 @@ static void arrive()
         return;
     if (--s_tries == 0)
         s_arriving = 0;
-    for (int i = 0; i < man->m_doorObjHead->m_unk08; i++, door++) {
+    for (int i = 0; i < man->m_doorObjHead->m_doorCount; i++, door++) {
         int sides[2];
-        gamQueryDoor(man, door->m_unk00, 0xC, sides, 0);
-        if ((sides[0] == man->m_mapNo || sides[1] == man->m_mapNo) && gamFindDoor(man, door->m_unk00) != 0) {
+        gamQueryDoor(man, door->m_oid, 0xC, sides, 0);
+        if ((sides[0] == man->m_mapNo || sides[1] == man->m_mapNo) && gamFindDoor(man, door->m_oid) != 0) {
             const int flags = man->m_sysFlg, flags2 = man->m_sysFlg2;
             s_arriving = 0;
-            man->m_placement = door->m_unk00;
+            man->m_placement = door->m_oid;
             gamPlacePlayer(man);
             man->m_sysFlg = flags;
             man->m_sysFlg2 = flags2;

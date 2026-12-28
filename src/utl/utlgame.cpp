@@ -610,11 +610,11 @@ extern "C" int utlListEnemiesNear(UtlEnemyInfoBuf *theOut, const DogVector *theP
                         theOut->m_info[count].m_pos = actor->m_pos;
                     }
                     if (theMode == 0) {
-                        theOut->m_info[count].m_unk2C = 0.0f;
+                        theOut->m_info[count].m_radius = 0.0f;
                     } else if (theMode == 1) {
-                        theOut->m_info[count].m_unk2C = emyManGetBodyRadius(&D_007B2140, oid);
+                        theOut->m_info[count].m_radius = emyManGetBodyRadius(&D_007B2140, oid);
                     } else {
-                        theOut->m_info[count].m_unk2C = emyManGetAimRadius(&D_007B2140, oid);
+                        theOut->m_info[count].m_radius = emyManGetAimRadius(&D_007B2140, oid);
                     }
                 }
                 theOut->m_info[count].m_dist = vecDistYaw__FPCfPfT0(&thePos->m_x, &theOut->m_info[count].m_ang, &theOut->m_info[count].m_pos.m_x);
@@ -668,7 +668,7 @@ extern "C" int utlListEnemies(UtlEnemyInfoBuf *theOut, int theFlg)
                     } else {
                         theOut->m_info[count].m_pos = actor->m_pos;
                     }
-                    theOut->m_info[count].m_unk2C = emyManGetBodyRadius(&D_007B2140, oid);
+                    theOut->m_info[count].m_radius = emyManGetBodyRadius(&D_007B2140, oid);
                 }
                 count++;
                 if (count >= UtlEnemyInfoBuf::MAX_INFO) {

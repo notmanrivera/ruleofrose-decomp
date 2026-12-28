@@ -38,18 +38,18 @@ extern "C" void camPathGetWork(MagScene *self, MagCamWork &theWork, MagCamPathDa
         ror_assert(D_002EE5D0, 0x42, D_002EE5E8);
     }
     if (numpos >= 2) {
-        int pa = ppath->m_unk20;
+        int pa = ppath->m_segIdx;
         if (pa < 0 || pa > numpos - 1) {
             ror_assert(D_002EE5D0, 0x47, "pa >= 0 && pa <= numpos-1");
         }
-        float pb = ppath->m_unk28;
+        float pb = ppath->m_segFrac;
         if (!(pb >= 0.0f && pb < 1.0f)) {
             ror_assert(D_002EE5D0, 0x4A, "pb >= 0.0f && pb < 1.0f");
         }
         DogVector *ppos = ppath->getPos();
         int pa2;
         int pa1 = pa;
-        if (ppath->m_unk01 == 0) {
+        if (ppath->m_isLoop == 0) {
             if (pa == numpos - 1) {
                 if (pb != 0.0f) {
                     ror_assert(D_002EE5D0, 0x55, "pb == 0.0f");
@@ -238,17 +238,17 @@ extern "C" void setCameraMode__8MagSceneiiPi(MagScene *self, int theMode, int th
             cam->m_fov = (ppath->m_fov * DOG_PI) / 180.0f;
             if (theOpt != 0) {
                 if (theOpt[0] > 0) {
-                    ppath->m_unk20 = theOpt[0];
+                    ppath->m_segIdx = theOpt[0];
                 }
                 if (theOpt[1] > 0) {
-                    ppath->m_unk28 = (float)theOpt[1] / 1000.0f;
+                    ppath->m_segFrac = (float)theOpt[1] / 1000.0f;
                 }
                 if (theOpt[2] >= 0) {
                     self->m_cam_actor = theOpt[2];
                 }
             } else {
-                ppath->m_unk20 = 0;
-                ppath->m_unk28 = 0.0f;
+                ppath->m_segIdx = 0;
+                ppath->m_segFrac = 0.0f;
             }
         }
         break;
@@ -277,11 +277,11 @@ extern "C" void camPathSettle(MagScene *self, float fparg0)
             } else {
                 int idx = sceneFindCameraPathPoint(self, ppath, &pos, fparg0);
                 if (idx < ppath->m_pos_num - 1) {
-                    ppath->m_unk20 = idx;
-                    ppath->m_unk28 = 0.0f;
+                    ppath->m_segIdx = idx;
+                    ppath->m_segFrac = 0.0f;
                 } else {
-                    ppath->m_unk20 = ppath->m_pos_num - 2;
-                    ppath->m_unk28 = 0.9f;
+                    ppath->m_segIdx = ppath->m_pos_num - 2;
+                    ppath->m_segFrac = 0.9f;
                 }
                 float prev = 0.0f;
                 for (int i = 0; i < 1000; i++) {
@@ -291,7 +291,7 @@ extern "C" void camPathSettle(MagScene *self, float fparg0)
                     if (diff < 5.0f && diff > -5.0f) {
                         break;
                     }
-                    sceneInterpolateCameraPath(self, ppos, ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+                    sceneInterpolateCameraPath(self, ppos, ppath->m_segIdx, ppath->m_segFrac, ppath->m_pos_num);
                 }
                 self->getCamera()->lookAt(pos, 0);
             }
@@ -302,15 +302,15 @@ extern "C" void camPathSettle(MagScene *self, float fparg0)
 extern "C" float sceneGetCameraPathPos(MagScene *arg0)
 {
     MagCamPathData *p = arg0->m_map[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
-    return (float)p->m_unk20 + p->m_unk28;
+    return (float)p->m_segIdx + p->m_segFrac;
 }
 
 extern "C" void sceneSetCameraPathPos(MagScene *arg0, float fparg0)
 {
     float ipart;
     MagCamPathData *p = arg0->m_map[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
-    p->m_unk28 = modff(fparg0, &ipart);
-    p->m_unk20 = (int)ipart;
+    p->m_segFrac = modff(fparg0, &ipart);
+    p->m_segIdx = (int)ipart;
 }
 
 extern "C" int getCameraMode__8MagScenePi(MagScene *arg0, int *arg1)
@@ -336,8 +336,8 @@ extern "C" void camPathSwitch(MagScene *self)
             MagCamPathData *ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
             int numpos = ppath->m_pos_num;
             if (numpos == 1) {
-                if (ppath->m_unk02 == 1) {
-                    ppath->m_unk03 = (ppath->m_unk03 + 1) & 1;
+                if (ppath->m_switchMode == 1) {
+                    ppath->m_pathIdx = (ppath->m_pathIdx + 1) & 1;
                     self->m_cam_slide_count = 0;
                     self->m_cam_mode |= 0x10;
                 }
@@ -356,8 +356,8 @@ extern "C" void camPathSwitch(MagScene *self)
                 delta.m_z -= work.m_pos.m_z;
                 float dist = pwork->m_distance;
                 float d = vecDot(&pdelta->m_x, &pwork->m_dir.m_x) / dist;
-                float pb = ppath->m_unk28;
-                int pa = ppath->m_unk20;
+                float pb = ppath->m_segFrac;
+                int pa = ppath->m_segIdx;
                 float t = (float)pa + pb;
                 t += d * 2.0f;
                 int new_pa;
@@ -374,8 +374,8 @@ extern "C" void camPathSwitch(MagScene *self)
                     new_pa = (int)ipart;
                 }
                 if (new_pa != pa || new_pb != pb) {
-                    ppath->m_unk24 = new_pa;
-                    ppath->m_unk2C = new_pb;
+                    ppath->m_slideSegIdx = new_pa;
+                    ppath->m_slideSegFrac = new_pb;
                     self->m_cam_slide_count = 0;
                     self->m_cam_mode |= 0x10;
                 }
@@ -391,7 +391,7 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
     }
     int mode = -1;
     {
-        int c = thePath->m_unk1C - 'a';
+        int c = thePath->m_speedCode - 'a';
         if (c >= 0 && c < 8) {
             mode = (c >> 2) & 1;
         }
@@ -401,14 +401,14 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
     minDist = self->m_cam_min_dist;
     maxDist = self->m_cam_max_dist;
     {
-        int c = thePath->m_unk1D - 'a';
+        int c = thePath->m_distCode - 'a';
         if (c >= 0 && c < 26) {
             maxDist = (float)(c * 20 + 100);
             minDist = maxDist;
         }
     }
     {
-        int c = thePath->m_unk1E - 'a';
+        int c = thePath->m_bandCode - 'a';
         if (c >= 0 && c < 26) {
             float d = (float)(c * 10);
             minDist -= d;
@@ -416,7 +416,7 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
         }
     }
     int numpos = thePath->m_pos_num;
-    int isLoop = thePath->m_unk01;
+    int isLoop = thePath->m_isLoop;
     if (!(numpos > 0 && numpos < 256)) {
         ror_assert(D_002EE5D0, 0x27C, D_002EE5E8);
     }
@@ -445,7 +445,7 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
             if (mode != 0) {
                 step *= 0.099999996f;
             }
-            float t = (float)thePath->m_unk20 + thePath->m_unk28;
+            float t = (float)thePath->m_segIdx + thePath->m_segFrac;
             t += step;
             int na;
             float nb;
@@ -498,18 +498,18 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
                 }
             }
             if (accept) {
-                thePath->m_unk20 = na;
-                thePath->m_unk28 = nb;
+                thePath->m_segIdx = na;
+                thePath->m_segFrac = nb;
                 distSq = newLen * newLen;
             } else {
                 distSq = len * len;
             }
         }
     } else {
-        if (thePath->m_unk02 == 0) {
+        if (thePath->m_switchMode == 0) {
             ppos = thePath->getPos();
         } else {
-            ppos = thePath[thePath->m_unk03 & 1].getPos();
+            ppos = thePath[thePath->m_pathIdx & 1].getPos();
         }
         float dx = ppos->m_x - thePos->m_x;
         float dy = ppos->m_y - thePos->m_y;
@@ -525,9 +525,9 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
         score -= minDistSq - distSq;
     }
     if (theFlag & 1) {
-        float pb = thePath->m_unk28;
+        float pb = thePath->m_segFrac;
         DogVector p1, p2, camPos;
-        DogVector *v1 = &ppos[thePath->m_unk20];
+        DogVector *v1 = &ppos[thePath->m_segIdx];
         if (pb != 0.0f) {
             setVec3(&p1, v1);
             setVec3(&p2, v1 + 1);

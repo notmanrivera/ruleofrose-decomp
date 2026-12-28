@@ -1215,7 +1215,7 @@ extern "C" void bwnReturnToFloor(MagLifeBwn *arg0)
 
 extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *self, DogActor *theActor, int theA, int theB)
 {
-    self->m_unk54 = theB;
+    self->m_ctrlMode = theB;
     self->m_unk50 = theA;
     self->m_actor = theActor;
     if (!theActor) {

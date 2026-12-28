@@ -22,14 +22,14 @@ extern BedMemory D_006E9800;
 struct MagFader : public MagLifeHead {
     int m_time;                     // +0x30
     int m_count;                    // +0x34
-    int m_unk38;                    // +0x38
+    int m_color;                    // +0x38
     unsigned char m_unk3C[4];
     int m_tex;                      // +0x40
 };
 struct MagFadeKeyHole : public MagFader {
-    float m_unk44;                  // +0x44
+    float m_zoom;                  // +0x44
     unsigned char m_unk48[0x8];
-    float m_unk50;                  // +0x50
+    float m_panX;                  // +0x50
     float m_unk54;                  // +0x54
 };
 
@@ -39,22 +39,22 @@ extern "C" void __12MagLifeFader(MagFader *self)
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;
 #else
-    self->m_mode = self->m_unk04 = self->m_unk08 = self->m_unk0C = 0;
+    self->m_mode = self->m_frame = self->m_unk08 = self->m_unk0C = 0;
 #endif
-    self->m_unk04 = -1;
-    self->m_unk10 = 1;
+    self->m_frame = -1;
+    self->m_mask = 1;
     self->m_mode = 0;
     self->m_hide = 0;
     self->m_scene20 = 0;
     self->m_time = 0;
     self->m_count = 0;
-    self->m_unk38 = 0;
+    self->m_color = 0;
 }
 
 extern "C" void faderSet(MagFader *self, int theMode, int theCount)
 {
     self->m_count = theCount;
-    self->m_unk04 = -1;
+    self->m_frame = -1;
     self->m_mode = theMode;
     self->m_time = 0;
 }
@@ -64,7 +64,7 @@ extern "C" void faderSetReq(MagFader *self, MagFadeReq *theReq)
 {
   MagFader *fader;
   self->m_mode = theReq->m_mode;
-  self->m_unk04 = -1;
+  self->m_frame = -1;
   fader = self;
   self->m_time = 0;
   fader->m_count = theReq->m_count;
@@ -74,7 +74,7 @@ extern "C" void faderSetReq(MagFader *self, MagFadeReq *theReq)
 extern "C" void faderReset(MagFader *self)
 {
     self->m_mode = 4;
-    self->m_unk04 = -1;
+    self->m_frame = -1;
 }
 
 
@@ -82,7 +82,7 @@ extern "C" void live__12MagLifeFader(MagFader *self)
 {
     int done = 0;
     int mode = self->m_mode;
-    self->m_unk04++;
+    self->m_frame++;
     if (mode < 2) {
     } else if (mode < 4) {
         int more = ++self->m_time < self->m_count;
@@ -109,7 +109,7 @@ extern "C" void live__12MagLifeFader(MagFader *self)
             return;
         }
         self->m_mode = next;
-        self->m_unk04 = -1;
+        self->m_frame = -1;
     }
 }
 
@@ -153,7 +153,7 @@ extern "C" void render__12MagLifeFaderP20tag_I3dRenderStage_s(MagFader *self, I3
     unsigned long long *pkt = func_0021B550(func_00223298(renderStage, 0.0f), 0x42, 0x44);
     unsigned long long p0 = func_0021C940(0x7000, 0x7200, 0x80000);
     unsigned long long p1 = func_0021C940(0x9000, 0x8E00, 0x80000);
-    int c = self->m_unk38;
+    int c = self->m_color;
     func_002232F0(renderStage, func_0021C140(pkt, p0, p1, func_0021C8C8(c, c, c, alpha, 1.0f)));
 }
 
@@ -162,10 +162,10 @@ extern "C" void __18MagLifeFadeKeyHole(MagFadeKeyHole *self)
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;
 #else
-    self->m_mode = self->m_unk04 = self->m_unk08 = self->m_unk0C = 0;
+    self->m_mode = self->m_frame = self->m_unk08 = self->m_unk0C = 0;
 #endif
-    self->m_unk10 = 1;
-    self->m_unk04 = -1;
+    self->m_mask = 1;
+    self->m_frame = -1;
     self->m_mode = 0;
     self->m_hide = 0;
     self->m_scene20 = 0;
@@ -173,8 +173,8 @@ extern "C" void __18MagLifeFadeKeyHole(MagFadeKeyHole *self)
     self->m_time = 0;
     self->m_count = 0;
     self->m_tex = -1;
-    self->m_unk44 = 1.0f;
-    self->m_unk50 = self->m_unk54 = 0.0f;
+    self->m_zoom = 1.0f;
+    self->m_panX = self->m_unk54 = 0.0f;
 }
 
 extern "C" int faderLoadTexNo(MagFader *self, DogTexInfo *theTexInfo, int theN)
@@ -201,8 +201,8 @@ extern "C" int faderLoadTexNo(MagFader *self, DogTexInfo *theTexInfo, int theN)
     req.m_offset = pfh_head.getFileOffset(theN);
     req.m_size = size;
     req.m_buf = p;
-    req.m_unk20 = 1;
-    req.m_unk14 = 0;
+    req.m_closeOnEnd = 1;
+    req.m_seekMode = 0;
     reader.beginRead(&req, 0);
     self->m_tex = theTexInfo->loadTM2(D_002ED278, p, 1, -1);
     D_006E9800.free(p);
@@ -253,8 +253,8 @@ extern "C" int faderLoadTexName(MagFader *self, DogTexInfo *theTexInfo, const ch
     req.m_offset = pfh_head.getFileOffset(fileno);
     req.m_size = size;
     req.m_buf = p;
-    req.m_unk20 = 1;
-    req.m_unk14 = 0;
+    req.m_closeOnEnd = 1;
+    req.m_seekMode = 0;
     reader.beginRead(&req, 0);
     self->m_tex = theTexInfo->loadTM2(D_002ED278, p, 1, -1);
     D_006E9800.free(p);

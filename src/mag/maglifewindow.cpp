@@ -25,7 +25,7 @@ extern "C" void keyHoleSet(MagLifeFadeKeyHole *self, int theMode, int theCount)
     self->m_frame = 0;
     self->m_data = theCount;
     self->m_count = theCount;
-    self->m_unk0C = 0;
+    self->m_param = 0;
     self->m_time = 0;
     self->m_ratio0 = 1.0f;
     self->m_ratio2 = 1.0f;
@@ -38,7 +38,7 @@ extern "C" void keyHoleSetReq(MagLifeFadeKeyHole *self, MagFadeReq *theReq)
     self->m_no = theReq->m_mode;
     self->m_frame = 0;
     self->m_data = theReq->m_count;
-    self->m_unk0C = 0;
+    self->m_param = 0;
     self->m_time = 0;
     self->m_count = theReq->m_count;
 }
@@ -154,7 +154,7 @@ extern "C" void render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s(MagLifeFadeK
     const int tall = half;
     half = ror_wide() ? half * 4 / 3 : half;        // the hole stays round
 #endif
-    int offX = (int)((float)(256 - half) * self->m_unk50);
+    int offX = (int)((float)(256 - half) * self->m_panX);
     pkt = func_0021B550(pkt, 0x47, 0x51003ULL);
     pkt = func_0021B550(pkt, 0x3B, (unsigned long long)alpha | ((unsigned long long)0x8000 << 24));
     pkt = func_0021B550(pkt, 0x42, 0x44ULL);
@@ -295,8 +295,8 @@ extern "C" void windowFadeOut(MagLifeWindow *self, int a1, int a2, int a3)
 
 extern "C" void live__13MagLifeWindow(MagLifeWindow *self)
 {
-    if (self->m_unk80 > 0) {
-        self->m_unk80--;
+    if (self->m_lifeTimer > 0) {
+        self->m_lifeTimer--;
     }
 }
 
@@ -484,8 +484,8 @@ extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const ch
             }
         }
     }
-    self->m_unkD8 = x;
-    self->m_unkDC = y;
+    self->m_cursorX = x;
+    self->m_cursorY = y;
 }
 
 extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int arg2)
@@ -494,8 +494,8 @@ extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int arg2)
     ASSERT_S(self->m_fntman, FNTMAN);
     const char *p = theStr;
     fntSetTextColor(self->m_fntman, arg2 * 4);
-    int x = self->m_unkD8;
-    int y = self->m_unkDC;
+    int x = self->m_cursorX;
+    int y = self->m_cursorY;
     while (*p != '\0') {
         int w = 0;
         char c = *p;
@@ -525,8 +525,8 @@ extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int arg2)
             x += w;
         }
     }
-    self->m_unkD8 = x;
-    self->m_unkDC = y;
+    self->m_cursorX = x;
+    self->m_cursorY = y;
 }
 
 void MagLifeWindow::setFontManager(FntCanvas *thefontManager)

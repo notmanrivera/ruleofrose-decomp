@@ -9,7 +9,7 @@ struct FshMain : EmyMain {
     int m_condFlags[19];                // +0x204..+0x24F (set per state from the state table)
     unsigned char m_pad250[8];          // +0x250..+0x257
     signed char m_unk258;               // +0x258
-    unsigned char m_unk259;             // +0x259
+    unsigned char m_isNear;             // +0x259
     unsigned char m_pad25A[2];          // +0x25A..+0x25B
 
     ~FshMain();

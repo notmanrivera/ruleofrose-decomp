@@ -29,17 +29,17 @@ struct MnuDiaryInfo {
 struct MnuDiary : public MnuBase {
     MnuDiaryInfo *m_info;               // +0x110
     int m_diaryId;                      // +0x114
-    int m_unk118;                       // +0x118
-    int m_unk11C;                       // +0x11C
-    int m_unk120;                       // +0x120
+    int m_itemUid;                       // +0x118
+    int m_pageLimit;                       // +0x11C
+    int m_turnTimer;                       // +0x120
     int m_curPage;                      // +0x124
     MnuBookPage *m_slots;               // +0x128 (5 entries)
     int m_paperNum;                     // +0x12C
-    int m_unk130;                       // +0x130
+    int m_promptWin;                       // +0x130
     int m_msgId;                        // +0x134
     char *m_textBuf;                    // +0x138 (0x4C8 bytes)
     unsigned char m_msgs[2 * 0x3BC];    // +0x13C..+0x8B3
-    unsigned int m_unk8B4;              // +0x8B4
+    unsigned int m_blinkCnt;              // +0x8B4
     int *m_texPageMap;                  // +0x8B8 (19 ints)
 
     void vfunc01();
@@ -79,17 +79,17 @@ struct MnuStock {
     int m_open;                         // +0x0000
     int m_cursor[7];                    // +0x0004..+0x001F ([0]=+0x04,[1]=+0x08,[2]=+0x0C,[3]=+0x10)
     int m_max[7];                       // +0x0020..+0x003B (7, 8, 2, [3]: items in the list)
-    int m_unk3C;                        // +0x003C
-    int m_unk40;                        // +0x0040
-    int m_unk44;                        // +0x0044
+    int m_state;                        // +0x003C
+    int m_panel;                        // +0x0040
+    int m_subState;                        // +0x0044
     int m_pad48[3];                     // +0x0048
-    int m_unk54;                        // +0x0054
+    int m_swapDir;                        // +0x0054
     unsigned char m_msgs[2 * 0x3BC];    // +0x0058..+0x07CF
     MnuRpk m_rpk;                       // +0x07D0..+0x10BB
     MagSystem *m_magSys;                // +0x10BC
     int m_renderCtx;                    // +0x10C0
-    int m_unk10C4[9];                   // +0x10C4..+0x10E7
-    int m_unk10E8[9];                   // +0x10E8..+0x110B
+    int m_nameSprs[9];                   // +0x10C4..+0x10E7
+    int m_countSprs[9];                   // +0x10E8..+0x110B
     int m_scene;                        // +0x110C (set by MagLifeMenuStock)
     GamItem *m_stockItems[0x100];       // +0x1110..+0x150F
     GamItem *m_haveItems[0xC];          // +0x1510..+0x153F
@@ -98,17 +98,17 @@ struct MnuStock {
     int m_unk1548;                      // +0x1548
     int m_equipIdx;                     // +0x154C
     int m_findIdx;                      // +0x1550
-    int m_unk1554;                      // +0x1554: the spare sprite of the running animation
+    int m_swapSpr;                      // +0x1554: the spare sprite of the running animation
     int m_pad1558[2];                   // +0x1558
     int m_flg4;                         // +0x1560
     int m_flg2A;                        // +0x1564
     int m_flg1A;                        // +0x1568
     int m_flg2B;                        // +0x156C
     int m_flg1B;                        // +0x1570
-    int m_unk1574;                      // +0x1574
-    int m_unk1578;                      // +0x1578
+    int m_fadeFrames;                      // +0x1574
+    int m_swapTimer;                      // +0x1578
     int m_timer;                        // +0x157C
-    unsigned int m_unk1580;             // +0x1580
+    unsigned int m_winId;             // +0x1580
 };
 
 extern "C" {

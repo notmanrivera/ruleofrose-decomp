@@ -20,8 +20,8 @@ struct PigOutParts : EmyOut {
 };
 
 struct PigOutTackle : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
+    int m_hitPc;                        // +0x38
+    int m_hitDog;                        // +0x3C
     int m_timer;                        // +0x40
 
     void enter();
@@ -60,10 +60,10 @@ extern "C" int pigFindLimb(ACHRstat *);
 static inline int PigCheckBlocked(PigMain *self, int idx)
 {
     int next = brainPeek(self->m_brain, idx);
-    if (next == 0xB && self->m_unk268 == 0) {
+    if (next == 0xB && self->m_hasWeapon == 0) {
         return 1;
     }
-    if (next == 0xC && self->m_unk26C == 0) {
+    if (next == 0xC && self->m_hasLimb == 0) {
         return 1;
     }
     return 0;
@@ -124,7 +124,7 @@ extern "C" void pigMainInit(PigMain *self)
     self->m_stateFlags[13] = one;
     self->m_stateFlags[5] = one;
     self->m_stateFlags[15] = one;
-    self->m_unk266 = 0;
+    self->m_isNear = 0;
     self->m_unk265 = 0;
     self->m_unk264 = 0;
     self->m_stateFlags[1] = 0;
@@ -216,8 +216,8 @@ extern "C" void pigMainInit(PigMain *self)
     out->m_vtbl = &_vt$10PigOutTest;
     self->m_outs[16] = out;
 
-    self->m_unk268 = pigFindWeapon((ObjStat *)self->m_objStat);
-    self->m_unk26C = pigFindLimb((ACHRstat *)self->m_objStat);
+    self->m_hasWeapon = pigFindWeapon((ObjStat *)self->m_objStat);
+    self->m_hasLimb = pigFindLimb((ACHRstat *)self->m_objStat);
     self->m_variant = utlRandRange(0, 2);
 }
 
@@ -229,8 +229,8 @@ PigMain::~PigMain()
 extern "C" void think__7PigMain(PigMain *self)
 {
     if (D_007A3208 & 0x40000) {
-        self->m_unk268 = pigFindWeapon(static_cast<ObjStat *>(self->m_objStat));
-        self->m_unk26C = pigFindLimb((ACHRstat *)self->m_objStat);
+        self->m_hasWeapon = pigFindWeapon(static_cast<ObjStat *>(self->m_objStat));
+        self->m_hasLimb = pigFindLimb((ACHRstat *)self->m_objStat);
     }
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[21] != 0) && (pigCheckPcState4(self) != 0)) {
@@ -262,16 +262,16 @@ extern "C" void think__7PigMain(PigMain *self)
         }
         int result = pigCheckNear(self);
         int next;
-        if (self->m_unk266 != 0) {
+        if (self->m_isNear != 0) {
             next = result;
-            self->m_unk266 = next;
+            self->m_isNear = next;
             if ((result & 0xFF) == 0) {
                 if (self->m_condFlags[6] != 0) {
                     int next = brainPeek(self->m_brain, 6);
                     int blocked;
-                    if (next == 0xB && self->m_unk268 == 0) {
+                    if (next == 0xB && self->m_hasWeapon == 0) {
                         blocked = 1;
-                    } else if (next == 0xC && self->m_unk26C == 0) {
+                    } else if (next == 0xC && self->m_hasLimb == 0) {
                         blocked = 1;
                     } else {
                         blocked = 0;
@@ -303,13 +303,13 @@ extern "C" void think__7PigMain(PigMain *self)
                 }
             }
         } else {
-            self->m_unk266 = result;
+            self->m_isNear = result;
             if ((result & 0xFF) != 0 && self->m_condFlags[5] != 0) {
                 next = brainPeek(self->m_brain, 5);
                 int blocked;
-                if (next == 0xB && self->m_unk268 == 0) {
+                if (next == 0xB && self->m_hasWeapon == 0) {
                     blocked = 1;
-                } else if (next == 0xC && self->m_unk26C == 0) {
+                } else if (next == 0xC && self->m_hasLimb == 0) {
                     blocked = 1;
                 } else {
                     blocked = 0;
@@ -322,9 +322,9 @@ extern "C" void think__7PigMain(PigMain *self)
         if ((self->m_condFlags[4] != 0) && (self->m_flags30 & 1)) {
             int targetState = brainPeek(self->m_brain, 4);
             int blocked;
-            if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+            if ((targetState == 0xB) && (self->m_hasWeapon == 0)) {
                 blocked = 1;
-            } else if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+            } else if ((targetState == 0xC) && (self->m_hasLimb == 0)) {
                 blocked = 1;
             } else {
                 blocked = 0;
@@ -336,10 +336,10 @@ extern "C" void think__7PigMain(PigMain *self)
         if ((self->m_condFlags[3] != 0) && (self->m_flags30 & 8)) {
             int targetState = brainPeek(self->m_brain, 3);
             int blocked;
-            if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+            if ((targetState == 0xB) && (self->m_hasWeapon == 0)) {
                 blocked = 1;
             } else {
-                if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+                if ((targetState == 0xC) && (self->m_hasLimb == 0)) {
                     blocked = 1;
                 } else {
                     blocked = 0;
@@ -352,9 +352,9 @@ extern "C" void think__7PigMain(PigMain *self)
         if ((self->m_condFlags[2] != 0) && (self->m_flags30 & 4)) {
             int targetState = brainPeek(self->m_brain, 2);
             int blocked;
-            if ((targetState == 0xB) && (self->m_unk268 == 0)) {
+            if ((targetState == 0xB) && (self->m_hasWeapon == 0)) {
                 blocked = 1;
-            } else if ((targetState == 0xC) && (self->m_unk26C == 0)) {
+            } else if ((targetState == 0xC) && (self->m_hasLimb == 0)) {
                 blocked = 1;
             } else {
                 blocked = 0;
@@ -390,7 +390,7 @@ void PigMain::updateState()
             res = brainTake(self->m_brain, next);
             self->m_unk265 = 0;
             self->m_unk264 = 0;
-            self->m_unk266 = 0;
+            self->m_isNear = 0;
             if (res != 0) {
                 self->m_curState = res;
                 self->m_stateChanged = 1;
@@ -832,8 +832,8 @@ void PigOutTackle::enter()
 {
     PigOutTackle *self = this;
     emyOutPickNearer(self, 0x64);
-    self->m_unk38 = 0;
-    self->m_unk3C = 0;
+    self->m_hitPc = 0;
+    self->m_hitDog = 0;
     emyOutMoveTo(self, self->m_targetOid, 300.0f);
     self->m_step = 0;
 }
@@ -908,25 +908,25 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             emyPlayMotion(self, 0x4E, 0);
             self->m_step = 3;
         } else {
-            if (!self->m_unk38) {
+            if (!self->m_hitPc) {
                 if (D_006E9840.getPcState() != 9) {
                     unsigned int pc = D_007A3350 ? D_007A3350->m_oid : 0;
                     target = pc;
                     if (emyWeaponHits(self->m_id, 1, target, 50.0f)) {
-                        self->m_unk38 = 1;
+                        self->m_hitPc = 1;
                         emyOutPlaySound(self, 0);
                         damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
                     }
                 }
             }
-            if (!self->m_unk3C) {
+            if (!self->m_hitDog) {
                 if (D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                     target = 0;
                     if (D_007A3354 != 0) {
                         target = D_007A3354->m_oid;
                     }
                     if (emyWeaponHits(self->m_id, 1, target, 50.0f)) {
-                        self->m_unk3C = 1;
+                        self->m_hitDog = 1;
                         emyOutPlaySound(self, 0);
                         damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
                     }

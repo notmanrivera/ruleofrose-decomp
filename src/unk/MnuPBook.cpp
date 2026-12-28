@@ -63,7 +63,7 @@ struct PBookHdr {
 };
 struct PBookItem {
     int pad[7];
-    int unk1C;
+    int m_texIdx;
 };
 struct PBookElem10 {
     int unk00;
@@ -190,7 +190,7 @@ extern "C" void mnuMapLoad(MnuMap *self)
     self->m_unk140 = 0;
     int area = gamGetPlaceNo(game);
     int floor = mapGetFloor(mapObj);
-    if (room->m_unk18[0] == 0) {
+    if (room->m_floorPlace[0] == 0) {
         floor = 0;
     }
     for (self->m_hereEntry = D_0029BFB8; self->m_hereEntry->m_room != -1; self->m_hereEntry++) {
@@ -1513,9 +1513,9 @@ extern "C" void pbookSetPaperTex(MnuPBook *arg0, int arg1, int arg2, int arg3)
     PBookItem *item = *(PBookItem **)func_0022AAD0(p, 0);
     MnuTexSlot *base = arg0->m_texSlots;
     if (arg2 == -1) {
-        item->unk1C = (arg3 ? (base + 0x21) : (base + 0x20))->m_texId;
+        item->m_texIdx = (arg3 ? (base + 0x21) : (base + 0x20))->m_texId;
     } else {
-        item->unk1C = (base + arg2)->m_texId;
+        item->m_texIdx = (base + arg2)->m_texId;
     }
     (*p)->unk08++;
 }

@@ -5,15 +5,15 @@
 #include "utl/filereader.h"
 
 struct BgReadReq {
-    int m_unk00;
-    int m_unk04;
+    int m_fd;
+    int m_state;
     int m_unk08;
     const char *m_name;
     int m_offset;
-    int m_unk14;
+    int m_seekMode;
     void *m_buf;
     int m_size;
-    int m_unk20;
+    int m_closeOnEnd;
 };
 class TskBGLoad : public CmnITask {
 public:

@@ -39,10 +39,10 @@ struct MagSceneQuad298C78 {
 extern MagSceneQuad298C78 D_00298C40;
 extern MagSceneQuad298C78 D_00298C78;
 struct MagSceneSortItem {
-    DogActor *m_unk00;
+    DogActor *m_actor;
     int m_key;
-    int m_unk08;
-    int m_unk0C;
+    int m_actorNo;
+    int m_parentNo;
 };
 extern const char D_002EE000[];
 extern const char D_002EE0B8[];
@@ -626,9 +626,9 @@ extern "C" int sceneMakeActorList(MagScene *scene, int *theNumChild, MagSceneSor
                     if (parent) {
                         theArray[count].m_key = 0x10000;
                         childCount++;
-                        theArray[count].m_unk0C = (unsigned int)((char *)parent - (char *)scene->m_actor) / sizeof(DogActor);
+                        theArray[count].m_parentNo = (unsigned int)((char *)parent - (char *)scene->m_actor) / sizeof(DogActor);
                     } else {
-                        theArray[count].m_unk0C = -1;
+                        theArray[count].m_parentNo = -1;
                         theArray[count].m_key = 0;
                     }
                     if (i != scene->m_pc_actor_no) {
@@ -645,8 +645,8 @@ extern "C" int sceneMakeActorList(MagScene *scene, int *theNumChild, MagSceneSor
                     } else {
                         theArray[count].m_key = 0;
                     }
-                    theArray[count].m_unk00 = actor;
-                    theArray[count].m_unk08 = i;
+                    theArray[count].m_actor = actor;
+                    theArray[count].m_actorNo = i;
                     count++;
                 }
             }
@@ -682,7 +682,7 @@ extern "C" void sceneDrawActors(MagScene *scene, MagSceneSortItem *theArray, int
     DogActor *pactor;
     if (arg5 == 0 && scene->m_mirrorAxis != 0) {
         for (int i = 0; i < theMaxArray; i++) {
-            pactor = theArray[i].m_unk00;
+            pactor = theArray[i].m_actor;
             ((pactor) ? (void)0 : ror_assert(D_002EDFD0, 0x770, "pactor"));
             lightsetno = pactor->getLightID();
             ((lightsetno < theMaxStage) ? (void)0 : ror_assert(D_002EDFD0, 0x773, "lightsetno < theMaxStage"));
@@ -693,7 +693,7 @@ extern "C" void sceneDrawActors(MagScene *scene, MagSceneSortItem *theArray, int
     MagSceneSortItem *p = theArray;
     int i = theMaxArray;
     do {
-        pactor = p->m_unk00;
+        pactor = p->m_actor;
         ((pactor) ? (void)0 : ror_assert(D_002EDFD0, 0x781, "pactor"));
         lightsetno = pactor->getLightID();
         ((lightsetno < theMaxStage) ? (void)0 : ror_assert(D_002EDFD0, 0x785, "lightsetno < theMaxStage"));

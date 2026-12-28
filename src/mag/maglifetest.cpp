@@ -13,19 +13,19 @@
 extern int D_00298B78;
 void vecTurnY(float *, float);
 struct NoiseDrawParam {
-    int unk00;
-    int unk04;
+    int m_x;
+    int m_y;
     int unk08;
     int unk0C;
-    int unk10;
-    int unk14;
-    int unk18;
+    int m_width;
+    int m_height;
+    int m_level;
 };
 extern "C" unsigned long long *noiseDraw(MagLifeNoise *, unsigned long long *, NoiseDrawParam *);
 class MagLifeTest : public MagLifeControlChara {
 public:
-    int m_unk80;                    // +0x80
-    float m_unk84;                  // +0x84
+    int m_testState;                    // +0x80
+    float m_turnYaw;                  // +0x84
 };
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -34,7 +34,7 @@ extern "C" int rand(void);
 
 MagLifeWindow::MagLifeWindow()
 {
-    m_unk80 = 0;
+    m_lifeTimer = 0;
     m_tex_u0 = 0;
     m_tex_v0 = 0;
     m_tex_u1 = 0;
@@ -56,8 +56,8 @@ MagLifeWindow::MagLifeWindow()
     m_ch_h = 0;
     m_buf_w = 0;
     m_buf_h = 0;
-    m_unkD8 = 0;
-    m_unkDC = 0;
+    m_cursorX = 0;
+    m_cursorY = 0;
 }
 
 extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param, int w, int h, int alpha, int flag)
@@ -81,8 +81,8 @@ extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *self, unsigned long l
     ((MagSceneFocusGif *)prim)->m_v0 = (unsigned long long)u0 | ((unsigned long long)v0 << 16);
     ((MagSceneFocusGif *)prim)->m_v2 = (unsigned long long)(u0 + w * 8) | ((unsigned long long)(v0 + h * 8) << 16);
     unsigned long long z = 0x7FFE0ULL << 32;
-    ((MagSceneFocusGif *)prim)->m_v1 = (unsigned long long)(param->unk00 << 4) | ((unsigned long long)(param->unk04 << 4) << 16) | z;
-    ((MagSceneFocusGif *)prim)->m_v3 = (unsigned long long)((param->unk00 + param->unk10) << 4) | ((unsigned long long)((param->unk04 + param->unk14) << 4) << 16) | z;
+    ((MagSceneFocusGif *)prim)->m_v1 = (unsigned long long)(param->m_x << 4) | ((unsigned long long)(param->m_y << 4) << 16) | z;
+    ((MagSceneFocusGif *)prim)->m_v3 = (unsigned long long)((param->m_x + param->m_width) << 4) | ((unsigned long long)((param->m_y + param->m_height) << 4) << 16) | z;
     return (unsigned long long *)((MagSceneFocusGif *)prim + 1);
 }
 
@@ -96,7 +96,7 @@ static inline int clamp0(int n)
 
 extern "C" unsigned long long *noiseDraw(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param)
 {
-    if (param->unk18 == 0) {
+    if (param->m_level == 0) {
         return prim;
     }
 
@@ -104,10 +104,10 @@ extern "C" unsigned long long *noiseDraw(MagLifeNoise *self, unsigned long long 
     prim = func_0021B550(prim, 1, 0x3F202020);
     prim = func_0021B550(prim, 0x47, 0x31001);
 
-    prim = noiseDrawQuad(self, prim, param, 0x190, 0x190, clamp0((param->unk18 + 3) / 4), 1);
-    prim = noiseDrawQuad(self, prim, param, 0x258, 0x258, clamp0((param->unk18 + 2) / 4), 0);
-    prim = noiseDrawQuad(self, prim, param, 0x378, 0x378, clamp0((param->unk18 + 1) / 4), 1);
-    return noiseDrawQuad(self, prim, param, 0x3E8, 0x3E8, clamp0(param->unk18 / 4), 0);
+    prim = noiseDrawQuad(self, prim, param, 0x190, 0x190, clamp0((param->m_level + 3) / 4), 1);
+    prim = noiseDrawQuad(self, prim, param, 0x258, 0x258, clamp0((param->m_level + 2) / 4), 0);
+    prim = noiseDrawQuad(self, prim, param, 0x378, 0x378, clamp0((param->m_level + 1) / 4), 1);
+    return noiseDrawQuad(self, prim, param, 0x3E8, 0x3E8, clamp0(param->m_level / 4), 0);
 }
 
 MagLifeNoise::MagLifeNoise()
@@ -125,14 +125,14 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theSt
 {
     if (self->m_level != 0) {
         NoiseDrawParam param;
-        param.unk00 = 0x700;
-        param.unk04 = 0x720;
-        param.unk10 = 0x200;
-        param.unk14 = 0x1C0;
-        param.unk18 = self->m_level;
+        param.m_x = 0x700;
+        param.m_y = 0x720;
+        param.m_width = 0x200;
+        param.m_height = 0x1C0;
+        param.m_level = self->m_level;
 #ifdef ROR_ENHANCE
-        param.unk18 = (int)(self->m_level * g_enhance.grain);
-        if (param.unk18 == 0) return;
+        param.m_level = (int)(self->m_level * g_enhance.grain);
+        if (param.m_level == 0) return;
 #endif
         param.unk08 = 0;
         param.unk0C = 0;
@@ -157,23 +157,23 @@ extern "C" void live__11MagLifeTest(MagLifeTest *self)
     }
     self->m_actor->getCurRotY();
     int cnt = ++D_00298B78;
-    int mode = self->m_unk80;
+    int mode = self->m_testState;
     if (mode != 0) {
         if (mode == 1) {
             self->m_actor->changeMotion(0xAC, 0, 0.016666694f, -1, -1);
             D_00298B78 = 0;
-            self->m_unk80 = 2;
+            self->m_testState = 2;
         } else if (mode == 2) {
             if (cnt >= 0x2B) {
                 self->m_actor->changeMotion(5, 0x40, 0.016666694f, -1, -1);
                 D_00298B78 = 0;
-                self->m_unk80 = 3;
+                self->m_testState = 3;
             }
         } else if (mode == 3) {
             if (cnt >= 5) {
                 self->m_actor->changeMotion(1, 1, 0.016666694f, -1, -1);
                 D_00298B78 = 0;
-                self->m_unk80 = 0;
+                self->m_testState = 0;
             }
         }
     }
@@ -194,14 +194,14 @@ extern "C" void live__11MagLifeTest(MagLifeTest *self)
             ror_assert("mag/maglifetest.cpp", 0xBA, "(vry >= -DOG_PI) && (vry < DOG_PI)");
         }
         vecTurnY(&delta.m_x, vry);
-        self->m_actor->moveBy(delta, rot, self->m_unk84);
+        self->m_actor->moveBy(delta, rot, self->m_turnYaw);
     }
 }
 
 extern "C" void MagLifeTest__vfunc_16(MagLifeTest *self, BedPad *thePad)
 {
     if (self->m_actor != 0 && ((padTriggerU(thePad) >> BEDPAD_BIT_R2) & 1)) {
-        self->m_unk80 = 1;
+        self->m_testState = 1;
     }
 }
 

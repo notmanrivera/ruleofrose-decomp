@@ -17,24 +17,24 @@ struct RxMpegPlayer {
     int m_unk28;
     int m_width;
     int m_height;
-    int m_unk34;
+    int m_isEnding;
     int m_frameNum;
     int m_field;
     int m_picture;
-    unsigned char m_unk44[0x80];
-    int m_unkC4;
+    unsigned char m_movieName[0x80];
+    int m_savedSetting;
 };
 
 struct MsgQueue;
 
 struct RxMpegAudioStream {
     int m_unk00;
-    int m_unk04;
-    int m_unk08;
-    int m_unk0C;
-    int m_unk10;
-    MsgQueue *m_unk14;
-    int m_unk18[8];
+    int m_kind;
+    int m_handle;
+    int m_volLeft;
+    int m_volRight;
+    MsgQueue *m_queue;
+    int m_header[8];
     unsigned char m_unk38[8];
 };
 STATIC_ASSERT(sizeof(RxMpegAudioStream) == 0x40, RxMpegAudioStream_size);
@@ -47,9 +47,9 @@ struct RxMpegPacket {
 };
 
 struct SndMpegCue {
-    int m_unk18;
-    int m_unk1C;
-    int m_unk20;
+    int m_bankNo;
+    int m_progNo;
+    int m_toneNo;
     int m_leftVolume;
     int m_rightVolume;
     int m_reverb;

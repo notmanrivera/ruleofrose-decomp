@@ -43,7 +43,7 @@ public:
     void *m_pack_file;              // +0x114
     DogModel *m_original;           // +0x118: the model this one copies
     tag_I3rRoot_s *m_i3r_root;      // +0x11C
-    void *m_unk120;                 // +0x120: drawn instead of m_i3r_root
+    void *m_draw_root;                 // +0x120: drawn instead of m_i3r_root
     void *m_i3c_root;               // +0x124: collision
     short *m_colli_tbl;             // +0x128: collision node -> model node
     float (*m_mat_local)[4][4];     // +0x12C

@@ -31,9 +31,9 @@ public:
     tag_I3dTexInfo_s *m_tex_info;   // +0x08: m_max_tex of them
     DogTexData *m_tex_data;         // +0x0C: m_max_tex of them
     int m_dirty;                    // +0x10: changed since sendToDraw
-    int m_unk14;                    // +0x14: 255, 220, 152 by default;
-    int m_unk18;                    // +0x18: passed to tm2Tint with
-    int m_unk1C;                    // +0x1C: each TM2 (loadPack)
+    int m_tint_r;                    // +0x14: 255, 220, 152 by default;
+    int m_tint_g;                    // +0x18: passed to tm2Tint with
+    int m_tint_b;                    // +0x1C: each TM2 (loadPack)
 
     tag_I3dTexInfo_s *getTexInfo(int theN);
     void func_0011626C(int theA, int theB, int theC);

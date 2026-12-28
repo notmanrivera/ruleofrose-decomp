@@ -16,7 +16,7 @@ struct BedSubModeState {
         struct {
             int m_mode;              // +0x00
             int m_step;              // +0x04
-            int m_unk08;             // +0x08
+            int m_menuNo;             // +0x08
             int m_unk0C;             // +0x0C
         };
     };
@@ -26,7 +26,7 @@ struct BedSubModeState {
 #ifdef TARGET_PS2
         m_all = 0;
 #else
-        m_mode = m_step = m_unk08 = m_unk0C = 0;
+        m_mode = m_step = m_menuNo = m_unk0C = 0;
 #endif
     }
 };

@@ -9,7 +9,7 @@
 #include "snd/sndman.h"
 
 struct MrtMain : public EmyMain {
-    unsigned char m_unk204;             // +0x204
+    unsigned char m_canSee;             // +0x204
     unsigned char m_pad205[0x03];       // +0x205..+0x207
     int m_stateActive[12];              // +0x208..+0x237
     unsigned char m_unk238;             // +0x238
@@ -38,9 +38,9 @@ struct MrtOutSerch : public EmyOut {
 STATIC_ASSERT(sizeof(MrtOutSerch) == 0x3C, MrtOutSerch_size);
 
 struct MrtOutAtk : public EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    float m_unk40[4];                   // +0x40..+0x4F
+    int m_hitPc;                        // +0x38
+    int m_hitDog;                        // +0x3C
+    float m_targetPos[4];                   // +0x40..+0x4F
 
     void enter();
     int exec();
@@ -49,7 +49,7 @@ struct MrtOutAtk : public EmyOut {
 STATIC_ASSERT(sizeof(MrtOutAtk) == 0x50, MrtOutAtk_size);
 
 struct MrtOutWin : public EmyOut {
-    float m_unk38;                      // +0x38
+    float m_stopDist;                      // +0x38
 
     void enter();
     int exec();

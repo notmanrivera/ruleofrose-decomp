@@ -31,7 +31,7 @@ extern "C" void sePlayAtActor(SeManager *self, int arg1, int arg2, int arg3)
     DogActor *actor = &D_006FE6A0[arg2];
 
     self->m_entries[self->m_count].m_id = arg1;
-    self->m_entries[self->m_count].m_unk04 = arg2;
+    self->m_entries[self->m_count].m_actorNo = arg2;
     self->m_entries[self->m_count].m_timer = arg3;
     *(int *)D_007812C0.m_snd = one;
     unsigned int node = getNodeIndexByName_F6F4C(actor, D_002FE7D8);
@@ -54,7 +54,7 @@ extern "C" void sePlay(SeManager *self, int arg1, int arg2, int arg3, int arg4)
     int right;
 
     self->m_entries[self->m_count].m_id = arg1;
-    self->m_entries[self->m_count].m_unk04 = 0;
+    self->m_entries[self->m_count].m_actorNo = 0;
     self->m_entries[self->m_count].m_timer = arg4;
     left = (arg3 >= 0) ? ((0x3F - arg3) * arg2) / 64 : arg2;
     right = (arg3 <= 0) ? ((arg3 + 0x3F) * arg2) / 64 : arg2;
@@ -95,7 +95,7 @@ extern "C" void seStop(SeManager *self, int idx)
 extern "C" void seStopOf(SeManager *self, int arg1, int arg2)
 {
     for (int i = 0; i < self->m_count; i++) {
-        if (self->m_entries[self->m_count].m_unk04 == arg2 &&
+        if (self->m_entries[self->m_count].m_actorNo == arg2 &&
             self->m_entries[self->m_count].m_id == arg1) {
             seStop(self, i--);
         }

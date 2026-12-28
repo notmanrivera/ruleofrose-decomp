@@ -86,7 +86,7 @@ extern "C" void sceneAimCamera(MagScene *self, const DogVector *theDir, const fl
 // Updates the scene camera by m_cam_mode: 1 looks at the actor, 3 takes the
 // path point nearest to it over every path of the loaded maps, 4 and 5 follow
 // the current path (4 moves along it), 6 lets the camera run by itself. Bit
-// 0x10: 30 frames of moving to the place m_unk24/m_unk2C of the path.
+// 0x10: 30 frames of moving to the place m_slideSegIdx/m_slideSegFrac of the path.
 extern "C" void sceneUpdateCamera(MagScene *self)
 {
     int mode = self->m_cam_mode;
@@ -115,8 +115,8 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                 ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
                 DogVector *ppos = ppath->getPos();
                 sceneUpdateCameraPath(self, ppath, &pos, 0);
-                float from = (float)ppath->m_unk20 + ppath->m_unk28;
-                float to = (float)ppath->m_unk24 + ppath->m_unk2C;
+                float from = (float)ppath->m_segIdx + ppath->m_segFrac;
+                float to = (float)ppath->m_slideSegIdx + ppath->m_slideSegFrac;
                 float t = (float)self->m_cam_slide_count / 30.0f;
                 float ipart;
                 float f = modff(from * (1.0f - t) + to * t, &ipart);
@@ -124,8 +124,8 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                 self->getCamera()->lookAt(pos, 0);
             }
             if (self->m_cam_slide_count >= 30) {
-                ppath->m_unk20 = ppath->m_unk24;
-                ppath->m_unk28 = ppath->m_unk2C;
+                ppath->m_segIdx = ppath->m_slideSegIdx;
+                ppath->m_segFrac = ppath->m_slideSegFrac;
                 self->m_cam_slide_count = 0;
                 self->m_cam_mode &= 0xF;
             }
@@ -163,9 +163,9 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                 for (i = 0; i < map->m_path_num; i++) {
                     ppath = map->m_path[i];
                     float d = sceneUpdateCameraPath(self, ppath, &pos, 0);
-                    ppath->m_unk2C = d;
+                    ppath->m_slideSegFrac = d;
                     if (i == self->m_cam_path_no && m == self->m_cam_map_no) {
-                        ppath->m_unk2C = d + 200000.0f;
+                        ppath->m_slideSegFrac = d + 200000.0f;
                     }
                 }
             }
@@ -180,8 +180,8 @@ extern "C" void sceneUpdateCamera(MagScene *self)
             for (m = 0; m < 4; m++) {
                 for (i = 0; i < self->m_map[m].m_path_num; i++) {
                     ppath = self->m_map[m].m_path[i];
-                    if (best < ppath->m_unk2C) {
-                        best = ppath->m_unk2C;
+                    if (best < ppath->m_slideSegFrac) {
+                        best = ppath->m_slideSegFrac;
                         bestPath = i;
                         bestMap = m;
                     }
@@ -192,7 +192,7 @@ extern "C" void sceneUpdateCamera(MagScene *self)
                 self->m_cam_map_no = bestMap;
             }
             ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
-            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
+            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_segIdx, ppath->m_segFrac, ppath->m_pos_num);
             self->getCamera()->lookAt(pos, 0);
         }
         break;
@@ -206,19 +206,19 @@ extern "C" void sceneUpdateCamera(MagScene *self)
             pos = self->m_actor[self->m_cam_actor].m_pos;
             pos.m_y -= 120.0f;
             ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
-            if (ppath->m_pos_num == 1 && ppath->m_unk02 == 1) {
-                if (ppath->m_unk03) {
+            if (ppath->m_pos_num == 1 && ppath->m_switchMode == 1) {
+                if (ppath->m_pathIdx) {
                     ppath++;
                 }
             }
             sceneUpdateCameraPath(self, ppath, &pos, 0);
-            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
-            if (ppath->m_unk1F == 0) {
+            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_segIdx, ppath->m_segFrac, ppath->m_pos_num);
+            if (ppath->m_angleCode == 0) {
                 self->getCamera()->lookAt(pos, 0);
             } else {
                 float pitch;
                 float yaw;
-                camCodeToAngles(self, ppath->m_unk1F - 'a', &pitch, &yaw);
+                camCodeToAngles(self, ppath->m_angleCode - 'a', &pitch, &yaw);
                 sceneAimCamera(self, &pos, ppath->m_rot, pitch, yaw);
             }
         }
@@ -233,18 +233,18 @@ extern "C" void sceneUpdateCamera(MagScene *self)
             pos = self->m_actor[self->m_cam_actor].m_pos;
             pos.m_y -= 120.0f;
             ppath = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
-            if (ppath->m_pos_num == 1 && ppath->m_unk02 == 1) {
-                if (ppath->m_unk03) {
+            if (ppath->m_pos_num == 1 && ppath->m_switchMode == 1) {
+                if (ppath->m_pathIdx) {
                     ppath++;
                 }
             }
-            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_unk20, ppath->m_unk28, ppath->m_pos_num);
-            if (ppath->m_unk1F == 0) {
+            sceneInterpolateCameraPath(self, ppath->getPos(), ppath->m_segIdx, ppath->m_segFrac, ppath->m_pos_num);
+            if (ppath->m_angleCode == 0) {
                 self->getCamera()->lookAt(pos, 0);
             } else {
                 float pitch;
                 float yaw;
-                camCodeToAngles(self, ppath->m_unk1F - 'a', &pitch, &yaw);
+                camCodeToAngles(self, ppath->m_angleCode - 'a', &pitch, &yaw);
                 sceneAimCamera(self, &pos, ppath->m_rot, pitch, yaw);
             }
         }
@@ -260,8 +260,8 @@ extern "C" void sceneUpdateCamera(MagScene *self)
         MagCamPathData *p = self->m_map[self->m_cam_map_no].m_path[self->m_cam_path_no];
         if (mapNo != self->m_cam_map_no || pathNo != self->m_cam_path_no) {
             self->getCamera()->m_fov = p->m_fov * DOG_PI / 180.0f;
-        } else if (p->m_pos_num == 1 && p->m_unk02 == 1 && moving) {
-            self->getCamera()->m_fov = p[p->m_unk03 & 1].m_fov * DOG_PI / 180.0f;
+        } else if (p->m_pos_num == 1 && p->m_switchMode == 1 && moving) {
+            self->getCamera()->m_fov = p[p->m_pathIdx & 1].m_fov * DOG_PI / 180.0f;
         }
         break;
     }

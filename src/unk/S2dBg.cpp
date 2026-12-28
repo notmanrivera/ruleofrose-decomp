@@ -197,8 +197,8 @@ extern "C" int s2dBgActivate(S2dBg *arg0)
         return -1;
     }
     arg0->m_active = 1;
-    arg0->m_unk3C = 0;
-    arg0->m_unk40 = 0;
+    arg0->m_pauseIdle = 0;
+    arg0->m_idleState = 0;
     arg0->m_unk44 = 2;
     arg0->m_state = 0;
     return 0;
@@ -231,7 +231,7 @@ extern "C" int s2dBgStep(S2dBg *arg0)
         s2dBgSetup(arg0);
         break;
     case 4:
-        if (arg0->m_unk3C == 0) {
+        if (arg0->m_pauseIdle == 0) {
             temp_v0 = s2dBgStepIdle(arg0);
             switch (temp_v0) {
             case 0:
@@ -252,7 +252,7 @@ extern "C" int s2dBgStep(S2dBg *arg0)
     default:
         arg0->m_state = 0U;
         var_s1 = 1;
-        arg0->m_unk40 = 0;
+        arg0->m_idleState = 0;
         break;
     }
     return var_s1;
@@ -271,12 +271,12 @@ extern "C" int s2dBgStepSprites(S2dBg *arg0)
 
 extern "C" int s2dBgStepIdle(S2dBg *arg0)
 {
-    int v = arg0->m_unk40;
+    int v = arg0->m_idleState;
 
     if (v != 3) {
         if (v < 4) {
             if (v == 0) {
-                arg0->m_unk40 = 3;
+                arg0->m_idleState = 3;
             }
         }
     }

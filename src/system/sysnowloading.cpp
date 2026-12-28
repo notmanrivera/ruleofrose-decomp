@@ -1802,7 +1802,7 @@ extern "C" int vmLoad(unsigned int arg0, unsigned int arg1, unsigned int arg2, u
         unsigned short oid;
         SysNowLoadSpawnArgs *args = (SysNowLoadSpawnArgs *)arg5;
         unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
-        gamMakeEnemyGroup(man, oid, arg2, args->m_args[0], args->m_args[1], args->m_args[2], args->m_args[3], args->m_args[4], (float)args->m_unk1C, args->m_unk18, uid, (const float *)arg4, args->m_unk00);
+        gamMakeEnemyGroup(man, oid, arg2, args->m_args[0], args->m_args[1], args->m_args[2], args->m_args[3], args->m_args[4], (float)args->m_rotY, args->m_unk18, uid, (const float *)arg4, args->m_blockSlot);
         break;
     }
     case 9:
@@ -1896,8 +1896,8 @@ extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 struct ScrJumpArg {
     int m_area;                         // +0x00
     int m_act;                          // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_mapNo;                        // +0x08
+    int m_placement;                        // +0x0C
 };
 
 // Script command: change the area (theCmd picks how).
@@ -1917,8 +1917,8 @@ extern "C" int vmAreaTransition(unsigned int theCmd, int theArg, int theArg2)
             ScrJumpArg arg;
             arg.m_area = act[0];
             arg.m_act = act[1];
-            arg.m_unk08 = theArg;
-            arg.m_unk0C = 0xCCCCCCCC;
+            arg.m_mapNo = theArg;
+            arg.m_placement = 0xCCCCCCCC;
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
             frameFuncCtor(task, 0xB, &arg, 0);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
@@ -1937,8 +1937,8 @@ extern "C" int vmAreaTransition(unsigned int theCmd, int theArg, int theArg2)
             ScrJumpArg arg;
             arg.m_area = act[0];
             arg.m_act = act[1];
-            arg.m_unk08 = theArg;
-            arg.m_unk0C = theArg2;
+            arg.m_mapNo = theArg;
+            arg.m_placement = theArg2;
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
             frameFuncCtor(task, 0xB, &arg, 0);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
@@ -4383,11 +4383,11 @@ extern "C" void gamReloadSe(GamMan *);
 
 // The first fields of a GamSndMessage, all these requests set.
 struct GamSndArg {
-    int m_unk00;                        // +0x00
-    int m_unk04;                        // +0x04
-    float m_unk08;                      // +0x08
+    int m_volL;                        // +0x00
+    int m_volR;                        // +0x04
+    float m_pitch;                      // +0x08
     int m_unk0C;                        // +0x0C
-    int m_unk10;                        // +0x10
+    int m_reverb;                        // +0x10
     int m_unk14[3];                     // +0x14
 };
 
@@ -4474,18 +4474,18 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     }
     case 16: {
-        arg.m_unk00 = theArg2;
-        arg.m_unk04 = theArg3;
-        arg.m_unk08 = *(float *)theArg4;
-        arg.m_unk10 = theArg5;
+        arg.m_volL = theArg2;
+        arg.m_volR = theArg3;
+        arg.m_pitch = *(float *)theArg4;
+        arg.m_reverb = theArg5;
         gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 5, (GamSndMessage *)&arg);
         break;
     }
     case 17: {
-        arg.m_unk00 = theArg2;
-        arg.m_unk04 = theArg3;
-        arg.m_unk08 = *(float *)theArg4;
-        arg.m_unk10 = theArg5;
+        arg.m_volL = theArg2;
+        arg.m_volR = theArg3;
+        arg.m_pitch = *(float *)theArg4;
+        arg.m_reverb = theArg5;
         gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 0xB, (GamSndMessage *)&arg);
         break;
     }
@@ -4588,30 +4588,30 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     }
     case 56: {
-        arg.m_unk00 = theArg2;
-        arg.m_unk04 = theArg3;
+        arg.m_volL = theArg2;
+        arg.m_volR = theArg3;
         gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 2, (GamSndMessage *)&arg);
         break;
     }
     case 57: {
-        arg.m_unk08 = *(float *)&theArg2;
-        gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 3, reinterpret_cast<GamSndMessage *>(&arg.m_unk08));
+        arg.m_pitch = *(float *)&theArg2;
+        gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 3, reinterpret_cast<GamSndMessage *>(&arg.m_pitch));
         break;
     }
     case 58:
         gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 4, (GamSndMessage *)theArg2);
         break;
     case 59: {
-        arg.m_unk00 = theArg2;
-        arg.m_unk04 = theArg3;
-        arg.m_unk08 = *(float *)&theArg4;
+        arg.m_volL = theArg2;
+        arg.m_volR = theArg3;
+        arg.m_pitch = *(float *)&theArg4;
         gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 5, (GamSndMessage *)&arg);
         break;
     }
     case 60: {
-        arg.m_unk00 = theArg2;
-        arg.m_unk04 = theArg3;
-        arg.m_unk08 = *(float *)&theArg4;
+        arg.m_volL = theArg2;
+        arg.m_volR = theArg3;
+        arg.m_pitch = *(float *)&theArg4;
         gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 0xB, (GamSndMessage *)&arg);
         break;
     }

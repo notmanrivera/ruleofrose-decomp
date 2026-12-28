@@ -48,7 +48,7 @@ struct SctGroup {
     int m_id;                   // +0x00
     int m_neighbor[16];         // +0x04 (-1 terminated)
     int m_cellNum;              // +0x44
-    int m_unk48;                // +0x48
+    int m_soundId;                // +0x48
     float m_minX;               // +0x4C
     float m_minZ;               // +0x50
     float m_maxX;               // +0x54
@@ -153,7 +153,7 @@ struct WrdRoom {
     // picks one by kind (0: [0], 1 and 4: [1], 2: [2], 3: [3]), and the
     // menus show [2] as the room's name (mnuBase).
     const char *m_strings[4];   // +0x08
-    int m_unk18[2];             // +0x18: gamtrg copies both to GamMapObj; MnuPBook's map tests [0] for a floor
+    int m_floorPlace[2];             // +0x18: gamtrg copies both to GamMapObj; MnuPBook's map tests [0] for a floor
     float m_origin[3];          // +0x20
     int m_neighborNum;          // +0x2C
     int *m_neighbors;           // +0x30

@@ -9,23 +9,23 @@
 
 // A disc file read request.
 struct FileReadReq {
-    int m_unk00;                    // +0x00: -1 after construction; the open file
-    int m_unk04;                    // +0x04: step << 1, bit 0 = step done (fileReaderRun)
+    int m_fd;                    // +0x00: -1 after construction; the open file
+    int m_state;                    // +0x04: step << 1, bit 0 = step done (fileReaderRun)
     int m_unk08;                    // +0x08: 1 to read
     const char *m_name;             // +0x0C: the file
     int m_offset;                   // +0x10: where to read from
-    int m_unk14;                    // +0x14: seek mode 0/1/2 for m_offset, -1 = no seek
+    int m_seekMode;                    // +0x14: seek mode 0/1/2 for m_offset, -1 = no seek
     void *m_buf;                    // +0x18
     int m_size;                     // +0x1C: bytes, whole sectors
-    int m_unk20;                    // +0x20: nonzero = close the file at the end
+    int m_closeOnEnd;                    // +0x20: nonzero = close the file at the end
 
-    void init();                    // 0x001BE734: zero, m_unk00 = -1
+    void init();                    // 0x001BE734: zero, m_fd = -1
 };
 
 class FileReader {
 public:
     FileReadReq *m_req;             // +0x00
-    int m_unk04;                    // +0x04: the open file, >= 0 while open
+    int m_fd;                    // +0x04: the open file, >= 0 while open
 
     FileReader();                   // 0x001BE2CC
     ~FileReader();                  // 0x001BE2DC

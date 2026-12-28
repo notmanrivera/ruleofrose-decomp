@@ -25,7 +25,7 @@ extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0,
         int res = bwnTurnToAim(arg1);
         if (res > 0) {
             int type = arg1->m_data;
-            int unk0C = arg1->m_unk0C;
+            int unk0C = arg1->m_param;
             if (arg1->m_hurtLevel >= 3) {
                 type = 1;
             } else if (type == 4) {
@@ -110,7 +110,7 @@ extern "C" int term__18MagLifeBwnModePathR10MagLifeBwni(MagLifeBwnModePath *arg0
 
 extern "C" void init__18MagLifeBwnModeTurnR10MagLifeBwn(MagLifeBwnModeTurn *arg0, MagLifeBwn *arg1)
 {
-    arg1->changeMotionState(arg1->m_unk0C + 0x2B, -1);
+    arg1->changeMotionState(arg1->m_param + 0x2B, -1);
     bwnUpdateLimp(arg1);
 }
 
@@ -124,7 +124,7 @@ extern "C" void init__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, 
 
 extern "C" int live__17MagLifeBwnModeOneR10MagLifeBwn(MagLifeBwnModeOne *arg0, MagLifeBwn *arg1)
 {
-    if (arg1->m_unk0C == 0) {
+    if (arg1->m_param == 0) {
         return live__14MagLifeBwnModeR10MagLifeBwn(arg0, arg1);
     }
     if (arg1->m_modeDone == 0) {

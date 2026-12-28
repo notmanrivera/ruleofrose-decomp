@@ -56,11 +56,11 @@ public:
     unsigned char m_unk1250C[0x34]; // +0x1250C
     MagScene m_scene;               // +0x12540
     MagSystemPad m_pad_ref[2];      // +0x97A40
-    int m_unk97A60;                 // +0x97A60: the player's actor (-1: none)
+    int m_pcActorNo;                 // +0x97A60: the player's actor (-1: none)
     int m_unk97A64;                 // +0x97A64
-    int m_unk97A68;                 // +0x97A68: the last player's actor
-    int m_unk97A6C;                 // +0x97A6C: the sequence started
-    int m_unk97A70;                 // +0x97A70: a sequence can start
+    int m_lastPcActorNo;                 // +0x97A68: the last player's actor
+    int m_seqNo;                 // +0x97A6C: the sequence started
+    int m_canStartSeq;                 // +0x97A70: a sequence can start
 
     static MagSystem *m_current_system;
     static int m_v_count;           // vsyncs since the last frame

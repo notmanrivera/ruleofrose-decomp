@@ -12,7 +12,7 @@ class MagLifeFader : public MagLife {
 public:
     int m_time;                     // +0x30: frames since the fade started
     int m_count;                    // +0x34: its length in frames
-    int m_unk38;                    // +0x38: 0 or 0xFF when MagScene starts a colour fade
+    int m_color;                    // +0x38: 0 or 0xFF when MagScene starts a colour fade
     int m_unk3C;                    // +0x3C
 
     MagLifeFader();
@@ -28,7 +28,7 @@ public:
     float m_ratio0;                 // +0x44
     float m_ratio1;                 // +0x48
     float m_ratio2;                 // +0x4C
-    float m_unk50;                  // +0x50
+    float m_panX;                  // +0x50
     float m_unk54;                  // +0x54
 
     MagLifeFadeKeyHole();

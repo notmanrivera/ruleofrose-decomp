@@ -1037,11 +1037,11 @@ extern "C" void gamSndLoadBank(GamSndMan *arg0, char *arg1, int arg2) {
     req.init();
     req.m_unk08 = 1;
     req.m_name = path;
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     req.m_offset = 0;
     req.m_buf = buf;
     req.m_size = 0x80000;
-    req.m_unk20 = 1;
+    req.m_closeOnEnd = 1;
     reader.beginRead(&req, 0);
     gamSndOpenBank(arg0, bank, val, buf, arg2);
     arg0->m_bankIds[bank] = val;

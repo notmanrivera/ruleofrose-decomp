@@ -16,7 +16,7 @@
 
 // mw/i3d's pose of one node (0x30 bytes).
 struct tag_I3mPosture_s {
-    float m_unk00[12];
+    float m_elems[12];
 } __attribute__((aligned(16)));
 typedef struct tag_I3mPosture_s I3mPosture;
 
@@ -38,13 +38,13 @@ struct DogMotionEvents {
 
 struct DogMotionData {
     void *m_i3m_root;               // +0x00: the i3m motion
-    int *m_unk04;                   // +0x04: [0] is its link time
+    int *m_linkFrames;                   // +0x04: [0] is its link time
     DogMotionTag *m_aux_data;       // +0x08: DogActor::getMotionAuxData
     DogMotionEvents *m_tag_data;    // +0x0C: DogActor::getMotionTagData
-    int m_unk10;                    // +0x10: DogActor::playMotion flag 0x40 (low byte)
-    int m_unk14;                    // +0x14: -1 when empty
-    int m_unk18;                    // +0x18: -1 when empty
-    char *m_unk1C;                  // +0x1C: name, "<prefix>_<name>"
+    int m_linkBlend;                    // +0x10: DogActor::playMotion flag 0x40 (low byte)
+    int m_id;                    // +0x14: -1 when empty
+    int m_packId;                    // +0x18: -1 when empty
+    char *m_name;                  // +0x1C: name, "<prefix>_<name>"
 };
 
 class DogMotionBlend {
@@ -119,8 +119,8 @@ public:
 
 
 
-    int getUnk10(int n) const { ASSERT(m_motion); ASSERT(n>=0 && n<m_max_motion); return (unsigned char)m_motion[n].m_unk10; }
-    int *getLinkData(int n) const { ASSERT(m_motion); ASSERT(n>=0 && n<m_max_motion); return m_motion[n].m_unk04; }
+    int getUnk10(int n) const { ASSERT(m_motion); ASSERT(n>=0 && n<m_max_motion); return (unsigned char)m_motion[n].m_linkBlend; }
+    int *getLinkData(int n) const { ASSERT(m_motion); ASSERT(n>=0 && n<m_max_motion); return m_motion[n].m_linkFrames; }
 };
 
 #endif

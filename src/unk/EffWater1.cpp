@@ -15,12 +15,12 @@ extern "C" int addLight__8MagSceneii(int, int, int);
 int effRand();                        // unk/Eff0.cpp
 
 struct Steam2Param {
-    int unk00;
+    int m_kind;
     int unk04;
-    int unk08;
-    unsigned long long *unk0C;
+    int m_delay;
+    unsigned long long *m_parent;
     float pos[4];
-    float unk20;
+    float m_alpha;
     char pad24[0x5C];
 };
 
@@ -42,16 +42,16 @@ static inline DogLightPoint *effGetPoint(DogLightPool *pool, int n)
 }
 
 struct EffResEntry {
-    int unk00;                          // +0x00
-    signed char unk04;                  // +0x04
+    int m_active;                          // +0x00
+    signed char m_name;                  // +0x04
     char pad05[0x1F];                   // +0x05..+0x23
-    int unk24;                          // +0x24
-    void *unk28;                        // +0x28
-    int unk2C;                          // +0x2C
-    int unk30[8];                       // +0x30..+0x4F
-    int unk50;                          // +0x50
-    int unk54;                          // +0x54
-    int unk58;                          // +0x58
+    int m_keepMask;                          // +0x24
+    void *m_buf;                        // +0x28
+    int m_refCount;                          // +0x2C
+    int m_res[8];                       // +0x30..+0x4F
+    int m_binCount;                          // +0x50
+    int m_modelCount;                          // +0x54
+    int m_texCount;                          // +0x58
 };
 
 struct EffTexWrap {
@@ -100,32 +100,32 @@ extern "C" void effManFreeRes(EffMan *arg0, int arg1, int arg2)
     EffResEntry *temp_s0;
 
     temp_s0 = (EffResEntry *)&arg0->m_entries[arg1];
-    if (temp_s0->unk00 == 0) {
+    if (temp_s0->m_active == 0) {
         return;
     }
-    if (arg2 == 0 && (temp_s0->unk24 & 1)) {
+    if (arg2 == 0 && (temp_s0->m_keepMask & 1)) {
         return;
     }
-    var_s1 = temp_s0->unk30;
+    var_s1 = temp_s0->m_res;
     var_s2 = 0;
     temp_s3 = (int)&((MagScene *)arg0->m_scene)->m_tex_info;
-    temp_s0->unk50 = 0;
-    temp_s0->unk54 = 0;
-    if (temp_s0->unk58 > 0) {
+    temp_s0->m_binCount = 0;
+    temp_s0->m_modelCount = 0;
+    if (temp_s0->m_texCount > 0) {
         do {
             ((DogTexInfo *)temp_s3)->releaseTex(*var_s1++);
             var_s2++;
-        } while (var_s2 < temp_s0->unk58);
+        } while (var_s2 < temp_s0->m_texCount);
     }
-    temp_s0->unk58 = 0;
-    if (temp_s0->unk28 != 0) {
-        D_006E9800.free(temp_s0->unk28);
-        temp_s0->unk28 = 0;
+    temp_s0->m_texCount = 0;
+    if (temp_s0->m_buf != 0) {
+        D_006E9800.free(temp_s0->m_buf);
+        temp_s0->m_buf = 0;
     }
-    temp_s0->unk00 = 0;
-    temp_s0->unk04 = 0;
-    temp_s0->unk24 = 0;
-    temp_s0->unk2C = 0;
+    temp_s0->m_active = 0;
+    temp_s0->m_name = 0;
+    temp_s0->m_keepMask = 0;
+    temp_s0->m_refCount = 0;
 }
 
 extern "C" void effManFreeAllRes(EffMan *arg0, int arg1)
@@ -339,11 +339,11 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *arg0, EffReload1Arg *arg1
         return 1;
     }
     temp_s2 = &arg0->m_mat;
-    temp_a0 = ((EffResEntry *)arg1->m_parent)->unk30[0];
+    temp_a0 = ((EffResEntry *)arg1->m_parent)->m_res[0];
     texInfo = &D_00298E08->m_tex_info;
     arg0->m_model = temp_a0;
     res = (EffResEntry *)arg1->m_parent;
-    arg0->m_motion = res->unk30[res->unk50 + n - 1];
+    arg0->m_motion = res->m_res[res->m_binCount + n - 1];
     func_0021A5B0((tag_I3rRoot_s *)temp_a0, texInfo->m_tex_info, texInfo->m_num_tex);
     arg0->m_nodeMap = effMakeNodeTable((void *)arg0->m_model, (void *)arg0->m_motion);
     temp_v0 = func_0022B370((tag_I3rRoot_s *)arg0->m_model);
@@ -591,8 +591,8 @@ extern "C" int liveExec__9EffSteam2(EffSteam2 *arg0)
     Steam2Param param;
     float mat[16];
     if (arg0->m_wait == 0) {
-        param.unk00 = 0x2C;
-        param.unk08 = 0;
+        param.m_kind = 0x2C;
+        param.m_delay = 0;
         func_00237340((float (*)[4])mat);
         mat[12] = (arg0->m_scale * (float)effRand()) / 510.0f;
         func_00237830((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.2831853f) / 255.0f) - 3.14159265f);
@@ -605,7 +605,7 @@ extern "C" int liveExec__9EffSteam2(EffSteam2 *arg0)
         param.pos[2] = z;
         param.pos[1] = y;
         int rnd = effRand();
-        param.unk20 = arg0->m_alpha * (1.0 - (float)rnd / 510.0f);
+        param.m_alpha = arg0->m_alpha * (1.0 - (float)rnd / 510.0f);
         effSpawn((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
         arg0->m_wait = (effRand() * 0x1E) / 255 - 0x4C;
     } else {
@@ -958,11 +958,11 @@ extern "C" int init__9EffWater1P7Eff0Arg(EffWater1 *arg0, EffWater1Arg *arg1)
         req.m_name = path;
         req.m_size = packSize;
         req.m_unk08 = 1;
-        req.m_unk20 = 1;
-        req.m_unk14 = 0;
+        req.m_closeOnEnd = 1;
+        req.m_seekMode = 0;
         req.m_offset = 0;
         req.m_buf = packBuf;
-        req.m_unk04 = 0;
+        req.m_state = 0;
         reader.beginRead(&req, 0);
         pfh.setTop(packBuf);
         int fileSize = pfh.getFileSize(0);

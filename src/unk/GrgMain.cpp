@@ -33,7 +33,7 @@ extern "C" int grgWalkStand(GrgOutWalk *);
 struct GrgAreaInfo {
     int m_id;
     int m_unk04[5];
-    float m_unk18;
+    float m_posZ;
     int m_unk1C;
 };
 
@@ -45,7 +45,7 @@ struct GrgOutCatch : EmyOut {
 
 struct GrgOutBitten : EmyOut {
     int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
+    int m_holdTimer;                        // +0x3C
 
     void enter();
     int exec();
@@ -55,10 +55,10 @@ STATIC_ASSERT(sizeof(GrgOutBitten) == 0x40, GrgOutBitten_size);
 
 struct GrgOutDisappear : EmyOut {
     int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
+    int m_reappearTimer;                        // +0x3C
+    int m_reappearDelay;                        // +0x40
+    int m_areaId;                        // +0x44
+    int m_spawnIdx;                        // +0x48
 
     void enter();
     int exec();
@@ -72,10 +72,10 @@ struct GrgOutEvent : EmyOut {
 };
 
 struct GrgOutWalk : EmyOut {
-    signed char m_unk38;                // +0x38
-    signed char m_unk39;                // +0x39
-    short m_unk3A;                      // +0x3A
-    int m_unk3C;                        // +0x3C
+    signed char m_placeIdx;                // +0x38
+    signed char m_standLoops;                // +0x39
+    short m_areaIdx;                      // +0x3A
+    int m_doorOid;                        // +0x3C
 
     void enter();
     int exec();
@@ -149,10 +149,10 @@ extern "C" void grgMainInit(GrgMain *self)
     int val = -1;
     EmyOut *out;
 
-    self->m_unk234 = 1;
-    self->m_unk237 = 0;
-    self->m_unk235 = 0;
-    self->m_unk236 = 0;
+    self->m_isLost = 1;
+    self->m_doorCount = 0;
+    self->m_inArea = 0;
+    self->m_isNear = 0;
     achrSetValue((ACHRstat *)self->m_objStat, 8, &val);
     self->m_stateModes[0] = 1;
     self->m_stateModes[1] = 1;
@@ -172,13 +172,13 @@ extern "C" void grgMainInit(GrgMain *self)
     self->m_stateFlags[4] = 0;
     self->m_stateFlags[5] = 0;
     self->m_stateFlags[6] = 0;
-    self->m_unk240 = 0;
-    self->m_unk234 = 1;
-    self->m_unk235 = 0;
-    self->m_unk236 = 0;
-    self->m_unk237 = 0;
+    self->m_startReq = 0;
+    self->m_isLost = 1;
+    self->m_inArea = 0;
+    self->m_isNear = 0;
+    self->m_doorCount = 0;
     self->m_unk23C = 0;
-    self->m_unk238 = 1;
+    self->m_searchType = 1;
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
@@ -221,32 +221,32 @@ extern "C" void think__7GrgMain(GrgMain *self)
     if (self->m_thinkEnable == 0 || self->m_actionDone == 0 || self->m_nextState != -1) {
         return;
     }
-    if (self->m_condFlags[8] != 0 && self->m_unk240 != 0) {
-        self->m_unk240 = 0;
+    if (self->m_condFlags[8] != 0 && self->m_startReq != 0) {
+        self->m_startReq = 0;
         self->m_nextState = 8;
     }
     if (self->m_condFlags[7] != 0 && func_001544C8(self) != 0) {
         self->m_nextState = 7;
     }
     int r = grgCheckNear(self);
-    if (self->m_unk236 != 0) {
-        self->m_unk236 = r;
-        if (self->m_unk236 == 0 && self->m_condFlags[6] != 0) {
+    if (self->m_isNear != 0) {
+        self->m_isNear = r;
+        if (self->m_isNear == 0 && self->m_condFlags[6] != 0) {
             self->m_nextState = 6;
         }
     } else {
-        self->m_unk236 = r;
-        if (self->m_unk236 != 0 && self->m_condFlags[5] != 0) {
+        self->m_isNear = r;
+        if (self->m_isNear != 0 && self->m_condFlags[5] != 0) {
             self->m_nextState = 5;
         }
     }
     if (grgIsInArea(self) == 0) {
-        if (self->m_unk235 != 0 && self->m_condFlags[4] != 0) {
-            self->m_unk235 = 0;
+        if (self->m_inArea != 0 && self->m_condFlags[4] != 0) {
+            self->m_inArea = 0;
             self->m_nextState = 4;
         }
-    } else if (self->m_unk235 == 0) {
-        self->m_unk235 = 1;
+    } else if (self->m_inArea == 0) {
+        self->m_inArea = 1;
     }
     if (self->m_condFlags[1] != 0 && grgCheckLost(self) != 0) {
         self->m_nextState = 1;
@@ -269,7 +269,7 @@ void GrgMain::updateState()
     if (next != -1) {
         self->m_flags30 = 0;
         res = brainTake(self->m_brain, next);
-        self->m_unk236 = 0;
+        self->m_isNear = 0;
         if (res != 0) {
             self->m_curState = res;
             self->m_stateChanged = 1;
@@ -377,19 +377,19 @@ extern "C" int grgCheckLost(GrgMain *self)
     int a;
     int b;
 
-    if (self->m_unk234 != 0) {
+    if (self->m_isLost != 0) {
         return 0;
     }
     gamQuery(&D_007812C0, 5, &a);
     if (a == 0x81) {
-        self->m_unk234 = 1;
+        self->m_isLost = 1;
         return 1;
     }
-    if (self->m_unk237 >= 0x10) {
+    if (self->m_doorCount >= 0x10) {
         achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
         if (b != a) {
             if (getPcState__9MagSystem(&D_006E9840) != 10) {
-                self->m_unk234 = 1;
+                self->m_isLost = 1;
                 return 1;
             }
         }
@@ -404,24 +404,24 @@ extern "C" int grgCheckFound(GrgMain *self)
     float dist;
     unsigned int obj;
 
-    if (self->m_unk234 == 0) {
+    if (self->m_isLost == 0) {
         return 0;
     }
-    if (self->m_unk238 == 2 || self->m_unk238 == 3) {
+    if (self->m_searchType == 2 || self->m_searchType == 3) {
         return 0;
     }
     gamQuery(&D_007812C0, 5, &a);
     achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
     if (a == b) {
-        if (self->m_unk238 == 1) {
+        if (self->m_searchType == 1) {
             achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
             obj = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
             if (emyIsNearAhead(dist, 3.1415926218032837f, 1, obj, (ACHRstat *)self->m_objStat) != 0) {
-                self->m_unk234 = 0;
+                self->m_isLost = 0;
                 return 1;
             }
         } else {
-            self->m_unk234 = 0;
+            self->m_isLost = 0;
             return 1;
         }
     }
@@ -461,7 +461,7 @@ extern "C" void grgStart(GrgMain *self)
     stat0->m_flg &= 0xEFFFFFFF;
     stat1 = (ACHRstat *)self->m_objStat;
     stat1->m_flg &= ~0x80;
-    self->m_unk240 = 1;
+    self->m_startReq = 1;
 }
 
 void GrgOutCatch::enter()
@@ -545,7 +545,7 @@ void GrgOutBitten::enter()
     D_007B205C->m_unk14C = 1;
     rnd = utlRandRange(0x3C, 0xB4);
     self->m_unk38 = 1;
-    self->m_unk3C = rnd;
+    self->m_holdTimer = rnd;
     emyPlayMotion(self, 0x13, 0x100);
     self->m_step = 0;
 }
@@ -557,7 +557,7 @@ int GrgOutBitten::exec()
 
     switch (self->m_step) {
         case 0:
-            if (--self->m_unk3C != 0) {
+            if (--self->m_holdTimer != 0) {
                 return -1;
             }
             emyPlayMotion(self, self->m_unk38 == 0 ? 0x16 : 0x14, 0);
@@ -589,12 +589,12 @@ void GrgOutDisappear::enter()
 
     D_007B205C->m_unk14C = 1;
     gamSetHidden(&D_007812C0, self->m_id, 1);
-    self->m_unk3C = 0;
-    gamQuery(&D_007812C0, 5, &self->m_unk44);
-    self->m_unk48 = 0;
+    self->m_reappearTimer = 0;
+    gamQuery(&D_007812C0, 5, &self->m_areaId);
+    self->m_spawnIdx = 0;
     res = grgPickDelay(self);
     self->m_step = 0;
-    self->m_unk40 = res;
+    self->m_reappearDelay = res;
 }
 
 int GrgOutDisappear::exec()
@@ -607,19 +607,19 @@ int GrgOutDisappear::exec()
     int step = self->m_step;
     switch (step) {
     case 0:
-        self->m_unk3C++;
+        self->m_reappearTimer++;
         gamQuery(&D_007812C0, 5, area);
-        if (self->m_unk48 != step || area[0] != self->m_unk44) {
-            self->m_unk48 = 0;
-            self->m_unk40 = grgPickDelay(self);
+        if (self->m_spawnIdx != step || area[0] != self->m_areaId) {
+            self->m_spawnIdx = 0;
+            self->m_reappearDelay = grgPickDelay(self);
         }
-        if (self->m_unk3C > self->m_unk40) {
+        if (self->m_reappearTimer > self->m_reappearDelay) {
             int a = grgAreaIndex(self);
             int idx;
             pos[3] = 0.0f;
-            pos[0] = D_002EFC98[a][(self->m_unk48)][0];
-            pos[1] = D_002EFC98[a][(self->m_unk48)][1];
-            pos[2] = D_002EFC98[a][(self->m_unk48)][2];
+            pos[0] = D_002EFC98[a][(self->m_spawnIdx)][0];
+            pos[1] = D_002EFC98[a][(self->m_spawnIdx)][1];
+            pos[2] = D_002EFC98[a][(self->m_spawnIdx)][2];
             achrSetValue((ACHRstat *)self->m_objStat, 5, pos);
             rot[0] = rot[2] = rot[3] = 0.0f;
             rot[1] = D_002EFC98[a][0][3];
@@ -630,7 +630,7 @@ int GrgOutDisappear::exec()
         break;
     case 1:
         if (GrgAnimDone(&D_007812C0, self)) {
-            ((GrgMain *)self->m_owner)->m_unk237++;
+            ((GrgMain *)self->m_owner)->m_doorCount++;
             return 9;
         }
         break;
@@ -652,7 +652,7 @@ extern "C" int grgAreaIndex(GrgOutDisappear *self)
         case 0x87:
             return 4;
         case 0x89:
-            if (info.m_unk18 < 255.0f) {
+            if (info.m_posZ < 255.0f) {
                 return 5;
             }
             return 6;
@@ -676,7 +676,7 @@ extern "C" int grgPickDelay(GrgOutDisappear *self)
     float target[4];
     float pos[4];
     int area = grgAreaIndex(self);
-    int idx = self->m_unk48;
+    int idx = self->m_spawnIdx;
     target[3] = 0.0f;
     target[0] = D_002EFC98[area][idx][0];
     target[1] = D_002EFC98[area][idx][1];
@@ -714,8 +714,8 @@ void GrgOutWalk::enter()
 
     D_007B205C->m_unk14C = 1;
     val = grgWalkAreaIndex(self);
-    self->m_unk38 = 0;
-    self->m_unk3A = val;
+    self->m_placeIdx = 0;
+    self->m_areaIdx = val;
     grgWalkToPlace(self);
     self->m_step = 0;
 }
@@ -743,7 +743,7 @@ int GrgOutWalk::exec()
         break;
     case 1:
         if (GrgMoveDone(self) != 0) {
-            fchrGetPos(D_007812C0.getObjStat(self->m_unk3C), target);
+            fchrGetPos(D_007812C0.getObjStat(self->m_doorOid), target);
             objGetPos((ObjStat *)self->m_objStat, pos);
             float yaw = atan2f(target[0] - pos[0], target[2] - pos[2]);
             rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
@@ -755,7 +755,7 @@ int GrgOutWalk::exec()
         break;
     case 2:
         if (GrgMoveDone(self) != 0) {
-            targetRot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_unk3C))->getCurRotY();
+            targetRot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_doorOid))->getCurRotY();
             rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(targetRot[1] - rot[1]);
             int anim;
@@ -765,8 +765,8 @@ int GrgOutWalk::exec()
                 anim = 0x23;
             }
             emyPlayMotion(self, anim, 0);
-            int chrNo = gamGetChrID(&D_007812C0, self->m_unk3C);
-            scenePlayMotion(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_unk3C, 0.016666694f);
+            int chrNo = gamGetChrID(&D_007812C0, self->m_doorOid);
+            scenePlayMotion(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_doorOid, 0.016666694f);
             self->m_step = 3;
         }
         break;
@@ -779,7 +779,7 @@ int GrgOutWalk::exec()
         break;
     case 4:
         if (GrgAnimDone(&D_007812C0, self)) {
-            if (--self->m_unk39 != 0) {
+            if (--self->m_standLoops != 0) {
                 emyPlayMotion(self, utlRandRange(0x2A, 0x2B), 0);
             } else {
                 emyPlayMotion(self, 0x29, 0);
@@ -800,8 +800,8 @@ int GrgOutWalk::exec()
 
 extern "C" int grgWalkPickNext(GrgOutWalk *self)
 {
-    int r = utlRandRange(0, D_002F0410[(unsigned short)self->m_unk3A][2]);
-    unsigned short idx = (unsigned short)self->m_unk3A;
+    int r = utlRandRange(0, D_002F0410[(unsigned short)self->m_areaIdx][2]);
+    unsigned short idx = (unsigned short)self->m_areaIdx;
     if (r < D_002F0410[idx][0]) {
         if (grgWalkToPlace(self) != 0) {
             return 0;
@@ -857,14 +857,14 @@ extern "C" int grgWalkToPlace(GrgOutWalk *self)
     float target[4];
     float pos[4];
     int r = utlRandRange(0, 2);
-    if ((signed char)r >= self->m_unk38) {
+    if ((signed char)r >= self->m_placeIdx) {
         r++;
     }
-    self->m_unk38 = r;
-    target[0] = D_002F01D0[(unsigned short)self->m_unk3A][r][0];
-    target[1] = D_002F01D0[(unsigned short)self->m_unk3A][r][1];
-    target[2] = D_002F01D0[(unsigned short)self->m_unk3A][r][2];
-    target[3] = D_002F01D0[(unsigned short)self->m_unk3A][r][3];
+    self->m_placeIdx = r;
+    target[0] = D_002F01D0[(unsigned short)self->m_areaIdx][r][0];
+    target[1] = D_002F01D0[(unsigned short)self->m_areaIdx][r][1];
+    target[2] = D_002F01D0[(unsigned short)self->m_areaIdx][r][2];
+    target[3] = D_002F01D0[(unsigned short)self->m_areaIdx][r][3];
     objGetPos((ObjStat *)self->m_objStat, pos);
     if (emyHasPath(target, pos) == 0) {
         return 0;
@@ -903,7 +903,7 @@ extern "C" int grgWalkToDoor(GrgOutWalk *self)
     gamListFchrNear(&D_007812C0, &pos, &list, 9, 0, 0, 1000.0f);
     it = list.begin();
     end = list.end();
-    limit = D_002F08B0[(unsigned short)self->m_unk3A][utlRandRange(0, 0x40)];
+    limit = D_002F08B0[(unsigned short)self->m_areaIdx][utlRandRange(0, 0x40)];
     count = 0;
     for (; it != end; it++) {
         if ((*it)->m_oid == 0) {
@@ -914,14 +914,14 @@ extern "C" int grgWalkToDoor(GrgOutWalk *self)
         }
         count++;
     }
-    self->m_unk3C = (*it)->m_oid;
-    if (self->m_unk3C == 0) {
+    self->m_doorOid = (*it)->m_oid;
+    if (self->m_doorOid == 0) {
         return 0;
     }
-    target[0] = D_002F0430[(unsigned short)self->m_unk3A][limit][0];
-    target[1] = D_002F0430[(unsigned short)self->m_unk3A][limit][1];
-    target[2] = D_002F0430[(unsigned short)self->m_unk3A][limit][2];
-    target[3] = D_002F0430[(unsigned short)self->m_unk3A][limit][3];
+    target[0] = D_002F0430[(unsigned short)self->m_areaIdx][limit][0];
+    target[1] = D_002F0430[(unsigned short)self->m_areaIdx][limit][1];
+    target[2] = D_002F0430[(unsigned short)self->m_areaIdx][limit][2];
+    target[3] = D_002F0430[(unsigned short)self->m_areaIdx][limit][3];
 
     ACHRstat *obj = (ACHRstat *)self->m_objStat;
     int *taskId = &obj->m_moveTaskID;
@@ -946,7 +946,7 @@ extern "C" int grgWalkToDoor(GrgOutWalk *self)
 
 extern "C" int grgWalkStand(GrgOutWalk *self)
 {
-    self->m_unk39 = utlRandRange(2, 6);
+    self->m_standLoops = utlRandRange(2, 6);
     emyPlayMotion(self, 0x28, 0);
     return 4U;
 }

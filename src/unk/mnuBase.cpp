@@ -444,9 +444,9 @@ extern "C" void openRpk__7mnuBase(MnuBase *arg0)
     arg0->m_fileReq.m_name = arg0->m_rpkPath;
     arg0->m_fileReq.m_size = 0x1000;
     arg0->m_fileReq.m_buf = arg0->m_readBuf;
-    arg0->m_fileReq.m_unk14 = 0;
+    arg0->m_fileReq.m_seekMode = 0;
     arg0->m_fileReq.m_offset = 0;
-    arg0->m_fileReq.m_unk20 = 0;
+    arg0->m_fileReq.m_closeOnEnd = 0;
     arg0->m_fileReader.beginRead(temp_s1, 0);
     arg0->m_fileReq.m_buf = 0;
 }
@@ -454,11 +454,11 @@ extern "C" void openRpk__7mnuBase(MnuBase *arg0)
 extern "C" void closeRpk__7mnuBase(MnuBase *arg0)
 {
     if (arg0->m_readBuf != 0) {
-        arg0->m_fileReq.m_unk14 = 0;
+        arg0->m_fileReq.m_seekMode = 0;
         arg0->m_fileReq.m_offset = 0;
         arg0->m_fileReq.m_size = 0;
         arg0->m_fileReq.m_buf = 0;
-        arg0->m_fileReq.m_unk20 = 1;
+        arg0->m_fileReq.m_closeOnEnd = 1;
         arg0->m_fileReader.beginRead(&arg0->m_fileReq, 0);
         mnuHeapFree(static_cast<char *>(arg0->m_readBuf));
         arg0->m_readBuf = 0;
@@ -554,7 +554,7 @@ extern "C" void mnuBaseStepLoading(MnuBase *arg0)
         int idx = pfh.getIndex(slot->m_name);
         slot->m_size = pfh.getFileSize(idx);
         slot->m_buf = (int)mnuHeapAlloc(slot->m_size);
-        arg0->m_fileReq.m_unk14 = 0;
+        arg0->m_fileReq.m_seekMode = 0;
         arg0->m_fileReq.m_offset = pfh.getFileOffset(idx);
         arg0->m_fileReq.m_size = slot->m_size;
         arg0->m_fileReq.m_buf = (void *)slot->m_buf;
@@ -646,7 +646,7 @@ extern "C" int mnuBaseReadFile(MnuBase *arg0, int arg1, int *arg2)
     int idx = pfh.getIndex((const char *)arg1);
     int size = pfh.getFileSize(idx);
     int result = (int)mnuHeapAlloc(size);
-    arg0->m_fileReq.m_unk14 = 0;
+    arg0->m_fileReq.m_seekMode = 0;
     arg0->m_fileReq.m_offset = pfh.getFileOffset(idx);
     arg0->m_fileReq.m_size = size;
     arg0->m_fileReq.m_buf = (void *)result;

@@ -155,7 +155,7 @@ extern "C" void emyOutPickNearer(EmyOut *theOut, int arg1)
     emyPickTarget(theOut, arg1);
 }
 
-struct MvSpeed { float m_walk; float m_unk4; float m_stop; int m_unkC; };
+struct MvSpeed { float m_walk; float m_nearSpeed; float m_stop; int m_unkC; };
 struct MvUnk { float m_unk0; float m_unk4; };
 struct MvSnd { int m_a[4]; float m_f; };
 extern const int D_002F1D50[];
@@ -167,31 +167,31 @@ extern "C" void emyOutMoveTo(EmyOut *theOut, int theTarget, float theMargin)
     unsigned int item;
     TskEnemyMoveParam param;
     int kind = ((EmyMainVCall *)theOut->m_owner)->getType();
-    param.m_unk24 = 0;
+    param.m_useAltMtn = 0;
     if (kind == 2) {
         achrGetValue((ACHRstat *)theOut->m_objStat, 0x67, &item);
         if (item != 0 && gamGetUid_int(&D_007812C0, item) == 0xA2E) {
-            param.m_unk24 = 1;
+            param.m_useAltMtn = 1;
         }
     }
     param.m_oid = theOut->m_id;
     param.m_donePtr = &theOut->m_moveResult;
-    param.m_unk08 = D_002F1D50[kind];
+    param.m_moveKind = D_002F1D50[kind];
     param.m_speedScale = theOut->m_owner->m_motSpeed;
     param.m_walkSpeed = D_002F1C90[kind].m_walk;
-    param.m_unk14 = D_002F1C90[kind].m_unk4;
-    param.m_unk18 = D_002F1D80[kind][0];
-    param.m_unk1C = D_002F1D80[kind][1];
+    param.m_nearSpeed = D_002F1C90[kind].m_nearSpeed;
+    param.m_sideDist = D_002F1D80[kind][0];
+    param.m_sideAngle = D_002F1D80[kind][1];
     param.m_moveMode = theOut->m_owner->m_variant;
     param.m_targetOid = theTarget;
     param.m_stopAngle = D_002F1C90[kind].m_stop;
     param.m_stopMargin = theMargin;
     MvSnd *snd = (MvSnd *)emyGetMoveParam(theOut->m_owner);
-    param.m_unk44 = snd->m_a[0];
-    param.m_unk48 = snd->m_a[1];
-    param.m_unk4C = snd->m_a[2];
-    param.m_unk50 = snd->m_a[3];
-    param.m_unk58 = snd->m_f;
+    param.m_pausePeriod = snd->m_a[0];
+    param.m_repathPeriod = snd->m_a[1];
+    param.m_actPeriod = snd->m_a[2];
+    param.m_actMtn = snd->m_a[3];
+    param.m_nearDist = snd->m_f;
     param.m_sndType = kind;
     achrEndTasks((ACHRstat *)theOut->m_objStat);
     enemyMoveInit(theOut->m_owner->m_moveTask, &param);
@@ -203,26 +203,26 @@ extern "C" void emyOutMoveToPos(EmyOut *theOut, float *thePos, float theMargin)
     int kind = ((EmyMainVCall *)theOut->m_owner)->getType();
     param.m_oid = theOut->m_id;
     param.m_donePtr = &theOut->m_moveResult;
-    param.m_unk08 = D_002F1D50[kind];
+    param.m_moveKind = D_002F1D50[kind];
     param.m_speedScale = theOut->m_owner->m_motSpeed;
     param.m_walkSpeed = D_002F1C90[kind].m_walk;
-    param.m_unk14 = 0.0f;
-    param.m_unk18 = D_002F1D80[kind][0];
-    param.m_unk1C = D_002F1D80[kind][1];
+    param.m_nearSpeed = 0.0f;
+    param.m_sideDist = D_002F1D80[kind][0];
+    param.m_sideAngle = D_002F1D80[kind][1];
     param.m_moveMode = theOut->m_owner->m_variant;
-    param.m_unk24 = 0;
+    param.m_useAltMtn = 0;
     param.m_targetOid = 0;
-    param.m_unk2C = thePos[0];
-    param.m_unk30 = thePos[1];
-    param.m_unk34 = thePos[2];
+    param.m_destX = thePos[0];
+    param.m_destY = thePos[1];
+    param.m_destZ = thePos[2];
     param.m_stopAngle = D_002F1C90[kind].m_stop;
     param.m_stopMargin = theMargin;
     MvSnd *snd = (MvSnd *)emyGetMoveParam(theOut->m_owner);
-    param.m_unk44 = snd->m_a[0];
-    param.m_unk48 = snd->m_a[1];
-    param.m_unk4C = snd->m_a[2];
-    param.m_unk50 = snd->m_a[3];
-    param.m_unk58 = snd->m_f;
+    param.m_pausePeriod = snd->m_a[0];
+    param.m_repathPeriod = snd->m_a[1];
+    param.m_actPeriod = snd->m_a[2];
+    param.m_actMtn = snd->m_a[3];
+    param.m_nearDist = snd->m_f;
     param.m_sndType = kind;
     achrEndTasks((ACHRstat *)theOut->m_objStat);
     enemyMoveInit(theOut->m_owner->m_moveTask, &param);

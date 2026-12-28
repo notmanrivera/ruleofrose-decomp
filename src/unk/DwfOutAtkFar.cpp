@@ -28,7 +28,7 @@ extern const unsigned short D_002F1068[];
 struct DwfAtkFarParam {
     int m_target;                       // +0x00
     int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
+    int m_kind;                        // +0x08
     float m_angle;                      // +0x0C
     float m_dist;                       // +0x10
     unsigned char m_pad14[0x1C];        // +0x14..+0x2F
@@ -92,14 +92,14 @@ int DwfOutAtkFar::exec()
             if (emyIsNearAhead(dist, angle, mode, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 dwfAtkFarThrow(self, &ret);
             } else if (DwfAnimDone(&D_007812C0, self)) {
-                if (self->m_unk3C >= 3 || utlRandRange(0, 0x63) >= 0x28) {
+                if (self->m_stepCount >= 3 || utlRandRange(0, 0x63) >= 0x28) {
                     self->m_step = 0;
                     emyOutPickNearer(self, 0x64);
                     emyOutMoveTo(self, self->m_targetOid, 150.0f);
-                    self->m_unk3C = 0;
+                    self->m_stepCount = 0;
                 } else {
                     emyOutWalkByLegs((EmyOut *)((EmyOutView *)self));
-                    self->m_unk3C++;
+                    self->m_stepCount++;
                 }
             }
         }
@@ -125,7 +125,7 @@ extern "C" void dwfAtkFarThrow(DwfOutAtkFar *self, int *outState)
         DwfAtkFarParam arg;
         self->m_step = 1;
         arg.m_angle = 1.5707963109016418f;
-        arg.m_unk08 = 0x15;
+        arg.m_kind = 0x15;
         arg.m_dist = 20.0f;
         arg.m_target = self->m_targetOid;
         self->m_owner->setThinkEnable(0);
@@ -141,25 +141,25 @@ void DwfOutStared::enter()
     DwfOutStared *self = this;
     switch ((unsigned int)((EmyMainVCall *)self->m_owner)->getType()) {
     case 0:
-        self->m_unk3C = 0;
-        self->m_unk40 = 0x56;
+        self->m_dwfType = 0;
+        self->m_stareMotion = 0x56;
         break;
     case 1:
-        self->m_unk3C = 1;
-        self->m_unk40 = 0x4F;
+        self->m_dwfType = 1;
+        self->m_stareMotion = 0x4F;
         break;
     case 2:
-        self->m_unk3C = 2;
-        self->m_unk40 = 0x53;
+        self->m_dwfType = 2;
+        self->m_stareMotion = 0x53;
         break;
     }
     emyOutTurnTo(self, 1, 0.39269907027482986f);
     self->m_step = 0;
-    self->m_unk38 = 0;
-    self->m_unk44 = 0;
+    self->m_waitTimer = 0;
+    self->m_barkStopped = 0;
     int idx = utlRandRange(0, 2);
     self->m_voiceWait = 0;
-    self->m_unk3A = D_002F1068[idx];
+    self->m_waitLimit = D_002F1068[idx];
 }
 
 extern const int D_002F1070[];
@@ -179,7 +179,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
                 motion = 0x26;
                 goto play;
             }
-            if (self->m_unk3C == 2) {
+            if (self->m_dwfType == 2) {
                 int id;
                 achrGetValue((ACHRstat *)achr, 0x67, &id);
                 if (stIsA2E(id)) {
@@ -190,7 +190,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
             if (utlRandRange(0, 0x63) < 0x1E) {
                 motion = 0x25;
             } else {
-                motion = self->m_unk40;
+                motion = self->m_stareMotion;
             }
         play:
             emyOutPlayByKind(self, motion, 0x100);
@@ -200,20 +200,20 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
     case 1:
         emyTickVoice(self, 8, 0x18, 9);
         if (bwnIsBarking() == 0) {
-            if (self->m_unk44 == 0) {
-                self->m_unk44 = 1;
-                self->m_unk38 = 0;
+            if (self->m_barkStopped == 0) {
+                self->m_barkStopped = 1;
+                self->m_waitTimer = 0;
             }
-            self->m_unk38++;
-            if ((unsigned short)self->m_unk38 > (unsigned int)self->m_unk3A / 10U) {
+            self->m_waitTimer++;
+            if ((unsigned short)self->m_waitTimer > (unsigned int)self->m_waitLimit / 10U) {
                 self->stopVoice();
-                ret = D_002F1070[self->m_unk3C];
+                ret = D_002F1070[self->m_dwfType];
             }
         } else {
-            self->m_unk38++;
-            if ((unsigned short)self->m_unk38 > (unsigned int)self->m_unk3A) {
+            self->m_waitTimer++;
+            if ((unsigned short)self->m_waitTimer > (unsigned int)self->m_waitLimit) {
                 self->stopVoice();
-                ret = D_002F1070[self->m_unk3C];
+                ret = D_002F1070[self->m_dwfType];
             }
         }
         break;
@@ -233,7 +233,7 @@ void DwfOutWin::enter()
     if (D_007B205C->m_dwfHold != 0) {
         emyOutPlayByKind(self, 0x44, 0);
         emyOutPickNearer(self, 0x64);
-        self->m_unk38 = 0;
+        self->m_soundTimer = 0;
         return;
     }
     if ((unsigned int)self->m_targetKind >= 2U) {
@@ -301,11 +301,11 @@ extern "C" void dwfWinThrow(DwfOutWin *self)
             emyOutPlayByKind(self, 8, 0);
             self->m_step = 1;
         } else if (!DwfAnimDone(&D_007812C0, self)) {
-            if (++self->m_unk38 == 0x11) {
+            if (++self->m_soundTimer == 0x11) {
                 emyOutPlaySound(self, 2);
             }
         } else {
-            self->m_unk38 = 0;
+            self->m_soundTimer = 0;
             emyOutPlayByKind(self, 0x44, 0);
             objSetPos((ObjStat *)self->m_objStat, D_002F1090);
         }
@@ -316,7 +316,7 @@ extern "C" void dwfWinThrow(DwfOutWin *self)
         if (DwfAnimDone(&D_007812C0, self)) {
             DwfAtkFarParam arg;
             arg.m_target = self->m_targetOid;
-            arg.m_unk08 = 0x15;
+            arg.m_kind = 0x15;
             arg.m_angle = 1.5707963109016418f;
             arg.m_dist = 20.0f;
             TskAttack::create(self->m_id, &arg);

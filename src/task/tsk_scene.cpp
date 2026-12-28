@@ -352,9 +352,9 @@ extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
         req.m_name = path;
         req.m_size = 0x20000;
         req.m_buf = self->m_camBuf;
-        req.m_unk14 = 0;
+        req.m_seekMode = 0;
         req.m_offset = 0;
-        req.m_unk20 = 1;
+        req.m_closeOnEnd = 1;
         reader.beginRead(&req, 0);
         SceneEffParam param;
         param.m_animPtr = self->m_camBuf;
@@ -383,11 +383,11 @@ extern "C" void scenePlayLoadFocus(ScenePlay *self, const char *arg1)
         req.init();
         req.m_unk08 = 1;
         req.m_name = path;
-        req.m_unk14 = 0;
+        req.m_seekMode = 0;
         req.m_offset = 0;
         req.m_buf = self->m_focusBuf;
         req.m_size = size;
-        req.m_unk20 = 1;
+        req.m_closeOnEnd = 1;
         reader.beginRead(&req, 0);
         sceneStartFocusScript(&MagSystem::m_current_system->m_scene, self->m_focusBuf, size);
     }

@@ -871,7 +871,7 @@ extern "C" int emyManSetHfmHold(EmyManager *self, int id, int val)
     (void)id;
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        ((HfmMain *)p)->m_unk238 = val;
+        ((HfmMain *)p)->m_isHolding = val;
         return 1;
     }
     return 0;
@@ -1025,7 +1025,7 @@ extern "C" int emyManGetHfmHold(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        return ((HfmMain *)p)->m_unk238;
+        return ((HfmMain *)p)->m_isHolding;
     }
     return 0;
 }
@@ -1055,7 +1055,7 @@ extern "C" int func_00163F9C(EmyManager *self, int id)
     if (r != 6) {
         return 0;
     }
-    return ((HfmMain *)p)->m_unk23C;
+    return ((HfmMain *)p)->m_rideSide;
 }
 
 extern "C" int func_00163FF4(EmyManager *self, int id)

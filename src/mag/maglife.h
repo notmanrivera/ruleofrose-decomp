@@ -44,7 +44,7 @@ public:
     int m_no;                       // +0x00: current mode; MagLifeControlChara::vfunc09 sets it and saves the old one only if nonzero
     int m_frame;                    // +0x04: frames in the current mode (-1 on a mode change, ++ in live)
     int m_data;                     // +0x08: argument set with the mode (vfunc09 second argument)
-    int m_unk0C;                    // +0x0C: saved with m_data into m_last3; role unclear
+    int m_param;                    // +0x0C: saved with m_data into m_last3; role unclear
     int m_mask;                     // +0x10: live() runs when m_mask & MagLifeManager's mask
     // +0x14: vtable
 
@@ -53,7 +53,7 @@ public:
 #ifdef TARGET_PS2
         *(u_long128 *)&m_no = 0;
 #else
-        m_no = m_frame = m_data = m_unk0C = 0;
+        m_no = m_frame = m_data = m_param = 0;
 #endif
         m_frame = -1;
         m_no = 0;
@@ -93,7 +93,7 @@ public:
 struct MagLifeMotionState {
     int m_state_id;                 // +0x00
     const char *m_motion;           // +0x04
-    short m_unk08;                  // +0x08
+    short m_blendFrames;                  // +0x08
     short m_count;                  // +0x0A
     short m_speed;                  // +0x0C
     short m_unk0E;                  // +0x0E
@@ -116,7 +116,7 @@ public:
     int m_mode;                     // +0x48
     int m_unk4C;                    // +0x4C
     int m_unk50;                    // +0x50: setActor's second argument
-    int m_unk54;                    // +0x54: setActor's third argument
+    int m_ctrlMode;                    // +0x54: setActor's third argument
     DogActor *m_actor;              // +0x58
     MagLifeMotionState *m_tbl_motion_state; // +0x5C
     int m_sctPos[4];                // +0x60
@@ -133,7 +133,7 @@ public:
     {
         m_actor = theActor;
         m_unk50 = theA;
-        m_unk54 = theB;
+        m_ctrlMode = theB;
     }
     virtual DogActor *getActor() { return m_actor; }
     virtual void reset4MapJump()

@@ -186,8 +186,8 @@ MagSystem::MagSystem()
     m_packet = 0;
     utlRandReset();
     memset(&m_info, 0, sizeof(m_info));
-    m_unk97A6C = 0;
-    m_unk97A70 = 1;
+    m_seqNo = 0;
+    m_canStartSeq = 1;
 }
 
 // 0x00117808
@@ -199,12 +199,12 @@ MagSystem::~MagSystem()
 // 0x001178B8: starts sequence theNo once.
 int MagSystem::startSequence(int theNo)
 {
-    if (!m_unk97A70) {
+    if (!m_canStartSeq) {
         return 0;
     }
     seqInitDir(theNo, 1);
-    m_unk97A6C = theNo;
-    m_unk97A70 = 0;
+    m_seqNo = theNo;
+    m_canStartSeq = 0;
     return 1;
 }
 
@@ -737,13 +737,13 @@ void MagSystem::setPlayer(int theNo, int theType)
     if (theNo >= 0) {
         m_pad[0].clearLast();
         m_pad[1].clearLast();
-        m_unk97A60 = theNo;
-        m_unk97A68 = theNo;
+        m_pcActorNo = theNo;
+        m_lastPcActorNo = theNo;
     } else {
-        if (m_unk97A60 >= 0) {
-            m_unk97A68 = m_unk97A60;
+        if (m_pcActorNo >= 0) {
+            m_lastPcActorNo = m_pcActorNo;
         }
-        m_unk97A60 = theNo;
+        m_pcActorNo = theNo;
         if (m_vibrate) {
             m_vibrate_time = 0;
             getPad(0)->vibrate(0, 0);
@@ -1632,7 +1632,7 @@ int MagSystem::getPcState()
         r = 3;
         break;
     case 9:
-        r = pc->m_unk0C == 1 ? 3 : 11;
+        r = pc->m_param == 1 ? 3 : 11;
         break;
     case 22:
     case 23:
@@ -1721,7 +1721,7 @@ void MagSystem::addChara(int theA, int theB, int theChapter)
 // 0x00119234
 void MagSystem::setActorPos(int theNo, float x, float y, float z)
 {
-    if (theNo == m_unk97A68) {
+    if (theNo == m_lastPcActorNo) {
         mimuPrint3(x, y, z);
     }
     DogActor *p = &m_scene.m_actor[theNo];

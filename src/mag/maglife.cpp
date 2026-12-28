@@ -452,7 +452,7 @@ void MagLifeControlChara::changeMotionState(int theState, int theArg)
 
     int next;
     if (theArg < 0) {
-        next = m_tbl_motion_state[theState].m_unk08;
+        next = m_tbl_motion_state[theState].m_blendFrames;
 
 
 
@@ -608,7 +608,7 @@ void MagLifeControlChara::playFootstep(int *theSounds)
             q = (SctGroup *)((char *)sct->m_groups + off);
         }
         if (q)
-            sndid = q->m_unk48;
+            sndid = q->m_soundId;
     }
     if (sndid < 0) {
         sndid = m_scene->m_defaultSndId;
@@ -635,7 +635,7 @@ void MagLifeControlChara::construct()
 #ifdef TARGET_PS2
     *(u_long128 *)&m_no = 0;
 #else
-    m_no = m_frame = m_data = m_unk0C = 0;
+    m_no = m_frame = m_data = m_param = 0;
 #endif
     SET_VTABLE(this, 0x14, &_vt$19MagLifeControlChara);
 #ifdef TARGET_PS2
@@ -650,7 +650,7 @@ void MagLifeControlChara::construct()
 #else
     m_state = m_count = m_mode = m_unk4C = 0;
 #endif
-    m_sctPos[0] = 0; m_unk54 = 0; m_actor = 0; m_unk74 = 0; m_zeroLink = 0; m_unk50 = -1;
+    m_sctPos[0] = 0; m_ctrlMode = 0; m_actor = 0; m_unk74 = 0; m_zeroLink = 0; m_unk50 = -1;
     return clearMotionState();
 }
 

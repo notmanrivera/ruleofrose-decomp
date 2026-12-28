@@ -24,15 +24,15 @@ extern "C" int menuBoardGetMotionId(MagLifeMenuBoard3D *) ASM_NOTHROW;
 extern "C" int addCharaByID__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" void sceneSaveCamera(MagScene *);
 struct MagLifeMenuBoard3D : public MagLifeHead {
-    void *m_unk30;                      // +0x30
+    void *m_scene;                      // +0x30
     int m_type;                         // +0x34 (an assert names it)
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
+    int m_boardStep;                        // +0x40
+    int m_fadeSent;                        // +0x44
     int m_unk48;                        // +0x48
     int m_unk4C;                        // +0x4C
-    int m_unk50;                        // +0x50
+    int m_actorId;                        // +0x50
 };
 extern "C" void term__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *);
 extern void *_vt$18MagLifeMenuBoard3D[];
@@ -302,16 +302,16 @@ extern "C" void __16MagLifeMenuPBook(MagLifeMenuPBook *self)
 {
     self->m_vtable = _vt$16MagLifeMenuPBook;
     self->m_hide = 0;
-    self->m_unk10 = 1;
+    self->m_mask = 1;
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;
 #else
-    self->m_mode = self->m_unk04 = self->m_unk08 = self->m_unk0C = 0;
+    self->m_mode = self->m_frame = self->m_unk08 = self->m_unk0C = 0;
 #endif
-    self->m_unk04 = -1;
+    self->m_frame = -1;
     self->m_mode = 0;
     self->m_scene20 = 0;
-    self->m_unk30 = 0;
+    self->m_scene = 0;
     new (self->m_pbook) MnuPBook;
     new (self->m_diary) MnuDiary;
     self->m_menu = 0;
@@ -329,7 +329,7 @@ extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, in
     } else {
         ror_assert(D_002ECE90, 0x298, "0");
     }
-    self->m_menu->m_scene = (int)self->m_unk30;
+    self->m_menu->m_scene = (int)self->m_scene;
     self->m_menu->init((DogTexInfo *)arg1);
 }
 
@@ -368,23 +368,23 @@ extern "C" void __18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;
 #else
-    self->m_mode = self->m_unk04 = self->m_unk08 = self->m_unk0C = 0;
+    self->m_mode = self->m_frame = self->m_unk08 = self->m_unk0C = 0;
 #endif
-    self->m_unk10 = 1;
-    self->m_unk04 = -1;
+    self->m_mask = 1;
+    self->m_frame = -1;
     self->m_mode = 0;
     self->m_hide = 0;
     self->m_scene20 = 0;
     self->m_vtable = _vt$18MagLifeMenuBoard3D;
-    self->m_unk30 = 0;
-    int *p = &self->m_unk40;
+    self->m_scene = 0;
+    int *p = &self->m_boardStep;
 #ifdef TARGET_PS2
     *(u_long128 *)p = 0;
 #else
     p[0] = p[1] = p[2] = p[3] = 0;
 #endif
-    self->m_unk50 = -1;
-    self->m_unk30 = 0;
+    self->m_actorId = -1;
+    self->m_scene = 0;
     self->m_type = -1;
     p[1] = -1;
     p[0] = 0;
@@ -402,38 +402,38 @@ extern "C" void dtor_18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self, int arg1)
 
 extern "C" void init__18MagLifeMenuBoard3DP10DogTexInfo(MagLifeMenuBoard3D *self)
 {
-    if (self->m_unk30 == 0) {
+    if (self->m_scene == 0) {
         ror_assert(D_002ECE90, 0x2E4, D_002ECEB8);
     }
-    self->m_unk50 = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_unk30, 0, menuBoardGetMotionId(self), 0);
-    sceneSaveCamera((MagScene *)self->m_unk30);
-    int *p = &self->m_unk40;
+    self->m_actorId = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, menuBoardGetMotionId(self), 0);
+    sceneSaveCamera((MagScene *)self->m_scene);
+    int *p = &self->m_boardStep;
     p[0] = 0;
     p[1] = -1;
 }
 
 extern "C" void term__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
 {
-    if (self->m_unk50 >= 0) {
-        if (self->m_unk30 == 0) {
+    if (self->m_actorId >= 0) {
+        if (self->m_scene == 0) {
             ror_assert(D_002ECE90, 0x300, D_002ECEB8);
         }
-        sceneRemoveActor((MagScene *)self->m_unk30, self->m_unk50);
-        sceneRestoreCamera((MagScene *)self->m_unk30);
-        self->m_unk50 = -1;
+        sceneRemoveActor((MagScene *)self->m_scene, self->m_actorId);
+        sceneRestoreCamera((MagScene *)self->m_scene);
+        self->m_actorId = -1;
     }
 }
 
 
 extern "C" int isInit__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
 {
-    return (unsigned int) ~self->m_unk50 >> 0x1F;
+    return (unsigned int) ~self->m_actorId >> 0x1F;
 }
 
 
 extern "C" int processPad__18MagLifeMenuBoard3DRC6BedPad(MagLifeMenuBoard3D *self, BedPad *pad)
 {
-    int *p = &self->m_unk40;
+    int *p = &self->m_boardStep;
     if (p[0] == 4) {
         return 1;
     }
@@ -454,19 +454,19 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
     if (theRenderStage == 0) {
         ror_assert(D_002ECE90, 0x32A, "theRenderStage");
     }
-    if (self->m_unk30 != 0 && self->m_unk50 >= 0) {
-        DogActor *actor = ((MagScene *)self->m_unk30)->getActor(self->m_unk50);
+    if (self->m_scene != 0 && self->m_actorId >= 0) {
+        DogActor *actor = ((MagScene *)self->m_scene)->getActor(self->m_actorId);
         if (actor == 0) {
             ror_assert(D_002ECE90, 0x334, "actor");
         }
-        int *p = &self->m_unk40;
+        int *p = &self->m_boardStep;
         switch (p[0]) {
         case 2:
         case 4:
             break;
         case 0: {
             float zero = 0.0f;
-            DogEntityEx *cam = &((MagScene *)self->m_unk30)->m_camera;
+            DogEntityEx *cam = &((MagScene *)self->m_scene)->m_camera;
             cam->m_pos.m_y = -200.0f;
             cam->m_pos.m_z = 500.0f;
             cam->m_pos.m_x = zero;
@@ -480,11 +480,11 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             actor->transform();
             p[1] = -1;
             p[0] = 1;
-            requestFadeIn((MagScene *)self->m_unk30, 0x1E, 7, 0);
+            requestFadeIn((MagScene *)self->m_scene, 0x1E, 7, 0);
             break;
         }
         case 1:
-            if (getFadeState((MagScene *)self->m_unk30) >= 5) {
+            if (getFadeState((MagScene *)self->m_scene) >= 5) {
                 register int mode PS2_REG("$2") = 2;
                 register int step PS2_REG("$3") = -1;
                 p[1] = step;
@@ -492,16 +492,16 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             }
             break;
         case 3:
-            if (self->m_unk44 <= 0) {
-                requestFadeOut((MagScene *)self->m_unk30, 0x1E, 7, 0);
-                self->m_unk44 = 1;
+            if (self->m_fadeSent <= 0) {
+                requestFadeOut((MagScene *)self->m_scene, 0x1E, 7, 0);
+                self->m_fadeSent = 1;
             }
-            if (getFadeState((MagScene *)self->m_unk30) >= 5) {
+            if (getFadeState((MagScene *)self->m_scene) >= 5) {
                 register int mode PS2_REG("$2") = 4;
                 register int step PS2_REG("$3") = -1;
                 p[1] = step;
                 p[0] = mode;
-                requestFadeIn((MagScene *)self->m_unk30, 0x1E, 7, 0);
+                requestFadeIn((MagScene *)self->m_scene, 0x1E, 7, 0);
             }
             break;
         }

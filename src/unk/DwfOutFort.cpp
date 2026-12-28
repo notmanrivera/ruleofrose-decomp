@@ -33,19 +33,19 @@ extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
 {
     switch ((unsigned int)((EmyMainVCall *)self->m_owner)->getType()) {
     case 0:
-        self->m_unk38 = 0;
+        self->m_dwfType = 0;
         break;
     case 1:
-        self->m_unk38 = 1;
+        self->m_dwfType = 1;
         break;
     case 2:
-        self->m_unk38 = 2;
+        self->m_dwfType = 2;
         break;
     }
-    self->m_unk48 = 0;
+    self->m_grabTimer = 0;
     self->m_targetKind = 0;
     self->m_targetOid = D_007A3350 ? D_007A3350->m_oid : 0;
-    self->m_unk40 = ((double)emyOutGetTargetAngle(self) < 1.5707963267948966) ? 0 : 1;
+    self->m_grabSide = ((double)emyOutGetTargetAngle(self) < 1.5707963267948966) ? 0 : 1;
     emyOutTurnTo(self, 0, 0.39269906282424927f);
     self->m_step = 0;
 }
@@ -79,10 +79,10 @@ int DwfOutFort::exec()
     int actor = gamGetChrID(&D_007812C0, self->m_id);
     ACHRstat *stat = (ACHRstat *)self->m_objStat;
     if (DwfChkDamage(self, 8) && DwfChkDamage(self, 16)) {
-        return D_002F1170[self->m_unk38];
+        return D_002F1170[self->m_dwfType];
     }
     if (DwfChkDamage(self, 2) && DwfChkDamage(self, 4)) {
-        return D_002F1170[self->m_unk38];
+        return D_002F1170[self->m_dwfType];
     }
     switch (self->m_step) {
     case 0:
@@ -95,10 +95,10 @@ int DwfOutFort::exec()
         }
         break;
     case 1:
-        self->m_unk3C++;
+        self->m_jumpFrame++;
         if (DwfFortAnimDone(&D_007812C0, self) == 0) {
-            if (self->m_unk3C >= 0x11 && self->m_unk3C <= 0x17) {
-                if (emyIsNearAhead(D_002F1148[self->m_unk38], 0.5235987901687622f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
+            if (self->m_jumpFrame >= 0x11 && self->m_jumpFrame <= 0x17) {
+                if (emyIsNearAhead(D_002F1148[self->m_dwfType], 0.5235987901687622f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
                     break;
                 }
                 if (scenePcMessage(D_006E9840.getScene(), 0x16, 0) != 0) {
@@ -109,20 +109,20 @@ int DwfOutFort::exec()
                 }
                 int target = gamGetChrID(&D_007812C0, self->m_targetOid);
                 if ((double)emyOutGetTargetAngle(self) < 1.5707963267948966) {
-                    self->m_unk40 = 0;
-                    self->m_unk44 = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_f");
+                    self->m_grabSide = 0;
+                    self->m_attachNode = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_f");
                 } else {
-                    self->m_unk40 = 1;
-                    self->m_unk44 = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_b");
+                    self->m_grabSide = 1;
+                    self->m_attachNode = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_b");
                 }
-                if (emyManHasGrabber(&D_007B2140, self->m_unk40) != 0) {
+                if (emyManHasGrabber(&D_007B2140, self->m_grabSide) != 0) {
                     break;
                 }
                 self->m_owner->setThinkEnable(0);
                 gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-                emyManSetGrabber(&D_007B2140, self->m_unk40, self->m_id);
+                emyManSetGrabber(&D_007B2140, self->m_grabSide, self->m_id);
                 self->m_owner->m_hitPose = 1;
                 float pos[4];
                 float rot[4];
@@ -130,9 +130,9 @@ int DwfOutFort::exec()
                 rot[0] = rot[1] = rot[2] = rot[3] = 0.0f;
                 objSetPos((ObjStat *)self->m_objStat, pos);
                 objSetRot((ObjStat *)self->m_objStat, rot);
-                D_006E9840.attachActor(actor, target, self->m_unk44);
+                D_006E9840.attachActor(actor, target, self->m_attachNode);
                 scenePcMessage(D_006E9840.getScene(), 0, 0);
-                emyOutPlayByKind(self, D_002F1158[self->m_unk40], 0x100);
+                emyOutPlayByKind(self, D_002F1158[self->m_grabSide], 0x100);
                 self->m_step = 3;
             }
         } else {
@@ -150,21 +150,21 @@ int DwfOutFort::exec()
             damageHit(0xBU, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
             self->m_step = 4;
         }
-        if (D_006E9840.getPcState() == 3 && ++self->m_unk48 > D_002F1160[self->m_unk38]) {
-            self->m_unk48 = 0;
+        if (D_006E9840.getPcState() == 3 && ++self->m_grabTimer > D_002F1160[self->m_dwfType]) {
+            self->m_grabTimer = 0;
             scenePcMessage(D_006E9840.getScene(), 1, 0);
             D_006E9840.attachActor(actor, -1, 0);
-            emyManClearGrabber(&D_007B2140, self->m_unk40);
+            emyManClearGrabber(&D_007B2140, self->m_grabSide);
             self->m_owner->m_hitPose = 0;
-            emyOutPutAtTarget(self, &self->m_unk44, &self->m_unk40);
+            emyOutPutAtTarget(self, &self->m_attachNode, &self->m_grabSide);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x4000000);
-            emyOutPlayByKind(self, self->m_unk40 == 0 ? 0x3B : 0x3A, 0);
+            emyOutPlayByKind(self, self->m_grabSide == 0 ? 0x3B : 0x3A, 0);
             self->m_step = 5;
         }
         break;
     case 4:
         if (taskIsAlive(&D_007A3D80, stat->m_actionTaskID) == 0) {
-            emyOutPlayByKind(self, D_002F1158[self->m_unk40], 0x100);
+            emyOutPlayByKind(self, D_002F1158[self->m_grabSide], 0x100);
             self->m_step = 3;
         }
         break;
@@ -199,7 +199,7 @@ int DwfOutFort::exec()
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (DwfFortAnimDone(&D_007812C0, self) != 0) {
             self->m_owner->setThinkEnable(1);
-            ret = D_002F1180[self->m_unk38];
+            ret = D_002F1180[self->m_dwfType];
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
         }
@@ -224,10 +224,10 @@ void DwfOutFort::exit()
 
 extern "C" int dwfFortTryJump(DwfOutFort *self)
 {
-    if (emyIsNearAhead(D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
+    if (emyIsNearAhead(D_002F1148[self->m_dwfType] + 20.0f, 0.39269906282424927f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
         emyOutPlaySound(self, 0xB);
         emyOutPlayByKind(self, 0x48, 0);
-        self->m_unk3C = 0;
+        self->m_jumpFrame = 0;
         emyOutDropWeapon(self);
         self->m_owner->m_turnTask->m_active = 0;
         return 1;
@@ -244,21 +244,21 @@ void DwfOutIrritate::enter()
         bool cond = type == 0;
         if (!cond) {
             if (type == 2) {
-                self->m_unk38 = 2;
+                self->m_dwfType = 2;
             }
         } else {
-            self->m_unk38 = 0;
+            self->m_dwfType = 0;
         }
         emyOutTurnTo(self, 0, 0.3141592741012573f);
         self->m_step = 0;
     }
     else
     {
-        self->m_unk38 = 1;
+        self->m_dwfType = 1;
         emyOutTurnTo(self, 0, 0.3141592741012573f);
         self->m_step = 0;
     }
-    self->m_unk3C = 0;
+    self->m_motionKind = 0;
 }
 
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
@@ -275,17 +275,17 @@ int DwfOutIrritate::exec()
     DwfOutIrritate *self = this;
     int flags = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (flags & 8) {
-        return D_002F11A8[self->m_unk38];
+        return D_002F11A8[self->m_dwfType];
     }
     if (flags & 0x10) {
-        return D_002F11A8[self->m_unk38];
+        return D_002F11A8[self->m_dwfType];
     }
     switch (self->m_step) {
     case 0:
         if (self->m_turnResult != 0) {
             self->m_owner->m_turnTask->m_active = 0;
             if (dwfIrritatePickMove(self) == 0) {
-                return D_002F11A8[self->m_unk38];
+                return D_002F11A8[self->m_dwfType];
             }
         }
         break;
@@ -295,15 +295,15 @@ int DwfOutIrritate::exec()
             if (hit != 0) {
                 self->m_owner->m_turnTask->m_active = 0;
                 if (hit != 1 || dwfIrritatePickMove(self) == 0) {
-                    return D_002F11A8[self->m_unk38];
+                    return D_002F11A8[self->m_dwfType];
                 }
             }
         }
         break;
     case 2:
         if (DwfAnimDone(&D_007812C0, self)) {
-            if (--self->m_unk40 != 0) {
-                emyOutPlayByKind(self, self->m_unk3C, 0);
+            if (--self->m_repeatCount != 0) {
+                emyOutPlayByKind(self, self->m_motionKind, 0);
             } else {
                 emyOutTurnTo(self, 0, 0.31415925174951553f);
                 self->m_step = 0;
@@ -386,17 +386,17 @@ extern "C" int dwfIrritatePickMove(DwfOutIrritate *self)
     float range = dwfIrritateGetRange(self);
     if (emyIsNearAhead(range, 3.1415926f, 0, DwfPlayerOid(&D_007812C0), (ACHRstat *)self->m_objStat) != 0) {
         int i = 0;
-        self->m_unk40 = 0;
+        self->m_repeatCount = 0;
     loop:
-        if (self->m_unk40 == 0) {
+        if (self->m_repeatCount == 0) {
             i++;
             if (i >= 3) {
                 return 0;
             }
             goto loop;
         }
-        self->m_unk3C = D_002F11B8[i];
-        emyOutPlayByKind(self, self->m_unk3C, 0);
+        self->m_motionKind = D_002F11B8[i];
+        emyOutPlayByKind(self, self->m_motionKind, 0);
         self->m_step = 2;
     } else if (isNearXZ(pos, tgt, range + 200.0f) == 0) {
         emyOutMoveTo(self, DwfPlayerOid(&D_007812C0), 10.0f);
@@ -405,7 +405,7 @@ extern "C" int dwfIrritatePickMove(DwfOutIrritate *self)
         int r = utlRandRange(0, 99);
         int motion;
         if (r < 10) {
-            int prev = self->m_unk3C;
+            int prev = self->m_motionKind;
             if (prev == 0) {
                 motion = 2;
             } else {
@@ -414,13 +414,13 @@ extern "C" int dwfIrritatePickMove(DwfOutIrritate *self)
         } else if (r < 30) {
             motion = 2;
         } else if (r < 55) {
-            motion = (self->m_unk3C == 0x10) ? 0x10 : 0x11;
+            motion = (self->m_motionKind == 0x10) ? 0x10 : 0x11;
         } else if (r < 80) {
-            motion = (self->m_unk3C == 0x11) ? 0x11 : 0x10;
+            motion = (self->m_motionKind == 0x11) ? 0x11 : 0x10;
         } else {
-            motion = self->m_unk3C == 0 ? 2 : 6;
+            motion = self->m_motionKind == 0 ? 2 : 6;
         }
-        self->m_unk3C = motion;
+        self->m_motionKind = motion;
         emyOutPlayByKind(self, motion, 0);
         if (motion != 2) {
             emyOutPlaySound(self, 0xD);
@@ -433,8 +433,8 @@ extern "C" int dwfIrritatePickMove(DwfOutIrritate *self)
 struct DwfDeadEffParam {
     int m_kind;
     int m_unk04;
-    int m_unk08;
-    int m_unk0C;
+    int m_delay;
+    int m_parent;
     float m_pos[3];
     int m_posW;
     float m_rot[3];
@@ -456,13 +456,13 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
 
     switch ((unsigned int)((EmyMainVCall *)self->m_owner)->getType()) {
     case 0:
-        self->m_unk38 = 0;
+        self->m_dwfType = 0;
         break;
     case 1:
-        self->m_unk38 = 1;
+        self->m_dwfType = 1;
         break;
     case 2:
-        self->m_unk38 = 2;
+        self->m_dwfType = 2;
         break;
     }
     objGetPos((ACHRstat *)self->m_objStat, pos);
@@ -476,14 +476,14 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     param.m_posW = 0;
     param.m_rot[1] = 0.0f;
     param.m_kind = 3;
-    param.m_unk08 = 0;
+    param.m_delay = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     emyOutDropWeapon(self);
     self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-    self->m_unk3C = 0;
+    self->m_reviveTimer = 0;
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
@@ -511,7 +511,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
         self->m_step = 0;
         sp0 -= utlRandLow(1, sp0, 4);
         achrSetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
-        self->m_unk3C = utlRandLow(0xFA, 0x1D4C, 4);
+        self->m_reviveTimer = utlRandLow(0xFA, 0x1D4C, 4);
         return;
     }
     self->m_step = 3;
@@ -543,7 +543,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
     int motion;     // case 3 counts in it as well
     switch (self->m_step) {
     case 0:
-        if (self->m_unk3C-- == 1) {
+        if (self->m_reviveTimer-- == 1) {
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
             int val = self->m_owner->m_maxHp;
             achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &val);
@@ -556,7 +556,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
                 gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
                 gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-                ret = D_002F11F8[self->m_unk38];
+                ret = D_002F11F8[self->m_dwfType];
                 motion = 0xA;
             } else {
                 self->m_step = 2;
@@ -573,7 +573,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
                 gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
                 gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-                ret = D_002F11F8[self->m_unk38];
+                ret = D_002F11F8[self->m_dwfType];
                 motion = 0xA;
             } else {
                 self->m_step = 2;
@@ -589,7 +589,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
             gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-            ret = D_002F11F8[self->m_unk38];
+            ret = D_002F11F8[self->m_dwfType];
         }
         break;
     case 3: {

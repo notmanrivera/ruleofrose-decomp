@@ -75,10 +75,10 @@ extern "C" int mnuItemRunDrop(MnuItemView *arg0, const BedPad *arg1) {
             arg0->m_choice0 = 1;
         }
         if (var_s3 & 4) {
-            temp_s2 = arg0->m_unk2470;
-            arg0->m_unk248C = 1;
+            temp_s2 = arg0->m_dropMode;
+            arg0->m_didDrop = 1;
             if (temp_s2 == 1) {
-                if (arg0->m_unk246C == 0) {
+                if (arg0->m_dropShown == 0) {
                     sys = &D_006E9840;
                     scene = &sys->m_scene;
                     sceneFadeOutWindow(scene, arg0->m_texHandle, 0, 0, 0x80);
@@ -88,7 +88,7 @@ extern "C" int mnuItemRunDrop(MnuItemView *arg0, const BedPad *arg1) {
                     gamShowIcon(&D_007812C0, 4, 1, 0);
                     gamFadeInIcon(&D_007812C0, 8, 0xF);
                     gamFadeInIcon(&D_007812C0, 4, 0xF);
-                    arg0->m_unk246C = temp_s2;
+                    arg0->m_dropShown = temp_s2;
                 }
             }
             sndPlaySe(&D_007B2580, 4);
@@ -315,7 +315,7 @@ extern "C" int mnuItemSwitchPage(MnuItemView *self, int mode)
             sprSetColorFade(view, 0x70, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x70));
             sprSetColorFade(view, 0x71, 2, 0xA, D_002B6D70, sprKeepColor(view, 0x71));
         }
-        self->m_unk2420 = 0;
+        self->m_scentShown = 0;
         break;
     }
     case 1: {
@@ -600,7 +600,7 @@ extern "C" int mnuItemRunLook(MnuItemView *self, const BedPad *pad)
         SprTexture *loader = &self->m_rpk2.m_loader;
         mnuItemLoadTextures((MnuItem *)self);
         mnuRpkInit(&self->m_rpk2, 3);
-        loader->m_texInfo = (DogTexInfo *)self->m_unk23E0;
+        loader->m_texInfo = (DogTexInfo *)self->m_param;
         MnuRpk *rpk = &self->m_rpk0;
         rpk->m_sprTbl[0x6F].m_vis10 = 4;
         rpk->m_sprTbl[0x70].m_vis10 = 4;
@@ -640,7 +640,7 @@ extern "C" int mnuItemRunLook(MnuItemView *self, const BedPad *pad)
     case 2: {
         self->m_subState = 3;
         GamUnqMan *unq = D_007812C0.getUnqMan();
-        requestFadeIn(&((MagSystem *)self->m_unk1B5C)->m_scene, D_007B205C->m_fadeInOpt, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_fadeInOpt, 7, 0);
         int item = (unsigned short)mnuItemGetUid(self, self->m_curSlot);
         unqGetValue(unq, item, 0x42, &picture);
         unqGetValue(unq, item, 0x25, &text);
@@ -665,7 +665,7 @@ extern "C" int mnuItemRunLook(MnuItemView *self, const BedPad *pad)
                 gamShowIcon(&D_007812C0, 2, 0, 0);
             requestFadeIn(sysScene(&D_006E9840), 0xA, 7, 0);
             sceneFadeInWindow(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
-            if (!D_007B2060->chkFlag(60) || self->m_unk246C == 1) {
+            if (!D_007B2060->chkFlag(60) || self->m_dropShown == 1) {
                 gamShowIcon(&D_007812C0, 8, 1, 0);
                 gamShowIcon(&D_007812C0, 4, 1, 0);
             }
@@ -833,7 +833,7 @@ extern "C" int mnuItemRunMakeRoom(MnuItemView *self, const BedPad *pad)
         }
     }
     if (((padTriggerU(pad) >> 13) & 1) || ((padTriggerU(pad) >> 3) & 1)) {
-        if (self->m_unk248C == 1) {
+        if (self->m_didDrop == 1) {
             sndPlaySe(&D_007B2580, 4);
             result = 1;
         } else {
@@ -1002,13 +1002,13 @@ extern "C" int mnuItemRunGift(MnuItemView *self, const BedPad *pad)
 
     switch ((int)self->m_subState) {
     case 0: {
-        self->m_giftWin = sceneOpenWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, 0x200, 0x100, 0, -1);
-        sceneClearPage(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin);
+        self->m_giftWin = sceneOpenWindow(&((MagSystem *)self->m_sys)->m_scene, 0x200, 0x100, 0, -1);
+        sceneClearPage(&((MagSystem *)self->m_sys)->m_scene, self->m_giftWin);
         MnuRpk *rpk = &self->m_rpk0;
-        ((MagSystem *)self->m_unk1B5C)->setWindowRect(self->m_giftWin, 0xA0, 0x82, 0x32767, 0x200, 0x100);
-        sceneHideWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0);
-        ((MagSystem *)self->m_unk1B5C)->drawWindowText(self->m_giftWin, 0, 0, (int)"Choose a gift to offer.", 0);
-        sceneFadeInWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
+        ((MagSystem *)self->m_sys)->setWindowRect(self->m_giftWin, 0xA0, 0x82, 0x32767, 0x200, 0x100);
+        sceneHideWindow(&((MagSystem *)self->m_sys)->m_scene, self->m_giftWin, 0);
+        ((MagSystem *)self->m_sys)->drawWindowText(self->m_giftWin, 0, 0, (int)"Choose a gift to offer.", 0);
+        sceneFadeInWindow(&((MagSystem *)self->m_sys)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
         self->m_cursor[list] = 2;
         self->m_cursor[menu] = 0;
         sprSetLayer(rpk, 3, 2);
@@ -1125,7 +1125,7 @@ extern "C" int mnuItemRunGift(MnuItemView *self, const BedPad *pad)
     if (((padTriggerU(pad) >> 13) & 1) || ((padTriggerU(pad) >> 3) & 1)) {
         sndPlaySe(&D_007B2580, 4);
         result = 1;
-        sceneFadeOutWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
+        sceneFadeOutWindow(&((MagSystem *)self->m_sys)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
         ((GamSysWork *)D_007A4440.m_varBufA)->m_menuEvt = 1;
         ((GamSysWork *)D_007A4440.m_varBufA)->m_useItemUid = 0xA00;
     }
@@ -1161,7 +1161,7 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
     switch (self->m_subState) {
     case 0:
     case 1: {
-        self->m_unk24 = 4;
+        self->m_optCursor = 4;
         self->m_subState = 6;
         if (mnuItemGetUid(self, self->m_curSlot) == 0xA00) {
             self->m_subState = 0xC;
@@ -1233,18 +1233,18 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
     }
     if (pad->m_dpadRepeat & 0x10) {
         const MnuItemViewBase2 &view = *self;
-        if (self->m_unk24 > 0) {
-            sprSetTrackNo(&self->m_rpk0, view.m_optSpr[self->m_unk24], 0);
+        if (self->m_optCursor > 0) {
+            sprSetTrackNo(&self->m_rpk0, view.m_optSpr[self->m_optCursor], 0);
         }
     }
     if (pad->m_dpadRepeat & 0x40) {
         const MnuItemViewBase2 &view = *self;
-        if (view.m_optSpr[self->m_unk24 + 1] != -1) {
-            sprSetTrackNo(&self->m_rpk0, view.m_optSpr[self->m_unk24], 0);
+        if (view.m_optSpr[self->m_optCursor + 1] != -1) {
+            sprSetTrackNo(&self->m_rpk0, view.m_optSpr[self->m_optCursor], 0);
         }
     }
     if (pad->m_dpadRepeat & 0x10) {
-        int *cur = &self->m_unk24;
+        int *cur = &self->m_optCursor;
         if (*cur > 0) {
             *cur = *cur - 1;
             sndPlaySe(&D_007B2580, 1);
@@ -1252,7 +1252,7 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
         }
     }
     if (pad->m_dpadRepeat & 0x40) {
-        int *cur = &self->m_unk24;
+        int *cur = &self->m_optCursor;
         if (self->nextOptSpr(*cur) != -1) {
             *cur = *cur + 1;
             sndPlaySe(&D_007B2580, 1);
@@ -1260,7 +1260,7 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
         }
     }
     if ((unsigned short)((pad->m_trigger >> 14) & 1)) {
-        switch (self->optSpr(self->m_unk24)) {
+        switch (self->optSpr(self->m_optCursor)) {
         case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23: case 0x24:
             sndPlaySe(&D_007B2580, 3);
             break;
@@ -1278,7 +1278,7 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
     if (changed != 0) {
         if (changed & 1) {
             MnuRpk *rpk = &self->m_rpk0;
-            const int *cur = &self->m_unk24;
+            const int *cur = &self->m_optCursor;
             const MnuItemViewBase2 &view = *self;
             sprSetTrackNo(rpk, view.m_optSpr[*cur], 3);
             rpk->setSprVis0C(view.m_optSpr[*cur], 1);
@@ -1599,7 +1599,7 @@ extern "C" void mnuItemShowSmells(MnuItemView *self, int slot, int mode)
     rpk->m_sprTbl[0x6F].m_color = &D_002B8860;
     rpk->m_sprTbl[0x70].m_color = &D_002B8860;
     rpk->m_sprTbl[0x71].m_color = &D_002B8860;
-    if (self->m_unk2418 != 0 && slot >= 0) {
+    if (self->m_smellEnabled != 0 && slot >= 0) {
         if (slot < 12) {
             item = mnuItemGetUid(self, slot);
         } else if (slot == 12) {
@@ -1656,7 +1656,7 @@ extern "C" void mnuItemShowSmellBox(MnuItemView *self, int slot)
 {
     int found = 0;
 
-    if (self->m_unk2418 != 0) {
+    if (self->m_smellEnabled != 0) {
         if ((unsigned int)slot < 12) {
             int uid = mnuItemGetUid(self, slot);
             if (uid != 0xA00) {
@@ -1676,7 +1676,7 @@ extern "C" void mnuItemShowSmellBox(MnuItemView *self, int slot)
             }
         }
         if (found == 1) {
-            if (self->m_unk2420 == 0) {
+            if (self->m_scentShown == 0) {
                 MnuRpk *rpk = &self->m_rpk0;
                 sprSetTrackAndMotion(rpk, 0x6A, 2, -1);
                 sprSaveColor(rpk, 0x6A);
@@ -1708,9 +1708,9 @@ extern "C" void mnuItemShowSmellBox(MnuItemView *self, int slot)
                 rpk->setSprVis0C(0x6F, 1);
                 rpk->setSprVis0C(0x70, 1);
                 rpk->setSprVis0C(0x71, 1);
-                self->m_unk2420 = 1;
+                self->m_scentShown = 1;
             }
-        } else if (self->m_unk2420 == 1) {
+        } else if (self->m_scentShown == 1) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSaveColor(rpk, 0x6A);
             sprSetColorFade(rpk, 0x6A, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6A].m_savedRgba);
@@ -1728,7 +1728,7 @@ extern "C" void mnuItemShowSmellBox(MnuItemView *self, int slot)
             sprSetColorFade(rpk, 0x70, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x70].m_savedRgba);
             sprSaveColor(rpk, 0x71);
             sprSetColorFade(rpk, 0x71, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x71].m_savedRgba);
-            self->m_unk2420 = 0;
+            self->m_scentShown = 0;
         }
     }
 }

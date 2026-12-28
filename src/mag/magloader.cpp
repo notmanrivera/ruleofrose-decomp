@@ -464,7 +464,7 @@ int MagCharaLoader::readCharaList()
                 m_req.m_unk08 = 0;
                 m_req.m_offset = offset;
                 m_req.m_buf = bb;
-                m_req.m_unk14 = 0;
+                m_req.m_seekMode = 0;
                 m_req.m_name = 0;
                 m_reader.beginRead(req, 0);
                 BedPfh pfh2(m_req.m_buf);
@@ -584,7 +584,7 @@ int MagCharaLoader::readListFromFiles()
             req.m_unk08 = 1;
             req.m_buf = tmp + pad;
             req.m_size = 0x2000;
-            req.m_unk20 = 1;
+            req.m_closeOnEnd = 1;
             if (reader.beginRead(&req, 0) >= 0) {
                 BedPfh pfh(req.m_buf);
                 int num = pfh.getNumFile();
@@ -641,7 +641,7 @@ void *MagCharaLoader::loadCharaPack(int theIndex)
     m_req.m_offset = offset;
     m_req.m_size = size;
     m_req.m_buf = pbuf;
-    m_req.m_unk14 = 0;
+    m_req.m_seekMode = 0;
     m_reader.beginRead(&m_req, 0);
     return pbuf;
 }
@@ -832,7 +832,7 @@ void *MagMapLoader::loadMapUnit(const char *theName)
     m_req.m_offset = offset;
     m_req.m_size = size;
     m_req.m_buf = pbuf;
-    m_req.m_unk14 = 0;
+    m_req.m_seekMode = 0;
     m_reader.beginRead(&m_req, 0);
     return pbuf;
 }

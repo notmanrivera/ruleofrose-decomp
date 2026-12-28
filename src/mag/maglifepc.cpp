@@ -124,10 +124,10 @@ extern "C" int pcCalcHealthStat(MagLifePC *self)
     if (self->m_forced_health_stat >= 0) {
         return self->m_forced_health_stat;
     }
-    if (self->m_unk54 == 1) {
+    if (self->m_ctrlMode == 1) {
         return 3;
     }
-    if (self->m_unk54 == 3) {
+    if (self->m_ctrlMode == 3) {
         return 4;
     }
     float life = (float)pcGetHp(self);
@@ -168,7 +168,7 @@ extern "C" int pcReadMoveStick(MagLifePC *self, BedPad *thePad)
 
 extern "C" int pcCalcAttackStat(MagLifePC *self, BedPad *thePad)
 {
-    if (self->m_unk54 == 2) {
+    if (self->m_ctrlMode == 2) {
         return 0;
     }
     if (self->m_health_stat >= 3) {
@@ -206,7 +206,7 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
 {
     if (self->m_actor != 0) {
         MagScene *scene = self->m_scene;
-        if (self->m_unk54 == 3) {
+        if (self->m_ctrlMode == 3) {
             scene->m_shadow_fade = 0.1f;
         } else if (scene->m_shadow_fade > 1.0f) {
             scene->m_shadow_fade = 1.0f;
@@ -664,7 +664,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
     if (ror_enhance_dodge(self, thePad)) return;
 #endif
     if (mode < 0xB) {
-        if (self->m_unk54 != 1 && self->m_unk54 != 3 && ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) && (mode == 5 || mode == 6)) {
+        if (self->m_ctrlMode != 1 && self->m_ctrlMode != 3 && ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) && (mode == 5 || mode == 6)) {
             pcSetMode(self, 0xA, 0, 0);
             return;
         }
@@ -678,7 +678,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
                 pcSetMode(self, 0x14, 0, 0);
                 return;
             }
-            if (self->m_unk54 != 1 && func_0010346C() != 0 && ((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl)->m_level == 0) {
+            if (self->m_ctrlMode != 1 && func_0010346C() != 0 && ((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl)->m_level == 0) {
                 unsigned int btn = thePad->m_trigger;
                 int no = -1;
                 if ((btn >> BEDPAD_BIT_TRIANGLE) & 1) {
@@ -885,7 +885,7 @@ extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *self, DogActor *theA
 {
     self->m_actor = theActor;
     self->m_unk50 = theA;
-    self->m_unk54 = theB;
+    self->m_ctrlMode = theB;
     self->m_prev_move_input = -1;
     self->m_health_stat = pcCalcHealthStat(self);
     if (getFadeState(self->m_scene) != 5) {

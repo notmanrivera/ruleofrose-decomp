@@ -23,15 +23,15 @@ extern "C" void damageHitPlayer(unsigned int, int);
 struct TskDamageEffParam {
     int m_kind;                         // +0x00
     int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_delay;                        // +0x08
+    int m_parent;                        // +0x0C
     float m_x;                          // +0x10
     float m_y;                          // +0x14
     float m_z;                          // +0x18
-    int m_unk1C;                        // +0x1C
-    float m_unk20;                      // +0x20
-    int m_unk24;                        // +0x24
-    float m_unk28;                      // +0x28
+    int m_dirX;                        // +0x1C
+    float m_dirY;                      // +0x20
+    int m_dirZ;                        // +0x24
+    float m_scale;                      // +0x28
     unsigned char m_pad2C[0x54];        // +0x2C..+0x7F
 };
 
@@ -71,27 +71,27 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     self->m_unk4C = theArg3;
     self->m_oid = theOid;
     self->m_flags = 0;
-    self->m_unk1C = 0;
+    self->m_timer = 0;
     self->m_damage = 0;
     self->m_obj = 0;
     self->m_obj = D_007812C0.getACHRstat((unsigned int)theOid);
     self->m_chrID = self->m_obj->m_chrID;
     self->m_power = theArg2[0];
-    self->m_unk24 = sceneGetMotionNo(D_006E9840.getScene(), self->m_chrID);
+    self->m_prevMtnNo = sceneGetMotionNo(D_006E9840.getScene(), self->m_chrID);
     achrGetValue(self->m_obj, 0x1B, &self->m_hp);
     self->m_maxHp = emyManGetMaxHp(&D_007B2140, self->m_oid);
     int rate = self->m_hp * 100 / self->m_maxHp;
     if (D_007B205C->m_dwfHold != 0) theArg3 = 0;
     switch (theArg3) {
     case 0:
-        self->m_unk40 = 2;
+        self->m_hitTier = 2;
         break;
     case 1:
-        self->m_unk40 = 2;
+        self->m_hitTier = 2;
         break;
     case 2:
     default:
-        self->m_unk40 = 1;
+        self->m_hitTier = 1;
         break;
     }
 
@@ -112,7 +112,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     }
     self->m_damage = damagePickByMotion(self, theArg2[2], &part);
     if (self->m_damage == 0) {
-        if (self->m_unk40 == 2) {
+        if (self->m_hitTier == 2) {
             emyManSetFlags30(&D_007B2140, self->m_oid, 4);
             self->m_damage = part ? 10 : 0;
         } else {
@@ -132,7 +132,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     if (theArg2[1] == 6) {
         emyManSetFlags30(&D_007B2140, self->m_oid, 0x10);
     }
-    self->m_unk28 = self->m_unk24;
+    self->m_unk28 = self->m_prevMtnNo;
     self->m_flags |= 4;
     self->m_obj->m_flg |= 0x400;
     self->m_obj->m_flg |= 0x200;
@@ -181,7 +181,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     case 6:
         if (self->m_flags & 0x100) {
             snd = 0xA;
-        } else if (self->m_unk40 == 2) {
+        } else if (self->m_hitTier == 2) {
             snd = utlRandRange(0, 99) < 50 ? 6 : 7;
         } else {
             snd = 8;
@@ -280,11 +280,11 @@ extern "C" void damageStart(int arg0, void *arg1, int *arg2, int arg3)
         param.m_x = pos[0];
         param.m_y = pos[1] - 40.0f;
         param.m_z = pos[2];
-        param.m_unk20 = -1.0f;
-        param.m_unk08 = 0;
-        param.m_unk1C = 0;
-        param.m_unk24 = 0;
-        param.m_unk28 = (arg3 == 2) ? 1.75f : 1.0f;
+        param.m_dirY = -1.0f;
+        param.m_delay = 0;
+        param.m_dirX = 0;
+        param.m_dirZ = 0;
+        param.m_scale = (arg3 == 2) ? 1.75f : 1.0f;
         effSpawn((EffMan *)(getEffMan(&D_006FBD80)), (Eff0Arg *)&param);
     }
 }
@@ -309,7 +309,7 @@ extern "C" int damagePickByMotion(TskDamage *task, unsigned int kind, int *part)
         } while (0);
 
 checkHit:
-        hit = self->m_unk24;
+        hit = self->m_prevMtnNo;
         if (hit == 41 || hit == -42 || hit == 40 || hit == -41 ||
             hit == 43 || hit == 44 || hit == 45 || hit == -44 ||
             hit == -45 || hit == -46) {
@@ -332,7 +332,7 @@ checkHit:
         break;
     }
     case 1: {
-        hit = self->m_unk24;
+        hit = self->m_prevMtnNo;
         if (hit == 30 || hit == 40 || hit == 41 || hit == 35 ||
             hit == -31 || hit == -41 || hit == -42 || hit == -36) {
             do {
@@ -358,7 +358,7 @@ mark:
         break;
     }
     case 8: {
-        register int scriptHit PS2_REG("$4") = self->m_unk24;
+        register int scriptHit PS2_REG("$4") = self->m_prevMtnNo;
         if (scriptHit == 20 || scriptHit == 23 || scriptHit == -21) {
             goto scriptDamage;
         }

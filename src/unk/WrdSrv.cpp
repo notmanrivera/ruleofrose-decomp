@@ -922,12 +922,12 @@ extern "C" int wrdLoad(WrdSrv *self, int idx)
     req.init();
     req.m_name = "data/wrd/WRD.BIN";
     req.m_unk08 = 1;
-    req.m_unk20 = 1;
+    req.m_closeOnEnd = 1;
     req.m_size = sizeof(buf);
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     req.m_offset = 0;
     req.m_buf = buf;
-    req.m_unk04 = 0;
+    req.m_state = 0;
     reader.beginRead(&req, 0);
 
     BedPfh pfh;
@@ -941,12 +941,12 @@ extern "C" int wrdLoad(WrdSrv *self, int idx)
     req.init();
     req.m_name = "data/wrd/WRD.BIN";
     req.m_unk08 = 1;
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     req.m_offset = pfh.getFileOffset(fileIdx);
     req.m_size = fileSize;
-    req.m_unk20 = 1;
+    req.m_closeOnEnd = 1;
     req.m_buf = data;
-    req.m_unk04 = 0;
+    req.m_state = 0;
     reader.beginRead(&req, 0);
 
     if (wrdSetData(self, (WrdHeader *)data, 1) == 0) {

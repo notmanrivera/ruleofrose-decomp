@@ -104,7 +104,7 @@ extern "C" int pcPlayMotion(MagLifePC *arg0, const char *theMotion, int arg2, co
     if (theMotion != 0 && arg0->m_actor != 0) {
         int var_s0;
         int var_s5 = -1;
-        if (arg0->m_unk54 == 2) {
+        if (arg0->m_ctrlMode == 2) {
             char *temp_s3 = &s_jnfcName[5];
             char *temp_s6 = s_jnfcName;
             strcpy(temp_s3, theMotion + 3);
@@ -175,10 +175,10 @@ extern "C" int pcLoadMotionFile(MagLifePC *arg0, int arg1, const char *theFileNa
         ror_assert(__FILE__, 0x123, "(((int)p)%64)==0");
     }
     req.m_offset = pfh1.getFileOffset(theIndex);
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     req.m_buf = p;
     req.m_size = bytes;
-    req.m_unk20 = 1;
+    req.m_closeOnEnd = 1;
     reader.beginRead(&req, 0);
     BedPfh pfh2(p);
     if (arg0->m_actor->attachMotionPack(&pfh2, arg1) <= 0) {

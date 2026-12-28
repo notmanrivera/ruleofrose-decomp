@@ -143,7 +143,7 @@ static void search(MagScene *scene, MagLifeBwnCtrl *brown, const DogVector &pos)
         }
         return;
     }
-    const int why = brown->m_unk0C;
+    const int why = brown->m_param;
     if (why >= WHY_NO_PATH && s_tries < TRIES) {
         // far from her the game calls him back the next frame
         if (++s_wait < 15 && flat(pos, scene->m_pc.m_actor->m_pos) < 280.0f)
@@ -242,9 +242,9 @@ void ror_enhance_find(MagScene *scene)
     if (g_enhance.dev != 0.0f && brown->m_no != was && was == BROWN_FIND)
         scePrintf("find: room %d, %s", D_007812C0.m_mapNo, brown->m_no == BROWN_FIND_END ? "Brown has it" : "no more");
     static int why;
-    if (g_enhance.dev != 0.0f && brown->m_no == BROWN_FIND && (brown->m_data & ~1) == FIND_GIVES_UP && why != brown->m_unk0C + 1)
-        scePrintf("find: stopped at %d, %d (%d)", (int)brown->m_bwn->getActor()->m_pos.m_x, (int)brown->m_bwn->getActor()->m_pos.m_z, brown->m_unk0C);
-    why = (brown->m_data & ~1) == FIND_GIVES_UP ? brown->m_unk0C + 1 : 0;
+    if (g_enhance.dev != 0.0f && brown->m_no == BROWN_FIND && (brown->m_data & ~1) == FIND_GIVES_UP && why != brown->m_param + 1)
+        scePrintf("find: stopped at %d, %d (%d)", (int)brown->m_bwn->getActor()->m_pos.m_x, (int)brown->m_bwn->getActor()->m_pos.m_z, brown->m_param);
+    why = (brown->m_data & ~1) == FIND_GIVES_UP ? brown->m_param + 1 : 0;
     was = brown->m_no;
     if (g_enhance.find == 0.0f || brown->m_bwn == 0 || brown->m_bwn->getActor() == 0 || scene->m_pc.m_actor == 0) {
         s_finding = false;

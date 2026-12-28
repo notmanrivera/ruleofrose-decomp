@@ -760,9 +760,9 @@ void DogActor::allocMotion(int theN)
         for (i = m_max_motion; i < theN; i++) {
             p[i].m_i3m_root = 0;
             p[i].m_aux_data = 0;
-            p[i].m_unk18 = -1;
-            p[i].m_unk14 = -1;
-            p[i].m_unk1C = 0;
+            p[i].m_packId = -1;
+            p[i].m_id = -1;
+            p[i].m_name = 0;
         }
         m_motion_data = p;
         m_max_motion = theN;
@@ -785,9 +785,9 @@ void DogActor::allocMotion(int theN)
             }
             m_motion_data[i].m_i3m_root = 0;
             m_motion_data[i].m_aux_data = 0;
-            m_motion_data[i].m_unk18 = -1;
-            m_motion_data[i].m_unk14 = -1;
-            m_motion_data[i].m_unk1C = 0;
+            m_motion_data[i].m_packId = -1;
+            m_motion_data[i].m_id = -1;
+            m_motion_data[i].m_name = 0;
         }
         if (theN > 0) {
             DogMotionData *p = (DogMotionData *)D_006E9800.alloc(theN * sizeof(DogMotionData), -1);
@@ -880,7 +880,7 @@ void DogActor::unloadMotions(int theId)
         if (m_flag_motion_data == FLAG_MOTION_EACH) {
             for (int i = m_max_motion - 1; i >= 0; i--) {
                 DogMotionData *pm = &m_motion_data[i];
-                if (pm->m_unk18 == theId) {
+                if (pm->m_packId == theId) {
 
 
 
@@ -889,15 +889,15 @@ void DogActor::unloadMotions(int theId)
                     ASSERT(pm->m_i3m_root);
                     D_006E9800.free(pm->m_i3m_root);
                     pm->m_i3m_root = 0;
-                    pm->m_unk1C = 0;
-                    pm->m_unk14 = -1;
-                    pm->m_unk18 = -1;
+                    pm->m_name = 0;
+                    pm->m_id = -1;
+                    pm->m_packId = -1;
                 }
             }
         } else if (m_flag_motion_data == FLAG_MOTION_PACK && m_pack_motion[theId]) {
             for (int i = m_max_motion - 1; i >= 0; i--) {
                 DogMotionData *pm = &m_motion_data[i];
-                if (pm->m_unk18 == theId) {
+                if (pm->m_packId == theId) {
 
 
 
@@ -908,10 +908,10 @@ void DogActor::unloadMotions(int theId)
 
 
                     ASSERT(pm->m_i3m_root);
-                    pm->m_unk1C = 0;
+                    pm->m_name = 0;
                     pm->m_i3m_root = 0;
-                    pm->m_unk14 = -1;
-                    pm->m_unk18 = -1;
+                    pm->m_id = -1;
+                    pm->m_packId = -1;
                 }
             }
             D_006E9800.free(m_pack_motion[theId]);
@@ -1458,7 +1458,7 @@ void DogActor::func_0010A840()
 int DogActor::getMotionNoByID(int theId)
 {
     for (int i = 0; i < m_max_motion; i++) {
-        if (m_motion_data[i].m_unk14 == theId) {
+        if (m_motion_data[i].m_id == theId) {
             return i;
         }
     }
@@ -1516,7 +1516,7 @@ int DogActor::getMotionNoByName(const char *theName)
 {
     ASSERT(theName);
     for (int i = 0; i < m_max_motion; i++) {
-        const char *p = m_motion_data[i].m_unk1C;
+        const char *p = m_motion_data[i].m_name;
         if (!p) {
             continue;
         }
@@ -1553,7 +1553,7 @@ int DogActor::getMotionIDByName(const char *theName)
     if (no < 0) {
         return -1;
     }
-    return m_motion_data[no].m_unk14;
+    return m_motion_data[no].m_id;
 }
 
 
@@ -1588,7 +1588,7 @@ int DogActor::getMotionNoByFullName(const char *theName)
 {
     ASSERT(theName);
     for (int i = 0; i < m_max_motion; i++) {
-        if (m_motion_data[i].m_unk1C && strcmp(m_motion_data[i].m_unk1C, theName) == 0) {
+        if (m_motion_data[i].m_name && strcmp(m_motion_data[i].m_name, theName) == 0) {
             return i;
         }
     }
@@ -1612,8 +1612,8 @@ int DogActor::getMotionIDByFullName(const char *theName)
 {
     ASSERT(theName);
     for (int i = 0; i < m_max_motion; i++) {
-        if (m_motion_data[i].m_unk1C && strcmp(m_motion_data[i].m_unk1C, theName) == 0) {
-            return m_motion_data[i].m_unk14;
+        if (m_motion_data[i].m_name && strcmp(m_motion_data[i].m_name, theName) == 0) {
+            return m_motion_data[i].m_id;
         }
     }
     return -1;
@@ -2369,10 +2369,10 @@ int DogActor::loadMotionPack(const char *theFileName, int theIndex, int theLevel
     ASSERT(p != __null);
     ASSERT((((int)p)%64)==0);
     req.m_offset = pfh1.getFileOffset(theIndex);
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     req.m_buf = p;
     req.m_size = bytes;
-    req.m_unk20 = 1;
+    req.m_closeOnEnd = 1;
     reader.beginRead(&req, 0);
     BedPfh pfh2(p);
     if (attachMotionPack(&pfh2, lev) < 0) {
@@ -2461,14 +2461,14 @@ int DogActor::attachMotionPack(BedPfh *thePfh, int theIndex)
     if (thePfh->getFlags() & BEDPFH_USER_DATA) {
         for (i = 0; i < num; i++) {
             int id = thePfh->getUserData(i) & 0xFFF;
-            m_motion_data[base + i].m_unk14 = id;
-            m_motion_data[base + i].m_unk10 = id;
-            m_motion_data[base + i].m_unk18 = index;
+            m_motion_data[base + i].m_id = id;
+            m_motion_data[base + i].m_linkBlend = id;
+            m_motion_data[base + i].m_packId = index;
         }
     } else {
         for (i = 0; i < num; i++) {
-            m_motion_data[base + i].m_unk14 = base + i;
-            m_motion_data[base + i].m_unk18 = index;
+            m_motion_data[base + i].m_id = base + i;
+            m_motion_data[base + i].m_packId = index;
         }
     }
     char *name = thePfh->m_name;
@@ -2476,9 +2476,9 @@ int DogActor::attachMotionPack(BedPfh *thePfh, int theIndex)
         int m = i + base;
         m_motion_data[m].m_aux_data = 0;
         m_motion_data[m].m_tag_data = 0;
-        m_motion_data[m].m_unk04 = 0;
-        m_motion_data[m].m_unk10 = 0;
-        m_motion_data[m].m_unk1C = name;
+        m_motion_data[m].m_linkFrames = 0;
+        m_motion_data[m].m_linkBlend = 0;
+        m_motion_data[m].m_name = name;
         if (name) {
             while (*name) {
                 name++;
@@ -2490,8 +2490,8 @@ int DogActor::attachMotionPack(BedPfh *thePfh, int theIndex)
             BedPfh pfh(file);
             m_motion_data[m].m_i3m_root = pfh.getFileTop(0);
             int *link = (int *)pfh.getFileTop(1);
-            m_motion_data[m].m_unk10 = *link;
-            m_motion_data[m].m_unk04 = link + 1;
+            m_motion_data[m].m_linkBlend = *link;
+            m_motion_data[m].m_linkFrames = link + 1;
             if (pfh.getNumFile() >= 3) {
                 if (pfh.getFileSize(2) > 0) {
                     m_motion_data[m].m_aux_data = (DogMotionTag *)pfh.getFileTop(2);
@@ -3105,7 +3105,7 @@ const char *DogActor::getMotionName(int theID)
 {
     int n = getMotionNoByID(theID);
     if (n >= 0) {
-        return m_motion_data[n].m_unk1C;
+        return m_motion_data[n].m_name;
     }
     return 0;
 }
@@ -3381,7 +3381,7 @@ int DogActor::blendPosture(int theStep)
         }
     }
     if (m_control_node >= 0) {
-        float *rot = m_posture[m_control_node].m_unk00 + 4;
+        float *rot = m_posture[m_control_node].m_elems + 4;
         DogVector q;
         if (m_control_node_flg == 0) {
             func_00231198((float *)&q, (float *)&m_control_rot);
@@ -3519,7 +3519,7 @@ void DogActor::vfunc19(void *theRenderStage, int theUseMatrix, DogEntity *thePar
 {
     int user = 0;
     if (m_attention >= 0) {
-        int f = *(int *)&D_006E9840 & 0x1F;   // MagSystem::m_unk00, the frame counter
+        int f = *(int *)&D_006E9840 & 0x1F;   // MagSystem::m_elems, the frame counter
         if (f >= 16) {
             f = 31 - f;
         }
@@ -3806,7 +3806,7 @@ void DogActor::vfunc20(void *theRenderStage)
 {
     ASSERT(theRenderStage);
     ASSERT(m_i3r_root);
-    i3dCallLocked(theRenderStage, m_unk120 ? m_unk120 : m_i3r_root, m_mat_model, m_mat, 0);
+    i3dCallLocked(theRenderStage, m_draw_root ? m_draw_root : m_i3r_root, m_mat_model, m_mat, 0);
 }
 
 

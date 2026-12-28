@@ -79,8 +79,8 @@ extern "C" int effManInit(EffMan *self, I3dDraw *theDraw, MagScene *theScene)
     for (int i = 0; i < 0x110; i++) {
         self->m_sortList[i] = i;
     }
-    self->m_unk1294 = -1;
-    self->m_unk1298 = -1;
+    self->m_fogSlot = -1;
+    self->m_footSlot = -1;
     self->m_queueCount = 0;
     D_00298E08 = (MagScene *)self->m_scene;
     D_00298E0C = (int)theDraw;
@@ -110,7 +110,7 @@ extern "C" void effManTerm(EffMan *self)
         self->m_effBinBuf = 0;
     }
     self->m_req.m_buf = 0;
-    self->m_req.m_unk20 = 1;
+    self->m_req.m_closeOnEnd = 1;
     self->m_reader.beginRead(&self->m_req, 0);
     self->m_scene = 0;
     D_00298E08 = 0;
@@ -241,8 +241,8 @@ extern "C" int effSpawn(EffMan *self, Eff0Arg *theArg)
         NEW_EFF(EffFog2Prim, _vt$11EffFog2Prim)
         break;
     case 26:
-        if (self->m_unk1294 != -1) {
-            return self->m_unk1294;
+        if (self->m_fogSlot != -1) {
+            return self->m_fogSlot;
         }
         NEW_EFF(EffFog3, _vt$7EffFog3)
         break;
@@ -259,8 +259,8 @@ extern "C" int effSpawn(EffMan *self, Eff0Arg *theArg)
         NEW_EFF(EffFoot1Prim, _vt$12EffFoot1Prim)
         break;
     case 31:
-        if (self->m_unk1298 != -1) {
-            return self->m_unk1298;
+        if (self->m_footSlot != -1) {
+            return self->m_footSlot;
         }
         NEW_EFF(EffFoot2, _vt$8EffFoot2)
         break;
@@ -352,10 +352,10 @@ extern "C" int effSpawn(EffMan *self, Eff0Arg *theArg)
     }
     switch (theArg->m_kind) {
     case 0x1A:
-        self->m_unk1294 = idx;
+        self->m_fogSlot = idx;
         break;
     case 0x1F:
-        self->m_unk1298 = idx;
+        self->m_footSlot = idx;
         break;
     }
     return idx;
@@ -379,10 +379,10 @@ extern "C" int effManAdd(EffMan *self, Eff0 *arg1)
 extern "C" void effManRemove(EffMan *self, int arg1)
 {
     if (self->m_ptrs[arg1] != 0) {
-        if (arg1 == self->m_unk1294) {
-            self->m_unk1294 = -1;
-        } else if (arg1 == self->m_unk1298) {
-            self->m_unk1298 = -1;
+        if (arg1 == self->m_fogSlot) {
+            self->m_fogSlot = -1;
+        } else if (arg1 == self->m_footSlot) {
+            self->m_footSlot = -1;
         }
         unsigned int flags = self->m_ptrs[arg1]->m_flags;
         if ((flags >> 4) & 1) {
@@ -405,8 +405,8 @@ extern "C" void effManRemoveAll(EffMan *self)
         }
     }
     self->m_activeCount = 0;
-    self->m_unk1294 = -1;
-    self->m_unk1298 = -1;
+    self->m_fogSlot = -1;
+    self->m_footSlot = -1;
     self->m_queueCount = 0;
     effManFreeAllRes(self, 0);
 }
@@ -689,9 +689,9 @@ extern "C" void effManReadHeader(EffMan *self)
     self->m_req.m_name = "data/eff/eff.bin";
     self->m_req.m_size = 0x800;
     self->m_req.m_buf = self->m_effBinBuf;
-    self->m_req.m_unk14 = 0;
+    self->m_req.m_seekMode = 0;
     self->m_req.m_offset = 0;
-    self->m_req.m_unk20 = 0;
+    self->m_req.m_closeOnEnd = 0;
     self->m_reader.beginRead(&self->m_req, 0);
     self->m_req.m_buf = 0;
 }
@@ -755,7 +755,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
     int i;
 
     info->entry->m_refCount = 0;
-    info->entry->m_unk24 = info->arg3;
+    info->entry->m_keepMask = info->arg3;
     info->entry->m_active = info->arg1;
     info->entry->m_nameBuf = *(EffManName *)info->name;
 
@@ -765,7 +765,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
     size = pfh.getFileSize(idx);
 
     info->entry->m_buf = D_006E9800.alloc(size, -1);
-    self->m_req.m_unk14 = 0;
+    self->m_req.m_seekMode = 0;
     register int *fileOffsets PS2_REG("$4") = pfh.m_file_offset;
     self->m_req.m_offset = fileOffsets ? fileOffsets[idx] : -1;
     self->m_req.m_size = size;

@@ -270,8 +270,8 @@ extern "C" int mcdReadIconFile(McdMan *arg0)
     req.m_size = rsize;
     req.m_buf = rbuf;
     req.m_unk08 = 1;
-    req.m_unk20 = 1;
-    req.m_unk14 = 0;
+    req.m_closeOnEnd = 1;
+    req.m_seekMode = 0;
     req.m_offset = 0;
     reader.beginRead(&req, 0);
     return 0;

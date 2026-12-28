@@ -18,8 +18,8 @@ public:
     TskVec4 m_vec20;                    // +0x20
     TskVec4 m_vec30;                    // +0x30
     TskVec4 m_vec40;                    // +0x40
-    float m_unk50;                      // +0x50
-    float m_unk54[7];                   // +0x54..+0x6F
+    float m_lookPitch;                      // +0x50
+    float m_lookAngles[7];                   // +0x54..+0x6F
     TskVec4 m_vec70;                    // +0x70
     TskVec4 m_vec80;                    // +0x80
 

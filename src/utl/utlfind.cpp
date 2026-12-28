@@ -68,7 +68,7 @@ void utlFindClear(UtlFind *theFind)
         theFind->m_uid[i] = -1;
     }
     theFind->m_num = 0;
-    theFind->m_unk14 = 0;
+    theFind->m_noWeakPenalty = 0;
 }
 
 // 0x00106240: is there anything to find?
@@ -85,7 +85,7 @@ int utlFindIsSet(UtlFind *theFind)
 // 0x00106280: the objects for theKey (utl/utlgame's utlGetItemSmells).
 void utlFindSet(UtlFind *theFind, int theKey, int theFlag)
 {
-    theFind->m_unk14 = theFlag;
+    theFind->m_noWeakPenalty = theFlag;
     theFind->m_num = utlGetItemSmells(theFind->m_uid, 4, theKey);
 }
 
@@ -193,7 +193,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
             smell = range / smell;
             mimuPrintVec(wpos);
             if (smell >= 1.0f) {
-                if (theFind->m_unk14 == 0 && utlCheckUidFlag2(uid)) {
+                if (theFind->m_noWeakPenalty == 0 && utlCheckUidFlag2(uid)) {
                     smell /= 10.0f;
                 }
                 if (best < smell) {

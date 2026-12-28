@@ -45,8 +45,8 @@ struct S2dBg : public MagLife {
     int m_active;                      // +0x030
     int m_open;                        // +0x034
     unsigned int m_state;              // +0x038
-    int m_unk3C;                       // +0x03C
-    int m_unk40;                       // +0x040
+    int m_pauseIdle;                       // +0x03C
+    int m_idleState;                       // +0x040
     int m_unk44;                       // +0x044
     MnuRpk m_rpk;                      // +0x048
     MagSystem *m_system;               // +0x934
@@ -64,17 +64,17 @@ struct S2dMes : public MagLife {
     int m_active;                      // +0x030
     int m_open;                        // +0x034
     unsigned int m_state;              // +0x038
-    int m_unk3C;                       // +0x03C
-    int m_unk40;                       // +0x040
+    int m_roomMode;                       // +0x03C
+    int m_subState;                       // +0x040
     int m_unk44;                       // +0x044
     MnuRpk m_rpk;                      // +0x048
     MagSystem *m_system;               // +0x934
     int m_unk938;                      // +0x938
-    int m_unk93C;                      // +0x93C
-    int m_unk940;                      // +0x940
-    int m_unk944;                      // +0x944
-    int m_unk948;                      // +0x948
-    int m_unk94C;                      // +0x94C
+    int m_roomNo;                      // +0x93C
+    int m_fadeTimer;                      // +0x940
+    int m_showReq;                      // +0x944
+    int m_winId;                      // +0x948
+    int m_fadeFrames;                      // +0x94C
 
     S2dMes();
     virtual ~S2dMes();

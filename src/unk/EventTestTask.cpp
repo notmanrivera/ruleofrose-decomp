@@ -51,16 +51,16 @@ extern "C" void __13EventTestTask(EventTestTask *self)
         D_007B4EC8[i].unk00[0] = D_00301AF8[0];
         D_007B5968[i] = 0;
     }
-    self->m_unk28 = 0;
-    self->m_unk24 = 0;
-    self->m_unk20 = 0;
-    self->m_unk1C = 0;
-    self->m_unk04 = 0;
-    self->m_unk08 = 0;
-    self->m_unk0C = 0;
-    self->m_unk10 = 0;
-    self->m_unk14 = 0;
-    self->m_unk18 = 0;
+    self->m_rightHoldFrames = 0;
+    self->m_leftHoldFrames = 0;
+    self->m_downHoldFrames = 0;
+    self->m_upHoldFrames = 0;
+    self->m_frameCount = 0;
+    self->m_binHdr = 0;
+    self->m_entries = 0;
+    self->m_menuMode = 0;
+    self->m_cursor = 0;
+    self->m_scrollTop = 0;
 }
 
 EventTestTask::~EventTestTask()
@@ -80,26 +80,26 @@ int EventTestTask::exec(int, int, void *)
     MagSystemPad *pad0 = &sys->m_pad_ref[0];
 
     if ((pad1->m_pad->m_press >> BEDPAD_BIT_UP) & 1) {
-        self->m_unk1C++;
+        self->m_upHoldFrames++;
     } else {
-        self->m_unk1C = 0;
+        self->m_upHoldFrames = 0;
     }
     if ((pad1->m_pad->m_press >> BEDPAD_BIT_DOWN) & 1) {
-        self->m_unk20++;
+        self->m_downHoldFrames++;
     } else {
-        self->m_unk20 = 0;
+        self->m_downHoldFrames = 0;
     }
     if ((pad1->m_pad->m_press >> BEDPAD_BIT_LEFT) & 1) {
-        self->m_unk24++;
+        self->m_leftHoldFrames++;
     } else {
-        self->m_unk24 = 0;
+        self->m_leftHoldFrames = 0;
     }
     if ((pad1->m_pad->m_press >> BEDPAD_BIT_RIGHT) & 1) {
-        self->m_unk28++;
+        self->m_rightHoldFrames++;
     } else {
-        self->m_unk28 = 0;
+        self->m_rightHoldFrames = 0;
     }
-    self->m_unk04++;
+    self->m_frameCount++;
     if ((padRepeatU(pad0->m_pad) >> BEDPAD_BIT_R3) & 1) {
         D_002DB2A4 = (D_002DB2A4 + 1) % 3;
     }
@@ -325,62 +325,62 @@ extern "C" void dbgMenu(EventTestTask *self)
     MagSystem *sys = &D_006E9840;
     BedPad *pad1 = &sys->m_pad[1];
 
-    switch (self->m_unk10) {
+    switch (self->m_menuMode) {
     case 0:
         dbgMoveCursor(self, 8, 10);
         dbgDrawCursor(self, 0x50);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             char buf[0x40];
-            switch (self->m_unk14) {
+            switch (self->m_cursor) {
             case 0: {
                 sprintf(buf, "data/seq/w%03d/DBGFLAG.BIN", D_007A3210);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
-                self->m_unk08 = hdr;
-                self->m_unk0C = (DbgBinEntry *)(hdr + 1);
+                self->m_binHdr = hdr;
+                self->m_entries = (DbgBinEntry *)(hdr + 1);
                 if (hdr->m_count != 0) {
-                    self->m_unk14 = 0;
-                    self->m_unk10 = 1;
+                    self->m_cursor = 0;
+                    self->m_menuMode = 1;
                 }
                 break;
             }
             case 1: {
                 sprintf(buf, "data/seq/w%03d/DBGSTEP.BIN", D_007A3210);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
-                self->m_unk08 = hdr;
-                self->m_unk0C = (DbgBinEntry *)(hdr + 1);
+                self->m_binHdr = hdr;
+                self->m_entries = (DbgBinEntry *)(hdr + 1);
                 if (hdr->m_count != 0) {
-                    self->m_unk14 = 0;
-                    self->m_unk10 = 2;
+                    self->m_cursor = 0;
+                    self->m_menuMode = 2;
                 }
                 break;
             }
             case 2: {
                 sprintf(buf, "data/seq/DBGITEM.BIN");
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
-                self->m_unk08 = hdr;
-                self->m_unk0C = (DbgBinEntry *)(hdr + 1);
+                self->m_binHdr = hdr;
+                self->m_entries = (DbgBinEntry *)(hdr + 1);
                 if (hdr->m_count != 0) {
-                    self->m_unk14 = 0;
-                    self->m_unk10 = 5;
+                    self->m_cursor = 0;
+                    self->m_menuMode = 5;
                 }
                 break;
             }
             case 3:
-                self->m_unk14 = 0;
-                self->m_unk10 = 6;
+                self->m_cursor = 0;
+                self->m_menuMode = 6;
                 break;
             case 4:
-                self->m_unk14 = 0;
-                self->m_unk10 = 4;
+                self->m_cursor = 0;
+                self->m_menuMode = 4;
                 break;
             case 5: {
                 sprintf(buf, "data/seq/w%03d/DBGAREA.BIN", D_007A3210);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
-                self->m_unk08 = hdr;
-                self->m_unk0C = (DbgBinEntry *)(hdr + 1);
+                self->m_binHdr = hdr;
+                self->m_entries = (DbgBinEntry *)(hdr + 1);
                 if (hdr->m_count != 0) {
-                    self->m_unk14 = 0;
-                    self->m_unk10 = 3;
+                    self->m_cursor = 0;
+                    self->m_menuMode = 3;
                 }
                 break;
             }
@@ -391,50 +391,50 @@ extern "C" void dbgMenu(EventTestTask *self)
                 break;
             }
             case 7:
-                self->m_unk10 = 7;
+                self->m_menuMode = 7;
                 break;
             }
         }
         break;
     case 1: {
-        dbgMoveCursor(self, self->m_unk08->m_count, 0x11);
-        for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
+        dbgMoveCursor(self, self->m_binHdr->m_count, 0x11);
+        for (int i = 0; (i + self->m_scrollTop) < self->m_binHdr->m_count && i < 0x11; i++) {
             char buf[0x40];
-            sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
+            sprintf(buf, "%05d", self->m_entries[i + self->m_scrollTop].m_id);
         }
         dbgDrawCursor(self, 0x3C);
-        func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
+        func_00217CAC(self, self->m_scrollTop, 0x11, self->m_binHdr->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
-            flipBit(D_007B2060->m_words, self->m_unk0C[self->m_unk14].m_id);
+            flipBit(D_007B2060->m_words, self->m_entries[self->m_cursor].m_id);
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
-            self->m_unk10 = 0;
-            self->m_unk14 = 0;
-            self->m_unk18 = 0;
-            heapFree(self->m_unk08);
-            self->m_unk08 = 0;
+            self->m_menuMode = 0;
+            self->m_cursor = 0;
+            self->m_scrollTop = 0;
+            heapFree(self->m_binHdr);
+            self->m_binHdr = 0;
         }
         break;
     }
     case 2: {
-        dbgMoveCursor(self, self->m_unk08->m_count, 0x11);
-        for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
+        dbgMoveCursor(self, self->m_binHdr->m_count, 0x11);
+        for (int i = 0; (i + self->m_scrollTop) < self->m_binHdr->m_count && i < 0x11; i++) {
             char buf[0x40];
-            sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
+            sprintf(buf, "%05d", self->m_entries[i + self->m_scrollTop].m_id);
         }
         dbgDrawCursor(self, 0x3C);
-        func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
+        func_00217CAC(self, self->m_scrollTop, 0x11, self->m_binHdr->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             char buf[0x40];
-            D_007B205C->m_storyStep = self->m_unk0C[self->m_unk14].m_id;
-            sprintf(buf, "[Set Step] %s", self->m_unk0C[self->m_unk14].m_name);
+            D_007B205C->m_storyStep = self->m_entries[self->m_cursor].m_id;
+            sprintf(buf, "[Set Step] %s", self->m_entries[self->m_cursor].m_name);
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
-            self->m_unk10 = 0;
-            self->m_unk14 = 1;
-            self->m_unk18 = 0;
-            heapFree(self->m_unk08);
-            self->m_unk08 = 0;
+            self->m_menuMode = 0;
+            self->m_cursor = 1;
+            self->m_scrollTop = 0;
+            heapFree(self->m_binHdr);
+            self->m_binHdr = 0;
         }
         break;
     }
@@ -446,7 +446,7 @@ extern "C" void dbgMenu(EventTestTask *self)
         dbgMoveCursor(self, 5, 0x11);
         dbgDrawCursor(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
-            switch (self->m_unk14) {
+            switch (self->m_cursor) {
             case 0:
                 if (pcFlg != 0) {
                     if (D_007812C0.getPCPtr() != 0) {
@@ -481,10 +481,10 @@ extern "C" void dbgMenu(EventTestTask *self)
                 break;
             }
         } else if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
-            self->m_unk10 = 0;
-            self->m_unk14 = 3;
-            self->m_unk18 = 0;
-            self->m_unk08 = 0;
+            self->m_menuMode = 0;
+            self->m_cursor = 3;
+            self->m_scrollTop = 0;
+            self->m_binHdr = 0;
         }
         break;
     }
@@ -505,26 +505,26 @@ extern "C" void dbgMenu(EventTestTask *self)
         dbgPrint("Chapter 12");
         dbgDrawCursor(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
-            gamRequestJump(&D_007812C0, 1, -1, -1, D_002DB2F8[self->m_unk14], (int)0xCCCCCCCC);
+            gamRequestJump(&D_007812C0, 1, -1, -1, D_002DB2F8[self->m_cursor], (int)0xCCCCCCCC);
             D_002DB2A4 = 0;
         } else if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
-            self->m_unk10 = 0;
-            self->m_unk14 = 4;
-            self->m_unk18 = 0;
-            self->m_unk08 = 0;
+            self->m_menuMode = 0;
+            self->m_cursor = 4;
+            self->m_scrollTop = 0;
+            self->m_binHdr = 0;
         }
         break;
     case 5: {
-        dbgMoveCursor(self, self->m_unk08->m_count, 0x11);
-        for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
+        dbgMoveCursor(self, self->m_binHdr->m_count, 0x11);
+        for (int i = 0; (i + self->m_scrollTop) < self->m_binHdr->m_count && i < 0x11; i++) {
             char buf[0x40];
-            gamHasItem(&D_007812C0, (unsigned short)self->m_unk0C[i + self->m_unk18].m_id, 0);
-            sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
+            gamHasItem(&D_007812C0, (unsigned short)self->m_entries[i + self->m_scrollTop].m_id, 0);
+            sprintf(buf, "%05d", self->m_entries[i + self->m_scrollTop].m_id);
         }
         dbgDrawCursor(self, 0x3C);
-        func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
+        func_00217CAC(self, self->m_scrollTop, 0x11, self->m_binHdr->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
-            unsigned short itemId = (unsigned short)self->m_unk0C[self->m_unk14].m_id;
+            unsigned short itemId = (unsigned short)self->m_entries[self->m_cursor].m_id;
             if (gamHasItem(&D_007812C0, itemId, 0) == 0) {
                 gamAddItem(&D_007812C0, itemId, 0);
             } else {
@@ -532,42 +532,42 @@ extern "C" void dbgMenu(EventTestTask *self)
             }
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
-            self->m_unk10 = 0;
-            self->m_unk14 = 2;
-            self->m_unk18 = 0;
-            heapFree(self->m_unk08);
-            self->m_unk08 = 0;
+            self->m_menuMode = 0;
+            self->m_cursor = 2;
+            self->m_scrollTop = 0;
+            heapFree(self->m_binHdr);
+            self->m_binHdr = 0;
         }
         break;
     }
     case 3: {
-        dbgMoveCursor(self, self->m_unk08->m_count, 0x11);
-        for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
+        dbgMoveCursor(self, self->m_binHdr->m_count, 0x11);
+        for (int i = 0; (i + self->m_scrollTop) < self->m_binHdr->m_count && i < 0x11; i++) {
             char buf[0x40];
-            sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
+            sprintf(buf, "%05d", self->m_entries[i + self->m_scrollTop].m_id);
         }
         dbgDrawCursor(self, 0x3C);
-        func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
+        func_00217CAC(self, self->m_scrollTop, 0x11, self->m_binHdr->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             float pos[4] __attribute__((aligned(16)));
             memset(pos, 0, sizeof(pos));
             gamControlOff(&D_007812C0, 0x20);
             setPcPosAMJ(&D_007812C0, pos);
-            gamRequestJump(&D_007812C0, 2, self->m_unk0C[self->m_unk14].m_id, 0, -1, (int)0xCCCCCCCD);
+            gamRequestJump(&D_007812C0, 2, self->m_entries[self->m_cursor].m_id, 0, -1, (int)0xCCCCCCCD);
             D_002DB2A4 = 0;
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
-            self->m_unk10 = 0;
-            self->m_unk14 = 5;
-            self->m_unk18 = 0;
-            heapFree(self->m_unk08);
-            self->m_unk08 = 0;
+            self->m_menuMode = 0;
+            self->m_cursor = 5;
+            self->m_scrollTop = 0;
+            heapFree(self->m_binHdr);
+            self->m_binHdr = 0;
         }
         break;
     }
     case 7:
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
-            self->m_unk10 = 0;
+            self->m_menuMode = 0;
         }
         break;
     }
@@ -575,7 +575,7 @@ extern "C" void dbgMenu(EventTestTask *self)
 
 extern "C" void dbgDrawCursor(EventTestTask *self, int arg1)
 {
-    float angle = 0.25f * (float)self->m_unk04;
+    float angle = 0.25f * (float)self->m_frameCount;
 
     if (angle < -3.14159265358979323846) {
         angle += 6.28318530717958647692;
@@ -596,7 +596,7 @@ extern "C" int dbgIsUp(EventTestTask *self)
     int var_a0 = 0;
     unsigned int v;
 
-    if ((self->m_unk1C >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_UP) & 1)) {
+    if ((self->m_upHoldFrames >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_UP) & 1)) {
         var_a0 = 1;
     }
     return var_a0;
@@ -609,7 +609,7 @@ extern "C" int dbgIsDown(EventTestTask *self)
     int var_a0 = 0;
     unsigned int v;
 
-    if ((self->m_unk20 >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_DOWN) & 1)) {
+    if ((self->m_downHoldFrames >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_DOWN) & 1)) {
         var_a0 = 1;
     }
     return var_a0;
@@ -622,7 +622,7 @@ extern "C" int dbgIsLeft(EventTestTask *self)
     int var_a0 = 0;
     unsigned int v;
 
-    if ((self->m_unk24 >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_LEFT) & 1)) {
+    if ((self->m_leftHoldFrames >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_LEFT) & 1)) {
         var_a0 = 1;
     }
     return var_a0;
@@ -635,7 +635,7 @@ extern "C" int dbgIsRight(EventTestTask *self)
     int var_a0 = 0;
     unsigned int v;
 
-    if ((self->m_unk28 >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_RIGHT) & 1)) {
+    if ((self->m_rightHoldFrames >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_RIGHT) & 1)) {
         var_a0 = 1;
     }
     return var_a0;
@@ -643,29 +643,29 @@ extern "C" int dbgIsRight(EventTestTask *self)
 
 extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2)
 {
-    int oldVal = self->m_unk14;
+    int oldVal = self->m_cursor;
     int cur;
     int top;
     int changed;
 
     if (dbgIsUp(self) != 0) {
-        self->m_unk14--;
+        self->m_cursor--;
     }
     if (dbgIsDown(self) != 0) {
-        self->m_unk14++;
+        self->m_cursor++;
     }
     if (arg2 != 0) {
         if (dbgIsLeft(self) != 0) {
-            self->m_unk14 -= arg2;
-            self->m_unk18 -= arg2;
+            self->m_cursor -= arg2;
+            self->m_scrollTop -= arg2;
         }
         if (dbgIsRight(self) != 0) {
-            self->m_unk14 += arg2;
-            self->m_unk18 += arg2;
+            self->m_cursor += arg2;
+            self->m_scrollTop += arg2;
         }
     }
 
-    int v = self->m_unk14;
+    int v = self->m_cursor;
     int clamped;
     if (v >= 0) {
         int maxVal = arg1 - 1;
@@ -676,10 +676,10 @@ extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2)
     } else {
         clamped = 0;
     }
-    self->m_unk14 = clamped;
+    self->m_cursor = clamped;
 
     if (arg2 < arg1) {
-        int val = self->m_unk18;
+        int val = self->m_scrollTop;
         if (val >= 0) {
             int limit = arg1 - arg2;
             top = val;
@@ -693,13 +693,13 @@ extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2)
         top = 0;
     }
 
-    cur = self->m_unk14;
-    self->m_unk18 = top;
+    cur = self->m_cursor;
+    self->m_scrollTop = top;
     changed = (oldVal != cur);
     if (cur < top) {
-        self->m_unk18 = cur;
+        self->m_scrollTop = cur;
     } else if (top + arg2 < cur + 1) {
-        self->m_unk18 = cur - arg2 + 1;
+        self->m_scrollTop = cur - arg2 + 1;
     }
     return changed;
 }

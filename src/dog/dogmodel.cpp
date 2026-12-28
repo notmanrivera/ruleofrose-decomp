@@ -583,7 +583,7 @@ void DogModel::init()
     m_pack_file = 0;
     m_original = 0;
     m_i3r_root = 0;
-    m_unk120 = 0;
+    m_draw_root = 0;
     m_i3c_root = 0;
     m_colli_tbl = 0;
     m_hide = 0;
@@ -1438,9 +1438,9 @@ int DogModel::vfunc14(void *theTex, BedPfh *thePfh, int theA, int theB)
         ASSERT(0);
     }
     if (thePfh->getNumFile() >= 3 && thePfh->getFileSize(2) > 0) {
-        m_unk120 = thePfh->getFileTop(2);
-        if (m_unk120) {
-            func_0022B330((tag_I3rRoot_s *)m_unk120);
+        m_draw_root = thePfh->getFileTop(2);
+        if (m_draw_root) {
+            func_0022B330((tag_I3rRoot_s *)m_draw_root);
         }
     }
     initMatrices();

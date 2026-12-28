@@ -200,8 +200,8 @@ extern "C" int s2dManStart(S2dMan *arg0)
         return -1;
     }
     arg0->m_active = 1;
-    arg0->m_unk0C = 0;
-    arg0->m_unk10 = 0;
+    arg0->m_pauseIdle = 0;
+    arg0->m_idleState = 0;
     arg0->m_unk14 = 2;
     arg0->m_state = 0;
     return 0;
@@ -234,7 +234,7 @@ extern "C" int s2dManStepStates(S2dMan *arg0)
         s2dManSetup(arg0);
         break;
     case 4:
-        if (arg0->m_unk0C == 0) {
+        if (arg0->m_pauseIdle == 0) {
             temp_v0 = s2dManStepIdle(arg0);
             switch (temp_v0) {
             case 0:
@@ -255,7 +255,7 @@ extern "C" int s2dManStepStates(S2dMan *arg0)
     default:
         arg0->m_state = 0U;
         var_s1 = 1;
-        arg0->m_unk10 = 0;
+        arg0->m_idleState = 0;
         break;
     }
     return var_s1;
@@ -283,12 +283,12 @@ extern "C" int s2dManStepSprites(S2dMan *arg0)
 
 extern "C" int s2dManStepIdle(S2dMan *arg0)
 {
-    int v = arg0->m_unk10;
+    int v = arg0->m_idleState;
 
     if (v != 3) {
         if (v < 4) {
             if (v == 0) {
-                arg0->m_unk10 = 3;
+                arg0->m_idleState = 3;
             }
         }
     }
@@ -306,7 +306,7 @@ void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
     char *p;
 
     base = &D_007B40C0;
-    p = (char *)base->m_unk44;
+    p = (char *)base->m_movieName;
     strcpy(p, arg1);
     movieInit(base);
     return (void)movieOpen(base, p, arg2, arg3);

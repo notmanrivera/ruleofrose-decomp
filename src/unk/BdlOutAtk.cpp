@@ -22,15 +22,15 @@ struct BdlPos {
 struct BdlDeadEffParam {
     int m_kind;                         // +0x00
     int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_delay;                        // +0x08
+    int m_parent;                        // +0x0C
     unsigned long long m_posXY;         // +0x10
     int m_posZ;                         // +0x18
-    float m_unk1C;                      // +0x1C
-    float m_unk20;                      // +0x20
-    float m_unk24;                      // +0x24
-    float m_unk28;                      // +0x28
-    int m_unk2C;                        // +0x2C
+    float m_normalX;                      // +0x1C
+    float m_normalY;                      // +0x20
+    float m_normalZ;                      // +0x24
+    float m_radius;                      // +0x28
+    int m_holdFrames;                        // +0x2C
     unsigned char m_pad30[0x50];        // +0x30..+0x7F
 };
 
@@ -41,10 +41,10 @@ void BdlOutAtk::enter()
     BdlOutAtk *self = this;
     unsigned short val;
     emyPickTarget(self, 0x64);
-    self->m_unk38 = 0;
+    self->m_hitFrame = 0;
     achrGetValue((ACHRstat *)self->m_objStat, 0x68, &val);
     int v = val;
-    self->m_unk3C = v;
+    self->m_holdSector = v;
     if (v == 1) {
         self->m_step = 1;
     } else {
@@ -79,8 +79,8 @@ int BdlOutAtk::exec()
     switch (self->m_step) {
     case 1:
         if (emyIsNearAhead(200.0f, 0.7853981405496597f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-            self->m_unk4C = 0;
-            self->m_unk48 = 0;
+            self->m_hitDog = 0;
+            self->m_hitPc = 0;
             int anim;
             if (utlRandRange(0, 0x63) < 0x42) {
                 self->m_step = 3;
@@ -101,7 +101,7 @@ int BdlOutAtk::exec()
         emyOutGetTargetPos(self, target);
         int hit = 0;
         float ang = atan2f(target[0] - pos[0], target[2] - pos[2]);
-        switch (self->m_unk3C) {
+        switch (self->m_holdSector) {
         case 2:
             if (ang > -BDL_PI / 8.0 && ang < 5.0 * BDL_PI / 8.0) {
                 hit = 1;
@@ -133,8 +133,8 @@ int BdlOutAtk::exec()
         } else if (self->m_turnResult != 0) {
             self->m_owner->m_turnTask->m_active = 0;
             if (self->m_turnResult == 1) {
-                self->m_unk4C = 0;
-                self->m_unk48 = 0;
+                self->m_hitDog = 0;
+                self->m_hitPc = 0;
                 int anim;
                 if (utlRandRange(0, 0x63) < 0x42) {
                     self->m_step = 3;
@@ -159,7 +159,7 @@ int BdlOutAtk::exec()
         emyOutGetTargetPos(self, target);
         int hit = 0;
         float ang = atan2f(target[0] - pos[0], target[2] - pos[2]);
-        switch (self->m_unk3C) {
+        switch (self->m_holdSector) {
         case 2:
             if (ang > -BDL_PI / 8.0 && ang < 5.0 * BDL_PI / 8.0) {
                 hit = 1;
@@ -188,70 +188,70 @@ int BdlOutAtk::exec()
         break;
     }
     case 3:
-        self->m_unk38++;
-        if ((float)BdlInRange(self->m_unk38, 0xC, 0x10) != 0.0f) {
-            if (self->m_unk48 == 0 && D_006E9840.getPcState() != 9) {
+        self->m_hitFrame++;
+        if ((float)BdlInRange(self->m_hitFrame, 0xC, 0x10) != 0.0f) {
+            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
-                    self->m_unk48 = 1;
+                    self->m_hitPc = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1F, target, 0);
                     emyOutPlaySound(self, 1);
                 }
             }
-            if (self->m_unk4C == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+            if (self->m_hitDog == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int target = dogOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 4, dogOid, 40.0f) != 0) {
-                    self->m_unk4C = 1;
+                    self->m_hitDog = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1F, target, 0);
                     emyOutPlaySound(self, 1);
                 }
             }
         }
-        if (self->m_unk38 == 0x10) {
+        if (self->m_hitFrame == 0x10) {
             self->m_step = 5;
         }
         break;
     case 4:
-        self->m_unk38++;
-        if ((float)BdlInRange(self->m_unk38, 0xC, 0x10) != 0.0f ||
-            (float)BdlInRange(self->m_unk38, 0x20, 0x23) != 0.0f ||
-            (float)BdlInRange(self->m_unk38, 0x35, 0x38) != 0.0f) {
-            if (self->m_unk48 == 0 && D_006E9840.getPcState() != 9) {
+        self->m_hitFrame++;
+        if ((float)BdlInRange(self->m_hitFrame, 0xC, 0x10) != 0.0f ||
+            (float)BdlInRange(self->m_hitFrame, 0x20, 0x23) != 0.0f ||
+            (float)BdlInRange(self->m_hitFrame, 0x35, 0x38) != 0.0f) {
+            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
-                    self->m_unk48 = 1;
+                    self->m_hitPc = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x20, target, 0);
                     emyOutPlaySound(self, 1);
                 }
             }
-            if (self->m_unk4C == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+            if (self->m_hitDog == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 4, target, 40.0f) != 0) {
-                    self->m_unk4C = 1;
+                    self->m_hitDog = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x20, target, 0);
                     emyOutPlaySound(self, 1);
                 }
             }
         }
-        if (self->m_unk38 == 0x38) {
+        if (self->m_hitFrame == 0x38) {
             self->m_step = 5;
         }
         break;
     case 5:
         if (BdlAnimDone(self) != 0) {
-            self->m_unk4C = 0;
-            self->m_unk48 = 0;
+            self->m_hitDog = 0;
+            self->m_hitPc = 0;
             self->m_owner->setThinkEnable(1);
-            if (self->m_unk3C == 1) {
+            if (self->m_holdSector == 1) {
                 self->m_step = 1;
             } else {
                 emyOutTurnTo(self, 0, 0.7853981405496597f);
                 self->m_step = 0;
             }
-            self->m_unk38 = 0;
+            self->m_hitFrame = 0;
         }
         break;
     }
@@ -276,7 +276,7 @@ void BdlOutWin::enter()
 int BdlOutWin::exec()
 {
     BdlOutWin *self = this;
-    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_stopDist, 0.7853981405496597f) != 0)) {
         self->m_owner->m_moveTask->stop();
         self->m_step = 1;
     }
@@ -302,14 +302,14 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
         param.m_posZ = z;
         param.m_kind = kind;
         param.m_posXY = xy;
-        param.m_unk20 = f1;
-        param.m_unk28 = f0;
+        param.m_normalY = f1;
+        param.m_radius = f0;
     }
     register int num PS2_REG("$2") = 0x5A;
-    param.m_unk2C = num;
-    param.m_unk1C = 0.0f;
-    param.m_unk24 = 0.0f;
-    param.m_unk08 = 0;
+    param.m_holdFrames = num;
+    param.m_normalX = 0.0f;
+    param.m_normalZ = 0.0f;
+    param.m_delay = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);

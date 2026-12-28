@@ -10,7 +10,7 @@ extern "C" void mrtMainInit(MrtMain *self)
     self->m_stateModes[3] = 7;
     self->m_stateModes[7] = 7;
     self->m_stateModes[2] = 3;
-    self->m_unk204 = 0;
+    self->m_canSee = 0;
 
     EmyOut *o1 = (EmyOut *)::operator new(sizeof(MrtOutSerch));
     __6EmyOutiPvP7EmyMain(o1, self->m_id, self->m_objStat, self);
@@ -32,7 +32,7 @@ extern "C" void mrtMainInit(MrtMain *self)
     o4->m_vtbl = &_vt$9MrtOutWin;
     self->m_outs[1] = o4;
 
-    self->m_unk204 = 0;
+    self->m_canSee = 0;
     self->m_unk238 = 0;
 }
 
@@ -84,8 +84,8 @@ extern "C" void think__7MrtMain(MrtMain *self)
     }
 
     int see = mrtCheckNear(self);
-    if (self->m_unk204 != 0) {
-        if ((unsigned char)(self->m_unk204 = see) == 0) {
+    if (self->m_canSee != 0) {
+        if ((unsigned char)(self->m_canSee = see) == 0) {
             if (self->m_stateActive[4] != 0) {
                 self->m_nextState = 4;
             }
@@ -117,7 +117,7 @@ extern "C" void think__7MrtMain(MrtMain *self)
             }
         }
     } else {
-        if ((unsigned char)(self->m_unk204 = see) != 0) {
+        if ((unsigned char)(self->m_canSee = see) != 0) {
             if (self->m_stateActive[2] != 0) {
                 self->m_nextState = 2;
             }
@@ -146,7 +146,7 @@ zero:
             if (st != 0) {
                 self->m_curState = st;
                 self->m_stateChanged = 1;
-                self->m_unk204 = 0;
+                self->m_canSee = 0;
             }
         }
     }
@@ -340,8 +340,8 @@ void MrtOutAtk::enter()
 {
     MrtOutAtk *self = this;
     emyPickTarget(self, 0x64);
-    self->m_unk38 = 0;
-    self->m_unk3C = 0;
+    self->m_hitPc = 0;
+    self->m_hitDog = 0;
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
@@ -386,14 +386,14 @@ int MrtOutAtk::exec()
             if (r == 1) {
                 if (self->m_targetKind == 0) {
                     GamMan *gm = &D_007812C0;
-                    objGetPos(gm->m_pc, self->m_unk40);
+                    objGetPos(gm->m_pc, self->m_targetPos);
                 } else {
                     GamMan *gm = &D_007812C0;
-                    objGetPos(gm->m_dog, self->m_unk40);
+                    objGetPos(gm->m_dog, self->m_targetPos);
                 }
                 float myPos[4];
                 objGetPos((ACHRstat *)self->m_objStat, myPos);
-                float ang = atan2f(self->m_unk40[0] - myPos[0], self->m_unk40[2] - myPos[2]);
+                float ang = atan2f(self->m_targetPos[0] - myPos[0], self->m_targetPos[2] - myPos[2]);
                 float myRot[4];
                 objGetRot((ACHRstat *)self->m_objStat, myRot);
                 ang -= myRot[1];
@@ -423,7 +423,7 @@ int MrtOutAtk::exec()
                     taskKill(&D_007A3D80, *moveTaskId);
                     *moveTaskId = -1;
                 }
-                TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)self->m_unk40, 7, 1.0f, 0.016666666f);
+                TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)self->m_targetPos, 7, 1.0f, 0.016666666f);
                 taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, moveTaskId, 0x11);
                 self->m_step = 2;
             }
@@ -431,21 +431,21 @@ int MrtOutAtk::exec()
         break;
     case 2:
         if (chkMoveEnd(self) == 0) {
-            if (self->m_unk38 == 0) {
+            if (self->m_hitPc == 0) {
                 ACHRstat *pc = D_007812C0.getPCPtr();
                 register int pcOid PS2_REG("$5") = pc ? pc->getOID() : 0;
                 int oid = pcOid;
                 if (objIsNear(self->m_id, pcOid, 50.0f) != 0) {
-                    self->m_unk38 = 1;
+                    self->m_hitPc = 1;
                     sndPlaySe(&D_007B2580, 0x30);
                     damageHit(0xB, self->m_id, 0, 0, 0x18, oid, 0);
                 }
             }
-            if (self->m_unk3C == 0) {
+            if (self->m_hitDog == 0) {
                 ACHRstat *dog = D_007812C0.getDogPtr();
                 int oid = dog ? dog->getOID() : 0;
                 if (objIsNear(self->m_id, oid, 50.0f) != 0) {
-                    self->m_unk3C = 1;
+                    self->m_hitDog = 1;
                     sndPlaySe(&D_007B2580, 0x19);
                     damageHit(0xB, self->m_id, 0, 0, 0x18, oid, 0);
                 }
@@ -486,7 +486,7 @@ void MrtOutAtk::exit()
 void MrtOutWin::enter()
 {
     MrtOutWin *self = this;
-    self->m_unk38 = utlRandFloat(100.0f, 200.0f);
+    self->m_stopDist = utlRandFloat(100.0f, 200.0f);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
@@ -494,7 +494,7 @@ void MrtOutWin::enter()
 int MrtOutWin::exec()
 {
     MrtOutWin *self = this;
-    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_stopDist, 0.7853981405496597f) != 0)) {
         emyPlayMotion(self, 0x15, 0x100);
         self->m_step = 1;
     }

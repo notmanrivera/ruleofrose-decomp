@@ -30,7 +30,7 @@ struct ClrOutUp : public EmyOut {
     int m_step;                         // +0x9C
     int m_unkA0;                        // +0xA0
     int m_unkA4;                        // +0xA4
-    int m_unkA8;                        // +0xA8
+    int m_hitLocked;                        // +0xA8
     int m_effId;                        // +0xAC
     unsigned char m_padB0[0x30];        // +0xB0
 
@@ -83,15 +83,15 @@ struct ClrOutMove : public EmyOut {
 struct ClrOutAtk : public EmyOut {
     float m_effPos[10][4];              // +0x38..+0xD7
     float m_effDir[10][4];              // +0xD8..+0x177
-    int m_unk178;                       // +0x178
-    int m_unk17C;                       // +0x17C
-    int m_unk180;                       // +0x180
-    int m_unk184;                       // +0x184
+    int m_chargeTimer;                       // +0x178
+    int m_trailTimer;                       // +0x17C
+    int m_curAtk;                       // +0x180
+    int m_lastAtk;                       // +0x184
     float m_yawSpeed;                   // +0x188
-    int m_unk18C;                       // +0x18C
-    int m_unk190;                       // +0x190
-    int m_unk194;                       // +0x194
-    int m_unk198;                       // +0x198
+    int m_atkFrame;                       // +0x18C
+    int m_hitPc;                       // +0x190
+    int m_hitDog;                       // +0x194
+    int m_useRightArm;                       // +0x198
 
     void enter();
     int exec();
@@ -109,8 +109,8 @@ struct ClrOutWin : public EmyOut {
 struct ClrEffParamA {
     int m_kind;                         // +0x00
     int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_delay;                        // +0x08
+    int m_parent;                        // +0x0C
     float *m_p0;                        // +0x10
     float *m_p1;                        // +0x14
     float m_f18;                        // +0x18
@@ -127,10 +127,10 @@ struct ClrEffParamA {
 struct ClrEffParamC {
     int m_kind;                         // +0x00
     int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_delay;                        // +0x08
+    int m_parent;                        // +0x0C
     float m_pos[3];                     // +0x10..+0x1B
-    float m_unk1C;                      // +0x1C
+    float m_scale;                      // +0x1C
     float m_col[4];                     // +0x20..+0x2F
     int m_dur;                          // +0x30
     int m_pad[19];                      // +0x34..+0x7F
@@ -182,7 +182,7 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     self->m_stateModes[7] = 0x12;
     self->m_stateModes[1] = 5;
     self->m_stateModes[9] = 0xC;
-    self->m_unk204 = 0;
+    self->m_isAhead = 0;
     self->m_unk244 = 0;
     self->m_stateModes[0] = 1;
     self->m_stateFlags[0] = 0;
@@ -233,7 +233,7 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
         self->m_dmgList[i].m_active = 0;
     }
     self->m_unk248 = 0;
-    self->m_unk24C = 0;
+    self->m_atkChain = 0;
 }
 
 ClrMain::~ClrMain()
@@ -263,8 +263,8 @@ extern "C" void think__7ClrMain(ClrMain *self)
             self->m_nextState = 9;
         }
         temp_v1 = clrCheckAhead(self);
-        if (self->m_unk204 != 0) {
-            temp_v0 = (unsigned char)(self->m_unk204 = temp_v1);
+        if (self->m_isAhead != 0) {
+            temp_v0 = (unsigned char)(self->m_isAhead = temp_v1);
             if (temp_v0 == 0) {
                 if (self->m_condFlags[2] != 0) {
                     self->m_nextState = 2;
@@ -292,7 +292,7 @@ extern "C" void think__7ClrMain(ClrMain *self)
                 }
             }
         } else {
-            temp_v0 = (unsigned char)(self->m_unk204 = temp_v1);
+            temp_v0 = (unsigned char)(self->m_isAhead = temp_v1);
             if (temp_v0 != 0) {
                 if (self->m_condFlags[0] != 0) {
                     self->m_nextState = 0;
@@ -328,13 +328,13 @@ zero:
             if (next != 0) {
                 self->m_curState = next;
                 self->m_stateChanged = 1;
-                self->m_unk24C = 0;
-                self->m_unk204 = 0;
+                self->m_atkChain = 0;
+                self->m_isAhead = 0;
             }
         } else if (flags & 1) {
             self->m_brain->m_state = self->m_curState;
             self->m_stateChanged = 1;
-            self->m_unk24C++;
+            self->m_atkChain++;
         }
     }
     self->m_flags30 = 0;
@@ -607,7 +607,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
     switch (self->m_step) {
     case 0:
         self->m_step = 1;
-        self->m_unkA8 = 0;
+        self->m_hitLocked = 0;
         self->m_unk90 = 0;
         emyPlayMotion(self, 0xA, 0x100);
         self->m_timer = 0.0f;
@@ -651,13 +651,13 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
         ret = 1;
         break;
     }
-    if (self->m_unkA8 == 1) {
+    if (self->m_hitLocked == 1) {
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     }
-    if (self->m_unkA8 == 0) {
+    if (self->m_hitLocked == 0) {
         if (self->m_owner->m_flags30 & 1) {
-            self->m_unkA8 = 1;
+            self->m_hitLocked = 1;
         }
     }
     return ret;
@@ -989,7 +989,7 @@ extern "C" void clrFallSplash(ClrOutMove *self)
     param0.m_kind = 0xA;
     param0.m_p0 = self->m_effPos;
     param0.m_p1 = self->m_effDir;
-    param0.m_unk08 = 0;
+    param0.m_delay = 0;
     param0.m_f18 = 0.5f;
     param0.m_f1C = 1.0f;
     param0.m_f20 = 1.0f;
@@ -1001,11 +1001,11 @@ extern "C" void clrFallSplash(ClrOutMove *self)
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param0);
 
     param1.m_kind = 0xC;
-    param1.m_unk08 = 0x14;
+    param1.m_delay = 0x14;
     param1.m_pos[0] = self->m_pos[0];
     param1.m_pos[1] = -10.0f;
     param1.m_pos[2] = self->m_pos[2];
-    param1.m_unk1C = 100.0f;
+    param1.m_scale = 100.0f;
     param1.m_col[0] = 1.0f;
     param1.m_col[1] = 1.0f;
     param1.m_col[2] = 1.0f;
@@ -1013,7 +1013,7 @@ extern "C" void clrFallSplash(ClrOutMove *self)
     param1.m_dur = 0x64;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param1);
 
-    clrAddDmg((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 1, 25.0f);
+    clrAddDmg((ClrMain *)self->m_owner, param1.m_pos, param1.m_delay, param1.m_dur, 1, 25.0f);
 }
 
 void ClrOutAtk::enter()
@@ -1023,7 +1023,7 @@ void ClrOutAtk::enter()
     clrAtkPick(self, 1);
     self->m_owner->setThinkEnable(1);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-    self->m_unk184 = -1;
+    self->m_lastAtk = -1;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF888);
@@ -1044,7 +1044,7 @@ int ClrOutAtk::exec()
 
     switch (self->m_step) {
     case 1:
-        if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
+        if (((ClrMain *)self->m_owner)->m_atkChain > 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         }
@@ -1055,10 +1055,10 @@ int ClrOutAtk::exec()
         }
         break;
     case 2:
-        self->m_unk178--;
-        if (self->m_unk178 <= 0) {
+        self->m_chargeTimer--;
+        if (self->m_chargeTimer <= 0) {
             self->m_step = 3;
-            self->m_unk178 = 0;
+            self->m_chargeTimer = 0;
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105A7, 0, 0, 0);
@@ -1072,16 +1072,16 @@ int ClrOutAtk::exec()
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
             ret = clrAtkPick(self, 0);
-            self->m_unk184 = self->m_unk180;
+            self->m_lastAtk = self->m_curAtk;
         }
         break;
     case 3:
-        if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
+        if (((ClrMain *)self->m_owner)->m_atkChain > 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         }
-        self->m_unk17C--;
-        if (self->m_unk17C <= 0) {
+        self->m_trailTimer--;
+        if (self->m_trailTimer <= 0) {
             self->m_step = 4;
         }
         if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
@@ -1089,12 +1089,12 @@ int ClrOutAtk::exec()
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
             ret = clrAtkPick(self, 0);
         } else {
-            self->m_unk178++;
+            self->m_chargeTimer++;
             clrAtkTrail(self);
         }
         break;
     case 4:
-        if (((ClrMain *)self->m_owner)->m_unk24C > 0) {
+        if (((ClrMain *)self->m_owner)->m_atkChain > 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         }
@@ -1118,20 +1118,20 @@ int ClrOutAtk::exec()
         }
         rot[1] = yaw;
         objSetRot((ObjStat *)self->m_objStat, rot);
-        self->m_unk18C++;
+        self->m_atkFrame++;
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-        if (ClrInFrame(self->m_unk18C, 11, 28) != 0.0f) {
-            if (self->m_unk190 == 0) {
+        if (ClrInFrame(self->m_atkFrame, 11, 28) != 0.0f) {
+            if (self->m_hitPc == 0) {
                 if (clrAtkReaches(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
-                    self->m_unk190 = 1;
+                    self->m_hitPc = 1;
                     emyOutPlaySound(self, 7);
                     damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
                 }
             }
-            if (self->m_unk194 == 0) {
+            if (self->m_hitDog == 0) {
                 if (clrAtkReaches(self, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0) != 0) {
-                    self->m_unk190 = 1;
+                    self->m_hitPc = 1;
                     emyOutPlaySound(self, 7);
                     damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
                 }
@@ -1162,9 +1162,9 @@ extern "C" int clrAtkPick(ClrOutAtk *self, int flag)
     TskAttackParam param;
     int prob;
 
-    self->m_unk194 = 0;
-    self->m_unk190 = 0;
-    int mode = ((ClrMain *)self->m_owner)->m_unk24C;
+    self->m_hitDog = 0;
+    self->m_hitPc = 0;
+    int mode = ((ClrMain *)self->m_owner)->m_atkChain;
     if (mode >= 2) {
         prob = 90;
     } else if (mode != 0) {
@@ -1177,7 +1177,7 @@ extern "C" int clrAtkPick(ClrOutAtk *self, int flag)
     if (utlRandRange(0, 99) < prob) {
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-        self->m_unk184 = -1;
+        self->m_lastAtk = -1;
         return 0xD;
     }
 
@@ -1191,7 +1191,7 @@ select_atk:
     } else {
         atk = 19;
     }
-    if (self->m_unk184 >= 0 && self->m_unk184 != 20) {
+    if (self->m_lastAtk >= 0 && self->m_lastAtk != 20) {
         atk = 20;
     }
     if (self->m_owner->m_wasHit != 0) {
@@ -1204,7 +1204,7 @@ select_atk:
             }
         }
     }
-    self->m_unk180 = atk;
+    self->m_curAtk = atk;
     switch (atk) {
     case 18: {
         param.m_kind = 0x2F;
@@ -1215,8 +1215,8 @@ select_atk:
         param.m_unk24 = 5;
         param.m_targetOid = self->m_targetOid;
         TskAttack::create(self->m_id, &param);
-        self->m_unk178 = 0xA;
-        self->m_unk17C = 0x78;
+        self->m_chargeTimer = 0xA;
+        self->m_trailTimer = 0x78;
         self->m_step = 2;
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
@@ -1231,8 +1231,8 @@ select_atk:
         param.m_unk24 = 5;
         param.m_targetOid = self->m_targetOid;
         TskAttack::create(self->m_id, &param);
-        self->m_unk178 = 0xA;
-        self->m_unk17C = 0x12C;
+        self->m_chargeTimer = 0xA;
+        self->m_trailTimer = 0x12C;
         self->m_step = 2;
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
@@ -1250,12 +1250,12 @@ select_atk:
         param.m_unk20 = 1;
         TskAttack::create(self->m_id, &param);
         gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
-        self->m_unk178 = 0;
+        self->m_chargeTimer = 0;
         self->m_step = 1;
         break;
     }
     case 4:
-        self->m_unk198 = 0;
+        self->m_useRightArm = 0;
         self->m_step = 5;
         emyPlayMotion(self, atk, 0);
         self->m_yawSpeed = 0.095199775f;
@@ -1264,7 +1264,7 @@ select_atk:
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         break;
     case 3:
-        self->m_unk198 = 1;
+        self->m_useRightArm = 1;
         self->m_step = 5;
         emyPlayMotion(self, atk, 0);
         self->m_yawSpeed = -0.095199775f;
@@ -1277,7 +1277,7 @@ select_atk:
     }
     self->m_owner->setThinkEnable(1);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-    self->m_unk184 = self->m_unk180;
+    self->m_lastAtk = self->m_curAtk;
     return -1;
 }
 
@@ -1317,7 +1317,7 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
         param0.m_p0 = self->m_effPos[D_00298DD0];
         param0.m_p1 = self->m_effDir[D_00298DD0];
         param0.m_f18 = 0.5f;
-        param0.m_unk08 = 0;
+        param0.m_delay = 0;
         param0.m_f1C = 1.0f;
         param0.m_f20 = 1.0f;
         param0.m_f24 = 1.0f;
@@ -1342,7 +1342,7 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
                 y = -65.0f;
             }
             param1.m_kind = 0xC;
-            param1.m_unk08 = 0xA;
+            param1.m_delay = 0xA;
             param1.m_pos[0] = mat1[3][0];
             param1.m_pos[1] = y;
             param1.m_pos[2] = mat1[3][2];
@@ -1350,10 +1350,10 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
             param1.m_col[1] = g;
             param1.m_col[2] = b;
             param1.m_col[3] = 0.5f;
-            param1.m_unk1C = 100.0f;
+            param1.m_scale = 100.0f;
             param1.m_dur = 0xC8;
             effSpawn((&D_006FBD80)->getEffMan(), (Eff0Arg *)&param1);
-            clrAddDmg((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f);
+            clrAddDmg((ClrMain *)self->m_owner, param1.m_pos, param1.m_delay, param1.m_dur, 0, 80.0f);
         }
     }
 }
@@ -1407,7 +1407,7 @@ extern "C" int clrAtkReaches(ClrOutAtk *self, unsigned int target)
     ClrGetBonePos(target, "Bip01 Spine1", pos1);
     float radius = gamGetRadius(&D_007812C0, target, 0) + 32.0f;
 
-    if (self->m_unk198 != 0) {
+    if (self->m_useRightArm != 0) {
         ClrGetBonePos(self->m_id, "nodel_p_arm_r", pos2);
     } else {
         ClrGetBonePos(self->m_id, "nodel_p_arm_l", pos2);

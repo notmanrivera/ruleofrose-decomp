@@ -182,7 +182,7 @@ extern "C" void sysStartGame(int arg0)
         D_006E9840.setLightSet(1, 1, 1, 1, 1, 1, 0);
         func_0013C928(&D_006E9840.m_scene);
         D_006E9840.start();
-        seqInitDir(D_006E9840.m_unk97A6C, 1);
+        seqInitDir(D_006E9840.m_seqNo, 1);
         gamLoadCommon(&D_007812C0);
         if (arg0 != -1) {
             gamLoadChapter(&D_007812C0, arg0);

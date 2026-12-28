@@ -18,10 +18,10 @@ extern int D_007A3210;
 
 struct Fog3Entry {
     int id;
-    float unk04;
-    float unk08;
+    float m_distScale;
+    float m_minLerp;
     int unk0C;
-    float unk10;
+    float m_maxScale;
     int r, g, b;
 };
 
@@ -39,9 +39,9 @@ extern Fog3Entry *D_00298E18;   // the fog table entry in use (EffFog3)
 extern "C" int emyManGetState(EmyManager *, int);
 
 struct EffSpawnParam {
-    int unk00;
+    int m_kind;
     int unk04;
-    int unk08;
+    int m_delay;
     char pad0C[0x74];
 };
 extern "C" int emyIsAnyAlive();
@@ -131,13 +131,13 @@ extern "C" int init__8EffDust2P7Eff0Arg(EffDust2 *arg0, EffDust2Arg *arg1)
     }
     *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;
     arg0->m_posW = 1.0f;
-    arg0->m_unk40 = arg1->m_unk1C;
+    arg0->m_minScale = arg1->m_minScale;
     *(m2c_block12 *)&arg0->m_vel = *(m2c_block12 *)&arg1->m_vel;
     arg0->m_velW = 1.0f;
-    arg0->m_unk60 = arg1->m_unk2C;
+    arg0->m_maxScale = arg1->m_maxScale;
     *(m2c_block16 *)&arg0->m_color = *(m2c_block16 *)&arg1->m_color;
-    arg0->m_unk80 = arg1->m_unk40;
-    arg0->m_unk84 = 0;
+    arg0->m_primSize = arg1->m_primSize;
+    arg0->m_spawnStep = 0;
     for (int i = 0; i < 12; i++) {
         arg0->m_prims[i] = dust2EmitPrim(arg0, i * 8);
     }
@@ -159,14 +159,14 @@ extern "C" int dust2EmitPrim(EffDust2 *arg0, int arg1)
     EffMat4 mat;
     EffVec4A8 vec;
     EffDust2PrimArg param;
-    arg0->m_unk84 += 3;
-    float t = effRand() * 0.125f / 255.0f + (arg0->m_unk84 & 7) * 0.125f;
+    arg0->m_spawnStep += 3;
+    float t = effRand() * 0.125f / 255.0f + (arg0->m_spawnStep & 7) * 0.125f;
     func_00237340(mat.m);
     vec.x = effRand() * 6.2831852f / 255.0f - 3.1415926f;
     vec.y = effRand() * 6.2831852f / 255.0f;
     vec.z = vec.w = 0.0f;
     func_002378B0(mat.m, mat.m, &vec.x);
-    vec.x = vec.y = vec.z = arg0->m_unk40 + (arg0->m_unk60 - arg0->m_unk40) * t * effRand() / 255.0f;
+    vec.x = vec.y = vec.z = arg0->m_minScale + (arg0->m_maxScale - arg0->m_minScale) * t * effRand() / 255.0f;
     vec.w = 1.0f;
     func_00237A40(mat.m, mat.m, &vec.x);
     func_00237408(&vec.x, &arg0->m_vel.x, &arg0->m_pos.x);
@@ -179,7 +179,7 @@ extern "C" int dust2EmitPrim(EffDust2 *arg0, int arg1)
     param.m_pos.y = vec.y + mat.m[2][1];
     param.m_pos.z = vec.z + mat.m[2][2];
     param.m_color = arg0->m_color;
-    param.m_size = arg0->m_unk80;
+    param.m_size = arg0->m_primSize;
     // The matrix is done: its first rows hold the two directions.
     func_00237408(mat.m[0], &arg0->m_vel.x, &arg0->m_pos.x);
     t = effVecLength3(mat.m[0]);
@@ -519,8 +519,8 @@ extern "C" int init__7EffFog1P7Eff0Arg(EffFog1 *arg0, EffFog1Arg *arg1)
         arg0->m_pos.y -= arg0->m_sizeY * 0.5f;
     }
     arg0->m_basePos = arg0->m_pos;
-    arg0->m_unk60 = arg1->m_unk24;
-    arg0->m_unk64 = arg1->m_unk28;
+    arg0->m_alpha = arg1->m_alpha;
+    arg0->m_driftSpeed = arg1->m_driftSpeed;
     arg0->m_tick = (effRand() * 540) / 255;
     return 1;
 }
@@ -544,8 +544,8 @@ extern "C" void EffFog1__vfunc_08(EffFog1 *arg0, EffRenderParam *arg1, I3dRender
     DogEntityEx *cam = &D_00298E08->m_camera;
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
-    arg0->m_pos.x += mat.m[0][0] * arg0->m_unk64;
-    arg0->m_pos.z += mat.m[0][2] * arg0->m_unk64;
+    arg0->m_pos.x += mat.m[0][0] * arg0->m_driftSpeed;
+    arg0->m_pos.z += mat.m[0][2] * arg0->m_driftSpeed;
     func_00237A40(mat.m, mat.m, &arg0->m_sizeX);
     *(EffVec4A8 *)mat.m[3] = arg0->m_pos;
     float fade[10] = { 0.0f, 0.0f, 0.5f, 1.0f, 0.6f, 1.0f, 0.6f, 1.0f, 0.5f, 0.0f };
@@ -557,9 +557,9 @@ extern "C" void EffFog1__vfunc_08(EffFog1 *arg0, EffRenderParam *arg1, I3dRender
     effApplyAmbient(&colors.m_v[0].x);
     colors.m_v[1] = colors.m_v[2] = colors.m_v[3] = colors.m_v[0];
     int no2 = (arg0->m_tick + 45) % 540 / 60;
-    colors.m_v[2].w = colors.m_v[0].w = (fade[no2] + (fade[no2 + 1] - fade[no2]) * ((arg0->m_tick + 45) % 60) / 60.0f) * arg0->m_unk60;
+    colors.m_v[2].w = colors.m_v[0].w = (fade[no2] + (fade[no2 + 1] - fade[no2]) * ((arg0->m_tick + 45) % 60) / 60.0f) * arg0->m_alpha;
     int no = arg0->m_tick % 540 / 60;
-    colors.m_v[3].w = colors.m_v[1].w = (fade[no] + (fade[no + 1] - fade[no]) * (arg0->m_tick % 60) / 60.0f) * arg0->m_unk60;
+    colors.m_v[3].w = colors.m_v[1].w = (fade[no] + (fade[no + 1] - fade[no]) * (arg0->m_tick % 60) / 60.0f) * arg0->m_alpha;
     EffFire1Quad positions = {
         { { -0.5f, -0.5f, 0.0f, 1.0f }, { 0.5f, -0.5f, 0.0f, 1.0f },
           { -0.5f, 0.5f, 0.0f, 1.0f }, { 0.5f, 0.5f, 0.0f, 1.0f } }
@@ -764,8 +764,8 @@ extern "C" void updateZDepth__11EffFog2Prim(EffFog2Prim *arg0)
 extern "C" void effStartFog3()
 {
     EffSpawnParam param;
-    param.unk00 = 0x1A;
-    param.unk08 = 0;
+    param.m_kind = 0x1A;
+    param.m_delay = 0;
     MagScene *scene = &D_006FBD80;
     effSpawn(scene->getEffMan(), (Eff0Arg *)&param);
 }
@@ -864,11 +864,11 @@ extern "C" void fog3Apply(int arg0, int arg1)
     MagFogParam src = fogBase(&D_006FBD80);
     Fog3Entry *e = D_00298E18;
     MagFogParam dst;
-    dst.m_near = src.m_near * e->unk04;
+    dst.m_near = src.m_near * e->m_distScale;
     float d = src.m_max - src.m_min;
-    dst.m_min = src.m_min + d * e->unk08;
-    dst.m_far = src.m_far * e->unk04;
-    dst.m_max = src.m_max * e->unk10;
+    dst.m_min = src.m_min + d * e->m_minLerp;
+    dst.m_far = src.m_far * e->m_distScale;
+    dst.m_max = src.m_max * e->m_maxScale;
     dst.m_color[0] = (float)e->r / 255.0f;
     dst.m_color[1] = (float)e->g / 255.0f;
     dst.m_color[2] = (float)e->b / 255.0f;
@@ -936,16 +936,16 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
     if ((temp_v0 % arg0->m_interval) == 0) {
         if (D_00298E14 & 1) {
             if (emyAreAllDead()) {
-                param.unk00 = 0x1C;
-                param.unk08 = 0x96;
+                param.m_kind = 0x1C;
+                param.m_delay = 0x96;
                 effSpawn((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
                 var_v0 = 0xB4;
                 goto done;
             }
         } else {
             if (emyIsAnyAlive()) {
-                param.unk08 = 0;
-                param.unk00 = 0x1B;
+                param.m_delay = 0;
+                param.m_kind = 0x1B;
                 effSpawn((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
             }
         }

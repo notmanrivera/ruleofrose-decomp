@@ -4,20 +4,20 @@
 #include "emy/emy.h"
 
 struct DwfOutFort : public EmyOut {
-    int m_unk38;                        // +0x38: dwarf variant (0..2)
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
+    int m_dwfType;                        // +0x38: dwarf variant (0..2)
+    int m_jumpFrame;                        // +0x3C
+    int m_grabSide;                        // +0x40
+    int m_attachNode;                        // +0x44
+    int m_grabTimer;                        // +0x48
 
     int exec();
     void exit();
 };
 
 struct DwfOutIrritate : public EmyOut {
-    int m_unk38;                        // +0x38: dwarf variant (0..2)
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
+    int m_dwfType;                        // +0x38: dwarf variant (0..2)
+    int m_motionKind;                        // +0x3C
+    int m_repeatCount;                        // +0x40
 
     void enter();
     int exec();
@@ -25,8 +25,8 @@ struct DwfOutIrritate : public EmyOut {
 };
 
 struct DwfOutDead : public EmyOut {
-    int m_unk38;                        // +0x38: dwarf variant (0..2)
-    int m_unk3C;                        // +0x3C
+    int m_dwfType;                        // +0x38: dwarf variant (0..2)
+    int m_reviveTimer;                        // +0x3C
 
     void exit();
 };

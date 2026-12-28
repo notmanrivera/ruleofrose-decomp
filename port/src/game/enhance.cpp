@@ -460,7 +460,7 @@ int ror_enhance_dodge(MagLifePC *pc, BedPad *pad)
     ror_enhance_saves_free(pc);
     if (g_enhance.dodge == 0.0f)
         return 0;
-    if (pc->m_no < MODE_WAIT || pc->m_no > MODE_READY_MOVE || pc->m_health_stat >= 3 || pc->m_unk54 == 1) {
+    if (pc->m_no < MODE_WAIT || pc->m_no > MODE_READY_MOVE || pc->m_health_stat >= 3 || pc->m_ctrlMode == 1) {
         s_dodge = 0;
         return 0;
     }

@@ -27,7 +27,7 @@ struct EmyDistTable {
 extern const EmyDistTable D_002EA450;
 extern "C" int pcGetWeaponUid(MagLifePC *self);
 extern "C" int gamReload(GamMan *theGamMan, int theA);
-struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
+struct EffKind27Param { int m_kind; int m_unk04; int m_delay; int m_parent; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
 extern "C" int damageCalcByPlayer(int theA, int theB);
 extern const char D_002EA208[];
 // The object at +0x22220 of the game manager. Through a pointer, as an inline
@@ -480,7 +480,7 @@ extern "C" void pcStartReload(MagLifePC *self)
     if (self->m_shellNum > 0) {
         EffKind27Param param;
         param.m_kind = 0x27;
-        param.m_unk04 = param.m_unk08 = 0;
+        param.m_unk04 = param.m_delay = 0;
         DogActor *actor = self->m_actor;
         param.m_pos[0] = actor->m_pos.m_x;
         param.m_pos[1] = actor->m_pos.m_y;

@@ -41,30 +41,30 @@ extern "C" int utlRandRange(int, int);
 extern "C" void sceneSaveCamera(MagScene *);   // mag/magscenecamera.h
 struct MagMenuSp2 : public MagLifeHead {
     void *m_scene;                  // +0x30
-    int m_unk34;                    // +0x34
-    int m_unk38;                    // +0x38
+    int m_menuKind;                    // +0x34
+    int m_param;                    // +0x38
     int m_unk3C;                    // +0x3C
     int m_chara[4];                 // +0x40
-    int m_unk50;                    // +0x50
-    int m_unk54[3];                 // +0x54
-    int m_unk60[3];                 // +0x60
-    int m_unk6C;                    // +0x6C
+    int m_cursor;                    // +0x50
+    int m_curAngle[3];                 // +0x54
+    int m_targetAngle[3];                 // +0x60
+    int m_result;                    // +0x6C
 
-    void setMode(int mode) { m_unk04 = -1; m_mode = mode; }
+    void setMode(int mode) { m_frame = -1; m_mode = mode; }
 };
 extern void *_vt$19MagLifeMenuSpecial2[];
 struct MagMenuSp1 : public MagLifeHead {
     void *m_scene;                  // +0x30
     int m_unk34;                    // +0x34
-    int m_unk38;                    // +0x38
+    int m_param;                    // +0x38
     int m_unk3C;                    // +0x3C
     int m_chara[5];                 // +0x40
-    int m_unk54;                    // +0x54
-    int m_unk58[3];                 // +0x58
-    int m_unk64[3];                 // +0x64
-    int m_unk70;                    // +0x70
+    int m_cursor;                    // +0x54
+    int m_curAngle[3];                 // +0x58
+    int m_targetAngle[3];                 // +0x64
+    int m_result;                    // +0x70
 
-    void setMode(int mode) { m_unk04 = -1; m_mode = mode; }
+    void setMode(int mode) { m_frame = -1; m_mode = mode; }
 } ALIGNED(8);
 extern void *_vt$18MagLifeMenuSpecial[];
 #undef ASSERT_FILE
@@ -94,7 +94,7 @@ extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
         ((MagScene *)self->m_scene)->m_actorFlags[id] |= 8;
     }
     sceneSaveCamera((MagScene *)self->m_scene);
-    self->m_unk04 = -1;
+    self->m_frame = -1;
     self->m_mode = 0;
 }
 
@@ -123,46 +123,46 @@ extern "C" int isInit__18MagLifeMenuSpecial(MagMenuSp *self)
 extern "C" int processPad__18MagLifeMenuSpecialRC6BedPad(MagMenuSp1 *self, BedPad *pad)
 {
     if (self->m_mode == 6) {
-        return self->m_unk70;
+        return self->m_result;
     }
     if (self->m_mode == 2) {
         unsigned int repeat = pad->m_repeat;
         if ((repeat >> BEDPAD_BIT_CIRCLE) & 1) {
-            self->m_unk70 = 1;
+            self->m_result = 1;
             self->setMode(5);
         } else if ((repeat >> BEDPAD_BIT_CROSS) & 1) {
-            if (self->m_unk58[0] == -0x4000 && self->m_unk58[1] == -0x4000 && self->m_unk58[2] == -0x4000) {
+            if (self->m_curAngle[0] == -0x4000 && self->m_curAngle[1] == -0x4000 && self->m_curAngle[2] == -0x4000) {
                 self->setMode(4);
             }
         }
 
         int dpad = pad->m_dpadRepeat;
         if (dpad & BEDPAD_LEFT) {
-            self->m_unk54--;
-            if (self->m_unk54 < 0) {
-                self->m_unk54 = 2;
+            self->m_cursor--;
+            if (self->m_cursor < 0) {
+                self->m_cursor = 2;
             }
         } else if (dpad & BEDPAD_RIGHT) {
-            self->m_unk54++;
-            if (self->m_unk54 >= 3) {
-                self->m_unk54 = 0;
+            self->m_cursor++;
+            if (self->m_cursor >= 3) {
+                self->m_cursor = 0;
             }
         } else if (dpad & BEDPAD_UP) {
-            self->m_unk64[self->m_unk54] += 0x1000;
-            if (self->m_unk64[self->m_unk54] < -0x4000) {
-                self->m_unk64[self->m_unk54] += 0x8000;
+            self->m_targetAngle[self->m_cursor] += 0x1000;
+            if (self->m_targetAngle[self->m_cursor] < -0x4000) {
+                self->m_targetAngle[self->m_cursor] += 0x8000;
             }
-            if (self->m_unk64[self->m_unk54] >= 0x4000) {
-                self->m_unk64[self->m_unk54] -= 0x8000;
+            if (self->m_targetAngle[self->m_cursor] >= 0x4000) {
+                self->m_targetAngle[self->m_cursor] -= 0x8000;
             }
             self->setMode(3);
         } else if (dpad & BEDPAD_DOWN) {
-            self->m_unk64[self->m_unk54] -= 0x1000;
-            if (self->m_unk64[self->m_unk54] < -0x4000) {
-                self->m_unk64[self->m_unk54] += 0x8000;
+            self->m_targetAngle[self->m_cursor] -= 0x1000;
+            if (self->m_targetAngle[self->m_cursor] < -0x4000) {
+                self->m_targetAngle[self->m_cursor] += 0x8000;
             }
-            if (self->m_unk64[self->m_unk54] >= 0x4000) {
-                self->m_unk64[self->m_unk54] -= 0x8000;
+            if (self->m_targetAngle[self->m_cursor] >= 0x4000) {
+                self->m_targetAngle[self->m_cursor] -= 0x8000;
             }
             self->setMode(3);
         }
@@ -171,7 +171,7 @@ extern "C" int processPad__18MagLifeMenuSpecialRC6BedPad(MagMenuSp1 *self, BedPa
             DogActor *actor = ((MagScene *)self->m_scene)->getActor(self->m_chara[i + 1]);
 #line 171
             ASSERT_S(actor, D_002ED0A8);
-            if (i == self->m_unk54) {
+            if (i == self->m_cursor) {
                 actor->m_attention = 0;
             } else {
                 actor->m_attention = -1;
@@ -269,7 +269,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
         case 3: {
             int moved = 0;
             for (i = 0; i < 3; i++) {
-                int diff = self->m_unk64[i] - self->m_unk58[i];
+                int diff = self->m_targetAngle[i] - self->m_curAngle[i];
                 if (diff < -0x4000) {
                     diff += 0x8000;
                 }
@@ -279,20 +279,20 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
                 if (diff != 0) {
                     moved++;
                     if (diff > 0) {
-                        self->m_unk58[i] += 0x100;
+                        self->m_curAngle[i] += 0x100;
                     }
                     if (diff < 0) {
-                        self->m_unk58[i] -= 0x100;
+                        self->m_curAngle[i] -= 0x100;
                     }
                 } else {
-                    if (self->m_unk58[i] < -0x4000) {
-                        self->m_unk58[i] += 0x8000;
+                    if (self->m_curAngle[i] < -0x4000) {
+                        self->m_curAngle[i] += 0x8000;
                     }
-                    if (self->m_unk58[i] >= 0x4000) {
-                        self->m_unk58[i] -= 0x8000;
+                    if (self->m_curAngle[i] >= 0x4000) {
+                        self->m_curAngle[i] -= 0x8000;
                     }
                 }
-                actor[i + 1]->setRot((float)self->m_unk58[i] * DOG_PI2 / 32768.0f, 0.0f, 0.0f);
+                actor[i + 1]->setRot((float)self->m_curAngle[i] * DOG_PI2 / 32768.0f, 0.0f, 0.0f);
             }
             if (moved == 0) {
                 self->setMode(2);
@@ -300,15 +300,15 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
             break;
         }
         case 4:
-            if (self->m_unk04 <= 0) {
-                self->m_unk70 = 2;
+            if (self->m_frame <= 0) {
+                self->m_result = 2;
                 for (i = 0; i < 4; i++) {
                     actor[i]->setHide(true);
                 }
                 ((MagScene *)self->m_scene)->m_actorFlags[self->m_chara[0]] = 8;
                 actor[0]->setHide(false);
                 actor[0]->playMotion(0, 0, 0.016666694f, -1, -1);
-                self->m_unk04 = 1;
+                self->m_frame = 1;
                 return;
             }
             if (actor[0]->isMotionRunning() == 0) {
@@ -316,7 +316,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
             }
             break;
         case 5:
-            if (self->m_unk04 <= 0) {
+            if (self->m_frame <= 0) {
                 DogActor *a;
                 int *p = &self->m_chara[4];
                 int j;
@@ -327,7 +327,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
                     a->m_attention = -1;
                 }
                 requestFadeOut((MagScene *)self->m_scene, 0x1E, 7, 0);
-                self->m_unk04 = 1;
+                self->m_frame = 1;
             }
             if (getFadeState((MagScene *)self->m_scene) >= 5) {
                 self->setMode(6);
@@ -347,27 +347,27 @@ extern "C" void __18MagLifeMenuSpecial(MagMenuSp1 *self)
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;
 #else
-    self->m_mode = self->m_unk04 = self->m_unk08 = self->m_unk0C = 0;
+    self->m_mode = self->m_frame = self->m_unk08 = self->m_unk0C = 0;
 #endif
-    self->m_unk10 = 1;
-    self->m_unk04 = -1;
+    self->m_mask = 1;
+    self->m_frame = -1;
     self->m_mode = 0;
     self->m_hide = 0;
     self->m_scene20 = 0;
     self->m_vtable = _vt$18MagLifeMenuSpecial;
     self->m_scene = 0;
-    self->m_unk54 = 0;
-    self->m_unk70 = 0;
+    self->m_cursor = 0;
+    self->m_result = 0;
     for (i = 0; i < 5; i++) {
         self->m_chara[i] = -1;
     }
     self->m_unk34 = -1;
     self->m_scene = 0;
     for (i = 0; i < 3; i++) {
-        self->m_unk58[i] = 0;
-        self->m_unk64[i] = 0;
+        self->m_curAngle[i] = 0;
+        self->m_targetAngle[i] = 0;
     }
-    self->m_unk04 = -1;
+    self->m_frame = -1;
     self->m_mode = 0;
 }
 
@@ -390,7 +390,7 @@ extern "C" void init__19MagLifeMenuSpecial2P10DogTexInfo(MagMenuSp2 *self)
     Tbl4s_v09 tbl0 = D_002ED0F0;
     Tbl3s_v09 tbl1 = D_002ED0F8;
     {
-        int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl0.m_a[self->m_unk34], 0);
+        int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl0.m_a[self->m_menuKind], 0);
         self->m_chara[0] = id;
         ((MagScene *)self->m_scene)->m_actorFlags[id] |= 8;
     }
@@ -402,7 +402,7 @@ extern "C" void init__19MagLifeMenuSpecial2P10DogTexInfo(MagMenuSp2 *self)
         ((MagScene *)self->m_scene)->m_actorFlags[id] |= 8;
     }
     sceneSaveCamera((MagScene *)self->m_scene);
-    self->m_unk04 = -1;
+    self->m_frame = -1;
     self->m_mode = 0;
 }
 
@@ -432,15 +432,15 @@ extern "C" int isInit__19MagLifeMenuSpecial2(MagMenuSp *self)
 extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedPad *pad)
 {
     if (self->m_mode == 8) {
-        return self->m_unk6C;
+        return self->m_result;
     }
     if (self->m_mode == 3) {
         unsigned int repeat = pad->m_repeat;
         if ((repeat >> BEDPAD_BIT_CIRCLE) & 1) {
-            self->m_unk6C = 1;
+            self->m_result = 1;
             self->setMode(7);
         } else if ((repeat >> BEDPAD_BIT_CROSS) & 1) {
-            int n = self->m_unk38;
+            int n = self->m_param;
             int d0 = -((n / 100) % 10);
             int d1 = -((n / 10) % 10);
             int d2 = -(n % 10);
@@ -456,12 +456,12 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
             if (d2 < -0x5000) {
                 d2 += 0xA000;
             }
-            if (self->m_unk54[0] == d0 && self->m_unk54[1] == d1 && self->m_unk54[2] == d2) {
-                self->m_unk6C = 2;
+            if (self->m_curAngle[0] == d0 && self->m_curAngle[1] == d1 && self->m_curAngle[2] == d2) {
+                self->m_result = 2;
                 self->setMode(5);
             } else {
                 self->setMode(5);
-                self->m_unk6C = 0;
+                self->m_result = 0;
             }
             utlPlaySound(0xC2, 0, 0);
         }
@@ -469,32 +469,32 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
         int dpad = pad->m_dpadRepeat;
         int changed = 0;
         if (dpad & BEDPAD_LEFT) {
-            self->m_unk50--;
-            if (self->m_unk50 < 0) {
-                self->m_unk50 = 2;
+            self->m_cursor--;
+            if (self->m_cursor < 0) {
+                self->m_cursor = 2;
             }
         } else if (dpad & BEDPAD_RIGHT) {
-            self->m_unk50++;
-            if (self->m_unk50 >= 3) {
-                self->m_unk50 = 0;
+            self->m_cursor++;
+            if (self->m_cursor >= 3) {
+                self->m_cursor = 0;
             }
         } else if (dpad & BEDPAD_UP) {
-            self->m_unk60[self->m_unk50] += 0x1000;
-            if (self->m_unk60[self->m_unk50] < -0x5000) {
-                self->m_unk60[self->m_unk50] += 0xA000;
+            self->m_targetAngle[self->m_cursor] += 0x1000;
+            if (self->m_targetAngle[self->m_cursor] < -0x5000) {
+                self->m_targetAngle[self->m_cursor] += 0xA000;
             }
-            if (self->m_unk60[self->m_unk50] >= 0x5000) {
-                self->m_unk60[self->m_unk50] -= 0xA000;
+            if (self->m_targetAngle[self->m_cursor] >= 0x5000) {
+                self->m_targetAngle[self->m_cursor] -= 0xA000;
             }
             self->setMode(4);
             changed = 1;
         } else if (dpad & BEDPAD_DOWN) {
-            self->m_unk60[self->m_unk50] -= 0x1000;
-            if (self->m_unk60[self->m_unk50] < -0x5000) {
-                self->m_unk60[self->m_unk50] += 0xA000;
+            self->m_targetAngle[self->m_cursor] -= 0x1000;
+            if (self->m_targetAngle[self->m_cursor] < -0x5000) {
+                self->m_targetAngle[self->m_cursor] += 0xA000;
             }
-            if (self->m_unk60[self->m_unk50] >= 0x5000) {
-                self->m_unk60[self->m_unk50] -= 0xA000;
+            if (self->m_targetAngle[self->m_cursor] >= 0x5000) {
+                self->m_targetAngle[self->m_cursor] -= 0xA000;
             }
             self->setMode(4);
             changed = 1;
@@ -504,7 +504,7 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
             DogActor *actor = ((MagScene *)self->m_scene)->getActor(self->m_chara[i + 1]);
 #line 543
             ASSERT_S(actor, D_002ED0A8);
-            if (i == self->m_unk50) {
+            if (i == self->m_cursor) {
                 actor->m_attention = 1;
             } else {
                 actor->m_attention = -1;
@@ -567,7 +567,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
             float center[4];
             float radius;
             func_0021A828(((MagScene *)self->m_scene)->getActor(self->m_chara[0])->m_i3r_root, center, &radius);
-            int t = self->m_unk04;
+            int t = self->m_frame;
             if (t < 0) {
                 t = 0;
             }
@@ -589,7 +589,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
         case 4: {
             int moved = 0;
             for (i = 0; i < 3; i++) {
-                int diff = self->m_unk60[i] - self->m_unk54[i];
+                int diff = self->m_targetAngle[i] - self->m_curAngle[i];
                 if (diff < -0x5000) {
                     diff += 0xA000;
                 }
@@ -599,20 +599,20 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                 if (diff != 0) {
                     moved++;
                     if (diff > 0) {
-                        self->m_unk54[i] += 0x100;
+                        self->m_curAngle[i] += 0x100;
                     }
                     if (diff < 0) {
-                        self->m_unk54[i] -= 0x100;
+                        self->m_curAngle[i] -= 0x100;
                     }
                 } else {
-                    if (self->m_unk54[i] < -0x5000) {
-                        self->m_unk54[i] += 0xA000;
+                    if (self->m_curAngle[i] < -0x5000) {
+                        self->m_curAngle[i] += 0xA000;
                     }
-                    if (self->m_unk54[i] >= 0x5000) {
-                        self->m_unk54[i] -= 0xA000;
+                    if (self->m_curAngle[i] >= 0x5000) {
+                        self->m_curAngle[i] -= 0xA000;
                     }
                 }
-                actor[i + 1]->setRot((float)self->m_unk54[i] * DOG_PI2 / 40960.0f, 0.0f, 0.0f);
+                actor[i + 1]->setRot((float)self->m_curAngle[i] * DOG_PI2 / 40960.0f, 0.0f, 0.0f);
             }
             if (moved == 0) {
                 self->setMode(3);
@@ -620,7 +620,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
             break;
         }
         case 5:
-            if (self->m_unk04 < 0x14) {
+            if (self->m_frame < 0x14) {
                 float x = (float)(utlRandRange(0, 10) - 5) * 0.08f;
                 float y = (float)(utlRandRange(0, 10) - 5) * 0.08f;
                 for (int j = 0; j < 4; j++) {
@@ -630,7 +630,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                     a->m_pos.m_z = 0.0f;
                     a->m_dirty = 1;
                 }
-            } else if (self->m_unk04 < 0x28) {
+            } else if (self->m_frame < 0x28) {
                 for (int j = 0; j < 4; j++) {
                     DogActor *a = ((MagScene *)self->m_scene)->getActor(self->m_chara[j]);
                     float z = 0.0f;
@@ -639,7 +639,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                     a->m_pos.m_z = z;
                     a->m_dirty = 1;
                 }
-            } else if (self->m_unk6C != 0) {
+            } else if (self->m_result != 0) {
                 utlPlaySound(0xC3, 0, 0);
                 self->setMode(6);
             } else {
@@ -648,17 +648,17 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
             }
             break;
         case 6:
-            if (self->m_unk04 <= 0) {
-                self->m_unk6C = 2;
+            if (self->m_frame <= 0) {
+                self->m_result = 2;
                 actor[0]->setInterpolation(0);
                 actor[0]->playMotion(1, 0, 0.016666694f, -1, -1);
-                self->m_unk04 = 1;
+                self->m_frame = 1;
             } else if (actor[0]->isMotionRunning() == 0) {
                 self->setMode(8);
             }
             break;
         case 7:
-            if (self->m_unk04 <= 0) {
+            if (self->m_frame <= 0) {
                 DogActor *a;
                 int *p = &self->m_chara[1];
                 int j;
@@ -669,7 +669,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                     a->m_attention = -1;
                 }
                 requestFadeOut((MagScene *)self->m_scene, 0x1E, 7, 0);
-                self->m_unk04 = 1;
+                self->m_frame = 1;
             }
             if (getFadeState((MagScene *)self->m_scene) >= 5) {
                 self->setMode(8);
@@ -689,27 +689,27 @@ extern "C" void __19MagLifeMenuSpecial2(MagMenuSp2 *self)
 #ifdef TARGET_PS2
     *(u_long128 *)&self->m_mode = 0;
 #else
-    self->m_mode = self->m_unk04 = self->m_unk08 = self->m_unk0C = 0;
+    self->m_mode = self->m_frame = self->m_unk08 = self->m_unk0C = 0;
 #endif
-    self->m_unk10 = 1;
-    self->m_unk04 = -1;
+    self->m_mask = 1;
+    self->m_frame = -1;
     self->m_mode = 0;
     self->m_hide = 0;
     self->m_scene20 = 0;
     self->m_vtable = _vt$19MagLifeMenuSpecial2;
     self->m_scene = 0;
-    self->m_unk50 = 0;
-    self->m_unk6C = 0;
+    self->m_cursor = 0;
+    self->m_result = 0;
     for (i = 0; i < 4; i++) {
         self->m_chara[i] = -1;
     }
-    self->m_unk34 = -1;
+    self->m_menuKind = -1;
     self->m_scene = 0;
     for (i = 0; i < 3; i++) {
-        self->m_unk54[i] = 0;
-        self->m_unk60[i] = 0;
+        self->m_curAngle[i] = 0;
+        self->m_targetAngle[i] = 0;
     }
-    self->m_unk04 = -1;
+    self->m_frame = -1;
     self->m_mode = 0;
 }
 

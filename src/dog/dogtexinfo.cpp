@@ -52,17 +52,17 @@ tag_I3dTexInfo_s *DogTexInfo::getTexInfo(int theN)
 // 0x0011626C
 void DogTexInfo::func_0011626C(int theA, int theB, int theC)
 {
-    m_unk14 = theA;
-    m_unk18 = theB;
-    m_unk1C = theC;
+    m_tint_r = theA;
+    m_tint_g = theB;
+    m_tint_b = theC;
 }
 
 // 0x0011627C
 void DogTexInfo::clear()
 {
-    m_unk14 = 255;
-    m_unk18 = 220;
-    m_unk1C = 152;
+    m_tint_r = 255;
+    m_tint_g = 220;
+    m_tint_b = 152;
     m_max_tex = 0;
     m_num_tex = 0;
     m_tex_info = 0;
@@ -637,7 +637,7 @@ int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int 
 
 
 // 0x001170B8: loads a pack's TM2 files, as named: those theI3r uses, or
-// all of them. theTint: pass m_unk14..1C to tm2Tint first.
+// all of them. theTint: pass m_tint_r..1C to tm2Tint first.
 // One `return 0` after an if/else: with a `return 0` ending the first
 // branch, loop.c moves the `return -2`/`return -1` blocks out of the loops.
 int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, int theTint)
@@ -672,7 +672,7 @@ int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, in
             }
             Tm2Header *tm2 = (Tm2Header *)thePfh->getFileTop(i);
             if (theTint) {
-                tm2Tint(tm2, m_unk14, m_unk18, m_unk1C);
+                tm2Tint(tm2, m_tint_r, m_tint_g, m_tint_b);
             }
             if (loadTM2(name, tm2, theFlags, -1) < 0) {
                 return -2;
@@ -683,7 +683,7 @@ int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, in
             name = names[i];
             Tm2Header *tm2 = (Tm2Header *)thePfh->getFileTop(i);
             if (theTint) {
-                tm2Tint(tm2, m_unk14, m_unk18, m_unk1C);
+                tm2Tint(tm2, m_tint_r, m_tint_g, m_tint_b);
             }
             if (loadTM2(name, tm2, theFlags, -1) < 0) {
                 return -1;

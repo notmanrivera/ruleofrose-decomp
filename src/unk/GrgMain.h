@@ -11,13 +11,13 @@
 
 struct GrgMain : EmyMain {
     int m_condFlags[0x0C];              // +0x204..+0x233: the state table's row
-    unsigned char m_unk234;             // +0x234
-    unsigned char m_unk235;             // +0x235
-    unsigned char m_unk236;             // +0x236
-    unsigned char m_unk237;             // +0x237
-    int m_unk238;                       // +0x238
+    unsigned char m_isLost;             // +0x234
+    unsigned char m_inArea;             // +0x235
+    unsigned char m_isNear;             // +0x236
+    unsigned char m_doorCount;             // +0x237
+    int m_searchType;                       // +0x238
     int m_unk23C;                       // +0x23C
-    int m_unk240;                       // +0x240
+    int m_startReq;                       // +0x240
 
     ~GrgMain();
     void updateState();

@@ -78,9 +78,9 @@ struct MnuSvld : public MnuSvldBase1, public MnuSvldBase2 {
     int m_mcdRes;                       // +0x24E0
     int m_unk24E4;                      // +0x24E4
     int m_isLoad;                       // +0x24E8
-    int m_unk24EC;                      // +0x24EC
+    int m_confirmState;                      // +0x24EC
     int m_unk24F0;                      // +0x24F0
-    int m_unk24F4;                      // +0x24F4
+    int m_cardState;                      // +0x24F4
     int m_unk24F8;                      // +0x24F8
     int m_unk24FC;                      // +0x24FC
     int m_unk2500;                      // +0x2500
@@ -90,7 +90,7 @@ struct MnuSvld : public MnuSvldBase1, public MnuSvldBase2 {
     int m_scene;                        // +0x2730 (set by MagLifeMenuSave/Load)
     int m_active;                       // +0x2734
     int m_unk2738;                      // +0x2738
-    int m_unk273C;                      // +0x273C: 0 choosing a slot, 1 chosen, 2 cancelled
+    int m_slotChoice;                      // +0x273C: 0 choosing a slot, 1 chosen, 2 cancelled
     void *m_saveBuf;                    // +0x2740
     int m_winId;                        // +0x2744
     int m_winShown;                     // +0x2748

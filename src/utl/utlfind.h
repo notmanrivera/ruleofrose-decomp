@@ -12,7 +12,7 @@ class FCHRstat;
 struct UtlFind {
     int m_uid[4];       // +0x00: -1 when unused
     int m_num;          // +0x10
-    int m_unk14;        // +0x14: when 0, objects utlCheckUidFlag2 accepts smell 10 times weaker
+    int m_noWeakPenalty;        // +0x14: when 0, objects utlCheckUidFlag2 accepts smell 10 times weaker
 };
 
 int utlFindGetArea(ObjStat *theHandle);

@@ -8,7 +8,7 @@
 
 struct SeEntry {
     int m_id;                       // +0x00
-    int m_unk04;                    // +0x04
+    int m_actorNo;                    // +0x04
     int m_timer;                    // +0x08
 };
 STATIC_ASSERT(sizeof(SeEntry) == 0x0C, SeEntry_size);

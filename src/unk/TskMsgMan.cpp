@@ -1026,9 +1026,9 @@ void TskSysFunc::term()
         MagScene *base = &D_006FBD80;
         S2dMes *p = &base->m_s2dMes;
 
-        if (p->m_unk944 == temp_a0) {
-            p->m_unk94C = 0;
-            p->m_unk944 = 0;
+        if (p->m_showReq == temp_a0) {
+            p->m_fadeFrames = 0;
+            p->m_showReq = 0;
         }
     }
 }
@@ -1045,11 +1045,11 @@ extern "C" int sysFuncMessageLight(TskSysFunc *arg0)
     switch (arg0->m_step) {
     case 0x64: {
         volatile S2dMes *mes = D_006FBD80.getS2dMes();
-        mes->m_unk93C = arg0->m_mesParam;
+        mes->m_roomNo = arg0->m_mesParam;
         level = arg0->m_startLevel;
-        if (mes->m_unk944 == 0) {
-            mes->m_unk94C = level;
-            mes->m_unk944 = 1;
+        if (mes->m_showReq == 0) {
+            mes->m_fadeFrames = level;
+            mes->m_showReq = 1;
         }
         arg0->m_step = 0x65;
         arg0->m_cnt = arg0->m_waitCnt;
@@ -1059,9 +1059,9 @@ extern "C" int sysFuncMessageLight(TskSysFunc *arg0)
         if (arg0->m_cnt-- <= 0) {
             unsigned int val = arg0->m_endLevel;
             volatile S2dMes *mes = D_006FBD80.getS2dMes();
-            if (mes->m_unk944 == 1) {
-                mes->m_unk94C = val;
-                mes->m_unk944 = 0;
+            if (mes->m_showReq == 1) {
+                mes->m_fadeFrames = val;
+                mes->m_showReq = 0;
             }
             return 1;
         }

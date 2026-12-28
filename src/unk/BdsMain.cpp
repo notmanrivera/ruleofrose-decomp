@@ -16,8 +16,8 @@ struct BdsDeadVec4 {
 struct BdsDeadEffParam {
     int m_kind;
     int m_unk04;
-    int m_unk08;
-    int m_unk0C;
+    int m_delay;
+    int m_parent;
     BdsDeadVec4 m_pos;
     float m_rot[3];
     int m_num;
@@ -37,7 +37,7 @@ extern int _vt$12BdsOutStared;
 extern int _vt$10BdsOutDead;
 
 struct BdsOutWalk : EmyOut {
-    int m_unk38;                        // +0x38
+    int m_stepTimer;                        // +0x38
 
     void enter();
     int exec();
@@ -46,7 +46,7 @@ struct BdsOutWalk : EmyOut {
 STATIC_ASSERT(sizeof(BdsOutWalk) == 0x3C, BdsOutWalk_size);
 
 struct BdsOutStared : EmyOut {
-    unsigned short m_unk38;             // +0x38
+    unsigned short m_stareTimer;             // +0x38
     unsigned short m_pad3A;             // +0x3A
 
     void enter();
@@ -62,9 +62,9 @@ struct BdsOutSearch : EmyOut {
 };
 
 struct BdsOutAtk : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
+    int m_atkFrame;                        // +0x38
+    int m_hitPc;                        // +0x3C
+    int m_hitDog;                        // +0x40
 
     void enter();
     int exec();
@@ -73,7 +73,7 @@ struct BdsOutAtk : EmyOut {
 STATIC_ASSERT(sizeof(BdsOutAtk) == 0x44, BdsOutAtk_size);
 
 struct BdsOutWin : EmyOut {
-    float m_unk38;                      // +0x38
+    float m_reachDist;                      // +0x38
 
     void enter();
     int exec();
@@ -128,8 +128,8 @@ extern "C" void bdsMainInit(BdsMain *self)
     self->m_stateModes[3] = three;
     self->m_stateModes[4] = three;
     self->m_stateModes[5] = three;
-    self->m_unk204 = 0;
-    self->m_unk205 = 0;
+    self->m_isNear = 0;
+    self->m_inPcArea = 0;
     self->m_stateModes[0] = one;
     self->m_stateModes[1] = one;
     self->m_stateModes[8] = one;
@@ -182,13 +182,13 @@ extern "C" void think__7BdsMain(BdsMain *self)
     if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
         if (self->m_condFlags[0]) {
             if (!bdsIsInPcArea(self)) {
-                if (self->m_unk205) {
+                if (self->m_inPcArea) {
                     self->m_nextState = 0;
-                    self->m_unk205 = 0;
+                    self->m_inPcArea = 0;
                 }
                 return;
             }
-            self->m_unk205 = 1;
+            self->m_inPcArea = 1;
         }
         if (self->m_condFlags[1] && func_0014A230(self)) {
             self->m_nextState = 1;
@@ -196,16 +196,16 @@ extern "C" void think__7BdsMain(BdsMain *self)
             self->m_nextState = 2;
         } else {
             int result = bdsCheckNear(self);
-            if (self->m_unk204) {
+            if (self->m_isNear) {
                 if (!result) {
-                    self->m_unk204 = 0;
+                    self->m_isNear = 0;
                     if (self->m_condFlags[4]) {
                         self->m_nextState = 4;
                         return;
                     }
                 }
             } else if (result) {
-                self->m_unk204 = 1;
+                self->m_isNear = 1;
                 if (self->m_condFlags[3]) {
                     self->m_nextState = 3;
                     return;
@@ -235,8 +235,8 @@ void BdsMain::updateState()
         self->m_stateChanged = 1;
     } else if (self->m_nextState != -1) {
         int next = brainTake(self->m_brain, self->m_nextState);
-        self->m_unk205 = 0;
-        self->m_unk204 = 0;
+        self->m_inPcArea = 0;
+        self->m_isNear = 0;
         if (next != 0) {
             self->m_curState = next;
             self->m_stateChanged = 1;
@@ -349,7 +349,7 @@ int BdsOutWalk::exec()
     BdsOutWalk *self = this;
     float vec[4];
     int step = self->m_step;
-    self->m_unk38++;
+    self->m_stepTimer++;
 
     switch (step) {
     case 0: {
@@ -372,7 +372,7 @@ int BdsOutWalk::exec()
         }
         break;
     case 2:
-        if (self->m_unk38 >= 0x1E) {
+        if (self->m_stepTimer >= 0x1E) {
             bdsWalkSetStep(self, 0);
         }
         break;
@@ -479,7 +479,7 @@ extern "C" void bdsWalkSetStep(BdsOutWalk *self, int state)
 {
     if (self->m_step != state) {
         self->m_step = state;
-        self->m_unk38 = 0;
+        self->m_stepTimer = 0;
     }
 }
 
@@ -521,7 +521,7 @@ int BdsOutStared::exec()
             if (bwnIsBarking() != 0) {
                 return -1;
             }
-            self->m_unk38 = 0;
+            self->m_stareTimer = 0;
             self->m_step = 3;
             break;
         case 3:
@@ -530,7 +530,7 @@ int BdsOutStared::exec()
                 self->m_step = 0;
                 break;
             }
-            if (++self->m_unk38 >= 0x3C) {
+            if (++self->m_stareTimer >= 0x3C) {
                 self->stopVoice();
                 return 6;
             }
@@ -615,12 +615,12 @@ void BdsOutSearch::exit()
 void BdsOutAtk::enter()
 {
     BdsOutAtk *self = this;
-    self->m_unk40 = 0;
-    self->m_unk3C = 0;
+    self->m_hitDog = 0;
+    self->m_hitPc = 0;
     emyPickTarget(self, 0x64);
     self->m_step = 0;
     emyOutMoveTo(self, self->m_targetOid, 75.0f);
-    self->m_unk38 = 0;
+    self->m_atkFrame = 0;
     emyOutPlaySound(self, 0xB);
 }
 
@@ -644,66 +644,66 @@ int BdsOutAtk::exec()
         }
         break;
     case 1:
-        self->m_unk38++;
-        if ((float)BdsInRange(self->m_unk38, 0xC, 0x10) != 0.0f) {
-            if (self->m_unk3C == 0 && D_006E9840.getPcState() != 9) {
+        self->m_atkFrame++;
+        if ((float)BdsInRange(self->m_atkFrame, 0xC, 0x10) != 0.0f) {
+            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
-                    self->m_unk3C = 1;
+                    self->m_hitPc = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
                     emyOutPlaySound(self, 1);
                 }
             }
-            if (self->m_unk40 == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+            if (self->m_hitDog == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int target = dogOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
-                    self->m_unk40 = 1;
+                    self->m_hitDog = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
                     emyOutPlaySound(self, 1);
                 }
             }
         }
-        if (self->m_unk38 == 0x10) {
+        if (self->m_atkFrame == 0x10) {
             self->m_step = 3;
         }
         break;
     case 2:
-        self->m_unk38++;
-        if ((float)BdsInRange(self->m_unk38, 0xC, 0x10) != 0.0f ||
-            (float)BdsInRange(self->m_unk38, 0x20, 0x23) != 0.0f ||
-            (float)BdsInRange(self->m_unk38, 0x35, 0x38) != 0.0f) {
-            if (self->m_unk3C == 0 && D_006E9840.getPcState() != 9) {
+        self->m_atkFrame++;
+        if ((float)BdsInRange(self->m_atkFrame, 0xC, 0x10) != 0.0f ||
+            (float)BdsInRange(self->m_atkFrame, 0x20, 0x23) != 0.0f ||
+            (float)BdsInRange(self->m_atkFrame, 0x35, 0x38) != 0.0f) {
+            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
-                    self->m_unk3C = 1;
+                    self->m_hitPc = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
                     emyOutPlaySound(self, 1);
                 }
             }
-            if (self->m_unk40 == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+            if (self->m_hitDog == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
-                    self->m_unk40 = 1;
+                    self->m_hitDog = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
                     emyOutPlaySound(self, 1);
                 }
             }
         }
-        if (self->m_unk38 == 0x38) {
+        if (self->m_atkFrame == 0x38) {
             self->m_step = 3;
         }
         break;
     case 3:
         if (BdsAnimDone(self) != 0) {
-            self->m_unk40 = 0;
-            self->m_unk3C = 0;
+            self->m_hitDog = 0;
+            self->m_hitPc = 0;
             self->m_owner->setThinkEnable(1);
             self->m_step = 0;
             emyOutMoveTo(self, self->m_targetOid, 75.0f);
-            self->m_unk38 = 0;
+            self->m_atkFrame = 0;
         }
         break;
     }
@@ -730,7 +730,7 @@ void BdsOutWin::enter()
 int BdsOutWin::exec()
 {
     BdsOutWin *self = this;
-    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_reachDist, 0.7853981405496597f) != 0)) {
         self->m_owner->m_moveTask->stop();
         self->m_step = 1;
     }
@@ -766,7 +766,7 @@ void BdsOutDead::enter()
     param.m_num = num;
     param.m_pos.w = 0;
     param.m_rot[1] = 0.0f;
-    param.m_unk08 = 0;
+    param.m_delay = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);

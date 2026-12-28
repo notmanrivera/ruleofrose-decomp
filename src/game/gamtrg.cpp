@@ -1793,8 +1793,8 @@ extern "C" void mapReadInfo(GamMapObj *arg0, void *)
         arg0->m_floorNo = 0;
         return;
     }
-    arg0->m_floorNo = info->m_unk18[0];
-    arg0->m_placeNo = info->m_unk18[1];
+    arg0->m_floorNo = info->m_floorPlace[0];
+    arg0->m_placeNo = info->m_floorPlace[1];
 }
 
 extern "C" void func_001DBD4C(void) {

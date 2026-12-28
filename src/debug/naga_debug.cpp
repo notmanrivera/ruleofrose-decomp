@@ -113,11 +113,11 @@ void *nagaLoadFile(const char *theName)
     req.init();
     req.m_unk08 = 1;
     req.m_name = theName;
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     req.m_offset = 0;
     req.m_buf = p;
     req.m_size = size;
-    req.m_unk20 = 1;
+    req.m_closeOnEnd = 1;
     reader.beginRead(&req, 0);
     return p;
 }

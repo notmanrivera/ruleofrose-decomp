@@ -12,7 +12,7 @@
 struct DisplayMessage {
     char *m_lines[0x20];                // +0x00
     int m_lineNum;                      // +0x80
-    int m_unk84;                        // +0x84
+    int m_curLineIdx;                        // +0x84
     int m_timer;                        // +0x88
     void *m_vtable;                     // +0x8C
 

@@ -33,9 +33,9 @@ struct BufC0_544C {
 };
 struct HitOut50A8 {
     unsigned char m_pad00[0x10];
-    int m_unk10;
-    float m_unk14;
-    int m_unk18;
+    int m_hitOid;
+    float m_penetration;
+    int m_isSideHit;
     int m_unk1C;
 };
 extern const Tbl2_4370 D_002FC130;
@@ -614,9 +614,9 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             goto fail;
         }
         if (arg2 != 0) {
-            arg2->m_unk10 = arg1;
-            arg2->m_unk14 = 10.0f;
-            arg2->m_unk18 = 0;
+            arg2->m_hitOid = arg1;
+            arg2->m_penetration = 10.0f;
+            arg2->m_isSideHit = 0;
         }
         return 1;
     }
@@ -630,9 +630,9 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         float d = sqrtf(xx + zz);
         if (d < r + arg0->m_statRadius) {
             if (arg2 != 0) {
-                arg2->m_unk10 = arg1;
-                arg2->m_unk14 = r - d;
-                arg2->m_unk18 = 0;
+                arg2->m_hitOid = arg1;
+                arg2->m_penetration = r - d;
+                arg2->m_isSideHit = 0;
             }
             return 1;
         }
@@ -648,9 +648,9 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         float d = sqrtf(xx + zz);
         if (d < r + arg0->m_statRadius) {
             if (arg2 != 0) {
-                arg2->m_unk10 = arg1;
-                arg2->m_unk14 = r - d;
-                arg2->m_unk18 = 0;
+                arg2->m_hitOid = arg1;
+                arg2->m_penetration = r - d;
+                arg2->m_isSideHit = 0;
             }
             return 1;
         }
@@ -668,9 +668,9 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             float d2 = sqrtf(dxSq + dz2 * dz2);
             if (d2 < r + arg0->m_statRadius) {
                 if (arg2 != 0) {
-                    arg2->m_unk10 = arg1;
-                    arg2->m_unk14 = r - d2;
-                    arg2->m_unk18 = 1;
+                    arg2->m_hitOid = arg1;
+                    arg2->m_penetration = r - d2;
+                    arg2->m_isSideHit = 1;
                 }
                 return 1;
             }
@@ -694,9 +694,9 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             float d3 = sqrtf(d2 + dySq);
             if (d3 < r) {
                 if (arg2 != 0) {
-                    arg2->m_unk10 = arg1;
-                    arg2->m_unk14 = r - d3;
-                    arg2->m_unk18 = 0;
+                    arg2->m_hitOid = arg1;
+                    arg2->m_penetration = r - d3;
+                    arg2->m_isSideHit = 0;
                 }
                 return 1;
             }
@@ -761,8 +761,8 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
         if (arg2 == 0) {
             return 1;
         }
-        arg2->m_unk10 = arg1;
-        arg2->m_unk14 = 0.0f;
+        arg2->m_hitOid = arg1;
+        arg2->m_penetration = 0.0f;
         goto set18;
     case 2:
     case 3: {
@@ -789,8 +789,8 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
             }
             {
                 register float pen PS2_REG("$f0") = r - d23;
-                arg2->m_unk10 = arg1;
-                arg2->m_unk14 = pen;
+                arg2->m_hitOid = arg1;
+                arg2->m_penetration = pen;
             }
             goto set18;
         }
@@ -844,16 +844,16 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
         }
         {
             register float pen PS2_REG("$f0") = r - distance;
-            arg2->m_unk10 = arg1;
-            arg2->m_unk14 = pen;
+            arg2->m_hitOid = arg1;
+            arg2->m_penetration = pen;
         }
 set18:
         if (s2 != 0) {
             register int one PS2_REG("$2") = 1;
-            arg2->m_unk18 = one;
+            arg2->m_isSideHit = one;
             return one;
         }
-        arg2->m_unk18 = 0;
+        arg2->m_isSideHit = 0;
         return 1;
     }
 fail:

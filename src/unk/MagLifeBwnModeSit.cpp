@@ -183,7 +183,7 @@ extern "C" void init__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0
         idx = 1;
     }
     int table[4] = { 0x57, 0x4E, 0x60, 0x45 };
-    int motion = table[idx] + arg1->m_unk0C;
+    int motion = table[idx] + arg1->m_param;
     arg0->m_motion = motion;
     arg1->changeMotionState(motion, -1);
     bwnUpdateLimp(arg1);

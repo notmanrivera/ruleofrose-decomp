@@ -12,7 +12,7 @@ struct TskCameraParam0 {
     float m_pos[3];                     // +0x04..+0x0F
     float m_target[3];                  // +0x10..+0x1B
     float m_up[3];                      // +0x1C..+0x27
-    float m_unk28;                      // +0x28
+    float m_lookSpeed;                      // +0x28
 };
 
 extern int (TskCamera::*D_002FEFB0)();
@@ -78,10 +78,10 @@ extern "C" void cameraLookInit(TskCamera *self, void *arg1)
     self->m_vec40.f[1] = param->m_up[1];
     self->m_vec40.f[2] = param->m_up[2];
     self->m_vec40.f[3] = 0.0f;
-    self->m_lookSpeed = param->m_unk28;
+    self->m_lookSpeed = param->m_lookSpeed;
     self->m_vec70.f[0] = self->m_vec70.f[1] = self->m_vec70.f[2] = self->m_vec70.f[3] = 0.0f;
     self->m_vec80.f[0] = self->m_vec80.f[1] = self->m_vec80.f[2] = self->m_vec80.f[3] = 0.0f;
-    self->m_unk50 = self->m_unk54[0] = self->m_unk54[1] = self->m_unk54[2] = self->m_unk54[3] = self->m_unk54[4] = self->m_unk54[5] = self->m_unk54[6] = 0.0f;
+    self->m_lookPitch = self->m_lookAngles[0] = self->m_lookAngles[1] = self->m_lookAngles[2] = self->m_lookAngles[3] = self->m_lookAngles[4] = self->m_lookAngles[5] = self->m_lookAngles[6] = 0.0f;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskCamera", D_002FEFB0);
@@ -194,14 +194,14 @@ extern "C" int cameraLookStep(TskCamera *self)
     BedPad *pad = &sys->m_pad[0];
     float dy = pad->getLeftY() * self->m_lookSpeed;
     float dx = pad->getLeftX() * self->m_lookSpeed;
-    float x = self->m_unk50 - dy;
+    float x = self->m_lookPitch - dy;
     float y;
 
-    self->m_unk50 = (x < self->m_vec30.f[0]) ? self->m_vec30.f[0]
+    self->m_lookPitch = (x < self->m_vec30.f[0]) ? self->m_vec30.f[0]
                   : (self->m_vec40.f[0] < x) ? self->m_vec40.f[0] : x;
 
-    y = self->m_unk54[0] + dx;
-    self->m_unk54[0] = (y < self->m_vec30.f[1]) ? self->m_vec30.f[1]
+    y = self->m_lookAngles[0] + dx;
+    self->m_lookAngles[0] = (y < self->m_vec30.f[1]) ? self->m_vec30.f[1]
                      : (self->m_vec40.f[1] < y) ? self->m_vec40.f[1] : y;
 
     self->m_vec70.f[0] += ((float)rand() / 2147483520.0f - 0.5f) * 0.01f;
@@ -211,10 +211,10 @@ extern "C" int cameraLookStep(TskCamera *self)
     sceVu0ScaleVectorXYZ(v0, self->m_vec80.f, 0.85f);
     sceVu0ScaleVectorXYZ(v1, self->m_vec70.f, 0.1f);
     sceVu0AddVector(self->m_vec80.f, v0, v1);
-    sceVu0ScaleVectorXYZ(v0, &self->m_unk54[3], 0.9f);
-    sceVu0ScaleVectorXYZ(v1, &self->m_unk50, 0.1f);
-    sceVu0AddVector(&self->m_unk54[3], v0, v1);
-    sceVu0AddVector(v0, self->m_vec20.f, &self->m_unk54[3]);
+    sceVu0ScaleVectorXYZ(v0, &self->m_lookAngles[3], 0.9f);
+    sceVu0ScaleVectorXYZ(v1, &self->m_lookPitch, 0.1f);
+    sceVu0AddVector(&self->m_lookAngles[3], v0, v1);
+    sceVu0AddVector(v0, self->m_vec20.f, &self->m_lookAngles[3]);
     sceVu0AddVector(v0, v0, self->m_vec80.f);
 
     DogEntityEx *sound = (DogEntityEx *)D_006FBD80.getCamera();

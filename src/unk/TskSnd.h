@@ -18,21 +18,21 @@ public:
     int m_mode;                         // +0x34
     int m_maxCnt;                       // +0x38
     int m_cnt;                          // +0x3C
-    int m_unk40;                        // +0x40
+    int m_state;                        // +0x40
     unsigned char m_pad44[0x3C];        // +0x44..+0x7F
-    int m_unk80;                        // +0x80
+    int m_id;                        // +0x80
     int m_val84;                        // +0x84
     int m_val88;                        // +0x88
-    int m_unk8C;                        // +0x8C
-    int m_unk90;                        // +0x90
-    int m_unk94;                        // +0x94
-    float m_unk98;                      // +0x98
+    int m_hnd;                        // +0x8C
+    int m_reverb;                        // +0x90
+    int m_frames;                        // +0x94
+    float m_pitch;                      // +0x98
     int m_unk9C;                        // +0x9C
-    int m_unkA0;                        // +0xA0
-    int m_unkA4;                        // +0xA4
-    int m_unkA8;                        // +0xA8
-    int m_unkAC;                        // +0xAC
-    int m_unkB0;                        // +0xB0
+    int m_startL;                        // +0xA0
+    int m_startR;                        // +0xA4
+    int m_fadeMode;                        // +0xA8
+    int m_streamType;                        // +0xAC
+    int m_slotId;                        // +0xB0
     int m_unkB4;                        // +0xB4
     int m_unkB8;                        // +0xB8
     int m_unkBC;                        // +0xBC

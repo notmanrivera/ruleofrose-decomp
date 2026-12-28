@@ -525,7 +525,7 @@ extern "C" int pcStartAttack(MagLifePC *arg0, unsigned int theCombo)
                 if (list.m_info[i].m_ang <= -1.5707963f || list.m_info[i].m_ang >= 1.5707963f) {
                     continue;
                 }
-                list.m_info[i].m_pos.m_w = list.m_info[i].m_unk2C;
+                list.m_info[i].m_pos.m_w = list.m_info[i].m_radius;
                 hit.m_target_pos = &list.m_info[i].m_pos.m_x;
                 if (utlHitLine(&hit) != 0) {
                     hits++;
@@ -550,7 +550,7 @@ extern "C" void pcDamage(MagLifePC *arg0, int arg1, int arg2)
 {
     if ((arg0->m_actor != 0) && ((arg0->m_no != 0xE) || (arg0->m_data >= 8))) {
         pcSetMode(arg0, 0xE, (unsigned int) arg1, 1);
-        arg0->m_unk0C = arg2;
+        arg0->m_param = arg2;
     }
 }
 

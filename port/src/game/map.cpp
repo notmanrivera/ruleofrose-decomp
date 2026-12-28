@@ -22,8 +22,8 @@ extern MapPlaces D_002F7DC0;        // where each area's picture lies on the wor
 // The upper deck has a picture for each room.
 static int placeOf(const WrdRoom *room)
 {
-    if (room->m_unk18[1] != 0 || room->m_unk18[0] != 3)
-        return room->m_unk18[1];
+    if (room->m_floorPlace[1] != 0 || room->m_floorPlace[0] != 3)
+        return room->m_floorPlace[1];
     if (room->m_id >= 0x63 && room->m_id <= 0x6A)
         return room->m_id - 0x63 + 3;
     return room->m_id == 0x33 ? 11 : room->m_id == 0x32 ? 12 : 0;
@@ -32,8 +32,8 @@ static int placeOf(const WrdRoom *room)
 static bool usedDoorOf(int room)
 {
     const DOOR_OBJ *door = D_007812C0.m_doorObj;
-    for (int i = 0; i < D_007812C0.m_doorObjHead->m_unk08; i++, door++)
-        if (door->m_unk04 & DOOR_USED && !(door->m_unk04 & DOOR_LOCK) && (door->m_unk28 == room || door->m_unk2C == room))
+    for (int i = 0; i < D_007812C0.m_doorObjHead->m_doorCount; i++, door++)
+        if (door->m_flg & DOOR_USED && !(door->m_flg & DOOR_LOCK) && (door->m_frontMap == room || door->m_backMap == room))
             return true;
     return room == D_007812C0.m_mapNo;
 }
@@ -50,7 +50,7 @@ static bool carries(int uid)
 // The room behind it: the one of the two she is not in.
 static void leadsTo(const DOOR_OBJ *door, char *out)
 {
-    const int id = door->m_unk2C == D_007812C0.m_mapNo || door->m_unk2C == NO_ROOM ? door->m_unk28 : door->m_unk2C;
+    const int id = door->m_backMap == D_007812C0.m_mapNo || door->m_backMap == NO_ROOM ? door->m_frontMap : door->m_backMap;
     const WrdRoom *room = wrdGetRoom(&D_00298EE0, id);
     int n = 0;
     if (room != 0 && room->m_strings[2] != 0)
@@ -72,25 +72,25 @@ void ror_enhance_map(const MnuMapEntry *page, const float *view, float scale)
     if (g_enhance.marks == 0.0f)
         return;
     line[0][0] = line[1][0] = 0;
-    for (int i = 0; i < D_007812C0.m_doorObjHead->m_unk08 && num < MARKS; i++, door++) {
-        if (!(door->m_unk04 & DOOR_LEAF) || (door->m_unk28 == NO_ROOM && door->m_unk2C == NO_ROOM))
+    for (int i = 0; i < D_007812C0.m_doorObjHead->m_doorCount && num < MARKS; i++, door++) {
+        if (!(door->m_flg & DOOR_LEAF) || (door->m_frontMap == NO_ROOM && door->m_backMap == NO_ROOM))
             continue;
-        const WrdRoom *room = wrdGetRoom(&D_00298EE0, door->m_unk28 != NO_ROOM ? door->m_unk28 : door->m_unk2C);
-        if (room == 0 || room->m_unk18[1] != page->m_room || room->m_unk18[0] != page->m_floor)
+        const WrdRoom *room = wrdGetRoom(&D_00298EE0, door->m_frontMap != NO_ROOM ? door->m_frontMap : door->m_backMap);
+        if (room == 0 || room->m_floorPlace[1] != page->m_room || room->m_floorPlace[0] != page->m_floor)
             continue;
-        const bool used = door->m_unk04 & DOOR_USED, locked = door->m_unk04 & DOOR_LOCK;
+        const bool used = door->m_flg & DOOR_USED, locked = door->m_flg & DOOR_LOCK;
         // what she has not seen is not told
-        if (!used && ((!usedDoorOf(door->m_unk28) && !usedDoorOf(door->m_unk2C)) || door->m_unk28 == NO_ROOM || door->m_unk2C == NO_ROOM))
+        if (!used && ((!usedDoorOf(door->m_frontMap) && !usedDoorOf(door->m_backMap)) || door->m_frontMap == NO_ROOM || door->m_backMap == NO_ROOM))
             continue;
         const float *v = D_002F7DC0.row[placeOf(room)].v;
         RorMapMark *mark = &marks[num];
         // its x is kept the other way round, from the middle of its first room
-        const float x = 2.0f * room->m_origin[0] - door->m_unk10.x;
+        const float x = 2.0f * room->m_origin[0] - door->m_linkPos.x;
         mark->x = (v[2] * -x / v[0] + v[4] - view[0]) * scale + 64.0f;
-        mark->y = (v[3] * door->m_unk10.z / v[1] + v[5] - view[1]) * scale + 112.0f;
+        mark->y = (v[3] * door->m_linkPos.z / v[1] + v[5] - view[1]) * scale + 112.0f;
         if (mark->x < kLeft || mark->x > kRight || mark->y < kTop || mark->y > kBottom)
             continue;
-        const int key = door->m_unk0C & 0xFFFF;
+        const int key = door->m_state & 0xFFFF;
         mark->kind = !used ? ROR_MARK_NEW : !locked ? ROR_MARK_OPEN : key != NO_THING && carries(key) ? ROR_MARK_KEY : ROR_MARK_LOCKED;
         const float dx = mark->x - (kLeft + kRight) / 2, dy = mark->y - (kTop + kBottom) / 2;
         if (dx * dx + dy * dy < best) {

@@ -22,9 +22,9 @@ struct MnuSelectLanguage {
     MnuMsgWin m_msgWin[2];          // +0x014..+0x78B (2 * 0x3BC)
     MnuRpk m_rpk;                   // +0x78C..+0x1077 (size 0x8EC)
     MagScene *m_scene;              // +0x1078
-    int m_unk107C;                  // +0x107C: selected language index (0..4)
-    int m_unk1080;                  // +0x1080: initialized/active flag
-    int m_unk1084;                  // +0x1084: scene window handle (-1 when closed)
+    int m_langIdx;                  // +0x107C: selected language index (0..4)
+    int m_active;                  // +0x1080: initialized/active flag
+    int m_winId;                  // +0x1084: scene window handle (-1 when closed)
 
     MnuSelectLanguage() asm("selectLanguageCtor");
 };

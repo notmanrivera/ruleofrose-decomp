@@ -6,8 +6,8 @@
 #include "emy/emy.h"
 
 struct BdlMain : EmyMain {
-    unsigned char m_unk204;             // +0x204
-    unsigned char m_unk205;             // +0x205
+    unsigned char m_isNear;             // +0x204
+    unsigned char m_inPcArea;             // +0x205
     unsigned char m_pad206[2];          // +0x206..+0x207
     int m_condFlags[6];                 // +0x208..+0x21F: the state table's row
     int m_unk220[2];                    // +0x220: emyManAdd news 0x228 bytes

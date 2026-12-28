@@ -720,7 +720,7 @@ static inline void titleRate(int rate) { MagSystem::m_v_rate = rate; }
 static inline void titlePlayMovie(const char *name)
 {
     RxMpegPlayer *player = &D_007B40C0;
-    char *movie = (char *)player->m_unk44;
+    char *movie = (char *)player->m_movieName;
     strcpy(movie, name);
     movieInit(player);
     movieOpen(player, movie, 0x200, 0x150);
@@ -818,7 +818,7 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
         titleMovieFlag(1);
         const char *name = "CP_LOGO.PSS";
         RxMpegPlayer *player = &D_007B40C0;
-        char *movie = (char *)player->m_unk44;
+        char *movie = (char *)player->m_movieName;
         int rate = 1;
         strcpy(movie, name);
         movieInit(player);
@@ -1576,7 +1576,7 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
             switch (D_002A8428[self->m_cursor[page]].m_actions[sel]) {
             case 0: {
                 RxMpegPlayer *player = &D_007B40C0;
-                strcpy((char *)player->m_unk44, D_002A8428[self->m_cursor[page]].m_files[sel]);
+                strcpy((char *)player->m_movieName, D_002A8428[self->m_cursor[page]].m_files[sel]);
                 self->m_subStep = 18;
                 break;
             }
@@ -3415,7 +3415,7 @@ extern "C" int mnuMoviePlay(MnuMovie *arg0, const BedPad *arg1)
         arg0->m_done = 0;
         arg0->m_subStep = 3;
         movieInit(&D_007B40C0);
-        moviePlay(&D_007B40C0, (const char *)D_007B40C0.m_unk44, 0x200, 0x180);
+        moviePlay(&D_007B40C0, (const char *)D_007B40C0.m_movieName, 0x200, 0x180);
         arg0->m_subStep = 3;
         {
             int v = 1;

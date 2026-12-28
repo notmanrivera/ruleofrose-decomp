@@ -12,7 +12,7 @@ struct UtlEnemyInfo {
     int m_obj_id;                   // +0x20 (named by an assert in mag/maglifepcmode)
     int m_uid;                      // +0x24
     int m_chrID;                    // +0x28
-    float m_unk2C;                  // +0x2C
+    float m_radius;                  // +0x2C
     float m_dist;                   // +0x30
     float m_ang;                    // +0x34
     int m_unk38;                    // +0x38

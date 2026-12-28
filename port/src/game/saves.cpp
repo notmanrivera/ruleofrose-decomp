@@ -52,7 +52,7 @@ static bool load(int which)
 {
     memset(s_buf, 0, SIZE);
     const GamSaveHeader *head = (const GamSaveHeader *)s_buf;
-    if (!ror_save_file(which, s_buf, SIZE, 0) || memcmp(head->m_magic, "FEB_SAVE", 8) != 0 || head->m_unk28 != 0x10)
+    if (!ror_save_file(which, s_buf, SIZE, 0) || memcmp(head->m_magic, "FEB_SAVE", 8) != 0 || head->m_version != 0x10)
         return false;
     // the one in her hand goes with its actor; as at the title, none is there
     gamEquipItem(&D_007812C0, ITEM_NONE);
@@ -77,7 +77,7 @@ void ror_enhance_saves_free(MagLifePC *pc)
 {
     enum { WAIT = 1, READY_MOVE = 6, NEAR_DEATH = 3 };
     s_plays = true;
-    s_moved = pc->m_no >= WAIT && pc->m_no <= READY_MOVE && pc->m_health_stat < NEAR_DEATH && pc->m_unk54 != 1;
+    s_moved = pc->m_no >= WAIT && pc->m_no <= READY_MOVE && pc->m_health_stat < NEAR_DEATH && pc->m_ctrlMode != 1;
 }
 
 void ror_enhance_saves()

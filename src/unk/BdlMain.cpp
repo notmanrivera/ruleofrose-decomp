@@ -18,7 +18,7 @@ extern "C" void bdlWalkPickPlace(BdlOutWalk *, float *);
 extern "C" void bdlWalkPickStand(BdlOutWalk *, int);
 
 struct BdlOutWalk : EmyOut {
-    int m_unk38;                        // +0x38
+    int m_stepTimer;                        // +0x38
 
     void enter();
     int exec();
@@ -27,7 +27,7 @@ struct BdlOutWalk : EmyOut {
 STATIC_ASSERT(sizeof(BdlOutWalk) == 0x3C, BdlOutWalk_size);
 
 struct BdlOutStared : EmyOut {
-    unsigned short m_unk38;             // +0x38
+    unsigned short m_stareTimer;             // +0x38
     unsigned short m_pad3A;             // +0x3A
 
     void enter();
@@ -71,8 +71,8 @@ extern "C" void bdlMainInit(BdlMain *self)
     self->m_stateModes[3] = three;
     self->m_stateModes[4] = three;
     self->m_stateModes[5] = three;
-    self->m_unk204 = 0;
-    self->m_unk205 = 0;
+    self->m_isNear = 0;
+    self->m_inPcArea = 0;
     self->m_stateModes[0] = one;
     self->m_stateModes[1] = one;
     self->m_stateModes[8] = one;
@@ -125,13 +125,13 @@ extern "C" void think__7BdlMain(BdlMain *self)
     if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
         if (self->m_condFlags[0]) {
             if (!bdlIsInPcArea(self)) {
-                if (self->m_unk205) {
+                if (self->m_inPcArea) {
                     self->m_nextState = 0;
-                    self->m_unk205 = 0;
+                    self->m_inPcArea = 0;
                 }
                 return;
             }
-            self->m_unk205 = 1;
+            self->m_inPcArea = 1;
         }
         if (self->m_condFlags[1] && bdlCheckStare(self)) {
             self->m_nextState = 1;
@@ -139,16 +139,16 @@ extern "C" void think__7BdlMain(BdlMain *self)
             self->m_nextState = 2;
         } else {
             int result = bdlCheckNear(self);
-            if (self->m_unk204) {
+            if (self->m_isNear) {
                 if (!result) {
-                    self->m_unk204 = 0;
+                    self->m_isNear = 0;
                     if (self->m_condFlags[4]) {
                         self->m_nextState = 4;
                         return;
                     }
                 }
             } else if (result) {
-                self->m_unk204 = 1;
+                self->m_isNear = 1;
                 if (self->m_condFlags[3]) {
                     self->m_nextState = 3;
                     return;
@@ -178,8 +178,8 @@ void BdlMain::updateState()
         self->m_stateChanged = 1;
     } else if (self->m_nextState != -1) {
         int next = brainTake(self->m_brain, self->m_nextState);
-        self->m_unk205 = 0;
-        self->m_unk204 = 0;
+        self->m_inPcArea = 0;
+        self->m_isNear = 0;
         if (next != 0) {
             self->m_curState = next;
             self->m_stateChanged = 1;
@@ -290,7 +290,7 @@ int BdlOutWalk::exec()
     BdlOutWalk *self = this;
     float vec[4];
     int step = self->m_step;
-    self->m_unk38++;
+    self->m_stepTimer++;
 
     switch (step) {
     case 0: {
@@ -313,7 +313,7 @@ int BdlOutWalk::exec()
         }
         break;
     case 2:
-        if (self->m_unk38 >= 0x1E) {
+        if (self->m_stepTimer >= 0x1E) {
             bdlWalkSetStep(self, 0);
         }
         break;
@@ -427,7 +427,7 @@ extern "C" void bdlWalkSetStep(BdlOutWalk *self, int state)
 {
     if (self->m_step != state) {
         self->m_step = state;
-        self->m_unk38 = 0;
+        self->m_stepTimer = 0;
     }
 }
 
@@ -469,7 +469,7 @@ int BdlOutStared::exec()
             if (bwnIsBarking() != 0) {
                 return -1;
             }
-            self->m_unk38 = 0;
+            self->m_stareTimer = 0;
             self->m_step = 3;
             break;
         case 3:
@@ -478,7 +478,7 @@ int BdlOutStared::exec()
                 self->m_step = 0;
                 break;
             }
-            if (++self->m_unk38 >= 0x3C) {
+            if (++self->m_stareTimer >= 0x3C) {
                 self->stopVoice();
                 return 6;
             }

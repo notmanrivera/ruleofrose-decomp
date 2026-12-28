@@ -26,21 +26,21 @@ struct MnuMcdBase1 {
     int m_cursor[7];                    // +0x0008..0x0023
     int m_step;                         // +0x0024
     int m_mode;                         // +0x0028
-    int m_unk2C;                        // +0x002C
+    int m_curCmd;                        // +0x002C
     int m_reqCmd;                       // +0x0030
     int m_subStep;                      // +0x0034
     int m_pad38[8];                     // +0x0038..0x0057
     int m_sys;                          // +0x0058
     int m_pad5C[2];                     // +0x005C..0x0063
     int m_unk64;                        // +0x0064
-    int m_unk68;                        // +0x0068
-    int m_unk6C;                        // +0x006C
-    int m_unk70;                        // +0x0070
+    int m_waitTimer;                        // +0x0068
+    int m_pollTick;                        // +0x006C
+    int m_pollEnable;                        // +0x0070
     int m_port;                         // +0x0074
     int m_portState[2];                 // +0x0078..0x007F
     int m_pad80[2];                     // +0x0080..0x0087
-    int m_unk88;                        // +0x0088
-    int m_unk8C;                        // +0x008C
+    int m_checkBothPorts;                        // +0x0088
+    int m_opState;                        // +0x008C
     int m_reqOp;                        // +0x0090
     unsigned char m_pad94[0x2C];        // +0x0094..0x00BF
     MnuMcdCard m_card;                  // +0x00C0..0x0B7F
@@ -66,7 +66,7 @@ struct MnuMcd : public MnuMcdBase1, public MnuMcdBase2 {
     int m_statusFlags;                  // +0x13AC
     int m_slotState;                    // +0x13B0
     int m_subState;                     // +0x13B4
-    int m_unk13B8;                      // +0x13B8
+    int m_textKind;                      // +0x13B8
     int m_busy;                         // +0x13BC
     int m_decided;                      // +0x13C0: the button was pressed; wait for the card check to end
     unsigned char m_pad13C4[0x3C];      // +0x13C4..0x13FF

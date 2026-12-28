@@ -35,7 +35,7 @@ public:
 
 class MagLifeWindow : public MagLifePos {
 public:
-    int m_unk80;                    // +0x80
+    int m_lifeTimer;                    // +0x80
     int m_tex_u0;                   // +0x84: the part of the text page drawn
     int m_tex_v0;                   // +0x88
     int m_tex_u1;                   // +0x8C
@@ -57,8 +57,8 @@ public:
     int m_ch_h;                     // +0xCC
     int m_buf_w;                    // +0xD0
     int m_buf_h;                    // +0xD4
-    int m_unkD8;                    // +0xD8
-    int m_unkDC;                    // +0xDC
+    int m_cursorX;                    // +0xD8
+    int m_cursorY;                    // +0xDC
 
     MagLifeWindow();
 

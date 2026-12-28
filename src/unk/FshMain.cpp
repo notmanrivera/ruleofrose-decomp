@@ -34,16 +34,16 @@ struct FshOutAppear : EmyOut {
 };
 
 struct FshOutAtk : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    unsigned short m_unk40;             // +0x40
-    unsigned short m_unk42;             // +0x42
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
-    int m_unk4C;                        // +0x4C
-    int m_unk50;                        // +0x50
-    int m_unk54;                        // +0x54
-    int m_unk58;                        // +0x58
+    int m_phaseFrames;                        // +0x38
+    int m_atkFrame;                        // +0x3C
+    unsigned short m_variant;             // +0x40
+    unsigned short m_isAlert;             // +0x42
+    int m_queuedStep;                        // +0x44
+    int m_queuedMtn;                        // +0x48
+    int m_queuedBlend;                        // +0x4C
+    int m_queuedSe;                        // +0x50
+    int m_pcHitCount;                        // +0x54
+    int m_dogHitCount;                        // +0x58
 
     void enter();
     int exec();
@@ -57,7 +57,7 @@ struct FshOutWait : EmyOut {
 };
 
 struct FshOutWalk : EmyOut {
-    int m_unk38;                        // +0x38
+    int m_stepTimer;                        // +0x38
 
     void enter();
     void exit();
@@ -77,9 +77,9 @@ struct FshOutRound : EmyOut {
 };
 
 struct FshOutStared : EmyOut {
-    unsigned short m_unk38;             // +0x38
-    unsigned short m_unk3A;             // +0x3A
-    int m_unk3C;                        // +0x3C
+    unsigned short m_stareTimer;             // +0x38
+    unsigned short m_stareLimit;             // +0x3A
+    int m_unbarked;                        // +0x3C
 
     void enter();
     int exec();
@@ -93,7 +93,7 @@ struct FshOutCollision : EmyOut {
 };
 
 struct FshOutWin : EmyOut {
-    float m_unk38;                      // +0x38
+    float m_reachDist;                      // +0x38
 
     void enter();
     int exec();
@@ -107,7 +107,7 @@ struct FshOutTest : EmyOut {
 };
 
 struct FshOutDead : EmyOut {
-    int m_unk38;                        // +0x38
+    int m_reviveTimer;                        // +0x38
 
     void enter();
     int exec();
@@ -212,8 +212,8 @@ extern "C" void think__7FshMain(FshMain *self)
             self->m_nextState = 0xB;
         }
         temp_v1 = fshCheckNear(self);
-        if (self->m_unk259 != 0) {
-            temp_v0 = (unsigned char)(self->m_unk259 = temp_v1);
+        if (self->m_isNear != 0) {
+            temp_v0 = (unsigned char)(self->m_isNear = temp_v1);
             if (temp_v0 == 0) {
                 if (self->m_condFlags[5] != 0) {
                     self->m_nextState = 5;
@@ -238,7 +238,7 @@ extern "C" void think__7FshMain(FshMain *self)
                 }
             }
         } else {
-            temp_v0 = (unsigned char)(self->m_unk259 = temp_v1);
+            temp_v0 = (unsigned char)(self->m_isNear = temp_v1);
             if (temp_v0 != 0) {
                 if (self->m_condFlags[4] != 0) {
                     self->m_nextState = 4;
@@ -297,7 +297,7 @@ void FshMain::updateState()
                 break;
         }
         self->m_unk258 = 0;
-        self->m_unk259 = 0;
+        self->m_isNear = 0;
         if (res != 0) {
             self->m_curState = res;
             self->m_stateChanged = 1;
@@ -556,7 +556,7 @@ extern "C" void fshMainInit(FshMain *self)
     self->m_stateFlags[2] = 1;
     self->m_stateFlags[8] = 1;
     self->m_stateFlags[5] = 1;
-    self->m_unk259 = 0;
+    self->m_isNear = 0;
     self->m_unk258 = 0;
     self->m_stateFlags[1] = 0;
     self->m_stateFlags[10] = 0;
@@ -706,21 +706,21 @@ void FshOutAtk::enter()
     int val;
     int entry;
 
-    self->m_unk38 = utlRandRange(0x32, 0x50);
-    self->m_unk3C = 0;
+    self->m_phaseFrames = utlRandRange(0x32, 0x50);
+    self->m_atkFrame = 0;
     val = ((ACHRstat *)self->m_objStat)->m_lastMtn;
     if (val == 0x20 || val == 0x23 || val == 0x1C || val == 0x20 || val == 0x1E || val == 0x2A || val == 0x2B) {
-        self->m_unk42 = 1;
-        self->m_unk40 = 1;
+        self->m_isAlert = 1;
+        self->m_variant = 1;
     } else {
-        self->m_unk42 = 0;
-        self->m_unk40 = 0;
+        self->m_isAlert = 0;
+        self->m_variant = 0;
     }
-    entry = D_002F0BF8[self->m_unk40];
+    entry = D_002F0BF8[self->m_variant];
     self->m_step = 0;
     emyPlayMotion(self, entry, 0x100);
-    self->m_unk54 = 0;
-    self->m_unk58 = 0;
+    self->m_pcHitCount = 0;
+    self->m_dogHitCount = 0;
 }
 
 int FshOutAtk::exec()
@@ -728,41 +728,41 @@ int FshOutAtk::exec()
     FshOutAtk *self = this;
     switch (self->m_step) {
     case 0:
-        self->m_unk3C++;
-        if ((unsigned int)self->m_unk3C < (unsigned int)self->m_unk38) {
+        self->m_atkFrame++;
+        if ((unsigned int)self->m_atkFrame < (unsigned int)self->m_phaseFrames) {
             fshAtkHitBoth(self);
         } else {
-            self->m_unk3C = 0;
+            self->m_atkFrame = 0;
             if (utlRandRange(0, 0x63) < 0x1E) {
-                emyPlayMotion(self, D_002F0C08[self->m_unk40], 0);
+                emyPlayMotion(self, D_002F0C08[self->m_variant], 0);
                 self->m_voiceHandle = emyOutPlaySound(self, 0xB);
                 self->m_step = 1;
             } else {
                 if (sndSeGetState((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                     self->m_voiceHandle = emyOutPlaySound(self, 0xC);
                 }
-                self->m_unk40 = utlRandRange(0, 3);
-                self->m_unk38 = utlRandRange(0x1E, 0x96);
-                if (self->m_unk42 != 0) {
-                    if (self->m_unk40 == 0) {
+                self->m_variant = utlRandRange(0, 3);
+                self->m_phaseFrames = utlRandRange(0x1E, 0x96);
+                if (self->m_isAlert != 0) {
+                    if (self->m_variant == 0) {
                         emyPlayMotion(self, 0x22, 0);
-                        self->m_unk42 = 0;
+                        self->m_isAlert = 0;
                         goto turn0;
                     }
-                } else if (self->m_unk40 != 0) {
+                } else if (self->m_variant != 0) {
                     emyPlayMotion(self, 0x23, 0);
-                    self->m_unk42 = 1;
+                    self->m_isAlert = 1;
                     goto turn0;
                 }
-                emyPlayMotion(self, D_002F0C18[self->m_unk40], 0x100);
+                emyPlayMotion(self, D_002F0C18[self->m_variant], 0x100);
                 self->m_step = 2;
                 break;
             turn0:
-                self->m_unk44 = 2;
+                self->m_queuedStep = 2;
                 self->m_step = 3;
-                self->m_unk48 = D_002F0C18[self->m_unk40];
-                self->m_unk50 = 0xC;
-                self->m_unk4C = 0x100;
+                self->m_queuedMtn = D_002F0C18[self->m_variant];
+                self->m_queuedSe = 0xC;
+                self->m_queuedBlend = 0x100;
             }
         }
         break;
@@ -770,21 +770,21 @@ int FshOutAtk::exec()
         if (!FshAnimDone(self)) {
             fshAtkHitBoth(self);
         } else {
-            self->m_unk3C = 0;
-            self->m_unk40 = utlRandRange(0, 3);
-            self->m_unk38 = utlRandRange(0x1E, 0x3C);
-            if (self->m_unk42 != 0) {
-                if (self->m_unk40 == 0) {
+            self->m_atkFrame = 0;
+            self->m_variant = utlRandRange(0, 3);
+            self->m_phaseFrames = utlRandRange(0x1E, 0x3C);
+            if (self->m_isAlert != 0) {
+                if (self->m_variant == 0) {
                     emyPlayMotion(self, 0x22, 0);
-                    self->m_unk42 = 0;
+                    self->m_isAlert = 0;
                     goto turn1;
                 }
-            } else if (self->m_unk40 != 0) {
+            } else if (self->m_variant != 0) {
                 emyPlayMotion(self, 0x23, 0);
-                self->m_unk42 = 1;
+                self->m_isAlert = 1;
                 goto turn1;
             }
-            emyPlayMotion(self, D_002F0C18[self->m_unk40], 0x100);
+            emyPlayMotion(self, D_002F0C18[self->m_variant], 0x100);
             self->m_step = 2;
             break;
         turn1:
@@ -792,39 +792,39 @@ int FshOutAtk::exec()
             if (sndSeGetState((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                 self->m_voiceHandle = emyOutPlaySound(self, 0xC);
             }
-            self->m_unk48 = D_002F0C18[self->m_unk40];
-            self->m_unk44 = 2;
-            self->m_unk50 = 0xC;
-            self->m_unk4C = 0x100;
+            self->m_queuedMtn = D_002F0C18[self->m_variant];
+            self->m_queuedStep = 2;
+            self->m_queuedSe = 0xC;
+            self->m_queuedBlend = 0x100;
         }
         break;
     case 2:
-        self->m_unk3C++;
-        if ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38) {
+        self->m_atkFrame++;
+        if ((unsigned int)self->m_atkFrame >= (unsigned int)self->m_phaseFrames) {
             int nextAnim;
             int nextStep;
 
-            self->m_unk40 = utlRandRange(0, 3);
+            self->m_variant = utlRandRange(0, 3);
             if (utlRandRange(0, 0x63) < 0x1E) {
-                self->m_unk4C = 0;
-                nextAnim = D_002F0C08[self->m_unk40];
+                self->m_queuedBlend = 0;
+                nextAnim = D_002F0C08[self->m_variant];
                 nextStep = 1;
             } else {
-                self->m_unk4C = 0x100;
+                self->m_queuedBlend = 0x100;
                 nextStep = 0;
-                self->m_unk3C = 0;
-                nextAnim = D_002F0BF8[self->m_unk40];
+                self->m_atkFrame = 0;
+                nextAnim = D_002F0BF8[self->m_variant];
             }
-            self->m_unk38 = utlRandRange(0x32, 0x50);
-            if (self->m_unk42 != 0) {
-                if (self->m_unk40 == 0) {
+            self->m_phaseFrames = utlRandRange(0x32, 0x50);
+            if (self->m_isAlert != 0) {
+                if (self->m_variant == 0) {
                     emyPlayMotion(self, 0x22, 0);
-                    self->m_unk42 = 0;
+                    self->m_isAlert = 0;
                     goto turn2;
                 }
-            } else if (self->m_unk40 != 0) {
+            } else if (self->m_variant != 0) {
                 emyPlayMotion(self, 0x23, 0);
-                self->m_unk42 = 1;
+                self->m_isAlert = 1;
                 goto turn2;
             }
             if (nextStep == 1) {
@@ -840,18 +840,18 @@ int FshOutAtk::exec()
             if (sndSeGetState((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                 self->m_voiceHandle = emyOutPlaySound(self, 0xC);
             }
-            self->m_unk44 = nextStep;
-            self->m_unk48 = nextAnim;
-            self->m_unk50 = 0xB;
+            self->m_queuedStep = nextStep;
+            self->m_queuedMtn = nextAnim;
+            self->m_queuedSe = 0xB;
         }
         break;
     case 3:
         if (FshAnimDone(self)) {
-            emyPlayMotion(self, self->m_unk48, self->m_unk4C);
+            emyPlayMotion(self, self->m_queuedMtn, self->m_queuedBlend);
             if (sndSeGetState((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
-                self->m_voiceHandle = emyOutPlaySound(self, self->m_unk50);
+                self->m_voiceHandle = emyOutPlaySound(self, self->m_queuedSe);
             }
-            self->m_step = self->m_unk44;
+            self->m_step = self->m_queuedStep;
         }
         break;
     }
@@ -868,25 +868,25 @@ extern "C" void fshAtkHitBoth(FshOutAtk *self)
     void *target;
     void *target2;
 
-    if ((D_006E9840.getPcState() != 9) && (self->m_unk54 < 2)) {
+    if ((D_006E9840.getPcState() != 9) && (self->m_pcHitCount < 2)) {
         target = 0;
         if (D_007A3350 != 0) {
             target = (void *)D_007A3350->m_oid;
         }
         target2 = target;
         if (fshAtkReaches(self, 0, target2) != 0) {
-            self->m_unk54 = self->m_unk54 + 1;
+            self->m_pcHitCount = self->m_pcHitCount + 1;
             self->m_voiceHandle = emyOutPlaySound(self, 0);
             damageHit(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
         }
     }
-    if ((bwnIsInDamage() == 0) && (self->m_unk58 < 2)) {
+    if ((bwnIsInDamage() == 0) && (self->m_dogHitCount < 2)) {
         target2 = 0;
         if (D_007A3354 != 0) {
             target2 = (void *)D_007A3354->m_oid;
         }
         if (fshAtkReaches(self, 1, target2) != 0) {
-            self->m_unk58 = self->m_unk58 + 1;
+            self->m_dogHitCount = self->m_dogHitCount + 1;
             self->m_voiceHandle = emyOutPlaySound(self, 0);
             damageHit(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
         }
@@ -974,8 +974,8 @@ extern "C" void fshWalkSetStep(FshOutWalk *, int);
 
 extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
 {
-    int count = self->m_unk38 + 1;
-    self->m_unk38 = count;
+    int count = self->m_stepTimer + 1;
+    self->m_stepTimer = count;
 
     switch (self->m_step) {
     case 0: {
@@ -1020,7 +1020,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
             if (utlRandRange(0, 99) < 50) {
                 fshWalkSetStep(self, 0);
             } else {
-                self->m_unk38 = 10;
+                self->m_stepTimer = 10;
             }
         }
         break;
@@ -1043,7 +1043,7 @@ extern "C" void fshWalkSetStep(FshOutWalk *self, int state)
 {
     if (self->m_step != state) {
         self->m_step = state;
-        self->m_unk38 = 0;
+        self->m_stepTimer = 0;
     }
 }
 
@@ -1122,9 +1122,9 @@ void FshOutStared::enter()
     FshOutStared *self = this;
     emyOutTurnTo(self, 1, 0.39269906282424927f);
     self->m_step = 0;
-    self->m_unk38 = 0;
-    self->m_unk3C = 0;
-    self->m_unk3A = D_002F0C78[utlRandRange(0, 2)];
+    self->m_stareTimer = 0;
+    self->m_unbarked = 0;
+    self->m_stareLimit = D_002F0C78[utlRandRange(0, 2)];
 }
 
 int FshOutStared::exec()
@@ -1156,19 +1156,19 @@ int FshOutStared::exec()
     case 1:
         emyTickVoice(self, 8, 0x18, 9);
         if (bwnIsBarking() == 0) {
-            if (self->m_unk3C == 0) {
-                self->m_unk3C = state;
-                self->m_unk38 = 0;
+            if (self->m_unbarked == 0) {
+                self->m_unbarked = state;
+                self->m_stareTimer = 0;
             }
-            n = self->m_unk38 + 1;
-            self->m_unk38 = n;
-            if (n > self->m_unk3A) {
+            n = self->m_stareTimer + 1;
+            self->m_stareTimer = n;
+            if (n > self->m_stareLimit) {
                 self->stopVoice();
                 ret = 0x13;
             }
         } else {
-            n = self->m_unk38 + 1;
-            self->m_unk38 = n;
+            n = self->m_stareTimer + 1;
+            self->m_stareTimer = n;
             if (n >= 0x65) {
                 self->stopVoice();
                 ret = 0x13;
@@ -1241,7 +1241,7 @@ void FshOutWin::enter()
     if ((unsigned int)self->m_targetKind >= 2U) {
         emyPickTarget(self, 0x64);
     }
-    self->m_unk38 = utlRandFloat(100.0f, 200.0f);
+    self->m_reachDist = utlRandFloat(100.0f, 200.0f);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
@@ -1251,7 +1251,7 @@ int FshOutWin::exec()
     FshOutWin *self = this;
     int id;
 
-    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_unk38, 0.7853981405496597f) != 0)) {
+    if ((self->m_step == 0) && (emyOutCheckReach(self, self->m_targetOid, 1, self->m_reachDist, 0.7853981405496597f) != 0)) {
         emyPlayMotion(self, 1, 0x100);
         id = emyOutPlaySound(self, 0xD);
         self->m_voiceHandle = id;
@@ -1343,7 +1343,7 @@ int FshOutDead::exec()
 
     switch (self->m_step) {
         case 0:
-            if (--self->m_unk38 == 0) {
+            if (--self->m_reviveTimer == 0) {
                 ret = 0x13;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
                 buf[0] = self->m_owner->m_maxHp;
@@ -1378,7 +1378,7 @@ void FshOutDead::exit()
     emyOutReset(self);
 }
 
-struct FshDeadEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; int m_posW; float m_rot[3]; int m_num; int m_pad[20]; };
+struct FshDeadEffParam { int m_kind; int m_unk04; int m_delay; int m_parent; float m_pos[3]; int m_posW; float m_rot[3]; int m_num; int m_pad[20]; };
 extern "C" int utlRandLow(int, int, int);
 void FshOutDead::enter()
 {
@@ -1399,14 +1399,14 @@ void FshOutDead::enter()
         param.m_posW = 0;
         param.m_rot[1] = 0.0f;
         param.m_kind = 3;
-        param.m_unk08 = 0;
+        param.m_delay = 0;
     }
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-    self->m_unk38 = 0;
+    self->m_reviveTimer = 0;
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
@@ -1416,7 +1416,7 @@ void FshOutDead::enter()
         self->m_step = 0;
         sp0 -= utlRandLow(1, sp0, 4);
         achrSetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
-        self->m_unk38 = utlRandLow(0xFA, 0x1D4C, 4);
+        self->m_reviveTimer = utlRandLow(0xFA, 0x1D4C, 4);
     } else {
         self->m_step = 1;
     }

@@ -238,12 +238,12 @@ extern "C" int gamMakeSave(GamMan *arg0, void *theBuf)
     ((GamSaveHeader *)p)->m_magic[7] = 'E';
     ((GamSaveHeader *)p)->m_chapter = arg0->m_chapter;
     ((GamSaveHeader *)p)->m_inuMode = arg0->m_inuMode;
-    ((GamSaveHeader *)p)->m_unk1C = gamGetPlayTime(arg0);
+    ((GamSaveHeader *)p)->m_playTime = gamGetPlayTime(arg0);
     ((GamSaveHeader *)p)->m_unk18 = 0x2D10;
     ((GamSaveHeader *)p)->m_pcEquipItem = arg0->m_pcEquipItem;
     ((GamSaveHeader *)p)->m_findTargetItem = arg0->m_findTargetItem;
     strCopyMax(((GamSaveHeader *)p)->m_ver, D_002D9E18, 8);
-    ((GamSaveHeader *)p)->m_unk28 = 0x10;
+    ((GamSaveHeader *)p)->m_version = 0x10;
 
     if (arg0->m_sysFlg2 & 0x20000000) {
         D_007B2060->m_sysBits |= 0x8000;
@@ -304,15 +304,15 @@ extern "C" int gamMakeSave(GamMan *arg0, void *theBuf)
     GamSaveDoor door;
     {
         DOOR_OBJ *d = arg0->m_doorObj;
-        for (cnt = 0; cnt < arg0->m_doorObjHead->m_unk08; cnt++, d++) {
-            door.m_unk00 = (unsigned short)d->m_unk00;
-            door.m_unk02 = (unsigned short)d->m_unk04;
-            door.m_unk04 = (unsigned short)d->m_unk0C;
+        for (cnt = 0; cnt < arg0->m_doorObjHead->m_doorCount; cnt++, d++) {
+            door.m_oid = (unsigned short)d->m_oid;
+            door.m_doorBits = (unsigned short)d->m_flg;
+            door.m_state = (unsigned short)d->m_state;
             memcpy(p, &door, sizeof(door));
             p += sizeof(door);
         }
-        door.m_unk00 = 0;
-        door.m_unk02 = 0;
+        door.m_oid = 0;
+        door.m_doorBits = 0;
         memcpy(p, &door, sizeof(door));
     }
     p = base + 0x3C8;
@@ -332,7 +332,7 @@ extern "C" int gamMakeSave(GamMan *arg0, void *theBuf)
                 vf1.m_uid = (*vit)->getUID();
                 vf1.m_flg = (short)(*vit)->getFlg();
                 fchrGetValue(*vit, 8, &vf1.m_area);
-                fchrGetValue(*vit, 0x1000, &vf1.m_unk0C);
+                fchrGetValue(*vit, 0x1000, &vf1.m_modelNo);
                 fchrGetValue(*vit, 0x43, vf1.m_pos);
                 memcpy(p, &vf1, sizeof(vf1));
                 p += sizeof(vf1);
@@ -396,13 +396,13 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
     char *p = (char *)arg1;
     GamSaveHeader *hdr = (GamSaveHeader *)p;
     char *start = p;
-    if (hdr->m_unk28 < 7) {
+    if (hdr->m_version < 7) {
         return 0;
     }
 
     arg0->m_chapter = hdr->m_chapter;
     arg0->m_inuMode = hdr->m_inuMode;
-    arg0->m_playTime = hdr->m_unk1C;
+    arg0->m_playTime = hdr->m_playTime;
     arg0->m_pcEquipItem = (unsigned short)hdr->m_pcEquipItem;
     arg0->m_findTargetItem = (unsigned short)hdr->m_findTargetItem;
     arg0->m_sysFlg2 |= 0x200000;
@@ -449,7 +449,7 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
     char *base = p;
     int stockNum = *(int *)p;
     p += 8;
-    if (hdr->m_unk28 < 0xD) {
+    if (hdr->m_version < 0xD) {
         base = 0;
     }
     arg0->m_itemStock.clearUsed();
@@ -463,16 +463,16 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
         arg0->m_itemStock.push_back(tmp);
     }
 
-    if (hdr->m_unk28 >= 0xF) {
+    if (hdr->m_version >= 0xF) {
         p = base + 0x538;
-    } else if (hdr->m_unk28 >= 0xD) {
+    } else if (hdr->m_version >= 0xD) {
         p = base + 0x4B0;
     }
 
-    if (hdr->m_unk28 >= 0x10) {
+    if (hdr->m_version >= 0x10) {
         arg0->m_removedMax = 0x169;
         p += 0x14;
-    } else if (hdr->m_unk28 >= 0xF) {
+    } else if (hdr->m_version >= 0xF) {
         arg0->m_removedMax = 0x14E;
         p += 0x14;
     } else {
@@ -480,13 +480,13 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
         p += 0x10;
     }
 
-    if (hdr->m_unk28 >= 0x10) {
+    if (hdr->m_version >= 0x10) {
         memcpy(arg0->m_removed, p, 0x5A4);
         p += 0x5A4;
-    } else if (hdr->m_unk28 >= 0xF) {
+    } else if (hdr->m_version >= 0xF) {
         memcpy(arg0->m_removed, p, 0x538);
         p += 0x538;
-    } else if (hdr->m_unk28 >= 0xB) {
+    } else if (hdr->m_version >= 0xB) {
         memcpy(arg0->m_removed, p, 0x500);
         p += 0x500;
     } else {
@@ -498,10 +498,10 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
     for (int i = 0; i < 0x169; i++) {
     }
 
-    if (hdr->m_unk28 >= 0xD) {
+    if (hdr->m_version >= 0xD) {
         memcpy(arg0->m_savedDoors, p, 0x3C0);
         p += 0x3C0;
-    } else if (hdr->m_unk28 >= 0xC) {
+    } else if (hdr->m_version >= 0xC) {
         memcpy(arg0->m_savedDoors, p, 0x280);
         p += 0x280;
     } else {
@@ -512,12 +512,12 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
     gamDropPlacedObjects(arg0, 0);
     p += 8;
     int i;
-    if (hdr->m_unk28 >= 0xA) {
+    if (hdr->m_version >= 0xA) {
         int vfMax = 0x26;
-        if (hdr->m_unk28 < 0x10) {
+        if (hdr->m_version < 0x10) {
             vfMax = 0x2A;
-            if (hdr->m_unk28 < 0xF) {
-                vfMax = (hdr->m_unk28 >= 0xC) ? 0x30 : 0x40;
+            if (hdr->m_version < 0xF) {
+                vfMax = (hdr->m_version >= 0xC) ? 0x30 : 0x40;
             }
         }
         base = p;
@@ -550,7 +550,7 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
                 obj->unsetFlg(0x80);
             }
             fchrSetValue((FCHRstat *)obj, 3, &tmp);
-            fchrSetValue((FCHRstat *)obj, 0x1000, &vf->m_unk0C);
+            fchrSetValue((FCHRstat *)obj, 0x1000, &vf->m_modelNo);
             fchrSetValue((FCHRstat *)obj, 0x43, vf->m_pos);
             if (unqCheckFlag((GamUnqMan *)arg0->m_unq, vf->m_uid, 0x200000) != 0) {
                 obj->setFlg(1);

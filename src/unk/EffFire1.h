@@ -7,26 +7,26 @@
 
 struct EffDust2Arg : public Eff0Arg {
     EffVec3 m_pos;                      // +0x10..+0x1B
-    float m_unk1C;                      // +0x1C
+    float m_minScale;                      // +0x1C
     EffVec3 m_vel;                      // +0x20..+0x2B
-    float m_unk2C;                      // +0x2C
+    float m_maxScale;                      // +0x2C
     EffVec4 m_color;                    // +0x30..+0x3F
-    float m_unk40;                      // +0x40
+    float m_primSize;                      // +0x40
 }; // size 0x44
 
 struct EffDust2 : public Eff0 {
     unsigned char m_pad24[0xC];         // +0x24..+0x2F
     EffVec3 m_pos;                      // +0x30..+0x3B
     float m_posW;                       // +0x3C
-    float m_unk40;                      // +0x40
+    float m_minScale;                      // +0x40
     unsigned char m_pad44[0xC];         // +0x44..+0x4F
     EffVec3 m_vel;                      // +0x50..+0x5B
     float m_velW;                       // +0x5C
-    float m_unk60;                      // +0x60
+    float m_maxScale;                      // +0x60
     unsigned char m_pad64[0xC];         // +0x64..+0x6F
     EffVec4A8 m_color;                  // +0x70..+0x7F
-    float m_unk80;                      // +0x80
-    short m_unk84;                      // +0x84
+    float m_primSize;                      // +0x80
+    short m_spawnStep;                      // +0x84
     short m_pad86;                      // +0x86
     int m_prims[12];                    // +0x88..+0xB7
 } __attribute__((aligned(16))); // size 0xC0
@@ -97,8 +97,8 @@ struct EffFog1Arg : public Eff0Arg {
     EffVec3 m_pos;                      // +0x10..+0x1B
     float m_sizeX;                      // +0x1C
     float m_sizeY;                      // +0x20
-    float m_unk24;                      // +0x24
-    float m_unk28;                      // +0x28
+    float m_alpha;                      // +0x24
+    float m_driftSpeed;                      // +0x28
     int m_centerY;                      // +0x2C
 }; // size 0x30
 
@@ -110,8 +110,8 @@ struct EffFog1 : public Eff0 {
     float m_sizeY;                      // +0x54
     float m_unk58;                      // +0x58
     float m_unk5C;                      // +0x5C
-    float m_unk60;                      // +0x60
-    float m_unk64;                      // +0x64
+    float m_alpha;                      // +0x60
+    float m_driftSpeed;                      // +0x64
     int m_tick;                         // +0x68
 }; // size 0x6C
 

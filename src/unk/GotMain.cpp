@@ -60,10 +60,10 @@ inline GotOutTest::GotOutTest(GotMain *owner)
 static inline int GotCheckBlocked(GotMain *self, int idx)
 {
     int next = brainPeek(self->m_brain, idx);
-    if (next == 0xB && self->m_unk268 == 0) {
+    if (next == 0xB && self->m_hasWeapon == 0) {
         return 1;
     }
-    if (next == 0xC && self->m_unk26C == 0) {
+    if (next == 0xC && self->m_hasLimb == 0) {
         return 1;
     }
     return 0;
@@ -105,7 +105,7 @@ extern "C" void gotMainInit(GotMain *self)
     self->m_stateFlags[12] = one;
     self->m_stateFlags[5] = one;
     self->m_stateFlags[14] = one;
-    self->m_unk265 = 0;
+    self->m_isNear = 0;
     self->m_unk264 = 0;
     self->m_stateFlags[1] = 0;
     self->m_stateFlags[8] = 0;
@@ -187,8 +187,8 @@ extern "C" void gotMainInit(GotMain *self)
 
     self->m_outs[15] = new GotOutTest(self);
 
-    self->m_unk268 = gotFindWeapon(static_cast<ACHRstat *>(self->m_objStat));
-    self->m_unk26C = gotFindLimb(static_cast<ACHRstat *>(self->m_objStat));
+    self->m_hasWeapon = gotFindWeapon(static_cast<ACHRstat *>(self->m_objStat));
+    self->m_hasLimb = gotFindLimb(static_cast<ACHRstat *>(self->m_objStat));
     self->m_variant = utlRandRange(0, 2);
 }
 
@@ -200,8 +200,8 @@ GotMain::~GotMain()
 extern "C" void think__7GotMain(GotMain *self)
 {
     if (D_007A3208 & 0x40000) {
-        self->m_unk268 = gotFindWeapon(static_cast<ACHRstat *>(self->m_objStat));
-        self->m_unk26C = gotFindLimb(static_cast<ACHRstat *>(self->m_objStat));
+        self->m_hasWeapon = gotFindWeapon(static_cast<ACHRstat *>(self->m_objStat));
+        self->m_hasLimb = gotFindLimb(static_cast<ACHRstat *>(self->m_objStat));
     }
     if (self->m_thinkEnable != 0 && self->m_actionDone != 0 && self->m_nextState == -1) {
         if (self->m_condFlags[21] != 0 && gotCheckPcState4(self) != 0) {
@@ -233,16 +233,16 @@ extern "C" void think__7GotMain(GotMain *self)
         }
         int result = gotCheckNear(self);
         int next;
-        if (self->m_unk265 != 0) {
+        if (self->m_isNear != 0) {
             next = result;
-            self->m_unk265 = next;
+            self->m_isNear = next;
             if ((result & 0xFF) == 0) {
                 if (self->m_condFlags[6] != 0) {
                     int next = brainPeek(self->m_brain, 6);
                     int blocked;
-                    if (next == 0xB && self->m_unk268 == 0) {
+                    if (next == 0xB && self->m_hasWeapon == 0) {
                         blocked = 1;
-                    } else if (next == 0xC && self->m_unk26C == 0) {
+                    } else if (next == 0xC && self->m_hasLimb == 0) {
                         blocked = 1;
                     } else {
                         blocked = 0;
@@ -274,13 +274,13 @@ extern "C" void think__7GotMain(GotMain *self)
                 }
             }
         } else {
-            self->m_unk265 = result;
+            self->m_isNear = result;
             if ((result & 0xFF) != 0 && self->m_condFlags[5] != 0) {
                 next = brainPeek(self->m_brain, 5);
                 int blocked;
-                if (next == 0xB && self->m_unk268 == 0) {
+                if (next == 0xB && self->m_hasWeapon == 0) {
                     blocked = 1;
-                } else if (next == 0xC && self->m_unk26C == 0) {
+                } else if (next == 0xC && self->m_hasLimb == 0) {
                     blocked = 1;
                 } else {
                     blocked = 0;
@@ -293,9 +293,9 @@ extern "C" void think__7GotMain(GotMain *self)
         if (self->m_condFlags[4] != 0 && (self->m_flags30 & 1)) {
             int next = brainPeek(self->m_brain, 4);
             int blocked;
-            if (next == 0xB && self->m_unk268 == 0) {
+            if (next == 0xB && self->m_hasWeapon == 0) {
                 blocked = 1;
-            } else if (next == 0xC && self->m_unk26C == 0) {
+            } else if (next == 0xC && self->m_hasLimb == 0) {
                 blocked = 1;
             } else {
                 blocked = 0;
@@ -307,9 +307,9 @@ extern "C" void think__7GotMain(GotMain *self)
         if (self->m_condFlags[3] != 0 && (self->m_flags30 & 8)) {
             int next = brainPeek(self->m_brain, 3);
             int blocked;
-            if (next == 0xB && self->m_unk268 == 0) {
+            if (next == 0xB && self->m_hasWeapon == 0) {
                 blocked = 1;
-            } else if (next == 0xC && self->m_unk26C == 0) {
+            } else if (next == 0xC && self->m_hasLimb == 0) {
                 blocked = 1;
             } else {
                 blocked = 0;
@@ -321,9 +321,9 @@ extern "C" void think__7GotMain(GotMain *self)
         if (self->m_condFlags[2] != 0 && (self->m_flags30 & 4)) {
             int next = brainPeek(self->m_brain, 2);
             int blocked;
-            if (next == 0xB && self->m_unk268 == 0) {
+            if (next == 0xB && self->m_hasWeapon == 0) {
                 blocked = 1;
-            } else if (next == 0xC && self->m_unk26C == 0) {
+            } else if (next == 0xC && self->m_hasLimb == 0) {
                 blocked = 1;
             } else {
                 blocked = 0;
@@ -358,7 +358,7 @@ void GotMain::updateState()
             self->m_flags30 = 0;
             res = brainTake(self->m_brain, next);
             self->m_unk264 = 0;
-            self->m_unk265 = 0;
+            self->m_isNear = 0;
             if (res != 0) {
                 self->m_curState = res;
                 self->m_stateChanged = 1;

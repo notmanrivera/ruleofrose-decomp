@@ -12,7 +12,7 @@
 struct MnuBase;
 
 struct MagLifeMenuPBook : public MagLifeHead {
-    void *m_unk30;                      // +0x30: the scene its menu gets
+    void *m_scene;                      // +0x30: the scene its menu gets
     int m_type;                         // +0x34 (an assert names it)
     int m_unk38;                        // +0x38
     int m_unk3C;                        // +0x3C

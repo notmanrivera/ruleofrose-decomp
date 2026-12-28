@@ -193,7 +193,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
         req.m_name = "data/options.txt";
         req.m_buf = buf;
         req.m_size = 0x800;
-        req.m_unk20 = 1;
+        req.m_closeOnEnd = 1;
         if (reader.beginRead(&req, 0) >= 0) {
             self->setOptions(buf);
         }
@@ -225,7 +225,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
         fileOffset = -1;
     }
     req.m_offset = fileOffset;
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     req.m_buf = self->m_fnt_data;
     req.m_size = size;
     reader.beginRead(&req, 0);
@@ -237,10 +237,10 @@ extern "C" int sceneLoadCommon(MagScene *self)
     (self->m_fnt_data != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x14E, D_002EDCC0));
 
     req.m_offset = pfh_head.getFileOffset(0);
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     req.m_buf = self->m_common_pack;
     req.m_size = size;
-    req.m_unk20 = 1;
+    req.m_closeOnEnd = 1;
     reader.beginRead(&req, 0);
 
     BedPfh pfh_pack(self->m_common_pack);
@@ -383,12 +383,12 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
         for (int k = 0; k < map->m_path_num; k++) {
             MagCamPathData *cam = (MagCamPathData *)((char *)path + path[k + 1]);
             map->m_path[k] = cam;
-            cam->m_unk02 = kind;
-            cam->m_unk03 = 0;
-            cam->m_unk20 = cam->m_pos_num / 2;
-            cam->m_unk24 = 0;
-            cam->m_unk28 = 0.0f;
-            cam->m_unk2C = 0.0f;
+            cam->m_switchMode = kind;
+            cam->m_pathIdx = 0;
+            cam->m_segIdx = cam->m_pos_num / 2;
+            cam->m_slideSegIdx = 0;
+            cam->m_segFrac = 0.0f;
+            cam->m_slideSegFrac = 0.0f;
         }
     }
 
@@ -410,10 +410,10 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
             self->m_fogOn = 1;
             if (pfh.getFileSize(i) > 0x20) {
                 self->m_defaultSndId = param->m_defaultSndId;
-                self->m_mirrorAxis = param->m_unk24;
-                self->m_mirrorPos = param->m_unk28;
+                self->m_mirrorAxis = param->m_mirrorAxis;
+                self->m_mirrorPos = param->m_mirrorPos;
             }
-            self->m_shadowAlpha = (float)param->m_unk2C / 100.0f;
+            self->m_shadowAlpha = (float)param->m_shadowAlpha / 100.0f;
             if (self->m_shadowAlpha == 0.0f) {
                 self->m_shadowAlpha = 1.0f;
             } else if (self->m_shadowAlpha < 0.0f) {
@@ -507,8 +507,8 @@ extern "C" int sceneLoadMapByNo(MagScene *self, I3dDraw *theDraw, int theNo)
     req.m_buf = p;
     req.m_offset = ofs;
     req.m_size = bytes;
-    req.m_unk20 = 1;
-    req.m_unk14 = 0;
+    req.m_closeOnEnd = 1;
+    req.m_seekMode = 0;
     reader.beginRead(&req, 0);
     return self->addMap(theDraw, theNo, (int)p, 0);
 }
@@ -767,9 +767,9 @@ extern "C" int loadActorMotion__8MagSceneiii(MagScene *self, int theA, int theB,
     ASSERT_S((((int)p) % 64) == 0, D_002EDEB8);
     req.m_buf = p;
     req.m_size = bytes;
-    req.m_unk20 = 1;
+    req.m_closeOnEnd = 1;
     req.m_offset = 0;
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     reader.beginRead(&req, 0);
     pfh.setTop(p);
     return self->m_actor[theA].attachMotionPack(&pfh, theB);
@@ -805,7 +805,7 @@ extern "C" int sceneLoadTexFromPack(MagScene *self, const char *thePack, const c
     req.m_size = size;
     req.m_buf = p;
     req.m_offset = ofs;
-    req.m_unk14 = 0;
+    req.m_seekMode = 0;
     reader.beginRead(&req, 0);
     int ret = self->m_tex_info.loadTM2(theTexName, p, 1, -1);
     D_006E9800.free(p);

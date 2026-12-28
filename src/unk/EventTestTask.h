@@ -34,16 +34,16 @@ STATIC_ASSERT(sizeof(DbgBinEntry) == 0x40, DbgBinEntry_size);
 
 struct EventTestTask {
     void *m_vtable;                     // +0x00: _vt$13EventTestTask
-    int m_unk04;                        // +0x04
-    DbgBinHeader *m_unk08;              // +0x08
-    DbgBinEntry *m_unk0C;               // +0x0C
-    int m_unk10;                        // +0x10
-    int m_unk14;                        // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
-    int m_unk20;                        // +0x20
-    int m_unk24;                        // +0x24
-    int m_unk28;                        // +0x28
+    int m_frameCount;                        // +0x04
+    DbgBinHeader *m_binHdr;              // +0x08
+    DbgBinEntry *m_entries;               // +0x0C
+    int m_menuMode;                        // +0x10
+    int m_cursor;                        // +0x14
+    int m_scrollTop;                        // +0x18
+    int m_upHoldFrames;                        // +0x1C
+    int m_downHoldFrames;                        // +0x20
+    int m_leftHoldFrames;                        // +0x24
+    int m_rightHoldFrames;                        // +0x28
 
     ~EventTestTask();
     void init();

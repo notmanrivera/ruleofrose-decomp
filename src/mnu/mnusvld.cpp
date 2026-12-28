@@ -456,8 +456,8 @@ extern "C" int mnuSvldOpen(MnuSvld *arg0)
   arg0->m_mode = 1;
   arg0->m_step = 0;
   arg0->m_subStep = 0;
-  arg0->m_unk24EC = 0;
-  arg0->m_unk24F4 = 0;
+  arg0->m_confirmState = 0;
+  arg0->m_cardState = 0;
   arg0->m_unk24FC = 0;
   arg0->m_unk2500 = 0;
   arg0->m_unk2504 = 0;
@@ -605,7 +605,7 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
     case 3: {
         mnuSvldShowRows(self);
         self->m_step = 4;
-        self->m_unk24F4 = 1;
+        self->m_cardState = 1;
         self->m_sys = (int)MagSystem::m_current_system;
         requestFadeIn(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
         MnuRpk *rpk = &self->m_rpk;
@@ -1386,7 +1386,7 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
     switch (self->m_subStep) {
     case 0: {
         self->m_unk2738 = 0;
-        self->m_unk273C = 0;
+        self->m_slotChoice = 0;
         MnuRpk *rpk = &self->m_rpk;
         sprSetMotionTracks(rpk, 1, D_002A6438);
         sprSetMotionTracks(rpk, 2, D_002A6438);
@@ -1407,14 +1407,14 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
         break;
     }
     case 12:
-        self->m_unk273C = 0;
+        self->m_slotChoice = 0;
         self->m_subStep = 0xD;
         mnuSvldShowRows(self);
         mnuSvldSetRowLook(self, 0xC, 3U);
         mnuSvldSetRowLook(self, self->m_cursor[menu], 0U);
         /* fallthrough */
     case 13:
-        switch (self->m_unk273C) {
+        switch (self->m_slotChoice) {
         case 0:
             if (mnuMcdRequestCommand(&self->m_mcd, 4) == 1) {
                 mnuSvldSetRowLook(self, 0xC, 4U);
@@ -1504,7 +1504,7 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
         break;
     }
     case 17:
-        switch (self->m_unk273C) {
+        switch (self->m_slotChoice) {
         case 0:
             break;
         case 1:
@@ -1536,25 +1536,25 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
     case 16: {
         MnuRpk *rpk = &self->m_rpk;
         if ((padTrigU_F40((int)pad) >> 14) & 1) {
-            if (self->m_unk273C == 0) {
+            if (self->m_slotChoice == 0) {
                 switch (self->m_isLoad) {
                 case 0:
                     if (mnuSvldHasData(self, cursor) == 1) {
-                        self->m_unk273C = 1;
+                        self->m_slotChoice = 1;
                         sndPlaySe(&D_007B2580, 4);
                     } else {
                         sndPlaySe(&D_007B2580, 3);
                     }
                     break;
                 case 1:
-                    self->m_unk273C = 1;
+                    self->m_slotChoice = 1;
                     sndPlaySe(&D_007B2580, 4);
                     break;
                 }
             }
         } else {
             int one = 1;
-            if (rpk->m_sprTbl[1].m_mode == 0 && self->m_unk273C == 0) {
+            if (rpk->m_sprTbl[1].m_mode == 0 && self->m_slotChoice == 0) {
                 if ((pad->m_dpadRepeat & 0x10) && cursor > 0) {
                     dirty |= 1;
                     sndPlaySe(&D_007B2580, 1);
@@ -1602,8 +1602,8 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
                 }
             }
         }
-        if (((padTrigU_F40((int)pad) >> 13) & 1) && self->m_unk273C == 0) {
-            self->m_unk273C = 2;
+        if (((padTrigU_F40((int)pad) >> 13) & 1) && self->m_slotChoice == 0) {
+            self->m_slotChoice = 2;
             sndPlaySe(&D_007B2580, 2);
         }
         break;
@@ -1890,7 +1890,7 @@ extern "C" int func_001A8D44(MnuSvld *self, BedPad *pad)
         self->m_unk24FC = 0;
         break;
     }
-    if (ret == 0 && self->m_unk24EC == 0) {
+    if (ret == 0 && self->m_confirmState == 0) {
         if ((padTrigU_F40((int)pad) >> 14) & 1) {
         } else if (pad->m_dpadRepeat & 0x10) {
             dirty |= 1;
@@ -1927,11 +1927,11 @@ extern "C" int func_001A8E84(MnuSvld *self, const BedPad *pad)
     }
 
     int cursor = self->m_cursor[menu];
-    if (self->m_unk24EC == 0) {
+    if (self->m_confirmState == 0) {
         unsigned int trig = pad->m_trigger;
         if ((trig >> 14) & 1) {
             dirty |= 2;
-            self->m_unk24EC = 1;
+            self->m_confirmState = 1;
         } else if (pad->m_dpadRepeat & 0x10) {
             dirty |= 1;
             if (cursor > 0) {
@@ -1965,24 +1965,24 @@ extern "C" int func_001A8E84(MnuSvld *self, const BedPad *pad)
         }
     }
 
-    switch (self->m_unk24EC) {
+    switch (self->m_confirmState) {
     case 0:
         break;
     case 1:
-        if (self->m_unk24F4 == 2) {
+        if (self->m_cardState == 2) {
             if (func_001A90DC(self, self->m_cursor[menu]) == 0) {
-                self->m_unk24EC = 2;
-                self->m_unk24F4 = 0;
+                self->m_confirmState = 2;
+                self->m_cardState = 0;
             } else {
-                self->m_unk24F4 = 1;
-                self->m_unk24EC = 0;
+                self->m_cardState = 1;
+                self->m_confirmState = 0;
             }
         }
         break;
     case 2:
         if (func_001A90E4(self, self->m_cursor[menu]) == 1) {
-            self->m_unk24F4 = 1;
-            self->m_unk24EC = 0;
+            self->m_cardState = 1;
+            self->m_confirmState = 0;
         }
         break;
     }

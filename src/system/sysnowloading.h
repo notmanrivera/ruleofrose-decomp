@@ -42,10 +42,10 @@ struct SysNowLoadTex64K {
 // A script command's argument block: vmLoad (command 8) passes its
 // words on to gamMakeEnemyGroup (game/gamman.cpp), which makes that many ACHRstats.
 struct SysNowLoadSpawnArgs {
-    int m_unk00;                        // +0x00: gamMakeEnemyGroup's last argument
+    int m_blockSlot;                        // +0x00: gamMakeEnemyGroup's last argument
     int m_args[5];                      // +0x04: gamMakeEnemyGroup's arg3..arg7 (emyManSetGroup's)
     int m_unk18;                        // +0x18: gamMakeEnemyGroup's arg9
-    int m_unk1C;                        // +0x1C: gamMakeEnemyGroup's float argument, as an int
+    int m_rotY;                        // +0x1C: gamMakeEnemyGroup's float argument, as an int
 };
 
 // sizeof 0x2A0.

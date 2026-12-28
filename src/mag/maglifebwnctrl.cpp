@@ -571,7 +571,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     arg1->m_mission = MISSION_FIND;
     arg1->m_findResult = 0;
     if (arg1->m_data == 0) {
-        int &work2 = arg1->m_unk0C;
+        int &work2 = arg1->m_param;
         int &work = arg1->m_data;
         arg1->m_done = 0;
         arg1->m_foundOid = 0;
@@ -638,7 +638,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             }
         }
     } else {
-        int &work2 = arg1->m_unk0C;
+        int &work2 = arg1->m_param;
         int &work = arg1->m_data;
         int res = bwnMakePath(arg1->m_bwn, &arg1->m_targetPos);
         if (res >= 0) {
@@ -691,7 +691,7 @@ enum {
 extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
 {
     int &work = arg1->m_data;
-    int &work2 = arg1->m_unk0C;
+    int &work2 = arg1->m_param;
     float yaw;
     DogVector dir;
     DogVector pos;
@@ -799,12 +799,12 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         MagLifeBwn *bwn = arg1->m_bwn;
         bwn->m_frame = -1;
         bwn->m_no = -1;
-        if (arg1->m_unk0C == 0) {
+        if (arg1->m_param == 0) {
             arg1->m_bwn->setSitMode(0);
             bwnStopNeckMotion(arg1->m_bwn);
             arg1->m_bwn->message(1, 0x1F, 0);
             work = 0xE;
-        } else if (arg1->m_unk0C < 0) {
+        } else if (arg1->m_param < 0) {
             bwnCtrlSetMode(arg1, 5, 0, 0);
         } else {
             arg1->m_bwn->message(1, 2, 0);
@@ -988,7 +988,7 @@ extern "C" void init__22MagLifeBwnCtrlModeMoveR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     if (bwnMakePath(arg1->m_bwn, &arg1->m_targetPos) >= 0) {
         arg1->m_bwn->message(6, 0, 0);
         arg1->m_data = 0;
-        arg1->m_unk0C = 0;
+        arg1->m_param = 0;
     }
 }
 
@@ -1177,7 +1177,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
 {
     int &work = arg1->m_data;
     DogVector pos;
-    int arg = arg1->m_unk0C;
+    int arg = arg1->m_param;
     arg1->m_bwn->getPosOfActor(&pos);
     const char *modeName[] = {
         "MODE_START", "MODE_ROTATING", "MODE_BARK", "MODE_BARKING", "MODE_MOVE", "MODE_MOVING",
@@ -1473,7 +1473,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         }
 #ifdef ROR_ENHANCE
         if (arg0->m_biteTargetUid != 0x401 && arg0->m_biteTargetUid != 0x421 && ror_enhance_brown_biting(arg0->m_biteTargetOid)) {
-            arg1->m_unk0C = 0;
+            arg1->m_param = 0;
             work = MODE_UNBITE;
         }
 #endif
@@ -1518,7 +1518,7 @@ extern "C" int bwnBarkIsBiting(MagLifeBwnCtrlModeBark *arg0, MagLifeBwnCtrl *arg
 
 extern "C" void bwnBarkUnbite(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1, int arg2)
 {
-    arg1->m_unk0C = arg2;
+    arg1->m_param = arg2;
     arg1->m_data = 0xC;
 }
 

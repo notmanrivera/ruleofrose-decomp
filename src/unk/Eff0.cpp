@@ -21,7 +21,7 @@ struct Model_DCC8 {
     unsigned char m_pad00[0x11C];       // +0x000
     void *m_i3r_root;                   // +0x11C
     unsigned char m_pad120[0x1A0 - 0x120];
-    int m_unk1A0;                       // +0x1A0
+    int m_id;                       // +0x1A0
 };
 struct Scale4_CEBC {
     float v[4];
@@ -62,7 +62,7 @@ extern "C" void breath1AddPoint(char *);
 struct Param_D8E8 {
     int m_kind;
     int m_unk04;
-    int m_unk08;
+    int m_delay;
     int m_pad[29];
 };
 struct Entry_D8E8 {
@@ -1340,7 +1340,7 @@ extern "C" int bloodStay3SetSpot(int arg0, int arg1)
     Param_D8E8 param;
     if (D_00298E10 == -1) {
         param.m_kind = 5;
-        param.m_unk08 = 0;
+        param.m_delay = 0;
         D_00298E10 = effSpawn((EffMan *)D_00298E08->m_eff_man, (Eff0Arg *)&param);
         if (D_00298E10 == -1) {
             return 0;
@@ -1536,7 +1536,7 @@ extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1
         ror_assert("dog/dogmodel.h", 0x131, D_002F21F0);
     }
     arg0->m_node = func_0022B3D8(model->m_i3r_root, p);
-    if ((((Model_DCC8 *)arg0->m_model)->m_unk1A0 & 0xFF00) == 0x2400) {
+    if ((((Model_DCC8 *)arg0->m_model)->m_id & 0xFF00) == 0x2400) {
         arg0->m_mouthOfsZ = 0.0f;
         arg0->m_mouthOfsX = 8.0f;
         arg0->m_mouthOfsY = 25.0f;
@@ -1793,13 +1793,13 @@ extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
 struct EffBreath1Param {
     int m_kind;                         // +0x00
     int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
-    EffVec3 m_unk10;                    // +0x10
-    EffVec3 m_unk1C;                    // +0x1C
-    float m_unk28;                      // +0x28
-    EffVec4 m_unk2C;                    // +0x2C
-    DogActor *m_unk3C;                  // +0x3C
+    int m_delay;                        // +0x08
+    int m_parent;                        // +0x0C
+    EffVec3 m_boxMin;                    // +0x10
+    EffVec3 m_boxMax;                    // +0x1C
+    float m_scale;                      // +0x28
+    EffVec4 m_color;                    // +0x2C
+    DogActor *m_model;                  // +0x3C
     unsigned char m_pad40[0x40];        // +0x40
 };
 
@@ -1809,12 +1809,12 @@ extern "C" void breath1SpaceStart(EffBreath1Space *arg0, int arg1)
     EffBreath1Param param;
     MagScene *scene = D_00298E08;
     param.m_kind = 8;
-    param.m_unk28 = arg0->m_scale;
-    param.m_unk3C = &scene->m_actor[arg1];
-    param.m_unk08 = 0;
-    param.m_unk10 = *(EffVec3 *)arg0->m_min;
-    param.m_unk1C = *(EffVec3 *)arg0->m_max;
-    param.m_unk2C = arg0->m_color;
+    param.m_scale = arg0->m_scale;
+    param.m_model = &scene->m_actor[arg1];
+    param.m_delay = 0;
+    param.m_boxMin = *(EffVec3 *)arg0->m_min;
+    param.m_boxMax = *(EffVec3 *)arg0->m_max;
+    param.m_color = arg0->m_color;
     arg0->m_breathIds[arg1] = breathSpawn(scene, (Eff0Arg *)&param);
 }
 

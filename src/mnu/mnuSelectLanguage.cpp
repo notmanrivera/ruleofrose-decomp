@@ -40,7 +40,7 @@ static inline void fadeOutScene(MagSystem *sys, int a, int b, int c) { requestFa
 MnuSelectLanguage::MnuSelectLanguage()
 {
     m_open = 0;
-    m_unk1080 = 0;
+    m_active = 0;
     selectLanguageResetCursor(this);
 }
 
@@ -48,7 +48,7 @@ extern "C" void selectLanguageDtor(MnuSelectLanguage *self, int flags)
 {
     selectLanguageClose(self);
 
-    if (self->m_unk1080 != 0) {
+    if (self->m_active != 0) {
         selectLanguageTerm(self);
     }
 
@@ -78,21 +78,21 @@ extern "C" void selectLanguageInit(MnuSelectLanguage *self, DogTexInfo *theTexIn
     mnuRpkInit(&self->m_rpk, 2);
     self->m_rpk.m_loader.m_texInfo = theTexInfo;
     selectLanguageOpen(self);
-    self->m_unk1080 = 1;
+    self->m_active = 1;
 }
 
 extern "C" void selectLanguageTerm(MnuSelectLanguage *self)
 {
-    if (self->m_unk1080 != 0) {
+    if (self->m_active != 0) {
         mnuRpkTerm(&self->m_rpk);
         selectLanguageClose(self);
-        self->m_unk1080 = 0;
+        self->m_active = 0;
     }
 }
 
 extern "C" int selectLanguageIsActive(MnuSelectLanguage *self)
 {
-    return self->m_unk1080;
+    return self->m_active;
 }
 
 extern "C" void selectLanguageOpenWindow(MnuSelectLanguage *self)
@@ -104,11 +104,11 @@ extern "C" void selectLanguageOpenWindow(MnuSelectLanguage *self)
     }
     msgWinOpenAll(&self->m_msgWin[0]);
     win = sceneOpenWindow(self->m_scene, 0x200, 0x100, 0, -1);
-    self->m_unk1084 = win;
+    self->m_winId = win;
     sceneClearPage(self->m_scene, (unsigned int)win);
-    sceneSetWindowPos(self->m_scene, (unsigned int)self->m_unk1084, 0xDC, 0x78, 0x7FFF);
-    sceneSetWindowSize(self->m_scene, (unsigned int)self->m_unk1084, 0x200, 0x100);
-    sceneHideWindow(self->m_scene, (unsigned int)self->m_unk1084, 0);
+    sceneSetWindowPos(self->m_scene, (unsigned int)self->m_winId, 0xDC, 0x78, 0x7FFF);
+    sceneSetWindowSize(self->m_scene, (unsigned int)self->m_winId, 0x200, 0x100);
+    sceneHideWindow(self->m_scene, (unsigned int)self->m_winId, 0);
 }
 
 extern "C" void selectLanguageCloseWindow(MnuSelectLanguage *self)
@@ -118,11 +118,11 @@ extern "C" void selectLanguageCloseWindow(MnuSelectLanguage *self)
     if (self->m_scene == 0) {
         ror_assert(D_002FB330, 0xB5, D_002FB350);
     }
-    win = self->m_unk1084;
+    win = self->m_winId;
     if (win >= 0) {
         sceneClearPage(self->m_scene, (unsigned int)win);
-        sceneCloseWindow(self->m_scene, (unsigned int)self->m_unk1084);
-        self->m_unk1084 = -1;
+        sceneCloseWindow(self->m_scene, (unsigned int)self->m_winId);
+        self->m_winId = -1;
     }
     msgWinCloseAll(&self->m_msgWin[0]);
 }
@@ -134,11 +134,11 @@ extern "C" void selectLanguageShowText(MnuSelectLanguage *self)
     if (self->m_scene == 0) {
         ror_assert(D_002FB330, 0xCC, D_002FB350);
     }
-    if (msgWinGetState(msgWin, self->m_unk1084) != 0) {
+    if (msgWinGetState(msgWin, self->m_winId) != 0) {
         msgWinCloseAll(msgWin);
     }
     msgWinOpenAll(msgWin);
-    msgWinShowText(msgWin, self->m_unk1084, D_002B8C90[self->m_unk107C], 0);
+    msgWinShowText(msgWin, self->m_winId, D_002B8C90[self->m_langIdx], 0);
     msgWinStepAll(msgWin);
 }
 
@@ -253,7 +253,7 @@ extern "C" int selectLanguageClose(MnuSelectLanguage *self)
 
 extern "C" int selectLanguageResetCursor(MnuSelectLanguage *self)
 {
-    self->m_unk107C = 0;
+    self->m_langIdx = 0;
     return 0;
 }
 
@@ -275,21 +275,21 @@ extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
         self->m_mode = 1;
     case 1:
         if (thePad->m_dpadRepeat & BEDPAD_UP) {
-            cur = &self->m_unk107C;
+            cur = &self->m_langIdx;
             if (*cur > 0) {
                 (*cur)--;
             }
             sndPlaySe(&D_007B2580, 1);
-            sceneClearPage(self->m_scene, (unsigned int)self->m_unk1084);
+            sceneClearPage(self->m_scene, (unsigned int)self->m_winId);
         } else if (thePad->m_dpadRepeat & BEDPAD_DOWN) {
-            if (self->m_unk107C < 4) {
-                self->m_unk107C++;
+            if (self->m_langIdx < 4) {
+                self->m_langIdx++;
             }
             sndPlaySe(&D_007B2580, 1);
-            sceneClearPage(self->m_scene, (unsigned int)self->m_unk1084);
+            sceneClearPage(self->m_scene, (unsigned int)self->m_winId);
         }
         if ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) {
-            D_006E9840.startSequence(self->m_unk107C);
+            D_006E9840.startSequence(self->m_langIdx);
             sndPlaySe(&D_007B2580, 4);
             self->m_mode = 2;
         }
@@ -297,7 +297,7 @@ extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
         break;
     case 2:
         fadeOutScene(&D_006E9840, 7, 7, 0);
-        sceneClearPage(self->m_scene, (unsigned int)self->m_unk1084);
+        sceneClearPage(self->m_scene, (unsigned int)self->m_winId);
         self->m_mode = 3;
         break;
     case 3:

@@ -61,18 +61,18 @@ struct HfmOutWalk : EmyOut {
 STATIC_ASSERT(sizeof(HfmOutWalk) == 0x3C, HfmOutWalk_size);
 
 struct HfmOutSlap : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
-    int m_unk4C;                        // +0x4C
-    int m_unk50;                        // +0x50
-    int m_unk54;                        // +0x54
-    float m_unk58;                      // +0x58
-    int m_unk5C;                        // +0x5C
-    int m_unk60;                        // +0x60
-    int m_unk64;                        // +0x64
+    int m_comboCount;                        // +0x38
+    int m_isHeavy;                        // +0x3C
+    int m_motionId;                        // +0x40
+    int m_chaseFrames;                        // +0x44
+    int m_atkFrame;                        // +0x48
+    int m_hitStart;                        // +0x4C
+    int m_hitEnd;                        // +0x50
+    int m_whooshFrame;                        // +0x54
+    float m_reach;                      // +0x58
+    int m_hitPc;                        // +0x5C
+    int m_hitDog;                        // +0x60
+    int m_playedWhoosh;                        // +0x64
 
     void enter();
     int exec();
@@ -87,7 +87,7 @@ struct HfmOutBreak : EmyOut {
 };
 
 struct HfmOutWalk2 : EmyOut {
-    int m_unk38;                        // +0x38
+    int m_stepTimer;                        // +0x38
 
     void enter();
     int exec();
@@ -97,28 +97,28 @@ struct HfmOutWalk2 : EmyOut {
 STATIC_ASSERT(sizeof(HfmOutWalk2) == 0x3C, HfmOutWalk2_size);
 
 struct HfmOutRide : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    unsigned int m_unk44;               // +0x44: the slap's motion (0x14..0x16)
-    int m_unk48;                        // +0x48
-    int m_unk4C;                        // +0x4C
+    int m_chaseLimit;                        // +0x38
+    int m_chaseTimer;                        // +0x3C
+    int m_subMode;                        // +0x40
+    unsigned int m_slapMotion;               // +0x44: the slap's motion (0x14..0x16)
+    int m_atkFrame;                        // +0x48
+    int m_hitFrame;                        // +0x4C
     int m_unk50;                        // +0x50
-    int m_unk54;                        // +0x54
+    int m_whooshFrame;                        // +0x54
     int m_unk58;                        // +0x58
     int m_unk5C;                        // +0x5C
-    int m_unk60;                        // +0x60
+    int m_grabSide;                        // +0x60
     int m_unk64;                        // +0x64
-    int m_unk68;                        // +0x68
-    int m_unk6C;                        // +0x6C
-    int m_unk70;                        // +0x70
-    int m_unk74;                        // +0x74
+    int m_holdTimer;                        // +0x68
+    int m_squeezeTimer;                        // +0x6C
+    int m_hitsLeft;                        // +0x70
+    int m_strikeAlt;                        // +0x74
     int m_unk78;                        // +0x78
-    int m_unk7C;                        // +0x7C
-    int m_unk80;                        // +0x80
-    int m_unk84;                        // +0x84
+    int m_hitPc;                        // +0x7C
+    int m_hitDog;                        // +0x80
+    int m_playedSe;                        // +0x84
     float m_unk88[3];                   // +0x88..+0x93
-    float m_unk94;                      // +0x94
+    float m_followYaw;                      // +0x94
 
     void enter();
     int exec();
@@ -133,7 +133,7 @@ struct HfmOutDead : EmyOut {
 };
 
 struct HfmOutWin : EmyOut {
-    float m_unk38;                      // +0x38
+    float m_stopDist;                      // +0x38
 
     void enter();
     int exec();
@@ -142,7 +142,7 @@ struct HfmOutWin : EmyOut {
 STATIC_ASSERT(sizeof(HfmOutWin) == 0x3C, HfmOutWin_size);
 
 struct HfmOutBitten : EmyOut {
-    int m_unk38;                        // +0x38
+    int m_throwTimer;                        // +0x38
 
     void enter();
     int exec();
@@ -150,9 +150,9 @@ struct HfmOutBitten : EmyOut {
 };
 
 struct HfmOutCounter : EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
+    int m_atkFrame;                        // +0x38
+    int m_hitPc;                        // +0x3C
+    int m_hitDog;                        // +0x40
 
     void enter();
     int exec();
@@ -529,9 +529,9 @@ extern "C" void hfmMainInit(HfmMain *self) {
     self->m_stateModes[5] = three;
     self->m_stateModes[7] = c14;
     self->m_stateModes[9] = cD;
-    self->m_unk228 = 0;
+    self->m_isNear = 0;
     self->m_pad229 = 0;
-    self->m_unk22A = 0;
+    self->m_atkBuild = 0;
     self->m_stateModes[0] = one;
     self->m_stateModes[1] = one;
     self->m_stateModes[8] = one;
@@ -595,7 +595,7 @@ extern "C" void hfmMainInit(HfmMain *self) {
     achrSetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_waitCnt = 0;
     self->m_waitLen = 0;
-    self->m_unk238 = 0;
+    self->m_isHolding = 0;
 }
 
 HfmMain::~HfmMain()
@@ -638,26 +638,26 @@ extern "C" void think__7HfmMain(HfmMain *self)
             return;
         }
         if ((self->m_condFlags[2] != 0) && ((self->m_flags30 & 0x11) == 1)) {
-            self->m_unk22A = self->m_unk22A + 1;
+            self->m_atkBuild = self->m_atkBuild + 1;
             const int tbl[6] = { 0, 10, 30, 50, 70, 100 };
-            if (utlRandRange(0, 0x63) < tbl[self->m_unk22A]) {
-                self->m_unk22A = 0;
+            if (utlRandRange(0, 0x63) < tbl[self->m_atkBuild]) {
+                self->m_atkBuild = 0;
                 self->m_nextState = 2;
                 return;
             }
         }
         if (self->m_actionDone != 0) {
             seen = hfmCheckNear(self);
-            if (self->m_unk228 != 0) {
+            if (self->m_isNear != 0) {
                 if (seen == 0) {
-                    self->m_unk228 = 0;
+                    self->m_isNear = 0;
                     if (self->m_condFlags[4] != 0) {
                         self->m_nextState = 4;
                         return;
                     }
                 }
             } else if (seen != 0) {
-                self->m_unk228 = 1;
+                self->m_isNear = 1;
                 if (self->m_condFlags[3] != 0) {
                     self->m_nextState = 3;
                     return;
@@ -689,7 +689,7 @@ void HfmMain::updateState()
         next = self->m_nextState;
         if (next != -1) {
             res = brainTake(self->m_brain, next);
-            self->m_unk228 = 0;
+            self->m_isNear = 0;
             if (res != 0) {
                 self->m_curState = res;
                 self->m_stateChanged = 1;
@@ -959,11 +959,11 @@ void HfmOutWalk::setStep(int theStep)
 void HfmOutSlap::enter()
 {
     HfmOutSlap *self = this;
-    self->m_unk44 = 0x2D;
-    self->m_unk38 = 0;
-    self->m_unk3C = 0;
-    self->m_unk40 = 0;
-    self->m_unk48 = 0;
+    self->m_chaseFrames = 0x2D;
+    self->m_comboCount = 0;
+    self->m_isHeavy = 0;
+    self->m_motionId = 0;
+    self->m_atkFrame = 0;
     emyPickTarget(self, 0x64);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_owner->m_hitPose = 0;
@@ -977,44 +977,44 @@ int HfmOutSlap::exec()
 
     switch (self->m_step) {
     case 0:
-        self->m_unk44++;
+        self->m_chaseFrames++;
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             if (self->m_moveResult == 1) {
-                self->m_unk64 = 0;
-                if ((unsigned int)self->m_unk44 >= 0x2EU) {
-                    self->m_unk3C = 0;
-                    if (self->m_unk38 != 0 && self->m_unk40 == 0x15) {
+                self->m_playedWhoosh = 0;
+                if ((unsigned int)self->m_chaseFrames >= 0x2EU) {
+                    self->m_isHeavy = 0;
+                    if (self->m_comboCount != 0 && self->m_motionId == 0x15) {
                         goto slap_20;
                     }
                     if (utlRandRange(0, 0x63) < 0x32) {
                     slap_20:
-                        self->m_unk40 = 0x14;
-                        self->m_unk4C = 0xE;
-                        self->m_unk50 = 0x11;
-                        self->m_unk58 = 90.0f;
-                        self->m_unk54 = 0;
+                        self->m_motionId = 0x14;
+                        self->m_hitStart = 0xE;
+                        self->m_hitEnd = 0x11;
+                        self->m_reach = 90.0f;
+                        self->m_whooshFrame = 0;
                     } else {
-                        self->m_unk40 = 0x15;
-                        self->m_unk4C = 8;
-                        self->m_unk50 = 0xB;
-                        self->m_unk58 = 85.0f;
-                        self->m_unk54 = 0;
+                        self->m_motionId = 0x15;
+                        self->m_hitStart = 8;
+                        self->m_hitEnd = 0xB;
+                        self->m_reach = 85.0f;
+                        self->m_whooshFrame = 0;
                     }
                 } else {
-                    self->m_unk3C = 1;
-                    self->m_unk40 = 0x16;
-                    self->m_unk4C = 0x4B;
-                    self->m_unk50 = 0x4E;
-                    self->m_unk54 = 0x46;
-                    self->m_unk58 = 105.0f;
+                    self->m_isHeavy = 1;
+                    self->m_motionId = 0x16;
+                    self->m_hitStart = 0x4B;
+                    self->m_hitEnd = 0x4E;
+                    self->m_whooshFrame = 0x46;
+                    self->m_reach = 105.0f;
                 }
                 emyOutPlaySound(self, 0x13);
-                emyPlayMotion_v0(self, self->m_unk40, 0);
-                self->m_unk44 = 0;
-                self->m_unk5C = 0;
+                emyPlayMotion_v0(self, self->m_motionId, 0);
+                self->m_chaseFrames = 0;
+                self->m_hitPc = 0;
                 self->m_step = 1;
-                self->m_unk60 = 0;
+                self->m_hitDog = 0;
             } else {
                 return 8;
             }
@@ -1022,8 +1022,8 @@ int HfmOutSlap::exec()
         break;
     case 1: {
         int thresh;
-        self->m_unk48++;
-        switch (self->m_unk40) {
+        self->m_atkFrame++;
+        switch (self->m_motionId) {
         case 0x14:
             thresh = 0xD;
             break;
@@ -1034,39 +1034,39 @@ int HfmOutSlap::exec()
             thresh = 0;
             break;
         }
-        if (self->m_unk48 > thresh) {
+        if (self->m_atkFrame > thresh) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
-        if (self->m_unk48 > self->m_unk54 && self->m_unk64 == 0) {
+        if (self->m_atkFrame > self->m_whooshFrame && self->m_playedWhoosh == 0) {
             emyOutPlaySound(self, 0x38);
-            self->m_unk64 = 1;
+            self->m_playedWhoosh = 1;
         }
-        if ((float)HfmInRange(self->m_unk48, self->m_unk4C, self->m_unk50) != 0.0f) {
-            if (self->m_unk5C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
-                self->m_unk5C = 1;
+        if ((float)HfmInRange(self->m_atkFrame, self->m_hitStart, self->m_hitEnd) != 0.0f) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+                self->m_hitPc = 1;
                 unsigned int pcOid = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
-                if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, self->m_unk58) != 0) {
-                    int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
+                if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, self->m_reach) != 0) {
+                    int dmg = (self->m_isHeavy == 0) ? ((self->m_comboCount == 0) ? 0x26 : 0x27) : 0x28;
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, dmg, pcOid, 0);
                 }
             }
-            if (self->m_unk60 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
-                self->m_unk60 = 1;
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_hitDog = 1;
                 unsigned int dogOid = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
-                if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, self->m_unk58) != 0) {
-                    int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
+                if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, self->m_reach) != 0) {
+                    int dmg = (self->m_isHeavy == 0) ? ((self->m_comboCount == 0) ? 0x26 : 0x27) : 0x28;
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, dmg, dogOid, 0);
                 }
             }
         }
-        if (self->m_unk48 == self->m_unk50) {
+        if (self->m_atkFrame == self->m_hitEnd) {
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-            self->m_unk48 = 0;
-            self->m_step = (self->m_unk3C == 0) ? 2 : 3;
+            self->m_atkFrame = 0;
+            self->m_step = (self->m_isHeavy == 0) ? 2 : 3;
         }
         break;
     }
@@ -1074,25 +1074,25 @@ int HfmOutSlap::exec()
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             if (emyIsNearAhead(91.99999237060547f, 1.0471974611282349f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0 &&
                 utlRandRange(0, 0x63) < 0x32) {
-                self->m_unk38++;
-                if (self->m_unk40 == 0x15) {
-                    self->m_unk40 = 0x14;
-                    self->m_unk4C = 0xE;
-                    self->m_unk50 = 0x11;
-                    self->m_unk58 = 90.0f;
+                self->m_comboCount++;
+                if (self->m_motionId == 0x15) {
+                    self->m_motionId = 0x14;
+                    self->m_hitStart = 0xE;
+                    self->m_hitEnd = 0x11;
+                    self->m_reach = 90.0f;
                 } else {
-                    self->m_unk40 = 0x15;
-                    self->m_unk4C = 8;
-                    self->m_unk50 = 0xB;
-                    self->m_unk58 = 85.0f;
+                    self->m_motionId = 0x15;
+                    self->m_hitStart = 8;
+                    self->m_hitEnd = 0xB;
+                    self->m_reach = 85.0f;
                 }
                 emyOutPlaySound(self, 0x13);
                 emyOutPlaySound(self, 0x38);
-                emyPlayMotion_v0(self, self->m_unk40, 0);
-                self->m_unk44 = 0;
+                emyPlayMotion_v0(self, self->m_motionId, 0);
+                self->m_chaseFrames = 0;
                 self->m_step = 1;
             } else {
-                self->m_unk38 = 0;
+                self->m_comboCount = 0;
                 goto next_slap;
             }
         }
@@ -1171,8 +1171,8 @@ int HfmOutWalk2::exec()
     int r;
 
     state = self->m_step;
-    step = self->m_unk38 + 1;
-    self->m_unk38 = step;
+    step = self->m_stepTimer + 1;
+    self->m_stepTimer = step;
     switch (state) {
         case 0:
             r = utlRandRange(1, 0x5F);
@@ -1310,7 +1310,7 @@ void HfmOutWalk2::setStep(int theStep)
 {
     if (m_step != theStep) {
         m_step = theStep;
-        m_unk38 = 0;
+        m_stepTimer = 0;
     }
 }
 
@@ -1329,7 +1329,7 @@ int HfmOutRide::exec()
     int ret;
     int res;
 
-    mode = self->m_unk40;
+    mode = self->m_subMode;
     ret = -1;
     switch (mode) {
         case 0:
@@ -1354,7 +1354,7 @@ void HfmOutRide::exit()
 {
     HfmOutRide *self = this;
     emyOutReset(this);
-    ((HfmMain *)self->m_owner)->m_unk238 = 0;
+    ((HfmMain *)self->m_owner)->m_isHolding = 0;
 }
 
 extern "C" void hfmRidePick(HfmOutRide *self)
@@ -1364,8 +1364,8 @@ extern "C" void hfmRidePick(HfmOutRide *self)
     int t1;
     int timer;
 
-    self->m_unk3C = 0;
-    self->m_unk48 = 0;
+    self->m_chaseTimer = 0;
+    self->m_atkFrame = 0;
     self->m_unk58 = 0;
     self->m_unk5C = utlRandRange(0x3C, 0x5A);
     r = utlRandRange(0, 0x63);
@@ -1377,21 +1377,21 @@ extern "C" void hfmRidePick(HfmOutRide *self)
         t1 = 0x23;
     }
     if (r < t0) {
-        self->m_unk40 = 0;
+        self->m_subMode = 0;
         timer = utlRandHigh(0xA, 0x96, 3);
         self->m_step = 0;
-        self->m_unk38 = timer;
+        self->m_chaseLimit = timer;
     } else if (r < t1) {
-        self->m_unk40 = 1;
+        self->m_subMode = 1;
         timer = utlRandHigh(0xA, 0x50, 3);
         self->m_step = 0;
-        self->m_unk38 = timer;
+        self->m_chaseLimit = timer;
     } else if (r < 0x55) {
         self->m_step = 0;
-        self->m_unk40 = 2;
+        self->m_subMode = 2;
     } else {
         self->m_step = 0;
-        self->m_unk40 = 3;
+        self->m_subMode = 3;
     }
     utlRandRange(0, 0x63);
     emyOutMoveTo(self, self->m_targetOid, 114.9999924f);
@@ -1401,20 +1401,20 @@ extern "C" void hfmRidePickBlow(HfmOutRide *self)
 {
     int timer;
 
-    self->m_unk3C = 0;
-    self->m_unk48 = 0;
+    self->m_chaseTimer = 0;
+    self->m_atkFrame = 0;
     self->m_unk58 = 0;
     self->m_unk5C = utlRandRange(0x3C, 0x5A);
     if (utlRandRange(0, 0x63) < 0x4B) {
-        self->m_unk40 = 0;
+        self->m_subMode = 0;
         timer = utlRandHigh(0xA, 0x96, 3);
         self->m_step = 0;
-        self->m_unk38 = timer;
+        self->m_chaseLimit = timer;
     } else {
-        self->m_unk40 = 1;
+        self->m_subMode = 1;
         timer = utlRandHigh(0xA, 0x50, 3);
         self->m_step = 0;
-        self->m_unk38 = timer;
+        self->m_chaseLimit = timer;
     }
     emyOutMoveTo(self, self->m_targetOid, 114.9999924f);
 }
@@ -1430,7 +1430,7 @@ extern "C" void hfmRideFollowPc(HfmOutRide *self, float dist)
     MagScene *scene;
 
     emyOutGetPos(self, stack.vec);
-    stack.vec[3] = self->m_unk94;
+    stack.vec[3] = self->m_followYaw;
     emyOutGetPosAhead(self, stack.vec, dist);
     sys = &D_006E9840;
     scene = sys->getScene();
@@ -1454,7 +1454,7 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
 {
     switch (self->m_step) {
     case 0:
-        self->m_unk3C++;
+        self->m_chaseTimer++;
         if (self->m_moveResult == 2) {
             self->m_owner->m_moveTask->stop();
             return 8;
@@ -1462,20 +1462,20 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
         if (self->m_moveResult == 1) {
             self->m_owner->m_moveTask->stop();
             emyPlayMotion_v0(self, 0x14, 0);
-            self->m_unk48 = 0;
+            self->m_atkFrame = 0;
             self->m_step = 1;
-            self->m_unk80 = 0;
-            self->m_unk7C = 0;
+            self->m_hitDog = 0;
+            self->m_hitPc = 0;
             emyOutPlaySound(self, 0x13);
             emyOutPlaySound(self, 0x38);
             self->m_unk78 = 1;
-        } else if ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38) {
+        } else if ((unsigned int)self->m_chaseTimer >= (unsigned int)self->m_chaseLimit) {
             self->m_owner->m_moveTask->stop();
             emyPlayMotion_v0(self, 0x14, 0);
-            self->m_unk48 = 0;
+            self->m_atkFrame = 0;
             self->m_step = 1;
-            self->m_unk80 = 0;
-            self->m_unk7C = 0;
+            self->m_hitDog = 0;
+            self->m_hitPc = 0;
             emyOutPlaySound(self, 0x13);
             emyOutPlaySound(self, 0x38);
             self->m_unk78 = 0;
@@ -1483,8 +1483,8 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
         break;
     case 1: {
         int thresh;
-        self->m_unk48++;
-        switch (self->m_unk44) {
+        self->m_atkFrame++;
+        switch (self->m_slapMotion) {
         case 0x14:
             thresh = 0xD;
             break;
@@ -1495,13 +1495,13 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
             thresh = 0;
             break;
         }
-        if (self->m_unk48 > thresh) {
+        if (self->m_atkFrame > thresh) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
-        if ((float)HfmInRange(self->m_unk48, 0xE, 0x11) != 0.0f) {
-            if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
-                self->m_unk7C = 1;
+        if ((float)HfmInRange(self->m_atkFrame, 0xE, 0x11) != 0.0f) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+                self->m_hitPc = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 90.0f) != 0) {
@@ -1509,8 +1509,8 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
                     damageHit(0xBU, self->m_id, 0, 0, 0x26, targetPc, 0);
                 }
             }
-            if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
-                self->m_unk80 = 1;
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_hitDog = 1;
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int targetDog = dogOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, 90.0f) != 0) {
@@ -1519,10 +1519,10 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
                 }
             }
         }
-        if (self->m_unk48 == 0x11) {
+        if (self->m_atkFrame == 0x11) {
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-            self->m_unk48 = 0;
+            self->m_atkFrame = 0;
             self->m_step = 2;
         }
         break;
@@ -1532,16 +1532,16 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
             emyPlayMotion_v0(self, 0x15, 0);
             emyOutPlaySound(self, 0x13);
             emyOutPlaySound(self, 0x38);
-            self->m_unk48 = 0;
+            self->m_atkFrame = 0;
             self->m_step = 3;
-            self->m_unk80 = 0;
-            self->m_unk7C = 0;
+            self->m_hitDog = 0;
+            self->m_hitPc = 0;
         }
         break;
     case 3: {
         int thresh;
-        self->m_unk48++;
-        switch (self->m_unk44) {
+        self->m_atkFrame++;
+        switch (self->m_slapMotion) {
         case 0x14:
             thresh = 0xD;
             break;
@@ -1552,13 +1552,13 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
             thresh = 0;
             break;
         }
-        if (self->m_unk48 > thresh) {
+        if (self->m_atkFrame > thresh) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
-        if ((float)HfmInRange(self->m_unk48, 8, 0xB) != 0.0f) {
-            if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
-                self->m_unk7C = 1;
+        if ((float)HfmInRange(self->m_atkFrame, 8, 0xB) != 0.0f) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+                self->m_hitPc = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 85.0f) != 0) {
@@ -1566,8 +1566,8 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
                     damageHit(0xBU, self->m_id, 0, 0, 0x27, targetPc, 0);
                 }
             }
-            if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
-                self->m_unk80 = 1;
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_hitDog = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 85.0f) != 0) {
                     emyOutPlaySound(self, 0x10);
@@ -1575,10 +1575,10 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
                 }
             }
         }
-        if (self->m_unk48 == 0xB) {
+        if (self->m_atkFrame == 0xB) {
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-            self->m_unk48 = 0;
+            self->m_atkFrame = 0;
             self->m_step = 4;
         }
         break;
@@ -1608,31 +1608,31 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                 return 8;
             }
             emyPlayMotion_v0(self, 0x16, 0);
-            self->m_unk84 = 0;
-            self->m_unk54 = 0x46;
+            self->m_playedSe = 0;
+            self->m_whooshFrame = 0x46;
             emyOutPlaySound(self, 0x13);
-            self->m_unk48 = 0;
+            self->m_atkFrame = 0;
             self->m_step = 1;
-            self->m_unk80 = 0;
-            self->m_unk7C = 0;
+            self->m_hitDog = 0;
+            self->m_hitPc = 0;
         }
         break;
     case 1:
-        self->m_unk48++;
-        if (self->m_unk48 > self->m_unk54 && self->m_unk84 == 0) {
+        self->m_atkFrame++;
+        if (self->m_atkFrame > self->m_whooshFrame && self->m_playedSe == 0) {
             emyOutPlaySound(self, 0x38);
-            self->m_unk84 = 1;
+            self->m_playedSe = 1;
         }
-        if (self->m_unk48 >= 0x42) {
+        if (self->m_atkFrame >= 0x42) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         } else {
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
-        if ((float)HfmInRange(self->m_unk48, 0x4B, 0x4E) != 0.0f) {
-            if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
-                self->m_unk7C = 1;
+        if ((float)HfmInRange(self->m_atkFrame, 0x4B, 0x4E) != 0.0f) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+                self->m_hitPc = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 105.0f) != 0) {
@@ -1640,8 +1640,8 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                     damageHit(0xBU, self->m_id, 0, 0, 0x28, targetPc, 0);
                 }
             }
-            if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
-                self->m_unk80 = 1;
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_hitDog = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 105.0f) != 0) {
                     emyOutPlaySound(self, 0x10);
@@ -1649,13 +1649,13 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                 }
             }
         }
-        if (self->m_unk48 == 0x4E) {
+        if (self->m_atkFrame == 0x4E) {
             self->m_step = 2;
         }
         break;
     case 2:
-        self->m_unk48++;
-        if (self->m_unk48 >= 0x59) {
+        self->m_atkFrame++;
+        if (self->m_atkFrame >= 0x59) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         } else {
@@ -1665,7 +1665,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-            self->m_unk48 = 0;
+            self->m_atkFrame = 0;
             hfmRidePick(self);
         }
         break;
@@ -1678,21 +1678,21 @@ extern "C" void hfmRideThrownOff(HfmOutRide *self)
 
     self->stopVoice();
     self->m_owner->m_hitPose = 0;
-    if (self->m_unk60 == 0) {
+    if (self->m_grabSide == 0) {
         scenePcMessage(D_006E9840.getScene(), 6, 0);
     } else {
         scenePcMessage(D_006E9840.getScene(), 9, 0);
     }
     emyPlayMotion_v0(self, 0x2F, 0);
-    ((HfmMain *)self->m_owner)->m_unk238 = 1;
+    ((HfmMain *)self->m_owner)->m_isHolding = 1;
     emyOutPlaySound(self, 0x39);
     self->m_owner->setThinkEnable(1);
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-    self->m_unk48 = 0;
+    self->m_atkFrame = 0;
     self->m_step = 7;
     {
         EmyMain *owner = self->m_owner;
-        self->m_unk84 = 0;
+        self->m_playedSe = 0;
         owner->setThinkEnable(1);
     }
 }
@@ -1725,7 +1725,7 @@ extern "C" int hfmRideHold(HfmOutRide *self)
                 emyOutPlaySound(self, 0x13);
                 emyOutPlaySound(self, 0x38);
                 emyPlayMotion_v0(self, 0x1C, 0);
-                self->m_unk48 = 0;
+                self->m_atkFrame = 0;
                 self->m_step = 1;
             }
         }
@@ -1766,18 +1766,18 @@ extern "C" int hfmRideHold(HfmOutRide *self)
 
 extern "C" void hfmRideGrab(HfmOutRide *self)
 {
-    self->m_unk48++;
-    if (self->m_unk48 >= 7) {
+    self->m_atkFrame++;
+    if (self->m_atkFrame >= 7) {
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        ((HfmMain *)self->m_owner)->m_unk238 = 1;
+        ((HfmMain *)self->m_owner)->m_isHolding = 1;
     } else {
         self->m_owner->setThinkEnable(1);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     }
 
     if (HfmAnimDone(self, &D_007812C0) == 0) {
-        if ((float)HfmInRange(self->m_unk48, 0x1B, 0x20) == 0.0f) {
+        if ((float)HfmInRange(self->m_atkFrame, 0x1B, 0x20) == 0.0f) {
             return;
         }
         if (emyIsNearAhead(60.0f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
@@ -1795,30 +1795,30 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
         }
         {
                 int anim;
-                ((HfmMain *)self->m_owner)->m_unk238 = 0;
+                ((HfmMain *)self->m_owner)->m_isHolding = 0;
                 self->m_owner->setThinkEnable(0);
                 ((HfmMain *)self->m_owner)->setWait(0x28);
                 gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
                 gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                 gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                self->m_unk94 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                self->m_followYaw = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
                 gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid);
                 int side = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
-                self->m_unk60 = side;
-                ((HfmMain *)self->m_owner)->m_unk23C = side;
-                if (self->m_unk60 == 0) {
+                self->m_grabSide = side;
+                ((HfmMain *)self->m_owner)->m_rideSide = side;
+                if (self->m_grabSide == 0) {
                     self->m_owner->m_hitPose = 3;
                     scenePcMessage(scene, 2, 0);
                     anim = 0x1D;
                     emyOutGetPosAhead(self, self->m_unk88, 45.0f);
-                    float yaw = (float)((double)self->m_unk94 - 3.14159265358979323846);
+                    float yaw = (float)((double)self->m_followYaw - 3.14159265358979323846);
                     if ((double)yaw < -3.14159265358979323846) {
                         yaw = (float)((double)yaw + 6.28318530717958647692);
                     }
                     if ((double)yaw > 3.14159265358979323846) {
                         yaw = (float)((double)yaw - 6.28318530717958647692);
                     }
-                    self->m_unk94 = yaw;
+                    self->m_followYaw = yaw;
                 } else {
                     self->m_owner->m_hitPose = 4;
                     scenePcMessage(scene, 7, 0);
@@ -1827,15 +1827,15 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                 }
                 hfmRideFollowPc(self, -3.0f);
                 emyPlayMotion_v0(self, anim, 0);
-                self->m_unk48 = 0;
+                self->m_atkFrame = 0;
                 self->m_step = 2;
         }
     } else {
         self->m_owner->setThinkEnable(1);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        ((HfmMain *)self->m_owner)->m_unk238 = 0;
-        self->m_unk48 = 0;
-        self->m_unk84 = 0;
+        ((HfmMain *)self->m_owner)->m_isHolding = 0;
+        self->m_atkFrame = 0;
+        self->m_playedSe = 0;
         hfmRidePick(self);
         emyOutPlaySound(self, 0x39);
     }
@@ -1848,14 +1848,14 @@ extern "C" void hfmRideHoldStart(HfmOutRide *self)
         return;
     }
     hfmRideFollowPc(self, -3.0f);
-    emyPlayMotion_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
+    emyPlayMotion_v0(self, (self->m_grabSide == 0) ? 0x24 : 0x25, 0x100);
     hfmRidePickHold(self);
 }
 
 extern "C" void hfmRideHoldBack(HfmOutRide *self)
 {
     if (HfmAnimDone(self, &D_007812C0) != 0) {
-        emyPlayMotion_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
+        emyPlayMotion_v0(self, (self->m_grabSide == 0) ? 0x24 : 0x25, 0x100);
         hfmRidePickHold(self);
     }
 }
@@ -1870,18 +1870,18 @@ extern "C" void hfmRideHoldWait(HfmOutRide *self)
     sysState = getPcState__9MagSystem(&D_006E9840);
     if (sysState != 9) {
         hfmRideFollowPc(self, -3.0f);
-        timer = self->m_unk68 - 1;
-        self->m_unk68 = timer;
+        timer = self->m_holdTimer - 1;
+        self->m_holdTimer = timer;
         self->m_unk64 = self->m_unk64 - 1;
         if (timer <= 0) {
-            self->m_unk70 = utlRandRange(1, 3);
+            self->m_hitsLeft = utlRandRange(1, 3);
             if (utlRandRange(0, 0x63) < 0x32) {
-                self->m_unk74 = 1;
-                self->m_unk4C = 0xC;
+                self->m_strikeAlt = 1;
+                self->m_hitFrame = 0xC;
                 anim = 0x28;
             } else {
-                self->m_unk74 = 0;
-                self->m_unk4C = 0xC;
+                self->m_strikeAlt = 0;
+                self->m_hitFrame = 0xC;
                 anim = 0x26;
             }
             emyPlayMotion_v0(self, anim, 0);
@@ -1893,7 +1893,7 @@ extern "C" void hfmRideHoldWait(HfmOutRide *self)
         }
         if (sysState == 3) {
             self->stopVoice();
-            emyPlayMotion_v0(self, (self->m_unk60 == 0) ? 0x21 : 0x22, 0x100);
+            emyPlayMotion_v0(self, (self->m_grabSide == 0) ? 0x21 : 0x22, 0x100);
             self->m_step = 9;
         }
     }
@@ -1904,14 +1904,14 @@ extern "C" void hfmRideHoldHit(HfmOutRide *self)
     int frame;
     int left;
 
-    frame = self->m_unk48 + 1;
-    self->m_unk48 = frame;
-    if (frame == self->m_unk4C) {
+    frame = self->m_atkFrame + 1;
+    self->m_atkFrame = frame;
+    if (frame == self->m_hitFrame) {
         emyOutPlaySound(self, 0x10);
         damageHit(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_targetOid, 0);
-        self->m_unk48 = 0;
-        left = self->m_unk70 - 1;
-        self->m_unk70 = left;
+        self->m_atkFrame = 0;
+        left = self->m_hitsLeft - 1;
+        self->m_hitsLeft = left;
         if (left == 0) {
             self->m_step = 3;
         } else {
@@ -1927,16 +1927,16 @@ extern "C" void hfmRideHoldNext(HfmOutRide *self)
 
     if (HfmAnimDone(self, &D_007812C0) != 0) {
         if (getPcState__9MagSystem(&D_006E9840) == 3) {
-            emyPlayMotion_v0(self, (self->m_unk60 == 0) ? 0x21 : 0x22, 0x100);
+            emyPlayMotion_v0(self, (self->m_grabSide == 0) ? 0x21 : 0x22, 0x100);
             nextState = 9;
         } else {
-            if (self->m_unk74 == 0) {
+            if (self->m_strikeAlt == 0) {
                 anim = 0x28;
-                self->m_unk74 = 1;
-                self->m_unk4C = 0xC;
+                self->m_strikeAlt = 1;
+                self->m_hitFrame = 0xC;
             } else {
-                self->m_unk74 = 0;
-                self->m_unk4C = 0xC;
+                self->m_strikeAlt = 0;
+                self->m_hitFrame = 0xC;
                 anim = 0x26;
             }
             emyPlayMotion_v0(self, anim, 0);
@@ -1952,14 +1952,14 @@ extern "C" void hfmRideFallEnd(HfmOutRide *self)
 {
     int frame;
 
-    frame = self->m_unk48 + 1;
-    self->m_unk48 = frame;
-    if ((frame >= 0x29) && (self->m_unk84 == 0)) {
+    frame = self->m_atkFrame + 1;
+    self->m_atkFrame = frame;
+    if ((frame >= 0x29) && (self->m_playedSe == 0)) {
         emyOutPlaySound(self, 0x37);
-        self->m_unk84 = 1;
+        self->m_playedSe = 1;
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
-        ((HfmMain *)self->m_owner)->m_unk238 = 0;
+        ((HfmMain *)self->m_owner)->m_isHolding = 0;
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
@@ -1971,14 +1971,14 @@ extern "C" void hfmRideFallEnd2(HfmOutRide *self)
 {
     int frame;
 
-    frame = self->m_unk48 + 1;
-    self->m_unk48 = frame;
-    if ((frame >= 0x29) && (self->m_unk84 == 0)) {
+    frame = self->m_atkFrame + 1;
+    self->m_atkFrame = frame;
+    if ((frame >= 0x29) && (self->m_playedSe == 0)) {
         emyOutPlaySound(self, 0x37);
-        self->m_unk84 = 1;
+        self->m_playedSe = 1;
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
-        ((HfmMain *)self->m_owner)->m_unk238 = 0;
+        ((HfmMain *)self->m_owner)->m_isHolding = 0;
         hfmRidePick(self);
     }
 }
@@ -1990,24 +1990,24 @@ extern "C" void hfmRideShake(HfmOutRide *self)
             return hfmRideThrownOff(self);
         }
     } else {
-        emyPlayMotion_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
+        emyPlayMotion_v0(self, (self->m_grabSide == 0) ? 0x24 : 0x25, 0x100);
         hfmRidePickHold(self);
     }
 }
 
 extern "C" void hfmRideSqueeze(HfmOutRide *self)
 {
-    self->m_unk6C = self->m_unk6C - 1;
+    self->m_squeezeTimer = self->m_squeezeTimer - 1;
     emyTickVoice(self, 1, 0xA, 0x13);
     if (getPcState__9MagSystem(&D_006E9840) == 3) {
         if (((HfmMain *)self->m_owner)->tickWait() != 0) {
             self->stopVoice();
             return hfmRideThrownOff(self);
         }
-    } else if (self->m_unk6C <= 0) {
+    } else if (self->m_squeezeTimer <= 0) {
         self->stopVoice();
         damageHit(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_targetOid, 0);
-        emyPlayMotion_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
+        emyPlayMotion_v0(self, (self->m_grabSide == 0) ? 0x24 : 0x25, 0x100);
         hfmRidePickHold(self);
     }
 }
@@ -2018,17 +2018,17 @@ extern "C" int hfmRidePickHold(HfmOutRide *self)
 
     if (utlRandRange(0, 0x63) < 0x1E) {
         self->m_step = 0xA;
-        self->m_unk6C = utlRandRange(0x14, 0x28);
+        self->m_squeezeTimer = utlRandRange(0x14, 0x28);
         return emyPlayMotion_v0(self, 0x23, 0x100);
     }
     self->m_step = 4;
     r = utlRandRange(0, 0x63);
     if (r < 0x27) {
-        self->m_unk68 = 0x14;
+        self->m_holdTimer = 0x14;
     } else if (r < 0x4F) {
-        self->m_unk68 = 0x2D;
+        self->m_holdTimer = 0x2D;
     } else {
-        self->m_unk68 = 0x4B;
+        self->m_holdTimer = 0x4B;
     }
 #ifdef AVOID_UB
     return 0;                       // the original returns nothing here
@@ -2057,7 +2057,7 @@ extern "C" int hfmRideHang(HfmOutRide *self)
                 if (stack.sp14 == 0) {
                     hfmRidePickBlow(self);
                 } else {
-                    self->m_unk48 = 0;
+                    self->m_atkFrame = 0;
                     emyPlayMotion_v0(self, 0x18, 0);
                     emyOutPlaySound(self, 0x13);
                     self->m_step = 1;
@@ -2084,8 +2084,8 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
 {
     float vec[4];
 
-    self->m_unk48++;
-    if (self->m_unk48 >= 7) {
+    self->m_atkFrame++;
+    if (self->m_atkFrame >= 7) {
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     } else {
@@ -2094,7 +2094,7 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
     }
 
     if (HfmAnimDone(self, &D_007812C0) == 0) {
-        if ((float)HfmInRange(self->m_unk48, 0xF, 0x13) != 0.0f &&
+        if ((float)HfmInRange(self->m_atkFrame, 0xF, 0x13) != 0.0f &&
             emyIsNearAhead(90.4999924f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             MagScene *scene = (MagScene *)(D_006E9840.getScene());
             if (!(bool)scenePcMessage(scene, 0x16, 0) && !D_007812C0.chkSysFlg(0x2000)) {
@@ -2104,7 +2104,7 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
                     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                    self->m_unk68 = utlRandRange(0x14, 0x28);
+                    self->m_holdTimer = utlRandRange(0x14, 0x28);
                     self->m_owner->m_hitPose = 2;
                     DogActor *actor = &scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid)];
                     emyOutGetPosAhead(self, vec, 26.5f);
@@ -2112,25 +2112,25 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
                     actor->m_pos.m_y = vec[1];
                     actor->m_pos.m_z = vec[2];
                     actor->m_dirty = 1;
-                    self->m_unk94 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
-                    self->m_unk60 = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
-                    ((HfmMain *)self->m_owner)->m_unk23C = self->m_unk60;
-                    if (self->m_unk60 == 0) {
-                        float yaw = (float)((double)self->m_unk94 - 3.14159265358979323846);
+                    self->m_followYaw = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                    self->m_grabSide = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
+                    ((HfmMain *)self->m_owner)->m_rideSide = self->m_grabSide;
+                    if (self->m_grabSide == 0) {
+                        float yaw = (float)((double)self->m_followYaw - 3.14159265358979323846);
                         if ((double)yaw < -3.14159265358979323846) {
                             yaw = (float)((double)yaw + 6.28318530717958647692);
                         }
                         if ((double)yaw > 3.14159265358979323846) {
                             yaw = (float)((double)yaw - 6.28318530717958647692);
                         }
-                        self->m_unk94 = yaw;
+                        self->m_followYaw = yaw;
                         scenePcMessage(scene, 0xA, 0);
                     } else {
                         scenePcMessage(scene, 0xC, 0);
                     }
                     hfmRideFollowPc(self, 15.0f);
                     emyPlayMotion_v0(self, 0x1A, 0x100);
-                    self->m_unk48 = 0;
+                    self->m_atkFrame = 0;
                     int voice = emyOutPlaySound(self, 0x2A);
                     self->m_voiceHandle = voice;
                     self->m_step = 2;
@@ -2140,8 +2140,8 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
     } else {
         self->m_owner->setThinkEnable(1);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        self->m_unk48 = 0;
-        self->m_unk84 = 0;
+        self->m_atkFrame = 0;
+        self->m_playedSe = 0;
         hfmRidePick(self);
     }
 }
@@ -2150,7 +2150,7 @@ extern "C" void hfmRideHangOff(HfmOutRide *self)
 {
 
     self->m_owner->m_hitPose = 0;
-    if (self->m_unk60 == 0) {
+    if (self->m_grabSide == 0) {
         scenePcMessage(D_006E9840.getScene(), 0xB, 0);
     } else {
         scenePcMessage(D_006E9840.getScene(), 0xD, 0);
@@ -2161,8 +2161,8 @@ extern "C" void hfmRideHangOff(HfmOutRide *self)
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
     self->m_owner->setThinkEnable(1);
-    self->m_unk48 = 0;
-    self->m_unk84 = 0;
+    self->m_atkFrame = 0;
+    self->m_playedSe = 0;
     self->m_step = 4;
 }
 
@@ -2178,10 +2178,10 @@ extern "C" void hfmRideHangWait(HfmOutRide *self)
     hfmRideFollowPc(self, 15.0f);
     sysState = getPcState__9MagSystem(&D_006E9840);
     if (sysState != 9) {
-        timer = self->m_unk68 - 1;
-        self->m_unk68 = timer;
+        timer = self->m_holdTimer - 1;
+        self->m_holdTimer = timer;
         if (timer <= 0) {
-            self->m_unk48 = 0;
+            self->m_atkFrame = 0;
             emyPlayMotion_v0(self, 0x35, 0);
             emyOutPlaySound(self, 0x13);
             self->m_step = 3;
@@ -2200,32 +2200,32 @@ extern "C" void hfmRideHangHit(HfmOutRide *self)
 {
     int frame;
 
-    frame = self->m_unk48 + 1;
-    self->m_unk48 = frame;
+    frame = self->m_atkFrame + 1;
+    self->m_atkFrame = frame;
     if (frame == 0x12) {
         sndSeStop(&D_007B2580, self->m_voiceHandle);
         emyOutPlaySound(self, 0x10);
-        if (self->m_unk60 == 0) {
+        if (self->m_grabSide == 0) {
             damageHit(0xBU, self->m_id, 0, 0, 0x29, (unsigned int)self->m_targetOid, 0);
         } else {
             damageHit(0xBU, self->m_id, 0, 0, 0x2A, (unsigned int)self->m_targetOid, 0);
         }
-        self->m_unk68 = utlRandRange(0x14, 0x28);
+        self->m_holdTimer = utlRandRange(0x14, 0x28);
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
         emyPlayMotion_v0(self, 0x1A, 0x100);
-        self->m_unk48 = 0;
+        self->m_atkFrame = 0;
         self->m_step = 2;
     }
 }
 
 extern "C" void hfmRideHangEnd(HfmOutRide *self)
 {
-    int frame = self->m_unk48 + 1;
-    self->m_unk48 = frame;
-    if ((frame > 0) && (self->m_unk84 == 0)) {
+    int frame = self->m_atkFrame + 1;
+    self->m_atkFrame = frame;
+    if ((frame > 0) && (self->m_playedSe == 0)) {
         emyOutPlaySound(self, 0x37);
-        self->m_unk84 = 1;
+        self->m_playedSe = 1;
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
         hfmRidePick(self);
@@ -2240,8 +2240,8 @@ struct HfmVec4 {
 struct HfmEffParam {
     int m_kind;
     int m_unk04;
-    int m_unk08;
-    int m_unk0C;
+    int m_delay;
+    int m_parent;
     HfmVec4 m_pos;
     float m_rot[3];
     int m_num;
@@ -2271,7 +2271,7 @@ void HfmOutDead::enter()
     param.m_num = num;
     param.m_pos.w = 0;
     param.m_rot[1] = 0.0f;
-    param.m_unk08 = 0;
+    param.m_delay = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
@@ -2297,9 +2297,9 @@ void HfmOutDead::exit()
 void HfmOutWin::enter()
 {
     HfmOutWin *self = this;
-    self->m_unk38 = utlRandFloat(114.99999237060547f, 172.49998474121094f);
+    self->m_stopDist = utlRandFloat(114.99999237060547f, 172.49998474121094f);
     emyPickTarget(self, 0x64);
-    emyOutMoveTo(self, self->m_targetOid, self->m_unk38);
+    emyOutMoveTo(self, self->m_targetOid, self->m_stopDist);
     self->m_step = 0;
     self->m_owner->m_hitPose = 0;
 }
@@ -2343,7 +2343,7 @@ int HfmOutBitten::exec()
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             emyPlayMotion_v0(self, 0xE, 0);
-            self->m_unk38 = 0x19;
+            self->m_throwTimer = 0x19;
             emyOutPlaySound(self, 0x12);
             self->m_step = 1;
         }
@@ -2351,7 +2351,7 @@ int HfmOutBitten::exec()
     case 1:
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        if (--self->m_unk38 == 0) {
+        if (--self->m_throwTimer == 0) {
             damageHit(0xBU, self->m_id, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
             bwnUnbite(0);
             self->m_step = 2;
@@ -2381,11 +2381,11 @@ void HfmOutCounter::enter()
     self->m_owner->m_hitPose = 0;
     emyPlayMotion_v0(self, 0x34, 0);
     emyOutPlaySound(self, 0x13);
-    self->m_unk38 = 0;
+    self->m_atkFrame = 0;
     self->m_step = 0;
     self->m_owner->setThinkEnable(0);
-    self->m_unk40 = 0;
-    self->m_unk3C = 0;
+    self->m_hitDog = 0;
+    self->m_hitPc = 0;
     emyPickTarget(self, 0x64);
 }
 
@@ -2396,12 +2396,12 @@ int HfmOutCounter::exec()
 
     switch (self->m_step) {
     case 0:
-        self->m_unk38++;
+        self->m_atkFrame++;
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        if ((float)HfmInRange(self->m_unk38, 8, 0x17) != 0.0f) {
-            if (self->m_unk3C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
-                self->m_unk3C = 1;
+        if ((float)HfmInRange(self->m_atkFrame, 8, 0x17) != 0.0f) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+                self->m_hitPc = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 126.4999924f) != 0) {
@@ -2409,8 +2409,8 @@ int HfmOutCounter::exec()
                     damageHit(0xBU, self->m_id, 0, 0, 0x2C, targetPc, 0);
                 }
             }
-            if (self->m_unk40 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
-                self->m_unk40 = 1;
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+                self->m_hitDog = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 126.4999924f) != 0) {
                     emyOutPlaySound(self, 0x10);
@@ -2418,13 +2418,13 @@ int HfmOutCounter::exec()
                 }
             }
         }
-        if (self->m_unk38 == 0x17) {
-            self->m_unk38 = 0;
+        if (self->m_atkFrame == 0x17) {
+            self->m_atkFrame = 0;
             self->m_step = 2;
         }
         break;
     case 2:
-        if ((unsigned int)self->m_unk38 < 0x1CU) {
+        if ((unsigned int)self->m_atkFrame < 0x1CU) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         } else {

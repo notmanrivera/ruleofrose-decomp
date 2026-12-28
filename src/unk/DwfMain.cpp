@@ -34,20 +34,20 @@ struct DwfOutPickup : public EmyOut {
 struct DwfOutAtkNear : public EmyOut {
     int m_type;                         // +0x38
     int m_subMode;                      // +0x3C
-    int m_unk40;                        // +0x40
+    int m_tauntCount;                        // +0x40
     int m_hitCount;                     // +0x44
     int m_maxHits;                      // +0x48
-    int m_unk4C;                        // +0x4C
-    int m_unk50;                        // +0x50: frames of the grab's motion
+    int m_sidestepCount;                        // +0x4C
+    int m_grabFrame;                        // +0x50: frames of the grab's motion
     int m_grabSide;                     // +0x54: 0 from the front, 1 from behind
     int m_grabNode;                     // +0x58: the target's model node held
-    int m_unk5C;                        // +0x5C
+    int m_shakeTimer;                        // +0x5C
     int m_unk60;                        // +0x60
-    int m_unk64;                        // +0x64
+    int m_bodyFrame;                        // +0x64
     float m_range;                      // +0x68
     unsigned char m_pad6C[0x10];        // +0x6C
-    int m_unk7C;                        // +0x7C
-    int m_unk80;                        // +0x80
+    int m_hitPc;                        // +0x7C
+    int m_hitDog;                        // +0x80
 
     void enter();
     void exit();
@@ -205,7 +205,7 @@ extern "C" void dwfMainInit(DwfMain *self)
     self->m_stateFlags[10] = one;
     self->m_stateFlags[12] = one;
     self->m_stateFlags[5] = one;
-    self->m_unk266 = 0;
+    self->m_isNear = 0;
     self->m_unk265 = 0;
     self->m_unk264 = 0;
     self->m_stateFlags[1] = 0;
@@ -300,8 +300,8 @@ extern "C" void dwfMainInit(DwfMain *self)
     }
     self->m_variant = utlRandRange(0, 2);
     self->m_voiceIdx = utlRandRange(0, 3);
-    self->m_unk26C = dwfFindWeapon((ObjStat *)self->m_objStat);
-    self->m_unk270 = dwfFindLimb((ACHRstat *)self->m_objStat);
+    self->m_hasWeapon = dwfFindWeapon((ObjStat *)self->m_objStat);
+    self->m_hasLimb = dwfFindLimb((ACHRstat *)self->m_objStat);
 }
 
 extern "C" void think__7DwfMain(DwfMain *self)
@@ -324,8 +324,8 @@ extern "C" void think__7DwfMain(DwfMain *self)
     int temp_v1;
 
     if (D_007A3208 & 0x40000) {
-        self->m_unk26C = dwfFindWeapon((ObjStat *)self->m_objStat);
-        self->m_unk270 = dwfFindLimb((ACHRstat *)self->m_objStat);
+        self->m_hasWeapon = dwfFindWeapon((ObjStat *)self->m_objStat);
+        self->m_hasLimb = dwfFindLimb((ACHRstat *)self->m_objStat);
     }
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[21] != 0) && (dwfCheckPcState4(self) != 0)) {
@@ -356,15 +356,15 @@ extern "C" void think__7DwfMain(DwfMain *self)
             self->m_nextState = 0xD;
         }
         temp_v1 = dwfCheckNear(self);
-        if (self->m_unk266 != 0) {
+        if (self->m_isNear != 0) {
             temp_v0_3 = temp_v1;
-            self->m_unk266 = temp_v0_3;
+            self->m_isNear = temp_v0_3;
             if ((temp_v1 & 0xFF) == 0) {
                 if (self->m_condFlags[6] != 0) {
                     temp_v0_2 = brainPeek(self->m_brain, 6);
-                    if ((temp_v0_2 == 0xB) && (self->m_unk26C == 0)) {
+                    if ((temp_v0_2 == 0xB) && (self->m_hasWeapon == 0)) {
                         var_a0 = 1;
-                    } else if ((temp_v0_2 == 0xC) && (self->m_unk270 == 0)) {
+                    } else if ((temp_v0_2 == 0xC) && (self->m_hasLimb == 0)) {
                         var_a0 = 1;
                     } else if (temp_v0_2 == 0xE) {
                         var_a0 = 0;
@@ -405,12 +405,12 @@ extern "C" void think__7DwfMain(DwfMain *self)
                 }
             }
         } else {
-            self->m_unk266 = temp_v1;
+            self->m_isNear = temp_v1;
             if (((temp_v1 & 0xFF) != 0) && (self->m_condFlags[5] != 0)) {
                 temp_v0_3 = brainPeek(self->m_brain, 5);
-                if ((temp_v0_3 == 0xB) && (self->m_unk26C == 0)) {
+                if ((temp_v0_3 == 0xB) && (self->m_hasWeapon == 0)) {
                     var_a0_2 = 1;
-                } else if ((temp_v0_3 == 0xC) && (self->m_unk270 == 0)) {
+                } else if ((temp_v0_3 == 0xC) && (self->m_hasLimb == 0)) {
                     var_a0_2 = 1;
                 } else if (temp_v0_3 == 0xE) {
                     var_a0_2 = 0;
@@ -431,9 +431,9 @@ extern "C" void think__7DwfMain(DwfMain *self)
         }
         if ((self->m_condFlags[4] != 0) && (self->m_flags30 & 1)) {
             temp_v0_4 = brainPeek(self->m_brain, 4);
-            if ((temp_v0_4 == 0xB) && (self->m_unk26C == 0)) {
+            if ((temp_v0_4 == 0xB) && (self->m_hasWeapon == 0)) {
                 var_a0_3 = 1;
-            } else if ((temp_v0_4 == 0xC) && (self->m_unk270 == 0)) {
+            } else if ((temp_v0_4 == 0xC) && (self->m_hasLimb == 0)) {
                 var_a0_3 = 1;
             } else if (temp_v0_4 == 0xE) {
                 var_a0_3 = 0;
@@ -453,11 +453,11 @@ extern "C" void think__7DwfMain(DwfMain *self)
         }
         if ((self->m_condFlags[3] != 0) && (self->m_flags30 & 8)) {
             temp_v0_5 = brainPeek(self->m_brain, 3);
-            if ((temp_v0_5 == 0xB) && (self->m_unk26C == 0)) {
+            if ((temp_v0_5 == 0xB) && (self->m_hasWeapon == 0)) {
                 var_a0_4 = 1;
             } else {
                 temp_v1_3 = temp_v0_5;
-                if ((temp_v1_3 == 0xC) && (self->m_unk270 == 0)) {
+                if ((temp_v1_3 == 0xC) && (self->m_hasLimb == 0)) {
                     var_a0_4 = 1;
                 } else if (temp_v1_3 == 0xE) {
                     var_a0_4 = 0;
@@ -478,9 +478,9 @@ extern "C" void think__7DwfMain(DwfMain *self)
         }
         if ((self->m_condFlags[2] != 0) && (self->m_flags30 & 4)) {
             temp_v0_6 = brainPeek(self->m_brain, 2);
-            if ((temp_v0_6 == 0xB) && (self->m_unk26C == 0)) {
+            if ((temp_v0_6 == 0xB) && (self->m_hasWeapon == 0)) {
                 var_a0_5 = 1;
-            } else if ((temp_v0_6 == 0xC) && (self->m_unk270 == 0)) {
+            } else if ((temp_v0_6 == 0xC) && (self->m_hasLimb == 0)) {
                 var_a0_5 = 1;
             } else if (temp_v0_6 == 0xE) {
                 var_a0_5 = 0;
@@ -523,7 +523,7 @@ void DwfMain::updateState()
             temp_v0_2 = brainTake(self->m_brain, temp_v0);
             self->m_unk265 = 0;
             self->m_unk264 = 0;
-            self->m_unk266 = 0;
+            self->m_isNear = 0;
             if (temp_v0_2 != 0) {
                 self->m_curState = temp_v0_2;
                 self->m_stateChanged = 1;
@@ -598,9 +598,9 @@ extern "C" int dwfCheckStare(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 1);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -694,9 +694,9 @@ extern "C" int dwfCheckPcState1(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 7);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -723,9 +723,9 @@ extern "C" int dwfCheckPcAiming(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 8);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -752,9 +752,9 @@ extern "C" int dwfCheckPcState2(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 9);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -781,9 +781,9 @@ extern "C" int dwfCheckPcState7(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 0xA);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -811,9 +811,9 @@ extern "C" int dwfCheckNearPc(DwfMain *self)
     int k = 0xB;
 
     temp_v0 = brainPeek(self->m_brain, k);
-    if (temp_v0 == k && self->m_unk26C == 0) {
+    if (temp_v0 == k && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -840,9 +840,9 @@ extern "C" int dwfCheckPcOrDogNear(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 0xC);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -869,9 +869,9 @@ extern "C" int dwfCheckPcHeld(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 13);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -898,9 +898,9 @@ extern "C" int dwfCheckHpQuarter(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 0xE);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -927,9 +927,9 @@ extern "C" int dwfCheckHpHalf(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 0xF);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -956,9 +956,9 @@ extern "C" int dwfCheckNoLegs(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 0x10);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -988,9 +988,9 @@ extern "C" int dwfCheckNoArms(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 0x11);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -1021,9 +1021,9 @@ extern "C" int dwfCheckNoHead(DwfMain *self)
     int var_v0;
 
     temp_v0 = brainPeek(self->m_brain, 0x12);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -1051,9 +1051,9 @@ extern "C" int dwfCheckArmLost(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 0x13);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -1087,9 +1087,9 @@ extern "C" int dwfCheckLegLost(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 0x14);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -1123,9 +1123,9 @@ extern "C" int dwfCheckPcState4(DwfMain *self)
     int var_a0;
 
     temp_v0 = brainPeek(self->m_brain, 21);
-    if (temp_v0 == 0xB && self->m_unk26C == 0) {
+    if (temp_v0 == 0xB && self->m_hasWeapon == 0) {
         var_a0 = 1;
-    } else if (temp_v0 == 0xC && self->m_unk270 == 0) {
+    } else if (temp_v0 == 0xC && self->m_hasLimb == 0) {
         var_a0 = 1;
     } else if (temp_v0 == 0xE) {
         var_a0 = 0;
@@ -1761,10 +1761,10 @@ void DwfOutAtkNear::enter()
         break;
     }
 
-    self->m_unk4C = 0;
-    self->m_unk40 = 0;
+    self->m_sidestepCount = 0;
+    self->m_tauntCount = 0;
     self->m_hitCount = 0;
-    self->m_unk5C = 0;
+    self->m_shakeTimer = 0;
     emyOutPickNearer(self, 0x64);
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x6A, &maxHitsVal);
@@ -1825,8 +1825,8 @@ void DwfOutAtkNear::enter()
     }
 
     DwfMoveRandRange(self, self->m_targetOid, D_002F0FE0[self->m_type]);
-    self->m_unk80 = 0;
-    self->m_unk7C = 0;
+    self->m_hitDog = 0;
+    self->m_hitPc = 0;
     self->m_subMode = 1;
     self->m_step = 0;
 }
@@ -1921,18 +1921,18 @@ extern "C" int dwfAtkWithWeapon(DwfOutAtkNear *self)
                 return D_002F1000[self->m_type];
             }
         } else if (DwfAnimDone(&D_007812C0, self)) {
-            if (self->m_unk4C < 3 && utlRandRange(0, 99) < 5) {
+            if (self->m_sidestepCount < 3 && utlRandRange(0, 99) < 5) {
                 if (self->m_type == 2) {
                     emyPlayStandWithItem(self);
                 } else {
                     emyOutWalkByLegs(self);
                 }
-                self->m_unk4C++;
+                self->m_sidestepCount++;
             } else {
                 self->m_step = 0;
                 emyOutPickNearer(self, 100);
                 DwfMoveRandRange(self, self->m_targetOid, self->m_range);
-                self->m_unk4C = 0;
+                self->m_sidestepCount = 0;
             }
         }
         break;
@@ -1940,15 +1940,15 @@ extern "C" int dwfAtkWithWeapon(DwfOutAtkNear *self)
     case 3:
         if (DwfAnimDone(&D_007812C0, self)) {
             int r = utlRandRange(0, 99);
-            if (self->m_unk40 == 0 && r < 20) {
+            if (self->m_tauntCount == 0 && r < 20) {
                 emyOutPlayByKind(self, 6, 0);
                 self->m_step = 3;
-                self->m_unk40++;
+                self->m_tauntCount++;
             } else {
                 self->m_step = 0;
                 emyOutPickNearer(self, 100);
                 DwfMoveRandRange(self, self->m_targetOid, self->m_range);
-                self->m_unk40 = 0;
+                self->m_tauntCount = 0;
             }
         }
         break;
@@ -2053,18 +2053,18 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
                 mot = 0x40;
             }
             emyOutPlayByKind(self, mot, 0);
-            self->m_unk64 = 0;
+            self->m_bodyFrame = 0;
             self->m_step = 2;
         }
         break;
     case 2:
-        self->m_unk64++;
-        if ((float)DwfInRange(self->m_unk64, 5, 15) != 0.0f) {
-            if (self->m_unk7C == 0 && D_006E9840.getPcState() != 9) {
+        self->m_bodyFrame++;
+        if ((float)DwfInRange(self->m_bodyFrame, 5, 15) != 0.0f) {
+            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 12.0f) != 0) {
                     emyOutPlaySound(self, 5);
-                    self->m_unk7C = 1;
+                    self->m_hitPc = 1;
                     self->m_hitCount++;
                     int dmg = 0xD;
                     if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
@@ -2075,19 +2075,19 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
                     damageHit(0xB, self->m_id, 0, 0, dmg, self->m_targetOid, 0);
                 }
             }
-            if (self->m_unk80 == 0 &&
+            if (self->m_hitDog == 0 &&
                 D_006E9840.getBwnState() != 0xA &&
                 D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, 12.0f) != 0) {
                     emyOutPlaySound(self, 5);
-                    self->m_unk80 = 1;
+                    self->m_hitDog = 1;
                     damageHit(0xB, self->m_id, 0, 0, 0xD, self->m_targetOid, 0);
                 }
             }
         }
         if (DwfAnimDone(&D_007812C0, self)) {
-            if (self->m_unk64 >= 15 && self->m_unk7C == 0) {
+            if (self->m_bodyFrame >= 15 && self->m_hitPc == 0) {
                 self->m_hitCount = self->m_maxHits;
             }
             int mot;
@@ -2095,11 +2095,11 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
                 mot = DwfPartMot((ACHRstat *)self->m_objStat, 0x3E, 0x41);
                 self->m_step = 3;
             } else {
-                self->m_unk80 = 0;
-                self->m_unk7C = 0;
+                self->m_hitDog = 0;
+                self->m_hitPc = 0;
                 mot = DwfPartMot((ACHRstat *)self->m_objStat, 0x3D, 0x40);
                 emyOutPlaySound(self, 0xB);
-                self->m_unk64 = 0;
+                self->m_bodyFrame = 0;
             }
             emyOutPlayByKind(self, mot, 0);
         }
@@ -2117,7 +2117,7 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
                 self->m_step = 5;
             } else {
                 emyOutWalkByLegs(self);
-                self->m_unk4C++;
+                self->m_sidestepCount++;
                 self->m_step = 4;
             }
         }
@@ -2132,14 +2132,14 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
                 return D_002F1000[self->m_type];
             }
         } else if (DwfAnimDone(&D_007812C0, self)) {
-            if (self->m_unk4C < 3 && utlRandRange(0, 99) < 10) {
+            if (self->m_sidestepCount < 3 && utlRandRange(0, 99) < 10) {
                 emyOutWalkByLegs(self);
-                self->m_unk4C++;
+                self->m_sidestepCount++;
             } else {
                 emyOutPickNearer(self, 100);
                 DwfMoveRandRange(self, self->m_targetOid, D_002F0FE0[self->m_type]);
                 self->m_step = 0;
-                self->m_unk4C = 0;
+                self->m_sidestepCount = 0;
             }
         }
         break;
@@ -2156,15 +2156,15 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
                 }
             } else {
                 int r = utlRandRange(0, 99);
-                if (self->m_unk40 == 0 && r < 20) {
+                if (self->m_tauntCount == 0 && r < 20) {
                     emyOutPlayByKind(self, 6, 0);
                     self->m_step = 5;
-                    self->m_unk40++;
+                    self->m_tauntCount++;
                 } else {
                     emyOutPickNearer(self, 100);
                     DwfMoveRandRange(self, self->m_targetOid, D_002F0FE0[self->m_type]);
                     self->m_step = 0;
-                    self->m_unk40 = 0;
+                    self->m_tauntCount = 0;
                 }
             }
         }
@@ -2207,7 +2207,7 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
             } else {
                 emyOutPlaySound(self, 0xB);
                 emyOutPlayByKind(self, 0x48, 0);
-                self->m_unk50 = 0;
+                self->m_grabFrame = 0;
                 self->m_step = 1;
             }
         } else {
@@ -2215,9 +2215,9 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
         }
         break;
     case 1:
-        self->m_unk50++;
+        self->m_grabFrame++;
         if (!DwfAnimDone(&D_007812C0, self)) {
-            if (self->m_unk50 >= 17 && self->m_unk50 <= 23) {
+            if (self->m_grabFrame >= 17 && self->m_grabFrame <= 23) {
                 if (emyIsNearAhead(D_002F1030[self->m_type], 0.6283185482025146f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
                     if (scenePcMessage(D_006E9840.getScene(), 0x16, 0)) break;
                     if (D_007812C0.m_sysFlg & 0x2000) break;
@@ -2270,9 +2270,9 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
             self->m_step = 3;
         }
         if (D_006E9840.getPcState() == 3) {
-            self->m_unk5C++;
-            if (self->m_unk5C > D_002F1020[self->m_type]) {
-                self->m_unk5C = 0;
+            self->m_shakeTimer++;
+            if (self->m_shakeTimer > D_002F1020[self->m_type]) {
+                self->m_shakeTimer = 0;
                 scenePcMessage(D_006E9840.getScene(), 1, 0);
                 D_006E9840.attachActor(no, -1, 0);
                 emyManClearGrabber(&D_007B2140, self->m_grabSide);

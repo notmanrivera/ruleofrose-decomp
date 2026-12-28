@@ -49,18 +49,18 @@ public:
     int m_unk30;                        // +0x30
     unsigned int m_targetOid;           // +0x34
     int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    float m_unk40;                      // +0x40
-    int m_unk44;                        // +0x44
-    int m_unk48;                        // +0x48
-    int m_unk4C;                        // +0x4C
-    DogActor *m_unk50;                  // +0x50
+    int m_atkKind;                        // +0x3C
+    float m_hitRange;                      // +0x40
+    int m_hitStart;                        // +0x44
+    int m_hitEnd;                        // +0x48
+    int m_itemOid;                        // +0x4C
+    DogActor *m_actor;                  // +0x50
     union {
-        int m_unk54;                    // +0x54 (node index in enemyBloodAtNode)
-        float m_unk54f;                 // +0x54 (angle in attackThrow)
+        int m_boneIdx;                    // +0x54 (node index in enemyBloodAtNode)
+        float m_throwAngle;                 // +0x54 (angle in attackThrow)
     };
-    float m_unk58[4];                   // +0x58..+0x67 ([0] speed in 1FD9BC; matrix row 3 in 1FF25C)
-    float m_unk68[4];                   // +0x68..+0x77 (matrix row 2 in 1FF25C)
+    float m_sprayPos[4];                   // +0x58..+0x67 ([0] speed in 1FD9BC; matrix row 3 in 1FF25C)
+    float m_sprayDir[4];                   // +0x68..+0x77 (matrix row 2 in 1FF25C)
     int m_unk78[2];                     // +0x78..+0x7F
 }; // size 0x80
 

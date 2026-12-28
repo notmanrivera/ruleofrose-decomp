@@ -19,7 +19,7 @@ extern "C" void displayMessageTick(DisplayMessage *self)
 
 void DisplayMessage::reset()
 {
-    m_unk84 = -1;
+    m_curLineIdx = -1;
     m_lineNum = 0;
     m_timer = 0;
     gamCloseMessage(&D_007812C0);
@@ -59,7 +59,7 @@ extern "C" void displayLoadMessages(DisplayMessage *self, void *arg1)
     chunkOpen(&iter, arg1);
     self->m_lineNum = 0;
     self->m_timer = 0;
-    self->m_unk84 = -1;
+    self->m_curLineIdx = -1;
     while (chunkFind(&iter, "strings")) {
         self->addLine(chunkGetData(&iter));
     }
@@ -71,7 +71,7 @@ extern "C" void displayShowMessage(DisplayMessage *self, int idx, int timer)
     if (idx < -1) {
         idx = -1;
     }
-    if (self->m_unk84 != idx) {
+    if (self->m_curLineIdx != idx) {
         gamCloseMessage(&D_007812C0);
         if (idx >= 0 && idx < self->m_lineNum) {
             GamMsgRect rect;
@@ -89,7 +89,7 @@ extern "C" void displayShowMessage(DisplayMessage *self, int idx, int timer)
         } else {
             idx = -1;
         }
-        self->m_unk84 = idx;
+        self->m_curLineIdx = idx;
     }
 }
 

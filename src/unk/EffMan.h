@@ -17,7 +17,7 @@ struct EffManEntry {
         char m_name[0x20];              // +0x04..+0x23
         EffManName m_nameBuf;
     };
-    void *m_unk24;                      // +0x24
+    void *m_keepMask;                      // +0x24
     void *m_buf;                        // +0x28
     int m_refCount;                     // +0x2C
     void *m_res[8];                     // +0x30..+0x4F
@@ -37,8 +37,8 @@ struct EffMan {
     int m_queueCount;                   // +0x0C8C
     void *m_effBinBuf;                  // +0x0C90
     EffManEntry m_entries[16];          // +0x0C94..+0x1293
-    int m_unk1294;                      // +0x1294
-    int m_unk1298;                      // +0x1298
+    int m_fogSlot;                      // +0x1294
+    int m_footSlot;                      // +0x1298
     FileReader m_reader;                // +0x129C..+0x12A3
     FileReadReq m_req;                  // +0x12A4..+0x12C7
 
