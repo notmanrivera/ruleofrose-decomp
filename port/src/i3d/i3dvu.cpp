@@ -816,3 +816,21 @@ void func_00237560(I3dVector out, const I3dVector a, const I3dVector b)
 {
     cross37560.run(out, a, b);
 }
+
+static unsigned int dot3(void *, const void *first, const void *second)
+{
+    const I3dVector &a = *(const I3dVector *)first;
+    const I3dVector &b = *(const I3dVector *)second;
+    I3dFloat result;
+    result.value = vuAdd(vuAdd(vuMul(a[0], b[0]), vuMul(a[1], b[1])), vuMul(a[2], b[2]));
+    return result.bits;
+}
+
+static const I3dKernel dot37580(0x00237580, I3dKernel::Float, 0, sizeof(I3dVector), sizeof(I3dVector), dot3);
+
+float func_00237580(const I3dVector a, const I3dVector b)
+{
+    I3dFloat result;
+    result.bits = dot37580.run(0, a, b);
+    return result.value;
+}
