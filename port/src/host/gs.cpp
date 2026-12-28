@@ -8,9 +8,9 @@
 #include "newtex.h"
 #include "sharptext.h"
 #include "runtime.h"
+#include "simd.h"
 
 #include <math.h>
-#include <smmintrin.h>
 #include <stdlib.h>
 #include <string.h>
 
