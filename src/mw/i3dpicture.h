@@ -25,16 +25,16 @@ typedef struct I3dPictureDesc {
     unsigned short m_width;
     unsigned short m_height;
     unsigned short m_levelCount;
-    unsigned short m_unk06[7];
+    unsigned short m_levelBase[7];  // GS block address of each level
     unsigned char m_format;
-    unsigned char m_unk15;
-    unsigned char m_unk16;
-    unsigned char m_unk17;
-    unsigned char m_unk18;
-    unsigned char m_unk19;
-    unsigned char m_unk1A;
-    unsigned char m_unk1B;
-    unsigned short m_unk1C;
+    unsigned char m_hasAlpha;       // TEX0.TCC
+    unsigned char m_texFunction;    // TEX0.TFX
+    unsigned char m_lodMethod;      // TEX1.LCM
+    unsigned char m_magFilter;      // TEX1.MMAG
+    unsigned char m_minFilter;      // TEX1.MMIN
+    unsigned char m_mipAddress;     // TEX1.MTBA
+    unsigned char m_lodL;           // TEX1.L
+    unsigned short m_lodK;          // TEX1.K
 } I3dPictureDesc;
 #endif
 

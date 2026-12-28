@@ -1051,103 +1051,71 @@ int func_002193F0(struct I3dPicture *thePicture, struct Tm2Header *theFile,
     return 0;
 }
 
-// NON_MATCHING: 142/181 differ, 1 reloc differs, 166 edits
-#ifdef NON_MATCHING
+// Describes a picture whose pixels are already in GS memory: no pixels and no
+// transfer registers, only TEX0, TEX1 and MIPTBP1/2 from theDesc.
 int func_002197C8(struct I3dPicture *thePicture, const I3dPictureDesc *theDesc)
 {
     unsigned int level;
-    unsigned short levelCount;
-    long long tex0;
-    int th;
-    int tw;
 
     func_00219A98(thePicture);
-    level = 0;
     thePicture->m_width = theDesc->m_width;
     thePicture->m_height = theDesc->m_height;
-    levelCount = theDesc->m_levelCount;
-    thePicture->m_unk120 = levelCount;
+    thePicture->m_unk120 = theDesc->m_levelCount;
+    for (level = 0; level < thePicture->m_unk120; ++level) {
+        I3dPictureLevel *info = &thePicture->m_levels[level];
+        int width = theDesc->m_width >> level;
 
-    if (levelCount != 0) {
-        const unsigned short *src = theDesc->m_unk06;
-        I3dPictureLevel *lvl = thePicture->m_levels;
-
-        do {
-            int mipWidth = (int)theDesc->m_width >> level;
-
-            lvl->m_unk18 = *src;
-            if (theDesc->m_format == 0x13 || theDesc->m_format == 0x14) {
-                lvl->m_unk1C = ((mipWidth + 0x7F) >> 7) * 2;
-            } else {
-                lvl->m_unk1C = (mipWidth + 0x3F) >> 6;
-            }
-            lvl->m_trxreg = 0;
-            level++;
-            lvl->m_pixels = 0;
-            src++;
-            lvl->m_qwordCount = 0;
-            lvl->m_bitbltbuf = 0;
-            lvl++;
-        } while (level < thePicture->m_unk120);
+        info->m_unk18 = theDesc->m_levelBase[level];
+        if (theDesc->m_format == 0x13 || theDesc->m_format == 0x14) {
+            info->m_unk1C = ((width + 0x7F) >> 7) * 2;
+        } else {
+            info->m_unk1C = (width + 0x3F) >> 6;
+        }
+        info->m_pixels = 0;
+        info->m_qwordCount = 0;
+        info->m_bitbltbuf = 0;
+        info->m_trxreg = 0;
     }
+    {
+        unsigned int unused;
 
-    for (level = thePicture->m_unk120; level < 7; level++) {
-        I3dPictureLevel *lvl = &thePicture->m_levels[level];
-
-        lvl->m_pixels = 0;
-        lvl->m_qwordCount = 0;
-        lvl->m_unk18 = 0;
-        lvl->m_unk1C = 0;
-        lvl->m_bitbltbuf = 0;
-        lvl->m_trxreg = 0;
+        for (unused = thePicture->m_unk120; unused < 7; ++unused) {
+            thePicture->m_levels[unused].m_pixels = 0;
+            thePicture->m_levels[unused].m_qwordCount = 0;
+            thePicture->m_levels[unused].m_unk18 = 0;
+            thePicture->m_levels[unused].m_unk1C = 0;
+            thePicture->m_levels[unused].m_bitbltbuf = 0;
+            thePicture->m_levels[unused].m_trxreg = 0;
+        }
     }
 
     thePicture->m_resource.m_unk04 = 0;
     thePicture->m_resource.m_unk00 = &thePicture->m_resource;
+    {
+        unsigned long long tex0 = (unsignedBits(thePicture->m_levels[0].m_unk18) & 0x3FFF) |
+                                  (((unsigned long long)theDesc->m_texFunction & 3) << 35);
+        long long rowBits = func_00218D40(theDesc->m_height);
+        long long columnBits = func_00218D40(theDesc->m_width);
 
-    tex0 = ((long long)thePicture->m_levels[0].m_unk18 & 0x3FFF) |
-           (((long long)theDesc->m_unk16 & 3) << 35);
-    th = func_00218D40(theDesc->m_height);
-    tw = func_00218D40(theDesc->m_width);
-    tex0 |= (((long long)th & 0xF) << 30) | (((long long)tw & 0xF) << 26);
-    tex0 |= (((long long)thePicture->m_levels[0].m_unk1C & 0x3F) << 14) |
-            (((long long)theDesc->m_unk15 & 1) << 34);
-    thePicture->m_tex0 = tex0;
-
-    thePicture->m_tex1 =
-        ((long long)theDesc->m_unk17 & 1) |
-        (((long long)theDesc->m_unk1C & 0xFFF) << 32) |
-        (((long long)theDesc->m_levelCount & 7) << 2) |
-        (((long long)theDesc->m_unk1A & 1) << 9) |
-        (((long long)theDesc->m_unk18 & 1) << 5) |
-        (((long long)theDesc->m_unk19 & 7) << 6) |
-        (((long long)theDesc->m_unk1B & 3) << 19);
-
-    thePicture->m_unk38 =
-        ((long long)thePicture->m_levels[4].m_unk18 & 0x3FFF) |
-        (((long long)thePicture->m_levels[4].m_unk1C & 0x3F) << 14) |
-        (((long long)thePicture->m_levels[5].m_unk18 & 0x3FFF) << 20) |
-        (((long long)thePicture->m_levels[5].m_unk1C & 0x3F) << 34) |
-        (((long long)thePicture->m_levels[6].m_unk18 & 0x3FFF) << 40) |
-        (((long long)thePicture->m_levels[6].m_unk1C & 0x3F) << 54);
-
-    thePicture->m_unk14 = 1;
-    thePicture->m_unk28 = ((long long)theDesc->m_format & 0x3F) << 20;
-
-    thePicture->m_unk30 =
-        ((long long)thePicture->m_levels[1].m_unk18 & 0x3FFF) |
-        (((long long)thePicture->m_levels[1].m_unk1C & 0x3F) << 14) |
-        (((long long)thePicture->m_levels[2].m_unk18 & 0x3FFF) << 20) |
-        (((long long)thePicture->m_levels[2].m_unk1C & 0x3F) << 34) |
-        (((long long)thePicture->m_levels[3].m_unk18 & 0x3FFF) << 40) |
-        (((long long)thePicture->m_levels[3].m_unk1C & 0x3F) << 54);
-
+        tex0 |= ((rowBits & 0xF) << 30) | ((columnBits & 0xF) << 26);
+        thePicture->m_tex0 = tex0 |
+        (((unsignedBits(thePicture->m_levels[0].m_unk1C) & 0x3F) << 14) |
+                               (((unsigned long long)theDesc->m_hasAlpha & 1) << 34));
+    }
+    thePicture->m_tex1 = ((unsigned long long)theDesc->m_lodMethod & 1) |
+        (((unsigned long long)theDesc->m_levelCount & 7) << 2) |
+        (((unsigned long long)theDesc->m_magFilter & 1) << 5) |
+        (((unsigned long long)theDesc->m_minFilter & 7) << 6) |
+        (((unsigned long long)theDesc->m_mipAddress & 1) << 9) |
+        (((unsigned long long)theDesc->m_lodL & 3) << 19) |
+        (((unsigned long long)theDesc->m_lodK & 0xFFF) << 32);
+    thePicture->m_unk28 = ((unsigned long long)theDesc->m_format & 0x3F) << 20;
+    thePicture->m_unk30 = MIP_BASES(&thePicture->m_levels[1]);
+    thePicture->m_unk38 = MIP_BASES(&thePicture->m_levels[4]);
     thePicture->m_unk10 = 1;
+    thePicture->m_unk14 = 1;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002197C8);
-#endif
 
 int func_00219A98(struct I3dPicture *thePicture)
 {
