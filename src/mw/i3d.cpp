@@ -7035,7 +7035,7 @@ int func_00223878(I3dRenderStage *theStage, I3dDraw *theDraw)
         theStage->m_nodes[index] = 0;
     }
     for (index = 0; index < 256; ++index) {
-        theStage->m_unk414[index] = 0;
+        theStage->m_batches[index].m_first = 0;
     }
     theStage->m_draw = theDraw;
     theStage->m_unk81C = packets;
@@ -10466,11 +10466,39 @@ void func_00228F28(I3dRenderNode *theNode, I3dRenderNode *theAnchor)
     theAnchor->m_next = theNode;
 }
 
-// NON_MATCHING: 24/157 differ, 21 edits
-#ifdef NON_MATCHING
-extern void func_00228CE8(I3dRenderBatch *theBatch, I3dRenderStage *theStage, const I3rRenderItemAdjustment *theAdjustment);
-typedef struct I3dRenderBatchKey { const I3dLightState *m_light; const I3dViewState *m_view; const I3dFogState *m_fog; const I3rItemEntry *m_item; unsigned int m_unk10; } I3dRenderBatchKey;
-static __inline__ int sameBatch(const I3dRenderBatch *theBatch, const I3dRenderBatchKey *theKey) { if (theBatch->m_item != (const I3rItem *)theKey->m_item || theBatch->m_unk34 != theKey->m_unk10 || theBatch->m_light != theKey->m_light || theBatch->m_fog != theKey->m_fog || theBatch->m_view != theKey->m_view) { return 0; } return 1; }
+// Fills theKey and returns its hash.
+static __inline__ unsigned int makeBatchKey(I3dRenderBatchKey *theKey, const I3dLightState *theLight,
+                                            const I3dViewState *theView, const I3dFogState *theFog,
+                                            const I3rItemEntry *theItem, const I3rRenderItemInfo *theInfo)
+{
+    unsigned int hash;
+    unsigned int sum = (unsigned int)(__SIZE_TYPE__)theLight + (unsigned int)(__SIZE_TYPE__)theItem;
+    unsigned int other = (unsigned int)(__SIZE_TYPE__)theFog + (unsigned int)(__SIZE_TYPE__)theView;
+
+    theKey->m_view = theView;
+    theKey->m_light = theLight;
+    theKey->m_fog = theFog;
+    theKey->m_item = theItem;
+    theKey->m_unk10 = theInfo->m_unk08;
+    sum += other;
+    hash = sum + theKey->m_unk10;
+    hash += hash >> 16;
+    hash += hash >> 8;
+    return hash;
+}
+
+static __inline__ unsigned char isBatchOf(const I3dRenderBatch *theBatch, const I3dRenderBatchKey *theKey)
+{
+    if (theBatch->m_item == (const I3rItem *)theKey->m_item && theBatch->m_unk34 == theKey->m_unk10
+        && theBatch->m_light == theKey->m_light && theBatch->m_fog == theKey->m_fog
+        && theBatch->m_view == theKey->m_view) {
+        return 1;
+    }
+    return 0;
+}
+
+// Finds the packets already built for an item with the stage's light, view and
+// fog, or builds them. An adjusted item is built each time.
 I3dRenderCacheEntry *func_00228F50(I3dRenderStage *theStage, const I3rItemEntry *theItem,
                                    const I3rRenderItemAdjustment *theAdjustment)
 {
@@ -10481,61 +10509,30 @@ I3dRenderCacheEntry *func_00228F50(I3dRenderStage *theStage, const I3rItemEntry 
     unsigned int index = 0;
     I3dDraw *draw;
     I3dRenderBatch *batch;
-    unsigned int count;
 
-    if (theAdjustment != 0) {
-        if (theAdjustment->m_unk24 != 0 || theAdjustment->m_unk20 != 0.0f) {
-            useCache = 0;
-        }
+    if (theAdjustment != 0 && (theAdjustment->m_unk24 != 0 || theAdjustment->m_unk20 != 0.0f)) {
+        useCache = 0;
     }
-
-    if (useCache != 0) {
+    if (useCache) {
         I3dRenderBatchKey key;
-        register const I3dLightState *light PS2_REG("$14") = theStage->m_unk82C;
-        register const I3dViewState *view PS2_REG("$15") = theStage->m_unk834;
-        register const I3dFogState *fog PS2_REG("$12") = theStage->m_unk830;
-        register unsigned int sum PS2_REG("$13");
 
-        sum = (unsigned int)(__SIZE_TYPE__)light + (unsigned int)(__SIZE_TYPE__)theItem;
-        key.m_view = view;
-        key.m_light = light;
-        key.m_fog = fog;
-        {
-            register unsigned int fogView PS2_REG("$15") =
-                (unsigned int)(__SIZE_TYPE__)fog + (unsigned int)(__SIZE_TYPE__)view;
-            register unsigned int sum1 PS2_REG("$13") = sum + fogView;
-
-            key.m_item = theItem;
-            sum = sum1;
-        }
-        {
-            register unsigned int unk08 PS2_REG("$14") = info->m_unk08;
-
-            sum += unk08;
-            key.m_unk10 = unk08;
-        }
-        sum += sum >> 16;
-        {
-            register unsigned int shift8 PS2_REG("$14") = sum >> 8;
-
-            hash = sum + shift8;
-        }
+        hash = makeBatchKey(&key, theStage->m_unk82C, theStage->m_unk834, theStage->m_unk830, theItem, info);
         index = hash & 0xFF;
-        first = (I3dRenderBatch *)(__SIZE_TYPE__)theStage->m_unk414[index];
+        first = theStage->m_batches[index].m_first;
         if (first != 0) {
-            register unsigned int batchHash PS2_REG("$13") = hash;
-            I3dRenderBatch *hitBatch = first;
+            I3dRenderBatch *hit = first;
+            unsigned int wanted = hash;
 
             do {
-                if (batchHash == hitBatch->m_hash && (unsigned char)sameBatch(hitBatch, &key)) {
-                    if (hitBatch != first) {
-                        func_00228F28((I3dRenderNode *)hitBatch, (I3dRenderNode *)first);
-                        theStage->m_unk414[index] = (unsigned int)(__SIZE_TYPE__)hitBatch;
+                if (wanted == hit->m_hash && isBatchOf(hit, &key)) {
+                    if (hit != first) {
+                        func_00228F28((I3dRenderNode *)hit, (I3dRenderNode *)first);
+                        theStage->m_batches[index].m_first = hit;
                     }
-                    return (I3dRenderCacheEntry *)hitBatch;
+                    return (I3dRenderCacheEntry *)hit;
                 }
-                hitBatch = hitBatch->m_next;
-            } while (hitBatch != first);
+                hit = hit->m_next;
+            } while (hit != first);
         }
     }
 
@@ -10547,13 +10544,12 @@ I3dRenderCacheEntry *func_00228F50(I3dRenderStage *theStage, const I3rItemEntry 
     batch->m_node = func_002234A8(theStage, (const I3rItem *)theItem, theAdjustment);
     batch->m_packetState = batch->m_node->m_unk0C;
     batch->m_unk14 = info->m_unk0A != 0;
-    count = I3D_U24(theItem->m_itemData->m_unk4);
-    batch->m_count = count;
-    batch->m_packetOffsets = (I3dPacketOffset *)func_0021F280(draw, (count * 4 + 0xF) >> 4);
+    batch->m_count = I3D_U24(theItem->m_itemData->m_unk4);
+    batch->m_packetOffsets = (I3dPacketOffset *)func_0021F280(draw, (batch->m_count * 4 + 0xF) >> 4);
     {
-        register struct I3dLightState *light PS2_REG("$13") = theStage->m_unk82C;
-        register struct I3dFogState *fog PS2_REG("$14") = theStage->m_unk830;
-        register struct I3dViewState *view PS2_REG("$15") = theStage->m_unk834;
+        I3dViewState *view = theStage->m_unk834;
+        I3dFogState *fog = theStage->m_unk830;
+        I3dLightState *light = theStage->m_unk82C;
 
         batch->m_view = view;
         batch->m_fog = fog;
@@ -10562,17 +10558,14 @@ I3dRenderCacheEntry *func_00228F50(I3dRenderStage *theStage, const I3rItemEntry 
     batch->m_item = (I3rItem *)theItem;
     batch->m_unk34 = info->m_unk08;
     func_00228CE8(batch, theStage, theAdjustment);
-    if (useCache != 0) {
+    if (useCache) {
         if (first != 0) {
             func_00228F10((I3dRenderNode *)batch, (I3dRenderNode *)first);
         }
-        theStage->m_unk414[index] = (unsigned int)(__SIZE_TYPE__)batch;
+        theStage->m_batches[index].m_first = batch;
     }
     return (I3dRenderCacheEntry *)batch;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00228F50);
-#endif
 
 // NON_MATCHING: 104/109 differ, 5 relocs differ, 70 edits
 #ifdef NON_MATCHING

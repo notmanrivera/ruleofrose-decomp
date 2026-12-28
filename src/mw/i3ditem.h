@@ -117,7 +117,7 @@ typedef struct tag_I3rStqMapEntity_s {
 typedef struct I3rRenderItemInfo {
     float m_unk00;
     unsigned int m_unk04;
-    unsigned short m_unk08;
+    union { unsigned short m_unk08; };
     unsigned char m_unk0A;
     unsigned char m_unk0B;
     unsigned char m_pad0C[4];
@@ -590,7 +590,7 @@ typedef struct I3dRenderBatch {
     I3dPacketState *m_packetState;
     unsigned int m_unk14;
     unsigned int m_count;
-    I3dPacketOffset *m_packetOffsets; /* Where the packet of each entry starts. */
+    union { I3dPacketOffset *m_packetOffsets; }; /* Where the packet of each entry starts. */
     unsigned int m_startOffset;
     union { struct I3dLightState *m_light; };
     union { struct I3dViewState *m_view; };
@@ -598,6 +598,20 @@ typedef struct I3dRenderBatch {
     union { I3rItem *m_item; };
     unsigned int m_unk34;
 } I3dRenderBatch;
+
+/* A ring of batches with the same hash; the last one used is first. */
+typedef union I3dRenderBatchList {
+    I3dRenderBatch *m_first;
+} I3dRenderBatchList;
+
+/* What a batch was built from: it is drawn again only for the same. */
+typedef struct I3dRenderBatchKey {
+    const struct I3dLightState *m_light;
+    const struct I3dViewState *m_view;
+    const struct I3dFogState *m_fog;
+    const I3rItemEntry *m_item;
+    unsigned int m_unk10;
+} I3dRenderBatchKey;
 
 typedef struct I3dRenderNodeParams {
     float m_unk00;
@@ -738,7 +752,7 @@ typedef struct tag_I3dRenderStage_s {
     I3dPacketCommand *m_tail;
     unsigned int m_unk10;
     struct I3dRenderNode *m_nodes[256]; /* Hash table, by the parameters' hash (func_00223558). */
-    unsigned int m_unk414[256];
+    I3dRenderBatchList m_batches[256]; /* Hash table, by the batch's hash (func_00228F50). */
     union { I3dDraw *m_draw; }; /* In a union: read after every store before it. */
     I3dPacketState *m_unk818;
     I3dPacketState *m_unk81C;
