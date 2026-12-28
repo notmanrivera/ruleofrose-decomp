@@ -121,7 +121,7 @@ extern "C" void __builtin_delete(void *);
 // `int` would round the other way. A macro: the PS2's compiler sees `int`.
 #ifdef ROR_GUEST_MOVED
 #define ADDRESS_INT unsigned int
-extern "C" char ror_guest_ram[];    // where the PS2's 0x00100000 lies
+extern "C" unsigned char ror_guest_ram[];     // where the PS2's 0x00100000 lies
 #else
 #define ADDRESS_INT int
 #endif
