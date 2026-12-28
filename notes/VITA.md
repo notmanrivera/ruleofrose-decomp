@@ -118,10 +118,36 @@ for the Vita's own library.
 | Controls | SDL's gamepad | SDL maps the pad. **No L2, R2, L3, R3 and no vibration** but on a PS TV. The camera is on R2 and L2, `skip` on R3, `weapons` on L3: use the touch panels, which SDL reports, and turn off its mouse events from touch |
 | First screen | asks for the disc with the system's window | SDL has no such window there, nor `SDL_CreateProcess`: list the `.iso` files of one folder |
 
-**Compiler traps for vitasdk** (G, from how arm-none-eabi differs from Linux):
-enums of one byte unless `-fno-short-enums`; `int32_t` is `long`, which breaks
-`printf` formats and overloads; Thumb by default, and a pointer to a function is
-then odd. Integer division by zero gives 0 there and stops the program on a PC.
+**Compiler traps for vitasdk** (g++ 15.2, tried):
+
+| | |
+|---|---|
+| Enums | as small as their values allow unless `-fno-short-enums`. The game's structs need the flag, and 14 structs of SDL's have such enums, so SDL needs it too: `port/cmake/vita.cmake` gives it to both. The C library and libstdc++ were built without, so the linker warns; I know of no call of ours that hands them one (G) |
+| `int32_t` | is `int`, not `long` as I had guessed. No warning about a format in any file |
+| `char` | has a sign already |
+| Instruction set | Thumb by default. 52 of the port's own files were tried, and compile either way; `vita.cmake` asks for ARM code, which is what ran under qemu |
+| `off_t` | **32 bits**, whatever `_FILE_OFFSET_BITS` says. The disc has more than 2 GB: `vfs.cpp` has to read it with the system's own calls. Until then it refuses to look past 2 GB instead of reading the wrong place |
+| `_ctype_` and `_impure_ptr` | the C library is newlib, as on the PS2, and the game's table of names has both. `gen_link.py` would have given the PS2's table to the C library itself: `isspace` and the rest would have read zeros before the ELF is loaded |
+| Constructors | get no `argc` and `argv`: only glibc does that. `main.cpp` read its options there |
+| `symbol + number` in a linker script | becomes a number, not a place, and would stay behind if the program is loaded elsewhere. `LD_FEATURE("SANE_EXPR")` keeps it a place. On Linux `-DROR_PROGRAM_AT=any` tries that: the program lies elsewhere at each start |
+
+Integer division by zero gives 0 there and stops the program on a PC.
+
+**What is left before it starts**, by file. All 196 objects compile and link with
+SDL and vitasdk's libraries (`port/cmake/vita.cmake`), and `vita-elf-create` takes the result.
+Nothing was run.
+
+| File | What |
+|---|---|
+| `host/guest_memory.cpp` | the four ranges of registers, VU memories and scratchpad: `map_fixed` says that the system gives none, and the program ends there. They need places of ours, and who uses them has to ask for these: `system/sysnowloading.h` (`T0_*`), `sdk/libgraph.h` (`GS_*`), `snd/rxmpeg.cpp` (944 to 987), `mw/i3d.cpp` (0x70000000, 0x1000D000); `sdk/libdma.cpp`, `sdk/libmpeg.cpp`, `host/ee.cpp`, `host/gif.cpp`, `host/video.cpp` |
+| `host/vfs.cpp` | the disc past 2 GB, see above |
+| `host/crash.cpp` | no report: the system writes its own dump (G) |
+| `host/launcher.cpp` | no window to choose a file, no second process (`SDL_CreateProcess`), no `/proc/self/exe`: a list of the images in one folder, and the game in the same process |
+| `host/main.cpp` | options come from nowhere: a file in `ux0:/data/` |
+| `host/keep.cpp` | the quick save is a copy of the process (`fork`): off, as on Windows |
+| `host/gs.cpp`, `host/stage.cpp` | how many threads `hardware_concurrency()` gives and how large their stacks are (not looked at) |
+| `host/gsgl.cpp` | OpenGL 3.3: `gl_start` should fail and leave the drawing to the software GS (G) |
+| the C library's heap | its size (`_newlib_heap_size_user`), next to the 95 MB of the PS2's memory, which can be 32 without the larger models |
 
 ## 4. Order of the work
 
@@ -132,7 +158,7 @@ The tests need no Vita.
 | 1 | The PS2's memory anywhere, pointers corrected | On Linux, put it at 0x81000000 and play one `--press` list: the same screenshots as today, byte for byte. Then at 0x84000000 |
 | 2 | No written code: no jumps in the PS2's text | the same list with that memory not executable |
 | 3 | i3d's last 58 functions in C++, the bridge off | the list with `--stop-at-first-stub`; `call_check.py --aapcs` |
-| 4 | Build with vitasdk, headless | it compiles and links in CI; `layout_check` and `tests/arith.sh`'s sums, run in an emulator such as Vita3K if one will do (not tried) |
+| 4 | Build with vitasdk, headless (it compiles and links; see section 3) | in CI; `layout_check` and `tests/arith.sh`'s sums, run in an emulator such as Vita3K if one will do (not tried) |
 | 5 | The list at `func_0021FE68` | the GS draws from the list: same pictures |
 | 6 | The renderer, on the PC in OpenGL: world, lights, fog, characters, then the second door, then what reads back | next to the software GS: a picture of the difference per scene, and a limit for it |
 | 7 | The same behind the Vita's library; sound, pad, files | what an emulator allows; the rest needs the console |
