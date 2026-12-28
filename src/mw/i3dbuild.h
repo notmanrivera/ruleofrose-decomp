@@ -58,10 +58,10 @@ unsigned long long *func_0021C1A0(unsigned long long *thePacket, unsigned long l
                                   unsigned long long theVertex1, unsigned long long theUv0,
                                   unsigned long long theUv1, unsigned long long theColor);
 unsigned long long func_0021C8C8(int theRed, int theGreen, int theBlue, int theAlpha, float theQ);
-// GS register values: low | high << 16 (UV), low | middle << 16 | high << 32
+// GS register values: low | high << 16 (UV), x | y << 16 | z << 32
 // (XYZ).
 unsigned long long func_0021C928(I3dArg64 low, int high);
-unsigned long long func_0021C940(I3dArg64 low, int middle, I3dArg64 high);
+unsigned long long func_0021C940(int theX, int theY, int theZ);
 void *func_0021DB40(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                     const I3dVector *theTexCoords, const I3dVector *theColor,
                     const I3dVector *thePositions, const unsigned char *theFlags);
