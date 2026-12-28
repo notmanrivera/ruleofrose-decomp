@@ -681,7 +681,9 @@ typedef struct I3dFogState {
 
 /* Render-stage prefix used by the packet wrappers. */
 typedef struct tag_I3dRenderStage_s {
-    unsigned char m_pad00[0xC];
+    unsigned int m_unk00;
+    I3dPacketCommand *m_unk04; /* The list of nodes to draw, as in I3dPacketState. */
+    unsigned int m_unk08;
     I3dPacketCommand *m_tail;
     unsigned int m_unk10;
     struct I3dRenderNode *m_nodes[256]; /* Hash table, by the parameters' hash (func_00223558). */

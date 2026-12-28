@@ -48,7 +48,7 @@ extern u_long128 *func_0021FB50(const I3rItemEntry *, u_long128 *);
 extern const unsigned char D_00302038[32][2];
 extern float func_002375A8(const I3dVector);
 extern void func_002239B8(I3dPacketState *);
-extern int D_0021F4D8(I3dRenderStage *, int);
+extern int func_0021F4D8(I3dRenderStage *, int);
 extern void func_00224AD8(I3dPacketState *, unsigned int, int (*)(I3dRenderStage *, int), I3dRenderStage *, int);
 extern void (*D_002DB4C8[90])(void *);
 extern float func_00230610(const I3dVector, const I3dVector);
@@ -4428,8 +4428,6 @@ int func_0021F338(I3dTextureCache *theCaches)
     return 0;
 }
 
-// NON_MATCHING: 61/88 differ, 4 relocs differ, 10 edits
-#ifdef NON_MATCHING
 extern unsigned long long *func_0021ED90(I3dDraw *, unsigned long long *);
 extern void func_00224B28(unsigned long long [12], struct I3dPicture *, I3dClut *, unsigned int);
 int func_0021F370(I3dDraw *theDraw, const I3dRenderNode *theNode)
@@ -4438,15 +4436,14 @@ int func_0021F370(I3dDraw *theDraw, const I3dRenderNode *theNode)
     unsigned int addr = func_0021F320(theDraw);
     unsigned long long *packet = cursor->m_unk04;
     register int physical PS2_REG("$15") = (addr << 4) >> 4;
-    unsigned long long *next;
     I3dRenderNode *node;
 
     packet[1] = 0;
     packet[0] = ((unsigned long long)physical << 32) | 0x20000000;
-    next = func_0021ED90(theDraw, (unsigned long long *)(__SIZE_TYPE__)addr);
-    cursor->m_unk04 = next;
-    next += 2;
-    func_0021F328(theDraw, (unsigned int)(__SIZE_TYPE__)next);
+    addr = (unsigned int)(__SIZE_TYPE__)func_0021ED90(theDraw, (unsigned long long *)(__SIZE_TYPE__)addr);
+    cursor->m_unk04 = (unsigned long long *)(__SIZE_TYPE__)addr;
+    addr += 0x10;
+    func_0021F328(theDraw, addr);
 
     node = theDraw->m_unk1211C;
     while (node != 0) {
@@ -4476,11 +4473,75 @@ int func_0021F370(I3dDraw *theDraw, const I3dRenderNode *theNode)
     }
 
     theDraw->m_unk1211C = 0;
-    func_002246C8((I3dPacketContext *)theDraw, theNode->m_unk0C);
+    {
+        I3dPacketState *list;
+
+        __builtin_memcpy(&list, &theNode->m_unk0C, sizeof(list));
+        func_002246C8((I3dPacketContext *)theDraw, list);
+    }
+    return 0;
+}
+
+// NON_MATCHING: 1/113 differ: the game has a nop before the test of the loop
+#ifdef NON_MATCHING
+extern int func_00228618(I3dTextureCache *);
+extern int func_00228820(I3dTextureCache *);
+extern int func_0021F9C8(I3dDraw *theDraw, I3dRenderNode *theNode);
+extern int func_00223D48(I3dPacketState *theDestination, I3dPacketState *theSource);
+extern I3dPacketList *func_00224368(I3dPacketList *, int, int, unsigned int);
+// Draws the nodes of a stage in order. Nodes that follow each other with the
+// same depth and order are joined into one, until the textures do not fit.
+int func_0021F4D8(I3dRenderStage *theStage, int theUnk)
+{
+    I3dDraw *draw = theStage->m_draw;
+    I3dPacketCommand *const none = 0;
+    I3dPacketCommand *list;
+
+    __builtin_memcpy(&theStage->m_tail->m_next, &none, 4);
+    if (theStage->m_unk10 != 0) {
+        I3dTextureCache *cache = &draw->m_unk70;
+
+        list = (I3dPacketCommand *)func_00224368((I3dPacketList *)theStage->m_unk04, 1, 0, theStage->m_unk10);
+        do {
+            I3dRenderNode *first = (I3dRenderNode *)(__SIZE_TYPE__)list->m_unk08;
+
+            if (first == 0) {
+                func_00228970(&draw->m_unk00);
+                func_00228970(cache);
+                list = list->m_next;
+            } else {
+                float depth = first->m_unk20;
+                unsigned int order = first->m_unk2C;
+                I3dRenderNode *node = first;
+
+                func_00228618(&draw->m_unk00);
+                func_00228618(cache);
+                do {
+                    if (node->m_unk0C->m_unk28 != 0 && func_0021F9C8(draw, node) == 0xF) {
+if (first == node) { draw->m_unk1212C = 1; func_0021B288(first); } else { func_00228820(&draw->m_unk00); func_00228820(cache); func_0021F370(draw, first); first = node; func_00228618(&draw->m_unk00); func_00228618(cache); continue; }
+                    }
+                    if (first != node) {
+                        func_00223D48(first->m_unk0C, node->m_unk0C);
+                    }
+                    list = list->m_next;
+                    if (list == 0) {
+                        break;
+                    }
+                    node = (I3dRenderNode *)(__SIZE_TYPE__)list->m_unk08;
+                    if (node == 0) {
+                        break;
+                    }
+                } while (depth == node->m_unk20 && order == node->m_unk2C);
+                func_00228820(&draw->m_unk00);
+                func_00228820(cache);
+                func_0021F370(draw, first);
+            }
+        } while (list != 0);
+    }
     return 0;
 }
 #else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F370);
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F4D8);
 #endif
 
 int func_0021F6A0(I3dDraw *theDraw)
@@ -5020,12 +5081,11 @@ int func_00220098(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220290);
 
-// NON_MATCHING: 15/114 differ, 14 edits
-#ifdef NON_MATCHING
 extern float func_00225108(const I3dAnimatedValue *, float);
 extern unsigned int func_0022AA48(I3rItem *);
 extern I3rItemEntry *func_0022AA78(I3rItem *);
 extern I3rItemEntry *func_0022AA88(I3rItem *);
+extern float func_00225108(const I3dAnimatedValue *theValue, float theTime);
 void func_00220670(I3rItem *theItem, const I3rBlendControl *theControl,
                    I3dRenderItemContext *theContext)
 {
@@ -5036,12 +5096,12 @@ void func_00220670(I3rItem *theItem, const I3rBlendControl *theControl,
         const I3dAnimatedValue *end;
         unsigned int mask = 0;
         const float *time;
-        int channel;
+        unsigned int channel;
 
         begin = (const I3dAnimatedValue *)func_0022AA78(theItem);
         end = (const I3dAnimatedValue *)func_0022AA88(theItem);
         if (theControl != 0) {
-            mask = theControl->m_mask;
+            __builtin_memcpy(&mask, &theControl->m_mask, sizeof(mask));
             times[0] = theControl->m_times[0];
             times[1] = theControl->m_times[1];
             times[2] = theControl->m_times[2];
@@ -5049,8 +5109,7 @@ void func_00220670(I3rItem *theItem, const I3rBlendControl *theControl,
             times[4] = theControl->m_times[4];
         }
         time = times;
-        channel = 0;
-        do {
+        for (channel = 0; channel < 5; ++channel, ++time) {
             int count = 0;
             int index = 0;
 
@@ -5080,15 +5139,10 @@ void func_00220670(I3rItem *theItem, const I3rBlendControl *theControl,
                     ++index;
                 } while (value != end);
             }
-            theContext->m_unkF0.m_channels[channel].m_count = count;
-            ++channel;
-            ++time;
-        } while (channel < 5);
+            __builtin_memcpy(&theContext->m_unkF0.m_channels[channel].m_count, &count, sizeof(count));
+        }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220670);
-#endif
 
 extern I3dRenderCacheEntry *func_00228F50(I3dRenderStage *, const I3rItemEntry *, const I3rRenderItemAdjustment *);
 extern void func_002210F0(const I3rItemEntry *, I3dPacketState *, const I3rItemEntry *, unsigned int, unsigned int *, unsigned int, unsigned int, unsigned int, int, int, unsigned char, I3dRenderStage *, I3dRenderItemContext *);
@@ -7222,7 +7276,7 @@ int func_00223878(I3dRenderStage *theStage, I3dDraw *theDraw)
         theStage->m_unk838[index].m_unk8 = 0;
     }
 
-    func_00224AD8(packets, 1, D_0021F4D8, theStage, 0);
+    func_00224AD8(packets, 1, func_0021F4D8, theStage, 0);
     func_0021B300(&params);
     params.m_unk00 = 0.0f;
     params.m_unk04 = 0;

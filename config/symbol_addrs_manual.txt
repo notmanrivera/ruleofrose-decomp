@@ -2116,6 +2116,10 @@ __infinity = 0x00307F68;
 // jr $ra; nothing calls it).
 func_00223558 = 0x00223558; // type:func size:0x210
 func_00223768 = 0x00223768; // type:func size:0xA0
+// mw/i3d: the callback that func_00223878 gives to func_00224AD8 (its address
+// is taken); it starts after the padding that follows func_0021F370's last block.
+func_0021F370 = 0x0021F370; // type:func size:0x164
+func_0021F4D8 = 0x0021F4D8; // type:func size:0x1C8
 // mag/maglifefadekey: MagLifeFader's live() (vtable slot 1, as MagLife declares it).
 live__12MagLifeFader = 0x0012F094; // type:func
 // Destructors: vtable slots whose function deletes the object when bit 0 of
