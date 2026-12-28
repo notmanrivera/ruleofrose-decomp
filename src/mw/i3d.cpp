@@ -8769,37 +8769,62 @@ int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, un
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226060);
 #endif
 
-// NON_MATCHING: 45/47 differ, 38 edits
-#ifdef NON_MATCHING
+// Adds the DMA tag that sends a buffer to VU1, unpacking it at theDestination
+// (0x6C008000: relative to the current double buffer), or as it is when the
+// buffer already holds its VIF codes. Returns the end of the packet.
 unsigned long long *func_002261B8(const I3dDmaBuffer *theBuffer, unsigned long long *thePacket,
                                   unsigned int theDestination, unsigned char theFlag)
 {
-    unsigned int address = theBuffer->m_unk00;
+    register unsigned int address PS2_REG("$14") = theBuffer->m_unk00;
 
     if (address != 0) {
         switch (theBuffer->m_unk0C) {
-        case 1:
-            thePacket[0] = ((unsigned long long)(int)((address << 4) >> 4) << 32)
-                           | 0x30000000 | (unsigned short)theBuffer->m_unk04;
-            thePacket[1] = 0x01000101;
-            return thePacket + 2;
         case 0: {
-            unsigned int count = (unsigned short)theBuffer->m_unk04;
-            unsigned int format = theFlag ? 0x6C008000 : 0x6C000000;
-            unsigned int unpack = theDestination | (theBuffer->m_unk04 << 16) | format;
+            register unsigned int shifted PS2_REG("$15");
+            register int physical PS2_REG("$13");
+            unsigned long long count;
+            unsigned long long tag;
+            unsigned long long vif;
+            int unpack;
 
-            thePacket[0] = ((unsigned long long)(int)((address << 4) >> 4) << 32)
-                           | 0x30000000 | count;
-            thePacket[1] = ((unsigned long long)(int)unpack << 32) | 0x01000101;
-            return thePacket + 2;
+            shifted = address;
+            shifted <<= 4;
+            physical = shifted;
+            physical = (unsigned int)physical >> 4;
+            count = (unsigned short)theBuffer->m_unk04;
+            if (theFlag) {
+                unpack = theDestination | (theBuffer->m_unk04 << 16) | 0x6C008000;
+            } else {
+                unpack = theDestination | (theBuffer->m_unk04 << 16) | 0x6C000000;
+            }
+            tag = ((unsigned long long)physical << 32) | 0x30000000;
+            tag |= count;
+            vif = ((unsigned long long)unpack << 32) | 0x01000101;
+            thePacket[0] = tag;
+            thePacket[1] = vif;
+            thePacket += 2;
+            break;
+        }
+        case 1: {
+            register int physical PS2_REG("$15");
+            unsigned long long count;
+            unsigned long long tag;
+            register unsigned long long vif PS2_REG("$14");
+
+            physical = (address << 4) >> 4;
+            count = (unsigned short)theBuffer->m_unk04;
+            tag = ((unsigned long long)physical << 32) | 0x30000000;
+            tag |= count;
+            vif = 0x01000101;
+            thePacket[0] = tag;
+            thePacket[1] = vif;
+            thePacket += 2;
+            break;
         }
         }
     }
     return thePacket;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002261B8);
-#endif
 
 void func_00226278(I3dMatrix theOut, I3dMatrix theIn, const I3dVector theTopLeft,
                    const I3dVector theBottomLeft, const I3dVector theTopRight,
