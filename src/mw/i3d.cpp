@@ -10439,7 +10439,12 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002291C8);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00229380);
 
-// NON_MATCHING: 307/318 differ, 3 relocs differ, 52 edits
+// The packets of the lights that reach an item: directional ones four at a
+// time (directions by rows, then colours), points, spots and two kinds more.
+// NON_MATCHING: 4/318 differ, 4 edits
+// The game clears the directions and the colours with the SDK's inline
+// assembly (sq $0 through the pointer itself); the compiler turns the first
+// store of each group in C into one from thePacket.
 #ifdef NON_MATCHING
 unsigned long long *func_00229678(unsigned long long *thePacket,
                                   const I3rRenderItemEntryData *theRenderData,
@@ -10447,31 +10452,31 @@ unsigned long long *func_00229678(unsigned long long *thePacket,
                                   const I3dLightState *theLight)
 {
     unsigned int mode = theRenderData->m_unk32;
-    u_long128 *cursor = (u_long128 *)thePacket;
 
     if (mode != 0) {
+        unsigned long long *start = thePacket;
         unsigned int count = theLight->m_unk10;
         if (count != 0) {
             unsigned int i = 0;
 
             do {
                 unsigned int rem = count - i;
-                float (*dirs)[4] = (float (*)[4])(cursor + 2);
+                float (*dirs)[4] = (float (*)[4])(((I3dVifQuadword *)thePacket) + 2);
                 u_long128 *cols;
 
-                ((unsigned int *)cursor)[3] = 0x6C088000;
-                cols = cursor + 5;
+                ((I3dVifQuadword *)thePacket)->m_words[3] = 0x6C088000;
+                cols = (u_long128 *)(((I3dVifQuadword *)thePacket) + 5);
                 if (rem >= 5) {
                     rem = 4;
                 } else {
 #ifdef TARGET_PS2
-                    ((u_long128 *)dirs)[0] = i3dZeroQuadword;
-                    ((u_long128 *)dirs)[1] = i3dZeroQuadword;
-                    ((u_long128 *)dirs)[2] = i3dZeroQuadword;
-                    cols[0] = i3dZeroQuadword;
-                    cols[1] = i3dZeroQuadword;
-                    cols[2] = i3dZeroQuadword;
-                    cols[3] = i3dZeroQuadword;
+                    ((PACKET_ORDER u_long128 *)dirs)[0] = i3dZeroQuadword;
+                    ((PACKET_ORDER u_long128 *)dirs)[1] = i3dZeroQuadword;
+                    ((PACKET_ORDER u_long128 *)dirs)[2] = i3dZeroQuadword;
+                    ((PACKET_ORDER u_long128 *)cols)[0] = i3dZeroQuadword;
+                    ((PACKET_ORDER u_long128 *)cols)[1] = i3dZeroQuadword;
+                    ((PACKET_ORDER u_long128 *)cols)[2] = i3dZeroQuadword;
+                    ((PACKET_ORDER u_long128 *)cols)[3] = i3dZeroQuadword;
 #else
                     __builtin_memset(dirs, 0, sizeof(I3dVector) * 3);
                     __builtin_memset(cols, 0, sizeof(u_long128) * 4);
@@ -10484,7 +10489,7 @@ unsigned long long *func_00229678(unsigned long long *thePacket,
                     float *dirDst = &dirs[0][0];
                     unsigned int j = 0;
 
-                    ((unsigned int *)cursor)[4] = 0x39;
+                    ((I3dVifQuadword *)thePacket)[1].m_words[0] = 0x39;
                     do {
                         const I3rClipSphere *src = theLight->m_unk14[i];
                         ++j;
@@ -10503,7 +10508,7 @@ unsigned long long *func_00229678(unsigned long long *thePacket,
                     unsigned int j = 0;
                     const float *viewVec = (const float *)&theView->m_unk3E0;
 
-                    ((unsigned int *)cursor)[4] = 0x66;
+                    ((I3dVifQuadword *)thePacket)[1].m_words[0] = 0x66;
                     do {
                         I3dVector tmp;
                         const I3rClipSphere *src = theLight->m_unk14[i];
@@ -10523,11 +10528,12 @@ unsigned long long *func_00229678(unsigned long long *thePacket,
                 }
 
                 {
-                    u_long128 *next = cursor + 9;
+                    unsigned long long *next = thePacket + 18;
+
                     ((unsigned int *)next)[0] = 0x14000008;
                     ((unsigned int *)next)[1] = 0;
                     ((unsigned int *)next)[2] = 0;
-                    cursor = next;
+                    thePacket = next;
                 }
             } while (i < count);
         }
@@ -10544,26 +10550,28 @@ unsigned long long *func_00229678(unsigned long long *thePacket,
                     end = count;
                 }
                 qwc = (end - i) * 3;
-                ((unsigned int *)cursor)[3] = (qwc << 16) | 0x6C008000;
-                cursor += 1;
+                ((I3dVifQuadword *)thePacket)->m_words[3] = (qwc << 16) | 0x6C008000;
+                thePacket += 2;
                 do {
                     const u_long128 *src = theLight->m_unk1C[i];
                     switch (mode) {
                     case 1:
-                        ((unsigned int *)cursor)[0] = 0xC8;
-                        __builtin_memcpy(cursor + 1, src, 2 * sizeof(u_long128));
+                        ((I3dVifQuadword *)thePacket)->m_words[0] = 0xC8;
+                        ((I3dVifQuadword *)thePacket)[1] = ((const I3dVifQuadword *)src)[0];
+                        ((I3dVifQuadword *)thePacket)[2] = ((const I3dVifQuadword *)src)[1];
                         break;
                     case 2:
-                        ((unsigned int *)cursor)[0] = 0x108;
-                        __builtin_memcpy(cursor + 1, src, 2 * sizeof(u_long128));
+                        ((I3dVifQuadword *)thePacket)->m_words[0] = 0x108;
+                        ((I3dVifQuadword *)thePacket)[1] = ((const I3dVifQuadword *)src)[0];
+                        ((I3dVifQuadword *)thePacket)[2] = ((const I3dVifQuadword *)src)[1];
                         break;
                     }
                     ++i;
-                    cursor += 3;
+                    thePacket += 6;
                 } while (i < end);
-                ((unsigned int *)cursor)[1] = 0;
-                ((unsigned int *)cursor)[0] = qwc | 0x60018000;
-                ((unsigned int *)cursor)[2] = 0x14000001;
+                ((I3dVifQuadword *)thePacket)->m_words[1] = 0;
+                ((I3dVifQuadword *)thePacket)->m_words[0] = qwc | 0x60018000;
+                ((I3dVifQuadword *)thePacket)->m_words[2] = 0x14000001;
             } while (i < count);
         }
 
@@ -10579,32 +10587,32 @@ unsigned long long *func_00229678(unsigned long long *thePacket,
                     end = count;
                 }
                 qwc = (end - i) * 5;
-                ((unsigned int *)cursor)[3] = (qwc << 16) | 0x6C008000;
-                cursor += 1;
+                ((I3dVifQuadword *)thePacket)->m_words[3] = (qwc << 16) | 0x6C008000;
+                thePacket += 2;
                 do {
                     const I3dSpotLight *src = &theLight->m_unk24[i];
                     switch (mode) {
                     case 1:
-                        ((unsigned int *)cursor)[0] = 0x19A;
-                        __builtin_memcpy(cursor + 1, &src->m_unk00, sizeof(u_long128));
-                        __builtin_memcpy(cursor + 2, &src->m_unk20, sizeof(u_long128));
-                        __builtin_memcpy(cursor + 3, src->m_direction, sizeof(u_long128));
-                        __builtin_memcpy(cursor + 4, &src->m_unk30, sizeof(u_long128));
+                        ((I3dVifQuadword *)thePacket)->m_words[0] = 0x19A;
+                        ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src->m_unk00;
+                        ((I3dVifQuadword *)thePacket)[2] = *(const I3dVifQuadword *)&src->m_unk20;
+                        ((I3dVifQuadword *)thePacket)[3] = *(const I3dVifQuadword *)src->m_direction;
+                        ((I3dVifQuadword *)thePacket)[4] = *(const I3dVifQuadword *)&src->m_unk30;
                         break;
                     case 2:
-                        ((unsigned int *)cursor)[0] = 0x212;
-                        __builtin_memcpy(cursor + 1, &src->m_unk00, sizeof(u_long128));
-                        __builtin_memcpy(cursor + 2, &src->m_unk20, sizeof(u_long128));
-                        __builtin_memcpy(cursor + 3, src->m_direction, sizeof(u_long128));
-                        __builtin_memcpy(cursor + 4, &src->m_unk30, sizeof(u_long128));
+                        ((I3dVifQuadword *)thePacket)->m_words[0] = 0x212;
+                        ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src->m_unk00;
+                        ((I3dVifQuadword *)thePacket)[2] = *(const I3dVifQuadword *)&src->m_unk20;
+                        ((I3dVifQuadword *)thePacket)[3] = *(const I3dVifQuadword *)src->m_direction;
+                        ((I3dVifQuadword *)thePacket)[4] = *(const I3dVifQuadword *)&src->m_unk30;
                         break;
                     }
                     ++i;
-                    cursor += 5;
+                    thePacket += 10;
                 } while (i < end);
-                ((unsigned int *)cursor)[1] = 0;
-                ((unsigned int *)cursor)[0] = qwc | 0x60018000;
-                ((unsigned int *)cursor)[2] = 0x14000001;
+                ((I3dVifQuadword *)thePacket)->m_words[1] = 0;
+                ((I3dVifQuadword *)thePacket)->m_words[0] = qwc | 0x60018000;
+                ((I3dVifQuadword *)thePacket)->m_words[2] = 0x14000001;
             } while (i < count);
         }
 
@@ -10620,20 +10628,20 @@ unsigned long long *func_00229678(unsigned long long *thePacket,
                     end = count;
                 }
                 qwc = (end - i) * 4;
-                ((unsigned int *)cursor)[3] = (qwc << 16) | 0x6C008000;
-                cursor += 1;
+                ((I3dVifQuadword *)thePacket)->m_words[3] = (qwc << 16) | 0x6C008000;
+                thePacket += 2;
                 do {
                     const u_long128 *src = theLight->m_unk2C[i];
                     ++i;
-                    ((unsigned int *)cursor)[0] = 0x2BC;
-                    __builtin_memcpy(cursor + 1, &src[0], sizeof(u_long128));
-                    __builtin_memcpy(cursor + 2, &src[1], sizeof(u_long128));
-                    __builtin_memcpy(cursor + 3, &src[2], sizeof(u_long128));
-                    cursor += 4;
+                    ((I3dVifQuadword *)thePacket)->m_words[0] = 0x2BC;
+                    ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src[0];
+                    ((I3dVifQuadword *)thePacket)[2] = *(const I3dVifQuadword *)&src[1];
+                    ((I3dVifQuadword *)thePacket)[3] = *(const I3dVifQuadword *)&src[2];
+                    thePacket += 8;
                 } while (i < end);
-                ((unsigned int *)cursor)[1] = 0;
-                ((unsigned int *)cursor)[0] = qwc | 0x60018000;
-                ((unsigned int *)cursor)[2] = 0x14000001;
+                ((I3dVifQuadword *)thePacket)->m_words[1] = 0;
+                ((I3dVifQuadword *)thePacket)->m_words[0] = qwc | 0x60018000;
+                ((I3dVifQuadword *)thePacket)->m_words[2] = 0x14000001;
             } while (i < count);
         }
 
@@ -10649,30 +10657,30 @@ unsigned long long *func_00229678(unsigned long long *thePacket,
                     end = count;
                 }
                 qwc = (end - i) * 4;
-                ((unsigned int *)cursor)[3] = (qwc << 16) | 0x6C008000;
-                cursor += 1;
+                ((I3dVifQuadword *)thePacket)->m_words[3] = (qwc << 16) | 0x6C008000;
+                thePacket += 2;
                 do {
                     const u_long128 *src = theLight->m_unk34[i];
                     ++i;
-                    ((unsigned int *)cursor)[0] = 0x2E4;
-                    __builtin_memcpy(cursor + 1, &src[0], sizeof(u_long128));
-                    __builtin_memcpy(cursor + 2, &src[1], sizeof(u_long128));
-                    __builtin_memcpy(cursor + 3, &src[2], sizeof(u_long128));
-                    cursor += 4;
+                    ((I3dVifQuadword *)thePacket)->m_words[0] = 0x2E4;
+                    ((I3dVifQuadword *)thePacket)[1] = *(const I3dVifQuadword *)&src[0];
+                    ((I3dVifQuadword *)thePacket)[2] = *(const I3dVifQuadword *)&src[1];
+                    ((I3dVifQuadword *)thePacket)[3] = *(const I3dVifQuadword *)&src[2];
+                    thePacket += 8;
                 } while (i < end);
-                ((unsigned int *)cursor)[1] = 0;
-                ((unsigned int *)cursor)[0] = qwc | 0x60018000;
-                ((unsigned int *)cursor)[2] = 0x14000001;
+                ((I3dVifQuadword *)thePacket)->m_words[1] = 0;
+                ((I3dVifQuadword *)thePacket)->m_words[0] = qwc | 0x60018000;
+                ((I3dVifQuadword *)thePacket)->m_words[2] = 0x14000001;
             } while (i < count);
         }
 
-        ((unsigned int *)cursor)[3] = 0;
-        func_0021B490(thePacket, (unsigned short)(cursor - (u_long128 *)thePacket), 0x10, 0, 0x01000101,
-                      ((const int *)thePacket)[3]);
-        cursor += 1;
+        ((I3dVifQuadword *)thePacket)->m_words[3] = 0;
+        func_0021B490(start, (unsigned short)((u_long128 *)thePacket - (u_long128 *)start), 0x10, 0, 0x01000101,
+                      ((const int *)start)[3]);
+        thePacket += 2;
     }
 
-    return (unsigned long long *)cursor;
+    return thePacket;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00229678);
