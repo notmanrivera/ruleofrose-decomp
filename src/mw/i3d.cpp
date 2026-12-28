@@ -6925,7 +6925,7 @@ I3dRenderStage *func_00223768(I3dRenderStage *theStage, float theDepth)
     return stage;
 }
 
-// NON_MATCHING: 13/28 differ, 12 edits
+// NON_MATCHING: 2/28 differ, 2 edits: the sort key ends in $14, not $13
 #ifdef NON_MATCHING
 int func_00223808(I3dRenderStage *theStage, float theDepth)
 {
@@ -6934,29 +6934,24 @@ int func_00223808(I3dRenderStage *theStage, float theDepth)
         int bits;
     } depth;
     register I3dRenderStage *stage PS2_REG("$16") = theStage;
-    register int bits PS2_REG("$17");
     I3dPacketCommand *command;
-    I3dPacketCommand *currentTail;
-    const unsigned int zero = 0;
-    register I3dPacketCommand *tail PS2_REG("$11");
+    I3dPacketCommand *tail;
+    register unsigned int key PS2_REG("$13");
     register unsigned int mask PS2_REG("$14");
-    unsigned int sortKey;
-    unsigned int count;
+    int bits;
 
     depth.value = theDepth;
     bits = depth.bits;
     command = (I3dPacketCommand *)func_0021F280(stage->m_draw, 1);
-    mask = bits >> 31;
-    mask |= 0x80000000U;
-    __builtin_memcpy(&currentTail, &stage->m_tail, sizeof(currentTail));
-    tail = currentTail;
-    __builtin_memcpy(&command->m_unk08, &zero, sizeof(zero));
-    __builtin_memcpy(&tail->m_next, &command, sizeof(command));
-    sortKey = bits ^ mask;
-    __builtin_memcpy(&command->m_sortKey, &sortKey, sizeof(sortKey));
-    __builtin_memcpy(&stage->m_tail, &command, sizeof(command));
-    __builtin_memcpy(&count, &stage->m_unk10, sizeof(count));
-    stage->m_unk10 = count + 1;
+    key = bits;
+    mask = ((int)key >> 31) | 0x80000000U;
+    key ^= mask;
+    tail = stage->m_tail;
+    command->m_unk08 = 0;
+    tail->m_next = command;
+    command->m_sortKey = key;
+    stage->m_tail = command;
+    ++stage->m_unk10;
     return 0;
 }
 #else

@@ -766,7 +766,7 @@ typedef struct tag_I3dRenderStage_s {
     I3dPacketCommand *m_unk04; /* The list of nodes to draw, as in I3dPacketState. */
     unsigned int m_unk08;
     I3dPacketCommand *m_tail;
-    unsigned int m_unk10;
+    union { unsigned int m_unk10; };
     struct I3dRenderNode *m_nodes[256]; /* Hash table, by the parameters' hash (func_00223558). */
     I3dRenderBatchList m_batches[256]; /* Hash table, by the batch's hash (func_00228F50). */
     union { I3dDraw *m_draw; }; /* In a union: read after every store before it. */
