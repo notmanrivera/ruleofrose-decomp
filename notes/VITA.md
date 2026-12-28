@@ -198,6 +198,8 @@ section 2 asks for (texture, target, state, triangles), and `gs.cpp` turns packe
 renderer at `func_0021FE68` is: keep the lists, give `gsgl.h` a second half for the Vita, and move the lights and
 matrices to the chip only if the measurement in step 8 says so. The door at `func_0021FE68` stays for FPS60.
 
+How that second half is to be made with the Vita's own library: [VITA_GXM.md](VITA_GXM.md).
+
 What VU1's program computes is in [VU1.md](VU1.md). The largest risk is speed, and only the last step measures it.
 
 ## Not known
