@@ -51,7 +51,7 @@ extern "C" void func_00183194(MsgQueue *);
 extern "C" int func_001831C4(MsgQueue *);
 extern "C" int func_001831CC(MsgQueue *);
 extern "C" void func_001831F8(MsgQueue *, const char *, int);
-extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
+extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" int func_00249DE0();
 extern "C" void func_00244028(int, int);
 extern "C" void func_0024A508();
@@ -635,7 +635,7 @@ extern "C" int func_0018156C(RxMpegPlayer *arg0, int arg1)
     int *pC4 = &arg0->m_unkC4;
     gamQuery(obj, 0x10, pC4);
     int val = *pC4;
-    func_001C9C1C(obj, 0, (5 - val) / 2 + val);
+    gamApplySetting(obj, 0, (5 - val) / 2 + val);
     arg0->m_unk40 = 0;
 
     do {
@@ -673,7 +673,7 @@ extern "C" int func_001816B0(RxMpegPlayer *arg0)
     arg0->m_unk04 = 0;
     arg0->m_unk00 = 0;
     func_00182BB4();
-    func_001C9C1C(&D_007812C0, 0, arg0->m_unkC4);
+    gamApplySetting(&D_007812C0, 0, arg0->m_unkC4);
     arg0->m_width = 0x200;
     arg0->m_height = 0x180;
     return 0;

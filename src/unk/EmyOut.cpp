@@ -434,7 +434,7 @@ extern "C" void func_0016621C(EmyMain *self)
         func_001DA740((ACHRstat *)self->m_objStat, 0x67, &sp4);
         return;
     }
-    sp4 = func_001C6FE0(&D_007812C0, 2, 5U, -1);
+    sp4 = gamMakeOid(&D_007812C0, 2, 5U, -1);
     func_001DA740((ACHRstat *)self->m_objStat, 0x67, &sp4);
     if (sp4 == 0) {
         sp0 = 0;

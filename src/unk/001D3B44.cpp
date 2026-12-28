@@ -168,8 +168,8 @@ extern "C" void func_001D3B44(GamMan *self)
         case 0xAD0:
         case 0xAD1:
         case 0xAD2:
-            if ((func_001C6C38(self) == 0 && uid == 0xAD0) || (func_001C6C38(self) == 1 && uid == 0xAD2) ||
-                (func_001C6C38(self) == 2 && uid == 0xAD1)) {
+            if ((gamGetPlaceNo(self) == 0 && uid == 0xAD0) || (gamGetPlaceNo(self) == 1 && uid == 0xAD2) ||
+                (gamGetPlaceNo(self) == 2 && uid == 0xAD1)) {
                 if (func_001C97F0(self)) {
                     D_007812C0.m_sysFlg |= 0x400;
                     sceneRequestMenu(D_006E9840.getScene(), 0x10001, 0);

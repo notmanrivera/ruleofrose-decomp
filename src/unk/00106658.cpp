@@ -86,7 +86,7 @@ struct I3dOwner {
     unsigned char m_model[4];       // +0x10
 };
 
-// 0x00106658: theId as the same sound in the id range func_001C6C38 picks
+// 0x00106658: theId as the same sound in the id range gamGetPlaceNo picks
 // (SndMan).
 int sndConvertId(int theId)
 {
@@ -108,7 +108,7 @@ int sndConvertId(int theId)
     default:
         return theId;
     }
-    int cur = func_001C6C38(&D_007812C0);
+    int cur = gamGetPlaceNo(&D_007812C0);
     if (col == cur || cur == -1) {
         return theId;
     }

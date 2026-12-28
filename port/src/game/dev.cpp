@@ -20,7 +20,7 @@ extern "C" int func_001C7E40(GamMan *self, int uid, int num);
 extern "C" void gamPlacePlayer(GamMan *self);
 extern "C" void func_001C8214(GamMan *self, int place);
 extern "C" void func_001C9784(GamMan *self, unsigned short theA);
-extern "C" int func_001C9920(GamMan *self, int id, int what, void *a, void *b);
+extern "C" int gamQueryDoor(GamMan *self, int id, int what, void *a, void *b);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
 extern "C" ObjStat *func_00102D54(int uid);
@@ -53,7 +53,7 @@ static void arrive()
         s_arriving = 0;
     for (int i = 0; i < man->m_doorObjHead->m_unk08; i++, door++) {
         int sides[2];
-        func_001C9920(man, door->m_unk00, 0xC, sides, 0);
+        gamQueryDoor(man, door->m_unk00, 0xC, sides, 0);
         if ((sides[0] == man->m_mapNo || sides[1] == man->m_mapNo) && func_001D2C0C(man, door->m_unk00) != 0) {
             const int flags = man->m_sysFlg, flags2 = man->m_sysFlg2;
             s_arriving = 0;

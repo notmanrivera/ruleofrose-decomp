@@ -31,8 +31,8 @@ extern "C" void func_001937C0(MnuBase *arg0, float *arg1, float *arg2);
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
 extern "C" void sceneSetFarClip(MagScene *, float);
-extern "C" void func_001C621C(GamMan *);
-extern "C" void func_001C5FFC(GamMan *);
+extern "C" void gamPopCamera(GamMan *);
+extern "C" void gamPushCamera(GamMan *);
 extern "C" void func_001D3AC8(GamMan *, int);
 extern "C" int func_001943D8(MnuBase *, int);
 extern "C" void func_00194370(MnuBase *, int);
@@ -184,7 +184,7 @@ extern "C" void func_00192E94(MnuBase *arg0, float fparg0, float fparg1)
     MagScene *scene;
     DogCamera *cam;
 
-    func_001C5FFC(&D_007812C0);
+    gamPushCamera(&D_007812C0);
     cam = reinterpret_cast<MagScene *>(arg0->m_scene)->getCamera();
     register float zero PS2_REG("$f0") = 0.0f;
     cam->m_dirty = 1;
@@ -202,7 +202,7 @@ extern "C" void func_00192E94(MnuBase *arg0, float fparg0, float fparg1)
 void MnuBase::restoreCamera()
 {
     sceneSetFarClip(reinterpret_cast<MagScene *>(m_scene), m_savedFov);
-    func_001C621C(&D_007812C0);
+    gamPopCamera(&D_007812C0);
 }
 
 extern "C" void func_00192F68(MnuBase *arg0, I3dRenderStage *arg1)

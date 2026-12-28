@@ -535,7 +535,7 @@ removeTenkyu__8MagScenei = 0x0013FF00; // type:func size:0x130
 // case for a function, and named them from the jump table as labels, which
 // the old assembler rejects in an INCLUDE_ASM (.end without .ent). The last
 // case ends at 0x001C6FE0.
-func_001C6F08 = 0x001C6F08; // type:func size:0xD8
+gamSet = 0x001C6F08; // type:func size:0xD8
 
 // main: sdk/crt0 _start calls it last (after _InitSys, FlushCache, the
 // init-function pointer and atexit), with argc/argv: the standard crt0 hand-off.
@@ -1788,7 +1788,7 @@ startMovie__6S2dMan = 0x001928D4; // type:func
 // closeMovie__6S2dMan: closes the movie (func_001816B0) and resumes the scene when that succeeds
 closeMovie__6S2dMan = 0x00192920; // type:func
 // unk/mnuBase.cpp, MnuBase (kept as an extern "C" function under the method's mangled name: a member declaration changes s2dMesClearFlag2).
-// restoreCamera__7MnuBase: puts the scene's camera fov back to m_savedFov (+0x108, sceneSetFarClip) and pops GamMan's camera snapshot (func_001C621C); MnuPBook and MnuDiary call it before closing
+// restoreCamera__7MnuBase: puts the scene's camera fov back to m_savedFov (+0x108, sceneSetFarClip) and pops GamMan's camera snapshot (gamPopCamera); MnuPBook and MnuDiary call it before closing
 restoreCamera__7MnuBase = 0x00192F3C; // type:func
 // unk/001BE2CC.cpp, FntCanvas (clear stays an extern "C" function under its mangled name: as a fifth member in utl/fntcanvas.h it changes TskMtnMove::isMotionDone).
 // clear__9FntCanvas: memset(m_buf, m_bgColor, m_bufSize), 0 when there is no buffer; MagScene clears its window pages with it
@@ -2869,3 +2869,16 @@ gamIsMessageOpen = 0x001CF9D4; // type:func
 gamOpenSystemMessage = 0x001CFA5C; // type:func
 gamCloseSystemMessage = 0x001CFAA8; // type:func
 gamSetSystemMessage = 0x001CFB38; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamMan: camera, fog, settings and ids.
+gamPushCamera = 0x001C5FFC; // type:func
+gamPopCamera = 0x001C621C; // type:func
+gamPushFog = 0x001C6470; // type:func
+gamPopFog = 0x001C651C; // type:func
+gamGetMapNo = 0x001C6C28; // type:func
+gamGetPlaceNo = 0x001C6C38; // type:func
+gamMakeOid = 0x001C6FE0; // type:func
+gamSetCameraMode = 0x001C7210; // type:func
+gamGetCameraPathNum = 0x001C7494; // type:func
+gamApplySetting = 0x001C9C1C; // type:func
+gamQueryDoor = 0x001C9920; // type:func
+gamHasDoorTo = 0x001C98C0; // type:func

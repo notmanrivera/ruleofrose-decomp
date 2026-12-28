@@ -51,7 +51,7 @@ static inline void getActorRot(DogActor *theActor, float *theOut)
 extern int _vt$7ObjStat;
 #endif
 
-// func_001DD5E8 hands its own fourth argument on to func_001C6FE0 (the
+// func_001DD5E8 hands its own fourth argument on to gamMakeOid (the
 // new id's stat, -1 for the current one).
 extern "C" void func_001DE104(GamTrgMan *, GamTrgElem);
 #include "unk/001D1BEC.h"
@@ -63,7 +63,7 @@ extern "C" int func_001D8D28(ObjStat *, SctCell *);
 extern "C" int func_001F6878(unsigned int);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
-extern "C" int func_001C6C28(GamMan *);
+extern "C" int gamGetMapNo(GamMan *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001DBC5C(GamMapObj *, int, const float *, float *);
@@ -1682,9 +1682,9 @@ extern "C" int func_001DB8E8(GamMapObj *arg0, unsigned int arg1, int arg2)
 {
     WrdRoom *info;
 
-    if (func_001C6C28(&D_007812C0) != -1) {
+    if (gamGetMapNo(&D_007812C0) != -1) {
         if (arg2 == -1) {
-            info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+            info = func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
         } else {
             info = func_0017EA44(&D_00298EE0, arg2);
         }
@@ -1710,7 +1710,7 @@ extern "C" float func_001DB9C4(GamMapObj *)
     float var_f0;
     WrdRoom *info;
 
-    info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+    info = func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
     var_f0 = 0.0f;
     if (info != 0) {
         var_f0 = info->m_origin[0];
@@ -1723,7 +1723,7 @@ extern "C" float func_001DBA00(GamMapObj *)
     float var_f0;
     WrdRoom *info;
 
-    info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+    info = func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
     var_f0 = 0.0f;
     if (info != 0) {
         var_f0 = info->m_origin[2];
@@ -1737,13 +1737,13 @@ extern "C" void func_001DBA3C(GamMapObj *arg0, unsigned int arg1, float *arg2, i
 
     switch (arg1) {
     case 0:
-        func_0017EBAC(&D_00298EE0, arg2, (const float *)arg3, func_001C6C28(&D_007812C0));
+        func_0017EBAC(&D_00298EE0, arg2, (const float *)arg3, gamGetMapNo(&D_007812C0));
         return;
     case 1:
-        func_0017EB3C(&D_00298EE0, arg2, func_001C6C28(&D_007812C0), (const float *)arg3);
+        func_0017EB3C(&D_00298EE0, arg2, gamGetMapNo(&D_007812C0), (const float *)arg3);
         return;
     case 2:
-        info = func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+        info = func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
         arg2[0] = info->m_origin[0];
         arg2[1] = 0.0f;
         arg2[2] = info->m_origin[2];
@@ -1788,7 +1788,7 @@ extern "C" void func_001DBC5C(GamMapObj *arg0, int arg1, const float *arg2, floa
 extern "C" void func_001DBCF0(GamMapObj *arg0, void *)
 {
     WrdRoom *info =
-        func_0017EA44(&D_00298EE0, func_001C6C28(&D_007812C0));
+        func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
     if (info == 0) {
         arg0->m_unk1D0 = 0;
         return;
@@ -1847,7 +1847,7 @@ extern "C" int func_001DBDF0(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
     float v1[4] __attribute__((aligned(16)));
 
     if (!D_007812C0.chkSysFlg2(0x40000)) {
-        int s1 = func_001C6C38(&D_007812C0);
+        int s1 = gamGetPlaceNo(&D_007812C0);
         arg2->m_kind = 1;
         pcPosOf(&D_007812C0, v0);
         pcRotOf(&D_007812C0, v1);
@@ -3056,7 +3056,7 @@ extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2, int a
         arg1->m_flg |= 0x400000;
     }
     if (arg2 != 0) {
-        arg1->m_id = func_001C6FE0(&D_007812C0, 0, 0xD, arg3);
+        arg1->m_id = gamMakeOid(&D_007812C0, 0, 0xD, arg3);
     }
     it = arg0->m_list0.begin();
     last = arg0->m_list0.end();

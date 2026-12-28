@@ -97,7 +97,7 @@ struct TskCameraParam1 {
     int m_flag;                         // +0x08
 };
 
-extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
+extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 extern "C" float atan2f(float, float);
 
 extern "C" void func_001FBD2C(TskCamera *, void *arg1)
@@ -128,7 +128,7 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
     }
     memset(v7, 0, sizeof(v7));
     v7[0] = -0.2f;
-    func_001C7210(&D_007812C0, 1, 0, 0);
+    gamSetCameraMode(&D_007812C0, 1, 0, 0);
     func_001D05F4(&D_007812C0, oid0, v5);
     func_001D06B8(&D_007812C0, oid0, v6);
 

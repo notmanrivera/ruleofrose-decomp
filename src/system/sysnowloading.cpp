@@ -51,14 +51,14 @@ extern "C" void gamUnloadPcMotion(GamMan *, int);
 extern "C" void gamSetPcType(GamMan *, int);
 extern "C" void gamSetDogMode(GamMan *, int);
 extern "C" void gamHideEnemies(GamMan *, int);
-extern "C" void func_001C5FFC(GamMan *);
-extern "C" void func_001C621C(GamMan *);
+extern "C" void gamPushCamera(GamMan *);
+extern "C" void gamPopCamera(GamMan *);
 extern "C" void gamControlOn(GamMan *, int);
-extern "C" void func_001C6F08(GamMan *, int, void *);
-extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
+extern "C" void gamSet(GamMan *, int, void *);
+extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 extern "C" int func_001C7DA8(GamMan *, int);
-extern "C" int func_001C98C0(GamMan *, int);
-extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
+extern "C" int gamHasDoorTo(GamMan *, int);
+extern "C" int gamQueryDoor(GamMan *, int, int, void *, void *);
 extern "C" void func_001CAA14(GamMan *, unsigned short, unsigned int, int);
 extern "C" void func_001CABD4(GamMan *, unsigned short, void *, unsigned int, int);
 extern "C" void func_001CB01C(GamMan *, int);
@@ -571,8 +571,8 @@ extern "C" int func_00205B80()
 }
 
 
-extern "C" void func_001C6470(GamMan *);
-extern "C" void func_001C651C(GamMan *);
+extern "C" void gamPushFog(GamMan *);
+extern "C" void gamPopFog(GamMan *);
 extern "C" void func_001D2494(GamMan *, int);
 extern "C" void func_001D25E4(GamMan *, int);
 extern "C" void sceneFadeFog(MagScene *, MagFogParam *, int);
@@ -728,10 +728,10 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
         D_006E9840.setActorLight(func_001CBE38(&D_007812C0, (unsigned int)theVal), theVal2);
         break;
     case 400:
-        func_001C6470(&D_007812C0);
+        gamPushFog(&D_007812C0);
         break;
     case 401:
-        func_001C651C(&D_007812C0);
+        gamPopFog(&D_007812C0);
         break;
     case 402: {
         MagScene *scene = &D_006FBD80;
@@ -921,17 +921,17 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         break;
     case 0xA:
         var_a2 = 0;
-        func_001C7210(&D_007812C0, arg1, var_a2, 0);
+        gamSetCameraMode(&D_007812C0, arg1, var_a2, 0);
         break;
     case 0xB:
         var_a2 = arg2 & 0xFFFF;
-        func_001C7210(&D_007812C0, arg1, var_a2, 0);
+        gamSetCameraMode(&D_007812C0, arg1, var_a2, 0);
         break;
     case 0x14:
-        func_001C5FFC(&D_007812C0);
+        gamPushCamera(&D_007812C0);
         break;
     case 0x15:
-        func_001C621C(&D_007812C0);
+        gamPopCamera(&D_007812C0);
         break;
     case 0x32:
         temp_v0_4 = (int)operator new(0xC0);
@@ -1563,7 +1563,7 @@ extern "C" int func_0020810C(unsigned int arg0, unsigned int arg1, int arg2)
         break;
     case 9:
         D_007B205C->m_unk174 = stack.sp0;
-        func_001C6F08(&D_007812C0, 0x1B, &stack);
+        gamSet(&D_007812C0, 0x1B, &stack);
         break;
     case 10:
         var_v0 = (*(int *)&D_007A3208);
@@ -2095,48 +2095,48 @@ extern "C" int func_002090E0(unsigned int arg0, int arg1, int arg2, int *arg3)
 {
     switch (arg0) {
     case 1:
-        func_001C9920(&D_007812C0, arg1, 0, &arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 0, &arg2, 0);
         break;
     case 2:
-        func_001C9920(&D_007812C0, arg1, 1, &arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 1, &arg2, 0);
         break;
     case 3:
-        return func_001C9920(&D_007812C0, arg1, 2, &arg2, 0);
+        return gamQueryDoor(&D_007812C0, arg1, 2, &arg2, 0);
     case 4:
-        func_001C9920(&D_007812C0, arg1, 4, &arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 4, &arg2, 0);
         break;
     case 5: {
         int ret;
-        func_001C9920(&D_007812C0, arg1, 5, &ret, 0);
+        gamQueryDoor(&D_007812C0, arg1, 5, &ret, 0);
         return ret;
     }
     case 6:
-        func_001C9920(&D_007812C0, arg1, 9, &arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 9, &arg2, 0);
         break;
     case 10:
-        func_001C9920(&D_007812C0, arg1, 11, (void *)arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 11, (void *)arg2, 0);
         break;
     case 11: {
         int out[4];
-        func_001C9920(&D_007812C0, arg1, 12, out, 0);
+        gamQueryDoor(&D_007812C0, arg1, 12, out, 0);
         *(int *)arg2 = out[0];
         *arg3 = out[1];
         break;
     }
     case 12:
-        func_001C9920(&D_007812C0, arg1, 13, (void *)arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 13, (void *)arg2, 0);
         break;
     case 13:
-        func_001C9920(&D_007812C0, arg1, 14, (void *)arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 14, (void *)arg2, 0);
         break;
     case 14:
-        func_001C9920(&D_007812C0, arg1, 15, (void *)arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 15, (void *)arg2, 0);
         break;
     case 15:
-        func_001C9920(&D_007812C0, arg1, 16, (void *)arg2, 0);
+        gamQueryDoor(&D_007812C0, arg1, 16, (void *)arg2, 0);
         break;
     case 99:
-        func_001C9920(&D_007812C0, arg1, 5, &arg2, arg3);
+        gamQueryDoor(&D_007812C0, arg1, 5, &arg2, arg3);
         break;
     case 0:
     default:
@@ -3388,7 +3388,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
     case 4:
         base = (int)&D_007812C0;
         if ((func_001D2D00((GamMan *)base, value2) == 0) && (func_001C7DA8((GamMan *)base, value2) == 0)) {
-            var_v0 = func_001C98C0((GamMan *)base, value3);
+            var_v0 = gamHasDoorTo((GamMan *)base, value3);
             if (var_v0 != 0) {
                 p8 = (int)&stack.sp8;
                 func_001DC48C(((GamMan *)base)->getUnqMan(), (int) (unsigned short) stack.sp0, (int)0xF, (void *)p8);
@@ -3419,7 +3419,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         stack.sp10 = value2;
         func_001DC48C((GamUnqMan *)temp_s0, tid, (int)0xF, (void *)p14);
         func_001DC48C((GamUnqMan *)temp_s0, tid, (int)0xB, &stack.spC);
-        temp_v0_3 = func_001C6FE0((GamMan *)base20, 0, 5, value3);
+        temp_v0_3 = gamMakeOid((GamMan *)base20, 0, 5, value3);
         func_001CC044((GamMan *)base20, -1U, temp_v0_3, stack.sp10, tid, (void *)((int) stack.sp4));
         gamQuery((GamMan *)base20, (int)5, &stack.sp10);
         if (value2 == stack.sp10) {
@@ -4375,7 +4375,7 @@ extern "C" void func_001E3138(GamSndMan *, unsigned int, unsigned int, int);
 extern "C" void func_001E3698(GamSndMan *, int);
 extern "C" int func_001E6CAC(GamSndMan *);
 extern "C" int func_001E5BE0(GamSndMan *, int);
-extern "C" int func_001C6C28(GamMan *);
+extern "C" int gamGetMapNo(GamMan *);
 extern "C" void func_001C7500(GamMan *, int);
 extern "C" void func_001C75BC(GamMan *, int);
 extern "C" void func_001C766C(GamMan *);
@@ -4512,7 +4512,7 @@ extern "C" int func_0020C6FC(unsigned int theCmd, int theArg, int theArg2, int t
         break;
     case 23: {
         EffVec3 *pos = (EffVec3 *)theArg2;
-        int scene = func_001C6C28(&D_007812C0);
+        int scene = gamGetMapNo(&D_007812C0);
         func_001E239C(D_007812C0.getGamSnd(), theArg, pos, scene, 4);
         break;
     }
@@ -4638,7 +4638,7 @@ extern "C" int func_0020C6FC(unsigned int theCmd, int theArg, int theArg2, int t
         break;
     case 67: {
         EffVec3 *pos = (EffVec3 *)theArg2;
-        int scene = func_001C6C28(&D_007812C0);
+        int scene = gamGetMapNo(&D_007812C0);
         func_001E2DB4(D_007812C0.getGamSnd(), theArg, pos, scene, 4);
         break;
     }

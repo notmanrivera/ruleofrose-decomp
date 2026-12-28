@@ -281,7 +281,7 @@ extern "C" int func_001F6694(unsigned short arg0, int arg1, float *thePos, float
         type = 2;
         break;
     }
-    int r = func_001C6FE0(&D_007812C0, type, arg1, -1);
+    int r = gamMakeOid(&D_007812C0, type, arg1, -1);
     func_001CC250(&D_007812C0, model, r, (unsigned short)arg1, 0, 0);
     if (thePos != 0) {
         func_001CFBE4(&D_007812C0, r, thePos);
@@ -294,7 +294,7 @@ extern "C" int func_001F6694(unsigned short arg0, int arg1, float *thePos, float
 
 extern "C" int func_001F67A0(float *thePos, float *theRot, short arg2, float fparg0)
 {
-    int r = func_001C6FE0(&D_007812C0, 2, 6, -1);
+    int r = gamMakeOid(&D_007812C0, 2, 6, -1);
     func_001CC250(&D_007812C0, -1, r, 0xFFFF, 0, 0);
     if (thePos != 0) {
         func_001CFBE4(&D_007812C0, r, thePos);

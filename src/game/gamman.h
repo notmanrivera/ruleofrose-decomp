@@ -108,7 +108,7 @@ struct GamMsgRect {
     int m_unk1C;
 };
 
-// m_unk22470's element, 0x30 bytes (func_001C5FFC, func_001C621C).
+// m_unk22470's element, 0x30 bytes (gamPushCamera, gamPopCamera).
 struct GamElem22470 {
     int m_unk00;                // +0x00
     int m_unk04;                // +0x04
@@ -155,7 +155,7 @@ struct GamCb225D0 {
 extern "C" void func_001D966C(ObjStat *theStat);
 
 // Aligned to 64: arrays at an offset that is no multiple of 64 are addressed
-// as (this + remainder) + (multiple + index) (func_001C5FFC, func_001C621C).
+// as (this + remainder) + (multiple + index) (gamPushCamera, gamPopCamera).
 // sizeof 0x22AC0: the next object in .bss, D_007A3D80, starts there.
 // Vtable pointer at +0x22AB4, after the last member (constructor), as g++ 2.96
 // places it for a class with no base; two slots, the destructor only
@@ -298,7 +298,7 @@ public:
     unsigned char m_pad22500[0x30];
     int m_unk22530;                                 // +0x22530
     unsigned char m_pad22534[0xC];
-    MagFogParam m_savedFog[3];                      // +0x22540: func_001C6470 saves the scene's fog (m_fogBlock.m_cur) here, sceneFadeFog puts it back; m_color[0] -1.0f means unused
+    MagFogParam m_savedFog[3];                      // +0x22540: gamPushFog saves the scene's fog (m_fogBlock.m_cur) here, sceneFadeFog puts it back; m_color[0] -1.0f means unused
     float m_statRadius;                             // +0x225A0: the queried object's radius (func_001D4A3C), set before func_001D7C20
     float m_unk225A4;                               // +0x225A4
     unsigned char m_pad225A8[0x8];
@@ -401,7 +401,7 @@ extern GamMan D_007812C0;
 extern EmyManager D_007B2140;
 
 // Still asm (game/gamman.cpp).
-extern "C" int func_001C6C38(GamMan *theGamMan);    // 0-2 or -1: which sound-id column is in use
+extern "C" int gamGetPlaceNo(GamMan *theGamMan);    // 0-2 or -1: which sound-id column is in use
 
 // game/gamman.cpp: the state bits (ObjStat m_flg) of the object with id
 // `oid`. func_001D10D0 and func_001D1410 change them (callers use the two as
@@ -454,7 +454,7 @@ extern "C" int func_001D19F8(GamMan *self, unsigned int oid);
 
 // gamman.cpp functions that already took a GamMan *, declared once here for
 // the files that had their own declarations.
-extern "C" int func_001C6FE0(GamMan *self, int, int, int);
+extern "C" int gamMakeOid(GamMan *self, int, int, int);
 // Makes an object of kind theCode >> 10 unless theOid names one already,
 // loads the model theName into the scene for it and returns its object id.
 extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short theCode, const char *theName, int theUnused, unsigned int theOid, unsigned short theUid, int theA, int theB);

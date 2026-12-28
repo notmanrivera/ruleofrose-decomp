@@ -35,7 +35,7 @@ extern int D_002DB2B8;
 extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0);
 extern "C" void func_00216AD0(EventTestTask *self);
 extern "C" void func_00217260(EventTestTask *self);
-extern "C" int func_001C6C28(GamMan *);
+extern "C" int gamGetMapNo(GamMan *);
 extern "C" int func_00144388();
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
 
@@ -231,7 +231,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
                         (double)(dogRot[1] * 180.0f) / 3.14159265358979323846);
                 }
 
-                int area = func_001C6C28(&D_007812C0);
+                int area = gamGetMapNo(&D_007812C0);
                 if (func_0017EA44(&D_00298EE0, area) != 0) {
                     func_0017EB3C(&D_00298EE0, pcPos, area, pcPos);
                     sprintf(buf, "%7.1f %7.1f %7.1f",
@@ -256,7 +256,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
             }
             sprintf(buf, "World %d", D_007812C0.getChapter());
             {
-                int map = func_001C6C38(&D_007812C0);
+                int map = gamGetPlaceNo(&D_007812C0);
                 sprintf(buf, "(%s)",
                     map == 0 ? "MAP_AIRPLANE" :
                     map == 1 ? "MAP_ORPH" :
@@ -298,7 +298,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
 
 extern void *nagaLoadFile(const char *theName);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
-extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
+extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
 extern "C" void func_00217BEC(EventTestTask *self, int arg1);
@@ -474,9 +474,9 @@ extern "C" void func_00217260(EventTestTask *self)
                 break;
             case 4:
                 if (sp40[1] != 0) {
-                    func_001C9C1C(&D_007812C0, 7, 0);
+                    gamApplySetting(&D_007812C0, 7, 0);
                 } else {
-                    func_001C9C1C(&D_007812C0, 7, 1);
+                    gamApplySetting(&D_007812C0, 7, 1);
                 }
                 break;
             }

@@ -20,7 +20,7 @@ void mnuRpkInitSprites(MnuRpk *theRpk, MnuRpkInitEnt *theInit);
 void mnuSaveNoise(MnuRpk *theRpk);
 void mnuKeepNoiseState(MnuRpk *theRpk);
 void mnuPutNoiseStateBack(MnuRpk *theRpk);
-int func_001C9C1C(GamMan *theGam, unsigned int theA, int theB);
+int gamApplySetting(GamMan *theGam, unsigned int theA, int theB);
 void func_001E107C(GamSndMan *theSnd);
 }
 
@@ -174,7 +174,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
     case 0:
         mnuKeepNoiseState(&self->m_rpk);
         mnuSaveNoise(&self->m_rpk);
-        func_001C9C1C(&D_007812C0, 0, 4);
+        gamApplySetting(&D_007812C0, 0, 4);
         func_001E107C((GamSndMan *)D_007812C0.m_snd);
         self->m_step = 1;
         break;
@@ -186,7 +186,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
         func_001BE0CC(self);
         self->m_step = 3;
     case 3:
-        func_001C9C1C(&D_007812C0, 0, 4);
+        gamApplySetting(&D_007812C0, 0, 4);
         self->m_step = 4;
     case 4:
         if (selectLanguageRun(self, thePad) == 1) {
@@ -206,7 +206,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
         D_007812C0.m_cursolInitFlgItem = 1;
         D_007812C0.m_cursolInitFlgStock = 1;
         gamQuery(&D_007812C0, 0x10, &val);
-        func_001C9C1C(&D_007812C0, 0, val);
+        gamApplySetting(&D_007812C0, 0, val);
         break;
     }
     return ret;

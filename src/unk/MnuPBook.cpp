@@ -42,7 +42,7 @@ struct PBookMapTable { PBookMapCoords row[13]; };
 extern PBookMapTable D_002F7DC0;
 struct GamMapObj;
 extern "C" int func_001DBD90(GamMapObj *);
-extern "C" int func_001C6C28(GamMan *);
+extern "C" int gamGetMapNo(GamMan *);
 static inline int PBookMapObject(int game)
 {
     return (int)((GamMan *)game)->m_mapObj;
@@ -178,7 +178,7 @@ extern "C" void func_001949BC(MnuMap *self)
     int height;
     GamMan *game = &D_007812C0;
     GamMapObj *mapObj = (GamMapObj *)game->getMapObjPtr();
-    WrdRoom *room = func_0017EA44(&D_00298EE0, func_001C6C28(game));
+    WrdRoom *room = func_0017EA44(&D_00298EE0, gamGetMapNo(game));
 
     self->m_unk124 = self->m_unk128 = 0.0f;
     self->m_animLen = 1;
@@ -188,7 +188,7 @@ extern "C" void func_001949BC(MnuMap *self)
     self->m_unk138 = 0;
     self->m_unk13C = 0;
     self->m_unk140 = 0;
-    int area = func_001C6C38(game);
+    int area = gamGetPlaceNo(game);
     int floor = func_001DBD90(mapObj);
     if (room->m_unk18[0] == 0) {
         floor = 0;
@@ -967,9 +967,9 @@ extern "C" void func_00196878(int arg0, float *arg1)
 {
     PBookMapTable table = D_002F7DC0;
     int mapObj = PBookMapObject((int)&D_007812C0);
-    int map = func_001C6C38(&D_007812C0);
+    int map = gamGetPlaceNo(&D_007812C0);
     int mode = func_001DBD90((GamMapObj *)mapObj);
-    int id = func_001C6C28(reinterpret_cast<GamMan *>(&D_007812C0));
+    int id = gamGetMapNo(reinterpret_cast<GamMan *>(&D_007812C0));
     WrdRoom *obj = func_0017EA44(&D_00298EE0, id);
     if (map != -1) {
         PBookMapCoords *row = &table.row[map];

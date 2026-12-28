@@ -378,7 +378,7 @@ extern "C" int func_001AAED0(MnuTitle *, const BedPad *);
 extern "C" int func_001AAF98(MnuTitle *, const BedPad *);
 extern "C" int func_001AB04C(MnuTitle *, const BedPad *);
 extern "C" void gamResetForContinue(GamMan *);
-extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
+extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" void func_001E107C(GamSndMan *);
 extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
 {
@@ -393,7 +393,7 @@ extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
         MnuRpk *rpk = &self->m_rpk;
         mnuKeepNoiseState(rpk);
         mnuSaveNoise(rpk);
-        func_001C9C1C(&D_007812C0, 0, 4);
+        gamApplySetting(&D_007812C0, 0, 4);
         func_001E107C(D_007812C0.getGamSnd());
         self->m_cursor[0] = 0;
         self->m_cursor[2] = 0;
@@ -424,7 +424,7 @@ extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
                 }
             }
         }
-        func_001C9C1C(&D_007812C0, 0, 4);
+        gamApplySetting(&D_007812C0, 0, 4);
         // fall through
     }
     case 4: {
@@ -449,13 +449,13 @@ changeMode:
                         D_007B205C->m_unk5C = 0x10004;
                         self->m_mode = 3;
                         gamQuery(&D_007812C0, 0x10, &volume);
-                        func_001C9C1C(&D_007812C0, 0, volume);
+                        gamApplySetting(&D_007812C0, 0, volume);
                         break;
                     case 4:
                         D_007B205C->m_unk5C = 0x10006;
                         self->m_mode = 4;
                         gamQuery(&D_007812C0, 0x10, &volume);
-                        func_001C9C1C(&D_007812C0, 0, volume);
+                        gamApplySetting(&D_007812C0, 0, volume);
                         break;
                     case 1:
                     case 2:
@@ -475,7 +475,7 @@ changeMode:
                 goto close;
             case 2:
                 self->m_mode = 1;
-                func_001C9C1C(&D_007812C0, 0, 4);
+                gamApplySetting(&D_007812C0, 0, 4);
                 break;
             }
             break;
@@ -497,7 +497,7 @@ changeMode:
                         func_00180078(sound, stream, 1);
                     }
                 }
-                func_001C9C1C(&D_007812C0, 0, 4);
+                gamApplySetting(&D_007812C0, 0, 4);
                 break;
             case 2:
                 D_007B205C->m_unk5C = 0;
@@ -513,7 +513,7 @@ returnFromMenu:
                 if (handled == 1) {
                     D_007B205C->m_unk5C = 0;
                     self->m_mode = handled;
-                    func_001C9C1C(&D_007812C0, 0, 4);
+                    gamApplySetting(&D_007812C0, 0, 4);
                 }
             }
             break;
@@ -556,7 +556,7 @@ close:
         D_007812C0.m_cursolInitFlgItem = 1;
         D_007812C0.m_cursolInitFlgStock = 1;
         gamQuery(&D_007812C0, 0x10, &volume);
-        func_001C9C1C(&D_007812C0, 0, volume);
+        gamApplySetting(&D_007812C0, 0, volume);
         break;
     }
     }
@@ -1151,7 +1151,7 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
     return result;
 }
 
-extern "C" void func_001C6F08(GamMan *, int, void *);
+extern "C" void gamSet(GamMan *, int, void *);
 extern "C" int func_001AA7D0(MnuTitle *self, const BedPad *pad)
 {
     int changed = 0;
@@ -1207,7 +1207,7 @@ extern "C" int func_001AA7D0(MnuTitle *self, const BedPad *pad)
                 selection = index;
                 break;
             }
-            func_001C6F08(&D_007812C0, 28, &selection);
+            gamSet(&D_007812C0, 28, &selection);
             self->m_subStep = 28;
             func_0017F8FC(&D_007B2580, 4);
         }
@@ -2117,7 +2117,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
                 value--;
                 changed |= 2;
                 self->m_config[4]--;
-                func_001C9C1C(&D_007812C0, 0, self->m_config[4]);
+                gamApplySetting(&D_007812C0, 0, self->m_config[4]);
                 func_0017F8FC(&D_007B2580, 1);
             }
             break;
@@ -2128,7 +2128,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
                 value--;
                 changed |= 2;
                 self->m_config[3]--;
-                func_001C9C1C(&D_007812C0, 1, self->m_config[3]);
+                gamApplySetting(&D_007812C0, 1, self->m_config[3]);
                 func_0017F8FC(&D_007B2580, 1);
             }
             break;
@@ -2195,7 +2195,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
                 value++;
                 changed |= 2;
                 self->m_config[4]++;
-                func_001C9C1C(&D_007812C0, 0, self->m_config[4]);
+                gamApplySetting(&D_007812C0, 0, self->m_config[4]);
                 func_0017F8FC(&D_007B2580, 1);
             }
             break;
@@ -2206,7 +2206,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
                 value++;
                 changed |= 2;
                 self->m_config[3]++;
-                func_001C9C1C(&D_007812C0, 1, self->m_config[3]);
+                gamApplySetting(&D_007812C0, 1, self->m_config[3]);
                 func_0017F8FC(&D_007B2580, 1);
             }
             break;
@@ -2215,11 +2215,11 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
     }
     if ((padTriggerU(pad) >> 13) & 1) {
         if (D_007812C0.chkSysFlg2(0x400)) {
-            func_001C9C1C(&D_007812C0, 2, self->m_config[7]);
-            func_001C9C1C(&D_007812C0, 3, self->m_config[6]);
-            func_001C9C1C(&D_007812C0, 0, self->m_config[4]);
-            func_001C9C1C(&D_007812C0, 1, self->m_config[3]);
-            func_001C9C1C(&D_007812C0, 7, self->m_config[1]);
+            gamApplySetting(&D_007812C0, 2, self->m_config[7]);
+            gamApplySetting(&D_007812C0, 3, self->m_config[6]);
+            gamApplySetting(&D_007812C0, 0, self->m_config[4]);
+            gamApplySetting(&D_007812C0, 1, self->m_config[3]);
+            gamApplySetting(&D_007812C0, 7, self->m_config[1]);
         }
         func_0017F8FC(&D_007B2580, 2);
         self->m_unk10C4 = 1;
@@ -2327,7 +2327,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
             break;
         }
         }
-        func_001C9C1C(&D_007812C0, 6, self->m_config[0]);
+        gamApplySetting(&D_007812C0, 6, self->m_config[0]);
         break;
     case 5:
         switch (cursor[6]) {
@@ -2338,7 +2338,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
             itemSprRgba(rpk, 0x17, 0x80, 0x80, 0x80, 0x80);
             itemSprRgba(rpk, 0x18, 0x80, 0x80, 0x80, 0x28);
             self->m_unk10D0 = 15;
-            func_001C9C1C(&D_007812C0, 7, 1);
+            gamApplySetting(&D_007812C0, 7, 1);
             if (self->m_unk10E4 == 0) {
                 self->m_unk10E4 = 0;
             } else {
@@ -2354,7 +2354,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
             itemSprRgba(rpk, 0x17, 0x80, 0x80, 0x80, 0x28);
             itemSprRgba(rpk, 0x18, 0x80, 0x80, 0x80, 0x80);
             self->m_unk10D0 = 0;
-            func_001C9C1C(&D_007812C0, 7, 0);
+            gamApplySetting(&D_007812C0, 7, 0);
             ((MagSystem *)self->m_sys)->m_vibrate = 0;
             self->m_unk10E4 = 1;
             break;
@@ -2372,7 +2372,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
         sprSetTrackNo(rpk, value + 0x22, 1);
         rpk->setSprVis0C(value + 0x22, 1);
         itemSprRgba(rpk, value + 0x22, 0x80, 0x80, 0x80, 0x80);
-        func_001C9C1C(&D_007812C0, 2, self->m_config[7]);
+        gamApplySetting(&D_007812C0, 2, self->m_config[7]);
         break;
     }
     case 2: {
@@ -2386,7 +2386,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
         sprSetTrackNo(rpk, value + 0x19, 1);
         rpk->setSprVis0C(value + 0x19, 1);
         itemSprRgba(rpk, value + 0x19, 0x80, 0x80, 0x80, 0x80);
-        func_001C9C1C(&D_007812C0, 3, self->m_config[6]);
+        gamApplySetting(&D_007812C0, 3, self->m_config[6]);
         break;
     }
     case 3: {

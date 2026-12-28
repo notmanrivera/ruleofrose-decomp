@@ -63,8 +63,8 @@ extern "C" int func_001DA05C(ACHRstat *);
 extern "C" void func_001D8FEC(ObjStat *, int);
 extern "C" void gamSetDogMode(GamMan *, int);
 extern "C" int func_001D9830(ObjStat *, const ObjStatSave *);
-extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
-extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
+extern "C" int gamQueryDoor(GamMan *, int, int, void *, void *);
+extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" void setPlayer__9MagSystemii(void *, int, int);
 extern "C" int setBwnActor__9MagSystemii(void *, int, int);
 extern "C" int addPrivateColli(MagPrivateColli *, const float *, const float *);
@@ -169,7 +169,7 @@ static inline GamItem *itemAt_8AE8(GamItem *base, int off)
     return (GamItem *)((char *)base + off);
 }
 extern "C" void gamPauseTasks(GamMan *, int) throw();
-extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
+extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" void func_001D88FC(ObjStat *);
 extern "C" void func_001E7544(GamTaskMan *, int);
@@ -258,7 +258,7 @@ struct DstEntry1F84 {
 extern "C" int func_001D2B10(GamMan *, int);
 extern "C" void func_001D9F10(ACHRstat *, int);
 extern "C" void func_001634D4(EmyManager *, int);
-extern "C" int func_001C7494(GamMan *);
+extern "C" int gamGetCameraPathNum(GamMan *);
 extern "C" void setCameraMode__9MagSystemiiPi(void *, int, int, int *);
 extern "C" void sceneSetCameraPathPos(MagScene *, float);
 extern "C" void func_001DB7CC(ObjStat *, float *);
@@ -372,11 +372,11 @@ extern "C" void gamInit(GamMan *self)
     self->m_noiseSaved = minusOne;
     self->m_noiseLevel = 0x80;
 
-    func_001C9C1C(self, 0, 5);
-    func_001C9C1C(self, 1, self->m_optNoise);
-    func_001C9C1C(self, 2, self->m_optAdpcmVol);
-    func_001C9C1C(self, 3, self->m_optSeVol);
-    func_001C9C1C(self, 6, self->m_optSndOutput);
+    gamApplySetting(self, 0, 5);
+    gamApplySetting(self, 1, self->m_optNoise);
+    gamApplySetting(self, 2, self->m_optAdpcmVol);
+    gamApplySetting(self, 3, self->m_optSeVol);
+    gamApplySetting(self, 6, self->m_optSndOutput);
     func_001DD414(reinterpret_cast<GamTrgMan *>(self->m_trg));
     func_001E0F1C(self->getGamSnd());
 
@@ -788,7 +788,7 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
     position[1] = 1000.0f;
     memset(rotation, 0, sizeof(rotation));
     rotation[0] = -1.5707963f;
-    func_001C7210(self, 1, 0, 0);
+    gamSetCameraMode(self, 1, 0, 0);
     DogCamera *camera = D_006FBD80.getCamera();
     camera->setPos(position);
     camera->setRot(rotation);
@@ -1115,7 +1115,7 @@ extern "C" void gamPlacePlayer(GamMan *self)
 
         int doorAreas[2];
         float facing = yaw;
-        func_001C9920(self, self->m_placement, 0xC, doorAreas, 0);
+        gamQueryDoor(self, self->m_placement, 0xC, doorAreas, 0);
         if (doorAreas[1] == self->m_mapNo) {
             float oppositeYaw = facing + upper;
             if (oppositeYaw < lower) {
@@ -1157,18 +1157,18 @@ extern "C" void gamRestoreChars(GamMan *arg0)
         GamElem18BC0 *p = arg0->m_unk18BC0;
         while (p->m_unk00 != 0) {
             unsigned int tmp = p->m_unk02;
-            func_001C9920(arg0, p->m_unk00, 0x11, &tmp, 0);
+            gamQueryDoor(arg0, p->m_unk00, 0x11, &tmp, 0);
             tmp = p->m_unk04;
-            func_001C9920(arg0, p->m_unk00, 4, &tmp, 0);
+            gamQueryDoor(arg0, p->m_unk00, 4, &tmp, 0);
             p++;
         }
         if (!arg0->chkSysFlg2(0x400)) {
-            func_001C9C1C(arg0, 0, arg0->m_optMasterVol);
-            func_001C9C1C(arg0, 1, arg0->m_optNoise);
-            func_001C9C1C(arg0, 2, arg0->m_optAdpcmVol);
-            func_001C9C1C(arg0, 3, arg0->m_optSeVol);
-            func_001C9C1C(arg0, 6, arg0->m_optSndOutput);
-            func_001C9C1C(arg0, 7, arg0->m_unk21F90);
+            gamApplySetting(arg0, 0, arg0->m_optMasterVol);
+            gamApplySetting(arg0, 1, arg0->m_optNoise);
+            gamApplySetting(arg0, 2, arg0->m_optAdpcmVol);
+            gamApplySetting(arg0, 3, arg0->m_optSeVol);
+            gamApplySetting(arg0, 6, arg0->m_optSndOutput);
+            gamApplySetting(arg0, 7, arg0->m_unk21F90);
             arg0->m_sysFlg2 &= ~0x400;
         }
         if (arg0->m_findTargetItem != 0xA00) {
@@ -1420,7 +1420,7 @@ extern "C" void func_001C4FC0()
             int id;
             int areas[2];
             func_001DB31C(obj, 0x41, &id);
-            func_001C9920(&D_007812C0, id, 12, areas, 0);
+            gamQueryDoor(&D_007812C0, id, 12, areas, 0);
         }
         it++;
     }
@@ -1761,7 +1761,7 @@ extern "C" void gamResume(GamMan *arg0, int)
 extern "C" float sceneGetCameraPathPos(MagScene *);
 // The inline getter makes the game compute the destination before the call.
 static inline float camFov(MagScene &scene) { float fov = sceneGetCameraPathPos(&scene); return fov; }
-extern "C" void func_001C5FFC(GamMan *self)
+extern "C" void gamPushCamera(GamMan *self)
 {
     if (self->m_unk22530 >= 3) {
         return;
@@ -1791,7 +1791,7 @@ extern "C" void func_001C5FFC(GamMan *self)
     self->m_unk22530++;
 }
 
-extern "C" void func_001C621C(GamMan *self)
+extern "C" void gamPopCamera(GamMan *self)
 {
     if (self->m_unk22530 == 0) {
         return;
@@ -1801,7 +1801,7 @@ extern "C" void func_001C621C(GamMan *self)
     case 3:
     case 4:
     case 5: {
-        func_001C7494(&D_007812C0);
+        gamGetCameraPathNum(&D_007812C0);
         int args[3];
         args[0] = -1;
         args[1] = -1;
@@ -1835,7 +1835,7 @@ extern "C" void func_001C621C(GamMan *self)
     cam->m_fov = self->m_unk22470[self->m_unk22530].m_unk24;
 }
 
-extern "C" void func_001C6470(GamMan *arg0)
+extern "C" void gamPushFog(GamMan *arg0)
 {
     register int i PS2_REG("$5") = 0;
 
@@ -1864,7 +1864,7 @@ extern "C" void func_001C6470(GamMan *arg0)
     }
 }
 
-extern "C" void func_001C651C(GamMan *arg0)
+extern "C" void gamPopFog(GamMan *arg0)
 {
     register char *base PS2_REG("$18") = reinterpret_cast<char *>(arg0);
     register int i PS2_REG("$17") = 2;
@@ -1996,12 +1996,12 @@ extern "C" void gamControlOff(GamMan *self, unsigned int flags)
     self->m_sysFlg &= ~flags;
 }
 
-extern "C" int func_001C6C28(GamMan *arg0)
+extern "C" int gamGetMapNo(GamMan *arg0)
 {
     return arg0->m_mapNo;
 }
 
-extern "C" int func_001C6C38(GamMan *self)
+extern "C" int gamGetPlaceNo(GamMan *self)
 {
     if (self->m_mapNo == -1 || (self->m_sysFlg2 & 0x2000)) {
         return -1;
@@ -2106,7 +2106,7 @@ extern "C" void gamQuery(GamMan *arg0, int arg1, void *arg2)
     }
 }
 
-extern "C" void func_001C6F08(GamMan *arg0, int arg1, void *arg2)
+extern "C" void gamSet(GamMan *arg0, int arg1, void *arg2)
 {
     switch (arg1) {
     case 17:
@@ -2139,7 +2139,7 @@ extern "C" void func_001C6F08(GamMan *arg0, int arg1, void *arg2)
     }
 }
 
-extern "C" int func_001C6FE0(GamMan *arg0, int arg1, int arg2, int arg3)
+extern "C" int gamMakeOid(GamMan *arg0, int arg1, int arg2, int arg3)
 {
     unsigned int ret = 0;
     int stat = (arg3 != -1) ? arg3 : arg0->getCurStat();
@@ -2217,7 +2217,7 @@ extern "C" int func_001C6FE0(GamMan *arg0, int arg1, int arg2, int arg3)
     return ret;
 }
 
-extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short arg2, int arg3)
+extern "C" void gamSetCameraMode(GamMan *arg0, unsigned int arg1, unsigned short arg2, int arg3)
 {
     switch (arg1) {
     case 0:
@@ -2238,7 +2238,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
         setCameraMode__9MagSystemiiPi(&D_006E9840, 3, 0, 0);
         break;
     case 4:
-        if (arg2 >= func_001C7494((GamMan *)&D_007812C0)) {
+        if (arg2 >= gamGetCameraPathNum((GamMan *)&D_007812C0)) {
             return;
         }
         {
@@ -2258,7 +2258,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
         }
         break;
     case 5:
-        if (arg2 >= func_001C7494((GamMan *)&D_007812C0)) {
+        if (arg2 >= gamGetCameraPathNum((GamMan *)&D_007812C0)) {
             return;
         }
         {
@@ -2279,7 +2279,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
     arg0->m_cameraMode = arg1;
 }
 
-extern "C" int func_001C7494(GamMan *arg0)
+extern "C" int gamGetCameraPathNum(GamMan *arg0)
 {
     unsigned int no = arg0->m_mapModelNo;
     if (no >= 4) {
@@ -2639,7 +2639,7 @@ extern "C" int func_001C7E40(register GamMan *self, int uid, int quantity)
             }
             return 0;
         } else {
-            item.m_oid = func_001C6FE0(self, 2, 5, -1);
+            item.m_oid = gamMakeOid(self, 2, 5, -1);
             quantity = quantity >= 100 ? 99 : quantity;
             item.m_num = quantity;
             GamItem *dest = itemAt_8AE8(self->m_itemHave.m_begin, slot * sizeof(GamItem));
@@ -2649,7 +2649,7 @@ extern "C" int func_001C7E40(register GamMan *self, int uid, int quantity)
     }
 addItem:
     item.m_num = 1;
-    item.m_oid = func_001C6FE0(self, 2, 5, -1);
+    item.m_oid = gamMakeOid(self, 2, 5, -1);
     GamItem *dest = itemAt_8AE8(self->getItemHavePtr()->m_begin, slot * sizeof(GamItem));
     *dest = item;
     return 0;
@@ -3103,7 +3103,7 @@ extern "C" void func_001C8EB4(GamMan *arg0, int arg1, int arg2)
     unsigned short temp_s3 = arg1 & 0xFFFF;
     func_001DC48C((GamUnqMan *)arg0->m_unq, temp_s3, 0xF, &sp0);
     int temp_s2 = loadModel__9MagSystemii(&D_006E9840, (unsigned short)sp0, -1);
-    int temp_v0 = func_001C6FE0(arg0, 2, 5, -1);
+    int temp_v0 = gamMakeOid(arg0, 2, 5, -1);
     func_001CC250(&D_007812C0, temp_s2, temp_v0, temp_s3, 0, 0);
     func_001CFBE4(&D_007812C0, temp_v0, (float *)arg2);
 }
@@ -3147,7 +3147,7 @@ extern "C" int func_001C8F7C(GamMan *self, unsigned short theUID, int theNum)
         }
         item.m_item.m_uid = theUID;
         item.m_item.m_unq = (int)func_001DBFA0(self->getUnqMan(), theUID);
-        item.m_item.m_oid = func_001C6FE0(self, 2, 5, -1);
+        item.m_item.m_oid = gamMakeOid(self, 2, 5, -1);
         self->m_itemStock.push_back(item);
     } else {
         return 1;
@@ -3281,9 +3281,9 @@ extern "C" int func_001C97C8(GamMan *arg0)
 
 extern "C" int func_001C97F0(GamMan *arg0)
 {
-    if ((func_001C8A28(arg0, 0xAD0, 1) && func_001C6C38(arg0) == 0) ||
-        (func_001C8A28(arg0, 0xAD1, 1) && func_001C6C38(arg0) == 2) ||
-        (func_001C8A28(arg0, 0xAD2, 1) && func_001C6C38(arg0) == 1)) {
+    if ((func_001C8A28(arg0, 0xAD0, 1) && gamGetPlaceNo(arg0) == 0) ||
+        (func_001C8A28(arg0, 0xAD1, 1) && gamGetPlaceNo(arg0) == 2) ||
+        (func_001C8A28(arg0, 0xAD2, 1) && gamGetPlaceNo(arg0) == 1)) {
         if ((*reinterpret_cast<unsigned long long *>(&arg0->m_sysFlg) & 0x80000000004ULL) == 4) {
             return 1;
         }
@@ -3299,7 +3299,7 @@ extern "C" int func_001C97F0(GamMan *arg0)
 extern "C" void func_001C98B8(GamMan *) {
 }
 
-extern "C" int func_001C98C0(GamMan *self, int area)
+extern "C" int gamHasDoorTo(GamMan *self, int area)
 {
     register DOOR_OBJ_HEAD *header PS2_REG("$7") = self->m_doorObjHead;
     DOOR_OBJ *door = self->m_doorObj;
@@ -3321,7 +3321,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBB88);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FBB98);
 
-// The maps at both sides of a door (func_001C9920, 12).
+// The maps at both sides of a door (gamQueryDoor, 12).
 struct DoorMaps {
     int m_front;
     int m_back;
@@ -3334,7 +3334,7 @@ struct DoorInfo16 {
     int m_flg;
     int m_unk1C;
 };
-extern "C" int func_001C9920(GamMan *arg0, int arg1, int arg2, void *arg3, void *arg4)
+extern "C" int gamQueryDoor(GamMan *arg0, int arg1, int arg2, void *arg3, void *arg4)
 {
     int ret = -1;
     DOOR_OBJ *p = arg0->m_doorObj;
@@ -3448,7 +3448,7 @@ static inline int clampLevel(int v)
     return v;
 }
 
-extern "C" int func_001C9C1C(GamMan *self, unsigned int mode, int value)
+extern "C" int gamApplySetting(GamMan *self, unsigned int mode, int value)
 {
     int pair[2];
     switch (mode) {
@@ -3741,7 +3741,7 @@ extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short arg1, const c
         } else {
             kind = 1;
         }
-        oid = func_001C6FE0(self, kind, self->m_unk225F4[4 + idx], -1);
+        oid = gamMakeOid(self, kind, self->m_unk225F4[4 + idx], -1);
     } else if (func_001D046C(self, oid) != 0) {
         return 0;
     }
@@ -3962,7 +3962,7 @@ extern "C" void func_001CB24C(GamMan *arg0, int arg1)
         setPlayer__9MagSystemii(&D_006E9840, -1, 0);
         arg0->m_cameraTarget = arg0->m_pcChrNo;
         arg0->m_camPathSet = -1;
-        func_001C7210(arg0, (unsigned int)arg0->m_cameraMode, (unsigned char)arg0->m_camPath, 0);
+        gamSetCameraMode(arg0, (unsigned int)arg0->m_cameraMode, (unsigned char)arg0->m_camPath, 0);
     }
 }
 
@@ -4661,7 +4661,7 @@ extern "C" void gamStepJump(GamMan *self)
                 func_001D9F10((ACHRstat *)self->m_dog, 1);
             }
             self->m_camPathSet = -1;
-            func_001C7210(self, 1, 0, 0);
+            gamSetCameraMode(self, 1, 0, 0);
             gamControlOff((GamMan *)self, 0x100000);
             if (self->m_unk2221C != 3) {
                 if (self->m_unk2221C == 5) {
@@ -4864,7 +4864,7 @@ extern "C" void gamDropWorld(GamMan *self)
     if (stats->size() != 0) {
         stats->clear();
     }
-    func_001C7210(&D_007812C0, 1, 0, 0);
+    gamSetCameraMode(&D_007812C0, 1, 0, 0);
     self->m_unk22530 = 0;
     reinterpret_cast<MagSystem *>(&D_006E9840)->termWorld();
     func_001CB24C(self, -1);

@@ -21,7 +21,7 @@ struct Vec4_2DC0 {
 } __attribute__((aligned(16)));
 extern char D_002E5884;
 extern char D_002E5888;
-extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
+extern "C" int gamQueryDoor(GamMan *, int, int, void *, void *);
 extern "C" float vecDist__FPCfT0(const float *, const float *);
 static inline void wrapAngle_2DC0(float *theAng)
 {
@@ -357,7 +357,7 @@ extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const floa
         int ids[2];
 
         func_001DB31C(*it, 0x41, &kind);
-        func_001C9920(&D_007812C0, kind, 0xC, ids, 0);
+        gamQueryDoor(&D_007812C0, kind, 0xC, ids, 0);
         if (!((theA == ids[0] && theB == ids[1]) ||
               (theA == ids[1] && theB == ids[0]))) {
             continue;
@@ -378,11 +378,11 @@ extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const floa
         theOut->m_oid = ids[0];
         theOut->m_uid = ids[1];
         theOut->m_obj = *it;
-        if (func_001C9920(&D_007812C0, kind, 2, &D_002E5884, 0)) {
+        if (gamQueryDoor(&D_007812C0, kind, 2, &D_002E5884, 0)) {
             theOut->m_state = 1;
-        } else if (func_001C9920(&D_007812C0, kind, 2, &D_002E5888, 0)) {
+        } else if (gamQueryDoor(&D_007812C0, kind, 2, &D_002E5888, 0)) {
             theOut->m_state = 2;
-        } else if (func_001C9920(&D_007812C0, kind, 2, (void *)&D_002E588C, 0)) {
+        } else if (gamQueryDoor(&D_007812C0, kind, 2, (void *)&D_002E588C, 0)) {
             theOut->m_state = 3;
             theOut->m_ang += 3.141593f;
             while (theOut->m_ang < -3.141593f) {

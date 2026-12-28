@@ -160,7 +160,7 @@ extern "C" void func_0021838C(char *, const char *, int);
 extern "C" int func_001A066C(MnuSub104 *);
 extern "C" int func_001A06E8(MnuSub104 *);
 extern "C" void func_001CB520(GamMan *, float *);
-extern "C" void func_001C7210(GamMan *, unsigned int, unsigned short, int);
+extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 
 // The four parameters of type 8's menu, and of the door camera of type 7.
 struct TskFrameDoor {
@@ -239,7 +239,7 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         float side = wrapPi(ang - 3.14159265358979323846 / 2);
         float back = wrapPi(ang - 3.14159265358979323846);
         ang = side;
-        func_001C7210(&D_007812C0, 1, 0, 0);
+        gamSetCameraMode(&D_007812C0, 1, 0, 0);
         eye.f[0] = pos.f[0] + sinf(yaw) * dist;
         eye.f[2] = pos.f[2] + cosf(yaw) * dist;
         eye.f[1] = pos.f[1] + height;

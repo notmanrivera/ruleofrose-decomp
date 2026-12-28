@@ -491,34 +491,34 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
                 int extra = extraMotion(kind);
                 if (extra > 0) {
                     size = extra * 0x400 + 0x2400;
-                    stat = func_001C6FE0(&D_007812C0, 1, 3, -1);
+                    stat = gamMakeOid(&D_007812C0, 1, 3, -1);
                 } else {
                     switch (kind) {
                     case 0:
-                        stat = func_001C6FE0(&D_007812C0, 1, 0, -1);
+                        stat = gamMakeOid(&D_007812C0, 1, 0, -1);
                         size = 0x2000;
                         break;
                     case 1:
-                        stat = func_001C6FE0(&D_007812C0, 1, 1, -1);
+                        stat = gamMakeOid(&D_007812C0, 1, 1, -1);
                         size = 0x2400;
                         break;
                     case 2:
-                        stat = func_001C6FE0(&D_007812C0, 1, 3, -1);
+                        stat = gamMakeOid(&D_007812C0, 1, 3, -1);
                         break;
                     case 5:
-                        stat = func_001C6FE0(&D_007812C0, 1, 2, -1);
+                        stat = gamMakeOid(&D_007812C0, 1, 2, -1);
                         size = 0x1400;
                         break;
                     case 3:
-                        stat = func_001C6FE0(&D_007812C0, 2, 5, -1);
+                        stat = gamMakeOid(&D_007812C0, 2, 5, -1);
                         size = 0xC00;
                         break;
                     case 4:
-                        stat = func_001C6FE0(&D_007812C0, 2, 4, -1);
+                        stat = gamMakeOid(&D_007812C0, 2, 4, -1);
                         size = 0x800;
                         break;
                     case 6:
-                        stat = func_001C6FE0(&D_007812C0, 2, 9, -1);
+                        stat = gamMakeOid(&D_007812C0, 2, 9, -1);
                         size = 0x1800;
                         break;
                     }

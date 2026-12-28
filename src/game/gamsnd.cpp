@@ -30,7 +30,7 @@ extern "C" {
 int atoi(const char *);
 int abs(int);
 int snprintf(char *, unsigned int, const char *, ...);
-int func_001C6C28(GamMan *);
+int gamGetMapNo(GamMan *);
 void func_001DBA3C(GamMapObj *, unsigned int, float *, int);
 int func_001800D0(SndMan *, int);
 int func_00180108(SndMan *, int);
@@ -530,7 +530,7 @@ extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point,
 
 extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
-    if (scene == -1) scene = func_001C6C28(&D_007812C0);
+    if (scene == -1) scene = gamGetMapNo(&D_007812C0);
     WrdRoom *entry = func_0017EA44(&D_00298EE0, scene);
     if (entry) {
         GamSnd3D item;
@@ -578,7 +578,7 @@ extern "C" void func_001E2704(GamSndMan *self, unsigned int id, int key, int fla
     item.flags = flags | 4;
     item.id = id;
     item.zero = key;
-    item.scene = func_001C6C28(&D_007812C0);
+    item.scene = gamGetMapNo(&D_007812C0);
     item.handle = -1;
     func_001DBA3C((GamMapObj *)D_007812C0.m_mapObj, 2, &item.position.x, 0);
     func_001E4908(self, id, &item.data, 1);
@@ -645,7 +645,7 @@ extern "C" void func_001E2C40(GamSndMan *arg0, int arg1) {
 
 extern "C" void func_001E2DB4(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
-    if (scene == -1) scene = func_001C6C28(&D_007812C0);
+    if (scene == -1) scene = gamGetMapNo(&D_007812C0);
     WrdRoom *entry = func_0017EA44(&D_00298EE0, scene);
     if (entry) {
         GamSnd3D item;
@@ -693,7 +693,7 @@ extern "C" void func_001E3138(GamSndMan *self, unsigned int id, unsigned int key
     item.id = id;
     item.zero = key;
     item.handle = -1;
-    if (kind == 0) item.scene = func_001C6C28(&D_007812C0);
+    if (kind == 0) item.scene = gamGetMapNo(&D_007812C0);
     else item.scene = -1;
     register GamMapObj *world PS2_REG("$4") = soundMap(&D_007812C0);
     func_001DBA3C(world, 2, &item.position.x, 0);
@@ -785,7 +785,7 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
         }
         if (!left || abs(left - oldLeft) >= 33) left = (int)((left + oldLeft) * 0.75f);
         if (!right || abs(right - oldRight) >= 33) right = (int)((right + oldRight) * 0.75f);
-        if (item->scene != func_001C6C28(&D_007812C0)) {
+        if (item->scene != gamGetMapNo(&D_007812C0)) {
             float factor = self->m_unk186C;
             left = (int)((float)left * factor);
             right = (int)((float)right * factor);
@@ -810,7 +810,7 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
         }
         if (!left || abs(left - oldLeft) >= 33) left = (int)((left + oldLeft) * 0.75f);
         if (!right || abs(right - oldRight) >= 33) right = (int)((right + oldRight) * 0.75f);
-        if (item->scene != func_001C6C28(&D_007812C0)) {
+        if (item->scene != gamGetMapNo(&D_007812C0)) {
             float factor = self->m_unk186C;
             left = (int)((float)left * factor);
             right = (int)((float)right * factor);
@@ -840,7 +840,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
     int i;
     if (self->m_unk1870&1) return;
     if ((int)D_007812C0.m_sysFlg2>=0) {
-        int scene=func_001C6C28(&D_007812C0);
+        int scene=gamGetMapNo(&D_007812C0);
         WrdRoom *obj=func_0017EA44(&D_00298EE0,scene);
         if (obj) {
             memset(nearest,0,0x10);
@@ -1822,7 +1822,7 @@ extern "C" void func_001E6570(GamSndMan *arg0, int arg1) {
 extern "C" void rxSndSetMasterVolume(int,int);
 extern "C" void rxSndSeSetMasterVolume(int,int);
 extern "C" void rxSndAdpcmSetMasterVolume(int,int);
-extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
+extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5) {
     GamSndMessage msg;
 
@@ -1855,7 +1855,7 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         arg0->m_seLeft = arg2;
         arg0->m_seRight = arg3;
         int level;
-        func_001C9C1C(&D_007812C0, 5, (int)&level);
+        gamApplySetting(&D_007812C0, 5, (int)&level);
         int percent;
         float rate;
         if (level < 7) {
@@ -1895,7 +1895,7 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         arg0->m_adpcmLeft = arg2;
         arg0->m_adpcmRight = arg3;
         int level;
-        func_001C9C1C(&D_007812C0, 4, (int)&level);
+        gamApplySetting(&D_007812C0, 4, (int)&level);
         int percent;
         float rate;
         if (level < 7) {

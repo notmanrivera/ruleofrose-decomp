@@ -781,22 +781,29 @@ address	name	confidence	their_description
 0x001c5d08	gamEndItemUse	medium	Ends the use of an item: clears the request, takes the control off and starts frame task 0x15 when the use failed [task 37]
 0x001c5e1c	gamPause	high	Starts a pause: control off and, by the kind of menu, gamPauseTasks [task 37]
 0x001c5f70	gamResume	high	Asks for the end of the pause (flag 8) and hides icon 2 [task 37]
-0x001c5ffc	GamMan::pushCameraSnapshot	medium	Inspection camera stack push (+0x22530 depth, 0x30-byte entries, cap 3)
-0x001c621c	GamMan::popCameraSnapshot	medium	Inspection camera stack pop/restore
+0x001c5ffc	gamPushCamera	high	Keeps the camera's mode, path, place and zoom on a stack of three (R33: GamMan::pushCameraSnapshot) [task 37]
+0x001c621c	gamPopCamera	high	Puts back the camera gamPushCamera kept (R33: GamMan::popCameraSnapshot) [task 37]
+0x001c6470	gamPushFog	high	Keeps the present fog in the first free of three places [task 37]
+0x001c651c	gamPopFog	high	Puts back the last fog kept [task 37]
 0x001c65e8	gamControlOn	high	Gives back by bits the control of the player, Brown and the menus, and sets those bits in m_sysFlg [task 37]
 0x001c687c	gamShowHeld	high	Shows again what a character holds and, for Jennifer, the enemies that hold them [task 37]
 0x001c6a04	gamFindGrabbers	medium	Asks EmyManager for the two enemies that hold Jennifer (m_emyOid1, m_emyOid2) [task 37]
 0x001c6a40	gamControlOff	high	Takes away by bits the control of the player, Brown and the menus, and clears those bits in m_sysFlg [task 37]
-0x001c6c28	GamMan::getMapId	high	Read selected map ID (+0x21F7C)
+0x001c6c28	gamGetMapNo	high	Reads m_mapNo (R33: GamMan::getMapId) [task 37]
+0x001c6c38	gamGetPlaceNo	medium	Which of three places (0 to 2, each with its own map paper 0xAD0 to 0xAD2) the present map is in, or -1 [task 37]
 0x001c6c98	gamGetPlayTime	high	m_playTime + m_vcount / 1800: minutes [task 34]
 0x001c6ccc	gamQuery	high	One of GamMan's values by number (flags, clock, play time, chapter, map...) (R33: GamMan::getSetting) [task 34]
-0x001c7210	GamMan::setCameraKind	medium	Script request 1 selects camera kind 0; 4/5 matching kinds
+0x001c6f08	gamSet	high	Sets one of GamMan's values by the number gamQuery reads it with [task 37]
+0x001c6fe0	gamMakeOid	high	Makes a free object id from kind, class, map and the next number counting down [task 37]
+0x001c7210	gamSetCameraMode	high	Sets the scene's camera mode with the present map, path and target (R33: GamMan::setCameraKind) [task 37]
+0x001c7494	gamGetCameraPathNum	high	Camera paths of the present map [task 37]
 0x001c7e40	GamMan::addItem	high	Insert or increment bounded 12-entry ID record (+0x1A6C0)
 0x001c8ca4	GamMan::canAddItem	high	Find compatible stack below 99 or free slot below 12
 0x001c97c8	GamMan::isMenuAllowed	high	Require 64-bit flags at +0x21F48 masked 0x80000000004 == 4
 0x001c97f0	GamMan::canSelectMap	medium	Chapter-dependent map item (0x0AD0/0AD1/0AD2) plus menu gate
-0x001c9920	GamMan::findAreaLink	medium	Find ID in 0x50-byte chapter records, dispatch query
-0x001c9c1c	GamMan::setSetting	medium	Selector-based apply (restore applied value)
+0x001c98c0	gamHasDoorTo	high	Whether some door of the chapter leads to or from a map [task 37]
+0x001c9920	gamQueryDoor	high	Reads or sets a value of the door record of an object, by number (R33: GamMan::findAreaLink) [task 37]
+0x001c9c1c	gamApplySetting	high	Applies an option by number: master, noise, music and effects volume, stereo, vibration (R33: GamMan::setSetting) [task 37]
 0x001cb638	gamEndWorld	high	Leaves the play: control off, maps and objects dropped, world state reset, tasks of three kinds stopped [task 37]
 0x001ccc30	GamMan::removeObject	medium	Remove actor or placed world object and links
 0x001cd044	gamRequestJump	high	Asks for a move to another chapter or area with a place to arrive at; the frame after does it (R33: GamMan::requestTransition) [task 37]
