@@ -748,11 +748,18 @@ static void vif1(const std::vector<uint32_t> &data, const std::vector<Packet> &r
 static const uint32_t *guest(uint32_t addr)
 {
     addr &= ~15u;
+    if (GUEST_MOVED) {
+        // RAM can also lie above 0x80000000: bit 31 alone says scratchpad only
+        // for an address inside it.
+        if (addr >> 28 == 7 || addr - 0x80000000 < 0x4000)
+            return (const uint32_t *)(uintptr_t)(0x70000000 | (addr & 0x3FFF));
+        return addr < 0x1000 ? nullptr : (const uint32_t *)(uintptr_t)guest_whole(addr);
+    }
     if ((addr & 0x80000000) || addr >> 28 == 7)
         return (const uint32_t *)(uintptr_t)(0x70000000 | (addr & 0x3FFF));
     const uint32_t ram = addr & 0x0FFFFFFF, view = addr >> 28;
-    if ((view == 0 || view == 2 || view == 3) && ram < GUEST_END)
-        return ram >= GUEST_BASE ? (const uint32_t *)(uintptr_t)ram : nullptr;
+    if ((view == 0 || view == 2 || view == 3) && ram < PS2_RAM_END)
+        return ram >= PS2_RAM ? (const uint32_t *)(uintptr_t)ram : nullptr;
     return (const uint32_t *)(uintptr_t)addr;
 }
 

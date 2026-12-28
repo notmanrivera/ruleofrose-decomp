@@ -97,7 +97,6 @@ void last_stubs(char *out, size_t size);  // the last few stubs hit, for crash r
 constexpr uint32_t PS2_RAM = 0x00100000;        // the ELF's first segment (crt0)
 constexpr uint32_t PS2_RAM_END = 0x06000000;    // 32 MB of EE RAM, and 64 more for --improve models (ror_memory_more)
 constexpr uint32_t PS2_RAM_SIZE = PS2_RAM_END - PS2_RAM;
-constexpr uint32_t GUEST_BASE = PS2_RAM, GUEST_END = PS2_RAM_END;   // gif.cpp's
 #ifdef ROR_GUEST_MOVED
 constexpr bool GUEST_MOVED = true;
 extern "C" uint8_t ror_guest_ram[];
