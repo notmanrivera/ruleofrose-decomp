@@ -109,23 +109,23 @@ extern float D_002F1ED0;
 extern "C" int emyManGetSound(EmyManager *, int, int);
 extern "C" unsigned long long *bloodStay1DrawSpot(EffBloodStay1 *, void *);
 
-int emyPlaySound(unsigned int arg0, int arg1)
+int emyPlaySound(unsigned int oid, int sndKind)
 {
     float pos[4];
-    int id;
+    int sndId;
 
-    gamGetBodyPos(arg0, pos);
-    id = emyManGetSound(&g_emyManager, arg0, arg1);
-    return gamSndPlaySeAt(g_gamMan.getGamSnd(), id, 0, (EffVec4 *)pos, 0);
+    gamGetBodyPos(oid, pos);
+    sndId = emyManGetSound(&g_emyManager, oid, sndKind);
+    return gamSndPlaySeAt(g_gamMan.getGamSnd(), sndId, 0, (EffVec4 *)pos, 0);
 }
 
 extern "C" void __4Eff0(Eff0 *self)
 {
-    register void *vt PS2_REG("$2") = _vt$4Eff0;
-    float z = D_002F1ED0;
+    register void *vtbl PS2_REG("$2") = _vt$4Eff0;
+    float initZDepth = D_002F1ED0;
     self->m_timer = -1;
-    self->m_vtbl = vt;
-    self->m_zDepth = z;
+    self->m_vtbl = vtbl;
+    self->m_zDepth = initZDepth;
     self->m_kind = 0;
     self->m_flags = 0;
     self->m_delay = 0;
@@ -140,13 +140,13 @@ Eff0::~Eff0()
     term__4Eff0(this);
 }
 
-extern "C" int init__4Eff0P7Eff0Arg(Eff0 *self, Eff0Arg *arg1)
+extern "C" int init__4Eff0P7Eff0Arg(Eff0 *self, Eff0Arg *initArg)
 {
     EffResource *parent;
 
-    self->m_kind = arg1->m_kind;
-    self->m_delay = arg1->m_delay;
-    parent = static_cast<EffResource *>(arg1->m_parent);
+    self->m_kind = initArg->m_kind;
+    self->m_delay = initArg->m_delay;
+    parent = static_cast<EffResource *>(initArg->m_parent);
     if (parent != 0) {
         self->m_parent = parent;
         parent->m_refCount = parent->m_refCount + 1;
@@ -167,23 +167,23 @@ extern "C" void term__4Eff0(Eff0 *self)
     }
 }
 
-extern "C" void Eff0__vfunc_10(Eff0 *self, int arg1)
+extern "C" void Eff0__vfunc_10(Eff0 *self, int active)
 {
     unsigned short flags = self->m_flags;
 
-    self->m_flags = arg1 != 0 ? (flags & 0xFFFB) : (flags | 4);
+    self->m_flags = active != 0 ? (flags & 0xFFFB) : (flags | 4);
     self->m_flags |= 8;
 }
 
 extern "C" int exec__4Eff0(Eff0 *self)
 {
-    int temp_v0;
-    int temp_v1;
-    int var_v0;
+    int delay;
+    int remDelay;
+    int alive;
 
-    temp_v0 = self->m_delay;
-    temp_v1 = temp_v0 - 1;
-    if ((temp_v0 < 0) || (self->m_delay = temp_v1, var_v0 = 1, (temp_v1 < 0))) {
+    delay = self->m_delay;
+    remDelay = delay - 1;
+    if ((delay < 0) || (self->m_delay = remDelay, alive = 1, (remDelay < 0))) {
         if (self->m_flags & 8) {
             ((Eff0VCall *)self)->liveActivateExec();
         }
@@ -193,9 +193,9 @@ extern "C" int exec__4Eff0(Eff0 *self)
                 self->m_flags |= 2;
             }
         }
-        var_v0 = ((Eff0VCall *)self)->liveExec();
+        alive = ((Eff0VCall *)self)->liveExec();
     }
-    return var_v0;
+    return alive;
 }
 
 extern "C" void render__4Eff0PQ24Eff011RENDERPARAM(Eff0 *self, EffRenderParam *param)
@@ -215,15 +215,15 @@ extern "C" void renderPreMain__4Eff0PQ24Eff011RENDERPARAM(Eff0 *self, EffRenderP
     I3dRenderNode *pkt = tbl[self->m_kind];
     func_00223228(param->m_curStage, pkt);
     unsigned long long *ctx = func_00223298(param->m_curStage, 0.0f);
-    unsigned long long *res = ((Eff0VCall *)self)->renderMain(param, pkt, ctx);
-    func_002232F0(param->m_curStage, res);
+    unsigned long long *endPacket = ((Eff0VCall *)self)->renderMain(param, pkt, ctx);
+    func_002232F0(param->m_curStage, endPacket);
 }
 
-extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *self, I3dRenderStage *arg1)
+extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *self, I3dRenderStage *stage)
 {
   int arr[8];
-  Arg223558 q;
-  I3dRenderNode *ret = 0;
+  Arg223558 buildReq;
+  I3dRenderNode *node = 0;
   EffResource *sub = (EffResource *)self->m_parent;
   if (sub->m_texCount != 0)
   {
@@ -239,35 +239,35 @@ extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *
       }
       while (i < ((EffResource *)self->m_parent)->m_texCount);
     }
-    q.unk00 = 1.0f;
-    q.unk04 = arr;
-    q.unk08 = ((EffResource *)self->m_parent)->m_texCount;
-    q.unk0C = 0;
-    q.unk10 = 0;
-    q.unk14 = 0;
-    ret = func_00223558(arg1, &q);
+    buildReq.unk00 = 1.0f;
+    buildReq.unk04 = arr;
+    buildReq.unk08 = ((EffResource *)self->m_parent)->m_texCount;
+    buildReq.unk0C = 0;
+    buildReq.unk10 = 0;
+    buildReq.unk14 = 0;
+    node = func_00223558(stage, &buildReq);
   }
-  return ret;
+  return node;
 }
 
 extern "C" int rand(void);
 extern "C" void effInitRandom()
 {
     unsigned char buf[256];
-    unsigned char *p = &buf[255];
+    unsigned char *dst = &buf[255];
     int i = 255;
     do {
-        *p = i;
+        *dst = i;
         i--;
-        p--;
+        dst--;
     } while (i >= 0);
     i = 256;
     int pos = rand() % 256;
     do {
         int step = i / 4;
-        int r = rand();
+        int randVal = rand();
         unsigned char *tbl = s_effRandTable;
-        pos = (pos + step + r % (i - step * 2)) % i;
+        pos = (pos + step + randVal % (i - step * 2)) % i;
         unsigned char *src = &buf[pos];
         *((256 - i) + tbl) = *src;
         int tail = i - pos;
@@ -280,14 +280,14 @@ extern "C" void effInitRandom()
 
 int effRand()
 {
-    int *p = &g_effRandIndex;
-    int old = *p;
+    int *idxPtr = &g_effRandIndex;
+    int old = *idxPtr;
     int idx = old + 1;
-    int t = (idx < 0) ? (old + 0x100) : idx;
-    int d = idx - ((t >> 8) << 8);
+    int wrapped = (idx < 0) ? (old + 0x100) : idx;
+    int nextIdx = idx - ((wrapped >> 8) << 8);
 
-    *p = d;
-    return s_effRandTable[d];
+    *idxPtr = nextIdx;
+    return s_effRandTable[nextIdx];
 }
 
 extern "C" void effClearRenderNodes()
@@ -296,7 +296,7 @@ extern "C" void effClearRenderNodes()
 }
 
 
-extern "C" void effApplyFog(EffVec3 *arg0, float dist)
+extern "C" void effApplyFog(EffVec3 *color, float dist)
 {
     MagFogParam *fog = &g_effScene->m_fogBlock.m_cur;
     float near = fog->m_near;
@@ -305,15 +305,15 @@ extern "C" void effApplyFog(EffVec3 *arg0, float dist)
     }
     float far = fog->m_far;
     if (dist >= far) {
-        arg0->x *= fog->m_color[0];
-        arg0->y *= fog->m_color[1];
-        arg0->z *= fog->m_color[2];
+        color->x *= fog->m_color[0];
+        color->y *= fog->m_color[1];
+        color->z *= fog->m_color[2];
     } else {
-        float p = powf((dist - near) / (far - near), 2.0f);
-        float t = fog->m_min + (fog->m_max - fog->m_min) * p;
-        arg0->x *= (fog->m_color[0] - 1.0f) * t + 1.0f;
-        arg0->y *= (fog->m_color[1] - 1.0f) * t + 1.0f;
-        arg0->z *= (fog->m_color[2] - 1.0f) * t + 1.0f;
+        float normDist = powf((dist - near) / (far - near), 2.0f);
+        float fogFactor = fog->m_min + (fog->m_max - fog->m_min) * normDist;
+        color->x *= (fog->m_color[0] - 1.0f) * fogFactor + 1.0f;
+        color->y *= (fog->m_color[1] - 1.0f) * fogFactor + 1.0f;
+        color->z *= (fog->m_color[2] - 1.0f) * fogFactor + 1.0f;
     }
 }
 
@@ -335,12 +335,12 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F1EC0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F1ED0);
 
-void effApplyAmbient(float *arg0)
+void effApplyAmbient(float *color)
 {
     DogLightAmbient *amb = ((DogLightPool *)g_effScene->m_light_pool)->getAmbient(0);
-    arg0[0] *= amb->m_color[0];
-    arg0[1] *= amb->m_color[1];
-    arg0[2] *= amb->m_color[2];
+    color[0] *= amb->m_color[0];
+    color[1] *= amb->m_color[1];
+    color[2] *= amb->m_color[2];
 }
 
 EffBg1::EffBg1()
@@ -369,18 +369,18 @@ struct EffBg1Arg : public Eff0Arg {
 extern BedMemory g_bedMemory;
 extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
 {
-    register int result PS2_REG("$2") = init__4Eff0P7Eff0Arg(obj, param);
-    if (result != 0) {
+    register int initOk PS2_REG("$2") = init__4Eff0P7Eff0Arg(obj, param);
+    if (initOk != 0) {
         DogModel *scene = &g_effScene->m_map[0].m_model0;
-        result = 0;
+        initOk = 0;
         if (scene != 0) {
             char *data = (char *)scene->m_i3r_root;
             obj->m_buf24 = data;
             if (data != 0) {
                 BedPfh pack;
                 pack.setTop(*(void **)(((EffResource *)param->m_parent)->m_pad00 + 0x28));
-                EffResource *res = (EffResource *)param->m_parent;
-                int index = res->m_binCount + res->m_modelCount + res->m_texCount;
+                EffResource *effRes = (EffResource *)param->m_parent;
+                int index = effRes->m_binCount + effRes->m_modelCount + effRes->m_texCount;
                 if (strcasecmp(pack.getName(index), "eff") == 0) {
                     int size = pack.getFileSize(index);
                     obj->m_data = (EffGenericData *)g_bedMemory.alloc(size, -1);
@@ -418,11 +418,11 @@ extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
                     return 1;
                 }
                 obj->m_uvList = 0;
-                result = 1;
+                initOk = 1;
             }
         }
     }
-    return result;
+    return initOk;
 }
 
 extern "C" int liveExec__6EffBg1(EffGeneric1 *self)
@@ -432,47 +432,47 @@ extern "C" int liveExec__6EffBg1(EffGeneric1 *self)
     if (self->m_curFrame > self->m_maxFrame) {
         self->m_curFrame = self->m_curFrame - self->m_maxFrame - 1;
     }
-    char *p = reinterpret_cast<char *>(self->m_data + 1);
+    char *chunkPtr = reinterpret_cast<char *>(self->m_data + 1);
     for (int i = 0; i < self->m_data->m_chunkCount; i++) {
-        EffGenericChunk *c = (EffGenericChunk *)p;
-        if (c->m_type == 4) {
-            c->m_u += c->m_du / 60.0f;
-            c->m_v += c->m_dv / 60.0f;
-            c->m_u = modff(c->m_u, &ipart);
-            c->m_v = modff(c->m_v, &ipart);
+        EffGenericChunk *chunkHdr = (EffGenericChunk *)chunkPtr;
+        if (chunkHdr->m_type == 4) {
+            chunkHdr->m_u += chunkHdr->m_du / 60.0f;
+            chunkHdr->m_v += chunkHdr->m_dv / 60.0f;
+            chunkHdr->m_u = modff(chunkHdr->m_u, &ipart);
+            chunkHdr->m_v = modff(chunkHdr->m_v, &ipart);
         }
-        p += c->m_size;
+        chunkPtr += chunkHdr->m_size;
     }
     return 1;
 }
 
-extern "C" void renderPreMain__6EffBg1PQ24Eff011RENDERPARAM(EffGeneric1 *arg0, EffRenderParam *)
+extern "C" void renderPreMain__6EffBg1PQ24Eff011RENDERPARAM(EffGeneric1 *self, EffRenderParam *)
 {
-    int var_s2;
-    unsigned short temp_v1;
+    int chunkIdx;
+    unsigned short chunkType;
     EffGenericData *data;
     char *chunk;
 
-    var_s2 = 0;
-    data = arg0->m_data;
+    chunkIdx = 0;
+    data = self->m_data;
     chunk = reinterpret_cast<char *>(data + 1);
     if (data->m_chunkCount != 0) {
         do {
-            temp_v1 = reinterpret_cast<EffGenericChunk *>(chunk)->m_type;
-            switch (temp_v1) {                      
+            chunkType = reinterpret_cast<EffGenericChunk *>(chunk)->m_type;
+            switch (chunkType) {                      
             case 4:
-                effGenericApplyUvScroll(arg0, reinterpret_cast<EffGenericChunk *>(chunk));
+                effGenericApplyUvScroll(self, reinterpret_cast<EffGenericChunk *>(chunk));
                 break;
             case 5:
-                effGenericApplyUvTrack(arg0, reinterpret_cast<EffUvTrack *>(chunk));
+                effGenericApplyUvTrack(self, reinterpret_cast<EffUvTrack *>(chunk));
                 break;
             case 6:
-                effGenericApplyTexTrack(arg0, reinterpret_cast<EffBg1TexTrack *>(chunk));
+                effGenericApplyTexTrack(self, reinterpret_cast<EffBg1TexTrack *>(chunk));
                 break;
             }
-            var_s2 += 1;
+            chunkIdx += 1;
             chunk += reinterpret_cast<EffGenericChunk *>(chunk)->m_size;
-        } while (var_s2 < (int) arg0->m_data->m_chunkCount);
+        } while (chunkIdx < (int) self->m_data->m_chunkCount);
     }
 }
 
@@ -482,24 +482,24 @@ extern "C" void effGenericApplyTexTrack(EffGeneric1 *self, EffBg1TexTrack *track
     if (mat != 0) {
         unsigned short num = track->m_numKeys;
         int i = num - 1;
-        EffBg1TexKey *k = (EffBg1TexKey *)track + num;
+        EffBg1TexKey *key = (EffBg1TexKey *)track + num;
         if (i >= 0) {
             for (;;) {
-                if (self->m_curFrame >= k->m_frame) {
+                if (self->m_curFrame >= key->m_frame) {
                     break;
                 }
                 i--;
                 if (i < 0) {
                     return;
                 }
-                k--;
+                key--;
             }
             if (i >= 0) {
-                int n = func_0022AAB8(mat);
-                for (i = 0; i < n; i++) {
+                int matCount = func_0022AAB8(mat);
+                for (i = 0; i < matCount; i++) {
                     EffBg1MatItem *item = *(EffBg1MatItem **)func_0022AAD0(mat, i);
-                    if (item->m_name != 0 && strcasecmp(item->m_name, k->m_name) != 0) {
-                        sceneReplaceTex(g_effScene, item->m_name, k->m_name);
+                    if (item->m_name != 0 && strcasecmp(item->m_name, key->m_name) != 0) {
+                        sceneReplaceTex(g_effScene, item->m_name, key->m_name);
                     }
                 }
             }
@@ -529,11 +529,11 @@ extern "C" int init__14EffBloodSpray1P7Eff0Arg(EffBloodSpray1 *obj, EffBloodSpra
     float matrix[4][4];
     EffVec4A8 direction;
     EffVec4A8 temp;
-    int result = init__4Eff0P7Eff0Arg(obj, param);
-    if (result != 0) {
+    int initOk = init__4Eff0P7Eff0Arg(obj, param);
+    if (initOk != 0) {
         obj->m_timer24 = 0;
         float spread = param->m_scale * 4.5f;
-        float speed = param->m_scale;
+        float emitSpeed = param->m_scale;
         float size = spread * 0.5f;
         float life = spread * 3.0f;
         angles = s_effBloodSprayAngles;
@@ -558,9 +558,9 @@ extern "C" int init__14EffBloodSpray1P7Eff0Arg(EffBloodSpray1 *obj, EffBloodSpra
             func_002373A8(&direction, matrix, &direction);
             particle->m_alpha = 0x7F00;
             particle->m_fade = 0;
-            particle->m_fadeAcc = (int)(speed * 192.0f) + 0x300;
+            particle->m_fadeAcc = (int)(emitSpeed * 192.0f) + 0x300;
             register float decay PS2_REG("$f1") = 0.8f;
-            speed *= 1.25f;
+            emitSpeed *= 1.25f;
             *(EffVec4A8 *)&particle->m_pos = *(EffVec4A8 *)&obj->m_origin;
             *(EffVec4A8 *)&particle->m_vel = direction;
             particle->m_speed = life;
@@ -577,42 +577,42 @@ extern "C" int init__14EffBloodSpray1P7Eff0Arg(EffBloodSpray1 *obj, EffBloodSpra
             index = (index + 1) % 9;
             particle++;
         } while (count >= 0);
-        result = 1;
+        initOk = 1;
     }
-    return result;
+    return initOk;
 }
 
-extern "C" int liveExec__14EffBloodSpray1(EffBloodSpray1 *arg0)
+extern "C" int liveExec__14EffBloodSpray1(EffBloodSpray1 *self)
 {
     int i;
-    EffBloodSpray1Particle *p;
+    EffBloodSpray1Particle *particle;
 
-    arg0->m_timer24++;
-    if (arg0->m_timer24 >= 9) {
-        p = arg0->m_particles;
-        for (i = 0; i < 9; i++, p++) {
-            if (p->m_alpha >= 0x100) {
-                if (p->m_alpha < p->m_fade) {
-                    p->m_alpha = 0;
+    self->m_timer24++;
+    if (self->m_timer24 >= 9) {
+        particle = self->m_particles;
+        for (i = 0; i < 9; i++, particle++) {
+            if (particle->m_alpha >= 0x100) {
+                if (particle->m_alpha < particle->m_fade) {
+                    particle->m_alpha = 0;
                 } else {
-                    p->m_alpha = (unsigned short)p->m_alpha - (unsigned short)p->m_fade;
-                    p->m_fade = (unsigned short)p->m_fade + p->m_fadeAcc;
+                    particle->m_alpha = (unsigned short)particle->m_alpha - (unsigned short)particle->m_fade;
+                    particle->m_fade = (unsigned short)particle->m_fade + particle->m_fadeAcc;
                 }
             }
         }
     }
-    p = arg0->m_particles;
-    for (i = 0; i < 9; i++, p++) {
-        if (p->m_alpha >= 0x100) {
-            p->m_pos.x += p->m_vel.x * p->m_speed;
-            p->m_pos.y += p->m_vel.y * p->m_speed;
-            p->m_pos.z += p->m_vel.z * p->m_speed;
-            p->m_vel.y += p->m_grav;
-            p->m_speed *= 0.975f;
-            p->m_rot += p->m_drot;
+    particle = self->m_particles;
+    for (i = 0; i < 9; i++, particle++) {
+        if (particle->m_alpha >= 0x100) {
+            particle->m_pos.x += particle->m_vel.x * particle->m_speed;
+            particle->m_pos.y += particle->m_vel.y * particle->m_speed;
+            particle->m_pos.z += particle->m_vel.z * particle->m_speed;
+            particle->m_vel.y += particle->m_grav;
+            particle->m_speed *= 0.975f;
+            particle->m_rot += particle->m_drot;
         }
     }
-    if (arg0->m_particles[0].m_alpha < 0x100) {
+    if (self->m_particles[0].m_alpha < 0x100) {
         return 0;
     }
     return 1;
@@ -625,11 +625,11 @@ extern EffVec4A8 s_bloodSprayTexUv;
 extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodSpray1 *obj, EffRenderParam *render, I3dRenderNode *state, unsigned long long *packet)
 {
     Spray08Entry entries[9];
-    Spray08Entry tmp;
+    Spray08Entry entryTmp;
     EffMat4 matrix;
     EffVec4A8 scale;
     EffVec4A8 color;
-    EffVec4A8 uv;
+    EffVec4A8 texUv;
     DogEntityEx *camera = &g_effScene->m_camera;
     EffBloodSpray1Particle *part = obj->m_particles;
     int count = 0;
@@ -657,9 +657,9 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
             }
         }
         if (best != i) {
-            tmp = *out;
+            entryTmp = *out;
             *out = entries[best];
-            entries[best] = tmp;
+            entries[best] = entryTmp;
         }
     }
     camera->transform();
@@ -668,8 +668,8 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
     color = s_bloodSprayBaseColor;
     packet = func_0021B550(func_0021B5A0(packet, render->m_curStage), 0x42, 0x44);
     I3dRenderStage *tex = render->m_curStage;
-    uv = s_bloodSprayTexUv;
-    packet = func_0021E488(func_0021E5A0(packet, tex, 1), &uv.x);
+    texUv = s_bloodSprayTexUv;
+    packet = func_0021E488(func_0021E5A0(packet, tex, 1), &texUv.x);
     effApplyAmbient(&color.x);
     effApplyFog((EffVec3 *)&color, obj->m_zDepth);
     out = entries;
@@ -690,39 +690,39 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
     return func_0021E688(packet);
 }
 
-extern "C" void updateZDepth__14EffBloodSpray1(EffBloodSpray1 *arg0)
+extern "C" void updateZDepth__14EffBloodSpray1(EffBloodSpray1 *self)
 {
-    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &arg0->m_origin);
+    self->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &self->m_origin);
 }
 
-extern "C" void *__14EffBloodSpray2(EffBloodSpray2 *arg0)
+extern "C" void *__14EffBloodSpray2(EffBloodSpray2 *self)
 {
-    __4Eff0(arg0);
-    arg0->m_frame = 0;
-    arg0->m_vtbl = &_vt$14EffBloodSpray2;
-    arg0->m_scale = 1.0f;
-    arg0->m_duration = 0;
-    arg0->m_emitCount = 0;
-    arg0->m_pos = 0;
-    arg0->m_dir = 0;
-    return memset(arg0->m_particles, 0, sizeof(arg0->m_particles));
+    __4Eff0(self);
+    self->m_frame = 0;
+    self->m_vtbl = &_vt$14EffBloodSpray2;
+    self->m_scale = 1.0f;
+    self->m_duration = 0;
+    self->m_emitCount = 0;
+    self->m_pos = 0;
+    self->m_dir = 0;
+    return memset(self->m_particles, 0, sizeof(self->m_particles));
 }
 
-extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpray2Arg *arg1)
+extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *self, EffBloodSpray2Arg *initArg)
 {
-    int var_v0;
+    int initOk;
 
-    var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
-    if (var_v0 != 0) {
-        arg0->m_pos = arg1->m_pos;
-        arg0->m_dir = arg1->m_dir;
-        arg0->m_scale = (float) arg1->m_scale;
-        arg0->m_duration = (int) arg1->m_duration;
-        arg0->m_emitCount = effRand();
-        bloodSpray2Emit(arg0);
-        var_v0 = 1;
+    initOk = init__4Eff0P7Eff0Arg(self, initArg);
+    if (initOk != 0) {
+        self->m_pos = initArg->m_pos;
+        self->m_dir = initArg->m_dir;
+        self->m_scale = (float) initArg->m_scale;
+        self->m_duration = (int) initArg->m_duration;
+        self->m_emitCount = effRand();
+        bloodSpray2Emit(self);
+        initOk = 1;
     }
-    return var_v0;
+    return initOk;
 }
 
 struct Spray2Angles { float a[9][2]; };
@@ -736,12 +736,12 @@ extern "C" void bloodSpray2Emit(EffBloodSpray2 *obj)
     EffVec4A8 dir;
     float *ang = angles.a[obj->m_emitCount % 9];
     float *srcDir = obj->m_dir;
-    EffVec4A8 tmp;
-    tmp.x = srcDir[0];
-    tmp.y = srcDir[1];
-    tmp.z = srcDir[2];
-    tmp.w = 0.0f;
-    dir = tmp;
+    EffVec4A8 dirVec;
+    dirVec.x = srcDir[0];
+    dirVec.y = srcDir[1];
+    dirVec.z = srcDir[2];
+    dirVec.w = 0.0f;
+    dir = dirVec;
     func_002375D8((float *)&dir, &dir.x);
     if (effVecLength3(&dir.x) <= 0.9f) {
         dir.x = 0.0f;
@@ -751,74 +751,74 @@ extern "C" void bloodSpray2Emit(EffBloodSpray2 *obj)
     }
     float rot = obj->m_scale * 25.0f;
     float drot = rot * 0.05f;
-    float speed = rot * 0.5f;
+    float emitSpeed = rot * 0.5f;
     float base = obj->m_scale;
     for (int i = 0; i < step; i++) {
-        speed *= 0.95f;
+        emitSpeed *= 0.95f;
         drot *= 1.02f;
         base *= 0.95f;
     }
     int count = obj->m_emitCount;
-    EffBloodSpray2Particle *p = &obj->m_particles[count % 16];
-    p->m_alpha = 0x7F00;
-    p->m_texHalf = ((count >> 1) ^ 1) & 1;
-    p->m_age = 0;
-    p->m_fade = 0;
-    p->m_fadeAcc = (int)((float)(step * 256) / base) + 0x500;
-    p->m_pos.x = obj->m_pos[0];
-    p->m_pos.y = obj->m_pos[1];
-    p->m_pos.z = obj->m_pos[2];
-    p->m_posW = 1.0f;
+    EffBloodSpray2Particle *particle = &obj->m_particles[count % 16];
+    particle->m_alpha = 0x7F00;
+    particle->m_texHalf = ((count >> 1) ^ 1) & 1;
+    particle->m_age = 0;
+    particle->m_fade = 0;
+    particle->m_fadeAcc = (int)((float)(step * 256) / base) + 0x500;
+    particle->m_pos.x = obj->m_pos[0];
+    particle->m_pos.y = obj->m_pos[1];
+    particle->m_pos.z = obj->m_pos[2];
+    particle->m_posW = 1.0f;
     func_00237340(matrix);
     func_00237818(matrix, matrix, ang[0]);
     func_00237848(matrix, matrix, ang[1]);
-    func_002373A8(&p->m_vel, matrix, &dir);
-    p->m_speed = speed;
-    p->m_grav = (fabsf(p->m_vel.y * 0.1f) + 0.75f) * (obj->m_scale * 0.015f + 0.04f);
-    p->m_rot = rot;
-    p->m_drot = drot;
+    func_002373A8(&particle->m_vel, matrix, &dir);
+    particle->m_speed = emitSpeed;
+    particle->m_grav = (fabsf(particle->m_vel.y * 0.1f) + 0.75f) * (obj->m_scale * 0.015f + 0.04f);
+    particle->m_rot = rot;
+    particle->m_drot = drot;
     obj->m_emitCount++;
 }
 
-extern "C" int liveExec__14EffBloodSpray2(EffBloodSpray2 *arg0)
+extern "C" int liveExec__14EffBloodSpray2(EffBloodSpray2 *self)
 {
     int i;
-    EffBloodSpray2Particle *p = arg0->m_particles;
-    for (i = 0; i < 17; i++, p++) {
-        if (p->m_alpha >= 0x100) {
-            p->m_age++;
-            if (p->m_age >= 17) {
-                if (p->m_alpha < p->m_fade) {
-                    p->m_alpha = 0;
+    EffBloodSpray2Particle *particle = self->m_particles;
+    for (i = 0; i < 17; i++, particle++) {
+        if (particle->m_alpha >= 0x100) {
+            particle->m_age++;
+            if (particle->m_age >= 17) {
+                if (particle->m_alpha < particle->m_fade) {
+                    particle->m_alpha = 0;
                     continue;
                 }
-                p->m_alpha = (unsigned short)p->m_alpha - (unsigned short)p->m_fade;
-                p->m_fade = (unsigned short)p->m_fade + p->m_fadeAcc;
+                particle->m_alpha = (unsigned short)particle->m_alpha - (unsigned short)particle->m_fade;
+                particle->m_fade = (unsigned short)particle->m_fade + particle->m_fadeAcc;
             }
-            p->m_pos.x += p->m_vel.x * p->m_speed;
-            p->m_pos.y += p->m_vel.y * p->m_speed;
-            p->m_pos.z += p->m_vel.z * p->m_speed;
-            p->m_vel.y += p->m_grav;
-            p->m_speed *= 0.95f;
-            p->m_rot += p->m_drot;
+            particle->m_pos.x += particle->m_vel.x * particle->m_speed;
+            particle->m_pos.y += particle->m_vel.y * particle->m_speed;
+            particle->m_pos.z += particle->m_vel.z * particle->m_speed;
+            particle->m_vel.y += particle->m_grav;
+            particle->m_speed *= 0.95f;
+            particle->m_rot += particle->m_drot;
         }
     }
-    int st = arg0->m_nextStep;
-    arg0->m_step = st;
-    switch (st) {
+    int step = self->m_nextStep;
+    self->m_step = step;
+    switch (step) {
     case 0: {
-        unsigned int t = arg0->m_frame + 1;
-        arg0->m_frame = t;
-        if (t >= arg0->m_duration || (arg0->m_flags & 2)) {
-            arg0->m_nextStep = 10;
-        } else if ((t & 1) == 0) {
-            bloodSpray2Emit(arg0);
+        unsigned int frame = self->m_frame + 1;
+        self->m_frame = frame;
+        if (frame >= self->m_duration || (self->m_flags & 2)) {
+            self->m_nextStep = 10;
+        } else if ((frame & 1) == 0) {
+            bloodSpray2Emit(self);
         }
         return 1;
     }
     case 10:
         for (i = 0; i < 17; i++) {
-            if (arg0->m_particles[i].m_alpha >= 0x100) {
+            if (self->m_particles[i].m_alpha >= 0x100) {
                 break;
             }
         }
@@ -833,11 +833,11 @@ extern "C" int liveExec__14EffBloodSpray2(EffBloodSpray2 *arg0)
 extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodSpray2 *obj, EffRenderParam *render, I3dRenderNode *state, unsigned long long *packet)
 {
     Spray08Entry entries[17];
-    Spray08Entry tmp;
+    Spray08Entry entryTmp;
     EffMat4 matrix;
     EffVec4A8 scale;
     EffVec4A8 color;
-    EffVec4A8 uv;
+    EffVec4A8 texUv;
     DogEntityEx *camera = &g_effScene->m_camera;
     EffBloodSpray2Particle *part = obj->m_particles;
     int count = 0;
@@ -864,9 +864,9 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAM
             }
         }
         if (best != i) {
-            tmp = *out;
+            entryTmp = *out;
             *out = entries[best];
-            entries[best] = tmp;
+            entries[best] = entryTmp;
         }
     }
     camera->transform();
@@ -875,8 +875,8 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAM
     color = s_bloodSprayBaseColor;
     packet = func_0021B550(func_0021B5A0(packet, render->m_curStage), 0x42, 0x44);
     I3dRenderStage *tex = render->m_curStage;
-    uv = s_bloodSprayTexUv;
-    packet = func_0021E488(func_0021E5A0(packet, tex, 1), &uv.x);
+    texUv = s_bloodSprayTexUv;
+    packet = func_0021E488(func_0021E5A0(packet, tex, 1), &texUv.x);
     effApplyAmbient(&color.x);
     effApplyFog((EffVec3 *)&color, obj->m_zDepth);
     out = entries;
@@ -897,93 +897,93 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAM
     return func_0021E688(packet);
 }
 
-extern "C" void updateZDepth__14EffBloodSpray2(EffBloodSpray2 *arg0)
+extern "C" void updateZDepth__14EffBloodSpray2(EffBloodSpray2 *self)
 {
     EffVec4A8 pos;
-    EffVec4A8 tmp;
-    register float *p PS2_REG("$2") = arg0->m_pos;
+    EffVec4A8 initPos;
+    register float *srcPos PS2_REG("$2") = self->m_pos;
 
-    tmp.x = p[0];
-    tmp.y = p[1];
-    tmp.z = p[2];
-    tmp.w = 1.0f;
-    pos = tmp;
-    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &pos);
+    initPos.x = srcPos[0];
+    initPos.y = srcPos[1];
+    initPos.z = srcPos[2];
+    initPos.w = 1.0f;
+    pos = initPos;
+    self->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &pos);
 }
 
-extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1Arg *arg1)
+extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *self, EffBloodStay1Arg *initArg)
 {
     struct { Stay02Vec copy; Stay02Vec temp; } stack;
-    float temp_f4;
-    float temp_f5;
-    int temp_v0;
-    int var_s4;
-    int var_v0;
+    float origY;
+    float origX;
+    int spotCount;
+    int spotIdx;
+    int initOk;
 
-    var_v0 = init__4Eff0P7Eff0Arg(arg0, arg1);
-    if (var_v0 != 0) {
-        unsigned short flags = arg0->m_flags;
+    initOk = init__4Eff0P7Eff0Arg(self, initArg);
+    if (initOk != 0) {
+        unsigned short flags = self->m_flags;
         stack.temp.w = 0;
-        var_s4 = 0;
-        arg0->m_flags = (unsigned short)(flags | 0x10);
-        float x = arg1->m_normal.x;
-        float y = arg1->m_normal.y;
-        float z = arg1->m_normal.z;
+        spotIdx = 0;
+        self->m_flags = (unsigned short)(flags | 0x10);
+        float x = initArg->m_normal.x;
+        float y = initArg->m_normal.y;
+        float z = initArg->m_normal.z;
         stack.temp.x=x; stack.temp.y=y; stack.temp.z=z;
-        long long lo=*(long long *)&stack.temp;
-        long long hi=*((long long *)&stack.temp+1);
-        *(long long *)&stack.copy=lo;
-        *((long long *)&stack.copy+1)=hi;
-        effMatFromDir((Mat4_fda0 *)arg0->m_matrix, (const EffVec4A8 *)&stack.copy);
-        temp_f5 = arg1->m_origin.x;
-        arg0->m_origin.x = temp_f5;
-        temp_f4 = arg1->m_origin.y;
-        arg0->m_origin.y = temp_f4;
-        register float dx PS2_REG("$f2") = arg0->m_matrix[2][0] * 0.5f;
-        register float dy PS2_REG("$f3") = arg0->m_matrix[2][1] * 0.5f;
-        register float dz PS2_REG("$f1") = arg0->m_matrix[2][2] * 0.5f;
-        float pz = arg1->m_origin.z;
-        arg0->m_origin.w = 1.0f;
-        arg0->m_origin.x = temp_f5 + dx;
-        arg0->m_origin.y = temp_f4 + dy;
-        arg0->m_origin.z = pz + dz;
-        arg0->m_radius = (float) arg1->m_radius;
-        arg0->m_age = 0;
-        arg0->m_holdFrames = (int) arg1->m_holdFrames;
-        arg0->m_alpha = 1.0f;
-        temp_v0 = (effRand() % 3U) + 2;
-        arg0->m_count = temp_v0;
-        if (temp_v0 != 0) {
+        long long copyLo=*(long long *)&stack.temp;
+        long long copyHi=*((long long *)&stack.temp+1);
+        *(long long *)&stack.copy=copyLo;
+        *((long long *)&stack.copy+1)=copyHi;
+        effMatFromDir((Mat4_fda0 *)self->m_matrix, (const EffVec4A8 *)&stack.copy);
+        origX = initArg->m_origin.x;
+        self->m_origin.x = origX;
+        origY = initArg->m_origin.y;
+        self->m_origin.y = origY;
+        register float ofsX PS2_REG("$f2") = self->m_matrix[2][0] * 0.5f;
+        register float ofsY PS2_REG("$f3") = self->m_matrix[2][1] * 0.5f;
+        register float ofsZ PS2_REG("$f1") = self->m_matrix[2][2] * 0.5f;
+        float origZ = initArg->m_origin.z;
+        self->m_origin.w = 1.0f;
+        self->m_origin.x = origX + ofsX;
+        self->m_origin.y = origY + ofsY;
+        self->m_origin.z = origZ + ofsZ;
+        self->m_radius = (float) initArg->m_radius;
+        self->m_age = 0;
+        self->m_holdFrames = (int) initArg->m_holdFrames;
+        self->m_alpha = 1.0f;
+        spotCount = (effRand() % 3U) + 2;
+        self->m_count = spotCount;
+        if (spotCount != 0) {
             do {
-                arg0->m_points[var_s4].m_pos[0] = arg0->m_radius * ((((float) effRand() / 255.0f) * 0.8f) - 0.4f);
-                arg0->m_points[var_s4].m_pos[1] = arg0->m_radius * ((((float) effRand() / 255.0f) * 0.8f) - 0.4f);
-                arg0->m_points[var_s4].m_rot = ((((float) effRand() * 360.0f) / 255.0f) * 3.14159265f) / 180.0f;
-                var_s4 += 1;
-            } while (var_s4 < arg0->m_count);
+                self->m_points[spotIdx].m_pos[0] = self->m_radius * ((((float) effRand() / 255.0f) * 0.8f) - 0.4f);
+                self->m_points[spotIdx].m_pos[1] = self->m_radius * ((((float) effRand() / 255.0f) * 0.8f) - 0.4f);
+                self->m_points[spotIdx].m_rot = ((((float) effRand() * 360.0f) / 255.0f) * 3.14159265f) / 180.0f;
+                spotIdx += 1;
+            } while (spotIdx < self->m_count);
         }
-        var_v0 = 1;
-        arg0->m_points[0].m_pos[0] = arg0->m_points[0].m_pos[1] = 0.0f;
+        initOk = 1;
+        self->m_points[0].m_pos[0] = self->m_points[0].m_pos[1] = 0.0f;
     }
-    return var_v0;
+    return initOk;
 }
 
-extern "C" int liveExec__13EffBloodStay1(EffBloodStay1 *arg0)
+extern "C" int liveExec__13EffBloodStay1(EffBloodStay1 *self)
 {
-    int step = ++arg0->m_age;
-    switch (arg0->m_step = arg0->m_nextStep) {
+    int step = ++self->m_age;
+    switch (self->m_step = self->m_nextStep) {
     case 0:
         if (step >= 121) {
-            arg0->m_nextStep = 10;
+            self->m_nextStep = 10;
         }
         break;
     case 10:
-        if ((arg0->m_holdFrames >= 0 && step >= arg0->m_holdFrames) || (arg0->m_flags & 2)) {
-            arg0->m_nextStep = 20;
+        if ((self->m_holdFrames >= 0 && step >= self->m_holdFrames) || (self->m_flags & 2)) {
+            self->m_nextStep = 20;
         }
         break;
     case 20:
-        arg0->m_alpha -= 0.01f;
-        if (arg0->m_alpha <= 0.0f) {
+        self->m_alpha -= 0.01f;
+        if (self->m_alpha <= 0.0f) {
             return 0;
         }
         break;
@@ -996,54 +996,54 @@ extern int s_effBloodStayAppearAges;
 extern int s_effBloodStayDrawScales;
 struct Stay08Words { int w[4]; };
 struct Stay08Pair { long long x,y; };
-extern "C" void renderMain__13EffBloodStay1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodStay1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
+extern "C" void renderMain__13EffBloodStay1PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodStay1 *self, EffRenderParam *render, I3dRenderNode *node, unsigned long long *packet)
 {
     struct { Stay08Words words; int sp10; float sp14; float sp18; int sp1C; int sp20; unsigned long long *sp24; char pad28[8]; Stay08Words scales; } stack;
-    int var_v0;
-    unsigned long long *temp_a0;
-    unsigned long long *temp_s0;
-    unsigned long long *temp_v0;
-    int temp_v0_2;
-    int var_s1;
-    int var_s4;
-    int var_s0;
-    int temp_a2;
+    int scalePtr;
+    unsigned long long *cmd2;
+    unsigned long long *cmd0;
+    unsigned long long *cmdOut;
+    int appearAge;
+    int scaleOfs;
+    int spotIdx;
+    int agePtr;
+    int ptsAddr;
 
-    var_s4 = 0;
-    temp_s0 = func_0021B550(func_0021B5A0(arg3, arg1->m_curStage), 0x42, 0x44);
-    temp_a0 = func_0021B550(func_0021B4F8(temp_s0, func_0021B260(arg2, 0)), 0x47, 0x51001);
-    I3dRenderStage *texture = arg1->m_curStage;
+    spotIdx = 0;
+    cmd0 = func_0021B550(func_0021B5A0(packet, render->m_curStage), 0x42, 0x44);
+    cmd2 = func_0021B550(func_0021B4F8(cmd0, func_0021B260(node, 0)), 0x47, 0x51001);
+    I3dRenderStage *texture = render->m_curStage;
     *(Stay08Pair *)&stack.words = *(Stay08Pair *)&s_effBloodStaySpotUv;
-    temp_v0 = func_0021E488(func_0021E5A0(temp_a0, texture, 1), (const float *)&stack);
-    temp_a2 = reinterpret_cast<int>(arg0->m_points);
-    stack.sp10 = temp_a2;
-    stack.sp20 = reinterpret_cast<int>(arg1);
-    stack.sp24 = temp_v0;
-    float distance = effGetCameraDepth(&g_effScene->m_camera, &arg0->m_origin);
-    register int count PS2_REG("$4") = arg0->m_count;
+    cmdOut = func_0021E488(func_0021E5A0(cmd2, texture, 1), (const float *)&stack);
+    ptsAddr = reinterpret_cast<int>(self->m_points);
+    stack.sp10 = ptsAddr;
+    stack.sp20 = reinterpret_cast<int>(render);
+    stack.sp24 = cmdOut;
+    float distance = effGetCameraDepth(&g_effScene->m_camera, &self->m_origin);
+    register int count PS2_REG("$4") = self->m_count;
     stack.sp14 = distance;
     stack.words = *(Stay08Words *)&s_effBloodStayAppearAges;
     stack.scales = *(Stay08Words *)&s_effBloodStayDrawScales;
     int age;
-    if ((count > 0) && ((int) stack.words.w[0] < (age = arg0->m_age))) {
-        var_s0 = (int)&stack;
-        var_s1 = 0;
+    if ((count > 0) && ((int) stack.words.w[0] < (age = self->m_age))) {
+        agePtr = (int)&stack;
+        scaleOfs = 0;
 loop_3:
-        var_v0 = (int)&stack.scales + var_s1;
-        var_s1 += 4;
-        var_s4 += 1;
-        stack.sp18 = arg0->m_radius * (*(float *)(var_v0));
-        temp_v0_2 = (*(int *)(var_s0));
-        var_s0 += 4;
-        stack.sp1C = age - temp_v0_2;
-        temp_v0 = bloodStay1DrawSpot(arg0, &stack.sp10);
+        scalePtr = (int)&stack.scales + scaleOfs;
+        scaleOfs += 4;
+        spotIdx += 1;
+        stack.sp18 = self->m_radius * (*(float *)(scalePtr));
+        appearAge = (*(int *)(agePtr));
+        agePtr += 4;
+        stack.sp1C = age - appearAge;
+        cmdOut = bloodStay1DrawSpot(self, &stack.sp10);
         int next = stack.sp10 + 0x10;
-        count = arg0->m_count;
-        stack.sp24 = temp_v0;
+        count = self->m_count;
+        stack.sp24 = cmdOut;
         stack.sp10 = next;
-        if ((count = var_s4 < count)) {
-            age = arg0->m_age;
-            if ((*(int *)(var_s0)) < age) {
+        if ((count = spotIdx < count)) {
+            age = self->m_age;
+            if ((*(int *)(agePtr)) < age) {
                 goto loop_3;
             }
         }
@@ -1086,8 +1086,8 @@ extern "C" unsigned long long *bloodStay1DrawSpot(EffBloodStay1 *obj, void *inPa
     effApplyFog((EffVec3 *)&color, param->m_dist);
     float *pos = param->m_pos;
     register float x PS2_REG("$f2") = matrix.m[3][0];
-    register float px PS2_REG("$f0") = pos[0];
-    x += px;
+    register float spotOfsX PS2_REG("$f0") = pos[0];
+    x += spotOfsX;
     register float y PS2_REG("$f0") = matrix.m[3][1];
     y += -2.0f;
     matrix.m[3][0] = x;
@@ -1099,29 +1099,29 @@ extern "C" unsigned long long *bloodStay1DrawSpot(EffBloodStay1 *obj, void *inPa
     return func_0021E690(param->m_packet, (const u_long128 *)matrix.m[3], (const u_long128 *)&color);
 }
 
-extern "C" int bloodStay1IsStepped(EffBloodStay1 *arg0, void *arg1)
+extern "C" int bloodStay1IsStepped(EffBloodStay1 *self, void *actor)
 {
     EffFoot1CheckArg chk;
-    EffVec4 *pt = (EffVec4 *)arg0->m_points;
-    chk.m_actor = arg1;
-    chk.m_cx = arg0->m_origin.x + pt->x;
-    chk.m_cy = arg0->m_origin.y + pt->y;
-    chk.m_cz = arg0->m_origin.z + pt->z;
+    EffVec4 *spotPt = (EffVec4 *)self->m_points;
+    chk.m_actor = actor;
+    chk.m_cx = self->m_origin.x + spotPt->x;
+    chk.m_cy = self->m_origin.y + spotPt->y;
+    chk.m_cz = self->m_origin.z + spotPt->z;
     chk.m_hy = 10.0f;
-    float r = arg0->m_radius * 0.5f;
+    float baseRadius = self->m_radius * 0.5f;
     chk.m_flags = 0;
-    chk.m_r1 = r;
-    chk.m_hz = r;
-    chk.m_r2 = r;
+    chk.m_r1 = baseRadius;
+    chk.m_hz = baseRadius;
+    chk.m_r2 = baseRadius;
     if (effIsActorNear(&chk)) {
         Scale4_CEBC scales = s_effBloodStayHitScales;
-        for (int i = 0; i < arg0->m_count; i++, pt++) {
+        for (int i = 0; i < self->m_count; i++, spotPt++) {
             chk.m_flags = 0;
-            chk.m_cx = arg0->m_origin.x + pt->x;
-            chk.m_cz = arg0->m_origin.z + pt->z;
-            float r2 = (arg0->m_radius * 0.5f) * scales.v[i];
-            chk.m_hz = r2;
-            chk.m_r1 = r2;
+            chk.m_cx = self->m_origin.x + spotPt->x;
+            chk.m_cz = self->m_origin.z + spotPt->z;
+            float spotRadius = (self->m_radius * 0.5f) * scales.v[i];
+            chk.m_hz = spotRadius;
+            chk.m_r1 = spotRadius;
             effCheckFeet(&chk);
             if (chk.m_flags & 0xF) {
                 return 1;
@@ -1131,30 +1131,30 @@ extern "C" int bloodStay1IsStepped(EffBloodStay1 *arg0, void *arg1)
     return 0;
 }
 
-extern "C" int init__13EffBloodStay2P7Eff0Arg(EffBloodStay2 *arg0, EffBloodStay2Arg *arg1)
+extern "C" int init__13EffBloodStay2P7Eff0Arg(EffBloodStay2 *self, EffBloodStay2Arg *initArg)
 {
-  float vy;
-  if (!init__4Eff0P7Eff0Arg(arg0, arg1))
+  float initY;
+  if (!init__4Eff0P7Eff0Arg(self, initArg))
   {
     return 0;
   }
-  float *v = arg1->m_10;
-  float z = 0.0f;
+  float *initPos = initArg->m_10;
+  float zero = 0.0f;
   float one = 1.0f;
-  arg0->m_4B0 = v;
-  arg0->m_4B4 = arg1->m_14;
-  arg0->m_4B8 = arg1->m_18;
-  arg0->m_4BC = arg1->m_1C / 31.0f;
-  arg0->m_4C4 = z;
-  arg0->m_4C0 = z;
-  arg0->m_4D0[0] = v[0];
-  arg0->m_4D0[1] = (vy = v[1]);
-  float vz = v[2];
-  arg0->m_4D0[3] = one;
-  arg0->m_4E0[1] = (arg0->m_4E0[2] = (arg0->m_4E0[3] = z));
-  arg0->m_4D0[2] = vz;
-  arg0->m_4E0[0] = z;
-  arg0->m_4C8 = 0;
+  self->m_4B0 = initPos;
+  self->m_4B4 = initArg->m_14;
+  self->m_4B8 = initArg->m_18;
+  self->m_4BC = initArg->m_1C / 31.0f;
+  self->m_4C4 = zero;
+  self->m_4C0 = zero;
+  self->m_4D0[0] = initPos[0];
+  self->m_4D0[1] = (initY = initPos[1]);
+  float initZ = initPos[2];
+  self->m_4D0[3] = one;
+  self->m_4E0[1] = (self->m_4E0[2] = (self->m_4E0[3] = zero));
+  self->m_4D0[2] = initZ;
+  self->m_4E0[0] = zero;
+  self->m_4C8 = 0;
   return 1;
 }
 
@@ -1167,11 +1167,11 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
     if ((obj->m_step = obj->m_nextStep) == -1) {
         return 1;
     }
-    float *p = obj->m_4B0;
-    const float *v = obj->m_4B4;
-    stack.vel.x = p[0]; stack.vel.y = p[1]; stack.vel.z = p[2]; stack.vel.w = 1.0f;
+    float *posPtr = obj->m_4B0;
+    const float *velPtr = obj->m_4B4;
+    stack.vel.x = posPtr[0]; stack.vel.y = posPtr[1]; stack.vel.z = posPtr[2]; stack.vel.w = 1.0f;
     stack.pos = stack.vel;
-    stack.delta.x = v[0]; stack.delta.y = v[1]; stack.delta.z = v[2]; stack.delta.w = 0.0f;
+    stack.delta.x = velPtr[0]; stack.delta.y = velPtr[1]; stack.delta.z = velPtr[2]; stack.delta.w = 0.0f;
     stack.vel = stack.delta;
     do {
         EffVec4A8 *prev = (EffVec4A8 *)obj->m_4D0;
@@ -1222,20 +1222,20 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
     return 1;
 }
 
-extern "C" void bloodStay2AddEdge(EffBloodStay2 *arg0, EffVec4 *arg1, EffVec4 *arg2, EffVec4 *arg3)
+extern "C" void bloodStay2AddEdge(EffBloodStay2 *self, EffVec4 *edgePos, EffVec4 *vel, EffVec4 *dir)
 {
     EffVec4 side;
-    func_00237560((float *)&side, (const float *)arg2, (const float *)arg3);
+    func_00237560((float *)&side, (const float *)vel, (const float *)dir);
     func_002375D8((float *)&side, &side.x);
-    EffStay2Pair *pair = &arg0->m_30[arg0->m_4C8];
+    EffStay2Pair *pair = &self->m_30[self->m_4C8];
     EffVec4 *b = &pair->b;
     EffVec4 *a = &pair->a;
     b->w = 1.0f;
     a->w = 1.0f;
-    func_00237360((float *)a, &side.x, arg0->m_4B8 * 0.5f);
-    func_002373D8((float *)a, (const float *)a, (const float *)arg1);
-    func_00237360((float *)b, &side.x, -arg0->m_4B8 * 0.5f);
-    func_002373D8((float *)b, (const float *)b, (const float *)arg1);
+    func_00237360((float *)a, &side.x, self->m_4B8 * 0.5f);
+    func_002373D8((float *)a, (const float *)a, (const float *)edgePos);
+    func_00237360((float *)b, &side.x, -self->m_4B8 * 0.5f);
+    func_002373D8((float *)b, (const float *)b, (const float *)edgePos);
 }
 
 struct EffQuadA8 { EffVec4A8 v[4]; };
@@ -1246,7 +1246,7 @@ extern "C" unsigned long long *renderMain__13EffBloodStay2PQ24Eff011RENDERPARAMP
     EffMat4 matrix;
     EffQuadA8 positions;
     EffQuadA8 colors;
-    EffQuadA8 uv;
+    EffQuadA8 texUv;
     float integral;
     if (obj->m_4C8 > 0) {
         EffVec4A8 *src = (EffVec4A8 *)obj->m_30;
@@ -1267,7 +1267,7 @@ extern "C" unsigned long long *renderMain__13EffBloodStay2PQ24Eff011RENDERPARAMP
         positions.v[2].w = 1.0f;
         positions.v[3].w = 1.0f;
         colors = s_effBloodStayColorQuad;
-        uv = s_effBloodStayUvQuad;
+        texUv = s_effBloodStayUvQuad;
         int count = obj->m_4C8;
         positions.v[2] = *src++;
         positions.v[3] = *src++;
@@ -1282,10 +1282,10 @@ extern "C" unsigned long long *renderMain__13EffBloodStay2PQ24Eff011RENDERPARAMP
                 float end = length[1];
                 float start = length[0];
                 length++;
-                float u0 = start - integral;
-                float u1 = end - integral;
-                uv.v[0].y = uv.v[1].y = u0;
-                uv.v[2].y = uv.v[3].y = u1;
+                float uvStart = start - integral;
+                float uvEnd = end - integral;
+                texUv.v[0].y = texUv.v[1].y = uvStart;
+                texUv.v[2].y = texUv.v[3].y = uvEnd;
                 colors.v[0].w = colors.v[1].w = colors.v[2].w;
                 if (index == count) {
                     colors.v[2].w = colors.v[3].w = 0.0f;
@@ -1301,7 +1301,7 @@ extern "C" unsigned long long *renderMain__13EffBloodStay2PQ24Eff011RENDERPARAMP
                     colors.v[2].w = colors.v[3].w;
                 }
                 index++;
-                packet = (unsigned long long *)func_0021DB40(packet, (const float (*)[4][4])&matrix, 4, (const float (*)[4])&uv, (const float (*)[4])&colors, (const float (*)[4])&positions, 0);
+                packet = (unsigned long long *)func_0021DB40(packet, (const float (*)[4][4])&matrix, 4, (const float (*)[4])&texUv, (const float (*)[4])&colors, (const float (*)[4])&positions, 0);
             } while (index <= count);
         }
     }
@@ -1316,12 +1316,12 @@ EffBloodStay3::~EffBloodStay3()
     g_bloodStayHandle = -1;
 }
 
-extern "C" int init__13EffBloodStay3P7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
+extern "C" int init__13EffBloodStay3P7Eff0Arg(Eff0 *self, Eff0Arg *initArg)
 {
-    if (init__4Eff0P7Eff0Arg(arg0, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(self, initArg) == 0) {
         return 0;
     }
-    memset(arg0 + 1, 0, 8);
+    memset(self + 1, 0, 8);
     return 1;
 }
 
@@ -1335,7 +1335,7 @@ extern "C" int liveExec__13EffBloodStay3(EffBloodStay3 *self)
     return 0;
 }
 
-extern "C" int bloodStay3SetSpot(int arg0, int arg1)
+extern "C" int bloodStay3SetSpot(int spotIdx, int primHandle)
 {
     Param_D8E8 param;
     if (g_bloodStayHandle == -1) {
@@ -1347,35 +1347,35 @@ extern "C" int bloodStay3SetSpot(int arg0, int arg1)
         }
     }
     EffMgr_D8E8 *mgr = (EffMgr_D8E8 *)g_effScene->m_eff_man.m_data;
-    mgr->m_04[g_bloodStayHandle]->m_24[arg0] = arg1;
+    mgr->m_04[g_bloodStayHandle]->m_24[spotIdx] = primHandle;
     return 1;
 }
 
-extern "C" int init__17EffBloodStay3PrimP7Eff0Arg(EffBloodStay3Prim *arg0, EffBloodStay3PrimArg *arg1)
+extern "C" int init__17EffBloodStay3PrimP7Eff0Arg(EffBloodStay3Prim *self, EffBloodStay3PrimArg *initArg)
 {
     const EffVec3 *pos;
 
-    if (init__4Eff0P7Eff0Arg(arg0, arg1) == 0) {
+    if (init__4Eff0P7Eff0Arg(self, initArg) == 0) {
         return 0;
     }
-    arg0->m_texIdx = (int) arg1->m_texIdx;
-    arg0->m_mirror = (int) arg1->m_mirror;
-    pos = arg1->m_pos;
-    *reinterpret_cast<EffVec3 *>(&arg0->m_pos) = *pos;
-    arg0->m_pos.w = 1.0f;
-    arg0->m_rot = (float) arg1->m_rot;
-    arg0->m_alpha = (float) arg1->m_alpha;
-    arg0->m_age = 0;
+    self->m_texIdx = (int) initArg->m_texIdx;
+    self->m_mirror = (int) initArg->m_mirror;
+    pos = initArg->m_pos;
+    *reinterpret_cast<EffVec3 *>(&self->m_pos) = *pos;
+    self->m_pos.w = 1.0f;
+    self->m_rot = (float) initArg->m_rot;
+    self->m_alpha = (float) initArg->m_alpha;
+    self->m_age = 0;
     return 1;
 }
 
-extern "C" int liveExec__17EffBloodStay3Prim(EffBloodStay3Prim *arg0)
+extern "C" int liveExec__17EffBloodStay3Prim(EffBloodStay3Prim *self)
 {
-    int temp_v0;
+    int nextAge;
 
-    temp_v0 = arg0->m_age + 1;
-    arg0->m_age = temp_v0;
-    return temp_v0 < 0xA5;
+    nextAge = self->m_age + 1;
+    self->m_age = nextAge;
+    return nextAge < 0xA5;
 }
 
 
@@ -1383,7 +1383,7 @@ struct ALIGNED(8) Prim08Vec { float x,y,z,w; };
 struct Prim08Pair { long long a,b; };
 extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffBloodStay3Prim *obj, EffRenderParam *render, I3dRenderNode *state, unsigned long long *packet)
 {
-  Prim08Vec uv;
+  Prim08Vec texUv;
   Prim08Vec color;
   Prim08Vec *colorPtr;
   Prim08Vec temp;
@@ -1396,38 +1396,38 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
     case 0:
       if (obj->m_mirror == 0)
     {
-      uv.x = 0.0f;
-      uv.z = 0.5f;
+      texUv.x = 0.0f;
+      texUv.z = 0.5f;
     }
     else
     {
-      uv.x = 0.5f;
-      uv.z = -0.5f;
+      texUv.x = 0.5f;
+      texUv.z = -0.5f;
     }
-      uv.y = 0.0f;
-      uv.w = 1.0f;
+      texUv.y = 0.0f;
+      texUv.w = 1.0f;
       size = 1.0f;
       break;
 
     case 1:
       if (!(obj->m_mirror & 2))
     {
-      uv.x = 0.5f;
-      uv.z = 0.5f;
+      texUv.x = 0.5f;
+      texUv.z = 0.5f;
     }
     else
     {
-      uv.x = 1.0f;
-      uv.z = -0.5f;
+      texUv.x = 1.0f;
+      texUv.z = -0.5f;
     }
-      uv.y = 0.0f;
-      uv.w = 1.0f;
+      texUv.y = 0.0f;
+      texUv.w = 1.0f;
       size = 1.0f;
       break;
 
   }
 
-  cmd = func_0021E488(cmd, &uv.x);
+  cmd = func_0021E488(cmd, &texUv.x);
   temp.w = obj->m_alpha;
   temp.x = 1.0f;
   temp.y = 1.0f;
@@ -1517,72 +1517,72 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F21A0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F21C0);
 
-extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1)
+extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *self, EffBreath1Arg *initArg)
 {
-    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(self, initArg)) {
         return 0;
     }
-    arg0->m_boxMin = arg1->m_boxMin;
-    const char *p = D_002F21C0;
-    arg0->m_boxMax = arg1->m_boxMax;
-    arg0->m_scale = arg1->m_scale;
-    asVec4(arg0->m_color) = arg1->m_color;
-    Model_DCC8 *model = (Model_DCC8 *)arg1->m_model;
-    arg0->m_model = model;
+    self->m_boxMin = initArg->m_boxMin;
+    const char *nodeName = D_002F21C0;
+    self->m_boxMax = initArg->m_boxMax;
+    self->m_scale = initArg->m_scale;
+    asVec4(self->m_color) = initArg->m_color;
+    Model_DCC8 *model = (Model_DCC8 *)initArg->m_model;
+    self->m_model = model;
     if (model->m_i3r_root == 0) {
         ror_assert("dog/dogmodel.h", 0x131, D_002F21E0);
     }
-    if (p == 0) {
+    if (nodeName == 0) {
         ror_assert("dog/dogmodel.h", 0x131, D_002F21F0);
     }
-    arg0->m_node = func_0022B3D8(model->m_i3r_root, p);
-    if ((((Model_DCC8 *)arg0->m_model)->m_id & 0xFF00) == 0x2400) {
-        arg0->m_mouthOfsZ = 0.0f;
-        arg0->m_mouthOfsX = 8.0f;
-        arg0->m_mouthOfsY = 25.0f;
-        arg0->m_mouthOfsW = 1.0f;
+    self->m_node = func_0022B3D8(model->m_i3r_root, nodeName);
+    if ((((Model_DCC8 *)self->m_model)->m_id & 0xFF00) == 0x2400) {
+        self->m_mouthOfsZ = 0.0f;
+        self->m_mouthOfsX = 8.0f;
+        self->m_mouthOfsY = 25.0f;
+        self->m_mouthOfsW = 1.0f;
     } else {
-        arg0->m_mouthOfsX = 0.0f;
-        arg0->m_mouthOfsY = 14.0f;
-        arg0->m_mouthOfsZ = 0.0f;
-        arg0->m_mouthOfsW = 1.0f;
+        self->m_mouthOfsX = 0.0f;
+        self->m_mouthOfsY = 14.0f;
+        self->m_mouthOfsZ = 0.0f;
+        self->m_mouthOfsW = 1.0f;
     }
-    arg0->m_alpha = 0.0f;
-    arg0->m_cycleTick = 0x3E;
-    arg0->m_dAlpha = 0.0f;
-    arg0->m_headIdx = 0;
-    breath1AddPoint((char *)arg0);
+    self->m_alpha = 0.0f;
+    self->m_cycleTick = 0x3E;
+    self->m_dAlpha = 0.0f;
+    self->m_headIdx = 0;
+    breath1AddPoint((char *)self);
     return 1;
 }
 
-extern "C" int liveExec__10EffBreath1(EffBreath1 *arg0)
+extern "C" int liveExec__10EffBreath1(EffBreath1 *self)
 {
-    breath1AddPoint((char *)arg0);
-    int t = (arg0->m_cycleTick + 1) % 70;
-    arg0->m_cycleTick = t;
-    if (t == 0) {
-        if (breath1IsInBox((Obj_E65C *)arg0) != 0) {
-            arg0->m_dAlpha = 0.06f;
-            arg0->m_puffSize = 8.0f;
-            arg0->m_alpha = 0.0f;
-            arg0->m_puffGrow = 0.0f;
+    breath1AddPoint((char *)self);
+    int nextTick = (self->m_cycleTick + 1) % 70;
+    self->m_cycleTick = nextTick;
+    if (nextTick == 0) {
+        if (breath1IsInBox((Obj_E65C *)self) != 0) {
+            self->m_dAlpha = 0.06f;
+            self->m_puffSize = 8.0f;
+            self->m_alpha = 0.0f;
+            self->m_puffGrow = 0.0f;
         } else {
-            arg0->m_cycleTick = 0x37;
-            arg0->m_dAlpha = 0.0f;
-            arg0->m_puffSize = 0.0f;
-            arg0->m_puffGrow = 0.0f;
-            arg0->m_alpha = 0.0f;
+            self->m_cycleTick = 0x37;
+            self->m_dAlpha = 0.0f;
+            self->m_puffSize = 0.0f;
+            self->m_puffGrow = 0.0f;
+            self->m_alpha = 0.0f;
         }
     } else {
-        float f = arg0->m_alpha + arg0->m_dAlpha;
-        arg0->m_alpha = f;
-        if (f >= 1.0f) {
-            arg0->m_alpha = 1.0f;
-            arg0->m_dAlpha = -0.015f;
+        float nextAlpha = self->m_alpha + self->m_dAlpha;
+        self->m_alpha = nextAlpha;
+        if (nextAlpha >= 1.0f) {
+            self->m_alpha = 1.0f;
+            self->m_dAlpha = -0.015f;
         }
-        float g = arg0->m_puffGrow + 0.015f;
-        arg0->m_puffGrow = g;
-        arg0->m_puffSize += g;
+        float nextGrow = self->m_puffGrow + 0.015f;
+        self->m_puffGrow = nextGrow;
+        self->m_puffSize += nextGrow;
     }
     return 1;
 }
@@ -1631,8 +1631,8 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
                     int prev = (idx + 7) % 8;
                     effMoveToward((float *)&pos[i], (const float *)&obj->m_points[prev], (const float *)&obj->m_points[idx], lens[idx] - rem);
                     count++;
-                    int t = obj->m_cycleTick + i;
-                    pos[i].y += (float)((t * t + t) / 2) * -0.0035f;
+                    int puffTick = obj->m_cycleTick + i;
+                    pos[i].y += (float)((puffTick * puffTick + puffTick) / 2) * -0.0035f;
                     lens[idx] -= rem;
                     break;
                 }
@@ -1665,14 +1665,14 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
                 packet = func_0021E428(packet, matrix.m);
                 vec = obj->m_color;
                 float alpha = obj->m_alpha;
-                float w = vec.w;
-                float a;
+                float baseAlpha = vec.w;
+                float finalAlpha;
                 if (idx != 0) {
-                    a = w * (alpha * ((float)(9 - idx) * 0.75f * 0.125f));
+                    finalAlpha = baseAlpha * (alpha * ((float)(9 - idx) * 0.75f * 0.125f));
                 } else {
-                    a = w * alpha;
+                    finalAlpha = baseAlpha * alpha;
                 }
-                vec.w = a;
+                vec.w = finalAlpha;
                 effApplyAmbient(&vec.x);
                 packet = func_0021E690(packet, (const u_long128 *)&pos[idx], (const u_long128 *)&vec);
                 dist[idx] = D_002F2240;
@@ -1682,17 +1682,17 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
     return func_0021E688(packet);
 }
 
-extern "C" void updateZDepth__10EffBreath1(EffBreath1 *arg0)
+extern "C" void updateZDepth__10EffBreath1(EffBreath1 *self)
 {
-    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &arg0->m_points[arg0->m_headIdx]);
+    self->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &self->m_points[self->m_headIdx]);
 }
 
 extern "C" void func_002373A8(void *, void *, void *);
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
-static inline double e438Abs(double x) { if (x < 0.0) x = 0.0 - x; return x; }
-extern "C" void breath1AddPoint(char *arg0)
+static inline double e438Abs(double inVal) { if (inVal < 0.0) inVal = 0.0 - inVal; return inVal; }
+extern "C" void breath1AddPoint(char *selfArg)
 {
-    EffBreath1 *obj = (EffBreath1 *)arg0;
+    EffBreath1 *obj = (EffBreath1 *)selfArg;
     EffVec4A8 pos;
     float matrix[4][4];
     float (*nodeMat)[4] = *((DogModel *)obj->m_model)->getNodeMatrixPtr(obj->m_node);
@@ -1718,39 +1718,39 @@ extern "C" void breath1AddPoint(char *arg0)
     obj->m_headIdx = next;
 }
 
-extern "C" int breath1IsInBox(Obj_E65C *arg0)
+extern "C" int breath1IsInBox(Obj_E65C *self)
 {
-    float p[3];
-    Sub50_E65C *sub = arg0->sub;
-    p[0] = sub->pos.x;
-    p[1] = sub->pos.y;
-    p[2] = sub->pos.z;
-    if (arg0->minX <= p[0] && p[0] <= arg0->maxX &&
-        arg0->minZ <= p[2] && p[2] <= arg0->maxZ &&
-        arg0->minY <= p[1] && p[1] <= arg0->maxY) {
+    float pos[3];
+    Sub50_E65C *sub = self->sub;
+    pos[0] = sub->pos.x;
+    pos[1] = sub->pos.y;
+    pos[2] = sub->pos.z;
+    if (self->minX <= pos[0] && pos[0] <= self->maxX &&
+        self->minZ <= pos[2] && pos[2] <= self->maxZ &&
+        self->minY <= pos[1] && pos[1] <= self->maxY) {
         return 1;
     }
     return 0;
 }
 
-extern "C" int init__15EffBreath1SpaceP7Eff0Arg(EffBreath1Space *arg0, EffBreath1SpaceArg *arg1)
+extern "C" int init__15EffBreath1SpaceP7Eff0Arg(EffBreath1Space *self, EffBreath1SpaceArg *initArg)
 {
-    if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
+    if (!init__4Eff0P7Eff0Arg(self, initArg)) {
         return 0;
     }
     for (int i = 0; i < 3; i++) {
-        if (arg1->m_p0[i] <= arg1->m_p1[i]) {
-            arg0->m_min[i] = arg1->m_p0[i];
-            arg0->m_max[i] = arg1->m_p1[i];
+        if (initArg->m_p0[i] <= initArg->m_p1[i]) {
+            self->m_min[i] = initArg->m_p0[i];
+            self->m_max[i] = initArg->m_p1[i];
         } else {
-            arg0->m_min[i] = arg1->m_p1[i];
-            arg0->m_max[i] = arg1->m_p0[i];
+            self->m_min[i] = initArg->m_p1[i];
+            self->m_max[i] = initArg->m_p0[i];
         }
     }
-    arg0->m_scale = arg1->m_scale;
-    arg0->m_color = arg1->m_color;
-    arg0->m_scanBatch = 0;
-    memset(arg0->m_breathIds, -1, sizeof(arg0->m_breathIds));
+    self->m_scale = initArg->m_scale;
+    self->m_color = initArg->m_color;
+    self->m_scanBatch = 0;
+    memset(self->m_breathIds, -1, sizeof(self->m_breathIds));
     return 1;
 }
 
@@ -1769,20 +1769,20 @@ INCLUDE_RODATA("asm/nonmatchings/unk/Eff0", D_002F2240);
 extern "C" int breath1SpaceHasActor(EffBreath1Space *, DogModel *);
 extern "C" void breath1SpaceStart(EffBreath1Space *, int);
 
-extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
+extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *self)
 {
-    int idx = (++arg0->m_scanBatch & 0xF) * 8;
+    int idx = (++self->m_scanBatch & 0xF) * 8;
     int end = idx + 8;
     do {
-        DogActor *m = &g_effScene->m_actor[idx];
-        if (arg0->m_breathIds[idx] == -1) {
-            if (m->isAlive() && breath1SpaceHasActor(arg0, m)) {
-                breath1SpaceStart(arg0, idx);
+        DogActor *actor = &g_effScene->m_actor[idx];
+        if (self->m_breathIds[idx] == -1) {
+            if (actor->isAlive() && breath1SpaceHasActor(self, actor)) {
+                breath1SpaceStart(self, idx);
             }
         } else {
-            if (!m->isAlive()) {
-                effManRemove((EffMan *)g_effScene->m_eff_man, arg0->m_breathIds[idx]);
-                arg0->m_breathIds[idx] = -1;
+            if (!actor->isAlive()) {
+                effManRemove((EffMan *)g_effScene->m_eff_man, self->m_breathIds[idx]);
+                self->m_breathIds[idx] = -1;
             }
         }
         idx++;
@@ -1803,40 +1803,40 @@ struct EffBreath1Param {
     unsigned char m_pad40[0x40];        // +0x40
 };
 
-static inline int breathSpawn(MagScene *s, Eff0Arg *a) { return effSpawn(s->getEffMan(), a); }
-extern "C" void breath1SpaceStart(EffBreath1Space *arg0, int arg1)
+static inline int breathSpawn(MagScene *scene, Eff0Arg *spawnArg) { return effSpawn(scene->getEffMan(), spawnArg); }
+extern "C" void breath1SpaceStart(EffBreath1Space *self, int actorIdx)
 {
     EffBreath1Param param;
     MagScene *scene = g_effScene;
     param.m_kind = 8;
-    param.m_scale = arg0->m_scale;
-    param.m_model = &scene->m_actor[arg1];
+    param.m_scale = self->m_scale;
+    param.m_model = &scene->m_actor[actorIdx];
     param.m_delay = 0;
-    param.m_boxMin = *(EffVec3 *)arg0->m_min;
-    param.m_boxMax = *(EffVec3 *)arg0->m_max;
-    param.m_color = arg0->m_color;
-    arg0->m_breathIds[arg1] = breathSpawn(scene, (Eff0Arg *)&param);
+    param.m_boxMin = *(EffVec3 *)self->m_min;
+    param.m_boxMax = *(EffVec3 *)self->m_max;
+    param.m_color = self->m_color;
+    self->m_breathIds[actorIdx] = breathSpawn(scene, (Eff0Arg *)&param);
 }
 
-extern "C" int breath1SpaceHasActor(EffBreath1Space *arg0, DogModel *arg1)
+extern "C" int breath1SpaceHasActor(EffBreath1Space *self, DogModel *model)
 {
     const char *pName = D_002F21C0;
-    if (arg1->m_i3r_root == 0) {
+    if (model->m_i3r_root == 0) {
         ror_assert("dog/dogmodel.h", 0x131, D_002F21E0);
     }
     if (pName == 0) {
         ror_assert("dog/dogmodel.h", 0x131, D_002F21F0);
     }
-    if (func_0022B3D8(arg1->m_i3r_root, pName) == -1) {
+    if (func_0022B3D8(model->m_i3r_root, pName) == -1) {
         return 0;
     }
-    float p[3];
-    p[0] = arg1->m_pos.m_x;
-    p[1] = arg1->m_pos.m_y;
-    p[2] = arg1->m_pos.m_z;
-    if (arg0->m_min[0] <= p[0] && p[0] <= arg0->m_max[0] &&
-        arg0->m_min[2] <= p[2] && p[2] <= arg0->m_max[2] &&
-        arg0->m_min[1] <= p[1] && p[1] <= arg0->m_max[1]) {
+    float pos[3];
+    pos[0] = model->m_pos.m_x;
+    pos[1] = model->m_pos.m_y;
+    pos[2] = model->m_pos.m_z;
+    if (self->m_min[0] <= pos[0] && pos[0] <= self->m_max[0] &&
+        self->m_min[2] <= pos[2] && pos[2] <= self->m_max[2] &&
+        self->m_min[1] <= pos[1] && pos[1] <= self->m_max[1]) {
         return 1;
     }
     return 0;
