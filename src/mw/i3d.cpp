@@ -2337,26 +2337,19 @@ unsigned long long *func_0021B550(unsigned long long *thePacket, unsigned long l
     return thePacket + 4;
 }
 
-// NON_MATCHING: 2/12 differ, 2 edits
-#ifdef NON_MATCHING
+// The DMA tag that calls the stage's view, when it has one.
 unsigned long long *func_0021B5A0(unsigned long long *thePacket, const I3dRenderStage *theStage)
 {
     const I3dViewState *view = theStage->m_unk834;
-    unsigned long long *next = thePacket + 2;
+    I3dGsWord *packet = (I3dGsWord *)thePacket;
 
     if (view != 0) {
-        unsigned int address = view->m_unk3F8;
-
-        thePacket[1] = 0;
-        thePacket[0] = ((unsigned long long)address << 32) | 0x50000000ULL;
-    } else {
-        next = thePacket;
+        packet[0].m_value = ((unsigned long long)view->m_unk3F8 << 32) | 0x50000000ULL;
+        packet[1].m_value = 0;
+        return thePacket + 2;
     }
-    return next;
+    return thePacket;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021B5A0);
-#endif
 
 unsigned long long *func_0021B5D0(unsigned long long *thePacket, const I3dRenderStage *theStage)
 {
@@ -3419,29 +3412,21 @@ void *func_0021C960(void *thePacket, const I3dMatrix *theMatrix, int theCount,
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C960);
 #endif
 
-// NON_MATCHING: 5/14 differ, 5 edits
-#ifdef NON_MATCHING
 extern const u_long128 D_003028B0[2][6];
+// The DMA tag that sends one of the two setups at D_003028B0.
 void func_0021CFB0(unsigned long long thePacket[2], unsigned char theMode)
 {
-    const u_long128 *setup = D_003028B0[0];
-    register const u_long128 *alternate PS2_REG("$14") = setup + 6;
-    register unsigned long long commands PS2_REG("$13");
-    unsigned long long tag;
-    unsigned long long dma;
+    register const u_long128 *setup PS2_REG("$15") = D_003028B0[0];
+    const u_long128 *alternate = setup + 6;
+    unsigned long long commands;
 
     if (theMode != 0) {
         setup = alternate;
     }
     commands = 0xFFFFFF3F20000000ULL;
     thePacket[1] = commands;
-    dma = 0x30000006ULL;
-    tag = (unsigned long long)(__PTRDIFF_TYPE__)setup << 32;
-    thePacket[0] = tag | dma;
+    thePacket[0] = ((unsigned long long)(__PTRDIFF_TYPE__)setup << 32) | 0x30000006;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021CFB0);
-#endif
 
 // NON_MATCHING: 157/194 differ, 5 relocs differ, 135 edits
 #ifdef NON_MATCHING
@@ -3865,86 +3850,53 @@ unsigned long long *func_0021E520(unsigned long long *thePacket, I3dRenderStage 
     return func_0021E428(thePacket, (const I3dVector *)matrix);
 }
 
-// NON_MATCHING: 30/59 differ, 4 relocs differ, 13 edits
-#ifdef NON_MATCHING
-extern I3dFogState *func_00223288(I3dRenderStage *);
+extern unsigned long long func_00223288(I3dRenderStage *);
 extern const unsigned long long D_00302A20;
+// The head of a model's packet: the stage's matrices and fog, then the VU's
+// GIF tag (its primitive says whether there are texture and fog) and scale.
 unsigned long long *func_0021E5A0(unsigned long long *thePacket, I3dRenderStage *theStage,
                                  int theMode)
 {
-    unsigned long long mode = (unsigned char)theMode;
-    int fog = func_00223288(theStage) != 0;
-    register unsigned long long *packet PS2_REG("$17") = func_0021B5A0(thePacket, theStage);
-    unsigned long long tag;
-    const I3dVector *scale;
+    unsigned long long textured = (unsigned char)theMode;
+    unsigned long long fog = func_00223288(theStage) != 0;
 
-    if (fog != 0) {
-        packet = func_0021B5D0(packet, theStage);
+    thePacket = func_0021B5A0(thePacket, theStage);
+    if (fog) {
+        thePacket = func_0021B5D0(thePacket, theStage);
     }
-
-    packet = func_0021B490(packet, 2, 0x10, 0, 0x01000101, 0x6C0203F4);
-    tag = ((fog << 5) | (mode << 4) | 0x4D) << 47;
-    tag |= D_00302A20;
-    packet[1] = 0x512A;
-    packet[0] = tag;
-    scale = mode != 0 ? &D_003026B0 : &D_003026C0;
-    *(u_long128 *)(packet + 2) = *(const u_long128 *)scale;
-    return packet + 4;
+    thePacket = func_0021B490(thePacket, 2, 0x10, 0, 0x01000101, 0x6C0203F4);
+    thePacket[0] = (((textured << 4) | (fog << 5) | 0x4D) << 47) | D_00302A20;
+    thePacket[1] = 0x512A;
+    *(u_long128 *)(thePacket + 2) = *(const u_long128 *)(textured ? &D_003026B0 : &D_003026C0);
+    return thePacket + 4;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021E5A0);
-#endif
 
 unsigned long long *func_0021E688(unsigned long long *thePacket)
 {
     return thePacket;
 }
 
-// NON_MATCHING: 3/26 differ, 2 edits
-#ifdef NON_MATCHING
+// Two quadwords for the VU at 0x001, and the call of its program at 0x008.
 unsigned long long *func_0021E690(unsigned long long *thePacket,
                                   const u_long128 *theFirst, const u_long128 *theSecond)
 {
-    register unsigned long long vifTag PS2_REG("$15") = 0x6C028001ULL;
-    register unsigned long long vifLow PS2_REG("$14") = 0x01000101ULL;
-    register unsigned int microCall PS2_REG("$13") = 0x14000008U;
-    register unsigned long long dmaTag PS2_REG("$14");
-    u_long128 *payload;
-    unsigned int *commands;
-    unsigned int gifWord;
-    const unsigned int zero = 0;
-    unsigned int microWord;
-    register u_long128 data PS2_REG("$15");
-    register unsigned int gifTag PS2_REG("$14");
-    register unsigned int gifRegisters PS2_REG("$15");
-    unsigned long long *next;
+    unsigned long long vif = 0x6C028001ULL;
+    unsigned long long dma = 0x10000003ULL;
+    I3dVifQuadword *data;
 
-    vifTag <<= 32;
-    vifTag |= vifLow;
-    thePacket[1] = vifTag;
-    dmaTag = 0x10000003ULL;
-    thePacket[0] = dmaTag;
-    data = *theSecond;
+    vif = (vif << 32) | 0x01000101ULL;
+    thePacket[1] = vif;
+    thePacket[0] = dma;
     thePacket += 2;
-    payload = (u_long128 *)thePacket;
-    gifTag = 0x60018000U;
-    next = thePacket + 6;
-    payload[0] = data;
-    data = *theFirst;
-    payload[1] = data;
-    commands = (unsigned int *)thePacket;
-    gifWord = gifTag;
-    __builtin_memcpy(&commands[8], &gifWord, sizeof(gifWord));
-    gifRegisters = 0x712;
-    microWord = microCall;
-    __builtin_memcpy(&commands[10], &microWord, sizeof(microWord));
-    commands[9] = gifRegisters;
-    __builtin_memcpy(&commands[11], &zero, sizeof(zero));
-    return next;
+    data = (I3dVifQuadword *)thePacket;
+    data[0].m_quadword = ((const I3dVifQuadword *)theSecond)->m_quadword;
+    data[1].m_quadword = ((const I3dVifQuadword *)theFirst)->m_quadword;
+    data[2].m_words[0] = 0x60018000;
+    data[2].m_words[1] = 0x712;
+    data[2].m_words[2] = 0x14000008;
+    data[2].m_words[3] = 0;
+    return thePacket + 6;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021E690);
-#endif
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302A20);
 
@@ -6970,9 +6922,10 @@ I3dLightState *func_00223280(I3dRenderStage *theStage)
     return theStage->m_unk82C;
 }
 
-I3dFogState *func_00223288(I3dRenderStage *theStage)
+// The stage's fog as a number, 0 for none: its caller compares 64 bits.
+unsigned long long func_00223288(I3dRenderStage *theStage)
 {
-    return theStage->m_unk830;
+    return (__PTRDIFF_TYPE__)theStage->m_unk830;
 }
 
 I3dViewState *func_00223290(I3dRenderStage *theStage)
