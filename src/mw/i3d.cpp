@@ -6215,12 +6215,8 @@ packet = func_00221080(packet, (const signed char *)theLinkValue, theIndices, (c
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002221E8);
 #endif
 
-// NON_MATCHING: 7/187 differ: the loads of the last two parameters come one place later
+// NON_MATCHING: 6 edits: the load of theContext and the shift of theAddress come before the saved registers, not after
 #ifdef NON_MATCHING
-extern void func_00225460(I3dDmaBuffer *theBuffer, const I3dDmaBufferRef *theRef);
-extern void func_00225FD8(I3dDmaBuffer *, I3dVector);
-extern float func_00226C18(const I3dViewState *theViewState, const I3dVector thePos);
-extern unsigned long long *func_002261B8(const I3dDmaBuffer *theBuffer, unsigned long long *thePacket, unsigned int theDestination, unsigned char theFlag);
 void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
                    const I3rItemEntry *theEnd, unsigned int theAddress,
                    unsigned int *theIndices, unsigned int theLinkValue,
@@ -6231,8 +6227,6 @@ void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
     I3dDmaBuffer buf1;
     I3dDmaBuffer buf2;
     I3dVector localVec;
-    I3dRenderItemContext *context;
-    register I3dRenderItemContext *held PS2_REG("$13");
     I3rItemEntry *entry;
     I3rItemEntry *end;
     I3dMatrix *ctxMat;
@@ -6244,11 +6238,11 @@ void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
     const I3dVector *ctxVec;
     const unsigned long long zero = 0;
 
-    held = theContext; theContext = 0; context = held; held = 0;
+    
     address = (unsigned long long)(int)theAddress << 32;
     entry = func_0022A7D0((I3rItem *)theItem);
     end = func_0022A7E0((I3rItem *)theItem);
-    valA4 = ((I3dGsWord *)(__SIZE_TYPE__)((I3dGsWord *)&context->m_unkA4)->m_word[0])->m_word[0]; valA0 = ((I3dGsWord *)(__SIZE_TYPE__)((I3dGsWord *)&context->m_unkA0)->m_word[0])->m_word[0]; ctxMat = (I3dMatrix *)((I3dPointerWord *)&context->m_unk98)->m_pointer; draw = (I3dDraw *)((I3dPointerWord *)&theStage->m_draw)->m_pointer; view = (I3dViewState *)((I3dPointerWord *)&theStage->m_unk834)->m_pointer;
+    valA4 = ((I3dGsWord *)(__SIZE_TYPE__)((I3dGsWord *)&theContext->m_unkA4)->m_word[0])->m_word[0]; valA0 = ((I3dGsWord *)(__SIZE_TYPE__)((I3dGsWord *)&theContext->m_unkA0)->m_word[0])->m_word[0]; ctxMat = (I3dMatrix *)((I3dPointerWord *)&theContext->m_unk98)->m_pointer; draw = (I3dDraw *)((I3dPointerWord *)&theStage->m_draw)->m_pointer; view = (I3dViewState *)((I3dPointerWord *)&theStage->m_unk834)->m_pointer;
     do {
         typeof(entries[0]) *q = entries;
         unsigned int out = (unsigned int)func_0021F320(draw);
@@ -6270,7 +6264,7 @@ void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
             out = (unsigned int)func_00225670(&buf1, &buf2, (unsigned long long *)out, start,
                                  start + I3D_U24(data->m_unk4), ctxMat, valA4, valA0);
             func_00225FD8(&buf1, localVec);
-            func_00236A08(localVec, (const float (*)[4])context->m_unk94, localVec);
+            func_00236A08(localVec, (const float (*)[4])theContext->m_unk94, localVec);
             q->m_unk0C = func_00226C18(view, localVec);
             out = (unsigned int)(((unsigned int)out + 0xF) & ~0xF);
             q->m_unk00 = ((unsigned int)out << 4) >> 4;
@@ -6285,21 +6279,21 @@ void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
             q->m_unk10 = theFlag;
             ++q;
         } while (entry != batchEnd);
-ctxVec = (const I3dVector *)&context->m_unk80;
+ctxVec = (const I3dVector *)&theContext->m_unk80;
 
         func_0021F328(draw, (unsigned int)ret);
         {
             typeof(entries[0]) *iter;
 
             for (iter = entries; iter != q; ++iter) {
-                float depth = iter->m_unk0C; int bits = *(int *)&depth;
+                 
                 unsigned long long *packet;
                 unsigned long long *cur;
                 unsigned long long linkTag;
                 unsigned long long addressTag;
 
                 addressTag = (address | 0x50000000ULL);
-                packet = func_00223B88(thePacket, bits ^ ((bits >> 31) | 0x80000000U), 0, (unsigned int)theEnd);
+                packet = func_00223B88(thePacket, depthKey(iter->m_unk0C), 0, (unsigned int)theEnd);
                 __builtin_memcpy(&packet[0], &addressTag, 8);
                 __builtin_memcpy(&packet[1], &zero, 8);
                 cur = packet + 2; packet = cur;
