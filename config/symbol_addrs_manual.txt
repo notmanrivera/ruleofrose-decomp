@@ -1841,7 +1841,7 @@ setSitMode__10MagLifeBwni = 0x00125A20; // type:func
 // setTargetPos__10MagLifeBwnP10MagBwnVec4: copies a vec4 into m_targetPos and sets m_isDirty when x, y or z changes
 setTargetPos__10MagLifeBwnP10MagBwnVec4 = 0x00125A3C; // type:func
 // unk/002043DC.cpp, system start-up and shutdown (free functions; sysTermDevices' entry is in the donor section above, replacing func_002049D4).
-// sysInitDevices__Fv: enables SndMan (func_0017F164 on D_007B2580), then sceDbcInit, scePad2Init(0), sceMcInit; main's init (func_002046D4) calls it first
+// sysInitDevices__Fv: enables SndMan (func_0017F164 on D_007B2580), then sceDbcInit, scePad2Init(0), sceMcInit; main's init (sysStartGame) calls it first
 sysInitDevices__Fv = 0x0020499C; // type:func
 // sysTermDevices__Fv (0x002049D4): sceMcEnd, scePad2End, sceDbcEnd, the reverse of sysInitDevices
 // sysTerm__Fv: MagSystem::term on D_006E9840, then sysTermDevices; the last call in main
@@ -3245,3 +3245,19 @@ vmTurnMove = 0x0020B3C0; // type:func
 vmEnemy = 0x0020C4C8; // type:func
 vmSound = 0x0020C6FC; // type:func
 vmMovie = 0x0020D428; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): SysNowLoading and the exceptions.
+sysPrintException = 0x00204A00; // type:func
+sysHookExceptions = 0x00204BF8; // type:func
+sysUnhookExceptions = 0x00204CA4; // type:func
+nowLoadingReadTexture = 0x00204D38; // type:func
+nowLoadingSetST = 0x00204E68; // type:func
+nowLoadingMakePacket = 0x00204E98; // type:func
+nowLoadingSendTexture = 0x00205078; // type:func
+nowLoadingClearVram = 0x002050E8; // type:func
+nowLoadingDraw = 0x002051CC; // type:func
+nowLoadingStart = 0x002052AC; // type:func
+nowLoadingEnd = 0x00205394; // type:func
+sysParseArgs = 0x002043DC; // type:func
+sysStartGame = 0x002046D4; // type:func
+sysInitGraph = 0x0020491C; // type:func
+vmDialog = 0x00208518; // type:func

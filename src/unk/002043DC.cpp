@@ -52,20 +52,20 @@ struct SysNowLoadingCtor : public SysNowLoading {
 static inline void setVRate(int r) { MagSystem::m_v_rate = r; }
 extern SysNowLoadingCtor *D_002D8FFC;
 void sysInitDevices();
-extern "C" void func_0020491C();
+extern "C" void sysInitGraph();
 extern "C" void func_00204148();
-extern "C" void func_002052AC(SysNowLoading *);
+extern "C" void nowLoadingStart(SysNowLoading *);
 extern "C" void func_0013C928(MagScene *);
 extern "C" int seqInitDir(int, int);   // sequence/sequence.cpp
 extern "C" void gamLoadCommon(GamMan *);
 extern "C" void gamLoadChapter(GamMan *, int);
-extern "C" void func_00205394(SysNowLoading *);
+extern "C" void nowLoadingEnd(SysNowLoading *);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 void sysTermDevices();
 extern GamTaskMan D_007A3D80;
 extern int D_007B45C0;
 
-extern "C" int func_002043DC(int argc, char **argv)
+extern "C" int sysParseArgs(int argc, char **argv)
 {
     int ret = 0x63;
     int mode = 0;
@@ -136,7 +136,7 @@ extern "C" void func_0023FFE0(void *(*)(void *, int));
 extern "C" void func_00240010(void (*)(void *));
 extern "C" void rxSysAddExceptionHandler();
 extern "C" void func_00243608(int);
-extern "C" void func_002046D4(int);
+extern "C" void sysStartGame(int);
 extern "C" void gameLoop();
 void sysTerm();
 int main(int argc, char **argv)
@@ -144,7 +144,7 @@ int main(int argc, char **argv)
     int mode;
     int handle;
 
-    mode = func_002043DC(argc, argv);
+    mode = sysParseArgs(argc, argv);
     snprintf(D_007B45D0, 0x40, "0.1.%sn.%s.%s", D_002D9E18, "Jul 27 2006", "22:25:45");
     // Never taken; the game's .rodata still holds this second version string.
     if (0) {
@@ -164,21 +164,21 @@ int main(int argc, char **argv)
     strcpy(getSndName(&D_007B2580), argv[0]);
     rxSysAddExceptionHandler();
     func_00243608(1);
-    func_002046D4(mode);
+    sysStartGame(mode);
     gameLoop();
     sysTerm();
     return 0;
 }
 
-extern "C" void func_002046D4(int arg0)
+extern "C" void sysStartGame(int arg0)
 {
     sysInitDevices();
-    func_0020491C();
+    sysInitGraph();
     func_00204148();
     D_006E9840.initSceneState();
     D_002D8FFC = new SysNowLoadingCtor;
     if (D_002D8FFC != 0) {
-        func_002052AC(D_002D8FFC);
+        nowLoadingStart(D_002D8FFC);
         D_006E9840.setLightSet(1, 1, 1, 1, 1, 1, 0);
         func_0013C928(&D_006E9840.m_scene);
         D_006E9840.start();
@@ -187,10 +187,10 @@ extern "C" void func_002046D4(int arg0)
         if (arg0 != -1) {
             gamLoadChapter(&D_007812C0, arg0);
         }
-        func_00205394(D_002D8FFC);
+        nowLoadingEnd(D_002D8FFC);
         SysNowLoadingCtor *p = D_002D8FFC;
         if (p != 0) {
-            func_00205394(p);
+            nowLoadingEnd(p);
             delete p;
         }
         D_007812C0.m_cursolInitFlgItem = 1;
@@ -231,7 +231,7 @@ extern "C" void gameLoop()
     }
 }
 
-extern "C" void func_0020491C()
+extern "C" void sysInitGraph()
 {
     sceGsDBuff db;
 
@@ -278,7 +278,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/002043DC", D_002FF7F8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002043DC", D_002FF808);
 
-extern "C" void func_00204A00(unsigned int status, unsigned int cause, unsigned int epc, unsigned int badvaddr, unsigned int badpaddr, int *frame)
+extern "C" void sysPrintException(unsigned int status, unsigned int cause, unsigned int epc, unsigned int badvaddr, unsigned int badpaddr, int *frame)
 {
     if (D_002D90A0 == 0) {
         D_002D90A0 = 1;

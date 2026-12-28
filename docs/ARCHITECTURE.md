@@ -178,8 +178,8 @@ All of this is in `src/unk/002043DC.cpp`.
 | Step | Function | What it does | Mark |
 |---|---|---|---|
 | 1 | `main` (line 134) | reads the command line (step 2), builds the version string with the build date "Jul 27 2006", loads `IOPRP300.IMG`, starts the RX library, sets up the global heap and hands its allocators to the RX library, then runs steps 3 to 5 | [D] (one relocation differs) |
-| 2 | `func_002043DC` (line 56) | command line: `-m N` gives the starting chapter or mode passed to step 3 (default 99), `-l fre`, `ger`, `spa` or `ita` calls `MagSystem::startSequence(1..4)`, `-a` is ignored | [M] |
-| 3 | `func_002046D4` (line 167) | starts the sound driver, `sceDbcInit`, `scePad2Init` and `sceMcInit` (`func_0020499C`, line 236), resets the GS (`func_0020491C`, line 222), runs `func_00204148`, initialises `MagSystem`, shows the loading screen (`SysNowLoading`), sets up the scene (`func_0013C928`), starts `MagSystem`, sets up the script VM (`seqInitDir`), initialises `GamMan` (`gamLoadCommon`) and, unless the argument is -1, loads that chapter (`gamLoadChapter`); then removes the loading screen and switches to the 448-line display | [M] |
+| 2 | `sysParseArgs` (line 56) | command line: `-m N` gives the starting chapter or mode passed to step 3 (default 99), `-l fre`, `ger`, `spa` or `ita` calls `MagSystem::startSequence(1..4)`, `-a` is ignored | [M] |
+| 3 | `sysStartGame` (line 167) | starts the sound driver, `sceDbcInit`, `scePad2Init` and `sceMcInit` (`func_0020499C`, line 236), resets the GS (`sysInitGraph`, line 222), runs `func_00204148`, initialises `MagSystem`, shows the loading screen (`SysNowLoading`), sets up the scene (`func_0013C928`), starts `MagSystem`, sets up the script VM (`seqInitDir`), initialises `GamMan` (`gamLoadCommon`) and, unless the argument is -1, loads that chapter (`gamLoadChapter`); then removes the loading screen and switches to the 448-line display | [M] |
 | 4 | `gameLoop` (line 206) | the main loop, below; never returns | [M] |
 | 5 | `func_0020483C` (line 199) | shutdown: `MagSystem::term`, then `sceMcEnd`, `scePad2End`, `sceDbcEnd` | [M] |
 

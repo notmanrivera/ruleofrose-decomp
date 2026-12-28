@@ -95,7 +95,7 @@ def game_symbols():
 # compiler's output before it is assembled; objcopy --weaken then changes
 # nothing, and every name binds to the game's copy. Found 2026-12-13: each
 # of the 15 breaks-boot drafts of notes/BOOT_TEST.md called a function of
-# its own file this way (main: func_002043DC, its first call). ee-gcc 3.2's
+# its own file this way (main: sysParseArgs, its first call). ee-gcc 3.2's
 # assembler (mw/i3d) keeps the names already; the weak lines are harmless.
 GLOBL = re.compile(r"^\s*\.globl\s+([\w$.]+)", re.M)
 INCLUDE = re.compile(r'^\s*\.include\s+"([^"]+)"', re.M)

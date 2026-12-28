@@ -4,9 +4,9 @@
 //
 // Evidence:
 // - "system/sysnowloading.cpp" (D_002FF8D0) passed to BedMemory::alloc in
-//   func_002050E8 (line 0xF6) and func_002052AC (lines 0x130, 0x131).
-// - "cdrom0:\\DATA\\CMNTEX\\LOADING.BIN" (D_002FF8A0) loaded by func_00204D38.
-// - Layout of SysNowLoading comes from func_00204D38..func_00205394:
+//   nowLoadingClearVram (line 0xF6) and nowLoadingStart (lines 0x130, 0x131).
+// - "cdrom0:\\DATA\\CMNTEX\\LOADING.BIN" (D_002FF8A0) loaded by nowLoadingReadTexture.
+// - Layout of SysNowLoading comes from nowLoadingReadTexture..nowLoadingEnd:
 //   sceGsDBuff at +0x000 (0x230 bytes), sceGsLoadImage at +0x230 (0x60 bytes),
 //   m_texBuf at +0x290, m_dmaBuf at +0x294, m_dmaChan at +0x298, m_frame at +0x29C.
 #ifndef SYSTEM_SYSNOWLOADING_H

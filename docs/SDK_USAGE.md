@@ -41,7 +41,7 @@ Used broadly across game code, `mw/i3d`, and `rx/` (27 direct functions, 682 cal
 Called only by the RX library (`rx/filecdrom` and `rx/rxsys`), never directly by game code or `mw/i3d`: `rx/rxsys` calls `sceCdInit`, `sceCdMmode`, and `sceCdGetDiskType`; `rx/filecdrom` calls `sceCdMmode`, `sceCdGetDiskType`, `sceCdGetError`, `sceCdDiskReady`, `sceCdRead`, `sceCdReadClock`, `sceCdReadDvdDualInfo`, `sceCdStatus`, `sceCdSync`, and `sceCdTrayReq`. On PC and PS Vita, disc reads map to host file access against the extracted files or disc ISO (`port/src/sdk/libcdvd.cpp` + `port/src/host/vfs.cpp` on PC; `sceIoOpen`/`sceIoRead` or VFS on PS Vita), `sceCdReadClock` maps to the host RTC, and drive/tray status checks become stubs.
 
 ### `libdbc`
-Only `sceDbcInit` and `sceDbcEnd` are called, once each in `unk/002043DC` during startup (`func_002046D4`) and shutdown (`func_0020483C`). Internal device-bus setup/teardown is unknown from game calls alone (handled beneath `libpad2` and `libmc`), and on PC and PS Vita `sceDbcInit`/`sceDbcEnd` become no-op stubs.
+Only `sceDbcInit` and `sceDbcEnd` are called, once each in `unk/002043DC` during startup (`sysStartGame`) and shutdown (`func_0020483C`). Internal device-bus setup/teardown is unknown from game calls alone (handled beneath `libpad2` and `libmc`), and on PC and PS Vita `sceDbcInit`/`sceDbcEnd` become no-op stubs.
 
 ### `libdev`
 Only the four unit resets (`sceDevVif0Reset`, `sceDevVif1Reset`, `sceDevVu0Reset`, `sceDevVu1Reset`) are called, 3 times each in `rx/rxsys` and `unk/002043DC`; all other 41 `devvu0`/`devvu1`/`devvif*` routines are unreached. On PC and PS Vita, these become no-op stubs or hooks into the replacement GPU/renderer reset (`notes/LIBVU0_PORT.md`).

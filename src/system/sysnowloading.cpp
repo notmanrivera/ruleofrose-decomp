@@ -113,14 +113,14 @@ extern const float D_002FF8F0[4];
 extern const float D_002FF900[4];
 extern int D_007A3294;
 extern "C" int rand(void);
-extern "C" void func_00204A00(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, int *);
+extern "C" void sysPrintException(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, int *);
 extern const char D_002FF8D0[];
 extern const unsigned int D_002FF8C0[4];
 extern void *D_002D90A8[];
 extern int D_002D90E8;
 extern BedMemory D_006E9800;
 
-extern "C" void func_00204BF8()
+extern "C" void sysHookExceptions()
 {
     int i;
 
@@ -129,14 +129,14 @@ extern "C" void func_00204BF8()
     }
     D_002D90E8 = 1;
     for (i = 1; i < 8; i++) {
-        D_002D90A8[i] = SetDebugHandler(i, (void *)func_00204A00);
+        D_002D90A8[i] = SetDebugHandler(i, (void *)sysPrintException);
     }
     for (i = 10; i < 14; i++) {
-        D_002D90A8[i] = SetDebugHandler(i, (void *)func_00204A00);
+        D_002D90A8[i] = SetDebugHandler(i, (void *)sysPrintException);
     }
 }
 
-extern "C" void func_00204CA4()
+extern "C" void sysUnhookExceptions()
 {
     int i;
 
@@ -152,7 +152,7 @@ extern "C" void func_00204CA4()
     }
 }
 
-extern "C" void func_00204D38(SysNowLoading *self)
+extern "C" void nowLoadingReadTexture(SysNowLoading *self)
 {
     char path[32] = "cdrom0:\\DATA\\CMNTEX\\LOADING.BIN";
     sceGsLoadImage img;
@@ -173,7 +173,7 @@ extern "C" void func_00204D38(SysNowLoading *self)
     sceGsSyncPath(0, 0);
 }
 
-extern "C" void func_00204E68(SysNowLoading *self, unsigned int *dst, float u, float v)
+extern "C" void nowLoadingSetST(SysNowLoading *self, unsigned int *dst, float u, float v)
 {
     dst[0] = *(unsigned int *)&u;
     dst[1] = *(unsigned int *)&v;
@@ -181,7 +181,7 @@ extern "C" void func_00204E68(SysNowLoading *self, unsigned int *dst, float u, f
     dst[3] = 0;
 }
 
-extern "C" void func_00204E98(SysNowLoading *self, int idx);
+extern "C" void nowLoadingMakePacket(SysNowLoading *self, int idx);
 #ifdef TARGET_PS2
 static inline void zeroQuad(void *p) { *(u_long128 *)p = 0; }
 #else
@@ -218,7 +218,7 @@ static inline void setXYZ2(void *p, unsigned int x, unsigned int y, unsigned int
     q[3] = 0;
 }
 
-extern "C" void func_00204E98(SysNowLoading *self, int idx)
+extern "C" void nowLoadingMakePacket(SysNowLoading *self, int idx)
 {
     SysNowLoadQuad col = *(const SysNowLoadQuad *)D_002FF8C0;
     SysNowLoadQuad *p = (SysNowLoadQuad *)self->m_dmaBuf;
@@ -239,14 +239,14 @@ extern "C" void func_00204E98(SysNowLoading *self, int idx)
     setGifTag(p + n, 0x600B400000008001ULL, 0x412412);
     n++;
 
-    func_00204E68(self, p[n].m_w, 0.0f, (float)idx * 0.25f);
+    nowLoadingSetST(self, p[n].m_w, 0.0f, (float)idx * 0.25f);
     n++;
     *(u_long128 *)&p[n] = *(u_long128 *)&col;
     n++;
     setXYZ2(p + n, 0x8200, 0x8980, 0x10);
     n++;
 
-    func_00204E68(self, p[n].m_w, 1.0f, (float)(idx + 1) * 0.25f);
+    nowLoadingSetST(self, p[n].m_w, 1.0f, (float)(idx + 1) * 0.25f);
     n++;
     *(u_long128 *)&p[n] = *(u_long128 *)&col;
     n++;
@@ -257,7 +257,7 @@ extern "C" void func_00204E98(SysNowLoading *self, int idx)
     n++;
 }
 
-extern "C" void func_00205078(SysNowLoading *self)
+extern "C" void nowLoadingSendTexture(SysNowLoading *self)
 {
     sceGsLoadImage *img = &self->m_loadImage;
 
@@ -267,7 +267,7 @@ extern "C" void func_00205078(SysNowLoading *self)
     sceGsSyncPath(0, 0);
 }
 
-extern "C" void func_002050E8(SysNowLoading *self)
+extern "C" void nowLoadingClearVram(SysNowLoading *self)
 {
     void *buf;
     unsigned int i;
@@ -283,11 +283,11 @@ extern "C" void func_002050E8(SysNowLoading *self)
     D_006E9800.free(buf);
 }
 
-extern "C" void func_002051CC(SysNowLoading *self)
+extern "C" void nowLoadingDraw(SysNowLoading *self)
 {
     int odd;
 
-    func_00205078(self);
+    nowLoadingSendTexture(self);
     odd = (sceGsSyncV(0) == 0);
     sceGsSetHalfOffset((self->m_frame & 1) ? &self->m_dbuff.draw1 : &self->m_dbuff.draw0,
                     0x800, 0x800, odd);
@@ -299,11 +299,11 @@ extern "C" void func_002051CC(SysNowLoading *self)
     self->m_frame++;
     sceGsSyncPath(0, 0);
     if ((self->m_frame % 8) == 0) {
-        func_00204E98(self, (self->m_frame / 8) % 4);
+        nowLoadingMakePacket(self, (self->m_frame / 8) % 4);
     }
 }
 
-extern "C" void func_002052AC(SysNowLoading *self)
+extern "C" void nowLoadingStart(SysNowLoading *self)
 {
     self->m_texBuf = D_006E9800.alloc(0x100000, D_002FF8D0, 0x130, 0, 2);
     self->m_dmaBuf = D_006E9800.alloc(0x4000, D_002FF8D0, 0x131, 0, 2);
@@ -311,18 +311,18 @@ extern "C" void func_002052AC(SysNowLoading *self)
     sceGsSetDefDBuff(&self->m_dbuff, 0, 0x200, 0x1C0, 2, 0x3A, 1);
     *(u_long64 *)&self->m_dbuff.clear0.rgbaq = 0x3F80000000000000ULL;
     *(u_long64 *)&self->m_dbuff.clear1.rgbaq = 0x3F80000000000000ULL;
-    func_00204E98(self, 0);
-    func_002050E8(self);
-    func_00204D38(self);
+    nowLoadingMakePacket(self, 0);
+    nowLoadingClearVram(self);
+    nowLoadingReadTexture(self);
     *T0_MODE = 0x83;
 }
 
-extern "C" void func_00205394(SysNowLoading *self)
+extern "C" void nowLoadingEnd(SysNowLoading *self)
 {
     void *texBuf;
     void *dmaBuf;
 
-    func_002050E8(self);
+    nowLoadingClearVram(self);
     texBuf = self->m_texBuf;
     if (texBuf != 0) {
         D_006E9800.free(texBuf);
@@ -1694,7 +1694,7 @@ extern "C" int func_00208510()
 }
 
 
-extern "C" int func_00208518(unsigned int arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int vmDialog(unsigned int arg0, int arg1, int arg2, int arg3, int arg4)
 {
     register int base11 PS2_REG("$11");
 

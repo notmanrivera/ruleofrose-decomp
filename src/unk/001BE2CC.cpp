@@ -200,7 +200,7 @@ extern "C" int fileReaderBeginReq(FileReader *theOut, FileReadReq *theA, int the
 }
 
 struct SysNowLoading;
-extern "C" void func_002051CC(SysNowLoading *);
+extern "C" void nowLoadingDraw(SysNowLoading *);
 extern SysNowLoadingCtor *D_002D8FFC;
 extern "C" int fileReaderRun(FileReader *self, int arg1)
 {
@@ -253,7 +253,7 @@ extern "C" int fileReaderRun(FileReader *self, int arg1)
         if (arg1 == 0) {
             do {
                 if (D_002D8FFC != 0) {
-                    func_002051CC((SysNowLoading *)D_002D8FFC);
+                    nowLoadingDraw((SysNowLoading *)D_002D8FFC);
                 } else {
                     rxGsVSync(1);
                     func_0017F200(&D_007B2580);
