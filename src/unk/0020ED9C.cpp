@@ -1093,7 +1093,7 @@ extern "C" void func_002112D8(unsigned int arg0, unsigned int arg1, unsigned int
     *(int *)(base + ((arg3 >> 9) & 0x7C)) = x * y;
 };
 
-extern "C" int func_00211318(ScrMan *arg0, int arg1)
+extern "C" int scrWaitSteps(ScrMan *arg0, int arg1)
 {
     ScrCtx *temp_a0 = &(*(ScrCtxNode **)&D_007B4640)->m_ctx;
     int temp_v1 = temp_a0->m_timer;

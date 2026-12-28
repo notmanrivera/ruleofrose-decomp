@@ -45,7 +45,7 @@ int func_001BE048(MnuSelectLanguage *self);
 int func_001BE084(MnuSelectLanguage *self);
 int func_001BE0C0(MnuSelectLanguage *self);
 void func_001BE0CC(MnuSelectLanguage *self);
-int func_001BE110(MnuSelectLanguage *self, BedPad *thePad);
+int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad);
 }
 
 #endif // MNU_MNUSELECTLANGUAGE_H

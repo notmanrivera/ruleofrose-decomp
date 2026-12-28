@@ -48,7 +48,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD948);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMtnMove", D_002FD950);
 
-extern "C" void func_001E7F28(TskMtnMove *self, int arg1, int arg2, int arg3, int arg4, int arg5, float fparg0, float fparg1)
+extern "C" void mtnMoveInit(TskMtnMove *self, int arg1, int arg2, int arg3, int arg4, int arg5, float fparg0, float fparg1)
 {
     register float angle PS2_REG("$f20") = fparg1;
     float rot[4];
@@ -292,7 +292,7 @@ extern "C" int func_001E8FBC()
     return 1;
 }
 
-extern "C" void func_001E8FC4(TskMtnMove2 *self, int arg1, int arg2, int arg3, int arg4, unsigned int arg5, float fparg0)
+extern "C" void mtnMove2Init(TskMtnMove2 *self, int arg1, int arg2, int arg3, int arg4, unsigned int arg5, float fparg0)
 {
     new (self) TskMtnMove2;
     self->m_chrID = arg1;

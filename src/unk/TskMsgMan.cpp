@@ -93,7 +93,7 @@ extern "C" void func_001F0F9C(unsigned int, float, float);
 extern "C" int func_00191F98(S2dMes *, int);
 extern "C" int func_00191F44(S2dMes *, int);
 extern "C" int func_00191E58(S2dMes *, int, int);
-extern "C" void func_001F6308(int, int, int, int, unsigned int, float, const char *);
+extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" int func_001D8B5C(ObjStat *, float *);
 extern "C" void func_0018761C(MsgWin *, int);
@@ -289,7 +289,7 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         arg0->m_param.i[0] = getPCOid(&D_007812C0);
         func_001CB57C(&D_007812C0, rot.f);
         func_001D10D0(&D_007812C0, getPCOid(&D_007812C0), 0x80);
-        func_001F6308(func_001CBE38(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
+        chrPlayMotion(func_001CBE38(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
         func_001F5BDC(arg0->m_param.i[0], arg0->m_param.i[1], 0, 0, 0, 1.0f / 60.0f, rot.f[1]);
         eye.f[1] = pos.f[1];
         func_001CB520(&D_007812C0, eye.f);

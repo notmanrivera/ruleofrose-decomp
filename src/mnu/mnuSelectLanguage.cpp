@@ -189,7 +189,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
         func_001C9C1C(&D_007812C0, 0, 4);
         self->m_step = 4;
     case 4:
-        if (func_001BE110(self, thePad) == 1) {
+        if (selectLanguageRun(self, thePad) == 1) {
             self->m_step = 5;
         }
         func_0018C068(&self->m_rpk);
@@ -265,7 +265,7 @@ extern "C" void func_001BE0CC(MnuSelectLanguage *self)
     rpk->setUnk04(1);
 }
 
-extern "C" int func_001BE110(MnuSelectLanguage *self, BedPad *thePad)
+extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
 {
     int *cur;
     int ret = 0;

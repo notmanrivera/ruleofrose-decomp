@@ -453,7 +453,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8228);
 
 extern "C" void func_00193A1C(MnuBase *);
 extern "C" void diaryStepPages(MnuDiary *self);
-extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1);
+extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1);
 static inline MagScene *diaryScene(MnuDiary *self) { return (MagScene *)self->m_scene; }
 static inline bool diarySceneReady(MnuDiary *self) { return func_00131550(diaryScene(self)) >= 5; }
 static inline void clearBits(int *flags, int bits) { *flags &= ~bits; }
@@ -504,7 +504,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         }
         break;
     case 3:
-        if (func_0019946C(self, pad) == 0) {
+        if (diaryRun(self, pad) == 0) {
             func_001311BC(diaryScene(self), 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, 4, 0, 0);
@@ -538,7 +538,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
 
 inline int diaryPressed(unsigned int bits) { return (bits >> 13) & 1; }
 inline void diaryTick(unsigned int *counter) { *counter = (*counter + 1) % 300U; }
-extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1)
+extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
 {
     int temp_v0;
     int temp_v0_3;

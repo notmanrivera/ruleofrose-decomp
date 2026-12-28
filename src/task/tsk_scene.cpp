@@ -64,7 +64,7 @@ extern int _vt$15ScenePlaySingle;
 #endif
 extern "C" char _vt$11PLScenePlay[];
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_001F76E0(ScenePlaySingle *self);
+extern "C" int sceneSingleStep(ScenePlaySingle *self);
 extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self);
 
 extern "C" void func_001F7570(VoiceManager *self, int id, int vol, int pan, int theTimer)
@@ -118,13 +118,13 @@ extern "C" void dtor_15ScenePlaySingle(ScenePlaySingle *arg0, int arg1)
 
 extern "C" int func_001F76B0(ScenePlaySingle *self)
 {
-    func_001F76E0(self);
+    sceneSingleStep(self);
     sceneSingleMoveByMotion(self);
     return 0;
 }
 
 
-extern "C" int func_001F76E0(ScenePlaySingle *self)
+extern "C" int sceneSingleStep(ScenePlaySingle *self)
 {
     if (self->m_unk04 == 0) {
         return 0;

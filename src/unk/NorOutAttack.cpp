@@ -28,21 +28,21 @@ extern "C" int func_00119090__9MagSystem(void *);
 extern "C" int func_001442DC(int);
 extern "C" void func_001517E0(NorOutAttack *);
 extern "C" void func_0015195C(NorOutAttack *);
-extern "C" int func_001519B8(NorOutAttack *);
-// func_00151F1C compiles as in the game only with func_00166B74 declared
+extern "C" int norSlashStep(NorOutAttack *);
+// norThrownOff compiles as in the game only with func_00166B74 declared
 // to return int (one load-delay nop more); emy/emy.h has it as defined, void.
 
-extern "C" int func_00151F1C(NorOutAttack *);
-extern "C" int func_001520CC(NorOutAttack *);
+extern "C" int norThrownOff(NorOutAttack *);
+extern "C" int norWalkToBite(NorOutAttack *);
 extern "C" void func_0015246C(NorOutAttack *);
 extern "C" int func_00152544(NorOutAttack *);
-extern "C" void func_00152B24(NorOutAttack *);
-extern "C" void func_00152BB4(NorOutAttack *);
-extern "C" void func_00152C60(NorOutAttack *);
+extern "C" void norHoldStart(NorOutAttack *);
+extern "C" void norHoldTick(NorOutAttack *);
+extern "C" void norBite(NorOutAttack *);
 extern "C" void func_00152CFC(NorOutAttack *);
 extern "C" void func_00152DA4(NorOutAttack *);
 extern "C" void func_00152E40(NorOutAttack *);
-extern "C" void func_00152E90(NorOutAttack *);
+extern "C" void norStruggle(NorOutAttack *);
 extern "C" void func_00152F3C(NorOutAttack *);
 extern "C" int func_001536CC(void);
 extern "C" float func_00167E38(EmyOut *);
@@ -86,7 +86,7 @@ static inline void NorHitBite(NorOutAttack *self, unsigned int target)
     }
 }
 
-extern "C" int func_001515C4(NorMain *self)
+extern "C" int norNextBlow(NorMain *self)
 {
     if (++self->m_unk254 == D_002EFA60[self->m_unk250]) {
         int r = func_0010423C(0, 0x63);
@@ -123,7 +123,7 @@ int NorOutAttack::exec()
     ret = -1;
     switch (mode) {
         case 0:
-            res = func_001520CC(self);
+            res = norWalkToBite(self);
 block_11:
             ret = res;
             break;
@@ -131,10 +131,10 @@ block_11:
             res = func_00152544(self);
             goto block_11;
         case 2:
-            res = func_001519B8(self);
+            res = norSlashStep(self);
             goto block_11;
         case 3:
-            res = func_00151F1C(self);
+            res = norThrownOff(self);
             goto block_11;
     }
     return ret;
@@ -160,7 +160,7 @@ extern "C" void func_001517E0(NorOutAttack *self)
     self->m_unk48 = 0;
     self->m_unk54 = 0;
     if (((NorMain *)self->m_owner)->m_unk218 == 0) {
-        int mode = func_001515C4((NorMain *)self->m_owner);
+        int mode = norNextBlow((NorMain *)self->m_owner);
         self->m_unk40 = mode;
         switch (mode) {
         case 0: {
@@ -221,7 +221,7 @@ extern "C" void func_0015195C(NorOutAttack *self)
     func_00166F50(self, self->m_targetOid, 88.5f);
 }
 
-extern "C" int func_001519B8(NorOutAttack *self)
+extern "C" int norSlashStep(NorOutAttack *self)
 {
     float inRange1;
     float inRange2;
@@ -342,7 +342,7 @@ extern "C" int func_00151D4C(NorOutAttack *self, unsigned int target)
     return func_00169A98(p2, pos1, 55.0f) != 0;
 }
 
-extern "C" int func_00151F1C(NorOutAttack *self)
+extern "C" int norThrownOff(NorOutAttack *self)
 {
     float pos[4];
 
@@ -382,7 +382,7 @@ extern "C" int func_00151F1C(NorOutAttack *self)
     return -1;
 }
 
-extern "C" int func_001520CC(NorOutAttack *self)
+extern "C" int norWalkToBite(NorOutAttack *self)
 {
     float inRange;
     int arrived;
@@ -494,7 +494,7 @@ extern "C" void func_0015246C(NorOutAttack *self)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB28);
 
-extern "C" void func_00152748(NorOutAttack *);
+extern "C" void norGrab(NorOutAttack *);
 extern "C" int func_00152544(NorOutAttack *self)
 {
     struct {
@@ -544,19 +544,19 @@ extern "C" int func_00152544(NorOutAttack *self)
             }
             return -1;
         case 1:
-            func_00152748(self);
+            norGrab(self);
             return -1;
         case 2:
-            func_00152B24(self);
+            norHoldStart(self);
             return -1;
         case 3:
-            func_00152BB4(self);
+            norHoldTick(self);
             return -1;
         case 8:
-            func_00152E90(self);
+            norStruggle(self);
             return -1;
         case 4:
-            func_00152C60(self);
+            norBite(self);
             return -1;
         case 5:
             func_00152CFC(self);
@@ -571,7 +571,7 @@ extern "C" int func_00152544(NorOutAttack *self)
     return -1;
 }
 
-extern "C" void func_00152748(NorOutAttack *self)
+extern "C" void norGrab(NorOutAttack *self)
 {
     self->m_unk48++;
     if ((unsigned int)self->m_unk48 >= 11U) {
@@ -641,7 +641,7 @@ extern "C" void func_00152748(NorOutAttack *self)
     }
 }
 
-extern "C" void func_00152B24(NorOutAttack *self)
+extern "C" void norHoldStart(NorOutAttack *self)
 {
     if (!NorAnimDone(&D_007812C0, self)) {
         return func_00152F3C(self);
@@ -651,7 +651,7 @@ extern "C" void func_00152B24(NorOutAttack *self)
     self->m_unk58 = func_0010423C(5, 0x12);
 }
 
-extern "C" void func_00152BB4(NorOutAttack *self)
+extern "C" void norHoldTick(NorOutAttack *self)
 {
     func_00152F3C(self);
     emyTickVoice(self, 0xC, 0x1E, 0x58);
@@ -665,7 +665,7 @@ extern "C" void func_00152BB4(NorOutAttack *self)
     }
 }
 
-extern "C" void func_00152C60(NorOutAttack *self)
+extern "C" void norBite(NorOutAttack *self)
 {
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (++self->m_unk48 == 3) {
@@ -712,7 +712,7 @@ extern "C" void func_00152E40(NorOutAttack *self)
     }
 }
 
-extern "C" void func_00152E90(NorOutAttack *self)
+extern "C" void norStruggle(NorOutAttack *self)
 {
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {

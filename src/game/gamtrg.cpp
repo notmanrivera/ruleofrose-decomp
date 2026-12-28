@@ -3398,7 +3398,7 @@ extern "C" bool func_001DE8AC(GamTrgMan *arg0, const float *arg1, const GamTrgVe
     return false;
 }
 
-extern "C" void func_001DEA40(GamTrgMan *)
+extern "C" void pcPlayLastMotion(GamTrgMan *)
 {
     int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
     func_001F5BDC(oid, D_007812C0.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);

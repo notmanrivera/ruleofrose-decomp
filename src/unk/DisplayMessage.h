@@ -40,8 +40,8 @@ float func_00217F10(float, float);
 void func_001331F4(MagScene *, int, int, int, int, int, float);
 void func_001CC250(GamMan *, int, int, int, int, int);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
-void func_001E7F28(void *, int, int, int, int, int, float, float);
-void func_001E8FC4(void *, int, int, int, int, unsigned int, float);
+void mtnMoveInit(void *, int, int, int, int, int, float, float);
+void mtnMove2Init(void *, int, int, int, int, unsigned int, float);
 
 // Motion starters for the actor theOid (object id; not an actor, the
 // scene's model instead): motion number theMtn, or the motion named
@@ -52,7 +52,7 @@ void *func_001F59B4(int theOid, int theMtn, int theA, int theB, const char *theN
 void *func_001F5BDC(int theOid, int theMtn, int theA, int theB, const char *theName, float theSpeed, float theYaw);
 int func_001F5D90(int theOid, const char *theName, int theA, int theB, float theSpeed, float theYaw);
 void *func_001F5E48(int theOid, int theMtn, int theA, int theB, float theSpeed, float theYaw);
-void func_001F6308(int, int, int, int, unsigned int, float, const char *);
+void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 // DisplayMessage::DisplayMessage() (name: Duet 2026-12): stores the vtable
 // at +0x8C itself, so it stays a function under the ctor's mangled name
 // until DisplayMessage is a C++ class with virtuals.

@@ -117,7 +117,7 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
     SctCell *endCells[4];
     SctMap *sctMap;
 
-    switch (func_00200BC4(arg0)) {
+    switch (enemyMovePickEvent(arg0)) {
     case 0:
         return 1;
     case 1:
@@ -170,7 +170,7 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
     return 1;
 }
 
-extern "C" int func_00200BC4(TskEnemyMove *arg0)
+extern "C" int enemyMovePickEvent(TskEnemyMove *arg0)
 {
     int r = 0;
 

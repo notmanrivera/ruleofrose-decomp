@@ -285,7 +285,7 @@ extern "C" int Map05_Xiii_func_001943D8(MnuMap *, int) asm("func_001943D8");
 extern "C" int func_00195A34(MnuMap *);
 extern "C" int func_00196760(MnuMap *);
 extern "C" void func_00194370(MnuBase *, int);
-extern "C" int func_00195430(MnuMap *, BedPad *);
+extern "C" int mapRun(MnuMap *, BedPad *);
 extern "C" void func_0019586C(MnuMap *, float *);
 extern "C" void func_00195B78(MnuMap *, int);
 static inline bool Map05Ready(int object) { return func_00131550((MagScene *)object) >= 5; }
@@ -383,7 +383,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         }
         break;
     case 4:
-        if (func_00195430(arg0, arg1) == 0) {
+        if (mapRun(arg0, arg1) == 0) {
             func_001311BC((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
@@ -472,7 +472,7 @@ block_48:
 }
 
 extern MnuMapEntry D_0029BFB8[];
-extern "C" int func_00195430(MnuMap *arg0, BedPad *arg1)
+extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
 {
     float sp[2];
     int flags;
@@ -1292,7 +1292,7 @@ extern "C" void func_00196EFC(MnuPBook *);
 extern "C" void func_0019722C(MnuPBook *);
 extern "C" void func_001973FC(MnuPBook *);
 extern "C" void pbookStepPages(MnuPBook *);
-extern "C" int func_00197A74(MnuPBook *, BedPad *);
+extern "C" int pbookRun(MnuPBook *, BedPad *);
 static inline bool PBookStateReady(int object) { return func_00131550((MagScene *)object) >= 5; }
 static inline GamSysWork *PBookStateObject1(ScrMan *game) { return (GamSysWork *)game->m_varBufA; }
 static inline unsigned int *PBookStateObject2(ScrMan *game) { return ((MagGameFlags *)game->m_varBufB)->m_words; }
@@ -1357,7 +1357,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         }
         break;
     case 3:
-        if (func_00197A74(arg0, arg1) == 0) {
+        if (pbookRun(arg0, arg1) == 0) {
             func_001311BC((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, 4, 0, 0);
@@ -1389,7 +1389,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
     return var_s2;
 }
 
-extern "C" int func_00197A74(MnuPBook *arg0, BedPad *arg1)
+extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
 {
     int temp_v0;
     int temp_v1;

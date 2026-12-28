@@ -370,7 +370,7 @@ extern "C" int func_0017FD1C(SndMan *, const char *);
 extern "C" void func_001A97B0(MnuTitle *);
 extern "C" void func_001A988C(MnuTitle *);
 extern "C" int func_001A98DC(MnuTitle *, const BedPad *);
-extern "C" int func_001A98FC(MnuTitle *, const BedPad *);
+extern "C" int titleRunLogos(MnuTitle *, const BedPad *);
 extern "C" int func_001AA248(MnuTitle *, const BedPad *);
 extern "C" int func_001AA7D0(MnuTitle *, const BedPad *);
 extern "C" int func_001AABB4(MnuTitle *, const BedPad *);
@@ -432,7 +432,7 @@ extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
         int loaded;
         switch (self->m_mode) {
         case 0:
-            handled = func_001A98FC(self, pad);
+            handled = titleRunLogos(self, pad);
             if (handled) {
                 if (handled == 1) {
 changeMode:
@@ -727,7 +727,7 @@ static inline void titlePlayMovie(const char *name)
     titleRate(1);
 }
 
-extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
+extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
 {
     int result = 0;
     switch (self->m_subStep) {

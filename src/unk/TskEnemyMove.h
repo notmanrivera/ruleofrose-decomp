@@ -136,7 +136,7 @@ int func_002002CC(TskEnemyAct *);
 int func_00200444(TskEnemyAct *);
 int func_002005B8(TskEnemyAct *);
 int func_00200988(TskEnemyMove *, float *);
-int func_00200BC4(TskEnemyMove *);
+int enemyMovePickEvent(TskEnemyMove *);
 void func_00200D18(TskEnemyMove *, float *);
 int func_00201164(TskEnemyMove *, float *);
 void func_00201524(TskEnemyMove *, float *);

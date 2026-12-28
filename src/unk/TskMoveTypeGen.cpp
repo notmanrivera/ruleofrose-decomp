@@ -34,18 +34,18 @@ extern "C" int mtnStepsForWay(unsigned int, unsigned short, float, float, int *,
 extern "C" void func_001F1298(unsigned int, float, int, float);
 extern "C" void func_001EAFB0(TskMoveTypeGen *, float);
 extern "C" void func_001F1670(unsigned int, float, int, float, float, int, int);
-extern "C" float func_001EA5EC(TskMoveTypeGen *);
-extern "C" void func_001ED1D0(TskMoveSectaFindPath *);
+extern "C" float moveGenAim(TskMoveTypeGen *);
+extern "C" void moveSectaAim(TskMoveSectaFindPath *);
 extern "C" float moveGenInit(TskMoveTypeGen *);
 extern "C" void func_001F0434(void *, unsigned int, int, int, float, float, float, int, int);
 extern "C" void sceVu0AddVector(float *, float *, const float *);
 extern "C" int rand();
 extern "C" void func_001F11A0(int, float, float, float);
 extern "C" void func_001F0F9C(unsigned int, float, float);
-extern "C" void func_001EC834(TskMovePointPath *);
+extern "C" void movePathAim(TskMovePointPath *);
 extern "C" float speedForSteps(int, float);
 extern "C" int stepsForTurn(float, float);
-extern "C" void func_001F6308(int, int, int, int, unsigned int, float, const char *);
+extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" float func_001333E4(MagScene *, int, int);
 extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
@@ -171,7 +171,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
             arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, angle);
             arg0->m_halfCnt = 0;
         } else {
-            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+            chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
         break;
     }
@@ -188,7 +188,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
             arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
             arg0->m_halfCnt = 0;
         } else {
-            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+            chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
         break;
     }
@@ -212,7 +212,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
             arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
             arg0->m_vel.f[1] = 0.0f;
             arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
-            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+            chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
         if (arg0->m_type == 4 || arg0->m_type == 12) {
             arg0->m_cnt = arg0->m_fixedCnt = arg0->m_unkA4;
@@ -239,7 +239,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
             arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
             arg0->m_vel.f[1] = 0.0f;
             arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
-            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+            chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
         break;
     case 7:
@@ -257,7 +257,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
         arg0->m_vel.f[1] = 0.0f;
         arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
-        func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         break;
     case 2:
     case 10:
@@ -272,7 +272,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
             arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
             arg0->m_halfCnt = 0;
         } else {
-            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+            chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
         break;
     case 6:
@@ -294,7 +294,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
             arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
             arg0->m_vel.f[1] = 0.0f;
             arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
-            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+            chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
         break;
     }
@@ -308,7 +308,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
     return angle;
 }
 
-extern "C" float func_001EA5EC(TskMoveTypeGen *arg0)
+extern "C" float moveGenAim(TskMoveTypeGen *arg0)
 {
     float dist;
     float angle = 0.0f;
@@ -349,7 +349,7 @@ extern "C" float func_001EA5EC(TskMoveTypeGen *arg0)
             arg0->m_vel.f[0] = sinf(angle) * arg0->m_speed;
             arg0->m_vel.f[1] = 0.0f;
             arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
-            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+            chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         }
         if (arg0->m_type == 4 || arg0->m_type == 12) arg0->m_cnt = arg0->m_fixedCnt;
         break;
@@ -439,7 +439,7 @@ extern "C" int moveGenStep(TskMoveTypeGen *arg0)
     return 0;
 }
 
-extern "C" int func_001EACB8(TskMoveTypeGen *arg0)
+extern "C" int moveGenStepByMotion(TskMoveTypeGen *arg0)
 {
     float dist;
     float ang;
@@ -524,7 +524,7 @@ extern "C" int func_001EAF00(TskMoveTypeGen *arg0)
     if ((unsigned int)arg0->m_chrID >= 0x201U) {
         arg0->m_chrID = arg0->m_obj->getChrID();
     }
-    func_001EAFB0(arg0, func_001EA5EC(arg0));
+    func_001EAFB0(arg0, moveGenAim(arg0));
     temp_v0 = arg0->m_fixedCnt;
     if (temp_v0 > 0) {
         arg0->m_cnt = temp_v0;
@@ -609,14 +609,14 @@ TskMoveTypeRound::TskMoveTypeRound(int theOid, int theMode, int theTarget, int t
         m_targetChrID = func_001CBE38(&D_007812C0, theTarget);
         GET_ACTOR_VEC(m_targetPos, m_targetChrID, m_pos);
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCB8;
-        func_001F6308(m_chrID, theMtn, 0, 0x100, theOid, theMtnSpeed, 0);
+        chrPlayMotion(m_chrID, theMtn, 0, 0x100, theOid, theMtnSpeed, 0);
         break;
     case 1:
         m_targetPos.f[0] = ((TskVec4 *)theTarget)->f[0];
         m_targetPos.f[1] = ((TskVec4 *)theTarget)->f[1];
         m_targetPos.f[2] = ((TskVec4 *)theTarget)->f[2];
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCC0;
-        func_001F6308(m_chrID, theMtn, 0, 0x100, theOid, theMtnSpeed, 0);
+        chrPlayMotion(m_chrID, theMtn, 0, 0x100, theOid, theMtnSpeed, 0);
         break;
     case 2:
         m_targetOid = theTarget;
@@ -717,7 +717,7 @@ extern "C" void func_001EBB80(TskMoveTypeRound *arg0) {
 }
 
 extern unsigned int D_007A3220;
-extern "C" void func_001EBDE8(TskMoveTypeRound *arg0) {
+extern "C" void moveRoundAim(TskMoveTypeRound *arg0) {
     volatile float predicted[4];
     float dist;
     float *pos = &arg0->m_targetPos.f[0];
@@ -850,9 +850,9 @@ TskMovePointPath::TskMovePointPath(int theOid, unsigned int theType, int theNum,
         break;
     }
     if (m_type < 4) {
-        func_001F6308(m_chrID, m_mtn, 0, 0x100, theOid, m_mtnSpeed, 0);
+        chrPlayMotion(m_chrID, m_mtn, 0, 0x100, theOid, m_mtnSpeed, 0);
     }
-    func_001EC834(this);
+    movePathAim(this);
 }
 
 TskMovePointPath::~TskMovePointPath()
@@ -881,7 +881,7 @@ int TskMovePointPath::exec(int, int, void *)
         func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
         return 1;
     }
-    func_001EC834((TskMovePointPath *)arg0);
+    movePathAim((TskMovePointPath *)arg0);
     return 0;
 }
 
@@ -925,7 +925,7 @@ int TskMovePointPath::nextPointRandom()
 }
 
 
-extern "C" void func_001EC834(TskMovePointPath *arg0)
+extern "C" void movePathAim(TskMovePointPath *arg0)
 {
     float dist;
     float angle;
@@ -1000,7 +1000,7 @@ TskMoveSectaFindPath::TskMoveSectaFindPath(unsigned int theOid, int theSecta, in
     }
     func_001D81F0(&D_007812C0, func_001F6878(theOid), m_unk224, m_unk228, (SctCellPath *)m_waypoints);
     if (m_waypointNum > 0) {
-        func_001ED1D0(this);
+        moveSectaAim(this);
     } else {
         if (m_unk290 != 0) *m_unk290 = 4;
     }
@@ -1051,7 +1051,7 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
             float frames = dist / arg0->m_unk230.f[0];
             arg0->m_vel.f[2] = cs;
             arg0->m_cnt = (int)frames;
-            func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+            chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         } else {
             arg0->m_cnt = mtnStepsForWay(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_mtn, arg0->m_mtnSpeed);
         }
@@ -1085,7 +1085,7 @@ extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
         vu0CopyVector((float *)&arg0->m_prevPos, pos->f);
         return 0;
     }
-    func_001ED1D0((TskMoveSectaFindPath *)arg0);
+    moveSectaAim((TskMoveSectaFindPath *)arg0);
     return 0;
 }
 
@@ -1171,7 +1171,7 @@ int TskMoveSectaFindPath::exec(int, int, void *)
         }
         return 1;
     }
-    func_001ED1D0((TskMoveSectaFindPath *)arg0);
+    moveSectaAim((TskMoveSectaFindPath *)arg0);
     return 0;
 }
 
@@ -1182,7 +1182,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMoveTypeGen", D_002FDDB8);
 
 extern const int D_002FDDB8[2];
 
-extern "C" void func_001ED1D0(TskMoveSectaFindPath *arg0)
+extern "C" void moveSectaAim(TskMoveSectaFindPath *arg0)
 {
     float dist, angle;
     GET_ACTOR_VEC(arg0->m_pos, arg0->m_chrID, m_pos);
@@ -1198,7 +1198,7 @@ extern "C" void func_001ED1D0(TskMoveSectaFindPath *arg0)
         arg0->m_vel.f[1] = 0.0f;
         arg0->m_vel.f[2] = cosf(angle) * arg0->m_unk230.f[0];
         arg0->m_cnt = (int)(dist / arg0->m_unk230.f[0]);
-        func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
+        chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
     } else {
         arg0->m_cnt = mtnStepsForWay(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_mtn, arg0->m_mtnSpeed);
     }
@@ -2149,7 +2149,7 @@ int TskChrRot::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-extern "C" int func_001F090C(TskChrRot *arg0) {
+extern "C" int chrRotStep(TskChrRot *arg0) {
     if (arg0->m_unk38-- >= 0) {
         float angle = arg0->m_rot.f[1] + arg0->m_unk34;
         if (angle < -3.14159265358979323846) angle += 6.28318530717958647692;
@@ -2175,7 +2175,7 @@ extern "C" int func_001F090C(TskChrRot *arg0) {
 
 static inline float wrap0B50(float a) { if(a < -3.14159265358979323846) a += 6.28318530717958647692; if(a > 3.14159265358979323846) a -= 6.28318530717958647692; return a; }
 // Ends a turn once the player faces the target angle.
-extern "C" int func_001F0B50(TskChrRot *arg0) {
+extern "C" int chrRotCheckDone(TskChrRot *arg0) {
     float yaw = arg0->m_actor->func_0010A650();
     if(ABS_F(wrap0B50(yaw - arg0->m_unk30)) <= 0.1f) {
         if(arg0->m_unk40) func_001F5BDC(arg0->m_oid, 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);

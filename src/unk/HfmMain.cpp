@@ -39,16 +39,16 @@ extern "C" int func_001442DC(int id);
 // This file's matched code needs an int-returning emyPlayMotion (a void one
 // drops a nop in HfmOutCounter::enter); unk/00166AD0.h declares it void.
 extern "C" int func_001680A0_v0(EmyOut *out, int mtn, int flg) asm("emyPlayMotion");
-extern "C" void func_00147A28(HfmOutRide *self);
+extern "C" void hfmRideGrab(HfmOutRide *self);
 extern "C" void func_00147E04(HfmOutRide *self);
 extern "C" void func_00147E94(HfmOutRide *self);
-extern "C" void func_00147F00(HfmOutRide *self);
-extern "C" void func_00148060(HfmOutRide *self);
+extern "C" void hfmRideHoldWait(HfmOutRide *self);
+extern "C" void hfmRideHoldHit(HfmOutRide *self);
 extern "C" void func_001480E0(HfmOutRide *self);
 extern "C" void func_001481B8(HfmOutRide *self);
 extern "C" void func_0014827C(HfmOutRide *self);
 extern "C" void func_00148304(HfmOutRide *self);
-extern "C" void func_0014837C(HfmOutRide *self);
+extern "C" void hfmRideSqueeze(HfmOutRide *self);
 
 struct HfmOutWalk : EmyOut {
     int m_stepTimer;                    // +0x38: frames in the current step, cleared by setStep
@@ -192,10 +192,10 @@ extern "C" void func_00146AE4(HfmOutRide *);
 extern "C" void func_00146BF0(HfmOutRide *);
 extern "C" void func_00146C8C(HfmOutRide *, float);
 extern "C" int func_00146D88(HfmOutRide *);
-extern "C" int func_001473E4(HfmOutRide *);
+extern "C" int hfmRideJump(HfmOutRide *);
 extern "C" void func_00147760(HfmOutRide *);
 extern "C" int func_00147840(HfmOutRide *);
-extern "C" int func_00148450(HfmOutRide *);
+extern "C" int hfmRidePickHold(HfmOutRide *);
 extern "C" int func_001484EC(HfmOutRide *);
 extern "C" void func_00148620(HfmOutRide *);
 extern "C" void func_00148A00(HfmOutRide *);
@@ -1338,7 +1338,7 @@ block_11:
             ret = res;
             break;
         case 1:
-            res = func_001473E4(self);
+            res = hfmRideJump(self);
             goto block_11;
         case 2:
             res = func_00147840(self);
@@ -1598,7 +1598,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
     return -1;
 }
 
-extern "C" int func_001473E4(HfmOutRide *self)
+extern "C" int hfmRideJump(HfmOutRide *self)
 {
     switch (self->m_step) {
     case 0:
@@ -1731,7 +1731,7 @@ extern "C" int func_00147840(HfmOutRide *self)
         }
         break;
     case 1:
-        func_00147A28(self);
+        hfmRideGrab(self);
         break;
     case 2:
         func_00147E04(self);
@@ -1740,16 +1740,16 @@ extern "C" int func_00147840(HfmOutRide *self)
         func_00147E94(self);
         break;
     case 4:
-        func_00147F00(self);
+        hfmRideHoldWait(self);
         break;
     case 9:
         func_00148304(self);
         break;
     case 10:
-        func_0014837C(self);
+        hfmRideSqueeze(self);
         break;
     case 5:
-        func_00148060(self);
+        hfmRideHoldHit(self);
         break;
     case 6:
         func_001480E0(self);
@@ -1764,7 +1764,7 @@ extern "C" int func_00147840(HfmOutRide *self)
     return -1;
 }
 
-extern "C" void func_00147A28(HfmOutRide *self)
+extern "C" void hfmRideGrab(HfmOutRide *self)
 {
     self->m_unk48++;
     if (self->m_unk48 >= 7) {
@@ -1849,18 +1849,18 @@ extern "C" void func_00147E04(HfmOutRide *self)
     }
     func_00146C8C(self, -3.0f);
     func_001680A0_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
-    func_00148450(self);
+    hfmRidePickHold(self);
 }
 
 extern "C" void func_00147E94(HfmOutRide *self)
 {
     if (HfmAnimDone(self, &D_007812C0) != 0) {
         func_001680A0_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
-        func_00148450(self);
+        hfmRidePickHold(self);
     }
 }
 
-extern "C" void func_00147F00(HfmOutRide *self)
+extern "C" void hfmRideHoldWait(HfmOutRide *self)
 {
     int sysState;
     int timer;
@@ -1899,7 +1899,7 @@ extern "C" void func_00147F00(HfmOutRide *self)
     }
 }
 
-extern "C" void func_00148060(HfmOutRide *self)
+extern "C" void hfmRideHoldHit(HfmOutRide *self)
 {
     int frame;
     int left;
@@ -1991,11 +1991,11 @@ extern "C" void func_00148304(HfmOutRide *self)
         }
     } else {
         func_001680A0_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
-        func_00148450(self);
+        hfmRidePickHold(self);
     }
 }
 
-extern "C" void func_0014837C(HfmOutRide *self)
+extern "C" void hfmRideSqueeze(HfmOutRide *self)
 {
     self->m_unk6C = self->m_unk6C - 1;
     emyTickVoice(self, 1, 0xA, 0x13);
@@ -2008,11 +2008,11 @@ extern "C" void func_0014837C(HfmOutRide *self)
         self->stopVoice();
         func_001FAC60(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_targetOid, 0);
         func_001680A0_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
-        func_00148450(self);
+        hfmRidePickHold(self);
     }
 }
 
-extern "C" int func_00148450(HfmOutRide *self)
+extern "C" int hfmRidePickHold(HfmOutRide *self)
 {
     int r;
 

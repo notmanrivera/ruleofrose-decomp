@@ -90,7 +90,7 @@ extern "C" int stepsForTurn(float, float);
 extern "C" int func_001FBC0C(TskCamera *, int, void *);
 extern "C" int func_0020F140(ScrMan *);
 extern "C" void func_0020F1A8(ScrMan *);
-extern "C" int func_00211318(ScrMan *, int);
+extern "C" int scrWaitSteps(ScrMan *, int);
 extern "C" void func_002113A4(ScrMan *, int);
 extern "C" void func_002120AC(ScrMan *, int, int, int, int, int, const char *);
 extern "C" void func_00212920(ScrMan *, int, int);
@@ -407,7 +407,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         if (arg1 == 0) {
             return 0;
         }
-        return (func_00211318(&D_007A4440, arg1) == 0) ? 0 : 0xCCCCCCCC;
+        return (scrWaitSteps(&D_007A4440, arg1) == 0) ? 0 : 0xCCCCCCCC;
     case 1:
         return (func_001CB1C0(&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
     case 2:
@@ -430,7 +430,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         }
         return 0;
     case 6:
-        if (func_00211318(&D_007A4440, 0x11U) != 0) {
+        if (scrWaitSteps(&D_007A4440, 0x11U) != 0) {
             return 0xCCCCCCCC;
         }
         return (D_007812C0.func_001D1A48() == 0) ? 0 : 0xCCCCCCCC;
@@ -970,7 +970,7 @@ extern "C" void func_001CBDFC(GamMan *, int, GamScriptBlock *);
 extern "C" void requestFadeIn(MagScene *, int, int, int);
 extern "C" void func_001C3D38(GamMan *);
 extern "C" void func_001DEAAC(GamTrgMan *);
-extern "C" void func_001DEA40(GamTrgMan *);
+extern "C" void pcPlayLastMotion(GamTrgMan *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" void func_001E7724(GamTaskMan *, int);
 extern "C" void func_001F4184(TskSysFunc *, int, int, int);
@@ -1137,7 +1137,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         break;
     }
     case 41:
-        func_001DEA40(D_007812C0.getTrgMan());
+        pcPlayLastMotion(D_007812C0.getTrgMan());
         break;
     case 42: {
         int mot = D_007812C0.m_pcLastMot;
@@ -2537,7 +2537,7 @@ extern "C" void func_00133144(MagScene *, int, int, int, int, int, float);
 extern "C" void func_00133324(MagScene *, int, const char *, int, int, int, float);
 extern "C" float func_001333E4(MagScene *, int, int);
 extern "C" void func_001F61EC(unsigned int);
-extern "C" void func_001F6308(int, int, int, int, unsigned int, float, const char *);
+extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     float stack;
@@ -2563,7 +2563,7 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
             }
             break;
         case 5:
-            func_001F6308(temp_s1, 0, mode, flags, arg1, *weight, (const char *)arg2);
+            chrPlayMotion(temp_s1, 0, mode, flags, arg1, *weight, (const char *)arg2);
             break;
         case 6:
             if (((arg1 >> 0x1C) & 3) == 1) {
@@ -2596,7 +2596,7 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
             break;
         case 3:
 block_16:
-            func_001F6308(temp_s1, arg2, mode, flags, arg1, *weight, 0);
+            chrPlayMotion(temp_s1, arg2, mode, flags, arg1, *weight, 0);
             break;
         case 1:
         case 10:
@@ -3976,7 +3976,7 @@ extern "C" int func_0020BD00()
 
 // Script command: walks the object theOid around a target, along points or
 // through sectas (theCmd picks which).
-extern "C" int func_0020BD08(unsigned int theCmd, unsigned int theOid, int theNum, int theArg, int theArg2, int theLast)
+extern "C" int vmWalkObj(unsigned int theCmd, unsigned int theOid, int theNum, int theArg, int theArg2, int theLast)
 {
     if (func_001D046C(&D_007812C0, theOid) == 0) {
         return 0;
@@ -4729,7 +4729,7 @@ extern "C" int func_0020D428(unsigned int arg0, int arg1)
     {
       func_001E7724(&D_007A3D80, *field2);
     }
-      temp_v0 = func_00211318(&D_007A4440, 5U);
+      temp_v0 = scrWaitSteps(&D_007A4440, 5U);
       if (temp_v0 == 0)
     {
       return 0;

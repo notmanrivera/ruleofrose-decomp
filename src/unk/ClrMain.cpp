@@ -151,7 +151,7 @@ extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" float func_0010A650__8DogActor(void *);
 extern "C" int clrStepDmgList(ClrMain *);
-extern "C" int func_0014E850(ClrOutUp *, int);
+extern "C" int clrUpStep(ClrOutUp *, int);
 extern "C" int func_0014FEBC(ClrOutAtk *, int);
 extern "C" void func_00150290(ClrOutAtk *);
 extern "C" int func_00150804(ClrOutAtk *, unsigned int);
@@ -172,7 +172,7 @@ extern "C" int func_0014E37C(ClrMain *self);
 extern "C" int func_0014E384(ClrMain *self);
 extern "C" int func_0014E38C(ClrMain *self);
 extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration, int kind, float radius);
-extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset);
+extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset);
 
 extern "C" void ClrMain__vfunc_07(ClrMain *self)
 {
@@ -565,11 +565,11 @@ int ClrOutUp::exec()
         self->m_owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, self->m_id, 0x400);
     case 6:
-        func_0014E850(self, 1);
+        clrUpStep(self, 1);
         ((ClrMain *)self->m_owner)->m_phase = 7;
         break;
     case 7:
-        if (func_0014E850(self, 0) == 1) {
+        if (clrUpStep(self, 0) == 1) {
             ClrMain *o;
             ((ClrMain *)self->m_owner)->m_phase = 0;
             ret = 0xD;
@@ -595,7 +595,7 @@ static inline int ClrAnimDone(GamMan *world, EmyOut *obj)
     return r;
 }
 
-extern "C" int func_0014E850(ClrOutUp *self, int reset)
+extern "C" int clrUpStep(ClrOutUp *self, int reset)
 {
     int ret = 0;
 
@@ -700,14 +700,14 @@ int ClrOutDeathUp::exec()
         ((ClrMain *)self->m_owner)->m_phase = 6;
         break;
     case 6:
-        func_0014ED10(self, 1);
+        clrDeathUpStep(self, 1);
         ((ClrMain *)self->m_owner)->m_phase = 7;
         break;
     case 7:
         func_001D1410(&D_007812C0, self->m_id, 0x40);
         func_001D10D0(&D_007812C0, self->m_id, 0x10000000);
         func_001D10D0(&D_007812C0, self->m_id, 0x400);
-        if (func_0014ED10(self, 0) == 1) {
+        if (clrDeathUpStep(self, 0) == 1) {
             ClrMain *o;
             ((ClrMain *)self->m_owner)->m_phase = 0;
             o = (ClrMain *)self->m_owner;
@@ -723,7 +723,7 @@ void ClrOutDeathUp::exit()
     func_00166AD0(this);
 }
 
-extern "C" int func_0014ED10(ClrOutDeathUp *self, int reset)
+extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset)
 {
     int ret = 0;
 
@@ -769,7 +769,7 @@ void ClrOutMove::enter()
 INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF828);
 
 extern "C" int func_0014F23C(ClrOutMove *, int);
-extern "C" int func_0014F360(ClrOutMove *, int);
+extern "C" int clrFallStep(ClrOutMove *, int);
 extern "C" void func_0014F72C(ClrOutMove *);
 
 int ClrOutMove::exec()
@@ -835,11 +835,11 @@ int ClrOutMove::exec()
         }
         break;
     case 3:
-        func_0014F360(self, 1);
+        clrFallStep(self, 1);
         ((ClrMain *)self->m_owner)->m_phase = 4;
         break;
     case 4:
-        if (func_0014F360(self, 0) == 1) {
+        if (clrFallStep(self, 0) == 1) {
             ((ClrMain *)self->m_owner)->m_phase = 5;
         }
         break;
@@ -889,7 +889,7 @@ extern "C" int func_0014F23C(ClrOutMove *self, int)
 }
 
 extern "C" int func_001F5350(unsigned int, unsigned int, float);
-extern "C" int func_0014F360(ClrOutMove *self, int reset)
+extern "C" int clrFallStep(ClrOutMove *self, int reset)
 {
     int ret = 0;
 

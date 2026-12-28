@@ -15,7 +15,7 @@ extern "C" void func_001F59AC(void) {
 
 static inline void *init_mtn1(void *p, int idx, int a1, int a2, int a3, int a0, float f0, float f1)
 {
-    func_001E7F28(p, idx, a1, a2, a3, a0, f0, f1);
+    mtnMoveInit(p, idx, a1, a2, a3, a0, f0, f1);
     return p;
 }
 extern "C" void *func_001F59B4(int arg0, int arg1, int arg2, int arg3, const char *arg4, float fparg0, float fparg1)
@@ -53,7 +53,7 @@ extern "C" void *func_001F59B4(int arg0, int arg1, int arg2, int arg3, const cha
 
 static inline void *init_mtn2(void *p, int idx, int a1, int a2, int a3, unsigned int a0, float f0)
 {
-    func_001E8FC4(p, idx, a1, a2, a3, a0, f0);
+    mtnMove2Init(p, idx, a1, a2, a3, a0, f0);
     return p;
 }
 // Callers pass a yaw as a seventh argument, as for func_001F59B4; this
@@ -115,7 +115,7 @@ extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fpa
         }
         obj->m_unk13C = arg1;
         void *ret = ::operator new(0xC0);
-        func_001E7F28(ret, no, arg1, arg2, arg3, arg0, fparg0, fparg1);
+        mtnMoveInit(ret, no, arg1, arg2, arg3, arg0, fparg0, fparg1);
         func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
         return ret;
     }
@@ -139,7 +139,7 @@ extern "C" void *func_001F603C(int arg0, int arg1, int arg2, int arg3, float fpa
                 func_001E7724(&D_007A3D80, *p);
             }
             void *ret = ::operator new(0x100);
-            func_001E8FC4(ret, tmp, arg1, arg2, arg3, (unsigned int)arg0, fparg0);
+            mtnMove2Init(ret, tmp, arg1, arg2, arg3, (unsigned int)arg0, fparg0);
             func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, temp_fp);
             return ret;
         }
@@ -175,10 +175,10 @@ extern "C" void func_001F61EC(unsigned int arg0)
 
 extern "C" void func_001F627C(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float unused, const char *arg4)
 {
-    func_001F6308(func_001CBE38(&D_007812C0, arg0), arg1, arg2, arg3, arg0, fparg0, arg4);
+    chrPlayMotion(func_001CBE38(&D_007812C0, arg0), arg1, arg2, arg3, arg0, fparg0, arg4);
 }
 
-extern "C" void func_001F6308(int arg0, int arg1, int arg2, int arg3, unsigned int arg4, float fparg0, const char *arg5)
+extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned int arg4, float fparg0, const char *arg5)
 {
     float rot[4];
     if (!(fparg0 >= 0.0001f) || !(fparg0 <= 100.0f)) {

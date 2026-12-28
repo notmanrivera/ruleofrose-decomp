@@ -63,7 +63,7 @@ public:
     int m_halfCnt;                      // +0x64
     int m_fixedCnt;                     // +0x68: the step count that types 4 and 12 use
     unsigned int m_targetOid;           // +0x6C: the object to move to (func_001D05F4 gives its position)
-    int m_mtn;                          // +0x70: the walk motion (ACHRstat property 0x1100; func_001F6308)
+    int m_mtn;                          // +0x70: the walk motion (ACHRstat property 0x1100; chrPlayMotion)
     float m_mtnSpeed;                   // +0x74: its frame step (property 0x1103 times 1/60)
     float m_rotSpeed;                   // +0x78: turn rate (property 0x1104; func_001F0F9C)
     int (TskMoveTypeGen::*m_func)();    // +0x7C
@@ -140,7 +140,7 @@ public:
     TskVec4 m_vel;                      // +0x60
     int (TskMovePointPath::*m_func)();  // +0x70
     int m_unk78;                        // +0x78
-    int m_mtn;                          // +0x7C: the walk motion (func_001F6308)
+    int m_mtn;                          // +0x7C: the walk motion (chrPlayMotion)
     float m_mtnSpeed;                   // +0x80: its frame step
     unsigned char m_pad84[0x3C];
 
