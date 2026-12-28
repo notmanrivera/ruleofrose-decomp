@@ -153,7 +153,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
     color = *(EffVec4A8 *)&arg0->m_color;
-    arg3 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
+    arg3 = func_0021B550(func_0021B5A0(arg3, arg1->m_curStage), 0x42, 0x44);
     arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 0));
     {
         EffVec4A8 tmp;
@@ -163,7 +163,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
         tmp.w = 1.0f;
         vec = tmp;
     }
-    arg3 = func_0021E488(func_0021E5A0(arg3, arg1->m_unk08, 1), &vec.x);
+    arg3 = func_0021E488(func_0021E5A0(arg3, arg1->m_curStage, 1), &vec.x);
     {
         EffVec4A8 tmp;
         tmp.x = arg0->m_size;
@@ -234,9 +234,9 @@ extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPa
     unsigned long long *temp_v0;
 
     var_s4 = 0;
-    temp_s0 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
+    temp_s0 = func_0021B550(func_0021B5A0(arg3, arg1->m_curStage), 0x42, 0x44);
     temp_v0 = func_0021B550(func_0021B4F8(temp_s0, func_0021B260(arg2, 1)), 0x47, 0x51001);
-    I3dRenderStage *texture = arg1->m_unk08;
+    I3dRenderStage *texture = arg1->m_curStage;
     *(Bg8Pair *)&stack.sp0 = *(const Bg8Pair *)&D_002F2200;
     temp_v0 = func_0021E488(func_0021E5A0(temp_v0, texture, 1), (const float *)&stack);
     stack.sp24 = arg1;
@@ -580,7 +580,7 @@ extern "C" void effCheckFootNode(EffFoot1CheckArg *arg0, int arg1, const char *a
     float hx = arg0->m_r1;
     if (!(pos.m_x < cx - hx) && !(cx + hx < pos.m_x)) {
         float cz = arg0->m_cz;
-        float hz = arg0->m_unk1C;
+        float hz = arg0->m_hz;
         if (!(pos.m_z < cz - hz) && !(cz + hz < pos.m_z)) {
             float cy = arg0->m_cy;
             float hy = arg0->m_hy;

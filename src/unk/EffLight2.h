@@ -22,7 +22,7 @@ struct EffFoot1CheckArg {
     float m_cz;                         // +0x10
     float m_r1;                         // +0x14
     float m_hy;                         // +0x18
-    float m_unk1C;                      // +0x1C
+    float m_hz;                      // +0x1C
     float m_r2;                         // +0x20
     float m_pts[4][3];                  // +0x24
     unsigned char m_pad54[0x0C];        // +0x54
@@ -34,10 +34,10 @@ struct EffFoot1SpawnParam {
     int m_unk08;                        // +0x08
     int m_unk0C;                        // +0x0C
     float m_pos[3];                     // +0x10
-    int m_unk1C;                        // +0x1C
-    int m_unk20;                        // +0x20
-    float m_unk24;                      // +0x24
-    float m_unk28;                      // +0x28
+    int m_texNo;                        // +0x1C
+    int m_mode;                        // +0x20
+    float m_sizeScale;                      // +0x24
+    float m_alpha;                      // +0x28
     unsigned char m_pad2C[0x54];        // +0x2C
 };
 
@@ -45,64 +45,64 @@ struct EffFoot1Arg {
     unsigned char m_pad00[0x10];        // +0x00
     float m_p0[3];                      // +0x10
     float m_p1[3];                      // +0x1C
-    int m_unk28;                        // +0x28
-    int m_unk2C;                        // +0x2C
-    float m_unk30;                      // +0x30
-    float m_unk34;                      // +0x34
+    int m_texNo;                        // +0x28
+    int m_mode;                        // +0x2C
+    float m_sizeScale;                      // +0x30
+    float m_alpha;                      // +0x34
 };
 
 struct EffFoot1 : public Eff0 {
     float m_center[3];                  // +0x24
     float m_size[3];                    // +0x30
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    float m_unk44;                      // +0x44
-    float m_unk48;                      // +0x48
+    int m_texNo;                        // +0x3C
+    int m_mode;                        // +0x40
+    float m_sizeScale;                      // +0x44
+    float m_alpha;                      // +0x48
 };
 
 struct EffFoot1PrimArg {
     unsigned char m_pad00[0x10];        // +0x00
     float m_x, m_y, m_z;                // +0x10
-    int m_unk1C;                        // +0x1C
-    int m_unk20;                        // +0x20
-    float m_unk24;                      // +0x24
-    float m_unk28;                      // +0x28
+    int m_texNo;                        // +0x1C
+    int m_mode;                        // +0x20
+    float m_sizeScale;                      // +0x24
+    float m_alpha;                      // +0x28
 };
 
 struct EffFoot1Prim : public Eff0 {
     unsigned char m_pad24[0x0C];        // +0x24
     EffVec4 m_pos;                      // +0x30
-    int m_unk40;                        // +0x40
+    int m_texNo;                        // +0x40
     int m_mode;                         // +0x44
     int m_frame;                        // +0x48
-    float m_unk4C;                      // +0x4C
-    float m_unk50;                      // +0x50
+    float m_sizeScale;                      // +0x4C
+    float m_alpha;                      // +0x50
 } __attribute__((aligned(16))); // size 0x60
 
 struct EffFoot2 : public Eff0 {
 };
 
 struct EffFoot2State {
-    int m_unk00;                        // +0x00
-    int m_unk04;                        // +0x04
-    float m_unk08;                      // +0x08
+    int m_printStyle;                        // +0x00
+    int m_remCount;                        // +0x04
+    float m_size;                      // +0x08
 };
 
 struct EffFoot2PrimArg : public Eff0Arg {        // +0x00
-    int m_unk10;                        // +0x10
+    int m_printStyle;                        // +0x10
     EffVec3 m_pos;                      // +0x14
-    float m_unk20;                      // +0x20
-    float m_unk24;                      // +0x24
+    float m_rotY;                      // +0x20
+    float m_size;                      // +0x24
     unsigned char m_unk28[0x58];        // +0x28: common 0x80-byte spawn packet
 };
 
 struct EffFoot2Prim : public Eff0 {
-    int m_unk24;                        // +0x24
+    int m_printStyle;                        // +0x24
     unsigned char m_pad28[0x08];        // +0x28
     EffVec3 m_pos;                      // +0x30
     float m_w;                          // +0x3C
-    float m_unk40;                      // +0x40
-    float m_unk44;                      // +0x44
+    float m_rotY;                      // +0x40
+    float m_size;                      // +0x44
     int m_frame;                        // +0x48
 } __attribute__((aligned(16))); // size 0x50
 
@@ -145,11 +145,11 @@ struct EffGenericData {
 struct EffGeneric1Res {
     unsigned char m_pad00[0x28];        // +0x00
     void *m_pfhTop;                     // +0x28
-    int m_unk2C;                        // +0x2C
-    int m_unk30[8];                     // +0x30
-    int m_unk50;                        // +0x50
-    int m_unk54;                        // +0x54
-    int m_unk58;                        // +0x58
+    int m_refCount;                        // +0x2C
+    int m_res[8];                     // +0x30
+    int m_binCount;                        // +0x50
+    int m_modelCount;                        // +0x54
+    int m_texCount;                        // +0x58
 };
 
 struct EffGeneric1Arg : public Eff0Arg {
@@ -189,10 +189,10 @@ struct EffGeneric1 : public Eff0 {
     EffGeneric1();
     ~EffGeneric1();
     char *m_buf24;                      // +0x24
-    int m_unk28;                        // +0x28
+    int m_motion;                        // +0x28
     void *m_buf2C;                      // +0x2C
-    void *m_unk30;                      // +0x30
-    void *m_unk34;                      // +0x34
+    void *m_posture;                      // +0x30
+    void *m_matrix;                      // +0x34
     void *m_buf38;                      // +0x38
     EffVec4 *m_uvList;                  // +0x3C
     EffGenericData *m_data;             // +0x40
@@ -219,7 +219,7 @@ struct EffLight1Arg {
     EffVec3 m_pos;                      // +0x10
     EffVec2 m_size;                     // +0x1C
     EffVec4 m_color;                    // +0x24
-    float m_unk34;                      // +0x34
+    float m_nearBias;                      // +0x34
     int m_flag;                         // +0x38
 };
 
@@ -230,7 +230,7 @@ struct EffLight1 : public Eff0 {
     EffVec2 m_size;                     // +0x40
     unsigned char m_pad48[0x08];        // +0x48
     EffVec4 m_color;                    // +0x50
-    float m_unk60;                      // +0x60
+    float m_nearBias;                      // +0x60
     int m_frame;                        // +0x64
     int m_fade;                         // +0x68
 } __attribute__((aligned(16))); // size 0x70
@@ -238,12 +238,12 @@ struct EffLight1 : public Eff0 {
 struct EffLight2Arg {
     unsigned char m_pad00[0x10];        // +0x00
     EffVec3 m_pos;                      // +0x10
-    float m_unk1C;                      // +0x1C
-    float m_unk20;                      // +0x20
+    float m_scaleX;                      // +0x1C
+    float m_scaleY;                      // +0x20
     EffVec4 m_color;                    // +0x24
-    int m_unk34;                        // +0x34
-    float m_unk38;                      // +0x38
-    float m_unk3C;                      // +0x3C
+    int m_texNo;                        // +0x34
+    float m_fadeStart;                      // +0x38
+    float m_fadeEnd;                      // +0x3C
     int m_flag;                         // +0x40
 };
 
@@ -251,16 +251,16 @@ struct EffLight2 : public Eff0 {
     unsigned char m_pad24[0x0C];        // +0x24
     EffVec3 m_pos;                      // +0x30
     float m_w;                          // +0x3C
-    float m_unk40;                      // +0x40
-    float m_unk44;                      // +0x44
-    float m_unk48;                      // +0x48
-    float m_unk4C;                      // +0x4C
+    float m_scaleX;                      // +0x40
+    float m_scaleY;                      // +0x44
+    float m_scaleZ;                      // +0x48
+    float m_scaleW;                      // +0x4C
     EffVec4 m_color;                    // +0x50
     float m_alpha;                      // +0x60
-    float m_unk64;                      // +0x64
-    float m_unk68;                      // +0x68
+    float m_fadeStart;                      // +0x64
+    float m_fadeEnd;                      // +0x68
     float m_dist;                       // +0x6C
-    int m_unk70;                        // +0x70
+    int m_texNo;                        // +0x70
     int m_frame;                        // +0x74
     int m_fade;                         // +0x78
 } __attribute__((aligned(16))); // size 0x80
@@ -276,22 +276,22 @@ struct EffLight3 : public Eff0 {
     unsigned char m_f364;               // +0x364
     unsigned char m_f365;               // +0x365
     unsigned char m_pad366[0x0A];       // +0x366..0x36F
-    int m_unk370;                       // +0x370: which of the flash's four steps light up (light3GetFlashSteps)
-    int m_unk374;                       // +0x374: the step
-    int m_unk378;                       // +0x378
-    int m_unk37C;                       // +0x37C
-    float m_unk380;                     // +0x380
-    float m_unk384;                     // +0x384
-    int m_unk388;                       // +0x388
-    int m_unk38C;                       // +0x38C
-    int m_unk390;                       // +0x390
+    int m_flashMask;                       // +0x370: which of the flash's four steps light up (light3GetFlashSteps)
+    int m_flashStep;                       // +0x374: the step
+    int m_flashTimer;                       // +0x378
+    int m_decayTimer;                       // +0x37C
+    float m_ambBase;                     // +0x380
+    float m_ambPeak;                     // +0x384
+    int m_waitTimer;                       // +0x388
+    int m_waitDuration;                       // +0x38C
+    int m_mode;                       // +0x390
 
     void applyAmbient(float theScale);
     ~EffLight3();
 } __attribute__((aligned(16))); // size 0x3A0
 
 struct EffLight3Arg : public Eff0Arg {
-    int m_unk10;                        // +0x10
+    int m_mode;                        // +0x10
 };
 
 struct EffFindItem1Arg {

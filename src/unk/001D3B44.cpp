@@ -145,19 +145,19 @@ static inline ScrVarBufB *varFlags(ScrMan &theScr)
     return reinterpret_cast<ScrVarBufB *>(theScr.m_varBufB);
 }
 
-// Uses the item the script put in m_unk44 when the request in m_unk54 is 3.
+// Uses the item the script put in m_useItemUid when the request in m_menuEvt is 3.
 extern "C" void gamAfterMenu(GamMan *self)
 {
-    unsigned short uid = varWork(D_007A4440)->m_unk44;
+    unsigned short uid = varWork(D_007A4440)->m_useItemUid;
     int noFlag = !varFlags(D_007A4440)->chkFlag(0x3A);
 
-    switch (varWork(D_007A4440)->m_unk54) {
+    switch (varWork(D_007A4440)->m_menuEvt) {
     case 0:
     case 1:
     case 2:
         break;
     case 3:
-        if (self->m_unk22A84 != -1) {
+        if (self->m_itemMenuReq != -1) {
             break;
         }
         self->m_sysFlg |= 0x2000;
@@ -175,7 +175,7 @@ extern "C" void gamAfterMenu(GamMan *self)
                     sceneRequestMenu(D_006E9840.getScene(), 0x10001, 0);
                     gamEndItemUse(self, 0);
                     unsigned int flg = self->m_sysFlg2;
-                    self->m_unk22A84 = 1;
+                    self->m_itemMenuReq = 1;
                     self->m_sysFlg2 = flg & ~0x80000;
                     return;
                 }
@@ -203,7 +203,7 @@ extern "C" void gamAfterMenu(GamMan *self)
                 sceneRequestMenu(D_006E9840.getScene(), msg, 0);
                 gamEndItemUse(self, 0);
                 unsigned int flg = self->m_sysFlg2;
-                self->m_unk22A84 = 2;
+                self->m_itemMenuReq = 2;
                 self->m_sysFlg2 = flg & ~0x80000;
                 return;
             }
@@ -243,7 +243,7 @@ extern "C" void gamAfterMenu(GamMan *self)
 
     unsigned int b = self->m_callBackEhon[0];
     unsigned int a = self->m_callBackEhon[1];
-    if (b != 0 && a != 0 && varWork(D_007A4440)->m_unk190 == varWork(D_007A4440)->m_unk194 &&
+    if (b != 0 && a != 0 && varWork(D_007A4440)->m_ehonItem == varWork(D_007A4440)->m_ehonPage &&
         !self->chkSysFlg(0x8000)) {
         scrStartSingle(&D_007A4440, b, a, 0, 0x40);
         gamControlOn(&D_007812C0, 0x8000);
@@ -272,7 +272,7 @@ extern "C" void gamAfterMenu(GamMan *self)
     if (self->m_sysFlg & 4) {
         gamControlOn(self, 0x100);
     }
-    self->m_unk22A84 = -1;
+    self->m_itemMenuReq = -1;
 }
 
 extern "C" void gamResumeAfterMenu(GamMan *arg0, int arg1)
@@ -302,7 +302,7 @@ extern "C" int gamHasEhonCallback(GamMan *arg0)
     int b = arg0->m_callBackEhon[1];
     int var_a1 = 0;
 
-    if ((a != 0) && (b != 0) && (D_007B205C->m_unk190 == D_007B205C->m_unk194)) {
+    if ((a != 0) && (b != 0) && (D_007B205C->m_ehonItem == D_007B205C->m_ehonPage)) {
         int mask = arg0->m_sysFlg & 0x8000;
         var_a1 = (mask == 0);
     }
@@ -587,16 +587,16 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         break;
     }
 
-    float dy = arg0->m_unk225B0[1] - pos[1];
+    float dy = arg0->m_probePos[1] - pos[1];
     if (dy < 0.0f ? dy <= -150.0f : dy >= 150.0f) {
         return 0;
     }
 
     float minX = box[0];
-    register float px PS2_REG("$f3") = arg0->m_unk225B0[0];
+    register float px PS2_REG("$f3") = arg0->m_probePos[0];
     if (!(minX <= px && px <= box[2])) return 0;
     float minZ = box[1];
-    register float pz PS2_REG("$f2") = arg0->m_unk225B0[2];
+    register float pz PS2_REG("$f2") = arg0->m_probePos[2];
     if (!(minZ <= pz)) return 0;
     if (!(pz <= box[3])) return 0;
 
@@ -610,7 +610,7 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         work.ptrs[0] = &pts[0];
         work.ptrs[4] = &pts[0];
         work.ptrs[5] = 0;
-        if (!trgIsInPolygon(arg0->getTrgMan(), arg0->m_unk225B0, reinterpret_cast<const GamTrgVec2 *const *>(work.ptrs))) {
+        if (!trgIsInPolygon(arg0->getTrgMan(), arg0->m_probePos, reinterpret_cast<const GamTrgVec2 *const *>(work.ptrs))) {
             goto fail;
         }
         if (arg2 != 0) {
@@ -659,9 +659,9 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         }
         {
             register float pz2 PS2_REG("$f2") = pos[2];
-            register float tx PS2_REG("$f1") = arg0->m_unk225B0[0];
+            register float tx PS2_REG("$f1") = arg0->m_probePos[0];
             register float px2 PS2_REG("$f3") = pos[0];
-            register float tz PS2_REG("$f0") = arg0->m_unk225B0[2];
+            register float tz PS2_REG("$f0") = arg0->m_probePos[2];
             px2 = px2 - tx;
             float dz2 = pz2 - tz;
             register float dxSq PS2_REG("$f1") = px2 * px2;
@@ -688,7 +688,7 @@ extern "C" int gamHitObject(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         if (r < d) {
             register float py PS2_REG("$f0") = pos[1];
             float d2 = d * d;
-            register float centerY PS2_REG("$f1") = arg0->m_unk225B0[1];
+            register float centerY PS2_REG("$f1") = arg0->m_probePos[1];
             register float dy2 PS2_REG("$f3") = py - centerY;
             register float dySq PS2_REG("$f0") = dy2 * dy2;
             float d3 = sqrtf(d2 + dySq);
@@ -723,13 +723,13 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
     gamGetPos(arg0, arg1, pos);
 
     register float radius PS2_REG("$f10") = arg0->m_statRadius;
-    register float otherRadius PS2_REG("$f11") = arg0->m_unk225A4;
+    register float otherRadius PS2_REG("$f11") = arg0->m_probeRadius;
     float x = pos[0];
     float z = pos[2];
-    float cx = arg0->m_unk225C0[0];
+    float cx = arg0->m_probePosAlt[0];
     {
         float r0 = r + arg0->m_statRadius;
-        float r1 = r + arg0->m_unk225A4;
+        float r1 = r + arg0->m_probeRadius;
         box[0] = x - r0;
         box[1] = z - r0;
         box[2] = x + r0;
@@ -740,17 +740,17 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
         otherBox[3] = z + r1;
     }
     if (otherBox[0] <= cx && cx <= otherBox[2] &&
-        otherBox[1] <= arg0->m_unk225C0[2] && arg0->m_unk225C0[2] <= otherBox[3]) {
+        otherBox[1] <= arg0->m_probePosAlt[2] && arg0->m_probePosAlt[2] <= otherBox[3]) {
         s2 = 1;
     }
 
     if (s2 == 0) {
         float minX = box[0];
-        float px = arg0->m_unk225B0[0];
+        float px = arg0->m_probePos[0];
         if (!(minX <= px)) return 0;
         if (!(px <= box[2])) return 0;
         float minZ = box[1];
-        float pz = arg0->m_unk225B0[2];
+        float pz = arg0->m_probePos[2];
         if (!(minZ <= pz)) return 0;
         if (!(pz <= box[3])) return 0;
     }
@@ -769,14 +769,14 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
         register float dx PS2_REG("$f4");
         register float dz PS2_REG("$f3");
         if (s2 != 0) {
-            register float cz PS2_REG("$f0") = arg0->m_unk225C0[2];
+            register float cz PS2_REG("$f0") = arg0->m_probePosAlt[2];
             dx = x - cx;
             r = r + otherRadius;
             dz = z - cz;
         } else {
             r = r + radius;
-            register float px PS2_REG("$f0") = arg0->m_unk225B0[0];
-            register float pz PS2_REG("$f1") = arg0->m_unk225B0[2];
+            register float px PS2_REG("$f0") = arg0->m_probePos[0];
+            register float pz PS2_REG("$f1") = arg0->m_probePos[2];
             dx = x - px;
             dz = z - pz;
         }
@@ -798,8 +798,8 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
     }
     case 4:
         if (s2 != 0) {
-            register float px PS2_REG("$f0") = arg0->m_unk225B0[0];
-            register float pz PS2_REG("$f1") = arg0->m_unk225B0[2];
+            register float px PS2_REG("$f0") = arg0->m_probePos[0];
+            register float pz PS2_REG("$f1") = arg0->m_probePos[2];
             register float dx PS2_REG("$f4") = x - px;
             register float dz PS2_REG("$f3") = z - pz;
             register float dxSq PS2_REG("$f1") = dx * dx;
@@ -810,12 +810,12 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
             }
             register float horizontalSq PS2_REG("$f2") = d * d;
             register float py PS2_REG("$f0") = pos[1];
-            register float cy PS2_REG("$f1") = arg0->m_unk225B0[1];
+            register float cy PS2_REG("$f1") = arg0->m_probePos[1];
             register float dy PS2_REG("$f4") = py - cy;
             register float dySq PS2_REG("$f0") = dy * dy;
             distance = sqrtf(horizontalSq + dySq);
         } else {
-            register float cz PS2_REG("$f0") = arg0->m_unk225C0[2];
+            register float cz PS2_REG("$f0") = arg0->m_probePosAlt[2];
             register float dx PS2_REG("$f4") = x - cx;
             register float dz PS2_REG("$f3") = z - cz;
             register float dxSq PS2_REG("$f1") = dx * dx;
@@ -826,7 +826,7 @@ extern "C" int gamHitObjectSide(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg
             }
             register float horizontalSq PS2_REG("$f2") = d * d;
             register float py PS2_REG("$f0") = pos[1];
-            register float cy PS2_REG("$f1") = arg0->m_unk225C0[1];
+            register float cy PS2_REG("$f1") = arg0->m_probePosAlt[1];
             register float dy PS2_REG("$f4") = py - cy;
             register float dySq PS2_REG("$f0") = dy * dy;
             distance = sqrtf(horizontalSq + dySq);
@@ -878,7 +878,7 @@ extern "C" int gamCheckHitAt(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
         return 0;
     }
 
-    float *pos = arg0->m_unk225B0;
+    float *pos = arg0->m_probePos;
     if (objGetNodePos(arg1, pos, D_002FC178) == 0) {
         objGetPos(obj, pos);
     }
@@ -892,7 +892,7 @@ extern "C" int gamCheckHitAt(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
             if (((oid >> 23) & 0x1F) == 2) {
                 ACHRstat *chr = (ACHRstat *)getACHRstat__6GamManUi(arg0, oid);
                 arg2->m_oid = arg1;
-                int *slot = &chr->m_unk3E8;
+                int *slot = &chr->m_avoidTaskID;
                 if (taskIsAlive(&D_007A3D80, *slot) == 0) {
                     void *buf = (void *)new BufC0_544C;
                     avoidMoveCtor(buf, oid, arg2, 8, 0x1E, 0, 0);

@@ -339,11 +339,11 @@ extern "C" void sceneRenderShadowTex(MagScene *scene, int theCount, I3dDraw *the
         actor->vfunc20(renderStage);
         func_002377D0(theOut, proj.m_m, mat);
         if (scene->m_shadow_type == 1) {
-            ShadowVec col = { 0.0f, 0.0f, 0.0f, scene->m_opt_shadow_blackness * scene->m_unk2A9CC };
+            ShadowVec col = { 0.0f, 0.0f, 0.0f, scene->m_opt_shadow_blackness * scene->m_shadowAlpha };
             func_002372D0(scene->m_shadow_as_direct.m_dir, ((DogLightDirect *)scene->m_shadow_light)->m_dir);
             func_002372E0(scene->m_shadow_as_direct.m_color, &col.m_x);
         } else {
-            ShadowVec col = { 0.0f, 0.0f, 0.0f, 1000000.0f / dist * scene->m_opt_shadow_blackness * fade * scene->m_unk2A9CC };
+            ShadowVec col = { 0.0f, 0.0f, 0.0f, 1000000.0f / dist * scene->m_opt_shadow_blackness * fade * scene->m_shadowAlpha };
             func_002372D0(scene->m_shadow_as_spot.m_pos, eye);
             func_002372D0(scene->m_shadow_as_spot.m_dir, dir);
             func_002372E0(scene->m_shadow_as_spot.m_color, &col.m_x);
@@ -360,9 +360,9 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE0B8);
 
 extern "C" void sceneDrawActorPicture(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
 {
-    if (scene->m_unk2A9C4 >= 0) {
-        if (isAliveModel2EE(scene->getActor(scene->m_unk2A9C4))) {
-            sceneRenderActorToTex(scene, arg1, scene->getActor(scene->m_unk2A9C4), 0);
+    if (scene->m_picActorNo >= 0) {
+        if (isAliveModel2EE(scene->getActor(scene->m_picActorNo))) {
+            sceneRenderActorToTex(scene, arg1, scene->getActor(scene->m_picActorNo), 0);
             I3dRenderStage *renderstage = func_0021F7E0(arg1, 1000.0f);
             ((0 != renderstage) ? (void)0 : ror_assert(D_002EDFD0, 0x4BB, "__null != renderstage"));
             stageSetFrameEnv(renderstage, arg2, arg3);
@@ -390,7 +390,7 @@ extern "C" void sceneDrawBlobShadows(MagScene *scene, I3dRenderStage *stage)
     func_00223228(stage, tex);
     unsigned long long *pkt = func_0021B550(func_00223298(stage, 0.0f), 0x42, 0x44ULL);
     pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
-    int *flg = scene->m_unk29120;
+    int *flg = scene->m_actorFlags;
     for (int i = 0; i < 128; i++, flg++) {
         if (isAliveModel2EE(scene->getActor(i))) {
             DogActor *actor = scene->getActor(i);
@@ -439,18 +439,18 @@ extern "C" void sceneDrawBlobShadows(MagScene *scene, I3dRenderStage *stage)
 
 extern "C" void sceneDrawShadows(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
 {
-    int *flg = scene->m_unk29120;
+    int *flg = scene->m_actorFlags;
     int count = 0;
     for (int i = 0; i < 128; i++, flg++) {
         if (isAliveModel2EE(scene->getActor(i))) {
             if (!scene->getActor(i)->isHide() && (*flg & 0x60) == 0x60) {
                 if (scene->m_shadow_fade != 1.0f) {
                     float f = (scene->m_opt_shadow_offset - 1.0f) * scene->m_shadow_fade + 1.0f;
-                    scene->m_shadow_view.m_unk1C = f;
-                    scene->m_shadow_view.m_unk18 = f * 65530.0f;
+                    scene->m_shadow_view.m_scrZFar = f;
+                    scene->m_shadow_view.m_scrZNear = f * 65530.0f;
                 } else {
-                    scene->m_shadow_view.m_unk1C = scene->m_opt_shadow_offset;
-                    scene->m_shadow_view.m_unk18 = scene->m_opt_shadow_offset * 65530.0f;
+                    scene->m_shadow_view.m_scrZFar = scene->m_opt_shadow_offset;
+                    scene->m_shadow_view.m_scrZNear = scene->m_opt_shadow_offset * 65530.0f;
                 }
                 I3dViewState *vs = func_00226C58(arg1, &scene->m_shadow_view, scene->getCamera()->getViewMatrix());
                 ((vs != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x587, "vs != __null"));
@@ -498,7 +498,7 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *arg1)
     int i;
     int found = 0;
     for (i = 0; i < 0x2000; i++) {
-        if (scene->m_strip[i].m_sub.m_unk0E != -1) {
+        if (scene->m_strip[i].m_sub.m_kind != -1) {
             found = 1;
             break;
         }
@@ -509,55 +509,55 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *arg1)
         func_00223228(arg1, func_00223270(arg1));
         void *pkt = func_00223298(arg1, 0.0f);
         for (i = 0; i < 0x2000; i++) {
-            switch (scene->m_strip[i].m_sub.m_unk0E) {
+            switch (scene->m_strip[i].m_sub.m_kind) {
             case 0:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x62A, "m_strip[i].m_count > 0"));
                 pkt = func_0021DB18(pkt, (const EffMat4 *)&mat, scene->m_strip[i].m_sub.m_count, 0,
-                                   (const EffVec4A8 *)scene->m_strip[i].m_unk00_i,
-                                   (const EffVec4A8 *)scene->m_strip[i].m_sub.m_unk00, 0);
+                                   (const EffVec4A8 *)scene->m_strip[i].m_cols,
+                                   (const EffVec4A8 *)scene->m_strip[i].m_sub.m_pts, 0);
                 break;
             case 1:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x636, "m_strip[i].m_count > 0"));
-                pkt = func_0021DD10(pkt, arg1, &mat, scene->m_strip[i].m_sub.m_count, 0, (const I3dVector *)scene->m_strip[i].m_unk00_i, (const I3dVector *)scene->m_strip[i].m_sub.m_unk00, 0);
+                pkt = func_0021DD10(pkt, arg1, &mat, scene->m_strip[i].m_sub.m_count, 0, (const I3dVector *)scene->m_strip[i].m_cols, (const I3dVector *)scene->m_strip[i].m_sub.m_pts, 0);
                 break;
             case 2:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x642, "m_strip[i].m_count > 0"));
-                pkt = func_0021E1D8((unsigned long long *)pkt, arg1, &mat, scene->m_strip[i].m_sub.m_count, &scene->m_strip[i].m_unk00, (const I3dVector *)scene->m_strip[i].m_sub.m_unk00, 0);
+                pkt = func_0021E1D8((unsigned long long *)pkt, arg1, &mat, scene->m_strip[i].m_sub.m_count, &scene->m_strip[i].m_r, (const I3dVector *)scene->m_strip[i].m_sub.m_pts, 0);
                 break;
             }
-            if (scene->m_strip[i].m_sub.m_unk08 > 0) {
-                if (--scene->m_strip[i].m_sub.m_unk08 <= 0) {
+            if (scene->m_strip[i].m_sub.m_life > 0) {
+                if (--scene->m_strip[i].m_sub.m_life <= 0) {
                     sceneClearStrip(scene, i);
                 }
             }
         }
         func_002232F0(arg1, (unsigned long long *)pkt);
         for (i = 0; i < 0x2000; i++) {
-            switch (scene->m_strip[i].m_sub.m_unk0E) {
+            switch (scene->m_strip[i].m_sub.m_kind) {
             case 3:
-                func_002230E8(arg1, (const float (*)[4])scene->m_strip[i].m_sub.m_unk04, D_002EE190, (const float *)scene->m_strip[i].m_sub.m_unk00, &scene->m_strip[i].m_unk00);
+                func_002230E8(arg1, (const float (*)[4])scene->m_strip[i].m_sub.m_mat, D_002EE190, (const float *)scene->m_strip[i].m_sub.m_pts, &scene->m_strip[i].m_r);
                 break;
             case 4: {
-                float (*v)[4] = (float (*)[4])scene->m_strip[i].m_sub.m_unk00;
-                func_00222F88(arg1, v[0], v[1], &scene->m_strip[i].m_unk00);
+                float (*v)[4] = (float (*)[4])scene->m_strip[i].m_sub.m_pts;
+                func_00222F88(arg1, v[0], v[1], &scene->m_strip[i].m_r);
                 break;
             }
             case 5:
-                func_00223050(arg1, (const float (*)[4])scene->m_strip[i].m_sub.m_unk04, D_002EE190, scene->m_strip[i].m_unk00);
+                func_00223050(arg1, (const float (*)[4])scene->m_strip[i].m_sub.m_mat, D_002EE190, scene->m_strip[i].m_r);
                 break;
             }
         }
     }
-    if (scene->m_unk022B4 != 0) {
+    if (scene->m_dbgCamMode != 0) {
         func_00223228(arg1, func_00223270(arg1));
         void *pkt = func_00223298(arg1, 0.0f);
         for (i = 0; i < 4; i++) {
             MagSceneMapModels *e = scene->getMap(i);
-            if (e->m_unk4F0 >= 0 && e->m_unk4F4 != 0) {
+            if (e->m_id >= 0 && e->m_pathBuf != 0) {
                 for (int k = 0; k < e->m_path_num; k++) {
                     ((e->m_path[k] != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x694, D_002EE1A0));
                     if (e->m_path[k]->m_pos_num >= 2) {
-                        if (scene->m_unk022B4 == 1) {
+                        if (scene->m_dbgCamMode == 1) {
                             for (int j = 0; j < e->m_path[k]->m_pos_num; j++) {
                                 D_006646F0[k][j][0] = e->m_path[k]->m_points[j][0];
                                 D_006646F0[k][j][1] = e->m_path[k]->m_points[j][1];
@@ -571,8 +571,8 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *arg1)
             }
         }
         func_002232F0(arg1, (unsigned long long *)pkt);
-        if (scene->m_unk022B4 == 1) {
-            scene->m_unk022B4 = 2;
+        if (scene->m_dbgCamMode == 1) {
+            scene->m_dbgCamMode = 2;
         }
     }
 }
@@ -611,7 +611,7 @@ extern "C" int sceneMakeActorList(MagScene *scene, int *theNumChild, MagSceneSor
     int trans = (theTransparent != 0);
     int childCount = 0;
     int i = 0;
-    int *flg = scene->m_unk29120;
+    int *flg = scene->m_actorFlags;
     for (; i < 128; i++, flg++) {
         DogActor *actor = scene->getActor(i);
         if (isAliveModel2EE(actor)) {
@@ -827,7 +827,7 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     }
 
     I3dFogState *pFogStatus = 0;
-    if (m_unk2AA84) {
+    if (m_fogOn) {
         pFogStatus = func_0021A158(theDraw, &m_fogBlock.m_cur);
         if (!pFogStatus) {
             ror_assert(D_002EDFD0, 0x8D1, "pFogStatus != __null");
@@ -838,9 +838,9 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     I3dLightState *lightstatus[8];
     for (int i = 0; i < 8; i++) {
         if (i == 1 || i == 2) {
-            lightstatus[i] = ((const DogLightPool *)m_light_pool)->apply(theDraw, i, m_opt_ambient_extra, m_unk022CC);
+            lightstatus[i] = ((const DogLightPool *)m_light_pool)->apply(theDraw, i, m_opt_ambient_extra, m_sepiaOn);
         } else {
-            lightstatus[i] = ((const DogLightPool *)m_light_pool)->apply(theDraw, i, 1.0f, m_unk022CC);
+            lightstatus[i] = ((const DogLightPool *)m_light_pool)->apply(theDraw, i, 1.0f, m_sepiaOn);
         }
         if (!lightstatus[i]) {
             ror_assert(D_002EDFD0, 0x8EA, "lightstatus[i] != __null");
@@ -890,7 +890,7 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         sceneDrawMaps(this, pStage);
         m_life_man.render(pStage, 0);
         m_life_man.render(pStage, 0x4000);
-        if (m_unk2A9C8 & 2) {
+        if (m_renderFlags & 2) {
             pStage = func_0021F7E0(theDraw, 800.0f);
             if (!pLightStatus) {
                 ror_assert(D_002EDFD0, 0x9A3, "pLightStatus != __null");
@@ -905,7 +905,7 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
             func_00223260(pStage, pViewStatus);
             sceneDrawBlobShadows(this, pStage);
         }
-        if (m_unk2A9C4 >= 0) {
+        if (m_picActorNo >= 0) {
             sceneDrawActorPicture(this, theDraw, (int)theDb, theFrame);
         } else {
             sceneDrawShadows(this, theDraw, (int)theDb, theFrame);

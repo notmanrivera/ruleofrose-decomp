@@ -464,8 +464,8 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
 
     mnuBaseStepLoading(self);
     diaryStepPages(self);
-    self->m_unk10 = self->m_state;
-    switch (self->m_unk10) {
+    self->m_drawState = self->m_state;
+    switch (self->m_drawState) {
     case 0:
         if (!(self->m_flags & 0x20000) && diarySceneReady(self)) {
             self->m_flags |= 0x20000;
@@ -518,9 +518,9 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         }
         break;
     case 5:
-        sysWork()->m_unk44 = gamLookUpItem(&D_007812C0, 1, self->m_diaryId, 2);
+        sysWork()->m_useItemUid = gamLookUpItem(&D_007812C0, 1, self->m_diaryId, 2);
         int item = self->m_unk118;
-        sysWork()->m_unk194 = item;
+        sysWork()->m_ehonPage = item;
         clearBits(&scriptFlags()->m_flags, 0x04000000);
         if (gamHasEhonCallback(&D_007812C0) != 0) {
             setBits(&scriptFlags()->m_flags, 0x02000000);
@@ -723,7 +723,7 @@ extern "C" void mnuBaseDrawQuad(MnuBase *, float, float, const MnuQuad *);
 extern "C" void mnuBaseDrawModelMatrix(MnuBase *, int, float (*)[4], int, int, int);
 extern "C" void MnuDiary__vfunc_06(MnuDiary *arg0, int arg1)
 {
-    if ((unsigned int)(arg0->m_unk10 - 2) < 3U) {
+    if ((unsigned int)(arg0->m_drawState - 2) < 3U) {
         MnuQuad q;
         int i;
 
@@ -799,12 +799,12 @@ extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, I3dRenderStage *arg1)
 
     p1 = arg0->m_texSlots;
     arr[0] = p1[0].m_texId;
-    p1[0].m_unk0C = 0;
+    p1[0].m_texSlot = 0;
     p2 = arg0->m_texSlots;
     arr[1] = p2[1].m_texId;
     {
         register int one PS2_REG("$6") = 1;
-        p2[1].m_unk0C = one;
+        p2[1].m_texSlot = one;
     }
     {
         register int two PS2_REG("$6") = 2;
@@ -816,7 +816,7 @@ extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, I3dRenderStage *arg1)
     q.unk10 = 0;
     q.unk14 = 0;
     v = func_00223558(arg1, &q);
-    arg0->m_unkAC = v;
+    arg0->m_renderNode = v;
     func_00223228(arg1, v);
 }
 
@@ -1194,7 +1194,7 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
         MnuRpk *rpk = &self->m_rpk;
         if (sprTexStep(&self->m_rpk.m_loader) != 0) {
             self->m_unk3C = 3;
-            rpk->m_unk8E8 = 1;
+            rpk->m_useOwnFont = 1;
             mnuRpkOpenFont(rpk, "fnt16US.bin", 0);
             mnuRpkOpenFont(rpk, "fnt16US.bin", 1);
             mnuStockRefresh(self, 0);
@@ -1280,7 +1280,7 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
         if (stockSceneReady(self->m_magSys) != 1) {
             break;
         } else {
-            D_007B205C->m_unk54 = 6;
+            D_007B205C->m_menuEvt = 6;
             MagScene *scene = stockScene(&D_006E9840);
             self->m_rpk.m_active = 0;
             sceneClearPage(scene, self->m_unk1580);
@@ -1442,7 +1442,7 @@ extern "C" void mnuStockReadStore(MnuStock *self, int arg1)
             *out = 0;
             if (arg1 != 0) {
                 if (arg1 >= 0) {
-                    if (arg1 < 7 && arg1 == ((GamUnq200 *)(*it).m_item.m_unq)->m_unkB4[2]) {
+                    if (arg1 < 7 && arg1 == ((GamUnq200 *)(*it).m_item.m_unq)->m_itemAttrs[2]) {
                         *out = &(*it).m_item;
                         out++;
                         count++;
@@ -1514,8 +1514,8 @@ static inline void stockSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
 static inline void stockSprIcon(MnuRpk *rpk, int no, int icon) { rpk->m_sprTbl[no].m_iconId = icon; }
 static inline void stockSprText(MnuRpk *rpk, int no, char *text)
 {
-    rpk->m_sprTbl[no].m_unk144 = 0;
-    rpk->m_sprTbl[no].m_unk148 = 0;
+    rpk->m_sprTbl[no].m_textX = 0;
+    rpk->m_sprTbl[no].m_textY = 0;
     rpk->m_sprTbl[no].m_text = text;
 }
 static inline void stockSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
@@ -1595,7 +1595,7 @@ extern "C" void mnuStockReadBag(MnuStock *self, int idx)
 
 static inline void setStockSprite(MnuRpkInitEnt *entry, MnuSpriteTrack *tracks)
 {
-    entry->m_unk08 = 1;
+    entry->m_layer = 1;
     entry->m_unk0C = 0;
     entry->m_unk10 = 0;
     entry->m_frame = 0;
@@ -1818,9 +1818,9 @@ extern "C" void mnuStockInitSprites(MnuStock *self)
     MnuRpk *rpk = &self->m_rpk;
     rpk->m_tbl = D_0029C508;
     mnuRpkInitSprites(rpk, D_002A3298);
-    rpk->m_unk4B8 = 0x69;
-    rpk->m_unk4BC = 0x89;
-    rpk->m_unk4C0 = 0x69;
+    rpk->m_spareMin = 0x69;
+    rpk->m_spareMax = 0x89;
+    rpk->m_spareCur = 0x69;
     mnuStockInitIcons(self);
     stockSprIcon(rpk, 7, 0x12);
     stockSprIcon(rpk, 8, 0x13);
@@ -2079,10 +2079,10 @@ extern char D_002F84C0[];               // "spr/sprman.h"
 extern char D_002F84D0[];               // "m_objWorkIndexNo"
 extern "C" void assertFailed(const char *, int, const char *);
 
-// Keeps a sprite's colour in m_unk48, the start of its flashing.
+// Keeps a sprite's colour in m_savedRgba, the start of its flashing.
 static inline void stockSprSave(MnuRpk *rpk, int no)
 {
-    *(MnuColor *)rpk->m_sprTbl[no].m_unk48 = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
+    *(MnuColor *)rpk->m_sprTbl[no].m_savedRgba = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
 }
 
 static inline int stockSpr(MnuStock *self, int no) { return self->m_unk10C4[no]; }
@@ -2093,17 +2093,17 @@ static inline void stockSprCopy(MnuRpk *rpk, int dst, int src)
     *objDst = *objSrc;
 }
 
-// The next of the spare sprites (m_unk4B8..m_unk4BC), round and round.
+// The next of the spare sprites (m_spareMin..m_spareMax), round and round.
 static inline int stockSpareSprite(MnuRpk *rpk)
 {
-    int no = rpk->m_unk4C0;
-    if (rpk->m_unk4B8 < 0 && no == 0) {
+    int no = rpk->m_spareCur;
+    if (rpk->m_spareMin < 0 && no == 0) {
         assertFailed(D_002F84C0, 0x3DA, D_002F84D0);
     }
-    if (rpk->m_unk4BC <= rpk->m_unk4C0) {
-        rpk->m_unk4C0 = rpk->m_unk4B8;
+    if (rpk->m_spareMax <= rpk->m_spareCur) {
+        rpk->m_spareCur = rpk->m_spareMin;
     } else {
-        rpk->m_unk4C0++;
+        rpk->m_spareCur++;
     }
     return no;
 }

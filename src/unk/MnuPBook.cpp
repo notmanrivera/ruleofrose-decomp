@@ -105,8 +105,8 @@ extern "C" void __6MnuMap(MnuMap *arg0)
     self->m_type = 4;
     __builtin_memcpy(self->m_rpkPath, "data/mnurpk/mnumap.rpk", 0x17);
     asm volatile("" ::: "memory");
-    self->m_unk144 = i;
-    self->m_unk148 = i;
+    self->m_titleWinId = i;
+    self->m_iconWinId = i;
 }
 
 extern "C" void term__6MnuMap(MnuMap *);
@@ -146,10 +146,10 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
 {
     int temp_v0;
 
-    temp_v0 = arg0->m_unk144;
+    temp_v0 = arg0->m_titleWinId;
     if (temp_v0 != -1) {
         sceneCloseWindow((MagScene *)arg0->m_scene, temp_v0);
-        arg0->m_unk144 = -1;
+        arg0->m_titleWinId = -1;
     }
     mnuBasePutNoiseBack(reinterpret_cast<MnuBase *>(arg0));
     msgWinCloseAll((MsgWin *)arg0->m_msgWin);
@@ -180,90 +180,90 @@ extern "C" void mnuMapLoad(MnuMap *self)
     GamMapObj *mapObj = (GamMapObj *)game->getMapObjPtr();
     WrdRoom *room = wrdGetRoom(&D_00298EE0, gamGetMapNo(game));
 
-    self->m_unk124 = self->m_unk128 = 0.0f;
+    self->m_prevViewX = self->m_prevViewY = 0.0f;
     self->m_animLen = 1;
     self->m_animFrame = 1;
     self->m_flags |= 2;
-    self->m_unk134 = -1;
-    self->m_unk138 = 0;
-    self->m_unk13C = 0;
+    self->m_barFrame = -1;
+    self->m_fadeFrame = 0;
+    self->m_fadeDir = 0;
     self->m_unk140 = 0;
     int area = gamGetPlaceNo(game);
     int floor = mapGetFloor(mapObj);
     if (room->m_unk18[0] == 0) {
         floor = 0;
     }
-    for (self->m_unk8C8 = D_0029BFB8; self->m_unk8C8->m_room != -1; self->m_unk8C8++) {
-        if (self->m_unk8C8->m_room == area && self->m_unk8C8->m_floor == floor) {
+    for (self->m_hereEntry = D_0029BFB8; self->m_hereEntry->m_room != -1; self->m_hereEntry++) {
+        if (self->m_hereEntry->m_room == area && self->m_hereEntry->m_floor == floor) {
             break;
         }
     }
-    self->m_unk110 = self->m_unk8C8;
-    if (self->m_unk110->m_room == -1) {
+    self->m_curEntry = self->m_hereEntry;
+    if (self->m_curEntry->m_room == -1) {
         self->m_flags |= 0x01000000;
     }
-    self->m_unk114 = self->m_unk110->m_tileCount << 7;
-    self->m_unk118 = 0x200;
-    int count = mapGetMarkers(mapObj, self->m_unk110->m_floor, markers);
-    self->m_unk8D8 = self->m_unk8DC = self->m_unk8CC = self->m_unk8D0 = -100000.0f;
+    self->m_mapW = self->m_curEntry->m_tileCount << 7;
+    self->m_mapH = 0x200;
+    int count = mapGetMarkers(mapObj, self->m_curEntry->m_floor, markers);
+    self->m_dogX = self->m_dogY = self->m_pcX = self->m_pcY = -100000.0f;
     if (!(self->m_flags & 0x01000000)) {
         GamMapMarker *marker = markers;
         for (int i = 0; i < count; i++, marker++) {
             if (marker->m_kind == 1) {
                 getPcPos(&D_007812C0, pos);
                 mnuMapWorldToPicture((int)self, pos);
-                self->m_unk8CC = pos[0];
-                self->m_unk8D0 = pos[2];
+                self->m_pcX = pos[0];
+                self->m_pcY = pos[2];
             } else if (marker->m_kind == 2) {
                 getDogPos(&D_007812C0, pos);
                 mnuMapWorldToPicture((int)self, pos);
-                self->m_unk8D8 = pos[0];
-                self->m_unk8DC = pos[2];
+                self->m_dogX = pos[0];
+                self->m_dogY = pos[2];
             }
         }
         getPcRot(&D_007812C0, pos);
-        self->m_unk8D4 = pos[1] + 3.1415925f;
-        while (self->m_unk8D4 < -3.1415925f) {
-            self->m_unk8D4 += 6.283185f;
+        self->m_pcRot = pos[1] + 3.1415925f;
+        while (self->m_pcRot < -3.1415925f) {
+            self->m_pcRot += 6.283185f;
         }
-        while (self->m_unk8D4 >= 3.1415925f) {
-            self->m_unk8D4 -= 6.283185f;
+        while (self->m_pcRot >= 3.1415925f) {
+            self->m_pcRot -= 6.283185f;
         }
     }
-    float *view = &self->m_unk11C;
+    float *view = &self->m_viewX;
     mnuMapGetViewSize(self, view);
-    view[0] = self->m_unk8CC - view[0] * 0.5f;
-    self->m_unk120 = self->m_unk8D0 - self->m_unk120 * 0.5f;
+    view[0] = self->m_pcX - view[0] * 0.5f;
+    self->m_viewY = self->m_pcY - self->m_viewY * 0.5f;
     mnuMapClampView(self, view);
     if (!(self->m_flags & 0x01000000)) {
         height = 0;
-        self->m_unk144 = sceneOpenWindow((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
-        int width = sceneGetTextWidth((MagScene *)self->m_scene, self->m_unk144, room->m_strings[2]);
-        sceneGetWindowCharH((MagScene *)self->m_scene, self->m_unk144, &height);
-        sceneSetWindowPos((MagScene *)self->m_scene, self->m_unk144, (0x200 - width) / 2, 0x188 - height, 0x7FFF);
-        sceneSetWindowSize((MagScene *)self->m_scene, self->m_unk144, 0x100, 0x20);
-        sceneSetWindowTexRect((MagScene *)self->m_scene, self->m_unk144, 0, 0, 0x100, 0x20);
-        sceneSetPageAlpha((MagScene *)self->m_scene, self->m_unk144, 1);
-        sceneSetPageBgColor((MagScene *)self->m_scene, self->m_unk144, 0);
-        sceneClearPage((MagScene *)self->m_scene, self->m_unk144);
-        sceneHideWindow((MagScene *)self->m_scene, self->m_unk144, 1);
-        ((MagScene *)self->m_scene)->drawWindowText(self->m_unk144, 0, 0, (int)SHOWN(room->m_strings[2]), 0);
+        self->m_titleWinId = sceneOpenWindow((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
+        int width = sceneGetTextWidth((MagScene *)self->m_scene, self->m_titleWinId, room->m_strings[2]);
+        sceneGetWindowCharH((MagScene *)self->m_scene, self->m_titleWinId, &height);
+        sceneSetWindowPos((MagScene *)self->m_scene, self->m_titleWinId, (0x200 - width) / 2, 0x188 - height, 0x7FFF);
+        sceneSetWindowSize((MagScene *)self->m_scene, self->m_titleWinId, 0x100, 0x20);
+        sceneSetWindowTexRect((MagScene *)self->m_scene, self->m_titleWinId, 0, 0, 0x100, 0x20);
+        sceneSetPageAlpha((MagScene *)self->m_scene, self->m_titleWinId, 1);
+        sceneSetPageBgColor((MagScene *)self->m_scene, self->m_titleWinId, 0);
+        sceneClearPage((MagScene *)self->m_scene, self->m_titleWinId);
+        sceneHideWindow((MagScene *)self->m_scene, self->m_titleWinId, 1);
+        ((MagScene *)self->m_scene)->drawWindowText(self->m_titleWinId, 0, 0, (int)SHOWN(room->m_strings[2]), 0);
     }
     if (self->m_flags & 0x01000000) {
         char *text = (char *)markers;
         strcpy(text, "N O     M A P");
         height = 0;
-        self->m_unk144 = sceneOpenWindow((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
-        int width = sceneGetTextWidth((MagScene *)self->m_scene, self->m_unk144, text);
-        sceneGetWindowCharH((MagScene *)self->m_scene, self->m_unk144, &height);
-        sceneSetWindowPos((MagScene *)self->m_scene, self->m_unk144, (0x200 - width) / 2, 0xF0 - height / 2, 0x7FFF);
-        sceneSetWindowSize((MagScene *)self->m_scene, self->m_unk144, 0x100, 0x20);
-        sceneSetWindowTexRect((MagScene *)self->m_scene, self->m_unk144, 0, 0, 0x100, 0x20);
-        sceneSetPageAlpha((MagScene *)self->m_scene, self->m_unk144, 1);
-        sceneSetPageBgColor((MagScene *)self->m_scene, self->m_unk144, 0);
-        sceneClearPage((MagScene *)self->m_scene, self->m_unk144);
-        sceneHideWindow((MagScene *)self->m_scene, self->m_unk144, 1);
-        ((MagScene *)self->m_scene)->drawWindowText(self->m_unk144, 0, 0, (int)text, 0);
+        self->m_titleWinId = sceneOpenWindow((MagScene *)self->m_scene, 0x100, 0x20, 0, -1);
+        int width = sceneGetTextWidth((MagScene *)self->m_scene, self->m_titleWinId, text);
+        sceneGetWindowCharH((MagScene *)self->m_scene, self->m_titleWinId, &height);
+        sceneSetWindowPos((MagScene *)self->m_scene, self->m_titleWinId, (0x200 - width) / 2, 0xF0 - height / 2, 0x7FFF);
+        sceneSetWindowSize((MagScene *)self->m_scene, self->m_titleWinId, 0x100, 0x20);
+        sceneSetWindowTexRect((MagScene *)self->m_scene, self->m_titleWinId, 0, 0, 0x100, 0x20);
+        sceneSetPageAlpha((MagScene *)self->m_scene, self->m_titleWinId, 1);
+        sceneSetPageBgColor((MagScene *)self->m_scene, self->m_titleWinId, 0);
+        sceneClearPage((MagScene *)self->m_scene, self->m_titleWinId);
+        sceneHideWindow((MagScene *)self->m_scene, self->m_titleWinId, 1);
+        ((MagScene *)self->m_scene)->drawWindowText(self->m_titleWinId, 0, 0, (int)text, 0);
     }
     mnuBaseRequestFile(self, "map01_tcc.tm2", 4, 0);
     mnuBaseRequestFile(self, "map_bg_tcc.tm2", 4, 1);
@@ -320,26 +320,26 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
             arg0->m_flags = arg0->m_flags & 0xFFF9FFFD;
         }
     }
-    temp_v1_2 = (unsigned int)arg0->m_unk134;
+    temp_v1_2 = (unsigned int)arg0->m_barFrame;
     if (temp_v1_2 < 0x12U) {
-        arg0->m_unk134 = (int)(temp_v1_2 + 1);
+        arg0->m_barFrame = (int)(temp_v1_2 + 1);
     }
-    temp_v1_3 = arg0->m_unk13C;
+    temp_v1_3 = arg0->m_fadeDir;
     if (temp_v1_3 != 0) {
         var_a0 = 0xF;
-        temp_v1_4 = arg0->m_unk138 + temp_v1_3;
-        arg0->m_unk138 = temp_v1_4;
+        temp_v1_4 = arg0->m_fadeFrame + temp_v1_3;
+        arg0->m_fadeFrame = temp_v1_4;
         if (temp_v1_4 < 0x10) {
             var_a0 = (temp_v1_4 < 0) ? 0 : temp_v1_4;
         }
-        arg0->m_unk138 = var_a0;
+        arg0->m_fadeFrame = var_a0;
         if ((unsigned int)(var_a0 - 1) >= 0xEU) {
-            arg0->m_unk13C = 0;
+            arg0->m_fadeDir = 0;
         }
     }
     mnuBaseStepLoading(arg0);
     temp_v1_5 = (unsigned int)arg0->m_state;
-    arg0->m_unk10 = (int)temp_v1_5;
+    arg0->m_drawState = (int)temp_v1_5;
     switch (temp_v1_5) {
     case 0:
         if (Map05Ready(arg0->m_scene)) {
@@ -351,7 +351,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
             if (Map05_Xiii_mnuBaseHasTexture(arg0, 0) != 0) {
                 mnuMapStart(arg0);
                 requestFadeIn((MagScene *)arg0->m_scene, 0xF, 7, 0);
-                arg0->m_unk134 = 0;
+                arg0->m_barFrame = 0;
                 sndPlaySe(&D_007B2580, 5);
                 arg0->m_state = 2;
                 break;
@@ -362,7 +362,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         break;
     case 2:
         if (Map05Ready(arg0->m_scene)) {
-            if (arg0->m_unk134 >= 0x12) {
+            if (arg0->m_barFrame >= 0x12) {
                 if (arg0->m_resUsed == 0) {
                     transitionDir = 1;
                     var_v0_2 = 3;
@@ -373,8 +373,8 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         }
         break;
     case 3:
-        if (arg0->m_unk13C == 0) {
-            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
+        if (arg0->m_fadeDir == 0) {
+            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_titleWinId, 0);
             msgWinOpenAll((MsgWin *)arg0->m_msgWin);
             mnuMapShowIcons(arg0, 1);
             int flags = arg0->m_flags & ~2;
@@ -386,7 +386,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         if (mapRun(arg0, arg1) == 0) {
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
             sndPlaySe(&D_007B2580, 2);
-            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
+            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_titleWinId, 1);
             mnuMapShowIcons(arg0, 0);
             arg0->m_state = 5;
         }
@@ -398,43 +398,43 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         break;
     case 6:
         mnuBaseCancelAll(arg0);
-        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
-        arg0->m_unk13C = -1;
+        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_titleWinId, 1);
+        arg0->m_fadeDir = -1;
         arg0->m_state = 7;
         break;
     case 7:
-        if (arg0->m_unk138 == 0) {
+        if (arg0->m_fadeFrame == 0) {
             if (arg0->m_resUsed == 0) {
                 temp_v1_6 = arg0->m_flags;
                 if (temp_v1_6 & 0x200000) {
-                    baseX = arg0->m_unk8CC;
-                    baseY = arg0->m_unk8D0;
-                    register float *position PS2_REG("$5") = &arg0->m_unk11C;
+                    baseX = arg0->m_pcX;
+                    baseY = arg0->m_pcY;
+                    register float *position PS2_REG("$5") = &arg0->m_viewX;
                     if (!(temp_v1_6 & 0x10000)) {
                         *position = baseX - 384.0f;
-                        arg0->m_unk120 = baseY - 256.0f;
+                        arg0->m_viewY = baseY - 256.0f;
                     } else {
                         *position = baseX - 192.0f;
-                        arg0->m_unk120 = baseY - 128.0f;
+                        arg0->m_viewY = baseY - 128.0f;
                     }
                     mnuMapClampView(arg0, position);
                 } else {
                     var_s1 = 0;
-                    if (arg0->m_unk110->m_tileCount > 0) {
+                    if (arg0->m_curEntry->m_tileCount > 0) {
                         do {
                             mnuBaseFreeTexture(arg0, var_s1 + 2);
                             var_s1 += 1;
-                        } while (var_s1 < arg0->m_unk110->m_tileCount);
+                        } while (var_s1 < arg0->m_curEntry->m_tileCount);
                     }
                     temp_v1_7 = arg0->m_flags;
                     if (temp_v1_7 & 0x80000) {
-                        var_v0_3 = arg0->m_unk110 + 1;
+                        var_v0_3 = arg0->m_curEntry + 1;
                     } else if (temp_v1_7 & 0x100000) {
-                        var_v0_3 = arg0->m_unk110 - 1;
+                        var_v0_3 = arg0->m_curEntry - 1;
                     } else {
                         goto page_unchanged;
                     }
-                    arg0->m_unk110 = var_v0_3;
+                    arg0->m_curEntry = var_v0_3;
 page_unchanged:;
                 }
                 mnuMapStepTiles(arg0);
@@ -448,15 +448,15 @@ page_unchanged:;
             transitionDir = 1;
             var_v0_2 = 9;
 block_48:
-            arg0->m_unk13C = transitionDir;
+            arg0->m_fadeDir = transitionDir;
             arg0->m_state = (int)var_v0_2;
         }
         break;
     case 9:
-        if (arg0->m_unk138 == 0xF) {
+        if (arg0->m_fadeFrame == 0xF) {
             arg0->m_flags = arg0->m_flags & 0xFFC7FFFD;
             if (mnuMapIsHereShown(arg0) != 0) {
-                sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
+                sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_titleWinId, 0);
             }
             arg0->m_state = 4;
             break;
@@ -491,7 +491,7 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
             return 0;
         }
         if (PBookButton(trig, 11)) {
-            MnuMapEntry *cur = arg0->m_unk110;
+            MnuMapEntry *cur = arg0->m_curEntry;
             if (cur[0].m_room == cur[1].m_room && !(flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags = flags | 0x80002;
@@ -500,7 +500,7 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
                 sndPlaySe(&D_007B2580, 3);
             }
         } else if (PBookButton(trig, 10)) {
-            MnuMapEntry *cur = arg0->m_unk110;
+            MnuMapEntry *cur = arg0->m_curEntry;
             if ((unsigned int)D_0029BFB8 < (unsigned int)cur && cur[0].m_room == cur[-1].m_room && !(flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags = flags | 0x100002;
@@ -510,22 +510,22 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
             }
         } else if ((trig >> 15) != 0) {
             if (!(flags & 0x01000000)) {
-                float x = arg0->m_unk11C;
-                float y = arg0->m_unk120;
+                float x = arg0->m_viewX;
+                float y = arg0->m_viewY;
                 int newFlags = (flags | 0x20002) ^ 0x10000;
                 arg0->m_animLen = 0x12;
                 arg0->m_animFrame = 0;
                 arg0->m_flags = newFlags;
-                arg0->m_unk124 = x;
-                arg0->m_unk128 = y;
+                arg0->m_prevViewX = x;
+                arg0->m_prevViewY = y;
                 if (!(newFlags & 0x10000)) {
-                    arg0->m_unk11C = x + -192.0f;
-                    arg0->m_unk120 = y + -128.0f;
+                    arg0->m_viewX = x + -192.0f;
+                    arg0->m_viewY = y + -128.0f;
                 } else {
-                    arg0->m_unk11C = x + 192.0f;
-                    arg0->m_unk120 = y + 128.0f;
+                    arg0->m_viewX = x + 192.0f;
+                    arg0->m_viewY = y + 128.0f;
                 }
-                mnuMapClampView(arg0, &arg0->m_unk11C);
+                mnuMapClampView(arg0, &arg0->m_viewX);
                 sndPlaySe(&D_007B2580, 4);
             } else {
                 sndPlaySe(&D_007B2580, 3);
@@ -567,26 +567,26 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
                 ror_map_drag(&sp[0], &sp[1], view[0], view[1]);
             }
 #endif
-            sp[0] += arg0->m_unk11C;
-            sp[1] += arg0->m_unk120;
+            sp[0] += arg0->m_viewX;
+            sp[1] += arg0->m_viewY;
             mnuMapClampView(arg0, sp);
-            float dx = sp[0] - arg0->m_unk11C;
+            float dx = sp[0] - arg0->m_viewX;
             if (dx >= 0.5f) {
-                arg0->m_unk11C = sp[0];
+                arg0->m_viewX = sp[0];
                 var_s2 = 0;
                 arg0->m_flags |= 0x400000;
             } else if (dx <= -0.5f) {
-                arg0->m_unk11C = sp[0];
+                arg0->m_viewX = sp[0];
                 var_s2 = 0;
                 arg0->m_flags &= 0xFFBFFFFF;
             }
-            float dy = sp[1] - arg0->m_unk120;
+            float dy = sp[1] - arg0->m_viewY;
             if (dy >= 0.5f) {
-                arg0->m_unk120 = sp[1];
+                arg0->m_viewY = sp[1];
                 var_s2 = 0;
                 arg0->m_flags |= 0x800000;
             } else if (dy <= -0.5f) {
-                arg0->m_unk120 = sp[1];
+                arg0->m_viewY = sp[1];
                 var_s2 = 0;
                 arg0->m_flags &= 0xFF7FFFFF;
             }
@@ -610,7 +610,7 @@ extern "C" void mnuMapClampView(MnuMap *arg0, float *arg1)
 
     mnuMapGetViewSize(arg0, sp);
 
-    target = (float)arg0->m_unk114;
+    target = (float)arg0->m_mapW;
     ratio = sp[0];
     if (ratio <= target) {
         if (arg1[0] < 0.0f) {
@@ -625,7 +625,7 @@ extern "C" void mnuMapClampView(MnuMap *arg0, float *arg1)
         arg1[0] = target * 0.5f - ratio * 0.5f;
     }
 
-    target = (float)arg0->m_unk118;
+    target = (float)arg0->m_mapH;
     ratio = sp[1];
     if (ratio <= target) {
         if (arg1[1] < 0.0f) {
@@ -648,7 +648,7 @@ extern "C" int mnuMapIsViewInside(MnuMap *arg0, float fparg0, float fparg1)
 
     mnuMapGetViewSize(arg0, sp);
     var_v0 = 0;
-    if (!(fparg0 < 0.0f) && !(((float)arg0->m_unk114 - sp[0]) < fparg0) && !(fparg1 < 0.0f) && !(((float)arg0->m_unk118 - sp[1]) < fparg1)) {
+    if (!(fparg0 < 0.0f) && !(((float)arg0->m_mapW - sp[0]) < fparg0) && !(fparg1 < 0.0f) && !(((float)arg0->m_mapH - sp[1]) < fparg1)) {
         var_v0 = 1;
     }
     return var_v0;
@@ -681,7 +681,7 @@ extern "C" int mnuMapStepTiles(MnuMap *arg0)
     char sp[0x20];
 
     t = mapZoomRatio(arg0);
-    v = arg0->m_unk124 + (arg0->m_unk11C - arg0->m_unk124) * t;
+    v = arg0->m_prevViewX + (arg0->m_viewX - arg0->m_prevViewX) * t;
     count = (int)v / 0x80;
     limit = count - 3;
     i = 0;
@@ -691,7 +691,7 @@ extern "C" int mnuMapStepTiles(MnuMap *arg0)
     }
     limit = count + 6;
     i = count + 9;
-    while (i < arg0->m_unk110->m_tileCount) {
+    while (i < arg0->m_curEntry->m_tileCount) {
         mnuBaseFreeTexture(arg0, i + 2);
         i++;
     }
@@ -702,9 +702,9 @@ extern "C" int mnuMapStepTiles(MnuMap *arg0)
     }
     // a copy: with limit itself the compiler moves limit + 2 out of the loop
     int end = limit;
-    while (i < end + 2 && i < arg0->m_unk110->m_tileCount) {
+    while (i < end + 2 && i < arg0->m_curEntry->m_tileCount) {
         if (mnuBaseHasTexture(arg0, i + 2) == 0) {
-            sprintf(sp, "%s_%02d.tm2\0\0\0\0", arg0->m_unk110->m_texPrefix, i + 1);
+            sprintf(sp, "%s_%02d.tm2\0\0\0\0", arg0->m_curEntry->m_texPrefix, i + 1);
             mnuBaseRequestFile(arg0, (char *)sp, 4, i + 2);
         }
         i++;
@@ -736,18 +736,18 @@ extern "C" void mnuMapShowIcons(MnuMap *arg0, int arg1)
         gamSetIconPos(&D_007812C0, 4, 0x1A8, 0x198);
         gamFadeInIcon(&D_007812C0, 4, 0);
         gamShowIcon(&D_007812C0, 4, 1, 0);
-        if (arg0->m_unk148 == -1) {
-            arg0->m_unk148 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x20, 0, -1);
+        if (arg0->m_iconWinId == -1) {
+            arg0->m_iconWinId = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x20, 0, -1);
         }
         int ctrl = (int)arg0->m_msgWin;
-        sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0x19A, 0x7FFF);
-        sceneSetWindowSize((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0x200, 0x20);
-        sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0, 0, 0x200, 0x20);
-        sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
-        sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
-        sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148);
-        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
-        temp_s0 = arg0->m_unk148;
+        sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId, 0, 0x19A, 0x7FFF);
+        sceneSetWindowSize((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId, 0x200, 0x20);
+        sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId, 0, 0, 0x200, 0x20);
+        sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId, 1);
+        sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId, 0);
+        sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId);
+        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId, 0);
+        temp_s0 = arg0->m_iconWinId;
         int texture = (int)msgGetText(0x18U);
         msgWinShowText((MsgWin *)ctrl, temp_s0, (const char *)texture, 0);
         return;
@@ -758,11 +758,11 @@ extern "C" void mnuMapShowIcons(MnuMap *arg0, int arg1)
     gamShowIcon(&D_007812C0, 0xA, 0, 0);
     gamShowIcon(&D_007812C0, 9, 0, 0);
     gamShowIcon(&D_007812C0, 4, 0, 0);
-    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 1);
-    temp_a1 = arg0->m_unk148;
+    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId, 1);
+    temp_a1 = arg0->m_iconWinId;
     if (temp_a1 != -1) {
         sceneCloseWindow((MagScene *)arg0->m_scene, (unsigned int)temp_a1);
-        arg0->m_unk148 = -1;
+        arg0->m_iconWinId = -1;
     }
 }
 
@@ -775,7 +775,7 @@ extern "C" float mnuMapGetEase(MnuMap *);
 extern "C" int mnuMapIsHereShown(MnuMap *);
 extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
 {
-    if ((unsigned int)(self->m_unk10 - 2) < 8U) {
+    if ((unsigned int)(self->m_drawState - 2) < 8U) {
         float view[2];
         MnuQuad q;
         float t;
@@ -783,8 +783,8 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
 
         if (self->m_flags & 0x20000) {
             t = mnuMapGetEase(self);
-            view[0] = self->m_unk124 + (self->m_unk11C - self->m_unk124) * t;
-            view[1] = self->m_unk128 + (self->m_unk120 - self->m_unk128) * t;
+            view[0] = self->m_prevViewX + (self->m_viewX - self->m_prevViewX) * t;
+            view[1] = self->m_prevViewY + (self->m_viewY - self->m_prevViewY) * t;
             if (self->m_flags & 0x10000) {
                 scale = t * 0.5f + 0.5f;
             } else {
@@ -792,15 +792,15 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             }
         } else if (self->m_flags & 0x40000) {
             t = mapZoomRatio(self);
-            view[0] = self->m_unk124 + (self->m_unk11C - self->m_unk124) * t;
-            view[1] = self->m_unk128 + (self->m_unk120 - self->m_unk128) * t;
+            view[0] = self->m_prevViewX + (self->m_viewX - self->m_prevViewX) * t;
+            view[1] = self->m_prevViewY + (self->m_viewY - self->m_prevViewY) * t;
         } else {
-            view[0] = self->m_unk11C;
-            view[1] = self->m_unk120;
+            view[0] = self->m_viewX;
+            view[1] = self->m_viewY;
         }
         mnuBaseBeginDraw(self, stage);
         self->m_pkt = func_0021B550(self->m_pkt, 0x42, 0x44);
-        if (self->m_unk138 > 0) {
+        if (self->m_fadeFrame > 0) {
             q.m_x = 0.0f;
             q.m_y = 0.0f;
             q.m_w = scale * 128.0f;
@@ -813,21 +813,21 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_color[0] = 1.0f;
             q.m_color[1] = 1.0f;
             q.m_color[2] = 1.0f;
-            q.m_color[3] = self->m_unk138 / 15.0f;
-            for (int i = 0; i < self->m_unk110->m_tileCount; i++) {
+            q.m_color[3] = self->m_fadeFrame / 15.0f;
+            for (int i = 0; i < self->m_curEntry->m_tileCount; i++) {
                 if (mnuBaseHasTexture(self, i + 2) != 0) {
                     mnuBaseSetTexture(self, i + 2);
                     mnuBaseDrawQuad(self, (i * 128.0f - view[0]) * scale + 64.0f, -view[1] * scale + 112.0f, &q);
                 }
             }
         }
-        if (self->m_unk138 == 15 && mnuMapIsHereShown(self) != 0) {
+        if (self->m_fadeFrame == 15 && mnuMapIsHereShown(self) != 0) {
             mnuBaseSetTexture(self, 0);
             q.m_x = scale * 16.0f;
             q.m_y = scale * 12.0f;
             q.m_w = scale * 32.0f;
             q.m_h = scale * 32.0f;
-            q.m_rot = self->m_unk8D4;
+            q.m_rot = self->m_pcRot;
             q.m_uv[0] = 0.375f;
             q.m_uv[1] = 0.46875f;
             q.m_uv[2] = 0.4375f;
@@ -836,7 +836,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_color[1] = 1.0f;
             q.m_color[2] = 1.0f;
             q.m_color[3] = 1.0f;
-            mnuBaseDrawQuad(self, (self->m_unk8CC - view[0]) * scale + 64.0f, (self->m_unk8D0 - view[1]) * scale + 112.0f, &q);
+            mnuBaseDrawQuad(self, (self->m_pcX - view[0]) * scale + 64.0f, (self->m_pcY - view[1]) * scale + 112.0f, &q);
             if (D_007B2060->chkFlag(34)) {
                 q.m_x = scale * 16.0f;
                 q.m_y = scale * 16.0f;
@@ -845,13 +845,13 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
                 q.m_uv[1] = 0.46875f;
                 q.m_uv[2] = 0.3125f;
                 q.m_uv[3] = 0.59375f;
-                mnuBaseDrawQuad(self, (self->m_unk8D8 - view[0]) * scale + 64.0f, (self->m_unk8DC - view[1]) * scale + 112.0f, &q);
+                mnuBaseDrawQuad(self, (self->m_dogX - view[0]) * scale + 64.0f, (self->m_dogY - view[1]) * scale + 112.0f, &q);
             }
         }
 #ifdef ROR_ENHANCE
-        if (self->m_unk138 == 15 && !(self->m_flags & 0x01060000))
-            ror_enhance_map(self->m_unk110, view, scale);
-        if (self->m_unk138 == 15) ror_enhance_goal();
+        if (self->m_fadeFrame == 15 && !(self->m_flags & 0x01060000))
+            ror_enhance_map(self->m_curEntry, view, scale);
+        if (self->m_fadeFrame == 15) ror_enhance_goal();
 #endif
         mnuBaseSetTexture(self, 1);
         q.m_w = 513.0f;
@@ -876,15 +876,15 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_h = 40.0f;
             q.m_uv[0] = 128.0f / 512.0f;
             q.m_uv[2] = (128.0f + q.m_w) / 512.0f;
-            q.m_uv[1] = self->m_unk110->m_room * 40.0f / 256.0f;
-            q.m_uv[3] = (self->m_unk110->m_room + 1) * 40.0f / 256.0f;
+            q.m_uv[1] = self->m_curEntry->m_room * 40.0f / 256.0f;
+            q.m_uv[3] = (self->m_curEntry->m_room + 1) * 40.0f / 256.0f;
             mnuBaseDrawQuad(self, 24.0f, 24.0f, &q);
             q.m_w = 128.0f;
             q.m_h = 20.0f;
             q.m_uv[0] = 0.0f;
             q.m_uv[2] = (q.m_uv[0] + q.m_w) / 512.0f;
-            q.m_uv[1] = self->m_unk110->m_unk1C * 20.0f / 256.0f;
-            q.m_uv[3] = (self->m_unk110->m_unk1C + 1) * 20.0f / 256.0f;
+            q.m_uv[1] = self->m_curEntry->m_nameRow * 20.0f / 256.0f;
+            q.m_uv[3] = (self->m_curEntry->m_nameRow + 1) * 20.0f / 256.0f;
             mnuBaseDrawQuad(self, 80.0f, 78.0f, &q);
         }
         q.m_x = 0.0f;
@@ -899,8 +899,8 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
         q.m_uv[0] = 136.0f / 512.0f;
         q.m_uv[2] = (136.0f + q.m_w) / 512.0f;
         mnuBaseDrawQuad(self, 208.0f, 80.0f, &q);
-        if (self->m_unk134 >= 0) {
-            q.m_w = self->m_unk134 * 144.0f / 18.0f;
+        if (self->m_barFrame >= 0) {
+            q.m_w = self->m_barFrame * 144.0f / 18.0f;
             q.m_h = 12.0f;
             q.m_uv[0] = 0.0f;
             q.m_uv[1] = 196.0f / 256.0f;
@@ -908,8 +908,8 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_uv[3] = (196.0f + q.m_h) / 256.0f;
             mnuBaseDrawQuad(self, 190.0f, 392.0f, &q);
         }
-        if (self->m_unk134 >= 0) {
-            q.m_w = self->m_unk134 * 448.0f / 18.0f;
+        if (self->m_barFrame >= 0) {
+            q.m_w = self->m_barFrame * 448.0f / 18.0f;
             q.m_h = 12.0f;
             q.m_uv[0] = 0.0f;
             q.m_uv[1] = 232.0f / 256.0f;
@@ -919,7 +919,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_uv[1] = 244.0f / 256.0f;
             q.m_uv[3] = (244.0f + q.m_h) / 256.0f;
             mnuBaseDrawQuad(self, 32.0f, 362.0f, &q);
-            q.m_w = self->m_unk134 * 304.0f / 18.0f;
+            q.m_w = self->m_barFrame * 304.0f / 18.0f;
             q.m_h = 12.0f;
             q.m_rot = 1.57079625f;
             q.m_uv[0] = 0.0f;
@@ -941,8 +941,8 @@ extern "C" int mnuMapIsHereShown(MnuMap *arg0)
     MnuMapEntry *temp_a0;
     MnuMapEntry *temp_a1;
 
-    temp_a0 = arg0->m_unk8C8;
-    temp_a1 = arg0->m_unk110;
+    temp_a0 = arg0->m_hereEntry;
+    temp_a1 = arg0->m_curEntry;
     var_a2 = 0;
     if (temp_a0->m_room == temp_a1->m_room) {
         var_a2 = temp_a0->m_floor == temp_a1->m_floor;
@@ -1002,12 +1002,12 @@ MnuPBook::MnuPBook()
     int i = 1;
     register PBookMsg6A9C *p PS2_REG("$18") = (PBookMsg6A9C *)m_msgWin;
     do { new (p) PBookMsg6A9C; p++; } while (--i != -1);
-    m_unk134 = i;
+    m_winId = i;
     m_msgId = i;
-    m_unk114 = i;
-    m_unk118 = i;
-    m_unk11C = -1;
-    m_unk120 = i;
+    m_itemId = i;
+    m_bookId = i;
+    m_maxVarPage = -1;
+    m_lastPage = i;
     m_type = 7;
     m_textBuf = 0;
     m_info = 0;
@@ -1044,20 +1044,20 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F8048);
 extern "C" void init__8MnuPBooki(MnuPBook *self, int arg1)
 {
     mnuBaseAllocSlots(self, arg1, 0x40, 0x20, 0x40, 0x22);
-    self->m_unk118 = gamLookUpItem(&D_007812C0, 1, self->m_unk114, 0);
-    self->m_unk11C = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + gamLookUpItem(&D_007812C0, 1, self->m_unk114, 4));
-    unsigned int bit = gamLookUpItem(&D_007812C0, 1, self->m_unk114, 6);
+    self->m_bookId = gamLookUpItem(&D_007812C0, 1, self->m_itemId, 0);
+    self->m_maxVarPage = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + gamLookUpItem(&D_007812C0, 1, self->m_itemId, 4));
+    unsigned int bit = gamLookUpItem(&D_007812C0, 1, self->m_itemId, 6);
     if (*(((MagGameFlags *)D_007A4440.m_varBufB)->m_words + (bit >> 5)) & (1 << (bit & 0x1F))) {
         self->m_flags |= 0x40000;
     }
-    int page = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + gamLookUpItem(&D_007812C0, 1, self->m_unk114, 7));
+    int page = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + gamLookUpItem(&D_007812C0, 1, self->m_itemId, 7));
     int cur = page - 1;
     self->m_curPage = cur;
     if ((cur & 1) == 0) {
         self->m_curPage = page - 2;
     }
-    self->m_unk8B8 = 0;
-    self->m_unk124 = 0;
+    self->m_arrowTick = 0;
+    self->m_turnTimer = 0;
     self->m_state = 0;
     self->m_textBuf = mnuHeapAlloc(0x200);
     __builtin_memcpy(self->m_rpkPath, "data/mnurpk/mnupbook/mnupbook.rpk", 34);
@@ -1084,10 +1084,10 @@ extern "C" void term__8MnuPBook(MnuPBook *arg0)
     }
     arg0->m_pageNum = 0;
     mnuBasePutNoiseBack(reinterpret_cast<MnuBase *>(arg0));
-    temp_v0_2 = arg0->m_unk134;
+    temp_v0_2 = arg0->m_winId;
     if (temp_v0_2 != -1) {
         sceneCloseWindow((MagScene *)arg0->m_scene, temp_v0_2);
-        arg0->m_unk134 = -1;
+        arg0->m_winId = -1;
     }
     temp_a1 = arg0->m_msgId;
     if (temp_a1 != -1) {
@@ -1096,24 +1096,24 @@ extern "C" void term__8MnuPBook(MnuPBook *arg0)
     }
     msgWinCloseAll((MsgWin *)arg0->m_msgWin);
     arg0->m_info = 0;
-    arg0->m_unk114 = -1;
-    arg0->m_unk118 = -1;
-    arg0->m_unk11C = -1;
-    arg0->m_unk120 = -1;
+    arg0->m_itemId = -1;
+    arg0->m_bookId = -1;
+    arg0->m_maxVarPage = -1;
+    arg0->m_lastPage = -1;
     term__7mnuBase(arg0);
 }
 
 extern "C" int pbookFind(MnuPBook *arg0, int arg1)
 {
-    for (arg0->m_info = (MnuPBookInfo *)&D_0029C0F8; arg0->m_info->m_unk00 != -1; arg0->m_info++) {
-        if (arg0->m_info->m_unk00 == arg1) {
+    for (arg0->m_info = (MnuPBookInfo *)&D_0029C0F8; arg0->m_info->m_itemId != -1; arg0->m_info++) {
+        if (arg0->m_info->m_itemId == arg1) {
             break;
         }
     }
-    if (arg0->m_info->m_unk00 == -1) {
+    if (arg0->m_info->m_itemId == -1) {
         return 0;
     }
-    arg0->m_unk114 = arg1;
+    arg0->m_itemId = arg1;
     return 1;
 }
 
@@ -1153,30 +1153,30 @@ extern "C" void pbookRequestFiles(MnuPBook *self)
         p->m_animIdx = i * 2;
         p->m_frame = 0;
     }
-    self->m_unk120 = self->m_info->m_pageCount - 1;
+    self->m_lastPage = self->m_info->m_pageCount - 1;
     if (self->m_info->m_flags0C & 2) {
-        if (self->m_unk11C > 0) {
+        if (self->m_maxVarPage > 0) {
             for (i = 0, p = self->m_pages; i < self->m_pageNum; i++, p++) {
                 int page = pbookLeftPage(i);
-                if (page >= self->m_unk11C) {
+                if (page >= self->m_maxVarPage) {
                     p->m_flags |= 4;
                 }
                 page++;
-                if (page >= self->m_unk11C) {
+                if (page >= self->m_maxVarPage) {
                     p->m_flags |= 8;
                 }
             }
-            self->m_unk120 = self->m_unk11C;
+            self->m_lastPage = self->m_maxVarPage;
         }
     } else if (self->m_info->m_flags0C & 1) {
-        if (self->m_unk11C == 0) {
+        if (self->m_maxVarPage == 0) {
             p = &self->m_pages[7];
             p->m_flags |= 0x30;
         } else {
-            self->m_unk120 = self->m_unk11C;
+            self->m_lastPage = self->m_maxVarPage;
         }
     }
-    if (self->m_curPage + 1 >= self->m_unk120) {
+    if (self->m_curPage + 1 >= self->m_lastPage) {
         self->m_flags |= 0x40000;
     }
     mnuBaseRequestFile(self, "pb_pagedmy00_tcc", 0x14, 0x20);
@@ -1275,15 +1275,15 @@ extern "C" void pbookOpenWindow(MnuPBook *arg0)
     gamShowIcon(&D_007812C0, 4, 0, 0);
     msgWinOpenAll((MsgWin *)temp_s1);
     temp_v0_2 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
-    arg0->m_unk134 = temp_v0_2;
+    arg0->m_winId = temp_v0_2;
     sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int)temp_v0_2, 0xF6, 0x19A, 0x7FFF);
-    sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0, 0, 0x40, 0x20);
-    sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
-    sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
-    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
-    sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134);
+    sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId, 0, 0, 0x40, 0x20);
+    sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId, 1);
+    sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId, 0);
+    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId, 1);
+    sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId);
     int texture = (int)msgGetText(0x1AU);
-    msgWinShowText((MsgWin *)temp_s1, arg0->m_unk134, (const char *)texture, 0);
+    msgWinShowText((MsgWin *)temp_s1, arg0->m_winId, (const char *)texture, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F80F0);
@@ -1296,7 +1296,7 @@ extern "C" int pbookRun(MnuPBook *, BedPad *);
 static inline bool PBookStateReady(int object) { return getFadeState((MagScene *)object) >= 5; }
 static inline GamSysWork *PBookStateObject1(ScrMan *game) { return (GamSysWork *)game->m_varBufA; }
 static inline unsigned int *PBookStateObject2(ScrMan *game) { return ((MagGameFlags *)game->m_varBufB)->m_words; }
-static inline void PBookStateSetPage(GamSysWork *object, int value) { object->m_unk194 = value; }
+static inline void PBookStateSetPage(GamSysWork *object, int value) { object->m_ehonPage = value; }
 static inline void PBookStateClear(unsigned int *address, int mask) { *address &= ~mask; }
 static inline void PBookStateSet(unsigned int *address, int mask) { *address |= mask; }
 static inline void PBookStateBitClear(unsigned int *array, unsigned int bit) { array[bit >> 5] &= ~(1U << (bit & 31)); }
@@ -1312,7 +1312,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
     mnuBaseStepLoading(arg0);
     pbookStepPages(arg0);
     temp_v1 = (unsigned int)arg0->m_state;
-    arg0->m_unk10 = (int)temp_v1;
+    arg0->m_drawState = (int)temp_v1;
     switch (temp_v1) {
     case 0:
         if (!(arg0->m_flags & 0x20000) && (PBookStateReady(arg0->m_scene))) {
@@ -1361,7 +1361,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
             sndPlaySe(&D_007B2580, 2);
             gamShowIcon(&D_007812C0, 4, 0, 0);
-            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
+            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId, 1);
             arg0->m_state = 4;
         }
         break;
@@ -1371,14 +1371,14 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         }
         break;
     case 5: {
-        PBookStateObject1(&D_007A4440)->m_unk44 = gamLookUpItem(&D_007812C0, 1, arg0->m_unk114, 2);
-        int page = arg0->m_unk118;
+        PBookStateObject1(&D_007A4440)->m_useItemUid = gamLookUpItem(&D_007812C0, 1, arg0->m_itemId, 2);
+        int page = arg0->m_bookId;
         PBookStateSetPage(PBookStateObject1(&D_007A4440), page);
         PBookStateClear(PBookStateObject2(&D_007A4440) + 1, 0x04000000);
         if (gamHasEhonCallback(&D_007812C0) != 0) {
             PBookStateSet(PBookStateObject2(&D_007A4440) + 1, 0x02000000);
         }
-        temp_v0_3 = gamLookUpItem(&D_007812C0, 1, arg0->m_unk114, 6);
+        temp_v0_3 = gamLookUpItem(&D_007812C0, 1, arg0->m_itemId, 6);
         PBookStateBitClear(PBookStateObject2(&D_007A4440), temp_v0_3);
         var_s2 = 1;
         arg0->restoreCamera();
@@ -1400,16 +1400,16 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
 
     if (arg0->m_flags & 0x40000) {
         gamShowIcon(&D_007812C0, 4, 1, 0);
-        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
+        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId, 0);
     }
-    temp_v0 = arg0->m_unk124;
+    temp_v0 = arg0->m_turnTimer;
     if (temp_v0 > 0) {
         temp_v0--;
-        arg0->m_unk124 = temp_v0;
+        arg0->m_turnTimer = temp_v0;
         if (temp_v0 == 0) {
             arg0->m_flags = arg0->m_flags & 0xFFE7FFFD;
             pbookShowText(arg0, (unsigned int)arg0->m_curPage);
-            if ((arg0->m_curPage + 1) >= arg0->m_unk120) {
+            if ((arg0->m_curPage + 1) >= arg0->m_lastPage) {
                 arg0->m_flags = arg0->m_flags | 0x40000;
             }
         }
@@ -1422,7 +1422,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
             arg0->m_flags = arg0->m_flags | 2;
             return 0;
         }
-        if (arg0->m_unk124 == 0) {
+        if (arg0->m_turnTimer == 0) {
             if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || arg1->getLeftX() >= 0.75f) && pbookCanTurn(arg0, 1)) {
                 temp_v1_3 = arg0->m_curPage + 2;
                 arg0->m_curPage = temp_v1_3;
@@ -1454,7 +1454,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
         }
     }
 block_30:
-    arg0->m_unk8B8 = (int)(((unsigned int)arg0->m_unk8B8 + 1) % 300U);
+    arg0->m_arrowTick = (int)(((unsigned int)arg0->m_arrowTick + 1) % 300U);
 done:
     return 1;
 }
@@ -1534,7 +1534,7 @@ extern "C" void pbookTurnPaper(MnuPBook *arg0, int arg1, int arg2)
     base->m_frame = 0;
     base->m_animIdx = t;
     mnuBaseBindAnim(arg0, arg1, t);
-    arg0->m_unk124 = 0xA;
+    arg0->m_turnTimer = 0xA;
 }
 
 // NON_MATCHING: 12/200 differ, 7 edits: the scheduler still puts the sp18
@@ -1547,7 +1547,7 @@ extern "C" void mnuBaseDrawQuad(MnuBase *, float, float, const MnuQuad *);
 extern "C" void mnuBaseDrawModelMatrix(MnuBase *, int, float (*)[4], int, int, int);
 extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
 {
-    if ((unsigned int)(arg0->m_unk10 - 2) < 3U) {
+    if ((unsigned int)(arg0->m_drawState - 2) < 3U) {
         MnuQuad q;
         int i;
 
@@ -1566,7 +1566,7 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
         mnuBaseSetTexture(arg0, 0);
         if (arg0->m_curPage - 1 >= 0) {
             if (arg0->m_flags & 0x80000) {
-                i = ((unsigned int)arg0->m_unk8B8 >> 1) % 3U;
+                i = ((unsigned int)arg0->m_arrowTick >> 1) % 3U;
             } else {
                 i = 0;
             }
@@ -1581,7 +1581,7 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
         }
         if (arg0->m_curPage + 2 < arg0->m_info->m_pageCount) {
             if (arg0->m_flags & 0x100000) {
-                i = ((unsigned int)arg0->m_unk8B8 >> 1) % 3U;
+                i = ((unsigned int)arg0->m_arrowTick >> 1) % 3U;
             } else {
                 i = 0;
             }
@@ -1623,11 +1623,11 @@ extern "C" void MnuPBook__vfunc_07(MnuPBook *arg0, I3dRenderStage *arg1)
 
     p1 = arg0->m_texSlots;
     arr[0] = p1[0].m_texId;
-    p1[0].m_unk0C = 0;
+    p1[0].m_texSlot = 0;
     p2 = arg0->m_texSlots;
     arr[1] = p2[1].m_texId;
     c = 1;
-    p2[1].m_unk0C = c;
+    p2[1].m_texSlot = c;
     c = 2;
     q[2] = c;
     q[0] = 0;
@@ -1636,7 +1636,7 @@ extern "C" void MnuPBook__vfunc_07(MnuPBook *arg0, I3dRenderStage *arg1)
     q[4] = 0;
     q[5] = 0;
     v = func_00223558(arg1, (const Arg223558 *)q);
-    arg0->m_unkAC = v;
+    arg0->m_renderNode = v;
     func_00223228(arg1, v);
 }
 

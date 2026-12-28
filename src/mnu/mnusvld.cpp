@@ -706,9 +706,9 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
     default: {
         MnuRpk *rpk = &self->m_rpk;
         if (self->m_isLoad == 1) {
-            reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA)->m_unk54 = 7;
+            reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA)->m_menuEvt = 7;
         } else {
-            reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA)->m_unk54 = 8;
+            reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA)->m_menuEvt = 8;
         }
         register int *p PS2_REG("$3") = &D_007B2060->m_flags;
         *p &= ~0x40000000;
@@ -867,7 +867,7 @@ extern "C" void mnuSvldMakeFileName(MnuSvld *arg0, int arg1, char *arg2)
         hrs = 0;
         mins = 0;
     } else {
-        if (D_007B2060->m_unk00 < 0) {
+        if (D_007B2060->m_sysBits < 0) {
             clearFlg = 1;
         } else {
             clearFlg = 0;
@@ -985,8 +985,8 @@ static inline void svldSprPalette(MnuRpk *rpk, int no, unsigned int *colors) { r
 static inline void svldSprIcon(MnuRpk *rpk, int no, int icon) { rpk->m_sprTbl[no].m_iconId = icon; }
 static inline void svldSprText(MnuRpk *rpk, int no, char *text)
 {
-    rpk->m_sprTbl[no].m_unk144 = 0;
-    rpk->m_sprTbl[no].m_unk148 = 0;
+    rpk->m_sprTbl[no].m_textX = 0;
+    rpk->m_sprTbl[no].m_textY = 0;
     rpk->m_sprTbl[no].m_text = text;
 }
 
@@ -1333,15 +1333,15 @@ extern "C" void mnuSvldShowSlot(MnuSvld *arg0, int index)
     rpk->m_sprTbl[0x43].m_color = D_002A7470;
 
     if (arg0->m_slots[index].m_status == 1) {
-        rpk->m_sprTbl[0x42].m_unk144 = 0;
-        rpk->m_sprTbl[0x42].m_unk148 = 0;
+        rpk->m_sprTbl[0x42].m_textX = 0;
+        rpk->m_sprTbl[0x42].m_textY = 0;
         rpk->m_sprTbl[0x42].m_text = D_006E95A0;
     } else {
-        rpk->m_sprTbl[0x40].m_unk144 = 0;
-        rpk->m_sprTbl[0x40].m_unk148 = 0;
+        rpk->m_sprTbl[0x40].m_textX = 0;
+        rpk->m_sprTbl[0x40].m_textY = 0;
         rpk->m_sprTbl[0x40].m_text = D_006E94A0;
-        rpk->m_sprTbl[0x41].m_unk144 = 0;
-        rpk->m_sprTbl[0x41].m_unk148 = 0;
+        rpk->m_sprTbl[0x41].m_textX = 0;
+        rpk->m_sprTbl[0x41].m_textY = 0;
         rpk->m_sprTbl[0x41].m_text = D_006E9520;
     }
 }

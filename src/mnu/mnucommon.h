@@ -53,7 +53,7 @@ struct MnuMotionTrack {
 }; // size 0x0C
 
 struct MnuRpkInitEnt {
-    int m_id, m_iconId, m_unk08, m_unk0C, m_unk10;
+    int m_id, m_iconId, m_layer, m_unk0C, m_unk10;
     int m_vis0C, m_frame, m_vis10, m_unk20;
     MnuFixedVec3 m_position;
     MnuSpriteTrack *m_tracks;
@@ -65,7 +65,7 @@ struct MnuRpkEntry {
     int m_id;                           // +0x00
     const char *m_name;                 // +0x04
     const char *m_texName;              // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_size;                        // +0x0C
     int m_flags;                        // +0x10
     void *m_data;                       // +0x14
 }; // size 0x18
@@ -80,10 +80,10 @@ struct MnuSprElem {
     int m_rgba[4];                      // +0x018..0x027
     MnuColor m_colorFrom;               // +0x028
     MnuColor m_colorTo;                 // +0x038
-    int m_unk48[4];                     // +0x048..0x057
-    int m_unk58;                        // +0x058
-    int m_unk5C;                        // +0x05C
-    int m_unk60;                        // +0x060
+    int m_savedRgba[4];                     // +0x048..0x057
+    int m_shiftX;                        // +0x058
+    int m_shiftY;                        // +0x05C
+    int m_shiftZ;                        // +0x060
     int m_basePos[3];                   // +0x064
     int m_offsetPos[3];                 // +0x070
     float m_currentPos[3];              // +0x07C
@@ -91,14 +91,14 @@ struct MnuSprElem {
     float m_acceleration[3];            // +0x094
     MnuFixedVec3 m_from;                // +0x0A0
     MnuFixedVec3 m_to;                  // +0x0AC
-    int m_unkB8;                        // +0x0B8
-    int m_unkBC;                        // +0x0BC
-    int m_unkC0;                        // +0x0C0
-    int m_unkC4;                        // +0x0C4
-    int m_unkC8;                        // +0x0C8
-    int m_unkCC;                        // +0x0CC
-    int m_unkD0;                        // +0x0D0
-    int m_unkD4;                        // +0x0D4
+    int m_u;                        // +0x0B8
+    int m_v;                        // +0x0BC
+    int m_texW;                        // +0x0C0
+    int m_texH;                        // +0x0C4
+    int m_drawW;                        // +0x0C8
+    int m_drawH;                        // +0x0CC
+    int m_forceW;                        // +0x0D0
+    int m_forceH;                        // +0x0D4
     int m_iconId;                       // +0x0D8
     float m_colorRate[4];               // +0x0DC..0x0EB
     int m_colorFrames;                  // +0x0EC
@@ -109,22 +109,22 @@ struct MnuSprElem {
     int m_time;                         // +0x100: frames of the fade-in/out set with m_vis10
     int m_motion;                       // +0x104: current motion track (index into m_motionTracks)
     int m_step;                         // +0x108: current key of that motion track
-    int m_unk10C;                       // +0x10C
+    int m_texId;                       // +0x10C
     int m_no;                           // +0x110: current sprite track (index into m_sprites)
     int m_key;                          // +0x114: current key of that sprite track
     int m_attr;                         // +0x118: flags & 0xFF0000 of the current sprite key
-    int m_unk11C;                       // +0x11C
-    int m_unk120;                       // +0x120
-    int m_unk124;                       // +0x124
+    int m_texAnimVal;                       // +0x11C
+    int m_texAnimCount;                       // +0x120
+    int m_texAnimStep;                       // +0x124
     int m_unk128;                       // +0x128
-    int m_unk12C;                       // +0x12C
-    int m_unk130;                       // +0x130
+    int m_texAnimMax;                       // +0x12C
+    int m_texAnimPeriod;                       // +0x130
     int m_num;                          // +0x134: number of sprite tracks
     MnuSpriteTrack *m_sprites;          // +0x138: sprite tracks
     int m_max_motion;                   // +0x13C: number of motion tracks
     MnuMotionTrack *m_motionTracks;     // +0x140: motion tracks
-    int m_unk144;                       // +0x144
-    int m_unk148;                       // +0x148
+    int m_textX;                       // +0x144
+    int m_textY;                       // +0x148
     char *m_text;                       // +0x14C
     void *m_color;                      // +0x150
 }; // size 0x154
@@ -137,32 +137,32 @@ struct MnuRpk {
     MnuSprElem *m_sprTbl;               // +0x4AC
     void *m_tbl;                        // +0x4B0: MnuSprCell[]
     int m_sprCount;                     // +0x4B4
-    int m_unk4B8;                       // +0x4B8
-    int m_unk4BC;                       // +0x4BC
-    int m_unk4C0;                       // +0x4C0
-    int m_unk4C4;                       // +0x4C4
-    int m_unk4C8;                       // +0x4C8
+    int m_spareMin;                       // +0x4B8
+    int m_spareMax;                       // +0x4BC
+    int m_spareCur;                       // +0x4C0
+    int m_fadeLuma;                       // +0x4C4
+    int m_noiseState;                       // +0x4C8
     int m_unk4CC;                       // +0x4CC
     I3dRenderStage *m_renderCtx[2];     // +0x4D0..+0x4D7
     unsigned long long *m_packet;       // +0x4D8
     I3dRenderNode *m_packetByCtx[2];    // +0x4DC..+0x4E3
     FntDataHdr *m_font;                 // +0x4E4 (constructor initializes one font)
     char m_textBuf[8][0x80];            // +0x4E8..+0x8E7: texts the sprites point at
-    int m_unk8E8;                       // +0x8E8
+    int m_useOwnFont;                       // +0x8E8
 
     MnuRpk() asm("mnuRpkClear");
     ~MnuRpk() asm("mnuRpkDtor");
 
     inline void setUnk04(int v) { m_active = v; }
-    inline void setUnk8E8(int v) { m_unk8E8 = v; }
+    inline void setUnk8E8(int v) { m_useOwnFont = v; }
     inline void setTbl(void *p) { m_tbl = p; }
     inline void setRenderCtx(I3dRenderStage *v) { m_renderCtx[0] = v; }
     inline void setSpr08(int idx, int v) { m_sprTbl[idx].m_mode = v; }
     inline void setSprVis0C(int idx, int v) { m_sprTbl[idx].m_vis0C = v; }
     inline void setSprVis10(int idx, int v) { m_sprTbl[idx].m_vis10 = v; }
     inline void setText(int idx, char *str) {
-        m_sprTbl[idx].m_unk144 = 0x20;
-        m_sprTbl[idx].m_unk148 = 0;
+        m_sprTbl[idx].m_textX = 0x20;
+        m_sprTbl[idx].m_textY = 0;
         m_sprTbl[idx].m_text = str;
     }
 }; // size 0x8EC
@@ -183,15 +183,15 @@ struct MnuSub104Menu {
     int m_mode;                         // +0x03C
     int m_subStep;                      // +0x040
     int m_pad48[3];                     // +0x044
-    int m_unk54;                        // +0x050
-    int m_unk58;                        // +0x054
-    int m_unk5C;                        // +0x058
-    int m_unk60;                        // +0x05C
+    int m_winX;                        // +0x050
+    int m_winY;                        // +0x054
+    int m_winZ;                        // +0x058
+    int m_winId;                        // +0x05C
     int m_result;                       // +0x060
-    int m_unk68;                        // +0x064
-    int m_unk6C;                        // +0x068
+    int m_isHoriz;                        // +0x064
+    int m_lineMask;                        // +0x068
     int m_active;                       // +0x06C
-    int m_unk74;                        // +0x070: bit 18 of the open flags
+    int m_canCancel;                        // +0x070: bit 18 of the open flags
     int m_lineNum;                      // +0x074: lines split from the text
     int m_pitch;                        // +0x078: pixels from line to line
     int m_unk80;                        // +0x07C

@@ -53,9 +53,9 @@ struct EffMat4 {
 } __attribute__((aligned(8)));
 
 struct EffRenderParam {
-    I3dRenderStage *m_unk00;            // +0x00
-    I3dRenderStage *m_unk04;            // +0x04
-    I3dRenderStage *m_unk08;            // +0x08 the stage the effect renders into
+    I3dRenderStage *m_mainStage;            // +0x00
+    I3dRenderStage *m_lightStage;            // +0x04
+    I3dRenderStage *m_curStage;            // +0x08 the stage the effect renders into
 };
 
 struct Eff0Arg {
@@ -72,8 +72,8 @@ struct Eff0 {
     unsigned short m_flags;             // PS2: +0x00
     unsigned short m_pad02;             // PS2: +0x02
     int m_timer;                        // PS2: +0x04
-    int m_unk08;                        // PS2: +0x08
-    int m_unk0C;                        // PS2: +0x0C
+    int m_step;                        // PS2: +0x08
+    int m_nextStep;                        // PS2: +0x0C
     float m_zDepth;                     // PS2: +0x10
     void *m_parent;                     // PS2: +0x14
     int m_kind;                         // PS2: +0x18
@@ -93,8 +93,8 @@ struct Eff0VCall {
     unsigned short m_flags;             // +0x00
     unsigned short m_pad02;             // +0x02
     int m_timer;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_step;                        // +0x08
+    int m_nextStep;                        // +0x0C
     float m_zDepth;                     // +0x10
     void *m_parent;                     // +0x14
     int m_kind;                         // +0x18
@@ -135,9 +135,9 @@ void *effFindMaterial(void *theList, const char *theName, int *theIndex);  // fi
 
 struct EffBloodSpray1Particle {
     EffVec3 m_pos;                      // +0x00
-    float m_unk0C;                      // +0x0C
+    float m_posW;                      // +0x0C
     EffVec3 m_vel;                      // +0x10
-    float m_unk1C;                      // +0x1C
+    float m_velW;                      // +0x1C
     short m_alpha;                      // +0x20
     short m_fade;                       // +0x22
     unsigned short m_fadeAcc;           // +0x24
@@ -160,14 +160,14 @@ struct EffBloodSpray1 : public Eff0 {
 
 struct EffBloodSpray2Particle {
     EffVec3 m_pos;                      // +0x00
-    float m_unk0C;                      // +0x0C
+    float m_posW;                      // +0x0C
     EffVec3 m_vel;                      // +0x10
-    float m_unk1C;                      // +0x1C
+    float m_velW;                      // +0x1C
     float m_speed;                      // +0x20
     float m_grav;                       // +0x24
     float m_rot;                        // +0x28
     float m_drot;                       // +0x2C
-    unsigned short m_unk30;             // +0x30
+    unsigned short m_texHalf;             // +0x30
     short m_age;                        // +0x32
     short m_alpha;                      // +0x34
     short m_fade;                       // +0x36
@@ -176,12 +176,12 @@ struct EffBloodSpray2Particle {
 }; // size 0x50
 
 struct EffBloodSpray2 : public Eff0 {
-    unsigned int m_unk24;               // +0x24
-    unsigned int m_unk28;               // +0x28
-    int m_unk2C;                        // +0x2C
+    unsigned int m_frame;               // +0x24
+    unsigned int m_duration;               // +0x28
+    int m_emitCount;                        // +0x2C
     float *m_pos;                       // +0x30: EffBloodSpray2Arg::m_pos
     float *m_dir;                       // +0x34: EffBloodSpray2Arg::m_dir
-    float m_unk38;                      // +0x38
+    float m_scale;                      // +0x38
     unsigned char m_pad3C[0x04];        // +0x3C
     EffBloodSpray2Particle m_particles[17]; // +0x40
 } __attribute__((aligned(16))); // size 0x590
@@ -189,15 +189,15 @@ struct EffBloodSpray2 : public Eff0 {
 struct EffBloodSpray2Arg : public Eff0Arg {
     float *m_pos;                       // +0x10: where the spray starts
     float *m_dir;                       // +0x14: its direction
-    float m_unk18;                      // +0x18
-    unsigned int m_unk1C;               // +0x1C
+    float m_scale;                      // +0x18
+    unsigned int m_duration;               // +0x1C
 };
 
 struct EffBloodStay1Arg : public Eff0Arg {
     EffVec3 m_origin;                   // +0x10
     EffVec3 m_normal;                   // +0x1C
     float m_radius;                     // +0x28
-    int m_unk2C;                        // +0x2C
+    int m_holdFrames;                        // +0x2C
 };
 
 struct EffBloodStay1 : public Eff0 {
@@ -213,24 +213,24 @@ struct EffBloodStay1 : public Eff0 {
     float m_radius;                     // +0xB0
     int m_age;                          // +0xB4
     float m_alpha;                      // +0xB8
-    int m_unkBC;                        // +0xBC
+    int m_holdFrames;                        // +0xBC
 } __attribute__((aligned(16))); // size 0xC0
 
 struct EffBloodStay3PrimArg : public Eff0Arg {
-    int m_unk10;                        // +0x10
-    int m_unk14;                        // +0x14
+    int m_texIdx;                        // +0x10
+    int m_mirror;                        // +0x14
     const EffVec3 *m_pos;               // +0x18
-    float m_unk1C;                      // +0x1C
-    float m_unk20;                      // +0x20
+    float m_rot;                      // +0x1C
+    float m_alpha;                      // +0x20
 };
 
 struct EffBloodStay3Prim : public Eff0 {
-    int m_unk24;                        // +0x24
-    int m_unk28;                        // +0x28
+    int m_texIdx;                        // +0x24
+    int m_mirror;                        // +0x28
     unsigned char m_pad2C[4];          // +0x2C
     EffVec4 m_pos;                      // +0x30
-    float m_unk40;                      // +0x40
-    float m_unk44;                      // +0x44
+    float m_rot;                      // +0x40
+    float m_alpha;                      // +0x44
     int m_age;                          // +0x48
 } __attribute__((aligned(16))); // size 0x50
 
@@ -238,13 +238,13 @@ struct EffResource {
     unsigned char m_pad00[0x2C];        // +0x00
     int m_refCount;                     // +0x2C
     int m_packetWords[8];               // +0x30
-    int m_unk50;                        // +0x50
-    int m_unk54;                        // +0x54
-    int m_unk58;                        // +0x58
+    int m_binCount;                        // +0x50
+    int m_modelCount;                        // +0x54
+    int m_texCount;                        // +0x58
 };
 
 struct EffBloodStay3 : public Eff0 {
-    int m_unk24[2];                     // +0x24
+    int m_spots[2];                     // +0x24
     ~EffBloodStay3();
 };
 
@@ -277,54 +277,54 @@ struct EffBloodStay2 : public Eff0 {
 } __attribute__((aligned(16))); // size 0x4F0
 
 struct EffBreath1Point {
-    EffVec4 m_unk00;                    // +0x00
-    EffVec4 m_unk10;                    // +0x10
+    EffVec4 m_pos;                    // +0x00
+    EffVec4 m_delta;                    // +0x10
 }; // size 0x20
 
 struct EffBreath1 : public Eff0 {
-    EffVec3 m_unk24;                    // +0x24
-    EffVec3 m_unk30;                    // +0x30
-    float m_unk3C;                      // +0x3C
-    EffVec4A8 m_unk40;                  // +0x40
+    EffVec3 m_boxMin;                    // +0x24
+    EffVec3 m_boxMax;                    // +0x30
+    float m_scale;                      // +0x3C
+    EffVec4A8 m_color;                  // +0x40
     void *m_model;                      // +0x50
     int m_node;                         // +0x54
     unsigned char m_pad58[0x08];        // +0x58
-    float m_unk60;                      // +0x60
-    float m_unk64;                      // +0x64
-    float m_unk68;                      // +0x68
-    float m_unk6C;                      // +0x6C
-    int m_unk70;                        // +0x70
+    float m_mouthOfsX;                      // +0x60
+    float m_mouthOfsY;                      // +0x64
+    float m_mouthOfsZ;                      // +0x68
+    float m_mouthOfsW;                      // +0x6C
+    int m_cycleTick;                        // +0x70
     unsigned char m_pad74[0x0C];        // +0x74
     EffBreath1Point m_points[8];        // +0x80
-    int m_unk180;                       // +0x180
-    float m_unk184;                     // +0x184
-    float m_unk188;                     // +0x188
-    float m_unk18C;                     // +0x18C
-    float m_unk190;                     // +0x190
+    int m_headIdx;                       // +0x180
+    float m_alpha;                     // +0x184
+    float m_dAlpha;                     // +0x188
+    float m_puffSize;                     // +0x18C
+    float m_puffGrow;                     // +0x190
 } __attribute__((aligned(16))); // size 0x1A0
 
 struct EffBreath1Arg : public Eff0Arg {
-    EffVec3 m_unk10;                    // +0x10
-    EffVec3 m_unk1C;                    // +0x1C
-    float m_unk28;                      // +0x28
-    EffVec4 m_unk2C;                    // +0x2C
+    EffVec3 m_boxMin;                    // +0x10
+    EffVec3 m_boxMax;                    // +0x1C
+    float m_scale;                      // +0x28
+    EffVec4 m_color;                    // +0x2C
     void *m_model;                      // +0x3C
 };
 
 struct EffBreath1SpaceArg : public Eff0Arg {
     float m_p0[3];                      // +0x10
     float m_p1[3];                      // +0x1C
-    float m_unk28;                      // +0x28
-    EffVec4 m_unk2C;                    // +0x2C
+    float m_scale;                      // +0x28
+    EffVec4 m_color;                    // +0x2C
 };
 
 struct EffBreath1Space : public Eff0 {
     float m_min[3];                     // +0x24
     float m_max[3];                     // +0x30
-    float m_unk3C;                      // +0x3C
-    EffVec4 m_unk40;                    // +0x40
-    int m_unk50[0x80];                  // +0x50
-    int m_unk250;                       // +0x250
+    float m_scale;                      // +0x3C
+    EffVec4 m_color;                    // +0x40
+    int m_breathIds[0x80];                  // +0x50
+    int m_scanBatch;                       // +0x250
 };
 
 typedef char Eff0_size_check[sizeof(Eff0) == 0x24 ? 1 : -1];

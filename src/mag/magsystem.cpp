@@ -597,7 +597,7 @@ void MagSystem::start()
 // 0x00117EC0
 void MagSystem::func_00117EC0()
 {
-    m_scene.m_unk022CC = 0;
+    m_scene.m_sepiaOn = 0;
 }
 
 

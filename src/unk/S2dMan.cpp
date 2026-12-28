@@ -349,8 +349,8 @@ extern "C" int s2dManSetOffset(S2dMan *arg0, int arg1, int arg2, int arg3)
     }
     sub = &arg0->m_rpk;
     idx = D_0029BFB0[arg1];
-    sub->m_sprTbl[idx].m_unk58 = arg2;
-    sub->m_sprTbl[idx].m_unk5C = arg3;
+    sub->m_sprTbl[idx].m_shiftX = arg2;
+    sub->m_sprTbl[idx].m_shiftY = arg3;
     return 1;
 }
 

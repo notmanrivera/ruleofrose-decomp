@@ -578,8 +578,8 @@ extern "C" void enemyLoseLimb(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
     efx.m_delay = 0;
     efx.m_pos = arg0->m_unk58;
     efx.m_dir = arg0->m_unk68;
-    efx.m_unk18 = 1.0f;
-    efx.m_unk1C = 0x2D;
+    efx.m_scale = 1.0f;
+    efx.m_duration = 0x2D;
     effSpawn(D_006FBD80.getEffMan(), &efx);
 
     if (arg1->hasDamageFlag(8)) {

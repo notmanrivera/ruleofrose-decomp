@@ -410,16 +410,16 @@ MsgWin::~MsgWin()
 
 extern "C" int msgWinClear(MsgWin *arg0)
 {
-    arg0->m_unk2C = 1;
+    arg0->m_clearOnPage = 1;
     arg0->m_w = 0x9C;
     arg0->m_id = arg0->m_no = -1;
-    arg0->m_unk20 = 0;
+    arg0->m_held = 0;
     arg0->m_system = 0;
     arg0->m_str104 = 0;
-    arg0->m_unk90 = 0;
+    arg0->m_colorIdx = 0;
     arg0->m_flg = 0;
     arg0->m_unk24 = 0;
-    arg0->m_unk0C = 0;
+    arg0->m_hasGeom = 0;
     arg0->m_str = 0;
     return 0;
 }
@@ -429,28 +429,28 @@ extern "C" int msgWinOpen(MsgWin *arg0)
     if (arg0->m_open == 1) {
         return -1;
     }
-    arg0->m_unk2C = 1;
+    arg0->m_clearOnPage = 1;
     arg0->m_open = 1;
-    arg0->m_unk14 = 0;
-    arg0->m_unk34 = 1;
+    arg0->m_active = 0;
+    arg0->m_alignCenter = 1;
     arg0->m_system = MagSystem::m_current_system;
-    arg0->m_unk38 = 0;
-    arg0->m_unk3C = 0;
+    arg0->m_curX = 0;
+    arg0->m_curY = 0;
     arg0->m_step = 0x14;
     arg0->m_pitch = 0x14;
-    arg0->m_unk48 = 0;
-    arg0->m_unk4C = 0;
-    arg0->m_unk20 = 0;
-    arg0->m_unk8C = 2;
-    arg0->m_unk30 = 1;
+    arg0->m_inlineX = 0;
+    arg0->m_inlineY = 0;
+    arg0->m_held = 0;
+    arg0->m_propStep = 2;
+    arg0->m_useProp = 1;
     arg0->m_str104 = 0;
-    arg0->m_unk88 = 0;
-    arg0->m_unk90 = 0;
+    arg0->m_fixedStep = 0;
+    arg0->m_colorIdx = 0;
     arg0->m_flg = 0;
     arg0->m_unk24 = 0;
-    arg0->m_unk0C = 0;
+    arg0->m_hasGeom = 0;
     arg0->m_w = 0x9C;
-    arg0->m_unk04 = 1;
+    arg0->m_idle = 1;
     arg0->m_id = -1;
     return 0;
 }
@@ -534,33 +534,33 @@ extern "C" void msgWinSetText(MsgWin *arg0, int arg1, char *arg2, int arg3)
         assertFailed(D_002F71C0, 0x1FD, D_002F71D0);
     }
     arg0->m_pos = 0;
-    arg0->m_unk14 = 1;
-    arg0->m_unk30 = 1;
+    arg0->m_active = 1;
+    arg0->m_useProp = 1;
     sceneSetWindowUseProp(&arg0->m_system->m_scene, arg0->m_no, 1);
-    arg0->m_unk88 = 0;
-    arg0->m_unk8C = 2;
+    arg0->m_fixedStep = 0;
+    arg0->m_propStep = 2;
     msgApplySteps(arg0);
     arg0->m_waitCount = 0;
     arg0->m_id = -1;
     arg0->m_waitLen = 0;
     arg0->m_isWaiting = 0;
-    arg0->m_unkAC = 0;
-    arg0->m_unkB0 = 0;
-    arg0->m_unkA0 = 0;
-    arg0->m_unkA4 = 0;
-    arg0->m_unkA8 = 0;
-    arg0->m_unkB4 = 0;
+    arg0->m_paceCount = 0;
+    arg0->m_paceLen = 0;
+    arg0->m_isPaced = 0;
+    arg0->m_skipPace = 0;
+    arg0->m_canSkipPace = 0;
+    arg0->m_fastPace = 0;
     arg0->m_unkB8 = 0;
-    arg0->m_unkBC = 0;
-    arg0->m_unk20 = 0;
-    arg0->m_unkC0 = 0;
-    arg0->m_unkC4 = 0;
-    arg0->m_unkC8 = 0;
-    arg0->m_unkCC = 0;
-    arg0->m_unkD0 = 0;
-    arg0->m_unkD4 = 0;
-    arg0->m_unkD8 = 0;
-    arg0->m_unkDC = 0;
+    arg0->m_fastPaceLen = 0;
+    arg0->m_held = 0;
+    arg0->m_waitKey = 0;
+    arg0->m_keyIconMode = 0;
+    arg0->m_showKeyIcon = 0;
+    arg0->m_keyIconTrack = 0;
+    arg0->m_showNextIcon = 0;
+    arg0->m_nextIconTrack = 0;
+    arg0->m_showInlineIcon = 0;
+    arg0->m_inlineIconTrack = 0;
     arg0->m_isScrolling = 0;
     arg0->m_scrollFrames = 0;
     arg0->m_scrollLines = 0;
@@ -568,24 +568,24 @@ extern "C" void msgWinSetText(MsgWin *arg0, int arg1, char *arg2, int arg3)
     arg0->m_scrollPos = 0;
     arg0->m_scrollDist = 0;
     arg0->m_scrollCount = 0;
-    arg0->m_unk04 = 0;
+    arg0->m_idle = 0;
     arg0->m_str104 = 0;
-    if (arg0->m_unk0C == 0) {
+    if (arg0->m_hasGeom == 0) {
         sceneGetWindowPos(&arg0->m_system->m_scene, arg1, &arg0->m_x, &arg0->m_y, &arg0->m_z);
-        arg0->m_unk50 = arg0->m_x;
+        arg0->m_baseX = arg0->m_x;
         arg0->m_top = arg0->m_y;
-        arg0->m_unk58 = arg0->m_z;
-        sceneGetWindowSize(&arg0->m_system->m_scene, arg1, &arg0->m_w, &arg0->m_unk6C);
-        sceneGetWindowTexRect(&arg0->m_system->m_scene, arg1, &arg0->m_unk70, &arg0->m_unk74, &arg0->m_unk78, &arg0->m_unk7C);
+        arg0->m_baseZ = arg0->m_z;
+        sceneGetWindowSize(&arg0->m_system->m_scene, arg1, &arg0->m_w, &arg0->m_h);
+        sceneGetWindowTexRect(&arg0->m_system->m_scene, arg1, &arg0->m_texLeft, &arg0->m_texTop, &arg0->m_texRight, &arg0->m_texBottom);
         sceneGetWindowCharH(&arg0->m_system->m_scene, arg1, &arg0->m_pitch);
-        arg0->m_unk0C = 1;
+        arg0->m_hasGeom = 1;
     } else {
-        arg0->m_x = arg0->m_unk50;
+        arg0->m_x = arg0->m_baseX;
         arg0->m_y = arg0->m_top;
-        arg0->m_z = arg0->m_unk58;
+        arg0->m_z = arg0->m_baseZ;
         sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, arg0->m_y, arg0->m_z);
     }
-    arg0->m_unk90 = 0;
+    arg0->m_colorIdx = 0;
 }
 
 extern "C" int msgWinStep(MsgWin *arg0)
@@ -593,7 +593,7 @@ extern "C" int msgWinStep(MsgWin *arg0)
     if (arg0->m_open == 0) {
         return -1;
     }
-    if (arg0->m_unk14 == 1) {
+    if (arg0->m_active == 1) {
         msgWinRun(arg0);
     }
     return 0;
@@ -1561,19 +1561,19 @@ extern "C" void msgDrawChar(MsgWin *self, const char *str, int *outLen)
         *outLen += 2;
     } else {
         *outLen += 1;
-        self->m_unk38 += self->m_step;
+        self->m_curX += self->m_step;
         return;
     }
 
     const char *k0 = D_002F72B8;
     const char *k1 = D_002F72C0;
     if (buf[0] == k0[0] && buf[1] == k0[1]) {
-        self->m_unk38 += 3;
+        self->m_curX += 3;
     } else if (buf[0] == k1[0] && buf[1] == k1[1]) {
-        self->m_unk38 += 4;
+        self->m_curX += 4;
     }
 
-    self->m_system->drawWindowText(self->m_no, self->m_unk38, self->m_unk3C, (int)buf, self->m_unk90);
+    self->m_system->drawWindowText(self->m_no, self->m_curX, self->m_curY, (int)buf, self->m_colorIdx);
     int w = sceneGetTextWidth(&self->m_system->m_scene, self->m_no, buf);
     const char *k2 = D_002F72B8;
     const char *k3 = D_002F72C0;
@@ -1582,7 +1582,7 @@ extern "C" void msgDrawChar(MsgWin *self, const char *str, int *outLen)
     } else if (buf[0] == k3[0] && buf[1] == k3[1]) {
         w = 8;
     }
-    self->m_unk38 += w;
+    self->m_curX += w;
 }
 
 extern "C" int msgWinRun(MsgWin *self)
@@ -1598,22 +1598,22 @@ extern "C" int msgWinRun(MsgWin *self)
             self->m_id = id;
         }
     }
-    if (self->m_unk04 == 1) {
+    if (self->m_idle == 1) {
         return 0;
     }
     if (self->m_str == 0) {
         assertFailed(D_002F71C0, 0x4B9, D_002F71D0);
     }
     MagSystemPad *pad = &self->m_system->m_pad_ref[0];
-    if (self->m_unk20 == 1) {
+    if (self->m_held == 1) {
         return 0;
     }
     if (self->m_pos == 0) {
-        self->m_unk2C = 0;
+        self->m_clearOnPage = 0;
         msgCmdNewPage(self);
         func_001856F4(self, self->m_unk24);
         func_001856FC(self);
-        self->m_unk2C = 1;
+        self->m_clearOnPage = 1;
     }
     msgPlaceKeyIcon(self);
     msgPlaceNextIcon(self);
@@ -1625,9 +1625,9 @@ extern "C" int msgWinRun(MsgWin *self)
         }
         self->m_isWaiting = 0;
     }
-    if (self->m_unkC0 == 1) {
+    if (self->m_waitKey == 1) {
         if ((padTriggerU(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1) {
-            self->m_unkC0 = 0;
+            self->m_waitKey = 0;
             msgShowKeyIcon(self, 0);
             msgShowNextIcon(self, 0);
         }
@@ -1657,7 +1657,7 @@ extern "C" int msgWinRun(MsgWin *self)
                 case 38:
                 case 40:
                     self->m_no = -1;
-                    self->m_unk04 = 1;
+                    self->m_idle = 1;
                     return 0;
                 case 2:
                 default:
@@ -1670,15 +1670,15 @@ extern "C" int msgWinRun(MsgWin *self)
                 msgPlaceNextIcon(self);
                 msgPlaceInlineIcon(self);
             } else {
-                if (self->m_unkA8 == 1 && ((padTriggerI(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1)) {
-                    self->m_unkA4 = 1;
+                if (self->m_canSkipPace == 1 && ((padTriggerI(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1)) {
+                    self->m_skipPace = 1;
                 }
-                if (self->m_unkA4 == 0 && self->m_unkA0 == 1) {
-                    self->m_unkAC--;
-                    if (self->m_unkAC > 0) {
+                if (self->m_skipPace == 0 && self->m_isPaced == 1) {
+                    self->m_paceCount--;
+                    if (self->m_paceCount > 0) {
                         return 0;
                     }
-                    self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0;
+                    self->m_paceCount = (self->m_fastPace == 1) ? self->m_fastPaceLen : self->m_paceLen;
                 }
                 msgDrawChar(self, self->m_str + self->m_pos, &self->m_pos);
                 msgPlaceKeyIcon(self);
@@ -1686,20 +1686,20 @@ extern "C" int msgWinRun(MsgWin *self)
                 msgPlaceInlineIcon(self);
             }
         } else {
-            if (self->m_unkA8 == 1 && ((padTriggerI(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1)) {
-                self->m_unkA4 = 1;
+            if (self->m_canSkipPace == 1 && ((padTriggerI(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1)) {
+                self->m_skipPace = 1;
             }
-            if (self->m_unkA4 == 0 && self->m_unkA0 == 1) {
-                self->m_unkAC--;
-                if (self->m_unkAC > 0) {
+            if (self->m_skipPace == 0 && self->m_isPaced == 1) {
+                self->m_paceCount--;
+                if (self->m_paceCount > 0) {
                     return 0;
                 }
-                self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0;
+                self->m_paceCount = (self->m_fastPace == 1) ? self->m_fastPaceLen : self->m_paceLen;
             }
-            msgDrawChar(self, self->m_str104 + self->m_unkFC, &self->m_unkFC);
-            if (self->m_str104[self->m_unkFC] == 0) {
+            msgDrawChar(self, self->m_str104 + self->m_subPos, &self->m_subPos);
+            if (self->m_str104[self->m_subPos] == 0) {
                 self->m_str104 = 0;
-                self->m_unkFC = 0;
+                self->m_subPos = 0;
             }
             msgPlaceKeyIcon(self);
             msgPlaceNextIcon(self);
@@ -1807,17 +1807,17 @@ extern "C" int msgCountLines(MsgWin *self, const char *str)
 extern "C" void msgShowKeyIcon(MsgWin *self, int arg1)
 {
     if (arg1 == 1) {
-        self->m_unkC8 = arg1;
+        self->m_showKeyIcon = arg1;
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *s = s2d;
-        int n = self->m_unkCC;
+        int n = self->m_keyIconTrack;
         s2dMesClearFlag2(s, 0);
         s2dMesResetColor(s, 0);
         s2dMesSetShown(s, 0, 1);
         s2dMesSetAnimated(s, 0, 1);
         s2dMesSetTrackNo(s, 0, (n <= 0) ? 0 : (n - 1));
     } else {
-        self->m_unkC8 = 0;
+        self->m_showKeyIcon = 0;
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *s = s2d;
         s2dMesSetShown(s, 0, 0);
@@ -1827,11 +1827,11 @@ extern "C" void msgShowKeyIcon(MsgWin *self, int arg1)
 
 extern "C" void msgPlaceKeyIcon(MsgWin *self)
 {
-    if (self->m_unkC8 == 1) {
+    if (self->m_showKeyIcon == 1) {
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *sub = s2d;
         s2dMesSetOffset(sub, 0, self->m_x * 0x10, self->m_y * 0x10);
-        s2dMesSetPos(sub, 0, self->m_unk38 * 0x10, self->m_unk3C * 0x10);
+        s2dMesSetPos(sub, 0, self->m_curX * 0x10, self->m_curY * 0x10);
     }
 }
 
@@ -1839,17 +1839,17 @@ extern "C" void msgShowNextIcon(MsgWin *arg0, int arg1)
 {
     MsgWin *self = arg0;
     if (arg1 == 1) {
-        self->m_unkD0 = arg1;
+        self->m_showNextIcon = arg1;
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *s = s2d;
-        int n = self->m_unkD4;
+        int n = self->m_nextIconTrack;
         s2dMesClearFlag2(s, 2);
         s2dMesResetColor(s, 2);
         s2dMesSetShown(s, 2, 1);
         s2dMesSetAnimated(s, 2, 1);
         s2dMesSetTrackNo(s, 2, (n <= 0) ? 0 : (n - 1));
     } else {
-        self->m_unkD0 = 0;
+        self->m_showNextIcon = 0;
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *s = s2d;
         s2dMesSetShown(s, 2, 0);
@@ -1859,18 +1859,18 @@ extern "C" void msgShowNextIcon(MsgWin *arg0, int arg1)
 
 extern "C" void msgPlaceNextIcon(MsgWin *self)
 {
-    if (self->m_unkD0 == 1) {
-        if (self->m_unkC4 == 2) {
+    if (self->m_showNextIcon == 1) {
+        if (self->m_keyIconMode == 2) {
             S2dMes *s2d = messageSprites(&D_006FBD80);
             S2dMes *sub = s2d;
-            s2dMesSetOffset(sub, 2, self->m_unk50 * 0x10, self->m_top * 0x10);
+            s2dMesSetOffset(sub, 2, self->m_baseX * 0x10, self->m_top * 0x10);
             int x = (self->m_w >> 1) - 0xC;
             s2dMesSetPos(sub, 2, x * 0x10, 0xBA0);
         } else {
             S2dMes *s2d = messageSprites(&D_006FBD80);
             S2dMes *sub = s2d;
             s2dMesSetOffset(sub, 2, self->m_x * 0x10, self->m_y * 0x10);
-            s2dMesSetPos(sub, 2, self->m_unk38 * 0x10, self->m_unk3C * 0x10);
+            s2dMesSetPos(sub, 2, self->m_curX * 0x10, self->m_curY * 0x10);
         }
     }
 }
@@ -1883,8 +1883,8 @@ extern "C" void msgShowInlineIcon(MsgWin *self, int arg1)
         do {
         } while (0);
         S2dMes *s = messageSprites(&D_006FBD80);
-        self->m_unkD8 = 1;
-        int n = self->m_unkDC;
+        self->m_showInlineIcon = 1;
+        int n = self->m_inlineIconTrack;
         s2dMesClearFlag2(s, 1);
         s2dMesResetColor(s, 1);
         s2dMesSetShown(s, 1, 1);
@@ -1892,7 +1892,7 @@ extern "C" void msgShowInlineIcon(MsgWin *self, int arg1)
         s2dMesSetTrackNo(s, 1, (n <= 0) ? 0 : (n - 1));
     } else {
         S2dMes *s = messageSprites(&D_006FBD80);
-        self->m_unkD8 = 0;
+        self->m_showInlineIcon = 0;
         s2dMesSetShown(s, 1, 0);
         s2dMesSetAnimated(s, 1, 0);
     }
@@ -1900,11 +1900,11 @@ extern "C" void msgShowInlineIcon(MsgWin *self, int arg1)
 
 extern "C" void msgPlaceInlineIcon(MsgWin *self)
 {
-    if (self->m_unkD8 == 1) {
+    if (self->m_showInlineIcon == 1) {
         S2dMes *s2d = messageSprites(&D_006FBD80);
         S2dMes *sub = s2d;
         s2dMesSetOffset(sub, 1, self->m_x * 0x10, self->m_y * 0x10);
-        s2dMesSetPos(sub, 1, self->m_unk48 * 0x10, self->m_unk4C * 0x10);
+        s2dMesSetPos(sub, 1, self->m_inlineX * 0x10, self->m_inlineY * 0x10);
     }
 }
 
@@ -1920,8 +1920,8 @@ extern "C" void func_001856FC(MsgWin *arg0) {
 extern "C" void msgApplySteps(MsgWin *self)
 {
     if (self->m_system) {
-        sceneSetWindowFixedStep(&self->m_system->m_scene, self->m_no, self->m_unk88);
-        sceneSetWindowPropStep(&self->m_system->m_scene, self->m_no, self->m_unk8C);
+        sceneSetWindowFixedStep(&self->m_system->m_scene, self->m_no, self->m_fixedStep);
+        sceneSetWindowPropStep(&self->m_system->m_scene, self->m_no, self->m_propStep);
     }
 }
 
@@ -1932,10 +1932,10 @@ extern "C" int msgGetLineX(MsgWin *arg0)
     int var_v0 = 0;
 
     msgApplySteps(arg0);
-    temp_a1 = arg0->m_unk34;
+    temp_a1 = arg0->m_alignCenter;
     if (temp_a1 != 0) {
         if (temp_a1 == 1) {
-            var_v0 = ((arg0->m_unk78 - arg0->m_unk70) >> 1) -
+            var_v0 = ((arg0->m_texRight - arg0->m_texLeft) >> 1) -
                      (msgGetLineWidth(arg0, arg0->m_str + arg0->m_pos) >> 1);
         }
     }
@@ -1964,8 +1964,8 @@ extern "C" int func_00185804()
 
 extern "C" int msgCmdNewLine(MsgWin *arg0)
 {
-    arg0->m_unk38 = msgGetLineX(arg0);
-    arg0->m_unk3C = (int) (arg0->m_unk3C + arg0->m_pitch);
+    arg0->m_curX = msgGetLineX(arg0);
+    arg0->m_curY = (int) (arg0->m_curY + arg0->m_pitch);
     return 0;
 }
 
@@ -1982,18 +1982,18 @@ extern "C" int msgCmdNewPage(MsgWin *arg0)
     int temp_v0;
     int temp_v0_2;
 
-    if (arg0->m_unk2C == 1) {
+    if (arg0->m_clearOnPage == 1) {
         sceneClearPage(&arg0->m_system->m_scene, arg0->m_no);
     }
-    arg0->m_unk38 = msgGetLineX(arg0);
-    arg0->m_unk3C = 0;
-    arg0->m_unkB4 = 0;
-    arg0->m_unkA4 = 0;
-    arg0->m_unkA8 = 0;
+    arg0->m_curX = msgGetLineX(arg0);
+    arg0->m_curY = 0;
+    arg0->m_fastPace = 0;
+    arg0->m_skipPace = 0;
+    arg0->m_canSkipPace = 0;
     if (arg0->m_flg == 1) {
         temp_v0 = msgCountLines(arg0, arg0->m_str + arg0->m_pos);
         arg0->m_unk80 = temp_v0;
-        temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
+        temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0, arg0->m_h);
         arg0->m_y = temp_a3;
         sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
     } else {
@@ -2022,12 +2022,12 @@ extern "C" int msgCmdPace(MsgWin *arg0)
     }
     c = v;
     if (c == 0) {
-        arg0->m_unkA0 = 0;
+        arg0->m_isPaced = 0;
     } else {
-        arg0->m_unkA0 = 1;
+        arg0->m_isPaced = 1;
     }
-    arg0->m_unkB0 = c;
-    arg0->m_unkAC = c;
+    arg0->m_paceLen = c;
+    arg0->m_paceCount = c;
     return 0;
 }
 
@@ -2051,14 +2051,14 @@ extern "C" int msgCmdPaceSkip(MsgWin *arg0)
     }
     c = v;
     if (c == 0) {
-        arg0->m_unkA0 = 0;
-        arg0->m_unkA8 = 0;
+        arg0->m_isPaced = 0;
+        arg0->m_canSkipPace = 0;
     } else {
-        arg0->m_unkA0 = 1;
-        arg0->m_unkA8 = 1;
+        arg0->m_isPaced = 1;
+        arg0->m_canSkipPace = 1;
     }
-    arg0->m_unkB0 = c;
-    arg0->m_unkAC = c;
+    arg0->m_paceLen = c;
+    arg0->m_paceCount = c;
     return 0;
 }
 
@@ -2088,7 +2088,7 @@ extern "C" int msgCmdColor(MsgWin *self)
             return 0;
         }
     }
-    self->m_unk90 = v;
+    self->m_colorIdx = v;
     return 0;
 }
 
@@ -2108,8 +2108,8 @@ extern "C" int msgLenColor(MsgWin *arg0, unsigned char *arg1, int *arg2)
 
 extern "C" int msgCmdCenter(MsgWin *arg0)
 {
-    arg0->m_unk34 = 1;
-    arg0->m_unk38 = msgGetLineX(arg0);
+    arg0->m_alignCenter = 1;
+    arg0->m_curX = msgGetLineX(arg0);
     func_001856FC(arg0);
     return 0;
 }
@@ -2130,7 +2130,7 @@ extern "C" int msgCmdMiddle(MsgWin *arg0)
     arg0->m_flg = 1;
     temp_v0 = msgCountLines(arg0, arg0->m_str + arg0->m_pos);
     arg0->m_unk80 = temp_v0;
-    temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
+    temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0, arg0->m_h);
     arg0->m_y = temp_a3;
     sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
     return 0;
@@ -2163,8 +2163,8 @@ extern "C" int msgLenTop(MsgWin *self, const char *theStr, int *theLen)
 
 extern "C" int msgCmdLeft(MsgWin *arg0)
 {
-    arg0->m_unk34 = 0;
-    arg0->m_unk38 = msgGetLineX(arg0);
+    arg0->m_alignCenter = 0;
+    arg0->m_curX = msgGetLineX(arg0);
     func_001856FC(arg0);
     return 0;
 }
@@ -2196,7 +2196,7 @@ extern "C" int msgCmdItemName(MsgWin *self)
         }
     }
     char *s = msgGetItemName(self, v);
-    self->m_unkFC = 0;
+    self->m_subPos = 0;
     self->m_str104 = s;
     return 0;
 }
@@ -2239,7 +2239,7 @@ extern "C" int msgCmdWideDigits(MsgWin *self)
         self->m_buf10C[i * 2] = D_002997D0[buf[i]][0];
         self->m_buf10C[i * 2 + 1] = D_002997D0[buf[i]][1];
     }
-    self->m_unkFC = 0;
+    self->m_subPos = 0;
     self->m_str104 = self->m_buf10C;
     return 0;
 }
@@ -2256,7 +2256,7 @@ extern "C" int msgLenWideDigits(MsgWin *self, const char *theStr, int *theLen)
         self->m_buf10C[i * 2] = D_002997D0[buf[i]][0];
         self->m_buf10C[i * 2 + 1] = D_002997D0[buf[i]][1];
     }
-    self->m_unkFC = 0;
+    self->m_subPos = 0;
     self->m_str104 = self->m_buf10C;
     return 0;
 }
@@ -2314,7 +2314,7 @@ extern "C" int msgCmdTallLines(MsgWin *arg0)
             arg0->m_flg = 1;
             temp_v0_3 = msgCountLines(arg0, arg0->m_str + temp_a2);
             arg0->m_unk80 = temp_v0_3;
-            temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0_3, arg0->m_unk6C);
+            temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0_3, arg0->m_h);
             arg0->m_y = temp_a3;
             sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
         }
@@ -2339,7 +2339,7 @@ extern "C" int msgCmdPenX(MsgWin *self)
     int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n > 0) {
-        self->m_unk38 = v;
+        self->m_curX = v;
     }
     return 0;
 }
@@ -2359,7 +2359,7 @@ extern "C" int msgCmdPenY(MsgWin *self)
     int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n > 0) {
-        self->m_unk3C = v;
+        self->m_curY = v;
     }
     return 0;
 }
@@ -2384,7 +2384,7 @@ extern "C" int msgCmdWindowX(MsgWin *self)
     }
     else
     {
-        self->m_unk50 = v;
+        self->m_baseX = v;
         self->m_x = v;
         sceneSetWindowPos(&self->m_system->m_scene, self->m_no, v, self->m_y, self->m_z);
         func_001856FC(self);
@@ -2439,7 +2439,7 @@ extern "C" int msgCmdFixedStep(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    self->m_unk88 = v;
+    self->m_fixedStep = v;
     sceneSetWindowFixedStep(&self->m_system->m_scene, self->m_no, v);
     return 0;
 }
@@ -2462,7 +2462,7 @@ extern "C" int msgCmdPropStep(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    self->m_unk8C = v;
+    self->m_propStep = v;
     sceneSetWindowPropStep(&self->m_system->m_scene, self->m_no, v);
     return 0;
 }
@@ -2646,7 +2646,7 @@ extern "C" int msgCmdLineHeight(MsgWin *self)
     if (self->m_flg == 1) {
         int a = msgCountLines(self, self->m_str + self->m_pos);
         self->m_unk80 = a;
-        int y = self->m_top + msgGetTopY(self, self->m_pitch, a, (unsigned int)self->m_unk6C);
+        int y = self->m_top + msgGetTopY(self, self->m_pitch, a, (unsigned int)self->m_h);
         self->m_y = y;
         sceneSetWindowPos(&self->m_system->m_scene, (unsigned int)self->m_no, self->m_x, y, self->m_z);
     }
@@ -2681,7 +2681,7 @@ extern "C" int msgLenHasNumber(MsgWin *self, const char *theStr, int *theLen)
 
 extern "C" int msgCmdHold(MsgWin *self)
 {
-    self->m_unk20 = self->m_unk20 != 1;
+    self->m_held = self->m_held != 1;
     return 1;
 }
 
@@ -2700,16 +2700,16 @@ extern "C" int msgCmdWaitKey(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    self->m_unkC0 = 1;
-    self->m_unkCC = v;
+    self->m_waitKey = 1;
+    self->m_keyIconTrack = v;
     if (v == 0) {
         msgShowKeyIcon(self, 0);
     } else {
         msgShowKeyIcon(self, 1);
     }
     msgShowNextIcon(self, 0);
-    if (self->m_unkC4 == 1) {
-        self->m_unk38 = self->m_w - self->m_step;
+    if (self->m_keyIconMode == 1) {
+        self->m_curX = self->m_w - self->m_step;
     }
     return 1;
 }
@@ -2727,9 +2727,9 @@ extern "C" int msgShowIconAtLine(MsgWin *self, const char *arg1, int *arg2, int 
     int v = 3;
     int y = arg3 * 20 + 0x11C;
     *arg2 = msgReadNumber(self, arg1, &v);
-    self->m_unkC4 = 0;
+    self->m_keyIconMode = 0;
     msgShowKeyIcon(self, 0);
-    self->m_unkD0 = 0;
+    self->m_showNextIcon = 0;
     S2dMes *s2d = messageSprites(&D_006FBD80);
     s2dMesSetOffset(s2d, 2, 0, 0);
     s2dMesSetPos(s2d, 2, 0xEC * 0x10, y * 0x10);
@@ -2750,14 +2750,14 @@ extern "C" int msgCmdNextIcon(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    self->m_unkD4 = v;
+    self->m_nextIconTrack = v;
     if (v == 0) {
         msgShowNextIcon(self, 0);
     } else {
         msgShowNextIcon(self, 1);
     }
-    if (self->m_unkC4 == 1) {
-        self->m_unk38 = self->m_w - self->m_step;
+    if (self->m_keyIconMode == 1) {
+        self->m_curX = self->m_w - self->m_step;
     }
     return 0;
 }
@@ -2778,14 +2778,14 @@ extern "C" int msgCmdWaitKeyFoot(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    self->m_unkC0 = 1;
-    self->m_unkD4 = v;
+    self->m_waitKey = 1;
+    self->m_nextIconTrack = v;
     if (v == 0) {
         msgShowNextIcon(self, 0);
     } else {
         msgShowNextIcon(self, 1);
     }
-    self->m_unkC4 = 2;
+    self->m_keyIconMode = 2;
     return 1;
 }
 
@@ -2805,15 +2805,15 @@ extern "C" int msgCmdInlineIcon(MsgWin *self)
     if (n <= 0) {
         return 0;
     }
-    self->m_unkDC = v;
+    self->m_inlineIconTrack = v;
     if (v == 0) {
         msgShowInlineIcon(self, 0);
     } else {
         msgShowInlineIcon(self, 1);
     }
-    self->m_unk48 = self->m_unk38;
-    self->m_unk4C = self->m_unk3C;
-    self->m_unk38 += self->m_step;
+    self->m_inlineX = self->m_curX;
+    self->m_inlineY = self->m_curY;
+    self->m_curX += self->m_step;
     return 0;
 }
 
@@ -2868,7 +2868,7 @@ extern "C" int msgLenScroll(MsgWin *self, const char *theStr, int *theLen)
 
 extern "C" int msgCmdProportional(MsgWin *self)
 {
-    self->m_unk30 = 1;
+    self->m_useProp = 1;
     sceneSetWindowUseProp(&self->m_system->m_scene, self->m_no, 1);
     return 0;
 }
@@ -2882,7 +2882,7 @@ extern "C" int func_0018728C()
 
 extern "C" int msgCmdFixed(MsgWin *self)
 {
-    self->m_unk30 = 0;
+    self->m_useProp = 0;
     sceneSetWindowUseProp(&self->m_system->m_scene, self->m_no, 0);
     return 0;
 }
@@ -2906,7 +2906,7 @@ extern "C" int msgCmdVariable(MsgWin *self)
     v = *(D_007B205C->m_var + v);
     sprintf(buf, D_002F7200, v);
     self->m_str104 = buf;
-    self->m_unkFC = 0;
+    self->m_subPos = 0;
     return 0;
 }
 
@@ -2994,7 +2994,7 @@ extern "C" void msgWinShowText(MsgWin *windows, int id, const char *text, int th
             if (id == ((MsgWinPair *)windows)->m_win[i].m_no) return;
         }
         for (int i = 0; i < 2; i++) {
-            if (((MsgWinPair *)windows)->m_win[i].m_unk04 == 1) {
+            if (((MsgWinPair *)windows)->m_win[i].m_idle == 1) {
                 slot = i;
                 break;
             }

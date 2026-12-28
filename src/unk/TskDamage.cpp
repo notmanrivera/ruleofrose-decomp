@@ -81,7 +81,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     achrGetValue(self->m_obj, 0x1B, &self->m_hp);
     self->m_maxHp = emyManGetMaxHp(&D_007B2140, self->m_oid);
     int rate = self->m_hp * 100 / self->m_maxHp;
-    if (D_007B205C->m_unk5CC != 0) theArg3 = 0;
+    if (D_007B205C->m_dwfHold != 0) theArg3 = 0;
     switch (theArg3) {
     case 0:
         self->m_unk40 = 2;

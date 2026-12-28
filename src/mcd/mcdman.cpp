@@ -38,8 +38,8 @@ extern "C" int msgWinGetState(MsgWin *arg0, int arg1)
     }
     for (i = 0; i < 2; i++) {
         if (arg1 == arg0[i].m_no) {
-            int res = (arg0[i].m_unk04 == 0);
-            if (arg0[i].m_unk20 == 1) {
+            int res = (arg0[i].m_idle == 0);
+            if (arg0[i].m_held == 1) {
                 res |= 2;
             }
             return res;
@@ -63,7 +63,7 @@ extern "C" void msgWinRelease(MsgWin *arg0, int arg1)
                 msgShowInlineIcon(var_s0, 0);
                 func_001856F4(var_s0, 0);
                 var_s0->m_no = -1;
-                var_s0->m_unk04 = 1;
+                var_s0->m_idle = 1;
             }
             var_s1 -= 1;
             var_s0++;
@@ -82,7 +82,7 @@ extern "C" void msgWinToggleHold(MsgWin *arg0, int arg1)
         do {
             var_v1 -= 1;
             if (arg1 == var_a0->m_no) {
-                var_a0->m_unk20 = (int)(var_a0->m_unk20 != 1);
+                var_a0->m_held = (int)(var_a0->m_held != 1);
             }
             var_a0++;
         } while (var_v1 >= 0);
@@ -100,10 +100,10 @@ extern "C" void msgWinSetPace(MsgWin *arg0, int arg1, int arg2)
         do {
             var_v1 -= 1;
             if (arg1 == var_a0->m_no) {
-                var_a0->m_unkBC = arg2;
+                var_a0->m_fastPaceLen = arg2;
                 var_a0->m_unkB8 = arg2;
-                var_a0->m_unkB4 = 1;
-                var_a0->m_unkAC = 1;
+                var_a0->m_fastPace = 1;
+                var_a0->m_paceCount = 1;
             }
             var_a0++;
         } while (var_v1 >= 0);

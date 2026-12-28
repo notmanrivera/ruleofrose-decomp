@@ -361,7 +361,7 @@ extern "C" int vmResetLights()
     float c0[4];
     float c1[4];
 
-    scene->m_unk022B4 = 0;
+    scene->m_dbgCamMode = 0;
     memcpy(c0, D_002FF8F0, sizeof(c0));
     memcpy(c1, D_002FF900, sizeof(c1));
     D_006E9840.setLightSet(1, 1, 1, 1, 1, 1, 0);
@@ -796,9 +796,9 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
     }
     case 200:
         if (theVal != 0) {
-            D_006FBD80.m_unk2AA84 = 1;
+            D_006FBD80.m_fogOn = 1;
         } else {
-            D_006FBD80.m_unk2AA84 = 0;
+            D_006FBD80.m_fogOn = 0;
         }
         break;
     case 201:
@@ -1071,7 +1071,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
     case 14:
         return D_007812C0.gamIsMenuOpen() != 0;
     case 15:
-        if (D_007B205C->m_unk5C != 0) return D_007B205C->m_unk5C;
+        if (D_007B205C->m_bootMode != 0) return D_007B205C->m_bootMode;
         return D_00727BD0;
     case 16: {
         unsigned short uid = theArg1;
@@ -1160,7 +1160,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
     case 53:
         D_007812C0.m_callBackEhon[1] = theArg1;
         D_007812C0.m_callBackEhon[0] = theArg2;
-        D_007B205C->m_unk190 = theArg3;
+        D_007B205C->m_ehonItem = theArg3;
         break;
     case 60:
         return gamCanTakeItem(&D_007812C0, 0, theArg1);
@@ -3983,9 +3983,9 @@ extern "C" int vmWalkObj(unsigned int theCmd, unsigned int theOid, int theNum, i
     }
     ACHRstat *achr = D_007812C0.getACHRstat(theOid);
     int *slot = &achr->m_moveTaskID;
-    int turn = scrWork(&D_007A4440)->m_unk34;
-    float step = scrWork(&D_007A4440)->m_unk38 / 10000.0f;
-    int kind = scrWork(&D_007A4440)->m_unk3C;
+    int turn = scrWork(&D_007A4440)->m_turnMode;
+    float step = scrWork(&D_007A4440)->m_moveStep / 10000.0f;
+    int kind = scrWork(&D_007A4440)->m_moveKind;
     if (step == 0.0f) {
         step = 0.016666666f;
         turn = 2;

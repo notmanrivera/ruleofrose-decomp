@@ -291,7 +291,7 @@ int MagScene::canOpenMap()
 }
 void MagScene::func_0013F130()
 {
-    D_007B205C->m_unk54 = 0xA;
+    D_007B205C->m_menuEvt = 0xA;
 }
 int MagScene::getMenuFadeOutFrames(int theMenuNo)
 {
@@ -300,7 +300,7 @@ int MagScene::getMenuFadeOutFrames(int theMenuNo)
         return 0;
     }
     if (flags & 0x02000000) {
-        return ((GamSysWork *)D_007A4440.m_varBufA)->m_unk170;
+        return ((GamSysWork *)D_007A4440.m_varBufA)->m_fadeOutLen;
     }
     return 0xF;
 }
@@ -311,7 +311,7 @@ int MagScene::getMenuFadeInFrames(int theMenuNo)
         return 0;
     }
     if (flags & 0x02000000) {
-        return ((GamSysWork *)D_007A4440.m_varBufA)->m_unk16C;
+        return ((GamSysWork *)D_007A4440.m_varBufA)->m_fadeInLen;
     }
     return 0xF;
 }

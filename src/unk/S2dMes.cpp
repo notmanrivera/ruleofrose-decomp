@@ -691,8 +691,8 @@ extern "C" int s2dMesSetOffset(S2dMes *arg0, int arg1, int arg2, int arg3)
     }
     sub = &arg0->m_rpk;
     idx = D_0029BB70[arg1];
-    sub->m_sprTbl[idx].m_unk58 = arg2;
-    sub->m_sprTbl[idx].m_unk5C = arg3;
+    sub->m_sprTbl[idx].m_shiftX = arg2;
+    sub->m_sprTbl[idx].m_shiftY = arg3;
     return 1;
 }
 
@@ -706,9 +706,9 @@ extern "C" int s2dMesSetOffset3(S2dMes *arg0, int arg1, int arg2, int arg3, int 
     }
     sub = &arg0->m_rpk;
     idx = D_0029BB70[arg1];
-    sub->m_sprTbl[idx].m_unk58 = arg2;
-    sub->m_sprTbl[idx].m_unk5C = arg3;
-    sub->m_sprTbl[idx].m_unk60 = arg4;
+    sub->m_sprTbl[idx].m_shiftX = arg2;
+    sub->m_sprTbl[idx].m_shiftY = arg3;
+    sub->m_sprTbl[idx].m_shiftZ = arg4;
     return 1;
 }
 
@@ -861,8 +861,8 @@ extern "C" int s2dMesSaveIcon(S2dMes *arg0, int arg1)
     }
     temp_a0 = D_0029BB70[arg1];
     D_0029BBA8[arg1] = rpk->m_sprTbl[temp_a0].m_flags & 2;
-    D_0029BBE0[arg1] = rpk->m_sprTbl[temp_a0].m_unk58;
-    D_0029BC18[arg1] = rpk->m_sprTbl[temp_a0].m_unk58;
+    D_0029BBE0[arg1] = rpk->m_sprTbl[temp_a0].m_shiftX;
+    D_0029BC18[arg1] = rpk->m_sprTbl[temp_a0].m_shiftX;
     D_0029BC50[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[0];
     D_0029BC88[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[1];
     D_0029BCC0[arg1] = rpk->m_sprTbl[temp_a0].m_vis10;
@@ -872,7 +872,7 @@ extern "C" int s2dMesSaveIcon(S2dMes *arg0, int arg1)
 extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
 static inline void sprSetFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags |= flag; }
 static inline void sprClrFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags &= ~flag; }
-static inline void sprUnk58(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_unk58 = v; }
+static inline void sprUnk58(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_shiftX = v; }
 static inline void sprX(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[0] = v; }
 static inline void sprY(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[1] = v; }
 static inline void sprVis(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_vis10 = v; }

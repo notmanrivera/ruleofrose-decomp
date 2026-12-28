@@ -189,7 +189,7 @@ void ror_enhance_dev(EmyManager *foes)
             damageHit(ATTACK, her, value, 0, KNOCK, her, 0);
             break;
         case ROR_DEV_HEALTH:
-            D_007812C0.m_pc->m_lp = ((GamUnqA0 *)D_007812C0.m_pc->m_unk424)->m_stat.m_maxLp;
+            D_007812C0.m_pc->m_lp = ((GamUnqA0 *)D_007812C0.m_pc->m_unqRecord)->m_stat.m_maxLp;
             break;
         case ROR_DEV_CHAPTER:
             gamRequestJump(&D_007812C0, 1, -1, -1, value, SAME_PLACE);

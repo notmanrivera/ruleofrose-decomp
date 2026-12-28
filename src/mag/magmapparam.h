@@ -14,7 +14,7 @@ struct MagMapParam {
     int m_defaultSndId;     // +0x20: read when the file is over 0x20 bytes
     int m_unk24;            // +0x24: MagScene::m_mirrorAxis
     float m_unk28;          // +0x28: MagScene::m_mirrorPos
-    int m_unk2C;            // +0x2C: percent; MagScene::m_unk2A9CC, 0 is 100
+    int m_unk2C;            // +0x2C: percent; MagScene::m_shadowAlpha, 0 is 100
 };
 
 #endif

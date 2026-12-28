@@ -445,10 +445,10 @@ extern "C" void objGetValue(ObjStat *arg0, int arg1, void *arg2)
         arg0->getColPrm(arg2);
         break;
     case 0x1004:
-        strncpy((char *)arg2, arg0->m_unk210, 0x10);
+        strncpy((char *)arg2, arg0->m_modelName, 0x10);
         break;
     case 0x1000:
-        *(int *)arg2 = arg0->m_unk148;
+        *(int *)arg2 = arg0->m_modelNo;
         break;
     case 0x1001:
         memcpy(arg2, arg0->m_unk180, 0x10);
@@ -514,10 +514,10 @@ extern "C" void objSetValue(ObjStat *arg0, int arg1, void *arg2)
         memcpy(arg0->m_keepPos, arg2, 0x20);
         break;
     case 0x1004:
-        strncpy(arg0->m_unk210, (const char *)arg2, 0x10);
+        strncpy(arg0->m_modelName, (const char *)arg2, 0x10);
         break;
     case 0x1000:
-        arg0->m_unk148 = *(int *)arg2;
+        arg0->m_modelNo = *(int *)arg2;
         break;
     case 0x18:
         arg0->setColPrm(*(tagColParam *)arg2);
@@ -589,11 +589,11 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
     arg0->m_colPrmKeep = arg0->m_colPrm;
     arg0->m_secta = 0;
     arg0->m_unk110 = 0;
-    arg0->m_unk13C = -1;
+    arg0->m_lastMtn = -1;
     arg0->m_inuFunc = -1;
     arg0->m_walkMtn = 2;
     arg0->m_rotSpeed = arg0->m_walkMtnSpeed = 1.0f;
-    arg0->m_unk420 = 3.1415926f;
+    arg0->m_backTurnAngle = 3.1415926f;
     arg0->m_turnMtnPos = -1;
     arg0->m_turnMtnNeg = -1;
     arg0->m_attachID = -1;
@@ -603,44 +603,44 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
     switch (id >> 9) {
     case 0: {
         GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
-        arg0->m_unk424 = &p->m_common;
+        arg0->m_unqRecord = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
             arg0->m_unqStat = &p->m_stat;
         }
-        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unk424;
+        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unqRecord;
         arg0->m_unk430 = 0x80;
         arg0->m_unk42E = 0x80;
         unsigned short lp = q->m_stat.m_maxLp;
         arg0->m_unk42A = lp;
         arg0->m_lp = lp;
         arg0->m_flg = q->m_flg;
-        arg0->m_unk428 = 0;
+        arg0->m_equipItemUid = 0;
         break;
     }
     case 2: {
         GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
-        arg0->m_unk424 = &p->m_common;
+        arg0->m_unqRecord = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
             arg0->m_unqStat = &p->m_stat;
         }
-        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unk424;
+        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unqRecord;
         arg0->m_lp = q->m_stat.m_maxLp;
         arg0->m_flg = q->m_flg;
-        arg0->m_unk464 = 0xA00;
+        arg0->m_weaponUid = 0xA00;
         arg0->m_curStat = 0;
         break;
     }
     case 1:
     case 3: {
         GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
-        arg0->m_unk424 = &p->m_common;
+        arg0->m_unqRecord = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
             arg0->m_unqStat = &p->m_stat;
         }
-        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unk424;
+        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unqRecord;
         arg0->m_lp = q->m_stat.m_maxLp;
         arg0->m_flg = q->m_flg;
         break;
@@ -696,11 +696,11 @@ extern "C" void achrInitGetters(ACHRstat *arg0)
 extern "C" void achrRemove(ACHRstat *arg0)
 {
     objRemoveActor(arg0);
-    if (taskIsAlive(&D_007A3D80, arg0->m_unk3E8) != 0) {
-        taskKill(&D_007A3D80, arg0->m_unk3E8);
+    if (taskIsAlive(&D_007A3D80, arg0->m_avoidTaskID) != 0) {
+        taskKill(&D_007A3D80, arg0->m_avoidTaskID);
     }
-    if (taskIsAlive(&D_007A3D80, arg0->m_unk3E4) != 0) {
-        taskKill(&D_007A3D80, arg0->m_unk3E4);
+    if (taskIsAlive(&D_007A3D80, arg0->m_colGrowTaskID) != 0) {
+        taskKill(&D_007A3D80, arg0->m_colGrowTaskID);
     }
 }
 
@@ -720,7 +720,7 @@ extern "C" void achrStop(ACHRstat *arg0, int arg1)
 extern "C" int achrIsMoveDone(ACHRstat *arg0)
 {
     if (taskIsAlive(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
-        return ((TskMtnMove *)arg0->m_unk3D0)->isMotionDone();
+        return ((TskMtnMove *)arg0->m_mtnTask)->isMotionDone();
     }
     return 0;
 }
@@ -827,10 +827,10 @@ extern "C" void achrGetValue(ACHRstat *arg0, int arg1, void *arg2)
             *(float *)arg2 = arg0->m_rotSpeed;
             break;
         case 0x1105:
-            *(float *)arg2 = arg0->m_unk420;
+            *(float *)arg2 = arg0->m_backTurnAngle;
             break;
         case 0x1201:
-            *(float *)arg2 = arg0->m_unk408;
+            *(float *)arg2 = arg0->m_savedMtnSpeed;
             break;
         case 0x22:
             *(int *)arg2 = arg0->m_unk390[0];
@@ -886,13 +886,13 @@ extern "C" void achrGetValue(ACHRstat *arg0, int arg1, void *arg2)
         case 0x9:
             break;
         case 0x32:
-            *(unsigned short *)arg2 = arg0->m_unk428;
+            *(unsigned short *)arg2 = arg0->m_equipItemUid;
             break;
         case 0x33:
             *(unsigned short *)arg2 = arg0->m_unk42A;
             break;
         case 0x34:
-            *(unsigned short *)arg2 = arg0->m_unk42C;
+            *(unsigned short *)arg2 = arg0->m_basePos;
             break;
         case 0x35:
             *(unsigned short *)arg2 = arg0->m_unk42E;
@@ -907,7 +907,7 @@ extern "C" void achrGetValue(ACHRstat *arg0, int arg1, void *arg2)
             *(unsigned short *)arg2 = arg0->m_unk434;
             break;
         case 0x59:
-            memcpy(arg2, &arg0->m_unk42C, 0x10);
+            memcpy(arg2, &arg0->m_basePos, 0x10);
             break;
         case 0x5A:
             *(unsigned short *)arg2 = arg0->m_unk440;
@@ -922,10 +922,10 @@ extern "C" void achrGetValue(ACHRstat *arg0, int arg1, void *arg2)
             *(unsigned short *)arg2 = arg0->m_unk44C;
             break;
         case 0x5E:
-            *(unsigned short *)arg2 = arg0->m_unk44E;
+            *(unsigned short *)arg2 = arg0->m_reviveCount;
             break;
         case 0x5F:
-            *(float *)arg2 = arg0->m_unk450;
+            *(float *)arg2 = arg0->m_sightRange;
             break;
         case 0x60:
             *(unsigned short *)arg2 = arg0->m_unk454;
@@ -943,19 +943,19 @@ extern "C" void achrGetValue(ACHRstat *arg0, int arg1, void *arg2)
             *(int *)arg2 = arg0->m_unk45C;
             break;
         case 0x66:
-            *(unsigned short *)arg2 = arg0->m_unk464;
+            *(unsigned short *)arg2 = arg0->m_weaponUid;
             break;
         case 0x67:
-            *(int *)arg2 = arg0->m_unk43C;
+            *(int *)arg2 = arg0->m_weaponOid;
             break;
         case 0x68:
-            *(unsigned short *)arg2 = arg0->m_unk466;
+            *(unsigned short *)arg2 = arg0->m_atkSector;
             break;
         case 0x69:
             *(unsigned short *)arg2 = arg0->m_unk468;
             break;
         case 0x6A:
-            *(unsigned short *)arg2 = arg0->m_unk46A;
+            *(unsigned short *)arg2 = arg0->m_maxComboHits;
             break;
         case 0x6B:
             *(unsigned short *)arg2 = arg0->m_unk46C;
@@ -995,13 +995,13 @@ extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
     case 0x1004:
         objSetValue(arg0, arg1, arg2);
     case 0x32:
-        arg0->m_unk428 = *(unsigned short *)arg2;
+        arg0->m_equipItemUid = *(unsigned short *)arg2;
         break;
     case 0x33:
         arg0->m_unk42A = *(unsigned short *)arg2;
         break;
     case 0x34:
-        arg0->m_unk42C = *(unsigned short *)arg2;
+        arg0->m_basePos = *(unsigned short *)arg2;
         break;
     case 0x35:
         arg0->m_unk42E = *(unsigned short *)arg2;
@@ -1028,7 +1028,7 @@ extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
         arg0->m_inuFunc = *(int *)arg2;
         break;
     case 0x1201:
-        arg0->m_unk408 = *(float *)arg2;
+        arg0->m_savedMtnSpeed = *(float *)arg2;
         break;
     case 0x1100:
         arg0->m_walkMtn = *(int *)arg2;
@@ -1046,7 +1046,7 @@ extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
         arg0->m_rotSpeed = *(float *)arg2;
         break;
     case 0x1105:
-        arg0->m_unk420 = *(float *)arg2;
+        arg0->m_backTurnAngle = *(float *)arg2;
         break;
     case 0x22:
         arg0->m_unk390[0] = *(int *)arg2;
@@ -1100,7 +1100,7 @@ extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
         arg0->m_unk440 = *(unsigned short *)arg2;
         break;
     case 0x59:
-        memcpy(&arg0->m_unk42C, arg2, 0x10);
+        memcpy(&arg0->m_basePos, arg2, 0x10);
         break;
     case 0x5B:
         arg0->m_unk444 = *(float *)arg2;
@@ -1112,10 +1112,10 @@ extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
         arg0->m_unk44C = *(unsigned short *)arg2;
         break;
     case 0x5E:
-        arg0->m_unk44E = *(unsigned short *)arg2;
+        arg0->m_reviveCount = *(unsigned short *)arg2;
         break;
     case 0x5F:
-        arg0->m_unk450 = *(float *)arg2;
+        arg0->m_sightRange = *(float *)arg2;
         break;
     case 0x60:
         arg0->m_unk454 = *(unsigned short *)arg2;
@@ -1136,19 +1136,19 @@ extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
         arg0->m_unk460 = *(float *)arg2;
         break;
     case 0x66:
-        arg0->m_unk464 = *(unsigned short *)arg2;
+        arg0->m_weaponUid = *(unsigned short *)arg2;
         break;
     case 0x67:
-        arg0->m_unk43C = *(int *)arg2;
+        arg0->m_weaponOid = *(int *)arg2;
         break;
     case 0x68:
-        arg0->m_unk466 = *(unsigned short *)arg2;
+        arg0->m_atkSector = *(unsigned short *)arg2;
         break;
     case 0x69:
         arg0->m_unk468 = *(unsigned short *)arg2;
         break;
     case 0x6A:
-        arg0->m_unk46A = *(unsigned short *)arg2;
+        arg0->m_maxComboHits = *(unsigned short *)arg2;
         break;
     case 0x6B:
         arg0->m_unk46C = *(unsigned short *)arg2;
@@ -1308,7 +1308,7 @@ extern "C" void achrAddValue(ACHRstat *arg0, int arg1, int arg2)
         arg0->m_unk42A += *(unsigned short *)arg2;
         break;
     case 0x34:
-        arg0->m_unk42C += *(unsigned short *)arg2;
+        arg0->m_basePos += *(unsigned short *)arg2;
         break;
     case 0x35:
         arg0->m_unk42E += *(unsigned short *)arg2;
@@ -1323,34 +1323,34 @@ extern "C" void achrAddValue(ACHRstat *arg0, int arg1, int arg2)
         arg0->m_unk434 += *(unsigned short *)arg2;
         break;
     case 0x4F:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[0] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[0] += *(unsigned short *)arg2;
         break;
     case 0x50:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[1] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[1] += *(unsigned short *)arg2;
         break;
     case 0x51:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[2] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[2] += *(unsigned short *)arg2;
         break;
     case 0x52:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[3] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[3] += *(unsigned short *)arg2;
         break;
     case 0x53:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[4] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[4] += *(unsigned short *)arg2;
         break;
     case 0x54:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[5] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[5] += *(unsigned short *)arg2;
         break;
     case 0x55:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[6] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[6] += *(unsigned short *)arg2;
         break;
     case 0x56:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[7] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[7] += *(unsigned short *)arg2;
         break;
     case 0x57:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[8] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[8] += *(unsigned short *)arg2;
         break;
     case 0x58:
-        ((GamUnqC0_90 *)arg0->m_unk424)->m_unk98[9] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[9] += *(unsigned short *)arg2;
         break;
     case 0x5A:
         arg0->m_unk440 += *(unsigned short *)arg2;
@@ -1365,10 +1365,10 @@ extern "C" void achrAddValue(ACHRstat *arg0, int arg1, int arg2)
         arg0->m_unk44C += *(unsigned short *)arg2;
         break;
     case 0x5E:
-        arg0->m_unk44E += *(unsigned short *)arg2;
+        arg0->m_reviveCount += *(unsigned short *)arg2;
         break;
     case 0x5F:
-        arg0->m_unk450 += *(float *)arg2;
+        arg0->m_sightRange += *(float *)arg2;
         break;
     case 0x62:
         arg0->m_unk458 += *(unsigned short *)arg2;
@@ -1383,13 +1383,13 @@ extern "C" void achrAddValue(ACHRstat *arg0, int arg1, int arg2)
         arg0->m_unk460 += *(float *)arg2;
         break;
     case 0x68:
-        arg0->m_unk466 += *(unsigned short *)arg2;
+        arg0->m_atkSector += *(unsigned short *)arg2;
         break;
     case 0x69:
         arg0->m_unk468 += *(unsigned short *)arg2;
         break;
     case 0x6A:
-        arg0->m_unk46A += *(unsigned short *)arg2;
+        arg0->m_maxComboHits += *(unsigned short *)arg2;
         break;
     case 0x6B:
         arg0->m_unk46C += *(unsigned short *)arg2;
@@ -1411,17 +1411,17 @@ extern "C" void achrAddValue(ACHRstat *arg0, int arg1, int arg2)
 
 extern "C" int objGetWork(ObjStat *arg0, int arg1)
 {
-    return arg0->m_unk1B0[arg1];
+    return arg0->m_work[arg1];
 }
 
 extern "C" void objSetWork(ObjStat *arg0, int arg1, int arg2)
 {
-    arg0->m_unk1B0[arg1] = arg2;
+    arg0->m_work[arg1] = arg2;
 }
 
 extern "C" void objAddWork(ObjStat *arg0, int arg1, int arg2)
 {
-    arg0->m_unk1B0[arg1] += arg2;
+    arg0->m_work[arg1] += arg2;
 }
 
 extern "C" void achrSetMotionSpeed(ACHRstat *arg0, float fparg0)
@@ -1439,7 +1439,7 @@ extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
     arg0->m_secta = 0;
     arg0->m_unk110 = 0;
     arg0->m_inuFunc = -1;
-    arg0->m_unk13C = -1;
+    arg0->m_lastMtn = -1;
     arg0->m_attachID = -1;
     arg0->m_flg = 0;
     arg0->m_unq = 0;
@@ -1454,7 +1454,7 @@ extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
         break;
     case 5: {
         GamUnq200 *p = unqGetRecord(D_007812C0.getUnqMan(), id);
-        arg0->m_unk134 = 0;
+        arg0->m_scrBit = 0;
         arg0->m_unk288 = p;
         register void *sub PS2_REG("$5") = p->m_sub80;
         int flags = p->m_flg;
@@ -1465,7 +1465,7 @@ extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
         break;
     }
     case 9:
-        arg0->m_unk28C = -1;
+        arg0->m_doorId = -1;
         arg0->m_unk294 = -1;
         break;
     }
@@ -1512,16 +1512,16 @@ extern "C" void fchrGetValue(ObjStat *arg0, int arg1, void *arg2)
         *(unsigned short *)arg2 = fchr->m_lp;
         break;
     case 0x20:
-        *(int *)arg2 = fchr->m_unk28C;
+        *(int *)arg2 = fchr->m_doorId;
         break;
     case 0x21:
         *(unsigned short *)arg2 = fchr->m_unk290;
         break;
     case 0x40:
-        *(int *)arg2 = fchr->m_unk134;
+        *(int *)arg2 = fchr->m_scrBit;
         break;
     case 0x43:
-        *(FCHRstatParam16 *)arg2 = fchr->m_unk294_16;
+        *(FCHRstatParam16 *)arg2 = fchr->m_placedPos;
         break;
     case 0x32:
         *(unsigned short *)arg2 = fchr->m_unk28C_u16;
@@ -1535,7 +1535,7 @@ extern "C" void fchrGetValue(ObjStat *arg0, int arg1, void *arg2)
         break;
     case 0x36:
     case 0x41:
-        *(int *)arg2 = fchr->m_unk28C;
+        *(int *)arg2 = fchr->m_doorId;
         break;
     case 0x37:
     case 0x3C:
@@ -1579,7 +1579,7 @@ extern "C" void fchrSetValue(FCHRstat *arg0, int arg1, void *arg2)
         arg0->m_unk290 = *(unsigned short *)arg2;
         break;
     case 0x40:
-        arg0->m_unk134 = *(int *)arg2;
+        arg0->m_scrBit = *(int *)arg2;
         break;
     case 0x43:
         memcpy(&arg0->m_unk294, arg2, 0x10);
@@ -1593,7 +1593,7 @@ extern "C" void fchrSetValue(FCHRstat *arg0, int arg1, void *arg2)
     case 0x20:
     case 0x36:
     case 0x41:
-        arg0->m_unk28C = *(int *)arg2;
+        arg0->m_doorId = *(int *)arg2;
         break;
     case 0x35:
     case 0x3A:
@@ -1790,11 +1790,11 @@ extern "C" void mapReadInfo(GamMapObj *arg0, void *)
     WrdRoom *info =
         wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
     if (info == 0) {
-        arg0->m_unk1D0 = 0;
+        arg0->m_floorNo = 0;
         return;
     }
-    arg0->m_unk1D0 = info->m_unk18[0];
-    arg0->m_unk1C0 = info->m_unk18[1];
+    arg0->m_floorNo = info->m_unk18[0];
+    arg0->m_placeNo = info->m_unk18[1];
 }
 
 extern "C" void func_001DBD4C(void) {
@@ -1803,7 +1803,7 @@ extern "C" void func_001DBD4C(void) {
 extern "C" int mapGetPlace(GamMapObj *arg0)
 {
     if (!D_007812C0.chkSysFlg2(0x40000)) {
-        return arg0->m_unk1C0;
+        return arg0->m_placeNo;
     }
     return D_007812C0.m_diffPlace;
 }
@@ -1828,10 +1828,10 @@ extern "C" int mapGetFloor(GamMapObj *arg0)
         } else if (chkGameFlag(flags, 4)) {
             ret = 3;
         } else {
-            ret = arg0->m_unk1D0;
+            ret = arg0->m_floorNo;
         }
     }
-    if (arg0->m_unk1D0 == 4) {
+    if (arg0->m_floorNo == 4) {
         return 4;
     }
     return ret;
@@ -1968,43 +1968,43 @@ extern "C" void unqSetValue(GamUnqMan *arg0, unsigned short arg1, int arg2, void
             *(unsigned short *)arg3 = p->m_common.m_smellUid3;
             return;
         case 0x4F:
-            p->m_unk98[0] = *(unsigned short *)arg3;
+            p->m_emyAttrs[0] = *(unsigned short *)arg3;
             return;
         case 0x50:
-            p->m_unk98[1] = *(unsigned short *)arg3;
+            p->m_emyAttrs[1] = *(unsigned short *)arg3;
             return;
         case 0x51:
-            p->m_unk98[2] = *(unsigned short *)arg3;
+            p->m_emyAttrs[2] = *(unsigned short *)arg3;
             return;
         case 0x52:
-            p->m_unk98[3] = *(unsigned short *)arg3;
+            p->m_emyAttrs[3] = *(unsigned short *)arg3;
             return;
         case 0x53:
-            p->m_unk98[4] = *(unsigned short *)arg3;
+            p->m_emyAttrs[4] = *(unsigned short *)arg3;
             return;
         case 0x54:
-            p->m_unk98[5] = *(unsigned short *)arg3;
+            p->m_emyAttrs[5] = *(unsigned short *)arg3;
             return;
         case 0x55:
-            p->m_unk98[6] = *(unsigned short *)arg3;
+            p->m_emyAttrs[6] = *(unsigned short *)arg3;
             return;
         case 0x56:
-            p->m_unk98[7] = *(unsigned short *)arg3;
+            p->m_emyAttrs[7] = *(unsigned short *)arg3;
             return;
         case 0x57:
-            p->m_unk98[8] = *(unsigned short *)arg3;
+            p->m_emyAttrs[8] = *(unsigned short *)arg3;
             return;
         case 0x58:
-            p->m_unk98[9] = *(unsigned short *)arg3;
+            p->m_emyAttrs[9] = *(unsigned short *)arg3;
             return;
         case 0x70:
-            p->m_unk98[10] = *(unsigned short *)arg3;
+            p->m_emyAttrs[10] = *(unsigned short *)arg3;
             return;
         case 0x71:
-            p->m_unk98[11] = *(unsigned short *)arg3;
+            p->m_emyAttrs[11] = *(unsigned short *)arg3;
             return;
         case 0x72:
-            p->m_unk98[12] = *(unsigned short *)arg3;
+            p->m_emyAttrs[12] = *(unsigned short *)arg3;
             return;
         }
         break;
@@ -2073,7 +2073,7 @@ extern "C" void unqSetValue(GamUnqMan *arg0, unsigned short arg1, int arg2, void
             p->m_unk1D8[0] = *(unsigned short *)arg3;
             return;
         case 0x42:
-            p->m_unk1FC = *(int *)arg3;
+            p->m_boardId = *(int *)arg3;
             return;
         }
         break;
@@ -2139,7 +2139,7 @@ extern "C" void unqSetValue(GamUnqMan *arg0, unsigned short arg1, int arg2, void
             p->m_sub80[0x13] = *(unsigned short *)arg3;
             return;
         case 0x39:
-            p->m_unkB4[0] = *(unsigned short *)arg3;
+            p->m_itemAttrs[0] = *(unsigned short *)arg3;
             return;
         }
         break;
@@ -2352,43 +2352,43 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
             *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
             return;
         case 0x4F:
-            *(unsigned short *)theValue = p->m_unk98[0];
+            *(unsigned short *)theValue = p->m_emyAttrs[0];
             return;
         case 0x50:
-            *(unsigned short *)theValue = p->m_unk98[1];
+            *(unsigned short *)theValue = p->m_emyAttrs[1];
             return;
         case 0x51:
-            *(unsigned short *)theValue = p->m_unk98[2];
+            *(unsigned short *)theValue = p->m_emyAttrs[2];
             return;
         case 0x52:
-            *(unsigned short *)theValue = p->m_unk98[3];
+            *(unsigned short *)theValue = p->m_emyAttrs[3];
             return;
         case 0x53:
-            *(unsigned short *)theValue = p->m_unk98[4];
+            *(unsigned short *)theValue = p->m_emyAttrs[4];
             return;
         case 0x54:
-            *(unsigned short *)theValue = p->m_unk98[5];
+            *(unsigned short *)theValue = p->m_emyAttrs[5];
             return;
         case 0x55:
-            *(unsigned short *)theValue = p->m_unk98[6];
+            *(unsigned short *)theValue = p->m_emyAttrs[6];
             return;
         case 0x56:
-            *(unsigned short *)theValue = p->m_unk98[7];
+            *(unsigned short *)theValue = p->m_emyAttrs[7];
             return;
         case 0x57:
-            *(unsigned short *)theValue = p->m_unk98[8];
+            *(unsigned short *)theValue = p->m_emyAttrs[8];
             return;
         case 0x58:
-            *(unsigned short *)theValue = p->m_unk98[9];
+            *(unsigned short *)theValue = p->m_emyAttrs[9];
             return;
         case 0x70:
-            *(unsigned short *)theValue = p->m_unk98[10];
+            *(unsigned short *)theValue = p->m_emyAttrs[10];
             return;
         case 0x71:
-            *(unsigned short *)theValue = p->m_unk98[11];
+            *(unsigned short *)theValue = p->m_emyAttrs[11];
             return;
         case 0x72:
-            *(unsigned short *)theValue = p->m_unk98[12];
+            *(unsigned short *)theValue = p->m_emyAttrs[12];
             return;
         }
         break;
@@ -2588,13 +2588,13 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
             *(unsigned short *)theValue = p->m_sub80[19];
             return;
         case 0x22:
-            *(unsigned short *)theValue = p->m_unkB4[0];
+            *(unsigned short *)theValue = p->m_itemAttrs[0];
             return;
         case 0x23:
-            *(unsigned short *)theValue = p->m_unkB4[1];
+            *(unsigned short *)theValue = p->m_itemAttrs[1];
             return;
         case 0x24:
-            *(unsigned short *)theValue = p->m_unkB4[2];
+            *(unsigned short *)theValue = p->m_itemAttrs[2];
             return;
         case 0x25:
             *(const char **)theValue = p->m_text;
@@ -2606,37 +2606,37 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
             *(unsigned short *)theValue = p->m_unk1BC;
             return;
         case 0x27:
-            *(unsigned short *)theValue = p->m_unk1BE;
+            *(unsigned short *)theValue = p->m_attackType;
             return;
         case 0x28:
-            *(unsigned short *)theValue = p->m_unk1C0;
+            *(unsigned short *)theValue = p->m_atkAttr;
             return;
         case 0x29:
             *(unsigned short *)theValue = p->m_unk1C2;
             return;
         case 0x2A:
-            *(int *)theValue = p->m_unk1C4;
+            *(int *)theValue = p->m_atkBonus;
             return;
         case 0x2B:
-            *(float *)theValue = p->m_unk1C8;
+            *(float *)theValue = p->m_atkMul;
             return;
         case 0x2C:
             *(unsigned short *)theValue = p->m_unk1CC;
             return;
         case 0x2D:
-            *(unsigned short *)theValue = p->m_unk1CE;
+            *(unsigned short *)theValue = p->m_healPct;
             return;
         case 0x2E:
             *(unsigned short *)theValue = p->m_unk1D0;
             return;
         case 0x30:
-            *(float *)theValue = p->m_unk1D4;
+            *(float *)theValue = p->m_atkRange;
             return;
         case 0x31:
             *(unsigned short *)theValue = p->m_unk1D8[0];
             return;
         case 0x42:
-            *(int *)theValue = p->m_unk1FC;
+            *(int *)theValue = p->m_boardId;
             return;
         }
         break;
@@ -2819,7 +2819,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
             *(unsigned short *)theValue = p->m_sub80[19];
             return;
         case 0x39:
-            *(unsigned short *)theValue = p->m_unkB4[0];
+            *(unsigned short *)theValue = p->m_itemAttrs[0];
             return;
         }
         break;
@@ -2882,7 +2882,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
             *(unsigned short *)theValue = p->m_sub80[19];
             return;
         case 0x3B:
-            *(unsigned short *)theValue = p->m_unkB4[0];
+            *(unsigned short *)theValue = p->m_itemAttrs[0];
             return;
         }
         break;
@@ -3019,7 +3019,7 @@ extern "C" void trgManInit(GamTrgMan *arg0)
     arg0->m_list0.init();
     arg0->m_list1.init();
     arg0->m_list2.init();
-    arg0->m_unk18B58 = 0;
+    arg0->m_prevTrgNode = 0;
 }
 
 extern "C" void trgManDtor(GamTrgMan *arg0, int arg1)
@@ -3165,7 +3165,7 @@ extern "C" void trgStopAll(GamTrgMan *arg0)
 
 extern "C" void trgClearTouched(GamTrgMan *arg0)
 {
-    arg0->m_unk18B5C = 0;
+    arg0->m_touchedCount = 0;
 }
 
 extern "C" void trgDropActive(GamTrgMan *arg0, int arg1)
@@ -3242,17 +3242,17 @@ extern "C" void trgActivate(GamTrgMan *arg0, GamTrgElem arg1)
         arg1.m_nextTime = D_007A3DD8 + arg1.m_interval;
     }
     if (arg1.m_flg & 0x82C00) {
-        if (gamExists(&D_007812C0, arg1.m_unk44) == 0) {
+        if (gamExists(&D_007812C0, arg1.m_actorOid) == 0) {
             return;
         }
-        arg1.m_chr1 = gamGetChrID(&D_007812C0, arg1.m_unk44);
+        arg1.m_chr1 = gamGetChrID(&D_007812C0, arg1.m_actorOid);
         arg1.m_chr2 = gamGetChrID(&D_007812C0, arg1.m_oid2);
     }
     if (arg1.m_flg & 0x5000) {
-        if (gamExists(&D_007812C0, arg1.m_unk44) == 0) {
+        if (gamExists(&D_007812C0, arg1.m_actorOid) == 0) {
             arg1.m_chr1 = -1;
         } else {
-            arg1.m_chr1 = gamGetChrID(&D_007812C0, arg1.m_unk44);
+            arg1.m_chr1 = gamGetChrID(&D_007812C0, arg1.m_actorOid);
         }
     }
     if (arg1.m_flg & 0x80002) {
@@ -3291,8 +3291,8 @@ extern "C" void trgActivate(GamTrgMan *arg0, GamTrgElem arg1)
     } else {
         arg0->m_list1.insert(it, arg1);
     }
-    arg0->m_unk18B58 = (int)arg0->m_list1.end().m_node;
-    stepPrevTrg(arg0->m_unk18B58);
+    arg0->m_prevTrgNode = (int)arg0->m_list1.end().m_node;
+    stepPrevTrg(arg0->m_prevTrgNode);
 }
 
 extern "C" void trgRestart(GamTrgMan *arg0)
@@ -3419,8 +3419,8 @@ extern "C" void trgCallAtPc(GamTrgMan *arg0)
             if (((*it).m_flg & 0x04000001) == 0x04000001 &&
                 (*it).m_minX <= pos[0] && pos[0] <= (*it).m_maxX &&
                 (*it).m_minZ <= pos[2] && pos[2] <= (*it).m_maxZ &&
-                (*it).m_unk30 != 0 && (*it).m_unk34 != 0) {
-                scrRunNamed(&D_007A4440, (*it).m_unk30, (*it).m_unk34, (*it).m_unk44, 2, 0, (*it).m_id, D_002FD640);
+                (*it).m_scrId != 0 && (*it).m_scrFunc != 0) {
+                scrRunNamed(&D_007A4440, (*it).m_scrId, (*it).m_scrFunc, (*it).m_actorOid, 2, 0, (*it).m_id, D_002FD640);
                 return;
             }
             ++it;
@@ -3442,7 +3442,7 @@ extern "C" void trgMarkAtPc(GamTrgMan *arg0)
             if (((*it).m_flg & 1) && ((*it).m_flg70 & 2) &&
                 (*it).m_minX <= pos[0] && pos[0] <= (*it).m_maxX &&
                 (*it).m_minZ <= pos[2] && pos[2] <= (*it).m_maxZ &&
-                (*it).m_unk30 != 0 && (*it).m_unk34 != 0) {
+                (*it).m_scrId != 0 && (*it).m_scrFunc != 0) {
                 trgFlagOp(arg0, 2, (*it).m_id, 0x10000000);
                 return;
             }
@@ -3603,10 +3603,10 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3635,10 +3635,10 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3674,10 +3674,10 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             }
             if (flg & 0x80800) {
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3734,10 +3734,10 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3766,10 +3766,10 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_unk44) == 0) {
+                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_unk44);
+                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3889,7 +3889,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 int uid = (*it).m_uid;
-                if (uid != 0xFFFF && D_007B205C->m_unk44 != uid) {
+                if (uid != 0xFFFF && D_007B205C->m_useItemUid != uid) {
                     continue;
                 }
                 result |= 0x40;
@@ -3962,7 +3962,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     if ((*it).m_room != room) {
                         continue;
                     }
-                    if ((*it).m_unk6C != sub) {
+                    if ((*it).m_subRoom != sub) {
                         continue;
                     }
                     got |= 0x200000;
@@ -4002,7 +4002,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 int rot = *(int *)&D_002D8F64;
                 D_007B205C->m_unk20 = rot;
             }
-            arg0->m_unk18B58 = (int)it.m_node;
+            arg0->m_prevTrgNode = (int)it.m_node;
             arg0->m_list2.push_back(*it);
         }
     }
@@ -4015,7 +4015,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
         actLast = arg0->m_list2.end();
         int done = 0;
         for (; act != actLast && !done; ++act) {
-            if (((*act).m_flg & 0x4000000) && count >= 2 && arg0->m_unk18B5C != 0) {
+            if (((*act).m_flg & 0x4000000) && count >= 2 && arg0->m_touchedCount != 0) {
                 continue;
             }
             if (!((*act).m_flg & 0x8000000) && !((*act).m_flg & 0x4000000) && D_007812C0.chkSysFlg(0x8000)) {
@@ -4024,7 +4024,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             if (D_007812C0.gamIsMenuOpen() != 0) {
                 continue;
             }
-            if ((*act).m_unk34 == 0) {
+            if ((*act).m_scrFunc == 0) {
                 continue;
             }
             unsigned int bit26 = 0x4000000;
@@ -4040,7 +4040,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 gamControlOn(&D_007812C0, 0x8000);
                 done = 1;
 #ifdef ROR_ENHANCE
-                ror_enhance_leave((*act).m_id, (*act).m_unk34);
+                ror_enhance_leave((*act).m_id, (*act).m_scrFunc);
 #endif
             }
             if ((*act).m_flg & 0x40) {
@@ -4056,8 +4056,8 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 frameFuncCtor(task, 0x16, 0, 0);
                 taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
             }
-            scrRunNamed(&D_007A4440, (*act).m_unk30, (*act).m_unk34, (*act).m_unk44, 2, 0, (*act).m_id, D_002FD640);
-            arg0->m_unk18B5C = count;
+            scrRunNamed(&D_007A4440, (*act).m_scrId, (*act).m_scrFunc, (*act).m_actorOid, 2, 0, (*act).m_id, D_002FD640);
+            arg0->m_touchedCount = count;
         }
     }
 #ifdef ROR_ENHANCE

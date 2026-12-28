@@ -513,9 +513,9 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
                         objGetPos((ObjStat *)self->m_obj, self->m_vec20.f);
                     }
                     if (gamFindHit(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 1, &sp40) != 0
-                        && taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_obj)->m_unk3E8) == 0) {
+                        && taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_obj)->m_avoidTaskID) == 0) {
                         TskAvoidMove *task = new TskAvoidMove(self->m_oid, &sp40, 8, 0x10, 0, 0);
-                        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, &((ACHRstat *)self->m_obj)->m_unk3E8, 0x11);
+                        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, &((ACHRstat *)self->m_obj)->m_avoidTaskID, 0x11);
                     }
                 }
             }

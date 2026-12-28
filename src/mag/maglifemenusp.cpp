@@ -91,7 +91,7 @@ extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
     for (i = 0; i < 5; i++) {
         int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl.m_a[i], 0);
         self->m_chara[i] = id;
-        ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
+        ((MagScene *)self->m_scene)->m_actorFlags[id] |= 8;
     }
     sceneSaveCamera((MagScene *)self->m_scene);
     self->m_unk04 = -1;
@@ -305,7 +305,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
                 for (i = 0; i < 4; i++) {
                     actor[i]->setHide(true);
                 }
-                ((MagScene *)self->m_scene)->m_unk29120[self->m_chara[0]] = 8;
+                ((MagScene *)self->m_scene)->m_actorFlags[self->m_chara[0]] = 8;
                 actor[0]->setHide(false);
                 actor[0]->playMotion(0, 0, 0.016666694f, -1, -1);
                 self->m_unk04 = 1;
@@ -392,14 +392,14 @@ extern "C" void init__19MagLifeMenuSpecial2P10DogTexInfo(MagMenuSp2 *self)
     {
         int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl0.m_a[self->m_unk34], 0);
         self->m_chara[0] = id;
-        ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
+        ((MagScene *)self->m_scene)->m_actorFlags[id] |= 8;
     }
     short *q = tbl1.m_a;
     int *p = &self->m_chara[1];
     for (i = 0; i < 3; i++) {
         int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, *q++, 0);
         *p++ = id;
-        ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
+        ((MagScene *)self->m_scene)->m_actorFlags[id] |= 8;
     }
     sceneSaveCamera((MagScene *)self->m_scene);
     self->m_unk04 = -1;

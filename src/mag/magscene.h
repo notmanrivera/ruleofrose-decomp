@@ -57,21 +57,21 @@ struct TxtToken {
 };
 int txtParse(TxtToken *theToken, int theMax, char *theText);
 struct MagUnk437E0Sub {
-    int m_unk00;                    // +0x00
-    int m_unk04;                    // +0x04
-    int m_unk08;                    // +0x08
+    int m_pts;                    // +0x00
+    int m_mat;                    // +0x04
+    int m_life;                    // +0x08
     short m_count;                  // +0x0C (an assert names it)
-    short m_unk0E;                  // +0x0E
+    short m_kind;                  // +0x0E
 }; // size 0x10
 
 struct MagUnk437E0 {
     union {
-        float m_unk00;              // +0x00
-        int m_unk00_i;
+        float m_r;              // +0x00
+        int m_cols;
     };
-    float m_unk04;                  // +0x04
-    float m_unk08;                  // +0x08
-    float m_unk0C;                  // +0x0C
+    float m_g;                  // +0x04
+    float m_b;                  // +0x08
+    float m_a;                  // +0x0C
     MagUnk437E0Sub m_sub;           // +0x10..+0x1F
 } ALIGNED(8); // size 0x20
 
@@ -98,8 +98,8 @@ struct MagSceneMapModels {
     DogModel m_model0;
     DogModel m_model1;
     DogModel m_model2;
-    int m_unk4F0;                   // +0x4F0
-    int m_unk4F4;                   // +0x4F4
+    int m_id;                   // +0x4F0
+    int m_pathBuf;                   // +0x4F4
     int m_path_num;                 // +0x4F8
     MagCamPathData **m_path;        // +0x4FC
     int *m_lights;                  // +0x500: the pack's "_l.bin" (loadLights reads it)
@@ -126,7 +126,7 @@ class MagLifeMenuBase : public MagLife {
 public:
     MagScene *m_menuScene;
     int m_type;                     // +0x34: the menu type (maglifemenu's assert names it)
-    int m_unk38;
+    int m_param;
     int m_unk3C;
     MagLifeMenuBase() { m_menuScene = 0; }
     virtual void init(DogTexInfo *) = 0;
@@ -346,7 +346,7 @@ struct MagSceneFocusLerp {
 struct MagFogBlock {
     unsigned char m_unk00[0x40];    // +0x00
     unsigned char m_unk40;          // +0x40
-    unsigned char m_unk41;          // +0x41
+    unsigned char m_entityId;          // +0x41
     unsigned char m_unk42[0xE];     // +0x42
     MagFogParam m_cur;              // +0x50: the fog drawn now
     MagFogParam m_base;             // +0x70: EffFire1's fog starts from it
@@ -428,14 +428,14 @@ struct I3dDraw;
 // D_002ED538 at start.
 struct MagViewParam {
     float m_dist;                   // +0x00: the projection distance
-    float m_unk04;                  // +0x04: mnuBase saves it as m_savedFov
+    float m_farClip;                  // +0x04: mnuBase saves it as m_savedFov
     float m_minX;                   // +0x08: -m_maxX, from the camera's fov
     float m_maxX;                   // +0x0C
     float m_minY;                   // +0x10: -m_maxY, 3/4 of the x extent
     float m_maxY;                   // +0x14
-    float m_unk18;                  // +0x18: shadow pass: 65530 * its offset
-    float m_unk1C;                  // +0x1C: shadow pass: the offset
-    float m_unk20[6];               // +0x20
+    float m_scrZNear;                  // +0x18: shadow pass: 65530 * its offset
+    float m_scrZFar;                  // +0x1C: shadow pass: the offset
+    float m_scrBounds[6];               // +0x20
 };
 STATIC_ASSERT(sizeof(MagViewParam) == 0x38, MagViewParam_size);
 
@@ -445,7 +445,7 @@ public:
     union {                         // the shadow's own light, by m_shadow_type
         DogLightDirect m_shadow_as_direct;
         DogLightSpot m_shadow_as_spot;
-        unsigned char m_unk02000[0x40];
+        unsigned char m_shadowBuf[0x40];
     };
     int m_shadow_type;              // +0x02040
     void *m_shadow_light;           // +0x02044
@@ -459,10 +459,10 @@ public:
     float m_opt_ambient_extra;      // +0x022A8
     int m_pc_type;                  // +0x022AC
     float m_shadow_fade;            // +0x022B0
-    int m_unk022B4;                 // +0x022B4
-    int m_unk022B8;                 // +0x022B8
+    int m_dbgCamMode;                 // +0x022B4
+    int m_noMoveClip;                 // +0x022B8
     int m_dbg_window[4];            // +0x022BC
-    int m_unk022CC;                 // +0x022CC
+    int m_sepiaOn;                 // +0x022CC
     BedSubMode m_sub_mode;          // +0x022D0
     MagSceneLifeManager m_life_man;      // +0x02330
     MagLifeWindow *m_window[4];     // +0x02734
@@ -474,14 +474,14 @@ public:
     void *m_common_pack;            // +0x02914: the common texture pack they come from
     unsigned char m_unk02918[8];    // +0x02918..+0x0291F
     DogActor m_actor[MAG_MAX_ACTOR]; // +0x02920
-    int m_unk29120[0x80];           // +0x29120: per model (addCharaByID's result)
+    int m_actorFlags[0x80];           // +0x29120: per model (addCharaByID's result)
     int *m_actor_snd[0x80];         // +0x29320: each actor's sound table (an assert names it)
     MagSceneTexInfo m_tex_info;     // +0x29520
     MagSceneMapModels m_map[4];     // +0x29540..+0x2A9BF
     int m_unk2A9C0;                 // +0x2A9C0
-    int m_unk2A9C4;                 // +0x2A9C4
-    int m_unk2A9C8;                 // +0x2A9C8: render tests bit 1
-    float m_unk2A9CC;               // +0x2A9CC
+    int m_picActorNo;                 // +0x2A9C4
+    int m_renderFlags;                 // +0x2A9C8: render tests bit 1
+    float m_shadowAlpha;               // +0x2A9CC
     int m_shadow[4];                // +0x2A9D0
     int m_shadow_direct_on;         // +0x2A9E0
     void *m_shadow_direct;          // +0x2A9E4
@@ -492,7 +492,7 @@ public:
     MagViewParam m_view;            // +0x2AA10: the scene's
     MagViewParam m_shadow_view;     // +0x2AA48: the shadow pass's
     float m_drawnFov;               // +0x2AA80
-    int m_unk2AA84;                 // +0x2AA84
+    int m_fogOn;                 // +0x2AA84
     unsigned char m_unk2AA88[0x8];
     MagFogBlock m_fogBlock;         // +0x2AA90..+0x2AB6F
     DogCamera m_camera;             // +0x2AB70..+0x2AD4F: the scene camera, also the sound listener
@@ -579,7 +579,7 @@ public:
     EffMan *getEffMan() { return (EffMan *)m_eff_man.m_data; }
     MagLifeBwnCtrl *getBwnCtrl() { return (MagLifeBwnCtrl *)&m_bwn_ctrl; }
     MagSceneMapModels *getMap(int n) { return &m_map[n]; }
-    void setModelFlag(int n, int f) { m_unk29120[n] |= f; }
+    void setModelFlag(int n, int f) { m_actorFlags[n] |= f; }
     void initContext();
     void initCommonResources();
     int init(I3dDraw *theDraw);

@@ -109,8 +109,8 @@ extern "C" void sceneDrawTenkyu(MagScene *arg0, I3dDraw *arg1)
     func_00223240(stage, func_0021B148(arg1, &light));
 
     MagViewParam view = arg0->m_view;
-    view.m_unk04 = 100000.0f;
-    view.m_unk18 = view.m_unk1C = 0.0f;
+    view.m_farClip = 100000.0f;
+    view.m_scrZNear = view.m_scrZFar = 0.0f;
     DogCamera *cam = &arg0->m_camera;
     func_00223260(stage, func_00226C58(arg1, &view, cam->getViewMatrix()));
 

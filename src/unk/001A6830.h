@@ -33,7 +33,7 @@ struct MnuOpt {
     MnuRpk m_rpk;                       // +0x07D0..0x10BB
     int m_sys;                          // +0x10BC
     int m_renderCtx;                    // +0x10C0
-    int m_unk10C4;                      // +0x10C4
+    int m_exitDone;                      // +0x10C4
     int m_scene;                        // +0x10C8
     int m_active;                       // +0x10CC
     int m_unk10D0;                      // +0x10D0: 15 when the vibration is switched on
@@ -41,7 +41,7 @@ struct MnuOpt {
     int m_frames;                       // +0x10D8
     int *m_config;                      // +0x10DC: the options' values in GamMan
     int m_winId;                        // +0x10E0
-    int m_unk10E4;                      // +0x10E4
+    int m_vibPrimed;                      // +0x10E4
 }; // size 0x10E8
 
 // Title menu (MagLifeMenuTitle + 0x40, size 0x56F8)
@@ -53,8 +53,8 @@ struct MnuTitle {
     int m_open;                         // +0x4D6C
     int m_cursor[9];                    // +0x4D70..0x4D93
     int m_max[9];                       // +0x4D94..0x4DB7
-    int m_unk4DB8;                      // +0x4DB8
-    int m_unk4DBC;                      // +0x4DBC
+    int m_timer;                      // +0x4DB8
+    int m_logoIdx;                      // +0x4DBC
     int m_idleFrames;                   // +0x4DC0
     int m_step0;                        // +0x4DC4
     int m_mode;                         // +0x4DC8
@@ -66,7 +66,7 @@ struct MnuTitle {
     int m_renderCtx;                    // +0x56E0
     int m_param;                        // +0x56E4
     int m_streamId;                     // +0x56E8
-    int m_unk56EC;                      // +0x56EC
+    int m_nextMode;                      // +0x56EC
     int m_scene;                        // +0x56F0
     int m_active;                       // +0x56F4
 }; // size 0x56F8
@@ -86,11 +86,11 @@ struct MnuBoard {
     MnuRpk m_rpk;                       // +0x07A4..0x108F
     int m_sys;                          // +0x1090
     int m_renderCtx;                    // +0x1094
-    int m_unk1098;                      // +0x1098
+    int m_waitDone;                      // +0x1098
     int m_skipClose;                    // +0x109C
     unsigned char m_pad10A0[0x14];      // +0x10A0
     int m_active;                       // +0x10B4
-    int m_unk10B8;                      // +0x10B8
+    int m_boardId;                      // +0x10B8
 }; // size 0x10BC
 
 // Movie menu (MagLifeMenuMovie + 0x40)
@@ -109,7 +109,7 @@ struct MnuMovie {
     int m_renderCtx;                    // +0x0944
     unsigned char m_pad948[0x20];       // +0x0948
     int m_scene;                        // +0x0968
-    int m_unk96C;                       // +0x096C
+    int m_done;                       // +0x096C
     int m_active;                       // +0x0970
 }; // size 0x0974
 
@@ -123,7 +123,7 @@ struct MnuNow {
     MnuRpk m_rpk;                       // +0x0014..0x08FF
     int m_sys;                          // +0x0900
     int m_renderCtx;                    // +0x0904
-    int m_unk908;                       // +0x0908
+    int m_padDone;                       // +0x0908
     int m_scene;                        // +0x090C
     int m_active;                       // +0x0910
 }; // size 0x0914
@@ -134,12 +134,12 @@ struct MnuItem {
     int m_cursor[10];                   // +0x0004..0x002B
     int m_max[3];                       // +0x002C..0x0037
     unsigned char m_pad38[0x1C];        // +0x0038
-    int m_unk54;                        // +0x0054
-    int m_unk58;                        // +0x0058
-    int m_unk5C;                        // +0x005C
+    int m_phase;                        // +0x0054
+    int m_state;                        // +0x0058
+    int m_subState;                        // +0x005C
     int m_prevState[14];                // +0x0060..+0x0097
     MnuRpk m_rpk[3];                    // +0x0098..0x1B5B (0x98, 0x984, 0x1270)
-    int m_unk1B5C;                      // +0x1B5C
+    int m_sys;                      // +0x1B5C
     int m_scene;                        // +0x1B60
     MnuSub104 m_sub1B64;                // +0x1B64..0x1C67
     MnuMsgWin m_msgWin[2];              // +0x1C68..0x23DF
@@ -154,34 +154,34 @@ struct MnuItem {
     int m_canDog;                       // +0x2414
     int m_canOpt2;                      // +0x2418
     int m_canDog2;                      // +0x241C
-    int m_unk2420;                      // +0x2420
+    int m_scentShown;                      // +0x2420
     int m_equipIdx;                     // +0x2424
     int m_weaponIdx;                    // +0x2428
     int m_weaponId;                     // +0x242C
     int m_subItemId;                    // +0x2430
     GamItem *m_slots[12];       // +0x2434..0x2463
-    int m_unk2464;                      // +0x2464: frames without a button
-    int m_unk2468;                      // +0x2468: frames until the next round is loaded
-    int m_unk246C;                      // +0x246C
-    int m_unk2470;                      // +0x2470
-    int m_unk2474;                      // +0x2474
+    int m_idleFrames;                      // +0x2464: frames without a button
+    int m_reloadTimer;                      // +0x2468: frames until the next round is loaded
+    int m_dropShown;                      // +0x246C
+    int m_dropMode;                      // +0x2470
+    int m_offerMode;                      // +0x2474
     unsigned char m_pad2478[0x08];      // +0x2478
     int m_active;                       // +0x2480
-    int m_unk2484;                      // +0x2484: rounds left in the slot while reloading
-    int m_unk2488;                      // +0x2488: rounds still to load
-    int m_unk248C;                      // +0x248C
-    int m_unk2490;                      // +0x2490
-    int m_unk2494;                      // +0x2494
-    int m_unk2498;                      // +0x2498
-    int m_unk249C;                      // +0x249C
-    int m_unk24A0;                      // +0x24A0
+    int m_ammoLeft;                      // +0x2484: rounds left in the slot while reloading
+    int m_roundsToLoad;                      // +0x2488: rounds still to load
+    int m_didDrop;                      // +0x248C
+    int m_tutorialMode;                      // +0x2490
+    int m_tutorialOpen;                      // +0x2494
+    int m_helpReady;                      // +0x2498
+    int m_tutorialDone;                      // +0x249C
+    int m_inputLock;                      // +0x24A0
     unsigned char m_pad24A4[0x240];     // +0x24A4
     int m_optSpr[6];                    // +0x26E4: sprites of the options shown, -1 after the last
-    int m_unk26FC;                      // +0x26FC
+    int m_subWinId;                      // +0x26FC
     int m_winId;                        // +0x2700
     int m_unk2704;                      // +0x2704
-    int m_unk2708;                      // +0x2708: slot of the gun being loaded ("m_gun_idx")
-    int m_unk270C;                      // +0x270C: rounds in the gun while reloading
+    int m_gunIdx;                      // +0x2708: slot of the gun being loaded ("m_gun_idx")
+    int m_gunBullets;                      // +0x270C: rounds in the gun while reloading
 }; // size 0x2710
 
 #endif

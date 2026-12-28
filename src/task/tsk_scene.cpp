@@ -324,7 +324,7 @@ extern "C" void scenePlaySetLength(ScenePlay *arg0, int arg1)
 
 extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
 {
-    int stage = D_007B205C->m_unk7C;
+    int stage = D_007B205C->m_sceneStage;
     if (self->m_unk44 != 0) {
         heapFree(self->m_unk44);
         self->m_unk44 = 0;
@@ -368,7 +368,7 @@ INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE858);
 
 extern "C" void scenePlayLoadFocus(ScenePlay *self, const char *arg1)
 {
-    int stage = D_007B205C->m_unk7C;
+    int stage = D_007B205C->m_sceneStage;
     if (self->m_unk88 != 0) {
         heapFree(self->m_unk88);
         self->m_unk88 = 0;

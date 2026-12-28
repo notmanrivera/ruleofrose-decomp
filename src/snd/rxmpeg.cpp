@@ -914,13 +914,13 @@ extern "C" int movieOnAudio(void *arg0, const RxMpegPacket *arg1, int arg2)
     int size = arg1->m_size - 4;
     MsgQueue *q = elem->m_unk14;
     const char *data = arg1->m_data + 4;
-    if (q->m_unk0C == 0) {
+    if (q->m_hasHeader == 0) {
         memcpy(elem->m_unk18, data, 0x20);
         memcpy(elem->m_unk38, data + 0x20, 8);
         elem->m_unk04 = elem->m_unk18[2] >= 0x10;
         size = arg1->m_size - 0x2C;
         data = arg1->m_data + 0x2C;
-        q->m_unk0C = 1;
+        q->m_hasHeader = 1;
     }
     func_0024A8C8();
     if (msgQueueGetFree(q) < size) {

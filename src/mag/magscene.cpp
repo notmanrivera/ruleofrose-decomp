@@ -275,9 +275,9 @@ extern "C" int sceneGetFadeTime(MagScene *self)
 
 extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0)
 {
-    arg0->m_shadow_view.m_unk04 = fparg0;
+    arg0->m_shadow_view.m_farClip = fparg0;
     arg0->m_shadow_view.m_dist = arg0->m_view.m_dist;
-    arg0->m_view.m_unk04 = fparg0;
+    arg0->m_view.m_farClip = fparg0;
 }
 
 extern "C" int scenePcIsAttackStance(MagScene *self)
@@ -305,7 +305,7 @@ void MagScene::setPcActor(int theNo, int theType)
     m_pc_type = theType;
     if (theNo >= 0) {
         setActor__9MagLifePCP8DogActorii(&m_pc, &m_actor[theNo], theNo, theType);
-        m_unk29120[theNo] |= 0x60;
+        m_actorFlags[theNo] |= 0x60;
         pcUpdateWeapon(&m_pc);
         sub->m_mode = 1;
         sub->m_step = -1;
@@ -349,11 +349,11 @@ void MagScene::initContext()
     m_life_man.init();
     m_tex_info.create(0x100);
     m_tex_info.addPicture(D_002ED500, "shadow01");
-    m_fogBlock.m_unk41 = 3;
+    m_fogBlock.m_entityId = 3;
     m_fogBlock.m_unk40 = 1;
     for (int i = 0; i < 4; i++) {
-        m_map[i].m_unk4F0 = -1;
-        m_map[i].m_unk4F4 = 0;
+        m_map[i].m_id = -1;
+        m_map[i].m_pathBuf = 0;
         m_map[i].m_path_num = 0;
         m_map[i].m_path = 0;
     }
@@ -394,8 +394,8 @@ int MagScene::init(I3dDraw *theDraw)
     m_view = D_002ED538;
     m_shadow_view = D_002ED538;
     m_drawnFov = -1.0f;
-    m_shadow_view.m_unk18 = D_002ED538.m_unk18 * m_opt_shadow_offset;
-    m_shadow_view.m_unk1C = D_002ED538.m_unk1C * m_opt_shadow_offset;
+    m_shadow_view.m_scrZNear = D_002ED538.m_scrZNear * m_opt_shadow_offset;
+    m_shadow_view.m_scrZFar = D_002ED538.m_scrZFar * m_opt_shadow_offset;
     clearLightSet(-1);
     m_pc.m_scene = this;
     m_menu_no = -1;
@@ -530,9 +530,9 @@ extern "C" void sceneLiveBwn(MagScene *self)
             DogVector pcPos = self->m_pc.m_actor->m_pos;
             float dy = bwnPos.m_y - pcPos.m_y;
             if (-250.0f <= dy && dy <= 250.0f) {
-                self->m_unk29120[self->m_bwn_actor_no] |= 0x60;
+                self->m_actorFlags[self->m_bwn_actor_no] |= 0x60;
             } else {
-                self->m_unk29120[self->m_bwn_actor_no] &= ~0x60;
+                self->m_actorFlags[self->m_bwn_actor_no] &= ~0x60;
             }
         }
     }
@@ -600,13 +600,13 @@ extern "C" void sceneUpdateActors(MagScene *self, int theA)
     for (int i = 0; i < 128; i++) {
         if (isAliveModel2(&self->m_actor[i])) {
             if (theA == 0) {
-                if (!(self->m_unk29120[i] & 8)) {
+                if (!(self->m_actorFlags[i] & 8)) {
                     self->m_actor[i].updateMotion();
                     if (self->m_actor_snd[i]) {
                         scenePlayFootstep(self, i);
                     }
                 }
-            } else if (self->m_unk29120[i] & 8) {
+            } else if (self->m_actorFlags[i] & 8) {
                 self->m_actor[i].updateMotion();
             }
         }
@@ -996,7 +996,7 @@ extern "C" float sceneCollideSegment(MagScene *self, DogModelHit *theHit, DogVec
         }
     }
     if (theNo >= 0) {
-        if (self->m_map[theNo].m_unk4F0 < 0) {
+        if (self->m_map[theNo].m_id < 0) {
             return -1.0f;
         }
         if (!isAliveModel3454(&self->m_map[theNo].m_model2)) {
@@ -1005,7 +1005,7 @@ extern "C" float sceneCollideSegment(MagScene *self, DogModelHit *theHit, DogVec
         return self->m_map[theNo].m_model2.collide(theHit, &theFrom->m_x, &theTo->m_x);
     }
     for (int i = 0; i < 4; i++) {
-        if (self->m_map[i].m_unk4F0 >= 0) {
+        if (self->m_map[i].m_id >= 0) {
             if (isAliveModel3454(&self->m_map[i].m_model2)) {
                 float ret = self->m_map[i].m_model2.collide(theHit, &theFrom->m_x, &theTo->m_x);
                 if (ret >= 0.0f) {
@@ -1035,7 +1035,7 @@ extern "C" float sceneCollideSphere(MagScene *self, DogModelHit *arg1, const flo
     if (ret >= 0.0f) {
         return ret;
     }
-    if (self->m_map[0].m_unk4F0 < 0) {
+    if (self->m_map[0].m_id < 0) {
         return -1.0f;
     }
     if (!modelIsAlive(&self->m_map[0].m_model2)) {
@@ -1187,7 +1187,7 @@ extern "C" float sceneCollideWall(MagScene *self, const float *theFrom, const fl
         return self->m_map[theNo].m_model2.collideWall(theFrom, theTo, theRadius, theHit);
     }
     for (int i = 0; i < 4; i++) {
-        if (self->m_map[i].m_unk4F0 >= 0) {
+        if (self->m_map[i].m_id >= 0) {
             if (isAliveModel(&self->m_map[i].m_model2)) {
                 ret = self->m_map[i].m_model2.collideWall(theFrom, theTo, theRadius, theHit);
                 if (ret >= 0.0f) {
@@ -1202,15 +1202,15 @@ extern "C" float sceneCollideWall(MagScene *self, const float *theFrom, const fl
 extern "C" int sceneAddStrip(MagScene *self, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     for (int i = 0; 0x2000 > i; i++) {
-        switch (self->m_strip[i].m_sub.m_unk0E)
+        switch (self->m_strip[i].m_sub.m_kind)
         {
             case -1:
-                self->m_strip[i].m_sub.m_unk04 = arg4;
-                self->m_strip[i].m_sub.m_unk08 = arg5;
+                self->m_strip[i].m_sub.m_mat = arg4;
+                self->m_strip[i].m_sub.m_life = arg5;
                 self->m_strip[i].m_sub.m_count = arg1;
-                self->m_strip[i].m_sub.m_unk00 = arg2;
-                self->m_strip[i].m_sub.m_unk0E = 0;
-                self->m_strip[i].m_unk00_i = arg3;
+                self->m_strip[i].m_sub.m_pts = arg2;
+                self->m_strip[i].m_sub.m_kind = 0;
+                self->m_strip[i].m_cols = arg3;
                 return i;
         }
     }
@@ -1220,12 +1220,12 @@ extern "C" int sceneAddStrip(MagScene *self, int arg1, int arg2, int arg3, int a
 extern "C" int sceneAddStripKind1(MagScene *self, int arg1, int arg2, int arg3, int arg4)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_strip[i].m_sub.m_unk0E == -1) {
-            self->m_strip[i].m_sub.m_unk0E = 1;
+        if (self->m_strip[i].m_sub.m_kind == -1) {
+            self->m_strip[i].m_sub.m_kind = 1;
             self->m_strip[i].m_sub.m_count = arg1;
-            self->m_strip[i].m_sub.m_unk00 = arg2;
-            self->m_strip[i].m_sub.m_unk04 = arg4;
-            self->m_strip[i].m_unk00_i = arg3;
+            self->m_strip[i].m_sub.m_pts = arg2;
+            self->m_strip[i].m_sub.m_mat = arg4;
+            self->m_strip[i].m_cols = arg3;
             return i;
         }
     }
@@ -1235,15 +1235,15 @@ extern "C" int sceneAddStripKind1(MagScene *self, int arg1, int arg2, int arg3, 
 extern "C" int sceneAddLineStrip(MagScene *self, int arg1, int arg2, unsigned int arg3, int arg4)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_strip[i].m_sub.m_unk0E == -1) {
-            self->m_strip[i].m_sub.m_unk04 = arg4;
+        if (self->m_strip[i].m_sub.m_kind == -1) {
+            self->m_strip[i].m_sub.m_mat = arg4;
             self->m_strip[i].m_sub.m_count = arg1;
-            self->m_strip[i].m_sub.m_unk00 = arg2;
-            self->m_strip[i].m_sub.m_unk0E = 2;
-            self->m_strip[i].m_unk00 = (float)(arg3 & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk04 = (float)((arg3 >> 8) & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk08 = (float)((arg3 >> 16) & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk0C = (float)((arg3 >> 24) & 0xFF) / 128.0f;
+            self->m_strip[i].m_sub.m_pts = arg2;
+            self->m_strip[i].m_sub.m_kind = 2;
+            self->m_strip[i].m_r = (float)(arg3 & 0xFF) / 255.0f;
+            self->m_strip[i].m_g = (float)((arg3 >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_b = (float)((arg3 >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_a = (float)((arg3 >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
@@ -1253,14 +1253,14 @@ extern "C" int sceneAddLineStrip(MagScene *self, int arg1, int arg2, unsigned in
 extern "C" int sceneAddStripKind3(MagScene *self, int arg1, int arg2, unsigned int arg3)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_strip[i].m_sub.m_unk0E == -1) {
-            self->m_strip[i].m_sub.m_unk04 = arg2;
-            self->m_strip[i].m_sub.m_unk00 = arg1;
-            self->m_strip[i].m_sub.m_unk0E = 3;
-            self->m_strip[i].m_unk00 = (float)(arg3 & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk04 = (float)((arg3 >> 8) & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk08 = (float)((arg3 >> 16) & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk0C = (float)((arg3 >> 24) & 0xFF) / 128.0f;
+        if (self->m_strip[i].m_sub.m_kind == -1) {
+            self->m_strip[i].m_sub.m_mat = arg2;
+            self->m_strip[i].m_sub.m_pts = arg1;
+            self->m_strip[i].m_sub.m_kind = 3;
+            self->m_strip[i].m_r = (float)(arg3 & 0xFF) / 255.0f;
+            self->m_strip[i].m_g = (float)((arg3 >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_b = (float)((arg3 >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_a = (float)((arg3 >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
@@ -1270,13 +1270,13 @@ extern "C" int sceneAddStripKind3(MagScene *self, int arg1, int arg2, unsigned i
 extern "C" int sceneAddStripKind4(MagScene *self, int arg1, unsigned int arg2)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_strip[i].m_sub.m_unk0E == -1) {
-            self->m_strip[i].m_sub.m_unk0E = 4;
-            self->m_strip[i].m_sub.m_unk00 = arg1;
-            self->m_strip[i].m_unk00 = (float)(arg2 & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk04 = (float)((arg2 >> 8) & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk08 = (float)((arg2 >> 16) & 0xFF) / 255.0f;
-            self->m_strip[i].m_unk0C = (float)((arg2 >> 24) & 0xFF) / 128.0f;
+        if (self->m_strip[i].m_sub.m_kind == -1) {
+            self->m_strip[i].m_sub.m_kind = 4;
+            self->m_strip[i].m_sub.m_pts = arg1;
+            self->m_strip[i].m_r = (float)(arg2 & 0xFF) / 255.0f;
+            self->m_strip[i].m_g = (float)((arg2 >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_b = (float)((arg2 >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_a = (float)((arg2 >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
@@ -1286,10 +1286,10 @@ extern "C" int sceneAddStripKind4(MagScene *self, int arg1, unsigned int arg2)
 extern "C" int sceneAddStripKind5(MagScene *self, int arg1, float fparg0)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_strip[i].m_sub.m_unk0E == -1) {
-            self->m_strip[i].m_sub.m_unk0E = 5;
-            self->m_strip[i].m_sub.m_unk04 = arg1;
-            self->m_strip[i].m_unk00 = fparg0;
+        if (self->m_strip[i].m_sub.m_kind == -1) {
+            self->m_strip[i].m_sub.m_kind = 5;
+            self->m_strip[i].m_sub.m_mat = arg1;
+            self->m_strip[i].m_r = fparg0;
             return i;
         }
     }
@@ -1298,17 +1298,17 @@ extern "C" int sceneAddStripKind5(MagScene *self, int arg1, float fparg0)
 
 extern "C" int sceneSetStripColor(MagScene *self, int arg1, unsigned int arg2)
 {
-    self->m_strip[arg1].m_unk00 = (float)(arg2 & 0xFF) / 255.0f;
-    self->m_strip[arg1].m_unk04 = (float)((arg2 >> 8) & 0xFF) / 255.0f;
-    self->m_strip[arg1].m_unk08 = (float)((arg2 >> 16) & 0xFF) / 255.0f;
-    self->m_strip[arg1].m_unk0C = (float)((arg2 >> 24) & 0xFF) / 128.0f;
+    self->m_strip[arg1].m_r = (float)(arg2 & 0xFF) / 255.0f;
+    self->m_strip[arg1].m_g = (float)((arg2 >> 8) & 0xFF) / 255.0f;
+    self->m_strip[arg1].m_b = (float)((arg2 >> 16) & 0xFF) / 255.0f;
+    self->m_strip[arg1].m_a = (float)((arg2 >> 24) & 0xFF) / 128.0f;
     return 1;
 }
 
 extern "C" int sceneCopyStrip(MagScene *self, const MagUnk437E0 *arg1)
 {
     for (int i = 0; i < 0x2000; i++) {
-        if (self->m_strip[i].m_sub.m_unk0E == -1) {
+        if (self->m_strip[i].m_sub.m_kind == -1) {
             self->m_strip[i] = *arg1;
             return i;
         }
@@ -1320,16 +1320,16 @@ extern "C" void sceneClearStrip(MagScene *self, int arg1)
 {
     if (arg1 < 0) {
         for (int i = 0; i < 0x2000; i++) {
-            self->m_strip[i].m_sub.m_unk0E = self->m_strip[i].m_sub.m_unk08 = -1;
+            self->m_strip[i].m_sub.m_kind = self->m_strip[i].m_sub.m_life = -1;
             self->m_strip[i].m_sub.m_count = 0;
-            self->m_strip[i].m_sub.m_unk00 = 0;
-            self->m_strip[i].m_unk00_i = 0;
+            self->m_strip[i].m_sub.m_pts = 0;
+            self->m_strip[i].m_cols = 0;
         }
     } else {
-        self->m_strip[arg1].m_sub.m_unk0E = self->m_strip[arg1].m_sub.m_unk08 = -1;
+        self->m_strip[arg1].m_sub.m_kind = self->m_strip[arg1].m_sub.m_life = -1;
         self->m_strip[arg1].m_sub.m_count = 0;
-        self->m_strip[arg1].m_sub.m_unk00 = 0;
-        self->m_strip[arg1].m_unk00_i = 0;
+        self->m_strip[arg1].m_sub.m_pts = 0;
+        self->m_strip[arg1].m_cols = 0;
     }
 }
 
@@ -2094,7 +2094,7 @@ inline void MagLifeMenuBoard2D::render(tag_I3dRenderStage_s *theStage)
 inline void MagLifeMenuBoard2D::init(DogTexInfo *theTex)
 {
     MnuBoard *menu = getMenu();
-    menu->m_unk10B8 = menuBoardGetMotionId((MagLifeMenuBoard3D *)this);
+    menu->m_boardId = menuBoardGetMotionId((MagLifeMenuBoard3D *)this);
     mnuBoardInit(menu, (int)theTex);
 }
 
@@ -2165,19 +2165,19 @@ inline MagSceneS2dManStorage::~MagSceneS2dManStorage()
 
 MagScene::MagScene()
     : m_opt_shadow_blackness(0.8f), m_opt_shadow_offset(1.03f), m_opt_ambient_extra(0.4f),
-      m_shadow_fade(1.0f), m_unk022B4(1), m_unk022B8(0), m_unk022CC(0), m_unk2A9C0(0)
+      m_shadow_fade(1.0f), m_dbgCamMode(1), m_noMoveClip(0), m_sepiaOn(0), m_unk2A9C0(0)
 {
-    memset(m_unk02000, 0, 0x50);
+    memset(m_shadowBuf, 0, 0x50);
     m_shadow_type = -1;
     m_sub_mode.set(0);
     m_pc_actor_no = 0;
     int i;
     for (i = 0; i < 0x2000; i++) {
-        m_strip[i].m_sub.m_unk00 = 0;
-        m_strip[i].m_sub.m_unk08 = -1;
+        m_strip[i].m_sub.m_pts = 0;
+        m_strip[i].m_sub.m_life = -1;
         m_strip[i].m_sub.m_count = 0;
-        m_strip[i].m_sub.m_unk0E = -1;
-        m_strip[i].m_unk00_i = 0;
+        m_strip[i].m_sub.m_kind = -1;
+        m_strip[i].m_cols = 0;
     }
     m_cam_min_dist = 500.0f;
     m_cam_max_dist = 600.0f;
@@ -2187,8 +2187,8 @@ MagScene::MagScene()
     m_cam_map_no = 0;
     m_cam_save_cnt = 0;
     for (i = 0; i < 4; i++) {
-        m_map[i].m_unk4F0 = -1;
-        m_map[i].m_unk4F4 = 0;
+        m_map[i].m_id = -1;
+        m_map[i].m_pathBuf = 0;
         m_map[i].m_path_num = 0;
         m_map[i].m_path = 0;
         m_map[i].m_lights = 0;
@@ -2196,9 +2196,9 @@ MagScene::MagScene()
     }
     sceneInitFocus(this);
     m_defaultSndId = 0;
-    m_unk2A9C4 = -1;
-    m_unk2A9C8 = 3;
-    m_unk2AA84 = 1;
+    m_picActorNo = -1;
+    m_renderFlags = 3;
+    m_fogOn = 1;
     m_mirrorAxis = 0;
     for (int i = 0; i < 4; i++) {
         m_dbg_window[i] = -1;

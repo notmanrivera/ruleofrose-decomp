@@ -449,7 +449,7 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
         if (arg0->m_arg1 == 0x4F4E || arg0->m_arg1 == 0x6F6E || arg0->m_arg1 == 1) {
             on = 1;
         }
-        D_006FBD80.m_unk022CC = on;
+        D_006FBD80.m_sepiaOn = on;
         break;
     }
     case 0x73657063: {

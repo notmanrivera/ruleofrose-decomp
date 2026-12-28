@@ -114,7 +114,7 @@ int EventTestTask::exec(int, int, void *)
         MagSystem *sys2 = &D_006E9840;
         MagScene *scene = &sys2->m_scene;
         sys2->setLightParam(0, 0, 2, 0.99f, 0.99f, 0.99f, 1.0f);
-        scene->m_unk2AA84 = 0;
+        scene->m_fogOn = 0;
         sceneSetFarClip(scene, 10000.0f);
     }
     dbgStep(self);

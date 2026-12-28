@@ -41,7 +41,7 @@ extern "C" void *objPlayMotionTurned(int arg0, int arg1, int arg2, int arg3, con
             taskKill(&D_007A3D80, *p);
             *p = -1;
         }
-        obj->m_unk13C = arg1;
+        obj->m_lastMtn = arg1;
         ret = init_mtn1(::operator new(0xC0), idx, arg1, arg2, arg3, arg0, fparg0, fparg1);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
         return ret;
@@ -72,7 +72,7 @@ extern "C" void *objPlayMotion(int arg0, int arg1, int arg2, int arg3, const cha
             taskKill(&D_007A3D80, *p);
             *p = -1;
         }
-        obj->m_unk13C = arg1;
+        obj->m_lastMtn = arg1;
         ret = init_mtn2(::operator new(0x100), idx, arg1, arg2, arg3, (unsigned int)arg0, fparg0);
         register GamTaskMan *tm PS2_REG("$4") = &D_007A3D80;
         taskAdd(tm, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
@@ -113,7 +113,7 @@ extern "C" void *objPlayMotionMove(int arg0, int arg1, int arg2, int arg3, float
             taskKill(&D_007A3D80, *p);
             *p = -1;
         }
-        obj->m_unk13C = arg1;
+        obj->m_lastMtn = arg1;
         void *ret = ::operator new(0xC0);
         mtnMoveInit(ret, no, arg1, arg2, arg3, arg0, fparg0, fparg1);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
@@ -133,7 +133,7 @@ extern "C" void *objPlayMotionRate(int arg0, int arg1, int arg2, int arg3, float
         ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
         if (obj != 0) {
             int *p = &obj->m_mtnTaskID;
-            obj->m_unk13C = arg1;
+            obj->m_lastMtn = arg1;
             int tmp = obj->m_chrID;
             if (taskIsAlive(&D_007A3D80, *p) != 0) {
                 taskKill(&D_007A3D80, *p);
@@ -212,7 +212,7 @@ extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned i
             taskKill(&D_007A3D80, *p);
             *p = -1;
         }
-        obj->m_unk13C = arg1;
+        obj->m_lastMtn = arg1;
     } else {
         MagSystem *sys = &D_006E9840;
         DogActor *actor = D_006FBD80.getActor(arg0);

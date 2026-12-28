@@ -68,11 +68,11 @@ struct GamItemStock {
     }
 } __attribute__((aligned(16)));
 
-// m_unk18BC0's element, 6 bytes (gamRestoreChars).
+// m_savedDoors's element, 6 bytes (gamRestoreChars).
 struct GamElem18BC0 {
-    short m_unk00;
-    unsigned short m_unk02;
-    unsigned short m_unk04;
+    short m_oid;
+    unsigned short m_doorBits;
+    unsigned short m_state;
 };
 
 // m_maps's element, 16 bytes; gamClearMapFlags clears bit 0 of the first word.
@@ -102,7 +102,7 @@ struct GamMsgRect {
     int m_y;
     int m_w;
     int m_h;
-    int m_unk10;
+    int m_texH;
     int m_unk14;
     int m_unk18;
     int m_unk1C;
@@ -110,13 +110,13 @@ struct GamMsgRect {
 
 // m_camStack's element, 0x30 bytes (gamPushCamera, gamPopCamera).
 struct GamElem22470 {
-    int m_unk00;                // +0x00
-    int m_unk04;                // +0x04
-    int m_unk08;                // +0x08
-    float m_unk0C[3];           // +0x0C
-    float m_unk18[3];           // +0x18
-    float m_unk24;              // +0x24
-    float m_unk28;              // +0x28
+    int m_mode;                // +0x00
+    int m_arg;                // +0x04
+    int m_path;                // +0x08
+    float m_pos[3];           // +0x0C
+    float m_rot[3];           // +0x18
+    float m_fov;              // +0x24
+    float m_pathPos;              // +0x28
     int m_unk2C;                // +0x2C
 };
 
@@ -164,11 +164,11 @@ extern "C" void objRemoveActor(ObjStat *theStat);
 class GamMan {
 public:
     int m_rate;                                     // +0x00000: getRate; the constructor sets 1
-    int m_unk04;                                    // +0x00004
+    int m_startMode;                                    // +0x00004
     unsigned char m_pad00008[ROR_VPTR_PAD(0x38)];    // never used; the PC vptr is in it (target.h)
     unsigned char m_trg[0x18B80];                   // +0x00040: trigger manager (game/gamtrg.cpp: ctor trgManInit, dtor trgManDtor; create_trg..regist_ftb pass this+0x40); real size unknown (game/gamtrg.cpp reads this+0x18B40..0x18B5C)
-    GamElem18BC0 *m_unk18BC0;                       // +0x18BC0
-    GamPair *m_unk18BC4;                            // +0x18BC4
+    GamElem18BC0 *m_savedDoors;                       // +0x18BC0
+    GamPair *m_savedObjs;                            // +0x18BC4
     unsigned char m_pad18BC8[0x4];
     DOOR_OBJ_HEAD *m_doorObjHead;                   // +0x18BCC: getDoorObj
     DOOR_OBJ *m_doorObj;                            // +0x18BD0: getDoorObj
@@ -191,7 +191,7 @@ public:
     GamPool<ObjStat *, 0x180> m_vfchrList;          // +0x1DCC0: getVFchrListPtr
     GamPool<ObjStat *, 0x40> m_avfchrList;          // +0x1EF00: getAVFchrListPtr
     int *m_removed;                                // +0x1F240: 0x169 ints: gamRemoveForGood, gamIsRemovedForGood, gamForgetRemovedOfArea
-    int m_unk1F244;                                 // +0x1F244
+    int m_removedMax;                                 // +0x1F244
     FCHRstat *m_placed;                           // +0x1F248: backing storage for m_placedOids's slots
     int m_placedOids[0x180];                          // +0x1F24C: gamFreePlaced fills it with one value
     unsigned char m_pad1F84C[0x34];
@@ -217,11 +217,11 @@ public:
     int m_camPathSet;                               // +0x21F74
     int m_camPath;                                  // +0x21F78
     int m_mapNo;                                    // +0x21F7C: getMapName passes it to mapGetName: the map (area) number
-    int m_unk21F80;                                 // +0x21F80
+    int m_stageNo;                                 // +0x21F80
     int m_prevMapNo;                                // +0x21F84
-    int m_unk21F88;                                 // +0x21F88
+    int m_prevStageNo;                                 // +0x21F88
     int m_optSndOutput;                             // +0x21F8C
-    int m_unk21F90;                                 // +0x21F90
+    int m_optVib;                                 // +0x21F90
     int m_unk21F94;                                 // +0x21F94
     int m_optNoise;                                 // +0x21F98
     int m_optMasterVol;                             // +0x21F9C
@@ -229,7 +229,7 @@ public:
     int m_optSeVol;                                 // +0x21FA4: SE volume option 0..8 (option 3, channel 14)
     int m_optAdpcmVol;                              // +0x21FA8: ADPCM volume option 0..8 (option 2, channel 15)
     unsigned char m_pad21FAC[0x10];
-    float m_unk21FBC[3];                            // +0x21FBC
+    float m_hitRange[3];                            // +0x21FBC
     unsigned char m_pad21FC8[0x4];
     int m_pcOid;                                    // +0x21FCC
     int m_dogOid;                                   // +0x21FD0
@@ -272,7 +272,7 @@ public:
     unsigned char m_pad22212[0x2];
     int m_noiseSaved;                               // +0x22214: chkNoise: != -1
     int m_noiseLevel;                               // +0x22218
-    int m_unk2221C;                                 // +0x2221C
+    int m_jumpKind;                                 // +0x2221C
     unsigned char m_unq[0x5C];                      // +0x22220: unique-object table (game/gamtrg.cpp: getUnqParam, getUnqPtr, setUnqFlg... pass this+0x22220); real size unknown
     int m_sysMsgHND;                                // +0x2227C: getSysMsgHND
     GamMsgRect m_msgRect;                           // +0x22280: the message window (gamShowMessage); copied whole by gamSetMessageRect (ldl/ldr: aligned to 4)
@@ -300,10 +300,10 @@ public:
     unsigned char m_pad22534[0xC];
     MagFogParam m_savedFog[3];                      // +0x22540: gamPushFog saves the scene's fog (m_fogBlock.m_cur) here, sceneFadeFog puts it back; m_color[0] -1.0f means unused
     float m_statRadius;                             // +0x225A0: the queried object's radius (gamGetRadius), set before gamCheckSolids
-    float m_unk225A4;                               // +0x225A4
+    float m_probeRadius;                               // +0x225A4
     unsigned char m_pad225A8[0x8];
-    float m_unk225B0[4];                            // +0x225B0
-    float m_unk225C0[4];                            // +0x225C0
+    float m_probePos[4];                            // +0x225B0
+    float m_probePosAlt[4];                            // +0x225C0
     union {
         GamCb225D0 m_statCbRaw;                     // +0x225D0
         int (GamMan::*m_statCb)(unsigned int, void *);
@@ -317,16 +317,16 @@ public:
     int m_unk225F0;                                 // +0x225F0
     int m_nextNo[26];                             // +0x225F4: gamInit sets them one by one
     unsigned char m_pad2265C[0x400];
-    unsigned char m_unk22A5C[0x24];                 // +0x22A5C
+    unsigned char m_savedBgm[0x24];                 // +0x22A5C
     int m_evtPack;                                  // +0x22A80: getEvtPack (a pointer)
-    int m_unk22A84;                                 // +0x22A84
+    int m_itemMenuReq;                                 // +0x22A84
     int m_cursolInitFlgItem;                        // +0x22A88: getCursolInitFlg_Item
     int m_cursolInitFlgStock;                       // +0x22A8C: getCursolInitFlg_Stock
     unsigned char m_pad22A90[0x10];
     int m_playTimeHH;                               // +0x22AA0: getPlayTime_HH
     int m_playTimeMM;                               // +0x22AA4: getPlayTime_MM
     unsigned char m_pad22AA8[0x8];
-    int m_unk22AB0;                                 // +0x22AB0
+    int m_sectorLayer;                                 // +0x22AB0
 
     GamMan();                                           // unk/001BE2CC.cpp
     virtual ~GamMan();                                  // vtable pointer: +0x22AB4
@@ -370,7 +370,7 @@ public:
     // The trigger manager (game/gamtrg.h) and the BGM request
     // (game/gamsnd.h), raw bytes here. Ours.
     GamTrgMan *getTrgMan() { return reinterpret_cast<GamTrgMan *>(m_trg); }
-    const GamSndBgm *getBgm() { return reinterpret_cast<const GamSndBgm *>(m_unk22A5C); }
+    const GamSndBgm *getBgm() { return reinterpret_cast<const GamSndBgm *>(m_savedBgm); }
     void *getMapObjPtr() { return m_mapObj; }
     GamList<ACHRstat *> *getAchrListPtr() { return &m_achrList; }
     GamList<FCHRstat *> *getFchrListPtr() { return &m_fchrList; }
@@ -491,7 +491,7 @@ extern "C" int gamTakeFromStore(GamMan *self, unsigned short theUID, int theOne)
 extern "C" void gamSetDogStat(GamMan *self, int kind, void *data);
 
 // 1 when the picture-book (ehon) callback is registered, GamSysWork's
-// m_unk190 and m_unk194 agree and m_sysFlg's 0x8000 is clear (unk/001D3B44.cpp).
+// m_ehonItem and m_ehonPage agree and m_sysFlg's 0x8000 is clear (unk/001D3B44.cpp).
 extern "C" int gamHasEhonCallback(GamMan *self);
 
 // Called with an item uid and 0 (unk/EventTestTask.cpp, utl/utlgame.cpp).

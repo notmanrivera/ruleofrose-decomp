@@ -77,11 +77,11 @@ extern "C" void mnuSelectSetText(MnuSub104 *self, const char *text, int flags)
     if (self->m_active == 1) {
         return;
     }
-    self->m_unk68 = (flags >> 16) & 1;
-    self->m_unk74 = (flags >> 18) & 1;
+    self->m_isHoriz = (flags >> 16) & 1;
+    self->m_canCancel = (flags >> 18) & 1;
     self->m_active = 1;
     self->m_result = -1;
-    self->m_unk6C = flags;
+    self->m_lineMask = flags;
     self->m_lineNum = 0;
     self->m_max[0] = 0;
     if (*text == '#') {
@@ -129,7 +129,7 @@ done:
     self->m_lineNum++;
     int count = 0;
     for (int i = 0; i < self->m_lineNum; i++) {
-        count += (self->m_unk6C >> i) & 1;
+        count += (self->m_lineMask >> i) & 1;
     }
     self->m_max[0] = count;
 }
@@ -182,14 +182,14 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
     case 1:
         if (arg0->m_active == 1) {
             MagScene *scene = &system->m_scene;
-            arg0->m_unk60 = sceneOpenWindow(scene, 0x200, 0x100, 0, -1);
-            system->setWindowRect(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
-            sceneSetWindowTexRect(scene, arg0->m_unk60, 0, 0, 0x200, 0x100);
+            arg0->m_winId = sceneOpenWindow(scene, 0x200, 0x100, 0, -1);
+            system->setWindowRect(arg0->m_winId, arg0->m_winX, arg0->m_winY, arg0->m_winZ, 0x200, 0x100);
+            sceneSetWindowTexRect(scene, arg0->m_winId, 0, 0, 0x200, 0x100);
             int *pitch = &arg0->m_pitch;
-            sceneGetWindowCharH(scene, arg0->m_unk60, pitch);
+            sceneGetWindowCharH(scene, arg0->m_winId, pitch);
             *pitch = 0x12;
             S2dMes *mes = D_006FBD80.getS2dMes();
-            s2dMesSetOffset(mes, 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
+            s2dMesSetOffset(mes, 1, arg0->m_winX << 4, arg0->m_winY << 4);
             s2dMesSetPos(mes, 1, 0, 0);
             s2dMesClearFlag2(mes, 1);
             s2dMesResetColor(mes, 1);
@@ -201,13 +201,13 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
         }
         break;
     case 3:
-        system->setWindowRect(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
-        s2dMesSetOffset(D_006FBD80.getS2dMes(), 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
+        system->setWindowRect(arg0->m_winId, arg0->m_winX, arg0->m_winY, arg0->m_winZ, 0x200, 0x100);
+        s2dMesSetOffset(D_006FBD80.getS2dMes(), 1, arg0->m_winX << 4, arg0->m_winY << 4);
         break;
     case 4: {
         MagScene *scene = &system->m_scene;
-        sceneHideWindow(scene, arg0->m_unk60, 1);
-        sceneCloseWindow(scene, arg0->m_unk60);
+        sceneHideWindow(scene, arg0->m_winId, 1);
+        sceneCloseWindow(scene, arg0->m_winId);
         S2dMes *mes = D_006FBD80.getS2dMes();
         s2dMesSetShown(mes, 1, 0);
         s2dMesSetAnimated(mes, 1, 0);
@@ -224,7 +224,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
         if ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) {
             n = 0;
             for (i = 0; i < arg0->m_lineNum; i++) {
-                if ((arg0->m_unk6C >> i) & 1) {
+                if ((arg0->m_lineMask >> i) & 1) {
                     if (arg0->m_cursor[menu] == n) {
                         arg0->m_result = i;
                         arg0->m_subStep = 4;
@@ -234,7 +234,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                 }
             }
         } else {
-            switch (arg0->m_unk68) {
+            switch (arg0->m_isHoriz) {
             case 0:
                 if (thePad->m_dpadRepeat & BEDPAD_UP) {
                     D_002A4524 = 0;
@@ -281,7 +281,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                 break;
             }
         }
-        if (arg0->m_unk74 == 1) {
+        if (arg0->m_canCancel == 1) {
             if ((padTriggerU(thePad) >> BEDPAD_BIT_CIRCLE) & 1) {
                 arg0->m_result = -3;
                 arg0->m_subStep = 4;
@@ -292,14 +292,14 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
         if (moved != 0 && (moved & 7) != 0 && (moved & 1) != 0) {
             int color = 8;
             int show = 1;
-            sceneClearPage(&system->m_scene, arg0->m_unk60);
-            switch (arg0->m_unk68) {
+            sceneClearPage(&system->m_scene, arg0->m_winId);
+            switch (arg0->m_isHoriz) {
             case 0:
                 n = 0;
                 for (i = 0; i < arg0->m_lineNum; i++) {
                     color = 8;
                     show = 1;
-                    if ((arg0->m_unk6C >> i) & 1) {
+                    if ((arg0->m_lineMask >> i) & 1) {
                         MnuSub104Menu &lines = *arg0;
                         if (n == lines.m_cursor[menu]) {
                             show = D_002A4528 != 0;
@@ -307,7 +307,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                             s2dMesSetPos(D_006FBD80.getS2dMes(), 1, 0, (arg0->m_pitch * n) << 4);
                         }
                         if (show == 1) {
-                            system->drawWindowText(arg0->m_unk60, 0x20, arg0->m_pitch * n, (int)lines.getLine(i), color);
+                            system->drawWindowText(arg0->m_winId, 0x20, arg0->m_pitch * n, (int)lines.getLine(i), color);
                         }
                         n++;
                     }
@@ -319,7 +319,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                 for (i = 0; i < arg0->m_lineNum; i++) {
                     color = 8;
                     show = 1;
-                    if ((arg0->m_unk6C >> i) & 1) {
+                    if ((arg0->m_lineMask >> i) & 1) {
                         MnuSub104Menu &lines = *arg0;
                         if (i == lines.m_cursor[menu]) {
                             show = D_002A4528 != 0;
@@ -327,9 +327,9 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                             s2dMesSetPos(D_006FBD80.getS2dMes(), 1, x << 4, 0);
                         }
                         if (show == 1) {
-                            system->drawWindowText(arg0->m_unk60, x + 0x20, 0, (int)lines.getLine(i), color);
+                            system->drawWindowText(arg0->m_winId, x + 0x20, 0, (int)lines.getLine(i), color);
                         }
-                        x += sceneGetTextWidth(&system->m_scene, arg0->m_unk60, lines.getLine(i));
+                        x += sceneGetTextWidth(&system->m_scene, arg0->m_winId, lines.getLine(i));
                         n++;
                     }
                 }

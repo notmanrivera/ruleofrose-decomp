@@ -13,7 +13,7 @@ extern "C" int gamIsTouching(GamMan *arg0, unsigned int arg1)
     }
     u_long128 pos;
     objGetPos(obj, (float *)&pos);
-    u_long128 *dst = (u_long128 *)arg0->m_unk225B0;
+    u_long128 *dst = (u_long128 *)arg0->m_probePos;
     do {
         register u_long128 tmp PS2_REG("$6") = pos;
         *dst = tmp;
@@ -32,7 +32,7 @@ extern "C" int gamFindPcHit(GamMan *arg0, const u_long128 *arg1, GamStatOut *arg
     }
     SctCell *secta = gamFindSector(arg0, (float *)arg1, pc->m_secta, 0);
     {
-        register u_long128 *dst PS2_REG("$2") = (u_long128 *)arg0->m_unk225B0;
+        register u_long128 *dst PS2_REG("$2") = (u_long128 *)arg0->m_probePos;
         do {
             register u_long128 tmp PS2_REG("$6") = *arg1;
             *dst = tmp;
@@ -52,7 +52,7 @@ extern "C" int gamFindPcHit(GamMan *arg0, const u_long128 *arg1, GamStatOut *arg
             ACHRstat *chr = arg0->getACHRstat(oid);
             arg2->m_oid = arg0->m_pcOid;
             if (chr != 0) {
-                int *slot = &chr->m_unk3E8;
+                int *slot = &chr->m_avoidTaskID;
                 if (taskIsAlive(&D_007A3D80, *slot) == 0) {
                     TskAvoidMove *obj = new TskAvoidMove(oid, arg2, 8, 0x1E, 0, 0);
                     taskAdd(&D_007A3D80, 1, -1, 1, 0, obj, 0, slot, 0x11);
@@ -75,19 +75,19 @@ extern "C" int func_001D58D8(GamMan *arg0, float *arg1, float fparg0)
     }
     gamFindSector(p0, p1, temp_v1->m_secta, 0);
     do {
-        register u_long128 *dst1 PS2_REG("$2") = (u_long128 *)p0->m_unk225B0;
+        register u_long128 *dst1 PS2_REG("$2") = (u_long128 *)p0->m_probePos;
         register u_long128 tmp1 PS2_REG("$6") = *(u_long128 *)p1;
         *dst1 = tmp1;
     } while (0);
-    p1[0] += sinf(fparg0) * p0->m_unk21FBC[2];
+    p1[0] += sinf(fparg0) * p0->m_hitRange[2];
     float cosAngle = cosf(fparg0);
     do {
-        register float scale PS2_REG("$f2") = p0->m_unk21FBC[2];
+        register float scale PS2_REG("$f2") = p0->m_hitRange[2];
         register float height PS2_REG("$f1");
         register u_long128 *dst2 PS2_REG("$2");
         do {
             height = p1[2];
-            dst2 = (u_long128 *)p0->m_unk225C0;
+            dst2 = (u_long128 *)p0->m_probePosAlt;
         } while (0);
         p1[2] = height + cosAngle * scale;
         register u_long128 tmp2 PS2_REG("$6") = *(u_long128 *)p1;
@@ -99,13 +99,13 @@ extern "C" int func_001D58D8(GamMan *arg0, float *arg1, float fparg0)
         register float f1 PS2_REG("$f1");
         register float f0 PS2_REG("$f0");
         do {
-            f1 = p0->m_unk21FBC[0];
+            f1 = p0->m_hitRange[0];
             source = &D_002FC1E0;
-            f0 = p0->m_unk21FBC[1];
+            f0 = p0->m_hitRange[1];
         } while (0);
         result = 0;
         p0->m_statRadius = f1;
-        p0->m_unk225A4 = f0;
+        p0->m_probeRadius = f0;
     }
     p0->m_statCbRaw = *source;
     return result;
@@ -122,7 +122,7 @@ extern "C" int gamFindHit(GamMan *arg0, const u_long128 *arg1, unsigned int arg2
     }
 
     {
-        register u_long128 *dst PS2_REG("$2") = (u_long128 *)arg0->m_unk225B0;
+        register u_long128 *dst PS2_REG("$2") = (u_long128 *)arg0->m_probePos;
         do {
             register u_long128 tmp PS2_REG("$6") = *arg1;
             *dst = tmp;
@@ -141,7 +141,7 @@ extern "C" int gamFindHit(GamMan *arg0, const u_long128 *arg1, unsigned int arg2
             if (((oid >> 23) & 0x1F) == 2) {
                 ACHRstat *chr = arg0->getACHRstat(oid);
                 arg5->m_oid = arg2;
-                int *slot = &chr->m_unk3E8;
+                int *slot = &chr->m_avoidTaskID;
                 if (taskIsAlive(&D_007A3D80, *slot) == 0) {
                     TskAvoidMove *obj = new TskAvoidMove(oid, arg5, 8, 0x1E, 0, 0);
                     taskAdd(&D_007A3D80, 1, -1, 1, 0, obj, 0, slot, 0x11);
@@ -246,7 +246,7 @@ extern "C" int gamMakeSave(GamMan *arg0, void *theBuf)
     ((GamSaveHeader *)p)->m_unk28 = 0x10;
 
     if (arg0->m_sysFlg2 & 0x20000000) {
-        D_007B2060->m_unk00 |= 0x8000;
+        D_007B2060->m_sysBits |= 0x8000;
     }
 
     p += 0x40;
@@ -259,7 +259,7 @@ extern "C" int gamMakeSave(GamMan *arg0, void *theBuf)
         ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC4 = v;
     }
     {
-        int v = arg0->m_unk21F80;
+        int v = arg0->m_stageNo;
         ((GamSysWork *)D_007A4440.m_varBufA)->m_unkC8 = v;
     }
 
@@ -414,7 +414,7 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
 
     arg0->m_chapter = -1;
     arg0->m_mapNo = -1;
-    arg0->m_unk21F80 = -1;
+    arg0->m_stageNo = -1;
 
     memcpy(arg0->m_pcSave, p, 0xB0);
     p += objLoad(arg0->m_pc, (const ObjStatSave *)p);
@@ -470,13 +470,13 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
     }
 
     if (hdr->m_unk28 >= 0x10) {
-        arg0->m_unk1F244 = 0x169;
+        arg0->m_removedMax = 0x169;
         p += 0x14;
     } else if (hdr->m_unk28 >= 0xF) {
-        arg0->m_unk1F244 = 0x14E;
+        arg0->m_removedMax = 0x14E;
         p += 0x14;
     } else {
-        arg0->m_unk1F244 = *p;
+        arg0->m_removedMax = *p;
         p += 0x10;
     }
 
@@ -499,13 +499,13 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
     }
 
     if (hdr->m_unk28 >= 0xD) {
-        memcpy(arg0->m_unk18BC0, p, 0x3C0);
+        memcpy(arg0->m_savedDoors, p, 0x3C0);
         p += 0x3C0;
     } else if (hdr->m_unk28 >= 0xC) {
-        memcpy(arg0->m_unk18BC0, p, 0x280);
+        memcpy(arg0->m_savedDoors, p, 0x280);
         p += 0x280;
     } else {
-        memcpy(arg0->m_unk18BC0, p, 0x600);
+        memcpy(arg0->m_savedDoors, p, 0x600);
         p += 0x600;
     }
 
@@ -560,7 +560,7 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
         p = base + vfMax * sizeof(GamSaveVFchr1);
     }
 
-    memcpy(arg0->m_unk18BC4, p, 0xC00);
+    memcpy(arg0->m_savedObjs, p, 0xC00);
     p += 0xC00;
 
     if (!(arg0->m_sysFlg2 & 0x400)) {
@@ -568,7 +568,7 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
     }
     p += 0x30;
 
-    memcpy(&arg0->m_unk22A5C, p, 0x24);
+    memcpy(&arg0->m_savedBgm, p, 0x24);
     p += 0x24;
 
     if (((MagGameFlags *)D_007A4440.m_varBufB)->m_words[8] & 0x1000) {
@@ -601,7 +601,7 @@ extern "C" int gamReadSave(GamMan *arg0, void *arg1)
     }
 
     int one = 1;
-    int unk7C = ((GamSysWork *)D_007A4440.m_varBufA)->m_unk7C;
+    int unk7C = ((GamSysWork *)D_007A4440.m_varBufA)->m_sceneStage;
     if ((((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] & 0x8000) && unk7C != one && unk7C != 5 && unk7C != 7) {
         arg0->m_sysFlg2 |= 0x10000000;
         ((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] &= ~0x8000;
@@ -677,7 +677,7 @@ extern "C" float gamGetGroundYAt(GamMan *arg0, float *arg1)
 {
     SctCell *sp[4];
     sctMapFindCells(D_006FBD80.getSctMap(), arg1, sp, 0, 40.0f, 0.0f);
-    int i = arg0->m_unk22AB0;
+    int i = arg0->m_sectorLayer;
     SctCell *p = sp[i];
     if (p == 0) {
         for (i = 0; i < 4; i++) {
@@ -862,13 +862,13 @@ extern "C" int func_001D8364()
 
 extern "C" int gamGetSectorFlags(GamMan *arg0, int arg1)
 {
-    SctCell *ptr = D_007811B4[arg0->m_unk22AB0].getCell(arg1);
+    SctCell *ptr = D_007811B4[arg0->m_sectorLayer].getCell(arg1);
     return ptr->m_flags;
 }
 
 extern "C" void gamSetSectorLayer(GamMan *arg0, int arg1)
 {
-    arg0->m_unk22AB0 = arg1;
+    arg0->m_sectorLayer = arg1;
 }
 
 extern "C" int gamLookUpItem(GamMan *arg0, int arg1, int arg2, int arg3)

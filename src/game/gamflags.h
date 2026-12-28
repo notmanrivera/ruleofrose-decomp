@@ -10,9 +10,9 @@ struct GamSysWork {
         struct {
             int m_unk00;                    // +0x00
             int m_mapNo;                    // +0x04: GamMan::m_mapNo
-            int m_unk08;                    // +0x08: GamMan::m_unk21F80, -1 in reset mode 2
+            int m_unk08;                    // +0x08: GamMan::m_stageNo, -1 in reset mode 2
             int m_prevMapNo;                // +0x0C: GamMan::m_prevMapNo
-            int m_unk10;                    // +0x10: GamMan::m_unk21F88
+            int m_unk10;                    // +0x10: GamMan::m_prevStageNo
             int m_mapX;                     // +0x14: the map object's x, as an int
             int m_unk18;                    // +0x18
             int m_mapZ;                     // +0x1C: and its z
@@ -20,17 +20,17 @@ struct GamSysWork {
             int m_unk24;                    // +0x24
             int m_mapYaw;                   // +0x28: a float's bits, the facing
             unsigned char m_unk2C[0x08];
-            int m_unk34;                    // +0x34: the move commands' turn mode
-            unsigned int m_unk38;           // +0x38: their seconds per frame, by 10000
-            int m_unk3C;                    // +0x3C: their kind; all three used only when m_unk38 is set
+            int m_turnMode;                    // +0x34: the move commands' turn mode
+            unsigned int m_moveStep;           // +0x38: their seconds per frame, by 10000
+            int m_moveKind;                    // +0x3C: their kind; all three used only when m_moveStep is set
             unsigned char m_unk40[0x04];
-            int m_unk44;                    // +0x44
+            int m_useItemUid;                    // +0x44
             unsigned char m_unk48[0x0C];
-            int m_unk54;                    // +0x54
-            int m_unk58;                    // +0x58
-            int m_unk5C;                    // +0x5C: the chapter a load starts
+            int m_menuEvt;                    // +0x54
+            int m_itemTabReq;                    // +0x58
+            int m_bootMode;                    // +0x5C: the chapter a load starts
             unsigned char m_unk60[0x1C];
-            int m_unk7C;                    // +0x7C: the stage number tsk_scene reads
+            int m_sceneStage;                    // +0x7C: the stage number tsk_scene reads
             unsigned char m_unk80[0x18];
             int m_chapter;                  // +0x98
             int m_unk9C;                    // +0x9C: EventTestTask's "Set Step"
@@ -52,19 +52,19 @@ struct GamSysWork {
             int m_unk150;                   // +0x150
             int m_unk154;                   // +0x154
             unsigned char m_unk158[0x0C];
-            int m_unk164;                   // +0x164
-            int m_unk168;                   // +0x168
-            int m_unk16C;                   // +0x16C
-            int m_unk170;                   // +0x170
+            int m_fadeInOpt;                   // +0x164
+            int m_fadeOutOpt;                   // +0x168
+            int m_fadeInLen;                   // +0x16C
+            int m_fadeOutLen;                   // +0x170
             unsigned int m_unk174;          // +0x174
             unsigned char m_unk178[0x10];
             unsigned int m_unk188;          // +0x188
             int m_unk18C;                   // +0x18C
-            int m_unk190;                   // +0x190: gamHasEhonCallback compares these two
-            int m_unk194;                   // +0x194
+            int m_ehonItem;                   // +0x190: gamHasEhonCallback compares these two
+            int m_ehonPage;                   // +0x194
             unsigned char m_unk198[0x434];  // +0x198..+0x5CB
-            int m_unk5CC;                   // +0x5CC: DwfOutAtkFar reads these two
-            int m_unk5D0;                   // +0x5D0
+            int m_dwfHold;                   // +0x5CC: DwfOutAtkFar reads these two
+            int m_dwfAbort;                   // +0x5D0
             unsigned char m_unk5D4[0x78];   // +0x5D4..+0x64B
             int m_unk64C;                   // +0x64C: NorOutAttack and NorMain set these two
             int m_unk650;                   // +0x650
@@ -85,7 +85,7 @@ extern GamSysWork *D_007B205C;
 struct MagGameFlags {
     union {
         struct {
-            int m_unk00;
+            int m_sysBits;
             int m_flags;
         };
         unsigned int m_words[0x200];

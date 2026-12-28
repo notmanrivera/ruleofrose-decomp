@@ -46,7 +46,7 @@ extern "C" void mnuBaseCtor(MnuBase *arg0)
     new (&arg0->m_fileReader) FileReader;
     arg0->m_type = 0;
     arg0->m_state = -1;
-    arg0->m_unk10 = -1;
+    arg0->m_drawState = -1;
     arg0->m_flags = 0;
     arg0->m_scene = 0;
     arg0->m_texInfo = 0;
@@ -107,8 +107,8 @@ extern "C" void mnuBaseAllocSlots(MnuBase *arg0, int arg1, int arg2, int arg3, i
             var_a1 += 1;
             arg0->m_resSlots[var_a0].m_type = 0;
             arg0->m_resSlots[var_a0].m_name[0] = 0;
-            arg0->m_resSlots[var_a0].m_unk00 = 0;
-            arg0->m_resSlots[var_a0].m_unk04 = 0;
+            arg0->m_resSlots[var_a0].m_buf = 0;
+            arg0->m_resSlots[var_a0].m_size = 0;
             arg0->m_resSlots[var_a0].m_slotIdx = -1;
             ++var_a0;
         } while (var_a1 < arg0->m_resNum);
@@ -123,10 +123,10 @@ extern "C" void mnuBaseAllocSlots(MnuBase *arg0, int arg1, int arg2, int arg3, i
         do {
             temp_v1 = var_a1_2 * sizeof(MnuTexSlot);
             var_a1_2 += 1;
-            reinterpret_cast<MnuTexSlot *>(temp_v1 + reinterpret_cast<int>(arg0->m_texSlots))->m_unk00 = 0;
+            reinterpret_cast<MnuTexSlot *>(temp_v1 + reinterpret_cast<int>(arg0->m_texSlots))->m_buf = 0;
             reinterpret_cast<MnuTexSlot *>(temp_v1 + reinterpret_cast<int>(arg0->m_texSlots))->m_unk04 = 0;
             reinterpret_cast<MnuTexSlot *>(temp_v1 + reinterpret_cast<int>(arg0->m_texSlots))->m_texId = -1;
-            reinterpret_cast<MnuTexSlot *>(temp_v1 + reinterpret_cast<int>(arg0->m_texSlots))->m_unk0C = -1;
+            reinterpret_cast<MnuTexSlot *>(temp_v1 + reinterpret_cast<int>(arg0->m_texSlots))->m_texSlot = -1;
         } while (var_a1_2 < arg0->m_texSlotNum);
     }
     if (arg0->m_modelNum == 0) {
@@ -176,7 +176,7 @@ extern "C" void term__7mnuBase(MnuBase *arg0)
     arg0->m_texInfo = 0;
     arg0->m_flags = 0;
     arg0->m_state = -1;
-    arg0->m_unk10 = -1;
+    arg0->m_drawState = -1;
 }
 
 extern "C" void mnuBaseSetCamera(MnuBase *arg0, float fparg0, float fparg1)
@@ -194,7 +194,7 @@ extern "C" void mnuBaseSetCamera(MnuBase *arg0, float fparg0, float fparg1)
     cam->setRot(zero, zero, zero);
     cam->m_fov = fparg1;
     scene = reinterpret_cast<MagScene *>(arg0->m_scene);
-    arg0->m_savedFov = scene->m_view.m_unk04;
+    arg0->m_savedFov = scene->m_view.m_farClip;
     sceneSetFarClip(scene, fparg0);
 }
 
@@ -231,7 +231,7 @@ extern "C" void mnuBaseBeginDraw(MnuBase *arg0, I3dRenderStage *arg1)
     transform->transform();
     *reinterpret_cast<Mat64 *>(arg0->m_camMat) = *reinterpret_cast<const Mat64 *>(transform->m_mat);
     projection = &reinterpret_cast<MagScene *>(arg0->m_scene)->m_view;
-    temp_f2 = projection->m_unk04 / projection->m_dist;
+    temp_f2 = projection->m_farClip / projection->m_dist;
     arg0->m_projW = (projection->m_maxX - projection->m_minX) * temp_f2;
     arg0->m_projH = (projection->m_maxY - projection->m_minY) * temp_f2;
 #ifdef ROR_ENHANCE
@@ -244,7 +244,7 @@ extern "C" void mnuBaseBeginDraw(MnuBase *arg0, I3dRenderStage *arg1)
     long long b = reinterpret_cast<const Mat64 *>(arg0->m_camMat)->q[7];
     mat.s.r3.p[0] = a;
     mat.s.r3.p[1] = b;
-    float y = projection->m_unk04;
+    float y = projection->m_farClip;
     mat.s.r3.f[2] += y;
     func_002377D0(arg0->m_camMat, mat.m, arg0->m_camMat);
     arg0->vfunc07((int)arg1);
@@ -261,7 +261,7 @@ extern "C" void mnuBaseEndDraw(MnuBase *arg0, I3dRenderStage *arg1)
 {
     func_002232F0(arg1, func_0021E688(arg0->m_pkt));
     arg0->m_pkt = 0;
-    arg0->m_unkAC = 0;
+    arg0->m_renderNode = 0;
 }
 
 extern "C" void mnuBase__vfunc_07(MnuBase *arg0, I3dRenderStage *arg1)
@@ -283,7 +283,7 @@ extern "C" void mnuBase__vfunc_07(MnuBase *arg0, I3dRenderStage *arg1)
             if (mnuBaseHasTexture(arg0, i) != 0) {
                 MnuTexSlot *p = (MnuTexSlot *)(i * sizeof(MnuTexSlot) + reinterpret_cast<int>(arg0->m_texSlots));
                 *dst++ = p->m_texId;
-                p->m_unk0C = count++;
+                p->m_texSlot = count++;
             }
             i++;
         } while (i < arg0->m_texSlotNum);
@@ -295,13 +295,13 @@ extern "C" void mnuBase__vfunc_07(MnuBase *arg0, I3dRenderStage *arg1)
     q.unk10 = 0;
     q.unk14 = 0;
     I3dRenderNode *v = func_00223558(arg1, (const Arg223558 *)&q);
-    arg0->m_unkAC = v;
+    arg0->m_renderNode = v;
     func_00223228(arg1, v);
 }
 
 extern "C" void mnuBaseSetTexture(MnuBase *arg0, int arg1)
 {
-    arg0->m_pkt = func_0021B4F8(arg0->m_pkt, func_0021B260(arg0->m_unkAC, arg0->m_texSlots[arg1].m_unk0C));
+    arg0->m_pkt = func_0021B4F8(arg0->m_pkt, func_0021B260(arg0->m_renderNode, arg0->m_texSlots[arg1].m_texSlot));
 }
 
 extern "C" void mnuBaseDrawQuad(MnuBase *arg0, float x, float y, const MnuQuad *arg1)
@@ -397,15 +397,15 @@ extern "C" void mnuBaseDrawModelMatrix(MnuBase *arg0, int arg1, float (*arg2)[4]
         i3dCallLocked(reinterpret_cast<void *>(arg1), temp_s3->m_data, 0, arg2, 0);
         return;
     }
-    temp_s2 = temp_s3->m_unk04;
+    temp_s2 = temp_s3->m_posture;
     temp_s0 = &arg0->m_animSlots[arg4];
-    temp_s1 = temp_s0->m_unk00;
+    temp_s1 = temp_s0->m_buf;
     func_0022E960(reinterpret_cast<void *>(temp_s1), reinterpret_cast<tag_I3mPosture_s *>(temp_s2), 0x111, (func_0022E958(reinterpret_cast<void *>(temp_s1)) * (float)arg5) / (float)temp_s0->m_len);
-    func_0022F7A0(reinterpret_cast<tag_I3mPosture_s *>(temp_s3->m_unk04),
-                   reinterpret_cast<void *>(temp_s3->m_unk08), reinterpret_cast<short *>(temp_s3->m_unk10));
-    func_0021A760(temp_s3->m_data, reinterpret_cast<const void *>(temp_s3->m_unk0C),
-                  reinterpret_cast<const void *>(temp_s3->m_unk08));
-    i3dCallLocked(reinterpret_cast<void *>(arg1), temp_s3->m_data, reinterpret_cast<void *>(temp_s3->m_unk0C), arg2, 0);
+    func_0022F7A0(reinterpret_cast<tag_I3mPosture_s *>(temp_s3->m_posture),
+                   reinterpret_cast<void *>(temp_s3->m_localMat), reinterpret_cast<short *>(temp_s3->m_nodeTbl));
+    func_0021A760(temp_s3->m_data, reinterpret_cast<const void *>(temp_s3->m_worldMat),
+                  reinterpret_cast<const void *>(temp_s3->m_localMat));
+    i3dCallLocked(reinterpret_cast<void *>(arg1), temp_s3->m_data, reinterpret_cast<void *>(temp_s3->m_worldMat), arg2, 0);
 }
 
 extern "C" void mnuBaseScreenToPlane(MnuBase *arg0, float *arg1, float *arg2)
@@ -514,32 +514,32 @@ extern "C" void mnuBaseStepLoading(MnuBase *arg0)
                 switch (slot->m_type & 0xFU) {
                 case 1: {
                     MnuModelSlot *model = &arg0->m_models[slot->m_slotIdx];
-                    model->m_data = (char *)slot->m_unk00;
+                    model->m_data = (char *)slot->m_buf;
                     func_0022B330((tag_I3rRoot_s *)model->m_data);
-                    model->m_size = slot->m_unk04;
+                    model->m_size = slot->m_size;
                     int n = func_0022B370((tag_I3rRoot_s *)model->m_data);
                     model->allocBuffers(n);
                     func_0021A5B0((tag_I3rRoot_s *)model->m_data, arg0->m_texInfo->m_tex_info, arg0->m_texInfo->m_num_tex);
-                    func_0021A700((tag_I3rRoot_s *)model->m_data, (void *)model->m_unk08);
+                    func_0021A700((tag_I3rRoot_s *)model->m_data, (void *)model->m_localMat);
                     break;
                 }
                 case 2: {
                     MnuAnimSlot *anim = &arg0->m_animSlots[slot->m_slotIdx];
-                    anim->m_unk00 = slot->m_unk00;
-                    func_0022B518((void *)anim->m_unk00);
-                    anim->m_len = (int)(func_0022E958((void *)anim->m_unk00) * 30.0f);
+                    anim->m_buf = slot->m_buf;
+                    func_0022B518((void *)anim->m_buf);
+                    anim->m_len = (int)(func_0022E958((void *)anim->m_buf) * 30.0f);
                     break;
                 }
                 case 4: {
                     MnuTexSlot *tex = &arg0->m_texSlots[slot->m_slotIdx];
-                    tex->m_texId = arg0->m_texInfo->loadTM2(slot->m_name, (void *)slot->m_unk00, 0, -1);
-                    tex->m_unk00 = slot->m_unk00;
-                    tex->m_unk04 = slot->m_unk04;
+                    tex->m_texId = arg0->m_texInfo->loadTM2(slot->m_name, (void *)slot->m_buf, 0, -1);
+                    tex->m_buf = slot->m_buf;
+                    tex->m_unk04 = slot->m_size;
                     break;
                 }
                 }
             }
-            slot->m_unk00 = 0;
+            slot->m_buf = 0;
             mnuBaseClearRequest(arg0, 0);
             memmove(arg0->m_resSlots, arg0->m_resSlots + 1, (arg0->m_resUsed - 1) * sizeof(MnuResSlot));
             arg0->m_resUsed--;
@@ -552,12 +552,12 @@ extern "C" void mnuBaseStepLoading(MnuBase *arg0)
         slot = arg0->m_resSlots;
         pfh.setTop(arg0->m_readBuf);
         int idx = pfh.getIndex(slot->m_name);
-        slot->m_unk04 = pfh.getFileSize(idx);
-        slot->m_unk00 = (int)mnuHeapAlloc(slot->m_unk04);
+        slot->m_size = pfh.getFileSize(idx);
+        slot->m_buf = (int)mnuHeapAlloc(slot->m_size);
         arg0->m_fileReq.m_unk14 = 0;
         arg0->m_fileReq.m_offset = pfh.getFileOffset(idx);
-        arg0->m_fileReq.m_size = slot->m_unk04;
-        arg0->m_fileReq.m_buf = (void *)slot->m_unk00;
+        arg0->m_fileReq.m_size = slot->m_size;
+        arg0->m_fileReq.m_buf = (void *)slot->m_buf;
         if (slot->m_type & 0x10) {
             arg0->m_fileReader.beginRead(&arg0->m_fileReq, 0);
             arg0->m_flags |= 4;
@@ -621,12 +621,12 @@ extern "C" void mnuBaseClearRequest(MnuBase *arg0, int arg1)
     int temp_v0;
 
     temp_s0 = &arg0->m_resSlots[arg1];
-    temp_v0 = temp_s0->m_unk00;
+    temp_v0 = temp_s0->m_buf;
     if (temp_v0 != 0) {
         mnuHeapFree((char *)temp_v0);
-        temp_s0->m_unk00 = 0;
+        temp_s0->m_buf = 0;
     }
-    temp_s0->m_unk04 = 0;
+    temp_s0->m_size = 0;
     temp_s0->m_name[0] = 0;
     temp_s0->m_type = 0;
     temp_s0->m_slotIdx = -1;
@@ -673,7 +673,7 @@ extern "C" void mnuBaseFreeModel(MnuBase *arg0, int arg1)
     temp_v0 = temp_s0->m_data;
     if (temp_v0 != 0) {
         mnuBaseFree((int)arg0, (int)temp_v0);
-        mnuHeapFree((char *)temp_s0->m_unk04);
+        mnuHeapFree((char *)temp_s0->m_posture);
         memset((void *)temp_s0, 0, 0x20);
     }
 }
@@ -693,14 +693,14 @@ extern "C" void mnuBaseBindAnim(MnuBase *arg0, int arg1, int arg2)
     temp_a2 = arg2 << 4;
     temp_s3 = (MnuAnimSlot *)((char *)arg0->m_animSlots + temp_a2);
     temp_s1 = (MnuModelSlot *)((char *)arg0->m_models + temp_a1);
-    temp_v0 = func_0022B6F8((void *)temp_s3->m_unk00);
-    *(short *)temp_s1->m_unk10 = temp_v0;
+    temp_v0 = func_0022B6F8((void *)temp_s3->m_buf);
+    *(short *)temp_s1->m_nodeTbl = temp_v0;
     if (temp_v0 > 0) {
         do {
             short *out;
             temp_a0 = func_0022B3D8(temp_s1->m_data,
-                                      func_0022B730((void *)temp_s3->m_unk00, var_s2));
-            out = (short *)(var_s2 * 2 + temp_s1->m_unk10 + 2);
+                                      func_0022B730((void *)temp_s3->m_buf, var_s2));
+            out = (short *)(var_s2 * 2 + temp_s1->m_nodeTbl + 2);
             var_s2++;
             if (temp_a0 >= 0) {
                 out[0] = temp_a0;
@@ -766,7 +766,7 @@ extern "C" int mnuBaseCopyModel(MnuBase *arg0, int arg1, int arg2)
     dst->allocBuffers(n);
 
     func_0021A5B0((tag_I3rRoot_s *)dst->m_data, arg0->m_texInfo->m_tex_info, arg0->m_texInfo->m_num_tex);
-    func_0021A700((tag_I3rRoot_s *)dst->m_data, (void *)dst->m_unk08);
+    func_0021A700((tag_I3rRoot_s *)dst->m_data, (void *)dst->m_localMat);
     func_0022B330((tag_I3rRoot_s *)src->m_data);
     return 1;
 }
@@ -777,7 +777,7 @@ extern "C" void mnuBaseFreeAnim(MnuBase *arg0, int arg1)
     int temp_v0;
 
     temp_s0 = (MnuAnimSlot *)((arg1 * 0x10) + (int)arg0->m_animSlots);
-    temp_v0 = temp_s0->m_unk00;
+    temp_v0 = temp_s0->m_buf;
     if (temp_v0 != 0) {
         mnuBaseFree((int)arg0, temp_v0);
         memset((void *)temp_s0, 0, 0x10);
@@ -797,7 +797,7 @@ extern "C" int mnuBaseFindFreeAnim(MnuBase *arg0, int arg1, int arg2)
         limit = cap;
     }
     for (; arg1 < limit; arg1++) {
-        if (arg0->m_animSlots[arg1].m_unk00 != 0) {
+        if (arg0->m_animSlots[arg1].m_buf != 0) {
             continue;
         }
         i = 0;
@@ -824,8 +824,8 @@ extern "C" void mnuBaseFreeTexture(MnuBase *arg0, int arg1)
     if (mnuBaseHasTexture(arg0, arg1) != 0) {
         temp_s0 = &arg0->m_texSlots[arg1];
         arg0->m_texInfo->releaseTex(temp_s0->m_texId);
-        mnuBaseFree((int)arg0, temp_s0->m_unk00);
-        temp_s0->m_unk00 = 0;
+        mnuBaseFree((int)arg0, temp_s0->m_buf);
+        temp_s0->m_buf = 0;
         temp_s0->m_unk04 = 0;
         temp_s0->m_texId = -1;
     }
@@ -838,7 +838,7 @@ extern "C" int mnuBaseHasTexture(MnuBase *arg0, int arg1)
 
     temp_v1 = &arg0->m_texSlots[arg1];
     var_a0 = 0;
-    if (temp_v1->m_unk00 != 0) {
+    if (temp_v1->m_buf != 0) {
         var_a0 = ~temp_v1->m_texId != 0;
     }
     return var_a0;

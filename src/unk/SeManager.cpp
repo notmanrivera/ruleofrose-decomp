@@ -79,7 +79,7 @@ extern "C" void displayShowMessage(DisplayMessage *self, int idx, int timer)
             rect.m_y = 0x140;
             rect.m_w = 0xFFFF;
             rect.m_h = 0x1C0;
-            rect.m_unk10 = 0x50;
+            rect.m_texH = 0x50;
             rect.m_unk14 = 0;
             rect.m_unk18 = 0;
             rect.m_unk1C = 0;

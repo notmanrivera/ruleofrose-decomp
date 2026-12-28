@@ -75,7 +75,7 @@ public:
     unsigned int m_flg;                 // +0xA8
     int m_turnMtnPos;                   // +0xAC: the turn motion for a turn of 0 or more (property 0x1101)
     int m_turnMtnNeg;                   // +0xB0: the turn motion for a negative turn (property 0x1102)
-    float m_unkB4;                      // +0xB4: how near straight behind a target must be to play a turn motion (property 0x1105, ACHRstat::m_unk420)
+    float m_unkB4;                      // +0xB4: how near straight behind a target must be to play a turn motion (property 0x1105, ACHRstat::m_backTurnAngle)
     unsigned char m_padB8[0x8];
 
     TskMoveTypeGen() {}

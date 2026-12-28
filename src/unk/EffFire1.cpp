@@ -231,9 +231,9 @@ extern "C" int liveExec__12EffDust2Prim(EffDust2Prim *arg0)
 
 extern "C" void EffDust2Prim__vfunc_08(EffDust2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x48), arg1->m_unk08);
+    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x48), arg1->m_curStage);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
-    I3dRenderStage *stage = arg1->m_unk08;
+    I3dRenderStage *stage = arg1->m_curStage;
     EffVec4A8 v = { 0.0f, 0.0f, 1.0f, 1.0f };
     packet = func_0021E488(func_0021E5A0(packet, stage, 1), &v.x);
     EffMat4 mat;
@@ -322,8 +322,8 @@ extern "C" unsigned long long *EffFire1__vfunc_08(EffFire1 *arg0, EffRenderParam
     if ((arg0->m_flags & 0xC) == 4) {
         return arg3;
     }
-    arg3 = func_0021B5A0(arg3, arg1->m_unk08);
-    arg3 = func_0021E5A0(arg3, arg1->m_unk08, 1);
+    arg3 = func_0021B5A0(arg3, arg1->m_curStage);
+    arg3 = func_0021E5A0(arg3, arg1->m_curStage, 1);
     struct { float u0, v0, u1, v1; } uv;
     EffVec4A8 color = { 1.0f, 1.0f, 1.0f, 1.0f };
     if (arg0->m_flags & 8) {
@@ -469,9 +469,9 @@ extern "C" int liveExec__8EffFire2(EffFire2 *arg0)
 
 extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFire2 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    unsigned long long *s0 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
+    unsigned long long *s0 = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_curStage);
     s0 = func_0021B4F8(s0, func_0021B260(arg2, 0));
-    unsigned long long *s1 = func_0021E5A0(s0, arg1->m_unk08, 1);
+    unsigned long long *s1 = func_0021E5A0(s0, arg1->m_curStage, 1);
     unsigned int idx = (arg0->m_tick >> 2) & 3;
     unsigned int row = idx / 2;
     unsigned int col = idx - row * 2;
@@ -539,7 +539,7 @@ extern "C" int liveExec__7EffFog1(EffFog1 *arg0)
 
 extern "C" void EffFog1__vfunc_08(EffFog1 *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
+    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_curStage);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
     DogEntityEx *cam = &D_00298E08->m_camera;
     cam->transform();
@@ -680,8 +680,8 @@ extern "C" int EffFog2Prim__vfunc_05(EffFog2Prim *arg0)
     if (++arg0->m_tick >= arg0->m_life) {
         return 0;
     }
-    arg0->m_unk08 = arg0->m_unk0C;
-    switch (arg0->m_unk0C) {
+    arg0->m_step = arg0->m_nextStep;
+    switch (arg0->m_nextStep) {
     case 0: {
         EffVec4A8 from = { arg0->m_from.x, arg0->m_from.y, arg0->m_from.z, 1.0f };
         EffVec4A8 to = { arg0->m_to.x, arg0->m_to.y, arg0->m_to.z, 1.0f };
@@ -698,7 +698,7 @@ extern "C" int EffFog2Prim__vfunc_05(EffFog2Prim *arg0)
             func_00237360(&d.x, &d.x, arg0->m_speed);
             *(long64 *)&arg0->m_from.x = *(long64 *)&d.x;
             *(int *)&arg0->m_from.z = *(int *)&d.z;
-            arg0->m_unk0C = 10;
+            arg0->m_nextStep = 10;
         }
         break;
     }
@@ -712,7 +712,7 @@ extern "C" int EffFog2Prim__vfunc_05(EffFog2Prim *arg0)
 
 extern "C" void EffFog2Prim__vfunc_08(EffFog2Prim *arg0, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_unk08);
+    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_curStage);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
     DogEntityEx *cam = &D_00298E08->m_camera;
     cam->transform();

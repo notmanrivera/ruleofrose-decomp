@@ -22,7 +22,7 @@ static bool change(int *worn, int *ours, float asked, int first, int plain)
 void ror_enhance_dress(GamMan *self)
 {
     if (D_007A4440.m_varBufA == 0 || self->m_pc == 0) return;
-    const int chapter = ((const GamSysWork *)D_007A4440.m_varBufA)->m_unk7C;
+    const int chapter = ((const GamSysWork *)D_007A4440.m_varBufA)->m_sceneStage;
     if (chapter == 1 || chapter == 5 || chapter == 7) return;
     const bool hers = change(&self->m_pcCostume, &s_hers, g_enhance.dress, HERS_FIRST, HERS);
     const bool his = change(&self->m_pcCostume2, &s_his, g_enhance.coat, HIS_FIRST, HIS);

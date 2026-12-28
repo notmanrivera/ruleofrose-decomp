@@ -46,17 +46,17 @@ extern "C" void mnuRpkClear(MnuRpk *arg0)
         var_s2 -= 1;
         var_a0 = var_s1;
     } while (var_s2 != -1);
-    arg0->m_unk4C4 = 0x80;
+    arg0->m_fadeLuma = 0x80;
     arg0->m_unk00 = 0;
     arg0->m_sprTbl = 0;
     arg0->m_tbl = 0;
     arg0->m_active = 0;
     arg0->m_font = 0;
-    arg0->m_unk4C8 = 0;
+    arg0->m_noiseState = 0;
     arg0->m_unk4CC = 0;
     arg0->m_packetByCtx[0] = 0;
     arg0->m_packetByCtx[1] = 0;
-    arg0->m_unk8E8 = 0;
+    arg0->m_useOwnFont = 0;
 }
 
 MnuRpk::~MnuRpk()

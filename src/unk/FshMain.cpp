@@ -708,7 +708,7 @@ void FshOutAtk::enter()
 
     self->m_unk38 = utlRandRange(0x32, 0x50);
     self->m_unk3C = 0;
-    val = ((ACHRstat *)self->m_objStat)->m_unk13C;
+    val = ((ACHRstat *)self->m_objStat)->m_lastMtn;
     if (val == 0x20 || val == 0x23 || val == 0x1C || val == 0x20 || val == 0x1E || val == 0x2A || val == 0x2B) {
         self->m_unk42 = 1;
         self->m_unk40 = 1;

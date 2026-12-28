@@ -349,8 +349,8 @@ extern "C" void gamInit(GamMan *self)
     DOOR_OBJ_HEAD *door = static_cast<DOOR_OBJ_HEAD *>(memory->alloc(0x5020, file, 0x156, 0, 1));
     self->m_doorObjHead = door;
     self->m_doorObj = reinterpret_cast<DOOR_OBJ *>(door + 1);
-    self->m_unk18BC0 = static_cast<GamElem18BC0 *>(memory->alloc(0x600, file, 0x159, 0, 1));
-    self->m_unk18BC4 = static_cast<GamPair *>(memory->alloc(0xC00, file, 0x15B, 0, 1));
+    self->m_savedDoors = static_cast<GamElem18BC0 *>(memory->alloc(0x600, file, 0x159, 0, 1));
+    self->m_savedObjs = static_cast<GamPair *>(memory->alloc(0xC00, file, 0x15B, 0, 1));
     self->m_removed = static_cast<int *>(memory->alloc(0x5A4, file, 0x15E, 0, 1));
     self->m_evtPack = reinterpret_cast<int>(memory->alloc(0xA0000, file, 0x15F, 0, 1));
     self->m_entryPoints = reinterpret_cast<int>(memory->alloc(0x4000, file, 0x161, 0, 1));
@@ -363,7 +363,7 @@ extern "C" void gamInit(GamMan *self)
     register int five PS2_REG("$20") = 5;
     register int minusOne PS2_REG("$18") = -1;
     self->m_optSndOutput = 0;
-    self->m_unk21F90 = one;
+    self->m_optVib = one;
     self->m_unk21F94 = one;
     self->m_optNoise = four;
     self->m_optMasterVol = five;
@@ -380,7 +380,7 @@ extern "C" void gamInit(GamMan *self)
     trgInit(reinterpret_cast<GamTrgMan *>(self->m_trg));
     gamSndInit(self->getGamSnd());
 
-    self->m_unk22A84 = minusOne;
+    self->m_itemMenuReq = minusOne;
     memset(self->m_emyBlocks, 0, sizeof(self->m_emyBlocks));
     self->m_emyParam = 0;
     DOOR_OBJ_HEAD *doorHead = self->m_doorObjHead;
@@ -485,11 +485,11 @@ extern "C" void gamResetWorld(GamMan *self)
     self->m_msgRect.m_unk14 = 0;
     self->m_msgRect.m_y = margin;
     self->m_msgRect.m_w = 0xFFFF;
-    self->m_msgRect.m_unk10 = extent;
+    self->m_msgRect.m_texH = extent;
 
     int i;
     for (i = 0; i < 4; ++i) {
-        self->m_camStack[i].m_unk00 = -1;
+        self->m_camStack[i].m_mode = -1;
     }
     for (i = 0; i < 3; ++i) {
         self->m_savedFog[i].m_color[0] = -1.0f;
@@ -508,9 +508,9 @@ extern "C" void gamResetWorld(GamMan *self)
     noise.m_level = 0x80;
     noise.m_saved = -1;
     gamSndClearChannels(self->getGamSnd(), 0);
-    self->m_unk21FBC[0] = 35.0f;
-    self->m_unk21FBC[1] = 40.0f;
-    self->m_unk21FBC[2] = 55.0f;
+    self->m_hitRange[0] = 35.0f;
+    self->m_hitRange[1] = 40.0f;
+    self->m_hitRange[2] = 55.0f;
     self->m_unk2236C[0][0] = 0;
     self->m_unk2236C[1][0] = 0;
     self->m_unk2236C[2][0] = 0;
@@ -520,7 +520,7 @@ extern "C" void gamResetWorld(GamMan *self)
     self->m_emyOid1 = 0;
     self->m_emyOid2 = 0;
     self->m_unk21F54 = 0;
-    self->m_unk1F244 = 0;
+    self->m_removedMax = 0;
     memset(self->m_placedOids, 0, 0x180);
 
     self->m_unk225E4 = 0;
@@ -529,7 +529,7 @@ extern "C" void gamResetWorld(GamMan *self)
     gamSetSysFlg40000(self);
     gamClearItems(self);
     self->m_itemStock.clearUsed();
-    self->m_unk22AB0 = 0;
+    self->m_sectorLayer = 0;
     func_001D84A8(self);
 }
 
@@ -1154,12 +1154,12 @@ extern "C" void gamRestoreChars(GamMan *arg0)
         if (arg0->m_dog != 0) {
             objLoad(arg0->m_dog, (const ObjStatSave *)arg0->m_dogSave);
         }
-        GamElem18BC0 *p = arg0->m_unk18BC0;
-        while (p->m_unk00 != 0) {
-            unsigned int tmp = p->m_unk02;
-            gamQueryDoor(arg0, p->m_unk00, 0x11, &tmp, 0);
-            tmp = p->m_unk04;
-            gamQueryDoor(arg0, p->m_unk00, 4, &tmp, 0);
+        GamElem18BC0 *p = arg0->m_savedDoors;
+        while (p->m_oid != 0) {
+            unsigned int tmp = p->m_doorBits;
+            gamQueryDoor(arg0, p->m_oid, 0x11, &tmp, 0);
+            tmp = p->m_state;
+            gamQueryDoor(arg0, p->m_oid, 4, &tmp, 0);
             p++;
         }
         if (!arg0->chkSysFlg2(0x400)) {
@@ -1168,7 +1168,7 @@ extern "C" void gamRestoreChars(GamMan *arg0)
             gamApplySetting(arg0, 2, arg0->m_optAdpcmVol);
             gamApplySetting(arg0, 3, arg0->m_optSeVol);
             gamApplySetting(arg0, 6, arg0->m_optSndOutput);
-            gamApplySetting(arg0, 7, arg0->m_unk21F90);
+            gamApplySetting(arg0, 7, arg0->m_optVib);
             arg0->m_sysFlg2 &= ~0x400;
         }
         if (arg0->m_findTargetItem != 0xA00) {
@@ -1198,7 +1198,7 @@ extern "C" void gamRestoreObjects(GamMan *arg0)
         gamPlacePlayer(arg0);
         gamSndSetKept(arg0->getGamSnd(), arg0->getBgm());
         gamSndPlayKept(arg0->getGamSnd(), 1, 0, 0);
-        GamPair *p = arg0->m_unk18BC4;
+        GamPair *p = arg0->m_savedObjs;
         unsigned int key = p->m_key;
         while (key != 0 && i < 0x180) {
             if (p->m_val & 4) {
@@ -1273,7 +1273,7 @@ extern "C" void gamShowMapName(GamMan *arg0)
         param.m_y = 0xE0;
         param.m_w = 0xFFFF;
         param.m_h = 0x100;
-        param.m_unk10 = 0x20;
+        param.m_texH = 0x20;
         param.m_unk14 = 0;
         param.m_unk18 = 0;
         gamSetMessageRect(arg0, &param);
@@ -1699,7 +1699,7 @@ extern "C" void gamPauseTasks(GamMan *self, int mode) throw()
 extern "C" void gamEndItemUse(GamMan *arg0, int arg1)
 {
     if (arg1 != 0) {
-        D_007B205C->m_unk54 = 0;
+        D_007B205C->m_menuEvt = 0;
     }
     D_007B205C->m_evtKind = -1;
     gamControlOff((GamMan *)&D_007812C0, 0x2000);
@@ -1772,22 +1772,22 @@ extern "C" void gamPushCamera(GamMan *self)
     if ((unsigned int)args[0] >= 6) {
         return;
     }
-    self->m_camStack[self->m_camDepth].m_unk00 = args[0];
-    self->m_camStack[self->m_camDepth].m_unk04 = args[1];
-    self->m_camStack[self->m_camDepth].m_unk08 = self->m_camPath;
+    self->m_camStack[self->m_camDepth].m_mode = args[0];
+    self->m_camStack[self->m_camDepth].m_arg = args[1];
+    self->m_camStack[self->m_camDepth].m_path = self->m_camPath;
     if (args[0] == 3 || args[0] == 4 || args[0] == 5) {
-        self->m_camStack[self->m_camDepth].m_unk28 = camFov(D_006E9840.m_scene);
+        self->m_camStack[self->m_camDepth].m_pathPos = camFov(D_006E9840.m_scene);
     }
     DogCamera *cam = D_006E9840.m_scene.getCamera();
-    float *pos = self->m_camStack[self->m_camDepth].m_unk0C;
+    float *pos = self->m_camStack[self->m_camDepth].m_pos;
     pos[0] = cam->m_pos.m_x;
     pos[1] = cam->m_pos.m_y;
     pos[2] = cam->m_pos.m_z;
-    float *rot = self->m_camStack[self->m_camDepth].m_unk18;
+    float *rot = self->m_camStack[self->m_camDepth].m_rot;
     rot[0] = cam->m_rot.m_x;
     rot[1] = cam->m_rot.m_y;
     rot[2] = cam->m_rot.m_z;
-    self->m_camStack[self->m_camDepth].m_unk24 = cam->m_fov;
+    self->m_camStack[self->m_camDepth].m_fov = cam->m_fov;
     self->m_camDepth++;
 }
 
@@ -1796,7 +1796,7 @@ extern "C" void gamPopCamera(GamMan *self)
     if (self->m_camDepth == 0) {
         return;
     }
-    int kind = self->m_camStack[--self->m_camDepth].m_unk00;
+    int kind = self->m_camStack[--self->m_camDepth].m_mode;
     switch (kind) {
     case 3:
     case 4:
@@ -1805,15 +1805,15 @@ extern "C" void gamPopCamera(GamMan *self)
         int args[3];
         args[0] = -1;
         args[1] = -1;
-        args[2] = self->m_camStack[self->m_camDepth].m_unk04;
-        setCameraMode__9MagSystemiiPi(&D_006E9840, self->m_camStack[self->m_camDepth].m_unk00, self->m_camStack[self->m_camDepth].m_unk08, args);
-        sceneSetCameraPathPos(D_006E9840.getScene(), self->m_camStack[self->m_camDepth].m_unk28);
+        args[2] = self->m_camStack[self->m_camDepth].m_arg;
+        setCameraMode__9MagSystemiiPi(&D_006E9840, self->m_camStack[self->m_camDepth].m_mode, self->m_camStack[self->m_camDepth].m_path, args);
+        sceneSetCameraPathPos(D_006E9840.getScene(), self->m_camStack[self->m_camDepth].m_pathPos);
         break;
     }
     case 0:
     case 1:
     case 2:
-        setCameraMode__9MagSystemiiPi(&D_006E9840, kind, self->m_camStack[self->m_camDepth].m_unk04, 0);
+        setCameraMode__9MagSystemiiPi(&D_006E9840, kind, self->m_camStack[self->m_camDepth].m_arg, 0);
         break;
     default:
         setCameraMode__9MagSystemiiPi(&D_006E9840, 1, 0, 0);
@@ -1821,18 +1821,18 @@ extern "C" void gamPopCamera(GamMan *self)
     }
 
     DogCamera *cam = D_006FBD80.getCamera();
-    float *pos = self->m_camStack[self->m_camDepth].m_unk0C;
+    float *pos = self->m_camStack[self->m_camDepth].m_pos;
     cam->m_pos.m_x = pos[0];
     cam->m_pos.m_y = pos[1];
     cam->m_pos.m_z = pos[2];
     cam->m_dirty = 1;
-    float *rot = self->m_camStack[self->m_camDepth].m_unk18;
+    float *rot = self->m_camStack[self->m_camDepth].m_rot;
     cam->m_rot.m_x = rot[0];
     cam->m_rot.m_y = rot[1];
     cam->m_rot.m_z = rot[2];
     cam->normalizeRot();
     cam->m_dirty = 1;
-    cam->m_fov = self->m_camStack[self->m_camDepth].m_unk24;
+    cam->m_fov = self->m_camStack[self->m_camDepth].m_fov;
 }
 
 extern "C" void gamPushFog(GamMan *arg0)
@@ -2041,7 +2041,7 @@ extern "C" void gamQuery(GamMan *arg0, int arg1, void *arg2)
         *(int *)arg2 = arg0->m_mapNo;
         break;
     case 6:
-        *(int *)arg2 = arg0->m_unk21F80;
+        *(int *)arg2 = arg0->m_stageNo;
         break;
     case 7:
         *(int *)arg2 = arg0->m_unk21F68;
@@ -2077,7 +2077,7 @@ extern "C" void gamQuery(GamMan *arg0, int arg1, void *arg2)
         *(int *)arg2 = arg0->m_optSndOutput;
         break;
     case 18:
-        *(int *)arg2 = arg0->m_unk21F90;
+        *(int *)arg2 = arg0->m_optVib;
         break;
     case 19:
         *(int *)arg2 = arg0->m_unk21F94;
@@ -2089,10 +2089,10 @@ extern "C" void gamQuery(GamMan *arg0, int arg1, void *arg2)
         *(int **)arg2 = &arg0->m_optSndOutput;
         break;
     case 22:
-        *(float *)arg2 = arg0->m_unk21FBC[0];
+        *(float *)arg2 = arg0->m_hitRange[0];
         break;
     case 23:
-        *(float *)arg2 = arg0->m_unk21FBC[1];
+        *(float *)arg2 = arg0->m_hitRange[1];
         break;
     case 25:
         *(int *)arg2 = arg0->m_findTargetItem;
@@ -2101,7 +2101,7 @@ extern "C" void gamQuery(GamMan *arg0, int arg1, void *arg2)
         *(int *)arg2 = arg0->m_pcEquipItem;
         break;
     case 28:
-        *(int *)arg2 = arg0->m_unk04;
+        *(int *)arg2 = arg0->m_startMode;
         break;
     }
 }
@@ -2113,7 +2113,7 @@ extern "C" void gamSet(GamMan *arg0, int arg1, void *arg2)
         arg0->m_optSndOutput = *(int *)arg2;
         break;
     case 18:
-        arg0->m_unk21F90 = *(int *)arg2;
+        arg0->m_optVib = *(int *)arg2;
         break;
     case 19:
         arg0->m_unk21F94 = *(int *)arg2;
@@ -2122,19 +2122,19 @@ extern "C" void gamSet(GamMan *arg0, int arg1, void *arg2)
         arg0->m_optNoise = *(int *)arg2;
         break;
     case 22:
-        arg0->m_unk21FBC[0] = *(float *)arg2;
+        arg0->m_hitRange[0] = *(float *)arg2;
         break;
     case 23:
-        arg0->m_unk21FBC[1] = *(float *)arg2;
+        arg0->m_hitRange[1] = *(float *)arg2;
         break;
     case 24:
-        arg0->m_unk21FBC[2] = *(float *)arg2;
+        arg0->m_hitRange[2] = *(float *)arg2;
         break;
     case 27:
         arg0->m_unk21F54 = *(int *)arg2;
         break;
     case 28:
-        arg0->m_unk04 = *(int *)arg2;
+        arg0->m_startMode = *(int *)arg2;
         break;
     }
 }
@@ -3497,7 +3497,7 @@ extern "C" int gamApplySetting(GamMan *self, unsigned int mode, int value)
         break;
     case 7:
         int enabled = value != 0;
-        self->m_unk21F90 = enabled;
+        self->m_optVib = enabled;
         D_006E9848 = enabled;
         break;
     }
@@ -4605,7 +4605,7 @@ extern "C" void gamRequestJump(GamMan *arg0, int arg1, int arg2, int arg3, int a
         if (arg4 != arg0->m_chapter) {
             sysWork()->m_newChapter = arg4;
             sysWork()->m_oldChapter = arg0->m_chapter;
-            arg0->m_unk2221C = 5;
+            arg0->m_jumpKind = 5;
             arg0->m_chapter = arg4;
             goto block_9;
         }
@@ -4613,23 +4613,23 @@ extern "C" void gamRequestJump(GamMan *arg0, int arg1, int arg2, int arg3, int a
         if (arg1 == arg0->m_curStat && arg1 == 2 && arg0->m_mapNo == arg2) {
             gamControlOn(arg0, 0x100000);
         } else {
-            arg0->m_unk2221C = 3;
+            arg0->m_jumpKind = 3;
         block_9:
             arg0->m_prevStat = arg0->m_curStat;
             (*(int *)&arg0->m_sysFlg2) |= 2;
             arg0->m_prevMapNo = arg0->m_mapNo;
-            arg0->m_unk21F88 = arg0->m_unk21F80;
+            arg0->m_prevStageNo = arg0->m_stageNo;
             arg0->m_curStat = arg1;
             switch (arg1) {
             case 2:
                 arg0->m_mapNo = arg2;
                 break;
             case 3:
-                arg0->m_unk21F80 = arg3;
+                arg0->m_stageNo = arg3;
                 break;
             default:
                 arg0->m_mapNo = -1;
-                arg0->m_unk21F80 = -1;
+                arg0->m_stageNo = -1;
                 break;
             }
             taskPauseAll(&D_007A3D80, 1);
@@ -4663,8 +4663,8 @@ extern "C" void gamStepJump(GamMan *self)
             self->m_camPathSet = -1;
             gamSetCameraMode(self, 1, 0, 0);
             gamControlOff((GamMan *)self, 0x100000);
-            if (self->m_unk2221C != 3) {
-                if (self->m_unk2221C == 5) {
+            if (self->m_jumpKind != 3) {
+                if (self->m_jumpKind == 5) {
                     gamDropWorld(self);
                     gamDropMap(self, 0);
                     scrClearWorldVars(&D_007A4440);
@@ -4771,14 +4771,14 @@ extern "C" void gamDoJump(GamMan *self)
         gamLoadChapter(self, self->m_chapter);
     }
     sysWork()->m_prevMapNo = self->m_prevMapNo;
-    int unk10 = self->m_unk21F88;
+    int unk10 = self->m_prevStageNo;
     sysWork()->m_unk10 = unk10;
     int mapNo = self->m_mapNo;
     sysWork()->m_mapNo = mapNo;
-    if (self->m_unk2221C == 2) {
+    if (self->m_jumpKind == 2) {
         sysWork()->m_unk08 = -1;
     } else {
-        sysWork()->m_unk08 = self->m_unk21F80;
+        sysWork()->m_unk08 = self->m_stageNo;
     }
     gamControlOn(self, 2);
     taskPauseAll(&D_007A3D80, 0);
@@ -5968,7 +5968,7 @@ static inline void getColPrm_D0EFC(ObjStat *o, void *theOut) { *(tagColParam *)t
 extern "C" void seqEventCtor(TskSeqEvent *, int, int, const TskSeqEvent::Params *);
 extern "C" void gamStartCollisionGrow(GamMan *arg0, ACHRstat *arg1, float fparg0, int arg2) {
     GamStatOut sp10;
-    int *s2 = &arg1->m_unk3E4;
+    int *s2 = &arg1->m_colGrowTaskID;
     gamCheckHitAt(arg0, arg1->m_oid, &sp10, 1);
     if (!arg1->checkFlg(0x08000000)) {
         tagColParam::Quad sp30;
@@ -6098,7 +6098,7 @@ extern "C" int gamClearObjFlag(GamMan *self, unsigned int oid, int flags)
         if (flags & 0x40) {
             gamRemoveSolid(self, oid);
             actor->setFlg(0x10000080);
-            taskKill(&D_007A3D80, actor->m_unk3E8);
+            taskKill(&D_007A3D80, actor->m_avoidTaskID);
         }
         if (flags & 0x10000000) {
             objUpdateSector((ObjStat *)actor);

@@ -59,7 +59,7 @@ static bool load(int which)
     gamReadSave(&D_007812C0, s_buf);
     // one saved in a fight she was losing is no use: half her health at least
     ACHRstat *pc = D_007812C0.m_pc;
-    const int half = ((GamUnqA0 *)pc->m_unk424)->m_stat.m_maxLp / 2;
+    const int half = ((GamUnqA0 *)pc->m_unqRecord)->m_stat.m_maxLp / 2;
     if (which != ROR_SAVE_QUICK && pc->m_lp < half) {
         pc->m_lp = half;
         objSave(pc, (ObjStatSave *)D_007812C0.m_pcSave);

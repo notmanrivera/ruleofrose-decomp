@@ -85,7 +85,7 @@ static inline DogLightSpot *getSpot(DogLightPool *pool, int n)
 // Gives the copies the originals' colors, scaled by the flash's step.
 #define SCALE_LIGHTS(theClass, theGet, theType, theScale)                 \
     {                                                                     \
-        float scale = self->m_unk378 * theScale / 5.0f;                   \
+        float scale = self->m_flashTimer * theScale / 5.0f;                   \
         for (i = 0; self->m_entries[theType][i][0] != -1; i++) {          \
             theClass *src = theGet(pool, self->m_entries[theType][i][0]); \
             theClass *dst = theGet(pool, self->m_entries[theType][i][1]); \
@@ -166,10 +166,10 @@ extern "C" int init__8EffFoot1P7Eff0Arg(EffFoot1 *self, EffFoot1Arg *arg1)
         self->m_size[i] -= self->m_center[i];
         self->m_center[i] += self->m_size[i] * 0.5f;
     }
-    self->m_unk3C = arg1->m_unk28;
-    self->m_unk40 = arg1->m_unk2C;
-    self->m_unk44 = arg1->m_unk30;
-    self->m_unk48 = arg1->m_unk34;
+    self->m_texNo = arg1->m_texNo;
+    self->m_mode = arg1->m_mode;
+    self->m_sizeScale = arg1->m_sizeScale;
+    self->m_alpha = arg1->m_alpha;
     return 1;
 }
 
@@ -198,16 +198,16 @@ extern "C" void foot1SpawnPrints(EffFoot1 *self, void *actor)
     chk.m_cz = self->m_center[2];
     chk.m_r1 = self->m_size[0];
     chk.m_hy = self->m_size[1];
-    chk.m_unk1C = self->m_size[2];
+    chk.m_hz = self->m_size[2];
     chk.m_r2 = 100.0f;
     chk.m_flags = 0;
     if (effIsActorNear(&chk) != 0) {
         EffFoot1SpawnParam param;
         param.m_kind = 0x1E;
-        param.m_unk1C = self->m_unk3C;
-        param.m_unk20 = self->m_unk40;
-        param.m_unk24 = self->m_unk44;
-        param.m_unk28 = self->m_unk48;
+        param.m_texNo = self->m_texNo;
+        param.m_mode = self->m_mode;
+        param.m_sizeScale = self->m_sizeScale;
+        param.m_alpha = self->m_alpha;
         param.m_unk08 = 0;
         effCheckFeet(&chk);
         for (int i = 0; i < 4; i++) {
@@ -230,10 +230,10 @@ extern "C" int init__12EffFoot1PrimP7Eff0Arg(EffFoot1Prim *self, EffFoot1PrimArg
     self->m_pos.y = arg1->m_y;
     self->m_pos.z = arg1->m_z;
     self->m_pos.w = 1.0f;
-    self->m_unk40 = arg1->m_unk1C;
-    self->m_mode = arg1->m_unk20;
-    self->m_unk4C = arg1->m_unk24;
-    self->m_unk50 = arg1->m_unk28;
+    self->m_texNo = arg1->m_texNo;
+    self->m_mode = arg1->m_mode;
+    self->m_sizeScale = arg1->m_sizeScale;
+    self->m_alpha = arg1->m_alpha;
     self->m_frame = 0;
     return 1;
 }
@@ -289,9 +289,9 @@ extern "C" unsigned long long *foot1PrimDraw(EffFoot1Prim *self, EffRenderParam 
     EffVec4A8 v;
     EffMat4 mat;
     EffVec4A8 scale;
-    unsigned long long *s0 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_unk08);
-    s0 = func_0021B4F8(s0, func_0021B260(arg2, self->m_unk40));
-    I3dRenderStage *q = arg1->m_unk08;
+    unsigned long long *s0 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x44), arg1->m_curStage);
+    s0 = func_0021B4F8(s0, func_0021B260(arg2, self->m_texNo));
+    I3dRenderStage *q = arg1->m_curStage;
     v = D_002F2760;
     unsigned long long *s4 = func_0021E488(func_0021E5A0(s0, q, 1), &v.x);
     float f = (float)self->m_frame;
@@ -300,8 +300,8 @@ extern "C" unsigned long long *foot1PrimDraw(EffFoot1Prim *self, EffRenderParam 
     mat = *(EffMat4 *)cam->m_mat;
     v = *(EffVec4A8 *)&self->m_pos;
     scale = D_002F2770;
-    EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (f * -0.05f + 1.0f) * self->m_unk50 };
-    float size = (f + 15.0f) * self->m_unk4C;
+    EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (f * -0.05f + 1.0f) * self->m_alpha };
+    float size = (f + 15.0f) * self->m_sizeScale;
     scale.x = scale.y = size;
     v.y -= size * 0.5f;
     effMoveToward(&v.x, &v.x, mat.m[3], 20.0f);
@@ -342,18 +342,18 @@ extern "C" int init__8EffFoot2P7Eff0Arg(void *self, void *arg1)
     if (init__4Eff0P7Eff0Arg((Eff0 *)self, (Eff0Arg *)arg1) == 0) {
         return 0;
     }
-    D_00828648.m_unk00 = 0;
-    D_00828648.m_unk04 = 0;
-    D_00828648.m_unk08 = 10.0f;
-    D_00828618.m_unk00 = 0x10;
-    D_00828618.m_unk04 = 0;
-    D_00828618.m_unk08 = 10.0f;
+    D_00828648.m_printStyle = 0;
+    D_00828648.m_remCount = 0;
+    D_00828648.m_size = 10.0f;
+    D_00828618.m_printStyle = 0x10;
+    D_00828618.m_remCount = 0;
+    D_00828618.m_size = 10.0f;
     return 1;
 }
 
 extern "C" int liveExec__8EffFoot2(void *self)
 {
-    if (D_00828648.m_unk04 > 0) {
+    if (D_00828648.m_remCount > 0) {
         MagLifePC *pc = &D_00298E08->m_pc;
         DogActor *a = pc->getActor();
         if (a != 0) {
@@ -362,7 +362,7 @@ extern "C" int liveExec__8EffFoot2(void *self)
             }
         }
     }
-    if (D_00828618.m_unk04 > 0) {
+    if (D_00828618.m_remCount > 0) {
         DogActor *dog = getCurDog(D_00298E08);
         if (effIsAlive(dog) && dog->isHide() == 0) {
             foot2CheckEvents(self, (DogActor *)dog, &D_00828618);
@@ -419,15 +419,15 @@ extern "C" void foot2SpawnPrint(void *, DogActor *actor, const char *name, EffFo
     actor->vfunc18(vec, actor->getNodeIndexByName(name));
     EffFoot2PrimArg param;
     param.m_kind = 0x20;
-    param.m_unk10 = state->m_unk00;
+    param.m_printStyle = state->m_printStyle;
     param.m_pos.x = vec.m_x;
     param.m_pos.y = pos.y;
     param.m_pos.z = vec.m_z;
-    param.m_unk20 = actor->m_rot.m_y;
-    param.m_unk24 = state->m_unk08;
+    param.m_rotY = actor->m_rot.m_y;
+    param.m_size = state->m_size;
     param.m_delay = 0;
     effSpawn((EffMan *)D_00298E08->m_eff_man, &param);
-    --state->m_unk04;
+    --state->m_remCount;
 }
 
 extern "C" int init__12EffFoot2PrimP7Eff0Arg(EffFoot2Prim *self, EffFoot2PrimArg *arg1)
@@ -436,12 +436,12 @@ extern "C" int init__12EffFoot2PrimP7Eff0Arg(EffFoot2Prim *self, EffFoot2PrimArg
         return 0;
     }
     self->m_flags |= 0x10;
-    self->m_unk24 = arg1->m_unk10;
+    self->m_printStyle = arg1->m_printStyle;
     self->m_pos = arg1->m_pos;
     self->m_w = 1.0f;
     self->m_pos.y += -2.0f;
-    self->m_unk40 = arg1->m_unk20;
-    self->m_unk44 = arg1->m_unk24;
+    self->m_rotY = arg1->m_rotY;
+    self->m_size = arg1->m_size;
     self->m_frame = 0;
     return 1;
 }
@@ -461,10 +461,10 @@ extern "C" unsigned long long *renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC
     EffMat4 mat;
     EffVec4A8 color = D_002F27E0;
     EffVec4A8 vec;
-    unsigned long long *s2 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
+    unsigned long long *s2 = func_0021B550(func_0021B5A0(arg3, arg1->m_curStage), 0x42, 0x44);
     s2 = func_0021B550(func_0021B4F8(s2, func_0021B260(arg2, 0)), 0x47, 0x51001);
     float f20;
-    if (self->m_unk24 & 0x10) {
+    if (self->m_printStyle & 0x10) {
         vec.w = 1.0f;
         f20 = 1.0f;
         vec.y = 0.75f;
@@ -473,18 +473,18 @@ extern "C" unsigned long long *renderMain__12EffFoot2PrimPQ24Eff011RENDERPARAMPC
         vec.w = 0.75f;
         f20 = 3.0f;
     }
-    int idx = (self->m_unk24 & 0x10) << 4;
+    int idx = (self->m_printStyle & 0x10) << 4;
     vec.x = (float)idx * 0.015625f;
     vec.z = (float)(idx + 0x10) * 0.015625f;
-    s2 = func_0021E488(func_0021E5A0(s2, arg1->m_unk08, 1), &vec.x);
+    s2 = func_0021E488(func_0021E5A0(s2, arg1->m_curStage, 1), &vec.x);
     vec.x = vec.z = vec.w = 0.0f;
     vec.y = 1.0f;
     effMatFromDir((Mat4_fda0 *)&mat, (const EffVec4A8 *)&vec);
-    func_00237830(mat.m, mat.m, self->m_unk40);
-    vec.x = self->m_unk44;
+    func_00237830(mat.m, mat.m, self->m_rotY);
+    vec.x = self->m_size;
     vec.w = 1.0f;
     vec.z = 1.0f;
-    vec.y = self->m_unk44 * f20;
+    vec.y = self->m_size * f20;
     func_00237A40(mat.m, mat.m, &vec.x);
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&self->m_pos;
     float dist = effGetCameraDepth(&D_00298E08->m_camera, &self->m_pos);
@@ -506,10 +506,10 @@ EffGeneric1::EffGeneric1()
     __4Eff0(this);
     m_zDepth = 0.0f;
     m_buf24 = 0;
-    m_unk28 = 0;
+    m_motion = 0;
     m_buf2C = 0;
-    m_unk30 = 0;
-    m_unk34 = 0;
+    m_posture = 0;
+    m_matrix = 0;
     m_buf38 = 0;
     m_data = 0;
     m_vtbl = &_vt$11EffGeneric1;
@@ -525,8 +525,8 @@ EffGeneric1::~EffGeneric1()
     if (m_buf2C != 0) {
         D_006E9800.free(m_buf2C);
         m_buf2C = 0;
-        m_unk30 = 0;
-        m_unk34 = 0;
+        m_posture = 0;
+        m_matrix = 0;
     }
     if (m_buf38 != 0) {
         D_006E9800.free(m_buf38);
@@ -570,13 +570,13 @@ extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *self, EffGeneric1Arg *arg)
         func_0022B330((tag_I3rRoot_s *)self->m_buf24);
 
         EffGeneric1Res *res = (EffGeneric1Res *)arg->m_parent;
-        if (res->m_unk54 > 0) {
-            self->m_unk28 = res->m_unk30[res->m_unk50];
+        if (res->m_modelCount > 0) {
+            self->m_motion = res->m_res[res->m_binCount];
         }
         func_0021A5B0((tag_I3rRoot_s *)self->m_buf24, tex->m_tex_info, tex->m_num_tex);
 
         EffGeneric1Res *trackRes = (EffGeneric1Res *)arg->m_parent;
-        int index = trackRes->m_unk50 + trackRes->m_unk54 + trackRes->m_unk58;
+        int index = trackRes->m_binCount + trackRes->m_modelCount + trackRes->m_texCount;
         if (strcasecmp(pfh.getName(index), "eff") == 0) {
             count = pfh.getFileSize(index);
             self->m_data = (EffGenericData *)D_006E9800.alloc(count, -1);
@@ -588,29 +588,29 @@ extern "C" int EffGeneric1__vfunc_02(EffGeneric1 *self, EffGeneric1Arg *arg)
             self->m_data->m_flags = 7;
         }
 
-        if (self->m_unk28 != 0) {
-            self->m_buf38 = effMakeNodeTable(self->m_buf24, (void *)self->m_unk28);
-            self->m_maxFrame = (unsigned short)(func_0022E958((void *)self->m_unk28) * 60.0f);
+        if (self->m_motion != 0) {
+            self->m_buf38 = effMakeNodeTable(self->m_buf24, (void *)self->m_motion);
+            self->m_maxFrame = (unsigned short)(func_0022E958((void *)self->m_motion) * 60.0f);
         } else {
             self->m_maxFrame = self->m_data->m_maxFrame;
         }
         self->m_curFrame = 0;
 
-        if (self->m_unk28 != 0) {
+        if (self->m_motion != 0) {
             count = func_0022B370((tag_I3rRoot_s *)self->m_buf24);
             char *buf = (char *)D_006E9800.alloc(count * 0xB0, -1);
             self->m_buf2C = buf;
             EffMat4 *mats = (EffMat4 *)(buf + count * 0x30);
-            self->m_unk30 = mats;
-            self->m_unk34 = mats + count;
-            func_0021A700((tag_I3rRoot_s *)self->m_buf24, self->m_unk30);
+            self->m_posture = mats;
+            self->m_matrix = mats + count;
+            func_0021A700((tag_I3rRoot_s *)self->m_buf24, self->m_posture);
         } else if (self->m_data->m_flags & 4) {
             count = func_0022B370((tag_I3rRoot_s *)self->m_buf24);
             EffMat4 *mats = (EffMat4 *)D_006E9800.alloc(count * sizeof(EffMat4) * 2, -1);
             self->m_buf2C = mats;
-            self->m_unk34 = mats + count;
-            self->m_unk30 = mats;
-            func_0021A700((tag_I3rRoot_s *)self->m_buf24, self->m_unk30);
+            self->m_matrix = mats + count;
+            self->m_posture = mats;
+            func_0021A700((tag_I3rRoot_s *)self->m_buf24, self->m_posture);
         }
 
         count = func_0022AEC0(((EffGenericI3rRoot *)self->m_buf24)->m_itemData);
@@ -729,12 +729,12 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
         } while (i < (int)self->m_data->m_chunkCount);
     }
 
-    if (self->m_unk28 != 0) {
-        func_0022E960((void *)self->m_unk28, (tag_I3mPosture_s *)self->m_buf2C, 0x111, (float)self->m_curFrame / 60.0f);
-        func_0022F7A0((tag_I3mPosture_s *)self->m_buf2C, self->m_unk30, (short *)self->m_buf38);
-        func_0021A760(self->m_buf24, self->m_unk34, self->m_unk30);
+    if (self->m_motion != 0) {
+        func_0022E960((void *)self->m_motion, (tag_I3mPosture_s *)self->m_buf2C, 0x111, (float)self->m_curFrame / 60.0f);
+        func_0022F7A0((tag_I3mPosture_s *)self->m_buf2C, self->m_posture, (short *)self->m_buf38);
+        func_0021A760(self->m_buf24, self->m_matrix, self->m_posture);
     } else if (self->m_data->m_flags & 4) {
-        func_0021A760(self->m_buf24, self->m_unk34, self->m_unk30);
+        func_0021A760(self->m_buf24, self->m_matrix, self->m_posture);
     }
 
     char *item = (char *)((EffGenericI3rRoot *)self->m_buf24)->m_itemData;
@@ -748,7 +748,7 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
     mat.m[3][3] = 1.0f;
 
     if (self->m_data->m_flags & 4) {
-        EffMat4 *m = (EffMat4 *)self->m_unk34;
+        EffMat4 *m = (EffMat4 *)self->m_matrix;
         DogCamera *cam = D_00298E08->getCamera();
         cam->transform();
         for (i = 0; i < count; i++, m++) {
@@ -776,7 +776,7 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
         *p = &user;
     }
 
-    i3dCallLocked((void *)param->m_unk08, self->m_buf24, self->m_unk34, &mat, 0);
+    i3dCallLocked((void *)param->m_curStage, self->m_buf24, self->m_matrix, &mat, 0);
 
     for (i = 1; i < count; i++) {
         *(void **)func_0022AC08(func_0022B0E8(item, i)) = savedUser[i];
@@ -928,7 +928,7 @@ extern "C" int init__9EffLight1P7Eff0Arg(EffLight1 *self, EffLight1Arg *arg1)
     self->m_w = 1.0f;
     self->m_size = arg1->m_size;
     self->m_color = arg1->m_color;
-    self->m_unk60 = arg1->m_unk34;
+    self->m_nearBias = arg1->m_nearBias;
     self->m_frame = 0;
     int flags = self->m_flags;
     if (arg1->m_flag) {
@@ -952,9 +952,9 @@ extern "C" unsigned long long *EffLight1__vfunc_08(EffLight1 *self, EffRenderPar
     if ((self->m_flags & 0xC) == 4) {
         return s3;
     }
-    s3 = func_0021B5A0(func_0021B550(s3, 0x42, 0x48), arg1->m_unk08);
+    s3 = func_0021B5A0(func_0021B550(s3, 0x42, 0x48), arg1->m_curStage);
     s3 = func_0021B4F8(s3, func_0021B260(arg2, 0));
-    I3dRenderStage *q = arg1->m_unk08;
+    I3dRenderStage *q = arg1->m_curStage;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec.x);
     DogCamera *cam = D_00298E08->getCamera();
@@ -969,7 +969,7 @@ extern "C" unsigned long long *EffLight1__vfunc_08(EffLight1 *self, EffRenderPar
     if (self->m_flags & 0x8000) {
         effApplyFog((EffVec3 *)&color, effGetCameraDepth(D_00298E08->getCamera(), &self->m_pos));
     }
-    effMoveToward((float *)&vec, (const float *)&self->m_pos, mat.m[3], self->m_unk60);
+    effMoveToward((float *)&vec, (const float *)&self->m_pos, mat.m[3], self->m_nearBias);
     func_00237A40(mat.m, mat.m, &scale.x);
     return func_0021E688(func_0021E690(func_0021E428(s3, mat.m), (const u_long128 *)&vec, (const u_long128 *)&color));
 }
@@ -1000,16 +1000,16 @@ extern "C" int init__9EffLight2P7Eff0Arg(EffLight2 *self, EffLight2Arg *arg1)
     }
     self->m_pos = arg1->m_pos;
     self->m_w = 1.0f;
-    self->m_unk40 = arg1->m_unk1C;
-    self->m_unk44 = arg1->m_unk20;
-    self->m_unk4C = 1.0f;
-    self->m_unk48 = 1.0f;
+    self->m_scaleX = arg1->m_scaleX;
+    self->m_scaleY = arg1->m_scaleY;
+    self->m_scaleW = 1.0f;
+    self->m_scaleZ = 1.0f;
     self->m_color = arg1->m_color;
     self->m_alpha = self->m_color.w;
     unsigned int flags = self->m_flags;
-    self->m_unk64 = arg1->m_unk38;
-    self->m_unk68 = arg1->m_unk3C;
-    self->m_unk70 = arg1->m_unk34;
+    self->m_fadeStart = arg1->m_fadeStart;
+    self->m_fadeEnd = arg1->m_fadeEnd;
+    self->m_texNo = arg1->m_texNo;
     if (arg1->m_flag) {
         flags |= 0x8000;
     }
@@ -1036,8 +1036,8 @@ extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2 *self, EffRend
         func_00237408((float *)&vec, (const float *)&self->m_pos, mat.m[3]);
         float dist = effVecLength3(&vec.x);
         self->m_dist = dist;
-        if (!(self->m_unk68 <= dist)) {
-            arg1->m_unk08 = arg1->m_unk04;
+        if (!(self->m_fadeEnd <= dist)) {
+            arg1->m_curStage = arg1->m_lightStage;
             ((Eff0VCall *)self)->renderPreMain(arg1);
         }
     }
@@ -1045,19 +1045,19 @@ extern "C" void render__9EffLight2PQ24Eff011RENDERPARAM(EffLight2 *self, EffRend
 
 extern "C" unsigned long long *renderMain__9EffLight2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffLight2 *self, EffRenderParam *arg1, I3dRenderNode *arg2, unsigned long long *arg3)
 {
-    unsigned long long *s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), arg1->m_unk08);
-    s3 = func_0021B4F8(s3, func_0021B260(arg2, self->m_unk70));
-    I3dRenderStage *q = arg1->m_unk08;
+    unsigned long long *s3 = func_0021B5A0(func_0021B550(arg3, 0x42, 0x48), arg1->m_curStage);
+    s3 = func_0021B4F8(s3, func_0021B260(arg2, self->m_texNo));
+    I3dRenderStage *q = arg1->m_curStage;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0(s3, q, 1), &vec.x);
     DogCamera *cam = D_00298E08->getCamera();
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
-    func_00237A40(mat.m, mat.m, &self->m_unk40);
+    func_00237A40(mat.m, mat.m, &self->m_scaleX);
     vec = *(EffVec4A8 *)&self->m_color;
     float alpha = ((float)(((unsigned int)self->m_frame >> 2) & 1) * 0.024999998975545168f + 0.5f) * self->m_alpha;
-    if (!(self->m_dist <= self->m_unk64)) {
-        alpha *= 1.0f - powf((self->m_dist - self->m_unk64) / (self->m_unk68 - self->m_unk64), 2.0f);
+    if (!(self->m_dist <= self->m_fadeStart)) {
+        alpha *= 1.0f - powf((self->m_dist - self->m_fadeStart) / (self->m_fadeEnd - self->m_fadeStart), 2.0f);
     }
     vec.w = alpha;
     if (self->m_flags & 0x8000) {
@@ -1097,13 +1097,13 @@ EffLight3Ctor_17562C::EffLight3Ctor_17562C()
 {
     __4Eff0(this);
     m_vtbl = &_vt$9EffLight3;
-    m_unk390 = -1;
+    m_mode = -1;
 }
 
 EffLight3::~EffLight3()
 {
     m_vtbl = &_vt$9EffLight3;
-    if (m_unk390 != -1) {
+    if (m_mode != -1) {
         m_f365 = m_f364 = 1;
         m_f360 = m_f340[0] = m_f340[1] = m_f340[2] = m_f340[3] = 0.0f;
         m_f350[0] = m_f350[1] = m_f350[2] = m_f350[3] = 1.0f;
@@ -1124,7 +1124,7 @@ extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
         return 0;
     }
 
-    self->m_unk390 = arg->m_unk10;
+    self->m_mode = arg->m_mode;
     self->m_f360 = self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = self->m_f340[3] = 0.0f;
     self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = self->m_f350[3] = 1.0f;
     self->m_f365 = self->m_f364 = 1;
@@ -1133,7 +1133,7 @@ extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
     *(DogLightAmbient *)self->m_ambColor = *getAmbient(pool, 0);
     memset(self->m_entries, -1, sizeof(self->m_entries));
 
-    if (self->m_unk390 == 0) {
+    if (self->m_mode == 0) {
         light3CopyLights(self, 1);
         light3CopyLights(self, 2);
         light3CopyLights(self, 3);
@@ -1143,20 +1143,20 @@ extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
         COPY_LIGHTS(getPoint, DOG_LIGHT_POINT)
         COPY_LIGHTS(getSpot, DOG_LIGHT_SPOT)
 
-        self->m_unk380 = 0.9f;
-        self->m_unk384 = 0.3f;
+        self->m_ambBase = 0.9f;
+        self->m_ambPeak = 0.3f;
     } else {
-        self->m_unk380 = 1.0f;
-        self->m_unk384 = 2.0f;
+        self->m_ambBase = 1.0f;
+        self->m_ambPeak = 2.0f;
     }
 
-    self->m_unk388 = 0x58;
-    self->m_unk38C = 0x5A;
-    self->m_unk37C = 0;
-    self->m_unk378 = 0;
+    self->m_waitTimer = 0x58;
+    self->m_waitDuration = 0x5A;
+    self->m_decayTimer = 0;
+    self->m_flashTimer = 0;
     ((Eff0VCall *)self)->liveExec();
-    self->m_unk388 = 0x10;
-    self->m_unk38C = self->m_unk388 + (effRand() * 0x78) / 255;
+    self->m_waitTimer = 0x10;
+    self->m_waitDuration = self->m_waitTimer + (effRand() * 0x78) / 255;
     return 1;
 }
 
@@ -1164,46 +1164,46 @@ extern "C" int EffLight3__vfunc_05(EffLight3 *self)
 {
     DogLightPool *pool = (DogLightPool *)(&D_00298E08->m_light_pool);
 
-    if (++self->m_unk388 >= self->m_unk38C) {
-        self->m_unk388 = 0;
-        self->m_unk38C = effRand() * 0x78 / 255 + 0x5A;
-        self->m_unk370 = light3GetFlashSteps(self, effRand() & 3);
-        self->m_unk374 = 0;
+    if (++self->m_waitTimer >= self->m_waitDuration) {
+        self->m_waitTimer = 0;
+        self->m_waitDuration = effRand() * 0x78 / 255 + 0x5A;
+        self->m_flashMask = light3GetFlashSteps(self, effRand() & 3);
+        self->m_flashStep = 0;
         int id = gamSndPlaySeAt(D_007812C0.getGamSnd(), 0xB030352, 0, 0, 0);
         sndSeSetLoop(&D_007B2580, id, 0);
     }
-    if (self->m_unk388 < 0x10 && !(self->m_unk388 & 3)) {
-        int bit = 1 << self->m_unk374;
-        if (self->m_unk370 & bit) {
-            self->m_unk378 = 5;
-            self->m_unk37C = 0x1E;
+    if (self->m_waitTimer < 0x10 && !(self->m_waitTimer & 3)) {
+        int bit = 1 << self->m_flashStep;
+        if (self->m_flashMask & bit) {
+            self->m_flashTimer = 5;
+            self->m_decayTimer = 0x1E;
         }
-        self->m_unk374++;
+        self->m_flashStep++;
     }
-    if (self->m_unk378 >= 0) {
-        if (self->m_unk378 > 0) {
-            self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = self->m_unk378 / 5.0f;
+    if (self->m_flashTimer >= 0) {
+        if (self->m_flashTimer > 0) {
+            self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = self->m_flashTimer / 5.0f;
             self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = 1.0f;
         } else {
             self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = 0.0f;
             self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = 0.0f;
         }
         light3SetMaterials(self);
-        if (self->m_unk390 == 1) {
-            self->applyAmbient(self->m_unk380 + (self->m_unk384 - self->m_unk380) * self->m_unk378 / 5.0f);
+        if (self->m_mode == 1) {
+            self->applyAmbient(self->m_ambBase + (self->m_ambPeak - self->m_ambBase) * self->m_flashTimer / 5.0f);
         } else {
             int i;
             SCALE_LIGHTS(DogLightDirect, getDirect, DOG_LIGHT_DIRECT, 2.0f)
             SCALE_LIGHTS(DogLightPoint, getPoint, DOG_LIGHT_POINT, 4.0f)
             SCALE_LIGHTS(DogLightSpot, getSpot, DOG_LIGHT_SPOT, 4.0f)
         }
-        self->m_unk378--;
+        self->m_flashTimer--;
     }
-    if (self->m_unk37C >= 0) {
-        if (self->m_unk390 != 1) {
-            self->applyAmbient(self->m_unk380 + (self->m_unk384 - self->m_unk380) * self->m_unk37C / 30.0f);
+    if (self->m_decayTimer >= 0) {
+        if (self->m_mode != 1) {
+            self->applyAmbient(self->m_ambBase + (self->m_ambPeak - self->m_ambBase) * self->m_decayTimer / 30.0f);
         }
-        self->m_unk37C--;
+        self->m_decayTimer--;
     }
     return 1;
 }
@@ -1331,9 +1331,9 @@ extern "C" unsigned long long *EffFindItem1__vfunc_08(EffFindItem1 *self, EffRen
             break;
         }
     }
-    unsigned long long *s3 = func_0021B5A0(func_0021B550((unsigned long long *)startPacket, 0x42, 0x48), arg1->m_unk08);
+    unsigned long long *s3 = func_0021B5A0(func_0021B550((unsigned long long *)startPacket, 0x42, 0x48), arg1->m_curStage);
     s3 = func_0021B4F8((unsigned long long *)s3, func_0021B260(arg2, tbl2.m_values[i]));
-    I3dRenderStage *q = arg1->m_unk08;
+    I3dRenderStage *q = arg1->m_curStage;
     EffVec4A8 vec = D_002F28C0;
     s3 = func_0021E488(func_0021E5A0((unsigned long long *)s3, q, 1), &vec.x);
     DogEntityEx *cam = &((MagScene *)D_00298E08)->m_camera;

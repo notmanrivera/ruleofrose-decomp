@@ -34,7 +34,7 @@ extern "C" void sceneLoadTenkyu(MagScene *self, int theNo, BedPfh *thePack, I3dD
     memcpy(p, pfh.getFileTop(i), size);
     func_0022B330(info->m_root);
     MagSceneTexInfo *tex = &self->m_tex_info;
-    tex->loadPack(&pfh, info->m_root, 1, self->m_unk022CC);
+    tex->loadPack(&pfh, info->m_root, 1, self->m_sepiaOn);
     tex->sendToDraw(theDraw);
     func_0021A5B0(info->m_root, tex->m_tex_info, tex->m_num_tex);
     if (anim) {

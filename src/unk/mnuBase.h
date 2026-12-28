@@ -24,8 +24,8 @@ extern "C" char *mnuHeapAlloc(unsigned int theSize);      // from the menu heap
 
 
 struct MnuResSlot {
-    int m_unk00;                // +0x00
-    int m_unk04;                // +0x04
+    int m_buf;                // +0x00
+    int m_size;                // +0x04
     int m_type;                 // +0x08
     int m_slotIdx;              // +0x0C
     char m_name[0x20];          // +0x10
@@ -33,10 +33,10 @@ struct MnuResSlot {
 
 struct MnuModelSlot {
     char *m_data;               // +0x00
-    int m_unk04;                // +0x04
-    int m_unk08;                // +0x08
-    int m_unk0C;                // +0x0C
-    int m_unk10;                // +0x10
+    int m_posture;                // +0x04
+    int m_localMat;                // +0x08
+    int m_worldMat;                // +0x0C
+    int m_nodeTbl;                // +0x10
     int m_size;                 // +0x14: bytes at m_data
     int m_pad18[2];             // +0x18
 
@@ -48,25 +48,25 @@ struct MnuModelSlot {
         int size40 = n * 0x40;
         char *p1 = p + size30;
         char *p2 = p1 + size40;
-        m_unk04 = (int)p;
-        m_unk08 = (int)p1;
-        m_unk0C = (int)p2;
-        m_unk10 = (int)(p2 + size40);
+        m_posture = (int)p;
+        m_localMat = (int)p1;
+        m_worldMat = (int)p2;
+        m_nodeTbl = (int)(p2 + size40);
     }
 }; // size 0x20
 
 struct MnuAnimSlot {
-    int m_unk00;                // +0x00
+    int m_buf;                // +0x00
     int m_len;                  // +0x04
     int m_unk08;                // +0x08
     int m_unk0C;                // +0x0C
 }; // size 0x10
 
 struct MnuTexSlot {
-    int m_unk00;                // +0x00
+    int m_buf;                // +0x00
     int m_unk04;                // +0x04
     int m_texId;                // +0x08
-    int m_unk0C;                // +0x0C
+    int m_texSlot;                // +0x0C
 }; // size 0x10
 
 struct MnuBookPage {
@@ -81,7 +81,7 @@ struct MnuBookPage {
 }; // size 0x20
 
 struct MnuPBookInfo {
-    int m_unk00;                // +0x00
+    int m_itemId;                // +0x00
     int m_msgBase;              // +0x04
     int m_pageCount;            // +0x08
     int m_flags0C;              // +0x0C
@@ -93,7 +93,7 @@ struct MnuMapEntry {
     int m_floor;                // +0x04
     char m_texPrefix[0x10];     // +0x08
     int m_tileCount;            // +0x18
-    int m_unk1C;                // +0x1C
+    int m_nameRow;                // +0x1C
 }; // size 0x20
 
 struct MnuQuad {
@@ -111,7 +111,7 @@ struct MnuBase {
     int m_flags;                        // +0x004
     int m_scene;                        // +0x008
     DogTexInfo *m_texInfo;              // +0x00C: the textures init receives
-    int m_unk10;                        // +0x010
+    int m_drawState;                        // +0x010
     int m_state;                        // +0x014
     MnuResSlot *m_resSlots;             // +0x018
     int m_resNum;                       // +0x01C
@@ -126,7 +126,7 @@ struct MnuBase {
     int m_animSlotNum;                  // +0x0A0: entries in m_animSlots
     MnuTexSlot *m_texSlots;             // +0x0A4
     int m_texSlotNum;                   // +0x0A8
-    I3dRenderNode *m_unkAC;             // +0x0AC: render node from func_00223558, cleared with m_pkt
+    I3dRenderNode *m_renderNode;             // +0x0AC: render node from func_00223558, cleared with m_pkt
     unsigned long long *m_pkt;          // +0x0B0: draw packet cursor; each draw call takes it and returns the advanced one
     unsigned char m_padB4[0x0C];        // +0x0B4
     float m_camMat[4][4];               // +0x0C0..+0x0FF
@@ -153,19 +153,19 @@ struct MnuBase {
 
 struct MnuPBook : public MnuBase {
     MnuPBookInfo *m_info;               // +0x110
-    int m_unk114;                       // +0x114
-    int m_unk118;                       // +0x118
-    int m_unk11C;                       // +0x11C
-    int m_unk120;                       // +0x120
-    int m_unk124;                       // +0x124
+    int m_itemId;                       // +0x114
+    int m_bookId;                       // +0x118
+    int m_maxVarPage;                       // +0x11C
+    int m_lastPage;                       // +0x120
+    int m_turnTimer;                       // +0x124
     int m_curPage;                      // +0x128
     MnuBookPage *m_pages;               // +0x12C
     int m_pageNum;                      // +0x130
-    int m_unk134;                       // +0x134
+    int m_winId;                       // +0x134
     int m_msgId;                        // +0x138
     char *m_textBuf;                    // +0x13C
     unsigned char m_msgWin[2 * 0x3BC];  // +0x140..+0x8B7
-    int m_unk8B8;                       // +0x8B8
+    int m_arrowTick;                       // +0x8B8
 
     void vfunc01();
     void loadEhonTextures();
@@ -173,29 +173,29 @@ struct MnuPBook : public MnuBase {
 }; // size 0x8BC
 
 struct MnuMap : public MnuBase {
-    MnuMapEntry *m_unk110;              // +0x110
-    int m_unk114;                       // +0x114
-    int m_unk118;                       // +0x118
-    float m_unk11C;                     // +0x11C
-    float m_unk120;                     // +0x120
-    float m_unk124;                     // +0x124
-    float m_unk128;                     // +0x128
+    MnuMapEntry *m_curEntry;              // +0x110
+    int m_mapW;                       // +0x114
+    int m_mapH;                       // +0x118
+    float m_viewX;                     // +0x11C
+    float m_viewY;                     // +0x120
+    float m_prevViewX;                     // +0x124
+    float m_prevViewY;                     // +0x128
     int m_animFrame;                    // +0x12C: frame counter of the ease 0.5-0.5*cos(pi*frame/len)
     int m_animLen;                      // +0x130: frame count of the same ease
-    int m_unk134;                       // +0x134
-    int m_unk138;                       // +0x138
-    int m_unk13C;                       // +0x13C
+    int m_barFrame;                       // +0x134
+    int m_fadeFrame;                       // +0x138
+    int m_fadeDir;                       // +0x13C
     int m_unk140;                       // +0x140
-    int m_unk144;                       // +0x144
-    int m_unk148;                       // +0x148
+    int m_titleWinId;                       // +0x144
+    int m_iconWinId;                       // +0x148
     int m_unk14C;                       // +0x14C
     unsigned char m_msgWin[2 * 0x3BC];  // +0x150..+0x8C7
-    MnuMapEntry *m_unk8C8;              // +0x8C8
-    float m_unk8CC;                     // +0x8CC
-    float m_unk8D0;                     // +0x8D0
-    float m_unk8D4;                     // +0x8D4
-    float m_unk8D8;                     // +0x8D8
-    float m_unk8DC;                     // +0x8DC
+    MnuMapEntry *m_hereEntry;              // +0x8C8
+    float m_pcX;                     // +0x8CC
+    float m_pcY;                     // +0x8D0
+    float m_pcRot;                     // +0x8D4
+    float m_dogX;                     // +0x8D8
+    float m_dogY;                     // +0x8DC
 
     void vfunc01();
 }; // size 0x8E0

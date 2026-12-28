@@ -35,5 +35,5 @@ extern "C" void msgQueueReset(MsgQueue *theQue)
     theQue->m_wpos = 0;
     theQue->m_pos = 0;
     theQue->m_used = 0;
-    theQue->m_unk0C = 0;
+    theQue->m_hasHeader = 0;
 }

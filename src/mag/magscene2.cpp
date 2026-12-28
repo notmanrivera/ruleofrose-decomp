@@ -313,7 +313,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
 {
     int i;
     for (i = 0; i < 4; i++) {
-        if (self->m_map[i].m_unk4F0 < 0) break;
+        if (self->m_map[i].m_id < 0) break;
     }
     MagSceneMapModels *map = self->getMap(i);
     int no = i;
@@ -340,7 +340,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
     }
     {
         BedPfh model(top);
-        if (map->m_model0.DogModel::vfunc14(&self->m_tex_info, &model, self->m_unk022CC, 0) != 0) {
+        if (map->m_model0.DogModel::vfunc14(&self->m_tex_info, &model, self->m_sepiaOn, 0) != 0) {
 #line 456
             ASSERT(0);
             return -5;
@@ -369,7 +369,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
         map->m_model1.copyClipSphere(center, &radius);
         mimuPrintVec(center);
     }
-    self->m_map[no].m_unk4F0 = theNo;
+    self->m_map[no].m_id = theNo;
 
     char file[0x100];
     utlStrJoin(file, sizeof(file), name, "_c.bin");
@@ -379,7 +379,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
         int kind = path[0] >> 16;
         map->m_path_num = path[0] & 0xFFFF;
         map->m_path = (MagCamPathData **)(path + 1);
-        map->m_unk4F4 = (int)path;
+        map->m_pathBuf = (int)path;
         for (int k = 0; k < map->m_path_num; k++) {
             MagCamPathData *cam = (MagCamPathData *)((char *)path + path[k + 1]);
             map->m_path[k] = cam;
@@ -392,7 +392,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
         }
     }
 
-    self->m_unk2A9CC = 1.0f;
+    self->m_shadowAlpha = 1.0f;
     i = pfh.getIndex("mapparam.bbb");
     if (i >= 0) {
         MagMapParam *param = (MagMapParam *)pfh.getFileTop(i);
@@ -407,19 +407,19 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
             self->m_fogBlock.m_base.m_far = (float)param->m_fogFar;
             self->m_fogBlock.m_base.m_max = (float)param->m_fogMax / 100.0f;
             sceneFadeFog(self, &self->m_fogBlock.m_base, 0);
-            self->m_unk2AA84 = 1;
+            self->m_fogOn = 1;
             if (pfh.getFileSize(i) > 0x20) {
                 self->m_defaultSndId = param->m_defaultSndId;
                 self->m_mirrorAxis = param->m_unk24;
                 self->m_mirrorPos = param->m_unk28;
             }
-            self->m_unk2A9CC = (float)param->m_unk2C / 100.0f;
-            if (self->m_unk2A9CC == 0.0f) {
-                self->m_unk2A9CC = 1.0f;
-            } else if (self->m_unk2A9CC < 0.0f) {
-                self->m_unk2A9CC = 0.0f;
-            } else if (self->m_unk2A9CC > 1.0f) {
-                self->m_unk2A9CC = 1.0f;
+            self->m_shadowAlpha = (float)param->m_unk2C / 100.0f;
+            if (self->m_shadowAlpha == 0.0f) {
+                self->m_shadowAlpha = 1.0f;
+            } else if (self->m_shadowAlpha < 0.0f) {
+                self->m_shadowAlpha = 0.0f;
+            } else if (self->m_shadowAlpha > 1.0f) {
+                self->m_shadowAlpha = 1.0f;
             }
         }
     }
@@ -528,12 +528,12 @@ extern "C" int sceneLoadMapByName(MagScene *self, I3dDraw *theDraw, const char *
 
 extern "C" void sceneRemoveMap(MagScene *self, int theNo)
 {
-    if (self->m_map[theNo].m_unk4F0 >= 0) {
+    if (self->m_map[theNo].m_id >= 0) {
         sceGsSyncPath(0, 0);
         self->m_map[theNo].m_model0.vfunc06(0);
         self->m_map[theNo].m_model1.vfunc06(0);
         self->m_map[theNo].m_model2.vfunc06(0);
-        self->m_map[theNo].m_unk4F4 = 0;
+        self->m_map[theNo].m_pathBuf = 0;
         self->m_map[theNo].m_path_num = 0;
         self->m_map[theNo].m_path = 0;
         self->m_map[theNo].m_lights = 0;
@@ -541,7 +541,7 @@ extern "C" void sceneRemoveMap(MagScene *self, int theNo)
             D_006E9800.free(self->m_map[theNo].m_data);
             self->m_map[theNo].m_data = 0;
         }
-        self->m_map[theNo].m_unk4F0 = -1;
+        self->m_map[theNo].m_id = -1;
         self->removeTenkyu(theNo);
         release__6SctMap(&self->m_sctMap);
     }
@@ -632,7 +632,7 @@ extern "C" int sceneCopyActor(MagScene *self, int theActorNo)
     }
     DogActor *actor = &self->m_actor[no];
     actor->reset();
-    self->m_unk29120[no] = 0;
+    self->m_actorFlags[no] = 0;
     self->m_actor_snd[no] = 0;
     return actor->vfunc21(&self->m_actor[theActorNo]) ? -200 : no;
 }
@@ -666,7 +666,7 @@ extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void 
     }
     DogActor *actor = &self->m_actor[no];
     actor->reset();
-    self->m_unk29120[no] = 0;
+    self->m_actorFlags[no] = 0;
     self->m_actor_snd[no] = 0;
     if (theID >= 0) {
         int src = sceneFindActorByID(self, theID);
@@ -684,10 +684,10 @@ extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void 
 #line 1222
     ASSERT(thePtr);
     BedPfh pfh(thePtr);
-    if (actor->initPackage(&pfh, &self->m_tex_info, mode, self->m_unk022CC) != 0) {
+    if (actor->initPackage(&pfh, &self->m_tex_info, mode, self->m_sepiaOn) != 0) {
         return -4;
     }
-    self->m_unk29120[no] = 0;
+    self->m_actorFlags[no] = 0;
     self->m_actor_snd[no] = 0;
     actor->m_id = theID;
     actor->setInterpolation(5);
@@ -728,7 +728,7 @@ extern "C" void sceneRemoveActor(MagScene *self, int theN)
 #line 1383
     ASSERT(theN >= 0 && theN < 128);;
     self->m_actor[theN].release((int)&self->m_tex_info);
-    self->m_unk29120[theN] = 0;
+    self->m_actorFlags[theN] = 0;
     self->m_actor_snd[theN] = 0;
     if (theN == self->m_pc_actor_no) {
         self->setPcActor(-1, 0);

@@ -230,7 +230,7 @@ void DwfOutStared::exit()
 void DwfOutWin::enter()
 {
     DwfOutWin *self = this;
-    if (D_007B205C->m_unk5CC != 0) {
+    if (D_007B205C->m_dwfHold != 0) {
         emyOutPlayByKind(self, 0x44, 0);
         emyOutPickNearer(self, 0x64);
         self->m_unk38 = 0;
@@ -248,7 +248,7 @@ void DwfOutWin::enter()
 int DwfOutWin::exec()
 {
     DwfOutWin *self = this;
-    if (D_007B205C->m_unk5CC != 0) {
+    if (D_007B205C->m_dwfHold != 0) {
         dwfWinThrow(self);
     } else {
         dwfWinStart(self);
@@ -297,7 +297,7 @@ extern "C" void dwfWinThrow(DwfOutWin *self)
     int val;
     switch (self->m_step) {
     case 0:
-        if (D_007B205C->m_unk5D0 != 0 || self->m_owner->m_wasHit != 0) {
+        if (D_007B205C->m_dwfAbort != 0 || self->m_owner->m_wasHit != 0) {
             emyOutPlayByKind(self, 8, 0);
             self->m_step = 1;
         } else if (!DwfAnimDone(&D_007812C0, self)) {

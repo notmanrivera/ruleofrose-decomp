@@ -187,11 +187,11 @@ static inline void sprShow(MnuRpk *rpk, int no, int frame)
 }
 static inline void sprSaveColor(MnuRpk *rpk, int no)
 {
-    *(MnuColor *)rpk->m_sprTbl[no].m_unk48 = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
+    *(MnuColor *)rpk->m_sprTbl[no].m_savedRgba = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
 }
 static inline void sprLoadColor(MnuRpk *rpk, int no)
 {
-    *(MnuColor *)rpk->m_sprTbl[no].m_rgba = *(MnuColor *)rpk->m_sprTbl[no].m_unk48;
+    *(MnuColor *)rpk->m_sprTbl[no].m_rgba = *(MnuColor *)rpk->m_sprTbl[no].m_savedRgba;
 }
 static inline void sprSetColor(MnuRpk *rpk, int no, int r, int g, int b, int a)
 {
@@ -205,8 +205,8 @@ static inline bool sprIsOn(MnuRpk *rpk, int no) { return rpk->m_sprTbl[no].m_vis
 // The colour is kept in the second set, which is then handed to the fade.
 static inline int *sprKeepColor(MnuRpk *rpk, int no)
 {
-    *(MnuColor *)rpk->m_sprTbl[no].m_unk48 = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
-    int *kept = rpk->m_sprTbl[no].m_unk48;
+    *(MnuColor *)rpk->m_sprTbl[no].m_savedRgba = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
+    int *kept = rpk->m_sprTbl[no].m_savedRgba;
     return kept;
 }
 static inline void sprFade(MnuRpk *rpk, int no, int mode, int time)
@@ -589,7 +589,7 @@ extern "C" int mnuItemRunLook(MnuItemView *self, const BedPad *pad)
     rect.m_y = 0x140;
     rect.m_w = 0x8001;
     rect.m_h = 0x1C0;
-    rect.m_unk10 = 0x50;
+    rect.m_texH = 0x50;
     rect.m_unk14 = 0;
     rect.m_unk18 = 0;
     rect.m_unk1C = 0;
@@ -640,7 +640,7 @@ extern "C" int mnuItemRunLook(MnuItemView *self, const BedPad *pad)
     case 2: {
         self->m_subState = 3;
         GamUnqMan *unq = D_007812C0.getUnqMan();
-        requestFadeIn(&((MagSystem *)self->m_unk1B5C)->m_scene, D_007B205C->m_unk164, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_unk1B5C)->m_scene, D_007B205C->m_fadeInOpt, 7, 0);
         int item = (unsigned short)mnuItemGetUid(self, self->m_curSlot);
         unqGetValue(unq, item, 0x42, &picture);
         unqGetValue(unq, item, 0x25, &text);
@@ -925,9 +925,9 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
             }
             buttons |= 1 << i;
         }
-        sel->m_unk54 = 0x82;
-        sel->m_unk58 = 0x64;
-        sel->m_unk5C = 0x7FF8;
+        sel->m_winX = 0x82;
+        sel->m_winY = 0x64;
+        sel->m_winZ = 0x7FF8;
         MnuRpk *rpk = &self->m_rpk0;
         mnuSelectSetText(sel, (const char *)self->m_selLines, buttons | 0x40000);
         rpk->m_sprTbl[0x73].m_rgba[0] = 0;
@@ -965,9 +965,9 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         const MnuItemViewBase2 &view = *self;
         int res = self->m_selRes;
         if (res >= 0) {
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = gamLookUpItem(&D_007812C0, 0x63, view.m_selItems[res], 2);
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 3;
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 1;
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_useItemUid = gamLookUpItem(&D_007812C0, 0x63, view.m_selItems[res], 2);
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_menuEvt = 3;
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_itemTabReq = 1;
             result = 1;
         } else {
             int prev = self->m_prevState[self->m_state];
@@ -1126,8 +1126,8 @@ extern "C" int mnuItemRunGift(MnuItemView *self, const BedPad *pad)
         sndPlaySe(&D_007B2580, 4);
         result = 1;
         sceneFadeOutWindow(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
-        ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 1;
-        ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = 0xA00;
+        ((GamSysWork *)D_007A4440.m_varBufA)->m_menuEvt = 1;
+        ((GamSysWork *)D_007A4440.m_varBufA)->m_useItemUid = 0xA00;
     }
     if (changed != 0) {
         if (changed & 1) {
@@ -1381,9 +1381,9 @@ block_35:
             arg0->m_subState = 1;
             arg0->m_state = prev;
         } else {
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = mnuItemGetUid(arg0, arg0->m_curSlot);
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 3;
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 1;
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_useItemUid = mnuItemGetUid(arg0, arg0->m_curSlot);
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_menuEvt = 3;
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_itemTabReq = 1;
             var_s4 = 1;
         }
         break;
@@ -1423,8 +1423,8 @@ extern "C" int func_001BC760()
 {
     int r = -1;
 
-    if (D_007B205C->m_unk54 == 2) {
-        r = D_007B205C->m_unk44;
+    if (D_007B205C->m_menuEvt == 2) {
+        r = D_007B205C->m_useItemUid;
         if (r == 0xA00) {
             r = -1;
         }
@@ -1466,8 +1466,8 @@ extern "C" void mnuItemShowName(MnuItemView *self, int arg1)
             }
             int w = mnuRpkGetTextWidth(rpk, str);
             char *value = str;
-            rpk->m_sprTbl[0x12].m_unk144 = 0;
-            rpk->m_sprTbl[0x12].m_unk148 = 0;
+            rpk->m_sprTbl[0x12].m_textX = 0;
+            rpk->m_sprTbl[0x12].m_textY = 0;
             rpk->m_sprTbl[0x12].m_text = value;
             rpk->m_sprTbl[0x12].m_basePos[0] = (0x100 - (w >> 1)) * 0x10;
             sprSetTrackNo(rpk, 0x12, 0);
@@ -1515,8 +1515,8 @@ extern "C" void mnuItemShowText(MnuItemView *arg0, int arg1, int arg2)
             }
             mnuRpkGetTextWidth(temp_s4, stack.sp0);
             char *value = stack.sp0;
-            temp_s4->m_sprTbl[0x5C].m_unk144 = 0;
-            temp_s4->m_sprTbl[0x5C].m_unk148 = 0;
+            temp_s4->m_sprTbl[0x5C].m_textX = 0;
+            temp_s4->m_sprTbl[0x5C].m_textY = 0;
             temp_s4->m_sprTbl[0x5C].m_text = value;
             sprSetTrackNo(temp_s4, 0x5C, 0);
             temp_s4->m_sprTbl[0x5C].m_vis0C = 1;
@@ -1526,22 +1526,22 @@ extern "C" void mnuItemShowText(MnuItemView *arg0, int arg1, int arg2)
             }
             temp_s1_2 = arg2 * 3;
             textGetLine(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)&D_002B8920, temp_s1_2);
-            temp_s4->m_sprTbl[0x5D].m_unk144 = 0;
+            temp_s4->m_sprTbl[0x5D].m_textX = 0;
             temp_s2 = (char *)&D_002B8920 + 0x40;
             temp_s3 = (char *)&D_002B8920 + 0x80;
-            temp_s4->m_sprTbl[0x5D].m_unk148 = 0;
+            temp_s4->m_sprTbl[0x5D].m_textY = 0;
             temp_s4->m_sprTbl[0x5D].m_text = (char *)&D_002B8920;
             sprSetTrackNo(temp_s4, 0x5D, 0);
             temp_s4->m_sprTbl[0x5D].m_vis0C = 1;
             textGetLine(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)temp_s2, temp_s1_2 + 1);
-            temp_s4->m_sprTbl[0x5E].m_unk144 = 0;
-            temp_s4->m_sprTbl[0x5E].m_unk148 = 0;
+            temp_s4->m_sprTbl[0x5E].m_textX = 0;
+            temp_s4->m_sprTbl[0x5E].m_textY = 0;
             temp_s4->m_sprTbl[0x5E].m_text = temp_s2;
             sprSetTrackNo(temp_s4, 0x5E, 0);
             temp_s4->m_sprTbl[0x5E].m_vis0C = 1;
             textGetLine(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)temp_s3, temp_s1_2 + 2);
-            temp_s4->m_sprTbl[0x5F].m_unk144 = 0;
-            temp_s4->m_sprTbl[0x5F].m_unk148 = 0;
+            temp_s4->m_sprTbl[0x5F].m_textX = 0;
+            temp_s4->m_sprTbl[0x5F].m_textY = 0;
             temp_s4->m_sprTbl[0x5F].m_text = temp_s3;
             sprSetTrackNo(temp_s4, 0x5F, 0);
             temp_s4->m_sprTbl[0x5F].m_vis0C = 1;
@@ -1571,15 +1571,15 @@ extern int D_002B8860;
 extern "C" int mnuItemGetSmellName(int, unsigned int);
 static inline void sprSetWidth(MnuRpk *rpk, int no, int w)
 {
-    rpk->m_sprTbl[no].m_unkD0 = 0xA00;
+    rpk->m_sprTbl[no].m_forceW = 0xA00;
     if (w > 120) {
-        rpk->m_sprTbl[no].m_unkD0 = (int)(120.0f / (float)w * 160.0f) * 16;
+        rpk->m_sprTbl[no].m_forceW = (int)(120.0f / (float)w * 160.0f) * 16;
     }
 }
 static inline void sprSetText(MnuRpk *rpk, int no, char *text)
 {
-    rpk->m_sprTbl[no].m_unk144 = 0;
-    rpk->m_sprTbl[no].m_unk148 = 0;
+    rpk->m_sprTbl[no].m_textX = 0;
+    rpk->m_sprTbl[no].m_textY = 0;
     rpk->m_sprTbl[no].m_text = text;
 }
 extern "C" void mnuItemShowSmells(MnuItemView *self, int slot, int mode)
@@ -1680,25 +1680,25 @@ extern "C" void mnuItemShowSmellBox(MnuItemView *self, int slot)
                 MnuRpk *rpk = &self->m_rpk0;
                 sprSetTrackAndMotion(rpk, 0x6A, 2, -1);
                 sprSaveColor(rpk, 0x6A);
-                sprSetColorFade(rpk, 0x6A, 1, 1, rpk->m_sprTbl[0x6A].m_unk48, D_002B6D60);
+                sprSetColorFade(rpk, 0x6A, 1, 1, rpk->m_sprTbl[0x6A].m_savedRgba, D_002B6D60);
                 sprSetTrackAndMotion(rpk, 0x6B, 1, -1);
                 sprSetTrackAndMotion(rpk, 0x6C, 1, -1);
                 sprSetTrackAndMotion(rpk, 0x6D, 1, -1);
                 sprSetTrackAndMotion(rpk, 0x6E, 1, -1);
                 sprSaveColor(rpk, 0x6B);
-                sprSetColorFade(rpk, 0x6B, 1, 2, rpk->m_sprTbl[0x6B].m_unk48, D_002B6D80);
+                sprSetColorFade(rpk, 0x6B, 1, 2, rpk->m_sprTbl[0x6B].m_savedRgba, D_002B6D80);
                 sprSaveColor(rpk, 0x6C);
-                sprSetColorFade(rpk, 0x6C, 1, 2, rpk->m_sprTbl[0x6C].m_unk48, D_002B6D80);
+                sprSetColorFade(rpk, 0x6C, 1, 2, rpk->m_sprTbl[0x6C].m_savedRgba, D_002B6D80);
                 sprSaveColor(rpk, 0x6D);
-                sprSetColorFade(rpk, 0x6D, 1, 2, rpk->m_sprTbl[0x6D].m_unk48, D_002B6D80);
+                sprSetColorFade(rpk, 0x6D, 1, 2, rpk->m_sprTbl[0x6D].m_savedRgba, D_002B6D80);
                 sprSaveColor(rpk, 0x6E);
-                sprSetColorFade(rpk, 0x6E, 1, 2, rpk->m_sprTbl[0x6E].m_unk48, D_002B6D80);
+                sprSetColorFade(rpk, 0x6E, 1, 2, rpk->m_sprTbl[0x6E].m_savedRgba, D_002B6D80);
                 sprSaveColor(rpk, 0x6F);
-                sprSetColorFade(rpk, 0x6F, 1, 0xA, rpk->m_sprTbl[0x6F].m_unk48, D_002B6D60);
+                sprSetColorFade(rpk, 0x6F, 1, 0xA, rpk->m_sprTbl[0x6F].m_savedRgba, D_002B6D60);
                 sprSaveColor(rpk, 0x70);
-                sprSetColorFade(rpk, 0x70, 1, 0xA, rpk->m_sprTbl[0x70].m_unk48, D_002B6D60);
+                sprSetColorFade(rpk, 0x70, 1, 0xA, rpk->m_sprTbl[0x70].m_savedRgba, D_002B6D60);
                 sprSaveColor(rpk, 0x71);
-                sprSetColorFade(rpk, 0x71, 1, 0xA, rpk->m_sprTbl[0x71].m_unk48, D_002B6D60);
+                sprSetColorFade(rpk, 0x71, 1, 0xA, rpk->m_sprTbl[0x71].m_savedRgba, D_002B6D60);
                 sprSetTrackAndMotion(rpk, 0x6F, 0, -1);
                 sprSetTrackAndMotion(rpk, 0x70, 0, -1);
                 sprSetTrackAndMotion(rpk, 0x71, 0, -1);
@@ -1713,21 +1713,21 @@ extern "C" void mnuItemShowSmellBox(MnuItemView *self, int slot)
         } else if (self->m_unk2420 == 1) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSaveColor(rpk, 0x6A);
-            sprSetColorFade(rpk, 0x6A, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6A].m_unk48);
+            sprSetColorFade(rpk, 0x6A, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6A].m_savedRgba);
             sprSaveColor(rpk, 0x6B);
-            sprSetColorFade(rpk, 0x6B, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6B].m_unk48);
+            sprSetColorFade(rpk, 0x6B, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6B].m_savedRgba);
             sprSaveColor(rpk, 0x6C);
-            sprSetColorFade(rpk, 0x6C, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6C].m_unk48);
+            sprSetColorFade(rpk, 0x6C, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6C].m_savedRgba);
             sprSaveColor(rpk, 0x6D);
-            sprSetColorFade(rpk, 0x6D, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6D].m_unk48);
+            sprSetColorFade(rpk, 0x6D, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6D].m_savedRgba);
             sprSaveColor(rpk, 0x6E);
-            sprSetColorFade(rpk, 0x6E, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6E].m_unk48);
+            sprSetColorFade(rpk, 0x6E, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6E].m_savedRgba);
             sprSaveColor(rpk, 0x6F);
-            sprSetColorFade(rpk, 0x6F, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6F].m_unk48);
+            sprSetColorFade(rpk, 0x6F, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x6F].m_savedRgba);
             sprSaveColor(rpk, 0x70);
-            sprSetColorFade(rpk, 0x70, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x70].m_unk48);
+            sprSetColorFade(rpk, 0x70, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x70].m_savedRgba);
             sprSaveColor(rpk, 0x71);
-            sprSetColorFade(rpk, 0x71, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x71].m_unk48);
+            sprSetColorFade(rpk, 0x71, 2, 0xA, D_002B6D70, rpk->m_sprTbl[0x71].m_savedRgba);
             self->m_unk2420 = 0;
         }
     }

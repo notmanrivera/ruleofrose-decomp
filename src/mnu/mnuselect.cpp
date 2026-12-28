@@ -43,18 +43,18 @@ extern "C" int mnuSelectOpen(MnuSub104 *self)
     register int noSelection PS2_REG("$3") = -1;
     do {
         do {
-            self->m_unk5C = bound;
+            self->m_winZ = bound;
             self->m_open = 1;
             self->m_active = 0;
         } while (0);
-        self->m_unk60 = noSelection;
-        self->m_unk58 = initialValue;
-        self->m_unk68 = 0;
+        self->m_winId = noSelection;
+        self->m_winY = initialValue;
+        self->m_isHoriz = 0;
         self->m_step = 0;
         self->m_mode = 0;
         self->m_subStep = 0;
     } while (0);
-    self->m_unk54 = initialValue;
+    self->m_winX = initialValue;
     mnuSelectAllocLines(self);
     return 0;
 }
@@ -114,11 +114,11 @@ extern "C" int mnuSelectClear(MnuSub104 *self)
         self->m_cursor[i] = 0;
     }
     self->m_max[0] = 1;
-    self->m_unk6C = 0;
+    self->m_lineMask = 0;
     self->m_max[1] = 2;
     self->m_active = 0;
     self->m_max[2] = 2;
-    self->m_unk60 = -1;
+    self->m_winId = -1;
     int i = 0;
     for (register int count PS2_REG("$4") = 31; count >= 0; --count) {
         self->m_lines[i++] = 0;

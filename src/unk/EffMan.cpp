@@ -457,10 +457,10 @@ extern "C" void effManRender(EffMan *self, I3dDraw *arg1)
         int i;
         Eff0 **ptrs = self->m_ptrs;
         Eff0 **p = ptrs;
-        param.m_unk00 = effManOpenStage(self, arg1, 850.0f);
-        func_00223398(param.m_unk00, func_0021B550(func_0021B550(func_00223378(param.m_unk00), 8, 0), 0x47, 0x5000D));
-        param.m_unk04 = effManOpenStage(self, arg1, 855.0f);
-        func_00223398(param.m_unk04, func_0021B550(func_0021B550(func_00223378(param.m_unk04), 8, 0), 0x47, 0x3000D));
+        param.m_mainStage = effManOpenStage(self, arg1, 850.0f);
+        func_00223398(param.m_mainStage, func_0021B550(func_0021B550(func_00223378(param.m_mainStage), 8, 0), 0x47, 0x5000D));
+        param.m_lightStage = effManOpenStage(self, arg1, 855.0f);
+        func_00223398(param.m_lightStage, func_0021B550(func_0021B550(func_00223378(param.m_lightStage), 8, 0), 0x47, 0x3000D));
         for (i = 0; i < 0x110; i++, p++) {
             if (*p != 0) {
                 ((Eff0VCall *)*p)->updateZDepth();
@@ -553,7 +553,7 @@ extern "C" I3dRenderStage *effManOpenStage(EffMan *self, I3dDraw *arg1, float th
     temp_s2 = func_0021F7E0(arg1, theDepth);
     func_00223240(temp_s2, ((const DogLightPool *)((MagScene *)self->m_scene)->m_light_pool)->apply(arg1, 0, 1.0f, 0));
     scene = (MagScene *)self->m_scene;
-    if (scene->m_unk2AA84 != 0) {
+    if (scene->m_fogOn != 0) {
         func_00223250(temp_s2, func_0021A158(arg1, &scene->m_fogBlock.m_cur));
     }
     int temp_a0 = (int)self->m_scene;

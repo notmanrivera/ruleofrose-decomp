@@ -232,8 +232,8 @@ extern "C" int sprTexLoadTexture(SprTexture *self, int id)
         if (self->m_pfh == 0) return 0;
         int n = self->m_pfh->getIndex(self->m_entries[i].m_name);
         if (n < 0) return 0;
-        self->m_entries[i].m_unk0C = self->m_pfh->getFileSize(n);
-        if (self->m_entries[i].m_unk0C < 0) return 0;
+        self->m_entries[i].m_size = self->m_pfh->getFileSize(n);
+        if (self->m_entries[i].m_size < 0) return 0;
         self->m_entries[i].m_data = self->m_pfh->getFileTop(n);
         if (self->m_entries[i].m_data == 0) return 0;
         self->m_entries[i].m_flags &= ~8;
@@ -325,25 +325,25 @@ extern "C" int sprTexStep(SprTexture *self)
         }
         int n = sprTexFindFile(self, self->m_entries[self->m_unk124].m_name);
         if (n < 0) {
-            self->m_entries[self->m_unk124].m_unk0C = fileGetSize(self->m_entries[self->m_unk124].m_name);
-            if (self->m_entries[self->m_unk124].m_unk0C < 0) { sprTexSetState(self, 0); break; }
-            self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_unk0C, __FILE__, 0x21E, 0, 2);
+            self->m_entries[self->m_unk124].m_size = fileGetSize(self->m_entries[self->m_unk124].m_name);
+            if (self->m_entries[self->m_unk124].m_size < 0) { sprTexSetState(self, 0); break; }
+            self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_size, __FILE__, 0x21E, 0, 2);
             if (self->m_entries[self->m_unk124].m_data == 0) { sprTexSetState(self, 0); break; }
-            sprTexRequestRead(self, self->m_entries[self->m_unk124].m_name, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_unk0C, 0);
+            sprTexRequestRead(self, self->m_entries[self->m_unk124].m_name, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_size, 0);
             self->m_entries[self->m_unk124].m_flags &= ~4;
             sprTexSetState(self, 7);
         } else {
-            self->m_entries[self->m_unk124].m_unk0C = self->m_pfh->getFileSize(n);
-            if (self->m_entries[self->m_unk124].m_unk0C < 0) { sprTexSetState(self, 0); break; }
+            self->m_entries[self->m_unk124].m_size = self->m_pfh->getFileSize(n);
+            if (self->m_entries[self->m_unk124].m_size < 0) { sprTexSetState(self, 0); break; }
             if (self->m_loadMode == 0) {
                 self->m_entries[self->m_unk124].m_data = self->m_pfh->getFileTop(n);
                 if (self->m_entries[self->m_unk124].m_data == 0) { sprTexSetState(self, 0); break; }
                 self->m_entries[self->m_unk124].m_flags |= 4;
                 sprTexSetState(self, 8);
             } else {
-                self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_unk0C, __FILE__, 0x242, 0, 2);
+                self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_size, __FILE__, 0x242, 0, 2);
                 int offset = self->m_pfh->getFileOffset(n);
-                sprTexRequestRead(self, self->m_packName, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_unk0C, offset);
+                sprTexRequestRead(self, self->m_packName, self->m_entries[self->m_unk124].m_data, self->m_entries[self->m_unk124].m_size, offset);
                 self->m_entries[self->m_unk124].m_flags &= ~4;
                 sprTexSetState(self, 7);
             }

@@ -155,7 +155,7 @@ extern "C" void emyUpdateGroups(EmyManager *self)
                         effect.blood.m_origin.z = z;
                         effect.blood.m_normal.y = normalY;
                         effect.blood.m_radius = radius;
-                        effect.blood.m_unk2C = duration;
+                        effect.blood.m_holdFrames = duration;
                         effect.blood.m_normal.x = 0.0f;
                         effect.blood.m_normal.z = 0.0f;
                         effect.blood.m_delay = 0;

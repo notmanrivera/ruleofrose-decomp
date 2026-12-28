@@ -129,8 +129,8 @@ extern "C" void __4Eff0(Eff0 *self)
     self->m_kind = 0;
     self->m_flags = 0;
     self->m_delay = 0;
-    self->m_unk08 = 0;
-    self->m_unk0C = 0;
+    self->m_step = 0;
+    self->m_nextStep = 0;
     self->m_parent = 0;
 }
 
@@ -201,7 +201,7 @@ extern "C" int exec__4Eff0(Eff0 *self)
 extern "C" void render__4Eff0PQ24Eff011RENDERPARAM(Eff0 *self, EffRenderParam *param)
 {
     if (self->m_delay < 0) {
-        param->m_unk08 = param->m_unk00;
+        param->m_curStage = param->m_mainStage;
         ((Eff0VCall *)self)->renderPreMain(param);
     }
 }
@@ -210,13 +210,13 @@ extern "C" void renderPreMain__4Eff0PQ24Eff011RENDERPARAM(Eff0 *self, EffRenderP
 {
     I3dRenderNode **tbl = D_008282A0;
     if (tbl[self->m_kind] == 0) {
-        tbl[self->m_kind] = ((Eff0VCall *)self)->createPacketEntry(param->m_unk08);
+        tbl[self->m_kind] = ((Eff0VCall *)self)->createPacketEntry(param->m_curStage);
     }
     I3dRenderNode *pkt = tbl[self->m_kind];
-    func_00223228(param->m_unk08, pkt);
-    unsigned long long *ctx = func_00223298(param->m_unk08, 0.0f);
+    func_00223228(param->m_curStage, pkt);
+    unsigned long long *ctx = func_00223298(param->m_curStage, 0.0f);
     unsigned long long *res = ((Eff0VCall *)self)->renderMain(param, pkt, ctx);
-    func_002232F0(param->m_unk08, res);
+    func_002232F0(param->m_curStage, res);
 }
 
 extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *self, I3dRenderStage *arg1)
@@ -225,11 +225,11 @@ extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *
   Arg223558 q;
   I3dRenderNode *ret = 0;
   EffResource *sub = (EffResource *)self->m_parent;
-  if (sub->m_unk58 != 0)
+  if (sub->m_texCount != 0)
   {
     int i = 0;
-    int *src = &sub->m_packetWords[sub->m_unk50 + sub->m_unk54];
-    if (sub->m_unk58 > 0)
+    int *src = &sub->m_packetWords[sub->m_binCount + sub->m_modelCount];
+    if (sub->m_texCount > 0)
     {
       int *dst = arr;
       do
@@ -237,11 +237,11 @@ extern "C" I3dRenderNode *createPacketEntry__4Eff0P20tag_I3dRenderStage_s(Eff0 *
         *(dst++) = *(src++);
         i++;
       }
-      while (i < ((EffResource *)self->m_parent)->m_unk58);
+      while (i < ((EffResource *)self->m_parent)->m_texCount);
     }
     q.unk00 = 1.0f;
     q.unk04 = arr;
-    q.unk08 = ((EffResource *)self->m_parent)->m_unk58;
+    q.unk08 = ((EffResource *)self->m_parent)->m_texCount;
     q.unk0C = 0;
     q.unk10 = 0;
     q.unk14 = 0;
@@ -380,7 +380,7 @@ extern "C" int EffBg1__vfunc_02(EffGeneric1 *obj, EffBg1Arg *param)
                 BedPfh pack;
                 pack.setTop(*(void **)(((EffResource *)param->m_parent)->m_pad00 + 0x28));
                 EffResource *res = (EffResource *)param->m_parent;
-                int index = res->m_unk50 + res->m_unk54 + res->m_unk58;
+                int index = res->m_binCount + res->m_modelCount + res->m_texCount;
                 if (strcasecmp(pack.getName(index), "eff") == 0) {
                     int size = pack.getFileSize(index);
                     obj->m_data = (EffGenericData *)D_006E9800.alloc(size, -1);
@@ -666,8 +666,8 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray1PQ24Eff011RENDERPARAM
     best = -1;
     scale = D_002F1FF0;
     color = D_002F2000;
-    packet = func_0021B550(func_0021B5A0(packet, render->m_unk08), 0x42, 0x44);
-    I3dRenderStage *tex = render->m_unk08;
+    packet = func_0021B550(func_0021B5A0(packet, render->m_curStage), 0x42, 0x44);
+    I3dRenderStage *tex = render->m_curStage;
     uv = D_002F2010;
     packet = func_0021E488(func_0021E5A0(packet, tex, 1), &uv.x);
     effApplyAmbient(&color.x);
@@ -698,11 +698,11 @@ extern "C" void updateZDepth__14EffBloodSpray1(EffBloodSpray1 *arg0)
 extern "C" void *__14EffBloodSpray2(EffBloodSpray2 *arg0)
 {
     __4Eff0(arg0);
-    arg0->m_unk24 = 0;
+    arg0->m_frame = 0;
     arg0->m_vtbl = &_vt$14EffBloodSpray2;
-    arg0->m_unk38 = 1.0f;
-    arg0->m_unk28 = 0;
-    arg0->m_unk2C = 0;
+    arg0->m_scale = 1.0f;
+    arg0->m_duration = 0;
+    arg0->m_emitCount = 0;
     arg0->m_pos = 0;
     arg0->m_dir = 0;
     return memset(arg0->m_particles, 0, sizeof(arg0->m_particles));
@@ -716,9 +716,9 @@ extern "C" int init__14EffBloodSpray2P7Eff0Arg(EffBloodSpray2 *arg0, EffBloodSpr
     if (var_v0 != 0) {
         arg0->m_pos = arg1->m_pos;
         arg0->m_dir = arg1->m_dir;
-        arg0->m_unk38 = (float) arg1->m_unk18;
-        arg0->m_unk28 = (int) arg1->m_unk1C;
-        arg0->m_unk2C = effRand();
+        arg0->m_scale = (float) arg1->m_scale;
+        arg0->m_duration = (int) arg1->m_duration;
+        arg0->m_emitCount = effRand();
         bloodSpray2Emit(arg0);
         var_v0 = 1;
     }
@@ -730,11 +730,11 @@ extern Spray2Angles D_002F2020;
 float effVecLength3(const float *);   // unk/EffBreath2Prim.cpp
 extern "C" void bloodSpray2Emit(EffBloodSpray2 *obj)
 {
-    int step = obj->m_unk2C % 7;
+    int step = obj->m_emitCount % 7;
     Spray2Angles angles = D_002F2020;
     float matrix[4][4];
     EffVec4A8 dir;
-    float *ang = angles.a[obj->m_unk2C % 9];
+    float *ang = angles.a[obj->m_emitCount % 9];
     float *srcDir = obj->m_dir;
     EffVec4A8 tmp;
     tmp.x = srcDir[0];
@@ -749,35 +749,35 @@ extern "C" void bloodSpray2Emit(EffBloodSpray2 *obj)
         dir.z = 0.0f;
         dir.w = 0.0f;
     }
-    float rot = obj->m_unk38 * 25.0f;
+    float rot = obj->m_scale * 25.0f;
     float drot = rot * 0.05f;
     float speed = rot * 0.5f;
-    float base = obj->m_unk38;
+    float base = obj->m_scale;
     for (int i = 0; i < step; i++) {
         speed *= 0.95f;
         drot *= 1.02f;
         base *= 0.95f;
     }
-    int count = obj->m_unk2C;
+    int count = obj->m_emitCount;
     EffBloodSpray2Particle *p = &obj->m_particles[count % 16];
     p->m_alpha = 0x7F00;
-    p->m_unk30 = ((count >> 1) ^ 1) & 1;
+    p->m_texHalf = ((count >> 1) ^ 1) & 1;
     p->m_age = 0;
     p->m_fade = 0;
     p->m_fadeAcc = (int)((float)(step * 256) / base) + 0x500;
     p->m_pos.x = obj->m_pos[0];
     p->m_pos.y = obj->m_pos[1];
     p->m_pos.z = obj->m_pos[2];
-    p->m_unk0C = 1.0f;
+    p->m_posW = 1.0f;
     func_00237340(matrix);
     func_00237818(matrix, matrix, ang[0]);
     func_00237848(matrix, matrix, ang[1]);
     func_002373A8(&p->m_vel, matrix, &dir);
     p->m_speed = speed;
-    p->m_grav = (fabsf(p->m_vel.y * 0.1f) + 0.75f) * (obj->m_unk38 * 0.015f + 0.04f);
+    p->m_grav = (fabsf(p->m_vel.y * 0.1f) + 0.75f) * (obj->m_scale * 0.015f + 0.04f);
     p->m_rot = rot;
     p->m_drot = drot;
-    obj->m_unk2C++;
+    obj->m_emitCount++;
 }
 
 extern "C" int liveExec__14EffBloodSpray2(EffBloodSpray2 *arg0)
@@ -803,14 +803,14 @@ extern "C" int liveExec__14EffBloodSpray2(EffBloodSpray2 *arg0)
             p->m_rot += p->m_drot;
         }
     }
-    int st = arg0->m_unk0C;
-    arg0->m_unk08 = st;
+    int st = arg0->m_nextStep;
+    arg0->m_step = st;
     switch (st) {
     case 0: {
-        unsigned int t = arg0->m_unk24 + 1;
-        arg0->m_unk24 = t;
-        if (t >= arg0->m_unk28 || (arg0->m_flags & 2)) {
-            arg0->m_unk0C = 10;
+        unsigned int t = arg0->m_frame + 1;
+        arg0->m_frame = t;
+        if (t >= arg0->m_duration || (arg0->m_flags & 2)) {
+            arg0->m_nextStep = 10;
         } else if ((t & 1) == 0) {
             bloodSpray2Emit(arg0);
         }
@@ -873,8 +873,8 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAM
     best = -1;
     scale = D_002F1FF0;
     color = D_002F2000;
-    packet = func_0021B550(func_0021B5A0(packet, render->m_unk08), 0x42, 0x44);
-    I3dRenderStage *tex = render->m_unk08;
+    packet = func_0021B550(func_0021B5A0(packet, render->m_curStage), 0x42, 0x44);
+    I3dRenderStage *tex = render->m_curStage;
     uv = D_002F2010;
     packet = func_0021E488(func_0021E5A0(packet, tex, 1), &uv.x);
     effApplyAmbient(&color.x);
@@ -887,10 +887,10 @@ extern "C" unsigned long long *renderMain__14EffBloodSpray2PQ24Eff011RENDERPARAM
         *(EffVec4A8 *)matrix.m[3] = *(EffVec4A8 *)&part->m_pos;
         scale.x = scale.y = part->m_rot;
         func_00237A40(matrix.m, matrix.m, &scale.x);
-        int mode = (short)part->m_unk30;
+        int mode = (short)part->m_texHalf;
         if (mode != best) {
             packet = func_0021B4F8(packet, func_0021B260(state, mode));
-            best = (short)part->m_unk30;
+            best = (short)part->m_texHalf;
         }
         packet = func_0021E690(func_0021E428(packet, matrix.m), (const u_long128 *)matrix.m[3], (const u_long128 *)&color);
     }
@@ -949,7 +949,7 @@ extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1
         arg0->m_origin.z = pz + dz;
         arg0->m_radius = (float) arg1->m_radius;
         arg0->m_age = 0;
-        arg0->m_unkBC = (int) arg1->m_unk2C;
+        arg0->m_holdFrames = (int) arg1->m_holdFrames;
         arg0->m_alpha = 1.0f;
         temp_v0 = (effRand() % 3U) + 2;
         arg0->m_count = temp_v0;
@@ -970,15 +970,15 @@ extern "C" int init__13EffBloodStay1P7Eff0Arg(EffBloodStay1 *arg0, EffBloodStay1
 extern "C" int liveExec__13EffBloodStay1(EffBloodStay1 *arg0)
 {
     int step = ++arg0->m_age;
-    switch (arg0->m_unk08 = arg0->m_unk0C) {
+    switch (arg0->m_step = arg0->m_nextStep) {
     case 0:
         if (step >= 121) {
-            arg0->m_unk0C = 10;
+            arg0->m_nextStep = 10;
         }
         break;
     case 10:
-        if ((arg0->m_unkBC >= 0 && step >= arg0->m_unkBC) || (arg0->m_flags & 2)) {
-            arg0->m_unk0C = 20;
+        if ((arg0->m_holdFrames >= 0 && step >= arg0->m_holdFrames) || (arg0->m_flags & 2)) {
+            arg0->m_nextStep = 20;
         }
         break;
     case 20:
@@ -1010,9 +1010,9 @@ extern "C" void renderMain__13EffBloodStay1PQ24Eff011RENDERPARAMPC20tag_I3dPacke
     int temp_a2;
 
     var_s4 = 0;
-    temp_s0 = func_0021B550(func_0021B5A0(arg3, arg1->m_unk08), 0x42, 0x44);
+    temp_s0 = func_0021B550(func_0021B5A0(arg3, arg1->m_curStage), 0x42, 0x44);
     temp_a0 = func_0021B550(func_0021B4F8(temp_s0, func_0021B260(arg2, 0)), 0x47, 0x51001);
-    I3dRenderStage *texture = arg1->m_unk08;
+    I3dRenderStage *texture = arg1->m_curStage;
     *(Stay08Pair *)&stack.words = *(Stay08Pair *)&D_002F20A0;
     temp_v0 = func_0021E488(func_0021E5A0(temp_a0, texture, 1), (const float *)&stack);
     temp_a2 = reinterpret_cast<int>(arg0->m_points);
@@ -1111,7 +1111,7 @@ extern "C" int bloodStay1IsStepped(EffBloodStay1 *arg0, void *arg1)
     float r = arg0->m_radius * 0.5f;
     chk.m_flags = 0;
     chk.m_r1 = r;
-    chk.m_unk1C = r;
+    chk.m_hz = r;
     chk.m_r2 = r;
     if (effIsActorNear(&chk)) {
         Scale4_CEBC scales = D_002F20E0;
@@ -1120,7 +1120,7 @@ extern "C" int bloodStay1IsStepped(EffBloodStay1 *arg0, void *arg1)
             chk.m_cx = arg0->m_origin.x + pt->x;
             chk.m_cz = arg0->m_origin.z + pt->z;
             float r2 = (arg0->m_radius * 0.5f) * scales.v[i];
-            chk.m_unk1C = r2;
+            chk.m_hz = r2;
             chk.m_r1 = r2;
             effCheckFeet(&chk);
             if (chk.m_flags & 0xF) {
@@ -1164,7 +1164,7 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
 {
     struct { EffVec4A8 pos, vel, delta, dir; } stack;
     int again;
-    if ((obj->m_unk08 = obj->m_unk0C) == -1) {
+    if ((obj->m_step = obj->m_nextStep) == -1) {
         return 1;
     }
     float *p = obj->m_4B0;
@@ -1183,14 +1183,14 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
         } else {
             stack.dir = *(EffVec4A8 *)obj->m_4E0;
         }
-        switch (obj->m_unk08 = obj->m_unk0C) {
+        switch (obj->m_step = obj->m_nextStep) {
         case 0:
             if (len > 0.0f) {
                 bloodStay2AddEdge(obj, (EffVec4 *)prev, (EffVec4 *)&stack.vel, (EffVec4 *)&stack.dir);
                 obj->m_430[obj->m_4C8] = 0.0f;
                 *(EffVec4A8 *)obj->m_4E0 = stack.dir;
                 obj->m_4C8++;
-                obj->m_unk0C = 10;
+                obj->m_nextStep = 10;
                 again = 1;
             }
             break;
@@ -1214,7 +1214,7 @@ extern "C" int liveExec__13EffBloodStay2(EffBloodStay2 *obj)
             if (obj->m_4C8 >= 32) {
                 obj->m_4C8 = 31;
                 again = 0;
-                obj->m_unk0C = -1;
+                obj->m_nextStep = -1;
             }
             break;
         }
@@ -1253,9 +1253,9 @@ extern "C" unsigned long long *renderMain__13EffBloodStay2PQ24Eff011RENDERPARAMP
         int index = 1;
         packet = func_0021B550(packet, 0x4E, 0x13A0000E0ULL);
         packet = func_0021B550(packet, 0x42, 0x44);
-        packet = func_0021B5A0(packet, render->m_unk08);
+        packet = func_0021B5A0(packet, render->m_curStage);
         packet = func_0021B4F8(packet, func_0021B260(state, 0));
-        packet = func_0021B5D0(packet, render->m_unk08);
+        packet = func_0021B5D0(packet, render->m_curStage);
         func_00237340(matrix.m);
         const float *vel = obj->m_4B4;
         matrix.m[3][0] = vel[0] * 0.5f;
@@ -1328,7 +1328,7 @@ extern "C" int init__13EffBloodStay3P7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
 extern "C" int liveExec__13EffBloodStay3(EffBloodStay3 *self)
 {
     for (int i = 0; i < 2; i++) {
-        if (self->m_unk24[i] > 0) {
+        if (self->m_spots[i] > 0) {
             return 1;
         }
     }
@@ -1358,13 +1358,13 @@ extern "C" int init__17EffBloodStay3PrimP7Eff0Arg(EffBloodStay3Prim *arg0, EffBl
     if (init__4Eff0P7Eff0Arg(arg0, arg1) == 0) {
         return 0;
     }
-    arg0->m_unk24 = (int) arg1->m_unk10;
-    arg0->m_unk28 = (int) arg1->m_unk14;
+    arg0->m_texIdx = (int) arg1->m_texIdx;
+    arg0->m_mirror = (int) arg1->m_mirror;
     pos = arg1->m_pos;
     *reinterpret_cast<EffVec3 *>(&arg0->m_pos) = *pos;
     arg0->m_pos.w = 1.0f;
-    arg0->m_unk40 = (float) arg1->m_unk1C;
-    arg0->m_unk44 = (float) arg1->m_unk20;
+    arg0->m_rot = (float) arg1->m_rot;
+    arg0->m_alpha = (float) arg1->m_alpha;
     arg0->m_age = 0;
     return 1;
 }
@@ -1389,12 +1389,12 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   Prim08Vec temp;
   long long matrix[8];
   float size = 0.0f;
-  unsigned long long *cmd = func_0021B5A0(func_0021B550(packet, 0x42, 0x44), render->m_unk08);
-  cmd = func_0021E5A0(func_0021B4F8(cmd, func_0021B260(state, 0)), render->m_unk08, 1);
-  switch (obj->m_unk24)
+  unsigned long long *cmd = func_0021B5A0(func_0021B550(packet, 0x42, 0x44), render->m_curStage);
+  cmd = func_0021E5A0(func_0021B4F8(cmd, func_0021B260(state, 0)), render->m_curStage, 1);
+  switch (obj->m_texIdx)
   {
     case 0:
-      if (obj->m_unk28 == 0)
+      if (obj->m_mirror == 0)
     {
       uv.x = 0.0f;
       uv.z = 0.5f;
@@ -1410,7 +1410,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
       break;
 
     case 1:
-      if (!(obj->m_unk28 & 2))
+      if (!(obj->m_mirror & 2))
     {
       uv.x = 0.5f;
       uv.z = 0.5f;
@@ -1428,7 +1428,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   }
 
   cmd = func_0021E488(cmd, &uv.x);
-  temp.w = obj->m_unk44;
+  temp.w = obj->m_alpha;
   temp.x = 1.0f;
   temp.y = 1.0f;
   colorPtr = &color;
@@ -1468,7 +1468,7 @@ extern "C" void renderMain__17EffBloodStay3PrimPQ24Eff011RENDERPARAMPC20tag_I3dP
   memset(&temp, 0, 16);
   temp.y = -1.0f;
   effMatFromDir((Mat4_fda0 *)matrix, (const EffVec4A8 *)&temp);
-  func_00237830((float (*)[4])matrix, (float (*)[4])matrix, obj->m_unk40);
+  func_00237830((float (*)[4])matrix, (float (*)[4])matrix, obj->m_rot);
   temp.y = size;
   temp.x = size;
   temp.w = 1.0f;
@@ -1522,11 +1522,11 @@ extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
-    arg0->m_unk24 = arg1->m_unk10;
+    arg0->m_boxMin = arg1->m_boxMin;
     const char *p = D_002F21C0;
-    arg0->m_unk30 = arg1->m_unk1C;
-    arg0->m_unk3C = arg1->m_unk28;
-    asVec4(arg0->m_unk40) = arg1->m_unk2C;
+    arg0->m_boxMax = arg1->m_boxMax;
+    arg0->m_scale = arg1->m_scale;
+    asVec4(arg0->m_color) = arg1->m_color;
     Model_DCC8 *model = (Model_DCC8 *)arg1->m_model;
     arg0->m_model = model;
     if (model->m_i3r_root == 0) {
@@ -1537,20 +1537,20 @@ extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1
     }
     arg0->m_node = func_0022B3D8(model->m_i3r_root, p);
     if ((((Model_DCC8 *)arg0->m_model)->m_unk1A0 & 0xFF00) == 0x2400) {
-        arg0->m_unk68 = 0.0f;
-        arg0->m_unk60 = 8.0f;
-        arg0->m_unk64 = 25.0f;
-        arg0->m_unk6C = 1.0f;
+        arg0->m_mouthOfsZ = 0.0f;
+        arg0->m_mouthOfsX = 8.0f;
+        arg0->m_mouthOfsY = 25.0f;
+        arg0->m_mouthOfsW = 1.0f;
     } else {
-        arg0->m_unk60 = 0.0f;
-        arg0->m_unk64 = 14.0f;
-        arg0->m_unk68 = 0.0f;
-        arg0->m_unk6C = 1.0f;
+        arg0->m_mouthOfsX = 0.0f;
+        arg0->m_mouthOfsY = 14.0f;
+        arg0->m_mouthOfsZ = 0.0f;
+        arg0->m_mouthOfsW = 1.0f;
     }
-    arg0->m_unk184 = 0.0f;
-    arg0->m_unk70 = 0x3E;
-    arg0->m_unk188 = 0.0f;
-    arg0->m_unk180 = 0;
+    arg0->m_alpha = 0.0f;
+    arg0->m_cycleTick = 0x3E;
+    arg0->m_dAlpha = 0.0f;
+    arg0->m_headIdx = 0;
     breath1AddPoint((char *)arg0);
     return 1;
 }
@@ -1558,31 +1558,31 @@ extern "C" int init__10EffBreath1P7Eff0Arg(EffBreath1 *arg0, EffBreath1Arg *arg1
 extern "C" int liveExec__10EffBreath1(EffBreath1 *arg0)
 {
     breath1AddPoint((char *)arg0);
-    int t = (arg0->m_unk70 + 1) % 70;
-    arg0->m_unk70 = t;
+    int t = (arg0->m_cycleTick + 1) % 70;
+    arg0->m_cycleTick = t;
     if (t == 0) {
         if (breath1IsInBox((Obj_E65C *)arg0) != 0) {
-            arg0->m_unk188 = 0.06f;
-            arg0->m_unk18C = 8.0f;
-            arg0->m_unk184 = 0.0f;
-            arg0->m_unk190 = 0.0f;
+            arg0->m_dAlpha = 0.06f;
+            arg0->m_puffSize = 8.0f;
+            arg0->m_alpha = 0.0f;
+            arg0->m_puffGrow = 0.0f;
         } else {
-            arg0->m_unk70 = 0x37;
-            arg0->m_unk188 = 0.0f;
-            arg0->m_unk18C = 0.0f;
-            arg0->m_unk190 = 0.0f;
-            arg0->m_unk184 = 0.0f;
+            arg0->m_cycleTick = 0x37;
+            arg0->m_dAlpha = 0.0f;
+            arg0->m_puffSize = 0.0f;
+            arg0->m_puffGrow = 0.0f;
+            arg0->m_alpha = 0.0f;
         }
     } else {
-        float f = arg0->m_unk184 + arg0->m_unk188;
-        arg0->m_unk184 = f;
+        float f = arg0->m_alpha + arg0->m_dAlpha;
+        arg0->m_alpha = f;
         if (f >= 1.0f) {
-            arg0->m_unk184 = 1.0f;
-            arg0->m_unk188 = -0.015f;
+            arg0->m_alpha = 1.0f;
+            arg0->m_dAlpha = -0.015f;
         }
-        float g = arg0->m_unk190 + 0.015f;
-        arg0->m_unk190 = g;
-        arg0->m_unk18C += g;
+        float g = arg0->m_puffGrow + 0.015f;
+        arg0->m_puffGrow = g;
+        arg0->m_puffSize += g;
     }
     return 1;
 }
@@ -1593,7 +1593,7 @@ extern BreathSteps D_002F2210;
 extern float D_002F2240;
 extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderParam *render, I3dRenderNode *state, unsigned long long *packet)
 {
-    if (obj->m_unk184 <= 0.0f) {
+    if (obj->m_alpha <= 0.0f) {
         return packet;
     }
     EffVec4A8 vec;
@@ -1601,10 +1601,10 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
     float dist[8];
     int count = 0;
     int i;
-    packet = func_0021B5A0(packet, render->m_unk08);
+    packet = func_0021B5A0(packet, render->m_curStage);
     packet = func_0021B550(packet, 0x42, 0x44);
     packet = func_0021B4F8(packet, func_0021B260(state, 0));
-    I3dRenderStage *tex = render->m_unk08;
+    I3dRenderStage *tex = render->m_curStage;
     vec = D_002F2200;
     packet = func_0021E5A0(packet, tex, 1);
     packet = func_0021E488(packet, &vec.x);
@@ -1616,14 +1616,14 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
         float lens[8];
         i = 0;
         do {
-            lens[i] = obj->m_points[i].m_unk10.x;
+            lens[i] = obj->m_points[i].m_delta.x;
             i++;
         } while (i < 8);
         j = 0;
         for (i = 0; i < 8; i++) {
             float rem = steps.s[i];
             while (j < 8) {
-                idx = (obj->m_unk180 - j + 8) % 8;
+                idx = (obj->m_headIdx - j + 8) % 8;
                 if (lens[idx] < rem) {
                     rem -= lens[idx];
                     j++;
@@ -1631,7 +1631,7 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
                     int prev = (idx + 7) % 8;
                     effMoveToward((float *)&pos[i], (const float *)&obj->m_points[prev], (const float *)&obj->m_points[idx], lens[idx] - rem);
                     count++;
-                    int t = obj->m_unk70 + i;
+                    int t = obj->m_cycleTick + i;
                     pos[i].y += (float)((t * t + t) / 2) * -0.0035f;
                     lens[idx] -= rem;
                     break;
@@ -1659,12 +1659,12 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
                 camera->transform();
                 matrix = *(EffMat4 *)camera->m_mat;
                 vec = D_002F2230;
-                float s = (obj->m_unk18C + (float)((idx * idx + idx) / 2) * 0.015f) * obj->m_unk3C;
+                float s = (obj->m_puffSize + (float)((idx * idx + idx) / 2) * 0.015f) * obj->m_scale;
                 vec.x = vec.y = s;
                 func_00237A40(matrix.m, matrix.m, &vec.x);
                 packet = func_0021E428(packet, matrix.m);
-                vec = obj->m_unk40;
-                float alpha = obj->m_unk184;
+                vec = obj->m_color;
+                float alpha = obj->m_alpha;
                 float w = vec.w;
                 float a;
                 if (idx != 0) {
@@ -1684,7 +1684,7 @@ extern "C" unsigned long long *EffBreath1__vfunc_08(EffBreath1 *obj, EffRenderPa
 
 extern "C" void updateZDepth__10EffBreath1(EffBreath1 *arg0)
 {
-    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_points[arg0->m_unk180]);
+    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_points[arg0->m_headIdx]);
 }
 
 extern "C" void func_002373A8(void *, void *, void *);
@@ -1699,8 +1699,8 @@ extern "C" void breath1AddPoint(char *arg0)
     DogModel *model = (DogModel *)obj->m_model;
     model->transform();
     func_002377D0(matrix, model->m_mat, nodeMat);
-    func_002373A8(&pos, matrix, &obj->m_unk60);
-    int index = obj->m_unk180;
+    func_002373A8(&pos, matrix, &obj->m_mouthOfsX);
+    int index = obj->m_headIdx;
     int ofs = (int)&((EffBreath1 *)0)->m_points[index];
     EffVec4 *previous = (EffVec4 *)((char *)obj + ofs);
     if (e438Abs((double)(pos.x - previous->x)) < 3.0) {
@@ -1712,10 +1712,10 @@ extern "C" void breath1AddPoint(char *arg0)
         }
     }
     int next = (index + 1) % 8;
-    *(EffVec4A8 *)&obj->m_points[next].m_unk00 = pos;
-    func_00237408((float *)&pos, (const float *)&pos, (const float *)&obj->m_points[obj->m_unk180].m_unk00);
-    obj->m_points[next].m_unk10.x = effVecLength3(&pos.x);
-    obj->m_unk180 = next;
+    *(EffVec4A8 *)&obj->m_points[next].m_pos = pos;
+    func_00237408((float *)&pos, (const float *)&pos, (const float *)&obj->m_points[obj->m_headIdx].m_pos);
+    obj->m_points[next].m_delta.x = effVecLength3(&pos.x);
+    obj->m_headIdx = next;
 }
 
 extern "C" int breath1IsInBox(Obj_E65C *arg0)
@@ -1747,10 +1747,10 @@ extern "C" int init__15EffBreath1SpaceP7Eff0Arg(EffBreath1Space *arg0, EffBreath
             arg0->m_max[i] = arg1->m_p0[i];
         }
     }
-    arg0->m_unk3C = arg1->m_unk28;
-    arg0->m_unk40 = arg1->m_unk2C;
-    arg0->m_unk250 = 0;
-    memset(arg0->m_unk50, -1, sizeof(arg0->m_unk50));
+    arg0->m_scale = arg1->m_scale;
+    arg0->m_color = arg1->m_color;
+    arg0->m_scanBatch = 0;
+    memset(arg0->m_breathIds, -1, sizeof(arg0->m_breathIds));
     return 1;
 }
 
@@ -1771,18 +1771,18 @@ extern "C" void breath1SpaceStart(EffBreath1Space *, int);
 
 extern "C" int liveExec__15EffBreath1Space(EffBreath1Space *arg0)
 {
-    int idx = (++arg0->m_unk250 & 0xF) * 8;
+    int idx = (++arg0->m_scanBatch & 0xF) * 8;
     int end = idx + 8;
     do {
         DogActor *m = &D_00298E08->m_actor[idx];
-        if (arg0->m_unk50[idx] == -1) {
+        if (arg0->m_breathIds[idx] == -1) {
             if (m->isAlive() && breath1SpaceHasActor(arg0, m)) {
                 breath1SpaceStart(arg0, idx);
             }
         } else {
             if (!m->isAlive()) {
-                effManRemove((EffMan *)D_00298E08->m_eff_man, arg0->m_unk50[idx]);
-                arg0->m_unk50[idx] = -1;
+                effManRemove((EffMan *)D_00298E08->m_eff_man, arg0->m_breathIds[idx]);
+                arg0->m_breathIds[idx] = -1;
             }
         }
         idx++;
@@ -1809,13 +1809,13 @@ extern "C" void breath1SpaceStart(EffBreath1Space *arg0, int arg1)
     EffBreath1Param param;
     MagScene *scene = D_00298E08;
     param.m_kind = 8;
-    param.m_unk28 = arg0->m_unk3C;
+    param.m_unk28 = arg0->m_scale;
     param.m_unk3C = &scene->m_actor[arg1];
     param.m_unk08 = 0;
     param.m_unk10 = *(EffVec3 *)arg0->m_min;
     param.m_unk1C = *(EffVec3 *)arg0->m_max;
-    param.m_unk2C = arg0->m_unk40;
-    arg0->m_unk50[arg1] = breathSpawn(scene, (Eff0Arg *)&param);
+    param.m_unk2C = arg0->m_color;
+    arg0->m_breathIds[arg1] = breathSpawn(scene, (Eff0Arg *)&param);
 }
 
 extern "C" int breath1SpaceHasActor(EffBreath1Space *arg0, DogModel *arg1)

@@ -207,7 +207,7 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
         arg0->m_func = &TskFrameFunc::execType6;
         gamControlOff(&D_007812C0, 0x100000);
         setStep(arg0, theParam != 0);
-        D_007B205C->m_unk54 = 0;
+        D_007B205C->m_menuEvt = 0;
         break;
     case 7: {
         TskVec4 pos;
@@ -309,9 +309,9 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
         arg0->m_mnuSub = sub;
         mnuSelectOpen(sub);
         MnuSub104 *menu = arg0->m_mnuSub;
-        menu->m_unk54 = p2;
-        menu->m_unk58 = p3;
-        menu->m_unk5C = p4;
+        menu->m_winX = p2;
+        menu->m_winY = p3;
+        menu->m_winZ = p4;
         mnuSelectSetText(menu, (const char *)text, flags);
         arg0->m_func = &TskFrameFunc::execType8;
         break;
@@ -1257,13 +1257,13 @@ extern "C" int taskMsgCtor(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRe
     scene = D_006E9840.getScene();
     arg0->m_mode = arg5;
     arg0->m_cnt = 0;
-    temp_v0_2 = sceneOpenWindow(scene, arg3->m_h, arg3->m_unk10, arg3->m_unk18, -1);
+    temp_v0_2 = sceneOpenWindow(scene, arg3->m_h, arg3->m_texH, arg3->m_unk18, -1);
     arg0->m_time = arg6;
     arg0->m_window_no = temp_v0_2;
     arg0->m_cnt = 0;
     arg3->m_w = 0x8001;
-    D_006E9840.setWindowRect(arg0->m_window_no, arg3->m_x, arg3->m_y, 0x8001, arg3->m_h, arg3->m_unk10);
-    sceneSetWindowTexRect(scene, arg0->m_window_no, 0, 0, arg3->m_h, arg3->m_unk10);
+    D_006E9840.setWindowRect(arg0->m_window_no, arg3->m_x, arg3->m_y, 0x8001, arg3->m_h, arg3->m_texH);
+    sceneSetWindowTexRect(scene, arg0->m_window_no, 0, 0, arg3->m_h, arg3->m_texH);
     temp_a1 = arg0->m_window_no;
     if (arg4 != 0) {
         sceneSetPageAlpha(scene, temp_a1, 1);
@@ -1388,10 +1388,10 @@ extern "C" void taskMsgSetText(TskMsgMan *arg0, const char *arg1, int arg2, int 
     sceneClearPage(scene, (unsigned int)arg0->m_window_no);
     sceneCloseWindow(scene, (unsigned int)arg0->m_window_no);
     arg0->m_rect.m_w = 0x8001;
-    no = sceneOpenWindow(scene, arg0->m_rect.m_h, arg0->m_rect.m_unk10, arg0->m_rect.m_unk18, -1);
+    no = sceneOpenWindow(scene, arg0->m_rect.m_h, arg0->m_rect.m_texH, arg0->m_rect.m_unk18, -1);
     arg0->m_window_no = no;
-    D_006E9840.setWindowRect(no, arg0->m_rect.m_x, arg0->m_rect.m_y, arg0->m_rect.m_w, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
-    sceneSetWindowTexRect(scene, (unsigned int)arg0->m_window_no, 0, 0, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
+    D_006E9840.setWindowRect(no, arg0->m_rect.m_x, arg0->m_rect.m_y, arg0->m_rect.m_w, arg0->m_rect.m_h, arg0->m_rect.m_texH);
+    sceneSetWindowTexRect(scene, (unsigned int)arg0->m_window_no, 0, 0, arg0->m_rect.m_h, arg0->m_rect.m_texH);
     if (arg4 != 0) {
         sceneSetPageAlpha(scene, (unsigned int)arg0->m_window_no, 1);
         sceneSetPageBgColor(scene, (unsigned int)arg0->m_window_no, 0);

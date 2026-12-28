@@ -84,7 +84,7 @@ struct GamUnqC0_90 {
     ACHRUnqStat m_stat;             // +0x80
     unsigned int m_flg;             // +0x90
     unsigned int m_flg94;           // +0x94: unqSetFlag94/154/194
-    unsigned short m_unk98[0x14];
+    unsigned short m_emyAttrs[0x14];
 };
 
 struct GamUnqE0 {
@@ -100,28 +100,28 @@ struct GamUnqC0_B0 {
     GamUnqCommon m_common;          // +0x00
     unsigned short m_sub80[0x18];   // +0x80
     unsigned int m_flg;             // +0xB0
-    unsigned short m_unkB4[0x06];
+    unsigned short m_itemAttrs[0x06];
 };
 
 struct GamUnq200 {
     GamUnqCommon m_common;          // +0x00
     unsigned short m_sub80[0x18];   // +0x80: FCHRstat::m_unk284 points here
     unsigned int m_flg;             // +0xB0
-    unsigned short m_unkB4[3];
+    unsigned short m_itemAttrs[3];
     char m_text[0x100];             // +0xBA: mnuStockReadStore writes the item's text here
     unsigned short m_unk1BA;        // +0x1BA
     unsigned short m_unk1BC;        // +0x1BC
-    unsigned short m_unk1BE;        // +0x1BE
-    unsigned short m_unk1C0;        // +0x1C0
+    unsigned short m_attackType;        // +0x1BE
+    unsigned short m_atkAttr;        // +0x1C0
     unsigned short m_unk1C2;        // +0x1C2
-    int m_unk1C4;                   // +0x1C4
-    float m_unk1C8;                 // +0x1C8
+    int m_atkBonus;                   // +0x1C4
+    float m_atkMul;                 // +0x1C8
     unsigned short m_unk1CC;        // +0x1CC
-    unsigned short m_unk1CE;        // +0x1CE
+    unsigned short m_healPct;        // +0x1CE
     unsigned short m_unk1D0;        // +0x1D0
-    float m_unk1D4;                 // +0x1D4
+    float m_atkRange;                 // +0x1D4
     unsigned short m_unk1D8[0x12];  // +0x1D8
-    int m_unk1FC;
+    int m_boardId;
 };
 
 // Small lookup table helper (ctor valueTableAlloc in game/gamstat.cpp; methods
@@ -160,21 +160,21 @@ public:
     unsigned short m_uid;           // +0x128: getUID, get_o_uid
     unsigned short m_smellUid[3];   // +0x12A..+0x12E: copied from GamUnqCommon::m_smellUid1..3
     int m_areaNo;                   // +0x130: get_o_area_no
-    int m_unk134;                   // +0x134
+    int m_scrBit;                   // +0x134
     int m_inuFunc;                  // +0x138: get_o_inu_func
-    int m_unk13C;                   // +0x13C
+    int m_lastMtn;                   // +0x13C
     unsigned int m_flgV;            // +0x140: get_flg_v, set_flg_v
     float m_tmp;                    // +0x144: getTmp, setTmp
-    int m_unk148;                   // +0x148
+    int m_modelNo;                   // +0x148
     int m_unk14C;                   // +0x14C
     tagColParam m_colPrm;           // +0x150: getColPrm, setColPrmImdy, restoreColPrm
     unsigned char m_unk180[0x10];
     float m_posParam[4];            // +0x190: getPosParam
     float m_rotParam[4];            // +0x1A0: getRotParam
-    int m_unk1B0[0x10];             // +0x1B0..+0x1EF: objGetWork/18C/19C
+    int m_work[0x10];             // +0x1B0..+0x1EF: objGetWork/18C/19C
     float m_keepPos[4];             // +0x1F0: getKeepPosPtr, setKeepPos; objSetSector copies 4 floats
     unsigned char m_unk200[0x10];
-    char m_unk210[0x10];            // +0x210: a 16-character name (parameter 0x1004)
+    char m_modelName[0x10];            // +0x210: a 16-character name (parameter 0x1004)
     tagColParam m_colPrmKeep;       // +0x220: getColPrmKeep, setColPrm (which also sets m_colPrm)
     float m_tmp2;                   // +0x250: getTmp2, setTmp2
     int m_attachID;                 // +0x254: get_attach_id, set_attach_id
@@ -261,51 +261,51 @@ public:
         void (ACHRstat::*m_getterFns[34])(void *);
     };
     int m_unk390[16];                   // +0x390..+0x3CF
-    int m_unk3D0;                       // +0x3D0
+    int m_mtnTask;                       // +0x3D0
     int m_moveTaskID;                   // +0x3D4: get_a_move_type; task ID cleared in achrEndTasks
     int m_rotTaskID;                    // +0x3D8: task ID checked in achrIsTurnDone / cleared in 1DA07C
     int m_mtnTaskID;                    // +0x3DC: task ID checked in achrIsMoveDone / cleared in 1DA07C
     int m_actionTaskID;                 // +0x3E0: task ID of TskAttack, TskDamage or TskMoveSecta; cleared in achrEndTasks / 1DA1B4
-    int m_unk3E4;                       // +0x3E4: task ID cleared in achrRemove
-    int m_unk3E8;                       // +0x3E8: task ID cleared in achrRemove
+    int m_colGrowTaskID;                       // +0x3E4: task ID cleared in achrRemove
+    int m_avoidTaskID;                       // +0x3E8: task ID cleared in achrRemove
     int m_damageFlg[4];                 // +0x3EC..+0x3FB: flag words; a flag is word (f >> 24), bits (f & 0xFFFFFF): hasDamageFlag, gamSetDamageFlag sets them, TskDamage too
     float m_offsetRot;                  // +0x3FC: get_a_offset_rot
     GamUnqCommon *m_unqInfo;            // +0x400: get_o_name_jpn..get_o_node_name
     ACHRUnqStat *m_unqStat;             // +0x404: get_a_max_lp..get_a_neck_rot_range
-    float m_unk408;                     // +0x408
+    float m_savedMtnSpeed;                     // +0x408
     int m_walkMtn;                      // +0x40C: property 0x1100, the walk motion move tasks start (2 at first)
     int m_turnMtnPos;                   // +0x410: property 0x1101, the turn motion for a turn of 0 or more (-1 at first)
     int m_turnMtnNeg;                   // +0x414: property 0x1102, the turn motion for a negative turn (-1 at first)
     float m_walkMtnSpeed;               // +0x418: property 0x1103, the motion's frame step (achrSetMotionSpeed sets it and the scene's)
     float m_rotSpeed;                   // +0x41C: property 0x1104, turn rate
-    float m_unk420;                     // +0x420: property 0x1105 (pi at first)
-    GamUnqCommon *m_unk424;             // +0x424: GamUnqMan entry pointer
-    unsigned short m_unk428;            // +0x428
+    float m_backTurnAngle;                     // +0x420: property 0x1105 (pi at first)
+    GamUnqCommon *m_unqRecord;             // +0x424: GamUnqMan entry pointer
+    unsigned short m_equipItemUid;            // +0x428
     unsigned short m_unk42A;            // +0x42A
-    unsigned short m_unk42C;            // +0x42C
+    unsigned short m_basePos;            // +0x42C
     unsigned short m_unk42E;            // +0x42E
     unsigned short m_unk430;            // +0x430
     unsigned short m_unk432;            // +0x432
     unsigned short m_unk434;            // +0x434
     unsigned char m_unk436[0x06];
-    int m_unk43C;                       // +0x43C
+    int m_weaponOid;                       // +0x43C
     unsigned short m_unk440;            // +0x440
     unsigned short m_unk442;            // +0x442
     float m_unk444;                     // +0x444
     float m_unk448;                     // +0x448
     unsigned short m_unk44C;            // +0x44C
-    unsigned short m_unk44E;            // +0x44E
-    float m_unk450;                     // +0x450
+    unsigned short m_reviveCount;            // +0x44E
+    float m_sightRange;                     // +0x450
     unsigned short m_unk454;            // +0x454
     unsigned short m_unk456;            // +0x456
     unsigned short m_unk458;            // +0x458
     unsigned short m_unk45A;            // +0x45A
     int m_unk45C;                       // +0x45C
     float m_unk460;                     // +0x460
-    unsigned short m_unk464;            // +0x464
-    unsigned short m_unk466;            // +0x466
+    unsigned short m_weaponUid;            // +0x464
+    unsigned short m_atkSector;            // +0x466
     unsigned short m_unk468;            // +0x468
-    unsigned short m_unk46A;            // +0x46A
+    unsigned short m_maxComboHits;            // +0x46A
     unsigned short m_unk46C;            // +0x46C
     unsigned short m_unk46E;            // +0x46E
     unsigned short m_unk470;            // +0x470
@@ -380,8 +380,8 @@ inline ACHRstat::ACHRstat(int theStat, int theOID, int theChrID, unsigned short 
     m_rotTaskID = -1;
     m_mtnTaskID = -1;
     m_actionTaskID = -1;
-    m_unk3E4 = -1;
-    m_unk3E8 = -1;
+    m_colGrowTaskID = -1;
+    m_avoidTaskID = -1;
     achrInitByUid(this, theUID);
     achrInitGetters(this);
 }
@@ -400,7 +400,7 @@ public:
     // +0x28C..+0x2A3: values func_001DB408 reads and fchrSetValue writes
     // by parameter number, each in its own type.
     union {
-        int m_unk28C;                   // +0x28C: params 0x20, 0x36, 0x41
+        int m_doorId;                   // +0x28C: params 0x20, 0x36, 0x41
         unsigned short m_unk28C_u16;    // +0x28C: param 0x32
     };
     union {
@@ -416,7 +416,7 @@ public:
             int m_unk294;               // +0x294: params 0x34, 0x38, 0x3F
             int m_unk298;               // +0x298: params 0x35, 0x3A
         };
-        FCHRstatParam16 m_unk294_16;    // +0x294: param 0x43 (16 bytes)
+        FCHRstatParam16 m_placedPos;    // +0x294: param 0x43 (16 bytes)
     };
     unsigned char m_pad2A4[0x1C];       // -> 0x2C0
 
@@ -437,9 +437,9 @@ inline FCHRstat::FCHRstat(int theStat, int theOID, int theChrID, unsigned short 
 // Methods: mapGetName..mapGetMarkers.
 struct GamMapObj {
     unsigned char m_unk000[0x1C0];
-    int m_unk1C0;                       // +0x1C0: mapReadInfo, mapGetPlace
+    int m_placeNo;                       // +0x1C0: mapReadInfo, mapGetPlace
     unsigned char m_unk1C4[0x0C];
-    int m_unk1D0;                       // +0x1D0: mapReadInfo
+    int m_floorNo;                       // +0x1D0: mapReadInfo
     unsigned char m_unk1D4[0x2C];       // -> 0x200
 };
 
@@ -521,12 +521,12 @@ struct GamTrgElem {
     int m_ftbKey;                       // +0x24: the GamTrgFtb entry m_ftb is found by (flag 0x20)
     unsigned int m_interval;            // +0x28: frames between two firings (flag 4)
     int m_id;                           // +0x2C (also top 2 bits checked in trgDropActive)
-    int m_unk30;                        // +0x30
-    int m_unk34;                        // +0x34
+    int m_scrId;                        // +0x30
+    int m_scrFunc;                        // +0x34
     unsigned int m_prio;                // +0x38: the active list is sorted by its low half
     float m_range;                      // +0x3C: distance to the actor (flags 0x400, 0x1000, 0x80800)
     unsigned int m_nextTime;            // +0x40: the next firing's time (flag 4)
-    int m_unk44;                        // +0x44: an actor's object id
+    int m_actorOid;                        // +0x44: an actor's object id
     int m_oid2;                         // +0x48: the other actor's
     int m_chr1;                         // +0x4C: their actor numbers, -1 until found
     int m_chr2;                         // +0x50
@@ -543,7 +543,7 @@ struct GamTrgElem {
     unsigned short m_uid;               // +0x64: an item's or object's id (flags 0x40, 0x80, 0x200), 0xFFFF any
     unsigned short m_unk66;             // +0x66
     int m_room;                         // +0x68: func_001445C8's / cmdGetBwnFound's value (m_flg70)
-    int m_unk6C;                        // +0x6C: func_001445D0's value (m_flg70 0x200000)
+    int m_subRoom;                        // +0x6C: func_001445D0's value (m_flg70 0x200000)
     unsigned int m_flg70;               // +0x70
     unsigned int m_unk74[3];            // +0x74
     float m_corner2[2];                 // +0x80: the quad's third and fourth corner (x, z; flag 0x40000)
@@ -585,8 +585,8 @@ public:
     GamPool<GamTrgElem, 0x8> m_list2;   // +0x18380..+0x18B3F (nodes at +0x18540)
     GamDynPool<GamTrgFtb> *m_ftbPool;   // +0x18B40: allocated in trgInit
     unsigned char m_unk18B44[0x14];
-    int m_unk18B58;                     // +0x18B58: zeroed in trgManInit
-    int m_unk18B5C;                     // +0x18B5C: zeroed in trgClearTouched
+    int m_prevTrgNode;                     // +0x18B58: zeroed in trgManInit
+    int m_touchedCount;                     // +0x18B5C: zeroed in trgClearTouched
     unsigned char m_unk18B60[0x20];     // -> 0x18B80
 };
 

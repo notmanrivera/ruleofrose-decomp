@@ -451,7 +451,7 @@ extern "C" void pcMoveBy(MagLifePC *self, DogVector *move, float rot, float turn
         zero.m_y = 0.0f;
         zero.m_x = 0.0f;
         actor->moveBy(zero, rot, turn);
-    } else if (self->m_scene->m_unk022B8 != 0) {
+    } else if (self->m_scene->m_noMoveClip != 0) {
         actor->moveBy(*move, rot, turn);
     } else {
         DogVector origin(actor->m_pos);
