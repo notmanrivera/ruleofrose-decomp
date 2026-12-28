@@ -1980,9 +1980,8 @@ static void hw_lost()
 
 bool gs_wants_card()
 {
-    static const bool test = getenv("ROR_GS_CARD") != nullptr;      // at the original size too
-    return g_enhance.resolution > 1 || g_enhance.smooth != 0.0f
-        || g_enhance.textures != 0.0f || !g_opt.dump_textures.empty() || g_enhance.corners != 0.0f || g_enhance.vignette != 0.0f || g_enhance.colour != 0.0f || test;
+    return g_enhance.resolution > 1 || g_enhance.card != 0.0f || g_enhance.smooth != 0.0f
+        || g_enhance.textures != 0.0f || !g_opt.dump_textures.empty() || g_enhance.corners != 0.0f || g_enhance.vignette != 0.0f || g_enhance.colour != 0.0f;
 }
 std::atomic<bool> g_card_draws{false};
 

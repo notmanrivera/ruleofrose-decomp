@@ -300,6 +300,7 @@ static const char *const kWordsEs[][2] = {
     {"Voices", "Voces"}, {"loudness of the voices, not in films", "volumen de las voces, salvo en los videos"},
     {"Sounds", "Sonidos"}, {"loudness of steps, doors, blows and the rest", "volumen de pasos, puertas, golpes y demás"},
     {"Film grain", "Grano de película"}, {"the noise over the picture; 0 takes it away", "el ruido sobre la imagen; 0 lo quita"},
+    {"Lighter drawing", "Dibujo más ligero"}, {"the graphics card draws the original size too: for slow processors", "la tarjeta de video dibuja también el tamaño original: para procesadores lentos"},
     {"Sharper picture", "Imagen más nítida"}, {"drawn by the graphics card, so many times the original size", "la dibuja la tarjeta de video, a tantas veces el tamaño original"},
     {"60 pictures", "60 imágenes"}, {"twice as many pictures a second; the game itself goes as always", "el doble de imágenes por segundo; el juego va igual que siempre"},
     {"Wide screen", "Pantalla ancha"}, {"sees more to the sides, for a 16:9 screen; films stay as they are", "se ve más a los lados, para pantallas 16:9; los videos no cambian"},

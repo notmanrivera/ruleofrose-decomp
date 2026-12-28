@@ -88,7 +88,11 @@ class Model:
 
     def batches(self, material):
         """(positions, normals, [(corners, colours, uvs)]) of each batch."""
-        for b in self.kids(self.kids(self.submesh(material))[0]):
+        yield from self.batches_of(self.submesh(material))
+
+    def batches_of(self, sub):
+        """The same for any 0x4D node."""
+        for b in self.kids(self.kids(sub)[0]):
             k = self.kids(b)
             strips = []
             for s in self.kids(self.kids(self.kids(k[0])[0])[0]):
@@ -101,8 +105,12 @@ class Model:
 
     def triangles(self, material):
         """n x 3 corners x (position 3, normal 3, colour 3, uv 2), counterclockwise."""
+        return self.triangles_of(self.submesh(material))
+
+    def triangles_of(self, sub):
+        """The same for any 0x4D node."""
         out = []
-        for pos, nrm, strips in self.batches(material):
+        for pos, nrm, strips in self.batches_of(sub):
             for v, c, t in strips:
                 full = np.concatenate([pos[v[:, 0], :3], nrm[v[:, 0], :3], c[:, :3], t[:, :2]], 1)
                 for i in range(2, len(v)):

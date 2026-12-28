@@ -355,6 +355,8 @@ static bool read_added(const Extended &x, int64_t pos, uint8_t *buf, int64_t n)
         const int64_t from = std::max<int64_t>(pos, a.at), to = std::min<int64_t>(pos + n, (int64_t)a.at + a.size);
         if (from >= to)
             continue;
+        if (from == a.at && !g_opt.log_path.empty())
+            log("models: %s", a.path.c_str() + g_opt.models.size() + 1);
         FILE *f = fopen(a.path.c_str(), "rb");
         if (!f || !file_seek(f, from - a.at)) {
             log("models: cannot read %s", a.path.c_str());

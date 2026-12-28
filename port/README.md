@@ -220,6 +220,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `music`, `voices`, `effects` | 1 | 1 | loudness of each, 0 to 2 (films keep theirs) |
 | `grain` | 1 | 1 | the film grain over the picture, 0 to 1 |
 | `resolution` | 2 | 1 | the picture drawn by the graphics card (OpenGL 3.3) so many times larger each way, 2 to 4; 1 is the original, drawn by the processor |
+| `card` | 1 | 0 | the graphics card draws the original size too: lighter for a slow processor, and nearly the same picture |
 | `smooth` | 1 | 0 | 60 pictures a second instead of 30: between two pictures of the game, one with everything half way. The game itself goes as always. Drawn by the graphics card (OpenGL 3.3); without it, 30 |
 | `wide` | 1 | 0 | the scene seen 4/3 as wide, for a 16:9 screen; menus and texts keep their shape, films stay at 4:3 |
 | `bright` | 1 | 1 | the picture brighter, up to 2, the dark parts most |
@@ -290,6 +291,7 @@ python port/tools/characters.py --iso RuleOfRose.iso --out models --round BWN/bw
 python port/tools/models.py --iso RuleOfRose.iso --room au_vipwa --list
 python port/tools/models.py --iso RuleOfRose.iso --room au_vipwa --out models \
     --blender blender --round au_vipwa_isu
+python port/tools/characters.py --iso RuleOfRose.iso --out models --round ITEM
 ```
 
 The first gives Jennifer, while you play, the mesh the disc has for the scenes
@@ -300,7 +302,11 @@ group alone, `ENEMY`, is all of it): up to four times the triangles,
 where it shows, on the curve their own
 shading already draws, with the same points, pictures and bones. The
 other two list a room's meshes and round the
-ones named. The files are the game's: do not commit or publish them.
+ones named. The things seen close are `ITEM` (what she holds, finds or is
+shown), the locks and boxes of `INST` (`INST/instdialkey`...) and, with
+`--within 90`, what is smaller than 90 cm of `FIX`: their round sides are
+rounded and their edges stay.
+The files are the game's: do not commit or publish them.
 With `models` on, the game has 64 MB more memory than on the PS2: 16 for each
 picture's drawing orders, which many round characters at once overflow, and the
 rest for the models themselves.
