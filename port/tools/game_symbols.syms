@@ -11,6 +11,9 @@ _ZdaPv ror_game_operator_delete_array
 # has there (port/src/sdk/misc.cpp says why).
 malloc ror_game_malloc
 free ror_game_free
+# The PS2's random numbers (port/src/sdk/misc.cpp says why).
+rand ror_game_rand
+srand ror_game_srand
 # Symbols the host's linker defines too: the game's own refer to the PS2
 # executable (gen_link.py looks them up without the ror_ps2_ prefix).
 _end ror_ps2__end

@@ -10220,8 +10220,8 @@ extern unsigned long long *func_00229B70(unsigned long long *, const I3rItemEntr
 extern unsigned long long *func_0022A050(unsigned long long *, const I3rItemEntry *, const I3dFogState *,
                                          const I3rRenderItemAdjustment *, int, unsigned char, float);
 // Two words for VU1's memory, then the VIF code that starts the program at 1
-// (MSCAL).
-extern const unsigned long long D_003037C0[2] = {0x0A, 0x14000001};
+// (MSCAL). The DMA reads it from where it lies, which must be a multiple of 16.
+extern const unsigned long long D_003037C0[2] __attribute__((aligned(16))) = {0x0A, 0x14000001};
 // Builds the packets that draw an item: the view and the fog once, then for
 // each entry its texture, its material, its lights and its vertices.
 void func_00228CE8(I3dRenderBatch *theBatch, I3dRenderStage *theStage,

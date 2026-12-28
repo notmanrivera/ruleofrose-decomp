@@ -75,6 +75,19 @@ unsigned char *ror_packets(unsigned char *own, int *size)
     return (unsigned char *)(uintptr_t)(GUEST_END - MORE_PACKETS);
 }
 
+// The PS2's own rand (newlib's, src/sdk/libc/rand.cpp): 31 bits, which the game
+// divides by 2147483520.0f. Windows' has 15, so there each such number was
+// almost zero, and drops thrown in all directions went the same way.
+static unsigned long long g_random = 1;
+
+void ror_game_srand(unsigned int seed) { g_random = seed; }
+
+int ror_game_rand(void)
+{
+    g_random = g_random * 6364136223846793005ULL + 1;
+    return (int)(g_random >> 32 & 0x7FFFFFFF);
+}
+
 // malloc and free as the game's code sees them. It only takes one block, for
 // its own heap (heapInit, src/unk/001056E8.cpp), which has to be in the PS2's
 // RAM: scripts are MIPS code that the game loads into it and interprets

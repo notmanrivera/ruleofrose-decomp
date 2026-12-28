@@ -770,6 +770,13 @@ void dma_chain(int channel, uint32_t tag, bool tte)
             break;
         }
         const uint32_t qwc = t[0] & 0xFFFF, id = t[0] >> 28 & 7, addr = t[1];
+        // Data of ours that needs aligned(16) and does not ask for it: the
+        // compiler may place it well on one system and not on another.
+        static uint32_t told;
+        if (addr & 15 && id != 1 && id < 6 && addr != told) {
+            told = addr;
+            log("DMA %d: %08X is not a multiple of 16 (tag %u at %08X)", channel, addr, n, tag);
+        }
         uint32_t from = tag + 16, next = 0;
         bool last = false;
         switch (id) {
