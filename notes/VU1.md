@@ -106,3 +106,23 @@ With 1011.y below zero 636 holds the clipping space's position, and the place is
 
 There is no skinning here: the CPU does it (`func_00225670`, `func_00225AF0`) and
 the positions arrive already moved. A renderer can start from those.
+
+## What the game really asks for
+
+Counted while the port played five places from saved games (2.6 million programs), by the
+routines each list went through:
+
+| Share of the programs | List | What |
+|---|---|---|
+| 43.7 % | 190, 00E, then 168, 389 or both, 3DC (or 3DE) | draw a strip; 1.5 % of all programs cut triangles on the way |
+| 25.9 % | 011, 00A, some with 190 or 15E between | send a packet that is ready, set places |
+| 12.2 % | 190, 015 | the positions of a group of vertices |
+| 8.8 % | 190 | set places |
+| 8.8 % | 0C8, 039, 19A, 066 | lights: point 4.7, directional 3.8, spot 0.3, directional with shine 0.02 |
+| 0.4 % | 321 | texture places from the position |
+| 0.3 % | 712 | a quad of an effect |
+
+Never seen there: 108, 212, 2BC, 2E4, 0B6, 320, 34D, 398, 39B, 3CA, 780 and the shadow volumes. So a
+renderer can start with positions, four lights, the strip with its texture matrix, fog and the quad;
+the rest can stop with a message until a place asks for it. Not covered: menus, films, fights
+with every enemy, and most rooms.
