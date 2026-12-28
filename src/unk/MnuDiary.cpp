@@ -26,10 +26,10 @@ static inline GamUnqMan *gamUnq() { return D_007812C0.getUnqMan(); }
 extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 // The real parameter is a GamItemStock (game/gamman.h); a GamItem, which
-// has no operator=, keeps func_0019BEB0's copy as the game has it.
-extern "C" void func_0019B020(MnuStock *, int);
-extern "C" void func_0019B384(MnuStock *, int);
-extern "C" void func_0019BD6C(MnuStock *);
+// has no operator=, keeps mnuStockExchange's copy as the game has it.
+extern "C" void mnuStockReadStore(MnuStock *, int);
+extern "C" void mnuStockReadBag(MnuStock *, int);
+extern "C" void mnuStockRefreshRows(MnuStock *);
 extern "C" int mnuRpkInit(MnuRpk *, int);
 extern "C" int diaryCanTurn(MnuDiary *, int);
 extern "C" int diaryFindFreePaper(MnuDiary *);
@@ -40,20 +40,20 @@ extern "C" void func_00193FEC(MnuBase *, int, int);
 extern "C" void diarySetBaseTex(MnuDiary *, int, int);
 extern "C" void diarySetPaperTex(MnuDiary *, int, int, int);
 extern "C" void diaryShowText(MnuDiary *, int);
-extern "C" void func_0019A6B8(MnuStock *);
-extern "C" int func_0019A780(MnuStock *);
-extern "C" int func_0019A7D8(MnuStock *);
-extern "C" int func_0019A824(MnuStock *, BedPad *);
-extern "C" int func_0019AE20(MnuStock *);
-extern "C" void func_0019C0E4(MnuStock *, int);
-extern "C" void func_0019DBC8(MnuStock *, int, int);
+extern "C" void mnuStockTerm(MnuStock *);
+extern "C" int mnuStockOpen(MnuStock *);
+extern "C" int mnuStockClose(MnuStock *);
+extern "C" int mnuStockRun(MnuStock *, BedPad *);
+extern "C" int mnuStockResetCursors(MnuStock *);
+extern "C" void mnuStockRefresh(MnuStock *, int);
+extern "C" void mnuStockShowRowName(MnuStock *, int, int);
 extern "C" void diaryTurn(MnuDiary *, int, int);
 extern "C" void *func_0022AED8(void *, int);
 extern "C" void func_00193868(MnuBase *);
 
-extern "C" int func_0019C048(MnuStock *, int);
-extern "C" int func_0019FB88(MnuStock *, int, int);
-extern "C" void func_0019E010(MnuStock *, GamItem *);
+extern "C" int mnuStockFindSlot(MnuStock *, int);
+extern "C" int mnuStockCheckFlag(MnuStock *, int, int);
+extern "C" void mnuStockShowItemText(MnuStock *, GamItem *);
 extern int D_002999B0[], D_002999A0[];
 extern "C" char D_002F8228[];
 extern int D_002A42C0;
@@ -90,7 +90,7 @@ struct Base_9A598 {
 struct Obj_9A598 : public Pad_9A598, public Base_9A598 {
     Spr_9A598 m_spr;
     int m_1540;
-    ~Obj_9A598() asm("func_0019A598");
+    ~Obj_9A598() asm("mnuStockDtor");
 };
 extern MnuDiaryInfo D_0029C368[];
 extern MnuFixedVec3 D_002A3150[];
@@ -982,7 +982,7 @@ extern "C" void diaryShowText(MnuDiary *arg0, int arg1)
     func_001874F4((MsgWin *)arg0->m_msgs, arg0->m_msgId, arg0->m_textBuf, 0);
 }
 
-extern "C" void func_0019A52C(MnuStock *arg0)
+extern "C" void mnuStockCtor(MnuStock *arg0)
 {
     MnuMsgWin *temp_a0;
     MnuMsgWin *var_s0;
@@ -998,19 +998,19 @@ extern "C" void func_0019A52C(MnuStock *arg0)
     } while (var_s2 != -1);
     new (&arg0->m_rpk) MnuRpk;
     arg0->m_open = 0;
-    func_0019AE20(arg0);
+    mnuStockResetCursors(arg0);
     arg0->m_active = 0;
 }
 
 
 Obj_9A598::~Obj_9A598() {
-    func_0019A7D8((MnuStock *)this);
+    mnuStockClose((MnuStock *)this);
     if (m_1540 == 1) {
-        func_0019A6B8((MnuStock *)this);
+        mnuStockTerm((MnuStock *)this);
     }
 }
 
-extern "C" void func_0019A650(MnuStock *arg0, int arg1)
+extern "C" void mnuStockInit(MnuStock *arg0, int arg1)
 {
     int var_s2 = 1;
 
@@ -1019,13 +1019,13 @@ extern "C" void func_0019A650(MnuStock *arg0, int arg1)
         arg0->m_cursor[3] = 0;
         mnuRpkInit(&arg0->m_rpk, 0x8A);
         arg0->m_rpk.m_loader.m_texInfo = (DogTexInfo *)arg1;
-        func_0019A780(arg0);
+        mnuStockOpen(arg0);
         arg0->m_active = var_s2;
         arg0->m_flg2B = var_s2;
     }
 }
 
-extern "C" void func_0019A6B8(MnuStock *arg0)
+extern "C" void mnuStockTerm(MnuStock *arg0)
 {
     if (arg0->m_active != 0) {
         mnuRpkTerm(&arg0->m_rpk);
@@ -1034,12 +1034,12 @@ extern "C" void func_0019A6B8(MnuStock *arg0)
         sceneClearPage(scene, (unsigned int)arg0->m_unk1580);
         sceneCloseWindow(scene, (unsigned int)arg0->m_unk1580);
         func_00187464((MsgWin *)arg0->m_msgs);
-        func_0019A7D8(arg0);
+        mnuStockClose(arg0);
         arg0->m_active = 0;
     }
 }
 
-extern "C" int func_0019A730(MnuStock *arg0)
+extern "C" int mnuStockIsActive(MnuStock *arg0)
 {
     return arg0->m_active;
 }
@@ -1048,13 +1048,13 @@ extern "C" int func_0019A730(MnuStock *arg0)
 extern "C" void func_0019A738(void) {
 }
 
-extern "C" int func_0019A740(MnuStock *arg0, BedPad *arg1)
+extern "C" int mnuStockStep(MnuStock *arg0, BedPad *arg1)
 {
-    return func_0019A824(arg0, arg1);
+    return mnuStockRun(arg0, arg1);
 }
 
 
-extern "C" void func_0019A754(MnuStock *arg0, int arg1)
+extern "C" void mnuStockDraw(MnuStock *arg0, int arg1)
 {
     MnuRpk *rpk = &arg0->m_rpk;
     arg0->m_renderCtx = arg1;
@@ -1065,7 +1065,7 @@ extern "C" void func_0019A754(MnuStock *arg0, int arg1)
 }
 
 
-extern "C" int func_0019A780(MnuStock *arg0)
+extern "C" int mnuStockOpen(MnuStock *arg0)
 {
     if (arg0->m_open == 1) {
         return -1;
@@ -1081,12 +1081,12 @@ extern "C" int func_0019A780(MnuStock *arg0)
     return 0;
 }
 
-extern "C" int func_0019A7D8(MnuStock *arg0)
+extern "C" int mnuStockClose(MnuStock *arg0)
 {
     if (arg0->m_open == 0) {
         return -1;
     }
-    func_0019C0E4(arg0, 1);
+    mnuStockRefresh(arg0, 1);
     arg0->m_open = 0;
     return 0;
 }
@@ -1143,15 +1143,15 @@ extern int D_002999B0[], D_002999A0[];
 extern MnuRpkEntry D_0029C430[];
 extern "C" void sprTexStartLoad(SprTexture *, MnuRpkEntry *, const char *);
 extern "C" int sprTexStep(SprTexture *);
-extern "C" void func_0019C16C(MnuStock *);
-extern "C" void func_0019AE78(MnuStock *);
-extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx);
-extern "C" int func_0019AFB0(MnuStock *, int);
+extern "C" void mnuStockInitSprites(MnuStock *);
+extern "C" void mnuStockReadAllowed(MnuStock *);
+extern "C" void mnuStockShowRowCount(MnuStock *self, int spr, int buf, int idx);
+extern "C" int mnuStockCanScroll(MnuStock *, int);
 extern "C" void gamFadeOutIcon(GamMan *, int, int);
-extern "C" int func_0019CF48(MnuStock *, BedPad *);
-extern "C" int func_0019E474(MnuStock *, BedPad *);
-extern "C" int func_0019FBC8(MnuStock *, BedPad *);
-extern "C" int func_0019CEAC(MnuStock *, BedPad *);
+extern "C" int mnuStockRunKinds(MnuStock *, BedPad *);
+extern "C" int mnuStockRunList(MnuStock *, BedPad *);
+extern "C" int mnuStockRunBag(MnuStock *, BedPad *);
+extern "C" int mnuStockStepSprites(MnuStock *, BedPad *);
 static inline MagScene *stockScene(MagSystem *sys) { return &sys->m_scene; }
 static inline bool stockSceneReady(MagSystem *sys) { return getFadeState(&sys->m_scene) >= 5; }
 static inline void stockLoad(MnuStock *self, int frames)
@@ -1161,7 +1161,7 @@ static inline void stockLoad(MnuStock *self, int frames)
     self->m_timer = 0;
 }
 
-extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
+extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
 {
     int done = 0;
     if (self->m_open == 0) {
@@ -1197,25 +1197,25 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
             rpk->m_unk8E8 = 1;
             mnuRpkOpenFont(rpk, "fnt16US.bin", 0);
             mnuRpkOpenFont(rpk, "fnt16US.bin", 1);
-            func_0019C0E4(self, 0);
-            func_0019AE78(self);
-            func_0019C16C(self);
+            mnuStockRefresh(self, 0);
+            mnuStockReadAllowed(self);
+            mnuStockInitSprites(self);
         }
         break;
     }
     case 3: {
         self->m_unk3C = 4;
         for (int i = 0; i < 9; i++) {
-            func_0019DBC8(self, self->m_unk10C4[i], i);
-            func_0019DCBC(self, self->m_unk10C4[i] + 9, i, i);
+            mnuStockShowRowName(self, self->m_unk10C4[i], i);
+            mnuStockShowRowCount(self, self->m_unk10C4[i] + 9, i, i);
         }
         sprFadeInWithTrack(&self->m_rpk, 0x37, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
-        if (func_0019AFB0(self, 0) == 0) {
+        if (mnuStockCanScroll(self, 0) == 0) {
             sprHide(&self->m_rpk, 0x35);
         } else {
             sprFadeInWithTrack(&self->m_rpk, 0x35, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
         }
-        if (func_0019AFB0(self, 1) == 0) {
+        if (mnuStockCanScroll(self, 1) == 0) {
             sprHide(&self->m_rpk, 0x36);
         } else {
             sprFadeInWithTrack(&self->m_rpk, 0x36, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
@@ -1237,7 +1237,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
     case 4: {
         switch (self->m_unk40) {
         case 0:
-            switch (func_0019CF48(self, pad)) {
+            switch (mnuStockRunKinds(self, pad)) {
             case 0:
                 break;
             case 1:
@@ -1246,7 +1246,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
             }
             break;
         case 1:
-            switch (func_0019E474(self, pad)) {
+            switch (mnuStockRunList(self, pad)) {
             case 0:
                 break;
             case 1:
@@ -1255,7 +1255,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
             }
             break;
         case 2:
-            switch (func_0019FBC8(self, pad)) {
+            switch (mnuStockRunBag(self, pad)) {
             case 0:
                 break;
             case 1:
@@ -1264,7 +1264,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
             }
             break;
         }
-        func_0019CEAC(self, pad);
+        mnuStockStepSprites(self, pad);
         break;
     }
     case 6: {
@@ -1304,7 +1304,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
     return done;
 }
 
-extern "C" int func_0019AE20(MnuStock *self)
+extern "C" int mnuStockResetCursors(MnuStock *self)
 {
     int i;
     for (i = 0; i < 7; i++) {
@@ -1323,7 +1323,7 @@ extern "C" int func_0019AE20(MnuStock *self)
 static inline bool hasFlag_AE78(int mask) {
     return scriptFlags()->m_flags & mask;
 }
-extern "C" void func_0019AE78(MnuStock *arg0)
+extern "C" void mnuStockReadAllowed(MnuStock *arg0)
 {
     bool b1 = hasFlag_AE78(1);
     if (b1 == 1) {
@@ -1345,7 +1345,7 @@ extern "C" void func_0019AE78(MnuStock *arg0)
     arg0->m_flg4 = hasFlag_AE78(4);
 }
 
-extern "C" int func_0019AF08(int arg0, int arg1)
+extern "C" int mnuStockGetTracks(int arg0, int arg1)
 {
     switch (arg1) {                                 
     case 0xB3B:
@@ -1358,7 +1358,7 @@ extern "C" int func_0019AF08(int arg0, int arg1)
 }
 
 
-extern "C" int func_0019AF34(MnuStock *arg0, int arg1)
+extern "C" int mnuStockGetIcon(MnuStock *arg0, int arg1)
 {
     struct { unsigned short sp0; } stack;
     int temp_v0;
@@ -1376,7 +1376,7 @@ extern "C" int func_0019AF34(MnuStock *arg0, int arg1)
 }
 
 // Whether the list can scroll up (dir 0) or down (dir 1); 8 rows are shown
-extern "C" int func_0019AFB0(MnuStock *self, int dir)
+extern "C" int mnuStockCanScroll(MnuStock *self, int dir)
 {
     int menu = 1;
     int scroll = 3;
@@ -1404,8 +1404,8 @@ extern GamUnq200 D_002A4300 __attribute__((aligned(8)));
 extern GamItem D_002A42F0;
 extern char D_002F8470[];
 extern int D_002999B0[], D_002999A0[];
-extern "C" int func_0019E43C(int, int, int);
-extern "C" int func_0019AFB0(MnuStock *, int) ASM_NOTHROW;
+extern "C" int mnuStockGetScrollBarY(int, int, int);
+extern "C" int mnuStockCanScroll(MnuStock *, int) ASM_NOTHROW;
 
 static inline int stockSprVis(MnuRpk *rpk, int no) { return rpk->m_sprTbl[no].m_vis10; }
 static inline int stockIsNZ(int v) { return v != 0; }
@@ -1414,7 +1414,7 @@ static inline int diaryIsNZ(int v)
     return (v != 0) ? 1 : 0;
 }
 
-extern "C" void func_0019B020(MnuStock *self, int arg1)
+extern "C" void mnuStockReadStore(MnuStock *self, int arg1)
 {
     GamList<GamItemStock>::iterator it;
     GamList<GamItemStock>::iterator end;
@@ -1478,9 +1478,9 @@ extern "C" void func_0019B020(MnuStock *self, int arg1)
     }
 
     MnuRpk *rpk = &self->m_rpk;
-    rpk->m_sprTbl[0x37].m_basePos[1] = func_0019E43C((int)self, self->m_cursor[scroll], self->m_max[scroll]) * 0x10;
+    rpk->m_sprTbl[0x37].m_basePos[1] = mnuStockGetScrollBarY((int)self, self->m_cursor[scroll], self->m_max[scroll]) * 0x10;
 
-    if (func_0019AFB0(self, 0) == 0) {
+    if (mnuStockCanScroll(self, 0) == 0) {
         if (diaryIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {
             sprFadeOut(rpk, 0x35, 0xA);
         }
@@ -1488,7 +1488,7 @@ extern "C" void func_0019B020(MnuStock *self, int arg1)
         sprFadeInWithTrack(rpk, 0x35, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
     }
 
-    if (func_0019AFB0(self, 1) == 0) {
+    if (mnuStockCanScroll(self, 1) == 0) {
         if (diaryIsNZ(stockSprVis(&self->m_rpk, 0x36))) {
             sprFadeOut(rpk, 0x36, 0xA);
         }
@@ -1527,7 +1527,7 @@ static inline void stockSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
 }
 
 
-extern "C" void func_0019B384(MnuStock *self, int idx)
+extern "C" void mnuStockReadBag(MnuStock *self, int idx)
 {
     GamItemHave *have = D_007812C0.getItemHavePtr();
     GamItem *end = have->m_end;
@@ -1551,8 +1551,8 @@ extern "C" void func_0019B384(MnuStock *self, int idx)
         if (item->m_uid != 0xA00) {
             int icon = i + 0x4D;
             int num = i + 0x59;
-            sprSetTracks(rpk, icon, (MnuSpriteTrack *)func_0019AF08((int)self, item->m_uid));
-            stockSprIcon(rpk, icon, func_0019AF34(self, item->m_uid));
+            sprSetTracks(rpk, icon, (MnuSpriteTrack *)mnuStockGetTracks((int)self, item->m_uid));
+            stockSprIcon(rpk, icon, mnuStockGetIcon(self, item->m_uid));
             stockSprFrame(rpk, icon, 0);
             rpk->setSprVis10(icon, 1);
             sprSetTracks(rpk, num, D_002A2DA8);
@@ -1579,7 +1579,7 @@ extern "C" void func_0019B384(MnuStock *self, int idx)
         } else {
             int icon = i + 0x4D;
             int num = i + 0x59;
-            sprSetTracks(rpk, icon, (MnuSpriteTrack *)func_0019AF08((int)self, 0xB3B));
+            sprSetTracks(rpk, icon, (MnuSpriteTrack *)mnuStockGetTracks((int)self, 0xB3B));
             sprSetTrackNo(rpk, icon, 0);
             rpk->setSprVis0C(icon, 0);
             rpk->setSprVis10(icon, 0);
@@ -1625,28 +1625,28 @@ static inline void stockEntPos(MnuRpkInitEnt *entry, int x, int y, int z)
     entry->m_position.z = z;
 }
 
-extern "C" void func_0019B7F4(MnuStock *self)
+extern "C" void mnuStockInitIcons(MnuStock *self)
 {
     MnuRpkInitEnt entries[2];
     MnuSpriteTrack *tracks;
 
     for (int i = 0; i < 12; i++) {
         if (self->m_haveItems[i]->m_uid == 0xA00) {
-            tracks = (MnuSpriteTrack *)func_0019AF08((int)self, 0xB3B);
+            tracks = (MnuSpriteTrack *)mnuStockGetTracks((int)self, 0xB3B);
         } else {
-            tracks = (MnuSpriteTrack *)func_0019AF08((int)self, self->m_haveItems[i]->m_uid);
+            tracks = (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_haveItems[i]->m_uid);
         }
         entries[1].m_id = -1;
         entries[0].m_id = i + 0x4D;
         if (self->m_haveItems[i]->m_uid == 0xA00) {
-            entries[0].m_iconId = func_0019AF34(self, 0xB3B);
+            entries[0].m_iconId = mnuStockGetIcon(self, 0xB3B);
         } else {
-            entries[0].m_iconId = func_0019AF34(self, self->m_haveItems[i]->m_uid);
+            entries[0].m_iconId = mnuStockGetIcon(self, self->m_haveItems[i]->m_uid);
         }
         stockEntPos(&entries[0], D_002A3208[i].x, D_002A3208[i].y, D_002A3208[i].z);
         setStockSprite(&entries[0], tracks);
         mnuRpkInitSprites(&self->m_rpk, entries);
-        if (func_0019FB88(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
+        if (mnuStockCheckFlag(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
             stockSprRgba(&self->m_rpk, i + 0x4D, 0x80, 0x80, 0x80, 0x28);
         } else {
             stockSprRgba(&self->m_rpk, i + 0x4D, 0x80, 0x80, 0x80, 0x80);
@@ -1654,7 +1654,7 @@ extern "C" void func_0019B7F4(MnuStock *self)
 
         MnuRpk *rpk = &self->m_rpk;
         if (self->m_haveItems[i]->m_uid == 0xA00) {
-            tracks = (MnuSpriteTrack *)func_0019AF08((int)self, 0xB3B);
+            tracks = (MnuSpriteTrack *)mnuStockGetTracks((int)self, 0xB3B);
         } else {
             tracks = D_002A2DA8;
         }
@@ -1664,7 +1664,7 @@ extern "C" void func_0019B7F4(MnuStock *self)
         stockEntPos(&entries[0], D_002A3208[i].x + 0xA0, D_002A3208[i].y + 0xF0, D_002A3208[i].z);
         setStockSprite(&entries[0], tracks);
         mnuRpkInitSprites(rpk, entries);
-        if (func_0019FB88(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
+        if (mnuStockCheckFlag(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
             stockSprRgba(rpk, i + 0x59, 0x80, 0x80, 0x80, 0x28);
         } else {
             stockSprRgba(rpk, i + 0x59, 0x80, 0x80, 0x80, 0x80);
@@ -1679,16 +1679,16 @@ extern "C" void func_0019B7F4(MnuStock *self)
     }
 
     if (self->m_stockItems[0]->m_uid == 0xA00) {
-        tracks = (MnuSpriteTrack *)func_0019AF08((int)self, 0xB3B);
+        tracks = (MnuSpriteTrack *)mnuStockGetTracks((int)self, 0xB3B);
     } else {
-        tracks = (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[0]->m_uid);
+        tracks = (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[0]->m_uid);
     }
     entries[1].m_id = -1;
     entries[0].m_id = 0x22;
     if (self->m_haveItems[0]->m_uid == 0xA00) {
-        entries[0].m_iconId = func_0019AF34(self, 0xB3B);
+        entries[0].m_iconId = mnuStockGetIcon(self, 0xB3B);
     } else {
-        entries[0].m_iconId = func_0019AF34(self, self->m_stockItems[0]->m_uid);
+        entries[0].m_iconId = mnuStockGetIcon(self, self->m_stockItems[0]->m_uid);
     }
     stockEntPos(&entries[0], D_002A3150[0].x, D_002A3150[0].y, D_002A3150[0].z);
     setStockSprite(&entries[0], tracks);
@@ -1700,8 +1700,8 @@ extern "C" void func_0019B7F4(MnuStock *self)
     rpk->m_sprTbl[0x22].m_rgba[3] = 0x80;
 }
 
-extern "C" void func_0019DCBC(MnuStock *, int, int, int);
-extern "C" void func_0019BD6C(MnuStock *self)
+extern "C" void mnuStockShowRowCount(MnuStock *, int, int, int);
+extern "C" void mnuStockRefreshRows(MnuStock *self)
 {
     int page = 1;
     int cursor = self->m_cursor[page];
@@ -1719,20 +1719,20 @@ extern "C" void func_0019BD6C(MnuStock *self)
 
     for (int i = 0; i < self->m_max[page]; i++) {
         if (i == 0) {
-            func_0019DBC8(self, self->m_unk10C4[i], 0);
-            func_0019DCBC(self, self->m_unk10C4[i] + 9, 0, 0);
+            mnuStockShowRowName(self, self->m_unk10C4[i], 0);
+            mnuStockShowRowCount(self, self->m_unk10C4[i] + 9, 0, 0);
             index++;
         } else {
-            func_0019DBC8(self, self->m_unk10C4[i], index);
-            func_0019DCBC(self, self->m_unk10C4[i] + 9, i, index);
+            mnuStockShowRowName(self, self->m_unk10C4[i], index);
+            mnuStockShowRowCount(self, self->m_unk10C4[i] + 9, i, index);
             index++;
         }
     }
 
-    func_0019B384(self, -2);
+    mnuStockReadBag(self, -2);
 }
 
-extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
+extern "C" int mnuStockExchange(MnuStock *arg0, int arg1, int arg2) {
     int ret = 0;
     GamItem *p1110 = arg0->m_stockItems[arg2];
     if (p1110->m_uid == 0xA00) {
@@ -1760,13 +1760,13 @@ extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
         gamTakeFromStore(&D_007812C0, arg0->m_stockItems[arg2]->m_uid, 0);
         gamSetItemAt(&D_007812C0, arg1, item);
     }
-    func_0019B020(arg0, arg0->m_cursor[0]);
-    func_0019B384(arg0, arg0->m_cursor[2]);
-    func_0019BD6C(arg0);
+    mnuStockReadStore(arg0, arg0->m_cursor[0]);
+    mnuStockReadBag(arg0, arg0->m_cursor[2]);
+    mnuStockRefreshRows(arg0);
     return ret;
 }
 
-extern "C" int func_0019C048(MnuStock *self, int uid)
+extern "C" int mnuStockFindSlot(MnuStock *self, int uid)
 {
     if (uid == 0xA00) {
         return -1;
@@ -1779,7 +1779,7 @@ extern "C" int func_0019C048(MnuStock *self, int uid)
     return -1;
 }
 
-extern "C" int func_0019C09C()
+extern "C" int mnuStockCountItems()
 {
     int offset = offsetof(GamMan, m_itemHave);
     int address = reinterpret_cast<int>(&D_007812C0) + offset;
@@ -1798,22 +1798,22 @@ extern "C" int func_0019C09C()
     return count;
 }
 
-extern "C" void func_0019C0E4(MnuStock *arg0, int arg1)
+extern "C" void mnuStockRefresh(MnuStock *arg0, int arg1)
 {
     if (arg1 != 0) {
         return;
     }
-    func_0019B384(arg0, -1);
-    arg0->m_equipIdx = func_0019C048(arg0, D_007812C0.m_pcEquipItem);
-    arg0->m_findIdx = func_0019C048(arg0, D_007812C0.m_findTargetItem);
-    return func_0019B020(arg0, 0);
+    mnuStockReadBag(arg0, -1);
+    arg0->m_equipIdx = mnuStockFindSlot(arg0, D_007812C0.m_pcEquipItem);
+    arg0->m_findIdx = mnuStockFindSlot(arg0, D_007812C0.m_findTargetItem);
+    return mnuStockReadStore(arg0, 0);
 }
 
 extern char D_0029C508[];
 extern MnuRpkInitEnt D_002A3298[];
 extern MnuMotionTrack D_002A30C8[];
-extern "C" void func_0019B7F4(MnuStock *);
-extern "C" void func_0019C16C(MnuStock *self)
+extern "C" void mnuStockInitIcons(MnuStock *);
+extern "C" void mnuStockInitSprites(MnuStock *self)
 {
     MnuRpk *rpk = &self->m_rpk;
     rpk->m_tbl = D_0029C508;
@@ -1821,7 +1821,7 @@ extern "C" void func_0019C16C(MnuStock *self)
     rpk->m_unk4B8 = 0x69;
     rpk->m_unk4BC = 0x89;
     rpk->m_unk4C0 = 0x69;
-    func_0019B7F4(self);
+    mnuStockInitIcons(self);
     stockSprIcon(rpk, 7, 0x12);
     stockSprIcon(rpk, 8, 0x13);
     stockSprIcon(rpk, 9, 0x14);
@@ -1896,7 +1896,7 @@ extern "C" void func_0019C16C(MnuStock *self)
     rpk->m_active = 1;
 }
 
-extern "C" void func_0019C630(MnuStock *self, int direction)
+extern "C" void mnuStockScrollRows(MnuStock *self, int direction)
 {
     int temp_a1;
     int temp_a1_2;
@@ -2031,7 +2031,7 @@ extern "C" void func_0019C630(MnuStock *self, int direction)
     }
 }
 
-extern "C" int func_0019CEAC(MnuStock *arg0, BedPad *arg1)
+extern "C" int mnuStockStepSprites(MnuStock *arg0, BedPad *arg1)
 {
     (void)arg1;
     mnuRpkStep(&arg0->m_rpk);
@@ -2108,7 +2108,7 @@ static inline int stockSpareSprite(MnuRpk *rpk)
     return no;
 }
 
-extern "C" int func_0019CF48(MnuStock *self, BedPad *pad)
+extern "C" int mnuStockRunKinds(MnuStock *self, BedPad *pad)
 {
     int result = 0;
     int changed = 0;
@@ -2122,7 +2122,7 @@ extern "C" int func_0019CF48(MnuStock *self, BedPad *pad)
         stockCursor(self, 1) = 0;
         stockCursor(self, 3) = 0;
         for (int i = 0; i < 12; i++) {
-            if (func_0019FB88(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
+            if (mnuStockCheckFlag(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
                 sprFadeInWithTrack(&self->m_rpk, i + 0x4D, 0xA, 0x1E, 0, -1, D_002999B0, D_002999C0);
                 sprFadeInWithTrack(&self->m_rpk, i + 0x59, 0xA, 0x1E, 0, -1, D_002999B0, D_002999C0);
             } else {
@@ -2149,7 +2149,7 @@ extern "C" int func_0019CF48(MnuStock *self, BedPad *pad)
         stockSprRgba(rpk, 0x33, 0x80, 0x80, 0x80, 0x28);
         stockSprRgba(rpk, 0x34, 0x80, 0x80, 0x80, 0x28);
         changed |= 2;
-        func_0019E010(self, 0);
+        mnuStockShowItemText(self, 0);
         self->m_unk44 = 3;
         break;
     }
@@ -2190,25 +2190,25 @@ extern "C" int func_0019CF48(MnuStock *self, BedPad *pad)
             MnuRpk *rpk = &self->m_rpk;
             cursor[1] = 0;
             stockAt(cursor, 3) = 0;
-            func_0019B020(self, stockCursor(self, 0));
-            func_0019DBC8(self, self->m_unk10C4[0], 0);
-            func_0019DBC8(self, self->m_unk10C4[1], 1);
-            func_0019DBC8(self, self->m_unk10C4[2], 2);
-            func_0019DBC8(self, self->m_unk10C4[3], 3);
-            func_0019DBC8(self, self->m_unk10C4[4], 4);
-            func_0019DBC8(self, self->m_unk10C4[5], 5);
-            func_0019DBC8(self, self->m_unk10C4[6], 6);
-            func_0019DBC8(self, self->m_unk10C4[7], 7);
-            func_0019DBC8(self, self->m_unk10C4[8], 8);
-            func_0019DCBC(self, self->m_unk10C4[0] + 9, 0, 0);
-            func_0019DCBC(self, self->m_unk10C4[1] + 9, 1, 1);
-            func_0019DCBC(self, self->m_unk10C4[2] + 9, 2, 2);
-            func_0019DCBC(self, self->m_unk10C4[3] + 9, 3, 3);
-            func_0019DCBC(self, self->m_unk10C4[4] + 9, 4, 4);
-            func_0019DCBC(self, self->m_unk10C4[5] + 9, 5, 5);
-            func_0019DCBC(self, self->m_unk10C4[6] + 9, 6, 6);
-            func_0019DCBC(self, self->m_unk10C4[7] + 9, 7, 7);
-            func_0019DCBC(self, self->m_unk10C4[8] + 9, 8, 8);
+            mnuStockReadStore(self, stockCursor(self, 0));
+            mnuStockShowRowName(self, self->m_unk10C4[0], 0);
+            mnuStockShowRowName(self, self->m_unk10C4[1], 1);
+            mnuStockShowRowName(self, self->m_unk10C4[2], 2);
+            mnuStockShowRowName(self, self->m_unk10C4[3], 3);
+            mnuStockShowRowName(self, self->m_unk10C4[4], 4);
+            mnuStockShowRowName(self, self->m_unk10C4[5], 5);
+            mnuStockShowRowName(self, self->m_unk10C4[6], 6);
+            mnuStockShowRowName(self, self->m_unk10C4[7], 7);
+            mnuStockShowRowName(self, self->m_unk10C4[8], 8);
+            mnuStockShowRowCount(self, self->m_unk10C4[0] + 9, 0, 0);
+            mnuStockShowRowCount(self, self->m_unk10C4[1] + 9, 1, 1);
+            mnuStockShowRowCount(self, self->m_unk10C4[2] + 9, 2, 2);
+            mnuStockShowRowCount(self, self->m_unk10C4[3] + 9, 3, 3);
+            mnuStockShowRowCount(self, self->m_unk10C4[4] + 9, 4, 4);
+            mnuStockShowRowCount(self, self->m_unk10C4[5] + 9, 5, 5);
+            mnuStockShowRowCount(self, self->m_unk10C4[6] + 9, 6, 6);
+            mnuStockShowRowCount(self, self->m_unk10C4[7] + 9, 7, 7);
+            mnuStockShowRowCount(self, self->m_unk10C4[8] + 9, 8, 8);
             stockSprRgba(rpk, self->m_unk10C4[0], 0x80, 0x80, 0x80, 0x28);
             stockSprRgba(rpk, self->m_unk10C4[1], 0x80, 0x80, 0x80, 0x28);
             stockSprRgba(rpk, self->m_unk10C4[2], 0x80, 0x80, 0x80, 0x28);
@@ -2227,8 +2227,8 @@ extern "C" int func_0019CF48(MnuStock *self, BedPad *pad)
             stockSprRgba(rpk, self->m_unk10E8[6], 0x80, 0x80, 0x80, 0x28);
             stockSprRgba(rpk, self->m_unk10E8[7], 0x80, 0x80, 0x80, 0x28);
             stockSprRgba(rpk, self->m_unk10E8[8], 0x80, 0x80, 0x80, 0x28);
-            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockAt(cursor, 3)]->m_uid));
-            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockAt(cursor, 3)]->m_uid);
+            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[stockAt(cursor, 3)]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[stockAt(cursor, 3)]->m_uid);
             stockSprFrame(rpk, 0x22, 0);
         }
         if (changed & 2) {
@@ -2248,7 +2248,7 @@ extern "C" int func_0019CF48(MnuStock *self, BedPad *pad)
     return result;
 }
 
-extern "C" void func_0019DBC8(MnuStock *arg0, int arg1, int arg2)
+extern "C" void mnuStockShowRowName(MnuStock *arg0, int arg1, int arg2)
 {
     char *str = 0;
     MnuRpk *spr = &arg0->m_rpk;
@@ -2268,7 +2268,7 @@ struct MnuNumText {
 };
 extern MnuNumText D_006E9408[];
 
-extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx)
+extern "C" void mnuStockShowRowCount(MnuStock *self, int spr, int buf, int idx)
 {
     if (idx >= self->m_listCount) {
         D_006E9408[buf].m_text[0] = D_006E9408[buf].m_text[1] = D_006E9408[buf].m_text[2] = ' ';
@@ -2319,7 +2319,7 @@ extern "C" void func_0019DCBC(MnuStock *self, int spr, int buf, int idx)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84A8);
 
-extern "C" char *func_0019DEDC(MnuStock *arg0, int no)
+extern "C" char *mnuStockGetSmellName(MnuStock *arg0, int no)
 {
     unsigned short arg1 = no;
     char *p = 0;
@@ -2336,7 +2336,7 @@ extern "C" char *func_0019DEDC(MnuStock *arg0, int no)
     return p;
 }
 
-extern "C" void func_0019DF78(char *dst, char *src)
+extern "C" void mnuStockCopyText(char *dst, char *src)
 {
     char *start = dst;
     while (*src != 0 && (unsigned int)(dst - start) < 0x100) {
@@ -2358,7 +2358,7 @@ extern "C" void func_0019DF78(char *dst, char *src)
 
 
 static inline void stockItemText(int uid, int kind, void *text) { unqGetValue(gamUnq(), uid, kind, text); }
-extern "C" void func_0019E010(MnuStock *self, GamItem *item)
+extern "C" void mnuStockShowItemText(MnuStock *self, GamItem *item)
 {
     short id;
     char *text;
@@ -2373,7 +2373,7 @@ extern "C" void func_0019E010(MnuStock *self, GamItem *item)
         if (item->m_uid != 0xA00) {
             unqGetValue(gamUnq(), item->m_uid, 0x25, &text);
             memset(buf, 0, 0x100);
-            func_0019DF78(buf, text);
+            mnuStockCopyText(buf, text);
             textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[0], 0);
             int one = 1;
             textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[1], 1);
@@ -2381,21 +2381,21 @@ extern "C" void func_0019E010(MnuStock *self, GamItem *item)
             unqGetValue(gamUnq(), item->m_uid, 0x10, &id);
             if (self->m_flg2B == one) {
                 if (id != 0xA00) {
-                    text = func_0019DEDC(self, id);
+                    text = mnuStockGetSmellName(self, id);
                     textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 } else {
                     textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 }
                 unqGetValue(gamUnq(), item->m_uid, 17, &id);
                 if (id != 0xA00) {
-                    text = func_0019DEDC(self, id);
+                    text = mnuStockGetSmellName(self, id);
                     textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 } else {
                     textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 }
                 unqGetValue(gamUnq(), item->m_uid, 18, &id);
                 if (id != 0xA00) {
-                    text = func_0019DEDC(self, id);
+                    text = mnuStockGetSmellName(self, id);
                     textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[5], 0);
                 } else {
                     textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[5], 0);
@@ -2422,7 +2422,7 @@ extern "C" void func_0019E010(MnuStock *self, GamItem *item)
     }
 }
 
-extern "C" int func_0019E43C(int arg0, int arg1, int arg2)
+extern "C" int mnuStockGetScrollBarY(int arg0, int arg1, int arg2)
 {
     int temp_a2;
     int var_v1;
@@ -2436,7 +2436,7 @@ extern "C" int func_0019E43C(int arg0, int arg1, int arg2)
 }
 
 
-extern "C" int func_0019E474(MnuStock *self, BedPad *pad)
+extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
 {
     int row = 1;
     int have = 2;
@@ -2477,18 +2477,18 @@ extern "C" int func_0019E474(MnuStock *self, BedPad *pad)
                     func_0017F8FC(&D_007B2580, 1);
                     changed |= 1;
                     if (stockCursor(self, row) == 0) {
-                        func_0019C630(self, 1);
+                        mnuStockScrollRows(self, 1);
                         old = 1;
                         if (stockCursor(self, row) == 0) {
-                            func_0019DBC8(self, self->m_unk10C4[0], 0);
-                            func_0019DCBC(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, row));
-                            func_0019DBC8(self, self->m_unk10C4[1], stockCursor(self, list));
-                            func_0019DCBC(self, self->m_unk10C4[1] + 9, 1, stockCursor(self, list));
+                            mnuStockShowRowName(self, self->m_unk10C4[0], 0);
+                            mnuStockShowRowCount(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, row));
+                            mnuStockShowRowName(self, self->m_unk10C4[1], stockCursor(self, list));
+                            mnuStockShowRowCount(self, self->m_unk10C4[1] + 9, 1, stockCursor(self, list));
                             stockCursor(self, list)--;
                         } else {
                             stockCursor(self, list)--;
-                            func_0019DBC8(self, self->m_unk10C4[stockCursor(self, row)], stockCursor(self, list));
-                            func_0019DCBC(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, list));
+                            mnuStockShowRowName(self, self->m_unk10C4[stockCursor(self, row)], stockCursor(self, list));
+                            mnuStockShowRowCount(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, list));
                         }
                     } else {
                         stockCursor(self, list)--;
@@ -2515,10 +2515,10 @@ extern "C" int func_0019E474(MnuStock *self, BedPad *pad)
                     if (stockCursor(self, row) < stockMax(self, row) - 1) {
                         stockCursor(self, row)++;
                     } else {
-                        func_0019C630(self, 0);
+                        mnuStockScrollRows(self, 0);
                         old = 6;
-                        func_0019DBC8(self, self->m_unk10C4[stockCursor(self, row)], stockCursor(self, list));
-                        func_0019DCBC(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, list));
+                        mnuStockShowRowName(self, self->m_unk10C4[stockCursor(self, row)], stockCursor(self, list));
+                        mnuStockShowRowCount(self, self->m_unk10C4[stockCursor(self, row)] + 9, stockCursor(self, row), stockCursor(self, list));
                     }
                     sprSetTrackNo(&self->m_rpk, 0x36, 1);
                 } else {
@@ -2564,11 +2564,11 @@ extern "C" int func_0019E474(MnuStock *self, BedPad *pad)
                         stockSprRgba(rpk, self->m_unk10E8[i], 0x80, 0x80, 0x80, 0x28);
                         stockSprSave(rpk, self->m_unk10E8[i]);
                         if (i == 0) {
-                            func_0019DBC8(self, stockSpr(self, i), stockAt(cursor, row));
-                            func_0019DCBC(self, stockSpr(self, i) + 9, i, stockAt(cursor, row));
+                            mnuStockShowRowName(self, stockSpr(self, i), stockAt(cursor, row));
+                            mnuStockShowRowCount(self, stockSpr(self, i) + 9, i, stockAt(cursor, row));
                         } else {
-                            func_0019DBC8(self, stockSpr(self, i), stockAt(cursor, list) + i);
-                            func_0019DCBC(self, stockSpr(self, i) + 9, i, stockAt(cursor, list) + i);
+                            mnuStockShowRowName(self, stockSpr(self, i), stockAt(cursor, list) + i);
+                            mnuStockShowRowCount(self, stockSpr(self, i) + 9, i, stockAt(cursor, list) + i);
                         }
                     }
                 }
@@ -2601,11 +2601,11 @@ extern "C" int func_0019E474(MnuStock *self, BedPad *pad)
                             stockSprRgba(rpk, self->m_unk10E8[i], 0x80, 0x80, 0x80, 0x28);
                             stockSprSave(rpk, self->m_unk10E8[i]);
                             if (i == 0) {
-                                func_0019DBC8(self, stockSpr(self, i), stockAt(cursor, row));
-                                func_0019DCBC(self, stockSpr(self, i) + 9, i, stockAt(cursor, row));
+                                mnuStockShowRowName(self, stockSpr(self, i), stockAt(cursor, row));
+                                mnuStockShowRowCount(self, stockSpr(self, i) + 9, i, stockAt(cursor, row));
                             } else {
-                                func_0019DBC8(self, stockSpr(self, i), stockAt(cursor, list) + i - 1);
-                                func_0019DCBC(self, stockSpr(self, i) + 9, i, stockAt(cursor, list) + i - 1);
+                                mnuStockShowRowName(self, stockSpr(self, i), stockAt(cursor, list) + i - 1);
+                                mnuStockShowRowCount(self, stockSpr(self, i) + 9, i, stockAt(cursor, list) + i - 1);
                             }
                         }
                         stockCursor(self, list) = last;
@@ -2639,13 +2639,13 @@ extern "C" int func_0019E474(MnuStock *self, BedPad *pad)
                 stockSprType(rpk, self->m_unk10E8[stockAt(cursor, row)], 0);
                 stockSprRgba(rpk, self->m_unk10E8[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x28);
                 if (stockAt(cursor, row) == 0) {
-                    func_0019BEB0(self, stockAt(cursor, have), 0);
-                    sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[0]->m_uid));
-                    rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[0]->m_uid);
+                    mnuStockExchange(self, stockAt(cursor, have), 0);
+                    sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[0]->m_uid));
+                    rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[0]->m_uid);
                 } else {
-                    func_0019BEB0(self, stockAt(cursor, have), stockAt(cursor, list));
-                    sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockAt(cursor, list)]->m_uid));
-                    rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockAt(cursor, list)]->m_uid);
+                    mnuStockExchange(self, stockAt(cursor, have), stockAt(cursor, list));
+                    sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[stockAt(cursor, list)]->m_uid));
+                    rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[stockAt(cursor, list)]->m_uid);
                 }
                 self->m_unk54 = 3;
                 self->m_unk40 = 2;
@@ -2679,31 +2679,31 @@ extern "C" int func_0019E474(MnuStock *self, BedPad *pad)
         stockSprSave(rpk, self->m_unk10E8[stockCursor(self, row)]);
         sprSetColorFade(rpk, self->m_unk10E8[stockCursor(self, row)], 0x100, 0xA, D_002A2E38, D_002A2E28);
         if (stockCursor(self, row) == 0) {
-            func_0019E010(self, self->m_stockItems[0]);
-            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockCursor(self, row)]->m_uid));
-            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockCursor(self, row)]->m_uid);
+            mnuStockShowItemText(self, self->m_stockItems[0]);
+            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[stockCursor(self, row)]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[stockCursor(self, row)]->m_uid);
         } else {
-            func_0019E010(self, self->m_stockItems[stockCursor(self, list)]);
-            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockCursor(self, list)]->m_uid));
-            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockCursor(self, list)]->m_uid);
+            mnuStockShowItemText(self, self->m_stockItems[stockCursor(self, list)]);
+            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[stockCursor(self, list)]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[stockCursor(self, list)]->m_uid);
         }
         sprSetTrackNo(rpk, 0x22, 1);
         rpk->setSprVis0C(0x22, 1);
         rpk->setSprVis10(0x22, 1);
         int *cursor = self->m_cursor;
         stockSprXyz(rpk, 0x22, D_002A3150[stockAt(cursor, row)].x, D_002A3150[stockAt(cursor, row)].y, D_002A3150[stockAt(cursor, row)].z);
-        rpk->m_sprTbl[0x37].m_basePos[1] = func_0019E43C((int)self, stockAt(cursor, list), stockMax(self, list)) * 0x10;
-        if (func_0019AFB0(self, 0) == 0) {
+        rpk->m_sprTbl[0x37].m_basePos[1] = mnuStockGetScrollBarY((int)self, stockAt(cursor, list), stockMax(self, list)) * 0x10;
+        if (mnuStockCanScroll(self, 0) == 0) {
  if (stockIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {sprFadeOut(rpk, 0x35, 0xA);}
  } else if (!stockIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {sprFadeInWithTrack(rpk, 0x35, 0xA, 0xA, 0, -1, D_002999B0, D_002999A0);}
-        if (func_0019AFB0(self, 1) == 0) {
+        if (mnuStockCanScroll(self, 1) == 0) {
  if (stockIsNZ(stockSprVis(&self->m_rpk, 0x36))) {sprFadeOut(rpk, 0x36, 0xA);}
  } else if (!stockIsNZ(stockSprVis(&self->m_rpk, 0x36))) {sprFadeInWithTrack(rpk, 0x36, 0xA, 0xA, 0, -1, D_002999B0, D_002999A0);}
     }
     return 0;
 }
 
-extern "C" void func_0019FADC(MnuStock *arg0, int arg1)
+extern "C" void mnuStockSnapRow(MnuStock *arg0, int arg1)
 {
     switch (arg1) {
     case 0:
@@ -2715,7 +2715,7 @@ extern "C" void func_0019FADC(MnuStock *arg0, int arg1)
     }
 }
 
-extern "C" int func_0019FB88(MnuStock *self, int uid, int arg2)
+extern "C" int mnuStockCheckFlag(MnuStock *self, int uid, int arg2)
 {
     register int ret PS2_REG("$2") = 0;
     (void)self;
@@ -2725,7 +2725,7 @@ extern "C" int func_0019FB88(MnuStock *self, int uid, int arg2)
     return ret;
 }
 
-extern "C" int func_0019FBC8(MnuStock *self, BedPad *pad)
+extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
 {
     int result = 0;
     int changed = 0;
@@ -2753,14 +2753,14 @@ extern "C" int func_0019FBC8(MnuStock *self, BedPad *pad)
         rpk->setSprVis10(self->m_unk10C4[stockCursor(self, row)], 1);
         sprSetColorFade(rpk, self->m_unk10C4[stockCursor(self, row)], 0x100, 0xA, D_002A2E28, D_002A2E38);
         if (stockCursor(self, row) == 0) {
-            func_0019BEB0(self, stockCursor(self, have), 0);
-            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[0]->m_uid));
-            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[0]->m_uid);
+            mnuStockExchange(self, stockCursor(self, have), 0);
+            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[0]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[0]->m_uid);
             sprFadeInWithTrack(rpk, 0x22, 1, 0xA, -1, -1, D_002A2E28, D_002A2E38);
         } else {
-            func_0019BEB0(self, stockCursor(self, have), stockCursor(self, list));
-            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)func_0019AF08((int)self, self->m_stockItems[stockCursor(self, list)]->m_uid));
-            rpk->m_sprTbl[0x22].m_iconId = func_0019AF34(self, self->m_stockItems[stockCursor(self, list)]->m_uid);
+            mnuStockExchange(self, stockCursor(self, have), stockCursor(self, list));
+            sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[stockCursor(self, list)]->m_uid));
+            rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[stockCursor(self, list)]->m_uid);
             sprFadeInWithTrack(rpk, 0x22, 1, 0xA, -1, -1, D_002A2E28, D_002A2E38);
         }
         self->m_unk54 = 3;
@@ -2830,7 +2830,7 @@ extern "C" int func_0019FBC8(MnuStock *self, BedPad *pad)
                 func_0017F8FC(&D_007B2580, 3);
             } else if (self->m_stockItems[stockCursor(self, list)]->m_uid == 0xA00 && self->m_haveItems[old]->m_uid == 0xA00) {
                 func_0017F8FC(&D_007B2580, 3);
-            } else if (func_0019FB88(self, self->m_haveItems[stockAt(cursor, 2)]->m_uid, 0x1000000) != 1) {
+            } else if (mnuStockCheckFlag(self, self->m_haveItems[stockAt(cursor, 2)]->m_uid, 0x1000000) != 1) {
                 if (self->m_unk54 == 3) {
                     self->m_unk40 = 1;
                     self->m_unk54 = 2;
@@ -2887,7 +2887,7 @@ extern "C" int func_0019FBC8(MnuStock *self, BedPad *pad)
         rpk->setSprVis10(0x67, 1);
         stockSprFrame(rpk, 0x67, 1);
         stockSprPos(rpk, 0x67, &D_002A3208[stockAt(cursor, have)]);
-        func_0019E010(self, self->m_haveItems[stockAt(cursor, have)]);
+        mnuStockShowItemText(self, self->m_haveItems[stockAt(cursor, have)]);
     }
     return result;
 }

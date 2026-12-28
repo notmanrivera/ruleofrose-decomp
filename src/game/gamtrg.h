@@ -108,7 +108,7 @@ struct GamUnq200 {
     unsigned short m_sub80[0x18];   // +0x80: FCHRstat::m_unk284 points here
     unsigned int m_flg;             // +0xB0
     unsigned short m_unkB4[3];
-    char m_text[0x100];             // +0xBA: func_0019B020 writes the item's text here
+    char m_text[0x100];             // +0xBA: mnuStockReadStore writes the item's text here
     unsigned short m_unk1BA;        // +0x1BA
     unsigned short m_unk1BC;        // +0x1BC
     unsigned short m_unk1BE;        // +0x1BE

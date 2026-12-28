@@ -46,9 +46,9 @@ extern const char D_002ECEB8[];
 extern "C" void init__6MnuMapi(MnuMap *, int);
 extern "C" int exec__6MnuMapP6BedPad(MnuMap *, BedPad *);
 extern "C" void MnuMap__vfunc_06(MnuMap *theMenu, I3dRenderStage *theStage);
-extern "C" void func_0019A650(MnuStock *, int);
-extern "C" int func_0019A740(MnuStock *, BedPad *);
-extern "C" void func_0019A754(MnuStock *, int);
+extern "C" void mnuStockInit(MnuStock *, int);
+extern "C" int mnuStockStep(MnuStock *, BedPad *);
+extern "C" void mnuStockDraw(MnuStock *, int);
 extern "C" void func_001A134C(MnuMcd *, int);
 extern "C" void func_001A1428(MnuMcd *);
 extern "C" void func_001A5AF4(MnuSvld *, int);
@@ -157,19 +157,19 @@ extern "C" void init__16MagLifeMenuStockP10DogTexInfo(MagLifeMenuStock *self, in
 {
     MnuStock *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    func_0019A650(menu, arg1);
+    mnuStockInit(menu, arg1);
 }
 
 
 extern "C" int processPad__16MagLifeMenuStockRC6BedPad(MagLifeMenuStock *self, BedPad *pad)
 {
-    return func_0019A740(self->getMenu(), pad);
+    return mnuStockStep(self->getMenu(), pad);
 }
 
 
 extern "C" void render__16MagLifeMenuStockP20tag_I3dRenderStage_s(MagLifeMenuStock *self, int arg1)
 {
-    func_0019A754(self->getMenu(), arg1);
+    mnuStockDraw(self->getMenu(), arg1);
 }
 
 

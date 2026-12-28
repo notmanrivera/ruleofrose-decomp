@@ -1914,7 +1914,7 @@ extern "C" void mnuMovieDtor(MnuMovie *, int);
 extern "C" void func_001AB4E0(MnuOpt *, int);
 extern "C" void mnuTitleDtor(MnuTitle *, int);
 extern "C" void func_001A5A34(MnuSvld *, int);
-extern "C" void func_0019A598(MnuStock *, int);
+extern "C" void mnuStockDtor(MnuStock *, int);
 extern "C" void _$_6MnuMap(MnuMap *, int);
 extern "C" void func_001AE9F4(MnuItem *, int);
 
@@ -1965,7 +1965,7 @@ inline MagLifeMenuSave::~MagLifeMenuSave()
 
 inline MagLifeMenuStock::~MagLifeMenuStock()
 {
-    func_0019A598(getMenu(), 2);
+    mnuStockDtor(getMenu(), 2);
 }
 
 inline MagLifeMenuMap::~MagLifeMenuMap()
@@ -2005,7 +2005,7 @@ inline MagScenePBookStorage::~MagScenePBookStorage()
 extern "C" void sceneInitFocus(MagScene *);
 extern "C" void mnuItemClear(MnuItem *);
 extern "C" void __6MnuMap(MnuMap *);
-extern "C" void func_0019A52C(MnuStock *);
+extern "C" void mnuStockCtor(MnuStock *);
 extern "C" void func_001A59B8(MnuSvld *);
 extern "C" void __16MagLifeMenuPBook(MagLifeMenuPBook *);
 extern "C" void mnuTitleClear(MnuTitle *);
@@ -2036,7 +2036,7 @@ inline MagLifeMenuMap::MagLifeMenuMap()
 
 inline MagLifeMenuStock::MagLifeMenuStock()
 {
-    func_0019A52C(getMenu());
+    mnuStockCtor(getMenu());
 }
 
 inline MagLifeMenuSave::MagLifeMenuSave()

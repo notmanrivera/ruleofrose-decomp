@@ -376,7 +376,7 @@ MENU(MagLifeMenuItem, MnuItem, mnuItemTerm, mnuItemIsActive)
 MENU(MagLifeMenuLoad, MnuSvld, func_001A5BF4, func_001A5C78)
 MENU(MagLifeMenuSave, MnuSvld, func_001A5BF4, func_001A5C78)
 MENU(MagLifeMenuMovie, MnuMovie, mnuMovieTerm, mnuMovieIsActive)
-MENU(MagLifeMenuStock, MnuStock, func_0019A6B8, func_0019A730)
+MENU(MagLifeMenuStock, MnuStock, mnuStockTerm, mnuStockIsActive)
 MENU(MagLifeMenuTitle, MnuTitle, mnuTitleTerm, mnuTitleIsActive)
 MENU(MagLifeMenuSelLang, MnuSelectLanguage, func_001BDC54, func_001BDC94)
 extern "C" int func_00194960(MnuMap *theMenu);
