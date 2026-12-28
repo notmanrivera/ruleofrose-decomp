@@ -143,6 +143,16 @@ static void textures()
     }
 }
 
+static GsPicture shown(int slot = -1, uint32_t frame = FRAME)
+{
+    GsPicture p;
+    p.dispfb = (frame >> 5) | 8 << 9;
+    p.display = (uint64_t)(W - 1) << 32 | (uint64_t)(H - 1) << 44;
+    p.slot = slot;
+    gs_picture(p);
+    return p;
+}
+
 // ------------------------------------------------------------ one draw
 
 struct Kind {                   // the registers, as the GS has them
@@ -613,6 +623,89 @@ static void list_room()
     rectangle(k, 0, H - 40, W, H, 0x60000000);
 }
 
+// A film as the game shows one: the frame and its depth cleared, the film's picture put in by a
+// transfer, darkened by a black one with an alpha, then the frame laid on itself a little brighter.
+static void list_film()
+{
+    static std::vector<uint32_t> words(16 * 336);
+    for (int again = 0; again < 7; again++) {
+        const uint32_t frame = again & 1 ? SMALL : FRAME;
+        Kind k;
+        k.zwrite = true;
+        k.depth_psm = Z16S;         // the depths below are beyond it, as in the game
+        k.frame = frame;
+        k.gouraud = false;
+        rectangle(k, 0, 0, W, H, 0);
+        for (uint32_t x = 0; x < W; x += 16) {      // in columns, as the film's decoder gives it
+            for (uint32_t y = 0; y < 336; y++)
+                for (uint32_t c = 0; c < 16; c++)
+                    words[y * 16 + c] = 0x80000000 | (x + c) / 4 | (y / 2) << 8 | ((x + c + y) / 8 & 127) << 16;
+            gs_write(0x50, (uint64_t)frame << 32 | (uint64_t)8 << 48 | (uint64_t)CT32 << 56);
+            gs_write(0x51, (uint64_t)x << 32 | (uint64_t)56 << 48);
+            gs_write(0x52, two(16, 336));
+            gs_write(0x53, 0);
+            gs_image((const uint64_t *)words.data(), 16 * 336 * 4 / 8);
+        }
+        k.ztst = 2;
+        k.atst = 6;
+        k.blend = 101;
+        rectangle(k, 0, 0, W, H, 0x40000000, 524288);
+        k.picture = -2;
+        k.tex0 = frame | (uint64_t)8 << 14 | (uint64_t)CT32 << 20 | (uint64_t)9 << 26 | (uint64_t)9 << 30;
+        k.filter = k.uv = true;
+        const Corner c[2] = {{0, 0, 524288, 0.5f, 0.4375f, 1, 0x80989898, 255}, {W, H, 524288, 512.5f, 448.4375f, 1, 0x80989898, 255}};
+        shape(k, 6, c, 2);
+        shown(again % 4, frame);
+    }
+}
+
+// Depths beyond the largest one a buffer of 16 bits holds: they count as that one.
+static void list_beyond()
+{
+    ground(Z16S);
+    for (const bool write : {true, false}) {
+        Kind k = textured(0, true);
+        k.depth_psm = Z16S;
+        k.ztst = 2;
+        k.zwrite = write;
+        Random r(write ? 450 : 451);
+        for (int n = 0; n < 60; n++) {
+            const float x = (float)r.below(W), y = (float)r.below(H);
+            Corner c[3];
+            for (Corner &one : c) {
+                one = any(r, 200, x, y, k);
+                one.z = n % 3 ? r.below(1 << 17) : 60000 + r.below(1 << 20);
+            }
+            shape(k, 3, c, 3);
+        }
+    }
+}
+
+// A target is read (by a draw on itself), drawn again, and then read elsewhere: what came last must be there.
+static void list_seen_again()
+{
+    ground();
+    Kind k;
+    k.frame = SMALL;
+    k.gouraud = false;
+    k.zwrite = true;
+    rectangle(k, 0, 0, W, H, 0x80402010);
+    for (int n = 0; n < 3; n++) {
+        Kind i;
+        i.picture = -2;
+        i.tex0 = SMALL | (uint64_t)8 << 14 | (uint64_t)CT32 << 20 | (uint64_t)9 << 26 | (uint64_t)9 << 30;
+        i.frame = SMALL;
+        i.uv = true;
+        const Corner c[2] = {{0, 0, 0, 0, 0, 1, 0x80A0A0A0, 255}, {W, H, 0, W, H, 1, 0x80A0A0A0, 255}};
+        shape(i, 6, c, 2);                  // brighter
+        k.blend = 101;
+        rectangle(k, 40 + (float)n * 100, 60, 120 + (float)n * 100, 300, 0x60F0C020);
+        i.frame = FRAME;                    // and seen
+        const Corner d[2] = {{0, (float)n * 140, 0, 0, 0, 1, 0x80808080, 255}, {W, (float)n * 140 + 130, 0, W, H, 1, 0x80808080, 255}};
+        shape(i, 6, d, 2);
+    }
+}
+
 struct List {
     const char *name;
     void (*draw)();
@@ -637,19 +730,11 @@ static const List kLists[] = {
     {"alpha-test", list_alpha_test, Z24, 32, 36}, {"glass", list_glass, Z24, 16, 16}, {"glow", list_glow, Z24, 5, 5},
     {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 70}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
     {"picture-tests", list_tests_of_the_picture, Z24, 5, 5}, {"targets", list_targets, Z24, 90, 200}, {"itself", list_itself, Z24, 20, 20},
+    {"film", list_film, Z16S, 24, 24}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
     {"by-hand", list_by_hand, Z24, 24, 35}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80}};
 
 // ------------------------------------------------------------ comparing
 
-static GsPicture shown(int slot = -1)
-{
-    GsPicture p;
-    p.dispfb = (FRAME >> 5) | 8 << 9;
-    p.display = (uint64_t)(W - 1) << 32 | (uint64_t)(H - 1) << 44;
-    p.slot = slot;
-    gs_picture(p);
-    return p;
-}
 struct Result { std::vector<uint32_t> frame = std::vector<uint32_t>(W * H), depth = std::vector<uint32_t>(W * H); double ms = 0; };
 static void run(const List &l, Result &out)
 {

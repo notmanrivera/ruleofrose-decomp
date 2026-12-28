@@ -609,6 +609,28 @@ void cut(const GlVertex *t, const Box &box, std::vector<GlVertex> &out)
     }
 }
 
+// The GS and OpenGL's side hold each pixel's depth at the largest one; the chip leaves out all that is
+// beyond it. So a triangle is cut there, and what is beyond laid flat.
+void hold_depths(const GlVertex *t, float most, std::vector<GlVertex> &out)
+{
+    for (int beyond = 0; beyond < 2; beyond++) {
+        GlVertex a[4];
+        int n = 0;
+        for (int k = 0; k < 3; k++) {
+            const GlVertex &p = t[k], &q = t[(k + 1) % 3];
+            if ((p.z > most) == (beyond != 0))
+                a[n++] = p;
+            if ((p.z > most) != (q.z > most))
+                a[n++] = between(p, q, (most - p.z) / (q.z - p.z));
+        }
+        for (int k = 0; k < n; k++)
+            a[k].z = std::min(a[k].z, most);
+        for (int k = 2; k < n; k++)
+            for (const int c : {0, k - 1, k})
+                out.push_back(a[c]);
+    }
+}
+
 struct Axis { float period, turns, lo, hi, add; bool chip, repeats; };
 
 // How one coordinate wraps, as the shader works it out. `chip`: its own filter can do it.
@@ -876,8 +898,16 @@ void gl_store(int target, int w, int h, void *pixels)
 
 void gl_corners(int, int, int, float, float, float, float) { once("--improve corners is not done here"); }
 
-void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
+void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
 {
+    static std::vector<GlVertex> held;
+    const bool beyond = std::any_of(given.begin(), given.end(), [&](const GlVertex &v) { return v.z > s.zmax; });
+    if (beyond) {
+        held.clear();
+        for (size_t k = 0; k + 2 < given.size(); k += 3)
+            hold_depths(&given[k], s.zmax, held);
+    }
+    const std::vector<GlVertex> &all = beyond ? held : given;
     if (all.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
         return;
     const Took time(g_counts.drawing);

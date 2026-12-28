@@ -149,7 +149,7 @@ With `card` off all is as it is today. It should stay off until a console has sh
 
 ## 8. How close it comes, in Vita3K
 
-`port/tests/card.cpp`: 28 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
+`port/tests/card.cpp`: 31 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
 by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's llvmpipe) for the same lists.
 
 | | Exact filter (`card=2`) | The chip's filter (`card=1`) | OpenGL |
@@ -163,12 +163,17 @@ by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's
 | The picture's alpha, its tests | 502, 121 | 670, 121 | 504, 121 |
 | Small targets and back | 9520 | 25841 | 15775 |
 | A room, with everything | 7949 | 11162 | 8342 |
+| A film with its fade; depths beyond the largest | 512, 19672 | 512, 26814 | 3511, 19671 |
 | **The same wall twice, cut otherwise** | **6137** | 6137 | 109 |
 
 Nearly all of it is one texel beside the other where a texture is small, and edges. **The last line is the one real difference**: the GS
 compares whole steps of depth, the chip what lies between them too, so of two things in one plane that both write their depth the first may win. What writes no
 depth (shadows, lights) gets half a step more, and is right (`laid-on`: 108). A game that ran on the GS has few of the first kind, for its corners are
 cut to whole steps too (G).
+
+**Depths beyond the largest.** The game draws its fades, its captions, the black bars and the last pass over the picture at a depth of 524288 into
+a buffer of 16 bits. The GS holds each pixel at 65535, and so does OpenGL's side; the chip leaves out what is beyond its range. The first run of the
+game in Vita3K showed it: none of those was there. `hold_depths` cuts such triangles at the largest depth and lays the rest flat (list `beyond`).
 
 This says that the arithmetic is right **if the chip does what Vita3K does**. It says nothing about speed, about waiting, or about chapter 7.
 
