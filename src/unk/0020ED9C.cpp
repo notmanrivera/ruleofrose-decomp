@@ -45,7 +45,7 @@ extern "C" void gamRestoreObjects(GamMan *);
 extern "C" void gamStepJump(GamMan *);
 extern "C" void scrEndThread(ScrMan *, ScrCtx *);
 extern "C" void scrRemoveEnded(ScrMan *) ASM_NOTHROW;
-extern "C" void func_0020FF34(int, int, int, int);
+extern "C" void vmOpNop(int, int, int, int);
 extern "C" void scrRunNow(ScrMan *, unsigned int, int, int, int, int);
 extern "C" void scrStartMaster(ScrMan *, int, int);
 extern "C" void scrStart(ScrMan *, int, int, int, int, int, const char *);
@@ -389,10 +389,10 @@ extern "C" void scrStep(void *rawArg)
     }
 }
 
-extern "C" void func_0020FF34(int, int, int, int) {
+extern "C" void vmOpNop(int, int, int, int) {
 }
 
-extern "C" void func_0020FF3C(int arg0, int arg1, int arg2)
+extern "C" void vmOpAdd(int arg0, int arg1, int arg2)
 {
     if (arg1 == 0) {
         ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0];
@@ -401,7 +401,7 @@ extern "C" void func_0020FF3C(int arg0, int arg1, int arg2)
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] + ((int *)&D_007B4700)[arg1];
 }
 
-extern "C" void func_0020FF8C(int arg0, int arg1, int arg2)
+extern "C" void vmOpAddu(int arg0, int arg1, int arg2)
 {
     if (arg1 == 0) {
         ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0];
@@ -410,12 +410,12 @@ extern "C" void func_0020FF8C(int arg0, int arg1, int arg2)
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] + ((int *)&D_007B4700)[arg1];
 }
 
-// unk/0020ED9C, func_0020FFDC: m2c's draft
+// unk/0020ED9C, vmOpAddi: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_0020FFDC(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" void vmOpAddi(unsigned int arg0, unsigned int arg1, int arg2)
 {
     if (arg0 == 0) {
         ((int *)&D_007B4700)[arg1] = (short) arg2;
@@ -424,12 +424,12 @@ extern "C" void func_0020FFDC(unsigned int arg0, unsigned int arg1, int arg2)
     }
 };
 
-// unk/0020ED9C, func_00210024: m2c's draft
+// unk/0020ED9C, vmOpAddiu: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00210024(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" void vmOpAddiu(unsigned int arg0, unsigned int arg1, int arg2)
 {
     if (arg0 == 0) {
         ((int *)&D_007B4700)[arg1] = (short) arg2;
@@ -438,17 +438,17 @@ extern "C" void func_00210024(unsigned int arg0, unsigned int arg1, int arg2)
     }
 };
 
-extern "C" void func_0021006C(int arg0, int arg1, int arg2)
+extern "C" void vmOpAnd(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] & ((int *)&D_007B4700)[arg1];
 }
 
-extern "C" void func_002100A0(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" void vmOpAndi(unsigned int arg0, unsigned int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg1] = ((int *)&D_007B4700)[arg0] & arg2;
 }
 
-extern "C" void func_002100C8(int arg0, int arg1)
+extern "C" void vmOpDiv(int arg0, int arg1)
 {
     int temp_v0;
     int temp_v1;
@@ -459,7 +459,7 @@ extern "C" void func_002100C8(int arg0, int arg1)
     (*(int *)&D_007B4790) = temp_v0 % temp_v1;
 }
 
-extern "C" void func_00210110(int arg0, int arg1)
+extern "C" void vmOpDivu(int arg0, int arg1)
 {
     int temp_v0;
     int temp_v1;
@@ -470,7 +470,7 @@ extern "C" void func_00210110(int arg0, int arg1)
     (*(int *)&D_007B4790) = temp_v0 % temp_v1;
 }
 
-extern "C" void func_00210158(unsigned int arg0, unsigned int arg1)
+extern "C" void vmOpMult(unsigned int arg0, unsigned int arg1)
 {
     unsigned long long p = (unsigned long long)((unsigned int *)&D_007B4700)[arg0] * ((unsigned int *)&D_007B4700)[arg1];
 
@@ -478,7 +478,7 @@ extern "C" void func_00210158(unsigned int arg0, unsigned int arg1)
     (*(int *)&D_007B4790) = (int)(p >> 32);
 }
 
-extern "C" void func_002101B4(int arg0, int arg1)
+extern "C" void vmOpMultu(int arg0, int arg1)
 {
     long long p = (long long)(unsigned int)((int *)&D_007B4700)[arg0] * (unsigned int)((int *)&D_007B4700)[arg1];
 
@@ -488,77 +488,77 @@ extern "C" void func_002101B4(int arg0, int arg1)
 
 RESET_AT_STATE;
 
-extern "C" void func_00210210(int arg0, int arg1, int arg2)
+extern "C" void vmOpNor(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = ~(((int *)&D_007B4700)[arg0] | ((int *)&D_007B4700)[arg1]);
 }
 
-extern "C" void func_00210244(int arg0, int arg1, int arg2)
+extern "C" void vmOpOr(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] | ((int *)&D_007B4700)[arg1];
 }
 
-// unk/0020ED9C, func_00210278: m2c's draft
+// unk/0020ED9C, vmOpOri: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00210278(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" void vmOpOri(unsigned int arg0, unsigned int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg1] = ((int *)&D_007B4700)[arg0] | arg2;
 };
 
-extern "C" void func_002102A0(int arg0, int arg1, int arg2, int arg3)
+extern "C" void vmOpSll(int arg0, int arg1, int arg2, int arg3)
 {
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg1] << arg3;
 }
 
-extern "C" void func_002102C8(int arg0, int arg1, int arg2)
+extern "C" void vmOpSllv(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg1] << SHIFT_COUNT(((int *)&D_007B4700)[arg0]);
 }
 
-extern "C" void func_002102FC(int arg0, int arg1, int arg2, int arg3)
+extern "C" void vmOpSra(int arg0, int arg1, int arg2, int arg3)
 {
     ((int *)&D_007B4700)[arg2] = (int) ((int *)&D_007B4700)[arg1] >> arg3;
 }
 
-extern "C" void func_00210324(int arg0, int arg1, int arg2)
+extern "C" void vmOpSrav(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = (int) ((int *)&D_007B4700)[arg1] >> SHIFT_COUNT(((int *)&D_007B4700)[arg0]);
 }
 
-extern "C" void func_00210358(int arg0, int arg1, int arg2, int arg3)
+extern "C" void vmOpSrl(int arg0, int arg1, int arg2, int arg3)
 {
     ((int *)&D_007B4700)[arg2] = (int) ((unsigned int) ((int *)&D_007B4700)[arg1] >> arg3);
 }
 
-extern "C" void func_00210380(int arg0, int arg1, int arg2)
+extern "C" void vmOpSrlv(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = (int) ((unsigned int) ((int *)&D_007B4700)[arg1] >> SHIFT_COUNT(((int *)&D_007B4700)[arg0]));
 }
 
-extern "C" void func_002103B4(int arg0, int arg1, int arg2)
+extern "C" void vmOpSub(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] - ((int *)&D_007B4700)[arg1];
 }
 
-extern "C" void func_002103E8(int arg0, int arg1, int arg2)
+extern "C" void vmOpSubu(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] - ((int *)&D_007B4700)[arg1];
 }
 
-extern "C" void func_0021041C(int arg0, int arg1, int arg2)
+extern "C" void vmOpXor(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] ^ ((int *)&D_007B4700)[arg1];
 }
 
-extern "C" void func_00210450(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" void vmOpXori(unsigned int arg0, unsigned int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg1] = ((int *)&D_007B4700)[arg0] ^ arg2;
 }
 
-extern "C" void func_00210478(int arg0, unsigned int arg1, unsigned int arg2)
+extern "C" void vmOpLui(int arg0, unsigned int arg1, unsigned int arg2)
 {
     if (arg2 == 0x45 || arg2 == 0x41) {
         ((int *)&D_007B4700)[arg1] = (*(int *)&D_007B4810);
@@ -569,12 +569,12 @@ extern "C" void func_00210478(int arg0, unsigned int arg1, unsigned int arg2)
     }
 }
 
-// unk/0020ED9C, func_002104EC: m2c's draft
+// unk/0020ED9C, vmOpSlt: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_002104EC(unsigned int arg0, unsigned int arg1, unsigned int arg2)
+extern "C" void vmOpSlt(unsigned int arg0, unsigned int arg1, unsigned int arg2)
 {
     if (((int *)&D_007B4700)[arg0] < ((int *)&D_007B4700)[arg1]) {
         ((int *)&D_007B4700)[arg2] = 1;
@@ -583,12 +583,12 @@ extern "C" void func_002104EC(unsigned int arg0, unsigned int arg1, unsigned int
     }
 };
 
-// unk/0020ED9C, func_00210534: m2c's draft
+// unk/0020ED9C, vmOpSlti: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00210534(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpSlti(unsigned int arg0, unsigned int arg1, short arg2)
 {
     if (((int *)&D_007B4700)[arg0] < arg2) {
         ((int *)&D_007B4700)[arg1] = 1;
@@ -597,12 +597,12 @@ extern "C" void func_00210534(unsigned int arg0, unsigned int arg1, short arg2)
     }
 };
 
-// unk/0020ED9C, func_00210578: m2c's draft
+// unk/0020ED9C, vmOpSltu: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00210578(unsigned int arg0, unsigned int arg1, unsigned int arg2)
+extern "C" void vmOpSltu(unsigned int arg0, unsigned int arg1, unsigned int arg2)
 {
     if (((unsigned int *)&D_007B4700)[arg0] < ((unsigned int *)&D_007B4700)[arg1]) {
         ((unsigned int *)&D_007B4700)[arg2] = 1;
@@ -611,12 +611,12 @@ extern "C" void func_00210578(unsigned int arg0, unsigned int arg1, unsigned int
     }
 };
 
-// unk/0020ED9C, func_002105C0: m2c's draft
+// unk/0020ED9C, vmOpSltiu: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_002105C0(unsigned int arg0, unsigned int arg1, unsigned int arg2)
+extern "C" void vmOpSltiu(unsigned int arg0, unsigned int arg1, unsigned int arg2)
 {
     if (((unsigned int *)&D_007B4700)[arg0] < arg2) {
         ((unsigned int *)&D_007B4700)[arg1] = 1;
@@ -625,7 +625,7 @@ extern "C" void func_002105C0(unsigned int arg0, unsigned int arg1, unsigned int
     }
 };
 
-extern "C" void func_002105FC(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" void vmOpBeq(unsigned int arg0, unsigned int arg1, int arg2)
 {
     if (arg0 == 0) {
         (*(int *)&D_007B47C0) = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
@@ -636,21 +636,21 @@ extern "C" void func_002105FC(unsigned int arg0, unsigned int arg1, int arg2)
     }
 }
 
-extern "C" void func_002106A0(unsigned int arg0, int arg1, unsigned int arg2)
+extern "C" void vmOpBgtz(unsigned int arg0, int arg1, unsigned int arg2)
 {
     if (((int *)&D_007B4700)[arg0] > 0) {
         (*(int *)&D_007B47C0) = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
     }
 }
 
-extern "C" void func_002106F4(unsigned int arg0, int arg1, unsigned int arg2)
+extern "C" void vmOpBlez(unsigned int arg0, int arg1, unsigned int arg2)
 {
     if (((int *)&D_007B4700)[arg0] <= 0) {
         (*(int *)&D_007B47C0) = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
     }
 }
 
-extern "C" void func_00210748(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" void vmOpBne(unsigned int arg0, unsigned int arg1, int arg2)
 {
     int v = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
 
@@ -663,7 +663,7 @@ RESET_AT_STATE;
 
 // The REGIMM branches, by the rt field: bltz and bgez. The linking forms
 // (bltzal, bgezal) are recognised but do nothing.
-extern "C" void func_002107AC(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" void vmOpRegimm(unsigned int arg0, unsigned int arg1, int arg2)
 {
     switch (arg1) {
     case 0:
@@ -690,13 +690,13 @@ taken:
     D_007B47C0 = (result + 0x8164) | delta;
 }
 
-extern "C" void func_0021082C(int arg0, int arg1, int arg2, int arg3)
+extern "C" void vmOpJ(int arg0, int arg1, int arg2, int arg3)
 {
     D_007B47C0 = ((arg3 & 0x03FFFFFF) * 4) | (D_007B4780 & 0xF8000000) | 0x80000000;
 }
 
 
-extern "C" void func_00210864(int arg0, int arg1, unsigned int arg2)
+extern "C" void vmOpJal(int arg0, int arg1, unsigned int arg2)
 {
     int v = ((arg2 * 4) & 0x03FFFFFF) | ((*(int *)&D_007B4780) & 0xF0000000) | 0x80000000;
 
@@ -704,13 +704,13 @@ extern "C" void func_00210864(int arg0, int arg1, unsigned int arg2)
     (*(int *)&D_007B47C0) = v;
 }
 
-extern "C" void func_002108B8(int arg0, int arg1, int arg2)
+extern "C" void vmOpJalr(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8168;
     (*(int *)&D_007B47C0) = ((int *)&D_007B4700)[arg0] | 0x80000000;
 }
 
-extern "C" void func_00210908(int arg0)
+extern "C" void vmOpJr(int arg0)
 {
     (*(int *)&D_007B47C0) = ((int *)&D_007B4700)[arg0] | 0x80000000;
 }
@@ -786,22 +786,22 @@ extern "C" void func_00210BA4(unsigned int arg0, unsigned int arg1, short arg2)
     *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4700)[arg1];
 }
 
-extern "C" void func_00210BD8(int arg0, int arg1, int arg2)
+extern "C" void vmOpMfhi(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = (*(int *)&D_007B4790);
 }
 
-extern "C" void func_00210BF8(int arg0, int arg1, int arg2)
+extern "C" void vmOpMflo(int arg0, int arg1, int arg2)
 {
     ((int *)&D_007B4700)[arg2] = (*(int *)&D_007B47A0);
 }
 
-extern "C" void func_00210C18(int arg0, int arg1, int arg2)
+extern "C" void vmOpMthi(int arg0, int arg1, int arg2)
 {
     (*(int *)&D_007B4790) = ((int *)&D_007B4700)[arg2];
 }
 
-extern "C" void func_00210C34(int arg0, int arg1, int arg2)
+extern "C" void vmOpMtlo(int arg0, int arg1, int arg2)
 {
     (*(int *)&D_007B47A0) = ((int *)&D_007B4700)[arg2];
 }
@@ -815,12 +815,12 @@ extern "C" void func_00210C58(void) {
 extern "C" void func_00210C60(void) {
 }
 
-// unk/0020ED9C, func_00210C68: m2c's draft
+// unk/0020ED9C, vmOpLwc1: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00210C68(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpLwc1(unsigned int arg0, unsigned int arg1, short arg2)
 {
     ((float *)&D_007B4680)[arg1] = *(float *)(((int *)&D_007B4700)[arg0] + arg2);
 };
@@ -834,7 +834,7 @@ extern "C" void func_00210CA8(void) {
 extern "C" void func_00210CB0(void) {
 }
 
-extern "C" void func_00210CB8(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpSwc1(unsigned int arg0, unsigned int arg1, short arg2)
 {
     *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4680)[arg1];
 }
@@ -860,7 +860,7 @@ extern "C" void func_00210D34(void) {
 
 typedef void (*Cop1Func210D3C)(unsigned int, unsigned int, unsigned int, unsigned int);
 extern Cop1Func210D3C D_002D9B08[];
-extern "C" void func_00210D3C(int arg0, int arg1, int arg2, unsigned int arg3)
+extern "C" void vmOpCop1(int arg0, int arg1, int arg2, unsigned int arg3)
 {
     if ((arg3 & 0xFE000000U) == 0x46000000U) {
         unsigned int fmt = (arg3 >> 21) & 0xF;
@@ -910,22 +910,22 @@ extern "C" void func_00210EBC(void) {
 extern "C" void func_00210EC4(void) {
 }
 
-extern "C" void func_00210ECC(int arg0, int arg1, int arg2)
+extern "C" void vmOpAddS(int arg0, int arg1, int arg2)
 {
     ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg0] + ((float *)&D_007B4680)[arg1];
 }
 
-extern "C" void func_00210F00(int arg0, int arg1, int arg2)
+extern "C" void vmOpSubS(int arg0, int arg1, int arg2)
 {
     ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg0] - ((float *)&D_007B4680)[arg1];
 }
 
-extern "C" void func_00210F34(int arg0, int arg1, int arg2)
+extern "C" void vmOpMulS(int arg0, int arg1, int arg2)
 {
     ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg0] * ((float *)&D_007B4680)[arg1];
 }
 
-extern "C" void func_00210F68(int arg0, int arg1, int arg2)
+extern "C" void vmOpDivS(int arg0, int arg1, int arg2)
 {
     ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg0] / ((float *)&D_007B4680)[arg1];
 }
@@ -960,7 +960,7 @@ extern "C" void func_00211024(int arg0, int arg1)
     D_007B4840 = ((float *)&D_007B4680)[arg0] <= ((float *)&D_007B4680)[arg1];
 };
 
-extern "C" void func_00211064(int arg0, int arg1, int arg2)
+extern "C" void vmOpAbsS(int arg0, int arg1, int arg2)
 {
     float *dst = &((float *)&D_007B4680)[arg2];
     double d = ((float *)&D_007B4680)[arg1];
@@ -970,17 +970,17 @@ extern "C" void func_00211064(int arg0, int arg1, int arg2)
     *dst = d;
 }
 
-extern "C" void func_002110E4(int arg0, int arg1, int arg2)
+extern "C" void vmOpMovS(int arg0, int arg1, int arg2)
 {
     ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg1];
 }
 
-extern "C" void func_00211108(int arg0, int arg1, int arg2)
+extern "C" void vmOpNegS(int arg0, int arg1, int arg2)
 {
     ((float *)&D_007B4680)[arg2] = -((float *)&D_007B4680)[arg1];
 }
 
-extern "C" void func_00211130(int arg0, int arg1, int arg2)
+extern "C" void vmOpCvtSW(int arg0, int arg1, int arg2)
 {
     ((float *)&D_007B4680)[arg2] = (float) ((int *)&D_007B4680)[arg0];
 }
@@ -1000,12 +1000,12 @@ extern "C" void func_00211168()
 extern "C" void func_00211174(void) {
 }
 
-// unk/0020ED9C, func_0021117C: m2c's draft
+// unk/0020ED9C, vmOpCEqS: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_0021117C(int arg0, int arg1)
+extern "C" void vmOpCEqS(int arg0, int arg1)
 {
     D_007B4840 = ((float *)&D_007B4680)[arg0] == ((float *)&D_007B4680)[arg1];
 };
@@ -1040,12 +1040,12 @@ extern "C" void func_002111F8(void) {
 extern "C" void func_00211200(void) {
 }
 
-// unk/0020ED9C, func_00211208: m2c's draft
+// unk/0020ED9C, vmOpCLtS: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00211208(int arg0, int arg1)
+extern "C" void vmOpCLtS(int arg0, int arg1)
 {
     D_007B4840 = ((float *)&D_007B4680)[arg0] < ((float *)&D_007B4680)[arg1];
 };
@@ -1053,12 +1053,12 @@ extern "C" void func_00211208(int arg0, int arg1)
 extern "C" void func_00211248(void) {
 }
 
-// unk/0020ED9C, func_00211250: m2c's draft
+// unk/0020ED9C, vmOpCLeS: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00211250(int arg0, int arg1)
+extern "C" void vmOpCLeS(int arg0, int arg1)
 {
     D_007B4840 = ((float *)&D_007B4680)[arg0] <= ((float *)&D_007B4680)[arg1];
 };
@@ -1069,23 +1069,23 @@ extern "C" void func_00211290(void) {
 extern "C" void func_00211298(void) {
 }
 
-// unk/0020ED9C, func_002112A0: m2c's draft
+// unk/0020ED9C, vmOpTruncWS: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_002112A0(int arg0, int arg1, int arg2)
+extern "C" void vmOpTruncWS(int arg0, int arg1, int arg2)
 {
     int v = (int)((float *)&D_007B4680)[arg1];
     ((float *)&D_007B4680)[arg2] = *(float *)&v;
 };
 
-// unk/0020ED9C, func_002112D8: m2c's draft
+// unk/0020ED9C, vmOpMmi: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_002112D8(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3)
+extern "C" void vmOpMmi(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3)
 {
     char *base = (char *)&D_007B4700;
     int x = *(int *)(base + ((arg3 >> 19) & 0x7C));
@@ -2033,7 +2033,7 @@ extern "C" int vmRun(int pcInt)
         if (insn == 0x0C102031) return 0;
         unsigned op = insn >> 26;
         if (op == 0) {
-            if (insn == 0) func_0020FF34(0, 0, 0, 0);
+            if (insn == 0) vmOpNop(0, 0, 0, 0);
             else {
                 unsigned rs = (insn >> 21) & 31;
                 unsigned rt = (insn >> 16) & 31;

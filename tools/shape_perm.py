@@ -1692,7 +1692,7 @@ IDX_ACCESS = re.compile(r"(?<![\w.])([A-Za-z_]\w*(?:(?:->|\.)\w+)*)\s*\[([^\[\]]
 def break_cse_index(lines):
     """Rewrite an array subscript a[i] as *(a + (i)) (or with an unsigned
     cast on the index) so the compiler rematerialises the index instead of
-    copying a CSE register (the sll vs daddu case of func_002107AC)."""
+    copying a CSE register (the sll vs daddu case of vmOpRegimm)."""
     out = []
     for i in cyrax.body(lines):
         ln = lines[i]
