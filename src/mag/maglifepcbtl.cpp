@@ -160,7 +160,7 @@ extern const char *D_00298208[8];
 
 extern "C" float pcGetHitPos(MagLifePC *arg0, DogVector *arg1, int arg2, unsigned int theHitNo)
 {
-    if (arg0->m_unk1B0 >= 0) {
+    if (arg0->m_forced_attack >= 0) {
         return 0.0f;
     }
 
@@ -458,9 +458,9 @@ extern "C" int pcStartAttack(MagLifePC *arg0, unsigned int theCombo)
                 arg0->m_unk1E0 = pcGetTargetPos(arg0, &arg0->m_target_position, id, 0);
             } else {
                 arg0->m_target_id = 0;
-                if (arg0->m_unk1B0 >= 0) {
-                    pcPlayAttack(arg0, arg0->m_forced_weapon, arg0->m_unk1B0, theCombo);
-                    return (arg0->m_forced_weapon << 16) | arg0->m_unk1B0;
+                if (arg0->m_forced_attack >= 0) {
+                    pcPlayAttack(arg0, arg0->m_forced_weapon, arg0->m_forced_attack, theCombo);
+                    return (arg0->m_forced_weapon << 16) | arg0->m_forced_attack;
                 }
                 pcPlayAttack(arg0, arg0->m_weapon, 0, theCombo);
                 return arg0->m_weapon << 16;
@@ -468,7 +468,7 @@ extern "C" int pcStartAttack(MagLifePC *arg0, unsigned int theCombo)
         }
     }
 
-    int forced = arg0->m_unk1B0;
+    int forced = arg0->m_forced_attack;
     if (forced >= 0) {
         ret = (arg0->m_forced_weapon << 16) | forced;
         height = forced;
@@ -562,7 +562,7 @@ extern "C" int pcGetAttackHeight(MagLifePC *arg0)
         pcGetTargetPos(arg0, &vec, node, 0);
         return pcGetAttackHeightAt(arg0, &vec.m_x, arg0->m_target_id);
     }
-    register int ret PS2_REG("$3") = arg0->m_unk1B0;
+    register int ret PS2_REG("$3") = arg0->m_forced_attack;
     if (ret < 0) ret = 0;
     return ret;
 }

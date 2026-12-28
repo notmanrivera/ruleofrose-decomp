@@ -505,7 +505,7 @@ extern "C" int pcTankMove(MagLifePC *self, BedPad *pad)
     if (magnitude <= self->m_analog_stick_min) {
         return 0;
     }
-    if (self->m_unkE0 == 0) {
+    if (self->m_move_input == 0) {
         ror_assert(D_002EA9C0, 0x2AC, D_002EA9F8);
     }
 
@@ -523,11 +523,11 @@ extern "C" int pcTankMove(MagLifePC *self, BedPad *pad)
         turnStick = x;
         int startIndex;
         int index;
-        if (self->m_unkE0 == 1) {
+        if (self->m_move_input == 1) {
             startIndex = self->m_health_stat;
             index = startIndex;
         } else {
-            if (self->m_unkE0 != 2) {
+            if (self->m_move_input != 2) {
                 ror_assert(D_002EA9C0, 0x2C5, D_002EAA18);
             }
             startIndex = 6;
@@ -726,7 +726,7 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
     }
     float x, y;
     pad->getStick(&x, &y);
-    if (self->m_unk114 > self->m_stick_change_min) {
+    if (self->m_stick_change > self->m_stick_change_min) {
         DogVector dir;
         dir.m_y = 0.0f;
         dir.m_x = x;
@@ -754,13 +754,13 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
     }
 
     float dt = pcGetMotionSpeed(self);
-    if (self->m_unkE0 == 0) {
+    if (self->m_move_input == 0) {
         ror_assert(D_002EA9C0, 0x525, D_002EA9F8);
     }
     if (self->m_attack_stat == 0) {
         int index, startIndex;
         const char *turnMotion;
-        if (self->m_unkE0 == 1) {
+        if (self->m_move_input == 1) {
             index = self->m_health_stat;
             startIndex = index;
             if (self->m_prev_move_input == 0) {
@@ -769,7 +769,7 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
                 turnMotion = "walk_turn_r180";
             }
         } else {
-            if (self->m_unkE0 != 2) {
+            if (self->m_move_input != 2) {
                 ror_assert(D_002EA9C0, 0x53C, D_002EAA18);
             }
             startIndex = -1;
@@ -860,7 +860,7 @@ extern "C" int pcAimMove(MagLifePC *self, const BedPad *pad)
     }
     float x, y;
     pad->getStick(&x, &y);
-    if (self->m_unk114 > self->m_stick_change_min) {
+    if (self->m_stick_change > self->m_stick_change_min) {
         DogVector dir;
         dir.m_y = 0.0f;
         dir.m_x = x;
@@ -888,7 +888,7 @@ extern "C" int pcAimMove(MagLifePC *self, const BedPad *pad)
     }
 
     float dt = pcGetMotionSpeed(self);
-    int moveState = self->m_unkE0;
+    int moveState = self->m_move_input;
     register int result PS2_REG("$2") = 0;
     if (moveState != 0) {
         float yyy = D_002973A8 + DOG_PI;
@@ -973,14 +973,14 @@ extern "C" int pcHeldMove(MagLifePC *, BedPad *);
 extern "C" int pcMove(MagLifePC *arg0, BedPad *arg1)
 {
     int ret;
-    if (arg0->m_unkF4 >= 0) {
+    if (arg0->m_forced_motion_no >= 0) {
         if (arg0->m_attack_stat) {
             ret = pcAimMove(arg0, arg1);
         } else {
             ret = pcQuickTurn(arg0, arg1);
         }
         return ret;
-    } if (arg0->m_unkE0 == 0) {
+    } if (arg0->m_move_input == 0) {
         ret = 0;
         return ret;
     } else if ((unsigned int)(arg0->m_health_stat - 3) < 2U) {

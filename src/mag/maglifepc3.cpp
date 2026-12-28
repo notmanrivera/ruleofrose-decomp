@@ -242,9 +242,9 @@ extern "C" int pcForceMotionNo(MagLifePC *arg0, int theNo, float fparg0)
     if (theNo < 0) {
         ror_assert(__FILE__, 0x1E3, "theNo >= 0");
     }
-    if (arg0->m_unkF4 < 0) {
+    if (arg0->m_forced_motion_no < 0) {
         func_0011D790(arg0, theNo, 0, -1, -1, fparg0);
-        arg0->m_unkF4 = theNo;
+        arg0->m_forced_motion_no = theNo;
     }
     return -1;
 }
@@ -257,23 +257,23 @@ extern "C" int pcForceMotion(MagLifePC *arg0, const char *theMotion, float fparg
         ror_assert(__FILE__, 0x1F6, "theMotion != __null");
     }
     temp_s2 = arg0->m_actor->getMotionNoByFullName(theMotion);
-    if (arg0->m_unkF4 < 0) {
+    if (arg0->m_forced_motion_no < 0) {
         pcPlayMotion(arg0, theMotion, 0, 0, -1, fparg0);
-        arg0->m_unkF4 = temp_s2;
+        arg0->m_forced_motion_no = temp_s2;
     }
     return -1;
 }
 
 extern "C" int pcIsForcedMotionOver(MagLifePC *arg0)
 {
-    if (arg0->m_unkF4 < 0) {
+    if (arg0->m_forced_motion_no < 0) {
         return 1;
     }
     if (arg0->m_actor == 0) {
         ror_assert(__FILE__, 0x20E, "m_actor");
     }
     if (arg0->m_actor->isMotionRunning() == 0) {
-        arg0->m_unkF4 = -1;
+        arg0->m_forced_motion_no = -1;
         return 1;
     }
     return 0;

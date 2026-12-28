@@ -3286,7 +3286,7 @@ extern "C" void mnuMovieDraw(MnuMovie *arg0, int arg1)
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
         RxMpegPlayer *p = &D_007B40C0;
-        if (p->m_unk04 == 1) {
+        if (p->m_playing == 1) {
             movieDraw(p, (I3dRenderStage *)arg1);
         }
         t0 = func_0021B550(func_002233E8((I3dRenderStage *)arg1), 0x42, 0x44);

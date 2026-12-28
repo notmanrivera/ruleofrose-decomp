@@ -106,7 +106,7 @@ extern "C" void emyUpdateGroups(EmyManager *self)
     } effect;
     EmyGroup *group = &self->m_groups[1];
     for (int groupNo = 1; groupNo < 8; groupNo++, group++) {
-        if (group->m_unk24 && !group->m_unk28 && group->m_unk30 < group->m_unk00) {
+        if (group->m_on && !group->m_entering && group->m_outNum < group->m_maxOut) {
             int i;
             EmyMain **slots;
             for (i = 0; i < 0x40; i++) {
@@ -114,20 +114,20 @@ extern "C" void emyUpdateGroups(EmyManager *self)
                 EmyMain **slot = slots + i;
                 register EmyMain *enemy PS2_REG("$4") = *slot;
                 EmyGroupMember *member = &enemy->m_groupMember;
-                if (enemy && member->m_groupNo == groupNo && member->m_unk1CC == 0) {
-                    if (group->m_unk2C) {
-                        int delay = group->m_unk04;
+                if (enemy && member->m_groupNo == groupNo && member->m_entryStat == 0) {
+                    if (group->m_started) {
+                        int delay = group->m_delay;
                         register int negative PS2_REG("$2") = delay < 0;
                         int adjusted = delay + negative;
                         register int half PS2_REG("$4") = adjusted >> 1;
-                        member->m_unk1D0 = utlRandRange(half, delay + half);
+                        member->m_entryDelay = utlRandRange(half, delay + half);
                     } else {
-                        member->m_unk1D0 = 0;
-                        group->m_unk2C = 1;
+                        member->m_entryDelay = 0;
+                        group->m_started = 1;
                     }
-                    member->m_unk1CC = 1;
-                    group->m_unk28 = 1;
-                    group->m_unk30++;
+                    member->m_entryStat = 1;
+                    group->m_entering = 1;
+                    group->m_outNum++;
                     break;
                 }
             }
@@ -139,8 +139,8 @@ extern "C" void emyUpdateGroups(EmyManager *self)
                 for (i = 0; i < 0x40; i++) {
                     EmyMain *enemy = *scan++;
                     EmyGroupMember *member = &enemy->m_groupMember;
-                    if (enemy && member->m_groupNo == groupNo && member->m_unk1CC == 5 &&
-                        member->m_unk1D4 == group->m_unk34) {
+                    if (enemy && member->m_groupNo == groupNo && member->m_entryStat == 5 &&
+                        member->m_deadNo == group->m_returnNo) {
                         objGetPos((ObjStat *)enemy->m_objStat, pos);
                         float y = gamGetGroundYAt(&D_007812C0, pos);
                         register float normalY PS2_REG("$f4") = -1.0f;
@@ -159,17 +159,17 @@ extern "C" void emyUpdateGroups(EmyManager *self)
                         effect.blood.m_normal.x = 0.0f;
                         effect.blood.m_normal.z = 0.0f;
                         effect.blood.m_delay = 0;
-                        int delay = group->m_unk04;
+                        int delay = group->m_delay;
                         register int negative PS2_REG("$2") = delay < 0;
                         int adjusted = delay + negative;
                         register int half PS2_REG("$4") = adjusted >> 1;
-                        member->m_unk1D0 = utlRandRange(half, delay + half);
-                        member->m_unk1CC = 4;
-                        member->m_unk1D4 = 0;
-                        member->m_unk1D2 = 0;
-                        group->m_unk28 = 1;
-                        group->m_unk30++;
-                        group->m_unk34++;
+                        member->m_entryDelay = utlRandRange(half, delay + half);
+                        member->m_entryStat = 4;
+                        member->m_deadNo = 0;
+                        member->m_sinkTime = 0;
+                        group->m_entering = 1;
+                        group->m_outNum++;
+                        group->m_returnNo++;
                         break;
                     }
                 }
@@ -189,7 +189,7 @@ extern "C" void emyManStep(EmyManager *self)
         int *sub = &e->m_groupNo;
         if (sub[0] != 0) {
             EmyGroup *g = &self->m_groups[sub[0]];
-            emyWaitEntry(e, g->m_unk0C, g->m_unk10, g->m_unk20);
+            emyWaitEntry(e, g->m_unk0C, g->m_pos, g->m_rotY);
             if (sub[1] != 3) {
                 continue;
             }
@@ -215,38 +215,38 @@ extern "C" void emyManStep(EmyManager *self)
 
 extern "C" void emyManSetGroupState(EmyManager *self, int idx, int val)
 {
-    self->m_groups[idx].m_unk24 = val;
+    self->m_groups[idx].m_on = val;
 }
 
 extern "C" int emyManTakeGroupNo(EmyManager *self, int idx)
 {
-    int old = self->m_groups[idx].m_unk38;
-    self->m_groups[idx].m_unk38 = old + 1;
-    self->m_groups[idx].m_unk30--;
+    int old = self->m_groups[idx].m_deadNum;
+    self->m_groups[idx].m_deadNum = old + 1;
+    self->m_groups[idx].m_outNum--;
     return old;
 }
 
 extern "C" void func_00162B50(EmyManager *self, int idx)
 {
-    self->m_groups[idx].m_unk28 = 0;
+    self->m_groups[idx].m_entering = 0;
 }
 
 extern "C" void emyManSetGroup(EmyManager *self, int idx, int arg2, int arg3, int arg4, int arg5, const float *pos, float arg7)
 {
     if (idx < 9 && arg2 < 0x11 && arg4 < 0x11) {
-        self->m_groups[idx].m_unk24 = 1;
-        self->m_groups[idx].m_unk2C = 0;
-        self->m_groups[idx].m_unk00 = arg2;
+        self->m_groups[idx].m_on = 1;
+        self->m_groups[idx].m_started = 0;
+        self->m_groups[idx].m_maxOut = arg2;
         if (arg3 < 0x3C) {
             arg3 = 0x3C;
         }
-        self->m_groups[idx].m_unk04 = arg3;
+        self->m_groups[idx].m_delay = arg3;
         self->m_groups[idx].m_unk08 = arg4;
         self->m_groups[idx].m_unk0C = arg5;
-        self->m_groups[idx].m_unk10[0] = pos[0];
-        self->m_groups[idx].m_unk10[1] = pos[1];
-        self->m_groups[idx].m_unk10[2] = pos[2];
-        self->m_groups[idx].m_unk20 = arg7;
+        self->m_groups[idx].m_pos[0] = pos[0];
+        self->m_groups[idx].m_pos[1] = pos[1];
+        self->m_groups[idx].m_pos[2] = pos[2];
+        self->m_groups[idx].m_rotY = arg7;
     }
 }
 
@@ -851,7 +851,7 @@ extern "C" int emyManWasHit(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        return p->m_unk14;
+        return p->m_wasHit;
     }
     return 0;
 }
@@ -1125,7 +1125,7 @@ extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int
     self->m_active = 1;
     self->m_unk0C = 1;
     self->m_unk10 = 0;
-    self->m_unk14 = 0;
+    self->m_wasHit = 0;
     self->m_brain = 0;
     self->m_objStat = 0;
     self->m_curOut = 0;

@@ -153,7 +153,7 @@ void ror_enhance_foe(EmyMain *foe)
     f->visit = s_visit;
     s_gone[s_goneNum++] = foe->m_id;
     if (foe->m_groupNo != 0)
-        foe->m_unk1CC = DEAD;
+        foe->m_entryStat = DEAD;
     else
         emySetFlags30(foe, 2);  // dead, from its next frame on
     objSetPos((ObjStat *)foe->m_objStat, f->pos);
@@ -269,7 +269,7 @@ void ror_enhance_camera(MagScene *scene)
     camera->m_pos.m_z = head.m_z + way.m_z * part;
     camera->m_dirty = 1;
     camera->lookAt(head, 0);
-    pc->m_unk114 = 9999.0f;     // the stick is read again as the camera turns
+    pc->m_stick_change = 9999.0f;     // the stick is read again as the camera turns
 }
 
 int ror_enhance_camera_back()
@@ -473,8 +473,8 @@ int ror_enhance_dodge(MagLifePC *pc, BedPad *pad)
         if (!ror_dodge_key() && !button)
             return 0;
         // where the stick points, or away from what she faces
-        pc->m_unk114 = 9999.0f;         // makes pcGetStickYaw read the stick again
-        s_dodgeYaw = turnOf(pc->m_unk104 > 0.0f ? pcGetStickYaw(pc) : pc->m_actor->m_rot.m_y + DOG_PI);
+        pc->m_stick_change = 9999.0f;         // makes pcGetStickYaw read the stick again
+        s_dodgeYaw = turnOf(pc->m_stick_mag > 0.0f ? pcGetStickYaw(pc) : pc->m_actor->m_rot.m_y + DOG_PI);
         s_dodge = DODGE_LENGTH;
         for (int i = 0; i < 30; i++)    // 30 ticks of running: about 20 of her 1000
             pcTickStamina(pc);

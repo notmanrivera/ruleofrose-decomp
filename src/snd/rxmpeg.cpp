@@ -465,8 +465,8 @@ extern "C" int movieCtor(RxMpegPlayer *arg0)
     arg0->m_height = r;
     arg0->m_unk28 = 0xE00;
     arg0->m_width = 0x200;
-    arg0->m_unk00 = 0;
-    arg0->m_unk04 = 0;
+    arg0->m_open = 0;
+    arg0->m_playing = 0;
     arg0->m_volume = 0x80;
     arg0->m_unk18 = 0x80;
     arg0->m_unk1C = 0x80;
@@ -482,10 +482,10 @@ extern "C" void movieDtor(void *self, int theFlags)
 
 extern "C" void movieInit(RxMpegPlayer *arg0)
 {
-    arg0->m_unk00 = 1;
+    arg0->m_open = 1;
     arg0->m_unk28 = 0xE00;
-    arg0->m_unk04 = 0;
-    arg0->m_unk10 = 0;
+    arg0->m_playing = 0;
+    arg0->m_paused = 0;
     arg0->m_unk08 = 0;
     movieInitDecoder();
     func_00182FDC(0);
@@ -497,8 +497,8 @@ extern "C" void movieInit(RxMpegPlayer *arg0)
 
 extern "C" void movieEnd(RxMpegPlayer *arg0)
 {
-    if (arg0->m_unk00 == 1) {
-        arg0->m_unk00 = 0;
+    if (arg0->m_open == 1) {
+        arg0->m_open = 0;
         arg0->m_unk28 = 0xE00;
     }
 }
@@ -513,27 +513,27 @@ extern "C" void func_001811D0(RxMpegPlayer *arg0, int arg1)
 
 extern "C" void movieAddFrames(RxMpegPlayer *arg0, int arg1)
 {
-    arg0->m_unk38 = (int) (arg0->m_unk38 + arg1);
+    arg0->m_frameNum = (int) (arg0->m_frameNum + arg1);
 }
 
 
 extern "C" void movieSetField(RxMpegPlayer *arg0, int arg1)
 {
-    arg0->m_unk3C = arg1;
+    arg0->m_field = arg1;
 }
 
 
 extern "C" void movieUpdate(RxMpegPlayer *arg0)
 {
-    if (arg0->m_unk00 == 1) {
-        if (arg0->m_unk10 != 0) {
-            if (arg0->m_unk14 < 0) {
+    if (arg0->m_open == 1) {
+        if (arg0->m_paused != 0) {
+            if (arg0->m_stepFrame < 0) {
                 movieSetPause(1);
-            } else if (movieGetFrameNo() == arg0->m_unk14) {
+            } else if (movieGetFrameNo() == arg0->m_stepFrame) {
                 movieSetPause(0);
             } else {
                 movieSetPause(1);
-                arg0->m_unk14 = -1;
+                arg0->m_stepFrame = -1;
             }
         }
         movieSetVolume(arg0->m_volume);
@@ -552,13 +552,13 @@ extern "C" void movieDraw(RxMpegPlayer *self, I3dRenderStage *theStage)
     int y = (h < 0x1C0) << 9;
     int base;
     if (w < 0x201) {
-        base = self->m_unk3C ? 0 : 0xE00;
+        base = self->m_field ? 0 : 0xE00;
     } else {
-        base = self->m_unk3C ? 0 : 0x12C0;
+        base = self->m_field ? 0 : 0x12C0;
     }
     int image = movieGetPicture();
     movieIsOver(self);
-    self->m_unk40 = image;
+    self->m_picture = image;
     unsigned long long *pkt = func_00223378(theStage);
     int n = w / 16;
     int rows = h / 16;
@@ -602,16 +602,16 @@ extern "C" int moviePlay(RxMpegPlayer *arg0, const char *arg1, int arg2, int arg
 extern "C" int movieStartFile(RxMpegPlayer *arg0, const char *arg1)
 {
     int ret = -1;
-    int s3 = arg0->m_unk00;
+    int s3 = arg0->m_open;
     if (s3 != 1) {
         return -1;
     }
-    arg0->m_unk40 = 0;
+    arg0->m_picture = 0;
     if (movieIsAtEnd() != 0) {
         movieReadyDecoder();
         ret = movieStartStream(arg1);
         if (ret >= 0) {
-            arg0->m_unk04 = s3;
+            arg0->m_playing = s3;
         }
     }
     return ret;
@@ -627,7 +627,7 @@ extern "C" int movieOpen(RxMpegPlayer *arg0, const char *arg1, int arg2, int arg
 extern "C" int movieOpenFile(RxMpegPlayer *arg0, int arg1)
 {
     int ret = -1;
-    if (arg0->m_unk00 != 1) {
+    if (arg0->m_open != 1) {
         return -1;
     }
 
@@ -636,7 +636,7 @@ extern "C" int movieOpenFile(RxMpegPlayer *arg0, int arg1)
     gamQuery(obj, 0x10, pC4);
     int val = *pC4;
     gamApplySetting(obj, 0, (5 - val) / 2 + val);
-    arg0->m_unk40 = 0;
+    arg0->m_picture = 0;
 
     do {
         if (movieIsAtEnd() != 0) {
@@ -645,7 +645,7 @@ extern "C" int movieOpenFile(RxMpegPlayer *arg0, int arg1)
             if (ret < 0) {
                 continue;
             }
-            arg0->m_unk04 = 1;
+            arg0->m_playing = 1;
         }
     } while (ret < 0);
 
@@ -654,7 +654,7 @@ extern "C" int movieOpenFile(RxMpegPlayer *arg0, int arg1)
 
 extern "C" int movieStart(RxMpegPlayer *arg0)
 {
-    if (arg0->m_unk04 == 1) {
+    if (arg0->m_playing == 1) {
         if (D_007B2060->m_flags & 0x08000000) {
             requestFadeIn(&MagSystem::m_current_system->m_scene, 0x1E, 7, 0);
         }
@@ -670,8 +670,8 @@ extern "C" int movieClose(RxMpegPlayer *arg0)
         return -1;
     }
 
-    arg0->m_unk04 = 0;
-    arg0->m_unk00 = 0;
+    arg0->m_playing = 0;
+    arg0->m_open = 0;
     movieCloseStream();
     gamApplySetting(&D_007812C0, 0, arg0->m_unkC4);
     arg0->m_width = 0x200;
@@ -683,12 +683,12 @@ extern "C" int movieTogglePause(RxMpegPlayer *arg0)
 {
     int temp_v0;
 
-    temp_v0 = arg0->m_unk10 == 0;
-    arg0->m_unk10 = temp_v0;
+    temp_v0 = arg0->m_paused == 0;
+    arg0->m_paused = temp_v0;
     if (temp_v0 != 0) {
-        arg0->m_unk14 = -1;
+        arg0->m_stepFrame = -1;
     }
-    return arg0->m_unk10;
+    return arg0->m_paused;
 }
 
 
@@ -700,7 +700,7 @@ extern "C" int func_00181734()
 
 extern "C" int movieIsOver(RxMpegPlayer *arg0)
 {
-    if (arg0->m_unk00 != 1) {
+    if (arg0->m_open != 1) {
         return -1;
     }
     return movieIsAtEnd();

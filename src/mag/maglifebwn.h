@@ -69,24 +69,24 @@ public:
     SctCellPath m_search_path;          // +0xA9C..+0xC9B (an assert names it)
     float m_unkC9C;                     // +0xC9C
     int m_num_search_line;              // +0xCA0 (asserts name it)
-    int m_unkCA4;                       // +0xCA4
-    unsigned int m_unkCA8;              // +0xCA8
-    int m_unkCAC;                       // +0xCAC
+    int m_pathReachesGoal;              // +0xCA4
+    unsigned int m_pathPos;             // +0xCA8
+    int m_stuckTime;                    // +0xCAC
     int m_unkCB0;                       // +0xCB0
-    float m_unkCB4;                     // +0xCB4
-    int m_unkCB8;                       // +0xCB8
-    int m_unkCBC;                       // +0xCBC
-    int m_unkCC0;                       // +0xCC0 (mode done flag)
+    float m_aimYaw;                     // +0xCB4
+    int m_hurtLevel;                    // +0xCB8
+    int m_prevHurtLevel;                // +0xCBC
+    int m_modeDone;                     // +0xCC0
     int m_unkCC4;                       // +0xCC4
     int m_padCC8[2];                    // +0xCC8..+0xCCF
     int m_unkCD0;                       // +0xCD0
     int m_sitMode;                      // +0xCD4: 0 or 2 from the controllers (name: low confidence)
     int m_isDirty;                      // +0xCD8: set when sit mode or target pos changes. Not "m_dirty": on main 63c098ca that name changed matched code in mnuSelectLanguage.cpp and TskMtnMove.cpp
-    int m_unkCDC;                       // +0xCDC
-    float m_unkCE0;                     // +0xCE0
-    int m_unkCE4;                       // +0xCE4 (render pause flag)
-    int m_unkCE8;                       // +0xCE8 (saved motion no)
-    MagLifeBwnMode *m_unkCEC;           // +0xCEC
+    int m_subMotionIdx;                 // +0xCDC
+    float m_subMotionRatio;             // +0xCE0
+    int m_paused;                       // +0xCE4 (not drawn either)
+    int m_pausedMotionNo;               // +0xCE8
+    MagLifeBwnMode *m_mode;             // +0xCEC
     MagLifeBwnModeNull m_modeNull;      // +0xCF0
     MagLifeBwnModeOne m_modeOne;        // +0xCF4
     MagLifeBwnModeWait m_modeWait;      // +0xCF8
@@ -170,16 +170,16 @@ public:
     int m_unk44;                        // +0x044
     UtlFind m_find;                     // +0x048..+0x05F
     int m_unk60;                        // +0x060
-    int m_unk64;                        // +0x064
-    int m_unk68;                        // +0x068
-    int m_unk6C;                        // +0x06C
+    int m_foundOid;                     // +0x064
+    int m_foundUid;                     // +0x068
+    int m_level;                        // +0x06C
     MagLifeBwn *m_bwn;                  // +0x070
     MagLifeControlChara *m_pc;          // +0x074 (an assert names it)
     int m_mission;                      // +0x078: MagBwnMission
-    int m_unk7C;                        // +0x07C
-    int m_unk80;                        // +0x080
-    int m_unk84;                        // +0x084
-    MagLifeBwnCtrlMode *m_unk88;        // +0x088
+    int m_findResult;                   // +0x07C
+    int m_done;                         // +0x080
+    int m_modeTime;                     // +0x084
+    MagLifeBwnCtrlMode *m_mode;         // +0x088
     MagLifeBwnCtrlModeNull m_modeNull;       // +0x08C
     MagLifeBwnCtrlModeWait m_modeWait;       // +0x090
     MagLifeBwnCtrlModeFollow m_modeFollow;   // +0x094

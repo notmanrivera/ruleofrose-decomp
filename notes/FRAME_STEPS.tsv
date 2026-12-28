@@ -137,17 +137,17 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/mag/maglifepc.cpp	live__9MagLifePC	m_shadow_fade	step	Jennifer's shadow comes back after a hide, 0.05 per step	part per step	halve step: 0.025	sure	scene->m_shadow_fade += 0.05f
 2	src/mag/maglifepc.cpp	live__9MagLifePC	m_frame	timer	Step count of the current state	steps	double limit: at its readers	sure	self->m_frame++
 2	src/mag/maglifepc.cpp	live__9MagLifePC	m_frames	timer	Step count since the last act; also holds back dog commands by starting at -100	steps	double limit: at its readers, and -100 -> -200	likely	self->m_frames++
-2	src/mag/maglifepc.cpp	pcTickStamina	m_unkD4 m_stamina	timer	Running tires Jennifer: 10 points every 11 steps	steps	double limit: 10 -> 21	sure	self->m_unkD4 > 10
+2	src/mag/maglifepc.cpp	pcTickStamina	m_tired_timer m_stamina	timer	Running tires Jennifer: 10 points every 11 steps	steps	double limit: 10 -> 21	sure	self->m_tired_timer > 10
 2	src/mag/maglifepc.cpp	pcRecoverStamina	m_stamina	step	Rest gives one point of stamina per step	points per step	every second step	sure	self->m_stamina++
 2	src/mag/maglifepc.cpp	pcReadMoveStick	D_00297140	timer	Keeps the step number of something	steps	unknown	unknown	D_00297140 = D_006E9840.m_frame; the reader was not found
-2	src/mag/maglifepc.cpp	pcGetStickYaw	m_unk114 m_stick_change_min	pad	A flick of the stick starts a turn	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_stick_change_min
+2	src/mag/maglifepc.cpp	pcGetStickYaw	m_stick_change m_stick_change_min	pad	A flick of the stick starts a turn	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_stick_change_min
 2	src/mag/maglifepcmove.cpp	pcMoveByMotion	1.0f	motion	Travel that belongs to a motion	one motion frame per step	new factor: 1.0 -> 0.5	sure	getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &abs)
 2	src/mag/maglifepcmove.cpp	pcWalkToward	theDt	motion	Travel of walk and run with a turn	motion frames per step	new factor: theDt x 0.5 in the travel, not in the speed it hands on	sure	getAuxMove(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs)
 2	src/mag/maglifepcmove.cpp	pcWalkToward	0.19999999f	step	Fastest turn while walking, 0.2 radian per step	radians per step	halve step: 0.1	sure	if (ry < -0.19999999f)
 2	src/mag/maglifepcmove.cpp	pcStrafe	theDt	motion	Travel of a side step or walk backwards	motion frames per step	new factor: theDt x 0.5 in the travel	sure	getAuxMove(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs)
 2	src/mag/maglifepcmove.cpp	pcTankMove	dt	motion	Speed of walk and run by how far the stick is pushed	motion speed	nothing if DogMotionBlend's ratio is 0.5	likely	pcPlayMotion(self, motion, 5, 0, -1, dt * 0.01666669361293316f)
-2	src/mag/maglifepcmove.cpp	pcQuickTurn	m_unk114 m_stick_change_min	pad	Quick turn on a flick of the stick	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_stick_change_min
-2	src/mag/maglifepcmove.cpp	pcAimMove	m_unk114 m_stick_change_min	pad	Same, in the second way of steering	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_stick_change_min
+2	src/mag/maglifepcmove.cpp	pcQuickTurn	m_stick_change m_stick_change_min	pad	Quick turn on a flick of the stick	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_stick_change_min
+2	src/mag/maglifepcmove.cpp	pcAimMove	m_stick_change m_stick_change_min	pad	Same, in the second way of steering	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_stick_change_min
 2	src/mag/maglifepcmode.cpp	pcModeMoveByMotion	dt	motion	Travel of attacks and other acts	motion frames per step	new factor: dt x 0.5 in the travel	sure	t + dt, doubled, goes to getAuxMove
 2	src/mag/maglifepcmode.cpp	pcModeTurnToStick	0.2f 0.14f	step	Fastest turn while standing, slower when tired	radians per step	halve step: 0.1 and 0.07	sure	float max = 0.2f
 2	src/mag/maglifepcmode.cpp	pcAtkTurnStep	0.1f 0.05f	step	Turn of 0.1 radian per step toward the foe before a blow; stops within 0.05	radians per step	halve step: 0.05 and 0.025	sure	return 0.1f
@@ -160,7 +160,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/mag/maglifepcmode.cpp	pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad	minT	motion	Time from which the next blow can be ordered	part of the motion	nothing	sure	arg1->m_actor->getMotionTimeRatio() >= 0.7f
 2	src/mag/maglifepc2.cpp	pcUseBullet	m_shellNum	timer	Counts something handed to the game when Jennifer's state ends	calls	nothing	likely	self->m_shellNum++; called per event, not per step
 2	src/system/sysnowloading.cpp	vmSystem	theArg1	timer	Script shakes the pad for theArg1 steps, 15 at most by default	steps, from the disc	nothing if MagSystem::vibrate doubles it	sure	D_006E9840.vibrate(theArg1)
-2	src/mag/maglifebwn.cpp	live__10MagLifeBwn	m_unkCAC	timer	How long Brown has been unable to move on; his controller gives up past 30	steps	double limit: at its readers	sure	arg0->m_unkCAC++
+2	src/mag/maglifebwn.cpp	live__10MagLifeBwn	m_stuckTime	timer	How long Brown has been unable to move on; his controller gives up past 30	steps	double limit: at its readers	sure	arg0->m_unkCAC++
 2	src/mag/maglifebwn.cpp	bwnMoveByMotion	1.0f	motion	Brown's travel while he walks	one motion frame per step	new factor: 1.0 -> 0.5	sure	getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, dir, &turn, &absVec)
 2	src/mag/maglifebwn.cpp	bwnFollowPath	1.0f	motion	Brown's travel, tested against walls first	one motion frame per step	new factor: 1.0 -> 0.5	sure	getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &absVec)
 2	src/mag/maglifebwn.cpp	bwnBlendSubMotion	0x14	timer	Blend of 20 steps into or out of the sitting pose	steps	nothing if setSubMotionBlend doubles it	likely	setSubMotionBlend(0, theRatio, 0x14)
@@ -172,7 +172,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl	m_unk84 300	modulo	Waiting Brown may sit, scratch and so on every 10 seconds	steps	double limit: 300 -> 600	sure	(arg1->m_unk84 % 300) == 0
 2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl	m_unk84 0x709 0xE11	timer	Waiting Brown sits after 60 seconds and lies down after 120	steps	double limit: 1801 -> 3601 and 3601 -> 7201	sure	arg1->m_unk84 >= 0xE11
 2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl	utlRandRange	chance	Which idle act he picks	per pick	nothing: rolled once per 300 steps	sure	utlRandRange(0, 0xA)
-2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	m_unkCAC	timer	Brown gives up a search when he is stuck for more than 30 steps	steps	double limit: 30 -> 60	sure	arg1->m_bwn->m_unkCAC > 30
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	m_stuckTime	timer	Brown gives up a search when he is stuck for more than 30 steps	steps	double limit: 30 -> 60	sure	arg1->m_bwn->m_unkCAC > 30
 2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	m_unk84	timer	Brown gives up a search after 30 or 60 seconds	steps	double limit: 900 -> 1800 and 1800 -> 3600	sure	arg1->m_unk84 > 1800
 2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	yaw	step	Slides Brown to the middle of a door, at most 1 unit per step	units per step	halve step: 0.5, also in the test that ends it	sure	yaw != 1.0f && yaw != -1.0f
 2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	t	motion	Sniff or scratch sounds at frames 0 and 10 of a motion, in windows one frame wide	motion frames	new factor: windows of 0.5, or the sound plays twice	sure	t >= 10.0f && t < 11.0f
@@ -235,9 +235,9 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/unk/TskEnemyTurn.cpp	enemyTurnStep	m_stopAngle	step	A turning foe is done when it faces the target within an angle	radians	nothing: smaller steps cannot jump over it	sure	absF(diff) < self->m_stopAngle
 2	src/unk/002039A4.cpp	enemyTurnTickVoice	m_sndTimer	timer	Voice of a turning foe every 30 to 80 steps	steps	double limit	sure	self->m_sndTimer = utlRandRange(0x1E, 0x50)
 2	src/unk/002039A4.cpp	enemyTurnAimAhead	speed	step	Aims at where the target will be 3 steps (0.1 second) later, by fixed speeds of 2.5 to 6.9 units per step	units	nothing: the lead is a distance	likely	speed * 3.0f
-2	src/emy/emy_main.cpp	emyUpdateGroups	m_unk1D0	timer	Steps before the next foe of a group comes, a random half to one and a half of the group's delay	steps, from the disc	double limit: the result of utlRandRange	sure	utlRandRange(half, delay + half)
+2	src/emy/emy_main.cpp	emyUpdateGroups	m_entryDelay	timer	Steps before the next foe of a group comes, a random half to one and a half of the group's delay	steps, from the disc	double limit: the result of utlRandRange	sure	utlRandRange(half, delay + half)
 2	src/emy/emy_main.cpp	emyUpdateGroups	m_unk2C	timer	Blood pool of 90 steps where a foe rises again	steps	nothing if the effect doubles it (liveExec__13EffBloodStay1, m_unkBC)	likely	register int duration PS2_REG("$6") = 0x5A
-2	src/unk/EmyOut.cpp	emyWaitEntry	m_unk1D0	timer	Waits for the turn to come in	steps	nothing if emyUpdateGroups doubles it	sure	self->m_unk1D0--
+2	src/unk/EmyOut.cpp	emyWaitEntry	m_entryDelay	timer	Waits for the turn to come in	steps	nothing if emyUpdateGroups doubles it	sure	self->m_unk1D0--
 2	src/unk/EmyOut.cpp	emyWaitEntry	m_unk1D2	timer	A foe that comes back sinks or rises for 26 steps	steps	double limit: 0x1A -> 0x34	sure	self->m_unk1D2 >= 0x1AU
 2	src/unk/EmyOut.cpp	emyWaitEntry	0.5f	step	Same, 0.5 unit per step	units per step	halve step: 0.25	sure	pos[1] += 0.5f
 2	src/unk/EmyOut.cpp	emyCheckStare	m_stareCooldown	timer	A foe that was stared at reacts again only after 60 to 120 steps	steps	double limit	sure	self->m_stareCooldown = utlRandRange(0x3C, 0x78)

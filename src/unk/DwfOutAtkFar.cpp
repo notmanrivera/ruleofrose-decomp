@@ -297,7 +297,7 @@ extern "C" void dwfWinThrow(DwfOutWin *self)
     int val;
     switch (self->m_step) {
     case 0:
-        if (D_007B205C->m_unk5D0 != 0 || self->m_owner->m_unk14 != 0) {
+        if (D_007B205C->m_unk5D0 != 0 || self->m_owner->m_wasHit != 0) {
             emyOutPlayByKind(self, 8, 0);
             self->m_step = 1;
         } else if (!DwfAnimDone(&D_007812C0, self)) {

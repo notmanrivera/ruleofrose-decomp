@@ -146,7 +146,7 @@ extern "C" void s2dManDrawFilm(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2,
     I3dRenderStage *temp_v0;
     RxMpegPlayer *p = &D_007B40C0;
 
-    if (p->m_unk04 == 1) {
+    if (p->m_playing == 1) {
         temp_v0 = s2dManOpenStage(arg0, arg1, 890.0f);
         if (temp_v0 != 0) {
             func_00223240(temp_v0, arg2);

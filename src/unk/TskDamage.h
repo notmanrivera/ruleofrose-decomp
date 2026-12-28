@@ -22,11 +22,11 @@ public:
     int m_unk24;                        // +0x24
     int m_unk28;                        // +0x28: m_unk24 again
     unsigned char m_pad2C[0x10];        // +0x2C..+0x3B
-    int m_power;                        // +0x3C: what the hit takes from m_unk48
+    int m_power;                        // +0x3C: what the hit takes from m_hp
     int m_unk40;                        // +0x40: 1 or 2
     unsigned int m_unk44;               // +0x44
-    unsigned short m_unk48;             // +0x48: the enemy's life (parameter 0x1B)
-    unsigned short m_unk4A;             // +0x4A: emyManGetMaxHp's (its full life?)
+    unsigned short m_hp;                // +0x48: the enemy's life (parameter 0x1B)
+    unsigned short m_maxHp;             // +0x4A: emyManGetMaxHp's (its full life?)
     unsigned short m_unk4C;             // +0x4C: the constructor's theArg3
     unsigned char m_pad4E[0x80 - 0x4E]; // +0x4E..+0x7F (damageStart news 0x80 bytes)
 

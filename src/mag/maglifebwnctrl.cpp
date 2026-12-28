@@ -68,7 +68,7 @@ extern "C" int func_001267D8(int arg0, int arg1, int arg2, int arg3)
 extern "C" int bwnCtrlCountEnemies(int arg0, MagLifeBwnCtrl *arg1, float arg2)
 {
     register int ret PS2_REG("$2") = 0;
-    if (arg1->m_bwn->m_unkCB8 < 3) {
+    if (arg1->m_bwn->m_hurtLevel < 3) {
         DogVector pos;
         arg1->m_bwn->getPosOfActor(&pos);
         UtlEnemyList list;
@@ -84,7 +84,7 @@ extern "C" int bwnCtrlCheckEnemy(int arg0, MagLifeBwnCtrl *arg1)
     if (bwn == 0) {
         return ret;
     }
-    if (bwn->m_unkCB8 >= 3) {
+    if (bwn->m_hurtLevel >= 3) {
         return ret;
     }
     if (bwnCtrlCountEnemies(arg0, arg1, 200.0f) > 0) {
@@ -154,10 +154,10 @@ extern "C" void init__22MagLifeBwnCtrlModeNullR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
 
 extern "C" void live__22MagLifeBwnCtrlModeNullR14MagLifeBwnCtrl(int arg0, MagLifeBwnCtrl *arg1)
 {
-    if (arg1->m_unk6C != 0) {
+    if (arg1->m_level != 0) {
         return;
     }
-    if (arg1->m_bwn->m_unkCB8 == 4) {
+    if (arg1->m_bwn->m_hurtLevel == 4) {
         return bwnCtrlSetMode(arg1, 0xD, 0, 0);
     }
     int mission = arg1->m_mission;
@@ -204,11 +204,11 @@ extern "C" void init__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLif
         return;
     }
     bwn = arg1->m_bwn;
-    if (bwn->m_unkCB8 == 4) {
+    if (bwn->m_hurtLevel == 4) {
         bwnCtrlSetMode(arg1, 0xD, 0, 0);
         return;
     }
-    if (bwn->m_unkCB8 == 3) {
+    if (bwn->m_hurtLevel == 3) {
     msg2:
         bwn->message(2, 0, 0);
         return;
@@ -236,26 +236,26 @@ extern "C" void live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLif
         bwnCtrlSetMode(arg1, 2, 0, 0);
         return;
     }
-    if (arg1->m_bwn->m_unkCB8 < 3 && (arg1->m_unk84 % 30) == 0 && bwnCtrlCountEnemies(arg0, arg1, 500.0f) > 0) {
+    if (arg1->m_bwn->m_hurtLevel < 3 && (arg1->m_modeTime % 30) == 0 && bwnCtrlCountEnemies(arg0, arg1, 500.0f) > 0) {
         bwnCtrlSetMode(arg1, 0xB, 0, 0);
         return;
     }
     if (arg1->m_bwn->m_sctFlag != 0) {
         return;
     }
-    if (arg1->m_bwn->m_unkCB8 == 4) {
+    if (arg1->m_bwn->m_hurtLevel == 4) {
         bwnCtrlSetMode(arg1, 0xD, 0, 0);
         return;
     }
-    if (arg1->m_unk84 >= 0xE11) {
+    if (arg1->m_modeTime >= 0xE11) {
         arg1->m_bwn->message(4, 0, 0);
         return;
     }
-    if (arg1->m_unk84 >= 0x709) {
+    if (arg1->m_modeTime >= 0x709) {
         arg1->m_bwn->message(3, 0, 0);
         return;
     }
-    if ((arg1->m_unk84 % 300) == 0) {
+    if ((arg1->m_modeTime % 300) == 0) {
         unsigned int r = utlRandRange(0, 0xA);
         if (r < 5) {
             arg1->m_bwn->setSitMode(0);
@@ -349,7 +349,7 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
                     arg0->m_unk04 = 4;
                 }
             } else {
-                if (arg1->m_bwn->m_unkCAC != 0) {
+                if (arg1->m_bwn->m_stuckTime != 0) {
                     arg0->m_unk04 = 4;
                     break;
                 }
@@ -379,7 +379,7 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
                     arg0->m_unk04 = 0;
                 }
             } else {
-                if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_bwn->m_unkCAC != 0 || dist <= 170.0f) {
+                if (arg1->m_bwn->m_modeDone != 0 || arg1->m_bwn->m_stuckTime != 0 || dist <= 170.0f) {
                     bwnCtrlSetMode(arg1, 1, 0, 0);
                 }
             }
@@ -525,7 +525,7 @@ extern "C" void live__22MagLifeBwnCtrlModeStayR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
                 step = 1;
             }
         }
-        if (arg1->m_bwn->m_unkCB8 == 4) {
+        if (arg1->m_bwn->m_hurtLevel == 4) {
             bwnCtrlSetMode(arg1, 0xD, 0, 0);
         }
     }
@@ -569,13 +569,13 @@ extern "C" int wrdFindRoomPath(WrdSrv *, int, int, WrdRoomPath *);
 extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_mission = MISSION_FIND;
-    arg1->m_unk7C = 0;
+    arg1->m_findResult = 0;
     if (arg1->m_data == 0) {
         int &work2 = arg1->m_unk0C;
         int &work = arg1->m_data;
-        arg1->m_unk80 = 0;
-        arg1->m_unk64 = 0;
-        arg1->m_unk68 = -1;
+        arg1->m_done = 0;
+        arg1->m_foundOid = 0;
+        arg1->m_foundUid = -1;
         int area = func_001034B8();
         DogVector pos;
         DogVector bwnpos(*arg1->m_bwn->getActorPosPtr());
@@ -588,8 +588,8 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         }
         int objArea = utlFindGetArea(obj);
         if (objArea == area) {
-            arg1->m_unk64 = utlFindGetOID(obj);
-            arg1->m_unk68 = utlFindGetUID(obj);
+            arg1->m_foundOid = utlFindGetOID(obj);
+            arg1->m_foundUid = utlFindGetUID(obj);
             utlFindGetPos(obj, &arg1->m_targetPos.x);
             int res = bwnMakePath(arg1->m_bwn, &arg1->m_targetPos);
             if (res >= 0) {
@@ -709,10 +709,10 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             work = 8;
             return;
         }
-        if (arg1->m_bwn->m_unkCC0 != 0) {
+        if (arg1->m_bwn->m_modeDone != 0) {
             arg1->m_bwn->message(1, 0x26, 0);
             work = 0x10;
-        } else if (arg1->m_bwn->m_unkCAC > 30) {
+        } else if (arg1->m_bwn->m_stuckTime > 30) {
             work2 = 6;
             work = 0xC;
             return;
@@ -744,11 +744,11 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             work = 6;
             return;
         }
-        if (arg1->m_bwn->m_unkCC0 != 0) {
+        if (arg1->m_bwn->m_modeDone != 0) {
             work = 6;
             return;
         }
-        if (arg1->m_bwn->m_unkCAC > 30) {
+        if (arg1->m_bwn->m_stuckTime > 30) {
             work2 = 6;
             work = 0xC;
             return;
@@ -758,7 +758,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         if (!busy) {
             arg1->m_bwn->message(1, 0x42, 0);
             work = 5;
-        } else if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_bwn->m_unkCAC > 30 || arg1->m_bwn->isMotionEnded() != 0) {
+        } else if (arg1->m_bwn->m_modeDone != 0 || arg1->m_bwn->m_stuckTime > 30 || arg1->m_bwn->isMotionEnded() != 0) {
             work = 2;
         }
         break;
@@ -772,10 +772,10 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             angleNormalize(yaw);
             arg1->m_bwn->message(8, *(int *)&yaw, 0);
             work = 7;
-        } else if (arg1->m_bwn->m_unkCC0 != 0) {
+        } else if (arg1->m_bwn->m_modeDone != 0) {
             work2 = arg0->m_unk24;
             work = 0xA;
-        } else if (arg1->m_bwn->m_unkCAC > 30 || arg1->m_bwn->getMotionState() == 2) {
+        } else if (arg1->m_bwn->m_stuckTime > 30 || arg1->m_bwn->getMotionState() == 2) {
             work = 4;
         }
         break;
@@ -786,10 +786,10 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             yaw = vecYaw(&dir.m_x);
             arg1->m_bwn->message(8, *(int *)&yaw, 0);
             work = 9;
-        } else if (arg1->m_bwn->m_unkCC0 != 0) {
+        } else if (arg1->m_bwn->m_modeDone != 0) {
             work2 = -1;
             work = 0xA;
-        } else if (arg1->m_bwn->m_unkCAC > 30) {
+        } else if (arg1->m_bwn->m_stuckTime > 30) {
             work2 = 6;
             work = 0xC;
             return;
@@ -810,13 +810,13 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             arg1->m_bwn->message(1, 2, 0);
             work = 0x10;
         }
-        arg1->m_unk84 = 0;
+        arg1->m_modeTime = 0;
         break;
     }
     case 0xC:
         if (!busy) {
             arg1->m_bwn->playSoundAtActor(8);
-            arg1->m_unk7C = -1;
+            arg1->m_findResult = -1;
             arg1->m_mission = MISSION_NONE;
             if (!(ERR_CANNOT_FIND_ITEM <= work2 && work2 < ERR_END)) {
                 ror_assert(D_002EBE28, 0x5F1, "ERR_CANNOT_FIND_ITEM <= work2 && work2 < ERR_END");
@@ -826,7 +826,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             bwn->m_no = -1;
             arg1->m_bwn->message(1, D_002EC028[work2], (void *)1);
             work = 0xD;
-        } else if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_unk84 > 900 || arg1->m_bwn->getMotionState() == 2) {
+        } else if (arg1->m_bwn->m_modeDone != 0 || arg1->m_modeTime > 900 || arg1->m_bwn->getMotionState() == 2) {
             bwnCtrlSetMode(arg1, 1, 0, 0);
         } else {
             DogVector pc;
@@ -861,13 +861,13 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
                 work = 0xF;
             }
         }
-        if (arg1->m_unk84 > 1800) {
+        if (arg1->m_modeTime > 1800) {
             arg1->m_mission = MISSION_NONE;
             bwnCtrlSetMode(arg1, 1, 0, 0);
         }
         break;
     default:
-        if (arg1->m_unk84 > 1800) {
+        if (arg1->m_modeTime > 1800) {
             arg1->m_mission = MISSION_NONE;
             bwnCtrlSetMode(arg1, 1, 0, 0);
         }
@@ -929,13 +929,13 @@ extern "C" int bwnFindGoToDoor(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg
 extern "C" void init__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_mission = MISSION_NONE;
-    if (utlExists(arg1->m_unk64) != 0) {
-        arg1->m_unk7C = 1;
-        utlShowItemObject(arg1->m_unk64);
+    if (utlExists(arg1->m_foundOid) != 0) {
+        arg1->m_findResult = 1;
+        utlShowItemObject(arg1->m_foundOid);
         arg1->m_data = 0;
         return;
     }
-    arg1->m_unk7C = -1;
+    arg1->m_findResult = -1;
     bwnCtrlSetMode(arg1, 1, 0, 0);
 }
 
@@ -962,12 +962,12 @@ extern "C" void live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtr
             msg = 0x29;
         }
         arg1->m_bwn->message(1, msg, 0);
-        arg1->m_unk80 = 1;
+        arg1->m_done = 1;
         step = 1;
         return;
     }
     case 1: {
-        if (utlExists(arg1->m_unk64) == 0) {
+        if (utlExists(arg1->m_foundOid) == 0) {
             bwnCtrlSetMode(arg1, 1, 0, 0);
         }
         float t = arg1->m_bwn->getActor()->getMotionFrame();
@@ -984,7 +984,7 @@ extern "C" void live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtr
 
 extern "C" void init__22MagLifeBwnCtrlModeMoveR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    arg1->m_unk80 = 0;
+    arg1->m_done = 0;
     if (bwnMakePath(arg1->m_bwn, &arg1->m_targetPos) >= 0) {
         arg1->m_bwn->message(6, 0, 0);
         arg1->m_data = 0;
@@ -995,17 +995,17 @@ extern "C" void init__22MagLifeBwnCtrlModeMoveR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
 extern "C" void live__22MagLifeBwnCtrlModeMoveR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     MagLifeBwn *bwn = arg1->m_bwn;
-    if (bwn->m_unkCC0 != 0) {
+    if (bwn->m_modeDone != 0) {
         return bwnCtrlSetMode(arg1, 7, 0, 0);
     }
-    if (bwn->m_unkCAC != 0) {
+    if (bwn->m_stuckTime != 0) {
         bwnCtrlSetMode(arg1, 7, 0, 0);
     }
 }
 
 extern "C" void init__25MagLifeBwnCtrlModeMoveEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    arg1->m_unk80 = 1;
+    arg1->m_done = 1;
     bwnCtrlSetMode(arg1, 0, 0, 0);
 }
 
@@ -1014,7 +1014,7 @@ extern "C" void live__25MagLifeBwnCtrlModeMoveEndR14MagLifeBwnCtrl(void) {
 
 extern "C" void init__21MagLifeBwnCtrlModeRotR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    arg1->m_unk80 = 0;
+    arg1->m_done = 0;
     arg1->m_data = 0;
 }
 
@@ -1025,7 +1025,7 @@ extern "C" void live__21MagLifeBwnCtrlModeRotR14MagLifeBwnCtrl(MagLifeBwnCtrlMod
 
 extern "C" void init__24MagLifeBwnCtrlModeRotEndR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
-    arg1->m_unk80 = 1;
+    arg1->m_done = 1;
     bwnCtrlSetMode(arg1, 0, 0, 0);
 }
 
@@ -1061,7 +1061,7 @@ extern "C" void init__24MagLifeBwnCtrlModeDamageR14MagLifeBwnCtrl(MagLifeBwnCtrl
 extern "C" void live__24MagLifeBwnCtrlModeDamageR14MagLifeBwnCtrl(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     MagLifeBwn *bwn = arg1->m_bwn;
-    if (bwn->m_unkCC0 != 0) {
+    if (bwn->m_modeDone != 0) {
         bwnCtrlSetMode(arg1, 1, 0, 0);
         return;
     }
@@ -1187,11 +1187,11 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     if (!(work >= MODE_START && work < MODE_END)) {
         ror_assert(D_002EBE28, 0x88F, "work >= MODE_START && work < MODE_END");
     }
-    if (arg1->m_bwn->m_unkCB8 == 4) {
+    if (arg1->m_bwn->m_hurtLevel == 4) {
         bwnCtrlSetMode(arg1, 0xD, 0, 0);
         return;
     }
-    if (arg1->m_bwn->m_unkCB8 == 3) {
+    if (arg1->m_bwn->m_hurtLevel == 3) {
         bwnCtrlSetMode(arg1, 0, 0, 0);
         return;
     }
@@ -1291,7 +1291,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         break;
     }
     case MODE_ROTATING:
-        if (arg1->m_bwn->m_unkCC0 != 0) {
+        if (arg1->m_bwn->m_modeDone != 0) {
             UtlEnemyList list;
             int no = bwnBarkFindEnemy((int)arg0, arg1, &list, 0);
             if (no < 0) {
@@ -1316,10 +1316,10 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         break;
     }
     case MODE_BARKING:
-        if (arg1->m_unk84 % 20 == 0) {
+        if (arg1->m_modeTime % 20 == 0) {
             arg1->m_bwn->playSoundAtActor(0xD);
         }
-        if (arg1->m_bwn->m_unkCC0 != 0) {
+        if (arg1->m_bwn->m_modeDone != 0) {
             if (arg0->m_unk24 == 0) {
                 ror_assert(D_002EBE28, 0x9A2, "m_bite_target_oid != 0");
             }
@@ -1371,7 +1371,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         float dist = vecDist(&pos.m_x, &arg1->m_targetPos.x);
         if (dist >= arg0->m_unk20 - 3.0f && dist <= arg0->m_unk20 + 3.0f) {
             work = MODE_ROTATE2;
-        } else if (arg1->m_bwn->m_unkCC0 != 0) {
+        } else if (arg1->m_bwn->m_modeDone != 0) {
             work = MODE_ROTATE2;
         }
         break;
@@ -1382,7 +1382,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         if (vecDistYaw(&pos.m_x, &yaw, &arg1->m_targetPos.x) <= 300.0f) {
             arg1->m_bwn->message(8, *(int *)&yaw, 0);
             work = MODE_ROTATING;
-        } else if (arg1->m_bwn->m_unkCC0 != 0) {
+        } else if (arg1->m_bwn->m_modeDone != 0) {
             work = MODE_START;
         }
         break;
@@ -1413,7 +1413,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         mimuPrintVec(&arg1->m_targetPos.x);
         subVec(dir, *(DogVector *)&arg1->m_targetPos);
         vecLength(&dir.m_x);
-        if (arg1->m_bwn->m_unkCC0 != 0) {
+        if (arg1->m_bwn->m_modeDone != 0) {
             UtlEnemyList list;
             int no = bwnBarkFindEnemy((int)arg0, arg1, &list, 0);
             if (no < 0) {
@@ -1434,7 +1434,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         work = MODE_ALERTING;
         break;
     case MODE_ALERTING:
-        if (arg1->m_bwn->m_unkCC0 != 0) {
+        if (arg1->m_bwn->m_modeDone != 0) {
             work = MODE_START;
         } else if (arg1->m_bwn->getMotionState() != 0x1C) {
             work = MODE_START;
@@ -1492,13 +1492,13 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         break;
     }
     case MODE_BITE_END:
-        if (arg1->m_bwn->m_unkCC0 != 0) {
+        if (arg1->m_bwn->m_modeDone != 0) {
             func_00104150(1);
             work = MODE_WAIT;
         }
         break;
     case MODE_WAIT:
-        if (arg1->m_unk84 % 300 != 0) {
+        if (arg1->m_modeTime % 300 != 0) {
             work = MODE_START;
         }
         break;
@@ -1578,7 +1578,7 @@ extern "C" void live__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl(MagLifeBwnCtrlMod
         }
     } else if (unk04 == 1 || unk04 == 2) {
         MagLifeBwn *bwn = arg1->m_bwn;
-        if (bwn->m_unkCC0 != 0 || bwn->isMotionChainLoop() != 0) {
+        if (bwn->m_modeDone != 0 || bwn->isMotionChainLoop() != 0) {
             arg1->m_mission = MISSION_NONE;
             bwnCtrlSetMode(arg1, 0, 0, 0);
         }
@@ -1606,7 +1606,7 @@ extern "C" void live__23MagLifeBwnCtrlModeWoundR14MagLifeBwnCtrl(MagLifeBwnCtrlM
     int &step = arg1->m_data;
     MagLifeBwn *bwn = arg1->m_bwn;
     if (step == 0) {
-        if (bwn->m_unkCB8 < 3) {
+        if (bwn->m_hurtLevel < 3) {
             bwn->m_frame = -1;
             bwn->m_no = -1;
             arg1->m_bwn->message(1, 0x70, 0);
@@ -1656,60 +1656,60 @@ extern "C" void bwnCtrlInitMode(MagLifeBwnCtrl *arg0)
     };
     switch (mode) {
     case 0:
-        arg0->m_unk88 = &arg0->m_modeNull;
+        arg0->m_mode = &arg0->m_modeNull;
         break;
     case 1:
-        arg0->m_unk88 = &arg0->m_modeWait;
+        arg0->m_mode = &arg0->m_modeWait;
         break;
     case 2:
-        arg0->m_unk88 = &arg0->m_modeFollow;
+        arg0->m_mode = &arg0->m_modeFollow;
         break;
     case 3:
-        arg0->m_unk88 = &arg0->m_modeStay;
+        arg0->m_mode = &arg0->m_modeStay;
         break;
     case 4:
-        arg0->m_unk88 = &arg0->m_modeFind;
+        arg0->m_mode = &arg0->m_modeFind;
         break;
     case 5:
-        arg0->m_unk88 = &arg0->m_modeFindEnd;
+        arg0->m_mode = &arg0->m_modeFindEnd;
         break;
     case 6:
-        arg0->m_unk88 = &arg0->m_modeMove;
+        arg0->m_mode = &arg0->m_modeMove;
         break;
     case 7:
-        arg0->m_unk88 = &arg0->m_modeMoveEnd;
+        arg0->m_mode = &arg0->m_modeMoveEnd;
         break;
     case 8:
-        arg0->m_unk88 = &arg0->m_modeRot;
+        arg0->m_mode = &arg0->m_modeRot;
         break;
     case 9:
-        arg0->m_unk88 = &arg0->m_modeRotEnd;
+        arg0->m_mode = &arg0->m_modeRotEnd;
         break;
     case 10:
-        arg0->m_unk88 = &arg0->m_modeDamage;
+        arg0->m_mode = &arg0->m_modeDamage;
         break;
     case 11:
-        arg0->m_unk88 = &arg0->m_modeBark;
+        arg0->m_mode = &arg0->m_modeBark;
         break;
     case 12:
-        arg0->m_unk88 = &arg0->m_modeHug;
+        arg0->m_mode = &arg0->m_modeHug;
         break;
     case 13:
-        arg0->m_unk88 = &arg0->m_modeWound;
+        arg0->m_mode = &arg0->m_modeWound;
         break;
     default:
-        arg0->m_unk88 = 0;
+        arg0->m_mode = 0;
         ror_assert(D_002EBE28, 0xBF0, D_002EBE40);
         break;
     }
-    arg0->m_unk84 = 0;
-    if (arg0->m_unk88 != 0) {
+    arg0->m_modeTime = 0;
+    if (arg0->m_mode != 0) {
         if (mode == 1) {
             arg0->m_bwn->setSitMode(2);
         } else {
             arg0->m_bwn->setSitMode(0);
         }
-        ((MagLifeBwnCtrlModeV *)arg0->m_unk88)->init(arg0);
+        ((MagLifeBwnCtrlModeV *)arg0->m_mode)->init(arg0);
     }
 }
 
@@ -1729,15 +1729,15 @@ extern "C" void bwnCtrlSetMode(MagLifeBwnCtrl *arg0, int theMode, int arg2, int 
 
 extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *arg0)
 {
-    if (arg0->m_unk6C != 2) {
-        if (arg0->m_unk88 == 0) {
+    if (arg0->m_level != 2) {
+        if (arg0->m_mode == 0) {
             bwnCtrlSetMode(arg0, 0, 0, 1);
-            if (arg0->m_unk88 == 0) {
+            if (arg0->m_mode == 0) {
                 return;
             }
         }
-        arg0->m_unk84++;
-        ((MagLifeBwnCtrlModeV *)arg0->m_unk88)->live(arg0);
+        arg0->m_modeTime++;
+        ((MagLifeBwnCtrlModeV *)arg0->m_mode)->live(arg0);
     }
 }
 
@@ -1857,7 +1857,7 @@ extern "C" void bwnCtrlTurnTo(MagLifeBwnCtrl *arg0, float fparg0)
 
 extern "C" int func_0012AB10(MagLifeBwnCtrl *arg0)
 {
-    return arg0->m_unk80;
+    return arg0->m_done;
 }
 
 extern "C" void func_0012AB18(MagLifeBwnCtrl *) {
@@ -1924,8 +1924,8 @@ extern "C" int bwnCtrlFindItemAhead(MagLifeBwnCtrl *arg0)
         *(DogVector *)&arg0->m_targetPos = list.m_info[best].m_pos;
         int oid = list.m_info[best].m_obj_id;
         int uid = list.m_info[best].m_uid;
-        arg0->m_unk68 = uid;
-        arg0->m_unk64 = oid;
+        arg0->m_foundUid = uid;
+        arg0->m_foundOid = oid;
     }
     return ret;
 }
@@ -1974,7 +1974,7 @@ extern "C" int bwnCtrlHasEnemyAhead(MagLifeBwnCtrl *arg0)
     if (bwn == 0) {
         return 0;
     }
-    if (bwn->m_unkCB8 >= 3) {
+    if (bwn->m_hurtLevel >= 3) {
         return 0;
     }
         DogVector pos;
@@ -1998,7 +1998,7 @@ extern "C" int bwnCtrlHasEnemyNear(MagLifeBwnCtrl *arg0)
 {
     register int ret PS2_REG("$2") = 0;
     MagLifeBwn *bwn = arg0->m_bwn;
-    if (bwn != 0 && bwn->m_unkCB8 < 3) {
+    if (bwn != 0 && bwn->m_hurtLevel < 3) {
         MagLifeControlChara *ch = arg0->m_pc;
         if (ch != 0) {
             DogVector pos;
@@ -2079,7 +2079,7 @@ extern "C" void bwnCtrlCall(MagLifeBwnCtrl *arg0, int)
 #ifdef ROR_ENHANCE
     ror_enhance_called();
 #endif
-    if (bwn != 0 && bwn->m_unkCB8 < 4) {
+    if (bwn != 0 && bwn->m_hurtLevel < 4) {
         bwn->playSoundAtActor(0xB);
         arg0->m_mission = MISSION_NONE;
         if (bwnCtrlIsFar(arg0) != 0) {
@@ -2105,7 +2105,7 @@ extern "C" void bwnCtrlCall(MagLifeBwnCtrl *arg0, int)
 extern "C" void bwnCtrlStay(MagLifeBwnCtrl *arg0, int)
 {
     MagLifeBwn *bwn = arg0->m_bwn;
-    if (bwn != 0 && bwn->m_unkCB8 < 4) {
+    if (bwn != 0 && bwn->m_hurtLevel < 4) {
         if (bwn->checkSectorAhead(0.0f) == 0) {
             bwnCtrlSetMode(arg0, 3, 0, 0);
         }
@@ -2116,7 +2116,7 @@ extern "C" int bwnCtrlGo(MagLifeBwnCtrl *arg0, int)
 {
     register int ret PS2_REG("$2") = 0;
     MagLifeBwn *bwn = arg0->m_bwn;
-    if (bwn != 0 && bwn->m_unkCB8 < 4) {
+    if (bwn != 0 && bwn->m_hurtLevel < 4) {
         arg0->m_mission = MISSION_NONE;
         if (utlFindIsSet(&arg0->m_find) != 0) {
             bwnCtrlSetMode(arg0, 4, 0, 1);
@@ -2154,10 +2154,10 @@ extern "C" void bwnCtrlSetLevel(MagLifeBwnCtrl *arg0, int theLevel)
     if (!(theLevel >= 0 && theLevel <= 2)) {
         ror_assert(D_002EBE28, 0xF52, "theLevel >= MAG_BWNCTRL_LEVEL_AUTO && theLevel <= MAG_BWNCTRL_LEVEL_MANUAL");
     }
-    if (arg0->m_unk6C == theLevel) {
+    if (arg0->m_level == theLevel) {
         return;
     }
-    arg0->m_unk6C = theLevel;
+    arg0->m_level = theLevel;
     if (theLevel == 0) {
         bwnRelease(arg0->m_bwn);
         bwnCtrlSetMode(arg0, 0, 0, 1);
@@ -2276,13 +2276,13 @@ extern "C" void bwnCtrlCtor(MagLifeBwnCtrl *self)
     self->m_modeFollow.m_vtbl = _vt$24MagLifeBwnCtrlModeFollow;
     self->m_modeStay.m_vtbl = _vt$22MagLifeBwnCtrlModeStay;
     self->m_modeFind.m_vtbl = _vt$22MagLifeBwnCtrlModeFind;
-    self->m_unk6C = 0;
+    self->m_level = 0;
     self->m_bwn = 0;
     self->m_pc = 0;
     self->m_mission = MISSION_NONE;
-    self->m_unk7C = 0;
-    self->m_unk80 = 0;
-    self->m_unk88 = 0;
+    self->m_findResult = 0;
+    self->m_done = 0;
+    self->m_mode = 0;
     bwnVecClear(&self->m_modeFind.m_doorPos);
     self->m_modeFindEnd.m_vtbl = _vt$25MagLifeBwnCtrlModeFindEnd;
     self->m_modeMove.m_vtbl = _vt$22MagLifeBwnCtrlModeMove;

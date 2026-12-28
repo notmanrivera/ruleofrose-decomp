@@ -78,9 +78,9 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     self->m_chrID = self->m_obj->m_chrID;
     self->m_power = theArg2[0];
     self->m_unk24 = sceneGetMotionNo(D_006E9840.getScene(), self->m_chrID);
-    achrGetValue(self->m_obj, 0x1B, &self->m_unk48);
-    self->m_unk4A = emyManGetMaxHp(&D_007B2140, self->m_oid);
-    int rate = self->m_unk48 * 100 / self->m_unk4A;
+    achrGetValue(self->m_obj, 0x1B, &self->m_hp);
+    self->m_maxHp = emyManGetMaxHp(&D_007B2140, self->m_oid);
+    int rate = self->m_hp * 100 / self->m_maxHp;
     if (D_007B205C->m_unk5CC != 0) theArg3 = 0;
     switch (theArg3) {
     case 0:
@@ -121,9 +121,9 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
         }
     }
     if (!(self->m_obj->m_flg & 0xC00)) {
-        if (self->m_unk48 > self->m_power) {
-            self->m_unk48 -= self->m_power;
-            gamSetValue(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
+        if (self->m_hp > self->m_power) {
+            self->m_hp -= self->m_power;
+            gamSetValue(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_hp);
         } else {
             damageKill(self);
         }
@@ -400,10 +400,10 @@ extern "C" void damageKill(TskDamage *self)
     scrKillByArg(&D_007A4440, self->m_oid);
     emyManSetFlags30(&D_007B2140, self->m_oid, 2);
     int d = self->m_damage;
-    self->m_unk48 = 0;
+    self->m_hp = 0;
     self->m_flags |= 0x100;
     self->m_damage = d + 10000;
-    gamSetValue(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
+    gamSetValue(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_hp);
 }
 
 extern "C" int utlRandRange(int, int);

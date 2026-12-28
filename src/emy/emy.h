@@ -89,10 +89,10 @@ struct EmySndSlot {
 
 struct EmyGroupMember {
     int m_groupNo;
-    int m_unk1CC;
-    unsigned short m_unk1D0;
-    unsigned short m_unk1D2;
-    int m_unk1D4;
+    int m_entryStat;
+    unsigned short m_entryDelay;
+    unsigned short m_sinkTime;
+    int m_deadNo;
 };
 
 // Base enemy controller (size 0x204, vtable at +0x200).
@@ -108,7 +108,7 @@ struct EmyMain {
     int m_active;                        // PS2: +0x08
     int m_unk0C;                        // PS2: +0x0C
     int m_unk10;                        // PS2: +0x10
-    int m_unk14;                        // PS2: +0x14
+    int m_wasHit;                       // PS2: +0x14
     int m_unk18;                        // PS2: +0x18
     EmyBrain *m_brain;                  // PS2: +0x1C
     void *m_objStat;                    // PS2: +0x20: the enemy's ACHRstat
@@ -135,10 +135,10 @@ struct EmyMain {
         EmyGroupMember m_groupMember;   // PS2: +0x1C8
         struct {
             int m_groupNo;              // PS2: +0x1C8
-            int m_unk1CC;               // PS2: +0x1CC
-            unsigned short m_unk1D0;    // PS2: +0x1D0
-            unsigned short m_unk1D2;    // PS2: +0x1D2
-            int m_unk1D4;               // PS2: +0x1D4
+            int m_entryStat;            // PS2: +0x1CC
+            unsigned short m_entryDelay; // PS2: +0x1D0
+            unsigned short m_sinkTime;  // PS2: +0x1D2
+            int m_deadNo;               // PS2: +0x1D4
         };
     };
     int m_maxHp;                        // PS2: +0x1D8 (low ushort = max HP)
@@ -313,7 +313,7 @@ extern "C" void damageHit(unsigned int theKind, unsigned int theOwner, int theA,
 // EmyMain helpers defined in unk/EmyOut.cpp. The enemy controllers' vtables
 // point at one-line wrappers that pass their own object straight through.
 extern "C" int emyIsNearPc(EmyMain *theMain);
-// emyWaitEntry steps the enemy's appear/vanish state (m_unk1CC), handing
+// emyWaitEntry steps the enemy's appear/vanish state (m_entryStat), handing
 // thePos to its object (ACHRstat kind 5) and facing it theAngle; EmyManager
 // passes its group's values. theUnused is not read.
 extern "C" int emyWaitEntry(EmyMain *theMain, int theUnused, const float *thePos, float theAngle);
@@ -353,19 +353,19 @@ struct EmyOut3C : public EmyOut {
 
 // Per-group scheduling entry in EmyManager (+0x148, 8 entries, stride 0x3C).
 struct EmyGroup {
-    int m_unk00;                        // +0x00 (+0x148 for group 0)
-    int m_unk04;                        // +0x04 (+0x14C)
+    int m_maxOut;                       // +0x00 (+0x148 for group 0)
+    int m_delay;                        // +0x04 (+0x14C)
     int m_unk08;                        // +0x08 (+0x150)
     int m_unk0C;                        // +0x0C (+0x154)
-    float m_unk10[3];                   // +0x10..+0x1B (+0x158..+0x160)
+    float m_pos[3];                     // +0x10..+0x1B (+0x158..+0x160)
     float m_unk1C;                      // +0x1C (+0x164)
-    float m_unk20;                      // +0x20 (+0x168)
-    int m_unk24;                        // +0x24 (+0x16C for group 0)
-    int m_unk28;                        // +0x28 (+0x170 for group 0)
-    int m_unk2C;                        // +0x2C
-    int m_unk30;                        // +0x30 (+0x178 for group 0)
-    int m_unk34;                        // +0x34
-    int m_unk38;                        // +0x38 (+0x180 for group 0)
+    float m_rotY;                       // +0x20 (+0x168)
+    int m_on;                           // +0x24 (+0x16C for group 0)
+    int m_entering;                     // +0x28 (+0x170 for group 0)
+    int m_started;                      // +0x2C
+    int m_outNum;                       // +0x30 (+0x178 for group 0)
+    int m_returnNo;                     // +0x34
+    int m_deadNum;                      // +0x38 (+0x180 for group 0)
 };
 STATIC_ASSERT(sizeof(EmyGroup) == 0x3C, EmyGroup_size);
 

@@ -229,7 +229,7 @@ extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *a
         break;
     }
 
-    float mag = arg1->m_unk104;
+    float mag = arg1->m_stick_mag;
     if (healthsw != 0) {
         int dir = 0;
         if (mag > 0.0f) {
@@ -254,9 +254,9 @@ extern "C" int pad__17MagLifePCModeWaitR9MagLifePCRC6BedPad(MagLifePCModeWait *a
         if (!(turn != 0 || health >= 2)) {
             pcSetMode(arg1, 4, 0U, 0);
         } else {
-            if (arg1->m_unkE0 == 1) {
+            if (arg1->m_move_input == 1) {
                 pcSetMode(arg1, 2, 0U, 0);
-            } else if (arg1->m_unkE0 == 2) {
+            } else if (arg1->m_move_input == 2) {
                 pcSetMode(arg1, 3, 0U, 0);
             } else {
                 ror_assert(D_002EAD28, 0x1F4, D_002EAD60);
@@ -315,14 +315,14 @@ extern "C" int pad__19MagLifePCModeWalk2DR9MagLifePCRC6BedPad(MagLifePCModeWalk2
         pcSetMode(arg1, 5, 0U, 0);
         return 2;
     }
-    if (arg1->m_unk104 > 0.0f) {
+    if (arg1->m_stick_mag > 0.0f) {
         int r = pcCanTurnTo(arg1, arg1->m_actor->m_rot.m_y, pcGetStickYaw(arg1));
         int e4 = arg1->m_health_stat;
         if (r == 0 && e4 < 2) {
             pcSetMode(arg1, 4, 0U, 0);
             return 2;
         }
-        if (arg1->m_unkE0 == 2) {
+        if (arg1->m_move_input == 2) {
             pcSetMode(arg1, 3, 0U, 0);
             return 2;
         }
@@ -357,9 +357,9 @@ extern "C" int pad__18MagLifePCModeRun2DR9MagLifePCRC6BedPad(MagLifePCModeRun2D 
         pcSetMode(arg1, 5, 0U, 0);
         return 2;
     }
-    if (arg1->m_unk104 > 0.0f) {
+    if (arg1->m_stick_mag > 0.0f) {
         if (pcCanTurnTo(arg1, arg1->m_actor->m_rot.m_y, pcGetStickYaw(arg1)) != 0) {
-            if (arg1->m_unkE0 == 1) {
+            if (arg1->m_move_input == 1) {
                 pcSetMode(arg1, 2, 0U, 0);
                 return 2;
             }
@@ -408,7 +408,7 @@ extern "C" int pad__17MagLifePCModeTurnR9MagLifePCRC6BedPad(MagLifePCModeTurn *a
         ok = 1;
     }
     if (arg1->isMotionEnded() != 0 || !ok) {
-        int e0 = arg1->m_unkE0;
+        int e0 = arg1->m_move_input;
         if (e0 == 1) {
             pcSetMode(arg1, 2, 0U, 0);
             return 2;
@@ -509,7 +509,7 @@ extern "C" int pad__22MagLifePCModeAtkWait2DR9MagLifePCRC6BedPad(MagLifePCModeAt
         pcSetMode(arg1, 0, 0, 0);
         return 2;
     }
-    if (arg1->m_unk104 > 0.0f) {
+    if (arg1->m_stick_mag > 0.0f) {
         pcSetMode(arg1, 6, 0, 0);
         return 2;
     }
@@ -520,7 +520,7 @@ extern "C" int pad__22MagLifePCModeAtkWait2DR9MagLifePCRC6BedPad(MagLifePCModeAt
 extern "C" void init__22MagLifePCModeAtkMove2DR9MagLifePC(MagLifePCModeAtkMove2D *arg0, MagLifePC *arg1)
 {
     pcPlayArmMotion(arg1);
-    arg1->m_unkF4 = -1;
+    arg1->m_forced_motion_no = -1;
 }
 
 extern "C" void func_00121888(void) {
@@ -535,7 +535,7 @@ extern "C" int pad__22MagLifePCModeAtkMove2DR9MagLifePCRC6BedPad(MagLifePCModeAt
         pcSetMode(arg1, 1, 0, 0);
         return 2;
     }
-    if (!(arg1->m_unk104 > 0.0f)) {
+    if (!(arg1->m_stick_mag > 0.0f)) {
         pcSetMode(arg1, 5, 0, 0);
         return 2;
     }
@@ -881,7 +881,7 @@ extern "C" void live__18MagLifePCModeDogGoR9MagLifePC(MagLifePCModeDogGo *arg0, 
 extern "C" void init__20MagLifePCModeDogComeR9MagLifePC(MagLifePCModeDogCome *arg0, MagLifePC *arg1)
 {
     arg1->m_prev_move_input = 0;
-    arg1->m_unkE0 = 0;
+    arg1->m_move_input = 0;
     if (arg1->m_weapon != 3) {
         MagLifeBwnCtrl *ctrl = (MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl;
         DogVector bwnPos;
@@ -957,7 +957,7 @@ extern "C" void live__20MagLifePCModeDogStayR9MagLifePC(MagLifePCModeDogStay *ar
 extern "C" void init__17MagLifePCModeHoldR9MagLifePC(MagLifePCModeHold *arg0, MagLifePC *arg1)
 {
     arg1->m_prev_move_input = 0;
-    arg1->m_unkE0 = 0;
+    arg1->m_move_input = 0;
     pcStopArmMotion(arg1);
     changeMotionState(arg1, 0xA, -1);
     arg1->m_data = 0;
@@ -975,7 +975,7 @@ extern "C" int pad__17MagLifePCModeHoldR9MagLifePCRC6BedPad(MagLifePCModeHold *a
         return 2;
     }
     if (temp_s2 == 0) {
-        if (!(arg1->m_unk104 > 0.0f)) {
+        if (!(arg1->m_stick_mag > 0.0f)) {
             changeMotionState(arg1, 0xA, -1);
             goto block_8;
         }
@@ -1073,7 +1073,7 @@ extern "C" void live__17MagLifePCModeRideR9MagLifePC(MagLifePCModeRide *arg0, Ma
 extern "C" int pad__17MagLifePCModeRideR9MagLifePCRC6BedPad(MagLifePCModeRide *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
     int &flag = arg1->m_unk0C;
-    if (flag <= 0 && arg1->m_unk104 > 0.0f) {
+    if (flag <= 0 && arg1->m_stick_mag > 0.0f) {
         int mot = arg1->getMotionState();
         if ((unsigned int)(mot - 0x8A) < 4U) {
             changeMotionState(arg1, 0x8E, -1);
@@ -1167,7 +1167,7 @@ extern "C" int pad__18MagLifePCModeRopedR9MagLifePCRC6BedPad(MagLifePCModeRoped 
     }
     if (arg1->isMotionEnded() != 0 || arg1->getMotionState() == mot) {
         int dir = 0;
-        if (arg1->m_unk104 > 0.0f) {
+        if (arg1->m_stick_mag > 0.0f) {
             if (arg1->m_stickX > 0.3f) {
                 dir = 2;
             } else if (arg1->m_stickX < -0.3f) {
@@ -1227,7 +1227,7 @@ extern "C" void init__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
     arg1->m_data = 0;
     changeMotionState(arg1, 5, -1);
     arg1->m_prev_move_input = 0;
-    arg1->m_unkE0 = 0;
+    arg1->m_move_input = 0;
     bwnCtrlHug((MagLifeBwnCtrl *)&arg1->m_scene->m_bwn_ctrl, 0);
 }
 

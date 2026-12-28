@@ -145,9 +145,9 @@ extern "C" int pcReadMoveStick(MagLifePC *self, BedPad *thePad)
 {
     int r = 0;
     float s = thePad->getStick(&self->m_stickX, &self->m_stickY);
-    self->m_unk114 = thePad->getChange();
+    self->m_stick_change = thePad->getChange();
     if (self->m_analog_stick_min <= s) {
-        self->m_unk104 = s;
+        self->m_stick_mag = s;
         if (s > 0.96999997f && self->m_health_stat != 2) {
             r = 2;
             self->m_unk84 = 0;
@@ -159,7 +159,7 @@ extern "C" int pcReadMoveStick(MagLifePC *self, BedPad *thePad)
             r = 1;
         }
     } else {
-        self->m_unk104 = 0.0f;
+        self->m_stick_mag = 0.0f;
         self->m_unk84 = 0;
     }
     return r;
@@ -192,8 +192,8 @@ extern "C" void pcUpdateInput(MagLifePC *self, BedPad *thePad)
 {
     self->m_prev_health_stat = self->m_health_stat;
     self->m_health_stat = pcCalcHealthStat(self);
-    self->m_prev_move_input = self->m_unkE0;
-    self->m_unkE0 = pcReadMoveStick(self, thePad);
+    self->m_prev_move_input = self->m_move_input;
+    self->m_move_input = pcReadMoveStick(self, thePad);
     self->m_prev_aim_input = self->m_attack_stat;
     self->m_attack_stat = pcCalcAttackStat(self, thePad);
     if (self->m_attack_stat < 0) {
@@ -589,7 +589,7 @@ PS2_ONLY(__asm__(".section .rodata\n    .align 3\n    .word 0, 0\n.section .text
 
 extern "C" float pcGetStickYaw(MagLifePC *self)
 {
-    if (self->m_unk114 > self->m_stick_change_min) {
+    if (self->m_stick_change > self->m_stick_change_min) {
         DogVector v;
         v.m_x = self->m_stickX;
         v.m_y = 0.0f;
@@ -606,9 +606,9 @@ extern "C" float pcGetStickYaw(MagLifePC *self)
                 r -= DOG_PI2;
             }
         }
-        self->m_unk110 = r;
+        self->m_stick_yaw = r;
     }
-    return self->m_unk110;
+    return self->m_stick_yaw;
 }
 
 extern "C" int pcCanTurnTo(MagLifePC *self, float theA, float theB)
@@ -648,7 +648,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
     self->m_weapon = pcGetWeaponKind(self, pcGetWeaponUid(self));
     pcUpdateInput(self, thePad);
     if (self->m_prev_aim_input != self->m_attack_stat) {
-        self->m_unkF4 = -1;
+        self->m_forced_motion_no = -1;
         pcUpdateWeapon(self);
         if (self->m_prev_aim_input == 0) {
             pcSetMode(self, 0xB, 0, 0);
@@ -678,7 +678,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
                 pcSetMode(self, 0x14, 0, 0);
                 return;
             }
-            if (self->m_unk54 != 1 && func_0010346C() != 0 && ((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl)->m_unk6C == 0) {
+            if (self->m_unk54 != 1 && func_0010346C() != 0 && ((MagLifeBwnCtrl *)&self->m_scene->m_bwn_ctrl)->m_level == 0) {
                 unsigned int btn = thePad->m_trigger;
                 int no = -1;
                 if ((btn >> BEDPAD_BIT_TRIANGLE) & 1) {
@@ -804,7 +804,7 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
         break;
     case 23:
         self->m_forced_weapon = theArg >> 16;
-        self->m_unk1B0 = (short)theArg;
+        self->m_forced_attack = (short)theArg;
         pcUpdateWeapon(self);
         break;
     case 24:
@@ -899,12 +899,12 @@ extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *self, DogActor *theA
 
 extern "C" void pcTickStamina(MagLifePC *self)
 {
-    if (self->m_unkD4 < 0) {
-        self->m_unkD4 = 0;
+    if (self->m_tired_timer < 0) {
+        self->m_tired_timer = 0;
     }
-    self->m_unkD4++;
-    if (self->m_unkD4 > 10) {
-        self->m_unkD4 = 0;
+    self->m_tired_timer++;
+    if (self->m_tired_timer > 10) {
+        self->m_tired_timer = 0;
         int n = self->m_stamina - 10;
         self->m_stamina = n < 0 ? 0 : n;
     }
@@ -953,22 +953,22 @@ extern "C" void reset4MapJump__9MagLifePC(MagLifePC *self)
 MagLifePC::MagLifePC()
     : m_unk84(0),
       m_stamina(1000),
-      m_unkD4(0),
+      m_tired_timer(0),
       m_submode_level(0),
       m_attack_stat(0),
-      m_unkE0(0),
+      m_move_input(0),
       m_health_stat(0),
       m_prev_aim_input(0),
       m_prev_move_input(0),
       m_prev_health_stat(0),
-      m_unkF4(-1),
+      m_forced_motion_no(-1),
       m_unkF8(0),
       m_unkFC(-1),
       m_unk100(-1),
       m_shellNum(0),
       m_current_mode_ptr(0),
       m_forced_weapon(-1),
-      m_unk1B0(-1),
+      m_forced_attack(-1),
       m_forced_health_stat(-1),
       m_unk1B8(1),
       m_analog_stick_min(0.1f),
@@ -1002,7 +1002,7 @@ extern "C" void pcSetMode(MagLifePC *self, int theMode, int theA, int theForce)
 
 extern "C" void pcInitMode(MagLifePC *self, int theA)
 {
-    self->m_unk114 = 9999.0f;
+    self->m_stick_change = 9999.0f;
     self->m_frames = 0;
     switch (self->m_no) {
     case 0:

@@ -1194,7 +1194,7 @@ select_atk:
     if (self->m_unk184 >= 0 && self->m_unk184 != 20) {
         atk = 20;
     }
-    if (self->m_owner->m_unk14 != 0) {
+    if (self->m_owner->m_wasHit != 0) {
         if (utlRandRange(0, 99) < 80) {
             int dir = clrAtkGetPcSide(self);
             if (dir == 2) {

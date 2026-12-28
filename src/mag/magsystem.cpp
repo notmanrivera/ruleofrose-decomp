@@ -1197,7 +1197,7 @@ void MagSystem::setPmodeEn2(int theOn)
 // 0x00118754: waits for the vsync and the DMA, then swaps the buffers.
 void MagSystem::waitVSync()
 {
-    if (D_007B40C0.m_unk00) {
+    if (D_007B40C0.m_open) {
         rxThVSync(0);
     }
     m_info.m_draw_time = *T0_COUNT;

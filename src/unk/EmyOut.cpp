@@ -99,12 +99,12 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
     float pos[4];
     int i;
 
-    switch (self->m_unk1CC) {
+    switch (self->m_entryStat) {
     case 1:
-        if (self->m_unk1D0 == 0) {
-            self->m_unk1CC = 2;
+        if (self->m_entryDelay == 0) {
+            self->m_entryStat = 2;
         } else {
-            self->m_unk1D0--;
+            self->m_entryDelay--;
         }
         break;
     case 2:
@@ -117,7 +117,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
-        self->m_unk1CC = 3;
+        self->m_entryStat = 3;
         self->m_nextState = 0;
         func_00162B50(&D_007B2140, self->m_groupNo);
         self->m_moveTask->resume();
@@ -127,8 +127,8 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         objGetPos((ObjStat *)self->m_objStat, pos);
         pos[1] += 0.5f;
         objSetPos((ObjStat *)self->m_objStat, pos);
-        self->m_unk1D2++;
-        if (self->m_unk1D2 >= 0x1AU) {
+        self->m_sinkTime++;
+        if (self->m_sinkTime >= 0x1AU) {
             gamSetHidden(&D_007812C0, self->m_id, 1);
             for (i = 0; i < 5; i++) {
                 objPutLimbBack(self->m_id, i);
@@ -136,7 +136,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
             achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
-            self->m_unk1CC = 1;
+            self->m_entryStat = 1;
         }
         break;
     case 0:
@@ -415,7 +415,7 @@ extern "C" void emySetFlags30(EmyMain *self, int flag)
         }
     } else {
 set_flag:
-        self->m_unk14 = 1;
+        self->m_wasHit = 1;
     }
     self->m_flags30 |= flag;
 }
@@ -454,9 +454,9 @@ extern "C" void emyMakeWeapon(EmyMain *self)
 void EmyMain::setGroup(int theGroup)
 {
     m_groupNo = theGroup;
-    m_unk1D4 = 0;
-    m_unk1D0 = 0;
-    m_unk1CC = 0;
+    m_deadNo = 0;
+    m_entryDelay = 0;
+    m_entryStat = 0;
 }
 
 extern "C" void emySetActive(EmyMain *self, int arg1)

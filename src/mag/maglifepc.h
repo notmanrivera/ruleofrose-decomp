@@ -221,8 +221,8 @@ struct MagLifePC : public MagLifeControlChara {
     // decremented by 10 in pcTickStamina, incremented by 1 in pcRecoverStamina, queried/set in messages 18..20
     int m_stamina;                  // +0xD0 (size 0x04) - 0x0011AC08: lw $v0, 0xD0($s0) (slti 0x12D); 0x0011BF80: sw $v0, 0xD0($fp) (0x3E8)
 
-    // Proposed name: m_tired_timer (counts 0..10 in pcTickStamina before subtracting 10 from m_stamina)
-    int m_unkD4;                    // +0xD4 (size 0x04) - 0x0011BDC0: lw $v0, 0xD4($a0); 0x0011BDDC: sw $v0, 0xD4($a0)
+    // Counts 0..10 in pcTickStamina before subtracting 10 from m_stamina
+    int m_tired_timer;              // +0xD4 (size 0x04) - 0x0011BDC0: lw $v0, 0xD4($a0); 0x0011BDDC: sw $v0, 0xD4($a0)
 
     // Exact original name from assert strings D_002EA0F8 & D_002EA138:
     // "m_submode_level >= 0 && m_submode_level < MAX_SUBMODE_STACK"
@@ -231,8 +231,8 @@ struct MagLifePC : public MagLifeControlChara {
     // ATK_STAT_NONE (0) or the attack being aimed (pcCalcAttackStat: m_weapon + 1 while pad bit 11 is held); asserts name it
     int m_attack_stat;              // +0xDC (size 0x04) - 0x0011ADA8: lw $v1, 0xDC($s1); 0x0011AF04: lw $v0, 0xDC($a0)
 
-    // Proposed name: m_move_input (current result of pcReadMoveStick: 0 = idle, 1 = walk, 2 = run)
-    int m_unkE0;                    // +0xE0 (size 0x04) - 0x0011AD90: lw $v1, 0xE0($s1); 0x0011ADAC: sw $v0, 0xE0($s1)
+    // Current result of pcReadMoveStick: 0 = idle, 1 = walk, 2 = run
+    int m_move_input;               // +0xE0 (size 0x04) - 0x0011AD90: lw $v1, 0xE0($s1); 0x0011ADAC: sw $v0, 0xE0($s1)
 
     // Current result of pcCalcHealthStat: 0 = normal, 1 = tired (stamina <= 300), 2 = HP <= 30%, 3/4 from m_unk54 == 1/3
     int m_health_stat;              // +0xE4 (size 0x04) - 0x0011AC8C: lw $v1, 0xE4($s1); 0x0011AD94: sw $v0, 0xE4($s1)
@@ -240,19 +240,19 @@ struct MagLifePC : public MagLifeControlChara {
     // Previous tick value of m_attack_stat, saved in pcUpdateInput
     int m_prev_aim_input;           // +0xE8 (size 0x04) - 0x0011ADB4: sw $v1, 0xE8($s1); 0x0011B370: lw $v1, 0xE8($s0)
 
-    // Previous tick value of m_unkE0, saved in pcUpdateInput
+    // Previous tick value of m_move_input, saved in pcUpdateInput
     int m_prev_move_input;          // +0xEC (size 0x04) - 0x0011AC9C: lw $v0, 0xEC($s1); 0x0011AD9C: sw $v1, 0xEC($s1)
 
     // Previous tick value of m_health_stat, saved in pcUpdateInput
     int m_prev_health_stat;         // +0xF0 (size 0x04) - 0x0011AD8C: sw $v0, 0xF0($s1); 0x0011BEA8: sw $zero, 0xF0($s0)
 
-    int m_unkF4;                    // +0xF4 (size 0x04) - 0x0011B388: sw $v0, 0xF4($s0) (-1); 0x0011C03C: sw $t9, 0xF4($fp) (-1)
+    int m_forced_motion_no;         // +0xF4 (size 0x04) - 0x0011B388: sw $v0, 0xF4($s0) (-1); 0x0011C03C: sw $t9, 0xF4($fp) (-1)
     int m_unkF8;                    // +0xF8 (size 0x04) - 0x0011B328: sw $v0, 0xF8($s0) (1); 0x0011AEE4: sw $zero, 0xF8($s0)
     int m_unkFC;                    // +0xFC (size 0x04) - 0x0011C040: sw $t9, 0xFC($fp) (initialized to -1)
     int m_unk100;                   // +0x100 (size 0x04) - 0x0011C044: sw $t9, 0x100($fp) (initialized to -1)
 
-    // Proposed name: m_stick_mag (analog stick magnitude from BedPad::getStick if >= m_analog_stick_min, else 0.0f)
-    float m_unk104;                 // +0x104 (size 0x04) - 0x0011AC88: swc1 $f20, 0x104($s1); 0x0011ACD0: sw $zero, 0x104($s1)
+    // Analog stick magnitude from BedPad::getStick if >= m_analog_stick_min, else 0.0f
+    float m_stick_mag;              // +0x104 (size 0x04) - 0x0011AC88: swc1 $f20, 0x104($s1); 0x0011ACD0: sw $zero, 0x104($s1)
 
     // Proposed name: m_stick_x (1st float output of BedPad::getStick, used as X in vecYaw in pcGetStickYaw)
     float m_stickX;                 // +0x108 (size 0x04) - 0x0011AC3C: addiu $a1, $s1, 0x108; 0x0011B154: lwc1 $f1, 0x108($s0)
@@ -260,11 +260,11 @@ struct MagLifePC : public MagLifeControlChara {
     // Proposed name: m_stick_y (2nd float output of BedPad::getStick, negated as Z in vecYaw in pcGetStickYaw)
     float m_stickY;                 // +0x10C (size 0x04) - 0x0011AC38: addiu $a2, $s1, 0x10C; 0x0011B150: lwc1 $f0, 0x10C($s0)
 
-    // Proposed name: m_stick_yaw (world-space stick yaw angle in radians relative to DogCamera::getYaw)
-    float m_unk110;                 // +0x110 (size 0x04) - 0x0011B1E8: swc1 $f1, 0x110($s0); 0x0011B1EC: lwc1 $f0, 0x110($s0)
+    // World-space stick yaw angle in radians relative to DogCamera::getYaw
+    float m_stick_yaw;              // +0x110 (size 0x04) - 0x0011B1E8: swc1 $f1, 0x110($s0); 0x0011B1EC: lwc1 $f0, 0x110($s0)
 
-    // Proposed name: m_stick_change (result of BedPad::getChange(), or 9999.0f on mode change in pcInitMode)
-    float m_unk114;                 // +0x114 (size 0x04) - 0x0011AC70: swc1 $f0, 0x114($s1); 0x0011B13C: lwc1 $f1, 0x114($s0)
+    // Result of BedPad::getChange(), or 9999.0f on mode change in pcInitMode
+    float m_stick_change;           // +0x114 (size 0x04) - 0x0011AC70: swc1 $f0, 0x114($s1); 0x0011B13C: lwc1 $f1, 0x114($s0)
 
     int m_shellNum;                 // +0x118 (size 0x04) - 0x0011C074: sw $zero, 0x118($fp)
     int m_unk11C;                   // +0x11C
@@ -302,7 +302,7 @@ struct MagLifePC : public MagLifeControlChara {
     MagLifePCModeHug m_mode_hug;                // +0x1A8 (size 0x04) - 0x0011C124: sw $v0, 0x1A8($fp); 0x0011C3D0: addiu $v0, $a0, 0x1A8
 
     int m_forced_weapon;            // +0x1AC (size 0x04) - 0x0011B90C: sw $v1, 0x1AC($s1) (high short of msg 23 arg); 0x0011C130: sw $t9, 0x1AC($fp) (-1)
-    int m_unk1B0;                   // +0x1B0 (size 0x04) - 0x0011B910: sw $v0, 0x1B0($s1) (low short of msg 23 arg); 0x0011C134: sw $t9, 0x1B0($fp) (-1)
+    int m_forced_attack;            // +0x1B0 (size 0x04) - 0x0011B910: sw $v0, 0x1B0($s1) (low short of msg 23 arg); 0x0011C134: sw $t9, 0x1B0($fp) (-1)
 
     // If >= 0, overrides health/tired status in pcCalcHealthStat; set by msg 24
     int m_forced_health_stat;       // +0x1B4 (size 0x04) - 0x0011AB9C: lw $v1, 0x1B4($s0); 0x0011B928: sw $s0, 0x1B4($s1)
@@ -328,7 +328,7 @@ struct MagLifePC : public MagLifeControlChara {
     float m_unk204;                 // +0x204 (size 0x04) - 0x0011BADC: swc1 $f20, 0x204($s0) (range [0, 10)); 0x0011C160: swc1 $f6, 0x204($fp) (0.07f)
     float m_unk208;                 // +0x208 (size 0x04) - 0x0011BB50: swc1 $f0, 0x208($s0) (deg / 180.0f); 0x0011C164: swc1 $f5, 0x208($fp) (0.9f)
 
-    // Name of ours (init 0.001f, range (0, 1); compared against m_unk114 in pcGetStickYaw)
+    // Name of ours (init 0.001f, range (0, 1); compared against m_stick_change in pcGetStickYaw)
     float m_stick_change_min;       // +0x20C (size 0x04) - 0x0011B140: lwc1 $f0, 0x20C($s0); 0x0011BB74: swc1 $f20, 0x20C($s0)
 
     float m_unk210;                 // +0x210 (size 0x04) - 0x0011B74C: lwc1 $f12, 0x210($s1); 0x0011BBB8: swc1 $f20, 0x210($s0) (init 45.0f)

@@ -129,8 +129,8 @@ static void search(MagScene *scene, MagLifeBwnCtrl *brown, const DogVector &pos)
             s_finding = false;
         return;
     }
-    const bool again = brown->m_unk84 < s_since;       // told to, once more
-    s_since = brown->m_unk84;
+    const bool again = brown->m_modeTime < s_since;       // told to, once more
+    s_since = brown->m_modeTime;
     if (!s_finding || again) {
         s_finding = true;
         s_told = false;

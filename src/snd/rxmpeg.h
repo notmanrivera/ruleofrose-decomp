@@ -4,12 +4,12 @@
 #include "ror.h"
 
 struct RxMpegPlayer {
-    int m_unk00;
-    int m_unk04;
+    int m_open;
+    int m_playing;
     int m_unk08;
     int m_unk0C;
-    int m_unk10;
-    int m_unk14;
+    int m_paused;
+    int m_stepFrame;
     int m_unk18;
     int m_unk1C;
     int m_volume;
@@ -18,9 +18,9 @@ struct RxMpegPlayer {
     int m_width;
     int m_height;
     int m_unk34;
-    int m_unk38;
-    int m_unk3C;
-    int m_unk40;
+    int m_frameNum;
+    int m_field;
+    int m_picture;
     unsigned char m_unk44[0x80];
     int m_unkC4;
 };

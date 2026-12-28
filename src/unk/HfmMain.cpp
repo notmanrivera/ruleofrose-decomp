@@ -342,8 +342,8 @@ extern "C" int cmdGetBwnFound(HfmCmdArg *)
     int v;
 
     v = 0;
-    if (p->m_unk7C != 0) {
-        v = p->m_unk68;
+    if (p->m_findResult != 0) {
+        v = p->m_foundUid;
     }
     return v;
 }

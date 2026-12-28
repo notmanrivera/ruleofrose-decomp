@@ -37,7 +37,7 @@ void MagLifeBwn::setTargetPos(MagBwnVec4 *arg1)
 
 extern "C" void bwnClearMode(MagLifeBwn *arg0)
 {
-    arg0->m_unkCEC = 0;
+    arg0->m_mode = 0;
     arg0->m_frame = -1;
     arg0->m_no = -1;
 }
@@ -63,8 +63,8 @@ extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
         arr->w = 1.0f;
         arr++;
     } while (i != -1);
-    arg0->m_unkCDC = -1;
-    arg0->m_unkCE0 = 0.0f;
+    arg0->m_subMotionIdx = -1;
+    arg0->m_subMotionRatio = 0.0f;
     arg0->m_modeNull.m_vtbl = _vt$18MagLifeBwnModeNull;
     arg0->m_modeOne.m_vtbl = _vt$17MagLifeBwnModeOne;
     arg0->m_modeWait.m_vtbl = _vt$18MagLifeBwnModeWait;
@@ -75,12 +75,12 @@ extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
     arg0->m_modeTurn.m_vtbl = _vt$18MagLifeBwnModeTurn;
     arg0->m_modeWall.m_vtbl = _vt$18MagLifeBwnModeWall;
     arg0->m_modeRotate.m_vtbl = _vt$20MagLifeBwnModeRotate;
-    arg0->m_unkCB8 = 0;
-    arg0->m_unkCBC = 0;
+    arg0->m_hurtLevel = 0;
+    arg0->m_prevHurtLevel = 0;
     arg0->m_unkCD0 = 0;
     arg0->m_isDirty = 0;
-    arg0->m_unkCE4 = 0;
-    arg0->m_unkCEC = 0;
+    arg0->m_paused = 0;
+    arg0->m_mode = 0;
     return arg0->setMotionStateTable((MagLifeMotionState *)D_00297418);
 }
 
@@ -179,7 +179,7 @@ extern "C" int term__18MagLifeBwnModeFuseR10MagLifeBwni(MagLifeBwnModeFuse *arg0
 extern "C" void init__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0, MagLifeBwn *arg1)
 {
     int idx = arg1->m_data;
-    if (arg1->m_unkCB8 >= 3) {
+    if (arg1->m_hurtLevel >= 3) {
         idx = 1;
     }
     int table[4] = { 0x57, 0x4E, 0x60, 0x45 };
