@@ -4947,3 +4947,9 @@ msgCmdSkipNumber = 0x0018683C; // type:func
 msgLenSkipNumber = 0x00186880; // type:func
 msgCmdHasNumber = 0x00186C70; // type:func
 msgLenHasNumber = 0x00186CB8; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Five script functions the table had names for.
+vmCamera = 0x00206640; // type:func
+vmAreaTransition = 0x00208B98; // type:func
+vmAreaLinkQuery = 0x002090E0; // type:func
+vmActorPosition = 0x00209D4C; // type:func
+vmGroundQuery = 0x0020ABFC; // type:func

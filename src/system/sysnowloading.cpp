@@ -855,7 +855,7 @@ extern "C" int func_00206638()
 }
 
 
-extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
+extern "C" int vmCamera(unsigned int arg0, int arg1, int arg2)
 {
     float var_f12;
     register int base4 PS2_REG("$4");
@@ -1901,7 +1901,7 @@ struct ScrJumpArg {
 };
 
 // Script command: change the area (theCmd picks how).
-extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
+extern "C" int vmAreaTransition(unsigned int theCmd, int theArg, int theArg2)
 {
     unsigned int *act;
     switch (theCmd) {
@@ -2091,7 +2091,7 @@ extern "C" int func_002090D8()
 
 
 
-extern "C" int func_002090E0(unsigned int arg0, int arg1, int arg2, int *arg3)
+extern "C" int vmAreaLinkQuery(unsigned int arg0, int arg1, int arg2, int *arg3)
 {
     switch (arg0) {
     case 1:
@@ -3039,7 +3039,7 @@ struct ScrColliBox {
 };
 
 // Script command: change the actor theOid, or an item (theCmd picks which).
-extern "C" int func_00209D4C(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, unsigned int theOid)
+extern "C" int vmActorPosition(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, unsigned int theOid)
 {
     if (gamExists(&D_007812C0, theOid) == 0) {
         return 0;
@@ -3455,7 +3455,7 @@ extern "C" int vmPlaced(unsigned int arg0, int arg1, int arg2, int arg3, int arg
 // Script command: does a way meet the map? 1: from theArg1 to theArg2;
 // 2: from theArg1 along the angle theArg2, theArg3 long; 3: ahead of the
 // object theArg1, theArg2 long. theArg3, when given, gets what it met.
-extern "C" int func_0020ABFC(unsigned int theCmd, int theArg1, int theArg2, int theArg3)
+extern "C" int vmGroundQuery(unsigned int theCmd, int theArg1, int theArg2, int theArg3)
 {
     float rate;
 

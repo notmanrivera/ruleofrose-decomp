@@ -2644,7 +2644,7 @@ address	name	confidence	their_description
 0x00205b44	vmCloseMessage	high	Script native: closes the message [task 37]
 0x00205b88	vmLightFog	high	Script native: lights and fog of the scene [task 34]
 0x00206614	vmShowLight	medium	Script native: shows or hides entry 0 of D_00725410, which GamMan hides and shows for objects [task 37]
-0x00206640	vmCamera	high	Selectors stage kind/eye/rotation/lens; restore region camera
+0x00206640	vmCamera	high	Commands set and read the stage camera's place, turn and lens [task 37]
 0x0020694c	vmSystem	high	Script native to the system: maps, items, scenes, vibration [task 34]
 0x002076cc	vmPad	high	Script native: buttons and sticks of the pad [task 37]
 0x00207ae8	vmMath	high	Script native: arithmetic on floats and vectors [task 37]
@@ -2653,20 +2653,20 @@ address	name	confidence	their_description
 0x00208518	vmDialog	medium	Script native: opens the menu window of TskFrameFunc type 8 with four values [task 37]
 0x00208640	vmLoad	high	Script native: loads maps, characters, models and motions and makes objects [task 37]
 0x00208b10	vmUnload	high	Script native: drops maps, objects and motions [task 37]
-0x00208b98	vmAreaTransition	high	Selector 2 requests kind-2 transition with map and placement
+0x00208b98	vmAreaTransition	high	Commands 1 and 2 ask for a jump to another map, 10 for one of kind 1 [task 37]
 0x00208dc4	vmCheckText	high	Script native: ends a text that runs past 0x200 bytes [task 37]
 0x00208e24	vmFade	high	Script native: fades of the picture [task 34]
 0x002090a0	vmGetArg	high	Script native: the thread's argument [task 37]
-0x002090e0	vmAreaLinkQuery	high	Selectors 12/11 query angle and endpoint metadata for area-link ID
+0x002090e0	vmAreaLinkQuery	high	Passes each command to gamQueryDoor [task 37]
 0x00209270	vmBrown	high	Script native: Brown's controller, and the dog mode with 100 [task 37]
 0x00209344	vmEnd	high	Script native: ends the thread [task 37]
 0x00209528	vmMotion	high	Script native: plays and asks a character's motions [task 37]
 0x002098e0	vmMotionSpeed	high	Script native: a character's motion speed [task 37]
 0x002099bc	vmScript	high	Script native: starts, ends and hooks scripts, and makes objects [task 37]
-0x00209d4c	vmActorPosition	high	Selector 1 routes position vector and actor ID to actor owner
+0x00209d4c	vmActorPosition	high	Commands set and read the place, turn and scale of an object by oid [task 37]
 0x0020a368	vmGetObject	high	Script native: asks where an object is, its values, flags and items [task 37]
 0x0020a7d0	vmPlaced	high	Script native: the objects placed in the maps, and places between map and world [task 37]
-0x0020abfc	vmGroundQuery	high	Selector 1 segment collision, copies contact output
+0x0020abfc	vmGroundQuery	high	Command 1 tests a segment against the ground and copies the contact [task 37]
 0x0020b3c0	vmTurnMove	high	Script native: turns and moves a character by the tasks of func_001F0E90, func_001F0F9C and func_001F10A4 [task 37]
 0x0020b528	vmMoveObj	high	Script native: moves an object [task 34]
 0x0020bd08	vmWalkObj	high	Script native: walks an object around a target, along points or through sectas [task 34]
