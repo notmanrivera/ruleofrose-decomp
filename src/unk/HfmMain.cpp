@@ -216,7 +216,7 @@ static inline int HfmAnimDone(EmyOut *self, GamMan *world)
     return ret;
 }
 
-extern "C" int func_001445D8(void)
+extern "C" int cmdGetBwnState(void)
 {
     switch (getBwnState__9MagSystem(&D_006E9840)) {
         case 0: return 0x4E554C4C;
@@ -236,7 +236,7 @@ extern "C" int func_001445D8(void)
     }
 }
 
-extern "C" int func_001446B8(HfmCmdArg *arg0)
+extern "C" int cmdOpenMenu(HfmCmdArg *arg0)
 {
     const int tbl[26] = {
         0x4B4C434B, 0x0001000B,
@@ -272,7 +272,7 @@ extern "C" int func_001446B8(HfmCmdArg *arg0)
 
 extern "C" int func_00103E4C();
 extern "C" int func_00103E94();
-extern "C" int func_00144820(HfmCmdArg *arg0)
+extern "C" int cmdSetPropShown(HfmCmdArg *arg0)
 {
     int no;
     int cmd = arg0->m_arg1;
@@ -294,21 +294,21 @@ extern "C" int func_00144820(HfmCmdArg *arg0)
     return 0;
 }
 
-extern "C" int func_00144924(HfmCmdArg *arg0)
+extern "C" int cmdFadeIn(HfmCmdArg *arg0)
 {
 
     requestFadeIn(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
     return 0;
 }
 
-extern "C" int func_00144960(HfmCmdArg *arg0)
+extern "C" int cmdFadeOut(HfmCmdArg *arg0)
 {
 
     requestFadeOut(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
     return 0;
 }
 
-extern "C" int func_0014499C(HfmCmdArg *arg0)
+extern "C" int cmdSetLightSet(HfmCmdArg *arg0)
 {
     int arr[8];
     register int a PS2_REG("$7") = arg0->m_arg2;
@@ -325,7 +325,7 @@ extern "C" int func_0014499C(HfmCmdArg *arg0)
     return 0;
 }
 
-extern "C" int func_001449FC(HfmCmdArg *arg0)
+extern "C" int cmdAddLight(HfmCmdArg *arg0)
 {
     addLight__9MagSystemUiiPfT3(&D_006E9840, (unsigned int)arg0->m_arg1, arg0->m_arg2, arg0->m_arg3, arg0->m_arg4);
     return 0;
@@ -336,7 +336,7 @@ extern "C" int func_00144A34(void)
     return D_00727B1C;
 }
 
-extern "C" int func_00144A40(HfmCmdArg *)
+extern "C" int cmdGetBwnFound(HfmCmdArg *)
 {
     MagLifeBwnCtrl *p = D_006FBD80.getBwnCtrl();
     int v;
@@ -353,13 +353,13 @@ extern "C" int func_00144A6C(void)
     return D_00727AE4;
 }
 
-extern "C" int func_00144A78(void)
+extern "C" int cmdStopBwnFind(void)
 {
     func_0012A7CC(D_006FBD80.getBwnCtrl());
     return 0;
 }
 
-extern "C" int func_00144AA8(void)
+extern "C" int cmdPcMessage14(void)
 {
 
     scenePcMessage(D_006E9840.getScene(), 0x14, 0);
@@ -374,7 +374,7 @@ extern "C" void func_0012AAE8(MagLifeBwnCtrl *, float);
 extern "C" int func_0012AB10(MagLifeBwnCtrl *);
 extern "C" void func_00215BB4(float *);
 static inline int menuRet(MagScene *s) { return s->m_menu_ret; }
-extern "C" int func_00144AE0(HfmCmdArg *arg0)
+extern "C" int cmdExec(HfmCmdArg *arg0)
 {
     MagScene *scene = &D_006FBD80;
     MagLifeBwnCtrl *ctrl = scene->getBwnCtrl();
@@ -385,7 +385,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
     case 2:
         break;
     case 3:
-        return func_001445D8();
+        return cmdGetBwnState();
     case 4:
     case 5:
     case 10:
@@ -477,35 +477,35 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         break;
     }
     case 0x73706D6E:
-        return func_001446B8(arg0);
+        return cmdOpenMenu(arg0);
     case 0x65716473:
-        return func_00144820(arg0);
+        return cmdSetPropShown(arg0);
     case 0x696C7473:
-        return func_0014499C(arg0);
+        return cmdSetLightSet(arg0);
     // The one-pass loops (a macro, probably) matter: see the loop notes in
     // docs/EE_GCC_TECHNIQUES.md.
     case 0x77687469:
         do {
-            return func_00144924(arg0);
+            return cmdFadeIn(arg0);
         } while (0);
     case 0x7768746F:
         do {
-            return func_00144960(arg0);
+            return cmdFadeOut(arg0);
         } while (0);
     case 0x676D6E72:
         return menuRet(&D_006FBD80);
     case 0x61646C74:
-        return func_001449FC(arg0);
+        return cmdAddLight(arg0);
     case 0x67667273:
         return func_00144A34();
     case 0x69667363:
-        return func_00144A40(arg0);
+        return cmdGetBwnFound(arg0);
     case 0x67666974:
         return func_00144A6C();
     case 0x72637374:
-        return func_00144AA8();
+        return cmdPcMessage14();
     case 0x636C6664:
-        return func_00144A78();
+        return cmdStopBwnFind();
     default:
         break;
     }

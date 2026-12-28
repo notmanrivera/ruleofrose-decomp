@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Near twins: the matched functions most like a pending one, as a hint.
 
-    tools/.venv/Scripts/python.exe tools/neighbors.py unk/HfmMain func_00144AE0   # its 3 nearest
+    tools/.venv/Scripts/python.exe tools/neighbors.py unk/HfmMain cmdExec   # its 3 nearest
     tools/.venv/Scripts/python.exe tools/neighbors.py --stats                     # coverage
     tools/.venv/Scripts/python.exe tools/neighbors.py --build                     # rebuild the cache
 

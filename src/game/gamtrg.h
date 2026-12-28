@@ -542,7 +542,7 @@ struct GamTrgElem {
     unsigned int m_scrOp;               // +0x60: how to compare: 0..5 ==, !=, >, <, >=, <=; 6 inside, 7 outside
     unsigned short m_uid;               // +0x64: an item's or object's id (flags 0x40, 0x80, 0x200), 0xFFFF any
     unsigned short m_unk66;             // +0x66
-    int m_room;                         // +0x68: func_001445C8's / func_00144A40's value (m_flg70)
+    int m_room;                         // +0x68: func_001445C8's / cmdGetBwnFound's value (m_flg70)
     int m_unk6C;                        // +0x6C: func_001445D0's value (m_flg70 0x200000)
     unsigned int m_flg70;               // +0x70
     unsigned int m_unk74[3];            // +0x74

@@ -3491,7 +3491,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD640);
 #include "sdk/math.h"
 extern "C" float func_00217F10(float, float);
 struct HfmCmdArg;
-extern "C" int func_00144A40(HfmCmdArg *);
+extern "C" int cmdGetBwnFound(HfmCmdArg *);
 extern "C" int func_001445C8();
 extern "C" int func_001445D0();
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
@@ -3937,7 +3937,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             if (flg & 0x400000) {
                 flg70 = (*it).m_flg70;
                 if (flg70 & 0x40000) {
-                    int room = func_00144A40(0) & 0xFFFF;
+                    int room = cmdGetBwnFound(0) & 0xFFFF;
                     if (room == 0) {
                         continue;
                     }

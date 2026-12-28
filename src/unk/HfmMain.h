@@ -43,6 +43,6 @@ struct HfmCmdArg {
     int m_arg5;                         // +0x14
 };
 
-extern "C" int func_00144AE0(HfmCmdArg *theCmd);
+extern "C" int cmdExec(HfmCmdArg *theCmd);
 
 #endif

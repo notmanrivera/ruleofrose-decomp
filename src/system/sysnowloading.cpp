@@ -2168,7 +2168,7 @@ extern "C" int vmBrown(int arg0, int arg1, int arg2, int arg3, int arg4, int arg
         cmd.m_arg3 = arg3;
         cmd.m_arg4 = arg4;
         cmd.m_arg5 = arg5;
-        return func_00144AE0(&cmd);
+        return cmdExec(&cmd);
     }
     }
 }

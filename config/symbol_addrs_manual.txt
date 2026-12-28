@@ -4589,3 +4589,15 @@ hfmRideHangOff = 0x00148A00; // type:func
 hfmRideHangWait = 0x00148AF0; // type:func
 hfmRideHangHit = 0x00148BD0; // type:func
 hfmRideHangEnd = 0x00148CB4; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): HfmMain: what the scripts ask of the scene.
+cmdGetBwnState = 0x001445D8; // type:func
+cmdOpenMenu = 0x001446B8; // type:func
+cmdSetPropShown = 0x00144820; // type:func
+cmdFadeIn = 0x00144924; // type:func
+cmdFadeOut = 0x00144960; // type:func
+cmdSetLightSet = 0x0014499C; // type:func
+cmdAddLight = 0x001449FC; // type:func
+cmdGetBwnFound = 0x00144A40; // type:func
+cmdStopBwnFind = 0x00144A78; // type:func
+cmdPcMessage14 = 0x00144AA8; // type:func
+cmdExec = 0x00144AE0; // type:func
