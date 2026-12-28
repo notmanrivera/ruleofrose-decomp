@@ -194,11 +194,12 @@ std::string as_disc(const std::string &path)
 
 std::mutex g_lock;
 std::string g_chosen;           // by the file window, from any thread
-bool g_choosing;
+bool g_choosing, g_no_window;    // the file window is asked for; it could not open
 void SDLCALL chosen(void *, const char *const *files, int)
 {
     std::lock_guard<std::mutex> hold(g_lock);
     g_chosen = files && files[0] ? files[0] : "";
+    g_no_window = !files;
     if (!files)
         log("the file window did not open: %s", SDL_GetError());
     g_choosing = false;
@@ -246,6 +247,7 @@ public:
 
     int run()
     {
+        SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");    // the click that wakes the window counts too
         if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_EVENTS))
             return EXIT_SETUP;
         SDL_SetHint(SDL_HINT_RENDER_VSYNC, "1");
@@ -263,6 +265,13 @@ public:
                 if (!g_chosen.empty()) {
                     m_dropped = g_chosen;
                     g_chosen.clear();
+                }
+                if (m_opening && !g_choosing) {
+                    m_opening = false;
+                    if (g_no_window) {
+                        m_bad = true;
+                        m_say = say("The window to choose a file did not open. Drop the file on this one.", "No se abrió la ventana para elegir el archivo. Suéltalo en esta.");
+                    }
                 }
             }
             if (!m_dropped.empty()) {
@@ -285,6 +294,7 @@ private:
     Kept m_kept;
     std::string m_say;          // the line under the rows
     bool m_bad = false;             // it is a complaint
+    bool m_opening = false;         // the file window was asked for: Windows can take seconds
     std::string m_dropped;
     std::vector<Row> m_rows;
     int m_at = 0;
@@ -355,11 +365,14 @@ private:
     void choose(bool euro)
     {
         static const SDL_DialogFileFilter filters[] = {{"PlayStation 2 disc", "iso;bin;img;cnf"}, {"*", "*"}};
-        std::lock_guard<std::mutex> hold(g_lock);
-        if (g_choosing)
-            return;
+        {
+            std::lock_guard<std::mutex> hold(g_lock);       // not while SDL may call chosen() at once
+            if (g_choosing)
+                return;
+            g_choosing = true;
+        }
         m_for_euro = euro;
-        g_choosing = true;
+        m_opening = true;
         SDL_ShowOpenFileDialog(chosen, nullptr, m_window, filters, 2, nullptr, false);
     }
 
@@ -549,7 +562,7 @@ private:
         // The rose and the title come stroke by stroke; then the lines tremble a little.
         const float seconds = (SDL_GetTicks() - m_since) / 1000.0f, in = std::min(1.0f, seconds / 2.2f);
         const unsigned shake = in < 1 ? 1 : 1 + (unsigned)(seconds * 3) % 3;
-        std::string now = std::to_string(shake) + (in < 1 ? std::to_string(seconds) : "") + "|" + std::to_string(m_at) + m_say;
+        std::string now = std::to_string(shake) + (in < 1 ? std::to_string(seconds) : "") + "|" + std::to_string(m_at) + (m_opening ? "..." : m_say);
         for (Row r : m_rows)
             now += "|" + words(r);
         if (now != m_drawn) {
@@ -605,7 +618,9 @@ private:
             y += 31;
         }
         y = 372;
-        if (!m_say.empty()) {
+        if (m_opening) {
+            p.text(X(262), y * s, 13 * s, say("Opening the window to choose the file...", "Abriendo la ventana para elegir el archivo..."), kYellow, 1, 1, shown);
+        } else if (!m_say.empty()) {
             for (const std::string &line : folded(m_say, 13, 322)) {
                 p.text(X(262), y * s, 13 * s, line, m_bad ? kRed : kYellow, 1, 1, shown);
                 y += 21;
