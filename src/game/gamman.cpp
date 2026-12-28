@@ -351,11 +351,11 @@ extern "C" void gamInit(GamMan *self)
     self->m_doorObj = reinterpret_cast<DOOR_OBJ *>(door + 1);
     self->m_unk18BC0 = static_cast<GamElem18BC0 *>(memory->alloc(0x600, file, 0x159, 0, 1));
     self->m_unk18BC4 = static_cast<GamPair *>(memory->alloc(0xC00, file, 0x15B, 0, 1));
-    self->m_unk1F240 = static_cast<int *>(memory->alloc(0x5A4, file, 0x15E, 0, 1));
+    self->m_removed = static_cast<int *>(memory->alloc(0x5A4, file, 0x15E, 0, 1));
     self->m_evtPack = reinterpret_cast<int>(memory->alloc(0xA0000, file, 0x15F, 0, 1));
     self->m_entryPoints = reinterpret_cast<int>(memory->alloc(0x4000, file, 0x161, 0, 1));
-    self->m_unk1F248 = static_cast<FCHRstat *>(memory->alloc(0x42000, file, 0x162, 0, 1));
-    memset(self->m_unk1F240, 0, 0x5A4);
+    self->m_placed = static_cast<FCHRstat *>(memory->alloc(0x42000, file, 0x162, 0, 1));
+    memset(self->m_removed, 0, 0x5A4);
 
     register int eight PS2_REG("$16") = 8;
     register int one PS2_REG("$17") = 1;
@@ -381,7 +381,7 @@ extern "C" void gamInit(GamMan *self)
     func_001E0F1C(self->getGamSnd());
 
     self->m_unk22A84 = minusOne;
-    memset(self->m_unk222E4, 0, sizeof(self->m_unk222E4));
+    memset(self->m_emyBlocks, 0, sizeof(self->m_emyBlocks));
     self->m_emyParam = 0;
     DOOR_OBJ_HEAD *doorHead = self->m_doorObjHead;
     int three = 3;
@@ -394,32 +394,32 @@ extern "C" void gamInit(GamMan *self)
     int third = 0x27F;
     int fourth = 0x2FF;
     int invalidOffset = -0x33333334;
-    self->m_unk225F4[5] = eight;
-    self->m_unk225F4[6] = four;
-    self->m_unk225F4[7] = five;
-    self->m_unk225F4[8] = seven;
-    self->m_unk225F4[9] = two;
-    self->m_unk225F4[10] = nine;
-    self->m_unk225F4[11] = eleven;
-    self->m_unk225F4[13] = one;
-    self->m_unk225F4[4] = three;
-    self->m_unk225F4[14] = three;
-    self->m_unk225F4[15] = three;
-    self->m_unk225F4[16] = three;
-    self->m_unk225F4[17] = three;
-    self->m_unk225F4[18] = three;
-    self->m_unk225F4[19] = three;
-    self->m_unk225F4[20] = three;
-    self->m_unk225F4[21] = three;
-    self->m_unk225F4[22] = three;
-    self->m_unk225F4[23] = three;
-    self->m_unk225F4[24] = three;
-    self->m_unk225F4[25] = three;
-    self->m_unk225F4[0] = first;
-    self->m_unk225F4[1] = second;
-    self->m_unk225F4[2] = third;
-    self->m_unk225F4[3] = fourth;
-    self->m_unk225F4[12] = 0;
+    self->m_nextNo[5] = eight;
+    self->m_nextNo[6] = four;
+    self->m_nextNo[7] = five;
+    self->m_nextNo[8] = seven;
+    self->m_nextNo[9] = two;
+    self->m_nextNo[10] = nine;
+    self->m_nextNo[11] = eleven;
+    self->m_nextNo[13] = one;
+    self->m_nextNo[4] = three;
+    self->m_nextNo[14] = three;
+    self->m_nextNo[15] = three;
+    self->m_nextNo[16] = three;
+    self->m_nextNo[17] = three;
+    self->m_nextNo[18] = three;
+    self->m_nextNo[19] = three;
+    self->m_nextNo[20] = three;
+    self->m_nextNo[21] = three;
+    self->m_nextNo[22] = three;
+    self->m_nextNo[23] = three;
+    self->m_nextNo[24] = three;
+    self->m_nextNo[25] = three;
+    self->m_nextNo[0] = first;
+    self->m_nextNo[1] = second;
+    self->m_nextNo[2] = third;
+    self->m_nextNo[3] = fourth;
+    self->m_nextNo[12] = 0;
     doorHead->m_unk08 = 0;
     self->m_placement = invalidOffset;
     gamResetWorld(self);
@@ -489,18 +489,18 @@ extern "C" void gamResetWorld(GamMan *self)
 
     int i;
     for (i = 0; i < 4; ++i) {
-        self->m_unk22470[i].m_unk00 = -1;
+        self->m_camStack[i].m_unk00 = -1;
     }
     for (i = 0; i < 3; ++i) {
         self->m_savedFog[i].m_color[0] = -1.0f;
     }
 
-    self->m_unk22530 = 0;
+    self->m_camDepth = 0;
     self->m_cameraTarget = 0;
-    self->m_unk1D240.clearUsed();
-    self->m_unk1F880.clearUsed();
+    self->m_maps.clearUsed();
+    self->m_mapActors.clearUsed();
     self->m_unk202C0.clearUsed();
-    self->m_unk20B00.clearUsed();
+    self->m_objEffects.clearUsed();
 
     // Never read (as in the game): the noise level and saved level, as in the
     // constructor.
@@ -521,7 +521,7 @@ extern "C" void gamResetWorld(GamMan *self)
     self->m_emyOid2 = 0;
     self->m_unk21F54 = 0;
     self->m_unk1F244 = 0;
-    memset(self->m_unk1F24C, 0, 0x180);
+    memset(self->m_placedOids, 0, 0x180);
 
     self->m_unk225E4 = 0;
     self->m_p_keep_buf = 0;
@@ -1290,7 +1290,7 @@ extern "C" void gamReloadSe(GamMan *arg0);
 void printFreeMem();                    // unk/TskCamera.cpp
 // Builds the area self->m_mapNo: reads its pack (data/<lang>/Wnnn/Annn/
 // Annn.ARA; its first sectors, then all of it), hands the script to ScrMan and
-// makes a hidden actor of every model in it, listed in m_unk1F880.
+// makes a hidden actor of every model in it, listed in m_mapActors.
 extern "C" void gamLoadArea(GamMan *self)
 {
     self->m_realMemSize = 0;
@@ -1383,7 +1383,7 @@ extern "C" void gamLoadArea(GamMan *self)
         cnt--;
         setMagSceneActorHide(D_006E9840.m_scene, actor, true);
         idx--;
-        self->m_unk1F880.push_back(elem);
+        self->m_mapActors.push_back(elem);
     }
     heapFree(top);
     printFreeMem();
@@ -1763,7 +1763,7 @@ extern "C" float sceneGetCameraPathPos(MagScene *);
 static inline float camFov(MagScene &scene) { float fov = sceneGetCameraPathPos(&scene); return fov; }
 extern "C" void gamPushCamera(GamMan *self)
 {
-    if (self->m_unk22530 >= 3) {
+    if (self->m_camDepth >= 3) {
         return;
     }
     int args[2];
@@ -1772,31 +1772,31 @@ extern "C" void gamPushCamera(GamMan *self)
     if ((unsigned int)args[0] >= 6) {
         return;
     }
-    self->m_unk22470[self->m_unk22530].m_unk00 = args[0];
-    self->m_unk22470[self->m_unk22530].m_unk04 = args[1];
-    self->m_unk22470[self->m_unk22530].m_unk08 = self->m_camPath;
+    self->m_camStack[self->m_camDepth].m_unk00 = args[0];
+    self->m_camStack[self->m_camDepth].m_unk04 = args[1];
+    self->m_camStack[self->m_camDepth].m_unk08 = self->m_camPath;
     if (args[0] == 3 || args[0] == 4 || args[0] == 5) {
-        self->m_unk22470[self->m_unk22530].m_unk28 = camFov(D_006E9840.m_scene);
+        self->m_camStack[self->m_camDepth].m_unk28 = camFov(D_006E9840.m_scene);
     }
     DogCamera *cam = D_006E9840.m_scene.getCamera();
-    float *pos = self->m_unk22470[self->m_unk22530].m_unk0C;
+    float *pos = self->m_camStack[self->m_camDepth].m_unk0C;
     pos[0] = cam->m_pos.m_x;
     pos[1] = cam->m_pos.m_y;
     pos[2] = cam->m_pos.m_z;
-    float *rot = self->m_unk22470[self->m_unk22530].m_unk18;
+    float *rot = self->m_camStack[self->m_camDepth].m_unk18;
     rot[0] = cam->m_rot.m_x;
     rot[1] = cam->m_rot.m_y;
     rot[2] = cam->m_rot.m_z;
-    self->m_unk22470[self->m_unk22530].m_unk24 = cam->m_fov;
-    self->m_unk22530++;
+    self->m_camStack[self->m_camDepth].m_unk24 = cam->m_fov;
+    self->m_camDepth++;
 }
 
 extern "C" void gamPopCamera(GamMan *self)
 {
-    if (self->m_unk22530 == 0) {
+    if (self->m_camDepth == 0) {
         return;
     }
-    int kind = self->m_unk22470[--self->m_unk22530].m_unk00;
+    int kind = self->m_camStack[--self->m_camDepth].m_unk00;
     switch (kind) {
     case 3:
     case 4:
@@ -1805,15 +1805,15 @@ extern "C" void gamPopCamera(GamMan *self)
         int args[3];
         args[0] = -1;
         args[1] = -1;
-        args[2] = self->m_unk22470[self->m_unk22530].m_unk04;
-        setCameraMode__9MagSystemiiPi(&D_006E9840, self->m_unk22470[self->m_unk22530].m_unk00, self->m_unk22470[self->m_unk22530].m_unk08, args);
-        sceneSetCameraPathPos(D_006E9840.getScene(), self->m_unk22470[self->m_unk22530].m_unk28);
+        args[2] = self->m_camStack[self->m_camDepth].m_unk04;
+        setCameraMode__9MagSystemiiPi(&D_006E9840, self->m_camStack[self->m_camDepth].m_unk00, self->m_camStack[self->m_camDepth].m_unk08, args);
+        sceneSetCameraPathPos(D_006E9840.getScene(), self->m_camStack[self->m_camDepth].m_unk28);
         break;
     }
     case 0:
     case 1:
     case 2:
-        setCameraMode__9MagSystemiiPi(&D_006E9840, kind, self->m_unk22470[self->m_unk22530].m_unk04, 0);
+        setCameraMode__9MagSystemiiPi(&D_006E9840, kind, self->m_camStack[self->m_camDepth].m_unk04, 0);
         break;
     default:
         setCameraMode__9MagSystemiiPi(&D_006E9840, 1, 0, 0);
@@ -1821,18 +1821,18 @@ extern "C" void gamPopCamera(GamMan *self)
     }
 
     DogCamera *cam = D_006FBD80.getCamera();
-    float *pos = self->m_unk22470[self->m_unk22530].m_unk0C;
+    float *pos = self->m_camStack[self->m_camDepth].m_unk0C;
     cam->m_pos.m_x = pos[0];
     cam->m_pos.m_y = pos[1];
     cam->m_pos.m_z = pos[2];
     cam->m_dirty = 1;
-    float *rot = self->m_unk22470[self->m_unk22530].m_unk18;
+    float *rot = self->m_camStack[self->m_camDepth].m_unk18;
     cam->m_rot.m_x = rot[0];
     cam->m_rot.m_y = rot[1];
     cam->m_rot.m_z = rot[2];
     cam->normalizeRot();
     cam->m_dirty = 1;
-    cam->m_fov = self->m_unk22470[self->m_unk22530].m_unk24;
+    cam->m_fov = self->m_camStack[self->m_camDepth].m_unk24;
 }
 
 extern "C" void gamPushFog(GamMan *arg0)
@@ -2152,11 +2152,11 @@ extern "C" int gamMakeOid(GamMan *arg0, int arg1, int arg2, int arg3)
                 unsigned int val = ((stat & 3) << 30) | ((arg0->m_mapNo & 0x7F) << 16);
                 val |= ((arg2 & 0x1F) << 23);
                 val |= 0x10000000;
-                ret = val | arg0->m_unk225F4[1];
+                ret = val | arg0->m_nextNo[1];
                 while (gamExists(arg0, ret) != 0) {
                     ret--;
                 }
-                arg0->m_unk225F4[1] = (ret & 0x2FF) - 1;
+                arg0->m_nextNo[1] = (ret & 0x2FF) - 1;
             }
             break;
         case 2:
@@ -2164,11 +2164,11 @@ extern "C" int gamMakeOid(GamMan *arg0, int arg1, int arg2, int arg3)
                 unsigned int val = ((stat & 3) << 30) | ((arg0->m_mapNo & 0x7F) << 16);
                 val |= ((arg2 & 0x1F) << 23);
                 val |= 0x10000000;
-                ret = val | arg0->m_unk225F4[0];
+                ret = val | arg0->m_nextNo[0];
                 while (gamExists(arg0, ret) != 0) {
                     ret--;
                 }
-                arg0->m_unk225F4[0] = (ret & 0x2FF) - 1;
+                arg0->m_nextNo[0] = (ret & 0x2FF) - 1;
             }
             break;
         case 4:
@@ -2181,22 +2181,22 @@ extern "C" int gamMakeOid(GamMan *arg0, int arg1, int arg2, int arg3)
                 unsigned int hi = ((stat & 3) << 30) | ((arg0->m_mapNo & 0x7F) << 16);
                 unsigned int lo = ((arg2 & 0x1F) << 23) | ((arg1 & 3) << 28);
                 hi |= lo;
-                ret = hi | arg0->m_unk225F4[2];
+                ret = hi | arg0->m_nextNo[2];
                 while (gamExists(arg0, ret) != 0) {
                     ret--;
                 }
-                arg0->m_unk225F4[2] = (ret & 0x2FF) - 1;
+                arg0->m_nextNo[2] = (ret & 0x2FF) - 1;
             }
             break;
         case 13:
             {
                 unsigned int val = ((stat & 3) << 30) | ((arg2 & 0x1F) << 23);
                 val |= ((arg0->m_mapNo & 0x7F) << 16);
-                ret = val | arg0->m_unk225F4[3];
+                ret = val | arg0->m_nextNo[3];
                 while (func_001E0D70((GamList<GamTrgElem>  *)arg0->m_trg, ret) != 0) {
                     ret--;
                 }
-                arg0->m_unk225F4[3] = (ret & 0x2FF) - 1;
+                arg0->m_nextNo[3] = (ret & 0x2FF) - 1;
             }
             break;
         case 10:
@@ -2205,9 +2205,9 @@ extern "C" int gamMakeOid(GamMan *arg0, int arg1, int arg2, int arg3)
         case 14:
         case 15:
             {
-                int id = arg0->m_unk225F4[3];
+                int id = arg0->m_nextNo[3];
                 unsigned int val = ((stat & 3) << 30) | ((arg2 & 0x1F) << 23);
-                arg0->m_unk225F4[3] = id - 1;
+                arg0->m_nextNo[3] = id - 1;
                 val |= ((arg0->m_mapNo & 0x7F) << 16);
                 ret = val | id;
             }
@@ -2495,7 +2495,7 @@ extern "C" void gamRemoveForGood(GamMan *arg0, int arg1)
 {
     int found = 0;
     int i = 0;
-    int *p = arg0->m_unk1F240;
+    int *p = arg0->m_removed;
     int *start = p;
 
     while (1) {
@@ -2531,7 +2531,7 @@ extern "C" void gamRemoveForGood(GamMan *arg0, int arg1)
 
 extern "C" int gamIsRemovedForGood(GamMan *self, int theValue)
 {
-    int *p = self->m_unk1F240;
+    int *p = self->m_removed;
 
     for (int i = 0; i < 0x169; i++) {
         if (*p == theValue) {
@@ -2547,7 +2547,7 @@ extern "C" void gamForgetRemovedOfArea(GamMan *arg0)
     int var_a0;
     int var_v1;
 
-    var_v1 = (int)arg0->m_unk1F240;
+    var_v1 = (int)arg0->m_removed;
     var_a0 = 0x168;
     do {
         if (((unsigned int) (*(unsigned int *)(var_v1)) >> 0x1E) != 0) {
@@ -3508,7 +3508,7 @@ extern "C" void gamShowMapOf(GamMan *self, int theStat)
 {
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    GamList<GamElem1D240> *list = &self->m_unk1D240;
+    GamList<GamElem1D240> *list = &self->m_maps;
 
     it = list->begin();
     last = list->end();
@@ -3542,7 +3542,7 @@ extern "C" void gamShowCurMap(GamMan *self)
 {
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    GamList<GamElem1D240> *list = &self->m_unk1D240;
+    GamList<GamElem1D240> *list = &self->m_maps;
 
     it = list->begin();
     last = list->end();
@@ -3580,8 +3580,8 @@ extern "C" void gamLoadMap(GamMan *arg0, const char *arg1, int arg2, int arg3)
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
     DBG_PRINTF("loadMap name in. %d \n", arg2);
-    it = arg0->m_unk1D240.begin();
-    last = arg0->m_unk1D240.end();
+    it = arg0->m_maps.begin();
+    last = arg0->m_maps.end();
     while (it != last) {
         if ((*it).m_unk04[0] == arg2) {
             gamShowMapOf(arg0, arg3);
@@ -3634,8 +3634,8 @@ extern "C" void gamLoadMapPack(GamMan *self, unsigned short id, char *data, int 
     GamList<GamElem1D240>::iterator last;
     DBG_PRINTF("loadMapPack(%d,%x,%d) \n", id, data, status);
 
-    it = self->m_unk1D240.begin();
-    last = self->m_unk1D240.end();
+    it = self->m_maps.begin();
+    last = self->m_maps.end();
     char unused[0x30];   // the game's frame has room for one more object
     while (it != last) {
         if ((*it).m_unk04[0] == id) {
@@ -3655,7 +3655,7 @@ extern "C" void gamLoadMapPack(GamMan *self, unsigned short id, char *data, int 
     elem.m_unk04[1] = D_006E9840.addMap(id, (int)data, 0);
     gamResetObjectMotions(self);
     elem.m_flg = status << 30;
-    self->m_unk1D240.push_back(elem);
+    self->m_maps.push_back(elem);
     self->m_mapModelNo = elem.m_unk04[1];
     gamShowMapOf(self, status);
 }
@@ -3741,7 +3741,7 @@ extern "C" unsigned int gamLoadCharaByName(GamMan *self, unsigned short arg1, co
         } else {
             kind = 1;
         }
-        oid = gamMakeOid(self, kind, self->m_unk225F4[4 + idx], -1);
+        oid = gamMakeOid(self, kind, self->m_nextNo[4 + idx], -1);
     } else if (gamExists(self, oid) != 0) {
         return 0;
     }
@@ -3906,7 +3906,7 @@ extern "C" void gamDropMap(GamMan *self, int unused)
 {
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    GamList<GamElem1D240> *list = &self->m_unk1D240;
+    GamList<GamElem1D240> *list = &self->m_maps;
     int dropped = 0;
 
     it = list->begin();
@@ -3914,7 +3914,7 @@ extern "C" void gamDropMap(GamMan *self, int unused)
     while (it != last) {
         MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
         sceneRemoveMap(&system->m_scene, (*it).m_unk04[1]);
-        it = self->m_unk1D240.erase(it);
+        it = self->m_maps.erase(it);
         dropped = 1;
     }
     if (dropped) {
@@ -3928,7 +3928,7 @@ extern "C" int gamClearMapFlags(GamMan *arg0)
 {
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
-    GamList<GamElem1D240> *list = &arg0->m_unk1D240;
+    GamList<GamElem1D240> *list = &arg0->m_maps;
     it = list->begin();
     last = list->end();
     while (it != last) {
@@ -4104,8 +4104,8 @@ extern "C" void gamSetGlint(GamMan *self, int theKey, int theOn)
     GamList<GamPair>::iterator it;
     GamList<GamPair>::iterator last;
 
-    it = self->m_unk20B00.begin();
-    last = self->m_unk20B00.end();
+    it = self->m_objEffects.begin();
+    last = self->m_objEffects.end();
     if (theOn != 0) {
         while (it != last) {
             if ((*it).m_key == theKey) {
@@ -4115,7 +4115,7 @@ extern "C" void gamSetGlint(GamMan *self, int theKey, int theOn)
         }
         pair.m_key = theKey;
         pair.m_val = -1;
-        self->m_unk20B00.push_back(pair);
+        self->m_objEffects.push_back(pair);
         if (theKey == (int)0x85FFFE01) {
             scenePcMessage(D_006E9840.getScene(), 14, 0);
         }
@@ -4167,21 +4167,21 @@ extern "C" void gamAddObjectEffect(GamMan *self, void *key, int value)
     GamPair pair;
     GamList<GamPair>::iterator it;
     GamList<GamPair>::iterator last;
-    it = self->m_unk20B00.begin();
-    last = self->m_unk20B00.end();
+    it = self->m_objEffects.begin();
+    last = self->m_objEffects.end();
     while (it != last) {
         ++it;
     }
     pair.m_key = reinterpret_cast<int>(key);
     pair.m_val = value;
-    self->m_unk20B00.push_back(pair);
+    self->m_objEffects.push_back(pair);
 }
 
 extern "C" int gamGetObjectEffect(GamMan *arg0, int arg1)
 {
     GamList<GamPair>::iterator it;
     GamList<GamPair>::iterator last;
-    GamList<GamPair> *list = &arg0->m_unk20B00;
+    GamList<GamPair> *list = &arg0->m_objEffects;
     it = list->begin();
     last = list->end();
     while (it != last) {
@@ -4197,7 +4197,7 @@ extern "C" void gamStopGlint(GamMan *self, int theKey)
 {
     GamList<GamPair>::iterator it;
     GamList<GamPair>::iterator last;
-    GamList<GamPair> *list = &self->m_unk20B00;
+    GamList<GamPair> *list = &self->m_objEffects;
 
     it = list->begin();
     last = list->end();
@@ -4209,7 +4209,7 @@ extern "C" void gamStopGlint(GamMan *self, int theKey)
                 v0 += off;
                 effManRemove((EffMan *)v0, (*it).m_val);
             }
-            it = self->m_unk20B00.erase(it);
+            it = self->m_objEffects.erase(it);
         } else {
             ++it;
         }
@@ -4224,8 +4224,8 @@ extern "C" void gamDropEffects(GamMan *arg0, int arg1)
     effManRemoveAll((EffMan *)v0);
 
     typedef GamList<GamPair> List;
-    List::Chain *used = &arg0->m_unk20B00.m_used;
-    List::Chain *free = &arg0->m_unk20B00.m_free;
+    List::Chain *used = &arg0->m_objEffects.m_used;
+    List::Chain *free = &arg0->m_objEffects.m_free;
     List::Node *head1 = &used->m_head;
     List::Node *head2 = &free->m_head;
 
@@ -4262,7 +4262,7 @@ extern "C" void gamSetScriptBlock(GamMan *gamman, int slot, GamScriptBlock *bloc
         var_v1 = (var_v1 & 0xFFF0) + 0x10;
     }
     block->m_unk0C = reinterpret_cast<unsigned char *>(block) - var_v1;
-    gamman->m_unk222E4[slot] = reinterpret_cast<int>(block);
+    gamman->m_emyBlocks[slot] = reinterpret_cast<int>(block);
 }
 
 extern "C" int gamGetChrID(GamMan *arg0, unsigned int arg1)
@@ -4346,13 +4346,13 @@ extern "C" void *gamAllocPlaced(GamMan *arg0, unsigned int arg1)
     int var_a2 = 0;
     int var_a4 = 0;
 loop_1:
-    unsigned int index = var_a2 * sizeof(arg0->m_unk1F24C[0]);
+    unsigned int index = var_a2 * sizeof(arg0->m_placedOids[0]);
     var_a2 += 1;
     unsigned int entry = index + reinterpret_cast<unsigned int>(arg0);
-    int *p = reinterpret_cast<int *>(entry + offsetof(GamMan, m_unk1F24C));
+    int *p = reinterpret_cast<int *>(entry + offsetof(GamMan, m_placedOids));
     if (*p == 0) {
         *p = arg1;
-        return reinterpret_cast<char *>(arg0->m_unk1F248) + var_a4;
+        return reinterpret_cast<char *>(arg0->m_placed) + var_a4;
     }
     var_a4 += sizeof(FCHRstat);
     if (var_a2 < 0x180) {
@@ -4364,8 +4364,8 @@ loop_1:
 extern "C" void gamFreePlaced(GamMan *self, int arg1)
 {
     for (int i = 0; i < 0x180; i++) {
-        if (self->m_unk1F24C[i] == arg1) {
-            self->m_unk1F24C[i] = 0;
+        if (self->m_placedOids[i] == arg1) {
+            self->m_placedOids[i] = 0;
             return;
         }
     }
@@ -4412,7 +4412,7 @@ extern "C" void gamMakeObject(GamMan *arg0, int arg1, int arg2, int arg3, int ar
         arg0->m_achrList.push_back(chr);
         if ((((unsigned int)arg2 >> 23) & 0x1F) == 2) {
             unqGetValue((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
-            func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_unk222E4[arg5], (const float *)arg4, arg2, 0);
+            func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_emyBlocks[arg5], (const float *)arg4, arg2, 0);
             if (arg4 != 0) {
                 gamSetPos(arg0, arg2, (float *)arg4);
             }
@@ -4445,7 +4445,7 @@ extern "C" void gamMakeEnemyGroup(GamMan *arg0, unsigned short arg1, int arg2, i
             unqGetValue((GamUnqMan *)(gamSub22220()), uid, 0xF, (int *)&sp10);
             int chrID = gamLoadChara(arg0, sp10, 0U, uid, (int)arg11, arg12, 0);
             chr = new ACHRstat(0, 0, chrID, uid);
-            unsigned int oid = func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_unk222E4[arg12], arg11, 0U, arg3);
+            unsigned int oid = func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_emyBlocks[arg12], arg11, 0U, arg3);
             if (arg11 != 0) {
                 gamSetPos(arg0, oid, (float *)arg11);
             }
@@ -4865,7 +4865,7 @@ extern "C" void gamDropWorld(GamMan *self)
         stats->clear();
     }
     gamSetCameraMode(&D_007812C0, 1, 0, 0);
-    self->m_unk22530 = 0;
+    self->m_camDepth = 0;
     reinterpret_cast<MagSystem *>(&D_006E9840)->termWorld();
     gamSetPc(self, -1);
     gamSetDog(self, -1);
@@ -4927,10 +4927,10 @@ extern "C" void gamDropWorld(GamMan *self)
     register int second PS2_REG("$4") = 0x6F;
     register int third PS2_REG("$5") = 0x27F;
     register int fourth PS2_REG("$2") = 0x2FF;
-    self->m_unk225F4[3] = fourth;
-    self->m_unk225F4[1] = second;
-    self->m_unk225F4[2] = third;
-    self->m_unk225F4[0] = first;
+    self->m_nextNo[3] = fourth;
+    self->m_nextNo[1] = second;
+    self->m_nextNo[2] = third;
+    self->m_nextNo[0] = first;
 }
 
 // Drops what a map leaves behind. mode 0 and 1: everything; 2: all but the
@@ -4996,11 +4996,11 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
     trgDropAll(triggers);
     gamDropEffects(self, mode);
     func_001E2178(self->getGamSnd());
-    self->m_unk22530 = 0;
-    self->m_unk225F4[0] = 0x7F;
-    self->m_unk225F4[1] = 0x6F;
-    self->m_unk225F4[2] = 0x27F;
-    self->m_unk225F4[3] = 0x2FF;
+    self->m_camDepth = 0;
+    self->m_nextNo[0] = 0x7F;
+    self->m_nextNo[1] = 0x6F;
+    self->m_nextNo[2] = 0x27F;
+    self->m_nextNo[3] = 0x2FF;
 
     actor = self->m_achrList.begin();
     actorEnd = self->m_achrList.end();

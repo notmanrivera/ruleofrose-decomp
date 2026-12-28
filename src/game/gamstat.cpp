@@ -297,7 +297,7 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
         p = base + 0x54C;
     }
 
-    memcpy(p, arg0->m_unk1F240, 0x5A4);
+    memcpy(p, arg0->m_removed, 0x5A4);
     p += 0x5A4;
 
     base = p;
@@ -481,20 +481,20 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     }
 
     if (hdr->m_unk28 >= 0x10) {
-        memcpy(arg0->m_unk1F240, p, 0x5A4);
+        memcpy(arg0->m_removed, p, 0x5A4);
         p += 0x5A4;
     } else if (hdr->m_unk28 >= 0xF) {
-        memcpy(arg0->m_unk1F240, p, 0x538);
+        memcpy(arg0->m_removed, p, 0x538);
         p += 0x538;
     } else if (hdr->m_unk28 >= 0xB) {
-        memcpy(arg0->m_unk1F240, p, 0x500);
+        memcpy(arg0->m_removed, p, 0x500);
         p += 0x500;
     } else {
-        memcpy(arg0->m_unk1F240, p, 0x200);
+        memcpy(arg0->m_removed, p, 0x200);
         p += 0x200;
     }
 
-    // The 0x169 ints of m_unk1F240: the game's loop has no body.
+    // The 0x169 ints of m_removed: the game's loop has no body.
     for (int i = 0; i < 0x169; i++) {
     }
 
@@ -578,7 +578,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
         ((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] |= 0x80000000;
         ((GamSysWork *)D_007A4440.m_varBufA)->m_chapter = 1;
         ((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] &= ~0x8000;
-        memset(arg0->m_unk1F240, 0, 0x5A4);
+        memset(arg0->m_removed, 0, 0x5A4);
         arg0->m_playTime = 0;
         arg0->m_sysFlg2 &= ~0x40;
         GamUnq200 *unq = unqGetRecord((GamUnqMan *)arg0->m_unq, 0xA00);

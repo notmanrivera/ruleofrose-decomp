@@ -1323,14 +1323,14 @@ GamMan::GamMan()
     __9GamSndMan(reinterpret_cast<GamSndMan *>(m_snd));
     itemHaveInit(&m_itemHave, m_itemHave.m_buf, 12);
     m_itemStock.init();
-    m_unk1D240.init();
+    m_maps.init();
     m_achrList.init();
     m_fchrList.init();
     m_vfchrList.init();
     m_avfchrList.init();
-    m_unk1F880.init();
+    m_mapActors.init();
     m_unk202C0.init();
-    m_unk20B00.init();
+    m_objEffects.init();
 }
 
 // GamMan's destructor (vtable slot 1), named through an asm label (GCC 2.96

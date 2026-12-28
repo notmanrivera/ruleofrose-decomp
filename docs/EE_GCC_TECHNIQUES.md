@@ -270,7 +270,7 @@ drafts; the commit named has the case.
 Second round, same day (GamMan aligned to 64, then the drafts it moved):
 
 - **Class alignment shows in member addresses.** The game reads
-  `m_unk22470[i].m_unk04` as `(this + 0x34) + (0x22440 + i * 0x30)`: the array
+  `m_camStack[i].m_unk04` as `(this + 0x34) + (0x22440 + i * 0x30)`: the array
   offset is cut at a multiple of the class's alignment (0x22440 = 64 * 0x891)
   and the rest goes to the base. An odd "one element earlier" base is a hint
   to try `ALIGNED(64)` (or 16) on the class, not raw offsets. After such a

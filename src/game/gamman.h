@@ -75,13 +75,13 @@ struct GamElem18BC0 {
     unsigned short m_unk04;
 };
 
-// m_unk1D240's element, 16 bytes; gamClearMapFlags clears bit 0 of the first word.
+// m_maps's element, 16 bytes; gamClearMapFlags clears bit 0 of the first word.
 struct GamElem1D240 {
     int m_flg;                  // +0x00
     int m_unk04[3];
 };
 
-// m_unk1F880's element, 12 bytes.
+// m_mapActors's element, 12 bytes.
 struct GamElem1F880 {
     short m_kind;               // +0x00: 1
     unsigned short m_id;        // +0x02: the model's number in the area's pack
@@ -89,7 +89,7 @@ struct GamElem1F880 {
     int m_unk08;                // +0x08
 };
 
-// m_unk20B00's element (gamGetObjectEffect returns m_val of the one with m_key).
+// m_objEffects's element (gamGetObjectEffect returns m_val of the one with m_key).
 struct GamPair {
     int m_key;
     int m_val;
@@ -108,7 +108,7 @@ struct GamMsgRect {
     int m_unk1C;
 };
 
-// m_unk22470's element, 0x30 bytes (gamPushCamera, gamPopCamera).
+// m_camStack's element, 0x30 bytes (gamPushCamera, gamPopCamera).
 struct GamElem22470 {
     int m_unk00;                // +0x00
     int m_unk04;                // +0x04
@@ -183,21 +183,21 @@ public:
     int m_equipNum;                                 // +0x1D200: m_num of the item m_equipItemP points to (gamFindGunItem)
     GamItem *m_equipItemP;                          // +0x1D204: an item of m_itemHave picked by uid (gamFindGunItem), or 0
     unsigned char m_pad1D208[0x38];
-    GamPool<GamElem1D240, 4> m_unk1D240;            // +0x1D240: ctor; gamLoadMapPack, gamDropMap, gamClearMapFlags
+    GamPool<GamElem1D240, 4> m_maps;            // +0x1D240: ctor; gamLoadMapPack, gamDropMap, gamClearMapFlags
     unsigned int m_mapModelNo;                      // +0x1D300: index into D_007257B8 (MagScene map models), asserted < MAX_MAP_MODEL
     unsigned char m_pad1D304[0x3C];
     GamPool<ACHRstat *, 0x80> m_achrList;           // +0x1D340: getAchrListPtr
     GamPool<FCHRstat *, 0x40> m_fchrList;           // +0x1D980: getFchrListPtr
     GamPool<ObjStat *, 0x180> m_vfchrList;          // +0x1DCC0: getVFchrListPtr
     GamPool<ObjStat *, 0x40> m_avfchrList;          // +0x1EF00: getAVFchrListPtr
-    int *m_unk1F240;                                // +0x1F240: 0x169 ints: gamRemoveForGood, gamIsRemovedForGood, gamForgetRemovedOfArea
+    int *m_removed;                                // +0x1F240: 0x169 ints: gamRemoveForGood, gamIsRemovedForGood, gamForgetRemovedOfArea
     int m_unk1F244;                                 // +0x1F244
-    FCHRstat *m_unk1F248;                           // +0x1F248: backing storage for m_unk1F24C's slots
-    int m_unk1F24C[0x180];                          // +0x1F24C: gamFreePlaced fills it with one value
+    FCHRstat *m_placed;                           // +0x1F248: backing storage for m_placedOids's slots
+    int m_placedOids[0x180];                          // +0x1F24C: gamFreePlaced fills it with one value
     unsigned char m_pad1F84C[0x34];
-    GamPool<GamElem1F880, 0x80> m_unk1F880;         // +0x1F880: ctor; gamLoadArea
+    GamPool<GamElem1F880, 0x80> m_mapActors;         // +0x1F880: ctor; gamLoadArea
     GamPool<GamPair, 0x80> m_unk202C0;              // +0x202C0: ctor; gamResetWorld (8-byte elements, layout unknown)
-    GamPool<GamPair, 0x80> m_unk20B00;              // +0x20B00: key/value pairs: gamGetObjectEffect, gamStopGlint, gamDropEffects
+    GamPool<GamPair, 0x80> m_objEffects;              // +0x20B00: key/value pairs: gamGetObjectEffect, gamStopGlint, gamDropEffects
     ACHRstat *m_achrTbl[0x80];                      // +0x21340: set_achr: [oid & 0x1FF]
     FCHRstat *m_fchrTbl[0x200];                     // +0x21540: delete_fchr_core: [oid & 0x1FF]; the size is a guess (0x40 + 0x180 + 0x40 list nodes)
     unsigned char m_pad21D40[0x200];
@@ -289,14 +289,14 @@ public:
     unsigned int m_callBackMenu[2];                 // +0x222CC: regist_call_back_menu
     unsigned int m_callBackSeqEvt[2];               // +0x222D4: regist_call_back_seq_evt
     unsigned int m_jumpAreaAct[2];                  // +0x222DC: regist_jump_area_act, get_jump_area_act
-    int m_unk222E4[0x20];                           // +0x222E4
+    int m_emyBlocks[0x20];                           // +0x222E4
     unsigned int m_emyParam;                        // +0x22364: setEmyParam
     unsigned int m_sysTime;                         // +0x22368
     char m_unk2236C[4][0x40];                       // +0x2236C: four strings: gamResetWorld clears the first byte of each
     GamList<GamStatElem> *m_statList;               // +0x2246C
-    GamElem22470 m_unk22470[3];                     // +0x22470..+0x224FF
+    GamElem22470 m_camStack[3];                     // +0x22470..+0x224FF
     unsigned char m_pad22500[0x30];
-    int m_unk22530;                                 // +0x22530
+    int m_camDepth;                                 // +0x22530
     unsigned char m_pad22534[0xC];
     MagFogParam m_savedFog[3];                      // +0x22540: gamPushFog saves the scene's fog (m_fogBlock.m_cur) here, sceneFadeFog puts it back; m_color[0] -1.0f means unused
     float m_statRadius;                             // +0x225A0: the queried object's radius (func_001D4A3C), set before func_001D7C20
@@ -315,7 +315,7 @@ public:
     int m_p_keep_buf;                               // +0x225E8: original name (dropMap, drop_stat debug strings); heapFree'd by dropMap
     unsigned char m_pad225EC[0x4];
     int m_unk225F0;                                 // +0x225F0
-    int m_unk225F4[26];                             // +0x225F4: gamInit sets them one by one
+    int m_nextNo[26];                             // +0x225F4: gamInit sets them one by one
     unsigned char m_pad2265C[0x400];
     unsigned char m_unk22A5C[0x24];                 // +0x22A5C
     int m_evtPack;                                  // +0x22A80: getEvtPack (a pointer)
