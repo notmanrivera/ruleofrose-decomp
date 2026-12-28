@@ -1390,7 +1390,9 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302388);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A158);
 
-// NON_MATCHING: 28/94 differ, 10 edits: the game keeps the three zeros of the last VIF words in registers, ours are folded into the stores
+// NON_MATCHING: 28/94 differ, 10 edits
+// The last four VIF words are stored by the SDK's inline assembly, which takes
+// each from a register (with it, 2 edits); in C the zeros go into the stores.
 #ifdef NON_MATCHING
 unsigned int *func_0021A270(unsigned int *p, const u_long128 *theFog)
 {
