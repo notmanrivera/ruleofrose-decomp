@@ -37,7 +37,7 @@ namespace {
 
 const char kFile[] = "launcher.txt";
 struct Kept {
-    std::string disc, euro, text = "en";
+    std::string disc, euro, text = "en", words;     // the game's texts; this program's own words, en or es
     bool full = false;
 };
 
@@ -58,10 +58,13 @@ Kept read_kept()
             if (name == "disc") k.disc = value;
             else if (name == "euro") k.euro = value;
             else if (name == "text") k.text = value;
+            else if (name == "words") k.words = value;
             else if (name == "fullscreen") k.full = value == "1";
         }
         fclose(f);
     }
+    if (k.words != "en" && k.words != "es")
+        k.words = k.text == "es" ? "es" : "en";
     return k;
 }
 
@@ -70,7 +73,7 @@ bool write_kept(const Kept &k)
     FILE *f = fopen(kFile, "wb");
     if (!f)
         return false;
-    const std::string all = "disc=" + k.disc + "\neuro=" + k.euro + "\ntext=" + k.text + "\nfullscreen=" + (k.full ? "1" : "0") + "\n";
+    const std::string all = "disc=" + k.disc + "\neuro=" + k.euro + "\ntext=" + k.text + "\nwords=" + k.words + "\nfullscreen=" + (k.full ? "1" : "0") + "\n";
     const bool ok = fwrite(all.data(), 1, all.size(), f) == all.size();
     return fclose(f) == 0 && ok;
 }
@@ -220,7 +223,7 @@ std::string own_path()
 const struct { const char *code, *name; } kTexts[] = {{"en", "English"}, {"es", "Español"}, {"fr", "Français"}, {"de", "Deutsch"}, {"it", "Italiano"}};
 enum { TEXTS = 5 };
 
-enum Row { PLAY, IMPROVE, LANGUAGE, SCREEN, DISC, FOLDER, LEAVE };
+enum Row { PLAY, IMPROVE, WORDS, LANGUAGE, SCREEN, DISC, FOLDER, LEAVE };
 
 const ChalkColour kWhite = {226, 222, 210}, kGrey = {160, 158, 150}, kYellow = {240, 204, 104}, kRed = {214, 84, 74};
 
@@ -228,11 +231,6 @@ class Launcher {
 public:
     explicit Launcher(const std::string &given) : m_kept(read_kept())
     {
-        int n = 0;
-        if (SDL_Locale **all = SDL_GetPreferredLocales(&n)) {
-            m_spanish_here = n > 0 && !strncmp(all[0]->language, "es", 2);
-            SDL_free(all);
-        }
         pick_words();
         if (!m_kept.disc.empty() && check(m_kept.disc) != RIGHT) {
             m_say = say("The disc is not where it was. Choose it again.", "El disco ya no está donde estaba. Elígelo de nuevo.");
@@ -298,7 +296,6 @@ private:
     std::string m_dropped;
     std::vector<Row> m_rows;
     int m_at = 0;
-    bool m_spanish_here = false;        // the computer is in Spanish
     bool m_done = false, m_for_euro = false, m_ready = false;
     long m_frame = 0;
     Uint64 m_since = SDL_GetTicks();
@@ -309,16 +306,16 @@ private:
     std::string m_drawn;        // what the picture shows
     std::vector<SDL_FRect> m_places;    // of the rows, in the window
 
-    void pick_words() { g_spanish = m_kept.text == "es" || (m_kept.text == "en" && m_spanish_here); }
+    void pick_words() { g_spanish = m_kept.words == "es"; }
 
     void make_rows()
     {
         const Row was = m_rows.empty() ? PLAY : m_rows[m_at];
         const bool had = m_rows.size() > 3;
         if (m_kept.disc.empty())
-            m_rows = {DISC, LEAVE};
+            m_rows = {DISC, WORDS, LEAVE};
         else
-            m_rows = {PLAY, IMPROVE, LANGUAGE, SCREEN, DISC, FOLDER, LEAVE};
+            m_rows = {PLAY, IMPROVE, WORDS, LANGUAGE, SCREEN, DISC, FOLDER, LEAVE};
         m_at = 0;
         if (had)
             for (size_t i = 0; i < m_rows.size(); i++)
@@ -333,7 +330,7 @@ private:
         std::string err;
         (is_folder(m_kept.disc) ? g_opt.disc : g_opt.iso) = m_kept.disc;
         m_ready = vfs_init(err);        // the options screen's look
-        language_words(m_kept.text);
+        language_words(m_kept.words);
     }
 
     void take(const std::string &path)
@@ -406,14 +403,19 @@ private:
         if (key == OPT_UP || key == OPT_DOWN) {
             m_at = (m_at + (key == OPT_UP ? n - 1 : 1)) % n;
         } else if (key == OPT_LEFT || key == OPT_RIGHT || key == OPT_CONFIRM) {
-            if (row == LANGUAGE) {
+            if (row == WORDS) {
+                m_kept.words = m_kept.words == "es" ? "en" : "es";
+                pick_words();
+                language_words(m_kept.words);
+                m_bad = false;
+                m_say.clear();          // it was in the other language
+                write_kept(m_kept);
+            } else if (row == LANGUAGE) {
                 int at = 0;
                 for (int i = 0; i < TEXTS; i++)
                     if (m_kept.text == kTexts[i].code)
                         at = i;
                 m_kept.text = kTexts[(at + by + TEXTS) % TEXTS].code;
-                pick_words();
-                language_words(m_kept.text);
                 m_bad = false;
                 m_say = needs_euro() ? say("This language needs the European disc as well.", "Este idioma necesita además el disco europeo.") : "";
                 write_kept(m_kept);
@@ -502,12 +504,13 @@ private:
         switch (row) {
         case PLAY: return say("Play", "Jugar");
         case IMPROVE: return say("Improvements", "Mejoras");
+        case WORDS: return std::string("Language / Idioma  < ") + (g_spanish ? "Español" : "English") + " >";
         case LANGUAGE: {
             std::string name = "?";
             for (const auto &t : kTexts)
                 if (m_kept.text == t.code)
                     name = t.name;
-            return std::string(say("Language", "Idioma")) + "  < " + name + " >";
+            return std::string(say("Game texts", "Textos del juego")) + "  < " + name + " >";
         }
         case SCREEN:
             return std::string(say("Screen", "Pantalla")) + "  < " + (m_kept.full ? say("Full", "Completa") : say("Window", "Ventana")) + " >";
@@ -615,7 +618,7 @@ private:
                 p.stroke({{X(277), (y + 22) * s}, {X(278 + width / 2), (y + 20) * s}, {X(280 + width), (y + 22.5f) * s}}, 1.6f * s, kYellow, 0.8f, shake);
             }
             m_places_drawn.push_back({X(250), (y - 6) * s, 340 * s, 30 * s});
-            y += 31;
+            y += m_rows.size() > 7 ? 29 : 31;
         }
         y = 372;
         if (m_opening) {
@@ -682,6 +685,7 @@ bool launcher_play(std::string &err)
     }
     (is_folder(k.disc) ? g_opt.disc : g_opt.iso) = k.disc;
     g_opt.text = k.text;
+    g_opt.words = k.words;
     g_opt.euro_iso = k.euro;
     g_opt.fullscreen = k.full;
     g_opt.card = "ror-card";

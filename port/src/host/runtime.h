@@ -29,6 +29,7 @@ struct Options {
     std::string iso;            // --iso: the disc image
     std::string text;           // --text: the texts' language, or a file with them
     std::string euro_iso;       // --euro-iso: the European disc, for them
+    std::string words = "en";   // the port's own words: en or es (the first screen)
     std::string disc;           // --disc: an extracted copy of the disc
     std::string log_path;       // --log: also write the log here
     long frames = -1;           // --frames: exit after this many vsyncs

@@ -681,8 +681,13 @@ void language_words(const std::string &code)
 bool language_init(std::string &err)
 {
     const std::string &what = g_opt.text;
-    if (what.empty() || what == "en")
+    if (what.empty() || what == "en") {
+        if (g_opt.words == "es") {      // the game in English, the port's own words not
+            language_words("es");
+            g_language = "en";
+        }
         return true;
+    }
     const Language *to = nullptr;
     for (const Language &l : kLanguages)
         if (what == l.code)

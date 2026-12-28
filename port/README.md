@@ -61,8 +61,9 @@ Open the program with a double click. The first time it asks for your own disc,
 the American one (SLUS-21448), as an `.iso` file: choose it, or drop it on the
 window. It checks it (another edition, a changed, compressed or cut file is
 refused, and it says why), remembers where it is and starts the game. The same
-screen has the improvements, the language (the others need the European disc
-too), full screen and the folder of the saved games. The arrows and Enter, the
+screen has the improvements, the language of the program's own words (English
+at first, or Spanish), that of the game's texts (the others need the European
+disc too), full screen and the folder of the saved games. The arrows and Enter, the
 mouse or a pad work. For a disc in the drive choose its `SYSTEM.CNF`.
 
 What it keeps (`launcher.txt`, the settings, the memory card, the log
