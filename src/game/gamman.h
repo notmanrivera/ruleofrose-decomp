@@ -528,7 +528,7 @@ extern "C" void gamShowMessage(GamMan *self, const char *theText, int theArg, in
 // the two object ids it keeps at +0x138 / +0x13C (m_emyOid1 / m_emyOid2).
 extern "C" unsigned int emyManAddNew(EmyManager *self, int theType, unsigned short theUid, ACHRstat *theChr, unsigned int theParam, int theA, const float *thePos, unsigned int theB, int theC);
 extern "C" void emyManSetGroup(EmyManager *self, int theIdx, int theA, int theB, int theC, int theD, const float *thePos, float theE);
-extern "C" void emyManGetChosen(EmyManager *self, int *theOid1, int *theOid2);
+extern "C" void emyManGetGrabbers(EmyManager *self, int *theOid1, int *theOid2);
 
 // Does nothing; the main loop (unk/002043DC.cpp) calls it on D_007812C0.
 extern "C" void func_001C53D8(GamMan *self);

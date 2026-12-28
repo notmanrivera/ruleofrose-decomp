@@ -1957,7 +1957,7 @@ extern "C" void gamShowHeld(GamMan *self, unsigned int theOID)
 
 extern "C" void gamFindGrabbers(GamMan *arg0)
 {
-    emyManGetChosen(&D_007B2140, &arg0->m_emyOid1, &arg0->m_emyOid2);
+    emyManGetGrabbers(&D_007B2140, &arg0->m_emyOid1, &arg0->m_emyOid2);
 }
 
 extern "C" void gamControlOff(GamMan *self, unsigned int flags)

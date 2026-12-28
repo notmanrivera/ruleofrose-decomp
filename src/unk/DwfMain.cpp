@@ -116,10 +116,10 @@ extern "C" int dwfAtkSwing(DwfOutAtkNear *);
 extern "C" int dwfAtkWithBody(DwfOutAtkNear *);
 extern "C" int dwfAtkBodyStart(DwfOutAtkNear *);
 extern "C" int dwfAtkGrab(DwfOutAtkNear *);
-extern "C" int emyManHasChosen(EmyManager *, int);
+extern "C" int emyManHasGrabber(EmyManager *, int);
 extern "C" int emyManIsItemTaken(EmyManager *, int);
-extern "C" void emyManSetChosen(EmyManager *, int, int);
-extern "C" void emyManClearChosen(EmyManager *, int);
+extern "C" void emyManSetGrabber(EmyManager *, int, int);
+extern "C" void emyManClearGrabber(EmyManager *, int);
 extern "C" float emyOutGetTargetAngle(EmyOut *);
 extern "C" void objSetRot(ObjStat *, float *);
 extern const int D_002F1020[];
@@ -1814,7 +1814,7 @@ void DwfOutAtkNear::enter()
         return;
     }
 
-    if (!(emyManHasChosen(&D_007B2140, 0) != 0 && emyManHasChosen(&D_007B2140, 0) != 0) &&
+    if (!(emyManHasGrabber(&D_007B2140, 0) != 0 && emyManHasGrabber(&D_007B2140, 0) != 0) &&
         self->m_targetKind == 0 &&
         ((utlRandRange(0, 99) < 50 && (((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 0x800000)) ||
          DwfHasFlags2Bit0((ACHRstat *)self->m_objStat))) {
@@ -2233,12 +2233,12 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
                     } else {
                         break;
                     }
-                    if (emyManHasChosen(&D_007B2140, self->m_grabSide)) break;
+                    if (emyManHasGrabber(&D_007B2140, self->m_grabSide)) break;
                     self->m_owner->setThinkEnable(0);
                     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
                     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
                     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-                    emyManSetChosen(&D_007B2140, self->m_grabSide, self->m_id);
+                    emyManSetGrabber(&D_007B2140, self->m_grabSide, self->m_id);
                     self->m_owner->m_unk150 = 1;
                     float pos[4];
                     float rot[4];
@@ -2275,7 +2275,7 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
                 self->m_unk5C = 0;
                 scenePcMessage(D_006E9840.getScene(), 1, 0);
                 D_006E9840.attachActor(no, -1, 0);
-                emyManClearChosen(&D_007B2140, self->m_grabSide);
+                emyManClearGrabber(&D_007B2140, self->m_grabSide);
                 self->m_owner->m_unk150 = 0;
                 emyOutPutAtTarget(self, &self->m_grabNode, &self->m_grabSide);
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x4000000);

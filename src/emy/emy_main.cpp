@@ -629,7 +629,7 @@ extern "C" EmyMain *emyManFind(EmyManager *self, int id)
     return 0;
 }
 
-extern "C" int emyManHasChosen(EmyManager *self, int idx)
+extern "C" int emyManHasGrabber(EmyManager *self, int idx)
 {
     if (idx == 0) {
         return self->m_flag134 != 0;
@@ -637,7 +637,7 @@ extern "C" int emyManHasChosen(EmyManager *self, int idx)
     return self->m_flag135 != 0;
 }
 
-extern "C" void emyManSetChosen(EmyManager *self, int idx, int val)
+extern "C" void emyManSetGrabber(EmyManager *self, int idx, int val)
 {
     if (idx == 0) {
         self->m_emyOid1 = val;
@@ -648,7 +648,7 @@ extern "C" void emyManSetChosen(EmyManager *self, int idx, int val)
     self->m_flag135 = 1;
 }
 
-extern "C" void emyManClearChosen(EmyManager *self, int idx)
+extern "C" void emyManClearGrabber(EmyManager *self, int idx)
 {
     if (idx == 0) {
         self->m_flag134 = 0;
@@ -817,7 +817,7 @@ extern "C" void emyManClearFlag400(EmyManager *self, int id)
     }
 }
 
-extern "C" int emyManHasAnyChosen(EmyManager *self)
+extern "C" int emyManHasAnyGrabber(EmyManager *self)
 {
     return (self->m_flag134 | self->m_flag135) != 0;
 }
@@ -831,7 +831,7 @@ extern "C" int func_00163A8C(EmyManager *self, int id)
     return p->m_unk150 != 0;
 }
 
-extern "C" void emyManGetChosen(EmyManager *self, int *arg1, int *arg2)
+extern "C" void emyManGetGrabbers(EmyManager *self, int *arg1, int *arg2)
 {
     *arg1 = self->m_emyOid1;
     *arg2 = self->m_emyOid2;

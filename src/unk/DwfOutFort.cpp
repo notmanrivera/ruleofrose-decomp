@@ -51,9 +51,9 @@ extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
 }
 
 extern "C" int utlRandRange(int, int);
-extern "C" int emyManHasChosen(EmyManager *self, int idx);
-extern "C" void emyManSetChosen(EmyManager *self, int idx, int val);
-extern "C" void emyManClearChosen(EmyManager *self, int idx);
+extern "C" int emyManHasGrabber(EmyManager *self, int idx);
+extern "C" void emyManSetGrabber(EmyManager *self, int idx, int val);
+extern "C" void emyManClearGrabber(EmyManager *self, int idx);
 extern "C" void objSetRot(ObjStat *, float *);
 extern "C" int func_00161AAC(DwfOutFort *self);
 
@@ -115,14 +115,14 @@ int DwfOutFort::exec()
                     self->m_unk40 = 1;
                     self->m_unk44 = D_006E9840.getScene()->m_actor[target].getNodeIndexByName("p_sp_b");
                 }
-                if (emyManHasChosen(&D_007B2140, self->m_unk40) != 0) {
+                if (emyManHasGrabber(&D_007B2140, self->m_unk40) != 0) {
                     break;
                 }
                 self->m_owner->setThinkEnable(0);
                 gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-                emyManSetChosen(&D_007B2140, self->m_unk40, self->m_id);
+                emyManSetGrabber(&D_007B2140, self->m_unk40, self->m_id);
                 self->m_owner->m_unk150 = 1;
                 float pos[4];
                 float rot[4];
@@ -154,7 +154,7 @@ int DwfOutFort::exec()
             self->m_unk48 = 0;
             scenePcMessage(D_006E9840.getScene(), 1, 0);
             D_006E9840.attachActor(actor, -1, 0);
-            emyManClearChosen(&D_007B2140, self->m_unk40);
+            emyManClearGrabber(&D_007B2140, self->m_unk40);
             self->m_owner->m_unk150 = 0;
             emyOutPutAtTarget(self, &self->m_unk44, &self->m_unk40);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x4000000);
