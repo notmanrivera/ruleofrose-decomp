@@ -160,7 +160,7 @@ typedef struct I3rItem {
         const struct I3dDmaBufferDesc *m_dmaBuffer;
     };
     int m_unk4;                     /* +0x04 */
-    I3rItemData *m_data;            /* +0x08 */
+    union { I3rItemData *m_data; }; /* +0x08 */
 } I3rItem;
 
 typedef struct I3rItemFixupData {

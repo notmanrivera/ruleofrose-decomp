@@ -48,8 +48,8 @@ struct I3dDraw {
     unsigned int m_unkE8;
     void *m_unkEC;
     int m_unkF0;
-    unsigned int m_unkF4;
-    unsigned char *m_unkF8;
+    union { unsigned int m_unkF4; };
+    union { unsigned char *m_unkF8; };
     struct tag_I3dTexInfo_s *m_unkFC;
     unsigned int m_unk100;
     int m_unk104;

@@ -1748,34 +1748,25 @@ int func_0021A858(I3rRoot *theRoot, int theIndex, float theAmount)
     return 0;
 }
 
-// NON_MATCHING: 7/21 differ, 7 edits
-#ifdef NON_MATCHING
+// Adds an amount to every value that the model's animation drives.
 int func_0021A888(I3rRoot *theRoot, float theAmount)
 {
-    register I3rItem *item PS2_REG("$4") = &theRoot->m_item;
-    register I3rItemData *list PS2_REG("$14") = item->m_data;
-    unsigned int field = list->m_unk4;
-    unsigned int count = I3D_U24(field);
-    register unsigned int index PS2_REG("$13") = 0;
+    const I3rItem *item = &theRoot->m_item;
+    unsigned int count = I3D_U24(item->m_data->m_unk4);
+    unsigned int index = 0;
 
-    if (count != 0) {
-        do {
-            register I3rAnimationEntry *entry PS2_REG("$15") = (I3rAnimationEntry *)list->m_entries + index;
-            register float *value PS2_REG("$15") = entry->m_unk0;
+    while (index < count) {
+        const I3rAnimationEntry *entry = (const I3rAnimationEntry *)item->m_data->m_entries + index;
+        float *value;
 
-            ++index;
-
-            if (value != 0) {
-                *value += theAmount;
-            }
-            list = item->m_data;
-        } while (__builtin_expect(index < count, 1));
+        ++index;
+        value = entry->m_unk0;
+        if (value != 0) {
+            *value += theAmount;
+        }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A888);
-#endif
 
 int func_0021A8E0(I3rRoot *theRoot)
 {
@@ -7031,44 +7022,32 @@ static __inline__ void appendCommand(volatile I3dPacketState *theState, I3dPacke
     ++theState->m_unk24;
 }
 
-// NON_MATCHING: 4/20 differ, 4 edits
-#ifdef NON_MATCHING
+// Opens a packet: takes an entry from the end of the frame's buffer, appends
+// it to the list under its sort key and returns where its data starts, the
+// next address aligned to a cache line pair.
 unsigned long long *func_002239D0(I3dPacketState *theState, unsigned int theSortKey)
 {
-    register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
-    register unsigned char *end PS2_REG("$14") = draw->m_unkF8;
-    unsigned char *newEnd;
-    I3dPacketEntry *entry;
-    I3dPacketCommand *command;
-    register I3dPacketCommand *tail PS2_REG("$13");
-    register unsigned int address PS2_REG("$2");
-    unsigned int mask;
-    register unsigned int aligned PS2_REG("$2");
+    I3dDraw *draw = theState->m_unk10;
+    I3dPacketEntry *entry = (I3dPacketEntry *)draw->m_unkF8;
+    I3dPacketCommand *tail;
     unsigned int start;
 
-    end -= sizeof(*entry);
-    newEnd = end;
-    entry = (I3dPacketEntry *)end;
-    command = (I3dPacketCommand *)entry;
-    __builtin_memcpy(&draw->m_unkF8, &newEnd, sizeof(newEnd));
-    __builtin_memcpy(&theState->m_unk20, &entry, sizeof(entry));
+    --entry;
+    draw->m_unkF8 = (unsigned char *)entry;
+    theState->m_unk20 = entry;
     tail = theState->m_tail;
-    address = draw->m_unkF4;
-    mask = ~0x7FU;
-    address += 0x7F;
+    start = draw->m_unkF4;
     entry->m_sortKey = theSortKey;
-    __builtin_memcpy(&tail->m_next, &command, sizeof(command));
-    __builtin_memcpy(&theState->m_tail, &command, sizeof(command));
-    aligned = address & mask;
-    aligned <<= 4;
-    start = aligned >> 4;
-    __builtin_memcpy(&entry->m_unk08, &start, sizeof(start));
+    tail->m_next = (I3dPacketCommand *)entry;
+    *(I3dPacketEntry **)&theState->m_tail = entry;
+    start += 0x7F;
+    start &= ~0x7FU;
+    start <<= 4;
+    start >>= 4;
+    entry->m_unk08 = start;
     ++theState->m_unk24;
     return (unsigned long long *)(__SIZE_TYPE__)start;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002239D0);
-#endif
 
 int func_00223A20(I3dPacketState *theState, unsigned char *thePacketEnd)
 {
@@ -7260,7 +7239,7 @@ unsigned int func_00223C10(I3dPacketState *theState, unsigned int theSortKey, un
     lastEntry = (I3dPacketEntry *)entry;
     __builtin_memcpy(&draw->m_unkF8, &newEnd, sizeof(newEnd));
     __builtin_memcpy(&theState->m_unk20, &lastEntry, sizeof(lastEntry));
-    address = draw->m_unkF4 + 0x7F;
+    address = *(unsigned int *)&draw->m_unkF4 + 0x7F;
     __builtin_memcpy(&entry->m_unk10, &theSlot, sizeof(theSlot));
     address &= mask;
     command = &entry->m_command;
