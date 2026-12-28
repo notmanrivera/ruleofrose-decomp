@@ -672,24 +672,17 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302280);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003022A0);
 
-// NON_MATCHING: 2/102 differ, 4 edits
-#ifdef NON_MATCHING
 extern const unsigned char D_00302220[4][8];
 extern const unsigned char D_00302240[8][4];
 extern const unsigned char D_00302260[8][4];
 extern const unsigned char D_00302280[4][8];
 extern const unsigned char D_003022A0[8][4];
+// The block of video memory after the last one a texture uses. The GS keeps the
+// blocks of a page in an order of its own for each pixel format: a texture
+// smaller than a page looks its last block up, a bigger one takes whole pages.
 unsigned int func_00218E10(unsigned int theBase, int theWidth, int theHeight, unsigned int theFormat)
 {
     unsigned int blocks = 0;
-    __SIZE_TYPE__ table;
-    register __SIZE_TYPE__ row PS2_REG("$14");
-    register int column PS2_REG("$13");
-    register int width PS2_REG("$15");
-    register int height PS2_REG("$14");
-    register int fits PS2_REG("$15");
-    register const unsigned char *rowAddress PS2_REG("$14");
-    register unsigned int blockIndex PS2_REG("$15");
 
     switch (theFormat) {
     case 0:
@@ -697,127 +690,54 @@ unsigned int func_00218E10(unsigned int theBase, int theWidth, int theHeight, un
     case 27:
     case 36:
     case 44:
-        fits = theWidth <= 64;
-        if (!fits) {
-            width = theWidth + 63;
-            goto pages64x32;
+        if (theWidth <= 64 && theHeight <= 32) {
+            blocks = D_00302220[(theHeight - 1) >> 3][(theWidth - 1) >> 3] + 1;
+        } else {
+            blocks = ((theWidth + 63) >> 6) * ((theHeight + 31) >> 5) * 32;
         }
-        fits = theHeight <= 32;
-        if (!fits) {
-            width = theWidth + 63;
-            goto pages64x32;
-        }
-        row = (theHeight - 1) >> 3;
-        table = (__SIZE_TYPE__)D_00302220;
-        column = theWidth - 1;
-        row *= sizeof(D_00302220[0]);
-        rowAddress = (const unsigned char *)(row + table);
-        column >>= 3;
-    lookup:
-        blockIndex = rowAddress[column];
-        blocks = blockIndex + 1;
-    done:
-        return theBase + blocks;
-
-    pages64x32:
-        height = (theHeight + 31) >> 5;
-        width >>= 6;
-    countPages:
-        width *= height;
-        blocks = (unsigned int)width << 5;
-        goto done;
+        break;
     case 2:
-        fits = theWidth <= 64;
-        if (!fits) {
-            width = theWidth + 63;
-            goto pages64x64;
+        if (theWidth <= 64 && theHeight <= 64) {
+            blocks = D_00302240[(theHeight - 1) >> 3][(theWidth - 1) >> 4] + 1;
+        } else {
+            blocks = ((theWidth + 63) >> 6) * ((theHeight + 63) >> 6) * 32;
         }
-        fits = theHeight <= 64;
-        if (!fits) {
-            width = theWidth + 63;
-            goto pages64x64;
-        }
-        row = (theHeight - 1) >> 3;
-        column = theWidth - 1;
-        row *= sizeof(D_00302240[0]);
-        table = (__SIZE_TYPE__)D_00302240;
-    lookup16:
-        rowAddress = (const unsigned char *)(row + table);
-        column >>= 4;
-        goto lookup;
-
-    pages64x64:
-        height = theHeight + 63;
-        width >>= 6;
-    countPagesHigh64:
-        height >>= 6;
-        goto countPages;
+        break;
     case 10:
-        fits = theWidth <= 64;
-        if (!fits) {
-            width = theWidth + 63;
-            goto pages64x64;
+        if (theWidth <= 64 && theHeight <= 64) {
+            blocks = D_00302260[(theHeight - 1) >> 3][(theWidth - 1) >> 4] + 1;
+        } else {
+            blocks = ((theWidth + 63) >> 6) * ((theHeight + 63) >> 6) * 32;
         }
-        fits = theHeight <= 64;
-        if (!fits) {
-            width = theWidth + 63;
-            goto pages64x64;
-        }
-        row = (theHeight - 1) >> 3;
-        column = theWidth - 1;
-        row *= sizeof(D_00302260[0]);
-        table = (__SIZE_TYPE__)D_00302260;
-        goto lookup16;
+        break;
     case 19:
-        fits = theWidth <= 128;
-        if (fits) {
-            fits = theHeight <= 64;
-            if (fits) {
-                row = (theHeight - 1) >> 4;
-                column = theWidth - 1;
-                row *= sizeof(D_00302280[0]);
-                table = (__SIZE_TYPE__)D_00302280;
-                goto lookup16;
-            }
+        if (theWidth <= 128 && theHeight <= 64) {
+            blocks = D_00302280[(theHeight - 1) >> 4][(theWidth - 1) >> 4] + 1;
+        } else {
+            blocks = ((theWidth + 127) >> 7) * ((theHeight + 63) >> 6) * 32;
         }
-        width = theWidth + 127;
-        height = theHeight + 63;
-        width >>= 7;
-        goto countPagesHigh64;
+        break;
     case 20:
-        fits = theWidth <= 128;
-        if (fits) {
-            fits = theHeight <= 128;
-            if (fits) {
-                row = (theHeight - 1) >> 4;
-                column = theWidth - 1;
-                row *= sizeof(D_003022A0[0]);
-                table = (__SIZE_TYPE__)D_003022A0;
-                rowAddress = (const unsigned char *)(row + table);
-                column >>= 5;
-                goto lookup;
-            }
+        if (theWidth <= 128 && theHeight <= 128) {
+            blocks = D_003022A0[(theHeight - 1) >> 4][(theWidth - 1) >> 5] + 1;
+        } else {
+            blocks = ((theWidth + 127) >> 7) * ((theHeight + 127) >> 7) * 32;
         }
-        width = theWidth + 127;
-        height = (theHeight + 127) >> 7;
-        width >>= 7;
-        goto countPages;
-    default:
-        goto done;
+        break;
     }
+    return theBase + blocks;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00218E10);
-#endif
 
-// NON_MATCHING: 7/72 differ, 7 edits
-#ifdef NON_MATCHING
-static inline __attribute__((always_inline)) void i3dWriteImageTransfer(unsigned long long **thePacket, unsigned long long theBitbltbuf,
-                                         unsigned long long theTrxpos, unsigned long long theTrxreg,
-                                         const void *thePixels, int theCount)
+// Sends pixels to video memory: the three registers that say where they go, the
+// one that starts the transfer, and then the pixels themselves, by reference and
+// in pieces of at most 0x7FFF quadwords.
+static inline __attribute__((always_inline)) void i3dWriteImageTransfer(
+    unsigned long long **thePacket, unsigned long long theBitbltbuf,
+    unsigned long long theTrxpos, unsigned long long theTrxreg, const void *thePixels, int theCount)
 {
     unsigned long long *packet = *thePacket;
-    __SIZE_TYPE__ pixels = (__SIZE_TYPE__)thePixels;
+    const char *pixels = (const char *)thePixels;
+
     packet[0] = 0x10000005ULL;
     packet[1] = 0x5000000500000000ULL;
     packet += 2;
@@ -827,37 +747,37 @@ static inline __attribute__((always_inline)) void i3dWriteImageTransfer(unsigned
     packet[0] = theBitbltbuf;
     packet[1] = 0x50;
     packet += 2;
-    packet[1] = 0x51;
     packet[0] = theTrxpos;
+    packet[1] = 0x51;
     packet += 2;
-    packet[1] = 0x52;
     packet[0] = theTrxreg;
+    packet[1] = 0x52;
     packet += 2;
-    packet[1] = 0x53;
     packet[0] = 0;
+    packet[1] = 0x53;
     packet += 2;
-
     do {
         int count = theCount > 0x7FFF ? 0x7FFF : theCount;
+        register int bytes PS2_REG("$13");
         unsigned long long address;
-        unsigned long long imageTag;
-        unsigned long long directTag;
-        unsigned int bytes;
+        unsigned long long tag;
+
         packet[0] = 0x10000001ULL;
         packet[1] = 0x5000000100000000ULL;
         packet += 2;
-        address = (unsigned long long)(__PTRDIFF_TYPE__)pixels << 32;
-        imageTag = (unsigned long long)(count | 0x8000);
-        imageTag |= 1ULL << 59;
+        address = (unsigned long long)(int)(__SIZE_TYPE__)pixels << 32;
+        tag = count | 0x8000;
+        tag |= 1ULL << 59;
+        packet[0] = tag;
         packet[1] = 0;
-        packet[0] = imageTag;
         packet += 2;
-        address = (unsigned long long)count | address;
+        address |= (unsigned long long)count;
         address |= 0x30000000ULL;
-        bytes = (unsigned int)count * 16;
-        directTag = (unsigned long long)(count | 0x50000000) << 32;
+        bytes = count * 16;
         packet[0] = address;
-        packet[1] = directTag;
+        tag = count | 0x50000000;
+        tag <<= 32;
+        packet[1] = tag;
         pixels += bytes;
         theCount -= count;
         packet += 2;
@@ -875,9 +795,6 @@ unsigned long long *func_00218FA8(unsigned long long *thePacket, unsigned long l
     i3dWriteImageTransfer(&thePacket, theBitbltbuf, theTrxpos, theTrxreg, thePixels, theCount);
     return thePacket;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00218FA8);
-#endif
 
 // Adds the packets that send an image of thePixels to video memory, at most
 // 256 blocks per packet: BITBLTBUF, TRXPOS, TRXREG, TRXDIR, then the pixels.
