@@ -36,7 +36,7 @@ static void here()
 {
     s_chapter = D_007812C0.m_chapter;
     s_map = D_007812C0.m_mapNo;
-    s_step = work()->m_unk9C;
+    s_step = work()->m_storyStep;
 }
 
 static bool save(int which)
@@ -67,7 +67,7 @@ static bool load(int which)
     s_calm = 0;
     s_chapter = work()->m_chapter;
     s_map = work()->m_unkC4;
-    s_step = work()->m_unk9C;
+    s_step = work()->m_storyStep;
     s_ours = true;
     gamRequestJump(&D_007812C0, 1, -1, -1, work()->m_chapter, (int)0xCCCCCCCC);
     return true;
@@ -95,7 +95,7 @@ void ror_enhance_saves()
     if (g_enhance.quicksave != 0.0f && asked == ROR_ASK_SAVE)
         ror_notice(!calm ? "Not now" : save(ROR_SAVE_QUICK) ? "Saved" : "It could not be saved");
     if (g_enhance.autosave != 0.0f && s_calm >= SETTLED
-        && (s_chapter != D_007812C0.m_chapter || s_map != D_007812C0.m_mapNo || s_step != work()->m_unk9C)) {
+        && (s_chapter != D_007812C0.m_chapter || s_map != D_007812C0.m_mapNo || s_step != work()->m_storyStep)) {
         here();
         ror_notice(save(ROR_SAVE_AUTO) ? "Saved by itself" : "It could not be saved");
     }

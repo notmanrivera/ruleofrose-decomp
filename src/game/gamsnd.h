@@ -15,24 +15,24 @@
 struct ALIGNED(8) SND_PARAM {
     char name[0x1C];
     int id;                            // +0x1C
-    unsigned short m_unk20, m_unk22, m_unk24, m_vol; // +0x20..+0x27; m_vol: volume (default 0x80)
+    unsigned short m_bank, m_prog, m_tone, m_vol; // +0x20..+0x27; m_vol: volume (default 0x80)
     unsigned short m_pan;              // +0x28: pan, 0..0x100 (default 0x80)
-    unsigned short m_unk2A, m_unk2C, m_unk2E, m_unk30;
-    unsigned short m_unk32, m_unk34, m_unk36;
+    unsigned short m_nearDist, m_farDist, m_nearVol, m_farVol;
+    unsigned short m_unk32, m_unk34, m_isAmbient;
 };
 // File buffers have word alignment. Whole-table assignment emits the game's
 // runtime eight-byte alignment check; individual SND_PARAM copies are aligned.
 struct GamSndSETable { SND_PARAM m_entries[0x400]; } __attribute__((packed, aligned(4)));
 struct GamSndStreamTable { SND_PARAM m_entries[0x384]; } __attribute__((packed, aligned(4)));
 struct ALIGNED(8) GamSndMessage {
-    union { int m_unk00; unsigned int m_u00; float m_f00; };
-    int m_unk04;
-    union { int m_unk08; float m_f08; };
-    int m_unk0C;
-    int m_unk10, m_unk14;
-    float m_unk18;
-    int m_unk1C, m_unk20, m_unk24, m_unk28, m_unk2C;
-    int m_unk30, m_unk34, m_unk38, m_unk3C;
+    union { int m_id; unsigned int m_u00; float m_f00; };
+    int m_volL;
+    union { int m_volR; float m_f08; };
+    int m_hnd;
+    int m_reverb, m_frames;
+    float m_pitch;
+    int m_name, m_startL, m_startR, m_fadeMode, m_streamType;
+    int m_slotId, m_unk34, m_unk38, m_unk3C;
 };
 struct GamSndChannel {
     unsigned int flags;                 // +0x00
@@ -88,11 +88,11 @@ struct ALIGNED(16) GamSnd3D {
     unsigned char m_unk44[0x0C];
 };
 struct GamSndBgm {
-    int m_unk00, m_unk04, m_unk08, m_unk0C, m_unk10;
-    int m_unk14, m_unk18, m_unk1C, m_unk20;
+    int m_bgmSeId, m_bgmSeLeft, m_bgmSeRight, m_bgmStrId, m_bgmStrLeft;
+    int m_bgmStrRight, m_placedStrId, m_placedStrLeft, m_placedStrRight;
 };
-struct GamSndStream { int m_unk00, m_unk04, m_unk08; };
-struct GamSndAmbient { int m_unk00, m_unk04, m_unk08, m_unk0C; };
+struct GamSndStream { int m_seId, m_left, m_right; };
+struct GamSndAmbient { int m_seId, m_left, m_right, m_unk0C; };
 struct GamSndMan {
     int m_mode;                        // +0x0000
     GamPool<GamSnd3D, 32> m_queue;      // +0x0040
@@ -109,12 +109,12 @@ struct GamSndMan {
     int m_unk1680, m_currentBgm;       // +0x1680, +0x1684
     GamSndAmbient m_ambient[8];        // +0x1688
     int m_ambientNum, m_mstFade;       // +0x1708 ambient count, +0x170C master volume fade task
-    int m_seFadeTask, m_unk1714, m_adpcmFadeTask; // +0x1710 SE and +0x1718 ADPCM volume fade tasks
+    int m_seFadeTask, m_altSeFadeTask, m_adpcmFadeTask; // +0x1710 SE and +0x1718 ADPCM volume fade tasks
     int m_reverbType, m_reverbLeft, m_reverbRight; // +0x171C reverb type, +0x1720/+0x1724 reverb depth L/R
     int m_bankIds[65];                  // +0x1728
     char m_filename[0x40];              // +0x182C
-    float m_unk186C;
-    unsigned int m_unk1870;
+    float m_placedVolScale;
+    unsigned int m_stateFlg;
     void *m_vtable;                     // +0x1874 (original virtual base layout)
 } ALIGNED(64);
 
@@ -124,8 +124,8 @@ struct GamTaskNode {
     int state, id;
     int *m_unk10;
     unsigned int flags;
-    void *m_unk18;
-    int m_unk1C, m_unk20, m_unk24, m_unk28, m_unk2C, m_unk30;
+    void *m_execParam;
+    int m_unk1C, m_unk20, m_unk24, m_interval, m_endPrio, m_unk30;
     unsigned int prio;
     int m_unk38, m_unk3C;
 };
@@ -133,7 +133,7 @@ struct GamTaskBase {
     void *m_running;
     int m_now, m_prev, m_total, m_unk10, m_stopTotal;
     int m_stepCount;
-    int m_unk1C, m_unk20, m_unk24;
+    int m_unk1C, m_elapsedMs, m_stepTime;
     int m_pausedTotal;
     unsigned char m_unk2C[0x18];
     GamTaskBase() asm("taskClockCtor");
@@ -141,7 +141,7 @@ struct GamTaskBase {
 };
 struct GamTaskMan {
     GamTaskNode *head0, *head4;
-    int m_unk08;
+    int m_nextId;
     unsigned char m_unk0C[0x34];
     GamTaskBase m_base;                 // +0x40
     int arr[0x80];                      // +0x84

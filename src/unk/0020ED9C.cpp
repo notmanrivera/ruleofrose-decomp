@@ -1121,7 +1121,7 @@ extern "C" void scrRunNamed(ScrMan *arg0, unsigned int arg1, int arg2, int arg3,
 {
     ScrVmRegs backup;
     unsigned int index = arg1 >> 30;
-    int var_a3 = arg2 + D_007B4850[index].m_unk00 - arg0->m_slotBase[index];
+    int var_a3 = arg2 + D_007B4850[index].m_codeBase - arg0->m_slotBase[index];
     if (scrIsRunning(arg0, arg1, arg3) != 0) return;
     backup = D_007B4700;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
@@ -1199,7 +1199,7 @@ extern "C" void scrRunNamed(ScrMan *arg0, unsigned int arg1, int arg2, int arg3,
 extern "C" void scrRunNow(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     unsigned int index = arg1 >> 30;
-    int var_a3 = arg2 + D_007B4850[index].m_unk00 - arg0->m_slotBase[index];
+    int var_a3 = arg2 + D_007B4850[index].m_codeBase - arg0->m_slotBase[index];
     if (scrIsRunning(arg0, arg1, arg3) != 0) return;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
         var_a3 += 4;
@@ -1284,7 +1284,7 @@ extern "C" void scrStartSingle(ScrMan *arg0, unsigned int arg1, int arg2, int ar
 
     unsigned int index = arg1 >> 30;
     register unsigned int base PS2_REG("$7") = arg0->m_slotBase[index];
-    var_a3 = arg2 + D_007B4850[index].m_unk00 - base;
+    var_a3 = arg2 + D_007B4850[index].m_codeBase - base;
     if (scrIsRunning(arg0, arg1, arg3) != 0) return;
     temp_s0 = &arg0->m_queueList.m_free;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
@@ -1410,7 +1410,7 @@ extern "C" void scrStart(ScrMan *self, int arg1, int arg2, int arg3, int arg4, i
 {
     ScrCtx stack;
     unsigned int index = (unsigned)arg1 >> 30;
-    int var_a3 = arg2 + D_007B4850[index].m_unk00 - self->m_slotBase[index];
+    int var_a3 = arg2 + D_007B4850[index].m_codeBase - self->m_slotBase[index];
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000 &&
         (var_a3 += 4, (*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) &&
         (var_a3 += 4, (*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000)) {
@@ -1450,7 +1450,7 @@ extern "C" void scrStartRecord(ScrMan *arg0, ScrBindRec *arg1, int arg2, int arg
     ScrCtxChain *temp_s0, *temp_v1;
     ScrCtx *var_a0;
     unsigned int index = arg1->m_slotTag >> 30;
-    int var_a3 = arg1->m_entryOff + D_007B4850[index].m_unk00 - arg0->m_slotBase[index];
+    int var_a3 = arg1->m_entryOff + D_007B4850[index].m_codeBase - arg0->m_slotBase[index];
     int recordArg = arg1->m_id;
     temp_s0 = &arg0->m_queueList.m_free;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000 &&
@@ -1505,7 +1505,7 @@ extern "C" void scrStartTrigger(ScrMan *arg0, unsigned int arg1, int arg2, int a
     ScrCtxChain *temp_s0, *temp_v1;
     ScrCtx *var_a0;
     unsigned int index = arg1 >> 30;
-    int var_a3 = arg3 + D_007B4850[index].m_unk00 - arg0->m_slotBase[index];
+    int var_a3 = arg3 + D_007B4850[index].m_codeBase - arg0->m_slotBase[index];
     temp_s0 = &arg0->m_queueList.m_free;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000 &&
         (var_a3 += 4, (*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) &&
@@ -1862,18 +1862,18 @@ extern "C" void scrInitImage(ScrMan *self, void *arg1, int arg2)
     D_007B47D0 = (int)(long)(hdr + 1);
     D_007B4820 = hdr->m_unk20;
     D_007B4830 = hdr->m_unk24;
-    D_007B47E0 = (int)(long)raw + hdr->m_unk14 + hdr->m_unk18;
-    D_007B4800 = (int)(long)raw + hdr->m_unk14;
+    D_007B47E0 = (int)(long)raw + hdr->m_sectOff + hdr->m_sectSize;
+    D_007B4800 = (int)(long)raw + hdr->m_sectOff;
     D_007B47F0 = D_007B4800 - hdr->m_unk1C + 8;
     *(char **)(long)(D_007B47E0 - 0x20) = self->m_varBufA;
     *(char **)(long)(D_007B47E0 - 0x10) = self->m_varBufB;
     D_007B47D0 = (int)(long)(hdr + 1);
-    D_007B47E0 = hdr->m_unk10;
-    D_007B4800 = (int)(long)raw + hdr->m_unk14;
+    D_007B47E0 = hdr->m_vaddrBase;
+    D_007B4800 = (int)(long)raw + hdr->m_sectOff;
     D_007B47F0 = D_007B4800 + hdr->m_unk1C + 8;
     D_007B4820 = hdr->m_unk20;
     D_007B4830 = hdr->m_unk24;
-    char *tail = raw + hdr->m_unk0C + (hdr->m_unk18 + hdr->m_unk14);
+    char *tail = raw + hdr->m_tailSize + (hdr->m_sectSize + hdr->m_sectOff);
     D_007B4700.m_stackBuf = (ScrBlock780 *)(tail + 0x8000);
     D_007B4700.m_rest[0] = (int)(long)&tail[0x8000 + sizeof(ScrBlock780)];
     D_002D9C08[arg2] = *(ScrBlock80 *)&D_007B4700;
@@ -1881,15 +1881,15 @@ extern "C" void scrInitImage(ScrMan *self, void *arg1, int arg2)
     int result = (int)(long)D_007B4700.m_stackBuf - D_007B47E0 + 0x450000;
     D_007B4700.m_r[1] = result;
     D_007B4810 = result;
-    D_007B4850[arg2].m_unk00 = D_007B47D0;
-    D_007B4850[arg2].m_unk04 = D_007B47E0;
+    D_007B4850[arg2].m_codeBase = D_007B47D0;
+    D_007B4850[arg2].m_vaddrBase = D_007B47E0;
     D_007B4850[arg2].m_unk08 = D_007B4800;
     D_007B4850[arg2].m_unk0C = D_007B47F0;
     D_007B4850[arg2].m_unk10 = D_007B4820;
     D_007B4850[arg2].m_unk14 = D_007B4830;
-    D_007B4850[arg2].m_unk20 = (int)(long)D_007B4700.m_stackBuf;
+    D_007B4850[arg2].m_stackBuf = (int)(long)D_007B4700.m_stackBuf;
     D_007B4850[arg2].m_unk24 = D_007B4700.m_rest[0];
-    D_007B4850[arg2].m_unk18 = result;
+    D_007B4850[arg2].m_segBase = result;
 }
 
 extern "C" void func_002142C0(void)
@@ -1910,15 +1910,15 @@ extern "C" void func_002142C0(void)
 
 extern "C" void scrSelectImage(unsigned int arg0)
 {
-    D_007B47D0 = D_007B4850[arg0].m_unk00;
-    D_007B47E0 = D_007B4850[arg0].m_unk04;
+    D_007B47D0 = D_007B4850[arg0].m_codeBase;
+    D_007B47E0 = D_007B4850[arg0].m_vaddrBase;
     D_007B4800 = D_007B4850[arg0].m_unk08;
     D_007B47F0 = D_007B4850[arg0].m_unk0C;
     D_007B4820 = D_007B4850[arg0].m_unk10;
     D_007B4830 = D_007B4850[arg0].m_unk14;
-    D_007B4700.m_stackBuf = (ScrBlock780 *)D_007B4850[arg0].m_unk20;
+    D_007B4700.m_stackBuf = (ScrBlock780 *)D_007B4850[arg0].m_stackBuf;
     D_007B4700.m_rest[0] = D_007B4850[arg0].m_unk24;
-    D_007B4810 = D_007B4850[arg0].m_unk18;
+    D_007B4810 = D_007B4850[arg0].m_segBase;
     *(ScrBlock80 *)&D_007B4700 = D_002D9C08[arg0];
     D_007B4700.m_rest[2] = 0;
 }

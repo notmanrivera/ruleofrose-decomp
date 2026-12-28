@@ -287,7 +287,7 @@ extern "C" void dbgStep(EventTestTask *self)
     if (D_002DB2A4 > 0) {
         bool stopped = D_007A3208 < 0;
         if (!stopped) {
-            sprintf(buf, "%5d", D_007B205C->m_unk9C);
+            sprintf(buf, "%5d", D_007B205C->m_storyStep);
             sprintf(buf, "%s", D_007B4E48);
             for (int i = 0; i < 0x28; i++) {
                 if (D_007B5968[i] != 0) { float a = D_007B5968[i]; a /= 30.0f; if (a > 1.0f) a = 1.0f; dbgStub((int)(a * 128.0f)); }
@@ -426,7 +426,7 @@ extern "C" void dbgMenu(EventTestTask *self)
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             char buf[0x40];
-            D_007B205C->m_unk9C = self->m_unk0C[self->m_unk14].m_id;
+            D_007B205C->m_storyStep = self->m_unk0C[self->m_unk14].m_id;
             sprintf(buf, "[Set Step] %s", self->m_unk0C[self->m_unk14].m_name);
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {

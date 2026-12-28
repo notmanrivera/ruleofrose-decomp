@@ -4491,10 +4491,10 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
     }
     case 18: {
         GamSndMessage msg;
-        msg.m_unk04 = theArg2;
-        msg.m_unk08 = theArg3;
-        msg.m_unk14 = theArg4;
-        msg.m_unk00 = theArg;
+        msg.m_volL = theArg2;
+        msg.m_volR = theArg3;
+        msg.m_frames = theArg4;
+        msg.m_id = theArg;
         gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 0x13, &msg);
         break;
     }
@@ -4530,8 +4530,8 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         gamSndSeMessage(D_007812C0.getGamSnd(), theArg, 4, (GamSndMessage *)theArg2);
         break;
     case 30: {
-        req.m_unk00 = theArg;
-        req.m_unk14 = theArg2;
+        req.m_id = theArg;
+        req.m_frames = theArg2;
         TskSnd *task = new TskSnd(6, &req);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         break;
@@ -4617,10 +4617,10 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
     }
     case 61: {
         GamSndMessage msg;
-        msg.m_unk04 = theArg2;
-        msg.m_unk08 = theArg3;
-        msg.m_unk14 = theArg4;
-        msg.m_unk00 = theArg;
+        msg.m_volL = theArg2;
+        msg.m_volR = theArg3;
+        msg.m_frames = theArg4;
+        msg.m_id = theArg;
         gamSndStreamMessage(D_007812C0.getGamSnd(), theArg, 0x13, &msg);
         break;
     }
@@ -4675,10 +4675,10 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
             return 0;
         }
         GamSndMessage msg;
-        msg.m_unk04 = theArg2;
-        msg.m_unk08 = theArg3;
-        msg.m_unk14 = theArg4;
-        msg.m_unk00 = id;
+        msg.m_volL = theArg2;
+        msg.m_volR = theArg3;
+        msg.m_frames = theArg4;
+        msg.m_id = id;
         gamSndStreamMessage(snd, id, 0x13, &msg);
         break;
     }

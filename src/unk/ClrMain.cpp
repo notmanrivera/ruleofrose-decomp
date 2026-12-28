@@ -1208,7 +1208,7 @@ select_atk:
     switch (atk) {
     case 18: {
         param.m_kind = 0x2F;
-        param.m_unk28 = 25.0f;
+        param.m_hitRange = 25.0f;
         param.m_mtnNo = 0x12;
         param.m_unk1C = 0xF;
         param.m_unk20 = 1;
@@ -1224,7 +1224,7 @@ select_atk:
     }
     case 19: {
         param.m_kind = 0x30;
-        param.m_unk28 = 25.0f;
+        param.m_hitRange = 25.0f;
         param.m_mtnNo = 0x13;
         param.m_unk1C = 0xF;
         param.m_unk20 = 1;
@@ -1242,7 +1242,7 @@ select_atk:
         self->m_owner->setThinkEnable(1);
         gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
         param.m_kind = 0x2E;
-        param.m_unk28 = 80.0f;
+        param.m_hitRange = 80.0f;
         param.m_mtnNo = 0x14;
         param.m_unk1C = 0xA;
         param.m_unk24 = 5;

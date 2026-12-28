@@ -10,7 +10,7 @@ extern "C" void bwnRotatePickMotion(MagLifeBwnModeRotate *, MagLifeBwn *);
 
 extern "C" void init__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0, MagLifeBwn *arg1)
 {
-    arg0->m_unk0C = 0;
+    arg0->m_state = 0;
     arg1->setMotionEnded();
     bwnAimAtPath(arg1);
     bwnUpdateLimp(arg1);
@@ -20,7 +20,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnmode", D_002EBC70);
 
 extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0, MagLifeBwn *arg1)
 {
-    int mode = arg0->m_unk0C;
+    int mode = arg0->m_state;
     if (mode == 0) {
         int res = bwnTurnToAim(arg1);
         if (res > 0) {
@@ -29,7 +29,7 @@ extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0,
             if (arg1->m_hurtLevel >= 3) {
                 type = 1;
             } else if (type == 4) {
-                if (arg1->m_unkC9C > 500.0f) {
+                if (arg1->m_goalDist > 500.0f) {
                     type = 2;
                 } else {
                     type = 0;
@@ -40,39 +40,39 @@ extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0,
             }
             int table[4] = { 0x57, 0x4E, 0x60, 0x45 };
             int mot = table[type] + unk0C;
-            arg0->m_unk04 = mot;
+            arg0->m_motion = mot;
             arg1->changeMotionState(mot, -1);
             bwnUpdateLimp(arg1);
-            arg0->m_unk08 = 0;
-            arg0->m_unk0C = 2;
+            arg0->m_stepState = 0;
+            arg0->m_state = 2;
         } else if (res < 0) {
             arg1->changeMotionState(0x43, -1);
-            arg0->m_unk0C = 1;
+            arg0->m_state = 1;
         }
     } else if (mode == 1) {
         int st = bwnMoveByMotion(arg1);
         if (arg1->isMotionEnded() != 0 || st <= 0) {
             bwnAimAtPath(arg1);
-            arg0->m_unk0C = 0;
+            arg0->m_state = 0;
         }
     } else if (mode == 2) {
         bwnFollowPath(arg1);
         int sct75 = arg1->checkStepAhead(0, 75.0f);
         arg1->m_sctFlag = sct75;
         int sct37 = arg1->checkStepAhead(0, 37.5f);
-        if (arg0->m_unk08 < 0x2000) {
-            if (arg0->m_unk08 >= 0x1000) {
+        if (arg0->m_stepState < 0x2000) {
+            if (arg0->m_stepState >= 0x1000) {
                 if (sct75 == 0 && sct37 == 0) {
-                    arg1->changeMotionState(arg0->m_unk04, -1);
-                    arg0->m_unk08 = 0;
+                    arg1->changeMotionState(arg0->m_motion, -1);
+                    arg0->m_stepState = 0;
                 }
             } else {
                 if (sct75 == 3 && sct37 == sct75) {
                     arg1->changeMotionState(0x6B, -1);
-                    arg0->m_unk08 = 0x1000;
+                    arg0->m_stepState = 0x1000;
                 } else if (sct75 == 2) {
                     arg1->changeMotionState(0x69, -1);
-                    arg0->m_unk08 = 0x1000;
+                    arg0->m_stepState = 0x1000;
                 }
             }
         }
@@ -85,7 +85,7 @@ extern "C" int live__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0,
 extern "C" int term__18MagLifeBwnModePathR10MagLifeBwni(MagLifeBwnModePath *arg0, MagLifeBwn *arg1, int arg2)
 {
     if (arg2 == 0) {
-        if (arg0->m_unk08 == 0x1000) {
+        if (arg0->m_stepState == 0x1000) {
             return 0;
         }
         int st = arg1->getMotionState();
@@ -95,12 +95,12 @@ extern "C" int term__18MagLifeBwnModePathR10MagLifeBwni(MagLifeBwnModePath *arg0
         }
         return 1;
     }
-    if (arg0->m_unk08 == 0x1000) {
+    if (arg0->m_stepState == 0x1000) {
         bwnFollowPath(arg1);
         int sct = arg1->checkStepAhead(0, 75.0f);
         arg1->m_sctFlag = sct;
         if (sct == 0) {
-            arg0->m_unk08 = 0;
+            arg0->m_stepState = 0;
         }
         return 1;
     }

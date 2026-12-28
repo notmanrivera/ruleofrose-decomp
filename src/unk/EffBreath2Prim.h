@@ -6,24 +6,24 @@
 #include "unk/Eff0.h"
 
 struct EffBreath2Arg : public Eff0Arg {
-    int m_unk10;                        // +0x10
-    int m_unk14;                        // +0x14
-    float m_unk18;                      // +0x18
-    float m_unk1C;                      // +0x1C
+    int m_posPtr;                        // +0x10
+    int m_dirPtr;                        // +0x14
+    float m_speed;                      // +0x18
+    float m_lift;                      // +0x1C
     float m_unk20;                      // +0x20
     EffVec4 m_color;                    // +0x24..+0x33
-    int m_unk34;                        // +0x34
+    int m_life;                        // +0x34
 }; // size 0x38
 
 struct EffBreath2 : public Eff0 {
-    int m_unk24;                        // +0x24
-    int m_unk28;                        // +0x28
-    float m_unk2C;                      // +0x2C
-    float m_unk30;                      // +0x30
+    int m_posPtr;                        // +0x24
+    int m_dirPtr;                        // +0x28
+    float m_speed;                      // +0x2C
+    float m_lift;                      // +0x30
     float m_unk34;                      // +0x34
     EffVec4 m_color;                    // +0x38..+0x47
-    int m_unk48;                        // +0x48
-    int m_unk4C;                        // +0x4C
+    int m_frame;                        // +0x48
+    int m_life;                        // +0x4C
     int m_unk50;                        // +0x50
 }; // size 0x54
 
@@ -33,10 +33,10 @@ struct EffBreath2PrimArg : public Eff0Arg {
     float m_dirY;                       // +0x20
     float m_dirZ;                       // +0x24
     float m_speed;                      // +0x28
-    float m_unk2C;                      // +0x2C
+    float m_lift;                      // +0x2C
     float m_unk30;                      // +0x30
     EffVec4 m_color;                    // +0x34..+0x43
-    int m_unk44;                        // +0x44
+    int m_uvHalf;                        // +0x44
     unsigned char m_pad48[0x38];        // +0x48: common 0x80-byte spawn packet
 }; // size 0x80
 
@@ -48,10 +48,10 @@ struct EffBreath2Prim : public Eff0 {
     int m_unk4C;                        // +0x4C
     float m_unk50;                      // +0x50
     float m_size;                       // +0x54
-    float m_unk58;                      // +0x58
+    float m_lift;                      // +0x58
     unsigned char m_pad5C[0x4];         // +0x5C..+0x5F
     EffVec4 m_color;                    // +0x60..+0x6F
-    int m_unk70;                        // +0x70
+    int m_uvHalf;                        // +0x70
 } __attribute__((aligned(16))); // size 0x80
 
 struct EffBreath2GroundArg : public Eff0Arg {

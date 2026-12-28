@@ -91,7 +91,7 @@ static int s_goneNum;
 
 static int storyStep()
 {
-    return ((GamSysWork *)D_007A4440.m_varBufA)->m_unk9C;
+    return ((GamSysWork *)D_007A4440.m_varBufA)->m_storyStep;
 }
 
 int ror_enhance_stay_down()
@@ -103,7 +103,7 @@ static Fallen *findFallen(const EmyMain *foe)
 {
     for (int i = 0; i < s_fallenNum && i < 512; i++) {
         Fallen &f = s_fallen[i];
-        if (f.step == storyStep() && f.map == D_007812C0.m_mapNo && f.id == foe->m_id && f.chr == foe->m_unk04)
+        if (f.step == storyStep() && f.map == D_007812C0.m_mapNo && f.id == foe->m_id && f.chr == foe->m_kind)
             return &f;
     }
     return 0;
@@ -113,7 +113,7 @@ void ror_enhance_fell(EmyMain *foe)
 {
     for (int i = 0; i < s_goneNum; i++) {
         if (s_gone[i] == foe->m_id) {      // the game counts it next, a second time
-            D_007B205C->m_var[GAMVAR_KILLCOUNT + foe->m_unk04]--;
+            D_007B205C->m_var[GAMVAR_KILLCOUNT + foe->m_kind]--;
             return;
         }
     }
@@ -124,7 +124,7 @@ void ror_enhance_fell(EmyMain *foe)
     f->step = storyStep();
     f->map = D_007812C0.m_mapNo;
     f->id = foe->m_id;
-    f->chr = foe->m_unk04;
+    f->chr = foe->m_kind;
     f->visit = s_visit;
     objGetPos((ObjStat *)foe->m_objStat, f->pos);
 }

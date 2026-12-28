@@ -33,7 +33,7 @@ struct GamSysWork {
             int m_sceneStage;                    // +0x7C: the stage number tsk_scene reads
             unsigned char m_unk80[0x18];
             int m_chapter;                  // +0x98
-            int m_unk9C;                    // +0x9C: EventTestTask's "Set Step"
+            int m_storyStep;                    // +0x9C: EventTestTask's "Set Step"
             int m_evtKind;                  // +0xA0: 0x13 after a pickup; -1 when cleared
             int m_evtArg;                   // +0xA4
             int m_evtOid;                   // +0xA8: the object the event is about

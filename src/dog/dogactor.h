@@ -27,15 +27,15 @@ enum {
 class DogActor : public DogModel {
 public:
     int m_id;                       // +0x1A0
-    void *m_unk1A4;                 // +0x1A4
+    void *m_pack_top;                 // +0x1A4
     int m_flag_motion_data;         // +0x1A8: FLAG_MOTION_*, -1 = none
     void *m_pack_motion[DOG_MAX_PACK_MOTION]; // +0x1AC: the motion packs
     int m_unk1BC;                   // +0x1BC
     int m_max_motion;               // +0x1C0
     DogMotionData *m_motion_data;   // +0x1C4
-    int m_unk1C8;                   // +0x1C8: nodes of the main motion
+    int m_node_num;                   // +0x1C8: nodes of the main motion
     I3mPosture *m_posture;          // +0x1CC
-    I3mPosture *m_unk1D0;           // +0x1D0: m_posture + nodes
+    I3mPosture *m_posture_old;           // +0x1D0: m_posture + nodes
     short *m_assign_tbl;            // +0x1D4: model node of each motion node
     int m_interpolation;            // +0x1D8
     float m_motion_speed0;          // +0x1DC: setMotionSpeed0 (< 0: from the end)
@@ -43,37 +43,37 @@ public:
     DogMotionBlend m_motion_now;    // +0x1E4
     DogMotionBlend m_motion_old;    // +0x2C4
     unsigned char m_unk3A4[0xC];    // +0x3A4
-    DogVector m_unk3B0;             // +0x3B0
+    DogVector m_aux_pos;             // +0x3B0
     DogVector m_base_rot;           // +0x3C0
     float m_rot_y_aar;              // +0x3D0
     int m_control_node;             // +0x3D4
     int m_control_node_flg;         // +0x3D8
     unsigned char m_unk3DC[0x4];    // +0x3DC
-    DogVector m_unk3E0;             // +0x3E0
+    DogVector m_control_rot;             // +0x3E0
     int m_motion_flag[2];           // +0x3F0
     int m_scale_node_no[5];         // +0x3F8: nodes scaled by m_scale_node_val (-1: free)
     float m_scale_node_val[5];      // +0x40C
     float m_trans_ofs_y_save;       // +0x420
     float m_rot_ofs_y;              // +0x424
     int m_motion_loop_trig;         // +0x428
-    int m_unk42C[DOG_MAX_MOTION_CMD]; // +0x42C: motion commands
+    int m_motion_cmd[DOG_MAX_MOTION_CMD]; // +0x42C: motion commands
     int m_motion_cmd_idx;           // +0x44C: next command
-    int m_unk450;                   // +0x450
+    int m_cmd_wait;                   // +0x450
     int m_unk454;                   // +0x454
     float m_unk458;                 // +0x458
     int m_poseInterval;             // +0x45C
     int m_poseCount;                // +0x460
     unsigned char m_unk464[0xC];    // +0x464
-    float m_unk470[4];              // +0x470: eye texture rectangle
-    int m_unk480;                   // +0x480: eye texture
-    void *m_unk484;                 // +0x484: eye material
-    int m_unk488;                   // +0x488: eye flags
-    int m_unk48C;                   // +0x48C: eye frame
-    int m_unk490;                   // +0x490
-    int m_unk494;                   // +0x494
+    float m_eye_rect[4];              // +0x470: eye texture rectangle
+    int m_eye_tex;                   // +0x480: eye texture
+    void *m_eye_mat;                 // +0x484: eye material
+    int m_eye_state;                   // +0x488: eye flags
+    int m_eye_frame;                   // +0x48C: eye frame
+    int m_blink_timer;                   // +0x490
+    int m_blink_wait;                   // +0x494
     unsigned char m_unk498[0x8];    // +0x498
-    float m_unk4A0[4];              // +0x4A0: (0, 0, 0, 0) after init
-    float m_unk4B0[4];              // +0x4B0: (1, 1, 1, 1) after init
+    float m_attn_add[4];              // +0x4A0: (0, 0, 0, 0) after init
+    float m_attn_mul[4];              // +0x4B0: (1, 1, 1, 1) after init
     float m_unk4C0;                 // +0x4C0
     unsigned char m_unk4C4;         // +0x4C4
     unsigned char m_unk4C5;         // +0x4C5

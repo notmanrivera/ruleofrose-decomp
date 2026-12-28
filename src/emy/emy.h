@@ -78,10 +78,10 @@ class TskEnemyTurn;                     // unk/TskEnemyTurn.h
 // stopped through GamSndMan by m_unk00, with a different call when
 // m_unk0C is 3 or more.
 struct EmySndSlot {
-    int m_unk00;                        // +0x00
+    int m_sndId;                        // +0x00
     int m_unk04;                        // +0x04
     int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_sndKind;                        // +0x0C
     int m_unk10;                        // +0x10
     int m_unk14;                        // +0x14
     int m_unk18;                        // +0x18
@@ -102,12 +102,12 @@ struct EmyMain {
     void *m_vtbl;                       // where a PC compiler reads it
 #endif
     int m_id;                           // PS2: +0x00: enemy id (matched by EmyManager)
-    unsigned short m_unk04;             // PS2: +0x04
+    unsigned short m_kind;             // PS2: +0x04
     unsigned char m_variant;            // PS2: +0x06
-    unsigned char m_unk07;              // PS2: +0x07
+    unsigned char m_voiceIdx;              // PS2: +0x07
     int m_active;                        // PS2: +0x08
-    int m_unk0C;                        // PS2: +0x0C
-    int m_unk10;                        // PS2: +0x10
+    int m_canDamage;                        // PS2: +0x0C
+    int m_noBite;                        // PS2: +0x10
     int m_wasHit;                       // PS2: +0x14
     int m_unk18;                        // PS2: +0x18
     EmyBrain *m_brain;                  // PS2: +0x1C
@@ -128,7 +128,7 @@ struct EmyMain {
         unsigned char m_padEC[0x3C];
     };
     unsigned char m_stateFlags[0x28];   // PS2: +0x128..+0x14F
-    int m_unk150;                       // PS2: +0x150
+    int m_hitPose;                       // PS2: +0x150
     EmySndSlot m_sndSlots[4];           // PS2: +0x154..+0x1C3 (zeroed in ctor)
     float m_motSpeed;                     // PS2: +0x1C4
     union {
@@ -147,9 +147,9 @@ struct EmyMain {
     int m_funcCount;                    // PS2: +0x1E8: func_count adds 1
     int m_unk1EC;                       // PS2: +0x1EC
     TskEnemyMove *m_moveTask;           // PS2: +0x1F0
-    int m_unk1F4;                       // PS2: +0x1F4
+    int m_moveTaskID;                       // PS2: +0x1F4
     TskEnemyTurn *m_turnTask;           // PS2: +0x1F8
-    int m_unk1FC;                       // PS2: +0x1FC
+    int m_turnTaskID;                       // PS2: +0x1FC
 #ifdef TARGET_PS2
     void *m_vtbl;                       // +0x200 (_vt$7EmyMain / derived)
 #endif
@@ -226,11 +226,11 @@ struct EmyOut {
     EmyMain *m_owner;                   // PS2: +0x0C
     int m_targetKind;                        // PS2: +0x10
     int m_targetOid;                        // PS2: +0x14
-    int m_unk18;                        // PS2: +0x18
-    int m_unk1C;                        // PS2: +0x1C
+    int m_poseHeld;                        // PS2: +0x18
+    int m_poseQueued;                        // PS2: +0x1C
     int m_unk20;                        // PS2: +0x20
     int m_moveResult;                        // PS2: +0x24
-    int m_unk28;                        // PS2: +0x28
+    int m_turnResult;                        // PS2: +0x28
     int m_voiceHandle;                  // PS2: +0x2C
     int m_voiceWait;                    // PS2: +0x30
 #ifdef TARGET_PS2
@@ -347,8 +347,8 @@ extern "C" int emyGetSoundNo(EmyMain *theMain, int);
 extern "C" void *emyGetMoveParam(EmyMain *theMain);
 
 struct EmyOut3C : public EmyOut {
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
+    int m_itemOid;                        // +0x38
+    int m_targetId;                        // +0x3C
 };
 
 // Per-group scheduling entry in EmyManager (+0x148, 8 entries, stride 0x3C).
@@ -373,14 +373,14 @@ STATIC_ASSERT(sizeof(EmyGroup) == 0x3C, EmyGroup_size);
 struct EmyManager {
     void *m_vtbl;                       // +0x00 (_vt$10EmyManager)
     EmyMain *m_emy[0x40];               // +0x04..+0x103
-    int m_unk104[0x0C];                 // +0x104..+0x133
+    int m_kindLimits[0x0C];                 // +0x104..+0x133
     unsigned char m_flag134;            // +0x134
     unsigned char m_flag135;            // +0x135
     unsigned char m_pad136[2];          // +0x136..+0x137
     int m_emyOid1;                      // +0x138: the two object ids emyManSetGrabber sets
     int m_emyOid2;                      // +0x13C: (flags m_flag134 / 135); emyManGetGrabbers copies them to GamMan
     int m_unk140;                       // +0x140
-    int m_unk144;                       // +0x144
+    int m_oidSerial;                       // +0x144
     EmyGroup m_groups[8];               // +0x148..+0x327 (0x1E0 bytes)
     unsigned char m_pad328[8];          // +0x328..+0x32F
     int m_slotVal[0x40];                // +0x330..+0x42F (0x100 bytes)
@@ -474,8 +474,8 @@ extern "C" int func_00163FF4(EmyManager *self, int id);
 
 extern "C" void emyManDropWeapon(EmyManager *self, int id);
 
-// Adds one to group theGroup's m_unk38 and takes one from its m_unk30;
-// returns m_unk38's old value (emy/emy_main.cpp).
+// Adds one to group theGroup's m_itemOid and takes one from its m_unk30;
+// returns m_itemOid's old value (emy/emy_main.cpp).
 extern "C" int emyManTakeGroupNo(EmyManager *self, int theGroup);
 
 // Enemy-specific calls EmyManager makes on an enemy it looked up by id

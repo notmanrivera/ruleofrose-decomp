@@ -46,9 +46,9 @@ struct MagLifeBwnModeMove : public MagLifeBwnMode {
 }; // size 0x0C
 
 struct MagLifeBwnModePath : public MagLifeBwnMode {
-    int m_unk04;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_motion;                        // +0x04
+    int m_stepState;                        // +0x08
+    int m_state;                        // +0x0C
 }; // size 0x10
 
 struct MagLifeBwnModeTurn : public MagLifeBwnMode {};   // size 0x04
@@ -64,22 +64,22 @@ public:
     int m_nextMode[4];                  // +0x080..+0x08F (zeroed as u_long128 in ctor)
     MagBwnVec4 m_targetPos;             // +0x090..+0x09F
     float m_pathPoints[0x7F][4];     // +0x0A0..+0x88F
-    float m_unk890[0x7F];               // +0x890..+0xA8B
+    float m_cellWidths[0x7F];               // +0x890..+0xA8B
     SctCell *m_endCells[4];             // +0xA8C..+0xA9B
     SctCellPath m_search_path;          // +0xA9C..+0xC9B (an assert names it)
-    float m_unkC9C;                     // +0xC9C
+    float m_goalDist;                     // +0xC9C
     int m_num_search_line;              // +0xCA0 (asserts name it)
     int m_pathReachesGoal;              // +0xCA4
     unsigned int m_pathPos;             // +0xCA8
     int m_stuckTime;                    // +0xCAC
-    int m_unkCB0;                       // +0xCB0
+    int m_turnActive;                       // +0xCB0
     float m_aimYaw;                     // +0xCB4
     int m_hurtLevel;                    // +0xCB8
     int m_prevHurtLevel;                // +0xCBC
     int m_modeDone;                     // +0xCC0
-    int m_unkCC4;                       // +0xCC4
+    int m_moveResult;                       // +0xCC4
     int m_padCC8[2];                    // +0xCC8..+0xCCF
-    int m_unkCD0;                       // +0xCD0
+    int m_recoverStep;                       // +0xCD0
     int m_sitMode;                      // +0xCD4: 0 or 2 from the controllers (name: low confidence)
     int m_isDirty;                      // +0xCD8: set when sit mode or target pos changes. Not "m_dirty": on main 63c098ca that name changed matched code in mnuSelectLanguage.cpp and TskMtnMove.cpp
     int m_subMotionIdx;                 // +0xCDC
@@ -112,7 +112,7 @@ struct MagLifeBwnCtrlModeNull : public MagLifeBwnCtrlMode {};     // size 0x04
 struct MagLifeBwnCtrlModeWait : public MagLifeBwnCtrlMode {};     // size 0x04
 
 struct MagLifeBwnCtrlModeFollow : public MagLifeBwnCtrlMode {
-    int m_unk04;                        // +0x04
+    int m_state;                        // +0x04
 }; // size 0x08
 
 struct MagLifeBwnCtrlModeStay : public MagLifeBwnCtrlMode {};     // size 0x04
@@ -120,10 +120,10 @@ struct MagLifeBwnCtrlModeStay : public MagLifeBwnCtrlMode {};     // size 0x04
 struct MagLifeBwnCtrlModeFind : public MagLifeBwnCtrlMode {
     unsigned char m_pad04[0xC];         // +0x04..+0x0F
     MagBwnVec4 m_doorPos;               // +0x10..+0x1F: the door to go through (name: ours)
-    float m_unk20;                      // +0x20: its angle
-    short m_unk24;                      // +0x24
-    signed char m_unk26;                // +0x26
-    signed char m_unk27;                // +0x27
+    float m_doorYaw;                      // +0x20: its angle
+    short m_doorState;                      // +0x24
+    signed char m_doorSide;                // +0x26
+    signed char m_approachSide;                // +0x27
     unsigned char m_pad28[0x8];         // +0x28..+0x2F
 }; // size 0x30
 
@@ -139,7 +139,7 @@ struct MagLifeBwnCtrlModeDamage : public MagLifeBwnCtrlMode {
 }; // size 0x0C
 
 struct MagLifeBwnCtrlModeHug : public MagLifeBwnCtrlMode {
-    int m_unk04;                        // +0x04
+    int m_step;                        // +0x04
 }; // size 0x08
 
 struct MagLifeBwnCtrlModeWound : public MagLifeBwnCtrlMode {};    // size 0x04
@@ -147,9 +147,9 @@ struct MagLifeBwnCtrlModeWound : public MagLifeBwnCtrlMode {};    // size 0x04
 struct MagLifeBwnCtrlModeBark : public MagLifeBwnCtrlMode {
     unsigned char m_pad04[0xC];         // +0x04..+0x0F
     MagBwnVec4 m_movePos;               // +0x10..+0x1F: where it goes to bite
-    float m_unk20;                      // +0x20: how far from the enemy it bites
-    int m_unk24;                        // +0x24: the bite target's object id (m_bite_target_oid in an assert)
-    int m_unk28;                        // +0x28: its uid
+    float m_biteRange;                      // +0x20: how far from the enemy it bites
+    int m_biteTargetOid;                        // +0x24: the bite target's object id (m_bite_target_oid in an assert)
+    int m_biteTargetUid;                        // +0x28: its uid
     unsigned char m_pad2C[0x4];         // +0x2C..+0x2F
 }; // size 0x30
 
@@ -169,7 +169,7 @@ public:
     float m_targetRot;                  // +0x040
     int m_unk44;                        // +0x044
     UtlFind m_find;                     // +0x048..+0x05F
-    int m_unk60;                        // +0x060
+    int m_followMode;                        // +0x060
     int m_foundOid;                     // +0x064
     int m_foundUid;                     // +0x068
     int m_level;                        // +0x06C

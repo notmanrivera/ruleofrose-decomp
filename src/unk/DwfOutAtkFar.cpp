@@ -171,7 +171,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 
     switch (self->m_step) {
     case 0:
-        if (self->m_unk28 != 0) {
+        if (self->m_turnResult != 0) {
             self->m_owner->m_turnTask->m_active = 0;
             ACHRstat *achr = (ACHRstat *)self->m_objStat;
             int motion;

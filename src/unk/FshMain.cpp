@@ -291,7 +291,7 @@ void FshMain::updateState()
             case 12:
                 break;
             case 2:
-                if (self->m_unk0C != 0) {
+                if (self->m_canDamage != 0) {
                     res = brainTake(self->m_brain, 0x14);
                 }
                 break;
@@ -638,7 +638,7 @@ void FshOutDisappear::enter()
     FshOutDisappear *self = this;
     gamSetHidden(&D_007812C0, self->m_id, 1);
     emyPlayMotion(self, 0x16, 0x100);
-    self->m_owner->m_unk0C = 0;
+    self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
@@ -649,7 +649,7 @@ void FshOutDisappear::exit()
 {
     FshOutDisappear *self = this;
     gamSetHidden(&D_007812C0, self->m_id, 0);
-    self->m_owner->m_unk0C = 1;
+    self->m_owner->m_canDamage = 1;
     gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
@@ -661,7 +661,7 @@ void FshOutAppear::enter()
     FshOutAppear *self = this;
     ACHRstat *stat;
 
-    self->m_owner->m_unk0C = 0;
+    self->m_owner->m_canDamage = 0;
     stat = (ACHRstat *)self->m_objStat;
     stat->m_flg |= 0x400;
     self->m_step = 0;
@@ -692,7 +692,7 @@ extern "C" int FshOutAppear__vfunc_03(FshOutAppear *self)
         case 1:
             if (appearDone(self)) {
                 ret = 0x13;
-                self->m_owner->m_unk0C = 1;
+                self->m_owner->m_canDamage = 1;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
             }
             break;
@@ -1138,7 +1138,7 @@ int FshOutStared::exec()
 
     switch (state) {
     case 0:
-        if (self->m_unk28 == 0) {
+        if (self->m_turnResult == 0) {
             goto done;
         }
         self->m_owner->m_turnTask->m_active = 0;
@@ -1348,7 +1348,7 @@ int FshOutDead::exec()
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
                 buf[0] = self->m_owner->m_maxHp;
                 achrSetValue((ACHRstat *)self->m_objStat, 0x1B, buf);
-                self->m_owner->m_unk0C = 1;
+                self->m_owner->m_canDamage = 1;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
                 gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
@@ -1359,7 +1359,7 @@ int FshOutDead::exec()
             emyOutNoteFall(self);
             {
                 // m_killCounts[m_unk04], counted the way the game indexes it.
-                unsigned int idx = self->m_owner->m_unk04 + GAMVAR_KILLCOUNT;
+                unsigned int idx = self->m_owner->m_kind + GAMVAR_KILLCOUNT;
                 (*(D_007B205C->m_var + idx))++;
             }
             self->m_step = 2;
@@ -1402,7 +1402,7 @@ void FshOutDead::enter()
         param.m_unk08 = 0;
     }
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
-    self->m_owner->m_unk0C = 0;
+    self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);

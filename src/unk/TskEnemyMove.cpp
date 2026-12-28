@@ -46,25 +46,25 @@ extern "C" void enemyMoveInit(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     temp_v0_2 = arg1->m_donePtr;
     arg0->m_work.m_donePtr = temp_v0_2;
     *temp_v0_2 = 0;
-    arg0->m_work.m_unk34 = 1;
+    arg0->m_work.m_initMove = 1;
     arg0->m_work.m_targetOid = arg1->m_targetOid;
-    arg0->m_work.m_unk3C = arg1->m_unk2C;
-    arg0->m_work.m_unk40 = arg1->m_unk30;
-    arg0->m_work.m_unk44 = arg1->m_unk34;
+    arg0->m_work.m_destX = arg1->m_unk2C;
+    arg0->m_work.m_destY = arg1->m_unk30;
+    arg0->m_work.m_destZ = arg1->m_unk34;
     arg0->m_work.m_unk48 = arg1->m_unk38;
-    arg0->m_unk10 = arg1->m_unk08;
+    arg0->m_moveKind = arg1->m_unk08;
     arg0->m_work.m_mtnSpeed = arg1->m_speedScale * 0.016666694078594446f;
-    arg0->m_work.m_unk54 = arg1->m_walkSpeed * arg1->m_speedScale;
-    arg0->m_work.m_unk58 = arg1->m_unk14 * arg1->m_speedScale;
-    arg0->m_unkA90 = arg1->m_unk18;
-    arg0->m_unkA94 = arg1->m_unk1C;
+    arg0->m_work.m_farSpeed = arg1->m_walkSpeed * arg1->m_speedScale;
+    arg0->m_work.m_nearSpeed = arg1->m_unk14 * arg1->m_speedScale;
+    arg0->m_sideDist = arg1->m_unk18;
+    arg0->m_sideAngle = arg1->m_unk1C;
     arg0->m_work.m_walkSpeed = arg1->m_walkSpeed;
     arg0->m_work.m_unk60 = 0x40;
     arg0->m_work.m_curMtn = 0;
-    arg0->m_work.m_unk64 = arg1->m_moveMode + 3;
-    arg0->m_work.m_unk68 = 0;
+    arg0->m_work.m_walkMtn = arg1->m_moveMode + 3;
+    arg0->m_work.m_altWalk = 0;
     arg0->m_work.m_unk6C = 0;
-    arg0->m_work.m_unk70 = arg1->m_unk24;
+    arg0->m_work.m_useAltMtn = arg1->m_unk24;
     arg0->m_work.m_pathCount = 0;
     arg0->m_stopAngle = arg1->m_stopAngle;
     arg0->m_selfRadius = gamGetRadius2(&D_007812C0, arg0->m_oid, 0);
@@ -77,11 +77,11 @@ extern "C" void enemyMoveInit(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     arg0->m_stopDist = var_f2;
     arg0->m_stopDist = var_f2 + (arg0->m_selfRadius + arg1->m_stopMargin);
     arg0->m_sectaId = emyManGetSectaNo(&D_007B2140, arg0->m_oid);
-    arg0->m_unkA98 = arg1->m_unk44;
-    arg0->m_unkAA0 = arg1->m_unk48;
-    arg0->m_unkAA8 = arg1->m_unk4C;
-    arg0->m_unkAB0 = arg1->m_unk50;
-    arg0->m_unkAB4 = arg1->m_unk58;
+    arg0->m_pausePeriod = arg1->m_unk44;
+    arg0->m_repathPeriod = arg1->m_unk48;
+    arg0->m_actPeriod = arg1->m_unk4C;
+    arg0->m_actMtn = arg1->m_unk50;
+    arg0->m_nearDist = arg1->m_unk58;
     arg0->m_sndTimer = utlRandRange(0xF, 0x1E);
     arg0->m_sndHandle = -1;
     arg0->m_sndType = arg1->m_sndType;
@@ -134,9 +134,9 @@ extern "C" int enemyMoveStart(TskEnemyMove *arg0, float *arg1)
             }
             enemyMoveGetTargetPos(arg0, arg0->m_work.m_targetOid, arg0->m_work.m_targetPos);
         } else {
-            arg0->m_work.m_targetPos[0] = arg0->m_work.m_unk3C;
-            arg0->m_work.m_targetPos[1] = arg0->m_work.m_unk40;
-            arg0->m_work.m_targetPos[2] = arg0->m_work.m_unk44;
+            arg0->m_work.m_targetPos[0] = arg0->m_work.m_destX;
+            arg0->m_work.m_targetPos[1] = arg0->m_work.m_destY;
+            arg0->m_work.m_targetPos[2] = arg0->m_work.m_destZ;
         }
         sctMap = D_006FBD80.getSctMap();
         sctMapFindCells(sctMap, arg0->m_work.m_targetPos, endCells, 0, 40.0f, 80.0f);
@@ -147,8 +147,8 @@ extern "C" int enemyMoveStart(TskEnemyMove *arg0, float *arg1)
             arg0->m_work.m_moveState = enemyMovePickWalk(arg0, arg1);
             return 1;
         } else {
-            arg0->m_work.m_unk68 = 0;
-            arg0->m_actor->changeMotion((arg0->m_work.m_unk70 == 0) ? 2 : 0xA, 0, arg0->m_work.m_mtnSpeed, -1, -1);
+            arg0->m_work.m_altWalk = 0;
+            arg0->m_actor->changeMotion((arg0->m_work.m_useAltMtn == 0) ? 2 : 0xA, 0, arg0->m_work.m_mtnSpeed, -1, -1);
             arg0->m_work.m_curMtn = 0;
             arg0->m_work.m_moveState = 1;
             return 0;
@@ -156,13 +156,13 @@ extern "C" int enemyMoveStart(TskEnemyMove *arg0, float *arg1)
         break;
     }
     case 4:
-        arg0->m_work.m_unk68 = 0;
-        arg0->m_actor->changeMotion((arg0->m_work.m_unk70 == 0) ? 2 : 0xA, 0, arg0->m_work.m_mtnSpeed, -1, -1);
+        arg0->m_work.m_altWalk = 0;
+        arg0->m_actor->changeMotion((arg0->m_work.m_useAltMtn == 0) ? 2 : 0xA, 0, arg0->m_work.m_mtnSpeed, -1, -1);
         arg0->m_work.m_curMtn = 0;
         arg0->m_work.m_moveState = 1;
         break;
     case 3:
-        arg0->m_actor->changeMotion(arg0->m_unkAB0, 0, arg0->m_work.m_mtnSpeed, -1, -1);
+        arg0->m_actor->changeMotion(arg0->m_actMtn, 0, arg0->m_work.m_mtnSpeed, -1, -1);
         arg0->m_work.m_curMtn = 0;
         arg0->m_work.m_moveState = 1;
         break;
@@ -177,25 +177,25 @@ extern "C" int enemyMovePickEvent(TskEnemyMove *arg0)
     if (arg0->m_work.m_moveState != 0) {
         return 0;
     }
-    if (arg0->m_work.m_unk34 != 0) {
-        arg0->m_work.m_unk34 = 0;
+    if (arg0->m_work.m_initMove != 0) {
+        arg0->m_work.m_initMove = 0;
         r = 1;
     } else {
-        if (arg0->m_unkA98 != 0 && arg0->m_work.m_pathCount == 0) {
-            if (--arg0->m_unkA9C < 0) {
-                arg0->m_unkA9C = arg0->set_random(arg0->m_unkA98);
+        if (arg0->m_pausePeriod != 0 && arg0->m_work.m_pathCount == 0) {
+            if (--arg0->m_pauseTimer < 0) {
+                arg0->m_pauseTimer = arg0->set_random(arg0->m_pausePeriod);
                 r = 4;
             }
         }
-        if (arg0->m_unkAB0 != 0) {
-            if (--arg0->m_unkAAC < 0) {
-                arg0->m_unkAAC = arg0->set_random(arg0->m_unkAA8);
+        if (arg0->m_actMtn != 0) {
+            if (--arg0->m_actTimer < 0) {
+                arg0->m_actTimer = arg0->set_random(arg0->m_actPeriod);
                 r = 3;
             }
         }
-        if (arg0->m_unkAA0 != 0) {
-            if (--arg0->m_unkAA4 < 0) {
-                arg0->m_unkAA4 = arg0->set_random(arg0->m_unkAA0);
+        if (arg0->m_repathPeriod != 0) {
+            if (--arg0->m_repathTimer < 0) {
+                arg0->m_repathTimer = arg0->set_random(arg0->m_repathPeriod);
                 r = 2;
             }
         }
@@ -242,13 +242,13 @@ extern "C" void enemyMoveStep(TskEnemyMove *arg0, float *arg1)
         if (angle > 0.0f) {
             if (arg0->m_turnDir != 0) {
                 arg0->m_work.m_moveState = 0;
-                arg0->m_unkAA4 = 0;
+                arg0->m_repathTimer = 0;
                 break;
             }
         } else {
             if (arg0->m_turnDir == 0) {
                 arg0->m_work.m_moveState = 0;
-                arg0->m_unkAA4 = 0;
+                arg0->m_repathTimer = 0;
                 break;
             }
         }
@@ -303,7 +303,7 @@ extern "C" void enemyMoveStep(TskEnemyMove *arg0, float *arg1)
     }
     case 3:
         if (arg0->m_actor->isBlending() == 0) {
-            if (arg0->m_work.m_unk68 != 0) {
+            if (arg0->m_work.m_altWalk != 0) {
                 arg0->m_work.m_moveState = 4;
             } else {
                 arg0->m_work.m_moveState = 0;
@@ -312,10 +312,10 @@ extern "C" void enemyMoveStep(TskEnemyMove *arg0, float *arg1)
         break;
     case 4:
         if (D_006FE6A0[arg0->m_chrID].isMotionRunning() == 0) {
-            int mot = (arg0->m_work.m_pathCount != 0) ? 7 : arg0->m_work.m_unk64;
+            int mot = (arg0->m_work.m_pathCount != 0) ? 7 : arg0->m_work.m_walkMtn;
             arg0->m_actor->changeMotion(mot, 0x41, arg0->m_work.m_mtnSpeed, -1, -1);
             arg0->m_work.m_curMtn = mot;
-            arg0->m_work.m_unk68 = 0;
+            arg0->m_work.m_altWalk = 0;
             arg0->m_work.m_moveState = 3;
             arg0->m_work.m_unk60 = 0x41;
             return;
@@ -367,7 +367,7 @@ extern "C" void enemyMoveWalk(TskEnemyMove *arg0, float *arg1)
     arg0->get_dest_and_start_rot(arg1, destRot, startRot);
     float angle = wrap_angle(destRot - startRot);
     float mag = (angle < 0.0f) ? -angle : angle;
-    if (arg0->m_unk10 != 0 || enemyMoveLookAhead(arg0, arg1, angle, mag) == 0) {
+    if (arg0->m_moveKind != 0 || enemyMoveLookAhead(arg0, arg1, angle, mag) == 0) {
         float turn;
         if (mag > 3.14159265358979323846 / 4.0) {
             arg0->m_work.m_pathCount = 0;
@@ -485,28 +485,28 @@ extern "C" unsigned int enemyMovePickWalk(TskEnemyMove *arg0, float *arg1)
     if (arg0->m_work.m_pathIdx == arg0->m_work.m_pathNum - 1) {
         float dx = arg0->m_work.m_targetPos[0] - arg1[0];
         float dz = arg0->m_work.m_targetPos[2] - arg1[2];
-        float r = arg0->m_unkAB4;
+        float r = arg0->m_nearDist;
         if (dx * dx + dz * dz < r * r) {
-            arg0->m_work.m_walkSpeed = arg0->m_work.m_unk58;
+            arg0->m_work.m_walkSpeed = arg0->m_work.m_nearSpeed;
             near = 1;
         } else {
-            arg0->m_work.m_walkSpeed = arg0->m_work.m_unk54;
+            arg0->m_work.m_walkSpeed = arg0->m_work.m_farSpeed;
         }
     }
     arg0->m_work.m_pathCount = near;
     int flag;
     int mot;
     unsigned int ret;
-    if (arg0->m_unk10 == 0) {
+    if (arg0->m_moveKind == 0) {
         flag = 0x41;
-        if (arg0->m_work.m_unk70 != 0) {
+        if (arg0->m_work.m_useAltMtn != 0) {
             mot = 0xB;
         } else {
-            mot = (near != 0) ? 7 : arg0->m_work.m_unk64;
+            mot = (near != 0) ? 7 : arg0->m_work.m_walkMtn;
         }
         ret = 0;
     } else {
-        if (arg0->m_work.m_unk68 != 0) {
+        if (arg0->m_work.m_altWalk != 0) {
             flag = 0x40;
             mot = (near != 0) ? 0xB : 0xA;
             arg0->m_work.m_unk6C = 1;
@@ -514,7 +514,7 @@ extern "C" unsigned int enemyMovePickWalk(TskEnemyMove *arg0, float *arg1)
             ret = 3;
         } else {
             flag = 0x41;
-            mot = (near != 0) ? 7 : arg0->m_work.m_unk64;
+            mot = (near != 0) ? 7 : arg0->m_work.m_walkMtn;
             ret = 0;
         }
     }
@@ -700,7 +700,7 @@ extern "C" int enemyMoveTravelAround(TskEnemyMove *arg0)
 extern "C" void enemyMoveTurn(TskEnemyMove *arg0, float fparg0)
 {
     int temp_s1;
-    int f70 = arg0->m_work.m_unk70;
+    int f70 = arg0->m_work.m_useAltMtn;
     int f5C = arg0->m_work.m_curMtn;
 
     if (fparg0 > 0.0f) {
@@ -726,44 +726,44 @@ extern "C" void enemyMovePickSide(TskEnemyMove *arg0, float *arg1, float facing)
 
     start[1] = end[1] = arg1[1];
     if (utlRandRange(0, 99) < 50) {
-        angle = wrap_angle(facing - arg0->m_unkA94);
-        start[0] = arg1[0] + sinf(angle) * arg0->m_unkA90;
-        start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
-        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_unkA90;
-        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_unkA90;
+        angle = wrap_angle(facing - arg0->m_sideAngle);
+        start[0] = arg1[0] + sinf(angle) * arg0->m_sideDist;
+        start[2] = arg1[2] + cosf(angle) * arg0->m_sideDist;
+        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_sideDist;
+        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_sideDist;
         if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto left;
         }
-        angle = wrap_angle(facing + arg0->m_unkA94);
-        start[0] = arg1[0] + sinf(angle) * arg0->m_unkA90;
-        start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
-        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_unkA90;
-        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_unkA90;
+        angle = wrap_angle(facing + arg0->m_sideAngle);
+        start[0] = arg1[0] + sinf(angle) * arg0->m_sideDist;
+        start[2] = arg1[2] + cosf(angle) * arg0->m_sideDist;
+        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_sideDist;
+        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_sideDist;
         if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto right;
         }
         arg0->m_work.m_moveState = 0;
-        arg0->m_unkAA4 = 0;
+        arg0->m_repathTimer = 0;
         return;
     } else {
-        angle = wrap_angle(facing + arg0->m_unkA94);
-        start[0] = arg1[0] + sinf(angle) * arg0->m_unkA90;
-        start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
-        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_unkA90;
-        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_unkA90;
+        angle = wrap_angle(facing + arg0->m_sideAngle);
+        start[0] = arg1[0] + sinf(angle) * arg0->m_sideDist;
+        start[2] = arg1[2] + cosf(angle) * arg0->m_sideDist;
+        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_sideDist;
+        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_sideDist;
         if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto right;
         }
-        angle = wrap_angle(facing - arg0->m_unkA94);
-        start[0] = arg1[0] + sinf(angle) * arg0->m_unkA90;
-        start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
-        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_unkA90;
-        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_unkA90;
+        angle = wrap_angle(facing - arg0->m_sideAngle);
+        start[0] = arg1[0] + sinf(angle) * arg0->m_sideDist;
+        start[2] = arg1[2] + cosf(angle) * arg0->m_sideDist;
+        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_sideDist;
+        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_sideDist;
         if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto left;
         }
         arg0->m_work.m_moveState = 0;
-        arg0->m_unkAA4 = 0;
+        arg0->m_repathTimer = 0;
         return;
     }
 left:

@@ -53,8 +53,8 @@ struct EffSteam1Arg : public Eff0Arg {
     EffVec3 m_pos;                      // +0x10..+0x1B
     float m_rotX;                       // +0x1C
     float m_rotY;                       // +0x20
-    float m_unk24;                      // +0x24
-    float m_unk28;                      // +0x28
+    float m_scale;                      // +0x24
+    float m_speed;                      // +0x28
     EffVec4 m_color;                    // +0x2C..+0x3B
     int m_minTime;                      // +0x3C
     int m_addTime;                      // +0x40
@@ -65,8 +65,8 @@ struct EffSteam1 : public Eff0 {
     int m_minTime;                      // +0x28
     int m_period;                       // +0x2C
     EffMat4 m_mat;                      // +0x30..+0x6F (row 3 at +0x60 = pos)
-    float m_unk70;                      // +0x70
-    float m_unk74;                      // +0x74
+    float m_scale;                      // +0x70
+    float m_speed;                      // +0x74
     EffVec4 m_color;                    // +0x78..+0x87
 } __attribute__((aligned(16))); // size 0x90
 
@@ -186,17 +186,17 @@ struct EffWater3 : public Eff0 {
     int m_count;                        // +0x28
     float m_minY;                       // +0x2C
     float m_maxY;                       // +0x30
-    float m_unk34;                      // +0x34
+    float m_dropSpace;                      // +0x34
     float m_speedY;                     // +0x38
-    float m_unk3C;                      // +0x3C
-    float m_unk40;                      // +0x40
-    float m_unk44;                      // +0x44
-    float m_unk48;                      // +0x48
-    float m_unk4C;                      // +0x4C
-    float m_unk50;                      // +0x50
-    float m_unk54;                      // +0x54
-    float m_unk58;                      // +0x58
-    float m_unk5C;                      // +0x5C
+    float m_dropWidth;                      // +0x3C
+    float m_dropHeight;                      // +0x40
+    float m_dropColor;                      // +0x44
+    float m_dropAlpha;                      // +0x48
+    float m_rippleAlpha;                      // +0x4C
+    float m_rippleSize;                      // +0x50
+    float m_rippleSpace;                      // +0x54
+    float m_splashAlpha;                      // +0x58
+    float m_splashScale;                      // +0x5C
 
     ~EffWater3();
 }; // size 0x60

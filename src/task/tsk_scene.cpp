@@ -100,11 +100,11 @@ extern "C" void func_001F7644(VoiceManager *self) {
 extern "C" void sceneSingleInit(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg2)
 {
     SET_VTABLE(self, 0x9C, &_vt$15ScenePlaySingle);
-    self->m_unk04 = 1;
-    self->m_unk00 = arg2;
-    self->m_unk08 = arg1;
-    self->m_unk0C = -1;
-    self->m_unk10 = 0;
+    self->m_active = 1;
+    self->m_cmds = arg2;
+    self->m_actorNo = arg1;
+    self->m_frame = -1;
+    self->m_cmdIdx = 0;
     self->m_oid = -1;
 }
 
@@ -126,23 +126,23 @@ extern "C" int sceneSingleExec(ScenePlaySingle *self)
 
 extern "C" int sceneSingleStep(ScenePlaySingle *self)
 {
-    if (self->m_unk04 == 0) {
+    if (self->m_active == 0) {
         return 0;
     }
-    self->m_unk0C++;
-    ScenePlayCmd *cmd = &self->m_unk00[self->m_unk10];
-    if (cmd->m_unk04 == 0) {
+    self->m_frame++;
+    ScenePlayCmd *cmd = &self->m_cmds[self->m_cmdIdx];
+    if (cmd->m_cmd == 0) {
         return 0;
     }
     int next;
     do {
         next = 0;
-        ScenePlayCmd *cur = &self->m_unk00[self->m_unk10];
-        if (self->m_unk0C >= cur->m_unk00) {
+        ScenePlayCmd *cur = &self->m_cmds[self->m_cmdIdx];
+        if (self->m_frame >= cur->m_frame) {
             next = sceneSingleRunCmd(self, 0);
         }
     } while (next != 0);
-    return self->m_unk04 != 0;
+    return self->m_active != 0;
 }
 
 struct ScenePos {
@@ -151,9 +151,9 @@ struct ScenePos {
 
 extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
 {
-    ScenePlayCmd *cmd = &self->m_unk00[self->m_unk10];
-    DogActor *actor = D_006FBD80.getActor(self->m_unk08);
-    switch (cmd->m_unk04) {
+    ScenePlayCmd *cmd = &self->m_cmds[self->m_cmdIdx];
+    DogActor *actor = D_006FBD80.getActor(self->m_actorNo);
+    switch (cmd->m_cmd) {
     case 2:
         actor->setInterpolation(cmd->m_interp);
         actor->changeMotion(cmd->m_motNo, 1, 0.016666694f, -1, -1);
@@ -161,9 +161,9 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         break;
     case 1: {
         ScenePos pos = { cmd->m_pos[0], cmd->m_pos[1], cmd->m_pos[2], 0.0f };
-        D_006FBD80.getActor(self->m_unk08)->setPos(&pos.x);
+        D_006FBD80.getActor(self->m_actorNo)->setPos(&pos.x);
         float rotY = cmd->m_rotY;
-        int no = self->m_unk08;
+        int no = self->m_actorNo;
         angleNormalize(rotY);
         DogActor *p = D_006FBD80.getActor(no);
         float rot[4];
@@ -180,10 +180,10 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
             const char *name = cmd->m_name;
             if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
                 int id = gamSndGetSeId(getSnd(&D_007812C0), name);
-                sePlayAtActor(&self->m_unk18->m_seManager, id, self->m_unk08, cmd->m_timer);
+                sePlayAtActor(&self->m_parent->m_seManager, id, self->m_actorNo, cmd->m_timer);
             } else {
                 int id = gamSndGetSeId(getSnd(&D_007812C0), name);
-                sePlay(&self->m_unk18->m_seManager, id, cmd->m_vol, cmd->m_pan, cmd->m_timer);
+                sePlay(&self->m_parent->m_seManager, id, cmd->m_vol, cmd->m_pan, cmd->m_timer);
             }
         }
         break;
@@ -192,10 +192,10 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
             const char *name = cmd->m_name;
             if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
                 int id = gamSndGetStreamId(getSnd(&D_007812C0), name);
-                voicePlayAtActor(&self->m_unk18->m_voiceManager, id, self->m_unk08, 0);
+                voicePlayAtActor(&self->m_parent->m_voiceManager, id, self->m_actorNo, 0);
             } else {
                 int id = gamSndGetStreamId(getSnd(&D_007812C0), name);
-                voicePlay(&self->m_unk18->m_voiceManager, id, cmd->m_vol, cmd->m_pan, 0);
+                voicePlay(&self->m_parent->m_voiceManager, id, cmd->m_vol, cmd->m_pan, 0);
             }
         }
         break;
@@ -219,37 +219,37 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         if (self->m_oid != -1) {
             gamShowHeld(&D_007812C0, self->m_oid);
         }
-        setMagSceneActorHide(D_006FBD80, self->m_unk08, false);
+        setMagSceneActorHide(D_006FBD80, self->m_actorNo, false);
         break;
     case 9:
         if (self->m_oid != -1 && ((self->m_oid >> 23) & 0x1F) == 0) {
             gamFindGrabbers(&D_007812C0);
         }
-        setMagSceneActorHide(D_006FBD80, self->m_unk08, true);
+        setMagSceneActorHide(D_006FBD80, self->m_actorNo, true);
         break;
     case 5:
         if (theSkip == 0) {
-            displayShowMessage(&self->m_unk18->m_displayMessage, cmd->m_arg[0], cmd->m_arg[1]);
+            displayShowMessage(&self->m_parent->m_displayMessage, cmd->m_arg[0], cmd->m_arg[1]);
         }
         break;
     }
-    if (cmd[1].m_unk04 == 0) {
-        self->m_unk04 = 0;
+    if (cmd[1].m_cmd == 0) {
+        self->m_active = 0;
         return 0;
     }
-    self->m_unk10++;
+    self->m_cmdIdx++;
     return 1;
 }
 
 extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self)
 {
-    DogActor *actor = D_006FBD80.getActor(self->m_unk08);
+    DogActor *actor = D_006FBD80.getActor(self->m_actorNo);
     float turn = 0.0f;
     DogVector move;
     move.m_y = move.m_z = 0.0f;
     DogVector abs;
     float t = actor->getMotionFrame120();
-    actor->getAuxMove(t, t + 2.0f * (sceneGetMotionSpeed(&D_006FBD80, self->m_unk08) * 60.0f), move, &turn, &abs);
+    actor->getAuxMove(t, t + 2.0f * (sceneGetMotionSpeed(&D_006FBD80, self->m_actorNo) * 60.0f), move, &turn, &abs);
     float ry = actor->m_base_rot.m_y;
     move.m_y = 0.0f;
     move.m_w = 1.0f;
@@ -269,11 +269,11 @@ extern "C" void scenePlayCtor(ScenePlay *self, int arg1)
     __12VoiceManager(&self->m_voiceManager);
     self->init();
     self->m_unk3C = arg1;
-    self->m_unk30 = 0;
+    self->m_trackNum = 0;
     self->m_camera_eff_id = -1;
     self->m_imd_load_chr_num = 0;
-    self->m_unk44 = 0;
-    self->m_unk88 = 0;
+    self->m_camBuf = 0;
+    self->m_focusBuf = 0;
 }
 
 ScenePlay::~ScenePlay()
@@ -297,10 +297,10 @@ void ScenePlay::term()
         sceneRemoveActor(getMagScene(&D_006E9840), self->m_imd_load_chr_id[i]);
     }
     self->m_imd_load_chr_num = 0;
-    for (int i = 0; i < self->m_unk30; i++) {
-        delete self->m_unk04[i];
+    for (int i = 0; i < self->m_trackNum; i++) {
+        delete self->m_tracks[i];
     }
-    self->m_unk30 = 0;
+    self->m_trackNum = 0;
     if (self->m_camera_eff_id != -1) {
         effManRemove((EffMan *)(getEffMan(&D_006FBD80)), self->m_camera_eff_id);
         self->m_camera_eff_id = -1;
@@ -310,24 +310,24 @@ void ScenePlay::term()
 
 extern "C" void scenePlayAddActor(ScenePlay *self, int arg1, ScenePlayCmd *arg2, int arg3)
 {
-    self->m_unk04[self->m_unk30] = make_single(arg1, arg2);
-    self->m_unk04[self->m_unk30]->m_unk18 = self;
-    self->m_unk04[self->m_unk30]->m_oid = arg3;
-    self->m_unk30++;
+    self->m_tracks[self->m_trackNum] = make_single(arg1, arg2);
+    self->m_tracks[self->m_trackNum]->m_parent = self;
+    self->m_tracks[self->m_trackNum]->m_oid = arg3;
+    self->m_trackNum++;
 }
 
 extern "C" void scenePlaySetLength(ScenePlay *arg0, int arg1)
 {
     arg0->m_unk38 = arg1;
-    arg0->m_unk34 = arg1;
+    arg0->m_remFrames = arg1;
 }
 
 extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
 {
     int stage = D_007B205C->m_sceneStage;
-    if (self->m_unk44 != 0) {
-        heapFree(self->m_unk44);
-        self->m_unk44 = 0;
+    if (self->m_camBuf != 0) {
+        heapFree(self->m_camBuf);
+        self->m_camBuf = 0;
     }
     if (arg1 != 0 && strlen(arg1) != 0) {
         FileReader reader;
@@ -340,26 +340,26 @@ extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
         const Root *root = (const Root *)"data/";
         int word = root->m_word;
         unsigned short half = root->m_half;
-        ((Root *)self->m_unk48)->m_word = word;
-        ((Root *)self->m_unk48)->m_half = half;
-        char *path = self->m_unk48;
+        ((Root *)self->m_camPath)->m_word = word;
+        ((Root *)self->m_camPath)->m_half = half;
+        char *path = self->m_camPath;
         snprintf(path, 0x40, "%sevt/%02d/camera/", path, stage);
         strcpy(path + strlen(path), arg1);
-        self->m_unk44 = D_006E9800.alloc(0x20000, D_002FE858, 0x316, 0, 1);
+        self->m_camBuf = D_006E9800.alloc(0x20000, D_002FE858, 0x316, 0, 1);
         FileReadReq req;
         req.init();
         req.m_unk08 = 1;
         req.m_name = path;
         req.m_size = 0x20000;
-        req.m_buf = self->m_unk44;
+        req.m_buf = self->m_camBuf;
         req.m_unk14 = 0;
         req.m_offset = 0;
         req.m_unk20 = 1;
         reader.beginRead(&req, 0);
         SceneEffParam param;
-        param.m_unk10 = self->m_unk44;
+        param.m_animPtr = self->m_camBuf;
         param.m_kind = 0xD;
-        param.m_unk08 = 0;
+        param.m_delay = 0;
         self->m_camera_eff_id = effSpawn((EffMan *)(MagSystem::m_current_system->m_scene.m_eff_man), (Eff0Arg *)&param);
     }
 }
@@ -369,27 +369,27 @@ INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE858);
 extern "C" void scenePlayLoadFocus(ScenePlay *self, const char *arg1)
 {
     int stage = D_007B205C->m_sceneStage;
-    if (self->m_unk88 != 0) {
-        heapFree(self->m_unk88);
-        self->m_unk88 = 0;
+    if (self->m_focusBuf != 0) {
+        heapFree(self->m_focusBuf);
+        self->m_focusBuf = 0;
     }
     if (arg1 != 0 && strlen(arg1) != 0) {
-        char *path = self->m_unk8C;
+        char *path = self->m_focusPath;
         FileReader reader;
         snprintf(path, 0x40, "data/evt/%02d/focus/%s", stage, arg1);
         int size = fileGetSize(path);
-        self->m_unk88 = D_006E9800.alloc(size, D_002FE858, 0x354, 0, 1);
+        self->m_focusBuf = D_006E9800.alloc(size, D_002FE858, 0x354, 0, 1);
         FileReadReq req;
         req.init();
         req.m_unk08 = 1;
         req.m_name = path;
         req.m_unk14 = 0;
         req.m_offset = 0;
-        req.m_buf = self->m_unk88;
+        req.m_buf = self->m_focusBuf;
         req.m_size = size;
         req.m_unk20 = 1;
         reader.beginRead(&req, 0);
-        sceneStartFocusScript(&MagSystem::m_current_system->m_scene, self->m_unk88, size);
+        sceneStartFocusScript(&MagSystem::m_current_system->m_scene, self->m_focusBuf, size);
     }
 }
 
@@ -399,10 +399,10 @@ int ScenePlay::exec(int, int, void *)
     ror_scene_running();
 #endif
     ScenePlay *self = this;
-    for (int i = 0; i < self->m_unk30; i++) {
-        sceneSingleExec(self->m_unk04[i]);
+    for (int i = 0; i < self->m_trackNum; i++) {
+        sceneSingleExec(self->m_tracks[i]);
     }
-    if (--self->m_unk34 <= 0) {
+    if (--self->m_remFrames <= 0) {
         return 1;
     }
     displayMessageTick(&self->m_displayMessage);
@@ -580,9 +580,9 @@ extern "C" int scenePlayStart(const char *theName, int *theOids, int theCamera)
     const char *focFile = "foc_file";
     if (theCamera) {
         SceneEffParam param;
-        param.m_unk08 = 0;
+        param.m_delay = 0;
         param.m_kind = 0xD;
-        param.m_unk10 = pack.getFileTop(1);
+        param.m_animPtr = pack.getFileTop(1);
         play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
         if (pack.getNumFile() >= 3) {
             void *focus = pack.getFileTop(2);
@@ -613,8 +613,8 @@ extern "C" void scenePlayStartCamera(const char *theName)
     chunkOpen(&chunk, top);
     SceneEffParam param;
     param.m_kind = 0xD;
-    param.m_unk08 = 0;
-    param.m_unk10 = pack.getFileTop(1);
+    param.m_delay = 0;
+    param.m_animPtr = pack.getFileTop(1);
     play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
     scenePlaySetName(play, theName);
     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
@@ -623,7 +623,7 @@ extern "C" void scenePlayStartCamera(const char *theName)
 
 extern "C" void __11PLScenePlay(ScenePlay *arg0)
 {
-    arg0->m_unk04[0] = 0;
+    arg0->m_tracks[0] = 0;
     arg0->m_vtable = _vt$11PLScenePlay;
 }
 

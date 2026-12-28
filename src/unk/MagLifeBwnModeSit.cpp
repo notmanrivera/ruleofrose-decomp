@@ -77,7 +77,7 @@ extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
     arg0->m_modeRotate.m_vtbl = _vt$20MagLifeBwnModeRotate;
     arg0->m_hurtLevel = 0;
     arg0->m_prevHurtLevel = 0;
-    arg0->m_unkCD0 = 0;
+    arg0->m_recoverStep = 0;
     arg0->m_isDirty = 0;
     arg0->m_paused = 0;
     arg0->m_mode = 0;

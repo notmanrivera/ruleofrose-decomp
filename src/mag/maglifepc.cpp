@@ -772,7 +772,7 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
             subVec(&delta, &pos);
             DogVector out;
             int r;
-            if (pcCheckMove(self, &pos, &delta, &out, self->m_unk210 + self->m_unk214, self->m_unk214) < 0.0f) {
+            if (pcCheckMove(self, &pos, &delta, &out, self->m_move_radius + self->m_wall_offset, self->m_wall_offset) < 0.0f) {
                 setEntityPos(self->m_actor, p);
                 mimuPrintVec(p);
                 r = 1;
@@ -826,7 +826,7 @@ extern "C" void pcSetParam(MagLifePC *self, int theType, float theValue)
         break;
     case 7:
         PC_ASSERT(theValue > 0.0f && theValue < 90.0f, 0x657);
-        self->m_unk1FC = cosf(theValue * DOG_PI / 180.0f);
+        self->m_forward_cos = cosf(theValue * DOG_PI / 180.0f);
         break;
     case 8:
         PC_ASSERT(theValue > 0.0f && theValue < 90.0f, 0x65B);
@@ -834,7 +834,7 @@ extern "C" void pcSetParam(MagLifePC *self, int theType, float theValue)
         break;
     case 9:
         PC_ASSERT(theValue >= 0.0f && theValue < 10.0f, 0x65F);
-        self->m_unk204 = theValue;
+        self->m_turn_rate = theValue;
         break;
     case 10:
         PC_ASSERT(theValue > 0.0f && theValue < 180.0f, 0x664);
@@ -846,14 +846,14 @@ extern "C" void pcSetParam(MagLifePC *self, int theType, float theValue)
         break;
     case 12:
         PC_ASSERT(theValue > 0.0f && theValue < 1000.0f, 0x66E);
-        self->m_unk210 = theValue;
+        self->m_move_radius = theValue;
         break;
     case 13:
         PC_ASSERT(theValue > 0.0f && theValue < 1000.0f, 0x672);
-        self->m_unk214 = theValue;
+        self->m_wall_offset = theValue;
         break;
     case 14:
-        self->m_unk218 = theValue;
+        self->m_debug_draw = theValue;
         break;
     default:
         ror_assert(D_002E9F28, 0x679, D_002E9F40);
@@ -939,7 +939,7 @@ extern "C" void reset4MapJump__9MagLifePC(MagLifePC *self)
     self->clearSector();
     pcSetMode(self, 0, 0, 0);
     self->m_mode_hold.m_count = 0;
-    self->m_mode_ride.m_unk04 = 0;
+    self->m_mode_ride.m_active = 0;
     self->m_prev_aim_input = 0;
     self->m_prev_move_input = 0;
     self->m_prev_health_stat = 0;
@@ -972,18 +972,18 @@ MagLifePC::MagLifePC()
       m_forced_health_stat(-1),
       m_unk1B8(1),
       m_analog_stick_min(0.1f),
-      m_unk204(0.07f),
+      m_turn_rate(0.07f),
       m_unk208(0.9f),
       m_stick_change_min(0.001f),
-      m_unk210(45.0f),
-      m_unk214(20.0f),
-      m_unk218(0.0f),
+      m_move_radius(45.0f),
+      m_wall_offset(20.0f),
+      m_debug_draw(0.0f),
       m_weapon(0)
 {
     setMotionStateTable(D_002961E0);
     m_frame = -1;
     m_no = -1;
-    m_unk1FC = cosf(5.0f * DOG_PI / 180.0f);
+    m_forward_cos = cosf(5.0f * DOG_PI / 180.0f);
     m_unk200 = cosf(89.0f * DOG_PI / 180.0f);
 }
 

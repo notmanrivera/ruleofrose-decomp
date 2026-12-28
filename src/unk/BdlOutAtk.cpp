@@ -130,9 +130,9 @@ int BdlOutAtk::exec()
             self->m_owner->m_turnTask->m_active = 0;
             emyPlayMotion(self, 1, 0);
             self->m_step = 2;
-        } else if (self->m_unk28 != 0) {
+        } else if (self->m_turnResult != 0) {
             self->m_owner->m_turnTask->m_active = 0;
-            if (self->m_unk28 == 1) {
+            if (self->m_turnResult == 1) {
                 self->m_unk4C = 0;
                 self->m_unk48 = 0;
                 int anim;
@@ -311,7 +311,7 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
     param.m_unk24 = 0.0f;
     param.m_unk08 = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
-    self->m_owner->m_unk0C = 0;
+    self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);

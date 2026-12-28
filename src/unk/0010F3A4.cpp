@@ -21,33 +21,33 @@ void DogActor::initEyes()
     int num = func_0022AEC0(list);
     for (int i = 0; i < num; i++) {
         if (strstr(func_0022AF08(list, i), "eye")) {
-            m_unk484 = func_0022AED8(list, i);
-            if (m_unk484) {
-                m_unk480 = func_0022AAD0(m_unk484, 0);
+            m_eye_mat = func_0022AED8(list, i);
+            if (m_eye_mat) {
+                m_eye_tex = func_0022AAD0(m_eye_mat, 0);
             }
             break;
         }
     }
-    m_unk470[0] = m_unk470[1] = 0.0f;
-    m_unk470[2] = m_unk470[3] = 1.0f;
-    m_unk488 = 0;
-    m_unk490 = 0;
-    m_unk494 = 0;
-    m_unk48C = 0;
+    m_eye_rect[0] = m_eye_rect[1] = 0.0f;
+    m_eye_rect[2] = m_eye_rect[3] = 1.0f;
+    m_eye_state = 0;
+    m_blink_timer = 0;
+    m_blink_wait = 0;
+    m_eye_frame = 0;
     startBlink();
 }
 
-// 0x0010F480: blinks: after m_unk494 ticks, steps through the closing and
+// 0x0010F480: blinks: after m_blink_wait ticks, steps through the closing and
 // opening frames, then waits again 60-90 ticks (or blinks again at once).
 void DogActor::stepBlink()
 {
-    if (!(m_unk488 & 1)) {
+    if (!(m_eye_state & 1)) {
         return;
     }
-    if (++m_unk490 < m_unk494) {
+    if (++m_blink_timer < m_blink_wait) {
         return;
     }
-    int t = m_unk490 - m_unk494;
+    int t = m_blink_timer - m_blink_wait;
     int tbl[] = {3, 2, 1, 1, 1, 0, -1};
     int i = 0;
     for (;;) {
@@ -61,68 +61,68 @@ void DogActor::stepBlink()
             break;
         }
     }
-    if ((m_unk488 & 2) && tbl[i + 1] == 0) {
-        m_unk488 &= ~3;
+    if ((m_eye_state & 2) && tbl[i + 1] == 0) {
+        m_eye_state &= ~3;
         return;
     }
     if (tbl[i] != -1) {
         return;
     }
-    m_unk494 = (m_unk494 < 60 || utlRandRange(0, 1)) ? utlRandRange(60, 90) : 0;
-    m_unk490 = 0;
+    m_blink_wait = (m_blink_wait < 60 || utlRandRange(0, 1)) ? utlRandRange(60, 90) : 0;
+    m_blink_timer = 0;
 }
 
 // 0x0010F5E4: shows eye frame theFrame (0 open, 2 closed).
 void DogActor::setEyeFrame(int theFrame)
 {
-    if (theFrame == m_unk48C) {
+    if (theFrame == m_eye_frame) {
         return;
     }
-    m_unk484 = 0;
-    m_unk480 = 0;
+    m_eye_mat = 0;
+    m_eye_tex = 0;
     void *list = (char *)m_i3r_root + 0x10;
     int num = func_0022AEC0(list);
     for (int i = 0; i < num; i++) {
         if (strstr(func_0022AF08(list, i), "eye")) {
-            m_unk484 = func_0022AED8(list, i);
-            if (m_unk484) {
-                m_unk480 = func_0022AAD0(m_unk484, 0);
+            m_eye_mat = func_0022AED8(list, i);
+            if (m_eye_mat) {
+                m_eye_tex = func_0022AAD0(m_eye_mat, 0);
             }
             break;
         }
     }
-    if (m_unk484 && m_unk480) {
+    if (m_eye_mat && m_eye_tex) {
         float v[] = {0.0f, 0.3203125f, 0.6484375f};
-        m_unk470[1] = v[theFrame];
-        func_0021AB30(m_unk480, m_unk470);
-        ((unsigned short *)*(void **)m_unk484)[4]++;
+        m_eye_rect[1] = v[theFrame];
+        func_0021AB30(m_eye_tex, m_eye_rect);
+        ((unsigned short *)*(void **)m_eye_mat)[4]++;
     }
-    m_unk48C = theFrame;
+    m_eye_frame = theFrame;
 }
 
 // 0x0010F70C: starts blinking.
 void DogActor::startBlink()
 {
-    if (m_unk484 && m_unk480) {
-        m_unk488 = (m_unk488 | 1) & ~2;
+    if (m_eye_mat && m_eye_tex) {
+        m_eye_state = (m_eye_state | 1) & ~2;
     }
 }
 
 // 0x0010F73C: closes the eyes (starts a blink when not blinking).
 void DogActor::blinkOnce()
 {
-    if (m_unk484 && m_unk480) {
-        if (m_unk488 & 1) {
-            if (m_unk490 < m_unk494) {
-                m_unk490 = 0;
-                m_unk494 = 1;
+    if (m_eye_mat && m_eye_tex) {
+        if (m_eye_state & 1) {
+            if (m_blink_timer < m_blink_wait) {
+                m_blink_timer = 0;
+                m_blink_wait = 1;
             }
-        } else if (m_unk48C == 0) {
-            m_unk488 |= 3;
-            m_unk490 = 0;
-            m_unk494 = 1;
+        } else if (m_eye_frame == 0) {
+            m_eye_state |= 3;
+            m_blink_timer = 0;
+            m_blink_wait = 1;
         } else {
-            m_unk488 |= 3;
+            m_eye_state |= 3;
         }
     }
 }
@@ -130,15 +130,15 @@ void DogActor::blinkOnce()
 // 0x0010F7A0
 void DogActor::stopBlink()
 {
-    if (m_unk484 && m_unk480) {
-        if (m_unk488 & 1) {
-            if (m_unk490 < m_unk494) {
-                m_unk488 &= ~3;
+    if (m_eye_mat && m_eye_tex) {
+        if (m_eye_state & 1) {
+            if (m_blink_timer < m_blink_wait) {
+                m_eye_state &= ~3;
             } else {
-                m_unk488 |= 2;
+                m_eye_state |= 2;
             }
-        } else if (m_unk490 >= m_unk494) {
-            m_unk488 |= 3;
+        } else if (m_blink_timer >= m_blink_wait) {
+            m_eye_state |= 3;
         }
     }
 }
@@ -146,10 +146,10 @@ void DogActor::stopBlink()
 // 0x0010F808: stops blinking with the eyes closed.
 void DogActor::holdEyesClosed()
 {
-    if (m_unk484 && m_unk480) {
+    if (m_eye_mat && m_eye_tex) {
         setEyeFrame(2);
-        m_unk488 &= ~3;
-        m_unk490 = 0;
-        m_unk494 = 0;
+        m_eye_state &= ~3;
+        m_blink_timer = 0;
+        m_blink_wait = 0;
     }
 }

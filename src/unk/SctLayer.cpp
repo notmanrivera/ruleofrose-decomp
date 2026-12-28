@@ -29,10 +29,10 @@ extern "C" void sctLayerFree(SctLayer *);
 
 extern "C" void effWater3NewDrop(const EffWater3 *arg0, EffVec4 *arg1, const EffWater3Entry *arg2)
 {
-    arg1->x = arg0->m_unk34 * ((float)effRand() / 255.0f);
-    arg1->y = arg0->m_minY - arg0->m_unk40;
-    arg1->z = arg0->m_unk34 * ((float)effRand() / 255.0f);
-    arg1->w = arg0->m_unk34 + arg0->m_unk34 * 0.5f * ((float)effRand() / 255.0f);
+    arg1->x = arg0->m_dropSpace * ((float)effRand() / 255.0f);
+    arg1->y = arg0->m_minY - arg0->m_dropHeight;
+    arg1->z = arg0->m_dropSpace * ((float)effRand() / 255.0f);
+    arg1->w = arg0->m_dropSpace + arg0->m_dropSpace * 0.5f * ((float)effRand() / 255.0f);
     float x = arg1->x;
     register float w PS2_REG("$f0") = arg2->m_header.z - arg2->m_header.x;
     if (w <= x) {
@@ -58,7 +58,7 @@ extern "C" void effWater3NewDrop(const EffWater3 *arg0, EffVec4 *arg1, const Eff
 extern "C" void effWater3NewRipple(const EffWater3 *arg0, EffVec4 *arg1, const EffWater3Entry *arg2)
 {
     register float c PS2_REG("$f20") = 255.0f;
-    float s = arg0->m_unk34 * arg0->m_unk54;
+    float s = arg0->m_dropSpace * arg0->m_rippleSpace;
     float r0 = (float)effRand();
     *(int *)&arg1->y = 0;
     arg1->x = s * (r0 / c);
@@ -109,7 +109,7 @@ extern "C" void func_00237818(float (*)[4], float (*)[4], float);
 
 extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long long *arg1, EffWater3Entry *arg2)
 {
-    EffVec4A8 color = { arg0->m_unk44, arg0->m_unk44, arg0->m_unk44, arg0->m_unk48 };
+    EffVec4A8 color = { arg0->m_dropColor, arg0->m_dropColor, arg0->m_dropColor, arg0->m_dropAlpha };
     effApplyAmbient(&color.x);
 
     DogEntityEx *cam = &D_00298E08->m_camera;
@@ -118,7 +118,7 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
     effMakeUpright((float *)&mat);
 
-    EffVec4A8 scale = { arg0->m_unk3C, arg0->m_unk40, 1.0f, 1.0f };
+    EffVec4A8 scale = { arg0->m_dropWidth, arg0->m_dropHeight, 1.0f, 1.0f };
     func_00237A40(mat.m, mat.m, &scale.x);
 
     EffVec4A8 uv = D_002F3070;
@@ -127,7 +127,7 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
     int i;
     for (i = 7; i >= 0; i--, drop++) {
         mat.m[3][0] = drop->x + arg2->m_header.x;
-        mat.m[3][1] = drop->y + arg0->m_unk40 * 0.5f;
+        mat.m[3][1] = drop->y + arg0->m_dropHeight * 0.5f;
         mat.m[3][2] = drop->z + arg2->m_header.y;
         while (mat.m[3][2] < arg2->m_header.w) {
             while (mat.m[3][0] < arg2->m_header.z) {
@@ -145,8 +145,8 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
         }
     }
 
-    if (arg0->m_unk4C > 0.0f) {
-        color.w = arg0->m_unk4C;
+    if (arg0->m_rippleAlpha > 0.0f) {
+        color.w = arg0->m_rippleAlpha;
         uv.x = 0.0f;
         uv.y = 0.0f;
         uv.z = 1.0f;
@@ -157,7 +157,7 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
         for (i = 3; i >= 0; i--, drop++) {
             func_00237340(mat.m);
             func_00237818(mat.m, mat.m, 1.57079615f);
-            scale.x = scale.y = (arg0->m_unk50 * drop->y) / -3.0f;
+            scale.x = scale.y = (arg0->m_rippleSize * drop->y) / -3.0f;
             func_00237A40(mat.m, mat.m, &scale.x);
             mat.m[3][0] = drop->x + arg2->m_header.x;
             mat.m[3][1] = drop->y + arg0->m_maxY;
@@ -173,8 +173,8 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
         }
     }
 
-    if (arg0->m_unk58 > 0.0f) {
-        color.w = arg0->m_unk58;
+    if (arg0->m_splashAlpha > 0.0f) {
+        color.w = arg0->m_splashAlpha;
         uv.x = 0.0f;
         uv.y = 0.125f;
         uv.z = 1.0f;
@@ -183,7 +183,7 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
 
         drop = arg2->m_ripples;
         for (i = 3; i >= 0; i--, drop++) {
-            scale.x = scale.y = (arg0->m_unk5C * arg0->m_unk50 * drop->y) / -3.0f;
+            scale.x = scale.y = (arg0->m_splashScale * arg0->m_rippleSize * drop->y) / -3.0f;
             DogEntityEx *cam2 = &D_00298E08->m_camera;
             cam2->transform();
             func_00237A40(mat.m, cam2->m_mat, &scale.x);

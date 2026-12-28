@@ -88,7 +88,7 @@ extern "C" void func_00165060(EmyMain *self)
 {
     EmyOut *out = self->m_curOut;
     if (out != 0) {
-        out->m_unk1C = 0;
+        out->m_poseQueued = 0;
     }
 }
 
@@ -177,8 +177,8 @@ extern "C" void emyGetPos(EmyMain *arg0, float *arg1)
 extern "C" void emySetSound(EmyMain *self, int arg1, int arg2, int arg3)
 {
     emyStopSounds(self);
-    self->m_sndSlots[0].m_unk00 = arg1;
-    self->m_sndSlots[0].m_unk0C = arg2;
+    self->m_sndSlots[0].m_sndId = arg1;
+    self->m_sndSlots[0].m_sndKind = arg2;
     self->m_sndSlots[0].m_unk10 = 0;
     self->m_sndSlots[0].m_unk14 = 0;
     self->m_sndSlots[0].m_unk18 = utlRandHigh(1, arg3, 4);
@@ -187,10 +187,10 @@ extern "C" void emySetSound(EmyMain *self, int arg1, int arg2, int arg3)
 extern "C" void emyAddSound(EmyMain *self, int arg1, int arg2, int arg3)
 {
     for (int i = 0; i < 4; i++) {
-        if (self->m_sndSlots[i].m_unk00 == 0) {
-            self->m_sndSlots[i].m_unk00 = arg1;
+        if (self->m_sndSlots[i].m_sndId == 0) {
+            self->m_sndSlots[i].m_sndId = arg1;
             self->m_sndSlots[i].m_unk10 = 0;
-            self->m_sndSlots[i].m_unk0C = arg2;
+            self->m_sndSlots[i].m_sndKind = arg2;
             self->m_sndSlots[i].m_unk14 = 0;
             self->m_sndSlots[i].m_unk18 = utlRandHigh(1, arg3, 4);
             return;
@@ -201,8 +201,8 @@ extern "C" void emyAddSound(EmyMain *self, int arg1, int arg2, int arg3)
 extern "C" void emyStopSound(EmyMain *self, int arg1)
 {
     for (int i = 0; i < 4; i++) {
-        if (self->m_sndSlots[i].m_unk00 == arg1) {
-            if (self->m_sndSlots[i].m_unk0C < 3) {
+        if (self->m_sndSlots[i].m_sndId == arg1) {
+            if (self->m_sndSlots[i].m_sndKind < 3) {
                 gamSndSeMessage((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
             } else {
                 gamSndStreamMessage((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
@@ -215,9 +215,9 @@ extern "C" void emyStopSound(EmyMain *self, int arg1)
 extern "C" void emyStopSounds(EmyMain *self)
 {
     for (int i = 0; i < 4; i++) {
-        int id = self->m_sndSlots[i].m_unk00;
+        int id = self->m_sndSlots[i].m_sndId;
         if (id != 0) {
-            if (self->m_sndSlots[i].m_unk0C < 3) {
+            if (self->m_sndSlots[i].m_sndKind < 3) {
                 gamSndSeMessage((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
             } else {
                 gamSndStreamMessage((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
@@ -230,7 +230,7 @@ extern "C" void emyStopSounds(EmyMain *self)
 extern "C" void emyForgetSounds(EmyMain *self, int arg1)
 {
     for (int i = 0; i < 4; i++) {
-        if (self->m_sndSlots[i].m_unk0C == arg1) {
+        if (self->m_sndSlots[i].m_sndKind == arg1) {
             memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
     }
@@ -243,12 +243,12 @@ extern "C" int func_001656B4(EmyMain *self)
     if (r == 3 && self->m_curState == r) {
         return 0;
     }
-    return self->m_unk10 == 0;
+    return self->m_noBite == 0;
 }
 
 extern "C" int emyCanBeBitten(EmyMain *self)
 {
-    if (self->m_unk10 != 0) {
+    if (self->m_noBite != 0) {
         return 0;
     }
     return self->m_stateFlags[self->m_curState] != 0;
@@ -728,7 +728,7 @@ extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, 
     self->m_owner = theOwner;
     self->m_voiceHandle = -1;
     self->m_vtbl = &_vt$6EmyOut;
-    self->m_unk1C = 0;
+    self->m_poseQueued = 0;
     self->m_unk20 = 0;
     self->m_voiceWait = utlRandRange(8, 0x18);
 #ifdef AVOID_UB

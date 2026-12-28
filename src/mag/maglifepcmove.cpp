@@ -172,7 +172,7 @@ extern "C" float pcSlideAlongWall(MagLifePC *self, DogVector *out, const DogVect
         normalVec.m_z *= length;
         *out = normalVec;
     }
-    if (self->m_unk218 != 0.0f) {
+    if (self->m_debug_draw != 0.0f) {
         if (D_00297304 == 0) {
             DogVector *point = D_00664600;
             int remaining = 3;
@@ -434,7 +434,7 @@ extern "C" float pcCheckMove(MagLifePC *self, DogVector *origin, DogVector *move
         normalVec.m_z *= length;
         *out = normalVec;
     }
-    if (self->m_unk218 != 0.0f && D_00297344 == 0) {
+    if (self->m_debug_draw != 0.0f && D_00297344 == 0) {
         D_00297344 = 1;
         sceneAddStrip(self->m_scene, 3, (int)D_00664640.m_tri, (int)D_00297350, 0, -1);
     }
@@ -456,12 +456,12 @@ extern "C" void pcMoveBy(MagLifePC *self, DogVector *move, float rot, float turn
     } else {
         DogVector origin(actor->m_pos);
         DogVector adjusted;
-        if (pcCheckMove(self, &origin, move, &adjusted, self->m_unk210, self->m_unk214) < 0.0f) {
+        if (pcCheckMove(self, &origin, move, &adjusted, self->m_move_radius, self->m_wall_offset) < 0.0f) {
             self->m_actor->moveBy(*move, rot, turn);
         } else {
             mimuPrintVec(&adjusted.m_x);
             DogVector current(self->m_actor->m_pos);
-            if (pcCheckMove(self, &current, &adjusted, 0, self->m_unk210, self->m_unk214) < 0.0f) {
+            if (pcCheckMove(self, &current, &adjusted, 0, self->m_move_radius, self->m_wall_offset) < 0.0f) {
                 self->m_actor->moveBy(adjusted, rot, turn);
             } else {
                 DogVector moveDir(*move);
@@ -472,14 +472,14 @@ extern "C" void pcMoveBy(MagLifePC *self, DogVector *move, float rot, float turn
                 bool canMove;
                 if (dot >= 0.7999999523162842f || dot <= -0.7999999523162842f) {
                     canMove = false;
-                    if (pcSlideBetweenWalls(self, &origin, move, &adjusted, self->m_unk210, self->m_unk214) == 0.0f) {
+                    if (pcSlideBetweenWalls(self, &origin, move, &adjusted, self->m_move_radius, self->m_wall_offset) == 0.0f) {
                         canMove = true;
                     }
                 } else {
                     canMove = true;
                 }
                 if (canMove) {
-                    float result = pcCheckMove(self, &current, &adjusted, 0, self->m_unk210, self->m_unk214);
+                    float result = pcCheckMove(self, &current, &adjusted, 0, self->m_move_radius, self->m_wall_offset);
                     register DogActor *adjustedActor PS2_REG("$3") = self->m_actor;
                     if (result < 0.0f) {
                         adjustedActor->moveBy(adjusted, rot, turn);
@@ -519,7 +519,7 @@ extern "C" int pcTankMove(MagLifePC *self, BedPad *pad)
     const char *startMotion = 0;
     const char *motion;
     int forwardOrBackward = 0;
-    if (absX / magnitude < self->m_unk1FC) {
+    if (absX / magnitude < self->m_forward_cos) {
         turnStick = x;
         int startIndex;
         int index;
@@ -588,7 +588,7 @@ extern "C" int pcTankMove(MagLifePC *self, BedPad *pad)
     float vry;
     actor = self->m_actor;
     if (forwardOrBackward == 1) {
-        turn = turnStick * self->m_unk204;
+        turn = turnStick * self->m_turn_rate;
         vry = actor->getCurRotY();
     } else {
         vry = actor->m_base_rot.m_y;

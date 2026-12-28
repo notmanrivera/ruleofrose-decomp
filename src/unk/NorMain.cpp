@@ -47,7 +47,7 @@ extern "C" void norMainInit(NorMain *self, const NorInitParam *arg1)
     self->m_stateModes[11] = c8;
     self->m_stateModes[2] = c3;
     self->m_stateModes[12] = c9;
-    self->m_unk22C = 0;
+    self->m_sawTarget = 0;
     self->m_stateModes[0] = one;
     self->m_stateModes[1] = one;
     self->m_stateModes[4] = one;
@@ -108,14 +108,14 @@ extern "C" void norMainInit(NorMain *self, const NorInitParam *arg1)
     param.m_unk04 = c3;
     achrSetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_isAngry = 0;
-    self->m_unk238 = 0;
-    self->m_unk23C = 0;
-    gamGetPcStat(&D_007812C0, 0x1C, &self->m_unk234);
+    self->m_flinchCount = 0;
+    self->m_hitCount = 0;
+    gamGetPcStat(&D_007812C0, 0x1C, &self->m_pcMaxHp);
     self->m_funcCount = 0;
     self->m_callback = D_002EFA00;
-    self->m_unk236 = p->m_unk14;
-    self->m_unk254 = c9;
-    self->m_unk250 = 0;
+    self->m_initHp = p->m_initHp;
+    self->m_comboStep = c9;
+    self->m_comboPhase = 0;
     ((GamSysWork *)D_007A4440.m_varBufA)->m_unk650 = 0;
     ((GamSysWork *)D_007A4440.m_varBufA)->m_unk64C = 0;
 }
@@ -134,41 +134,41 @@ NorMain::~NorMain()
 extern "C" void think__7NorMain(NorMain *self)
 {
     if (self->m_thinkEnable != 0 && self->m_nextState == -1) {
-        if (self->m_unk218 != 0 && norCheckAnger(self) != 0) {
+        if (self->m_canAnger != 0 && norCheckAnger(self) != 0) {
             self->m_nextState = 5;
             return;
         }
-        if (self->m_unk220 != 0 && norCheckPcState4(self) != 0) {
+        if (self->m_canCoax != 0 && norCheckPcState4(self) != 0) {
             self->m_nextState = 7;
         }
-        if (self->m_unk21C != 0 && func_0015130C(self) != 0) {
+        if (self->m_canEvent != 0 && func_0015130C(self) != 0) {
             self->m_nextState = 6;
         }
-        if (self->m_unk204[4] != 0 && norCheckHpQuarter(self) != 0) {
+        if (self->m_canTrans[4] != 0 && norCheckHpQuarter(self) != 0) {
             self->m_nextState = 4;
         }
-        if (self->m_unk204[3] != 0 && (self->m_flags30 & 0x11) == 1) {
-            self->m_unk238++;
+        if (self->m_canTrans[3] != 0 && (self->m_flags30 & 0x11) == 1) {
+            self->m_flinchCount++;
             const int table[6] = { 0, 50, 30, 40, 60, 100 };
-            if (utlRandRange(0, 0x63) < table[self->m_unk238]) {
-                self->m_unk238 = 0;
+            if (utlRandRange(0, 0x63) < table[self->m_flinchCount]) {
+                self->m_flinchCount = 0;
                 self->m_nextState = 3;
                 return;
             }
         }
-        if (self->m_unk204[2] != 0 && bwnIsBiting(self->m_id) != -1) {
+        if (self->m_canTrans[2] != 0 && bwnIsBiting(self->m_id) != -1) {
             self->m_holdTimer = utlRandRange(0x1E, 0x3C);
             self->m_nextState = 2;
         }
         int seen = norCheckNear(self);
-        if (self->m_unk22C != 0) {
-            self->m_unk22C = seen;
-            if (self->m_unk22C == 0 && self->m_unk204[1] != 0) {
+        if (self->m_sawTarget != 0) {
+            self->m_sawTarget = seen;
+            if (self->m_sawTarget == 0 && self->m_canTrans[1] != 0) {
                 self->m_nextState = 1;
             }
         } else {
-            self->m_unk22C = seen;
-            if (self->m_unk22C != 0 && self->m_unk204[0] != 0) {
+            self->m_sawTarget = seen;
+            if (self->m_sawTarget != 0 && self->m_canTrans[0] != 0) {
                 self->m_nextState = 0;
             }
         }
@@ -190,7 +190,7 @@ void NorMain::updateState()
         int next = self->m_nextState;
         if (next != -1) {
             int st = brainTake(self->m_brain, next);
-            self->m_unk22C = 0;
+            self->m_sawTarget = 0;
             if (st != 0) {
                 self->m_curState = st;
                 self->m_stateChanged = 1;
@@ -231,9 +231,9 @@ int NorMain::enterState()
     base += self->m_curState * count;
     for (int i = 0; i < count; ++i) {
         if (base[i] != 0) {
-            self->m_unk204[i] = 1;
+            self->m_canTrans[i] = 1;
         } else {
-            self->m_unk204[i] = 0;
+            self->m_canTrans[i] = 0;
         }
     }
     cur = self->m_curState;
@@ -263,9 +263,9 @@ extern "C" int norCheckAnger(NorMain *self)
     if (self->m_isAngry != 0) {
         return 0;
     }
-    register int max PS2_REG("$2") = self->m_unk234;
+    register int max PS2_REG("$2") = self->m_pcMaxHp;
     int half = max >> 1;
-    if ((int)sp0 < half || self->m_funcCount >= 0xE11 || self->m_unk23C >= 4) {
+    if ((int)sp0 < half || self->m_funcCount >= 0xE11 || self->m_hitCount >= 4) {
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
         self->m_flag400Timer = 6;
         self->m_isAngry = 1;
@@ -351,7 +351,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
 
     gamGetPcStat(&D_007812C0, 0x1B, &sp0);
     flag = false;
-    if ((int)sp0 < ((self->m_unk234 * 3) >> 2))
+    if ((int)sp0 < ((self->m_pcMaxHp * 3) >> 2))
     {
         flag = true;
     }
@@ -359,7 +359,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
         flag = 1;
     }
     achrGetValue((ACHRstat *)self->m_objStat, 0x1B, &sp0);
-    if (sp0 < ((unsigned int)self->m_unk236 >> 1)) {
+    if (sp0 < ((unsigned int)self->m_initHp >> 1)) {
         flag = 1;
     }
     if (self->m_isAngry != 0 || flag == 0) {

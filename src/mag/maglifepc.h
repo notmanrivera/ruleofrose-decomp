@@ -63,7 +63,7 @@ struct MagLifePCModeRun2D : public MagLifePCMode {
 
 // Size: 0x08 bytes (placed at MagLifePC + 0x148, next at +0x150; _vt$17MagLifePCModeTurn at 0x0011C028)
 struct MagLifePCModeTurn : public MagLifePCMode {
-    float m_unk04;                  // +0x04 (size 0x04, float accessed in maglifepcmode)
+    float m_startYaw;                  // +0x04 (size 0x04, float accessed in maglifepcmode)
     virtual void init(MagLifePC &thePC);
 };
 
@@ -79,10 +79,10 @@ struct MagLifePCModeAtkMove2D : public MagLifePCMode {
 
 // Size: 0x10 bytes (placed at MagLifePC + 0x158, next at +0x168; _vt$22MagLifePCModeAttacking at 0x0011C07C)
 struct MagLifePCModeAttacking : public MagLifePCMode {
-    int m_unk04;                    // +0x04 (size 0x04) - 0x0011C084: sw $zero, 0x4($v1) (in __9MagLifePC, $v1 = this + 0x158)
+    int m_combo;                    // +0x04 (size 0x04) - 0x0011C084: sw $zero, 0x4($v1) (in __9MagLifePC, $v1 = this + 0x158)
     int m_next;                     // +0x08 (size 0x04) - 0x0011C088: sw $zero, 0x8($v1) (in __9MagLifePC)
-    int m_unk0C;                    // +0x0C (size 0x04) - 0x0011C080: sw $zero, 0xC($v1) (in __9MagLifePC)
-    MagLifePCModeAttacking() { m_unk04 = 0; m_next = 0; m_unk0C = 0; }
+    int m_atkKind;                    // +0x0C (size 0x04) - 0x0011C080: sw $zero, 0xC($v1) (in __9MagLifePC)
+    MagLifePCModeAttacking() { m_combo = 0; m_next = 0; m_atkKind = 0; }
     virtual void init(MagLifePC &thePC);
 };
 
@@ -134,9 +134,9 @@ struct MagLifePCModeUnhold : public MagLifePCMode {
 
 // Size: 0x0C bytes (placed at MagLifePC + 0x194, next at +0x1A0; _vt$17MagLifePCModeRide at 0x0011C0B0)
 struct MagLifePCModeRide : public MagLifePCMode {
-    int m_unk04;                    // +0x04 (size 0x04) - 0x0011C0BC: sw $zero, 0x4($s7) (in __9MagLifePC); 0x0011BE94: sw $zero, 0x198($s0) (in reset4MapJump)
+    int m_active;                    // +0x04 (size 0x04) - 0x0011C0BC: sw $zero, 0x4($s7) (in __9MagLifePC); 0x0011BE94: sw $zero, 0x198($s0) (in reset4MapJump)
     int m_type;                     // +0x08 (size 0x04) - ride kind 1..4, set in init__17MagLifePCModeRideR9MagLifePC, switched on in live__17MagLifePCModeRideR9MagLifePC
-    MagLifePCModeRide() { m_unk04 = 0; }
+    MagLifePCModeRide() { m_active = 0; }
     virtual void init(MagLifePC &thePC);
 };
 
@@ -320,20 +320,20 @@ struct MagLifePC : public MagLifeControlChara {
     float m_analog_stick_min;       // +0x1F8 (size 0x04) - 0x0011AC64: lwc1 $f1, 0x1F8($s1); 0x0011B9C0: swc1 $f20, 0x1F8($s0)
 
     // Proposed name: m_cos_angle1 (init cosf(5 deg), set to cosf(deg * PI / 180) for deg in (0, 90) in pcSetParam case 7)
-    float m_unk1FC;                 // +0x1FC (size 0x04) - 0x0011BA4C: swc1 $f0, 0x1FC($s0); 0x0011C1B0: swc1 $f0, 0x1FC($fp)
+    float m_forward_cos;                 // +0x1FC (size 0x04) - 0x0011BA4C: swc1 $f0, 0x1FC($s0); 0x0011C1B0: swc1 $f0, 0x1FC($fp)
 
     // Proposed name: m_cos_angle2 (init cosf(89 deg), set to cosf(deg * PI / 180) for deg in (0, 90) in pcSetParam case 8)
     float m_unk200;                 // +0x200 (size 0x04) - 0x0011BAB8: swc1 $f0, 0x200($s0); 0x0011C1B4: swc1 $f0, 0x200($fp)
 
-    float m_unk204;                 // +0x204 (size 0x04) - 0x0011BADC: swc1 $f20, 0x204($s0) (range [0, 10)); 0x0011C160: swc1 $f6, 0x204($fp) (0.07f)
+    float m_turn_rate;                 // +0x204 (size 0x04) - 0x0011BADC: swc1 $f20, 0x204($s0) (range [0, 10)); 0x0011C160: swc1 $f6, 0x204($fp) (0.07f)
     float m_unk208;                 // +0x208 (size 0x04) - 0x0011BB50: swc1 $f0, 0x208($s0) (deg / 180.0f); 0x0011C164: swc1 $f5, 0x208($fp) (0.9f)
 
     // Name of ours (init 0.001f, range (0, 1); compared against m_stick_change in pcGetStickYaw)
     float m_stick_change_min;       // +0x20C (size 0x04) - 0x0011B140: lwc1 $f0, 0x20C($s0); 0x0011BB74: swc1 $f20, 0x20C($s0)
 
-    float m_unk210;                 // +0x210 (size 0x04) - 0x0011B74C: lwc1 $f12, 0x210($s1); 0x0011BBB8: swc1 $f20, 0x210($s0) (init 45.0f)
-    float m_unk214;                 // +0x214 (size 0x04) - 0x0011B72C: lwc1 $f1, 0x214($s1); 0x0011BBFC: swc1 $f20, 0x214($s0) (init 20.0f)
-    float m_unk218;                 // +0x218 (size 0x04) - 0x0011BC24: swc1 $f20, 0x218($s0); 0x0011C174: swc1 $f0, 0x218($fp) (init 0.0f)
+    float m_move_radius;                 // +0x210 (size 0x04) - 0x0011B74C: lwc1 $f12, 0x210($s1); 0x0011BBB8: swc1 $f20, 0x210($s0) (init 45.0f)
+    float m_wall_offset;                 // +0x214 (size 0x04) - 0x0011B72C: lwc1 $f1, 0x214($s1); 0x0011BBFC: swc1 $f20, 0x214($s0) (init 20.0f)
+    float m_debug_draw;                 // +0x218 (size 0x04) - 0x0011BC24: swc1 $f20, 0x218($s0); 0x0011C174: swc1 $f0, 0x218($fp) (init 0.0f)
 
     // Returned by pcGetWeaponKind in vfunc_16; +1 returned by pcCalcAttackStat when attacking
     int m_weapon;                   // +0x21C (size 0x04) - 0x0011AD58: lw $v0, 0x21C($a3); 0x0011B364: sw $v0, 0x21C($s0)

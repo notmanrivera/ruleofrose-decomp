@@ -403,8 +403,8 @@ extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *arg0, EffSteam1Arg *arg1)
 
     temp_s2 = &arg0->m_mat;
     if (init__4Eff0P7Eff0Arg(arg0, arg1) != 0) {
-        arg0->m_unk70 = arg1->m_unk24;
-        arg0->m_unk74 = arg1->m_unk28;
+        arg0->m_scale = arg1->m_scale;
+        arg0->m_speed = arg1->m_speed;
         temp_v0 = arg1->m_minTime;
         arg0->m_minTime = temp_v0;
         int lo = (temp_v0 >= 0) ? temp_v0 : 0;
@@ -472,8 +472,8 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *arg0)
                 float rnd = ((float)effRand() * 0.34999990463256836f) / 255.0f;
                 register float half PS2_REG("$f2") = 0.5f;
                 float f = half;
-                param.m_scale = arg0->m_unk70;
-                param.m_speed = arg0->m_unk74 * (rnd + 0.75f);
+                param.m_scale = arg0->m_scale;
+                param.m_speed = arg0->m_speed * (rnd + 0.75f);
                 register float fade PS2_REG("$f4") = 1.0f - ((float)(t * t) * 0.0009999999310821295f);
                 *(m2c_block16 *)&param.m_color = *(m2c_block16 *)&arg0->m_color;
                 param.m_fadeSpeed = fade;
@@ -1137,18 +1137,18 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
         register float rippleSize PS2_REG("$f5") = 15.0f;
         register float scale PS2_REG("$f6") = 1.5f;
         register float spread PS2_REG("$f7") = 1.75f;
-        arg0->m_unk48 = rainAlpha;
-        arg0->m_unk34 = size;
+        arg0->m_dropAlpha = rainAlpha;
+        arg0->m_dropSpace = size;
         arg0->m_speedY = speed;
-        arg0->m_unk40 = radius;
-        arg0->m_unk44 = rippleAlpha;
-        arg0->m_unk50 = rippleSize;
-        arg0->m_unk54 = scale;
-        arg0->m_unk3C = one;
-        arg0->m_unk58 = one;
-        arg0->m_unk5C = spread;
+        arg0->m_dropHeight = radius;
+        arg0->m_dropColor = rippleAlpha;
+        arg0->m_rippleSize = rippleSize;
+        arg0->m_rippleSpace = scale;
+        arg0->m_dropWidth = one;
+        arg0->m_splashAlpha = one;
+        arg0->m_splashScale = spread;
         cellSize = 500.0f;
-        arg0->m_unk4C = 0.0f;
+        arg0->m_rippleAlpha = 0.0f;
     } else {
         register float one PS2_REG("$f0") = 1.0f;
         register float size PS2_REG("$f7") = 120.0f;
@@ -1158,17 +1158,17 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
         register float rainAlpha PS2_REG("$f3") = 0.19999999f;
         register float scale PS2_REG("$f5") = 1.5f;
         register float spread PS2_REG("$f6") = 1.75f;
-        arg0->m_unk50 = rippleSize;
+        arg0->m_rippleSize = rippleSize;
         arg0->m_speedY = speed;
-        arg0->m_unk3C = density;
-        arg0->m_unk34 = size;
-        arg0->m_unk40 = size;
-        arg0->m_unk48 = rainAlpha;
-        arg0->m_unk44 = one;
-        arg0->m_unk54 = scale;
-        arg0->m_unk4C = one;
-        arg0->m_unk58 = one;
-        arg0->m_unk5C = spread;
+        arg0->m_dropWidth = density;
+        arg0->m_dropSpace = size;
+        arg0->m_dropHeight = size;
+        arg0->m_dropAlpha = rainAlpha;
+        arg0->m_dropColor = one;
+        arg0->m_rippleSpace = scale;
+        arg0->m_rippleAlpha = one;
+        arg0->m_splashAlpha = one;
+        arg0->m_splashScale = spread;
         cellSize = 200.0f;
     }
 

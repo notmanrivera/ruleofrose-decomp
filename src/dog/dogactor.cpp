@@ -61,8 +61,8 @@ int DogActor::allocPosture(int theNo)
         return -1;
     }
     if (!m_posture) {
-        m_unk1C8 = get_nNode(theNo);
-        int size = m_unk1C8 * sizeof(I3mPosture) * 2 + (m_unk1C8 + 1) * 2;
+        m_node_num = get_nNode(theNo);
+        int size = m_node_num * sizeof(I3mPosture) * 2 + (m_node_num + 1) * 2;
         m_posture = (I3mPosture *)D_006E9800.alloc(size, -1);
         if (!m_posture) {
             ASSERT(m_posture != __null);
@@ -71,8 +71,8 @@ int DogActor::allocPosture(int theNo)
             }
         }
         memset(m_posture, 0, size);
-        m_unk1D0 = m_posture + m_unk1C8;
-        m_assign_tbl = (short *)(m_posture + m_unk1C8 * 2);
+        m_posture_old = m_posture + m_node_num;
+        m_assign_tbl = (short *)(m_posture + m_node_num * 2);
         makeAssignTable(theNo);
         m_motion_now.setMainMotion(theNo);
     }
@@ -594,7 +594,7 @@ void DogActor::init()
     getSubMode()->m_step = -1;
     getSubMode()->m_mode = -1;
     m_id = -1;
-    m_unk1A4 = 0;
+    m_pack_top = 0;
     m_unk1BC = 0;
     m_max_motion = 0;
     m_motion_data = 0;
@@ -615,12 +615,12 @@ void DogActor::init()
     }
     m_motion_cmd_idx = -1;
     for (i = 0; i < 8; i++) {
-        m_unk42C[i] = -1;
+        m_motion_cmd[i] = -1;
     }
     m_rot_y_aar = 0.0f;
     m_unk454 = 0;
-    m_unk4B0[0] = m_unk4B0[1] = m_unk4B0[2] = m_unk4B0[3] = 1.0f;
-    m_unk4A0[0] = m_unk4A0[1] = m_unk4A0[2] = m_unk4A0[3] = m_rot_y_aar;
+    m_attn_mul[0] = m_attn_mul[1] = m_attn_mul[2] = m_attn_mul[3] = 1.0f;
+    m_attn_add[0] = m_attn_add[1] = m_attn_add[2] = m_attn_add[3] = m_rot_y_aar;
     m_unk4C0 = 0.1f;
     m_unk4C4 = 1;
     m_unk4C5 = 1;
@@ -956,9 +956,9 @@ void DogActor::freeAll(int theAll)
         m_posture = 0;
     }
     DogModel::vfunc06(1);
-    if (m_unk1A4) {
-        D_006E9800.free(m_unk1A4);
-        m_unk1A4 = 0;
+    if (m_pack_top) {
+        D_006E9800.free(m_pack_top);
+        m_pack_top = 0;
     }
 }
 
@@ -1216,7 +1216,7 @@ void DogActor::getMotionPosRot(DogVector &thePos, DogVector &theRot)
             }
             thePos = m_pos;
         } else {
-            thePos = m_unk3B0;
+            thePos = m_aux_pos;
             theRot = m_base_rot;
         }
     } else {
@@ -1637,7 +1637,7 @@ void DogActor::setMotionCmd(const int *theCmd, int theLength)
     ASSERT(theCmd);
     ASSERT(theLength > 0 && theLength <= DOG_MAX_MOTION_CMD);
     for (int i = 0; i < theLength; i++) {
-        m_unk42C[i] = theCmd[i];
+        m_motion_cmd[i] = theCmd[i];
     }
     m_motion_cmd_idx = 0;
 }
@@ -1652,7 +1652,7 @@ void DogActor::bakeMotionOffset()
     m_dirty = 1;
     m_rot_offset.set(0.0f, 0.0f, 0.0f, 1.0f);
     m_dirty = 1;
-    getMotionPosRot(m_unk3B0, m_base_rot);
+    getMotionPosRot(m_aux_pos, m_base_rot);
 }
 
 
@@ -1970,7 +1970,7 @@ int DogActor::playSubMotionByID(int theSub, int theID, const char **theNodes)
         int i = i3mGetNodeIndexByName(n, *p);
         ASSERT(i >= 0);
         m_motion_now.m_sub[theSub].m_mask[i / 32] |= 1 << SHIFT_COUNT(i);
-        m_unk1D0[i] = m_posture[i];
+        m_posture_old[i] = m_posture[i];
     }
     m_motion_now.setSubMotion(theSub, n);
     return n;
@@ -2027,7 +2027,7 @@ int DogActor::playSubMotionByName(int theSub, const char *theName, const char **
         int i = i3mGetNodeIndexByName(n, *p);
         ASSERT(i >= 0);
         m_motion_now.m_sub[theSub].m_mask[i / 32] |= 1 << SHIFT_COUNT(i);
-        m_unk1D0[i] = m_posture[i];
+        m_posture_old[i] = m_posture[i];
     }
     m_motion_now.setSubMotion(theSub, n);
     return n;
@@ -2630,7 +2630,7 @@ int DogActor::attachMotionPack(BedPfh *thePfh, int theIndex)
 
 
 // 0x0010CD5C: sets the actor up from a pack (thePfh; a copy of it when
-// theMode is 2, kept in m_unk1A4 when theMode > 0): its first file is the
+// theMode is 2, kept in m_pack_top when theMode > 0): its first file is the
 // model (vfunc14), its second, if any, the motions (attachMotionPack).
 int DogActor::initPackage(BedPfh *thePfh, void *theTex, int theMode, int theFlag)
 {
@@ -2645,7 +2645,7 @@ int DogActor::initPackage(BedPfh *thePfh, void *theTex, int theMode, int theFlag
     BedPfh pfh;
     pfh.setTop(top);
     if (theMode > 0) {
-        m_unk1A4 = top;
+        m_pack_top = top;
     }
     BedPfh model(pfh.getFileTop(0));
     pfh.getName(0);
@@ -2864,7 +2864,7 @@ int DogActor::playCmdMotion(int theID, int theFlag)
     if (t != 0.0f) {
         m_motion_now.m_main.m_time = t;
     }
-    m_unk450 = 1;
+    m_cmd_wait = 1;
     return theID;
 }
 
@@ -2889,7 +2889,7 @@ int DogActor::playCmdMotion(int theID, int theFlag)
 
 
 
-// 0x0010D388: runs the motion commands (m_unk42C from m_motion_cmd_idx),
+// 0x0010D388: runs the motion commands (m_motion_cmd from m_motion_cmd_idx),
 // or else the main motion's end (m_motion_flag); then the blend-in offsets
 // and the eyes.
 void DogActor::updateMotion()
@@ -2899,7 +2899,7 @@ void DogActor::updateMotion()
         int loop = 1;
         while (loop) {
             int wait = 0;
-            int cmd = m_unk42C[m_motion_cmd_idx];
+            int cmd = m_motion_cmd[m_motion_cmd_idx];
             int op = (cmd >> 28) & 0xF;
             int flags = (cmd >> 22) & 0x3F;
             int p = (cmd >> 12) & 0x3FF;
@@ -2930,27 +2930,27 @@ void DogActor::updateMotion()
 
                 ASSERT(op1 < DOG_MAX_MOTION_CMD);
                 m_motion_cmd_idx = op1;
-                m_unk450 = 0;
+                m_cmd_wait = 0;
                 break;
             case 2:
-                if (!m_unk450 && playCmdMotion(op1, flags) < 0) {
+                if (!m_cmd_wait && playCmdMotion(op1, flags) < 0) {
                     goto next;
                 }
                 wait = 1;
                 break;
             case 3:
-                if (!m_unk450 && playCmdMotion(op1, flags) < 0) {
+                if (!m_cmd_wait && playCmdMotion(op1, flags) < 0) {
                     goto next;
                 }
                 wait = 2;
                 break;
             case 4:
-                if (!m_unk450) {
+                if (!m_cmd_wait) {
                     if (utlRandRange(0, 1000) >= p || playCmdMotion(op1, flags) < 0) {
                         goto next;
                     }
                 }
-                if (m_unk450 == 1) {
+                if (m_cmd_wait == 1) {
                     wait = 1;
                 }
                 break;
@@ -2969,7 +2969,7 @@ void DogActor::updateMotion()
                         ready();
                         m_motion_now.stop();
                     } else {
-                        m_unk450 = 0;
+                        m_cmd_wait = 0;
                         m_motion_cmd_idx++;
 
 
@@ -3351,7 +3351,7 @@ int DogActor::blendPosture(int theStep)
     }
     int i = 0;
     int offset;
-    while (i < m_unk1C8) {
+    while (i < m_node_num) {
         offset = i * 0x30;
 #ifdef TARGET_PC
         float rrr = getNodeBlendRatio(i);
@@ -3370,7 +3370,7 @@ int DogActor::blendPosture(int theStep)
         if (rrr != 1.0f) {
             func_0022F610((I3mPosture *)((char *)m_posture + offset),
                           (I3mPosture *)((char *)m_posture + offset),
-                          (I3mPosture *)((char *)m_unk1D0 + offset), rrr);
+                          (I3mPosture *)((char *)m_posture_old + offset), rrr);
         }
         asm volatile("" ::: "memory");
         i++;
@@ -3384,11 +3384,11 @@ int DogActor::blendPosture(int theStep)
         float *rot = m_posture[m_control_node].m_unk00 + 4;
         DogVector q;
         if (m_control_node_flg == 0) {
-            func_00231198((float *)&q, (float *)&m_unk3E0);
+            func_00231198((float *)&q, (float *)&m_control_rot);
             func_00230470(rot, (float *)&q, rot);
             func_00230660(rot, rot);
         } else {
-            func_00231198(rot, (float *)&m_unk3E0);
+            func_00231198(rot, (float *)&m_control_rot);
             func_00230660(rot, rot);
         }
     }
@@ -3524,8 +3524,8 @@ void DogActor::vfunc19(void *theRenderStage, int theUseMatrix, DogEntity *thePar
             f = 31 - f;
         }
         user = i3dGetUser((I3dOwner *)m_i3r_root, m_attention);
-        m_unk4B0[0] = m_unk4B0[1] = m_unk4B0[2] = f * 0.25f + 1.0f;
-        i3dSetUser((I3dOwner *)m_i3r_root, (int)m_unk4A0, m_attention);
+        m_attn_mul[0] = m_attn_mul[1] = m_attn_mul[2] = f * 0.25f + 1.0f;
+        i3dSetUser((I3dOwner *)m_i3r_root, (int)m_attn_add, m_attention);
     }
     if (m_timer) {
         DogDrawParam param;
@@ -3944,13 +3944,13 @@ int DogActor::setControlNode(const char *theName)
 // 0x0010EAA4
 DogVector *DogActor::getControlRot()
 {
-    return &m_unk3E0;
+    return &m_control_rot;
 }
 
 // 0x0010EAAC
 void DogActor::setControlRot(const DogVector &theV)
 {
-    m_unk3E0 = theV;
+    m_control_rot = theV;
 }
 
 
@@ -4171,7 +4171,7 @@ void DogActor::setBaseRotY(float theRot)
 // 0x0010EDBC: the current pose becomes the blend start.
 void DogActor::saveBlendPosture()
 {
-    memcpy(m_unk1D0, m_posture, m_unk1C8 * sizeof(I3mPosture));
+    memcpy(m_posture_old, m_posture, m_node_num * sizeof(I3mPosture));
 }
 
 // 0x0010EDEC: saves the current pose and motion state for blending.
@@ -4205,7 +4205,7 @@ DogActor::~DogActor()
 int DogActor::vfunc15(void *theData, void *theA, void *theB)
 {
     int ret = DogModel::vfunc15(theData, theA, theB);
-    memset(m_unk470, 0, 0x30);
+    memset(m_eye_rect, 0, 0x30);
     if (ret >= 0) {
         initEyes();
     }
@@ -4216,7 +4216,7 @@ int DogActor::vfunc15(void *theData, void *theA, void *theB)
 int DogActor::vfunc14(void *theTex, BedPfh *thePfh, int theA, int theB)
 {
     int ret = DogModel::vfunc14(theTex, thePfh, theA, theB);
-    memset(m_unk470, 0, 0x30);
+    memset(m_eye_rect, 0, 0x30);
     if (ret >= 0) {
         initEyes();
     }
@@ -4584,7 +4584,7 @@ void DogActor::resetForMap()
 
 
 
-// 0x0010F2DC: is theName the name of the first file in m_unk1A4's pack
+// 0x0010F2DC: is theName the name of the first file in m_pack_top's pack
 // (up to its extension)?
 int DogActor::isModelName(const char *theName)
 {
@@ -4592,10 +4592,10 @@ int DogActor::isModelName(const char *theName)
         ASSERT(theName);
         return 0;
     }
-    if (!m_unk1A4) {
+    if (!m_pack_top) {
         return 0;
     }
-    BedPfh pfh(m_unk1A4);
+    BedPfh pfh(m_pack_top);
     const char *name = pfh.getName(0);
     if (!name) {
         return 0;

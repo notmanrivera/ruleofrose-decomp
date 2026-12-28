@@ -299,7 +299,7 @@ extern "C" void dwfMainInit(DwfMain *self)
         achrSetValue((ACHRstat *)actor, 0x18, &stack);
     }
     self->m_variant = utlRandRange(0, 2);
-    self->m_unk07 = utlRandRange(0, 3);
+    self->m_voiceIdx = utlRandRange(0, 3);
     self->m_unk26C = dwfFindWeapon((ObjStat *)self->m_objStat);
     self->m_unk270 = dwfFindLimb((ACHRstat *)self->m_objStat);
 }
@@ -1278,7 +1278,7 @@ void DwfOutDisappear::enter()
     EmyOut *self = this;
     gamSetHidden(&D_007812C0, self->m_id, 1);
     emyOutPlayByKind(self, 0x1D, 0x100);
-    self->m_owner->m_unk0C = 0;
+    self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
@@ -1289,7 +1289,7 @@ void DwfOutDisappear::exit()
 {
     EmyOut *self = this;
     gamSetHidden(&D_007812C0, self->m_id, 0);
-    self->m_owner->m_unk0C = 1;
+    self->m_owner->m_canDamage = 1;
     gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
@@ -1301,7 +1301,7 @@ void DwfOutAppear::enter()
     EmyOut *self = this;
     ACHRstat *objStat;
 
-    self->m_owner->m_unk0C = 0;
+    self->m_owner->m_canDamage = 0;
     objStat = (ACHRstat *)self->m_objStat;
     objStat->m_flg |= 0x400;
     self->m_step = 0;
@@ -1327,7 +1327,7 @@ int DwfOutAppear::exec()
             gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-            self->m_owner->m_unk0C = 1;
+            self->m_owner->m_canDamage = 1;
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
         }
@@ -1972,7 +1972,7 @@ extern "C" int dwfAtkSwing(DwfOutAtkNear *self)
         itemId = gamGetUid(&D_007812C0, weapon);
         if (self->m_type == 2 && itemId == 0xA2E) {
             int hits = self->m_hitCount;
-            param.m_unk14 = weapon;
+            param.m_weaponOid = weapon;
             switch (hits) {
             case 1:
                 param.m_kind = 0x14;
@@ -1989,14 +1989,14 @@ extern "C" int dwfAtkSwing(DwfOutAtkNear *self)
                 param.m_kind = 0x13;
                 break;
             }
-            param.m_unk28 = self->m_range;
+            param.m_hitRange = self->m_range;
         } else {
             param.m_kind = 0x12;
             unqGetValue(D_007812C0.getUnqMan(), itemId, 0x28, &atkType);
             if (atkType == 4) {
-                param.m_unk28 = D_002F0FC0[self->m_type];
+                param.m_hitRange = D_002F0FC0[self->m_type];
             } else {
-                param.m_unk28 = D_002F0FD0[self->m_type];
+                param.m_hitRange = D_002F0FD0[self->m_type];
             }
         }
         TskAttack::create(self->m_id, &param.m_targetOid);
@@ -2239,7 +2239,7 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
                     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
                     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
                     emyManSetGrabber(&D_007B2140, self->m_grabSide, self->m_id);
-                    self->m_owner->m_unk150 = 1;
+                    self->m_owner->m_hitPose = 1;
                     float pos[4];
                     float rot[4];
                     pos[0] = pos[1] = pos[2] = pos[3] = 0.0f;
@@ -2276,7 +2276,7 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
                 scenePcMessage(D_006E9840.getScene(), 1, 0);
                 D_006E9840.attachActor(no, -1, 0);
                 emyManClearGrabber(&D_007B2140, self->m_grabSide);
-                self->m_owner->m_unk150 = 0;
+                self->m_owner->m_hitPose = 0;
                 emyOutPutAtTarget(self, &self->m_grabNode, &self->m_grabSide);
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x4000000);
                 if (self->m_grabSide == 0) {
@@ -2301,7 +2301,7 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
             emyOutPlayByKind(self, utlRandRange(0, 2) + 0x2B, 0);
-            self->m_owner->m_unk10 = 1;
+            self->m_owner->m_noBite = 1;
             self->m_step = 5;
         }
         break;
@@ -2316,7 +2316,7 @@ extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (DwfAnimDone(&D_007812C0, self)) {
             emyOutPlayByKind(self, 0x30, 0);
-            self->m_owner->m_unk10 = 0;
+            self->m_owner->m_noBite = 0;
             self->m_step = 7;
         }
         break;

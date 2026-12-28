@@ -821,7 +821,7 @@ void HfmOutWalk::enter()
     emyPlayMotion_v0(self, 0xC, 0);
     self->m_step = 0;
     self->setStep(3);
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
 }
 
 int HfmOutWalk::exec()
@@ -966,7 +966,7 @@ void HfmOutSlap::enter()
     self->m_unk48 = 0;
     emyPickTarget(self, 0x64);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
     self->m_step = 0;
 }
 
@@ -1123,7 +1123,7 @@ void HfmOutBreak::enter()
     emyPickTarget(self, 0x64);
     self->m_step = 0;
     self->m_owner->setThinkEnable(0);
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
 }
 
 int HfmOutBreak::exec()
@@ -1159,7 +1159,7 @@ void HfmOutWalk2::enter()
     emyPlayMotion_v0(self, 0xC, 0);
     self->m_step = 0;
     self->setStep(3);
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
 }
 
 int HfmOutWalk2::exec()
@@ -1318,7 +1318,7 @@ void HfmOutRide::enter()
 {
     HfmOutRide *self = this;
     emyPickTarget(self, 0x64);
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
     hfmRidePick(self);
 }
 
@@ -1677,7 +1677,7 @@ extern "C" void hfmRideThrownOff(HfmOutRide *self)
 {
 
     self->stopVoice();
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
     if (self->m_unk60 == 0) {
         scenePcMessage(D_006E9840.getScene(), 6, 0);
     } else {
@@ -1807,7 +1807,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                 self->m_unk60 = side;
                 ((HfmMain *)self->m_owner)->m_unk23C = side;
                 if (self->m_unk60 == 0) {
-                    self->m_owner->m_unk150 = 3;
+                    self->m_owner->m_hitPose = 3;
                     scenePcMessage(scene, 2, 0);
                     anim = 0x1D;
                     emyOutGetPosAhead(self, self->m_unk88, 45.0f);
@@ -1820,7 +1820,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                     }
                     self->m_unk94 = yaw;
                 } else {
-                    self->m_owner->m_unk150 = 4;
+                    self->m_owner->m_hitPose = 4;
                     scenePcMessage(scene, 7, 0);
                     anim = 0x1E;
                     emyOutGetPosAhead(self, self->m_unk88, 60.0f);
@@ -2105,7 +2105,7 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                     self->m_unk68 = utlRandRange(0x14, 0x28);
-                    self->m_owner->m_unk150 = 2;
+                    self->m_owner->m_hitPose = 2;
                     DogActor *actor = &scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid)];
                     emyOutGetPosAhead(self, vec, 26.5f);
                     actor->m_pos.m_x = vec[0];
@@ -2149,7 +2149,7 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
 extern "C" void hfmRideHangOff(HfmOutRide *self)
 {
 
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
     if (self->m_unk60 == 0) {
         scenePcMessage(D_006E9840.getScene(), 0xB, 0);
     } else {
@@ -2273,13 +2273,13 @@ void HfmOutDead::enter()
     param.m_rot[1] = 0.0f;
     param.m_unk08 = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
-    self->m_owner->m_unk0C = 0;
+    self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     emyPlayMotion_v0(self, 0x31, 0x100);
     emyStopSounds(self->m_owner);
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
 }
@@ -2301,7 +2301,7 @@ void HfmOutWin::enter()
     emyPickTarget(self, 0x64);
     emyOutMoveTo(self, self->m_targetOid, self->m_unk38);
     self->m_step = 0;
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
 }
 
 int HfmOutWin::exec()
@@ -2378,7 +2378,7 @@ void HfmOutBitten::exit()
 void HfmOutCounter::enter()
 {
     HfmOutCounter *self = this;
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
     emyPlayMotion_v0(self, 0x34, 0);
     emyOutPlaySound(self, 0x13);
     self->m_unk38 = 0;
@@ -2452,7 +2452,7 @@ void HfmOutTest::enter()
     HfmOutTest *self = this;
     self->m_step = 0;
     emyPlayMotion_v0(self, 0x10, 0);
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF470);

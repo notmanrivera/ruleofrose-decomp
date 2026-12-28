@@ -69,7 +69,7 @@ static inline int NorAnimDone(GamMan *world, EmyOut *obj)
 static inline void NorHitSlash(NorOutAttack *self, unsigned int target)
 {
     if (emyWeaponHitsXZ((unsigned int)self->m_id, 4, target, 55.0f) != 0) {
-        self->m_unk60 = 1;
+        self->m_hitPc = 1;
         emyOutPlaySound(self, 0x51);
         damageHit(0xBU, self->m_id, 0, 0, 0x23, target, 0);
     }
@@ -79,36 +79,36 @@ static inline void NorHitBite(NorOutAttack *self, unsigned int target)
 {
     if (emyWeaponHitsXZ((unsigned int)self->m_id, 2, target, 20.0f) != 0) {
         NorMain *owner = (NorMain *)self->m_owner;
-        NorInc(&owner->m_unk23C);
+        NorInc(&owner->m_hitCount);
         emyOutPlaySound(self, 0x50);
-        self->m_unk60 = 1;
+        self->m_hitPc = 1;
         damageHit(0xBU, self->m_id, 0, 0, 0x21, target, 0);
     }
 }
 
 extern "C" int norNextBlow(NorMain *self)
 {
-    if (++self->m_unk254 == D_002EFA60[self->m_unk250]) {
+    if (++self->m_comboStep == D_002EFA60[self->m_comboPhase]) {
         int r = utlRandRange(0, 0x63);
         if (r < 0x1E) {
-            self->m_unk250 = 0;
+            self->m_comboPhase = 0;
         } else if (r < 0x3C) {
-            self->m_unk250 = 1;
+            self->m_comboPhase = 1;
         } else if (r < 0x5A) {
-            self->m_unk250 = 2;
+            self->m_comboPhase = 2;
         } else {
-            self->m_unk250 = 3;
+            self->m_comboPhase = 3;
         }
-        self->m_unk254 = 0;
+        self->m_comboStep = 0;
     }
-    return D_00298DD8[self->m_unk250][self->m_unk254];
+    return D_00298DD8[self->m_comboPhase][self->m_comboStep];
 }
 
 void NorOutAttack::enter()
 {
     NorOutAttack *self = this;
     emyPickTarget(self, 0x64);
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
     norAtkPick(self);
 }
 
@@ -119,7 +119,7 @@ int NorOutAttack::exec()
     int ret;
     int res;
 
-    mode = self->m_unk40;
+    mode = self->m_mode;
     ret = -1;
     switch (mode) {
         case 0:
@@ -156,18 +156,18 @@ void NorOutAttack::exit()
 extern "C" void norAtkPick(NorOutAttack *self)
 {
     float dist;
-    self->m_unk3C = 0;
-    self->m_unk48 = 0;
-    self->m_unk54 = 0;
-    if (((NorMain *)self->m_owner)->m_unk218 == 0) {
+    self->m_walkTimer = 0;
+    self->m_frame = 0;
+    self->m_struggleCnt = 0;
+    if (((NorMain *)self->m_owner)->m_canAnger == 0) {
         int mode = norNextBlow((NorMain *)self->m_owner);
-        self->m_unk40 = mode;
+        self->m_mode = mode;
         switch (mode) {
         case 0: {
             dist = 88.5f;
             int tmp = utlRandHigh(0xA, 0x96, 3);
             self->m_step = 0;
-            self->m_unk38 = tmp;
+            self->m_walkLimit = tmp;
             break;
         }
         case 1:
@@ -175,14 +175,14 @@ extern "C" void norAtkPick(NorOutAttack *self)
             dist = 155.999985f;
             break;
         case 2:
-            self->m_unk60 = 0;
-            self->m_unk64 = 0;
-            self->m_unk48 = 0;
+            self->m_hitPc = 0;
+            self->m_hitDog = 0;
+            self->m_frame = 0;
             dist = 386.0f;
             self->m_step = 0;
             break;
         case 3:
-            self->m_unk78 = 0;
+            self->m_recoverCnt = 0;
             emyOutTurnTo(self, 0, 0.39269906282424927f);
             self->m_step = 0;
             return self->m_owner->setThinkEnable(0);
@@ -193,14 +193,14 @@ extern "C" void norAtkPick(NorOutAttack *self)
             r = 0;
         }
         if (r < 0x32) {
-            self->m_unk40 = 0;
+            self->m_mode = 0;
             int tmp = utlRandHigh(0xA, 0x96, 3);
             self->m_step = 0;
             dist = 88.5f;
-            self->m_unk38 = tmp;
+            self->m_walkLimit = tmp;
         } else {
             self->m_step = 0;
-            self->m_unk40 = 1;
+            self->m_mode = 1;
             dist = 155.999985f;
         }
     }
@@ -211,13 +211,13 @@ extern "C" void norAtkPickSlash(NorOutAttack *self)
 {
     int rnd;
 
-    self->m_unk3C = 0;
-    self->m_unk48 = 0;
-    self->m_unk54 = 0;
-    self->m_unk40 = 0;
+    self->m_walkTimer = 0;
+    self->m_frame = 0;
+    self->m_struggleCnt = 0;
+    self->m_mode = 0;
     rnd = utlRandHigh(0xA, 0x96, 3);
     self->m_step = 0;
-    self->m_unk38 = rnd;
+    self->m_walkLimit = rnd;
     emyOutMoveTo(self, self->m_targetOid, 88.5f);
 }
 
@@ -255,8 +255,8 @@ extern "C" int norSlashStep(NorOutAttack *self)
             }
             break;
         case 1:
-            frame = self->m_unk48 + 1;
-            self->m_unk48 = frame;
+            frame = self->m_frame + 1;
+            self->m_frame = frame;
             inRange1 = (float)NorInRange(frame, 15, 55);
             if (inRange1 != 0.0f) {
                 self->m_owner->setThinkEnable(0);
@@ -265,23 +265,23 @@ extern "C" int norSlashStep(NorOutAttack *self)
                 self->m_owner->setThinkEnable(1);
                 gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
-            inRange2 = (float)NorInRange(self->m_unk48, 20, 50);
+            inRange2 = (float)NorInRange(self->m_frame, 20, 50);
             if (inRange2 != 0.0f) {
-                if ((self->m_unk60 == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
+                if ((self->m_hitPc == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
                     targetPc = 0;
                     if (D_007A3350 != 0) {
                         targetPc = D_007A3350->m_oid;
                     }
                     NorHitSlash(self, targetPc);
                 }
-                if (self->m_unk64 == 0) {
+                if (self->m_hitDog == 0) {
                     if ((getBwnState__9MagSystem(&D_006E9840) != 0xA) && (getBwnState__9MagSystem(&D_006E9840) != 0xD)) {
                         targetDog = 0;
                         if (D_007A3354 != 0) {
                             targetDog = D_007A3354->m_oid;
                         }
                         if (emyWeaponHitsXZ((unsigned int)self->m_id, 4, targetDog, 55.0f) != 0) {
-                            self->m_unk64 = 1;
+                            self->m_hitDog = 1;
                             emyOutPlaySound(self, 0x51);
                             damageHit(0xBU, self->m_id, 0, 0, 0x23, targetDog, 0);
                         }
@@ -350,7 +350,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     switch (self->m_step) {
     case 0:
-        if (self->m_unk28 != 0) {
+        if (self->m_turnResult != 0) {
             int off = 0x18E00;
             self->m_owner->m_turnTask->m_active = 0;
             emyOutGetPos(self, pos);
@@ -363,12 +363,12 @@ extern "C" int norThrownOff(NorOutAttack *self)
     case 1:
         if (NorAnimDone(&D_007812C0, self)) {
             emyPlayMotion(self, 0x13, 0x100);
-            self->m_unk78 = utlRandRange(0x2D, 0x3C);
+            self->m_recoverCnt = utlRandRange(0x2D, 0x3C);
             self->m_step = 2;
         }
         break;
     case 2:
-        if (--self->m_unk78 <= 0) {
+        if (--self->m_recoverCnt <= 0) {
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
@@ -401,21 +401,21 @@ extern "C" int norWalkToBite(NorOutAttack *self)
                 self->m_owner->m_moveTask->stop();
                 return 9;
             }
-            if ((arrived == 1) || ((unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38)) {
+            if ((arrived == 1) || ((unsigned int)self->m_walkTimer >= (unsigned int)self->m_walkLimit)) {
                 self->m_owner->m_moveTask->stop();
                 emyOutPlaySound(self, 0x53);
                 emyOutPlaySound(self, 0x63);
-                self->m_unk64 = 0;
-                self->m_unk60 = 0;
+                self->m_hitDog = 0;
+                self->m_hitPc = 0;
                 emyPlayMotion(self, 0x1C, 0);
-                self->m_unk48 = 0;
+                self->m_frame = 0;
                 self->m_step = 1;
             }
             break;
         case 1:
             owner1 = self->m_owner;
-            frame1 = (unsigned int)self->m_unk48 + 1;
-            self->m_unk48 = (int)frame1;
+            frame1 = (unsigned int)self->m_frame + 1;
+            self->m_frame = (int)frame1;
             if (frame1 >= 0xFU) {
                 owner1->setThinkEnable(0);
                 gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
@@ -423,9 +423,9 @@ extern "C" int norWalkToBite(NorOutAttack *self)
                 owner1->setThinkEnable(1);
                 gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
-            inRange = (float)NorInRange(self->m_unk48, 19, 25);
+            inRange = (float)NorInRange(self->m_frame, 19, 25);
             if (inRange != 0.0f) {
-                if ((self->m_unk60 == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
+                if ((self->m_hitPc == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
                     targetPc = 0;
                     if (D_007A3350 != 0) {
                         targetPc = D_007A3350->m_oid;
@@ -433,26 +433,26 @@ extern "C" int norWalkToBite(NorOutAttack *self)
                     NorHitBite(self, targetPc);
                 }
                 norOwner = (NorMain *)self->m_owner;
-                if (((norOwner->m_unk218 == 0) || (norOwner->m_isAngry != 0)) && (self->m_unk64 == 0) && (getBwnState__9MagSystem(&D_006E9840) != 0xA) && (getBwnState__9MagSystem(&D_006E9840) != 0xD)) {
+                if (((norOwner->m_canAnger == 0) || (norOwner->m_isAngry != 0)) && (self->m_hitDog == 0) && (getBwnState__9MagSystem(&D_006E9840) != 0xA) && (getBwnState__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = 0;
                     if (D_007A3354 != 0) {
                         targetDog = D_007A3354->m_oid;
                     }
                     if (emyWeaponHitsXZ((unsigned int)self->m_id, 2, targetDog, 20.0f) != 0) {
                         emyOutPlaySound(self, 0x50);
-                        self->m_unk64 = 1;
+                        self->m_hitDog = 1;
                         damageHit(0xBU, self->m_id, 0, 0, 0x21, targetDog, 0);
                     }
                 }
             }
-            if (self->m_unk48 == 0x19) {
+            if (self->m_frame == 0x19) {
                 self->m_step = 3;
             }
             break;
         case 3:
             owner3 = self->m_owner;
-            frame3 = (unsigned int)self->m_unk48 + 1;
-            self->m_unk48 = (int)frame3;
+            frame3 = (unsigned int)self->m_frame + 1;
+            self->m_frame = (int)frame3;
             if (frame3 < 0x1EU) {
                 owner3->setThinkEnable(0);
                 gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
@@ -463,7 +463,7 @@ extern "C" int norWalkToBite(NorOutAttack *self)
             if (NorAnimDone(&D_007812C0, self)) {
                 self->m_owner->setThinkEnable(1);
                 gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-                self->m_unk48 = 0;
+                self->m_frame = 0;
                 norAtkPick(self);
             }
             break;
@@ -475,14 +475,14 @@ extern "C" void norHoldLetGo(NorOutAttack *self)
 {
     int off = offsetof(MagSystem, m_scene);
     self->stopVoice();
-    self->m_owner->m_unk150 = 0;
-    if (self->m_unk50 == 0) {
+    self->m_owner->m_hitPose = 0;
+    if (self->m_grabSide == 0) {
         scenePcMessage((MagScene *)((int)&D_006E9840 + off), 6, 0);
     } else {
         scenePcMessage((MagScene *)((int)&D_006E9840 + off), 9, 0);
     }
     emyOutPlaySound(self, 0x5B);
-    if (((NorMain *)self->m_owner)->m_unk218 == 0) {
+    if (((NorMain *)self->m_owner)->m_canAnger == 0) {
         emyOutPlaySound(self, 0x65);
     } else {
         emyOutPlaySound(self, 0x64);
@@ -533,7 +533,7 @@ extern "C" int norHold(NorOutAttack *self)
                         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
                         emyPlayMotion(self, 0x21, 0);
-                        self->m_unk48 = 0;
+                        self->m_frame = 0;
                         self->m_step = (int)arrived_2;
                     }
                 }
@@ -573,8 +573,8 @@ extern "C" int norHold(NorOutAttack *self)
 
 extern "C" void norGrab(NorOutAttack *self)
 {
-    self->m_unk48++;
-    if ((unsigned int)self->m_unk48 >= 11U) {
+    self->m_frame++;
+    if ((unsigned int)self->m_frame >= 11U) {
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     } else {
@@ -583,7 +583,7 @@ extern "C" void norGrab(NorOutAttack *self)
     }
 
     if (NorAnimDone(&D_007812C0, self) == 0) {
-        if ((float)NorInRange(self->m_unk48, 0x15, 0x19) == 0.0f) {
+        if ((float)NorInRange(self->m_frame, 0x15, 0x19) == 0.0f) {
             return;
         }
         if (emyIsNearAhead(80.0f, 0.7853981633974483f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
@@ -605,29 +605,29 @@ extern "C" void norGrab(NorOutAttack *self)
             gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-            self->m_unk74 = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+            self->m_holdYaw = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
             gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid);
             int side = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
-            self->m_unk50 = side;
-            ((NorMain *)self->m_owner)->m_unk24C = side;
-            if (self->m_unk50 == 0) {
-                self->m_owner->m_unk150 = 3;
+            self->m_grabSide = side;
+            ((NorMain *)self->m_owner)->m_grabSide = side;
+            if (self->m_grabSide == 0) {
+                self->m_owner->m_hitPose = 3;
                 scenePcMessage(scene, 2, 0);
                 anim = 0x28;
                 emyOutGetPosAhead(self, self->m_unk68, 60.0f);
-                float yaw = (float)((double)self->m_unk74 - 3.14159265358979323846);
+                float yaw = (float)((double)self->m_holdYaw - 3.14159265358979323846);
                 if ((double)yaw < -3.14159265358979323846) yaw = (float)((double)yaw + 6.28318530717958647692);
                 if ((double)yaw > 3.14159265358979323846) yaw = (float)((double)yaw - 6.28318530717958647692);
-                self->m_unk74 = yaw;
+                self->m_holdYaw = yaw;
             } else {
-                self->m_owner->m_unk150 = 4;
+                self->m_owner->m_hitPose = 4;
                 scenePcMessage(scene, 7, 0);
                 anim = 0x29;
                 emyOutGetPosAhead(self, self->m_unk68, 60.0f);
             }
             emyPlayMotion(self, anim, 0);
-            self->m_unk54 = 0;
-            self->m_unk48 = 0;
+            self->m_struggleCnt = 0;
+            self->m_frame = 0;
             self->m_step = 2;
         }
     } else {
@@ -646,21 +646,21 @@ extern "C" void norHoldStart(NorOutAttack *self)
     if (!NorAnimDone(&D_007812C0, self)) {
         return norHoldFollowPc(self);
     }
-    emyPlayMotion(self, (self->m_unk50 == 0) ? 0x24 : 0x25, 0x100);
+    emyPlayMotion(self, (self->m_grabSide == 0) ? 0x24 : 0x25, 0x100);
     self->m_step = 3;
-    self->m_unk58 = utlRandRange(5, 0x12);
+    self->m_biteDelay = utlRandRange(5, 0x12);
 }
 
 extern "C" void norHoldTick(NorOutAttack *self)
 {
     norHoldFollowPc(self);
     emyTickVoice(self, 0xC, 0x1E, 0x58);
-    if (--self->m_unk58 <= 0) {
-        self->m_unk5C = utlRandRange(1, 3);
+    if (--self->m_biteDelay <= 0) {
+        self->m_biteCount = utlRandRange(1, 3);
         emyPlayMotion(self, 0x1D, 0);
         self->m_step = 4;
     } else if (getPcState__9MagSystem(&D_006E9840) == 3) {
-        emyPlayMotion(self, (self->m_unk50 == 0) ? 0x26 : 0x27, 0x100);
+        emyPlayMotion(self, (self->m_grabSide == 0) ? 0x26 : 0x27, 0x100);
         self->m_step = 8;
     }
 }
@@ -668,11 +668,11 @@ extern "C" void norHoldTick(NorOutAttack *self)
 extern "C" void norBite(NorOutAttack *self)
 {
     emyTickVoice(self, 0xC, 0x1E, 0x58);
-    if (++self->m_unk48 == 3) {
-        NorInc(&((NorMain *)self->m_owner)->m_unk23C);
+    if (++self->m_frame == 3) {
+        NorInc(&((NorMain *)self->m_owner)->m_hitCount);
         damageHit(0xBU, self->m_id, 0, 0, 0x22, (unsigned int)self->m_targetOid, 0);
-        self->m_unk48 = 0;
-        if (--self->m_unk5C == 0) {
+        self->m_frame = 0;
+        if (--self->m_biteCount == 0) {
             self->m_step = 2;
         } else {
             self->m_step = 5;
@@ -685,7 +685,7 @@ extern "C" void norHoldNext(NorOutAttack *self)
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (NorAnimDone(&D_007812C0, self)) {
         if (getPcState__9MagSystem(&D_006E9840) == 3) {
-            emyPlayMotion(self, (self->m_unk50 == 0) ? 0x26 : 0x27, 0x100);
+            emyPlayMotion(self, (self->m_grabSide == 0) ? 0x26 : 0x27, 0x100);
             self->m_step = 8;
         } else {
             emyPlayMotion(self, 0x1D, 0);
@@ -716,13 +716,13 @@ extern "C" void norStruggle(NorOutAttack *self)
 {
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (getPcState__9MagSystem(&D_006E9840) == 3) {
-        if (++self->m_unk54 >= 0x51) {
+        if (++self->m_struggleCnt >= 0x51) {
             return norHoldLetGo(self);
         }
     } else {
-        emyPlayMotion(self, (self->m_unk50 == 0) ? 0x24 : 0x25, 0x100);
+        emyPlayMotion(self, (self->m_grabSide == 0) ? 0x24 : 0x25, 0x100);
         self->m_step = 3;
-        self->m_unk58 = utlRandRange(5, 0x12);
+        self->m_biteDelay = utlRandRange(5, 0x12);
     }
 }
 
@@ -741,7 +741,7 @@ extern "C" void norHoldFollowPc(NorOutAttack *self)
     int s1;
 
     emyOutGetPos(self, stack.vec);
-    stack.vec[3] = self->m_unk74;
+    stack.vec[3] = self->m_holdYaw;
     base = (int)&D_006E9840;
     s1 = (int)&((MagSystem *)base)->m_scene;
     if (scenePcMessage((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
@@ -764,7 +764,7 @@ void NorOutBitten::enter()
     self->m_step = 0;
     emyPlayMotion(self, 0x17, 0x100);
     self->m_unk44 = 0;
-    self->m_unk40 = 0;
+    self->m_hitPc = 0;
 }
 
 int NorOutBitten::exec()
@@ -787,8 +787,8 @@ int NorOutBitten::exec()
                 self->m_owner->setThinkEnable(0);
                 gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 emyPlayMotion(self, 0x18, 0);
-                self->m_unk3C = 0;
-                self->m_unk38 = 0;
+                self->m_frame = 0;
+                self->m_unbiteFrame = 0;
                 emyOutPlaySound(self, 0x56);
                 emyOutPlaySound(self, 0x63);
                 self->m_owner->setThinkEnable(0);
@@ -797,8 +797,8 @@ int NorOutBitten::exec()
             }
             goto done;
         case 1:
-            frame = self->m_unk3C + 1;
-            self->m_unk3C = frame;
+            frame = self->m_frame + 1;
+            self->m_frame = frame;
             if (frame < 0x30) {
                 self->m_owner->setThinkEnable(0);
                 gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
@@ -806,16 +806,16 @@ int NorOutBitten::exec()
                 self->m_owner->setThinkEnable(1);
                 gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             }
-            inRange = (float)NorInRange(self->m_unk3C, 0x1D, 0x2B);
-            if ((inRange != 0.0f) && (self->m_unk40 == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
+            inRange = (float)NorInRange(self->m_frame, 0x1D, 0x2B);
+            if ((inRange != 0.0f) && (self->m_hitPc == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
                 targetPc = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, targetPc, 40.0f) != 0) {
-                    self->m_unk40 = 1;
+                    self->m_hitPc = 1;
                     emyOutPlaySound(self, 0x51);
                     damageHit(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
                 }
             }
-            if (++self->m_unk38 == 0x17) {
+            if (++self->m_unbiteFrame == 0x17) {
                 damageHit(0xBU, self->m_id, 0, 0, 0x25, D_007A3354->m_oid, 0);
                 bwnUnbite(0);
             }
@@ -930,7 +930,7 @@ block_11:
             } while (tries < 3);
 walk_after:
             if (tries == 3) {
-                if (self->m_unk40 >= 2U) {
+                if (self->m_idleWalks >= 2U) {
                     utlRandRange(0, 0x63);
                 }
                 emyPlayMotion(self, 0xC, 0);
@@ -941,17 +941,17 @@ walk_after:
         case 1:
             if (self->m_moveResult != 0) {
                 self->m_owner->m_moveTask->stop();
-                self->m_unk40 = 0U;
+                self->m_idleWalks = 0U;
                 self->m_step = 0;
             }
             break;
 
         case 3:
-            timer = self->m_unk48 - 1;
-            self->m_unk48 = timer;
+            timer = self->m_waitTimer - 1;
+            self->m_waitTimer = timer;
             if (timer < 0) {
                 self->m_step = 0;
-                self->m_unk40 = self->m_unk40 + 1;
+                self->m_idleWalks = self->m_idleWalks + 1;
             }
             break;
 
@@ -961,14 +961,14 @@ walk_after:
                 tries = animDone != 0;
                 self->m_owner->m_actionDone = 1;
                 if (tries) {
-                    stepCount = self->m_unk40 + 1;
-                    self->m_unk40 = stepCount;
+                    stepCount = self->m_idleWalks + 1;
+                    self->m_idleWalks = stepCount;
                     if ((stepCount < 3U) && (utlRandRange(0, 0x63) < 0x32)) {
                         self->m_step = 0;
                     } else {
                         emyPlayStandMotion(self);
                         waitTimer = utlRandRange(0x14, 0x32);
-                        self->m_unk48 = waitTimer;
+                        self->m_waitTimer = waitTimer;
                         self->m_step = 3;
                     }
                 }
@@ -1038,13 +1038,13 @@ int NorOutBrownEv::exec()
 void NorOutCounter::enter()
 {
     NorOutCounter *self = this;
-    self->m_owner->m_unk150 = 0;
+    self->m_owner->m_hitPose = 0;
     emyOutPlaySound(self, 0x56);
     emyOutPlaySound(self, 0x63);
     emyPlayMotion(self, 0x2A, 0);
-    self->m_unk38 = 0;
-    self->m_unk40 = 0;
-    self->m_unk3C = 0;
+    self->m_frame = 0;
+    self->m_hitDog = 0;
+    self->m_hitPc = 0;
     self->m_step = 0;
     emyPickTarget(self, 0x64);
 }
@@ -1057,36 +1057,36 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
 
     switch (self->m_step) {
         case 0:
-            self->m_unk38++;
+            self->m_frame++;
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-            if ((float)NorInRange(self->m_unk38, 17, 38) != 0.0f) {
-                if ((self->m_unk3C == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
+            if ((float)NorInRange(self->m_frame, 17, 38) != 0.0f) {
+                if ((self->m_hitPc == 0) && (getPcState__9MagSystem(&D_006E9840) != 9)) {
                     register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
                     targetPc = pcOid;
                     if (emyWeaponHits((unsigned int)self->m_id, 4, pcOid, 65.0f) != 0) {
-                        NorInc(&((NorMain *)self->m_owner)->m_unk23C);
+                        NorInc(&((NorMain *)self->m_owner)->m_hitCount);
                         emyOutPlaySound(self, 0x50);
-                        self->m_unk3C = 1;
+                        self->m_hitPc = 1;
                         damageHit(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
                     }
                 }
                 NorMain *norOwner = (NorMain *)self->m_owner;
-                if (((norOwner->m_unk218 == 0) || (norOwner->m_isAngry != 0)) && (self->m_unk40 == 0) && (getBwnState__9MagSystem(&D_006E9840) != 0xA) && (getBwnState__9MagSystem(&D_006E9840) != 0xD)) {
+                if (((norOwner->m_canAnger == 0) || (norOwner->m_isAngry != 0)) && (self->m_hitDog == 0) && (getBwnState__9MagSystem(&D_006E9840) != 0xA) && (getBwnState__9MagSystem(&D_006E9840) != 0xD)) {
                     targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                     if (emyWeaponHits((unsigned int)self->m_id, 4, targetDog, 65.0f) != 0) {
                         emyOutPlaySound(self, 0x50);
-                        self->m_unk40 = 1;
+                        self->m_hitDog = 1;
                         damageHit(0xBU, self->m_id, 0, 0, 0x24, targetDog, 0);
                     }
                 }
             }
-            if (self->m_unk38 == 0x26) {
+            if (self->m_frame == 0x26) {
                 self->m_step = 2;
             }
             break;
         case 2:
-            self->m_unk38++;
+            self->m_frame++;
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
             if (NorAnimDone(&D_007812C0, self)) {
@@ -1123,7 +1123,7 @@ int NorOutCoax::exec()
     }
     switch (self->m_step) {
     case 0:
-        if (self->m_unk28 != 0) {
+        if (self->m_turnResult != 0) {
             self->m_owner->m_turnTask->m_active = 0;
             emyOutPlaySound(self, 0x59);
             emyPlayMotion(self, 0x12, 0);

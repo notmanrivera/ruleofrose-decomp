@@ -72,11 +72,11 @@ extern "C" void emyOutReset(EmyOut *theOut)
     ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
     gamClearObjFlag(&D_007812C0, arg0->m_oid, 0x400);
     ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
-    arg0->m_owner->m_unk1F8[1] = 0;
+    arg0->m_owner->m_turnTask[1] = 0;
     achrEndTasks(arg0->m_achr);
     ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
-    arg0->m_owner->m_unk2C = 1;
-    arg0->m_owner->m_unk10 = 0;
+    arg0->m_owner->m_actionDone = 1;
+    arg0->m_owner->m_noBite = 0;
     temp_v0 = arg0->m_sndHandle;
     if (temp_v0 >= 0) {
         sndSeStop(&D_007B2580, temp_v0);
@@ -233,7 +233,7 @@ extern "C" void emyOutMoveToPos(EmyOut *theOut, float *thePos, float theMargin)
 extern "C" void emyOutTurnTo(EmyOut *theOut, int theTarget, float theStopAngle)
 {
     TskEnemyTurnParam param;
-    param.m_donePtr = &theOut->m_unk28;
+    param.m_donePtr = &theOut->m_turnResult;
     param.m_oid = theOut->m_id;
     EmyMain *owner = theOut->m_owner;
     param.m_speed = owner->m_motSpeed;
@@ -328,7 +328,7 @@ extern "C" int emyOutPickWalk(EmyOut *theOut, int *arg1, int *arg2)
         if (arg0->m_owner->getType() == 0 ||
             arg0->m_owner->getType() == 2 ||
             arg0->m_owner->getType() == 1) {
-            int n = arg0->m_owner->m_unk06;
+            int n = arg0->m_owner->m_variant;
             n = n >= 3 ? 0 : n;
             result = D_002F1DE0[n];
             achrGetValue(arg0->m_achr,0x67,&sp0);
@@ -351,7 +351,7 @@ extern "C" int emyOutPickWalk(EmyOut *theOut, int *arg1, int *arg2)
 extern "C" int emyOutCheckReach(EmyOut *theOut, unsigned int arg1, int arg2, float fparg0, float fparg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
-    if (!gamExists(&D_007812C0, arg1) || arg0->m_unk24 == 2) {
+    if (!gamExists(&D_007812C0, arg1) || arg0->m_moveResult == 2) {
         ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 2;
     }
@@ -461,7 +461,7 @@ extern "C" void emyPlayMotion(EmyOut *theOut, int arg1, int arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     if (arg2 == 0) {
-        arg0->m_owner->m_unk2C = 0;
+        arg0->m_owner->m_actionDone = 0;
     }
     float temp_f12 = arg0->m_owner->m_motSpeed;
     float rate;
@@ -483,7 +483,7 @@ extern "C" void emyOutPlayMotionRate(EmyOut *theOut, int arg1, int arg2, float f
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float yaw[4];
     if (arg2 == 0) {
-        arg0->m_owner->m_unk2C = 0;
+        arg0->m_owner->m_actionDone = 0;
     }
     if (taskIsAlive(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
@@ -573,7 +573,7 @@ extern "C" void emyOutHoldPose(EmyOut *theOut)
     int var_a1;
     ACHRstat *temp_v1;
 
-    if (arg0->m_unk18 == 0) {
+    if (arg0->m_poseHeld == 0) {
         if (!(arg0->m_achr->m_flg & 0x400)) {
             temp_v0 = bwnIsBiting(arg0->m_oid);
             var_a1 = 9;
@@ -584,8 +584,8 @@ extern "C" void emyOutHoldPose(EmyOut *theOut)
             temp_v1 = arg0->m_achr;
             temp_v1->m_flg |= 0x400;
         }
-        arg0->m_unk18 = 1;
-        arg0->m_unk1C = 1;
+        arg0->m_poseHeld = 1;
+        arg0->m_poseQueued = 1;
     }
 }
 
@@ -628,8 +628,8 @@ extern "C" void emyOutLeavePose(EmyOut *theOut)
     unsigned int temp_v0_2;
     EmyMainView *temp_v1;
 
-    if (arg0->m_unk1C != 0) {
-        arg0->m_unk1C = 0;
+    if (arg0->m_poseQueued != 0) {
+        arg0->m_poseQueued = 0;
         temp_v1 = arg0->m_owner;
         temp_v0_2 = temp_v1->getType();
         switch (temp_v0_2) {
@@ -652,7 +652,7 @@ extern "C" void emyOutLeavePose(EmyOut *theOut)
             break;
         }
     }
-    arg0->m_unk18 = 0;
+    arg0->m_poseHeld = 0;
 }
 
 inline void bSetYaw(float *out,float v) { out[1] = v; }
@@ -666,7 +666,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
     unsigned int sp10,sp14;
     float rate;
     register int mode PS2_REG("$19");
-    if (flags == 0) self->m_owner->m_unk2C = 0;
+    if (flags == 0) self->m_owner->m_actionDone = 0;
     float v = self->m_owner->m_motSpeed;
     if (v != 0.0f) rate=v*0.016666666f;
     else rate=0.016666666f;
@@ -758,7 +758,7 @@ extern "C" int emyOutIsMotionDone(EmyOut *theOut)
     EmyOutView *arg0 = (EmyOutView *)theOut;
     int r = gamIsMotionDone(&D_007812C0, arg0->m_oid);
     if (r) {
-        arg0->m_owner->m_unk2C = 1;
+        arg0->m_owner->m_actionDone = 1;
     }
     return r;
 }
@@ -777,8 +777,8 @@ extern "C" void emyOutNoteFall(EmyOut *theOut)
     ror_enhance_fell(theOut->m_owner);
 #endif
     temp_v0 = arg0->m_owner;
-    temp_s0 = &temp_v0->m_unk1C8;
-    temp_v0_2 = temp_v0->m_unk1C8;
+    temp_s0 = &temp_v0->m_groupNo;
+    temp_v0_2 = temp_v0->m_groupNo;
     if (temp_v0_2 != 0) {
         temp_s0[1] = 5;
         temp_s0[3] = emyManTakeGroupNo(&D_007B2140, temp_v0_2);

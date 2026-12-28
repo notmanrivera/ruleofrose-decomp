@@ -768,7 +768,7 @@ void BdsOutDead::enter()
     param.m_rot[1] = 0.0f;
     param.m_unk08 = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
-    self->m_owner->m_unk0C = 0;
+    self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);

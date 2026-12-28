@@ -293,7 +293,7 @@ extern "C" int sndOpenBankOf(SndMan *arg0, int arg1, int arg2)
     if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
         return -1;
     }
-    return sndOpenBank(arg0, v->m_unk20, v, arg2);
+    return sndOpenBank(arg0, v->m_bank, v, arg2);
 }
 
 extern "C" int sndGetBankStateOf(SndMan *arg0, int arg1)
@@ -302,7 +302,7 @@ extern "C" int sndGetBankStateOf(SndMan *arg0, int arg1)
     if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
         return -1;
     }
-    return sndOpenBankSync(arg0, v->m_unk20);
+    return sndOpenBankSync(arg0, v->m_bank);
 }
 
 extern "C" void sndOpenBankNamed(SndMan *arg0, unsigned char *arg1, int arg2)
@@ -334,7 +334,7 @@ extern "C" int sndPlaySe(SndMan *arg0, int arg1)
     if (gamSndFindSe(snd, id, &p, 1) == 0) {
         return -1;
     }
-    return sndSePlay(arg0, p->m_unk20, p->m_unk22, p->m_unk24);
+    return sndSePlay(arg0, p->m_bank, p->m_prog, p->m_tone);
 }
 
 extern "C" int sndFindFreeNo(SndMan *arg0, int arg1)
@@ -522,11 +522,11 @@ extern "C" int sndOpenStreamIn(SndMan *arg0, const char *arg1, int arg2, int arg
             slot->m_adpcm.m_unk20 = 0;
         } else if (slot->m_adpcm.m_adpcmHandle != -1) {
             sndStopStream(arg0, slotId);
-            msg.m_unk1C = (int)arg1;
-            msg.m_unk2C = arg2;
-            msg.m_unk28 = arg4;
-            msg.m_unk0C = slotId;
-            msg.m_unk30 = slotId;
+            msg.m_name = (int)arg1;
+            msg.m_streamType = arg2;
+            msg.m_fadeMode = arg4;
+            msg.m_hnd = slotId;
+            msg.m_slotId = slotId;
             if (taskIsAlive(&D_007A3D80, arg0->m_unk1B14) == 0) {
                 TskSnd *task = (TskSnd *)operator new(0xC0);
                 tskSndCtor(task, 7, &msg);

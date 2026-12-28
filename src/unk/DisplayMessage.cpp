@@ -155,7 +155,7 @@ extern "C" void objSetMotionYaw(unsigned int arg0, float fparg0)
         if (obj != 0) {
             int *p = &obj->m_mtnTaskID;
             if (taskIsAlive(&D_007A3D80, *p) != 0) {
-                ((TskMtnMove *)taskFind(&D_007A3D80, *p))->m_unk6C = fparg0;
+                ((TskMtnMove *)taskFind(&D_007A3D80, *p))->m_yaw = fparg0;
             }
         }
     }
@@ -201,7 +201,7 @@ extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned i
         rot[2] = actor->m_rot.m_z;
         sceneChangeMotion(&D_006FBD80, arg0, arg1, arg2, arg3, arg4, fparg0);
         if (taskIsAlive(&D_007A3D80, *p) != 0) {
-            float ry = ((TskMtnMove *)taskFind(&D_007A3D80, *p))->m_unk6C;
+            float ry = ((TskMtnMove *)taskFind(&D_007A3D80, *p))->m_yaw;
             rot[0] = 0.0f;
             rot[1] = ry;
             rot[2] = 0.0f;

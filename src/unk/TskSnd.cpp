@@ -70,7 +70,7 @@ TskSnd::TskSnd(unsigned int mode, GamSndMessage *msg)
         m_func2C = D_002FEA30;
         break;
     case 7:
-        strncpy(m_name04, (const char *)msg->m_unk1C, 0x1B);
+        strncpy(m_name04, (const char *)msg->m_name, 0x1B);
         m_func2C = D_002FEA38;
         break;
     case 6:
@@ -213,9 +213,9 @@ extern "C" int tskSndStopLate(TskSnd *self)
     GamSndMessage msg;
 
     if (self->m_cnt++ >= self->m_maxCnt) {
-        msg.m_unk04 = 0;
-        msg.m_unk08 = 0;
-        msg.m_unk14 = 10;
+        msg.m_volL = 0;
+        msg.m_volR = 0;
+        msg.m_frames = 10;
         gamSndSeMessage(getSnd(&D_007812C0), self->m_unk80, 0x13, &msg);
         return 1;
     }

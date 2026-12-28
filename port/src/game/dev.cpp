@@ -132,7 +132,7 @@ static void tellSmells()
 
 int ror_dev_step()
 {
-    return D_007B205C->m_unk9C;
+    return D_007B205C->m_storyStep;
 }
 
 void ror_enhance_dev(EmyManager *foes)
@@ -195,7 +195,7 @@ void ror_enhance_dev(EmyManager *foes)
             gamRequestJump(&D_007812C0, 1, -1, -1, value, SAME_PLACE);
             break;
         case ROR_DEV_STEP:
-            D_007B205C->m_unk9C = value;
+            D_007B205C->m_storyStep = value;
             break;
         }
     }

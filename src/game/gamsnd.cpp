@@ -162,19 +162,19 @@ extern "C" void gamSndInit(GamSndMan *arg0)
     arg0->m_streamTable = (SND_PARAM *)D_006E9800.alloc( 0xC4E0, D_002FD770, 0x52, 0, 1);
     arg0->m_default.m_vol = 0x80;
     arg0->m_default.m_pan = 0x80;
-    arg0->m_default.m_unk2A = 0x6A4;
-    arg0->m_default.m_unk2C = 0x64;
-    arg0->m_default.m_unk2E = 0x80;
-    arg0->m_default.m_unk30 = 0;
-    arg0->m_bgmSlots[4].m_unk0C = -1;
+    arg0->m_default.m_nearDist = 0x6A4;
+    arg0->m_default.m_farDist = 0x64;
+    arg0->m_default.m_nearVol = 0x80;
+    arg0->m_default.m_farVol = 0;
+    arg0->m_bgmSlots[4].m_bgmStrId = -1;
     arg0->m_mstFade = -1;
     arg0->m_seFadeTask = -1;
     arg0->m_adpcmFadeTask = -1;
     arg0->m_currentBgm = -1;
-    arg0->m_bgmSlots[0].m_unk0C = -1;
-    arg0->m_bgmSlots[4].m_unk00 = 0;
-    arg0->m_bgmSlots[0].m_unk00 = 0;
-    arg0->m_unk186C = 0.5F;
+    arg0->m_bgmSlots[0].m_bgmStrId = -1;
+    arg0->m_bgmSlots[4].m_bgmSeId = 0;
+    arg0->m_bgmSlots[0].m_bgmSeId = 0;
+    arg0->m_placedVolScale = 0.5F;
     memset(arg0->m_bankIds, -1, 0x104);
 }
 
@@ -218,10 +218,10 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
     if (self->m_currentBgm < 0) {
         self->m_ambientNum = 0;
         ++self->m_currentBgm;
-        self->m_bgmSlots[self->m_currentBgm].m_unk00 = 0;
-        self->m_bgmSlots[self->m_currentBgm].m_unk0C = -1;
-        self->m_bgmSlots[self->m_currentBgm].m_unk18 = -1;
-        self->m_stream[self->m_currentBgm].m_unk00 = 0;
+        self->m_bgmSlots[self->m_currentBgm].m_bgmSeId = 0;
+        self->m_bgmSlots[self->m_currentBgm].m_bgmStrId = -1;
+        self->m_bgmSlots[self->m_currentBgm].m_placedStrId = -1;
+        self->m_stream[self->m_currentBgm].m_seId = 0;
         int offset = 0;
         int remaining = 47;
         do {
@@ -235,20 +235,20 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                         if (id != -1U && (flags & 0x100)) {
                             int status = gamSndIsStreamOn(self, id, channel->m_hnd);
                             if (status != 5 && status != -1) {
-                                self->m_bgmSlots[self->m_currentBgm].m_unk0C = channelAt(entries, offset)->m_strId;
+                                self->m_bgmSlots[self->m_currentBgm].m_bgmStrId = channelAt(entries, offset)->m_strId;
                                 if (taskIsAlive(&D_007A3D80, self->m_adpcmFadeTask)) {
                                     TskSnd *task = (TskSnd *)taskFind(&D_007A3D80, self->m_adpcmFadeTask);
-                                    sndFadeGetTarget(task, &self->m_bgmSlots[self->m_currentBgm].m_unk10, &self->m_bgmSlots[self->m_currentBgm].m_unk14);
+                                    sndFadeGetTarget(task, &self->m_bgmSlots[self->m_currentBgm].m_bgmStrLeft, &self->m_bgmSlots[self->m_currentBgm].m_bgmStrRight);
                                 } else {
-                                    self->m_bgmSlots[self->m_currentBgm].m_unk10 = channelAt(entries, offset)->m_left;
-                                    self->m_bgmSlots[self->m_currentBgm].m_unk14 = channelAt(entries, offset)->m_right;
+                                    self->m_bgmSlots[self->m_currentBgm].m_bgmStrLeft = channelAt(entries, offset)->m_left;
+                                    self->m_bgmSlots[self->m_currentBgm].m_bgmStrRight = channelAt(entries, offset)->m_right;
                                 }
                             }
                             int index = self->m_currentBgm;
-                            if (self->m_bgmSlots[index].m_unk10 == 0 && self->m_bgmSlots[index].m_unk14 == 0 && index > 0) {
-                                self->m_bgmSlots[index].m_unk0C = self->m_bgmSlots[index-1].m_unk0C;
-                                self->m_bgmSlots[self->m_currentBgm].m_unk10 = self->m_bgmSlots[self->m_currentBgm-1].m_unk10;
-                                self->m_bgmSlots[self->m_currentBgm].m_unk14 = self->m_bgmSlots[self->m_currentBgm-1].m_unk14;
+                            if (self->m_bgmSlots[index].m_bgmStrLeft == 0 && self->m_bgmSlots[index].m_bgmStrRight == 0 && index > 0) {
+                                self->m_bgmSlots[index].m_bgmStrId = self->m_bgmSlots[index-1].m_bgmStrId;
+                                self->m_bgmSlots[self->m_currentBgm].m_bgmStrLeft = self->m_bgmSlots[self->m_currentBgm-1].m_bgmStrLeft;
+                                self->m_bgmSlots[self->m_currentBgm].m_bgmStrRight = self->m_bgmSlots[self->m_currentBgm-1].m_bgmStrRight;
                             }
                         }
                     }
@@ -259,28 +259,28 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                         id = active->m_seId;
                         if ((id >> 24) == 0xB) {
                             int index = self->m_currentBgm;
-                            if (self->m_bgmSlots[index].m_unk00 == 0) {
-                                self->m_bgmSlots[index].m_unk00 = id;
+                            if (self->m_bgmSlots[index].m_bgmSeId == 0) {
+                                self->m_bgmSlots[index].m_bgmSeId = id;
                                 if (taskIsAlive(&D_007A3D80, self->m_seFadeTask)) {
                                     TskSnd *task = (TskSnd *)taskFind(&D_007A3D80, self->m_seFadeTask);
-                                    sndFadeGetTarget(task, &self->m_bgmSlots[self->m_currentBgm].m_unk04, &self->m_bgmSlots[self->m_currentBgm].m_unk08);
+                                    sndFadeGetTarget(task, &self->m_bgmSlots[self->m_currentBgm].m_bgmSeLeft, &self->m_bgmSlots[self->m_currentBgm].m_bgmSeRight);
                                 } else {
-                                    self->m_bgmSlots[self->m_currentBgm].m_unk04 = channelAt(entries, offset)->m_left;
-                                    self->m_bgmSlots[self->m_currentBgm].m_unk08 = channelAt(entries, offset)->m_right;
+                                    self->m_bgmSlots[self->m_currentBgm].m_bgmSeLeft = channelAt(entries, offset)->m_left;
+                                    self->m_bgmSlots[self->m_currentBgm].m_bgmSeRight = channelAt(entries, offset)->m_right;
                                 }
                             } else {
-                                self->m_stream[index].m_unk00 = id;
-                                self->m_stream[self->m_currentBgm].m_unk04 = channelAt(entries, offset)->m_left;
-                                self->m_stream[self->m_currentBgm].m_unk08 = channelAt(entries, offset)->m_right;
+                                self->m_stream[index].m_seId = id;
+                                self->m_stream[self->m_currentBgm].m_left = channelAt(entries, offset)->m_left;
+                                self->m_stream[self->m_currentBgm].m_right = channelAt(entries, offset)->m_right;
                             }
                         } else {
                             param = 0;
                             gamSndFindSe(self, active->m_seId, &param, 1);
                             GamSndChannel *entry = channelAt(entries, offset);
-                            if ((entry->flags & 0x10) || (param && param->m_unk36)) {
-                                self->m_ambient[self->m_ambientNum].m_unk00 = entry->m_seId;
-                                self->m_ambient[self->m_ambientNum].m_unk04 = channelAt(entries, offset)->m_left;
-                                self->m_ambient[self->m_ambientNum].m_unk08 = channelAt(entries, offset)->m_right;
+                            if ((entry->flags & 0x10) || (param && param->m_isAmbient)) {
+                                self->m_ambient[self->m_ambientNum].m_seId = entry->m_seId;
+                                self->m_ambient[self->m_ambientNum].m_left = channelAt(entries, offset)->m_left;
+                                self->m_ambient[self->m_ambientNum].m_right = channelAt(entries, offset)->m_right;
                                 ++self->m_ambientNum;
                             }
                         }
@@ -308,7 +308,7 @@ extern "C" void gamSndForgetKept(GamSndMan *arg0, int arg1, int arg2, int arg3) 
     arg0->m_currentBgm = 0;
 
     if (arg1 != 1) {
-        int *p = &arg0->m_bgmSlots[0].m_unk0C;
+        int *p = &arg0->m_bgmSlots[0].m_bgmStrId;
         if (arg3 != -1) {
             if (arg3 != *p) {
                 goto after_if1;
@@ -317,8 +317,8 @@ extern "C" void gamSndForgetKept(GamSndMan *arg0, int arg1, int arg2, int arg3) 
         } else {
             *p = arg3;
         }
-        arg0->m_bgmSlots[arg0->m_currentBgm].m_unk10 = 0;
-        arg0->m_bgmSlots[arg0->m_currentBgm].m_unk14 = 0;
+        arg0->m_bgmSlots[arg0->m_currentBgm].m_bgmStrLeft = 0;
+        arg0->m_bgmSlots[arg0->m_currentBgm].m_bgmStrRight = 0;
     }
 after_if1:
 
@@ -329,8 +329,8 @@ after_if1:
         if (arg2 != 0) {
             if (arg2 == *relative1620(base20, index * 0x24 + 0x1580)) {
                 *relative1620(base20, arg0->m_currentBgm * 0x24 + 0x1580) = 0;
-                arg0->m_bgmSlots[arg0->m_currentBgm].m_unk04 = 0;
-                arg0->m_bgmSlots[arg0->m_currentBgm].m_unk08 = 0;
+                arg0->m_bgmSlots[arg0->m_currentBgm].m_bgmSeLeft = 0;
+                arg0->m_bgmSlots[arg0->m_currentBgm].m_bgmSeRight = 0;
             }
             if (arg2 == *relative1620(base14, arg0->m_currentBgm * 0xC + 0x1640)) {
                 *relative1620(base14, arg0->m_currentBgm * 0xC + 0x1640) = 0;
@@ -338,12 +338,12 @@ after_if1:
             }
         } else {
             *relative1620(base20, index * 0x24 + 0x1580) = 0;
-            arg0->m_bgmSlots[arg0->m_currentBgm].m_unk04 = 0;
-            arg0->m_bgmSlots[arg0->m_currentBgm].m_unk08 = 0;
+            arg0->m_bgmSlots[arg0->m_currentBgm].m_bgmSeLeft = 0;
+            arg0->m_bgmSlots[arg0->m_currentBgm].m_bgmSeRight = 0;
             *relative1620(base14, arg0->m_currentBgm * 0xC + 0x1640) = 0;
         clear_1658:
-            arg0->m_stream[arg0->m_currentBgm].m_unk04 = 0;
-            arg0->m_stream[arg0->m_currentBgm].m_unk08 = 0;
+            arg0->m_stream[arg0->m_currentBgm].m_left = 0;
+            arg0->m_stream[arg0->m_currentBgm].m_right = 0;
         }
     }
 }
@@ -353,37 +353,37 @@ extern "C" void gamSndFadeOutKept(GamSndMan *arg0, int arg1)
     GamSndMessage msg;
 
     gamSndKeepPlaying(arg0, 0);
-    int val = arg0->m_bgmSlots[arg0->m_currentBgm].m_unk0C;
+    int val = arg0->m_bgmSlots[arg0->m_currentBgm].m_bgmStrId;
     if (val != -1 && arg1 != 1) {
-        msg.m_unk14 = 0x1E;
-        msg.m_unk04 = 0;
-        msg.m_unk08 = 0;
+        msg.m_frames = 0x1E;
+        msg.m_volL = 0;
+        msg.m_volR = 0;
         gamSndStreamMessage(arg0, val, 0x1B, &msg);
     }
     if (arg1 != 2) {
-        int val2 = arg0->m_bgmSlots[arg0->m_currentBgm].m_unk00;
+        int val2 = arg0->m_bgmSlots[arg0->m_currentBgm].m_bgmSeId;
         if (val2 != 0) {
-            msg.m_unk14 = 0x1E;
-            msg.m_unk04 = 0;
-            msg.m_unk08 = 0;
+            msg.m_frames = 0x1E;
+            msg.m_volL = 0;
+            msg.m_volR = 0;
             gamSndSeMessage(arg0, val2, 0x13, &msg);
         }
-        int val3 = arg0->m_stream[arg0->m_currentBgm].m_unk00;
+        int val3 = arg0->m_stream[arg0->m_currentBgm].m_seId;
         if (val3 != 0) {
-            msg.m_unk14 = 0x1E;
-            msg.m_unk04 = 0;
-            msg.m_unk08 = 0;
+            msg.m_frames = 0x1E;
+            msg.m_volL = 0;
+            msg.m_volR = 0;
             gamSndSeMessage(arg0, val3, 0x14, &msg);
         }
     }
     for (int i = 0; i < arg0->m_ambientNum; i++) {
-        msg.m_unk14 = 0x1E;
-        msg.m_unk04 = 0;
-        msg.m_unk08 = 0;
-        gamSndSeMessage(arg0, arg0->m_ambient[i].m_unk00, 0x15, &msg);
+        msg.m_frames = 0x1E;
+        msg.m_volL = 0;
+        msg.m_volR = 0;
+        gamSndSeMessage(arg0, arg0->m_ambient[i].m_seId, 0x15, &msg);
     }
     gamSndFadeOutPlaced(arg0);
-    arg0->m_unk1870 |= 1;
+    arg0->m_stateFlg |= 1;
 }
 
 extern const int D_002FD780[2];
@@ -392,75 +392,75 @@ extern "C" void gamSndPlayKept(GamSndMan *self, int restart, int mode, int reset
     GamSndMessage fade;
     int volume[2] ALIGNED(16);
     int query[2] ALIGNED(16);
-    self->m_unk1870 &= ~1;
+    self->m_stateFlg &= ~1;
     if (self->m_currentBgm >= 0) {
         if (reset) self->m_currentBgm = 0;
         memcpy(volume, D_002FD780, sizeof(D_002FD780));
         if (mode != 1) {
-            int id = self->m_bgmSlots[self->m_currentBgm].m_unk0C;
+            int id = self->m_bgmSlots[self->m_currentBgm].m_bgmStrId;
             if (id != -1) {
                 if (restart || !gamSndStreamMessage(self, id, 0x16, 0)) {
-                    gamSndPlayStreamAt(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0, 0, 0, 0x100);
-                    gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 4, (GamSndMessage *)1);
-                } else gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x18, 0);
-                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 2, (GamSndMessage *)volume);
-                fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk10;
-                fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk14;
-                fade.m_unk14 = 30;
-                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk0C, 0x13, &fade);
-                self->m_bgmSlots[self->m_currentBgm].m_unk0C = -1;
+                    gamSndPlayStreamAt(self, self->m_bgmSlots[self->m_currentBgm].m_bgmStrId, 0, 0, 0, 0x100);
+                    gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_bgmStrId, 4, (GamSndMessage *)1);
+                } else gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_bgmStrId, 0x18, 0);
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_bgmStrId, 2, (GamSndMessage *)volume);
+                fade.m_volL = self->m_bgmSlots[self->m_currentBgm].m_bgmStrLeft;
+                fade.m_volR = self->m_bgmSlots[self->m_currentBgm].m_bgmStrRight;
+                fade.m_frames = 30;
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_bgmStrId, 0x13, &fade);
+                self->m_bgmSlots[self->m_currentBgm].m_bgmStrId = -1;
             }
-            if (self->m_bgmSlots[self->m_currentBgm].m_unk18 != -1) {
-                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 0x18, 0);
-                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 2, (GamSndMessage *)volume);
-                fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk1C;
-                fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk20;
-                fade.m_unk14 = 30;
-                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk18, 0x14, &fade);
-                self->m_bgmSlots[self->m_currentBgm].m_unk18 = -1;
+            if (self->m_bgmSlots[self->m_currentBgm].m_placedStrId != -1) {
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_placedStrId, 0x18, 0);
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_placedStrId, 2, (GamSndMessage *)volume);
+                fade.m_volL = self->m_bgmSlots[self->m_currentBgm].m_placedStrLeft;
+                fade.m_volR = self->m_bgmSlots[self->m_currentBgm].m_placedStrRight;
+                fade.m_frames = 30;
+                gamSndStreamMessage(self, self->m_bgmSlots[self->m_currentBgm].m_placedStrId, 0x14, &fade);
+                self->m_bgmSlots[self->m_currentBgm].m_placedStrId = -1;
             }
         }
         if (mode != 2) {
-            int id = self->m_bgmSlots[self->m_currentBgm].m_unk00;
+            int id = self->m_bgmSlots[self->m_currentBgm].m_bgmSeId;
             if (id) {
-                if (!gamSndSeMessage(self, id, 0x16, 0)) gamSndPlaySeAt(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0, 0, 0);
-                if (self->m_bgmSlots[self->m_currentBgm].m_unk00 == 0x0B030352) gamSndSeMessage(self, 0x0B030352, 4, 0);
-                query[0] = self->m_bgmSlots[self->m_currentBgm].m_unk04;
-                query[1] = self->m_bgmSlots[self->m_currentBgm].m_unk08;
-                if (!gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x21, (GamSndMessage *)query)) {
-                    gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 2, (GamSndMessage *)volume);
-                    fade.m_unk04 = self->m_bgmSlots[self->m_currentBgm].m_unk04;
-                    fade.m_unk08 = self->m_bgmSlots[self->m_currentBgm].m_unk08;
-                    fade.m_unk14 = 30;
-                    gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_unk00, 0x13, &fade);
+                if (!gamSndSeMessage(self, id, 0x16, 0)) gamSndPlaySeAt(self, self->m_bgmSlots[self->m_currentBgm].m_bgmSeId, 0, 0, 0);
+                if (self->m_bgmSlots[self->m_currentBgm].m_bgmSeId == 0x0B030352) gamSndSeMessage(self, 0x0B030352, 4, 0);
+                query[0] = self->m_bgmSlots[self->m_currentBgm].m_bgmSeLeft;
+                query[1] = self->m_bgmSlots[self->m_currentBgm].m_bgmSeRight;
+                if (!gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_bgmSeId, 0x21, (GamSndMessage *)query)) {
+                    gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_bgmSeId, 2, (GamSndMessage *)volume);
+                    fade.m_volL = self->m_bgmSlots[self->m_currentBgm].m_bgmSeLeft;
+                    fade.m_volR = self->m_bgmSlots[self->m_currentBgm].m_bgmSeRight;
+                    fade.m_frames = 30;
+                    gamSndSeMessage(self, self->m_bgmSlots[self->m_currentBgm].m_bgmSeId, 0x13, &fade);
                 }
-                self->m_bgmSlots[self->m_currentBgm].m_unk00 = 0;
+                self->m_bgmSlots[self->m_currentBgm].m_bgmSeId = 0;
             }
-            id = self->m_stream[self->m_currentBgm].m_unk00;
+            id = self->m_stream[self->m_currentBgm].m_seId;
             if (id) {
-                if (!gamSndSeMessage(self, id, 0x16, 0)) gamSndPlaySeAt(self, self->m_stream[self->m_currentBgm].m_unk00, 0, 0, 0);
-                if (self->m_stream[self->m_currentBgm].m_unk00 == 0x0B030352) gamSndSeMessage(self, 0x0B030352, 4, 0);
-                query[0] = self->m_stream[self->m_currentBgm].m_unk04;
-                query[1] = self->m_stream[self->m_currentBgm].m_unk08;
-                if (!gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_unk00, 0x21, (GamSndMessage *)query)) {
-                    gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_unk00, 2, (GamSndMessage *)volume);
-                    fade.m_unk04 = self->m_stream[self->m_currentBgm].m_unk04;
-                    fade.m_unk08 = self->m_stream[self->m_currentBgm].m_unk08;
-                    fade.m_unk14 = 30;
-                    gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_unk00, 0x14, &fade);
+                if (!gamSndSeMessage(self, id, 0x16, 0)) gamSndPlaySeAt(self, self->m_stream[self->m_currentBgm].m_seId, 0, 0, 0);
+                if (self->m_stream[self->m_currentBgm].m_seId == 0x0B030352) gamSndSeMessage(self, 0x0B030352, 4, 0);
+                query[0] = self->m_stream[self->m_currentBgm].m_left;
+                query[1] = self->m_stream[self->m_currentBgm].m_right;
+                if (!gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_seId, 0x21, (GamSndMessage *)query)) {
+                    gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_seId, 2, (GamSndMessage *)volume);
+                    fade.m_volL = self->m_stream[self->m_currentBgm].m_left;
+                    fade.m_volR = self->m_stream[self->m_currentBgm].m_right;
+                    fade.m_frames = 30;
+                    gamSndSeMessage(self, self->m_stream[self->m_currentBgm].m_seId, 0x14, &fade);
                 }
-                self->m_stream[self->m_currentBgm].m_unk00 = 0;
+                self->m_stream[self->m_currentBgm].m_seId = 0;
             }
         }
         if (self->m_ambientNum > 0) {
             for (int i = 0; i < self->m_ambientNum; i++) {
-                if (!gamSndSeMessage(self, self->m_ambient[i].m_unk00, 0x16, 0)) gamSndPlaySeAt(self, self->m_ambient[self->m_currentBgm].m_unk00, 0, 0, 0);
-                gamSndSeMessage(self, self->m_ambient[i].m_unk00, 4, (GamSndMessage *)1);
-                gamSndSeMessage(self, self->m_ambient[i].m_unk00, 2, (GamSndMessage *)volume);
-                fade.m_unk04 = self->m_ambient[i].m_unk04;
-                fade.m_unk08 = self->m_ambient[i].m_unk08;
-                fade.m_unk14 = 30;
-                gamSndSeMessage(self, self->m_ambient[i].m_unk00, 0x15, &fade);
+                if (!gamSndSeMessage(self, self->m_ambient[i].m_seId, 0x16, 0)) gamSndPlaySeAt(self, self->m_ambient[self->m_currentBgm].m_seId, 0, 0, 0);
+                gamSndSeMessage(self, self->m_ambient[i].m_seId, 4, (GamSndMessage *)1);
+                gamSndSeMessage(self, self->m_ambient[i].m_seId, 2, (GamSndMessage *)volume);
+                fade.m_volL = self->m_ambient[i].m_left;
+                fade.m_volR = self->m_ambient[i].m_right;
+                fade.m_frames = 30;
+                gamSndSeMessage(self, self->m_ambient[i].m_seId, 0x15, &fade);
             }
             self->m_ambientNum = 0;
         }
@@ -474,8 +474,8 @@ extern "C" void gamSndClear(GamSndMan *self)
     self->m_currentBgm = -1;
     self->m_ambientNum = 0;
     for (i = 0; i < 4; i++) {
-        self->m_bgmSlots[i].m_unk0C = -1;
-        self->m_bgmSlots[i].m_unk00 = 0;
+        self->m_bgmSlots[i].m_bgmStrId = -1;
+        self->m_bgmSlots[i].m_bgmSeId = 0;
     }
     for (i = 0; i < 48; i++) {
         GamSndChannels *entries = &self->m_channels;
@@ -786,7 +786,7 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
         if (!left || abs(left - oldLeft) >= 33) left = (int)((left + oldLeft) * 0.75f);
         if (!right || abs(right - oldRight) >= 33) right = (int)((right + oldRight) * 0.75f);
         if (item->scene != gamGetMapNo(&D_007812C0)) {
-            float factor = self->m_unk186C;
+            float factor = self->m_placedVolScale;
             left = (int)((float)left * factor);
             right = (int)((float)right * factor);
         }
@@ -811,7 +811,7 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
         if (!left || abs(left - oldLeft) >= 33) left = (int)((left + oldLeft) * 0.75f);
         if (!right || abs(right - oldRight) >= 33) right = (int)((right + oldRight) * 0.75f);
         if (item->scene != gamGetMapNo(&D_007812C0)) {
-            float factor = self->m_unk186C;
+            float factor = self->m_placedVolScale;
             left = (int)((float)left * factor);
             right = (int)((float)right * factor);
         }
@@ -838,7 +838,7 @@ extern "C" void gamSndUpdatePlaced(GamSndMan *self, EffVec3 *position)
     GamSnd3D *nearest[4];
     TskVec4 v;
     int i;
-    if (self->m_unk1870&1) return;
+    if (self->m_stateFlg&1) return;
     if ((int)D_007812C0.m_sysFlg2>=0) {
         int scene=gamGetMapNo(&D_007812C0);
         WrdRoom *obj=wrdGetRoom(&D_00298EE0,scene);
@@ -875,9 +875,9 @@ extern "C" void gamSndUpdatePlaced(GamSndMan *self, EffVec3 *position)
                     if(handle!=-1) {
                         if(p->flags&1) {
                             GamSndMessage msg;
-                            msg.m_unk0C=handle;
+                            msg.m_hnd=handle;
                             GamSndChannel *entry=&self->m_channels.m_begin[handle];
-                            msg.m_unk20=entry->m_left; msg.m_unk24=entry->m_right; msg.m_unk04=0; msg.m_unk08=0; msg.m_unk14=10;
+                            msg.m_startL=entry->m_left; msg.m_startR=entry->m_right; msg.m_volL=0; msg.m_volR=0; msg.m_frames=10;
                             if(taskIsAlive(&D_007A3D80,self->m_adpcmFadeTask)) {
                                 taskKill(&D_007A3D80,self->m_adpcmFadeTask);
                                 self->m_adpcmFadeTask=-1;
@@ -923,27 +923,27 @@ extern "C" void gamSndFadeOutPlaced(GamSndMan *self)
                 GamSndChannels *channels = &self->m_channels;
                 GamSndChannel *channel = channelAt(channels, offset);
                 msg.m_u00 = id;
-                msg.m_unk0C = channel->m_hnd;
-                msg.m_unk20 = channel->m_left;
-                msg.m_unk24 = channel->m_right;
-                msg.m_unk14 = 30;
-                msg.m_unk04 = 0;
-                msg.m_unk08 = 0;
-                self->m_bgmSlots[self->m_currentBgm].m_unk18 = (*it).id;
-                self->m_bgmSlots[self->m_currentBgm].m_unk1C = channelAt(channels, offset)->m_left;
-                self->m_bgmSlots[self->m_currentBgm].m_unk20 = channelAt(channels, offset)->m_right;
+                msg.m_hnd = channel->m_hnd;
+                msg.m_startL = channel->m_left;
+                msg.m_startR = channel->m_right;
+                msg.m_frames = 30;
+                msg.m_volL = 0;
+                msg.m_volR = 0;
+                self->m_bgmSlots[self->m_currentBgm].m_placedStrId = (*it).id;
+                self->m_bgmSlots[self->m_currentBgm].m_placedStrLeft = channelAt(channels, offset)->m_left;
+                self->m_bgmSlots[self->m_currentBgm].m_placedStrRight = channelAt(channels, offset)->m_right;
                 gamSndStreamMessage(self, id, 0x15, &msg);
             }
         } else if (gamSndIsSeOn(self, id, handle)) {
             GamSndChannel *channel = &self->m_channels.m_begin[handle];
             msg.m_u00 = (*it).id;
-            msg.m_unk0C = channel->m_hnd;
-            msg.m_unk20 = channel->m_left;
-            msg.m_unk24 = channel->m_right;
-            msg.m_unk14 = 60;
-            msg.m_unk04 = 0;
-            msg.m_unk08 = 0;
-            msg.m_unk28 = 0;
+            msg.m_hnd = channel->m_hnd;
+            msg.m_startL = channel->m_left;
+            msg.m_startR = channel->m_right;
+            msg.m_frames = 60;
+            msg.m_volL = 0;
+            msg.m_volR = 0;
+            msg.m_fadeMode = 0;
             TskSnd *task = (TskSnd *)operator new(0xC0);
             tskSndCtor(task, 0, &msg);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
@@ -962,7 +962,7 @@ extern "C" int gamSndIsReady(GamSndMan *arg0, int arg1)
 
     r = gamSndFindSe(arg0, arg1, &p, 1);
     if (r != 0) {
-        r = gamSndIsBankLoaded(arg0, p->m_unk20,
+        r = gamSndIsBankLoaded(arg0, p->m_bank,
                           p->m_unk32, 1);
     }
     return r;
@@ -1279,11 +1279,11 @@ extern "C" int gamSndPlaySeAt(GamSndMan *self, unsigned int id, int pan, EffVec4
 extern "C" int gamSndPlaySe(GamSndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4, int arg5, int arg6) {
     GamSndMessage msg;
     if (arg5 != 0) {
-        msg.m_unk00 = arg1;
-        msg.m_unk04 = arg2;
-        msg.m_unk08 = arg3;
-        msg.m_unk18 = fparg0;
-        msg.m_unk10 = arg4;
+        msg.m_id = arg1;
+        msg.m_volL = arg2;
+        msg.m_volR = arg3;
+        msg.m_pitch = fparg0;
+        msg.m_reverb = arg4;
         int prio = D_007A3D80.m_base.m_stepCount + arg5;
         TskSnd *node = (TskSnd *)operator new(0xC0);
         tskSndCtor(node, 5, &msg);
@@ -1365,17 +1365,17 @@ extern "C" void gamSndSetStreamRange(GamSndMan *arg0, int arg1, int arg2, int ar
     SND_PARAM tmp;
 
     if (gamSndFindStream(arg0, arg1, &p) != 0) {
-        p->m_unk2A = arg2;
-        p->m_unk2C = arg3;
-        p->m_unk2E = arg4;
-        p->m_unk30 = arg5;
+        p->m_nearDist = arg2;
+        p->m_farDist = arg3;
+        p->m_nearVol = arg4;
+        p->m_farVol = arg5;
         return;
     }
     copySoundParam(&tmp, &arg0->m_default);
-    tmp.m_unk2A = arg2;
-    tmp.m_unk2C = arg3;
-    tmp.m_unk2E = arg4;
-    tmp.m_unk30 = arg5;
+    tmp.m_nearDist = arg2;
+    tmp.m_farDist = arg3;
+    tmp.m_nearVol = arg4;
+    tmp.m_farVol = arg5;
     gamSndSetStreamParam(arg0, arg1, &tmp);
 }
 
@@ -1435,8 +1435,8 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                                 return 0;
                             }
                             channelAt(channels, i * sizeof(GamSndChannel))->m_right = arg3->m_u00;
-                            channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_unk04;
-                            sndSetStream(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, -1024.0f, 0);
+                            channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_volL;
+                            sndSetStream(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_volL, -1024.0f, 0);
                             if (arg2 == 2) {
                                 return 0;
                             }
@@ -1457,8 +1457,8 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                                 return 0;
                             }
                             channelAt(channels, i * sizeof(GamSndChannel))->m_right = arg3->m_u00;
-                            channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_unk04;
-                            sndSetStream(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_unk04, arg3->m_f08, 0);
+                            channelAt(channels, i * sizeof(GamSndChannel))->m_left = arg3->m_volL;
+                            sndSetStream(&D_007B2580, channelAt(channels, i * sizeof(GamSndChannel))->m_hnd, arg3->m_u00, arg3->m_volL, arg3->m_f08, 0);
                             if (arg2 == 5) {
                                 return 0;
                             }
@@ -1466,11 +1466,11 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                         case 19:
                         {
                             arg3->m_u00 = arg1;
-                            arg3->m_unk0C = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
-                            arg3->m_unk20 = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
+                            arg3->m_hnd = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
+                            arg3->m_startL = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
                             int right = channelAt(channels, i * sizeof(GamSndChannel))->m_right;
-                            arg3->m_unk28 = 0;
-                            arg3->m_unk24 = right;
+                            arg3->m_fadeMode = 0;
+                            arg3->m_startR = right;
                             if (taskIsAlive(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
                                 taskKill(&D_007A3D80, arg0->m_adpcmFadeTask);
                                 arg0->m_adpcmFadeTask = -1;
@@ -1483,11 +1483,11 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                         case 27:
                         {
                             arg3->m_u00 = arg1;
-                            arg3->m_unk0C = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
-                            arg3->m_unk20 = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
+                            arg3->m_hnd = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
+                            arg3->m_startL = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
                             int right = channelAt(channels, i * sizeof(GamSndChannel))->m_right;
-                            arg3->m_unk28 = 1;
-                            arg3->m_unk24 = right;
+                            arg3->m_fadeMode = 1;
+                            arg3->m_startR = right;
                             if (taskIsAlive(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
                                 taskKill(&D_007A3D80, arg0->m_adpcmFadeTask);
                                 arg0->m_adpcmFadeTask = -1;
@@ -1500,11 +1500,11 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                         case 21:
                         {
                             arg3->m_u00 = arg1;
-                            arg3->m_unk0C = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
-                            arg3->m_unk20 = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
+                            arg3->m_hnd = channelAt(channels, i * sizeof(GamSndChannel))->m_hnd;
+                            arg3->m_startL = channelAt(channels, i * sizeof(GamSndChannel))->m_left;
                             int right = channelAt(channels, i * sizeof(GamSndChannel))->m_right;
-                            arg3->m_unk28 = 1;
-                            arg3->m_unk24 = right;
+                            arg3->m_fadeMode = 1;
+                            arg3->m_startR = right;
                             TskSnd *tsk = (TskSnd *)operator new(0xC0);
                             tskSndCtor(tsk, 1, arg3);
                             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
@@ -1635,8 +1635,8 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 {
                     int off = i * sizeof(GamSndChannel);
                     channelAt(chans, off)->m_left = arg3->m_u00;
-                    channelAt(chans, off)->m_right = arg3->m_unk04;
-                    sndSeSet(&D_007B2580, channelAt(chans, off)->m_hnd, arg3->m_u00, arg3->m_unk04, -1024.0f, 0);
+                    channelAt(chans, off)->m_right = arg3->m_volL;
+                    sndSeSet(&D_007B2580, channelAt(chans, off)->m_hnd, arg3->m_u00, arg3->m_volL, -1024.0f, 0);
                     if (arg2 == 2) {
                         return 0;
                     }
@@ -1653,10 +1653,10 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 case 11:
                 {
                     int off = i * sizeof(GamSndChannel);
-                    channelAt(chans, off)->m_right = arg3->m_unk04;
+                    channelAt(chans, off)->m_right = arg3->m_volL;
                     sp10 = arg3;
                     channelAt(chans, off)->m_left = arg3->m_u00;
-                    sndSeSet(&D_007B2580, channelAt(chans, off)->m_hnd, arg3->m_u00, arg3->m_unk04, arg3->m_f08, arg3->m_unk10);
+                    sndSeSet(&D_007B2580, channelAt(chans, off)->m_hnd, arg3->m_u00, arg3->m_volL, arg3->m_f08, arg3->m_reverb);
                     if (arg2 == 5) {
                         return 0;
                     }
@@ -1664,15 +1664,15 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 }
                 case 6:
                 case 12:
-                    sndSeSet(&D_007B2580, channelAt(chans, i * sizeof(GamSndChannel))->m_hnd, -1024, -1024, -1024.0f, sp10->m_unk10);
+                    sndSeSet(&D_007B2580, channelAt(chans, i * sizeof(GamSndChannel))->m_hnd, -1024, -1024, -1024.0f, sp10->m_reverb);
                     return 0;
                 case 19:
                 {
                     arg3->m_u00 = arg1;
                     int off = i * sizeof(GamSndChannel);
-                    arg3->m_unk0C = channelAt(chans, off)->m_hnd;
-                    arg3->m_unk20 = channelAt(chans, off)->m_left;
-                    arg3->m_unk24 = channelAt(chans, off)->m_right;
+                    arg3->m_hnd = channelAt(chans, off)->m_hnd;
+                    arg3->m_startL = channelAt(chans, off)->m_left;
+                    arg3->m_startR = channelAt(chans, off)->m_right;
                     if (taskIsAlive(&D_007A3D80, arg0->m_seFadeTask) != 0) {
                         taskKill(&D_007A3D80, arg0->m_seFadeTask);
                         arg0->m_seFadeTask = -1;
@@ -1687,9 +1687,9 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 {
                     arg3->m_u00 = arg1;
                     int off = i * sizeof(GamSndChannel);
-                    arg3->m_unk0C = channelAt(chans, off)->m_hnd;
-                    arg3->m_unk20 = channelAt(chans, off)->m_left;
-                    arg3->m_unk24 = channelAt(chans, off)->m_right;
+                    arg3->m_hnd = channelAt(chans, off)->m_hnd;
+                    arg3->m_startL = channelAt(chans, off)->m_left;
+                    arg3->m_startR = channelAt(chans, off)->m_right;
                     TskSnd *tsk = (TskSnd *)operator new(0xC0);
                     tskSndCtor(tsk, 0, arg3);
                     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
@@ -1699,14 +1699,14 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 {
                     arg3->m_u00 = arg1;
                     int off = i * sizeof(GamSndChannel);
-                    arg3->m_unk0C = channelAt(chans, off)->m_hnd;
-                    arg3->m_unk20 = channelAt(chans, off)->m_left;
-                    arg3->m_unk24 = channelAt(chans, off)->m_right;
-                    if (taskIsAlive(&D_007A3D80, arg0->m_unk1714) != 0) {
-                        taskKill(&D_007A3D80, arg0->m_unk1714);
-                        arg0->m_unk1714 = -1;
+                    arg3->m_hnd = channelAt(chans, off)->m_hnd;
+                    arg3->m_startL = channelAt(chans, off)->m_left;
+                    arg3->m_startR = channelAt(chans, off)->m_right;
+                    if (taskIsAlive(&D_007A3D80, arg0->m_altSeFadeTask) != 0) {
+                        taskKill(&D_007A3D80, arg0->m_altSeFadeTask);
+                        arg0->m_altSeFadeTask = -1;
                     }
-                    int *fadeTask = &arg0->m_unk1714;
+                    int *fadeTask = &arg0->m_altSeFadeTask;
                     TskSnd *tsk = (TskSnd *)operator new(0xC0);
                     tskSndCtor(tsk, 0, arg3);
                     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, fadeTask, 0x11);
@@ -1722,7 +1722,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 case 33:
                 {
                     GamSndChannel *ch2 = channelAt(chans, i * sizeof(GamSndChannel));
-                    if (ch2->m_left == arg3->m_u00 && ch2->m_right == arg3->m_unk04) {
+                    if (ch2->m_left == arg3->m_u00 && ch2->m_right == arg3->m_volL) {
                         return 1;
                     }
                     return 0;
@@ -1837,11 +1837,11 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             return;
         }
         GamTaskMan *man = &D_007A3D80;
-        msg.m_unk20 = arg0->m_masterLeft;
-        msg.m_unk24 = arg0->m_masterRight;
-        msg.m_unk04 = arg2;
-        msg.m_unk08 = arg3;
-        msg.m_unk14 = arg4;
+        msg.m_startL = arg0->m_masterLeft;
+        msg.m_startR = arg0->m_masterRight;
+        msg.m_volL = arg2;
+        msg.m_volR = arg3;
+        msg.m_frames = arg4;
         if (taskIsAlive(man, arg0->m_mstFade) != 0) {
             taskKill(man, arg0->m_mstFade);
             arg0->m_mstFade = -1;
@@ -1877,11 +1877,11 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             return;
         }
         GamTaskMan *man = &D_007A3D80;
-        msg.m_unk20 = arg0->m_seLeft;
-        msg.m_unk24 = arg0->m_seRight;
-        msg.m_unk04 = arg2;
-        msg.m_unk08 = arg3;
-        msg.m_unk14 = arg4;
+        msg.m_startL = arg0->m_seLeft;
+        msg.m_startR = arg0->m_seRight;
+        msg.m_volL = arg2;
+        msg.m_volR = arg3;
+        msg.m_frames = arg4;
         if (taskIsAlive(man, arg0->m_seFadeTask) != 0) {
             taskKill(man, arg0->m_seFadeTask);
             arg0->m_seFadeTask = -1;
@@ -1917,11 +1917,11 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             return;
         }
         GamTaskMan *man = &D_007A3D80;
-        msg.m_unk20 = arg0->m_adpcmLeft;
-        msg.m_unk24 = arg0->m_adpcmRight;
-        msg.m_unk04 = arg2;
-        msg.m_unk08 = arg3;
-        msg.m_unk14 = arg4;
+        msg.m_startL = arg0->m_adpcmLeft;
+        msg.m_startR = arg0->m_adpcmRight;
+        msg.m_volL = arg2;
+        msg.m_volR = arg3;
+        msg.m_frames = arg4;
         if (taskIsAlive(man, arg0->m_adpcmFadeTask) != 0) {
             taskKill(man, arg0->m_adpcmFadeTask);
             arg0->m_adpcmFadeTask = -1;
@@ -1953,7 +1953,7 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         } else if (arg2 > 100) {
             arg2 = 100;
         }
-        arg0->m_unk186C = (float)arg2 / 100.0f;
+        arg0->m_placedVolScale = (float)arg2 / 100.0f;
         break;
     case 29:
         gamSndKeepPlaying(arg0, arg2);
@@ -1963,11 +1963,11 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         break;
     case 31:
         gamSndKeepPlaying(arg0, arg2);
-        arg0->m_unk1870 |= 0x400;
+        arg0->m_stateFlg |= 0x400;
         break;
     case 32:
         gamSndPlayKept(arg0, 1, arg2, 0);
-        arg0->m_unk1870 &= ~0x400;
+        arg0->m_stateFlg &= ~0x400;
         break;
     }
 }
@@ -2008,10 +2008,10 @@ extern "C" void gamSndCalcVolumes(int mode, void *src, SND_PARAM *info, int *lef
     pos.f[3] = 1.0f;
     TskVec4 *direction = &dir;
     memset(direction, 0, sizeof(dir));
-    float farVol = info->m_unk30;
-    float nearVol = info->m_unk2E;
-    float nearDist = info->m_unk2A;
-    float farDist = info->m_unk2C;
+    float farVol = info->m_farVol;
+    float nearVol = info->m_nearVol;
+    float nearDist = info->m_nearDist;
+    float farDist = info->m_farDist;
     if (mode != 0) {
         if (mode != 1) { *right = 64; *left = 64; return; }
         const DogEntityEx *camera = soundCamera(&D_006FBD80);
@@ -2048,7 +2048,7 @@ GamTaskMan::GamTaskMan()
 {
     head4 = 0;
     m_history[0] = -1;
-    m_unk08 = 2;
+    m_nextId = 2;
     end = arr;
     head0 = 0;
 }
@@ -2115,20 +2115,20 @@ extern "C" int taskAdd(GamTaskMan *arg0, int arg1, int arg2, int arg3, int arg4,
     node->next = arg0->head4;
     node->state = 0;
     node->flags = arg8;
-    node->id = arg0->m_unk08++;
+    node->id = arg0->m_nextId++;
     if (arg7 != 0) {
         node->m_unk10 = arg7;
         *arg7 = node->id;
     }
     taskNoteId(arg0, node->id);
-    node->m_unk18 = arg6;
+    node->m_execParam = arg6;
     node->m_unk20 = arg5->get_task_type();
-    node->m_unk28 = arg3;
+    node->m_interval = arg3;
     node->m_unk24 = arg2;
     if (arg4 == 0) {
-        node->m_unk2C = 0;
+        node->m_endPrio = 0;
     } else {
-        node->m_unk2C = arg2 + arg4 - 1;
+        node->m_endPrio = arg2 + arg4 - 1;
     }
     node->prio = arg2;
     arg5->init();
@@ -2332,10 +2332,10 @@ extern "C" int taskStep(GamTaskMan *self)
     }
     while (current != 0) {
         if (current->state == 0) {
-            int result = current->obj->exec(current->id, self->m_base.m_unk24, current->m_unk18);
+            int result = current->obj->exec(current->id, self->m_base.m_stepTime, current->m_execParam);
             current->m_unk30 = current->prio;
-            current->prio += current->m_unk28;
-            if (result == 0 && (current->m_unk2C == 0 || current->prio <= (unsigned int)current->m_unk2C)) {
+            current->prio += current->m_interval;
+            if (result == 0 && (current->m_endPrio == 0 || current->prio <= (unsigned int)current->m_endPrio)) {
                 taskInsert(self, current);
             } else {
                 retired = current;
@@ -2344,7 +2344,7 @@ extern "C" int taskStep(GamTaskMan *self)
             retired = current;
         } else {
             current->m_unk30 = current->prio;
-            current->prio += current->m_unk28;
+            current->prio += current->m_interval;
             taskInsert(self, current);
         }
         self->popReady(&current);

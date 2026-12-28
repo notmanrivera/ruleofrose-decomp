@@ -53,7 +53,7 @@ public:
     int m_chrID;                        // +0x0C
     unsigned int m_curTargetOid;        // +0x10: the object it is heading for now (from m_targetOid)
     float m_speed;                      // +0x14: distance per step (m_cnt = distance / m_speed)
-    float m_unk18;                      // +0x18
+    float m_moveDist;                      // +0x18
     int m_type;                         // +0x1C
     TskVec4 m_targetPos;                // +0x20
     TskVec4 m_pos;                      // +0x30
@@ -67,15 +67,15 @@ public:
     float m_mtnSpeed;                   // +0x74: its frame step (property 0x1103 times 1/60)
     float m_rotSpeed;                   // +0x78: turn rate (property 0x1104; objTurnTo)
     int (TskMoveTypeGen::*m_func)();    // +0x7C
-    int m_unk84;                        // +0x84
+    int m_mtnTask;                        // +0x84
     unsigned char m_pad88[0x8];
     TskVec4 m_lastPos;                  // +0x90: the last position that passed the hit test (moveGenStepHit)
     float m_baseSpeed;                  // +0xA0: the set-up's speed, copied to m_speed
-    int m_unkA4;                        // +0xA4
+    int m_stepCount;                        // +0xA4
     unsigned int m_flg;                 // +0xA8
     int m_turnMtnPos;                   // +0xAC: the turn motion for a turn of 0 or more (property 0x1101)
     int m_turnMtnNeg;                   // +0xB0: the turn motion for a negative turn (property 0x1102)
-    float m_unkB4;                      // +0xB4: how near straight behind a target must be to play a turn motion (property 0x1105, ACHRstat::m_backTurnAngle)
+    float m_turnThreshold;                      // +0xB4: how near straight behind a target must be to play a turn motion (property 0x1105, ACHRstat::m_backTurnAngle)
     unsigned char m_padB8[0x8];
 
     TskMoveTypeGen() {}
@@ -139,7 +139,7 @@ public:
     TskVec4 m_rot;                      // +0x50
     TskVec4 m_vel;                      // +0x60
     int (TskMovePointPath::*m_func)();  // +0x70
-    int m_unk78;                        // +0x78
+    int m_mtnTask;                        // +0x78
     int m_mtn;                          // +0x7C: the walk motion (chrPlayMotion)
     float m_mtnSpeed;                   // +0x80: its frame step
     unsigned char m_pad84[0x3C];
@@ -172,25 +172,25 @@ public:
     int m_waypointIdx;                      // +0x218: the waypoint walked to (moveSectaStart turns toward it)
     int m_cnt;                              // +0x21C
     int m_halfCnt;                          // +0x220
-    int m_unk224;                           // +0x224
-    int m_unk228;                           // +0x228
+    int m_startSecta;                           // +0x224
+    int m_endSecta;                           // +0x228
     unsigned char m_pad22C[0x4];
-    TskVec4 m_unk230;                       // +0x230
+    TskVec4 m_speedVec;                       // +0x230
     TskVec4 m_targetPos;                    // +0x240
     TskVec4 m_pos;                          // +0x250
     TskVec4 m_rot;                          // +0x260
     TskVec4 m_vel;                          // +0x270
     TskVec4 m_prevPos;                      // +0x280
-    int *m_unk290;                          // +0x290
-    int m_unk294;                           // +0x294
-    int m_unk298;                           // +0x298
+    int *m_parentState;                          // +0x290
+    int m_mtnTask;                           // +0x294
+    int m_turnMode;                           // +0x298
     int m_mtn;                              // +0x29C: the walk motion (ACHRstat property 0x1100)
     float m_mtnSpeed;                       // +0x2A0: its frame step (property 0x1103)
     float m_rotSpeed;                       // +0x2A4: turn rate (property 0x1104)
-    int m_unk2A8;                           // +0x2A8
+    int m_rotFlg;                           // +0x2A8
     int m_turnMtnPos;                       // +0x2AC: the turn motion for a turn of 0 or more (property 0x1101)
     int m_turnMtnNeg;                       // +0x2B0: the turn motion for a negative turn (property 0x1102)
-    float m_unk2B4;                         // +0x2B4: how near straight behind a target must be to play a turn motion (property 0x1105)
+    float m_turnThreshold;                         // +0x2B4: how near straight behind a target must be to play a turn motion (property 0x1105)
     int (TskMoveSectaFindPath::*m_func)();  // +0x2B8
 
     TskMoveSectaFindPath() {}
@@ -208,19 +208,19 @@ class TskMoveSecta : public CmnITask {
 public:
     ObjStat *m_obj;                     // +0x04
     unsigned int m_oid;                 // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_state;                        // +0x0C
     int *m_taskSlot;                    // +0x10: &ACHRstat::m_actionTaskID, the task ID term() stops
     int m_chrID;                        // +0x14
-    int m_unk18;                        // +0x18
-    int m_unk1C;                        // +0x1C
+    int m_target;                        // +0x18
+    int m_sectaPtr;                        // +0x1C
     unsigned char m_pad20[0xC];
-    float m_unk2C;                      // +0x2C
+    float m_speed;                      // +0x2C
     int m_type;                         // +0x30: the set-up's mode (0..11); picks the path task it starts
     unsigned char m_pad34[0x4];
-    int m_unk38;                        // +0x38
-    int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
-    float m_unk44;                      // +0x44
+    int m_count;                        // +0x38
+    int m_remain;                        // +0x3C
+    int m_mtn;                        // +0x40
+    float m_mtnSpeed;                      // +0x44
     unsigned char m_pad48[0x38];
 
     TskMoveSecta() {}
@@ -240,9 +240,9 @@ public:
     TskVec4 m_pos;                      // +0x10
     int m_chrID;                        // +0x20
     float m_unk24;                      // +0x24
-    float *m_unk28;                     // +0x28
+    float *m_offsetVec;                     // +0x28
     int m_interpolation;                // +0x2C: the actor's m_interpolation, read each frame
-    int m_cnt;                          // +0x30: frames left; the height runs from m_unk28[2] down
+    int m_cnt;                          // +0x30: frames left; the height runs from m_offsetVec[2] down
     int m_unk34;                        // +0x34
     unsigned char m_pad38[0x8];
 
@@ -345,11 +345,11 @@ public:
     unsigned int m_oid;                 // +0x20
     int m_chrID;                        // +0x24
     unsigned char m_pad28[0x8];
-    float m_unk30;                      // +0x30
-    float m_unk34;                      // +0x34
-    int m_unk38;                        // +0x38
+    float m_targetYaw;                      // +0x30
+    float m_yawStep;                      // +0x34
+    int m_step;                        // +0x38
     int m_unk3C;                        // +0x3C
-    int m_unk40;                        // +0x40
+    int m_stopIdle;                        // +0x40
     int m_mtn;                          // +0x44: the turn motion (property 0x1101, 0x1102 for a negative turn; -1: none)
     float m_mtnSpeed;                   // +0x48: its frame step
     TskMtnMove *m_mtnTask;              // +0x4C: the actor's motion task (ACHRstat::m_mtnTaskID)

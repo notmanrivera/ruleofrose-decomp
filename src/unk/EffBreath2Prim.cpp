@@ -52,31 +52,31 @@ extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
-    arg0->m_unk24 = arg1->m_unk10;
-    arg0->m_unk28 = arg1->m_unk14;
-    arg0->m_unk4C = arg1->m_unk34;
-    arg0->m_unk2C = arg1->m_unk18;
-    arg0->m_unk30 = arg1->m_unk1C;
+    arg0->m_posPtr = arg1->m_posPtr;
+    arg0->m_dirPtr = arg1->m_dirPtr;
+    arg0->m_life = arg1->m_life;
+    arg0->m_speed = arg1->m_speed;
+    arg0->m_lift = arg1->m_lift;
     arg0->m_unk34 = arg1->m_unk20;
     arg0->m_color = arg1->m_color;
     int rnd = effRand();
-    arg0->m_unk48 = 0;
+    arg0->m_frame = 0;
     arg0->m_unk50 = rnd;
     return 1;
 }
 
 extern "C" int liveExec__10EffBreath2(EffBreath2 *arg0)
 {
-    int frame = arg0->m_unk48 + 1;
-    arg0->m_unk48 = frame;
+    int frame = arg0->m_frame + 1;
+    arg0->m_frame = frame;
     if ((0xDA >> (frame & 7)) & 1) {
         EffVec4A8 dir;
         EffVec4A8 tmp;
         float mat[4][4] __attribute__((aligned(8)));
         EffBreath2PrimArg param;
-        float rx = (0.26179937f - ((float)effRand() * 0.52359879f) / 255.0f) / arg0->m_unk2C;
-        float ry = (0.26179937f - ((float)effRand() * 0.52359879f) / 255.0f) / arg0->m_unk2C;
-        float *src = (float *)arg0->m_unk28;
+        float rx = (0.26179937f - ((float)effRand() * 0.52359879f) / 255.0f) / arg0->m_speed;
+        float ry = (0.26179937f - ((float)effRand() * 0.52359879f) / 255.0f) / arg0->m_speed;
+        float *src = (float *)arg0->m_dirPtr;
         tmp.x = src[0];
         tmp.y = src[1];
         tmp.z = src[2];
@@ -88,16 +88,16 @@ extern "C" int liveExec__10EffBreath2(EffBreath2 *arg0)
         func_002373A8(&tmp, mat, &dir);
         param.m_kind = 0xB;
         param.m_delay = 0;
-        param.m_speed = arg0->m_unk2C;
-        param.m_unk2C = arg0->m_unk30;
+        param.m_speed = arg0->m_speed;
+        param.m_lift = arg0->m_lift;
         param.m_unk30 = arg0->m_unk34;
-        param.m_pos = *(EffVec3 *)arg0->m_unk24;
+        param.m_pos = *(EffVec3 *)arg0->m_posPtr;
         *(EffVec3 *)&param.m_dirX = *(EffVec3 *)&tmp;
         param.m_color = arg0->m_color;
-        param.m_unk44 = arg0->m_unk48 & 1;
+        param.m_uvHalf = arg0->m_frame & 1;
         effSpawn((EffMan *)((D_00298E08->m_eff_man)), &param);
     }
-    if ((unsigned int)arg0->m_unk48 < (unsigned int)arg0->m_unk4C) {
+    if ((unsigned int)arg0->m_frame < (unsigned int)arg0->m_life) {
         if (!(arg0->m_flags & 2)) {
             return 1;
         }
@@ -118,8 +118,8 @@ extern "C" int init__14EffBreath2PrimP7Eff0Arg(EffBreath2Prim *arg0, EffBreath2P
     arg0->m_vel.z = arg1->m_dirZ * 7.5f * arg1->m_speed;
     arg0->m_unk4C = 0;
     arg0->m_unk50 = arg1->m_unk30;
-    arg0->m_unk58 = arg1->m_unk2C;
-    arg0->m_unk70 = arg1->m_unk44;
+    arg0->m_lift = arg1->m_lift;
+    arg0->m_uvHalf = arg1->m_uvHalf;
     arg0->m_size += 5.0f;
     return 1;
 }
@@ -136,10 +136,10 @@ extern "C" int EffBreath2Prim__vfunc_05(EffBreath2Prim *arg0)
     if (arg0->m_pos.y > 0.0f) {
         return 0;
     }
-    float drag = 1.0f - arg0->m_unk58 * 0.025f;
+    float drag = 1.0f - arg0->m_lift * 0.025f;
     drag = drag > 1.0f ? 1.0f : drag;
     effBreath2Damp(arg0, drag);
-    arg0->m_vel.y += arg0->m_unk58 * 0.5f;
+    arg0->m_vel.y += arg0->m_lift * 0.5f;
     arg0->m_size += 2.5f;
     return 1;
 }
@@ -157,9 +157,9 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 0));
     {
         EffVec4A8 tmp;
-        tmp.x = (float)arg0->m_unk70 * 0.5f;
+        tmp.x = (float)arg0->m_uvHalf * 0.5f;
         tmp.y = 0.0f;
-        tmp.z = (float)(arg0->m_unk70 + 1) * 0.5f;
+        tmp.z = (float)(arg0->m_uvHalf + 1) * 0.5f;
         tmp.w = 1.0f;
         vec = tmp;
     }

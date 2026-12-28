@@ -140,8 +140,8 @@ extern "C" void taskClockInit(GamTaskBase *arg0)
     arg0->m_stopTotal = 0;
     arg0->m_stepCount = 0;
     arg0->m_unk1C = 0;
-    arg0->m_unk20 = 0;
-    arg0->m_unk24 = 0;
+    arg0->m_elapsedMs = 0;
+    arg0->m_stepTime = 0;
     arg0->m_pausedTotal = 0;
 }
 
@@ -185,24 +185,24 @@ extern "C" void taskClockStep(GamTaskBase *arg0)
     arg0->m_stepCount = arg0->m_stepCount + 1;
     taskClockRead(arg0);
     if (arg0->m_running != 0) {
-        temp_a0 = arg0->m_unk20;
+        temp_a0 = arg0->m_elapsedMs;
         arg0->m_unk1C = temp_a0;
-        arg0->m_unk20 = arg0->m_total - arg0->m_pausedTotal;
-        arg0->m_unk24 = temp_a0;
+        arg0->m_elapsedMs = arg0->m_total - arg0->m_pausedTotal;
+        arg0->m_stepTime = temp_a0;
     }
 }
 
 extern "C" void taskSetNo(GamTaskBase *arg0, unsigned int arg1)
 {
-    if ((arg0->m_running != 0) && (arg1 >= (unsigned int)arg0->m_unk24)) {
-        arg0->m_unk24 = arg1;
+    if ((arg0->m_running != 0) && (arg1 >= (unsigned int)arg0->m_stepTime)) {
+        arg0->m_stepTime = arg1;
     }
 }
 
 extern "C" void func_00204090(GamTaskBase *arg0)
 {
     if (arg0->m_running != 0) {
-        arg0->m_unk24 = arg0->m_unk20;
+        arg0->m_stepTime = arg0->m_elapsedMs;
     }
 }
 

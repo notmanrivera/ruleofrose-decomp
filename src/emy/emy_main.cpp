@@ -56,7 +56,7 @@ extern "C" void __10EmyManager(EmyManager *self)
 {
     self->m_vtbl = &_vt$10EmyManager;
     emyManClear(self);
-    return (void)memset(self->m_unk104, 0x64, sizeof(self->m_unk104));
+    return (void)memset(self->m_kindLimits, 0x64, sizeof(self->m_kindLimits));
 }
 
 #ifdef ROR_ENHANCE
@@ -71,7 +71,7 @@ extern "C" void emyManClear(EmyManager *self)
     self->m_emyOid1 = 0;
     self->m_emyOid2 = 0;
     memset(self->m_groups, 0, sizeof(self->m_groups));
-    self->m_unk144 = 0;
+    self->m_oidSerial = 0;
     self->m_unk140 = 0;
 }
 
@@ -428,7 +428,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         if (makeOid == 0) {
             return 0;
         }
-        int serial = self->m_unk144;
+        int serial = self->m_oidSerial;
         if (serial >= 0x10) {
             return 0;
         }
@@ -436,7 +436,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         unsigned int newOid = oid;
         D_007812C0.m_achrTbl[oid & 0x1FF] = stat;
         achrSetValue(stat, 1, &newOid);
-        self->m_unk144++;
+        self->m_oidSerial++;
     }
     int count = 0;
     for (int i = 0; i < 0x40; i++) {
@@ -447,7 +447,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
             count++;
         }
     }
-    unsigned int limit = self->m_unk104[kind];
+    unsigned int limit = self->m_kindLimits[kind];
     if (limit != 0 && limit < count) {
         return 0;
     }
@@ -590,7 +590,7 @@ extern "C" void emyManResetGroups(EmyManager *self)
     self->m_emyOid1 = 0;
     self->m_emyOid2 = 0;
     memset(self->m_groups, 0, sizeof(self->m_groups));
-    self->m_unk144 = 0;
+    self->m_oidSerial = 0;
 }
 
 extern "C" void emyManSetFlags30(EmyManager *self, int id, int arg2)
@@ -605,7 +605,7 @@ extern "C" void emyManSetFlags30(EmyManager *self, int id, int arg2)
 
 extern "C" void emyManSetLimit(EmyManager *self, int idx, int val)
 {
-    self->m_unk104[idx] = val;
+    self->m_kindLimits[idx] = val;
 }
 
 extern "C" void emyManSetActive(EmyManager *self, int id, int arg2)
@@ -681,7 +681,7 @@ extern "C" int func_001637A4(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        return p->m_unk0C;
+        return p->m_canDamage;
     }
     return 0;
 }
@@ -696,33 +696,33 @@ extern "C" int emyManIsItemTaken(EmyManager *self, int arg1)
             switch (r) {
             case 0:
                 if (p->m_curState == 0xB) {
-                    if (((EmyOut3C *)p->m_curOut)->m_unk3C == arg1) {
+                    if (((EmyOut3C *)p->m_curOut)->m_targetId == arg1) {
                         return 1;
                     }
                 } else if (p->m_curState == 0xC) {
-                    if (((EmyOut3C *)p->m_curOut)->m_unk38 == arg1) {
+                    if (((EmyOut3C *)p->m_curOut)->m_itemOid == arg1) {
                         return 1;
                     }
                 }
                 break;
             case 1:
                 if (p->m_curState == 0xB) {
-                    if (((EmyOut3C *)p->m_curOut)->m_unk3C == arg1) {
+                    if (((EmyOut3C *)p->m_curOut)->m_targetId == arg1) {
                         return 1;
                     }
                 } else if (p->m_curState == 0xC) {
-                    if (((EmyOut3C *)p->m_curOut)->m_unk38 == arg1) {
+                    if (((EmyOut3C *)p->m_curOut)->m_itemOid == arg1) {
                         return 1;
                     }
                 }
                 break;
             case 2:
                 if (p->m_curState == 0xB) {
-                    if (((EmyOut3C *)p->m_curOut)->m_unk3C == arg1) {
+                    if (((EmyOut3C *)p->m_curOut)->m_targetId == arg1) {
                         return 1;
                     }
                 } else if (p->m_curState == 0xC) {
-                    if (((EmyOut3C *)p->m_curOut)->m_unk38 == arg1) {
+                    if (((EmyOut3C *)p->m_curOut)->m_itemOid == arg1) {
                         return 1;
                     }
                 }
@@ -828,7 +828,7 @@ extern "C" int func_00163A8C(EmyManager *self, int id)
     if (p == 0) {
         return 0;
     }
-    return p->m_unk150 != 0;
+    return p->m_hitPose != 0;
 }
 
 extern "C" void emyManGetGrabbers(EmyManager *self, int *arg1, int *arg2)
@@ -843,7 +843,7 @@ extern "C" void func_00163ACC(EmyManager *self, int id, int val)
     (void)id;
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        p->m_unk10 = val;
+        p->m_noBite = val;
     }
 }
 
@@ -931,7 +931,7 @@ extern "C" int emyManGetPainSound(EmyManager *self, int id, unsigned int arg2)
     if (r >= 4) {
         return 0;
     }
-    unsigned int idx = p->m_unk07;
+    unsigned int idx = p->m_voiceIdx;
     switch (arg2) {
     case 0:
         return D_002F13F0[idx];
@@ -1041,7 +1041,7 @@ extern "C" int func_00163F44(EmyManager *self, int id)
     if (r != 0xA) {
         return 0;
     }
-    return ((NorMain *)p)->m_unk24C;
+    return ((NorMain *)p)->m_grabSide;
 }
 
 extern "C" int func_00163F9C(EmyManager *self, int id)
@@ -1123,8 +1123,8 @@ extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int
     self->m_nextState = -1;
     self->m_stateTable = arg5;
     self->m_active = 1;
-    self->m_unk0C = 1;
-    self->m_unk10 = 0;
+    self->m_canDamage = 1;
+    self->m_noBite = 0;
     self->m_wasHit = 0;
     self->m_brain = 0;
     self->m_objStat = 0;
@@ -1132,7 +1132,7 @@ extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int
     self->m_thinkEnable = 1;
     self->m_actionDone = 1;
     self->m_flags30 = 0;
-    self->m_unk150 = 0;
+    self->m_hitPose = 0;
     self->m_callback = D_002F14B0;
     self->m_motSpeed = 1.0f;
     self->m_variant = 0;
@@ -1175,11 +1175,11 @@ EmyMain::~EmyMain()
             ((void (*)(char *, int))entry->m_pfn)((char *)out + entry->m_delta, 3);
         }
     }
-    if (taskIsAlive(&D_007A3D80, m_unk1F4) != 0) {
-        taskKill(&D_007A3D80, m_unk1F4);
+    if (taskIsAlive(&D_007A3D80, m_moveTaskID) != 0) {
+        taskKill(&D_007A3D80, m_moveTaskID);
     }
-    if (taskIsAlive(&D_007A3D80, m_unk1FC) != 0) {
-        taskKill(&D_007A3D80, m_unk1FC);
+    if (taskIsAlive(&D_007A3D80, m_turnTaskID) != 0) {
+        taskKill(&D_007A3D80, m_turnTaskID);
     }
 }
 
@@ -1442,16 +1442,16 @@ extern "C" int emySetParam(EmyMain *self, const NorInitParam *theParam)
     }
     achrSetValue(((ACHRstat *)self->m_objStat), 0x5B, &param->m_unk38);
     achrSetValue(((ACHRstat *)self->m_objStat), 0x5C, &param->m_unk3C);
-    achrSetValue(((ACHRstat *)self->m_objStat), 0x5F, &param->m_unk40);
-    achrSetValue(((ACHRstat *)self->m_objStat), 0x68, &param->m_unk44);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x5F, &param->m_sightRange);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x68, &param->m_atkSector);
     achrSetValue(((ACHRstat *)self->m_objStat), 0x69, &param->m_unk48);
-    achrSetValue(((ACHRstat *)self->m_objStat), 0x5A, &param->m_unk4C);
-    achrSetValue(((ACHRstat *)self->m_objStat), 0x5E, &param->m_unk4E);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x5A, &param->m_soundBankIdx);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x5E, &param->m_reviveCount);
     achrSetValue(((ACHRstat *)self->m_objStat), 0x63, &param->m_unk50);
-    achrSetValue(((ACHRstat *)self->m_objStat), 0x66, &param->m_unk52);
-    achrSetValue(((ACHRstat *)self->m_objStat), 0x6A, &param->m_unk54);
-    achrSetValue(((ACHRstat *)self->m_objStat), 0x67, &param->m_unk58);
-    self->m_unk04 = param->m_kind;
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x66, &param->m_weaponUid);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x6A, &param->m_maxComboHits);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x67, &param->m_weaponOid);
+    self->m_kind = param->m_kind;
     self->m_stareDelay = utlRandRange(0, 0x14);
     self->m_stareCooldown = 0;
     self->m_curState = param->m_brainNo;
@@ -1459,9 +1459,9 @@ extern "C" int emySetParam(EmyMain *self, const NorInitParam *theParam)
     self->m_motSpeed = utlRandFloat(speed * 0.9f, speed * 1.1f);
     heapFree(param);
     self->m_moveTask = new TskEnemyMove;
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_moveTask, 0, &self->m_unk1F4, 0x11);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_moveTask, 0, &self->m_moveTaskID, 0x11);
     self->m_turnTask = new TskEnemyTurn;
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_turnTask, 0, &self->m_unk1FC, 0x11);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_turnTask, 0, &self->m_turnTaskID, 0x11);
     return 0;
 }
 

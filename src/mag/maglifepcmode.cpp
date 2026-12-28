@@ -109,7 +109,7 @@ extern "C" void init__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, Ma
             goto set_mode;
         }
         var_a2 = 3;
-        if (arg1->m_mode_ride.m_unk04 != 0) {
+        if (arg1->m_mode_ride.m_active != 0) {
             var_a1 = 9;
             goto set_mode;
         }
@@ -383,7 +383,7 @@ extern "C" void init__17MagLifePCModeTurnR9MagLifePC(MagLifePCModeTurn *arg0, Ma
     } else if (arg1->m_prev_move_input == 2) {
         changeMotionState(arg1, 0x36, -1);
     }
-    arg0->m_unk04 = pcGetStickYaw(arg1);
+    arg0->m_startYaw = pcGetStickYaw(arg1);
 }
 
 extern "C" void pcTurnMove(MagLifePCModeTurn *arg0, MagLifePC *arg1, const BedPad *arg2)
@@ -396,7 +396,7 @@ extern "C" void live__17MagLifePCModeTurnR9MagLifePC(void) {
 
 extern "C" int pad__17MagLifePCModeTurnR9MagLifePCRC6BedPad(MagLifePCModeTurn *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
-    float diff = pcGetStickYaw(arg1) - arg0->m_unk04;
+    float diff = pcGetStickYaw(arg1) - arg0->m_startYaw;
     if (diff < -DOG_PI) {
         diff += DOG_PI2;
     } else if (diff >= DOG_PI) {
@@ -545,9 +545,9 @@ extern "C" int pad__22MagLifePCModeAtkMove2DR9MagLifePCRC6BedPad(MagLifePCModeAt
 
 extern "C" void init__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
 {
-    arg0->m_unk04 = 0;
+    arg0->m_combo = 0;
     arg0->m_next = 0;
-    arg0->m_unk0C = pcStartAttack(arg1, 0);
+    arg0->m_atkKind = pcStartAttack(arg1, 0);
 }
 
 #include "utl/utlenemy.h"
@@ -563,14 +563,14 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
     if (arg1->m_actor->isMotionRunning() == 0) {
         if (arg0->m_next != 0) {
             arg0->m_next = 0;
-            if (arg0->m_unk04 < 2) {
+            if (arg0->m_combo < 2) {
                 do {
-                    arg0->m_unk04++;
+                    arg0->m_combo++;
                 } while (0);
-                arg0->m_unk0C = pcStartAttack(arg1, arg0->m_unk04);
-                if ((arg0->m_unk0C & 0xFFFF) == 4) {
+                arg0->m_atkKind = pcStartAttack(arg1, arg0->m_combo);
+                if ((arg0->m_atkKind & 0xFFFF) == 4) {
                     arg0->m_next = 0;
-                    arg0->m_unk04 = 1;
+                    arg0->m_combo = 1;
                 }
                 return;
             }
@@ -578,7 +578,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
             arg0->m_next = 0;
         }
         register MagLifePC *pc PS2_REG("$4") = arg1;
-        arg0->m_unk04 = 0;
+        arg0->m_combo = 0;
         do {
         } while (0);
         pcSetMode(pc, 5, 2, 0);
@@ -586,7 +586,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
     }
 
     pcModeMoveByMotion(arg0, arg1);
-    if ((short)(arg0->m_unk0C >> 16) == 1) {
+    if ((short)(arg0->m_atkKind >> 16) == 1) {
         return;
     }
     float minT;
@@ -599,7 +599,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
     DogVector pos[8];
     float rad[8];
     for (int i = 0; i < 8; i++) {
-        rad[i] = pcGetHitPos(arg1, &pos[i], arg0->m_unk0C, i);
+        rad[i] = pcGetHitPos(arg1, &pos[i], arg0->m_atkKind, i);
 #ifdef ROR_ENHANCE
         rad[i] *= g_enhance.reach;
 #endif
@@ -620,8 +620,8 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
                     break;
                 }
                 if (vecDist(&eib.m_info[i].m_pos.m_x, &pos[j].m_x) < eib.m_info[i].m_unk2C + rad[j]) {
-                    pcHitObject(arg1, eib.m_info[i].m_obj_id, arg0->m_unk04, 0);
-                    int snd = pcGetAttackSound(arg1, (unsigned short)arg0->m_unk0C, arg0->m_unk04, 1);
+                    pcHitObject(arg1, eib.m_info[i].m_obj_id, arg0->m_combo, 0);
+                    int snd = pcGetAttackSound(arg1, (unsigned short)arg0->m_atkKind, arg0->m_combo, 1);
                     if (snd > 0) {
                         utlPlaySound(snd, 0, 0);
                     }
@@ -646,13 +646,13 @@ extern "C" int pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad(MagLifePCModeAt
         }
     }
 #ifdef ROR_ENHANCE
-    if (g_enhance.cancel != 0.0f && !((arg2->m_press >> BEDPAD_BIT_R1) & 1) && (short)(arg0->m_unk0C >> 16) != 1) {
+    if (g_enhance.cancel != 0.0f && !((arg2->m_press >> BEDPAD_BIT_R1) & 1) && (short)(arg0->m_atkKind >> 16) != 1) {
         float minT;
         float maxT;
         pcGetAttackFrames(arg1, &minT, &maxT);
         if (arg1->m_actor->getMotionFrame() < minT) {
             arg0->m_next = 0;
-            arg0->m_unk04 = 0;
+            arg0->m_combo = 0;
             pcSetMode(arg1, 5, 2, 0);
         }
     }
@@ -772,7 +772,7 @@ extern "C" void live__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
             pcSetMode(arg1, 8, 0U, 0);
             return;
         }
-        if (arg1->m_mode_ride.m_unk04 != 0) {
+        if (arg1->m_mode_ride.m_active != 0) {
             pcSetMode(arg1, 9, 3U, 0);
             return;
         }
@@ -1044,7 +1044,7 @@ extern "C" void init__17MagLifePCModeRideR9MagLifePC(MagLifePCModeRide *arg0, Ma
         ror_assert(D_002EAD28, 0x822, D_002EAD60);
         break;
     }
-    arg0->m_unk04 = 1;
+    arg0->m_active = 1;
     arg1->m_unk0C = 0;
 }
 
@@ -1102,22 +1102,22 @@ extern "C" void pcRideThrowOff(MagLifePCModeRide *arg0, MagLifePC *arg1, int arg
         case 6:
             changeMotionState(arg1, 0x8F, -1);
             flag = 2;
-            arg0->m_unk04 = 0;
+            arg0->m_active = 0;
             return;
         case 9:
             changeMotionState(arg1, 0x94, -1);
             flag = 2;
-            arg0->m_unk04 = 0;
+            arg0->m_active = 0;
             return;
         case 11:
             changeMotionState(arg1, 0x9A, -1);
             flag = 2;
-            arg0->m_unk04 = 0;
+            arg0->m_active = 0;
             return;
         case 13:
             changeMotionState(arg1, 0x9E, -1);
             flag = 2;
-            arg0->m_unk04 = 0;
+            arg0->m_active = 0;
             return;
         default:
             ror_assert(D_002EAD28, 0x8B1, D_002EAD60);
