@@ -29,25 +29,25 @@ extern int _vt$10GotOutTest;
 extern "C" int emyManIsItemTaken(EmyManager *, int);
 
 extern "C" int utlRandRange(int, int);
-extern "C" int func_00158EB4(GotMain *);
-extern "C" int func_00158F2C(GotMain *);
-extern "C" int func_0015908C(GotMain *);
-extern "C" int func_00159104(GotMain *);
-extern "C" int func_0015917C(GotMain *);
-extern "C" int func_001591F4(GotMain *);
-extern "C" int func_0015926C(GotMain *);
-extern "C" int func_001592F0(GotMain *);
-extern "C" int func_00159368(GotMain *);
-extern "C" int func_001593E0(GotMain *);
-extern "C" int func_00159458(GotMain *);
-extern "C" int func_001594D0(GotMain *);
-extern "C" int func_00159560(GotMain *);
-extern "C" int func_001595F0(GotMain *);
-extern "C" int func_00159668(GotMain *);
-extern "C" int func_001596F8(GotMain *);
-extern "C" int func_00159788(GotMain *);
-extern "C" int func_00159800(ACHRstat *);
-extern "C" int func_00159AF8(ACHRstat *);
+extern "C" int gotCheckStare(GotMain *);
+extern "C" int gotCheckNear(GotMain *);
+extern "C" int gotCheckPcState1(GotMain *);
+extern "C" int gotCheckPcAiming(GotMain *);
+extern "C" int gotCheckPcState2(GotMain *);
+extern "C" int gotCheckPcState7(GotMain *);
+extern "C" int gotCheckNearPc(GotMain *);
+extern "C" int gotCheckPcOrDogNear(GotMain *);
+extern "C" int gotCheckPcHeld(GotMain *);
+extern "C" int gotCheckHpQuarter(GotMain *);
+extern "C" int gotCheckHpHalf(GotMain *);
+extern "C" int gotCheckNoLegs(GotMain *);
+extern "C" int gotCheckNoArms(GotMain *);
+extern "C" int gotCheckNoHead(GotMain *);
+extern "C" int gotCheckArmLost(GotMain *);
+extern "C" int gotCheckLegLost(GotMain *);
+extern "C" int gotCheckPcState4(GotMain *);
+extern "C" int gotFindWeapon(ACHRstat *);
+extern "C" int gotFindLimb(ACHRstat *);
 
 extern int D_007A3208;
 
@@ -69,7 +69,7 @@ static inline int GotCheckBlocked(GotMain *self, int idx)
     return 0;
 }
 
-extern "C" void func_001583D4(GotMain *self)
+extern "C" void gotMainInit(GotMain *self)
 {
     EmyOut *out;
     register int eight PS2_REG("$11") = 8;
@@ -187,8 +187,8 @@ extern "C" void func_001583D4(GotMain *self)
 
     self->m_outs[15] = new GotOutTest(self);
 
-    self->m_unk268 = func_00159800(static_cast<ACHRstat *>(self->m_objStat));
-    self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
+    self->m_unk268 = gotFindWeapon(static_cast<ACHRstat *>(self->m_objStat));
+    self->m_unk26C = gotFindLimb(static_cast<ACHRstat *>(self->m_objStat));
     self->m_variant = utlRandRange(0, 2);
 }
 
@@ -200,38 +200,38 @@ GotMain::~GotMain()
 extern "C" void think__7GotMain(GotMain *self)
 {
     if (D_007A3208 & 0x40000) {
-        self->m_unk268 = func_00159800(static_cast<ACHRstat *>(self->m_objStat));
-        self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
+        self->m_unk268 = gotFindWeapon(static_cast<ACHRstat *>(self->m_objStat));
+        self->m_unk26C = gotFindLimb(static_cast<ACHRstat *>(self->m_objStat));
     }
     if (self->m_thinkEnable != 0 && self->m_actionDone != 0 && self->m_nextState == -1) {
-        if (self->m_condFlags[21] != 0 && func_00159788(self) != 0) {
+        if (self->m_condFlags[21] != 0 && gotCheckPcState4(self) != 0) {
             self->m_nextState = 21;
         }
-        if (self->m_condFlags[20] != 0 && func_001596F8(self) != 0) {
+        if (self->m_condFlags[20] != 0 && gotCheckLegLost(self) != 0) {
             self->m_nextState = 20;
         }
-        if (self->m_condFlags[19] != 0 && func_00159668(self) != 0) {
+        if (self->m_condFlags[19] != 0 && gotCheckArmLost(self) != 0) {
             self->m_nextState = 19;
         }
-        if (self->m_condFlags[18] != 0 && func_001595F0(self) != 0) {
+        if (self->m_condFlags[18] != 0 && gotCheckNoHead(self) != 0) {
             self->m_nextState = 18;
         }
-        if (self->m_condFlags[17] != 0 && func_00159560(self) != 0) {
+        if (self->m_condFlags[17] != 0 && gotCheckNoArms(self) != 0) {
             self->m_nextState = 17;
         }
-        if (self->m_condFlags[16] != 0 && func_001594D0(self) != 0) {
+        if (self->m_condFlags[16] != 0 && gotCheckNoLegs(self) != 0) {
             self->m_nextState = 16;
         }
-        if (self->m_condFlags[15] != 0 && func_00159458(self) != 0) {
+        if (self->m_condFlags[15] != 0 && gotCheckHpHalf(self) != 0) {
             self->m_nextState = 15;
         }
-        if (self->m_condFlags[14] != 0 && func_001593E0(self) != 0) {
+        if (self->m_condFlags[14] != 0 && gotCheckHpQuarter(self) != 0) {
             self->m_nextState = 14;
         }
-        if (self->m_condFlags[13] != 0 && func_00159368(self) != 0) {
+        if (self->m_condFlags[13] != 0 && gotCheckPcHeld(self) != 0) {
             self->m_nextState = 13;
         }
-        int result = func_00158F2C(self);
+        int result = gotCheckNear(self);
         int next;
         if (self->m_unk265 != 0) {
             next = result;
@@ -252,23 +252,23 @@ extern "C" void think__7GotMain(GotMain *self)
                     }
                 }
             } else {
-                if (self->m_condFlags[12] != 0 && func_001592F0(self) != 0) {
+                if (self->m_condFlags[12] != 0 && gotCheckPcOrDogNear(self) != 0) {
                     self->m_nextState = 12;
                 }
-                if (self->m_condFlags[11] != 0 && func_0015926C(self) != 0) {
+                if (self->m_condFlags[11] != 0 && gotCheckNearPc(self) != 0) {
                     self->m_nextState = 11;
                 }
-                if (self->m_condFlags[10] != 0 && func_001591F4(self) != 0) {
+                if (self->m_condFlags[10] != 0 && gotCheckPcState7(self) != 0) {
                     self->m_nextState = 10;
                 }
-                if (self->m_condFlags[9] != 0 && func_0015917C(self) != 0) {
+                if (self->m_condFlags[9] != 0 && gotCheckPcState2(self) != 0) {
                     self->m_nextState = 9;
                 }
-                if (self->m_condFlags[8] != 0 && func_00159104(self) != 0) {
+                if (self->m_condFlags[8] != 0 && gotCheckPcAiming(self) != 0) {
                     self->m_nextState = 8;
                 }
                 if (self->m_condFlags[7] != 0) {
-                    if (func_0015908C(self) != 0) {
+                    if (gotCheckPcState1(self) != 0) {
                         self->m_nextState = 7;
                     }
                 }
@@ -332,7 +332,7 @@ extern "C" void think__7GotMain(GotMain *self)
                 self->m_nextState = 2;
             }
         }
-        if (self->m_condFlags[1] != 0 && func_00158EB4(self) != 0) {
+        if (self->m_condFlags[1] != 0 && gotCheckStare(self) != 0) {
             self->m_nextState = 1;
         }
     }
@@ -429,12 +429,12 @@ int GotMain::enterState()
     return 0;
 }
 
-extern "C" int func_00158EA0(GotMain *self)
+extern "C" int gotIsInPcArea(GotMain *self)
 {
     return emyIsInPcArea(self);
 }
 
-extern "C" int func_00158EB4(GotMain *self)
+extern "C" int gotCheckStare(GotMain *self)
 {
     if (GotCheckBlocked(self, 1) == 0) {
         return emyCheckStare(self);
@@ -444,9 +444,9 @@ extern "C" int func_00158EB4(GotMain *self)
 
 // D_002F0D08..D_002F0D18: the end of unk/FshMain's .rodata now (config/splits_manual.tsv)
 
-extern "C" int func_00158F2C(GotMain *self)
+extern "C" int gotCheckNear(GotMain *self)
 {
-    if (func_00158EA0(self) == 0) {
+    if (gotIsInPcArea(self) == 0) {
         return 0;
     }
     float dist;
@@ -490,7 +490,7 @@ extern "C" int func_00158F2C(GotMain *self)
     return (r1 != 0) | (r2 != 0);
 }
 
-extern "C" int func_0015908C(GotMain *self)
+extern "C" int gotCheckPcState1(GotMain *self)
 {
     if (GotCheckBlocked(self, 7) == 0) {
         return emyIsPcState1(self);
@@ -498,7 +498,7 @@ extern "C" int func_0015908C(GotMain *self)
     return 0;
 }
 
-extern "C" int func_00159104(GotMain *self)
+extern "C" int gotCheckPcAiming(GotMain *self)
 {
     if (GotCheckBlocked(self, 8) == 0) {
         return emyIsPcAimingAhead(self);
@@ -506,7 +506,7 @@ extern "C" int func_00159104(GotMain *self)
     return 0;
 }
 
-extern "C" int func_0015917C(GotMain *self)
+extern "C" int gotCheckPcState2(GotMain *self)
 {
     if (GotCheckBlocked(self, 9) == 0) {
         return emyIsPcState2(self);
@@ -514,7 +514,7 @@ extern "C" int func_0015917C(GotMain *self)
     return 0;
 }
 
-extern "C" int func_001591F4(GotMain *self)
+extern "C" int gotCheckPcState7(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xA) == 0) {
         return emyIsPcState7(self);
@@ -522,7 +522,7 @@ extern "C" int func_001591F4(GotMain *self)
     return 0;
 }
 
-extern "C" int func_0015926C(GotMain *self)
+extern "C" int gotCheckNearPc(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xB) == 0) {
         return emyIsNearPc(self);
@@ -530,7 +530,7 @@ extern "C" int func_0015926C(GotMain *self)
     return 0;
 }
 
-extern "C" int func_001592F0(GotMain *self)
+extern "C" int gotCheckPcOrDogNear(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xC) == 0) {
         return self->isPlayerOrDogNear();
@@ -538,7 +538,7 @@ extern "C" int func_001592F0(GotMain *self)
     return 0;
 }
 
-extern "C" int func_00159368(GotMain *self)
+extern "C" int gotCheckPcHeld(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xD) == 0) {
         return emyIsPcHeld(self);
@@ -546,7 +546,7 @@ extern "C" int func_00159368(GotMain *self)
     return 0;
 }
 
-extern "C" int func_001593E0(GotMain *self)
+extern "C" int gotCheckHpQuarter(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xE) == 0) {
         return self->isHpBelowQuarter();
@@ -554,7 +554,7 @@ extern "C" int func_001593E0(GotMain *self)
     return 0;
 }
 
-extern "C" int func_00159458(GotMain *self)
+extern "C" int gotCheckHpHalf(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xF) == 0) {
         return self->isHpBelowHalf();
@@ -562,7 +562,7 @@ extern "C" int func_00159458(GotMain *self)
     return 0;
 }
 
-extern "C" int func_001594D0(GotMain *self)
+extern "C" int gotCheckNoLegs(GotMain *self)
 {
     if (GotCheckBlocked(self, 0x10) != 0) {
         return 0;
@@ -576,7 +576,7 @@ extern "C" int func_001594D0(GotMain *self)
     return 0;
 }
 
-extern "C" int func_00159560(GotMain *self)
+extern "C" int gotCheckNoArms(GotMain *self)
 {
     if (GotCheckBlocked(self, 0x11) != 0) {
         return 0;
@@ -590,7 +590,7 @@ extern "C" int func_00159560(GotMain *self)
     return 0;
 }
 
-extern "C" int func_001595F0(GotMain *self)
+extern "C" int gotCheckNoHead(GotMain *self)
 {
     if (GotCheckBlocked(self, 0x12) != 0) {
         return 0;
@@ -598,7 +598,7 @@ extern "C" int func_001595F0(GotMain *self)
     return ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
 }
 
-extern "C" int func_00159668(GotMain *self)
+extern "C" int gotCheckArmLost(GotMain *self)
 {
     if (GotCheckBlocked(self, 0x13) != 0) {
         return 0;
@@ -612,7 +612,7 @@ extern "C" int func_00159668(GotMain *self)
     return 1;
 }
 
-extern "C" int func_001596F8(GotMain *self)
+extern "C" int gotCheckLegLost(GotMain *self)
 {
     if (GotCheckBlocked(self, 0x14) != 0) {
         return 0;
@@ -626,7 +626,7 @@ extern "C" int func_001596F8(GotMain *self)
     return 1;
 }
 
-extern "C" int func_00159788(GotMain *self)
+extern "C" int gotCheckPcState4(GotMain *self)
 {
     if (GotCheckBlocked(self, 0x15) == 0) {
         return emyIsPcState4(self);
@@ -634,7 +634,7 @@ extern "C" int func_00159788(GotMain *self)
     return 0;
 }
 
-extern "C" int func_00159800(ACHRstat *arg0)
+extern "C" int gotFindWeapon(ACHRstat *arg0)
 {
     float selfPos[4];
     float bestDelta[4];
@@ -691,7 +691,7 @@ extern "C" int func_00159800(ACHRstat *arg0)
     return result;
 }
 
-extern "C" int func_00159AF8(ACHRstat *stat)
+extern "C" int gotFindLimb(ACHRstat *stat)
 {
     struct {
         int oid;

@@ -285,7 +285,7 @@ extern "C" void dwfMainInit(DwfMain *self);
 extern int _vt$7PigMain;
 extern "C" void pigMainInit(PigMain *self);
 extern int _vt$7GotMain;
-extern "C" void func_001583D4(GotMain *self);
+extern "C" void gotMainInit(GotMain *self);
 extern int _vt$7FshMain;
 extern "C" void func_00156620(FshMain *self);
 extern int _vt$7BdsMain;
@@ -326,7 +326,7 @@ static inline GotMain *newGotMain(int id, int chrNo, ACHRstat *stat, const NorIn
     GotMain *self = (GotMain *)::operator new(sizeof(GotMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7GotMain;
-    func_001583D4(self);
+    gotMainInit(self);
     return self;
 }
 
