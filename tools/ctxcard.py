@@ -2,8 +2,8 @@
 """Context card: everything around one function, on one page, so a worker
 does not have to search the asm by hand.
 
-    tools/.venv/Scripts/python.exe tools/ctxcard.py func_001C7E40          # prints; also build/ctx/<fn>.md
-    tools/.venv/Scripts/python.exe tools/ctxcard.py func_001C7E40 gamLoadAreaFromPack
+    tools/.venv/Scripts/python.exe tools/ctxcard.py gamAddItem          # prints; also build/ctx/<fn>.md
+    tools/.venv/Scripts/python.exe tools/ctxcard.py gamAddItem gamLoadAreaFromPack
     tools/.venv/Scripts/python.exe tools/ctxcard.py --top 20 [--file game/gamman]
                                     # the most-called functions still in asm, a card each
 

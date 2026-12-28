@@ -76,11 +76,11 @@ extern const char D_002FB3C8[];
 extern const char D_002FB418[];
 extern const char D_002FB438[];
 extern "C" void func_001E4458(GamSndMan *, char *, void *, int);
-extern "C" void func_001C8598(GamMan *, unsigned short, int);
-extern "C" void func_001C845C(GamMan *);
+extern "C" void gamFindGunItem(GamMan *, unsigned short, int);
+extern "C" void gamClearItems(GamMan *);
 extern "C" unsigned int func_001F6578(unsigned short, float *, float *);   // unk/DisplayMessage.h
-extern "C" int func_001C8508(GamMan *, unsigned short);
-extern "C" void func_001C772C(GamMan *, unsigned short, int);
+extern "C" int gamGetItemNum(GamMan *, unsigned short);
+extern "C" void gamLoadItemSe(GamMan *, unsigned short, int);
 struct GamColliQuad {
     float m_pt[4][2];
     float m_y;
@@ -92,7 +92,7 @@ extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void func_001DB520(FCHRstat *, int, void *);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
-extern "C" int func_001C8C50(GamMan *);
+extern "C" int gamHasFreeSlot(GamMan *);
 extern "C" void func_001DB774(ObjStat *, float *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" int loadModel__9MagSystemii(void *, int, int);
@@ -232,8 +232,8 @@ struct Item1A6C0 {
     int unkC;
     Item1A6C0(void *sub, unsigned short id);
 };
-extern "C" void func_001C7A4C(GamMan *, unsigned short) ASM_NOTHROW;
-extern "C" void func_001C9784(GamMan *, unsigned short);
+extern "C" void gamEquipItem(GamMan *, unsigned short) ASM_NOTHROW;
+extern "C" void gamSetFindTarget(GamMan *, unsigned short);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 inline Item1A6C0::Item1A6C0(void *sub, unsigned short id)
 {
@@ -311,7 +311,7 @@ extern int D_006FE04C;
 extern int D_00727BD0;
 extern "C" void gamInit(GamMan *);
 extern "C" void gamLoadChapterSe(GamMan *, int, int);
-extern "C" int func_001C96C8(GamMan *, unsigned int);
+extern "C" int gamIsItemTakeable(GamMan *, unsigned int);
 extern "C" void gamDropObjects(GamMan *);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 extern int D_002B8F50;
@@ -527,7 +527,7 @@ extern "C" void gamResetWorld(GamMan *self)
     self->m_p_keep_buf = 0;
     self->m_unk225F0 = 0;
     func_001D3588(self);
-    func_001C845C(self);
+    gamClearItems(self);
     self->m_itemStock.clearUsed();
     self->m_unk22AB0 = 0;
     func_001D84A8(self);
@@ -1172,7 +1172,7 @@ extern "C" void gamRestoreChars(GamMan *arg0)
             arg0->m_sysFlg2 &= ~0x400;
         }
         if (arg0->m_findTargetItem != 0xA00) {
-            func_001C9784(arg0, arg0->m_findTargetItem);
+            gamSetFindTarget(arg0, arg0->m_findTargetItem);
         }
     }
     if (reinterpret_cast<unsigned int *>(D_007A4440.m_varBufB)[2] & 0x8000) {
@@ -1189,7 +1189,7 @@ extern "C" void gamRestoreChars(GamMan *arg0)
 extern "C" void gamRestoreObjects(GamMan *arg0)
 {
     if (arg0->m_pcEquipItem != 0xA00) {
-        func_001C7A4C(arg0, arg0->m_pcEquipItem);
+        gamEquipItem(arg0, arg0->m_pcEquipItem);
     }
     if (arg0->chkSysFlg2(0x40)) {
         arg0->unsetSysFlg2(0x40);
@@ -1285,8 +1285,8 @@ extern "C" void effStartFog3();
 extern "C" int func_0020E400();
 extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
 extern "C" void gamDressPlayers(GamMan *arg0);
-extern "C" void func_001C766C(GamMan *arg0);
-extern "C" void func_001C76CC(GamMan *arg0);
+extern "C" void gamReloadSeAll(GamMan *arg0);
+extern "C" void gamReloadSe(GamMan *arg0);
 void printFreeMem();                    // unk/TskCamera.cpp
 // Builds the area self->m_mapNo: reads its pack (data/<lang>/Wnnn/Annn/
 // Annn.ARA; its first sectors, then all of it), hands the script to ScrMan and
@@ -1313,10 +1313,10 @@ extern "C" void gamLoadArea(GamMan *self)
     effStartFog3();
     gamShowMapObjects(self);
     if (self->m_sysFlg2 & 0x1000000) {
-        func_001C766C(self);
+        gamReloadSeAll(self);
         self->m_sysFlg2 &= ~0x1000000;
     } else if (self->m_sysFlg2 & 0x2000000) {
-        func_001C76CC(self);
+        gamReloadSe(self);
         self->m_sysFlg2 &= ~0x2000000;
     }
     FileReader reader;
@@ -2288,7 +2288,7 @@ extern "C" int gamGetCameraPathNum(GamMan *arg0)
     return D_006FBD80.m_map[no].m_path_num;
 }
 
-extern "C" void func_001C7500(GamMan *arg0, int arg1)
+extern "C" void gamLoadEventSeAll(GamMan *arg0, int arg1)
 {
     char *snd = (char *)&D_007B2580;
     func_0017F5E8((SndMan *)snd, 8);
@@ -2299,11 +2299,11 @@ extern "C" void func_001C7500(GamMan *arg0, int arg1)
     char *base = (char *)&D_007812C0;
     int off = 0x18E00;
     func_001E4540(reinterpret_cast<GamSndMan *>(base + off), reinterpret_cast<char *>(arg1), 0);
-    func_001C772C((GamMan *)base, 0xA00, 1);
+    gamLoadItemSe((GamMan *)base, 0xA00, 1);
     (*(int *)&arg0->m_sysFlg2) |= 0x1000000;
 }
 
-extern "C" void func_001C75BC(GamMan *arg0, int arg1)
+extern "C" void gamLoadEventSe(GamMan *arg0, int arg1)
 {
     char *snd = (char *)&D_007B2580;
     func_0017F5E8((SndMan *)snd, 8);
@@ -2313,25 +2313,25 @@ extern "C" void func_001C75BC(GamMan *arg0, int arg1)
     char *base = (char *)&D_007812C0;
     int off = 0x18E00;
     func_001E4540(reinterpret_cast<GamSndMan *>(base + off), reinterpret_cast<char *>(arg1), 0);
-    func_001C772C((GamMan *)base, 0xA00, 1);
+    gamLoadItemSe((GamMan *)base, 0xA00, 1);
     (*(int *)&arg0->m_sysFlg2) |= 0x2000000;
 }
 
-extern "C" void func_001C766C(GamMan *arg0)
+extern "C" void gamReloadSeAll(GamMan *arg0)
 {
     func_0017F5E8((SndMan *)&D_007B2580, 8);
     func_00180B30(reinterpret_cast<SndMan *>(&D_007B2580), 0x1F);
     gamLoadChapterSe(arg0, arg0->m_chapter, 1);
 }
 
-extern "C" void func_001C76CC(GamMan *arg0)
+extern "C" void gamReloadSe(GamMan *arg0)
 {
     func_0017F5E8((SndMan *)&D_007B2580, 8);
     func_00180B30(reinterpret_cast<SndMan *>(&D_007B2580), 0xC);
     gamLoadChapterSe(arg0, arg0->m_chapter, 0);
 }
 
-extern "C" void func_001C772C(GamMan *self, unsigned short item, int useEquipped)
+extern "C" void gamLoadItemSe(GamMan *self, unsigned short item, int useEquipped)
 {
     static const char path6401[] = "data/snd/xv/6401.se";
     static const char bank6401[] = "6401.se";
@@ -2443,10 +2443,10 @@ extern "C" void func_001C772C(GamMan *self, unsigned short item, int useEquipped
     heapFree(buffer);
 }
 
-extern "C" void func_001C7A4C(GamMan *arg0, unsigned short arg1)
+extern "C" void gamEquipItem(GamMan *arg0, unsigned short arg1)
 {
     if (arg1 == 0xA3E || arg1 == 0xA43) {
-        func_001C8598(arg0, arg1, arg0->m_equipNum);
+        gamFindGunItem(arg0, arg1, arg0->m_equipNum);
     }
     if (arg0->m_pcEquipItem != arg1) {
         arg0->m_sysFlg2 |= 0x200000;
@@ -2483,15 +2483,15 @@ extern "C" void func_001C7A4C(GamMan *arg0, unsigned short arg1)
         sceneChangeMotion(scene, equipNo, 2, 0, 0, 0, duration);
         sys->attachActor(arg0->m_pcEquipItemChrID, arg0->m_pcChrNo, node);
         if (arg0->m_pcEquipItem == 0xA3E || arg0->m_pcEquipItem == 0xA43) {
-            arg0->m_equipNum = func_001C8508(arg0, arg0->m_pcEquipItem);
+            arg0->m_equipNum = gamGetItemNum(arg0, arg0->m_pcEquipItem);
         }
     }
     if (*(unsigned long long *)&arg0->m_sysFlg & (0x8001ULL << 38)) {
-        func_001C772C((GamMan *)arg0, arg1, 0);
+        gamLoadItemSe((GamMan *)arg0, arg1, 0);
     }
 }
 
-extern "C" void func_001C7D04(GamMan *arg0, int arg1)
+extern "C" void gamRemoveForGood(GamMan *arg0, int arg1)
 {
     int found = 0;
     int i = 0;
@@ -2529,7 +2529,7 @@ extern "C" void func_001C7D04(GamMan *arg0, int arg1)
     func_001CCC30(arg0, arg1);
 }
 
-extern "C" int func_001C7DA8(GamMan *self, int theValue)
+extern "C" int gamIsRemovedForGood(GamMan *self, int theValue)
 {
     int *p = self->m_unk1F240;
 
@@ -2542,7 +2542,7 @@ extern "C" int func_001C7DA8(GamMan *self, int theValue)
     return 0;
 }
 
-extern "C" void func_001C7DEC(GamMan *arg0)
+extern "C" void gamForgetRemovedOfArea(GamMan *arg0)
 {
     int var_a0;
     int var_v1;
@@ -2566,7 +2566,7 @@ extern "C" int func_001C7E28(int arg0, int arg1)
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" int func_001C7E40(register GamMan *self, int uid, int quantity)
+extern "C" int gamAddItem(register GamMan *self, int uid, int quantity)
 {
     unsigned short itemId = uid;
 #ifdef ROR_ENHANCE
@@ -2602,7 +2602,7 @@ extern "C" int func_001C7E40(register GamMan *self, int uid, int quantity)
         } while (true);
     }
     if (slot == 12) {
-        if (!func_001C8C50(self)) {
+        if (!gamHasFreeSlot(self)) {
 #ifdef ROR_ENHANCE
             slot = ror_enhance_room(itemId, quantity);
             if (slot < 0)
@@ -2655,7 +2655,7 @@ addItem:
     return 0;
 }
 
-extern "C" void func_001C812C(GamMan *self, int index, GamItemStock item)
+extern "C" void gamSetItemAt(GamMan *self, int index, GamItemStock item)
 {
     int i = 0;
     if (((const GamUnq200 *)item.m_item.m_unq)->m_flg & 0x20000) {
@@ -2681,29 +2681,29 @@ extern "C" void func_001C812C(GamMan *self, int index, GamItemStock item)
     self->m_itemHave[index] = item.m_item;
 }
 
-extern "C" void func_001C8214(GamMan *arg0, int arg1)
+extern "C" void gamClearItemAt(GamMan *arg0, int arg1)
 {
     // m_itemHave.m_begin[arg1], kept as a byte offset: indexing the GamItem
     // array reloads m_begin in another register order.
     char **vec = (char **)((char *)&arg0->m_itemHave.m_begin);
     int off = arg1 * 0x10;
     if (((Item1A6C0 *)(*vec + off))->unk8 == arg0->m_pcEquipItem) {
-        func_001C7A4C(arg0, 0xA00);
+        gamEquipItem(arg0, 0xA00);
     }
     if (((Item1A6C0 *)(*vec + off))->unk8 == arg0->m_findTargetItem) {
-        func_001C9784(arg0, 0xA00);
+        gamSetFindTarget(arg0, 0xA00);
     }
     Item1A6C0 tmp(gamSub22220(), 0xA00);
     *(Item1A6C0 *)(*vec + off) = tmp;
 }
 
-extern "C" void func_001C82F8(GamMan *self, unsigned short theUID, int theOne)
+extern "C" void gamTakeItem(GamMan *self, unsigned short theUID, int theOne)
 {
     if (theUID == self->getPcEquipItem()) {
-        func_001C7A4C(self, 0xA00);
+        gamEquipItem(self, 0xA00);
     }
     if (theUID == self->getFindTargetItem()) {
-        func_001C9784(self, 0xA00);
+        gamSetFindTarget(self, 0xA00);
     }
     for (int i = 0; i < 12; i++) {
         int off = i * 0x10;
@@ -2722,16 +2722,16 @@ extern "C" void func_001C82F8(GamMan *self, unsigned short theUID, int theOne)
     }
 }
 
-extern "C" void func_001C8414(GamMan *arg0, int arg1)
+extern "C" void gamTakeItemEverywhere(GamMan *arg0, int arg1)
 {
     int temp_s1;
 
     temp_s1 = arg1 & 0xFFFF;
-    func_001C82F8(arg0, temp_s1, 0);
-    func_001C94D8(arg0, temp_s1, 0);
+    gamTakeItem(arg0, temp_s1, 0);
+    gamTakeFromStore(arg0, temp_s1, 0);
 }
 
-extern "C" void func_001C845C(GamMan *arg0)
+extern "C" void gamClearItems(GamMan *arg0)
 {
     GamItemHave *have = &arg0->m_itemHave;
     GamItem item;
@@ -2747,7 +2747,7 @@ extern "C" void func_001C845C(GamMan *arg0)
     }
 }
 
-extern "C" int func_001C8508(GamMan *arg0, unsigned short arg1)
+extern "C" int gamGetItemNum(GamMan *arg0, unsigned short arg1)
 {
     int temp_v0;
     int var_a2;
@@ -2767,7 +2767,7 @@ loop_1:
     goto loop_1;
 }
 
-extern "C" int func_001C854C(GamMan *self, unsigned short)
+extern "C" int gamFindEquippedSlot(GamMan *self, unsigned short)
 {
     for (int i = 0; i < 0xC; i++) {
         register GamItem *base PS2_REG("$3") = self->m_itemHave.m_begin;
@@ -2780,7 +2780,7 @@ extern "C" int func_001C854C(GamMan *self, unsigned short)
     return -1;
 }
 
-extern "C" void func_001C8598(GamMan *self, unsigned short uid, int)
+extern "C" void gamFindGunItem(GamMan *self, unsigned short uid, int)
 {
     self->m_equipItemP = 0;
     for (int i = 0; i < 12; i++) {
@@ -2791,7 +2791,7 @@ extern "C" void func_001C8598(GamMan *self, unsigned short uid, int)
     }
 }
 
-extern "C" int func_001C8604(GamMan *self, int *count)
+extern "C" int gamFindBullets(GamMan *self, int *count)
 {
     int matches = 0;
     int minimum = 1000;
@@ -2823,11 +2823,11 @@ extern "C" int func_001C8604(GamMan *self, int *count)
     return best + 1;
 }
 
-extern "C" int func_001C870C(GamMan *arg0, int arg1)
+extern "C" int gamReload(GamMan *arg0, int arg1)
 {
     int i = 0;
     int sp = 0;
-    int idx = func_001C8604(arg0, &sp);
+    int idx = gamFindBullets(arg0, &sp);
 
     if (idx == 0) {
         return 0;
@@ -2848,7 +2848,7 @@ extern "C" int func_001C870C(GamMan *arg0, int arg1)
             dest->m_num = rem;
         } else {
             arg0->m_equipNum = sum;
-            func_001C8214(arg0, arg1);
+            gamClearItemAt(arg0, arg1);
         }
         if (arg0->m_equipItemP != 0) {
             arg0->m_equipItemP->m_num = arg0->m_equipNum;
@@ -2867,7 +2867,7 @@ extern "C" int func_001C870C(GamMan *arg0, int arg1)
             dest->m_num = rem;
         } else {
             arg0->m_equipNum = sum;
-            func_001C8214(arg0, slot);
+            gamClearItemAt(arg0, slot);
             if (arg0->m_equipNum < 6) {
                 do {
                     if (!isPistol) {
@@ -2897,7 +2897,7 @@ extern "C" int func_001C870C(GamMan *arg0, int arg1)
                             dest->m_num = rem2;
                         } else {
                             arg0->m_equipNum = sum2;
-                            func_001C8214(arg0, i);
+                            gamClearItemAt(arg0, i);
                             break;
                         }
                     }
@@ -2914,12 +2914,12 @@ extern "C" int func_001C870C(GamMan *arg0, int arg1)
     return 1;
 }
 
-extern "C" int func_001C898C(GamMan *arg0)
+extern "C" int gamGetBullets(GamMan *arg0)
 {
     return arg0->m_equipNum;
 }
 
-extern "C" void func_001C899C(GamMan *arg0)
+extern "C" void gamUseBullet(GamMan *arg0)
 {
     int temp_v0;
     GamItem *temp_v1;
@@ -2934,7 +2934,7 @@ extern "C" void func_001C899C(GamMan *arg0)
     }
 }
 
-extern "C" int func_001C89E4(GamMan *arg0)
+extern "C" int gamCountItems(GamMan *arg0)
 {
     int var_a2 = 0;
     int var_a1 = 0;
@@ -2955,7 +2955,7 @@ loop_1:
     return var_a2;
 }
 
-extern "C" int func_001C8A28(GamMan *self, int uid, int includeStock)
+extern "C" int gamHasItem(GamMan *self, int uid, int includeStock)
 {
     unsigned short target = uid;
     for (int i = 0; i < 12; ++i) {
@@ -2978,7 +2978,7 @@ extern "C" int func_001C8A28(GamMan *self, int uid, int includeStock)
     return 0;
 }
 
-extern "C" int func_001C8AE8(GamMan *self, unsigned short theUID, int theStock)
+extern "C" int gamCountItem(GamMan *self, unsigned short theUID, int theStock)
 {
     int count = 0;
 
@@ -3013,7 +3013,7 @@ extern "C" int func_001C8AE8(GamMan *self, unsigned short theUID, int theStock)
     return count;
 }
 
-extern "C" int func_001C8C50(GamMan *self)
+extern "C" int gamHasFreeSlot(GamMan *self)
 {
     register int slot PS2_REG("$5") = 0;
     register GamItem *items PS2_REG("$2") = self->m_itemHave.m_begin;
@@ -3038,7 +3038,7 @@ static inline GamItem *itemAt(GamItem *base, int off)
     return (GamItem *)((char *)base + off);
 }
 
-extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short theUID)
+extern "C" int gamCanTakeItem(GamMan *self, unsigned int theOID, unsigned short theUID)
 {
     unsigned short sp0 = 0;
 
@@ -3067,7 +3067,7 @@ extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short t
     return i < 12;
 }
 
-extern "C" int func_001C8DC8(GamMan *self, unsigned int oid)
+extern "C" int gamIsItemFlag100000(GamMan *self, unsigned int oid)
 {
     ObjStat *object = self->getObjStat(oid);
     unsigned int kind = (oid >> 23) & 0x1F;
@@ -3084,12 +3084,12 @@ extern "C" int func_001C8E14()
     return 0;
 }
 
-extern "C" void func_001C8E1C(GamMan *arg0, int arg1)
+extern "C" void gamShowItemObject(GamMan *arg0, int arg1)
 {
     func_001DCD38((GamUnqMan *)arg0->m_unq, func_001CBEDC(arg0, arg1), 4);
     func_001D10D0(arg0, arg1, 2);
     func_001D1410(arg0, arg1, 1);
-    if (func_001C96C8(arg0, arg1) != 0) {
+    if (gamIsItemTakeable(arg0, arg1) != 0) {
         func_001CB8E4(arg0, arg1, 0x32, 0);
     }
 }
@@ -3097,7 +3097,7 @@ extern "C" void func_001C8E1C(GamMan *arg0, int arg1)
 extern "C" void func_001C8EAC(void) {
 }
 
-extern "C" void func_001C8EB4(GamMan *arg0, int arg1, int arg2)
+extern "C" void gamDropItemObject(GamMan *arg0, int arg1, int arg2)
 {
     int sp0;
     unsigned short temp_s3 = arg1 & 0xFFFF;
@@ -3110,7 +3110,7 @@ extern "C" void func_001C8EB4(GamMan *arg0, int arg1, int arg2)
 
 // Puts theNum (or one) of an item in the stock: on its pile when its record
 // allows piling, else as a new entry. 1 when the stock or the pile is full.
-extern "C" int func_001C8F7C(GamMan *self, unsigned short theUID, int theNum)
+extern "C" int gamStoreItem(GamMan *self, unsigned short theUID, int theNum)
 {
     GamList<GamItemStock>::iterator it;
     GamList<GamItemStock>::iterator last;
@@ -3157,7 +3157,7 @@ extern "C" int func_001C8F7C(GamMan *self, unsigned short theUID, int theNum)
 
 // Adds an item to the stock: on top of one with the same uid when the item's
 // record allows piling (at most 99), else as a new entry. 1 when it is full.
-extern "C" int func_001C9198(GamMan *self, GamItemStock theItem)
+extern "C" int gamStoreEntry(GamMan *self, GamItemStock theItem)
 {
     GamList<GamItemStock>::iterator it;
     GamList<GamItemStock>::iterator last;
@@ -3191,7 +3191,7 @@ extern "C" int func_001C9198(GamMan *self, GamItemStock theItem)
 
 // NON_MATCHING: 28/105 differ, 28 edits
 // Removes the stock entry of an item by its object id. 1 when it was there.
-extern "C" int func_001C9334(GamMan *self, int theOID)
+extern "C" int gamTakeStoreEntry(GamMan *self, int theOID)
 {
     GamList<GamItemStock>::iterator it;
     GamList<GamItemStock>::iterator last;
@@ -3218,7 +3218,7 @@ extern "C" int func_001C9334(GamMan *self, int theOID)
 // Takes an item out of the stock by uid: one unit of a pile when theOne is
 // set and its record allows piling, else the whole entry (every entry with
 // that uid when theOne is 0). 1 when an entry was removed.
-extern "C" int func_001C94D8(GamMan *self, unsigned short theUID, int theOne)
+extern "C" int gamTakeFromStore(GamMan *self, unsigned short theUID, int theOne)
 {
     GamList<GamItemStock>::iterator it;
     GamList<GamItemStock>::iterator last;
@@ -3247,7 +3247,7 @@ extern "C" int func_001C94D8(GamMan *self, unsigned short theUID, int theOne)
     return 0;
 }
 
-extern "C" int func_001C96C8(GamMan *self, unsigned int oid)
+extern "C" int gamIsItemTakeable(GamMan *self, unsigned int oid)
 {
     unsigned int kind = (oid >> 23) & 0x1F;
     if (kind == 4 || kind == 5) {
@@ -3265,7 +3265,7 @@ extern "C" int func_001C96C8(GamMan *self, unsigned int oid)
     return 0;
 }
 
-extern "C" void func_001C9784(GamMan *self, unsigned short theA)
+extern "C" void gamSetFindTarget(GamMan *self, unsigned short theA)
 {
     self->m_findTargetItem = theA;
     if (theA == 0xA00) {
@@ -3274,16 +3274,16 @@ extern "C" void func_001C9784(GamMan *self, unsigned short theA)
     func_00144500(theA);
 }
 
-extern "C" int func_001C97C8(GamMan *arg0)
+extern "C" int gamIsMenuAllowed(GamMan *arg0)
 {
     return ((*(long64 *)&arg0->m_sysFlg) & (((long64) 0x800 << 0x20) | 4)) == 4;
 }
 
-extern "C" int func_001C97F0(GamMan *arg0)
+extern "C" int gamCanOpenMap(GamMan *arg0)
 {
-    if ((func_001C8A28(arg0, 0xAD0, 1) && gamGetPlaceNo(arg0) == 0) ||
-        (func_001C8A28(arg0, 0xAD1, 1) && gamGetPlaceNo(arg0) == 2) ||
-        (func_001C8A28(arg0, 0xAD2, 1) && gamGetPlaceNo(arg0) == 1)) {
+    if ((gamHasItem(arg0, 0xAD0, 1) && gamGetPlaceNo(arg0) == 0) ||
+        (gamHasItem(arg0, 0xAD1, 1) && gamGetPlaceNo(arg0) == 2) ||
+        (gamHasItem(arg0, 0xAD2, 1) && gamGetPlaceNo(arg0) == 1)) {
         if ((*reinterpret_cast<unsigned long long *>(&arg0->m_sysFlg) & 0x80000000004ULL) == 4) {
             return 1;
         }
@@ -3790,7 +3790,7 @@ extern "C" void func_001CAA14(GamMan *self, unsigned short arg1, unsigned int ar
     func_001DB520((FCHRstat *)stat, 0x1000, (void *)&tmp);
     func_001DB7CC(stat, (float *)arg3);
     sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
-    if (func_001C96C8(self, arg2) != 0) {
+    if (gamIsItemTakeable(self, arg2) != 0) {
         func_001CB8E4(self, arg2, 0x32, 0);
     }
     if (arg1 == 0x800) {
@@ -3819,7 +3819,7 @@ extern "C" void func_001CABD4(GamMan *self, unsigned short arg1, void *arg2, uns
     func_001DB520((FCHRstat *)stat, 3, (void *)&no);
     func_001DB7CC(stat, (float *)arg4);
     sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
-    if (func_001C96C8(self, arg3) != 0) {
+    if (gamIsItemTakeable(self, arg3) != 0) {
         func_001CB8E4(self, arg3, 0x32, 0);
     }
     self->m_avfchrList.push_back(stat);
@@ -4878,12 +4878,12 @@ extern "C" void gamDropWorld(GamMan *self)
     ScrVarBufB *vars = reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB);
     if (static_cast<int>(vars->m_words[7]) >= 0) {
         if ((vars->m_words[2] & 0x8000) == 0) {
-            func_001C7A4C(self, 0xA00);
+            gamEquipItem(self, 0xA00);
             self->m_findTargetItem = 0xA00;
         } else {
             self->m_pcEquipItemChrID = -1;
         }
-        func_001C7DEC(self);
+        gamForgetRemovedOfArea(self);
         register ScrMan *script PS2_REG("$5") = &D_007A4440;
         register unsigned int byteOffset PS2_REG("$4") = 6 * sizeof(unsigned int);
         register unsigned int *flags PS2_REG("$3") =
@@ -5670,7 +5670,7 @@ extern "C" int func_001D046C(GamMan *arg0, unsigned int arg1)
     }
 }
 
-extern "C" int func_001D0530(GamMan *arg0, int arg1)
+extern "C" int gamHasItemOid(GamMan *arg0, int arg1)
 {
     GamList<GamItemStock>::iterator it;
     GamList<GamItemStock>::iterator last;
@@ -6074,7 +6074,7 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
                 func_001CBB80(self, oid);
                 func_001D95C4(obj, 1);
             }
-            if ((flags & 0x10) && func_001C96C8(self, oid) != 0) {
+            if ((flags & 0x10) && gamIsItemTakeable(self, oid) != 0) {
                 func_001CB8E4(self, oid, 0x32, 0);
             }
         }
@@ -6144,7 +6144,7 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
                 unsigned int objFlags = obj->getFlg();
                 if (!(objFlags & 0x200000)) {
                     func_001D95C4(obj, 0);
-                    if (func_001C96C8(self, oid) != 0 && ((oid >> 23) & 0x1F) == 5) {
+                    if (gamIsItemTakeable(self, oid) != 0 && ((oid >> 23) & 0x1F) == 5) {
                         func_001CB8E4(self, oid, 0x32, 0);
                     }
                 } else {

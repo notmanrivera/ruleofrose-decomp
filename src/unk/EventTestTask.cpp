@@ -300,7 +300,7 @@ extern void *nagaLoadFile(const char *theName);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
-extern "C" void func_001C82F8(GamMan *, unsigned short, int);
+extern "C" void gamTakeItem(GamMan *, unsigned short, int);
 extern "C" void func_00217BEC(EventTestTask *self, int arg1);
 extern "C" void func_00217CAC(EventTestTask *self, int arg1, int arg2, int arg3);
 extern "C" int func_00217DA4(EventTestTask *self, int arg1, int arg2);
@@ -518,17 +518,17 @@ extern "C" void func_00217260(EventTestTask *self)
         func_00217DA4(self, self->m_unk08->m_count, 0x11);
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
-            func_001C8A28(&D_007812C0, (unsigned short)self->m_unk0C[i + self->m_unk18].m_id, 0);
+            gamHasItem(&D_007812C0, (unsigned short)self->m_unk0C[i + self->m_unk18].m_id, 0);
             sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
         func_00217BEC(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             unsigned short itemId = (unsigned short)self->m_unk0C[self->m_unk14].m_id;
-            if (func_001C8A28(&D_007812C0, itemId, 0) == 0) {
-                func_001C7E40(&D_007812C0, itemId, 0);
+            if (gamHasItem(&D_007812C0, itemId, 0) == 0) {
+                gamAddItem(&D_007812C0, itemId, 0);
             } else {
-                func_001C82F8(&D_007812C0, itemId, 0);
+                gamTakeItem(&D_007812C0, itemId, 0);
             }
         }
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {

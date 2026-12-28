@@ -375,7 +375,7 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
             arg0->m_step = 300;
             arg0->m_func = &TskFrameFunc::execType19;
         } else {
-            if (func_001C89E4(&D_007812C0) == 12) {
+            if (gamCountItems(&D_007812C0) == 12) {
                 if (arg0->m_param.i[3]) arg0->m_step = 200;
                 else arg0->m_step = 300;
             } else {
@@ -933,7 +933,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
             break;
         }
     case 150:
-        func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
+        gamAddItem(&D_007812C0, arg0->m_param.us[0], 0);
         return 1;
     case 200:
         memset(data, 0, sizeof(data));
@@ -962,7 +962,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
             break;
         }
         D_007A4440.m_flags &= ~1;
-        func_001C7E40(&D_007812C0, arg0->m_param.us[0], 0);
+        gamAddItem(&D_007812C0, arg0->m_param.us[0], 0);
     case 300:
         return 1;
     }

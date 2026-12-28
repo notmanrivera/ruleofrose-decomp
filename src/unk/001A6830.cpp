@@ -118,8 +118,8 @@ extern MnuFixedVec3 D_002B6E88[];
 extern MnuFixedVec3 D_002B6EA0[];
 extern "C" void func_001BC790(MnuItemView *, int);
 extern "C" void func_001BCC08(MnuItemView *, int, int);
-extern "C" void func_001C7A4C(GamMan *, unsigned short);
-extern "C" void func_001C9784(GamMan *, unsigned short);
+extern "C" void gamEquipItem(GamMan *, unsigned short);
+extern "C" void gamSetFindTarget(GamMan *, unsigned short);
 extern "C" int func_001B070C(MnuItemView *, int, int);
 extern "C" void func_001B05EC(MnuItem *, int);
 extern "C" void sprSetTrackAndMotion(MnuRpk *, int, int, int);
@@ -147,10 +147,10 @@ extern "C" int mnuItemReload(MnuItem *);
 extern "C" int func_001B113C(MnuItem *, const BedPad *);
 extern "C" int func_001B1BA0(MnuItem *, const BedPad *);
 extern "C" int scePrintf(const char *, ...);
-extern "C" int func_001C898C(GamMan *);
+extern "C" int gamGetBullets(GamMan *);
 extern "C" void gamCloseSystemMessage(GamMan *);
-extern "C" int func_001C854C(GamMan *, unsigned short);
-extern "C" int func_001C870C(GamMan *, int);
+extern "C" int gamFindEquippedSlot(GamMan *, unsigned short);
+extern "C" int gamReload(GamMan *, int);
 struct MnuItemView;   // unk/001B64C4.h: the same menu, as the item view sees it
 extern "C" int func_001B64C4(MnuItemView *, const BedPad *);
 extern "C" int func_001BA3A0(MnuItemView *, const BedPad *);
@@ -4107,7 +4107,7 @@ extern "C" void func_001AF578(MnuItem *arg0, int arg1)
     if (ent->m_num > 1) {
         ent->m_num--;
     } else {
-        func_001C8214((GamMan *)&D_007812C0, arg1);
+        gamClearItemAt((GamMan *)&D_007812C0, arg1);
     }
     func_001AF21C((MnuItem *)arg0, -1);
     func_001AF5E0((MnuItem *)arg0);
@@ -5548,7 +5548,7 @@ extern "C" int func_001B2F64(MnuItem *arg0, const BedPad *arg1)
                 func_0017F8FC(&D_007B2580, 4);
                 dirty |= 2;
                 arg0->m_equipIdx = arg0->m_cursor[menu];
-                func_001C7A4C(&D_007812C0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
+                gamEquipItem(&D_007812C0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
                 arg0->m_unk5C = 12;
             } else {
                 func_0017F8FC(&D_007B2580, 3);
@@ -5696,7 +5696,7 @@ extern "C" int func_001B3534(MnuItem *arg0, const BedPad *arg1)
                     case 0:
                         dirty |= 2;
                         arg0->m_weaponIdx = arg0->m_cursor[menu];
-                        func_001C9784(&D_007812C0, func_001B1B34(arg0, arg0->m_weaponIdx));
+                        gamSetFindTarget(&D_007812C0, func_001B1B34(arg0, arg0->m_weaponIdx));
                         arg0->m_unk5C = 12;
                         func_0017F8FC(&D_007B2580, 4);
                         break;
@@ -5705,7 +5705,7 @@ extern "C" int func_001B3534(MnuItem *arg0, const BedPad *arg1)
                             arg0->m_unk249C = 1;
                             dirty |= 2;
                             arg0->m_weaponIdx = arg0->m_cursor[menu];
-                            func_001C9784(&D_007812C0, func_001B1B34(arg0, arg0->m_weaponIdx));
+                            gamSetFindTarget(&D_007812C0, func_001B1B34(arg0, arg0->m_weaponIdx));
                             arg0->m_unk5C = 12;
                             func_0017F8FC(&D_007B2580, 4);
                         }
@@ -5841,7 +5841,7 @@ extern "C" int func_001B3E28(MnuItem *arg0, const BedPad *arg1)
             func_0017F8FC(&D_007B2580, 4);
             dirty |= 2;
             arg0->m_unk5C = 12;
-            func_001C7A4C(&D_007812C0, 0xA00);
+            gamEquipItem(&D_007812C0, 0xA00);
             if (arg0->m_weaponIdx != -1) {
                 if (arg0->m_equipIdx == arg0->m_weaponIdx) {
                     itemSprFrame(&arg0->m_rpk[0], 0x50, 0);
@@ -5853,7 +5853,7 @@ extern "C" int func_001B3E28(MnuItem *arg0, const BedPad *arg1)
             func_0017F8FC(&D_007B2580, 4);
             dirty |= 2;
             arg0->m_unk5C = 12;
-            func_001C9784(&D_007812C0, 0xA00);
+            gamSetFindTarget(&D_007812C0, 0xA00);
             arg0->m_weaponIdx = -1;
             if (arg0->m_weaponId != 0xA00) {
                 switch (arg0->m_weaponId >> 9) {
@@ -6100,7 +6100,7 @@ extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
                             dirty |= 0x20;
                             arg0->m_weaponIdx = arg0->m_cursor[item];
                             arg0->m_weaponId = func_001B1B34(arg0, arg0->m_weaponIdx);
-                            func_001C9784(&D_007812C0, func_001B1B34(arg0, arg0->m_weaponIdx));
+                            gamSetFindTarget(&D_007812C0, func_001B1B34(arg0, arg0->m_weaponIdx));
                             sprFadeOut(rpk, arg0->m_optSpr[0], 6);
                             arg0->m_optSpr[0] = 0x24;
                             sprFadeInWithTrack(rpk, 0x24, 1, 0xA, 3, -1, D_002999B0, D_00299990);
@@ -6109,7 +6109,7 @@ extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
                             }
                         } else {
                             func_0017F8FC(&D_007B2580, 0xF);
-                            func_001C9784(&D_007812C0, 0xA00);
+                            gamSetFindTarget(&D_007812C0, 0xA00);
                             arg0->m_weaponIdx = -1;
                             sprFadeOut(rpk, arg0->m_optSpr[0], 6);
                             arg0->m_optSpr[0] = 0x21;
@@ -6130,7 +6130,7 @@ extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
                     && func_001B070C((MnuItemView *)arg0, arg0->m_cursor[item], 0x4000) == 1) {
                     if (itemDogReady(arg0, arg0->m_cursor[item]) == 1) {
                         int ok = 0;
-                        if ((func_001B1B34(arg0, arg0->m_cursor[item]) != 0xA3F && func_001B1B34(arg0, arg0->m_cursor[item]) != 0xA42) || func_001C8604(&D_007812C0, 0) != 0) {
+                        if ((func_001B1B34(arg0, arg0->m_cursor[item]) != 0xA3F && func_001B1B34(arg0, arg0->m_cursor[item]) != 0xA42) || gamFindBullets(&D_007812C0, 0) != 0) {
                             ok = 1;
                         }
                         if (ok == 1) {
@@ -6156,7 +6156,7 @@ extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
                         MnuRpk *rpk = &arg0->m_rpk[0];
                         dirty |= 0x10;
                         arg0->m_equipIdx = arg0->m_cursor[item];
-                        func_001C7A4C(&D_007812C0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
+                        gamEquipItem(&D_007812C0, arg0->m_slots[arg0->m_equipIdx]->m_uid);
                         func_0017F8FC(&D_007B2580, 4);
                         sprFadeOut(rpk, arg0->m_optSpr[2], 6);
                         arg0->m_optSpr[2] = 0x23;
@@ -6168,7 +6168,7 @@ extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
                             sprSetColorFade(rpk, 0x1E, 4, 0xA, D_002999B0, D_002999C0);
                         }
                     } else {
-                        func_001C7A4C(&D_007812C0, 0xA00);
+                        gamEquipItem(&D_007812C0, 0xA00);
                         dirty |= 0x40;
                         func_0017F8FC(&D_007B2580, 0xF);
                         if (arg0->m_equipIdx == arg0->m_weaponIdx) {
@@ -6367,8 +6367,8 @@ extern "C" int mnuItemReload(MnuItem *arg0)
     switch (arg0->m_unk5C) {
     case 0:
     case 1:
-        arg0->m_unk270C = func_001C898C(&D_007812C0);
-        arg0->m_unk2708 = func_001C854C(&D_007812C0, arg0->m_slots[arg0->m_cursor[menu]]->m_uid);
+        arg0->m_unk270C = gamGetBullets(&D_007812C0);
+        arg0->m_unk2708 = gamFindEquippedSlot(&D_007812C0, arg0->m_slots[arg0->m_cursor[menu]]->m_uid);
         {
             register int gun PS2_REG("$5") = arg0->m_unk2708;
             scePrintf("m_gun_idx : %d \n", gun);
@@ -6410,7 +6410,7 @@ extern "C" int mnuItemReload(MnuItem *arg0)
         }
         break;
     case 9:
-        func_001C870C(&D_007812C0, -1);
+        gamReload(&D_007812C0, -1);
         if (arg0->m_unk2484 <= 0) {
             MnuRpk *rpk = &arg0->m_rpk[0];
             sprSetColorFade(rpk, arg0->m_cursor[menu] + 0x30, 2, 0xA, D_002B6D70, D_002B6D60);
@@ -6426,7 +6426,7 @@ extern "C" int mnuItemReload(MnuItem *arg0)
 
     if (run == 1) {
         if (func_001B1B34(arg0, arg0->m_cursor[menu]) == 0xA3F || func_001B1B34(arg0, arg0->m_cursor[menu]) == 0xA42) {
-            if (func_001C8604(&D_007812C0, 0) != 0) {
+            if (gamFindBullets(&D_007812C0, 0) != 0) {
                 arg0->m_unk5C = 7;
             }
         } else {
@@ -6461,7 +6461,7 @@ extern "C" int mnuItemReload(MnuItem *arg0)
                             rpk->setSprVis10(0x50, 0);
                             itemSprXyz(rpk, 0x50, D_002B6E88[arg0->m_cursor[menu] + 2].x, D_002B6E88[arg0->m_cursor[menu] + 2].y,
                                        D_002B6E88[arg0->m_cursor[menu] + 2].z);
-                            func_001C9784(&D_007812C0, 0xA00);
+                            gamSetFindTarget(&D_007812C0, 0xA00);
                             arg0->m_weaponIdx = -1;
                             sprFadeOut(rpk, arg0->m_optSpr[0], 6);
                             arg0->m_optSpr[0] = 0x21;
@@ -6505,7 +6505,7 @@ extern "C" int mnuItemReload(MnuItem *arg0)
                             rpk->setSprVis10(0x50, 0);
                             itemSprXyz(rpk, 0x50, D_002B6E88[arg0->m_cursor[menu] + 2].x, D_002B6E88[arg0->m_cursor[menu] + 2].y,
                                        D_002B6E88[arg0->m_cursor[menu] + 2].z);
-                            func_001C9784(&D_007812C0, 0xA00);
+                            gamSetFindTarget(&D_007812C0, 0xA00);
                             arg0->m_weaponIdx = -1;
                             sprFadeOut(rpk, arg0->m_optSpr[0], 6);
                             arg0->m_optSpr[0] = 0x21;

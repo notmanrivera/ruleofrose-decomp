@@ -435,7 +435,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
     arg0->m_dog->getRotParam(rot);
     arg0->m_dogPosSave[3] = rot[1];
 
-    func_001C845C(arg0);
+    gamClearItems(arg0);
     for (int i = 0; i < 12; i++) {
         GamItemStock tmp;
         GamSaveItem *si = (GamSaveItem *)p;
@@ -573,7 +573,7 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
 
     if (((MagGameFlags *)D_007A4440.m_varBufB)->m_words[8] & 0x1000) {
         func_0020F1A8(&D_007A4440);
-        func_001C845C(arg0);
+        gamClearItems(arg0);
         arg0->m_itemStock.clearUsed();
         ((MagGameFlags *)D_007A4440.m_varBufB)->m_words[0] |= 0x80000000;
         ((GamSysWork *)D_007A4440.m_varBufA)->m_chapter = 1;

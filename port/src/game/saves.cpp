@@ -14,7 +14,7 @@
 extern "C" int memcmp(const void *, const void *, __SIZE_TYPE__);
 extern "C" int gamIsMessageOpen(GamMan *self);
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
-extern "C" void func_001C7A4C(GamMan *self, unsigned short uid);
+extern "C" void gamEquipItem(GamMan *self, unsigned short uid);
 extern "C" int func_001D6078(GamMan *self, void *buf);
 extern "C" int func_001D68A0(GamMan *self, void *buf);
 
@@ -55,7 +55,7 @@ static bool load(int which)
     if (!ror_save_file(which, s_buf, SIZE, 0) || memcmp(head->m_magic, "FEB_SAVE", 8) != 0 || head->m_unk28 != 0x10)
         return false;
     // the one in her hand goes with its actor; as at the title, none is there
-    func_001C7A4C(&D_007812C0, ITEM_NONE);
+    gamEquipItem(&D_007812C0, ITEM_NONE);
     func_001D68A0(&D_007812C0, s_buf);
     // one saved in a fight she was losing is no use: half her health at least
     ACHRstat *pc = D_007812C0.m_pc;

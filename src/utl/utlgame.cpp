@@ -441,7 +441,7 @@ extern "C" void func_0010332C(int theA)
     int v = 0;
 
     func_001D1C80(g, theA, 2, &v);
-    func_001C7E40(g, (unsigned short)v, 0);
+    gamAddItem(g, (unsigned short)v, 0);
     func_001CCC30(g, theA);
 }
 
@@ -467,7 +467,7 @@ extern "C" void func_001033F0(unsigned short theA)
 
 extern "C" void func_00103428(int theA)
 {
-    func_001C8E1C(&D_007812C0, theA);
+    gamShowItemObject(&D_007812C0, theA);
 }
 
 extern "C" int func_0010344C(int arg0)

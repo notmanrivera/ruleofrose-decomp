@@ -14,7 +14,7 @@
 #include "mag/magscene.h"
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int sceneGetMotionNo(MagScene *, int) ASM_NOTHROW;
-extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
+extern "C" void gamRemoveForGood(GamMan *, int) ASM_NOTHROW;
 extern "C" void gamControlOn(GamMan *, int);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void gamEndItemUse(GamMan *, int);
@@ -170,7 +170,7 @@ extern "C" void func_001D3B44(GamMan *self)
         case 0xAD2:
             if ((gamGetPlaceNo(self) == 0 && uid == 0xAD0) || (gamGetPlaceNo(self) == 1 && uid == 0xAD2) ||
                 (gamGetPlaceNo(self) == 2 && uid == 0xAD1)) {
-                if (func_001C97F0(self)) {
+                if (gamCanOpenMap(self)) {
                     D_007812C0.m_sysFlg |= 0x400;
                     sceneRequestMenu(D_006E9840.getScene(), 0x10001, 0);
                     gamEndItemUse(self, 0);
@@ -336,7 +336,7 @@ extern "C" void func_001D4540(GamMan *arg0)
             char *sys = (char *)&D_006E9840;
             arg0->m_pcLastMot = sceneGetMotionNo((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), arg0->m_pcChrNo);
         }
-        func_001C7D04(arg0, oid);
+        gamRemoveForGood(arg0, oid);
         arg0->m_sysFlg2 |= 0x100;
     }
 

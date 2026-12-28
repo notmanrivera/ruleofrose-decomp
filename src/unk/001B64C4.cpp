@@ -115,9 +115,9 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
             if (func_001B070C(arg0, temp_a1_2, 0x01000000) != 1) {
                 GamItemStock item;
                 item = *arg0->m_slotPtrs[*indexPtr];
-                func_001C9198(&D_007812C0, item);
+                gamStoreEntry(&D_007812C0, item);
             }
-            func_001C8214(&D_007812C0, *indexPtr);
+            gamClearItemAt(&D_007812C0, *indexPtr);
         }
         func_001AF5E0((MnuItem *)arg0);
 block_35:
@@ -690,7 +690,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
 extern "C" int func_001B1B34(MnuItemView *, int) ASM_NOTHROW;
 extern "C" void func_001BCC08(MnuItemView *, int, int);
 extern "C" void func_001BC790(MnuItemView *, int);
-extern "C" void func_001C7A4C(GamMan *, unsigned short);
+extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern MnuFixedVec3 D_002B6E88[];
 extern MnuFixedVec3 D_002B6EA0[];
 extern int D_002999B0[];
@@ -771,7 +771,7 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
     }
     if ((padTriggerU(pad) >> 12) & 1) {
         if (self->m_equipIdx >= 0) {
-            func_001C7A4C(&D_007812C0, 0xA00);
+            gamEquipItem(&D_007812C0, 0xA00);
             func_0017F8FC(&D_007B2580, 4);
             if (self->m_weaponIdx != -1 && self->m_equipIdx == self->m_weaponIdx) {
                 sprShow(&self->m_rpk0, 0x50, 0);

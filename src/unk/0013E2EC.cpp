@@ -281,13 +281,13 @@ int MagScene::canOpenStartMenu()
     int r = 0;
     int mode = *(int *)&m_pc;
     if (mode != 7 && mode != 0x13 && mode != 0xA) {
-        r = func_001C97C8(&D_007812C0) != 0;
+        r = gamIsMenuAllowed(&D_007812C0) != 0;
     }
     return r;
 }
 int MagScene::canOpenMap()
 {
-    return func_001C97F0(&D_007812C0);
+    return gamCanOpenMap(&D_007812C0);
 }
 void MagScene::func_0013F130()
 {

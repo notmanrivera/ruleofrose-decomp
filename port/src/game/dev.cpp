@@ -16,10 +16,10 @@
 #include "sdk/stdio.h"
 
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
-extern "C" int func_001C7E40(GamMan *self, int uid, int num);
+extern "C" int gamAddItem(GamMan *self, int uid, int num);
 extern "C" void gamPlacePlayer(GamMan *self);
-extern "C" void func_001C8214(GamMan *self, int place);
-extern "C" void func_001C9784(GamMan *self, unsigned short theA);
+extern "C" void gamClearItemAt(GamMan *self, int place);
+extern "C" void gamSetFindTarget(GamMan *self, unsigned short theA);
 extern "C" int gamQueryDoor(GamMan *self, int id, int what, void *a, void *b);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
@@ -166,18 +166,18 @@ void ror_enhance_dev(EmyManager *foes)
             break;
         case ROR_DEV_THING:
             if (thingName(value) != 0)
-                func_001C7E40(&D_007812C0, value, 1);
+                gamAddItem(&D_007812C0, value, 1);
             break;
         case ROR_DEV_DROP:                      // empties a place of her bag, 1 to 12
             if (value >= 1 && value <= 12)
-                func_001C8214(&D_007812C0, value - 1);
+                gamClearItemAt(&D_007812C0, value - 1);
             break;
         case ROR_DEV_SMELL:                     // she has it, and it is what Brown is to smell; 0: only tells
             if (value == 0)
                 tellSmells();
             if (thingName(value) != 0) {
-                func_001C7E40(&D_007812C0, value, 1);
-                func_001C9784(&D_007812C0, (unsigned short)value);
+                gamAddItem(&D_007812C0, value, 1);
+                gamSetFindTarget(&D_007812C0, (unsigned short)value);
             }
             break;
         case ROR_DEV_FOES:

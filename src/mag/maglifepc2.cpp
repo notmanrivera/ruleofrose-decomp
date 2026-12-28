@@ -26,7 +26,7 @@ struct EmyDistTable {
 };
 extern const EmyDistTable D_002EA450;
 extern "C" int func_0011C520(MagLifePC *self);
-extern "C" int func_001C870C(GamMan *theGamMan, int theA);
+extern "C" int gamReload(GamMan *theGamMan, int theA);
 struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
 extern "C" int func_001FB5D4(int theA, int theB);
 extern const char D_002EA208[];
@@ -37,8 +37,8 @@ static inline void *gamSub22220() { GamMan *g = &D_007812C0; return g->m_unq; }
 extern "C" int func_0011CAF8(MagLifePC *self, int theA);
 extern int D_007A34CC;
 extern int D_007A32CC;
-extern "C" int func_001C898C(GamMan *);
-extern "C" void func_001C899C(GamMan *);
+extern "C" int gamGetBullets(GamMan *);
+extern "C" void gamUseBullet(GamMan *);
 extern "C" int func_001D56F4(GamMan *, const u_long128 *, GamStatOut *);   // game/gamstat.h
 
 extern "C" int func_0011C464(MagLifePC *self)
@@ -326,7 +326,7 @@ extern "C" int func_0011CB70(MagLifePC *self, int theA)
 
 extern "C" int func_0011CBD0()
 {
-    return func_001C89E4(&D_007812C0);
+    return gamCountItems(&D_007812C0);
 }
 
 
@@ -338,7 +338,7 @@ extern "C" int func_0011CBEC()
 
 extern "C" int func_0011CBF4(MagLifePC *self, int theA)
 {
-    return func_001C8CA4(&D_007812C0, theA, 0);
+    return gamCanTakeItem(&D_007812C0, theA, 0);
 }
 
 
@@ -356,7 +356,7 @@ extern "C" int func_0011CC14(MagLifePC *self, int theA)
     GamMan *g = &D_007812C0;
     int v = 0;
     func_001D1C80(g, theA, 2, &v);
-    func_001C7E40(g, (unsigned short)v, 0);
+    gamAddItem(g, (unsigned short)v, 0);
     setSysWork(offsetof(GamSysWork, m_evtKind) / sizeof(int), 0x13);
     setSysWork(offsetof(GamSysWork, m_evtArg) / sizeof(int), v);
     setSysWork(offsetof(GamSysWork, m_evtOid) / sizeof(int), theA);
@@ -460,7 +460,7 @@ extern "C" float func_0011D028(MagLifePC *self, int theId)
 
 extern "C" int func_0011D044(MagLifePC *)
 {
-    return func_001C8604(&D_007812C0, 0) != 0;
+    return gamFindBullets(&D_007812C0, 0) != 0;
 }
 
 
@@ -476,7 +476,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA2D0);
 
 extern "C" void pcStartReload(MagLifePC *self)
 {
-    func_001C870C(&D_007812C0, -1);
+    gamReload(&D_007812C0, -1);
     if (self->m_shellNum > 0) {
         EffKind27Param param;
         param.m_kind = 0x27;
@@ -501,13 +501,13 @@ extern "C" void pcStartReload(MagLifePC *self)
 
 extern "C" int func_0011D15C(MagLifePC *self)
 {
-    return func_001C898C(&D_007812C0);
+    return gamGetBullets(&D_007812C0);
 }
 
 
 extern "C" void func_0011D178(MagLifePC *self)
 {
-    func_001C899C(&D_007812C0);
+    gamUseBullet(&D_007812C0);
     self->m_shellNum++;
 }
 

@@ -34,9 +34,9 @@ struct EmyManager;
 // An item the player carries. 16 bytes, copied with ldl/ldr (aligned to 4).
 struct GamItem {
     int m_unq;                  // +0x00: getUnqPtr(m_uid)'s record (flags at +0xB0 of it)
-    int m_oid;                  // +0x04: func_001D0530 looks an item up by it; the name is a guess
+    int m_oid;                  // +0x04: gamHasItemOid looks an item up by it; the name is a guess
     unsigned short m_uid;       // +0x08: compared with getPcEquipItem() and getFindTargetItem()
-    unsigned short m_num;       // +0x0A: how many, kept under 100 (func_001C9198)
+    unsigned short m_num;       // +0x0A: how many, kept under 100 (gamStoreEntry)
     int m_unk0C;                // +0x0C
 };
 
@@ -180,8 +180,8 @@ public:
     unsigned char m_pad1A688[0x38];
     GamItemHave m_itemHave;                         // +0x1A6C0: getItemHavePtr
     GamPool<GamItemStock, 0x14E> m_itemStock;       // +0x1A7C0: getItemStockPtr
-    int m_equipNum;                                 // +0x1D200: m_num of the item m_equipItemP points to (func_001C8598)
-    GamItem *m_equipItemP;                          // +0x1D204: an item of m_itemHave picked by uid (func_001C8598), or 0
+    int m_equipNum;                                 // +0x1D200: m_num of the item m_equipItemP points to (gamFindGunItem)
+    GamItem *m_equipItemP;                          // +0x1D204: an item of m_itemHave picked by uid (gamFindGunItem), or 0
     unsigned char m_pad1D208[0x38];
     GamPool<GamElem1D240, 4> m_unk1D240;            // +0x1D240: ctor; func_001CA38C, func_001CB01C, func_001CB1C0
     unsigned int m_mapModelNo;                      // +0x1D300: index into D_007257B8 (MagScene map models), asserted < MAX_MAP_MODEL
@@ -190,7 +190,7 @@ public:
     GamPool<FCHRstat *, 0x40> m_fchrList;           // +0x1D980: getFchrListPtr
     GamPool<ObjStat *, 0x180> m_vfchrList;          // +0x1DCC0: getVFchrListPtr
     GamPool<ObjStat *, 0x40> m_avfchrList;          // +0x1EF00: getAVFchrListPtr
-    int *m_unk1F240;                                // +0x1F240: 0x169 ints: func_001C7D04, func_001C7DA8, func_001C7DEC
+    int *m_unk1F240;                                // +0x1F240: 0x169 ints: gamRemoveForGood, gamIsRemovedForGood, gamForgetRemovedOfArea
     int m_unk1F244;                                 // +0x1F244
     FCHRstat *m_unk1F248;                           // +0x1F248: backing storage for m_unk1F24C's slots
     int m_unk1F24C[0x180];                          // +0x1F24C: func_001CC004 fills it with one value
@@ -421,10 +421,10 @@ extern "C" void func_001CCC30(GamMan *self, int oid);
 extern "C" void gamShowIcon(GamMan *self, int, int, int);
 extern "C" void gamSetIconPos(GamMan *self, int, int, int);
 extern "C" void gamFadeInIcon(GamMan *self, int, int);
-extern "C" void func_001C8414(GamMan *self, int);
-extern "C" int func_001C8A28(GamMan *self, int, int);
-extern "C" void func_001C8E1C(GamMan *self, int);
-extern "C" void func_001C8EB4(GamMan *self, int, int);
+extern "C" void gamTakeItemEverywhere(GamMan *self, int);
+extern "C" int gamHasItem(GamMan *self, int, int);
+extern "C" void gamShowItemObject(GamMan *self, int);
+extern "C" void gamDropItemObject(GamMan *self, int, int);
 extern "C" void func_001CA598(GamMan *self, int, unsigned int);
 extern "C" const char *func_001CA604(GamMan *self, int);
 extern "C" int func_001CA8E8(GamMan *self, unsigned short, unsigned int, unsigned short, int, int, int);
@@ -465,12 +465,12 @@ extern "C" void func_001CC560(GamMan *self, unsigned short, int, int, int, int, 
 extern "C" void func_001CD7C0(GamMan *self, int);          // empty in the game
 extern "C" void func_001CB4F0(GamMan *self, int kind, void *data);
 extern "C" void func_001CB460(GamMan *self, int kind, void *data);
-extern "C" int func_001C89E4(GamMan *self);
-extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short theUID);
+extern "C" int gamCountItems(GamMan *self);
+extern "C" int gamCanTakeItem(GamMan *self, unsigned int theOID, unsigned short theUID);
 extern "C" void gamQuery(GamMan *self, int, void *);
 extern "C" void gamResume(GamMan *self, int);
-extern "C" int func_001C97C8(GamMan *self);
-extern "C" int func_001C97F0(GamMan *self);
+extern "C" int gamIsMenuAllowed(GamMan *self);
+extern "C" int gamCanOpenMap(GamMan *self);
 extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid);
 extern "C" void gamManUpdate(GamMan *self);
 extern "C" void gamControlOff(GamMan *self, unsigned int flags);
@@ -482,12 +482,12 @@ extern "C" void gamPause(GamMan *self, int theEvent);
 extern "C" void gamOpenSystemMessage(GamMan *self, int theA, int theB, int theC, int theD, int theE);
 extern "C" void func_001CB490(GamMan *self, int kind, void *data);
 // Puts *item in slot index of the items in hand.
-extern "C" void func_001C812C(GamMan *self, int index, GamItemStock item);
-extern "C" void func_001C8214(GamMan *self, int);
+extern "C" void gamSetItemAt(GamMan *self, int index, GamItemStock item);
+extern "C" void gamClearItemAt(GamMan *self, int);
 // Adds theItem to the stock (piled on one with the same uid when its record
 // allows, up to 99); 1 when the stock is full.
-extern "C" int func_001C9198(GamMan *self, GamItemStock theItem);
-extern "C" int func_001C94D8(GamMan *self, unsigned short theUID, int theOne);
+extern "C" int gamStoreEntry(GamMan *self, GamItemStock theItem);
+extern "C" int gamTakeFromStore(GamMan *self, unsigned short theUID, int theOne);
 extern "C" void func_001CB5D8(GamMan *self, int kind, void *data);
 
 // 1 when the picture-book (ehon) callback is registered, GamSysWork's
@@ -495,11 +495,11 @@ extern "C" void func_001CB5D8(GamMan *self, int kind, void *data);
 extern "C" int func_001D44E4(GamMan *self);
 
 // Called with an item uid and 0 (unk/EventTestTask.cpp, utl/utlgame.cpp).
-extern "C" int func_001C7E40(GamMan *self, int theItemUid, int theFlag);
+extern "C" int gamAddItem(GamMan *self, int theItemUid, int theFlag);
 
 // 1 + the slot of the held ammo item with the fewest left for the equipped weapon
 // (0xA3E or 0xA43), or 0; *theCount, when given, gets how many slots match.
-extern "C" int func_001C8604(GamMan *self, int *theCount);
+extern "C" int gamFindBullets(GamMan *self, int *theCount);
 
 extern "C" void func_001D0EFC(GamMan *self, ACHRstat *theActor, float theDist, int theMode);
 

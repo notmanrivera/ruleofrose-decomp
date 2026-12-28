@@ -12,7 +12,7 @@
 // 0xFFFF mask); game/gamman.h declares it unsigned short as defined.
 extern "C" int func_001CBEDC_int(GamMan *, unsigned int) asm("func_001CBEDC");
 extern "C" float func_001D7DE4(GamMan *, float *);
-extern "C" int func_001C8DC8(GamMan *, unsigned int);
+extern "C" int gamIsItemFlag100000(GamMan *, unsigned int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
@@ -934,7 +934,7 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
             register int mot12 PS2_REG("$6") = 9;
             arg0->m_owner->m_mot[12] = mot12;
         }
-        if (func_001C8DC8(&D_007812C0, sp4) != 0) {
+        if (gamIsItemFlag100000(&D_007812C0, sp4) != 0) {
             func_001D10D0(&D_007812C0, sp4, 0x10);
         }
         sp0 = 0xA00;

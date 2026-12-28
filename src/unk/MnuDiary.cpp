@@ -1740,9 +1740,9 @@ extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
         if (p1510->m_uid != 0xA00) {
             GamItemStock old;
             old.m_item = *p1510;
-            func_001C9198(&D_007812C0, old);
+            gamStoreEntry(&D_007812C0, old);
             ret = 1;
-            func_001C8214(&D_007812C0, arg1);
+            gamClearItemAt(&D_007812C0, arg1);
         }
     } else {
         GamItemStock item;
@@ -1752,13 +1752,13 @@ extern "C" int func_0019BEB0(MnuStock *arg0, int arg1, int arg2) {
             if (p1110->m_uid != p1510->m_uid) {
                 GamItemStock old;
                 old.m_item = *p1510;
-                func_001C9198(&D_007812C0, old);
-                func_001C8214(&D_007812C0, arg1);
+                gamStoreEntry(&D_007812C0, old);
+                gamClearItemAt(&D_007812C0, arg1);
             }
         }
         ret = 1;
-        func_001C94D8(&D_007812C0, arg0->m_stockItems[arg2]->m_uid, 0);
-        func_001C812C(&D_007812C0, arg1, item);
+        gamTakeFromStore(&D_007812C0, arg0->m_stockItems[arg2]->m_uid, 0);
+        gamSetItemAt(&D_007812C0, arg1, item);
     }
     func_0019B020(arg0, arg0->m_cursor[0]);
     func_0019B384(arg0, arg0->m_cursor[2]);

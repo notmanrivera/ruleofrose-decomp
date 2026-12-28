@@ -56,7 +56,7 @@ extern "C" void gamPopCamera(GamMan *);
 extern "C" void gamControlOn(GamMan *, int);
 extern "C" void gamSet(GamMan *, int, void *);
 extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
-extern "C" int func_001C7DA8(GamMan *, int);
+extern "C" int gamIsRemovedForGood(GamMan *, int);
 extern "C" int gamHasDoorTo(GamMan *, int);
 extern "C" int gamQueryDoor(GamMan *, int, int, void *, void *);
 extern "C" void func_001CAA14(GamMan *, unsigned short, unsigned int, int);
@@ -964,7 +964,7 @@ extern "C" void gamPauseTasks(GamMan *, int);
 extern "C" void func_001C98B8(GamMan *);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void func_001E17B4(GamSndMan *, int);
-extern "C" void func_001C82F8(GamMan *, unsigned short, int);
+extern "C" void gamTakeItem(GamMan *, unsigned short, int);
 extern "C" void gamSetSystemMessage(GamMan *, int);
 extern "C" void func_001CBDFC(GamMan *, int, GamScriptBlock *);
 extern "C" void requestFadeIn(MagScene *, int, int, int);
@@ -974,10 +974,10 @@ extern "C" void pcPlayLastMotion(GamTrgMan *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" void func_001E7724(GamTaskMan *, int);
 extern "C" void func_001F4184(TskSysFunc *, int, int, int);
-extern "C" int func_001C8F7C(GamMan *, unsigned short, int);
-extern "C" void func_001C8598(GamMan *, unsigned short, int);
-extern "C" int func_001C8AE8(GamMan *, unsigned short, int);
-extern "C" void func_001C7A4C(GamMan *, unsigned short);
+extern "C" int gamStoreItem(GamMan *, unsigned short, int);
+extern "C" void gamFindGunItem(GamMan *, unsigned short, int);
+extern "C" int gamCountItem(GamMan *, unsigned short, int);
+extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern "C" int func_001F83F4(const char *, int *, int);
 extern "C" void func_001F8CEC(const char *);
 extern "C" void gamPlaceDogByPc(GamMan *);
@@ -1058,15 +1058,15 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         sceneRequestMenu(D_006E9840.getScene(), theArg1, 0);
         break;
     case 10:
-        func_001C7E40(&D_007812C0, (unsigned short)theArg1, 0);
+        gamAddItem(&D_007812C0, (unsigned short)theArg1, 0);
         break;
     case 12:
-        return func_001C8A28(&D_007812C0, (unsigned short)theArg1, 0);
+        return gamHasItem(&D_007812C0, (unsigned short)theArg1, 0);
     case 11:
-        func_001C82F8(&D_007812C0, theArg1, 1);
+        gamTakeItem(&D_007812C0, theArg1, 1);
         break;
     case 13:
-        func_001C82F8(&D_007812C0, theArg1, 0);
+        gamTakeItem(&D_007812C0, theArg1, 0);
         break;
     case 14:
         return D_007812C0.func_001D1A48() != 0;
@@ -1075,16 +1075,16 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         return D_00727BD0;
     case 16: {
         unsigned short uid = theArg1;
-        func_001C7E40(&D_007812C0, uid, 0);
+        gamAddItem(&D_007812C0, uid, 0);
         param[0] = uid;
         gamSetSystemMessage(&D_007812C0, D_006E9840.getScene()->openSystemMessage(0x11, param, 1));
         break;
     }
     case 17:
-        func_001C7E40(&D_007812C0, (unsigned short)theArg1, theArg2);
+        gamAddItem(&D_007812C0, (unsigned short)theArg1, theArg2);
         break;
     case 19:
-        func_001C8414(&D_007812C0, (unsigned short)theArg1);
+        gamTakeItemEverywhere(&D_007812C0, (unsigned short)theArg1);
         break;
     case 18: {
         fade[0] = theArg1;
@@ -1107,7 +1107,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         sceneRequestMenu(D_006E9840.getScene(), 0x10005, 0);
         break;
     case 25:
-        return func_001C8A28(&D_007812C0, (unsigned short)theArg1, 1);
+        return gamHasItem(&D_007812C0, (unsigned short)theArg1, 1);
     case 30:
         D_007B2048[theArg1] = theArg2;
         break;
@@ -1163,25 +1163,25 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         D_007B205C->m_unk190 = theArg3;
         break;
     case 60:
-        return func_001C8CA4(&D_007812C0, 0, theArg1);
+        return gamCanTakeItem(&D_007812C0, 0, theArg1);
     case 62:
-        return func_001C8F7C(&D_007812C0, theArg1, theArg2);
+        return gamStoreItem(&D_007812C0, theArg1, theArg2);
     case 61:
-        return func_001C8F7C(&D_007812C0, theArg1, 0);
+        return gamStoreItem(&D_007812C0, theArg1, 0);
     case 63:
-        return func_001C94D8(&D_007812C0, theArg1, 1);
+        return gamTakeFromStore(&D_007812C0, theArg1, 1);
     case 64:
-        return func_001C94D8(&D_007812C0, theArg1, 0);
+        return gamTakeFromStore(&D_007812C0, theArg1, 0);
     case 65:
-        func_001C8598(&D_007812C0, theArg1, theArg2);
+        gamFindGunItem(&D_007812C0, theArg1, theArg2);
         break;
     case 66:
-        return func_001C8AE8(&D_007812C0, theArg1, 1);
+        return gamCountItem(&D_007812C0, theArg1, 1);
     case 67:
-        func_001C7A4C(&D_007812C0, 0xA00);
+        gamEquipItem(&D_007812C0, 0xA00);
         break;
     case 68:
-        func_001C7A4C(&D_007812C0, D_007812C0.getPcEquipItem());
+        gamEquipItem(&D_007812C0, D_007812C0.getPcEquipItem());
         break;
     case 70:
         return func_001F83F4((const char *)theArg1, (int *)theArg2, 1);
@@ -3387,7 +3387,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         return var_v0;
     case 4:
         base = (int)&D_007812C0;
-        if ((func_001D2D00((GamMan *)base, value2) == 0) && (func_001C7DA8((GamMan *)base, value2) == 0)) {
+        if ((func_001D2D00((GamMan *)base, value2) == 0) && (gamIsRemovedForGood((GamMan *)base, value2) == 0)) {
             var_v0 = gamHasDoorTo((GamMan *)base, value3);
             if (var_v0 != 0) {
                 p8 = (int)&stack.sp8;
@@ -4376,10 +4376,10 @@ extern "C" void func_001E3698(GamSndMan *, int);
 extern "C" int func_001E6CAC(GamSndMan *);
 extern "C" int func_001E5BE0(GamSndMan *, int);
 extern "C" int gamGetMapNo(GamMan *);
-extern "C" void func_001C7500(GamMan *, int);
-extern "C" void func_001C75BC(GamMan *, int);
-extern "C" void func_001C766C(GamMan *);
-extern "C" void func_001C76CC(GamMan *);
+extern "C" void gamLoadEventSeAll(GamMan *, int);
+extern "C" void gamLoadEventSe(GamMan *, int);
+extern "C" void gamReloadSeAll(GamMan *);
+extern "C" void gamReloadSe(GamMan *);
 
 // The first fields of a GamSndMessage, all these requests set.
 struct GamSndArg {
@@ -4559,16 +4559,16 @@ extern "C" int func_0020C6FC(unsigned int theCmd, int theArg, int theArg2, int t
         break;
     }
     case 48:
-        func_001C7500(&D_007812C0, theArg);
+        gamLoadEventSeAll(&D_007812C0, theArg);
         break;
     case 100:
-        func_001C75BC(&D_007812C0, theArg);
+        gamLoadEventSe(&D_007812C0, theArg);
         break;
     case 101:
-        func_001C766C(&D_007812C0);
+        gamReloadSeAll(&D_007812C0);
         break;
     case 102:
-        func_001C76CC(&D_007812C0);
+        gamReloadSe(&D_007812C0);
         break;
     case 52:
         return func_001E5250(D_007812C0.getGamSnd(), theArg, 1, 0, 0, 0);

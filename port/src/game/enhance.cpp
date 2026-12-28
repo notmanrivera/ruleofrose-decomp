@@ -30,9 +30,9 @@ extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 extern "C" void func_001DA228(ACHRstat *self, int kind, void *out);
 extern "C" void func_001DA740(ACHRstat *self, int kind, void *value);
 
-extern "C" void func_001C7A4C(GamMan *self, unsigned short uid);
-extern "C" int func_001C7E40(GamMan *self, int uid, int num);
-extern "C" int func_001C8F7C(GamMan *self, unsigned short uid, int num);
+extern "C" void gamEquipItem(GamMan *self, unsigned short uid);
+extern "C" int gamAddItem(GamMan *self, int uid, int num);
+extern "C" int gamStoreItem(GamMan *self, unsigned short uid, int num);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
 
 enum { MODE_WAIT = 1, MODE_READY = 5, MODE_READY_MOVE = 6, MODE_ATTACKING = 10, MODE_DAMAGE = 14 };     // MagLifePC::m_no
@@ -355,14 +355,14 @@ int ror_enhance_room(unsigned short uid, int num)
         for (int i = SLOTS - 1; i >= 0; i--) {
             if (itemFlags(have[i].m_uid) & (ITEM_STORY | ITEM_WEAPON | ITEM_FOOD) || isBullet(have[i].m_uid) || inUse(have[i].m_uid))
                 continue;
-            if (func_001C8F7C(&D_007812C0, have[i].m_uid, have[i].m_num) != 0)
+            if (gamStoreItem(&D_007812C0, have[i].m_uid, have[i].m_num) != 0)
                 break;
             have[i].m_uid = ITEM_NONE;
             ror_notice("Another thing went to the storage to make room");
             return i;
         }
     }
-    func_001C8F7C(&D_007812C0, uid, num);
+    gamStoreItem(&D_007812C0, uid, num);
     ror_notice("It went to the storage");
     return -1;
 }
@@ -448,7 +448,7 @@ static void nextWeapon(MagLifePC *pc, BedPad *pad)
         const unsigned short uid = have[(from + i) % SLOTS].m_uid;
         if (uid == ITEM_NONE || !(itemFlags(uid) & ITEM_WEAPON) || uid == D_007812C0.getPcEquipItem())
             continue;
-        func_001C7A4C(&D_007812C0, uid);
+        gamEquipItem(&D_007812C0, uid);
         func_0017F8FC(&D_007B2580, 4);      // the item menu's sound for it
         return;
     }
