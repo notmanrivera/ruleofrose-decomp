@@ -204,3 +204,79 @@ int func_00236D30(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
 {
     return product36D30.run(theOut, theLeft, theRight);
 }
+
+struct BoundsGroup {
+    unsigned int reserved;
+    const I3dMatrix *boxes;
+    unsigned short flags[3];
+    unsigned short count;
+};
+
+struct BoundsIndices {
+    const unsigned short *indices;
+};
+
+static unsigned int indexedBounds(const unsigned int *args)
+{
+    const I3dViewState &view = *(const I3dViewState *)i3dAddress(args[0]);
+    const BoundsIndices &map = *(const BoundsIndices *)i3dAddress(args[1]);
+    const BoundsGroup &group = *(const BoundsGroup *)i3dAddress(args[2]);
+    const I3dMatrix &world = *(const I3dMatrix *)i3dAddress(args[3]);
+    const I3dMatrix *bones = (const I3dMatrix *)i3dAddress(args[4]);
+    I3dVector minimum, maximum;
+    for (int item = 0; item < group.count; ++item) {
+        I3dMatrix box;
+        vuProduct(box, bones[map.indices[item]], group.boxes[item]);
+        if (!item) {
+            memcpy(minimum, box[3], sizeof minimum);
+            memcpy(maximum, box[3], sizeof maximum);
+        }
+        for (int corner = 0; corner < 8; ++corner) {
+            for (int lane = 0; lane < 3; ++lane) {
+                float value = box[3][lane];
+                for (int axis = 2; axis >= 0; --axis)
+                    value = vuAdd(value, corner & (1 << axis) ? box[axis][lane] : -box[axis][lane]);
+                if (value < minimum[lane])
+                    minimum[lane] = value;
+                if (value > maximum[lane])
+                    maximum[lane] = value;
+            }
+        }
+    }
+    I3dMatrix result;
+    I3dVector center;
+    for (int axis = 0; axis < 3; ++axis) {
+        float half = vuMul(vuAdd(maximum[axis], -minimum[axis]), 0.5f);
+        center[axis] = vuMul(vuAdd(maximum[axis], minimum[axis]), 0.5f);
+        for (int lane = 0; lane < 4; ++lane)
+            result[axis][lane] = vuMul(world[axis][lane], half);
+    }
+    center[3] = 1.0f;
+    for (int lane = 0; lane < 4; ++lane)
+        result[3][lane] = vuDot(world, center, lane);
+    return classifyBox(0, &view, &result);
+}
+
+static void testBounds(unsigned int test);
+static const I3dWideKernel bounds26920(0x00226920, indexedBounds, 0, testBounds);
+
+static void testBounds(unsigned int test)
+{
+    I3dViewState view = {};
+    I3dMatrix bones[4], boxes[4], world;
+    unsigned short indices[4] = {2, 3, 0, 1};
+    BoundsIndices map = {indices};
+    BoundsGroup group = {0, boxes, {0, 0, 0}, (unsigned short)(1 + test % 4)};
+    unsigned int seed = test + 1;
+    I3dMatrix *matrices[] = {bones, bones+1, bones+2, bones+3, boxes, boxes+1, boxes+2,
+                             boxes+3, &world, &view.m_unk1A0, &view.m_unk260};
+    for (int i = 0; i < 11; ++i)
+        for (int row = 0; row < 4; ++row)
+            for (int lane = 0; lane < 4; ++lane) {
+                seed = 1664525u * seed + 1013904223u;
+                (*matrices[i])[row][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+            }
+    unsigned int args[8] = {(unsigned int)&view, (unsigned int)&map, (unsigned int)&group,
+                            (unsigned int)&world, (unsigned int)bones, 0, 0, 0};
+    bounds26920.run(args);
+}
