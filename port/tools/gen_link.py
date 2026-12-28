@@ -3,7 +3,7 @@
 defines yet (data still in asm, asm-only functions, the PS2 SDK and rx).
 
     gen_link.py --nm NM --objdump OBJDUMP --cxxfilt CXXFILT --out-dir DIR \
-                [--leading-underscore] OBJECT...
+                [--leading-underscore] [--aapcs] OBJECT...
 
 Run by port/CMakeLists.txt between compiling and linking. It reads
 `nm` of every object (game and runtime), the DWARF declarations the
@@ -65,7 +65,7 @@ __cxa_pure_virtual __cxa_atexit __dso_handle __gxx_personality_v0 _GLOBAL_OFFSET
 
 HOST_PREFIXES = ("_Znw", "_Zna", "_Zdl", "_Zda", "_ZSt", "_ZNSt", "_ZTVN10__cxxabiv1", "_ZTIN10__cxxabiv1",
                  "__cxa_", "__gxx_", "_Unwind_", "__chkstk", "___chkstk", "__alloca", "_alloca", "__mingw", "__ms_",
-                 "__imp_", "__stack_chk", "__register_frame", "__deregister_frame", "__pei386_")
+                 "__aeabi_", "__imp_", "__stack_chk", "__register_frame", "__deregister_frame", "__pei386_")
 
 
 # Defined by the files this script writes.
@@ -431,6 +431,29 @@ def structor_kind(raw):
     return "" if not m else "C" if m.group(1) == "C" else "D" + m.group(2)
 
 
+AAPCS = False       # --aapcs: ARM's calls, with floats in the VFP's registers
+
+
+def param_types(decl, first=0):
+    """C types that take the place of a function's arguments. On i386 all are
+    on the stack and only their sizes count. ARM has registers for floats and
+    others for the rest, pairs of them for 64 bits."""
+    if not AAPCS:
+        return [f"struct ror_arg{n}" for n in decl["params"][first:]]
+    out = []
+    for n, k in list(zip(decl["params"], decl["kinds"]))[first:]:
+        t = {("f", 4): "float", ("l", 8): "long long", ("i", 4): "int"}.get((k, n))
+        if t is None:
+            sys.exit(f"gen_link: an argument of {n} bytes by value: --aapcs does not know how it travels")
+        out.append(t)
+    return out
+
+
+def returns_this(raw):
+    """ARM's constructors and destructors return `this`, all but D0."""
+    return AAPCS and structor_kind(raw) not in ("", "D0")
+
+
 def wrapper_c(i, raw, target, decl):
     """C for a function called `raw` that hands its call to `target`, the
     same game function under the other compiler's name and rules. GCC 2: a
@@ -438,8 +461,8 @@ def wrapper_c(i, raw, target, decl):
     delete the object, bit 1: destroy its virtual bases) and there is one of
     it. Itanium: neither, and D0/D1/D2 are separate."""
     rt, zero = stub_prototype(decl)
-    params = (decl or {}).get("params", [4])[1:]
-    sig = ", ".join(["void *self"] + [f"struct ror_arg{n} a{k}" for k, n in enumerate(params)])
+    params = param_types(decl, 1) if decl else []
+    sig = ", ".join(["void *self"] + [f"{t} a{k}" for k, t in enumerate(params)])
     args = ["self"] + [f"a{k}" for k in range(len(params))]
     from_it, to_it = structor_kind(raw), structor_kind(target)
     ret = "return " if zero is not None else ""
@@ -462,6 +485,8 @@ def wrapper_c(i, raw, target, decl):
         ret = ""
     else:
         rt_target = rt
+    if returns_this(raw):
+        rt, ret, after = "void *", "", " return self;"
     return decls + [
         f"{rt_target} ror_target_{i}({csig}) __asm__(\"{target}\");",
         f"{rt} ror_wrap_{i}({sig}) __asm__(\"{raw}\");",
@@ -481,6 +506,7 @@ def vtables_c(vt_index, defined, defined_at, table, cstr):
     g += ["    {0xFFFFFFFFu, 0}", "};", f"const int ror_guest_vtable_count = {len(vt_index)};"]
     dtors = sorted({(addr, name) for name, (addr, kind) in table.items() if name.startswith("_$_")})
     g.append("void ror_game_operator_delete(void *);")
+    rt, ret = ("void *", " return self;") if AAPCS else ("void", "")    # see returns_this
     rows, seen = [], set()
     for addr, name in dtors:
         if addr in seen:
@@ -489,8 +515,8 @@ def vtables_c(vt_index, defined, defined_at, table, cstr):
         n, raw = f"ror_dtor_{addr:08X}", defined_at.get(addr)
         if not raw:
             for d in "10":
-                g.append(f"static void {n}_{d}(void *self) "
-                         f"{{ (void)self; ror_missing_virtual({cstr(name)}, 0); }}")
+                g.append(f"static {rt} {n}_{d}(void *self) "
+                         f"{{ (void)self; ror_missing_virtual({cstr(name)}, 0);{ret} }}")
         elif structor_kind(raw):
             deleting = re.sub(r"D[12]E", "D0E", raw, count=1)
             g.append(f"extern void {n}_1(void *) __asm__({cstr(raw)});")
@@ -501,7 +527,7 @@ def vtables_c(vt_index, defined, defined_at, table, cstr):
         else:
             g.append(f"extern void {n}(void *, int) __asm__({cstr(raw)});")
             for d, flags in (("1", 2), ("0", 3)):
-                g.append(f"static void {n}_{d}(void *self) {{ {n}(self, {flags}); }}")
+                g.append(f"static {rt} {n}_{d}(void *self) {{ {n}(self, {flags});{ret} }}")
         rows.append(f"    {{0x{addr:08X}u, (const void *){n}_1, (const void *){n}_0}},")
     return g + ["const struct ror_guest_destructor ror_guest_destructors[] = {"] + rows + [
         "    {0xFFFFFFFFu, 0, 0}", "};", f"const int ror_guest_destructor_count = {len(rows)};"]
@@ -538,7 +564,7 @@ def bridge_c(i, s):
                 "int": ("int", "i")}.get(kind, (None, None))
     if rt is None or any(n != {"q": 16, "l": 8}.get(k, 4) for n, k in zip(d["params"], d["kinds"])):
         return None
-    args = ", ".join(f"struct ror_arg{n} a{j}" for j, n in enumerate(d["params"])) or "void"
+    args = ", ".join(f"{t} a{j}" for j, t in enumerate(param_types(d))) or "void"
     body, at = [f"unsigned int w[{max(1, sum(d['params']) // 4)}];"], 0
     for j, n in enumerate(d["params"]):
         body.append(f"__builtin_memcpy(w + {at}, &a{j}, {n});")
@@ -562,12 +588,16 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--leading-underscore", action="store_true",
                     help="C symbols get a '_' prefix (i386 PE/COFF)")
+    ap.add_argument("--aapcs", action="store_true",
+                    help="32-bit ARM's calling convention, hard float (without it, i386's)")
     ap.add_argument("--entry", default="ror_game_main", help="the game's renamed main, for boot_path.md")
     ap.add_argument("--game-objects", type=int, default=0,
                     help="how many of the objects (first) are game code")
     ap.add_argument("--objects-from", help="a file with one object per line (or ';'-separated)")
     ap.add_argument("objects", nargs="*")
     a = ap.parse_args()
+    global AAPCS
+    AAPCS = a.aapcs
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     lead = a.leading_underscore
@@ -803,6 +833,10 @@ def main():
             c += bridge
             continue
         fn = c_ident(i)
+        if returns_this(s["raw"]):
+            c.append(f"void *{fn}(void *self) __asm__({cstr(s['raw'])});")
+            c.append(f"void *{fn}(void *self) {{ ror_stub_hit({i}); return self; }}")
+            continue
         c.append(f"{rt} {fn}(void) __asm__({cstr(s['raw'])});")
         body = f"ror_stub_hit({i});"
         if zero is None:
