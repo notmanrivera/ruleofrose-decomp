@@ -581,7 +581,7 @@ extern "C" int objLoad(ObjStat *arg0, const ObjStatSave *arg1)
     return 0xB0;
 }
 
-extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
+extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
 {
     unsigned short id = arg1;
     arg0->m_colPrm.m_unk00 = 2;
@@ -656,7 +656,7 @@ extern "C" void func_001D9908(ACHRstat *arg0, int arg1)
     arg0->m_flg |= 0x200040;
 }
 
-extern "C" void func_001D9B2C(ACHRstat *arg0)
+extern "C" void achrInitGetters(ACHRstat *arg0)
 {
     memset(arg0->m_unk280, 0, 0x109);
     arg0->m_getters[0] = D_002FC418;
@@ -693,7 +693,7 @@ extern "C" void func_001D9B2C(ACHRstat *arg0)
     arg0->m_getters[32] = D_002FC510;
 }
 
-extern "C" void func_001D9E9C(ACHRstat *arg0)
+extern "C" void achrRemove(ACHRstat *arg0)
 {
     objRemoveActor(arg0);
     if (func_001E7D7C(&D_007A3D80, arg0->m_unk3E8) != 0) {
@@ -707,17 +707,17 @@ extern "C" void func_001D9E9C(ACHRstat *arg0)
 extern "C" void func_001D9F08(ACHRstat *) {
 }
 
-extern "C" void func_001D9F10(ACHRstat *arg0, int arg1)
+extern "C" void achrStop(ACHRstat *arg0, int arg1)
 {
     arg0->m_secta = 0;
     arg0->m_unk110 = 0;
     if (arg1 != 0) {
         arg0->m_sectaKeep = 0;
     }
-    func_001DA07C(arg0);
+    achrEndTasks(arg0);
 }
 
-extern "C" int func_001D9F40(ACHRstat *arg0)
+extern "C" int achrIsMoveDone(ACHRstat *arg0)
 {
     if (func_001E7D7C(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
         return ((TskMtnMove *)arg0->m_unk3D0)->isMotionDone();
@@ -726,7 +726,7 @@ extern "C" int func_001D9F40(ACHRstat *arg0)
 }
 
 extern "C" float sceneGetMotionSpeed(MagScene *, int);
-extern "C" int func_001D9F84(ACHRstat *arg0)
+extern "C" int achrIsMotionDone(ACHRstat *arg0)
 {
     int temp_s2 = D_006FBD80.getActor(arg0->m_chrID)->isMotionRunning() == 0;
     if (arg0->m_flg & 0x100) {
@@ -744,7 +744,7 @@ extern "C" int func_001D9F84(ACHRstat *arg0)
     return temp_s2;
 }
 
-extern "C" int func_001DA05C(ACHRstat *arg0)
+extern "C" int achrIsTurnDone(ACHRstat *arg0)
 {
     return ~arg0->m_rotTaskID == 0;
 }
@@ -755,7 +755,7 @@ extern "C" void func_001DA06C(void) {
 extern "C" void func_001DA074(ACHRstat *theStat) {
 }
 
-extern "C" void func_001DA07C(ACHRstat *arg0)
+extern "C" void achrEndTasks(ACHRstat *arg0)
 {
     if (func_001E7D7C(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
         func_001E7724(&D_007A3D80, arg0->m_mtnTaskID);
@@ -775,7 +775,7 @@ extern "C" void func_001DA07C(ACHRstat *arg0)
     arg0->m_rotTaskID = -1;
 }
 
-extern "C" void func_001DA130(ACHRstat *arg0, int arg1, int arg2)
+extern "C" void achrPauseTasks(ACHRstat *arg0, int arg1, int arg2)
 {
     if (arg2 != 0) {
         func_001E7414(&D_007A3D80, arg0->m_mtnTaskID, arg1);
@@ -785,7 +785,7 @@ extern "C" void func_001DA130(ACHRstat *arg0, int arg1, int arg2)
     func_001E7414(&D_007A3D80, arg0->m_rotTaskID, arg1);
 }
 
-extern "C" void func_001DA1B4(ACHRstat *arg0)
+extern "C" void achrEndMoveTasks(ACHRstat *arg0)
 {
     if (func_001E7D7C(&D_007A3D80, arg0->m_moveTaskID) != 0) {
         func_001E7724(&D_007A3D80, arg0->m_moveTaskID);
@@ -797,7 +797,7 @@ extern "C" void func_001DA1B4(ACHRstat *arg0)
     arg0->m_actionTaskID = -1;
 }
 
-extern "C" void func_001DA228(ACHRstat *arg0, int arg1, void *arg2)
+extern "C" void achrGetValue(ACHRstat *arg0, int arg1, void *arg2)
 {
     if (arg1 < 0x22) {
         (arg0->*arg0->m_getterFns[arg1])(arg2);
@@ -976,7 +976,7 @@ extern "C" void func_001DA228(ACHRstat *arg0, int arg1, void *arg2)
     }
 }
 
-extern "C" void func_001DA740(ACHRstat *arg0, int arg1, void *arg2)
+extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
 {
     switch (arg1) {
     case 1:
@@ -1232,7 +1232,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC508);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC510);
 
-extern "C" void func_001DAC8C(ACHRstat *arg0, int arg1, int arg2)
+extern "C" void achrAddValue(ACHRstat *arg0, int arg1, int arg2)
 {
     sceVu0FVECTOR vec;
 
@@ -1424,13 +1424,13 @@ extern "C" void objAddWork(ObjStat *arg0, int arg1, int arg2)
     arg0->m_unk1B0[arg1] += arg2;
 }
 
-extern "C" void func_001DB1B8(ACHRstat *arg0, float fparg0)
+extern "C" void achrSetMotionSpeed(ACHRstat *arg0, float fparg0)
 {
     arg0->m_walkMtnSpeed = fparg0;
     sceneSetMotionSpeed(D_006E9840.getScene(), arg0->m_chrID, fparg0);
 }
 
-extern "C" void func_001DB1F0(FCHRstat *arg0, int arg1)
+extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
 {
     unsigned short id = arg1;
     arg0->m_colPrm.m_unk00 = 2;
@@ -1478,7 +1478,7 @@ extern "C" void func_001DB1F0(FCHRstat *arg0, int arg1)
     }
 }
 
-extern "C" void func_001DB31C(ObjStat *arg0, int arg1, void *arg2)
+extern "C" void fchrGetValue(ObjStat *arg0, int arg1, void *arg2)
 {
     FCHRstat *fchr = (FCHRstat *)arg0;
 
@@ -1551,7 +1551,7 @@ extern "C" void func_001DB31C(ObjStat *arg0, int arg1, void *arg2)
     }
 }
 
-extern "C" void func_001DB520(FCHRstat *arg0, int arg1, void *arg2)
+extern "C" void fchrSetValue(FCHRstat *arg0, int arg1, void *arg2)
 {
     switch (arg1) {
     case 2:
@@ -1613,7 +1613,7 @@ extern "C" void func_001DB520(FCHRstat *arg0, int arg1, void *arg2)
     }
 }
 
-extern "C" void func_001DB71C(ObjStat *arg0, float *arg1)
+extern "C" void fchrGetPos(ObjStat *arg0, float *arg1)
 {
     int chrID = arg0->m_chrID;
     if (chrID == -1) {
@@ -1628,7 +1628,7 @@ extern "C" void func_001DB71C(ObjStat *arg0, float *arg1)
     arg1[2] = actor->m_pos.m_z;
 }
 
-extern "C" void func_001DB774(ObjStat *arg0, float *arg1)
+extern "C" void fchrGetRot(ObjStat *arg0, float *arg1)
 {
     int chrID = arg0->m_chrID;
     if (chrID == -1) {
@@ -1643,7 +1643,7 @@ extern "C" void func_001DB774(ObjStat *arg0, float *arg1)
     arg1[2] = actor->m_rot.m_z;
 }
 
-extern "C" void func_001DB7CC(ObjStat *arg0, float *arg1)
+extern "C" void fchrSetPos(ObjStat *arg0, float *arg1)
 {
     arg0->m_posParam[0] = arg1[0];
     arg0->m_posParam[1] = arg1[1];
@@ -1663,7 +1663,7 @@ extern "C" void func_001DB7CC(ObjStat *arg0, float *arg1)
     }
 }
 
-extern "C" void func_001DB898(ObjStat *arg0, float *arg1)
+extern "C" void fchrSetRot(ObjStat *arg0, float *arg1)
 {
     int chrID = arg0->m_chrID;
     arg0->m_rotParam[0] = arg1[0];

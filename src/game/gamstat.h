@@ -95,7 +95,7 @@ float func_001D4A3C(GamMan *, unsigned int, int);
 void objUpdateSector(ObjStat *);
 int objSave(ObjStat *, ObjStatSave *);
 int objLoad(ObjStat *, const ObjStatSave *);
-void func_001DB520(FCHRstat *, int, void *);
+void fchrSetValue(FCHRstat *, int, void *);
 GamUnq200 *func_001DBFA0(GamUnqMan *, unsigned short);
 int func_001DD00C(GamUnqMan *, unsigned short, unsigned int);
 void func_0020F1A8(ScrMan *);

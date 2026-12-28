@@ -13,7 +13,7 @@ extern float D_002F1090[];
 struct EmyOutView;
 extern GamTaskMan D_007A3D80;
 extern "C" void func_00160998(DwfOutAtkFar *, int *);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
     int r = gamIsMotionDone(world, obj->m_id);
@@ -45,7 +45,7 @@ extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
     int val;
     self->m_unk38 = func_0010423C(0x5A, 0x96);
     func_00166EB4(self, 0x64);
-    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
     if ((((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) || val == 0) {
         self->m_step = 3;
     } else {
@@ -74,13 +74,13 @@ int DwfOutAtkFar::exec()
     case 1:
         if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             int val;
-            func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
+            achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
             gamClearObjFlag(&D_007812C0, (unsigned int)val, 0x04000000);
             self->m_owner->setThinkEnable(1);
             s = 0xA00;
-            func_001DA740((ACHRstat *)self->m_objStat, 0x66, &s);
+            achrSetValue((ACHRstat *)self->m_objStat, 0x66, &s);
             val = 0;
-            func_001DA740((ACHRstat *)self->m_objStat, 0x67, &val);
+            achrSetValue((ACHRstat *)self->m_objStat, 0x67, &val);
             ret = 0x16;
         }
         break;
@@ -120,7 +120,7 @@ void DwfOutAtkFar::exit()
 extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
 {
     int val;
-    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
     if (val != 0) {
         DwfAtkFarParam arg;
         self->m_step = 1;
@@ -181,7 +181,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
             }
             if (self->m_unk3C == 2) {
                 int id;
-                func_001DA228((ACHRstat *)achr, 0x67, &id);
+                achrGetValue((ACHRstat *)achr, 0x67, &id);
                 if (stIsA2E(id)) {
                     motion = 0x50;
                     goto play;
@@ -329,12 +329,12 @@ extern "C" void func_00160E44(DwfOutWin *self)
         {
             int taskId = ((ACHRstat *)self->m_objStat)->m_actionTaskID;
             if (func_001E7D7C(&D_007A3D80, taskId) == 0) {
-            func_001DA228((ACHRstat *)self->m_objStat, 0x67, &val);
+            achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
             gamClearObjFlag(&D_007812C0, (unsigned int)val, 0x04000000);
             s = 0xA00;
-            func_001DA740((ACHRstat *)self->m_objStat, 0x66, &s);
+            achrSetValue((ACHRstat *)self->m_objStat, 0x66, &s);
             val = 0;
-            func_001DA740((ACHRstat *)self->m_objStat, 0x67, &val);
+            achrSetValue((ACHRstat *)self->m_objStat, 0x67, &val);
             self->m_step = 4;
             func_001687BC(self, 0xD, 0);
             }

@@ -320,7 +320,7 @@ extern "C" void func_001D4540(GamMan *arg0)
         unsigned int oid = ((GamSysWork *)D_007A4440.m_varBufA)->m_evtOid;
         ObjStat *obj = func_001D2D00(arg0, oid);
         if (obj != 0) {
-            func_001DB31C(obj, 0x40, &tmp);
+            fchrGetValue(obj, 0x40, &tmp);
 #ifdef AVOID_UB
             // Some items have -1, no flag: the original then writes the word
             // before the flags, through the PS2's uncached view of the RAM.

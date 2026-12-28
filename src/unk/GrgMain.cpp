@@ -102,7 +102,7 @@ extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
 extern "C" int func_00154408(GrgMain *);
 extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" float atan2f(float, float);
 
 extern MagScene D_006FBD80;
@@ -153,7 +153,7 @@ extern "C" void func_00153E40(GrgMain *self)
     self->m_unk237 = 0;
     self->m_unk235 = 0;
     self->m_unk236 = 0;
-    func_001DA740((ACHRstat *)self->m_objStat, 8, &val);
+    achrSetValue((ACHRstat *)self->m_objStat, 8, &val);
     self->m_stateModes[0] = 1;
     self->m_stateModes[1] = 1;
     self->m_stateModes[2] = 2;
@@ -288,7 +288,7 @@ void GrgMain::execState()
     EmyOut *curOut;
     EmyVtblEntry *vt;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 8, &val);
+    achrGetValue((ACHRstat *)self->m_objStat, 8, &val);
     ((GamSysWork *)D_007A4440.m_varBufA)->m_unk150 = val;
     objGetPos((ObjStat *)self->m_objStat, (float *)pos);
     neg1 = -1;
@@ -352,7 +352,7 @@ extern "C" int func_00154408(GrgMain *self)
         return 0;
     }
     gamQuery(&D_007812C0, 5, &a);
-    func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
+    achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
 
@@ -362,7 +362,7 @@ extern "C" int func_00154474(GrgMain *self)
     int b;
 
     gamQuery(&D_007812C0, 5, &a);
-    func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
+    achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
 
@@ -386,7 +386,7 @@ extern "C" int func_001544D0(GrgMain *self)
         return 1;
     }
     if (self->m_unk237 >= 0x10) {
-        func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
+        achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
         if (b != a) {
             if (getPcState__9MagSystem(&D_006E9840) != 10) {
                 self->m_unk234 = 1;
@@ -411,10 +411,10 @@ extern "C" int func_00154584(GrgMain *self)
         return 0;
     }
     gamQuery(&D_007812C0, 5, &a);
-    func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
+    achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
     if (a == b) {
         if (self->m_unk238 == 1) {
-            func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
+            achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
             obj = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
             if (func_00169BAC(dist, 3.1415926218032837f, 1, obj, (ACHRstat *)self->m_objStat) != 0) {
                 self->m_unk234 = 0;
@@ -439,7 +439,7 @@ extern "C" int func_00154668(GrgMain *self)
     if (func_00154408(self) == 0) {
         return 0;
     }
-    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj0 = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
     r0 = func_00169BAC(dist, 3.1415926218032837f, 1, obj0, (ACHRstat *)self->m_objStat);
     obj1 = (D_007812C0.getDogPtr() != 0) ? D_007812C0.getDogPtr()->getOID() : 0;
@@ -620,10 +620,10 @@ int GrgOutDisappear::exec()
             pos[0] = D_002EFC98[a][(self->m_unk48)][0];
             pos[1] = D_002EFC98[a][(self->m_unk48)][1];
             pos[2] = D_002EFC98[a][(self->m_unk48)][2];
-            func_001DA740((ACHRstat *)self->m_objStat, 5, pos);
+            achrSetValue((ACHRstat *)self->m_objStat, 5, pos);
             rot[0] = rot[2] = rot[3] = 0.0f;
             rot[1] = D_002EFC98[a][0][3];
-            func_001DA740((ACHRstat *)self->m_objStat, 6, rot);
+            achrSetValue((ACHRstat *)self->m_objStat, 6, rot);
             func_001D23F8(&D_007812C0, self->m_id, 0);
             self->m_step = 1;
         }
@@ -743,7 +743,7 @@ int GrgOutWalk::exec()
         break;
     case 1:
         if (GrgMoveDone(self) != 0) {
-            func_001DB71C(D_007812C0.getObjStat(self->m_unk3C), target);
+            fchrGetPos(D_007812C0.getObjStat(self->m_unk3C), target);
             objGetPos((ObjStat *)self->m_objStat, pos);
             float yaw = atan2f(target[0] - pos[0], target[2] - pos[2]);
             rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
@@ -825,7 +825,7 @@ extern "C" short func_0015558C(GrgOutWalk *self)
     int id;
     float pos[4];
 
-    func_001DA228((ACHRstat *)self->m_objStat, 8, &id);
+    achrGetValue((ACHRstat *)self->m_objStat, 8, &id);
     objGetPos((ObjStat *)self->m_objStat, pos);
     switch (id) {
         case 0x88:
@@ -876,11 +876,11 @@ extern "C" int func_00155648(GrgOutWalk *self)
     int c = 4;
     float d = 1.0f;
     float e = 1.0f;
-    func_001DA740(obj, 0x1100, &a);
-    func_001DA740(obj, 0x1102, &b);
-    func_001DA740(obj, 0x1101, &c);
-    func_001DA740(obj, 0x1103, &d);
-    func_001DA740(obj, 0x1104, &e);
+    achrSetValue(obj, 0x1100, &a);
+    achrSetValue(obj, 0x1102, &b);
+    achrSetValue(obj, 0x1101, &c);
+    achrSetValue(obj, 0x1103, &d);
+    achrSetValue(obj, 0x1104, &e);
     if (func_001E7D7C(&D_007A3D80, *taskId) != 0) {
         func_001E7724(&D_007A3D80, *taskId);
         *taskId = -1;
@@ -930,11 +930,11 @@ extern "C" int func_0015582C(GrgOutWalk *self)
     int c = 4;
     float d = 1.0f;
     float e = 1.0f;
-    func_001DA740(obj, 0x1100, &a);
-    func_001DA740(obj, 0x1102, &b);
-    func_001DA740(obj, 0x1101, &c);
-    func_001DA740(obj, 0x1103, &d);
-    func_001DA740(obj, 0x1104, &e);
+    achrSetValue(obj, 0x1100, &a);
+    achrSetValue(obj, 0x1102, &b);
+    achrSetValue(obj, 0x1101, &c);
+    achrSetValue(obj, 0x1103, &d);
+    achrSetValue(obj, 0x1104, &e);
     if (func_001E7D7C(&D_007A3D80, *taskId) != 0) {
         func_001E7724(&D_007A3D80, *taskId);
         *taskId = -1;

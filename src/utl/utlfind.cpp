@@ -16,12 +16,12 @@
 
 
 
-// 0x001060E8: the object's area (kind 8 of func_001DB31C).
+// 0x001060E8: the object's area (kind 8 of fchrGetValue).
 int utlFindGetArea(ObjStat *theHandle)
 {
     ASSERT(theHandle != 0);
     int area;
-    func_001DB31C(theHandle, 8, &area);
+    fchrGetValue(theHandle, 8, &area);
     return area;
 }
 
@@ -58,7 +58,7 @@ int utlFindGetOID(ObjStat *theHandle)
 void utlFindGetPos(ObjStat *theHandle, float *thePos)
 {
     ASSERT(theHandle != 0);
-    func_001DB71C(theHandle, thePos);
+    fchrGetPos(theHandle, thePos);
 }
 
 // 0x0010620C
@@ -168,7 +168,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
                 range = 1000000.0f;
             }
             int area = -100;
-            func_001DB31C(*it, 8, &area);
+            fchrGetValue(*it, 8, &area);
             ASSERT(area >= 0);
             if (!sameArea) {
                 if (area == theArea) {
@@ -180,7 +180,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
                 continue;
             }
             float pos[4];
-            func_001DB71C(*it, pos);
+            fchrGetPos(*it, pos);
             float wpos[4];
             float *w = wpos;
             w[0] = w[1] = w[2] = 0.0f;

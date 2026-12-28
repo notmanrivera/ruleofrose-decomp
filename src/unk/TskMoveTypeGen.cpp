@@ -101,12 +101,12 @@ TskMoveTypeGen::TskMoveTypeGen(unsigned int theOid, int theType, int theTarget, 
     memset(&m_func, 0, 8);
     m_flg = 0;
     m_fixedCnt = 0;
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1100, &m_mtn);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1103, &m_mtnSpeed);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1101, &m_turnMtnPos);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1102, &m_turnMtnNeg);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1105, &m_unkB4);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1104, &m_rotSpeed);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1100, &m_mtn);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1103, &m_mtnSpeed);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1101, &m_turnMtnPos);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1102, &m_turnMtnNeg);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1105, &m_unkB4);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1104, &m_rotSpeed);
     m_mtnSpeed *= (1.0f / 60.0f);
     int last = 5;
     bool isBad = false;
@@ -974,12 +974,12 @@ TskMoveSectaFindPath::TskMoveSectaFindPath(unsigned int theOid, int theSecta, in
     obj = D_007812C0.getACHRstat(theOid);
     m_obj = obj;
     m_chrID = obj->m_chrID;
-    func_001DA228(obj, 0x1100, (void *)&m_mtn);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1103, (void *)&m_mtnSpeed);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1101, (void *)&m_turnMtnPos);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1102, (void *)&m_turnMtnNeg);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1105, (void *)&m_unk2B4);
-    func_001DA228(static_cast<ACHRstat *>(m_obj), 0x1104, (void *)&m_rotSpeed);
+    achrGetValue(obj, 0x1100, (void *)&m_mtn);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1103, (void *)&m_mtnSpeed);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1101, (void *)&m_turnMtnPos);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1102, (void *)&m_turnMtnNeg);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1105, (void *)&m_unk2B4);
+    achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1104, (void *)&m_rotSpeed);
     temp_v0_2 = func_001F6878(m_oid);
     if (temp_v0_2 != 0) {
         m_unk224 = func_001D7B08(&D_007812C0, m_oid, temp_v0_2);
@@ -1633,7 +1633,7 @@ extern "C" void func_001FAC60(unsigned int, unsigned int, int, void *, int, unsi
 extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
 extern "C" float func_001EF0D8(TskMovePhysic *, float);
 extern "C" float func_001EF100(TskMovePhysic *, float);
-extern "C" void func_001DB7CC(ObjStat *, float *);
+extern "C" void fchrSetPos(ObjStat *, float *);
 extern "C" int movePhysicStep(TskMovePhysic *arg0)
 {
     TskVec4 step;
@@ -1672,7 +1672,7 @@ extern "C" int movePhysicStep(TskMovePhysic *arg0)
             arg0->m_acc.f[2] = arg0->m_acc.f[0] = 0.0f;
         }
     }
-    func_001DB7CC(arg0->m_obj, arg0->m_pos.f);
+    fchrSetPos(arg0->m_obj, arg0->m_pos.f);
     if (arg0->m_flg & 1) {
         if (func_001F5350(arg0->m_oid, getPCOid(&D_007812C0), 100.0f)) {
             func_001FAC60(4, arg0->m_oid, 0, 0, 0x15, 0, 0);
@@ -2099,8 +2099,8 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
         arg0->m_rot.f[3] = 0.0f;
     }
     if (special) {
-        if (f0 < 0.0f) func_001DA228(arg0->m_achr, 0x1102, (void *)&arg0->m_mtn);
-        else func_001DA228(arg0->m_achr, 0x1101, (void *)&arg0->m_mtn);
+        if (f0 < 0.0f) achrGetValue(arg0->m_achr, 0x1102, (void *)&arg0->m_mtn);
+        else achrGetValue(arg0->m_achr, 0x1101, (void *)&arg0->m_mtn);
     }
     if (arg0->m_mtn != -1) {
         arg0->m_mtnSpeed = f2 * (1.0f / 60.0f);

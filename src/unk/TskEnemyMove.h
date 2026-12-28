@@ -104,7 +104,7 @@ float func_001D4A3C(GamMan *, unsigned int, int);
 float func_001D4AEC(GamMan *, unsigned int, int);
 int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
 SctCell *func_001D7F48(GamMan *, float *, int);
-void func_001DA740(ACHRstat *, int, void *);
+void achrSetValue(ACHRstat *, int, void *);
 
 // Task / motion / attack / damage helpers.
 void func_001EEAEC(void *, unsigned int, void *);

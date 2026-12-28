@@ -33,13 +33,13 @@ extern int D_002F1740[];
 extern int D_002F1748[];
 extern int D_002F1750[];
 extern "C" int func_00144244();
-extern "C" void func_001DA740(ACHRstat *, int, void *);   // game/gamtrg.cpp
+extern "C" void achrSetValue(ACHRstat *, int, void *);   // game/gamtrg.cpp
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" int func_001F5680(int, unsigned int);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);   // game/gamman.cpp
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
-extern "C" void func_001DA130(ACHRstat *, int, int);   // game/gamtrg.cpp
+extern "C" void achrPauseTasks(ACHRstat *, int, int);   // game/gamtrg.cpp
 extern "C" int func_00104394(int, int, int);
 static inline float wrap_angle(float a)
 {
@@ -109,14 +109,14 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         break;
     case 2:
         ret = 1;
-        func_001DA740((ACHRstat *)self->m_objStat, 5, (void *)thePos);
+        achrSetValue((ACHRstat *)self->m_objStat, 5, (void *)thePos);
         rot[0] = rot[2] = rot[3] = 0.0f;
         rot[1] = angle;
-        func_001DA740((ACHRstat *)self->m_objStat, 6, rot);
+        achrSetValue((ACHRstat *)self->m_objStat, 6, rot);
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
+        achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
         self->m_unk1CC = 3;
         self->m_nextState = 0;
         func_00162B50(&D_007B2140, self->m_groupNo);
@@ -135,7 +135,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
             }
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
-            func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
+            achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
             self->m_unk1CC = 1;
         }
         break;
@@ -262,8 +262,8 @@ extern "C" int func_00165734(EmyMain *self)
     if (D_007A3350 == 0) {
         return 0;
     }
-    func_001DA228(D_007A3350, 8, &a);
-    func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
+    achrGetValue(D_007A3350, 8, &a);
+    achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
 
@@ -426,22 +426,22 @@ extern "C" void func_0016621C(EmyMain *self)
     unsigned short sp2;
     int sp4;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x66, &sp0);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
     if (sp0 == 0xA00) {
         sp0 = 0;
         sp4 = 0;
-        func_001DA740((ACHRstat *)self->m_objStat, 0x66, &sp0);
-        func_001DA740((ACHRstat *)self->m_objStat, 0x67, &sp4);
+        achrSetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
+        achrSetValue((ACHRstat *)self->m_objStat, 0x67, &sp4);
         return;
     }
     sp4 = gamMakeOid(&D_007812C0, 2, 5U, -1);
-    func_001DA740((ACHRstat *)self->m_objStat, 0x67, &sp4);
+    achrSetValue((ACHRstat *)self->m_objStat, 0x67, &sp4);
     if (sp4 == 0) {
         sp0 = 0;
-        func_001DA740((ACHRstat *)self->m_objStat, 0x66, &sp0);
+        achrSetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
         return;
     }
-    func_001DA228((ACHRstat *)self->m_objStat, 0x66, &sp0);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
     func_001DC48C(D_007812C0.getUnqMan(), sp0, 0xF, &sp2);
     if (sp2 != 0xFFFF) {
         gamLoadChara(&D_007812C0, sp2, sp4, sp0, 0, -1, 1);
@@ -463,7 +463,7 @@ extern "C" void func_00166378(EmyMain *self, int arg1)
 {
     self->m_active = arg1;
     if (arg1 == 0) {
-        func_001DA130((ACHRstat *)self->m_objStat, arg1, 1);
+        achrPauseTasks((ACHRstat *)self->m_objStat, arg1, 1);
         self->pause(1);
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
@@ -478,7 +478,7 @@ extern "C" int func_0016640C(EmyMain *self)
 {
     int r;
 
-    func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &r);
+    achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &r);
     return r;
 }
 
@@ -512,7 +512,7 @@ void EmyMain::setThinkEnable(int theOn)
 
 void EmyMain::pause(int theOn)
 {
-    func_001DA130((ACHRstat *)m_objStat, theOn, 0);
+    achrPauseTasks((ACHRstat *)m_objStat, theOn, 0);
     if (theOn == 1) {
         m_moveTask->suspend();
         return m_turnTask->suspend();

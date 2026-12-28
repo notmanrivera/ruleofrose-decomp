@@ -27,8 +27,8 @@ extern "C" int gamIsMessageOpen(GamMan *self);
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 
-extern "C" void func_001DA228(ACHRstat *self, int kind, void *out);
-extern "C" void func_001DA740(ACHRstat *self, int kind, void *value);
+extern "C" void achrGetValue(ACHRstat *self, int kind, void *out);
+extern "C" void achrSetValue(ACHRstat *self, int kind, void *value);
 
 extern "C" void gamEquipItem(GamMan *self, unsigned short uid);
 extern "C" int gamAddItem(GamMan *self, int uid, int num);
@@ -133,10 +133,10 @@ static void hideFoe(EmyMain *foe)
 {
     int weapon = 0, life = 0;
     func_001D23F8(&D_007812C0, foe->m_id, 1);
-    func_001DA228((ACHRstat *)foe->m_objStat, 0x67, &weapon);
+    achrGetValue((ACHRstat *)foe->m_objStat, 0x67, &weapon);
     if (weapon != 0)
         func_001D23F8(&D_007812C0, weapon, 1);
-    func_001DA740((ACHRstat *)foe->m_objStat, 0x1B, &life);
+    achrSetValue((ACHRstat *)foe->m_objStat, 0x1B, &life);
     ((ACHRstat *)foe->m_objStat)->m_flg |= 0x2400;
 }
 

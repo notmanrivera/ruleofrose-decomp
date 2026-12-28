@@ -288,11 +288,11 @@ extern "C" unsigned long long func_00102BF0(float *theOut, unsigned int theA)
     for (GamList<ObjStat *>::iterator it = list->begin(); it != list->end(); it++) {
         if (theA == (*it)->getUID()) {
             if (X_func_001033F0(theA) != 0) {
-                func_001DB71C(*it, &pos.x);
+                fchrGetPos(*it, &pos.x);
                 ret = (unsigned int)(*it)->getOID() | ((unsigned long long)(int)theA << 32);
                 found = 1;
             } else {
-                func_001DB71C(*it, theOut);
+                fchrGetPos(*it, theOut);
                 return (unsigned int)(*it)->getOID() | ((unsigned long long)theA << 32);
             }
         }
@@ -356,7 +356,7 @@ extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const floa
         int kind;
         int ids[2];
 
-        func_001DB31C(*it, 0x41, &kind);
+        fchrGetValue(*it, 0x41, &kind);
         gamQueryDoor(&D_007812C0, kind, 0xC, ids, 0);
         if (!((theA == ids[0] && theB == ids[1]) ||
               (theA == ids[1] && theB == ids[0]))) {
@@ -364,7 +364,7 @@ extern "C" int func_00102DC0(UtlFindInfo *theOut, int theA, int theB, const floa
         }
         Vec4_2DC0 pos;
         float *pp = &pos.x;
-        func_001DB71C(*it, pp);
+        fchrGetPos(*it, pp);
         float dist = vecDist__FPCfT0(pp, thePos);
         if (dist >= best) {
             continue;
@@ -405,7 +405,7 @@ extern "C" unsigned long long func_0010315C(float *theOut, int theA)
     for (GamList<FCHRstat *>::iterator it = list->begin(); it != list->end(); it++) {
         if (theA == (*it)->getUID()) {
             if (X_func_001033F0(theA) == 0) {
-                func_001DB71C(*it, theOut);
+                fchrGetPos(*it, theOut);
                 return (unsigned int)(*it)->getOID() | ((unsigned long long)theA << 32);
             }
         }
@@ -698,7 +698,7 @@ extern "C" int func_00103CCC(UtlEnemyInfo *theOut, int theFlg)
             }
             sub->m_uid = (*it)->getUID();
             sub->m_obj_id = (*it)->getOID();
-            func_001DB71C(*it, &p->m_pos.m_x);
+            fchrGetPos(*it, &p->m_pos.m_x);
             count++;
             p++;
             sub = (UtlEnemySub *)((char *)sub + sizeof(UtlEnemyInfo));

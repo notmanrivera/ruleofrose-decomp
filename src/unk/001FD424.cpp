@@ -453,7 +453,7 @@ extern "C" void func_001FE87C(ACHRstat *arg0, unsigned int arg1, int arg2, unsig
     float pos[4];
     TskEnemyDropParam dropParam;
 
-    func_001DA228(arg0, 0x67, &itemOid);
+    achrGetValue(arg0, 0x67, &itemOid);
     if (itemOid != 0) {
         int flags = arg0->m_damageFlg[0];
         int drop = 0;
@@ -488,9 +488,9 @@ extern "C" void func_001FE87C(ACHRstat *arg0, unsigned int arg1, int arg2, unsig
             dropParam = initParam;
             func_001E71FC(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(itemOid, &dropParam), 0, 0, 1);
             uid = 0xA00;
-            func_001DA740(arg0, 0x66, &uid);
+            achrSetValue(arg0, 0x66, &uid);
             itemOid = 0;
-            func_001DA740(arg0, 0x67, &itemOid);
+            achrSetValue(arg0, 0x67, &itemOid);
         }
     }
 }

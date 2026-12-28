@@ -42,7 +42,7 @@ void BdlOutAtk::enter()
     unsigned short val;
     emyPickTarget(self, 0x64);
     self->m_unk38 = 0;
-    func_001DA228((ACHRstat *)self->m_objStat, 0x68, &val);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x68, &val);
     int v = val;
     self->m_unk3C = v;
     if (v == 1) {
@@ -292,7 +292,7 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
 {
     BdlPos pos;
     BdlDeadEffParam param;
-    func_001DA228((ACHRstat *)self->m_objStat, 5, &pos);
+    achrGetValue((ACHRstat *)self->m_objStat, 5, &pos);
     {
         float f1 = -1.0f;
         int z = pos.z;

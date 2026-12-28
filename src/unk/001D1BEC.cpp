@@ -8,12 +8,12 @@ float func_001D4A3C(GamMan *, unsigned int, int *);   // unk/001D3B44.cpp
 void objSetRot(ObjStat *, float *);
 float objGetGroundHeight(ObjStat *);
 void func_001D9F08(ACHRstat *);
-void func_001DA740(ACHRstat *, int, void *);
-void func_001DAC8C(ACHRstat *, int, int);
+void achrSetValue(ACHRstat *, int, void *);
+void achrAddValue(ACHRstat *, int, int);
 int objGetWork(ObjStat *, int);
 void objSetWork(ObjStat *, int, int);
 void objAddWork(ObjStat *, int, int);
-void func_001DB520(FCHRstat *, int, void *);   // game/gamtrg.cpp
+void fchrSetValue(FCHRstat *, int, void *);   // game/gamtrg.cpp
 }
 
 static inline MagScene *getMagScene(MagSystem *sys) { return &sys->m_scene; }
@@ -40,13 +40,13 @@ extern "C" int func_001D1C80(GamMan *arg0, unsigned int arg1, int arg2, void *ar
     if (var_v0 != 0) {
         switch ((arg1 >> 0x1C) & 3) {
         case 0:
-            func_001DB31C(func_001D2D00(arg0, arg1), arg2, arg3);
+            fchrGetValue(func_001D2D00(arg0, arg1), arg2, arg3);
             break;
         case 1:
-            func_001DA228(arg0->getACHRstat(arg1), arg2, arg3);
+            achrGetValue(arg0->getACHRstat(arg1), arg2, arg3);
             break;
         case 2:
-            func_001DB31C(arg0->getObjStat(arg1), arg2, arg3);
+            fchrGetValue(arg0->getObjStat(arg1), arg2, arg3);
             break;
         }
         return 0;
@@ -61,19 +61,19 @@ extern "C" int func_001D1D5C(GamMan *arg0, unsigned int arg1, int arg2, void *ar
     }
     switch ((arg1 >> 0x1C) & 3) {
     case 0:
-        func_001DB520((FCHRstat *)func_001D2D00(arg0, arg1), arg2, arg3);
+        fchrSetValue((FCHRstat *)func_001D2D00(arg0, arg1), arg2, arg3);
         break;
     case 1:
         {
             ACHRstat *obj = arg0->getACHRstat(arg1);
-            func_001DA740(obj, arg2, arg3);
+            achrSetValue(obj, arg2, arg3);
             if (arg2 == 0x18 && ((arg1 >> 0x17) & 0x1F) == 2) {
                 gamStartCollisionGrow(arg0, obj, func_001D4A3C(arg0, arg1, 0), 0);
             }
         }
         break;
     case 2:
-        func_001DB520((FCHRstat *)arg0->getObjStat(arg1), arg2, arg3);
+        fchrSetValue((FCHRstat *)arg0->getObjStat(arg1), arg2, arg3);
         break;
     }
     return 1;
@@ -111,7 +111,7 @@ extern "C" float func_001D1F14(GamMan *arg0, unsigned int arg1)
 extern "C" void func_001D1F74(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
 {
     if (((arg1 >> 0x1C) & 3) == 1) {
-        return func_001DAC8C(arg0->getACHRstat(arg1), arg2, arg3);
+        return achrAddValue(arg0->getACHRstat(arg1), arg2, arg3);
     }
 }
 
@@ -465,7 +465,7 @@ extern "C" int func_001D2D7C(GamMan *arg0, int arg1, int arg2)
     last = arg0->m_vfchrList.end();
 
     while (it != last) {
-        func_001DB31C(*it, arg1, &out);
+        fchrGetValue(*it, arg1, &out);
         if (arg2 == out) {
             return 1;
         }
@@ -635,7 +635,7 @@ extern "C" void func_001D35AC(GamMan *arg0, GamVec3 *arg1, GamList<ObjStat *> *a
         } else if (arg5 != 0 && (*it)->checkFlg(arg5)) {
             ++it;
         } else {
-            func_001DB71C(*it, &pos.x);
+            fchrGetPos(*it, &pos.x);
             float dx = arg1->x - pos.x;
             if (dx < 0.0f) {
                 dx = -dx;
@@ -665,7 +665,7 @@ extern "C" void func_001D35AC(GamMan *arg0, GamVec3 *arg1, GamList<ObjStat *> *a
         } else if (arg5 != 0 && (*it)->checkFlg(arg5)) {
             ++it;
         } else {
-            func_001DB71C(*it, &pos.x);
+            fchrGetPos(*it, &pos.x);
             float dx = arg1->x - pos.x;
             if (dx < 0.0f) {
                 dx = -dx;

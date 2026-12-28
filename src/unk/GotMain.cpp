@@ -455,7 +455,7 @@ extern "C" int func_00158F2C(GotMain *self)
     int r1;
     int r2;
     if (!((ACHRstat *)self->m_objStat)->hasDamageFlag(1) && self->m_curState != 1) {
-        func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
+        achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
         mode = 1;
     } else {
         switch (D_006E9840.getPcState()) {
@@ -672,7 +672,7 @@ extern "C" int func_00159800(ACHRstat *arg0)
                 }
             }
         }
-        func_001DB71C(*it, pos);
+        fchrGetPos(*it, pos);
         pos[0] -= selfPos[0];
         pos[2] -= selfPos[2];
         float bx = bestDelta[0] < 0.0f ? -bestDelta[0] : bestDelta[0];
@@ -704,7 +704,7 @@ extern "C" int func_00159AF8(ACHRstat *stat)
     GamDynPool<ObjStat *>::iterator it;
     GamDynPool<ObjStat *>::iterator end;
 
-    func_001DA228((ACHRstat *)stat, 0x67, &lookup.oid);
+    achrGetValue((ACHRstat *)stat, 0x67, &lookup.oid);
     if (lookup.oid != 0) {
         return 0;
     }
@@ -752,7 +752,7 @@ extern "C" int func_00159AF8(ACHRstat *stat)
             continue;
         }
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
-            func_001DB71C(*it, &position.x);
+            fchrGetPos(*it, &position.x);
             if (func_0016976C(&origin.x, &position.x) != 0) {
                 float dx = position.x - origin.x;
                 float dz = position.z - origin.z;
@@ -783,7 +783,7 @@ void GotOutParts::enter()
         anim = 1;
     } else {
         int val;
-        func_001DA228((ACHRstat *)stat, 0x67, &val);
+        achrGetValue((ACHRstat *)stat, 0x67, &val);
         if (gamGetUid(&D_007812C0, val) == 0xA2E)
         {
             anim = 0x4F;

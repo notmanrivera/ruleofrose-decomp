@@ -444,7 +444,7 @@ struct DwfDeadEffParam {
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" int func_001042EC(int, int, int);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
@@ -488,7 +488,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     func_001687BC(self, (self->m_owner->m_unk18 != 0) ? 0x12 : 0x13, 0x100);
-    func_001DA228((ACHRstat *)self->m_objStat, 0x5E, &sp0);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
 #ifdef ROR_ENHANCE
     if (ror_enhance_stay_down()) sp0 = 0;
 #endif
@@ -510,7 +510,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
         }
         self->m_step = 0;
         sp0 -= func_001042EC(1, sp0, 4);
-        func_001DA740((ACHRstat *)self->m_objStat, 0x5E, &sp0);
+        achrSetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
         self->m_unk3C = func_001042EC(0xFA, 0x1D4C, 4);
         return;
     }
@@ -536,7 +536,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11A8);
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutFort", D_002F11B8);
 
 extern int D_002F11F8[];
-extern "C" void func_001DA740(ACHRstat *obj, int kind, void *val);
+extern "C" void achrSetValue(ACHRstat *obj, int kind, void *val);
 extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
 {
     int ret = -1;
@@ -546,7 +546,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
         if (self->m_unk3C-- == 1) {
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
             int val = self->m_owner->m_maxHp;
-            func_001DA740((ACHRstat *)self->m_objStat, 0x1B, &val);
+            achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &val);
             if (self->m_owner->m_unk18 != 0) {
                 self->m_step = 1;
                 motion = 0x34;

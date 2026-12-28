@@ -25,7 +25,7 @@ extern int (TskMtnMove2::* const D_002FDA68)();
 extern int (TskMtnMove2::* const D_002FDA70)();
 
 extern "C" float sceneGetMotionSpeed(MagScene *, int);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 
 
 static inline float normMtnAngle(float a)
@@ -166,7 +166,7 @@ void TskMtnMove::pause(bool paused)
                 m_actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
             }
             if (m_obj != 0) {
-                func_001DA740((ACHRstat *)m_obj, 0x1201, &sp0);
+                achrSetValue((ACHRstat *)m_obj, 0x1201, &sp0);
             }
         }
         m_flags |= 2;
@@ -174,7 +174,7 @@ void TskMtnMove::pause(bool paused)
         sp0 = 0.016666666f;
         if (m_flags & 2) {
             if (m_obj != 0) {
-                func_001DA228((ACHRstat *)m_obj, 0x1201, &sp0);
+                achrGetValue((ACHRstat *)m_obj, 0x1201, &sp0);
             }
             if ((sp0 < 0.0f) ? (-sp0 < 0.001f) : (sp0 < 0.001f)) {
                 sp0 = 0.016666666f;
@@ -366,7 +366,7 @@ void TskMtnMove2::pause(bool paused)
                 m_actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
             }
             if (m_obj != 0) {
-                func_001DA740((ACHRstat *)m_obj, 0x1201, &sp0);
+                achrSetValue((ACHRstat *)m_obj, 0x1201, &sp0);
             }
         }
         m_flags |= 2;
@@ -374,7 +374,7 @@ void TskMtnMove2::pause(bool paused)
         sp0 = 0.016666666f;
         if (m_flags & 2) {
             if (m_obj != 0) {
-                func_001DA228((ACHRstat *)m_obj, 0x1201, &sp0);
+                achrGetValue((ACHRstat *)m_obj, 0x1201, &sp0);
             }
             if ((sp0 < 0.0f) ? (-sp0 < 0.001f) : (sp0 < 0.001f)) {
                 sp0 = 0.016666666f;

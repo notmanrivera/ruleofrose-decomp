@@ -143,7 +143,7 @@ extern "C" int func_00157230(FshOutAtk *, int, void *);
 // (emyPlayStandMotion comes from unk/00166AD0.h: the enter()s pass self.)
 struct SndMan;
 extern "C" int func_00180CA8(SndMan *, int);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 
 extern const int D_002F0BF8[];
 extern const int D_002F0C08[];
@@ -399,7 +399,7 @@ extern "C" int func_001562AC(FshMain *self)
     }
     register int one PS2_REG("$3") = 1;
     if (!FshHasBit0((ACHRstat *)self->m_objStat) && self->m_curState != one) {
-        func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
+        achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
         mode = 1;
         goto call_trg;
     }
@@ -568,7 +568,7 @@ extern "C" void func_00156620(FshMain *self)
     param.m_count = 4;
     param.m_size = 10.0f;
     param.m_bottom = param.m_top = param.m_unk14 = 0.0f;
-    func_001DA740((ACHRstat *)self->m_objStat, self->m_stateModes[9], &param);
+    achrSetValue((ACHRstat *)self->m_objStat, self->m_stateModes[9], &param);
 
     self->m_variant = func_0010423C(0, 2);
 
@@ -983,7 +983,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         float selfPos[4];
         float target[4];
 
-        func_001DA228((ACHRstat *)self->m_objStat, 0x59, pos);
+        achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
         target[0] = pos[0] + (float)func_0010423C(-500, 500);
         {
             int rz = func_0010423C(-500, 500);
@@ -1347,7 +1347,7 @@ int FshOutDead::exec()
                 ret = 0x13;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
                 buf[0] = self->m_owner->m_maxHp;
-                func_001DA740((ACHRstat *)self->m_objStat, 0x1B, buf);
+                achrSetValue((ACHRstat *)self->m_objStat, 0x1B, buf);
                 self->m_owner->m_unk0C = 1;
                 ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
@@ -1411,11 +1411,11 @@ void FshOutDead::enter()
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     emyPlayMotion(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
-    func_001DA228((ACHRstat *)self->m_objStat, 0x5E, &sp0);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
     if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
         self->m_step = 0;
         sp0 -= func_001042EC(1, sp0, 4);
-        func_001DA740((ACHRstat *)self->m_objStat, 0x5E, &sp0);
+        achrSetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
         self->m_unk38 = func_001042EC(0xFA, 0x1D4C, 4);
     } else {
         self->m_step = 1;

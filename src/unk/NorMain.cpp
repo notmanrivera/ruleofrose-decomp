@@ -24,7 +24,7 @@ extern EmyMemFn D_002EFA00;
 extern DogActor D_006FE6A0[];
 
 void *operator new(unsigned int size);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" int func_0022B3D8(void *, const char *);
 
 extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
@@ -104,9 +104,9 @@ extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
     out->m_vtbl = &_vt$10NorOutTest;
     self->m_outs[8] = out;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x18, &param);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     param.m_unk04 = c3;
-    func_001DA740((ACHRstat *)self->m_objStat, 0x18, &param);
+    achrSetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_isAngry = 0;
     self->m_unk238 = 0;
     self->m_unk23C = 0;
@@ -296,7 +296,7 @@ extern "C" int func_00151328(NorMain *self)
     int r1;
     int r2;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
     if (D_007812C0.m_pc != 0) {
         oid = D_007812C0.m_pc->m_oid;
     } else {
@@ -358,7 +358,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
     if (self->m_funcCount >= 0xE11) {
         flag = 1;
     }
-    func_001DA228((ACHRstat *)self->m_objStat, 0x1B, &sp0);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x1B, &sp0);
     if (sp0 < ((unsigned int)self->m_unk236 >> 1)) {
         flag = 1;
     }

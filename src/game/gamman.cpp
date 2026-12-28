@@ -56,10 +56,10 @@ extern "C" int gamGetObjectEffect(GamMan *, int);
 extern "C" void gamSetPc(GamMan *, int);
 extern "C" void gamSetDog(GamMan *, int);
 extern "C" void objSetRot(ObjStat *, float *);
-extern "C" void func_001DB898(ObjStat *, float *);
+extern "C" void fchrSetRot(ObjStat *, float *);
 extern "C" void objSetHide(ObjStat *, int);
-extern "C" int func_001D9F84(ACHRstat *);
-extern "C" int func_001DA05C(ACHRstat *);
+extern "C" int achrIsMotionDone(ACHRstat *);
+extern "C" int achrIsTurnDone(ACHRstat *);
 extern "C" void objSetSectorNo(ObjStat *, int);
 extern "C" void gamSetDogMode(GamMan *, int);
 extern "C" int objLoad(ObjStat *, const ObjStatSave *);
@@ -90,10 +90,10 @@ extern "C" void gamPlacePlayer(GamMan *);
 extern "C" void func_001E15D0(GamSndMan *, const GamSndBgm *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
-extern "C" void func_001DB520(FCHRstat *, int, void *);
+extern "C" void fchrSetValue(FCHRstat *, int, void *);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" int gamHasFreeSlot(GamMan *);
-extern "C" void func_001DB774(ObjStat *, float *);
+extern "C" void fchrGetRot(ObjStat *, float *);
 extern "C" void objGetValue(ObjStat *, int, void *);
 extern "C" int loadModel__9MagSystemii(void *, int, int);
 extern "C" void gamShowPlacedObject(GamMan *, unsigned short, unsigned int, int);
@@ -143,7 +143,7 @@ struct Tbl4_C58C0 {
     int a, b, c, d; };
 extern const Tbl4_C58C0 D_002FB920;
 extern int D_007B45C0;
-extern "C" void func_001DA130(ACHRstat *, int, int);
+extern "C" void achrPauseTasks(ACHRstat *, int, int);
 extern "C" void func_001E747C(GamTaskMan *, int *, int);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
 static inline int &flg3F4_C5A5C(ACHRstat *p) { return p->m_damageFlg[2]; }
@@ -256,12 +256,12 @@ struct DstEntry1F84 {
     int pad[8];
 };
 extern "C" int func_001D2B10(GamMan *, int);
-extern "C" void func_001D9F10(ACHRstat *, int);
+extern "C" void achrStop(ACHRstat *, int);
 extern "C" void func_001634D4(EmyManager *, int);
 extern "C" int gamGetCameraPathNum(GamMan *);
 extern "C" void setCameraMode__9MagSystemiiPi(void *, int, int, int *);
 extern "C" void sceneSetCameraPathPos(MagScene *, float);
-extern "C" void func_001DB7CC(ObjStat *, float *);
+extern "C" void fchrSetPos(ObjStat *, float *);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" void GamSndMan__vfunc_01(void *, int);
 extern "C" void func_001DD3EC(GamTrgMan *, int);
@@ -303,7 +303,7 @@ extern "C" int sceGsSyncPath(int, unsigned short);
 // allocator entry point keeps its asm alias.
 extern "C" void objUpdateSector(ObjStat *);
 extern "C" void objFindSector(ObjStat *);
-extern "C" int func_001D9F40(ACHRstat *);
+extern "C" int achrIsMoveDone(ACHRstat *);
 extern "C" float func_00217F10(float, float);
 extern const char D_002FB330[];
 extern const char D_002FB350[];
@@ -313,7 +313,7 @@ extern "C" void gamInit(GamMan *);
 extern "C" void gamLoadChapterSe(GamMan *, int, int);
 extern "C" int gamIsItemTakeable(GamMan *, unsigned int);
 extern "C" void gamDropObjects(GamMan *);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern int D_002B8F50;
 extern GamTaskMan D_007A3D80;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -433,13 +433,13 @@ extern "C" void gamResetForContinue(GamMan *arg0)
 
     temp_v0 = (int)arg0->m_pc;
     if (temp_v0 != 0) {
-        func_001DA228(reinterpret_cast<ACHRstat *>(temp_v0), 0x1C, &stack);
-        func_001DA740(arg0->m_pc, 0x1B, &stack);
+        achrGetValue(reinterpret_cast<ACHRstat *>(temp_v0), 0x1C, &stack);
+        achrSetValue(arg0->m_pc, 0x1B, &stack);
     }
     temp_a0 = (int)arg0->m_dog;
     if (temp_a0 != 0) {
-        func_001DA228(reinterpret_cast<ACHRstat *>(temp_a0), 0x1C, &stack);
-        func_001DA740(arg0->m_dog, 0x1B, &stack);
+        achrGetValue(reinterpret_cast<ACHRstat *>(temp_a0), 0x1C, &stack);
+        achrSetValue(arg0->m_dog, 0x1B, &stack);
     }
     func_001D84B0(arg0);
     arg0->m_pcType = 0;
@@ -979,13 +979,13 @@ extern "C" void gamShowMapObjects(GamMan *self)
     last = self->m_vfchrList.end();
     while (it != last) {
         int oid = (*it)->getOID();
-        func_001DB31C(*it, 8, &area);
+        fchrGetValue(*it, 8, &area);
         if (area == self->m_mapNo) {
-            func_001DB31C(*it, 0x1000, &model);
-            func_001DB71C(*it, pos);
+            fchrGetValue(*it, 0x1000, &model);
+            fchrGetPos(*it, pos);
             if (model != 0xFFFF && model != 0) {
                 gamShowPlacedObject(self, model, oid, (int)pos);
-                func_001DB31C(*it, 3, &no);
+                fchrGetValue(*it, 3, &no);
                 if ((*it)->checkFlg(1) || (*it)->checkFlg(0x200000)) {
                     objSetHide((ObjStat *)(*it), 1);
                 }
@@ -1098,11 +1098,11 @@ extern "C" void gamPlacePlayer(GamMan *self)
         if (object == 0) {
             return;
         }
-        func_001DB71C(object, position);
+        fchrGetPos(object, position);
         const double pi = 3.1415926535897932384626433832795;
         const double fullTurn = 6.283185307179586476925286766559;
         register double lower PS2_REG("$20") = -pi;
-        func_001DB774(object, angles);
+        fchrGetRot(object, angles);
 
         float yaw = rotation[1];
         if (yaw < lower) {
@@ -1419,7 +1419,7 @@ extern "C" void func_001C4FC0()
         if (((unsigned int)obj->m_oid >> 23 & 0x1F) == 9) {
             int id;
             int areas[2];
-            func_001DB31C(obj, 0x41, &id);
+            fchrGetValue(obj, 0x41, &id);
             gamQueryDoor(&D_007812C0, id, 12, areas, 0);
         }
         it++;
@@ -1628,7 +1628,7 @@ extern "C" int gamFreezeEnemies(GamMan *self, int arg1)
     while (it != last) {
         if ((((unsigned int)(*it)->getOID() >> 23) & 0x1F) == 2) {
             gamGetActor(self, (*it)->getOID());
-            func_001DA130(*it, arg1, 1);
+            achrPauseTasks(*it, arg1, 1);
         }
         ++it;
     }
@@ -1657,7 +1657,7 @@ extern "C" void gamHideEnemies(GamMan *self, int arg1)
             int chrID = (*it)->getChrID();
             if (arg1 == 0) {
                 if (chk3F4_C5A5C(*it, 1)) {
-                    func_001DA228(*it, 0x67, &sp20);
+                    achrGetValue(*it, 0x67, &sp20);
                     if (sp20 != 0) {
                         gamClearObjFlag((GamMan *)self, sp20, 1);
                     }
@@ -1907,7 +1907,7 @@ extern "C" void gamControlOn(GamMan *arg0, int arg1)
         }
         if (arg0->m_pc != 0) {
             setPlayer__9MagSystemii(&D_006E9840, arg0->m_pcChrNo, arg0->m_pcType);
-            func_001D9F10((ACHRstat *)arg0->m_pc, 1);
+            achrStop((ACHRstat *)arg0->m_pc, 1);
             if (!arg0->chkSysFlg2(0x1000)) {
                 GamStatOut sp;
                 func_001D544C((GamMan *)arg0, arg0->m_pcOid, &sp, 1);
@@ -1925,7 +1925,7 @@ extern "C" void gamControlOn(GamMan *arg0, int arg1)
             func_00144334(1);
             if (arg0->m_dog != 0 && arg0->m_dogChrNo != -1) {
                 setBwnActor__9MagSystemii(&D_006E9840, arg0->m_dogChrNo, 0);
-                func_001D9F10((ACHRstat *)arg0->m_dog, 1);
+                achrStop((ACHRstat *)arg0->m_dog, 1);
             }
         } else {
             arg1 &= ~0x100;
@@ -3414,7 +3414,7 @@ extern "C" int gamQueryDoor(GamMan *arg0, int arg1, int arg2, void *arg3, void *
                     }
                     DoorInfo16 info;
                     float rot[4];
-                    func_001DB774((ObjStat *)obj, (float *)rot);
+                    fchrGetRot((ObjStat *)obj, (float *)rot);
                     int side = (p->m_unk28 != arg0->m_mapNo);
                     info.m_side = side;
                     info.m_oid = obj->m_oid;
@@ -3786,9 +3786,9 @@ extern "C" void gamShowPlacedObject(GamMan *self, unsigned short arg1, unsigned 
     no = sys->loadModel(arg1, -1);
     gamSetClassLight(self, no, arg2);
     tmp = arg1;
-    func_001DB520((FCHRstat *)stat, 3, (void *)&no);
-    func_001DB520((FCHRstat *)stat, 0x1000, (void *)&tmp);
-    func_001DB7CC(stat, (float *)arg3);
+    fchrSetValue((FCHRstat *)stat, 3, (void *)&no);
+    fchrSetValue((FCHRstat *)stat, 0x1000, (void *)&tmp);
+    fchrSetPos(stat, (float *)arg3);
     sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
     if (gamIsItemTakeable(self, arg2) != 0) {
         gamStartGlint(self, arg2, 0x32, 0);
@@ -3814,10 +3814,10 @@ extern "C" void gamShowPlacedByName(GamMan *self, unsigned short arg1, void *arg
     no = addCharaByName__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
     gamSetClassLight(self, no, arg3);
     unsigned int tmp = arg1;
-    func_001DB520((FCHRstat *)stat, 0x1000, (void *)&tmp);
-    func_001DB520((FCHRstat *)stat, 0x1004, (void *)arg2);
-    func_001DB520((FCHRstat *)stat, 3, (void *)&no);
-    func_001DB7CC(stat, (float *)arg4);
+    fchrSetValue((FCHRstat *)stat, 0x1000, (void *)&tmp);
+    fchrSetValue((FCHRstat *)stat, 0x1004, (void *)arg2);
+    fchrSetValue((FCHRstat *)stat, 3, (void *)&no);
+    fchrSetPos(stat, (float *)arg4);
     sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
     if (gamIsItemTakeable(self, arg3) != 0) {
         gamStartGlint(self, arg3, 0x32, 0);
@@ -3895,8 +3895,8 @@ extern "C" int gamReplaceModel(GamMan *arg0, unsigned short arg1, int arg2)
     objRemoveActor((ObjStat *)temp_s0);
     int sp4 = loadModel__9MagSystemii(&D_006E9840, arg1, -1);
     gamSetClassLight(arg0, sp4, arg2);
-    func_001DA740(reinterpret_cast<ACHRstat *>(temp_s0), 3, &sp4);
-    func_001DA740(reinterpret_cast<ACHRstat *>(temp_s0), 0x1000, &sp0);
+    achrSetValue(reinterpret_cast<ACHRstat *>(temp_s0), 3, &sp4);
+    achrSetValue(reinterpret_cast<ACHRstat *>(temp_s0), 0x1000, &sp0);
     return sp4;
 }
 
@@ -3953,7 +3953,7 @@ extern "C" void gamSetPc(GamMan *arg0, int arg1)
     temp_v0 = reinterpret_cast<int>(arg0->getACHRstat((unsigned int)arg1));
     arg0->m_pc = reinterpret_cast<ACHRstat *>(temp_v0);
     if (temp_v0 != 0) {
-        func_001D9F10((ACHRstat *)temp_v0, 1);
+        achrStop((ACHRstat *)temp_v0, 1);
         pc = arg0->m_pc;
         pc->m_flg |= 0x10000;
         temp_v0_2 = arg0->m_pc->m_chrID;
@@ -3998,7 +3998,7 @@ extern "C" void gamGetPcStat(GamMan *arg0, int kind, void *data)
 
     temp_v0 = (int)arg0->m_pc;
     if (temp_v0 != 0) {
-        func_001DA228(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
+        achrGetValue(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
     }
 }
 
@@ -4008,7 +4008,7 @@ extern "C" void gamGetDogStat(GamMan *arg0, int kind, void *data)
 
     temp_v0 = (int)arg0->m_dog;
     if (temp_v0 != 0) {
-        func_001DA228(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
+        achrGetValue(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
     }
 }
 
@@ -4018,7 +4018,7 @@ extern "C" void gamGetMurderStat(GamMan *arg0, int kind, void *data)
 
     temp_v0 = (int)arg0->m_murder;
     if (temp_v0 != 0) {
-        func_001DA228(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
+        achrGetValue(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
     }
 }
 
@@ -4028,7 +4028,7 @@ extern "C" void gamSetPcStat(GamMan *arg0, int kind, void *data)
 
     temp_v0 = (int)arg0->m_pc;
     if (temp_v0 != 0) {
-        func_001DA740(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
+        achrSetValue(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
     }
 }
 
@@ -4064,7 +4064,7 @@ extern "C" void gamSetDogStat(GamMan *arg0, int kind, void *data)
 
     temp_v0 = (int)arg0->m_dog;
     if (temp_v0 != 0) {
-        func_001DA740(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
+        achrSetValue(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
     }
 }
 
@@ -4074,7 +4074,7 @@ extern "C" void gamSetMurderStat(GamMan *arg0, int kind, void *data)
 
     temp_v0 = (int)arg0->m_murder;
     if (temp_v0 != 0) {
-        func_001DA740(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
+        achrSetValue(reinterpret_cast<ACHRstat *>(temp_v0), kind, data);
     }
 }
 
@@ -4379,10 +4379,10 @@ extern "C" void gamMakePlacedObject(GamMan *arg0, int arg1, unsigned int arg2, i
     func_001D3588(arg0);
     ObjStat *obj = new (gamAllocPlaced(arg0, arg2)) FCHRstat(0, arg2, arg1, arg4);
     if (arg5 != 0) {
-        func_001DB7CC(obj, (float *)arg5);
+        fchrSetPos(obj, (float *)arg5);
     }
-    func_001DB520((FCHRstat *)obj, 8, (void *)&arg3);
-    func_001DB520((FCHRstat *)obj, 0x43, (void *)arg5);
+    fchrSetValue((FCHRstat *)obj, 8, (void *)&arg3);
+    fchrSetValue((FCHRstat *)obj, 0x43, (void *)arg5);
     obj->set_flg_v(1);
 #ifdef ROR_ENHANCE
     ror_enhance_placed(arg2, arg4, arg3, (const float *)arg5);
@@ -4423,7 +4423,7 @@ extern "C" void gamMakeObject(GamMan *arg0, int arg1, int arg2, int arg3, int ar
         obj = new FCHRstat(0, arg2, arg1, uid);
         arg0->m_fchrTbl[arg2 & 0x1FF] = obj;
         if (arg4 != 0) {
-            func_001DB7CC(obj, (float *)arg4);
+            fchrSetPos(obj, (float *)arg4);
         }
         arg0->m_fchrList.push_back(obj);
         break;
@@ -4565,7 +4565,7 @@ extern "C" void gamRemoveObject(GamMan *self, int theOID)
                 if (theOID == pcOid(self)) {
                     self->m_pc = 0;
                 }
-                func_001D9F10(*it, 1);
+                achrStop(*it, 1);
                 ACHRstat *chr = *it;
                 unsigned int oid = chr->getOID();
                 if (((oid >> 23) & 0x1F) == 2) {
@@ -4655,10 +4655,10 @@ extern "C" void gamStepJump(GamMan *self)
     if ((flg & 3) != 0) {
         if (flg & 2) {
             if (self->m_pc != 0) {
-                func_001D9F10((ACHRstat *)self->m_pc, 1);
+                achrStop((ACHRstat *)self->m_pc, 1);
             }
             if (self->m_dog != 0) {
-                func_001D9F10((ACHRstat *)self->m_dog, 1);
+                achrStop((ACHRstat *)self->m_dog, 1);
             }
             self->m_camPathSet = -1;
             gamSetCameraMode(self, 1, 0, 0);
@@ -5025,7 +5025,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
             }
             break;
         }
-        func_001D9F10(*actor, 1);
+        achrStop(*actor, 1);
         ++actor;
     }
 
@@ -5121,7 +5121,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
     objectEnd = self->m_vfchrList.end();
     while (object != objectEnd) {
         int area;
-        func_001DB31C(*object, 8, &area);
+        fchrGetValue(*object, 8, &area);
         switch (mode) {
         case 0:
         case 1:
@@ -5156,7 +5156,7 @@ extern "C" void gamDropPlacedObjects(GamMan *self, int theKeep)
     while (it != last) {
         int chr = (*it)->getChrID();
         int oid = (*it)->getOID();
-        func_001DB31C(*it, 8, &area);
+        fchrGetValue(*it, 8, &area);
         if (chr != -1) {
             objRemoveActor(*it);
         }
@@ -5237,7 +5237,7 @@ extern "C" void gamDropObjects(GamMan *self)
                 self->m_dogChrNo = -1;
             }
         }
-        func_001D9F10(*actor, 1);
+        achrStop(*actor, 1);
         ACHRstat *stat = *actor;
         unsigned int statOid = stat->getOID();
         if (((statOid >> 23) & 0x1F) == 2) {
@@ -5287,7 +5287,7 @@ extern "C" void gamDropEnemies(GamMan *self)
         if (kind != 2) {
             ++it;
         } else {
-            func_001D9F10((ACHRstat *)(*it), 1);
+            achrStop((ACHRstat *)(*it), 1);
             ACHRstat *chr = *it;
             int oid = chr->getOID();
             if ((((unsigned int)oid >> 23) & 0x1F) == kind) {
@@ -5460,13 +5460,13 @@ extern "C" int gamSetPos(GamMan *arg0, unsigned int arg1, float *arg2)
 
     switch ((arg1 >> 28) & 3) {
     case 0:
-        func_001DB7CC(func_001D2D00(arg0, arg1), arg2);
+        fchrSetPos(func_001D2D00(arg0, arg1), arg2);
         break;
     case 1:
         objSetPos(arg0->getACHRstat(arg1), arg2);
         break;
     case 2:
-        func_001DB7CC(arg0->getObjStat(arg1), arg2);
+        fchrSetPos(arg0->getObjStat(arg1), arg2);
         break;
     }
 
@@ -5495,7 +5495,7 @@ extern "C" void func_001CFCA8(GamMan *self, unsigned int id, float *pos, float *
         objSetPos(self->getACHRstat(id), pos);
         break;
     case 2:
-        func_001DB7CC(self->getObjStat(id), pos);
+        fchrSetPos(self->getObjStat(id), pos);
         break;
     }
 }
@@ -5589,14 +5589,14 @@ extern "C" void gamSetRot(GamMan *self, unsigned int oid, float *rotation)
     case 0: {
         ObjStat *object = func_001D2D00(self, oid);
         if (object != 0) {
-            func_001DB898(object, rotation);
+            fchrSetRot(object, rotation);
         }
         break;
     }
     case 2: {
         ObjStat *object = reinterpret_cast<ObjStat *>(self->getObjStat(oid));
         if (object != 0) {
-            func_001DB898(object, rotation);
+            fchrSetRot(object, rotation);
         }
         break;
     }
@@ -5616,9 +5616,9 @@ extern "C" void gamSetRotY(GamMan *self, unsigned int oid, float angle)
     switch ((oid >> 28) & 3) {
     case 0: {
         void *object = func_001D2D00(self, oid);
-        func_001DB774((ObjStat *)object, (float *)rotation);
+        fchrGetRot((ObjStat *)object, (float *)rotation);
         rotation[1] = angle;
-        func_001DB898((ObjStat *)object, (float *)rotation);
+        fchrSetRot((ObjStat *)object, (float *)rotation);
         break;
     }
     case 1: {
@@ -5630,9 +5630,9 @@ extern "C" void gamSetRotY(GamMan *self, unsigned int oid, float angle)
     }
     case 2: {
         void *object = self->getObjStat(oid);
-        func_001DB774((ObjStat *)object, (float *)rotation);
+        fchrGetRot((ObjStat *)object, (float *)rotation);
         rotation[1] = angle;
-        func_001DB898((ObjStat *)object, (float *)rotation);
+        fchrSetRot((ObjStat *)object, (float *)rotation);
         break;
     }
     default:
@@ -5703,13 +5703,13 @@ extern "C" int gamGetPos(GamMan *arg0, unsigned int arg1, float *arg2)
 
     switch ((arg1 >> 28) & 3) {
     case 0:
-        func_001DB71C(func_001D2D00(arg0, arg1), arg2);
+        fchrGetPos(func_001D2D00(arg0, arg1), arg2);
         break;
     case 1:
         objGetPos((ObjStat *)arg0->getACHRstat(arg1), arg2);
         break;
     case 2:
-        func_001DB71C((ObjStat *)arg0->getObjStat(arg1), arg2);
+        fchrGetPos((ObjStat *)arg0->getObjStat(arg1), arg2);
         break;
     }
 
@@ -5732,7 +5732,7 @@ block_6:
             
             return var_v0;
         case 2:
-            func_001DB774((ObjStat *)(arg0->getObjStat(arg1)), arg2);
+            fchrGetRot((ObjStat *)(arg0->getObjStat(arg1)), arg2);
             goto block_6;
         default:
             return (int) 1;
@@ -6248,7 +6248,7 @@ extern "C" int gamIsMoveDone(GamMan *arg0, unsigned int arg1)
     temp_a2 = (arg1 >> 0x1C) & 3;
     switch (temp_a2) {                              
     case 1:
-        return func_001D9F40(arg0->getACHRstat(arg1));
+        return achrIsMoveDone(arg0->getACHRstat(arg1));
     case 2:
         return 0;
     default:
@@ -6263,7 +6263,7 @@ extern "C" int gamIsMotionDone(GamMan *arg0, unsigned int arg1)
     temp_a2 = (arg1 >> 0x1C) & 3;
     switch (temp_a2) {                              
     case 1:
-        return func_001D9F84((ACHRstat *)(arg0->getACHRstat(arg1)));
+        return achrIsMotionDone((ACHRstat *)(arg0->getACHRstat(arg1)));
     case 2:
         return 0;
     default:
@@ -6278,7 +6278,7 @@ extern "C" int gamIsTurnDone(GamMan *arg0, unsigned int arg1)
     temp_a2 = (arg1 >> 0x1C) & 3;
     switch (temp_a2) {                              
     case 1:
-        return func_001DA05C((ACHRstat *)(arg0->getACHRstat(arg1)));
+        return achrIsTurnDone((ACHRstat *)(arg0->getACHRstat(arg1)));
     case 2:
         return 0;
     default:

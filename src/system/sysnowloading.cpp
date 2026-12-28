@@ -77,8 +77,8 @@ extern "C" void func_001D2724(GamMan *, unsigned int, int);
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int);
 extern "C" int func_001D2D7C(GamMan *, int, int);
 extern "C" void func_001D3A38(GamMan *, int);
-extern "C" void func_001DB1B8(ACHRstat *, float);
-extern "C" void func_001DB520(FCHRstat *, int, void *);
+extern "C" void achrSetMotionSpeed(ACHRstat *, float);
+extern "C" void fchrSetValue(FCHRstat *, int, void *);
 extern "C" void func_001DBA3C(GamMapObj *, unsigned int, float *, int);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_001DE4E4(GamTrgMan *);
@@ -2667,7 +2667,7 @@ extern "C" int func_002098E0(unsigned int arg0, int arg1, float *arg2)
         sceneSetMotionSpeed(scene, obj->m_chrID, *arg2);
         break;
     case 2:
-        func_001DB1B8(obj, *arg2);
+        achrSetMotionSpeed(obj, *arg2);
         break;
     }
     return 0;
@@ -3364,13 +3364,13 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
     stack.sp4 = arg4;
     switch (arg0) {
     case 1:
-        func_001DB520((FCHRstat *)func_001D2D00(&D_007812C0, value5), stack.sp0, (void *)value2);
+        fchrSetValue((FCHRstat *)func_001D2D00(&D_007812C0, value5), stack.sp0, (void *)value2);
         break;
     case 2:
         base = (int)&D_007812C0;
         if (func_001D2D00((GamMan *)base, value2) == 0) {
             gamMakePlacedObject((GamMan *)base, -1U, value2, stack.sp4, value3 & 0xFFFF, (void *)value5);
-            func_001DB520((FCHRstat *)func_001D2D00((GamMan *)base, value2), (int)0x1000, &stack);
+            fchrSetValue((FCHRstat *)func_001D2D00((GamMan *)base, value2), (int)0x1000, &stack);
         }
         break;
     case 3:
@@ -3379,8 +3379,8 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         if (func_001D2D00((GamMan *)base, value2) == 0) {
             gamMakePlacedObject((GamMan *)base, -1U, value2, (*(int *)stack.sp4), value3 & 0xFFFF, (void *)value5);
             temp_v0 = (int)func_001D2D00((GamMan *)base, value2);
-            func_001DB520((FCHRstat *)temp_v0, (int)0x1000, &stack);
-            func_001DB520((FCHRstat *)temp_v0, (int)0x40, (void *)(stack.sp4 + 4));
+            fchrSetValue((FCHRstat *)temp_v0, (int)0x1000, &stack);
+            fchrSetValue((FCHRstat *)temp_v0, (int)0x40, (void *)(stack.sp4 + 4));
             break;
         }
         /* Duplicate return node #25. Try simplifying control flow for better match */
@@ -3402,8 +3402,8 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
                     func_001D1C80((GamMan *)base, (unsigned int) value2, 3, &stack.sp10);
                 }
                 temp_v0_2 = (int)func_001D2D00((GamMan *)base, value2);
-                func_001DB520((FCHRstat *)temp_v0_2, (int)0x1000, (void *)p8);
-                func_001DB520((FCHRstat *)temp_v0_2, (int)0x40, &stack.sp4);
+                fchrSetValue((FCHRstat *)temp_v0_2, (int)0x1000, (void *)p8);
+                fchrSetValue((FCHRstat *)temp_v0_2, (int)0x40, &stack.sp4);
                 break;
             }
         } else {
@@ -3425,7 +3425,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         if (value2 == stack.sp10) {
             gamShowPlacedByName((GamMan *)base20, (unsigned short)stack.sp14, (void *)(stack.spC), temp_v0_3, stack.sp4);
         }
-        func_001DB520((FCHRstat *)func_001D2D00((GamMan *)base20, temp_v0_3), (int)0x1000, (void *)p14);
+        fchrSetValue((FCHRstat *)func_001D2D00((GamMan *)base20, temp_v0_3), (int)0x1000, (void *)p14);
         break;
     case 10:
         gamDropPlacedObjects((GamMan *)&D_007812C0, 0);
@@ -4087,7 +4087,7 @@ extern "C" int vmWalkObj(unsigned int theCmd, unsigned int theOid, int theNum, i
         break;
     }
     case 800:
-        func_001DA07C(achr);
+        achrEndTasks(achr);
         break;
     }
     return 0;

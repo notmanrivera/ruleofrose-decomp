@@ -331,9 +331,9 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
                 cnt++;
                 vf1.m_uid = (*vit)->getUID();
                 vf1.m_flg = (short)(*vit)->getFlg();
-                func_001DB31C(*vit, 8, &vf1.m_area);
-                func_001DB31C(*vit, 0x1000, &vf1.m_unk0C);
-                func_001DB31C(*vit, 0x43, vf1.m_pos);
+                fchrGetValue(*vit, 8, &vf1.m_area);
+                fchrGetValue(*vit, 0x1000, &vf1.m_unk0C);
+                fchrGetValue(*vit, 0x43, vf1.m_pos);
                 memcpy(p, &vf1, sizeof(vf1));
                 p += sizeof(vf1);
             }
@@ -549,9 +549,9 @@ extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
             } else {
                 obj->unsetFlg(0x80);
             }
-            func_001DB520((FCHRstat *)obj, 3, &tmp);
-            func_001DB520((FCHRstat *)obj, 0x1000, &vf->m_unk0C);
-            func_001DB520((FCHRstat *)obj, 0x43, vf->m_pos);
+            fchrSetValue((FCHRstat *)obj, 3, &tmp);
+            fchrSetValue((FCHRstat *)obj, 0x1000, &vf->m_unk0C);
+            fchrSetValue((FCHRstat *)obj, 0x43, vf->m_pos);
             if (func_001DD00C((GamUnqMan *)arg0->m_unq, vf->m_uid, 0x200000) != 0) {
                 obj->setFlg(1);
             }
@@ -631,7 +631,7 @@ extern "C" int func_001D7B08(GamMan *arg0, unsigned int arg1, int arg2)
         break;
     }
     case 2:
-        func_001DB71C(arg0->getObjStat(arg1), pos);
+        fchrGetPos(arg0->getObjStat(arg1), pos);
         break;
     }
 

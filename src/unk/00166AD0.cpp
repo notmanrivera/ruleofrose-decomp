@@ -13,7 +13,7 @@
 extern "C" int func_001CBEDC_int(GamMan *, unsigned int) asm("gamGetUid");
 extern "C" float func_001D7DE4(GamMan *, float *);
 extern "C" int gamIsItemFlag100000(GamMan *, unsigned int);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 #include "emy/emy.h"
 #include "unk/TskEnemyMoveClass.h"
 #include "unk/TskEnemyMoveParam.h"
@@ -73,7 +73,7 @@ extern "C" void func_00166AD0(EmyOut *theOut)
     gamClearObjFlag(&D_007812C0, arg0->m_oid, 0x400);
     ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
     arg0->m_owner->m_unk1F8[1] = 0;
-    func_001DA07C(arg0->m_achr);
+    achrEndTasks(arg0->m_achr);
     ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
     arg0->m_owner->m_unk2C = 1;
     arg0->m_owner->m_unk10 = 0;
@@ -169,7 +169,7 @@ extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
     int kind = ((EmyMainVCall *)theOut->m_owner)->getType();
     param.m_unk24 = 0;
     if (kind == 2) {
-        func_001DA228((ACHRstat *)theOut->m_objStat, 0x67, &item);
+        achrGetValue((ACHRstat *)theOut->m_objStat, 0x67, &item);
         if (item != 0 && func_001CBEDC_int(&D_007812C0, item) == 0xA2E) {
             param.m_unk24 = 1;
         }
@@ -193,7 +193,7 @@ extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
     param.m_unk50 = snd->m_a[3];
     param.m_unk58 = snd->m_f;
     param.m_sndType = kind;
-    func_001DA07C((ACHRstat *)theOut->m_objStat);
+    achrEndTasks((ACHRstat *)theOut->m_objStat);
     enemyMoveInit(theOut->m_owner->m_moveTask, &param);
 }
 
@@ -224,7 +224,7 @@ extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
     param.m_unk50 = snd->m_a[3];
     param.m_unk58 = snd->m_f;
     param.m_sndType = kind;
-    func_001DA07C((ACHRstat *)theOut->m_objStat);
+    achrEndTasks((ACHRstat *)theOut->m_objStat);
     enemyMoveInit(theOut->m_owner->m_moveTask, &param);
 }
 
@@ -240,7 +240,7 @@ extern "C" void func_00167230(EmyOut *theOut, int theTarget, float theStopAngle)
     param.m_targetOid = (theTarget == 0) ? getPCOid(&D_007812C0) : getDogOid(&D_007812C0);
     param.m_stopAngle = theStopAngle;
     param.m_sndType = ((EmyMainVCall *)owner)->getType();
-    func_001DA07C((ACHRstat *)theOut->m_objStat);
+    achrEndTasks((ACHRstat *)theOut->m_objStat);
     enemyTurnInit(theOut->m_owner->m_turnTask, &param);
 }
 
@@ -331,9 +331,9 @@ extern "C" int func_001677D0(EmyOut *theOut, int *arg1, int *arg2)
             int n = arg0->m_owner->m_unk06;
             n = n >= 3 ? 0 : n;
             result = D_002F1DE0[n];
-            func_001DA228(arg0->m_achr,0x67,&sp0);
+            achrGetValue(arg0->m_achr,0x67,&sp0);
             if ((func_001CBEDC_int(&D_007812C0,sp0) ^ 0xa2e) == 0) {
-                func_001DA228(arg0->m_achr,0x67,&sp4);
+                achrGetValue(arg0->m_achr,0x67,&sp4);
                 int sound = gamGetChrID(&D_007812C0,sp4);
                 scenePlayMotion(sysScene(),sound,4,0,0x100,sp4,0.016666694f);
             }
@@ -369,7 +369,7 @@ extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
     float origin[4], pos[4], mat[16];
     if (!func_001E7D7C(&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
         !gamExists(&D_007812C0,arg0->m_targetOid)) {
-        func_001DA07C(arg0->m_achr);
+        achrEndTasks(arg0->m_achr);
         return 2;
     }
     cCopy(pos,cGetBone(D_002F19E0,mat,cActor(gamGetChrID(&D_007812C0,arg0->m_targetOid))));
@@ -676,7 +676,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
         bSetYaw(yaw,angle);
         func_001F603C(handle,motion,-1,flags,rate,angle,1);
     } else func_001F603C(self->m_oid,motion,-1,flags,rate,32769.0f,1);
-    func_001DA228(self->m_achr,0x67,&sp10);
+    achrGetValue(self->m_achr,0x67,&sp10);
     if ((func_001CBEDC_int(&D_007812C0,sp10)^0xa2e)==0) {
         switch(motion) {
         case 11: mode=4; break;
@@ -697,7 +697,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
         default:
             mode=2; break;
         }
-        func_001DA228(self->m_achr,0x67,&sp14);
+        achrGetValue(self->m_achr,0x67,&sp14);
         int id=gamGetChrID(&D_007812C0,sp14);
         scenePlayMotion(sysScene(),id,mode,0,0x100,sp14,0.016666694f);
     }
@@ -727,10 +727,10 @@ extern "C" void emyPlayStandWithItem(EmyOut *theOut)
             goto play;
         }
     }
-    func_001DA228(p8, 0x67, &sp0);
+    achrGetValue(p8, 0x67, &sp0);
     if ((func_001CBEDC_int(&D_007812C0, sp0) ^ 0xA2E) == 0) {
         var_s1 = 0xA;
-        func_001DA228(arg0->m_achr, 0x67, &sp4);
+        achrGetValue(arg0->m_achr, 0x67, &sp4);
         int id = gamGetChrID(&D_007812C0, sp4);
         scenePlayMotion(sysScene(), id, 3, 0, 0x100, sp4, 0.016666694f);
     } else {
@@ -901,7 +901,7 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
     float mat[16];
 
     int actorIdx = gamGetChrID(&D_007812C0, arg0->m_oid);
-    func_001DA228(arg0->m_achr, 0x67, &sp4);
+    achrGetValue(arg0->m_achr, 0x67, &sp4);
     if (sp4 != 0) {
         DogActor *model = cActor(actorIdx);
         const char *name = "p_hn_r";
@@ -938,9 +938,9 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
             gamSetObjFlag(&D_007812C0, sp4, 0x10);
         }
         sp0 = 0xA00;
-        func_001DA740(arg0->m_achr, 0x66, &sp0);
+        achrSetValue(arg0->m_achr, 0x66, &sp0);
         sp4 = 0;
-        func_001DA740(arg0->m_achr, 0x67, &sp4);
+        achrSetValue(arg0->m_achr, 0x67, &sp4);
     }
 }
 

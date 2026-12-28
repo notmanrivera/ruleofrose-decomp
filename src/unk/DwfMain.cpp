@@ -127,8 +127,8 @@ extern const float D_002F1030[];
 extern const int D_002F1040[];
 
 extern "C" float func_001D7DE4(GamMan *, float *);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
-extern "C" void func_001DB520(FCHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
+extern "C" void fchrSetValue(FCHRstat *, int, void *);
 
 extern "C" int func_0015CE88(DwfMain *self);
 extern "C" int func_0015CF30(DwfMain *self);
@@ -292,11 +292,11 @@ extern "C" void func_0015C304(DwfMain *self)
     out->m_vtbl = &_vt$10DwfOutTest;
     self->m_outs[15] = out;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x18, &stack);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x18, &stack);
     {
         void *actor = self->m_objStat;
         stack.sp4 = one;
-        func_001DA740((ACHRstat *)actor, 0x18, &stack);
+        achrSetValue((ACHRstat *)actor, 0x18, &stack);
     }
     self->m_variant = func_0010423C(0, 2);
     self->m_unk07 = func_0010423C(0, 3);
@@ -648,7 +648,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     int mode;
     int targetId;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &sp0);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &sp0);
     if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1) || self->m_curState == 1) {
         switch (D_006E9840.getPcState()) {
         case 2:
@@ -1176,7 +1176,7 @@ extern "C" int func_0015DAA8(ObjStat *obj)
             continue;
         }
 
-        func_001DB71C(*it, &delta.x);
+        fchrGetPos(*it, &delta.x);
         delta.x -= origin.x;
         delta.z -= origin.z;
         float bx = bestDelta.x < 0.0f ? -bestDelta.x : bestDelta.x;
@@ -1208,7 +1208,7 @@ extern "C" int func_0015DD74(ACHRstat *stat)
     GamDynPool<ObjStat *>::iterator it;
     GamDynPool<ObjStat *>::iterator end;
 
-    func_001DA228(stat, 0x67, &lookup.oid);
+    achrGetValue(stat, 0x67, &lookup.oid);
     if (lookup.oid != 0) {
         return 0;
     }
@@ -1256,7 +1256,7 @@ extern "C" int func_0015DD74(ACHRstat *stat)
             continue;
         }
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
-            func_001DB71C(*it, &position.x);
+            fchrGetPos(*it, &position.x);
             if (func_0016976C(&origin.x, &position.x) != 0) {
                 float dx = position.x - origin.x;
                 float dz = position.z - origin.z;
@@ -1397,7 +1397,7 @@ int DwfOutWalk::exec()
     self->m_timer++;
     switch (self->m_step) {
     case 0: {
-        func_001DA228((ACHRstat *)self->m_objStat, 0x59, basePos);
+        achrGetValue((ACHRstat *)self->m_objStat, 0x59, basePos);
         targetPos[0] = basePos[0] + (float)func_0010423C(-500, 500);
         {
             int rz = func_0010423C(-500, 500);
@@ -1458,7 +1458,7 @@ int DwfOutWalk::exec()
                     mot = 0xA;
                 } else {
                     if (self->m_type == 2) {
-                        func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+                        achrGetValue((ACHRstat *)self->m_objStat, 0x67, &held);
                         if (DwfHasItemA2E(held)) {
                             mot = 0x4F;
                             goto play2;
@@ -1493,7 +1493,7 @@ int DwfOutWalk::exec()
                 mot = 0xA;
             } else {
                 if (self->m_type == 2) {
-                    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+                    achrGetValue((ACHRstat *)self->m_objStat, 0x67, &held);
                     if (DwfHasItemA2E(held)) {
                         mot = 0x4D;
                         goto play4;
@@ -1511,7 +1511,7 @@ int DwfOutWalk::exec()
                 int mot;
                 func_0015EAA8(self, 6);
                 if (self->m_type == 2) {
-                    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+                    achrGetValue((ACHRstat *)self->m_objStat, 0x67, &held);
                     if (DwfHasItemA2E(held)) {
                         mot = 0x4E;
                         goto play5;
@@ -1631,7 +1631,7 @@ int DwfOutPickup::exec()
             break;
         }
     case 1: {
-        func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+        achrGetValue((ACHRstat *)self->m_objStat, 0x67, &held);
         if (held == 0) {
             ACHRstat *obj = (ACHRstat *)self->m_objStat;
             if (!(obj->m_damageFlg[0] & 2) && !DwfHasBit0(obj) &&
@@ -1653,7 +1653,7 @@ int DwfOutPickup::exec()
             mot = 1;
         } else {
             if (self->m_type == 2) {
-                func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held2);
+                achrGetValue((ACHRstat *)self->m_objStat, 0x67, &held2);
                 if (DwfHasItemA2E(held2)) {
                     mot = 0x4F;
                     goto play;
@@ -1681,8 +1681,8 @@ int DwfOutPickup::exec()
         if (DwfAnimDone(&D_007812C0, self)) {
             if (emyHoldItem(self->m_id, self->m_targetId) != 0) {
                 uid = gamGetUid(&D_007812C0, self->m_targetId);
-                func_001DA740((ACHRstat *)self->m_objStat, 0x66, &uid);
-                func_001DA740((ACHRstat *)self->m_objStat, 0x67, &self->m_targetId);
+                achrSetValue((ACHRstat *)self->m_objStat, 0x66, &uid);
+                achrSetValue((ACHRstat *)self->m_objStat, 0x67, &self->m_targetId);
                 self->m_step = 4;
             } else {
                 self->m_step = 6;
@@ -1693,8 +1693,8 @@ int DwfOutPickup::exec()
     case 4: {
         ObjStat *obj = D_007812C0.getObjStat(self->m_targetId);
         zero[0] = zero[1] = zero[2] = zero[3] = 0.0f;
-        func_001DB520((FCHRstat *)obj, 5, zero);
-        func_001DB520((FCHRstat *)obj, 6, zero);
+        fchrSetValue((FCHRstat *)obj, 5, zero);
+        fchrSetValue((FCHRstat *)obj, 6, zero);
         self->m_step = 5;
         break;
     }
@@ -1767,14 +1767,14 @@ void DwfOutAtkNear::enter()
     self->m_unk5C = 0;
     func_00166EB4(self, 0x64);
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x6A, &maxHitsVal);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x6A, &maxHitsVal);
     if (maxHitsVal == 0) {
         self->m_maxHits = 2;
     } else {
         self->m_maxHits = func_00104394(1, maxHitsVal, 4);
     }
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &heldOid);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x67, &heldOid);
     if (heldOid != 0) {
         int itemUid = gamGetUid(&D_007812C0, heldOid);
         GamUnqMan *unq = D_007812C0.getUnqMan();
@@ -1854,7 +1854,7 @@ static inline int DwfGetMot6(DwfOutAtkNear *self)
 {
     if (self->m_type == 2) {
         int held;
-        func_001DA228((ACHRstat *)self->m_objStat, 0x67, &held);
+        achrGetValue((ACHRstat *)self->m_objStat, 0x67, &held);
         if (DwfHasItemA2E(held)) {
             return 0xC;
         }
@@ -1963,7 +1963,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
     unsigned short atkType;
     unsigned short itemId;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &weapon);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x67, &weapon);
     if (weapon != 0) {
         self->m_hitCount++;
         self->m_owner->setThinkEnable(0);

@@ -22,7 +22,7 @@ static inline unsigned int HfmInRange(int n, int lo, int hi)
     return 1;
 }
 void *operator new(unsigned int size);
-extern "C" void func_001DA740(ACHRstat *obj, int kind, void *param);
+extern "C" void achrSetValue(ACHRstat *obj, int kind, void *param);
 extern int _vt$10HfmOutWalk;
 extern int _vt$10HfmOutSlap;
 extern int _vt$12HfmOutBitten;
@@ -590,9 +590,9 @@ extern "C" void func_00145020(HfmMain *self) {
     out->m_vtbl = &_vt$10HfmOutTest;
     self->m_outs[9] = out;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x18, &param);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     param.m_unk04 = 2;
-    func_001DA740((ACHRstat *)self->m_objStat, 0x18, &param);
+    achrSetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_waitCnt = 0;
     self->m_waitLen = 0;
     self->m_unk238 = 0;
@@ -611,10 +611,10 @@ extern "C" void func_001452FC(HfmMain *self)
         int sp4;
     } stack;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x67, &stack.sp4);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x67, &stack.sp4);
     if (stack.sp4 != 0) {
         char *base;
-        func_001DA228((ACHRstat *)self->m_objStat, 0x66, &stack.sp0);
+        achrGetValue((ACHRstat *)self->m_objStat, 0x66, &stack.sp0);
         base = (char *)&D_007812C0;
         func_001DC48C(((GamMan *)base)->getUnqMan(), stack.sp0, 0xF, &stack.sp2);
         if (stack.sp2 != 0xFFFF) {
@@ -775,7 +775,7 @@ extern "C" int func_00145788(HfmMain *self)
     float f;
     int v;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &f);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &f);
     v = 0;
     if (D_007A3350 != 0) {
         v = D_007A3350->m_oid;
@@ -894,7 +894,7 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -574.99994f;
     maxR = 574.99994f;
-    func_001DA228((ACHRstat *)self->m_objStat, 0x59, pos);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     pScales = scales;
@@ -1239,7 +1239,7 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -574.99994f;
     maxR = 574.99994f;
-    func_001DA228((ACHRstat *)self->m_objStat, 0x59, pos);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     pScales = scales;
@@ -2253,7 +2253,7 @@ void HfmOutDead::enter()
     HfmVec4 vec;
     HfmEffParam param;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 5, &vec);
+    achrGetValue((ACHRstat *)self->m_objStat, 5, &vec);
     {
         float f1 = -1.0f;
         register int z PS2_REG("$6") = vec.z;

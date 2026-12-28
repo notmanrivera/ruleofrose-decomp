@@ -59,7 +59,7 @@ TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
 
 int emyPlaySound(unsigned int, int);
 extern "C" float getCurRotY__8DogActor(void *);
-extern "C" void func_001DA228(ACHRstat *, int, void *);
+extern "C" void achrGetValue(ACHRstat *, int, void *);
 extern "C" int sceneGetMotionNo(MagScene *, int);
 extern "C" int func_001FA768(TskDamage *task, unsigned int kind, int *part);
 extern "C" void func_001FA9C4(TskDamage *self);
@@ -78,7 +78,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
     self->m_chrID = self->m_obj->m_chrID;
     self->m_power = theArg2[0];
     self->m_unk24 = sceneGetMotionNo(D_006E9840.getScene(), self->m_chrID);
-    func_001DA228(self->m_obj, 0x1B, &self->m_unk48);
+    achrGetValue(self->m_obj, 0x1B, &self->m_unk48);
     self->m_unk4A = func_00163D90(&D_007B2140, self->m_oid);
     int rate = self->m_unk48 * 100 / self->m_unk4A;
     if (D_007B205C->m_unk5CC != 0) theArg3 = 0;
@@ -389,14 +389,14 @@ done:
     return power;
 }
 
-extern "C" void func_001D9F10(ACHRstat *, int);
+extern "C" void achrStop(ACHRstat *, int);
 extern "C" void func_00212FBC(ScrMan *, int);
 extern "C" void func_001FA9C4(TskDamage *self)
 {
     self->m_obj->m_flg |= 0x400;
     self->m_obj->m_flg |= 0x2000;
-    func_001D9F10(self->m_obj, 0);
-    func_001DA07C(self->m_obj);
+    achrStop(self->m_obj, 0);
+    achrEndTasks(self->m_obj);
     func_00212FBC(&D_007A4440, self->m_oid);
     func_00163624(&D_007B2140, self->m_oid, 2);
     int d = self->m_damage;
@@ -902,7 +902,7 @@ extern "C" int func_001FBB04(TskDamage *self)
             return 1;
         }
         func_00163E48(&D_007B2140, temp_v1_2);
-        func_001DA07C(self->m_obj);
+        achrEndTasks(self->m_obj);
         return 1;
     }
     return 0;

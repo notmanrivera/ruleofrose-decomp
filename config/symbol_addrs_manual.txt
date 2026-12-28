@@ -1688,7 +1688,7 @@ nextPointRandomN__16TskMovePointPath = 0x001EC774; // type:func
 // nextPointRandom__16TskMovePointPath: random point forever
 nextPointRandom__16TskMovePointPath = 0x001EC7E8; // type:func
 // unk/TskMtnMove.cpp, TskMtnMove.
-// isMotionDone__10TskMtnMove: DogActor isMotionRunning on D_006FE6A0[m_chrID] == 0; ACHRstat func_001D9F40 returns it for its motion task (+0x3D0)
+// isMotionDone__10TskMtnMove: DogActor isMotionRunning on D_006FE6A0[m_chrID] == 0; ACHRstat achrIsMoveDone returns it for its motion task (+0x3D0)
 isMotionDone__10TskMtnMove = 0x001E8F88; // type:func
 // unk/EventTestTask.cpp, helpers in the same object (dbgPrintf is above, with the donors).
 // strToLower__FPcPCc: copies src to dst through tolower(), then the terminator
@@ -3028,3 +3028,25 @@ objLoad = 0x001D9830; // type:func
 objGetWork = 0x001DB17C; // type:func
 objSetWork = 0x001DB18C; // type:func
 objAddWork = 0x001DB19C; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): ACHRstat, FCHRstat: characters and objects.
+achrInitByUid = 0x001D9908; // type:func
+achrInitGetters = 0x001D9B2C; // type:func
+achrRemove = 0x001D9E9C; // type:func
+achrStop = 0x001D9F10; // type:func
+achrIsMoveDone = 0x001D9F40; // type:func
+achrIsMotionDone = 0x001D9F84; // type:func
+achrIsTurnDone = 0x001DA05C; // type:func
+achrEndTasks = 0x001DA07C; // type:func
+achrPauseTasks = 0x001DA130; // type:func
+achrEndMoveTasks = 0x001DA1B4; // type:func
+achrGetValue = 0x001DA228; // type:func
+achrSetValue = 0x001DA740; // type:func
+achrAddValue = 0x001DAC8C; // type:func
+achrSetMotionSpeed = 0x001DB1B8; // type:func
+fchrInitByUid = 0x001DB1F0; // type:func
+fchrGetValue = 0x001DB31C; // type:func
+fchrSetValue = 0x001DB520; // type:func
+fchrGetPos = 0x001DB71C; // type:func
+fchrGetRot = 0x001DB774; // type:func
+fchrSetPos = 0x001DB7CC; // type:func
+fchrSetRot = 0x001DB898; // type:func

@@ -323,7 +323,7 @@ extern "C" int func_0014A268(BdsMain *self)
     float dist = 0.0f;
     void *obj;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
     obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
     return func_00169BAC(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
 }
@@ -407,7 +407,7 @@ extern "C" void func_0014A450(BdsOutWalk *self, float *out)
     func_00166B74(self, pSelfPos);
     minR = -500.0f;
     maxR = 500.0f;
-    func_001DA228((ACHRstat *)self->m_objStat, 0x59, pos);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
     rx[0] = func_001044B8(minR, maxR);
     rz[0] = func_001044B8(minR, maxR);
     for (i = 0; i < 4; i++) {
@@ -748,7 +748,7 @@ void BdsOutDead::enter()
     BdsDeadVec4 vec;
     BdsDeadEffParam param;
 
-    func_001DA228((ACHRstat *)self->m_objStat, 5, &vec);
+    achrGetValue((ACHRstat *)self->m_objStat, 5, &vec);
     {
         float f1 = -1.0f;
         long long xy = vec.xy;

@@ -257,7 +257,7 @@ extern "C" void _$_7ObjStat(void *, int);
 DESTROYS(_$_8FCHRstat, _$_7ObjStat)
 extern "C" void _$_8ACHRstat(ACHRstat *self, int flags)
 {
-    func_001DA07C(self);
+    achrEndTasks(self);
     _$_7ObjStat(self, flags);
 }
 
@@ -306,7 +306,7 @@ extern "C" int isInit__16MagLifeMenuPBook(MagLifeMenuPBook *self)
 }
 
 // The getters that a character's tables of member functions point to
-// (func_001DA740): each writes a value into *out.
+// (achrSetValue): each writes a value into *out.
 #define GETS(name, cls, type, expr) \
     extern "C" void name(cls *self, void *out) { *(type *)out = self->expr; }
 // The same through the entry of the character's kind, when there is one.

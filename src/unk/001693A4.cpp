@@ -41,7 +41,7 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *p)
     return func_0022B3D8(theActor->m_i3r_root, p);
 }
 extern const char *D_00298DE8[];
-extern "C" void func_001DB520(FCHRstat *, int, void *);
+extern "C" void fchrSetValue(FCHRstat *, int, void *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" EmyMain *func_001636A4(EmyManager *, int);
 extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
@@ -56,7 +56,7 @@ extern int D_002F1DF0[];
 extern "C" int func_001693A4(EmyOut *arg0)
 {
     unsigned short n;
-    func_001DA228((ACHRstat *)arg0->m_objStat, 0x5A, &n);
+    achrGetValue((ACHRstat *)arg0->m_objStat, 0x5A, &n);
     if (n >= 6)
         n = 0;
     return D_002F1DF0[n];
@@ -209,8 +209,8 @@ extern "C" int emyHoldItem(unsigned int arg0, unsigned int arg1)
         if (obj != 0 && gamCheckObjFlag(&D_007812C0, arg1, 0x04000000) == 0) {
             float vec[4];
             vec[0] = vec[1] = vec[2] = vec[3] = 0.0f;
-            func_001DB520(obj, 5, vec);
-            func_001DB520(obj, 6, vec);
+            fchrSetValue(obj, 5, vec);
+            fchrSetValue(obj, 6, vec);
             int idx0 = gamGetChrID(&D_007812C0, arg0);
             const char *bone = "p_hn_r";
             DogActor *actor0 = getSceneActor(&D_006FBD80, idx0);
@@ -333,7 +333,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
     pos1.z = mat[3][2];
     coord = mat[3][1];
     pos1.y = coord;
-    func_001DA228(arg4, 1, &id);
+    achrGetValue(arg4, 1, &id);
     idx = gamGetChrID(&D_007812C0, id);
     actor = getSceneActor(scene, idx);
     node = getActorNodeIndex(actor, bone);

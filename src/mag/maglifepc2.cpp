@@ -97,7 +97,7 @@ extern "C" int func_0011C52C(MagLifePC *self, char *thePos, int theMax)
             continue;
         }
         int obj_secta;
-        func_001DA228(obj, 0, &obj_secta);
+        achrGetValue(obj, 0, &obj_secta);
         if (secta == obj_secta) {
             objGetPos(*it, (float *)(thePos + count * 0x10));
             count++;
@@ -226,7 +226,7 @@ extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax
     GamPoolList<ObjStat *>::iterator last = list.end();
     GamPoolList<ObjStat *>::iterator it = list.begin();
     for (; it != last; it++) {
-        func_001DB71C(*it, &theData[count].m_pos.m_x);
+        fchrGetPos(*it, &theData[count].m_pos.m_x);
         float dy = theData[count].m_pos.m_y - pos.m_y;
         if (dy < -200.0f || dy > 30.0f) {
             continue;

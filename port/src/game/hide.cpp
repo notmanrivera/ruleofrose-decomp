@@ -8,8 +8,8 @@
 
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
 extern "C" ObjStat *func_001D2D00(GamMan *self, unsigned int oid);
-extern "C" void func_001DB520(FCHRstat *self, int kind, void *value);
-extern "C" void func_001DB7CC(ObjStat *self, float *pos);
+extern "C" void fchrSetValue(FCHRstat *self, int kind, void *value);
+extern "C" void fchrSetPos(ObjStat *self, float *pos);
 
 enum { FOUND = 8, WEAPON = 0x10000, STORY = 0x80000 };      // of a thing's m_flg
 enum { AREA = 8, PLACE = 0x43 };                            // of an object's fields
@@ -60,8 +60,8 @@ void ror_enhance_hide()
         if (thing == 0)
             continue;
         Lies to = s_lies[from[i]];
-        func_001DB7CC((ObjStat *)thing, to.pos);
-        func_001DB520(thing, AREA, &to.area);
-        func_001DB520(thing, PLACE, to.pos);
+        fchrSetPos((ObjStat *)thing, to.pos);
+        fchrSetValue(thing, AREA, &to.area);
+        fchrSetValue(thing, PLACE, to.pos);
     }
 }

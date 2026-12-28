@@ -491,7 +491,7 @@ extern "C" int func_0015AD18(PigMain *self)
     int mode;
     int one = 1;
     if (!PigHasBit0((ACHRstat *)self->m_objStat) && one != self->m_curState) {
-        func_001DA228(static_cast<ACHRstat *>(self->m_objStat), 0x5F, &dist);
+        achrGetValue(static_cast<ACHRstat *>(self->m_objStat), 0x5F, &dist);
         mode = 1;
     } else {
         switch (D_006E9840.getPcState()) {
@@ -693,7 +693,7 @@ extern "C" int func_0015B5EC(ObjStat *obj)
             continue;
         }
 
-        func_001DB71C(*it, &delta.x);
+        fchrGetPos(*it, &delta.x);
         delta.x -= origin.x;
         delta.z -= origin.z;
         float bx = bestDelta.x < 0.0f ? -bestDelta.x : bestDelta.x;
@@ -725,7 +725,7 @@ extern "C" int func_0015B8B8(ACHRstat *stat)
     GamDynPool<ObjStat *>::iterator it;
     GamDynPool<ObjStat *>::iterator end;
 
-    func_001DA228(stat, 0x67, &lookup.oid);
+    achrGetValue(stat, 0x67, &lookup.oid);
     if (lookup.oid != 0) {
         return 0;
     }
@@ -773,7 +773,7 @@ extern "C" int func_0015B8B8(ACHRstat *stat)
             continue;
         }
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
-            func_001DB71C(*it, &position.x);
+            fchrGetPos(*it, &position.x);
             if (func_0016976C(&origin.x, &position.x) != 0) {
                 float dx = position.x - origin.x;
                 float dz = position.z - origin.z;

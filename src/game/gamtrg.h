@@ -19,7 +19,7 @@
 #include "unk/WrdSrv.h"
 
 // setColPrm takes one by value and copies it as six doublewords: 0x30 bytes
-// aligned to 8. func_001D9908 and func_001DB1F0 write 2 to +0x00 and +0x04.
+// aligned to 8. achrInitByUid and fchrInitByUid write 2 to +0x00 and +0x04.
 struct tagColParam {
     struct Quad {
         int m_type;
@@ -40,7 +40,7 @@ STATIC_ASSERT(sizeof(tagColParam) == 0x30, tagColParam_size);
 
 // Common 0x80-byte header of every GamUnqMan entry (ACHRstat::m_unqInfo at
 // +0x400, FCHRstat::m_unq at +0x280). Offsets from ACHRstat's linkonce inline
-// methods (get_o_name_jpn..get_o_node_name) and func_001D9908/func_001DB1F0.
+// methods (get_o_name_jpn..get_o_node_name) and achrInitByUid/fchrInitByUid.
 struct GamUnqCommon {
     char m_nameJpn[0x20];           // +0x00: get_o_name_jpn
     char m_nameEng[0x20];           // +0x20: get_o_name_eng
@@ -255,19 +255,19 @@ public:
 
     union {
         struct {
-            unsigned char m_unk280[0x08];       // +0x280 (func_001D9B2C memsets +0x280, 0x109)
-            GetterSlot m_getters[33];           // +0x288..+0x38F: PTMF table populated by func_001D9B2C
+            unsigned char m_unk280[0x08];       // +0x280 (achrInitGetters memsets +0x280, 0x109)
+            GetterSlot m_getters[33];           // +0x288..+0x38F: PTMF table populated by achrInitGetters
         };
         void (ACHRstat::*m_getterFns[34])(void *);
     };
     int m_unk390[16];                   // +0x390..+0x3CF
     int m_unk3D0;                       // +0x3D0
-    int m_moveTaskID;                   // +0x3D4: get_a_move_type; task ID cleared in func_001DA07C
-    int m_rotTaskID;                    // +0x3D8: task ID checked in func_001DA05C / cleared in 1DA07C
-    int m_mtnTaskID;                    // +0x3DC: task ID checked in func_001D9F40 / cleared in 1DA07C
-    int m_actionTaskID;                 // +0x3E0: task ID of TskAttack, TskDamage or TskMoveSecta; cleared in func_001DA07C / 1DA1B4
-    int m_unk3E4;                       // +0x3E4: task ID cleared in func_001D9E9C
-    int m_unk3E8;                       // +0x3E8: task ID cleared in func_001D9E9C
+    int m_moveTaskID;                   // +0x3D4: get_a_move_type; task ID cleared in achrEndTasks
+    int m_rotTaskID;                    // +0x3D8: task ID checked in achrIsTurnDone / cleared in 1DA07C
+    int m_mtnTaskID;                    // +0x3DC: task ID checked in achrIsMoveDone / cleared in 1DA07C
+    int m_actionTaskID;                 // +0x3E0: task ID of TskAttack, TskDamage or TskMoveSecta; cleared in achrEndTasks / 1DA1B4
+    int m_unk3E4;                       // +0x3E4: task ID cleared in achrRemove
+    int m_unk3E8;                       // +0x3E8: task ID cleared in achrRemove
     int m_damageFlg[4];                 // +0x3EC..+0x3FB: flag words; a flag is word (f >> 24), bits (f & 0xFFFFFF): hasDamageFlag, gamSetDamageFlag sets them, TskDamage too
     float m_offsetRot;                  // +0x3FC: get_a_offset_rot
     GamUnqCommon *m_unqInfo;            // +0x400: get_o_name_jpn..get_o_node_name
@@ -276,7 +276,7 @@ public:
     int m_walkMtn;                      // +0x40C: property 0x1100, the walk motion move tasks start (2 at first)
     int m_turnMtnPos;                   // +0x410: property 0x1101, the turn motion for a turn of 0 or more (-1 at first)
     int m_turnMtnNeg;                   // +0x414: property 0x1102, the turn motion for a negative turn (-1 at first)
-    float m_walkMtnSpeed;               // +0x418: property 0x1103, the motion's frame step (func_001DB1B8 sets it and the scene's)
+    float m_walkMtnSpeed;               // +0x418: property 0x1103, the motion's frame step (achrSetMotionSpeed sets it and the scene's)
     float m_rotSpeed;                   // +0x41C: property 0x1104, turn rate
     float m_unk420;                     // +0x420: property 0x1105 (pi at first)
     GamUnqCommon *m_unk424;             // +0x424: GamUnqMan entry pointer
@@ -360,15 +360,15 @@ extern ACHRstat *D_007A3350;
 extern ACHRstat *D_007A3354;
 STATIC_ASSERT(sizeof(ACHRstat) == 0x480, ACHRstat_size);
 
-extern "C" void func_001D9908(ACHRstat *, int);
-extern "C" void func_001D9B2C(ACHRstat *);
+extern "C" void achrInitByUid(ACHRstat *, int);
+extern "C" void achrInitGetters(ACHRstat *);
 // Empty: TskDamage::term calls it with its actor.
 extern "C" void func_001DA074(ACHRstat *theStat);
 // Ends the actor's motion, move, action and rotation tasks.
-extern "C" void func_001DA07C(ACHRstat *theStat);
+extern "C" void achrEndTasks(ACHRstat *theStat);
 // Reads property theId (a getter slot below 0x22, else a fixed field such as
 // 0x1100..0x1103) into *theOut.
-extern "C" void func_001DA228(ACHRstat *theStat, int theId, void *theOut);
+extern "C" void achrGetValue(ACHRstat *theStat, int theId, void *theOut);
 // Moves theStat to thePos when a sector cell holds it (the height comes from
 // the object); returns 1, or 0 when no cell does.
 extern "C" int objMoveTo(ObjStat *theStat, float *thePos);
@@ -382,8 +382,8 @@ inline ACHRstat::ACHRstat(int theStat, int theOID, int theChrID, unsigned short 
     m_actionTaskID = -1;
     m_unk3E4 = -1;
     m_unk3E8 = -1;
-    func_001D9908(this, theUID);
-    func_001D9B2C(this);
+    achrInitByUid(this, theUID);
+    achrInitGetters(this);
 }
 
 // A field object / item / prop. sizeof 0x2C0 (from __builtin_new in game/gamman.s).
@@ -397,7 +397,7 @@ public:
     GamUnq200 *m_unq;                   // +0x280: GamUnqMan entry pointer
     void *m_unk284;                     // +0x284: points to m_unq->m_sub80
     GamUnq200 *m_unk288;                // +0x288
-    // +0x28C..+0x2A3: values func_001DB408 reads and func_001DB520 writes
+    // +0x28C..+0x2A3: values func_001DB408 reads and fchrSetValue writes
     // by parameter number, each in its own type.
     union {
         int m_unk28C;                   // +0x28C: params 0x20, 0x36, 0x41
@@ -425,12 +425,12 @@ public:
 };
 STATIC_ASSERT(sizeof(FCHRstat) == 0x2C0, FCHRstat_size);
 
-extern "C" void func_001DB1F0(FCHRstat *, int);
+extern "C" void fchrInitByUid(FCHRstat *, int);
 
 inline FCHRstat::FCHRstat(int theStat, int theOID, int theChrID, unsigned short theUID)
     : ObjStat(theStat, theOID, theChrID, theUID, 8)
 {
-    func_001DB1F0(this, theUID);
+    fchrInitByUid(this, theUID);
 }
 
 // Map object sub-struct at GamMan + 0x18C00 (size 0x200).
@@ -608,8 +608,8 @@ extern "C" void func_001DEE78(GamTrgMan *self, float *thePos, float *theRot);
 
 // Still asm (game/gamtrg.cpp).
 extern "C" {
-void func_001DB31C(ObjStat *obj, int kind, void *value);   // one value by kind (8: the area)
-void func_001DB71C(ObjStat *obj, float *pos);              // position
+void fchrGetValue(ObjStat *obj, int kind, void *value);   // one value by kind (8: the area)
+void fchrGetPos(ObjStat *obj, float *pos);              // position
 }
 
 // game/gamtrg.cpp: the position and the rotation of an object, from its

@@ -40,7 +40,7 @@ extern "C" void func_001629C0(EmyManager *);
 extern "C" unsigned int func_00162C88(EmyManager *, int, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int, int, int);
 extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
-extern "C" void func_001DA740(ACHRstat *, int, void *);
+extern "C" void achrSetValue(ACHRstat *, int, void *);
 
 // MagSystem D_006E9840 is declared in mag/magsystem.h. Including that
 // header here changes this file's code (ee-gcc 2.96's output depends on
@@ -435,7 +435,7 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
         oid = serial + 0x9100006F;
         unsigned int newOid = oid;
         D_007812C0.m_achrTbl[oid & 0x1FF] = stat;
-        func_001DA740(stat, 1, &newOid);
+        achrSetValue(stat, 1, &newOid);
         self->m_unk144++;
     }
     int count = 0;
@@ -458,7 +458,7 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
             func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         } else {
             self->m_emy[no]->m_curState = 4;
-            func_001DA740(stat, 0x5E, &appearNo);
+            achrSetValue(stat, 0x5E, &appearNo);
             func_00164364(self->m_emy[no], 4, (const EmyBrainParam *)table);
         }
         func_00164508(self->m_emy[no], param);
@@ -1142,7 +1142,7 @@ extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, i
     memset(self->m_sndSlots, 0, sizeof(self->m_sndSlots));
     self->m_objStat = objStat;
     if (arg6 != 0) {
-        func_001DA740((ACHRstat *)objStat, 0x59, (void *)arg6);
+        achrSetValue((ACHRstat *)objStat, 0x59, (void *)arg6);
     }
     return memset(self->m_outs, 0, sizeof(self->m_outs));
 }
@@ -1153,7 +1153,7 @@ EmyMain::~EmyMain()
 {
     unsigned int sp0;
     m_vtbl = &_vt$7EmyMain;
-    func_001DA228((ACHRstat *)m_objStat, 0x67, &sp0);
+    achrGetValue((ACHRstat *)m_objStat, 0x67, &sp0);
     if (sp0 != 0) {
 #ifdef AVOID_UB
         // When a chapter ends, what she held may be gone first: -1 then
@@ -1162,7 +1162,7 @@ EmyMain::~EmyMain()
         attachActor__9MagSystemiii(&D_006E9840, gamGetChrID(&D_007812C0, sp0), -1, 0);
         gamRemoveObject(&D_007812C0, sp0);
         sp0 = 0;
-        func_001DA740((ACHRstat *)m_objStat, 0x67, &sp0);
+        achrSetValue((ACHRstat *)m_objStat, 0x67, &sp0);
     }
     if (m_brain != 0) {
         delete m_brain;
@@ -1266,19 +1266,19 @@ extern "C" int func_00164508(EmyMain *self, const NorInitParam *theParam)
     gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
     float rot = 3.1415926f;
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x1105, &rot);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x1105, &rot);
     NorInitParam *param = (NorInitParam *)D_006E9800.alloc(sizeof(NorInitParam), D_002F14B8, 0xD3, 0, 2);
     *param = *theParam;
-    func_001DA740(((ACHRstat *)self->m_objStat), 7, &zero);
-    func_001DA740(((ACHRstat *)self->m_objStat), 6, param);
-    func_001DA228(((ACHRstat *)self->m_objStat), 0x59, pos);
-    func_001DA740(((ACHRstat *)self->m_objStat), 5, pos);
+    achrSetValue(((ACHRstat *)self->m_objStat), 7, &zero);
+    achrSetValue(((ACHRstat *)self->m_objStat), 6, param);
+    achrGetValue(((ACHRstat *)self->m_objStat), 0x59, pos);
+    achrSetValue(((ACHRstat *)self->m_objStat), 5, pos);
     unsigned int chrNo = gamGetUid(&D_007812C0, self->m_id);
     unsigned short *hpPtr = &hp;
     func_001DC48C((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1C, hpPtr);
     func_001DC48C((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1F, &range);
     hp = func_0010423C(hp - range, hp + range);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x1B, hpPtr);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x1B, hpPtr);
     self->m_maxHp = hp;
     if (param->m_unk17) {
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x800;
@@ -1440,17 +1440,17 @@ extern "C" int func_00164508(EmyMain *self, const NorInitParam *theParam)
     } else {
         EmyResetDamageFlag(((ACHRstat *)self->m_objStat), 0x1000080);
     }
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x5B, &param->m_unk38);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x5C, &param->m_unk3C);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x5F, &param->m_unk40);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x68, &param->m_unk44);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x69, &param->m_unk48);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x5A, &param->m_unk4C);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x5E, &param->m_unk4E);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x63, &param->m_unk50);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x66, &param->m_unk52);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x6A, &param->m_unk54);
-    func_001DA740(((ACHRstat *)self->m_objStat), 0x67, &param->m_unk58);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x5B, &param->m_unk38);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x5C, &param->m_unk3C);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x5F, &param->m_unk40);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x68, &param->m_unk44);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x69, &param->m_unk48);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x5A, &param->m_unk4C);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x5E, &param->m_unk4E);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x63, &param->m_unk50);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x66, &param->m_unk52);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x6A, &param->m_unk54);
+    achrSetValue(((ACHRstat *)self->m_objStat), 0x67, &param->m_unk58);
     self->m_unk04 = param->m_kind;
     self->m_stareDelay = func_0010423C(0, 0x14);
     self->m_stareCooldown = 0;

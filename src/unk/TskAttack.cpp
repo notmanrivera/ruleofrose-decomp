@@ -186,7 +186,7 @@ int TskAttack::tickTimer()
 void TskAttack::create(int theOid, void *theParam)
 {
     ACHRstat *obj = D_007812C0.getACHRstat(theOid);
-    func_001DA07C(obj);
+    achrEndTasks(obj);
     int *slot = &obj->m_actionTaskID;
     TskAttack *tsk = new TskAttack(theOid, theParam);
     func_001E71FC(&D_007A3D80, 1, -1, 1, 0, tsk, 0, slot, 0x11);
