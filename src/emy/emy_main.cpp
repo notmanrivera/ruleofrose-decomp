@@ -287,11 +287,11 @@ extern "C" void pigMainInit(PigMain *self);
 extern int _vt$7GotMain;
 extern "C" void gotMainInit(GotMain *self);
 extern int _vt$7FshMain;
-extern "C" void func_00156620(FshMain *self);
+extern "C" void fshMainInit(FshMain *self);
 extern int _vt$7BdsMain;
-extern "C" void func_00149D18(BdsMain *self);
+extern "C" void bdsMainInit(BdsMain *self);
 extern int _vt$7BdlMain;
-extern "C" void func_0014B3BC(BdlMain *self);
+extern "C" void bdlMainInit(BdlMain *self);
 extern int _vt$7HfmMain;
 extern "C" void func_00145020(HfmMain *self);
 extern int _vt$7MrtMain;
@@ -335,7 +335,7 @@ static inline FshMain *newFshMain(int id, int chrNo, ACHRstat *stat, const NorIn
     FshMain *self = (FshMain *)::operator new(sizeof(FshMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7FshMain;
-    func_00156620(self);
+    fshMainInit(self);
     return self;
 }
 
@@ -344,7 +344,7 @@ static inline BdsMain *newBdsMain(int id, int chrNo, ACHRstat *stat, const NorIn
     BdsMain *self = (BdsMain *)::operator new(sizeof(BdsMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7BdsMain;
-    func_00149D18(self);
+    bdsMainInit(self);
     return self;
 }
 
@@ -353,7 +353,7 @@ static inline BdlMain *newBdlMain(int id, int chrNo, ACHRstat *stat, const NorIn
     BdlMain *self = (BdlMain *)::operator new(sizeof(BdlMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7BdlMain;
-    func_0014B3BC(self);
+    bdlMainInit(self);
     return self;
 }
 

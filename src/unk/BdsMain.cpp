@@ -87,15 +87,15 @@ extern "C" int utlRandRange(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int func_00144244(void);
-extern "C" int func_0014A21C(BdsMain *);
+extern "C" int bdsIsInPcArea(BdsMain *);
 extern "C" int func_0014A230(BdsMain *);
-extern "C" int func_0014A240(BdsMain *);
-extern "C" int func_0014A268(BdsMain *);
-extern "C" void func_0014A450(BdsOutWalk *, float *);
-extern "C" void func_0014A700(BdsOutWalk *, int);
+extern "C" int bdsCheckPcState4(BdsMain *);
+extern "C" int bdsCheckNear(BdsMain *);
+extern "C" void bdsWalkPickPlace(BdsOutWalk *, float *);
+extern "C" void bdsWalkPickStand(BdsOutWalk *, int);
 extern "C" void bdsWalkPlayMotion(BdsOutWalk *, int);
-extern "C" void func_0014A814(BdsOutWalk *, int);
-extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
+extern "C" void bdsWalkSetStep(BdsOutWalk *, int);
+extern "C" int bdsIsDogAhead(BdsOutStared *, float *, float);
 extern "C" void *objPlayMotionRate(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float atan2f(float, float);
 
@@ -116,7 +116,7 @@ static inline int BdsAnimDone(EmyOut *self)
 }
 
 
-extern "C" void func_00149D18(BdsMain *self)
+extern "C" void bdsMainInit(BdsMain *self)
 {
     register int c20 PS2_REG("$3") = 0x20;
     register int one PS2_REG("$2") = 1;
@@ -181,7 +181,7 @@ extern "C" void think__7BdsMain(BdsMain *self)
 {
     if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
         if (self->m_condFlags[0]) {
-            if (!func_0014A21C(self)) {
+            if (!bdsIsInPcArea(self)) {
                 if (self->m_unk205) {
                     self->m_nextState = 0;
                     self->m_unk205 = 0;
@@ -195,7 +195,7 @@ extern "C" void think__7BdsMain(BdsMain *self)
         } else if (self->m_condFlags[2] && (self->m_flags30 & 1)) {
             self->m_nextState = 2;
         } else {
-            int result = func_0014A268(self);
+            int result = bdsCheckNear(self);
             if (self->m_unk204) {
                 if (!result) {
                     self->m_unk204 = 0;
@@ -213,7 +213,7 @@ extern "C" void think__7BdsMain(BdsMain *self)
                 goto fallback;
             }
 fallback:
-            if (self->m_condFlags[5] && func_0014A240(self)) {
+            if (self->m_condFlags[5] && bdsCheckPcState4(self)) {
                 self->m_nextState = 5;
             } else {
                 return;
@@ -301,7 +301,7 @@ int BdsMain::enterState()
     return 0;
 }
 
-extern "C" int func_0014A21C(BdsMain *self)
+extern "C" int bdsIsInPcArea(BdsMain *self)
 {
     return emyIsInPcArea(self);
 }
@@ -313,12 +313,12 @@ extern "C" int func_0014A230(BdsMain *)
     return 0;
 }
 
-extern "C" int func_0014A240(BdsMain *)
+extern "C" int bdsCheckPcState4(BdsMain *)
 {
     return getPcState__9MagSystem(&D_006E9840) == 4;
 }
 
-extern "C" int func_0014A268(BdsMain *self)
+extern "C" int bdsCheckNear(BdsMain *self)
 {
     float dist = 0.0f;
     void *obj;
@@ -355,30 +355,30 @@ int BdsOutWalk::exec()
     case 0: {
         int r = utlRandRange(1, 0x64);
         if (r < 0x51) {
-            func_0014A450(self, vec);
+            bdsWalkPickPlace(self, vec);
             if (emyVecLength3(vec) >= 100.0f) {
                 emyOutMoveToPos(self, vec, 0.0f);
-                func_0014A814(self, 1);
+                bdsWalkSetStep(self, 1);
                 break;
             }
         }
-        func_0014A700(self, r);
+        bdsWalkPickStand(self, r);
         break;
     }
     case 1:
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
-            func_0014A814(self, 0);
+            bdsWalkSetStep(self, 0);
         }
         break;
     case 2:
         if (self->m_unk38 >= 0x1E) {
-            func_0014A814(self, 0);
+            bdsWalkSetStep(self, 0);
         }
         break;
     case 3:
         if (checkHitWalk(self) != 0) {
-            func_0014A814(self, 0);
+            bdsWalkSetStep(self, 0);
         }
         break;
     }
@@ -391,7 +391,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF578);
 
 extern "C" float utlRandFloat(float, float);
 static inline void BdsCopyVec4(float *dst, const float *src) { int n = 4; while (n--) *dst++ = *src++; }
-extern "C" void func_0014A450(BdsOutWalk *self, float *out)
+extern "C" void bdsWalkPickPlace(BdsOutWalk *self, float *out)
 {
     float scales[4] = { 1.0f, 0.7f, 0.39999998f, 0.0999999940395355224609375f };
     float pos[4];
@@ -446,15 +446,15 @@ extern "C" void func_0014A450(BdsOutWalk *self, float *out)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF598);
 
-extern "C" void func_0014A700(BdsOutWalk *self, int arg1)
+extern "C" void bdsWalkPickStand(BdsOutWalk *self, int arg1)
 {
     if (arg1 < 0x56) {
         int r = utlRandRange(1, 0x64);
         bdsWalkPlayMotion(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
-        return func_0014A814(self, 2);
+        return bdsWalkSetStep(self, 2);
     }
     emyPlayMotion(self, 0x14, 0);
-    func_0014A814(self, 3);
+    bdsWalkSetStep(self, 3);
 }
 
 extern "C" void bdsWalkPlayMotion(BdsOutWalk *self, int anim)
@@ -475,7 +475,7 @@ void BdsOutWalk::exit()
     emyOutReset(this);
 }
 
-extern "C" void func_0014A814(BdsOutWalk *self, int state)
+extern "C" void bdsWalkSetStep(BdsOutWalk *self, int state)
 {
     if (self->m_step != state) {
         self->m_step = state;
@@ -500,7 +500,7 @@ int BdsOutStared::exec()
 
     switch (self->m_step) {
         case 0:
-            if (func_0014A9E8(self, &ang, 0.52359876f) == 0) {
+            if (bdsIsDogAhead(self, &ang, 0.52359876f) == 0) {
                 objTurnByMotion(self->m_id, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
                 self->m_step = 1;
             } else {
@@ -544,7 +544,7 @@ void BdsOutStared::exit()
     emyOutReset(this);
 }
 
-extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
+extern "C" int bdsIsDogAhead(BdsOutStared *self, float *outAngle, float limit)
 {
     float posA[4];
     float posB[4];

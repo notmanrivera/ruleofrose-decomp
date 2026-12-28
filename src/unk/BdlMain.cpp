@@ -14,8 +14,8 @@ extern int _vt$12BdlOutStared;
 extern int _vt$10BdlOutDead;
 struct BdlOutWalk;
 extern "C" int utlRandRange(int, int);
-extern "C" void func_0014BAF8(BdlOutWalk *, float *);
-extern "C" void func_0014BDBC(BdlOutWalk *, int);
+extern "C" void bdlWalkPickPlace(BdlOutWalk *, float *);
+extern "C" void bdlWalkPickStand(BdlOutWalk *, int);
 
 struct BdlOutWalk : EmyOut {
     int m_unk38;                        // +0x38
@@ -48,18 +48,18 @@ extern "C" int utlRandRange(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int func_00144244(void);
-extern "C" int func_0014B8C0(BdlMain *);
-extern "C" int func_0014B8D4(BdlMain *);
-extern "C" int func_0014B8E8(BdlMain *);
-extern "C" int func_0014B910(BdlMain *);
-extern "C" void func_0014BE48(BdlOutWalk *, int);
-extern "C" void func_0014BED0(BdlOutWalk *, int);
-extern "C" int func_0014C0A4(BdlOutStared *, float *, float);
+extern "C" int bdlIsInPcArea(BdlMain *);
+extern "C" int bdlCheckStare(BdlMain *);
+extern "C" int bdlCheckPcState4(BdlMain *);
+extern "C" int bdlCheckNear(BdlMain *);
+extern "C" void bdlWalkPlayMotion(BdlOutWalk *, int);
+extern "C" void bdlWalkSetStep(BdlOutWalk *, int);
+extern "C" int bdlIsDogAhead(BdlOutStared *, float *, float);
 extern "C" void *objPlayMotionRate(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float atan2f(float, float);
 
 
-extern "C" void func_0014B3BC(BdlMain *self)
+extern "C" void bdlMainInit(BdlMain *self)
 {
     register int c20 PS2_REG("$3") = 0x20;
     register int one PS2_REG("$2") = 1;
@@ -124,7 +124,7 @@ extern "C" void think__7BdlMain(BdlMain *self)
 {
     if (self->m_thinkEnable && self->m_actionDone && self->m_nextState == -1) {
         if (self->m_condFlags[0]) {
-            if (!func_0014B8C0(self)) {
+            if (!bdlIsInPcArea(self)) {
                 if (self->m_unk205) {
                     self->m_nextState = 0;
                     self->m_unk205 = 0;
@@ -133,12 +133,12 @@ extern "C" void think__7BdlMain(BdlMain *self)
             }
             self->m_unk205 = 1;
         }
-        if (self->m_condFlags[1] && func_0014B8D4(self)) {
+        if (self->m_condFlags[1] && bdlCheckStare(self)) {
             self->m_nextState = 1;
         } else if (self->m_condFlags[2] && (self->m_flags30 & 1)) {
             self->m_nextState = 2;
         } else {
-            int result = func_0014B910(self);
+            int result = bdlCheckNear(self);
             if (self->m_unk204) {
                 if (!result) {
                     self->m_unk204 = 0;
@@ -156,7 +156,7 @@ extern "C" void think__7BdlMain(BdlMain *self)
                 goto fallback;
             }
 fallback:
-            if (self->m_condFlags[5] && func_0014B8E8(self)) {
+            if (self->m_condFlags[5] && bdlCheckPcState4(self)) {
                 self->m_nextState = 5;
             } else {
                 return;
@@ -244,22 +244,22 @@ int BdlMain::enterState()
     return 0;
 }
 
-extern "C" int func_0014B8C0(BdlMain *self)
+extern "C" int bdlIsInPcArea(BdlMain *self)
 {
     return emyIsInPcArea(self);
 }
 
-extern "C" int func_0014B8D4(BdlMain *self)
+extern "C" int bdlCheckStare(BdlMain *self)
 {
     return emyCheckStare(self);
 }
 
-extern "C" int func_0014B8E8(BdlMain *)
+extern "C" int bdlCheckPcState4(BdlMain *)
 {
     return getPcState__9MagSystem(&D_006E9840) == 4;
 }
 
-extern "C" int func_0014B910(BdlMain *self)
+extern "C" int bdlCheckNear(BdlMain *self)
 {
     float dist = 0.0f;
     void *obj;
@@ -272,7 +272,7 @@ extern "C" int func_0014B910(BdlMain *self)
 void BdlOutWalk::enter()
 {
     BdlOutWalk *self = this;
-    func_0014BE48(self, 1);
+    bdlWalkPlayMotion(self, 1);
     self->m_step = 0;
 }
 
@@ -296,30 +296,30 @@ int BdlOutWalk::exec()
     case 0: {
         int r = utlRandRange(1, 0x64);
         if (r < 0x51) {
-            func_0014BAF8(self, vec);
+            bdlWalkPickPlace(self, vec);
             if (emyVecLength3(vec) >= 100.0f) {
                 emyOutMoveToPos(self, vec, 0.0f);
-                func_0014BED0(self, 1);
+                bdlWalkSetStep(self, 1);
                 break;
             }
         }
-        func_0014BDBC(self, r);
+        bdlWalkPickStand(self, r);
         break;
     }
     case 1:
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
-            func_0014BED0(self, 0);
+            bdlWalkSetStep(self, 0);
         }
         break;
     case 2:
         if (self->m_unk38 >= 0x1E) {
-            func_0014BED0(self, 0);
+            bdlWalkSetStep(self, 0);
         }
         break;
     case 3:
         if (checkHit(self) != 0) {
-            func_0014BED0(self, 0);
+            bdlWalkSetStep(self, 0);
         }
         break;
     }
@@ -330,7 +330,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF618);
 
 extern "C" float utlRandFloat(float, float);
 static inline void BdlCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
-extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
+extern "C" void bdlWalkPickPlace(BdlOutWalk *self, float *out)
 {
     float scales[5] = { 1.0f, 0.7f, 0.39999998f, 0.0999999940395355224609375f, 0.0f };
     float pos[4];
@@ -394,18 +394,18 @@ extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF640);
 
-extern "C" void func_0014BDBC(BdlOutWalk *self, int arg1)
+extern "C" void bdlWalkPickStand(BdlOutWalk *self, int arg1)
 {
     if (arg1 < 0x56) {
         int r = utlRandRange(1, 0x64);
-        func_0014BE48(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
-        return func_0014BED0(self, 2);
+        bdlWalkPlayMotion(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
+        return bdlWalkSetStep(self, 2);
     }
     emyPlayMotion(self, 0x14, 0);
-    func_0014BED0(self, 3);
+    bdlWalkSetStep(self, 3);
 }
 
-extern "C" void func_0014BE48(BdlOutWalk *self, int anim)
+extern "C" void bdlWalkPlayMotion(BdlOutWalk *self, int anim)
 {
     float v;
 
@@ -423,7 +423,7 @@ void BdlOutWalk::exit()
     emyOutReset(this);
 }
 
-extern "C" void func_0014BED0(BdlOutWalk *self, int state)
+extern "C" void bdlWalkSetStep(BdlOutWalk *self, int state)
 {
     if (self->m_step != state) {
         self->m_step = state;
@@ -448,7 +448,7 @@ int BdlOutStared::exec()
 
     switch (self->m_step) {
         case 0:
-            if (func_0014C0A4(self, &ang, 0.52359876f) == 0) {
+            if (bdlIsDogAhead(self, &ang, 0.52359876f) == 0) {
                 objTurnByMotion(self->m_id, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
                 self->m_step = 1;
             } else {
@@ -492,7 +492,7 @@ void BdlOutStared::exit()
     emyOutReset(this);
 }
 
-extern "C" int func_0014C0A4(BdlOutStared *self, float *outAngle, float limit)
+extern "C" int bdlIsDogAhead(BdlOutStared *self, float *outAngle, float limit)
 {
     float posA[4];
     float posB[4];

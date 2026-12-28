@@ -134,8 +134,8 @@ extern "C" int utlRandRange(int, int);
 extern "C" float utlRandFloat(float, float);
 extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
-extern "C" void func_001570FC(FshOutAtk *self);
-extern "C" int func_00157230(FshOutAtk *, int, void *);
+extern "C" void fshAtkHitBoth(FshOutAtk *self);
+extern "C" int fshAtkReaches(FshOutAtk *, int, void *);
 
 // This file's matched code needs an int-returning emyPlayMotion;
 // unk/00166AD0.h declares it void.
@@ -164,22 +164,22 @@ FshMain::~FshMain()
     m_vtbl = &_vt$7FshMain;
 }
 
-extern "C" int func_00156298(FshMain *self);
-extern "C" int func_001562AC(FshMain *self);
-extern "C" int func_0015640C(FshMain *self);
-extern "C" int func_001564C0(FshMain *self);
-extern "C" int func_001564D4(FshMain *self);
-extern "C" int func_001564E8(FshMain *self);
-extern "C" int func_001564FC(FshMain *self);
-extern "C" int func_00156510(FshMain *self);
-extern "C" int func_00156524(FshMain *self);
-extern "C" int func_00156538(FshMain *self);
-extern "C" int func_0015654C(FshMain *self);
-extern "C" int func_00156578(FshMain *self);
-extern "C" int func_001565A4(FshMain *self);
-extern "C" int func_001565B4(FshMain *self);
-extern "C" int func_001565E0(FshMain *self);
-extern "C" int func_0015660C(FshMain *);
+extern "C" int fshCheckStare(FshMain *self);
+extern "C" int fshCheckNear(FshMain *self);
+extern "C" int fshCheckTouch(FshMain *self);
+extern "C" int fshCheckPcState1(FshMain *self);
+extern "C" int fshCheckPcAiming(FshMain *self);
+extern "C" int fshCheckPcState2(FshMain *self);
+extern "C" int fshCheckPcState7(FshMain *self);
+extern "C" int fshCheckNearPc(FshMain *self);
+extern "C" int fshCheckHpQuarter(FshMain *self);
+extern "C" int fshCheckHpHalf(FshMain *self);
+extern "C" int fshCheckNoLegs(FshMain *self);
+extern "C" int fshCheckNoArms(FshMain *self);
+extern "C" int fshCheckNoHead(FshMain *self);
+extern "C" int fshCheckArmLost(FshMain *self);
+extern "C" int fshCheckLegLost(FshMain *self);
+extern "C" int fshCheckPcState4(FshMain *);
 
 extern "C" void think__7FshMain(FshMain *self)
 {
@@ -187,31 +187,31 @@ extern "C" void think__7FshMain(FshMain *self)
     int temp_v1;
 
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
-        if ((self->m_condFlags[18] != 0) && (func_0015660C(self) != 0)) {
+        if ((self->m_condFlags[18] != 0) && (fshCheckPcState4(self) != 0)) {
             self->m_nextState = 0x12;
         }
-        if ((self->m_condFlags[17] != 0) && (func_001565E0(self) != 0)) {
+        if ((self->m_condFlags[17] != 0) && (fshCheckLegLost(self) != 0)) {
             self->m_nextState = 0x11;
         }
-        if ((self->m_condFlags[16] != 0) && (func_001565B4(self) != 0)) {
+        if ((self->m_condFlags[16] != 0) && (fshCheckArmLost(self) != 0)) {
             self->m_nextState = 0x10;
         }
-        if ((self->m_condFlags[15] != 0) && (func_001565A4(self) != 0)) {
+        if ((self->m_condFlags[15] != 0) && (fshCheckNoHead(self) != 0)) {
             self->m_nextState = 0xF;
         }
-        if ((self->m_condFlags[14] != 0) && (func_00156578(self) != 0)) {
+        if ((self->m_condFlags[14] != 0) && (fshCheckNoArms(self) != 0)) {
             self->m_nextState = 0xE;
         }
-        if ((self->m_condFlags[13] != 0) && (func_0015654C(self) != 0)) {
+        if ((self->m_condFlags[13] != 0) && (fshCheckNoLegs(self) != 0)) {
             self->m_nextState = 0xD;
         }
-        if ((self->m_condFlags[12] != 0) && (func_00156538(self) != 0)) {
+        if ((self->m_condFlags[12] != 0) && (fshCheckHpHalf(self) != 0)) {
             self->m_nextState = 0xC;
         }
-        if ((self->m_condFlags[11] != 0) && (func_00156524(self) != 0)) {
+        if ((self->m_condFlags[11] != 0) && (fshCheckHpQuarter(self) != 0)) {
             self->m_nextState = 0xB;
         }
-        temp_v1 = func_001562AC(self);
+        temp_v1 = fshCheckNear(self);
         if (self->m_unk259 != 0) {
             temp_v0 = (unsigned char)(self->m_unk259 = temp_v1);
             if (temp_v0 == 0) {
@@ -219,20 +219,20 @@ extern "C" void think__7FshMain(FshMain *self)
                     self->m_nextState = 5;
                 }
             } else {
-                if ((self->m_condFlags[10] != 0) && (func_00156510(self) != 0)) {
+                if ((self->m_condFlags[10] != 0) && (fshCheckNearPc(self) != 0)) {
                     self->m_nextState = 0xA;
                 }
-                if ((self->m_condFlags[9] != 0) && (func_001564FC(self) != 0)) {
+                if ((self->m_condFlags[9] != 0) && (fshCheckPcState7(self) != 0)) {
                     self->m_nextState = 9;
                 }
-                if ((self->m_condFlags[8] != 0) && (func_001564E8(self) != 0)) {
+                if ((self->m_condFlags[8] != 0) && (fshCheckPcState2(self) != 0)) {
                     self->m_nextState = 8;
                 }
-                if ((self->m_condFlags[7] != 0) && (func_001564D4(self) != 0)) {
+                if ((self->m_condFlags[7] != 0) && (fshCheckPcAiming(self) != 0)) {
                     self->m_nextState = 7;
                 }
                 if (self->m_condFlags[6] != 0) {
-                    if (func_001564C0(self) != 0) {
+                    if (fshCheckPcState1(self) != 0) {
                         self->m_nextState = 6;
                     }
                 }
@@ -245,13 +245,13 @@ extern "C" void think__7FshMain(FshMain *self)
                 }
             }
         }
-        if ((self->m_condFlags[3] != 0) && (func_0015640C(self) != 0)) {
+        if ((self->m_condFlags[3] != 0) && (fshCheckTouch(self) != 0)) {
             self->m_nextState = 3;
         }
         if ((self->m_condFlags[2] != 0) && (self->m_flags30 & 1)) {
             self->m_nextState = 2;
         }
-        if ((self->m_condFlags[1] != 0) && (func_00156298(self) != 0)) {
+        if ((self->m_condFlags[1] != 0) && (fshCheckStare(self) != 0)) {
             self->m_nextState = 1;
         }
     }
@@ -367,12 +367,12 @@ int FshMain::enterState()
     return 0;
 }
 
-extern "C" int func_00156284(FshMain *self)
+extern "C" int fshIsInPcArea(FshMain *self)
 {
     return emyIsInPcArea(self);
 }
 
-extern "C" int func_00156298(FshMain *self)
+extern "C" int fshCheckStare(FshMain *self)
 {
     return emyCheckStare(self);
 }
@@ -386,7 +386,7 @@ static inline int FshHasBit0(ACHRstat *s)
 // Blocker: game has a plain `bnez` with `addiu $v1,$0,1` in the delay slot;
 // ours picks `bnel` with the switch's `lui $a0` there, and keeps the full
 // D_007812C0 base in $s3 where the game keeps only %hi and re-adds %lo.
-extern "C" int func_001562AC(FshMain *self)
+extern "C" int fshCheckNear(FshMain *self)
 {
     float dist;
     int mode;
@@ -394,7 +394,7 @@ extern "C" int func_001562AC(FshMain *self)
     int r1;
     int r2;
 
-    if (func_00156284(self) == 0) {
+    if (fshIsInPcArea(self) == 0) {
         return 0;
     }
     register int one PS2_REG("$3") = 1;
@@ -427,7 +427,7 @@ call_trg:
     return (r1 != 0) | (r2 != 0);
 }
 
-extern "C" int func_0015640C(FshMain *self)
+extern "C" int fshCheckTouch(FshMain *self)
 {
     struct {
         char pad0[16];
@@ -445,42 +445,42 @@ extern "C" int func_0015640C(FshMain *self)
     return isNearXZ((const float *)&stack, &stack.sp10, radius + func_001D4A3C(&D_007812C0, target, 0) + 10.0f);
 }
 
-extern "C" int func_001564C0(FshMain *self)
+extern "C" int fshCheckPcState1(FshMain *self)
 {
     return emyIsPcState1(self);
 }
 
-extern "C" int func_001564D4(FshMain *self)
+extern "C" int fshCheckPcAiming(FshMain *self)
 {
     return emyIsPcAimingAhead(self);
 }
 
-extern "C" int func_001564E8(FshMain *self)
+extern "C" int fshCheckPcState2(FshMain *self)
 {
     return emyIsPcState2(self);
 }
 
-extern "C" int func_001564FC(FshMain *self)
+extern "C" int fshCheckPcState7(FshMain *self)
 {
     return emyIsPcState7(self);
 }
 
-extern "C" int func_00156510(FshMain *self)
+extern "C" int fshCheckNearPc(FshMain *self)
 {
     return emyIsNearPc(self);
 }
 
-extern "C" int func_00156524(FshMain *self)
+extern "C" int fshCheckHpQuarter(FshMain *self)
 {
     return self->isHpBelowQuarter();
 }
 
-extern "C" int func_00156538(FshMain *self)
+extern "C" int fshCheckHpHalf(FshMain *self)
 {
     return self->isHpBelowHalf();
 }
 
-extern "C" int func_0015654C(FshMain *self)
+extern "C" int fshCheckNoLegs(FshMain *self)
 {
     int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (f & 8) {
@@ -491,7 +491,7 @@ extern "C" int func_0015654C(FshMain *self)
     return 0;
 }
 
-extern "C" int func_00156578(FshMain *self)
+extern "C" int fshCheckNoArms(FshMain *self)
 {
     int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (f & 2) {
@@ -502,12 +502,12 @@ extern "C" int func_00156578(FshMain *self)
     return 0;
 }
 
-extern "C" int func_001565A4(FshMain *self)
+extern "C" int fshCheckNoHead(FshMain *self)
 {
     return ((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 1;
 }
 
-extern "C" int func_001565B4(FshMain *self)
+extern "C" int fshCheckArmLost(FshMain *self)
 {
     int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (!(f & 2)) {
@@ -518,7 +518,7 @@ extern "C" int func_001565B4(FshMain *self)
     return 1;
 }
 
-extern "C" int func_001565E0(FshMain *self)
+extern "C" int fshCheckLegLost(FshMain *self)
 {
     int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
     if (!(f & 8)) {
@@ -529,12 +529,12 @@ extern "C" int func_001565E0(FshMain *self)
     return 1;
 }
 
-extern "C" int func_0015660C(FshMain *self)
+extern "C" int fshCheckPcState4(FshMain *self)
 {
     return emyIsPcState4(self);
 }
 
-extern "C" void func_00156620(FshMain *self)
+extern "C" void fshMainInit(FshMain *self)
 {
     EmyOut *out;
     tagColParam::Quad param;
@@ -730,7 +730,7 @@ int FshOutAtk::exec()
     case 0:
         self->m_unk3C++;
         if ((unsigned int)self->m_unk3C < (unsigned int)self->m_unk38) {
-            func_001570FC(self);
+            fshAtkHitBoth(self);
         } else {
             self->m_unk3C = 0;
             if (utlRandRange(0, 0x63) < 0x1E) {
@@ -768,7 +768,7 @@ int FshOutAtk::exec()
         break;
     case 1:
         if (!FshAnimDone(self)) {
-            func_001570FC(self);
+            fshAtkHitBoth(self);
         } else {
             self->m_unk3C = 0;
             self->m_unk40 = utlRandRange(0, 3);
@@ -863,7 +863,7 @@ void FshOutAtk::exit()
     emyOutReset(this);
 }
 
-extern "C" void func_001570FC(FshOutAtk *self)
+extern "C" void fshAtkHitBoth(FshOutAtk *self)
 {
     void *target;
     void *target2;
@@ -874,7 +874,7 @@ extern "C" void func_001570FC(FshOutAtk *self)
             target = (void *)D_007A3350->m_oid;
         }
         target2 = target;
-        if (func_00157230(self, 0, target2) != 0) {
+        if (fshAtkReaches(self, 0, target2) != 0) {
             self->m_unk54 = self->m_unk54 + 1;
             self->m_voiceHandle = emyOutPlaySound(self, 0);
             damageHit(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
@@ -885,7 +885,7 @@ extern "C" void func_001570FC(FshOutAtk *self)
         if (D_007A3354 != 0) {
             target2 = (void *)D_007A3354->m_oid;
         }
-        if (func_00157230(self, 1, target2) != 0) {
+        if (fshAtkReaches(self, 1, target2) != 0) {
             self->m_unk58 = self->m_unk58 + 1;
             self->m_voiceHandle = emyOutPlaySound(self, 0);
             damageHit(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
@@ -903,7 +903,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/FshMain", D_002F0BA0);
 #include "unk/00106658.h"
 extern "C" void func_001442CC(void *);
 
-extern "C" int func_00157230(FshOutAtk *self, int theUseMat, void *theTarget)
+extern "C" int fshAtkReaches(FshOutAtk *self, int theUseMat, void *theTarget)
 {
     float rot[4];
     float pos[4];
@@ -970,7 +970,7 @@ void FshOutWalk::enter()
     self->m_step = 0;
 }
 
-extern "C" void func_001577F8(FshOutWalk *, int);
+extern "C" void fshWalkSetStep(FshOutWalk *, int);
 
 extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
 {
@@ -1001,24 +1001,24 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         }
         if (ok) {
             emyOutMoveToPos(self, target, 0.0f);
-            func_001577F8(self, 1);
+            fshWalkSetStep(self, 1);
         } else {
             emyPlayStandMotion(self);
-            func_001577F8(self, 2);
+            fshWalkSetStep(self, 2);
         }
         break;
     }
     case 1:
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
-            func_001577F8(self, 0);
+            fshWalkSetStep(self, 0);
             emyPlayStandMotion(self);
         }
         break;
     case 2:
         if (count >= 0x14) {
             if (utlRandRange(0, 99) < 50) {
-                func_001577F8(self, 0);
+                fshWalkSetStep(self, 0);
             } else {
                 self->m_unk38 = 10;
             }
@@ -1026,7 +1026,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         break;
     case 3:
         if (FshAnimDone(self) != 0) {
-            func_001577F8(self, 0);
+            fshWalkSetStep(self, 0);
             emyPlayStandMotion(self);
         }
         break;
@@ -1039,7 +1039,7 @@ void FshOutWalk::exit()
     emyOutReset(this);
 }
 
-extern "C" void func_001577F8(FshOutWalk *self, int state)
+extern "C" void fshWalkSetStep(FshOutWalk *self, int state)
 {
     if (self->m_step != state) {
         self->m_step = state;

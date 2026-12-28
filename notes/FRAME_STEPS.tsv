@@ -281,7 +281,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/unk/NorOutAttack.cpp	NorOutCounter__vfunc_03	m_unk38	timer	Counter blow: hits in steps 17 to 38; m_unk38 goes up twice in some steps	steps	double limit: 17, 38 and 0x26, and look at the test for exactly 0x26	likely	NorInRange(self->m_unk38, 17, 38)
 2	src/unk/BdlMain.cpp	BdlOutWalk::exec	m_unk38	timer	Stands 30 steps between two walks	steps	double limit: 0x1E -> 0x3C	sure	self->m_unk38 >= 0x1E
 2	src/unk/BdlMain.cpp	BdlOutStared::exec	m_unk38	timer	Stays 60 steps after it is no longer stared at	steps	double limit: 0x3C -> 0x78	sure	++self->m_unk38 >= 0x3C
-2	src/unk/BdlMain.cpp	func_0014BE48	0.016666666f	motion	Motion speed of this foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	v = v * 0.016666666f
+2	src/unk/BdlMain.cpp	bdlWalkPlayMotion	0.016666666f	motion	Motion speed of this foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	v = v * 0.016666666f
 2	src/unk/BdlOutAtk.cpp	BdlOutAtk::exec	m_unk38	timer	One peck hits in steps 12 to 16; three pecks in 12-16, 32-35 and 53-56	steps	double limit: all of them, and 0x10 and 0x38 where the step ends	sure	BdlInRange(self->m_unk38, 0x35, 0x38)
 2	src/unk/BdsMain.cpp	BdsOutWalk::exec	m_unk38	timer	Stands 30 steps between two walks	steps	double limit: 0x1E -> 0x3C	sure	self->m_unk38 >= 0x1E
 2	src/unk/BdsMain.cpp	BdsOutStared::exec	m_unk38	timer	Stays 60 steps after it is no longer stared at	steps	double limit: 0x3C -> 0x78	sure	++self->m_unk38 >= 0x3C
