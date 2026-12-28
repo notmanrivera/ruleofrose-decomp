@@ -186,10 +186,10 @@ if(ROR_GAME_SSE AND NOT ROR_ARM)
 endif()
 # With it, towards zero and with denormals as zero, as the PS2's own unit does
 # (tools/zero_calls.py; README.md says what it leaves out).
-option(ROR_GAME_ZERO "x86, with ROR_GAME_SSE: the game's floats round towards zero" OFF)
+option(ROR_GAME_ZERO "On x86 with ROR_GAME_SSE: the game's floats round towards zero" OFF)
 if(ROR_GAME_ZERO)
-    if(ROR_ARM OR NOT ROR_GAME_SSE)
-        message(FATAL_ERROR "ROR_GAME_ZERO is for x86 and needs ROR_GAME_SSE=ON")
+    if(NOT ROR_ARM AND NOT ROR_GAME_SSE)
+        message(FATAL_ERROR "On x86 ROR_GAME_ZERO needs ROR_GAME_SSE=ON")
     endif()
     list(APPEND ROR_MOVED_DEFINITIONS ROR_GAME_ZERO)
 endif()
@@ -347,13 +347,15 @@ add_custom_command(OUTPUT ${ROR_GEN_OUTPUTS}
 set(ROR_GAME_LINKED ${ROR_GEN}/game.o)
 if(ROR_GAME_ZERO)
     set(ROR_GAME_LINKED ${ROR_GEN}/game_zero.o)
-    set(ROR_ZERO_UNDERSCORE)
-    if(WIN32)
-        set(ROR_ZERO_UNDERSCORE --leading-underscore)
+    set(ROR_ZERO_FOR)
+    if(ROR_ARM)
+        set(ROR_ZERO_FOR --arm)
+    elseif(WIN32)
+        set(ROR_ZERO_FOR --leading-underscore)
     endif()
     add_custom_command(OUTPUT ${ROR_GEN}/game_zero.o ${ROR_GEN}/zero_calls.c
         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/zero_calls.py ${ROR_GEN}/game.o ${ROR_GEN}
-            --objdump ${ROR_OBJDUMP} ${ROR_ZERO_UNDERSCORE}
+            --objdump ${ROR_OBJDUMP} ${ROR_ZERO_FOR}
         COMMAND ${ROR_OBJCOPY} --redefine-syms=${ROR_GEN}/zero_calls.syms ${ROR_GEN}/game.o ${ROR_GEN}/game_zero.o
         DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/zero_calls.py ${ROR_GEN}/game.o ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest.ld VERBATIM)
     list(APPEND ROR_GEN_SOURCES ${ROR_GEN}/zero_calls.c)

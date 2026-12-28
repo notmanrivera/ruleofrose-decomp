@@ -240,19 +240,24 @@ int sceGsExecStoreImage(sceGsStoreImage *sp, void *data)
 }  // extern "C"
 
 #ifdef ROR_GAME_ZERO
-extern "C" struct ror_away_call { void *back; unsigned csr, x87; } *ror_away_top;
+extern "C" struct ror_away_call { void *back; unsigned mode, other; } *ror_away_top;
 #endif
 // The PS2 calls the handler from an interrupt; here it runs in the waits.
 void ror::vsync(const char *who)
 {
 #ifdef ROR_GAME_ZERO
     // tools/zero_calls.py at work: the game called with its mode, and here is the host's.
-    unsigned csr;
-    __asm__ __volatile__("stmxcsr %0" : "=m"(csr));
+#ifdef __arm__
+    const unsigned zero = 0x01C00000, here = __builtin_arm_get_fpscr();
+#else
+    const unsigned zero = 0xE040;
+    unsigned here;
+    __asm__ __volatile__("stmxcsr %0" : "=m"(here));
+#endif
     static bool told;
-    if (!told && ((csr & 0xE040) || (ror_away_top[-1].csr & 0xE040) != 0xE040)) {
+    if (!told && ((here & zero) || (ror_away_top[-1].mode & zero) != zero)) {
         told = true;
-        log("ROR_GAME_ZERO: the wrong rounding at vsync %ld: %04X here, %04X in the game", (long)g_vsyncs, csr, ror_away_top[-1].csr);
+        log("ROR_GAME_ZERO: the wrong rounding at vsync %ld: %04X here, %04X in the game", (long)g_vsyncs, here, ror_away_top[-1].mode);
     }
 #endif
     video_frame(who);

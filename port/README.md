@@ -89,11 +89,11 @@ after a change to the flags: the game copies 16 bytes to places that are not a m
 `-DROR_GAME_OPT=-O2` one function keeps such a value on the stack. (Still to the nearest
 float, on every system: the PS2's own unit rounds towards zero.)
 
-`-DROR_GAME_ZERO=ON` (with `ROR_GAME_SSE`, off by default) rounds the game's floats towards zero, and takes
+`-DROR_GAME_ZERO=ON` (on x86 with `ROR_GAME_SSE`; ARM needs nothing else; off by default) rounds the game's floats towards zero, and takes
 denormals for zero, as the PS2 does. Everything else keeps its rounding: `tools/zero_calls.py` puts a few
 instructions between the game and each function outside it (C library, SDL, runtime), and `GameFloat`
 (`host/runtime.h`) goes around the runtime's calls into the game. The log says so if a vsync finds the wrong
-mode on either side. What still differs from a PS2:
+mode on either side. The runtime's own arithmetic does not change: `tests/arith.sh` gives the same sums. What still differs from a PS2:
 
 - 72 of the game's functions add, subtract, multiply or divide in `double`, most to keep an angle within a turn. The PS2 does
   that in software, to the nearest; here it goes towards zero, for it is the same unit.

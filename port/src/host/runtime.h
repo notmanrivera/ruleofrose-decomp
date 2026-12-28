@@ -348,7 +348,11 @@ void background_work();              // the game's background functions, once pe
 // Around a call from the runtime into the game's code: with -DROR_GAME_ZERO=ON its floats round
 // towards zero, and denormals are zero. The other way is tools/zero_calls.py's.
 struct GameFloat {
-#ifdef ROR_GAME_ZERO
+#if defined(ROR_GAME_ZERO) && defined(__arm__)
+    GameFloat() : m_mode(__builtin_arm_get_fpscr()) { __builtin_arm_set_fpscr(0x01C00000); }
+    ~GameFloat() { __builtin_arm_set_fpscr(m_mode); }
+    unsigned m_mode;
+#elif defined(ROR_GAME_ZERO)
     GameFloat()
     {
         const unsigned csr = 0xFFC0;
