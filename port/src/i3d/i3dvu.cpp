@@ -853,3 +853,21 @@ void func_002373D8(I3dVector out, const I3dVector a, const I3dVector b)
 {
     add373D8.run(out, a, b);
 }
+
+static unsigned int negateVector(void *out, const void *first, const void *)
+{
+    const I3dVector &in = *(const I3dVector *)first;
+    I3dVector result;
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = vuAdd(0.0f, -in[lane]);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel negate37468(0x00237468, I3dKernel::Memory, sizeof(I3dVector),
+                                    sizeof(I3dVector), 0, negateVector);
+
+void func_00237468(I3dVector out, const I3dVector in)
+{
+    negate37468.run(out, in, 0);
+}
