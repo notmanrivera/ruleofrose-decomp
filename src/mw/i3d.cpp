@@ -3649,8 +3649,6 @@ void *func_0021DB40(void *thePacket, const I3dMatrix *theMatrix, int theCount,
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DB60);
 
-// NON_MATCHING: 12 edits: registers match; the test of which end is outside is laid out differently
-#ifdef NON_MATCHING
 extern unsigned int func_0021DB60(const I3dVector, const I3dVector);
 extern void func_00236A98(I3dVector, const I3dVector, const I3dVector, float);
 // Clips a line to the six planes of the view, moving the end that is outside
@@ -3658,14 +3656,19 @@ extern void func_00236A98(I3dVector, const I3dVector, const I3dVector, float);
 int func_0021DB90(I3dVector *theFirst, I3dVector *theSecond, int theInterpolateFirst,
                   int theInterpolateSecond)
 {
+    register I3dVector *first PS2_REG("$19") = theFirst;
+    register I3dVector *second PS2_REG("$18") = theSecond;
+    register int interpolateFirst PS2_REG("$23") = theInterpolateFirst;
+    register int interpolateSecond PS2_REG("$22") = theInterpolateSecond;
     int plane;
 
     for (plane = 5; plane >= 0; --plane) {
         float scale = 1.0f;
         int axis;
-        I3dVector *out;
-        unsigned int mask;
-        unsigned int flags;
+        register I3dVector *out PS2_REG("$17"); // the end to move
+        unsigned int secondBit;
+        register unsigned int firstBit PS2_REG("$15");
+        register unsigned int flags PS2_REG("$2");
         unsigned int firstOutside;
         unsigned int secondOutside;
 
@@ -3673,39 +3676,37 @@ int func_0021DB90(I3dVector *theFirst, I3dVector *theSecond, int theInterpolateF
             scale = -1.0f;
         }
         axis = plane / 2;
-        out = theSecond;
-        mask = 1U << plane;
-        flags = func_0021DB60(theFirst[0], theSecond[0]);
-        secondOutside = flags & mask;
-        firstOutside = flags & (0x40U << plane);
-        if (firstOutside && secondOutside) {
-            return 0;
-        }
+        out = second;
+        secondBit = 1U << plane;
+        flags = func_0021DB60(first[0], second[0]);
+        secondOutside = flags & secondBit;
+        firstBit = 0x40U << plane;
+        firstOutside = flags & firstBit;
         if (!secondOutside) {
             out = 0;
         }
         if (firstOutside) {
-            out = theFirst;
+            if (secondOutside) {
+                return 0;
+            }
+            out = first;
         }
         if (out != 0) {
-            float first = theFirst[0][axis] + theFirst[0][3] * scale;
-            float second = theSecond[0][axis] + theSecond[0][3] * scale;
-            float weight = __builtin_fabsf(first / (second - first));
+            float firstSide = first[0][axis] + first[0][3] * scale;
+            float secondSide = second[0][axis] + second[0][3] * scale;
+            float weight = __builtin_fabsf(firstSide / (secondSide - firstSide));
 
-            func_00236A98(out[0], theSecond[0], theFirst[0], weight);
-            if (theInterpolateFirst) {
-                func_00236A98(out[1], theSecond[1], theFirst[1], weight);
+            func_00236A98(out[0], second[0], first[0], weight);
+            if (interpolateFirst) {
+                func_00236A98(out[1], second[1], first[1], weight);
             }
-            if (theInterpolateSecond) {
-                func_00236A98(out[2], theSecond[2], theFirst[2], weight);
+            if (interpolateSecond) {
+                func_00236A98(out[2], second[2], first[2], weight);
             }
         }
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DB90);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DD10);
 
