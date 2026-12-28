@@ -79,7 +79,7 @@ extern "C" void emyOutReset(EmyOut *theOut)
     arg0->m_owner->m_unk10 = 0;
     temp_v0 = arg0->m_sndHandle;
     if (temp_v0 >= 0) {
-        func_00180EA8(&D_007B2580, temp_v0);
+        sndSeStop(&D_007B2580, temp_v0);
         arg0->m_sndHandle = -1;
     }
 }

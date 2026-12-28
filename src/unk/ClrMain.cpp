@@ -844,7 +844,7 @@ int ClrOutMove::exec()
         }
         break;
     case 5:
-        func_00180EA8(&D_007B2580, self->m_seHandle);
+        sndSeStop(&D_007B2580, self->m_seHandle);
         ret = 0xD;
         break;
     case 6:

@@ -2203,7 +2203,7 @@ extern "C" void func_00148BD0(HfmOutRide *self)
     frame = self->m_unk48 + 1;
     self->m_unk48 = frame;
     if (frame == 0x12) {
-        func_00180EA8(&D_007B2580, self->m_voiceHandle);
+        sndSeStop(&D_007B2580, self->m_voiceHandle);
         emyOutPlaySound(self, 0x10);
         if (self->m_unk60 == 0) {
             damageHit(0xBU, self->m_id, 0, 0, 0x29, (unsigned int)self->m_targetOid, 0);

@@ -1170,7 +1170,7 @@ extern "C" int EffLight3__vfunc_05(EffLight3 *self)
         self->m_unk370 = light3GetFlashSteps(self, effRand() & 3);
         self->m_unk374 = 0;
         int id = gamSndPlaySeAt(D_007812C0.getGamSnd(), 0xB030352, 0, 0, 0);
-        func_00180EEC(&D_007B2580, id, 0);
+        sndSeSetLoop(&D_007B2580, id, 0);
     }
     if (self->m_unk388 < 0x10 && !(self->m_unk388 & 3)) {
         int bit = 1 << self->m_unk374;

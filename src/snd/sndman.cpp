@@ -39,8 +39,8 @@ void func_0023EB10(int, void *, int, int);
 void func_00237D80(void);
 void func_00237DB0(void);
 
-int func_001809D8(SndMan *, int, void *, int);
-int func_00180A90(SndMan *, int);
+int sndOpenBank(SndMan *, int, void *, int);
+int sndOpenBankSync(SndMan *, int);
 int gamSndIsReady(GamSndMan *, int);
 void tskSndCtor(TskSnd *, unsigned int, GamSndMessage *);
 
@@ -277,7 +277,7 @@ extern "C" void sndStepSlots(SndMan *arg0)
                 }
                 break;
             case 8:
-                if (func_00180F44(arg0, p) < 0) {
+                if (sndSeStep(arg0, p) < 0) {
                     sndFreeNo(arg0, p->m_unk04);
                     sndFreeSlot(arg0, p);
                 }
@@ -293,7 +293,7 @@ extern "C" int sndOpenBankOf(SndMan *arg0, int arg1, int arg2)
     if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
         return -1;
     }
-    return func_001809D8(arg0, v->m_unk20, v, arg2);
+    return sndOpenBank(arg0, v->m_unk20, v, arg2);
 }
 
 extern "C" int sndGetBankStateOf(SndMan *arg0, int arg1)
@@ -302,7 +302,7 @@ extern "C" int sndGetBankStateOf(SndMan *arg0, int arg1)
     if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
         return -1;
     }
-    return func_00180A90(arg0, v->m_unk20);
+    return sndOpenBankSync(arg0, v->m_unk20);
 }
 
 extern "C" void sndOpenBankNamed(SndMan *arg0, unsigned char *arg1, int arg2)
@@ -314,12 +314,12 @@ extern "C" void sndOpenBankNamed(SndMan *arg0, unsigned char *arg1, int arg2)
     buf[2] = 0;
     int n = atoi(buf);
     arg0->m_unk1AF4 = n;
-    func_001809D8(arg0, n, arg1, arg2);
+    sndOpenBank(arg0, n, arg1, arg2);
 }
 
 extern "C" int sndGetLastBankState(SndMan *arg0)
 {
-    return func_00180A90(arg0, arg0->m_unk1AF4);
+    return sndOpenBankSync(arg0, arg0->m_unk1AF4);
 }
 
 extern "C" int sndPlaySe(SndMan *arg0, int arg1)
@@ -334,7 +334,7 @@ extern "C" int sndPlaySe(SndMan *arg0, int arg1)
     if (gamSndFindSe(snd, id, &p, 1) == 0) {
         return -1;
     }
-    return func_00180BE4(arg0, p->m_unk20, p->m_unk22, p->m_unk24);
+    return sndSePlay(arg0, p->m_unk20, p->m_unk22, p->m_unk24);
 }
 
 extern "C" int sndFindFreeNo(SndMan *arg0, int arg1)

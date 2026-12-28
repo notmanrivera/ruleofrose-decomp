@@ -1627,7 +1627,7 @@ removeNode__8EmyBraini = 0x00169630; // type:func
 // call the ctor with their id, ObjStat and themselves, then store the subclass vtable).
 // __6EmyOutiPvP7EmyMain: stores id, ObjStat, owner, _vt$6EmyOut, voice -1, wait rand(8,24)
 __6EmyOutiPvP7EmyMain = 0x00166A1C; // type:func
-// stopVoice__6EmyOut: stops SndMan voice +0x2C (func_00180EA8), -1, re-rolls +0x30 = rand(8,24) like the ctor
+// stopVoice__6EmyOut: stops SndMan voice +0x2C (sndSeStop), -1, re-rolls +0x30 = rand(8,24) like the ctor
 stopVoice__6EmyOut = 0x0016947C; // type:func
 // setVoiceWait__6EmyOuti: sets +0x30, the wait the ctor and stopVoice roll
 setVoiceWait__6EmyOuti = 0x001694C4; // type:func
@@ -4301,3 +4301,17 @@ utlListEnemiesNear = 0x0010376C; // type:func
 utlListEnemies = 0x00103A90; // type:func
 utlListItems = 0x00103CCC; // type:func
 utlBeginMenu = 0x00103DE4; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): SndMan: banks and their sounds.
+sndOpenBank = 0x001809D8; // type:func
+sndOpenBankSync = 0x00180A90; // type:func
+sndCloseBank = 0x00180B30; // type:func
+sndSeSlotInit = 0x00180B9C; // type:func
+sndSePlay = 0x00180BE4; // type:func
+sndSeGetState = 0x00180CA8; // type:func
+sndSeSet = 0x00180CE0; // type:func
+sndSeSetReverb = 0x00180D94; // type:func
+sndSePause = 0x00180E00; // type:func
+sndSeResume = 0x00180E54; // type:func
+sndSeStop = 0x00180EA8; // type:func
+sndSeSetLoop = 0x00180EEC; // type:func
+sndSeStep = 0x00180F44; // type:func

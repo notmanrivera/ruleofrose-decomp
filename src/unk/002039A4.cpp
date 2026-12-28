@@ -11,7 +11,7 @@ void TskEnemyTurn::suspend()
     DogActor *actor;
 
     m_paused = 1;
-    func_00180EA8(&D_007B2580, m_sndHandle);
+    sndSeStop(&D_007B2580, m_sndHandle);
     if (m_active == 0) {
         return;
     }
@@ -37,7 +37,7 @@ void TskEnemyTurn::resume()
 extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
 {
     if (self->m_sndHandle >= 0) {
-        int h = func_00180CA8(&D_007B2580, self->m_sndHandle);
+        int h = sndSeGetState(&D_007B2580, self->m_sndHandle);
         if (h != -1) {
             return;
         }

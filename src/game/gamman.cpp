@@ -2292,9 +2292,9 @@ extern "C" void gamLoadEventSeAll(GamMan *arg0, int arg1)
 {
     char *snd = (char *)&D_007B2580;
     sndStopKinds((SndMan *)snd, 8);
-    func_00180B30(reinterpret_cast<SndMan *>(snd), 0xB);
-    func_00180B30(reinterpret_cast<SndMan *>(snd), 0x20);
-    func_00180B30(reinterpret_cast<SndMan *>(snd), 0x40);
+    sndCloseBank(reinterpret_cast<SndMan *>(snd), 0xB);
+    sndCloseBank(reinterpret_cast<SndMan *>(snd), 0x20);
+    sndCloseBank(reinterpret_cast<SndMan *>(snd), 0x40);
 
     char *base = (char *)&D_007812C0;
     int off = 0x18E00;
@@ -2307,8 +2307,8 @@ extern "C" void gamLoadEventSe(GamMan *arg0, int arg1)
 {
     char *snd = (char *)&D_007B2580;
     sndStopKinds((SndMan *)snd, 8);
-    func_00180B30(reinterpret_cast<SndMan *>(snd), 0x20);
-    func_00180B30(reinterpret_cast<SndMan *>(snd), 0x40);
+    sndCloseBank(reinterpret_cast<SndMan *>(snd), 0x20);
+    sndCloseBank(reinterpret_cast<SndMan *>(snd), 0x40);
 
     char *base = (char *)&D_007812C0;
     int off = 0x18E00;
@@ -2320,14 +2320,14 @@ extern "C" void gamLoadEventSe(GamMan *arg0, int arg1)
 extern "C" void gamReloadSeAll(GamMan *arg0)
 {
     sndStopKinds((SndMan *)&D_007B2580, 8);
-    func_00180B30(reinterpret_cast<SndMan *>(&D_007B2580), 0x1F);
+    sndCloseBank(reinterpret_cast<SndMan *>(&D_007B2580), 0x1F);
     gamLoadChapterSe(arg0, arg0->m_chapter, 1);
 }
 
 extern "C" void gamReloadSe(GamMan *arg0)
 {
     sndStopKinds((SndMan *)&D_007B2580, 8);
-    func_00180B30(reinterpret_cast<SndMan *>(&D_007B2580), 0xC);
+    sndCloseBank(reinterpret_cast<SndMan *>(&D_007B2580), 0xC);
     gamLoadChapterSe(arg0, arg0->m_chapter, 0);
 }
 

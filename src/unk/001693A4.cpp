@@ -49,7 +49,7 @@ extern "C" int gamGetPathLength(GamMan *, int, int, int, int, int, int);   // ga
 extern "C" void valueTableDtor(GamTrg0 *, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int utlRandRange(int theMin, int theMax);
-extern "C" int func_00180CA8(SndMan *, int);
+extern "C" int sndSeGetState(SndMan *, int);
 extern "C" int valueTableGet(GamTrg0 *, int);
 
 extern int D_002F1DF0[];
@@ -79,7 +79,7 @@ extern "C" int emyTickVoice(EmyOut *arg0, int arg1, int arg2, int arg3)
         }
         goto done;
     }
-    state = func_00180CA8(&D_007B2580, handle);
+    state = sndSeGetState(&D_007B2580, handle);
     if (state == -1) {
         arg0->m_voiceHandle = state;
     }
@@ -90,7 +90,7 @@ done:
 
 void EmyOut::stopVoice()
 {
-    func_00180EA8(&D_007B2580, m_voiceHandle);
+    sndSeStop(&D_007B2580, m_voiceHandle);
     m_voiceHandle = -1;
     m_voiceWait = utlRandRange(8, 0x18);
 }

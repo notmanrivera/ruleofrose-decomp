@@ -269,7 +269,7 @@ void BdlOutWin::enter()
     emyPlayMotion(self, 0x15, 0x100);
     int snd = emyOutPlaySound(self, 0xD);
     self->m_voiceHandle = snd;
-    func_00180EEC(&D_007B2580, snd, 1);
+    sndSeSetLoop(&D_007B2580, snd, 1);
     self->m_step = 1;
 }
 

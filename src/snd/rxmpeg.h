@@ -58,18 +58,18 @@ struct SndMpegCue {
 
 struct SndMan;
 struct SndSlot;
-extern "C" int func_00180BE4(SndMan *, int, int, int);
-extern "C" int func_00180F44(SndMan *, SndSlot *);
+extern "C" int sndSePlay(SndMan *, int, int, int);
+extern "C" int sndSeStep(SndMan *, SndSlot *);
 
 // Closes sound bank theNo (snd/rxmpeg.cpp); -1 if it isn't open.
-extern "C" int func_00180B30(SndMan *theMan, int theNo);
+extern "C" int sndCloseBank(SndMan *theMan, int theNo);
 
 // The same for an MPEG slot (snd/rxmpeg.cpp).
-extern "C" int func_00180CE0(SndMan *theMan, int theHandle, int theLeft, int theRight, float thePitch, int theReverb);
+extern "C" int sndSeSet(SndMan *theMan, int theHandle, int theLeft, int theRight, float thePitch, int theReverb);
 
 // Puts the MPEG slot theHandle in state 7; -1 when it is not an MPEG slot
 // (snd/rxmpeg.cpp).
-extern "C" int func_00180EA8(SndMan *theMan, int theHandle);
+extern "C" int sndSeStop(SndMan *theMan, int theHandle);
 
 // The movie player the menus and the scene use.
 extern RxMpegPlayer D_007B40C0;

@@ -276,7 +276,7 @@ extern "C" void func_00160D94(DwfOutWin *self)
             emyOutPlayByKind(receiver, 0x15, animFlags);
             int snd = emyOutPlaySound(self, 0xD);
             self->m_voiceHandle = snd;
-            func_00180EEC(&D_007B2580, snd, 1);
+            sndSeSetLoop(&D_007B2580, snd, 1);
         }
         self->m_step = 1;
     }

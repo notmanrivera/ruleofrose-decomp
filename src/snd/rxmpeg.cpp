@@ -178,13 +178,13 @@ static int D_006E92C8[2];                      // no code refers to it; the next
 
 static inline int rxBad(const int &n) { return n >= 0x41; }
 
-extern "C" int func_001809D8(SndMan *arg0, int n, void *arg2, int arg3)
+extern "C" int sndOpenBank(SndMan *arg0, int n, void *arg2, int arg3)
 {
     if (rxBad(n)) {
         return -1;
     }
     if (arg0->m_vabHandles[n] >= 0) {
-        func_00180B30(arg0, n);
+        sndCloseBank(arg0, n);
     }
     int h = rxSndXVabOpen(-1, arg2, 0, 0);
     arg0->m_vabHandles[n] = h;
@@ -197,7 +197,7 @@ extern "C" int func_001809D8(SndMan *arg0, int n, void *arg2, int arg3)
     return h;
 }
 
-extern "C" int func_00180A90(SndMan *arg0, int n)
+extern "C" int sndOpenBankSync(SndMan *arg0, int n)
 {
     if (rxBad(n)) {
         return -1;
@@ -216,7 +216,7 @@ extern "C" int func_00180A90(SndMan *arg0, int n)
     return 1;
 }
 
-extern "C" int func_00180B30(SndMan *arg0, int n)
+extern "C" int sndCloseBank(SndMan *arg0, int n)
 {
     if (rxBad(n)) {
         return -1;
@@ -229,7 +229,7 @@ extern "C" int func_00180B30(SndMan *arg0, int n)
     return 0;
 }
 
-extern "C" void func_00180B9C(SndMan *arg0, SndSlot *arg1)
+extern "C" void sndSeSlotInit(SndMan *arg0, SndSlot *arg1)
 {
     arg1->m_unk00 = 8;
     arg1->m_mpeg.m_unk18 = 0x41;
@@ -244,7 +244,7 @@ extern "C" void func_00180B9C(SndMan *arg0, SndSlot *arg1)
     arg1->m_mpeg.m_pitch = 1.0f;
 }
 
-extern "C" int func_00180BE4(SndMan *arg0, int arg1, int arg2, int arg3)
+extern "C" int sndSePlay(SndMan *arg0, int arg1, int arg2, int arg3)
 {
     if (arg0->m_vabHandles[arg1] < 0) {
         return -1;
@@ -260,7 +260,7 @@ extern "C" int func_00180BE4(SndMan *arg0, int arg1, int arg2, int arg3)
         return -1;
     }
 
-    func_00180B9C(arg0, s0);
+    sndSeSlotInit(arg0, s0);
     s0->m_mpeg.m_unk18 = arg1;
     s0->m_mpeg.m_unk1C = arg2;
     s0->m_mpeg.m_unk20 = arg3;
@@ -269,7 +269,7 @@ extern "C" int func_00180BE4(SndMan *arg0, int arg1, int arg2, int arg3)
     return s1;
 }
 
-extern "C" int func_00180CA8(SndMan *arg0, int arg1)
+extern "C" int sndSeGetState(SndMan *arg0, int arg1)
 {
     SndSlot *p = sndFindSlot(arg0, arg1);
     if (p != 0 && p->m_unk00 == 8) {
@@ -278,7 +278,7 @@ extern "C" int func_00180CA8(SndMan *arg0, int arg1)
     return -1;
 }
 
-extern "C" int func_00180CE0(SndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4)
+extern "C" int sndSeSet(SndMan *arg0, int arg1, int arg2, int arg3, float fparg0, int arg4)
 {
     SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
@@ -308,7 +308,7 @@ extern "C" int func_00180CE0(SndMan *arg0, int arg1, int arg2, int arg3, float f
     return 0;
 }
 
-extern "C" int func_00180D94(SndMan *arg0, int arg1, int arg2)
+extern "C" int sndSeSetReverb(SndMan *arg0, int arg1, int arg2)
 {
     SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
@@ -329,7 +329,7 @@ extern "C" int func_00180D94(SndMan *arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_00180E00(SndMan *arg0, int arg1)
+extern "C" int sndSePause(SndMan *arg0, int arg1)
 {
     SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
@@ -344,7 +344,7 @@ extern "C" int func_00180E00(SndMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" int func_00180E54(SndMan *arg0, int arg1)
+extern "C" int sndSeResume(SndMan *arg0, int arg1)
 {
     SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
@@ -359,7 +359,7 @@ extern "C" int func_00180E54(SndMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" int func_00180EA8(SndMan *arg0, int arg1)
+extern "C" int sndSeStop(SndMan *arg0, int arg1)
 {
     SndSlot *p = sndFindSlot(arg0, arg1);
     if (p != 0) {
@@ -371,7 +371,7 @@ extern "C" int func_00180EA8(SndMan *arg0, int arg1)
     return -1;
 }
 
-extern "C" int func_00180EEC(SndMan *arg0, int arg1, int arg2)
+extern "C" int sndSeSetLoop(SndMan *arg0, int arg1, int arg2)
 {
     SndSlot *p = sndFindSlot(arg0, arg1);
     if (p == 0) {
@@ -388,7 +388,7 @@ extern "C" int func_00180EEC(SndMan *arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_00180F44(SndMan *arg0, SndSlot *arg1)
+extern "C" int sndSeStep(SndMan *arg0, SndSlot *arg1)
 {
     int ret = 0;
     if (arg1->m_unk14 < 0) {

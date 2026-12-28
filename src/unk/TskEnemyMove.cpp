@@ -12,7 +12,7 @@ void TskEnemyMove::term()
 {
     int h = m_sndHandle;
     if (h >= 0) {
-        func_00180EA8(&D_007B2580, h);
+        sndSeStop(&D_007B2580, h);
     }
 }
 
@@ -805,7 +805,7 @@ void TskEnemyMove::pause(bool paused)
 void TskEnemyMove::stop()
 {
     m_active = 0;
-    func_00180EA8(&D_007B2580, m_sndHandle);
+    sndSeStop(&D_007B2580, m_sndHandle);
     m_sndHandle = -1;
     emyManSetSlotVal(&D_007B2140, m_oid, 0);
 }
@@ -815,7 +815,7 @@ void TskEnemyMove::suspend()
     DogActor *temp_a0;
 
     m_paused = 1;
-    func_00180EA8(&D_007B2580, m_sndHandle);
+    sndSeStop(&D_007B2580, m_sndHandle);
     if (m_active == 0) {
         return;
     }
@@ -841,7 +841,7 @@ void TskEnemyMove::resume()
 extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
 {
     if (arg0->m_sndHandle >= 0) {
-        int r = func_00180CA8(&D_007B2580, arg0->m_sndHandle);
+        int r = sndSeGetState(&D_007B2580, arg0->m_sndHandle);
         if (r != -1) {
             return;
         }

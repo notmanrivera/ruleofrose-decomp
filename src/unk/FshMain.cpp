@@ -142,7 +142,7 @@ extern "C" int func_00157230(FshOutAtk *, int, void *);
 
 // (emyPlayStandMotion comes from unk/00166AD0.h: the enter()s pass self.)
 struct SndMan;
-extern "C" int func_00180CA8(SndMan *, int);
+extern "C" int sndSeGetState(SndMan *, int);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 
 extern const int D_002F0BF8[];
@@ -738,7 +738,7 @@ int FshOutAtk::exec()
                 self->m_voiceHandle = emyOutPlaySound(self, 0xB);
                 self->m_step = 1;
             } else {
-                if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
+                if (sndSeGetState((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                     self->m_voiceHandle = emyOutPlaySound(self, 0xC);
                 }
                 self->m_unk40 = utlRandRange(0, 3);
@@ -789,7 +789,7 @@ int FshOutAtk::exec()
             break;
         turn1:
             self->m_step = 3;
-            if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
+            if (sndSeGetState((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                 self->m_voiceHandle = emyOutPlaySound(self, 0xC);
             }
             self->m_unk48 = D_002F0C18[self->m_unk40];
@@ -837,7 +837,7 @@ int FshOutAtk::exec()
             break;
         turn2:
             self->m_step = 3;
-            if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
+            if (sndSeGetState((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                 self->m_voiceHandle = emyOutPlaySound(self, 0xC);
             }
             self->m_unk44 = nextStep;
@@ -848,7 +848,7 @@ int FshOutAtk::exec()
     case 3:
         if (FshAnimDone(self)) {
             emyPlayMotion(self, self->m_unk48, self->m_unk4C);
-            if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
+            if (sndSeGetState((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                 self->m_voiceHandle = emyOutPlaySound(self, self->m_unk50);
             }
             self->m_step = self->m_unk44;
@@ -1255,7 +1255,7 @@ int FshOutWin::exec()
         emyPlayMotion(self, 1, 0x100);
         id = emyOutPlaySound(self, 0xD);
         self->m_voiceHandle = id;
-        func_00180EEC(&D_007B2580, id, 1);
+        sndSeSetLoop(&D_007B2580, id, 1);
         self->m_step = 1;
     }
     return -1;

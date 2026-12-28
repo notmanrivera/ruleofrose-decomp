@@ -765,8 +765,19 @@ address	name	confidence	their_description
 0x00180168	sndResumeStream	high	Asks a paused stream to go on [task 37]
 0x001801c8	sndStopStream	high	Asks a stream to stop [task 37]
 0x00180230	sndStepStream	high	Opens, feeds, pauses and closes a stream by its state; -1 when it ends (R33: sndOpenStream) [task 37]
-0x001809d8	sndOpenXVab	high	Register uploaded XVAB bank handle in registry
-0x00180f44	sndPlaySe	medium	Request jobs for sound effects
+0x001809d8	sndOpenBank	high	Opens a sound bank from memory (rxSndXVabOpen) in one of the places (R33: sndOpenXVab) [task 37]
+0x00180a90	sndOpenBankSync	high	Is the opening over; then frees the memory it came from [task 37]
+0x00180b30	sndCloseBank	high	Closes a bank (rxSndXVabClose) [task 37]
+0x00180b9c	sndSeSlotInit	high	Slot of the kind 8, a sound of a bank: volume 0x80, pitch 1 [task 37]
+0x00180be4	sndSePlay	high	Puts a sound of a bank in a free slot and gives its number [task 37]
+0x00180ca8	sndSeGetState	high	State of a slot of the kind 8 [task 37]
+0x00180ce0	sndSeSet	high	Volumes, pitch and reverb; -0x400 leaves one as it is [task 37]
+0x00180d94	sndSeSetReverb	high	Reverb alone [task 37]
+0x00180e00	sndSePause	high	State 2 to 4: rxSndSePause on in the step [task 37]
+0x00180e54	sndSeResume	high	State 5 to 6: rxSndSePause off in the step [task 37]
+0x00180ea8	sndSeStop	high	State 7: rxSndSeStop in the step [task 37]
+0x00180eec	sndSeSetLoop	high	Whether it starts again when it ends [task 37]
+0x00180f44	sndSeStep	high	One step of a slot: starts, sets, pauses, stops; -1 when it is over (R33: sndPlaySe) [task 37]
 0x0018120c	movieUpdate	medium	Movie update wrapper (called from sound update)
 0x0018154c	movieOpen	medium	movie-open entry
 0x00181644	movieStart	medium	movie-start entry

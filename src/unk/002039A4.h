@@ -48,7 +48,7 @@ void _$_6GamMan(GamMan *, int);
 void sndDtor(SndMan *, int);
 void func_00181128(void *, int);
 void func_001E70DC(GamTaskMan *, int);
-int func_00180CA8(SndMan *, int);
+int sndSeGetState(SndMan *, int);
 int utlRandRange(int, int);
 void gamDropAndInit(GamMan *);
 void gamInit(GamMan *);

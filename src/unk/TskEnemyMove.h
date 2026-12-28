@@ -96,7 +96,7 @@ int emyManCountSlotVal(EmyManager *);
 int sctLayerSearchPath(SctLayer *, SctPathReq *);
 
 // SndMan.
-int func_00180CA8(SndMan *, int);
+int sndSeGetState(SndMan *, int);
 
 // GamMan / ObjStat / ACHRstat / GamUnqMan.
 int func_001D1C80(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h

@@ -35,8 +35,8 @@ void mapConvertPos(GamMapObj *, unsigned int, float *, int);
 int sndGetStreamState(SndMan *, int);
 int sndPauseStream(SndMan *, int);
 int sndResumeStream(SndMan *, int);
-int func_001809D8(SndMan *, int, void *, int);
-int func_00180CA8(SndMan *, int);
+int sndOpenBank(SndMan *, int, void *, int);
+int sndSeGetState(SndMan *, int);
 void tskSndCtor(TskSnd *, unsigned int, GamSndMessage *);
 void func_0023A080(int);
 void rxSndReverbSetDepth(int, int);
@@ -1007,7 +1007,7 @@ extern "C" void gamSndOpenBankByName(GamSndMan *arg0, char *arg1, void *arg2, in
 extern "C" void gamSndOpenBank(GamSndMan *arg0, int arg1, int arg2, void *arg3, int arg4)
 {
     gamSndCommand(arg0, 0x11, 0, 0, 0, -1);
-    func_001809D8(&D_007B2580, arg1, arg3, arg4);
+    sndOpenBank(&D_007B2580, arg1, arg3, arg4);
     arg0->m_bankIds[arg1] = arg2;
 }
 
@@ -1051,7 +1051,7 @@ extern "C" void gamSndLoadBank(GamSndMan *arg0, char *arg1, int arg2) {
 
 extern "C" void gamSndCloseBank(GamSndMan *arg0, int arg1)
 {
-    func_00180B30(&D_007B2580, arg1);
+    sndCloseBank(&D_007B2580, arg1);
     arg0->m_bankIds[arg1] = -1;
 }
 
@@ -1253,7 +1253,7 @@ extern "C" int gamSndPlaySeAt(GamSndMan *self, unsigned int id, int pan, EffVec4
         stack.vec.f[2] = position->z; stack.vec.f[3] = position->w;
         gamSndCalcVolumes(self->m_mode, &stack.vec, stack.param, &stack.left, &stack.right, 100.0f);
         handle = sndPlaySe(&D_007B2580, id);
-        func_00180CE0(&D_007B2580, handle, stack.left, stack.right, -1024.0f, 0);
+        sndSeSet(&D_007B2580, handle, stack.left, stack.right, -1024.0f, 0);
     } else {
         handle = sndPlaySe(&D_007B2580, id);
         if (pan) {
@@ -1261,7 +1261,7 @@ extern "C" int gamSndPlaySeAt(GamSndMan *self, unsigned int id, int pan, EffVec4
             stack.left = (int)((float)stack.param->m_vol * factor);
             stack.right = (int)((float)stack.param->m_vol * (1.0f - factor));
         } else { stack.left = 100; stack.right = 100; }
-        func_00180CE0(&D_007B2580, handle, stack.left, stack.right, -1024.0f, 0);
+        sndSeSet(&D_007B2580, handle, stack.left, stack.right, -1024.0f, 0);
     }
     GamSndChannels *channels = &self->m_channels;
     int offset = handle * sizeof(GamSndChannel);
@@ -1294,7 +1294,7 @@ extern "C" int gamSndPlaySe(GamSndMan *arg0, int arg1, int arg2, int arg3, float
         return -1;
     }
     int idx = sndPlaySe(&D_007B2580, arg1);
-    func_00180CE0(&D_007B2580, idx, arg2, arg3, fparg0, arg4);
+    sndSeSet(&D_007B2580, idx, arg2, arg3, fparg0, arg4);
     GamSndChannels *r = &arg0->m_channels;
     int off = idx * sizeof(GamSndChannel);
     ((GamSndChannel *)((char *)r->m_begin + off))->flags = arg6;
@@ -1606,7 +1606,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
         int offset = i * sizeof(GamSndChannel);
         GamSndChannel *ch = channelAt(chans, offset);
         if ((ch->flags & 1) == 0 && ch->m_seId != 0 && ch->m_seId == arg1) {
-            if (func_00180CA8(&D_007B2580, ch->m_hnd) == -1) {
+            if (sndSeGetState(&D_007B2580, ch->m_hnd) == -1) {
                 channelAt(chans, offset)->m_seId = 0;
             } else {
                 // The original command-6 path reads the saved pointer before case 5 sets it.
@@ -1619,7 +1619,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     int off = i * sizeof(GamSndChannel);
                     GamSndChannel *ch2 = channelAt(chans, off);
                     if (!(ch2->flags & 0x80)) {
-                        func_00180EA8(&D_007B2580, ch2->m_hnd);
+                        sndSeStop(&D_007B2580, ch2->m_hnd);
                         channelAt(chans, off)->m_seId = 0;
                         channelAt(chans, off)->m_hnd = -1;
                         channelAt(chans, off)->m_left = 0;
@@ -1636,7 +1636,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     int off = i * sizeof(GamSndChannel);
                     channelAt(chans, off)->m_left = arg3->m_u00;
                     channelAt(chans, off)->m_right = arg3->m_unk04;
-                    func_00180CE0(&D_007B2580, channelAt(chans, off)->m_hnd, arg3->m_u00, arg3->m_unk04, -1024.0f, 0);
+                    sndSeSet(&D_007B2580, channelAt(chans, off)->m_hnd, arg3->m_u00, arg3->m_unk04, -1024.0f, 0);
                     if (arg2 == 2) {
                         return 0;
                     }
@@ -1644,7 +1644,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 }
                 case 3:
                 case 10:
-                    func_00180CE0(&D_007B2580, channelAt(chans, i * sizeof(GamSndChannel))->m_hnd, -1024, -1024, arg3->m_f00, 0);
+                    sndSeSet(&D_007B2580, channelAt(chans, i * sizeof(GamSndChannel))->m_hnd, -1024, -1024, arg3->m_f00, 0);
                     if (arg2 == 3) {
                         return 0;
                     }
@@ -1656,7 +1656,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     channelAt(chans, off)->m_right = arg3->m_unk04;
                     sp10 = arg3;
                     channelAt(chans, off)->m_left = arg3->m_u00;
-                    func_00180CE0(&D_007B2580, channelAt(chans, off)->m_hnd, arg3->m_u00, arg3->m_unk04, arg3->m_f08, arg3->m_unk10);
+                    sndSeSet(&D_007B2580, channelAt(chans, off)->m_hnd, arg3->m_u00, arg3->m_unk04, arg3->m_f08, arg3->m_unk10);
                     if (arg2 == 5) {
                         return 0;
                     }
@@ -1664,7 +1664,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 }
                 case 6:
                 case 12:
-                    func_00180CE0(&D_007B2580, channelAt(chans, i * sizeof(GamSndChannel))->m_hnd, -1024, -1024, -1024.0f, sp10->m_unk10);
+                    sndSeSet(&D_007B2580, channelAt(chans, i * sizeof(GamSndChannel))->m_hnd, -1024, -1024, -1024.0f, sp10->m_unk10);
                     return 0;
                 case 19:
                 {
@@ -1716,7 +1716,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                 {
                     int off = i * sizeof(GamSndChannel);
                     channelAt(chans, off)->flags |= 0x10;
-                    func_00180EEC(&D_007B2580, channelAt(chans, off)->m_hnd, (int)arg3);
+                    sndSeSetLoop(&D_007B2580, channelAt(chans, off)->m_hnd, (int)arg3);
                     break;
                 }
                 case 33:
@@ -1744,7 +1744,7 @@ extern "C" int gamSndIsSeOn(GamSndMan *arg0, int arg1, int arg2)
     if (((GamSndChannel *)((char *)sub->m_begin + off))->m_seId != arg1) {
         return 0;
     }
-    return func_00180CA8(&D_007B2580, arg2) != -1;
+    return sndSeGetState(&D_007B2580, arg2) != -1;
 }
 
 extern "C" int gamSndSetSeVolume(GamSndMan *arg0, int arg1, int arg2, int arg3, int arg4)
@@ -1757,12 +1757,12 @@ extern "C" int gamSndSetSeVolume(GamSndMan *arg0, int arg1, int arg2, int arg3, 
     if (((GamSndChannel *)((char *)sub->m_begin + off))->m_seId != arg1) {
         return 0;
     }
-    if (func_00180CA8(&D_007B2580, arg2) == -1) {
+    if (sndSeGetState(&D_007B2580, arg2) == -1) {
         return 0;
     }
     ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = arg3;
     ((GamSndChannel *)((char *)sub->m_begin + off))->m_right = arg4;
-    func_00180CE0(&D_007B2580, arg2, arg3, arg4, -1024.0f, 0);
+    sndSeSet(&D_007B2580, arg2, arg3, arg4, -1024.0f, 0);
     return 1;
 }
 
@@ -1777,10 +1777,10 @@ extern "C" int gamSndStopSe(GamSndMan *arg0, unsigned int arg1, int arg2)
     if (((GamSndChannel *)((char *)sub->m_begin + off))->m_seId != arg1) {
         return 0;
     }
-    if (func_00180CA8(&D_007B2580, arg2) == -1) {
+    if (sndSeGetState(&D_007B2580, arg2) == -1) {
         return 0;
     }
-    func_00180EA8(&D_007B2580, arg2);
+    sndSeStop(&D_007B2580, arg2);
     register int result PS2_REG("$2") = 1;
     {
         ((GamSndChannel *)((char *)sub->m_begin + off))->m_left = 0;
@@ -1945,7 +1945,7 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         break;
     case 25:
         sndStopKinds(&D_007B2580, 9);
-        func_00180B30(&D_007B2580, arg5);
+        sndCloseBank(&D_007B2580, arg5);
         break;
     case 28:
         if (arg2 < 0) {

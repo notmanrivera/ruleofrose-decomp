@@ -25,7 +25,7 @@ void TskEnemyTurn::term()
     TskEnemyTurn *self = this;
     int h = self->m_sndHandle;
     if (h >= 0) {
-        func_00180EA8(&D_007B2580, h);
+        sndSeStop(&D_007B2580, h);
     }
 }
 
@@ -34,7 +34,7 @@ void TskEnemyTurn::init()
     TskEnemyTurn *self = this;
     int h = self->m_sndHandle;
     if (h >= 0) {
-        func_00180EA8(&D_007B2580, h);
+        sndSeStop(&D_007B2580, h);
     }
 }
 
