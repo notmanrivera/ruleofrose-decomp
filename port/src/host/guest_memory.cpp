@@ -6,9 +6,11 @@
 // the repository: without --elf the memory stays zero, which is enough to
 // see how far init gets.
 //
-// Also mapped, zeroed: the hardware registers and memories the game's C
+// Also there, zeroed: the hardware registers and memories the game's C
 // code touches directly (timer and DMA registers, VU0 memory, the GS
-// privileged registers, the scratchpad). Writes to them do nothing.
+// privileged registers, the scratchpad). Writes to them do nothing. They are
+// mapped where the PS2 has them or, with ROR_GUEST_AT, are arrays of the
+// program; hardware_at (runtime.h) knows which.
 #include "runtime.h"
 #include "sha1.h"
 #include "stub_runtime.h"
@@ -42,11 +44,21 @@ struct Region {
     const char *what;
 };
 static const Region kRegions[] = {
-    {0x10000000, 0x10000, "EE registers (timers, DMA, IPU, GIF/VIF)"},
-    {0x11000000, 0x10000, "VU0/VU1 memories"},
-    {0x12000000, 0x2000, "GS privileged registers"},
-    {0x70000000, 0x4000, "scratchpad"},
+    {PS2_EE_REGISTERS, PS2_EE_REGISTERS_SIZE, "EE registers (timers, DMA, IPU, GIF/VIF)"},
+    {PS2_VU_MEMORY, PS2_VU_MEMORY_SIZE, "VU0/VU1 memories"},
+    {PS2_GS_REGISTERS, PS2_GS_REGISTERS_SIZE, "GS privileged registers"},
+    {PS2_SCRATCHPAD, PS2_SCRATCHPAD_SIZE, "scratchpad"},
 };
+#ifdef ROR_GUEST_MOVED
+// The scratchpad's DMA channels look only at the low 14 bits of an address in
+// it (ee.cpp), so those have to be the PS2's.
+extern "C" {
+alignas(PS2_SCRATCHPAD_SIZE) uint8_t ror_scratchpad[PS2_SCRATCHPAD_SIZE];
+alignas(0x1000) uint8_t ror_ee_registers[PS2_EE_REGISTERS_SIZE];
+alignas(0x1000) uint8_t ror_vu_memory[PS2_VU_MEMORY_SIZE];
+alignas(0x1000) uint8_t ror_gs_registers[PS2_GS_REGISTERS_SIZE];
+}
+#endif
 static bool g_reserved;
 
 static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
@@ -65,7 +77,6 @@ static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
         return false;
     }
 #elif defined(__vita__)
-    // Still to do: the registers and the scratchpad in arrays of ours (notes/VITA.md).
     char buf[96];
     snprintf(buf, sizeof buf, "0x%08X, 0x%X bytes: the system gives no memory at an address of our choice",
              (unsigned)addr, (unsigned)size);
@@ -201,12 +212,20 @@ bool guest_reserve(std::string &err)
         return false;
     }
     close_views();
+#ifndef __vita__
     for (const Region &r : kRegions) {
         if (!map_fixed(r.start, r.size, err)) {
             err = std::string(r.what) + ": " + err;
             return false;
         }
+#ifdef ROR_GUEST_MOVED
+        // Taken, and closed: ours are elsewhere, so a use of the PS2's address
+        // shows, and nothing of the program's can lie there and be mistaken
+        // for them (the bridge's mem()).
+        mprotect((void *)(uintptr_t)r.start, r.size, PROT_NONE);
+#endif
     }
+#endif
     g_reserved = true;
     return true;
 }

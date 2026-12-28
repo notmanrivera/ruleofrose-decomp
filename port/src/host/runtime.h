@@ -14,6 +14,10 @@ union SDL_Event;
 struct SDL_Renderer;
 struct RorEnhance;
 
+#ifdef ROR_GUEST_MOVED     // target.h has them too, for the game: one name, outside the namespace
+extern "C" uint8_t ror_ee_registers[], ror_vu_memory[], ror_gs_registers[], ror_scratchpad[];
+#endif
+
 namespace ror {
 
 const unsigned PRESS_MORE = 0x10000;    // --press N:more
@@ -109,13 +113,34 @@ constexpr bool ps2_has(uint32_t ps2) { return ps2 - PS2_RAM < PS2_RAM_SIZE; }
 // The PS2's other fixed places: the registers of the EE and the GS, the memories
 // of the vector units, the scratchpad. hardware_at gives the place where the port
 // has one of them, for an address of the PS2, and any other address as it is.
-// ee_register goes back, for the EE's.
+// ee_register goes back, for the EE's. With ROR_GUEST_AT they are arrays of
+// the program (guest_memory.cpp), and target.h's macros give them to the game.
 constexpr uint32_t PS2_EE_REGISTERS = 0x10000000, PS2_EE_REGISTERS_SIZE = 0x10000;
 constexpr uint32_t PS2_VU_MEMORY = 0x11000000, PS2_VU_MEMORY_SIZE = 0x10000;
 constexpr uint32_t PS2_GS_REGISTERS = 0x12000000, PS2_GS_REGISTERS_SIZE = 0x2000;
 constexpr uint32_t PS2_SCRATCHPAD = 0x70000000, PS2_SCRATCHPAD_SIZE = 0x4000;
+#ifdef ROR_GUEST_MOVED
+inline uint8_t *hardware_at(uint32_t ps2)
+{
+    if (ps2 - PS2_SCRATCHPAD < PS2_SCRATCHPAD_SIZE)
+        return ror_scratchpad + (ps2 - PS2_SCRATCHPAD);
+    if (ps2 - PS2_EE_REGISTERS < PS2_EE_REGISTERS_SIZE)
+        return ror_ee_registers + (ps2 - PS2_EE_REGISTERS);
+    if (ps2 - PS2_VU_MEMORY < PS2_VU_MEMORY_SIZE)
+        return ror_vu_memory + (ps2 - PS2_VU_MEMORY);
+    if (ps2 - PS2_GS_REGISTERS < PS2_GS_REGISTERS_SIZE)
+        return ror_gs_registers + (ps2 - PS2_GS_REGISTERS);
+    return (uint8_t *)(uintptr_t)ps2;
+}
+inline uint32_t ee_register(uint32_t at)
+{
+    const uint32_t in = at - (uint32_t)(uintptr_t)ror_ee_registers;
+    return in < PS2_EE_REGISTERS_SIZE ? PS2_EE_REGISTERS + in : at;
+}
+#else
 inline uint8_t *hardware_at(uint32_t ps2) { return (uint8_t *)(uintptr_t)ps2; }
 constexpr uint32_t ee_register(uint32_t at) { return at; }
+#endif
 inline uint8_t *guest_at(uint32_t ps2) { return (uint8_t *)(uintptr_t)(ps2 + guest_distance()); }
 inline uint32_t guest_ps2(const void *at) { return (uint32_t)(uintptr_t)at - guest_distance(); }
 // A pointer that may have lost its top four bits, or have the number of one of

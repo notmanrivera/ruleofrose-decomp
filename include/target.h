@@ -127,10 +127,18 @@ extern "C" unsigned char ror_guest_ram[];     // where the PS2's 0x00100000 lies
 #endif
 
 // The EE's own fixed places: its registers (timers, DMA, IPU), the GS's and the
-// scratchpad. EE_REGISTER and GS_REGISTER take the PS2's address. Macros
-// again: the PS2's compiler sees the number.
+// scratchpad. EE_REGISTER and GS_REGISTER take the PS2's address. Nothing but a
+// PS2 has them there, so with ROR_GUEST_MOVED they are arrays of the port's
+// (port/src/host/guest_memory.cpp). Macros again: the PS2's compiler sees the number.
+#ifdef ROR_GUEST_MOVED
+extern "C" unsigned char ror_ee_registers[], ror_gs_registers[], ror_scratchpad[];
+#define EE_REGISTER(address) (ror_ee_registers + ((address) - 0x10000000))
+#define GS_REGISTER(address) (ror_gs_registers + ((address) - 0x12000000))
+#define SCRATCHPAD ror_scratchpad
+#else
 #define EE_REGISTER(address) address
 #define GS_REGISTER(address) address
 #define SCRATCHPAD 0x70000000
+#endif
 
 #endif

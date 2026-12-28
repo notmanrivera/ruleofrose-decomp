@@ -67,6 +67,9 @@ static uint32_t wanted(uint32_t pc)
 // GUEST_MOVED: what the address of a fault tells.
 static const char *not_ours(uint32_t fault)
 {
+    if (GUEST_MOVED && hardware_at(fault) != (uint8_t *)(uintptr_t)fault)
+        return " (an address of the PS2's registers or scratchpad: target.h's EE_REGISTER, GS_REGISTER and SCRATCHPAD, "
+               "or runtime.h's hardware_at, say where ours are)";
     if (!guest_distance())
         return "";
     if (guest_whole(fault) != fault)

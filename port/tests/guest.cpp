@@ -10,6 +10,7 @@
 #include "enhance.h"
 #include "../src/host/runtime.h"
 #include "../src/host/stub_runtime.h"
+#include "target.h"
 
 #include "guest.h"
 
@@ -85,6 +86,7 @@ enum : uint32_t {
     LIB_TEXT = 0x0021A000, LIB_PLACE = 0x0021A040, LIB_CALLBACK = 0x0021A080, LIB_CALL = 0x0021A0C0,
     LIB_UNCACHED = 0x0021A100, LIB_NUMBER = 0x0021A140, LIB_SWITCH = 0x0021A180, LIB_OURS = 0x0021A200,
     LIB_STORE = 0x0021A240, LIB_NESTED = 0x0021A280, LIB_SHIFTED = 0x0021A2C0, LIB_TAG = 0x0021A300,
+    LIB_PAD = 0x0021A340, LIB_PAD_DMA = 0x0021A380, LIB_REGISTERS = 0x0021A3C0,
 
     TEXTS = 0x00296000,             // const char *[4]
     TABLES = 0x00296020,            // pointers to tables
@@ -212,6 +214,15 @@ static void make_elf(const char *path)
     // a DMA tag: return (long)a0 << 32 | 0x30000000 | 5;  its lower half is no pointer
     words(LIB_TAG, {rrr(0x3C, A0, 0, A0, 0), lui(V1, 0x3000), or_(V0, A0, V1), jr(RA), ori(V0, V0, 5)});
 
+    // *(int *)(0x70000010 + a0) = a1; return *(int *)0x70000010;
+    words(LIB_PAD, {lui(V1, 0x7000), addu(AT, V1, A0), sw(A1, 0x10, AT), jr(RA), lw(V0, 0x10, V1)});
+    // 16 bytes from a1 to the scratchpad's 0x40, by its DMA channel: a0, or 0x1000D400 if that is 0
+    words(LIB_PAD_DMA, {imm(5, ZERO, A0, 3), NOP, lui(A0, 0x1001), addiu(A0, A0, 0xD400), sw(A1, 0x10, A0),
+                        addiu(V0, ZERO, 1), sw(V0, 0x20, A0), lui(V0, 0x7000), ori(V0, V0, 0x40), sw(V0, 0x80, A0),
+                        addiu(V0, ZERO, 0x100), sw(V0, 0, A0), jr(RA), lw(V0, 0, A0)});
+    // *T0_MODE = a0; return *T0_COUNT;
+    words(LIB_REGISTERS, {lui(V1, 0x1000), sw(A0, 0x10, V1), jr(RA), lw(V0, 0, V1)});
+
     std::vector<uint8_t> elf(0x1000);
     auto word = [&elf](size_t at, uint32_t v) { memcpy(&elf[at], &v, 4); };
     auto half = [&elf](size_t at, uint16_t v) { memcpy(&elf[at], &v, 2); };
@@ -322,6 +333,31 @@ static void ask_bridge()
     ask("bridge: a DMA tag", (uint32_t)tag == 0x30000005 && (uint32_t)(tag >> 32) == data);
 }
 
+// The PS2's registers and its scratchpad, by the names the game's code has for
+// them, by the bridge's addresses and by the runtime's: one place.
+static void ask_hardware()
+{
+    volatile uint32_t *count = (volatile uint32_t *)EE_REGISTER(0x10000000);
+    volatile uint32_t *mode = (volatile uint32_t *)EE_REGISTER(0x10000010);
+    uint32_t *pad = (uint32_t *)SCRATCHPAD;
+    ask("registers: the game's place is the runtime's", num(count) == num(hardware_at(0x10000000))
+        && num((void *)GS_REGISTER(0x12000000)) == num(hardware_at(0x12000000)) && num(pad) == num(hardware_at(0x70000000)));
+    ask("registers: there where the PS2 has them, or not", num(count) == 0x10000000 && num(pad) == 0x70000000, !GUEST_MOVED);
+    ask("scratchpad: its low 14 bits are the PS2's", num(pad) & 0x3FFF, 0);
+    *count = 1234;
+    ask("bridge: a register", bridge(LIB_REGISTERS, 0x83) == 1234 && *mode == 0x83);
+    pad[4] = 7;
+    ask("bridge: the scratchpad", bridge(LIB_PAD, 0x3FE0, 99) == 7 && pad[0x3FF0 / 4] == 99);
+    for (int k = 0; k < 2; k++) {           // by the PS2's address of the channel, then by our pointer to it
+        uint32_t *data = (uint32_t *)guest_at(VERTICES + 0x300 + 16 * k);
+        for (uint32_t i = 0; i < 4; i++)
+            data[i] = 0x1000 * (k + 1) + i;
+        const uint32_t left = bridge(LIB_PAD_DMA, k ? num(hardware_at(0x1000D400)) : 0, num(data));
+        ask(k ? "bridge: ... by our pointer to the channel" : "bridge: DMA to the scratchpad",
+            !left && !memcmp(pad + 0x40 / 4, data, 16));
+    }
+}
+
 // A model as i3d reads it: distances that become pointers, then a chain of DMA
 // tags whose addresses lost their top four bits (`<< 4 >> 4`).
 static void ask_model()
@@ -338,7 +374,7 @@ static void ask_model()
     for (int k = 0; k < 16; k++)
         v[k] = (float)(k + 1);
     alignas(16) static uint32_t ours[8] = {0x01000101, 0, 0, 0x6C010000 | 40, 0x11111111, 0x22222222, 0x33333333, 0x44444444};
-    uint32_t *pad = (uint32_t *)(uintptr_t)0x70000100;
+    uint32_t *pad = (uint32_t *)hardware_at(0x70000100);
     const uint32_t unpack[4] = {0x01000101, 0, 0, 0x6C020000 | 16};     // STCYCL, two NOPs, UNPACK V4-32, two of them, to 16
     const uint32_t low = 0x0FFFFFFF, packet = num(guest_at(VERTICES + 0x100));
     uint32_t *p = (uint32_t *)guest_at(VERTICES + 0x100), *q = (uint32_t *)guest_at(VERTICES + 0x200);
@@ -347,18 +383,24 @@ static void ask_model()
         2 | 3u << 28, block[0] & low, 0, 0,                                     // ref: the vertices, 28 bits
         2 | 3u << 28, num(ours), 0, 0,                                          // ref: our own data, whole
         2 | 3u << 28, 0x80000100, 0, 0,                                         // ref: the scratchpad
+        2 | 3u << 28, 0x70000120, 0, 0,                                         // ref: the same, as a pointer
+        2 | 3u << 28, num(pad + 16), 0, 0,                                      // ref: by the port's own pointer
         0 | 2u << 28, num(q) & low, 0, 0,                                       // next, 28 bits
     };
     memcpy(p, chain, sizeof chain);
-    memcpy(pad, unpack, 16);
-    pad[3] = 0x6C010000 | 50;
-    memset(pad + 4, 0x55, 16);
+    for (uint32_t k = 0; k < 3; k++) {
+        memcpy(pad + 8 * k, unpack, 16);
+        pad[8 * k + 3] = 0x6C010000 | (50 + k);
+        memset(pad + 8 * k + 4, 0x55 + (int)k, 16);
+    }
     const uint32_t end[] = {0 | 7u << 28, 0, 0, 0};
     memcpy(q, end, sizeof end);
     vif1_chain(packet & low);
     ask("DMA: vertices behind a 28-bit address", !memcmp(vu1_word(16), v, 32));
     ask("DMA: data of the program's", *vu1_word(40), 0x11111111);
     ask("DMA: the scratchpad", *vu1_word(50), 0x55555555);
+    ask("DMA: ... by its address", *vu1_word(51), 0x56565656);
+    ask("DMA: ... by our pointer", *vu1_word(52), 0x57575757);
     ask("DMA: a whole address of the memory", num(gif_guest(block[0])), block[0]);
     ask("DMA: its uncached views", num(gif_guest((block[0] & low) | 0x20000000)) == block[0]
         && num(gif_guest((block[0] & low) | 0x30000000)) == block[0]);
@@ -422,6 +464,12 @@ static void ask_wrong_turns()
         ask("reading at one without its top four bits", says(last_words([] {
             printf("%u", *(volatile uint32_t *)(uintptr_t)(num(guest_at(VERTICES)) & 0x0FFFFFFF));
         }), "without its top four bits"));
+    ask("reading the PS2's scratchpad", says(last_words([] {
+        printf("%u", *(volatile uint32_t *)(uintptr_t)0x70000100);
+    }), "address 70000100 (an address of the PS2's registers or scratchpad"));
+    ask("writing a register of the PS2's", says(last_words([] {
+        *(volatile uint32_t *)(uintptr_t)0x1000B410 = 1;
+    }), "address 1000B410 (an address of the PS2's registers or scratchpad"));
 
     // The system's own list of this process's memory.
     FILE *f = fopen("/proc/self/maps", "r");
@@ -462,6 +510,7 @@ int main(int argc, char **argv)
     ask_pointers();
     ask_methods();
     ask_bridge();
+    ask_hardware();
     ask_model();
     ask_wrong_turns();
     printf(g_wrong ? "guest: %d WRONG\n" : "guest: OK\n", g_wrong);
