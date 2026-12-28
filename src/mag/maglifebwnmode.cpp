@@ -6,7 +6,7 @@ extern "C" void bwnAimAtPath(MagLifeBwn *);
 extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *, MagLifeBwn *);   // unk/MagLifeBwnModeSit.cpp
 extern "C" void ror_assert(const char *, int, const char *);
 extern const char D_002EBC70[];
-extern "C" void func_001264F8(MagLifeBwnModeRotate *, MagLifeBwn *);
+extern "C" void bwnRotatePickMotion(MagLifeBwnModeRotate *, MagLifeBwn *);
 
 extern "C" void init__18MagLifeBwnModePathR10MagLifeBwn(MagLifeBwnModePath *arg0, MagLifeBwn *arg1)
 {
@@ -146,10 +146,10 @@ extern "C" void init__18MagLifeBwnModeWallR10MagLifeBwn(MagLifeBwnModeWall *arg0
 extern "C" void init__20MagLifeBwnModeRotateR10MagLifeBwn(MagLifeBwnModeRotate *arg0, MagLifeBwn *arg1)
 {
     arg0->m_target_rot = *(float *)&arg1->m_data;
-    func_001264F8(arg0, arg1);
+    bwnRotatePickMotion(arg0, arg1);
 }
 
-extern "C" void func_001264F8(MagLifeBwnModeRotate *arg0, MagLifeBwn *arg1)
+extern "C" void bwnRotatePickMotion(MagLifeBwnModeRotate *arg0, MagLifeBwn *arg1)
 {
     float temp_f1;
     float var_f1;
@@ -218,7 +218,7 @@ extern "C" int live__20MagLifeBwnModeRotateR10MagLifeBwn(MagLifeBwnModeRotate *a
     }
     arg0->m_diff_rot = diff;
     if (arg1->isMotionEnded() != 0) {
-        func_001264F8(arg0, arg1);
+        bwnRotatePickMotion(arg0, arg1);
     }
     return 0;
 }

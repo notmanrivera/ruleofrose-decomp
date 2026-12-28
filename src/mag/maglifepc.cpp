@@ -102,7 +102,7 @@ void pcUpdateWeapon(MagLifePC *self);
 int pcIsModeMoving(MagLifePC *self);
 float pcCheckMove(MagLifePC *self, DogVector *thePos, DogVector *theDelta, DogVector *theOut, float theA, float theB);
 void pcMoveByMotion(MagLifePC *self);
-void func_00122C9C(MagLifePCModeRide *theMode, MagLifePC *thePC, int theMsg);
+void pcRideThrowOff(MagLifePCModeRide *theMode, MagLifePC *thePC, int theMsg);
 void bwnCtrlCall(MagLifeBwnCtrl *theCtrl, int theA);
 void bwnCtrlStay(MagLifeBwnCtrl *theCtrl, int theA);
 int bwnCtrlGo(MagLifeBwnCtrl *theCtrl, int theA);
@@ -738,7 +738,7 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
     case 9:
     case 11:
     case 13:
-        func_00122C9C(&self->m_mode_ride, self, theMsg);
+        pcRideThrowOff(&self->m_mode_ride, self, theMsg);
         break;
     case 14:
         self->func_0012CDB0();

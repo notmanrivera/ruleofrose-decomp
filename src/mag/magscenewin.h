@@ -26,10 +26,10 @@ int sceneGetTextWidth(MagScene *self, int theN, const char *theText);   // width
 void sceneClearPage(MagScene *self, int winNo);
 }
 
-extern "C" int func_0013164C(MagScene *self);
+extern "C" int scenePcIsAttackStance(MagScene *self);
 
 extern "C" int scenePcMessage(MagScene *self, int theMsg, int theArg);
 
-extern "C" void func_00131690(MagScene *self, int theA, int theB);
+extern "C" void scenePcDamage(MagScene *self, int theA, int theB);
 
 #endif

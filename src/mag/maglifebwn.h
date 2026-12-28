@@ -55,7 +55,7 @@ struct MagLifeBwnModeTurn : public MagLifeBwnMode {};   // size 0x04
 struct MagLifeBwnModeWall : public MagLifeBwnMode {};   // size 0x04
 
 struct MagLifeBwnModeRotate : public MagLifeBwnMode {
-    float m_target_rot;                 // +0x04 (named by assert in func_001264F8)
+    float m_target_rot;                 // +0x04 (named by assert in bwnRotatePickMotion)
     float m_diff_rot;                   // +0x08
 }; // size 0x0C
 

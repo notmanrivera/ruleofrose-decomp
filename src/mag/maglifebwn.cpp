@@ -33,7 +33,7 @@ extern const char D_002EB870[];
 extern "C" int utlGetDogHp();
 extern "C" int utlGetDogMaxHp();
 extern "C" int bwnGoNextMode(MagLifeBwn *self, int theA);
-extern "C" void func_00125A90(MagLifeBwn *self);
+extern "C" void bwnClearMode(MagLifeBwn *self);
 extern "C" void stepMotionState(MagLifeBwn *self);
 extern "C" void bwnStopNeckMotion(MagLifeBwn *self);
 extern "C" void func_00215BB4(float *);
@@ -374,7 +374,7 @@ extern "C" int bwnMakePath(MagLifeBwn *self, MagBwnVec4 *arg1)
 {
     func_00215BB4(&arg1->x);
     if (self->m_no == 6) {
-        func_00125A90(self);
+        bwnClearMode(self);
     }
     DogVector curPos;
     self->getPosOfActor(&curPos);
@@ -1342,7 +1342,7 @@ extern "C" void bwnRelease(MagLifeBwn *self)
     DogActor *actor = self->m_actor;
     if (actor) {
         if (actor->m_motion_now.getMainMotionNo() != self->m_unkCE8) {
-            return func_00125A90(self);
+            return bwnClearMode(self);
         }
         self->m_actor->m_motion_now.setMainSpeed(0.016666694f);
     }

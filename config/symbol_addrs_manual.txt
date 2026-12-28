@@ -4773,3 +4773,16 @@ pcStrafe = 0x0011F884; // type:func
 pcAimMove = 0x0011FF10; // type:func
 pcHeldMove = 0x001203A0; // type:func
 pcMove = 0x001205DC; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): MagLifePC: small parts of the modes.
+pcModeMoveBy = 0x00120788; // type:func
+pcWaitPickMotion = 0x00120A54; // type:func
+pcWalkTurn = 0x00121054; // type:func
+pcRunTurn = 0x001211AC; // type:func
+pcTurnMove = 0x00121348; // type:func
+pcRideThrowOff = 0x00122C9C; // type:func
+pcMakeItemText = 0x0012CE3C; // type:func
+scenePcIsAttackStance = 0x0013164C; // type:func
+scenePcDamage = 0x00131690; // type:func
+bwnRotatePickMotion = 0x001264F8; // type:func
+menuBoardGetMotionId = 0x0012CF3C; // type:func
+bwnClearMode = 0x00125A90; // type:func

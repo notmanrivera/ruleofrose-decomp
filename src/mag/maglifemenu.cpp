@@ -20,7 +20,7 @@ extern "C" int diaryFind(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
 // The model id for the menu type m_type (D_00298318, ended by type -1):
 // the pbook / diary page test and MagScene::addCharaByID take it.
-extern "C" int func_0012CF3C(MagLifeMenuBoard3D *) ASM_NOTHROW;
+extern "C" int menuBoardGetMotionId(MagLifeMenuBoard3D *) ASM_NOTHROW;
 extern "C" int addCharaByID__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" void sceneSaveCamera(MagScene *);
 struct MagLifeMenuBoard3D : public MagLifeHead {
@@ -77,7 +77,7 @@ struct MagMenuNameEntry {
     int m_id;
 };
 extern MagMenuNameEntry D_00298318[];
-extern "C" int func_0012CF3C(MagLifeMenuBoard3D *self) ASM_NOTHROW
+extern "C" int menuBoardGetMotionId(MagLifeMenuBoard3D *self) ASM_NOTHROW
 {
     int i;
     for (i = 0; D_00298318[i].m_type != -1; i++) {
@@ -321,7 +321,7 @@ extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, in
 {
     MnuBase *pbook = (MnuBase *)self->m_pbook;
     MnuBase *diary = (MnuBase *)self->m_diary;
-    int type = func_0012CF3C((MagLifeMenuBoard3D *)self);
+    int type = menuBoardGetMotionId((MagLifeMenuBoard3D *)self);
     if (pbookFind((MnuPBook *)pbook, type) != 0) {
         self->m_menu = pbook;
     } else if (diaryFind((MnuDiary *)diary, type) != 0) {
@@ -405,7 +405,7 @@ extern "C" void init__18MagLifeMenuBoard3DP10DogTexInfo(MagLifeMenuBoard3D *self
     if (self->m_unk30 == 0) {
         ror_assert(D_002ECE90, 0x2E4, D_002ECEB8);
     }
-    self->m_unk50 = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_unk30, 0, func_0012CF3C(self), 0);
+    self->m_unk50 = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_unk30, 0, menuBoardGetMotionId(self), 0);
     sceneSaveCamera((MagScene *)self->m_unk30);
     int *p = &self->m_unk40;
     p[0] = 0;

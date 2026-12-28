@@ -280,7 +280,7 @@ extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0)
     arg0->m_view.m_unk04 = fparg0;
 }
 
-extern "C" int func_0013164C(MagScene *self)
+extern "C" int scenePcIsAttackStance(MagScene *self)
 {
     return pcIsAttackStance(&self->m_pc);
 }
@@ -292,7 +292,7 @@ extern "C" int scenePcMessage(MagScene *self, int theA, int theB)
 }
 
 
-extern "C" void func_00131690(MagScene *self, int theA, int theB)
+extern "C" void scenePcDamage(MagScene *self, int theA, int theB)
 {
     pcDamage(&self->m_pc, theA, theB);
 }
@@ -1899,7 +1899,7 @@ void func_00136098(void) {
 // The scene's constructor and destructor. The members magscene.h keeps as
 // bytes (it does not include the menus' headers) build their objects here.
 class MagLifeMenuBoard3D;
-extern "C" int func_0012CF3C(MagLifeMenuBoard3D *);
+extern "C" int menuBoardGetMotionId(MagLifeMenuBoard3D *);
 struct MnuDiary;
 struct MnuPBook;
 extern "C" void _$_8MnuDiary(MnuDiary *, int);
@@ -2094,7 +2094,7 @@ inline void MagLifeMenuBoard2D::render(tag_I3dRenderStage_s *theStage)
 inline void MagLifeMenuBoard2D::init(DogTexInfo *theTex)
 {
     MnuBoard *menu = getMenu();
-    menu->m_unk10B8 = func_0012CF3C((MagLifeMenuBoard3D *)this);
+    menu->m_unk10B8 = menuBoardGetMotionId((MagLifeMenuBoard3D *)this);
     mnuBoardInit(menu, (int)theTex);
 }
 

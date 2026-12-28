@@ -35,7 +35,7 @@ void MagLifeBwn::setTargetPos(MagBwnVec4 *arg1)
     }
 }
 
-extern "C" void func_00125A90(MagLifeBwn *arg0)
+extern "C" void bwnClearMode(MagLifeBwn *arg0)
 {
     arg0->m_unkCEC = 0;
     arg0->m_frame = -1;

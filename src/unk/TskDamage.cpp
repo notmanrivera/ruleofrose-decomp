@@ -650,27 +650,27 @@ extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
         switch (kind) {
         case 2:
             if (ABS(wrapPi(dir - yaw)) > 1.57079632679489661923) {
-                func_00131690(D_006E9840.getScene(), 4, react);
+                scenePcDamage(D_006E9840.getScene(), 4, react);
             } else {
-                func_00131690(D_006E9840.getScene(), 5, react);
+                scenePcDamage(D_006E9840.getScene(), 5, react);
             }
             break;
         case 9:
             if (func_00163F44(&D_007B2140, theAttacker)) {
-                func_00131690(D_006E9840.getScene(), 11, react);
+                scenePcDamage(D_006E9840.getScene(), 11, react);
             } else {
-                func_00131690(D_006E9840.getScene(), 9, react);
+                scenePcDamage(D_006E9840.getScene(), 9, react);
             }
             break;
         case 10:
             if (func_00163F9C(&D_007B2140, theAttacker)) {
-                func_00131690(D_006E9840.getScene(), 12, react);
+                scenePcDamage(D_006E9840.getScene(), 12, react);
             } else {
-                func_00131690(D_006E9840.getScene(), 10, react);
+                scenePcDamage(D_006E9840.getScene(), 10, react);
             }
             break;
         default:
-            func_00131690(D_006E9840.getScene(), kind, react);
+            scenePcDamage(D_006E9840.getScene(), kind, react);
             break;
         }
     } else {
@@ -680,7 +680,7 @@ extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
         }
         int *taskID = &D_007812C0.m_seqEvtTaskID;
         int mode = D_006E9840.getPcState();
-        func_00131690(D_006E9840.getScene(), 3, react);
+        scenePcDamage(D_006E9840.getScene(), 3, react);
         if (taskIsAlive(&D_007A3D80, *taskID) == 0) {
             TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
             frameFuncCtor(task, 0xE, reinterpret_cast<void *>(mode), 0);

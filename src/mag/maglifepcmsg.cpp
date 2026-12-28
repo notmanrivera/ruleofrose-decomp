@@ -9,7 +9,7 @@ extern "C" void func_0012CE34(MagLifePC *)
 
 // Writes message 0x11 into theBuffer (theMax bytes) with theParam as its
 // first argument.
-extern "C" char *func_0012CE3C(MagLifePC *, char *theBuffer, int theMax, int theParam)
+extern "C" char *pcMakeItemText(MagLifePC *, char *theBuffer, int theMax, int theParam)
 {
     MagMsgReq req;
 #line 54

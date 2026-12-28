@@ -152,7 +152,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/mag/maglifepcmode.cpp	pcModeTurnToStick	0.2f 0.14f	step	Fastest turn while standing, slower when tired	radians per step	halve step: 0.1 and 0.07	sure	float max = 0.2f
 2	src/mag/maglifepcmode.cpp	pcAtkTurnStep	0.1f 0.05f	step	Turn of 0.1 radian per step toward the foe before a blow; stops within 0.05	radians per step	halve step: 0.05 and 0.025	sure	return 0.1f
 2	src/mag/maglifepcmode.cpp	live__16MagLifePCModeHugR9MagLifePC	0.05f	step	Turn toward Brown for a hug	radians per step	halve step: 0.025	sure	diff = 0.05f
-2	src/mag/maglifepcmode.cpp	func_00120A54	m_frames	modulo	Long idle motion every 5400 steps (3 minutes)	steps	double limit: 10800	sure	(arg1->m_frames + 1) % 5400 == 0
+2	src/mag/maglifepcmode.cpp	pcWaitPickMotion	m_frames	modulo	Long idle motion every 5400 steps (3 minutes)	steps	double limit: 10800	sure	(arg1->m_frames + 1) % 5400 == 0
 2	src/mag/maglifepcmode.cpp	init__19MagLifePCModeDamageR9MagLifePC	6	timer	Pad shakes 6 steps when hit	steps	nothing if MagSystem::vibrate doubles it	sure	D_006E9840.vibrate(6)
 2	src/mag/maglifepcmode.cpp	pad__17MagLifePCModeHoldR9MagLifePCRC6BedPad	m_dirCount	pad	Sixteen quick turns of the stick break a hold	turns	nothing: counts turns; the time window is in BedPad::updateStick	sure	arg2->m_dirCount >= 0x10
 2	src/mag/maglifepcmode.cpp	live__22MagLifePCModeAttackingR9MagLifePC	minT maxT	motion	A blow hits while the motion is between two times	motion frames	nothing: tested on motion time, twice as often	sure	t is tested against minT and maxT
