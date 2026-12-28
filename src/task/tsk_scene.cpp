@@ -155,8 +155,8 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
     DogActor *actor = D_006FBD80.getActor(self->m_unk08);
     switch (cmd->m_unk04) {
     case 2:
-        actor->func_0010BF00(cmd->m_interp);
-        actor->func_0010B1B0(cmd->m_motNo, 1, 0.016666694f, -1, -1);
+        actor->setInterpolation(cmd->m_interp);
+        actor->changeMotion(cmd->m_motNo, 1, 0.016666694f, -1, -1);
         actor->m_motion_now.setMainSpeed(cmd->m_speed / 60.0f);
         break;
     case 1: {
@@ -172,7 +172,7 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         r[2] = p->m_rot.m_z;
         r[1] = rotY;
         D_006E9840.setActorRot(no, r);
-        p->func_0010ED2C(rotY);
+        p->setBaseRotY(rotY);
         break;
     }
     case 3:
@@ -248,8 +248,8 @@ extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self)
     DogVector move;
     move.m_y = move.m_z = 0.0f;
     DogVector abs;
-    float t = actor->func_0010DA80();
-    actor->func_00109348(t, t + 2.0f * (func_00133440(&D_006FBD80, self->m_unk08) * 60.0f), move, &turn, &abs);
+    float t = actor->getMotionFrame120();
+    actor->getAuxMove(t, t + 2.0f * (func_00133440(&D_006FBD80, self->m_unk08) * 60.0f), move, &turn, &abs);
     float ry = actor->m_base_rot.m_y;
     move.m_y = 0.0f;
     move.m_w = 1.0f;
@@ -258,7 +258,7 @@ extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self)
     sceVu0UnitMatrix(mat);
     sceVu0RotMatrixY(mat, mat, ry);
     sceVu0ApplyMatrix(&move.m_x, mat, &move.m_x);
-    actor->func_0010A038(move, rot, turn);
+    actor->moveBy(move, rot, turn);
 }
 
 extern "C" void func_001F7D54(ScenePlay *self, int arg1)

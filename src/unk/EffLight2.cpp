@@ -105,8 +105,8 @@ extern "C" unsigned long long *func_00173618(EffFoot1Prim *, EffRenderParam *, I
 extern "C" int func_00173620();
 extern "C" unsigned long long *func_00173628(EffFoot1Prim *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
 extern "C" void func_00173840(void *, DogActor *, EffFoot2State *);
-extern "C" float func_0010DA4C__8DogActor(DogActor *);
-extern "C" int func_0010BCC8__8DogActoriff(DogActor *, int, float, float);
+extern "C" float getMotionFrame__8DogActor(DogActor *);
+extern "C" int getMotionEvents__8DogActoriff(DogActor *, int, float, float);
 extern "C" void func_00173948(void *, DogActor *, const char *, EffFoot2State *);
 extern "C" void func_00174C4C(EffGeneric1 *, float *, float, float);
 extern "C" float func_00174D14(EffGeneric1 *, EffGenericTrack *);
@@ -387,9 +387,9 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2770);
 
 extern "C" void func_00173840(void *self, DogActor *actor, EffFoot2State *state)
 {
-    float f = func_0010DA4C__8DogActor(actor);
+    float f = getMotionFrame__8DogActor(actor);
     if (f >= 0.0f) {
-        int bits = func_0010BCC8__8DogActoriff(actor, -1, f, f + 1.0f);
+        int bits = getMotionEvents__8DogActoriff(actor, -1, f, f + 1.0f);
         if (bits & 0x10000000) {
             func_00173948(self, actor, "Bip01 L Toe0", state);
         }

@@ -26,11 +26,11 @@ extern "C" void *func_001F59B4(int arg0, int arg1, int arg2, int arg3, const cha
         int *p = &obj->m_mtnTaskID;
         int idx = obj->m_chrID;
         if (arg4 != 0) {
-            arg1 = D_006FE6A0[idx].func_0010AA9C(arg4);
+            arg1 = D_006FE6A0[idx].getMotionNoByFullName(arg4);
         }
         if (func_001E7D7C(&D_007A3D80, *p) != 0) {
             if (fparg1 >= 32769.0f) {
-                fparg1 = D_006FE6A0[idx].func_0010A650();
+                fparg1 = D_006FE6A0[idx].getCurRotY();
                 float rot[4];
                 rot[0] = 0.0f;
                 rot[1] = fparg1;
@@ -66,7 +66,7 @@ extern "C" void *func_001F5BDC(int arg0, int arg1, int arg2, int arg3, const cha
         int *p = &obj->m_mtnTaskID;
         int idx = obj->m_chrID;
         if (arg4 != 0) {
-            arg1 = D_006FE6A0[idx].func_0010AA9C(arg4);
+            arg1 = D_006FE6A0[idx].getMotionNoByFullName(arg4);
         }
         if (func_001E7D7C(&D_007A3D80, *p) != 0) {
             func_001E7724(&D_007A3D80, *p);
@@ -90,7 +90,7 @@ extern "C" int func_001F5D90(int arg0, const char *arg1, int arg2, int arg3, flo
 
     temp_v0 = func_001CBE38(&D_007812C0, (unsigned int)arg0);
     if (temp_v0 != -1) {
-        temp_v0_2 = D_006FE6A0[temp_v0].func_0010AA5C(arg1);
+        temp_v0_2 = D_006FE6A0[temp_v0].getMotionIDByName(arg1);
         func_001F5E48(arg0, (temp_v0_2 >= 0) ? temp_v0_2 : 0, arg2, arg3, fparg0, fparg1);
     }
     return 0;
@@ -104,7 +104,7 @@ extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fpa
         int *p = &obj->m_mtnTaskID;
         if (func_001E7D7C(&D_007A3D80, *p) != 0) {
             if (fparg1 >= 32769.0f) {
-                fparg1 = D_006FE6A0[no].func_0010A650();
+                fparg1 = D_006FE6A0[no].getCurRotY();
                 float rot[4];
                 memset(rot, 0, sizeof(rot));
                 rot[1] = fparg1;
@@ -189,7 +189,7 @@ extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned i
         arg2 = 1;
     }
     if (arg5 != 0) {
-        arg1 = D_006FBD80.getActor(arg0)->func_0010AA9C(arg5);
+        arg1 = D_006FBD80.getActor(arg0)->getMotionNoByFullName(arg5);
     }
     if (((arg4 >> 0x1C) & 3) == 1) {
         MagSystem *sys = &D_006E9840;

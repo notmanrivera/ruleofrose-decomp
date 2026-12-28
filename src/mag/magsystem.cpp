@@ -1566,13 +1566,13 @@ int MagSystem::getActorNodeMatrix(int theNo, float (*theOut)[4], const char *the
 int MagSystem::func_00118E6C(int theNo, float theFrom, float theTo, DogVector &theResult,
                              float *theTurn, DogVector *theAbs)
 {
-    return m_scene.m_actor[theNo].func_00109348(theFrom, theTo, theResult, theTurn, theAbs);
+    return m_scene.m_actor[theNo].getAuxMove(theFrom, theTo, theResult, theTurn, theAbs);
 }
 
 // 0x00118EA4
 void MagSystem::func_00118EA4(int theNo, const DogVector &theMove, float theRot, float theAar)
 {
-    m_scene.m_actor[theNo].func_0010A038(theMove, theRot, theAar);
+    m_scene.m_actor[theNo].moveBy(theMove, theRot, theAar);
 }
 
 // 0x00118ED8
@@ -1590,7 +1590,7 @@ void MagSystem::func_00118F04(int theA, int theB, int theC)
 // 0x00118F30
 void MagSystem::func_00118F30(int theNo, int theId)
 {
-    m_scene.m_actor[theNo].func_00109B88(theId);
+    m_scene.m_actor[theNo].unloadMotions(theId);
 }
 
 // 0x00118F64

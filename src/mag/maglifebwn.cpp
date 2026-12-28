@@ -483,7 +483,7 @@ extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector 
         return 1;
     }
     if (hit.m_normal.m_y >= -0.1f && hit.m_normal.m_y < 0.1f) {
-        float angle = arg0->m_actor->func_0010A650();
+        float angle = arg0->m_actor->getCurRotY();
         DogVector dir(0.0f, 0.0f, -1.0f, 1.0f);
         vecTurnY(&dir.m_x, angle);
         *arg1 = dir;
@@ -534,11 +534,11 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
     DogVector dir;
     float moveY = 0.0f;
     float turn = 0.0f;
-    if (arg0->m_actor->func_0010DB18() < 0) {
-        float t = arg0->m_actor->func_0010DA4C();
+    if (arg0->m_actor->getBlendStep() < 0) {
+        float t = arg0->m_actor->getMotionFrame();
         if (t >= 0.0f) {
             DogVector absVec;
-            arg0->m_actor->func_00109348(t * 2.0f, (t + 1.0f) * 2.0f, dir, &turn, &absVec);
+            arg0->m_actor->getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, dir, &turn, &absVec);
             moveY = absVec.m_y;
         }
     }
@@ -566,7 +566,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
             arg0->m_unkCC4 = -2;
             return -2;
         }
-        arg0->m_actor->func_0010A038(dir, moveY, turn);
+        arg0->m_actor->moveBy(dir, moveY, turn);
         arg0->func_00119E1C();
         int *d = arg0->m_sctPos;
         SctCell **s = cells;
@@ -578,7 +578,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
         arg0->m_unkCC4 = 1;
     } else {
         DogVector zero;
-        arg0->m_actor->func_0010A038(zero, moveY, turn);
+        arg0->m_actor->moveBy(zero, moveY, turn);
         func_00215BB4(&dir.m_x);
         arg0->m_unkCC4 = -3;
     }
@@ -666,13 +666,13 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
     DogVector move;
     float moveY = 0.0f;
     float turn = 0.0f;
-    if (arg0->m_actor->func_0010DB18() >= 0) {
+    if (arg0->m_actor->getBlendStep() >= 0) {
         return;
     }
-    float t = arg0->m_actor->func_0010DA4C();
+    float t = arg0->m_actor->getMotionFrame();
     if (t >= 0.0f) {
         DogVector absVec;
-        arg0->m_actor->func_00109348(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &absVec);
+        arg0->m_actor->getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &absVec);
         moveY = absVec.m_y;
     }
     move.m_w = 1.0f;
@@ -711,7 +711,7 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
             return;
         }
     }
-    arg0->m_actor->func_0010A090(dir, moveY, yaw);
+    arg0->m_actor->moveByAndTurn(dir, moveY, yaw);
     arg0->func_00119E1C();
     DogVector now = arg0->m_actor->m_pos;
     func_0017C340(arg0->m_scene->getSctMap(), &now.m_x, (SctCell **)arg0->m_sctPos, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
@@ -726,7 +726,7 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
         arg0->m_unkCA8 = next;
     }
     arg0->m_unkCC4 = 1;
-    if (arg0->m_actor->func_0010DB38() != 0) {
+    if (arg0->m_actor->isBlending() != 0) {
         return;
     }
 
@@ -841,35 +841,35 @@ extern "C" void bwnBlendSubMotion(MagLifeBwn *arg0, int theMotion, float theRati
             if (actor->m_motion_now.m_sub[0].m_no < 0) {
                 return;
             }
-            if (actor->func_0010AA5C(motions.m[theMotion]) == arg0->m_actor->m_motion_now.m_sub[0].m_no) {
-                arg0->m_actor->func_0010BAC4(0, theRatio, 0x14);
+            if (actor->getMotionIDByName(motions.m[theMotion]) == arg0->m_actor->m_motion_now.m_sub[0].m_no) {
+                arg0->m_actor->setSubMotionBlend(0, theRatio, 0x14);
                 return;
             }
-            arg0->m_actor->func_0010B620(0, motions.m[theMotion], D_00297408);
-            arg0->m_actor->func_0010BAC4(0, theRatio, 0x14);
+            arg0->m_actor->playSubMotionByName(0, motions.m[theMotion], D_00297408);
+            arg0->m_actor->setSubMotionBlend(0, theRatio, 0x14);
         }
         else
         {
             if (!(0 <= theMotion && theMotion < (int)(sizeof(motions) / sizeof(motions.m[0])))) {
                 ror_assert(D_002EB870, 0x467, "0 <= theMotion && theMotion < (int)(sizeof(motions)/sizeof(motions[0]))");
             }
-            if (arg0->m_actor->func_0010AA5C(motions.m[theMotion]) == arg0->m_actor->m_motion_now.m_sub[0].m_no) {
-                arg0->m_actor->func_0010B918(0, theRatio);
+            if (arg0->m_actor->getMotionIDByName(motions.m[theMotion]) == arg0->m_actor->m_motion_now.m_sub[0].m_no) {
+                arg0->m_actor->setSubMotionRatio(0, theRatio);
                 return;
             }
-            arg0->m_actor->func_0010B620(0, motions.m[theMotion], D_00297408);
-            arg0->m_actor->func_0010BAC4(0, theRatio, 0x14);
+            arg0->m_actor->playSubMotionByName(0, motions.m[theMotion], D_00297408);
+            arg0->m_actor->setSubMotionBlend(0, theRatio, 0x14);
         }
     } else {
         if (actor->m_motion_now.m_sub[0].m_no >= 0) {
-            actor->func_0010B328(0, -1, 0);
+            actor->playSubMotionByID(0, -1, 0);
         }
     }
 }
 
 extern "C" void func_0012498C(MagLifeBwn *self)
 {
-    self->m_actor->func_0010B328(0, -1, 0);
+    self->m_actor->playSubMotionByID(0, -1, 0);
 }
 
 
@@ -882,8 +882,8 @@ extern "C" void func_001249B4(MagLifeBwn *arg0)
         if (sitMode == 1) {
             DogActor *actor = arg0->m_actor;
             int cur = actor->m_motion_now.m_sub[0].m_no;
-            if (cur < 0 || cur != actor->func_0010A8B8(D_0029812C[0])) {
-                arg0->m_actor->func_0010B620(0, D_0029812C[0], D_00297408);
+            if (cur < 0 || cur != actor->getMotionNoByName(D_0029812C[0])) {
+                arg0->m_actor->playSubMotionByName(0, D_0029812C[0], D_00297408);
             }
             return;
         }
@@ -932,17 +932,17 @@ extern "C" void func_001249B4(MagLifeBwn *arg0)
     DogActor *actor = arg0->m_actor;
     int cur = actor->m_motion_now.m_sub[0].m_no;
     if (cur >= 0) {
-        actor->func_0010BBAC(0);
+        actor->getSubMotionRatio(0);
         int idx = arg0->m_unkCDC;
         if (idx >= 0) {
-            if (cur != arg0->m_actor->func_0010A8B8(D_00298108[idx])) {
-                arg0->m_actor->func_0010B620(0, D_00298108[arg0->m_unkCDC], D_00297408);
-                arg0->m_actor->func_0010BAC4(0, arg0->m_unkCE0, 0xF);
+            if (cur != arg0->m_actor->getMotionNoByName(D_00298108[idx])) {
+                arg0->m_actor->playSubMotionByName(0, D_00298108[arg0->m_unkCDC], D_00297408);
+                arg0->m_actor->setSubMotionBlend(0, arg0->m_unkCE0, 0xF);
             } else {
-                arg0->m_actor->func_0010B918(0, arg0->m_unkCE0);
+                arg0->m_actor->setSubMotionRatio(0, arg0->m_unkCE0);
             }
         } else {
-            float r = arg0->m_actor->func_0010BBAC(0);
+            float r = arg0->m_actor->getSubMotionRatio(0);
             if (r == 0.0f) {
                 func_0012498C(arg0);
             } else {
@@ -950,13 +950,13 @@ extern "C" void func_001249B4(MagLifeBwn *arg0)
                 if (r < 0.0f) {
                     r = 0.0f;
                 }
-                arg0->m_actor->func_0010B918(0, r);
+                arg0->m_actor->setSubMotionRatio(0, r);
             }
         }
     } else {
         if (arg0->m_unkCDC >= 0) {
-            actor->func_0010B620(0, D_00298108[arg0->m_unkCDC], D_00297408);
-            arg0->m_actor->func_0010BAC4(0, arg0->m_unkCE0, 0xF);
+            actor->playSubMotionByName(0, D_00298108[arg0->m_unkCDC], D_00297408);
+            arg0->m_actor->setSubMotionBlend(0, arg0->m_unkCE0, 0xF);
         }
     }
 }
@@ -974,16 +974,16 @@ extern "C" void func_00124D7C(MagLifeBwn *arg0)
     };
     if (mode == 3) {
         if (arg0->m_actor->m_motion_now.m_sub[1].m_no < 0) {
-            arg0->m_actor->func_0010B620(1, "w_blend_wait", nodes);
+            arg0->m_actor->playSubMotionByName(1, "w_blend_wait", nodes);
         }
     } else if (arg0->m_actor->m_motion_now.m_sub[1].m_no >= 0) {
-        arg0->m_actor->func_0010B328(1, -1, nodes);
+        arg0->m_actor->playSubMotionByID(1, -1, nodes);
     }
 }
 
 extern "C" void func_00124E18(MagLifeBwn *self)
 {
-    self->m_actor->func_0010B328(1, -1, 0);
+    self->m_actor->playSubMotionByID(1, -1, 0);
 }
 
 
@@ -1327,7 +1327,7 @@ extern "C" void func_001258A4(MagLifeBwn *arg0)
         int flag = (st >= 0) ? (arg0->m_tbl_motion_state[st].m_flag & 0xF0) : 0x30;
         if (flag != 0) {
             if (flag == 0x10) {
-                arg0->m_actor->func_0010B1B0(arg0->m_actor->func_0010AA5C(D_002EB208), 0, 0.016666694f, -1, -1);
+                arg0->m_actor->changeMotion(arg0->m_actor->getMotionIDByName(D_002EB208), 0, 0.016666694f, -1, -1);
             } else if (flag == 0x30) {
                 arg0->m_actor->m_motion_now.setMainSpeed(0.0f);
             }

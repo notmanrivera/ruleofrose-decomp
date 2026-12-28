@@ -106,9 +106,9 @@ extern "C" void func_001703C0(EffFoot1CheckArg *arg0)
     int temp_v0;
 
     temp_s0 = (DogActor *)arg0->m_actor;
-    temp_f0 = temp_s0->func_0010DA4C();
+    temp_f0 = temp_s0->getMotionFrame();
     if (temp_f0 >= 0.0f) {
-        temp_v0 = temp_s0->func_0010BCC8(-1, temp_f0, temp_f0 + 1.0f);
+        temp_v0 = temp_s0->getMotionEvents(-1, temp_f0, temp_f0 + 1.0f);
         if (temp_v0 & 0x10000000) {
             func_00170158(arg0, 0, "Bip01 L Toe0");
         }

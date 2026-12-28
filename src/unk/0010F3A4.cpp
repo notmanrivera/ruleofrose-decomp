@@ -15,7 +15,7 @@ extern "C" int func_0010423C(int theMin, int theMax);
 
 // 0x0010F3A4: finds the eye material (the first named "...eye...") and
 // resets the blinking.
-void DogActor::func_0010F3A4()
+void DogActor::initEyes()
 {
     void *list = (char *)m_i3r_root + 0x10;
     int num = func_0022AEC0(list);
@@ -34,12 +34,12 @@ void DogActor::func_0010F3A4()
     m_unk490 = 0;
     m_unk494 = 0;
     m_unk48C = 0;
-    func_0010F70C();
+    startBlink();
 }
 
 // 0x0010F480: blinks: after m_unk494 ticks, steps through the closing and
 // opening frames, then waits again 60-90 ticks (or blinks again at once).
-void DogActor::func_0010F480()
+void DogActor::stepBlink()
 {
     if (!(m_unk488 & 1)) {
         return;
@@ -52,7 +52,7 @@ void DogActor::func_0010F480()
     int i = 0;
     for (;;) {
         if (t <= tbl[i]) {
-            func_0010F5E4(tbl[i + 1]);
+            setEyeFrame(tbl[i + 1]);
             break;
         }
         t -= tbl[i];
@@ -73,7 +73,7 @@ void DogActor::func_0010F480()
 }
 
 // 0x0010F5E4: shows eye frame theFrame (0 open, 2 closed).
-void DogActor::func_0010F5E4(int theFrame)
+void DogActor::setEyeFrame(int theFrame)
 {
     if (theFrame == m_unk48C) {
         return;
@@ -101,7 +101,7 @@ void DogActor::func_0010F5E4(int theFrame)
 }
 
 // 0x0010F70C: starts blinking.
-void DogActor::func_0010F70C()
+void DogActor::startBlink()
 {
     if (m_unk484 && m_unk480) {
         m_unk488 = (m_unk488 | 1) & ~2;
@@ -109,7 +109,7 @@ void DogActor::func_0010F70C()
 }
 
 // 0x0010F73C: closes the eyes (starts a blink when not blinking).
-void DogActor::func_0010F73C()
+void DogActor::blinkOnce()
 {
     if (m_unk484 && m_unk480) {
         if (m_unk488 & 1) {
@@ -128,7 +128,7 @@ void DogActor::func_0010F73C()
 }
 
 // 0x0010F7A0
-void DogActor::func_0010F7A0()
+void DogActor::stopBlink()
 {
     if (m_unk484 && m_unk480) {
         if (m_unk488 & 1) {
@@ -144,10 +144,10 @@ void DogActor::func_0010F7A0()
 }
 
 // 0x0010F808: stops blinking with the eyes closed.
-void DogActor::func_0010F808()
+void DogActor::holdEyesClosed()
 {
     if (m_unk484 && m_unk480) {
-        func_0010F5E4(2);
+        setEyeFrame(2);
         m_unk488 &= ~3;
         m_unk490 = 0;
         m_unk494 = 0;

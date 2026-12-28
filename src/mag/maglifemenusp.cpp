@@ -307,11 +307,11 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
                 }
                 ((MagScene *)self->m_scene)->m_unk29120[self->m_chara[0]] = 8;
                 actor[0]->setHide(false);
-                actor[0]->func_0010AF18(0, 0, 0.016666694f, -1, -1);
+                actor[0]->playMotion(0, 0, 0.016666694f, -1, -1);
                 self->m_unk04 = 1;
                 return;
             }
-            if (actor[0]->func_0010A834() == 0) {
+            if (actor[0]->isMotionRunning() == 0) {
                 self->setMode(6);
             }
             break;
@@ -650,10 +650,10 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
         case 6:
             if (self->m_unk04 <= 0) {
                 self->m_unk6C = 2;
-                actor[0]->func_0010BF00(0);
-                actor[0]->func_0010AF18(1, 0, 0.016666694f, -1, -1);
+                actor[0]->setInterpolation(0);
+                actor[0]->playMotion(1, 0, 0.016666694f, -1, -1);
                 self->m_unk04 = 1;
-            } else if (actor[0]->func_0010A834() == 0) {
+            } else if (actor[0]->isMotionRunning() == 0) {
                 self->setMode(8);
             }
             break;

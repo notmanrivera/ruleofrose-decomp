@@ -148,7 +148,7 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
             return 1;
         } else {
             arg0->m_work.m_unk68 = 0;
-            arg0->m_actor->func_0010B1B0((arg0->m_work.m_unk70 == 0) ? 2 : 0xA, 0, arg0->m_work.m_mtnSpeed, -1, -1);
+            arg0->m_actor->changeMotion((arg0->m_work.m_unk70 == 0) ? 2 : 0xA, 0, arg0->m_work.m_mtnSpeed, -1, -1);
             arg0->m_work.m_curMtn = 0;
             arg0->m_work.m_moveState = 1;
             return 0;
@@ -157,12 +157,12 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
     }
     case 4:
         arg0->m_work.m_unk68 = 0;
-        arg0->m_actor->func_0010B1B0((arg0->m_work.m_unk70 == 0) ? 2 : 0xA, 0, arg0->m_work.m_mtnSpeed, -1, -1);
+        arg0->m_actor->changeMotion((arg0->m_work.m_unk70 == 0) ? 2 : 0xA, 0, arg0->m_work.m_mtnSpeed, -1, -1);
         arg0->m_work.m_curMtn = 0;
         arg0->m_work.m_moveState = 1;
         break;
     case 3:
-        arg0->m_actor->func_0010B1B0(arg0->m_unkAB0, 0, arg0->m_work.m_mtnSpeed, -1, -1);
+        arg0->m_actor->changeMotion(arg0->m_unkAB0, 0, arg0->m_work.m_mtnSpeed, -1, -1);
         arg0->m_work.m_curMtn = 0;
         arg0->m_work.m_moveState = 1;
         break;
@@ -228,7 +228,7 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
         }
         break;
     case 1:
-        if (D_006FE6A0[arg0->m_chrID].func_0010A834() == 0) {
+        if (D_006FE6A0[arg0->m_chrID].isMotionRunning() == 0) {
             if (func_00202234(arg0, arg1) == 0) {
                 arg0->m_work.m_moveState = func_00201D58(arg0, arg1);
             }
@@ -252,7 +252,7 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
                 break;
             }
         }
-        if (D_006FE6A0[arg0->m_chrID].func_0010A834() == 0) {
+        if (D_006FE6A0[arg0->m_chrID].isMotionRunning() == 0) {
             func_00202874(arg0, angle);
         }
         float mag = angle;
@@ -302,7 +302,7 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
         break;
     }
     case 3:
-        if (arg0->m_actor->func_0010DB38() == 0) {
+        if (arg0->m_actor->isBlending() == 0) {
             if (arg0->m_work.m_unk68 != 0) {
                 arg0->m_work.m_moveState = 4;
             } else {
@@ -311,9 +311,9 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
         }
         break;
     case 4:
-        if (D_006FE6A0[arg0->m_chrID].func_0010A834() == 0) {
+        if (D_006FE6A0[arg0->m_chrID].isMotionRunning() == 0) {
             int mot = (arg0->m_work.m_pathCount != 0) ? 7 : arg0->m_work.m_unk64;
-            arg0->m_actor->func_0010B1B0(mot, 0x41, arg0->m_work.m_mtnSpeed, -1, -1);
+            arg0->m_actor->changeMotion(mot, 0x41, arg0->m_work.m_mtnSpeed, -1, -1);
             arg0->m_work.m_curMtn = mot;
             arg0->m_work.m_unk68 = 0;
             arg0->m_work.m_moveState = 3;
@@ -519,7 +519,7 @@ extern "C" unsigned int func_00201D58(TskEnemyMove *arg0, float *arg1)
         }
     }
     if (arg0->m_work.m_curMtn != mot) {
-        arg0->m_actor->func_0010B1B0(mot, flag, arg0->m_work.m_mtnSpeed, -1, -1);
+        arg0->m_actor->changeMotion(mot, flag, arg0->m_work.m_mtnSpeed, -1, -1);
         arg0->m_work.m_curMtn = mot;
     } else {
         ret = 0;
@@ -533,7 +533,7 @@ extern "C" int func_00201FA4(TskEnemyMove *arg0, float *arg1, float, float)
   float v2[4];
   float yaw;
   float dist = 70.0f;
-  yaw = arg0->m_actor->func_0010A650();
+  yaw = arg0->m_actor->getCurRotY();
   v1[1] = (v2[1] = arg1[1]);
   v1[0] = arg1[0] + (sinf(yaw) * dist);
   v1[2] = arg1[2] + (cosf(yaw) * dist);
@@ -566,7 +566,7 @@ extern "C" int enemyMoveCheckAhead(TskEnemyMove *arg0, float *arg1)
     int var_v0;
 
     v1[1] = v2[1] = arg1[1];
-    yaw = arg0->m_actor->func_0010A650();
+    yaw = arg0->m_actor->getCurRotY();
     v1[0] = arg1[0] + sinf(yaw) * arg0->m_work.m_walkSpeed;
     v1[2] = arg1[2] + cosf(yaw) * arg0->m_work.m_walkSpeed;
     v2[0] = D_006E97D8[0] + sinf(yaw) * arg0->m_work.m_walkSpeed;
@@ -588,7 +588,7 @@ extern "C" int func_00202234(TskEnemyMove *arg0, float *arg1)
 
     if (func_001D5A0C(&D_007812C0, arg1, arg0->m_oid, 0, 0, info) != 0) {
         func_0016A594(info[4], pos);
-        yaw = atan2f(pos[0] - arg1[0], pos[2] - arg1[2]) - arg0->m_actor->func_0010A650();
+        yaw = atan2f(pos[0] - arg1[0], pos[2] - arg1[2]) - arg0->m_actor->getCurRotY();
         if (yaw < -3.14159265358979323846) {
             yaw += 2.0 * 3.14159265358979323846;
         }
@@ -596,7 +596,7 @@ extern "C" int func_00202234(TskEnemyMove *arg0, float *arg1)
             yaw -= 2.0 * 3.14159265358979323846;
         }
         mot = (yaw > 0.0f) ? 0x10 : 0x11;
-        arg0->m_actor->func_0010B1B0(mot, 0, arg0->m_work.m_mtnSpeed, -1, -1);
+        arg0->m_actor->changeMotion(mot, 0, arg0->m_work.m_mtnSpeed, -1, -1);
         arg0->m_work.m_curMtn = mot;
         arg0->m_work.m_moveState = 1;
         return 1;
@@ -616,12 +616,12 @@ extern "C" int enemyMoveTravel(TskEnemyMove *arg0, float angle)
     DogActor *actor0 = arg0->m_actor;
     y = 0.0f;
     value = y;
-    float yaw = actor0->func_0010A650();
-    if (arg0->m_actor->func_0010DB18() < 0) {
-        float t = arg0->m_actor->func_0010DA4C();
+    float yaw = actor0->getCurRotY();
+    if (arg0->m_actor->getBlendStep() < 0) {
+        float t = arg0->m_actor->getMotionFrame();
         if (t >= y) {
             DogActor *actor = arg0->m_actor;
-            actor->func_00109348(2.0f * t, 2.0f * (t + actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &value, &rot);
+            actor->getAuxMove(2.0f * t, 2.0f * (t + actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &value, &rot);
             y = rot.m_y;
         }
         delta.m_w = 1.0f;
@@ -648,7 +648,7 @@ extern "C" int enemyMoveTravel(TskEnemyMove *arg0, float angle)
         if (diff > 3.14159265358979323846) {
             diff -= 2.0 * 3.14159265358979323846;
         }
-        arg0->m_actor->func_0010A090(delta, y, diff);
+        arg0->m_actor->moveByAndTurn(delta, y, diff);
     }
     return 0;
 }
@@ -666,12 +666,12 @@ extern "C" int enemyMoveTravelAround(TskEnemyMove *arg0)
     DogActor *actor0 = arg0->m_actor;
     y = 0.0f;
     value = y;
-    float yaw = actor0->func_0010A650();
-    if (arg0->m_actor->func_0010DB18() < 0) {
-        float t = arg0->m_actor->func_0010DA4C();
+    float yaw = actor0->getCurRotY();
+    if (arg0->m_actor->getBlendStep() < 0) {
+        float t = arg0->m_actor->getMotionFrame();
         if (t >= y) {
             DogActor *actor = arg0->m_actor;
-            actor->func_00109348(2.0f * t, 2.0f * (t + actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &value, &rot);
+            actor->getAuxMove(2.0f * t, 2.0f * (t + actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &value, &rot);
             y = rot.m_y;
         }
         delta.m_w = 1.0f;
@@ -692,7 +692,7 @@ extern "C" int enemyMoveTravelAround(TskEnemyMove *arg0)
             (((unsigned int)hit[4] >> 23) & 31) != 2) {
             return 2;
         }
-        arg0->m_actor->func_0010A090(delta, y, yaw);
+        arg0->m_actor->moveByAndTurn(delta, y, yaw);
     }
     return 0;
 }
@@ -711,7 +711,7 @@ extern "C" void func_00202874(TskEnemyMove *arg0, float fparg0)
         arg0->m_turnDir = 1;
     }
     if (f5C != temp_s1) {
-        arg0->m_actor->func_0010B1B0(temp_s1, 1, arg0->m_work.m_mtnSpeed, -1, -1);
+        arg0->m_actor->changeMotion(temp_s1, 1, arg0->m_work.m_mtnSpeed, -1, -1);
         arg0->m_work.m_curMtn = temp_s1;
     }
     arg0->m_work.m_moveState = 2;
@@ -772,7 +772,7 @@ left:
 right:
     motion = 0x11;
 play:
-    arg0->m_actor->func_0010B1B0(motion, 0, arg0->m_work.m_mtnSpeed, -1, -1);
+    arg0->m_actor->changeMotion(motion, 0, arg0->m_work.m_mtnSpeed, -1, -1);
     arg0->m_work.m_curMtn = motion;
     arg0->m_work.m_moveState = 1;
 }
@@ -926,7 +926,7 @@ extern "C" void func_0020313C(TskEnemyMove *arg0, unsigned int arg1, float *arg2
         break;
     }
     float lead = speed * dist;
-    float yaw = arg0->m_actor->func_0010A650();
+    float yaw = arg0->m_actor->getCurRotY();
     {
         float target[4];
         SctCell *hits[4];

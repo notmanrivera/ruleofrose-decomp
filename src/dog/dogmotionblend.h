@@ -29,7 +29,7 @@ struct DogMotionTag {
     float m_data[1];                // +0x10: m_numframe frames of values
 };
 
-// A motion's event track: per frame, bits for events (DogActor::func_0010BCC8).
+// A motion's event track: per frame, bits for events (DogActor::getMotionEvents).
 struct DogMotionEvents {
     int m_numframe;                 // +0x00: frames, plus a flag in bit 31
     int m_bits[1];                  // +0x04: one word per frame
@@ -41,7 +41,7 @@ struct DogMotionData {
     int *m_unk04;                   // +0x04: [0] is its link time
     DogMotionTag *m_aux_data;       // +0x08: DogActor::getMotionAuxData
     DogMotionEvents *m_tag_data;    // +0x0C: DogActor::getMotionTagData
-    int m_unk10;                    // +0x10: DogActor::func_0010AF18 flag 0x40 (low byte)
+    int m_unk10;                    // +0x10: DogActor::playMotion flag 0x40 (low byte)
     int m_unk14;                    // +0x14: -1 when empty
     int m_unk18;                    // +0x18: -1 when empty
     char *m_unk1C;                  // +0x1C: name, "<prefix>_<name>"

@@ -68,12 +68,12 @@ extern "C" void pcModeMoveByMotion(MagLifePCMode *arg0, MagLifePC *arg1)
     DogVector move;
     float rot = 0.0f;
     float turn = rot;
-    if (actor->func_0010DB18() < 0) {
-        float t = actor->func_0010DA4C();
+    if (actor->getBlendStep() < 0) {
+        float t = actor->getMotionFrame();
         if (t >= 0.0f) {
             DogVector abs;
             float dt = func_0011D720(arg1);
-            actor->func_00109348(t * 2.0f, (t + dt) * 2.0f, move, &turn, &abs);
+            actor->getAuxMove(t * 2.0f, (t + dt) * 2.0f, move, &turn, &abs);
             rot = abs.m_y;
         }
     }
@@ -279,7 +279,7 @@ extern "C" void pcModeTurnToStick(MagLifePCMode *arg0, MagLifePC *arg1, const Be
     }
     clampAbs(&diff, max);
     actor->addRotY(diff);
-    actor->func_0010E7DC(diff);
+    actor->addBaseRotY(diff);
     pcModeMoveByMotion(arg0, arg1);
 }
 
@@ -493,7 +493,7 @@ extern "C" void live__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D
                 arg1->m_data = 1;
             } else {
             arg1->m_actor->addRotY(turn);
-            arg1->m_actor->func_0010E7DC(turn);
+            arg1->m_actor->addBaseRotY(turn);
             }
         }
     }
@@ -501,7 +501,7 @@ extern "C" void live__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D
 
 extern "C" int pad__22MagLifePCModeAtkWait2DR9MagLifePCRC6BedPad(MagLifePCModeAtkWait2D *arg0, MagLifePC *arg1, const BedPad *arg2)
 {
-    if (arg1->m_actor->func_0010D9EC() < 0.0f) {
+    if (arg1->m_actor->getMotionTime() < 0.0f) {
         pcModeMoveByMotion(arg0, arg1);
         return 0;
     }
@@ -560,7 +560,7 @@ extern "C" void func_0011C974(MagLifePC *, int, int, int);
 extern "C" int func_0011D1CC(MagLifePC *, int, int, int);
 extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
 {
-    if (arg1->m_actor->func_0010A834() == 0) {
+    if (arg1->m_actor->isMotionRunning() == 0) {
         if (arg0->m_next != 0) {
             arg0->m_next = 0;
             if (arg0->m_unk04 < 2) {
@@ -592,7 +592,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
     float minT;
     float maxT;
     func_0012C014(arg1, &minT, &maxT);
-    float t = arg1->m_actor->func_0010DA4C();
+    float t = arg1->m_actor->getMotionFrame();
     if (t < minT || maxT < t) {
         return;
     }
@@ -640,7 +640,7 @@ extern "C" int pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad(MagLifePCModeAt
 {
     if (attackingCross_121C64(arg2->m_trigger)) {
         if ((unsigned short)((arg2->m_press >> BEDPAD_BIT_R1) & 1)) {
-            if (arg1->m_actor->func_0010DA18() >= 0.7f) {
+            if (arg1->m_actor->getMotionTimeRatio() >= 0.7f) {
                 arg0->m_next = 1;
             }
         }
@@ -650,7 +650,7 @@ extern "C" int pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad(MagLifePCModeAt
         float minT;
         float maxT;
         func_0012C014(arg1, &minT, &maxT);
-        if (arg1->m_actor->func_0010DA4C() < minT) {
+        if (arg1->m_actor->getMotionFrame() < minT) {
             arg0->m_next = 0;
             arg0->m_unk04 = 0;
             func_0011C1E8(arg1, 5, 2, 0);
@@ -1216,7 +1216,7 @@ extern "C" void live__19MagLifePCModeReloadR9MagLifePC(MagLifePCModeReload *arg0
         int id = func_0011CE50(arg1);
         if ((unsigned int)id < MAG_MAX_ACTOR) {
             DogActor *actor = arg1->m_scene->getActor(id);
-            actor->func_0010B1B0(actor->func_0010AA5C("wait2"), 1, 0.016666694f, -1, -1);
+            actor->changeMotion(actor->getMotionIDByName("wait2"), 1, 0.016666694f, -1, -1);
         }
         func_0011C1E8(arg1, 0, 0, 0);
     }
@@ -1268,7 +1268,7 @@ extern "C" void live__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
             diff = -0.05f;
         }
         arg1->getActor()->addRotY(diff);
-        arg1->getActor()->func_0010E7DC(diff);
+        arg1->getActor()->addBaseRotY(diff);
     } else if (step == 1 || step == 2) {
         if (func_0012B870(ctrl, step) > 0) {
             func_0011A320(arg1, step + 0x18, -1);

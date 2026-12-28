@@ -9,9 +9,9 @@
 #include "mag/magscene.h"
 
 extern "C" int func_0010423C(int, int);
-extern "C" float func_0010A650__8DogActor(void *);
-extern "C" int func_0010A834__8DogActor(void *);
-extern "C" int func_0010B1B0__8DogActoriifii(void *, int, int, float, int, int);
+extern "C" float getCurRotY__8DogActor(void *);
+extern "C" int isMotionRunning__8DogActor(void *);
+extern "C" int changeMotion__8DogActoriifii(void *, int, int, float, int, int);
 extern "C" void func_00203684(TskEnemyTurn *, float *);
 extern "C" void func_00203828(TskEnemyTurn *, float *);
 extern "C" void enemyTurnTickVoice(TskEnemyTurn *, const float *);
@@ -112,7 +112,7 @@ extern "C" void func_00203684(TskEnemyTurn *self, float *pos)
     float diff;
 
     yaw0 = atan2f(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
-    *p1 = func_0010A650__8DogActor(self->m_actor);
+    *p1 = getCurRotY__8DogActor(self->m_actor);
     diff = yaw0 - yaw1;
     if (diff < -3.14159265358979323846) {
         diff = diff + 6.28318530717958647692;
@@ -129,7 +129,7 @@ extern "C" void func_00203684(TskEnemyTurn *self, float *pos)
             func_00203828(self, pos);
         }
     }
-    if (func_0010A834__8DogActor(D_006FBD80.getActor(self->m_chrID)) == 0) {
+    if (isMotionRunning__8DogActor(D_006FBD80.getActor(self->m_chrID)) == 0) {
         func_00203828(self, pos);
     }
     if (absF(diff) < self->m_stopAngle) {
@@ -146,7 +146,7 @@ extern "C" void func_00203828(TskEnemyTurn *self, float *pos)
     int mtn;
 
     *p0 = atan2f(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
-    yaw1 = func_0010A650__8DogActor(self->m_actor);
+    yaw1 = getCurRotY__8DogActor(self->m_actor);
     diff = yaw0 - yaw1;
     if (diff < -3.14159265358979323846) {
         diff = diff + 6.28318530717958647692;
@@ -162,7 +162,7 @@ extern "C" void func_00203828(TskEnemyTurn *self, float *pos)
         self->m_turnDir = 1;
     }
     if (self->m_curMtn != mtn) {
-        func_0010B1B0__8DogActoriifii(self->m_actor, mtn, 1, self->m_mtnSpeed, -1, -1);
+        changeMotion__8DogActoriifii(self->m_actor, mtn, 1, self->m_mtnSpeed, -1, -1);
         self->m_curMtn = mtn;
     }
 }

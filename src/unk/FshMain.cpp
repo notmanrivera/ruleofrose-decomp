@@ -924,7 +924,7 @@ extern "C" int func_00157230(FshOutAtk *self, int theUseMat, void *theTarget)
     targetPos[0] = mat[3][0];
     targetPos[1] = mat[3][1];
     targetPos[2] = mat[3][2];
-    rot[1] = scene->m_actor[func_001CBE38(game, self->m_id)].func_0010A650();
+    rot[1] = scene->m_actor[func_001CBE38(game, self->m_id)].getCurRotY();
     func_00166B74(self, selfPos);
     for (i = 0; i < 4; i++) {
         float step = i * 20.0f;

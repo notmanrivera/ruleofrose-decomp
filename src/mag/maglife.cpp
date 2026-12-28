@@ -167,7 +167,7 @@ extern "C" DogVector *func_00119FA4(MagLifeControlChara *self)
 extern "C" float func_00119FB0(MagLifeControlChara *self)
 {
     if (self->m_actor)
-        return self->m_actor->func_0010A650();
+        return self->m_actor->getCurRotY();
     return 0.0f;
 }
 
@@ -370,7 +370,7 @@ void MagLifeControlChara::func_0011A14C()
         int theState = func_0011A028();
 
         if (m_tbl_motion_state[theState].m_count > 0) {
-            if (m_actor->func_0010A834() == 0) {
+            if (m_actor->isMotionRunning() == 0) {
                 int *stateGroup = &m_state;
                 stateGroup[1]++;
                 if (stateGroup[1] >= m_tbl_motion_state[theState].m_count) {
@@ -466,7 +466,7 @@ void MagLifeControlChara::func_0011A320(int theState, int theArg)
 
         ASSERT_S(m_actor, D_002E95E8);
         if (next == 0) {
-            if (m_actor->func_0010DB38() != 0)
+            if (m_actor->isBlending() != 0)
                 next = 5;
         }
     } else {
@@ -508,17 +508,17 @@ int MagLifeControlChara::func_0011A4EC(const char *theMotion, int theFlag,
     if (!theMotion)
         return -1;
 
-    int motion = m_actor->func_0010AA5C(theMotion);
+    int motion = m_actor->getMotionIDByName(theMotion);
     if (motion < 0)
-        motion = m_actor->func_0010AB40(theMotion);
+        motion = m_actor->getMotionIDByFullName(theMotion);
     if (motion < 0)
         return motion;
 
     int next = -1;
     if (theInterp) {
-        next = m_actor->func_0010AA5C((const char *)theInterp);
+        next = m_actor->getMotionIDByName((const char *)theInterp);
         if (next < 0)
-            next = m_actor->func_0010AB40((const char *)theInterp);
+            next = m_actor->getMotionIDByFullName((const char *)theInterp);
     }
 
     int next2 = theNext;
@@ -527,7 +527,7 @@ int MagLifeControlChara::func_0011A4EC(const char *theMotion, int theFlag,
         next2 = 0;
     }
 
-    return m_actor->func_0010B1B0(motion, theFlag, theSpeed, next, next2);
+    return m_actor->changeMotion(motion, theFlag, theSpeed, next, next2);
 }
 
 
@@ -591,10 +591,10 @@ void MagLifeControlChara::func_0011A738(int *theSounds)
     if (!m_actor)
         return;
 
-    float f = m_actor->func_0010DA4C();
+    float f = m_actor->getMotionFrame();
     if (!(f >= 0.0f))
         return;
-    if ((m_actor->func_0010BCC8(-1, f, f + 1.0f) & 1) == 0)
+    if ((m_actor->getMotionEvents(-1, f, f + 1.0f) & 1) == 0)
         return;
 
     int sndid = -1;

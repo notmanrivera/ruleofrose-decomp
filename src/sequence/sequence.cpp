@@ -645,16 +645,16 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
         DogActor *actor = (DogActor *)func_001CBDB8(&D_007812C0, arg1);
         switch ((unsigned int)arg2) {
         case 0:
-            actor->func_0010F70C();
+            actor->startBlink();
             break;
         case 1:
-            actor->func_0010F73C();
+            actor->blinkOnce();
             break;
         case 2:
-            actor->func_0010F7A0();
+            actor->stopBlink();
             break;
         case 3:
-            actor->func_0010F808();
+            actor->holdEyesClosed();
             break;
         default:
             return 0;

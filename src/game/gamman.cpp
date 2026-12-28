@@ -1977,7 +1977,7 @@ extern "C" void func_001C6A40(GamMan *self, unsigned int flags)
     if (flags & 0x100104) {
         func_00144334(0);
         if (self->m_dog != 0) {
-            if (D_006FE6A0[self->m_dogChrNo].func_0010A834() == 0) {
+            if (D_006FE6A0[self->m_dogChrNo].isMotionRunning() == 0) {
                 func_001F5E48(self->m_dogOid, 1, -1, 0x100, 0.016666666f, 32769.0f);
             }
             func_001CB384((GamMan *)self, -1);
@@ -4956,7 +4956,7 @@ extern "C" void func_001CDF5C(GamMan *self, int mode, int keepObjects)
         if ((self->m_sysFlg2 & 0x200000) && self->m_pcChrNo != -1) {
             MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
             setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_pcType);
-            system->m_scene.getActor(self->m_pcChrNo)->func_00109B88(3);
+            system->m_scene.getActor(self->m_pcChrNo)->unloadMotions(3);
             setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_pcType);
             setPlayer__9MagSystemii(system, -1, 0);
             self->m_sysFlg2 &= ~0x200000;
@@ -5222,8 +5222,8 @@ extern "C" void func_001CED18(GamMan *self)
                 MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
                 setPlayer__9MagSystemii(system, self->m_pcChrNo, self->m_pcType);
                 MagScene *scene = &system->m_scene;
-                scene->getActor(self->m_pcChrNo)->func_00109B88(1);
-                scene->getActor(self->m_pcChrNo)->func_00109B88(3);
+                scene->getActor(self->m_pcChrNo)->unloadMotions(1);
+                scene->getActor(self->m_pcChrNo)->unloadMotions(3);
                 setPlayer__9MagSystemii(system, -1, 0);
                 self->m_pc = 0;
                 self->m_pcActor = 0;
@@ -5754,7 +5754,7 @@ extern "C" int func_001D0758(GamMan *arg0, unsigned int arg1, float *arg2)
             actor = (void *)arg0->getObjStat(arg1);
             break;
         }
-        *arg2 = D_006FE6A0[static_cast<ObjStat *>(actor)->m_chrID].func_0010A650();
+        *arg2 = D_006FE6A0[static_cast<ObjStat *>(actor)->m_chrID].getCurRotY();
         return 1;
     }
     return 0;

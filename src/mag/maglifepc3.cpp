@@ -83,7 +83,7 @@ extern "C" float func_0011D720(MagLifePC *arg0)
         ror_assert(__FILE__, 0x69, "0 <= m_health_stat && m_health_stat < HEALTH_END");
     }
     temp_f20 = g_healthSpeed[(unsigned int) arg0->m_health_stat];
-    return temp_f20 * arg0->m_actor->func_0010DAD8();
+    return temp_f20 * arg0->m_actor->getMotionFrameSpeed();
 }
 
 extern "C" int func_0011D790(MagLifePC *arg0, int arg1, int arg2, int arg3, int arg4, float fparg0)
@@ -108,9 +108,9 @@ extern "C" int func_0011D7C0(MagLifePC *arg0, const char *theMotion, int arg2, c
             char *temp_s3 = &s_jnfcName[5];
             char *temp_s6 = s_jnfcName;
             strcpy(temp_s3, theMotion + 3);
-            var_s0 = arg0->m_actor->func_0010AB40(temp_s6);
+            var_s0 = arg0->m_actor->getMotionIDByFullName(temp_s6);
             if (var_s0 < 0) {
-                var_s0 = arg0->m_actor->func_0010AB40(theMotion);
+                var_s0 = arg0->m_actor->getMotionIDByFullName(theMotion);
                 if (var_s0 < 0) {
                     var_v0 = var_s0;
                     goto end;
@@ -118,22 +118,22 @@ extern "C" int func_0011D7C0(MagLifePC *arg0, const char *theMotion, int arg2, c
             }
             if (arg3 != 0) {
                 strcpy(temp_s3, arg3 + 3);
-                var_s5 = arg0->m_actor->func_0010AB40(temp_s6);
+                var_s5 = arg0->m_actor->getMotionIDByFullName(temp_s6);
                 if (var_s5 < 0) {
-                    var_s5 = arg0->m_actor->func_0010AB40(arg3);
+                    var_s5 = arg0->m_actor->getMotionIDByFullName(arg3);
                 }
             }
         } else {
-            var_s0 = arg0->m_actor->func_0010AA5C(theMotion);
+            var_s0 = arg0->m_actor->getMotionIDByName(theMotion);
             if (var_s0 < 0) {
                 var_v0 = var_s0;
                 goto end;
             }
             if (arg3 != 0) {
-                var_s5 = arg0->m_actor->func_0010AA5C(arg3);
+                var_s5 = arg0->m_actor->getMotionIDByName(arg3);
             }
         }
-        return arg0->m_actor->func_0010B1B0(var_s0, arg2, fparg0, var_s5, arg4);
+        return arg0->m_actor->changeMotion(var_s0, arg2, fparg0, var_s5, arg4);
     }
 end:
     return var_v0;
@@ -145,7 +145,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     if (!theFileName) {
         ror_assert(__FILE__, 0xFC, "theFileName");
     }
-    arg0->m_actor->func_00109B88(arg1);
+    arg0->m_actor->unloadMotions(arg1);
     FileReader reader;
     FileReadReq req;
     req.init();
@@ -181,7 +181,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     req.m_unk20 = 1;
     reader.func_001BE524(&req, 0);
     BedPfh pfh2(p);
-    if (arg0->m_actor->func_0010C568(&pfh2, arg1) <= 0) {
+    if (arg0->m_actor->attachMotionPack(&pfh2, arg1) <= 0) {
         D_006E9800.free(p);
         return 0;
     }
@@ -194,7 +194,7 @@ extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
     if (arg2 >= 0) {
         temp_s3 = arg2;
     }
-    arg0->m_actor->func_00109B88(temp_s3);
+    arg0->m_actor->unloadMotions(temp_s3);
     int var_s2 = 0;
     if (arg1 < 0) {
         switch (arg0->m_attack_stat) {
@@ -219,7 +219,7 @@ extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
     } else {
         var_s2 = arg1;
     }
-    arg0->m_actor->func_0010C17C("data/ch/pc/pc/MOTIONPK.RPK", var_s2, temp_s3);
+    arg0->m_actor->loadMotionPack("data/ch/pc/pc/MOTIONPK.RPK", var_s2, temp_s3);
 }
 
 extern "C" void func_0011DD40(MagLifePC *arg0)
@@ -227,7 +227,7 @@ extern "C" void func_0011DD40(MagLifePC *arg0)
     if (arg0->m_actor != 0) {
         int wep = func_0011CB70(arg0, func_0011C520(arg0));
         arg0->m_weapon = wep;
-        if (arg0->m_actor->func_0010A8B8(D_00298178[wep].m_motion) < 0) {
+        if (arg0->m_actor->getMotionNoByName(D_00298178[wep].m_motion) < 0) {
             func_0011DC64(arg0, s_weaponPack[arg0->m_weapon], -1);
             func_0011DF7C(arg0);
             if (arg0->m_actor->m_motion_now.getMainMotionNo() <= 0) {
@@ -256,7 +256,7 @@ extern "C" int func_0011DE78(MagLifePC *arg0, const char *theMotion, float fparg
     if (theMotion == 0) {
         ror_assert(__FILE__, 0x1F6, "theMotion != __null");
     }
-    temp_s2 = arg0->m_actor->func_0010AA9C(theMotion);
+    temp_s2 = arg0->m_actor->getMotionNoByFullName(theMotion);
     if (arg0->m_unkF4 < 0) {
         func_0011D7C0(arg0, theMotion, 0, 0, -1, fparg0);
         arg0->m_unkF4 = temp_s2;
@@ -272,7 +272,7 @@ extern "C" int func_0011DF14(MagLifePC *arg0)
     if (arg0->m_actor == 0) {
         ror_assert(__FILE__, 0x20E, "m_actor");
     }
-    if (arg0->m_actor->func_0010A834() == 0) {
+    if (arg0->m_actor->isMotionRunning() == 0) {
         arg0->m_unkF4 = -1;
         return 1;
     }

@@ -399,7 +399,7 @@ read from the draft; the names in brackets are ours **[I]**:
 
 `func_0013262C` (`src/mag/magscene.cpp:645`) updates the actors: for each
 of the 128 slots that holds a loaded model it runs
-`DogActor::func_0010D388` (motion commands, blending, eyes). With argument
+`DogActor::updateMotion` (motion commands, blending, eyes). With argument
 0 it skips actors whose scene flag has bit 3 (8); with argument 1 it runs
 only those. **[M]**
 
@@ -411,7 +411,7 @@ flowchart TD
     SceneUpd --> EffExec["EffMan exec<br/>func_0017772C"]
     SceneUpd --> LifeLive["MagLifeManager::live(mask)"]
     SceneUpd --> PC["MagLifePC::live"]
-    SceneUpd --> Actors["func_0013262C<br/>DogActor::func_0010D388 x128"]
+    SceneUpd --> Actors["func_0013262C<br/>DogActor::updateMotion x128"]
     Update --> SndFrame["SndMan frame<br/>func_0017F200"]
     Update --> Draw["beginDraw, i3d"]
     Draw --> SceneDraw["MagScene::func_0013BCC0<br/>scene render, asm"]
@@ -539,7 +539,7 @@ are read from matched code **[M]**; the words used for them are ours.
 
 Slot lists: `src/dog/dogmodel.h:100-113`, `src/dog/dogactor.h:89-97`.
 The per-frame actor update that the scene calls is not virtual:
-`DogActor::func_0010D388` (`dogactor.cpp:2917`, matched).
+`DogActor::updateMotion` (`dogactor.cpp:2917`, matched).
 
 ```mermaid
 flowchart TD

@@ -216,15 +216,15 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         DogActor *actor = &D_006FE6A0[D_007812C0.getPcChrNo()];
         int mtnR, mtnO, mtnL, mtnT;
         if (isPcJnfc(&D_007812C0)) {
-            mtnR = actor->func_0010AA9C("jnfc_doorr_open__x");
-            mtnO = actor->func_0010AA9C("jnfc_dooro_open__y");
-            mtnL = actor->func_0010AA9C("jnfc_doorl_open__x");
-            mtnT = actor->func_0010AA9C("jnfc_doort_open__y");
+            mtnR = actor->getMotionNoByFullName("jnfc_doorr_open__x");
+            mtnO = actor->getMotionNoByFullName("jnfc_dooro_open__y");
+            mtnL = actor->getMotionNoByFullName("jnfc_doorl_open__x");
+            mtnT = actor->getMotionNoByFullName("jnfc_doort_open__y");
         } else {
-            mtnR = actor->func_0010AA9C("pc_doorr_open__x");
-            mtnO = actor->func_0010AA9C("pc_dooro_open__y");
-            mtnL = actor->func_0010AA9C("pc_doorl_open__x");
-            mtnT = actor->func_0010AA9C("pc_doort_open__y");
+            mtnR = actor->getMotionNoByFullName("pc_doorr_open__x");
+            mtnO = actor->getMotionNoByFullName("pc_dooro_open__y");
+            mtnL = actor->getMotionNoByFullName("pc_doorl_open__x");
+            mtnT = actor->getMotionNoByFullName("pc_doort_open__y");
         }
         TskFrameDoor *door = (TskFrameDoor *)theParam;
         int kind;
@@ -1536,6 +1536,6 @@ extern "C" int func_001F5680(int arg0, unsigned int arg1) {
         obj->m_damageFlg[0] &= ~16;
         break;
     }
-    D_006FBD80.getActor(id)->func_0010EBA0(node, 1.0f);
+    D_006FBD80.getActor(id)->setNodeScale(node, 1.0f);
     return 1;
 }

@@ -746,7 +746,7 @@ int GrgOutWalk::exec()
             func_001DB71C(D_007812C0.getObjStat(self->m_unk3C), target);
             func_001D890C((ObjStat *)self->m_objStat, pos);
             float yaw = atan2f(target[0] - pos[0], target[2] - pos[2]);
-            rot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_id))->func_0010A650();
+            rot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(yaw - rot[1]);
             int dir = (diff < 0.0f) ? 3 : 4;
             func_001F13A8(self->m_id, dir, 0, 1, (diff < 0.0f) ? -diff : diff, 1.0f, 32769.0f);
@@ -755,8 +755,8 @@ int GrgOutWalk::exec()
         break;
     case 2:
         if (GrgMoveDone(self) != 0) {
-            targetRot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_unk3C))->func_0010A650();
-            rot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_id))->func_0010A650();
+            targetRot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_unk3C))->getCurRotY();
+            rot[1] = D_006FBD80.getActor(func_001CBE38(&D_007812C0, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(targetRot[1] - rot[1]);
             int anim;
             if (diff > -1.5707963267948966 && diff < 1.5707963267948966) {

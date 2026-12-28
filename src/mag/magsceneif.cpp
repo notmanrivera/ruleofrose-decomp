@@ -120,7 +120,7 @@ int MagSceneIFChara::func_001437C0(int theCharaID, const char *theName)
     char buf[0x100];
     ASSERT(m_scene_ptr);
     DogActor *actor = &m_scene_ptr->m_actor[theCharaID];
-    int r = actor->func_0010AB40(theName);
+    int r = actor->getMotionIDByFullName(theName);
     if (r < 0) {
         utlStrCopy(buf, 0x100, theName);
         buf[0xFF] = 0;
@@ -130,7 +130,7 @@ int MagSceneIFChara::func_001437C0(int theCharaID, const char *theName)
                 break;
             }
         }
-        r = actor->func_0010AA5C(buf);
+        r = actor->getMotionIDByName(buf);
     }
     return r;
 }
@@ -154,7 +154,7 @@ const char *MagSceneIFChara::func_001438B0(int theCharaID, int theMotionID)
     ASSERT(m_scene_ptr);
     ASSERT(theCharaID >= 0);
     ASSERT(theMotionID >= 0);
-    return m_scene_ptr->m_actor[theCharaID].func_0010DA98(theMotionID);
+    return m_scene_ptr->m_actor[theCharaID].getMotionName(theMotionID);
 }
 
 

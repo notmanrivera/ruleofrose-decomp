@@ -783,7 +783,7 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
             float rotY = p[3];
             normAngle(&rotY);
             setEntityRotY(self->m_actor, rotY);
-            self->m_actor->func_0010ED2C(rotY);
+            self->m_actor->setBaseRotY(rotY);
             return r;
         }
         break;
@@ -927,7 +927,7 @@ extern "C" int func_0011BE30(MagLifePC *self)
 {
     DogActor *actor = self->m_actor;
     if (actor) {
-        return actor->func_0010DB38();
+        return actor->isBlending();
     }
     return 0;
 }
@@ -946,7 +946,7 @@ extern "C" void reset4MapJump__9MagLifePC(MagLifePC *self)
     unsigned int id = func_0011CE50(self);
     if (id < 0x80) {
         DogActor *actor = self->m_scene->getActor(id);
-        actor->func_0010B1B0(actor->func_0010AA5C("wait2"), 1, 0.016666694f, -1, -1);
+        actor->changeMotion(actor->getMotionIDByName("wait2"), 1, 0.016666694f, -1, -1);
     }
 }
 

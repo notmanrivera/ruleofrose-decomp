@@ -155,23 +155,23 @@ extern "C" void live__11MagLifeTest(MagLifeTest *self)
     if (self->m_actor == 0) {
         return;
     }
-    self->m_actor->func_0010A650();
+    self->m_actor->getCurRotY();
     int cnt = ++D_00298B78;
     int mode = self->m_unk80;
     if (mode != 0) {
         if (mode == 1) {
-            self->m_actor->func_0010B1B0(0xAC, 0, 0.016666694f, -1, -1);
+            self->m_actor->changeMotion(0xAC, 0, 0.016666694f, -1, -1);
             D_00298B78 = 0;
             self->m_unk80 = 2;
         } else if (mode == 2) {
             if (cnt >= 0x2B) {
-                self->m_actor->func_0010B1B0(5, 0x40, 0.016666694f, -1, -1);
+                self->m_actor->changeMotion(5, 0x40, 0.016666694f, -1, -1);
                 D_00298B78 = 0;
                 self->m_unk80 = 3;
             }
         } else if (mode == 3) {
             if (cnt >= 5) {
-                self->m_actor->func_0010B1B0(1, 1, 0.016666694f, -1, -1);
+                self->m_actor->changeMotion(1, 1, 0.016666694f, -1, -1);
                 D_00298B78 = 0;
                 self->m_unk80 = 0;
             }
@@ -180,11 +180,11 @@ extern "C" void live__11MagLifeTest(MagLifeTest *self)
     DogVector delta;
     float rot = 0.0f;
     float turn = 0.0f;
-    if (self->m_actor->func_0010DB18() < 0) {
-        float t = self->m_actor->func_0010DA4C();
+    if (self->m_actor->getBlendStep() < 0) {
+        float t = self->m_actor->getMotionFrame();
         if (t >= 0.0f) {
             DogVector abs;
-            self->m_actor->func_00109348(2.0f * t, 2.0f * (t + self->m_actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &turn, &abs);
+            self->m_actor->getAuxMove(2.0f * t, 2.0f * (t + self->m_actor->m_motion_now.m_main.m_speed / 0.016666694f), delta, &turn, &abs);
             rot = abs.m_y;
         }
         delta.m_y = 0.0f;
@@ -194,7 +194,7 @@ extern "C" void live__11MagLifeTest(MagLifeTest *self)
             ror_assert("mag/maglifetest.cpp", 0xBA, "(vry >= -DOG_PI) && (vry < DOG_PI)");
         }
         vecTurnY(&delta.m_x, vry);
-        self->m_actor->func_0010A038(delta, rot, self->m_unk84);
+        self->m_actor->moveBy(delta, rot, self->m_unk84);
     }
 }
 

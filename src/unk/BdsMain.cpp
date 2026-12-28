@@ -84,7 +84,7 @@ STATIC_ASSERT(sizeof(BdsOutWin) == 0x3C, BdsOutWin_size);
 extern int _vt$7BdsMain;
 
 extern "C" int func_0010423C(int, int);
-extern "C" float func_0010A650__8DogActor(void *);
+extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_00144244(void);
 extern "C" int func_0014A21C(BdsMain *);
@@ -554,7 +554,7 @@ extern "C" int func_0014A9E8(BdsOutStared *self, float *outAngle, float limit)
 
     func_00166B74(self, posA);
     func_0016A7AC(posB);
-    yaw = func_0010A650__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((ACHRstat *)self->m_objStat)->m_chrID]);
+    yaw = getCurRotY__8DogActor(&MagSystem::m_current_system->m_scene.m_actor[((ACHRstat *)self->m_objStat)->m_chrID]);
     ang = atan2f(posB[0] - posA[0], posB[2] - posA[2]) - yaw;
     if (ang < -3.14159265358979323846) {
         ang += 6.28318530717958647692;

@@ -288,7 +288,7 @@ extern "C" int func_00144820(HfmCmdArg *arg0)
         }
         no = func_00103E94();
         if (no >= 0) {
-            D_006FBD80.getActor(no)->func_0010B620(0, 0, 0);
+            D_006FBD80.getActor(no)->playSubMotionByName(0, 0, 0);
         }
     }
     return 0;
@@ -473,7 +473,7 @@ extern "C" int func_00144AE0(HfmCmdArg *arg0)
         if (idx < 0) {
             idx = 0;
         }
-        scene->m_actor[idx].func_0010B620(arg0->m_arg2, (const char *)arg0->m_arg3, (const char **)arg0->m_arg4);
+        scene->m_actor[idx].playSubMotionByName(arg0->m_arg2, (const char *)arg0->m_arg3, (const char **)arg0->m_arg4);
         break;
     }
     case 0x73706D6E:
@@ -1801,7 +1801,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                 func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                 func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+                self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
                 func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
                 int side = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
                 self->m_unk60 = side;
@@ -2112,7 +2112,7 @@ extern "C" void func_00148620(HfmOutRide *self)
                     actor->m_pos.m_y = vec[1];
                     actor->m_pos.m_z = vec[2];
                     actor->m_dirty = 1;
-                    self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+                    self->m_unk94 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
                     self->m_unk60 = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
                     ((HfmMain *)self->m_owner)->m_unk23C = self->m_unk60;
                     if (self->m_unk60 == 0) {

@@ -31,7 +31,7 @@ extern "C" void func_001D8A8C(ObjStat *, float *);
 #include "sdk/libvu0.h"
 #include "game/gamoid.h"
 extern "C" float atan2f(float,float);
-extern "C" float func_0010A650__8DogActor(void *);
+extern "C" float getCurRotY__8DogActor(void *);
 inline DogActor *cActor(int n) { MagScene *s = &D_006FBD80; return &s->m_actor[n]; }
 inline float *cGetBone(const char *name,float *mat,DogActor *actor) {
     if (!actor->m_i3r_root) ror_assert(D_002F19F0,305,D_002F1A00);
@@ -277,7 +277,7 @@ extern "C" int func_001672E8(EmyOut *theOut, float fparg0, unsigned int arg1)
     pos2[1] = mat[3][1];
     pos2[2] = mat[3][2];
     float yaw = atan2f(pos1[0] - pos2[0], pos1[2] - pos2[2]);
-    float rot = func_0010A650__8DogActor(D_006FBD80.getActor(func_001CBE38(&D_007812C0, arg0->m_oid)));
+    float rot = getCurRotY__8DogActor(D_006FBD80.getActor(func_001CBE38(&D_007812C0, arg0->m_oid)));
     float angle = ABS_F(wrap_angle(yaw - rot));
     if (angle < fparg0) {
         ret = 1;
@@ -376,7 +376,7 @@ extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
     func_00166B74(theOut,origin);
     sceVu0SubVector(arg1,pos,origin);
     float angle=atan2f(arg1[0],arg1[2]);
-    float yaw=func_0010A650__8DogActor(cActor(func_001CBE38(&D_007812C0,arg0->m_oid)));
+    float yaw=getCurRotY__8DogActor(cActor(func_001CBE38(&D_007812C0,arg0->m_oid)));
     angle=angle-yaw;
     mat[1]=yaw;
     if (angle < -3.14159265358979323846) angle += 6.28318530717958647692;
@@ -427,7 +427,7 @@ extern "C" void func_00167D88(EmyOut *theOut, float *arg1, float fparg0)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float rot[4];
-    rot[1] = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
+    rot[1] = getCurRotY__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
     func_00166B74(theOut, arg1);
     float x = arg1[0] + sinf(rot[1]) * fparg0;
     arg1[1] += 0.0f;
@@ -453,7 +453,7 @@ extern "C" float func_00167E38(EmyOut *rawArg0)
     }
     func_00166B74(rawArg0, selfPos);
     float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
-    rot[1] = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_targetOid) & 0xFFFF]);
+    rot[1] = getCurRotY__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_targetOid) & 0xFFFF]);
     return ABS_F(wrap_angle(yaw - rot[1]));
 }
 
@@ -471,7 +471,7 @@ extern "C" void emyPlayMotion(EmyOut *theOut, int arg1, int arg2)
         rate = 0.016666666f;
     }
     if (func_001E7D7C(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
-        float angle = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
+        float angle = getCurRotY__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
         func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
         return;
     }
@@ -486,7 +486,7 @@ extern "C" void func_001681C8(EmyOut *theOut, int arg1, int arg2, float fparg0)
         arg0->m_owner->m_unk2C = 0;
     }
     if (func_001E7D7C(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
-        float angle = func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
+        float angle = getCurRotY__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0, arg0->m_oid)]);
         int handle = arg0->m_oid;
         yaw[1] = angle;
         func_001F603C(handle, arg1, -1, arg2, fparg0, angle, 1);
@@ -671,7 +671,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
     if (v != 0.0f) rate=v*0.016666666f;
     else rate=0.016666666f;
     if (func_001E7D7C(&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
-        float angle=func_0010A650__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0,self->m_oid)]);
+        float angle=getCurRotY__8DogActor(&D_006FE6A0[func_001CBE38(&D_007812C0,self->m_oid)]);
         int handle=self->m_oid;
         bSetYaw(yaw,angle);
         func_001F603C(handle,motion,-1,flags,rate,angle,1);
@@ -826,13 +826,13 @@ extern "C" int func_00168A30(EmyOut *theOut, int *arg1, int *arg2, int *arg3, in
         pos[0] += delta[0] * t;
         pos[1] += delta[1] * t;
         pos[2] += delta[2] * t;
-        targetRot[1] = func_0010A650__8DogActor(D_006FBD80.getActor(actorIdx));
+        targetRot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(actorIdx));
         targetRot[1] = wrap_angle(targetRot[1] + rotOffset);
         int myIdx = func_001CBE38(&D_007812C0, arg0->m_oid);
         float zero = 0.0f;
         rot[2] = zero;
         rot[0] = zero;
-        rot[1] = func_0010A650__8DogActor(D_006FBD80.getActor(myIdx));
+        rot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(myIdx));
         float diff = wrap_angle(targetRot[1] - rot[1]);
         rot[1] = wrap_angle(rot[1] + diff * t);
     }
@@ -884,7 +884,7 @@ extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
     float zero = 0.0f;
     rot[2] = zero;
     rot[0] = zero;
-    float yaw = func_0010A650__8DogActor(actor);
+    float yaw = getCurRotY__8DogActor(actor);
     rot[1] = yaw;
     rot[1] = wrap_angle((float)((double)(yaw + rotOffset) + 3.14159265358979323846));
     func_001D8A8C((ObjStat *)arg0->m_achr, rot);

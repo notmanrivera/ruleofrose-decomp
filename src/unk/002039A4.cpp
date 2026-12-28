@@ -112,7 +112,7 @@ extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
         break;
     }
     float lead = speed * 3.0f;
-    float yaw = self->m_actor->func_0010A650();
+    float yaw = self->m_actor->getCurRotY();
     outPos[0] += sinf(yaw) * lead;
     outPos[2] += cosf(yaw) * lead;
 }

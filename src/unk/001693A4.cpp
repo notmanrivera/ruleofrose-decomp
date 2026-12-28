@@ -357,7 +357,7 @@ extern "C" int func_00169BAC(float farg0, float farg1, int arg2, unsigned int ar
             register float dx PS2_REG("$f12") = tx - sx;
             register float dz PS2_REG("$f13") = tz - sz;
             yaw = atan2f(dx, dz);
-            rot = getSceneActor(scene, func_001CBE38(&D_007812C0, id))->func_0010A650();
+            rot = getSceneActor(scene, func_001CBE38(&D_007812C0, id))->getCurRotY();
             ang = ABS_F(wrap_angle(yaw - rot));
             if (ang < farg1) {
                 ret = 1;

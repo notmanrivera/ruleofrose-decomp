@@ -58,7 +58,7 @@ TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
 }
 
 int emyPlaySound(unsigned int, int);
-extern "C" float func_0010A650__8DogActor(void *);
+extern "C" float getCurRotY__8DogActor(void *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
 extern "C" int func_001330F4(MagScene *, int);
 extern "C" int func_001FA768(TskDamage *task, unsigned int kind, int *part);
@@ -99,7 +99,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
     int part;
     float from[4];
     float pos[4];
-    rot[1] = func_0010A650__8DogActor(D_006FBD80.getActor(self->m_chrID));
+    rot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(self->m_chrID));
     part = 0;
     func_001D05F4(&D_007812C0, (unsigned int)theArg1, from);
     func_001D890C(self->m_obj, pos);

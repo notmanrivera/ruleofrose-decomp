@@ -874,7 +874,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         break;
     }
     if (arg1->m_bwn->func_0011A028() == 0x20) {
-        float t = arg1->m_bwn->getActor()->func_0010DA4C();
+        float t = arg1->m_bwn->getActor()->getMotionFrame();
         if ((t >= 0.0f && t < 1.0f) || (t >= 10.0f && t < 11.0f)) {
             arg1->m_bwn->func_0011A704(0x13);
         }
@@ -970,7 +970,7 @@ extern "C" void live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtr
         if (func_0010344C(arg1->m_unk64) == 0) {
             func_0012A56C(arg1, 1, 0, 0);
         }
-        float t = arg1->m_bwn->getActor()->func_0010DA4C();
+        float t = arg1->m_bwn->getActor()->getMotionFrame();
         if ((t >= 10.0f && t < 11.0f) || (t >= 25.0f && t < 26.0f) || (t >= 42.0f && t < 43.0f)) {
             arg1->m_bwn->func_0011A704(0xB);
         }
@@ -1455,7 +1455,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         subVec(dir, pos);
         float diff = clampRot(wrapRot(vecYaw(&dir.m_x) - arg1->m_bwn->func_00119FB0()));
         arg1->m_bwn->getActor()->addRotY(diff);
-        arg1->m_bwn->getActor()->func_0010E7DC(diff);
+        arg1->m_bwn->getActor()->addBaseRotY(diff);
         float dist = vecLength(&dir.m_x) - (arg0->m_unk20 - 20.0f);
         if (dist != 0.0f) {
             if (dist > 1.0f) {
@@ -1591,7 +1591,7 @@ extern "C" void init__23MagLifeBwnCtrlModeWoundR14MagLifeBwnCtrl(MagLifeBwnCtrlM
     if (actor == 0) {
         ror_assert(D_002EBE28, 0xB73, "actor");
     }
-    int motion = actor->func_0010AA5C("dmgl_wait");
+    int motion = actor->getMotionIDByName("dmgl_wait");
     if (motion != actor->m_motion_now.getMainMotionNo()) {
         MagLifeBwn *bwn = arg1->m_bwn;
         bwn->m_frame = -1;
@@ -1832,7 +1832,7 @@ extern "C" void func_0012A9EC(MagLifeBwnCtrl *arg0, MagBwnVec4 *arg1)
         if (arg0->m_bwn->getActor() != 0) {
             DogActor *actor = arg0->m_bwn->getActor();
             *(u_long128 *)arg1 = *(u_long128 *)&actor->m_rot;
-            arg1->y = actor->func_0010A650();
+            arg1->y = actor->getCurRotY();
         }
     }
 }

@@ -167,14 +167,14 @@ inline void TskEnemyMove::set_rot_y(float y)
     m_actor->m_rot.m_y = y;
     m_actor->normalizeRot();
     m_actor->m_dirty = 1;
-    m_actor->func_0010ED2C(y);
+    m_actor->setBaseRotY(y);
     m_actor->setRotOffset(0.0f, 0.0f, 0.0f);
 }
 
 inline void TskEnemyMove::get_dest_and_start_rot(float *pos, float &destRot, float &startRot)
 {
     destRot = atan2f(m_work.m_pathPts[m_work.m_pathIdx][0] - pos[0], m_work.m_pathPts[m_work.m_pathIdx][2] - pos[2]);
-    startRot = m_actor->func_0010A650();
+    startRot = m_actor->getCurRotY();
 }
 
 #endif

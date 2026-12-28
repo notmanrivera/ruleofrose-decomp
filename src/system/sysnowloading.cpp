@@ -470,7 +470,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         return (func_00213E78(&D_007A4440, (const char *)arg1) == 0) ? 0 : 0xCCCCCCCC;
     case 17:
         if (func_001D046C(&D_007812C0, arg1) != 0) {
-            return (D_006FE6A0[func_001CBE38(&D_007812C0, arg1)].func_0010A834() == 0) ? 0 : 0xCCCCCCCC;
+            return (D_006FE6A0[func_001CBE38(&D_007812C0, arg1)].isMotionRunning() == 0) ? 0 : 0xCCCCCCCC;
         }
         return 0;
     case 18:
@@ -2582,7 +2582,7 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
             int ret = 0;
             temp_v0 = func_001CBE38(&D_007812C0, arg1);
             if (temp_v0 != -1) {
-                ret = D_006FE6A0[temp_v0].func_0010AA5C((const char *)arg2);
+                ret = D_006FE6A0[temp_v0].getMotionIDByName((const char *)arg2);
             }
             return ret;
         }
@@ -2607,7 +2607,7 @@ block_16:
         case 30:
             return func_001330F4(D_006E9840.getScene(), temp_s1);
         case 31:
-            *(float *)arg2 = D_006FE6A0[temp_s1].func_0010D9EC();
+            *(float *)arg2 = D_006FE6A0[temp_s1].getMotionTime();
             break;
         case 32:
             *(float *)arg2 = func_001333E4(D_006E9840.getScene(), temp_s1, -1);

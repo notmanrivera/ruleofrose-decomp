@@ -21,7 +21,7 @@ extern "C" int func_001FD424(TskEnemyAct *arg0)
     switch (arg0->m_step) {
     case 0:
         emyPlaySound(arg0->m_oid, 0xB);
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
+        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
         arg0->m_step = 1;
         arg0->m_timer = 0;
         break;
@@ -76,7 +76,7 @@ extern "C" int func_001FD6BC(TskEnemyAct *arg0)
     switch (arg0->m_step) {
     case 0:
         emyPlaySound(arg0->m_oid, 0xB);
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
+        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
         arg0->m_step++;
         arg0->m_timer = 0;
         break;
@@ -149,7 +149,7 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
     switch (arg0->m_step) {
     case 0:
         emyPlaySound(arg0->m_oid, 0xB);
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
+        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
         arg0->m_step++;
         arg0->m_timer = 0;
         break;
@@ -207,7 +207,7 @@ extern "C" int func_001FDDB8(TskEnemyAct *arg0)
 {
     float pos0[4];
     float pos1[4];
-    float baseYaw = D_006FE6A0[arg0->m_chrID].func_0010A650();
+    float baseYaw = D_006FE6A0[arg0->m_chrID].getCurRotY();
     func_001D890C(arg0->m_obj, pos0);
     for (int i = 0; i < 3; i++) {
         float yaw = baseYaw - kBackYaw[i];
@@ -234,7 +234,7 @@ extern "C" int func_001FDF8C(TskEnemyAct *arg0)
 {
     float pos0[4];
     float pos1[4];
-    float baseYaw = D_006FE6A0[arg0->m_chrID].func_0010A650();
+    float baseYaw = D_006FE6A0[arg0->m_chrID].getCurRotY();
     func_001D890C(arg0->m_obj, pos0);
     for (int i = 0; i < 3; i++) {
         float yaw = baseYaw - kFrontYaw[i];
@@ -604,7 +604,7 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
         float offset[4];
         float mtx[4][4];
         DogActor *actor = D_006FBD80.getActor(chrID);
-        actor->func_0010EBA0(bone, 0.0f);
+        actor->setNodeScale(bone, 0.0f);
         offset[0] = 0.0f;
         offset[1] = 0.0f;
         offset[2] = 0.0f;
@@ -933,7 +933,7 @@ extern "C" int func_001FFCE0(TskEnemyAct *arg0)
     switch (arg0->m_step) {
     case 0:
         emyPlaySound(arg0->m_oid, 0x13);
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
+        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
         arg0->m_step++;
         arg0->m_timer = 0;
         break;

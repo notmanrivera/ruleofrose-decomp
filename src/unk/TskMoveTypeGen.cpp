@@ -121,7 +121,7 @@ TskMoveTypeGen::TskMoveTypeGen(unsigned int theOid, int theType, int theTarget, 
     pos[0] = d->m_pos.m_x; pos[1] = d->m_pos.m_y; pos[2] = d->m_pos.m_z; }
     DogActor *d = D_006FBD80.getActor(m_chrID);
     m_rot.f[0] = 0.0f;
-    m_rot.f[1] = d->func_0010A650();
+    m_rot.f[1] = d->getCurRotY();
     m_rot.f[2] = 0.0f;
     do { func_001EAFB0(this, moveGenInit(this)); } while (0);
 }
@@ -388,7 +388,7 @@ extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
         p40[1] = d->m_rot.m_y;
         p40[2] = d->m_rot.m_z;
     }
-    arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
+    arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->getCurRotY();
     float f = moveGenInit((TskMoveTypeGen *)arg0);
     if (arg0->m_type < 8) {
         func_001F0F9C(arg0->m_oid, f, arg0->m_rotSpeed);
@@ -1035,7 +1035,7 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
         float *pos = arg0->m_pos.f;
         pos[0] = d->m_pos.m_x; pos[1] = d->m_pos.m_y; pos[2] = d->m_pos.m_z;
         arg0->m_rot.f[0] = 0.0f;
-        arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
+        arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->getCurRotY();
         arg0->m_rot.f[2] = 0.0f;
         TskPathWaypoint **list = arg0->m_waypoints;
         TskPathWaypoint *target = list[arg0->m_waypointIdx];
@@ -1187,7 +1187,7 @@ extern "C" void moveSectaAim(TskMoveSectaFindPath *arg0)
     float dist, angle;
     GET_ACTOR_VEC(arg0->m_pos, arg0->m_chrID, m_pos);
     arg0->m_rot.f[0] = 0.0f;
-    arg0->m_rot.f[1] = D_006FBD80.getActor(arg0->m_chrID)->func_0010A650();
+    arg0->m_rot.f[1] = D_006FBD80.getActor(arg0->m_chrID)->getCurRotY();
     arg0->m_rot.f[2] = 0.0f;
     TskPathWaypoint **list = arg0->m_waypoints;
     TskPathWaypoint *target = list[arg0->m_waypointIdx];
@@ -2089,7 +2089,7 @@ extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int ar
     }
     if (f1 >= 32769.0f) {
         arg0->m_rot.f[0] = 0.0f;
-        arg0->m_rot.f[1] = arg0->m_actor->func_0010A650();
+        arg0->m_rot.f[1] = arg0->m_actor->getCurRotY();
         arg0->m_rot.f[2] = 0.0f;
         arg0->m_rot.f[3] = 0.0f;
     } else {
@@ -2176,7 +2176,7 @@ extern "C" int chrRotStep(TskChrRot *arg0) {
 static inline float wrap0B50(float a) { if(a < -3.14159265358979323846) a += 6.28318530717958647692; if(a > 3.14159265358979323846) a -= 6.28318530717958647692; return a; }
 // Ends a turn once the player faces the target angle.
 extern "C" int chrRotCheckDone(TskChrRot *arg0) {
-    float yaw = arg0->m_actor->func_0010A650();
+    float yaw = arg0->m_actor->getCurRotY();
     if(ABS_F(wrap0B50(yaw - arg0->m_unk30)) <= 0.1f) {
         if(arg0->m_unk40) func_001F5BDC(arg0->m_oid, 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
         int *slot = &arg0->m_achr->m_mtnTaskID;
@@ -2199,7 +2199,7 @@ extern "C" int func_001F0E14(TskChrRot *arg0)
     float temp_f1;
     int var_v0;
 
-    temp_f1 = arg0->m_actor->func_0010A650() - arg0->m_unk30;
+    temp_f1 = arg0->m_actor->getCurRotY() - arg0->m_unk30;
     var_v0 = 0;
     if (temp_f1 < 0.0f) {
         if (!(temp_f1 >= -0.09999999590218067f)) {

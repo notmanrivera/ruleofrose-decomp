@@ -149,7 +149,7 @@ extern GamTaskMan D_007A3D80;
 
 extern "C" int func_0010423C(int, int);
 extern "C" float func_001044B8(float, float);
-extern "C" float func_0010A650__8DogActor(void *);
+extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int clrStepDmgList(ClrMain *);
 extern "C" int clrUpStep(ClrOutUp *, int);
 extern "C" int func_0014FEBC(ClrOutAtk *, int);
@@ -1108,7 +1108,7 @@ int ClrOutAtk::exec()
         float rot[4];
         DogActor *actor = &D_006FE6A0[func_001CBE38(&D_007812C0, self->m_id)];
         rot[0] = rot[2] = 0.0f;
-        rot[1] = func_0010A650__8DogActor(actor);
+        rot[1] = getCurRotY__8DogActor(actor);
         float yaw = rot[1] + self->m_yawSpeed;
         if ((double)yaw < -3.14159265358979323846) {
             yaw = (float)((double)yaw + 6.28318530717958647692);
@@ -1370,7 +1370,7 @@ extern "C" int func_001506A0(ClrOutAtk *self)
     func_00166B74(self, selfPos);
     func_0016A6B4(targetPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
-    yaw -= func_0010A650__8DogActor(actor);
+    yaw -= getCurRotY__8DogActor(actor);
     if ((double)yaw < -3.14159265358979323846) {
         yaw = (float)((double)yaw + 6.28318530717958647692);
     }

@@ -283,7 +283,7 @@ extern "C" int emyCheckStare(EmyMain *self)
         self->m_stareDelay--;
         if (self->m_stareDelay < 0 && func_00169A98(selfPos, targetPos, 300.0f) != 0) {
             float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
-            targetRot[1] = D_006FE6A0[D_007A3354->m_chrID].func_0010A650();
+            targetRot[1] = D_006FE6A0[D_007A3354->m_chrID].getCurRotY();
             float diff = yaw - targetRot[1];
             if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 4.0) {
                 self->m_stareDelay = func_0010423C(0, 0x14);
@@ -317,7 +317,7 @@ extern "C" int func_00165AA8(EmyMain *self)
         func_0016A6B4(targetPos);
         func_00165280(self, selfPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
-                     sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+                     sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
         if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 8.0) {
             return 1;
         }
@@ -347,7 +347,7 @@ extern "C" int func_00165D7C(EmyMain *self)
         func_00165280(self, selfPos);
         func_0016A6B4(targetPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
-                     sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+                     sys->m_scene.m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
         if (ABS_F(wrap_angle(diff)) > 0.0) {
             return 1;
         }

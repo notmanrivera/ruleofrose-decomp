@@ -77,27 +77,27 @@ extern "C" void func_0011DF7C(MagLifePC *arg0)
     } else {
         tbl = D_00297160;
     }
-    arg0->m_actor->func_0010B328(0, id, tbl);
+    arg0->m_actor->playSubMotionByID(0, id, tbl);
 }
 
 extern "C" void func_0011DFD0(MagLifePC *arg0)
 {
-    arg0->m_actor->func_0010B328(0, -1, 0);
+    arg0->m_actor->playSubMotionByID(0, -1, 0);
 }
 
 extern "C" void func_0011DFF8(MagLifePC *arg0, int arg1)
 {
     int wep = arg0->m_weapon;
     if (wep == 3) {
-        return (void)arg0->m_actor->func_0010B328(0, 0xA5, D_002971A0);
+        return (void)arg0->m_actor->playSubMotionByID(0, 0xA5, D_002971A0);
     }
     if (wep == 0) {
-        return (void)arg0->m_actor->func_0010B328(0, -1, D_00297238);
+        return (void)arg0->m_actor->playSubMotionByID(0, -1, D_00297238);
     }
     if (arg1 == 0) {
-        return (void)arg0->m_actor->func_0010B328(0, 0x19, D_00297238);
+        return (void)arg0->m_actor->playSubMotionByID(0, 0x19, D_00297238);
     }
-    arg0->m_actor->func_0010B328(0, -1, D_00297238);
+    arg0->m_actor->playSubMotionByID(0, -1, D_00297238);
 }
 
 int MagLifePC::func_0011E080()
@@ -450,19 +450,19 @@ extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float
         zero.m_z = 0.0f;
         zero.m_y = 0.0f;
         zero.m_x = 0.0f;
-        actor->func_0010A038(zero, rot, turn);
+        actor->moveBy(zero, rot, turn);
     } else if (self->m_scene->m_unk022B8 != 0) {
-        actor->func_0010A038(*move, rot, turn);
+        actor->moveBy(*move, rot, turn);
     } else {
         DogVector origin(actor->m_pos);
         DogVector adjusted;
         if (func_0011EA04(self, &origin, move, &adjusted, self->m_unk210, self->m_unk214) < 0.0f) {
-            self->m_actor->func_0010A038(*move, rot, turn);
+            self->m_actor->moveBy(*move, rot, turn);
         } else {
             func_00215BB4(&adjusted.m_x);
             DogVector current(self->m_actor->m_pos);
             if (func_0011EA04(self, &current, &adjusted, 0, self->m_unk210, self->m_unk214) < 0.0f) {
-                self->m_actor->func_0010A038(adjusted, rot, turn);
+                self->m_actor->moveBy(adjusted, rot, turn);
             } else {
                 DogVector moveDir(*move);
                 vecNormalize(&moveDir.m_x);
@@ -482,14 +482,14 @@ extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float
                     float result = func_0011EA04(self, &current, &adjusted, 0, self->m_unk210, self->m_unk214);
                     register DogActor *adjustedActor PS2_REG("$3") = self->m_actor;
                     if (result < 0.0f) {
-                        adjustedActor->func_0010A038(adjusted, rot, turn);
+                        adjustedActor->moveBy(adjusted, rot, turn);
                     } else {
                         DogVector stopped;
-                        adjustedActor->func_0010A038(stopped, rot, turn);
+                        adjustedActor->moveBy(stopped, rot, turn);
                     }
                 } else {
                     DogVector stopped;
-                    self->m_actor->func_0010A038(stopped, rot, turn);
+                    self->m_actor->moveBy(stopped, rot, turn);
                 }
             }
         }
@@ -574,10 +574,10 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
     float rot = 0.0f;
     DogVector abs;
     float animTurn;
-    if (actor->func_0010DB18() < 0) {
-        float t = self->m_actor->func_0010DA80();
+    if (actor->getBlendStep() < 0) {
+        float t = self->m_actor->getMotionFrame120();
         if (t >= 0.0f) {
-            self->m_actor->func_00109348(t, t + 2.0f * dt, move, &animTurn, &abs);
+            self->m_actor->getAuxMove(t, t + 2.0f * dt, move, &animTurn, &abs);
             rot = abs.m_y;
         }
     }
@@ -589,7 +589,7 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
     actor = self->m_actor;
     if (forwardOrBackward == 1) {
         turn = turnStick * self->m_unk204;
-        vry = actor->func_0010A650();
+        vry = actor->getCurRotY();
     } else {
         vry = actor->m_base_rot.m_y;
     }
@@ -599,7 +599,7 @@ extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)
     vecTurnY(&delta->m_x, vry);
     func_0011EE00(self, delta, rot, 0.0f);
     self->m_actor->addRotY(turn);
-    self->m_actor->func_0010E7DC(turn);
+    self->m_actor->addBaseRotY(turn);
     return 1;
 }
 
@@ -651,7 +651,7 @@ extern "C" void func_0011F4A8(MagLifePC *pc, const char *theTurnMotion, const ch
         }
         self->m_actor->addRotY(ry);
         motion = theTurnMotion;
-        self->m_actor->func_0010E7DC(ry);
+        self->m_actor->addBaseRotY(ry);
     } else {
         usePlyY = 1;
     }
@@ -677,10 +677,10 @@ extern "C" void func_0011F4A8(MagLifePC *pc, const char *theTurnMotion, const ch
     float rot = 0.0f;
     float turn = rot;
     DogVector abs;
-    if (actor->func_0010DB18() < 0) {
-        float t = self->m_actor->func_0010DA4C();
+    if (actor->getBlendStep() < 0) {
+        float t = self->m_actor->getMotionFrame();
         if (t >= 0.0f) {
-            self->m_actor->func_00109348(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs);
+            self->m_actor->getAuxMove(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs);
             rot = abs.m_y;
         }
     }
@@ -706,10 +706,10 @@ extern "C" void func_0011F884(MagLifePC *arg0, const char *theMotion, float theR
     float rot = 0.0f;
     float turn = rot;
     DogVector abs;
-    if (arg0->m_actor->func_0010DB18() < 0) {
-        float t = arg0->m_actor->func_0010DA4C();
+    if (arg0->m_actor->getBlendStep() < 0) {
+        float t = arg0->m_actor->getMotionFrame();
         if (t >= 0.0f) {
-            arg0->m_actor->func_00109348(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs);
+            arg0->m_actor->getAuxMove(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs);
             rot = abs.m_y;
         }
     }
@@ -1001,11 +1001,11 @@ extern "C" void pcMoveByMotion(MagLifePC *arg0)
     DogVector move;
     float rot = 0.0f;
     float turn = rot;
-    if (arg0->m_actor->func_0010DB18() < 0) {
-        float t = arg0->m_actor->func_0010DA4C();
+    if (arg0->m_actor->getBlendStep() < 0) {
+        float t = arg0->m_actor->getMotionFrame();
         if (t >= 0.0f) {
             DogVector abs;
-            arg0->m_actor->func_00109348(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &abs);
+            arg0->m_actor->getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &abs);
             rot = abs.m_y;
         }
         move.m_w = 1.0f;
@@ -1014,6 +1014,6 @@ extern "C" void pcMoveByMotion(MagLifePC *arg0)
             ror_assert(D_002EA9C0, 0x7EB, D_002EAA58);
         }
         vecTurnY(&move.m_x, vry);
-        arg0->m_actor->func_0010A038(move, rot, turn);
+        arg0->m_actor->moveBy(move, rot, turn);
     }
 }

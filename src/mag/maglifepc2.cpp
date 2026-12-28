@@ -212,7 +212,7 @@ extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax
 
     DogActor *actor = self->m_actor;
     DogVector pos = actor->m_pos;
-    float rot = actor->func_0010A650();
+    float rot = actor->getCurRotY();
     DogVector ofs(0.0f, 0.0f, theRange - 5.0f, 1.0f);
     DogVector *op = &ofs;
     vecTurnY(&op->m_x, rot);
@@ -495,7 +495,7 @@ extern "C" void pcStartReload(MagLifePC *self)
     int id = func_0011CE50(self);
     if (id >= 0) {
         DogActor *actor = &self->m_scene->m_actor[id];
-        actor->func_0010B1B0(actor->func_0010AA5C("reload"), 0, 0.016666694f, -1, -1);
+        actor->changeMotion(actor->getMotionIDByName("reload"), 0, 0.016666694f, -1, -1);
     }
 }
 

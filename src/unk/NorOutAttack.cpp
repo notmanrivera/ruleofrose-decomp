@@ -22,7 +22,7 @@ extern MagScene D_006FBD80;
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" float func_001044B8(float, float);
-extern "C" float func_0010A650__8DogActor(void *);
+extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int func_00118FEC__9MagSystem(void *);
 extern "C" int func_00119090__9MagSystem(void *);
 extern "C" int func_001442DC(int);
@@ -605,7 +605,7 @@ extern "C" void norGrab(NorOutAttack *self)
             func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x40);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
             func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-            self->m_unk74 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].func_0010A650();
+            self->m_unk74 = scene->m_actor[func_001CBE38(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
             func_001CBE38(&D_007812C0, (unsigned int)self->m_targetOid);
             int side = ((double)func_00167E38(self) < 1.57079632679489661923) ^ 1;
             self->m_unk50 = side;

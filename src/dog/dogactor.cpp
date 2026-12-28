@@ -73,7 +73,7 @@ int DogActor::allocPosture(int theNo)
         memset(m_posture, 0, size);
         m_unk1D0 = m_posture + m_unk1C8;
         m_assign_tbl = (short *)(m_posture + m_unk1C8 * 2);
-        func_0010BF08(theNo);
+        makeAssignTable(theNo);
         m_motion_now.setMainMotion(theNo);
     }
     return 0;
@@ -320,7 +320,7 @@ float DogActor::getTagFloat(const DogMotionTag *theTag, int theFrame)
 // between frames. Outside the track the time wraps around once and the
 // track's displacement over a loop is added (loopflag -1 or 1). Returns 0
 // without a track, 1, or 2 when it wrapped.
-int DogActor::func_00108C90(DogVector &theResult, float theTime)
+int DogActor::getAuxAt(DogVector &theResult, float theTime)
 {
     const DogMotionTag *tag = getMotionAuxData(m_motion_now.getMainMotionNo());
     if (!tag) {
@@ -494,7 +494,7 @@ int DogActor::func_00108C90(DogVector &theResult, float theTime)
 }
 
 // 0x00109284: the last frame of the main motion's aux track.
-void DogActor::func_00109284(DogVector &theResult)
+void DogActor::getAuxLast(DogVector &theResult)
 {
     const DogMotionTag *tag = getMotionAuxData(m_motion_now.getMainMotionNo());
     if (!tag) {
@@ -508,7 +508,7 @@ void DogActor::func_00109284(DogVector &theResult)
 // to theTo (the height only for tracks that have it); theAbs (optional)
 // gets the value at theTo and *theTurn the turn added by a loop in between.
 // Returns 0 without a track, 2 when the motion looped, else 1.
-int DogActor::func_00109348(float theFrom, float theTo, DogVector &theResult, float *theTurn, DogVector *theAbs)
+int DogActor::getAuxMove(float theFrom, float theTo, DogVector &theResult, float *theTurn, DogVector *theAbs)
 {
     DogMotionBlend *blend = &m_motion_now;
     const DogMotionTag *tag = getMotionAuxData(blend->getMainMotionNo());
@@ -524,8 +524,8 @@ int DogActor::func_00109348(float theFrom, float theTo, DogVector &theResult, fl
             }
         }
         DogVector from;
-        func_00108C90(from, theFrom);
-        func_00108C90(theResult, theTo);
+        getAuxAt(from, theFrom);
+        getAuxAt(theResult, theTo);
         if (theAbs) {
             *theAbs = theResult;
         }
@@ -537,7 +537,7 @@ int DogActor::func_00109348(float theFrom, float theTo, DogVector &theResult, fl
             theResult.m_y = 0.0f;
         } else {
             DogVector base;
-            func_00108C90(base, 0.0f);
+            getAuxAt(base, 0.0f);
             if (theAbs) {
                 theAbs->m_y = base.m_y;
             }
@@ -570,7 +570,7 @@ int DogActor::func_00109348(float theFrom, float theTo, DogVector &theResult, fl
 
 // 0x00109634: the length of the main motion's aux track in frames (0
 // without one); theLast (optional) gets its last frame.
-int DogActor::func_00109634(float *theLast)
+int DogActor::getAuxLength(float *theLast)
 {
     const DogMotionTag *tag = getMotionAuxData(m_motion_now.getMainMotionNo());
     if (!tag) {
@@ -606,7 +606,7 @@ void DogActor::init()
     m_motion_old.setMotionTable(0, 0);
     m_control_node = -1;
     m_control_node_flg = 0;
-    func_0010EC50();
+    clearNodeScale();
     m_trans_ofs_y_save = m_rot_ofs_y = 0.0f;
     m_motion_flag[1] = -1;
     int i;
@@ -829,7 +829,7 @@ void DogActor::allocMotion(int theN)
 }
 
 // 0x00109B48: frees the motion table.
-void DogActor::func_00109B48()
+void DogActor::freeMotionTable()
 {
     if (m_motion_data) {
         D_006E9800.free(m_motion_data);
@@ -873,7 +873,7 @@ void DogActor::func_00109B48()
 
 // 0x00109B88: unloads the motions of group theId (1-3) and stops whatever
 // played them.
-void DogActor::func_00109B88(int theId)
+void DogActor::unloadMotions(int theId)
 {
     if (theId > 0) {
         ASSERT(theId >= 0 && theId < (4));
@@ -933,19 +933,19 @@ void DogActor::func_00109B88(int theId)
 }
 
 // 0x00109DEC: unloads the current motion group.
-void DogActor::func_00109DEC()
+void DogActor::unloadLastMotions()
 {
     if (m_unk1BC > 0) {
-        func_00109B88(m_unk1BC);
+        unloadMotions(m_unk1BC);
         m_unk1BC = -1;
     }
 }
 
 // 0x00109E28: frees all motions, buffers and the model's own data.
-void DogActor::func_00109E28(int theAll)
+void DogActor::freeAll(int theAll)
 {
     for (int i = 0; i < 4; i++) {
-        func_00109B88(i);
+        unloadMotions(i);
     }
     if (m_motion_data) {
         D_006E9800.free(m_motion_data);
@@ -1078,8 +1078,8 @@ void DogActor::release(int theAll)
         for (int i = 1; i < 4; i++) {
             ASSERT(m_pack_motion[i] == __null);
         }
-        ((DogActor *)m_original)->func_00109FB4(theAll);
-        func_00109B48();
+        ((DogActor *)m_original)->releaseOriginal(theAll);
+        freeMotionTable();
         freePosture();
         func_001154CC();
     } else {
@@ -1087,7 +1087,7 @@ void DogActor::release(int theAll)
             m_hide = 1;
             return;
         }
-        func_00109E28(theAll);
+        freeAll(theAll);
     }
     init();
 }
@@ -1124,17 +1124,17 @@ void DogActor::release(int theAll)
 
 
 // 0x00109FB4: drops a reference to this original; frees it with the last.
-void DogActor::func_00109FB4(int theAll)
+void DogActor::releaseOriginal(int theAll)
 {
     ASSERT(m_original == __null);
     if (decRefCount() <= 0) {
-        func_00109E28(theAll);
+        freeAll(theAll);
         init();
     }
 }
 
 // 0x0010A038: moves the model by theMove and sets its rotation.
-void DogActor::func_0010A038(const DogVector &theMove, float theRot, float theAar)
+void DogActor::moveBy(const DogVector &theMove, float theRot, float theAar)
 {
     DogVector *pos = &m_pos;
     pos->m_x += theMove.m_x;
@@ -1159,7 +1159,7 @@ void DogActor::func_0010A038(const DogVector &theMove, float theRot, float theAa
 
 // 0x0010A090: moves the model by theMove and turns it to theAar, minus the
 // aux track's turn at the current frame.
-void DogActor::func_0010A090(const DogVector &theMove, float theRot, float theAar)
+void DogActor::moveByAndTurn(const DogVector &theMove, float theRot, float theAar)
 {
     DogVector *pos = &m_pos;
     pos->m_x += theMove.m_x;
@@ -1170,7 +1170,7 @@ void DogActor::func_0010A090(const DogVector &theMove, float theRot, float theAa
     m_offsetPos.m_w = 1.0f;
     m_dirty = 1;
     DogVector aux;
-    func_00108C90(aux, func_0010DA4C() * 2.0f);
+    getAuxAt(aux, getMotionFrame() * 2.0f);
     float rot = theAar - aux.m_w;
     angleNormalize(rot);
     m_rot.m_y = rot;
@@ -1180,15 +1180,15 @@ void DogActor::func_0010A090(const DogVector &theMove, float theRot, float theAa
     setRotOffsetY(0.0f);
 }
 
-// 0x0010A1C8: func_0010A090 with a position instead of a move.
-void DogActor::func_0010A1C8(const DogVector &thePos, float theRot, float theAar)
+// 0x0010A1C8: moveByAndTurn with a position instead of a move.
+void DogActor::moveToAndTurn(const DogVector &thePos, float theRot, float theAar)
 {
     m_pos = thePos;
     m_offsetPos.m_y = theRot;
     m_offsetPos.m_w = 1.0f;
     m_dirty = 1;
     DogVector aux;
-    func_00108C90(aux, func_0010DA4C() * 2.0f);
+    getAuxAt(aux, getMotionFrame() * 2.0f);
     float rot = theAar - aux.m_w;
     angleNormalize(rot);
     m_rot.m_y = rot;
@@ -1200,13 +1200,13 @@ void DogActor::func_0010A1C8(const DogVector &thePos, float theRot, float theAar
 
 // 0x0010A2D0: the model's position and rotation with the main motion's aux
 // track applied at the current frame.
-void DogActor::func_0010A2D0(DogVector &thePos, DogVector &theRot)
+void DogActor::getMotionPosRot(DogVector &thePos, DogVector &theRot)
 {
     const DogMotionTag *tag = getMotionAuxData(m_motion_now.getMainMotionNo());
     if (tag) {
-        float t = func_0010DA4C() * 2.0f;
+        float t = getMotionFrame() * 2.0f;
         if (t >= 0.0f) {
-            func_00108C90(thePos, t);
+            getAuxAt(thePos, t);
             DogVector base = m_base_rot;
             theRot.set(0.0f + base.m_x, thePos.m_w + base.m_y, 0.0f + base.m_z, 1.0f);
             if (theRot.m_y <= -DOG_PI) {
@@ -1227,15 +1227,15 @@ void DogActor::func_0010A2D0(DogVector &thePos, DogVector &theRot)
 
 // 0x0010A448: the model's rotation with the aux track's turn at the current
 // frame.
-void DogActor::func_0010A448(DogVector &theRot)
+void DogActor::getMotionRot(DogVector &theRot)
 {
     const DogMotionTag *tag = getMotionAuxData(m_motion_now.getMainMotionNo());
     if (tag) {
         theRot = m_base_rot;
-        float t = func_0010DA4C() * 2.0f;
+        float t = getMotionFrame() * 2.0f;
         if (t >= 0.0f) {
             DogVector aux;
-            func_00108C90(aux, t);
+            getAuxAt(aux, t);
             theRot.m_y += aux.m_w;
             if (theRot.m_y < -DOG_PI) {
                 theRot.m_y += DOG_PI2;
@@ -1387,15 +1387,15 @@ void DogActor::func_0010A448(DogVector &theRot)
 
 
 // 0x0010A584: the turn of the main motion's aux track at the current frame.
-float DogActor::func_0010A584()
+float DogActor::getAuxTurnNow()
 {
-    if (func_0010DB38()) {
+    if (isBlending()) {
         return -m_rot_offset.m_y;
     }
-    float t = func_0010DA4C() * 2.0f;
+    float t = getMotionFrame() * 2.0f;
     if (t >= 0.0f) {
         DogVector v;
-        func_00108C90(v, t);
+        getAuxAt(v, t);
         ASSERT((v.m_w >= -DOG_PI) && (v.m_w < DOG_PI));
         return v.m_w;
     }
@@ -1412,9 +1412,9 @@ float DogActor::func_0010A584()
 
 
 // 0x0010A650: the model's current rotation around y.
-float DogActor::func_0010A650()
+float DogActor::getCurRotY()
 {
-    if (func_0010DB38()) {
+    if (isBlending()) {
         return m_rot.m_y;
     }
     float rot;
@@ -1428,7 +1428,7 @@ float DogActor::func_0010A650()
         } else if (rot >= DOG_PI) {
             rot -= DOG_PI2;
         }
-        rot += func_0010A584();
+        rot += getAuxTurnNow();
     } else {
         rot = m_rot.m_y;
     }
@@ -1441,7 +1441,7 @@ float DogActor::func_0010A650()
 }
 
 // 0x0010A834: is a sub mode set?
-int DogActor::func_0010A834()
+int DogActor::isMotionRunning()
 {
     return getSubMode()->m_mode != 0;
 }
@@ -1455,7 +1455,7 @@ void DogActor::func_0010A840()
 }
 
 // 0x0010A874: the motion with id theId, or -1.
-int DogActor::func_0010A874(int theId)
+int DogActor::getMotionNoByID(int theId)
 {
     for (int i = 0; i < m_max_motion; i++) {
         if (m_motion_data[i].m_unk14 == theId) {
@@ -1512,7 +1512,7 @@ int DogActor::func_0010A874(int theId)
 
 // 0x0010A8B8: the motion named theName (after the prefix up to '_', any
 // case; the name may go on with '+', '*' or "__"), or -1.
-int DogActor::func_0010A8B8(const char *theName)
+int DogActor::getMotionNoByName(const char *theName)
 {
     ASSERT(theName);
     for (int i = 0; i < m_max_motion; i++) {
@@ -1546,10 +1546,10 @@ notfound:
     return -1;
 }
 
-// 0x0010AA5C: the id of the motion named theName (as func_0010A8B8), or -1.
-int DogActor::func_0010AA5C(const char *theName)
+// 0x0010AA5C: the id of the motion named theName (as getMotionNoByName), or -1.
+int DogActor::getMotionIDByName(const char *theName)
 {
-    int no = func_0010A8B8(theName);
+    int no = getMotionNoByName(theName);
     if (no < 0) {
         return -1;
     }
@@ -1584,7 +1584,7 @@ int DogActor::func_0010AA5C(const char *theName)
 
 
 // 0x0010AA9C: the motion whose full name is theName, or -1.
-int DogActor::func_0010AA9C(const char *theName)
+int DogActor::getMotionNoByFullName(const char *theName)
 {
     ASSERT(theName);
     for (int i = 0; i < m_max_motion; i++) {
@@ -1608,7 +1608,7 @@ int DogActor::func_0010AA9C(const char *theName)
 
 
 // 0x0010AB40: the id of the motion whose full name is theName, or -1.
-int DogActor::func_0010AB40(const char *theName)
+int DogActor::getMotionIDByFullName(const char *theName)
 {
     ASSERT(theName);
     for (int i = 0; i < m_max_motion; i++) {
@@ -1632,7 +1632,7 @@ int DogActor::func_0010AB40(const char *theName)
 
 
 // 0x0010ABF4: sets the motion command list.
-void DogActor::func_0010ABF4(const int *theCmd, int theLength)
+void DogActor::setMotionCmd(const int *theCmd, int theLength)
 {
     ASSERT(theCmd);
     ASSERT(theLength > 0 && theLength <= DOG_MAX_MOTION_CMD);
@@ -1644,15 +1644,15 @@ void DogActor::func_0010ABF4(const int *theCmd, int theLength)
 
 // 0x0010AC98: takes the current motion's offsets into the model's base
 // position and rotation.
-void DogActor::func_0010AC98()
+void DogActor::bakeMotionOffset()
 {
-    func_0010E930();
-    m_rot.m_y = func_0010A650();
+    saveBlendOffset();
+    m_rot.m_y = getCurRotY();
     normalizeRot();
     m_dirty = 1;
     m_rot_offset.set(0.0f, 0.0f, 0.0f, 1.0f);
     m_dirty = 1;
-    func_0010A2D0(m_unk3B0, m_base_rot);
+    getMotionPosRot(m_unk3B0, m_base_rot);
 }
 
 
@@ -1673,7 +1673,7 @@ void DogActor::func_0010AC98()
 
 // 0x0010AD0C: sets the interpolation time for motion theN: theFrame, or
 // the motion's link time when negative.
-void DogActor::func_0010AD0C(int theN, int theFrame)
+void DogActor::setLinkFrames(int theN, int theFrame)
 {
     ASSERT(m_max_motion > 0);
     ASSERT(theN >= 0 && theN < m_max_motion);
@@ -1684,23 +1684,23 @@ void DogActor::func_0010AD0C(int theN, int theFrame)
         int *link = m_motion_now.getLinkData(theN);
         frame = link ? *link : 0;
     }
-    func_0010BF00(frame);
+    setInterpolation(frame);
 }
 
 // 0x0010AE10: puts the main motion at its start, or at its end (motion
 // theID's length) when m_motion_speed0 is negative.
-void DogActor::func_0010AE10(int theID)
+void DogActor::rewindMotion(int theID)
 {
     if (m_motion_speed0 >= 0.0f) {
         m_motion_now.setMainTime(0.0f);
     } else {
-        m_motion_now.setMainTime(func_0010D0E8(theID));
+        m_motion_now.setMainTime(getMotionLength(theID));
     }
 }
 
 // 0x0010AE58: restarts the sub mode for a new motion (bit 1: interpolated,
 // bit 0: at once or with flag 0x40; bit 3 is kept).
-void DogActor::func_0010AE58()
+void DogActor::startMotionMode()
 {
     int mode = getSubMode()->m_mode & 8;
     if (m_interpolation > 0) {
@@ -1753,12 +1753,12 @@ void DogActor::func_0010AE58()
 
 
 // 0x0010AE90: makes motion theN the main one.
-void DogActor::func_0010AE90(int theN, int theUnused)
+void DogActor::changeMainMotion(int theN, int theUnused)
 {
     ASSERT(m_max_motion > 0);
     ASSERT(theN >= 0 && theN < m_max_motion);
     m_motion_now.m_main.m_no = theN;
-    func_0010AE58();
+    startMotionMode();
 }
 
 // 0x0010AF18: plays the motion with id theID as the main one, at theSpeed
@@ -1766,32 +1766,32 @@ void DogActor::func_0010AE90(int theN, int theUnused)
 // the sub mode keeps it (bit 2), the old motion is saved for blending and
 // the model takes the motion's start offset. theInterp < 0: the motion's
 // own link time. Returns the motion's index, or -1.
-int DogActor::func_0010AF18(int theID, int theFlag, float theSpeed, int theLoop, int theInterp)
+int DogActor::playMotion(int theID, int theFlag, float theSpeed, int theLoop, int theInterp)
 {
     ASSERT(m_max_motion > 0);
     int mode = getSubMode()->m_mode;
-    int no = func_0010A874(theID);
+    int no = getMotionNoByID(theID);
     if (no >= 0 && no < m_max_motion) {
         if (m_motion_data[no].m_i3m_root) {
             int keep = mode & 4;
             if (!keep) {
-                func_0010EDEC();
+                saveBlendMotion();
             }
             m_motion_now.setMain(no, theSpeed);
             if ((theFlag & 0x80) || theSpeed < 0.0f) {
-                m_motion_now.setMainTime(func_0010D0E8(no));
+                m_motion_now.setMainTime(getMotionLength(no));
             }
             if (theInterp >= 0) {
-                func_0010BF00(theInterp);
+                setInterpolation(theInterp);
             } else {
                 int *link = m_motion_now.getLinkData(no);
                 if (link) {
-                    func_0010BF00(*link);
+                    setInterpolation(*link);
                 }
             }
             if (!keep && m_interpolation <= 0) {
                 DogVector aux;
-                func_00108C90(aux, 0.0f);
+                getAuxAt(aux, 0.0f);
                 m_offsetPos.m_w = 1.0f;
                 m_offsetPos.m_y = aux.m_y;
                 m_dirty = 1;
@@ -1802,7 +1802,7 @@ int DogActor::func_0010AF18(int theID, int theFlag, float theSpeed, int theLoop,
             }
             m_motion_flag[0] = flag;
             m_motion_flag[1] = theLoop;
-            func_0010AE58();
+            startMotionMode();
             return no;
         }
     }
@@ -1861,20 +1861,20 @@ int DogActor::func_0010AF18(int theID, int theFlag, float theSpeed, int theLoop,
 
 
 
-// 0x0010B1B0: plays motion theNo (an id, as func_0010AF18) unless, with
+// 0x0010B1B0: plays motion theNo (an id, as playMotion) unless, with
 // flag 4, it or theNext already plays: then only the speed changes and it
 // returns -1. Otherwise the model first takes the old motion's offsets.
-int DogActor::func_0010B1B0(int theNo, int theFlag, float theSpeed, int theNext, int theInterp)
+int DogActor::changeMotion(int theNo, int theFlag, float theSpeed, int theNext, int theInterp)
 {
     ASSERT(theNo >= 0);
     if (theFlag & 4) {
-        int no = func_0010A874(theNo);
+        int no = getMotionNoByID(theNo);
         if (m_motion_now.getMainMotionNo() == no) {
             m_motion_now.setMainSpeed(theSpeed);
             return -1;
         }
         if (theNext >= 0) {
-            no = func_0010A874(theNext);
+            no = getMotionNoByID(theNext);
             if (m_motion_now.getMainMotionNo() == no) {
                 m_motion_now.setMainSpeed(theSpeed);
                 return -1;
@@ -1882,15 +1882,15 @@ int DogActor::func_0010B1B0(int theNo, int theFlag, float theSpeed, int theNext,
         }
     }
     if (!(getSubMode()->m_mode & 4)) {
-        func_0010E930();
-        float rot = func_0010A650();
+        saveBlendOffset();
+        float rot = getCurRotY();
         m_rot.m_y = rot;
         normalizeRot();
         m_dirty = 1;
-        func_0010ED2C(rot);
+        setBaseRotY(rot);
         setRotOffset(0.0f, 0.0f, 0.0f);
     }
-    func_0010AF18(theNo, theFlag, theSpeed, -1, theInterp);
+    playMotion(theNo, theFlag, theSpeed, -1, theInterp);
     m_motion_flag[1] = theNext;
     return theNo;
 }
@@ -1950,13 +1950,13 @@ int DogActor::func_0010B1B0(int theNo, int theFlag, float theSpeed, int theNext,
 // nodes named in theNodes (null-terminated); their pose is copied as the
 // blend start. theID < 0 stops the sub motion. Returns the motion's index,
 // -1 when stopped, -2 without such a motion, -3 when it is not loaded.
-int DogActor::func_0010B328(int theSub, int theID, const char **theNodes)
+int DogActor::playSubMotionByID(int theSub, int theID, const char **theNodes)
 {
     if (theID < 0) {
         m_motion_now.setSubMotion(theSub, -1);
         return -1;
     }
-    int n = func_0010A874(theID);
+    int n = getMotionNoByID(theID);
     if (n < 0 || n >= m_max_motion) {
         return -2;
     }
@@ -2005,15 +2005,15 @@ int DogActor::func_0010B328(int theSub, int theID, const char **theNodes)
 
 
 
-// 0x0010B620: func_0010B328 with the motion named theName (as
-// func_0010A8B8); a null name stops the sub motion.
-int DogActor::func_0010B620(int theSub, const char *theName, const char **theNodes)
+// 0x0010B620: playSubMotionByID with the motion named theName (as
+// getMotionNoByName); a null name stops the sub motion.
+int DogActor::playSubMotionByName(int theSub, const char *theName, const char **theNodes)
 {
     if (!theName) {
         m_motion_now.setSubMotion(theSub, -1);
         return -1;
     }
-    int n = func_0010A8B8(theName);
+    int n = getMotionNoByName(theName);
     if (n < 0 || n >= m_max_motion) {
         return -2;
     }
@@ -2034,7 +2034,7 @@ int DogActor::func_0010B620(int theSub, const char *theName, const char **theNod
 }
 
 // 0x0010B918: puts sub motion n at theRatio of its length.
-void DogActor::func_0010B918(int n, float theRatio)
+void DogActor::setSubMotionRatio(int n, float theRatio)
 {
     float t = getMaxTime0(getMotionNoSub(n));
     m_motion_now.setSubRatio(n, theRatio, t * theRatio);
@@ -2056,7 +2056,7 @@ void DogActor::func_0010B918(int n, float theRatio)
 
 
 // 0x0010BA20: where sub motion theS stops, as a ratio of its length.
-void DogActor::func_0010BA20(int theS, float theR)
+void DogActor::setSubMotionStop(int theS, float theR)
 {
     ASSERT(theS >= 0);
     ASSERT(theR >= 0.0f && theR <= 1.0f);
@@ -2066,7 +2066,7 @@ void DogActor::func_0010BA20(int theS, float theR)
 
 
 // 0x0010BAC4: DogMotionBlend::setSub for sub motion theS.
-void DogActor::func_0010BAC4(int theS, float theR, int theTime)
+void DogActor::setSubMotionBlend(int theS, float theR, int theTime)
 {
     ASSERT(theS >= 0);
     ASSERT(theR >= 0.0f && theR <= 1.0f);
@@ -2075,7 +2075,7 @@ void DogActor::func_0010BAC4(int theS, float theR, int theTime)
 }
 
 // 0x0010BBAC: how far sub motion n has played, as a ratio of its length.
-float DogActor::func_0010BBAC(int n)
+float DogActor::getSubMotionRatio(int n)
 {
     float len = getMaxTime0(getMotionNoSub(n));
     if (len <= 0.0f) {
@@ -2091,13 +2091,13 @@ float DogActor::func_0010BBAC(int n)
 // 0x0010BCC8: the event bits of motion theID (an index when above 0xFFFF,
 // the main motion when negative) on the frames after theFrom up to theTo,
 // wrapping around the end; 0 outside the motion.
-int DogActor::func_0010BCC8(int theID, float theFrom, float theTo)
+int DogActor::getMotionEvents(int theID, float theFrom, float theTo)
 {
     int no;
     if (theID < 0) {
         no = m_motion_now.getMainMotionNo();
     } else if (theID <= 0xFFFF) {
-        no = func_0010A874(theID);
+        no = getMotionNoByID(theID);
     } else {
         no = theID;
     }
@@ -2130,11 +2130,11 @@ int DogActor::func_0010BCC8(int theID, float theFrom, float theTo)
 }
 
 // 0x0010BE1C: the main motion's event bits on the current frame.
-int DogActor::func_0010BE1C()
+int DogActor::getMotionEventsNow()
 {
-    float t = func_0010DA4C();
+    float t = getMotionFrame();
     if (t >= 0.0f) {
-        return func_0010BCC8(-1, t, t + 1.0f);
+        return getMotionEvents(-1, t, t + 1.0f);
     }
     return 0;
 }
@@ -2144,7 +2144,7 @@ void func_0010BE78(void) {
 
 // 0x0010BE80: advances the motions (DogMotionBlend::update) when a main
 // motion plays; 0 otherwise.
-int DogActor::func_0010BE80(float theUnused)
+int DogActor::stepMotionLoop(float theUnused)
 {
     if (m_max_motion <= 0 || m_motion_now.getMainMotionNo() < 0) {
         return 0;
@@ -2153,7 +2153,7 @@ int DogActor::func_0010BE80(float theUnused)
 }
 
 // 0x0010BED0: DogMotionBlend::updateOnce when there are motions.
-int DogActor::func_0010BED0(float theUnused)
+int DogActor::stepMotionOnce(float theUnused)
 {
     if (m_max_motion <= 0) {
         return 0;
@@ -2162,7 +2162,7 @@ int DogActor::func_0010BED0(float theUnused)
 }
 
 // 0x0010BF00
-void DogActor::func_0010BF00(int theFrame)
+void DogActor::setInterpolation(int theFrame)
 {
     m_interpolation = theFrame;
 }
@@ -2233,7 +2233,7 @@ void DogActor::func_0010BF00(int theFrame)
 // 0x0010BF08: fills m_assign_tbl for motion theNo: its node count, then the
 // model node of each motion node (-1 if the model has none by that name).
 // Returns the number of nodes not found.
-int DogActor::func_0010BF08(int theNo)
+int DogActor::makeAssignTable(int theNo)
 {
     int num = get_nNode(theNo);
     ASSERT(m_assign_tbl);
@@ -2275,15 +2275,15 @@ int DogActor::func_0010BF08(int theNo)
 
 
 // 0x0010C17C: reads file theIndex of the pack file theFileName and adds its
-// motions (func_0010C568) as pack theLevel (the first free one when
+// motions (attachMotionPack) as pack theLevel (the first free one when
 // negative); a copy has its original load them and copies the table.
 // Returns the pack's index, or -1.
-int DogActor::func_0010C17C(const char *theFileName, int theIndex, int theLevel)
+int DogActor::loadMotionPack(const char *theFileName, int theIndex, int theLevel)
 {
     char work[0x800 + 0x40];
     DogActor *org = (DogActor *)m_original;
     if (org) {
-        theLevel = org->func_0010C17C(theFileName, theIndex, theLevel);
+        theLevel = org->loadMotionPack(theFileName, theIndex, theLevel);
         int n = org->m_max_motion;
         ASSERT(n>=0);
         allocMotion(n);
@@ -2304,7 +2304,7 @@ int DogActor::func_0010C17C(const char *theFileName, int theIndex, int theLevel)
     int lev;
     if (theLevel >= 0) {
         if (m_pack_motion[theLevel]) {
-            func_00109B88(theLevel);
+            unloadMotions(theLevel);
 
 
 
@@ -2375,7 +2375,7 @@ int DogActor::func_0010C17C(const char *theFileName, int theIndex, int theLevel)
     req.m_unk20 = 1;
     reader.func_001BE524(&req, 0);
     BedPfh pfh2(p);
-    if (func_0010C568(&pfh2, lev) < 0) {
+    if (attachMotionPack(&pfh2, lev) < 0) {
         D_006E9800.free(p);
         return -1;
     }
@@ -2403,7 +2403,7 @@ int DogActor::func_0010C17C(const char *theFileName, int theIndex, int theLevel)
 // range). Each file is a motion, or a pack of motion, link table, aux track
 // and events. Returns the pack's index; -100 for a copy, -1 or -3 on
 // failure.
-int DogActor::func_0010C568(BedPfh *thePfh, int theIndex)
+int DogActor::attachMotionPack(BedPfh *thePfh, int theIndex)
 {
     if (m_original) {
         return -100;
@@ -2631,8 +2631,8 @@ int DogActor::func_0010C568(BedPfh *thePfh, int theIndex)
 
 // 0x0010CD5C: sets the actor up from a pack (thePfh; a copy of it when
 // theMode is 2, kept in m_unk1A4 when theMode > 0): its first file is the
-// model (vfunc14), its second, if any, the motions (func_0010C568).
-int DogActor::func_0010CD5C(BedPfh *thePfh, void *theTex, int theMode, int theFlag)
+// model (vfunc14), its second, if any, the motions (attachMotionPack).
+int DogActor::initPackage(BedPfh *thePfh, void *theTex, int theMode, int theFlag)
 {
     reset();
     void *top;
@@ -2671,7 +2671,7 @@ int DogActor::func_0010CD5C(BedPfh *thePfh, void *theTex, int theMode, int theFl
     func_0011533C();
     if (pfh.getNumFile() >= 2) {
         BedPfh motion(pfh.getFileTop(1));
-        func_0010C568(&motion, -1);
+        attachMotionPack(&motion, -1);
     }
     return 0;
 }
@@ -2820,11 +2820,11 @@ int DogActor::vfunc21(DogActor *theSrc)
 
 
 // 0x0010D0E8: the length in frames of the motion with id theID.
-float DogActor::func_0010D0E8(int theID)
+float DogActor::getMotionLength(int theID)
 {
     ASSERT(theID >= 0);
     ASSERT(m_motion_data);
-    int n = func_0010A874(theID);
+    int n = getMotionNoByID(theID);
 
 
     ASSERT(n>=0 && n < m_max_motion);
@@ -2835,22 +2835,22 @@ float DogActor::func_0010D0E8(int theID)
 // 0x0010D1D0: plays the motion with id theID. Flag 1: not if it already
 // plays (-1); flag 4: from the current frame (flag 8: scaled to the
 // motion's length).
-int DogActor::func_0010D1D0(int theID, int theFlag)
+int DogActor::playCmdMotion(int theID, int theFlag)
 {
     ASSERT(theID >= 0);
-    int no = func_0010A874(theID);
+    int no = getMotionNoByID(theID);
     int same = (theFlag & 1) && m_motion_now.getMainMotionNo() == no;
     if (same) {
         return -1;
     }
     float t = 0.0f;
     if (theFlag & 4) {
-        float now = func_0010D9EC();
+        float now = getMotionTime();
         if (now < t) {
             now = t;
         }
         float len = getMaxTime0(no);
-        float newlen = func_0010D0E8(theID);
+        float newlen = getMotionLength(theID);
         if (theFlag & 8) {
             t = now * newlen / len;
         } else {
@@ -2860,7 +2860,7 @@ int DogActor::func_0010D1D0(int theID, int theFlag)
             }
         }
     }
-    func_0010B1B0(theID, 0, 0.016666694f, -1, -1);
+    changeMotion(theID, 0, 0.016666694f, -1, -1);
     if (t != 0.0f) {
         m_motion_now.m_main.m_time = t;
     }
@@ -2892,7 +2892,7 @@ int DogActor::func_0010D1D0(int theID, int theFlag)
 // 0x0010D388: runs the motion commands (m_unk42C from m_motion_cmd_idx),
 // or else the main motion's end (m_motion_flag); then the blend-in offsets
 // and the eyes.
-void DogActor::func_0010D388()
+void DogActor::updateMotion()
 {
     if (m_motion_cmd_idx >= 0) {
         ASSERT(m_motion_cmd_idx < DOG_MAX_MOTION_CMD);
@@ -2905,7 +2905,7 @@ void DogActor::func_0010D388()
             int p = (cmd >> 12) & 0x3FF;
             int op1 = cmd & 0x3FF;
             if (flags & 1) {
-                if (func_0010A874(op1) == m_motion_now.getMainMotionNo()) {
+                if (getMotionNoByID(op1) == m_motion_now.getMainMotionNo()) {
                 }
             }
             switch (op) {
@@ -2933,20 +2933,20 @@ void DogActor::func_0010D388()
                 m_unk450 = 0;
                 break;
             case 2:
-                if (!m_unk450 && func_0010D1D0(op1, flags) < 0) {
+                if (!m_unk450 && playCmdMotion(op1, flags) < 0) {
                     goto next;
                 }
                 wait = 1;
                 break;
             case 3:
-                if (!m_unk450 && func_0010D1D0(op1, flags) < 0) {
+                if (!m_unk450 && playCmdMotion(op1, flags) < 0) {
                     goto next;
                 }
                 wait = 2;
                 break;
             case 4:
                 if (!m_unk450) {
-                    if (func_0010423C(0, 1000) >= p || func_0010D1D0(op1, flags) < 0) {
+                    if (func_0010423C(0, 1000) >= p || playCmdMotion(op1, flags) < 0) {
                         goto next;
                     }
                 }
@@ -2963,7 +2963,7 @@ void DogActor::func_0010D388()
             }
             if (wait == 1) {
                 loop = 0;
-                if ((m_motion_loop_trig = func_0010BED0(0.0f)) != 0) {
+                if ((m_motion_loop_trig = stepMotionOnce(0.0f)) != 0) {
                 next:
                     if (flags & 0x20) {
                         ready();
@@ -2993,21 +2993,21 @@ void DogActor::func_0010D388()
                 }
             } else if (wait == 2) {
                 loop = 0;
-                int r = m_motion_loop_trig = func_0010BE80(0.0f);
+                int r = m_motion_loop_trig = stepMotionLoop(0.0f);
                 if (r == 1) {
                     DogVector aux;
-                    func_00109284(aux);
+                    getAuxLast(aux);
                     if (aux.m_w != 0.0f) {
                         addRotY(aux.m_w);
-                        func_0010E7DC(aux.m_w);
+                        addBaseRotY(aux.m_w);
                         clearRotYAAR();
                     }
                 } else if (r == 2) {
                     DogVector aux;
-                    func_00109284(aux);
+                    getAuxLast(aux);
                     if (aux.m_w != 0.0f) {
                         addRotY(-aux.m_w);
-                        func_0010E7DC(-aux.m_w);
+                        addBaseRotY(-aux.m_w);
                         clearRotYAAR();
                     }
                 }
@@ -3022,30 +3022,30 @@ void DogActor::func_0010D388()
             int flag = m_motion_flag[0];
             int loop = flag & 7;
             if (flag & 1) {
-                int r = m_motion_loop_trig = func_0010BE80(0.0f);
+                int r = m_motion_loop_trig = stepMotionLoop(0.0f);
                 if (r == 1) {
                     DogVector aux;
-                    func_00109284(aux);
+                    getAuxLast(aux);
                     if (aux.m_w != 0.0f) {
                         addRotY(aux.m_w);
-                        func_0010E7DC(aux.m_w);
+                        addBaseRotY(aux.m_w);
                         clearRotYAAR();
                     }
                 } else if (r == 2) {
                     DogVector aux;
-                    func_00109284(aux);
+                    getAuxLast(aux);
                     if (aux.m_w != 0.0f) {
                         addRotY(-aux.m_w);
-                        func_0010E7DC(-aux.m_w);
+                        addBaseRotY(-aux.m_w);
                         clearRotYAAR();
                     }
                 }
-            } else if ((m_motion_loop_trig = func_0010BED0(0.0f)) != 0) {
+            } else if ((m_motion_loop_trig = stepMotionOnce(0.0f)) != 0) {
                 if (loop == 0) {
                     ready();
                     m_motion_now.stop();
                 } else if (flag & 2) {
-                    func_0010B1B0(m_motion_flag[1], 1, 0.016666694f, -1, -1);
+                    changeMotion(m_motion_flag[1], 1, 0.016666694f, -1, -1);
                     sm->m_mode = 1;
                     sm->m_step = 0;
                     m_motion_flag[1] = -1;
@@ -3057,17 +3057,17 @@ void DogActor::func_0010D388()
     }
     float y;
     float rot;
-    if (func_0010E848(&y, &rot)) {
+    if (getBlendOffset(&y, &rot)) {
         m_offsetPos.m_y = y;
         m_offsetPos.m_w = 1.0f;
         m_dirty = 1;
         setRotOffsetY(rot);
     }
-    func_0010F480();
+    stepBlink();
 }
 
 // 0x0010D9EC: the main motion's frame (sub mode 2: from its step).
-float DogActor::func_0010D9EC()
+float DogActor::getMotionTime()
 {
     if (getMode() == 2) {
         return -m_submode.m_step - 1;
@@ -3076,7 +3076,7 @@ float DogActor::func_0010D9EC()
 }
 
 // 0x0010DA18: the main motion's time ratio (0 in sub mode 2).
-float DogActor::func_0010DA18()
+float DogActor::getMotionTimeRatio()
 {
     if (getSubMode()->m_mode == 2) {
         return 0.0f;
@@ -3086,7 +3086,7 @@ float DogActor::func_0010DA18()
 
 // 0x0010DA4C: the main motion's frame at 60 per second (sub mode 2: from
 // its step).
-float DogActor::func_0010DA4C()
+float DogActor::getMotionFrame()
 {
     if (getMode() == 2) {
         return -m_submode.m_step - 1;
@@ -3095,15 +3095,15 @@ float DogActor::func_0010DA4C()
 }
 
 // 0x0010DA80: the main motion's frame at 120 per second.
-float DogActor::func_0010DA80()
+float DogActor::getMotionFrame120()
 {
     return m_motion_now.m_main.m_time * 60.0f * 2.0f;
 }
 
 // 0x0010DA98: the name of the motion with id theID, or null.
-const char *DogActor::func_0010DA98(int theID)
+const char *DogActor::getMotionName(int theID)
 {
-    int n = func_0010A874(theID);
+    int n = getMotionNoByID(theID);
     if (n >= 0) {
         return m_motion_data[n].m_unk1C;
     }
@@ -3112,7 +3112,7 @@ const char *DogActor::func_0010DA98(int theID)
 
 // 0x0010DAD8: the main motion's speed in frames per 1/60 s; 0 while a
 // command list runs and its last command is not reached.
-float DogActor::func_0010DAD8()
+float DogActor::getMotionFrameSpeed()
 {
     if (m_poseInterval > 0 && m_poseCount != m_poseInterval - 1) {
         return 0.0f;
@@ -3121,7 +3121,7 @@ float DogActor::func_0010DAD8()
 }
 
 // 0x0010DB18: the sub mode's step in mode 2, else -1.
-int DogActor::func_0010DB18()
+int DogActor::getBlendStep()
 {
     if (getMode() == 2) {
         return m_submode.m_step;
@@ -3130,7 +3130,7 @@ int DogActor::func_0010DB18()
 }
 
 // 0x0010DB38: is bit 1 of the sub mode set?
-int DogActor::func_0010DB38()
+int DogActor::isBlending()
 {
     return (getSubMode()->m_mode >> 1) & 1;
 }
@@ -3242,7 +3242,7 @@ int DogActor::func_0010DB38()
 // 0x0010DB48: how far the interpolation into the new motion has gone (0 to
 // 1): from the motion's link table when its length is m_interpolation,
 // else linear; 1 when not interpolating.
-float DogActor::func_0010DB48()
+float DogActor::getBlendRatio()
 {
     if (getMode() < 0) {
         return 1.0f;
@@ -3284,9 +3284,9 @@ float DogActor::func_0010DB48()
 
 
 
-// 0x0010DD30: func_0010DB48 for node theNode, which a sub motion may
+// 0x0010DD30: getBlendRatio for node theNode, which a sub motion may
 // already weigh down.
-float DogActor::func_0010DD30(int theNode)
+float DogActor::getNodeBlendRatio(int theNode)
 {
     ASSERT(theNode >= 0 && theNode <= (int)(((int)(sizeof(int)*8))*4));
     float w = m_motion_now.getNodeWeight(theNode);
@@ -3337,7 +3337,7 @@ float DogActor::func_0010DD30(int theNode)
 // slot; the strength-reduced offset keeps the preheader in the game's
 // order. Tried: while/do loops, ++i, one i, continue, pointers, helpers.
 
-int DogActor::func_0010DF54(int theStep)
+int DogActor::blendPosture(int theStep)
 {
     if (m_motion_now.getMainMotionNo() < 0 || m_max_motion <= 0) {
         return 0;
@@ -3347,14 +3347,14 @@ int DogActor::func_0010DF54(int theStep)
     m_motion_now.getPosture(m_posture);
     DogSubMode *sm = getSubMode();
     if (sm->m_mode & 8) {
-        func_0010EDBC();
+        saveBlendPosture();
     }
     int i = 0;
     int offset;
     while (i < m_unk1C8) {
         offset = i * 0x30;
 #ifdef TARGET_PC
-        float rrr = func_0010DD30(i);
+        float rrr = getNodeBlendRatio(i);
 #else
         asm volatile("daddu $5, %0, $0" : : "r"(i) : "$5");
         float rrr = func_0010DD30_onearg(this);
@@ -3376,7 +3376,7 @@ int DogActor::func_0010DF54(int theStep)
         i++;
     }
     if (sm->m_mode & 2) {
-        if (func_0010DB48() >= 1.0f) {
+        if (getBlendRatio() >= 1.0f) {
             sm->m_mode = (sm->m_mode & ~2) | 1;
         }
     }
@@ -3494,7 +3494,7 @@ int DogActor::func_0010DF54(int theStep)
 
 // 0x0010E328: plays motion theN from its start, without interpolation and
 // with the rotation offsets cleared.
-void DogActor::func_0010E328(int theN)
+void DogActor::startMotion(int theN)
 {
     m_rot_y_aar = 0.0f;
     float r = m_rot_y_aar;
@@ -3502,8 +3502,8 @@ void DogActor::func_0010E328(int theN)
     m_offsetPos.m_w = 1.0f;
     m_dirty = 1;
     m_offsetPos.m_y = r;
-    func_0010BF00(0);
-    func_0010AE90(theN, 0);
+    setInterpolation(0);
+    changeMainMotion(theN, 0);
     m_motion_now.m_main.m_time = r;
 }
 
@@ -3850,7 +3850,7 @@ void DogActor::vfunc12(void *theRenderStage, void *a, void *b)
     }
     int r;
     if (tick) {
-        r = func_0010DF54(0);
+        r = blendPosture(0);
     } else {
         r = 1;
     }
@@ -3868,7 +3868,7 @@ void DogActor::vfunc12(void *theRenderStage, void *a, void *b)
             m_rot.m_y -= DOG_PI2;
         }
         m_dirty = 1;
-        func_0010E7DC(m_rot_y_aar);
+        addBaseRotY(m_rot_y_aar);
         m_rot_y_aar = 0.0f;
     }
     if (tick) {
@@ -3877,14 +3877,14 @@ void DogActor::vfunc12(void *theRenderStage, void *a, void *b)
     getSubMode()->m_mode &= ~8;
 }
 
-// 0x0010E7B4: keeps the aux track's turn (func_0010A584) in m_rot_ofs_y.
-void DogActor::func_0010E7B4()
+// 0x0010E7B4: keeps the aux track's turn (getAuxTurnNow) in m_rot_ofs_y.
+void DogActor::saveAuxTurn()
 {
-    m_rot_ofs_y = func_0010A584();
+    m_rot_ofs_y = getAuxTurnNow();
 }
 
 // 0x0010E7DC: turns the base rotation by theRot.
-void DogActor::func_0010E7DC(float theRot)
+void DogActor::addBaseRotY(float theRot)
 {
     m_base_rot.m_y += theRot;
     if (m_base_rot.m_y < -DOG_PI) {
@@ -3894,16 +3894,16 @@ void DogActor::func_0010E7DC(float theRot)
     }
 }
 
-// 0x0010E848: while blending in from a saved offset (func_0010DB38), the
-// height and turn still to add, fading with func_0010DB48; returns 1 then,
+// 0x0010E848: while blending in from a saved offset (isBlending), the
+// height and turn still to add, fading with getBlendRatio; returns 1 then,
 // else 0 (and zeros).
-int DogActor::func_0010E848(float *theY, float *theRot)
+int DogActor::getBlendOffset(float *theY, float *theRot)
 {
     *theY = *theRot = 0.0f;
-    if (func_0010DB38()) {
+    if (isBlending()) {
         DogVector aux;
-        float r = func_0010DB48();
-        func_00108C90(aux, 0.0f);
+        float r = getBlendRatio();
+        getAuxAt(aux, 0.0f);
         *theY = m_trans_ofs_y_save * (1.0f - r) + aux.m_y * r;
         float rot = m_rot_ofs_y;
         if (rot < -3.1415918f) {
@@ -3917,22 +3917,22 @@ int DogActor::func_0010E848(float *theY, float *theRot)
 
 // 0x0010E930: saves the height offset (the aux track's start while
 // blending, else m_unk70.m_y) and the aux turn.
-void DogActor::func_0010E930()
+void DogActor::saveBlendOffset()
 {
-    if (func_0010DB38()) {
+    if (isBlending()) {
         DogVector aux;
-        func_00108C90(aux, 0.0f);
+        getAuxAt(aux, 0.0f);
         m_trans_ofs_y_save = aux.m_y;
-        func_0010E7B4();
+        saveAuxTurn();
     } else {
         saveTransOfsY();
-        func_0010E7B4();
+        saveAuxTurn();
     }
 }
 
 // 0x0010E9AC: m_control_node = the main motion's node named theName (-1
 // without one); returns it.
-int DogActor::func_0010E9AC(const char *theName)
+int DogActor::setControlNode(const char *theName)
 {
     int no;
     if (!theName || (no = getMotionNo()) < 0) {
@@ -3942,13 +3942,13 @@ int DogActor::func_0010E9AC(const char *theName)
 }
 
 // 0x0010EAA4
-DogVector *DogActor::func_0010EAA4()
+DogVector *DogActor::getControlRot()
 {
     return &m_unk3E0;
 }
 
 // 0x0010EAAC
-void DogActor::func_0010EAAC(const DogVector &theV)
+void DogActor::setControlRot(const DogVector &theV)
 {
     m_unk3E0 = theV;
 }
@@ -4094,7 +4094,7 @@ void DogActor::vfunc18(DogVector &theOut, int theNode)
 }
 
 // 0x0010EBA0: scales node theNode by theScale (1 removes it); up to 5.
-void DogActor::func_0010EBA0(int theNode, float theScale)
+void DogActor::setNodeScale(int theNode, float theScale)
 {
     for (int i = 0; i < 5; i++) {
         if (m_scale_node_no[i] == theNode) {
@@ -4116,7 +4116,7 @@ void DogActor::func_0010EBA0(int theNode, float theScale)
 }
 
 // 0x0010EC50
-void DogActor::func_0010EC50()
+void DogActor::clearNodeScale()
 {
     for (int i = 0; i < 5; i++) {
         m_scale_node_no[i] = -1;
@@ -4146,7 +4146,7 @@ void DogActor::func_0010EC50()
 
 
 // 0x0010EC8C: checks that no node is scaled.
-void DogActor::func_0010EC8C()
+void DogActor::checkNoNodeScale()
 {
     for (int i = 0; i < 5; i++) {
         ASSERT(m_scale_node_no[i] == -1);
@@ -4156,7 +4156,7 @@ void DogActor::func_0010EC8C()
 
 
 // 0x0010ED2C: sets the base rotation around y.
-void DogActor::func_0010ED2C(float theRot)
+void DogActor::setBaseRotY(float theRot)
 {
     if (theRot < -DOG_PI) {
         theRot += DOG_PI2;
@@ -4169,15 +4169,15 @@ void DogActor::func_0010ED2C(float theRot)
 }
 
 // 0x0010EDBC: the current pose becomes the blend start.
-void DogActor::func_0010EDBC()
+void DogActor::saveBlendPosture()
 {
     memcpy(m_unk1D0, m_posture, m_unk1C8 * sizeof(I3mPosture));
 }
 
 // 0x0010EDEC: saves the current pose and motion state for blending.
-void DogActor::func_0010EDEC()
+void DogActor::saveBlendMotion()
 {
-    func_0010EDBC();
+    saveBlendPosture();
     m_motion_old = m_motion_now;
 }
 
@@ -4207,7 +4207,7 @@ int DogActor::vfunc15(void *theData, void *theA, void *theB)
     int ret = DogModel::vfunc15(theData, theA, theB);
     memset(m_unk470, 0, 0x30);
     if (ret >= 0) {
-        func_0010F3A4();
+        initEyes();
     }
     return ret;
 }
@@ -4218,13 +4218,13 @@ int DogActor::vfunc14(void *theTex, BedPfh *thePfh, int theA, int theB)
     int ret = DogModel::vfunc14(theTex, thePfh, theA, theB);
     memset(m_unk470, 0, 0x30);
     if (ret >= 0) {
-        func_0010F3A4();
+        initEyes();
     }
     return ret;
 }
 
 // 0x0010F298
-void DogActor::func_0010F298()
+void DogActor::resetForMap()
 {
     m_shadow_light_old = m_shadow_light;
     m_shadow_light = -1;
@@ -4586,7 +4586,7 @@ void DogActor::func_0010F298()
 
 // 0x0010F2DC: is theName the name of the first file in m_unk1A4's pack
 // (up to its extension)?
-int DogActor::func_0010F2DC(const char *theName)
+int DogActor::isModelName(const char *theName)
 {
     if (!theName) {
         ASSERT(theName);

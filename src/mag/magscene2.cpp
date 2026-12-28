@@ -588,7 +588,7 @@ extern "C" int func_001389C4(MagScene *self, const char *theName)
         ASSERT_S(theName, D_002EDED0);
     } else {
         for (int i = 0; i < 128; i++) {
-            if (actorAlive(&self->m_actor[i]) && self->m_actor[i].func_0010F2DC(theName)) {
+            if (actorAlive(&self->m_actor[i]) && self->m_actor[i].isModelName(theName)) {
                 return i;
             }
         }
@@ -684,13 +684,13 @@ extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *
 #line 1222
     ASSERT(thePtr);
     BedPfh pfh(thePtr);
-    if (actor->func_0010CD5C(&pfh, &self->m_tex_info, mode, self->m_unk022CC) != 0) {
+    if (actor->initPackage(&pfh, &self->m_tex_info, mode, self->m_unk022CC) != 0) {
         return -4;
     }
     self->m_unk29120[no] = 0;
     self->m_actor_snd[no] = 0;
     actor->m_id = theID;
-    actor->func_0010BF00(5);
+    actor->setInterpolation(5);
     DogSubMode *sm = actor->getSubMode();
     sm->m_mode = 0;
     sm->m_step = -1;
@@ -738,7 +738,7 @@ extern "C" void func_00139010(MagScene *self, int theN)
 
 extern "C" int func_001390D4__8MagSceneiii(MagScene *self, int theActor, int theLevel, int theIndex)
 {
-    return self->m_actor[theActor].func_0010C17C("data/ch/pc/pc/MOTIONPK.RPK", theIndex, theLevel);
+    return self->m_actor[theActor].loadMotionPack("data/ch/pc/pc/MOTIONPK.RPK", theIndex, theLevel);
 }
 
 
@@ -772,7 +772,7 @@ extern "C" int func_0013910C__8MagSceneiii(MagScene *self, int theA, int theB, i
     req.m_unk14 = 0;
     reader.func_001BE524(&req, 0);
     pfh.setTop(p);
-    return self->m_actor[theA].func_0010C568(&pfh, theB);
+    return self->m_actor[theA].attachMotionPack(&pfh, theB);
 }
 
 extern const char D_002EDC70[];

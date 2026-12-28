@@ -363,7 +363,7 @@ extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
 {
     int actorIdx = func_001CBE38(&D_007812C0, self->m_id);
     float rot[8];
-    rot[1] = D_006FE6A0[actorIdx].func_0010A650();
+    rot[1] = D_006FE6A0[actorIdx].getCurRotY();
     float s = sinf(rot[1]);
     float c = cosf(rot[1]);
     pos[0] += f1 * s + f2 * c;

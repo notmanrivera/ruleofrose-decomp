@@ -70,9 +70,9 @@ extern "C" void mtnMoveInit(TskMtnMove *self, int arg1, int arg2, int arg3, int 
     if (self->m_unk10 != func_001330F4(scene, arg1)) {
         DogActor *act = &scene->m_actor[self->m_chrID];
         if (kind != 2) {
-            act->func_0010B1B0(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, (arg3 != -1) ? arg3 : 0);
+            act->changeMotion(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, (arg3 != -1) ? arg3 : 0);
         } else {
-            act->func_0010B1B0(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, arg3);
+            act->changeMotion(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, arg3);
         }
     }
 
@@ -100,7 +100,7 @@ extern "C" void mtnMoveInit(TskMtnMove *self, int arg1, int arg2, int arg3, int 
         }
         self->m_unk6C = rot[1];
     } else {
-        if (actor->func_0010DA80() < 0.001f) {
+        if (actor->getMotionFrame120() < 0.001f) {
             angle = normMtnAngle(angle);
             rot[1] = angle;
             rot[0] = 0.0f;
@@ -203,7 +203,7 @@ extern "C" int mtnMoveTravel(TskMtnMove *self)
     float sp0;
     MagScene *scene = D_006E9840.getScene();
     float spd = func_00133440(scene, self->m_chrID);
-    float time = scene->m_actor[self->m_chrID].func_0010DA80();
+    float time = scene->m_actor[self->m_chrID].getMotionFrame120();
 
     if (time < 0.0f || (self->m_flags & 2) || spd <= 0.0000001f || !(time < self->m_unk74)) {
         goto ret0;
@@ -237,11 +237,11 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
     register MagScene *scene PS2_REG("$16") = &D_006FBD80;
 
     memset(&sp10, 0, sizeof(sp10));
-    float time = scene->m_actor[self->m_chrID].func_0010DA80();
+    float time = scene->m_actor[self->m_chrID].getMotionFrame120();
     float spd = func_00133440(scene, self->m_chrID);
 
     if (time < 0.001f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
-        self->m_unk6C = self->m_actor->func_0010A650();
+        self->m_unk6C = self->m_actor->getCurRotY();
     } else if (time < self->m_unk74 && !(self->m_flags & 1)) {
         self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
         if (self->m_chrID != -1) {
@@ -284,7 +284,7 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
 
 int TskMtnMove::isMotionDone()
 {
-    return D_006FE6A0[m_chrID].func_0010A834() == 0;
+    return D_006FE6A0[m_chrID].isMotionRunning() == 0;
 }
 
 extern "C" int func_001E8FBC()
@@ -318,7 +318,7 @@ extern "C" void mtnMove2Init(TskMtnMove2 *self, int arg1, int arg2, int arg3, in
 
     MagScene *scene = D_006E9840.getScene();
     if (self->m_unk10 != func_001330F4(scene, self->m_chrID)) {
-        self->m_actor->func_0010B1B0(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, arg3);
+        self->m_actor->changeMotion(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, arg3);
         self->m_flags |= 4;
     }
 
@@ -396,18 +396,18 @@ extern "C" int mtnMove2Travel(TskMtnMove2 *self)
 
     MagScene *scene = D_006E9840.getScene();
     float spd = func_00133440(scene, self->m_chrID);
-    float time = scene->m_actor[self->m_chrID].func_0010DA80();
+    float time = scene->m_actor[self->m_chrID].getMotionFrame120();
 
     if (time < 0.0f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
-        if (self->m_actor->func_00109348(time, time + self->m_unk6C * 2.0f, self->m_unk40, &turn, &self->m_unk30) != 0) {
-            self->m_actor->func_0010A038(zero, self->m_unk30.m_y, turn);
+        if (self->m_actor->getAuxMove(time, time + self->m_unk6C * 2.0f, self->m_unk40, &turn, &self->m_unk30) != 0) {
+            self->m_actor->moveBy(zero, self->m_unk30.m_y, turn);
         }
     } else if (time < self->m_unk64) {
         self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
         if (self->m_chrID == -1) {
             return 1;
         }
-        if (self->m_actor->func_00109348(time, time + self->m_unk6C * 2.0f, self->m_unk40, &turn, &self->m_unk30) != 0) {
+        if (self->m_actor->getAuxMove(time, time + self->m_unk6C * 2.0f, self->m_unk40, &turn, &self->m_unk30) != 0) {
             if (self->m_flags & 1) {
                 return 0;
             }
@@ -418,7 +418,7 @@ extern "C" int mtnMove2Travel(TskMtnMove2 *self)
             sceVu0UnitMatrix(mat);
             sceVu0RotMatrixY(mat, mat, rotY);
             sceVu0ApplyMatrix(&self->m_unk40.m_x, mat, &self->m_unk40.m_x);
-            self->m_actor->func_0010A038(self->m_unk40, self->m_unk30.m_y, turn);
+            self->m_actor->moveBy(self->m_unk40, self->m_unk30.m_y, turn);
         }
     }
     self->m_unk60 = self->m_unk5C;
@@ -450,15 +450,15 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
     sp60.m_y = 0.0f;
     sp60.m_z = 0.0f;
     float spd = func_00133440(scene, self->m_chrID);
-    float time = scene->m_actor[self->m_chrID].func_0010DA80();
+    float time = scene->m_actor[self->m_chrID].getMotionFrame120();
     sp30 = 0.0f;
 
     if (time < 0.0f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
-        self->m_unk5C = self->m_actor->func_0010A650();
+        self->m_unk5C = self->m_actor->getCurRotY();
     } else if (time < self->m_unk64 && !(self->m_flags & 1)) {
         self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
         if (self->m_chrID != -1) {
-            if (self->m_actor->func_00109348(time, time + self->m_unk6C * 2.0f, self->m_unk40, &sp30, &self->m_unk30) != 0) {
+            if (self->m_actor->getAuxMove(time, time + self->m_unk6C * 2.0f, self->m_unk40, &sp30, &self->m_unk30) != 0) {
                 func_001D890C((ObjStat *)self->m_obj, self->m_vec70.f);
                 self->m_unk40.m_y = 0.0f;
                 self->m_unk40.m_w = 1.0f;
@@ -499,13 +499,13 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
                     && (((ACHRstat *)self->m_obj)->m_flg & 0x40)) {
                     hit = 1;
                     sceVu0ApplyMatrix(&sp60.m_x, mat, &sp60.m_x);
-                    self->m_actor->func_0010A038(sp60, self->m_unk30.m_y, sp30);
+                    self->m_actor->moveBy(sp60, self->m_unk30.m_y, sp30);
                 } else if (func_001D8B5C((ObjStat *)self->m_obj, sp10[1].f) == 0) {
                     hit = 1;
                     sceVu0ApplyMatrix(&sp60.m_x, mat, &sp60.m_x);
-                    self->m_actor->func_0010A038(sp60, self->m_unk30.m_y, sp30);
+                    self->m_actor->moveBy(sp60, self->m_unk30.m_y, sp30);
                 } else {
-                    self->m_actor->func_0010A038(self->m_unk40, self->m_unk30.m_y, sp30);
+                    self->m_actor->moveBy(self->m_unk40, self->m_unk30.m_y, sp30);
                 }
 
                 if (hit != 0) {

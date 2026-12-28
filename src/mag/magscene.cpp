@@ -553,15 +553,15 @@ extern "C" void func_00132430(MagScene *self, int theNo)
 #line 887
     ASSERT_S(self->m_actor_snd[theNo], "m_actor_snd[theNo]");
     DogActor *actor = &self->m_actor[theNo];
-    float f = actor->func_0010DA4C();
+    float f = actor->getMotionFrame();
     if (f < 0.0f) {
         return;
     }
-    float spd = actor->func_0010DAD8();
+    float spd = actor->getMotionFrameSpeed();
     if (spd > -0.1f && spd < 0.1f) {
         return;
     }
-    if (actor->func_0010BCC8(-1, f, f + spd) & 1) {
+    if (actor->getMotionEvents(-1, f, f + spd) & 1) {
         DogVector pos = actor->m_pos;
         SctCell *cell;
         func_0017C340(&self->m_sctMap, (float *)&pos, &cell, 0, 40.0f, 0.0f);
@@ -601,13 +601,13 @@ extern "C" void func_0013262C(MagScene *self, int theA)
         if (isAliveModel2(&self->m_actor[i])) {
             if (theA == 0) {
                 if (!(self->m_unk29120[i] & 8)) {
-                    self->m_actor[i].func_0010D388();
+                    self->m_actor[i].updateMotion();
                     if (self->m_actor_snd[i]) {
                         func_00132430(self, i);
                     }
                 }
             } else if (self->m_unk29120[i] & 8) {
-                self->m_actor[i].func_0010D388();
+                self->m_actor[i].updateMotion();
             }
         }
     }
@@ -923,10 +923,10 @@ extern "C" int func_001330F4(MagScene *self, int theNo)
 extern "C" void func_00133144(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD)
 {
     if (theA >= 0) {
-        self->m_actor[theNo].func_0010BF00(theA);
+        self->m_actor[theNo].setInterpolation(theA);
     }
     DogActor *actor = &self->m_actor[theNo];
-    actor->func_0010AF18(theID, 0, theD, -1, -1);
+    actor->playMotion(theID, 0, theD, -1, -1);
     actor->m_motion_flag[0] = theB >> 8;
     actor->m_motion_flag[1] = theB & 0xFF;
 }
@@ -934,14 +934,14 @@ extern "C" void func_00133144(MagScene *self, int theNo, int theID, int theA, in
 extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD)
 {
     if (theA >= 0) {
-        self->m_actor[theNo].func_0010BF00(theA);
+        self->m_actor[theNo].setInterpolation(theA);
     }
-    self->m_actor[theNo].func_0010B1B0(theID, theB >> 8, theD, theB & 0xFF, -1);
+    self->m_actor[theNo].changeMotion(theID, theB >> 8, theD, theB & 0xFF, -1);
 }
 
 extern "C" void func_00133288(MagScene *self, int theNo, const char *theName, int theA, int theB, int theC, float theD)
 {
-    int id = self->m_actor[theNo].func_0010AA9C(theName);
+    int id = self->m_actor[theNo].getMotionNoByFullName(theName);
     if (id >= 0) {
         func_00133144(self, theNo, id, theA, theB, theC, theD);
     }
@@ -950,7 +950,7 @@ extern "C" void func_00133288(MagScene *self, int theNo, const char *theName, in
 
 extern "C" void func_00133324(MagScene *self, int theNo, const char *theName, int theA, int theB, int theC, float theD)
 {
-    int id = self->m_actor[theNo].func_0010AA9C(theName);
+    int id = self->m_actor[theNo].getMotionNoByFullName(theName);
     if (id >= 0) {
         func_001331F4(self, theNo, id, theA, theB, theC, theD);
     }
@@ -968,7 +968,7 @@ extern "C" float func_001333E4(MagScene *self, int theNo, int theID)
     if (theID < 0) {
         theID = self->m_actor[theNo].m_motion_now.getMainMotionNo();
     }
-    return self->m_actor[theNo].func_0010D0E8(theID);
+    return self->m_actor[theNo].getMotionLength(theID);
 }
 
 
@@ -1877,7 +1877,7 @@ extern "C" void func_00135FA4(MagScene *self)
         self->m_private_colli[i].m_p1.m_y = self->m_private_colli[i].m_p2.m_y = 0.0f;
     }
     for (int i = 0; i < MAG_MAX_ACTOR; i++) {
-        self->m_actor[i].func_0010F298();
+        self->m_actor[i].resetForMap();
     }
     self->m_pc.reset4MapJump();
     reset4MapJump__10MagLifeBwn(&self->m_bwn);
