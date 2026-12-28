@@ -14,6 +14,8 @@
 #include "guest.h"
 
 #include <stdarg.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,6 +24,7 @@ RorEnhance g_enhance;
 
 namespace ror {
 Options g_opt;
+volatile bool g_paused;
 static std::string g_log;
 void log(const char *fmt, ...)
 {
@@ -36,8 +39,10 @@ void log(const char *fmt, ...)
 void finish(int code, const char *why)
 {
     printf("%sfinish(%d): %s\n", g_log.c_str(), code, why);
-    exit(1);
+    fflush(stdout);
+    _Exit(1);
 }
+void last_stubs(char *out, size_t) { *out = 0; }
 VfsDisc::VfsDisc() : m_iso(nullptr) {}
 VfsDisc::~VfsDisc() {}
 bool VfsDisc::open(const std::string &, std::string &) { return false; }
@@ -100,8 +105,8 @@ const struct ror_guest_function ror_guest_functions[] = {
     F(ADD, host_add), F(TRIPLE, host_triple), F(LEGS, host_legs), F(LEGS_AND, host_legs_and),
     F(LIB_OURS, host_in_library), {0xFFFFFFFFu, 0}};
 const int ror_guest_function_count = 5;
-const struct ror_guest_name ror_guest_names[] = {{ADD, "add"}, {NOBODY, "nobody"}, {0xFFFFFFFFu, 0}};
-const int ror_guest_name_count = 2;
+const struct ror_guest_name ror_guest_names[] = {{ADD, "add"}, {TRIPLE, "triple"}, {NOBODY, "nobody"}, {0xFFFFFFFFu, 0}};
+const int ror_guest_name_count = 3;
 const void *g_slots[64];
 const struct ror_guest_vtable ror_guest_vtables[] = {{VTABLE, g_slots}, {0xFFFFFFFFu, 0}};
 const int ror_guest_vtable_count = 1;
@@ -359,6 +364,80 @@ static void ask_model()
         && num(gif_guest((block[0] & low) | 0x30000000)) == block[0]);
 }
 
+// What a run says that gets where it must not: the case runs in a copy of the
+// process, and the answer is all that the copy prints.
+static std::string last_words(void (*wrong)())
+{
+    int ends[2];
+    fflush(stdout);
+    if (pipe(ends))
+        return "";
+    const pid_t child = fork();
+    if (!child) {
+        dup2(ends[1], 1);
+        g_log.clear();
+        crash_install();
+        wrong();
+        _Exit(0);
+    }
+    close(ends[1]);
+    std::string said;
+    char part[512];
+    ssize_t n;
+    while ((n = read(ends[0], part, sizeof part)) > 0)
+        said.append(part, n);
+    close(ends[0]);
+    waitpid(child, nullptr, 0);
+    return said;
+}
+
+static bool says(const std::string &said, const char *word)
+{
+    if (said.find(word) != std::string::npos)
+        return true;
+    printf("  no \"%s\" in:\n%s\n", word, said.c_str());
+    return false;
+}
+
+static void ask_wrong_turns()
+{
+    ask("calling a function that we do not have: its name", says(last_words([] {
+        ((void (*)())(uintptr_t)at(CALLBACKS + 4))();
+    }), "PS2 code nobody+0x0"));
+    ask("... through a vtable", says(last_words([] { ((void (*)(void *))(uintptr_t)num(g_slots[4]))(nullptr); }),
+        "PS2 code nobody+0x0"));
+    if (!GUEST_MOVED)
+        return;
+    ask("calling one of ours by its PS2 address: its name, and why", says(last_words([] {
+        ((void (*)())(uintptr_t)TRIPLE)();
+    }), "PS2 code triple+0x0: we have this function"));
+    ask("calling into the memory itself: the same", says(last_words([] {
+        ((void (*)())guest_at(NOBODY + 8))();
+    }), "PS2 code nobody+0x8"));
+    if (guest_distance())
+        ask("reading at an address of the PS2", says(last_words([] {
+            printf("%u", *(volatile uint32_t *)(uintptr_t)TEXTS);
+        }), "address 00296000 (an address of the PS2's"));
+    if (num(guest_at(TEXTS)) >> 28)
+        ask("reading at one without its top four bits", says(last_words([] {
+            printf("%u", *(volatile uint32_t *)(uintptr_t)(num(guest_at(VERTICES)) & 0x0FFFFFFF));
+        }), "without its top four bits"));
+
+    // The system's own list of this process's memory.
+    FILE *f = fopen("/proc/self/maps", "r");
+    char line[512], flags[8];
+    unsigned long from, to;
+    bool inside = false, both = false;
+    while (f && fgets(line, sizeof line, f)) {
+        if (sscanf(line, "%lx-%lx %7s", &from, &to, flags) != 3 || flags[2] != 'x')
+            continue;
+        inside |= from < num(guest_at(PS2_RAM)) + PS2_RAM_SIZE && num(guest_at(PS2_RAM)) < to;
+        both |= flags[1] == 'w';
+    }
+    ask("nothing of the PS2's memory can run", f && !inside);
+    ask("no memory at all can be both written and run", f && !both);
+}
+
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -384,6 +463,7 @@ int main(int argc, char **argv)
     ask_methods();
     ask_bridge();
     ask_model();
+    ask_wrong_turns();
     printf(g_wrong ? "guest: %d WRONG\n" : "guest: OK\n", g_wrong);
     fflush(stdout);
     _Exit(g_wrong != 0);        // the drawing's threads still wait for work
