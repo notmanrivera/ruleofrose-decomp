@@ -13,7 +13,7 @@ void MagScene::renderPostProcess()
 {
     MagLifeControlChara *pc = (MagLifeControlChara *)&m_pc;
     if (pc->m_actor) {
-        pc->func_0011A14C();
+        pc->stepMotionState();
     }
     renderPostProcess__10MagLifeBwn(&m_bwn);
 }

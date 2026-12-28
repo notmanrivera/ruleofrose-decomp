@@ -34,7 +34,7 @@ extern "C" int func_00103F08();
 extern "C" int func_00103F38();
 extern "C" int func_00125704(MagLifeBwn *self, int theA);
 extern "C" void func_00125A90(MagLifeBwn *self);
-extern "C" void func_0011A14C(MagLifeBwn *self);
+extern "C" void stepMotionState(MagLifeBwn *self);
 extern "C" void func_0012498C(MagLifeBwn *self);
 extern "C" void func_00215BB4(float *);
 extern "C" int func_00124008(MagLifeBwn *, int, float);
@@ -377,14 +377,14 @@ extern "C" int func_0012349C(MagLifeBwn *self, MagBwnVec4 *arg1)
         func_00125A90(self);
     }
     DogVector curPos;
-    self->func_00119F88(&curPos);
+    self->getPosOfActor(&curPos);
     self->m_unkC9C = vecDist(&curPos.m_x, &arg1->x);
     func_0017C340(self->m_scene->getSctMap(), (float *)arg1, self->m_endCells, 0, 100.0f, 0.0f);
     if (self->m_endCells[0] == 0) {
         return -3;
     }
 
-    SctCell **nowsct = (SctCell **)self->func_0011A64C();
+    SctCell **nowsct = (SctCell **)self->getSector();
     if (nowsct == 0) {
         ror_assert(D_002EB870, 0x152, "nowsct");
     }
@@ -415,7 +415,7 @@ extern "C" int func_0012349C(MagLifeBwn *self, MagBwnVec4 *arg1)
         self->m_unkCA4 = 0;
     }
 
-    self->func_00119F88((DogVector *)self->m_pathPoints);
+    self->getPosOfActor((DogVector *)self->m_pathPoints);
     for (int i = 1; i < self->m_search_path.m_num; i++) {
         float *dst = self->m_pathPoints[i];
         dst[0] = self->m_search_path.m_cells[i]->m_center[0];
@@ -496,7 +496,7 @@ extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector 
 extern "C" unsigned int func_00123F78(MagLifeBwn *, const DogVector *);
 extern "C" int func_00123BB8(MagLifeBwn *arg0)
 {
-    int st = arg0->func_0011A028();
+    int st = arg0->getMotionState();
     if (st != 0x43 && st != 0x69 && st != 0x6B) {
         DogVector dir;
         if (func_0012391C(arg0, &dir, 0, 10.0f) == 0) {
@@ -523,7 +523,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
                 actorPos->m_z += dir.m_z;
                 actorPos->m_w = 1.0f;
                 actor2->m_dirty = 1;
-                arg0->func_00119E1C();
+                arg0->adjustGroundHeight();
                 arg0->m_sctPos[0] = 0;
             }
             arg0->m_unkCC4 = n;
@@ -567,7 +567,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
             return -2;
         }
         arg0->m_actor->moveBy(dir, moveY, turn);
-        arg0->func_00119E1C();
+        arg0->adjustGroundHeight();
         int *d = arg0->m_sctPos;
         SctCell **s = cells;
         int k = 3;
@@ -703,7 +703,7 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
         arg0->m_unkCC4 = 0;
         return;
     }
-    int st = arg0->func_0011A028();
+    int st = arg0->getMotionState();
     if (st != 0x43 && st != 0x69 && st != 0x6B) {
         DogVector hit;
         if (func_0012391C(arg0, &hit, &dir, 10.0f) == 0) {
@@ -712,7 +712,7 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
         }
     }
     arg0->m_actor->moveByAndTurn(dir, moveY, yaw);
-    arg0->func_00119E1C();
+    arg0->adjustGroundHeight();
     DogVector now = arg0->m_actor->m_pos;
     func_0017C340(arg0->m_scene->getSctMap(), &now.m_x, (SctCell **)arg0->m_sctPos, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
 
@@ -779,7 +779,7 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
             } else {
                 return;
             }
-            arg0->func_0011A320(D_002EB988[i][side] + step, -1);
+            arg0->changeMotionState(D_002EB988[i][side] + step, -1);
         }
     }
 }
@@ -889,9 +889,9 @@ extern "C" void func_001249B4(MagLifeBwn *arg0)
         }
         if (arg0->m_isDirty) {
             arg0->m_isDirty = 0;
-            float yaw = arg0->func_00119FB0();
+            float yaw = arg0->getActorRotY();
             DogVector pos;
-            arg0->func_00119F88(&pos);
+            arg0->getPosOfActor(&pos);
             DogVector ofs(0.0f, -60.0f, 80.0f, 1.0f);
             DogVector *pOfs = &ofs;
             vecTurnY(&pOfs->m_x, yaw);
@@ -999,7 +999,7 @@ extern "C" void live__10MagLifeBwn(MagLifeBwn *arg0)
     arg0->m_unkCBC = arg0->m_unkCB8;
     arg0->m_frame++;
     arg0->m_unkCB8 = func_001252C4(arg0);
-    arg0->func_0011A738(D_002EBB40);
+    arg0->playFootstep(D_002EBB40);
     func_001249B4(arg0);
     if (arg0->m_unkCEC == 0) {
         func_001233F4(arg0, 2, 0, 0);
@@ -1022,7 +1022,7 @@ extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *arg0)
 {
     arg0->MagLifeControlChara::reset4MapJump();
     arg0->message(0, 0, 0);
-    arg0->func_0011A130();
+    arg0->clearMotionState();
     bwnBlendSubMotion(arg0, -1, 0.0f);
     arg0->m_unkCAC = 0;
     arg0->m_unkCD0 = -1;
@@ -1060,11 +1060,11 @@ extern "C" void func_00125014(MagLifeBwn *arg0)
 extern "C" int func_00125104(MagLifeBwn *arg0)
 {
     if (func_00123BB8(arg0) == -1) {
-        arg0->func_0011A320(2, -1);
+        arg0->changeMotionState(2, -1);
         return -1;
     }
 
-    float diff = arg0->m_unkCB4 - arg0->func_00119FB0();
+    float diff = arg0->m_unkCB4 - arg0->getActorRotY();
     if (diff < -DOG_PI) {
         diff += DOG_PI2;
     } else if (diff >= DOG_PI) {
@@ -1090,9 +1090,9 @@ extern "C" int func_00125104(MagLifeBwn *arg0)
         } else {
             mot = 0x30;
         }
-        arg0->func_0011A320(mot, -1);
+        arg0->changeMotionState(mot, -1);
         arg0->m_unkCB0 = 1;
-    } else if (arg0->func_0011A054() != 0) {
+    } else if (arg0->isMotionEnded() != 0) {
         arg0->m_unkCB0 = 0;
     }
 
@@ -1323,7 +1323,7 @@ extern "C" void func_001258A4(MagLifeBwn *arg0)
     arg0->m_unkCE4 = 1;
     if (arg0->m_actor != 0) {
         arg0->m_unkCE8 = arg0->m_actor->getMotionNo();
-        int st = arg0->func_0011A028();
+        int st = arg0->getMotionState();
         int flag = (st >= 0) ? (arg0->m_tbl_motion_state[st].m_flag & 0xF0) : 0x30;
         if (flag != 0) {
             if (flag == 0x10) {
@@ -1352,7 +1352,7 @@ extern "C" void func_00125980(MagLifeBwn *self)
 extern "C" void renderPostProcess__10MagLifeBwn(MagLifeBwn *self)
 {
     if (self->m_actor && self->m_unkCE4 == 0) {
-        func_0011A14C(self);
+        stepMotionState(self);
     }
 }
 

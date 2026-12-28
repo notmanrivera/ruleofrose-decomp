@@ -81,13 +81,13 @@ extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
     arg0->m_isDirty = 0;
     arg0->m_unkCE4 = 0;
     arg0->m_unkCEC = 0;
-    return arg0->func_0011A144((MagLifeMotionState *)D_00297418);
+    return arg0->setMotionStateTable((MagLifeMotionState *)D_00297418);
 }
 
 extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *arg0, MagLifeBwn *arg1)
 {
     func_00123BB8(arg1);
-    if (arg1->func_0011A054() != 0) {
+    if (arg1->isMotionEnded() != 0) {
         func_001233F4(arg1, 0, 0, 0);
     }
     return 0;
@@ -101,7 +101,7 @@ extern "C" void init__18MagLifeBwnModeWaitR10MagLifeBwn(MagLifeBwnModeWait *arg0
     int temp_v0;
     int var_a1;
 
-    temp_v0 = arg1->func_00119B60(0, 0.0f);
+    temp_v0 = arg1->checkStepAhead(0, 0.0f);
     arg1->m_sctFlag = temp_v0;
     var_a1 = 0x25;
     if (arg1->m_last0 != 9) {
@@ -110,7 +110,7 @@ extern "C" void init__18MagLifeBwnModeWaitR10MagLifeBwn(MagLifeBwnModeWait *arg0
             var_a1 = (temp_v0 == 3) ? 0x6C : 2;
         }
     }
-    arg1->func_0011A320(var_a1, -1);
+    arg1->changeMotionState(var_a1, -1);
     arg0->m_unk04 = 0;
     arg0->m_unk08 = 0;
     func_00124D7C(arg1);
@@ -124,7 +124,7 @@ extern "C" void init__17MagLifeBwnModeSitR10MagLifeBwn(MagLifeBwnModeSit *arg0, 
     }
     arg1->setSitMode(0);
     func_00124E18(arg1);
-    arg1->func_0011A320((arg1->m_last0 == 4) ? 0xF : 7, -1);
+    arg1->changeMotionState((arg1->m_last0 == 4) ? 0xF : 7, -1);
 }
 
 extern "C" int term__17MagLifeBwnModeSitR10MagLifeBwni(MagLifeBwnModeSit *arg0, MagLifeBwn *arg1, int arg2)
@@ -135,14 +135,14 @@ extern "C" int term__17MagLifeBwnModeSitR10MagLifeBwni(MagLifeBwnModeSit *arg0, 
         if (arg1->m_nextMode[0] == 4) {
             return 1;
         }
-        if (arg1->func_0011A028() == 8) {
-            arg1->func_0011A320(9, -1);
+        if (arg1->getMotionState() == 8) {
+            arg1->changeMotionState(9, -1);
             return 0;
         }
         return 1;
     }
     func_00123BB8(arg1);
-    var_v0 = arg1->func_0011A054() != 0;
+    var_v0 = arg1->isMotionEnded() != 0;
     return var_v0;
 }
 
@@ -154,7 +154,7 @@ extern "C" void init__18MagLifeBwnModeFuseR10MagLifeBwn(MagLifeBwnModeFuse *arg0
     }
     arg1->setSitMode(0);
     func_00124E18(arg1);
-    arg1->func_0011A320((arg1->m_last0 == 3) ? 0x10 : 0xC, -1);
+    arg1->changeMotionState((arg1->m_last0 == 3) ? 0x10 : 0xC, -1);
 }
 
 extern "C" int term__18MagLifeBwnModeFuseR10MagLifeBwni(MagLifeBwnModeFuse *arg0, MagLifeBwn *arg1, int arg2)
@@ -165,14 +165,14 @@ extern "C" int term__18MagLifeBwnModeFuseR10MagLifeBwni(MagLifeBwnModeFuse *arg0
         if (arg1->m_nextMode[0] == 3) {
             return 1;
         }
-        if (arg1->func_0011A028() == 0xD) {
-            arg1->func_0011A320(0xE, -1);
+        if (arg1->getMotionState() == 0xD) {
+            arg1->changeMotionState(0xE, -1);
             return 0;
         }
         return 1;
     }
     func_00123BB8(arg1);
-    var_v0 = arg1->func_0011A054() != 0;
+    var_v0 = arg1->isMotionEnded() != 0;
     return var_v0;
 }
 
@@ -185,7 +185,7 @@ extern "C" void init__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0
     int table[4] = { 0x57, 0x4E, 0x60, 0x45 };
     int motion = table[idx] + arg1->m_unk0C;
     arg0->m_motion = motion;
-    arg1->func_0011A320(motion, -1);
+    arg1->changeMotionState(motion, -1);
     func_00124D7C(arg1);
     arg0->m_state = 0;
 }
@@ -195,21 +195,21 @@ extern "C" int live__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0,
     int temp_v0;
     int temp_v0_2;
 
-    temp_v0 = arg1->func_00119B60(0, 75.0f);
+    temp_v0 = arg1->checkStepAhead(0, 75.0f);
     arg1->m_sctFlag = temp_v0;
     temp_v0_2 = arg0->m_state;
     if (temp_v0_2 < 0x2000) {
         if (temp_v0_2 >= 0x1000) {
             if (temp_v0 == 0) {
-                arg1->func_0011A320(arg0->m_motion, -1);
+                arg1->changeMotionState(arg0->m_motion, -1);
                 arg0->m_state = 0;
             }
         } else {
             if (temp_v0 == 3) {
-                arg1->func_0011A320(0x6B, -1);
+                arg1->changeMotionState(0x6B, -1);
                 arg0->m_state = 0x1000;
             } else if (temp_v0 == 2) {
-                arg1->func_0011A320(0x69, -1);
+                arg1->changeMotionState(0x69, -1);
                 arg0->m_state = 0x1000;
             }
         }

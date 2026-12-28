@@ -70,7 +70,7 @@ extern "C" int func_001267F4(int arg0, MagLifeBwnCtrl *arg1, float arg2)
     register int ret PS2_REG("$2") = 0;
     if (arg1->m_bwn->m_unkCB8 < 3) {
         DogVector pos;
-        arg1->m_bwn->func_00119F88(&pos);
+        arg1->m_bwn->getPosOfActor(&pos);
         UtlEnemyList list;
         ret = func_0010376C(&list, &pos, 0.0f, 0, 1, arg2);
     }
@@ -97,7 +97,7 @@ extern "C" int func_001268B4(int arg0, MagLifeBwnCtrl *arg1)
 extern "C" void func_00126928(MagLifeBwnCtrlMode *arg0, MagLifeBwnCtrl *arg1)
 {
     if (arg1->m_bwn != 0) {
-        float diff = arg1->m_targetRot - arg1->m_bwn->func_00119FB0();
+        float diff = arg1->m_targetRot - arg1->m_bwn->getActorRotY();
         if (diff < -DOG_PI) {
             diff += DOG_PI2;
         } else if (diff >= DOG_PI) {
@@ -193,12 +193,12 @@ extern "C" void init__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLif
         goto msg2;
     }
     ((DogVector *)&v0)->clear();
-    arg1->m_pc->func_00119F88((DogVector *)&v0);
+    arg1->m_pc->getPosOfActor((DogVector *)&v0);
     ((DogVector *)&v1)->clear();
     if (arg1->m_bwn == 0) {
         return;
     }
-    arg1->m_bwn->func_00119F88((DogVector *)&v1);
+    arg1->m_bwn->getPosOfActor((DogVector *)&v1);
     if (vecDist(&v1.x, &v0.x) > 170.0f) {
         func_0012A56C(arg1, 2, 0, 0);
         return;
@@ -226,12 +226,12 @@ extern "C" void live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLif
         return;
     }
     DogVector v0;
-    arg1->m_pc->func_00119F88(&v0);
+    arg1->m_pc->getPosOfActor(&v0);
     DogVector v1;
     if (arg1->m_bwn == 0) {
         return;
     }
-    arg1->m_bwn->func_00119F88(&v1);
+    arg1->m_bwn->getPosOfActor(&v1);
     if (vecDist(&v1.m_x, &v0.m_x) >= 170.0f) {
         func_0012A56C(arg1, 2, 0, 0);
         return;
@@ -265,13 +265,13 @@ extern "C" void live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLif
             arg1->m_bwn->message(1, D_002EBE10[r], 0);
         }
     }
-    if (arg1->m_bwn->m_sitMode == 0 && arg1->m_bwn->func_0011A028() == 2) {
+    if (arg1->m_bwn->m_sitMode == 0 && arg1->m_bwn->getMotionState() == 2) {
         arg1->m_bwn->setSitMode(2);
     }
-    if (arg1->m_bwn->m_sitMode > 0 && arg1->m_bwn->func_0011A028() == 2) {
+    if (arg1->m_bwn->m_sitMode > 0 && arg1->m_bwn->getMotionState() == 2) {
         arg1->m_bwn->setSitMode(2);
         DogVector pos;
-        arg1->m_pc->func_00119F88(&pos);
+        arg1->m_pc->getPosOfActor(&pos);
         pos.m_y -= 80.0f;
         arg1->m_bwn->setTargetPos((MagBwnVec4 *)&pos);
     }
@@ -296,15 +296,15 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
     DogVector pos1;
     DogVector pos2;
     if (arg1->m_bwn != 0) {
-        arg1->m_bwn->func_00119F88(&pos1);
-        arg1->m_pc->func_00119F88(&pos2);
+        arg1->m_bwn->getPosOfActor(&pos1);
+        arg1->m_pc->getPosOfActor(&pos2);
         float dist = vecDistXZ(&pos1.m_x, &pos2.m_x);
         int sub = arg0->m_unk04 & 1;
         switch (arg0->m_unk04 & 0xFE) {
         case 0:
             if (sub == 0) {
-                int pcMoving = arg1->m_pc->func_00119CEC(0.0f);
-                if (arg1->m_bwn->func_00119CEC(0.0f) == 0) {
+                int pcMoving = arg1->m_pc->checkSectorAhead(0.0f);
+                if (arg1->m_bwn->checkSectorAhead(0.0f) == 0) {
                     if (pcMoving != 0) {
                         arg1->m_bwn->message(1, 2, 0);
                     } else {
@@ -312,9 +312,9 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
                     }
                 } else {
                     if (pcMoving == 0) {
-                        if (arg1->m_pc->func_00119CEC(50.0f, &pos2) != 0 &&
-                            arg1->m_pc->func_00119CEC(-50.0f, &pos2) != 0) {
-                            arg1->m_pc->func_00119F88(&pos2);
+                        if (arg1->m_pc->checkSectorAhead(50.0f, &pos2) != 0 &&
+                            arg1->m_pc->checkSectorAhead(-50.0f, &pos2) != 0) {
+                            arg1->m_pc->getPosOfActor(&pos2);
                         }
                         *(DogVector *)&arg1->m_targetPos = pos2;
                         if (func_0012349C(arg1->m_bwn, (MagBwnVec4 *)&pos2) >= 0) {
@@ -331,7 +331,7 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
             } else {
                 if (dist < 105.0f) {
                     func_0012A56C(arg1, 1, 0, 0);
-                } else if (arg1->m_pc->func_00119CEC(0.0f) == 0) {
+                } else if (arg1->m_pc->checkSectorAhead(0.0f) == 0) {
                     if (dist > 500.0f) {
                         arg0->m_unk04 = 4;
                     } else if (dist > 170.0f) {
@@ -353,9 +353,9 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
                     arg0->m_unk04 = 4;
                     break;
                 }
-                int v = arg1->m_pc->func_00119CEC(0.0f);
+                int v = arg1->m_pc->checkSectorAhead(0.0f);
                 if (v != 0) {
-                    if (arg1->m_bwn->func_00119CEC(75.0f) != v) {
+                    if (arg1->m_bwn->checkSectorAhead(75.0f) != v) {
                         arg0->m_unk04 = 0;
                         break;
                     }
@@ -432,7 +432,7 @@ extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *ar
             }
             distMin = 105.0f;
             nextMode = 1;
-            arg1->m_pc->func_00119F88((DogVector *)&arg1->m_targetPos);
+            arg1->m_pc->getPosOfActor((DogVector *)&arg1->m_targetPos);
             rotTol = 0.07853982f;
             *(u_long128 *)&targetPos = *(u_long128 *)&arg1->m_targetPos;
             if (sit == 0) {
@@ -442,10 +442,10 @@ extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *ar
             ror_assert(D_002EBE28, 0x315, D_002EBE40);
         }
         DogVector bwnPos;
-        arg1->m_bwn->func_00119F88(&bwnPos);
+        arg1->m_bwn->getPosOfActor(&bwnPos);
         float dist = vecDistXZ(&bwnPos.m_x, &targetPos.m_x);
         subVec(targetPos, bwnPos);
-        float diff = vecYaw(&targetPos.m_x) - arg1->m_bwn->func_00119FB0();
+        float diff = vecYaw(&targetPos.m_x) - arg1->m_bwn->getActorRotY();
         if (diff < -DOG_PI) {
             diff += DOG_PI2;
         } else if (diff >= DOG_PI) {
@@ -578,7 +578,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         arg1->m_unk68 = -1;
         int area = func_001034B8();
         DogVector pos;
-        DogVector bwnpos(*arg1->m_bwn->func_00119FA4());
+        DogVector bwnpos(*arg1->m_bwn->getActorPosPtr());
         func_0017EB3C(&D_00298EE0, &pos.m_x, area, &bwnpos.m_x);
         ObjStat *obj = (ObjStat *)func_001267D8((int)arg0, (int)&arg1->m_find, area, (int)&pos);
         if (obj == 0) {
@@ -593,7 +593,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             utlFindGetPos(obj, &arg1->m_targetPos.x);
             int res = func_0012349C(arg1->m_bwn, &arg1->m_targetPos);
             if (res >= 0) {
-                arg1->m_bwn->func_0011A704(0xB);
+                arg1->m_bwn->playSoundAtActor(0xB);
                 arg1->m_bwn->message(6, 3, 0);
                 if (res == 0) {
                     work2 = -2;
@@ -642,7 +642,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         int &work = arg1->m_data;
         int res = func_0012349C(arg1->m_bwn, &arg1->m_targetPos);
         if (res >= 0) {
-            arg1->m_bwn->func_0011A704(0xB);
+            arg1->m_bwn->playSoundAtActor(0xB);
             arg1->m_bwn->message(6, 3, 0);
             work2 = -1;
             work = 0;
@@ -695,7 +695,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     float yaw;
     DogVector dir;
     DogVector pos;
-    arg1->m_bwn->func_00119F88(&pos);
+    arg1->m_bwn->getPosOfActor(&pos);
     int busy = work & 1;
     switch (work & 0xFE) {
     case 0: {
@@ -721,7 +721,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     }
     case 2:
         if (!busy) {
-            arg1->m_bwn->func_0011A704(0xB);
+            arg1->m_bwn->playSoundAtActor(0xB);
             arg0->m_unk26 &= 1;
             if (func_00128854(arg0, arg1, &arg1->m_targetPos, arg0->m_unk26) >= 0) {
                 arg0->m_unk27 = arg0->m_unk26;
@@ -758,7 +758,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         if (!busy) {
             arg1->m_bwn->message(1, 0x42, 0);
             work = 5;
-        } else if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_bwn->m_unkCAC > 30 || arg1->m_bwn->func_0011A054() != 0) {
+        } else if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_bwn->m_unkCAC > 30 || arg1->m_bwn->isMotionEnded() != 0) {
             work = 2;
         }
         break;
@@ -775,7 +775,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         } else if (arg1->m_bwn->m_unkCC0 != 0) {
             work2 = arg0->m_unk24;
             work = 0xA;
-        } else if (arg1->m_bwn->m_unkCAC > 30 || arg1->m_bwn->func_0011A028() == 2) {
+        } else if (arg1->m_bwn->m_unkCAC > 30 || arg1->m_bwn->getMotionState() == 2) {
             work = 4;
         }
         break;
@@ -815,7 +815,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     }
     case 0xC:
         if (!busy) {
-            arg1->m_bwn->func_0011A704(8);
+            arg1->m_bwn->playSoundAtActor(8);
             arg1->m_unk7C = -1;
             arg1->m_mission = MISSION_NONE;
             if (!(ERR_CANNOT_FIND_ITEM <= work2 && work2 < ERR_END)) {
@@ -826,11 +826,11 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             bwn->m_no = -1;
             arg1->m_bwn->message(1, D_002EC028[work2], (void *)1);
             work = 0xD;
-        } else if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_unk84 > 900 || arg1->m_bwn->func_0011A028() == 2) {
+        } else if (arg1->m_bwn->m_unkCC0 != 0 || arg1->m_unk84 > 900 || arg1->m_bwn->getMotionState() == 2) {
             func_0012A56C(arg1, 1, 0, 0);
         } else {
             DogVector pc;
-            arg1->m_pc->func_00119F88(&pc);
+            arg1->m_pc->getPosOfActor(&pc);
             if (vecDist(&pos.m_x, &pc.m_x) > 300.0f) {
                 func_0012A56C(arg1, 2, 0, 0);
             }
@@ -873,10 +873,10 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         }
         break;
     }
-    if (arg1->m_bwn->func_0011A028() == 0x20) {
+    if (arg1->m_bwn->getMotionState() == 0x20) {
         float t = arg1->m_bwn->getActor()->getMotionFrame();
         if ((t >= 0.0f && t < 1.0f) || (t >= 10.0f && t < 11.0f)) {
-            arg1->m_bwn->func_0011A704(0x13);
+            arg1->m_bwn->playSoundAtActor(0x13);
         }
     }
 }
@@ -945,7 +945,7 @@ extern "C" void live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtr
     switch (step) {
     case 0: {
         DogVector pos;
-        arg1->m_bwn->func_00119F88(&pos);
+        arg1->m_bwn->getPosOfActor(&pos);
         DogVector dir = *(DogVector *)&arg1->m_targetPos;
         DogVector *pd = &dir;
         pd->m_x -= pos.m_x;
@@ -972,7 +972,7 @@ extern "C" void live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl(MagLifeBwnCtr
         }
         float t = arg1->m_bwn->getActor()->getMotionFrame();
         if ((t >= 10.0f && t < 11.0f) || (t >= 25.0f && t < 26.0f) || (t >= 42.0f && t < 43.0f)) {
-            arg1->m_bwn->func_0011A704(0xB);
+            arg1->m_bwn->playSoundAtActor(0xB);
         }
         return;
     }
@@ -1065,7 +1065,7 @@ extern "C" void live__24MagLifeBwnCtrlModeDamageR14MagLifeBwnCtrl(MagLifeBwnCtrl
         func_0012A56C(arg1, 1, 0, 0);
         return;
     }
-    if (bwn->func_0011A064() != 0) {
+    if (bwn->isMotionChainLoop() != 0) {
         ror_assert(D_002EBE28, 0x813, "!theBwnCtrl.m_bwn->isMotionStateEndless()");
     }
 }
@@ -1095,12 +1095,12 @@ extern "C" int func_00128E6C(int arg0, MagLifeBwnCtrl *arg1, UtlEnemyList *arg2,
             case 0:
                 ch = bwn;
             case 1:
-                ch->func_00119F88(&pos);
+                ch->getPosOfActor(&pos);
                 break;
             case 2:
                 {
-                    ch->func_00119F88(&pos);
-                    float rot = arg1->m_pc->func_00119FB0();
+                    ch->getPosOfActor(&pos);
+                    float rot = arg1->m_pc->getActorRotY();
                     DogVector ofs(0.0f, 0.0f, 500.0f, 1.0f);
                     DogVector *pOfs = &ofs;
                     vecTurnY(&pOfs->m_x, rot);
@@ -1178,7 +1178,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     int &work = arg1->m_data;
     DogVector pos;
     int arg = arg1->m_unk0C;
-    arg1->m_bwn->func_00119F88(&pos);
+    arg1->m_bwn->getPosOfActor(&pos);
     const char *modeName[] = {
         "MODE_START", "MODE_ROTATING", "MODE_BARK", "MODE_BARKING", "MODE_MOVE", "MODE_MOVING",
         "MODE_ROTATE2", "MODE_ROTATING2", "MODE_ALERT", "MODE_ALERTING", "MODE_BITE", "MODE_BITING",
@@ -1303,7 +1303,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             } else {
                 work = MODE_ALERT;
             }
-        } else if (arg1->m_bwn->func_0011A028() == 2) {
+        } else if (arg1->m_bwn->getMotionState() == 2) {
             work = MODE_START;
         }
         break;
@@ -1317,7 +1317,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     }
     case MODE_BARKING:
         if (arg1->m_unk84 % 20 == 0) {
-            arg1->m_bwn->func_0011A704(0xD);
+            arg1->m_bwn->playSoundAtActor(0xD);
         }
         if (arg1->m_bwn->m_unkCC0 != 0) {
             if (arg0->m_unk24 == 0) {
@@ -1392,7 +1392,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         func_00102AB8(&dir, arg0->m_unk24);
         subVec(dir, pos);
         float yaw = vecYaw(&dir.m_x);
-        float diff = yaw - arg1->m_bwn->func_00119FB0();
+        float diff = yaw - arg1->m_bwn->getActorRotY();
         if (diff < -DOG_PI) {
             diff += DOG_PI2;
         } else if (diff >= DOG_PI) {
@@ -1436,7 +1436,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     case MODE_ALERTING:
         if (arg1->m_bwn->m_unkCC0 != 0) {
             work = MODE_START;
-        } else if (arg1->m_bwn->func_0011A028() != 0x1C) {
+        } else if (arg1->m_bwn->getMotionState() != 0x1C) {
             work = MODE_START;
         }
         break;
@@ -1453,7 +1453,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         DogVector dir;
         func_00102AB8(&dir, arg0->m_unk24);
         subVec(dir, pos);
-        float diff = clampRot(wrapRot(vecYaw(&dir.m_x) - arg1->m_bwn->func_00119FB0()));
+        float diff = clampRot(wrapRot(vecYaw(&dir.m_x) - arg1->m_bwn->getActorRotY()));
         arg1->m_bwn->getActor()->addRotY(diff);
         arg1->m_bwn->getActor()->addBaseRotY(diff);
         float dist = vecLength(&dir.m_x) - (arg0->m_unk20 - 20.0f);
@@ -1548,10 +1548,10 @@ extern "C" void live__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl(MagLifeBwnCtrlMod
     int unk04 = arg0->m_unk04;
     if (unk04 == 0) {
         DogVector v0;
-        arg1->m_pc->func_00119F88(&v0);
+        arg1->m_pc->getPosOfActor(&v0);
         DogVector v1;
         DogVector *pv1 = &v1;
-        arg1->m_bwn->func_00119F88(pv1);
+        arg1->m_bwn->getPosOfActor(pv1);
         float d = vecDist(&v0.m_x, &pv1->m_x) - 100.0f;
         if (d != 0.0f) {
             if (d > 1.0f) {
@@ -1578,7 +1578,7 @@ extern "C" void live__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl(MagLifeBwnCtrlMod
         }
     } else if (unk04 == 1 || unk04 == 2) {
         MagLifeBwn *bwn = arg1->m_bwn;
-        if (bwn->m_unkCC0 != 0 || bwn->func_0011A064() != 0) {
+        if (bwn->m_unkCC0 != 0 || bwn->isMotionChainLoop() != 0) {
             arg1->m_mission = MISSION_NONE;
             func_0012A56C(arg1, 0, 0, 0);
         }
@@ -1612,7 +1612,7 @@ extern "C" void live__23MagLifeBwnCtrlModeWoundR14MagLifeBwnCtrl(MagLifeBwnCtrlM
             arg1->m_bwn->message(1, 0x70, 0);
             step = 1;
         }
-    } else if (bwn->func_0011A054() != 0) {
+    } else if (bwn->isMotionEnded() != 0) {
         func_0012A56C(arg1, 0, 0, 0);
     }
 }
@@ -1719,7 +1719,7 @@ extern "C" void func_0012A56C(MagLifeBwnCtrl *arg0, int theMode, int arg2, int a
         ror_assert(D_002EBE28, 0xC0B, "theMode >= 0");
     }
     func_00104150(1);
-    if ((theMode == 0xD || arg0->m_bwn->func_00119CEC(0.0f) <= 0) && (arg0->m_no != theMode || arg3 != 0)) {
+    if ((theMode == 0xD || arg0->m_bwn->checkSectorAhead(0.0f) <= 0) && (arg0->m_no != theMode || arg3 != 0)) {
         arg0->m_no = theMode;
         arg0->m_data = arg2;
         arg0->m_frame = -1;
@@ -1886,9 +1886,9 @@ extern "C" int func_0012AB20(MagLifeBwnCtrl *arg0)
     DogVector pos;
     int best = -1;
     int i = 0;
-    arg0->m_pc->func_00119F88(&pos);
+    arg0->m_pc->getPosOfActor(&pos);
     float bestScore = 1000000.0f;
-    float rot = arg0->m_pc->func_00119FB0();
+    float rot = arg0->m_pc->getActorRotY();
     DogVector fwd(0.0f, 0.0f, 1.0f, 1.0f);
     DogVector *pFwd = &fwd;
     vecTurnY(&pFwd->m_x, rot);
@@ -1937,8 +1937,8 @@ extern "C" int func_0012ADEC(MagLifeBwnCtrl *arg0)
         int found = 0;
         DogVector pos;
         register int i PS2_REG("$16") = 0;
-        arg0->m_pc->func_00119F88(&pos);
-        float rot = arg0->m_pc->func_00119FB0();
+        arg0->m_pc->getPosOfActor(&pos);
+        float rot = arg0->m_pc->getActorRotY();
         DogVector dir(0.0f, 0.0f, 1.0f, 1.0f);
         DogVector *pDir = &dir;
         vecTurnY(&pDir->m_x, rot);
@@ -1982,8 +1982,8 @@ extern "C" int func_0012AF70(MagLifeBwnCtrl *arg0)
         if (arg0->m_pc == 0) {
             return 0;
         }
-            arg0->m_pc->func_00119F88(&pos);
-            float rot = arg0->m_pc->func_00119FB0();
+            arg0->m_pc->getPosOfActor(&pos);
+            float rot = arg0->m_pc->getActorRotY();
             DogVector ofs(0.0f, 0.0f, 500.0f, 1.0f);
             DogVector *pOfs = &ofs;
             vecTurnY(&pOfs->m_x, rot);
@@ -2002,7 +2002,7 @@ extern "C" int func_0012B0D0(MagLifeBwnCtrl *arg0)
         MagLifeControlChara *ch = arg0->m_pc;
         if (ch != 0) {
             DogVector pos;
-            ch->func_00119F88(&pos);
+            ch->getPosOfActor(&pos);
             UtlEnemyList list;
             ret = func_0010376C(&list, &pos, 0.0f, 0, 1, 500.0f) > 0;
         }
@@ -2013,10 +2013,10 @@ extern "C" int func_0012B0D0(MagLifeBwnCtrl *arg0)
 extern "C" int func_0012B19C(MagLifeBwnCtrl *arg0)
 {
     DogVector v0;
-    arg0->m_pc->func_00119F88(&v0);
+    arg0->m_pc->getPosOfActor(&v0);
     DogVector v1;
     DogVector *pv1 = &v1;
-    arg0->m_bwn->func_00119F88(pv1);
+    arg0->m_bwn->getPosOfActor(pv1);
     DogVector d = v0;
     DogVector *pd = &d;
     pd->m_x -= pv1->m_x;
@@ -2024,7 +2024,7 @@ extern "C" int func_0012B19C(MagLifeBwnCtrl *arg0)
     pd->m_y -= pv1->m_y;
     pd->m_z -= pv1->m_z;
     float yaw = vecYaw(&pd->m_x);
-    float diff = arg0->m_bwn->func_00119FB0() - yaw;
+    float diff = arg0->m_bwn->getActorRotY() - yaw;
     float r;
     if (diff < -DOG_PI) {
         r = diff + DOG_PI2;
@@ -2044,9 +2044,9 @@ extern "C" int func_0012B19C(MagLifeBwnCtrl *arg0)
 extern "C" int func_0012B300(MagLifeBwnCtrl *arg0)
 {
     DogVector v0;
-    arg0->m_pc->func_00119F88(&v0);
+    arg0->m_pc->getPosOfActor(&v0);
     DogVector v1;
-    arg0->m_bwn->func_00119F88(&v1);
+    arg0->m_bwn->getPosOfActor(&v1);
     float dy = v1.m_y - v0.m_y;
     if (dy < -100.0f || dy > 100.0f) {
         return 1;
@@ -2060,9 +2060,9 @@ extern "C" int func_0012B300(MagLifeBwnCtrl *arg0)
 extern "C" int func_0012B3D0(MagLifeBwnCtrl *arg0)
 {
     DogVector v0;
-    arg0->m_pc->func_00119F88(&v0);
+    arg0->m_pc->getPosOfActor(&v0);
     DogVector v1;
-    arg0->m_bwn->func_00119F88(&v1);
+    arg0->m_bwn->getPosOfActor(&v1);
     float dy = v1.m_y - v0.m_y;
     if (dy < -100.0f || dy > 100.0f) {
         return 1;
@@ -2080,7 +2080,7 @@ extern "C" void func_0012B4A0(MagLifeBwnCtrl *arg0, int)
     ror_enhance_called();
 #endif
     if (bwn != 0 && bwn->m_unkCB8 < 4) {
-        bwn->func_0011A704(0xB);
+        bwn->playSoundAtActor(0xB);
         arg0->m_mission = MISSION_NONE;
         if (func_0012B300(arg0) != 0) {
             func_0012A56C(arg0, 2, 0, 1);
@@ -2106,7 +2106,7 @@ extern "C" void func_0012B5F8(MagLifeBwnCtrl *arg0, int)
 {
     MagLifeBwn *bwn = arg0->m_bwn;
     if (bwn != 0 && bwn->m_unkCB8 < 4) {
-        if (bwn->func_00119CEC(0.0f) == 0) {
+        if (bwn->checkSectorAhead(0.0f) == 0) {
             func_0012A56C(arg0, 3, 0, 0);
         }
     }
@@ -2121,18 +2121,18 @@ extern "C" int func_0012B65C(MagLifeBwnCtrl *arg0, int)
         if (utlFindIsSet(&arg0->m_find) != 0) {
             func_0012A56C(arg0, 4, 0, 1);
         } else if (func_0012AF70(arg0) != 0) {
-            arg0->m_bwn->func_0011A704(0xB);
+            arg0->m_bwn->playSoundAtActor(0xB);
             func_0012A56C(arg0, 0xB, 0, 0);
         } else if (func_0012B0D0(arg0) != 0) {
-            arg0->m_bwn->func_0011A704(0xB);
+            arg0->m_bwn->playSoundAtActor(0xB);
             func_0012A56C(arg0, 0xB, 0, 0);
         } else if (func_0012AB20(arg0) != 0) {
             func_0012A56C(arg0, 4, 1, 1);
         } else if (func_0012ADEC(arg0) != 0) {
-            arg0->m_bwn->func_0011A704(0xB);
+            arg0->m_bwn->playSoundAtActor(0xB);
             func_0012A56C(arg0, 6, 0, 0);
         } else {
-            arg0->m_bwn->func_0011A704(0xB);
+            arg0->m_bwn->playSoundAtActor(0xB);
             arg0->m_mission = MISSION_NONE;
             func_0012A56C(arg0, 2, 0, 0);
         }
@@ -2201,15 +2201,15 @@ extern "C" int func_0012B870(MagLifeBwnCtrl *arg0, int arg1)
     }
     if (mode < 2) {
         DogVector v0;
-        arg0->m_pc->func_00119F88(&v0);
+        arg0->m_pc->getPosOfActor(&v0);
         DogVector v1;
-        arg0->m_bwn->func_00119F88(&v1);
+        arg0->m_bwn->getPosOfActor(&v1);
         float yaw;
         float dist = vecDistYaw(&v1.m_x, &yaw, &v0.m_x) - 100.0f;
         if (dist < -1.0f || dist > 1.0f) {
             return 0;
         }
-        float diff = yaw - arg0->m_pc->func_00119FB0();
+        float diff = yaw - arg0->m_pc->getActorRotY();
         normAngle_12B870(&diff);
         if (diff < -3.110177f || diff > 3.110177f) {
             return 1;
@@ -2222,7 +2222,7 @@ extern "C" int func_0012B870(MagLifeBwnCtrl *arg0, int arg1)
 extern "C" void func_0012BA2C(MagLifeBwnCtrl *self, DogVector *theOut)
 {
     if (self->m_bwn != 0) {
-        self->m_bwn->func_00119F88(theOut);
+        self->m_bwn->getPosOfActor(theOut);
     }
 }
 

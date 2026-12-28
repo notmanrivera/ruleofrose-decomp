@@ -15,8 +15,8 @@ struct PairF {
     float b;
 };
 
-extern "C" DogVector *func_00119FA4(MagLifeControlChara *);   // mag/maglife.cpp
-extern "C" float func_00119FB0(MagLifeControlChara *);   // mag/maglife.cpp
+extern "C" DogVector *getActorPosPtr(MagLifeControlChara *);   // mag/maglife.cpp
+extern "C" float getActorRotY(MagLifeControlChara *);   // mag/maglife.cpp
 extern "C" float func_0011CE5C(MagLifePC *, DogVector *, int, int);
 extern "C" int func_0011D15C(MagLifePC *);
 extern "C" int func_0011D1B0(MagLifePC *, int);
@@ -446,8 +446,8 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
     }
     if (arg0->m_last0 == 5) {
         UtlEnemyList list;
-        DogVector *pos = func_00119FA4(arg0);
-        int num = func_0010376C(&list, pos, func_00119FB0(arg0), 0, 1, 500.0f);
+        DogVector *pos = getActorPosPtr(arg0);
+        int num = func_0010376C(&list, pos, getActorRotY(arg0), 0, 1, 500.0f);
         if (arg0->m_weapon != 1) {
             int i;
             if (num > 0 && (i = func_00103654(list, DOG_PI / 4.0f)) >= 0) {
@@ -491,8 +491,8 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
             func_0011D178(arg0);
 
             UtlEnemyList list;
-            DogVector *me = func_00119FA4(arg0);
-            int num = func_0010376C(&list, me, func_00119FB0(arg0), 2, 0, 800.0f);
+            DogVector *me = getActorPosPtr(arg0);
+            int num = func_0010376C(&list, me, getActorRotY(arg0), 2, 0, 800.0f);
             if (num >= 2) {
                 for (int i = 0; i < num - 1; i++) {
                     for (int j = num - 1; j > i; j--) {
@@ -590,8 +590,8 @@ extern "C" void func_0012CB50(MagLifePC *arg0)
     arg0->m_target_unk = -1;
     UtlEnemyInfoBuf list;
     list.m_count = 0;
-    DogVector *a = func_00119FA4(arg0);
-    if (func_0010376C(&list, a, func_00119FB0(arg0), 0, 1, 500.0f) > 0) {
+    DogVector *a = getActorPosPtr(arg0);
+    if (func_0010376C(&list, a, getActorRotY(arg0), 0, 1, 500.0f) > 0) {
         int i = func_00103654(list, 1.5707965f);
         if (i >= 0) {
             int id = list.m_info[i].m_obj_id;

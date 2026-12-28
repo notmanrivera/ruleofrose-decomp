@@ -143,14 +143,14 @@ public:
 #else
         m_last0 = m_last1 = m_last2 = m_last3 = 0;
 #endif
-        func_00119B34();
+        clearSector();
     }
     virtual void termWorld() {}
     virtual int message(int theMsg, int theArg, void *theData) { return 0; }
     virtual void renderPostProcess()
     {
         if (m_actor)
-            func_0011A14C();
+            stepMotionState();
     }
 
     int getMotionStateCount() const { return m_count; }
@@ -160,31 +160,31 @@ public:
     void setZeroLink() { m_zeroLink = 1; }
     int *getSctPos() { return m_sctPos; }
 
-    void func_00119B34() asm("func_00119B34");
-    int func_00119B60(DogVector *theOut, float theRot) asm("func_00119B60");
-    int func_00119CEC(float theRot, DogVector *theOut = 0) asm("func_00119CEC");
-    float func_00119E1C() asm("func_00119E1C");
-    void func_00119F88(DogVector *theOut) asm("func_00119F88");
-    DogVector *func_00119FA4() asm("func_00119FA4");
-    float func_00119FB0() asm("func_00119FB0");
-    void func_0011A010(int theState) asm("func_0011A010");
-    int func_0011A028() asm("func_0011A028");
-    void func_0011A030() asm("func_0011A030");
-    void func_0011A03C() asm("func_0011A03C");
-    int func_0011A048() asm("func_0011A048");
-    int func_0011A054() asm("func_0011A054");
-    int func_0011A064() asm("func_0011A064");
-    void func_0011A130() asm("func_0011A130");
-    void func_0011A144(MagLifeMotionState *theTable) asm("func_0011A144");
-    void func_0011A14C() asm("func_0011A14C");
-    void func_0011A27C(int theState, int theArg) asm("func_0011A27C");
-    void func_0011A320(int theState, int theArg) asm("func_0011A320");
-    int func_0011A4EC(const char *theMotion, int theFlag, float theSpeed,
-                      int theInterp, int theNext) asm("func_0011A4EC");
-    int *func_0011A64C() asm("func_0011A64C");
-    void func_0011A6B0() asm("func_0011A6B0");
-    void func_0011A704(int theSound) asm("func_0011A704");
-    void func_0011A738(int *theSounds) asm("func_0011A738");
+    void clearSector() asm("clearSector");
+    int checkStepAhead(DogVector *theOut, float theRot) asm("checkStepAhead");
+    int checkSectorAhead(float theRot, DogVector *theOut = 0) asm("checkSectorAhead");
+    float adjustGroundHeight() asm("adjustGroundHeight");
+    void getPosOfActor(DogVector *theOut) asm("getPosOfActor");
+    DogVector *getActorPosPtr() asm("getActorPosPtr");
+    float getActorRotY() asm("getActorRotY");
+    void resetMotionState(int theState) asm("resetMotionState");
+    int getMotionState() asm("getMotionState");
+    void setMotionStarted() asm("setMotionStarted");
+    void setMotionEnded() asm("setMotionEnded");
+    int isMotionStarted() asm("isMotionStarted");
+    int isMotionEnded() asm("isMotionEnded");
+    int isMotionChainLoop() asm("isMotionChainLoop");
+    void clearMotionState() asm("clearMotionState");
+    void setMotionStateTable(MagLifeMotionState *theTable) asm("setMotionStateTable");
+    void stepMotionState() asm("stepMotionState");
+    void startNextMotionState(int theState, int theArg) asm("startNextMotionState");
+    void changeMotionState(int theState, int theArg) asm("changeMotionState");
+    int playMotionByName(const char *theMotion, int theFlag, float theSpeed,
+                      int theInterp, int theNext) asm("playMotionByName");
+    int *getSector() asm("getSector");
+    void updateSector() asm("updateSector");
+    void playSoundAtActor(int theSound) asm("playSoundAtActor");
+    void playFootstep(int *theSounds) asm("playFootstep");
     // The constructor (it stores this class's vtable); construct() is the same
     // function called as a plain method until its body is a real constructor.
     MagLifeControlChara();

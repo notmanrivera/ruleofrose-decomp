@@ -113,7 +113,7 @@ void func_00215BB4(float *theVec);
 
 extern "C" void func_0011AB40(MagLifePC *self)
 {
-    self->func_0011A130();
+    self->clearMotionState();
     *(MagPCSubMode *)&self->m_no = *(MagPCSubMode *)&self->m_last0;
     *(u_long128 *)&self->m_last0 = U128_ZERO;
     func_0011C2AC(self, 0);
@@ -214,7 +214,7 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
             scene->m_shadow_fade += 0.05f;
         }
         self->m_frame++;
-        self->func_0011A738(&D_002E9EF8);
+        self->playFootstep(&D_002E9EF8);
         if (self->m_no == 0xB) {
             func_0012CB50(self);
         } else {
@@ -936,7 +936,7 @@ extern "C" int func_0011BE30(MagLifePC *self)
 extern "C" void reset4MapJump__9MagLifePC(MagLifePC *self)
 {
     *(u_long128 *)&self->m_last0 = U128_ZERO;
-    self->func_00119B34();
+    self->clearSector();
     func_0011C1E8(self, 0, 0, 0);
     self->m_mode_hold.m_count = 0;
     self->m_mode_ride.m_unk04 = 0;
@@ -980,7 +980,7 @@ MagLifePC::MagLifePC()
       m_unk218(0.0f),
       m_weapon(0)
 {
-    func_0011A144(D_002961E0);
+    setMotionStateTable(D_002961E0);
     m_frame = -1;
     m_no = -1;
     m_unk1FC = cosf(5.0f * DOG_PI / 180.0f);
@@ -994,7 +994,7 @@ extern "C" void func_0011C1E8(MagLifePC *self, int theMode, int theA, int theFor
     if (self->m_no == theMode && theMode != 0 && !theForce) {
         return;
     }
-    self->func_0011A130();
+    self->clearMotionState();
     self->vfunc09(theMode, theA);
     return func_0011C2AC(self, 1);
 }

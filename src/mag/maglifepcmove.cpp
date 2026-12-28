@@ -493,9 +493,9 @@ extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float
                 }
             }
         }
-        self->func_00119E1C();
+        self->adjustGroundHeight();
     }
-    self->func_0011A6B0();
+    self->updateSector();
 }
 
 extern "C" int func_0011F0B4(MagLifePC *self, BedPad *pad)

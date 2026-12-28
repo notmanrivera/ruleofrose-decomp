@@ -41,13 +41,13 @@ static inline void initRot(DogVector *p, float theRot)
     p->m_w = 1.0f;
 }
 
-extern "C" void func_00119B34(MagLifeControlChara *self)
+extern "C" void clearSector(MagLifeControlChara *self)
 {
     self->m_sctFlag = -1;
     memset(self->m_sctPos, 0, 0x10);
 }
 
-extern "C" int func_00119B60(MagLifeControlChara *self, DogVector *theOut,
+extern "C" int checkStepAhead(MagLifeControlChara *self, DogVector *theOut,
                              float theRot)
 {
     DogVector *out = theOut;
@@ -93,7 +93,7 @@ extern "C" int func_00119B60(MagLifeControlChara *self, DogVector *theOut,
     }
 }
 
-extern "C" int func_00119CEC(MagLifeControlChara *self, float theRot,
+extern "C" int checkSectorAhead(MagLifeControlChara *self, float theRot,
                              DogVector *theOut)
 {
     DogVector *out = theOut;
@@ -129,7 +129,7 @@ extern "C" int func_00119CEC(MagLifeControlChara *self, float theRot,
     return ret;
 }
 
-extern "C" float func_00119E1C(MagLifeControlChara *self)
+extern "C" float adjustGroundHeight(MagLifeControlChara *self)
 {
     DogVector v = self->m_actor->m_pos;
     v.m_y -= 60.0f;
@@ -153,18 +153,18 @@ extern "C" float func_00119E1C(MagLifeControlChara *self)
     return ret;
 }
 
-extern "C" void func_00119F88(MagLifeControlChara *self, DogVector *theOut)
+extern "C" void getPosOfActor(MagLifeControlChara *self, DogVector *theOut)
 {
     if (self->m_actor)
         *theOut = self->m_actor->m_pos;
 }
 
-extern "C" DogVector *func_00119FA4(MagLifeControlChara *self)
+extern "C" DogVector *getActorPosPtr(MagLifeControlChara *self)
 {
     return &self->m_actor->m_pos;
 }
 
-extern "C" float func_00119FB0(MagLifeControlChara *self)
+extern "C" float getActorRotY(MagLifeControlChara *self)
 {
     if (self->m_actor)
         return self->m_actor->getCurRotY();
@@ -182,7 +182,7 @@ void MagLifeControlChara::vfunc09(int theA, int theB)
     m_frame = -1;
 }
 
-extern "C" void func_0011A010(MagLifeControlChara *self, int theState)
+extern "C" void resetMotionState(MagLifeControlChara *self, int theState)
 {
     int *state = &self->m_state;
 
@@ -192,27 +192,27 @@ extern "C" void func_0011A010(MagLifeControlChara *self, int theState)
     self->m_mode = 0;
 }
 
-extern "C" int func_0011A028(MagLifeControlChara *self)
+extern "C" int getMotionState(MagLifeControlChara *self)
 {
     return self->m_state;
 }
 
-extern "C" void func_0011A030(MagLifeControlChara *self)
+extern "C" void setMotionStarted(MagLifeControlChara *self)
 {
     self->m_mode = 1;
 }
 
-extern "C" void func_0011A03C(MagLifeControlChara *self)
+extern "C" void setMotionEnded(MagLifeControlChara *self)
 {
     self->m_mode = 2;
 }
 
-extern "C" int func_0011A048(MagLifeControlChara *self)
+extern "C" int isMotionStarted(MagLifeControlChara *self)
 {
     return self->m_mode > 0;
 }
 
-extern "C" int func_0011A054(MagLifeControlChara *self)
+extern "C" int isMotionEnded(MagLifeControlChara *self)
 {
     return self->m_mode >= 2;
 }
@@ -325,11 +325,11 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglife", D_002E9598);
 
 
 
-int MagLifeControlChara::func_0011A064()
+int MagLifeControlChara::isMotionChainLoop()
 {
     register MagLifeControlChara *p PS2_REG("$19") = this;
     register int cnt PS2_REG("$18") = 0;
-    int st = func_0011A028();
+    int st = getMotionState();
     for (;;) {
         if (p->m_tbl_motion_state[st].m_count < 0)
             return 1;
@@ -344,7 +344,7 @@ int MagLifeControlChara::func_0011A064()
     }
 }
 
-extern "C" void func_0011A130(MagLifeControlChara *self)
+extern "C" void clearMotionState(MagLifeControlChara *self)
 {
     int *state = &self->m_state;
 
@@ -352,22 +352,22 @@ extern "C" void func_0011A130(MagLifeControlChara *self)
     state[0] = -1;
 }
 
-extern "C" void func_0011A144(MagLifeControlChara *self, MagLifeMotionState *theTable)
+extern "C" void setMotionStateTable(MagLifeControlChara *self, MagLifeMotionState *theTable)
 {
     self->m_tbl_motion_state = theTable;
 }
-// The compiled C entry point for func_0011A054 exposes its nothrow status
+// The compiled C entry point for isMotionEnded exposes its nothrow status
 // to delay-slot scheduling, preserving the game's assert argument setup
 // in the first branch's delay slot.
 
 // Preserve assertion line numbers.
-void MagLifeControlChara::func_0011A14C()
+void MagLifeControlChara::stepMotionState()
 {
 
         ASSERT_S(m_actor, D_002E95E8);
 
-    if (::func_0011A054(this) == 0 && func_0011A048() != 0) {
-        int theState = func_0011A028();
+    if (::isMotionEnded(this) == 0 && isMotionStarted() != 0) {
+        int theState = getMotionState();
 
         if (m_tbl_motion_state[theState].m_count > 0) {
             if (m_actor->isMotionRunning() == 0) {
@@ -376,14 +376,14 @@ void MagLifeControlChara::func_0011A14C()
                 if (stateGroup[1] >= m_tbl_motion_state[theState].m_count) {
                     int next = m_tbl_motion_state[theState].m_next_state;
                     if (next >= 0)
-                        func_0011A320(next, -1);
+                        changeMotionState(next, -1);
                     else
-                        func_0011A03C();
+                        setMotionEnded();
                 }
             }
         } else if (m_actor->m_motion_loop_trig != 0) {
             if (m_tbl_motion_state[theState].m_sound > 0)
-                func_0011A704(m_tbl_motion_state[theState].m_sound);
+                playSoundAtActor(m_tbl_motion_state[theState].m_sound);
             int *stateGroup = &m_state;
             stateGroup[1]++;
         }
@@ -414,15 +414,15 @@ void MagLifeControlChara::func_0011A14C()
 
 
 
-extern "C" void func_0011A27C(MagLifeControlChara *self, int theState, int theArg)
+extern "C" void startNextMotionState(MagLifeControlChara *self, int theState, int theArg)
 {
     ASSERT_S(theState >= 0, D_002E95F0);
 
     int next = self->m_tbl_motion_state[theState].m_next_state;
     if (next >= 0)
-        self->func_0011A320(next, theArg);
+        self->changeMotionState(next, theArg);
     else
-        self->func_0011A320(theState, theArg);
+        self->changeMotionState(theState, theArg);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglife", D_002E95E8);
@@ -431,13 +431,13 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglife", D_002E95F0);
 
 // Use the already compiled C state getter so its nothrow status is known.
 
-void MagLifeControlChara::func_0011A320(int theState, int theArg)
+void MagLifeControlChara::changeMotionState(int theState, int theArg)
 {
     ASSERT_S(theState >= 0, D_002E95F0);
-    if (func_0011A054() == 0 && ::func_0011A028(this) == theState)
+    if (isMotionEnded() == 0 && ::getMotionState(this) == theState)
         return;
 
-    func_0011A010(theState);
+    resetMotionState(theState);
     if (theState <= 0)
         return;
     ASSERT(m_tbl_motion_state[theState].m_state_id == theState);
@@ -473,17 +473,17 @@ void MagLifeControlChara::func_0011A320(int theState, int theArg)
         next = theArg;
     }
 
-    func_0011A4EC(m_tbl_motion_state[theState].m_motion, flags, speed, 0,
+    playMotionByName(m_tbl_motion_state[theState].m_motion, flags, speed, 0,
                   next);
     if (m_tbl_motion_state[theState].m_sound > 0)
-        func_0011A704(m_tbl_motion_state[theState].m_sound);
-    func_0011A030();
+        playSoundAtActor(m_tbl_motion_state[theState].m_sound);
+    setMotionStarted();
 }
 
 
 // Preserve subsequent assertion line numbers.
 
-int MagLifeControlChara::func_0011A4EC(const char *theMotion, int theFlag,
+int MagLifeControlChara::playMotionByName(const char *theMotion, int theFlag,
                                         float theSpeed, int theInterp,
                                         int theNext)
 {
@@ -561,7 +561,7 @@ int MagLifeControlChara::func_0011A4EC(const char *theMotion, int theFlag,
 
 
 
-extern "C" int *func_0011A64C(MagLifeControlChara *self)
+extern "C" int *getSector(MagLifeControlChara *self)
 {
     if (self->m_sctPos[0] == 0) {
         DogVector v = self->m_actor->m_pos;
@@ -571,14 +571,14 @@ extern "C" int *func_0011A64C(MagLifeControlChara *self)
     return self->m_sctPos;
 }
 
-extern "C" void func_0011A6B0(MagLifeControlChara *self)
+extern "C" void updateSector(MagLifeControlChara *self)
 {
     DogVector v = self->m_actor->m_pos;
     func_0017C340(&self->m_scene->m_sctMap,
                   (float *)&v, (SctCell **)self->m_sctPos, self->m_sctPos[0] != 0, 40.0f, 0.0f);
 }
 
-extern "C" void func_0011A704(MagLifeControlChara *self, int theSound)
+extern "C" void playSoundAtActor(MagLifeControlChara *self, int theSound)
 {
     if (self->m_actor) {
         DogVector v = self->m_actor->m_pos;
@@ -586,7 +586,7 @@ extern "C" void func_0011A704(MagLifeControlChara *self, int theSound)
     }
 }
 
-void MagLifeControlChara::func_0011A738(int *theSounds)
+void MagLifeControlChara::playFootstep(int *theSounds)
 {
     if (!m_actor)
         return;
@@ -598,7 +598,7 @@ void MagLifeControlChara::func_0011A738(int *theSounds)
         return;
 
     int sndid = -1;
-    int *p = func_0011A64C();
+    int *p = getSector();
     if (p && *p) {
         register int idx PS2_REG("$4") = ((SctCell *)*p)->m_groupId;
         SctLayer *sct = &m_scene->m_sctMap.m_layers[0];
@@ -619,7 +619,7 @@ void MagLifeControlChara::func_0011A738(int *theSounds)
     int sound = theSounds[sndid] + ((m_frame / 13) & 1);
     if (sound < 0)
         return;
-    func_0011A704(sound);
+    playSoundAtActor(sound);
 }
 
 #ifdef TARGET_PC
@@ -651,7 +651,7 @@ void MagLifeControlChara::construct()
     m_state = m_count = m_mode = m_unk4C = 0;
 #endif
     m_sctPos[0] = 0; m_unk54 = 0; m_actor = 0; m_unk74 = 0; m_zeroLink = 0; m_unk50 = -1;
-    return func_0011A130();
+    return clearMotionState();
 }
 
 void MagLifeBillboard::live()
