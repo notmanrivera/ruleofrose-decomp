@@ -468,3 +468,30 @@ static void testCross(unsigned int test)
     collisionInputs(test, a, b, extent);
     func_00234AE8(a, b, extent);
 }
+
+static unsigned int directionTest(const unsigned int *args)
+{
+    const I3dVector &a = *(const I3dVector *)i3dAddress(args[0]);
+    const I3dVector &b = *(const I3dVector *)i3dAddress(args[1]);
+    const I3dVector &extent = *(const I3dVector *)i3dAddress(args[2]);
+    for (int lane = 0; lane < 3; ++lane)
+        if (extent[lane] < fabsf(a[lane]) && vuMul(a[lane], b[lane]) >= 0.0f)
+            return 0;
+    return crossTest(args);
+}
+
+static void testDirection(unsigned int test);
+static const I3dWideKernel direction34B38(0x00234B38, directionTest, 0, testDirection);
+
+int func_00234B38(const float *a, const float *b, const float *extent)
+{
+    unsigned int args[8] = {(unsigned int)a, (unsigned int)b, (unsigned int)extent, 0, 0, 0, 0, 0};
+    return direction34B38.run(args);
+}
+
+static void testDirection(unsigned int test)
+{
+    I3dVector a, b, extent;
+    collisionInputs(test, a, b, extent);
+    func_00234B38(a, b, extent);
+}
