@@ -38,10 +38,14 @@ old ones:
 | Pointers inside the ELF's data (0x295F00 to 0x307FFC): tables, texts, vtables, callbacks | correct each once, after loading |
 | Pointers to functions there | the same, straight to our function. Then no jumps have to be written, and no memory has to be executable, which a normal Vita program does not get (G) |
 | Models, motions, collisions | nothing: they hold offsets, and i3d turns them into pointers on loading |
-| Scripts (MIPS code, `vmRun`) | jumps are relative to where the script lies (`D_007B47D0`). Bit 31 marks a jump taken, and `j` and `jal` keep the top bits of the place: read, it works anywhere in 0x80000000 to 0x87FFFFFF. Their data too: a `lui` of 0x41, 0x42, 0x45 or 0x46 gives the script's own place (`vmOpLui`), any other stays a number |
-| i3d's DMA tags | 36 places drop the top four bits of an address (`<< 4 >> 4`). Put them back where VIF1 follows a tag; with a native renderer they go away |
+| Scripts (MIPS code, `vmRun`) | jumps are relative to where the script lies (`D_007B47D0`). Bit 31 marks a jump taken. `j` and `jal` kept the top bits of the place, which only worked from 0x80000000 to 0x87FFFFFF; with `ROR_GUEST_AT` they are left out. Their data too: a `lui` of 0x41, 0x42, 0x45 or 0x46 gives the script's own place (`vmOpLui`), any other stays a number |
+| i3d's DMA tags | 36 places drop the top four bits of an address (`<< 4 >> 4`). They are put back where VIF1 follows a tag (`guest_whole`). But at seven of them the library follows the address itself, after `\| I3D_UNCACHED`, and at one more (`subAddrBase` in `func_002210F0`) without: there i3d.cpp has to put them back |
 | The bridge (`ee.cpp`), whose MIPS code holds addresses | add the distance in its `mem()`, or finish the functions first |
 | Registers and scratchpad: `T0_*`, `GS_*`, the IPU in `rxmpeg.cpp`, 0x70000000 in `i3d.cpp` | point the few macros at arrays of ours |
+
+Built since: `-DROR_GUEST_AT` (port/README.md, "Guest memory") does the first,
+second, third, fifth, sixth and seventh rows on Linux, for i686 and ARM. The registers
+and the scratchpad are left.
 
 **Recommendation: correct the pointers.** The other way, linking the program so
 that its own data lies at the PS2's addresses, is what the Windows build does
@@ -138,5 +142,7 @@ What VU1's program computes is in [VU1.md](VU1.md). The largest risk is speed, a
 
 ## Not known
 
-- Whether files other than models hold pointers, and whether the game compares an
-  address as a signed number, which changes from 0x80000000 on.
+- Whether files other than models hold pointers.
+- Whether a script compares an address of its own as a signed number (`slt`,
+  `bltz`), which changes from 0x80000000 on. The game's C++ was read for that: it
+  compares none, but rounds sixteen with a signed division (`ADDRESS_INT`).

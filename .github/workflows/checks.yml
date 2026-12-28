@@ -75,6 +75,14 @@ jobs:
         run: |
           cmake --build build/port --target arith arith-plain
           port/tests/arith.sh build/port
+      - name: The PS2's memory elsewhere (port/tests/guest.cpp; the whole program at four)
+        run: |
+          cmake --build build/port --target guest
+          build/port/guest
+          cmake -S port -B build/port-moved -G Ninja -DROR_SDL3=fetch -DROR_GUEST_AT=0x41230000 \
+            -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/linux-i686.cmake \
+            -DFETCHCONTENT_SOURCE_DIR_SDL3=$PWD/build/port/_deps/sdl3-src
+          port/tests/places.sh build/port-moved
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -124,6 +132,8 @@ jobs:
         run: |
           cmake --build build/port-arm --target arith arith-plain
           port/tests/arith.sh build/port-arm
+          cmake --build build/port-arm --target guest
+          $ROR_RUN build/port-arm/guest
         env:
           ROR_RUN: qemu-arm -L /usr/arm-linux-gnueabihf
       - uses: actions/upload-artifact@v4

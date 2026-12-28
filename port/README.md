@@ -437,6 +437,30 @@ RAM is the program's own first section (`tools/pe_script.py`): it is linked at
 generated code are compiled with `-mabi=sysv`, so methods get `this` on the
 stack, as on Linux and as the functions written in C expect it.
 
+**At another place** (`-DROR_GUEST_AT`, Linux only). A PS Vita does not let a
+program choose its addresses, so the RAM can also lie elsewhere: at an address
+(`-DROR_GUEST_AT=0x41230000`) or in an array of the program
+(`-DROR_GUEST_AT=program`, with `-DROR_PROGRAM_AT=0x81000000` for the whole
+program there, much as a Vita has it). Then:
+
+- the names of the game's data are places in that RAM (`gen_link.py --moved`);
+- the pointers inside the ELF's data are corrected once, after loading, from
+  `data/guest_pointers.tsv` and what `data/guest_pointers_settled.tsv` decides:
+  those to data get the distance, those to functions become ours. The log counts them;
+- addresses without their top four bits, which i3d puts in its DMA tags, get
+  them back where a tag is followed (`guest_whole`);
+- the bridge corrects the addresses in its MIPS code as it makes them;
+- the game's stack goes above `0x80000000` if the RAM does.
+
+Code of the port that has an address of the PS2 goes through `guest_at`, and
+back through `guest_ps2` (`runtime.h`). The place has to be a multiple of
+`0x10000`, inside one block of `0x10000000`, and its low 28 bits must not be the
+program's own; the program says so at start. Registers and scratchpad stay where
+the PS2 has them. `tests/places.sh DIR` builds and tries four places, with an ELF
+made up by `tests/guest.cpp`. **Above `0x0FFFFFFF` the game itself needs a change in
+`src/mw/i3d.cpp` too** (`I3D_UNCACHED` has to be the RAM's top four bits: the
+library follows such addresses itself).
+
 ## Where it is today (2026-12-24)
 
 With the game's ELF and disc: the game loads its packs, runs the first script,
