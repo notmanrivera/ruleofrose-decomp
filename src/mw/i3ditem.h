@@ -253,7 +253,9 @@ typedef struct I3mRoot {
     unsigned char m_pad0C[4];
     unsigned short m_unk10;
     unsigned short m_unk12;
-    unsigned short m_nodeCount;
+    union {
+        unsigned short m_nodeCount; /* read through a union, the library orders it with every store */
+    };
     unsigned short m_unk16;
     float m_unk18; /* Length in seconds: the last key's time (docs/formats/i3m.md). */
     I3mNode *m_nodes;
