@@ -1139,7 +1139,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         if(!(~(*pad)->m_press & 8)) {
             requestFadeOut((MagScene *)((int)&D_006E9840 + sceneOff), 0, 7, 0);
             arg0->m_step = 104;
-        } else if(func_00181780(&D_007B40C0) == one) {
+        } else if(movieIsEnding(&D_007B40C0) == one) {
             arg0->m_step = 104;
         }
         break;

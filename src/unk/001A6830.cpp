@@ -130,11 +130,11 @@ extern "C" void mnuNowInitSprites(MnuNow *);
 extern "C" int mnuNowStepSprites(MnuNow *, int);
 extern "C" int mnuNowWaitPad(MnuNow *, const BedPad *);
 #include "mw/i3dbuild.h"
-extern "C" void func_001812A8(RxMpegPlayer *, I3dRenderStage *);
-extern "C" void func_00181150(RxMpegPlayer *);
-extern "C" int func_001816B0(RxMpegPlayer *);
-extern "C" int func_0018173C(RxMpegPlayer *);
-extern "C" int func_001814AC(RxMpegPlayer *, const char *, int, int);
+extern "C" void movieDraw(RxMpegPlayer *, I3dRenderStage *);
+extern "C" void movieInit(RxMpegPlayer *);
+extern "C" int movieClose(RxMpegPlayer *);
+extern "C" int movieIsOver(RxMpegPlayer *);
+extern "C" int moviePlay(RxMpegPlayer *, const char *, int, int);
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 extern "C" int mnuItemRunList(MnuItem *, const BedPad *);
 extern "C" void mnuItemShowSmellBox(MnuItemView *, int);
@@ -714,7 +714,7 @@ extern "C" void sndStartFadeIn(SndMan *, int);
 extern "C" void sndStartFadeOut(SndMan *, int);
 extern int D_002A8408[];
 extern int D_002A8418[];
-extern "C" int func_00181644(RxMpegPlayer *);
+extern "C" int movieStart(RxMpegPlayer *);
 static inline void titleRate(int rate) { MagSystem::m_v_rate = rate; }
 
 static inline void titlePlayMovie(const char *name)
@@ -722,8 +722,8 @@ static inline void titlePlayMovie(const char *name)
     RxMpegPlayer *player = &D_007B40C0;
     char *movie = (char *)player->m_unk44;
     strcpy(movie, name);
-    func_00181150(player);
-    func_0018154C(player, movie, 0x200, 0x150);
+    movieInit(player);
+    movieOpen(player, movie, 0x200, 0x150);
     titleRate(1);
 }
 
@@ -821,16 +821,16 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
         char *movie = (char *)player->m_unk44;
         int rate = 1;
         strcpy(movie, name);
-        func_00181150(player);
-        func_0018154C(player, movie, 0x200, 0x150);
+        movieInit(player);
+        movieOpen(player, movie, 0x200, 0x150);
         titleRate(rate);
         self->m_subStep = 9;
     }
         // fall through
     case 9: {
         RxMpegPlayer *player = &D_007B40C0;
-        if (func_0018176C(player) == 1) {
-            func_00181644(player);
+        if (movieIsReady(player) == 1) {
+            movieStart(player);
             self->m_unk4DB8 = 0;
             self->m_subStep = 10;
         }
@@ -838,9 +838,9 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
     }
     case 10: {
         RxMpegPlayer *player = &D_007B40C0;
-        func_00181780(player);
-        if (func_0018173C(player) == 1) {
-            func_001816B0(player);
+        movieIsEnding(player);
+        if (movieIsOver(player) == 1) {
+            movieClose(player);
             titleRate(2);
             self->m_subStep = 15;
             self->m_unk4DB8 = 0;
@@ -866,9 +866,9 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
         // fall through
     case 18: {
         RxMpegPlayer *player = &D_007B40C0;
-        if (func_0018176C(player) == 1) {
+        if (movieIsReady(player) == 1) {
             self->m_unk4DB8 = 0;
-            func_00181644(player);
+            movieStart(player);
             titleMovieFlag(0);
             self->m_subStep = 19;
         }
@@ -877,17 +877,17 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
     case 19: {
         RxMpegPlayer *player = &D_007B40C0;
         self->m_unk4DB8++;
-        if (func_0018173C(player) == 1) {
+        if (movieIsOver(player) == 1) {
             MnuRpk *rpk = &self->m_rpk;
             rpk->setSprVis10(6, 1);
             sprSetColorFade(rpk, 6, 1, 10, D_002999B0, D_00299990);
             rpk->setSprVis10(8, 1);
             sprSetColorFade(rpk, 8, 5, 10, D_002999C0, D_00299990);
-            func_001816B0(player);
+            movieClose(player);
             titleRate(2);
             self->m_subStep = 22;
             self->m_unk4DB8 = 0;
-        } else if (func_00181780(player) == 1) {
+        } else if (movieIsEnding(player) == 1) {
             sndStartFadeOut(&D_007B2580, 60);
             self->m_subStep = 20;
             MnuRpk *rpk = &self->m_rpk;
@@ -909,8 +909,8 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
         break;
     }
     case 20:
-        if (++self->m_unk4DB8 > 60 || func_0018173C(&D_007B40C0) == 1) {
-            func_001816B0(&D_007B40C0);
+        if (++self->m_unk4DB8 > 60 || movieIsOver(&D_007B40C0) == 1) {
+            movieClose(&D_007B40C0);
             titleRate(2);
             sndStartFadeIn(&D_007B2580, 7);
             self->m_unk4DB8 = 0;
@@ -918,8 +918,8 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
         }
         break;
     case 21:
-        if (++self->m_unk4DB8 > 20 || func_0018173C(&D_007B40C0) == 1) {
-            func_001816B0(&D_007B40C0);
+        if (++self->m_unk4DB8 > 20 || movieIsOver(&D_007B40C0) == 1) {
+            movieClose(&D_007B40C0);
             titleRate(2);
             sndStartFadeIn(&D_007B2580, 7);
             self->m_unk4DB8 = 0;
@@ -1605,7 +1605,7 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
     case 18: {
         int &page = self->m_cursor[5];
         int &sel = self->m_cursor[6];
-        func_00181150(&D_007B40C0);
+        movieInit(&D_007B40C0);
         ((S2dMan *)((MagSystem *)self->m_sys)->m_scene.m_s2d_man)->playMovie(D_002A8428[page].m_files[sel]);
         if (D_002A8428[page].m_sizes[sel].m_width >= 0x280) {
             ((MagSystem *)self->m_sys)->setDisplay384();
@@ -3287,7 +3287,7 @@ extern "C" void mnuMovieDraw(MnuMovie *arg0, int arg1)
     if (arg1 != 0) {
         RxMpegPlayer *p = &D_007B40C0;
         if (p->m_unk04 == 1) {
-            func_001812A8(p, (I3dRenderStage *)arg1);
+            movieDraw(p, (I3dRenderStage *)arg1);
         }
         t0 = func_0021B550(func_002233E8((I3dRenderStage *)arg1), 0x42, 0x44);
         t1 = func_0021C940(0x7000, 0x7200, 0x80000);
@@ -3414,8 +3414,8 @@ extern "C" int mnuMoviePlay(MnuMovie *arg0, const BedPad *arg1)
     case 0:
         arg0->m_unk96C = 0;
         arg0->m_subStep = 3;
-        func_00181150(&D_007B40C0);
-        func_001814AC(&D_007B40C0, (const char *)D_007B40C0.m_unk44, 0x200, 0x180);
+        movieInit(&D_007B40C0);
+        moviePlay(&D_007B40C0, (const char *)D_007B40C0.m_unk44, 0x200, 0x180);
         arg0->m_subStep = 3;
         {
             int v = 1;
@@ -3423,7 +3423,7 @@ extern "C" int mnuMoviePlay(MnuMovie *arg0, const BedPad *arg1)
         }
         break;
     case 3:
-        if (func_0018173C(&D_007B40C0) == 1) {
+        if (movieIsOver(&D_007B40C0) == 1) {
             arg0->m_unk96C = 1;
             arg0->m_subStep = 9;
         }
@@ -3439,7 +3439,7 @@ extern "C" int mnuMoviePlay(MnuMovie *arg0, const BedPad *arg1)
     case 9:
         arg0->m_subStep = 10;
     case 10:
-        func_001816B0(&D_007B40C0);
+        movieClose(&D_007B40C0);
         {
             int v = 2;
             MagSystem::m_v_rate = v;

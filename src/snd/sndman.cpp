@@ -106,7 +106,7 @@ extern "C" void sndStep(SndMan *arg0)
 {
     if (arg0->m_unk00 == 1) {
         sndStepSlots(arg0);
-        func_0018120C(&D_007B40C0);
+        movieUpdate(&D_007B40C0);
         rxSndProc();
         func_00181494(&D_007B40C0);
         sndUpdateMasterFade(arg0);

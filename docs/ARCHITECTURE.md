@@ -344,7 +344,7 @@ table and stops with the i3d package version if they differ
 `MagSystem::update` (`src/mag/magsystem.cpp:912`) is one frame **[M]**:
 
 1. stop the vibration when its time runs out; update both pads;
-2. `func_00181204`: tells the movie player (`snd/rxmpeg`) which field
+2. `movieSetField`: tells the movie player (`snd/rxmpeg`) which field
    is being shown (`m_frame & 1`, line 922);
 3. `m_scene.update(pad0, pad1)`: **scene update** (below);
 4. `sndStep`: the sound driver's frame (`snd/sndman`), which also
@@ -914,7 +914,7 @@ Three layers **[M]** unless noted:
    `D_007B2580`; the name is ours, `sndman.h:1`): 48 playback slots
    (`SndSlot`, 0x84 bytes each), 65 bank handles, master volume.
    `sndStep` (line 109) is its frame, called by `MagSystem::update`:
-   slot updates, the movie player's frame (`func_0018120C`), `rxSndProc`,
+   slot updates, the movie player's frame (`movieUpdate`), `rxSndProc`,
    the master fade. Streamed ADPCM playback (`sndOpenStreamIn`, line 497)
    creates a `TskSnd` and opens files with the RX file calls.
 3. **`RxMpegPlayer`** (our name; `src/snd/rxmpeg.cpp`, `D_007B40C0`)

@@ -1781,11 +1781,11 @@ isOpen__6S2dMan = 0x001923BC; // type:func
 loadRpk__6S2dMan = 0x001923C4; // type:func
 // playMovie__6S2dManPCc: playMovieSized(path, 0x200, 0x180)
 playMovie__6S2dManPCc = 0x00192834; // type:func
-// playMovieSized__6S2dManPCcii: copies the path into RxMpegPlayer D_007B40C0's buffer and opens the movie (func_0018154C)
+// playMovieSized__6S2dManPCcii: copies the path into RxMpegPlayer D_007B40C0's buffer and opens the movie (movieOpen)
 playMovieSized__6S2dManPCcii = 0x00192850; // type:func
-// startMovie__6S2dMan: pauses the scene (scenePushMode8) and starts the movie (func_00181644)
+// startMovie__6S2dMan: pauses the scene (scenePushMode8) and starts the movie (movieStart)
 startMovie__6S2dMan = 0x001928D4; // type:func
-// closeMovie__6S2dMan: closes the movie (func_001816B0) and resumes the scene when that succeeds
+// closeMovie__6S2dMan: closes the movie (movieClose) and resumes the scene when that succeeds
 closeMovie__6S2dMan = 0x00192920; // type:func
 // unk/mnuBase.cpp, MnuBase (kept as an extern "C" function under the method's mangled name: a member declaration changes s2dMesClearFlag2).
 // restoreCamera__7MnuBase: puts the scene's camera fov back to m_savedFov (+0x108, sceneSetFarClip) and pops GamMan's camera snapshot (gamPopCamera); MnuPBook and MnuDiary call it before closing
@@ -4315,3 +4315,22 @@ sndSeResume = 0x00180E54; // type:func
 sndSeStop = 0x00180EA8; // type:func
 sndSeSetLoop = 0x00180EEC; // type:func
 sndSeStep = 0x00180F44; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): RxMpegPlayer: the movie as the game sees it.
+movieCtor = 0x001810F4; // type:func
+movieDtor = 0x00181128; // type:func
+movieInit = 0x00181150; // type:func
+movieEnd = 0x001811B0; // type:func
+movieAddFrames = 0x001811F4; // type:func
+movieSetField = 0x00181204; // type:func
+movieUpdate = 0x0018120C; // type:func
+movieDraw = 0x001812A8; // type:func
+moviePlay = 0x001814AC; // type:func
+movieStartFile = 0x001814CC; // type:func
+movieOpen = 0x0018154C; // type:func
+movieOpenFile = 0x0018156C; // type:func
+movieStart = 0x00181644; // type:func
+movieClose = 0x001816B0; // type:func
+movieTogglePause = 0x00181714; // type:func
+movieIsOver = 0x0018173C; // type:func
+movieIsReady = 0x0018176C; // type:func
+movieIsEnding = 0x00181780; // type:func

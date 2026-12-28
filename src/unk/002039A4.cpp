@@ -254,9 +254,9 @@ extern "C" void func_002041F8(int arg0, int arg1)
     if (arg1 == 0xFFFF && arg0 == 1) scrManInit(&D_007A4440);
     if (arg1 == 0xFFFF && arg0 == 1) __10EmyManager(&D_007B2140);
     if (arg1 == 0xFFFF && arg0 == 1) sndCtor(&D_007B2580);
-    if (arg1 == 0xFFFF && arg0 == 1) func_001810F4(&D_007B40C0);
+    if (arg1 == 0xFFFF && arg0 == 1) movieCtor(&D_007B40C0);
 
-    if (arg1 == 0xFFFF && arg0 == 0) func_00181128(&D_007B40C0, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) movieDtor(&D_007B40C0, 2);
     if (arg1 == 0xFFFF && arg0 == 0) sndDtor(&D_007B2580, 2);
     if (arg1 == 0xFFFF && arg0 == 0) dtor_10EmyManager(&D_007B2140, 2);
     if (arg1 == 0xFFFF && arg0 == 0) scrManDtor(&D_007A4440, 2);

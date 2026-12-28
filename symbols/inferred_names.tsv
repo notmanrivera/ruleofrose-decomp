@@ -778,10 +778,24 @@ address	name	confidence	their_description
 0x00180ea8	sndSeStop	high	State 7: rxSndSeStop in the step [task 37]
 0x00180eec	sndSeSetLoop	high	Whether it starts again when it ends [task 37]
 0x00180f44	sndSeStep	high	One step of a slot: starts, sets, pauses, stops; -1 when it is over (R33: sndPlaySe) [task 37]
-0x0018120c	movieUpdate	medium	Movie update wrapper (called from sound update)
-0x0018154c	movieOpen	medium	movie-open entry
-0x00181644	movieStart	medium	movie-start entry
-0x001816b0	movieClose	medium	movie-close entry
+0x001810f4	movieCtor	high	Constructor of RxMpegPlayer: 512 by 384, full volume [task 37]
+0x00181128	movieDtor	high	Destructor: frees when the flag asks [task 37]
+0x00181150	movieInit	high	Turns the player on and starts the decoder's words [task 37]
+0x001811b0	movieEnd	medium	Turns the player off; no caller in the source [task 37]
+0x001811f4	movieAddFrames	medium	Adds to the word 0x38; no caller in the source [task 37]
+0x00181204	movieSetField	high	Which of the two pictures of the video memory is drawn; the main loop gives the frame's low bit [task 37]
+0x0018120c	movieUpdate	high	Feeds the decoder, sets the volume and holds it when paused [task 37]
+0x001812a8	movieDraw	high	Sends the picture to the video memory in columns of 16 [task 37]
+0x001814ac	moviePlay	high	Size of the picture, and movieStartFile [task 37]
+0x001814cc	movieStartFile	high	Opens the file and plays at once [task 37]
+0x0018154c	movieOpen	high	Size of the picture, and movieOpenFile [task 37]
+0x0018156c	movieOpenFile	high	Opens the file and leaves it waiting; tries until it opens [task 37]
+0x00181644	movieStart	high	Starts the movie that waits, with a fade in [task 37]
+0x001816b0	movieClose	high	Closes the movie and puts the setting it changed back [task 37]
+0x00181714	movieTogglePause	high	Pause on and off [task 37]
+0x0018173c	movieIsOver	high	1 when the movie is over, -1 when the player is off [task 37]
+0x0018176c	movieIsReady	high	Is there enough of the file read to start [task 37]
+0x00181780	movieIsEnding	high	Is the file almost all read; then asks for the fade out [task 37]
 0x001828c4	movieInitDecoder	medium	Native decoder lifecycle: init
 0x00182a6c	movieOpenStream	medium	Native decoder lifecycle: open file
 0x00182c08	movieDemux	medium	Native decoder lifecycle: feed stream

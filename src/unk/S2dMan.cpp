@@ -30,11 +30,11 @@ extern "C" void s2dManSetup(S2dMan *);
 extern "C" int s2dManStepStates(S2dMan *);
 extern "C" int s2dManStop(S2dMan *);
 extern "C" int s2dManStart(S2dMan *);
-extern "C" void func_001812A8(RxMpegPlayer *, int);
-extern "C" void func_00181150(RxMpegPlayer *);
-extern "C" int func_00181644(RxMpegPlayer *);
-extern "C" int func_001816B0(RxMpegPlayer *);
-extern "C" int func_0018173C(RxMpegPlayer *);
+extern "C" void movieDraw(RxMpegPlayer *, int);
+extern "C" void movieInit(RxMpegPlayer *);
+extern "C" int movieStart(RxMpegPlayer *);
+extern "C" int movieClose(RxMpegPlayer *);
+extern "C" int movieIsOver(RxMpegPlayer *);
 
 // Sprite tables of the menu file: picture cells, key frames, tracks and the
 // sprites they make up (mnu/mnucommon.h).
@@ -152,7 +152,7 @@ extern "C" void s2dManDrawFilm(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2,
             func_00223240(temp_v0, arg2);
             func_00223260(temp_v0, arg3);
             func_00223398(temp_v0, func_0021B550(func_00223378(temp_v0), 0x47, 0x5000D));
-            func_001812A8(p, (int)temp_v0);
+            movieDraw(p, (int)temp_v0);
         }
     }
 }
@@ -308,31 +308,31 @@ void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
     base = &D_007B40C0;
     p = (char *)base->m_unk44;
     strcpy(p, arg1);
-    func_00181150(base);
-    return (void)func_0018154C(base, p, arg2, arg3);
+    movieInit(base);
+    return (void)movieOpen(base, p, arg2, arg3);
 }
 
 extern "C" int func_001928B8(S2dMan *self)
 {
-    return func_0018176C(&D_007B40C0);
+    return movieIsReady(&D_007B40C0);
 }
 
 int S2dMan::startMovie()
 {
     scenePushMode8(&m_system->m_scene);
-    return func_00181644(&D_007B40C0);
+    return movieStart(&D_007B40C0);
 }
 
 extern "C" int func_00192904(S2dMan *)
 {
-    return func_0018173C(&D_007B40C0);
+    return movieIsOver(&D_007B40C0);
 }
 
 int S2dMan::closeMovie()
 {
     int temp_v0;
 
-    temp_v0 = func_001816B0(&D_007B40C0);
+    temp_v0 = movieClose(&D_007B40C0);
     if (temp_v0 >= 0) {
         scenePopMode(&m_system->m_scene);
     }

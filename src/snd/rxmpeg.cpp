@@ -83,9 +83,9 @@ extern "C" int sceMpegGetPicture(SceMpeg *, void *, int);
 extern "C" int sceMpegInit();
 extern "C" int sceMpegReset(SceMpeg *);
 
-extern "C" int func_001814CC(RxMpegPlayer *, const char *);
-extern "C" int func_0018156C(RxMpegPlayer *, int);
-extern "C" int func_0018173C(RxMpegPlayer *);
+extern "C" int movieStartFile(RxMpegPlayer *, const char *);
+extern "C" int movieOpenFile(RxMpegPlayer *, int);
+extern "C" int movieIsOver(RxMpegPlayer *);
 extern "C" void func_0018185C(int arg0);
 extern "C" void func_001818B4(int arg0);
 extern "C" void func_00181998(int arg0);
@@ -459,7 +459,7 @@ end:
 
 // Returns the 0x180: $v0 holds it at the end, and only a pseudo tied to
 // the return register is allocated ahead of the 0x80 used three times.
-extern "C" int func_001810F4(RxMpegPlayer *arg0)
+extern "C" int movieCtor(RxMpegPlayer *arg0)
 {
     int r = 0x180;
     arg0->m_height = r;
@@ -473,14 +473,14 @@ extern "C" int func_001810F4(RxMpegPlayer *arg0)
     return r;
 }
 
-extern "C" void func_00181128(void *self, int theFlags)
+extern "C" void movieDtor(void *self, int theFlags)
 {
     if (theFlags & 1) {
         return operator delete(self);
     }
 }
 
-extern "C" void func_00181150(RxMpegPlayer *arg0)
+extern "C" void movieInit(RxMpegPlayer *arg0)
 {
     arg0->m_unk00 = 1;
     arg0->m_unk28 = 0xE00;
@@ -495,7 +495,7 @@ extern "C" void func_00181150(RxMpegPlayer *arg0)
     arg0->m_unk34 = 0;
 }
 
-extern "C" void func_001811B0(RxMpegPlayer *arg0)
+extern "C" void movieEnd(RxMpegPlayer *arg0)
 {
     if (arg0->m_unk00 == 1) {
         arg0->m_unk00 = 0;
@@ -511,19 +511,19 @@ extern "C" void func_001811D0(RxMpegPlayer *arg0, int arg1)
 }
 
 
-extern "C" void func_001811F4(RxMpegPlayer *arg0, int arg1)
+extern "C" void movieAddFrames(RxMpegPlayer *arg0, int arg1)
 {
     arg0->m_unk38 = (int) (arg0->m_unk38 + arg1);
 }
 
 
-extern "C" void func_00181204(RxMpegPlayer *arg0, int arg1)
+extern "C" void movieSetField(RxMpegPlayer *arg0, int arg1)
 {
     arg0->m_unk3C = arg1;
 }
 
 
-extern "C" void func_0018120C(RxMpegPlayer *arg0)
+extern "C" void movieUpdate(RxMpegPlayer *arg0)
 {
     if (arg0->m_unk00 == 1) {
         if (arg0->m_unk10 != 0) {
@@ -542,7 +542,7 @@ extern "C" void func_0018120C(RxMpegPlayer *arg0)
 }
 
 
-extern "C" void func_001812A8(RxMpegPlayer *self, I3dRenderStage *theStage)
+extern "C" void movieDraw(RxMpegPlayer *self, I3dRenderStage *theStage)
 {
     int w = self->m_width;
     int h = func_00182F58();
@@ -557,7 +557,7 @@ extern "C" void func_001812A8(RxMpegPlayer *self, I3dRenderStage *theStage)
         base = self->m_unk3C ? 0 : 0x12C0;
     }
     int image = func_00182F64();
-    func_0018173C(self);
+    movieIsOver(self);
     self->m_unk40 = image;
     unsigned long long *pkt = func_00223378(theStage);
     int n = w / 16;
@@ -592,14 +592,14 @@ extern "C" int func_001814A4()
 }
 
 
-extern "C" int func_001814AC(RxMpegPlayer *arg0, const char *arg1, int arg2, int arg3)
+extern "C" int moviePlay(RxMpegPlayer *arg0, const char *arg1, int arg2, int arg3)
 {
     arg0->m_width = arg2;
     arg0->m_height = arg3;
-    return func_001814CC(arg0, arg1);
+    return movieStartFile(arg0, arg1);
 }
 
-extern "C" int func_001814CC(RxMpegPlayer *arg0, const char *arg1)
+extern "C" int movieStartFile(RxMpegPlayer *arg0, const char *arg1)
 {
     int ret = -1;
     int s3 = arg0->m_unk00;
@@ -617,14 +617,14 @@ extern "C" int func_001814CC(RxMpegPlayer *arg0, const char *arg1)
     return ret;
 }
 
-extern "C" int func_0018154C(RxMpegPlayer *arg0, const char *arg1, int arg2, int arg3)
+extern "C" int movieOpen(RxMpegPlayer *arg0, const char *arg1, int arg2, int arg3)
 {
     arg0->m_width = arg2;
     arg0->m_height = arg3;
-    return func_0018156C(arg0, (int)arg1);
+    return movieOpenFile(arg0, (int)arg1);
 }
 
-extern "C" int func_0018156C(RxMpegPlayer *arg0, int arg1)
+extern "C" int movieOpenFile(RxMpegPlayer *arg0, int arg1)
 {
     int ret = -1;
     if (arg0->m_unk00 != 1) {
@@ -652,7 +652,7 @@ extern "C" int func_0018156C(RxMpegPlayer *arg0, int arg1)
     return ret;
 }
 
-extern "C" int func_00181644(RxMpegPlayer *arg0)
+extern "C" int movieStart(RxMpegPlayer *arg0)
 {
     if (arg0->m_unk04 == 1) {
         if (D_007B2060->m_flags & 0x08000000) {
@@ -664,9 +664,9 @@ extern "C" int func_00181644(RxMpegPlayer *arg0)
     return -1;
 }
 
-extern "C" int func_001816B0(RxMpegPlayer *arg0)
+extern "C" int movieClose(RxMpegPlayer *arg0)
 {
-    if (func_0018173C(arg0) < 0) {
+    if (movieIsOver(arg0) < 0) {
         return -1;
     }
 
@@ -679,7 +679,7 @@ extern "C" int func_001816B0(RxMpegPlayer *arg0)
     return 0;
 }
 
-extern "C" int func_00181714(RxMpegPlayer *arg0)
+extern "C" int movieTogglePause(RxMpegPlayer *arg0)
 {
     int temp_v0;
 
@@ -698,7 +698,7 @@ extern "C" int func_00181734()
 }
 
 
-extern "C" int func_0018173C(RxMpegPlayer *arg0)
+extern "C" int movieIsOver(RxMpegPlayer *arg0)
 {
     if (arg0->m_unk00 != 1) {
         return -1;
@@ -706,13 +706,13 @@ extern "C" int func_0018173C(RxMpegPlayer *arg0)
     return func_001830F0();
 }
 
-extern "C" int func_0018176C(RxMpegPlayer *)
+extern "C" int movieIsReady(RxMpegPlayer *)
 {
     return func_00182BFC();
 }
 
 
-extern "C" int func_00181780(RxMpegPlayer *arg0)
+extern "C" int movieIsEnding(RxMpegPlayer *arg0)
 {
     if ((func_00182A60() != 0) && (arg0->m_unk34 == 0)) {
         // the 4 and the 1 are set a block before their use (locals, or

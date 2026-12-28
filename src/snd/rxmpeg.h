@@ -75,17 +75,17 @@ extern "C" int sndSeStop(SndMan *theMan, int theHandle);
 extern RxMpegPlayer D_007B40C0;
 
 // Plays the movie theName at theW x theH (snd/rxmpeg.cpp).
-extern "C" int func_0018154C(RxMpegPlayer *self, const char *theName, int theW, int theH);
+extern "C" int movieOpen(RxMpegPlayer *self, const char *theName, int theW, int theH);
 // The player's state (func_00182BFC); the RxMpegPlayer is not read.
-extern "C" int func_0018176C(RxMpegPlayer *self);
+extern "C" int movieIsReady(RxMpegPlayer *self);
 // Whether the movie has ended (TskMovie); snd/rxmpeg.cpp.
-extern "C" int func_00181780(RxMpegPlayer *self);
+extern "C" int movieIsEnding(RxMpegPlayer *self);
 
 // Called by MagSystem every frame with the field (m_frame & 1).
-extern "C" void func_00181204(RxMpegPlayer *self, int theField);
+extern "C" void movieSetField(RxMpegPlayer *self, int theField);
 // SndMan::sndStep calls these two each frame around rxSndProc; the
 // second is empty.
-extern "C" void func_0018120C(RxMpegPlayer *self);
+extern "C" void movieUpdate(RxMpegPlayer *self);
 extern "C" void func_00181494(RxMpegPlayer *self);
 
 #endif
