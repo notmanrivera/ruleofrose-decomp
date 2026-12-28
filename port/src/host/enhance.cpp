@@ -10,6 +10,13 @@
 
 namespace ror {
 
+// On a PS Vita the graphics card has a filter of its own, faster than the GS's; 2: the GS's.
+#ifdef __vita__
+enum { CARD_MOST = 2 };
+#else
+enum { CARD_MOST = 1 };
+#endif
+
 constexpr EnhanceEntry kEnhance[] = {
     {"getup", &RorEnhance::getup, 1, 2.5f, 1, 4, 0.5f, "Quick getting up", "speed of getting up after a fall"},
     {"mercy", &RorEnhance::mercy, 0, 60, 0, 600, 15, "Safe after a fall", "frames (30 a second) without damage after getting up"},
@@ -42,7 +49,7 @@ constexpr EnhanceEntry kEnhance[] = {
     {"effects", &RorEnhance::effects, 1, 1, 0, 2, 0.25f, "Sounds", "loudness of steps, doors, blows and the rest"},
     {"grain", &RorEnhance::grain, 1, 1, 0, 1, 0.25f, "Film grain", "the noise over the picture; 0 takes it away"},
     {"resolution", &RorEnhance::resolution, 1, 2, 1, 4, 1, "Sharper picture", "drawn by the graphics card, so many times the original size"},
-    {"card", &RorEnhance::card, 0, 1, 0, 1, 1, "Lighter drawing", "the graphics card draws the original size too: for slow processors"},
+    {"card", &RorEnhance::card, 0, 1, 0, CARD_MOST, 1, "Lighter drawing", "the graphics card draws the original size too: for slow processors"},
     {"glows", &RorEnhance::glows, 0, 1, 0, 1, 0, "Whole glows", "the glow of a candle no longer cuts the one behind it"},
     {"letters", &RorEnhance::letters, 0, 1, 0, 1, 1, "Smooth letters", "texts without squares; needs the sharper picture"},
     {"shade", &RorEnhance::shade, 0, 0.5f, 0, 1, 0.25f, "Shade behind texts", "darkens behind the words; needs the smooth letters"},

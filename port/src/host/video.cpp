@@ -30,7 +30,9 @@ static Uint64 g_next_frame_ns;
 enum { WINDOW_W = 960, WINDOW_H = 544 };
 // By the system's graphics library, with SDL's own shaders; else (--no-gl too) SDL's software
 // renderer draws here, for SDL has no window of its own for it on a Vita, and
-// start.cpp shows it. SDL's OpenGL for a Vita is not built in.
+// start.cpp shows it. SDL's OpenGL for a Vita is not built in. When the graphics chip draws
+// the game (gsgxm.cpp) it is that one too, for what goes over the picture: the chip can
+// be started once in a program, and SDL would start it.
 static const char kFirstRenderer[] = "VITA gxm";
 static SDL_Surface *g_plain;
 #else
@@ -62,11 +64,13 @@ bool video_init(std::string &err)
     }
     if (!g_opt.headless || getenv("ROR_GS_PICTURES")) {        // the variable: tests, all hidden
 #ifdef __vita__
-        g_renderer = g_opt.no_gl ? nullptr : SDL_CreateRenderer(g_window, kFirstRenderer);
+        const bool plain = g_opt.no_gl || gs_wants_card();
+        g_renderer = plain ? nullptr : SDL_CreateRenderer(g_window, kFirstRenderer);
 #else
+        const bool plain = g_opt.no_gl;
         g_renderer = SDL_CreateRenderer(g_window, g_opt.no_gl ? "software" : kFirstRenderer);
 #endif
-        if (!g_renderer && !g_opt.no_gl)
+        if (!g_renderer && !plain)
             log("no %s renderer: %s", kFirstRenderer, SDL_GetError());
 #ifdef __vita__
         if (!g_renderer && (g_plain = SDL_CreateSurface(WINDOW_W, WINDOW_H, SDL_PIXELFORMAT_ABGR8888)))
@@ -198,15 +202,65 @@ static SDL_Texture *card_texture(const GsPicture &p)
     return m.texture;
 }
 
+#ifdef __vita__
+// The chip's picture on the display, with what g_plain has over it: clear where nothing is, and
+// its colours are already times its alpha.
+static int g_on_display = -1;                           // the slot there
+static bool show_card(int slot, bool options)
+{
+    static bool stopped;
+    static std::vector<uint32_t> behind, mixed;         // under the options, while the game stands still
+    const auto over = [](uint32_t top, uint32_t under) {
+        const uint32_t left = 255 - (top >> 24);
+        uint32_t c = 0xFF000000;
+        for (int at = 0; at < 24; at += 8)
+            c |= std::min(255u, (top >> at & 255) + (under >> at & 255) * left / 255) << at;
+        return c;
+    };
+    const uint32_t *const drawn = (const uint32_t *)g_plain->pixels;
+    const size_t all = WINDOW_W * WINDOW_H;
+    gl_wait_shown(slot);
+    uint32_t *const picture = gl_slot_pixels(slot);
+    if (!picture)
+        return false;
+    if (options) {
+        if (!stopped)
+            behind.assign(picture, picture + all);
+        stopped = true;
+        mixed.resize(all);
+        for (size_t k = 0; k < all; k++)
+            mixed[k] = drawn[k] >> 24 ? over(drawn[k], behind[k]) : behind[k];
+        return screen_show(mixed.data());
+    }
+    stopped = false;
+    // Shown again: it has them already. The memory is slow to read: only where something is.
+    if (slot != g_on_display)
+        for (size_t k = 0; k < all; k += 2) {
+            if (!*(const uint64_t *)(const void *)(drawn + k))
+                continue;
+            for (size_t n = k; n < k + 2; n++)
+                if (drawn[n])
+                    picture[n] = drawn[n] >> 24 == 255 ? drawn[n] : over(drawn[n], picture[n]);
+        }
+    g_on_display = slot;
+    return gl_present(slot);
+}
+#endif
+
 static void present(const GsPicture &p, bool options = false)
 {
     if (!g_renderer)
         return;
     const int w = p.width, h = p.height;
-    SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
+#ifdef __vita__
+    const bool chip = p.card && g_plain;        // the picture is not drawn here
+#else
+    const bool chip = false;
+#endif
+    SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, chip ? 0 : 255);
     SDL_RenderClear(g_renderer);
     if (w > 0 && h > 0) {
-        SDL_Texture *texture = p.card ? card_texture(p) : nullptr;
+        SDL_Texture *texture = p.card && !chip ? card_texture(p) : nullptr;
         if (texture) {
             SDL_FlushRenderer(g_renderer);          // makes its context the current one
             gl_wait_shown(p.slot);
@@ -222,13 +276,15 @@ static void present(const GsPicture &p, bool options = false)
             SDL_UpdateTexture(g_texture, nullptr, brightened(p.pixels), w * 4);
             texture = g_texture;
         }
-        if (texture) {
+        if (texture || chip) {
             int ow = 0, oh = 0;
             SDL_GetCurrentRenderOutputSize(g_renderer, &ow, &oh);
             const float across = p.wide ? 16.0f / 3.0f : 4.0f;              // else a 4:3 television
             const float s = SDL_min((float)ow / across, (float)oh / 3.0f);
             const SDL_FRect r = {((float)ow - across * s) / 2.0f, ((float)oh - 3.0f * s) / 2.0f, across * s, 3.0f * s};
-            SDL_RenderTexture(g_renderer, texture, nullptr, &r);
+            if (texture)
+                SDL_RenderTexture(g_renderer, texture, nullptr, &r);
+            SDL_SetRenderDrawColor(g_renderer, 0, 0, 0, 255);
             const SDL_FRect sides[2] = {{r.x, r.y, (r.w - 4.0f * s) / 2, r.h}, {r.x + (r.w + 4.0f * s) / 2, r.y, (r.w - 4.0f * s) / 2, r.h}};
             if (p.sheet)
                 SDL_RenderFillRects(g_renderer, sides, 2);
@@ -261,8 +317,12 @@ static void present(const GsPicture &p, bool options = false)
         }
     bool done = SDL_RenderPresent(g_renderer);
 #ifdef __vita__
-    if (g_plain)
+    if (chip) {
+        done = show_card(p.slot, options);
+    } else if (g_plain) {
         done = screen_show(g_plain->pixels);
+        g_on_display = -1;
+    }
 #endif
     static int steps;           // of start.cpp's trail
     if (g_opt.folder && steps < 2 && w > 0 && h > 0) {
