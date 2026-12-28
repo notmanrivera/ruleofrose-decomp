@@ -813,6 +813,8 @@ static void run(Cpu &c, bool original = false)
             unsigned args[8];
             for (int i = 0; i < 8; i++)
                 args[i] = c.r[4+i].w[0];
+            if (extended->floatIndex >= 0)
+                args[extended->floatIndex] = c.fw[12];
             ret_i(c, extended->run(args));
             c.pc = c.r[31].w[0];
             entry = false;
@@ -972,7 +974,7 @@ void *i3dAddress(unsigned address)
     return mem(address);
 }
 
-static Cpu interpret(unsigned address, const unsigned *args, int count)
+static Cpu interpret(unsigned address, const unsigned *args, int count, int floatIndex = -1)
 {
     Cpu c = {};
     c.pc = address;
@@ -980,6 +982,8 @@ static Cpu interpret(unsigned address, const unsigned *args, int count)
     c.r[29].w[0] = g_sp ? g_sp : (uintptr_t)(g_stack + sizeof g_stack);
     for (int i = 0; i < count; ++i)
         c.r[4+i].sd[0] = (int32_t)args[i];
+    if (floatIndex >= 0)
+        c.fw[12] = args[floatIndex];
     FloatMode mode;
     run(c, true);
     return c;
@@ -1000,8 +1004,9 @@ unsigned int i3dInterpret(const I3dKernel &kernel, void *out, const void *first,
 }
 
 I3dWideKernel::I3dWideKernel(unsigned address, unsigned (*compute)(const unsigned *),
-                             void (*outputs)(const unsigned *, I3dWrites &), void (*randomCase)(unsigned))
-    : address(address), compute(compute), outputs(outputs), randomCase(randomCase)
+                             void (*outputs)(const unsigned *, I3dWrites &), void (*randomCase)(unsigned),
+                             int floatIndex)
+    : address(address), compute(compute), outputs(outputs), randomCase(randomCase), floatIndex(floatIndex)
 {
     wide[(address - kStart) / 4] = this;
 }
@@ -1009,7 +1014,7 @@ I3dWideKernel::I3dWideKernel(unsigned address, unsigned (*compute)(const unsigne
 unsigned I3dWideKernel::run(const unsigned *args) const
 {
     if (i3dInterpreting)
-        return interpret(address, args, 8).r[2].w[0];
+        return interpret(address, args, 8, floatIndex).r[2].w[0];
     if (!i3dChecking)
         return compute(args);
 
@@ -1018,7 +1023,7 @@ unsigned I3dWideKernel::run(const unsigned *args) const
         outputs(args, writes);
     Vu saved = g_vu0;
     copies = &writes;
-    unsigned expected = interpret(address, args, 8).r[2].w[0];
+    unsigned expected = interpret(address, args, 8, floatIndex).r[2].w[0];
     g_vu0 = saved;
     copies->original = false;
     unsigned actual = compute(args);

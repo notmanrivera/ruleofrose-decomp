@@ -50,8 +50,9 @@ struct I3dWideKernel {
     unsigned int (*compute)(const unsigned int *);
     void (*outputs)(const unsigned int *, I3dWrites &);
     void (*randomCase)(unsigned int);
+    int floatIndex;
     I3dWideKernel(unsigned int, unsigned int (*)(const unsigned int *),
-                  void (*)(const unsigned int *, I3dWrites &), void (*)(unsigned int));
+                  void (*)(const unsigned int *, I3dWrites &), void (*)(unsigned int), int = -1);
     unsigned int run(const unsigned int *) const;
 };
 
