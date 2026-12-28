@@ -784,12 +784,12 @@ codes in the text). **[M]** layout; command meanings **[I]**.
   the text; its `exec` (`TskMsgMan__vfunc_04`, line 4320) ends the task
   according to `m_mode` **[M]**:
   - 1: after `m_time` frames;
-  - 2: when the text has finished (`func_001875C0` returns 0) and Cross is
+  - 2: when the text has finished (`msgWinGetState` returns 0) and Cross is
     pressed (pad bit 14, `BEDPAD_BIT_CROSS`), not before frame 11;
   - 3: like 2, or after `m_time` frames, whichever comes first;
   - 4: as soon as the text has finished.
 
-  It then closes the window (`func_0018761C`). Its `pause` (slot 2,
+  It then closes the window (`msgWinRelease`). Its `pause` (slot 2,
   line 4309) pauses and resumes the window. `m_window_no` is an original
   member name (a `printf` in the constructor).
 - `DisplayMessage` (`src/unk/DisplayMessage.cpp`) is the cutscene's message
@@ -964,9 +964,9 @@ flowchart TD
   is the save and load screen: it embeds an `MnuMcd`, a texture pack and
   two message windows, and keeps 12 save slots. `MagLifeMenuSave` and
   `MagLifeMenuLoad` forward to it (`src/mag/maglifemenu.cpp:212-246`).
-- The first functions of `mcd/mcdman.cpp` (`func_001875C0` at line 33 to
+- The first functions of `mcd/mcdman.cpp` (`msgWinGetState` at line 33 to
   `func_001876E8` at line 93) take a `MsgWin`, and `TskMsgMan` uses
-  `func_001875C0` to ask whether a window's text has finished
+  `msgWinGetState` to ask whether a window's text has finished
   ([section 12](#12-message-windows)); `McdMan` itself starts at
   0x187724 (`mcdman.h:1`). So these belong to `msg/msgman` and the split
   between the two files is a little early. **[I]**

@@ -29,7 +29,7 @@ void func_001856F4(MsgWin *, int);
 int fileGetSize(const char *);
 }
 
-extern "C" int func_001875C0(MsgWin *arg0, int arg1)
+extern "C" int msgWinGetState(MsgWin *arg0, int arg1)
 {
     int i;
 
@@ -48,7 +48,7 @@ extern "C" int func_001875C0(MsgWin *arg0, int arg1)
     return 0;
 }
 
-extern "C" void func_0018761C(MsgWin *arg0, int arg1)
+extern "C" void msgWinRelease(MsgWin *arg0, int arg1)
 {
     int var_s1;
     MsgWin *var_s0;
@@ -71,7 +71,7 @@ extern "C" void func_0018761C(MsgWin *arg0, int arg1)
     }
 }
 
-extern "C" void func_001876B0(MsgWin *arg0, int arg1)
+extern "C" void msgWinToggleHold(MsgWin *arg0, int arg1)
 {
     int var_v1;
     MsgWin *var_a0;

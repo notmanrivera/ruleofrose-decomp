@@ -3666,3 +3666,7 @@ mcdHasIconSys = 0x0018B874; // type:func
 mcdMatchName = 0x0018B918; // type:func
 mcdHasFile = 0x0018B9B8; // type:func
 mcdCheckFile = 0x0018BA68; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): MsgWin: hiding and stepping a window's text.
+msgWinGetState = 0x001875C0; // type:func
+msgWinRelease = 0x0018761C; // type:func
+msgWinToggleHold = 0x001876B0; // type:func

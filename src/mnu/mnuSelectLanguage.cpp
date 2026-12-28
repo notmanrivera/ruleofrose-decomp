@@ -134,7 +134,7 @@ extern "C" void func_001BDDBC(MnuSelectLanguage *self)
     if (self->m_scene == 0) {
         ror_assert(D_002FB330, 0xCC, D_002FB350);
     }
-    if (func_001875C0(msgWin, self->m_unk1084) != 0) {
+    if (msgWinGetState(msgWin, self->m_unk1084) != 0) {
         func_00187464(msgWin);
     }
     func_0018741C(msgWin);

@@ -96,7 +96,7 @@ extern "C" int s2dMesFadeOut(S2dMes *, int, int);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" int objCanStandAt(ObjStat *, float *);
-extern "C" void func_0018761C(MsgWin *, int);
+extern "C" void msgWinRelease(MsgWin *, int);
 static inline void pause_v2(unsigned int no, MagSystem *sys)
 {
     sceneHideWindow(&sys->m_scene, no, 1);
@@ -1346,13 +1346,13 @@ int TskMsgMan::exec(int, int, void *)
         break;
     }
     case 2:
-        if (func_001875C0(arg0->m_sub, arg0->m_window_no) == 0) {
+        if (msgWinGetState(arg0->m_sub, arg0->m_window_no) == 0) {
             var_s1 = (((padTrigU_04(*pad) >> 0xE) & 1) && (arg0->m_cnt >= 0xB));
         }
         arg0->m_cnt++;
         break;
     case 3:
-        if (func_001875C0(arg0->m_sub, arg0->m_window_no) == 0) {
+        if (msgWinGetState(arg0->m_sub, arg0->m_window_no) == 0) {
             var_s1 = ((arg0->m_cnt >= 0xB) && ((padTrigU_04(*pad) >> 0xE) & 1));
         }
         if (var_s1 == 0) {
@@ -1361,12 +1361,12 @@ int TskMsgMan::exec(int, int, void *)
         arg0->m_cnt++;
         break;
     case 4:
-        var_s1 = func_001875C0(arg0->m_sub, arg0->m_window_no) == 0;
+        var_s1 = msgWinGetState(arg0->m_sub, arg0->m_window_no) == 0;
         arg0->m_cnt++;
         break;
     }
     if (var_s1 != 0) {
-        func_0018761C(arg0->m_sub, arg0->m_window_no);
+        msgWinRelease(arg0->m_sub, arg0->m_window_no);
         return 1;
     }
     func_001874AC(arg0->m_sub);

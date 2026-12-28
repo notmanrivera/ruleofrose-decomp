@@ -2558,7 +2558,7 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
 
     if (arg0->m_statusFlags & 0x10) {
         arg0->m_statusFlags &= ~0x10;
-        if (func_001875C0(arg0->m_msgWin, arg0->m_winId0) != 0) {
+        if (msgWinGetState(arg0->m_msgWin, arg0->m_winId0) != 0) {
             func_00187464(arg0->m_msgWin);
         }
         func_0018741C(arg0->m_msgWin);
@@ -2635,7 +2635,7 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
 
     if (arg0->m_statusFlags & 0x20) {
         arg0->m_statusFlags &= ~0x20;
-        if (func_001875C0(arg0->m_msgWin, arg0->m_winId1) != 0) {
+        if (msgWinGetState(arg0->m_msgWin, arg0->m_winId1) != 0) {
             func_00187464(arg0->m_msgWin);
         }
         func_0018741C(arg0->m_msgWin);
@@ -2691,8 +2691,8 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
         arg0->m_unk64 = 0;
     }
 
-    if (func_001875C0(arg0->m_msgWin, arg0->m_winId0) != 0 ||
-        func_001875C0(arg0->m_msgWin, arg0->m_winId1) != 0) {
+    if (msgWinGetState(arg0->m_msgWin, arg0->m_winId0) != 0 ||
+        msgWinGetState(arg0->m_msgWin, arg0->m_winId1) != 0) {
         func_001874AC(arg0->m_msgWin);
     }
 }
