@@ -39,129 +39,129 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskAttack", s_attackThrowFunc);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskAttack", s_attackWeaponAltFunc);
 
-extern "C" void attackInit(TskAttack *arg0, int arg1, int arg2)
+extern "C" void attackInit(TskAttack *attack, int unusedArg, int paramPtr)
 {
-    TskAttackParam *param = (TskAttackParam *)arg2;
+    TskAttackParam *param = (TskAttackParam *)paramPtr;
     float rot[4];
 
-    arg0->m_frame = 0;
-    arg0->m_step = 0;
-    ACHRstat *obj = g_gamMan.getACHRstat(arg0->m_oid);
-    arg0->m_obj = obj;
-    arg0->m_chrID = obj->m_chrID;
-    arg0->m_atkKind = param->m_kind;
-    arg0->m_targetOid = param->m_targetOid;
-    gamGetRot(&g_gamMan, arg0->m_oid, rot);
+    attack->m_frame = 0;
+    attack->m_step = 0;
+    ACHRstat *obj = g_gamMan.getACHRstat(attack->m_oid);
+    attack->m_obj = obj;
+    attack->m_chrID = obj->m_chrID;
+    attack->m_atkKind = param->m_kind;
+    attack->m_targetOid = param->m_targetOid;
+    gamGetRot(&g_gamMan, attack->m_oid, rot);
 
-    switch (arg0->m_atkKind) {
+    switch (attack->m_atkKind) {
     case 46:
-        arg0->m_hitRange = param->m_hitRange;
-        arg0->m_mtnNo = param->m_mtnNo;
-        arg0->m_hitStart = 0x18;
-        arg0->m_hitEnd = 0x2B;
-        arg0->m_func = s_attackClawFunc;
+        attack->m_hitRange = param->m_hitRange;
+        attack->m_mtnNo = param->m_mtnNo;
+        attack->m_hitStart = 0x18;
+        attack->m_hitEnd = 0x2B;
+        attack->m_func = s_attackClawFunc;
         break;
     case 47:
-        arg0->m_hitRange = param->m_hitRange;
-        arg0->m_mtnNo = param->m_mtnNo;
-        arg0->m_hitStart = 0x23;
-        arg0->m_hitEnd = 0x37;
-        arg0->m_func = s_attackVomitFunc;
+        attack->m_hitRange = param->m_hitRange;
+        attack->m_mtnNo = param->m_mtnNo;
+        attack->m_hitStart = 0x23;
+        attack->m_hitEnd = 0x37;
+        attack->m_func = s_attackVomitFunc;
         break;
     case 48:
-        arg0->m_hitRange = param->m_hitRange;
-        arg0->m_mtnNo = param->m_mtnNo;
-        arg0->m_hitStart = 0x23;
-        arg0->m_hitEnd = 0x86;
-        arg0->m_func = s_attackVomitAltFunc;
+        attack->m_hitRange = param->m_hitRange;
+        attack->m_mtnNo = param->m_mtnNo;
+        attack->m_hitStart = 0x23;
+        attack->m_hitEnd = 0x86;
+        attack->m_func = s_attackVomitAltFunc;
         break;
     case 18: {
         unsigned short attr;
         unsigned short uid;
-        gamGetValue(&g_gamMan, arg0->m_oid, 0x66, &uid);
+        gamGetValue(&g_gamMan, attack->m_oid, 0x66, &uid);
         unqGetValue(g_gamMan.getUnqMan(), uid, 0x28, &attr);
         if (attr == 4) {
             if (utlRandRange(0, 100) < 50) {
-                arg0->m_mtnNo = 0x42;
-                arg0->m_hitStart = 0x10;
-                arg0->m_hitEnd = 0x14;
+                attack->m_mtnNo = 0x42;
+                attack->m_hitStart = 0x10;
+                attack->m_hitEnd = 0x14;
             } else {
-                arg0->m_mtnNo = 0x43;
-                arg0->m_hitStart = 0x1E;
-                arg0->m_hitEnd = 0x2B;
+                attack->m_mtnNo = 0x43;
+                attack->m_hitStart = 0x1E;
+                attack->m_hitEnd = 0x2B;
             }
         } else {
-            arg0->m_mtnNo = 0x44;
-            arg0->m_hitStart = 0x14;
-            arg0->m_hitEnd = 0x17;
+            attack->m_mtnNo = 0x44;
+            attack->m_hitStart = 0x14;
+            attack->m_hitEnd = 0x17;
         }
-        arg0->m_func = s_attackWeaponFunc;
+        attack->m_func = s_attackWeaponFunc;
         break;
     }
     case 19: {
-        arg0->m_mtnNo = 0x51;
-        arg0->m_hitStart = 0x1C;
-        arg0->m_hitEnd = 0x21;
-        arg0->m_weaponOid = param->m_weaponOid;
-        int chrId = gamGetChrID(&g_gamMan, arg0->m_weaponOid);
+        attack->m_mtnNo = 0x51;
+        attack->m_hitStart = 0x1C;
+        attack->m_hitEnd = 0x21;
+        attack->m_weaponOid = param->m_weaponOid;
+        int chrId = gamGetChrID(&g_gamMan, attack->m_weaponOid);
         char *sys = (char *)&g_magSystem;
-        scenePlayMotion((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 9, 0, 0, arg0->m_weaponOid, 0.016666694f);
-        arg0->m_func = s_attackWeaponFunc;
+        scenePlayMotion((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 9, 0, 0, attack->m_weaponOid, 0.016666694f);
+        attack->m_func = s_attackWeaponFunc;
         break;
     }
     case 20: {
-        arg0->m_mtnNo = 0x52;
-        arg0->m_hitStart = 0x20;
-        arg0->m_hitEnd = 0x26;
-        arg0->m_weaponOid = param->m_weaponOid;
-        int chrId = gamGetChrID(&g_gamMan, arg0->m_weaponOid);
+        attack->m_mtnNo = 0x52;
+        attack->m_hitStart = 0x20;
+        attack->m_hitEnd = 0x26;
+        attack->m_weaponOid = param->m_weaponOid;
+        int chrId = gamGetChrID(&g_gamMan, attack->m_weaponOid);
         char *sys = (char *)&g_magSystem;
-        scenePlayMotion((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 10, 0, 0, arg0->m_weaponOid, 0.016666694f);
-        arg0->m_func = s_attackWeaponFunc;
+        scenePlayMotion((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 10, 0, 0, attack->m_weaponOid, 0.016666694f);
+        attack->m_func = s_attackWeaponFunc;
         break;
     }
     case 21: {
         unsigned short attr;
         unsigned short uid;
         int kind;
-        gamGetValue(&g_gamMan, arg0->m_oid, 0x66, &uid);
-        gamGetValue(&g_gamMan, arg0->m_oid, 0x67, &arg0->m_itemOid);
+        gamGetValue(&g_gamMan, attack->m_oid, 0x66, &uid);
+        gamGetValue(&g_gamMan, attack->m_oid, 0x67, &attack->m_itemOid);
         unqGetValue(g_gamMan.getUnqMan(), uid, 0x28, &attr);
-        arg0->m_mtnNo = 0x45;
-        arg0->m_hitStart = 0x2E;
+        attack->m_mtnNo = 0x45;
+        attack->m_hitStart = 0x2E;
         unqGetValue(g_gamMan.getUnqMan(), uid, 0x1B, &kind);
         if (kind == 3) {
-            arg0->m_hitRange = 70.0f;
+            attack->m_hitRange = 70.0f;
         } else if (kind == 2) {
-            arg0->m_hitRange = 50.0f;
+            attack->m_hitRange = 50.0f;
         } else {
-            arg0->m_hitRange = 20.0f;
+            attack->m_hitRange = 20.0f;
         }
-        arg0->m_throwAngle = param->m_throwAngle;
-        arg0->m_throwSpeed = param->m_throwSpeed;
-        arg0->m_func = s_attackThrowFunc;
+        attack->m_throwAngle = param->m_throwAngle;
+        attack->m_throwSpeed = param->m_throwSpeed;
+        attack->m_func = s_attackThrowFunc;
         break;
     }
     case 38:
-        arg0->m_mtnNo = 0x14;
-        arg0->m_hitRange = 110.0f;
-        arg0->m_hitStart = 0xE;
-        arg0->m_hitEnd = 0x11;
-        arg0->m_func = s_attackWeaponAltFunc;
+        attack->m_mtnNo = 0x14;
+        attack->m_hitRange = 110.0f;
+        attack->m_hitStart = 0xE;
+        attack->m_hitEnd = 0x11;
+        attack->m_func = s_attackWeaponAltFunc;
         break;
     case 39:
-        arg0->m_mtnNo = 0x15;
-        arg0->m_hitRange = 110.0f;
-        arg0->m_hitStart = 0x8;
-        arg0->m_hitEnd = 0xB;
-        arg0->m_func = s_attackWeaponAltFunc;
+        attack->m_mtnNo = 0x15;
+        attack->m_hitRange = 110.0f;
+        attack->m_hitStart = 0x8;
+        attack->m_hitEnd = 0xB;
+        attack->m_func = s_attackWeaponAltFunc;
         break;
     case 40:
-        arg0->m_mtnNo = 0x16;
-        arg0->m_hitRange = 120.0f;
-        arg0->m_hitStart = 0x4B;
-        arg0->m_hitEnd = 0x4E;
-        arg0->m_func = s_attackWeaponAltFunc;
+        attack->m_mtnNo = 0x16;
+        attack->m_hitRange = 120.0f;
+        attack->m_hitStart = 0x4B;
+        attack->m_hitEnd = 0x4E;
+        attack->m_func = s_attackWeaponAltFunc;
         break;
     }
 }
