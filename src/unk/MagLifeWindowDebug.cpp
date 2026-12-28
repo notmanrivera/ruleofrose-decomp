@@ -22,66 +22,66 @@ extern int D_00727AE4;
 extern int D_00727B0C;
 extern int D_00727B1C;
 
-extern "C" void sceneFadeFogDist(int arg0, const MagFogParam *arg1, int arg2, float f0, float f1, float f2, float f3)
+extern "C" void sceneFadeFogDist(int scenePtr, const MagFogParam *baseParam, int frames, float nearDist, float minDist, float farDist, float maxDist)
 {
     MagFogParam local;
 
-    local.m_w[0] = arg1->m_w[0];
-    local.m_w[1] = arg1->m_w[1];
-    local.m_near = f0;
-    local.m_min = f1;
-    local.m_far = f2;
-    local.m_max = f3;
-    sceneFadeFog((MagScene *)arg0, &local, arg2);
+    local.m_w[0] = baseParam->m_w[0];
+    local.m_w[1] = baseParam->m_w[1];
+    local.m_near = nearDist;
+    local.m_min = minDist;
+    local.m_far = farDist;
+    local.m_max = maxDist;
+    sceneFadeFog((MagScene *)scenePtr, &local, frames);
 }
 
-extern "C" void sceneFadeFog(MagScene *arg0, MagFogParam *arg1, int arg2)
+extern "C" void sceneFadeFog(MagScene *scene, MagFogParam *fogParam, int frames)
 {
-    MagFogParam *p = &arg0->m_fogBlock.m_to;
+    MagFogParam *toFog = &scene->m_fogBlock.m_to;
 
-    if (arg2 > 0) {
-        arg0->m_fogBlock.m_from = arg0->m_fogBlock.m_cur;
-        arg0->m_fogBlock.m_to = *arg1;
-        arg0->m_fogBlock.m_frames = arg2;
-        arg0->m_fogBlock.m_frame = 0;
+    if (frames > 0) {
+        scene->m_fogBlock.m_from = scene->m_fogBlock.m_cur;
+        scene->m_fogBlock.m_to = *fogParam;
+        scene->m_fogBlock.m_frames = frames;
+        scene->m_fogBlock.m_frame = 0;
         return;
     }
-    arg0->m_fogBlock.m_to = *arg1;
-    arg0->m_fogBlock.m_cur = *p;
-    arg0->m_fogBlock.m_frames = 0;
-    arg0->m_fogBlock.m_frame = 0;
+    scene->m_fogBlock.m_to = *fogParam;
+    scene->m_fogBlock.m_cur = *toFog;
+    scene->m_fogBlock.m_frames = 0;
+    scene->m_fogBlock.m_frame = 0;
 }
 
-extern "C" void sceneAddFog(MagScene *arg0, float *arg1, int arg2)
+extern "C" void sceneAddFog(MagScene *scene, float *deltas, int frames)
 {
-    MagFogParam local = arg0->m_fogBlock.m_to;
-    local.m_color[0] += arg1[0];
-    local.m_color[1] += arg1[1];
-    local.m_color[2] += arg1[2];
-    local.m_color[3] += arg1[3];
-    local.m_near += arg1[4];
-    local.m_min += arg1[5];
-    local.m_far += arg1[6];
-    local.m_max += arg1[7];
-    sceneFadeFog(arg0, &local, arg2);
+    MagFogParam local = scene->m_fogBlock.m_to;
+    local.m_color[0] += deltas[0];
+    local.m_color[1] += deltas[1];
+    local.m_color[2] += deltas[2];
+    local.m_color[3] += deltas[3];
+    local.m_near += deltas[4];
+    local.m_min += deltas[5];
+    local.m_far += deltas[6];
+    local.m_max += deltas[7];
+    sceneFadeFog(scene, &local, frames);
 }
 
-extern "C" void sceneStepFog(MagScene *arg0)
+extern "C" void sceneStepFog(MagScene *scene)
 {
-    if (arg0->m_fogBlock.m_frame < arg0->m_fogBlock.m_frames) {
-        arg0->m_fogBlock.m_frame++;
-        if (arg0->m_fogBlock.m_frame < arg0->m_fogBlock.m_frames) {
-            float t = (float)arg0->m_fogBlock.m_frame / (float)arg0->m_fogBlock.m_frames;
-            arg0->m_fogBlock.m_cur.m_color[0] = arg0->m_fogBlock.m_from.m_color[0] + (arg0->m_fogBlock.m_to.m_color[0] - arg0->m_fogBlock.m_from.m_color[0]) * t;
-            arg0->m_fogBlock.m_cur.m_color[1] = arg0->m_fogBlock.m_from.m_color[1] + (arg0->m_fogBlock.m_to.m_color[1] - arg0->m_fogBlock.m_from.m_color[1]) * t;
-            arg0->m_fogBlock.m_cur.m_color[2] = arg0->m_fogBlock.m_from.m_color[2] + (arg0->m_fogBlock.m_to.m_color[2] - arg0->m_fogBlock.m_from.m_color[2]) * t;
-            arg0->m_fogBlock.m_cur.m_color[3] = arg0->m_fogBlock.m_from.m_color[3] + (arg0->m_fogBlock.m_to.m_color[3] - arg0->m_fogBlock.m_from.m_color[3]) * t;
-            arg0->m_fogBlock.m_cur.m_min = arg0->m_fogBlock.m_from.m_min + (arg0->m_fogBlock.m_to.m_min - arg0->m_fogBlock.m_from.m_min) * t;
-            arg0->m_fogBlock.m_cur.m_near = arg0->m_fogBlock.m_from.m_near + (arg0->m_fogBlock.m_to.m_near - arg0->m_fogBlock.m_from.m_near) * t;
-            arg0->m_fogBlock.m_cur.m_max = arg0->m_fogBlock.m_from.m_max + (arg0->m_fogBlock.m_to.m_max - arg0->m_fogBlock.m_from.m_max) * t;
-            arg0->m_fogBlock.m_cur.m_far = arg0->m_fogBlock.m_from.m_far + (arg0->m_fogBlock.m_to.m_far - arg0->m_fogBlock.m_from.m_far) * t;
+    if (scene->m_fogBlock.m_frame < scene->m_fogBlock.m_frames) {
+        scene->m_fogBlock.m_frame++;
+        if (scene->m_fogBlock.m_frame < scene->m_fogBlock.m_frames) {
+            float lerpRatio = (float)scene->m_fogBlock.m_frame / (float)scene->m_fogBlock.m_frames;
+            scene->m_fogBlock.m_cur.m_color[0] = scene->m_fogBlock.m_from.m_color[0] + (scene->m_fogBlock.m_to.m_color[0] - scene->m_fogBlock.m_from.m_color[0]) * lerpRatio;
+            scene->m_fogBlock.m_cur.m_color[1] = scene->m_fogBlock.m_from.m_color[1] + (scene->m_fogBlock.m_to.m_color[1] - scene->m_fogBlock.m_from.m_color[1]) * lerpRatio;
+            scene->m_fogBlock.m_cur.m_color[2] = scene->m_fogBlock.m_from.m_color[2] + (scene->m_fogBlock.m_to.m_color[2] - scene->m_fogBlock.m_from.m_color[2]) * lerpRatio;
+            scene->m_fogBlock.m_cur.m_color[3] = scene->m_fogBlock.m_from.m_color[3] + (scene->m_fogBlock.m_to.m_color[3] - scene->m_fogBlock.m_from.m_color[3]) * lerpRatio;
+            scene->m_fogBlock.m_cur.m_min = scene->m_fogBlock.m_from.m_min + (scene->m_fogBlock.m_to.m_min - scene->m_fogBlock.m_from.m_min) * lerpRatio;
+            scene->m_fogBlock.m_cur.m_near = scene->m_fogBlock.m_from.m_near + (scene->m_fogBlock.m_to.m_near - scene->m_fogBlock.m_from.m_near) * lerpRatio;
+            scene->m_fogBlock.m_cur.m_max = scene->m_fogBlock.m_from.m_max + (scene->m_fogBlock.m_to.m_max - scene->m_fogBlock.m_from.m_max) * lerpRatio;
+            scene->m_fogBlock.m_cur.m_far = scene->m_fogBlock.m_from.m_far + (scene->m_fogBlock.m_to.m_far - scene->m_fogBlock.m_from.m_far) * lerpRatio;
         } else {
-            arg0->m_fogBlock.m_cur = arg0->m_fogBlock.m_to;
+            scene->m_fogBlock.m_cur = scene->m_fogBlock.m_to;
         }
     }
 }
@@ -89,10 +89,10 @@ extern "C" void sceneStepFog(MagScene *arg0)
 // MagLifeWindowDebug's constructor (declared in mag/maglifewindow.h). Kept as
 // an extern "C" function under the mangled name because it stores the vtable
 // pointer by hand after calling the MagLifeWindow constructor.
-extern "C" void __18MagLifeWindowDebug(int arg0)
+extern "C" void __18MagLifeWindowDebug(int window)
 {
-    __13MagLifeWindow(arg0);
-    SET_VTABLE(arg0, 0x14, &_vt$18MagLifeWindowDebug);
+    __13MagLifeWindow(window);
+    SET_VTABLE(window, 0x14, &_vt$18MagLifeWindowDebug);
 }
 
 extern "C" int bwnIsBarking()
@@ -103,9 +103,9 @@ extern "C" int bwnIsBarking()
 // bwnCtrlDamage takes two arguments, but this hook passes its own second one
 // on as a third ($a2), which the game's code does; hence the alias.
 extern "C" void bwnCtrlDamage_3(MagLifeBwnCtrl *, int, int) asm("bwnCtrlDamage");
-extern "C" void bwnDamage(int arg0, int arg1)
+extern "C" void bwnDamage(int dmgKind, int dmgAmount)
 {
-    bwnCtrlDamage_3(getBwnCtrl(), arg0, arg1);
+    bwnCtrlDamage_3(getBwnCtrl(), dmgKind, dmgAmount);
 }
 
 extern "C" int bwnIsInDamage()
@@ -122,19 +122,19 @@ extern "C" int func_001442D4()
 }
 
 
-extern "C" int bwnIsBiting(int arg0)
+extern "C" int bwnIsBiting(int biteType)
 {
-    return bwnCtrlIsBiting(getBwnCtrl(), arg0);
+    return bwnCtrlIsBiting(getBwnCtrl(), biteType);
 }
 
-extern "C" void bwnUnbite(int arg0)
+extern "C" void bwnUnbite(int unbiteMode)
 {
-    return bwnCtrlUnbite(getBwnCtrl(), arg0);
+    return bwnCtrlUnbite(getBwnCtrl(), unbiteMode);
 }
 
-extern "C" void bwnSetAuto(int arg0)
+extern "C" void bwnSetAuto(int enableAuto)
 {
-    if (arg0 != 0) {
+    if (enableAuto != 0) {
         return bwnCtrlSetLevel(getBwnCtrl(), 0);
     }
     bwnCtrlSetLevel(getBwnCtrl(), 2);
@@ -146,65 +146,65 @@ extern "C" int func_00144388()
 }
 
 
-extern "C" void bwnSetPos(float *arg0)
+extern "C" void bwnSetPos(float *posVec)
 {
-    mimuPrintVec(arg0);
-    bwnCtrlSetPos(getBwnCtrl(), (MagBwnVec4 *)arg0);
+    mimuPrintVec(posVec);
+    bwnCtrlSetPos(getBwnCtrl(), (MagBwnVec4 *)posVec);
 }
 
-extern "C" void bwnSetRot(float *arg0)
+extern "C" void bwnSetRot(float *rotVec)
 {
-    mimuPrintVec(arg0);
-    bwnCtrlSetRot(getBwnCtrl(), (MagBwnVec4 *)arg0);
+    mimuPrintVec(rotVec);
+    bwnCtrlSetRot(getBwnCtrl(), (MagBwnVec4 *)rotVec);
 }
 
-extern "C" void bwnGetPos(float *arg0)
+extern "C" void bwnGetPos(float *outPos)
 {
     MagBwnVec4 stack;
     float zero;
-    float a;
-    float b;
-    float c;
+    float posX;
+    float posY;
+    float posZ;
 
-    if (arg0 != 0) {
+    if (outPos != 0) {
         zero = 0.0f;
         stack.x = stack.y = stack.z = zero;
         stack.w = 1.0f;
         bwnCtrlGetPos(getBwnCtrl(), &stack);
-        a = stack.x;
-        b = stack.y;
-        c = stack.z;
-        arg0[2] = c;
-        arg0[1] = b;
-        arg0[0] = a;
+        posX = stack.x;
+        posY = stack.y;
+        posZ = stack.z;
+        outPos[2] = posZ;
+        outPos[1] = posY;
+        outPos[0] = posX;
     }
 }
 
-extern "C" void bwnGetRot(float *arg0)
+extern "C" void bwnGetRot(float *outRot)
 {
     MagBwnVec4 stack;
     float zero;
-    float a;
-    float b;
-    float c;
+    float rotX;
+    float rotY;
+    float rotZ;
 
-    if (arg0 != 0) {
+    if (outRot != 0) {
         zero = 0.0f;
         stack.x = stack.y = stack.z = zero;
         stack.w = 1.0f;
         bwnCtrlGetRot(getBwnCtrl(), &stack);
-        a = stack.x;
-        b = stack.y;
-        c = stack.z;
-        arg0[2] = c;
-        arg0[1] = b;
-        arg0[0] = a;
+        rotX = stack.x;
+        rotY = stack.y;
+        rotZ = stack.z;
+        outRot[2] = rotZ;
+        outRot[1] = rotY;
+        outRot[0] = rotX;
     }
 }
 
-extern "C" void bwnSetFind(int arg0)
+extern "C" void bwnSetFind(int findTarget)
 {
-    bwnCtrlSetFind(getBwnCtrl(), arg0, 0, 0);
+    bwnCtrlSetFind(getBwnCtrl(), findTarget, 0, 0);
 }
 
 extern "C" void func_00144538()
@@ -220,11 +220,11 @@ extern "C" float func_0014456C()
     return 10.0f;
 }
 
-extern "C" void bwnSetScripted(int arg0)
+extern "C" void bwnSetScripted(int isScripted)
 {
     MagLifeBwnCtrl *addr = getBwnCtrl();
 
-    if (arg0 != 0) {
+    if (isScripted != 0) {
         return bwnCtrlSetLevel(addr, 1);
     }
     bwnCtrlSetLevel(addr, 0);
