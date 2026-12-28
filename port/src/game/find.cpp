@@ -103,7 +103,25 @@ static DogVector beside(MagScene *scene, const DogVector &her, float yaw)
     return her;
 }
 
-static void search(MagLifeBwnCtrl *brown, const DogVector &pos)
+// Caught at the corner of a table, he takes a step to one side, then to the other
+// and further: from the same place he would only walk into it again.
+static void sidestep(MagScene *scene, MagLifeBwnCtrl *brown, const DogVector &pos, int tries)
+{
+    static const float kTurn[] = {1.2f, -1.2f, 2.0f, -2.0f};
+    const float yaw = brown->m_bwn->getActor()->m_rot.m_y;
+    for (int i = 0; i < 4; i++) {
+        const float way = yaw + kTurn[(tries + i) % 4], far = tries < 4 ? 60.0f : 110.0f;
+        DogVector to = pos;
+        to.m_x += sinf(way) * far;
+        to.m_z += cosf(way) * far;
+        if (func_0017E0A8(&scene->getSctMap()->m_layers[0], &pos.m_x, &to.m_x, 20.0f) != 0) {
+            put(brown->m_bwn, to);
+            return;
+        }
+    }
+}
+
+static void search(MagScene *scene, MagLifeBwnCtrl *brown, const DogVector &pos)
 {
     const bool finding = brown->m_no == BROWN_FIND && utlFindIsSet(&brown->m_find);
     if (!finding) {
@@ -127,12 +145,15 @@ static void search(MagLifeBwnCtrl *brown, const DogVector &pos)
     }
     const int why = brown->m_unk0C;
     if (why >= WHY_NO_PATH && s_tries < TRIES) {
-        if (++s_wait < 15)
+        // far from her the game calls him back the next frame
+        if (++s_wait < 15 && flat(pos, scene->m_pc.m_actor->m_pos) < 280.0f)
             return;
         s_wait = 0;
         s_tries++;
         // out of the corner he is in: to where she stepped nearest to him
-        if (s_steps > 0 && (why == WHY_OFF_FLOOR || s_tries >= 3)) {
+        if (why == WHY_STUCK && s_tries >= 2) {
+            sidestep(scene, brown, pos, s_tries - 2);
+        } else if (s_steps > 0 && (why == WHY_OFF_FLOOR || s_tries >= 3)) {
             const Place *near = &s_step[0];
             for (int i = 1; i < STEPS && i < s_steps; i++)
                 if (flat(s_step[i].pos, pos) < flat(near->pos, pos))
@@ -220,6 +241,10 @@ void ror_enhance_find(MagScene *scene)
         ror_feat(ROR_FEAT_TRAIL, 0);
     if (g_enhance.dev != 0.0f && brown->m_no != was && was == BROWN_FIND)
         scePrintf("find: room %d, %s", D_007812C0.m_mapNo, brown->m_no == BROWN_FIND_END ? "Brown has it" : "no more");
+    static int why;
+    if (g_enhance.dev != 0.0f && brown->m_no == BROWN_FIND && (brown->m_data & ~1) == FIND_GIVES_UP && why != brown->m_unk0C + 1)
+        scePrintf("find: stopped at %d, %d (%d)", (int)brown->m_bwn->getActor()->m_pos.m_x, (int)brown->m_bwn->getActor()->m_pos.m_z, brown->m_unk0C);
+    why = (brown->m_data & ~1) == FIND_GIVES_UP ? brown->m_unk0C + 1 : 0;
     was = brown->m_no;
     if (g_enhance.find == 0.0f || brown->m_bwn == 0 || brown->m_bwn->getActor() == 0 || scene->m_pc.m_actor == 0) {
         s_finding = false;
@@ -235,7 +260,7 @@ void ror_enhance_find(MagScene *scene)
     }
     keep(s_step, STEPS, s_steps, her, 0.0f, 40.0f);
     const DogVector pos = dog->m_pos;
-    search(brown, pos);
+    search(scene, brown, pos);
     come(scene, brown, pos, her);
     if (s_finding)
         keep(s_print, PRINTS, s_prints, pos, dog->m_rot.m_y, 34.0f);
