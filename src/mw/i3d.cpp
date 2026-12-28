@@ -16398,8 +16398,6 @@ int func_00236348(const I3dVector theCapsule, const I3dVector theAxis,
                          length + 2.0f * radius, theCapsule[3] + radius) != 0;
 }
 
-// NON_MATCHING: 3/59 differ, 3 edits
-#ifdef NON_MATCHING
 int func_00236400(const I3dVector theCapsule, const I3dVector theAxis,
                   const I3dVector theSphere, const I3dVector theRay)
 {
@@ -16409,31 +16407,20 @@ int func_00236400(const I3dVector theCapsule, const I3dVector theAxis,
     float length;
     float radius;
     int hit;
-    register int result PS2_REG("$15");
-    int overlap = func_002354B8(theCapsule, theAxis, theSphere);
-    register float half PS2_REG("$f12") = 0.5f;
-
-    result = 1;
-    if (overlap != 0) {
-        goto done;
+    if (func_002354B8(theCapsule, theAxis, theSphere) != 0) {
+        return 1;
     }
-    func_002369D8(center, theAxis, half);
+    func_002369D8(center, theAxis, 0.5f);
     func_00236A38(center, center, theCapsule);
     length = __builtin_sqrtf(func_00236B10(theAxis, theAxis));
     radius = theSphere[3];
     hit = func_00235768(theSphere, theRay, center, theAxis, &near, &far,
                         length + 2.0f * radius, theCapsule[3] + radius);
-    result = 1;
     if (hit == 0 || far < 0.0f) {
-        result = 0;
+        return 0;
     }
-
-done:
-    return result;
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236400);
-#endif
 
 // NON_MATCHING: 14/65 differ, 1 reloc differs, 8 edits
 #ifdef NON_MATCHING
@@ -16590,41 +16577,27 @@ int func_00236870(const I3dVector theLinePoint, const I3dVector theLineDir,
     return hit;
 }
 
-// NON_MATCHING: 3/3 differ, 3 edits
-#ifdef NON_MATCHING
 void func_00236960(I3dVector theVector)
 {
-#ifdef TARGET_PS2
-    const u_long128 zero = 0;
-#else
-    const u_long128 zero = {{0, 0, 0, 0}};
+#ifndef TARGET_PS2
+    const u_long128 i3dZeroQuadword = {{0, 0, 0, 0}};
 #endif
 
-    *(u_long128 *)theVector = zero;
+    *(u_long128 *)theVector = i3dZeroQuadword;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236960);
-#endif
 
-// NON_MATCHING: 6/6 differ, 6 edits
-#ifdef NON_MATCHING
 void func_00236968(I3dMatrix theMatrix)
 {
     u_long128 *rows = (u_long128 *)theMatrix;
-#ifdef TARGET_PS2
-    const u_long128 zero = 0;
-#else
-    const u_long128 zero = {{0, 0, 0, 0}};
+#ifndef TARGET_PS2
+    const u_long128 i3dZeroQuadword = {{0, 0, 0, 0}};
 #endif
 
-    rows[1] = zero;
-    rows[2] = zero;
-    rows[3] = zero;
-    rows[0] = zero;
+    rows[1] = i3dZeroQuadword;
+    rows[2] = i3dZeroQuadword;
+    rows[3] = i3dZeroQuadword;
+    rows[0] = i3dZeroQuadword;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236968);
-#endif
 
 void func_00236980(I3dVector theOut, const I3dVector theIn)
 {
