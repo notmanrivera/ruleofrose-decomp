@@ -760,6 +760,16 @@ was last updated, per compiler (old code has some, mostly integers assigned to
 `u_long128`); a merge that makes a file worse is refused, and `--update
 <file>` records a file that got better.
 
+- **Changing a parameter's type changes the callers' header too.** On the PS2
+  an `int` and an `unsigned long long` argument are one register each, so a
+  definition and a header that disagree still match; on a 32-bit PC every
+  argument after it moves. `func_0021C940` did that and half the picture went
+  dark. `port/tools/call_check.py` lists the disagreements.
+- **A pointer in a data table may name a function hidden in the asm of the one
+  before it** (`.word 0x002242E0` without a symbol). Until the caller is C++ the
+  port's bridge runs it from the ELF; after that the port crashes. Give it a
+  symbol and a size in `config/symbol_addrs_manual.txt` and write it.
+
 ## 4. Name it
 
 Functions in the binary are referenced by other (asm) files, so the C++ name
