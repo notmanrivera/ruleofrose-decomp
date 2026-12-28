@@ -61,7 +61,9 @@ const uint32_t MORE_PACKETS = 0x1000000;
 
 int ror_memory_more(void)
 {
-    return g_enhance.models != 0.0f ? 0x4000000 - MORE_PACKETS : 0;
+    // heapInit takes the end of the PS2's memory, a number, less the place of
+    // _end, which is ours: the distance between the two memories makes it right.
+    return (g_enhance.models != 0.0f ? 0x4000000 - MORE_PACKETS : 0) + guest_distance();
 }
 
 // The buffer for the drawing packets, in two halves, one a frame. The library

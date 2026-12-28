@@ -207,7 +207,7 @@ int sceMpegGetPicture(SceMpeg *mp, void *theOut, int theMaxBlocks)
             !g_callback[CALLBACK_NO_DATA].fn(mp, nullptr, g_callback[CALLBACK_NO_DATA].arg) || !ipu_dma(0x20))
             return -1;
         const uint32_t size = ipu_dma(0x20) * 16;
-        g_decoder.feed(reinterpret_cast<const uint8_t *>(ipu_dma(0x10)), size);
+        g_decoder.feed(reinterpret_cast<const uint8_t *>(guest_whole(ipu_dma(0x10))), size);
         ipu_dma(0x00) = 0;
         ipu_dma(0x20) = 0;
         if (size == 16) {       // the end codes: the last picture comes out, or nothing

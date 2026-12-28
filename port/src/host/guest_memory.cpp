@@ -80,20 +80,28 @@ static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
     return true;
 }
 
-// The views of the RAM that are not cached on the PS2. Our code and ee.cpp use
-// only the first one; nothing may be placed at these, so that a use shows.
+// Nothing may be placed here, so that a use shows.
+static void close_range(uint8_t *at)
+{
+#ifdef _WIN32
+    VirtualAlloc(at, PS2_RAM_SIZE, MEM_RESERVE, PAGE_NOACCESS);
+#else
+    void *p = mmap(at, PS2_RAM_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    if (p != at && p != MAP_FAILED)
+        munmap(p, PS2_RAM_SIZE);
+#endif
+}
+
+// The views of the RAM that are not cached on the PS2: our code and ee.cpp use
+// only the first one. If the RAM was moved, also where the PS2 has it.
 static void close_views()
 {
-    for (uint32_t v : {0x20000000u, 0x30000000u}) {
-        void *at = guest_at(PS2_RAM) + v;
-#ifdef _WIN32
-        VirtualAlloc(at, PS2_RAM_SIZE, MEM_RESERVE, PAGE_NOACCESS);
-#else
-        void *p = mmap(at, PS2_RAM_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
-        if (p != at && p != MAP_FAILED)
-            munmap(p, PS2_RAM_SIZE);
-#endif
+    if (guest_distance()) {
+        close_range((uint8_t *)(uintptr_t)PS2_RAM);
+        return;
     }
+    close_range(guest_at(PS2_RAM) + 0x20000000);
+    close_range(guest_at(PS2_RAM) + 0x30000000);
 }
 
 #ifdef _WIN32
@@ -115,7 +123,55 @@ static bool map_ram(std::string &err)
 }
 #else
 static const uint32_t kHeaders = 0;
+#ifdef ROR_GUEST_IN_PROGRAM
+extern "C" {
+alignas(0x10000) uint8_t ror_guest_ram[PS2_RAM_SIZE];
+}
+#endif
+
+#ifdef ROR_GUEST_MOVED
+extern "C" char __executable_start[], _end[];      // the linker's: the program
+
+// Whether two ranges have an address in common.
+static bool meet(uint32_t a, uint32_t a_end, uint32_t b, uint32_t b_end) { return a < b_end && b < a_end; }
+
+// What guest_whole and the pointers' correction count on.
+static bool place_is_good(std::string &err)
+{
+    const uint32_t first = (uint32_t)(uintptr_t)ror_guest_ram, last = first + PS2_RAM_SIZE - 1;
+    const uint32_t code = (uint32_t)(uintptr_t)__executable_start, code_end = (uint32_t)(uintptr_t)_end;
+    const uint32_t mask = 0x0FFFFFFF;
+    char b[200];
+    const char *why = nullptr;
+    if (first & 0xFFFF)
+        why = "is not a multiple of 0x10000";
+    else if (first >> 28 != last >> 28)
+        why = "crosses a multiple of 0x10000000";
+    else if (first != PS2_RAM && meet(first, last + 1, PS2_RAM, PS2_RAM_END))
+        why = "covers a part of where the PS2 has it";
+    else if (first >> 28 != code >> 28 && meet(first & mask, (last & mask) + 1, code & mask, ((code_end - 1) & mask) + 1))
+        why = "has the low 28 bits of the program's own addresses";
+    if (!why)
+        return true;
+    snprintf(b, sizeof b, "0x%08X-0x%08X %s (the program is at 0x%08X-0x%08X; see ROR_GUEST_AT)", first, last, why,
+             code, code_end);
+    err = b;
+    return false;
+}
+
+static bool map_ram(std::string &err)
+{
+    if (!place_is_good(err))
+        return false;
+#ifdef ROR_GUEST_IN_PROGRAM
+    return true;
+#else
+    return map_fixed((uint32_t)(uintptr_t)ror_guest_ram, PS2_RAM_SIZE, err);
+#endif
+}
+#else
 static bool map_ram(std::string &err) { return map_fixed((uint32_t)(uintptr_t)guest_at(PS2_RAM), PS2_RAM_SIZE, err); }
+#endif
 #endif
 
 bool guest_reserve(std::string &err)
@@ -242,12 +298,30 @@ static bool load_elf(const std::vector<uint8_t> &elf, const std::string &path, s
 // The end of the ELF's MIPS code (.text); VU1 microcode follows.
 static const uint32_t kGuestCodeEnd = 0x00291230;
 
+// Our function for the one of the PS2 that starts at this address, or null
+// (the table is sorted).
+const void *guest_function(uint32_t ps2)
+{
+    const ror_guest_function *begin = ror_guest_functions, *end = begin + ror_guest_function_count;
+    const ror_guest_function *f = std::lower_bound(
+        begin, end, ps2, [](const ror_guest_function &a, uint32_t b) { return a.addr < b; });
+    return f != end && f->addr == ps2 ? (const void *)f->host : nullptr;
+}
+
+// What a pointer to that function has to be. If the RAM was moved and we have
+// no such function it stays as it is: a call ends in crash.cpp, which names it.
+static const void *code_pointer(uint32_t ps2)
+{
+    const void *host = GUEST_MOVED ? guest_function(ps2) : nullptr;
+    return host ? host : (const void *)(uintptr_t)ps2;
+}
+
 static void empty_slot() { ror_missing_virtual("(past the end of a PS2 vtable)", -1); }
 
 // Constructors written as C point the object at the ELF's own vtable, which
 // the PC compiler's virtual calls cannot use. gen_link.py gives those names a
 // table of ours; this fills it. Slots keep the PS2 address of the function,
-// where guest_code_install puts a jump.
+// where guest_code_install puts a jump; if the RAM was moved, they get ours.
 void guest_vtables_install()
 {
     const int max_slots = 64;
@@ -267,21 +341,12 @@ void guest_vtables_install()
                 vt.slots[n++] = d->complete;
                 vt.slots[n++] = d->deleting;
             } else {
-                vt.slots[n++] = guest_at(fn);
+                vt.slots[n++] = code_pointer(fn);
             }
         }
         while (n < max_slots)
             vt.slots[n++] = (const void *)empty_slot;
     }
-}
-
-// Whether guest_code_install puts a jump at this address (the table is sorted).
-static bool is_function(uint32_t addr)
-{
-    const ror_guest_function *begin = ror_guest_functions, *end = begin + ror_guest_function_count;
-    const ror_guest_function *f = std::lower_bound(
-        begin, end, addr, [](const ror_guest_function &a, uint32_t b) { return a.addr < b; });
-    return f != end && f->addr == addr;
 }
 
 // Tables of pointers to member functions in the ELF's data (a character's
@@ -297,8 +362,8 @@ void guest_member_pointers_install()
     int n = 0;
     for (uint32_t at = data; at + 8 <= end; at += 4) {
         uint32_t *p = (uint32_t *)guest_at(at);
-        if (p[0] == 0xFFFF0000 && is_function(p[1])) {
-            p[0] = p[1];
+        if (p[0] == 0xFFFF0000 && guest_function(p[1])) {
+            p[0] = (uint32_t)(uintptr_t)code_pointer(p[1]);
             p[1] = 0;
             n++;
             at += 4;
@@ -306,6 +371,53 @@ void guest_member_pointers_install()
     }
     log("%d member function pointers converted", n);
 }
+
+#ifdef ROR_GUEST_MOVED
+// The ELF's data hold addresses of the PS2: tables of tables, texts, callbacks,
+// vtables. The linker of the matching build knows where (guest_pointers.py);
+// each is made one of ours here, once. A pointer to a function we do not have
+// stays (code_pointer), and so do the tables of the PS2 code's switches, which
+// only that code reads (ee.cpp). Nothing is guessed from a value: it has to be
+// in the list, and it has to be what the list says.
+void guest_pointers_install()
+{
+    int moved = 0, functions = 0, left = 0, empty = 0, odd = 0;
+    auto strange = [&odd](uint32_t at, uint32_t to, const char *kind) {
+        if (odd++ < 8)
+            log("guest_pointers: %08X holds %08X, not a pointer to %s: left as it is", at, to, kind);
+    };
+    for (int i = 0; i < ror_guest_data_pointer_count; i++) {
+        const uint32_t at = ror_guest_data_pointers[i];
+        uint32_t *p = (uint32_t *)guest_at(at);
+        if (!*p) {
+            empty++;
+        } else if (ps2_has(*p)) {
+            *p = (uint32_t)(uintptr_t)guest_at(*p);
+            moved++;
+        } else {
+            strange(at, *p, "data");
+        }
+    }
+    for (int i = 0; i < ror_guest_code_pointer_count; i++) {
+        const uint32_t at = ror_guest_code_pointers[i];
+        uint32_t *p = (uint32_t *)guest_at(at);
+        if (!*p) {
+            empty++;            // guest_member_pointers_install has been there
+        } else if (*p >= PS2_RAM && *p < kGuestCodeEnd) {
+            const void *host = guest_function(*p);
+            if (host)
+                *p = (uint32_t)(uintptr_t)host;
+            (host ? functions : left)++;
+        } else {
+            strange(at, *p, "code");
+        }
+    }
+    log("pointers corrected: %d to data, %d to functions of ours; left: %d to code we do not have, %d null, %d strange",
+        moved, functions, left, empty, odd);
+}
+#else
+void guest_pointers_install() {}
+#endif
 
 // Pointers to code in the ELF's data (callbacks, vtable slots) hold PS2
 // addresses. The MIPS code there is useless here, so it is replaced by

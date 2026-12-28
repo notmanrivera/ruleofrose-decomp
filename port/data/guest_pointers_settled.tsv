@@ -1,0 +1,18 @@
+# By hand: what the code says of the places that guest_pointers.tsv doubts or has
+# wrong. `address kind why`; gen_link.py takes this file's kind over the other's.
+#
+# Not here, and not corrected: the other 575 `maybe` and 53 `data?`. Read one by
+# one (notes in task 36's report): 46 `data?` are the states of D_002961E0, the
+# `maybe` are ends of texts, colours, shorts, floats and tables of numbers, and
+# seven `data?` belong to library code that the port replaces.
+#
+# D_002DB360 and D_002DB4C8 (src/mw/i3d.cpp) are 90 pointers to functions each;
+# the disassembler lost these five, their neighbours are all `code`.
+002DB368 code i3d's table of functions D_002DB360, entry 2
+002DB494 code the same, entry 77
+002DB57C code i3d's table of functions D_002DB4C8, entry 45
+002DB5E0 code the same, entry 70
+002DB610 code the same, entry 82
+# D_003026D0 is `const unsigned short[120]`: indices, two of which read as an address.
+00302748 number
+0030274C number

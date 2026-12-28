@@ -1,0 +1,29 @@
+// What gs.cpp asks of the files that the tests leave out: no graphics card, no
+// pictures of the user's.
+#include "host/gsgl.h"
+#include "host/newtex.h"
+#include "host/runtime.h"
+#include "host/sharptext.h"
+
+extern "C" int ror_wide(void) { return 0; }
+namespace ror {
+bool gl_start() { return false; }
+void gl_lost() {}
+void gl_scale(int) {}
+int gl_target(int, int, bool) { return -1; }
+int gl_texture(int, int, const uint32_t *, bool) { return -1; }
+void gl_free(int) {}
+void gl_load(int, int, int, const void *) {}
+void gl_store(int, int, int, void *) {}
+void gl_draw(const GlState &, const std::vector<GlVertex> &) {}
+void gl_corners(int, int, int, float, float, float, float) {}
+void gl_read(int, int, int, int, int, uint32_t *, bool) {}
+unsigned gl_show(int, int, int, int, int, int, bool) { return 0; }
+bool GlState::reads_picture() const { return false; }
+uint64_t new_name(const std::vector<uint32_t> &, int, int, int &) { return 0; }
+void new_dump(uint64_t, const std::vector<uint32_t> &, int, int) {}
+bool new_wanted() { return false; }
+bool new_exists(uint64_t) { return false; }
+NewState new_take(uint64_t, int, int, int, std::vector<uint32_t> &, int &) { return NEW_NONE; }
+bool sharp_text(const std::vector<uint32_t> &, int, int, int, float, std::vector<uint32_t> &) { return false; }
+}  // namespace ror

@@ -1,10 +1,20 @@
 // The bridge for functions that are not in C++ yet: an interpreter of the
 // EE's instructions that runs them from the user's own ELF. gen_link.py's
-// stubs for mw/i3d call ror_ee_call; pointers are the same on both sides
-// (guest_memory.cpp maps the PS2's addresses), so only the arguments move
-// from the PC's stack to registers. Calls that leave the library go to the
+// stubs for mw/i3d call ror_ee_call; pointers are the same on both sides,
+// so only the arguments move from the PC's stack to registers. Calls that leave the library go to the
 // PC's functions. As functions get their C++, their stubs disappear and this
 // runs less; it also gives the original's answer to compare ours with.
+//
+// If the PS2's RAM was moved (GUEST_MOVED), registers and memory hold our
+// pointers here too: they come from the C++ and go back to it. The MIPS code
+// has addresses of the PS2 in three places, and each is dealt with where it
+// comes up, so that none gets into the game's data:
+// - a whole one, `lui` and `addiu`, becomes ours when the second makes it;
+// - half of one, `lui` with the rest in a load's or a store's offset, perhaps
+//   with an index added, is of the PS2 only until mem() adds the distance;
+// - $ra, `jal` and the tables of switches stay as they are: the program counter
+//   is always the PS2's. A pointer to one of our functions that the library
+//   also has (it starts in [kStart, kEnd)) runs here, as it does unmoved.
 #include "runtime.h"
 #include "stub_runtime.h"
 #include "vu.h"
@@ -13,6 +23,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <algorithm>
+#include <utility>
 #include <vector>
 
 extern "C" {
@@ -28,8 +40,10 @@ namespace ror {
 static const uint32_t kStart = 0x00218D40, kEnd = 0x00237D00;
 // VU0's micro programs, as VIF packets inside .vutext.
 static const uint32_t kVu0Code = 0x002949F0, kVu0CodeEnd = 0x002953B0;
+static const uint32_t kCodeEnd = 0x00291230;    // of all the PS2's functions
 static const uint32_t kReturn = 0xFFFFFFF0;     // $ra of the outermost function
 
+static std::vector<std::pair<uint32_t, uint32_t>> g_ours;   // GUEST_MOVED: our functions for the library's, and theirs
 static std::vector<uint32_t> g_code;            // the MIPS code, before guest_code_install
 static bool g_ready;
 static Vu g_vu0;
@@ -50,6 +64,7 @@ struct Cpu {
     float acc;
     bool cond;
     uint32_t pc;
+    uint32_t high[32];      // GUEST_MOVED: what `lui` last gave each register
 };
 
 static thread_local const Cpu *g_cpu;           // the innermost call's registers
@@ -65,6 +80,13 @@ void ee_init()
         g_ready |= w != 0;
     if (!g_ready)
         return;
+    if (GUEST_MOVED) {
+        g_ours.clear();
+        for (int i = 0; i < ror_guest_function_count; i++)
+            if (ror_guest_functions[i].addr >= kStart && ror_guest_functions[i].addr < kEnd)
+                g_ours.push_back({(uint32_t)(uintptr_t)ror_guest_functions[i].host, ror_guest_functions[i].addr});
+        std::sort(g_ours.begin(), g_ours.end());
+    }
     g_vu0.micro = (uint8_t *)(uintptr_t)0x11000000;
     g_vu0.mem = (uint8_t *)(uintptr_t)0x11004000;
     g_vu0.micro_mask = 511;
@@ -190,9 +212,7 @@ static void call_host(Cpu &c, uint32_t target, uint32_t from)
     if (!ps2_has(target)) {
         fn = (void *)(uintptr_t)target;
     } else {
-        for (int i = 0; i < ror_guest_function_count && !fn; i++)
-            if (ror_guest_functions[i].addr == target)
-                fn = (void *)ror_guest_functions[i].host;
+        fn = (void *)guest_function(target);
     }
     if (!fn) {
         uint32_t off = 0;
@@ -230,7 +250,42 @@ static inline bool uncached(uint32_t a)
     const uint32_t ram = a & 0x0FFFFFFF;
     return (a >> 28 == 2 || a >> 28 == 3) && ps2_has(ram);
 }
-static inline uint8_t *mem(uint32_t a) { return (uint8_t *)(uintptr_t)(uncached(a) ? a & 0x0FFFFFFF : a); }
+static inline uint8_t *mem(uint32_t a)
+{
+    if (GUEST_MOVED) {
+        a = guest_whole(a);
+        return ps2_has(a) ? guest_at(a) : (uint8_t *)(uintptr_t)a;
+    }
+    return (uint8_t *)(uintptr_t)(uncached(a) ? a & 0x0FFFFFFF : a);
+}
+
+// GUEST_MOVED: an address of the PS2 that `lui` and `addiu` just made. (A number
+// is made with `lui` and `ori`.)
+static uint32_t our_pointer(uint32_t a)
+{
+    if (!ps2_has(a))
+        return a;
+    if (const void *fn = guest_function(a))
+        return (uint32_t)(uintptr_t)fn;
+    return a < kCodeEnd ? a : (uint32_t)(uintptr_t)guest_at(a);
+}
+
+// GUEST_MOVED: the pointer that `or` with 0x20000000 or 0x30000000 was to make
+// uncached, perhaps after its top four bits were shifted out: the plain one.
+static bool plain_pointer(const Reg &s, const Reg &t, uint32_t &out)
+{
+    // Not the word of a DMA tag, which has an address in its other half.
+    if ((s.d[0] >> 32 && s.sd[0] != s.sw[0]) || (t.d[0] >> 32 && t.sd[0] != t.sw[0]))
+        return false;
+    uint32_t a = s.w[0], b = t.w[0];
+    if (a == 0x20000000 || a == 0x30000000)
+        std::swap(a, b);
+    if (b != 0x20000000 && b != 0x30000000)
+        return false;
+    a = guest_whole(a);
+    out = ps2_has(a) ? (uint32_t)(uintptr_t)guest_at(a) : a;
+    return ps2_has(guest_ps2((const void *)(uintptr_t)out));
+}
 template <class T> static inline T load(uint32_t a)
 {
     T v;
@@ -469,6 +524,7 @@ static bool step(Cpu &c, uint32_t code)
     Reg &s = c.r[rs], &t = c.r[rt], &d = c.r[rd];
     int64_t m;
     uint64_t um;
+    uint32_t w;
     switch (code >> 26) {
     case 0x00:
         switch (code & 0x3F) {
@@ -514,7 +570,13 @@ static bool step(Cpu &c, uint32_t code)
         case 0x22: case 0x23: d.sd[0] = (int32_t)(s.w[0] - t.w[0]); return true;
         case 0x24: d.d[0] = s.d[0] & t.d[0]; return true;
         case 0x25:
+            if (GUEST_MOVED && plain_pointer(s, t, w)) {
+                d.sd[0] = (int32_t)w;
+                return true;
+            }
             d.d[0] = s.d[0] | t.d[0];
+            if (GUEST_MOVED)
+                return true;
             // How the packet builders make uncached pointers, which our code
             // takes: they become plain ones (a DMA tag has no such address).
             if (uncached(d.w[0]) && d.d[0] >> 32 == 0)
@@ -534,13 +596,22 @@ static bool step(Cpu &c, uint32_t code)
         case 0x3F: d.sd[0] = t.sd[0] >> (sa + 32); return true;
         }
         return false;
-    case 0x08: case 0x09: t.sd[0] = (int32_t)at; return true;
+    case 0x08: case 0x09:
+        if (GUEST_MOVED && rs && s.w[0] && s.w[0] == c.high[rs])
+            t.sd[0] = (int32_t)our_pointer(at);
+        else
+            t.sd[0] = (int32_t)at;
+        return true;
     case 0x0A: t.d[0] = s.sd[0] < imm; return true;
     case 0x0B: t.d[0] = s.d[0] < (uint64_t)(int64_t)imm; return true;
     case 0x0C: t.d[0] = s.d[0] & (uint16_t)code; return true;
     case 0x0D: t.d[0] = s.d[0] | (uint16_t)code; return true;
     case 0x0E: t.d[0] = s.d[0] ^ (uint16_t)code; return true;
-    case 0x0F: t.sd[0] = (int32_t)(code << 16); return true;
+    case 0x0F:
+        t.sd[0] = (int32_t)(code << 16);
+        if (GUEST_MOVED)
+            c.high[rt] = code << 16;
+        return true;
     case 0x10: return true;                             // COP0: ei, di, sync of the DMA
     case 0x11:
         switch (rs) {
@@ -609,6 +680,13 @@ static void run(Cpu &c)
     while (c.pc != kReturn) {
         const uint32_t pc = c.pc;
         if (pc < kStart || pc >= kEnd || pc % 4) {
+            if (GUEST_MOVED && !ps2_has(pc)) {
+                const auto it = std::lower_bound(g_ours.begin(), g_ours.end(), std::make_pair(pc, 0u));
+                if (it != g_ours.end() && it->first == pc) {
+                    c.pc = it->second;
+                    continue;
+                }
+            }
             // A call or a tail call out of the library.
             call_host(c, pc, c.r[31].w[0]);
             c.pc = c.r[31].w[0];

@@ -93,6 +93,29 @@ if(ROR_ARM)
     set(ROR_ARM_OPTIONS -fsigned-char -fno-short-enums -ffp-contract=off -funwind-tables)
 endif()
 
+# The PS2's memory at another place than the PS2's, as on a system that does not
+# let a program choose (a PS Vita). The names of the game's data become places in
+# it, and the pointers inside the game's data are corrected when it is loaded
+# (guest_pointers_install). Empty: at 0x00100000, as ever.
+set(ROR_GUEST_AT "" CACHE STRING "Where the PS2's 0x00100000 lies: an address such as 0x41200000, or `program`: an array of the program's")
+set(ROR_PROGRAM_AT "" CACHE STRING "Linux: where the program itself starts, such as 0x81000000")
+set(ROR_MOVED_DEFINITIONS)
+set(ROR_MOVED)
+if(ROR_GUEST_AT)
+    if(WIN32)
+        message(FATAL_ERROR "ROR_GUEST_AT is for Linux: on Windows the program itself lies at the PS2's addresses (tools/pe_script.py)")
+    endif()
+    list(APPEND ROR_MOVED_DEFINITIONS ROR_GUEST_MOVED)
+    set(ROR_MOVED --moved)
+    if(ROR_GUEST_AT STREQUAL "program")
+        list(APPEND ROR_MOVED_DEFINITIONS ROR_GUEST_IN_PROGRAM)
+    elseif(ROR_GUEST_AT MATCHES "^0x[0-9A-Fa-f]+$")
+        list(APPEND ROR_MOVED --ram-at ${ROR_GUEST_AT})
+    else()
+        message(FATAL_ERROR "ROR_GUEST_AT: an address (0x...) or `program`, not `${ROR_GUEST_AT}`")
+    endif()
+endif()
+
 # ---------------------------------------------------------------- the game
 # The same sources and options as tools/host_check.py (TARGET_PC,
 # NON_MATCHING, AVOID_UB), compiled for real. -ffunction-sections lets
@@ -118,7 +141,7 @@ list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
 list(LENGTH ROR_GAME_SOURCES ROR_GAME_COUNT)
 add_library(ror_game OBJECT ${ROR_GAME_SOURCES})
 target_include_directories(ror_game PRIVATE ${ROR_ROOT}/src ${ROR_ROOT}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_compile_definitions(ror_game PRIVATE TARGET_PC NON_MATCHING AVOID_UB ROR_ENHANCE)
+target_compile_definitions(ror_game PRIVATE TARGET_PC NON_MATCHING AVOID_UB ROR_ENHANCE ${ROR_MOVED_DEFINITIONS})
 # Aligned functions: a pointer to member with bit 0 set is a virtual one on x86,
 # and the game takes such pointers to functions its sources define as extern "C".
 target_compile_options(ror_game PRIVATE
@@ -184,7 +207,7 @@ add_library(ror_runtime OBJECT
     src/sdk/sif.cpp)
 target_compile_features(ror_runtime PRIVATE cxx_std_17)
 target_include_directories(ror_runtime PRIVATE ${ROR_ROOT}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_compile_definitions(ror_runtime PRIVATE TARGET_PC)
+target_compile_definitions(ror_runtime PRIVATE TARGET_PC ${ROR_MOVED_DEFINITIONS})
 target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE} ${ROR_ARM_OPTIONS})
 if(WIN32)
     # Windows only promises stacks aligned to 4 bytes; SSE needs 16.
@@ -265,13 +288,19 @@ file(GENERATE OUTPUT ${ROR_GEN}/runtime_objects.txt
     CONTENT "$<JOIN:$<TARGET_OBJECTS:ror_runtime>,\n>\n")
 set(ROR_GEN_OUTPUTS ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c ${ROR_GEN}/ror_guest.ld
     ${ROR_GEN}/missing.tsv ${ROR_GEN}/boot_path.md)
+set(ROR_GEN_SOURCES ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c)
+if(ROR_MOVED)
+    list(APPEND ROR_GEN_OUTPUTS ${ROR_GEN}/ror_guest_pointers.c)
+    list(APPEND ROR_GEN_SOURCES ${ROR_GEN}/ror_guest_pointers.c)
+endif()
 add_custom_command(OUTPUT ${ROR_GEN_OUTPUTS}
     COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_link.py
         --nm ${ROR_NM} --objdump ${ROR_OBJDUMP} --cxxfilt ${ROR_CXXFILT}
-        --out-dir ${ROR_GEN} ${ROR_LEADING_UNDERSCORE} ${ROR_ABI}
+        --out-dir ${ROR_GEN} ${ROR_LEADING_UNDERSCORE} ${ROR_ABI} ${ROR_MOVED}
         --game-objects 1 --objects-from ${ROR_GEN}/runtime_objects.txt ${ROR_GEN}/game.o
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_link.py ${ROR_ROOT}/tools/ror_symbols.py
         ${ROR_ROOT}/symbols/symbol_addrs.txt ${ROR_ROOT}/config/symbol_addrs_manual.txt
+        ${CMAKE_CURRENT_SOURCE_DIR}/data/guest_pointers.tsv ${CMAKE_CURRENT_SOURCE_DIR}/data/guest_pointers_settled.tsv
         ${ROR_ROOT}/config/splits.tsv ${ROR_GEN}/runtime_objects.txt ${ROR_GEN}/game.o
         $<TARGET_OBJECTS:ror_runtime>
     COMMENT "gen_link.py: stubs and guest symbols for what the C code does not define"
@@ -280,8 +309,8 @@ add_custom_command(OUTPUT ${ROR_GEN_OUTPUTS}
 set_source_files_properties(${ROR_GEN}/game.o PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
 add_executable(rorpc
     ${ROR_GEN}/game.o $<TARGET_OBJECTS:ror_runtime>
-    ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c)
-set_source_files_properties(${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c
+    ${ROR_GEN_SOURCES})
+set_source_files_properties(${ROR_GEN_SOURCES}
     PROPERTIES COMPILE_OPTIONS "-w;-fno-stack-protector;${ROR_ARM_OPTIONS};$<$<BOOL:${WIN32}>:-mabi=sysv>")
 target_include_directories(rorpc PRIVATE src/host)
 target_compile_options(rorpc PRIVATE ${ROR_NO_PIE})
@@ -310,7 +339,9 @@ if(WIN32)
 else()
     # -rdynamic: names in the crash report's backtrace.
     target_link_options(rorpc PRIVATE -no-pie -rdynamic)
-    if(ROR_ARM)
+    if(ROR_PROGRAM_AT)
+        target_link_options(rorpc PRIVATE -Wl,-Ttext-segment=${ROR_PROGRAM_AT})
+    elseif(ROR_ARM)
         # x86 programs start at 0x08048000; ARM's at 0x10000, in the way of the
         # PS2's memory (PS2_RAM and PS2_RAM_END, host/runtime.h).
         target_link_options(rorpc PRIVATE -Wl,-Ttext-segment=0x08000000)
@@ -328,7 +359,7 @@ if(NOT WIN32)       # <windows.h> brings the compiler's SSE header along
     list(APPEND ROR_TESTS arith-plain)
 endif()
 foreach(ROR_TEST ${ROR_TESTS})
-    add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp
+    add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp tests/no_gl.cpp
         src/host/vu.cpp src/host/gs.cpp src/host/stage.cpp)
     target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
     target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host)

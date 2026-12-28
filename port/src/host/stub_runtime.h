@@ -69,6 +69,11 @@ struct ror_guest_destructor {
 extern const struct ror_guest_destructor ror_guest_destructors[];
 extern const int ror_guest_destructor_count;
 
+// The places in the ELF's data that hold a pointer (generated from
+// port/data/guest_pointers*.tsv, only with -DROR_GUEST_AT).
+extern const unsigned int ror_guest_data_pointers[], ror_guest_code_pointers[];
+extern const int ror_guest_data_pointer_count, ror_guest_code_pointer_count;
+
 #ifdef __cplusplus
 }
 

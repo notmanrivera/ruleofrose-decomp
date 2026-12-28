@@ -331,16 +331,18 @@ static void run_game()
 // The game does signed arithmetic on addresses (`0x40 - (int)buf % 0x40`),
 // which are all below 0x80000000 on the PS2 and in a 32-bit Windows process.
 // Linux puts the stack at the top of the address space, so the game gets one
-// of its own lower down.
+// of its own lower down. If the PS2's RAM was moved above 0x80000000, the stack
+// goes there too, as a system that puts one there would put the other.
 static void run_game_on_low_stack()
 {
 #ifndef _WIN32
     const size_t size = 8 << 20;
-    void *want = (void *)0x60000000;
+    const uint32_t ram = (uint32_t)(uintptr_t)guest_at(PS2_RAM);
+    void *want = (void *)(uintptr_t)(ram >> 31 ? (ram & 0xF0000000) + 0x0E000000 : 0x60000000);
     void *stack = mmap(want, size, PROT_READ | PROT_WRITE,
                        MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
     if (stack != want)
-        finish(EXIT_SETUP, "no memory below 0x80000000 for the game's stack");
+        finish(EXIT_SETUP, "no memory for the game's stack where it has to be");
     static ucontext_t game;
     getcontext(&game);
     game.uc_stack.ss_sp = stack;
@@ -376,12 +378,13 @@ int main(int argc, char **argv)
         g_setup_error = "guest memory was not reserved (the early constructor did not run)";
     if (!g_setup_error.empty())
         finish(EXIT_SETUP, g_setup_error.c_str());
-    log("guest memory: 0x%08X-0x%08X reserved%s", PS2_RAM, PS2_RAM_END,
+    log("guest memory: 0x%08X-0x%08X reserved%s", (unsigned)(uintptr_t)guest_at(PS2_RAM), (unsigned)(uintptr_t)guest_at(PS2_RAM_END),
         g_opt.elf.empty() && g_opt.iso.empty() && g_opt.disc.empty() ? ", zero (no --elf)" : ", ELF loaded");
     gfx_reset();
     ee_init();                    // reads the MIPS code guest_code_install overwrites
     guest_vtables_install();
     guest_member_pointers_install();
+    guest_pointers_install();
     if (!guest_code_install())
         finish(EXIT_SETUP, "guest code could not be made executable");
     std::string err;
