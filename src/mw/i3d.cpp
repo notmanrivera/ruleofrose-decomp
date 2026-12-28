@@ -4940,12 +4940,12 @@ int func_0021FE68(I3dRenderStage *theStage, I3rRoot *theRoot, const I3dMatrix *t
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FE68);
 #endif
 
-// NON_MATCHING: 7/125 differ, 10 edits
-#ifdef NON_MATCHING
 extern int func_002268B0(I3dViewState *, I3dMatrix);
 extern void func_00236CE8(I3dMatrix, const I3dMatrix);
 extern void func_00220838(I3dRenderStage *, const I3rItemEntry *, const I3rItemEntry *,
                           I3dMatrix, int, int, I3dRenderItemContext *);
+// Sets the matrices of a model (world, normal, and their product for the VU)
+// and draws each group of its list; 0 when the camera does not see it.
 int func_00220098(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
                   I3dRenderItemContext *theContext)
 {
@@ -4953,6 +4953,8 @@ int func_00220098(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
     I3dMatrix normalMatrix;
     int mode = theMode;
     I3dVector *unkMatrix = 0;
+    I3dDraw *draw;
+    u_long128 info;
     unsigned int aligned;
     unsigned int *words;
     const I3rItemData *list;
@@ -4968,8 +4970,9 @@ int func_00220098(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
         }
     }
 
-    theContext->m_unk80 = *(const u_long128 *)theItem->m_info;
-    aligned = (func_0021F320(theStage->m_draw) + 0xFU) & ~0xFU;
+    info = *(const u_long128 *)theItem->m_info;
+    __builtin_memcpy(&theContext->m_unk80, &info, sizeof(info));
+    aligned = (func_0021F320(((volatile I3dRenderStage *)theStage)->m_draw) + 0xFU) & ~0xFU;
     theContext->m_unk90 = (aligned << 4) >> 4;
     words = (unsigned int *)func_0021B490((unsigned long long *)(__SIZE_TYPE__)aligned, 0x11, 0x60, 0,
                                           0x01000101, 0x6C108000);
@@ -4996,7 +4999,9 @@ int func_00220098(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
     words[65] = 0;
     words[66] = 0;
     words[67] = 0;
-    func_0021F328(theStage->m_draw, (unsigned int)(__SIZE_TYPE__)(words += 68));
+    words += 68;
+    __builtin_memcpy(&draw, &theStage->m_draw, sizeof(draw));
+    func_0021F328(draw, (unsigned int)(__SIZE_TYPE__)words);
 
     list = theItem->m_data + 1;
     entry = list->m_entries;
@@ -5005,15 +5010,13 @@ int func_00220098(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
         const I3rItemData *sub = entry->m_itemData;
         const I3rItemEntry *subBegin = sub->m_entries;
 
-        func_00220838(theStage, subBegin, subBegin + I3D_U24(sub->m_unk4),
-                      unkMatrix, mode, *(const unsigned char *)entry++->m_renderData, theContext);
+        func_00220838(theStage, subBegin, subBegin + I3D_U24(sub->m_unk4), unkMatrix, mode,
+                      *(const unsigned char *)entry->m_renderData, theContext);
+        ++entry;
     } while (entry != end);
 
     return mode;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220098);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220290);
 
@@ -6445,14 +6448,6 @@ void func_00222560(const I3rItemEntry *theItem, I3dPacketState *thePacket,
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00222560);
 #endif
 
-// NON_MATCHING: 7/147 differ, 9 edits
-#ifdef NON_MATCHING
-extern I3rItemEntry *func_0022A7D0(I3rItem *theItem);
-extern I3rItemEntry *func_0022A7E0(I3rItem *theItem);
-extern unsigned long long *func_00223B88(I3dPacketState *thePacket, unsigned int theKey,
-                                         unsigned int theUnk, unsigned int theSize);
-extern int func_002268B0(I3dViewState *theView, I3dMatrix theMatrix);
-extern int func_00223BE0(I3dPacketState *thePacket, unsigned long long *theEnd);
 void func_00222850(I3rItem *theItem, I3dPacketState *thePacket, unsigned int theSize,
                    int theAddress, const unsigned int *theAddresses,
                    const signed char *theIndices, unsigned int theCount,
@@ -6485,6 +6480,7 @@ void func_00222850(I3rItem *theItem, I3dPacketState *thePacket, unsigned int the
             unsigned long long linkTag;
             unsigned char mode;
             unsigned int *words;
+            unsigned int command;
             unsigned long long *cur;
             const unsigned int *indexedAddresses;
             unsigned int i;
@@ -6497,23 +6493,21 @@ void func_00222850(I3rItem *theItem, I3dPacketState *thePacket, unsigned int the
                 packet[0] = addressTag | 0x50000000ULL;
                 packet += 2;
             }
-            {
-                register unsigned int vifQwc PS2_REG("$5") = 4;
-                register unsigned int vifStride PS2_REG("$6") = 0x10;
-
-                visFlag = (vis == 2);
-                link = entry->m_renderLink;
-                linkTag = ((unsigned long long)link->m_unk04 << 32) | 0x50000000ULL;
-                packet[1] = 0;
-                packet[0] = linkTag;
-                mode = link->m_unk09;
-                packet += 2;
-                visFlag <<= 15;
-                words = (unsigned int *)func_0021B490(packet, vifQwc, vifStride, 0, 0x01000101, 0x6C038000);
-            }
-            words[0] = 0x190;
-            words[1] = 0x3F4;
-            words[2] = 0x3F2;
+            visFlag = (vis == 2);
+            link = entry->m_renderLink;
+            linkTag = ((unsigned long long)link->m_unk04 << 32) | 0x50000000ULL;
+            __builtin_memcpy(&packet[1], &zero, sizeof(zero));
+            packet[0] = linkTag;
+            mode = link->m_unk09;
+            packet += 2;
+            visFlag <<= 15;
+            words = (unsigned int *)func_0021B490(packet, 4, 0x10, 0, 0x01000101, 0x6C038000);
+            command = 0x190;
+            __builtin_memcpy(&words[0], &command, sizeof(command));
+            command = 0x3F4;
+            __builtin_memcpy(&words[1], &command, sizeof(command));
+            command = 0x3F2;
+            __builtin_memcpy(&words[2], &command, sizeof(command));
             func_00236980((float *)&words[4], *ctxVec);
             {
                 register unsigned int gifTag PS2_REG("$14") = 0x60028003;
@@ -6567,9 +6561,6 @@ void func_00222850(I3rItem *theItem, I3dPacketState *thePacket, unsigned int the
     } while (++entry != end);
     func_00223BE0(thePacket, packet);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00222850);
-#endif
 
 // NON_MATCHING: 54/144 differ, 3 relocs differ, 35 edits
 #ifdef NON_MATCHING
