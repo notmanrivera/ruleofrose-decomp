@@ -44,10 +44,10 @@ extern "C" void sprFadeOut(MnuRpk *, int, int);
 extern "C" void mnuSaveNoise(MnuRpk *);
 extern "C" void mnuKeepNoiseState(MnuRpk *);
 extern "C" void mnuPutNoiseStateBack(MnuRpk *);
-extern "C" void func_001ADC0C(MnuBoard *);
-extern "C" int func_001ADC6C(MnuBoard *, const BedPad *);
-extern "C" int func_001ADCD8(MnuBoard *, const BedPad *);
-extern "C" int func_001ADDD0(MnuBoard *, const BedPad *);
+extern "C" void mnuBoardInitSprites(MnuBoard *);
+extern "C" int mnuBoardStepSprites(MnuBoard *, const BedPad *);
+extern "C" int mnuBoardWaitFlag(MnuBoard *, const BedPad *);
+extern "C" int mnuBoardWaitPad(MnuBoard *, const BedPad *);
 
 extern "C" void requestFadeIn(MagScene *, int, int, int);
 extern "C" void requestFadeOut(MagScene *, int, int, int);
@@ -85,11 +85,11 @@ extern "C" int mnuOptOpen(MnuOpt *);
 extern "C" int mnuOptClose(MnuOpt *);
 extern "C" int mnuOptRun(MnuOpt *, const BedPad *);
 extern "C" int mnuOptResetCursors(MnuOpt *);
-extern "C" void func_001AD870(MnuBoard *);
-extern "C" int func_001AD90C(MnuBoard *);
-extern "C" int func_001AD940(MnuBoard *);
-extern "C" int func_001AD96C(MnuBoard *, const BedPad *);
-extern "C" int func_001ADBD8(MnuBoard *);
+extern "C" void mnuBoardTerm(MnuBoard *);
+extern "C" int mnuBoardOpen(MnuBoard *);
+extern "C" int mnuBoardClose(MnuBoard *);
+extern "C" int mnuBoardRun(MnuBoard *, const BedPad *);
+extern "C" int mnuBoardResetCursors(MnuBoard *);
 extern "C" void func_001ADFE4(MnuMovie *);
 extern "C" void func_001AE024(MnuMovie *);
 extern "C" int func_001AE188(MnuMovie *);
@@ -2421,7 +2421,7 @@ done:
     return 0;
 }
 
-extern "C" void func_001AD6B4(MnuBoard *arg0)
+extern "C" void mnuBoardClear(MnuBoard *arg0)
 {
     int i = 1;
     MnuMsgWin *w = arg0->m_msgWin;
@@ -2435,21 +2435,21 @@ extern "C" void func_001AD6B4(MnuBoard *arg0)
     mnuRpkClear((MnuRpk *)&arg0->m_rpk);
     arg0->m_open = 0;
     arg0->m_unk10B8 = 0x40001;
-    func_001ADBD8((MnuBoard *)arg0);
+    mnuBoardResetCursors((MnuBoard *)arg0);
     arg0->m_active = 0;
 }
 
 
 ObjAD72C::~ObjAD72C()
 {
-    func_001AD940((MnuBoard *)this);
+    mnuBoardClose((MnuBoard *)this);
     if (m_10B4 == 1) {
-        func_001AD870((MnuBoard *)this);
+        mnuBoardTerm((MnuBoard *)this);
     }
     func_0018BC18((MnuRpk *)(&((MnuBoard *)this)->m_rpk), 2);
 }
 
-extern "C" const char *func_001AD7D4(int arg0)
+extern "C" const char *mnuBoardGetFile(int arg0)
 {
     for (int i = 0; D_002ABDB8[i].m_key != -1; i++) {
         if (arg0 == D_002ABDB8[i].m_key) {
@@ -2459,28 +2459,28 @@ extern "C" const char *func_001AD7D4(int arg0)
     return 0;
 }
 
-extern "C" void func_001AD824(MnuBoard *arg0, int arg1)
+extern "C" void mnuBoardInit(MnuBoard *arg0, int arg1)
 {
     mnuRpkInit((MnuRpk *)&arg0->m_rpk, 3);
     arg0->m_rpk.m_loader.m_texInfo = (DogTexInfo *)arg1;
-    func_001AD90C((MnuBoard *)arg0);
+    mnuBoardOpen((MnuBoard *)arg0);
     arg0->m_active = 1;
 }
 
 
-extern "C" void func_001AD870(MnuBoard *arg0)
+extern "C" void mnuBoardTerm(MnuBoard *arg0)
 {
     if (arg0->m_active != 0) {
         if (arg0->m_skipClose == 0) {
             mnuRpkTerm((MnuRpk *)&arg0->m_rpk);
         }
-        func_001AD940((MnuBoard *)arg0);
+        mnuBoardClose((MnuBoard *)arg0);
         arg0->m_active = 0;
     }
 }
 
 
-extern "C" int func_001AD8BC(MnuBoard *arg0)
+extern "C" int mnuBoardIsActive(MnuBoard *arg0)
 {
     return arg0->m_active;
 }
@@ -2489,13 +2489,13 @@ extern "C" int func_001AD8BC(MnuBoard *arg0)
 extern "C" void func_001AD8C4(void) {
 }
 
-extern "C" int func_001AD8CC(MnuBoard * arg0, const BedPad * arg1)
+extern "C" int mnuBoardStep(MnuBoard * arg0, const BedPad * arg1)
 {
-    return func_001AD96C((MnuBoard *)arg0, (const BedPad *)arg1);
+    return mnuBoardRun((MnuBoard *)arg0, (const BedPad *)arg1);
 }
 
 
-extern "C" void func_001AD8E0(MnuBoard *arg0, int arg1)
+extern "C" void mnuBoardDraw(MnuBoard *arg0, int arg1)
 {
     MnuRpk *rpk = &arg0->m_rpk;
 
@@ -2507,7 +2507,7 @@ extern "C" void func_001AD8E0(MnuBoard *arg0, int arg1)
 }
 
 
-extern "C" int func_001AD90C(MnuBoard *arg0)
+extern "C" int mnuBoardOpen(MnuBoard *arg0)
 {
     if (arg0->m_open == 1) {
         return -1;
@@ -2520,7 +2520,7 @@ extern "C" int func_001AD90C(MnuBoard *arg0)
     return 0;
 }
 
-extern "C" int func_001AD940(MnuBoard *arg0)
+extern "C" int mnuBoardClose(MnuBoard *arg0)
 {
     if (arg0->m_open == 0) {
         return -1;
@@ -3001,7 +3001,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FABE8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FABF0);
 
-extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
+extern "C" int mnuBoardRun(MnuBoard *board, const BedPad *input)
 {
     register MnuBoard *self PS2_REG("$18") = board;
     register const BedPad *pad PS2_REG("$17") = input;
@@ -3020,7 +3020,7 @@ extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
         register char *filename PS2_REG("$17") = D_002AC4E0;
         self->m_skipClose = 0;
         self->m_step0 = 2;
-        strcpy(filename, func_001AD7D4(self->m_unk10B8));
+        strcpy(filename, mnuBoardGetFile(self->m_unk10B8));
         strcpy(strlen(filename) + filename, suffix);
         sprTexStartLoadMode(&self->m_rpk.m_loader, D_002ABAD8, "data/mnurpk/mnuboard.rpk", 1);
         break;
@@ -3032,7 +3032,7 @@ extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
         break;
     case 3: {
         MnuRpk *rpk = &self->m_rpk;
-        func_001ADC0C(self);
+        mnuBoardInitSprites(self);
         self->m_step0 = 4;
         requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_unk164, 7, 0);
         mnuKeepNoiseState(rpk);
@@ -3045,7 +3045,7 @@ extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
         int second;
         switch (mode) {
         case 0: {
-            int step = func_001ADCD8(self, pad);
+            int step = mnuBoardWaitFlag(self, pad);
             if (step) {
                 if (step == 1) {
                     advance = 6;
@@ -3056,7 +3056,7 @@ extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
             break;
         }
         case 1:
-            second = func_001ADDD0(self, pad);
+            second = mnuBoardWaitPad(self, pad);
             if (second) {
                 if (second == mode) {
                     advance = 6;
@@ -3067,7 +3067,7 @@ close:
             break;
         }
 update:
-        func_001ADC6C(self, pad);
+        mnuBoardStepSprites(self, pad);
         break;
     }
     case 6: {
@@ -3098,7 +3098,7 @@ update:
     return result;
 }
 
-extern "C" int func_001ADBD8(MnuBoard *arg0)
+extern "C" int mnuBoardResetCursors(MnuBoard *arg0)
 {
     for (int i = 0; i < 2; i++) {
         arg0->m_cursor[i] = 0;
@@ -3107,7 +3107,7 @@ extern "C" int func_001ADBD8(MnuBoard *arg0)
     return 0;
 }
 
-extern "C" void func_001ADC0C(MnuBoard *arg0)
+extern "C" void mnuBoardInitSprites(MnuBoard *arg0)
 {
     MnuRpk *rpk = &arg0->m_rpk;
 
@@ -3118,7 +3118,7 @@ extern "C" void func_001ADC0C(MnuBoard *arg0)
     rpk->m_active = 1;
 }
 
-extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
+extern "C" int mnuBoardStepSprites(MnuBoard *arg0, const BedPad *)
 {
     int *p;
     bool ok;
@@ -3132,7 +3132,7 @@ extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
     return 0;
 }
 
-extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
+extern "C" int mnuBoardWaitFlag(MnuBoard *arg0, const BedPad *)
 {
     int ret = 0;
     const char *words;
@@ -3187,7 +3187,7 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
     return 0;
 }
 
-extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
+extern "C" int mnuBoardWaitPad(MnuBoard *arg0, const BedPad *arg1)
 {
     int ret = 0;
     int step = 1;

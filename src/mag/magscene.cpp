@@ -2013,13 +2013,13 @@ extern "C" void mnuOptClear(MnuOpt *);
 extern "C" void func_001ADF04(MnuMovie *);
 extern "C" void func_001A1244(MnuMcd *);
 extern "C" void func_001AE474(MnuNow *);
-extern "C" void func_001AD6B4(MnuBoard *);
+extern "C" void mnuBoardClear(MnuBoard *);
 extern "C" void __18MagLifeMenuBoard3D(MagLifeMenuBoard3D *);
-extern "C" void func_001AD824(MnuBoard *, int);
-extern "C" void func_001AD870(MnuBoard *);
-extern "C" int func_001AD8BC(MnuBoard *);
-extern "C" int func_001AD8CC(MnuBoard *, const BedPad *);
-extern "C" void func_001AD8E0(MnuBoard *, int);
+extern "C" void mnuBoardInit(MnuBoard *, int);
+extern "C" void mnuBoardTerm(MnuBoard *);
+extern "C" int mnuBoardIsActive(MnuBoard *);
+extern "C" int mnuBoardStep(MnuBoard *, const BedPad *);
+extern "C" void mnuBoardDraw(MnuBoard *, int);
 extern "C" void func_001BDAE4(MnuSelectLanguage *);
 extern "C" void fntCanvasInit(FntCanvas *);
 extern "C" void func_0012BA80(MagLifeBwnCtrl *);
@@ -2078,7 +2078,7 @@ inline MagLifeMenuNow::MagLifeMenuNow()
 
 inline MagLifeMenuBoard2D::MagLifeMenuBoard2D()
 {
-    func_001AD6B4(getMenu());
+    mnuBoardClear(getMenu());
 }
 
 inline const char *MagLifeMenuBoard2D::getName()
@@ -2088,29 +2088,29 @@ inline const char *MagLifeMenuBoard2D::getName()
 
 inline void MagLifeMenuBoard2D::render(tag_I3dRenderStage_s *theStage)
 {
-    func_001AD8E0(getMenu(), (int)theStage);
+    mnuBoardDraw(getMenu(), (int)theStage);
 }
 
 inline void MagLifeMenuBoard2D::init(DogTexInfo *theTex)
 {
     MnuBoard *menu = getMenu();
     menu->m_unk10B8 = func_0012CF3C((MagLifeMenuBoard3D *)this);
-    func_001AD824(menu, (int)theTex);
+    mnuBoardInit(menu, (int)theTex);
 }
 
 inline void MagLifeMenuBoard2D::term()
 {
-    func_001AD870(getMenu());
+    mnuBoardTerm(getMenu());
 }
 
 inline int MagLifeMenuBoard2D::isInit()
 {
-    return func_001AD8BC(getMenu());
+    return mnuBoardIsActive(getMenu());
 }
 
 inline int MagLifeMenuBoard2D::processPad(const BedPad &thePad)
 {
-    return func_001AD8CC(getMenu(), &thePad);
+    return mnuBoardStep(getMenu(), &thePad);
 }
 
 inline MagLifeMenuSelLang::MagLifeMenuSelLang()

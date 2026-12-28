@@ -561,7 +561,7 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
 }
 
 extern "C" void func_001AEE8C(MnuItem *);
-extern "C" const char *func_001AD7D4(int);
+extern "C" const char *mnuBoardGetFile(int);
 extern "C" int func_001B1B34(MnuItemView *, int) ASM_NOTHROW;
 extern "C" int mnuRpkInit(MnuRpk *, int);
 extern "C" int mnuRpkStep(MnuRpk *);
@@ -610,7 +610,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         if (picture == 0) {
             picture = 0x40000;
         }
-        strcpy(D_002B8878, func_001AD7D4(picture));
+        strcpy(D_002B8878, mnuBoardGetFile(picture));
         addText(D_002B8878, ".tm2");
         int next = 1;
         sprTexStartLoadMode(loader, D_002B8598, "data/mnurpk/mnuboard.rpk", next);
