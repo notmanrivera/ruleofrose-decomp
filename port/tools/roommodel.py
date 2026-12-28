@@ -6,6 +6,8 @@ A tree of 16-byte nodes: data, type << 24 | count, children, name; offsets from
 batches (0x56) that fit in VU1: up to 80 positions and normals, and strips (0x47)
 of up to 20 corners. A corner is a vertex number, two flags (0x80: draws no
 triangle; 0x80: turns the other way), a colour (the room's baked light) and u, v.
+Some materials (lamps, Nicholas) are drawn twice: their batches have a second list
+of the same strips, with the same u, v and one colour for all.
 
 A character's meshes can be soft (0x46): each part (0x4C) has a palette of the
 mesh's bones, and each batch, for every bone, a list (0x31) of vertices (their
@@ -154,19 +156,27 @@ class Model:
             need, have, _ = self._packets()
             self.spare = max(0, have - need)
         group, _, box = self.kids(sub)
-        old = self.kids(self.kids(group)[0])[0]
+        old = self.kids(group)[0]
         self.unnamed = struct.unpack_from("<I", self.d, group + 12)[0]
-        share, = struct.unpack_from("<I", self.d, self.kids(self.kids(old)[0])[0])        # the 0x30 node's data
+        layers = []                                         # the 0x30 node's data, and the colour if not its corners'
+        for k in self.kids(self.kids(old)[0]):
+            strip = self.kids(self.kids(k)[0])[0]
+            colour = self.array(self.kids(self.kids(strip)[0])[0])[0, :3] if layers else None
+            layers.append((struct.unpack_from("<I", self.d, k)[0], colour))
         nodes = []
         for number, turn, vertices, corners in pack(t):
-            strips = []
-            for ids, draws, turns, c in zip(number, turn[0], turn[1], corners):
-                n = len(ids)
-                raw = np.zeros((n, 4), np.uint8)
-                raw[:, 0], raw[:, 1], raw[:, 3] = ids, np.where(draws, 0, 128), np.where(turns, 128, 0)
-                at = self._add(struct.pack("<IBB", 16, (n + 3) // 4, n) + bytes(10) + raw.tobytes() + bytes(-4 * n % 16))
-                strips.append(self._node(0x47, at, [self._node(3, 0, [self._vectors(c[:, :3], 0x80808080)]),
-                                                    self._node(3, 0, [self._vectors(c[:, 3:5], 0x60606060)])]))
+            kinds = []
+            for share, colour in layers:
+                strips = []
+                for ids, draws, turns, c in zip(number, turn[0], turn[1], corners):
+                    n = len(ids)
+                    raw = np.zeros((n, 4), np.uint8)
+                    raw[:, 0], raw[:, 1], raw[:, 3] = ids, np.where(draws, 0, 128), np.where(turns, 128, 0)
+                    at = self._add(struct.pack("<IBB", 16, (n + 3) // 4, n) + bytes(10) + raw.tobytes() + bytes(-4 * n % 16))
+                    light = c[:, :3] if colour is None else np.tile(colour, (n, 1))
+                    strips.append(self._node(0x47, at, [self._node(3, 0, [self._vectors(light, 0x80808080)]),
+                                                        self._node(3, 0, [self._vectors(c[:, 3:5], 0x60606060)])]))
+                kinds.append(struct.pack("<4I", share, 0xB0 << 24 | 1, self._add(self._node(2, 0, strips)) - B, self.unnamed))
             pulls = []
             for bone in np.flatnonzero((vertices[:, 6:] > 0).any(0)):
                 v = np.flatnonzero(vertices[:, 6 + bone] > 0)
@@ -175,10 +185,9 @@ class Model:
                 pulls.append(self._node(0x31, self._add(struct.pack("<IHH", 8, bone, len(raw)) + raw.tobytes())))
             arrays = [self._plain(vertices[:, 3:6], 0), self._plain(vertices[:, :3], 1)] if pulls else \
                 [self._vectors(vertices[:, 3:6], 0x40404040), self._vectors(vertices[:, :3], 0x80808080)]
-            head = self._add(struct.pack("<IIBB", 12, 0, 1, len(vertices)) + bytes(6))
-            kind = struct.pack("<4I", share, 0xB0 << 24 | 1, self._add(self._node(2, 0, strips)) - B, self.unnamed)
+            head = self._add(struct.pack("<IIBB", 12, 0, len(layers), len(vertices)) + bytes(6))
             nodes.append(self._node(0x56, head, [
-                self._node(2, 0, [kind]), self._node(3),
+                self._node(2, 0, kinds), self._node(3),
                 self._node(3, 0, [arrays[0]]), self._box(vertices[:, :3]),
                 self._node(3, 0, [arrays[1]]), self._node(2, 0, pulls)]))
         lost = {struct.unpack_from("<I", self.d, o)[0] for o in [*self._walk(group), box] if not self.d[o + 7] & 0x80}
@@ -200,12 +209,11 @@ class Model:
 
     def _packets(self):
         """Quadwords of the DMA packet that draws it all, as we count them and as
-        the model has them, and where it says so. A quarter of the rooms have some
-        more than we count (up to 44): they need them."""
+        the model has them (a few characters more: kept), and where it says so."""
         kinds = [self.node(o)[1] & 0x7F for o in self._walk(self.kids(B)[2])]
-        batches, strips = kinds.count(0x56), kinds.count(0x47)
+        batches, strips, layers = kinds.count(0x56), kinds.count(0x47), kinds.count(0x30)
         p = self.node(self.kids(B)[6])[0]
-        return 4 * batches + 8 * strips, struct.unpack_from("<2I", self.d, p)[1], p
+        return 3 * batches + layers + 8 * strips, struct.unpack_from("<2I", self.d, p)[1], p
 
     def _room_for_packets(self):
         """The space where the game writes that packet."""
