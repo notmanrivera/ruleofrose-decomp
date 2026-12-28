@@ -110,127 +110,127 @@ extern ACHRstat::GetterSlot s_getterAvoid;
 extern ACHRstat::GetterSlot s_getterAgi;
 extern ACHRstat::GetterSlot s_getterNeckRotRange;
 
-extern "C" void valueTableDtor(GamTrg0 *arg0, int arg1)
+extern "C" void valueTableDtor(GamTrg0 *self, int flags)
 {
-    heapFree(arg0->m_keys);
-    heapFree(arg0->m_vals);
-    if (arg1 & 1) {
-        return operator delete(arg0);
+    heapFree(self->m_keys);
+    heapFree(self->m_vals);
+    if (flags & 1) {
+        return operator delete(self);
     }
 }
 
-extern "C" void valueTableAdd(GamTrg0 *arg0, unsigned short arg1, unsigned short arg2)
+extern "C" void valueTableAdd(GamTrg0 *self, unsigned short key, unsigned short entryVal)
 {
     unsigned int i;
 
-    for (i = 0; i < arg0->m_count; i++) {
-        if (arg0->m_vals[i] == 0) {
+    for (i = 0; i < self->m_count; i++) {
+        if (self->m_vals[i] == 0) {
             break;
         }
     }
-    if (i < arg0->m_count) {
-        arg0->m_vals[i] = arg2;
-        arg0->m_keys[i] = arg1;
+    if (i < self->m_count) {
+        self->m_vals[i] = entryVal;
+        self->m_keys[i] = key;
     }
 }
 
-extern "C" void valueTableRemove(GamTrg0 *arg0, int arg1)
+extern "C" void valueTableRemove(GamTrg0 *self, int entryVal)
 {
     unsigned int i;
 
-    for (i = 0; i < arg0->m_count; i++) {
-        if (arg0->m_vals[i] == arg1) {
+    for (i = 0; i < self->m_count; i++) {
+        if (self->m_vals[i] == entryVal) {
             break;
         }
     }
-    if (i < arg0->m_count) {
-        arg0->m_keys[i] = 0;
-        arg0->m_vals[i] = 0;
-        while (i < arg0->m_count - 1 && arg0->m_vals[i] == 0) {
-            arg0->m_keys[i] = arg0->m_keys[i + 1];
-            arg0->m_vals[i] = arg0->m_vals[i + 1];
+    if (i < self->m_count) {
+        self->m_keys[i] = 0;
+        self->m_vals[i] = 0;
+        while (i < self->m_count - 1 && self->m_vals[i] == 0) {
+            self->m_keys[i] = self->m_keys[i + 1];
+            self->m_vals[i] = self->m_vals[i + 1];
             i++;
         }
-        arg0->m_keys[i] = 0;
-        arg0->m_vals[i] = 0;
+        self->m_keys[i] = 0;
+        self->m_vals[i] = 0;
     }
 }
 
-extern "C" int valueTableGet(GamTrg0 *arg0, int arg1)
+extern "C" int valueTableGet(GamTrg0 *self, int key)
 {
     unsigned int i;
-    int ret = arg0->m_defaultVal;
+    int ret = self->m_defaultVal;
 
-    for (i = 0; i < arg0->m_count; i++) {
-        if (arg0->m_vals[i] == 0) {
+    for (i = 0; i < self->m_count; i++) {
+        if (self->m_vals[i] == 0) {
             break;
         }
-        if (arg1 == arg0->m_keys[i]) {
-            ret = arg0->m_vals[i];
+        if (key == self->m_keys[i]) {
+            ret = self->m_vals[i];
             break;
         }
     }
-    return (i == arg0->m_count) ? 0 : ret;
+    return (i == self->m_count) ? 0 : ret;
 }
 
-extern "C" void objStatInit(ObjStat *arg0, int arg1, int arg2, int arg3, unsigned short arg4)
+extern "C" void objStatInit(ObjStat *self, int curStat, int oid, int chrId, unsigned short uid)
 {
-    SET_VTABLE(arg0, 0x258, &_vt$7ObjStat);
-    arg0->m_pool.init();
-    arg0->m_oid = arg2;
-    arg0->m_uid = arg4;
-    arg0->m_chrID = arg3;
-    arg0->m_curStat = arg1;
-    arg0->m_secta = 0;
-    arg0->m_unk110 = 0;
-    arg0->m_areaNo = 0;
-    arg0->m_flgV = 0;
+    SET_VTABLE(self, 0x258, &_vt$7ObjStat);
+    self->m_pool.init();
+    self->m_oid = oid;
+    self->m_uid = uid;
+    self->m_chrID = chrId;
+    self->m_curStat = curStat;
+    self->m_secta = 0;
+    self->m_unk110 = 0;
+    self->m_areaNo = 0;
+    self->m_flgV = 0;
 }
 
-extern "C" void Xv_ObjStatDtor(ObjStat *arg0, int arg1) asm("_$_7ObjStat");
-extern "C" void Xv_ObjStatDtor(ObjStat *arg0, int arg1)
+extern "C" void Xv_ObjStatDtor(ObjStat *self, int flags) asm("_$_7ObjStat");
+extern "C" void Xv_ObjStatDtor(ObjStat *self, int flags)
 {
-    SET_VTABLE(arg0, 0x258, &_vt$7ObjStat);
-    if (arg1 & 1) {
-        return operator delete(arg0);
+    SET_VTABLE(self, 0x258, &_vt$7ObjStat);
+    if (flags & 1) {
+        return operator delete(self);
     }
 }
 
-extern "C" void objForgetSector(ObjStat *arg0)
+extern "C" void objForgetSector(ObjStat *self)
 {
-    arg0->m_secta = 0;
-    arg0->m_unk110 = 0;
-    arg0->m_sectaKeep = 0;
+    self->m_secta = 0;
+    self->m_unk110 = 0;
+    self->m_sectaKeep = 0;
 }
 
-extern "C" void objGetPos(ObjStat *arg0, float *arg1)
+extern "C" void objGetPos(ObjStat *self, float *outPos)
 {
-    int chrID = arg0->m_chrID;
+    int chrID = self->m_chrID;
     if (chrID == -1) {
-        arg1[0] = arg0->m_posParam[0];
-        arg1[1] = arg0->m_posParam[1];
-        arg1[2] = arg0->m_posParam[2];
+        outPos[0] = self->m_posParam[0];
+        outPos[1] = self->m_posParam[1];
+        outPos[2] = self->m_posParam[2];
         return;
     }
     DogActor *actor = &D_006FE6A0[chrID];
-    arg1[0] = actor->m_pos.m_x;
-    arg1[1] = actor->m_pos.m_y;
-    arg1[2] = actor->m_pos.m_z;
+    outPos[0] = actor->m_pos.m_x;
+    outPos[1] = actor->m_pos.m_y;
+    outPos[2] = actor->m_pos.m_z;
 }
 
-extern "C" void objGetRot(ObjStat *arg0, float *arg1)
+extern "C" void objGetRot(ObjStat *self, float *outRot)
 {
-    int chrID = arg0->m_chrID;
+    int chrID = self->m_chrID;
     if (chrID == -1) {
-        arg1[0] = arg0->m_rotParam[0];
-        arg1[1] = arg0->m_rotParam[1];
-        arg1[2] = arg0->m_rotParam[2];
+        outRot[0] = self->m_rotParam[0];
+        outRot[1] = self->m_rotParam[1];
+        outRot[2] = self->m_rotParam[2];
         return;
     }
     DogActor *actor = &D_006FE6A0[chrID];
-    arg1[0] = actor->m_rot.m_x;
-    arg1[1] = actor->m_rot.m_y;
-    arg1[2] = actor->m_rot.m_z;
+    outRot[0] = actor->m_rot.m_x;
+    outRot[1] = actor->m_rot.m_y;
+    outRot[2] = actor->m_rot.m_z;
 }
 
 extern "C" int func_001D89BC()
@@ -238,515 +238,515 @@ extern "C" int func_001D89BC()
     return 0;
 }
 
-extern "C" void objSetPos(ObjStat *arg0, float *arg1)
+extern "C" void objSetPos(ObjStat *self, float *inPos)
 {
-    arg0->m_posParam[0] = arg1[0];
-    arg0->m_posParam[1] = arg1[1];
-    arg0->m_posParam[2] = arg1[2];
-    float *pos = arg0->m_posParam;
-    int chrID = arg0->m_chrID;
+    self->m_posParam[0] = inPos[0];
+    self->m_posParam[1] = inPos[1];
+    self->m_posParam[2] = inPos[2];
+    float *pos = self->m_posParam;
+    int chrID = self->m_chrID;
     if (chrID != -1) {
         DogActor *actor = &D_006FE6A0[chrID];
         actor->m_pos.m_x = pos[0];
         actor->m_pos.m_y = pos[1];
         actor->m_pos.m_z = pos[2];
         actor->m_dirty = 1;
-        SctCell *secta = arg0->m_secta;
-        if (secta == 0 || (arg0->m_flg & 0x40)) {
-            objSetSector(arg0, gamFindSector(&g_gamMan, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
+        SctCell *secta = self->m_secta;
+        if (secta == 0 || (self->m_flg & 0x40)) {
+            objSetSector(self, gamFindSector(&g_gamMan, pos, secta, (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2));
         }
     }
 }
 
-extern "C" void objSetRot(ObjStat *arg0, float *arg1)
+extern "C" void objSetRot(ObjStat *self, float *rot)
 {
-    int chrID = arg0->m_chrID;
-    arg0->m_rotParam[0] = arg1[0];
-    arg0->m_rotParam[1] = arg1[1];
-    arg0->m_rotParam[2] = arg1[2];
+    int chrID = self->m_chrID;
+    self->m_rotParam[0] = rot[0];
+    self->m_rotParam[1] = rot[1];
+    self->m_rotParam[2] = rot[2];
     if (chrID != -1) {
-        g_magSystem.setActorRot(chrID, arg0->m_rotParam);
+        g_magSystem.setActorRot(chrID, self->m_rotParam);
     }
 }
 
-extern "C" int objMoveTo(ObjStat *arg0, float *arg1)
+extern "C" int objMoveTo(ObjStat *self, float *pos)
 {
-    SctCell *a = gamFindSector(&g_gamMan, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
-    if (a != 0) {
-        objSetSector(arg0, a);
-        arg1[1] = arg0->m_posParam[1];
-        objSetPos(arg0, arg1);
+    SctCell *secta = gamFindSector(&g_gamMan, pos, self->m_secta, (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2);
+    if (secta != 0) {
+        objSetSector(self, secta);
+        pos[1] = self->m_posParam[1];
+        objSetPos(self, pos);
         return 1;
     }
     return 0;
 }
 
-extern "C" int objCanStandAt(ObjStat *arg0, float *arg1)
+extern "C" int objCanStandAt(ObjStat *self, float *pos)
 {
-    return gamFindSector(&g_gamMan, arg1, arg0->m_secta,
-                           (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2) != 0;
+    return gamFindSector(&g_gamMan, pos, self->m_secta,
+                           (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2) != 0;
 }
 
-extern "C" void objPutOnGround(ObjStat *arg0, float *arg1)
+extern "C" void objPutOnGround(ObjStat *self, float *pos)
 {
-    SctCell *secta = gamFindSector(&g_gamMan, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
-    objSetSector(arg0, secta);
-    float y = gamGetGroundY(&g_gamMan, secta, arg1, 0);
+    SctCell *secta = gamFindSector(&g_gamMan, pos, self->m_secta, (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2);
+    objSetSector(self, secta);
+    float y = gamGetGroundY(&g_gamMan, secta, pos, 0);
     if (y != 100000.0f) {
-        arg1[1] = y;
+        pos[1] = y;
     }
-    objSetPos(arg0, arg1);
+    objSetPos(self, pos);
 }
 
-extern "C" float objGetGroundHeight(ObjStat *arg0)
+extern "C" float objGetGroundHeight(ObjStat *self)
 {
-    SctCell *var_s2 = 0;
+    SctCell *secta = 0;
 
-    if (arg0->m_secta == 0) {
-        int r = oidIsCharacter((unsigned int)arg0->m_oid);
-        gamUseSectorLayer(&g_gamMan, r);
-        var_s2 = gamFindSectorAt(&g_gamMan, arg0->m_posParam, 0);
+    if (self->m_secta == 0) {
+        int isChar = oidIsCharacter((unsigned int)self->m_oid);
+        gamUseSectorLayer(&g_gamMan, isChar);
+        secta = gamFindSectorAt(&g_gamMan, self->m_posParam, 0);
         gamUseSectorLayer(&g_gamMan, 0);
-        if (var_s2 != 0) {
-            objSetSector(arg0, var_s2);
+        if (secta != 0) {
+            objSetSector(self, secta);
         } else {
             return 0.0f;
         }
     }
-    objGetPos(arg0, arg0->m_posParam);
-    return gamGetGroundY(&g_gamMan, var_s2, arg0->m_posParam, 0);
+    objGetPos(self, self->m_posParam);
+    return gamGetGroundY(&g_gamMan, secta, self->m_posParam, 0);
 }
 
-extern "C" int objSetSector(ObjStat *arg0, SctCell *arg1)
+extern "C" int objSetSector(ObjStat *self, SctCell *secta)
 {
-    unsigned int flg = arg0->m_flg;
+    unsigned int flg = self->m_flg;
     if (flg & 0x40) {
         if (!(flg & 0x10000000)) {
-            gamAddSolid(&g_gamMan, (int)arg1, arg0->m_oid);
+            gamAddSolid(&g_gamMan, (int)secta, self->m_oid);
         }
-        arg0->m_secta = arg1;
-        arg0->m_unk110 = arg1;
-        if (arg1 != 0) {
-            arg0->m_sectaKeep = arg1;
-            arg0->m_keepPos[0] = arg0->m_posParam[0];
-            arg0->m_keepPos[1] = arg0->m_posParam[1];
-            arg0->m_keepPos[2] = arg0->m_posParam[2];
-            arg0->m_keepPos[3] = arg0->m_posParam[3];
+        self->m_secta = secta;
+        self->m_unk110 = secta;
+        if (secta != 0) {
+            self->m_sectaKeep = secta;
+            self->m_keepPos[0] = self->m_posParam[0];
+            self->m_keepPos[1] = self->m_posParam[1];
+            self->m_keepPos[2] = self->m_posParam[2];
+            self->m_keepPos[3] = self->m_posParam[3];
         }
         return 1;
     }
-    arg0->m_secta = arg1;
-    arg0->m_unk110 = arg1;
+    self->m_secta = secta;
+    self->m_unk110 = secta;
     return 0;
 }
 
-extern "C" void objUpdateSector(ObjStat *arg0)
+extern "C" void objUpdateSector(ObjStat *self)
 {
-    float *pos = arg0->m_posParam;
-    int chrID = arg0->m_chrID;
+    float *pos = self->m_posParam;
+    int chrID = self->m_chrID;
     DogActor *actor;
     float x;
     float z;
     SctCell *secta;
     SctCell *newSecta;
 
-    if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, arg0->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = arg0->m_secta, (secta == 0)) || !(secta->m_rect[0] <= x) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3]))) {
-        newSecta = gamFindSector(&g_gamMan, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, self->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = self->m_secta, (secta == 0)) || !(secta->m_rect[0] <= x) || !(x <= secta->m_rect[2]) || (z = self->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3]))) {
+        newSecta = gamFindSector(&g_gamMan, pos, secta, (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
-            objSetSector(arg0, newSecta);
+            objSetSector(self, newSecta);
         }
     }
 }
 
-extern "C" void objFindSector(ObjStat *arg0)
+extern "C" void objFindSector(ObjStat *self)
 {
-    SctCell *secta = gamFindSector(&g_gamMan, arg0->m_posParam, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *secta = gamFindSector(&g_gamMan, self->m_posParam, self->m_secta, (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2);
     if (secta != 0) {
-        arg0->m_unk110 = 0;
-        objSetSector(arg0, secta);
+        self->m_unk110 = 0;
+        objSetSector(self, secta);
     }
 }
 
-extern "C" void objUpdatePos(ObjStat *arg0, float *arg1)
+extern "C" void objUpdatePos(ObjStat *self, float *outPos)
 {
-    DogActor *actor = &D_006FE6A0[arg0->m_chrID];
-    float *pos = arg0->m_posParam;
+    DogActor *actor = &D_006FE6A0[self->m_chrID];
+    float *pos = self->m_posParam;
         pos[0] = actor->m_pos.m_x;
         pos[1] = actor->m_pos.m_y;
         pos[2] = actor->m_pos.m_z;
-    vu0CopyVector(arg1, pos);
-    SctCell *secta = arg0->m_secta;
+    vu0CopyVector(outPos, pos);
+    SctCell *secta = self->m_secta;
     float x;
     float z;
-    if ((secta == 0) || (x = pos[0], !(secta->m_rect[0] <= x)) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3])) {
-        SctCell *newSecta = gamFindSector(&g_gamMan, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    if ((secta == 0) || (x = pos[0], !(secta->m_rect[0] <= x)) || !(x <= secta->m_rect[2]) || (z = self->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3])) {
+        SctCell *newSecta = gamFindSector(&g_gamMan, pos, secta, (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
-            objSetSector(arg0, newSecta);
+            objSetSector(self, newSecta);
         }
     }
 }
 
-extern "C" void objSetSectorNo(ObjStat *arg0, int arg1)
+extern "C" void objSetSectorNo(ObjStat *self, int sectorNo)
 {
     float buf[4];
 
-    objSetSector(arg0, gamGetSectorCenter(&g_gamMan, arg1, buf, 0));
-    if (arg0->m_secta != 0) {
-        objSetPos(arg0, buf);
+    objSetSector(self, gamGetSectorCenter(&g_gamMan, sectorNo, buf, 0));
+    if (self->m_secta != 0) {
+        objSetPos(self, buf);
     }
 }
 
-extern "C" void objGetValue(ObjStat *arg0, int arg1, void *arg2)
+extern "C" void objGetValue(ObjStat *self, int key, void *out)
 {
-    switch (arg1) {
+    switch (key) {
     case 1:
-        *(int *)arg2 = arg0->m_oid;
+        *(int *)out = self->m_oid;
         break;
     case 2:
-        *(unsigned short *)arg2 = arg0->m_uid;
+        *(unsigned short *)out = self->m_uid;
         break;
     case 3:
-        *(int *)arg2 = arg0->m_chrID;
+        *(int *)out = self->m_chrID;
         break;
     case 4:
-        *(int *)arg2 = arg0->getSectaID();
+        *(int *)out = self->getSectaID();
         break;
     case 5:
-        objGetPos(arg0, (float *)arg2);
+        objGetPos(self, (float *)out);
         break;
     case 6:
-        objGetRot(arg0, (float *)arg2);
+        objGetRot(self, (float *)out);
         break;
     case 7:
-        *(int *)arg2 = arg0->m_curStat;
+        *(int *)out = self->m_curStat;
         break;
     case 8:
-        *(int *)arg2 = arg0->m_areaNo;
+        *(int *)out = self->m_areaNo;
         break;
     case 0xA:
-        *(int *)arg2 = arg0->m_inuFunc;
+        *(int *)out = self->m_inuFunc;
         break;
     case 0x10:
-        *(unsigned short *)arg2 = arg0->m_smellUid[0];
+        *(unsigned short *)out = self->m_smellUid[0];
         break;
     case 0x11:
-        *(unsigned short *)arg2 = arg0->m_smellUid[1];
+        *(unsigned short *)out = self->m_smellUid[1];
         break;
     case 0x12:
-        *(unsigned short *)arg2 = arg0->m_smellUid[2];
+        *(unsigned short *)out = self->m_smellUid[2];
         break;
     case 0x13:
-        *(float *)arg2 = arg0->m_smellRange;
+        *(float *)out = self->m_smellRange;
         break;
     case 0x14:
-        *(float *)arg2 = arg0->m_scale;
+        *(float *)out = self->m_scale;
         break;
     case 0x18:
-        arg0->getColPrm(arg2);
+        self->getColPrm(out);
         break;
     case 0x1004:
-        strncpy((char *)arg2, arg0->m_modelName, 0x10);
+        strncpy((char *)out, self->m_modelName, 0x10);
         break;
     case 0x1000:
-        *(int *)arg2 = arg0->m_modelNo;
+        *(int *)out = self->m_modelNo;
         break;
     case 0x1001:
-        memcpy(arg2, arg0->m_unk180, 0x10);
+        memcpy(out, self->m_unk180, 0x10);
         break;
     case 0x1002:
-        *(unsigned short *)arg2 = arg0->m_unk124;
+        *(unsigned short *)out = self->m_unk124;
         break;
     case 0x1003:
-        memcpy(arg2, arg0->m_keepPos, 0x20);
+        memcpy(out, self->m_keepPos, 0x20);
         break;
     case 0x1005:
-        arg0->getColPrmKeep(arg2);
+        self->getColPrmKeep(out);
         break;
     }
 }
 
-extern "C" void objSetValue(ObjStat *arg0, int arg1, void *arg2)
+extern "C" void objSetValue(ObjStat *self, int key, void *src)
 {
-    switch (arg1) {
+    switch (key) {
     case 1:
-        arg0->m_oid = *(int *)arg2;
+        self->m_oid = *(int *)src;
         break;
     case 3:
-        arg0->m_chrID = *(int *)arg2;
+        self->m_chrID = *(int *)src;
         break;
     case 2:
-        arg0->m_uid = *(unsigned short *)arg2;
+        self->m_uid = *(unsigned short *)src;
         break;
     case 5:
-        objSetPos(arg0, (float *)arg2);
+        objSetPos(self, (float *)src);
         break;
     case 6:
-        objSetRot(arg0, (float *)arg2);
+        objSetRot(self, (float *)src);
         break;
     case 7:
-        arg0->m_curStat = *(int *)arg2;
+        self->m_curStat = *(int *)src;
         break;
     case 0x14:
-        arg0->m_scale = *(float *)arg2;
+        self->m_scale = *(float *)src;
         break;
     case 0x13:
-        arg0->m_smellRange = *(float *)arg2;
+        self->m_smellRange = *(float *)src;
         break;
     case 8:
-        arg0->m_areaNo = *(int *)arg2;
+        self->m_areaNo = *(int *)src;
         break;
     case 0x10:
-        arg0->m_smellUid[0] = *(unsigned short *)arg2;
+        self->m_smellUid[0] = *(unsigned short *)src;
         break;
     case 0x11:
-        arg0->m_smellUid[1] = *(unsigned short *)arg2;
+        self->m_smellUid[1] = *(unsigned short *)src;
         break;
     case 0x12:
-        arg0->m_smellUid[2] = *(unsigned short *)arg2;
+        self->m_smellUid[2] = *(unsigned short *)src;
         break;
     case 0x1001:
-        memcpy(arg0->m_unk180, arg2, 0x10);
+        memcpy(self->m_unk180, src, 0x10);
         break;
     case 0x1002:
-        arg0->m_unk124 = *(unsigned short *)arg2;
+        self->m_unk124 = *(unsigned short *)src;
         break;
     case 0x1003:
-        memcpy(arg0->m_keepPos, arg2, 0x20);
+        memcpy(self->m_keepPos, src, 0x20);
         break;
     case 0x1004:
-        strncpy(arg0->m_modelName, (const char *)arg2, 0x10);
+        strncpy(self->m_modelName, (const char *)src, 0x10);
         break;
     case 0x1000:
-        arg0->m_modelNo = *(int *)arg2;
+        self->m_modelNo = *(int *)src;
         break;
     case 0x18:
-        arg0->setColPrm(*(tagColParam *)arg2);
+        self->setColPrm(*(tagColParam *)src);
         break;
     }
 }
 
 extern "C" void gamRemoveSolid(GamMan *, unsigned int);
-extern "C" void objSetHide(ObjStat *arg0, int arg1)
+extern "C" void objSetHide(ObjStat *self, int hide)
 {
     int idx;
 
-    if (arg1 != 0) {
-        if (arg0->m_flg & 0x40) {
-            gamRemoveSolid(&g_gamMan, arg0->m_oid);
+    if (hide != 0) {
+        if (self->m_flg & 0x40) {
+            gamRemoveSolid(&g_gamMan, self->m_oid);
         }
     } else {
-        if (arg0->m_flg & 0x40) {
-            objFindSector(arg0);
+        if (self->m_flg & 0x40) {
+            objFindSector(self);
         }
     }
-    idx = arg0->m_chrID;
+    idx = self->m_chrID;
     if (idx != -1) {
-        setMagSceneActorHide(D_006FBD80, idx, arg1 != 0);
+        setMagSceneActorHide(D_006FBD80, idx, hide != 0);
     }
 }
 
-extern "C" void objRemoveActor(ObjStat *arg0)
+extern "C" void objRemoveActor(ObjStat *self)
 {
-    if (arg0->m_chrID != -1) {
-        sceneRemoveActor(g_magSystem.getScene(), arg0->m_chrID);
+    if (self->m_chrID != -1) {
+        sceneRemoveActor(g_magSystem.getScene(), self->m_chrID);
     }
-    arg0->m_chrID = -1;
-    if ((((unsigned int)arg0->m_oid >> 23) & 0x1F) == 5) {
-        gamStopGlint(&g_gamMan, arg0->m_oid);
+    self->m_chrID = -1;
+    if ((((unsigned int)self->m_oid >> 23) & 0x1F) == 5) {
+        gamStopGlint(&g_gamMan, self->m_oid);
     }
 }
 
-extern "C" void objLeaveSector(ObjStat *arg0)
+extern "C" void objLeaveSector(ObjStat *self)
 {
-    arg0->m_secta = 0;
-    arg0->m_unk110 = 0;
+    self->m_secta = 0;
+    self->m_unk110 = 0;
 }
 
-extern "C" int objSave(ObjStat *arg0, ObjStatSave *arg1)
+extern "C" int objSave(ObjStat *self, ObjStatSave *outSave)
 {
-    if (arg0->m_chrID != -1) {
-        getActorPos(D_006FBD80.getActor(arg0->m_chrID), arg0->m_posParam);
-        getActorRot(D_006FBD80.getActor(arg0->m_chrID), arg0->m_rotParam);
+    if (self->m_chrID != -1) {
+        getActorPos(D_006FBD80.getActor(self->m_chrID), self->m_posParam);
+        getActorRot(D_006FBD80.getActor(self->m_chrID), self->m_rotParam);
     }
-    *arg1 = *(ObjStatSave *)&arg0->m_oid;
+    *outSave = *(ObjStatSave *)&self->m_oid;
     return 0xB0;
 }
 
-extern "C" int objLoad(ObjStat *arg0, const ObjStatSave *arg1)
+extern "C" int objLoad(ObjStat *self, const ObjStatSave *save)
 {
-    *(ObjStatSave *)&arg0->m_oid = *arg1;
-    arg0->m_sectaKeep = 0;
-    arg0->m_unk110 = 0;
-    arg0->m_secta = 0;
+    *(ObjStatSave *)&self->m_oid = *save;
+    self->m_sectaKeep = 0;
+    self->m_unk110 = 0;
+    self->m_secta = 0;
     return 0xB0;
 }
 
-extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
+extern "C" void achrInitByUid(ACHRstat *self, int uid)
 {
-    unsigned short id = arg1;
-    arg0->m_colPrm.m_unk00 = 2;
-    arg0->m_colPrm.m_unk04 = 2;
-    arg0->m_colPrmKeep = arg0->m_colPrm;
-    arg0->m_secta = 0;
-    arg0->m_unk110 = 0;
-    arg0->m_lastMtn = -1;
-    arg0->m_inuFunc = -1;
-    arg0->m_walkMtn = 2;
-    arg0->m_rotSpeed = arg0->m_walkMtnSpeed = 1.0f;
-    arg0->m_backTurnAngle = 3.1415926f;
-    arg0->m_turnMtnPos = -1;
-    arg0->m_turnMtnNeg = -1;
-    arg0->m_attachID = -1;
-    arg0->m_unqInfo = 0;
-    arg0->m_unqStat = 0;
+    unsigned short id = uid;
+    self->m_colPrm.m_unk00 = 2;
+    self->m_colPrm.m_unk04 = 2;
+    self->m_colPrmKeep = self->m_colPrm;
+    self->m_secta = 0;
+    self->m_unk110 = 0;
+    self->m_lastMtn = -1;
+    self->m_inuFunc = -1;
+    self->m_walkMtn = 2;
+    self->m_rotSpeed = self->m_walkMtnSpeed = 1.0f;
+    self->m_backTurnAngle = 3.1415926f;
+    self->m_turnMtnPos = -1;
+    self->m_turnMtnNeg = -1;
+    self->m_attachID = -1;
+    self->m_unqInfo = 0;
+    self->m_unqStat = 0;
 
     switch (id >> 9) {
     case 0: {
-        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
-        arg0->m_unqRecord = &p->m_common;
-        if (p != 0) {
-            arg0->m_unqInfo = &p->m_common;
-            arg0->m_unqStat = &p->m_stat;
+        GamUnqA0 *unqRec = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
+        self->m_unqRecord = &unqRec->m_common;
+        if (unqRec != 0) {
+            self->m_unqInfo = &unqRec->m_common;
+            self->m_unqStat = &unqRec->m_stat;
         }
-        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unqRecord;
-        arg0->m_unk430 = 0x80;
-        arg0->m_unk42E = 0x80;
-        unsigned short lp = q->m_stat.m_maxLp;
-        arg0->m_unk42A = lp;
-        arg0->m_lp = lp;
-        arg0->m_flg = q->m_flg;
-        arg0->m_equipItemUid = 0;
+        GamUnqA0 *rec = (GamUnqA0 *)self->m_unqRecord;
+        self->m_unk430 = 0x80;
+        self->m_unk42E = 0x80;
+        unsigned short maxLp = rec->m_stat.m_maxLp;
+        self->m_unk42A = maxLp;
+        self->m_lp = maxLp;
+        self->m_flg = rec->m_flg;
+        self->m_equipItemUid = 0;
         break;
     }
     case 2: {
-        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
-        arg0->m_unqRecord = &p->m_common;
-        if (p != 0) {
-            arg0->m_unqInfo = &p->m_common;
-            arg0->m_unqStat = &p->m_stat;
+        GamUnqA0 *unqRec = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
+        self->m_unqRecord = &unqRec->m_common;
+        if (unqRec != 0) {
+            self->m_unqInfo = &unqRec->m_common;
+            self->m_unqStat = &unqRec->m_stat;
         }
-        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unqRecord;
-        arg0->m_lp = q->m_stat.m_maxLp;
-        arg0->m_flg = q->m_flg;
-        arg0->m_weaponUid = 0xA00;
-        arg0->m_curStat = 0;
+        GamUnqA0 *rec = (GamUnqA0 *)self->m_unqRecord;
+        self->m_lp = rec->m_stat.m_maxLp;
+        self->m_flg = rec->m_flg;
+        self->m_weaponUid = 0xA00;
+        self->m_curStat = 0;
         break;
     }
     case 1:
     case 3: {
-        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
-        arg0->m_unqRecord = &p->m_common;
-        if (p != 0) {
-            arg0->m_unqInfo = &p->m_common;
-            arg0->m_unqStat = &p->m_stat;
+        GamUnqA0 *unqRec = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
+        self->m_unqRecord = &unqRec->m_common;
+        if (unqRec != 0) {
+            self->m_unqInfo = &unqRec->m_common;
+            self->m_unqStat = &unqRec->m_stat;
         }
-        GamUnqA0 *q = (GamUnqA0 *)arg0->m_unqRecord;
-        arg0->m_lp = q->m_stat.m_maxLp;
-        arg0->m_flg = q->m_flg;
+        GamUnqA0 *rec = (GamUnqA0 *)self->m_unqRecord;
+        self->m_lp = rec->m_stat.m_maxLp;
+        self->m_flg = rec->m_flg;
         break;
     }
     }
 
-    if (arg0->m_unqInfo != 0) {
-        arg0->m_smellUid[0] = arg0->m_unqInfo->m_smellUid1;
-        arg0->m_smellUid[1] = arg0->m_unqInfo->m_smellUid2;
-        arg0->m_smellUid[2] = arg0->m_unqInfo->m_smellUid3;
-        arg0->m_smellRange = arg0->m_unqInfo->m_smellRange;
+    if (self->m_unqInfo != 0) {
+        self->m_smellUid[0] = self->m_unqInfo->m_smellUid1;
+        self->m_smellUid[1] = self->m_unqInfo->m_smellUid2;
+        self->m_smellUid[2] = self->m_unqInfo->m_smellUid3;
+        self->m_smellRange = self->m_unqInfo->m_smellRange;
     }
-    arg0->m_flg |= 0x200040;
+    self->m_flg |= 0x200040;
 }
 
-extern "C" void achrInitGetters(ACHRstat *arg0)
+extern "C" void achrInitGetters(ACHRstat *self)
 {
-    memset(arg0->m_unk280, 0, 0x109);
-    arg0->m_getters[0] = g_objOidGetterSlot;
-    arg0->m_getters[1] = s_getterUid;
-    arg0->m_getters[2] = s_getterChrId;
-    arg0->m_getters[3] = s_getterSectaId;
-    arg0->m_getters[4] = s_getterPos;
-    arg0->m_getters[5] = s_getterRot;
-    arg0->m_getters[6] = s_getterStat;
-    arg0->m_getters[7] = s_getterAreaNo;
-    arg0->m_getters[9] = s_getterInuFunc;
-    arg0->m_getters[23] = s_getterColPrm;
-    arg0->m_getters[10] = s_getterNameEng;
-    arg0->m_getters[11] = s_getterNameJpn;
-    arg0->m_getters[12] = s_getterIconNo;
-    arg0->m_getters[13] = s_getterChrIdHigh;
-    arg0->m_getters[14] = s_getterChrIdLow;
-    arg0->m_getters[15] = s_getterSmellUidFirst;
-    arg0->m_getters[16] = s_getterSmellUidSecond;
-    arg0->m_getters[17] = s_getterSmellUidThird;
-    arg0->m_getters[18] = s_getterSmellRange;
-    arg0->m_getters[19] = s_getterScale;
-    arg0->m_getters[20] = s_getterMenuOffsetPos;
-    arg0->m_getters[21] = s_getterMenuOffsetRot;
-    arg0->m_getters[22] = s_getterNodeName;
-    arg0->m_getters[24] = s_getterMoveType;
-    arg0->m_getters[25] = s_getterOffsetRot;
-    arg0->m_getters[26] = s_getterLp;
-    arg0->m_getters[27] = s_getterMaxLp;
-    arg0->m_getters[28] = s_getterSt;
-    arg0->m_getters[29] = s_getterDef;
-    arg0->m_getters[30] = s_getterAvoid;
-    arg0->m_getters[31] = s_getterAgi;
-    arg0->m_getters[32] = s_getterNeckRotRange;
+    memset(self->m_unk280, 0, 0x109);
+    self->m_getters[0] = g_objOidGetterSlot;
+    self->m_getters[1] = s_getterUid;
+    self->m_getters[2] = s_getterChrId;
+    self->m_getters[3] = s_getterSectaId;
+    self->m_getters[4] = s_getterPos;
+    self->m_getters[5] = s_getterRot;
+    self->m_getters[6] = s_getterStat;
+    self->m_getters[7] = s_getterAreaNo;
+    self->m_getters[9] = s_getterInuFunc;
+    self->m_getters[23] = s_getterColPrm;
+    self->m_getters[10] = s_getterNameEng;
+    self->m_getters[11] = s_getterNameJpn;
+    self->m_getters[12] = s_getterIconNo;
+    self->m_getters[13] = s_getterChrIdHigh;
+    self->m_getters[14] = s_getterChrIdLow;
+    self->m_getters[15] = s_getterSmellUidFirst;
+    self->m_getters[16] = s_getterSmellUidSecond;
+    self->m_getters[17] = s_getterSmellUidThird;
+    self->m_getters[18] = s_getterSmellRange;
+    self->m_getters[19] = s_getterScale;
+    self->m_getters[20] = s_getterMenuOffsetPos;
+    self->m_getters[21] = s_getterMenuOffsetRot;
+    self->m_getters[22] = s_getterNodeName;
+    self->m_getters[24] = s_getterMoveType;
+    self->m_getters[25] = s_getterOffsetRot;
+    self->m_getters[26] = s_getterLp;
+    self->m_getters[27] = s_getterMaxLp;
+    self->m_getters[28] = s_getterSt;
+    self->m_getters[29] = s_getterDef;
+    self->m_getters[30] = s_getterAvoid;
+    self->m_getters[31] = s_getterAgi;
+    self->m_getters[32] = s_getterNeckRotRange;
 }
 
-extern "C" void achrRemove(ACHRstat *arg0)
+extern "C" void achrRemove(ACHRstat *self)
 {
-    objRemoveActor(arg0);
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_avoidTaskID) != 0) {
-        taskKill(&g_gamTaskMan, arg0->m_avoidTaskID);
+    objRemoveActor(self);
+    if (taskIsAlive(&g_gamTaskMan, self->m_avoidTaskID) != 0) {
+        taskKill(&g_gamTaskMan, self->m_avoidTaskID);
     }
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_colGrowTaskID) != 0) {
-        taskKill(&g_gamTaskMan, arg0->m_colGrowTaskID);
+    if (taskIsAlive(&g_gamTaskMan, self->m_colGrowTaskID) != 0) {
+        taskKill(&g_gamTaskMan, self->m_colGrowTaskID);
     }
 }
 
 extern "C" void func_001D9F08(ACHRstat *) {
 }
 
-extern "C" void achrStop(ACHRstat *arg0, int arg1)
+extern "C" void achrStop(ACHRstat *self, int clearKeep)
 {
-    arg0->m_secta = 0;
-    arg0->m_unk110 = 0;
-    if (arg1 != 0) {
-        arg0->m_sectaKeep = 0;
+    self->m_secta = 0;
+    self->m_unk110 = 0;
+    if (clearKeep != 0) {
+        self->m_sectaKeep = 0;
     }
-    achrEndTasks(arg0);
+    achrEndTasks(self);
 }
 
-extern "C" int achrIsMoveDone(ACHRstat *arg0)
+extern "C" int achrIsMoveDone(ACHRstat *self)
 {
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_mtnTaskID) != 0) {
-        return ((TskMtnMove *)arg0->m_mtnTask)->isMotionDone();
+    if (taskIsAlive(&g_gamTaskMan, self->m_mtnTaskID) != 0) {
+        return ((TskMtnMove *)self->m_mtnTask)->isMotionDone();
     }
     return 0;
 }
 
 extern "C" float sceneGetMotionSpeed(MagScene *, int);
-extern "C" int achrIsMotionDone(ACHRstat *arg0)
+extern "C" int achrIsMotionDone(ACHRstat *self)
 {
-    int temp_s2 = D_006FBD80.getActor(arg0->m_chrID)->isMotionRunning() == 0;
-    if (arg0->m_flg & 0x100) {
-        if (sceneGetMotionSpeed(&D_006FBD80, arg0->m_chrID) < 0.0f) {
-            if (sceneGetMotionSpeed(&D_006FBD80, arg0->m_chrID) >= -0.0000001f) {
+    int stopped = D_006FBD80.getActor(self->m_chrID)->isMotionRunning() == 0;
+    if (self->m_flg & 0x100) {
+        if (sceneGetMotionSpeed(&D_006FBD80, self->m_chrID) < 0.0f) {
+            if (sceneGetMotionSpeed(&D_006FBD80, self->m_chrID) >= -0.0000001f) {
                 goto ret0;
             }
         } else {
-            if (sceneGetMotionSpeed(&D_006FBD80, arg0->m_chrID) <= 0.0000001f) {
+            if (sceneGetMotionSpeed(&D_006FBD80, self->m_chrID) <= 0.0000001f) {
             ret0:
                 return 0;
             }
         }
     }
-    return temp_s2;
+    return stopped;
 }
 
-extern "C" int achrIsTurnDone(ACHRstat *arg0)
+extern "C" int achrIsTurnDone(ACHRstat *self)
 {
-    return ~arg0->m_rotTaskID == 0;
+    return ~self->m_rotTaskID == 0;
 }
 
 extern "C" void func_001DA06C(void) {
@@ -755,230 +755,230 @@ extern "C" void func_001DA06C(void) {
 extern "C" void func_001DA074(ACHRstat *theStat) {
 }
 
-extern "C" void achrEndTasks(ACHRstat *arg0)
+extern "C" void achrEndTasks(ACHRstat *self)
 {
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_mtnTaskID) != 0) {
-        taskKill(&g_gamTaskMan, arg0->m_mtnTaskID);
+    if (taskIsAlive(&g_gamTaskMan, self->m_mtnTaskID) != 0) {
+        taskKill(&g_gamTaskMan, self->m_mtnTaskID);
     }
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_moveTaskID) != 0) {
-        taskKill(&g_gamTaskMan, arg0->m_moveTaskID);
+    if (taskIsAlive(&g_gamTaskMan, self->m_moveTaskID) != 0) {
+        taskKill(&g_gamTaskMan, self->m_moveTaskID);
     }
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_actionTaskID) != 0) {
-        taskKill(&g_gamTaskMan, arg0->m_actionTaskID);
+    if (taskIsAlive(&g_gamTaskMan, self->m_actionTaskID) != 0) {
+        taskKill(&g_gamTaskMan, self->m_actionTaskID);
     }
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_rotTaskID) != 0) {
-        taskKill(&g_gamTaskMan, arg0->m_rotTaskID);
+    if (taskIsAlive(&g_gamTaskMan, self->m_rotTaskID) != 0) {
+        taskKill(&g_gamTaskMan, self->m_rotTaskID);
     }
-    arg0->m_mtnTaskID = -1;
-    arg0->m_moveTaskID = -1;
-    arg0->m_actionTaskID = -1;
-    arg0->m_rotTaskID = -1;
+    self->m_mtnTaskID = -1;
+    self->m_moveTaskID = -1;
+    self->m_actionTaskID = -1;
+    self->m_rotTaskID = -1;
 }
 
-extern "C" void achrPauseTasks(ACHRstat *arg0, int arg1, int arg2)
+extern "C" void achrPauseTasks(ACHRstat *self, int pause, int includeMtn)
 {
-    if (arg2 != 0) {
-        taskPause(&g_gamTaskMan, arg0->m_mtnTaskID, arg1);
+    if (includeMtn != 0) {
+        taskPause(&g_gamTaskMan, self->m_mtnTaskID, pause);
     }
-    taskPause(&g_gamTaskMan, arg0->m_moveTaskID, arg1);
-    taskPause(&g_gamTaskMan, arg0->m_actionTaskID, arg1);
-    taskPause(&g_gamTaskMan, arg0->m_rotTaskID, arg1);
+    taskPause(&g_gamTaskMan, self->m_moveTaskID, pause);
+    taskPause(&g_gamTaskMan, self->m_actionTaskID, pause);
+    taskPause(&g_gamTaskMan, self->m_rotTaskID, pause);
 }
 
-extern "C" void achrEndMoveTasks(ACHRstat *arg0)
+extern "C" void achrEndMoveTasks(ACHRstat *self)
 {
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_moveTaskID) != 0) {
-        taskKill(&g_gamTaskMan, arg0->m_moveTaskID);
+    if (taskIsAlive(&g_gamTaskMan, self->m_moveTaskID) != 0) {
+        taskKill(&g_gamTaskMan, self->m_moveTaskID);
     }
-    if (taskIsAlive(&g_gamTaskMan, arg0->m_actionTaskID) != 0) {
-        taskKill(&g_gamTaskMan, arg0->m_actionTaskID);
+    if (taskIsAlive(&g_gamTaskMan, self->m_actionTaskID) != 0) {
+        taskKill(&g_gamTaskMan, self->m_actionTaskID);
     }
-    arg0->m_moveTaskID = -1;
-    arg0->m_actionTaskID = -1;
+    self->m_moveTaskID = -1;
+    self->m_actionTaskID = -1;
 }
 
-extern "C" void achrGetValue(ACHRstat *arg0, int arg1, void *arg2)
+extern "C" void achrGetValue(ACHRstat *self, int key, void *out)
 {
-    if (arg1 < 0x22) {
-        (arg0->*arg0->m_getterFns[arg1])(arg2);
+    if (key < 0x22) {
+        (self->*self->m_getterFns[key])(out);
     } else {
-        switch (arg1) {
+        switch (key) {
         case 0x1000:
         case 0x1001:
         case 0x1002:
         case 0x1003:
         case 0x1004:
         case 0x1005:
-            objGetValue(arg0, arg1, arg2);
+            objGetValue(self, key, out);
             break;
         case 0x1100:
-            *(int *)arg2 = arg0->m_walkMtn;
+            *(int *)out = self->m_walkMtn;
             break;
         case 0x1101:
-            *(int *)arg2 = arg0->m_turnMtnPos;
+            *(int *)out = self->m_turnMtnPos;
             break;
         case 0x1102:
-            *(int *)arg2 = arg0->m_turnMtnNeg;
+            *(int *)out = self->m_turnMtnNeg;
             break;
         case 0x1103:
-            *(float *)arg2 = arg0->m_walkMtnSpeed;
+            *(float *)out = self->m_walkMtnSpeed;
             break;
         case 0x1104:
-            *(float *)arg2 = arg0->m_rotSpeed;
+            *(float *)out = self->m_rotSpeed;
             break;
         case 0x1105:
-            *(float *)arg2 = arg0->m_backTurnAngle;
+            *(float *)out = self->m_backTurnAngle;
             break;
         case 0x1201:
-            *(float *)arg2 = arg0->m_savedMtnSpeed;
+            *(float *)out = self->m_savedMtnSpeed;
             break;
         case 0x22:
-            *(int *)arg2 = arg0->m_unk390[0];
+            *(int *)out = self->m_unk390[0];
             break;
         case 0x23:
-            *(int *)arg2 = arg0->m_unk390[1];
+            *(int *)out = self->m_unk390[1];
             break;
         case 0x24:
-            *(int *)arg2 = arg0->m_unk390[2];
+            *(int *)out = self->m_unk390[2];
             break;
         case 0x25:
-            *(int *)arg2 = arg0->m_unk390[3];
+            *(int *)out = self->m_unk390[3];
             break;
         case 0x26:
-            *(int *)arg2 = arg0->m_unk390[4];
+            *(int *)out = self->m_unk390[4];
             break;
         case 0x27:
-            *(int *)arg2 = arg0->m_unk390[5];
+            *(int *)out = self->m_unk390[5];
             break;
         case 0x28:
-            *(int *)arg2 = arg0->m_unk390[6];
+            *(int *)out = self->m_unk390[6];
             break;
         case 0x29:
-            *(int *)arg2 = arg0->m_unk390[7];
+            *(int *)out = self->m_unk390[7];
             break;
         case 0x2A:
-            *(int *)arg2 = arg0->m_unk390[8];
+            *(int *)out = self->m_unk390[8];
             break;
         case 0x2B:
-            *(int *)arg2 = arg0->m_unk390[9];
+            *(int *)out = self->m_unk390[9];
             break;
         case 0x2C:
-            *(int *)arg2 = arg0->m_unk390[10];
+            *(int *)out = self->m_unk390[10];
             break;
         case 0x2D:
-            *(int *)arg2 = arg0->m_unk390[11];
+            *(int *)out = self->m_unk390[11];
             break;
         case 0x2E:
-            *(int *)arg2 = arg0->m_unk390[12];
+            *(int *)out = self->m_unk390[12];
             break;
         case 0x2F:
-            *(int *)arg2 = arg0->m_unk390[13];
+            *(int *)out = self->m_unk390[13];
             break;
         case 0x30:
-            *(int *)arg2 = arg0->m_unk390[14];
+            *(int *)out = self->m_unk390[14];
             break;
         case 0x31:
-            *(int *)arg2 = arg0->m_unk390[15];
+            *(int *)out = self->m_unk390[15];
             break;
         case 0x8:
-            *(int *)arg2 = arg0->m_areaNo;
+            *(int *)out = self->m_areaNo;
             break;
         case 0x9:
             break;
         case 0x32:
-            *(unsigned short *)arg2 = arg0->m_equipItemUid;
+            *(unsigned short *)out = self->m_equipItemUid;
             break;
         case 0x33:
-            *(unsigned short *)arg2 = arg0->m_unk42A;
+            *(unsigned short *)out = self->m_unk42A;
             break;
         case 0x34:
-            *(unsigned short *)arg2 = arg0->m_basePos;
+            *(unsigned short *)out = self->m_basePos;
             break;
         case 0x35:
-            *(unsigned short *)arg2 = arg0->m_unk42E;
+            *(unsigned short *)out = self->m_unk42E;
             break;
         case 0x36:
-            *(unsigned short *)arg2 = arg0->m_unk430;
+            *(unsigned short *)out = self->m_unk430;
             break;
         case 0x37:
-            *(unsigned short *)arg2 = arg0->m_unk432;
+            *(unsigned short *)out = self->m_unk432;
             break;
         case 0x38:
-            *(unsigned short *)arg2 = arg0->m_unk434;
+            *(unsigned short *)out = self->m_unk434;
             break;
         case 0x59:
-            memcpy(arg2, &arg0->m_basePos, 0x10);
+            memcpy(out, &self->m_basePos, 0x10);
             break;
         case 0x5A:
-            *(unsigned short *)arg2 = arg0->m_unk440;
+            *(unsigned short *)out = self->m_unk440;
             break;
         case 0x5B:
-            *(float *)arg2 = arg0->m_unk444;
+            *(float *)out = self->m_unk444;
             break;
         case 0x5C:
-            *(float *)arg2 = arg0->m_unk448;
+            *(float *)out = self->m_unk448;
             break;
         case 0x5D:
-            *(unsigned short *)arg2 = arg0->m_unk44C;
+            *(unsigned short *)out = self->m_unk44C;
             break;
         case 0x5E:
-            *(unsigned short *)arg2 = arg0->m_reviveCount;
+            *(unsigned short *)out = self->m_reviveCount;
             break;
         case 0x5F:
-            *(float *)arg2 = arg0->m_sightRange;
+            *(float *)out = self->m_sightRange;
             break;
         case 0x60:
-            *(unsigned short *)arg2 = arg0->m_unk454;
+            *(unsigned short *)out = self->m_unk454;
             break;
         case 0x61:
-            *(unsigned short *)arg2 = arg0->m_unk456;
+            *(unsigned short *)out = self->m_unk456;
             break;
         case 0x62:
-            *(unsigned short *)arg2 = arg0->m_unk458;
+            *(unsigned short *)out = self->m_unk458;
             break;
         case 0x63:
-            *(unsigned short *)arg2 = arg0->m_unk45A;
+            *(unsigned short *)out = self->m_unk45A;
             break;
         case 0x64:
-            *(int *)arg2 = arg0->m_unk45C;
+            *(int *)out = self->m_unk45C;
             break;
         case 0x66:
-            *(unsigned short *)arg2 = arg0->m_weaponUid;
+            *(unsigned short *)out = self->m_weaponUid;
             break;
         case 0x67:
-            *(int *)arg2 = arg0->m_weaponOid;
+            *(int *)out = self->m_weaponOid;
             break;
         case 0x68:
-            *(unsigned short *)arg2 = arg0->m_atkSector;
+            *(unsigned short *)out = self->m_atkSector;
             break;
         case 0x69:
-            *(unsigned short *)arg2 = arg0->m_unk468;
+            *(unsigned short *)out = self->m_unk468;
             break;
         case 0x6A:
-            *(unsigned short *)arg2 = arg0->m_maxComboHits;
+            *(unsigned short *)out = self->m_maxComboHits;
             break;
         case 0x6B:
-            *(unsigned short *)arg2 = arg0->m_unk46C;
+            *(unsigned short *)out = self->m_unk46C;
             break;
         case 0x6C:
-            *(unsigned short *)arg2 = arg0->m_unk46E;
+            *(unsigned short *)out = self->m_unk46E;
             break;
         case 0x6D:
-            *(unsigned short *)arg2 = arg0->m_unk470;
+            *(unsigned short *)out = self->m_unk470;
             break;
         case 0x6E:
-            *(unsigned short *)arg2 = arg0->m_unk472;
+            *(unsigned short *)out = self->m_unk472;
             break;
         case 0x6F:
-            *(unsigned short *)arg2 = arg0->m_unk474;
+            *(unsigned short *)out = self->m_unk474;
             break;
         }
     }
 }
 
-extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
+extern "C" void achrSetValue(ACHRstat *self, int key, void *src)
 {
-    switch (arg1) {
+    switch (key) {
     case 1:
     case 2:
     case 3:
@@ -993,177 +993,177 @@ extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
     case 0x1002:
     case 0x1003:
     case 0x1004:
-        objSetValue(arg0, arg1, arg2);
+        objSetValue(self, key, src);
     case 0x32:
-        arg0->m_equipItemUid = *(unsigned short *)arg2;
+        self->m_equipItemUid = *(unsigned short *)src;
         break;
     case 0x33:
-        arg0->m_unk42A = *(unsigned short *)arg2;
+        self->m_unk42A = *(unsigned short *)src;
         break;
     case 0x34:
-        arg0->m_basePos = *(unsigned short *)arg2;
+        self->m_basePos = *(unsigned short *)src;
         break;
     case 0x35:
-        arg0->m_unk42E = *(unsigned short *)arg2;
+        self->m_unk42E = *(unsigned short *)src;
         break;
     case 0x36:
-        arg0->m_unk430 = *(unsigned short *)arg2;
+        self->m_unk430 = *(unsigned short *)src;
         break;
     case 0x37:
-        arg0->m_unk432 = *(unsigned short *)arg2;
+        self->m_unk432 = *(unsigned short *)src;
         break;
     case 0x38:
-        arg0->m_unk434 = *(unsigned short *)arg2;
+        self->m_unk434 = *(unsigned short *)src;
         break;
     case 0x1A:
-        arg0->m_offsetRot = *(float *)arg2;
+        self->m_offsetRot = *(float *)src;
         break;
     case 0x1B:
-        arg0->m_lp = *(unsigned short *)arg2;
+        self->m_lp = *(unsigned short *)src;
         break;
     case 0x8:
-        arg0->m_areaNo = *(int *)arg2;
+        self->m_areaNo = *(int *)src;
         break;
     case 0xA:
-        arg0->m_inuFunc = *(int *)arg2;
+        self->m_inuFunc = *(int *)src;
         break;
     case 0x1201:
-        arg0->m_savedMtnSpeed = *(float *)arg2;
+        self->m_savedMtnSpeed = *(float *)src;
         break;
     case 0x1100:
-        arg0->m_walkMtn = *(int *)arg2;
+        self->m_walkMtn = *(int *)src;
         break;
     case 0x1101:
-        arg0->m_turnMtnPos = *(int *)arg2;
+        self->m_turnMtnPos = *(int *)src;
         break;
     case 0x1102:
-        arg0->m_turnMtnNeg = *(int *)arg2;
+        self->m_turnMtnNeg = *(int *)src;
         break;
     case 0x1103:
-        arg0->m_walkMtnSpeed = *(float *)arg2;
+        self->m_walkMtnSpeed = *(float *)src;
         break;
     case 0x1104:
-        arg0->m_rotSpeed = *(float *)arg2;
+        self->m_rotSpeed = *(float *)src;
         break;
     case 0x1105:
-        arg0->m_backTurnAngle = *(float *)arg2;
+        self->m_backTurnAngle = *(float *)src;
         break;
     case 0x22:
-        arg0->m_unk390[0] = *(int *)arg2;
+        self->m_unk390[0] = *(int *)src;
         break;
     case 0x23:
-        arg0->m_unk390[1] = *(int *)arg2;
+        self->m_unk390[1] = *(int *)src;
         break;
     case 0x24:
-        arg0->m_unk390[2] = *(int *)arg2;
+        self->m_unk390[2] = *(int *)src;
         break;
     case 0x25:
-        arg0->m_unk390[3] = *(int *)arg2;
+        self->m_unk390[3] = *(int *)src;
         break;
     case 0x26:
-        arg0->m_unk390[4] = *(int *)arg2;
+        self->m_unk390[4] = *(int *)src;
         break;
     case 0x27:
-        arg0->m_unk390[5] = *(int *)arg2;
+        self->m_unk390[5] = *(int *)src;
         break;
     case 0x28:
-        arg0->m_unk390[6] = *(int *)arg2;
+        self->m_unk390[6] = *(int *)src;
         break;
     case 0x29:
-        arg0->m_unk390[7] = *(int *)arg2;
+        self->m_unk390[7] = *(int *)src;
         break;
     case 0x2A:
-        arg0->m_unk390[8] = *(int *)arg2;
+        self->m_unk390[8] = *(int *)src;
         break;
     case 0x2B:
-        arg0->m_unk390[9] = *(int *)arg2;
+        self->m_unk390[9] = *(int *)src;
         break;
     case 0x2C:
-        arg0->m_unk390[10] = *(int *)arg2;
+        self->m_unk390[10] = *(int *)src;
         break;
     case 0x2D:
-        arg0->m_unk390[11] = *(int *)arg2;
+        self->m_unk390[11] = *(int *)src;
         break;
     case 0x2E:
-        arg0->m_unk390[12] = *(int *)arg2;
+        self->m_unk390[12] = *(int *)src;
         break;
     case 0x2F:
-        arg0->m_unk390[13] = *(int *)arg2;
+        self->m_unk390[13] = *(int *)src;
         break;
     case 0x30:
-        arg0->m_unk390[14] = *(int *)arg2;
+        self->m_unk390[14] = *(int *)src;
         break;
     case 0x31:
-        arg0->m_unk390[15] = *(int *)arg2;
+        self->m_unk390[15] = *(int *)src;
         break;
     case 0x5A:
-        arg0->m_unk440 = *(unsigned short *)arg2;
+        self->m_unk440 = *(unsigned short *)src;
         break;
     case 0x59:
-        memcpy(&arg0->m_basePos, arg2, 0x10);
+        memcpy(&self->m_basePos, src, 0x10);
         break;
     case 0x5B:
-        arg0->m_unk444 = *(float *)arg2;
+        self->m_unk444 = *(float *)src;
         break;
     case 0x5C:
-        arg0->m_unk448 = *(float *)arg2;
+        self->m_unk448 = *(float *)src;
         break;
     case 0x5D:
-        arg0->m_unk44C = *(unsigned short *)arg2;
+        self->m_unk44C = *(unsigned short *)src;
         break;
     case 0x5E:
-        arg0->m_reviveCount = *(unsigned short *)arg2;
+        self->m_reviveCount = *(unsigned short *)src;
         break;
     case 0x5F:
-        arg0->m_sightRange = *(float *)arg2;
+        self->m_sightRange = *(float *)src;
         break;
     case 0x60:
-        arg0->m_unk454 = *(unsigned short *)arg2;
+        self->m_unk454 = *(unsigned short *)src;
         break;
     case 0x61:
-        arg0->m_unk456 = *(unsigned short *)arg2;
+        self->m_unk456 = *(unsigned short *)src;
         break;
     case 0x62:
-        arg0->m_unk458 = *(unsigned short *)arg2;
+        self->m_unk458 = *(unsigned short *)src;
         break;
     case 0x63:
-        arg0->m_unk45A = *(unsigned short *)arg2;
+        self->m_unk45A = *(unsigned short *)src;
         break;
     case 0x64:
-        arg0->m_unk45C = *(unsigned short *)arg2;
+        self->m_unk45C = *(unsigned short *)src;
         break;
     case 0x65:
-        arg0->m_unk460 = *(float *)arg2;
+        self->m_unk460 = *(float *)src;
         break;
     case 0x66:
-        arg0->m_weaponUid = *(unsigned short *)arg2;
+        self->m_weaponUid = *(unsigned short *)src;
         break;
     case 0x67:
-        arg0->m_weaponOid = *(int *)arg2;
+        self->m_weaponOid = *(int *)src;
         break;
     case 0x68:
-        arg0->m_atkSector = *(unsigned short *)arg2;
+        self->m_atkSector = *(unsigned short *)src;
         break;
     case 0x69:
-        arg0->m_unk468 = *(unsigned short *)arg2;
+        self->m_unk468 = *(unsigned short *)src;
         break;
     case 0x6A:
-        arg0->m_maxComboHits = *(unsigned short *)arg2;
+        self->m_maxComboHits = *(unsigned short *)src;
         break;
     case 0x6B:
-        arg0->m_unk46C = *(unsigned short *)arg2;
+        self->m_unk46C = *(unsigned short *)src;
         break;
     case 0x6C:
-        arg0->m_unk46E = *(unsigned short *)arg2;
+        self->m_unk46E = *(unsigned short *)src;
         break;
     case 0x6D:
-        arg0->m_unk470 = *(unsigned short *)arg2;
+        self->m_unk470 = *(unsigned short *)src;
         break;
     case 0x6E:
-        arg0->m_unk472 = *(unsigned short *)arg2;
+        self->m_unk472 = *(unsigned short *)src;
         break;
     case 0x6F:
-        arg0->m_unk474 = *(unsigned short *)arg2;
+        self->m_unk474 = *(unsigned short *)src;
         break;
     }
 }
@@ -1232,217 +1232,217 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterAgi);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterNeckRotRange);
 
-extern "C" void achrAddValue(ACHRstat *arg0, int arg1, int arg2)
+extern "C" void achrAddValue(ACHRstat *self, int key, int src)
 {
     sceVu0FVECTOR vec;
 
-    switch (arg1) {
+    switch (key) {
     case 0x5:
-        objGetPos(arg0, vec);
-        sceVu0AddVector(vec, vec, (float *)arg2);
-        objSetPos(arg0, vec);
+        objGetPos(self, vec);
+        sceVu0AddVector(vec, vec, (float *)src);
+        objSetPos(self, vec);
         break;
     case 0x6:
-        objGetRot(arg0, vec);
-        sceVu0AddVector(vec, vec, (float *)arg2);
-        objSetRot(arg0, (float *)arg2);
+        objGetRot(self, vec);
+        sceVu0AddVector(vec, vec, (float *)src);
+        objSetRot(self, (float *)src);
         break;
     case 0x7:
-        arg0->m_curStat = *(int *)arg2;
+        self->m_curStat = *(int *)src;
         break;
     case 0x14:
-        arg0->m_scale += *(float *)arg2;
+        self->m_scale += *(float *)src;
         break;
     case 0x1B:
-        arg0->m_lp += *(unsigned short *)arg2;
+        self->m_lp += *(unsigned short *)src;
         break;
     case 0x22:
-        arg0->m_unk390[0] += *(int *)arg2;
+        self->m_unk390[0] += *(int *)src;
         break;
     case 0x23:
-        arg0->m_unk390[1] += *(int *)arg2;
+        self->m_unk390[1] += *(int *)src;
         break;
     case 0x24:
-        arg0->m_unk390[2] += *(int *)arg2;
+        self->m_unk390[2] += *(int *)src;
         break;
     case 0x25:
-        arg0->m_unk390[3] += *(int *)arg2;
+        self->m_unk390[3] += *(int *)src;
         break;
     case 0x26:
-        arg0->m_unk390[4] += *(int *)arg2;
+        self->m_unk390[4] += *(int *)src;
         break;
     case 0x27:
-        arg0->m_unk390[5] += *(int *)arg2;
+        self->m_unk390[5] += *(int *)src;
         break;
     case 0x28:
-        arg0->m_unk390[6] += *(int *)arg2;
+        self->m_unk390[6] += *(int *)src;
         break;
     case 0x29:
-        arg0->m_unk390[7] += *(int *)arg2;
+        self->m_unk390[7] += *(int *)src;
         break;
     case 0x2A:
-        arg0->m_unk390[8] += *(int *)arg2;
+        self->m_unk390[8] += *(int *)src;
         break;
     case 0x2B:
-        arg0->m_unk390[9] += *(int *)arg2;
+        self->m_unk390[9] += *(int *)src;
         break;
     case 0x2C:
-        arg0->m_unk390[10] += *(int *)arg2;
+        self->m_unk390[10] += *(int *)src;
         break;
     case 0x2D:
-        arg0->m_unk390[11] += *(int *)arg2;
+        self->m_unk390[11] += *(int *)src;
         break;
     case 0x2E:
-        arg0->m_unk390[12] += *(int *)arg2;
+        self->m_unk390[12] += *(int *)src;
         break;
     case 0x2F:
-        arg0->m_unk390[13] += *(int *)arg2;
+        self->m_unk390[13] += *(int *)src;
         break;
     case 0x30:
-        arg0->m_unk390[14] += *(int *)arg2;
+        self->m_unk390[14] += *(int *)src;
         break;
     case 0x31:
-        arg0->m_unk390[15] += *(int *)arg2;
+        self->m_unk390[15] += *(int *)src;
         break;
     case 0x33:
-        arg0->m_unk42A += *(unsigned short *)arg2;
+        self->m_unk42A += *(unsigned short *)src;
         break;
     case 0x34:
-        arg0->m_basePos += *(unsigned short *)arg2;
+        self->m_basePos += *(unsigned short *)src;
         break;
     case 0x35:
-        arg0->m_unk42E += *(unsigned short *)arg2;
+        self->m_unk42E += *(unsigned short *)src;
         break;
     case 0x36:
-        arg0->m_unk430 += *(unsigned short *)arg2;
+        self->m_unk430 += *(unsigned short *)src;
         break;
     case 0x37:
-        arg0->m_unk432 += *(unsigned short *)arg2;
+        self->m_unk432 += *(unsigned short *)src;
         break;
     case 0x38:
-        arg0->m_unk434 += *(unsigned short *)arg2;
+        self->m_unk434 += *(unsigned short *)src;
         break;
     case 0x4F:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[0] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[0] += *(unsigned short *)src;
         break;
     case 0x50:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[1] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[1] += *(unsigned short *)src;
         break;
     case 0x51:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[2] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[2] += *(unsigned short *)src;
         break;
     case 0x52:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[3] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[3] += *(unsigned short *)src;
         break;
     case 0x53:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[4] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[4] += *(unsigned short *)src;
         break;
     case 0x54:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[5] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[5] += *(unsigned short *)src;
         break;
     case 0x55:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[6] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[6] += *(unsigned short *)src;
         break;
     case 0x56:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[7] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[7] += *(unsigned short *)src;
         break;
     case 0x57:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[8] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[8] += *(unsigned short *)src;
         break;
     case 0x58:
-        ((GamUnqC0_90 *)arg0->m_unqRecord)->m_emyAttrs[9] += *(unsigned short *)arg2;
+        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[9] += *(unsigned short *)src;
         break;
     case 0x5A:
-        arg0->m_unk440 += *(unsigned short *)arg2;
+        self->m_unk440 += *(unsigned short *)src;
         break;
     case 0x5B:
-        arg0->m_unk444 += *(float *)arg2;
+        self->m_unk444 += *(float *)src;
         break;
     case 0x5C:
-        arg0->m_unk448 += *(float *)arg2;
+        self->m_unk448 += *(float *)src;
         break;
     case 0x5D:
-        arg0->m_unk44C += *(unsigned short *)arg2;
+        self->m_unk44C += *(unsigned short *)src;
         break;
     case 0x5E:
-        arg0->m_reviveCount += *(unsigned short *)arg2;
+        self->m_reviveCount += *(unsigned short *)src;
         break;
     case 0x5F:
-        arg0->m_sightRange += *(float *)arg2;
+        self->m_sightRange += *(float *)src;
         break;
     case 0x62:
-        arg0->m_unk458 += *(unsigned short *)arg2;
+        self->m_unk458 += *(unsigned short *)src;
         break;
     case 0x63:
-        arg0->m_unk45A += *(unsigned short *)arg2;
+        self->m_unk45A += *(unsigned short *)src;
         break;
     case 0x64:
-        arg0->m_unk45C += *(unsigned short *)arg2;
+        self->m_unk45C += *(unsigned short *)src;
         break;
     case 0x65:
-        arg0->m_unk460 += *(float *)arg2;
+        self->m_unk460 += *(float *)src;
         break;
     case 0x68:
-        arg0->m_atkSector += *(unsigned short *)arg2;
+        self->m_atkSector += *(unsigned short *)src;
         break;
     case 0x69:
-        arg0->m_unk468 += *(unsigned short *)arg2;
+        self->m_unk468 += *(unsigned short *)src;
         break;
     case 0x6A:
-        arg0->m_maxComboHits += *(unsigned short *)arg2;
+        self->m_maxComboHits += *(unsigned short *)src;
         break;
     case 0x6B:
-        arg0->m_unk46C += *(unsigned short *)arg2;
+        self->m_unk46C += *(unsigned short *)src;
         break;
     case 0x6C:
-        arg0->m_unk46E += *(unsigned short *)arg2;
+        self->m_unk46E += *(unsigned short *)src;
         break;
     case 0x6D:
-        arg0->m_unk470 += *(unsigned short *)arg2;
+        self->m_unk470 += *(unsigned short *)src;
         break;
     case 0x6E:
-        arg0->m_unk472 += *(unsigned short *)arg2;
+        self->m_unk472 += *(unsigned short *)src;
         break;
     case 0x6F:
-        arg0->m_unk474 += *(unsigned short *)arg2;
+        self->m_unk474 += *(unsigned short *)src;
         break;
     }
 }
 
-extern "C" int objGetWork(ObjStat *arg0, int arg1)
+extern "C" int objGetWork(ObjStat *self, int slot)
 {
-    return arg0->m_work[arg1];
+    return self->m_work[slot];
 }
 
-extern "C" void objSetWork(ObjStat *arg0, int arg1, int arg2)
+extern "C" void objSetWork(ObjStat *self, int slot, int workVal)
 {
-    arg0->m_work[arg1] = arg2;
+    self->m_work[slot] = workVal;
 }
 
-extern "C" void objAddWork(ObjStat *arg0, int arg1, int arg2)
+extern "C" void objAddWork(ObjStat *self, int slot, int delta)
 {
-    arg0->m_work[arg1] += arg2;
+    self->m_work[slot] += delta;
 }
 
-extern "C" void achrSetMotionSpeed(ACHRstat *arg0, float fparg0)
+extern "C" void achrSetMotionSpeed(ACHRstat *self, float fparg0)
 {
-    arg0->m_walkMtnSpeed = fparg0;
-    sceneSetMotionSpeed(g_magSystem.getScene(), arg0->m_chrID, fparg0);
+    self->m_walkMtnSpeed = fparg0;
+    sceneSetMotionSpeed(g_magSystem.getScene(), self->m_chrID, fparg0);
 }
 
-extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
+extern "C" void fchrInitByUid(FCHRstat *self, int uid)
 {
-    unsigned short id = arg1;
-    arg0->m_colPrm.m_unk00 = 2;
-    arg0->m_colPrm.m_unk04 = 2;
-    arg0->m_colPrmKeep = arg0->m_colPrm;
-    arg0->m_secta = 0;
-    arg0->m_unk110 = 0;
-    arg0->m_inuFunc = -1;
-    arg0->m_lastMtn = -1;
-    arg0->m_attachID = -1;
-    arg0->m_flg = 0;
-    arg0->m_unq = 0;
+    unsigned short id = uid;
+    self->m_colPrm.m_unk00 = 2;
+    self->m_colPrm.m_unk04 = 2;
+    self->m_colPrmKeep = self->m_colPrm;
+    self->m_secta = 0;
+    self->m_unk110 = 0;
+    self->m_inuFunc = -1;
+    self->m_lastMtn = -1;
+    self->m_attachID = -1;
+    self->m_flg = 0;
+    self->m_unq = 0;
 
     switch (id >> 9) {
     case 6:
@@ -1450,39 +1450,39 @@ extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
     case 8:
         break;
     case 4:
-        arg0->m_flg = 0;
+        self->m_flg = 0;
         break;
     case 5: {
-        GamUnq200 *p = unqGetRecord(g_gamMan.getUnqMan(), id);
-        arg0->m_scrBit = 0;
-        arg0->m_unk288 = p;
-        register void *sub PS2_REG("$5") = p->m_sub80;
-        int flags = p->m_flg;
-        arg0->m_unk290 = 1;
-        arg0->m_flg = flags;
-        arg0->m_unk284 = sub;
-        arg0->m_unq = p;
+        GamUnq200 *rec = unqGetRecord(g_gamMan.getUnqMan(), id);
+        self->m_scrBit = 0;
+        self->m_unk288 = rec;
+        register void *sub PS2_REG("$5") = rec->m_sub80;
+        int flags = rec->m_flg;
+        self->m_unk290 = 1;
+        self->m_flg = flags;
+        self->m_unk284 = sub;
+        self->m_unq = rec;
         break;
     }
     case 9:
-        arg0->m_doorId = -1;
-        arg0->m_unk294 = -1;
+        self->m_doorId = -1;
+        self->m_unk294 = -1;
         break;
     }
 
-    if (arg0->m_unq != 0) {
-        arg0->m_smellUid[0] = arg0->m_unq->m_common.m_smellUid1;
-        arg0->m_smellUid[1] = arg0->m_unq->m_common.m_smellUid2;
-        arg0->m_smellUid[2] = arg0->m_unq->m_common.m_smellUid3;
-        arg0->m_smellRange = arg0->m_unq->m_common.m_smellRange;
+    if (self->m_unq != 0) {
+        self->m_smellUid[0] = self->m_unq->m_common.m_smellUid1;
+        self->m_smellUid[1] = self->m_unq->m_common.m_smellUid2;
+        self->m_smellUid[2] = self->m_unq->m_common.m_smellUid3;
+        self->m_smellRange = self->m_unq->m_common.m_smellRange;
     }
 }
 
-extern "C" void fchrGetValue(ObjStat *arg0, int arg1, void *arg2)
+extern "C" void fchrGetValue(ObjStat *obj, int key, void *out)
 {
-    FCHRstat *fchr = (FCHRstat *)arg0;
+    FCHRstat *fchr = (FCHRstat *)obj;
 
-    switch (arg1) {
+    switch (key) {
     case 1:
     case 2:
     case 3:
@@ -1506,54 +1506,54 @@ extern "C" void fchrGetValue(ObjStat *arg0, int arg1, void *arg2)
     case 0x1003:
     case 0x1004:
     case 0x1005:
-        objGetValue(arg0, arg1, arg2);
+        objGetValue(obj, key, out);
         break;
     case 0x1F:
-        *(unsigned short *)arg2 = fchr->m_lp;
+        *(unsigned short *)out = fchr->m_lp;
         break;
     case 0x20:
-        *(int *)arg2 = fchr->m_doorId;
+        *(int *)out = fchr->m_doorId;
         break;
     case 0x21:
-        *(unsigned short *)arg2 = fchr->m_unk290;
+        *(unsigned short *)out = fchr->m_unk290;
         break;
     case 0x40:
-        *(int *)arg2 = fchr->m_scrBit;
+        *(int *)out = fchr->m_scrBit;
         break;
     case 0x43:
-        *(FCHRstatParam16 *)arg2 = fchr->m_placedPos;
+        *(FCHRstatParam16 *)out = fchr->m_placedPos;
         break;
     case 0x32:
-        *(unsigned short *)arg2 = fchr->m_unk28C_u16;
+        *(unsigned short *)out = fchr->m_unk28C_u16;
         break;
     case 0x33:
-        *(float *)arg2 = fchr->m_unk290_f;
+        *(float *)out = fchr->m_unk290_f;
         break;
     case 0x35:
     case 0x3A:
-        *(int *)arg2 = fchr->m_unk298;
+        *(int *)out = fchr->m_unk298;
         break;
     case 0x36:
     case 0x41:
-        *(int *)arg2 = fchr->m_doorId;
+        *(int *)out = fchr->m_doorId;
         break;
     case 0x37:
     case 0x3C:
-        *(int *)arg2 = fchr->m_unk290_i;
+        *(int *)out = fchr->m_unk290_i;
         break;
     case 0x34:
     case 0x38:
     case 0x3F:
-        *(int *)arg2 = fchr->m_unk294;
+        *(int *)out = fchr->m_unk294;
         break;
     default:
         break;
     }
 }
 
-extern "C" void fchrSetValue(FCHRstat *arg0, int arg1, void *arg2)
+extern "C" void fchrSetValue(FCHRstat *self, int key, void *src)
 {
-    switch (arg1) {
+    switch (key) {
     case 2:
     case 3:
     case 4:
@@ -1570,86 +1570,86 @@ extern "C" void fchrSetValue(FCHRstat *arg0, int arg1, void *arg2)
     case 0x1002:
     case 0x1003:
     case 0x1004:
-        objSetValue(arg0, arg1, arg2);
+        objSetValue(self, key, src);
         break;
     case 0x1F:
-        arg0->m_lp = *(unsigned short *)arg2;
+        self->m_lp = *(unsigned short *)src;
         break;
     case 0x21:
-        arg0->m_unk290 = *(unsigned short *)arg2;
+        self->m_unk290 = *(unsigned short *)src;
         break;
     case 0x40:
-        arg0->m_scrBit = *(int *)arg2;
+        self->m_scrBit = *(int *)src;
         break;
     case 0x43:
-        memcpy(&arg0->m_unk294, arg2, 0x10);
+        memcpy(&self->m_unk294, src, 0x10);
         break;
     case 0x32:
-        arg0->m_unk28C_u16 = *(unsigned short *)arg2;
+        self->m_unk28C_u16 = *(unsigned short *)src;
         break;
     case 0x33:
-        arg0->m_unk290_f = *(float *)arg2;
+        self->m_unk290_f = *(float *)src;
         break;
     case 0x20:
     case 0x36:
     case 0x41:
-        arg0->m_doorId = *(int *)arg2;
+        self->m_doorId = *(int *)src;
         break;
     case 0x35:
     case 0x3A:
-        arg0->m_unk298 = *(int *)arg2;
+        self->m_unk298 = *(int *)src;
         break;
     case 0x37:
     case 0x3C:
-        arg0->m_unk290_i = *(int *)arg2;
+        self->m_unk290_i = *(int *)src;
         break;
     case 0x34:
     case 0x38:
     case 0x3F:
-        arg0->m_unk294 = *(int *)arg2;
+        self->m_unk294 = *(int *)src;
         break;
     default:
         break;
     }
 }
 
-extern "C" void fchrGetPos(ObjStat *arg0, float *arg1)
+extern "C" void fchrGetPos(ObjStat *self, float *outPos)
 {
-    int chrID = arg0->m_chrID;
+    int chrID = self->m_chrID;
     if (chrID == -1) {
-        arg1[0] = arg0->m_posParam[0];
-        arg1[1] = arg0->m_posParam[1];
-        arg1[2] = arg0->m_posParam[2];
+        outPos[0] = self->m_posParam[0];
+        outPos[1] = self->m_posParam[1];
+        outPos[2] = self->m_posParam[2];
         return;
     }
     DogActor *actor = &D_006FE6A0[chrID];
-    arg1[0] = actor->m_pos.m_x;
-    arg1[1] = actor->m_pos.m_y;
-    arg1[2] = actor->m_pos.m_z;
+    outPos[0] = actor->m_pos.m_x;
+    outPos[1] = actor->m_pos.m_y;
+    outPos[2] = actor->m_pos.m_z;
 }
 
-extern "C" void fchrGetRot(ObjStat *arg0, float *arg1)
+extern "C" void fchrGetRot(ObjStat *self, float *outRot)
 {
-    int chrID = arg0->m_chrID;
+    int chrID = self->m_chrID;
     if (chrID == -1) {
-        arg1[0] = arg0->m_rotParam[0];
-        arg1[1] = arg0->m_rotParam[1];
-        arg1[2] = arg0->m_rotParam[2];
+        outRot[0] = self->m_rotParam[0];
+        outRot[1] = self->m_rotParam[1];
+        outRot[2] = self->m_rotParam[2];
         return;
     }
     DogActor *actor = &D_006FE6A0[chrID];
-    arg1[0] = actor->m_rot.m_x;
-    arg1[1] = actor->m_rot.m_y;
-    arg1[2] = actor->m_rot.m_z;
+    outRot[0] = actor->m_rot.m_x;
+    outRot[1] = actor->m_rot.m_y;
+    outRot[2] = actor->m_rot.m_z;
 }
 
-extern "C" void fchrSetPos(ObjStat *arg0, float *arg1)
+extern "C" void fchrSetPos(ObjStat *self, float *inPos)
 {
-    arg0->m_posParam[0] = arg1[0];
-    arg0->m_posParam[1] = arg1[1];
-    arg0->m_posParam[2] = arg1[2];
-    float *pos = arg0->m_posParam;
-    int chrID = arg0->m_chrID;
+    self->m_posParam[0] = inPos[0];
+    self->m_posParam[1] = inPos[1];
+    self->m_posParam[2] = inPos[2];
+    float *pos = self->m_posParam;
+    int chrID = self->m_chrID;
     if (chrID != -1) {
         DogActor *actor = &D_006FE6A0[chrID];
         actor->m_pos.m_x = pos[0];
@@ -1657,20 +1657,20 @@ extern "C" void fchrSetPos(ObjStat *arg0, float *arg1)
         actor->m_pos.m_z = pos[2];
         actor->m_dirty = 1;
     }
-    SctCell *secta = arg0->m_secta;
-    if ((secta == 0) || (arg0->m_flg & 0x40)) {
-        objSetSector(arg0, gamFindSector(&g_gamMan, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
+    SctCell *secta = self->m_secta;
+    if ((secta == 0) || (self->m_flg & 0x40)) {
+        objSetSector(self, gamFindSector(&g_gamMan, pos, secta, (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2));
     }
 }
 
-extern "C" void fchrSetRot(ObjStat *arg0, float *arg1)
+extern "C" void fchrSetRot(ObjStat *self, float *rot)
 {
-    int chrID = arg0->m_chrID;
-    arg0->m_rotParam[0] = arg1[0];
-    arg0->m_rotParam[1] = arg1[1];
-    arg0->m_rotParam[2] = arg1[2];
+    int chrID = self->m_chrID;
+    self->m_rotParam[0] = rot[0];
+    self->m_rotParam[1] = rot[1];
+    self->m_rotParam[2] = rot[2];
     if (chrID != -1) {
-        g_magSystem.setActorRot(chrID, arg0->m_rotParam);
+        g_magSystem.setActorRot(chrID, self->m_rotParam);
     }
 }
 
@@ -1678,18 +1678,18 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC6E8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC700);
 
-extern "C" int mapGetName(GamMapObj *arg0, unsigned int arg1, int arg2)
+extern "C" int mapGetName(GamMapObj *self, unsigned int kind, int mapNo)
 {
     WrdRoom *info;
 
     if (gamGetMapNo(&g_gamMan) != -1) {
-        if (arg2 == -1) {
+        if (mapNo == -1) {
             info = wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
         } else {
-            info = wrdGetRoom(&g_wrdSrv, arg2);
+            info = wrdGetRoom(&g_wrdSrv, mapNo);
         }
         if (info != 0) {
-            switch (arg1) {
+            switch (kind) {
             case 0:
                 return (int)info->m_strings[0];
             case 2:
@@ -1707,46 +1707,46 @@ extern "C" int mapGetName(GamMapObj *arg0, unsigned int arg1, int arg2)
 
 extern "C" float mapGetOriginX(GamMapObj *)
 {
-    float var_f0;
+    float originX;
     WrdRoom *info;
 
     info = wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
-    var_f0 = 0.0f;
+    originX = 0.0f;
     if (info != 0) {
-        var_f0 = info->m_origin[0];
+        originX = info->m_origin[0];
     }
-    return var_f0;
+    return originX;
 }
 
 extern "C" float mapGetOriginZ(GamMapObj *)
 {
-    float var_f0;
+    float originZ;
     WrdRoom *info;
 
     info = wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
-    var_f0 = 0.0f;
+    originZ = 0.0f;
     if (info != 0) {
-        var_f0 = info->m_origin[2];
+        originZ = info->m_origin[2];
     }
-    return var_f0;
+    return originZ;
 }
 
-extern "C" void mapConvertPos(GamMapObj *arg0, unsigned int arg1, float *arg2, int arg3)
+extern "C" void mapConvertPos(GamMapObj *self, unsigned int mode, float *outPos, int inPos)
 {
     WrdRoom *info;
 
-    switch (arg1) {
+    switch (mode) {
     case 0:
-        wrdWorldToRoom(&g_wrdSrv, arg2, (const float *)arg3, gamGetMapNo(&g_gamMan));
+        wrdWorldToRoom(&g_wrdSrv, outPos, (const float *)inPos, gamGetMapNo(&g_gamMan));
         return;
     case 1:
-        wrdRoomToWorld(&g_wrdSrv, arg2, gamGetMapNo(&g_gamMan), (const float *)arg3);
+        wrdRoomToWorld(&g_wrdSrv, outPos, gamGetMapNo(&g_gamMan), (const float *)inPos);
         return;
     case 2:
         info = wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
-        arg2[0] = info->m_origin[0];
-        arg2[1] = 0.0f;
-        arg2[2] = info->m_origin[2];
+        outPos[0] = info->m_origin[0];
+        outPos[1] = 0.0f;
+        outPos[2] = info->m_origin[2];
         return;
     case 3:
     case 4:
@@ -1754,56 +1754,56 @@ extern "C" void mapConvertPos(GamMapObj *arg0, unsigned int arg1, float *arg2, i
     }
 }
 
-static inline void getPcPos_1DBB38(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcPos); }
+static inline void getPcPos_1DBB38(GamMan *gam, float *dst) { vu0CopyVector(dst, gam->m_pcPos); }
 
-extern "C" void mapGetPcScreenPos(GamMapObj *arg0, int arg1, float *arg2)
+extern "C" void mapGetPcScreenPos(GamMapObj *self, int mode, float *outPos)
 {
     float pos[4] __attribute__((aligned(16)));
     getPcPos_1DBB38(&g_gamMan, pos);
-    mapToScreen(arg0, arg1, pos, arg2);
+    mapToScreen(self, mode, pos, outPos);
 }
 
-extern "C" void mapWorldToScreen(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
+extern "C" void mapWorldToScreen(GamMapObj *self, int mode, const float *inPos, float *outPos)
 {
-    float v[4] __attribute__((aligned(16)));
-    float ofsX = mapGetOriginX(arg0);
-    float ofsZ = mapGetOriginZ(arg0);
-    vu0CopyVector(v, arg2);
-    v[0] = (g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_W] * -(v[0] + ofsX)) / g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_W] + g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_X];
-    v[2] = (g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_H] * (v[2] + ofsZ)) / g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_D] + g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_Y];
-    vu0CopyVector(arg3, v);
+    float scaledPos[4] __attribute__((aligned(16)));
+    float ofsX = mapGetOriginX(self);
+    float ofsZ = mapGetOriginZ(self);
+    vu0CopyVector(scaledPos, inPos);
+    scaledPos[0] = (g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_MAP_W] * -(scaledPos[0] + ofsX)) / g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_WORLD_W] + g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_MAP_X];
+    scaledPos[2] = (g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_MAP_H] * (scaledPos[2] + ofsZ)) / g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_WORLD_D] + g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_MAP_Y];
+    vu0CopyVector(outPos, scaledPos);
 }
 
 
-extern "C" void mapToScreen(GamMapObj *arg0, int arg1, const float *arg2, float *arg3)
+extern "C" void mapToScreen(GamMapObj *self, int mode, const float *inPos, float *outPos)
 {
-    float v[4] __attribute__((aligned(16)));
-    vu0CopyVector(v, arg2);
-    v[0] = (g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_W] * -v[0]) / g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_W] + g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_X];
-    v[2] = (g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_H] * v[2]) / g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_D] + g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_Y];
-    vu0CopyVector(arg3, v);
+    float scaledPos[4] __attribute__((aligned(16)));
+    vu0CopyVector(scaledPos, inPos);
+    scaledPos[0] = (g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_MAP_W] * -scaledPos[0]) / g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_WORLD_W] + g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_MAP_X];
+    scaledPos[2] = (g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_MAP_H] * scaledPos[2]) / g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_WORLD_D] + g_mapScaleTable[mode * MAPSCALE_NUM + MAPSCALE_MAP_Y];
+    vu0CopyVector(outPos, scaledPos);
 }
 
 
-extern "C" void mapReadInfo(GamMapObj *arg0, void *)
+extern "C" void mapReadInfo(GamMapObj *self, void *)
 {
     WrdRoom *info =
         wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
     if (info == 0) {
-        arg0->m_floorNo = 0;
+        self->m_floorNo = 0;
         return;
     }
-    arg0->m_floorNo = info->m_floorPlace[0];
-    arg0->m_placeNo = info->m_floorPlace[1];
+    self->m_floorNo = info->m_floorPlace[0];
+    self->m_placeNo = info->m_floorPlace[1];
 }
 
 extern "C" void func_001DBD4C(void) {
 }
 
-extern "C" int mapGetPlace(GamMapObj *arg0)
+extern "C" int mapGetPlace(GamMapObj *self)
 {
     if (!g_gamMan.chkSysFlg2(0x40000)) {
-        return arg0->m_placeNo;
+        return self->m_placeNo;
     }
     return g_gamMan.m_diffPlace;
 }
@@ -1813,7 +1813,7 @@ static inline bool chkGameFlag(unsigned int flags, unsigned int mask)
     return (flags & mask) != 0;
 }
 
-extern "C" int mapGetFloor(GamMapObj *arg0)
+extern "C" int mapGetFloor(GamMapObj *self)
 {
     int ret;
 
@@ -1828,37 +1828,37 @@ extern "C" int mapGetFloor(GamMapObj *arg0)
         } else if (chkGameFlag(flags, 4)) {
             ret = 3;
         } else {
-            ret = arg0->m_floorNo;
+            ret = self->m_floorNo;
         }
     }
-    if (arg0->m_floorNo == 4) {
+    if (self->m_floorNo == 4) {
         return 4;
     }
     return ret;
 }
 
 #include "unk/MagLifeWindowDebug.h"
-static inline void pcPosOf(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcPos); }
-static inline void pcRotOf(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcRot); }
-extern "C" int mapGetMarkers(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
+static inline void pcPosOf(GamMan *gam, float *dst) { vu0CopyVector(dst, gam->m_pcPos); }
+static inline void pcRotOf(GamMan *gam, float *dst) { vu0CopyVector(dst, gam->m_pcRot); }
+extern "C" int mapGetMarkers(GamMapObj *self, int floor, GamMapMarker *markers)
 {
     int ret = 0;
-    float v0[4] __attribute__((aligned(16)));
-    float v1[4] __attribute__((aligned(16)));
+    float actorPos[4] __attribute__((aligned(16)));
+    float actorRot[4] __attribute__((aligned(16)));
 
     if (!g_gamMan.chkSysFlg2(0x40000)) {
-        int s1 = gamGetPlaceNo(&g_gamMan);
-        arg2->m_kind = 1;
-        pcPosOf(&g_gamMan, v0);
-        pcRotOf(&g_gamMan, v1);
-        mapWorldToScreen(arg0, s1, v0, arg2->m_pos);
-        arg2->m_yaw = v1[1];
-        arg2++;
-        arg2->m_kind = 2;
-        bwnGetPos(v0);
-        bwnGetRot(v1);
-        mapWorldToScreen(arg0, s1, v0, arg2->m_pos);
-        arg2->m_yaw = v1[1];
+        int placeNo = gamGetPlaceNo(&g_gamMan);
+        markers->m_kind = 1;
+        pcPosOf(&g_gamMan, actorPos);
+        pcRotOf(&g_gamMan, actorRot);
+        mapWorldToScreen(self, placeNo, actorPos, markers->m_pos);
+        markers->m_yaw = actorRot[1];
+        markers++;
+        markers->m_kind = 2;
+        bwnGetPos(actorPos);
+        bwnGetRot(actorRot);
+        mapWorldToScreen(self, placeNo, actorPos, markers->m_pos);
+        markers->m_yaw = actorRot[1];
         ret = 2;
     }
     return ret;
@@ -1867,300 +1867,300 @@ extern "C" int mapGetMarkers(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
 extern "C" void func_001DBEF0(void) {
 }
 
-extern "C" void unqInit(GamUnqMan *arg0, GamTrgUnqHeader *arg1)
+extern "C" void unqInit(GamUnqMan *self, GamTrgUnqHeader *hdr)
 {
-    arg0->m_raw = arg1;
-    int *off = arg1->m_off;
-    char *base = arg1->m_tables;
-    int off0 = arg1->m_off[0];
-    arg0->m_a0 = (GamUnqA0 *)base;
-    arg0->m_a1 = (GamUnqA0 *)(base + (off[1] - off0));
-    arg0->m_a2 = (GamUnqC0_90 *)(base + (off[2] - off0));
-    arg0->m_a3 = (GamUnqE0 *)(base + (off[3] - off0));
-    arg0->m_a4 = (GamUnqC0_B0 *)(base + (off[4] - off0));
-    arg0->m_a5 = (GamUnq200 *)(base + (off[5] - off0));
-    arg0->m_a6 = (GamUnqC0_B0 *)(base + (off[6] - off0));
-    arg0->m_a7 = (GamUnqC0_B0 *)(base + (off[7] - off0));
-    arg0->m_a8 = (GamUnqC0_B0 *)(base + (off[8] - off0));
-    arg0->m_a9 = (GamUnqC0_B0 *)(base + (off[9] - off0));
+    self->m_raw = hdr;
+    int *off = hdr->m_off;
+    char *base = hdr->m_tables;
+    int off0 = hdr->m_off[0];
+    self->m_a0 = (GamUnqA0 *)base;
+    self->m_a1 = (GamUnqA0 *)(base + (off[1] - off0));
+    self->m_a2 = (GamUnqC0_90 *)(base + (off[2] - off0));
+    self->m_a3 = (GamUnqE0 *)(base + (off[3] - off0));
+    self->m_a4 = (GamUnqC0_B0 *)(base + (off[4] - off0));
+    self->m_a5 = (GamUnq200 *)(base + (off[5] - off0));
+    self->m_a6 = (GamUnqC0_B0 *)(base + (off[6] - off0));
+    self->m_a7 = (GamUnqC0_B0 *)(base + (off[7] - off0));
+    self->m_a8 = (GamUnqC0_B0 *)(base + (off[8] - off0));
+    self->m_a9 = (GamUnqC0_B0 *)(base + (off[9] - off0));
 }
 
 extern const float g_mapScaleTable[26] ALIGNED(8) = {
 38400,6400,3072,512,24,514,6400,6400,512,512,128,354,6400,6400,512,512,155,185,0,0,0,0,0,0,0,0};
 
-extern "C" GamUnq200 *unqGetRecord(GamUnqMan *arg0, unsigned short arg1)
+extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid)
 {
-    int idx = arg1 & 0x1FF;
-    switch (arg1 >> 9) {
+    int idx = uid & 0x1FF;
+    switch (uid >> 9) {
     case 0:
-        return (GamUnq200 *)&arg0->m_a0[idx];
+        return (GamUnq200 *)&self->m_a0[idx];
     case 1:
-        return (GamUnq200 *)&arg0->m_a1[idx];
+        return (GamUnq200 *)&self->m_a1[idx];
     case 2:
-        return (GamUnq200 *)&arg0->m_a2[idx];
+        return (GamUnq200 *)&self->m_a2[idx];
     case 3:
-        return (GamUnq200 *)&arg0->m_a3[idx];
+        return (GamUnq200 *)&self->m_a3[idx];
     case 4:
-        return (GamUnq200 *)&arg0->m_a4[idx];
+        return (GamUnq200 *)&self->m_a4[idx];
     case 5:
-        return (GamUnq200 *)&arg0->m_a5[idx];
+        return (GamUnq200 *)&self->m_a5[idx];
     case 6:
-        return (GamUnq200 *)&arg0->m_a6[idx];
+        return (GamUnq200 *)&self->m_a6[idx];
     case 7:
-        return (GamUnq200 *)&arg0->m_a7[idx];
+        return (GamUnq200 *)&self->m_a7[idx];
     case 8:
-        return (GamUnq200 *)&arg0->m_a8[idx];
+        return (GamUnq200 *)&self->m_a8[idx];
     case 9:
-        return (GamUnq200 *)&arg0->m_a9[idx];
+        return (GamUnq200 *)&self->m_a9[idx];
     default:
         return 0;
     }
 }
 
-extern "C" void unqSetValue(GamUnqMan *arg0, unsigned short arg1, int arg2, void *arg3)
+extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *src)
 {
-    int idx = arg1 & 0x1FF;
+    int idx = uid & 0x1FF;
 
-    switch (arg1 >> 9) {
+    switch (uid >> 9) {
     case 0: {
-        GamUnqA0 *p = &arg0->m_a0[idx];
-        switch (arg2) {
+        GamUnqA0 *rec = &self->m_a0[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         }
         break;
     }
     case 1: {
-        GamUnqA0 *p = &arg0->m_a1[idx];
-        switch (arg2) {
+        GamUnqA0 *rec = &self->m_a1[idx];
+        switch (key) {
         case 0x1C:
-            p->m_stat.m_maxLp = *(unsigned short *)arg3;
+            rec->m_stat.m_maxLp = *(unsigned short *)src;
             return;
         case 0x10:
-            p->m_common.m_smellUid1 = *(unsigned short *)arg3;
+            rec->m_common.m_smellUid1 = *(unsigned short *)src;
             return;
         case 0x11:
-            p->m_common.m_smellUid2 = *(unsigned short *)arg3;
+            rec->m_common.m_smellUid2 = *(unsigned short *)src;
             return;
         case 0x12:
-            p->m_common.m_smellUid3 = *(unsigned short *)arg3;
+            rec->m_common.m_smellUid3 = *(unsigned short *)src;
             return;
         }
         break;
     }
     case 2: {
-        GamUnqC0_90 *p = &arg0->m_a2[idx];
-        switch (arg2) {
+        GamUnqC0_90 *rec = &self->m_a2[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         case 0x4F:
-            p->m_emyAttrs[0] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[0] = *(unsigned short *)src;
             return;
         case 0x50:
-            p->m_emyAttrs[1] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[1] = *(unsigned short *)src;
             return;
         case 0x51:
-            p->m_emyAttrs[2] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[2] = *(unsigned short *)src;
             return;
         case 0x52:
-            p->m_emyAttrs[3] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[3] = *(unsigned short *)src;
             return;
         case 0x53:
-            p->m_emyAttrs[4] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[4] = *(unsigned short *)src;
             return;
         case 0x54:
-            p->m_emyAttrs[5] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[5] = *(unsigned short *)src;
             return;
         case 0x55:
-            p->m_emyAttrs[6] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[6] = *(unsigned short *)src;
             return;
         case 0x56:
-            p->m_emyAttrs[7] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[7] = *(unsigned short *)src;
             return;
         case 0x57:
-            p->m_emyAttrs[8] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[8] = *(unsigned short *)src;
             return;
         case 0x58:
-            p->m_emyAttrs[9] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[9] = *(unsigned short *)src;
             return;
         case 0x70:
-            p->m_emyAttrs[10] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[10] = *(unsigned short *)src;
             return;
         case 0x71:
-            p->m_emyAttrs[11] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[11] = *(unsigned short *)src;
             return;
         case 0x72:
-            p->m_emyAttrs[12] = *(unsigned short *)arg3;
+            rec->m_emyAttrs[12] = *(unsigned short *)src;
             return;
         }
         break;
     }
     case 3: {
-        GamUnqE0 *p = &arg0->m_a3[idx];
-        switch (arg2) {
+        GamUnqE0 *rec = &self->m_a3[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         case 0x75:
-            p->m_unkD4[0] = *(unsigned short *)arg3;
+            rec->m_unkD4[0] = *(unsigned short *)src;
             return;
         case 0x76:
-            p->m_unkD4[1] = *(unsigned short *)arg3;
+            rec->m_unkD4[1] = *(unsigned short *)src;
             return;
         }
         break;
     }
     case 4: {
-        GamUnqC0_B0 *p = &arg0->m_a4[idx];
-        switch (arg2) {
+        GamUnqC0_B0 *rec = &self->m_a4[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         case 0x1D:
-            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            rec->m_sub80[0x12] = *(unsigned short *)src;
             return;
         case 0x1E:
-            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            rec->m_sub80[0x13] = *(unsigned short *)src;
             return;
         }
         break;
     }
     case 5: {
-        GamUnq200 *p = &arg0->m_a5[idx];
-        switch (arg2) {
+        GamUnq200 *rec = &self->m_a5[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         case 0x1D:
-            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            rec->m_sub80[0x12] = *(unsigned short *)src;
             return;
         case 0x1E:
-            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            rec->m_sub80[0x13] = *(unsigned short *)src;
             return;
         case 0x31:
-            p->m_unk1D8[0] = *(unsigned short *)arg3;
+            rec->m_unk1D8[0] = *(unsigned short *)src;
             return;
         case 0x42:
-            p->m_boardId = *(int *)arg3;
+            rec->m_boardId = *(int *)src;
             return;
         }
         break;
     }
     case 6: {
-        GamUnqC0_B0 *p = &arg0->m_a6[idx];
-        switch (arg2) {
+        GamUnqC0_B0 *rec = &self->m_a6[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         case 0x1D:
-            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            rec->m_sub80[0x12] = *(unsigned short *)src;
             return;
         case 0x1E:
-            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            rec->m_sub80[0x13] = *(unsigned short *)src;
             return;
         }
         break;
     }
     case 7: {
-        GamUnqC0_B0 *p = &arg0->m_a7[idx];
-        switch (arg2) {
+        GamUnqC0_B0 *rec = &self->m_a7[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         case 0x1D:
-            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            rec->m_sub80[0x12] = *(unsigned short *)src;
             return;
         case 0x1E:
-            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            rec->m_sub80[0x13] = *(unsigned short *)src;
             return;
         }
         break;
     }
     case 8: {
-        GamUnqC0_B0 *p = &arg0->m_a8[idx];
-        switch (arg2) {
+        GamUnqC0_B0 *rec = &self->m_a8[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         case 0x1D:
-            p->m_sub80[0x12] = *(unsigned short *)arg3;
+            rec->m_sub80[0x12] = *(unsigned short *)src;
             return;
         case 0x1E:
-            p->m_sub80[0x13] = *(unsigned short *)arg3;
+            rec->m_sub80[0x13] = *(unsigned short *)src;
             return;
         case 0x39:
-            p->m_itemAttrs[0] = *(unsigned short *)arg3;
+            rec->m_itemAttrs[0] = *(unsigned short *)src;
             return;
         }
         break;
     }
     case 9: {
-        GamUnqC0_B0 *p = &arg0->m_a9[idx];
-        switch (arg2) {
+        GamUnqC0_B0 *rec = &self->m_a9[idx];
+        switch (key) {
         case 0x10:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid1;
+            *(unsigned short *)src = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid2;
+            *(unsigned short *)src = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)arg3 = p->m_common.m_smellUid3;
+            *(unsigned short *)src = rec->m_common.m_smellUid3;
             return;
         case 0x1D:
-            *(unsigned short *)arg3 = p->m_sub80[0x12];
+            *(unsigned short *)src = rec->m_sub80[0x12];
             return;
         case 0x1E:
-            *(unsigned short *)arg3 = p->m_sub80[0x13];
+            *(unsigned short *)src = rec->m_sub80[0x13];
             return;
         }
         break;
@@ -2175,714 +2175,714 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
 
     switch (uid >> 9) {
     case 0: {
-        GamUnqA0 *p = &theMan->m_a0[idx];
+        GamUnqA0 *rec = &theMan->m_a0[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            *(const char **)theValue = p->m_common.m_nameEng;
+            *(const char **)theValue = rec->m_common.m_nameEng;
             return;
         case 0xC:
-            *(const char **)theValue = p->m_common.m_nameJpn;
+            *(const char **)theValue = rec->m_common.m_nameJpn;
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x1C:
-            *(unsigned short *)theValue = p->m_stat.m_maxLp;
+            *(unsigned short *)theValue = rec->m_stat.m_maxLp;
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_stat.m_st;
+            *(unsigned short *)theValue = rec->m_stat.m_st;
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_stat.m_def;
+            *(unsigned short *)theValue = rec->m_stat.m_def;
             return;
         case 0x1F:
-            *(unsigned short *)theValue = p->m_stat.m_avoid;
+            *(unsigned short *)theValue = rec->m_stat.m_avoid;
             return;
         case 0x20:
-            *(unsigned short *)theValue = p->m_stat.m_agi;
+            *(unsigned short *)theValue = rec->m_stat.m_agi;
             return;
         case 0x21:
-            *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
+            *(float *)theValue = (float)rec->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
             return;
         }
         break;
     }
     case 1: {
-        GamUnqA0 *p = &theMan->m_a1[idx];
+        GamUnqA0 *rec = &theMan->m_a1[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            *(const char **)theValue = p->m_common.m_nameEng;
+            *(const char **)theValue = rec->m_common.m_nameEng;
             return;
         case 0xC:
-            *(const char **)theValue = p->m_common.m_nameJpn;
+            *(const char **)theValue = rec->m_common.m_nameJpn;
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x1C:
-            *(unsigned short *)theValue = p->m_stat.m_maxLp;
+            *(unsigned short *)theValue = rec->m_stat.m_maxLp;
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_stat.m_st;
+            *(unsigned short *)theValue = rec->m_stat.m_st;
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_stat.m_def;
+            *(unsigned short *)theValue = rec->m_stat.m_def;
             return;
         case 0x1F:
-            *(unsigned short *)theValue = p->m_stat.m_avoid;
+            *(unsigned short *)theValue = rec->m_stat.m_avoid;
             return;
         case 0x20:
-            *(unsigned short *)theValue = p->m_stat.m_agi;
+            *(unsigned short *)theValue = rec->m_stat.m_agi;
             return;
         case 0x21:
-            *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
+            *(float *)theValue = (float)rec->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
             return;
         }
         break;
     }
     case 2: {
-        GamUnqC0_90 *p = &theMan->m_a2[idx];
+        GamUnqC0_90 *rec = &theMan->m_a2[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            *(const char **)theValue = p->m_common.m_nameEng;
+            *(const char **)theValue = rec->m_common.m_nameEng;
             return;
         case 0xC:
-            *(const char **)theValue = p->m_common.m_nameJpn;
+            *(const char **)theValue = rec->m_common.m_nameJpn;
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x1C:
-            *(unsigned short *)theValue = p->m_stat.m_maxLp;
+            *(unsigned short *)theValue = rec->m_stat.m_maxLp;
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_stat.m_st;
+            *(unsigned short *)theValue = rec->m_stat.m_st;
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_stat.m_def;
+            *(unsigned short *)theValue = rec->m_stat.m_def;
             return;
         case 0x1F:
-            *(unsigned short *)theValue = p->m_stat.m_avoid;
+            *(unsigned short *)theValue = rec->m_stat.m_avoid;
             return;
         case 0x20:
-            *(unsigned short *)theValue = p->m_stat.m_agi;
+            *(unsigned short *)theValue = rec->m_stat.m_agi;
             return;
         case 0x21:
-            *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
+            *(float *)theValue = (float)rec->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
             return;
         case 0x4F:
-            *(unsigned short *)theValue = p->m_emyAttrs[0];
+            *(unsigned short *)theValue = rec->m_emyAttrs[0];
             return;
         case 0x50:
-            *(unsigned short *)theValue = p->m_emyAttrs[1];
+            *(unsigned short *)theValue = rec->m_emyAttrs[1];
             return;
         case 0x51:
-            *(unsigned short *)theValue = p->m_emyAttrs[2];
+            *(unsigned short *)theValue = rec->m_emyAttrs[2];
             return;
         case 0x52:
-            *(unsigned short *)theValue = p->m_emyAttrs[3];
+            *(unsigned short *)theValue = rec->m_emyAttrs[3];
             return;
         case 0x53:
-            *(unsigned short *)theValue = p->m_emyAttrs[4];
+            *(unsigned short *)theValue = rec->m_emyAttrs[4];
             return;
         case 0x54:
-            *(unsigned short *)theValue = p->m_emyAttrs[5];
+            *(unsigned short *)theValue = rec->m_emyAttrs[5];
             return;
         case 0x55:
-            *(unsigned short *)theValue = p->m_emyAttrs[6];
+            *(unsigned short *)theValue = rec->m_emyAttrs[6];
             return;
         case 0x56:
-            *(unsigned short *)theValue = p->m_emyAttrs[7];
+            *(unsigned short *)theValue = rec->m_emyAttrs[7];
             return;
         case 0x57:
-            *(unsigned short *)theValue = p->m_emyAttrs[8];
+            *(unsigned short *)theValue = rec->m_emyAttrs[8];
             return;
         case 0x58:
-            *(unsigned short *)theValue = p->m_emyAttrs[9];
+            *(unsigned short *)theValue = rec->m_emyAttrs[9];
             return;
         case 0x70:
-            *(unsigned short *)theValue = p->m_emyAttrs[10];
+            *(unsigned short *)theValue = rec->m_emyAttrs[10];
             return;
         case 0x71:
-            *(unsigned short *)theValue = p->m_emyAttrs[11];
+            *(unsigned short *)theValue = rec->m_emyAttrs[11];
             return;
         case 0x72:
-            *(unsigned short *)theValue = p->m_emyAttrs[12];
+            *(unsigned short *)theValue = rec->m_emyAttrs[12];
             return;
         }
         break;
     }
     case 3: {
-        GamUnqE0 *p = &theMan->m_a3[idx];
+        GamUnqE0 *rec = &theMan->m_a3[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            *(const char **)theValue = p->m_common.m_nameEng;
+            *(const char **)theValue = rec->m_common.m_nameEng;
             return;
         case 0xC:
-            *(const char **)theValue = p->m_common.m_nameJpn;
+            *(const char **)theValue = rec->m_common.m_nameJpn;
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x1C:
-            *(unsigned short *)theValue = p->m_stat.m_maxLp;
+            *(unsigned short *)theValue = rec->m_stat.m_maxLp;
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_stat.m_st;
+            *(unsigned short *)theValue = rec->m_stat.m_st;
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_stat.m_def;
+            *(unsigned short *)theValue = rec->m_stat.m_def;
             return;
         case 0x1F:
-            *(unsigned short *)theValue = p->m_stat.m_avoid;
+            *(unsigned short *)theValue = rec->m_stat.m_avoid;
             return;
         case 0x20:
-            *(unsigned short *)theValue = p->m_stat.m_agi;
+            *(unsigned short *)theValue = rec->m_stat.m_agi;
             return;
         case 0x21:
-            *(float *)theValue = (float)p->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
+            *(float *)theValue = (float)rec->m_stat.m_neckRotRange * 3.14159265358979323846 / 180.0;
             return;
         case 0x73:
-            do { strncpy((char *)theValue, p->m_unkB4, 0x20); } while (0);
+            do { strncpy((char *)theValue, rec->m_unkB4, 0x20); } while (0);
             return;
         case 0x74:
-            do { strncpy((char *)theValue, p->m_unk94, 0x20); } while (0);
+            do { strncpy((char *)theValue, rec->m_unk94, 0x20); } while (0);
             return;
         case 0x75:
-            *(unsigned short *)theValue = p->m_unkD4[0];
+            *(unsigned short *)theValue = rec->m_unkD4[0];
             return;
         case 0x76:
-            *(unsigned short *)theValue = p->m_unkD4[1];
+            *(unsigned short *)theValue = rec->m_unkD4[1];
             return;
         }
         break;
     }
     case 4: {
-        GamUnqC0_B0 *p = &theMan->m_a4[idx];
+        GamUnqC0_B0 *rec = &theMan->m_a4[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            *(const char **)theValue = p->m_common.m_nameEng;
+            *(const char **)theValue = rec->m_common.m_nameEng;
             return;
         case 0xC:
-            *(const char **)theValue = p->m_common.m_nameJpn;
+            *(const char **)theValue = rec->m_common.m_nameJpn;
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x19:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[0], 8); } while (0);
             return;
         case 0x1A:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[4], 8); } while (0);
             return;
         case 0x1B:
-            *(unsigned short *)theValue = p->m_sub80[16];
+            *(unsigned short *)theValue = rec->m_sub80[16];
             return;
         case 0x1C:
-            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            vu0CopyVector((float *)theValue, (const float *)&rec->m_sub80[8]);
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_sub80[18];
+            *(unsigned short *)theValue = rec->m_sub80[18];
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_sub80[19];
+            *(unsigned short *)theValue = rec->m_sub80[19];
             return;
         }
         break;
     }
     case 5: {
         if (theMan->m_a5 == 0) return;
-        GamUnq200 *p = &theMan->m_a5[idx];
-        if (p == 0) return;
+        GamUnq200 *rec = &theMan->m_a5[idx];
+        if (rec == 0) return;
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            *(const char **)theValue = p->m_common.m_nameEng;
+            *(const char **)theValue = rec->m_common.m_nameEng;
             return;
         case 0xC:
-            *(const char **)theValue = p->m_common.m_nameJpn;
+            *(const char **)theValue = rec->m_common.m_nameJpn;
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x13:
-            *(float *)theValue = p->m_common.m_smellRange;
+            *(float *)theValue = rec->m_common.m_smellRange;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x19:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[0], 8); } while (0);
             return;
         case 0x1A:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[4], 8); } while (0);
             return;
         case 0x1B:
-            *(unsigned short *)theValue = p->m_sub80[16];
+            *(unsigned short *)theValue = rec->m_sub80[16];
             return;
         case 0x1C:
-            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            vu0CopyVector((float *)theValue, (const float *)&rec->m_sub80[8]);
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_sub80[18];
+            *(unsigned short *)theValue = rec->m_sub80[18];
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_sub80[19];
+            *(unsigned short *)theValue = rec->m_sub80[19];
             return;
         case 0x22:
-            *(unsigned short *)theValue = p->m_itemAttrs[0];
+            *(unsigned short *)theValue = rec->m_itemAttrs[0];
             return;
         case 0x23:
-            *(unsigned short *)theValue = p->m_itemAttrs[1];
+            *(unsigned short *)theValue = rec->m_itemAttrs[1];
             return;
         case 0x24:
-            *(unsigned short *)theValue = p->m_itemAttrs[2];
+            *(unsigned short *)theValue = rec->m_itemAttrs[2];
             return;
         case 0x25:
-            *(const char **)theValue = p->m_text;
+            *(const char **)theValue = rec->m_text;
             return;
         case 0x2F:
-            *(unsigned short *)theValue = p->m_unk1BA;
+            *(unsigned short *)theValue = rec->m_unk1BA;
             return;
         case 0x26:
-            *(unsigned short *)theValue = p->m_unk1BC;
+            *(unsigned short *)theValue = rec->m_unk1BC;
             return;
         case 0x27:
-            *(unsigned short *)theValue = p->m_attackType;
+            *(unsigned short *)theValue = rec->m_attackType;
             return;
         case 0x28:
-            *(unsigned short *)theValue = p->m_atkAttr;
+            *(unsigned short *)theValue = rec->m_atkAttr;
             return;
         case 0x29:
-            *(unsigned short *)theValue = p->m_unk1C2;
+            *(unsigned short *)theValue = rec->m_unk1C2;
             return;
         case 0x2A:
-            *(int *)theValue = p->m_atkBonus;
+            *(int *)theValue = rec->m_atkBonus;
             return;
         case 0x2B:
-            *(float *)theValue = p->m_atkMul;
+            *(float *)theValue = rec->m_atkMul;
             return;
         case 0x2C:
-            *(unsigned short *)theValue = p->m_unk1CC;
+            *(unsigned short *)theValue = rec->m_unk1CC;
             return;
         case 0x2D:
-            *(unsigned short *)theValue = p->m_healPct;
+            *(unsigned short *)theValue = rec->m_healPct;
             return;
         case 0x2E:
-            *(unsigned short *)theValue = p->m_unk1D0;
+            *(unsigned short *)theValue = rec->m_unk1D0;
             return;
         case 0x30:
-            *(float *)theValue = p->m_atkRange;
+            *(float *)theValue = rec->m_atkRange;
             return;
         case 0x31:
-            *(unsigned short *)theValue = p->m_unk1D8[0];
+            *(unsigned short *)theValue = rec->m_unk1D8[0];
             return;
         case 0x42:
-            *(int *)theValue = p->m_boardId;
+            *(int *)theValue = rec->m_boardId;
             return;
         }
         break;
     }
     case 6: {
-        GamUnqC0_B0 *p = &theMan->m_a6[idx];
+        GamUnqC0_B0 *rec = &theMan->m_a6[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            *(const char **)theValue = p->m_common.m_nameEng;
+            *(const char **)theValue = rec->m_common.m_nameEng;
             return;
         case 0xC:
-            *(const char **)theValue = p->m_common.m_nameJpn;
+            *(const char **)theValue = rec->m_common.m_nameJpn;
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x19:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[0], 8); } while (0);
             return;
         case 0x1A:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[4], 8); } while (0);
             return;
         case 0x1B:
-            *(unsigned short *)theValue = p->m_sub80[16];
+            *(unsigned short *)theValue = rec->m_sub80[16];
             return;
         case 0x1C:
-            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            vu0CopyVector((float *)theValue, (const float *)&rec->m_sub80[8]);
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_sub80[18];
+            *(unsigned short *)theValue = rec->m_sub80[18];
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_sub80[19];
+            *(unsigned short *)theValue = rec->m_sub80[19];
             return;
         }
         break;
     }
     case 7: {
-        GamUnqC0_B0 *p = &theMan->m_a7[idx];
+        GamUnqC0_B0 *rec = &theMan->m_a7[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            do { strncpy((char *)theValue, p->m_common.m_nameEng, 0x20); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nameEng, 0x20); } while (0);
             return;
         case 0xC:
-            do { strncpy((char *)theValue, p->m_common.m_nameJpn, 0x20); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nameJpn, 0x20); } while (0);
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x19:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[0], 8); } while (0);
             return;
         case 0x1A:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[4], 8); } while (0);
             return;
         case 0x1B:
-            *(unsigned short *)theValue = p->m_sub80[16];
+            *(unsigned short *)theValue = rec->m_sub80[16];
             return;
         case 0x1C:
-            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            vu0CopyVector((float *)theValue, (const float *)&rec->m_sub80[8]);
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_sub80[18];
+            *(unsigned short *)theValue = rec->m_sub80[18];
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_sub80[19];
+            *(unsigned short *)theValue = rec->m_sub80[19];
             return;
         }
         break;
     }
     case 8: {
-        GamUnqC0_B0 *p = &theMan->m_a8[idx];
+        GamUnqC0_B0 *rec = &theMan->m_a8[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            do { strncpy((char *)theValue, p->m_common.m_nameEng, 0x20); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nameEng, 0x20); } while (0);
             return;
         case 0xC:
-            do { strncpy((char *)theValue, p->m_common.m_nameJpn, 0x20); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nameJpn, 0x20); } while (0);
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x19:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[0], 8); } while (0);
             return;
         case 0x1A:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[4], 8); } while (0);
             return;
         case 0x1B:
-            *(unsigned short *)theValue = p->m_sub80[16];
+            *(unsigned short *)theValue = rec->m_sub80[16];
             return;
         case 0x1C:
-            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            vu0CopyVector((float *)theValue, (const float *)&rec->m_sub80[8]);
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_sub80[18];
+            *(unsigned short *)theValue = rec->m_sub80[18];
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_sub80[19];
+            *(unsigned short *)theValue = rec->m_sub80[19];
             return;
         case 0x39:
-            *(unsigned short *)theValue = p->m_itemAttrs[0];
+            *(unsigned short *)theValue = rec->m_itemAttrs[0];
             return;
         }
         break;
     }
     case 9: {
-        GamUnqC0_B0 *p = &theMan->m_a9[idx];
+        GamUnqC0_B0 *rec = &theMan->m_a9[idx];
         switch (theKind) {
         case 0x2:
-            *(unsigned short *)theValue = p->m_common.m_unk40;
+            *(unsigned short *)theValue = rec->m_common.m_unk40;
             return;
         case 0xB:
-            *(const char **)theValue = p->m_common.m_nameEng;
+            *(const char **)theValue = rec->m_common.m_nameEng;
             return;
         case 0xC:
-            *(const char **)theValue = p->m_common.m_nameJpn;
+            *(const char **)theValue = rec->m_common.m_nameJpn;
             return;
         case 0xD:
-            *(unsigned short *)theValue = p->m_common.m_iconNo;
+            *(unsigned short *)theValue = rec->m_common.m_iconNo;
             return;
         case 0xE:
-            *(unsigned short *)theValue = p->m_common.m_chrIdHigh;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdHigh;
             return;
         case 0xF:
-            *(unsigned short *)theValue = p->m_common.m_chrIdLow;
+            *(unsigned short *)theValue = rec->m_common.m_chrIdLow;
             return;
         case 0x10:
-            *(unsigned short *)theValue = p->m_common.m_smellUid1;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid1;
             return;
         case 0x11:
-            *(unsigned short *)theValue = p->m_common.m_smellUid2;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid2;
             return;
         case 0x12:
-            *(unsigned short *)theValue = p->m_common.m_smellUid3;
+            *(unsigned short *)theValue = rec->m_common.m_smellUid3;
             return;
         case 0x15:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetPos);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetPos);
             return;
         case 0x16:
-            vu0CopyVector((float *)theValue, p->m_common.m_menuOffsetRot);
+            vu0CopyVector((float *)theValue, rec->m_common.m_menuOffsetRot);
             return;
         case 0x17:
-            do { strncpy((char *)theValue, p->m_common.m_nodeName, 8); } while (0);
+            do { strncpy((char *)theValue, rec->m_common.m_nodeName, 8); } while (0);
             return;
         case 0x19:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[0], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[0], 8); } while (0);
             return;
         case 0x1A:
-            do { strncpy((char *)theValue, (const char *)&p->m_sub80[4], 8); } while (0);
+            do { strncpy((char *)theValue, (const char *)&rec->m_sub80[4], 8); } while (0);
             return;
         case 0x1B:
-            *(unsigned short *)theValue = p->m_sub80[16];
+            *(unsigned short *)theValue = rec->m_sub80[16];
             return;
         case 0x1C:
-            vu0CopyVector((float *)theValue, (const float *)&p->m_sub80[8]);
+            vu0CopyVector((float *)theValue, (const float *)&rec->m_sub80[8]);
             return;
         case 0x1D:
-            *(unsigned short *)theValue = p->m_sub80[18];
+            *(unsigned short *)theValue = rec->m_sub80[18];
             return;
         case 0x1E:
-            *(unsigned short *)theValue = p->m_sub80[19];
+            *(unsigned short *)theValue = rec->m_sub80[19];
             return;
         case 0x3B:
-            *(unsigned short *)theValue = p->m_itemAttrs[0];
+            *(unsigned short *)theValue = rec->m_itemAttrs[0];
             return;
         }
         break;
@@ -2898,112 +2898,112 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
 
 
 
-extern "C" void unqSetFlag(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
+extern "C" void unqSetFlag(GamUnqMan *self, unsigned short uid, unsigned int flag)
 {
-    int idx = arg1 & 0x1FF;
+    int idx = uid & 0x1FF;
 
-    switch (arg1 >> 9) {
-    case 0: { GamUnqA0 *p = arg0->m_a0; p += idx; p->m_flg |= arg2; return; }
-    case 1: { GamUnqA0 *p = arg0->m_a1; p += idx; p->m_flg |= arg2; return; }
-    case 2: { GamUnqC0_90 *p = arg0->m_a2; p += idx; p->m_flg |= arg2; return; }
-    case 3: { GamUnqE0 *p = arg0->m_a3; p += idx; p->m_flg |= arg2; return; }
-    case 4: { GamUnqC0_B0 *p = arg0->m_a4; p += idx; p->m_flg |= arg2; return; }
-    case 5: { GamUnq200 *p = arg0->m_a5; p += idx; p->m_flg |= arg2; return; }
-    case 6: { GamUnqC0_B0 *p = arg0->m_a6; p += idx; p->m_flg |= arg2; return; }
-    case 7: { GamUnqC0_B0 *p = arg0->m_a7; p += idx; p->m_flg |= arg2; return; }
-    case 8: { GamUnqC0_B0 *p = arg0->m_a8; p += idx; p->m_flg |= arg2; return; }
-    case 9: { GamUnqC0_B0 *p = arg0->m_a9; p += idx; p->m_flg |= arg2; return; }
+    switch (uid >> 9) {
+    case 0: { GamUnqA0 *rec = self->m_a0; rec += idx; rec->m_flg |= flag; return; }
+    case 1: { GamUnqA0 *rec = self->m_a1; rec += idx; rec->m_flg |= flag; return; }
+    case 2: { GamUnqC0_90 *rec = self->m_a2; rec += idx; rec->m_flg |= flag; return; }
+    case 3: { GamUnqE0 *rec = self->m_a3; rec += idx; rec->m_flg |= flag; return; }
+    case 4: { GamUnqC0_B0 *rec = self->m_a4; rec += idx; rec->m_flg |= flag; return; }
+    case 5: { GamUnq200 *rec = self->m_a5; rec += idx; rec->m_flg |= flag; return; }
+    case 6: { GamUnqC0_B0 *rec = self->m_a6; rec += idx; rec->m_flg |= flag; return; }
+    case 7: { GamUnqC0_B0 *rec = self->m_a7; rec += idx; rec->m_flg |= flag; return; }
+    case 8: { GamUnqC0_B0 *rec = self->m_a8; rec += idx; rec->m_flg |= flag; return; }
+    case 9: { GamUnqC0_B0 *rec = self->m_a9; rec += idx; rec->m_flg |= flag; return; }
     }
 }
 
-extern "C" void unqClearFlag(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
+extern "C" void unqClearFlag(GamUnqMan *self, unsigned short uid, unsigned int flag)
 {
-    int idx = arg1 & 0x1FF;
+    int idx = uid & 0x1FF;
 
-    switch (arg1 >> 9) {
-    case 0: { GamUnqA0 *p = arg0->m_a0; p += idx; p->m_flg &= ~arg2; return; }
-    case 1: { GamUnqA0 *p = arg0->m_a1; p += idx; p->m_flg &= ~arg2; return; }
-    case 2: { GamUnqC0_90 *p = arg0->m_a2; p += idx; p->m_flg &= ~arg2; return; }
-    case 3: { GamUnqE0 *p = arg0->m_a3; p += idx; p->m_flg &= ~arg2; return; }
-    case 4: { GamUnqC0_B0 *p = arg0->m_a4; p += idx; p->m_flg &= ~arg2; return; }
-    case 5: { GamUnq200 *p = arg0->m_a5; p += idx; p->m_flg &= ~arg2; return; }
-    case 6: { GamUnqC0_B0 *p = arg0->m_a6; p += idx; p->m_flg &= ~arg2; return; }
-    case 7: { GamUnqC0_B0 *p = arg0->m_a7; p += idx; p->m_flg &= ~arg2; return; }
-    case 8: { GamUnqC0_B0 *p = arg0->m_a8; p += idx; p->m_flg &= ~arg2; return; }
-    case 9: { GamUnqC0_B0 *p = arg0->m_a9; p += idx; p->m_flg &= ~arg2; return; }
+    switch (uid >> 9) {
+    case 0: { GamUnqA0 *rec = self->m_a0; rec += idx; rec->m_flg &= ~flag; return; }
+    case 1: { GamUnqA0 *rec = self->m_a1; rec += idx; rec->m_flg &= ~flag; return; }
+    case 2: { GamUnqC0_90 *rec = self->m_a2; rec += idx; rec->m_flg &= ~flag; return; }
+    case 3: { GamUnqE0 *rec = self->m_a3; rec += idx; rec->m_flg &= ~flag; return; }
+    case 4: { GamUnqC0_B0 *rec = self->m_a4; rec += idx; rec->m_flg &= ~flag; return; }
+    case 5: { GamUnq200 *rec = self->m_a5; rec += idx; rec->m_flg &= ~flag; return; }
+    case 6: { GamUnqC0_B0 *rec = self->m_a6; rec += idx; rec->m_flg &= ~flag; return; }
+    case 7: { GamUnqC0_B0 *rec = self->m_a7; rec += idx; rec->m_flg &= ~flag; return; }
+    case 8: { GamUnqC0_B0 *rec = self->m_a8; rec += idx; rec->m_flg &= ~flag; return; }
+    case 9: { GamUnqC0_B0 *rec = self->m_a9; rec += idx; rec->m_flg &= ~flag; return; }
     }
 }
 
-extern "C" unsigned int unqGetFlags(GamUnqMan *arg0, unsigned short arg1)
+extern "C" unsigned int unqGetFlags(GamUnqMan *self, unsigned short uid)
 {
-    int idx = arg1 & 0x1FF;
+    int idx = uid & 0x1FF;
 
-    switch (arg1 >> 9) {
-    case 0: { GamUnqA0 *p = arg0->m_a0; p += idx; return p->m_flg; }
-    case 1: { GamUnqA0 *p = arg0->m_a1; p += idx; return p->m_flg; }
-    case 2: { GamUnqC0_90 *p = arg0->m_a2; p += idx; return p->m_flg; }
-    case 3: { GamUnqE0 *p = arg0->m_a3; p += idx; return p->m_flg; }
-    case 4: { GamUnqC0_B0 *p = arg0->m_a4; p += idx; return p->m_flg; }
-    case 5: { GamUnq200 *p = arg0->m_a5; p += idx; return p->m_flg; }
-    case 6: { GamUnqC0_B0 *p = arg0->m_a6; p += idx; return p->m_flg; }
-    case 7: { GamUnqC0_B0 *p = arg0->m_a7; p += idx; return p->m_flg; }
-    case 8: { GamUnqC0_B0 *p = arg0->m_a8; p += idx; return p->m_flg; }
-    case 9: { GamUnqC0_B0 *p = arg0->m_a9; p += idx; return p->m_flg; }
-    }
-    return 0;
-}
-
-extern "C" int unqCheckFlag(GamUnqMan *arg0, unsigned short arg1, unsigned int arg2)
-{
-    int idx = arg1 & 0x1FF;
-
-    switch (arg1 >> 9) {
-    case 0: { GamUnqA0 *p = arg0->m_a0; p += idx; return (p->m_flg & arg2) != 0; }
-    case 1: { GamUnqA0 *p = arg0->m_a1; p += idx; return (p->m_flg & arg2) != 0; }
-    case 2: { GamUnqC0_90 *p = arg0->m_a2; p += idx; return (p->m_flg & arg2) != 0; }
-    case 3: { GamUnqE0 *p = arg0->m_a3; p += idx; return (p->m_flg & arg2) != 0; }
-    case 4: { GamUnqC0_B0 *p = arg0->m_a4; p += idx; return (p->m_flg & arg2) != 0; }
-    case 5: { GamUnq200 *p = arg0->m_a5; p += idx; return (p->m_flg & arg2) != 0; }
-    case 6: { GamUnqC0_B0 *p = arg0->m_a6; p += idx; return (p->m_flg & arg2) != 0; }
-    case 7: { GamUnqC0_B0 *p = arg0->m_a7; p += idx; return (p->m_flg & arg2) != 0; }
-    case 8: { GamUnqC0_B0 *p = arg0->m_a8; p += idx; return (p->m_flg & arg2) != 0; }
-    case 9: { GamUnqC0_B0 *p = arg0->m_a9; p += idx; return (p->m_flg & arg2) != 0; }
+    switch (uid >> 9) {
+    case 0: { GamUnqA0 *rec = self->m_a0; rec += idx; return rec->m_flg; }
+    case 1: { GamUnqA0 *rec = self->m_a1; rec += idx; return rec->m_flg; }
+    case 2: { GamUnqC0_90 *rec = self->m_a2; rec += idx; return rec->m_flg; }
+    case 3: { GamUnqE0 *rec = self->m_a3; rec += idx; return rec->m_flg; }
+    case 4: { GamUnqC0_B0 *rec = self->m_a4; rec += idx; return rec->m_flg; }
+    case 5: { GamUnq200 *rec = self->m_a5; rec += idx; return rec->m_flg; }
+    case 6: { GamUnqC0_B0 *rec = self->m_a6; rec += idx; return rec->m_flg; }
+    case 7: { GamUnqC0_B0 *rec = self->m_a7; rec += idx; return rec->m_flg; }
+    case 8: { GamUnqC0_B0 *rec = self->m_a8; rec += idx; return rec->m_flg; }
+    case 9: { GamUnqC0_B0 *rec = self->m_a9; rec += idx; return rec->m_flg; }
     }
     return 0;
 }
 
-extern "C" void unqSetFlag94(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
+extern "C" int unqCheckFlag(GamUnqMan *self, unsigned short uid, unsigned int flag)
 {
-    unsigned int hi = arg1 >> 9;
-    unsigned int idx = arg1 & 0x1FF;
+    int idx = uid & 0x1FF;
+
+    switch (uid >> 9) {
+    case 0: { GamUnqA0 *rec = self->m_a0; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 1: { GamUnqA0 *rec = self->m_a1; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 2: { GamUnqC0_90 *rec = self->m_a2; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 3: { GamUnqE0 *rec = self->m_a3; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 4: { GamUnqC0_B0 *rec = self->m_a4; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 5: { GamUnq200 *rec = self->m_a5; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 6: { GamUnqC0_B0 *rec = self->m_a6; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 7: { GamUnqC0_B0 *rec = self->m_a7; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 8: { GamUnqC0_B0 *rec = self->m_a8; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 9: { GamUnqC0_B0 *rec = self->m_a9; rec += idx; return (rec->m_flg & flag) != 0; }
+    }
+    return 0;
+}
+
+extern "C" void unqSetFlag94(GamUnqMan *self, unsigned short uid, int arg2, int flag)
+{
+    unsigned int hi = uid >> 9;
+    unsigned int idx = uid & 0x1FF;
     if (hi == 2) {
-        GamUnqC0_90 *p = arg0->m_a2;
-        p += idx;
-        p->m_flg94 |= arg3;
+        GamUnqC0_90 *rec = self->m_a2;
+        rec += idx;
+        rec->m_flg94 |= flag;
     }
 }
 
-extern "C" void unqClearFlag94(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
+extern "C" void unqClearFlag94(GamUnqMan *self, unsigned short uid, int arg2, int flag)
 {
-    unsigned int hi = arg1 >> 9;
-    unsigned int idx = arg1 & 0x1FF;
+    unsigned int hi = uid >> 9;
+    unsigned int idx = uid & 0x1FF;
     if (hi == 2) {
-        GamUnqC0_90 *p = arg0->m_a2;
-        p += idx;
-        p->m_flg94 &= ~arg3;
+        GamUnqC0_90 *rec = self->m_a2;
+        rec += idx;
+        rec->m_flg94 &= ~flag;
     }
 }
 
-extern "C" int unqCheckFlag94(GamUnqMan *arg0, unsigned short arg1, int arg2, int arg3)
+extern "C" int unqCheckFlag94(GamUnqMan *self, unsigned short uid, int arg2, int flag)
 {
     unsigned int hi;
     unsigned int idx;
 
-    hi = arg1 >> 9;
-    idx = arg1 & 0x1FF;
+    hi = uid >> 9;
+    idx = uid & 0x1FF;
     if (hi == 2) {
-        GamUnqC0_90 *p = arg0->m_a2 + idx;
-        return (p->m_flg94 & arg3) != 0;
+        GamUnqC0_90 *rec = self->m_a2 + idx;
+        return (rec->m_flg94 & flag) != 0;
     }
     return 0;
 }
@@ -3014,65 +3014,65 @@ extern "C" void func_001DD1D8(void) {
 extern "C" void func_001DD1E0(void) {
 }
 
-extern "C" void trgManInit(GamTrgMan *arg0)
+extern "C" void trgManInit(GamTrgMan *self)
 {
-    arg0->m_list0.init();
-    arg0->m_list1.init();
-    arg0->m_list2.init();
-    arg0->m_prevTrgNode = 0;
+    self->m_list0.init();
+    self->m_list1.init();
+    self->m_list2.init();
+    self->m_prevTrgNode = 0;
 }
 
-extern "C" void trgManDtor(GamTrgMan *arg0, int arg1)
+extern "C" void trgManDtor(GamTrgMan *self, int flags)
 {
-    if (arg1 & 1) {
-        return operator delete(arg0);
+    if (flags & 1) {
+        return operator delete(self);
     }
 }
 
-extern "C" void trgInit(GamTrgMan *arg0)
+extern "C" void trgInit(GamTrgMan *self)
 {
-    GamDynPool<GamTrgFtb> *p = new GamDynPool<GamTrgFtb>(64);
-    arg0->m_ftbPool = p;
-    if (p->size() != 0) {
-        p->clear();
+    GamDynPool<GamTrgFtb> *pool = new GamDynPool<GamTrgFtb>(64);
+    self->m_ftbPool = pool;
+    if (pool->size() != 0) {
+        pool->clear();
     }
 }
 
 // Keep the allocation source string on the boundary after the ten-entry switch table.
 extern const char trgSourceFile[] ALIGNED(16) = "game/gamtrg.cpp";
 
-extern "C" GamTrgCopy64 *trgCopy(GamTrgMan *arg0, const GamTrgCopy64 *arg1)
+extern "C" GamTrgCopy64 *trgCopy(GamTrgMan *self, const GamTrgCopy64 *src)
 {
-    GamTrgCopy64 *p = (GamTrgCopy64 *)g_bedMemory.alloc(0xB0, trgSourceFile, 0x62, 0, 1);
-    *p = *arg1;
-    return p;
+    GamTrgCopy64 *copy = (GamTrgCopy64 *)g_bedMemory.alloc(0xB0, trgSourceFile, 0x62, 0, 1);
+    *copy = *src;
+    return copy;
 }
 
-extern "C" void trgRegister(GamTrgMan *arg0, GamTrgElem *arg1, int arg2, int arg3)
+extern "C" void trgRegister(GamTrgMan *self, GamTrgElem *elem, int makeId, int oidIdx)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
-    if (arg1->m_flg70 != 0) {
-        arg1->m_flg |= 0x400000;
+    if (elem->m_flg70 != 0) {
+        elem->m_flg |= 0x400000;
     }
-    if (arg2 != 0) {
-        arg1->m_id = gamMakeOid(&g_gamMan, 0, 0xD, arg3);
+    if (makeId != 0) {
+        elem->m_id = gamMakeOid(&g_gamMan, 0, 0xD, oidIdx);
     }
-    it = arg0->m_list0.begin();
-    last = arg0->m_list0.end();
+    it = self->m_list0.begin();
+    last = self->m_list0.end();
     while (it != last) {
-        if ((*it).m_id == arg1->m_id) {
+        if ((*it).m_id == elem->m_id) {
             return;
         }
         ++it;
     }
-    arg0->m_list0.push_back(*arg1);
-    if (arg1->m_flg & 0x01000000) {
-        trgActivate(arg0, *arg1);
+    self->m_list0.push_back(*elem);
+    if (elem->m_flg & 0x01000000) {
+        trgActivate(self, *elem);
     }
 }
 
-extern "C" void trgDropRegistered(GamTrgMan *arg0, int arg1)
+extern "C" void trgDropRegistered(GamTrgMan *self, int kind)
 {
     // Frees the triggers of the first list, then the ftb entries, by kind
     // (the top two bits of m_id / m_key): 2 keeps kind 1, 3 frees only
@@ -3081,10 +3081,10 @@ extern "C" void trgDropRegistered(GamTrgMan *arg0, int arg1)
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
 
-    it = arg0->m_list0.begin();
-    last = arg0->m_list0.end();
+    it = self->m_list0.begin();
+    last = self->m_list0.end();
     while (it != last) {
-        switch (arg1) {
+        switch (kind) {
         case 0:
         case 1:
         default:
@@ -3102,14 +3102,14 @@ extern "C" void trgDropRegistered(GamTrgMan *arg0, int arg1)
             }
             break;
         }
-        it = arg0->m_list0.erase(it);
+        it = self->m_list0.erase(it);
     }
     GamList<GamTrgFtb>::iterator ftb;
     GamList<GamTrgFtb>::iterator ftbLast;
-    ftb = arg0->m_ftbPool->begin();
-    ftbLast = arg0->m_ftbPool->end();
+    ftb = self->m_ftbPool->begin();
+    ftbLast = self->m_ftbPool->end();
     while (ftb != ftbLast) {
-        switch (arg1) {
+        switch (kind) {
         case 0:
         case 1:
         default:
@@ -3127,57 +3127,57 @@ extern "C" void trgDropRegistered(GamTrgMan *arg0, int arg1)
             }
             break;
         }
-        ftb = arg0->m_ftbPool->erase(ftb);
+        ftb = self->m_ftbPool->erase(ftb);
     }
 }
 
-extern "C" void trgDropAll(GamTrgMan *arg0)
+extern "C" void trgDropAll(GamTrgMan *self)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
-    it = arg0->m_list0.begin();
-    last = arg0->m_list0.end();
-    if (arg0->m_list1.size() != 0) {
-        arg0->m_list1.clear();
+    it = self->m_list0.begin();
+    last = self->m_list0.end();
+    if (self->m_list1.size() != 0) {
+        self->m_list1.clear();
     }
-    if (!arg0->m_ftbPool->empty()) {
-        arg0->m_ftbPool->clear();
+    if (!self->m_ftbPool->empty()) {
+        self->m_ftbPool->clear();
     }
     while (it != last) {
-        it = arg0->m_list0.erase(it);
+        it = self->m_list0.erase(it);
     }
 }
 
 #include "ror.h"
-extern "C" void trgStopAll(GamTrgMan *arg0)
+extern "C" void trgStopAll(GamTrgMan *self)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
-    if (arg0->m_list1.size() != 0) {
-        it = arg0->m_list1.begin();
-        last = arg0->m_list1.end();
+    if (self->m_list1.size() != 0) {
+        it = self->m_list1.begin();
+        last = self->m_list1.end();
         while (it != last) {
-            it = arg0->m_list1.erase(it);
+            it = self->m_list1.erase(it);
         }
     }
-    trgClearTouched(arg0);
+    trgClearTouched(self);
 }
 
-extern "C" void trgClearTouched(GamTrgMan *arg0)
+extern "C" void trgClearTouched(GamTrgMan *self)
 {
-    arg0->m_touchedCount = 0;
+    self->m_touchedCount = 0;
 }
 
-extern "C" void trgDropActive(GamTrgMan *arg0, int arg1)
+extern "C" void trgDropActive(GamTrgMan *self, int kind)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
 
-    if (arg0->m_list1.size() != 0) {
-        it = arg0->m_list1.begin();
-        last = arg0->m_list1.end();
+    if (self->m_list1.size() != 0) {
+        it = self->m_list1.begin();
+        last = self->m_list1.end();
         while (it != last) {
-            switch (arg1) {
+            switch (kind) {
             case 0:
             case 1:
             default:
@@ -3195,16 +3195,16 @@ extern "C" void trgDropActive(GamTrgMan *arg0, int arg1)
                 }
                 break;
             }
-            it = arg0->m_list1.erase(it);
+            it = self->m_list1.erase(it);
         }
     }
-    trgClearTouched(arg0);
+    trgClearTouched(self);
 }
 
-extern "C" int trgFindDropped(GamTrgMan *arg0, float *arg1, unsigned short arg2)
+extern "C" int trgFindDropped(GamTrgMan *self, float *pos, unsigned short targetUid)
 {
     GamDynPool<ObjStat *> list(8);
-    gamListFchrNear(&g_gamMan, (GamVec3 *)arg1, &list, 5, 0x8000, 0x04000001, 50.0f);
+    gamListFchrNear(&g_gamMan, (GamVec3 *)pos, &list, 5, 0x8000, 0x04000001, 50.0f);
     if (list.size() != 0) {
         GamDynPool<ObjStat *>::iterator last = list.end();
         int count = 0;
@@ -3212,7 +3212,7 @@ extern "C" int trgFindDropped(GamTrgMan *arg0, float *arg1, unsigned short arg2)
         while (it != last) {
             unsigned short uid = (*it)->m_uid;
             if (uid != 0xFFFF) {
-                if (uid == arg2) {
+                if (uid == targetUid) {
                     return (*it)->m_oid;
                 }
                 if (count++ >= 8) {
@@ -3226,9 +3226,9 @@ extern "C" int trgFindDropped(GamTrgMan *arg0, float *arg1, unsigned short arg2)
 }
 
 template <class T>
-static inline bool isSameIt(const T &a, const T &b)
+static inline bool isSameIt(const T &lhs, const T &rhs)
 {
-    return a.m_node == b.m_node;
+    return lhs.m_node == rhs.m_node;
 }
 
 static inline void stepPrevTrg(int &nodeRef)
@@ -3236,50 +3236,50 @@ static inline void stepPrevTrg(int &nodeRef)
     nodeRef = (int)((GamList<GamTrgElem>::Node *)nodeRef)->m_prev;
 }
 
-extern "C" void trgActivate(GamTrgMan *arg0, GamTrgElem arg1)
+extern "C" void trgActivate(GamTrgMan *self, GamTrgElem elem)
 {
-    if (arg1.m_flg & 4) {
-        arg1.m_nextTime = D_007A3DD8 + arg1.m_interval;
+    if (elem.m_flg & 4) {
+        elem.m_nextTime = D_007A3DD8 + elem.m_interval;
     }
-    if (arg1.m_flg & 0x82C00) {
-        if (gamExists(&g_gamMan, arg1.m_actorOid) == 0) {
+    if (elem.m_flg & 0x82C00) {
+        if (gamExists(&g_gamMan, elem.m_actorOid) == 0) {
             return;
         }
-        arg1.m_chr1 = gamGetChrID(&g_gamMan, arg1.m_actorOid);
-        arg1.m_chr2 = gamGetChrID(&g_gamMan, arg1.m_oid2);
+        elem.m_chr1 = gamGetChrID(&g_gamMan, elem.m_actorOid);
+        elem.m_chr2 = gamGetChrID(&g_gamMan, elem.m_oid2);
     }
-    if (arg1.m_flg & 0x5000) {
-        if (gamExists(&g_gamMan, arg1.m_actorOid) == 0) {
-            arg1.m_chr1 = -1;
+    if (elem.m_flg & 0x5000) {
+        if (gamExists(&g_gamMan, elem.m_actorOid) == 0) {
+            elem.m_chr1 = -1;
         } else {
-            arg1.m_chr1 = gamGetChrID(&g_gamMan, arg1.m_actorOid);
+            elem.m_chr1 = gamGetChrID(&g_gamMan, elem.m_actorOid);
         }
     }
-    if (arg1.m_flg & 0x80002) {
-        arg1.m_flg |= 0x800000;
+    if (elem.m_flg & 0x80002) {
+        elem.m_flg |= 0x800000;
     }
-    if (arg1.m_flg & 0x20) {
+    if (elem.m_flg & 0x20) {
         GamList<GamTrgFtb>::iterator it;
         GamList<GamTrgFtb>::iterator last;
-        it = arg0->m_ftbPool->begin();
-        last = arg0->m_ftbPool->end();
+        it = self->m_ftbPool->begin();
+        last = self->m_ftbPool->end();
         while (it != last) {
-            if ((*it).m_data.m_key == arg1.m_ftbKey) {
+            if ((*it).m_data.m_key == elem.m_ftbKey) {
                 break;
             }
             ++it;
         }
         if (isSameIt(it, last)) {
-            arg1.m_ftb = 0;
+            elem.m_ftb = 0;
         } else {
-            arg1.m_ftb = &(*it);
+            elem.m_ftb = &(*it);
         }
     }
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
-    unsigned short pri = arg1.m_prio;
-    it = arg0->m_list1.begin();
-    last = arg0->m_list1.end();
+    unsigned short pri = elem.m_prio;
+    it = self->m_list1.begin();
+    last = self->m_list1.end();
     while (it != last) {
         if (pri < (unsigned short)(*it).m_prio) {
             break;
@@ -3287,67 +3287,67 @@ extern "C" void trgActivate(GamTrgMan *arg0, GamTrgElem arg1)
         ++it;
     }
     if (isSameIt(it, last)) {
-        arg0->m_list1.push_back(arg1);
+        self->m_list1.push_back(elem);
     } else {
-        arg0->m_list1.insert(it, arg1);
+        self->m_list1.insert(it, elem);
     }
-    arg0->m_prevTrgNode = (int)arg0->m_list1.end().m_node;
-    stepPrevTrg(arg0->m_prevTrgNode);
+    self->m_prevTrgNode = (int)self->m_list1.end().m_node;
+    stepPrevTrg(self->m_prevTrgNode);
 }
 
-extern "C" void trgRestart(GamTrgMan *arg0)
+extern "C" void trgRestart(GamTrgMan *self)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
-    trgStopAll(arg0);
-    if (arg0->m_list0.size() != 0) {
-        it = arg0->m_list0.begin();
-        last = arg0->m_list0.end();
+    trgStopAll(self);
+    if (self->m_list0.size() != 0) {
+        it = self->m_list0.begin();
+        last = self->m_list0.end();
         while (it != last) {
             if ((*it).m_flg & 0x01000000) {
-                trgActivate(arg0, *it);
+                trgActivate(self, *it);
             }
             ++it;
         }
     }
 }
 
-extern "C" void trgDeactivate(GamTrgMan *arg0, int arg1)
+extern "C" void trgDeactivate(GamTrgMan *self, int id)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
 
-    it = arg0->m_list1.begin();
-    last = arg0->m_list1.end();
+    it = self->m_list1.begin();
+    last = self->m_list1.end();
     while (it != last) {
-        if ((*it).m_id == arg1) {
-            arg0->m_list1.erase(it);
+        if ((*it).m_id == id) {
+            self->m_list1.erase(it);
             break;
         }
         ++it;
     }
 }
 
-extern "C" void trgAddFlag(GamTrgMan *arg0, int arg1, unsigned int arg2)
+extern "C" void trgAddFlag(GamTrgMan *self, int key, unsigned int flag)
 {
     GamList<GamTrgFtb>::iterator it;
     GamList<GamTrgFtb>::iterator last;
     GamTrgFtb elem;
 
-    if (arg2 & 0x80000000) {
-        arg2 |= 0x80000000;
+    if (flag & 0x80000000) {
+        flag |= 0x80000000;
     }
-    it = arg0->m_ftbPool->begin();
-    last = arg0->m_ftbPool->end();
+    it = self->m_ftbPool->begin();
+    last = self->m_ftbPool->end();
     while (it != last) {
-        if ((*it).m_data.m_key == arg1) {
+        if ((*it).m_data.m_key == key) {
             int i = 1;
             do {
-                if ((*it).m_data.m_flags.m_vals[i] == (int)arg2) {
+                if ((*it).m_data.m_flags.m_vals[i] == (int)flag) {
                     return;
                 }
                 if ((*it).m_data.m_flags.m_vals[i] == 0) {
-                    (*it).m_data.m_flags.m_vals[i] = (int)arg2;
+                    (*it).m_data.m_flags.m_vals[i] = (int)flag;
                     return;
                 }
             } while (i++ < 8);
@@ -3355,42 +3355,42 @@ extern "C" void trgAddFlag(GamTrgMan *arg0, int arg1, unsigned int arg2)
         ++it;
     }
     memset(&elem.m_data, 0, sizeof(elem.m_data));
-    elem.m_data.m_key = arg1;
-    elem.m_data.m_flags.m_vals[0] = (int)arg2;
-    arg0->m_ftbPool->push_back(elem);
+    elem.m_data.m_key = key;
+    elem.m_data.m_flags.m_vals[0] = (int)flag;
+    self->m_ftbPool->push_back(elem);
 }
 
-extern "C" bool trgIsInPolygon(GamTrgMan *arg0, const float *arg1, const GamTrgVec2 *const *arg2)
+extern "C" bool trgIsInPolygon(GamTrgMan *self, const float *pos, const GamTrgVec2 *const *poly)
 {
     int count = 0;
-    while (arg2[1] != 0) {
-        const GamTrgVec2 *p0 = arg2[0];
-        const GamTrgVec2 *p1 = arg2[1];
-        GamTrgVec2 v0, v1, v2;
-        if (p0->y == p1->y && p0->y == arg1[2]) {
-            if (p0->x < p1->x && p0->x < arg1[0]) {
+    while (poly[1] != 0) {
+        const GamTrgVec2 *vert0 = poly[0];
+        const GamTrgVec2 *vert1 = poly[1];
+        GamTrgVec2 edge, delta1, delta2;
+        if (vert0->y == vert1->y && vert0->y == pos[2]) {
+            if (vert0->x < vert1->x && vert0->x < pos[0]) {
                 count++;
-            } else if (p1->x < p0->x && p1->x < arg1[0]) {
-                count++;
-            }
-        } else if (p0->y < p1->y && p0->y <= arg1[2] && arg1[2] < p1->y) {
-            v0.x = p1->x - p0->x;
-            v0.y = p1->y - p0->y;
-            v1.x = arg1[0] - p0->x;
-            v1.y = arg1[2] - p0->y;
-            if ((v0.x * v1.y - v0.y * v1.x) > 0.0f) {
+            } else if (vert1->x < vert0->x && vert1->x < pos[0]) {
                 count++;
             }
-        } else if (p1->y < p0->y && p1->y < arg1[2] && arg1[2] <= p0->y) {
-            v0.x = p0->x - p1->x;
-            v0.y = p0->y - p1->y;
-            v2.x = arg1[0] - p1->x;
-            v2.y = arg1[2] - p1->y;
-            if ((v0.x * v2.y - v0.y * v2.x) > 0.0f) {
+        } else if (vert0->y < vert1->y && vert0->y <= pos[2] && pos[2] < vert1->y) {
+            edge.x = vert1->x - vert0->x;
+            edge.y = vert1->y - vert0->y;
+            delta1.x = pos[0] - vert0->x;
+            delta1.y = pos[2] - vert0->y;
+            if ((edge.x * delta1.y - edge.y * delta1.x) > 0.0f) {
+                count++;
+            }
+        } else if (vert1->y < vert0->y && vert1->y < pos[2] && pos[2] <= vert0->y) {
+            edge.x = vert0->x - vert1->x;
+            edge.y = vert0->y - vert1->y;
+            delta2.x = pos[0] - vert1->x;
+            delta2.y = pos[2] - vert1->y;
+            if ((edge.x * delta2.y - edge.y * delta2.x) > 0.0f) {
                 count++;
             }
         }
-        arg2++;
+        poly++;
     }
     if (count & 1) {
         return true;
@@ -3404,7 +3404,7 @@ extern "C" void pcPlayLastMotion(GamTrgMan *)
     objPlayMotion(oid, g_gamMan.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);
 }
 
-extern "C" void trgCallAtPc(GamTrgMan *arg0)
+extern "C" void trgCallAtPc(GamTrgMan *self)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3412,9 +3412,9 @@ extern "C" void trgCallAtPc(GamTrgMan *arg0)
     int oid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
 
     gamGetPos(&g_gamMan, oid, pos);
-    if (arg0->m_list1.size() != 0) {
-        it = arg0->m_list1.begin();
-        last = arg0->m_list1.end();
+    if (self->m_list1.size() != 0) {
+        it = self->m_list1.begin();
+        last = self->m_list1.end();
         while (it != last) {
             if (((*it).m_flg & 0x04000001) == 0x04000001 &&
                 (*it).m_minX <= pos[0] && pos[0] <= (*it).m_maxX &&
@@ -3428,22 +3428,22 @@ extern "C" void trgCallAtPc(GamTrgMan *arg0)
     }
 }
 
-extern "C" void trgMarkAtPc(GamTrgMan *arg0)
+extern "C" void trgMarkAtPc(GamTrgMan *self)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
     float pos[4];
     int oid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
     gamGetPos(&g_gamMan, oid, pos);
-    if (arg0->m_list1.size() != 0) {
-        it = arg0->m_list1.begin();
-        last = arg0->m_list1.end();
+    if (self->m_list1.size() != 0) {
+        it = self->m_list1.begin();
+        last = self->m_list1.end();
         while (it != last) {
             if (((*it).m_flg & 1) && ((*it).m_flg70 & 2) &&
                 (*it).m_minX <= pos[0] && pos[0] <= (*it).m_maxX &&
                 (*it).m_minZ <= pos[2] && pos[2] <= (*it).m_maxZ &&
                 (*it).m_scrId != 0 && (*it).m_scrFunc != 0) {
-                trgFlagOp(arg0, 2, (*it).m_id, 0x10000000);
+                trgFlagOp(self, 2, (*it).m_id, 0x10000000);
                 return;
             }
             ++it;
@@ -3454,20 +3454,20 @@ extern "C" void trgMarkAtPc(GamTrgMan *arg0)
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" int trgCheckButton(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1, unsigned int *arg2)
+extern "C" int trgCheckButton(GamTrgMan *self, GamList<GamTrgElem>::iterator elem, unsigned int *outFlags)
 {
     if (!g_gamMan.chkSysFlg(4)) {
         return 0;
     }
-    MagSystem *ms = &g_magSystem;
-    int mode = ms->getPcState();
+    MagSystem *magSys = &g_magSystem;
+    int mode = magSys->getPcState();
     if (mode < 5 || mode > 7) {
         return 0;
     }
     if (taskIsAlive(&g_gamTaskMan, g_gamMan.m_itemUseTaskID) != 0) {
         return 0;
     }
-    BedPad *pad = ms->m_pad_ref[0].m_pad;
+    BedPad *pad = magSys->m_pad_ref[0].m_pad;
     bool only = pad->m_trigger == 1 << BEDPAD_BIT_CROSS;
 #ifdef ROR_ENHANCE
     if (ror_enhance_looking()) only = true;
@@ -3479,7 +3479,7 @@ extern "C" int trgCheckButton(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg
         ((pad->m_press >> BEDPAD_BIT_CIRCLE) & 1) || ((pad->m_press >> BEDPAD_BIT_START) & 1)) {
         goto none;
     }
-    *arg2 |= 0x10;
+    *outFlags |= 0x10;
     return 1;
 none:
     return 0;
@@ -3532,7 +3532,7 @@ static inline bool chkScrFlag(unsigned int *theFlags, int theNo)
         result |= 0x80000000; \
     }
 
-extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
+extern "C" void trgStep(GamTrgMan *self, float *pcPos, float *pcRot)
 {
     unsigned int result = 0;
     GamList<GamTrgElem>::iterator it;
@@ -3546,12 +3546,12 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
     float pos2[4];
     const GamTrgVec2 *quad[6];
 
-    if (arg0->m_list2.size() != 0) {
-        arg0->m_list2.clear();
+    if (self->m_list2.size() != 0) {
+        self->m_list2.clear();
     }
-    if (arg0->m_list1.size() != 0) {
-        it = arg0->m_list1.begin();
-        last = arg0->m_list1.end();
+    if (self->m_list1.size() != 0) {
+        it = self->m_list1.begin();
+        last = self->m_list1.end();
         for (; it != last; ++it) {
             result = 0x3000000;
             unsigned int flg = (*it).m_flg;
@@ -3564,8 +3564,8 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     continue;
                 }
                 unsigned int old = result;
-                if ((*it).m_minX <= arg1[0] && arg1[0] <= (*it).m_maxX &&
-                    (*it).m_minZ <= arg1[2] && arg1[2] <= (*it).m_maxZ) {
+                if ((*it).m_minX <= pcPos[0] && pcPos[0] <= (*it).m_maxX &&
+                    (*it).m_minZ <= pcPos[2] && pcPos[2] <= (*it).m_maxZ) {
                     if (flg & 1) {
                         result |= 1;
                         if ((flg & 0x4010000) == 0x4000000) {
@@ -3589,9 +3589,9 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 if (g_gamMan.chkSysFlg2(0x8000000)) {
                     continue;
                 }
-                if ((*it).m_minX <= arg1[0] && arg1[0] <= (*it).m_maxX &&
-                    (*it).m_minZ <= arg1[2] && arg1[2] <= (*it).m_maxZ &&
-                    (*it).m_y - 200.0f <= arg1[1] && arg1[1] <= (*it).m_y + 200.0f) {
+                if ((*it).m_minX <= pcPos[0] && pcPos[0] <= (*it).m_maxX &&
+                    (*it).m_minZ <= pcPos[2] && pcPos[2] <= (*it).m_maxZ &&
+                    (*it).m_y - 200.0f <= pcPos[1] && pcPos[1] <= (*it).m_y + 200.0f) {
                     result |= 0x100;
                     TRG_ENTER(0x90000000)
                 } else if ((flg & 0x90000000) == 0x90000000) {
@@ -3613,15 +3613,15 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 }
                 getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
                 float range = (*it).m_range;
-                dx = (arg1[0] < pos1[0]) ? pos1[0] - arg1[0] : arg1[0] - pos1[0];
-                dy = pos1[1] - arg1[1];
+                dx = (pcPos[0] < pos1[0]) ? pos1[0] - pcPos[0] : pcPos[0] - pos1[0];
+                dy = pos1[1] - pcPos[1];
                 if (dy < 0.0f ? dy <= -150.0f : dy >= 150.0f) {
                     continue;
                 }
                 if (!(dx <= range)) {
                     continue;
                 }
-                dz = (pos1[2] > arg1[2]) ? pos1[2] - arg1[2] : arg1[2] - pos1[2];
+                dz = (pos1[2] > pcPos[2]) ? pos1[2] - pcPos[2] : pcPos[2] - pos1[2];
                 if (!(dz <= range)) {
                     continue;
                 }
@@ -3723,7 +3723,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             if (flg & 8) {
                 float ang = (*it).m_rot;
                 float range = (*it).m_rotRange;
-                if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
+                if (!(normAngle(ang - pcRot[1]) < 0.0f ? -normAngle(ang - pcRot[1]) < range : normAngle(ang - pcRot[1]) < range)) {
                     continue;
                 }
                 g_trgHitAngle = ang;
@@ -3755,7 +3755,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 getActorPos(D_006FBD80.getActor((*it).m_chr2), pos2);
                 float ang = vecToYaw(pos2[0] - pos1[0], pos2[2] - pos1[2]);
                 float range = (*it).m_rotRange;
-                if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
+                if (!(normAngle(ang - pcRot[1]) < 0.0f ? -normAngle(ang - pcRot[1]) < range : normAngle(ang - pcRot[1]) < range)) {
                     continue;
                 }
                 g_trgHitAngle = ang;
@@ -3775,16 +3775,16 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     }
                 }
                 getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
-                float ang = vecToYaw(pos1[0] - arg1[0], pos1[2] - arg1[2]);
+                float ang = vecToYaw(pos1[0] - pcPos[0], pos1[2] - pcPos[2]);
                 float range = (*it).m_rotRange;
-                if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
+                if (!(normAngle(ang - pcRot[1]) < 0.0f ? -normAngle(ang - pcRot[1]) < range : normAngle(ang - pcRot[1]) < range)) {
                     continue;
                 }
                 g_trgHitAngle = ang;
                 result |= 0x4000;
             }
             if (flg & 0x10) {
-                trgCheckButton(arg0, it, &result);
+                trgCheckButton(self, it, &result);
             }
             if (flg & 4) {
                 if (D_007A3DD8 < (*it).m_nextTime) {
@@ -3806,15 +3806,15 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     if (list->m_vals[i] == 0) {
                         break;
                     }
-                    int n = list->m_vals[i];
-                    if (n < 0) {
+                    int flagNo = list->m_vals[i];
+                    if (flagNo < 0) {
                         list = &ftb->m_data.m_flags;
-                        if (scrFlags(&g_scrMan)[(n & 0xFFFF) >> 5] & (1 << (n & 0x1F))) {
+                        if (scrFlags(&g_scrMan)[(flagNo & 0xFFFF) >> 5] & (1 << (flagNo & 0x1F))) {
                             break;
                         }
                     } else {
                         list = &ftb->m_data.m_flags;
-                        if (!(scrFlags(&g_scrMan)[(unsigned int)n >> 5] & (1 << (n & 0x1F)))) {
+                        if (!(scrFlags(&g_scrMan)[(unsigned int)flagNo >> 5] & (1 << (flagNo & 0x1F)))) {
                             break;
                         }
                     }
@@ -3825,7 +3825,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 result |= 0x20;
             }
             if (flg & 0x8000) {
-                int hi, lo, v;
+                int hi, lo, scrVal;
                 switch ((*it).m_scrOp) {
                 case 0:
                     if ((*it).m_scrVal != scrVars(&g_scrMan)[(*it).m_scrVar]) {
@@ -3860,8 +3860,8 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 case 6: {
                     lo = (*it).m_scrRange[0];
                     hi = (*it).m_scrRange[1];
-                    v = (int)scrVars(&g_scrMan)[(*it).m_scrVar];
-                    if (v < lo || hi < v) {
+                    scrVal = (int)scrVars(&g_scrMan)[(*it).m_scrVar];
+                    if (scrVal < lo || hi < scrVal) {
                         continue;
                     }
                     break;
@@ -3869,8 +3869,8 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 case 7: {
                     lo = (*it).m_scrRange[0];
                     hi = (*it).m_scrRange[1];
-                    v = (int)scrVars(&g_scrMan)[(*it).m_scrVar];
-                    if (v >= lo && hi >= v) {
+                    scrVal = (int)scrVars(&g_scrMan)[(*it).m_scrVar];
+                    if (scrVal >= lo && hi >= scrVal) {
                         continue;
                     }
                     break;
@@ -3905,7 +3905,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 result |= 0x80;
             }
             if (flg & 0x200) {
-                int oid = trgFindDropped(arg0, arg1, (*it).m_uid);
+                int oid = trgFindDropped(self, pcPos, (*it).m_uid);
                 if (oid == 0) {
                     continue;
                 }
@@ -3925,7 +3925,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 quad[3] = (const GamTrgVec2 *)(*it).m_corner3;
                 quad[4] = (const GamTrgVec2 *)&(*it).m_minX;
                 quad[5] = 0;
-                if (!trgIsInPolygon(arg0, arg1, quad)) {
+                if (!trgIsInPolygon(self, pcPos, quad)) {
                     if ((flg & 0x90000000) == 0x90000000) {
                         (*it).m_flg &= ~0x10000000;
                     }
@@ -3971,7 +3971,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     if (g_gamMan.chkSysFlg2(0x8000000)) {
                         continue;
                     }
-                    if (!((*it).m_y - 200.0f <= arg1[1] && arg1[1] <= (*it).m_y + 200.0f)) {
+                    if (!((*it).m_y - 200.0f <= pcPos[1] && pcPos[1] <= (*it).m_y + 200.0f)) {
                         continue;
                     }
                     got |= 4;
@@ -3992,7 +3992,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             }
 #endif
             if (flg & 0x40000000) {
-                arg0->m_list1.erase(it);
+                self->m_list1.erase(it);
                 (*it).m_flg &= ~0x1000000;
             }
             if ((flg & 0x4000000) && g_gamMan.chkSysFlg(0x10000)) {
@@ -4002,20 +4002,20 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 int rot = *(int *)&g_trgHitAngle;
                 g_gamSysWork->m_unk20 = rot;
             }
-            arg0->m_prevTrgNode = (int)it.m_node;
-            arg0->m_list2.push_back(*it);
+            self->m_prevTrgNode = (int)it.m_node;
+            self->m_list2.push_back(*it);
         }
     }
 
 #ifdef ROR_ENHANCE
     if (ror_enhance_looking()) return;
 #endif
-    if (arg0->m_list2.size() != 0) {
-        act = arg0->m_list2.begin();
-        actLast = arg0->m_list2.end();
+    if (self->m_list2.size() != 0) {
+        act = self->m_list2.begin();
+        actLast = self->m_list2.end();
         int done = 0;
         for (; act != actLast && !done; ++act) {
-            if (((*act).m_flg & 0x4000000) && count >= 2 && arg0->m_touchedCount != 0) {
+            if (((*act).m_flg & 0x4000000) && count >= 2 && self->m_touchedCount != 0) {
                 continue;
             }
             if (!((*act).m_flg & 0x8000000) && !((*act).m_flg & 0x4000000) && g_gamMan.chkSysFlg(0x8000)) {
@@ -4030,13 +4030,13 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             unsigned int bit26 = 0x4000000;
             unsigned int bit27 = 0x8000000;
             if ((*act).m_flg & 0x40901) {
-                trgFlagOp(arg0, 2, (*act).m_id, 0x10000000);
+                trgFlagOp(self, 2, (*act).m_id, 0x10000000);
             }
             if ((*act).m_flg & 0x80002) {
-                trgFlagOp(arg0, 2, (*act).m_id, 0x800000);
+                trgFlagOp(self, 2, (*act).m_id, 0x800000);
             }
             if (!((*act).m_flg & bit27)) {
-                trgFlagOp(arg0, 2, (*act).m_id, 0x20000000);
+                trgFlagOp(self, 2, (*act).m_id, 0x20000000);
                 gamControlOn(&g_gamMan, 0x8000);
                 done = 1;
 #ifdef ROR_ENHANCE
@@ -4057,11 +4057,11 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 taskAdd(&g_gamTaskMan, 1, prio, 1, 0, task, 0, 0, 1);
             }
             scrRunNamed(&g_scrMan, (*act).m_scrId, (*act).m_scrFunc, (*act).m_actorOid, 2, 0, (*act).m_id, D_002FD640);
-            arg0->m_touchedCount = count;
+            self->m_touchedCount = count;
         }
     }
 #ifdef ROR_ENHANCE
-    ror_enhance_touch_again(arg0, arg1, arg2);
-    ror_enhance_look(arg0, arg1, arg2);
+    ror_enhance_touch_again(self, pcPos, pcRot);
+    ror_enhance_look(self, pcPos, pcRot);
 #endif
 }
