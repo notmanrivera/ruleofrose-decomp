@@ -41,7 +41,7 @@ struct HitOut50A8 {
 extern const Tbl2_4370 D_002FC130;
 extern MagScene D_006FBD80;
 extern GamTaskMan D_007A3D80;
-extern "C" void func_001E1920(GamSndMan *, int, int, int);
+extern "C" void gamSndPlayKept(GamSndMan *, int, int, int);
 extern "C" void func_001E747C(GamTaskMan *, int *, int);
 struct Vec2_4730 {
     float x;
@@ -278,7 +278,7 @@ extern "C" void func_001D3B44(GamMan *self)
 extern "C" void func_001D4370(GamMan *arg0, int arg1)
 {
     if (arg1 != 0) {
-        func_001E1920((GamSndMan *)arg0->m_snd, 0, 0, 1);
+        gamSndPlayKept((GamSndMan *)arg0->m_snd, 0, 0, 1);
     }
     if (D_007812C0.chkSysFlg2(0x100000)) {
         D_007A4440.m_flags &= ~1;

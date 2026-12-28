@@ -379,7 +379,7 @@ extern "C" int mnuTitleRunOpt(MnuTitle *, const BedPad *);
 extern "C" int mnuTitleRunMovies(MnuTitle *, const BedPad *);
 extern "C" void gamResetForContinue(GamMan *);
 extern "C" int gamApplySetting(GamMan *, unsigned int, int);
-extern "C" void func_001E107C(GamSndMan *);
+extern "C" void gamSndResetVolumes(GamSndMan *);
 extern "C" int mnuTitleStep(MnuTitle *self, const BedPad *pad)
 {
     int result = 0;
@@ -394,7 +394,7 @@ extern "C" int mnuTitleStep(MnuTitle *self, const BedPad *pad)
         mnuKeepNoiseState(rpk);
         mnuSaveNoise(rpk);
         gamApplySetting(&D_007812C0, 0, 4);
-        func_001E107C(D_007812C0.getGamSnd());
+        gamSndResetVolumes(D_007812C0.getGamSnd());
         self->m_cursor[0] = 0;
         self->m_cursor[2] = 0;
         self->m_step0 = 1;

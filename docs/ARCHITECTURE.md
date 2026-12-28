@@ -686,7 +686,7 @@ items and their stock, the trigger manager (`m_trg`, +0x40), map objects
   the frame (`m_vcount`), sets system flag bit 0 every 25 frames, copies
   the player's and the dog's actor positions into their `ObjStat` objects
   (`objUpdatePos`, `src/game/gamtrg.cpp:404`), moves the sound listener
-  (`func_001E100C`) and, when system flag 2 is set, checks triggers
+  (`gamSndStep3D`) and, when system flag 2 is set, checks triggers
   against the player (`trgStep`).
 - **After the frame** `func_001C53D8` (line 1265) is empty. **[M]**
 - **Objects**: `ObjStat`, `ACHRstat`, `FCHRstat` (`src/game/gamtrg.h`),
@@ -906,7 +906,7 @@ Three layers **[M]** unless noted:
    and stream parameter tables, a queue of positioned sounds sorted by
    distance (`m_queue`; insertion in `func_001E239C`, line 573, a draft),
    BGM and ambient state, and the listener position, updated each frame
-   by `func_001E100C` (line 197). Sound banks are loaded from
+   by `gamSndStep3D` (line 197). Sound banks are loaded from
    `data/snd/xv/` (`func_001E4540`, line 1075). Some commands run as a
    `TskSnd` task, whose `exec` calls a stored member-function pointer
    (`src/unk/TskSnd.cpp:74`).

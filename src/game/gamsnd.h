@@ -193,10 +193,10 @@ STATIC_ASSERT(sizeof(GamSndMan) == 0x1880, GamSndMan_size);
 STATIC_ASSERT(sizeof(GamTaskNode) == 0x40, GamTaskNode_size);
 
 extern "C" {
-void func_001E107C(GamSndMan *);
-void func_001E111C(GamSndMan *, int);
-void func_001E1FA4(GamSndMan *);
-void func_001E1920(GamSndMan *, int, int, int);
+void gamSndResetVolumes(GamSndMan *);
+void gamSndKeepPlaying(GamSndMan *, int);
+void gamSndClear(GamSndMan *);
+void gamSndPlayKept(GamSndMan *, int, int, int);
 void func_001E3C24(GamSndMan *, EffVec3 *);
 void func_001E4120(GamSndMan *);
 int func_001E43A4(GamSndMan *, unsigned int, int, unsigned int);
@@ -240,7 +240,7 @@ void func_001E7DE8(GamTaskMan *, int);
 void func_001E7E50(GamTaskMan *, int);
 }
 
-extern "C" void func_001E100C(GamSndMan *self, EffVec3 *thePos);
+extern "C" void gamSndStep3D(GamSndMan *self, EffVec3 *thePos);
 
 struct GamTrgElem;
 extern "C" int trgListHas(GamList<GamTrgElem> *theList, int theIndex);

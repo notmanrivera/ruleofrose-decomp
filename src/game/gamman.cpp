@@ -43,7 +43,7 @@
 #endif
 struct SndMan;
 extern "C" void sceneCloseMenu(MagScene *);
-extern "C" void func_001E1FA4(GamSndMan *);
+extern "C" void gamSndClear(GamSndMan *);
 extern "C" void trgStopAll(GamTrgMan *);
 extern "C" void trgDropAll(GamTrgMan *);
 extern "C" void gamShowMessageBack(GamMan *, int, int *);
@@ -87,7 +87,7 @@ struct GamColliQuad {
     float m_h;
 };
 extern "C" void gamPlacePlayer(GamMan *);
-extern "C" void func_001E15D0(GamSndMan *, const GamSndBgm *);
+extern "C" void gamSndSetKept(GamSndMan *, const GamSndBgm *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void fchrSetValue(FCHRstat *, int, void *);
@@ -187,7 +187,7 @@ extern "C" void gamCloseMessage(GamMan *);
 extern "C" void gamDropWorld(GamMan *);
 extern "C" void gamResetWorld(GamMan *);
 extern "C" void trgInit(GamTrgMan *);
-extern "C" void func_001E0F1C(GamSndMan *);
+extern "C" void gamSndInit(GamSndMan *);
 extern "C" void gamHideAll(GamMan *, int);
 extern "C" void func_001E77B4(GamTaskMan *, int);
 struct GamList16 {
@@ -378,7 +378,7 @@ extern "C" void gamInit(GamMan *self)
     gamApplySetting(self, 3, self->m_optSeVol);
     gamApplySetting(self, 6, self->m_optSndOutput);
     trgInit(reinterpret_cast<GamTrgMan *>(self->m_trg));
-    func_001E0F1C(self->getGamSnd());
+    gamSndInit(self->getGamSnd());
 
     self->m_unk22A84 = minusOne;
     memset(self->m_emyBlocks, 0, sizeof(self->m_emyBlocks));
@@ -1196,8 +1196,8 @@ extern "C" void gamRestoreObjects(GamMan *arg0)
         arg0->m_placement = -0x33333335;
         int i = 0;
         gamPlacePlayer(arg0);
-        func_001E15D0(arg0->getGamSnd(), arg0->getBgm());
-        func_001E1920(arg0->getGamSnd(), 1, 0, 0);
+        gamSndSetKept(arg0->getGamSnd(), arg0->getBgm());
+        gamSndPlayKept(arg0->getGamSnd(), 1, 0, 0);
         GamPair *p = arg0->m_unk18BC4;
         unsigned int key = p->m_key;
         while (key != 0 && i < 0x180) {
@@ -1481,7 +1481,7 @@ extern "C" void gamManUpdate(GamMan *arg0)
             objUpdatePos(arg0->m_dog, arg0->m_dogPos);
         }
     }
-    func_001E100C((GamSndMan *)arg0->m_snd, (EffVec3 *)arg0->m_pcPos);
+    gamSndStep3D((GamSndMan *)arg0->m_snd, (EffVec3 *)arg0->m_pcPos);
     if (arg0->chkSysFlg(2)) {
         trgStep(arg0->getTrgMan(), arg0->m_pcPos, arg0->m_pcRot);
     }
@@ -1673,7 +1673,7 @@ extern "C" void gamHideEnemies(GamMan *self, int arg1)
     }
 }
 
-extern "C" void func_001E17B4(GamSndMan *, int);
+extern "C" void gamSndFadeOutKept(GamSndMan *, int);
 struct GamPausedTaskTypes {
     int m_types[2];
 };
@@ -1681,7 +1681,7 @@ extern const GamPausedTaskTypes D_002FB930;
 
 extern "C" void gamPauseTasks(GamMan *self, int mode) throw()
 {
-    func_001E17B4(self->getGamSnd(), 0);
+    gamSndFadeOutKept(self->getGamSnd(), 0);
     self->m_sysFlg2 &= ~(8);
     GamPausedTaskTypes types = D_002FB930;
     func_001E747C(&D_007A3D80, types.m_types, 1);
@@ -1918,7 +1918,7 @@ extern "C" void gamControlOn(GamMan *arg0, int arg1)
         }
         gamFindGrabbers(arg0);
         gamShowHeld(arg0, arg0->m_pcOid);
-        func_001E1920(arg0->getGamSnd(), 0, 0, 1);
+        gamSndPlayKept(arg0->getGamSnd(), 0, 0, 1);
     }
     if (arg1 & 0x100104) {
         if (arg0->m_inuMode == 1 && !arg0->chkSysFlg2(0x2000)) {
@@ -4905,7 +4905,7 @@ extern "C" void gamDropWorld(GamMan *self)
     func_0017F5E8(&D_007B2580, 1);
     func_0017F5E8(&D_007B2580, 8);
     GamTrgMan *triggers = self->getTrgMan();
-    func_001E1FA4(self->getGamSnd());
+    gamSndClear(self->getGamSnd());
 
     self->m_callBackMenu[0] = 0;
     self->m_callBackMenu[1] = 0;

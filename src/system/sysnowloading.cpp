@@ -963,7 +963,7 @@ struct GamScriptBlock;
 extern "C" void gamPauseTasks(GamMan *, int);
 extern "C" void func_001C98B8(GamMan *);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
-extern "C" void func_001E17B4(GamSndMan *, int);
+extern "C" void gamSndFadeOutKept(GamSndMan *, int);
 extern "C" void gamTakeItem(GamMan *, unsigned short, int);
 extern "C" void gamSetSystemMessage(GamMan *, int);
 extern "C" void gamSetScriptBlock(GamMan *, int, GamScriptBlock *);
@@ -1048,7 +1048,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         if (D_007812C0.gamIsMenuOpen()) return 0;
         gamControlOff(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
-        func_001E17B4(D_007812C0.getGamSnd(), 0);
+        gamSndFadeOutKept(D_007812C0.getGamSnd(), 0);
         sceneRequestMenu(D_006E9840.getScene(), theArg1, 0);
         break;
     case 9:
@@ -4362,7 +4362,7 @@ extern "C" int func_0020C6F4()
 
 
 extern "C" int atoi(const char *);
-extern "C" void func_001E1620(GamSndMan *, int, int, int);
+extern "C" void gamSndForgetKept(GamSndMan *, int, int, int);
 extern "C" void func_001E4CC4(GamSndMan *, int, int, int);
 extern "C" void func_001E5DE4(GamSndMan *, int, int, int, int, int);
 extern "C" void func_001E5540(GamSndMan *, int, int, int, int, int);
@@ -4410,7 +4410,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     case 4: {
         GamSndMan *snd = D_007812C0.getGamSnd();
-        func_001E1620(snd, 1, 0, -1);
+        gamSndForgetKept(snd, 1, 0, -1);
         func_001E6734(snd, 0x11, 0x40, 0x40, 0, -1);
         break;
     }
@@ -4448,7 +4448,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     case 11: {
         GamSndMan *snd = D_007812C0.getGamSnd();
-        func_001E1620(snd, 1, theArg, -1);
+        gamSndForgetKept(snd, 1, theArg, -1);
         func_001E5E58(snd, theArg, 1, 0);
         break;
     }
@@ -4469,7 +4469,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     case 15: {
         GamSndMan *snd = D_007812C0.getGamSnd();
-        func_001E1620(snd, 1, theArg, -1);
+        gamSndForgetKept(snd, 1, theArg, -1);
         func_001E5E58(snd, theArg, 8, 0);
         break;
     }
@@ -4574,7 +4574,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         return func_001E5250(D_007812C0.getGamSnd(), theArg, 1, 0, 0, 0);
     case 53: {
         GamSndMan *snd = D_007812C0.getGamSnd();
-        func_001E1620(snd, 2, 0, theArg);
+        gamSndForgetKept(snd, 2, 0, theArg);
         func_001E5660(snd, theArg, 1, 0);
         break;
     }
@@ -4583,7 +4583,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     case 55: {
         GamSndMan *snd = D_007812C0.getGamSnd();
-        func_001E1620(snd, 2, 0, theArg);
+        gamSndForgetKept(snd, 2, 0, theArg);
         func_001E5660(snd, theArg, 8, 0);
         break;
     }

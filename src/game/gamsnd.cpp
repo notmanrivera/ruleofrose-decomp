@@ -154,10 +154,10 @@ extern "C" void GamSndMan__vfunc_01(GamSndMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001E0F1C(GamSndMan *arg0)
+extern "C" void gamSndInit(GamSndMan *arg0)
 {
-    func_001E107C(arg0);
-    func_001E1FA4(arg0);
+    gamSndResetVolumes(arg0);
+    gamSndClear(arg0);
     arg0->m_seTable = (SND_PARAM *)D_006E9800.alloc( 0xE000, D_002FD770, 0x51, 0, 1);
     arg0->m_streamTable = (SND_PARAM *)D_006E9800.alloc( 0xC4E0, D_002FD770, 0x52, 0, 1);
     arg0->m_default.m_vol = 0x80;
@@ -178,7 +178,7 @@ extern "C" void func_001E0F1C(GamSndMan *arg0)
     memset(arg0->m_bankIds, -1, 0x104);
 }
 
-extern "C" void func_001E100C(GamSndMan *arg0, EffVec3 *v)
+extern "C" void gamSndStep3D(GamSndMan *arg0, EffVec3 *v)
 {
     EffVec3 tmp;
     DogEntityEx *src;
@@ -196,7 +196,7 @@ extern "C" void func_001E100C(GamSndMan *arg0, EffVec3 *v)
     }
 }
 
-extern "C" void func_001E107C(GamSndMan *arg0)
+extern "C" void gamSndResetVolumes(GamSndMan *arg0)
 {
     arg0->m_reverbType = 4;
     arg0->m_reverbLeft = 0x80;
@@ -212,7 +212,7 @@ extern "C" void func_001E107C(GamSndMan *arg0)
 }
 
 extern "C" int func_001F9658(TskSnd *, int *, int *);
-extern "C" void func_001E111C(GamSndMan *self, int mode)
+extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
 {
     SND_PARAM *param;
     if (self->m_currentBgm < 0) {
@@ -293,7 +293,7 @@ extern "C" void func_001E111C(GamSndMan *self, int mode)
     }
 }
 
-extern "C" void func_001E15D0(GamSndMan *arg0, const GamSndBgm *arg1)
+extern "C" void gamSndSetKept(GamSndMan *arg0, const GamSndBgm *arg1)
 {
     arg0->m_currentBgm = 0;
     arg0->m_bgmSlots[0] = *arg1;
@@ -301,7 +301,7 @@ extern "C" void func_001E15D0(GamSndMan *arg0, const GamSndBgm *arg1)
 
 // Existing address-preparation debt: retain until the original inline is identified.
 static inline int *relative1620(char *base, int offset) { return (int *)(base + offset); }
-extern "C" void func_001E1620(GamSndMan *arg0, int arg1, int arg2, int arg3) {
+extern "C" void gamSndForgetKept(GamSndMan *arg0, int arg1, int arg2, int arg3) {
     if (arg0->m_currentBgm < 0) {
         return;
     }
@@ -348,11 +348,11 @@ after_if1:
     }
 }
 
-extern "C" void func_001E17B4(GamSndMan *arg0, int arg1)
+extern "C" void gamSndFadeOutKept(GamSndMan *arg0, int arg1)
 {
     GamSndMessage msg;
 
-    func_001E111C(arg0, 0);
+    gamSndKeepPlaying(arg0, 0);
     int val = arg0->m_bgmSlots[arg0->m_currentBgm].m_unk0C;
     if (val != -1 && arg1 != 1) {
         msg.m_unk14 = 0x1E;
@@ -387,7 +387,7 @@ extern "C" void func_001E17B4(GamSndMan *arg0, int arg1)
 }
 
 extern const int D_002FD780[2];
-extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
+extern "C" void gamSndPlayKept(GamSndMan *self, int restart, int mode, int reset)
 {
     GamSndMessage fade;
     int volume[2] ALIGNED(16);
@@ -468,7 +468,7 @@ extern "C" void func_001E1920(GamSndMan *self, int restart, int mode, int reset)
     }
 }
 
-extern "C" void func_001E1FA4(GamSndMan *self)
+extern "C" void gamSndClear(GamSndMan *self)
 {
     int i;
     self->m_currentBgm = -1;
@@ -1956,17 +1956,17 @@ extern "C" void func_001E6734(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         arg0->m_unk186C = (float)arg2 / 100.0f;
         break;
     case 29:
-        func_001E111C(arg0, arg2);
+        gamSndKeepPlaying(arg0, arg2);
         break;
     case 30:
-        func_001E1920(arg0, 1, arg2, 0);
+        gamSndPlayKept(arg0, 1, arg2, 0);
         break;
     case 31:
-        func_001E111C(arg0, arg2);
+        gamSndKeepPlaying(arg0, arg2);
         arg0->m_unk1870 |= 0x400;
         break;
     case 32:
-        func_001E1920(arg0, 1, arg2, 0);
+        gamSndPlayKept(arg0, 1, arg2, 0);
         arg0->m_unk1870 &= ~0x400;
         break;
     }

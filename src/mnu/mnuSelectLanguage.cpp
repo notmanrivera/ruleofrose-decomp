@@ -21,7 +21,7 @@ void mnuSaveNoise(MnuRpk *theRpk);
 void mnuKeepNoiseState(MnuRpk *theRpk);
 void mnuPutNoiseStateBack(MnuRpk *theRpk);
 int gamApplySetting(GamMan *theGam, unsigned int theA, int theB);
-void func_001E107C(GamSndMan *theSnd);
+void gamSndResetVolumes(GamSndMan *theSnd);
 }
 
 extern MnuRpkEntry D_002B89E0[];
@@ -175,7 +175,7 @@ extern "C" int selectLanguageStep(MnuSelectLanguage *self, BedPad *thePad)
         mnuKeepNoiseState(&self->m_rpk);
         mnuSaveNoise(&self->m_rpk);
         gamApplySetting(&D_007812C0, 0, 4);
-        func_001E107C((GamSndMan *)D_007812C0.m_snd);
+        gamSndResetVolumes((GamSndMan *)D_007812C0.m_snd);
         self->m_step = 1;
         break;
     case 1:
