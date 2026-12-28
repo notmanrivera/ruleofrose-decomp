@@ -176,8 +176,13 @@ void ee_init()
         programs++;
     }
     log("bridge: runs mw/i3d's missing functions from the ELF (%d VU0 programs)", programs);
-    if (i3dChecking)
+    if (i3dChecking) {
+        // The first program makes the table of decoded instructions. Inside a check
+        // it would be lost with the rest of the unit's state, once a call. This
+        // one (skinning) only turns zeros into zeros.
+        g_vu0.run(0x186);
         checkRandomInputs();
+    }
 }
 
 // For crash reports: where the bridge was, if it was running.
