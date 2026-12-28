@@ -1,5 +1,5 @@
 # The PC port, milestone 1 of the PC port plan (notes/research/duet-2026-12/report.md, task 4):
-# the game's C++ (src/, all 129 files) compiled for 32-bit x86 and linked into
+# the game's C++ (src/, all 129 files) compiled for 32-bit x86 (or ARM) and linked into
 # rorpc, with stubs for everything still in assembly and for the PS2 SDK.
 # The PS2 build (tools/configure.py, ninja) does not read this directory.
 #
@@ -13,7 +13,7 @@ project(rorpc C CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "The port is 32-bit (the game's pointers are 4 bytes): configure with "
-        "-DCMAKE_TOOLCHAIN_FILE=port/cmake/linux-i686.cmake or port/cmake/mingw-i686.cmake")
+        "-DCMAKE_TOOLCHAIN_FILE=port/cmake/linux-i686.cmake, port/cmake/mingw-i686.cmake or port/cmake/linux-armhf.cmake")
 endif()
 if(MSVC)
     message(FATAL_ERROR "MSVC cannot compile the game's sources (GCC asm labels, GNU C++98 "
@@ -22,6 +22,12 @@ endif()
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     # -O0: the decompiled code is not yet free of undefined behaviour.
     set(CMAKE_BUILD_TYPE Debug)
+endif()
+
+# x86, or the ARMv7-A of the PS Vita (port/cmake/linux-armhf.cmake).
+set(ROR_ARM FALSE)
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^arm")
+    set(ROR_ARM TRUE)
 endif()
 
 set(ROR_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/..)
@@ -79,6 +85,14 @@ if(MINGW)
     list(APPEND ROR_NO_PIE -mno-ms-bitfields)
 endif()
 
+# What the sources take for granted and ARM's compilers do otherwise: `char`
+# has a sign, an enum takes 4 bytes, a product and a sum round twice. The tables
+# are for the crash reports: C code has none on ARM.
+set(ROR_ARM_OPTIONS)
+if(ROR_ARM)
+    set(ROR_ARM_OPTIONS -fsigned-char -fno-short-enums -ffp-contract=off -funwind-tables)
+endif()
+
 # ---------------------------------------------------------------- the game
 # The same sources and options as tools/host_check.py (TARGET_PC,
 # NON_MATCHING, AVOID_UB), compiled for real. -ffunction-sections lets
@@ -119,7 +133,8 @@ target_compile_options(ror_game PRIVATE
     # is not among the game's functions.
     -U_FORTIFY_SOURCE
     # Paths in __FILE__ and the debug info relative to src/, as on the PS2.
-    -ffile-prefix-map=${ROR_ROOT}/src/=)
+    -ffile-prefix-map=${ROR_ROOT}/src/=
+    ${ROR_ARM_OPTIONS})
 set(ROR_GAME_OPT "" CACHE STRING "Flags after the others for the game's own code, such as -O1;-msse2;-mfpmath=sse")
 target_compile_options(ror_game PRIVATE ${ROR_GAME_OPT})
 # To tell whether a fault comes from a draft of i3d that does not match yet.
@@ -170,16 +185,22 @@ add_library(ror_runtime OBJECT
 target_compile_features(ror_runtime PRIVATE cxx_std_17)
 target_include_directories(ror_runtime PRIVATE ${ROR_ROOT}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_compile_definitions(ror_runtime PRIVATE TARGET_PC)
-target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE})
+target_compile_options(ror_runtime PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_NO_PIE} ${ROR_ARM_OPTIONS})
 if(WIN32)
     # Windows only promises stacks aligned to 4 bytes; SSE needs 16.
     target_compile_options(ror_runtime PRIVATE -mstackrealign)
 endif()
 # The PS2's float arithmetic needs SSE (its rounding mode, no x87 precision).
+# ARM's VFP has both; -frounding-math keeps GCC from turning conversions into
+# NEON's, which always round to the nearest (host/simd.h).
+set(ROR_FLOAT_OPTIONS "-msse4.1;-mfpmath=sse")
+if(ROR_ARM)
+    set(ROR_FLOAT_OPTIONS "-frounding-math")
+endif()
 set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
     src/host/vu.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp
     src/host/newtex.cpp PROPERTIES
-    COMPILE_OPTIONS "-msse4.1;-mfpmath=sse;-O2;-fno-math-errno;-fno-trapping-math")
+    COMPILE_OPTIONS "${ROR_FLOAT_OPTIONS};-O2;-fno-math-errno;-fno-trapping-math")
 option(ROR_VU_CHECK "Compare every vector unit program with the plain interpreter (slow)" OFF)
 if(ROR_VU_CHECK)
     target_compile_definitions(ror_runtime PRIVATE ROR_VU_CHECK)
@@ -203,6 +224,11 @@ endif()
 get_filename_component(ROR_BINDIR ${CMAKE_CXX_COMPILER} DIRECTORY)
 string(REGEX REPLACE "g\\+\\+(-[0-9.]+)?$" "" ROR_TOOL_PREFIX ${CMAKE_CXX_COMPILER})
 string(REGEX REPLACE "clang\\+\\+(-[0-9.]+)?$" "" ROR_TOOL_PREFIX ${ROR_TOOL_PREFIX})
+# How the generated C passes arguments (gen_link.py).
+set(ROR_ABI)
+if(ROR_ARM)
+    set(ROR_ABI --aapcs)
+endif()
 find_program(ROR_NM NAMES ${CMAKE_NM} ${ROR_TOOL_PREFIX}nm nm REQUIRED)
 find_program(ROR_OBJDUMP NAMES ${CMAKE_OBJDUMP} ${ROR_TOOL_PREFIX}objdump objdump REQUIRED)
 find_program(ROR_CXXFILT NAMES ${ROR_TOOL_PREFIX}c++filt c++filt REQUIRED)
@@ -221,10 +247,14 @@ file(READ ${CMAKE_CURRENT_SOURCE_DIR}/tools/game_symbols.syms ROR_SYMS)
 string(REGEX REPLACE "(^|\n)([^#\n][^ \n]*) ([^\n]+)" "\\1${ROR_SYM_PREFIX}\\2 ${ROR_SYM_PREFIX}\\3" ROR_SYMS "${ROR_SYMS}")
 file(WRITE ${ROR_GEN}/game_symbols.syms "${ROR_SYMS}")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS tools/game_symbols.syms)
+set(ROR_M32 -m32)
+if(ROR_ARM)
+    set(ROR_M32)
+endif()
 file(GENERATE OUTPUT ${ROR_GEN}/game_objects.rsp
     CONTENT "$<JOIN:$<TARGET_OBJECTS:ror_game>,\n>\n")
 add_custom_command(OUTPUT ${ROR_GEN}/game.o
-    COMMAND ${CMAKE_CXX_COMPILER} ${CMAKE_CXX_COMPILER_ARG1} -m32 -r -nostdlib
+    COMMAND ${CMAKE_CXX_COMPILER} ${CMAKE_CXX_COMPILER_ARG1} ${ROR_M32} -r -nostdlib
         -o ${ROR_GEN}/game.o @${ROR_GEN}/game_objects.rsp
     COMMAND ${ROR_OBJCOPY} --redefine-syms=${ROR_GEN}/game_symbols.syms ${ROR_GEN}/game.o
     DEPENDS $<TARGET_OBJECTS:ror_game> ${ROR_GEN}/game_objects.rsp ${ROR_GEN}/game_symbols.syms
@@ -238,7 +268,7 @@ set(ROR_GEN_OUTPUTS ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c ${ROR_GE
 add_custom_command(OUTPUT ${ROR_GEN_OUTPUTS}
     COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_link.py
         --nm ${ROR_NM} --objdump ${ROR_OBJDUMP} --cxxfilt ${ROR_CXXFILT}
-        --out-dir ${ROR_GEN} ${ROR_LEADING_UNDERSCORE}
+        --out-dir ${ROR_GEN} ${ROR_LEADING_UNDERSCORE} ${ROR_ABI}
         --game-objects 1 --objects-from ${ROR_GEN}/runtime_objects.txt ${ROR_GEN}/game.o
     DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_link.py ${ROR_ROOT}/tools/ror_symbols.py
         ${ROR_ROOT}/symbols/symbol_addrs.txt ${ROR_ROOT}/config/symbol_addrs_manual.txt
@@ -252,7 +282,7 @@ add_executable(rorpc
     ${ROR_GEN}/game.o $<TARGET_OBJECTS:ror_runtime>
     ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c)
 set_source_files_properties(${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest_names.c
-    PROPERTIES COMPILE_OPTIONS "-w;-fno-stack-protector;$<$<BOOL:${WIN32}>:-mabi=sysv>")
+    PROPERTIES COMPILE_OPTIONS "-w;-fno-stack-protector;${ROR_ARM_OPTIONS};$<$<BOOL:${WIN32}>:-mabi=sysv>")
 target_include_directories(rorpc PRIVATE src/host)
 target_compile_options(rorpc PRIVATE ${ROR_NO_PIE})
 target_link_libraries(rorpc PRIVATE ${ROR_SDL3_TARGET})
@@ -280,5 +310,10 @@ if(WIN32)
 else()
     # -rdynamic: names in the crash report's backtrace.
     target_link_options(rorpc PRIVATE -no-pie -rdynamic)
+    if(ROR_ARM)
+        # x86 programs start at 0x08048000; ARM's at 0x10000, in the way of the
+        # PS2's memory (GUEST_BASE and GUEST_END, host/runtime.h).
+        target_link_options(rorpc PRIVATE -Wl,-Ttext-segment=0x08000000)
+    endif()
     target_link_libraries(rorpc PRIVATE m)
 endif()

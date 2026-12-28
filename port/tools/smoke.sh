@@ -3,10 +3,12 @@
 # up guest memory and SDL, call the game's main and exit with a known code.
 # How far init gets is reported, not checked: it moves as code is decompiled.
 #   port/tools/smoke.sh build/port/rorpc [log]
+# ROR_RUN is put before the program, to run one of another processor:
+#   ROR_RUN="qemu-arm -L /usr/arm-linux-gnueabihf" port/tools/smoke.sh build/port-arm/rorpc
 set -u
 exe=${1:?usage: smoke.sh path/to/rorpc [log]}
 log=${2:-rorpc-smoke.log}
-SDL_VIDEODRIVER=dummy "$exe" --headless --frames 120 --timeout 10 --quiet-stubs --log "$log" \
+SDL_VIDEODRIVER=dummy ${ROR_RUN:-} "$exe" --headless --frames 120 --timeout 10 --quiet-stubs --log "$log" \
     >/dev/null 2>&1
 code=$?
 echo "rorpc exit code: $code"
