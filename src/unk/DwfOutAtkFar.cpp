@@ -12,7 +12,7 @@
 extern float D_002F1090[];
 struct EmyOutView;
 extern GamTaskMan D_007A3D80;
-extern "C" void func_00160998(DwfOutAtkFar *, int *);
+extern "C" void dwfAtkFarThrow(DwfOutAtkFar *, int *);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
@@ -37,8 +37,8 @@ struct DwfAtkFarParam {
 
 extern "C" int utlRandRange(int, int);
 extern "C" float utlRandFloat(float, float);
-extern "C" void func_00160D94(DwfOutWin *);
-extern "C" void func_00160E44(DwfOutWin *);
+extern "C" void dwfWinStart(DwfOutWin *);
+extern "C" void dwfWinThrow(DwfOutWin *);
 
 extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
 {
@@ -65,7 +65,7 @@ int DwfOutAtkFar::exec()
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             if (self->m_moveResult == 1) {
-                func_00160998(self, &ret);
+                dwfAtkFarThrow(self, &ret);
             } else {
                 return 0x17;
             }
@@ -90,7 +90,7 @@ int DwfOutAtkFar::exec()
             register int mode PS2_REG("$4") = 1;
             register float angle PS2_REG("$f13") = 0.39269906282424927f;
             if (emyIsNearAhead(dist, angle, mode, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-                func_00160998(self, &ret);
+                dwfAtkFarThrow(self, &ret);
             } else if (DwfAnimDone(&D_007812C0, self)) {
                 if (self->m_unk3C >= 3 || utlRandRange(0, 0x63) >= 0x28) {
                     self->m_step = 0;
@@ -117,7 +117,7 @@ void DwfOutAtkFar::exit()
     emyOutReset(this);
 }
 
-extern "C" void func_00160998(DwfOutAtkFar *self, int *outState)
+extern "C" void dwfAtkFarThrow(DwfOutAtkFar *self, int *outState)
 {
     int val;
     achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
@@ -249,14 +249,14 @@ int DwfOutWin::exec()
 {
     DwfOutWin *self = this;
     if (D_007B205C->m_unk5CC != 0) {
-        func_00160E44(self);
+        dwfWinThrow(self);
     } else {
-        func_00160D94(self);
+        dwfWinStart(self);
     }
     return -1;
 }
 
-extern "C" void func_00160D94(DwfOutWin *self)
+extern "C" void dwfWinStart(DwfOutWin *self)
 {
     if (self->m_step == 0 && self->m_moveResult != 0) {
         self->m_owner->m_moveTask->stop();
@@ -291,7 +291,7 @@ static inline void DwfWinClearFlags(DwfOutWin *self)
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
 }
 
-extern "C" void func_00160E44(DwfOutWin *self)
+extern "C" void dwfWinThrow(DwfOutWin *self)
 {
     unsigned short s;
     int val;

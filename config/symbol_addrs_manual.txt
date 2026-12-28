@@ -4923,3 +4923,11 @@ taskSetNo = 0x0020406C; // type:func
 gameSetup = 0x00204148; // type:func
 gameRestart = 0x00204174; // type:func
 gameReloadElf = 0x002041A0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): What is left of the dwarf's actions.
+dwfAtkFarThrow = 0x00160998; // type:func
+dwfWinStart = 0x00160D94; // type:func
+dwfWinThrow = 0x00160E44; // type:func
+dwfFortTryJump = 0x00161AAC; // type:func
+dwfIrritateGetRange = 0x00161DA8; // type:func
+emyAddLocalOffset = 0x00161E74; // type:func
+dwfIrritatePickMove = 0x00161F28; // type:func

@@ -14,8 +14,8 @@
 #include "snd/sndman.h"
 struct EmyOut;
 extern int D_002F11A8[];
-extern "C" float func_00161DA8(DwfOutIrritate *self);
-extern "C" int func_00161F28(DwfOutIrritate *self);
+extern "C" float dwfIrritateGetRange(DwfOutIrritate *self);
+extern "C" int dwfIrritatePickMove(DwfOutIrritate *self);
 
 
 
@@ -55,7 +55,7 @@ extern "C" int emyManHasGrabber(EmyManager *self, int idx);
 extern "C" void emyManSetGrabber(EmyManager *self, int idx, int val);
 extern "C" void emyManClearGrabber(EmyManager *self, int idx);
 extern "C" void objSetRot(ObjStat *, float *);
-extern "C" int func_00161AAC(DwfOutFort *self);
+extern "C" int dwfFortTryJump(DwfOutFort *self);
 
 static inline int DwfFortAnimDone(GamMan *world, EmyOut *obj)
 {
@@ -86,7 +86,7 @@ int DwfOutFort::exec()
     }
     switch (self->m_step) {
     case 0:
-        if (func_00161AAC(self) != 0) {
+        if (dwfFortTryJump(self) != 0) {
             self->m_step = 1;
         } else if (self->m_unk28 != 0) {
             self->m_owner->m_turnTask->m_active = 0;
@@ -205,7 +205,7 @@ int DwfOutFort::exec()
         }
         break;
     case 0xB:
-        if (func_00161AAC(self) != 0) {
+        if (dwfFortTryJump(self) != 0) {
             self->m_step = 1;
         } else if (emyOutIsFacing(self, 0.5235987901687622f, self->m_targetOid) == 0) {
             emyOutTurnTo(self, 0, 0.39269906282424927f);
@@ -222,7 +222,7 @@ void DwfOutFort::exit()
     emyOutReset(self);
 }
 
-extern "C" int func_00161AAC(DwfOutFort *self)
+extern "C" int dwfFortTryJump(DwfOutFort *self)
 {
     if (emyIsNearAhead(D_002F1148[self->m_unk38] + 20.0f, 0.39269906282424927f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
         emyOutPlaySound(self, 0xB);
@@ -284,17 +284,17 @@ int DwfOutIrritate::exec()
     case 0:
         if (self->m_unk28 != 0) {
             self->m_owner->m_turnTask->m_active = 0;
-            if (func_00161F28(self) == 0) {
+            if (dwfIrritatePickMove(self) == 0) {
                 return D_002F11A8[self->m_unk38];
             }
         }
         break;
     case 1:
         {
-            int hit = emyOutCheckReach(self, self->m_targetOid, 1, func_00161DA8(self) + 50.0f, 0.7853981405496597f);
+            int hit = emyOutCheckReach(self, self->m_targetOid, 1, dwfIrritateGetRange(self) + 50.0f, 0.7853981405496597f);
             if (hit != 0) {
                 self->m_owner->m_turnTask->m_active = 0;
-                if (hit != 1 || func_00161F28(self) == 0) {
+                if (hit != 1 || dwfIrritatePickMove(self) == 0) {
                     return D_002F11A8[self->m_unk38];
                 }
             }
@@ -326,7 +326,7 @@ void DwfOutIrritate::exit()
     emyOutReset(self);
 }
 
-extern "C" float func_00161DA8(DwfOutIrritate *self)
+extern "C" float dwfIrritateGetRange(DwfOutIrritate *self)
 {
     float base;
     switch (*(unsigned short *)&D_007A34CC) {
@@ -359,7 +359,7 @@ extern "C" float func_00161DA8(DwfOutIrritate *self)
     return base + 10.0f;
 }
 
-extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
+extern "C" void emyAddLocalOffset(EmyOut *self, float *pos, float f1, float f2)
 {
     int actorIdx = gamGetChrID(&D_007812C0, self->m_id);
     float rot[8];
@@ -376,14 +376,14 @@ static inline int DwfPlayerOid(GamMan *gm)
 {
     return gm->m_pc ? gm->m_pc->m_oid : 0;
 }
-extern "C" int func_00161F28(DwfOutIrritate *self)
+extern "C" int dwfIrritatePickMove(DwfOutIrritate *self)
 {
     float pos[4];
     float tgt[4];
     float unused[4];            // the frame has room for one more vector
     emyOutGetPos(self, pos);
     gamGetPcBodyPos(tgt);
-    float range = func_00161DA8(self);
+    float range = dwfIrritateGetRange(self);
     if (emyIsNearAhead(range, 3.1415926f, 0, DwfPlayerOid(&D_007812C0), (ACHRstat *)self->m_objStat) != 0) {
         int i = 0;
         self->m_unk40 = 0;
