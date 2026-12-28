@@ -189,6 +189,7 @@ bool guest_load_elf(const std::string &path, std::string &err);
 bool guest_load_disc(std::string &err);       // the same, from --iso or --disc
 const char *game_sha1();                      // of the executable it takes
 bool guest_is_reserved();
+std::string guest_places();                   // where the program lies, for addr2line (port/tools/vita_where.py)
 void guest_check_scratchpad();                // GUEST_MOVED: logs once if something wrote past its end; at each vsync
 void guest_vtables_install();                 // the ELF's vtables in the PC compiler's layout (before guest_code_install)
 void guest_member_pointers_install();         // the ELF's pointers to member functions, likewise
@@ -309,6 +310,12 @@ bool screen_show(const void *pixels);          // 960 x 544, straight into the d
 #endif
 bool start_folder(const std::string &dir, std::string &err);    // makes it the current one
 bool start_disc(std::string &err);             // the image that lies there
+enum {      // of a start, in order (kSteps)
+    STEP_PROGRAM = 1, STEP_DISC, STEP_MEMORY, STEP_ELF, STEP_POINTERS, STEP_FILES, STEP_WINDOW, STEP_SOUND, STEP_CONSTRUCTORS, STEP_MAIN,
+    STEP_FIRST_VSYNC, STEP_FIRST_PICTURE, STEP_FIRST_DRAWN, STEPS = STEP_FIRST_DRAWN,
+};
+void start_step(int step, const char *fmt = nullptr, ...) __attribute__((format(ROR_PRINTF_FORMAT, 2, 3)));
+void start_pulse();
 void start_failed(const char *why);            // says it on the screen and waits for a button
 
 // language.cpp

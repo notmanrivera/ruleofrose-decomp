@@ -372,15 +372,19 @@ __attribute__((constructor(102))) static void ror_early_init(int argc, char **ar
     parse_args(argc, argv);
     if (!g_arg_error.empty() || g_help)
         return;
+    start_step(STEP_DISC, "%s", (g_opt.iso + g_opt.disc + g_opt.elf).c_str());
     std::string err;
     if (!guest_reserve(err)) {
         g_setup_error = "guest memory: " + err;
         return;
     }
+    start_step(STEP_MEMORY, "%08X-%08X", (unsigned)(uintptr_t)guest_at(PS2_RAM), (unsigned)(uintptr_t)guest_at(PS2_RAM_END));
     if (!g_opt.elf.empty() && !guest_load_elf(g_opt.elf, err))
         g_setup_error = g_opt.elf + ": " + err;
     if (g_opt.elf.empty() && (!g_opt.iso.empty() || !g_opt.disc.empty()) && !guest_load_disc(err))
         g_setup_error = g_opt.iso + g_opt.disc + ": " + err;
+    if (g_setup_error.empty())
+        start_step(STEP_ELF);
 }
 
 static int g_game_argc;
@@ -395,11 +399,13 @@ static void run_game()
     enhance_report();
     enhance_playing();
     log("running the game's global constructors");
+    start_step(STEP_CONSTRUCTORS);
     func_002159F0();
     func_002155D4();
     func_0020439C();
     func_0017F090();
     log("calling the game's main");
+    start_step(STEP_MAIN);
     int r = ror_game_main(g_game_argc, g_game_argv);
     char why[64];
     snprintf(why, sizeof why, "the game's main returned %d", r);
@@ -482,15 +488,20 @@ int main(int argc, char **argv)
     guest_pointers_install();
     if (!guest_code_install())
         finish(EXIT_SETUP, "guest code could not be made executable");
+    start_step(STEP_POINTERS);
     std::string err;
     if (!vfs_init(err))
         finish(EXIT_SETUP, err.c_str());
     if (!language_init(err))
         finish(EXIT_SETUP, err.c_str());
+    start_step(STEP_FILES);
     SDL_SetMainReady();
     if (!video_init(err))
         finish(EXIT_SETUP, err.c_str());
+    start_step(STEP_WINDOW);
     sound_init();
+    start_step(STEP_SOUND);
+    start_pulse();
     watchdog_start();
 
     // The PS2 starts the game with the executable's path on the disc.

@@ -164,12 +164,12 @@ Integer division by zero gives 0 there and stops the program on a PC.
 
 **What is left before it starts**, by file. All 196 objects compile and link with
 SDL and vitasdk's libraries (`port/cmake/vita.cmake`), and `vita-elf-create` takes the result.
-Nothing was run.
+Nothing was run on a Vita; in Vita3K the package plays the films of the start.
 
 | File | What |
 |---|---|
 | `host/disc_file.h` | done: the disc's image goes through `sceIoOpen` and `sceIoPread`, with 64 bits. Tried on Linux with calls of the same form (`tests/disc.cpp`). A disc given as a folder of files still goes through the C library, which is enough for files below 2 GB |
-| `host/crash.cpp` | no report: the system writes its own dump (G) |
+| `host/crash.cpp` | nothing: a Vita program is not told of its own faults. The system writes a dump, `ux0:data/*.psp2dmp` (vita-parse-core's README). `start.cpp` leaves a trail instead: 13 numbered steps, each on the card before the next begins and on the screen until the game has a picture, then a line of speed and memory each minute; an exception of C++'s is told in words. `tools/vita_where.py` turns addresses into names and lines. How to try it on a console: [VITA_TEST.md](VITA_TEST.md) |
 | `host/launcher.cpp` | not used: no window to choose a file, no second process (`SDL_CreateProcess`), no `/proc/self/exe` |
 | `host/start.cpp` | done, in its place (`--folder`, port/README.md): everything is in `ux0:data/ruleofrose`, the disc is the `.iso` that lies there, and what goes wrong is told on a plain screen, drawn by SDL's software renderer straight into the display's memory (`sceDisplaySetFrameBuf`), and in `messages.txt` |
 | `host/keep.cpp` | the quick save is a copy of the process (`fork`): off, as on Windows |

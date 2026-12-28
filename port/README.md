@@ -243,8 +243,10 @@ that lies there, whatever its name; with several, those that are not the America
 are left out, and if more than one is left a plain screen of text asks which. If there
 is none, the screen says so, or what is wrong with each. When the program stops for something
 that went wrong, that screen says that too. All it says is in `messages.txt` in the folder; those of the
-four runs before are `messages-1.txt` (the newest) to `messages-4.txt`. `tests/folder.sh RORPC
-[DISC.iso]` tries it. For tests, `ROR_SCREEN_PRESS=down,x;FILE.bmp` presses that screen's buttons and
+four runs before are `messages-1.txt` (the newest) to `messages-4.txt`. The file also
+has the start in 13 numbered steps, each written to the disk before the next begins, and then how
+fast the game goes and what memory it uses, each minute. `tools/vita_where.py` finds the code of an address of a
+PS Vita's. `tests/folder.sh RORPC [DISC.iso]` tries it all. For tests, `ROR_SCREEN_PRESS=down,x;FILE.bmp` presses that screen's buttons and
 keeps its picture. The code is `src/host/start.cpp`.
 
 ## Improvements

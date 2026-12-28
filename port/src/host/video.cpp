@@ -11,6 +11,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
+
 namespace ror {
 
 volatile long g_vsyncs;
@@ -255,11 +257,24 @@ static void present(const GsPicture &p, bool options = false)
             SDL_SaveBMP(s, strchr(keep, ':') + 1);
             SDL_DestroySurface(s);
         }
-    SDL_RenderPresent(g_renderer);
+    bool done = SDL_RenderPresent(g_renderer);
 #ifdef __vita__
     if (g_plain)
-        screen_show(g_plain->pixels);
+        done = screen_show(g_plain->pixels);
 #endif
+    static int steps;           // of start.cpp's trail
+    if (g_opt.folder && steps < 2 && w > 0 && h > 0) {
+        if (!done)
+            log("the picture could not be shown: %s", SDL_GetError());
+        if (steps == 0) {
+            start_step(STEP_FIRST_PICTURE, "%d x %d, at vsync %ld", w, h, (long)g_vsyncs);
+            steps = 1;
+        }
+        if (p.card || std::any_of(p.pixels.begin(), p.pixels.end(), [&p](uint32_t c) { return c != p.pixels[0]; })) {
+            start_step(STEP_FIRST_DRAWN, "at vsync %ld", (long)g_vsyncs);
+            steps = 2;
+        }
+    }
 }
 
 // A PNG without compression (stored blocks): no library needed.
@@ -526,7 +541,7 @@ void video_frame(const char *who)
     if (g_opt.folder && g_vsyncs % 30 == 0)
         room_look();
     if (g_vsyncs == 1)
-        log("first vsync (from %s)", who);
+        log("first vsync (from %s)", who), start_step(STEP_FIRST_VSYNC);
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
         switch (e.type) {

@@ -32,7 +32,7 @@ expect() {
     fi
 }
 echo "--headless" >f/options.txt
-expect "an empty folder" 2 "o" "There is no disc image" "exit 2: no disc image in f"
+expect "an empty folder" 2 "o" "step 1 of 13" "There is no disc image" "exit 2: no disc image in f"
 expect "looks again" 2 "x,o" "There is no disc image"
 [ "$(grep -c 'There is no disc image' f/messages.txt)" -eq 2 ] || { echo "WRONG  it looked once"; bad=1; }
 [ -s f/messages-1.txt ] || { echo "WRONG  the messages of the run before are lost"; bad=1; }
@@ -44,11 +44,16 @@ rm f/*.iso f/*.ISO
 printf -- '--headless\n--nonsense\n' >f/options.txt
 expect "an unknown option" 2 "x" "unknown option --nonsense" "Rule of Rose stopped"
 printf -- '--headless\n--iso gone.iso\n' >f/options.txt
-expect "an image that is named and not there" 6 "x" "cannot open gone.iso" "Rule of Rose stopped"
+expect "an image that is named and not there" 6 "x" "step 3 of 13" "cannot open gone.iso" "Rule of Rose stopped"
+grep -q "step 4" f/messages.txt && { echo "WRONG  a step after the last one"; bad=1; }
 if [ -n "$disc" ]; then
     printf -- '--headless\n--fast\n--quiet-stubs\n--frames 120\n' >f/options.txt
     ln -s "$disc" f/game.iso
-    expect "the disc alone" 0 "" "disc image game.iso: right" "disc: ISO 9660 image game.iso" "first vsync"
+    expect "the disc alone" 0 "" "disc image game.iso: right" "disc: ISO 9660 image game.iso" "step 11 of 13"
+    # A window that nobody sees: the picture gets there.
+    printf -- '--fast\n--quiet-stubs\n--frames 120\n' >f/options.txt
+    expect "its first picture" 0 "" "step 12 of 13" "step 13 of 13"
+    printf -- '--headless\n--fast\n--quiet-stubs\n--frames 120\n' >f/options.txt
     echo "nothing" >f/a.iso
     expect "the disc and something else: no question" 0 "" "a.iso: That is not" "disc: ISO 9660 image game.iso"
     ln -s "$disc" "f/the same.iso"

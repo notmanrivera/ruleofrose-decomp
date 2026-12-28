@@ -19,12 +19,17 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <exception>
+#include <thread>
 
 #ifdef __vita__
 #include <psp2/ctrl.h>
 #include <psp2/display.h>
+#include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/sysmem.h>
+#include <psp2/power.h>
 #endif
 
 namespace ror {
@@ -358,6 +363,12 @@ bool start_folder(const std::string &dir, std::string &err)
         return false;
     }
     setvbuf(stderr, nullptr, _IOLBF, 1024);
+    start_step(STEP_PROGRAM, "%s %s; %s", __DATE__, __TIME__, guest_places().c_str());
+#ifdef __vita__
+    const int asked = scePowerSetArmClockFrequency(444);        // the most there is; 333 if nobody asks (G)
+    log("processor: %d MHz%s", scePowerGetArmClockFrequency(), asked < 0 ? ", and it takes no more" : "");
+#endif
+    room_report();
     return true;
 }
 
@@ -410,6 +421,86 @@ bool start_disc(std::string &err)
     close_board();
     g_opt.iso = good[(size_t)n];
     return true;
+}
+
+// ------------------------------------------------------------------- the trail
+// A start in numbered steps, the same number for the same thing every time. Each is on
+// the card before the next begins, so the last one says where a start ended.
+static const char *const kSteps[] = {
+    nullptr, "the program runs", "the disc's image", "the PS2's memory", "the game's program", "its pointers",
+    "the disc is open", "the window", "the sound", "the game's own constructors", "the game's main",
+    "the first vsync", "the first picture on the screen", "the first picture that is not all one colour",
+};
+static_assert(sizeof kSteps / sizeof kSteps[0] == STEPS + 1, "a name for each step");
+static std::atomic<int> g_step;
+
+void start_step(int step, const char *fmt, ...)
+{
+    if (!g_opt.folder)
+        return;
+    char more[300] = "";
+    if (fmt) {
+        va_list ap;
+        va_start(ap, fmt);
+        vsnprintf(more, sizeof more, fmt, ap);
+        va_end(ap);
+    }
+    g_step = step;
+    char line[400];
+    snprintf(line, sizeof line, "step %d of %d: %s%s%s", step, STEPS, kSteps[step], more[0] ? ": " : "", more);
+    log("%s", line);
+#ifndef _WIN32
+    fsync(fileno(stderr));
+#endif
+#ifdef __vita__
+    // The same on the screen until the game has something to show. If it stays, it says where.
+    static std::vector<std::string> *shown;
+    static bool over;                   // the screen is the game's now
+    over |= step >= STEP_FIRST_VSYNC;
+    if (over)
+        return;
+    if (!shown)
+        shown = new std::vector<std::string>;
+    shown->push_back(line);
+    draw_board("Rule of Rose", *shown, {}, -1, say("Starting...", "Arrancando..."));
+#endif
+}
+
+// Every so often a line that says that the game goes on, how fast, and with how much
+// memory: a slow console and one that hangs look the same on the screen.
+void start_pulse()
+{
+    if (!g_opt.folder)
+        return;
+    std::thread([] {
+        const auto began = std::chrono::steady_clock::now();
+        long last = 0, still = 0;
+        for (int at = 10, before = 0;; at += 10) {
+            std::this_thread::sleep_until(began + std::chrono::seconds(at));
+#ifdef __vita__
+            // Else it dims its screen and goes to sleep in the middle of a film or a long wait.
+            sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
+#endif
+            if (at > 30 && at % 60)
+                continue;
+            const long now = g_vsyncs;
+            if (now != last) {
+                log("pulse: %d s, vsync %ld, %.1f a second (60 is full speed)", at, now, (double)(now - last) / (at - before));
+                still = 0;
+            } else if (!g_paused && still++ < 3) {
+                char stubs[512];
+                last_stubs(stubs, sizeof stubs);
+                log("pulse: %d s, still at vsync %ld, after step %d; last stubs called: %s", at, now, (int)g_step, stubs[0] ? stubs : "(none)");
+                ee_report();
+            }
+            last = now;
+            before = at;
+            room_report();
+#ifndef _WIN32
+            fsync(fileno(stderr));
+#endif
+        }
+    }).detach();
 }
 
 // The end, told where it is seen.

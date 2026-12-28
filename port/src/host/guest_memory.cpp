@@ -262,6 +262,21 @@ bool guest_reserve(std::string &err)
 
 bool guest_is_reserved() { return g_reserved; }
 
+std::string guest_places()
+{
+#ifdef ROR_GUEST_MOVED
+    Block at[2];
+    char b[96];
+    program_blocks(at);
+    const int n = snprintf(b, sizeof b, "program at %08X-%08X", at[0].first, at[0].first + at[0].size);
+    if (at[1].size)
+        snprintf(b + n, sizeof b - (size_t)n, ", its data at %08X-%08X", at[1].first, at[1].first + at[1].size);
+    return b;
+#else
+    return "program where it was linked";
+#endif
+}
+
 // Where the PS2 has the scratchpad nothing follows it, and writing too far stops
 // the program. After our array lies something else of the program's, so
 // there it would go unseen.
