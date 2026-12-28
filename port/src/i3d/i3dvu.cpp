@@ -696,3 +696,18 @@ static void testSingle(unsigned int test)
     memcpy(root.scaleBase, table[3], sizeof(I3dVector));
     func_0022F8D0(&out, key, &root.root);
 }
+
+static unsigned int transformVector(void *out, const void *first, const void *second)
+{
+    const I3dMatrix &matrix = *(const I3dMatrix *)first;
+    const I3dVector &vector = *(const I3dVector *)second;
+    I3dVector result;
+    for (int i = 0; i < 4; ++i)
+        result[i] = vuDot(matrix, vector, i);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+// Direct calls already have a draft in mw/i3d.cpp.
+static const I3dKernel transform36A08(0x00236A08, I3dKernel::Memory, sizeof(I3dVector),
+                                       sizeof(I3dMatrix), sizeof(I3dVector), transformVector);
