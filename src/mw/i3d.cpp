@@ -4270,8 +4270,6 @@ int func_0021F370(I3dDraw *theDraw, const I3dRenderNode *theNode)
     return 0;
 }
 
-// NON_MATCHING: 1/113 differ: the game has a nop before the test of the loop
-#ifdef NON_MATCHING
 extern int func_00228618(I3dTextureCache *);
 extern int func_00228820(I3dTextureCache *);
 extern int func_0021F9C8(I3dDraw *theDraw, I3dRenderNode *theNode);
@@ -4297,6 +4295,9 @@ int func_0021F4D8(I3dRenderStage *theStage, int theUnk)
                 func_00228970(&draw->m_unk00);
                 func_00228970(cache);
                 list = list->m_next;
+                if (list == 0) {
+                    break;
+                }
             } else {
                 float depth = first->m_unk20;
                 unsigned int order = first->m_unk2C;
@@ -4306,7 +4307,20 @@ int func_0021F4D8(I3dRenderStage *theStage, int theUnk)
                 func_00228618(cache);
                 do {
                     if (node->m_unk0C->m_unk28 != 0 && func_0021F9C8(draw, node) == 0xF) {
-if (first == node) { draw->m_unk1212C = 1; func_0021B288(first); } else { func_00228820(&draw->m_unk00); func_00228820(cache); func_0021F370(draw, first); first = node; func_00228618(&draw->m_unk00); func_00228618(cache); continue; }
+                        if (first == node) {
+                            // It does not fit even alone.
+                            draw->m_unk1212C = 1;
+                            func_0021B288(first);
+                        } else {
+                            // Draw what is joined so far; go on from this one.
+                            func_00228820(&draw->m_unk00);
+                            func_00228820(cache);
+                            func_0021F370(draw, first);
+                            first = node;
+                            func_00228618(&draw->m_unk00);
+                            func_00228618(cache);
+                            continue;
+                        }
                     }
                     if (first != node) {
                         func_00223D48(first->m_unk0C, node->m_unk0C);
@@ -4328,9 +4342,6 @@ if (first == node) { draw->m_unk1212C = 1; func_0021B288(first); } else { func_0
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F4D8);
-#endif
 
 int func_0021F6A0(I3dDraw *theDraw)
 {
