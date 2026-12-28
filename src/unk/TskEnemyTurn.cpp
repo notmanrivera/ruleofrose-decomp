@@ -12,8 +12,8 @@ extern "C" int func_0010423C(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int isMotionRunning__8DogActor(void *);
 extern "C" int changeMotion__8DogActoriifii(void *, int, int, float, int, int);
-extern "C" void func_00203684(TskEnemyTurn *, float *);
-extern "C" void func_00203828(TskEnemyTurn *, float *);
+extern "C" void enemyTurnStep(TskEnemyTurn *, float *);
+extern "C" void enemyTurnPickMotion(TskEnemyTurn *, float *);
 extern "C" void enemyTurnTickVoice(TskEnemyTurn *, const float *);
 extern "C" void enemyTurnAimAhead(TskEnemyTurn *, int, float *);
 extern "C" float atan2f(float, float);
@@ -86,8 +86,8 @@ int TskEnemyTurn::exec(int, int, void *)
     } else {
         gamGetBodyPos(self->m_oid, pos);
         enemyTurnAimAhead(self, self->m_targetOid, self->m_targetPos);
-        func_00203828(self, pos);
-        func_00203684(self, pos);
+        enemyTurnPickMotion(self, pos);
+        enemyTurnStep(self, pos);
         enemyTurnTickVoice(self, pos);
     }
     return 0;
@@ -104,7 +104,7 @@ static inline float angleSub(const float &a, const float &b)
     return a - b;
 }
 
-extern "C" void func_00203684(TskEnemyTurn *self, float *pos)
+extern "C" void enemyTurnStep(TskEnemyTurn *self, float *pos)
 {
     volatile float yaw0;
     volatile float yaw1;
@@ -122,22 +122,22 @@ extern "C" void func_00203684(TskEnemyTurn *self, float *pos)
     }
     if (diff > 0.0f) {
         if (self->m_turnDir != 0) {
-            func_00203828(self, pos);
+            enemyTurnPickMotion(self, pos);
         }
     } else {
         if (self->m_turnDir == 0) {
-            func_00203828(self, pos);
+            enemyTurnPickMotion(self, pos);
         }
     }
     if (isMotionRunning__8DogActor(D_006FBD80.getActor(self->m_chrID)) == 0) {
-        func_00203828(self, pos);
+        enemyTurnPickMotion(self, pos);
     }
     if (absF(diff) < self->m_stopAngle) {
         *self->m_donePtr = 1;
     }
 }
 
-extern "C" void func_00203828(TskEnemyTurn *self, float *pos)
+extern "C" void enemyTurnPickMotion(TskEnemyTurn *self, float *pos)
 {
     volatile float yaw1;
     volatile float yaw0;

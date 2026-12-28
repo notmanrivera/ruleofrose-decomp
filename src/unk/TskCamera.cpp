@@ -20,9 +20,9 @@ extern int (TskCamera::*D_002FEFB0)();
 #ifdef TARGET_PC
 extern int _vt$9TskCamera;
 #endif
-extern "C" void func_001FBC6C(TskCamera *, void *);
-extern "C" void func_001FBD2C(TskCamera *, void *);
-extern "C" int func_001FC210(TskCamera *);
+extern "C" void cameraLookInit(TskCamera *, void *);
+extern "C" void cameraShootTwo(TskCamera *, void *);
+extern "C" int cameraLookStep(TskCamera *);
 extern "C" int func_001FC46C();
 void dbgPrintf(const char *, ...);      // unk/EventTestTask.h
 
@@ -43,16 +43,16 @@ void printFreeMem()
     dbgPrintf(msg, info.m_maxFree, info.m_totalFree);
 }
 
-extern "C" int func_001FBC0C(TskCamera *self, int mode, void *param)
+extern "C" int cameraTaskInit(TskCamera *self, int mode, void *param)
 {
     *(void **)self = (void *)&_vt$9TskCamera;
     self->m_mode = mode;
     switch (mode) {
     case 0:
-        func_001FBC6C(self, param);
+        cameraLookInit(self, param);
         break;
     case 1:
-        func_001FBD2C(self, param);
+        cameraShootTwo(self, param);
         break;
     }
 #ifdef AVOID_UB
@@ -60,7 +60,7 @@ extern "C" int func_001FBC0C(TskCamera *self, int mode, void *param)
 #endif
 }
 
-extern "C" void func_001FBC6C(TskCamera *self, void *arg1)
+extern "C" void cameraLookInit(TskCamera *self, void *arg1)
 {
     TskCameraParam0 *param = (TskCameraParam0 *)arg1;
 
@@ -100,7 +100,7 @@ struct TskCameraParam1 {
 extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 extern "C" float atan2f(float, float);
 
-extern "C" void func_001FBD2C(TskCamera *, void *arg1)
+extern "C" void cameraShootTwo(TskCamera *, void *arg1)
 {
     sceVu0FVECTOR v0;
     sceVu0FVECTOR v1;
@@ -179,14 +179,14 @@ int TskCamera::exec(int, int, void *)
 {
     switch (m_mode) {
     case 0:
-        return func_001FC210(this);
+        return cameraLookStep(this);
     case 1:
         return func_001FC46C();
     }
     return (this->*m_func)();
 }
 
-extern "C" int func_001FC210(TskCamera *self)
+extern "C" int cameraLookStep(TskCamera *self)
 {
     sceVu0FVECTOR v0;
     sceVu0FVECTOR v1;

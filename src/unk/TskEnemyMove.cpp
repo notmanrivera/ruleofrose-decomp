@@ -103,14 +103,14 @@ int TskEnemyMove::exec(int, int, void *)
     D_006E97D8[1] = temp_v1->m_pos.m_y;
     D_006E97D8[2] = temp_v1->m_pos.m_z;
     gamGetBodyPos(m_oid, stack.v);
-    if (func_00200988(this, stack.v) != 0) {
-        func_00200D18(this, stack.v);
+    if (enemyMoveStart(this, stack.v) != 0) {
+        enemyMoveStep(this, stack.v);
     }
     enemyMoveTickVoice(this, stack.v);
     return 0;
 }
 
-extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
+extern "C" int enemyMoveStart(TskEnemyMove *arg0, float *arg1)
 {
     SctPathReq req;
     SctCell *startCells[4];
@@ -132,7 +132,7 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
                 arg0->m_work.m_targetPos[0] = arg0->m_work.m_targetPos[1] = arg0->m_work.m_targetPos[2] = 0.0f;
                 return 0;
             }
-            func_0020313C(arg0, arg0->m_work.m_targetOid, arg0->m_work.m_targetPos);
+            enemyMoveGetTargetPos(arg0, arg0->m_work.m_targetOid, arg0->m_work.m_targetPos);
         } else {
             arg0->m_work.m_targetPos[0] = arg0->m_work.m_unk3C;
             arg0->m_work.m_targetPos[1] = arg0->m_work.m_unk40;
@@ -143,8 +143,8 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
         req.m_endCells = endCells;
         req.m_outPath = &arg0->m_work.m_cellPath;
         if (sctLayerSearchPath(&sctMap->m_layers[req.m_index], &req) != 0 && arg0->m_work.m_cellPath.m_num > 0) {
-            func_002019D0(arg0);
-            arg0->m_work.m_moveState = func_00201D58(arg0, arg1);
+            enemyMoveMakePath(arg0);
+            arg0->m_work.m_moveState = enemyMovePickWalk(arg0, arg1);
             return 1;
         } else {
             arg0->m_work.m_unk68 = 0;
@@ -216,21 +216,21 @@ static inline float wrap_angle(float a)
 
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 
-extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
+extern "C" void enemyMoveStep(TskEnemyMove *arg0, float *arg1)
 {
     float destRot;
     float startRot;
 
     switch (arg0->m_work.m_moveState) {
     case 0:
-        if (func_00201164(arg0, arg1) != 0) {
-            func_00201524(arg0, arg1);
+        if (enemyMoveNextPoint(arg0, arg1) != 0) {
+            enemyMoveWalk(arg0, arg1);
         }
         break;
     case 1:
         if (D_006FE6A0[arg0->m_chrID].isMotionRunning() == 0) {
-            if (func_00202234(arg0, arg1) == 0) {
-                arg0->m_work.m_moveState = func_00201D58(arg0, arg1);
+            if (enemyMovePlayBump(arg0, arg1) == 0) {
+                arg0->m_work.m_moveState = enemyMovePickWalk(arg0, arg1);
             }
         } else {
             enemyMoveTravelAround(arg0);
@@ -253,7 +253,7 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
             }
         }
         if (D_006FE6A0[arg0->m_chrID].isMotionRunning() == 0) {
-            func_00202874(arg0, angle);
+            enemyMoveTurn(arg0, angle);
         }
         float mag = angle;
         if (mag < 0.0f) {
@@ -273,7 +273,7 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
                     diff = -diff;
                 }
                 if (enemyMoveCheckAhead(arg0, arg1) == 0) {
-                    arg0->m_work.m_moveState = func_00201D58(arg0, arg1);
+                    arg0->m_work.m_moveState = enemyMovePickWalk(arg0, arg1);
                 }
             }
         } else {
@@ -294,7 +294,7 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
                         diff = -diff;
                     }
                     if (enemyMoveCheckAhead(arg0, arg1) == 0) {
-                        arg0->m_work.m_moveState = func_00201D58(arg0, arg1);
+                        arg0->m_work.m_moveState = enemyMovePickWalk(arg0, arg1);
                     }
                 }
             }
@@ -327,7 +327,7 @@ extern "C" void func_00200D18(TskEnemyMove *arg0, float *arg1)
     }
 }
 
-extern "C" int func_00201164(TskEnemyMove *arg0, float *arg1)
+extern "C" int enemyMoveNextPoint(TskEnemyMove *arg0, float *arg1)
 {
     float destRot;
     float startRot;
@@ -344,12 +344,12 @@ extern "C" int func_00201164(TskEnemyMove *arg0, float *arg1)
         arg0->get_dest_and_start_rot(arg1, destRot, startRot);
         float absangle = ABS_F(wrap_angle(destRot - startRot));
         if (absangle > arg0->m_stopAngle) {
-            func_00202874(arg0, wrap_angle(destRot - startRot));
+            enemyMoveTurn(arg0, wrap_angle(destRot - startRot));
             return 0;
         }
     }
     if (arg0->m_work.m_targetOid != 0) {
-        func_0020313C(arg0, arg0->m_work.m_targetOid, arg0->m_work.m_targetPos);
+        enemyMoveGetTargetPos(arg0, arg0->m_work.m_targetOid, arg0->m_work.m_targetPos);
         arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx][0] = arg0->m_work.m_targetPos[0];
         arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx][1] = arg0->m_work.m_targetPos[1];
         arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx][2] = arg0->m_work.m_targetPos[2];
@@ -358,7 +358,7 @@ ret1:
     return 1;
 }
 
-extern "C" void func_00201524(TskEnemyMove *arg0, float *arg1)
+extern "C" void enemyMoveWalk(TskEnemyMove *arg0, float *arg1)
 {
     float destRot;
     float startRot;
@@ -367,7 +367,7 @@ extern "C" void func_00201524(TskEnemyMove *arg0, float *arg1)
     arg0->get_dest_and_start_rot(arg1, destRot, startRot);
     float angle = wrap_angle(destRot - startRot);
     float mag = (angle < 0.0f) ? -angle : angle;
-    if (arg0->m_unk10 != 0 || func_00201FA4(arg0, arg1, angle, mag) == 0) {
+    if (arg0->m_unk10 != 0 || enemyMoveLookAhead(arg0, arg1, angle, mag) == 0) {
         float turn;
         if (mag > 3.14159265358979323846 / 4.0) {
             arg0->m_work.m_pathCount = 0;
@@ -388,7 +388,7 @@ extern "C" void func_00201524(TskEnemyMove *arg0, float *arg1)
         case 0:
             break;
         case 1:
-            func_00202874(arg0, angle);
+            enemyMoveTurn(arg0, angle);
             break;
         case 2:
             enemyMovePickSide(arg0, arg1, startRot);
@@ -409,7 +409,7 @@ extern "C" void func_00201524(TskEnemyMove *arg0, float *arg1)
     }
 }
 
-extern "C" void func_002019D0(TskEnemyMove *arg0)
+extern "C" void enemyMoveMakePath(TskEnemyMove *arg0)
 {
     float prev[4];
     float next[4];
@@ -463,7 +463,7 @@ extern "C" void func_002019D0(TskEnemyMove *arg0)
     arg0->m_work.m_pathNum = count;
 }
 
-extern "C" unsigned int func_00201D58(TskEnemyMove *arg0, float *arg1)
+extern "C" unsigned int enemyMovePickWalk(TskEnemyMove *arg0, float *arg1)
 {
     float startRot;
     float destRot;
@@ -479,7 +479,7 @@ extern "C" unsigned int func_00201D58(TskEnemyMove *arg0, float *arg1)
     }
     float absDiff = (diff < 0.0f) ? -diff : diff;
     if (absDiff > 3.14159265358979323846 / 4.0) {
-        func_00202874(arg0, diff);
+        enemyMoveTurn(arg0, diff);
         return 2;
     }
     if (arg0->m_work.m_pathIdx == arg0->m_work.m_pathNum - 1) {
@@ -527,7 +527,7 @@ extern "C" unsigned int func_00201D58(TskEnemyMove *arg0, float *arg1)
     return ret;
 }
 
-extern "C" int func_00201FA4(TskEnemyMove *arg0, float *arg1, float, float)
+extern "C" int enemyMoveLookAhead(TskEnemyMove *arg0, float *arg1, float, float)
 {
   float v1[4];
   float v2[4];
@@ -539,7 +539,7 @@ extern "C" int func_00201FA4(TskEnemyMove *arg0, float *arg1, float, float)
   v1[2] = arg1[2] + (cosf(yaw) * dist);
   v2[0] = D_006E97D8[0] + (sinf(yaw) * dist);
   v2[2] = D_006E97D8[2] + (cosf(yaw) * dist);
-  if (func_00202E20(arg0, v1, v2, arg0->m_work.m_targetOid) != 0)
+  if (enemyMoveIsBlocked(arg0, v1, v2, arg0->m_work.m_targetOid) != 0)
   {
     enemyMovePickSide(arg0, arg1, yaw);
     return 1;
@@ -549,7 +549,7 @@ extern "C" int func_00201FA4(TskEnemyMove *arg0, float *arg1, float, float)
   v1[2] = arg1[2] + (cosf(yaw) * dist);
   v2[0] = D_006E97D8[0] + (sinf(yaw) * dist);
   v2[2] = D_006E97D8[2] + (cosf(yaw) * dist);
-  if (func_00202E20(arg0, v1, v2, arg0->m_work.m_targetOid) != 0)
+  if (enemyMoveIsBlocked(arg0, v1, v2, arg0->m_work.m_targetOid) != 0)
   {
     enemyMovePickSide(arg0, arg1, yaw);
  do { } while (0);
@@ -571,7 +571,7 @@ extern "C" int enemyMoveCheckAhead(TskEnemyMove *arg0, float *arg1)
     v1[2] = arg1[2] + cosf(yaw) * arg0->m_work.m_walkSpeed;
     v2[0] = D_006E97D8[0] + sinf(yaw) * arg0->m_work.m_walkSpeed;
     v2[2] = D_006E97D8[2] + cosf(yaw) * arg0->m_work.m_walkSpeed;
-    var_v0 = func_00202E20(arg0, v1, v2, arg0->m_work.m_targetOid);
+    var_v0 = enemyMoveIsBlocked(arg0, v1, v2, arg0->m_work.m_targetOid);
     if (var_v0 != 0) {
         enemyMovePickSide(arg0, arg1, yaw);
         var_v0 = 1;
@@ -579,7 +579,7 @@ extern "C" int enemyMoveCheckAhead(TskEnemyMove *arg0, float *arg1)
     return var_v0;
 }
 
-extern "C" int func_00202234(TskEnemyMove *arg0, float *arg1)
+extern "C" int enemyMovePlayBump(TskEnemyMove *arg0, float *arg1)
 {
     float pos[4];
     int info[8];
@@ -697,7 +697,7 @@ extern "C" int enemyMoveTravelAround(TskEnemyMove *arg0)
     return 0;
 }
 
-extern "C" void func_00202874(TskEnemyMove *arg0, float fparg0)
+extern "C" void enemyMoveTurn(TskEnemyMove *arg0, float fparg0)
 {
     int temp_s1;
     int f70 = arg0->m_work.m_unk70;
@@ -731,7 +731,7 @@ extern "C" void enemyMovePickSide(TskEnemyMove *arg0, float *arg1, float facing)
         start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
         end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_unkA90;
         end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_unkA90;
-        if (func_00202E20(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
+        if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto left;
         }
         angle = wrap_angle(facing + arg0->m_unkA94);
@@ -739,7 +739,7 @@ extern "C" void enemyMovePickSide(TskEnemyMove *arg0, float *arg1, float facing)
         start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
         end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_unkA90;
         end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_unkA90;
-        if (func_00202E20(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
+        if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto right;
         }
         arg0->m_work.m_moveState = 0;
@@ -751,7 +751,7 @@ extern "C" void enemyMovePickSide(TskEnemyMove *arg0, float *arg1, float facing)
         start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
         end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_unkA90;
         end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_unkA90;
-        if (func_00202E20(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
+        if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto right;
         }
         angle = wrap_angle(facing - arg0->m_unkA94);
@@ -759,7 +759,7 @@ extern "C" void enemyMovePickSide(TskEnemyMove *arg0, float *arg1, float facing)
         start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
         end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_unkA90;
         end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_unkA90;
-        if (func_00202E20(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
+        if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto left;
         }
         arg0->m_work.m_moveState = 0;
@@ -777,7 +777,7 @@ play:
     arg0->m_work.m_moveState = 1;
 }
 
-extern "C" int func_00202E20(TskEnemyMove *arg0, float *arg1, float *arg2, int arg3)
+extern "C" int enemyMoveIsBlocked(TskEnemyMove *arg0, float *arg1, float *arg2, int arg3)
 {
     sctMapFindCells(D_006FBD80.getSctMap(), arg2, arg0->m_hitTbl, 0, 40.0f, 0.0f);
     if (arg0->m_hitTbl[arg0->m_sectaId] == 0) {
@@ -877,7 +877,7 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
     emyManSetSlotVal(&D_007B2140, arg0->m_oid, 1);
 }
 
-extern "C" void func_0020313C(TskEnemyMove *arg0, unsigned int arg1, float *arg2)
+extern "C" void enemyMoveGetTargetPos(TskEnemyMove *arg0, unsigned int arg1, float *arg2)
 {
     float pos[4];
     unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;

@@ -87,7 +87,7 @@ extern "C" void objTurnTo(unsigned int, float, float);
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" void taskMovieCtor(TskMovie *, const char *);
 extern "C" int stepsForTurn(float, float);
-extern "C" int func_001FBC0C(TskCamera *, int, void *);
+extern "C" int cameraTaskInit(TskCamera *, int, void *);
 extern "C" int scrGetArg(ScrMan *);
 extern "C" void scrClearVars(ScrMan *);
 extern "C" int scrWaitSteps(ScrMan *, int);
@@ -935,7 +935,7 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         break;
     case 0x32:
         temp_v0_4 = (int)operator new(0xC0);
-        func_001FBC0C((TskCamera *)temp_v0_4, arg2, (void *)arg1);
+        cameraTaskInit((TskCamera *)temp_v0_4, arg2, (void *)arg1);
         base11 = (int)&D_007812C0;
         base11 += offsetof(GamMan, m_camTaskID);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_4, 0, (int *)base11, 0x11);

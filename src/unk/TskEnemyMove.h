@@ -5,7 +5,7 @@
 // - Vtable _vt$12TskEnemyMove (0x002E5040): CmnITask slots 1..5 plus virtual dtor at slot 6.
 // - Inline linkonce methods (asm/inline/*12TskEnemyMove*.s): ActiveMove, set_rot_y,
 //   set_random, get_dest_and_start_rot.
-// - Layout recovered from func_002006B0..func_0020313C and tools/layouts.py.
+// - Layout recovered from func_002006B0..enemyMoveGetTargetPos and tools/layouts.py.
 #ifndef UNK_TSKENEMYMOVE_H
 #define UNK_TSKENEMYMOVE_H
 
@@ -135,23 +135,23 @@ int damageReact8(TskEnemyAct *);
 int damageReact10(TskEnemyAct *);
 int damageReact5(TskEnemyAct *);
 int damageReact6(TskEnemyAct *);
-int func_00200988(TskEnemyMove *, float *);
+int enemyMoveStart(TskEnemyMove *, float *);
 int enemyMovePickEvent(TskEnemyMove *);
-void func_00200D18(TskEnemyMove *, float *);
-int func_00201164(TskEnemyMove *, float *);
-void func_00201524(TskEnemyMove *, float *);
-void func_002019D0(TskEnemyMove *);
-unsigned int func_00201D58(TskEnemyMove *, float *);
-int func_00201FA4(TskEnemyMove *, float *, float, float);
+void enemyMoveStep(TskEnemyMove *, float *);
+int enemyMoveNextPoint(TskEnemyMove *, float *);
+void enemyMoveWalk(TskEnemyMove *, float *);
+void enemyMoveMakePath(TskEnemyMove *);
+unsigned int enemyMovePickWalk(TskEnemyMove *, float *);
+int enemyMoveLookAhead(TskEnemyMove *, float *, float, float);
 int enemyMoveCheckAhead(TskEnemyMove *, float *);
-int func_00202234(TskEnemyMove *, float *);
+int enemyMovePlayBump(TskEnemyMove *, float *);
 int enemyMoveTravel(TskEnemyMove *, float);
 int enemyMoveTravelAround(TskEnemyMove *);
-void func_00202874(TskEnemyMove *, float);
+void enemyMoveTurn(TskEnemyMove *, float);
 void enemyMovePickSide(TskEnemyMove *, float *, float);
-int func_00202E20(TskEnemyMove *, float *, float *, int);
+int enemyMoveIsBlocked(TskEnemyMove *, float *, float *, int);
 void enemyMoveTickVoice(TskEnemyMove *, float *);
-void func_0020313C(TskEnemyMove *, unsigned int, float *);
+void enemyMoveGetTargetPos(TskEnemyMove *, unsigned int, float *);
 
 } // extern "C"
 
