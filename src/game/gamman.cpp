@@ -70,7 +70,7 @@ extern "C" int setBwnActor__9MagSystemii(void *, int, int);
 extern "C" int addPrivateColli(MagPrivateColli *, const float *, const float *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
-extern "C" void func_001CA38C(GamMan *, unsigned short, char *, int);
+extern "C" void gamLoadMapPack(GamMan *, unsigned short, char *, int);
 extern BedMemory D_006E9800;
 extern const char D_002FB3C8[];
 extern const char D_002FB418[];
@@ -96,7 +96,7 @@ extern "C" int gamHasFreeSlot(GamMan *);
 extern "C" void func_001DB774(ObjStat *, float *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
 extern "C" int loadModel__9MagSystemii(void *, int, int);
-extern "C" void func_001CAA14(GamMan *, unsigned short, unsigned int, int);
+extern "C" void gamShowPlacedObject(GamMan *, unsigned short, unsigned int, int);
 struct GamList_C387C {
     struct Node { Node *m_prev; Node *m_next; ObjStat *m_data; };
     struct Chain {
@@ -288,7 +288,7 @@ extern "C" int s2dMesSetOffset(S2dMes *, int, int, int);
 extern "C" int s2dMesSetPos(S2dMes *, int, int, int);
 extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
-extern "C" void func_001CB01C(GamMan *, int);
+extern "C" void gamDropMap(GamMan *, int);
 extern DogActor D_006FE6A0[128];
 extern MagScene D_006FBD80;
 #ifdef NON_MATCHING
@@ -984,7 +984,7 @@ extern "C" void gamShowMapObjects(GamMan *self)
             func_001DB31C(*it, 0x1000, &model);
             func_001DB71C(*it, pos);
             if (model != 0xFFFF && model != 0) {
-                func_001CAA14(self, model, oid, (int)pos);
+                gamShowPlacedObject(self, model, oid, (int)pos);
                 func_001DB31C(*it, 3, &no);
                 if ((*it)->checkFlg(1) || (*it)->checkFlg(0x200000)) {
                     func_001D95C4((ObjStat *)(*it), 1);
@@ -3504,7 +3504,7 @@ extern "C" int gamApplySetting(GamMan *self, unsigned int mode, int value)
     return -1;
 }
 
-extern "C" void func_001C9E20(GamMan *self, int theStat)
+extern "C" void gamShowMapOf(GamMan *self, int theStat)
 {
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
@@ -3538,7 +3538,7 @@ extern "C" void func_001C9E20(GamMan *self, int theStat)
     }
 }
 
-extern "C" void func_001C9F94(GamMan *self)
+extern "C" void gamShowCurMap(GamMan *self)
 {
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
@@ -3574,7 +3574,7 @@ extern "C" void func_001CA0CC(void) {
 extern "C" void func_001CA0D4(GamMan *, int, int) {
 }
 
-extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3)
+extern "C" void gamLoadMap(GamMan *arg0, const char *arg1, int arg2, int arg3)
 {
     GamElem1D240 elem;
     GamList<GamElem1D240>::iterator it;
@@ -3584,13 +3584,13 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
     last = arg0->m_unk1D240.end();
     while (it != last) {
         if ((*it).m_unk04[0] == arg2) {
-            func_001C9E20(arg0, arg3);
+            gamShowMapOf(arg0, arg3);
             return;
         }
         ++it;
     }
 
-    func_001CB01C(arg0, 2);
+    gamDropMap(arg0, 2);
 
     char name[0x40];
     char work[0x1840];
@@ -3621,13 +3621,13 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
         req.m_unk20 = 1;
         reader.beginRead(&req, 0);
     }
-    func_001CA38C(arg0, (unsigned short)arg2, (char *)p, arg3);
+    gamLoadMapPack(arg0, (unsigned short)arg2, (char *)p, arg3);
     arg0->m_p_keep_buf = (int)p;
     arg0->m_mapModelNo = elem.m_unk04[1];
-    func_001C9E20(arg0, arg3);
+    gamShowMapOf(arg0, arg3);
 }
 
-extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int status)
+extern "C" void gamLoadMapPack(GamMan *self, unsigned short id, char *data, int status)
 {
     GamElem1D240 elem;
     GamList<GamElem1D240>::iterator it;
@@ -3639,7 +3639,7 @@ extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int s
     char unused[0x30];   // the game's frame has room for one more object
     while (it != last) {
         if ((*it).m_unk04[0] == id) {
-            func_001C9E20(self, status);
+            gamShowMapOf(self, status);
             DBG_PRINTF("loadMapPack no load exit. \n");
             return;
         }
@@ -3657,10 +3657,10 @@ extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int s
     elem.m_flg = status << 30;
     self->m_unk1D240.push_back(elem);
     self->m_mapModelNo = elem.m_unk04[1];
-    func_001C9E20(self, status);
+    gamShowMapOf(self, status);
 }
 
-extern "C" void func_001CA598(GamMan *unused, int arg1, unsigned int arg2)
+extern "C" void gamSetClassLight(GamMan *unused, int arg1, unsigned int arg2)
 {
     switch ((arg2 >> 23) & 0x1F) {
     case 0:
@@ -3679,7 +3679,7 @@ extern "C" void func_001CA598(GamMan *unused, int arg1, unsigned int arg2)
     }
 }
 
-extern "C" const char *func_001CA604(GamMan *arg0, int arg1)
+extern "C" const char *gamGetCharaPackName(GamMan *arg0, int arg1)
 {
     switch (arg1) {
     case 0:
@@ -3729,7 +3729,7 @@ extern "C" const char *func_001CA604(GamMan *arg0, int arg1)
     }
 }
 
-extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short arg1, const char *arg2, int unused, unsigned int arg4, unsigned short arg5, int arg6, int arg7)
+extern "C" unsigned int gamLoadCharaByName(GamMan *self, unsigned short arg1, const char *arg2, int unused, unsigned int arg4, unsigned short arg5, int arg6, int arg7)
 {
     unsigned int oid = arg4;
     if (oid == 0) {
@@ -3745,11 +3745,11 @@ extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short arg1, const c
     } else if (func_001D046C(self, oid) != 0) {
         return 0;
     }
-    const char *pack = func_001CA604(self, arg1 >> 10);
+    const char *pack = gamGetCharaPackName(self, arg1 >> 10);
     MagSystem *sys = &D_006E9840;
     MagScene *scene = sys->getScene();
     int no = addCharaByName__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
-    func_001CA598(self, no, oid);
+    gamSetClassLight(self, no, oid);
     func_001CC250(&D_007812C0, no, oid, arg5, arg6, arg7);
     unsigned int tmp = arg1;
     func_001D1D5C(self, oid, 0x1004, (void *)arg2);
@@ -3760,13 +3760,13 @@ extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short arg1, const c
     return oid;
 }
 
-extern "C" int func_001CA8E8(GamMan *arg0, unsigned short arg1, unsigned int arg2, unsigned short arg3, int arg4, int arg5, int arg6)
+extern "C" int gamLoadChara(GamMan *arg0, unsigned short arg1, unsigned int arg2, unsigned short arg3, int arg4, int arg5, int arg6)
 {
     if (arg2 != 0 && func_001D046C(arg0, arg2) != 0) {
         return -1;
     }
     int temp_v0 = loadModel__9MagSystemii(&D_006E9840, arg1, -1);
-    func_001CA598(arg0, temp_v0, arg2);
+    gamSetClassLight(arg0, temp_v0, arg2);
     if (arg6 != 0) {
         func_001CC250(&D_007812C0, temp_v0, arg2, arg3, arg4, arg5);
     }
@@ -3776,7 +3776,7 @@ extern "C" int func_001CA8E8(GamMan *arg0, unsigned short arg1, unsigned int arg
     return temp_v0;
 }
 
-extern "C" void func_001CAA14(GamMan *self, unsigned short arg1, unsigned int arg2, int arg3)
+extern "C" void gamShowPlacedObject(GamMan *self, unsigned short arg1, unsigned int arg2, int arg3)
 {
     int no;
     unsigned int tmp;
@@ -3784,7 +3784,7 @@ extern "C" void func_001CAA14(GamMan *self, unsigned short arg1, unsigned int ar
     ObjStat *stat = func_001D2D00(self, arg2);
     MagScene *scene = sys->getScene();
     no = sys->loadModel(arg1, -1);
-    func_001CA598(self, no, arg2);
+    gamSetClassLight(self, no, arg2);
     tmp = arg1;
     func_001DB520((FCHRstat *)stat, 3, (void *)&no);
     func_001DB520((FCHRstat *)stat, 0x1000, (void *)&tmp);
@@ -3804,15 +3804,15 @@ extern "C" void func_001CAA14(GamMan *self, unsigned short arg1, unsigned int ar
     self->m_avfchrList.push_back(stat);
 }
 
-extern "C" void func_001CABD4(GamMan *self, unsigned short arg1, void *arg2, unsigned int arg3, int arg4)
+extern "C" void gamShowPlacedByName(GamMan *self, unsigned short arg1, void *arg2, unsigned int arg3, int arg4)
 {
     int no;
     ObjStat *stat = func_001D2D00(self, arg3);
-    const char *pack = func_001CA604(self, arg1 >> 10);
+    const char *pack = gamGetCharaPackName(self, arg1 >> 10);
     MagSystem *sys = &D_006E9840;
     MagScene *scene = sys->getScene();
     no = addCharaByName__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
-    func_001CA598(self, no, arg3);
+    gamSetClassLight(self, no, arg3);
     unsigned int tmp = arg1;
     func_001DB520((FCHRstat *)stat, 0x1000, (void *)&tmp);
     func_001DB520((FCHRstat *)stat, 0x1004, (void *)arg2);
@@ -3825,7 +3825,7 @@ extern "C" void func_001CABD4(GamMan *self, unsigned short arg1, void *arg2, uns
     self->m_avfchrList.push_back(stat);
 }
 
-extern "C" int func_001CAD88(GamMan *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int gamChangeModel(GamMan *arg0, int arg1, int arg2, int arg3, int arg4)
 {
     struct { int sp0; unsigned int sp4; char pad8[8]; char sp10[16]; int sp20; char pad24[12]; char sp30[16]; } stack;
     int var_s3;
@@ -3861,7 +3861,7 @@ extern "C" int func_001CAD88(GamMan *arg0, int arg1, int arg2, int arg3, int arg
             var_v0 = strcmp((const char *)arg2, (const char *)&stack.sp10);
             if (var_v0 != 0) {
                 func_001D966C((ObjStat *)var_s3);
-                const char *pack = func_001CA604(arg0, temp_s5 >> 10);
+                const char *pack = gamGetCharaPackName(arg0, temp_s5 >> 10);
                 MagSystem *sys = &D_006E9840;
                 MagScene *scene = sys->getScene();
                 stack.sp0 = addCharaByName__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
@@ -3875,7 +3875,7 @@ extern "C" int func_001CAD88(GamMan *arg0, int arg1, int arg2, int arg3, int arg
                 func_001D966C((ObjStat *)var_s3);
                 stack.sp0 = loadModel__9MagSystemii(&D_006E9840, temp_s5, -1);
 block_20:
-                func_001CA598(arg0, stack.sp0, (unsigned int) arg3);
+                gamSetClassLight(arg0, stack.sp0, (unsigned int) arg3);
                 func_001D932C((ObjStat *)var_s3, 3, (void *)&stack);
                 func_001D932C((ObjStat *)var_s3, 0x1000, (void *)((int) (int)&stack.sp4));
                 if (arg4 != 0) {
@@ -3888,13 +3888,13 @@ block_20:
     return var_v0;
 }
 
-extern "C" int func_001CAF78(GamMan *arg0, unsigned short arg1, int arg2)
+extern "C" int gamReplaceModel(GamMan *arg0, unsigned short arg1, int arg2)
 {
     int sp0 = arg1;
     int temp_s0 = reinterpret_cast<int>(arg0->getACHRstat(arg2));
     func_001D966C((ObjStat *)temp_s0);
     int sp4 = loadModel__9MagSystemii(&D_006E9840, arg1, -1);
-    func_001CA598(arg0, sp4, arg2);
+    gamSetClassLight(arg0, sp4, arg2);
     func_001DA740(reinterpret_cast<ACHRstat *>(temp_s0), 3, &sp4);
     func_001DA740(reinterpret_cast<ACHRstat *>(temp_s0), 0x1000, &sp0);
     return sp4;
@@ -3902,7 +3902,7 @@ extern "C" int func_001CAF78(GamMan *arg0, unsigned short arg1, int arg2)
 
 extern "C" void sceneRemoveMap(MagScene *, int);
 // dropMap: frees every loaded map pack, then the buffer they were kept in.
-extern "C" void func_001CB01C(GamMan *self, int unused)
+extern "C" void gamDropMap(GamMan *self, int unused)
 {
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
@@ -3924,7 +3924,7 @@ extern "C" void func_001CB01C(GamMan *self, int unused)
     }
 }
 
-extern "C" int func_001CB1C0(GamMan *arg0)
+extern "C" int gamClearMapFlags(GamMan *arg0)
 {
     GamList<GamElem1D240>::iterator it;
     GamList<GamElem1D240>::iterator last;
@@ -4082,7 +4082,7 @@ extern "C" void gamEndWorld(GamMan *arg0)
 {
     gamControlOff((GamMan *)arg0, 0x100000);
     gamCloseMessage(arg0);
-    func_001CB01C(arg0, 2);
+    gamDropMap(arg0, 2);
     gamDropWorld(arg0);
     gamResetWorld(arg0);
     gamHideAll(arg0, 1);
@@ -4443,7 +4443,7 @@ extern "C" void func_001CC560(GamMan *arg0, unsigned short arg1, int arg2, int a
         int i = arg6;
         do {
             func_001DC48C((GamUnqMan *)(gamSub22220()), uid, 0xF, (int *)&sp10);
-            int chrID = func_001CA8E8(arg0, sp10, 0U, uid, (int)arg11, arg12, 0);
+            int chrID = gamLoadChara(arg0, sp10, 0U, uid, (int)arg11, arg12, 0);
             chr = new ACHRstat(0, 0, chrID, uid);
             unsigned int oid = func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_unk222E4[arg12], arg11, 0U, arg3);
             if (arg11 != 0) {
@@ -4642,7 +4642,7 @@ extern "C" void gamRequestJump(GamMan *arg0, int arg1, int arg2, int arg3, int a
 
 extern "C" void gamPrepareArea(GamMan *arg0)
 {
-    func_001CB01C(arg0, 2);
+    gamDropMap(arg0, 2);
     gamDropArea(arg0, 2, 0);
 }
 
@@ -4666,7 +4666,7 @@ extern "C" void gamStepJump(GamMan *self)
             if (self->m_unk2221C != 3) {
                 if (self->m_unk2221C == 5) {
                     gamDropWorld(self);
-                    func_001CB01C(self, 0);
+                    gamDropMap(self, 0);
                     func_0020F1FC(&D_007A4440);
                 }
             } else {
@@ -4798,11 +4798,11 @@ extern "C" void gamDressPlayers(GamMan *arg0)
     if ((unsigned int)(arg0->m_pcCostume - 0x2005) >= 5U) {
         arg0->m_pcCostume = 0x2000;
     }
-    func_001CAF78(arg0, (unsigned short)arg0->m_pcCostume, 0x50000001);
+    gamReplaceModel(arg0, (unsigned short)arg0->m_pcCostume, 0x50000001);
     if ((unsigned int)(arg0->m_pcCostume2 - 0x2401) >= 4U) {
         arg0->m_pcCostume2 = 0x2400;
     }
-    func_001CAF78(arg0, (unsigned short)arg0->m_pcCostume2, 0x50800002);
+    gamReplaceModel(arg0, (unsigned short)arg0->m_pcCostume2, 0x50800002);
     func_001CB24C((GamMan *)arg0, 0x50000001);
     func_001CB384((GamMan *)arg0, 0x50800002);
     func_001D1410((GamMan *)arg0, 0x50000001U, 1);

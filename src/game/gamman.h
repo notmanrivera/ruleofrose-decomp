@@ -75,7 +75,7 @@ struct GamElem18BC0 {
     unsigned short m_unk04;
 };
 
-// m_unk1D240's element, 16 bytes; func_001CB1C0 clears bit 0 of the first word.
+// m_unk1D240's element, 16 bytes; gamClearMapFlags clears bit 0 of the first word.
 struct GamElem1D240 {
     int m_flg;                  // +0x00
     int m_unk04[3];
@@ -183,7 +183,7 @@ public:
     int m_equipNum;                                 // +0x1D200: m_num of the item m_equipItemP points to (gamFindGunItem)
     GamItem *m_equipItemP;                          // +0x1D204: an item of m_itemHave picked by uid (gamFindGunItem), or 0
     unsigned char m_pad1D208[0x38];
-    GamPool<GamElem1D240, 4> m_unk1D240;            // +0x1D240: ctor; func_001CA38C, func_001CB01C, func_001CB1C0
+    GamPool<GamElem1D240, 4> m_unk1D240;            // +0x1D240: ctor; gamLoadMapPack, gamDropMap, gamClearMapFlags
     unsigned int m_mapModelNo;                      // +0x1D300: index into D_007257B8 (MagScene map models), asserted < MAX_MAP_MODEL
     unsigned char m_pad1D304[0x3C];
     GamPool<ACHRstat *, 0x80> m_achrList;           // +0x1D340: getAchrListPtr
@@ -425,11 +425,11 @@ extern "C" void gamTakeItemEverywhere(GamMan *self, int);
 extern "C" int gamHasItem(GamMan *self, int, int);
 extern "C" void gamShowItemObject(GamMan *self, int);
 extern "C" void gamDropItemObject(GamMan *self, int, int);
-extern "C" void func_001CA598(GamMan *self, int, unsigned int);
-extern "C" const char *func_001CA604(GamMan *self, int);
-extern "C" int func_001CA8E8(GamMan *self, unsigned short, unsigned int, unsigned short, int, int, int);
-extern "C" int func_001CAD88(GamMan *self, int, int, int, int);
-extern "C" int func_001CAF78(GamMan *self, unsigned short, int);
+extern "C" void gamSetClassLight(GamMan *self, int, unsigned int);
+extern "C" const char *gamGetCharaPackName(GamMan *self, int);
+extern "C" int gamLoadChara(GamMan *self, unsigned short, unsigned int, unsigned short, int, int, int);
+extern "C" int gamChangeModel(GamMan *self, int, int, int, int);
+extern "C" int gamReplaceModel(GamMan *self, unsigned short, int);
 extern "C" void func_001CB8E4(GamMan *self, int, int, int);
 extern "C" void func_001CB970(GamMan *self, void *, int, float *);
 extern "C" int func_001CBDB8(GamMan *self, int);
@@ -457,10 +457,10 @@ extern "C" int func_001D19F8(GamMan *self, unsigned int oid);
 extern "C" int gamMakeOid(GamMan *self, int, int, int);
 // Makes an object of kind theCode >> 10 unless theOid names one already,
 // loads the model theName into the scene for it and returns its object id.
-extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short theCode, const char *theName, int theUnused, unsigned int theOid, unsigned short theUid, int theA, int theB);
+extern "C" unsigned int gamLoadCharaByName(GamMan *self, unsigned short theCode, const char *theName, int theUnused, unsigned int theOid, unsigned short theUid, int theA, int theB);
 extern "C" void gamLoadPcMotion(GamMan *self, int);
 extern "C" void func_001CA0D4(GamMan *self, int, int);     // empty in the game
-extern "C" void func_001CA0DC(GamMan *self, const char *theName, int, int);
+extern "C" void gamLoadMap(GamMan *self, const char *theName, int, int);
 extern "C" void func_001CC560(GamMan *self, unsigned short, int, int, int, int, int, int, float, int, int, const float *, int);
 extern "C" void func_001CD7C0(GamMan *self, int);          // empty in the game
 extern "C" void func_001CB4F0(GamMan *self, int kind, void *data);

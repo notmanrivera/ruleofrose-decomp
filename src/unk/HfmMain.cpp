@@ -618,7 +618,7 @@ extern "C" void func_001452FC(HfmMain *self)
         base = (char *)&D_007812C0;
         func_001DC48C(((GamMan *)base)->getUnqMan(), stack.sp0, 0xF, &stack.sp2);
         if (stack.sp2 != 0xFFFF) {
-            func_001CA8E8((GamMan *)base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
+            gamLoadChara((GamMan *)base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
         } else {
             func_001CC250((GamMan *)base, -1, stack.sp4, stack.sp0, 0, 0);
         }

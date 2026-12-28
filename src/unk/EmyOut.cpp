@@ -444,7 +444,7 @@ extern "C" void func_0016621C(EmyMain *self)
     func_001DA228((ACHRstat *)self->m_objStat, 0x66, &sp0);
     func_001DC48C(D_007812C0.getUnqMan(), sp0, 0xF, &sp2);
     if (sp2 != 0xFFFF) {
-        func_001CA8E8(&D_007812C0, sp2, sp4, sp0, 0, -1, 1);
+        gamLoadChara(&D_007812C0, sp2, sp4, sp0, 0, -1, 1);
     } else {
         func_001CC250(&D_007812C0, -1, (unsigned int)sp4, sp0, 0, 0);
     }

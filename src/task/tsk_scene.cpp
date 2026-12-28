@@ -525,7 +525,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
                 }
                 strToLower(low, name);
                 actor = loadChara(&D_006E9840, low, size, 0);
-                func_001CA598(&D_007812C0, actor, stat);
+                gamSetClassLight(&D_007812C0, actor, stat);
                 play->m_imd_load_chr_id[play->m_imd_load_chr_num++] = actor;
             } else {
                 actor = func_001CBE38(&D_007812C0, *theOids);

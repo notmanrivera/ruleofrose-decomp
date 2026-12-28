@@ -59,9 +59,9 @@ extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 extern "C" int gamIsRemovedForGood(GamMan *, int);
 extern "C" int gamHasDoorTo(GamMan *, int);
 extern "C" int gamQueryDoor(GamMan *, int, int, void *, void *);
-extern "C" void func_001CAA14(GamMan *, unsigned short, unsigned int, int);
-extern "C" void func_001CABD4(GamMan *, unsigned short, void *, unsigned int, int);
-extern "C" void func_001CB01C(GamMan *, int);
+extern "C" void gamShowPlacedObject(GamMan *, unsigned short, unsigned int, int);
+extern "C" void gamShowPlacedByName(GamMan *, unsigned short, void *, unsigned int, int);
+extern "C" void gamDropMap(GamMan *, int);
 extern "C" void func_001CB24C(GamMan *, int);
 extern "C" void func_001CB384(GamMan *, int);
 extern "C" void func_001CB424(GamMan *, int);
@@ -387,7 +387,7 @@ INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF8F0);
 INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF900);
 
 extern "C" int sceneGetMotionNo(MagScene *, int);
-extern "C" int func_001CB1C0(GamMan *);
+extern "C" int gamClearMapFlags(GamMan *);
 extern "C" int gamIsMessageOpen(GamMan *);
 extern "C" int func_00213D00(ScrMan *, unsigned int, int);
 extern "C" int func_00213E78(ScrMan *, const char *);
@@ -409,7 +409,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         }
         return (scrWaitSteps(&D_007A4440, arg1) == 0) ? 0 : 0xCCCCCCCC;
     case 1:
-        return (func_001CB1C0(&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
+        return (gamClearMapFlags(&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
     case 2:
         if (func_001D046C(&D_007812C0, arg1) != 0) {
             int id = func_001CBE38(&D_007812C0, arg1);
@@ -1746,7 +1746,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         func_001CA0D4(&D_007812C0, arg1, 2);
         break;
     case 3:
-        func_001CA8E8(&D_007812C0, arg1, arg2, 0xFFFF, 0, -1, 1);
+        gamLoadChara(&D_007812C0, arg1, arg2, 0xFFFF, 0, -1, 1);
         break;
     case 4: {
         GamMan *man = &D_007812C0;
@@ -1754,7 +1754,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         unsigned short oid;
         func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
-            func_001CA8E8(man, oid, arg2, uid, 0, -1, 1);
+            gamLoadChara(man, oid, arg2, uid, 0, -1, 1);
         } else {
             func_001CC250(man, -1, arg2, uid, 0, 0);
         }
@@ -1766,7 +1766,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         unsigned short oid;
         func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
-            func_001CA8E8(man, oid, arg2, uid, arg3, -1, 1);
+            gamLoadChara(man, oid, arg2, uid, arg3, -1, 1);
         } else {
             func_001CC250(man, -1, arg2, uid, arg3, 0);
         }
@@ -1778,7 +1778,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         unsigned short oid;
         func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
-            func_001CA8E8(man, oid, arg2, uid, arg4, arg3, 1);
+            gamLoadChara(man, oid, arg2, uid, arg4, arg3, 1);
         } else {
             func_001CC250(man, -1, arg2, uid, arg4, arg3);
         }
@@ -1790,7 +1790,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         unsigned short oid;
         func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
         if (arg3 != 0xFFFF) {
-            func_001CA8E8(man, oid, arg2, uid, arg5, arg4, 1);
+            gamLoadChara(man, oid, arg2, uid, arg5, arg4, 1);
         } else {
             func_001CC250(man, -1, arg2, uid, arg5, arg4);
         }
@@ -1806,39 +1806,39 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
         break;
     }
     case 9:
-        func_001CA72C(&D_007812C0, arg1, (const char *)arg2, -1, arg3, 0xFFFF, arg4, -1);
+        gamLoadCharaByName(&D_007812C0, arg1, (const char *)arg2, -1, arg3, 0xFFFF, arg4, -1);
         break;
     case 10:
         func_001CA0D4(&D_007812C0, arg1, 3);
         break;
     case 12:
-        func_001CA0DC(&D_007812C0, (const char *)arg1, arg2, 2);
+        gamLoadMap(&D_007812C0, (const char *)arg1, arg2, 2);
         break;
     case 13:
-        func_001CA0DC(&D_007812C0, (const char *)arg1, arg2, 3);
+        gamLoadMap(&D_007812C0, (const char *)arg1, arg2, 3);
         break;
     case 14:
-        func_001CAD88(&D_007812C0, arg1 & 0xFFFF, arg2, arg3, 1);
+        gamChangeModel(&D_007812C0, arg1 & 0xFFFF, arg2, arg3, 1);
         break;
     case 15:
-        func_001CAD88(&D_007812C0, arg1 & 0xFFFF, 0, arg2, 1);
+        gamChangeModel(&D_007812C0, arg1 & 0xFFFF, 0, arg2, 1);
         break;
     case 20:
         gamLoadPcMotion(&D_007812C0, arg1);
         break;
     case 35:
-        func_001CA72C(&D_007812C0, arg5, (const char *)arg1, 9, arg3, arg2, 0, -1);
+        gamLoadCharaByName(&D_007812C0, arg5, (const char *)arg1, 9, arg3, arg2, 0, -1);
         break;
     case 36: {
         GamMan *man = &D_007812C0;
         unsigned int uid = arg2 & 0xFFFF;
         unsigned short oid;
         func_001DC48C(man->getUnqMan(), uid, 0xF, &oid);
-        func_001CA8E8(man, oid, arg3, uid, arg4, D_007B205C->m_unkB8, 1);
+        gamLoadChara(man, oid, arg3, uid, arg4, D_007B205C->m_unkB8, 1);
         break;
     }
     case 50:
-        func_001CA8E8(&D_007812C0, arg1, arg2, arg3, 0, -1, 1);
+        gamLoadChara(&D_007812C0, arg1, arg2, arg3, 0, -1, 1);
         break;
     case 100: {
         GamMan *man = &D_007812C0;
@@ -1849,7 +1849,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     }
     case 200: {
         GamMan *man = &D_007812C0;
-        unsigned int oid = func_001CA72C(man, arg1, (const char *)arg2, arg1 >> 10, 0, 0xFFFF, arg3, -1);
+        unsigned int oid = gamLoadCharaByName(man, arg1, (const char *)arg2, arg1 >> 10, 0, 0xFFFF, arg3, -1);
         D_007B205C->m_unk188 = oid;
         if (arg4 != 0) {
             func_001D024C(man, oid, *(float *)arg4);
@@ -1870,16 +1870,16 @@ extern "C" int func_00208B10(unsigned int arg0, int arg1)
     case 0:
         break;
     case 1:
-        func_001CB01C(&D_007812C0, 2);
+        gamDropMap(&D_007812C0, 2);
         break;
     case 2:
-        func_001CB01C(&D_007812C0, 3);
+        gamDropMap(&D_007812C0, 3);
         break;
     case 3:
         func_001CCC30(&D_007812C0, arg1);
         break;
     case 10:
-        func_001CB01C(&D_007812C0, 0);
+        gamDropMap(&D_007812C0, 0);
         break;
     case 20:
         gamUnloadPcMotion(&D_007812C0, arg1);
@@ -3398,7 +3398,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
                 func_001CC044((GamMan *)base, -1U, value2, value3, (unsigned short) stack.sp0, (void *)value5);
                 gamQuery((GamMan *)base, (int)5, &stack.spC);
                 if (value3 == stack.spC) {
-                    func_001CAA14((GamMan *)base, (unsigned short)stack.sp8, value2, value5);
+                    gamShowPlacedObject((GamMan *)base, (unsigned short)stack.sp8, value2, value5);
                     func_001D1C80((GamMan *)base, (unsigned int) value2, 3, &stack.sp10);
                 }
                 temp_v0_2 = (int)func_001D2D00((GamMan *)base, value2);
@@ -3423,7 +3423,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         func_001CC044((GamMan *)base20, -1U, temp_v0_3, stack.sp10, tid, (void *)((int) stack.sp4));
         gamQuery((GamMan *)base20, (int)5, &stack.sp10);
         if (value2 == stack.sp10) {
-            func_001CABD4((GamMan *)base20, (unsigned short)stack.sp14, (void *)(stack.spC), temp_v0_3, stack.sp4);
+            gamShowPlacedByName((GamMan *)base20, (unsigned short)stack.sp14, (void *)(stack.spC), temp_v0_3, stack.sp4);
         }
         func_001DB520((FCHRstat *)func_001D2D00((GamMan *)base20, temp_v0_3), (int)0x1000, (void *)p14);
         break;
