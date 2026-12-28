@@ -108,8 +108,8 @@ extern "C" int utlRandRange(int, int);
 extern "C" int utlRandHigh(int, int, int);
 extern "C" float utlRandFloat(float, float);
 extern "C" int getPcState__9MagSystem(void *);
-extern "C" int func_0015DAA8(ObjStat *);
-extern "C" int func_0015DD74(ACHRstat *);
+extern "C" int dwfFindWeapon(ObjStat *);
+extern "C" int dwfFindLimb(ACHRstat *);
 extern "C" void func_0015EAA8(DwfOutWalk *, int);
 extern "C" int func_0015F37C(DwfOutAtkNear *);
 extern "C" int func_0015F744(DwfOutAtkNear *);
@@ -130,23 +130,23 @@ extern "C" float gamGetGroundYAt(GamMan *, float *);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" void fchrSetValue(FCHRstat *, int, void *);
 
-extern "C" int func_0015CE88(DwfMain *self);
-extern "C" int func_0015CF30(DwfMain *self);
-extern "C" int func_0015D08C(DwfMain *self);
-extern "C" int func_0015D134(DwfMain *self);
-extern "C" int func_0015D1DC(DwfMain *self);
-extern "C" int func_0015D284(DwfMain *self);
-extern "C" int func_0015D32C(DwfMain *self);
-extern "C" int func_0015D3E0(DwfMain *self);
-extern "C" int func_0015D488(DwfMain *self);
-extern "C" int func_0015D530(DwfMain *self);
-extern "C" int func_0015D5D8(DwfMain *self);
-extern "C" int func_0015D680(DwfMain *self);
-extern "C" int func_0015D738(DwfMain *self);
-extern "C" int func_0015D7F0(DwfMain *self);
-extern "C" int func_0015D890(DwfMain *self);
-extern "C" int func_0015D948(DwfMain *self);
-extern "C" int func_0015DA00(DwfMain *self);
+extern "C" int dwfCheckStare(DwfMain *self);
+extern "C" int dwfCheckNear(DwfMain *self);
+extern "C" int dwfCheckPcState1(DwfMain *self);
+extern "C" int dwfCheckPcAiming(DwfMain *self);
+extern "C" int dwfCheckPcState2(DwfMain *self);
+extern "C" int dwfCheckPcState7(DwfMain *self);
+extern "C" int dwfCheckNearPc(DwfMain *self);
+extern "C" int dwfCheckPcOrDogNear(DwfMain *self);
+extern "C" int dwfCheckPcHeld(DwfMain *self);
+extern "C" int dwfCheckHpQuarter(DwfMain *self);
+extern "C" int dwfCheckHpHalf(DwfMain *self);
+extern "C" int dwfCheckNoLegs(DwfMain *self);
+extern "C" int dwfCheckNoArms(DwfMain *self);
+extern "C" int dwfCheckNoHead(DwfMain *self);
+extern "C" int dwfCheckArmLost(DwfMain *self);
+extern "C" int dwfCheckLegLost(DwfMain *self);
+extern "C" int dwfCheckPcState4(DwfMain *self);
 
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
 {
@@ -162,7 +162,7 @@ DwfMain::~DwfMain()
     m_vtbl = &_vt$7DwfMain;
 }
 
-extern "C" void func_0015C304(DwfMain *self)
+extern "C" void dwfMainInit(DwfMain *self)
 {
     struct {
         int sp0;
@@ -300,8 +300,8 @@ extern "C" void func_0015C304(DwfMain *self)
     }
     self->m_variant = utlRandRange(0, 2);
     self->m_unk07 = utlRandRange(0, 3);
-    self->m_unk26C = func_0015DAA8((ObjStat *)self->m_objStat);
-    self->m_unk270 = func_0015DD74((ACHRstat *)self->m_objStat);
+    self->m_unk26C = dwfFindWeapon((ObjStat *)self->m_objStat);
+    self->m_unk270 = dwfFindLimb((ACHRstat *)self->m_objStat);
 }
 
 extern "C" void think__7DwfMain(DwfMain *self)
@@ -324,38 +324,38 @@ extern "C" void think__7DwfMain(DwfMain *self)
     int temp_v1;
 
     if (D_007A3208 & 0x40000) {
-        self->m_unk26C = func_0015DAA8((ObjStat *)self->m_objStat);
-        self->m_unk270 = func_0015DD74((ACHRstat *)self->m_objStat);
+        self->m_unk26C = dwfFindWeapon((ObjStat *)self->m_objStat);
+        self->m_unk270 = dwfFindLimb((ACHRstat *)self->m_objStat);
     }
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
-        if ((self->m_condFlags[21] != 0) && (func_0015DA00(self) != 0)) {
+        if ((self->m_condFlags[21] != 0) && (dwfCheckPcState4(self) != 0)) {
             self->m_nextState = 0x15;
         }
-        if ((self->m_condFlags[20] != 0) && (func_0015D948(self) != 0)) {
+        if ((self->m_condFlags[20] != 0) && (dwfCheckLegLost(self) != 0)) {
             self->m_nextState = 0x14;
         }
-        if ((self->m_condFlags[19] != 0) && (func_0015D890(self) != 0)) {
+        if ((self->m_condFlags[19] != 0) && (dwfCheckArmLost(self) != 0)) {
             self->m_nextState = 0x13;
         }
-        if ((self->m_condFlags[18] != 0) && (func_0015D7F0(self) != 0)) {
+        if ((self->m_condFlags[18] != 0) && (dwfCheckNoHead(self) != 0)) {
             self->m_nextState = 0x12;
         }
-        if ((self->m_condFlags[17] != 0) && (func_0015D738(self) != 0)) {
+        if ((self->m_condFlags[17] != 0) && (dwfCheckNoArms(self) != 0)) {
             self->m_nextState = 0x11;
         }
-        if ((self->m_condFlags[16] != 0) && (func_0015D680(self) != 0)) {
+        if ((self->m_condFlags[16] != 0) && (dwfCheckNoLegs(self) != 0)) {
             self->m_nextState = 0x10;
         }
-        if ((self->m_condFlags[15] != 0) && (func_0015D5D8(self) != 0)) {
+        if ((self->m_condFlags[15] != 0) && (dwfCheckHpHalf(self) != 0)) {
             self->m_nextState = 0xF;
         }
-        if ((self->m_condFlags[14] != 0) && (func_0015D530(self) != 0)) {
+        if ((self->m_condFlags[14] != 0) && (dwfCheckHpQuarter(self) != 0)) {
             self->m_nextState = 0xE;
         }
-        if ((self->m_condFlags[13] != 0) && (func_0015D488(self) != 0)) {
+        if ((self->m_condFlags[13] != 0) && (dwfCheckPcHeld(self) != 0)) {
             self->m_nextState = 0xD;
         }
-        temp_v1 = func_0015CF30(self);
+        temp_v1 = dwfCheckNear(self);
         if (self->m_unk266 != 0) {
             temp_v0_3 = temp_v1;
             self->m_unk266 = temp_v0_3;
@@ -383,23 +383,23 @@ extern "C" void think__7DwfMain(DwfMain *self)
                     }
                 }
             } else {
-                if ((self->m_condFlags[12] != 0) && (func_0015D3E0(self) != 0)) {
+                if ((self->m_condFlags[12] != 0) && (dwfCheckPcOrDogNear(self) != 0)) {
                     self->m_nextState = 0xC;
                 }
-                if ((self->m_condFlags[11] != 0) && (func_0015D32C(self) != 0)) {
+                if ((self->m_condFlags[11] != 0) && (dwfCheckNearPc(self) != 0)) {
                     self->m_nextState = 0xB;
                 }
-                if ((self->m_condFlags[10] != 0) && (func_0015D284(self) != 0)) {
+                if ((self->m_condFlags[10] != 0) && (dwfCheckPcState7(self) != 0)) {
                     self->m_nextState = 0xA;
                 }
-                if ((self->m_condFlags[9] != 0) && (func_0015D1DC(self) != 0)) {
+                if ((self->m_condFlags[9] != 0) && (dwfCheckPcState2(self) != 0)) {
                     self->m_nextState = 9;
                 }
-                if ((self->m_condFlags[8] != 0) && (func_0015D134(self) != 0)) {
+                if ((self->m_condFlags[8] != 0) && (dwfCheckPcAiming(self) != 0)) {
                     self->m_nextState = 8;
                 }
                 if (self->m_condFlags[7] != 0) {
-                    if (func_0015D08C(self) != 0) {
+                    if (dwfCheckPcState1(self) != 0) {
                         self->m_nextState = 7;
                     }
                 }
@@ -498,7 +498,7 @@ extern "C" void think__7DwfMain(DwfMain *self)
                 self->m_nextState = 2;
             }
         }
-        if ((self->m_condFlags[1] != 0) && (func_0015CE88(self) != 0)) {
+        if ((self->m_condFlags[1] != 0) && (dwfCheckStare(self) != 0)) {
             self->m_nextState = 1;
         }
     }
@@ -586,12 +586,12 @@ int DwfMain::enterState()
     return 0;
 }
 
-extern "C" int func_0015CE74(DwfMain *self)
+extern "C" int dwfIsInPcArea(DwfMain *self)
 {
     return emyIsInPcArea(self);
 }
 
-extern "C" int func_0015CE88(DwfMain *self)
+extern "C" int dwfCheckStare(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -641,7 +641,7 @@ static inline int DwfHasItemA2E(int oid)
     return gamGetUid(&D_007812C0, oid) == 0xA2E;
 }
 
-extern "C" int func_0015CF30(DwfMain *self)
+extern "C" int dwfCheckNear(DwfMain *self)
 {
     float sp0;
     float maxDist;
@@ -687,7 +687,7 @@ extern "C" int func_0015CF30(DwfMain *self)
     return (r1 != 0) | (r2 != 0);
 }
 
-extern "C" int func_0015D08C(DwfMain *self)
+extern "C" int dwfCheckPcState1(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -716,7 +716,7 @@ extern "C" int func_0015D08C(DwfMain *self)
     return emyIsPcState1(self);
 }
 
-extern "C" int func_0015D134(DwfMain *self)
+extern "C" int dwfCheckPcAiming(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -745,7 +745,7 @@ extern "C" int func_0015D134(DwfMain *self)
     return emyIsPcAimingAhead(self);
 }
 
-extern "C" int func_0015D1DC(DwfMain *self)
+extern "C" int dwfCheckPcState2(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -774,7 +774,7 @@ extern "C" int func_0015D1DC(DwfMain *self)
     return emyIsPcState2(self);
 }
 
-extern "C" int func_0015D284(DwfMain *self)
+extern "C" int dwfCheckPcState7(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -803,7 +803,7 @@ extern "C" int func_0015D284(DwfMain *self)
     return emyIsPcState7(self);
 }
 
-extern "C" int func_0015D32C(DwfMain *self)
+extern "C" int dwfCheckNearPc(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -833,7 +833,7 @@ extern "C" int func_0015D32C(DwfMain *self)
     return emyIsNearPc(self);
 }
 
-extern "C" int func_0015D3E0(DwfMain *self)
+extern "C" int dwfCheckPcOrDogNear(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -862,7 +862,7 @@ extern "C" int func_0015D3E0(DwfMain *self)
     return self->isPlayerOrDogNear();
 }
 
-extern "C" int func_0015D488(DwfMain *self)
+extern "C" int dwfCheckPcHeld(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -891,7 +891,7 @@ extern "C" int func_0015D488(DwfMain *self)
     return emyIsPcHeld(self);
 }
 
-extern "C" int func_0015D530(DwfMain *self)
+extern "C" int dwfCheckHpQuarter(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -920,7 +920,7 @@ extern "C" int func_0015D530(DwfMain *self)
     return self->isHpBelowQuarter();
 }
 
-extern "C" int func_0015D5D8(DwfMain *self)
+extern "C" int dwfCheckHpHalf(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -949,7 +949,7 @@ extern "C" int func_0015D5D8(DwfMain *self)
     return self->isHpBelowHalf();
 }
 
-extern "C" int func_0015D680(DwfMain *self)
+extern "C" int dwfCheckNoLegs(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -981,7 +981,7 @@ extern "C" int func_0015D680(DwfMain *self)
     return 0;
 }
 
-extern "C" int func_0015D738(DwfMain *self)
+extern "C" int dwfCheckNoArms(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -1013,7 +1013,7 @@ extern "C" int func_0015D738(DwfMain *self)
     return 0;
 }
 
-extern "C" int func_0015D7F0(DwfMain *self)
+extern "C" int dwfCheckNoHead(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -1044,7 +1044,7 @@ extern "C" int func_0015D7F0(DwfMain *self)
     return var_v0;
 }
 
-extern "C" int func_0015D890(DwfMain *self)
+extern "C" int dwfCheckArmLost(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -1080,7 +1080,7 @@ extern "C" int func_0015D890(DwfMain *self)
     return 0;
 }
 
-extern "C" int func_0015D948(DwfMain *self)
+extern "C" int dwfCheckLegLost(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -1116,7 +1116,7 @@ extern "C" int func_0015D948(DwfMain *self)
     return 0;
 }
 
-extern "C" int func_0015DA00(DwfMain *self)
+extern "C" int dwfCheckPcState4(DwfMain *self)
 {
     int temp_v0;
     int temp_v1;
@@ -1145,7 +1145,7 @@ extern "C" int func_0015DA00(DwfMain *self)
     return emyIsPcState4(self);
 }
 
-extern "C" int func_0015DAA8(ObjStat *obj)
+extern "C" int dwfFindWeapon(ObjStat *obj)
 {
     GamVec3 origin __attribute__((aligned(16)));
     GamVec3 bestDelta __attribute__((aligned(16)));
@@ -1195,7 +1195,7 @@ extern "C" int func_0015DAA8(ObjStat *obj)
     return result;
 }
 
-extern "C" int func_0015DD74(ACHRstat *stat)
+extern "C" int dwfFindLimb(ACHRstat *stat)
 {
     struct {
         int oid;
@@ -1636,7 +1636,7 @@ int DwfOutPickup::exec()
             ACHRstat *obj = (ACHRstat *)self->m_objStat;
             if (!(obj->m_damageFlg[0] & 2) && !DwfHasBit0(obj) &&
                 !(DwfHasPartObj(obj, 8) && DwfHasPartObj(obj, 0x10))) {
-                self->m_targetId = func_0015DAA8((ObjStat *)obj);
+                self->m_targetId = dwfFindWeapon((ObjStat *)obj);
                 if (self->m_targetId != 0) {
                     emyOutMoveTo(self, self->m_targetId, 20.0f);
                     self->m_step = 2;
