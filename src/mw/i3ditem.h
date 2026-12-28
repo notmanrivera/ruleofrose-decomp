@@ -462,6 +462,16 @@ typedef union I3dGsWord {
     unsigned int m_word[2];
 } I3dGsWord;
 
+// A VIF code of a packet.
+typedef union I3dVifCode {
+    unsigned int m_word;
+    struct {
+        unsigned short m_immediate;
+        unsigned char m_count;          /* For an unpack, its elements. */
+        unsigned char m_command;        /* For an unpack, the format is in the low bits. */
+    };
+} I3dVifCode;
+
 // A pointer field read as the library does it, in its place among the stores
 // around it.
 typedef union I3dPointerWord {

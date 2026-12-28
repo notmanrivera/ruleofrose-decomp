@@ -8463,8 +8463,6 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303420);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225FD8);
 
-// NON_MATCHING: 1 edit: a nop that aligns the branch of the later unpacks; gcc aligns only what it takes for frequent
-#ifdef NON_MATCHING
 // Moves the data a VIF packet unpacks to theDestination in VU1's memory, and
 // marks it for the double buffer if theFlag. Only the first unpack is given
 // the address itself; the others keep theirs, relative to it.
@@ -8493,8 +8491,8 @@ int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, un
                 if (!payload) {
                     ++cursor;
                 } else {
-                    unsigned int format = ((const unsigned char *)cursor)[3];
-                    unsigned int count = ((const unsigned char *)cursor)[2];
+                    unsigned int format = ((const I3dVifCode *)cursor)->m_command;
+                    unsigned int count = ((const I3dVifCode *)cursor)->m_count;
 
                     switch (format & 0xF) {
                     case 12:
@@ -8504,6 +8502,8 @@ int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, un
                         cursor += count * 2 + 1;
                         break;
                     case 0:
+                        cursor += count + 1;
+                        break;
                     case 5:
                         cursor += count + 1;
                         break;
@@ -8528,9 +8528,6 @@ int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, un
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226060);
-#endif
 
 // Adds the DMA tag that sends a buffer to VU1, unpacking it at theDestination
 // (0x6C008000: relative to the current double buffer), or as it is when the
