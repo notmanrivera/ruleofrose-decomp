@@ -50,7 +50,7 @@ extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern int _vt$6GamMan;
 #endif
 extern "C" void GamSndMan__vfunc_01(void *, int);
-extern "C" void func_001DD3EC(GamTrgMan *, int);
+extern "C" void trgManDtor(GamTrgMan *, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 int cmpU16(unsigned short *, unsigned short *);
@@ -1298,7 +1298,7 @@ extern "C" int fntSjisToGlyph(FntCanvas *self, unsigned int theCode)
     return -1;
 }
 
-extern "C" void func_001DD1E8(GamTrgMan *);
+extern "C" void trgManInit(GamTrgMan *);
 extern "C" void __9GamSndMan(GamSndMan *);
 
 static inline void mapObjInit(unsigned char *obj)
@@ -1318,7 +1318,7 @@ static inline void itemHaveInit(GamItemHave *have, GamItem *buf, int max)
 GamMan::GamMan()
     : m_rate(1)
 {
-    func_001DD1E8(reinterpret_cast<GamTrgMan *>(m_trg));
+    trgManInit(reinterpret_cast<GamTrgMan *>(m_trg));
     mapObjInit(m_mapObj);
     __9GamSndMan(reinterpret_cast<GamSndMan *>(m_snd));
     itemHaveInit(&m_itemHave, m_itemHave.m_buf, 12);
@@ -1349,7 +1349,7 @@ extern "C" void dtor_6GamMan(GamMan *self, int arg1)
         } while (start != finish);
     }
     GamSndMan__vfunc_01(arg0 + 0x18E00, 2);
-    func_001DD3EC(reinterpret_cast<GamTrgMan *>(arg0 + 0x40), 2);
+    trgManDtor(reinterpret_cast<GamTrgMan *>(arg0 + 0x40), 2);
     if (arg1 & 1) {
         return operator delete(arg0);
     }

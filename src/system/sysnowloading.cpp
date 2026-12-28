@@ -80,9 +80,9 @@ extern "C" void func_001D3A38(GamMan *, int);
 extern "C" void achrSetMotionSpeed(ACHRstat *, float);
 extern "C" void fchrSetValue(FCHRstat *, int, void *);
 extern "C" void mapConvertPos(GamMapObj *, unsigned int, float *, int);
-extern "C" void func_001DDC80(GamTrgMan *);
-extern "C" void func_001DE4E4(GamTrgMan *);
-extern "C" void func_001DE6FC(GamTrgMan *, int, unsigned int);
+extern "C" void trgStopAll(GamTrgMan *);
+extern "C" void trgRestart(GamTrgMan *);
+extern "C" void trgAddFlag(GamTrgMan *, int, unsigned int);
 extern "C" void func_001F0F9C(unsigned int, float, float);
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" void func_001F438C(TskMovie *, const char *);
@@ -969,7 +969,7 @@ extern "C" void gamSetSystemMessage(GamMan *, int);
 extern "C" void gamSetScriptBlock(GamMan *, int, GamScriptBlock *);
 extern "C" void requestFadeIn(MagScene *, int, int, int);
 extern "C" void gamPlacePlayer(GamMan *);
-extern "C" void func_001DEAAC(GamTrgMan *);
+extern "C" void trgCallAtPc(GamTrgMan *);
 extern "C" void pcPlayLastMotion(GamTrgMan *);
 extern "C" int func_001E7D7C(GamTaskMan *, int);
 extern "C" void func_001E7724(GamTaskMan *, int);
@@ -1115,7 +1115,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         gamPlacePlayer(&D_007812C0);
         break;
     case 33:
-        func_001DEAAC(D_007812C0.getTrgMan());
+        trgCallAtPc(D_007812C0.getTrgMan());
         break;
     case 34: {
         if (func_0017EA44(&D_00298EE0, theArg1)) {
@@ -1642,38 +1642,38 @@ extern "C" int func_0020839C(unsigned int arg0, GamTrgElem *arg1, unsigned int a
         switch (arg0) {
         case 1:
             gm = &D_007812C0;
-            func_001DD5E8((GamTrgMan *)gm->m_trg, arg1, 0, -1);
+            trgRegister((GamTrgMan *)gm->m_trg, arg1, 0, -1);
             break;
         case 2:
             gm = &D_007812C0;
-            func_001DD5E8((GamTrgMan *)gm->m_trg, arg1, 1, -1);
+            trgRegister((GamTrgMan *)gm->m_trg, arg1, 1, -1);
             break;
         case 3:
             gm = &D_007812C0;
-            func_001DD5E8((GamTrgMan *)gm->m_trg, arg1, 1, 0);
+            trgRegister((GamTrgMan *)gm->m_trg, arg1, 1, 0);
             break;
         case 4:
             gm = &D_007812C0;
-            func_001DD5E8((GamTrgMan *)gm->m_trg, arg1, 1, 1);
+            trgRegister((GamTrgMan *)gm->m_trg, arg1, 1, 1);
             break;
         case 5:
             gm = &D_007812C0;
-            func_001DD5E8((GamTrgMan *)gm->m_trg, arg1, 1, 2);
+            trgRegister((GamTrgMan *)gm->m_trg, arg1, 1, 2);
             break;
         }
         break;
     }
     case 10:
         gm = &D_007812C0;
-        func_001DE4E4((GamTrgMan *)gm->m_trg);
+        trgRestart((GamTrgMan *)gm->m_trg);
         break;
     case 11:
         gm = &D_007812C0;
-        func_001DDC80((GamTrgMan *)gm->m_trg);
+        trgStopAll((GamTrgMan *)gm->m_trg);
         break;
     case 30:
         gm = &D_007812C0;
-        func_001DE6FC((GamTrgMan *)gm->m_trg, (int)arg1, arg2);
+        trgAddFlag((GamTrgMan *)gm->m_trg, (int)arg1, arg2);
         break;
     case 0:
     default:

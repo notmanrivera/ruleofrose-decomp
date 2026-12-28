@@ -44,8 +44,8 @@
 struct SndMan;
 extern "C" void sceneCloseMenu(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
-extern "C" void func_001DDC80(GamTrgMan *);
-extern "C" void func_001DDAA8(GamTrgMan *);
+extern "C" void trgStopAll(GamTrgMan *);
+extern "C" void trgDropAll(GamTrgMan *);
 extern "C" void gamShowMessageBack(GamMan *, int, int *);
 extern "C" void gamControlOn(GamMan *, int) ASM_NOTHROW;
 extern "C" int func_001C58B8(GamMan *, int);
@@ -135,8 +135,8 @@ static inline DogActor *getSystemActor(MagSystem *theSystem, int n)
 extern "C" int addCharaByName__8MagSceneP7I3dDrawiiPCc(void *, void *, const char *, int, const char *);
 extern "C" void func_0020F0C8(ScrMan *, int);
 extern "C" void func_0020F1FC(ScrMan *);
-extern "C" void func_001DD7BC(GamTrgMan *, int);
-extern "C" void func_001DDDBC(GamTrgMan *, int);
+extern "C" void trgDropRegistered(GamTrgMan *, int);
+extern "C" void trgDropActive(GamTrgMan *, int);
 extern "C" void gamDropEffects(GamMan *, int);
 extern "C" void gamDoJump(GamMan *);
 struct Tbl4_C58C0 {
@@ -186,7 +186,7 @@ extern "C" int s2dMesSetOffset3(S2dMes *, int, int, int, int);
 extern "C" void gamCloseMessage(GamMan *);
 extern "C" void gamDropWorld(GamMan *);
 extern "C" void gamResetWorld(GamMan *);
-extern "C" void func_001DD414(GamTrgMan *);
+extern "C" void trgInit(GamTrgMan *);
 extern "C" void func_001E0F1C(GamSndMan *);
 extern "C" void gamHideAll(GamMan *, int);
 extern "C" void func_001E77B4(GamTaskMan *, int);
@@ -264,7 +264,7 @@ extern "C" void sceneSetCameraPathPos(MagScene *, float);
 extern "C" void fchrSetPos(ObjStat *, float *);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" void GamSndMan__vfunc_01(void *, int);
-extern "C" void func_001DD3EC(GamTrgMan *, int);
+extern "C" void trgManDtor(GamTrgMan *, int);
 extern "C" void func_001E4540(GamSndMan *, char *, int);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 int cmpU16(unsigned short *, unsigned short *);   // unk/001BE2CC.cpp
@@ -377,7 +377,7 @@ extern "C" void gamInit(GamMan *self)
     gamApplySetting(self, 2, self->m_optAdpcmVol);
     gamApplySetting(self, 3, self->m_optSeVol);
     gamApplySetting(self, 6, self->m_optSndOutput);
-    func_001DD414(reinterpret_cast<GamTrgMan *>(self->m_trg));
+    trgInit(reinterpret_cast<GamTrgMan *>(self->m_trg));
     func_001E0F1C(self->getGamSnd());
 
     self->m_unk22A84 = minusOne;
@@ -1483,7 +1483,7 @@ extern "C" void gamManUpdate(GamMan *arg0)
     }
     func_001E100C((GamSndMan *)arg0->m_snd, (EffVec3 *)arg0->m_pcPos);
     if (arg0->chkSysFlg(2)) {
-        func_001DEE78(arg0->getTrgMan(), arg0->m_pcPos, arg0->m_pcRot);
+        trgStep(arg0->getTrgMan(), arg0->m_pcPos, arg0->m_pcRot);
     }
 }
 
@@ -4671,8 +4671,8 @@ extern "C" void gamStepJump(GamMan *self)
                 }
             } else {
                 func_0020F0C8(&D_007A4440, 2);
-                func_001DD7BC(self->getTrgMan(), 2);
-                func_001DDDBC(self->getTrgMan(), 2);
+                trgDropRegistered(self->getTrgMan(), 2);
+                trgDropActive(self->getTrgMan(), 2);
                 gamDropEffects(self, 2);
             }
             gamDoJump(self);
@@ -4920,8 +4920,8 @@ extern "C" void gamDropWorld(GamMan *self)
     gamDropEffects(self, 0);
     func_0020F0C8(&D_007A4440, 1);
     gamDropObjects(self);
-    func_001DDC80(triggers);
-    func_001DDAA8(triggers);
+    trgStopAll(triggers);
+    trgDropAll(triggers);
 
     register int first PS2_REG("$3") = 0x7F;
     register int second PS2_REG("$4") = 0x6F;
@@ -4992,8 +4992,8 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
     }
     func_0020F0C8(&D_007A4440, mode);
     GamTrgMan *triggers = self->getTrgMan();
-    func_001DDC80(triggers);
-    func_001DDAA8(triggers);
+    trgStopAll(triggers);
+    trgDropAll(triggers);
     gamDropEffects(self, mode);
     func_001E2178(self->getGamSnd());
     self->m_unk22530 = 0;

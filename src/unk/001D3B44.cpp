@@ -526,7 +526,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001D3B44", D_002FC178);
 extern const char D_002FC178[];
 
 struct GamTrgVec2;
-extern "C" bool func_001DE8AC(GamTrgMan *, const float *, const GamTrgVec2 *const *);
+extern "C" bool trgIsInPolygon(GamTrgMan *, const float *, const GamTrgVec2 *const *);
 extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 {
     float box[4];
@@ -610,7 +610,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         work.ptrs[0] = &pts[0];
         work.ptrs[4] = &pts[0];
         work.ptrs[5] = 0;
-        if (!func_001DE8AC(arg0->getTrgMan(), arg0->m_unk225B0, reinterpret_cast<const GamTrgVec2 *const *>(work.ptrs))) {
+        if (!trgIsInPolygon(arg0->getTrgMan(), arg0->m_unk225B0, reinterpret_cast<const GamTrgVec2 *const *>(work.ptrs))) {
             goto fail;
         }
         if (arg2 != 0) {

@@ -2,8 +2,8 @@
 // GamMan (game/gamman.h) and ObjStat / GamTrgMan (game/gamtrg.h).
 //
 // Evidence: GamMan's constructor (__6GamMan), ObjStat's constructor
-// (objStatInit), GamTrgMan's constructor (func_001DD1E8), func_001DD414,
-// func_001DDF48, and every iteration/erase loop across game/gamman.cpp and
+// (objStatInit), GamTrgMan's constructor (trgManInit), trgInit,
+// trgFindDropped, and every iteration/erase loop across game/gamman.cpp and
 // game/gamtrg.cpp.
 #ifndef GAME_GAMLIST_H
 #define GAME_GAMLIST_H
@@ -64,7 +64,7 @@ public:
         }
         // Each case counts the node off itself. The three are merged into one
         // at the end of the compile, but the extra uses of `this` decide which
-        // saved register the chain gets in the callers (func_001DEE78).
+        // saved register the chain gets in the callers (trgStep).
         void unlink(Node *theNode)
         {
             if (theNode == m_head.m_next) {
@@ -196,7 +196,7 @@ public:
 };
 
 // A GamList whose nodes are heap-allocated (e.g. GamTrgMan::m_ftbPool in
-// func_001DD414 and the local ObjStat* list in func_001DDF48).
+// trgInit and the local ObjStat* list in trgFindDropped).
 template <class T> class GamDynPool : public GamList<T> {
 public:
     typename GamList<T>::Node *m_nodes __attribute__((aligned(64)));

@@ -552,7 +552,7 @@ void ror_enhance_touch_again(GamTrgMan *self, float *pos, float *rot)
             const float way = rot[1] + kWay[w] * DOG_PI;
             float at[4] = {pos[0] + sinf(way) * g_enhance.touch, pos[1], pos[2] + cosf(way) * g_enhance.touch, pos[3]};
             float turned[4] = {rot[0], turnOf(rot[1] + kTurn[t]), rot[2], rot[3]};
-            func_001DEE78(self, at, turned);
+            trgStep(self, at, turned);
             if (answered(self)) {
                 s_again = false;
                 return;
@@ -608,7 +608,7 @@ void ror_enhance_look(GamTrgMan *self, float *pos, float *rot)
     const float turn = D_002D8F64;
     s_looking = true;
     s_answers = false;
-    func_001DEE78(self, pos, rot);
+    trgStep(self, pos, rot);
     ror_enhance_touch_again(self, pos, rot);
     s_looking = false;
     D_002D8F64 = turn;

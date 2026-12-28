@@ -51,12 +51,12 @@ static inline void getActorRot(DogActor *theActor, float *theOut)
 extern int _vt$7ObjStat;
 #endif
 
-// func_001DD5E8 hands its own fourth argument on to gamMakeOid (the
+// trgRegister hands its own fourth argument on to gamMakeOid (the
 // new id's stat, -1 for the current one).
-extern "C" void func_001DE104(GamTrgMan *, GamTrgElem);
+extern "C" void trgActivate(GamTrgMan *, GamTrgElem);
 #include "unk/001D1BEC.h"
-extern "C" void func_001DDDAC(GamTrgMan *);
-extern "C" void func_001DDC80(GamTrgMan *);
+extern "C" void trgClearTouched(GamTrgMan *);
+extern "C" void trgStopAll(GamTrgMan *);
 extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, const char *);
 extern "C" int objSetSector(ObjStat *, SctCell *);
 #include "game/gamstat.h"
@@ -3014,7 +3014,7 @@ extern "C" void func_001DD1D8(void) {
 extern "C" void func_001DD1E0(void) {
 }
 
-extern "C" void func_001DD1E8(GamTrgMan *arg0)
+extern "C" void trgManInit(GamTrgMan *arg0)
 {
     arg0->m_list0.init();
     arg0->m_list1.init();
@@ -3022,14 +3022,14 @@ extern "C" void func_001DD1E8(GamTrgMan *arg0)
     arg0->m_unk18B58 = 0;
 }
 
-extern "C" void func_001DD3EC(GamTrgMan *arg0, int arg1)
+extern "C" void trgManDtor(GamTrgMan *arg0, int arg1)
 {
     if (arg1 & 1) {
         return operator delete(arg0);
     }
 }
 
-extern "C" void func_001DD414(GamTrgMan *arg0)
+extern "C" void trgInit(GamTrgMan *arg0)
 {
     GamDynPool<GamTrgFtb> *p = new GamDynPool<GamTrgFtb>(64);
     arg0->m_ftbPool = p;
@@ -3041,14 +3041,14 @@ extern "C" void func_001DD414(GamTrgMan *arg0)
 // Keep the allocation source string on the boundary after the ten-entry switch table.
 extern const char trgSourceFile[] ALIGNED(16) = "game/gamtrg.cpp";
 
-extern "C" GamTrgCopy64 *func_001DD558(GamTrgMan *arg0, const GamTrgCopy64 *arg1)
+extern "C" GamTrgCopy64 *trgCopy(GamTrgMan *arg0, const GamTrgCopy64 *arg1)
 {
     GamTrgCopy64 *p = (GamTrgCopy64 *)D_006E9800.alloc(0xB0, trgSourceFile, 0x62, 0, 1);
     *p = *arg1;
     return p;
 }
 
-extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2, int arg3)
+extern "C" void trgRegister(GamTrgMan *arg0, GamTrgElem *arg1, int arg2, int arg3)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3068,15 +3068,15 @@ extern "C" void func_001DD5E8(GamTrgMan *arg0, GamTrgElem *arg1, int arg2, int a
     }
     arg0->m_list0.push_back(*arg1);
     if (arg1->m_flg & 0x01000000) {
-        func_001DE104(arg0, *arg1);
+        trgActivate(arg0, *arg1);
     }
 }
 
-extern "C" void func_001DD7BC(GamTrgMan *arg0, int arg1)
+extern "C" void trgDropRegistered(GamTrgMan *arg0, int arg1)
 {
     // Frees the triggers of the first list, then the ftb entries, by kind
     // (the top two bits of m_id / m_key): 2 keeps kind 1, 3 frees only
-    // kind 3, anything else frees all. func_001DDDBC does the same to the
+    // kind 3, anything else frees all. trgDropActive does the same to the
     // second list.
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3131,7 +3131,7 @@ extern "C" void func_001DD7BC(GamTrgMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001DDAA8(GamTrgMan *arg0)
+extern "C" void trgDropAll(GamTrgMan *arg0)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3149,7 +3149,7 @@ extern "C" void func_001DDAA8(GamTrgMan *arg0)
 }
 
 #include "ror.h"
-extern "C" void func_001DDC80(GamTrgMan *arg0)
+extern "C" void trgStopAll(GamTrgMan *arg0)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3160,15 +3160,15 @@ extern "C" void func_001DDC80(GamTrgMan *arg0)
             it = arg0->m_list1.erase(it);
         }
     }
-    func_001DDDAC(arg0);
+    trgClearTouched(arg0);
 }
 
-extern "C" void func_001DDDAC(GamTrgMan *arg0)
+extern "C" void trgClearTouched(GamTrgMan *arg0)
 {
     arg0->m_unk18B5C = 0;
 }
 
-extern "C" void func_001DDDBC(GamTrgMan *arg0, int arg1)
+extern "C" void trgDropActive(GamTrgMan *arg0, int arg1)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3198,10 +3198,10 @@ extern "C" void func_001DDDBC(GamTrgMan *arg0, int arg1)
             it = arg0->m_list1.erase(it);
         }
     }
-    func_001DDDAC(arg0);
+    trgClearTouched(arg0);
 }
 
-extern "C" int func_001DDF48(GamTrgMan *arg0, float *arg1, unsigned short arg2)
+extern "C" int trgFindDropped(GamTrgMan *arg0, float *arg1, unsigned short arg2)
 {
     GamDynPool<ObjStat *> list(8);
     func_001D35AC(&D_007812C0, (GamVec3 *)arg1, &list, 5, 0x8000, 0x04000001, 50.0f);
@@ -3236,7 +3236,7 @@ static inline void stepPrevTrg(int &nodeRef)
     nodeRef = (int)((GamList<GamTrgElem>::Node *)nodeRef)->m_prev;
 }
 
-extern "C" void func_001DE104(GamTrgMan *arg0, GamTrgElem arg1)
+extern "C" void trgActivate(GamTrgMan *arg0, GamTrgElem arg1)
 {
     if (arg1.m_flg & 4) {
         arg1.m_nextTime = D_007A3DD8 + arg1.m_interval;
@@ -3295,24 +3295,24 @@ extern "C" void func_001DE104(GamTrgMan *arg0, GamTrgElem arg1)
     stepPrevTrg(arg0->m_unk18B58);
 }
 
-extern "C" void func_001DE4E4(GamTrgMan *arg0)
+extern "C" void trgRestart(GamTrgMan *arg0)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
-    func_001DDC80(arg0);
+    trgStopAll(arg0);
     if (arg0->m_list0.size() != 0) {
         it = arg0->m_list0.begin();
         last = arg0->m_list0.end();
         while (it != last) {
             if ((*it).m_flg & 0x01000000) {
-                func_001DE104(arg0, *it);
+                trgActivate(arg0, *it);
             }
             ++it;
         }
     }
 }
 
-extern "C" void func_001DE5DC(GamTrgMan *arg0, int arg1)
+extern "C" void trgDeactivate(GamTrgMan *arg0, int arg1)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3328,7 +3328,7 @@ extern "C" void func_001DE5DC(GamTrgMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001DE6FC(GamTrgMan *arg0, int arg1, unsigned int arg2)
+extern "C" void trgAddFlag(GamTrgMan *arg0, int arg1, unsigned int arg2)
 {
     GamList<GamTrgFtb>::iterator it;
     GamList<GamTrgFtb>::iterator last;
@@ -3360,7 +3360,7 @@ extern "C" void func_001DE6FC(GamTrgMan *arg0, int arg1, unsigned int arg2)
     arg0->m_ftbPool->push_back(elem);
 }
 
-extern "C" bool func_001DE8AC(GamTrgMan *arg0, const float *arg1, const GamTrgVec2 *const *arg2)
+extern "C" bool trgIsInPolygon(GamTrgMan *arg0, const float *arg1, const GamTrgVec2 *const *arg2)
 {
     int count = 0;
     while (arg2[1] != 0) {
@@ -3404,7 +3404,7 @@ extern "C" void pcPlayLastMotion(GamTrgMan *)
     func_001F5BDC(oid, D_007812C0.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);
 }
 
-extern "C" void func_001DEAAC(GamTrgMan *arg0)
+extern "C" void trgCallAtPc(GamTrgMan *arg0)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3428,7 +3428,7 @@ extern "C" void func_001DEAAC(GamTrgMan *arg0)
     }
 }
 
-extern "C" void func_001DEC14(GamTrgMan *arg0)
+extern "C" void trgMarkAtPc(GamTrgMan *arg0)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -3454,7 +3454,7 @@ extern "C" void func_001DEC14(GamTrgMan *arg0)
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" int func_001DED70(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1, unsigned int *arg2)
+extern "C" int trgCheckButton(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1, unsigned int *arg2)
 {
     if (!D_007812C0.chkSysFlg(4)) {
         return 0;
@@ -3532,7 +3532,7 @@ static inline bool chkScrFlag(unsigned int *theFlags, int theNo)
         result |= 0x80000000; \
     }
 
-extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
+extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
 {
     unsigned int result = 0;
     GamList<GamTrgElem>::iterator it;
@@ -3784,7 +3784,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                 result |= 0x4000;
             }
             if (flg & 0x10) {
-                func_001DED70(arg0, it, &result);
+                trgCheckButton(arg0, it, &result);
             }
             if (flg & 4) {
                 if (D_007A3DD8 < (*it).m_nextTime) {
@@ -3905,7 +3905,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                 result |= 0x80;
             }
             if (flg & 0x200) {
-                int oid = func_001DDF48(arg0, arg1, (*it).m_uid);
+                int oid = trgFindDropped(arg0, arg1, (*it).m_uid);
                 if (oid == 0) {
                     continue;
                 }
@@ -3925,7 +3925,7 @@ extern "C" void func_001DEE78(GamTrgMan *arg0, float *arg1, float *arg2)
                 quad[3] = (const GamTrgVec2 *)(*it).m_corner3;
                 quad[4] = (const GamTrgVec2 *)&(*it).m_minX;
                 quad[5] = 0;
-                if (!func_001DE8AC(arg0, arg1, quad)) {
+                if (!trgIsInPolygon(arg0, arg1, quad)) {
                     if ((flg & 0x90000000) == 0x90000000) {
                         (*it).m_flg &= ~0x10000000;
                     }

@@ -687,7 +687,7 @@ items and their stock, the trigger manager (`m_trg`, +0x40), map objects
   the player's and the dog's actor positions into their `ObjStat` objects
   (`objUpdatePos`, `src/game/gamtrg.cpp:404`), moves the sound listener
   (`func_001E100C`) and, when system flag 2 is set, checks triggers
-  against the player (`func_001DEE78`).
+  against the player (`trgStep`).
 - **After the frame** `func_001C53D8` (line 1265) is empty. **[M]**
 - **Objects**: `ObjStat`, `ACHRstat`, `FCHRstat` (`src/game/gamtrg.h`),
   original names. **[M]**

@@ -520,7 +520,7 @@ struct GamTrgElem {
     unsigned int m_flg;                 // +0x20
     int m_ftbKey;                       // +0x24: the GamTrgFtb entry m_ftb is found by (flag 0x20)
     unsigned int m_interval;            // +0x28: frames between two firings (flag 4)
-    int m_id;                           // +0x2C (also top 2 bits checked in func_001DDDBC)
+    int m_id;                           // +0x2C (also top 2 bits checked in trgDropActive)
     int m_unk30;                        // +0x30
     int m_unk34;                        // +0x34
     unsigned int m_prio;                // +0x38: the active list is sorted by its low half
@@ -577,16 +577,16 @@ struct GamTrgFtb {
 } __attribute__((aligned(16)));
 
 // Trigger manager at GamMan + 0x00040 (size 0x18B80).
-// Methods: func_001DD1E8..func_001DEE78.
+// Methods: trgManInit..trgStep.
 class GamTrgMan {
 public:
     GamPool<GamTrgElem, 0x100> m_list0; // +0x00000..+0x0C1BF (nodes at +0x001C0)
     GamPool<GamTrgElem, 0x100> m_list1; // +0x0C1C0..+0x1837F (nodes at +0x0C380)
     GamPool<GamTrgElem, 0x8> m_list2;   // +0x18380..+0x18B3F (nodes at +0x18540)
-    GamDynPool<GamTrgFtb> *m_ftbPool;   // +0x18B40: allocated in func_001DD414
+    GamDynPool<GamTrgFtb> *m_ftbPool;   // +0x18B40: allocated in trgInit
     unsigned char m_unk18B44[0x14];
-    int m_unk18B58;                     // +0x18B58: zeroed in func_001DD1E8
-    int m_unk18B5C;                     // +0x18B5C: zeroed in func_001DDDAC
+    int m_unk18B58;                     // +0x18B58: zeroed in trgManInit
+    int m_unk18B5C;                     // +0x18B5C: zeroed in trgClearTouched
     unsigned char m_unk18B60[0x20];     // -> 0x18B80
 };
 
@@ -597,14 +597,14 @@ extern "C" int func_001E0C2C(GamTrgMan *self, int theOp, int theId, unsigned int
 // game/gamtrg.cpp: adds trigger theElem to the active list unless its id is
 // there already; with theNewId it first gets a new object id of stat
 // theStat (-1: the current one; gamMakeOid).
-extern "C" void func_001DD5E8(GamTrgMan *self, GamTrgElem *theElem, int theNewId, int theStat);
+extern "C" void trgRegister(GamTrgMan *self, GamTrgElem *theElem, int theNewId, int theStat);
 // Whether the player presses the action button beside trigger theTrg: then
 // it adds 0x10 to *theResult.
-extern "C" int func_001DED70(GamTrgMan *self, GamList<GamTrgElem>::iterator theTrg, unsigned int *theResult);
+extern "C" int trgCheckButton(GamTrgMan *self, GamList<GamTrgElem>::iterator theTrg, unsigned int *theResult);
 
 // Checks every active trigger against the player (at thePos, turned to theRot)
 // and starts the scripts of those that fire; GamMan's frame calls it.
-extern "C" void func_001DEE78(GamTrgMan *self, float *thePos, float *theRot);
+extern "C" void trgStep(GamTrgMan *self, float *thePos, float *theRot);
 
 // Still asm (game/gamtrg.cpp).
 extern "C" {
