@@ -1,0 +1,144 @@
+# From the port to a PS Vita: what has to be built
+
+Read from the code at 8edc5a33 and from SDL 3.4.22's sources; nothing here was
+run on a Vita. **G** marks a guess, or something known from outside this
+repository and not checked. What works today is in port/README.md: the port
+builds for ARMv7 and its arithmetic gives what x86 gives, under qemu.
+
+**In short:** let the PS2's memory lie anywhere and correct the pointers in the
+game's data on loading; put a renderer at `func_0021FE68`, with a second door
+for the 500 or so places where the game builds packets itself; do both on the PC,
+where the software GS says whether the picture is right.
+
+## 1. Memory
+
+| What the port takes | MB |
+|---|---|
+| The PS2's 32 MB at 0x00100000: program, data, the game's heap up to 0x01FFF000 | 31 |
+| 64 more above it, reserved for `--improve models` only | 64 |
+| Program at `-O0`: 5.6 of code, the rest tables and names | 8 |
+| Software GS: its memory, and a copy for textures that are also targets | 8 |
+| Everything else the program keeps in fixed places | 1.3 |
+| Registers, VU memories, scratchpad (four small ranges) | 0.2 |
+| Pictures to show (4), VU1 decoded, packets, sound, films: allocated as it runs | not measured |
+
+A Vita program has 256 MB of main memory (365 if its package asks) and 112 for
+graphics (vita-rust's book, and a comment in SDL). **Size is no problem**, even
+with the larger models. The default heap and stacks are: 128 MB and 4 KB for
+the main thread (same book), 64 KB for SDL's threads. Set all three.
+
+**Addresses are the problem.** The code reads 914 names at fixed PS2 addresses,
+and the port writes jumps at those of the PS2's functions. A Vita program cannot
+ask for an address: the system places it, near 0x81000000 (G). What needs the
+old ones:
+
+| Who | What to do |
+|---|---|
+| The 914 names in our C++ | `gen_link.py` makes them places in a section of ours instead of numbers. The compiler and the loader do the rest |
+| Pointers inside the ELF's data (0x295F00 to 0x307FFC): tables, texts, vtables, callbacks | correct each once, after loading |
+| Pointers to functions there | the same, straight to our function. Then no jumps have to be written, and no memory has to be executable, which a normal Vita program does not get (G) |
+| Models, motions, collisions | nothing: they hold offsets, and i3d turns them into pointers on loading |
+| Scripts (MIPS code, `func_00214C24`) | jumps are relative to where the script lies (`D_007B47D0`). Bit 31 marks a jump taken, and `j` and `jal` keep the top bits of the place: read, it works anywhere in 0x80000000 to 0x87FFFFFF. How they reach their data was not followed |
+| i3d's DMA tags | 36 places drop the top four bits of an address (`<< 4 >> 4`). Put them back where VIF1 follows a tag; with a native renderer they go away |
+| The bridge (`ee.cpp`), whose MIPS code holds addresses | add the distance in its `mem()`, or finish the functions first |
+| Registers and scratchpad: `T0_*`, `GS_*`, the IPU in `rxmpeg.cpp`, 0x70000000 in `i3d.cpp` | point the few macros at arrays of ours |
+
+**Recommendation: correct the pointers.** The other way, linking the program so
+that its own data lies at the PS2's addresses, is what the Windows build does
+(`tools/pe_script.py`), and it needs a system that respects them.
+
+The list of pointers has to be right: a number that looks like an address must
+stay. `guest_member_pointers_install` tells how one such mistake kept Jennifer
+on the floor. Take it from the disassembly, where splat has already said which
+words are names: a file with places only, no game data. The owner has to make
+it, as it needs the ELF.
+
+## 2. Drawing
+
+All models go through `i3dCallLocked`, that is `func_0021FE68`(stage, model, node
+matrices, world, blend shapes). The stage holds what the scene set: lights,
+camera, fog, texture. Below it the library builds DMA and GIF packets, and VU1's
+own program does the transformation, the lights and the fog.
+
+| A native renderer needs | Who has it | Missing |
+|---|---|---|
+| Parts of a model and which are seen | `func_0021FE68`, `func_00220098`, `func_00220838` | `func_00220290` (a kind of part) and the culling `func_002268B0` are asm |
+| Vertices | each part's buffers: `func_0021FB50` puts two at VU 0x1DC and 0x22C and, per strip, two at 0x17 and 0x2B | their formats. Positions, normals, texture places and colours (G). Turn them into buffers once, on loading |
+| Bones | node matrices are the third argument; weights in `m_itemData[5]` | `func_00225670` and `func_00225AF0`, which apply them, are asm |
+| Blend shapes (faces) | `func_00220670` (weights of five channels), `func_00225498` | nothing |
+| World matrix, camera | the fourth argument; `func_00226C58` | nothing |
+| Lights | the lists of `DogLightSet` before `func_0021B148`: ambient, direct, point, spot, hemi, dist | **the formula, in VU1's program**, which this repository has not taken apart |
+| Fog | `m_fogBlock`, `func_0021A158` | the function is asm, the formula in VU1 |
+| Textures | `func_002193F0` and what follows (TIM2), the cache `func_00228650` | a hook that gives picture and palette. The chip reads paletted textures (G) |
+| Material: tests, blending, filter | `func_00229678`, `func_0022A050` | `func_00229380` and `func_00229B70` are asm |
+| Order | depth of the stage (`func_0021F7E0`), then of the draw (`func_00223298`) | nothing |
+
+**The second door.** 21 files of the game call the packet functions some 500 times:
+shadows, effects, menus, letters, the window frame. Rewriting each is not
+needed: `func_0021B550` takes a GS register and a value, and the others add
+quads. A layer that keeps those registers and turns each quad into a draw is a
+small part of what `gs.cpp` and `gsgl.cpp` do already.
+
+**Effects that read the picture back**
+
+| Effect | How |
+|---|---|
+| Focus | `func_00140FDC` copies the picture to 256 x 256 (frame 0x138), `func_00141184` draws it back at a distance; up to three times |
+| Shadow of a character | `func_00139B4C` draws it from the light into frame 0x118; `func_0013AB30` draws the ground again with it. Up to 10 |
+| Menu over the game | `unk/0018BD94.cpp`: the last picture as a texture |
+| Mirror | no reading: `func_0013B870` draws the model again |
+
+Each is a target and a texture, which any chip does. On one that draws in tiles
+every change of target costs (G), so join the focus passes.
+`(A - B) * C + D` with 128 as one covers most blending with the chip's own
+modes; what uses the alpha already on the screen needs care, as in `gsgl.cpp`.
+
+`FPS60.md` wants the same door: a list of what was drawn (model, matrices,
+state) at `func_0021FE68`, sent twice with other matrices. Build the list first
+and let the renderer read only the list.
+
+**Which interface?** `gsgl.cpp` is OpenGL 3.3. SDL's OpenGL for the Vita is ES
+through libraries that are off by default. So write the renderer over a dozen
+calls of our own (buffer, texture, target, state, draw), first for OpenGL, then
+for the Vita's own library.
+
+## 3. The rest of the machine
+
+| | What the port uses | On the Vita |
+|---|---|---|
+| Threads | `std::thread`: one for VIF1, one for the GS, up to 8 drawing | SDL has threads; `std::thread` works in vitasdk (G). Three cores for a program (G). With a native renderer one drawing thread is left. `hardware_concurrency()` has to be checked, and stacks set |
+| Sound | 48 kHz float stream, mixed once a vsync | SDL has it, 16-bit stereo, and converts. Nothing to do |
+| Films | our MPEG-2 decoder, on the game's thread | plain C++, it runs; speed unknown. The console's own decoder wants another format (G), so converting would be the player's step. Measure first, then give it a thread |
+| Files | `std::filesystem` in the disc, card, launcher and gallery code | SDL gives `app0:/` and `ux0:/data/`. Whether vitasdk's `filesystem` is whole is not known; the uses are few |
+| Saves | a folder of ordinary files | the same, in `ux0:/data/` |
+| Controls | SDL's gamepad | SDL maps the pad. **No L2, R2, L3, R3 and no vibration** but on a PS TV. The camera is on R2 and L2, `skip` on R3, `weapons` on L3: use the touch panels, which SDL reports, and turn off its mouse events from touch |
+| First screen | asks for the disc with the system's window | SDL has no such window there, nor `SDL_CreateProcess`: list the `.iso` files of one folder |
+
+**Compiler traps for vitasdk** (G, from how arm-none-eabi differs from Linux):
+enums of one byte unless `-fno-short-enums`; `int32_t` is `long`, which breaks
+`printf` formats and overloads; Thumb by default, and a pointer to a function is
+then odd. Integer division by zero gives 0 there and stops the program on a PC.
+
+## 4. Order of the work
+
+The tests need no Vita.
+
+| | Work | Test |
+|---|---|---|
+| 1 | The PS2's memory anywhere, pointers corrected | On Linux, put it at 0x81000000 and play one `--press` list: the same screenshots as today, byte for byte. Then at 0x84000000 |
+| 2 | No written code: no jumps in the PS2's text | the same list with that memory not executable |
+| 3 | i3d's last 58 functions in C++, the bridge off | the list with `--stop-at-first-stub`; `call_check.py --aapcs` |
+| 4 | Build with vitasdk, headless | it compiles and links in CI; `layout_check` and `tests/arith.sh`'s sums, run in an emulator such as Vita3K if one will do (not tried) |
+| 5 | The list at `func_0021FE68` | the GS draws from the list: same pictures |
+| 6 | The renderer, on the PC in OpenGL: world, lights, fog, characters, then the second door, then what reads back | next to the software GS: a picture of the difference per scene, and a limit for it |
+| 7 | The same behind the Vita's library; sound, pad, files | what an emulator allows; the rest needs the console |
+| 8 | Measure on the console: logic, building the list, drawing | none without a Vita. The game is compiled at `-O0` today: optimise file by file with step 1's test, minding the results that `void` functions leave behind (task 35's report) |
+
+The largest unknown is VU1's program: read it before step 6, since lights and fog
+depend on it. The largest risk is speed, and only the last step measures it.
+
+## Not known
+
+- How many pointers the ELF's data holds, whether files other than models hold
+  any, and whether the game compares an address as a signed number, which
+  changes from 0x80000000 on.
