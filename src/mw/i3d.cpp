@@ -244,7 +244,7 @@ typedef struct I3cQuery I3cQuery;
 typedef int (*I3cBoundsTest)(const float *, const float *, const float *);
 typedef int (*I3cTriangleTest)(const float *, unsigned short *, I3dVector *, I3cQuery *, int, unsigned char, I3dMatrix *);
 extern int func_00232120(I3cQuery *, float *, I3dMatrix *, I3cBoundsTest, I3cTriangleTest, unsigned char);
-extern int D_002348F8(const float *, const float *, const float *);
+extern int func_002348F8(const float *, const float *, const float *);
 extern int func_00231528(const float *, unsigned short *, I3dVector *, I3cQuery *, int, unsigned char, I3dMatrix *);
 extern int func_0022B280(I3rRoot *, int);
 extern int func_00227C60(I3dTextureResource *);
@@ -7760,16 +7760,19 @@ int func_002244F0(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
     cursor->m_unk04 = previous;
     return 0;
 }
-
-int D_002245F8(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
-{
-    I3dPacketDmaPair *call = (I3dPacketDmaPair *)theCommand;
-    theContext->m_unk12150.m_unk08[call->m_unk10] = 0;
-    return 0;
-}
 #else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002244F0);
 #endif
+
+// Forgets the texture of a slot, so the next command sends it again.
+int func_002245F8(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
+{
+    I3dPacketDmaPair *call = (I3dPacketDmaPair *)theCommand;
+    I3dPacketCursor *cursor = &theContext->m_unk12150;
+
+    cursor->m_unk08[call->m_unk10] = 0;
+    return 0;
+}
 
 int func_00224620(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
@@ -7993,7 +7996,7 @@ void func_00224948(I3dPacketState *theState, unsigned int theSortKey,
     appendCommand(theState, command);
 }
 
-extern int D_002245F8(I3dPacketContext *, I3dPacketCommand *);
+extern int func_002245F8(I3dPacketContext *, I3dPacketCommand *);
 void func_00224998(I3dPacketState *theState, unsigned int theSortKey, unsigned int theSlot)
 {
     register I3dDraw *draw PS2_REG("$15") = theState->m_unk10;
@@ -8008,7 +8011,7 @@ void func_00224998(I3dPacketState *theState, unsigned int theSortKey, unsigned i
     draw->m_unkF8 = end;
     entry = (I3dPacketDmaPair *)end;
     command = &entry->m_command;
-    callback = D_002245F8;
+    callback = func_002245F8;
     __builtin_memcpy(&entry->m_unk10, &theSlot, sizeof(theSlot));
     __builtin_memcpy(&command->m_sortKey, &theSortKey, sizeof(theSortKey));
     __builtin_memcpy(&command->m_callback, &callback, sizeof(callback));
@@ -14750,8 +14753,16 @@ int func_00231508(const float *theRay, unsigned short *theTriangle, I3dVector *t
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00231528);
 
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00231948);
+
 extern int func_00231948(const float *, unsigned short *, I3dVector *, I3cQuery *, int, unsigned char,
                          I3dMatrix *, int);
+
+int func_00231E70(const float *theShape, unsigned short *theTriangle, I3dVector *theVertices,
+                  I3cQuery *theQuery, int theNode, unsigned char theTwoSided, I3dMatrix *theMat)
+{
+    return func_00231948(theShape, theTriangle, theVertices, theQuery, theNode, theTwoSided, theMat, 0);
+}
 
 int func_00231E90(const float *theShape, unsigned short *theTriangle, I3dVector *theVertices,
                   I3cQuery *theQuery, int theNode, unsigned char theTwoSided, I3dMatrix *theMat)
@@ -14765,8 +14776,8 @@ int func_00231EB0(const float *theShape, unsigned short *theTriangle, I3dVector 
     return func_00231948(theShape, theTriangle, theVertices, theQuery, theNode, theTwoSided, theMat, 2);
 }
 
-// NON_MATCHING: 31/147 differ, 1 reloc differs, 7 edits
-#ifdef NON_MATCHING
+// Goes down the collision tree and tests the triangles of each leaf whose box
+// the shape touches. Returns the number of hits, or -1 when the query stops.
 int func_00231ED0(const I3cTraverseContext *theContext, I3cTreeNode *theNode,
                   I3dVector *theVertices, const I3dVector theParentCenter,
                   const I3dVector theParentExtent, unsigned char theTwoSided);
@@ -14789,7 +14800,10 @@ int func_00231ED0(const I3cTraverseContext *theContext, I3cTreeNode *theNode,
     halfSize[3] = 0.0f;
 
     func_00236A50(delta, theContext->m_shape, center);
-    hits = theContext->m_boundsTest(delta, theContext->m_shape + 4, halfSize) != 0;
+    hits = 0;
+    if (theContext->m_boundsTest(delta, theContext->m_shape + 4, halfSize)) {
+        hits = 1;
+    }
     if (hits != 0) {
         I3cQuery *query = theContext->m_query;
         unsigned short countAndFlags = theNode->m_countAndFlags;
@@ -14841,13 +14855,12 @@ int func_00231ED0(const I3cTraverseContext *theContext, I3cTreeNode *theNode,
 
     return hits;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00231ED0);
-#endif
+
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00232120);
 
 int func_002324B8(I3cQuery *theQuery, float *theSphere, I3dMatrix *theMat)
 {
-    return func_00232120(theQuery, theSphere, theMat, D_002348F8, func_00231528, 1);
+    return func_00232120(theQuery, theSphere, theMat, func_002348F8, func_00231528, 1);
 }
 
 extern int func_00234AE8(const float *, const float *, const float *);
@@ -14872,11 +14885,10 @@ int func_00232530(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat)
 }
 
 extern int func_00234CE8(const float *, const float *, const float *);
-extern int D_00231E70(const float *, unsigned short *, I3dVector *, I3cQuery *, int, unsigned char, I3dMatrix *);
 
 int func_00232558(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat)
 {
-    return func_00232120(theQuery, theShape, theMat, func_00234CE8, D_00231E70, 1);
+    return func_00232120(theQuery, theShape, theMat, func_00234CE8, func_00231E70, 1);
 }
 
 extern int func_00234C30(const float *, const float *, const float *);
@@ -14897,11 +14909,13 @@ int func_002325A8(I3cQuery *theQuery, float *theCapsule, I3dMatrix *theMat)
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002325D0);
 
-extern int D_00232BE8(const float *, unsigned short *, I3dVector *, I3cQuery *, int, unsigned char, I3dMatrix *);
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00232BE8);
+
+extern int func_00232BE8(const float *, unsigned short *, I3dVector *, I3cQuery *, int, unsigned char, I3dMatrix *);
 
 int func_002331F0(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat)
 {
-    return func_00232120(theQuery, theShape, theMat, func_00234C30, D_00232BE8, 1);
+    return func_00232120(theQuery, theShape, theMat, func_00234C30, func_00232BE8, 1);
 }
 
 void func_00233218(float theValue)
@@ -15327,6 +15341,8 @@ float func_00234050(const I3dVector theOrigin0, const I3dVector theDir0,
 }
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00234390);
+
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002348F8);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00234A50);
 

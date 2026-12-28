@@ -338,7 +338,7 @@ struct I3cQuery {
 
 typedef struct I3cTraverseContext {
     I3dMatrix *m_mat;
-    const float *m_shape;
+    union { const float *m_shape; }; /* In a union: read after the stores before it. */
     struct I3cQuery *m_query;
     int m_group;
     int (*m_boundsTest)(const float *, const float *, const float *);
