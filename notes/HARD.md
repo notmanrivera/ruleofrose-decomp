@@ -6,7 +6,7 @@ as NON_MATCHING with a `Blocker:` line; still not matched. Closest first: the
 top rows are for a stronger model, a second model family or the permuters.
 VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 
-123 functions.
+111 functions.
 
 | edits | file | function | blocker | why here |
 |---:|---|---|---|---|
@@ -16,17 +16,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 2 | `mw/i3d` | func_0021E690 | sched: return pointer calculation follows the first quadword store | Blocker commit |
 | 2 | `mw/i3d` | func_0021F200 | regs: end address shifts stay in v0 | Blocker commit |
 | 2 | `mw/i3d` | func_0021F250 | regs: right shift leaves the end address in t6 | Blocker commit |
-| 2 | `mw/i3d` | func_00223A68 | sched: count load precedes tail store | Blocker commit |
-| 2 | `mw/i3d` | func_00223B88 | sched: count load precedes the tail store | Blocker commit |
-| 2 | `mw/i3d` | func_00223C10 | sched: count load precedes the tail store | Blocker commit |
-| 2 | `mw/i3d` | func_00223CC0 | sched: count load precedes the tail store | Blocker commit |
-| 2 | `mw/i3d` | func_00224878 | sched: GCC loads the packet count before storing the new queue tail. | attempt.py: 8 tries |
-| 2 | `mw/i3d` | func_002248C0 | sched: count load precedes tail store | Blocker commit |
-| 2 | `mw/i3d` | func_00224900 | sched: count load precedes tail store | Blocker commit |
-| 2 | `mw/i3d` | func_00224948 | sched: count load precedes the tail store | attempt.py: 4 tries without gain |
-| 2 | `mw/i3d` | func_00224998 | sched: GCC loads the packet count before storing the new tail, swapping two instructions | attempt.py: 4 tries without gain |
-| 2 | `mw/i3d` | func_002249E0 | sched: count load precedes the tail store | Blocker commit |
-| 2 | `mw/i3d` | func_00224AD8 | sched: GCC loads the packet count before storing the new tail, swapping two instructions | attempt.py: 4 tries without gain |
 | 2 | `mw/i3d` | func_0022EB78 | sched: the second node address and output argument setup are scheduled in the opposite ord | attempt.py: 4 tries without gain |
 | 3 | `mw/i3d` | func_00224ED0 | other: final size rounding emits shifts instead of a mask | attempt.py: 4 tries without gain |
 | 3 | `mw/i3d` | func_0022ED28 | sched: the entry branch delay slot takes the times-B register move instead of the times-A  | attempt.py: 8 tries |
@@ -65,7 +54,6 @@ VU0/COP0 functions are in `notes/IMPOSSIBLE.md` instead.
 | 8 | `mw/i3d` | func_0021A5B0 | sched: the outer group-loop reload is placed before the epilogue and the root pointer spil | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_0021AF50 | sched: the second quadword copy moves across the first angle comparison, and the minimum-a | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_0021B550 | sched: GIF stores and call setup are reordered | Blocker commit |
-| 8 | `mw/i3d` | func_00223AD8 | sched: callback and DMA address stores are reordered | Blocker commit |
 | 8 | `mw/i3d` | func_002364F0 | sched: the upper-bound constant load and final range checks use different delay slots | attempt.py: 8 tries |
 | 8 | `mw/i3d` | func_00237240 | size: memcmp call replaces the inline pcpyud comparison | attempt.py: 8 tries |
 | 9 | `mw/i3d` | func_00222850 | sched: addiu/sd order before func_0021B490 and lw delay slot on func_00236980 (7/147 diffe | attempt.py: 4 tries without gain |
