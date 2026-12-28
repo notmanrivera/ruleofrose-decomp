@@ -10052,12 +10052,12 @@ int func_00228618(I3dTextureCache *theCache)
     return 0;
 }
 
-// NON_MATCHING: 9/115 differ, 9 edits
-#ifdef NON_MATCHING
 extern void func_00227AF0(I3dTextureCacheNode *, int, I3dTextureCacheNode *);
 extern void func_00227DE8(I3dTextureCache *, I3dTextureCacheNode *);
 extern int func_00227E40(I3dTextureCache *);
 extern I3dTextureCacheNode *func_00228528(I3dTextureCache *, I3dTextureResource *);
+// Makes room for a list of textures and marks them as used: 0, or 0xF when they
+// do not fit in the cache.
 int func_00228650(I3dTextureCache *theCache, I3dTextureResource **theResources, unsigned int theCount)
 {
     unsigned int size = theCache->m_unk08;
@@ -10107,21 +10107,19 @@ int func_00228650(I3dTextureCache *theCache, I3dTextureResource **theResources, 
     for (k = 0; k < theCount; ++k) {
         I3dTextureResource *res = theResources[k];
         I3dTextureCacheNode *node = res->m_cacheNode;
+        I3dTextureCacheNode *made;
 
-        if (node == 0) {
-            node = func_00228528(theCache, res);
-
-            func_00227C58(res, node);
-            func_00227DE8(theCache, node);
-            func_00227AF0(node, 1, &theCache->m_sentinel);
+        if (node != 0) {
+            continue;
         }
+        made = func_00228528(theCache, res);
+        func_00227C58(res, made);
+        func_00227DE8(theCache, made);
+        func_00227AF0(made, 1, &theCache->m_sentinel);
     }
 
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00228650);
-#endif
 
 int func_00228820(I3dTextureCache *theCache)
 {
@@ -12301,28 +12299,33 @@ int func_0022C1D8(I3cRoot *theRoot, unsigned char enabled)
     return previous == 1;
 }
 
-// NON_MATCHING: 31/44 differ, 1 reloc differs, 13 edits
-#ifdef NON_MATCHING
+static __inline__ const char *i3dEntryName(const I3rItemEntry *theEntry)
+{
+    return theEntry->m_name;
+}
+
+// The index of the entry called theName (the entries are in the order of
+// their names), or -1.
 int func_0022C1F8(I3rItemData *theList, const char *theName)
 {
-    register int count PS2_REG("$15") = I3D_U24(theList->m_unk4);
-    I3rItemEntry *entries = theList->m_entries;
-    register int low PS2_REG("$17");
-    register int high PS2_REG("$18");
-    int middle;
-    int order;
+    const I3rItemEntry *entries = theList->m_entries;
+    int count = I3D_U24(theList->m_unk4);
 
     if (count != 0) {
-        high = count - 1;
+        register int low PS2_REG("$17");
+        int high;
+
         low = 0;
+        high = count - 1;
         do {
-            register int span PS2_REG("$15") = high - low;
-            middle = low + (span >> 1);
-            order = __builtin_strcmp(theName, entries[middle].m_name);
+            int middle = low + ((high - low) >> 1);
+            int order = __builtin_strcmp(theName, i3dEntryName(&entries[middle]));
+
             if (order < 0) {
                 high = middle - 1;
             } else if (order > 0) {
-                low = middle + 1;
+                low = middle;
+                ++low;
             } else {
                 return middle;
             }
@@ -12330,9 +12333,6 @@ int func_0022C1F8(I3rItemData *theList, const char *theName)
     }
     return -1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022C1F8);
-#endif
 
 int func_0022C2A0(unsigned int theType)
 {
