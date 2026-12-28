@@ -5186,9 +5186,9 @@ extern void func_002210F0(const I3rItemEntry *, I3dPacketState *, const I3rItemE
 // NON_MATCHING: 23/200 differ, 22 edits
 #ifdef NON_MATCHING
 extern I3rItemData *func_0022A860(I3rItem *);
-extern void func_00221AB0(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, const I3rRenderItemBounds *, I3dRenderStage *, I3dRenderItemContext *);
-extern void func_00221D18(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
-extern void func_00221F50(I3rItem *, I3dPacketState *, unsigned int, int, const unsigned int *, const signed char *, unsigned int, const I3rRenderItemBounds *, I3dRenderStage *, I3dRenderItemContext *);
+extern void func_00221AB0(I3rItem *, I3dPacketState *, unsigned int, unsigned long long, const unsigned int *, const signed char *, unsigned int, const I3rRenderItemBounds *, I3dRenderStage *, I3dRenderItemContext *);
+extern void func_00221D18(I3rItem *, I3dPacketState *, unsigned int, unsigned long long, const unsigned int *, const signed char *, unsigned int, I3dRenderStage *, I3dRenderItemContext *);
+extern void func_00221F50(I3rItem *, I3dPacketState *, unsigned int, unsigned long long, const unsigned int *, const signed char *, unsigned int, const I3rRenderItemBounds *, I3dRenderStage *, I3dRenderItemContext *);
 void func_00220838(I3dRenderStage *theStage, const I3rItemEntry *theItem,
                    const I3rItemEntry *theEnd, I3dMatrix theMatrix,
                    int theMode, int theFlags,
@@ -5453,64 +5453,84 @@ void func_00220CF8(I3dRenderStage *theStage, const I3rItemEntry *theItem,
 }
 
 // Adds the packet with the words a draw needs in VU1 memory, theValue among
-// them, and the VIF codes that follow.
+// them, and the VIF codes that follow. Later functions have it expanded in
+// them; the ones before func_00220FB0 call it.
+static inline unsigned long long *addDrawWords(unsigned long long *thePacket, const I3dVector theValue,
+                                               unsigned char theFlag, unsigned int theMode)
+{
+    I3dVifQuadword *quads = (I3dVifQuadword *)func_0021B490(thePacket, 4, 0x10, 0,
+                                                            0x01000101, 0x6C038000);
+    unsigned int *words = quads[0].m_words;
+
+    quads[0].m_words[0] = 0x190;
+    quads[0].m_words[1] = 0x3F4;
+    words[2] = 0x3F2;
+    func_00236980((float *)&words[4], theValue);
+    words[8] = 0;
+    words[9] = theFlag ? 0x8000 : 0;
+    words[11] = theMode;
+    words[10] = 0;
+    words[12] = 0x60028003;
+    words[13] = 0x15;
+    words[14] = 0;
+    words[15] = 0x14000001;
+    quads += 4;
+    return (unsigned long long *)quads;
+}
+
 unsigned long long *func_00220FB0(unsigned long long *thePacket, const I3dVector theValue,
                                   unsigned char theFlag, unsigned int theMode)
 {
-    unsigned int *words = (unsigned int *)func_0021B490(thePacket, 4, 0x10, 0,
-                                                        0x01000101, 0x6C038000);
+    return addDrawWords(thePacket, theValue, theFlag, theMode);
+}
 
-    words[0] = 0x190;
-    words[1] = 0x3F4;
-    words[2] = 0x3F2;
-    func_00236980((float *)&words[4], theValue);
-    words[11] = theMode;
-    words[8] = 0;
-    words[9] = theFlag ? 0x8000 : 0;
-    words[10] = 0;
-    words[14] = 0;
-    words[12] = 0x60028003;
-    words[15] = 0x14000001;
-    words[13] = 0x15;
-    words += 16;
-    return (unsigned long long *)words;
+// Adds a DMA tag that calls the packet at theAddress; theCall is the tag's id.
+static inline unsigned long long *addCallTag(unsigned long long *packet, unsigned int theAddress,
+                                             unsigned long long theCall)
+{
+    I3dGsWord *words = (I3dGsWord *)packet;
+    unsigned long long address = (unsigned long long)theAddress << 32;
+
+    words[1].m_value = 0;
+    words[0].m_value = address | theCall;
+    return packet + 2;
+}
+
+// The key that sorts a draw by its depth: the bits of the number, turned so
+// that they compare as an unsigned integer.
+static inline unsigned int depthKey(float theDepth)
+{
+    int bits = *(int *)&theDepth;
+
+    bits ^= (bits >> 31) | 0x80000000;
+    return bits;
+}
+
+// Adds, for each index that is not -1, a call to a packet of theAddresses and
+// another to the packet of theIndexedAddresses it picks.
+static inline unsigned long long *addCalls(unsigned long long *packet, const signed char *theIndices,
+                                           const unsigned int *theAddresses,
+                                           const unsigned int *theIndexedAddresses,
+                                           unsigned int theCount)
+{
+    unsigned int i;
+
+    for (i = 0; i < theCount; ++i) {
+        int index = theIndices[i];
+
+        if (index != -1) {
+            packet = addCallTag(packet, theAddresses[i], 0x50000000ULL);
+            packet = addCallTag(packet, theIndexedAddresses[index], 0x50000000ULL);
+        }
+    }
+    return packet;
 }
 
 unsigned long long *func_00221080(unsigned long long *thePacket, const signed char *theIndices,
                                   const unsigned int *theAddresses, const unsigned int *theIndexedAddresses,
                                   unsigned int theCount)
 {
-    unsigned int i;
-    const unsigned long long zero = 0;
-    unsigned long long *packet = thePacket;
-
-    for (i = 0; i < theCount; ++i, ++theAddresses) {
-        int index = theIndices[i];
-
-        if (index != -1) {
-            register unsigned long long tag PS2_REG("$15") = *theAddresses;
-            register const unsigned int *indexedAddress PS2_REG("$14") =
-                (const unsigned int *)((__SIZE_TYPE__)index * sizeof(*theIndexedAddresses) +
-                                      (__SIZE_TYPE__)theIndexedAddresses);
-
-            unsigned long long dmaTag;
-
-            tag <<= 32;
-            __builtin_memcpy(&packet[1], &zero, sizeof(zero));
-            tag |= 0x50000000ULL;
-            dmaTag = tag;
-            __builtin_memcpy(&packet[0], &dmaTag, sizeof(dmaTag));
-            packet += 2;
-            tag = *indexedAddress;
-            tag <<= 32;
-            __builtin_memcpy(&packet[1], &zero, sizeof(zero));
-            tag |= 0x50000000ULL;
-            dmaTag = tag;
-            __builtin_memcpy(&packet[0], &dmaTag, sizeof(dmaTag));
-            packet += 2;
-        }
-    }
-    return packet;
+    return addCalls(thePacket, theIndices, theAddresses, theIndexedAddresses, theCount);
 }
 
 // NON_MATCHING: 523/623 differ, 21 relocs differ, 413 edits
@@ -5899,7 +5919,7 @@ extern I3rItemEntry *func_0022A7E0(I3rItem *);
 extern unsigned long long *func_00223B88(I3dPacketState *thePacket, unsigned int theKey, unsigned int theUnk, unsigned int theSize);
 extern int func_00223BE0(I3dPacketState *, unsigned long long *);
 void func_00221AB0(I3rItem *theItem, I3dPacketState *thePacket, unsigned int theSize,
-                   int theAddress, const unsigned int *theAddresses,
+                   unsigned long long theAddress, const unsigned int *theAddresses,
                    const signed char *theIndices, unsigned int theCount,
                    const I3rRenderItemBounds *theBounds,
                    I3dRenderStage *theStage, I3dRenderItemContext *theContext)
@@ -6038,7 +6058,7 @@ extern unsigned long long *func_00223B88(I3dPacketState *, unsigned int, unsigne
 extern int func_00223BE0(I3dPacketState *, unsigned long long *);
 extern float func_00226C18(const I3dViewState *, const I3dVector);
 void func_00221D18(I3rItem *theItem, I3dPacketState *thePacket, unsigned int theSize,
-                   int theAddress, const unsigned int *theAddresses,
+                   unsigned long long theAddress, const unsigned int *theAddresses,
                    const signed char *theIndices, unsigned int theCount,
                    I3dRenderStage *theStage, I3dRenderItemContext *theContext)
 {
@@ -6143,135 +6163,72 @@ void func_00221D18(I3rItem *theItem, I3dPacketState *thePacket, unsigned int the
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00221D18);
 #endif
 
-// NON_MATCHING: 130/164 differ, 10 relocs differ, 87 edits
-#ifdef NON_MATCHING
-extern float func_00226C18(const I3dViewState *view, const I3dVector pos);
+extern float func_00226C18(const I3dViewState *theView, const I3dVector thePos);
+
+// Draws the parts of an item that are in view, each in a packet of its own
+// sorted by the depth of its centre (translucent parts of a clipped model).
 void func_00221F50(I3rItem *theItem, I3dPacketState *thePacket, unsigned int theSize,
-                   int theAddress, const unsigned int *theAddresses,
+                   unsigned long long theAddress, const unsigned int *theAddresses,
                    const signed char *theIndices, unsigned int theCount,
                    const I3rRenderItemBounds *theBounds,
                    I3dRenderStage *theStage, I3dRenderItemContext *theContext)
 {
     I3dMatrix localMatrix ALIGNED(16);
-    I3dVector pos ALIGNED(16);
-    I3rItemEntry *entry;
+    I3dVector pos;
+    const I3rItemEntry *entry;
     const I3rItemEntry *end;
-    const I3dVector *ctxVec;
+    const I3dVector *color;
     I3dViewState *view;
-    unsigned long long contextTag;
+    unsigned long long tag;
+    unsigned long long call;
 
+    theAddress <<= 32;
     entry = func_0022A7D0(theItem);
     end = func_0022A7E0(theItem);
-    ctxVec = (const I3dVector *)&theContext->m_unk80;
+    color = (const I3dVector *)&theContext->m_unk80;
     view = theStage->m_unk834;
-    contextTag = ((unsigned long long)theAddress << 32) | 0x50000000ULL;
-
-    do {
+    for (;;) {  // one pass: its loop notes keep the order of what is around it
+        call = 0x50000000ULL;
+        break;
+    }
+    tag = theAddress | call;
+    for (;;) {
         const I3rRenderItemBounds *bounds = entry->m_itemData[3].m_bounds;
+        const I3rRenderItemLink *link;
+        unsigned long long *packet;
+        unsigned int key;
         int vis = 2;
-        const float *posPtr;
 
         if (theBounds != bounds) {
-            func_00236D30(localMatrix, (I3dVector *)theContext->m_unk00, (I3dVector *)bounds->m_unk00);
+            func_00236D30(localMatrix, (I3dVector *)theContext->m_unk00, (I3dVector *)bounds);
             vis = func_002268B0(view, localMatrix);
             if (vis == 0) {
+                if (++entry == end) {
+                    break;
+                }
                 continue;
             }
-            posPtr = localMatrix[3];
+            key = depthKey(func_00226C18(view, localMatrix[3]));
         } else {
             func_00236A08(pos, theContext->m_unk00, bounds->m_unk30);
-            posPtr = pos;
+            key = depthKey(func_00226C18(view, pos));
         }
 
-        {
-            union {
-                float value;
-                int bits;
-            } key;
-            register int bits PS2_REG("$15");
-            register unsigned int sortKey PS2_REG("$5");
-            register unsigned int mask PS2_REG("$14");
-            unsigned int visFlag;
-            unsigned long long *packet;
-            const I3rRenderItemLink *link;
-            unsigned long long linkTag;
-            unsigned char mode;
-            unsigned int *words;
-            const unsigned int *indexedAddresses;
-            unsigned int i;
-
-            key.value = func_00226C18(view, posPtr);
-            bits = key.bits;
-            sortKey = bits;
-            mask = (bits >> 31) | 0x80000000U;
-            visFlag = (vis == 2);
-            visFlag <<= 15;
-            packet = func_00223B88(thePacket, sortKey ^ mask, 0, theSize);
-            packet[0] = contextTag;
-            packet[1] = 0;
-            packet += 2;
-            link = entry->m_renderLink;
-            linkTag = ((unsigned long long)link->m_unk04 << 32) | 0x50000000ULL;
-            packet[1] = 0;
-            packet[0] = linkTag;
-            packet += 2;
-            mode = link->m_unk09;
-            words = (unsigned int *)func_0021B490(packet, 4, 0x10, 0, 0x01000101, 0x6C038000);
-            words[0] = 0x190;
-            words[1] = 0x3F4;
-            words[2] = 0x3F2;
-            func_00236980((float *)&words[4], *ctxVec);
-            {
-                register unsigned int gifTag PS2_REG("$14") = 0x60028003;
-                register unsigned int mscCall PS2_REG("$13") = 0x14000001;
-
-                words[9] = visFlag;
-                words[11] = mode;
-                words[8] = 0;
-                words[12] = gifTag;
-                words[15] = mscCall;
-                words[13] = 0x15;
-            }
-            words[10] = 0;
-            words[14] = 0;
-            packet = (unsigned long long *)(words + 16);
-            i = 0;
-            indexedAddresses = (const unsigned int *)(__SIZE_TYPE__)link->m_unk00;
-            if (theCount != 0) {
-                const unsigned int *addr = theAddresses;
-
-                do {
-                    int index = theIndices[i];
-
-                    ++i;
-                    if (index != -1) {
-                        register unsigned long long tag PS2_REG("$15") = *addr;
-                        register const unsigned int *indexedAddress PS2_REG("$14") =
-                            (const unsigned int *)((__SIZE_TYPE__)index * sizeof(*indexedAddresses) +
-                                                  (__SIZE_TYPE__)indexedAddresses);
-
-                        tag <<= 32;
-                        packet[1] = 0;
-                        tag |= 0x50000000ULL;
-                        packet[0] = tag;
-                        packet += 2;
-                        tag = *indexedAddress;
-                        tag <<= 32;
-                        packet[1] = 0;
-                        tag |= 0x50000000ULL;
-                        packet[0] = tag;
-                        packet += 2;
-                    }
-                    ++addr;
-                } while (i < theCount);
-            }
-            func_00223BE0(thePacket, packet);
+        packet = func_00223B88(thePacket, key, 0, theSize);
+        ((I3dGsWord *)packet)[0].m_value = tag;
+        ((I3dGsWord *)packet)[1].m_value = 0;
+        packet += 2;
+        link = entry->m_renderLink;
+        packet = addCallTag(packet, link->m_unk04, call);
+        packet = addDrawWords(packet, *color, vis == 2, link->m_unk09);
+        packet = addCalls(packet, theIndices, theAddresses,
+                          (const unsigned int *)(__SIZE_TYPE__)link->m_unk00, theCount);
+        func_00223BE0(thePacket, packet);
+        if (++entry == end) {
+            break;
         }
-    } while (++entry != end);
+    }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00221F50);
-#endif
 
 // NON_MATCHING: 2/221 differ: the load of theCount and the store of words[13] are swapped
 #ifdef NON_MATCHING
