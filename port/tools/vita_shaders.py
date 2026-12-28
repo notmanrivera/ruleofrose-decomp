@@ -33,6 +33,8 @@ def programs():
         yield "show_f%d" % look, "show_f.cg", {"LOOK": look}
     for out, fog, kill, tex in itertools.product(range(3), range(2), range(2), range(5)):
         yield "gs_f%d%d%d%d" % (out, fog, kill, tex), "gs_f.cg", {"OUT": out, "FOG": fog, "KILL": kill, "TEX": tex}
+    for out, fog, kill in itertools.product(range(2), repeat=3):
+        yield "gs_fast%d%d%d" % (out, fog, kill), "gs_fast.cg", {"OUT": out, "FOG": fog, "KILL": kill}
 
 
 def run(args):
@@ -62,6 +64,22 @@ def tried(command, name):
     sys.exit("%s: no room to try it\n%s" % (name, text[:2000]))
 
 
+def table(what, cell, names, sizes, count=None):
+    """A C array of `sizes`, a row of the last one to a line."""
+    lines = ["static const %s%s = {" % (what, "".join("[%d]" % n for n in sizes))]
+    row = sizes[-1]
+    for k in range(0, len(names), row):
+        opens = closes = ""
+        size = row
+        for n in reversed(sizes[1:]):
+            opens += "{" if k % size == 0 else ""
+            closes += "}" if (k + row) % size == 0 else ""
+            size *= sizes[len(sizes) - 1 - len(opens)] if len(opens) < len(sizes) else 1
+        cells = ", ".join(cell % ({"steps": count[n]} if count else n) for n in names[k:k + row])
+        lines.append("    %s%s%s," % (opens, cells, closes))
+    return lines + ["};"]
+
+
 def main():
     if len(sys.argv) not in (2, 3) or sys.argv[2:] not in ([], ["--check"]):
         sys.exit(__doc__)
@@ -69,7 +87,7 @@ def main():
     out = ["// Made by port/tools/vita_shaders.py from the .cg files here. Do not edit.",
            "// Compiled with vcg of VitaGX (https://github.com/Code-Grub/VitaGX, zlib licence),",
            "// commit %s." % COMMIT, ""]
-    names, code = [], 0
+    names, code, count = [], 0, {}
     with tempfile.TemporaryDirectory() as tmp:
         for name, source, defines in programs():
             flags = [x for k, v in defines.items() for x in ("-D", "%s=%d" % (k, v))]
@@ -84,6 +102,7 @@ def main():
                 body = f.read().split("\n.primary", 1)[1]
             steps = sum(1 for line in body.splitlines() if line.startswith("\t"))
             code += len(data)
+            count[name] = steps
             data += bytes(-len(data) % 4)
             words = [int.from_bytes(data[k:k + 4], "little") for k in range(0, len(data), 4)]
             out.append("static const uint32_t k_%s[] = {    // %d instructions" % (name, steps))
@@ -92,14 +111,13 @@ def main():
             out.append("};")
             names.append(name)
             print("%-9s %4d instructions, %5d bytes, %s" % (name, steps, len(data), told.split(": ", 1)[1]))
-    out += ["", "// [what goes out][fog][alpha test][texture], see gs_f.cg.",
-            "static const uint32_t *const kPixel[3][2][2][5] = {"]
-    pixel = [n for n in names if n.startswith("gs_f")]
-    for k in range(0, len(pixel), 5):
-        opens = "{" * (1 + (k % 10 == 0) + (k % 20 == 0))
-        closes = "}" * (1 + (k % 10 == 5) + (k % 20 == 15))
-        out.append("    %s%s%s," % (opens, ", ".join("k_" + n for n in pixel[k:k + 5]), closes))
-    out += ["};", ""]
+    out += ["", "// [what goes out][fog][alpha test][texture], see gs_f.cg; and how many instructions each takes."]
+    out += table("uint32_t *const kPixel", "k_%s", [n for n in names if n.startswith("gs_f") and n[4].isdigit()], (3, 2, 2, 5))
+    out += table("uint8_t kPixelSteps", "%(steps)d", [n for n in names if n.startswith("gs_f") and n[4].isdigit()], (3, 2, 2, 5), count)
+    out += ["// [what goes out][fog][alpha test], see gs_fast.cg."]
+    out += table("uint32_t *const kFast", "k_%s", [n for n in names if n.startswith("gs_fast")], (2, 2, 2))
+    out += table("uint8_t kFastSteps", "%(steps)d", [n for n in names if n.startswith("gs_fast")], (2, 2, 2), count)
+    out += [""]
     text = "\n".join(out)
     path = os.path.join(HERE, "shaders.h")
     if sys.argv[2:]:

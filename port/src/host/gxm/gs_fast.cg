@@ -1,0 +1,33 @@
+// gs_f.cg with the chip's own texture filter and without its whole numbers: one or two
+// steps of 255 off, for half the work or less. FOG and KILL as there; OUT 0 or 1.
+// Everything is a part of one here, so its numbers are not gs_f.cg's: see gsgxm.cpp.
+uniform sampler2D uTexture;
+uniform float4 uLimits;         // the first and the last place
+uniform half4 uColour;          // t * (c * x + y) + a * z
+uniform half4 uAlpha;           // the same for alpha; w: added at the end (FBA)
+uniform half4 uKeep;            // the texture's alpha times x plus y
+uniform half4 uFog;             // its colour
+uniform half4 uTest;            // the middle and the half width of what passes; 1 inside passes, -1 outside
+uniform half4 uOwn;             // the factor of our colour, alpha * x + y; of the picture's, * z + w
+uniform half4 uAdd;             // to the colour at the end
+half4 main(half4 vColor : TEXCOORD0, float4 vStq : TEXCOORD1) : COLOR
+{
+    half4 t = tex2D(uTexture, clamp(vStq.xy / vStq.z, uLimits.xy, uLimits.zw));
+    t.a = t.a * uKeep.x + uKeep.y;
+    half4 c;
+    c.rgb = min(t.rgb * (vColor.rgb * uColour.x + uColour.y) + vColor.a * uColour.z, 1.0h);
+    c.a = min(t.a * (vColor.a * uAlpha.x + uAlpha.y) + vColor.a * uAlpha.z, 1.0h);
+#if FOG
+    c.rgb = lerp(uFog.rgb, c.rgb, half(vStq.w));
+#endif
+#if KILL
+    if ((abs(c.a - uTest.x) - uTest.y) * uTest.z > 0.0h)
+        discard;
+#endif
+    c.rgb = c.rgb * (c.a * uOwn.x + uOwn.y) + uAdd.rgb;
+#if OUT == 1
+    return half4(c.rgb, c.a * uOwn.z + uOwn.w);
+#else
+    return half4(c.rgb, c.a);
+#endif
+}

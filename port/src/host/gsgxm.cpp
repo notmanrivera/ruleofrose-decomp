@@ -54,26 +54,34 @@ void once(const char *what)
 
 SceGxmContext *g_context;
 volatile unsigned *g_done;                  // the last scene the chip has finished
+std::atomic<bool> g_stuck{false};           // it stopped answering: nobody waits again
 unsigned g_scene = 0;                       // the last one ended; the open one is the next
 
 bool finished(unsigned scene) { return (int)(*g_done - scene) >= 0; }
 void wait_for(unsigned scene)
 {
     // sceGxmNotificationWait waits for one exact number, and a later scene may write its own first.
-    while (!finished(scene))
+    for (int n = 0; !finished(scene); n++) {
+        if (n == 5 * 20000) {               // five seconds at least: better a wrong picture than a program that hangs
+            once("it does not finish what it was given");
+            g_stuck = true;
+        }
+        if (g_stuck)
+            return;
         sceKernelDelayThread(50);
+    }
 }
 
 // ------------------------------------------------------------ memory
 
 // Memory the chip can reach, in blocks: its own first, then the console's. What is
 // given back is used again only when the last scene that could read it is done.
-struct Block {
+struct Piece {
     char *base;
     unsigned size;
     std::map<unsigned, unsigned> room;      // from, how much
 };
-std::vector<Block> g_blocks;
+std::vector<Piece> g_blocks;
 struct Going { void *p; unsigned scene; };
 std::deque<Going> g_going;
 std::unordered_map<void *, unsigned> g_sizes;
@@ -89,7 +97,7 @@ bool new_block(unsigned type, unsigned size)
         sceKernelFreeMemBlock(id);
         return false;
     }
-    g_blocks.push_back(Block{(char *)base, size, {{0, size}}});
+    g_blocks.push_back(Piece{(char *)base, size, {{0, size}}});
     return true;
 }
 void give_back(void *p)
@@ -97,7 +105,7 @@ void give_back(void *p)
     const unsigned size = g_sizes[p];
     g_sizes.erase(p);
     g_used -= size;
-    for (Block &b : g_blocks) {
+    for (Piece &b : g_blocks) {
         if ((char *)p < b.base || (char *)p >= b.base + b.size)
             continue;
         unsigned at = (unsigned)((char *)p - b.base), n = size;
@@ -119,7 +127,7 @@ void give_back(void *p)
 }
 void *take_now(unsigned size, unsigned align)
 {
-    for (Block &b : g_blocks)
+    for (Piece &b : g_blocks)
         for (auto r = b.room.begin(); r != b.room.end(); ++r) {
             const unsigned from = r->first, all = r->second, at = (from + align - 1) & ~(align - 1);
             if (at - from + size > all)
@@ -245,6 +253,14 @@ struct {
 } g_now;
 GlCounts g_counts;
 
+unsigned microseconds() { return (unsigned)sceKernelGetSystemTimeWide(); }
+struct Took {                               // the time until the end of a block, added to one of them
+    unsigned &to;
+    unsigned from = microseconds();
+    explicit Took(unsigned &t) : to(t) {}
+    ~Took() { to += microseconds() - from; }
+};
+
 bool begin_scene(void *colour, int stride, int w, int h, int depth)
 {
     SceGxmColorSurface surface;
@@ -285,9 +301,8 @@ void end_scene(int why)
 void wait_all(int why)
 {
     end_scene(why);
-    const SceUInt64 from = sceKernelGetSystemTimeWide();
+    const Took time(g_counts.waited);
     wait_for(g_scene);
-    g_counts.waited += (unsigned)(sceKernelGetSystemTimeWide() - from);
 }
 
 // Room for vertices of the open scene, or none if it has to end first.
@@ -300,6 +315,7 @@ void *vertices(unsigned bytes)
     while (at + bytes > g_ring_out + RING) {
         if (g_marks.empty())
             return nullptr;
+        const Took time(g_counts.waited);
         wait_for(g_marks.front().scene);
         g_ring_out = g_marks.front().to;
         g_marks.pop_front();
@@ -316,7 +332,7 @@ enum { MOST = 65535 };                      // vertices in one call, whole trian
 
 struct Vertices {
     SceGxmVertexProgram *program = nullptr;
-    const SceGxmProgramParameter *view = nullptr, *depth = nullptr;
+    const SceGxmProgramParameter *view = nullptr, *depth = nullptr, *place = nullptr;
 } g_vertex, g_vertex_show;
 
 const char *const kUniforms[] = {"uSize", "uPeriod", "uLimits", "uAdd", "uColour", "uAlpha", "uKeep", "uLod",
@@ -331,7 +347,7 @@ struct Pixel {                              // a fragment shader
     int texture = -1, picture = -1;         // which of the chip's units each is read from
     std::vector<std::pair<uint32_t, SceGxmFragmentProgram *>> with;     // each way of blending
 };
-Pixel g_pixels[3][2][2][5], g_show[2];
+Pixel g_pixels[3][2][2][5], g_fast[2][2][2], g_show[2];
 
 bool ready(Pixel &p, const uint32_t *words)
 {
@@ -381,6 +397,7 @@ bool vertex_program(Vertices &v, const uint32_t *words, const SceGxmVertexAttrib
     const SceGxmVertexStream stream = {(uint16_t)stride, SCE_GXM_INDEX_SOURCE_INDEX_16BIT};
     v.view = sceGxmProgramFindParameterByName(code, "uView");
     v.depth = sceGxmProgramFindParameterByName(code, "uDepth");
+    v.place = sceGxmProgramFindParameterByName(code, "uPlace");
     return !failed("the vertex program", sceGxmShaderPatcherCreateVertexProgram(g_patcher, id, a, (unsigned)count, &stream, 1, &v.program));
 }
 
@@ -442,9 +459,10 @@ bool start_chip()
     static const char *const flat_names[] = {"position", "place"};
     static_assert(sizeof(GlVertex) == 44, "the vertex shader's");
     if (!vertex_program(g_vertex, k_gs_v, corners, names, 4, sizeof(GlVertex)) || !vertex_program(g_vertex_show, k_show_v, flat, flat_names, 2, 16)
-        || !g_vertex.view || !g_vertex.depth || !ready(g_show[0], k_show_f0) || !ready(g_show[1], k_show_f1))
+        || !g_vertex.view || !g_vertex.depth || !g_vertex.place || !ready(g_show[0], k_show_f0) || !ready(g_show[1], k_show_f1))
         return false;
 
+    g_blocks.reserve(1 + MORE_BLOCKS);      // gl_counts looks at them from another thread
     // The chip's own memory: all but a little, which others of the system's may want.
     SceKernelFreeMemorySizeInfo room = {};
     room.size = sizeof room;
@@ -636,10 +654,45 @@ bool GlState::reads_picture() const
     return (od > 0 && d == 1) || (od < 0 && d != 1) || (on < 0 && od < 0);
 }
 
+static unsigned g_shown_waits;              // the window's thread writes this one
+// A picture of nine colours drawn and read back: a chip that starts and does not draw is not used.
+static bool first_try()
+{
+    enum { N = 64 };
+    static uint32_t colours[N * N];
+    for (int y = 0; y < N; y++)
+        for (int x = 0; x < N; x++)
+            colours[y * N + x] = 0x80402010u + (uint32_t)(x / 22) * 0x00300050u + (uint32_t)(y / 22) * 0x00004000u;
+    Image to, from;
+    const unsigned size = N * N * 4;
+    to.data = take(size, 256);
+    from.data = take(size);
+    from.w = from.h = from.stride = N;
+    bool right = false;
+    if (to.data && from.data) {
+        memset(to.data, 0, size);
+        memcpy(from.data, colours, size);
+        if (begin_scene(to.data, N, N, N, -1)) {
+            paste(from, false, {-1, -1, 0, 0}, {1, 1, 1, 1}, nullptr);
+            end_scene(GL_END_READ);
+            wait_for(g_scene);
+            right = !g_stuck && memcmp(to.data, colours, size) == 0;
+        }
+    }
+    if (!right)
+        log("graphics chip: a first small picture did not come out right");
+    leave(to.data);
+    leave(from.data);
+    return right;
+}
+
 GlCounts gl_counts()
 {
-    const GlCounts now = g_counts;
-    g_counts = GlCounts();
+    GlCounts now = g_counts;
+    now.shown = g_shown_waits;
+    now.memory = g_used >> 10;
+    for (const Piece &b : g_blocks)
+        now.memory_most += b.size >> 10;
     return now;
 }
 
@@ -659,9 +712,9 @@ bool gl_start()
     if (!g_prepared)
         return false;
     g_started = true;
-    g_works = start_chip();
+    g_works = start_chip() && first_try();
     if (!g_works)
-        log("the processor goes on drawing");
+        log("graphics chip: it does not draw; the processor goes on drawing");
     return g_works;
 }
 
@@ -723,7 +776,7 @@ static void swizzle(uint32_t *to, const uint32_t *from, int w, int h)
     memcpy(to, squares.data(), squares.size() * 4);
 }
 
-int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
+static int new_texture(int w, int h, const uint32_t *pixels)
 {
     Image i;
     i.w = w;
@@ -738,9 +791,14 @@ int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
     else
         for (int y = 0; y < h; y++)
             memcpy((uint32_t *)i.data + (size_t)y * i.stride, pixels + (size_t)y * w, (size_t)w * 4);
+    return keep(i);
+}
+int gl_texture(int w, int h, const uint32_t *pixels, bool)
+{
+    const Took time(g_counts.loading);
     g_counts.textures++;
     g_counts.texels += (unsigned)(w * h);
-    return keep(i);
+    return new_texture(w, h, pixels);
 }
 
 void gl_free(int image) { drop(g_images[(size_t)image]); }
@@ -749,13 +807,13 @@ void gl_load(int target, int w, int h, const void *pixels)
 {
     const uint32_t *const from = (const uint32_t *)pixels;
     Image &t = g_images[(size_t)target];
+    const Took time(g_counts.loading);
     g_counts.loads++;
     if (!t.data)
         return;
     if (!t.depth) {
         // Drawn, not written: then nobody waits for what the chip still has to do with it.
-        const int kept = gl_texture(w, h, from, false);
-        g_counts.textures--;
+        const int kept = new_texture(w, h, from);
         Image &small = g_images[(size_t)kept], &to = g_images[(size_t)target];
         end_scene(GL_END_LOAD);
         if (small.data && begin_scene(to.data, to.stride, to.w * g_scale, to.h * g_scale, -1)) {
@@ -783,6 +841,7 @@ void gl_store(int target, int w, int h, void *pixels)
 {
     const Image &t = g_images[(size_t)target];
     uint32_t *const to = (uint32_t *)pixels;
+    const Took time(g_counts.storing);
     g_counts.stores++;
     wait_all(GL_END_STORE);
     if (!t.data)
@@ -803,6 +862,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
 {
     if (all.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
         return;
+    const Took time(g_counts.drawing);
     g_counts.draws++;
     g_counts.vertices += (unsigned)all.size();
     Image &target = g_images[(size_t)s.target];
@@ -844,9 +904,14 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
 
     // ---- what the texture is
     const bool read = s.reads_picture(), own = s.texture == s.target;
+    const int reason = gl_read_reason(s);
+    if (reason >= 0)
+        g_counts.read_by[reason]++;
+    const unsigned area = gl_area(all, s);
     Numbers n;
     memset(&n, 0, sizeof n);
     int tex = 0;
+    float place[3] = {0, 0, 1}, wide = 1, high = 1;
     bool repeat_u = false, repeat_v = false;
     SceGxmTexture texture = {}, picture = {};
     if (own)                                // it reads anywhere
@@ -860,7 +925,8 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
         if (!t.data)
             return;
         const int tw = 1 << s.tw, th = 1 << s.th;
-        const float wide = (float)(t.target ? t.w : tw), high = (float)(t.target ? t.h : th);
+        wide = (float)(t.target ? t.w : tw);
+        high = (float)(t.target ? t.h : th);
         const Axis u = wrapping(s.wms, tw, s.minu, s.maxu, wide == (float)tw && !t.target), r = wrapping(s.wmt, th, s.minv, s.maxv, high == (float)th && !t.target);
         bool linear = s.mag_linear, both = false;
         if (s.mag_linear != s.min_linear) {
@@ -873,7 +939,9 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
         tex = both || clear ? 4 : !linear ? 2 : g_enhance.card < 2 && u.chip && r.chip ? 1 : 3;
         if (s.times)
             tex = 1;
-        set(n.of[U_SIZE], s.fst ? 1.0f : (float)tw, s.fst ? 1.0f : (float)th, 1 / wide, 1 / high);
+        place[0] = s.fst ? 1.0f : (float)tw;
+        place[1] = s.fst ? 1.0f : (float)th;
+        set(n.of[U_SIZE], 0, 0, 1 / wide, 1 / high);
         set(n.of[U_PERIOD], u.turns, r.turns, u.period, r.period);
         set(n.of[U_LIMITS], u.lo, r.lo, u.hi, r.hi);
         set(n.of[U_ADD], u.add, r.add, 0, 0);
@@ -968,6 +1036,35 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
     case 7: lo = hi = (float)s.aref; in = false; break;
     }
 
+    // ---- the short shader's numbers: the same, as parts of one
+    const bool fast = tex == 1 && out < 2 && !s.fba;
+    if (fast) {
+        place[0] /= wide;
+        place[1] /= high;
+        place[2] = 1.0f / 255;
+        for (int k = 0; k < 4; k++) {
+            n.of[U_FOG][k] /= 255;
+            n.of[U_LIMITS][k] = (n.of[U_LIMITS][k] + 0.5f) / (k & 1 ? high : wide);
+        }
+        for (const int k : {U_COLOUR, U_ALPHA}) {
+            n.of[k][0] *= 255.0f / 128;
+            n.of[k][1] /= 128;
+        }
+        n.of[U_KEEP][1] /= 255;
+        n.of[U_OWN][0] *= 255;
+        n.of[U_OWN][2] *= 255;
+        // Half a step for each time the GS rounds down and this does not: after its
+        // filter, the corners' colours (some of them), the product, the fog, the blending.
+        // A sprite with 128 for its colour is the texture itself: no product to round.
+        bool product = s.tfx != 1;
+        if (all.size() <= 6)
+            product &= std::any_of(all.begin(), all.end(), [](const GlVertex &c) { return c.c[0] != 128 || c.c[1] != 128 || c.c[2] != 128; });
+        const float down = 1 + 1.5f * (float)product + (float)s.fge + (float)(s.abe && !n.of[U_ADD][2]);
+        const float add = (n.of[U_ADD][2] > 0.9f ? 0.5f : 0) - down / 2;
+        for (int k = 0; k < 3; k++)
+            n.of[U_ADD][k] = add / 255;
+    }
+
     // ---- the draws: what passes the test, then what fails it with less to write;
     // and each again for its alpha, when the first put a factor there
     const int rgb_mask = (s.write_rgb[0] ? SCE_GXM_COLOR_MASK_R : 0) | (s.write_rgb[1] ? SCE_GXM_COLOR_MASK_G : 0) | (s.write_rgb[2] ? SCE_GXM_COLOR_MASK_B : 0);
@@ -1049,21 +1146,23 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
                                 (unsigned)((sx1 + 1) * g_scale - 1), (unsigned)((sy1 + 1) * g_scale - 1));
         for (int k = 0; k < count; k++) {
             const Pass &p = passes[k];
-            Pixel &shader = g_pixels[p.out][s.fge][p.kill][tex];
-            if (!shader.code && !ready(shader, kPixel[p.out][s.fge][p.kill][tex]))
+            Pixel &shader = fast ? g_fast[p.out][s.fge][p.kill] : g_pixels[p.out][s.fge][p.kill][tex];
+            if (!shader.code && !ready(shader, fast ? kFast[p.out][s.fge][p.kill] : kPixel[p.out][s.fge][p.kill][tex]))
                 return;
             SceGxmFragmentProgram *const program = blended(shader, p.blend, k_gs_v);
             if (!program)
                 return;
             // Inside the range passes; or outside; or, for the test's other half, the other way round.
-            if (s.atst > 1)
+            if (fast)                       // a little below each number, for these are not whole
+                set(n.of[U_TEST], ((lo + hi + 1) / 2 - 0.06f) / 255, (hi + 1 - lo) / 2 / 255, in == !half[k] ? 1.0f : -1.0f, 0);
+            else if (s.atst > 1)
                 set(n.of[U_TEST], lo, hi, in == !half[k] ? 1.0f : -1.0f, in == !half[k] ? -0.5f : 0.5f);
             else
                 set(n.of[U_TEST], -1, 256, 1, -0.5f);
             Numbers used = n;
             if (p.out == 0 && out == 1) {   // the alpha alone
                 set(used.of[U_OWN], 0, 1, 0, 1);
-                used.of[U_ADD][2] = 0;
+                set(used.of[U_ADD], 0, 0, 0, 0);
             }
             sceGxmSetFragmentProgram(g_context, program);
             if (shader.texture >= 0)
@@ -1077,6 +1176,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
                 return;
             sceGxmSetUniformDataF(vu, g_vertex.view, 0, 4, view);
             sceGxmSetUniformDataF(vu, g_vertex.depth, 0, 2, steps);
+            sceGxmSetUniformDataF(vu, g_vertex.place, 0, 3, place);
             if (sceGxmProgramGetDefaultUniformBufferSize(shader.code)) {
                 if (failed("room for a shader's numbers", sceGxmReserveFragmentDefaultUniformBuffer(g_context, &fu)))
                     return;
@@ -1086,6 +1186,10 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
             }
             failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, g_indices, some));
             g_counts.passes++;
+            if (!from) {
+                g_counts.pixels += area;
+                g_counts.work += area * (fast ? kFastSteps[p.out][s.fge][p.kill] : kPixelSteps[p.out][s.fge][p.kill][tex]) / 100;
+            }
         }
     }
     if (g_copy.of == s.target) {
@@ -1110,6 +1214,7 @@ static Numbers look(bool scene, float bright)
 void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene)
 {
     Image t = g_images[(size_t)target];
+    const Took time(g_counts.storing);
     g_counts.reads++;
     end_scene(GL_END_READ);
     if (!t.data)
@@ -1168,14 +1273,20 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
           {rw, rh, ((float)(x + w) - 0.5f) / tw, ((float)(y + h) - 0.5f) / th}, plain ? nullptr : &n);
     end_scene(GL_END_SHOW);
     to.scene = g_scene;
-    g_counts.pictures++;
+    if (g_counts.pictures++ % 64 == 0) {    // a wait now and then, to know which of the two is behind
+        const Took time(g_counts.late);
+        wait_for(g_scene);
+        g_counts.lates++;
+    }
     return (unsigned)slot + 1;
 }
 
 void gl_wait_shown(int slot)
 {
-    if (g_slots[slot].data)
-        wait_for(g_slots[slot].scene);
+    if (!g_slots[slot].data)
+        return;
+    const Took time(g_shown_waits);
+    wait_for(g_slots[slot].scene);
 }
 
 bool gl_present(int slot)

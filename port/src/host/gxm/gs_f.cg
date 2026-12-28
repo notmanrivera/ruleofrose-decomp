@@ -1,6 +1,6 @@
 // One pixel of the GS, the steps of gs.cpp's pixel() with whole numbers held in
 // floats. The variants (port/tools/vita_shaders.py):
-//   TEX   0 none; 1 the chip's own filter; 2 one texel; 3 the GS's filter, four texels;
+//   TEX   0 none; 1 the chip's own filter (gs_fast.cg when it will do); 2 one texel; 3 the GS's filter, four texels;
 //         4 as 3, with what is rare: far and near filtered otherwise, black is clear
 //   KILL  1: the alpha test
 //   FOG   1: fog
@@ -8,7 +8,7 @@
 //         the chip to blend with; 2 blended here, with a copy of the picture
 uniform sampler2D uTexture;
 uniform sampler2D uPicture;
-uniform float4 uSize;           // s, t to texels; texels to the chip's 0..1
+uniform float4 uSize;           // -, -; texels to the chip's 0..1
 uniform float4 uPeriod;         // of a repeated texture: 1 / it, and it; 0: none
 uniform float4 uLimits;         // the first and the last texel
 uniform float4 uAdd;            // to the texel; to the product with uOwn; -
@@ -26,7 +26,7 @@ uniform float4 uDest;           // the picture's alpha times x plus y; DATM - 0.
 // TRY: only for the compiler's own check, whose numbers go from -0.5 to 1.5: the
 // GS's sizes, 1 for where the texture is read and 2 for the rest.
 #if TRY == 1 || TRY == 3
-#define uSize (uSize * float4(60.0, 60.0, 0.02, 0.02))
+#define uSize (uSize * 0.02)
 #define uPeriod (uPeriod * float4(0.02, 0.02, 60.0, 60.0))
 #define uLimits (uLimits * float4(20.0, 20.0, 90.0, 90.0))
 #define uAdd (uAdd * float4(30.0, 30.0, 1.0, 1.0))
@@ -56,11 +56,11 @@ float4 main(float4 vColor : TEXCOORD0, float4 vStq : TEXCOORD1, float2 vPlace : 
 {
 #if TRY
 #define vColor (vColor * 170.0)     // here, for main's own names stay
-#define vStq (vStq * float4(4.0, 4.0, 1.0, 170.0))
+#define vStq (vStq * float4(200.0, 200.0, 1.0, 170.0))
 #endif
     float4 c = floor(clamp(vColor + 0.01, 0.0, 255.0));
 #if TEX
-    float2 uv = vStq.xy / vStq.z * uSize.xy;
+    float2 uv = vStq.xy / vStq.z;
 #if TEX == 1
     uv = clamp(uv, uLimits.xy + 0.5, uLimits.zw + 0.5);
     float4 t = floor(tex2D(uTexture, uv * uSize.zw) * 255.0 + 0.5);
