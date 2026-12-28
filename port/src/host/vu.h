@@ -99,6 +99,11 @@ private:
     void start_run();
 };
 
+// VU1's programs: i3d's routines in C++ where they are written (vu1.cpp), else
+// v.run(pc). vu1_new_code: its instructions were written.
+bool vu1_run(Vu &v, uint32_t pc);
+void vu1_new_code();
+
 // The PS2's floats: no infinities, NaNs or denormals; results are truncated.
 // While a FloatMode lives, the host's SSE unit (ARM's VFP) truncates and flushes too.
 struct FloatMode {

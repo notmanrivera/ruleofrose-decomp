@@ -171,6 +171,12 @@ The tests need no Vita.
 | 7 | The same behind the Vita's library; sound, pad, files | what an emulator allows; the rest needs the console |
 | 8 | Measure on the console: logic, building the list, drawing | none without a Vita. The game is compiled at `-O0` today: optimise file by file with step 1's test, minding the results that `void` functions leave behind (task 35's report) |
 
+**Step 6, begun (2026-12-28).** VU1's routines are C++ with the program's own bits (`vu1.cpp`), so what goes to
+the GS no longer needs the interpreter for 98 % of the lists. Below it `gsgl.h` is already the small set of calls
+section 2 asks for (texture, target, state, triangles), and `gs.cpp` turns packets into it. So a nearer way than a
+renderer at `func_0021FE68` is: keep the lists, give `gsgl.h` a second half for the Vita, and move the lights and
+matrices to the chip only if the measurement in step 8 says so. The door at `func_0021FE68` stays for FPS60.
+
 What VU1's program computes is in [VU1.md](VU1.md). The largest risk is speed, and only the last step measures it.
 
 ## Not known

@@ -9,6 +9,13 @@ address of a routine, its arguments follow, and the routine jumps to the next.
 So what a renderer needs is which routines `func_00228CE8` and the functions it
 calls put in the list, with their arguments.
 
+**In the port these routines are C++ now** (`port/src/host/vu1.cpp`): the 15 the game was seen to
+ask for, but for cutting (488, 4CE), shadow volumes and quads, where the list goes on in the
+interpreter from that routine. They give the same bits. A build with `-DROR_VU_CHECK=ON` runs both
+for every program and compares all of VU1's memory and each packet: 1.4 million programs from four
+saved games, none different, and the same with the operations ARM uses (`simd.h`). VIF1's thread
+takes half the time (1.55 to 0.80 s for 330,000 programs on a PC).
+
 ## Its memory (addresses in quadwords)
 
 | Place | What |

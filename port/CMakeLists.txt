@@ -209,6 +209,7 @@ add_library(ror_runtime OBJECT
     src/host/vfs.cpp
     src/host/video.cpp
     src/host/vu.cpp
+    src/host/vu1.cpp
     src/host/mpeg2.cpp
     src/sdk/kernel.cpp
     src/sdk/libcdvd.cpp
@@ -239,7 +240,7 @@ if(ROR_ARM)
     set(ROR_FLOAT_OPTIONS "-frounding-math")
 endif()
 set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
-    src/host/vu.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp
+    src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp
     src/host/newtex.cpp PROPERTIES
     COMPILE_OPTIONS "${ROR_FLOAT_OPTIONS};-O2;-fno-math-errno;-fno-trapping-math")
 option(ROR_VU_CHECK "Compare every vector unit program with the plain interpreter (slow)" OFF)
@@ -383,7 +384,7 @@ if(NOT WIN32)       # <windows.h> brings the compiler's SSE header along
 endif()
 foreach(ROR_TEST ${ROR_TESTS})
     add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp tests/no_gl.cpp
-        src/host/vu.cpp src/host/gs.cpp src/host/stage.cpp)
+        src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp)
     target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
     target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host)
     target_compile_definitions(${ROR_TEST} PRIVATE TARGET_PC ROR_VU_CHECK)
@@ -411,7 +412,7 @@ if(NOT WIN32)
     endif()
     file(CONFIGURE OUTPUT ${ROR_GEN}/guest_test.ld CONTENT "${ROR_TEST_LD}")
     add_executable(guest EXCLUDE_FROM_ALL tests/guest.cpp tests/guest_gif.cpp tests/no_gl.cpp
-        src/host/guest_memory.cpp src/host/crash.cpp src/host/ee.cpp src/host/vu.cpp src/host/gs.cpp src/host/stage.cpp src/host/sha1.cpp)
+        src/host/guest_memory.cpp src/host/crash.cpp src/host/ee.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp src/host/sha1.cpp)
     target_compile_features(guest PRIVATE cxx_std_17)
     target_include_directories(guest PRIVATE ${ROR_ROOT}/include src src/host)
     target_compile_definitions(guest PRIVATE TARGET_PC ${ROR_MOVED_DEFINITIONS})

@@ -535,7 +535,7 @@ static void run_vu1(uint32_t pc)
     bool ok;
     {
         FloatMode mode;
-        ok = g_vu1.run(pc);
+        ok = vu1_run(g_vu1, pc);
     }
     g_vif.next_pc = g_vu1.next_pc;
     if (!ok && !g_vu1_stopped) {
@@ -722,6 +722,7 @@ static void vif1(const std::vector<uint32_t> &data, const std::vector<Packet> &r
             for (uint32_t k = 0; k < n; k++)
                 memcpy(g_vu1_micro + ((imm & 0x7FF) * 8 + 4 * k) % kVuMem, w + k, 4);
             g_vu1.new_code();
+            vu1_new_code();
             w += n;
             break;
         }
@@ -865,6 +866,8 @@ void gfx_report()
         idle ? (unsigned long long)gs_pixels_drawn() : 0ull, (unsigned long long)g_programs, (unsigned long long)g_kicks,
         (unsigned long long)g_gif_tags[1], (unsigned long long)g_gif_tags[2], (unsigned long long)g_gif_tags[3],
         idle ? "" : " (still at work)");
+    if (getenv("ROR_PACE"))
+        log("VIF1 and VU1: %.0f ms", (double)g_times[T_VIF] * 1e3 * std::chrono::steady_clock::period::num / std::chrono::steady_clock::period::den);
 }
 
 }  // namespace ror
