@@ -59,7 +59,7 @@ extern "C" char D_002F8228[];
 extern int D_002A42C0;
 extern char *D_002A42E0;
 extern char s_stockDescColor[];
-inline void *operator new(unsigned int, void *p) { return p; }
+inline void *operator new(unsigned int, void *mem) { return mem; }
 
 struct UnkHdr_9AB4 {
     int unk00;
@@ -158,65 +158,65 @@ extern "C" int pbookCanTurn(MnuPBook *self, int forward)
     }
 }
 
-extern "C" int pbookIsTurning(MnuPBook *arg0, int arg1)
+extern "C" int pbookIsTurning(MnuPBook *self, int paperIdx)
 {
-    MnuBookPage *p = &arg0->m_pages[arg1];
-    return p->m_frame < arg0->m_animSlots[p->m_animIdx].m_len;
+    MnuBookPage *page = &self->m_pages[paperIdx];
+    return page->m_frame < self->m_animSlots[page->m_animIdx].m_len;
 }
 
 
-extern "C" void pbookLoadPaperTex(MnuPBook *arg0, int arg1, int arg2, int arg3)
+extern "C" void pbookLoadPaperTex(MnuPBook *self, int paperIdx, int loadLeft, int loadRight)
 {
     char buf[32];
-    MnuBookPage *e = &arg0->m_pages[arg1];
-    int page = (arg1 >= 0) ? (arg1 * 2) : -1;
-    int var_a1 = 2;
-    if (arg2 != 0 && e->m_leftTex == -1 && !(e->m_flags & 4)) {
-        e->m_leftTex = mnuBaseFindFreeTexture(arg0, 2, 0x21);
-        if (e->m_flags & 0x10) {
+    MnuBookPage *pageEntry = &self->m_pages[paperIdx];
+    int page = (paperIdx >= 0) ? (paperIdx * 2) : -1;
+    int texStart = 2;
+    if (loadLeft != 0 && pageEntry->m_leftTex == -1 && !(pageEntry->m_flags & 4)) {
+        pageEntry->m_leftTex = mnuBaseFindFreeTexture(self, 2, 0x21);
+        if (pageEntry->m_flags & 0x10) {
             sprintf(buf, "pb_pagebrk%02d_tcc", page);
         } else {
             sprintf(buf, "pb_page%02d_tcc", page);
         }
-        mnuBaseRequestFile(arg0, buf, 4, e->m_leftTex);
-        var_a1 = e->m_leftTex + 1;
+        mnuBaseRequestFile(self, buf, 4, pageEntry->m_leftTex);
+        texStart = pageEntry->m_leftTex + 1;
     }
-    if (arg3 != 0 && e->m_rightTex == -1 && !(e->m_flags & 8)) {
-        e->m_rightTex = mnuBaseFindFreeTexture(arg0, var_a1, 0x21);
-        if (e->m_flags & 0x20) {
+    if (loadRight != 0 && pageEntry->m_rightTex == -1 && !(pageEntry->m_flags & 8)) {
+        pageEntry->m_rightTex = mnuBaseFindFreeTexture(self, texStart, 0x21);
+        if (pageEntry->m_flags & 0x20) {
             sprintf(buf, "pb_pagebrk%02d_tcc", page + 1);
         } else {
             sprintf(buf, "pb_page%02d_tcc", page + 1);
         }
-        mnuBaseRequestFile(arg0, buf, 4, e->m_rightTex);
+        mnuBaseRequestFile(self, buf, 4, pageEntry->m_rightTex);
     }
 }
 
-extern "C" void pbookShowText(MnuPBook *arg0, int arg1) {
-    int idx = (arg1 >= 0) ? (arg1 / 2) : -1;
-    MnuBookPage *e = &arg0->m_pages[idx];
-    memset(arg0->m_textBuf, 0, 0x200);
-    __builtin_memcpy(arg0->m_textBuf, "#r#L#T#f00#w001#F20", 20);
-    if (arg1 >= 0 && !(e->m_flags & 0x28)) {
-        char *s1 = (char *)msgGetText(arg0->m_info->m_msgBase + arg1);
-        char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
-        memcpy(dst, s1, strlen(s1));
+extern "C" void pbookShowText(MnuPBook *self, int pageNo) {
+    int idx = (pageNo >= 0) ? (pageNo / 2) : -1;
+    MnuBookPage *pageEntry = &self->m_pages[idx];
+    memset(self->m_textBuf, 0, 0x200);
+    __builtin_memcpy(self->m_textBuf, "#r#L#T#f00#w001#F20", 20);
+    if (pageNo >= 0 && !(pageEntry->m_flags & 0x28)) {
+        char *leftStr = (char *)msgGetText(self->m_info->m_msgBase + pageNo);
+        char *dst = self->m_textBuf + strlen(self->m_textBuf);
+        memcpy(dst, leftStr, strlen(leftStr));
     }
-    arg1++;
-    e++;
-    if (arg1 >= 0 && !(e->m_flags & 0x14)) {
-        char *s2 = (char *)msgGetText(arg0->m_info->m_msgBase + arg1);
-        char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
-        memcpy(dst, s2, strlen(s2));
+    pageNo++;
+    pageEntry++;
+    if (pageNo >= 0 && !(pageEntry->m_flags & 0x14)) {
+        char *rightStr = (char *)msgGetText(self->m_info->m_msgBase + pageNo);
+        char *dst = self->m_textBuf + strlen(self->m_textBuf);
+        memcpy(dst, rightStr, strlen(rightStr));
     }
-    msgWinShowText((MsgWin *)arg0->m_msgWin, arg0->m_msgId, arg0->m_textBuf, 0);
+    msgWinShowText((MsgWin *)self->m_msgWin, self->m_msgId, self->m_textBuf, 0);
 }
 
 MnuDiary::MnuDiary()
 {
     int i = 1;
-    MnuMsgWin *p = (MnuMsgWin *)m_msgs;
-    do { new (p) MnuMsgWin; p++; } while (--i != -1);
+    MnuMsgWin *msgWin = (MnuMsgWin *)m_msgs;
+    do { new (msgWin) MnuMsgWin; msgWin++; } while (--i != -1);
     m_promptWin = -1;
     m_msgId = -1;
     m_diaryId = -1;
@@ -229,231 +229,231 @@ MnuDiary::MnuDiary()
     m_texPageMap = 0;
 }
 
-extern "C" void dtor_8MnuDiary(MnuDiary *arg0, int arg1)
+extern "C" void dtor_8MnuDiary(MnuDiary *self, int flags)
 {
-    MnuMsgWin *start = (MnuMsgWin *)arg0->m_msgs;
-    SET_VTABLE(arg0, 0x10C, MnuDiaryAbi::_vt$8MnuDiary);
-    arg0->term();
+    MnuMsgWin *start = (MnuMsgWin *)self->m_msgs;
+    SET_VTABLE(self, 0x10C, MnuDiaryAbi::_vt$8MnuDiary);
+    self->term();
     if (start != 0) {
-        MnuMsgWin *p = start + 2;
-        if (start != p) {
+        MnuMsgWin *msgWin = start + 2;
+        if (start != msgWin) {
             do {
-                --p;
-                msgWinDtor(p, 2);
-            } while (start != p);
+                --msgWin;
+                msgWinDtor(msgWin, 2);
+            } while (start != msgWin);
         }
     }
-    dtor_7mnuBase(arg0, 0);
-    if (arg1 & 1) {
-        return operator delete(arg0);
+    dtor_7mnuBase(self, 0);
+    if (flags & 1) {
+        return operator delete(self);
     }
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8190);
 
-void MnuDiary::init(int arg1)
+void MnuDiary::init(int allocArg)
 {
-    MnuDiary *arg0 = this;
-    mnuBaseAllocSlots(arg0, arg1, 0x10, 6, 2, 0x13);
-    arg0->m_itemUid = gamLookUpItem(&g_gamMan, 1, arg0->m_diaryId, 0);
-    int v = *(sysWork()->m_var + gamLookUpItem(&g_gamMan, 1, arg0->m_diaryId, 4));
-    arg0->m_flags |= 0x40000;
-    arg0->m_pageLimit = v;
-    arg0->m_curPage = *(sysWork()->m_var + gamLookUpItem(&g_gamMan, 1, arg0->m_diaryId, 7)) & ~1;
-    arg0->m_texPageMap = (int *)mnuHeapAlloc(0x4C);
-    memset(arg0->m_texPageMap, -1, 0x4C);
-    int pages = (arg0->m_info->m_pageCount / 2) + 1;
-    arg0->m_blinkCnt = 0;
-    arg0->m_flags |= 2;
-    arg0->m_turnTimer = 0;
-    arg0->m_state = 0;
-    arg0->m_paperNum = pages;
-    arg0->m_textBuf = (char *)mnuHeapAlloc(0x4C8);
-    __builtin_memcpy(arg0->m_rpkPath, "data/mnurpk/mnupbook/mnupbook.rpk", 34);
-    arg0->vfunc10();
-    mnuBaseRequestFile(arg0, "ehonbg", 4, 1);
-    mnuBaseRequestFile(arg0, "ehontex01_tcc", 4, 0);
+    MnuDiary *self = this;
+    mnuBaseAllocSlots(self, allocArg, 0x10, 6, 2, 0x13);
+    self->m_itemUid = gamLookUpItem(&g_gamMan, 1, self->m_diaryId, 0);
+    int pageLimit = *(sysWork()->m_var + gamLookUpItem(&g_gamMan, 1, self->m_diaryId, 4));
+    self->m_flags |= 0x40000;
+    self->m_pageLimit = pageLimit;
+    self->m_curPage = *(sysWork()->m_var + gamLookUpItem(&g_gamMan, 1, self->m_diaryId, 7)) & ~1;
+    self->m_texPageMap = (int *)mnuHeapAlloc(0x4C);
+    memset(self->m_texPageMap, -1, 0x4C);
+    int pages = (self->m_info->m_pageCount / 2) + 1;
+    self->m_blinkCnt = 0;
+    self->m_flags |= 2;
+    self->m_turnTimer = 0;
+    self->m_state = 0;
+    self->m_paperNum = pages;
+    self->m_textBuf = (char *)mnuHeapAlloc(0x4C8);
+    __builtin_memcpy(self->m_rpkPath, "data/mnurpk/mnupbook/mnupbook.rpk", 34);
+    self->vfunc10();
+    mnuBaseRequestFile(self, "ehonbg", 4, 1);
+    mnuBaseRequestFile(self, "ehontex01_tcc", 4, 0);
 }
 
 void MnuDiary::term()
 {
-    MnuDiary *arg0 = this;
-    if (arg0->m_textBuf != 0) {
-        mnuHeapFree(arg0->m_textBuf);
-        arg0->m_textBuf = 0;
+    MnuDiary *self = this;
+    if (self->m_textBuf != 0) {
+        mnuHeapFree(self->m_textBuf);
+        self->m_textBuf = 0;
     }
-    if (arg0->m_slots != 0) {
-        mnuHeapFree((char *)arg0->m_slots);
-        arg0->m_slots = 0;
+    if (self->m_slots != 0) {
+        mnuHeapFree((char *)self->m_slots);
+        self->m_slots = 0;
     }
-    arg0->m_paperNum = 0;
-    if (arg0->m_texPageMap != 0) {
-        mnuHeapFree((char *)arg0->m_texPageMap);
-        arg0->m_texPageMap = 0;
+    self->m_paperNum = 0;
+    if (self->m_texPageMap != 0) {
+        mnuHeapFree((char *)self->m_texPageMap);
+        self->m_texPageMap = 0;
     }
-    mnuBasePutNoiseBack(arg0);
-    if (arg0->m_promptWin != -1) {
-        sceneCloseWindow((MagScene *)arg0->m_scene, arg0->m_promptWin);
-        arg0->m_promptWin = -1;
+    mnuBasePutNoiseBack(self);
+    if (self->m_promptWin != -1) {
+        sceneCloseWindow((MagScene *)self->m_scene, self->m_promptWin);
+        self->m_promptWin = -1;
     }
-    if (arg0->m_msgId != -1) {
-        sceneCloseWindow((MagScene *)arg0->m_scene, arg0->m_msgId);
-        arg0->m_msgId = -1;
+    if (self->m_msgId != -1) {
+        sceneCloseWindow((MagScene *)self->m_scene, self->m_msgId);
+        self->m_msgId = -1;
     }
-    msgWinCloseAll((MsgWin *)arg0->m_msgs);
-    arg0->m_info = 0;
-    arg0->m_diaryId = -1;
-    arg0->m_itemUid = -1;
-    arg0->m_pageLimit = -1;
-    term__7mnuBase(arg0);
+    msgWinCloseAll((MsgWin *)self->m_msgs);
+    self->m_info = 0;
+    self->m_diaryId = -1;
+    self->m_itemUid = -1;
+    self->m_pageLimit = -1;
+    term__7mnuBase(self);
 }
 
-extern "C" int diaryFind(MnuDiary *arg0, int arg1)
+extern "C" int diaryFind(MnuDiary *self, int diaryId)
 {
-    for (arg0->m_info = s_diaryMetaTable; arg0->m_info->m_id != -1; arg0->m_info++) {
-        if (arg0->m_info->m_id == arg1) {
+    for (self->m_info = s_diaryMetaTable; self->m_info->m_id != -1; self->m_info++) {
+        if (self->m_info->m_id == diaryId) {
             break;
         }
     }
-    if (arg0->m_info->m_id == -1) {
+    if (self->m_info->m_id == -1) {
         return 0;
     }
-    arg0->m_diaryId = arg1;
+    self->m_diaryId = diaryId;
     return 1;
 }
 
-extern "C" void diaryRequestFiles(MnuDiary *arg0)
+extern "C" void diaryRequestFiles(MnuDiary *self)
 {
     char buf[32];
-    arg0->m_slots = (MnuBookPage *)mnuHeapAlloc(0xA0);
-    MnuBookPage *p = arg0->m_slots;
+    self->m_slots = (MnuBookPage *)mnuHeapAlloc(0xA0);
+    MnuBookPage *slot = self->m_slots;
     int i = 4;
     do {
         i -= 1;
-        p->m_flags = 0;
-        p->m_rightTex = -1;
-        p->m_leftTex = -1;
-        p->m_animIdx = -1;
-        p->m_frame = 0;
-        p++;
+        slot->m_flags = 0;
+        slot->m_rightTex = -1;
+        slot->m_leftTex = -1;
+        slot->m_animIdx = -1;
+        slot->m_frame = 0;
+        slot++;
     } while (i >= 0);
-    mnuBaseRequestFile(arg0, "a_diary", 4, 2);
-    sprintf(buf, "%s_base.i3s", arg0->m_info->m_prefix);
-    mnuBaseRequestFile(arg0, buf, 1, 5);
-    int paper = (arg0->m_curPage + 1) / 2;
-    diaryLoadPages(arg0, paper - 1);
-    diaryLoadPages(arg0, paper);
-    sprintf(buf, "%s01_base.i3s", arg0->m_info->m_prefix);
-    mnuBaseRequestFile(arg0, buf, 1, 0);
-    sprintf(buf, "%s01_turn_r.i3s", arg0->m_info->m_prefix);
-    mnuBaseRequestFile(arg0, buf, 2, 0);
-    sprintf(buf, "%s01_turn_l.i3s", arg0->m_info->m_prefix);
-    mnuBaseRequestFile(arg0, buf, 2, 1);
+    mnuBaseRequestFile(self, "a_diary", 4, 2);
+    sprintf(buf, "%s_base.i3s", self->m_info->m_prefix);
+    mnuBaseRequestFile(self, buf, 1, 5);
+    int paper = (self->m_curPage + 1) / 2;
+    diaryLoadPages(self, paper - 1);
+    diaryLoadPages(self, paper);
+    sprintf(buf, "%s01_base.i3s", self->m_info->m_prefix);
+    mnuBaseRequestFile(self, buf, 1, 0);
+    sprintf(buf, "%s01_turn_r.i3s", self->m_info->m_prefix);
+    mnuBaseRequestFile(self, buf, 2, 0);
+    sprintf(buf, "%s01_turn_l.i3s", self->m_info->m_prefix);
+    mnuBaseRequestFile(self, buf, 2, 1);
 }
 
 extern "C" void mnuBaseSetCamera(MnuBase *, float, float);
 extern "C" void mnuBaseHoldNoise(MnuBase *);
-extern "C" void diaryStart(MnuDiary *arg0)
+extern "C" void diaryStart(MnuDiary *self)
 {
-    int temp_s0_2;
-    int temp_s0_3;
-    int temp_s0_4;
-    int temp_s1;
-    int temp_s3;
+    int curPageSum;
+    int curPaper;
+    int centerPaper;
+    int prevPaper;
+    int curPageBase;
     int doubled;
-    int var_s2;
-    unsigned int temp_s0;
+    int slotIdx;
+    unsigned int curPagePlus;
     MnuAnimSlot *temp_v1_2;
-    MnuBookPage *temp_v1_3;
-    MnuBookPage *temp_v1_4;
+    MnuBookPage *prevSlot;
+    MnuBookPage *curSlot;
     int var_a1;
 
-    var_s2 = 1;
-    mnuBaseSetCamera(arg0, 512.0f, 0.785398080945015f);
-    mnuBaseHoldNoise(arg0);
+    slotIdx = 1;
+    mnuBaseSetCamera(self, 512.0f, 0.785398080945015f);
+    mnuBaseHoldNoise(self);
     do {
-        mnuBaseCopyModel(arg0, var_s2, 0);
-    } while (++var_s2 < 5);
-    var_s2 = 0;
-    if (arg0->m_animSlotNum >= 1) {
+        mnuBaseCopyModel(self, slotIdx, 0);
+    } while (++slotIdx < 5);
+    slotIdx = 0;
+    if (self->m_animSlotNum >= 1) {
         do {
-            arg0->m_animSlots[var_s2].m_len *= 2;
-            var_s2 += 1;
-        } while (var_s2 < arg0->m_animSlotNum);
+            self->m_animSlots[slotIdx].m_len *= 2;
+            slotIdx += 1;
+        } while (slotIdx < self->m_animSlotNum);
     }
-    temp_s0 = arg0->m_curPage + 1;
-    temp_s0_2 = temp_s0 + (temp_s0 >> 0x1F);
-    temp_s0_3 = temp_s0_2 >> 1;
-    var_s2 = diaryFindFreePaper(arg0);
-    temp_v1_3 = &arg0->m_slots[var_s2];
-    temp_s1 = temp_s0_3 - 1;
-    temp_v1_3->m_animIdx = 1;
-    temp_v1_3->m_page = temp_s1;
-    temp_v1_3->m_flags |= 3;
-    temp_v1_3->m_frame = arg0->m_animSlots[1].m_len;
-    mnuBaseBindAnim(arg0, var_s2, 1);
-    doubled = temp_s1 * 2;
-    diarySetPaperTex(arg0, temp_s1, doubled + 1, 0);
-    diarySetPaperTex(arg0, temp_s1, doubled + 2, 1);
-    var_s2 = diaryFindFreePaper(arg0);
-    temp_v1_4 = &arg0->m_slots[var_s2];
-    temp_v1_4->m_page = temp_s0_3;
-    temp_v1_4->m_animIdx = 0;
-    temp_v1_4->m_flags |= 3;
-    temp_v1_4->m_frame = arg0->m_animSlots[0].m_len;
-    mnuBaseBindAnim(arg0, var_s2, 0);
-    temp_s3 = temp_s0_3 * 2;
-    diarySetPaperTex(arg0, temp_s0_3, temp_s3 + 1, 0);
-    diarySetPaperTex(arg0, temp_s0_3, temp_s3 + 2, 1);
-    diarySetBaseTex(arg0, arg0->m_curPage, 0);
-    diarySetBaseTex(arg0, arg0->m_curPage + 1, 1);
-    temp_s0_4 = (arg0->m_curPage + 1) / 2;
-    diaryLoadPages(arg0, temp_s0_4 + 1);
-    diaryLoadPages(arg0, temp_s0_4 - 2);
+    curPagePlus = self->m_curPage + 1;
+    curPageSum = curPagePlus + (curPagePlus >> 0x1F);
+    curPaper = curPageSum >> 1;
+    slotIdx = diaryFindFreePaper(self);
+    prevSlot = &self->m_slots[slotIdx];
+    prevPaper = curPaper - 1;
+    prevSlot->m_animIdx = 1;
+    prevSlot->m_page = prevPaper;
+    prevSlot->m_flags |= 3;
+    prevSlot->m_frame = self->m_animSlots[1].m_len;
+    mnuBaseBindAnim(self, slotIdx, 1);
+    doubled = prevPaper * 2;
+    diarySetPaperTex(self, prevPaper, doubled + 1, 0);
+    diarySetPaperTex(self, prevPaper, doubled + 2, 1);
+    slotIdx = diaryFindFreePaper(self);
+    curSlot = &self->m_slots[slotIdx];
+    curSlot->m_page = curPaper;
+    curSlot->m_animIdx = 0;
+    curSlot->m_flags |= 3;
+    curSlot->m_frame = self->m_animSlots[0].m_len;
+    mnuBaseBindAnim(self, slotIdx, 0);
+    curPageBase = curPaper * 2;
+    diarySetPaperTex(self, curPaper, curPageBase + 1, 0);
+    diarySetPaperTex(self, curPaper, curPageBase + 2, 1);
+    diarySetBaseTex(self, self->m_curPage, 0);
+    diarySetBaseTex(self, self->m_curPage + 1, 1);
+    centerPaper = (self->m_curPage + 1) / 2;
+    diaryLoadPages(self, centerPaper + 1);
+    diaryLoadPages(self, centerPaper - 2);
 }
 
-extern "C" void diaryOpenWindow(MnuDiary *arg0)
+extern "C" void diaryOpenWindow(MnuDiary *self)
 {
-    int temp_v0_2;
-    int temp_v0_3;
-    int temp_s2;
-    int temp_v0;
+    int msgId;
+    int promptWin;
+    int msgs;
+    int textBuf;
 
-    temp_s2 = (int)arg0->m_msgs;
-    temp_v0 = (int)arg0->m_textBuf;
-    *(DiaryRGB *)temp_v0 = *(DiaryRGB *)&D_002F8228;
-    msgWinOpenAll((MsgWin *)temp_s2);
-    temp_v0_2 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
-    arg0->m_msgId = temp_v0_2;
-    sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int) temp_v0_2, 0, 0x20, 0x7FFF);
-    sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0, 0, 0x200, 0x100);
-    sceneSetWindowSize((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0x200, 0x100);
-    sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 1);
-    sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
-    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
-    sceneClearPage((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId);
-    diaryShowText(arg0, arg0->m_curPage);
+    msgs = (int)self->m_msgs;
+    textBuf = (int)self->m_textBuf;
+    *(DiaryRGB *)textBuf = *(DiaryRGB *)&D_002F8228;
+    msgWinOpenAll((MsgWin *)msgs);
+    msgId = sceneOpenWindow((MagScene *)self->m_scene, 0x200, 0x100, 0, -1);
+    self->m_msgId = msgId;
+    sceneSetWindowPos((MagScene *)self->m_scene, (unsigned int) msgId, 0, 0x20, 0x7FFF);
+    sceneSetWindowTexRect((MagScene *)self->m_scene, (unsigned int) self->m_msgId, 0, 0, 0x200, 0x100);
+    sceneSetWindowSize((MagScene *)self->m_scene, (unsigned int) self->m_msgId, 0x200, 0x100);
+    sceneSetPageAlpha((MagScene *)self->m_scene, (unsigned int) self->m_msgId, 1);
+    sceneSetPageBgColor((MagScene *)self->m_scene, (unsigned int) self->m_msgId, 0);
+    sceneHideWindow((MagScene *)self->m_scene, (unsigned int) self->m_msgId, 0);
+    sceneClearPage((MagScene *)self->m_scene, (unsigned int) self->m_msgId);
+    diaryShowText(self, self->m_curPage);
     gamSetIconPos(&g_gamMan, (int) 4, 0xDC, 0x198);
     gamFadeInIcon(&g_gamMan, (int) 4, 0);
     gamShowIcon(&g_gamMan, (int) 4, 0, 0);
-    msgWinOpenAll((MsgWin *)temp_s2);
-    temp_v0_3 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
-    arg0->m_promptWin = temp_v0_3;
-    sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int) temp_v0_3, 0xF6, 0x19A, 0x7FFF);
-    sceneSetWindowTexRect((MagScene *)arg0->m_scene, (unsigned int) arg0->m_promptWin, 0, 0, 0x40, 0x20);
-    sceneSetPageAlpha((MagScene *)arg0->m_scene, (unsigned int) arg0->m_promptWin, 1);
-    sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int) arg0->m_promptWin, 0);
-    sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int) arg0->m_promptWin, 1);
-    sceneClearPage((MagScene *)arg0->m_scene, (unsigned int) arg0->m_promptWin);
+    msgWinOpenAll((MsgWin *)msgs);
+    promptWin = sceneOpenWindow((MagScene *)self->m_scene, 0x40, 0x20, 0, -1);
+    self->m_promptWin = promptWin;
+    sceneSetWindowPos((MagScene *)self->m_scene, (unsigned int) promptWin, 0xF6, 0x19A, 0x7FFF);
+    sceneSetWindowTexRect((MagScene *)self->m_scene, (unsigned int) self->m_promptWin, 0, 0, 0x40, 0x20);
+    sceneSetPageAlpha((MagScene *)self->m_scene, (unsigned int) self->m_promptWin, 1);
+    sceneSetPageBgColor((MagScene *)self->m_scene, (unsigned int) self->m_promptWin, 0);
+    sceneHideWindow((MagScene *)self->m_scene, (unsigned int) self->m_promptWin, 1);
+    sceneClearPage((MagScene *)self->m_scene, (unsigned int) self->m_promptWin);
     int texture = (int)msgGetText(0x1AU);
-    msgWinShowText((MsgWin *)temp_s2, arg0->m_promptWin, (const char *)texture, 0);
+    msgWinShowText((MsgWin *)msgs, self->m_promptWin, (const char *)texture, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8228);
 
 extern "C" void mnuBaseStepLoading(MnuBase *);
 extern "C" void diaryStepPages(MnuDiary *self);
-extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1);
+extern "C" int diaryRun(MnuDiary *self, BedPad *pad);
 static inline MagScene *diaryScene(MnuDiary *self) { return (MagScene *)self->m_scene; }
 static inline bool diarySceneReady(MnuDiary *self) { return getFadeState(diaryScene(self)) >= 5; }
 static inline void clearBits(int *flags, int bits) { *flags &= ~bits; }
@@ -525,9 +525,9 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         if (gamHasEhonCallback(&g_gamMan) != 0) {
             setBits(&scriptFlags()->m_flags, 0x02000000);
         }
-        unsigned int no = gamLookUpItem(&g_gamMan, 1, self->m_diaryId, 6);
+        unsigned int flagBit = gamLookUpItem(&g_gamMan, 1, self->m_diaryId, 6);
         unsigned int *words = scriptFlags()->m_words;
-        words[no >> 5] &= ~(1 << (no & 0x1F));
+        words[flagBit >> 5] &= ~(1 << (flagBit & 0x1F));
         self->restoreCamera();
         self->vfunc03();
         done = 1;
@@ -538,61 +538,61 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
 
 inline int diaryPressed(unsigned int bits) { return (bits >> 13) & 1; }
 inline void diaryTick(unsigned int *counter) { *counter = (*counter + 1) % 300U; }
-extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
+extern "C" int diaryRun(MnuDiary *self, BedPad *pad)
 {
-    int temp_v0;
-    int temp_v0_3;
-    int temp_v1;
-    unsigned int temp_a1;
+    int timer;
+    int curPage;
+    int flags;
+    unsigned int pageSum;
 
-    if (arg0->m_flags & 0x40000) {
+    if (self->m_flags & 0x40000) {
         gamShowIcon(&g_gamMan, (int) 4, 1, 0);
-        sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_promptWin, 0);
+        sceneHideWindow((MagScene *)self->m_scene, (unsigned int)self->m_promptWin, 0);
     }
-    temp_v0 = arg0->m_turnTimer;
+    timer = self->m_turnTimer;
 
-    if (temp_v0 > 0) {
-        temp_v0 -= 1;
-        arg0->m_turnTimer = temp_v0;
-        if (temp_v0 == 0) {
-            arg0->m_flags = (int) (arg0->m_flags & 0xFFE7FFFD);
-            diaryShowText(arg0, arg0->m_curPage);
-            if ((arg0->m_curPage + 1) >= arg0->m_pageLimit) {
-                arg0->m_flags = (int) (arg0->m_flags | 0x40000);
+    if (timer > 0) {
+        timer -= 1;
+        self->m_turnTimer = timer;
+        if (timer == 0) {
+            self->m_flags = (int) (self->m_flags & 0xFFE7FFFD);
+            diaryShowText(self, self->m_curPage);
+            if ((self->m_curPage + 1) >= self->m_pageLimit) {
+                self->m_flags = (int) (self->m_flags | 0x40000);
             }
         }
     }
-    msgWinStepAll((MsgWin *)arg0->m_msgs);
-    temp_v1 = arg0->m_flags;
-    if (temp_v1 & 2) goto tick;
+    msgWinStepAll((MsgWin *)self->m_msgs);
+    flags = self->m_flags;
+    if (flags & 2) goto tick;
     {
-        if (diaryPressed(arg1->m_trigger) && (temp_v1 & 0x40000)) {
-            sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 1);
-            arg0->m_flags = (int) (arg0->m_flags | 2);
+        if (diaryPressed(pad->m_trigger) && (flags & 0x40000)) {
+            sceneHideWindow((MagScene *)self->m_scene, (unsigned int)self->m_msgId, 1);
+            self->m_flags = (int) (self->m_flags | 2);
             return 0;
         }
-        if (arg0->m_turnTimer == 0) {
-            if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || (arg1->getLeftX() >= 0.75f)) && (diaryCanTurn(arg0, 1) != 0)) {
-                temp_v0_3 = arg0->m_curPage;
-                temp_a1 = temp_v0_3 + 3;
-                arg0->m_curPage = (int) (temp_v0_3 + 2);
-                diaryTurn(arg0, ((int) (temp_a1 + (temp_a1 >> 0x1F)) >> 1) - 1, 1);
-                arg0->m_flags = (int) (arg0->m_flags | 0x100002);
+        if (self->m_turnTimer == 0) {
+            if ((((pad->m_press >> 5) & 1 & 0xFFFF) || (pad->getLeftX() >= 0.75f)) && (diaryCanTurn(self, 1) != 0)) {
+                curPage = self->m_curPage;
+                pageSum = curPage + 3;
+                self->m_curPage = (int) (curPage + 2);
+                diaryTurn(self, ((int) (pageSum + (pageSum >> 0x1F)) >> 1) - 1, 1);
+                self->m_flags = (int) (self->m_flags | 0x100002);
                 sndPlaySe(&g_sndMan, 8);
-                diaryShowText(arg0, -1);
-            } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || (arg1->getLeftX() <= -0.75f)) && (diaryCanTurn(arg0, 0) != 0)) {
-                diaryTurn(arg0, ((int) (arg0->m_curPage + 1) / 2) - 1, 0);
-                arg0->m_curPage = (int) (arg0->m_curPage - 2);
-                arg0->m_flags = (int) (arg0->m_flags | 0x80002);
+                diaryShowText(self, -1);
+            } else if ((((pad->m_press >> 7) & 1 & 0xFFFF) || (pad->getLeftX() <= -0.75f)) && (diaryCanTurn(self, 0) != 0)) {
+                diaryTurn(self, ((int) (self->m_curPage + 1) / 2) - 1, 0);
+                self->m_curPage = (int) (self->m_curPage - 2);
+                self->m_flags = (int) (self->m_flags | 0x80002);
                 sndPlaySe(&g_sndMan, 8);
-                diaryShowText(arg0, -1);
+                diaryShowText(self, -1);
             }
         }
 
     }
-    if (arg0->m_flags & 2) {
+    if (self->m_flags & 2) {
 tick:
-        arg0->m_blinkCnt = (arg0->m_blinkCnt + 1) % 300U;
+        self->m_blinkCnt = (self->m_blinkCnt + 1) % 300U;
     }
     return 1;
 }
@@ -600,86 +600,86 @@ tick:
 extern "C" void mnuBaseFreeTexture(MnuBase *, int);
 extern "C" void diaryStepPages(MnuDiary *self)
 {
-    int n, t;
+    int paperIdx, rem;
     if (self->m_slots != 0) {
-        MnuBookPage *pg = self->m_slots;
-        for (n = 4; n >= 0; n--, pg++) {
-            bool disabled = !(pg->m_flags & 1);
+        MnuBookPage *slot = self->m_slots;
+        for (paperIdx = 4; paperIdx >= 0; paperIdx--, slot++) {
+            bool disabled = !(slot->m_flags & 1);
             if (!disabled) {
-                int anim = pg->m_animIdx;
-                int frame = pg->m_frame;
-                MnuAnimSlot *a = &self->m_animSlots[anim];
-                if (frame < a->m_len) {
-                    pg->m_frame = ++frame;
-                    t = a->m_len - frame;
-                    if (t == 0) {
+                int anim = slot->m_animIdx;
+                int frame = slot->m_frame;
+                MnuAnimSlot *animSlot = &self->m_animSlots[anim];
+                if (frame < animSlot->m_len) {
+                    slot->m_frame = ++frame;
+                    rem = animSlot->m_len - frame;
+                    if (rem == 0) {
                         if ((anim & 1) == 0) {
-                            diarySetBaseTex(self, pg->m_page * 2 + 1, 1);
+                            diarySetBaseTex(self, slot->m_page * 2 + 1, 1);
                         } else {
-                            diarySetBaseTex(self, pg->m_page * 2 + 2, 0);
+                            diarySetBaseTex(self, slot->m_page * 2 + 2, 0);
                         }
-                    } else if (t == 4) {
-                        t = diaryFindPaper(self, ((anim & 1) ^ 0) == 0 ? pg->m_page + 1 : pg->m_page - 1);
-                        if (t != -1) {
-                            self->m_slots[t].m_flags &= ~3;
+                    } else if (rem == 4) {
+                        rem = diaryFindPaper(self, ((anim & 1) ^ 0) == 0 ? slot->m_page + 1 : slot->m_page - 1);
+                        if (rem != -1) {
+                            self->m_slots[rem].m_flags &= ~3;
                         }
                     } else if (frame == 4) {
-                        t = diaryFindPaper(self, ((anim & 1) ^ 0) == 0 ? pg->m_page - 1 : pg->m_page + 1);
-                        if (t != -1) {
-                            self->m_slots[t].m_flags |= 2;
+                        rem = diaryFindPaper(self, ((anim & 1) ^ 0) == 0 ? slot->m_page - 1 : slot->m_page + 1);
+                        if (rem != -1) {
+                            self->m_slots[rem].m_flags |= 2;
                         }
                     }
                 }
             }
         }
-    n = (self->m_curPage + 1) / 2 - 2;
-    while (n >= -1) {
-        int prev = n - 1;
-        if (diaryFindPaper(self, n) == -1) {
-            for (n = prev * 2 + 2; n >= 0; n--) {
-            t = diaryFindPageTex(self, n);
-            if (t != -1) {
-                mnuBaseFreeTexture(self, t);
-                self->m_texPageMap[t] = -1;
+    paperIdx = (self->m_curPage + 1) / 2 - 2;
+    while (paperIdx >= -1) {
+        int prev = paperIdx - 1;
+        if (diaryFindPaper(self, paperIdx) == -1) {
+            for (paperIdx = prev * 2 + 2; paperIdx >= 0; paperIdx--) {
+            rem = diaryFindPageTex(self, paperIdx);
+            if (rem != -1) {
+                mnuBaseFreeTexture(self, rem);
+                self->m_texPageMap[rem] = -1;
             }
             }
             break;
         }
-        n = prev;
+        paperIdx = prev;
     }
-    n = (self->m_curPage + 1) / 2 + 1;
-    while (n < self->m_paperNum) {
-        int next = n + 1;
-        if (diaryFindPaper(self, n) == -1) {
-            for (n = next * 2 + 1; n < self->m_info->m_pageCount; n++) {
-            t = diaryFindPageTex(self, n);
-            if (t != -1) {
-                mnuBaseFreeTexture(self, t);
-                self->m_texPageMap[t] = -1;
+    paperIdx = (self->m_curPage + 1) / 2 + 1;
+    while (paperIdx < self->m_paperNum) {
+        int next = paperIdx + 1;
+        if (diaryFindPaper(self, paperIdx) == -1) {
+            for (paperIdx = next * 2 + 1; paperIdx < self->m_info->m_pageCount; paperIdx++) {
+            rem = diaryFindPageTex(self, paperIdx);
+            if (rem != -1) {
+                mnuBaseFreeTexture(self, rem);
+                self->m_texPageMap[rem] = -1;
             }
             }
             break;
         }
-        n = next;
+        paperIdx = next;
     }
     }
 }
 
-extern "C" void diarySetPaperTex(MnuDiary *arg0, int arg1, int arg2, int arg3)
+extern "C" void diarySetPaperTex(MnuDiary *self, int paperIdx, int pageNo, int isRight)
 {
-    int idx1 = diaryFindPaper(arg0, arg1);
-    int idx2 = diaryFindPageTex(arg0, arg2);
-    UnkHdr_9AB4 **p = (UnkHdr_9AB4 **)func_0022AED8(arg0->m_models[idx1].m_data + 0x10, arg3 != 0);
-    (*(UnkItem_9AB4 **)func_0022AAD0(p, 0))->m_texIdx = arg0->m_texSlots[idx2].m_texId;
-    (*p)->unk08++;
+    int idx1 = diaryFindPaper(self, paperIdx);
+    int idx2 = diaryFindPageTex(self, pageNo);
+    UnkHdr_9AB4 **hdrPtr = (UnkHdr_9AB4 **)func_0022AED8(self->m_models[idx1].m_data + 0x10, isRight != 0);
+    (*(UnkItem_9AB4 **)func_0022AAD0(hdrPtr, 0))->m_texIdx = self->m_texSlots[idx2].m_texId;
+    (*hdrPtr)->unk08++;
 }
 
-extern "C" void diarySetBaseTex(MnuDiary *arg0, int arg1, int arg2)
+extern "C" void diarySetBaseTex(MnuDiary *self, int pageNo, int isRight)
 {
-    int idx = diaryFindPageTex(arg0, arg1);
-    UnkHdr_9AB4 **p = (UnkHdr_9AB4 **)func_0022AED8(arg0->m_models[5].m_data + 0x10, arg2 != 0);
-    (*(UnkItem_9AB4 **)func_0022AAD0(p, 0))->m_texIdx = arg0->m_texSlots[idx].m_texId;
-    (*p)->unk08++;
+    int idx = diaryFindPageTex(self, pageNo);
+    UnkHdr_9AB4 **hdrPtr = (UnkHdr_9AB4 **)func_0022AED8(self->m_models[5].m_data + 0x10, isRight != 0);
+    (*(UnkItem_9AB4 **)func_0022AAD0(hdrPtr, 0))->m_texIdx = self->m_texSlots[idx].m_texId;
+    (*hdrPtr)->unk08++;
 }
 
 
@@ -692,9 +692,9 @@ static inline void diaryLoadPaper(MnuDiary *self, int paper, int page2)
 extern "C" void diaryTurn(MnuDiary *self, int paper, int forward)
 {
     int idx = diaryFindPaper(self, paper);
-    MnuBookPage *pg = &self->m_slots[idx];
-    pg->m_animIdx = (forward != 0);
-    pg->m_frame = 0;
+    MnuBookPage *slot = &self->m_slots[idx];
+    slot->m_animIdx = (forward != 0);
+    slot->m_frame = 0;
     mnuBaseBindAnim(self, idx, (forward != 0));
     int cur2 = paper * 2;
     diaryLoadPaper(self, paper, cur2);
@@ -703,13 +703,13 @@ extern "C" void diaryTurn(MnuDiary *self, int paper, int forward)
     diaryLoadPages(self, (forward != 0) ? (paper + 2) : (paper - 2));
 
     idx = diaryFindFreePaper(self);
-    pg = &self->m_slots[idx];
+    slot = &self->m_slots[idx];
     int anim = forward == 0;
     int next = (forward != 0) ? (paper + 1) : (paper - 1);
-    pg->m_page = next;
-    pg->m_animIdx = anim;
-    pg->m_flags |= 1;
-    pg->m_frame = self->m_animSlots[anim].m_len;
+    slot->m_page = next;
+    slot->m_animIdx = anim;
+    slot->m_flags |= 1;
+    slot->m_frame = self->m_animSlots[anim].m_len;
     mnuBaseBindAnim(self, idx, anim);
     diaryLoadPaper(self, next, next * 2);
 }
@@ -721,57 +721,57 @@ extern "C" void mnuBaseEndDraw(MnuBase *, I3dRenderStage *);
 extern "C" void mnuBaseSetTexture(MnuBase *, int);
 extern "C" void mnuBaseDrawQuad(MnuBase *, float, float, const MnuQuad *);
 extern "C" void mnuBaseDrawModelMatrix(MnuBase *, int, float (*)[4], int, int, int);
-extern "C" void MnuDiary__vfunc_06(MnuDiary *arg0, int arg1)
+extern "C" void MnuDiary__vfunc_06(MnuDiary *self, int stage)
 {
-    if ((unsigned int)(arg0->m_drawState - 2) < 3U) {
-        MnuQuad q;
+    if ((unsigned int)(self->m_drawState - 2) < 3U) {
+        MnuQuad quad;
         int i;
 
-        mnuBaseBeginDraw(arg0, (I3dRenderStage *)arg1);
-        mnuBaseSetTexture(arg0, 1);
-        q.m_x = 0.0f;
-        q.m_y = 0.0f;
-        q.m_rot = 0.0f;
-        q.m_uv[0] = 0.0f;
-        q.m_uv[1] = 0.0f;
-        q.m_w = 512.0f;
-        q.m_h = 448.0f;
-        q.m_uv[3] = 0.875f;
-        q.m_color[0] = q.m_color[1] = q.m_color[2] = q.m_color[3] = q.m_uv[2] = 1.0f;
-        mnuBaseDrawQuad(arg0, 0.0f, 0.0f, &q);
-        mnuBaseSetTexture(arg0, 0);
-        if (arg0->m_curPage - 1 >= 0) {
-            if (arg0->m_flags & 0x80000) {
-                i = ((unsigned int)arg0->m_blinkCnt >> 1) % 3U;
+        mnuBaseBeginDraw(self, (I3dRenderStage *)stage);
+        mnuBaseSetTexture(self, 1);
+        quad.m_x = 0.0f;
+        quad.m_y = 0.0f;
+        quad.m_rot = 0.0f;
+        quad.m_uv[0] = 0.0f;
+        quad.m_uv[1] = 0.0f;
+        quad.m_w = 512.0f;
+        quad.m_h = 448.0f;
+        quad.m_uv[3] = 0.875f;
+        quad.m_color[0] = quad.m_color[1] = quad.m_color[2] = quad.m_color[3] = quad.m_uv[2] = 1.0f;
+        mnuBaseDrawQuad(self, 0.0f, 0.0f, &quad);
+        mnuBaseSetTexture(self, 0);
+        if (self->m_curPage - 1 >= 0) {
+            if (self->m_flags & 0x80000) {
+                i = ((unsigned int)self->m_blinkCnt >> 1) % 3U;
             } else {
                 i = 0;
             }
-            float v = i * 16.0f + 48.0f;
-            q.m_w = 28.0f;
-            q.m_h = 16.0f;
-            q.m_uv[0] = 0.0f;
-            q.m_uv[1] = v / 128.0f;
-            q.m_uv[2] = 0.21875f;
-            q.m_uv[3] = (v + 16.0f) / 128.0f;
-            mnuBaseDrawQuad(arg0, 100.0f, 412.0f, &q);
+            float texY = i * 16.0f + 48.0f;
+            quad.m_w = 28.0f;
+            quad.m_h = 16.0f;
+            quad.m_uv[0] = 0.0f;
+            quad.m_uv[1] = texY / 128.0f;
+            quad.m_uv[2] = 0.21875f;
+            quad.m_uv[3] = (texY + 16.0f) / 128.0f;
+            mnuBaseDrawQuad(self, 100.0f, 412.0f, &quad);
         }
-        if (arg0->m_curPage + 2 < arg0->m_info->m_pageCount) {
-            if (arg0->m_flags & 0x100000) {
-                i = ((unsigned int)arg0->m_blinkCnt >> 1) % 3U;
+        if (self->m_curPage + 2 < self->m_info->m_pageCount) {
+            if (self->m_flags & 0x100000) {
+                i = ((unsigned int)self->m_blinkCnt >> 1) % 3U;
             } else {
                 i = 0;
             }
-            q.m_uv[0] = 0.0f;
-            float v = i * 16.0f + 0.0f;
-            q.m_w = 28.0f;
-            q.m_h = 16.0f;
-            q.m_uv[1] = v / 128.0f;
-            q.m_uv[2] = 0.21875f;
-            q.m_uv[3] = (v + 16.0f) / 128.0f;
-            mnuBaseDrawQuad(arg0, 384.0f, 412.0f, &q);
+            quad.m_uv[0] = 0.0f;
+            float texY = i * 16.0f + 0.0f;
+            quad.m_w = 28.0f;
+            quad.m_h = 16.0f;
+            quad.m_uv[1] = texY / 128.0f;
+            quad.m_uv[2] = 0.21875f;
+            quad.m_uv[3] = (texY + 16.0f) / 128.0f;
+            mnuBaseDrawQuad(self, 384.0f, 412.0f, &quad);
         }
-        arg0->m_pkt = func_0021B550(arg0->m_pkt, 0x47, 0x503FDULL);
-        mnuBaseEndDraw(arg0, (I3dRenderStage *)arg1);
+        self->m_pkt = func_0021B550(self->m_pkt, 0x47, 0x503FDULL);
+        mnuBaseEndDraw(self, (I3dRenderStage *)stage);
         UtlVector rot = { -1.0471975f, 3.1415925f, 0.0f, 0.0f };
         float mat[4][4];
         func_00237340(mat);
@@ -779,92 +779,92 @@ extern "C" void MnuDiary__vfunc_06(MnuDiary *arg0, int arg1)
         mat[3][0] = 21.0f;
         mat[3][1] = 8.0f;
         mat[3][2] = 220.0f;
-        mnuBaseDrawModelMatrix(arg0, arg1, mat, 5, -1, 0);
-        MnuBookPage *slot = arg0->m_slots;
+        mnuBaseDrawModelMatrix(self, stage, mat, 5, -1, 0);
+        MnuBookPage *slot = self->m_slots;
         for (i = 0; i < 5; i++, slot++) {
             if (slot->m_flags & 2) {
-                mnuBaseDrawModelMatrix(arg0, arg1, mat, i, slot->m_animIdx, slot->m_frame);
+                mnuBaseDrawModelMatrix(self, stage, mat, i, slot->m_animIdx, slot->m_frame);
             }
         }
     }
 }
 
-extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, I3dRenderStage *arg1)
+extern "C" void MnuDiary__vfunc_07(MnuDiary *self, I3dRenderStage *stage)
 {
     int arr[16];
-    Arg223558 q;
-    MnuTexSlot *p1;
-    MnuTexSlot *p2;
-    I3dRenderNode *v;
+    Arg223558 drawArg;
+    MnuTexSlot *slots0;
+    MnuTexSlot *slots1;
+    I3dRenderNode *renderNode;
 
-    p1 = arg0->m_texSlots;
-    arr[0] = p1[0].m_texId;
-    p1[0].m_texSlot = 0;
-    p2 = arg0->m_texSlots;
-    arr[1] = p2[1].m_texId;
+    slots0 = self->m_texSlots;
+    arr[0] = slots0[0].m_texId;
+    slots0[0].m_texSlot = 0;
+    slots1 = self->m_texSlots;
+    arr[1] = slots1[1].m_texId;
     {
         register int one PS2_REG("$6") = 1;
-        p2[1].m_texSlot = one;
+        slots1[1].m_texSlot = one;
     }
     {
         register int two PS2_REG("$6") = 2;
-        q.unk08 = two;
+        drawArg.unk08 = two;
     }
-    q.unk00 = 0;
-    q.unk04 = arr;
-    q.unk0C = 0;
-    q.unk10 = 0;
-    q.unk14 = 0;
-    v = func_00223558(arg1, &q);
-    arg0->m_renderNode = v;
-    func_00223228(arg1, v);
+    drawArg.unk00 = 0;
+    drawArg.unk04 = arr;
+    drawArg.unk0C = 0;
+    drawArg.unk10 = 0;
+    drawArg.unk14 = 0;
+    renderNode = func_00223558(stage, &drawArg);
+    self->m_renderNode = renderNode;
+    func_00223228(stage, renderNode);
 }
 
 extern "C" int diaryIsTurning(MnuDiary *, int);
 extern "C" int mnuBaseHasTexture(MnuBase *, int);
-extern "C" int diaryCanTurn(MnuDiary *arg0, int arg1)
+extern "C" int diaryCanTurn(MnuDiary *self, int forward)
 {
     int idx;
     int page;
 
-    if (diaryFindFreePaper(arg0) == -1) {
+    if (diaryFindFreePaper(self) == -1) {
         return 0;
     }
-    if (arg1 != 0) {
-        idx = (arg0->m_curPage + 1) / 2;
-        if (idx >= arg0->m_paperNum) {
+    if (forward != 0) {
+        idx = (self->m_curPage + 1) / 2;
+        if (idx >= self->m_paperNum) {
             return 0;
         }
-        if (diaryIsTurning(arg0, idx) != 0) {
+        if (diaryIsTurning(self, idx) != 0) {
             return 0;
         }
         idx++;
-        if (idx < arg0->m_paperNum) {
-            int i = diaryFindPageTex(arg0, idx * 2 + 1);
+        if (idx < self->m_paperNum) {
+            int i = diaryFindPageTex(self, idx * 2 + 1);
             if (i == -1) {
                 return 0;
             }
-            if (mnuBaseHasTexture(arg0, i) == 0) {
+            if (mnuBaseHasTexture(self, i) == 0) {
                 return 0;
             }
         }
         return 1;
     } else {
-        page = (arg0->m_curPage + 1) / 2;
+        page = (self->m_curPage + 1) / 2;
         idx = page - 1;
         if (idx < 0) {
             return 0;
         }
-        if (diaryIsTurning(arg0, idx) != 0) {
+        if (diaryIsTurning(self, idx) != 0) {
             return 0;
         }
         idx = page - 2;
         if (idx >= -1) {
-            int i = diaryFindPageTex(arg0, idx * 2 + 2);
+            int i = diaryFindPageTex(self, idx * 2 + 2);
             if (i == -1) {
                 return 0;
             }
-            if (mnuBaseHasTexture(arg0, i) == 0) {
+            if (mnuBaseHasTexture(self, i) == 0) {
                 return 0;
             }
         }
@@ -872,44 +872,44 @@ extern "C" int diaryCanTurn(MnuDiary *arg0, int arg1)
     }
 }
 
-extern "C" int diaryIsTurning(MnuDiary *arg0, int paper)
+extern "C" int diaryIsTurning(MnuDiary *self, int paper)
 {
-    int idx = diaryFindPaper(arg0, paper);
+    int idx = diaryFindPaper(self, paper);
     if (idx != -1) {
-        MnuBookPage *p = &arg0->m_slots[idx];
-        return p->m_frame < arg0->m_animSlots[p->m_animIdx].m_len;
+        MnuBookPage *slot = &self->m_slots[idx];
+        return slot->m_frame < self->m_animSlots[slot->m_animIdx].m_len;
     }
     return 0;
 }
 
 extern "C" int diaryFindFreePaper(MnuDiary *self)
 {
-    MnuBookPage *p = self->m_slots;
+    MnuBookPage *slot = self->m_slots;
     int i;
 
     for (i = 0; i < 5; i++) {
-        if ((p->m_flags ^ 1) & 1) {
+        if ((slot->m_flags ^ 1) & 1) {
             return i;
         }
-        p++;
+        slot++;
     }
     return -1;
 }
 
-extern "C" int diaryFindPaper(MnuDiary *arg0, int arg1)
+extern "C" int diaryFindPaper(MnuDiary *self, int paper)
 {
-    MnuBookPage *p = arg0->m_slots;
+    MnuBookPage *slot = self->m_slots;
     int i = 0;
 
     for (;;) {
-        if (p->m_flags & 1) {
-            if (p->m_page == arg1) {
+        if (slot->m_flags & 1) {
+            if (slot->m_page == paper) {
                 return i;
             }
         }
         i += 1;
         if (i < 5) {
-            p++;
+            slot++;
             continue;
         }
         return -1;
@@ -920,10 +920,10 @@ extern "C" int diaryFindPaper(MnuDiary *arg0, int arg1)
 // 0x2F8280): a constant condition, as in the picture book's loader.
 enum { DIARY_PAGE_BROKEN = 0 };
 
-extern "C" int diaryFindPageTex(MnuDiary *arg0, int arg1)
+extern "C" int diaryFindPageTex(MnuDiary *self, int page)
 {
-    for (int i = 0; i < arg0->m_texSlotNum; i++) {
-        if (arg0->m_texPageMap[i] == arg1) {
+    for (int i = 0; i < self->m_texSlotNum; i++) {
+        if (self->m_texPageMap[i] == page) {
             return i;
         }
     }
@@ -931,75 +931,75 @@ extern "C" int diaryFindPageTex(MnuDiary *arg0, int arg1)
 }
 
 
-extern "C" void diaryLoadPages(MnuDiary *arg0, int arg1)
+extern "C" void diaryLoadPages(MnuDiary *self, int paper)
 {
     char buf[32];
     int page;
     int idx;
 
-    page = arg0->getPageByPaper(arg1);
-    if (page >= 0 && page < arg0->m_info->m_pageCount && diaryFindPageTex(arg0, page) == -1) {
-        idx = mnuBaseFindFreeTexture(arg0, 3, 0x12);
-        arg0->m_texPageMap[idx] = page;
+    page = self->getPageByPaper(paper);
+    if (page >= 0 && page < self->m_info->m_pageCount && diaryFindPageTex(self, page) == -1) {
+        idx = mnuBaseFindFreeTexture(self, 3, 0x12);
+        self->m_texPageMap[idx] = page;
         if (DIARY_PAGE_BROKEN) {
             sprintf(buf, "dy_pagebrk%02d_tcc", page);
         } else {
             sprintf(buf, "dy_page%02d_tcc", page);
         }
-        mnuBaseRequestFile(arg0, buf, 4, idx);
+        mnuBaseRequestFile(self, buf, 4, idx);
     }
     page++;
-    if (page >= 0 && page < arg0->m_info->m_pageCount && diaryFindPageTex(arg0, page) == -1) {
-        idx = mnuBaseFindFreeTexture(arg0, 3, 0x12);
-        arg0->m_texPageMap[idx] = page;
+    if (page >= 0 && page < self->m_info->m_pageCount && diaryFindPageTex(self, page) == -1) {
+        idx = mnuBaseFindFreeTexture(self, 3, 0x12);
+        self->m_texPageMap[idx] = page;
         if (DIARY_PAGE_BROKEN) {
             sprintf(buf, "dy_pagebrk%02d_tcc", page);
         } else {
             sprintf(buf, "dy_page%02d_tcc", page);
         }
-        mnuBaseRequestFile(arg0, buf, 4, idx);
+        mnuBaseRequestFile(self, buf, 4, idx);
     }
 }
 
-extern "C" void diaryShowText(MnuDiary *arg0, int arg1)
+extern "C" void diaryShowText(MnuDiary *self, int pageNo)
 {
-    memset(arg0->m_textBuf, 0, 0x4C8);
-    __builtin_memcpy(arg0->m_textBuf, "#r#L#T#[50#]50#f00#w001#F20", 28);
-    if (arg1 >= -1) {
-        char *s1 = (char *)msgGetText(arg0->m_info->m_msgBase + arg1 - 1);
-        if (s1 != 0 && strcmp(s1, D_002F8228) != 0) {
-            strlen(s1);
-            char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
-            memcpy(dst, s1, strlen(s1));
+    memset(self->m_textBuf, 0, 0x4C8);
+    __builtin_memcpy(self->m_textBuf, "#r#L#T#[50#]50#f00#w001#F20", 28);
+    if (pageNo >= -1) {
+        char *leftStr = (char *)msgGetText(self->m_info->m_msgBase + pageNo - 1);
+        if (leftStr != 0 && strcmp(leftStr, D_002F8228) != 0) {
+            strlen(leftStr);
+            char *dst = self->m_textBuf + strlen(self->m_textBuf);
+            memcpy(dst, leftStr, strlen(leftStr));
         }
-        char *s2 = (char *)msgGetText(arg0->m_info->m_msgBase + arg1);
-        if (s2 != 0) {
-            strlen(s2);
-            char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
-            memcpy(dst, s2, strlen(s2));
+        char *rightStr = (char *)msgGetText(self->m_info->m_msgBase + pageNo);
+        if (rightStr != 0) {
+            strlen(rightStr);
+            char *dst = self->m_textBuf + strlen(self->m_textBuf);
+            memcpy(dst, rightStr, strlen(rightStr));
         }
     }
-    msgWinShowText((MsgWin *)arg0->m_msgs, arg0->m_msgId, arg0->m_textBuf, 0);
+    msgWinShowText((MsgWin *)self->m_msgs, self->m_msgId, self->m_textBuf, 0);
 }
 
-extern "C" void mnuStockCtor(MnuStock *arg0)
+extern "C" void mnuStockCtor(MnuStock *self)
 {
-    MnuMsgWin *temp_a0;
-    MnuMsgWin *var_s0;
-    int var_s2;
+    MnuMsgWin *curMsg;
+    MnuMsgWin *msgPtr;
+    int rem;
 
-    var_s0 = (MnuMsgWin *)arg0->m_msgs;
-    var_s2 = 1;
+    msgPtr = (MnuMsgWin *)self->m_msgs;
+    rem = 1;
     do {
-        temp_a0 = var_s0;
-        ++var_s0;
-        new (temp_a0) MnuMsgWin;
-        var_s2 -= 1;
-    } while (var_s2 != -1);
-    new (&arg0->m_rpk) MnuRpk;
-    arg0->m_open = 0;
-    mnuStockResetCursors(arg0);
-    arg0->m_active = 0;
+        curMsg = msgPtr;
+        ++msgPtr;
+        new (curMsg) MnuMsgWin;
+        rem -= 1;
+    } while (rem != -1);
+    new (&self->m_rpk) MnuRpk;
+    self->m_open = 0;
+    mnuStockResetCursors(self);
+    self->m_active = 0;
 }
 
 
@@ -1010,84 +1010,84 @@ Obj_9A598::~Obj_9A598() {
     }
 }
 
-extern "C" void mnuStockInit(MnuStock *arg0, int arg1)
+extern "C" void mnuStockInit(MnuStock *self, int texInfo)
 {
-    int var_s2 = 1;
+    int activeVal = 1;
 
-    if (arg0->m_active == 0) {
-        arg0->m_cursor[1] = 0;
-        arg0->m_cursor[3] = 0;
-        mnuRpkInit(&arg0->m_rpk, 0x8A);
-        arg0->m_rpk.m_loader.m_texInfo = (DogTexInfo *)arg1;
-        mnuStockOpen(arg0);
-        arg0->m_active = var_s2;
-        arg0->m_flg2B = var_s2;
+    if (self->m_active == 0) {
+        self->m_cursor[1] = 0;
+        self->m_cursor[3] = 0;
+        mnuRpkInit(&self->m_rpk, 0x8A);
+        self->m_rpk.m_loader.m_texInfo = (DogTexInfo *)texInfo;
+        mnuStockOpen(self);
+        self->m_active = activeVal;
+        self->m_flg2B = activeVal;
     }
 }
 
-extern "C" void mnuStockTerm(MnuStock *arg0)
+extern "C" void mnuStockTerm(MnuStock *self)
 {
-    if (arg0->m_active != 0) {
-        mnuRpkTerm(&arg0->m_rpk);
+    if (self->m_active != 0) {
+        mnuRpkTerm(&self->m_rpk);
         MagSystem *sys = &g_magSystem;
         MagScene *scene = &sys->m_scene;
-        sceneClearPage(scene, (unsigned int)arg0->m_winId);
-        sceneCloseWindow(scene, (unsigned int)arg0->m_winId);
-        msgWinCloseAll((MsgWin *)arg0->m_msgs);
-        mnuStockClose(arg0);
-        arg0->m_active = 0;
+        sceneClearPage(scene, (unsigned int)self->m_winId);
+        sceneCloseWindow(scene, (unsigned int)self->m_winId);
+        msgWinCloseAll((MsgWin *)self->m_msgs);
+        mnuStockClose(self);
+        self->m_active = 0;
     }
 }
 
-extern "C" int mnuStockIsActive(MnuStock *arg0)
+extern "C" int mnuStockIsActive(MnuStock *self)
 {
-    return arg0->m_active;
+    return self->m_active;
 }
 
 
 extern "C" void func_0019A738(void) {
 }
 
-extern "C" int mnuStockStep(MnuStock *arg0, BedPad *arg1)
+extern "C" int mnuStockStep(MnuStock *self, BedPad *pad)
 {
-    return mnuStockRun(arg0, arg1);
+    return mnuStockRun(self, pad);
 }
 
 
-extern "C" void mnuStockDraw(MnuStock *arg0, int arg1)
+extern "C" void mnuStockDraw(MnuStock *self, int stage)
 {
-    MnuRpk *rpk = &arg0->m_rpk;
-    arg0->m_renderCtx = arg1;
-    if (arg1 != 0) {
-        rpk->setRenderCtx((I3dRenderStage *)arg1);
+    MnuRpk *rpk = &self->m_rpk;
+    self->m_renderCtx = stage;
+    if (stage != 0) {
+        rpk->setRenderCtx((I3dRenderStage *)stage);
         mnuRpkDraw(rpk);
     }
 }
 
 
-extern "C" int mnuStockOpen(MnuStock *arg0)
+extern "C" int mnuStockOpen(MnuStock *self)
 {
-    if (arg0->m_open == 1) {
+    if (self->m_open == 1) {
         return -1;
     }
-    arg0->m_open = 1;
-    arg0->m_state = 0;
-    arg0->m_swapDir = 3;
-    arg0->m_panel = 0;
-    arg0->m_subState = 0;
-    arg0->m_equipIdx = -1;
-    arg0->m_findIdx = -1;
-    msgWinOpenAll((MsgWin *)arg0->m_msgs);
+    self->m_open = 1;
+    self->m_state = 0;
+    self->m_swapDir = 3;
+    self->m_panel = 0;
+    self->m_subState = 0;
+    self->m_equipIdx = -1;
+    self->m_findIdx = -1;
+    msgWinOpenAll((MsgWin *)self->m_msgs);
     return 0;
 }
 
-extern "C" int mnuStockClose(MnuStock *arg0)
+extern "C" int mnuStockClose(MnuStock *self)
 {
-    if (arg0->m_open == 0) {
+    if (self->m_open == 0) {
         return -1;
     }
-    mnuStockRefresh(arg0, 1);
-    arg0->m_open = 0;
+    mnuStockRefresh(self, 1);
+    self->m_open = 0;
     return 0;
 }
 
@@ -1323,31 +1323,31 @@ extern "C" int mnuStockResetCursors(MnuStock *self)
 static inline bool hasFlag_AE78(int mask) {
     return scriptFlags()->m_flags & mask;
 }
-extern "C" void mnuStockReadAllowed(MnuStock *arg0)
+extern "C" void mnuStockReadAllowed(MnuStock *self)
 {
-    bool b1 = hasFlag_AE78(1);
-    if (b1 == 1) {
-        arg0->m_flg1B = b1;
-        arg0->m_flg1A = b1;
+    bool hasOpt1 = hasFlag_AE78(1);
+    if (hasOpt1 == 1) {
+        self->m_flg1B = hasOpt1;
+        self->m_flg1A = hasOpt1;
     } else {
-        arg0->m_flg1B = 0;
-        arg0->m_flg1A = 0;
+        self->m_flg1B = 0;
+        self->m_flg1A = 0;
     }
-    int f2 = scriptFlags()->m_flags & 2;
-    if (f2) {
-        bool b2 = f2;
-        arg0->m_flg2B = b2;
-        arg0->m_flg2A = b2;
+    int flag2 = scriptFlags()->m_flags & 2;
+    if (flag2) {
+        bool hasOpt2 = flag2;
+        self->m_flg2B = hasOpt2;
+        self->m_flg2A = hasOpt2;
     } else {
-        arg0->m_flg2B = 0;
-        arg0->m_flg2A = 0;
+        self->m_flg2B = 0;
+        self->m_flg2A = 0;
     }
-    arg0->m_flg4 = hasFlag_AE78(4);
+    self->m_flg4 = hasFlag_AE78(4);
 }
 
-extern "C" int mnuStockGetTracks(int arg0, int arg1)
+extern "C" int mnuStockGetTracks(int arg0, int uid)
 {
-    switch (arg1) {                                 
+    switch (uid) {                                 
     case 0xB3B:
         
     case 0xA00:
@@ -1358,21 +1358,21 @@ extern "C" int mnuStockGetTracks(int arg0, int arg1)
 }
 
 
-extern "C" int mnuStockGetIcon(MnuStock *arg0, int arg1)
+extern "C" int mnuStockGetIcon(MnuStock *arg0, int uid)
 {
     struct { unsigned short sp0; } stack;
-    int temp_v0;
+    int iconIdx;
 
     (void)arg0;
-    if ((arg1 == 0xA00) || (arg1 == 0xB3B)) {
+    if ((uid == 0xA00) || (uid == 0xB3B)) {
         return 0;
     }
-    unqGetValue((GamUnqMan *)(gamUnq()), arg1 & 0xFFFF, 0xD, &stack);
+    unqGetValue((GamUnqMan *)(gamUnq()), uid & 0xFFFF, 0xD, &stack);
     if (stack.sp0 != 0) {
         stack.sp0 += 0xFFFF;
     }
-    temp_v0 = (stack.sp0 * 4) + 0x6D;
-    return (temp_v0 >= 0x24F) ? 0x6D : temp_v0;
+    iconIdx = (stack.sp0 * 4) + 0x6D;
+    return (iconIdx >= 0x24F) ? 0x6D : iconIdx;
 }
 
 // Whether the list can scroll up (dir 0) or down (dir 1); 8 rows are shown
@@ -1390,8 +1390,8 @@ extern "C" int mnuStockCanScroll(MnuStock *self, int dir)
         }
         break;
     case 1: {
-        int n = 7;
-        if (self->m_cursor[scroll] + (n - self->m_cursor[menu]) < self->m_max[scroll] - 1) {
+        int visibleRows = 7;
+        if (self->m_cursor[scroll] + (visibleRows - self->m_cursor[menu]) < self->m_max[scroll] - 1) {
             return 1;
         }
         break;
@@ -1407,14 +1407,14 @@ extern int g_sprClearWhiteRgba[], g_menuOpaqueWhiteRgba[];
 extern "C" int mnuStockGetScrollBarY(int, int, int);
 extern "C" int mnuStockCanScroll(MnuStock *, int) ASM_NOTHROW;
 
-static inline int stockSprVis(MnuRpk *rpk, int no) { return rpk->m_sprTbl[no].m_vis10; }
-static inline int stockIsNZ(int v) { return v != 0; }
-static inline int diaryIsNZ(int v)
+static inline int stockSprVis(MnuRpk *rpk, int sprNo) { return rpk->m_sprTbl[sprNo].m_vis10; }
+static inline int stockIsNZ(int cond) { return cond != 0; }
+static inline int diaryIsNZ(int cond)
 {
-    return (v != 0) ? 1 : 0;
+    return (cond != 0) ? 1 : 0;
 }
 
-extern "C" void mnuStockReadStore(MnuStock *self, int arg1)
+extern "C" void mnuStockReadStore(MnuStock *self, int category)
 {
     GamList<GamItemStock>::iterator it;
     GamList<GamItemStock>::iterator end;
@@ -1440,9 +1440,9 @@ extern "C" void mnuStockReadStore(MnuStock *self, int arg1)
         GamItem **out = &self->m_stockItems[1];
         while (it != end) {
             *out = 0;
-            if (arg1 != 0) {
-                if (arg1 >= 0) {
-                    if (arg1 < 7 && arg1 == ((GamUnq200 *)(*it).m_item.m_unq)->m_itemAttrs[2]) {
+            if (category != 0) {
+                if (category >= 0) {
+                    if (category < 7 && category == ((GamUnq200 *)(*it).m_item.m_unq)->m_itemAttrs[2]) {
                         *out = &(*it).m_item;
                         out++;
                         count++;
@@ -1500,30 +1500,30 @@ extern "C" void mnuStockReadStore(MnuStock *self, int arg1)
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8490);
 
 
-static inline void stockSprFrame(MnuRpk *rpk, int no, int frame)
+static inline void stockSprFrame(MnuRpk *rpk, int sprNo, int frame)
 {
-    sprSetTrackNo(rpk, no, frame);
-    rpk->setSprVis0C(no, 1);
+    sprSetTrackNo(rpk, sprNo, frame);
+    rpk->setSprVis0C(sprNo, 1);
 }
-static inline void stockSprXyz(MnuRpk *rpk, int no, int x, int y, int z)
+static inline void stockSprXyz(MnuRpk *rpk, int sprNo, int x, int y, int z)
 {
-    rpk->m_sprTbl[no].m_basePos[0] = x;
-    rpk->m_sprTbl[no].m_basePos[1] = y;
-    rpk->m_sprTbl[no].m_basePos[2] = z;
+    rpk->m_sprTbl[sprNo].m_basePos[0] = x;
+    rpk->m_sprTbl[sprNo].m_basePos[1] = y;
+    rpk->m_sprTbl[sprNo].m_basePos[2] = z;
 }
-static inline void stockSprIcon(MnuRpk *rpk, int no, int icon) { rpk->m_sprTbl[no].m_iconId = icon; }
-static inline void stockSprText(MnuRpk *rpk, int no, char *text)
+static inline void stockSprIcon(MnuRpk *rpk, int sprNo, int icon) { rpk->m_sprTbl[sprNo].m_iconId = icon; }
+static inline void stockSprText(MnuRpk *rpk, int sprNo, char *text)
 {
-    rpk->m_sprTbl[no].m_textX = 0;
-    rpk->m_sprTbl[no].m_textY = 0;
-    rpk->m_sprTbl[no].m_text = text;
+    rpk->m_sprTbl[sprNo].m_textX = 0;
+    rpk->m_sprTbl[sprNo].m_textY = 0;
+    rpk->m_sprTbl[sprNo].m_text = text;
 }
-static inline void stockSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
+static inline void stockSprRgba(MnuRpk *rpk, int sprNo, int r, int g, int b, int a)
 {
-    rpk->m_sprTbl[no].m_rgba[0] = r;
-    rpk->m_sprTbl[no].m_rgba[1] = g;
-    rpk->m_sprTbl[no].m_rgba[2] = b;
-    rpk->m_sprTbl[no].m_rgba[3] = a;
+    rpk->m_sprTbl[sprNo].m_rgba[0] = r;
+    rpk->m_sprTbl[sprNo].m_rgba[1] = g;
+    rpk->m_sprTbl[sprNo].m_rgba[2] = b;
+    rpk->m_sprTbl[sprNo].m_rgba[3] = a;
 }
 
 
@@ -1611,12 +1611,12 @@ static inline void setStockSprite(MnuRpkInitEnt *entry, MnuSpriteTrack *tracks)
     }
 }
 
-static inline void stockSprColor(MnuRpk *rpk, int no, int *color) { rpk->m_sprTbl[no].m_color = color; }
-static inline void stockSprNum(MnuStock *self, MnuRpk *rpk, int i, int no)
+static inline void stockSprColor(MnuRpk *rpk, int sprNo, int *color) { rpk->m_sprTbl[sprNo].m_color = color; }
+static inline void stockSprNum(MnuStock *self, MnuRpk *rpk, int i, int sprNo)
 {
     char *text = g_stockGridCountText[i];
     sprintf(text, "%2d", self->m_haveItems[i]->m_num);
-    stockSprText(rpk, no, text);
+    stockSprText(rpk, sprNo, text);
 }
 static inline void stockEntPos(MnuRpkInitEnt *entry, int x, int y, int z)
 {
@@ -1732,38 +1732,38 @@ extern "C" void mnuStockRefreshRows(MnuStock *self)
     mnuStockReadBag(self, -2);
 }
 
-extern "C" int mnuStockExchange(MnuStock *arg0, int arg1, int arg2) {
-    int ret = 0;
-    GamItem *p1110 = arg0->m_stockItems[arg2];
-    if (p1110->m_uid == 0xA00) {
-        GamItem *p1510 = arg0->m_haveItems[arg1];
-        if (p1510->m_uid != 0xA00) {
+extern "C" int mnuStockExchange(MnuStock *self, int bagIdx, int storeIdx) {
+    int swapped = 0;
+    GamItem *storeItem = self->m_stockItems[storeIdx];
+    if (storeItem->m_uid == 0xA00) {
+        GamItem *bagItem = self->m_haveItems[bagIdx];
+        if (bagItem->m_uid != 0xA00) {
             GamItemStock old;
-            old.m_item = *p1510;
+            old.m_item = *bagItem;
             gamStoreEntry(&g_gamMan, old);
-            ret = 1;
-            gamClearItemAt(&g_gamMan, arg1);
+            swapped = 1;
+            gamClearItemAt(&g_gamMan, bagIdx);
         }
     } else {
         GamItemStock item;
-        item.m_item = *p1110;
-        GamItem *p1510 = arg0->m_haveItems[arg1];
-        if (p1510->m_uid != 0xA00) {
-            if (p1110->m_uid != p1510->m_uid) {
+        item.m_item = *storeItem;
+        GamItem *bagItem = self->m_haveItems[bagIdx];
+        if (bagItem->m_uid != 0xA00) {
+            if (storeItem->m_uid != bagItem->m_uid) {
                 GamItemStock old;
-                old.m_item = *p1510;
+                old.m_item = *bagItem;
                 gamStoreEntry(&g_gamMan, old);
-                gamClearItemAt(&g_gamMan, arg1);
+                gamClearItemAt(&g_gamMan, bagIdx);
             }
         }
-        ret = 1;
-        gamTakeFromStore(&g_gamMan, arg0->m_stockItems[arg2]->m_uid, 0);
-        gamSetItemAt(&g_gamMan, arg1, item);
+        swapped = 1;
+        gamTakeFromStore(&g_gamMan, self->m_stockItems[storeIdx]->m_uid, 0);
+        gamSetItemAt(&g_gamMan, bagIdx, item);
     }
-    mnuStockReadStore(arg0, arg0->m_cursor[0]);
-    mnuStockReadBag(arg0, arg0->m_cursor[2]);
-    mnuStockRefreshRows(arg0);
-    return ret;
+    mnuStockReadStore(self, self->m_cursor[0]);
+    mnuStockReadBag(self, self->m_cursor[2]);
+    mnuStockRefreshRows(self);
+    return swapped;
 }
 
 extern "C" int mnuStockFindSlot(MnuStock *self, int uid)
@@ -1798,15 +1798,15 @@ extern "C" int mnuStockCountItems()
     return count;
 }
 
-extern "C" void mnuStockRefresh(MnuStock *arg0, int arg1)
+extern "C" void mnuStockRefresh(MnuStock *self, int skipRefresh)
 {
-    if (arg1 != 0) {
+    if (skipRefresh != 0) {
         return;
     }
-    mnuStockReadBag(arg0, -1);
-    arg0->m_equipIdx = mnuStockFindSlot(arg0, g_gamMan.m_pcEquipItem);
-    arg0->m_findIdx = mnuStockFindSlot(arg0, g_gamMan.m_findTargetItem);
-    return mnuStockReadStore(arg0, 0);
+    mnuStockReadBag(self, -1);
+    self->m_equipIdx = mnuStockFindSlot(self, g_gamMan.m_pcEquipItem);
+    self->m_findIdx = mnuStockFindSlot(self, g_gamMan.m_findTargetItem);
+    return mnuStockReadStore(self, 0);
 }
 
 extern char D_0029C508[];
@@ -1898,16 +1898,16 @@ extern "C" void mnuStockInitSprites(MnuStock *self)
 
 extern "C" void mnuStockScrollRows(MnuStock *self, int direction)
 {
-    int temp_a1;
-    int temp_a1_2;
-    int temp_a3;
-    int temp_a3_2;
-    register int temp_a4 PS2_REG("$8");
-    register int temp_a4_2 PS2_REG("$8");
-    register int temp_a5 PS2_REG("$9");
-    register int temp_a5_2 PS2_REG("$9");
-    register int temp_a5_3 PS2_REG("$9");
-    register int temp_a5_4 PS2_REG("$9");
+    int nameSpr7;
+    int nameSpr2R;
+    int nameSpr8;
+    int nameSpr1R;
+    register int nameSpr2 PS2_REG("$8");
+    register int nameSpr7R PS2_REG("$8");
+    register int nameSpr1 PS2_REG("$9");
+    register int countSpr1 PS2_REG("$9");
+    register int nameSpr8R PS2_REG("$9");
+    register int countSpr8R PS2_REG("$9");
     MnuRpk *rpk;
     MnuRpk *shiftRpk;
 
@@ -1931,18 +1931,18 @@ extern "C" void mnuStockScrollRows(MnuStock *self, int direction)
         rpk->m_sprTbl[self->m_nameSprs[6]].m_mode = 5;
         rpk->m_sprTbl[self->m_nameSprs[7]].m_mode = 5;
         rpk->m_sprTbl[self->m_nameSprs[8]].m_mode = 5;
-        temp_a4 = self->m_nameSprs[2];
-        temp_a5 = self->m_nameSprs[1];
+        nameSpr2 = self->m_nameSprs[2];
+        nameSpr1 = self->m_nameSprs[1];
         self->m_nameSprs[2] = self->m_nameSprs[3];
         self->m_nameSprs[3] = self->m_nameSprs[4];
         self->m_nameSprs[4] = self->m_nameSprs[5];
-        self->m_nameSprs[1] = temp_a4;
-        temp_a1 = self->m_nameSprs[7];
+        self->m_nameSprs[1] = nameSpr2;
+        nameSpr7 = self->m_nameSprs[7];
         self->m_nameSprs[5] = self->m_nameSprs[6];
-        temp_a3 = self->m_nameSprs[8];
-        self->m_nameSprs[8] = temp_a5;
-        self->m_nameSprs[7] = temp_a3;
-        self->m_nameSprs[6] = temp_a1;
+        nameSpr8 = self->m_nameSprs[8];
+        self->m_nameSprs[8] = nameSpr1;
+        self->m_nameSprs[7] = nameSpr8;
+        self->m_nameSprs[6] = nameSpr7;
         rpk->m_sprTbl[self->m_countSprs[8]].m_basePos[1] = 0x1110;
         sprSetMotionNo(rpk, self->m_countSprs[1], 9);
         sprSetMotionNo(rpk, self->m_countSprs[2], 1);
@@ -1960,7 +1960,7 @@ extern "C" void mnuStockScrollRows(MnuStock *self, int direction)
         rpk->m_sprTbl[self->m_countSprs[6]].m_mode = 5;
         rpk->m_sprTbl[self->m_countSprs[7]].m_mode = 5;
         rpk->m_sprTbl[self->m_countSprs[8]].m_mode = 5;
-        temp_a5_2 = self->m_countSprs[1];
+        countSpr1 = self->m_countSprs[1];
         self->m_countSprs[1] = self->m_countSprs[2];
         self->m_countSprs[2] = self->m_countSprs[3];
         self->m_countSprs[3] = self->m_countSprs[4];
@@ -1968,7 +1968,7 @@ extern "C" void mnuStockScrollRows(MnuStock *self, int direction)
         self->m_countSprs[5] = self->m_countSprs[6];
         self->m_countSprs[6] = self->m_countSprs[7];
         self->m_countSprs[7] = self->m_countSprs[8];
-        self->m_countSprs[8] = temp_a5_2;
+        self->m_countSprs[8] = countSpr1;
         return;
     case 1:
         shiftRpk = &self->m_rpk;
@@ -1989,18 +1989,18 @@ extern "C" void mnuStockScrollRows(MnuStock *self, int direction)
         shiftRpk->m_sprTbl[self->m_nameSprs[6]].m_mode = 5;
         shiftRpk->m_sprTbl[self->m_nameSprs[7]].m_mode = 5;
         shiftRpk->m_sprTbl[self->m_nameSprs[8]].m_mode = 5;
-        temp_a4_2 = self->m_nameSprs[7];
-        temp_a5_3 = self->m_nameSprs[8];
+        nameSpr7R = self->m_nameSprs[7];
+        nameSpr8R = self->m_nameSprs[8];
         self->m_nameSprs[7] = self->m_nameSprs[6];
         self->m_nameSprs[6] = self->m_nameSprs[5];
         self->m_nameSprs[5] = self->m_nameSprs[4];
-        self->m_nameSprs[8] = temp_a4_2;
-        temp_a1_2 = self->m_nameSprs[2];
+        self->m_nameSprs[8] = nameSpr7R;
+        nameSpr2R = self->m_nameSprs[2];
         self->m_nameSprs[4] = self->m_nameSprs[3];
-        temp_a3_2 = self->m_nameSprs[1];
-        self->m_nameSprs[1] = temp_a5_3;
-        self->m_nameSprs[2] = temp_a3_2;
-        self->m_nameSprs[3] = temp_a1_2;
+        nameSpr1R = self->m_nameSprs[1];
+        self->m_nameSprs[1] = nameSpr8R;
+        self->m_nameSprs[2] = nameSpr1R;
+        self->m_nameSprs[3] = nameSpr2R;
         shiftRpk->m_sprTbl[self->m_countSprs[8]].m_basePos[1] = 0x610;
         sprSetMotionNo(shiftRpk, self->m_countSprs[1], 2);
         sprSetMotionNo(shiftRpk, self->m_countSprs[2], 3);
@@ -2018,7 +2018,7 @@ extern "C" void mnuStockScrollRows(MnuStock *self, int direction)
         shiftRpk->m_sprTbl[self->m_countSprs[6]].m_mode = 5;
         shiftRpk->m_sprTbl[self->m_countSprs[7]].m_mode = 5;
         shiftRpk->m_sprTbl[self->m_countSprs[8]].m_mode = 5;
-        temp_a5_4 = self->m_countSprs[8];
+        countSpr8R = self->m_countSprs[8];
         self->m_countSprs[8] = self->m_countSprs[7];
         self->m_countSprs[7] = self->m_countSprs[6];
         self->m_countSprs[6] = self->m_countSprs[5];
@@ -2026,25 +2026,25 @@ extern "C" void mnuStockScrollRows(MnuStock *self, int direction)
         self->m_countSprs[4] = self->m_countSprs[3];
         self->m_countSprs[3] = self->m_countSprs[2];
         self->m_countSprs[2] = self->m_countSprs[1];
-        self->m_countSprs[1] = temp_a5_4;
+        self->m_countSprs[1] = countSpr8R;
         break;
     }
 }
 
-extern "C" int mnuStockStepSprites(MnuStock *arg0, BedPad *arg1)
+extern "C" int mnuStockStepSprites(MnuStock *self, BedPad *pad)
 {
-    (void)arg1;
-    mnuRpkStep(&arg0->m_rpk);
-    msgWinStepAll((MsgWin *)arg0->m_msgs);
-    bool ok = getFadeState(&arg0->m_magSys->m_scene) >= 5;
-    if (ok == 1) {
-        int *p = &g_magGameBits->m_flags;
-        *p |= 0x40000000;
+    (void)pad;
+    mnuRpkStep(&self->m_rpk);
+    msgWinStepAll((MsgWin *)self->m_msgs);
+    bool fadeReady = getFadeState(&self->m_magSys->m_scene) >= 5;
+    if (fadeReady == 1) {
+        int *flagsPtr = &g_magGameBits->m_flags;
+        *flagsPtr |= 0x40000000;
     }
-    if (arg0->m_timer < 0x7FFF) {
-        arg0->m_timer++;
-        if (arg0->m_timer == 0xA) {
-            arg0->m_fadeFrames = 5;
+    if (self->m_timer < 0x7FFF) {
+        self->m_timer++;
+        if (self->m_timer == 0xA) {
+            self->m_fadeFrames = 5;
         }
     }
     return 0;
@@ -2052,25 +2052,25 @@ extern "C" int mnuStockStepSprites(MnuStock *arg0, BedPad *arg1)
 
 // The stock menu's cursors and list sizes by index (row, have, list), its pad
 // tests and its sprites by number.
-static inline int &stockCursor(MnuStock *self, int no) { return self->m_cursor[no]; }
-static inline int &stockAt(int *cursor, int no) { return cursor[no]; }
-static inline int &stockMax(MnuStock *self, int no) { return self->m_max[no]; }
+static inline int &stockCursor(MnuStock *self, int slot) { return self->m_cursor[slot]; }
+static inline int &stockAt(int *cursor, int slot) { return cursor[slot]; }
+static inline int &stockMax(MnuStock *self, int slot) { return self->m_max[slot]; }
 static inline unsigned int stockPadRepeat(const BedPad *pad) { return pad->m_repeat; }
 static inline int stockPadOn(const BedPad *pad, int mask) { return pad->m_dpadRepeat & mask; }
 static inline unsigned int stockPadHit(const BedPad *pad) { return pad->m_trigger; }
 
-static inline void stockSprType(MnuRpk *rpk, int no, int type) { rpk->m_sprTbl[no].m_type = type; }
+static inline void stockSprType(MnuRpk *rpk, int sprNo, int type) { rpk->m_sprTbl[sprNo].m_type = type; }
 // Starts state 4 of a sprite's m_vis10, over some frames.
-static inline void stockSprFadeOut(MnuRpk *rpk, int no, int frames)
+static inline void stockSprFadeOut(MnuRpk *rpk, int sprNo, int frames)
 {
-    rpk->m_sprTbl[no].m_vis10 = 4;
-    rpk->m_sprTbl[no].m_time = frames;
+    rpk->m_sprTbl[sprNo].m_vis10 = 4;
+    rpk->m_sprTbl[sprNo].m_time = frames;
 }
-static inline void stockSprPos(MnuRpk *rpk, int no, const MnuFixedVec3 *pos)
+static inline void stockSprPos(MnuRpk *rpk, int sprNo, const MnuFixedVec3 *pos)
 {
-    rpk->m_sprTbl[no].m_basePos[0] = pos->x;
-    rpk->m_sprTbl[no].m_basePos[1] = pos->y;
-    rpk->m_sprTbl[no].m_basePos[2] = pos->z;
+    rpk->m_sprTbl[sprNo].m_basePos[0] = pos->x;
+    rpk->m_sprTbl[sprNo].m_basePos[1] = pos->y;
+    rpk->m_sprTbl[sprNo].m_basePos[2] = pos->z;
 }
 extern int g_sprDimWhiteRgba[];
 extern int D_002A2E18[], s_stockDimWhiteRgba[], s_stockOpaqueWhiteRgba[];
@@ -2080,12 +2080,12 @@ extern char D_002F84D0[];               // "m_objWorkIndexNo"
 extern "C" void assertFailed(const char *, int, const char *);
 
 // Keeps a sprite's colour in m_savedRgba, the start of its flashing.
-static inline void stockSprSave(MnuRpk *rpk, int no)
+static inline void stockSprSave(MnuRpk *rpk, int sprNo)
 {
-    *(MnuColor *)rpk->m_sprTbl[no].m_savedRgba = *(MnuColor *)rpk->m_sprTbl[no].m_rgba;
+    *(MnuColor *)rpk->m_sprTbl[sprNo].m_savedRgba = *(MnuColor *)rpk->m_sprTbl[sprNo].m_rgba;
 }
 
-static inline int stockSpr(MnuStock *self, int no) { return self->m_nameSprs[no]; }
+static inline int stockSpr(MnuStock *self, int sprNo) { return self->m_nameSprs[sprNo]; }
 static inline void stockSprCopy(MnuRpk *rpk, int dst, int src)
 {
     MnuSprElem *objSrc = &rpk->m_sprTbl[src];
@@ -2096,8 +2096,8 @@ static inline void stockSprCopy(MnuRpk *rpk, int dst, int src)
 // The next of the spare sprites (m_spareMin..m_spareMax), round and round.
 static inline int stockSpareSprite(MnuRpk *rpk)
 {
-    int no = rpk->m_spareCur;
-    if (rpk->m_spareMin < 0 && no == 0) {
+    int sprNo = rpk->m_spareCur;
+    if (rpk->m_spareMin < 0 && sprNo == 0) {
         assertFailed(D_002F84C0, 0x3DA, D_002F84D0);
     }
     if (rpk->m_spareMax <= rpk->m_spareCur) {
@@ -2105,12 +2105,12 @@ static inline int stockSpareSprite(MnuRpk *rpk)
     } else {
         rpk->m_spareCur++;
     }
-    return no;
+    return sprNo;
 }
 
 extern "C" int mnuStockRunKinds(MnuStock *self, BedPad *pad)
 {
-    int result = 0;
+    int done = 0;
     int changed = 0;
 #ifdef ROR_ENHANCE
     ror_keys_screen(ROR_SCREEN_LIST, 0);
@@ -2181,7 +2181,7 @@ extern "C" int mnuStockRunKinds(MnuStock *self, BedPad *pad)
         changed |= 4;
         sndPlaySe(&g_sndMan, 4);
     } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
-        result = 1;
+        done = 1;
         sndPlaySe(&g_sndMan, 2);
     }
 
@@ -2245,21 +2245,21 @@ extern "C" int mnuStockRunKinds(MnuStock *self, BedPad *pad)
             rpk->setSprVis0C(stockCursor(self, 0) + 0x2E, 1);
         }
     }
-    return result;
+    return done;
 }
 
-extern "C" void mnuStockShowRowName(MnuStock *arg0, int arg1, int arg2)
+extern "C" void mnuStockShowRowName(MnuStock *self, int sprNo, int rowIdx)
 {
     char *str = 0;
-    MnuRpk *spr = &arg0->m_rpk;
-    spr->m_sprTbl[arg1].m_color = &D_002A42C0;
-    if (arg2 < arg0->m_listCount) {
-        if (arg2 == 0) {
-            str = (char *)arg0->m_stockItems[0]->m_unq;
+    MnuRpk *rpk = &self->m_rpk;
+    rpk->m_sprTbl[sprNo].m_color = &D_002A42C0;
+    if (rowIdx < self->m_listCount) {
+        if (rowIdx == 0) {
+            str = (char *)self->m_stockItems[0]->m_unq;
         } else {
-            unqGetValue((GamUnqMan *)(gamUnq()), arg0->m_stockItems[arg2]->m_uid, 0xC, &str);
+            unqGetValue((GamUnqMan *)(gamUnq()), self->m_stockItems[rowIdx]->m_uid, 0xC, &str);
         }
-        spr->setText(arg1, str);
+        rpk->setText(sprNo, str);
     }
 }
 
@@ -2286,8 +2286,8 @@ extern "C" void mnuStockShowRowCount(MnuStock *self, int spr, int buf, int idx)
             num = 99;
         }
         int high = num / 100;
-        int rest = num % 100;
-        int tens = rest / 10;
+        int rem = num % 100;
+        int tens = rem / 10;
         int ones = num % 10;
         g_stockRowCountText[buf].m_text[0] = 0;
         g_stockRowCountText[buf].m_text[1] = 0;
@@ -2319,29 +2319,29 @@ extern "C" void mnuStockShowRowCount(MnuStock *self, int spr, int buf, int idx)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84A8);
 
-extern "C" char *mnuStockGetSmellName(MnuStock *arg0, int no)
+extern "C" char *mnuStockGetSmellName(MnuStock *arg0, int uid)
 {
-    unsigned short arg1 = no;
-    char *p = 0;
+    unsigned short smellUid = uid;
+    char *name = 0;
     GamUnqMan *base = gamUnq();
     (void)arg0;
-    if (unqCheckFlag(base, arg1, 4) != 0) {
-        unqGetValue(base, arg1, 0xC, &p);
+    if (unqCheckFlag(base, smellUid, 4) != 0) {
+        unqGetValue(base, smellUid, 0xC, &name);
     } else {
-        p = D_002A42E0;
+        name = D_002A42E0;
     }
-    if (p == 0) {
-        p = " ";
+    if (name == 0) {
+        name = " ";
     }
-    return p;
+    return name;
 }
 
 extern "C" void mnuStockCopyText(char *dst, char *src)
 {
     char *start = dst;
     while (*src != 0 && (unsigned int)(dst - start) < 0x100) {
-        char c = *src;
-        if (c == '#') {
+        char ch = *src;
+        if (ch == '#') {
             *dst++ = *src;
             src++;
             if (*src++ == 'n') {
@@ -2360,7 +2360,7 @@ extern "C" void mnuStockCopyText(char *dst, char *src)
 static inline void stockItemText(int uid, int kind, void *text) { unqGetValue(gamUnq(), uid, kind, text); }
 extern "C" void mnuStockShowItemText(MnuStock *self, GamItem *item)
 {
-    short id;
+    short smellId;
     char *text;
     char buf[256];
     MnuRpk *rpk = &self->m_rpk;
@@ -2378,24 +2378,24 @@ extern "C" void mnuStockShowItemText(MnuStock *self, GamItem *item)
             int one = 1;
             textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[1], 1);
             textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[2], 2);
-            unqGetValue(gamUnq(), item->m_uid, 0x10, &id);
+            unqGetValue(gamUnq(), item->m_uid, 0x10, &smellId);
             if (self->m_flg2B == one) {
-                if (id != 0xA00) {
-                    text = mnuStockGetSmellName(self, id);
+                if (smellId != 0xA00) {
+                    text = mnuStockGetSmellName(self, smellId);
                     textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 } else {
                     textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 }
-                unqGetValue(gamUnq(), item->m_uid, 17, &id);
-                if (id != 0xA00) {
-                    text = mnuStockGetSmellName(self, id);
+                unqGetValue(gamUnq(), item->m_uid, 17, &smellId);
+                if (smellId != 0xA00) {
+                    text = mnuStockGetSmellName(self, smellId);
                     textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 } else {
                     textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 }
-                unqGetValue(gamUnq(), item->m_uid, 18, &id);
-                if (id != 0xA00) {
-                    text = mnuStockGetSmellName(self, id);
+                unqGetValue(gamUnq(), item->m_uid, 18, &smellId);
+                if (smellId != 0xA00) {
+                    text = mnuStockGetSmellName(self, smellId);
                     textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[5], 0);
                 } else {
                     textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[5], 0);
@@ -2422,17 +2422,17 @@ extern "C" void mnuStockShowItemText(MnuStock *self, GamItem *item)
     }
 }
 
-extern "C" int mnuStockGetScrollBarY(int arg0, int arg1, int arg2)
+extern "C" int mnuStockGetScrollBarY(int arg0, int curIdx, int maxIdx)
 {
-    int temp_a2;
-    int var_v1;
+    int span;
+    int posY;
 
-    temp_a2 = arg2 - 1;
-    var_v1 = 0x69;
-    if (temp_a2 > 0) {
-        var_v1 = ((int) (arg1 * 0x89) / temp_a2) + 0x69;
+    span = maxIdx - 1;
+    posY = 0x69;
+    if (span > 0) {
+        posY = ((int) (curIdx * 0x89) / span) + 0x69;
     }
-    return var_v1;
+    return posY;
 }
 
 
@@ -2703,31 +2703,31 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
     return 0;
 }
 
-extern "C" void mnuStockSnapRow(MnuStock *arg0, int arg1)
+extern "C" void mnuStockSnapRow(MnuStock *self, int step)
 {
-    switch (arg1) {
+    switch (step) {
     case 0:
-        ((MnuStockCursor *)&arg0->m_cursor[2])->snapRowStart();
+        ((MnuStockCursor *)&self->m_cursor[2])->snapRowStart();
         break;
     case 1:
-        ((MnuStockCursor *)&arg0->m_cursor[2])->snapRowEnd();
+        ((MnuStockCursor *)&self->m_cursor[2])->snapRowEnd();
         break;
     }
 }
 
-extern "C" int mnuStockCheckFlag(MnuStock *self, int uid, int arg2)
+extern "C" int mnuStockCheckFlag(MnuStock *self, int uid, int flagMask)
 {
-    register int ret PS2_REG("$2") = 0;
+    register int active PS2_REG("$2") = 0;
     (void)self;
     if (uid != 0xA00) {
-        ret = unqCheckFlag(gamUnq(), (unsigned short)uid, arg2);
+        active = unqCheckFlag(gamUnq(), (unsigned short)uid, flagMask);
     }
-    return ret;
+    return active;
 }
 
 extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
 {
-    int result = 0;
+    int done = 0;
     int changed = 0;
     int row = 1;
     int have = 2;
@@ -2861,7 +2861,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
             }
         } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
             if (self->m_swapDir == 3) {
-                result = 1;
+                done = 1;
                 sndPlaySe(&g_sndMan, 2);
             } else {
                 MnuRpk *rpk = &self->m_rpk;
@@ -2889,7 +2889,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
         stockSprPos(rpk, 0x67, &s_stockSlotIconPos[stockAt(cursor, have)]);
         mnuStockShowItemText(self, self->m_haveItems[stockAt(cursor, have)]);
     }
-    return result;
+    return done;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F84C0);
