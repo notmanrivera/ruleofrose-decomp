@@ -83,7 +83,8 @@ enum { GL_END_TARGET, GL_END_DEPTH, GL_END_TEXTURE, GL_END_COPY, GL_END_LOAD, GL
 // Why a draw reads what is under it: blending, as A * 27 + B * 9 + C * 3 + D of (A - B) * C + D; else these.
 enum { GL_READ_DATE = 81, GL_READ_PABE, GL_READ_ITSELF, GL_READS };
 struct GlCounts {
-    unsigned pictures = 0, draws = 0, passes = 0, vertices = 0;
+    unsigned pictures = 0, shows = 0;           // with something new in them; put on the screen: most of the game's are twice
+    unsigned draws = 0, passes = 0, vertices = 0;
     unsigned textures = 0, texels = 0, copies = 0, loads = 0, stores = 0, reads = 0;
     unsigned scenes = 0, ended[GL_ENDS] = {};   // and why each ended
     unsigned pixels = 0;                        // in tens: the triangles' areas, once for each pass
@@ -95,6 +96,14 @@ struct GlCounts {
     unsigned shown = 0;                         // by the window, for a picture to be finished
     unsigned late = 0, lates = 0;               // from the last order of a picture to its end, now and then
     unsigned memory = 0, memory_most = 0;       // KB taken, and all there is
+    void show()
+    {
+        shows++;
+        if (draws + loads != at_show)
+            pictures++;
+        at_show = draws + loads;
+    }
+    unsigned at_show = 0;
 };
 // The numbers as they are now, a word at a time: one thread writes them, any may read.
 GlCounts gl_counts();

@@ -182,13 +182,13 @@ This says that the arithmetic is right **if the chip does what Vita3K does**. It
 With `--folder`, as on a Vita, each minute has these beside `pulse:` (`card_report` in `start.cpp`; on a PC too, without the third and the fourth):
 
 ```
-card: 1800 pictures; in each 300 draws in 320 passes, 40000 vertices, 480 thousand pixels; 0.50 new textures of 2 thousand texels in all; 0.00 loads, 0.00 stores, 0.00 reads
+card: 1800 pictures drawn, shown 3600 times; in each drawn one 300 draws in 320 passes, 40000 vertices, 480 thousand pixels; 0.50 new textures of 2 thousand texels in all; 0.00 loads, 0.00 stores, 0.00 reads
 card: 6.00 scenes, 3.00 another target, 2.00 reading the picture, 1.00 the end; draws that read the picture (A B C D), 2.00 with 1001
 card: 12.0 million instructions for the pixels in each
 card: ms in each: orders 4.0, textures and loads 0.1, stores and reads 0.0, of these 0.0 waiting; the window waited 0.0; the chip ended 9.0 after its last order; memory 39 of 92 MB
 ```
 
-(Made-up numbers.) **How to read them.** "The chip ended 9.0 after its last order" is measured every 64th picture. Near 0: the processor is what is slow. Several ms: the chip is, and dividing
+(Made-up numbers.) **How to read them.** All the numbers are for a picture that was drawn; the game shows most of them for two vsyncs. "The chip ended 9.0 after its last order" is measured every 64th picture. Near 0: the processor is what is slow. Several ms: the chip is, and dividing
 the third line's number by that time says how many instructions a second it does. "Orders" is what our own code takes on the thread that draws. The pixels are the triangles' areas, once
 for each pass: those hidden behind others count, though the chip may skip them.
 

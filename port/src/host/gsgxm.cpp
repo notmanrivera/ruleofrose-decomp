@@ -1321,7 +1321,8 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
           {rw, rh, ((float)(x + w) - 0.5f) / tw, ((float)(y + h) - 0.5f) / th}, plain ? nullptr : &n);
     end_scene(GL_END_SHOW);
     to.scene = g_scene;
-    if (g_counts.pictures++ % 64 == 0) {    // a wait now and then, to know which of the two is behind
+    g_counts.show();
+    if (g_counts.shows % 64 == 1) {    // a wait now and then, to know which of the two is behind
         const Took time(g_counts.late);
         wait_for(g_scene);
         g_counts.lates++;

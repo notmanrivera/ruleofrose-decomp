@@ -478,8 +478,8 @@ static void card_report()
         return;
     }
     const auto each = [&](unsigned GlCounts::*what) { return (double)(now.*what - was.*what) / pictures; };
-    log("card: %u pictures; in each %.0f draws in %.0f passes, %.0f vertices, %.0f thousand pixels; %.2f new textures of %.0f thousand texels in all; "
-        "%.2f loads, %.2f stores, %.2f reads", pictures, each(&GlCounts::draws), each(&GlCounts::passes), each(&GlCounts::vertices), each(&GlCounts::pixels) / 100,
+    log("card: %u pictures drawn, shown %u times; in each drawn one %.0f draws in %.0f passes, %.0f vertices, %.0f thousand pixels; %.2f new textures of %.0f thousand texels in all; "
+        "%.2f loads, %.2f stores, %.2f reads", pictures, now.shows - was.shows, each(&GlCounts::draws), each(&GlCounts::passes), each(&GlCounts::vertices), each(&GlCounts::pixels) / 100,
         each(&GlCounts::textures), each(&GlCounts::texels) / 1000, each(&GlCounts::loads), each(&GlCounts::stores), each(&GlCounts::reads));
     static const char *const kWhy[GL_ENDS] = {"another target", "another depth", "a target as texture", "reading the picture", "a load", "a store", "a read", "the end", "no room"};
     std::string why, reads;

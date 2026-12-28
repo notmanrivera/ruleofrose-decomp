@@ -718,7 +718,7 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
 {
     if (!g_shared)
         return 0;
-    g_counts.pictures++;
+    g_counts.show();
     scene_ends(GL_END_SHOW);
     Image &to = g_shown[slot];
     show(target, x, y, w, h, to, g_enhance.bright, scene);
