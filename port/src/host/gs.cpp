@@ -1267,6 +1267,7 @@ static uint64_t draw_rows(const Queue &q, Rows rows)
 
 static void worker(int index, int count)
 {
+    room_thread("pixels");
     Workers &w = workers();
     unsigned seen = 0;
     std::unique_lock<std::mutex> hold(w.lock);
@@ -1306,7 +1307,7 @@ static void submit()
         q.draws[i].tex.palette = q.palettes[i] == kNoPalette ? nullptr : q.palette[q.palettes[i]].c;
     Workers &w = workers();
     if (w.threads.empty()) {
-        const int n = std::min(8, std::max(1, (int)std::thread::hardware_concurrency() - 2));
+        const int n = drawing_threads();
         for (int i = 0; i < n; i++) {
             w.threads.emplace_back(worker, i, n);
             w.threads.back().detach();
