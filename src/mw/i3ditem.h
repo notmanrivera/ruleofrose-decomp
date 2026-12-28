@@ -708,18 +708,40 @@ typedef struct I3dRenderItemContext {
         I3dVector *m_unk94;  // the model's world matrix
         I3dPointerWord m_worldMatrix;
     };
-    I3dMatrix *m_unk98;  // the parts' matrices
+    union {
+        I3dMatrix *m_unk98;  // the parts' matrices
+        I3dMatrix *m_partMatrices;
+    };
     const I3rItem *m_unk9C;
-    unsigned int m_unkA0;
-    unsigned int m_unkA4;
+    union {
+        unsigned int m_unkA0;
+        const I3dGsWord *m_unkA0Words;
+    };
+    union {
+        unsigned int m_unkA4;
+        const I3dGsWord *m_unkA4Words;
+    };
     const I3rRenderItemAdjustment *m_unkA8;
     const void *m_unkAC;
     unsigned char m_padB0[0xF0 - 0xB0];
     I3dBlendState m_unkF0;
     void *m_unk248;
     void *m_unk24C;
-    unsigned int m_unk250;
+    union {
+        unsigned int m_unk250;
+        int m_hasBlend;
+    };
 } I3dRenderItemContext;
+
+/* What the functions that build a batch of parts in memory (func_002221E8,
+   func_00222560) keep of each one until they add its packets. */
+typedef struct I3dBatchPart {           /* 0x14 */
+    unsigned int m_vertexPacket;        /* +0x00: the packet with its vertices */
+    unsigned int m_addresses;           /* +0x04: its table of packet addresses */
+    unsigned int m_mode;                /* +0x08 */
+    float m_depth;                      /* +0x0C */
+    int m_flag;                         /* +0x10 */
+} I3dBatchPart;
 
 typedef struct I3dRenderCacheEntry {
     unsigned char m_pad00[0x10];
