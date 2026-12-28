@@ -597,3 +597,48 @@ static void testMatrices(unsigned int test)
                             (unsigned int)bind, (unsigned int)indices, test % 5, 0, 0};
     matrices25EC8.run(args);
 }
+
+static void centerOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    writes.add(i3dAddress(args[1]), sizeof(I3dVector));
+}
+
+static unsigned int centerOfVertices(const unsigned int *args)
+{
+    const I3dDmaBuffer &buffer = *(const I3dDmaBuffer *)i3dAddress(args[0]);
+    const I3dVector *vertices = (const I3dVector *)i3dAddress(buffer.m_unk00);
+    I3dVector result = {0.0f, 0.0f, 0.0f, 1.0f};
+    unsigned int count = buffer.m_unk08;
+    for (unsigned int i = 0; i < count; ++i)
+        for (int lane = 0; lane < 3; ++lane)
+            result[lane] = vuAdd(result[lane], vertices[i][lane]);
+    float scale = vuReciprocal(vuRound((double)count));
+    for (int lane = 0; lane < 3; ++lane)
+        result[lane] = vuMul(result[lane], scale);
+    memcpy(i3dAddress(args[1]), result, sizeof result);
+    return 0;
+}
+
+static void testCenter(unsigned int test);
+static const I3dWideKernel center25FD8(0x00225FD8, centerOfVertices, centerOutputs, testCenter);
+
+void func_00225FD8(I3dDmaBuffer *buffer, I3dVector out)
+{
+    unsigned int args[8] = {(unsigned int)buffer, (unsigned int)out, 0, 0, 0, 0, 0, 0};
+    center25FD8.run(args);
+}
+
+static void testCenter(unsigned int test)
+{
+    I3dDmaBuffer buffer = {};
+    I3dVector vertices[32], out = {};
+    buffer.m_unk00 = (unsigned int)vertices;
+    buffer.m_unk08 = 1 + test % 32;
+    unsigned int seed = test + 1;
+    for (unsigned int i = 0; i < buffer.m_unk08; ++i)
+        for (int lane = 0; lane < 4; ++lane) {
+            seed = 1664525u * seed + 1013904223u;
+            vertices[i][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+        }
+    func_00225FD8(&buffer, out);
+}
