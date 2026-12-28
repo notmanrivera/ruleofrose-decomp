@@ -799,3 +799,20 @@ void func_00237408(I3dVector out, const I3dVector a, const I3dVector b)
 {
     subtract37408.run(out, a, b);
 }
+
+static unsigned int crossVector(void *out, const void *first, const void *second)
+{
+    I3dVector result;
+    vuCross(result, *(const I3dVector *)first, *(const I3dVector *)second);
+    result[3] = 0.0f;
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel cross37560(0x00237560, I3dKernel::Memory, sizeof(I3dVector),
+                                   sizeof(I3dVector), sizeof(I3dVector), crossVector);
+
+void func_00237560(I3dVector out, const I3dVector a, const I3dVector b)
+{
+    cross37560.run(out, a, b);
+}
