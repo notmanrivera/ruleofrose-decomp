@@ -2325,24 +2325,17 @@ unsigned long long *func_0021B518(unsigned long long *thePacket, I3dRenderNode *
     return func_0021B4F8(thePacket, func_0021B260(theNode, theIndex));
 }
 
-// NON_MATCHING: 8/19 differ, 8 edits
-#ifdef NON_MATCHING
+// One GS register, with its value.
 unsigned long long *func_0021B550(unsigned long long *thePacket, unsigned long long theRegister,
                                   unsigned long long theValue)
 {
-    register unsigned long long tag PS2_REG("$15") = 0x1000000000008001ULL;
-    register unsigned long long value PS2_REG("$14");
-
-    thePacket[5] = theRegister;
-    thePacket[2] = tag;
-    value = theValue;
-    thePacket[4] = value;
+    thePacket[2] = 0x1000000000008001ULL;
     thePacket[3] = 0xE;
-    return func_0021B4D0(thePacket, 2, 0x10, 0) + 4;
+    thePacket[4] = theValue;
+    thePacket[5] = theRegister;
+    thePacket = func_0021B4D0(thePacket, 2, 0x10, 0);
+    return thePacket + 4;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021B550);
-#endif
 
 // NON_MATCHING: 2/12 differ, 2 edits
 #ifdef NON_MATCHING
@@ -2486,33 +2479,25 @@ unsigned long long *func_0021B7C8(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 4, 0x10, 0) + 8;
 }
 
-// NON_MATCHING: 6/49 differ, 6 edits
-#ifdef NON_MATCHING
 extern const unsigned long long D_00302850;
+// A sprite with its texture, in one color (the tag at D_00302850 says so).
 unsigned long long *func_0021B860(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theUv0,
                                   const I3dVector theUv1, const I3dVector theColor)
 {
-    register unsigned long long registers PS2_REG("$15") = 0x53531;
-    register const unsigned long long *tagAddress PS2_REG("$14");
-    register unsigned long long tag PS2_REG("$15");
+    unsigned long long *start = thePacket;
+    volatile unsigned long long *head = thePacket;
 
-    int (*payload)[4] = (int (*)[4])(thePacket + 4);
-
-    thePacket[3] = registers;
-    tagAddress = &D_00302850;
-    tag = *tagAddress;
-    thePacket[2] = tag;
-    func_0021B790(payload[0], theColor, D_003026B0);
-    func_00237610(payload[1], theUv0);
-    func_0021B740(payload[2], theVertex0);
-    func_00237610(payload[3], theUv1);
-    func_0021B740(payload[4], theVertex1);
-    return func_0021B4D0(thePacket, 6, 0x10, 0) + 12;
+    head[3] = 0x53531;
+    head[2] = D_00302850;
+    thePacket += 4;
+    func_0021B790((int *)thePacket, theColor, D_003026B0);
+    func_00237610((int *)(start + 6), theUv0);
+    func_0021B740((int *)(start + 8), theVertex0);
+    func_00237610((int *)(start + 10), theUv1);
+    func_0021B740((int *)(start + 12), theVertex1);
+    return func_0021B4D0(start, 6, 0x10, 0) + 12;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021B860);
-#endif
 
 unsigned long long *func_0021B928(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theVertex2,
@@ -2557,6 +2542,7 @@ unsigned long long *func_0021B9D0(unsigned long long *thePacket, const I3dVector
 }
 
 extern const unsigned long long D_00302868;
+// A shaded triangle.
 unsigned long long *func_0021BAC8(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theVertex2,
                                   const I3dVector theColor0, const I3dVector theColor1,
@@ -2623,32 +2609,25 @@ unsigned long long *func_0021BCE0(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 4, 0x10, 0) + 8;
 }
 
-// NON_MATCHING: 6/49 differ, 6 edits
-#ifdef NON_MATCHING
 extern const unsigned long long D_00302880;
+// A line with its texture, in one color.
 unsigned long long *func_0021BD78(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theUv0,
                                   const I3dVector theUv1, const I3dVector theColor)
 {
-    register unsigned long long *packet PS2_REG("$4") = thePacket;
-    register unsigned long long tag PS2_REG("$15") = 0x53531;
-    register const unsigned long long *tagAddress PS2_REG("$14");
+    unsigned long long *start = thePacket;
+    volatile unsigned long long *head = thePacket;
 
-    packet[3] = tag;
-    tagAddress = &D_00302880;
-    tag = *tagAddress;
-    packet[2] = tag;
-    packet += 4;
-    func_0021B790((int *)packet, theColor, D_003026B0);
-    func_00237610((int *)&thePacket[6], theUv0);
-    func_0021B740((int *)&thePacket[8], theVertex0);
-    func_00237610((int *)&thePacket[10], theUv1);
-    func_0021B740((int *)&thePacket[12], theVertex1);
-    return func_0021B4D0(thePacket, 6, 0x10, 0) + 12;
+    head[3] = 0x53531;
+    head[2] = D_00302880;
+    thePacket += 4;
+    func_0021B790((int *)thePacket, theColor, D_003026B0);
+    func_00237610((int *)(start + 6), theUv0);
+    func_0021B740((int *)(start + 8), theVertex0);
+    func_00237610((int *)(start + 10), theUv1);
+    func_0021B740((int *)(start + 12), theVertex1);
+    return func_0021B4D0(start, 6, 0x10, 0) + 12;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021BD78);
-#endif
 
 unsigned long long *func_0021BE40(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theColor0,
@@ -2666,35 +2645,26 @@ unsigned long long *func_0021BE40(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 5, 0x10, 0) + 10;
 }
 
-// NON_MATCHING: 4/59 differ, 1 reloc differs, 7 edits
-#ifdef NON_MATCHING
 extern const unsigned long long D_00302890;
+// A line with its texture, shaded.
 unsigned long long *func_0021BEF8(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theUv0,
                                   const I3dVector theUv1, const I3dVector theColor0,
                                   const I3dVector theColor1)
 {
-    register unsigned long long registers PS2_REG("$15") = 0x513513;
-    register const unsigned long long *tagAddress PS2_REG("$15");
-    register const float *scale PS2_REG("$17");
-    int (*payload)[4];
+    register unsigned long long *start PS2_REG("$16") = thePacket;
 
-    thePacket[3] = registers;
-    tagAddress = &D_00302890;
-    scale = D_003026B0;
-    __builtin_memcpy(&thePacket[2], tagAddress, sizeof(thePacket[2]));
-    payload = (int (*)[4])(thePacket + 4);
-    func_00237610(payload[0], theUv0);
-    func_0021B790(payload[1], theColor0, scale);
-    func_0021B740(payload[2], theVertex0);
-    func_00237610(payload[3], theUv1);
-    func_0021B790(payload[4], theColor1, scale);
-    func_0021B740(payload[5], theVertex1);
-    return func_0021B4D0(thePacket, 7, 0x10, 0) + 14;
+    thePacket[3] = 0x513513;
+    thePacket[2] = *(const volatile unsigned long long *)&D_00302890;
+    thePacket += 4;
+    func_00237610((int *)thePacket, theUv0);
+    func_0021B790((int *)(start + 6), theColor0, D_003026B0);
+    func_0021B740((int *)(start + 8), theVertex0);
+    func_00237610((int *)(start + 10), theUv1);
+    func_0021B790((int *)(start + 12), theColor1, D_003026B0);
+    func_0021B740((int *)(start + 14), theVertex1);
+    return func_0021B4D0(start, 7, 0x10, 0) + 14;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021BEF8);
-#endif
 
 unsigned long long *func_0021BFE8(unsigned long long *thePacket, const I3dVector theVertex,
                                   const I3dVector theColor)
@@ -2727,6 +2697,7 @@ void func_0021C120(const float *theVector)
     func_002372D0(D_002DB340, theVector);
 }
 
+// A sprite (a rectangle) in one color.
 unsigned long long *func_0021C140(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theColor)
 {
@@ -2740,6 +2711,7 @@ unsigned long long *func_0021C140(unsigned long long *thePacket, unsigned long l
     return thePacket + 6;
 }
 
+// A sprite with its texture, in one color.
 unsigned long long *func_0021C1A0(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theUv0,
                                   unsigned long long theUv1, unsigned long long theColor)
@@ -2779,6 +2751,7 @@ unsigned long long *func_0021C208(unsigned long long *thePacket, unsigned long l
     return func_0021B4D0(thePacket, 4, 0x10, 0) + 8;
 }
 
+// A triangle in one color.
 unsigned long long *func_0021C270(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theVertex2,
                                   unsigned long long theColor)
@@ -2870,81 +2843,57 @@ unsigned long long *func_0021C3B8(unsigned long long *thePacket, unsigned long l
     return func_0021B4D0(thePacket, 5, 0x10, 0) + 10;
 }
 
-// NON_MATCHING: 16/33 differ, 14 edits
-#ifdef NON_MATCHING
 extern const unsigned long long D_00302898;
+// A shaded triangle with its texture in texels.
 unsigned long long *func_0021C428(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theVertex2,
                                   unsigned long long theColor0, unsigned long long theColor1,
                                   unsigned long long theColor2, unsigned long long theUv0,
                                   unsigned long long theUv1, unsigned long long theUv2)
 {
-    register unsigned long long *packet PS2_REG("$4") = thePacket;
-    register unsigned long long tag PS2_REG("$15") = 0xA400000000008001ULL;
-    register const unsigned long long *registerLayout PS2_REG("$15");
-    register unsigned long long registers PS2_REG("$14");
-    register unsigned long long primitive PS2_REG("$15");
+    volatile unsigned long long *head = thePacket;
 
-    packet[13] = theVertex2;
-    packet[2] = tag;
-    registerLayout = &D_00302898;
-    registers = *registerLayout;
-    packet[3] = registers;
-    primitive = 0x15B;
-    packet[4] = primitive;
-    packet[5] = theColor0;
-    packet[6] = theUv0;
-    packet[7] = theVertex0;
-    packet[8] = theColor1;
-    packet[9] = theUv1;
-    packet[10] = theVertex1;
-    packet[11] = theColor2;
-    packet[12] = theUv2;
-    return func_0021B4D0(thePacket, 6, 0x10, 0) + 12;
+    head[2] = 0xA400000000008001ULL;
+    thePacket[3] = D_00302898;
+    head[4] = 0x15B;
+    thePacket[5] = theColor0;
+    thePacket[6] = theUv0;
+    thePacket[7] = theVertex0;
+    thePacket[8] = theColor1;
+    thePacket[9] = theUv1;
+    thePacket[10] = theVertex1;
+    thePacket[11] = theColor2;
+    thePacket[12] = theUv2;
+    thePacket[13] = theVertex2;
+    thePacket = func_0021B4D0(thePacket, 6, 0x10, 0);
+    return thePacket + 12;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C428);
-#endif
 
-// NON_MATCHING: 20/33 differ, 1 reloc differs, 15 edits
-#ifdef NON_MATCHING
 extern const unsigned long long D_003028A0;
+// A shaded triangle with its texture in S, T, Q.
 unsigned long long *func_0021C4B0(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theVertex2,
                                   unsigned long long theSt0, unsigned long long theSt1,
                                   unsigned long long theSt2, unsigned long long theColor0,
                                   unsigned long long theColor1, unsigned long long theColor2)
 {
-    register unsigned long long *packet PS2_REG("$4") = thePacket;
-    register unsigned long long tag PS2_REG("$15") = 0xA400000000008001ULL;
-    register unsigned long long registers PS2_REG("$14");
-    register unsigned long long primitive PS2_REG("$15");
-    register unsigned long long vertex0 PS2_REG("$13") = theVertex0;
-    register unsigned long long vertex1 PS2_REG("$12") = theVertex1;
-    register unsigned long long color1 PS2_REG("$15");
-    register unsigned long long color2 PS2_REG("$15");
+    volatile unsigned long long *head = thePacket;
 
-    packet[13] = theVertex2;
-    packet[5] = theSt0;
-    packet[6] = theColor0;
-    packet[2] = tag;
-    packet[7] = vertex0;
-    registers = D_003028A0;
-    packet[8] = theSt1;
-    packet[3] = registers;
-    primitive = 0x5B;
-    packet[4] = primitive;
-    color1 = theColor1;
-    packet[9] = color1;
-    packet[10] = vertex1;
-    packet[11] = theSt2;
-    color2 = theColor2;
-    packet[12] = color2;
-    return func_0021B4D0(packet, 6, 0x10, 0) + 12;
+    head[2] = 0xA400000000008001ULL;
+    thePacket[3] = D_003028A0;
+    head[4] = 0x5B;
+    thePacket[5] = theSt0;
+    thePacket[6] = theColor0;
+    thePacket[7] = theVertex0;
+    thePacket[8] = theSt1;
+    thePacket[9] = theColor1;
+    thePacket[10] = theVertex1;
+    thePacket[11] = theSt2;
+    thePacket[12] = theColor2;
+    thePacket[13] = theVertex2;
+    thePacket = func_0021B4D0(thePacket, 6, 0x10, 0);
+    return thePacket + 12;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C4B0);
-#endif
 
 unsigned long long *func_0021C538(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theColor)
