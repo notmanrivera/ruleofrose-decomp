@@ -124,7 +124,7 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
     case 2: {
         float *cur = D_006E97D8;
         req.m_index = 1;
-        func_0017C340(D_006FBD80.getSctMap(), cur, startCells, 0, 40.0f, 30.0f);
+        sctMapFindCells(D_006FBD80.getSctMap(), cur, startCells, 0, 40.0f, 30.0f);
         req.m_startCells = startCells;
         if (arg0->m_work.m_targetOid != 0) {
             if (gamExists(&D_007812C0, arg0->m_work.m_targetOid) == 0) {
@@ -139,10 +139,10 @@ extern "C" int func_00200988(TskEnemyMove *arg0, float *arg1)
             arg0->m_work.m_targetPos[2] = arg0->m_work.m_unk44;
         }
         sctMap = D_006FBD80.getSctMap();
-        func_0017C340(sctMap, arg0->m_work.m_targetPos, endCells, 0, 40.0f, 80.0f);
+        sctMapFindCells(sctMap, arg0->m_work.m_targetPos, endCells, 0, 40.0f, 80.0f);
         req.m_endCells = endCells;
         req.m_outPath = &arg0->m_work.m_cellPath;
-        if (func_0017D298(&sctMap->m_layers[req.m_index], &req) != 0 && arg0->m_work.m_cellPath.m_num > 0) {
+        if (sctLayerSearchPath(&sctMap->m_layers[req.m_index], &req) != 0 && arg0->m_work.m_cellPath.m_num > 0) {
             func_002019D0(arg0);
             arg0->m_work.m_moveState = func_00201D58(arg0, arg1);
             return 1;
@@ -444,7 +444,7 @@ extern "C" void func_002019D0(TskEnemyMove *arg0)
         if (i == 0) {
             count = 0;
         } else {
-            func_0017C340(D_006FBD80.getSctMap(), arg0->m_work.m_targetPos, hits, 0, 40.0f, 0.0f);
+            sctMapFindCells(D_006FBD80.getSctMap(), arg0->m_work.m_targetPos, hits, 0, 40.0f, 0.0f);
             if (hits[1] != 0) {
                 if (ABS_F(wrap_angle(yaw - angle)) < 3.14159265358979323846 / 4.0) {
                     count--;
@@ -631,9 +631,9 @@ extern "C" int enemyMoveTravel(TskEnemyMove *arg0, float angle)
         p->m_x = actor->m_pos.m_x + delta.m_x;
         pos.m_y = actor->m_pos.m_y + delta.m_y;
         pos.m_z = actor->m_pos.m_z + delta.m_z;
-        func_0017C340(world, D_006E97D8, ground, 0, 40.0f, 0.0f);
+        sctMapFindCells(world, D_006E97D8, ground, 0, 40.0f, 0.0f);
         if (ground[arg0->m_sectaId] != 0) {
-            func_0017C340(world, &p->m_x, arg0->m_hitTbl, 0, 40.0f, 0.0f);
+            sctMapFindCells(world, &p->m_x, arg0->m_hitTbl, 0, 40.0f, 0.0f);
             if (arg0->m_hitTbl[arg0->m_sectaId] == 0) {
                 return 1;
             }
@@ -681,9 +681,9 @@ extern "C" int enemyMoveTravelAround(TskEnemyMove *arg0)
         p->m_x = actor->m_pos.m_x + delta.m_x;
         pos.m_y = actor->m_pos.m_y + delta.m_y;
         pos.m_z = actor->m_pos.m_z + delta.m_z;
-        func_0017C340(world, D_006E97D8, ground, 0, 40.0f, 0.0f);
+        sctMapFindCells(world, D_006E97D8, ground, 0, 40.0f, 0.0f);
         if (ground[arg0->m_sectaId] != 0) {
-            func_0017C340(world, &p->m_x, arg0->m_hitTbl, 0, 40.0f, 0.0f);
+            sctMapFindCells(world, &p->m_x, arg0->m_hitTbl, 0, 40.0f, 0.0f);
             if (arg0->m_hitTbl[arg0->m_sectaId] == 0) {
                 return 1;
             }
@@ -779,7 +779,7 @@ play:
 
 extern "C" int func_00202E20(TskEnemyMove *arg0, float *arg1, float *arg2, int arg3)
 {
-    func_0017C340(D_006FBD80.getSctMap(), arg2, arg0->m_hitTbl, 0, 40.0f, 0.0f);
+    sctMapFindCells(D_006FBD80.getSctMap(), arg2, arg0->m_hitTbl, 0, 40.0f, 0.0f);
     if (arg0->m_hitTbl[arg0->m_sectaId] == 0) {
         return 1;
     }
@@ -933,7 +933,7 @@ extern "C" void func_0020313C(TskEnemyMove *arg0, unsigned int arg1, float *arg2
         target[0] = arg2[0] + sinf(yaw) * lead;
         target[1] = arg2[1];
         target[2] = arg2[2] + cosf(yaw) * lead;
-        func_0017C340(D_006FBD80.getSctMap(), target, hits, 0, 40.0f, 0.0f);
+        sctMapFindCells(D_006FBD80.getSctMap(), target, hits, 0, 40.0f, 0.0f);
         if (hits[arg0->m_sectaId] != 0) {
             arg2[0] = target[0];
             arg2[1] = target[1];

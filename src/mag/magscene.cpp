@@ -564,7 +564,7 @@ extern "C" void scenePlayFootstep(MagScene *self, int theNo)
     if (actor->getMotionEvents(-1, f, f + spd) & 1) {
         DogVector pos = actor->m_pos;
         SctCell *cell;
-        func_0017C340(&self->m_sctMap, (float *)&pos, &cell, 0, 40.0f, 0.0f);
+        sctMapFindCells(&self->m_sctMap, (float *)&pos, &cell, 0, 40.0f, 0.0f);
         int sndid = -1;
         if (cell) {
             SctGroup *g = getSctGroup(&self->m_sctMap.m_layers[0], cell->m_groupId);

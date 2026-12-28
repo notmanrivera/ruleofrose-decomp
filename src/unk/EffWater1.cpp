@@ -76,10 +76,10 @@ struct EffMfDrawArg {
 extern "C" void __4Eff0(Eff0 *);      // unk/Eff0.cpp
 extern "C" void cloud1SetRandomPos(EffCloud1 *);
 struct SctCell;
-extern "C" void func_0017B7CC(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
-extern "C" void func_0017B918(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
-extern "C" int func_0017BA54(const SctCell *, const float *, I3dViewState *);
-extern "C" unsigned long long *func_0017BB50(EffWater3 *, unsigned long long *, EffWater3Entry *);
+extern "C" void effWater3NewDrop(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
+extern "C" void effWater3NewRipple(const EffWater3 *, EffVec4 *, const EffWater3Entry *);   // unk/SctLayer.cpp
+extern "C" int effWater3IsCellSeen(const SctCell *, const float *, I3dViewState *);
+extern "C" unsigned long long *effWater3DrawCell(EffWater3 *, unsigned long long *, EffWater3Entry *);
 extern "C" void muzzleDrawLayer(EffMuzzleFlash1 *, EffMfDrawArg *);
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern "C" unsigned long long *muzzleDrawSmoke(EffMuzzleFlash1 *, EffRenderParam *, I3dRenderNode *, unsigned long long *);
@@ -1222,12 +1222,12 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
             entries->m_header.w = bounds[1] + (dz * (float)(iz + 1)) / (float)nz;
             EffVec4 *drop = entries->m_drops;
             for (int i = 0; i < 8; i++, drop++) {
-                func_0017B7CC(arg0, drop, entries);
+                effWater3NewDrop(arg0, drop, entries);
                 drop->y += (float)i * (arg0->m_maxY - arg0->m_minY) * 0.125f;
             }
             EffVec4 *ripple = entries->m_ripples;
             for (int i = 0; i < 4; i++, ripple++) {
-                func_0017B918(arg0, ripple, entries);
+                effWater3NewRipple(arg0, ripple, entries);
                 ripple->y += (float)i * -3.0f * 0.25f;
             }
             entries++;
@@ -1277,14 +1277,14 @@ extern "C" int liveExec__9EffWater3(EffWater3 *arg0)
             for (var_s2 = 7; var_s2 >= 0; var_s2--, var_s0++) {
                 var_s0->y += arg0->m_speedY;
                 if (arg0->m_maxY < var_s0->y) {
-                    func_0017B7CC(arg0, var_s0, var_s3);
+                    effWater3NewDrop(arg0, var_s0, var_s3);
                 }
             }
             var_s0 = var_s3->m_ripples;
             for (var_s2 = 3; var_s2 >= 0; var_s2--, var_s0++) {
                 var_s0->y += -0.5f;
                 if (var_s0->y < -3.0f) {
-                    func_0017B918(arg0, var_s0, var_s3);
+                    effWater3NewRipple(arg0, var_s0, var_s3);
                 }
             }
             var_s4 += 1;
@@ -1308,8 +1308,8 @@ extern "C" unsigned long long *renderMain__9EffWater3PQ24Eff011RENDERPARAMPC20ta
     var_s0 = arg0->m_entries;
     if (arg0->m_count > 0) {
         do {
-            if (func_0017BA54((const SctCell *)arg0, (const float *)var_s0, temp_s1) != 0) {
-                var_s2 = func_0017BB50(arg0, var_s2, var_s0);
+            if (effWater3IsCellSeen((const SctCell *)arg0, (const float *)var_s0, temp_s1) != 0) {
+                var_s2 = effWater3DrawCell(arg0, var_s2, var_s0);
             }
             var_s0 += 1;
             var_s4 += 1;

@@ -635,7 +635,7 @@ extern "C" int gamGetSectorIdIn(GamMan *arg0, unsigned int arg1, int arg2)
         break;
     }
 
-    func_0017C340(D_006FBD80.getSctMap(), pos, out, 0, 40.0f, 0.0f);
+    sctMapFindCells(D_006FBD80.getSctMap(), pos, out, 0, 40.0f, 0.0f);
     SctCell **p = &out[arg2];
     if (*p == 0) {
         return -1;
@@ -676,7 +676,7 @@ extern "C" int gamCheckSolids(GamMan *arg0, void *arg1, unsigned int arg2, GamSt
 extern "C" float gamGetGroundYAt(GamMan *arg0, float *arg1)
 {
     SctCell *sp[4];
-    func_0017C340(D_006FBD80.getSctMap(), arg1, sp, 0, 40.0f, 0.0f);
+    sctMapFindCells(D_006FBD80.getSctMap(), arg1, sp, 0, 40.0f, 0.0f);
     int i = arg0->m_unk22AB0;
     SctCell *p = sp[i];
     if (p == 0) {
@@ -708,7 +708,7 @@ extern "C" SctCell *gamFindSectorAt(GamMan *arg0, float *arg1, int arg2)
 {
     SctCell *sp[4];
     gamSetSectorLayer(arg0, arg2);
-    func_0017C340(D_006FBD80.getSctMap(), arg1, sp, 0, 40.0f, 0.0f);
+    sctMapFindCells(D_006FBD80.getSctMap(), arg1, sp, 0, 40.0f, 0.0f);
     return sp[arg2];
 }
 
@@ -716,7 +716,7 @@ extern "C" SctCell *gamFindNextSector(GamMan *arg0, float *arg1, int *arg2, int 
 {
     gamSetSectorLayer(arg0, arg3);
     SctLayer *entry = &D_007811B4[arg3];
-    int idx = func_0017DED0(entry, *arg2, arg1, 40.0f);
+    int idx = sctLayerFindNeighbor(entry, *arg2, arg1, 40.0f);
     if (idx == -1) {
         return 0;
     }
@@ -729,7 +729,7 @@ extern "C" SctCell *gamFindSector(GamMan *arg0, float *arg1, SctCell *arg2, int 
     gamSetSectorLayer(arg0, arg3);
     memset(sp, 0, sizeof(sp));
     sp[arg3] = arg2;
-    func_0017C340(D_006FBD80.getSctMap(), arg1, sp, arg2 != 0, 200.0f, 0.0f);
+    sctMapFindCells(D_006FBD80.getSctMap(), arg1, sp, arg2 != 0, 200.0f, 0.0f);
     if (sp[arg3] != 0 && (sp[arg3]->m_flags & 4) != 0) {
         return 0;
     }
@@ -756,7 +756,7 @@ extern "C" float gamGetGroundY(GamMan *arg0, SctCell *arg1, float *arg2, int arg
     (void)arg0;
     float ret = 100000.0f;
     if (arg1 != 0) {
-        ret = func_0017DD5C(0.0f, &D_007811B4[arg3], arg1->m_id, arg2);
+        ret = sctLayerGetHeight(0.0f, &D_007811B4[arg3], arg1->m_id, arg2);
     }
     return ret;
 }
@@ -772,7 +772,7 @@ extern "C" int gamGetPathLength(GamMan *arg0, int arg1, int arg2, int arg3, int 
 
 static inline int sctSearchPath(SctMap *map, SctPathReq *req)
 {
-    return func_0017D298(&map->m_layers[req->m_index], req);
+    return sctLayerSearchPath(&map->m_layers[req->m_index], req);
 }
 
 // The cell theCell of the map's layer theLayer, or 0 if that layer is empty.

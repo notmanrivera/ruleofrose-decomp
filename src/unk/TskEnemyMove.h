@@ -93,7 +93,7 @@ void func_001640AC(EmyManager *, unsigned int, int);
 int func_001640E8(EmyManager *);
 
 // SctMap / SctLayer navigation.
-int func_0017D298(SctLayer *, SctPathReq *);
+int sctLayerSearchPath(SctLayer *, SctPathReq *);
 
 // SndMan.
 int func_00180CA8(SndMan *, int);

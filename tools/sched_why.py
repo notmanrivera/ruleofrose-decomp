@@ -3,7 +3,7 @@
 
     tools/.venv/Scripts/python.exe tools/sched_why.py unk/001A6830 mnuItemReadSlots
     tools/.venv/Scripts/python.exe tools/sched_why.py unk/001A6830 mnuItemReadSlots --call sprSetTracks:2
-    tools/.venv/Scripts/python.exe tools/sched_why.py unk/SctLayer func_0017BA54 --nm --src build/try.cpp
+    tools/.venv/Scripts/python.exe tools/sched_why.py unk/SctLayer effWater3IsCellSeen --nm --src build/try.cpp
 
 The compiler's -fsched-verbose=5 table gives priorities and forward
 dependences before scheduling. Its input row order gives relative LUID

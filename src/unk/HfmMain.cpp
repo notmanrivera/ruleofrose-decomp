@@ -1438,7 +1438,7 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
         func_00167D88(self, stack.vec, 30.0f);
         if (scenePcMessage(scene, 0x15, (int)stack.vec) == 0) {
             func_00166C8C(self, stack.vec);
-            func_0017C340(&sys->getScene()->m_sctMap, stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
+            sctMapFindCells(&sys->getScene()->m_sctMap, stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
                 objSetPos((ObjStat *)self->m_objStat, stack.vec);
             }
@@ -1718,7 +1718,7 @@ extern "C" int func_00147840(HfmOutRide *self)
                 return 8;
             }
             func_00167D88(self, vec, 150.0f);
-            func_0017C340(D_006FBD80.getSctMap(), vec, (SctCell **)cells, 0, 40.0f, 0.0f);
+            sctMapFindCells(D_006FBD80.getSctMap(), vec, (SctCell **)cells, 0, 40.0f, 0.0f);
             if (cells[1] == 0) {
                 func_00146BF0(self);
             } else {
@@ -2053,7 +2053,7 @@ extern "C" int func_001484EC(HfmOutRide *self)
                     return 8;
                 }
                 func_00167D88(self, stack.vec, 98.0f);
-                func_0017C340(D_006FBD80.getSctMap(), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
+                sctMapFindCells(D_006FBD80.getSctMap(), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
                 if (stack.sp14 == 0) {
                     func_00146BF0(self);
                 } else {

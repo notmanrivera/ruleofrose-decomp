@@ -70,13 +70,13 @@ extern "C" int checkStepAhead(MagLifeControlChara *self, DogVector *theOut,
     int sct[4];
     memset(sct, 0, sizeof(sct));
     sct[0] = self->m_sctPos[0];
-    func_0017C340(&self->m_scene->m_sctMap, (float *)&v, (SctCell **)sct,
+    sctMapFindCells(&self->m_scene->m_sctMap, (float *)&v, (SctCell **)sct,
                   sct[0] != 0, 180.0f, 0.0f);
 
     if (sct[0]) {
         SctCell *sector = (SctCell *)sct[0];
         if (sector->m_flags & 0x20000) {
-            float h = func_0017DD5C(0.0f,
+            float h = sctLayerGetHeight(0.0f,
                                     &self->m_scene->m_sctMap.m_layers[0],
                                     sector->m_id, (const float *)&v);
             float diff = h - v.m_y;
@@ -116,7 +116,7 @@ extern "C" int checkSectorAhead(MagLifeControlChara *self, float theRot,
     int sct[4];
     memset(sct, 0, sizeof(sct));
     sct[0] = self->m_sctPos[0];
-    func_0017C340(&self->m_scene->m_sctMap, (float *)&v, (SctCell **)sct,
+    sctMapFindCells(&self->m_scene->m_sctMap, (float *)&v, (SctCell **)sct,
                   sct[0] != 0, 40.0f, 0.0f);
 
     int ret = -1;
@@ -565,7 +565,7 @@ extern "C" int *getSector(MagLifeControlChara *self)
 {
     if (self->m_sctPos[0] == 0) {
         DogVector v = self->m_actor->m_pos;
-        func_0017C340(&self->m_scene->m_sctMap,
+        sctMapFindCells(&self->m_scene->m_sctMap,
                       (float *)&v, (SctCell **)self->m_sctPos, 0, 40.0f, 0.0f);
     }
     return self->m_sctPos;
@@ -574,7 +574,7 @@ extern "C" int *getSector(MagLifeControlChara *self)
 extern "C" void updateSector(MagLifeControlChara *self)
 {
     DogVector v = self->m_actor->m_pos;
-    func_0017C340(&self->m_scene->m_sctMap,
+    sctMapFindCells(&self->m_scene->m_sctMap,
                   (float *)&v, (SctCell **)self->m_sctPos, self->m_sctPos[0] != 0, 40.0f, 0.0f);
 }
 

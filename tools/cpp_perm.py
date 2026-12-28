@@ -2,7 +2,7 @@
 """Pilot: run cpp_permuter (CriminalRETeam, C++ aware, MIT) on one
 NON_MATCHING attempt with ee-gcc 2.96, inside the ror-build container.
 
-    tools/.venv/Scripts/python.exe tools/cpp_perm.py unk/SctLayer func_0017B918 --minutes 20
+    tools/.venv/Scripts/python.exe tools/cpp_perm.py unk/SctLayer effWater3NewRipple --minutes 20
     ... --check-parse          only check that cpp_permuter parses the attempt
 
 Needs build/cpp_permuter/cpp_permuter.bin (a static Linux build, see

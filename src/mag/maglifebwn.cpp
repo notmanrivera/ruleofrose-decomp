@@ -358,8 +358,8 @@ extern "C" int func_001233F4(MagLifeBwn *arg0, int theMode, int arg2, int arg3)
 
 
 float vecDist(const float *, const float *);
-extern "C" int func_0017D298(SctLayer *, SctPathReq *);
-extern "C" int func_0017E0A8(SctLayer *, const float *, const float *, float);
+extern "C" int sctLayerSearchPath(SctLayer *, SctPathReq *);
+extern "C" int sctLayerIsLineClear(SctLayer *, const float *, const float *, float);
 extern "C" double fabs(double);
 static inline float bwnAbs(float x)
 {
@@ -368,7 +368,7 @@ static inline float bwnAbs(float x)
 
 static inline int sctSearchPath(SctMap *map, SctPathReq *req)
 {
-    return func_0017D298(&map->m_layers[req->m_index], req);
+    return sctLayerSearchPath(&map->m_layers[req->m_index], req);
 }
 extern "C" int func_0012349C(MagLifeBwn *self, MagBwnVec4 *arg1)
 {
@@ -379,7 +379,7 @@ extern "C" int func_0012349C(MagLifeBwn *self, MagBwnVec4 *arg1)
     DogVector curPos;
     self->getPosOfActor(&curPos);
     self->m_unkC9C = vecDist(&curPos.m_x, &arg1->x);
-    func_0017C340(self->m_scene->getSctMap(), (float *)arg1, self->m_endCells, 0, 100.0f, 0.0f);
+    sctMapFindCells(self->m_scene->getSctMap(), (float *)arg1, self->m_endCells, 0, 100.0f, 0.0f);
     if (self->m_endCells[0] == 0) {
         return -3;
     }
@@ -439,7 +439,7 @@ extern "C" int func_0012349C(MagLifeBwn *self, MagBwnVec4 *arg1)
                 self->m_pathPoints[self->m_search_path.m_num - 2][2];
             self->m_pathPoints[self->m_search_path.m_num][3] = 0.0f;
         } else {
-            if (func_0017E0A8(&self->m_scene->getSctMap()->m_layers[0], &curPos.m_x, &arg1->x, 40.0f) != 0) {
+            if (sctLayerIsLineClear(&self->m_scene->getSctMap()->m_layers[0], &curPos.m_x, &arg1->x, 40.0f) != 0) {
                 *(DogVector *)self->m_pathPoints[self->m_search_path.m_num] = *(DogVector *)arg1;
                 self->m_pathPoints[self->m_search_path.m_num][3] = 0.0f;
             } else {
@@ -514,7 +514,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
                 *dst++ = (SctCell *)*src++;
                 n--;
             } while (n != -1);
-            func_0017C340(arg0->m_scene->getSctMap(), (float *)pPos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+            sctMapFindCells(arg0->m_scene->getSctMap(), (float *)pPos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
             if (cells[0] != 0 && func_00123F78(arg0, &dir) == 0) {
                 DogActor *actor2 = arg0->m_actor;
                 DogVector *actorPos = &actor2->m_pos;
@@ -559,7 +559,7 @@ extern "C" int func_00123BB8(MagLifeBwn *arg0)
         *dst++ = (SctCell *)*src++;
         n--;
     } while (n != -1);
-    func_0017C340(arg0->m_scene->getSctMap(), (float *)pPos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+    sctMapFindCells(arg0->m_scene->getSctMap(), (float *)pPos, cells, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
 
     if (cells[0] != 0) {
         if (func_00123F78(arg0, &dir) != 0) {
@@ -714,7 +714,7 @@ extern "C" void func_00124150(MagLifeBwn *arg0)
     arg0->m_actor->moveByAndTurn(dir, moveY, yaw);
     arg0->adjustGroundHeight();
     DogVector now = arg0->m_actor->m_pos;
-    func_0017C340(arg0->m_scene->getSctMap(), &now.m_x, (SctCell **)arg0->m_sctPos, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
+    sctMapFindCells(arg0->m_scene->getSctMap(), &now.m_x, (SctCell **)arg0->m_sctPos, arg0->m_sctPos[0] != 0, 100.0f, 0.0f);
 
     int cur = arg0->m_unkCA8;
     float width = arg0->m_unk890[cur >> 16];
@@ -1127,7 +1127,7 @@ extern "C" void bwnReturnToFloor(MagLifeBwn *arg0)
 {
     DogVector pos = arg0->m_actor->m_pos;
     if (arg0->m_unkCD0 < 0) {
-        func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
+        sctMapFindCells(arg0->m_scene->getSctMap(), (float *)&pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
         arg0->m_unkCD0 = 0;
     }
 
@@ -1169,14 +1169,14 @@ extern "C" void bwnReturnToFloor(MagLifeBwn *arg0)
         pos.set(x, y, z);
 
         SctCell *cell;
-        func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, &cell, 0, 100.0f, 0.0f);
+        sctMapFindCells(arg0->m_scene->getSctMap(), (float *)&pos, &cell, 0, 100.0f, 0.0f);
         if (cell == 0) {
             arg0->m_unkCD0++;
         } else {
             arg0->m_unkCD0 = (dir + 1) << 16;
         }
     } else if (hi < 5) {
-        func_0017C340(arg0->m_scene->getSctMap(), (float *)&pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
+        sctMapFindCells(arg0->m_scene->getSctMap(), (float *)&pos, (SctCell **)arg0->m_sctPos, 0, 100.0f, 0.0f);
         if (arg0->m_sctPos[0] != 0) {
             arg0->m_unkCD0 = 0;
         } else {

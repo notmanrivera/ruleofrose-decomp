@@ -1825,9 +1825,9 @@ clearGroupMarks__8SctLayer = 0x0017DFA8; // type:func
 // unk/SctLayer.cpp, SctMap (extern "C" functions under the mangled names).
 // __6SctMap: constructs the 4 SctLayer members (func_0017C58C) and clears m_flags and m_data
 __6SctMap = 0x0017C0F0; // type:func
-// release__6SctMap: releases the 4 layers (func_0017C754), frees m_data when owned (flag 2) and clears both; the SctMap dtor and MagScene's term call it
+// release__6SctMap: releases the 4 layers (sctLayerFree), frees m_data when owned (flag 2) and clears both; the SctMap dtor and MagScene's term call it
 release__6SctMap = 0x0017C2C0; // type:func
-// calcSize__6SctMapP12SctMapHeader: static: 0x20 header plus the size of every present layer (func_0017C7B0); the loader sizes its copy with it
+// calcSize__6SctMapP12SctMapHeader: static: 0x20 header plus the size of every present layer (sctLayerCalcSize); the loader sizes its copy with it
 calcSize__6SctMapP12SctMapHeader = 0x0017C3F0; // type:func
 // unk/0013E2EC.cpp, MagScene (real member, declared in mag/magscene.h).
 // isWindowOpen__8MagScenei: returns m_window[no] != 0; GamMan and TskMsgMan poll it on the scene at MagSystem+0x12540
@@ -3982,3 +3982,36 @@ gamGetSectorFlags = 0x001D836C; // type:func
 gamSetSectorLayer = 0x001D83C0; // type:func
 gamLookUpItem = 0x001D83D0; // type:func
 valueTableAlloc = 0x001D84C8; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): SctLayer and SctMap: the cells one can walk on.
+effWater3NewDrop = 0x0017B7CC; // type:func
+effWater3NewRipple = 0x0017B918; // type:func
+effWater3IsCellSeen = 0x0017BA54; // type:func
+effWater3DrawCell = 0x0017BB50; // type:func
+sctMapDtor = 0x0017C14C; // type:func
+sctMapSetData = 0x0017C1F4; // type:func
+sctMapFindCells = 0x0017C340; // type:func
+sctMapSetFlags = 0x0017C45C; // type:func
+sctMapClearFlags = 0x0017C4F4; // type:func
+sctLayerSetData = 0x0017C60C; // type:func
+sctLayerFree = 0x0017C754; // type:func
+sctLayerCalcSize = 0x0017C7B0; // type:func
+sctAreaRelocate = 0x0017C844; // type:func
+sctLayerFindCell = 0x0017C8B8; // type:func
+sctLayerFindCellNear = 0x0017C994; // type:func
+sctGroupFindCell = 0x0017CAA8; // type:func
+sctGroupFindCellNear = 0x0017CB50; // type:func
+sctLayerIsOnCell = 0x0017CC68; // type:func
+sctLayerIsInCell = 0x0017CCE8; // type:func
+sctLayerFindGroup = 0x0017CE74; // type:func
+sctLayerSearchGroups = 0x0017CF0C; // type:func
+sctLayerSearchPath = 0x0017D298; // type:func
+sctLayerSearchCells = 0x0017D35C; // type:func
+sctLayerSearchToGroup = 0x0017D62C; // type:func
+sctLayerSearchToCell = 0x0017D9AC; // type:func
+sctLayerGetHeight = 0x0017DD5C; // type:func
+sctLayerFindNeighbor = 0x0017DED0; // type:func
+sctLayerClearMarks = 0x0017DFF0; // type:func
+sctLayerIsLineClear = 0x0017E0A8; // type:func
+sctLayerFindArea = 0x0017E3D8; // type:func
+sctLayerSetFlags = 0x0017E464; // type:func
+sctLayerClearFlags = 0x0017E4D0; // type:func

@@ -523,7 +523,7 @@ extern "C" int func_00152544(NorOutAttack *self)
                 if (arrived_2 == 1) {
                     func_00167D88(self, (float *)&stack, 63.0f);
                     char * tmp = (char *)&D_006FBD80;
-                    func_0017C340((SctMap *)(tmp + 0x8542C), (float *)&stack, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
+                    sctMapFindCells((SctMap *)(tmp + 0x8542C), (float *)&stack, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
                     if (!stack.sp14) {
                         func_0015195C(self);
                     } else {
@@ -748,7 +748,7 @@ extern "C" void func_00152F3C(NorOutAttack *self)
         func_00167D88(self, stack.vec, -30.0f);
         if (scenePcMessage((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
             func_00166C8C(self, stack.vec);
-            func_0017C340((SctMap *)(base + 0x9796C), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
+            sctMapFindCells((SctMap *)(base + 0x9796C), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
                 objSetPos((ObjStat *)self->m_objStat, stack.vec);
             }

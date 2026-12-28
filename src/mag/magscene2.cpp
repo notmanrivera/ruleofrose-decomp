@@ -305,7 +305,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD50);
 extern "C" void func_00215BB4(float *);
 extern "C" void sceneSetFarClip(MagScene *, float);
 extern "C" void sceneFadeFog(MagScene *, MagFogParam *, int);
-extern "C" int func_0017C1F4(SctMap *, SctMapHeader *, int);
+extern "C" int sctMapSetData(SctMap *, SctMapHeader *, int);
 extern "C" void sceneLoadTenkyu(MagScene *, int, BedPfh *, I3dDraw *);
 void utlStrCopy(char *, int, const char *);
 void utlStrJoin(char *, int, const char *, const char *);
@@ -449,7 +449,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
 
     i = pack.getIndex("sector.sec");
     if (i >= 0 && pack.getFileSize(i) > 0) {
-        i = func_0017C1F4(&self->m_sctMap, (SctMapHeader *)pack.getFileTop(i), theCopy != 0);
+        i = sctMapSetData(&self->m_sctMap, (SctMapHeader *)pack.getFileTop(i), theCopy != 0);
 #line 651
         ASSERT(i != 0);
     }

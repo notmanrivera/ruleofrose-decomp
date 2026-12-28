@@ -8,7 +8,7 @@
 //   - SctLayer::getLayer()      -> +0x04 (m_layer)
 //   - SctLayer::getGroup(int i) -> +0x08 (m_groups[i], stride 0x80)
 //   - SctLayer::getCell(int i)  -> +0x0C (m_cells[i],  stride 0x90)
-// - SctLayer/SctGroup/SctCell/SctArea layouts from func_0017C60C..0017E4D0.
+// - SctLayer/SctGroup/SctCell/SctArea layouts from sctLayerSetData..0017E4D0.
 // - WrdSrv/WrdHeader/WrdRoom/WrdRoomState layouts from 0x0017E540..0x0017F0B0.
 #ifndef UNK_WRDSRV_H
 #define UNK_WRDSRV_H
@@ -124,7 +124,7 @@ struct SctMap {
     SctLayer m_layers[4];       // +0x08 (stride 0x18)
 
     SctMap();
-    ~SctMap() asm("func_0017C14C");
+    ~SctMap() asm("sctMapDtor");
 }; // size 0x68
 
 // =========================================================================
@@ -181,11 +181,11 @@ struct WrdSrv {
 extern WrdSrv D_00298EE0;
 
 // Finds the cells under thePos on each layer of the map, into theCells (unk/SctLayer.cpp).
-extern "C" void func_0017C340(SctMap *self, float *thePos, SctCell **theCells, int theFlag, float theRange, float theB);
+extern "C" void sctMapFindCells(SctMap *self, float *thePos, SctCell **theCells, int theFlag, float theRange, float theB);
 
 // The height of cell theCellId of theLayer at thePos, or 100000.0f when
 // thePos is not inside it (theMargin wide) (unk/WrdSrv.cpp).
-extern "C" float func_0017DD5C(float theMargin, SctLayer *theLayer, int theCellId, const float *thePos);
+extern "C" float sctLayerGetHeight(float theMargin, SctLayer *theLayer, int theCellId, const float *thePos);
 
 // The room with the given id, or 0 (unk/WrdSrv.cpp).
 extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id);

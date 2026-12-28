@@ -9,25 +9,25 @@
 int effRand();                        // unk/Eff0.cpp
 extern "C" void func_00237340(float (*)[4]);
 struct Vec4_17BA54 { float v[4]; } ALIGNED(8);
-extern "C" SctCell *func_0017C994(SctLayer *, const float *, SctCell *, float, float);   // unk/WrdSrv.cpp
-extern "C" void func_0017E4D0(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
+extern "C" SctCell *sctLayerFindCellNear(SctLayer *, const float *, SctCell *, float, float);   // unk/WrdSrv.cpp
+extern "C" void sctLayerClearFlags(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
 extern "C" void release__6SctMap(SctMap *);
 struct SctLayerDtorStub_17C14C {
     char pad[20];
     virtual void dtor(int) throw();
 }; // SctLayerDtorStub_17C14C
-extern "C" int func_0017C7B0(SctLayerHeader *);
+extern "C" int sctLayerCalcSize(SctLayerHeader *);
 extern "C" void __8SctLayer(SctLayer *) throw();
-extern "C" void func_0017E464(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
+extern "C" void sctLayerSetFlags(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
 
 extern int _vt$8SctLayer;
 extern BedMemory D_006E9800;
 
 extern "C" int calcSize__6SctMapP12SctMapHeader(SctMapHeader *);
-extern "C" int func_0017C60C(SctLayer *, SctLayerHeader *, int);   // unk/WrdSrv.cpp
-extern "C" void func_0017C754(SctLayer *);
+extern "C" int sctLayerSetData(SctLayer *, SctLayerHeader *, int);   // unk/WrdSrv.cpp
+extern "C" void sctLayerFree(SctLayer *);
 
-extern "C" void func_0017B7CC(const EffWater3 *arg0, EffVec4 *arg1, const EffWater3Entry *arg2)
+extern "C" void effWater3NewDrop(const EffWater3 *arg0, EffVec4 *arg1, const EffWater3Entry *arg2)
 {
     arg1->x = arg0->m_unk34 * ((float)effRand() / 255.0f);
     arg1->y = arg0->m_minY - arg0->m_unk40;
@@ -55,7 +55,7 @@ extern "C" void func_0017B7CC(const EffWater3 *arg0, EffVec4 *arg1, const EffWat
     }
 }
 
-extern "C" void func_0017B918(const EffWater3 *arg0, EffVec4 *arg1, const EffWater3Entry *arg2)
+extern "C" void effWater3NewRipple(const EffWater3 *arg0, EffVec4 *arg1, const EffWater3Entry *arg2)
 {
     register float c PS2_REG("$f20") = 255.0f;
     float s = arg0->m_unk34 * arg0->m_unk54;
@@ -86,7 +86,7 @@ extern "C" void func_0017B918(const EffWater3 *arg0, EffVec4 *arg1, const EffWat
     }
 }
 
-extern "C" int func_0017BA54(const SctCell *arg0, const float *arg1, I3dViewState *arg2)
+extern "C" int effWater3IsCellSeen(const SctCell *arg0, const float *arg1, I3dViewState *arg2)
 {
     Vec4_17BA54 scale = { { 1.0f, 1.0f, 1.0f, 1.0f } };
     float mat[4][4];
@@ -107,7 +107,7 @@ void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" void effMakeUpright(float *);
 extern "C" void func_00237818(float (*)[4], float (*)[4], float);
 
-extern "C" unsigned long long *func_0017BB50(EffWater3 *arg0, unsigned long long *arg1, EffWater3Entry *arg2)
+extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long long *arg1, EffWater3Entry *arg2)
 {
     EffVec4A8 color = { arg0->m_unk44, arg0->m_unk44, arg0->m_unk44, arg0->m_unk48 };
     effApplyAmbient(&color.x);
@@ -224,7 +224,7 @@ extern "C" void __6SctMap(SctMap *self)
     self->m_data = 0;
 }
 
-extern "C" void func_0017C14C(SctMap *self, int arg1)
+extern "C" void sctMapDtor(SctMap *self, int arg1)
 {
     release__6SctMap(self);
     if (self->m_layers != 0) {
@@ -240,7 +240,7 @@ extern "C" void func_0017C14C(SctMap *self, int arg1)
     }
 }
 
-extern "C" int func_0017C1F4(SctMap *self, SctMapHeader *hdr, int copy)
+extern "C" int sctMapSetData(SctMap *self, SctMapHeader *hdr, int copy)
 {
     if (copy != 0) {
         int size = calcSize__6SctMapP12SctMapHeader(hdr);
@@ -255,7 +255,7 @@ extern "C" int func_0017C1F4(SctMap *self, SctMapHeader *hdr, int copy)
         SctMapHeader *data = self->m_data;
         int off = data->m_layerOff[i];
         if (off != 0) {
-            func_0017C60C(&self->m_layers[i], (SctLayerHeader *)((char *)data + off), 0);
+            sctLayerSetData(&self->m_layers[i], (SctLayerHeader *)((char *)data + off), 0);
         }
     }
     return 1;
@@ -264,7 +264,7 @@ extern "C" int func_0017C1F4(SctMap *self, SctMapHeader *hdr, int copy)
 extern "C" void release__6SctMap(SctMap *self)
 {
     for (int i = 0; i < 4; i++) {
-        func_0017C754(&self->m_layers[i]);
+        sctLayerFree(&self->m_layers[i]);
     }
     if ((self->m_flags & 2) && self->m_data != 0) {
         D_006E9800.free(self->m_data);
@@ -273,7 +273,7 @@ extern "C" void release__6SctMap(SctMap *self)
     self->m_flags = 0;
 }
 
-extern "C" void func_0017C340(SctMap *self, float *thePos, SctCell **arg2, int arg3, float fparg0, float fparg1)
+extern "C" void sctMapFindCells(SctMap *self, float *thePos, SctCell **arg2, int arg3, float fparg0, float fparg1)
 {
     int i;
     if (arg3 == 0) {
@@ -282,7 +282,7 @@ extern "C" void func_0017C340(SctMap *self, float *thePos, SctCell **arg2, int a
         }
     }
     for (i = 0; i < 4; i++) {
-        arg2[i] = func_0017C994(&self->m_layers[i], thePos, arg2[i], fparg0, fparg1);
+        arg2[i] = sctLayerFindCellNear(&self->m_layers[i], thePos, arg2[i], fparg0, fparg1);
     }
 }
 
@@ -292,31 +292,31 @@ extern "C" int calcSize__6SctMapP12SctMapHeader(SctMapHeader *hdr)
     for (int i = 0; i < 4; i++) {
         int off = hdr->m_layerOff[i];
         if (off != 0) {
-            size += func_0017C7B0((SctLayerHeader *)((char *)hdr + off));
+            size += sctLayerCalcSize((SctLayerHeader *)((char *)hdr + off));
         }
     }
     return size;
 }
 
-extern "C" void func_0017C45C(SctMap *self, int arg1, int arg2, int arg3)
+extern "C" void sctMapSetFlags(SctMap *self, int arg1, int arg2, int arg3)
 {
     if (arg3 < 0) {
         for (int i = 0; i < 4; i++) {
-            func_0017E464(&self->m_layers[i], (const char *)arg1, arg2);
+            sctLayerSetFlags(&self->m_layers[i], (const char *)arg1, arg2);
         }
     } else {
-        func_0017E464(&self->m_layers[arg3], (const char *)arg1, arg2);
+        sctLayerSetFlags(&self->m_layers[arg3], (const char *)arg1, arg2);
     }
 }
 
-extern "C" void func_0017C4F4(SctMap *self, int arg1, int arg2, int arg3)
+extern "C" void sctMapClearFlags(SctMap *self, int arg1, int arg2, int arg3)
 {
     if (arg3 < 0) {
         for (int i = 0; i < 4; i++) {
-            func_0017E4D0(&self->m_layers[i], (const char *)arg1, arg2);
+            sctLayerClearFlags(&self->m_layers[i], (const char *)arg1, arg2);
         }
     } else {
-        func_0017E4D0(&self->m_layers[arg3], (const char *)arg1, arg2);
+        sctLayerClearFlags(&self->m_layers[arg3], (const char *)arg1, arg2);
     }
 }
 
@@ -334,7 +334,7 @@ extern "C" void __8SctLayer(SctLayer *self)
 extern "C" void dtor_8SctLayer(SctLayer *self, int flags)
 {
     self->m_vtbl = &_vt$8SctLayer;
-    func_0017C754(self);
+    sctLayerFree(self);
     if (flags & 1) {
         return __builtin_delete(self);
     }

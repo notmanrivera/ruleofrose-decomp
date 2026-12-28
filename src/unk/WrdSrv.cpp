@@ -25,30 +25,30 @@ extern void *_vt$6WrdSrv[];
 extern "C" int memcmp(const void *, const void *, unsigned int);
 inline void *operator new(unsigned int, void *p) { return p; }   // as mag/magloader.cpp
 
-extern "C" void func_0017C754(SctLayer *self);
-extern "C" int func_0017C7B0(SctLayerHeader *hdr);
-extern "C" void func_0017C844(SctArea *area, SctCell *cells, int cellNum);
-extern "C" SctCell *func_0017C8B8(SctLayer *self, const float *pos, SctCell *hint, float tolY);
-extern "C" SctCell *func_0017CAA8(SctLayer *self, int groupId, const float *pos, float tolY);
-extern "C" SctCell *func_0017CB50(SctLayer *self, int groupId, const float *pos, float tolY, float margin);
-extern "C" int func_0017CC68(SctLayer *self, SctCell *cell, const float *pos, float tolY, float margin);
-extern "C" int func_0017CCE8(SctLayer *self, int cellId, const float *pos, float margin);
-extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, float margin);
-extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath);
-extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg);
-extern "C" SctArea *func_0017E3D8(SctLayer *self, const char *name);
+extern "C" void sctLayerFree(SctLayer *self);
+extern "C" int sctLayerCalcSize(SctLayerHeader *hdr);
+extern "C" void sctAreaRelocate(SctArea *area, SctCell *cells, int cellNum);
+extern "C" SctCell *sctLayerFindCell(SctLayer *self, const float *pos, SctCell *hint, float tolY);
+extern "C" SctCell *sctGroupFindCell(SctLayer *self, int groupId, const float *pos, float tolY);
+extern "C" SctCell *sctGroupFindCellNear(SctLayer *self, int groupId, const float *pos, float tolY, float margin);
+extern "C" int sctLayerIsOnCell(SctLayer *self, SctCell *cell, const float *pos, float tolY, float margin);
+extern "C" int sctLayerIsInCell(SctLayer *self, int cellId, const float *pos, float margin);
+extern "C" int sctLayerFindGroup(SctLayer *self, const float *pos, int startGroup, float margin);
+extern "C" int sctLayerSearchGroups(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath);
+extern "C" void sctLayerSearchCells(SctLayer *self, SctCellSearchArg *arg);
+extern "C" SctArea *sctLayerFindArea(SctLayer *self, const char *name);
 extern "C" void __6WrdSrv(WrdSrv *self);
 extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy);
 extern "C" void func_0017E9D0(WrdSrv *self);
 extern "C" void func_0017F038(int init, int prio);
 
-extern "C" int func_0017C60C(SctLayer *self, SctLayerHeader *hdr, int copy)
+extern "C" int sctLayerSetData(SctLayer *self, SctLayerHeader *hdr, int copy)
 {
     int i;
 
-    func_0017C754(self);
+    sctLayerFree(self);
     if (copy != 0) {
-        int size = func_0017C7B0(hdr);
+        int size = sctLayerCalcSize(hdr);
         void *buf = D_006E9800.alloc(size, -1);
         memcpy(buf, hdr, size);
         self->m_layer = (SctLayerHeader *)buf;
@@ -68,12 +68,12 @@ extern "C" int func_0017C60C(SctLayer *self, SctLayerHeader *hdr, int copy)
         : 0;
 
     for (i = 0; i < self->m_layer->m_areaNum; i++) {
-        func_0017C844(&self->m_areas[i], self->m_cells, self->m_layer->m_cellNum);
+        sctAreaRelocate(&self->m_areas[i], self->m_cells, self->m_layer->m_cellNum);
     }
     return 1;
 }
 
-extern "C" void func_0017C754(SctLayer *self)
+extern "C" void sctLayerFree(SctLayer *self)
 {
     if (self->m_flags & 2) {
         if (self->m_layer != 0) {
@@ -87,7 +87,7 @@ extern "C" void func_0017C754(SctLayer *self)
     self->m_flags = 0;
 }
 
-extern "C" int func_0017C7B0(SctLayerHeader *hdr)
+extern "C" int sctLayerCalcSize(SctLayerHeader *hdr)
 {
     int size = sizeof(SctLayerHeader) + hdr->m_groupNum * sizeof(SctGroup) + hdr->m_cellNum * sizeof(SctCell) + hdr->m_areaNum * sizeof(SctArea);
     SctArea *area = (SctArea *)((char *)hdr + sizeof(SctLayerHeader) + hdr->m_cellNum * sizeof(SctCell) + hdr->m_groupNum * sizeof(SctGroup));
@@ -109,7 +109,7 @@ void SctGroup::relocate()
     m_cells = (SctCell *)((char *)this + (int)m_cells);
 }
 
-extern "C" void func_0017C844(SctArea *area, SctCell *cells, int cellNum)
+extern "C" void sctAreaRelocate(SctArea *area, SctCell *cells, int cellNum)
 {
     if ((area->m_flags ^ 1) & 1) {
         return;
@@ -123,7 +123,7 @@ extern "C" void func_0017C844(SctArea *area, SctCell *cells, int cellNum)
     }
 }
 
-extern "C" SctCell *func_0017C8B8(SctLayer *self, const float *pos, SctCell *hint, float tolY)
+extern "C" SctCell *sctLayerFindCell(SctLayer *self, const float *pos, SctCell *hint, float tolY)
 {
     int groupId;
     SctCell *cell;
@@ -138,21 +138,21 @@ extern "C" SctCell *func_0017C8B8(SctLayer *self, const float *pos, SctCell *hin
     }
 #endif
     if (hint != 0) {
-        if (func_0017CC68(self, hint, pos, tolY, 0.0f) != 0) {
+        if (sctLayerIsOnCell(self, hint, pos, tolY, 0.0f) != 0) {
             return hint;
         }
-        cell = func_0017CAA8(self, hint->m_groupId, pos, tolY);
+        cell = sctGroupFindCell(self, hint->m_groupId, pos, tolY);
         if (cell != 0) {
             return cell;
         }
     }
     groupId = 0;
     for (;;) {
-        groupId = func_0017CE74(self, pos, groupId, 0.0f);
+        groupId = sctLayerFindGroup(self, pos, groupId, 0.0f);
         if (groupId == -1) {
             break;
         }
-        cell = func_0017CAA8(self, groupId, pos, tolY);
+        cell = sctGroupFindCell(self, groupId, pos, tolY);
         if (cell != 0) {
             return cell;
         }
@@ -161,7 +161,7 @@ extern "C" SctCell *func_0017C8B8(SctLayer *self, const float *pos, SctCell *hin
     return 0;
 }
 
-extern "C" SctCell *func_0017C994(SctLayer *self, const float *pos, SctCell *hint, float tolY, float margin)
+extern "C" SctCell *sctLayerFindCellNear(SctLayer *self, const float *pos, SctCell *hint, float tolY, float margin)
 {
     SctCell *cell;
     int groupId;
@@ -169,7 +169,7 @@ extern "C" SctCell *func_0017C994(SctLayer *self, const float *pos, SctCell *hin
     if (self->m_layer == 0) {
         return 0;
     }
-    cell = func_0017C8B8(self, pos, hint, tolY);
+    cell = sctLayerFindCell(self, pos, hint, tolY);
     if (cell != 0) {
         return cell;
     }
@@ -177,21 +177,21 @@ extern "C" SctCell *func_0017C994(SctLayer *self, const float *pos, SctCell *hin
         return 0;
     }
     if (hint != 0) {
-        if (func_0017CC68(self, hint, pos, tolY, margin) != 0) {
+        if (sctLayerIsOnCell(self, hint, pos, tolY, margin) != 0) {
             return hint;
         }
-        cell = func_0017CB50(self, hint->m_groupId, pos, tolY, margin);
+        cell = sctGroupFindCellNear(self, hint->m_groupId, pos, tolY, margin);
         if (cell != 0) {
             return cell;
         }
     }
     groupId = 0;
     for (;;) {
-        groupId = func_0017CE74(self, pos, groupId, margin);
+        groupId = sctLayerFindGroup(self, pos, groupId, margin);
         if (groupId == -1) {
             break;
         }
-        cell = func_0017CB50(self, groupId, pos, tolY, margin);
+        cell = sctGroupFindCellNear(self, groupId, pos, tolY, margin);
         if (cell != 0) {
             return cell;
         }
@@ -200,14 +200,14 @@ extern "C" SctCell *func_0017C994(SctLayer *self, const float *pos, SctCell *hin
     return 0;
 }
 
-extern "C" SctCell *func_0017CAA8(SctLayer *self, int groupId, const float *pos, float tolY)
+extern "C" SctCell *sctGroupFindCell(SctLayer *self, int groupId, const float *pos, float tolY)
 {
     SctGroup *grp = &self->m_groups[groupId];
     SctCell *cell = grp->m_cells;
     int i;
 
     for (i = 0; i < grp->m_cellNum; i++) {
-        if (func_0017CC68(self, cell, pos, tolY, 0.0f) != 0) {
+        if (sctLayerIsOnCell(self, cell, pos, tolY, 0.0f) != 0) {
             return cell;
         }
         cell++;
@@ -215,7 +215,7 @@ extern "C" SctCell *func_0017CAA8(SctLayer *self, int groupId, const float *pos,
     return 0;
 }
 
-extern "C" SctCell *func_0017CB50(SctLayer *self, int groupId, const float *pos, float tolY, float margin)
+extern "C" SctCell *sctGroupFindCellNear(SctLayer *self, int groupId, const float *pos, float tolY, float margin)
 {
     SctGroup *grp = &self->m_groups[groupId];
     SctCell *cell = grp->m_cells;
@@ -224,7 +224,7 @@ extern "C" SctCell *func_0017CB50(SctLayer *self, int groupId, const float *pos,
     int i;
 
     for (i = 0; i < grp->m_cellNum; i++) {
-        if (func_0017CC68(self, cell, pos, tolY, margin) != 0) {
+        if (sctLayerIsOnCell(self, cell, pos, tolY, margin) != 0) {
             float dx = pos[0] - cell->m_center[0];
             float dy = pos[1] - cell->m_center[1];
             float dz = pos[2] - cell->m_center[2];
@@ -239,9 +239,9 @@ extern "C" SctCell *func_0017CB50(SctLayer *self, int groupId, const float *pos,
     return best;
 }
 
-extern "C" int func_0017CC68(SctLayer *self, SctCell *cell, const float *pos, float tolY, float margin)
+extern "C" int sctLayerIsOnCell(SctLayer *self, SctCell *cell, const float *pos, float tolY, float margin)
 {
-    float h = func_0017DD5C(margin, self, cell->m_id, pos);
+    float h = sctLayerGetHeight(margin, self, cell->m_id, pos);
     if (h == 100000.0f) {
         return 0;
     }
@@ -266,7 +266,7 @@ static inline SctRect expandCellRect(const SctCell *cell, float margin)
     return r;
 }
 
-extern "C" int func_0017CCE8(SctLayer *self, int cellId, const float *pos, float margin)
+extern "C" int sctLayerIsInCell(SctLayer *self, int cellId, const float *pos, float margin)
 {
     SctCell *cell = &self->m_cells[cellId];
     SctRect r = expandCellRect(cell, margin);
@@ -311,7 +311,7 @@ extern "C" int func_0017CCE8(SctLayer *self, int cellId, const float *pos, float
     return (1.0f - (pos[0] - x0) / (x1 - x0)) <= (pos[2] - z0) / (z1 - z0);
 }
 
-extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, float margin)
+extern "C" int sctLayerFindGroup(SctLayer *self, const float *pos, int startGroup, float margin)
 {
     SctGroup *grp = &self->m_groups[startGroup];
     int i;
@@ -327,7 +327,7 @@ extern "C" int func_0017CE74(SctLayer *self, const float *pos, int startGroup, f
 }
 
 extern "C" void clearGroupMarks__8SctLayer(SctLayer *self);
-extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath)
+extern "C" int sctLayerSearchGroups(SctLayer *self, int startGroup, int endGroup, SctGroupPath *outPath)
 {
     int lists[2][64];
     int counts[2];
@@ -411,7 +411,7 @@ extern "C" int func_0017CF0C(SctLayer *self, int startGroup, int endGroup, SctGr
     return 1;
 }
 
-extern "C" int func_0017D298(SctLayer *self, SctPathReq *req)
+extern "C" int sctLayerSearchPath(SctLayer *self, SctPathReq *req)
 {
     SctCellSearchArg arg;
     SctGroupPath groupPath;
@@ -426,14 +426,14 @@ extern "C" int func_0017D298(SctLayer *self, SctPathReq *req)
     if (startCell == 0 || endCell == 0) {
         return 0;
     }
-    if (func_0017CF0C(self, startCell->m_groupId, endCell->m_groupId, &groupPath) == 0) {
+    if (sctLayerSearchGroups(self, startCell->m_groupId, endCell->m_groupId, &groupPath) == 0) {
         return 0;
     }
     arg.m_startCellId = startCell->m_id;
     arg.m_endCellId = endCell->m_id;
     arg.m_groupPath = &groupPath;
     arg.m_outPath = req->m_outPath;
-    func_0017D35C(self, &arg);
+    sctLayerSearchCells(self, &arg);
     return 1;
 }
 
@@ -441,11 +441,11 @@ INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3080);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3090);
 
-extern "C" int func_0017D62C(SctLayer *self, SctCellSearchState *state);
-extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *state);
-extern "C" void func_0017DFF0(SctLayer *self, SctGroupPath *path);
+extern "C" int sctLayerSearchToGroup(SctLayer *self, SctCellSearchState *state);
+extern "C" int sctLayerSearchToCell(SctLayer *self, SctCellSearchState *state);
+extern "C" void sctLayerClearMarks(SctLayer *self, SctGroupPath *path);
 
-extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
+extern "C" void sctLayerSearchCells(SctLayer *self, SctCellSearchArg *arg)
 {
     int startId = arg->m_startCellId;
     if (startId == arg->m_endCellId) {
@@ -454,7 +454,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
         return;
     }
 
-    func_0017DFF0(self, arg->m_groupPath);
+    sctLayerClearMarks(self, arg->m_groupPath);
 
     self->m_cells[arg->m_startCellId].m_searchFlg |= 0x80000000;
     self->m_cells[arg->m_startCellId].m_dist = 0.0f;
@@ -472,7 +472,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
         i++;
         state.m_groupId = (*gp)->m_id;
         gp++;
-        if (func_0017D62C(self, &state) == 0) {
+        if (sctLayerSearchToGroup(self, &state) == 0) {
             found = 0;
             break;
         }
@@ -482,7 +482,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
 
     if (found != 0) {
         state.m_endCellId = arg->m_endCellId;
-        func_0017D9AC(self, &state);
+        sctLayerSearchToCell(self, &state);
     }
 
     arg->m_outPath->m_num = 1;
@@ -498,7 +498,7 @@ extern "C" void func_0017D35C(SctLayer *self, SctCellSearchArg *arg)
     }
 }
 
-extern "C" int func_0017D62C(SctLayer *self, SctCellSearchState *state)
+extern "C" int sctLayerSearchToGroup(SctLayer *self, SctCellSearchState *state)
 {
     int lists[2][32];
     int counts[2];
@@ -585,7 +585,7 @@ update_node:
     return 0;
 }
 
-extern "C" int func_0017D9AC(SctLayer *self, SctCellSearchState *theState)
+extern "C" int sctLayerSearchToCell(SctLayer *self, SctCellSearchState *theState)
 {
     int list[2][32];
     int num[2];
@@ -699,15 +699,15 @@ static inline float sctCellHeight(const SctCell *cell, const float *pos)
     return y;
 }
 
-extern "C" float func_0017DD5C(float margin, SctLayer *self, int cellId, const float *pos)
+extern "C" float sctLayerGetHeight(float margin, SctLayer *self, int cellId, const float *pos)
 {
-    if (func_0017CCE8(self, cellId, pos, margin) == 0) {
+    if (sctLayerIsInCell(self, cellId, pos, margin) == 0) {
         return 100000.0f;
     }
     return sctCellHeight(&self->m_cells[cellId], pos);
 }
 
-extern "C" int func_0017DED0(SctLayer *self, int cellId, const float *pos, float tolY)
+extern "C" int sctLayerFindNeighbor(SctLayer *self, int cellId, const float *pos, float tolY)
 {
     SctCell *cell = &self->m_cells[cellId];
     int i;
@@ -715,7 +715,7 @@ extern "C" int func_0017DED0(SctLayer *self, int cellId, const float *pos, float
     for (i = 0; i < 8; i++) {
         int nb = cell->m_neighbor[i];
         if (nb != -1) {
-            if (func_0017CC68(self, &self->m_cells[nb], pos, tolY, 0.0f) != 0) {
+            if (sctLayerIsOnCell(self, &self->m_cells[nb], pos, tolY, 0.0f) != 0) {
                 return cell->m_neighbor[i];
             }
         }
@@ -738,7 +738,7 @@ extern "C" void clearGroupMarks__8SctLayer(SctLayer *self)
     }
 }
 
-extern "C" void func_0017DFF0(SctLayer *self, SctGroupPath *path)
+extern "C" void sctLayerClearMarks(SctLayer *self, SctGroupPath *path)
 {
     int i;
     int j;
@@ -776,10 +776,10 @@ struct SctRayTable {
 
 extern const SctRayTable c_sctRayTable;
 
-extern "C" int func_0017E0A8(SctLayer *self, const float *arg1, const float *arg2, float tolY)
+extern "C" int sctLayerIsLineClear(SctLayer *self, const float *arg1, const float *arg2, float tolY)
 {
-    SctCell *node = func_0017C8B8(self, arg1, 0, tolY);
-    SctCell *end = func_0017C8B8(self, arg2, 0, tolY);
+    SctCell *node = sctLayerFindCell(self, arg1, 0, tolY);
+    SctCell *end = sctLayerFindCell(self, arg2, 0, tolY);
 
     if (node == 0 || end == 0) {
         return 0;
@@ -846,7 +846,7 @@ swap_order:
     }
 }
 
-extern "C" SctArea *func_0017E3D8(SctLayer *self, const char *name)
+extern "C" SctArea *sctLayerFindArea(SctLayer *self, const char *name)
 {
     int i;
 
@@ -858,9 +858,9 @@ extern "C" SctArea *func_0017E3D8(SctLayer *self, const char *name)
     return 0;
 }
 
-extern "C" void func_0017E464(SctLayer *self, const char *name, int mask)
+extern "C" void sctLayerSetFlags(SctLayer *self, const char *name, int mask)
 {
-    SctArea *area = func_0017E3D8(self, name);
+    SctArea *area = sctLayerFindArea(self, name);
     int i;
 
     if (area != 0) {
@@ -870,9 +870,9 @@ extern "C" void func_0017E464(SctLayer *self, const char *name, int mask)
     }
 }
 
-extern "C" void func_0017E4D0(SctLayer *self, const char *name, int mask)
+extern "C" void sctLayerClearFlags(SctLayer *self, const char *name, int mask)
 {
-    SctArea *area = func_0017E3D8(self, name);
+    SctArea *area = sctLayerFindArea(self, name);
     int i;
 
     if (area != 0) {

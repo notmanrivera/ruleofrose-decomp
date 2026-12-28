@@ -84,8 +84,8 @@ extern const int D_002FC1F8[][8];
 extern "C" {
 
 // External functions called by game/gamstat.cpp (declared once with real types).
-int func_0017D298(SctLayer *, SctPathReq *);
-int func_0017DED0(SctLayer *, int, float *, float);
+int sctLayerSearchPath(SctLayer *, SctPathReq *);
+int sctLayerFindNeighbor(SctLayer *, int, float *, float);
 int gamGetPlayTime(GamMan *);
 void gamClearItems(GamMan *);
 void gamMakePlacedObject(GamMan *, int, unsigned int, int, unsigned short, void *);

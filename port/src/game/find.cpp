@@ -18,7 +18,7 @@ extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath
 extern "C" int scePrintf(const char *format, ...);
 extern "C" float tanf(float);
 extern "C" float fabsf(float);
-extern "C" int func_0017E0A8(SctLayer *theLayer, const float *theFrom, const float *theTo, float theWidth);
+extern "C" int sctLayerIsLineClear(SctLayer *theLayer, const float *theFrom, const float *theTo, float theWidth);
 
 enum { BROWN_WAIT = 1, BROWN_FOLLOW = 2, BROWN_FIND = 4, BROWN_FIND_END = 5, BROWN_DAMAGE = 10, BROWN_WOUND = 13 };  // MagLifeBwnCtrl::m_no
 enum { FIND_GIVES_UP = 0xC };               // its m_data, with the reason in m_unk0C
@@ -97,7 +97,7 @@ static DogVector beside(MagScene *scene, const DogVector &her, float yaw)
         DogVector to = her;
         to.m_x += sinf(way) * 110.0f;
         to.m_z += cosf(way) * 110.0f;
-        if (func_0017E0A8(&scene->getSctMap()->m_layers[0], &her.m_x, &to.m_x, 40.0f) != 0)
+        if (sctLayerIsLineClear(&scene->getSctMap()->m_layers[0], &her.m_x, &to.m_x, 40.0f) != 0)
             return to;
     }
     return her;
@@ -114,7 +114,7 @@ static void sidestep(MagScene *scene, MagLifeBwnCtrl *brown, const DogVector &po
         DogVector to = pos;
         to.m_x += sinf(way) * far;
         to.m_z += cosf(way) * far;
-        if (func_0017E0A8(&scene->getSctMap()->m_layers[0], &pos.m_x, &to.m_x, 20.0f) != 0) {
+        if (sctLayerIsLineClear(&scene->getSctMap()->m_layers[0], &pos.m_x, &to.m_x, 20.0f) != 0) {
             put(brown->m_bwn, to);
             return;
         }

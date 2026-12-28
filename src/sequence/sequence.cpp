@@ -4,8 +4,8 @@
 #include "unk/0020ED9C.h"
 #include "sdk/stdio.h"
 extern MagScene D_006FBD80;
-extern "C" void func_0017C45C(SctMap *self, int arg1, int arg2, int arg3);
-extern "C" void func_0017C4F4(SctMap *self, int arg1, int arg2, int arg3);
+extern "C" void sctMapSetFlags(SctMap *self, int arg1, int arg2, int arg3);
+extern "C" void sctMapClearFlags(SctMap *self, int arg1, int arg2, int arg3);
 // The sequence folder name ("SEQ"), seqInitDir.
 char D_002D9910[0x40] = { 0 };
 
@@ -529,10 +529,10 @@ extern "C" int vmSetSectorFlag(int arg0, int arg1, int arg2, int, int, int)
 {
     switch (arg0 - 0xC8) {
     case 0:
-        func_0017C45C(D_006FBD80.getSctMap(), arg1, arg2, -1);
+        sctMapSetFlags(D_006FBD80.getSctMap(), arg1, arg2, -1);
         break;
     case 1:
-        func_0017C4F4(D_006FBD80.getSctMap(), arg1, arg2, -1);
+        sctMapClearFlags(D_006FBD80.getSctMap(), arg1, arg2, -1);
         break;
     }
     return 0;

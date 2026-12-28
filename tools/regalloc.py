@@ -13,7 +13,7 @@ that should win needs more priority (more uses, a shorter life).
     tools/.venv/Scripts/python.exe tools/regalloc.py game/gamman gamRequestJump
     tools/.venv/Scripts/python.exe tools/regalloc.py unk/MnuPBook pbookRequestFiles --nm
     tools/.venv/Scripts/python.exe tools/regalloc.py bed/bedsubmode push__10BedSubMode --src build/try.cpp
-    tools/.venv/Scripts/python.exe tools/regalloc.py unk/SctLayer func_0017B918 --src a.cpp --compare b.cpp
+    tools/.venv/Scripts/python.exe tools/regalloc.py unk/SctLayer effWater3NewRipple --src a.cpp --compare b.cpp
 
 The function is found by its `;; Function` header (cc1 prints the demangled
 C++ name): an extern "C" name as is, a mangled name by its method part.

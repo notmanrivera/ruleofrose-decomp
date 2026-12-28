@@ -289,7 +289,7 @@ extern "C" void init__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
 }
 
 float vecDistXZ(const float *, const float *);
-extern "C" int func_0017E0A8(SctLayer *, const float *, const float *, float);
+extern "C" int sctLayerIsLineClear(SctLayer *, const float *, const float *, float);
 extern "C" void func_00127558(MagLifeBwnCtrlModeFollow *, MagLifeBwnCtrl *);
 extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFollow *arg0, MagLifeBwnCtrl *arg1)
 {
@@ -343,7 +343,7 @@ extern "C" void live__24MagLifeBwnCtrlModeFollowR14MagLifeBwnCtrl(MagLifeBwnCtrl
         case 2:
             if (sub == 0) {
                 arg1->m_data = 0;
-                if (func_0017E0A8(&arg1->m_scene->getSctMap()->m_layers[0], &pos1.m_x, &pos2.m_x, 40.0f) != 0) {
+                if (sctLayerIsLineClear(&arg1->m_scene->getSctMap()->m_layers[0], &pos1.m_x, &pos2.m_x, 40.0f) != 0) {
                     arg0->m_unk04 = 3;
                 } else {
                     arg0->m_unk04 = 4;
@@ -1956,7 +1956,7 @@ extern "C" int func_0012ADEC(MagLifeBwnCtrl *arg0)
             pp->m_y += pos.m_y;
             pp->m_z += pos.m_z;
             void *hit;
-            func_0017C340(&arg0->m_scene->m_sctMap, (float *)pp, (SctCell **)&hit, 0, 100.0f, 0.0f);
+            sctMapFindCells(&arg0->m_scene->m_sctMap, (float *)pp, (SctCell **)&hit, 0, 100.0f, 0.0f);
             if (hit == 0) {
                 break;
             }
