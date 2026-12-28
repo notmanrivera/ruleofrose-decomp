@@ -22,7 +22,7 @@ extern int D_00727AE4;
 extern int D_00727B0C;
 extern int D_00727B1C;
 
-extern "C" void func_00143D3C(int arg0, const MagFogParam *arg1, int arg2, float f0, float f1, float f2, float f3)
+extern "C" void sceneFadeFogDist(int arg0, const MagFogParam *arg1, int arg2, float f0, float f1, float f2, float f3)
 {
     MagFogParam local;
 
@@ -32,10 +32,10 @@ extern "C" void func_00143D3C(int arg0, const MagFogParam *arg1, int arg2, float
     local.m_min = f1;
     local.m_far = f2;
     local.m_max = f3;
-    func_00143D7C((MagScene *)arg0, &local, arg2);
+    sceneFadeFog((MagScene *)arg0, &local, arg2);
 }
 
-extern "C" void func_00143D7C(MagScene *arg0, MagFogParam *arg1, int arg2)
+extern "C" void sceneFadeFog(MagScene *arg0, MagFogParam *arg1, int arg2)
 {
     MagFogParam *p = &arg0->m_fogBlock.m_to;
 
@@ -52,7 +52,7 @@ extern "C" void func_00143D7C(MagScene *arg0, MagFogParam *arg1, int arg2)
     arg0->m_fogBlock.m_frame = 0;
 }
 
-extern "C" void func_00143EEC(MagScene *arg0, float *arg1, int arg2)
+extern "C" void sceneAddFog(MagScene *arg0, float *arg1, int arg2)
 {
     MagFogParam local = arg0->m_fogBlock.m_to;
     local.m_color[0] += arg1[0];
@@ -63,7 +63,7 @@ extern "C" void func_00143EEC(MagScene *arg0, float *arg1, int arg2)
     local.m_min += arg1[5];
     local.m_far += arg1[6];
     local.m_max += arg1[7];
-    func_00143D7C(arg0, &local, arg2);
+    sceneFadeFog(arg0, &local, arg2);
 }
 
 extern "C" void sceneStepFog(MagScene *arg0)

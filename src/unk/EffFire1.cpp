@@ -893,7 +893,7 @@ extern "C" void func_00172934(int arg0, int arg1)
         dst.m_color[3] = src.m_color[3] - dst.m_color[3];
     }
     float *color = (float *)&dst;
-    func_00143EEC(D_006E9840.getScene(), color, arg1);
+    sceneAddFog(D_006E9840.getScene(), color, arg1);
 }
 
 EffFog3::~EffFog3()

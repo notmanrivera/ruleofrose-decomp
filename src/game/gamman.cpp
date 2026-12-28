@@ -1887,7 +1887,7 @@ extern "C" void func_001C651C(GamMan *arg0)
         char *target = base + i * (int)sizeof(MagFogParam);
         i = i * (int)sizeof(MagFogParam) + off;
         target += off;
-        func_00143D7C((MagScene *)(p + (int)offsetof(MagSystem, m_scene)), (MagFogParam *)target, 0);
+        sceneFadeFog((MagScene *)(p + (int)offsetof(MagSystem, m_scene)), (MagFogParam *)target, 0);
         reinterpret_cast<MagFogParam *>(base + i)->m_color[0] = -1.0f;
     }
 }

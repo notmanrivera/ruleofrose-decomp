@@ -195,7 +195,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
         req.m_size = 0x800;
         req.m_unk20 = 1;
         if (reader.func_001BE524(&req, 0) >= 0) {
-            self->func_0013C328(buf);
+            self->setOptions(buf);
         }
     }
 
@@ -304,7 +304,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD50);
 #include "mag/magscenecamera.h"
 extern "C" void func_00215BB4(float *);
 extern "C" void sceneSetFarClip(MagScene *, float);
-extern "C" void func_00143D7C(MagScene *, MagFogParam *, int);
+extern "C" void sceneFadeFog(MagScene *, MagFogParam *, int);
 extern "C" int func_0017C1F4(SctMap *, SctMapHeader *, int);
 extern "C" void func_00140030(MagScene *, int, BedPfh *, I3dDraw *);
 void utlStrCopy(char *, int, const char *);
@@ -406,7 +406,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
             self->m_fogBlock.m_base.m_min = (float)param->m_fogMin / 100.0f;
             self->m_fogBlock.m_base.m_far = (float)param->m_fogFar;
             self->m_fogBlock.m_base.m_max = (float)param->m_fogMax / 100.0f;
-            func_00143D7C(self, &self->m_fogBlock.m_base, 0);
+            sceneFadeFog(self, &self->m_fogBlock.m_base, 0);
             self->m_unk2AA84 = 1;
             if (pfh.getFileSize(i) > 0x20) {
                 self->m_defaultSndId = param->m_defaultSndId;

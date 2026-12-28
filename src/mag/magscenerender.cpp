@@ -9,15 +9,15 @@
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" void func_00139664(MagScene *, I3dDraw *, DogActor *, DogEntity *);
-extern "C" void func_00139B4C(MagScene *, int, I3dDraw *, DogActor *, float (*)[4]);
+extern "C" void sceneRenderActorToTex(MagScene *, I3dDraw *, DogActor *, DogEntity *);
+extern "C" void sceneRenderShadowTex(MagScene *, int, I3dDraw *, DogActor *, float (*)[4]);
 extern "C" int func_0021A8E0(tag_I3rRoot_s *);
-extern "C" void func_0013AB30(MagScene *, int, int, I3dDraw *, int, int, I3dViewState *);
+extern "C" void sceneDrawShadow(MagScene *, int, int, I3dDraw *, int, int, I3dViewState *);
 // Draws theActor (its topmost parent) mirrored in the plane m_mirrorAxis (0: x,
 // 1: z, 2: y, the floor) at m_mirrorPos, when it and the camera are on the same
 // side: position and scale are flipped, drawn and put back.
-extern "C" void func_0013B870(MagScene *, DogActor *, void *);
-extern "C" void func_0013B20C(MagScene *, I3dRenderStage *);
+extern "C" void sceneDrawMirrored(MagScene *, DogActor *, void *);
+extern "C" void sceneDrawMaps(MagScene *, I3dRenderStage *);
 float vecDist(const float *, const float *);
 #include "dog/doglightpool.h"
 extern "C" void func_002372D0(float *, const float *);
@@ -62,19 +62,19 @@ struct MagSceneLayerView {
     MagSceneLayerEntry m_layers[4];
 };
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" void func_00139540(MagScene *scene, int theN)
+extern "C" void sceneReleaseTex(MagScene *scene, int theN)
 {
     scene->m_tex_info.releaseTex(theN);
 }
 
 
-extern "C" void func_00139568(MagScene *scene, const char *theTo, const char *theFrom)
+extern "C" void sceneReplaceTex(MagScene *scene, const char *theTo, const char *theFrom)
 {
     scene->m_tex_info.replaceTex(theTo, theFrom);
 }
 
 
-extern "C" void func_00139590(I3dRenderStage *arg0, int arg1, int arg2)
+extern "C" void stageSetFrameEnv(I3dRenderStage *arg0, int arg1, int arg2)
 {
     unsigned long long *p;
 
@@ -84,7 +84,7 @@ extern "C" void func_00139590(I3dRenderStage *arg0, int arg1, int arg2)
     func_00223398(arg0, func_0021B490(p + 2, 8, 0x30, (arg2 & 1) ? (arg1 + 0x150) : (arg1 + 0x60), 0, 0x50000008));
 }
 
-extern "C" int func_0013963C(MagScene *scene)
+extern "C" int sceneGetDrawFlags(MagScene *scene)
 {
     int mode = scene->m_sub_mode.m_mode;
     if (mode == 8) {
@@ -93,7 +93,7 @@ extern "C" int func_0013963C(MagScene *scene)
     return (mode == 7) ? 0x200 : 0x101;
 }
 
-extern "C" void func_00139664(MagScene *scene, I3dDraw *arg1, DogActor *actor, DogEntity *arg3)
+extern "C" void sceneRenderActorToTex(MagScene *scene, I3dDraw *arg1, DogActor *actor, DogEntity *arg3)
 {
     I3dLightList light;
     float mat[4][4];
@@ -145,7 +145,7 @@ extern "C" void func_00139664(MagScene *scene, I3dDraw *arg1, DogActor *actor, D
     actor->vfunc19((void *)renderStage, 1, arg3);
 }
 
-extern "C" void func_00139920(MagScene *scene, I3dDraw *arg1, I3dLightState *arg2, const float *arg3, const float *arg4)
+extern "C" void sceneRenderMapToTex(MagScene *scene, I3dDraw *arg1, I3dLightState *arg2, const float *arg3, const float *arg4)
 {
     I3dRenderStage *renderStage = func_0021F7E0(arg1, 1000.0f);
     ((renderStage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x127, D_002EDFE8));
@@ -177,7 +177,7 @@ extern "C" void func_00139920(MagScene *scene, I3dDraw *arg1, I3dLightState *arg
     q->m_x1 = b;
     q->m_x0 = b;
     func_00223260(renderStage, func_00226C58(arg1, q, mat));
-    func_0013B20C(scene, renderStage);
+    sceneDrawMaps(scene, renderStage);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EDFB0);
@@ -212,7 +212,7 @@ struct ShadowMat {
 // light (m_shadow_type 1: the directional one; else the nearest point light,
 // cross-fading over 60 frames when it changes). theOut: the matrix that
 // projects the scene onto that texture.
-extern "C" void func_00139B4C(MagScene *scene, int theCount, I3dDraw *theDraw, DogActor *actor, float (*theOut)[4])
+extern "C" void sceneRenderShadowTex(MagScene *scene, int theCount, I3dDraw *theDraw, DogActor *actor, float (*theOut)[4])
 {
     I3dLightList light;
     float mat[4][4];
@@ -358,14 +358,14 @@ extern "C" void func_00139B4C(MagScene *scene, int theCount, I3dDraw *theDraw, D
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE0B8);
 
-extern "C" void func_0013A464(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
+extern "C" void sceneDrawActorPicture(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
 {
     if (scene->m_unk2A9C4 >= 0) {
         if (isAliveModel2EE(scene->getActor(scene->m_unk2A9C4))) {
-            func_00139664(scene, arg1, scene->getActor(scene->m_unk2A9C4), 0);
+            sceneRenderActorToTex(scene, arg1, scene->getActor(scene->m_unk2A9C4), 0);
             I3dRenderStage *renderstage = func_0021F7E0(arg1, 1000.0f);
             ((0 != renderstage) ? (void)0 : ror_assert(D_002EDFD0, 0x4BB, "__null != renderstage"));
-            func_00139590(renderstage, arg2, arg3);
+            stageSetFrameEnv(renderstage, arg2, arg3);
         }
     }
 }
@@ -383,7 +383,7 @@ static inline int nodeIndexForShadow(const DogModel *model, const char *p)
     return func_0022B3D8(model->m_i3r_root, p);
 }
 
-extern "C" void func_0013A57C(MagScene *scene, I3dRenderStage *stage)
+extern "C" void sceneDrawBlobShadows(MagScene *scene, I3dRenderStage *stage)
 {
     Arg223558 q = { 1.0f, &scene->m_common_tex[0], 1, 0, 0, 0 };
     I3dRenderNode *tex = func_00223558(stage, &q);
@@ -437,7 +437,7 @@ extern "C" void func_0013A57C(MagScene *scene, I3dRenderStage *stage)
     func_002232F0(stage, pkt);
 }
 
-extern "C" void func_0013A924(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
+extern "C" void sceneDrawShadows(MagScene *scene, I3dDraw *arg1, int arg2, int arg3)
 {
     int *flg = scene->m_unk29120;
     int count = 0;
@@ -454,21 +454,21 @@ extern "C" void func_0013A924(MagScene *scene, I3dDraw *arg1, int arg2, int arg3
                 }
                 I3dViewState *vs = func_00226C58(arg1, &scene->m_shadow_view, scene->getCamera()->getViewMatrix());
                 ((vs != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x587, "vs != __null"));
-                func_0013AB30(scene, i, count++, arg1, arg2, arg3, vs);
+                sceneDrawShadow(scene, i, count++, arg1, arg2, arg3, vs);
             }
         }
     }
 }
 
-extern "C" void func_0013AB30(MagScene *scene, int theChara, int theCount, I3dDraw *arg3, int arg4, int arg5, I3dViewState *arg6)
+extern "C" void sceneDrawShadow(MagScene *scene, int theChara, int theCount, I3dDraw *arg3, int arg4, int arg5, I3dViewState *arg6)
 {
     ((theChara >= 0 && theChara < 128) ? (void)0 : ror_assert(D_002EDFD0, 0x592, "theChara >= 0 && theChara < 128"));
     ((theCount >= 0 && theCount < 10) ? (void)0 : ror_assert(D_002EDFD0, 0x593, D_002EE020));
     if (theChara >= 0) {
-        func_00139B4C(scene, theCount, arg3, scene->getActor(theChara), (float (*)[4])&scene->m_fogBlock);
+        sceneRenderShadowTex(scene, theCount, arg3, scene->getActor(theChara), (float (*)[4])&scene->m_fogBlock);
         I3dRenderStage *renderstage = func_0021F7E0(arg3, (float)theCount * 10.0f + 705.0f);
         ((renderstage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x5A2, "renderstage != __null"));
-        func_00139590(renderstage, arg4, arg5);
+        stageSetFrameEnv(renderstage, arg4, arg5);
         func_00223240(renderstage, func_0021B148(arg3, (I3dLightList *)scene->m_shadow));
         func_00223260(renderstage, arg6);
         DogModel *m = &((MagSceneLayerView *)scene)->m_layers[0].m_model[1];
@@ -577,7 +577,7 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *arg1)
     }
 }
 
-extern "C" void func_0013B20C(MagScene *scene, I3dRenderStage *arg1)
+extern "C" void sceneDrawMaps(MagScene *scene, I3dRenderStage *arg1)
 {
     MagSceneLayerEntry *p = ((MagSceneLayerView *)scene)->m_layers;
     for (int i = 0; i < 4; i++, p++) {
@@ -603,7 +603,7 @@ static inline bool isClear(int trans)
 {
     return trans != 0;
 }
-extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem *theArray, int theMax, int theTransparent)
+extern "C" int sceneMakeActorList(MagScene *scene, int *theNumChild, MagSceneSortItem *theArray, int theMax, int theTransparent)
 {
     ((theArray) ? (void)0 : ror_assert(D_002EDFD0, 0x6E6, D_002EE1D0));
     ((128 <= theMax) ? (void)0 : ror_assert(D_002EDFD0, 0x6E7, "128 <= theMax"));
@@ -656,7 +656,7 @@ extern "C" int func_0013B2AC(MagScene *scene, int *theNumChild, MagSceneSortItem
     return count;
 }
 
-extern "C" void func_0013B580(MagScene *scene, MagSceneSortItem *theArray, int theMax, int theNumChild)
+extern "C" void sceneSortActorList(MagScene *scene, MagSceneSortItem *theArray, int theMax, int theNumChild)
 {
     ((theArray) ? (void)0 : ror_assert(D_002EDFD0, 0x738, D_002EE1D0));
     ((128 >= theMax) ? (void)0 : ror_assert(D_002EDFD0, 0x739, "128 >= theMax"));
@@ -671,7 +671,7 @@ extern "C" void func_0013B580(MagScene *scene, MagSceneSortItem *theArray, int t
     }
 }
 
-extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int theMaxArray, I3dRenderStage **theRenderStage, int theMaxStage, int arg5)
+extern "C" void sceneDrawActors(MagScene *scene, MagSceneSortItem *theArray, int theMaxArray, I3dRenderStage **theRenderStage, int theMaxStage, int arg5)
 {
     ((theArray) ? (void)0 : ror_assert(D_002EDFD0, 0x75E, D_002EE1D0));
     ((theMaxArray > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x75F, "theMaxArray > 0"));
@@ -686,7 +686,7 @@ extern "C" void func_0013B650(MagScene *scene, MagSceneSortItem *theArray, int t
             ((pactor) ? (void)0 : ror_assert(D_002EDFD0, 0x770, "pactor"));
             lightsetno = pactor->getLightID();
             ((lightsetno < theMaxStage) ? (void)0 : ror_assert(D_002EDFD0, 0x773, "lightsetno < theMaxStage"));
-            func_0013B870(scene, pactor, theRenderStage[lightsetno]);
+            sceneDrawMirrored(scene, pactor, theRenderStage[lightsetno]);
         }
     }
     if (theMaxArray <= 0) return;
@@ -728,7 +728,7 @@ static inline void setScale3(DogEntityEx *p, const float *v)
     p->m_dirty = 1;
 }
 
-extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
+extern "C" void sceneDrawMirrored(MagScene *arg0, DogActor *arg1, void *arg2)
 {
     const int axis_tbl[4] = { 0, 2, 1, 0 };
     float pos[4];
@@ -788,13 +788,13 @@ extern "C" void func_0013B870(MagScene *arg0, DogActor *arg1, void *arg2)
 extern "C" void func_0013BCB8(void) {
 }
 
-extern "C" void func_001406B8(MagScene *, I3dDraw *);
-extern "C" void func_00140E88(MagScene *, I3dDraw *, int);
+extern "C" void sceneDrawTenkyu(MagScene *, I3dDraw *);
+extern "C" void sceneDrawFocus(MagScene *, I3dDraw *, int);
 
 // Draws the scene: updates the views when the field of view changes, makes a
 // render stage per light set, then sorts and draws the actors, the map, the
 // life objects, the effects and the 2D layer.
-void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
+void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
 {
     DogTexInfo *tex = &m_tex_info;
     if (tex->m_dirty) {
@@ -867,17 +867,17 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
                 0x49, 0));
     }
 
-    int res = func_0013963C(this);
+    int res = sceneGetDrawFlags(this);
     if (res & 0xFF00) {
         MagSceneSortItem sort[128];
         int numChild;
         int transparent = (res >> 9) & 1;
-        int n = func_0013B2AC(this, &numChild, sort, 0x80, transparent);
+        int n = sceneMakeActorList(this, &numChild, sort, 0x80, transparent);
         if (n > 0) {
             if (numChild > 0) {
-                func_0013B580(this, sort, n, numChild);
+                sceneSortActorList(this, sort, n, numChild);
             }
-            func_0013B650(this, sort, n, renderstage, 8, transparent);
+            sceneDrawActors(this, sort, n, renderstage, 8, transparent);
         }
     }
 
@@ -886,8 +886,8 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     I3dRenderStage *pStage = renderstage[0];
     if (res & 1) {
         sceneDrawStrips(this, pStage);
-        func_001406B8(this, theDraw);
-        func_0013B20C(this, pStage);
+        sceneDrawTenkyu(this, theDraw);
+        sceneDrawMaps(this, pStage);
         m_life_man.render(pStage, 0);
         m_life_man.render(pStage, 0x4000);
         if (m_unk2A9C8 & 2) {
@@ -903,12 +903,12 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
                 ror_assert(D_002EDFD0, 0x9AC, "pViewStatus != __null");
             }
             func_00223260(pStage, pViewStatus);
-            func_0013A57C(this, pStage);
+            sceneDrawBlobShadows(this, pStage);
         }
         if (m_unk2A9C4 >= 0) {
-            func_0013A464(this, theDraw, (int)theDb, theFrame);
+            sceneDrawActorPicture(this, theDraw, (int)theDb, theFrame);
         } else {
-            func_0013A924(this, theDraw, (int)theDb, theFrame);
+            sceneDrawShadows(this, theDraw, (int)theDb, theFrame);
         }
         func_00177830((EffMan *)m_eff_man, theDraw);
     }
@@ -923,6 +923,6 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         func_00223398(pStage, func_0021B550(func_00223378(pStage), 0x47, 0x5000D));
         m_life_man.render(pStage, 0x8000);
     }
-    func_00140E88(this, theDraw, theFrame);
+    sceneDrawFocus(this, theDraw, theFrame);
     func_001924E0((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
 }

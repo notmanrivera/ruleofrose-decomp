@@ -9,7 +9,7 @@ enum {
     UTLVB_TYPE_STR = 3
 };
 
-void MagScene::func_0013C29C()
+void MagScene::renderPostProcess()
 {
     MagLifeControlChara *pc = (MagLifeControlChara *)&m_pc;
     if (pc->m_actor) {
@@ -93,7 +93,7 @@ static const MagOption sOption[] = {
     { 0, -1 },
     { 0, 0 },
 };
-void MagScene::func_0013C328(char *theText)
+void MagScene::setOptions(char *theText)
 {
     int n = txtParse(m_option_bucket, 16, theText);
     for (int i = 0; i < n; i++) {

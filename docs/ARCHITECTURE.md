@@ -350,8 +350,8 @@ table and stops with the i3d package version if they differ
 4. `func_0017F200`: the sound driver's frame (`snd/sndman`), which also
    runs the movie player;
 5. `beginDraw()` (line 940, starts an i3d draw with `func_0021F6A0`);
-6. `m_scene.func_0013BCC0(...)`: **scene render** (`mag/magscenerender`,
-   still assembly), then `func_0013C29C` (`mag/magsceneoption`);
+6. `m_scene.render(...)`: **scene render** (`mag/magscenerender`,
+   still assembly), then `renderPostProcess` (`mag/magsceneoption`);
 7. `func_0021F200` closes the i3d draw; `endFrame()` (line 1152),
    `waitVSync()` (line 1190), `sendPacket()`; frame count + 1.
 
@@ -414,7 +414,7 @@ flowchart TD
     SceneUpd --> Actors["sceneUpdateActors<br/>DogActor::updateMotion x128"]
     Update --> SndFrame["SndMan frame<br/>func_0017F200"]
     Update --> Draw["beginDraw, i3d"]
-    Draw --> SceneDraw["MagScene::func_0013BCC0<br/>scene render, asm"]
+    Draw --> SceneDraw["MagScene::render<br/>scene render, asm"]
     SceneDraw --> LifeRender["MagLifeManager::render"]
     SceneDraw --> EffRender["EffMan render<br/>func_00177830"]
     SceneDraw --> End["endFrame, waitVSync, sendPacket"]
@@ -1126,7 +1126,7 @@ flowchart TD
   `processPad`, [section 13](#13-menus)) is inferred; renaming the
   placeholders and checking that the build is still identical would
   confirm it.
-- What the scene render (`MagScene::func_0013BCC0`, `mag/magscenerender`)
+- What the scene render (`MagScene::render`, `mag/magscenerender`)
   does in which order; it is still assembly.
 - The cut between `mag/maglifewindow` and `mag/maglifetest` near 0x1308BC
   (open in `APPLY_NAMES.md`), and between `msg/msgman` and `mcd/mcdman`

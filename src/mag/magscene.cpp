@@ -643,7 +643,7 @@ extern "C" void sceneStepFog(MagScene *);
 extern "C" void func_0017772C(EffMan *);
 extern "C" void sceneUpdateCamera(MagScene *);
 extern "C" void sceneTurnTenkyu(MagScene *);
-extern "C" void func_00140C68(MagScene *);
+extern "C" void sceneStepFocus(MagScene *);
 extern "C" void camPathSwitch(MagScene *);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void sceneOpenMenu(MagScene *, int);
@@ -695,7 +695,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         transform__11DogEntityEx(&m_camera);
         sceneTurnBillboards(this);
         sceneTurnTenkyu(this);
-        func_00140C68(this);
+        sceneStepFocus(this);
         if (m_pc.getActor()) {
             sub->set(1);
         }
@@ -769,13 +769,13 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
 #endif
         sceneTurnBillboards(this);
         sceneTurnTenkyu(this);
-        func_00140C68(this);
+        sceneStepFocus(this);
     } else if (mode == 3) {
         int done = 0;
         sceneStepFog(this);
         m_life_man.live(1);
         sceneTurnTenkyu(this);
-        func_00140C68(this);
+        sceneStepFocus(this);
         if (m_sub_mode.m_unk08 == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
@@ -830,7 +830,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         sceneLiveBwn(this);
         sceneUpdateActors(this, 0);
         sceneTurnTenkyu(this);
-        func_00140C68(this);
+        sceneStepFocus(this);
         if (m_sub_mode.m_unk08 == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
@@ -868,7 +868,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         func_0017772C((EffMan *)m_eff_man);
         m_life_man.live(1);
         sceneTurnTenkyu(this);
-        func_00140C68(this);
+        sceneStepFocus(this);
         m_pc.live();
         sceneUpdateActors(this, 1);
 #line 1445
@@ -895,7 +895,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         transform__11DogEntityEx(&m_camera);
         sceneTurnBillboards(this);
         sceneTurnTenkyu(this);
-        func_00140C68(this);
+        sceneStepFocus(this);
     }
 }
 
@@ -2002,7 +2002,7 @@ inline MagScenePBookStorage::~MagScenePBookStorage()
     ((MagLife0 *)pbook)->MagLife0::~MagLife0();
 }
 
-extern "C" void func_00140A84(MagScene *);
+extern "C" void sceneInitFocus(MagScene *);
 extern "C" void func_001AE954(MnuItem *);
 extern "C" void __6MnuMap(MnuMap *);
 extern "C" void func_0019A52C(MnuStock *);
@@ -2194,7 +2194,7 @@ MagScene::MagScene()
         m_map[i].m_lights = 0;
         memset(&m_map[i].m_tenkyu, 0, sizeof(MagTenkyu));
     }
-    func_00140A84(this);
+    sceneInitFocus(this);
     m_defaultSndId = 0;
     m_unk2A9C4 = -1;
     m_unk2A9C8 = 3;

@@ -575,7 +575,7 @@ extern "C" void func_001C6470(GamMan *);
 extern "C" void func_001C651C(GamMan *);
 extern "C" void func_001D2494(GamMan *, int);
 extern "C" void func_001D25E4(GamMan *, int);
-extern "C" void func_00143D7C(MagScene *, MagFogParam *, int);
+extern "C" void sceneFadeFog(MagScene *, MagFogParam *, int);
 extern "C" void func_001F5244(TskAttach *, unsigned int, int, const char *);
 
 static inline MagFogParam *curFog(MagScene *theScene) { return &theScene->m_fogBlock.m_cur; }
@@ -766,7 +766,7 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
         v = theVal[7];
         fog.m_max = v;
         if (theVal2 == 0) {
-            func_00143D7C(D_006E9840.getScene(), &fog, 0);
+            sceneFadeFog(D_006E9840.getScene(), &fog, 0);
         } else {
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
             func_001F184C(task, 0xC, &fog, theVal2);
@@ -778,14 +778,14 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
         MagFogParam fog = *curFog(&D_006FBD80);
         fog.m_near = theVal[0];
         fog.m_min = *(float *)theVal2;
-        func_00143D7C(&D_006FBD80, &fog, 0);
+        sceneFadeFog(&D_006FBD80, &fog, 0);
         break;
     }
     case 405: {
         MagFogParam fog = *curFog(&D_006FBD80);
         fog.m_far = theVal[0];
         fog.m_max = *(float *)theVal2;
-        func_00143D7C(&D_006FBD80, &fog, 0);
+        sceneFadeFog(&D_006FBD80, &fog, 0);
         break;
     }
     case 60: {

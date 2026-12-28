@@ -605,7 +605,7 @@ extern "C" int func_001F2EC4(TskFrameFunc *arg0)
 extern "C" void func_001E7544(GamTaskMan *, int);
 extern "C" void func_0017762C(EffMan *);
 extern "C" void func_001CB638(GamMan *);
-extern "C" void func_00140B20(MagScene *, int);
+extern "C" void sceneSetFocusMode(MagScene *, int);
 extern "C" void func_001F438C(TskMovie *, const char *);
 #ifdef ROR_ENHANCE
 #include "enhance.h"
@@ -670,7 +670,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
         if (arg0->m_cnt-- <= 0) {
             arg0->m_cnt = 0x28;
             MagScene *scene = D_006E9840.getScene();
-            func_00140B20(scene, 0);
+            sceneSetFocusMode(scene, 0);
             requestFadeIn(scene, arg0->m_cnt, 7, 0);
             TskMovie *task = (TskMovie *)operator new(sizeof(TskMovie));
             func_001F438C(task, movie);
@@ -901,7 +901,7 @@ extern "C" int func_001F3C44(TskFrameFunc *arg0)
         stack[5] = f5;
         stack[6] = f6;
         stack[7] = f7;
-        func_00143D7C(D_006E9840.getScene(), (MagFogParam *)stack, 0);
+        sceneFadeFog(D_006E9840.getScene(), (MagFogParam *)stack, 0);
         arg0->m_cnt++;
         return 0;
     }

@@ -342,7 +342,7 @@ struct MagSceneFocusLerp {
 };
 
 // MagScene's fog block at +0x2AA90 (initContext sets it up;
-// unk/MagLifeWindowDebug.cpp's func_00143D7C and sceneStepFog fade it).
+// unk/MagLifeWindowDebug.cpp's sceneFadeFog and sceneStepFog fade it).
 struct MagFogBlock {
     unsigned char m_unk00[0x40];    // +0x00
     unsigned char m_unk40;          // +0x40
@@ -480,7 +480,7 @@ public:
     MagSceneMapModels m_map[4];     // +0x29540..+0x2A9BF
     int m_unk2A9C0;                 // +0x2A9C0
     int m_unk2A9C4;                 // +0x2A9C4
-    int m_unk2A9C8;                 // +0x2A9C8: func_0013BCC0 tests bit 1
+    int m_unk2A9C8;                 // +0x2A9C8: render tests bit 1
     float m_unk2A9CC;               // +0x2A9CC
     int m_shadow[4];                // +0x2A9D0
     int m_shadow_direct_on;         // +0x2A9E0
@@ -596,14 +596,14 @@ public:
     int addCharaByID(I3dDraw *theDraw, int theA, const char *thePack);
     void loadPcMotion(int theA, int theB, int theC);
     void loadActorMotion(int theA, int theB, int theC);
-    void func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame);
+    void render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame);
     MagLifeWindow *func_00143114(int theLevel) asm("func_00143114");
     void func_0014313C(const BedPad &thePad0, const BedPad &thePad1) asm("func_0014313C");
     int func_0014324C(int theLevel) asm("func_0014324C");
     void func_00143430(int theLevel) asm("func_00143430");
-    void func_0013C29C();
+    void renderPostProcess();
     void func_0013C2EC(const DogVector &thePos, const DogVector &theDir);
-    void func_0013C328(char *theText) asm("func_0013C328");
+    void setOptions(char *theText) asm("setOptions");
     void func_0013CAF0(int theA, int theB, int *theOpt);
     void func_0013D5AC(int *theOut);
     void func_0013F07C(int theA = 0) asm("func_0013F07C");

@@ -9,10 +9,10 @@ union MagFogParam;
 
 // Sets theScene's fog (MagScene::m_fogBlock) to *theFog: at once when
 // theFrames <= 0, otherwise from the current one over theFrames frames.
-extern "C" void func_00143D7C(MagScene *theScene, MagFogParam *theFog, int theFrames);
+extern "C" void sceneFadeFog(MagScene *theScene, MagFogParam *theFog, int theFrames);
 
-// func_00143D7C with the current fog plus theDelta's 8 floats.
-extern "C" void func_00143EEC(MagScene *theScene, float *theDelta, int theFrames);
+// sceneFadeFog with the current fog plus theDelta's 8 floats.
+extern "C" void sceneAddFog(MagScene *theScene, float *theDelta, int theFrames);
 
 // func_0012A71C
 extern "C" void func_00144308(int theArg);

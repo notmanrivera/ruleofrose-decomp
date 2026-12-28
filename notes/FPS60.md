@@ -24,7 +24,7 @@ such test.
 ## B: one step, two pictures
 
 `MagSystem::update` runs the logic (`update`) and then the draw
-(`func_0013BCC0`). After the draw, hold its packet, draw once more with the
+(`render`). After the draw, hold its packet, draw once more with the
 *half* data, show the half for one vsync and the full picture for the next.
 The full picture comes 1/60 s later than today.
 
@@ -53,7 +53,7 @@ Menus, texts and films stay as they are.
 | Function | What it moves |
 |---|---|
 | `DogActor::vfunc12` | `m_poseCount`, the turn `m_rot_y_aar`, the pose (`blendPosture`, with `m_time` in `stepTimer`), `nextStep()` |
-| `func_00139B4C` | `stepShadowCount()` |
+| `sceneRenderShadowTex` | `stepShadowCount()` |
 | `sceneDrawStrips` | life of the strips |
 | `sprStepMove`, `sprStepAnim`, `sprStepColor`, `sprDraw` | sprites of menus and bars: place, picture, colour, show and hide |
 | `render__13MagLifeWindow…` | fade of text windows |
@@ -66,7 +66,7 @@ Found by following names; calls through vtables may hide more. Test 1 finds them
 **The loop (about 5 places):** draw, wait and send twice in `update`, with a
 rate of 1 for each picture; and the readers of the low bit of `m_frame`, which
 picks a buffer (`func_00181204`, `sceGsSwapDBuff`, `func_0018BEF8`, `theFrame`
-of `func_0013BCC0`), need the picture's number. `m_frame` still counts steps.
+of `render`), need the picture's number. `m_frame` still counts steps.
 i3d needs one more packet buffer.
 
 **When a step is late, leave the half picture out:** the game keeps its speed.
@@ -120,7 +120,7 @@ not fit, the Vita stays at 30, and B does that by itself.
 
 ## Not known
 
-- The mirror (`func_0013B870`) draws a model twice in one picture, so the kept
+- The mirror (`sceneDrawMirrored`) draws a model twice in one picture, so the kept
   copy needs the call's number. It also counts the blend twice per step there;
   that is the original's, leave it.
 - Whether a held packet still points at data that the half picture changes.

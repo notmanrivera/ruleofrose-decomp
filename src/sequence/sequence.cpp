@@ -568,9 +568,9 @@ extern "C" int func_0020DEA8(int arg0, int *arg1, int *arg2)
 #include "game/gamman.h"
 #include "unk/EffMan.h"
 extern "C" int func_0020DEA8(int, int *, int *);
-extern "C" void func_00140B20(MagScene *, int);
-extern "C" void func_00140D94(MagScene *, int, float, float, int);
-extern "C" float func_00140E60(MagScene *, MagSceneFocusLerp *, float, float, int);
+extern "C" void sceneSetFocusMode(MagScene *, int);
+extern "C" void sceneMoveFocusDist(MagScene *, int, float, float, int);
+extern "C" float focusLerpStart(MagScene *, MagSceneFocusLerp *, float, float, int);
 extern "C" void func_001CBA0C(GamMan *, void *, int);
 extern "C" int func_001CBAFC(GamMan *, int);
 extern "C" void func_001CBB80(GamMan *, int);
@@ -617,7 +617,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
     case 0x0D:
         switch ((unsigned int)arg1) {
         case 0:
-            func_00140B20(D_006E9840.getScene(), ((int *)arg2)[0]);
+            sceneSetFocusMode(D_006E9840.getScene(), ((int *)arg2)[0]);
             break;
         case 1:
         {
@@ -625,7 +625,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
             float strength = arg->m_strength;
             float rate = arg->m_rate;
             int frames = arg->m_frames;
-            D_006FBD80.m_focus.m_strength = func_00140E60(&D_006FBD80, &D_006FBD80.m_focus.m_lerpStrength,
+            D_006FBD80.m_focus.m_strength = focusLerpStart(&D_006FBD80, &D_006FBD80.m_focus.m_lerpStrength,
                                                           strength < 0.0f ? D_006FBD80.m_focus.m_strength : strength,
                                                           rate, frames);
             break;
@@ -633,7 +633,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
         case 2:
         {
             SeqFocusFar *arg = (SeqFocusFar *)arg2;
-            func_00140D94(D_006E9840.getScene(), arg->m_which, arg->m_far, arg->m_rate, arg->m_frames);
+            sceneMoveFocusDist(D_006E9840.getScene(), arg->m_which, arg->m_far, arg->m_rate, arg->m_frames);
             break;
         }
         default:

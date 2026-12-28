@@ -24,6 +24,6 @@ struct MagSceneFocusGif {
 };
 
 // Starts the focus script theScript of theSize bytes (mag/magscenefocus.cpp).
-extern "C" void func_001417E4(MagScene *self, void *theScript, int theSize);
+extern "C" void sceneStartFocusScript(MagScene *self, void *theScript, int theSize);
 
 #endif // MAG_MAGSCENEFOCUS_H

@@ -1256,7 +1256,7 @@ extern "C" int EffWater3__vfunc_02(EffWater3 *arg0, EffWater3Arg *arg1)
             rect.m_far = 1500.0f - rect.m_far;
             rect.m_max = 0.5f - rect.m_max;
         }
-        func_00143EEC(D_00298E08, (float *)&rect, 0);
+        sceneAddFog(D_00298E08, (float *)&rect, 0);
     }
     D_00298E1C++;
     return 1;

@@ -83,10 +83,10 @@ small part of what `gs.cpp` and `gsgl.cpp` do already.
 
 | Effect | How |
 |---|---|
-| Focus | `func_00140FDC` copies the picture to 256 x 256 (frame 0x138), `func_00141184` draws it back at a distance; up to three times |
-| Shadow of a character | `func_00139B4C` draws it from the light into frame 0x118; `func_0013AB30` draws the ground again with it. Up to 10 |
+| Focus | `focusCopyPicture` copies the picture to 256 x 256 (frame 0x138), `focusDrawPicture` draws it back at a distance; up to three times |
+| Shadow of a character | `sceneRenderShadowTex` draws it from the light into frame 0x118; `sceneDrawShadow` draws the ground again with it. Up to 10 |
 | Menu over the game | `unk/0018BD94.cpp`: the last picture as a texture |
-| Mirror | no reading: `func_0013B870` draws the model again |
+| Mirror | no reading: `sceneDrawMirrored` draws the model again |
 
 Each is a target and a texture, which any chip does. On one that draws in tiles
 every change of target costs (G), so join the focus passes.

@@ -931,8 +931,8 @@ void MagSystem::update()
     m_scene.update(&m_pad[0], &m_pad[1]);
     func_0017F200(&D_007B2580);
     beginDraw();
-    m_scene.func_0013BCC0(&m_draw, &m_db, m_frame);
-    m_scene.func_0013C29C();
+    m_scene.render(&m_draw, &m_db, m_frame);
+    m_scene.renderPostProcess();
     m_info.m_update_time = *T0_COUNT - start;
     int r = func_0021F200(&m_draw);
     ASSERT(r != 0);

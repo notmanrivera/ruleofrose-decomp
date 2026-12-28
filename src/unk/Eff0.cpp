@@ -45,7 +45,7 @@ struct EffBg1MatItem {
     const char *m_name;                 // +0x18
 };
 extern "C" int strcasecmp(const char *, const char *);
-extern "C" void func_00139568(MagScene *, const char *, const char *);
+extern "C" void sceneReplaceTex(MagScene *, const char *, const char *);
 extern "C" float powf(float, float);
 struct Model_E9F4 {
     unsigned char m_pad00[0x40];        // +0x00
@@ -499,7 +499,7 @@ extern "C" void func_0016B50C(EffGeneric1 *self, EffBg1TexTrack *track)
                 for (i = 0; i < n; i++) {
                     EffBg1MatItem *item = *(EffBg1MatItem **)func_0022AAD0(mat, i);
                     if (item->m_name != 0 && strcasecmp(item->m_name, k->m_name) != 0) {
-                        func_00139568(D_00298E08, item->m_name, k->m_name);
+                        sceneReplaceTex(D_00298E08, item->m_name, k->m_name);
                     }
                 }
             }

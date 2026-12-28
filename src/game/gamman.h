@@ -298,7 +298,7 @@ public:
     unsigned char m_pad22500[0x30];
     int m_unk22530;                                 // +0x22530
     unsigned char m_pad22534[0xC];
-    MagFogParam m_savedFog[3];                      // +0x22540: func_001C6470 saves the scene's fog (m_fogBlock.m_cur) here, func_00143D7C puts it back; m_color[0] -1.0f means unused
+    MagFogParam m_savedFog[3];                      // +0x22540: func_001C6470 saves the scene's fog (m_fogBlock.m_cur) here, sceneFadeFog puts it back; m_color[0] -1.0f means unused
     float m_statRadius;                             // +0x225A0: the queried object's radius (func_001D4A3C), set before func_001D7C20
     float m_unk225A4;                               // +0x225A4
     unsigned char m_pad225A8[0x8];

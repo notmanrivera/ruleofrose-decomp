@@ -20,14 +20,14 @@ static inline float calcAngleSpeed(float ang, float crossY, float dur)
     }
 }
 extern const MagSceneFocusTexName D_002EEB10;
-extern "C" unsigned long long *func_00140990(unsigned long long *, int, int, int, int, int, int, int, int, int);
-extern "C" void func_00140B20(MagScene *, int);
+extern "C" unsigned long long *packTexturedQuad(unsigned long long *, int, int, int, int, int, int, int, int, int);
+extern "C" void sceneSetFocusMode(MagScene *, int);
 extern "C" float focusLerpStep(MagScene *, MagSceneFocusLerp *);
-extern "C" float func_00140E60(MagScene *, MagSceneFocusLerp *, float, float, int);
-extern "C" void func_00140FDC(MagScene *, I3dDraw *, int);
-extern "C" void func_00141184(MagScene *, I3dDraw *, int, float);
+extern "C" float focusLerpStart(MagScene *, MagSceneFocusLerp *, float, float, int);
+extern "C" void focusCopyPicture(MagScene *, I3dDraw *, int);
+extern "C" void focusDrawPicture(MagScene *, I3dDraw *, int, float);
 extern "C" void focusRunScript(MagScene *);
-extern "C" int func_001419D8(MagScene *, char *);
+extern "C" int focusRunScriptLine(MagScene *, char *);
 extern "C" char *strlwr(char *);
 extern "C" int strcmp(const char *, const char *);
 extern "C" int atoi(const char *);
@@ -89,7 +89,7 @@ extern "C" void sceneTurnTenkyu(MagScene *arg0)
     }
 }
 
-extern "C" void func_001406B8(MagScene *arg0, I3dDraw *arg1)
+extern "C" void sceneDrawTenkyu(MagScene *arg0, I3dDraw *arg1)
 {
     MagSceneMapModels *obj = arg0->m_map;
     int i;
@@ -142,7 +142,7 @@ extern "C" void func_001406B8(MagScene *arg0, I3dDraw *arg1)
     }
 }
 
-extern "C" unsigned long long *func_00140990(unsigned long long *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9)
+extern "C" unsigned long long *packTexturedQuad(unsigned long long *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, int arg7, int arg8, int arg9)
 {
     // Pin callee-saved and tag registers so arg8 stays in $s5 (using $fp for arg2)
     // and GIF tag stores match the game's register assignment.
@@ -167,7 +167,7 @@ extern "C" unsigned long long *func_00140990(unsigned long long *arg0, int arg1,
     return (unsigned long long *)(q + 1);
 }
 
-extern "C" void func_00140A84(MagScene *arg0)
+extern "C" void sceneInitFocus(MagScene *arg0)
 {
     memset(&arg0->m_focus, 0, sizeof(arg0->m_focus));
     arg0->m_focus.m_tex = -1;
@@ -180,7 +180,7 @@ extern "C" void func_00140A84(MagScene *arg0)
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEB10);
 
-extern "C" void func_00140B20(MagScene *arg0, int arg1) {
+extern "C" void sceneSetFocusMode(MagScene *arg0, int arg1) {
     int tex = arg0->m_focus.m_tex;
     if (arg1 == 0) {
         if (tex != -1) {
@@ -203,7 +203,7 @@ extern "C" void func_00140B20(MagScene *arg0, int arg1) {
     arg0->m_focus.m_mode = arg1;
 }
 
-extern "C" void func_00140C68(MagScene *arg0)
+extern "C" void sceneStepFocus(MagScene *arg0)
 {
     if (arg0->m_focus.m_lerpStrength.m_len > 0) {
         arg0->m_focus.m_strength = focusLerpStep(arg0, &arg0->m_focus.m_lerpStrength);
@@ -232,15 +232,15 @@ extern "C" float focusLerpStep(MagScene *arg0, MagSceneFocusLerp *arg1)
     return res;
 }
 
-extern "C" void func_00140D94(MagScene *arg0, int arg1, float fparg0, float fparg1, int arg2)
+extern "C" void sceneMoveFocusDist(MagScene *arg0, int arg1, float fparg0, float fparg1, int arg2)
 {
     switch (arg1) {
     case 1:
-        arg0->m_focus.m_far1 = func_00140E60(arg0, &arg0->m_focus.m_lerpFar1,
+        arg0->m_focus.m_far1 = focusLerpStart(arg0, &arg0->m_focus.m_lerpFar1,
                                                           (fparg0 < 0.0f) ? arg0->m_focus.m_far1 : fparg0, fparg1, arg2);
         break;
     case 2:
-        arg0->m_focus.m_far2 = func_00140E60(arg0, &arg0->m_focus.m_lerpFar2,
+        arg0->m_focus.m_far2 = focusLerpStart(arg0, &arg0->m_focus.m_lerpFar2,
                                                           (fparg0 < 0.0f) ? arg0->m_focus.m_far2 : fparg0, fparg1, arg2);
         break;
     default:
@@ -248,7 +248,7 @@ extern "C" void func_00140D94(MagScene *arg0, int arg1, float fparg0, float fpar
     }
 }
 
-extern "C" float func_00140E60(MagScene *arg0, MagSceneFocusLerp *arg1, float fparg0, float fparg1, int arg2)
+extern "C" float focusLerpStart(MagScene *arg0, MagSceneFocusLerp *arg1, float fparg0, float fparg1, int arg2)
 {
     if (arg2 == 0) {
         arg1->m_len = 0;
@@ -261,7 +261,7 @@ extern "C" float func_00140E60(MagScene *arg0, MagSceneFocusLerp *arg1, float fp
     return fparg0;
 }
 
-extern "C" void func_00140E88(MagScene *arg0, I3dDraw *arg1, int arg2)
+extern "C" void sceneDrawFocus(MagScene *arg0, I3dDraw *arg1, int arg2)
 {
     if (arg0->m_focus.m_tex != -1) {
         float temp = arg0->m_focus.m_strength;
@@ -275,20 +275,20 @@ extern "C" void func_00140E88(MagScene *arg0, I3dDraw *arg1, int arg2)
         }
         arg0->m_focus.m_strength = f;
         if (arg0->m_focus.m_mode & 2) {
-            func_00140FDC(arg0, arg1, flag);
-            func_00141184(arg0, arg1, flag, arg0->m_focus.m_far2);
-            func_00140FDC(arg0, arg1, flag);
-            func_00141184(arg0, arg1, flag, arg0->m_focus.m_far2);
+            focusCopyPicture(arg0, arg1, flag);
+            focusDrawPicture(arg0, arg1, flag, arg0->m_focus.m_far2);
+            focusCopyPicture(arg0, arg1, flag);
+            focusDrawPicture(arg0, arg1, flag, arg0->m_focus.m_far2);
         }
         if (arg0->m_focus.m_mode & 1) {
-            func_00140FDC(arg0, arg1, flag);
-            func_00141184(arg0, arg1, flag, arg0->m_focus.m_far1);
+            focusCopyPicture(arg0, arg1, flag);
+            focusDrawPicture(arg0, arg1, flag, arg0->m_focus.m_far1);
         }
         arg0->m_focus.m_strength = temp;
     }
 }
 
-extern "C" void func_00140FDC(MagScene *arg0, I3dDraw *arg1, int arg2)
+extern "C" void focusCopyPicture(MagScene *arg0, I3dDraw *arg1, int arg2)
 {
     I3dRenderStage *temp_s2 = func_0021F7E0(arg1, arg0->m_focus.m_zbias + 860.0f);
     arg0->m_focus.m_zbias += 0.01f;
@@ -303,7 +303,7 @@ extern "C" void func_00140FDC(MagScene *arg0, I3dDraw *arg1, int arg2)
     p = func_0021B550(p, 0x14, 0x60ULL);
     p = func_0021B550(p, 0x47, 0x31001ULL);
     p = func_0021B550(p, 0x42, 0ULL);
-    p = func_00140990(p, 1, 0, 0, 0x2000, 0x1C00, 0, 0, 0x1000, 0x1000);
+    p = packTexturedQuad(p, 1, 0, 0, 0x2000, 0x1C00, 0, 0, 0x1000, 0x1000);
     p = func_0021B550(p, 0x4A, 0ULL);
     func_002232F0(temp_s2, p);
 }
@@ -315,7 +315,7 @@ struct MagSceneFocusVec4 {
 struct MagSceneFocusMat {
     float m[4][4];
 } __attribute__((aligned(8)));
-extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fparg0)
+extern "C" void focusDrawPicture(MagScene *arg0, I3dDraw *arg1, int arg2, float fparg0)
 {
     __PTRDIFF_TYPE__ cam = (__PTRDIFF_TYPE__)arg0->getCamera();     // held as a number: the matrix copy stays in order
     void *viewParam = &arg0->m_view;
@@ -392,7 +392,7 @@ extern "C" void func_00141184(MagScene *arg0, I3dDraw *arg1, int arg2, float fpa
     func_002232F0(stage, p);
 }
 
-extern "C" int func_0014159C(const char *arg0, const char *arg1)
+extern "C" int strFindStr(const char *arg0, const char *arg1)
 {
     int len = strlen(arg1);
     int n = strlen(arg0) - len;
@@ -404,7 +404,7 @@ extern "C" int func_0014159C(const char *arg0, const char *arg1)
     return -1;
 }
 
-extern "C" int func_00141634(const char *arg0, const char *arg1, char *arg2)
+extern "C" int strSplit(const char *arg0, const char *arg1, char *arg2)
 {
     int out = 0;
     int i = 0;
@@ -445,7 +445,7 @@ extern "C" int func_00141634(const char *arg0, const char *arg1, char *arg2)
     return count;
 }
 
-extern "C" int func_00141770(const char *arg0)
+extern "C" int focusGetDistKind(const char *arg0)
 {
     if (strcmp(arg0, "far1far2") == 0) {
         return 3;
@@ -456,10 +456,10 @@ extern "C" int func_00141770(const char *arg0)
     return (strcmp(arg0, "far2") == 0) ? 2 : 0;
 }
 
-extern "C" void func_001417E4(MagScene *arg0, void *arg1, int arg2)
+extern "C" void sceneStartFocusScript(MagScene *arg0, void *arg1, int arg2)
 {
     if (arg1 != 0) {
-        func_00140B20(arg0, 3);
+        sceneSetFocusMode(arg0, 3);
         arg0->m_focus.m_scriptBuf = (int)arg1;
         arg0->m_focus.m_scriptSize = arg2;
         arg0->m_focus.m_scriptPos = 0;
@@ -479,7 +479,7 @@ extern "C" void focusRunScript(MagScene *arg0)
         goto next;
         do {
             strlwr(buf);
-            if (!func_001419D8(arg0, buf)) {
+            if (!focusRunScriptLine(arg0, buf)) {
                 return;
             }
             arg0->m_focus.m_scriptPos += len;
@@ -487,7 +487,7 @@ extern "C" void focusRunScript(MagScene *arg0)
             buf[0] = '\r';
             buf[1] = '\n';
             buf[2] = '\0';
-            len = func_0014159C((const char *)(arg0->m_focus.m_scriptBuf + arg0->m_focus.m_scriptPos), buf);
+            len = strFindStr((const char *)(arg0->m_focus.m_scriptBuf + arg0->m_focus.m_scriptPos), buf);
             register int off PS2_REG("$5") = arg0->m_focus.m_scriptPos; // pin $a1 so base+off stays in each branch
             if (len >= 0 && arg0->m_focus.m_scriptSize >= off + len) {
                 memcpy(buf, (void *)(arg0->m_focus.m_scriptBuf + off), len);
@@ -499,14 +499,14 @@ extern "C" void focusRunScript(MagScene *arg0)
                 buf[len] = '\0';
             }
         } while (strlen(buf) != 0);
-        func_00140B20(arg0, 0);
+        sceneSetFocusMode(arg0, 0);
     }
 }
 
-extern "C" int func_001419D8(MagScene *arg0, char *arg1)
+extern "C" int focusRunScriptLine(MagScene *arg0, char *arg1)
 {
     char buf[0x80] = "";
-    int num = func_00141634(arg1, " \t", buf);
+    int num = strSplit(arg1, " \t", buf);
     if (num < 2) {
         return 1;
     }
@@ -524,9 +524,9 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
             ror_assert("mag/magscenefocus.cpp", 0x389, "num>=(2+1)");
         }
         p += strlen(p) + 1;
-        func_00140B20(arg0, func_00141770(p));
+        sceneSetFocusMode(arg0, focusGetDistKind(p));
     } else if (strcmp(p, "term") == 0) {
-        func_00140B20(arg0, 0);
+        sceneSetFocusMode(arg0, 0);
         return 0;
     } else if (strcmp(p, "setalpha") == 0) {
         if (num < 5) {
@@ -538,21 +538,21 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         f1 = (float)atof(p);
         p += strlen(p) + 1;
         val = atoi(p);
-        arg0->m_focus.m_strength = func_00140E60(arg0, &arg0->m_focus.m_lerpStrength,
+        arg0->m_focus.m_strength = focusLerpStart(arg0, &arg0->m_focus.m_lerpStrength,
                                                               (f0 < 0.0f) ? arg0->m_focus.m_strength : f0, f1, val);
     } else if (strcmp(p, "setdist") == 0) {
         if (num < 6) {
             ror_assert("mag/magscenefocus.cpp", 0x39D, "num>=(2+4)");
         }
         p += strlen(p) + 1;
-        val = func_00141770(p);
+        val = focusGetDistKind(p);
         p += strlen(p) + 1;
         f0 = (float)atof(p);
         p += strlen(p) + 1;
         f1 = (float)atof(p);
         p += strlen(p) + 1;
         int frames = atoi(p);
-        func_00140D94(arg0, val, f0, f1, frames);
+        sceneMoveFocusDist(arg0, val, f0, f1, frames);
     } else if (strcmp(p, "movealpha") == 0) {
         if (num < 4) {
             ror_assert("mag/magscenefocus.cpp", 0x3A6, "num>=(2+2)");
@@ -561,19 +561,19 @@ extern "C" int func_001419D8(MagScene *arg0, char *arg1)
         f0 = (float)atof(p);
         p += strlen(p) + 1;
         int frames = atoi(p);
-        arg0->m_focus.m_strength = func_00140E60(arg0, &arg0->m_focus.m_lerpStrength,
+        arg0->m_focus.m_strength = focusLerpStart(arg0, &arg0->m_focus.m_lerpStrength,
                                                               arg0->m_focus.m_strength, f0, frames);
     } else if (strcmp(p, "movedist") == 0) {
         if (num < 5) {
             ror_assert("mag/magscenefocus.cpp", 0x3AD, "num>=(2+3)");
         }
         p += strlen(p) + 1;
-        val = func_00141770(p);
+        val = focusGetDistKind(p);
         p += strlen(p) + 1;
         f0 = (float)atof(p);
         p += strlen(p) + 1;
         int frames = atoi(p);
-        func_00140D94(arg0, val, -1.0f, f0, frames);
+        sceneMoveFocusDist(arg0, val, -1.0f, f0, frames);
     } else {
         ror_assert("mag/magscenefocus.cpp", 0x3B5, "0");
     }

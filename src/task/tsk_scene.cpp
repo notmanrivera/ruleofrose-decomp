@@ -389,7 +389,7 @@ extern "C" void func_001F81A8(ScenePlay *self, const char *arg1)
         req.m_size = size;
         req.m_unk20 = 1;
         reader.func_001BE524(&req, 0);
-        func_001417E4(&MagSystem::m_current_system->m_scene, self->m_unk88, size);
+        sceneStartFocusScript(&MagSystem::m_current_system->m_scene, self->m_unk88, size);
     }
 }
 
@@ -587,7 +587,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
         if (pack.getNumFile() >= 3) {
             void *focus = pack.getFileTop(2);
             int size = pack.getFileSize(2);
-            func_001417E4(D_006E9840.getScene(), focus, size);
+            sceneStartFocusScript(D_006E9840.getScene(), focus, size);
         }
     }
     func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
