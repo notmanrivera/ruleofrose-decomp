@@ -30,8 +30,8 @@ void gamSetMessageRect(GamMan *, const GamMsgRect *);
 void gamShowMessage(GamMan *, const char *, int, int);
 void gamCloseMessage(GamMan *);
 
-int func_001FCCF4(BgIter *, const char *);
-char *func_001FCDB8(BgIter *);
+int chunkFind(BgIter *, const char *);
+char *chunkGetData(BgIter *);
 
 void displayMessageTick(DisplayMessage *);
 void func_001F6D8C(DisplayMessage *, void *);

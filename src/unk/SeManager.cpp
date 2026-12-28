@@ -56,14 +56,14 @@ INCLUDE_RODATA("asm/nonmatchings/unk/SeManager", D_002FE7B0);
 extern "C" void func_001F6D8C(DisplayMessage *self, void *arg1)
 {
     BgIter iter;
-    func_001FCA84(&iter, arg1);
+    chunkOpen(&iter, arg1);
     self->m_lineNum = 0;
     self->m_timer = 0;
     self->m_unk84 = -1;
-    while (func_001FCCF4(&iter, "strings")) {
-        self->addLine(func_001FCDB8(&iter));
+    while (chunkFind(&iter, "strings")) {
+        self->addLine(chunkGetData(&iter));
     }
-    func_001FCAAC(&iter, 2);
+    chunkDtor(&iter, 2);
 }
 
 extern "C" void func_001F6DFC(DisplayMessage *self, int idx, int timer)

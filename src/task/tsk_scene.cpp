@@ -427,9 +427,9 @@ extern "C" char *func_001F839C(char *dst, const char *src)
 }
 
 extern "C" void gamControlOn(GamMan *, int);
-extern "C" int func_001FCDD4(BgIter *);
-extern "C" int func_001FCC20(BgIter *);
-extern "C" char *func_001FCDA4(BgIter *);
+extern "C" int chunkGetInt(BgIter *);
+extern "C" int chunkNext(BgIter *);
+extern "C" char *chunkGetEntry(BgIter *);
 static inline int getEvtPack(const GamMan *g) { return g->m_evtPack; }
 static inline int *seqEvtTaskID(GamMan *g) { return &g->m_seqEvtTaskID; }
 
@@ -466,22 +466,22 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
     ScenePlay *play = (ScenePlay *)__builtin_new(0x580);
     func_001F7D54(play, 0);
     BgIter chunk;
-    func_001FCA84(&chunk, top);
-    if (func_001FCCF4(&chunk, "map")) {
-        isNew = func_001FCDD4(&chunk) == 0xCCCC;
+    chunkOpen(&chunk, top);
+    if (chunkFind(&chunk, "map")) {
+        isNew = chunkGetInt(&chunk) == 0xCCCC;
     }
-    func_001FCBF8(&chunk);
-    if (func_001FCCF4(&chunk, "CHARA")) {
+    chunkRewind(&chunk);
+    if (chunkFind(&chunk, "CHARA")) {
         BgIter chara;
-        func_001FCA84(&chara, func_001FCDB8(&chunk));
-        while (func_001FCCF4(&chara, "THREAD")) {
+        chunkOpen(&chara, chunkGetData(&chunk));
+        while (chunkFind(&chara, "THREAD")) {
             const char *name = 0;
             ScenePlayCmd *cmd = 0;
             int actor;
             BgIter data;
-            func_001FCA84(&data, func_001FCDB8(&chara));
-            if (func_001FCCF4(&data, "name")) {
-                name = func_001FCDB8(&data);
+            chunkOpen(&data, chunkGetData(&chara));
+            if (chunkFind(&data, "name")) {
+                name = chunkGetData(&data);
             }
             if (*theOids == -1 || gamExists(&D_007812C0, *theOids) == 0) {
                 char low[0x80];
@@ -531,20 +531,20 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
                 actor = gamGetChrID(&D_007812C0, *theOids);
             }
             setMagSceneActorHide(D_006FBD80, actor, false);
-            func_001FCBF8(&data);
-            if (func_001FCCF4(&data, "data")) {
-                cmd = (ScenePlayCmd *)func_001FCDB8(&data);
+            chunkRewind(&data);
+            if (chunkFind(&data, "data")) {
+                cmd = (ScenePlayCmd *)chunkGetData(&data);
                 func_001F7F68(play, actor, cmd, *theOids);
             }
-            func_001FCBF8(&data);
-            if (func_001FCCF4(&data, "STR")) {
+            chunkRewind(&data);
+            if (chunkFind(&data, "STR")) {
                 BgIter str;
                 MotKey keys[20];
                 int n = 0;
-                func_001FCA84(&str, func_001FCDB8(&data));
-                while (func_001FCC20(&str) && n < 19) {
-                    keys[n].m_id = (int)func_001FCDB8(&str);
-                    keys[n].m_key = *(int *)func_001FCDA4(&str) & 0x7FFFFFFF;
+                chunkOpen(&str, chunkGetData(&data));
+                while (chunkNext(&str) && n < 19) {
+                    keys[n].m_id = (int)chunkGetData(&str);
+                    keys[n].m_key = *(int *)chunkGetEntry(&str) & 0x7FFFFFFF;
                     n++;
                 }
                 keys[n].m_id = 0;
@@ -554,27 +554,27 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
                 if (!isNew) {
                     motConvert(actor, (MotEntry *)cmd, keys);
                 }
-                func_001FCAAC(&str, 2);
+                chunkDtor(&str, 2);
             }
-            func_001FCAAC(&data, 2);
+            chunkDtor(&data, 2);
             theOids++;
         }
-        func_001FCAAC(&chara, 2);
+        chunkDtor(&chara, 2);
     }
-    func_001FCBF8(&chunk);
-    if (func_001FCCF4(&chunk, "map")) {
-        *(int *)func_001FCDB8(&chunk) = 0xCCCC;
+    chunkRewind(&chunk);
+    if (chunkFind(&chunk, "map")) {
+        *(int *)chunkGetData(&chunk) = 0xCCCC;
     }
-    func_001FCBF8(&chunk);
-    if (func_001FCCF4(&chunk, "frame")) {
-        func_001F8028(play, func_001FCDD4(&chunk));
-        frames = func_001FCDD4(&chunk);
+    chunkRewind(&chunk);
+    if (chunkFind(&chunk, "frame")) {
+        func_001F8028(play, chunkGetInt(&chunk));
+        frames = chunkGetInt(&chunk);
     }
-    func_001FCBF8(&chunk);
+    chunkRewind(&chunk);
     DisplayMessage *msg = &play->m_displayMessage;
     msg->reset();
-    if (func_001FCCF4(&chunk, "MESSAGE")) {
-        func_001F6D8C(msg, func_001FCDB8(&chunk));
+    if (chunkFind(&chunk, "MESSAGE")) {
+        func_001F6D8C(msg, chunkGetData(&chunk));
     }
     const char *camFile = "cam_file";
     const char *focFile = "foc_file";
@@ -591,7 +591,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
         }
     }
     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
-    func_001FCAAC(&chunk, 2);
+    chunkDtor(&chunk, 2);
     return frames;
 }
 
@@ -610,7 +610,7 @@ extern "C" void func_001F8CEC(const char *theName)
     ScenePlay *play = (ScenePlay *)__builtin_new(0x580);
     func_001F7D54(play, 0);
     NagaChunkFile chunk;
-    func_001FCA84(&chunk, top);
+    chunkOpen(&chunk, top);
     SceneEffParam param;
     param.m_kind = 0xD;
     param.m_unk08 = 0;
@@ -618,7 +618,7 @@ extern "C" void func_001F8CEC(const char *theName)
     play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
     func_001F836C(play, theName);
     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
-    func_001FCAAC(&chunk, 2);
+    chunkDtor(&chunk, 2);
 }
 
 extern "C" void __11PLScenePlay(ScenePlay *arg0)

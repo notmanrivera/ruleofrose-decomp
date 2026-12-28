@@ -34,7 +34,7 @@ struct NagaChunkFile {
 STATIC_ASSERT(sizeof(NagaChunkFile) == 0x10, NagaChunkFile_size);
 
 // A NagaChunkFile with the tag of the entry being looked for
-// (func_001FCC20..func_001FCDD4 in task/tsk_bg_load.cpp).
+// (chunkNext..chunkGetInt in task/tsk_bg_load.cpp).
 struct BgIter : public NagaChunkFile {
     union {
         char m_name[0xC];           // +0x10
@@ -48,27 +48,27 @@ struct BgIter : public NagaChunkFile {
 STATIC_ASSERT(sizeof(BgIter) == 0x1C, BgIter_size);
 
 extern "C" {
-void func_001FC47C(NagaChunkWriter *arg0);
-void func_001FC490(NagaChunkWriter *arg0, int arg1);
-void func_001FC4F0(NagaChunkWriter *arg0, const int *arg1, const void *arg2, int arg3);
-void func_001FC5E4(NagaChunkWriter *arg0, const int *arg1, const void *arg2, int arg3);
-void func_001FC600(NagaChunkWriter *arg0, const char *arg1, const void *arg2, int arg3);
-void func_001FC678(NagaChunkWriter *arg0, const char *arg1, int arg2);
-void func_001FC6B4(NagaChunkWriter *arg0, const char *arg1, float f0);
-void func_001FC6F0(NagaChunkWriter *arg0, const char *arg1, const char *arg2);
-void func_001FC744(NagaChunkWriter *arg0, const char *arg1, NagaChunkWriter *arg2);
-void func_001FC77C(NagaChunkWriter *arg0, const int *arg1, int arg2);
-void func_001FC7B8(NagaChunkWriter *arg0, const int *arg1, float f0);
-void func_001FC7F4(NagaChunkWriter *arg0, const int *arg1, const char *arg2);
-void func_001FC848(NagaChunkWriter *arg0, const int *arg1, NagaChunkWriter *arg2);
-void func_001FC880(NagaChunkWriter *arg0, int arg1);
-void func_001FC89C(NagaChunkWriter *arg0);
-int func_001FC9E8(NagaChunkWriter *arg0, const char *arg1);
-void func_001FCA70(NagaChunkFile *arg0);
-void func_001FCA84(NagaChunkFile *arg0, void *arg1);
-void func_001FCAAC(NagaChunkFile *arg0, int arg1);
-int func_001FCB14(NagaChunkFile *arg0, const char *arg1);
-void func_001FCBF8(NagaChunkFile *arg0);
+void chunkWriterInit(NagaChunkWriter *arg0);
+void chunkWriterDtor(NagaChunkWriter *arg0, int arg1);
+void chunkWriterAdd(NagaChunkWriter *arg0, const int *arg1, const void *arg2, int arg3);
+void chunkWriterAddId(NagaChunkWriter *arg0, const int *arg1, const void *arg2, int arg3);
+void chunkWriterAddName(NagaChunkWriter *arg0, const char *arg1, const void *arg2, int arg3);
+void chunkWriterAddInt(NagaChunkWriter *arg0, const char *arg1, int arg2);
+void chunkWriterAddFloat(NagaChunkWriter *arg0, const char *arg1, float f0);
+void chunkWriterAddString(NagaChunkWriter *arg0, const char *arg1, const char *arg2);
+void chunkWriterAddFile(NagaChunkWriter *arg0, const char *arg1, NagaChunkWriter *arg2);
+void chunkWriterAddIntId(NagaChunkWriter *arg0, const int *arg1, int arg2);
+void chunkWriterAddFloatId(NagaChunkWriter *arg0, const int *arg1, float f0);
+void chunkWriterAddStringId(NagaChunkWriter *arg0, const int *arg1, const char *arg2);
+void chunkWriterAddFileId(NagaChunkWriter *arg0, const int *arg1, NagaChunkWriter *arg2);
+void chunkWriterAlign(NagaChunkWriter *arg0, int arg1);
+void chunkWriterClose(NagaChunkWriter *arg0);
+int chunkWriterSave(NagaChunkWriter *arg0, const char *arg1);
+void chunkInit(NagaChunkFile *arg0);
+void chunkOpen(NagaChunkFile *arg0, void *arg1);
+void chunkDtor(NagaChunkFile *arg0, int arg1);
+int chunkLoad(NagaChunkFile *arg0, const char *arg1);
+void chunkRewind(NagaChunkFile *arg0);
 }
 
 #endif // TASK_NAGA_CHUNK_H

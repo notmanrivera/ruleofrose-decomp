@@ -34,9 +34,9 @@ public:
     virtual void vfunc_07(int arg1, void **arg2) asm("TskBGLoadMap__vfunc_07");
 };
 extern "C" char *strncpy(char *, const char *, unsigned int);
-extern "C" int func_001FCC68(BgIter *self, const int *theName);
+extern "C" int chunkFindId(BgIter *self, const int *theName);
 
-extern "C" int func_001FCC20(BgIter *self)
+extern "C" int chunkNext(BgIter *self)
 {
     if (self->m_end) {
         return 0;
@@ -51,7 +51,7 @@ extern "C" int func_001FCC20(BgIter *self)
 }
 
 
-extern "C" int func_001FCC68(BgIter *self, const int *theName)
+extern "C" int chunkFindId(BgIter *self, const int *theName)
 {
     if (self->m_end) {
         return 0;
@@ -70,24 +70,24 @@ extern "C" int func_001FCC68(BgIter *self, const int *theName)
 }
 
 
-extern "C" void func_001FCCF4(BgIter *self, const char *theName)
+extern "C" void chunkFind(BgIter *self, const char *theName)
 {
     unsigned char zero;
     int name[2];
     zero = 0;
     memset(name, zero, 8);
     strncpy((char *)name, theName, 8);
-    func_001FCC68(self, name);
+    chunkFindId(self, name);
 }
 
 
-extern "C" void func_001FCD4C(BgIter *self, int theNo)
+extern "C" void chunkSetNo(BgIter *self, int theNo)
 {
     self->m_no = theNo;
 }
 
 
-extern "C" char *func_001FCD54(BgIter *self)
+extern "C" char *chunkGetName(BgIter *self)
 {
     self->m_name2 = 0;
     self->m_name1 = 0;
@@ -98,27 +98,27 @@ extern "C" char *func_001FCD54(BgIter *self)
 }
 
 
-extern "C" char *func_001FCDA4(BgIter *self)
+extern "C" char *chunkGetEntry(BgIter *self)
 {
     return (char *)((NagaChunkEntry *)self->m_buf + self->m_no);
 }
 
 
-extern "C" char *func_001FCDB8(BgIter *self)
+extern "C" char *chunkGetData(BgIter *self)
 {
     NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
     return self->m_buf + entry->m_offset;
 }
 
 
-extern "C" int func_001FCDD4(BgIter *self)
+extern "C" int chunkGetInt(BgIter *self)
 {
     NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
     return *(int *)(self->m_buf + entry->m_offset);
 }
 
 
-extern "C" int func_001FCDF4(BgIter *self)
+extern "C" int chunkGetSize(BgIter *self)
 {
     NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
     return entry->m_size;
@@ -139,7 +139,7 @@ int TskBGLoad::exec(int, int, void *)
 }
 
 
-extern "C" int func_001FCE40(TskBGLoad *arg0, const char *arg1, void *arg2, int arg3, int arg4, int arg5)
+extern "C" int bgLoadCtor(TskBGLoad *arg0, const char *arg1, void *arg2, int arg3, int arg4, int arg5)
 {
     FileReadReq *temp_s0;
 
@@ -172,7 +172,7 @@ void TskBGLoadArea::vfunc_07(const char *theName, int arg2, int arg3)
     func_0021838C(m_fileName, theName, 0x100);
     m_step = 0;
     m_outBuf = (void **)arg2;
-    func_001FCE40(this, m_fileName, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
+    bgLoadCtor(this, m_fileName, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
 
@@ -217,7 +217,7 @@ int TskBGLoadArea::exec(int, int, void *)
         } else {
             *m_outBuf = buf;
         }
-        func_001FCE40(this, m_fileName, buf, size, 0, 1);
+        bgLoadCtor(this, m_fileName, buf, size, 0, 1);
         m_step = 2;
         return 0;
     }
@@ -238,7 +238,7 @@ void TskBGLoadMap::vfunc_07(int arg1, void **arg2)
 {
     m_outBuf = arg2;
     m_step = 0;
-    func_001FCE40(this, D_002D8FF4, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
+    bgLoadCtor(this, D_002D8FF4, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
 
@@ -263,7 +263,7 @@ int TskBGLoadMap::exec(int, int, void *)
             return 1;
         }
         *m_outBuf = buf;
-        func_001FCE40(this, D_002D8FF4, buf, size, 0, 1);
+        bgLoadCtor(this, D_002D8FF4, buf, size, 0, 1);
         m_step = 2;
         return 0;
     }
