@@ -749,14 +749,14 @@ The research calls the W### level a "world"; we use the same word.
   yields; a call into the native table is at line 2081.
 - **Natives**: a `jal` to a low address calls entry n of a table of 512
   C functions; 41 are real. They live in `src/system/sysnowloading.cpp`
-  (from line 334: `func_002053F4` is native 0) and
+  (from line 334: `vmGoto` is native 0) and
   `src/sequence/sequence.cpp`; the file name `sysnowloading` covers only
   the loading screen at its start. The return value can yield the thread
   for a frame, wait, or end it. Examples: native 6 shows a message window
-  through `TskMsgMan` (`func_00205928`, line 511), native 110 starts and
-  stops threads (`func_002099BC`, line 2524), native 212 drives
-  `EmyManager` (`func_0020C4C8`, line 3804), native 252 plays sound
-  (`func_0020C6FC`, line 4072, assembly). The full table with use counts
+  through `TskMsgMan` (`vmMessage`, line 511), native 110 starts and
+  stops threads (`vmScript`, line 2524), native 212 drives
+  `EmyManager` (`vmEnemy`, line 3804), native 252 plays sound
+  (`vmSound`, line 4072, assembly). The full table with use counts
   is in `notes/research/R32-sequence-vm.md` section 4.
 
 ```mermaid

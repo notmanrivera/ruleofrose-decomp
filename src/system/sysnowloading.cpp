@@ -336,14 +336,14 @@ extern "C" void func_00205394(SysNowLoading *self)
 }
 
 
-extern "C" int func_002053F4(int arg0, int arg1)
+extern "C" int vmGoto(int arg0, int arg1)
 {
     scrGoto(&D_007A4440, arg1);
     return 0xCCCCCCCE;
 }
 
 
-extern "C" int func_0020541C()
+extern "C" int vmResetGame()
 {
     scrClearVars(&D_007A4440);
     gamResetWorld(&D_007812C0);
@@ -355,7 +355,7 @@ struct SysNowLoadVec4 {
     float m_v[4];
 };
 
-extern "C" int func_0020544C()
+extern "C" int vmResetLights()
 {
     MagScene *scene = &D_006FBD80;
     float c0[4];
@@ -480,13 +480,13 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
     }
 }
 
-extern "C" unsigned int func_002058F0(int arg0, unsigned int arg1)
+extern "C" unsigned int vmRand(int arg0, unsigned int arg1)
 {
     unsigned int mod = (arg1 != 0) ? arg1 : 1;
     return (unsigned int)rand() % mod;
 }
 
-extern "C" int func_00205928(int arg0, int arg1, int arg2)
+extern "C" int vmMessage(int arg0, int arg1, int arg2)
 {
     int temp_v0;
     GamMan *base;
@@ -535,7 +535,7 @@ extern "C" int func_00205928(int arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int func_00205B18(int arg0, const GamMsgRect *arg1)
+extern "C" int vmMessageRect(int arg0, const GamMsgRect *arg1)
 {
     if (arg0 == 1) {
         gamSetMessageRect(&D_007812C0, arg1);
@@ -544,7 +544,7 @@ extern "C" int func_00205B18(int arg0, const GamMsgRect *arg1)
 }
 
 
-extern "C" int func_00205B44(int arg0)
+extern "C" int vmCloseMessage(int arg0)
 {
     if (arg0 == 1) {
         gamCloseMessage(&D_007812C0);
@@ -837,7 +837,7 @@ extern "C" int func_0020660C()
 }
 
 
-extern "C" int func_00206614(int arg0, int arg1)
+extern "C" int vmShowLight(int arg0, int arg1)
 {
     switch (arg0) {
     case 0:
@@ -1248,7 +1248,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
 }
 
 static inline unsigned short loadingPadBit(unsigned short value, int bit) { return (value >> bit) & 1; }
-extern "C" unsigned int func_002076CC(unsigned int arg0, int arg1, int *arg2)
+extern "C" unsigned int vmPad(unsigned int arg0, int arg1, int *arg2)
 {
     float x, y;
     MagSystem *sys = &D_006E9840;
@@ -1344,7 +1344,7 @@ static inline ScrVec randScrVec()
 
 // Script command: arithmetic on floats and vectors (theCmd picks which).
 // theOut is where the result goes, or the angle of the sine and cosine.
-extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB, int theC)
+extern "C" int vmMath(unsigned int theCmd, int theOut, int theA, int theB, int theC)
 {
     switch (theCmd) {
     case 0:
@@ -1519,7 +1519,7 @@ extern "C" int func_00207AE8(unsigned int theCmd, int theOut, int theA, int theB
     return 0;
 }
 
-extern "C" int func_0020810C(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" int vmFlags(unsigned int arg0, unsigned int arg1, int arg2)
 {
     struct { unsigned int sp0; } stack;
     register GamMan *base4 PS2_REG("$4");
@@ -1615,7 +1615,7 @@ extern "C" int func_00208394()
 
 
 
-extern "C" int func_0020839C(unsigned int arg0, GamTrgElem *arg1, unsigned int arg2)
+extern "C" int vmTrigger(unsigned int arg0, GamTrgElem *arg1, unsigned int arg2)
 {
     register GamMan *gm PS2_REG("$4");
 
@@ -1738,7 +1738,7 @@ extern "C" int func_00208518(unsigned int arg0, int arg1, int arg2, int arg3, in
 }
 
 void printFreeMem();                    // unk/TskCamera.cpp
-extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4, unsigned int arg5)
+extern "C" int vmLoad(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4, unsigned int arg5)
 {
     printFreeMem();
     switch (arg0) {
@@ -1864,7 +1864,7 @@ extern "C" int func_00208640(unsigned int arg0, unsigned int arg1, unsigned int 
     return 0;
 }
 
-extern "C" int func_00208B10(unsigned int arg0, int arg1)
+extern "C" int vmUnload(unsigned int arg0, int arg1)
 {
     switch (arg0) {
     case 0:
@@ -1966,7 +1966,7 @@ extern "C" int func_00208DBC()
 }
 
 
-extern "C" int func_00208DC4(int arg0, unsigned char *arg1)
+extern "C" int vmCheckText(int arg0, unsigned char *arg1)
 {
     if (arg0 == 10 && (unsigned int)arg1 <= 0x7FFFFFFU) {
         int n = 0;
@@ -2073,7 +2073,7 @@ extern "C" int func_00209098()
 }
 
 
-extern "C" int func_002090A0(int arg0)
+extern "C" int vmGetArg(int arg0)
 {
     switch (arg0) {
     case 0:
@@ -2145,7 +2145,7 @@ extern "C" int func_002090E0(unsigned int arg0, int arg1, int arg2, int *arg3)
     return 0;
 }
 
-extern "C" int func_00209270(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int vmBrown(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     if (arg0 == 0x65716473) {
         if (arg1 != 0) {
@@ -2173,7 +2173,7 @@ extern "C" int func_00209270(int arg0, int arg1, int arg2, int arg3, int arg4, i
     }
 }
 
-extern "C" int func_00209344()
+extern "C" int vmEnd()
 {
     return 0xCCCCCCCA;
 }
@@ -2538,7 +2538,7 @@ extern "C" void sceneChangeMotionByName(MagScene *, int, const char *, int, int,
 extern "C" float sceneGetMotionLength(MagScene *, int, int);
 extern "C" void func_001F61EC(unsigned int);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
-extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int vmMotion(unsigned int arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     float stack;
     int temp_s1;
@@ -2652,7 +2652,7 @@ extern "C" int func_002098D8()
 
 
 
-extern "C" int func_002098E0(unsigned int arg0, int arg1, float *arg2)
+extern "C" int vmMotionSpeed(unsigned int arg0, int arg1, float *arg2)
 {
     if (gamExists(&D_007812C0, arg1) == 0) {
         return 0;
@@ -2691,7 +2691,7 @@ extern "C" int func_002099B4()
 }
 
 
-extern "C" int func_002099BC(unsigned int arg0, unsigned int arg1, unsigned int arg2, int arg3)
+extern "C" int vmScript(unsigned int arg0, unsigned int arg1, unsigned int arg2, int arg3)
 {
     struct { unsigned short sp0; } stack;
     int var_a6;
@@ -3210,7 +3210,7 @@ static inline float wrapScrAngle(float theAngle)
 
 // Script command: where the actor theOid is, and its items (theCmd picks
 // which; 25 and 26 take an item's id instead of an actor's).
-extern "C" int func_0020A368(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, unsigned int theOid)
+extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, unsigned int theOid)
 {
     int no = 0;
     if (theCmd != 25 && theCmd != 26) {
@@ -3343,7 +3343,7 @@ extern "C" int func_0020A7C8()
 }
 
 
-extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int vmPlaced(unsigned int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     struct { int sp0, sp4, sp8, spC, sp10, sp14; } stack;
     int temp_v0;
@@ -3759,7 +3759,7 @@ extern "C" int func_0020B3B8()
 
 
 
-extern "C" int func_0020B3C0(unsigned int arg0, int arg1, float *arg2, float *arg3)
+extern "C" int vmTurnMove(unsigned int arg0, int arg1, float *arg2, float *arg3)
 {
     if (gamExists(&D_007812C0, arg1) == 0) {
         return 0;
@@ -4093,7 +4093,7 @@ extern "C" int vmWalkObj(unsigned int theCmd, unsigned int theOid, int theNum, i
     return 0;
 }
 
-extern "C" int func_0020C4C8(unsigned int arg0, int arg1, int arg2)
+extern "C" int vmEnemy(unsigned int arg0, int arg1, int arg2)
 {
     switch (arg0) {
     case 10:
@@ -4392,7 +4392,7 @@ struct GamSndArg {
 };
 
 // Script command: sound (theCmd picks which; 40s and up are streams).
-extern "C" int func_0020C6FC(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, int theArg5)
+extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, int theArg5)
 {
     GamSndArg arg;
     GamSndMessage req;
@@ -4693,7 +4693,7 @@ extern "C" int func_0020C6FC(unsigned int theCmd, int theArg, int theArg2, int t
 }
 
 
-extern "C" int func_0020D428(unsigned int arg0, int arg1)
+extern "C" int vmMovie(unsigned int arg0, int arg1)
 {
   BedMemoryInfo info;
   int base;

@@ -39,7 +39,7 @@ struct SysNowLoadTex64K {
     u_long64 m_d[0x2000];
 };
 
-// A script command's argument block: func_00208640 (command 8) passes its
+// A script command's argument block: vmLoad (command 8) passes its
 // words on to gamMakeEnemyGroup (game/gamman.cpp), which makes that many ACHRstats.
 struct SysNowLoadSpawnArgs {
     int m_unk00;                        // +0x00: gamMakeEnemyGroup's last argument
