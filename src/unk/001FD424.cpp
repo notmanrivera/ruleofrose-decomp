@@ -277,7 +277,7 @@ block_6:
         switch (arg0->m_step) {
         case 0: {
             arg0->m_mtnNo = 0x27;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 3), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 3), 0);
             int prob = 80;
             int f = arg0->m_obj->m_damageFlg[0];
             if (!(f & 0x800)) {
@@ -292,7 +292,7 @@ block_6:
         }
         case 10:
             arg0->m_mtnNo = 0x27;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 3), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 3), 0);
             if (func_0010423C(0, 99) < 10) {
                 arg0->m_step = func_001FDF8C(arg0) - 1;
             } else {
@@ -317,7 +317,7 @@ block_6:
             break;
         case 20:
             arg0->m_mtnNo = 0x29;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 5), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 5), 0);
             break;
         case 21:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
@@ -338,7 +338,7 @@ block_6:
             break;
         case 30:
             arg0->m_mtnNo = 0x2F;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 5), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 5), 0);
             break;
         case 31:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
@@ -363,7 +363,7 @@ block_6:
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
             arg0->m_mtnNo = 0x2E;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
             break;
         case 61:
             func_00163ACC(&D_007B2140, arg0->m_oid, 0);
@@ -376,7 +376,7 @@ block_6:
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
             arg0->m_mtnNo = 0x28;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
             break;
         case 71:
             func_00163ACC(&D_007B2140, arg0->m_oid, 0);
@@ -386,12 +386,12 @@ block_6:
         case 80:
             arg0->m_mtnNo = 0x2E;
             arg0->m_flags |= 8;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
             break;
         case 10000:
         case 10010:
             arg0->m_mtnNo = 0x27;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         case 10001:
             arg0->m_mtnNo = 0x29;
@@ -404,23 +404,23 @@ block_6:
         case 10020:
             arg0->m_mtnNo = 0x29;
             arg0->m_flags |= 8;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         case 10030:
             arg0->m_mtnNo = 0x2F;
             arg0->m_flags |= 8;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         case 10060:
         case 10080:
             arg0->m_mtnNo = 0x2E;
             arg0->m_flags |= 8;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         case 10070:
             arg0->m_mtnNo = 0x28;
             arg0->m_flags |= 8;
-            func_001F97C8(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         }
         arg0->m_step++;

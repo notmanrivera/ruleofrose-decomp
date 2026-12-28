@@ -65,7 +65,7 @@ extern TblSound tbl_sound[];
 extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos);   // utl/utlgame.h
 extern "C" int func_001025C0(unsigned int theN);
 static inline char *getSnd(GamMan *g) { return (char *)g->m_snd; }
-extern "C" void func_001F97C8(int theOID, int theFade);
+extern "C" void taskAddFrameFunc(int theOID, int theFade);
 extern "C" int func_0010423C(int theMin, int theMax);
 extern "C" unsigned long long func_0010315C(float *theOut, int theA);
 extern "C" unsigned long long func_00102BF0(float *theOut, unsigned int theA);
@@ -148,7 +148,7 @@ extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos)
         if (thePos) {
             gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, thePos, 0);
         } else if (theFade > 0) {
-            func_001F97C8(oid, theFade);
+            taskAddFrameFunc(oid, theFade);
         } else {
             gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
         }

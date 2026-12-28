@@ -104,7 +104,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 1	src/mag/magscenefocus.cpp	focusLerpStep	m_count	timer	Focus slides from one distance to the next	steps, from the disc	double limit: the length it is divided by	sure	int count = arg1->m_count + 1
 1	src/unk/TskSnd.cpp	tskSndFade	m_cnt	timer	Fades the volume of a sound or voice	steps	double limit: m_maxCnt	sure	self->m_cnt++
 1	src/unk/TskSnd.cpp	tskSndStopLate	m_cnt m_maxCnt	timer	Stops a sound after m_maxCnt steps	steps	double limit: m_maxCnt	sure	self->m_cnt++ >= self->m_maxCnt
-1	src/unk/TskSnd.cpp	func_001F97C8	arg1	timer	Starts a sound arg1 steps later	steps	double at call; all three calls read pass 0	sure	D_007A3D80.m_base.m_prio + arg1
+1	src/unk/TskSnd.cpp	taskAddFrameFunc	arg1	timer	Starts a sound arg1 steps later	steps	double at call; all three calls read pass 0	sure	D_007A3D80.m_base.m_prio + arg1
 1	src/snd/sndman.cpp	sndUpdateMasterFade	m_fadeCount	timer	Fades all sound out or in	steps	nothing if sndStartFadeIn and sndStartFadeOut double their count	sure	arg0->m_fadeCount = t - 1
 1	src/snd/sndman.cpp	sndStartFadeIn	arg1	timer	Starts the fade in of all sound over arg1 steps	steps	double at call, except the title calls made while the rate is already 1	sure	arg0->m_fadeLen = arg1
 1	src/snd/sndman.cpp	sndStartFadeOut	arg1	timer	Starts the fade out of all sound over arg1 steps	steps	double at call, except the title calls made while the rate is already 1	sure	arg0->m_fadeLen = arg1

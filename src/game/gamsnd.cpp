@@ -211,7 +211,7 @@ extern "C" void gamSndResetVolumes(GamSndMan *arg0)
     gamSndCommand(arg0, 0xF, 0x80, 0x80, 0, -1);
 }
 
-extern "C" int func_001F9658(TskSnd *, int *, int *);
+extern "C" int sndFadeGetTarget(TskSnd *, int *, int *);
 extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
 {
     SND_PARAM *param;
@@ -238,7 +238,7 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                                 self->m_bgmSlots[self->m_currentBgm].m_unk0C = channelAt(entries, offset)->m_strId;
                                 if (taskIsAlive(&D_007A3D80, self->m_adpcmFadeTask)) {
                                     TskSnd *task = (TskSnd *)taskFind(&D_007A3D80, self->m_adpcmFadeTask);
-                                    func_001F9658(task, &self->m_bgmSlots[self->m_currentBgm].m_unk10, &self->m_bgmSlots[self->m_currentBgm].m_unk14);
+                                    sndFadeGetTarget(task, &self->m_bgmSlots[self->m_currentBgm].m_unk10, &self->m_bgmSlots[self->m_currentBgm].m_unk14);
                                 } else {
                                     self->m_bgmSlots[self->m_currentBgm].m_unk10 = channelAt(entries, offset)->m_left;
                                     self->m_bgmSlots[self->m_currentBgm].m_unk14 = channelAt(entries, offset)->m_right;
@@ -263,7 +263,7 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                                 self->m_bgmSlots[index].m_unk00 = id;
                                 if (taskIsAlive(&D_007A3D80, self->m_seFadeTask)) {
                                     TskSnd *task = (TskSnd *)taskFind(&D_007A3D80, self->m_seFadeTask);
-                                    func_001F9658(task, &self->m_bgmSlots[self->m_currentBgm].m_unk04, &self->m_bgmSlots[self->m_currentBgm].m_unk08);
+                                    sndFadeGetTarget(task, &self->m_bgmSlots[self->m_currentBgm].m_unk04, &self->m_bgmSlots[self->m_currentBgm].m_unk08);
                                 } else {
                                     self->m_bgmSlots[self->m_currentBgm].m_unk04 = channelAt(entries, offset)->m_left;
                                     self->m_bgmSlots[self->m_currentBgm].m_unk08 = channelAt(entries, offset)->m_right;

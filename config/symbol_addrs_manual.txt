@@ -3815,3 +3815,14 @@ sndPauseStream = 0x00180108; // type:func
 sndResumeStream = 0x00180168; // type:func
 sndStopStream = 0x001801C8; // type:func
 sndStepStream = 0x00180230; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): TskSnd: fades.
+sndFadeGetRatio = 0x001F9294; // type:func
+sndFadeSe = 0x001F93D8; // type:func
+sndFadeStream = 0x001F9484; // type:func
+sndFadeMaster = 0x001F9550; // type:func
+sndFadeSeMaster = 0x001F95A8; // type:func
+sndFadeStreamMaster = 0x001F9600; // type:func
+sndFadeGetTarget = 0x001F9658; // type:func
+sndFadePlaySe = 0x001F9670; // type:func
+sndFadeOpenStream = 0x001F96C0; // type:func
+taskAddFrameFunc = 0x001F97C8; // type:func

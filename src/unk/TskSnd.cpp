@@ -100,7 +100,7 @@ void TskSnd::term()
     }
 }
 
-extern "C" float func_001F9294(TskSnd *self)
+extern "C" float sndFadeGetRatio(TskSnd *self)
 {
     float var_f0;
     int temp_v0;
@@ -117,7 +117,7 @@ extern "C" int tskSndFade(TskSnd *self)
 {
     switch (self->m_unk40) {
     case 0x64: {
-        float t = func_001F9294(self);
+        float t = sndFadeGetRatio(self);
         float inv = 1.0f - t;
         self->m_cnt++;
         int v1 = (int)((float)self->m_val84 * t + (float)self->m_unkA0 * inv);
@@ -131,7 +131,7 @@ extern "C" int tskSndFade(TskSnd *self)
     }
 }
 
-extern "C" int func_001F93D8(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeSe(TskSnd *self, int arg1, int arg2)
 {
     if (arg1 == 0 && arg2 == 0) {
         gamSndSeMessage(getSnd(&D_007812C0), self->m_unk80, 1, 0);
@@ -142,7 +142,7 @@ extern "C" int func_001F93D8(TskSnd *self, int arg1, int arg2)
     return 1;
 }
 
-extern "C" int func_001F9484(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeStream(TskSnd *self, int arg1, int arg2)
 {
     if (arg1 == 0 && arg2 == 0) {
         if (self->m_unkA8 != 0) {
@@ -158,7 +158,7 @@ extern "C" int func_001F9484(TskSnd *self, int arg1, int arg2)
     return 1;
 }
 
-extern "C" int func_001F9550(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeMaster(TskSnd *self, int arg1, int arg2)
 {
     int off = 0x18E00;
 
@@ -166,7 +166,7 @@ extern "C" int func_001F9550(TskSnd *self, int arg1, int arg2)
     return self->m_cnt > self->m_maxCnt;
 }
 
-extern "C" int func_001F95A8(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeSeMaster(TskSnd *self, int arg1, int arg2)
 {
     int off = 0x18E00;
 
@@ -174,7 +174,7 @@ extern "C" int func_001F95A8(TskSnd *self, int arg1, int arg2)
     return self->m_cnt > self->m_maxCnt;
 }
 
-extern "C" int func_001F9600(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeStreamMaster(TskSnd *self, int arg1, int arg2)
 {
     int off = 0x18E00;
 
@@ -182,20 +182,20 @@ extern "C" int func_001F9600(TskSnd *self, int arg1, int arg2)
     return self->m_cnt > self->m_maxCnt;
 }
 
-extern "C" int func_001F9658(TskSnd *self, int *arg1, int *arg2)
+extern "C" int sndFadeGetTarget(TskSnd *self, int *arg1, int *arg2)
 {
     *arg1 = self->m_val84;
     *arg2 = self->m_val88;
     return 0;
 }
 
-extern "C" int func_001F9670(TskSnd *self)
+extern "C" int sndFadePlaySe(TskSnd *self)
 {
     gamSndPlaySe(getSnd(&D_007812C0), self->m_unk80, self->m_val84, self->m_val88, self->m_unk98, self->m_unk90, 0, 0);
     return 1;
 }
 
-extern "C" int func_001F96C0(TskSnd *self)
+extern "C" int sndFadeOpenStream(TskSnd *self)
 {
     if (sndGetStreamState(&D_007B2580, self->m_unk8C) != -1) {
         sndStopStream(&D_007B2580, self->m_unk8C);
@@ -227,7 +227,7 @@ extern "C" int func_001F97C0()
     return 1;
 }
 
-extern "C" void func_001F97C8(int arg0, int arg1)
+extern "C" void taskAddFrameFunc(int arg0, int arg1)
 {
     int prio = D_007A3D80.m_base.m_stepCount + arg1;
     CmnITask *task = new TskGenFrameFunc(1, (void *)arg0, 0);

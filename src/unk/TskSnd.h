@@ -48,6 +48,6 @@ public:
 
 // Queues a TskGenFrameFunc (mode 1) for theOid at the task manager's
 // priority + thePrio (utl/utlgame.cpp, unk/001FD424.cpp).
-extern "C" void func_001F97C8(int theOid, int thePrio);
+extern "C" void taskAddFrameFunc(int theOid, int thePrio);
 
 #endif
