@@ -9086,7 +9086,8 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226AD8);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226C18);
 
-// NON_MATCHING: 25/479 differ, 23 edits
+// NON_MATCHING: 2 edits: before the fifth func_002263B0 the game loads viewBounds.m_unk00
+// ahead of the two argument moves; here the scheduler breaks that tie the other way
 #ifdef NON_MATCHING
 extern void func_00226628(const I3dVector, const I3dVector, const I3dVector,
                           const I3dVector, const I3dVector, const I3dVector,
@@ -9110,7 +9111,7 @@ I3dViewState *func_00226C58(I3dDraw *theDraw, const I3dViewParams *theParams, co
     float bottom;
 
     func_00236990(view->m_unkE0, *theMatrix);
-    screenBounds = theParams->m_screen;
+    __builtin_memcpy(&screenBounds, &theParams->m_screen, sizeof(screenBounds));
     screenBounds.m_unk00 *= 0.0625f;
     screenBounds.m_unk04 *= 0.0625f;
 
@@ -9133,6 +9134,10 @@ I3dViewState *func_00226C58(I3dDraw *theDraw, const I3dViewParams *theParams, co
         float spanX = screenBounds.m_maxX - screenBounds.m_minX;
         float spanY = screenBounds.m_maxY - screenBounds.m_minY;
 
+        work1[3][0] = spanX / (spanX + 2.0f);
+        work1[2][0] = -work1[3][0];
+        work1[3][1] = spanY / (spanY + 2.0f);
+        work1[2][1] = -work1[3][1];
         work1[2][2] = -1.0f;
         work1[3][2] = 1.0f;
         work1[0][0] = left;
@@ -9147,10 +9152,6 @@ I3dViewState *func_00226C58(I3dDraw *theDraw, const I3dViewParams *theParams, co
         work2[1][1] = 4031.9375f;
         work2[0][2] = screenBounds.m_unk00;
         work2[1][2] = screenBounds.m_unk04;
-        work1[3][0] = spanX / (spanX + 2.0f);
-        work1[3][1] = spanY / (spanY + 2.0f);
-        work1[2][0] = -work1[3][0];
-        work1[2][1] = -work1[3][1];
         func_00226628(work1[0], work1[1], work1[2], work1[3],
                       work2[0], work2[1], view->m_unk160, view->m_unk1E0);
         func_00236D30(view->m_unk1A0, view->m_unk160, (I3dVector *)*theMatrix);
@@ -9178,21 +9179,19 @@ I3dViewState *func_00226C58(I3dDraw *theDraw, const I3dViewParams *theParams, co
 
         {
             float weight = theDraw->m_unk12128;
-            float offX;
-            float offY;
-
             work1[0][0] = func_002263B0(viewBounds.m_minX, left, weight);
             work1[1][0] = func_002263B0(viewBounds.m_maxX, right, weight);
             work1[0][1] = func_002263B0(viewBounds.m_minY, top, weight);
             work1[1][1] = func_002263B0(viewBounds.m_maxY, bottom, weight);
-            offX = screenBounds.m_unk18;
             work1[0][2] = viewBounds.m_unk00;
             work1[1][2] = viewBounds.m_unk04;
+            { float offX = screenBounds.m_unk18;
             work2[0][0] = func_002263B0(screenBounds.m_minX + offX, 64.0f, weight);
             work2[1][0] = func_002263B0(screenBounds.m_maxX + offX, 4031.9375f, weight);
-            offY = screenBounds.m_unk1C;
+            } { float offY = screenBounds.m_unk1C;
             work2[0][1] = func_002263B0(screenBounds.m_minY + offY, 64.0f, weight);
             work2[1][1] = func_002263B0(screenBounds.m_maxY + offY, 4031.9375f, weight);
+            }
             work2[0][2] = screenBounds.m_unk00;
             work2[1][2] = screenBounds.m_unk04;
             func_00226628(work1[0], work1[1], work1[2], work1[3],
