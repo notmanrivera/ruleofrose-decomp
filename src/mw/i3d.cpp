@@ -14856,7 +14856,122 @@ int func_00231ED0(const I3cTraverseContext *theContext, I3cTreeNode *theNode,
     return hits;
 }
 
+// NON_MATCHING: only five stores of the prologue are in another order
+// (0xC4 before 0x90, 0xD0 before 0x84, 0xD4 before 0x88): the spilled
+// parameters and the locals alternate with the context's fields one place off.
+// Runs a query over every collision tree of the model: the shape is taken to
+// each node's space (without its scale when theScaled) and goes down the tree.
+#ifdef NON_MATCHING
+extern void func_002312A0(I3dVector *, const I3dMatrix, const float *);
+
+int func_00232120(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat, I3cBoundsTest theBoundsTest,
+                  I3cTriangleTest theTriangleTest, unsigned char theScaled)
+{
+    I3dMatrix matrix;
+    I3dVector scale[2]; /* The scale of the node's matrix and its inverse. */
+    I3dVector shape[2];
+    I3cTraverseContext context;
+    I3dVector center;
+    I3dVector extent;
+    const I3cRoot *root;
+    int count;
+    int hits;
+    int perNode;
+    unsigned char twoSided;
+    int anyGroup;
+    int i, j;
+
+    root = (const I3cRoot *)theQuery->m_root;
+    anyGroup = theQuery->m_unk20 != 0;
+    count = root->m_nodeCount;
+    hits = 0;
+    perNode = 1;
+    context.m_boundsTest = theBoundsTest;
+    context.m_triTest = theTriangleTest;
+    context.m_mat = 0;
+    context.m_shape = (const float *)shape;
+    context.m_query = theQuery;
+    context.m_group = 0;
+    twoSided = root->m_unk12 != 0;
+    if (theScaled) {
+        if (D_002DB634) {
+            context.m_mat = (I3dMatrix *)scale;
+            scale[1][3] = scale[0][3] = 1.0f;
+        } else {
+            theScaled = 0;
+        }
+    }
+    if (theQuery->m_colli_tbl == 0 || theQuery->m_mat == 0) {
+        perNode = 0;
+        func_00236990(matrix, *theMat);
+        if (theScaled) {
+            for (i = 0; i < 3; ++i) {
+                float s = func_002375A8(matrix[i]);
+
+                scale[0][i] = s;
+                if (s != 0.0f) {
+                    s = 1.0f / s;
+                }
+                scale[1][i] = s;
+                func_002369D8(matrix[i], matrix[i], s);
+            }
+        }
+        func_00236BD8(matrix, matrix);
+        func_002312A0(shape, matrix, theShape);
+    }
+    for (i = 0; i < count; ++i) {
+        if (root->m_nodes[i].m_unk06 == 0) {
+            continue;
+        }
+        if (perNode) {
+            unsigned short index = theQuery->m_colli_tbl[i];
+
+            if (index == 0xFFFF) {
+                continue;
+            }
+            func_00236D30(matrix, *theMat, theQuery->m_mat[index]);
+            if (theScaled) {
+                for (j = 0; j < 3; ++j) {
+                    float s = func_002375A8(matrix[j]);
+
+                    scale[0][j] = s;
+                    if (s != 0.0f) {
+                        s = 1.0f / s;
+                    }
+                    scale[1][j] = s;
+                    func_002369D8(matrix[j], matrix[j], s);
+                }
+            }
+            func_00236BD8(matrix, matrix);
+            func_002312A0(shape, matrix, theShape);
+        }
+        context.m_group = i;
+        {
+            int entries = root->m_nodes[i].m_unk04;
+
+            for (j = 0; j < entries; ++j) {
+                I3cNodeEntry *entry = &root->m_nodes[i].m_unk08[j];
+
+                if (anyGroup || entry->m_group == theQuery->m_group) {
+                    theQuery->m_unk1C = (int)entry;
+                    if (theScaled) {
+                        func_00236A80(center, entry->m_center, scale[0]);
+                        func_00236A80(extent, entry->m_extent, scale[0]);
+                        hits += func_00231ED0(&context, entry->m_unk28, (I3dVector *)entry->m_unk2C, center,
+                                              extent, twoSided);
+                    } else {
+                        hits += func_00231ED0(&context, entry->m_unk28, (I3dVector *)entry->m_unk2C,
+                                              entry->m_center, entry->m_extent, twoSided);
+                    }
+                }
+            }
+        }
+    }
+    return hits;
+}
+#else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00232120);
+#endif
 
 int func_002324B8(I3cQuery *theQuery, float *theSphere, I3dMatrix *theMat)
 {

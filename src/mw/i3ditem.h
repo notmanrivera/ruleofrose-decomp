@@ -280,8 +280,11 @@ typedef struct I3mTrack {
     unsigned short m_unk06; /* Keyframe count. */
 } I3mTrack;
 
+/* A collision tree: the box around it, its first node and its vertices. */
 typedef struct I3cNodeEntry {
-    unsigned char m_pad00[0x24];
+    I3dVector m_center;
+    I3dVector m_extent;
+    int m_group; /* A query tests one group, or all. */
     void *m_unk24;
     struct I3cTreeNode *m_unk28;
     void *m_unk2C;
@@ -298,11 +301,11 @@ typedef struct I3cRoot {
     unsigned char m_pad00[0x10];
     unsigned char m_unk10;
     unsigned char m_unk11;
-    unsigned char m_unk12;
+    union { unsigned char m_unk12; }; /* Triangles are hit from both sides. */
     unsigned char m_pad13;
-    unsigned short m_nodeCount;
+    union { unsigned short m_nodeCount; };
     unsigned short m_unk16; /* Group count. */
-    I3cNode *m_nodes;
+    union { I3cNode *m_nodes; };
     const char **m_groupNames;
 } I3cRoot;
 
