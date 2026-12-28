@@ -459,7 +459,7 @@ int MagCharaLoader::readCharaList()
                 int offset = pfh.m_file_offset ? pfh.m_file_offset[n] : -1;
                 char tmp2[0x2040];
                 memset(tmp2, 0, sizeof(tmp2));
-                void *bb = (void *)((int)tmp2 / 0x40 * 0x40 + 0x40);
+                void *bb = (void *)((ADDRESS_INT)tmp2 / 0x40 * 0x40 + 0x40);
                 m_req.m_size = 0x2000;
                 m_req.m_unk08 = 0;
                 m_req.m_offset = offset;
@@ -570,7 +570,7 @@ int MagCharaLoader::readListFromFiles()
     list->clearNames();
     char tmp[0x2040];
     memset(tmp, 0, sizeof(tmp));
-    int pad = 0x40 - ((int)tmp - (int)tmp / 0x40 * 0x40);
+    int pad = 0x40 - ((ADDRESS_INT)tmp - (ADDRESS_INT)tmp / 0x40 * 0x40);
     FileReader reader;
     int first = 0;
     for (int i = 0; i < 20; i++) {
