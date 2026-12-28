@@ -361,6 +361,17 @@ static int32_t round_to_zero(float v)
     return (int32_t)v;
 }
 
+// A denormal is zero in every operation, but the choice between two may be
+// made by one (SSE's) or by a comparison and a copy, which leaves it (ARM's).
+static float flushed(float v)
+{
+    union { float f; uint32_t u; } x;
+    x.f = v;
+    if (!(x.u & 0x7F800000))
+        x.u &= 0x80000000;
+    return x.f;
+}
+
 static bool fpu(Cpu &c, uint32_t code)
 {
     const int t = code >> 16 & 31, s = code >> 11 & 31, d = code >> 6 & 31;
@@ -394,8 +405,8 @@ static bool fpu(Cpu &c, uint32_t code)
     case 0x1E: c.acc = ps2_float(c.acc + ps2_float(a * b)); return true;
     case 0x1F: c.acc = ps2_float(c.acc - ps2_float(a * b)); return true;
     case 0x24: c.fw[d] = (uint32_t)round_to_zero(a); return true;
-    case 0x28: c.f[d] = a > b ? a : b; return true;
-    case 0x29: c.f[d] = a < b ? a : b; return true;
+    case 0x28: c.f[d] = flushed(a > b ? a : b); return true;
+    case 0x29: c.f[d] = flushed(a < b ? a : b); return true;
     case 0x30: c.cond = false; return true;
     case 0x32: c.cond = a == b; return true;
     case 0x34: c.cond = a < b; return true;
