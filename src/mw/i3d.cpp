@@ -10276,33 +10276,20 @@ void func_00228C08(I3dVector theVectors[2])
     func_00237180(theVectors[0]);
 }
 
-// NON_MATCHING: 9/16 differ, 6 edits
-#ifdef NON_MATCHING
 void func_00228C38(I3dVector theOut[2], const I3dMatrix theMatrix)
 {
-    register I3dVector *out PS2_REG("$4") = theOut;
-    register const float (*matrix)[4] PS2_REG("$5") = theMatrix;
-    register const float *translation PS2_REG("$14") = matrix[3];
-    register float *diagonal PS2_REG("$15") = out[0];
-    register const float *inTranslation PS2_REG("$5");
-    register float x PS2_REG("$f1");
-    register float y PS2_REG("$f2");
-    register float z PS2_REG("$f0");
+    const I3dVectorFields *matrix = (const I3dVectorFields *)theMatrix;
+    I3dVectorFields *scale = (I3dVectorFields *)theOut[0];
+    float x = matrix[0].m_x;
+    float y = matrix[1].m_y;
+    float z = matrix[2].m_z;
 
-    ++out;
-    diagonal[3] = 0.0f;
-    y = matrix[1][1];
-    z = matrix[2][2];
-    x = matrix[0][0];
-    diagonal[1] = y;
-    inTranslation = translation;
-    diagonal[2] = z;
-    diagonal[0] = x;
-    func_002372D0(out[0], inTranslation);
+    scale->m_x = x;
+    scale->m_y = y;
+    scale->m_z = z;
+    scale->m_w = 0.0f;
+    func_002372D0(theOut[1], theMatrix[3]);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00228C38);
-#endif
 
 int func_00228C78(unsigned int theType)
 {

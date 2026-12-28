@@ -206,6 +206,15 @@ typedef struct I3rItemPointerList {
 typedef float I3dVector[4];
 typedef float I3dMatrix[4][4];
 
+/* A vector by its components. Each is in a union: the library orders them with
+   every load and store. */
+typedef struct I3dVectorFields {
+    union { float m_x; };
+    union { float m_y; };
+    union { float m_z; };
+    union { float m_w; };
+} I3dVectorFields;
+
 typedef union I3rClipSphere {
     I3dVector m_vector;
     u_long128 m_quadword;
