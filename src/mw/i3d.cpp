@@ -14804,70 +14804,42 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022FC38);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022FD58);
 
-// NON_MATCHING: 56/62 differ, 5 relocs differ, 19 edits
-#ifdef NON_MATCHING
 extern void func_0022FD58(const unsigned short *, const I3mRoot *, I3dVector (*)[3], int, float);
+// The posture of a node at a time: the keyframe's own when the time is on it,
+// or blended with the next one.
 int func_00230160(const unsigned short *theKeyframe, I3dVector (*theOut)[3],
                   int theFlags, const I3mRoot *theRoot, float theTime)
 {
-    register float time PS2_REG("$f0") = theTime;
-    int flags = theFlags;
-    register const unsigned short *keyframe PS2_REG("$13") = theKeyframe;
-    register I3dVector (*out)[3] PS2_REG("$11") = theOut;
-    register const I3mRoot *root PS2_REG("$6") = theRoot;
-    register const float *times PS2_REG("$14");
-    register float start PS2_REG("$f2");
-    register float rate PS2_REG("$f12");
-    int result = 0;
-    register int channels PS2_REG("$14");
+    const float *times;
+    float start;
+    float rate;
 
     if (theKeyframe == 0) {
-        goto done;
+        return 0;
     }
     if (theRoot == 0) {
-        goto done;
+        return 0;
     }
     times = theRoot->m_unk24;
     start = times[theKeyframe[0]];
-    rate = 1.0f;
-    if (!(time < start)) {
-        float elapsed = time - start;
-        unsigned short scaleIndex = theKeyframe[1];
-        register float zero PS2_REG("$f3") = 0.0f;
-
-        time = times[scaleIndex];
-        rate = 1.0f - elapsed * time;
-        if (rate < zero) {
-            rate = zero;
+    if (theTime < start) {
+        rate = 1.0f;
+    } else {
+        rate = 1.0f - (theTime - start) * times[theKeyframe[1]];
+        if (rate < 0.0f) {
+            rate = 0.0f;
         }
     }
-
-    if (rate != 1.0f) {
-        goto blend;
+    if (rate == 1.0f) {
+        func_0022F8D0(theOut, theKeyframe, theRoot);
+        return 1;
     }
-    func_0022F8D0(out, keyframe, root);
-    result = 1;
-
-done:
-    return result;
-
-blend:
-    channels = flags & 0x222;
-    if (channels != 0 && (root->m_unk10 & 4)) {
-        register int mask PS2_REG("$15") = ~0x222;
-
-        int shifted = channels >> 1;
-
-        mask &= flags;
-        flags = mask | shifted;
+    if ((theFlags & 0x222) && (theRoot->m_unk10 & 4)) {
+        theFlags = (theFlags & ~0x222) | ((theFlags & 0x222) >> 1);
     }
-    func_0022FD58(keyframe, root, out, flags, rate);
-    result = 1;
-    goto done;
+    func_0022FD58(theKeyframe, theRoot, theOut, theFlags, rate);
+    return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230160);
-#endif
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230258);
 
@@ -16422,43 +16394,30 @@ int func_00236400(const I3dVector theCapsule, const I3dVector theAxis,
     return 1;
 }
 
-// NON_MATCHING: 14/65 differ, 1 reloc differs, 8 edits
-#ifdef NON_MATCHING
 int func_002364F0(const I3dVector theCapsule, const I3dVector theAxis,
                   const I3dVector theSphere, const I3dVector theRay)
 {
-    I3dVector center ALIGNED(16);
+    I3dVector center;
     float near;
     float far;
     float length;
     float radius;
     int hit;
-    int overlap = func_002354B8(theCapsule, theAxis, theSphere);
-    register float half PS2_REG("$f12") = 0.5f;
 
-    if (overlap != 0) {
+    if (func_002354B8(theCapsule, theAxis, theSphere) != 0) {
         return 1;
     }
-    func_002369D8(center, theAxis, half);
+    func_002369D8(center, theAxis, 0.5f);
     func_00236A38(center, center, theCapsule);
     length = __builtin_sqrtf(func_00236B10(theAxis, theAxis));
     radius = theSphere[3];
     hit = func_00235768(theSphere, theRay, center, theAxis, &near, &far,
                         length + 2.0f * radius, theCapsule[3] + radius);
-    if (hit == 0) {
-        return hit;
-    }
-    if (near > 1.0f) {
-        return 0;
-    }
-    if (far < 0.0f) {
+    if (hit == 0 || near > 1.0f || far < 0.0f) {
         return 0;
     }
     return 1;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002364F0);
-#endif
 
 int func_002365F8(const I3dVector theLinePoint, const I3dVector theLineDir,
                   const I3dVector theCapsule, const I3dVector theAxis,
@@ -16951,53 +16910,32 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236F60);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236F98);
 
-// NON_MATCHING: 10/56 differ, 10 edits
-#ifdef NON_MATCHING
 extern void func_00236A08(I3dVector, const I3dMatrix, const I3dVector);
 extern void func_00236BA0(I3dMatrix, const I3dMatrix, const I3dVector);
+// Projects a point to the GS's fixed-point window coordinates (x and y with 4
+// bits of fraction); theMode says whether z and w carry the fraction too.
 void func_00236FD0(int theOut[4], const I3dMatrix theMatrix, const I3dVector theVertex, int theMode)
 {
-    I3dVector projected ALIGNED(16);
-    register float w PS2_REG("$f6");
+    I3rClipSphere projected;
+    float w;
     float reciprocal;
-    float scale;
-    float x;
-    float y;
-    float z;
 
-    func_00236A08(projected, theMatrix, theVertex);
-    w = projected[3];
+    func_00236A08(projected.m_vector, theMatrix, theVertex);
+    w = projected.m_vector[3];
     reciprocal = 1.0f / w;
-    scale = 16.0f;
-    x = projected[0] * reciprocal;
-    y = projected[1] * reciprocal;
-    projected[0] = x;
-    z = projected[2] * reciprocal;
-    projected[1] = y;
-    projected[2] = z;
-    theOut[0] = (int)(x * scale);
-    theOut[1] = (int)(y * scale);
-
+    projected.m_vector[0] *= reciprocal;
+    projected.m_vector[1] *= reciprocal;
+    projected.m_vector[2] *= reciprocal;
+    theOut[0] = (int)(projected.m_vector[0] * 16.0f);
+    theOut[1] = (int)(projected.m_vector[1] * 16.0f);
     switch (theMode) {
-    case 0: {
-        float fixedW = w * scale;
-        float fixedZ = z * scale;
-        int wWord = (int)fixedW;
-        int zWord = (int)fixedZ;
-
-        theOut[3] = wWord;
-        theOut[2] = zWord;
+    case 0:
+        theOut[2] = (int)(projected.m_vector[2] * 16.0f);
+        theOut[3] = (int)(w * 16.0f);
         break;
-    }
-    case 1: {
-        int wWord = (int)w;
-        int zWord = (int)z;
-
-        theOut[3] = wWord;
-        theOut[2] = zWord;
-        break;
-    }
-    default:
+    case 1:
+        theOut[2] = (int)projected.m_vector[2];
+        theOut[3] = (int)w;
         break;
     }
 }
@@ -17016,9 +16954,10 @@ void func_002370B0(I3dMatrix theOut, const I3dVector theTranslation,
     func_00236BA0(view, view, theTranslation);
     func_00236BD8(theOut, view);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00236FD0);
-#endif
+
+// The game has eight zero bytes after func_00236FD0's float constants
+// (splat groups them into D_00303C04) before the D_00303C10 matrix.
+extern const unsigned int D_00303C08_pad[2] ALIGNED(8) = { 0, 0 };
 
 const I3dMatrix *func_00237168(void)
 {
