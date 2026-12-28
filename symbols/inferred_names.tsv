@@ -5,6 +5,18 @@
 # Rows marked [task 34] were read in our own source for notes/FRAME_STEPS.tsv; (R33: name) is the row they replace.
 # Rows marked [task 37] were read in our own source too (tasks 34 and 37 give no name they did not read).
 address	name	confidence	their_description
+0x00104e1c	tm2GetSize	high	Offset after the last picture, the size of the TIM2 file [task 37]
+0x00104e5c	tm2GetFormat	high	FormatID of a TIM2 file [task 37]
+0x00104e64	tm2GetPicture	high	Picture n of a TIM2 file [task 37]
+0x00104ef8	tm2TintPixels16	high	Tints 5-5-5 pixels [task 37]
+0x001050b0	tm2TintPicture16	high	Tints a 16-bit picture [task 37]
+0x001050e0	tm2TintPixels24	high	Tints 24-bit pixels [task 37]
+0x00105254	tm2TintPicture24	high	Tints a 24-bit picture [task 37]
+0x0010528c	tm2TintPixels32	high	Tints 32-bit pixels [task 37]
+0x00105400	tm2TintPicture32	high	Tints a 32-bit picture [task 37]
+0x00105434	tm2TintClut4	high	Tints the palette of a 4-bit picture [task 37]
+0x001054e8	tm2TintClut8	high	Tints the palette of an 8-bit picture [task 37]
+0x0010559c	tm2Tint	high	Tints the first picture of a TIM2 file with a colour [task 37]
 0x00108c90	DogActor::getAuxAt	high	The main motion's aux track (its travel and turn) at a frame, interpolated; adds a whole loop outside the track [task 37]
 0x00109284	DogActor::getAuxLast	high	The last frame of the main motion's aux track [task 37]
 0x00109348	DogActor::getAuxMove	high	How the aux track changes between two frames: travel and turn, with the turn a loop adds in between [task 37]

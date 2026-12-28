@@ -360,7 +360,7 @@ void MagScene::initContext()
 }
 
 extern "C" int sceneLoadCommon(MagScene *);
-extern "C" Tm2Picture *func_00104E64(Tm2Header *h, int theN);
+extern "C" Tm2Picture *tm2GetPicture(Tm2Header *h, int theN);
 
 void MagScene::initCommonResources()
 {
@@ -371,7 +371,7 @@ void MagScene::initCommonResources()
 #line 554
         ASSERT(p);
         DogTexData *d = &m_tex_info.m_tex_data[m_font_tex[i]];
-        Tm2Picture *pic = func_00104E64((Tm2Header *)d->m_data, 0);
+        Tm2Picture *pic = tm2GetPicture((Tm2Header *)d->m_data, 0);
         if (pic->ImageType == 5) {
             func_001BEDC0(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 8);
         } else {

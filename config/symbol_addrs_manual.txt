@@ -2707,3 +2707,16 @@ ifGetMotionName = 0x001438B0; // type:func
 ifGetShortMotionName = 0x0014395C; // type:func
 ifGetNumNode = 0x00143BA0; // type:func
 ifGetNodeName = 0x00143C48; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): TIM2 tint.
+tm2GetSize = 0x00104E1C; // type:func
+tm2GetFormat = 0x00104E5C; // type:func
+tm2GetPicture = 0x00104E64; // type:func
+tm2TintPixels16 = 0x00104EF8; // type:func
+tm2TintPicture16 = 0x001050B0; // type:func
+tm2TintPixels24 = 0x001050E0; // type:func
+tm2TintPicture24 = 0x00105254; // type:func
+tm2TintPixels32 = 0x0010528C; // type:func
+tm2TintPicture32 = 0x00105400; // type:func
+tm2TintClut4 = 0x00105434; // type:func
+tm2TintClut8 = 0x001054E8; // type:func
+tm2Tint = 0x0010559C; // type:func

@@ -15,18 +15,18 @@ extern int D_0030848C;      // green
 extern int D_00308490;      // and blue
 
 extern "C" {
-void func_00104EF8(unsigned short *thePixels, int theNum);
-void func_001050E0(unsigned char *thePixels, int theNum);
-void func_0010528C(unsigned char *thePixels, int theNum);
-void func_001050B0(Tm2Picture *thePic);
-void func_00105254(Tm2Picture *thePic);
-void func_00105400(Tm2Picture *thePic);
-void func_00105434(Tm2Picture *thePic);
-void func_001054E8(Tm2Picture *thePic);
+void tm2TintPixels16(unsigned short *thePixels, int theNum);
+void tm2TintPixels24(unsigned char *thePixels, int theNum);
+void tm2TintPixels32(unsigned char *thePixels, int theNum);
+void tm2TintPicture16(Tm2Picture *thePic);
+void tm2TintPicture24(Tm2Picture *thePic);
+void tm2TintPicture32(Tm2Picture *thePic);
+void tm2TintClut4(Tm2Picture *thePic);
+void tm2TintClut8(Tm2Picture *thePic);
 }
 
 // 0x00104E1C: the offset after the last picture, i.e. the file's size.
-extern "C" int func_00104E1C(Tm2Header *h)
+extern "C" int tm2GetSize(Tm2Header *h)
 {
     int off;
     if (h->FormatID == 0) off = 0x10; else off = 0x80;
@@ -38,13 +38,13 @@ extern "C" int func_00104E1C(Tm2Header *h)
 }
 
 // 0x00104E5C
-extern "C" int func_00104E5C(Tm2Header *h)
+extern "C" int tm2GetFormat(Tm2Header *h)
 {
     return h->FormatID;
 }
 
 // 0x00104E64: picture theN of the file, or 0 when theN is negative.
-extern "C" Tm2Picture *func_00104E64(Tm2Header *h, int theN)
+extern "C" Tm2Picture *tm2GetPicture(Tm2Header *h, int theN)
 {
     int off;
     if (h->FormatID == 0) off = 0x10; else off = 0x80;
@@ -76,7 +76,7 @@ static inline void tint(int &theR, int &theG, int &theB)
 }
 
 // 0x00104EF8: 16 bit pixels (5-5-5).
-extern "C" void func_00104EF8(unsigned short *thePixels, int theNum)
+extern "C" void tm2TintPixels16(unsigned short *thePixels, int theNum)
 {
     unsigned short *p = thePixels;
     for (int i = 0; i < theNum; i++) {
@@ -93,13 +93,13 @@ extern "C" void func_00104EF8(unsigned short *thePixels, int theNum)
 }
 
 // 0x001050B0
-extern "C" void func_001050B0(Tm2Picture *thePic)
+extern "C" void tm2TintPicture16(Tm2Picture *thePic)
 {
-    func_00104EF8((unsigned short *)((char *)thePic + thePic->HeaderSize), thePic->ImageSize / 2);
+    tm2TintPixels16((unsigned short *)((char *)thePic + thePic->HeaderSize), thePic->ImageSize / 2);
 }
 
 // 0x001050E0: 24 bit pixels (R, G, B).
-extern "C" void func_001050E0(unsigned char *thePixels, int theNum)
+extern "C" void tm2TintPixels24(unsigned char *thePixels, int theNum)
 {
     unsigned char *p = thePixels;
     for (int i = 0; i < theNum; i++) {
@@ -115,14 +115,14 @@ extern "C" void func_001050E0(unsigned char *thePixels, int theNum)
 }
 
 // 0x00105254
-extern "C" void func_00105254(Tm2Picture *thePic)
+extern "C" void tm2TintPicture24(Tm2Picture *thePic)
 {
     int bytes = 3;
-    func_001050E0((unsigned char *)thePic + thePic->HeaderSize, thePic->ImageSize / bytes);
+    tm2TintPixels24((unsigned char *)thePic + thePic->HeaderSize, thePic->ImageSize / bytes);
 }
 
 // 0x0010528C: 32 bit pixels (R, G, B, A).
-extern "C" void func_0010528C(unsigned char *thePixels, int theNum)
+extern "C" void tm2TintPixels32(unsigned char *thePixels, int theNum)
 {
     unsigned char *p = thePixels;
     for (int i = 0; i < theNum; i++) {
@@ -138,22 +138,22 @@ extern "C" void func_0010528C(unsigned char *thePixels, int theNum)
 }
 
 // 0x00105400
-extern "C" void func_00105400(Tm2Picture *thePic)
+extern "C" void tm2TintPicture32(Tm2Picture *thePic)
 {
-    func_0010528C((unsigned char *)thePic + thePic->HeaderSize, thePic->ImageSize / 4);
+    tm2TintPixels32((unsigned char *)thePic + thePic->HeaderSize, thePic->ImageSize / 4);
 }
 
 // 0x00105434: the palette of a 4 bit picture.
-extern "C" void func_00105434(Tm2Picture *thePic)
+extern "C" void tm2TintClut4(Tm2Picture *thePic)
 {
     unsigned char *clut = (unsigned char *)thePic + thePic->HeaderSize + thePic->ImageSize;
     switch (thePic->ClutType & 0x3F) {
     case 1:
-        return func_00104EF8((unsigned short *)clut, thePic->ClutColors);
+        return tm2TintPixels16((unsigned short *)clut, thePic->ClutColors);
     case 2:
-        return func_001050E0(clut, thePic->ClutColors);
+        return tm2TintPixels24(clut, thePic->ClutColors);
     case 3:
-        return func_0010528C(clut, thePic->ClutColors);
+        return tm2TintPixels32(clut, thePic->ClutColors);
     default:
 #line 270
         ASSERT(0);
@@ -161,16 +161,16 @@ extern "C" void func_00105434(Tm2Picture *thePic)
 }
 
 // 0x001054E8: the palette of an 8 bit picture.
-extern "C" void func_001054E8(Tm2Picture *thePic)
+extern "C" void tm2TintClut8(Tm2Picture *thePic)
 {
     unsigned char *clut = (unsigned char *)thePic + thePic->HeaderSize + thePic->ImageSize;
     switch (thePic->ClutType & 0x3F) {
     case 1:
-        return func_00104EF8((unsigned short *)clut, thePic->ClutColors);
+        return tm2TintPixels16((unsigned short *)clut, thePic->ClutColors);
     case 2:
-        return func_001050E0(clut, thePic->ClutColors);
+        return tm2TintPixels24(clut, thePic->ClutColors);
     case 3:
-        return func_0010528C(clut, thePic->ClutColors);
+        return tm2TintPixels32(clut, thePic->ClutColors);
     default:
 #line 292
         ASSERT(0);
@@ -178,23 +178,23 @@ extern "C" void func_001054E8(Tm2Picture *thePic)
 }
 
 // 0x0010559C: tints the file's first picture (and its palette).
-extern "C" void func_0010559C(Tm2Header *h, int theR, int theG, int theB)
+extern "C" void tm2Tint(Tm2Header *h, int theR, int theG, int theB)
 {
     D_00308488 = theR;
     D_0030848C = theG;
     D_00308490 = theB;
-    Tm2Picture *p = func_00104E64(h, 0);
+    Tm2Picture *p = tm2GetPicture(h, 0);
     switch (p->ImageType) {
     case 1:
-        return func_001050B0(p);
+        return tm2TintPicture16(p);
     case 2:
-        return func_00105254(p);
+        return tm2TintPicture24(p);
     case 3:
-        return func_00105400(p);
+        return tm2TintPicture32(p);
     case 4:
-        return func_00105434(p);
+        return tm2TintClut4(p);
     case 5:
-        return func_001054E8(p);
+        return tm2TintClut8(p);
     default:
 #line 336
         ASSERT(0);

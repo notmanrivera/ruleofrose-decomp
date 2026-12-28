@@ -15,7 +15,7 @@ int utlIsTcc(const char *theName);
 
 // utl/utltm2 (names ours).
 #include "utl/utltm2.h"
-// func_00104E1C and func_0010559C (one line here keeps the __LINE__s below).
+// tm2GetSize and tm2Tint (one line here keeps the __LINE__s below).
 
 
 
@@ -495,9 +495,9 @@ int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int 
 
 
     if (theFlags) {
-        int size = func_00104E1C((Tm2Header *)theTM2);
+        int size = tm2GetSize((Tm2Header *)theTM2);
         void *p;
-        if (func_00104E1C((Tm2Header *)theTM2) == 0) {
+        if (tm2GetSize((Tm2Header *)theTM2) == 0) {
             p = D_006E9800.alloc(size, __FILE__, __LINE__, place, 0);
         } else {
 
@@ -637,7 +637,7 @@ int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int 
 
 
 // 0x001170B8: loads a pack's TM2 files, as named: those theI3r uses, or
-// all of them. theTint: pass m_unk14..1C to func_0010559C first.
+// all of them. theTint: pass m_unk14..1C to tm2Tint first.
 // One `return 0` after an if/else: with a `return 0` ending the first
 // branch, loop.c moves the `return -2`/`return -1` blocks out of the loops.
 int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, int theTint)
@@ -672,7 +672,7 @@ int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, in
             }
             Tm2Header *tm2 = (Tm2Header *)thePfh->getFileTop(i);
             if (theTint) {
-                func_0010559C(tm2, m_unk14, m_unk18, m_unk1C);
+                tm2Tint(tm2, m_unk14, m_unk18, m_unk1C);
             }
             if (loadTM2(name, tm2, theFlags, -1) < 0) {
                 return -2;
@@ -683,7 +683,7 @@ int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, in
             name = names[i];
             Tm2Header *tm2 = (Tm2Header *)thePfh->getFileTop(i);
             if (theTint) {
-                func_0010559C(tm2, m_unk14, m_unk18, m_unk1C);
+                tm2Tint(tm2, m_unk14, m_unk18, m_unk1C);
             }
             if (loadTM2(name, tm2, theFlags, -1) < 0) {
                 return -1;
