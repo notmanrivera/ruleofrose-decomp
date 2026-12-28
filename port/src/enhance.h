@@ -168,7 +168,7 @@ void ror_map_goal(const char *line);             // for this frame: high on the 
 void ror_map_marks(const struct RorMapMark *marks, int num, int chosen, const char *line, const char *more);   // for this frame; `chosen`, or -1: the one the two lines are about
 
 // port/src/game/dev.cpp
-enum { ROR_DEV_ROOM, ROR_DEV_THING, ROR_DEV_FOES, ROR_DEV_HURT, ROR_DEV_HEALTH, ROR_DEV_STEP, ROR_DEV_CHAPTER, ROR_DEV_SMELL, ROR_DEV_KINDS };
+enum { ROR_DEV_ROOM, ROR_DEV_THING, ROR_DEV_FOES, ROR_DEV_HURT, ROR_DEV_HEALTH, ROR_DEV_STEP, ROR_DEV_CHAPTER, ROR_DEV_SMELL, ROR_DEV_DROP, ROR_DEV_KINDS };
 void ror_enhance_dev(EmyManager *foes);         // each frame at play
 int ror_dev_next(int kind, int now, int by);    // below 0: none
 const char *ror_dev_name(int kind, int which);

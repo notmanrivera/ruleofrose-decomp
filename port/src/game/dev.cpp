@@ -18,6 +18,7 @@
 extern "C" void func_001CD044(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" int func_001C7E40(GamMan *self, int uid, int num);
 extern "C" void func_001C3D38(GamMan *self);
+extern "C" void func_001C8214(GamMan *self, int place);
 extern "C" void func_001C9784(GamMan *self, unsigned short theA);
 extern "C" int func_001C9920(GamMan *self, int id, int what, void *a, void *b);
 extern "C" GamUnq200 *func_001DBFA0(GamUnqMan *self, unsigned short uid);
@@ -166,6 +167,10 @@ void ror_enhance_dev(EmyManager *foes)
         case ROR_DEV_THING:
             if (thingName(value) != 0)
                 func_001C7E40(&D_007812C0, value, 1);
+            break;
+        case ROR_DEV_DROP:                      // empties a place of her bag, 1 to 12
+            if (value >= 1 && value <= 12)
+                func_001C8214(&D_007812C0, value - 1);
             break;
         case ROR_DEV_SMELL:                     // she has it, and it is what Brown is to smell; 0: only tells
             if (value == 0)
