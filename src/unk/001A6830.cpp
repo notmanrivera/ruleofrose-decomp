@@ -19,10 +19,10 @@
 #endif
 
 extern "C" const char *func_001832E8(unsigned int);
-extern "C" void func_001ABA98(MnuOpt *);
-extern "C" int func_001ABB24(MnuOpt *, const BedPad *);
-extern "C" void func_001ABB58(MnuOpt *);
-extern "C" int func_001AC5B0(MnuOpt *, const BedPad *);
+extern "C" void mnuOptInitSprites(MnuOpt *);
+extern "C" int mnuOptStepSprites(MnuOpt *, const BedPad *);
+extern "C" void mnuOptShow(MnuOpt *);
+extern "C" int mnuOptRunMain(MnuOpt *, const BedPad *);
 extern "C" void gamFadeOutIcon(GamMan *, int, int);
 extern "C" void func_001A134C(MnuMcd *, int);
 extern "C" void func_001A13F0(MnuMcd *);
@@ -76,15 +76,15 @@ extern "C" void mnuTitleTerm(MnuTitle *);
 extern "C" int mnuTitleOpen(MnuTitle *);
 extern "C" int mnuTitleClose(MnuTitle *);
 extern "C" int mnuTitleResetCursors(MnuTitle *);
-extern "C" void func_001AB474(MnuOpt *);
+extern "C" void mnuOptClear(MnuOpt *);
 extern "C" void func_001AB4E0(MnuOpt *, int);
-extern "C" void func_001AB598(MnuOpt *, int);
-extern "C" void func_001AB5E4(MnuOpt *);
-extern "C" int func_001AB66C(MnuOpt *, const BedPad *);
-extern "C" int func_001AB6AC(MnuOpt *);
-extern "C" int func_001AB6F4(MnuOpt *);
-extern "C" int func_001AB720(MnuOpt *, const BedPad *);
-extern "C" int func_001ABA44(MnuOpt *);
+extern "C" void mnuOptInit(MnuOpt *, int);
+extern "C" void mnuOptTerm(MnuOpt *);
+extern "C" int mnuOptStep(MnuOpt *, const BedPad *);
+extern "C" int mnuOptOpen(MnuOpt *);
+extern "C" int mnuOptClose(MnuOpt *);
+extern "C" int mnuOptRun(MnuOpt *, const BedPad *);
+extern "C" int mnuOptResetCursors(MnuOpt *);
 extern "C" void func_001AD870(MnuBoard *);
 extern "C" int func_001AD90C(MnuBoard *);
 extern "C" int func_001AD940(MnuBoard *);
@@ -244,7 +244,7 @@ extern "C" void mnuTitleClear(MnuTitle *arg0)
     func_001A1244(&arg0->m_mcd);
     func_001A59B8((MnuSvld *)svld);
     svld->m_isLoad = 0;
-    func_001AB474((MnuOpt *)&arg0->m_opt);
+    mnuOptClear((MnuOpt *)&arg0->m_opt);
     func_001A066C((MnuSub104 *)&arg0->m_sub4C68);
     mnuRpkClear((MnuRpk *)&arg0->m_rpk);
     arg0->m_open = 0;
@@ -564,7 +564,7 @@ close:
 }
 
 extern "C" void func_001A5CD8(MnuSvld *, int);
-extern "C" void func_001AB680(MnuOpt *, int);
+extern "C" void mnuOptDraw(MnuOpt *, int);
 // Hands the render context to the screen that is open.
 static inline void setModeContext(MnuTitle *theTitle, int theCtx)
 {
@@ -573,7 +573,7 @@ static inline void setModeContext(MnuTitle *theTitle, int theCtx)
         func_001A5CD8(&theTitle->m_svld, theCtx);
         break;
     case 4:
-        func_001AB680(&theTitle->m_opt, theCtx);
+        mnuOptDraw(&theTitle->m_opt, theCtx);
         break;
     }
 }
@@ -1394,16 +1394,16 @@ extern "C" int mnuTitleRunOpt(MnuTitle *arg0, const BedPad *pad)
     case 0:
         arg0->m_cursor[4] = 0;
         arg0->m_unk4DB8 = 0;
-        func_001AB598((MnuOpt *)&arg0->m_opt, arg0->m_param);
+        mnuOptInit((MnuOpt *)&arg0->m_opt, arg0->m_param);
         arg0->m_subStep = 1;
     case 1:
         arg0->m_subStep = 0xF;
         break;
     case 0xF: {
         MnuOpt *p = &arg0->m_opt;
-        if (func_001AB66C((MnuOpt *)p, (const BedPad *)pad) != 0) {
+        if (mnuOptStep((MnuOpt *)p, (const BedPad *)pad) != 0) {
             ret = 1;
-            func_001AB5E4((MnuOpt *)p);
+            mnuOptTerm((MnuOpt *)p);
             arg0->m_subStep = 0;
         }
         break;
@@ -1640,7 +1640,7 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
     return result;
 }
 
-extern "C" void func_001AB474(MnuOpt *arg0)
+extern "C" void mnuOptClear(MnuOpt *arg0)
 {
     int i = 1;
     MnuMsgWin *w = arg0->m_msgWin;
@@ -1653,29 +1653,29 @@ extern "C" void func_001AB474(MnuOpt *arg0)
     } while (i != -1);
     mnuRpkClear((MnuRpk *)&arg0->m_rpk);
     arg0->m_open = 0;
-    func_001ABA44((MnuOpt *)arg0);
+    mnuOptResetCursors((MnuOpt *)arg0);
     arg0->m_active = 0;
 }
 
 
 ObjAB4E0::~ObjAB4E0()
 {
-    func_001AB6F4((MnuOpt *)this);
+    mnuOptClose((MnuOpt *)this);
     if (m_10CC == 1) {
-        func_001AB5E4((MnuOpt *)this);
+        mnuOptTerm((MnuOpt *)this);
     }
 }
 
-extern "C" void func_001AB598(MnuOpt *arg0, int arg1)
+extern "C" void mnuOptInit(MnuOpt *arg0, int arg1)
 {
     mnuRpkInit((MnuRpk *)&arg0->m_rpk, 0x41);
     arg0->m_rpk.m_loader.m_texInfo = (DogTexInfo *)arg1;
-    func_001AB6AC((MnuOpt *)arg0);
+    mnuOptOpen((MnuOpt *)arg0);
     arg0->m_active = 1;
 }
 
 
-extern "C" void func_001AB5E4(MnuOpt *arg0)
+extern "C" void mnuOptTerm(MnuOpt *arg0)
 {
     if (arg0->m_active != 0) {
         mnuRpkTerm((MnuRpk *)&arg0->m_rpk);
@@ -1684,12 +1684,12 @@ extern "C" void func_001AB5E4(MnuOpt *arg0)
         sceneClearPage(scene, arg0->m_winId);
         sceneCloseWindow(scene, arg0->m_winId);
         func_00187464((MsgWin *)&arg0->m_msgWin[0]);
-        func_001AB6F4((MnuOpt *)arg0);
+        mnuOptClose((MnuOpt *)arg0);
         arg0->m_active = 0;
     }
 }
 
-extern "C" int func_001AB65C(MnuOpt *arg0)
+extern "C" int mnuOptIsActive(MnuOpt *arg0)
 {
     return arg0->m_active;
 }
@@ -1698,13 +1698,13 @@ extern "C" int func_001AB65C(MnuOpt *arg0)
 extern "C" void func_001AB664(void) {
 }
 
-extern "C" int func_001AB66C(MnuOpt * arg0, const BedPad * arg1)
+extern "C" int mnuOptStep(MnuOpt * arg0, const BedPad * arg1)
 {
-    return func_001AB720((MnuOpt *)arg0, (const BedPad *)arg1);
+    return mnuOptRun((MnuOpt *)arg0, (const BedPad *)arg1);
 }
 
 
-extern "C" void func_001AB680(MnuOpt *arg0, int arg1)
+extern "C" void mnuOptDraw(MnuOpt *arg0, int arg1)
 {
     MnuRpk *rpk = &arg0->m_rpk;
 
@@ -1716,7 +1716,7 @@ extern "C" void func_001AB680(MnuOpt *arg0, int arg1)
 }
 
 
-extern "C" int func_001AB6AC(MnuOpt *arg0)
+extern "C" int mnuOptOpen(MnuOpt *arg0)
 {
     if (arg0->m_open == 1) {
         return -1;
@@ -1730,7 +1730,7 @@ extern "C" int func_001AB6AC(MnuOpt *arg0)
     return 0;
 }
 
-extern "C" int func_001AB6F4(MnuOpt *arg0)
+extern "C" int mnuOptClose(MnuOpt *arg0)
 {
     if (arg0->m_open == 0) {
         return -1;
@@ -1765,7 +1765,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA2D8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FA2E8);
 
-extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
+extern "C" int mnuOptRun(MnuOpt *self, const BedPad *pad)
 {
     int result = 0;
     if (!self->m_open) {
@@ -1798,7 +1798,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
     case 3: {
         MnuRpk *rpk = &self->m_rpk;
         self->m_step0 = 4;
-        func_001ABA98(self);
+        mnuOptInitSprites(self);
         requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
         register MagSystem *system PS2_REG("$4") = &D_006E9840;
         register MagScene *scene PS2_REG("$4") = &system->m_scene;
@@ -1811,10 +1811,10 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         // fall through
     }
     case 4:
-        if (self->m_mode == 0 && func_001AC5B0(self, pad) == 1) {
+        if (self->m_mode == 0 && mnuOptRunMain(self, pad) == 1) {
             self->m_step0 = 6;
         }
-        func_001ABB24(self, pad);
+        mnuOptStepSprites(self, pad);
         break;
     case 6: {
         register int next PS2_REG("$16") = 7;
@@ -1850,7 +1850,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
     return result;
 }
 
-extern "C" int func_001ABA44(MnuOpt *arg0)
+extern "C" int mnuOptResetCursors(MnuOpt *arg0)
 {
     for (int i = 0; i < 8; i++) {
         arg0->m_cursor[i] = 0;
@@ -1865,7 +1865,7 @@ extern "C" int func_001ABA44(MnuOpt *arg0)
     return 0;
 }
 
-extern "C" void func_001ABA98(MnuOpt *arg0)
+extern "C" void mnuOptInitSprites(MnuOpt *arg0)
 {
     int one = 1;
     int five = 5;
@@ -1883,7 +1883,7 @@ extern "C" void func_001ABA98(MnuOpt *arg0)
     rpk->m_active = one;
 }
 
-extern "C" int func_001ABB24(MnuOpt *arg0, const BedPad *)
+extern "C" int mnuOptStepSprites(MnuOpt *arg0, const BedPad *)
 {
     mnuRpkStep((MnuRpk *)&arg0->m_rpk);
     func_001874AC((MsgWin *)&arg0->m_msgWin[0]);
@@ -1891,7 +1891,7 @@ extern "C" int func_001ABB24(MnuOpt *arg0, const BedPad *)
 }
 
 
-extern "C" void func_001ABB58(MnuOpt *self)
+extern "C" void mnuOptShow(MnuOpt *self)
 {
     int on[8];
     for (int i = 0; i < 8; i++) {
@@ -2008,7 +2008,7 @@ extern "C" void func_001ABB58(MnuOpt *self)
 
 extern "C" void mnuRestoreNoise(MnuRpk *);
 
-extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
+extern "C" int mnuOptRunMain(MnuOpt *self, const BedPad *pad)
 {
     int result = 0;
     int changed = 0;
@@ -2033,7 +2033,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
         self->m_cursor[4] = self->m_config[4];
         self->m_cursor[5] = self->m_config[3];
         self->m_cursor[6] = self->m_config[1] == 0;
-        func_001ABB58(self);
+        mnuOptShow(self);
         self->m_frames = 0;
         // fall through
     case 1: {

@@ -2009,7 +2009,7 @@ extern "C" void func_0019A52C(MnuStock *);
 extern "C" void func_001A59B8(MnuSvld *);
 extern "C" void __16MagLifeMenuPBook(MagLifeMenuPBook *);
 extern "C" void mnuTitleClear(MnuTitle *);
-extern "C" void func_001AB474(MnuOpt *);
+extern "C" void mnuOptClear(MnuOpt *);
 extern "C" void func_001ADF04(MnuMovie *);
 extern "C" void func_001A1244(MnuMcd *);
 extern "C" void func_001AE474(MnuNow *);
@@ -2058,7 +2058,7 @@ inline MagLifeMenuTitle::MagLifeMenuTitle()
 
 inline MagLifeMenuOpt::MagLifeMenuOpt()
 {
-    func_001AB474(getMenu());
+    mnuOptClear(getMenu());
 }
 
 inline MagLifeMenuMovie::MagLifeMenuMovie()
