@@ -156,12 +156,12 @@ extern "C" void nowLoadingReadTexture(SysNowLoading *self)
 {
     char path[32] = "cdrom0:\\DATA\\CMNTEX\\LOADING.BIN";
     sceGsLoadImage img;
-    int fd;
+    int fileFd;
     register unsigned char *tex PS2_REG("$16");
 
-    fd = sceOpen(path, 1);
-    sceRead(fd, self->m_texBuf, 0x20000);
-    sceClose(fd);
+    fileFd = sceOpen(path, 1);
+    sceRead(fileFd, self->m_texBuf, 0x20000);
+    sceClose(fileFd);
 
     *(SysNowLoadTex64K *)self->m_texBuf = *(SysNowLoadTex64K *)self->m_texBuf;
 
@@ -183,78 +183,78 @@ extern "C" void nowLoadingSetST(SysNowLoading *self, unsigned int *dst, float u,
 
 extern "C" void nowLoadingMakePacket(SysNowLoading *self, int idx);
 #ifdef TARGET_PS2
-static inline void zeroQuad(void *p) { *(u_long128 *)p = 0; }
+static inline void zeroQuad(void *dst) { *(u_long128 *)dst = 0; }
 #else
-static inline void zeroQuad(void *p) { u_long128 z = {{0, 0, 0, 0}}; *(u_long128 *)p = z; }
+static inline void zeroQuad(void *dst) { u_long128 zero = {{0, 0, 0, 0}}; *(u_long128 *)dst = zero; }
 #endif
 
-static inline void setDmaTag(void *p, unsigned int tag)
+static inline void setDmaTag(void *dst, unsigned int tag)
 {
-    zeroQuad(p);
-    *(unsigned int *)p = tag;
+    zeroQuad(dst);
+    *(unsigned int *)dst = tag;
 }
 
-static inline void setGifAD(void *p, u_long64 addr, u_long64 val)
+static inline void setGifAD(void *dst, u_long64 addr, u_long64 valueWord)
 {
-    u_long64 *q = (u_long64 *)p;
-    q[1] = addr;
-    q[0] = val;
+    u_long64 *quad = (u_long64 *)dst;
+    quad[1] = addr;
+    quad[0] = valueWord;
 }
 
 // The same quadword written low half first: GIF tags and plain registers.
-static inline void setGifTag(void *p, u_long64 val, u_long64 addr)
+static inline void setGifTag(void *dst, u_long64 tagWord, u_long64 addr)
 {
-    u_long64 *q = (u_long64 *)p;
-    q[0] = val;
-    q[1] = addr;
+    u_long64 *quad = (u_long64 *)dst;
+    quad[0] = tagWord;
+    quad[1] = addr;
 }
 
-static inline void setXYZ2(void *p, unsigned int x, unsigned int y, unsigned int z)
+static inline void setXYZ2(void *dst, unsigned int x, unsigned int y, unsigned int z)
 {
-    unsigned int *q = (unsigned int *)p;
-    q[0] = x;
-    q[1] = y;
-    q[2] = z;
-    q[3] = 0;
+    unsigned int *quad = (unsigned int *)dst;
+    quad[0] = x;
+    quad[1] = y;
+    quad[2] = z;
+    quad[3] = 0;
 }
 
 extern "C" void nowLoadingMakePacket(SysNowLoading *self, int idx)
 {
     SysNowLoadQuad col = *(const SysNowLoadQuad *)s_nowLoadingQuadColor;
-    SysNowLoadQuad *p = (SysNowLoadQuad *)self->m_dmaBuf;
-    int n = 0;
+    SysNowLoadQuad *quads = (SysNowLoadQuad *)self->m_dmaBuf;
+    int qidx = 0;
 
-    setDmaTag(p + n, 0x1000000D);
-    n++;
-    setGifTag(p + n, 0x1000000000000005ULL, 0xE);
-    n++;
-    setGifAD(p + n, 0x3F, 0);
-    n += 2;
-    setGifAD(p + n, 0x6, 0x2003E80E21311A40ULL);
-    n++;
-    setGifTag(p + n, 0x60, 0x14);
-    n++;
-    setGifTag(p + n, 0x5, 0x8);
-    n++;
-    setGifTag(p + n, 0x600B400000008001ULL, 0x412412);
-    n++;
+    setDmaTag(quads + qidx, 0x1000000D);
+    qidx++;
+    setGifTag(quads + qidx, 0x1000000000000005ULL, 0xE);
+    qidx++;
+    setGifAD(quads + qidx, 0x3F, 0);
+    qidx += 2;
+    setGifAD(quads + qidx, 0x6, 0x2003E80E21311A40ULL);
+    qidx++;
+    setGifTag(quads + qidx, 0x60, 0x14);
+    qidx++;
+    setGifTag(quads + qidx, 0x5, 0x8);
+    qidx++;
+    setGifTag(quads + qidx, 0x600B400000008001ULL, 0x412412);
+    qidx++;
 
-    nowLoadingSetST(self, p[n].m_w, 0.0f, (float)idx * 0.25f);
-    n++;
-    *(u_long128 *)&p[n] = *(u_long128 *)&col;
-    n++;
-    setXYZ2(p + n, 0x8200, 0x8980, 0x10);
-    n++;
+    nowLoadingSetST(self, quads[qidx].m_w, 0.0f, (float)idx * 0.25f);
+    qidx++;
+    *(u_long128 *)&quads[qidx] = *(u_long128 *)&col;
+    qidx++;
+    setXYZ2(quads + qidx, 0x8200, 0x8980, 0x10);
+    qidx++;
 
-    nowLoadingSetST(self, p[n].m_w, 1.0f, (float)(idx + 1) * 0.25f);
-    n++;
-    *(u_long128 *)&p[n] = *(u_long128 *)&col;
-    n++;
-    setXYZ2(p + n, 0x8E00, 0x8C80, 0x10);
-    n++;
+    nowLoadingSetST(self, quads[qidx].m_w, 1.0f, (float)(idx + 1) * 0.25f);
+    qidx++;
+    *(u_long128 *)&quads[qidx] = *(u_long128 *)&col;
+    qidx++;
+    setXYZ2(quads + qidx, 0x8E00, 0x8C80, 0x10);
+    qidx++;
 
-    setDmaTag(p + n, 0x70000000);
-    n++;
+    setDmaTag(quads + qidx, 0x70000000);
+    qidx++;
 }
 
 extern "C" void nowLoadingSendTexture(SysNowLoading *self)
@@ -336,9 +336,9 @@ extern "C" void nowLoadingEnd(SysNowLoading *self)
 }
 
 
-extern "C" int vmGoto(int arg0, int arg1)
+extern "C" int vmGoto(int arg0, int addr)
 {
-    scrGoto(&g_scrMan, arg1);
+    scrGoto(&g_scrMan, addr);
     return 0xCCCCCCCE;
 }
 
@@ -358,16 +358,16 @@ struct SysNowLoadVec4 {
 extern "C" int vmResetLights()
 {
     MagScene *scene = &D_006FBD80;
-    float c0[4];
-    float c1[4];
+    float ambColor[4];
+    float dirColor[4];
 
     scene->m_dbgCamMode = 0;
-    memcpy(c0, s_defaultAmbLightColor, sizeof(c0));
-    memcpy(c1, s_defaultDirLightColor, sizeof(c1));
+    memcpy(ambColor, s_defaultAmbLightColor, sizeof(ambColor));
+    memcpy(dirColor, s_defaultDirLightColor, sizeof(dirColor));
     g_magSystem.setLightSet(1, 1, 1, 1, 1, 1, 0);
-    scene->setLightParam(0, 0, 2, c0, 0);
-    scene->setLightParam(1, 0, 1, c1, 0);
-    scene->setLightParam(1, 0, 2, c0, 0);
+    scene->setLightParam(0, 0, 2, ambColor, 0);
+    scene->setLightParam(1, 0, 1, dirColor, 0);
+    scene->setLightParam(1, 0, 2, ambColor, 0);
     gamCopyLights(&g_gamMan, 1, 0);
     return 0;
 }
@@ -398,32 +398,32 @@ extern int D_007A3564;
 extern int D_007A356C;
 extern int D_007A3578;
 extern int D_007A357C;
-extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" int vmWait(unsigned int cmd, unsigned int target, int expect)
 {
     int taskID;
 
-    switch (arg0) {
+    switch (cmd) {
     case 0:
-        if (arg1 == 0) {
+        if (target == 0) {
             return 0;
         }
-        return (scrWaitSteps(&g_scrMan, arg1) == 0) ? 0 : 0xCCCCCCCC;
+        return (scrWaitSteps(&g_scrMan, target) == 0) ? 0 : 0xCCCCCCCC;
     case 1:
         return (gamClearMapFlags(&g_gamMan) == 0) ? 0 : 0xCCCCCCCC;
     case 2:
-        if (gamExists(&g_gamMan, arg1) != 0) {
-            int id = gamGetChrID(&g_gamMan, arg1);
-            return ((sceneGetMotionNo(g_magSystem.getScene(), id) ^ arg2) != 0) ? 0 : 0xCCCCCCCC;
+        if (gamExists(&g_gamMan, target) != 0) {
+            int id = gamGetChrID(&g_gamMan, target);
+            return ((sceneGetMotionNo(g_magSystem.getScene(), id) ^ expect) != 0) ? 0 : 0xCCCCCCCC;
         }
         return 0;
     case 3:
-        gamGetValue(&g_gamMan, arg1, 0x19, &taskID);
+        gamGetValue(&g_gamMan, target, 0x19, &taskID);
         return (taskIsAlive(&g_gamTaskMan, taskID) == 0) ? 0 : 0xCCCCCCCC;
     case 4:
-        return (scrIsRunning(&g_scrMan, arg1, 0) == 0) ? 0 : 0xCCCCCCCC;
+        return (scrIsRunning(&g_scrMan, target, 0) == 0) ? 0 : 0xCCCCCCCC;
     case 5:
-        if (gamExists(&g_gamMan, arg1) != 0) {
-            if (g_gamMan.getACHRstat(arg1)->m_actionTaskID == -1) {
+        if (gamExists(&g_gamMan, target) != 0) {
+            if (g_gamMan.getACHRstat(target)->m_actionTaskID == -1) {
                 return 0;
             }
             return 0xCCCCCCCC;
@@ -441,11 +441,11 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
     case 9: {
         BedPad *pad = D_00781280;
         int bit = 1;
-        if (arg1 < 0x11U) {
-            int mask = bit << arg1;
+        if (target < 0x11U) {
+            int mask = bit << target;
             return ((pad->m_press & mask) == mask) ? 0 : 0xCCCCCCCC;
         }
-        int mask = bit << (arg1 - 0x10);
+        int mask = bit << (target - 0x10);
         return ((pad->m_trigger & mask) == mask) ? 0 : 0xCCCCCCCC;
     }
     case 10:
@@ -453,8 +453,8 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
     case 11:
         return (taskIsAlive(&g_gamTaskMan, D_007A3574) == 0) ? 0 : 0xCCCCCCCC;
     case 12:
-        if (gamExists(&g_gamMan, arg1) != 0) {
-            if (g_gamMan.getACHRstat(arg1)->m_rotTaskID == -1) {
+        if (gamExists(&g_gamMan, target) != 0) {
+            if (g_gamMan.getACHRstat(target)->m_rotTaskID == -1) {
                 return 0;
             }
             return 0xCCCCCCCC;
@@ -467,10 +467,10 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
     case 15:
         return (g_magSystem.getScene()->isWindowOpen(D_007A353C) == 0) ? 0 : 0xCCCCCCCC;
     case 16:
-        return (scrIsNameRunning(&g_scrMan, (const char *)arg1) == 0) ? 0 : 0xCCCCCCCC;
+        return (scrIsNameRunning(&g_scrMan, (const char *)target) == 0) ? 0 : 0xCCCCCCCC;
     case 17:
-        if (gamExists(&g_gamMan, arg1) != 0) {
-            return (D_006FE6A0[gamGetChrID(&g_gamMan, arg1)].isMotionRunning() == 0) ? 0 : 0xCCCCCCCC;
+        if (gamExists(&g_gamMan, target) != 0) {
+            return (D_006FE6A0[gamGetChrID(&g_gamMan, target)].isMotionRunning() == 0) ? 0 : 0xCCCCCCCC;
         }
         return 0;
     case 18:
@@ -480,54 +480,54 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
     }
 }
 
-extern "C" unsigned int vmRand(int arg0, unsigned int arg1)
+extern "C" unsigned int vmRand(int arg0, unsigned int limit)
 {
-    unsigned int mod = (arg1 != 0) ? arg1 : 1;
+    unsigned int mod = (limit != 0) ? limit : 1;
     return (unsigned int)rand() % mod;
 }
 
-extern "C" int vmMessage(int arg0, int arg1, int arg2)
+extern "C" int vmMessage(int cmd, int msgArg, int optArg)
 {
-    int temp_v0;
+    int tsk;
     GamMan *base;
-    int var_a0;
-    unsigned char *var_v1;
+    int len;
+    unsigned char *strPtr;
 
-    switch (arg0) {
+    switch (cmd) {
     case 1:
-        var_a0 = 0;
-        var_v1 = (unsigned char *)arg1;
-        while (*var_v1++ && var_a0++ < 0x200) {}
-        if (var_a0 >= 0x1FE) {
-            var_v1[0] = 0;
-            var_v1[1] = 0;
+        len = 0;
+        strPtr = (unsigned char *)msgArg;
+        while (*strPtr++ && len++ < 0x200) {}
+        if (len >= 0x1FE) {
+            strPtr[0] = 0;
+            strPtr[1] = 0;
         }
-        gamShowMessage(&g_gamMan, (const char *)arg1, 0, 0xB4);
+        gamShowMessage(&g_gamMan, (const char *)msgArg, 0, 0xB4);
         break;
     case 2:
-        gamShowMessage(&g_gamMan, (const char *)arg1, arg2, 0xB4);
+        gamShowMessage(&g_gamMan, (const char *)msgArg, optArg, 0xB4);
         break;
     case 3:
-        gamOpenSystemMessage(&g_gamMan, arg1, -1, -1, -1, -1);
+        gamOpenSystemMessage(&g_gamMan, msgArg, -1, -1, -1, -1);
         break;
     case 4:
-        (*(int *)&D_007A3898) = arg1;
+        (*(int *)&D_007A3898) = msgArg;
         break;
     case 5:
-        gamShowMessage(&g_gamMan, (const char *)arg1, 0, arg2);
+        gamShowMessage(&g_gamMan, (const char *)msgArg, 0, optArg);
         break;
     case 10:
-        gamShowMessageBack(&g_gamMan, 1, (int *)arg1);
+        gamShowMessageBack(&g_gamMan, 1, (int *)msgArg);
         break;
     case 11:
-        gamShowMessageBack(&g_gamMan, 0, (int *)arg1);
+        gamShowMessageBack(&g_gamMan, 0, (int *)msgArg);
         break;
     case 20:
         base = &g_gamMan;
         base->m_sysFlg2 = (int) (base->m_sysFlg2 | 0x80000);
-        temp_v0 = (int)operator new(0x80);
-        frameFuncCtor((TskFrameFunc *)temp_v0, 0x15, 0, 0);
-        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, &base->m_itemUseTaskID, 0x11);
+        tsk = (int)operator new(0x80);
+        frameFuncCtor((TskFrameFunc *)tsk, 0x15, 0, 0);
+        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)tsk, 0, &base->m_itemUseTaskID, 0x11);
         break;
     case 21:
         return (taskIsAlive(&g_gamTaskMan, (*(int *)&D_007A3580)) == 0) ? 0 : 0xCCCCCCCC;
@@ -535,18 +535,18 @@ extern "C" int vmMessage(int arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int vmMessageRect(int arg0, const GamMsgRect *arg1)
+extern "C" int vmMessageRect(int cmd, const GamMsgRect *rect)
 {
-    if (arg0 == 1) {
-        gamSetMessageRect(&g_gamMan, arg1);
+    if (cmd == 1) {
+        gamSetMessageRect(&g_gamMan, rect);
     }
     return 0;
 }
 
 
-extern "C" int vmCloseMessage(int arg0)
+extern "C" int vmCloseMessage(int cmd)
 {
-    if (arg0 == 1) {
+    if (cmd == 1) {
         gamCloseMessage(&g_gamMan);
     }
     return 0;
@@ -748,23 +748,23 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
     }
     case 403: {
         MagFogParam fog;
-        float v;
-        v = theVal[0];
-        fog.m_color[0] = v;
-        v = theVal[1];
-        fog.m_color[1] = v;
-        v = theVal[2];
-        fog.m_color[2] = v;
-        v = theVal[3];
-        fog.m_color[3] = v;
-        v = theVal[4];
-        fog.m_near = v;
-        v = theVal[5];
-        fog.m_min = v;
-        v = theVal[6];
-        fog.m_far = v;
-        v = theVal[7];
-        fog.m_max = v;
+        float comp;
+        comp = theVal[0];
+        fog.m_color[0] = comp;
+        comp = theVal[1];
+        fog.m_color[1] = comp;
+        comp = theVal[2];
+        fog.m_color[2] = comp;
+        comp = theVal[3];
+        fog.m_color[3] = comp;
+        comp = theVal[4];
+        fog.m_near = comp;
+        comp = theVal[5];
+        fog.m_min = comp;
+        comp = theVal[6];
+        fog.m_far = comp;
+        comp = theVal[7];
+        fog.m_max = comp;
         if (theVal2 == 0) {
             sceneFadeFog(g_magSystem.getScene(), &fog, 0);
         } else {
@@ -837,13 +837,13 @@ extern "C" int func_0020660C()
 }
 
 
-extern "C" int vmShowLight(int arg0, int arg1)
+extern "C" int vmShowLight(int cmd, int show)
 {
-    switch (arg0) {
+    switch (cmd) {
     case 0:
         break;
     case 1:
-        D_00725410[0].hide = (arg1 == 0);
+        D_00725410[0].hide = (show == 0);
         break;
     }
     return 0;
@@ -855,77 +855,77 @@ extern "C" int func_00206638()
 }
 
 
-extern "C" int vmCamera(unsigned int arg0, int arg1, int arg2)
+extern "C" int vmCamera(unsigned int cmd, int targetArg, int modeArg)
 {
-    float var_f12;
+    float settleTime;
     register int base4 PS2_REG("$4");
     register int base11 PS2_REG("$11");
     int *field;
-    int temp_v0_4;
-    int var_a2;
-    register int temp_s0 PS2_REG("$16");
-    register int temp_v0 PS2_REG("$2");
-    register int temp_v0_2 PS2_REG("$2");
-    register int temp_v0_3 PS2_REG("$2");
+    int camTask;
+    int modeIdx;
+    register int camOrMan PS2_REG("$16");
+    register int camPtr PS2_REG("$2");
+    register int camPosPtr PS2_REG("$2");
+    register int camRotPtr PS2_REG("$2");
 
-    switch (arg0) {
+    switch (cmd) {
     case 0x1:
-        temp_v0 = (int)&D_006FBD80;
-        temp_v0 += offsetof(MagScene, m_camera);
-        ((DogEntityEx *)temp_v0)->m_pos.m_x = (float) ((SnVec3 *)arg1)->m_x;
-        ((DogEntityEx *)temp_v0)->m_pos.m_y = (float) ((SnVec3 *)arg1)->m_y;
-        ((DogEntityEx *)temp_v0)->m_pos.m_z = (float) ((SnVec3 *)arg1)->m_z;
-        ((DogEntityEx *)temp_v0)->m_dirty = 1;
+        camPtr = (int)&D_006FBD80;
+        camPtr += offsetof(MagScene, m_camera);
+        ((DogEntityEx *)camPtr)->m_pos.m_x = (float) ((SnVec3 *)targetArg)->m_x;
+        ((DogEntityEx *)camPtr)->m_pos.m_y = (float) ((SnVec3 *)targetArg)->m_y;
+        ((DogEntityEx *)camPtr)->m_pos.m_z = (float) ((SnVec3 *)targetArg)->m_z;
+        ((DogEntityEx *)camPtr)->m_dirty = 1;
         break;
     case 0x2:
-        temp_s0 = (int)&D_006FBD80;
-        temp_s0 += offsetof(MagScene, m_camera);
-        ((DogEntityEx *)temp_s0)->m_rot.m_x = (float) ((SnVec3 *)arg1)->m_x;
-        ((DogEntityEx *)temp_s0)->m_rot.m_y = (float) ((SnVec3 *)arg1)->m_y;
-        ((DogEntityEx *)temp_s0)->m_rot.m_z = (float) ((SnVec3 *)arg1)->m_z;
-        ((DogEntityEx *)temp_s0)->normalizeRot();
-        ((DogEntityEx *)temp_s0)->m_dirty = 1;
+        camOrMan = (int)&D_006FBD80;
+        camOrMan += offsetof(MagScene, m_camera);
+        ((DogEntityEx *)camOrMan)->m_rot.m_x = (float) ((SnVec3 *)targetArg)->m_x;
+        ((DogEntityEx *)camOrMan)->m_rot.m_y = (float) ((SnVec3 *)targetArg)->m_y;
+        ((DogEntityEx *)camOrMan)->m_rot.m_z = (float) ((SnVec3 *)targetArg)->m_z;
+        ((DogEntityEx *)camOrMan)->normalizeRot();
+        ((DogEntityEx *)camOrMan)->m_dirty = 1;
         break;
     case 0x3:
-        temp_v0_2 = (int)&D_006FBD80;
-        temp_v0_2 += offsetof(MagScene, m_camera);
-        ((SnVec3 *)arg1)->m_x = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_x;
-        ((SnVec3 *)arg1)->m_y = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_y;
-        ((SnVec3 *)arg1)->m_z = (float) ((DogEntityEx *)temp_v0_2)->m_pos.m_z;
+        camPosPtr = (int)&D_006FBD80;
+        camPosPtr += offsetof(MagScene, m_camera);
+        ((SnVec3 *)targetArg)->m_x = (float) ((DogEntityEx *)camPosPtr)->m_pos.m_x;
+        ((SnVec3 *)targetArg)->m_y = (float) ((DogEntityEx *)camPosPtr)->m_pos.m_y;
+        ((SnVec3 *)targetArg)->m_z = (float) ((DogEntityEx *)camPosPtr)->m_pos.m_z;
         break;
     case 0x4:
-        temp_v0_3 = (int)&D_006FBD80;
-        temp_v0_3 += offsetof(MagScene, m_camera);
-        ((SnVec3 *)arg1)->m_x = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_x;
-        ((SnVec3 *)arg1)->m_y = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_y;
-        ((SnVec3 *)arg1)->m_z = (float) ((DogEntityEx *)temp_v0_3)->m_rot.m_z;
+        camRotPtr = (int)&D_006FBD80;
+        camRotPtr += offsetof(MagScene, m_camera);
+        ((SnVec3 *)targetArg)->m_x = (float) ((DogEntityEx *)camRotPtr)->m_rot.m_x;
+        ((SnVec3 *)targetArg)->m_y = (float) ((DogEntityEx *)camRotPtr)->m_rot.m_y;
+        ((SnVec3 *)targetArg)->m_z = (float) ((DogEntityEx *)camRotPtr)->m_rot.m_z;
         break;
     case 0x5:
         base4 = (int)&D_006FBD80;
-        ((MagScene *)base4)->getCamera()->setFovScale(((SnVec3 *)arg1)->m_x);
+        ((MagScene *)base4)->getCamera()->setFovScale(((SnVec3 *)targetArg)->m_x);
         break;
     case 0x6:
         base4 = (int)&D_006FBD80;
-        ((SnVec3 *)arg1)->m_x = ((MagScene *)base4)->getCamera()->getFovScale();
+        ((SnVec3 *)targetArg)->m_x = ((MagScene *)base4)->getCamera()->getFovScale();
         break;
     case 0x7:
         if (!((*(int *)&D_007A3208) & 0x20000)) {
-            var_f12 = (float)(unsigned int)arg1;
+            settleTime = (float)(unsigned int)targetArg;
             base4 = (int)&g_magSystem;
-            camPathSettle(((MagSystem *)base4)->getScene(), var_f12);
+            camPathSettle(((MagSystem *)base4)->getScene(), settleTime);
         }
         break;
     case 0x8:
-        temp_s0 = (int)&g_gamMan;
-        ((GamMan *)temp_s0)->m_cameraTarget = gamGetChrID((GamMan *)temp_s0, (unsigned int) arg1);
+        camOrMan = (int)&g_gamMan;
+        ((GamMan *)camOrMan)->m_cameraTarget = gamGetChrID((GamMan *)camOrMan, (unsigned int) targetArg);
         break;
     case 0xA:
-        var_a2 = 0;
-        gamSetCameraMode(&g_gamMan, arg1, var_a2, 0);
+        modeIdx = 0;
+        gamSetCameraMode(&g_gamMan, targetArg, modeIdx, 0);
         break;
     case 0xB:
-        var_a2 = arg2 & 0xFFFF;
-        gamSetCameraMode(&g_gamMan, arg1, var_a2, 0);
+        modeIdx = modeArg & 0xFFFF;
+        gamSetCameraMode(&g_gamMan, targetArg, modeIdx, 0);
         break;
     case 0x14:
         gamPushCamera(&g_gamMan);
@@ -934,15 +934,15 @@ extern "C" int vmCamera(unsigned int arg0, int arg1, int arg2)
         gamPopCamera(&g_gamMan);
         break;
     case 0x32:
-        temp_v0_4 = (int)operator new(0xC0);
-        cameraTaskInit((TskCamera *)temp_v0_4, arg2, (void *)arg1);
+        camTask = (int)operator new(0xC0);
+        cameraTaskInit((TskCamera *)camTask, modeArg, (void *)targetArg);
         base11 = (int)&g_gamMan;
         base11 += offsetof(GamMan, m_camTaskID);
-        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)temp_v0_4, 0, (int *)base11, 0x11);
+        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)camTask, 0, (int *)base11, 0x11);
         break;
     case 0x33:
-        temp_v0 = (int)&g_gamMan;
-        field = &((GamMan *)temp_v0)->m_camTaskID;
+        camPtr = (int)&g_gamMan;
+        field = &((GamMan *)camPtr)->m_camTaskID;
         if (taskIsAlive(&g_gamTaskMan, *field) != 0) {
             taskKill(&g_gamTaskMan, *field);
             *field = -1;
@@ -989,9 +989,9 @@ extern int D_007A3624;
 extern int D_007B2048[];
 
 // Accessors: the game works these addresses out from the GamMan each time.
-static inline int *seqEvtTaskID(GamMan *g) { return &g->m_seqEvtTaskID; }
-static inline int *sysTaskID(GamMan *g) { return &g->m_sysTaskID; }
-static inline void setPCPosAMJ(GamMan *g, const float *pos) { vu0CopyVector(g->m_pcPosAMJ, pos); }
+static inline int *seqEvtTaskID(GamMan *game) { return &game->m_seqEvtTaskID; }
+static inline int *sysTaskID(GamMan *game) { return &game->m_sysTaskID; }
+static inline void setPCPosAMJ(GamMan *game, const float *pos) { vu0CopyVector(game->m_pcPosAMJ, pos); }
 // Script command to the system: change map (1-9, 22), items (10-13, 60-68),
 // the script hooks (50-53), scenes (70-72), vibration (90), the frame effects.
 extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theArg3)
@@ -1247,8 +1247,8 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
     return 0;
 }
 
-static inline unsigned short loadingPadBit(unsigned short value, int bit) { return (value >> bit) & 1; }
-extern "C" unsigned int vmPad(unsigned int arg0, int arg1, int *arg2)
+static inline unsigned short loadingPadBit(unsigned short bits, int bit) { return (bits >> bit) & 1; }
+extern "C" unsigned int vmPad(unsigned int cmd, int mask, int *outAxes)
 {
     float x, y;
     MagSystem *sys = &g_magSystem;
@@ -1256,7 +1256,7 @@ extern "C" unsigned int vmPad(unsigned int arg0, int arg1, int *arg2)
     ref->m_pad->getStick(&x, &y);
     BedPad *pad = ref->m_pad;
     int state = pad->m_dpadRepeat;
-    switch (arg0) {
+    switch (cmd) {
     case 0: return (pad->m_press >> 0) & 1;
     case 1: return (pad->m_press >> 1) & 1;
     case 2: return (pad->m_press >> 2) & 1;
@@ -1289,8 +1289,8 @@ extern "C" unsigned int vmPad(unsigned int arg0, int arg1, int *arg2)
     case 21: return (state >> 5) & 1;
     case 22: return (state >> 6) & 1;
     case 23: return (state >> 7) & 1;
-    case 64: return (pad->m_press & arg1) == arg1;
-    case 65: return (pad->m_trigger & arg1) == arg1;
+    case 64: return (pad->m_press & mask) == mask;
+    case 65: return (pad->m_trigger & mask) == mask;
     case 66: {
         unsigned short press = pad->m_press;
         unsigned int bits;
@@ -1300,17 +1300,17 @@ extern "C" unsigned int vmPad(unsigned int arg0, int arg1, int *arg2)
         return 0;
     }
     case 128:
-        if (arg1 == 0) {
-            if (arg2 != 0) {
+        if (mask == 0) {
+            if (outAxes != 0) {
                 register float scale PS2_REG("$f2") = 128.0f;
-                arg2[0] = (int)(x * scale);
-                arg2[1] = (int)(y * scale);
+                outAxes[0] = (int)(x * scale);
+                outAxes[1] = (int)(y * scale);
             }
         } else {
-            arg2[0] = (int)pad->getRightX() << 7;
-            arg2[1] = (int)ref->m_pad->getRightY() << 7;
+            outAxes[0] = (int)pad->getRightX() << 7;
+            outAxes[1] = (int)ref->m_pad->getRightY() << 7;
         }
-        if (arg2[0] || arg2[1]) {
+        if (outAxes[0] || outAxes[1]) {
             return 1;
         }
         return 0;
@@ -1334,12 +1334,12 @@ struct ALIGNED(8) ScrVec {
 
 static inline ScrVec randScrVec()
 {
-    ScrVec v;
-    v.x = (float)rand() - 1073741760.0f;
-    v.y = (float)rand() - 1073741760.0f;
-    v.z = (float)rand() - 1073741760.0f;
-    v.w = 0.0f;
-    return v;
+    ScrVec vec;
+    vec.x = (float)rand() - 1073741760.0f;
+    vec.y = (float)rand() - 1073741760.0f;
+    vec.z = (float)rand() - 1073741760.0f;
+    vec.w = 0.0f;
+    return vec;
 }
 
 // Script command: arithmetic on floats and vectors (theCmd picks which).
@@ -1389,14 +1389,14 @@ extern "C" int vmMath(unsigned int theCmd, int theOut, int theA, int theB, int t
         const float *srcA = (const float *)theA;
         const float *srcB = (const float *)theB;
         float *out = (float *)theOut;
-        ScrVec v;
+        ScrVec vecOut;
         float angle = *(float *)theC;
-        v.x = cosf(angle) * srcB[0] + sinf(angle) * srcB[2] + srcA[0];
-        v.y = srcB[1] + srcA[1];
-        v.z = -sinf(angle) * srcB[0] + cosf(angle) * srcB[2] + srcA[2];
-        out[0] = v.x;
-        out[1] = v.y;
-        out[2] = v.z;
+        vecOut.x = cosf(angle) * srcB[0] + sinf(angle) * srcB[2] + srcA[0];
+        vecOut.y = srcB[1] + srcA[1];
+        vecOut.z = -sinf(angle) * srcB[0] + cosf(angle) * srcB[2] + srcA[2];
+        out[0] = vecOut.x;
+        out[1] = vecOut.y;
+        out[2] = vecOut.z;
         break;
     }
     case 51: {
@@ -1404,62 +1404,62 @@ extern "C" int vmMath(unsigned int theCmd, int theOut, int theA, int theB, int t
         const float *srcB = (const float *)theB;
         float *out = (float *)theOut;
         ScrVec unused;
-        ScrVec v;
-        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
-        ScrVec b = { srcB[0], srcB[1], srcB[2], 0.0f };
-        sceVu0AddVector(&v.x, &a.x, &b.x);
-        out[0] = v.x;
-        out[1] = v.y;
-        out[2] = v.z;
-        out[3] = v.w;
+        ScrVec vecOut;
+        ScrVec vecA = { srcA[0], srcA[1], srcA[2], 0.0f };
+        ScrVec vecB = { srcB[0], srcB[1], srcB[2], 0.0f };
+        sceVu0AddVector(&vecOut.x, &vecA.x, &vecB.x);
+        out[0] = vecOut.x;
+        out[1] = vecOut.y;
+        out[2] = vecOut.z;
+        out[3] = vecOut.w;
         break;
     }
     case 52: {
         const float *srcA = (const float *)theA;
         const float *srcB = (const float *)theB;
         float *out = (float *)theOut;
-        ScrVec v;
-        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
-        ScrVec b = { srcB[0], srcB[1], srcB[2], 0.0f };
-        sceVu0SubVector(&v.x, &a.x, &b.x);
-        out[0] = v.x;
-        out[1] = v.y;
-        out[2] = v.z;
-        out[3] = v.w;
+        ScrVec vecOut;
+        ScrVec vecA = { srcA[0], srcA[1], srcA[2], 0.0f };
+        ScrVec vecB = { srcB[0], srcB[1], srcB[2], 0.0f };
+        sceVu0SubVector(&vecOut.x, &vecA.x, &vecB.x);
+        out[0] = vecOut.x;
+        out[1] = vecOut.y;
+        out[2] = vecOut.z;
+        out[3] = vecOut.w;
         break;
     }
     case 53: {
         const float *srcA = (const float *)theA;
         float *out = (float *)theOut;
-        ScrVec v;
-        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
-        sceVu0Normalize(&v.x, &a.x);
-        out[0] = v.x;
-        out[1] = v.y;
-        out[2] = v.z;
-        out[3] = v.w;
+        ScrVec vecOut;
+        ScrVec vecA = { srcA[0], srcA[1], srcA[2], 0.0f };
+        sceVu0Normalize(&vecOut.x, &vecA.x);
+        out[0] = vecOut.x;
+        out[1] = vecOut.y;
+        out[2] = vecOut.z;
+        out[3] = vecOut.w;
         break;
     }
     case 54: {
         const float *vec = (const float *)theOut;
         const float *srcA = (const float *)theA;
-        ScrVec a = { vec[0], vec[1], vec[2], 0.0f };
-        ScrVec b = { srcA[0], srcA[1], srcA[2], 0.0f };
-        *(float *)theOut = sceVu0InnerProduct(&a.x, &b.x);
+        ScrVec vecA = { vec[0], vec[1], vec[2], 0.0f };
+        ScrVec vecB = { srcA[0], srcA[1], srcA[2], 0.0f };
+        *(float *)theOut = sceVu0InnerProduct(&vecA.x, &vecB.x);
         break;
     }
     case 55: {
         const float *srcA = (const float *)theA;
         const float *srcB = (const float *)theB;
         float *out = (float *)theOut;
-        ScrVec v;
-        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
-        ScrVec b = { srcB[0], srcB[1], srcB[2], 0.0f };
-        sceVu0OuterProduct(&v.x, &a.x, &b.x);
-        out[0] = v.x;
-        out[1] = v.y;
-        out[2] = v.z;
-        out[3] = v.w;
+        ScrVec vecOut;
+        ScrVec vecA = { srcA[0], srcA[1], srcA[2], 0.0f };
+        ScrVec vecB = { srcB[0], srcB[1], srcB[2], 0.0f };
+        sceVu0OuterProduct(&vecOut.x, &vecA.x, &vecB.x);
+        out[0] = vecOut.x;
+        out[1] = vecOut.y;
+        out[2] = vecOut.z;
+        out[3] = vecOut.w;
         break;
     }
     case 56: {
@@ -1471,13 +1471,13 @@ extern "C" int vmMath(unsigned int theCmd, int theOut, int theA, int theB, int t
     case 57: {
         const float *srcA = (const float *)theA;
         float *out = (float *)theOut;
-        ScrVec v;
-        ScrVec a = { srcA[0], srcA[1], srcA[2], 0.0f };
-        sceVu0ScaleVectorXYZ(&v.x, &a.x, *(float *)theB);
-        out[0] = v.x;
-        out[1] = v.y;
-        out[2] = v.z;
-        out[3] = v.w;
+        ScrVec vecOut;
+        ScrVec vecA = { srcA[0], srcA[1], srcA[2], 0.0f };
+        sceVu0ScaleVectorXYZ(&vecOut.x, &vecA.x, *(float *)theB);
+        out[0] = vecOut.x;
+        out[1] = vecOut.y;
+        out[2] = vecOut.z;
+        out[3] = vecOut.w;
         break;
     }
     case 58: {
@@ -1507,33 +1507,33 @@ extern "C" int vmMath(unsigned int theCmd, int theOut, int theA, int theB, int t
     }
     case 61: {
         float *out = (float *)theOut;
-        ScrVec v = randScrVec();
-        sceVu0Normalize(&v.x, &v.x);
-        out[0] = v.x;
-        out[1] = v.y;
-        out[2] = v.z;
-        out[3] = v.w;
+        ScrVec vecOut = randScrVec();
+        sceVu0Normalize(&vecOut.x, &vecOut.x);
+        out[0] = vecOut.x;
+        out[1] = vecOut.y;
+        out[2] = vecOut.z;
+        out[3] = vecOut.w;
         break;
     }
     }
     return 0;
 }
 
-extern "C" int vmFlags(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" int vmFlags(unsigned int cmd, unsigned int flagVal, int costume2)
 {
     struct { unsigned int sp0; } stack;
     register GamMan *base4 PS2_REG("$4");
     register GamMan *base3 PS2_REG("$3");
     register GamMan *base2 PS2_REG("$2");
     register unsigned int mask4 PS2_REG("$4");
-    int temp_v1;
-    int temp_v1_2;
-    register int var_v0 PS2_REG("$2");
-    int var_v1;
-    ObjStat *var_v0_2;
+    int wordSetPtr;
+    int wordClrPtr;
+    register int sysFlags PS2_REG("$2");
+    int foundOid;
+    ObjStat *statObj;
 
-    stack.sp0 = arg1;
-    switch (arg0) {
+    stack.sp0 = flagVal;
+    switch (cmd) {
     case 1:
         gamControlOn(&g_gamMan, stack.sp0);
         break;
@@ -1554,20 +1554,20 @@ extern "C" int vmFlags(unsigned int arg0, unsigned int arg1, int arg2)
         gamSetPc(&g_gamMan, stack.sp0);
         break;
     case 7:
-        temp_v1 = ((stack.sp0 >> 5) * sizeof(g_magGameBits->m_words[0])) + (int)g_magGameBits->m_words;
-        (*(int *)temp_v1) |= 1 << (stack.sp0 & 0x1F);
+        wordSetPtr = ((stack.sp0 >> 5) * sizeof(g_magGameBits->m_words[0])) + (int)g_magGameBits->m_words;
+        (*(int *)wordSetPtr) |= 1 << (stack.sp0 & 0x1F);
         break;
     case 8:
-        temp_v1_2 = ((stack.sp0 >> 5) * sizeof(g_magGameBits->m_words[0])) + (int)g_magGameBits->m_words;
-        (*(int *)temp_v1_2) &= ~(1 << (stack.sp0 & 0x1F));
+        wordClrPtr = ((stack.sp0 >> 5) * sizeof(g_magGameBits->m_words[0])) + (int)g_magGameBits->m_words;
+        (*(int *)wordClrPtr) &= ~(1 << (stack.sp0 & 0x1F));
         break;
     case 9:
         g_gamSysWork->m_unk174 = stack.sp0;
         gamSet(&g_gamMan, 0x1B, &stack);
         break;
     case 10:
-        var_v0 = (*(int *)&D_007A3208);
-        return (var_v0 & stack.sp0) != 0;
+        sysFlags = (*(int *)&D_007A3208);
+        return (sysFlags & stack.sp0) != 0;
     case 11:
         return (*(int *)&D_007A3210);
     case 12:
@@ -1580,29 +1580,29 @@ extern "C" int vmFlags(unsigned int arg0, unsigned int arg1, int arg2)
         base4->m_sysFlg2 = (int) (base4->m_sysFlg2 & ~stack.sp0);
         break;
     case 14:
-        var_v0 = (int)D_007A320C;
-        return (var_v0 & stack.sp0) != 0;
+        sysFlags = (int)D_007A320C;
+        return (sysFlags & stack.sp0) != 0;
     case 20:
         gamSetPcType(&g_gamMan, stack.sp0);
         break;
     case 21:
         base3 = &g_gamMan;
         base3->m_pcCostume = stack.sp0;
-        base3->m_pcCostume2 = arg2;
+        base3->m_pcCostume2 = costume2;
         base3->m_sysFlg2 = (int) (base3->m_sysFlg2 | 0x10000000);
         break;
     case 30:
-        var_v1 = 0;
-        var_v0_2 = D_007A3350;
+        foundOid = 0;
+        statObj = D_007A3350;
         goto block_21;
     case 31:
-        var_v1 = 0;
-        var_v0_2 = D_007A3354;
+        foundOid = 0;
+        statObj = D_007A3354;
 block_21:
-        if (var_v0_2 != 0) {
-            var_v1 = var_v0_2->m_oid;
+        if (statObj != 0) {
+            foundOid = statObj->m_oid;
         }
-        return var_v1;
+        return foundOid;
     case 0: default: break;
     }
     return 0;
@@ -1615,65 +1615,65 @@ extern "C" int func_00208394()
 
 
 
-extern "C" int vmTrigger(unsigned int arg0, GamTrgElem *arg1, unsigned int arg2)
+extern "C" int vmTrigger(unsigned int cmd, GamTrgElem *trgArg, unsigned int trgFlags)
 {
-    register GamMan *gm PS2_REG("$4");
+    register GamMan *gamMan PS2_REG("$4");
 
-    switch (arg0) {
+    switch (cmd) {
     case 1:
     case 2:
     case 3:
     case 4:
     case 5: {
-        int flg = arg1->m_flg | 0x3000000;
-        arg1->m_flg = flg;
+        int flg = trgArg->m_flg | 0x3000000;
+        trgArg->m_flg = flg;
         if (flg & 0x103) {
-            if (arg1->m_minX > arg1->m_maxX) {
-                float tmp = arg1->m_minX;
-                arg1->m_minX = arg1->m_maxX;
-                arg1->m_maxX = tmp;
+            if (trgArg->m_minX > trgArg->m_maxX) {
+                float swapCoord = trgArg->m_minX;
+                trgArg->m_minX = trgArg->m_maxX;
+                trgArg->m_maxX = swapCoord;
             }
-            if (arg1->m_minZ > arg1->m_maxZ) {
-                float tmp = arg1->m_minZ;
-                arg1->m_minZ = arg1->m_maxZ;
-                arg1->m_maxZ = tmp;
+            if (trgArg->m_minZ > trgArg->m_maxZ) {
+                float swapCoord = trgArg->m_minZ;
+                trgArg->m_minZ = trgArg->m_maxZ;
+                trgArg->m_maxZ = swapCoord;
             }
         }
-        switch (arg0) {
+        switch (cmd) {
         case 1:
-            gm = &g_gamMan;
-            trgRegister((GamTrgMan *)gm->m_trg, arg1, 0, -1);
+            gamMan = &g_gamMan;
+            trgRegister((GamTrgMan *)gamMan->m_trg, trgArg, 0, -1);
             break;
         case 2:
-            gm = &g_gamMan;
-            trgRegister((GamTrgMan *)gm->m_trg, arg1, 1, -1);
+            gamMan = &g_gamMan;
+            trgRegister((GamTrgMan *)gamMan->m_trg, trgArg, 1, -1);
             break;
         case 3:
-            gm = &g_gamMan;
-            trgRegister((GamTrgMan *)gm->m_trg, arg1, 1, 0);
+            gamMan = &g_gamMan;
+            trgRegister((GamTrgMan *)gamMan->m_trg, trgArg, 1, 0);
             break;
         case 4:
-            gm = &g_gamMan;
-            trgRegister((GamTrgMan *)gm->m_trg, arg1, 1, 1);
+            gamMan = &g_gamMan;
+            trgRegister((GamTrgMan *)gamMan->m_trg, trgArg, 1, 1);
             break;
         case 5:
-            gm = &g_gamMan;
-            trgRegister((GamTrgMan *)gm->m_trg, arg1, 1, 2);
+            gamMan = &g_gamMan;
+            trgRegister((GamTrgMan *)gamMan->m_trg, trgArg, 1, 2);
             break;
         }
         break;
     }
     case 10:
-        gm = &g_gamMan;
-        trgRestart((GamTrgMan *)gm->m_trg);
+        gamMan = &g_gamMan;
+        trgRestart((GamTrgMan *)gamMan->m_trg);
         break;
     case 11:
-        gm = &g_gamMan;
-        trgStopAll((GamTrgMan *)gm->m_trg);
+        gamMan = &g_gamMan;
+        trgStopAll((GamTrgMan *)gamMan->m_trg);
         break;
     case 30:
-        gm = &g_gamMan;
-        trgAddFlag((GamTrgMan *)gm->m_trg, (int)arg1, arg2);
+        gamMan = &g_gamMan;
+        trgAddFlag((GamTrgMan *)gamMan->m_trg, (int)trgArg, trgFlags);
         break;
     case 0:
     default:
@@ -1694,37 +1694,37 @@ extern "C" int func_00208510()
 }
 
 
-extern "C" int vmDialog(unsigned int arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int vmDialog(unsigned int cmd, int dlgArg0, int dlgArg1, int dlgArg2, int dlgArg3)
 {
     register int base11 PS2_REG("$11");
 
-    switch (arg0) {
+    switch (cmd) {
     case 1: {
         int params[4];
-        int p;
-        params[0] = arg1;
-        params[1] = arg2;
-        params[2] = arg3;
-        params[3] = arg4;
-        p = (int)operator new(0x80);
-        frameFuncCtor((TskFrameFunc *)p, 8, (void *)((int)params), 0);
+        int dlgTask;
+        params[0] = dlgArg0;
+        params[1] = dlgArg1;
+        params[2] = dlgArg2;
+        params[3] = dlgArg3;
+        dlgTask = (int)operator new(0x80);
+        frameFuncCtor((TskFrameFunc *)dlgTask, 8, (void *)((int)params), 0);
         base11 = (int)&g_gamMan;
         base11 += 0x222AC;
-        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)p, 0, (int *)base11, 0x11);
+        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)dlgTask, 0, (int *)base11, 0x11);
         break;
     }
     case 2: {
         int params[4];
-        int p;
-        params[0] = arg1;
-        params[1] = arg2;
-        params[2] = arg3;
-        params[3] = arg4;
-        p = (int)operator new(0x80);
-        frameFuncCtor((TskFrameFunc *)p, 8, (void *)((int)params), 0);
+        int dlgTask;
+        params[0] = dlgArg0;
+        params[1] = dlgArg1;
+        params[2] = dlgArg2;
+        params[3] = dlgArg3;
+        dlgTask = (int)operator new(0x80);
+        frameFuncCtor((TskFrameFunc *)dlgTask, 8, (void *)((int)params), 0);
         base11 = (int)&g_gamMan;
         base11 += 0x222A4;
-        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)p, 0, (int *)base11, 0x11);
+        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)dlgTask, 0, (int *)base11, 0x11);
         break;
     }
     case 0:
@@ -1738,121 +1738,121 @@ extern "C" int vmDialog(unsigned int arg0, int arg1, int arg2, int arg3, int arg
 }
 
 void printFreeMem();                    // unk/TskCamera.cpp
-extern "C" int vmLoad(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3, unsigned int arg4, unsigned int arg5)
+extern "C" int vmLoad(unsigned int cmd, unsigned int loadId, unsigned int loadArg1, unsigned int loadArg2, unsigned int loadArg3, unsigned int loadArg4)
 {
     printFreeMem();
-    switch (arg0) {
+    switch (cmd) {
     case 2:
-        func_001CA0D4(&g_gamMan, arg1, 2);
+        func_001CA0D4(&g_gamMan, loadId, 2);
         break;
     case 3:
-        gamLoadChara(&g_gamMan, arg1, arg2, 0xFFFF, 0, -1, 1);
+        gamLoadChara(&g_gamMan, loadId, loadArg1, 0xFFFF, 0, -1, 1);
         break;
     case 4: {
         GamMan *man = &g_gamMan;
-        unsigned int uid = arg1 & 0xFFFF;
+        unsigned int uid = loadId & 0xFFFF;
         unsigned short oid;
         unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
-            gamLoadChara(man, oid, arg2, uid, 0, -1, 1);
+            gamLoadChara(man, oid, loadArg1, uid, 0, -1, 1);
         } else {
-            gamMakeObject(man, -1, arg2, uid, 0, 0);
+            gamMakeObject(man, -1, loadArg1, uid, 0, 0);
         }
         break;
     }
     case 5: {
         GamMan *man = &g_gamMan;
-        unsigned int uid = arg1 & 0xFFFF;
+        unsigned int uid = loadId & 0xFFFF;
         unsigned short oid;
         unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
-            gamLoadChara(man, oid, arg2, uid, arg3, -1, 1);
+            gamLoadChara(man, oid, loadArg1, uid, loadArg2, -1, 1);
         } else {
-            gamMakeObject(man, -1, arg2, uid, arg3, 0);
+            gamMakeObject(man, -1, loadArg1, uid, loadArg2, 0);
         }
         break;
     }
     case 6: {
         GamMan *man = &g_gamMan;
-        unsigned int uid = arg1 & 0xFFFF;
+        unsigned int uid = loadId & 0xFFFF;
         unsigned short oid;
         unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
         if (oid != 0xFFFF) {
-            gamLoadChara(man, oid, arg2, uid, arg4, arg3, 1);
+            gamLoadChara(man, oid, loadArg1, uid, loadArg3, loadArg2, 1);
         } else {
-            gamMakeObject(man, -1, arg2, uid, arg4, arg3);
+            gamMakeObject(man, -1, loadArg1, uid, loadArg3, loadArg2);
         }
         break;
     }
     case 7: {
         GamMan *man = &g_gamMan;
-        unsigned int uid = arg1 & 0xFFFF;
+        unsigned int uid = loadId & 0xFFFF;
         unsigned short oid;
         unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
-        if (arg3 != 0xFFFF) {
-            gamLoadChara(man, oid, arg2, uid, arg5, arg4, 1);
+        if (loadArg2 != 0xFFFF) {
+            gamLoadChara(man, oid, loadArg1, uid, loadArg4, loadArg3, 1);
         } else {
-            gamMakeObject(man, -1, arg2, uid, arg5, arg4);
+            gamMakeObject(man, -1, loadArg1, uid, loadArg4, loadArg3);
         }
         break;
     }
     case 8: {
         GamMan *man = &g_gamMan;
-        unsigned int uid = arg1 & 0xFFFF;
+        unsigned int uid = loadId & 0xFFFF;
         unsigned short oid;
-        SysNowLoadSpawnArgs *args = (SysNowLoadSpawnArgs *)arg5;
+        SysNowLoadSpawnArgs *args = (SysNowLoadSpawnArgs *)loadArg4;
         unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
-        gamMakeEnemyGroup(man, oid, arg2, args->m_args[0], args->m_args[1], args->m_args[2], args->m_args[3], args->m_args[4], (float)args->m_rotY, args->m_unk18, uid, (const float *)arg4, args->m_blockSlot);
+        gamMakeEnemyGroup(man, oid, loadArg1, args->m_args[0], args->m_args[1], args->m_args[2], args->m_args[3], args->m_args[4], (float)args->m_rotY, args->m_unk18, uid, (const float *)loadArg3, args->m_blockSlot);
         break;
     }
     case 9:
-        gamLoadCharaByName(&g_gamMan, arg1, (const char *)arg2, -1, arg3, 0xFFFF, arg4, -1);
+        gamLoadCharaByName(&g_gamMan, loadId, (const char *)loadArg1, -1, loadArg2, 0xFFFF, loadArg3, -1);
         break;
     case 10:
-        func_001CA0D4(&g_gamMan, arg1, 3);
+        func_001CA0D4(&g_gamMan, loadId, 3);
         break;
     case 12:
-        gamLoadMap(&g_gamMan, (const char *)arg1, arg2, 2);
+        gamLoadMap(&g_gamMan, (const char *)loadId, loadArg1, 2);
         break;
     case 13:
-        gamLoadMap(&g_gamMan, (const char *)arg1, arg2, 3);
+        gamLoadMap(&g_gamMan, (const char *)loadId, loadArg1, 3);
         break;
     case 14:
-        gamChangeModel(&g_gamMan, arg1 & 0xFFFF, arg2, arg3, 1);
+        gamChangeModel(&g_gamMan, loadId & 0xFFFF, loadArg1, loadArg2, 1);
         break;
     case 15:
-        gamChangeModel(&g_gamMan, arg1 & 0xFFFF, 0, arg2, 1);
+        gamChangeModel(&g_gamMan, loadId & 0xFFFF, 0, loadArg1, 1);
         break;
     case 20:
-        gamLoadPcMotion(&g_gamMan, arg1);
+        gamLoadPcMotion(&g_gamMan, loadId);
         break;
     case 35:
-        gamLoadCharaByName(&g_gamMan, arg5, (const char *)arg1, 9, arg3, arg2, 0, -1);
+        gamLoadCharaByName(&g_gamMan, loadArg4, (const char *)loadId, 9, loadArg2, loadArg1, 0, -1);
         break;
     case 36: {
         GamMan *man = &g_gamMan;
-        unsigned int uid = arg2 & 0xFFFF;
+        unsigned int uid = loadArg1 & 0xFFFF;
         unsigned short oid;
         unqGetValue(man->getUnqMan(), uid, 0xF, &oid);
-        gamLoadChara(man, oid, arg3, uid, arg4, g_gamSysWork->m_unkB8, 1);
+        gamLoadChara(man, oid, loadArg2, uid, loadArg3, g_gamSysWork->m_unkB8, 1);
         break;
     }
     case 50:
-        gamLoadChara(&g_gamMan, arg1, arg2, arg3, 0, -1, 1);
+        gamLoadChara(&g_gamMan, loadId, loadArg1, loadArg2, 0, -1, 1);
         break;
     case 100: {
         GamMan *man = &g_gamMan;
         if (taskIsAlive(&g_gamTaskMan, man->m_bgLoadTaskID) == 0) {
-            func_001CD7C0(man, arg1);
+            func_001CD7C0(man, loadId);
         }
         break;
     }
     case 200: {
         GamMan *man = &g_gamMan;
-        unsigned int oid = gamLoadCharaByName(man, arg1, (const char *)arg2, arg1 >> 10, 0, 0xFFFF, arg3, -1);
+        unsigned int oid = gamLoadCharaByName(man, loadId, (const char *)loadArg1, loadId >> 10, 0, 0xFFFF, loadArg2, -1);
         g_gamSysWork->m_unk188 = oid;
-        if (arg4 != 0) {
-            gamSetRotY(man, oid, *(float *)arg4);
+        if (loadArg3 != 0) {
+            gamSetRotY(man, oid, *(float *)loadArg3);
         }
         break;
     }
@@ -1864,9 +1864,9 @@ extern "C" int vmLoad(unsigned int arg0, unsigned int arg1, unsigned int arg2, u
     return 0;
 }
 
-extern "C" int vmUnload(unsigned int arg0, int arg1)
+extern "C" int vmUnload(unsigned int cmd, int targetId)
 {
-    switch (arg0) {
+    switch (cmd) {
     case 0:
         break;
     case 1:
@@ -1876,13 +1876,13 @@ extern "C" int vmUnload(unsigned int arg0, int arg1)
         gamDropMap(&g_gamMan, 3);
         break;
     case 3:
-        gamRemoveObject(&g_gamMan, arg1);
+        gamRemoveObject(&g_gamMan, targetId);
         break;
     case 10:
         gamDropMap(&g_gamMan, 0);
         break;
     case 20:
-        gamUnloadPcMotion(&g_gamMan, arg1);
+        gamUnloadPcMotion(&g_gamMan, targetId);
         break;
     case 30:
         break;
@@ -1966,50 +1966,50 @@ extern "C" int func_00208DBC()
 }
 
 
-extern "C" int vmCheckText(int arg0, unsigned char *arg1)
+extern "C" int vmCheckText(int cmd, unsigned char *textPtr)
 {
-    if (arg0 == 10 && (unsigned int)arg1 <= 0x7FFFFFFU) {
-        int n = 0;
-        while (*arg1++ && n++ < 0x200) {}
-        if (n >= 0x1FE) {
-            arg1[0] = 0;
-            arg1[1] = 0;
+    if (cmd == 10 && (unsigned int)textPtr <= 0x7FFFFFFU) {
+        int len = 0;
+        while (*textPtr++ && len++ < 0x200) {}
+        if (len >= 0x1FE) {
+            textPtr[0] = 0;
+            textPtr[1] = 0;
         }
     }
     return 0;
 }
 
-extern "C" int vmFade(unsigned int arg0, int arg1)
+extern "C" int vmFade(unsigned int cmd, int fadeArg)
 {
     struct { int sp10; } stack;
-    int var_a1;
+    int taskKind;
     register int data6 PS2_REG("$6");
     register int base2 PS2_REG("$2");
     register int base4 PS2_REG("$4");
     register int base11 PS2_REG("$11");
     float var_f1;
-    int temp_v0;
-    int temp_v0_2;
-    int var_v0;
-    MagScene *temp_s1;
-    MagScene *temp_s1_2;
+    int stateIn;
+    int stateOut;
+    int fadeTask;
+    MagScene *sceneIn;
+    MagScene *sceneOut;
 
-    switch (arg0) {
+    switch (cmd) {
     case 1:
         base2 = (int)&g_magSystem;
-        temp_s1 = ((MagSystem *)base2)->getScene();
-        temp_v0 = getFadeState(temp_s1);
-        if ((temp_v0 != 3) && (temp_v0 != 5) && (temp_v0 != 0)) {
-            requestFadeIn(temp_s1, arg1, 7, 0);
+        sceneIn = ((MagSystem *)base2)->getScene();
+        stateIn = getFadeState(sceneIn);
+        if ((stateIn != 3) && (stateIn != 5) && (stateIn != 0)) {
+            requestFadeIn(sceneIn, fadeArg, 7, 0);
             return 1;
         }
         break;
     case 2:
         base2 = (int)&g_magSystem;
-        temp_s1_2 = ((MagSystem *)base2)->getScene();
-        temp_v0_2 = getFadeState(temp_s1_2);
-        if ((temp_v0_2 != 4) && (temp_v0_2 != 6)) {
-            requestFadeOut(temp_s1_2, arg1, 7, 0);
+        sceneOut = ((MagSystem *)base2)->getScene();
+        stateOut = getFadeState(sceneOut);
+        if ((stateOut != 4) && (stateOut != 6)) {
+            requestFadeOut(sceneOut, fadeArg, 7, 0);
             return 1;
         }
         break;
@@ -2020,41 +2020,41 @@ extern "C" int vmFade(unsigned int arg0, int arg1)
         base4 = (int)&g_magSystem;
         return (unsigned int) (getFadeState(((MagSystem *)base4)->getScene()) - 3) < 2U;
     case 5:
-        gamSetNoise(&g_gamMan, (int)((float)(unsigned int)arg1 * 0.5f));
+        gamSetNoise(&g_gamMan, (int)((float)(unsigned int)fadeArg * 0.5f));
         break;
     case 6:
         base4 = (int)&D_006FBD80;
-        cineScoShow(&((MagScene *)base4)->m_cineSco, arg1);
+        cineScoShow(&((MagScene *)base4)->m_cineSco, fadeArg);
         break;
     case 7:
         base4 = (int)&D_006FBD80;
-        cineScoHide(&((MagScene *)base4)->m_cineSco, arg1);
+        cineScoHide(&((MagScene *)base4)->m_cineSco, fadeArg);
         break;
     case 10:
-        stack.sp10 = arg1;
-        var_v0 = (int)operator new(0x80);
-        var_a1 = 2;
+        stack.sp10 = fadeArg;
+        fadeTask = (int)operator new(0x80);
+        taskKind = 2;
         goto block_21;
     case 11:
-        stack.sp10 = arg1;
-        var_v0 = (int)operator new(0x80);
-        var_a1 = 3;
+        stack.sp10 = fadeArg;
+        fadeTask = (int)operator new(0x80);
+        taskKind = 3;
         goto block_21;
     case 12:
-        stack.sp10 = arg1;
-        var_v0 = (int)operator new(0x80);
-        var_a1 = 4;
+        stack.sp10 = fadeArg;
+        fadeTask = (int)operator new(0x80);
+        taskKind = 4;
         goto block_21;
     case 13:
-        stack.sp10 = arg1;
-        var_v0 = (int)operator new(0x80);
-        var_a1 = 5;
+        stack.sp10 = fadeArg;
+        fadeTask = (int)operator new(0x80);
+        taskKind = 5;
 block_21:
         data6 = (int)&stack.sp10;
-        frameFuncCtor((TskFrameFunc *)var_v0, var_a1, (void *)data6, 0);
+        frameFuncCtor((TskFrameFunc *)fadeTask, taskKind, (void *)data6, 0);
         base11 = (int)&g_gamMan;
         base11 += 0x222AC;
-        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)var_v0, 0, (int *)base11, 0x11);
+        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)fadeTask, 0, (int *)base11, 0x11);
         break;
     case 0: default: break;
     }
@@ -2073,9 +2073,9 @@ extern "C" int func_00209098()
 }
 
 
-extern "C" int vmGetArg(int arg0)
+extern "C" int vmGetArg(int cmd)
 {
-    switch (arg0) {
+    switch (cmd) {
     case 0:
         break;
     case 1:
@@ -2091,52 +2091,52 @@ extern "C" int func_002090D8()
 
 
 
-extern "C" int vmAreaLinkQuery(unsigned int arg0, int arg1, int arg2, int *arg3)
+extern "C" int vmAreaLinkQuery(unsigned int cmd, int doorId, int queryArg, int *outVal)
 {
-    switch (arg0) {
+    switch (cmd) {
     case 1:
-        gamQueryDoor(&g_gamMan, arg1, 0, &arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 0, &queryArg, 0);
         break;
     case 2:
-        gamQueryDoor(&g_gamMan, arg1, 1, &arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 1, &queryArg, 0);
         break;
     case 3:
-        return gamQueryDoor(&g_gamMan, arg1, 2, &arg2, 0);
+        return gamQueryDoor(&g_gamMan, doorId, 2, &queryArg, 0);
     case 4:
-        gamQueryDoor(&g_gamMan, arg1, 4, &arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 4, &queryArg, 0);
         break;
     case 5: {
-        int ret;
-        gamQueryDoor(&g_gamMan, arg1, 5, &ret, 0);
-        return ret;
+        int linkVal;
+        gamQueryDoor(&g_gamMan, doorId, 5, &linkVal, 0);
+        return linkVal;
     }
     case 6:
-        gamQueryDoor(&g_gamMan, arg1, 9, &arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 9, &queryArg, 0);
         break;
     case 10:
-        gamQueryDoor(&g_gamMan, arg1, 11, (void *)arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 11, (void *)queryArg, 0);
         break;
     case 11: {
         int out[4];
-        gamQueryDoor(&g_gamMan, arg1, 12, out, 0);
-        *(int *)arg2 = out[0];
-        *arg3 = out[1];
+        gamQueryDoor(&g_gamMan, doorId, 12, out, 0);
+        *(int *)queryArg = out[0];
+        *outVal = out[1];
         break;
     }
     case 12:
-        gamQueryDoor(&g_gamMan, arg1, 13, (void *)arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 13, (void *)queryArg, 0);
         break;
     case 13:
-        gamQueryDoor(&g_gamMan, arg1, 14, (void *)arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 14, (void *)queryArg, 0);
         break;
     case 14:
-        gamQueryDoor(&g_gamMan, arg1, 15, (void *)arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 15, (void *)queryArg, 0);
         break;
     case 15:
-        gamQueryDoor(&g_gamMan, arg1, 16, (void *)arg2, 0);
+        gamQueryDoor(&g_gamMan, doorId, 16, (void *)queryArg, 0);
         break;
     case 99:
-        gamQueryDoor(&g_gamMan, arg1, 5, &arg2, arg3);
+        gamQueryDoor(&g_gamMan, doorId, 5, &queryArg, outVal);
         break;
     case 0:
     default:
@@ -2145,29 +2145,29 @@ extern "C" int vmAreaLinkQuery(unsigned int arg0, int arg1, int arg2, int *arg3)
     return 0;
 }
 
-extern "C" int vmBrown(int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int vmBrown(int cmdId, int cmdArg1, int cmdArg2, int cmdArg3, int cmdArg4, int cmdArg5)
 {
-    if (arg0 == 0x65716473) {
-        if (arg1 != 0) {
+    if (cmdId == 0x65716473) {
+        if (cmdArg1 != 0) {
             g_gamMan.setSysFlg2(0x4000000);
         } else {
             g_gamMan.unsetSysFlg2(0x4000000);
         }
     }
-    switch (arg0) {
+    switch (cmdId) {
     case 100:
-        gamSetDogMode(&g_gamMan, arg1);
+        gamSetDogMode(&g_gamMan, cmdArg1);
         return 0;
     case 101:
         return D_007A3294;
     default: {
         HfmCmdArg cmd;
-        cmd.m_cmd = arg0;
-        cmd.m_arg1 = arg1;
-        cmd.m_arg2 = arg2;
-        cmd.m_arg3 = arg3;
-        cmd.m_arg4 = arg4;
-        cmd.m_arg5 = arg5;
+        cmd.m_cmd = cmdId;
+        cmd.m_arg1 = cmdArg1;
+        cmd.m_arg2 = cmdArg2;
+        cmd.m_arg3 = cmdArg3;
+        cmd.m_arg4 = cmdArg4;
+        cmd.m_arg5 = cmdArg5;
         return cmdExec(&cmd);
     }
     }
@@ -2538,79 +2538,79 @@ extern "C" void sceneChangeMotionByName(MagScene *, int, const char *, int, int,
 extern "C" float sceneGetMotionLength(MagScene *, int, int);
 extern "C" void objStopMotion(unsigned int);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
-extern "C" int vmMotion(unsigned int arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int vmMotion(unsigned int cmd, unsigned int oid, int motionArg, int blendMode, int weightPtr, int loopFlag)
 {
     float stack;
-    int temp_s1;
-    int temp_v0;
-    register float *weight PS2_REG("$19") = (float *)arg4;
-    register int mode PS2_REG("$20") = arg3;
+    int chrId;
+    int lookupChr;
+    register float *weight PS2_REG("$19") = (float *)weightPtr;
+    register int mode PS2_REG("$20") = blendMode;
 
-    if (gamExists(&g_gamMan, arg1) != 0) {
-        temp_s1 = gamGetChrID(&g_gamMan, arg1);
-        int flags = (arg5 << 7) & 0x100;
-        switch (arg0) {
+    if (gamExists(&g_gamMan, oid) != 0) {
+        chrId = gamGetChrID(&g_gamMan, oid);
+        int flags = (loopFlag << 7) & 0x100;
+        switch (cmd) {
         case 2:
-            objStopMotion(arg1);
-            scenePlayMotion(g_magSystem.getScene(), temp_s1, arg2, mode, flags, 0, 0.016666695f);
+            objStopMotion(oid);
+            scenePlayMotion(g_magSystem.getScene(), chrId, motionArg, mode, flags, 0, 0.016666695f);
             break;
         case 4:
-            if (((arg1 >> 0x1C) & 3) == 1) {
-                gamGetCurRotY(&g_gamMan, arg1, &stack);
-                objPlayMotionTurned(arg1, arg2, mode, flags, 0, *weight, stack);
+            if (((oid >> 0x1C) & 3) == 1) {
+                gamGetCurRotY(&g_gamMan, oid, &stack);
+                objPlayMotionTurned(oid, motionArg, mode, flags, 0, *weight, stack);
             } else {
                 goto block_16;
             }
             break;
         case 5:
-            chrPlayMotion(temp_s1, 0, mode, flags, arg1, *weight, (const char *)arg2);
+            chrPlayMotion(chrId, 0, mode, flags, oid, *weight, (const char *)motionArg);
             break;
         case 6:
-            if (((arg1 >> 0x1C) & 3) == 1) {
-                gamGetCurRotY(&g_gamMan, arg1, &stack);
-                objPlayMotionTurned(arg1, 0, mode, flags, (const char *)arg2, *weight, stack);
+            if (((oid >> 0x1C) & 3) == 1) {
+                gamGetCurRotY(&g_gamMan, oid, &stack);
+                objPlayMotionTurned(oid, 0, mode, flags, (const char *)motionArg, *weight, stack);
             } else {
-                objStopMotion(arg1);
-                sceneChangeMotionByName(g_magSystem.getScene(), temp_s1, (const char *)arg2, mode, flags, arg1, *weight);
+                objStopMotion(oid);
+                sceneChangeMotionByName(g_magSystem.getScene(), chrId, (const char *)motionArg, mode, flags, oid, *weight);
             }
             break;
         case 7:
-            gamGetCurRotY(&g_gamMan, arg1, &stack);
-            objPlayMotionByName(arg1, (const char *)arg2, mode, flags, *weight, stack);
+            gamGetCurRotY(&g_gamMan, oid, &stack);
+            objPlayMotionByName(oid, (const char *)motionArg, mode, flags, *weight, stack);
             break;
         case 8: {
-            int ret = 0;
-            temp_v0 = gamGetChrID(&g_gamMan, arg1);
-            if (temp_v0 != -1) {
-                ret = D_006FE6A0[temp_v0].getMotionIDByName((const char *)arg2);
+            int motionId = 0;
+            lookupChr = gamGetChrID(&g_gamMan, oid);
+            if (lookupChr != -1) {
+                motionId = D_006FE6A0[lookupChr].getMotionIDByName((const char *)motionArg);
             }
-            return ret;
+            return motionId;
         }
         case 9:
-            if (((arg1 >> 0x1C) & 3) == 1) {
-                gamGetCurRotY(&g_gamMan, arg1, &stack);
-                objPlayMotion(arg1, arg2, mode, flags, 0, *weight, stack);
+            if (((oid >> 0x1C) & 3) == 1) {
+                gamGetCurRotY(&g_gamMan, oid, &stack);
+                objPlayMotion(oid, motionArg, mode, flags, 0, *weight, stack);
             } else {
                 goto block_16;
             }
             break;
         case 3:
 block_16:
-            chrPlayMotion(temp_s1, arg2, mode, flags, arg1, *weight, 0);
+            chrPlayMotion(chrId, motionArg, mode, flags, oid, *weight, 0);
             break;
         case 1:
         case 10:
         case 12:
-            objStopMotion(arg1);
-            scenePlayMotion(g_magSystem.getScene(), temp_s1, arg2, 0, flags, 0, 0.016666695f);
+            objStopMotion(oid);
+            scenePlayMotion(g_magSystem.getScene(), chrId, motionArg, 0, flags, 0, 0.016666695f);
             break;
         case 30:
-            return sceneGetMotionNo(g_magSystem.getScene(), temp_s1);
+            return sceneGetMotionNo(g_magSystem.getScene(), chrId);
         case 31:
-            *(float *)arg2 = D_006FE6A0[temp_s1].getMotionTime();
+            *(float *)motionArg = D_006FE6A0[chrId].getMotionTime();
             break;
         case 32:
-            *(float *)arg2 = sceneGetMotionLength(g_magSystem.getScene(), temp_s1, -1);
+            *(float *)motionArg = sceneGetMotionLength(g_magSystem.getScene(), chrId, -1);
             break;
         case 0:
         default:
@@ -2652,22 +2652,22 @@ extern "C" int func_002098D8()
 
 
 
-extern "C" int vmMotionSpeed(unsigned int arg0, int arg1, float *arg2)
+extern "C" int vmMotionSpeed(unsigned int cmd, int oid, float *speedPtr)
 {
-    if (gamExists(&g_gamMan, arg1) == 0) {
+    if (gamExists(&g_gamMan, oid) == 0) {
         return 0;
     }
-    ACHRstat *obj = (ACHRstat *)g_gamMan.getACHRstat(arg1);
+    ACHRstat *obj = (ACHRstat *)g_gamMan.getACHRstat(oid);
     register MagSystem *sys PS2_REG("$4") = &g_magSystem;
     MagScene *scene = sys->getScene();
-    switch (arg0) {
+    switch (cmd) {
     case 0:
         break;
     case 1:
-        sceneSetMotionSpeed(scene, obj->m_chrID, *arg2);
+        sceneSetMotionSpeed(scene, obj->m_chrID, *speedPtr);
         break;
     case 2:
-        achrSetMotionSpeed(obj, *arg2);
+        achrSetMotionSpeed(obj, *speedPtr);
         break;
     }
     return 0;
@@ -2691,76 +2691,76 @@ extern "C" int func_002099B4()
 }
 
 
-extern "C" int vmScript(unsigned int arg0, unsigned int arg1, unsigned int arg2, int arg3)
+extern "C" int vmScript(unsigned int cmd, unsigned int scrArg1, unsigned int scrArg2, int scrArg3)
 {
     struct { unsigned short sp0; } stack;
-    int var_a6;
+    int scrName;
     register int base PS2_REG("$4");
-    int var_a3_2;
-    int var_a3;
-    unsigned int var_a1;
-    unsigned int var_a2;
+    int saveArgs;
+    int objKind;
+    unsigned int makeOid;
+    unsigned int makeArg;
 
-    switch (arg0) {
+    switch (cmd) {
     case 0x1:
-        scrStart(&g_scrMan, (int) arg2, arg1, 0, 0, 0, "none");
+        scrStart(&g_scrMan, (int) scrArg2, scrArg1, 0, 0, 0, "none");
         break;
     case 0x2:
-        var_a1 = arg1;
-        var_a2 = arg2;
-        var_a3 = 0xFFFF;
-        gamMakeObject(&g_gamMan, var_a1, var_a2, var_a3, 0U, 0);
+        makeOid = scrArg1;
+        makeArg = scrArg2;
+        objKind = 0xFFFF;
+        gamMakeObject(&g_gamMan, makeOid, makeArg, objKind, 0U, 0);
         break;
     case 0x3:
-        var_a2 = arg1;
-        var_a1 = -1U;
-        var_a3 = 0xC00;
-        gamMakeObject(&g_gamMan, var_a1, var_a2, var_a3, 0U, 0);
+        makeArg = scrArg1;
+        makeOid = -1U;
+        objKind = 0xC00;
+        gamMakeObject(&g_gamMan, makeOid, makeArg, objKind, 0U, 0);
         break;
     case 0x4:
-        if (arg1 != 0xFFFF) {
+        if (scrArg1 != 0xFFFF) {
             base = (int)&g_gamMan;
-            unqGetValue(((GamMan *)base)->getUnqMan(), arg1 & 0xFFFF, (int) 0xF, &stack);
+            unqGetValue(((GamMan *)base)->getUnqMan(), scrArg1 & 0xFFFF, (int) 0xF, &stack);
         } else {
             stack.sp0 = -1U;
         }
-        gamMakePlacedObject((GamMan *)&g_gamMan, stack.sp0, (int) arg2, arg3, arg1 & 0xFFFF, 0);
+        gamMakePlacedObject((GamMan *)&g_gamMan, stack.sp0, (int) scrArg2, scrArg3, scrArg1 & 0xFFFF, 0);
         break;
     case 0xB:
-        scrAddHook(&g_scrMan, (int) arg2, arg1);
+        scrAddHook(&g_scrMan, (int) scrArg2, scrArg1);
         break;
     case 0xD:
-        var_a3_2 = 0;
-        scrStartHook(&g_scrMan, arg1, 0, var_a3_2);
+        saveArgs = 0;
+        scrStartHook(&g_scrMan, scrArg1, 0, saveArgs);
         return 0xCCCCCCCD;
     case 0xE:
-        var_a3_2 = 1;
-        scrStartHook(&g_scrMan, arg1, 0, 1);
+        saveArgs = 1;
+        scrStartHook(&g_scrMan, scrArg1, 0, 1);
         return 0xCCCCCCCD;
     case 0xF:
-        scrCallHook(&g_scrMan, arg1, 0, 1);
+        scrCallHook(&g_scrMan, scrArg1, 0, 1);
         return 0xCCCCCCC9;
     case 0x14:
-        var_a1 = arg1;
-        var_a2 = arg2;
-        var_a3 = arg3 & 0xFFFF;
-        gamMakeObject(&g_gamMan, var_a1, var_a2, var_a3, 0U, 0);
+        makeOid = scrArg1;
+        makeArg = scrArg2;
+        objKind = scrArg3 & 0xFFFF;
+        gamMakeObject(&g_gamMan, makeOid, makeArg, objKind, 0U, 0);
         break;
     case 0x15:
-        g_sysSpawnObjPos[0] = ((const SnVec3 *)arg2)->m_x;
-        g_sysSpawnObjPos[1] = ((const SnVec3 *)arg2)->m_y;
-        g_sysSpawnObjPos[2] = ((const SnVec3 *)arg2)->m_z;
-        gamMakeObject(&g_gamMan, -1U, arg1, 0x1200, (unsigned int)g_sysSpawnObjPos, 0);
+        g_sysSpawnObjPos[0] = ((const SnVec3 *)scrArg2)->m_x;
+        g_sysSpawnObjPos[1] = ((const SnVec3 *)scrArg2)->m_y;
+        g_sysSpawnObjPos[2] = ((const SnVec3 *)scrArg2)->m_z;
+        gamMakeObject(&g_gamMan, -1U, scrArg1, 0x1200, (unsigned int)g_sysSpawnObjPos, 0);
         break;
     case 0x1E:
-        var_a6 = (int) arg3;
-        scrStart(&g_scrMan, (int)arg2, arg1, 0, 0, 0, (const char *)arg3);
+        scrName = (int) scrArg3;
+        scrStart(&g_scrMan, (int)scrArg2, scrArg1, 0, 0, 0, (const char *)scrArg3);
         break;
     case 0x1F:
-        scrKillByName(&g_scrMan, (const char *)arg1);
+        scrKillByName(&g_scrMan, (const char *)scrArg1);
         break;
     case 0x63:
-        scrKill(&g_scrMan, (int) arg2, 0);
+        scrKill(&g_scrMan, (int) scrArg2, 0);
         break;
     case 0: default: break;
     }
@@ -3157,18 +3157,18 @@ extern "C" int vmActorPosition(unsigned int theCmd, int theArg, int theArg2, int
         col->m_count = 4;
         col->m_size = (box.m_width + box.m_height + box.m_depth) / 3.0f;
         gamSetValue(&g_gamMan, theOid, 0x18, col);
-        float c = cosf(box.m_angle);
-        float w = box.m_width / 2;
-        float s = sinf(box.m_angle);
-        float d = box.m_depth / 2;
-        pts[0][0] = c * -w + s * -d + box.m_x;
-        pts[0][1] = -s * -w + c * -d + box.m_z;
-        pts[1][0] = c * w + s * -d + box.m_x;
-        pts[1][1] = -s * w + c * -d + box.m_z;
-        pts[3][0] = c * -w + s * d + box.m_x;
-        pts[3][1] = -s * -w + c * d + box.m_z;
-        pts[2][0] = c * w + s * d + box.m_x;
-        pts[2][1] = -s * w + c * d + box.m_z;
+        float cosVal = cosf(box.m_angle);
+        float halfW = box.m_width / 2;
+        float sinVal = sinf(box.m_angle);
+        float halfD = box.m_depth / 2;
+        pts[0][0] = cosVal * -halfW + sinVal * -halfD + box.m_x;
+        pts[0][1] = -sinVal * -halfW + cosVal * -halfD + box.m_z;
+        pts[1][0] = cosVal * halfW + sinVal * -halfD + box.m_x;
+        pts[1][1] = -sinVal * halfW + cosVal * -halfD + box.m_z;
+        pts[3][0] = cosVal * -halfW + sinVal * halfD + box.m_x;
+        pts[3][1] = -sinVal * -halfW + cosVal * halfD + box.m_z;
+        pts[2][0] = cosVal * halfW + sinVal * halfD + box.m_x;
+        pts[2][1] = -sinVal * halfW + cosVal * halfD + box.m_z;
         gamSetValue(&g_gamMan, theOid, 0x1003, pts);
         gamSetPos(&g_gamMan, theOid, &box.m_x);
         gamAddSolid(&g_gamMan, 0, theOid);
@@ -3212,19 +3212,19 @@ static inline float wrapScrAngle(float theAngle)
 // which; 25 and 26 take an item's id instead of an actor's).
 extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int theArg3, int theArg4, unsigned int theOid)
 {
-    int no = 0;
+    int chrId = 0;
     if (theCmd != 25 && theCmd != 26) {
         if (gamExists(&g_gamMan, theOid) == 0) {
             return 0;
         }
-        no = gamGetChrID(&g_gamMan, theOid);
+        chrId = gamGetChrID(&g_gamMan, theOid);
     }
     switch (theCmd) {
     case 0:
         break;
     case 1: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[no];
+        DogActor *act = &D_006FE6A0[chrId];
         out[0] = act->m_pos.m_x;
         out[1] = act->m_pos.m_y;
         out[2] = act->m_pos.m_z;
@@ -3232,7 +3232,7 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
     }
     case 2: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[no];
+        DogActor *act = &D_006FE6A0[chrId];
         out[0] = act->m_rot.m_x;
         out[1] = act->m_rot.m_y;
         out[2] = act->m_rot.m_z;
@@ -3267,13 +3267,13 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
         return gamGetWork(&g_gamMan, theOid, theArg);
     case 40: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[no];
+        DogActor *act = &D_006FE6A0[chrId];
         float pos[4];
         float rot[4];
-        float *p = pos;
-        p[0] = act->m_pos.m_x;
-        p[1] = act->m_pos.m_y;
-        p[2] = act->m_pos.m_z;
+        float *posPtr = pos;
+        posPtr[0] = act->m_pos.m_x;
+        posPtr[1] = act->m_pos.m_y;
+        posPtr[2] = act->m_pos.m_z;
         rot[0] = act->m_pos.m_x;
         rot[1] = act->m_pos.m_y;
         rot[2] = act->m_pos.m_z;
@@ -3287,13 +3287,13 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
     }
     case 41: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[no];
+        DogActor *act = &D_006FE6A0[chrId];
         float pos[4];
         float rot[4];
-        float *p = pos;
-        p[0] = act->m_pos.m_x;
-        p[1] = act->m_pos.m_y;
-        p[2] = act->m_pos.m_z;
+        float *posPtr = pos;
+        posPtr[0] = act->m_pos.m_x;
+        posPtr[1] = act->m_pos.m_y;
+        posPtr[2] = act->m_pos.m_z;
         rot[0] = act->m_pos.m_x;
         rot[1] = act->m_pos.m_y;
         rot[2] = act->m_pos.m_z;
@@ -3306,12 +3306,12 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
     }
     case 42: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[no];
+        DogActor *act = &D_006FE6A0[chrId];
         float pos[4];
-        float *p = pos;
-        p[0] = act->m_pos.m_x;
-        p[1] = act->m_pos.m_y;
-        p[2] = act->m_pos.m_z;
+        float *posPtr = pos;
+        posPtr[0] = act->m_pos.m_x;
+        posPtr[1] = act->m_pos.m_y;
+        posPtr[2] = act->m_pos.m_z;
         vecMoveByYaw(pos, *(float *)&theArg2, *(float *)&theArg3);
         out[0] = pos[0];
         out[1] = pos[1];
@@ -3343,103 +3343,103 @@ extern "C" int func_0020A7C8()
 }
 
 
-extern "C" int vmPlaced(unsigned int arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int vmPlaced(unsigned int cmd, int vfArg1, int vfArg2, int vfArg3, int vfArg4, int vfArg5)
 {
     struct { int sp0, sp4, sp8, spC, sp10, sp14; } stack;
-    int temp_v0;
-    int temp_v0_2;
-    int var_v0;
-    int temp_v0_3;
-    int temp_s0;
+    int vfStat3;
+    int vfStat4;
+    int hasDoor;
+    int newOid;
+    int unqMan;
     unsigned short tid;
     int base;
     int base20;
-    register int p8 PS2_REG("$20");
-    register int p14 PS2_REG("$21");
+    register int ptrSp8 PS2_REG("$20");
+    register int ptrSp14 PS2_REG("$21");
     register int base4 PS2_REG("$4");
-    register int value2 PS2_REG("$18") = arg2;
-    register int value3 PS2_REG("$19") = arg3;
-    register int value5 PS2_REG("$17") = arg5;
-    stack.sp0 = arg1;
-    stack.sp4 = arg4;
-    switch (arg0) {
+    register int savedArg2 PS2_REG("$18") = vfArg2;
+    register int savedArg3 PS2_REG("$19") = vfArg3;
+    register int savedArg5 PS2_REG("$17") = vfArg5;
+    stack.sp0 = vfArg1;
+    stack.sp4 = vfArg4;
+    switch (cmd) {
     case 1:
-        fchrSetValue((FCHRstat *)gamGetVFchr(&g_gamMan, value5), stack.sp0, (void *)value2);
+        fchrSetValue((FCHRstat *)gamGetVFchr(&g_gamMan, savedArg5), stack.sp0, (void *)savedArg2);
         break;
     case 2:
         base = (int)&g_gamMan;
-        if (gamGetVFchr((GamMan *)base, value2) == 0) {
-            gamMakePlacedObject((GamMan *)base, -1U, value2, stack.sp4, value3 & 0xFFFF, (void *)value5);
-            fchrSetValue((FCHRstat *)gamGetVFchr((GamMan *)base, value2), (int)0x1000, &stack);
+        if (gamGetVFchr((GamMan *)base, savedArg2) == 0) {
+            gamMakePlacedObject((GamMan *)base, -1U, savedArg2, stack.sp4, savedArg3 & 0xFFFF, (void *)savedArg5);
+            fchrSetValue((FCHRstat *)gamGetVFchr((GamMan *)base, savedArg2), (int)0x1000, &stack);
         }
         break;
     case 3:
         base = (int)&g_gamMan;
-        var_v0 = 0;
-        if (gamGetVFchr((GamMan *)base, value2) == 0) {
-            gamMakePlacedObject((GamMan *)base, -1U, value2, (*(int *)stack.sp4), value3 & 0xFFFF, (void *)value5);
-            temp_v0 = (int)gamGetVFchr((GamMan *)base, value2);
-            fchrSetValue((FCHRstat *)temp_v0, (int)0x1000, &stack);
-            fchrSetValue((FCHRstat *)temp_v0, (int)0x40, (void *)(stack.sp4 + 4));
+        hasDoor = 0;
+        if (gamGetVFchr((GamMan *)base, savedArg2) == 0) {
+            gamMakePlacedObject((GamMan *)base, -1U, savedArg2, (*(int *)stack.sp4), savedArg3 & 0xFFFF, (void *)savedArg5);
+            vfStat3 = (int)gamGetVFchr((GamMan *)base, savedArg2);
+            fchrSetValue((FCHRstat *)vfStat3, (int)0x1000, &stack);
+            fchrSetValue((FCHRstat *)vfStat3, (int)0x40, (void *)(stack.sp4 + 4));
             break;
         }
         /* Duplicate return node #25. Try simplifying control flow for better match */
-        return var_v0;
+        return hasDoor;
     case 4:
         base = (int)&g_gamMan;
-        if ((gamGetVFchr((GamMan *)base, value2) == 0) && (gamIsRemovedForGood((GamMan *)base, value2) == 0)) {
-            var_v0 = gamHasDoorTo((GamMan *)base, value3);
-            if (var_v0 != 0) {
-                p8 = (int)&stack.sp8;
-                unqGetValue(((GamMan *)base)->getUnqMan(), (int) (unsigned short) stack.sp0, (int)0xF, (void *)p8);
+        if ((gamGetVFchr((GamMan *)base, savedArg2) == 0) && (gamIsRemovedForGood((GamMan *)base, savedArg2) == 0)) {
+            hasDoor = gamHasDoorTo((GamMan *)base, savedArg3);
+            if (hasDoor != 0) {
+                ptrSp8 = (int)&stack.sp8;
+                unqGetValue(((GamMan *)base)->getUnqMan(), (int) (unsigned short) stack.sp0, (int)0xF, (void *)ptrSp8);
                 if ((int) stack.sp8 == 0xFFFF) {
                     stack.sp8 = 0x800;
                 }
-                gamMakePlacedObject((GamMan *)base, -1U, value2, value3, (unsigned short) stack.sp0, (void *)value5);
+                gamMakePlacedObject((GamMan *)base, -1U, savedArg2, savedArg3, (unsigned short) stack.sp0, (void *)savedArg5);
                 gamQuery((GamMan *)base, (int)5, &stack.spC);
-                if (value3 == stack.spC) {
-                    gamShowPlacedObject((GamMan *)base, (unsigned short)stack.sp8, value2, value5);
-                    gamGetValue((GamMan *)base, (unsigned int) value2, 3, &stack.sp10);
+                if (savedArg3 == stack.spC) {
+                    gamShowPlacedObject((GamMan *)base, (unsigned short)stack.sp8, savedArg2, savedArg5);
+                    gamGetValue((GamMan *)base, (unsigned int) savedArg2, 3, &stack.sp10);
                 }
-                temp_v0_2 = (int)gamGetVFchr((GamMan *)base, value2);
-                fchrSetValue((FCHRstat *)temp_v0_2, (int)0x1000, (void *)p8);
-                fchrSetValue((FCHRstat *)temp_v0_2, (int)0x40, &stack.sp4);
+                vfStat4 = (int)gamGetVFchr((GamMan *)base, savedArg2);
+                fchrSetValue((FCHRstat *)vfStat4, (int)0x1000, (void *)ptrSp8);
+                fchrSetValue((FCHRstat *)vfStat4, (int)0x40, &stack.sp4);
                 break;
             }
         } else {
             break;
         }
         /* Duplicate return node #25. Try simplifying control flow for better match */
-        return var_v0;
+        return hasDoor;
     case 5:
         base20 = (int)&g_gamMan;
         tid = (unsigned short)stack.sp0;
-        p14 = (int)&stack.sp14;
-        temp_s0 = (int)((GamMan *)base20)->getUnqMan();
-        stack.sp10 = value2;
-        unqGetValue((GamUnqMan *)temp_s0, tid, (int)0xF, (void *)p14);
-        unqGetValue((GamUnqMan *)temp_s0, tid, (int)0xB, &stack.spC);
-        temp_v0_3 = gamMakeOid((GamMan *)base20, 0, 5, value3);
-        gamMakePlacedObject((GamMan *)base20, -1U, temp_v0_3, stack.sp10, tid, (void *)((int) stack.sp4));
+        ptrSp14 = (int)&stack.sp14;
+        unqMan = (int)((GamMan *)base20)->getUnqMan();
+        stack.sp10 = savedArg2;
+        unqGetValue((GamUnqMan *)unqMan, tid, (int)0xF, (void *)ptrSp14);
+        unqGetValue((GamUnqMan *)unqMan, tid, (int)0xB, &stack.spC);
+        newOid = gamMakeOid((GamMan *)base20, 0, 5, savedArg3);
+        gamMakePlacedObject((GamMan *)base20, -1U, newOid, stack.sp10, tid, (void *)((int) stack.sp4));
         gamQuery((GamMan *)base20, (int)5, &stack.sp10);
-        if (value2 == stack.sp10) {
-            gamShowPlacedByName((GamMan *)base20, (unsigned short)stack.sp14, (void *)(stack.spC), temp_v0_3, stack.sp4);
+        if (savedArg2 == stack.sp10) {
+            gamShowPlacedByName((GamMan *)base20, (unsigned short)stack.sp14, (void *)(stack.spC), newOid, stack.sp4);
         }
-        fchrSetValue((FCHRstat *)gamGetVFchr((GamMan *)base20, temp_v0_3), (int)0x1000, (void *)p14);
+        fchrSetValue((FCHRstat *)gamGetVFchr((GamMan *)base20, newOid), (int)0x1000, (void *)ptrSp14);
         break;
     case 10:
         gamDropPlacedObjects((GamMan *)&g_gamMan, 0);
         break;
     case 11:
-        gamDeletePlaced((GamMan *)&g_gamMan, value2);
+        gamDeletePlaced((GamMan *)&g_gamMan, savedArg2);
         break;
     case 20:
         base4 = (int)&g_gamMan;
-        mapConvertPos((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 1, (float *)value2, stack.sp0);
+        mapConvertPos((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 1, (float *)savedArg2, stack.sp0);
         break;
     case 21:
         base4 = (int)&g_gamMan;
-        mapConvertPos((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 0, (float *)value2, stack.sp0);
+        mapConvertPos((GamMapObj *)((GamMan *)base4)->getMapObjPtr(), 0, (float *)savedArg2, stack.sp0);
         break;
     case 22:
         base4 = (int)&g_gamMan;
@@ -3759,34 +3759,34 @@ extern "C" int func_0020B3B8()
 
 
 
-extern "C" int vmTurnMove(unsigned int arg0, int arg1, float *arg2, float *arg3)
+extern "C" int vmTurnMove(unsigned int cmd, int oid, float *turnArg, float *speedOrSteps)
 {
-    if (gamExists(&g_gamMan, arg1) == 0) {
+    if (gamExists(&g_gamMan, oid) == 0) {
         return 0;
     }
-    switch (arg0) {
+    switch (cmd) {
     case 1:
-        objTurnBy(arg1, *arg2, 0);
+        objTurnBy(oid, *turnArg, 0);
         break;
     case 2: {
-        float v = *arg2;
-        objTurnBy(arg1, v, stepsForTurn(v, *arg3));
+        float angle = *turnArg;
+        objTurnBy(oid, angle, stepsForTurn(angle, *speedOrSteps));
         break;
     }
     case 3:
-        objTurnBy(arg1, *arg2, (int)arg3);
+        objTurnBy(oid, *turnArg, (int)speedOrSteps);
         break;
     case 4:
-        objTurnTo(arg1, *arg2, *arg3);
+        objTurnTo(oid, *turnArg, *speedOrSteps);
         break;
     case 5:
-        objTurnToIn(arg1, *arg2, (int)arg3);
+        objTurnToIn(oid, *turnArg, (int)speedOrSteps);
         break;
     case 6:
-        objTurnTo(arg1, gamGetDistanceXZ(&g_gamMan, arg1, (unsigned int)arg2), *arg3);
+        objTurnTo(oid, gamGetDistanceXZ(&g_gamMan, oid, (unsigned int)turnArg), *speedOrSteps);
         break;
     case 7:
-        objTurnToIn(arg1, gamGetDistanceXZ(&g_gamMan, arg1, (unsigned int)arg2), (int)arg3);
+        objTurnToIn(oid, gamGetDistanceXZ(&g_gamMan, oid, (unsigned int)turnArg), (int)speedOrSteps);
         break;
     case 0:
     default:
@@ -4093,32 +4093,32 @@ extern "C" int vmWalkObj(unsigned int theCmd, unsigned int theOid, int theNum, i
     return 0;
 }
 
-extern "C" int vmEnemy(unsigned int arg0, int arg1, int arg2)
+extern "C" int vmEnemy(unsigned int cmd, int enemyId, int cmdArg)
 {
-    switch (arg0) {
+    switch (cmd) {
     case 10:
-        emyManSetActive(&g_emyManager, arg1, arg2 != 0);
+        emyManSetActive(&g_emyManager, enemyId, cmdArg != 0);
         break;
     case 20:
-        return emyManGetState(&g_emyManager, arg1);
+        return emyManGetState(&g_emyManager, enemyId);
     case 21:
-        emyManSetHfmHold(&g_emyManager, arg1, arg2);
+        emyManSetHfmHold(&g_emyManager, enemyId, cmdArg);
         break;
     case 22:
-        return emyManIsGrgNear(&g_emyManager, arg1);
+        return emyManIsGrgNear(&g_emyManager, enemyId);
     case 23:
-        emyManStartGrg(&g_emyManager, arg1);
+        emyManStartGrg(&g_emyManager, enemyId);
         break;
     case 24:
-        D_007B2294[arg1].m_anim = arg2;
+        D_007B2294[enemyId].m_anim = cmdArg;
         break;
     case 30:
-        emyManSetGroupState(&g_emyManager, arg1, arg2 != 0);
+        emyManSetGroupState(&g_emyManager, enemyId, cmdArg != 0);
         break;
     case 40:
-        return emyManIsFlag30Bit0(&g_emyManager, arg1) != 0;
+        return emyManIsFlag30Bit0(&g_emyManager, enemyId) != 0;
     case 50:
-        gamHideEnemies(&g_gamMan, arg1 != 0);
+        gamHideEnemies(&g_gamMan, enemyId != 0);
         break;
     case 0:
     default:
@@ -4693,17 +4693,17 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
 }
 
 
-extern "C" int vmMovie(unsigned int arg0, int arg1)
+extern "C" int vmMovie(unsigned int cmd, int movieArg)
 {
   BedMemoryInfo info;
   int base;
   int *field;
   int *field2;
-  int temp_s0;
+  int taskId;
   int prio;
-  int temp_v0;
+  int movieTask;
   g_bedMemory.getInfo(&info, 0);
-  switch (arg0)
+  switch (cmd)
   {
     case 1:
       base = (int) (field2 = (int *)&g_gamMan);
@@ -4713,10 +4713,10 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
       sndStopKinds(&g_sndMan, 1);
       if (taskIsAlive(&g_gamTaskMan, *field) == 0)
       {
-        temp_v0 = (int)operator new(0x80);
-        taskMovieCtor((TskMovie *)temp_v0, (const char *)arg1);
+        movieTask = (int)operator new(0x80);
+        taskMovieCtor((TskMovie *)movieTask, (const char *)movieArg);
         prio = -1;
-        taskAdd(&g_gamTaskMan, 1, prio, 1, 0, (CmnITask *)temp_v0, 0, field, 0x11);
+        taskAdd(&g_gamTaskMan, 1, prio, 1, 0, (CmnITask *)movieTask, 0, field, 0x11);
         return 0xCCCCCCCD;
       }
     }
@@ -4729,8 +4729,8 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
     {
       taskKill(&g_gamTaskMan, *field2);
     }
-      temp_v0 = scrWaitSteps(&g_scrMan, 5U);
-      if (temp_v0 == 0)
+      movieTask = scrWaitSteps(&g_scrMan, 5U);
+      if (movieTask == 0)
     {
       return 0;
     }
@@ -4740,10 +4740,10 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
       return taskIsAlive(&g_gamTaskMan, *((int *) (&D_007A3574)));
 
     case 4:
-      temp_s0 = *((int *) (&D_007A3574));
-      if (taskIsAlive(&g_gamTaskMan, temp_s0) == 0)
+      taskId = *((int *) (&D_007A3574));
+      if (taskIsAlive(&g_gamTaskMan, taskId) == 0)
     {
-      return ((*((int *) (((char *) taskFind(&g_gamTaskMan, temp_s0)) + 8))) >= 0x65) ? (0) : (0xCCCCCCCC);
+      return ((*((int *) (((char *) taskFind(&g_gamTaskMan, taskId)) + 8))) >= 0x65) ? (0) : (0xCCCCCCCC);
     }
       break;
 
