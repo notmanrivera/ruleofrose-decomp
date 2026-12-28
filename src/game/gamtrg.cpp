@@ -69,7 +69,7 @@ extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001DBC5C(GamMapObj *, int, const float *, float *);
 extern "C" void *func_001F5BDC(int, int, int, int, const char *, float, float);
 extern "C" void sceneRemoveActor(MagScene *, int);
-extern "C" void func_001CBB80(GamMan *, int);
+extern "C" void gamStopGlint(GamMan *, int);
 
 extern unsigned int D_007A3DD8;
 extern int D_002D8F60;
@@ -552,7 +552,7 @@ extern "C" void func_001D966C(ObjStat *arg0)
     }
     arg0->m_chrID = -1;
     if ((((unsigned int)arg0->m_oid >> 23) & 0x1F) == 5) {
-        func_001CBB80(&D_007812C0, arg0->m_oid);
+        gamStopGlint(&D_007812C0, arg0->m_oid);
     }
 }
 

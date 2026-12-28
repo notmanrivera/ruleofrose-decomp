@@ -2949,3 +2949,11 @@ gamSetPcPos = 0x001CB520; // type:func
 gamSetPcRot = 0x001CB57C; // type:func
 gamSetDogStat = 0x001CB5D8; // type:func
 gamSetMurderStat = 0x001CB608; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamMan: effects tied to objects.
+gamSetGlint = 0x001CB74C; // type:func
+gamStartGlint = 0x001CB8E4; // type:func
+gamStartGlintAt = 0x001CB970; // type:func
+gamAddObjectEffect = 0x001CBA0C; // type:func
+gamGetObjectEffect = 0x001CBAFC; // type:func
+gamStopGlint = 0x001CBB80; // type:func
+gamDropEffects = 0x001CBD0C; // type:func

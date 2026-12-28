@@ -54,7 +54,7 @@ extern "C" void func_001DD3EC(GamTrgMan *, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" void *bsearch(const void *, const void *, unsigned int, unsigned int, int (*)(const void *, const void *));
 int cmpU16(unsigned short *, unsigned short *);
-extern "C" void func_001CBA0C(GamMan *, void *, int);
+extern "C" void gamAddObjectEffect(GamMan *, void *, int);
 extern "C" int s2dMesSetShown(S2dMes *, int, int);
 extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
 extern "C" int func_001E7D7C(GamTaskMan *, int);

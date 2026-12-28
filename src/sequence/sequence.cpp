@@ -571,9 +571,9 @@ extern "C" int func_0020DEA8(int, int *, int *);
 extern "C" void sceneSetFocusMode(MagScene *, int);
 extern "C" void sceneMoveFocusDist(MagScene *, int, float, float, int);
 extern "C" float focusLerpStart(MagScene *, MagSceneFocusLerp *, float, float, int);
-extern "C" void func_001CBA0C(GamMan *, void *, int);
-extern "C" int func_001CBAFC(GamMan *, int);
-extern "C" void func_001CBB80(GamMan *, int);
+extern "C" void gamAddObjectEffect(GamMan *, void *, int);
+extern "C" int gamGetObjectEffect(GamMan *, int);
+extern "C" void gamStopGlint(GamMan *, int);
 struct SeqEffPayload30 {
     int m_data[0x30 / 4];
 };
@@ -666,21 +666,21 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
         param.m_delay = 0;
         param.u.m_26.m_actor = func_001CBDB8(&D_007812C0, ((int *)arg2)[0]);
         param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)arg2 + 1);
-        func_001CBA0C(&D_007812C0, (void *)arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
+        gamAddObjectEffect(&D_007812C0, (void *)arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
         break;
     case 0x62:
     {
-        int idx = func_001CBAFC(&D_007812C0, arg1);
+        int idx = gamGetObjectEffect(&D_007812C0, arg1);
         ((Eff0VCall *)D_006FBD80.getEffMan()->m_ptrs[idx])->setVisible(((int *)arg2)[0] != 0);
         break;
     }
     case 0x63:
         break;
     case 0x64:
-        func_001CB8E4(&D_007812C0, arg1, (int)arg2, 0);
+        gamStartGlint(&D_007812C0, arg1, (int)arg2, 0);
         break;
     case 0x65:
-        func_001CBB80(&D_007812C0, arg1);
+        gamStopGlint(&D_007812C0, arg1);
         break;
     default:
     {
@@ -690,7 +690,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
             *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)arg2;
             int effId = effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
             if (flag != 0) {
-                func_001CBA0C(&D_007812C0, (void *)arg1, effId);
+                gamAddObjectEffect(&D_007812C0, (void *)arg1, effId);
             }
         }
         break;

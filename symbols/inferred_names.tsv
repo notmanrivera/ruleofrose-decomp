@@ -864,6 +864,13 @@ address	name	confidence	their_description
 0x001cb5d8	gamSetDogStat	high	Sets a value of Brown's stat by number [task 37]
 0x001cb608	gamSetMurderStat	high	Sets a value of m_murder's stat by number [task 37]
 0x001cb638	gamEndWorld	high	Leaves the play: control off, maps and objects dropped, world state reset, tasks of three kinds stopped [task 37]
+0x001cb74c	gamSetGlint	medium	Notes or forgets an object among those with an effect; object 0x85FFFE01 also tells Jennifer [task 37]
+0x001cb8e4	gamStartGlint	high	Starts the item effect (0x32) on an object that has none [task 37]
+0x001cb970	gamStartGlintAt	high	Starts the item effect at a place, 50 wide, for an object [task 37]
+0x001cba0c	gamAddObjectEffect	high	Notes the effect an object has [task 37]
+0x001cbafc	gamGetObjectEffect	high	The effect an object has, or -1 [task 37]
+0x001cbb80	gamStopGlint	high	Ends the effect of an object [task 37]
+0x001cbd0c	gamDropEffects	high	Ends every effect and forgets those of the objects [task 37]
 0x001ccc30	GamMan::removeObject	medium	Remove actor or placed world object and links
 0x001cd044	gamRequestJump	high	Asks for a move to another chapter or area with a place to arrive at; the frame after does it (R33: GamMan::requestTransition) [task 37]
 0x001cd224	gamPrepareArea	high	Drops the map and what belongs to the area left (R33: GamMan::prepareArea) [task 37]

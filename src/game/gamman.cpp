@@ -50,9 +50,9 @@ extern "C" void gamShowMessageBack(GamMan *, int, int *);
 extern "C" void gamControlOn(GamMan *, int) ASM_NOTHROW;
 extern "C" int func_001C58B8(GamMan *, int);
 extern "C" void gamPlaceDogByPc(GamMan *);
-extern "C" void func_001CBB80(GamMan *, int);
+extern "C" void gamStopGlint(GamMan *, int);
 extern "C" void gamDropAllObjects(GamMan *);
-extern "C" int func_001CBAFC(GamMan *, int);
+extern "C" int gamGetObjectEffect(GamMan *, int);
 extern "C" void gamSetPc(GamMan *, int);
 extern "C" void gamSetDog(GamMan *, int);
 extern "C" void func_001D8A8C(ObjStat *, float *);
@@ -137,7 +137,7 @@ extern "C" void func_0020F0C8(ScrMan *, int);
 extern "C" void func_0020F1FC(ScrMan *);
 extern "C" void func_001DD7BC(GamTrgMan *, int);
 extern "C" void func_001DDDBC(GamTrgMan *, int);
-extern "C" void func_001CBD0C(GamMan *, int);
+extern "C" void gamDropEffects(GamMan *, int);
 extern "C" void gamDoJump(GamMan *);
 struct Tbl4_C58C0 {
     int a, b, c, d; };
@@ -280,7 +280,7 @@ struct PcEffParam {
     int m_num;
     int m_pad[20];
 };
-extern "C" void func_001CBA0C(GamMan *, void *, int);
+extern "C" void gamAddObjectEffect(GamMan *, void *, int);
 extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
 extern int D_002B8870;
@@ -3090,7 +3090,7 @@ extern "C" void gamShowItemObject(GamMan *arg0, int arg1)
     func_001D10D0(arg0, arg1, 2);
     func_001D1410(arg0, arg1, 1);
     if (gamIsItemTakeable(arg0, arg1) != 0) {
-        func_001CB8E4(arg0, arg1, 0x32, 0);
+        gamStartGlint(arg0, arg1, 0x32, 0);
     }
 }
 
@@ -3791,7 +3791,7 @@ extern "C" void gamShowPlacedObject(GamMan *self, unsigned short arg1, unsigned 
     func_001DB7CC(stat, (float *)arg3);
     sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
     if (gamIsItemTakeable(self, arg2) != 0) {
-        func_001CB8E4(self, arg2, 0x32, 0);
+        gamStartGlint(self, arg2, 0x32, 0);
     }
     if (arg1 == 0x800) {
         register int changed PS2_REG("$3") = sizeof(DogActor);
@@ -3820,7 +3820,7 @@ extern "C" void gamShowPlacedByName(GamMan *self, unsigned short arg1, void *arg
     func_001DB7CC(stat, (float *)arg4);
     sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
     if (gamIsItemTakeable(self, arg3) != 0) {
-        func_001CB8E4(self, arg3, 0x32, 0);
+        gamStartGlint(self, arg3, 0x32, 0);
     }
     self->m_avfchrList.push_back(stat);
 }
@@ -4098,7 +4098,7 @@ extern "C" void gamEndWorld(GamMan *arg0)
     arg0->m_inuMode = 2;
 }
 
-extern "C" void func_001CB74C(GamMan *self, int theKey, int theOn)
+extern "C" void gamSetGlint(GamMan *self, int theKey, int theOn)
 {
     GamPair pair;
     GamList<GamPair>::iterator it;
@@ -4122,7 +4122,7 @@ extern "C" void func_001CB74C(GamMan *self, int theKey, int theOn)
     } else {
         while (it != last) {
             if ((*it).m_key == theKey) {
-                func_001CBB80((GamMan *)self, theKey);
+                gamStopGlint((GamMan *)self, theKey);
                 if (theKey == (int)0x85FFFE01) {
                     scenePcMessage(D_006E9840.getScene(), 15, 0);
                 }
@@ -4133,20 +4133,20 @@ extern "C" void func_001CB74C(GamMan *self, int theKey, int theOn)
     }
 }
 
-extern "C" void func_001CB8E4(GamMan *arg0, int arg1, int arg2, int arg3)
+extern "C" void gamStartGlint(GamMan *arg0, int arg1, int arg2, int arg3)
 {
     struct { char pad0[16]; } stack;
-    if (func_001CBAFC(arg0, (int) arg1) == -1) {
+    if (gamGetObjectEffect(arg0, (int) arg1) == -1) {
         func_001D05F4(&D_007812C0, (unsigned int) arg1, (float *)&stack);
         if (arg2 == 0x32) {
-            func_001CB970(arg0, (void *)arg1, 0x32, (float *)&stack);
+            gamStartGlintAt(arg0, (void *)arg1, 0x32, (float *)&stack);
             return;
         }
-        func_001CB970(arg0, (void *)arg1, arg2, (float *)&stack);
+        gamStartGlintAt(arg0, (void *)arg1, arg2, (float *)&stack);
     }
 }
 
-extern "C" void func_001CB970(GamMan *arg0, void *arg1, int arg2, float *arg3)
+extern "C" void gamStartGlintAt(GamMan *arg0, void *arg1, int arg2, float *arg3)
 {
     if (arg2 == 0x32) {
         EffVec4A8 pos;
@@ -4158,11 +4158,11 @@ extern "C" void func_001CB970(GamMan *arg0, void *arg1, int arg2, float *arg3)
         param.m_kind = arg2;
         param.m_pos = pos;
         param.m_unk08 = 0;
-        func_001CBA0C(arg0, arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
+        gamAddObjectEffect(arg0, arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
     }
 }
 
-extern "C" void func_001CBA0C(GamMan *self, void *key, int value)
+extern "C" void gamAddObjectEffect(GamMan *self, void *key, int value)
 {
     GamPair pair;
     GamList<GamPair>::iterator it;
@@ -4177,7 +4177,7 @@ extern "C" void func_001CBA0C(GamMan *self, void *key, int value)
     self->m_unk20B00.push_back(pair);
 }
 
-extern "C" int func_001CBAFC(GamMan *arg0, int arg1)
+extern "C" int gamGetObjectEffect(GamMan *arg0, int arg1)
 {
     GamList<GamPair>::iterator it;
     GamList<GamPair>::iterator last;
@@ -4193,7 +4193,7 @@ extern "C" int func_001CBAFC(GamMan *arg0, int arg1)
     return -1;
 }
 
-extern "C" void func_001CBB80(GamMan *self, int theKey)
+extern "C" void gamStopGlint(GamMan *self, int theKey)
 {
     GamList<GamPair>::iterator it;
     GamList<GamPair>::iterator last;
@@ -4216,7 +4216,7 @@ extern "C" void func_001CBB80(GamMan *self, int theKey)
     }
 }
 
-extern "C" void func_001CBD0C(GamMan *arg0, int arg1)
+extern "C" void gamDropEffects(GamMan *arg0, int arg1)
 {
     char *v0 = (char *)&D_006FBD80;
     unsigned int off = 0x837E0;
@@ -4673,7 +4673,7 @@ extern "C" void gamStepJump(GamMan *self)
                 func_0020F0C8(&D_007A4440, 2);
                 func_001DD7BC(self->getTrgMan(), 2);
                 func_001DDDBC(self->getTrgMan(), 2);
-                func_001CBD0C(self, 2);
+                gamDropEffects(self, 2);
             }
             gamDoJump(self);
             self->unsetSysFlg2(2);
@@ -4917,7 +4917,7 @@ extern "C" void gamDropWorld(GamMan *self)
     fade[4] = 0;
     gamCloseMessage(self);
     gamShowMessageBack(self, 0, fade);
-    func_001CBD0C(self, 0);
+    gamDropEffects(self, 0);
     func_0020F0C8(&D_007A4440, 1);
     gamDropObjects(self);
     func_001DDC80(triggers);
@@ -4994,7 +4994,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
     GamTrgMan *triggers = self->getTrgMan();
     func_001DDC80(triggers);
     func_001DDAA8(triggers);
-    func_001CBD0C(self, mode);
+    gamDropEffects(self, mode);
     func_001E2178(self->getGamSnd());
     self->m_unk22530 = 0;
     self->m_unk225F4[0] = 0x7F;
@@ -6042,7 +6042,7 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
             }
         }
         if (flags & 0x10) {
-            func_001CB8E4(self, oid, 0x32, 0);
+            gamStartGlint(self, oid, 0x32, 0);
         }
         actor->setFlg(flags);
         return 1;
@@ -6053,7 +6053,7 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
         if (obj != 0) {
             obj->setFlg(flags);
             if (flags & 1) {
-                func_001CBB80(self, oid);
+                gamStopGlint(self, oid);
                 func_001D95C4(obj, 1);
             }
         }
@@ -6071,11 +6071,11 @@ extern "C" int func_001D10D0(GamMan *self, unsigned int oid, int flags)
                 func_001D5DA0(self, oid);
             }
             if (flags & 1) {
-                func_001CBB80(self, oid);
+                gamStopGlint(self, oid);
                 func_001D95C4(obj, 1);
             }
             if ((flags & 0x10) && gamIsItemTakeable(self, oid) != 0) {
-                func_001CB8E4(self, oid, 0x32, 0);
+                gamStartGlint(self, oid, 0x32, 0);
             }
         }
         return 1;
@@ -6117,7 +6117,7 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
             }
         }
         if (flags & 0x10) {
-            func_001CBB80(self, oid);
+            gamStopGlint(self, oid);
         }
         actor->unsetFlg(flags);
         return 1;
@@ -6145,14 +6145,14 @@ extern "C" int func_001D1410(GamMan *self, unsigned int oid, int flags)
                 if (!(objFlags & 0x200000)) {
                     func_001D95C4(obj, 0);
                     if (gamIsItemTakeable(self, oid) != 0 && ((oid >> 23) & 0x1F) == 5) {
-                        func_001CB8E4(self, oid, 0x32, 0);
+                        gamStartGlint(self, oid, 0x32, 0);
                     }
                 } else {
                     obj->updateFlg(objFlags | 1);
                 }
             }
             if (flags & 0x10) {
-                func_001CBB80(self, oid);
+                gamStopGlint(self, oid);
             }
         }
         return 1;

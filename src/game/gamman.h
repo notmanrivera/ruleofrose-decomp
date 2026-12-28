@@ -89,7 +89,7 @@ struct GamElem1F880 {
     int m_unk08;                // +0x08
 };
 
-// m_unk20B00's element (func_001CBAFC returns m_val of the one with m_key).
+// m_unk20B00's element (gamGetObjectEffect returns m_val of the one with m_key).
 struct GamPair {
     int m_key;
     int m_val;
@@ -197,7 +197,7 @@ public:
     unsigned char m_pad1F84C[0x34];
     GamPool<GamElem1F880, 0x80> m_unk1F880;         // +0x1F880: ctor; gamLoadArea
     GamPool<GamPair, 0x80> m_unk202C0;              // +0x202C0: ctor; gamResetWorld (8-byte elements, layout unknown)
-    GamPool<GamPair, 0x80> m_unk20B00;              // +0x20B00: key/value pairs: func_001CBAFC, func_001CBB80, func_001CBD0C
+    GamPool<GamPair, 0x80> m_unk20B00;              // +0x20B00: key/value pairs: gamGetObjectEffect, gamStopGlint, gamDropEffects
     ACHRstat *m_achrTbl[0x80];                      // +0x21340: set_achr: [oid & 0x1FF]
     FCHRstat *m_fchrTbl[0x200];                     // +0x21540: delete_fchr_core: [oid & 0x1FF]; the size is a guess (0x40 + 0x180 + 0x40 list nodes)
     unsigned char m_pad21D40[0x200];
@@ -430,8 +430,8 @@ extern "C" const char *gamGetCharaPackName(GamMan *self, int);
 extern "C" int gamLoadChara(GamMan *self, unsigned short, unsigned int, unsigned short, int, int, int);
 extern "C" int gamChangeModel(GamMan *self, int, int, int, int);
 extern "C" int gamReplaceModel(GamMan *self, unsigned short, int);
-extern "C" void func_001CB8E4(GamMan *self, int, int, int);
-extern "C" void func_001CB970(GamMan *self, void *, int, float *);
+extern "C" void gamStartGlint(GamMan *self, int, int, int);
+extern "C" void gamStartGlintAt(GamMan *self, void *, int, float *);
 extern "C" int func_001CBDB8(GamMan *self, int);
 extern "C" int func_001CBE38(GamMan *self, unsigned int oid);
 extern "C" int func_001CBF4C(GamMan *self, unsigned int oid);
