@@ -409,12 +409,12 @@ struct MagSceneLifeManager : public MagLifeManager {
 };
 
 struct MagSceneCharaLoader : public MagCharaLoader {
-    ~MagSceneCharaLoader() { m_list.func_0014259C(); }
+    ~MagSceneCharaLoader() { m_list.releaseNames(); }
 };
 
 struct MagSceneMapLoader : public MagMapLoader {
-    MagSceneMapLoader() { m_list.func_0014257C(); }
-    ~MagSceneMapLoader() { m_list.func_0014259C(); }
+    MagSceneMapLoader() { m_list.clearNames(); }
+    ~MagSceneMapLoader() { m_list.releaseNames(); }
 };
 
 struct I3dDraw;

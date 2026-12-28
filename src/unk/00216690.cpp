@@ -9,12 +9,12 @@ static inline MagScene *getScene() { return &D_006FBD80; }
 
 extern "C" int func_00216690(int, int theCharaID)
 {
-    return getScene()->m_if_chara.func_00143BA0(theCharaID);
+    return getScene()->m_if_chara.ifGetNumNode(theCharaID);
 }
 
 extern "C" const char *func_002166B8(int, int theCharaID, int theNodeNo)
 {
-    return getScene()->m_if_chara.func_00143C48(theCharaID, theNodeNo);
+    return getScene()->m_if_chara.ifGetNodeName(theCharaID, theNodeNo);
 }
 
 extern "C" void func_002166E0(const char *file, int line, const char *expr)

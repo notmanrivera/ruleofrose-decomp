@@ -24,8 +24,8 @@ public:
     virtual ~MagSceneIFMap() {}
 
     int getMax() asm("func_00143498");
-    const char *func_001434E4(int theIndex) asm("func_001434E4");
-    void func_00143578(const char *theName) asm("func_00143578");
+    const char *getMapListName(int theIndex) asm("getMapListName");
+    void findMapByName(const char *theName) asm("findMapByName");
 };
 
 class MagSceneIFChara : public MagSceneIF {
@@ -33,16 +33,16 @@ public:
     virtual ~MagSceneIFChara() {}
 
     int getMax() asm("func_001435F4");
-    const char *func_00143640(int theIndex) asm("func_00143640");
-    void func_001436D4(const char *theName) asm("func_001436D4");
-    int func_00143750(int theArg) asm("func_00143750");
-    int func_001437A8(int theCharaID) asm("func_001437A8");
-    int func_001437C0(int theCharaID, const char *theName) asm("func_001437C0");
-    const char *func_001438B0(int theCharaID, int theMotionID) asm("func_001438B0");
-    void func_0014395C(char *theName, int theSize, int theCharaID, int theMotionID,
-                       int theFlag) asm("func_0014395C");
-    int func_00143BA0(int theCharaID) asm("func_00143BA0");
-    const char *func_00143C48(int theCharaID, int theNodeNo) asm("func_00143C48");
+    const char *getCharaListName(int theIndex) asm("getCharaListName");
+    void findCharaByName(const char *theName) asm("findCharaByName");
+    int ifGetCharaCategory(int theArg) asm("ifGetCharaCategory");
+    int ifGetNumMotion(int theCharaID) asm("ifGetNumMotion");
+    int ifGetMotionIDByName(int theCharaID, const char *theName) asm("ifGetMotionIDByName");
+    const char *ifGetMotionName(int theCharaID, int theMotionID) asm("ifGetMotionName");
+    void ifGetShortMotionName(char *theName, int theSize, int theCharaID, int theMotionID,
+                       int theFlag) asm("ifGetShortMotionName");
+    int ifGetNumNode(int theCharaID) asm("ifGetNumNode");
+    const char *ifGetNodeName(int theCharaID, int theNodeNo) asm("ifGetNodeName");
 };
 
 #endif

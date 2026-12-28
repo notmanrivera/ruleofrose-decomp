@@ -2,8 +2,8 @@
 #include "mag/magscene.h"
 #include "sdk/string.h"
 
-extern "C" int func_00142500(void *theList, const char *theName);
-extern "C" int func_00142C2C(void *theList, int theArg);
+extern "C" int findName(void *theList, const char *theName);
+extern "C" int getCharaCategory(void *theList, int theArg);
 void utlStrCopy(char *theDest, int theSize, const char *theSrc);
 
 
@@ -33,7 +33,7 @@ int MagSceneIFMap::getMax()
 
 
 
-const char *MagSceneIFMap::func_001434E4(int theIndex)
+const char *MagSceneIFMap::getMapListName(int theIndex)
 {
     ASSERT(m_scene_ptr);
     ASSERT(0 <= theIndex && theIndex < getMax());
@@ -43,11 +43,11 @@ const char *MagSceneIFMap::func_001434E4(int theIndex)
 
 
 
-void MagSceneIFMap::func_00143578(const char *theName)
+void MagSceneIFMap::findMapByName(const char *theName)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
-    func_00142500(&m_scene_ptr->m_map_loader.m_list, theName);
+    findName(&m_scene_ptr->m_map_loader.m_list, theName);
 }
 
 
@@ -71,7 +71,7 @@ int MagSceneIFChara::getMax()
 
 
 
-const char *MagSceneIFChara::func_00143640(int theIndex)
+const char *MagSceneIFChara::getCharaListName(int theIndex)
 {
     ASSERT(m_scene_ptr);
     ASSERT(0 <= theIndex && theIndex < getMax());
@@ -81,23 +81,23 @@ const char *MagSceneIFChara::func_00143640(int theIndex)
 
 
 
-void MagSceneIFChara::func_001436D4(const char *theName)
+void MagSceneIFChara::findCharaByName(const char *theName)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
-    func_00142500(&m_scene_ptr->m_chara_loader.m_list, theName);
+    findName(&m_scene_ptr->m_chara_loader.m_list, theName);
 }
 
 
 
 
-int MagSceneIFChara::func_00143750(int theArg)
+int MagSceneIFChara::ifGetCharaCategory(int theArg)
 {
     ASSERT(m_scene_ptr);
-    return func_00142C2C(&m_scene_ptr->m_chara_loader, theArg);
+    return getCharaCategory(&m_scene_ptr->m_chara_loader, theArg);
 }
 
-int MagSceneIFChara::func_001437A8(int theCharaID)
+int MagSceneIFChara::ifGetNumMotion(int theCharaID)
 {
     DogActor *p = &m_scene_ptr->m_actor[theCharaID];
     return p->m_max_motion;
@@ -115,7 +115,7 @@ int MagSceneIFChara::func_001437A8(int theCharaID)
 
 
 
-int MagSceneIFChara::func_001437C0(int theCharaID, const char *theName)
+int MagSceneIFChara::ifGetMotionIDByName(int theCharaID, const char *theName)
 {
     char buf[0x100];
     ASSERT(m_scene_ptr);
@@ -149,7 +149,7 @@ int MagSceneIFChara::func_001437C0(int theCharaID, const char *theName)
 
 
 
-const char *MagSceneIFChara::func_001438B0(int theCharaID, int theMotionID)
+const char *MagSceneIFChara::ifGetMotionName(int theCharaID, int theMotionID)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theCharaID >= 0);
@@ -164,7 +164,7 @@ const char *MagSceneIFChara::func_001438B0(int theCharaID, int theMotionID)
 
 
 
-void MagSceneIFChara::func_0014395C(char *theName, int theSize, int theCharaID, int theMotionID, int theFlag)
+void MagSceneIFChara::ifGetShortMotionName(char *theName, int theSize, int theCharaID, int theMotionID, int theFlag)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
@@ -172,7 +172,7 @@ void MagSceneIFChara::func_0014395C(char *theName, int theSize, int theCharaID, 
     ASSERT(theCharaID >= 0);
     ASSERT(theMotionID >= 0);
     memset(theName, 0, theSize);
-    const char *name = func_001438B0(theCharaID, theMotionID);
+    const char *name = ifGetMotionName(theCharaID, theMotionID);
     if (name) {
         const char *p = name;
         while (*p != '_' && *p != 0) {
@@ -240,7 +240,7 @@ void MagSceneIFChara::func_0014395C(char *theName, int theSize, int theCharaID, 
 
 
 
-int MagSceneIFChara::func_00143BA0(int theCharaID)
+int MagSceneIFChara::ifGetNumNode(int theCharaID)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theCharaID >= 0);
@@ -252,7 +252,7 @@ int MagSceneIFChara::func_00143BA0(int theCharaID)
 
 
 
-const char *MagSceneIFChara::func_00143C48(int theCharaID, int theNodeNo)
+const char *MagSceneIFChara::ifGetNodeName(int theCharaID, int theNodeNo)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theCharaID >= 0);

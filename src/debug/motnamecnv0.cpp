@@ -9,8 +9,8 @@
 #include "game/gamstat.h"
 #include "sdk/stddef.h"
 #line 10
-extern "C" int func_001437C0(void *theSelf, int theArg1, int theArg2);
-extern "C" int func_001436D4(void *theSelf, const char *theStr);
+extern "C" int ifGetMotionIDByName(void *theSelf, int theArg1, int theArg2);
+extern "C" int findCharaByName(void *theSelf, const char *theStr);
 
 #include "debug/motnamecnv.h"
 
@@ -35,7 +35,7 @@ void motNop()
 static int lookupName(int theArg1, int theArg2)
 {
     int off = offsetof(MagScene, m_if_chara);
-    return func_001437C0((char *)&D_006FBD80 + off, theArg1, theArg2);
+    return ifGetMotionIDByName((char *)&D_006FBD80 + off, theArg1, theArg2);
 }
 
 // 0x00216184
@@ -208,5 +208,5 @@ int motSetName(const char *str)
 
     ASSERT(str);
     int off = offsetof(MagScene, m_if_chara);
-    return func_001436D4((char *)&D_006FBD80 + off, str);
+    return findCharaByName((char *)&D_006FBD80 + off, str);
 }

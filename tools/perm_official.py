@@ -1130,7 +1130,7 @@ def run(name, fn, minutes, jobs):
         return status, detail
     if not zero:
         # the best variant is a lead for a human or a model (R28: Codex's hand
-        # match of func_001420F8 was Smoke's best output); tools/hard.py shows it
+        # match of appendNames was Smoke's best output); tools/hard.py shows it
         if scores and base and min(scores) < int(base.group(1)) and outs:
             with open(LEADS, "a", encoding="utf8", newline="\n") as f:
                 f.write(f"{time.strftime('%Y-%m-%d %H:%M')}\t{name}\t{fn}\t{base.group(1)}\t{min(scores)}\t"

@@ -62,13 +62,13 @@ static inline bool actorAlive(DogModel *theModel)
 
 extern "C" int sceneLoadCharaList(MagScene *self)
 {
-    return self->m_chara_loader.func_001425DC();
+    return self->m_chara_loader.readCharaList();
 }
 
 
 extern "C" int sceneLoadMapList(MagScene *self)
 {
-    return self->m_map_loader.func_00142ED8();
+    return self->m_map_loader.readMapList();
 }
 
 
@@ -517,7 +517,7 @@ extern "C" int sceneLoadMapByName(MagScene *self, I3dDraw *theDraw, const char *
 {
 #line 763
     ASSERT_S(theName, D_002EDED0);
-    void *p = self->m_map_loader.func_00142FD0(theName);
+    void *p = self->m_map_loader.loadMapUnit(theName);
 #line 768
     ASSERT_S(p, D_002EDD80);
     int no = self->addMap(theDraw, 9999, (int)p, 0);
@@ -647,13 +647,13 @@ int MagScene::addCharaByName(I3dDraw *theDraw, int theCharaName, int theB, const
         return sceneCopyActor(this, no);
     }
     MagCharaLoader *loader = &m_chara_loader;
-    no = loader->m_list.func_00142500((const char *)theCharaName);
+    no = loader->m_list.findName((const char *)theCharaName);
 #line 1019
     ASSERT_S(no >= 0, D_002EDF50);
-    void *p = loader->func_00142B18(no);
+    void *p = loader->loadCharaPack(no);
 #line 1021
     ASSERT_S(p, D_002EDD80);
-    return sceneBindActor(this, theDraw, loader->func_00142DAC(no), p, 0);
+    return sceneBindActor(this, theDraw, loader->getIDByIndex(no), p, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDF50);
@@ -712,10 +712,10 @@ int MagScene::addCharaByID(I3dDraw *theDraw, int theID, const char *thePack)
         return sceneCopyActor(this, no);
     }
     MagCharaLoader *loader = &m_chara_loader;
-    no = loader->func_00142C88(theID);
+    no = loader->getIndexByID(theID);
 #line 1302
     ASSERT_S(no >= 0, D_002EDF50);
-    void *p = loader->func_00142B18(no);
+    void *p = loader->loadCharaPack(no);
 #line 1304
     ASSERT_S(p, D_002EDD80);
     return sceneBindActor(this, theDraw, theID, p, 0);

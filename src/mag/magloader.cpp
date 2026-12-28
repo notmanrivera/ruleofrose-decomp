@@ -18,7 +18,7 @@ void MagNameList::func_00141E44()
     }
 }
 
-int MagNameList::func_00141E78(int theNum, int theNameSize)
+int MagNameList::getListSize(int theNum, int theNameSize)
 {
     return theNum * 13 + theNameSize;
 }
@@ -57,7 +57,7 @@ int MagNameList::func_00141E78(int theNum, int theNameSize)
 
 
 
-int MagNameList::func_00141E90(int *theLen, int *theOffset, int theNum, const char *theNameBuf)
+int MagNameList::measureNames(int *theLen, int *theOffset, int theNum, const char *theNameBuf)
 {
     ASSERT(theNameBuf);
     const char *p = theNameBuf;
@@ -82,13 +82,13 @@ int MagNameList::func_00141E90(int *theLen, int *theOffset, int theNum, const ch
 
 
 
-int MagNameList::func_00141F54(int theNum, const char *theNameBuf, const int *theOffset, const int *theSize, int theBase)
+int MagNameList::createNames(int theNum, const char *theNameBuf, const int *theOffset, const int *theSize, int theBase)
 {
     ASSERT(0 < theNum && theNum <= 1024);
     int len[1024];
     int ofs[1024];
-    m_name_size = func_00141E90(len, ofs, theNum, theNameBuf);
-    m_data_size = func_00141E78(theNum, m_name_size);
+    m_name_size = measureNames(len, ofs, theNum, theNameBuf);
+    m_data_size = getListSize(theNum, m_name_size);
     m_data = D_006E9800.alloc(m_data_size, -1);
 
 
@@ -209,20 +209,20 @@ int MagNameList::func_00141F54(int theNum, const char *theNameBuf, const int *th
 
 
 
-void MagNameList::func_001420F8(int theNum, const char *theNameBuf, const int *theOffset, const int *theSize, int theBase, int theSort)
+void MagNameList::appendNames(int theNum, const char *theNameBuf, const int *theOffset, const int *theSize, int theBase, int theSort)
 {
 
     int old = m_num;
     char *names;
     if (old == 0) {
-        func_00141F54(theNum, theNameBuf, theOffset, theSize, theBase);
+        createNames(theNum, theNameBuf, theOffset, theSize, theBase);
         return;
     }
     int len[1024];
     int ofs[1024];
-    int nameSize = func_00141E90(len, ofs, theNum, theNameBuf);
+    int nameSize = measureNames(len, ofs, theNum, theNameBuf);
     int allNames = m_name_size + nameSize;
-    int dataSize = func_00141E78((old + theNum), allNames);
+    int dataSize = getListSize((old + theNum), allNames);
     int *data = (int *)D_006E9800.alloc(dataSize, -1);
 
     ASSERT(data);
@@ -253,7 +253,7 @@ void MagNameList::func_001420F8(int theNum, const char *theNameBuf, const int *t
             offset[i4 + m_num] = theOffset[i4] + theBase;
             lens[i4 + m_num] = len[i4];
         }
-        func_0014259C();
+        releaseNames();
         m_num = total; m_data = data;
         m_data_size = dataSize;
         m_size = data;
@@ -287,7 +287,7 @@ void MagNameList::func_001420F8(int theNum, const char *theNameBuf, const int *t
     }
 }
 
-int MagNameList::func_00142500(const char *theName)
+int MagNameList::findName(const char *theName)
 {
     for (int i = 0; i < m_num; i++) {
         if (utlStrCaseEqual(theName, m_name[i])) {
@@ -297,7 +297,7 @@ int MagNameList::func_00142500(const char *theName)
     return -1;
 }
 
-void MagNameList::func_0014257C()
+void MagNameList::clearNames()
 {
     m_num = 0;
     m_data = 0;
@@ -308,12 +308,12 @@ void MagNameList::func_0014257C()
     m_offset = 0;
 }
 
-void MagNameList::func_0014259C()
+void MagNameList::releaseNames()
 {
     if (m_data) {
         D_006E9800.free(m_data);
     }
-    func_0014257C();
+    clearNames();
 }
 
 
@@ -428,12 +428,12 @@ void MagNameList::func_0014259C()
 
 
 
-int MagCharaLoader::func_001425DC()
+int MagCharaLoader::readCharaList()
 {
     FileReadReq *req = &m_req;
     MagNameList *list = &m_list;
     req->init();
-    list->func_0014257C();
+    list->clearNames();
     char tmp[0x840];
     memset(tmp, 0, sizeof(tmp));
     m_req.m_unk08 = 1;
@@ -473,7 +473,7 @@ int MagCharaLoader::func_001425DC()
                 m_first[i] = first;
                 first += num;
                 if (num > 0) {
-                    list->func_001420F8(num, pfh2.m_name, pfh2.m_file_offset, pfh2.m_file_size, offset, 0);
+                    list->appendNames(num, pfh2.m_name, pfh2.m_file_offset, pfh2.m_file_size, offset, 0);
                 }
             }
         }
@@ -563,11 +563,11 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEF88);
 INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEFA0);
 INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEFB8);
 INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEFD0);
-int MagCharaLoader::func_00142908()
+int MagCharaLoader::readListFromFiles()
 {
     extern const char *D_00298D80[];
     MagNameList *list = &m_list;
-    list->func_0014257C();
+    list->clearNames();
     char tmp[0x2040];
     memset(tmp, 0, sizeof(tmp));
     int pad = 0x40 - ((int)tmp - (int)tmp / 0x40 * 0x40);
@@ -592,7 +592,7 @@ int MagCharaLoader::func_00142908()
                 m_first[i] = first;
                 first += num;
                 if (num > 0) {
-                    list->func_001420F8(num, pfh.m_name, pfh.m_file_offset, pfh.m_file_size, 0, 0);
+                    list->appendNames(num, pfh.m_name, pfh.m_file_offset, pfh.m_file_size, 0, 0);
                     list->func_00141E44();
                 } else {
                     ror_assert(ASSERT_FILE, 0x257, "0");
@@ -625,7 +625,7 @@ int MagCharaLoader::func_00142908()
 
 
 
-void *MagCharaLoader::func_00142B18(int theIndex)
+void *MagCharaLoader::loadCharaPack(int theIndex)
 {
     MagNameList *list = &m_list;
     ASSERT(theIndex >= 0);
@@ -657,13 +657,13 @@ inline int MagCharaLoader::getCat(int theIndex)
     return i;
 }
 
-int MagCharaLoader::func_00142C2C(int theIndex)
+int MagCharaLoader::getCharaCategory(int theIndex)
 {
     return getCat(theIndex);
 }
 
 
-int MagCharaLoader::func_00142C88(int theID)
+int MagCharaLoader::getIndexByID(int theID)
 {
     int no = theID / 1024;
     if (!(theID >= 0 && theID < (0x5800))) {
@@ -707,7 +707,7 @@ int MagCharaLoader::func_00142C88(int theID)
     return m_first[cat] + no;
 }
 
-int MagCharaLoader::func_00142DAC(int theIndex)
+int MagCharaLoader::getIDByIndex(int theIndex)
 {
     int i = getCat(theIndex);
     short table[] = {
@@ -717,22 +717,22 @@ int MagCharaLoader::func_00142DAC(int theIndex)
     return table[i] + (theIndex - m_first[i]);
 }
 
-void MagCharaLoader::func_00142E84()
+void MagCharaLoader::initLists()
 {
     new (&m_reader) FileReader;
-    m_list.func_0014257C();
+    m_list.clearNames();
     for (int i = 0; i < 20; i++) {
         m_num_chara[i] = 0;
         m_first[i] = 0;
     }
 }
 
-int MagMapLoader::func_00142ED8()
+int MagMapLoader::readMapList()
 {
     FileReadReq *req = &m_req;
     MagNameList *list = &m_list;
     req->init();
-    list->func_0014257C();
+    list->clearNames();
     char tmp[0x2040];
     memset(tmp, 0, sizeof(tmp));
     m_req.m_unk08 = 1;
@@ -741,7 +741,7 @@ int MagMapLoader::func_00142ED8()
     m_req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
     m_reader.func_001BE524(req, 0);
     BedPfh pfh(m_req.m_buf);
-    list->func_00141F54(pfh.getNumFile(), pfh.m_name, pfh.m_file_offset, pfh.m_file_size, 0);
+    list->createNames(pfh.getNumFile(), pfh.m_name, pfh.m_file_offset, pfh.m_file_size, 0);
     return 1;
 }
 
@@ -813,11 +813,11 @@ int MagMapLoader::func_00142ED8()
 
 
 
-void *MagMapLoader::func_00142FD0(const char *theName)
+void *MagMapLoader::loadMapUnit(const char *theName)
 {
     ASSERT(theName);
     MagNameList *list = &m_list;
-    int idx = list->func_00142500(theName);
+    int idx = list->findName(theName);
 
     ASSERT(idx >= 0);
     int size = list->m_size[idx];

@@ -23,16 +23,16 @@ public:
     int getSize(int n) { return m_size[n]; }
     int getOffset(int n) { return m_offset[n]; }
     void func_00141E44() asm("func_00141E44");
-    int func_00141E78(int theNum, int theNameSize) asm("func_00141E78");
-    int func_00141E90(int *theLen, int *theOffset, int theNum, const char *theNameBuf)
-        asm("func_00141E90");
-    int func_00141F54(int theNum, const char *theNameBuf, const int *theOffset,
-                      const int *theSize, int theBase) asm("func_00141F54");
-    void func_001420F8(int theNum, const char *theNameBuf, const int *theOffset,
-                       const int *theSize, int theBase, int theSort) asm("func_001420F8");
-    int func_00142500(const char *theName) asm("func_00142500");
-    void func_0014257C() asm("func_0014257C");
-    void func_0014259C() asm("func_0014259C");
+    int getListSize(int theNum, int theNameSize) asm("getListSize");
+    int measureNames(int *theLen, int *theOffset, int theNum, const char *theNameBuf)
+        asm("measureNames");
+    int createNames(int theNum, const char *theNameBuf, const int *theOffset,
+                      const int *theSize, int theBase) asm("createNames");
+    void appendNames(int theNum, const char *theNameBuf, const int *theOffset,
+                       const int *theSize, int theBase, int theSort) asm("appendNames");
+    int findName(const char *theName) asm("findName");
+    void clearNames() asm("clearNames");
+    void releaseNames() asm("releaseNames");
 };
 
 class MagCharaLoader {
@@ -43,16 +43,16 @@ public:
     int m_first[20];                // +0x7C
     MagNameList m_list;             // +0xCC
 
-    MagCharaLoader() asm("func_00142E84");
+    MagCharaLoader() asm("initLists");
 
-    int func_001425DC() asm("func_001425DC");
-    int func_00142908() asm("func_00142908");
-    void *func_00142B18(int theIndex) asm("func_00142B18");
+    int readCharaList() asm("readCharaList");
+    int readListFromFiles() asm("readListFromFiles");
+    void *loadCharaPack(int theIndex) asm("loadCharaPack");
     int getCat(int theIndex);
-    int func_00142C2C(int theIndex) asm("func_00142C2C");
-    int func_00142C88(int theID) asm("func_00142C88");
-    int func_00142DAC(int theIndex) asm("func_00142DAC");
-    void func_00142E84() asm("func_00142E84");
+    int getCharaCategory(int theIndex) asm("getCharaCategory");
+    int getIndexByID(int theID) asm("getIndexByID");
+    int getIDByIndex(int theIndex) asm("getIDByIndex");
+    void initLists() asm("initLists");
 };
 
 class MagMapLoader {
@@ -61,8 +61,8 @@ public:
     FileReadReq m_req;              // +0x08
     MagNameList m_list;             // +0x2C
 
-    int func_00142ED8() asm("func_00142ED8");
-    void *func_00142FD0(const char *theName) asm("func_00142FD0");
+    int readMapList() asm("readMapList");
+    void *loadMapUnit(const char *theName) asm("loadMapUnit");
 };
 
 #endif
