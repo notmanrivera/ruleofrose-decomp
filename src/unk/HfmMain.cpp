@@ -371,7 +371,7 @@ extern "C" short utlGetChrID(int);
 extern "C" void bwnCtrlMoveTo(MagLifeBwnCtrl *, const float *);
 extern "C" void bwnCtrlStopAtRot(MagLifeBwnCtrl *, float);
 extern "C" void bwnCtrlTurnTo(MagLifeBwnCtrl *, float);
-extern "C" int func_0012AB10(MagLifeBwnCtrl *);
+extern "C" int bwnCtrlIsDone(MagLifeBwnCtrl *);
 extern "C" void mimuPrintVec(float *);
 static inline int menuRet(MagScene *s) { return s->m_menu_ret; }
 extern "C" int cmdExec(HfmCmdArg *arg0)
@@ -431,7 +431,7 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
         break;
     case 0x20:
     case 0x23:
-        return (func_0012AB10(ctrl) != 0) ? 0 : 0xCCCCCCCC;
+        return (bwnCtrlIsDone(ctrl) != 0) ? 0 : 0xCCCCCCCC;
     case 0x24:
         return 1;
     case 0x73746664: {

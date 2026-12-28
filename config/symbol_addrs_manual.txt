@@ -4931,3 +4931,5 @@ dwfFortTryJump = 0x00161AAC; // type:func
 dwfIrritateGetRange = 0x00161DA8; // type:func
 emyAddLocalOffset = 0x00161E74; // type:func
 dwfIrritatePickMove = 0x00161F28; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): What the script asks Brown.
+bwnCtrlIsDone = 0x0012AB10; // type:func

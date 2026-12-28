@@ -341,6 +341,7 @@ address	name	confidence	their_description
 0x0012aa70	bwnCtrlMoveTo	high	Mode 6 to a place [task 37]
 0x0012aac0	bwnCtrlStopAtRot	medium	Keeps a yaw and goes to the mode 0 [task 37]
 0x0012aae8	bwnCtrlTurnTo	high	Mode 8 to a yaw [task 37]
+0x0012ab10	bwnCtrlIsDone	high	Returns the word that the ends of finding, moving and turning set to 1 and their starts to 0 [task 37]
 0x0012ab20	bwnCtrlFindItemAhead	high	Nearest thing ahead of the player, by distance and angle [task 37]
 0x0012adec	bwnCtrlFindPlaceAhead	high	Farthest floor ahead of the player, every 300 up to 3000 [task 37]
 0x0012af70	bwnCtrlHasEnemyAhead	high	Enemies within 500 of a place 500 ahead of the player [task 37]

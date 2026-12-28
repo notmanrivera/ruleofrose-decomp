@@ -1855,7 +1855,7 @@ extern "C" void bwnCtrlTurnTo(MagLifeBwnCtrl *arg0, float fparg0)
     bwnCtrlSetMode(arg0, 8, 0, 0);
 }
 
-extern "C" int func_0012AB10(MagLifeBwnCtrl *arg0)
+extern "C" int bwnCtrlIsDone(MagLifeBwnCtrl *arg0)
 {
     return arg0->m_done;
 }
