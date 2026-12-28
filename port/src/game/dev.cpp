@@ -25,7 +25,7 @@ extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
 extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
 extern "C" ObjStat *func_00102D54(int uid);
 extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
-extern "C" const char *func_0020E400();
+extern "C" const char *seqGetDir();
 
 enum { THINGS = 0xA00, CHANGING = 2, SAME_PLACE = (int)0xCCCCCCCD, SEARCH = 512 };
 
@@ -35,7 +35,7 @@ static bool hasRoom(int id)
     const int w = D_007812C0.m_chapter;
     if (id < 0 || id >= SEARCH || func_0017EA44(&D_00298EE0, id) == 0)
         return false;
-    sprintf(path, "data/%s/W%03d/A%03d/A%03d.ARA", func_0020E400(), w, id, id);
+    sprintf(path, "data/%s/W%03d/A%03d/A%03d.ARA", seqGetDir(), w, id, id);
     return ror_file_exists(path) != 0;
 }
 

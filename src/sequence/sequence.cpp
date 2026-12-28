@@ -6,7 +6,7 @@
 extern MagScene D_006FBD80;
 extern "C" void func_0017C45C(SctMap *self, int arg1, int arg2, int arg3);
 extern "C" void func_0017C4F4(SctMap *self, int arg1, int arg2, int arg3);
-// The sequence folder name ("SEQ"), func_0020E3D8.
+// The sequence folder name ("SEQ"), seqInitDir.
 char D_002D9910[0x40] = { 0 };
 
 extern "C" int func_0020D624() { return 0; }
@@ -525,7 +525,7 @@ extern "C" int func_0020DE24() { return 0; }
 
 extern "C" int func_0020DE2C() { return 0; }
 
-extern "C" int func_0020DE34(int arg0, int arg1, int arg2, int, int, int)
+extern "C" int vmSetSectorFlag(int arg0, int arg1, int arg2, int, int, int)
 {
     switch (arg0 - 0xC8) {
     case 0:
@@ -538,7 +538,7 @@ extern "C" int func_0020DE34(int arg0, int arg1, int arg2, int, int, int)
     return 0;
 }
 
-extern "C" int func_0020DEA8(int arg0, int *arg1, int *arg2)
+extern "C" int vmGetEffectKind(int arg0, int *arg1, int *arg2)
 {
     if ((unsigned int)arg0 >= 50) {
         return -1;
@@ -567,7 +567,7 @@ extern "C" int func_0020DEA8(int arg0, int *arg1, int *arg2)
 #include "mag/magscenefocus.h"
 #include "game/gamman.h"
 #include "unk/EffMan.h"
-extern "C" int func_0020DEA8(int, int *, int *);
+extern "C" int vmGetEffectKind(int, int *, int *);
 extern "C" void sceneSetFocusMode(MagScene *, int);
 extern "C" void sceneMoveFocusDist(MagScene *, int, float, float, int);
 extern "C" float focusLerpStart(MagScene *, MagSceneFocusLerp *, float, float, int);
@@ -605,12 +605,12 @@ struct SeqFocusFar {
     float m_rate;               // +0x08
     int m_frames;               // +0x0C
 };
-extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, int arg4, int arg5)
+extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int arg4, int arg5)
 {
     SeqEffParam param;
 
     if (arg0 / 100 == 2) {
-        return func_0020DE34(arg0, arg1, (int)arg2, arg3, arg4, arg5);
+        return vmSetSectorFlag(arg0, arg1, (int)arg2, arg3, arg4, arg5);
     }
 
     switch (arg0) {
@@ -685,7 +685,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
     default:
     {
         int flag;
-        if (func_0020DEA8(arg0, &param.m_kind, &flag) >= 0) {
+        if (vmGetEffectKind(arg0, &param.m_kind, &flag) >= 0) {
             param.m_delay = 0;
             *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)arg2;
             int effId = effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
@@ -700,7 +700,7 @@ extern "C" int func_0020DF98(unsigned int arg0, int arg1, void *arg2, int arg3, 
     return 0;
 }
 
-extern "C" int func_0020E3D8(int arg0, int arg1)
+extern "C" int seqInitDir(int arg0, int arg1)
 {
     if (1) {
         return snprintf(D_002D9910, 0x40, "SEQ");
@@ -720,13 +720,13 @@ extern "C" int func_0020E3D8(int arg0, int arg1)
     }
 }
 
-extern "C" int func_0020E400()
+extern "C" int seqGetDir()
 {
     return (int)&D_002D9910;
 }
 
 
-extern "C" char *func_0020E40C(char *arg0, int arg1, int arg2)
+extern "C" char *seqGetGlobalName(char *arg0, int arg1, int arg2)
 {
     if (arg2 != 0) {
         snprintf(arg0, arg1, "data/SEQ/G000.GRB");
@@ -736,24 +736,24 @@ extern "C" char *func_0020E40C(char *arg0, int arg1, int arg2)
     return arg0;
 }
 
-extern "C" void func_0020E454(ScrMan *arg0)
+extern "C" void scrManInit(ScrMan *arg0)
 {
     arg0->m_queuePool.init();
     arg0->m_donePool.init();
     arg0->m_hookPool.init();
 }
 
-extern "C" void func_0020E63C(ScrMan *arg0, int arg1)
+extern "C" void scrManDtor(ScrMan *arg0, int arg1)
 {
     if (arg1 & 1) {
         return ::operator delete(arg0);
     }
 }
 
-extern "C" void func_0020E664(ScrMan *arg0)
+extern "C" void scrRestart(ScrMan *arg0)
 {
     func_0020F37C(arg0);
-    func_0020E690(arg0);
+    scrSetup(arg0);
 }
 
 
@@ -783,7 +783,7 @@ static inline void ScrSetVar(ScrMan *self, int no, int val)
     ((GamSysWork *)self->m_varBufA)->m_var[no] = val;
 }
 
-extern "C" void func_0020E690(ScrMan *self)
+extern "C" void scrSetup(ScrMan *self)
 {
     self->m_slot0 = (ScrCtxList *)new GamDynPool<ScrCtxElem>(0x40);
     self->m_slot1 = (ScrCtxList *)new GamDynPool<ScrCtxElem>(0x40);

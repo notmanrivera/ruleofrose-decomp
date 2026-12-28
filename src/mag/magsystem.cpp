@@ -40,7 +40,7 @@ extern "C" void func_00182118(int theCount);
 // asserts' __LINE__s below stay.)
 extern "C" void rxThVSync(int);
 extern "C" void rxGsVSync(int);
-extern "C" void func_0020E3D8(int theNo, int theA);
+extern "C" void seqInitDir(int theNo, int theA);
 extern "C" void func_00215B5C(float x, float y, float z);
 
 // .data and .bss, still in asm.
@@ -202,7 +202,7 @@ int MagSystem::startSequence(int theNo)
     if (!m_unk97A70) {
         return 0;
     }
-    func_0020E3D8(theNo, 1);
+    seqInitDir(theNo, 1);
     m_unk97A6C = theNo;
     m_unk97A70 = 0;
     return 1;

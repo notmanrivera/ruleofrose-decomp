@@ -3095,3 +3095,14 @@ trgCallAtPc = 0x001DEAAC; // type:func
 trgMarkAtPc = 0x001DEC14; // type:func
 trgCheckButton = 0x001DED70; // type:func
 trgStep = 0x001DEE78; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Scripts: effect and file names.
+vmSetSectorFlag = 0x0020DE34; // type:func
+vmGetEffectKind = 0x0020DEA8; // type:func
+vmEffect = 0x0020DF98; // type:func
+seqInitDir = 0x0020E3D8; // type:func
+seqGetDir = 0x0020E400; // type:func
+seqGetGlobalName = 0x0020E40C; // type:func
+scrManInit = 0x0020E454; // type:func
+scrManDtor = 0x0020E63C; // type:func
+scrRestart = 0x0020E664; // type:func
+scrSetup = 0x0020E690; // type:func

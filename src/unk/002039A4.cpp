@@ -213,13 +213,13 @@ extern "C" void gamUpdateSysTime()
 
 extern "C" void func_00204148()
 {
-    func_0020E690(&D_007A4440);
+    scrSetup(&D_007A4440);
     gamInit(&D_007812C0);
 }
 
 extern "C" void func_00204174()
 {
-    func_0020E664(&D_007A4440);
+    scrRestart(&D_007A4440);
     gamDropAndInit(&D_007812C0);
 }
 
@@ -251,7 +251,7 @@ extern "C" void func_002041F8(int arg0, int arg1)
     if (arg1 == 0xFFFF && arg0 == 1) __9MagSystem(&D_006E9840);
     if (arg1 == 0xFFFF && arg0 == 1) __6GamMan(&D_007812C0);
     if (arg1 == 0xFFFF && arg0 == 1) func_001E7094(&D_007A3D80);
-    if (arg1 == 0xFFFF && arg0 == 1) func_0020E454(&D_007A4440);
+    if (arg1 == 0xFFFF && arg0 == 1) scrManInit(&D_007A4440);
     if (arg1 == 0xFFFF && arg0 == 1) __10EmyManager(&D_007B2140);
     if (arg1 == 0xFFFF && arg0 == 1) func_0017F0D0(&D_007B2580);
     if (arg1 == 0xFFFF && arg0 == 1) func_001810F4(&D_007B40C0);
@@ -259,7 +259,7 @@ extern "C" void func_002041F8(int arg0, int arg1)
     if (arg1 == 0xFFFF && arg0 == 0) func_00181128(&D_007B40C0, 2);
     if (arg1 == 0xFFFF && arg0 == 0) func_0017F13C(&D_007B2580, 2);
     if (arg1 == 0xFFFF && arg0 == 0) dtor_10EmyManager(&D_007B2140, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) func_0020E63C(&D_007A4440, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) scrManDtor(&D_007A4440, 2);
     if (arg1 == 0xFFFF && arg0 == 0) func_001E70DC(&D_007A3D80, 2);
     if (arg1 == 0xFFFF && arg0 == 0) _$_6GamMan(&D_007812C0, 2);
     if (arg1 == 0xFFFF && arg0 == 0) _$_9MagSystem(&D_006E9840, 2);

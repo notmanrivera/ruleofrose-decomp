@@ -43,7 +43,7 @@ void func_0017F0D0(SndMan *);
 void func_001810F4(void *);
 void __6GamMan(GamMan *);
 void func_001E7094(GamTaskMan *);
-void func_0020E454(void *);
+void scrManInit(void *);
 void _$_6GamMan(GamMan *, int);
 void func_0017F13C(SndMan *, int);
 void func_00181128(void *, int);

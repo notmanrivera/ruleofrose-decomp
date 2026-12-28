@@ -1097,8 +1097,16 @@ address	name	confidence	their_description
 0x0020abfc	vmGroundQuery	high	Selector 1 segment collision, copies contact output
 0x0020b528	vmMoveObj	high	Script native: moves an object [task 34]
 0x0020bd08	vmWalkObj	high	Script native: walks an object around a target, along points or through sectas [task 34]
-0x0020e400	getAreaPathPrefix	high	Return address of runtime directory-prefix buffer (0x2D9910)
-0x0020e690	initVm	medium	Initialize control-VM queues
+0x0020de34	vmSetSectorFlag	high	Effect calls 200 and 201: sets or clears flags of a named area on every layer of the sector map [task 37]
+0x0020dea8	vmGetEffectKind	high	The effect kind of a script's effect number and whether the object keeps it [task 37]
+0x0020df98	vmEffect	high	Script native: a script's effect call: focus, blinking, glints, or an effect started by number [task 37]
+0x0020e3d8	seqInitDir	high	Sets the scripts' folder name, always SEQ; the other languages are left in the text [task 37]
+0x0020e400	seqGetDir	high	The scripts' folder name (R33: getAreaPathPrefix) [task 37]
+0x0020e40c	seqGetGlobalName	high	The file name of the global script [task 37]
+0x0020e454	scrManInit	high	Constructor body of ScrMan: its three pools [task 37]
+0x0020e63c	scrManDtor	high	Destructor: frees the object when the flag asks [task 37]
+0x0020e664	scrRestart	high	Ends what runs and sets ScrMan up again [task 37]
+0x0020e690	scrSetup	high	Makes ScrMan's thread lists, variable, script and stack buffers, with the first variables (R33: initVm) [task 37]
 0x0020efac	installAreaScript	medium	Copy fixed 0x30000 span into VM bank then install/start script
 0x00211318	scrWaitSteps	high	Starts or counts down a script's m_timer; 0 when it is over [task 34]
 0x002113dc	runVmTaskImmediate	medium	Resolve bank-biased callback, run bytecode immediately

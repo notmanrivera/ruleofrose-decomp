@@ -598,7 +598,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB3C0);
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB3C8);
 
 extern "C" void func_001E6734(GamSndMan *, int, int, int, int, int);
-extern "C" char *func_0020E40C(char *, int, int);
+extern "C" char *seqGetGlobalName(char *, int, int);
 struct GamTrgUnqHeader;
 extern "C" void unqInit(GamUnqMan *, GamTrgUnqHeader *);
 extern "C" void func_001E4790(GamSndMan *, int, const GamSndSETable *);
@@ -619,7 +619,7 @@ extern "C" void gamLoadCommon(GamMan *self)
         FileReadReq request;
         request.init();
         char path[0x40];
-        const char *name = func_0020E40C(path, sizeof(path), 1);
+        const char *name = seqGetGlobalName(path, sizeof(path), 1);
         register int readFlag PS2_REG("$7") = 1;
         int readSize = 0x101440;
         request.m_name = name;
@@ -1282,7 +1282,7 @@ extern "C" void gamShowMapName(GamMan *arg0)
 }
 
 extern "C" void effStartFog3();
-extern "C" int func_0020E400();
+extern "C" int seqGetDir();
 extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
 extern "C" void gamDressPlayers(GamMan *arg0);
 extern "C" void gamReloadSeAll(GamMan *arg0);
@@ -1324,7 +1324,7 @@ extern "C" void gamLoadArea(GamMan *self)
     FileReadReq request;
     char path[0x40];
     GamElem1F880 elem;
-    snprintf(path, sizeof(path), "data/%s/W%03d/A%03d/A%03d.ARA", (const char *)func_0020E400(), self->m_chapter, self->m_mapNo, self->m_mapNo);
+    snprintf(path, sizeof(path), "data/%s/W%03d/A%03d/A%03d.ARA", (const char *)seqGetDir(), self->m_chapter, self->m_mapNo, self->m_mapNo);
     char storage[0x1840];
     int cnt = 0x40 - reinterpret_cast<int>(storage) % 0x40;
     request.init();
