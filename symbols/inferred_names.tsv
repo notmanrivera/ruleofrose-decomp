@@ -1270,3 +1270,17 @@ address	name	confidence	their_description
 0x00230160	i3mDecodeKeyInterval	medium	Decode key interval into pose node (0x30-byte pose)
 0x00230380	i3mFindKeyInterval	medium	Find interval in floating time keys
 0x00232120	i3cTraverse	medium	Traverse I3C nodes/compressed tree with query callbacks
+0x0021092c	vmOpLb	high	Opcode 0x20: reads a whole word at base + offset * 4, by the interpreter's table D_002D9958 [task 37]
+0x00210960	vmOpLwl	high	Opcode 0x22, by the interpreter's table D_002D9958 [task 37]
+0x002109a0	vmOpLh	high	Opcode 0x21: reads a whole word, by the interpreter's table D_002D9958 [task 37]
+0x002109d4	vmOpLbu	high	Opcode 0x24: reads a whole word, by the interpreter's table D_002D9958 [task 37]
+0x00210a08	vmOpLw	high	Opcode 0x23, by the interpreter's table D_002D9958 [task 37]
+0x00210a3c	vmOpLhu	high	Opcode 0x25: reads a whole word, by the interpreter's table D_002D9958 [task 37]
+0x00210a70	vmOpLwr	high	Opcode 0x26, by the interpreter's table D_002D9958 [task 37]
+0x00210aa4	vmOpSb	high	Opcode 0x28: writes a whole word, by the interpreter's table D_002D9958 [task 37]
+0x00210ad8	vmOpSh	high	Opcode 0x29: writes a whole word, by the interpreter's table D_002D9958 [task 37]
+0x00210b0c	vmOpSwl	high	Opcode 0x2A, by the interpreter's table D_002D9958 [task 37]
+0x00210b54	vmOpSwr	high	Opcode 0x2E, by the interpreter's table D_002D9958 [task 37]
+0x00210ba4	vmOpSw	high	Opcode 0x2B, by the interpreter's table D_002D9958 [task 37]
+0x00211168	vmOpCFS	high	Opcode c.f.s, funct 0x30 of D_002D9B08: never true [task 37]
+0x002111e4	vmOpCSfS	high	Opcode c.sf.s, funct 0x38 of D_002D9B08: never true [task 37]

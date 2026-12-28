@@ -715,12 +715,12 @@ extern "C" void vmOpJr(int arg0)
     (*(int *)&D_007B47C0) = ((int *)&D_007B4700)[arg0] | 0x80000000;
 }
 
-extern "C" void func_0021092C(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpLb(unsigned int arg0, unsigned int arg1, short arg2)
 {
     ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + ((int) (arg2 << 0x10) >> 0xE));
 }
 
-extern "C" void func_00210960(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpLwl(unsigned int arg0, unsigned int arg1, short arg2)
 {
     int temp_v1;
 
@@ -728,42 +728,42 @@ extern "C" void func_00210960(unsigned int arg0, unsigned int arg1, short arg2)
     ((int *)&D_007B4700)[arg1] = (*(int *)(temp_v1 + arg2) << 8) | (temp_v1 & 0xFF);
 }
 
-extern "C" void func_002109A0(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpLh(unsigned int arg0, unsigned int arg1, short arg2)
 {
     ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + arg2);
 }
 
-extern "C" void func_002109D4(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpLbu(unsigned int arg0, unsigned int arg1, short arg2)
 {
     ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + ((int) (arg2 << 0x10) >> 0xE));
 }
 
-extern "C" void func_00210A08(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpLw(unsigned int arg0, unsigned int arg1, short arg2)
 {
     ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + arg2);
 }
 
-extern "C" void func_00210A3C(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpLhu(unsigned int arg0, unsigned int arg1, short arg2)
 {
     ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + arg2);
 }
 
-extern "C" void func_00210A70(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpLwr(unsigned int arg0, unsigned int arg1, short arg2)
 {
     ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + arg2);
 }
 
-extern "C" void func_00210AA4(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpSb(unsigned int arg0, unsigned int arg1, short arg2)
 {
     *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4700)[arg1];
 }
 
-extern "C" void func_00210AD8(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpSh(unsigned int arg0, unsigned int arg1, short arg2)
 {
     *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4700)[arg1];
 }
 
-extern "C" void func_00210B0C(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpSwl(unsigned int arg0, unsigned int arg1, short arg2)
 {
     int temp_a0;
 
@@ -771,7 +771,7 @@ extern "C" void func_00210B0C(unsigned int arg0, unsigned int arg1, short arg2)
     (*(int *)(temp_a0)) = ((unsigned int) ((int *)&D_007B4700)[arg1] >> 8) | ((*(int *)(temp_a0)) & 0xFF000000);
 }
 
-extern "C" void func_00210B54(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpSwr(unsigned int arg0, unsigned int arg1, short arg2)
 {
     char *p = (char *)(((int *)&D_007B4700)[arg0] + arg2);
 
@@ -781,7 +781,7 @@ extern "C" void func_00210B54(unsigned int arg0, unsigned int arg1, short arg2)
 
 RESET_AT_STATE;
 
-extern "C" void func_00210BA4(unsigned int arg0, unsigned int arg1, short arg2)
+extern "C" void vmOpSw(unsigned int arg0, unsigned int arg1, short arg2)
 {
     *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4700)[arg1];
 }
@@ -991,7 +991,7 @@ extern "C" void func_00211158(void) {
 extern "C" void func_00211160(void) {
 }
 
-extern "C" void func_00211168()
+extern "C" void vmOpCFS()
 {
     D_007B4840 = 0;
 }
@@ -1025,7 +1025,7 @@ extern "C" void func_002111D4(void) {
 extern "C" void func_002111DC(void) {
 }
 
-extern "C" void func_002111E4()
+extern "C" void vmOpCSfS()
 {
     D_007B4840 = 0;
 }
