@@ -15,19 +15,19 @@ void sprFadeInWithTrack(MnuRpk *, int, int, int, int, int, int *, int *);
 void sprFadeOut(MnuRpk *, int, int);
 }
 extern "C" {
-int func_00191054(S2dBg *arg0);
-void func_00191098(S2dBg *arg0);
-int func_001910D0(S2dBg *arg0);
-int func_00191124(S2dBg *arg0);
-int func_00191158(S2dBg *arg0);
-int func_00191174(S2dBg *arg0);
-void func_00191248(S2dBg *arg0);
-int func_00191258(S2dBg *arg0);
-int func_00191278(S2dBg *arg0);
-int func_001912A0(S2dBg *arg0);
-int func_001913C4(S2dBg *arg0, int arg1, const char *arg2);
-void func_0019143C(S2dBg *arg0, int arg1, int arg2);
-void func_00191478(S2dBg *arg0, int arg1, int arg2);
+int s2dBgClear(S2dBg *arg0);
+void s2dBgClose(S2dBg *arg0);
+int s2dBgIsOpen(S2dBg *arg0);
+int s2dBgActivate(S2dBg *arg0);
+int s2dBgStop(S2dBg *arg0);
+int s2dBgStep(S2dBg *arg0);
+void s2dBgSetup(S2dBg *arg0);
+int s2dBgStepSprites(S2dBg *arg0);
+int s2dBgStepIdle(S2dBg *arg0);
+int s2dBgStepLoad(S2dBg *arg0);
+int s2dBgSetPictureName(S2dBg *arg0, int arg1, const char *arg2);
+void s2dBgFadeIn(S2dBg *arg0, int arg1, int arg2);
+void s2dBgFadeOut(S2dBg *arg0, int arg1, int arg2);
 }
 extern int D_00299990[];
 extern int D_002999B0[];
@@ -136,18 +136,18 @@ char D_0029A180[7][0x40];
 
 S2dBg::S2dBg()
 {
-    func_00191054(this);
+    s2dBgClear(this);
 }
 
 S2dBg::~S2dBg()
 {
-    func_00191158(this);
+    s2dBgStop(this);
     if (m_open == 1) {
-        func_00191098(this);
+        s2dBgClose(this);
     }
 }
 
-extern "C" int func_00191054(S2dBg *arg0)
+extern "C" int s2dBgClear(S2dBg *arg0)
 {
     arg0->m_active = 0;
     arg0->m_open = 0;
@@ -155,23 +155,23 @@ extern "C" int func_00191054(S2dBg *arg0)
     return 0;
 }
 
-extern "C" int func_00191068(S2dBg *arg0, DogTexInfo *arg1)
+extern "C" int s2dBgOpen(S2dBg *arg0, DogTexInfo *arg1)
 {
     arg0->m_texInfo = arg1;
-    func_00191124(arg0);
+    s2dBgActivate(arg0);
     arg0->m_open = 1;
     return 1;
 }
 
-extern "C" void func_00191098(S2dBg *arg0)
+extern "C" void s2dBgClose(S2dBg *arg0)
 {
     if (arg0->m_open != 0) {
-        func_00191158(arg0);
+        s2dBgStop(arg0);
         arg0->m_open = 0;
     }
 }
 
-extern "C" int func_001910D0(S2dBg *arg0)
+extern "C" int s2dBgIsOpen(S2dBg *arg0)
 {
     return arg0->m_open;
 }
@@ -179,7 +179,7 @@ extern "C" int func_001910D0(S2dBg *arg0)
 void S2dBg::live()
 {
     this->m_frame = (int) (this->m_frame + 1);
-    func_00191174(this);
+    s2dBgStep(this);
 }
 
 void S2dBg::render(tag_I3dRenderStage_s *arg1)
@@ -191,7 +191,7 @@ void S2dBg::render(tag_I3dRenderStage_s *arg1)
     }
 }
 
-extern "C" int func_00191124(S2dBg *arg0)
+extern "C" int s2dBgActivate(S2dBg *arg0)
 {
     if (arg0->m_active == 1) {
         return -1;
@@ -204,7 +204,7 @@ extern "C" int func_00191124(S2dBg *arg0)
     return 0;
 }
 
-extern "C" int func_00191158(S2dBg *arg0)
+extern "C" int s2dBgStop(S2dBg *arg0)
 {
     if (arg0->m_active == 0) {
         return -1;
@@ -213,7 +213,7 @@ extern "C" int func_00191158(S2dBg *arg0)
     return 0;
 }
 
-extern "C" int func_00191174(S2dBg *arg0)
+extern "C" int s2dBgStep(S2dBg *arg0)
 {
     int temp_v0;
     int var_s1 = 0;
@@ -228,11 +228,11 @@ extern "C" int func_00191174(S2dBg *arg0)
         arg0->m_state = 3U;
     case 3:
         arg0->m_state = 4U;
-        func_00191248(arg0);
+        s2dBgSetup(arg0);
         break;
     case 4:
         if (arg0->m_unk3C == 0) {
-            temp_v0 = func_00191278(arg0);
+            temp_v0 = s2dBgStepIdle(arg0);
             switch (temp_v0) {
             case 0:
                 break;
@@ -241,7 +241,7 @@ extern "C" int func_00191174(S2dBg *arg0)
                 break;
             }
         }
-        func_00191258(arg0);
+        s2dBgStepSprites(arg0);
         break;
     case 6:
         arg0->m_state = 7U;
@@ -258,18 +258,18 @@ extern "C" int func_00191174(S2dBg *arg0)
     return var_s1;
 }
 
-extern "C" void func_00191248(S2dBg *arg0)
+extern "C" void s2dBgSetup(S2dBg *arg0)
 {
     arg0->m_system = MagSystem::m_current_system;
 }
 
-extern "C" int func_00191258(S2dBg *arg0)
+extern "C" int s2dBgStepSprites(S2dBg *arg0)
 {
-    func_001912A0(arg0);
+    s2dBgStepLoad(arg0);
     return 0;
 }
 
-extern "C" int func_00191278(S2dBg *arg0)
+extern "C" int s2dBgStepIdle(S2dBg *arg0)
 {
     int v = arg0->m_unk40;
 
@@ -283,7 +283,7 @@ extern "C" int func_00191278(S2dBg *arg0)
     return 0;
 }
 
-extern "C" int func_001912A0(S2dBg *arg0)
+extern "C" int s2dBgStepLoad(S2dBg *arg0)
 {
     int i;
     unsigned int temp_v1;
@@ -336,7 +336,7 @@ extern "C" int func_001912A0(S2dBg *arg0)
     return 0;
 }
 
-extern "C" int func_001913C4(S2dBg *arg0, int arg1, const char *arg2)
+extern "C" int s2dBgSetPictureName(S2dBg *arg0, int arg1, const char *arg2)
 {
     if (arg1 >= 7) {
         return -1;
@@ -349,12 +349,12 @@ extern "C" int func_001913C4(S2dBg *arg0, int arg1, const char *arg2)
     return 0;
 }
 
-extern "C" void func_0019143C(S2dBg *arg0, int arg1, int arg2)
+extern "C" void s2dBgFadeIn(S2dBg *arg0, int arg1, int arg2)
 {
     sprFadeInWithTrack(&arg0->m_rpk, arg1, 1, arg2, 0, -1, D_002999B0, D_00299990);
 }
 
-extern "C" void func_00191478(S2dBg *arg0, int arg1, int arg2)
+extern "C" void s2dBgFadeOut(S2dBg *arg0, int arg1, int arg2)
 {
     sprFadeOut(&arg0->m_rpk, arg1, arg2);
 }

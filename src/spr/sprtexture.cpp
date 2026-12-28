@@ -13,16 +13,16 @@ void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
 void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
 }
 extern "C" {
-int func_00190B60(S2dCineSco *arg0);
-void func_00190BBC(S2dCineSco *arg0);
-int func_00190BFC(S2dCineSco *arg0);
-int func_00190C44(S2dCineSco *arg0);
-int func_00190C68(S2dCineSco *arg0);
-int func_00190C84(S2dCineSco *arg0);
-void func_00190D20(S2dCineSco *arg0);
-int func_00190D70(S2dCineSco *arg0);
-int func_00190D90(S2dCineSco *arg0, int arg1);
-int func_00190E98(S2dCineSco *arg0, int arg1);
+int cineScoClear(S2dCineSco *arg0);
+void cineScoClose(S2dCineSco *arg0);
+int cineScoIsOpen(S2dCineSco *arg0);
+int cineScoStart(S2dCineSco *arg0);
+int cineScoStop(S2dCineSco *arg0);
+int cineScoStep(S2dCineSco *arg0);
+void cineScoSetup(S2dCineSco *arg0);
+int cineScoStepSprites(S2dCineSco *arg0);
+int cineScoShow(S2dCineSco *arg0, int arg1);
+int cineScoHide(S2dCineSco *arg0, int arg1);
 }
 extern BedMemory D_006E9800;
 
@@ -563,50 +563,50 @@ extern "C" void *sprTexUnpackRtcm(SprTexture *arg0, const RtcmHeader *arg1)
 
 S2dCineSco::S2dCineSco()
 {
-    func_00190B60(this);
+    cineScoClear(this);
 }
 
 S2dCineSco::~S2dCineSco()
 {
-    func_00190C68(this);
+    cineScoStop(this);
     if (m_open == 1) {
-        func_00190BBC(this);
+        cineScoClose(this);
     }
 }
 
-extern "C" int func_00190B60(S2dCineSco *arg0)
+extern "C" int cineScoClear(S2dCineSco *arg0)
 {
     arg0->m_active = 0;
     arg0->m_open = 0;
     return 0;
 }
 
-extern "C" int func_00190B70(S2dCineSco *arg0, DogTexInfo *arg1)
+extern "C" int cineScoOpen(S2dCineSco *arg0, DogTexInfo *arg1)
 {
     mnuRpkInit(&arg0->m_rpk, 3);
     ((SprTexture *)&arg0->m_rpk.m_loader)->m_texInfo = arg1;
-    func_00190C44(arg0);
+    cineScoStart(arg0);
     arg0->m_open = 1;
     return 1;
 }
 
-extern "C" void func_00190BBC(S2dCineSco *arg0)
+extern "C" void cineScoClose(S2dCineSco *arg0)
 {
     if (arg0->m_open != 0) {
         mnuRpkTerm(&arg0->m_rpk);
-        func_00190C68(arg0);
+        cineScoStop(arg0);
         arg0->m_open = 0;
     }
 }
 
-extern "C" int func_00190BFC(S2dCineSco *arg0)
+extern "C" int cineScoIsOpen(S2dCineSco *arg0)
 {
     return arg0->m_open;
 }
 
 void S2dCineSco::live()
 {
-    func_00190C84(this);
+    cineScoStep(this);
 }
 
 void S2dCineSco::render(tag_I3dRenderStage_s *arg1)
@@ -618,7 +618,7 @@ void S2dCineSco::render(tag_I3dRenderStage_s *arg1)
     }
 }
 
-extern "C" int func_00190C44(S2dCineSco *arg0)
+extern "C" int cineScoStart(S2dCineSco *arg0)
 {
     if (arg0->m_active == 1) {
         return -1;
@@ -628,7 +628,7 @@ extern "C" int func_00190C44(S2dCineSco *arg0)
     return 0;
 }
 
-extern "C" int func_00190C68(S2dCineSco *arg0)
+extern "C" int cineScoStop(S2dCineSco *arg0)
 {
     if (arg0->m_active == 0) {
         return -1;
@@ -637,7 +637,7 @@ extern "C" int func_00190C68(S2dCineSco *arg0)
     return 0;
 }
 
-extern "C" int func_00190C84(S2dCineSco *arg0)
+extern "C" int cineScoStep(S2dCineSco *arg0)
 {
     int var_s0 = 0;
     unsigned int temp_v1;
@@ -651,10 +651,10 @@ extern "C" int func_00190C84(S2dCineSco *arg0)
         arg0->m_state = 3U;
     case 3:
         arg0->m_state = 4U;
-        func_00190D20(arg0);
+        cineScoSetup(arg0);
         break;
     case 4:
-        func_00190D70(arg0);
+        cineScoStepSprites(arg0);
         break;
     case 6:
         arg0->m_state = 7U;
@@ -670,7 +670,7 @@ extern "C" int func_00190C84(S2dCineSco *arg0)
     return var_s0;
 }
 
-extern "C" void func_00190D20(S2dCineSco *arg0)
+extern "C" void cineScoSetup(S2dCineSco *arg0)
 {
     MnuRpk *temp_s0;
 
@@ -681,13 +681,13 @@ extern "C" void func_00190D20(S2dCineSco *arg0)
     temp_s0->m_active = 1;
 }
 
-extern "C" int func_00190D70(S2dCineSco *arg0)
+extern "C" int cineScoStepSprites(S2dCineSco *arg0)
 {
     mnuRpkStep(&arg0->m_rpk);
     return 0;
 }
 
-extern "C" int func_00190D90(S2dCineSco *arg0, int arg1)
+extern "C" int cineScoShow(S2dCineSco *arg0, int arg1)
 {
     if (arg1 == 0) {
         MnuRpk *sub = &arg0->m_rpk;
@@ -712,7 +712,7 @@ extern "C" int func_00190D90(S2dCineSco *arg0, int arg1)
     return 0;
 }
 
-extern "C" int func_00190E98(S2dCineSco *arg0, int arg1)
+extern "C" int cineScoHide(S2dCineSco *arg0, int arg1)
 {
     MnuRpk *temp_s2;
 

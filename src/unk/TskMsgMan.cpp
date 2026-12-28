@@ -27,9 +27,9 @@
 #include "unk/MagLifeWindowDebug.h"
 #include "unk/DisplayMessage.h"
 extern "C" int scePrintf(const char *, ...);
-extern "C" int func_001913C4(S2dBg *, int, const char *);
-extern "C" void func_0019143C(S2dBg *, int, int);
-extern "C" void func_00191478(S2dBg *, int, int);
+extern "C" int s2dBgSetPictureName(S2dBg *, int, const char *);
+extern "C" void s2dBgFadeIn(S2dBg *, int, int);
+extern "C" void s2dBgFadeOut(S2dBg *, int, int);
 static inline S2dBg *getS2dBg(MagScene *scene)
 {
     return &scene->m_bg;
@@ -708,7 +708,7 @@ extern "C" int func_001F34C8(TskFrameFunc *arg0)
         break;
     case 101:
         if (s2dBgIsState(getS2dBg(&D_006FBD80), 2)) {
-            func_001913C4(getS2dBg(&D_006FBD80), 0, (const char *)arg0->m_param.i);
+            s2dBgSetPictureName(getS2dBg(&D_006FBD80), 0, (const char *)arg0->m_param.i);
             arg0->m_step = 102;
         }
         break;
@@ -724,12 +724,12 @@ extern "C" int func_001F34C8(TskFrameFunc *arg0)
         break;
     case 104:
         s2dBgFinish(getS2dBg(&D_006FBD80));
-        func_0019143C(getS2dBg(&D_006FBD80), 0, arg0->m_param.i[9]);
+        s2dBgFadeIn(getS2dBg(&D_006FBD80), 0, arg0->m_param.i[9]);
         return 1;
     case 105:
         break;
     case 200:
-        func_00191478(getS2dBg(&D_006FBD80), 0, arg0->m_param.i[9]);
+        s2dBgFadeOut(getS2dBg(&D_006FBD80), 0, arg0->m_param.i[9]);
         arg0->m_cnt = arg0->m_param.i[9];
         arg0->m_step = 201;
         break;
@@ -915,7 +915,7 @@ extern "C" int func_001F3D90()
 
 
 extern "C" void sceneRequestMenu(MagScene *, int, int);
-extern "C" int func_00190E98(S2dCineSco *, int);
+extern "C" int cineScoHide(S2dCineSco *, int);
 extern "C" int func_001F3D98(TskFrameFunc *arg0)
 {
     int data[16];
@@ -944,7 +944,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
         break;
     case 201:
         if (D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2]) == 0) {
-            func_00190E98(&D_006E9840.getScene()->m_cineSco, 0);
+            cineScoHide(&D_006E9840.getScene()->m_cineSco, 0);
             reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB)->setFlag(0x3C);
             sceneRequestMenu(D_006E9840.getScene(), 0x10000, 0);
             D_007A4440.m_flags |= 1;

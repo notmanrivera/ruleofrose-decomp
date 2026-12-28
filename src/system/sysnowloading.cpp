@@ -44,8 +44,8 @@ extern "C" int func_00163B80(EmyManager *, int);
 extern "C" void func_00163BB8(EmyManager *, int);
 extern "C" int func_00164078(EmyManager *, int);
 extern "C" int func_00182BE8();
-extern "C" int func_00190D90(S2dCineSco *, int);
-extern "C" int func_00190E98(S2dCineSco *, int);
+extern "C" int cineScoShow(S2dCineSco *, int);
+extern "C" int cineScoHide(S2dCineSco *, int);
 extern "C" void func_001C143C(GamMan *);
 extern "C" void func_001C4F70(GamMan *, int);
 extern "C" void func_001C53E0(GamMan *, int);
@@ -2024,11 +2024,11 @@ extern "C" int vmFade(unsigned int arg0, int arg1)
         break;
     case 6:
         base4 = (int)&D_006FBD80;
-        func_00190D90(&((MagScene *)base4)->m_cineSco, arg1);
+        cineScoShow(&((MagScene *)base4)->m_cineSco, arg1);
         break;
     case 7:
         base4 = (int)&D_006FBD80;
-        func_00190E98(&((MagScene *)base4)->m_cineSco, arg1);
+        cineScoHide(&((MagScene *)base4)->m_cineSco, arg1);
         break;
     case 10:
         stack.sp10 = arg1;

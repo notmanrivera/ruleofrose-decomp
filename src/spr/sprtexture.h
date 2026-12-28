@@ -113,8 +113,8 @@ int sprTexIsRtcm(SprTexture *, const RtcmHeader *);
 void *sprTexUnpackRtcm(SprTexture *, const RtcmHeader *);
 }
 
-extern "C" int func_00191068(S2dBg *self, DogTexInfo *theTex);
+extern "C" int s2dBgOpen(S2dBg *self, DogTexInfo *theTex);
 
-extern "C" int func_00190B70(S2dCineSco *self, DogTexInfo *theTex);
+extern "C" int cineScoOpen(S2dCineSco *self, DogTexInfo *theTex);
 
 #endif
