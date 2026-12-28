@@ -10,7 +10,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#else
+#elif !defined(__vita__)
 #include <sys/mman.h>
 #include <ucontext.h>
 #endif
@@ -291,6 +291,12 @@ __attribute__((constructor(102))) static void ror_early_init()
     }
     int argc = __argc;
     char **argv = __argv;
+#elif defined(__vita__)
+// Only glibc hands a constructor the program's arguments; there are none here.
+__attribute__((constructor(102))) static void ror_early_init()
+{
+    static char name[] = "rorpc", *argv[] = {name, nullptr};
+    const int argc = 1;
 #else
 __attribute__((constructor(102))) static void ror_early_init(int argc, char **argv, char **)
 {
@@ -333,9 +339,13 @@ static void run_game()
 // Linux puts the stack at the top of the address space, so the game gets one
 // of its own lower down. If the PS2's RAM was moved above 0x80000000, the stack
 // goes there too, as a system that puts one there would put the other.
+#ifdef __vita__
+// The system's own names: the main thread has 4 KB if the program says nothing.
+extern "C" const unsigned int sceUserMainThreadStackSize = 8 << 20;
+#endif
 static void run_game_on_low_stack()
 {
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__vita__)
     const size_t size = 8 << 20;
     const uint32_t ram = (uint32_t)(uintptr_t)guest_at(PS2_RAM);
     void *want = (void *)(uintptr_t)(ram >> 31 ? (ram & 0xF0000000) + 0x0E000000 : 0x60000000);

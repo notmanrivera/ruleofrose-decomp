@@ -20,7 +20,7 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#else
+#elif !defined(__vita__)
 #include <execinfo.h>
 #include <pthread.h>
 #include <signal.h>
@@ -151,6 +151,13 @@ static void report_main_thread()
 }
 
 void log_backtrace() {}
+
+#elif defined(__vita__)
+
+// The system writes a dump of its own when a program stops; no report here yet.
+void log_backtrace() {}
+void crash_install() {}
+static void report_main_thread() { describe(0, 0, 0, 0, "the game thread is somewhere: no report on a Vita yet"); }
 
 #else
 

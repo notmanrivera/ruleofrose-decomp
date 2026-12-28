@@ -35,6 +35,10 @@ bool file_seek(FILE *f, int64_t o)
 #ifdef _WIN32
     return _fseeki64(f, o, SEEK_SET) == 0;
 #else
+#ifdef __vita__
+    if ((off_t)o != o)
+        return false;       // 32 bits there, and the disc has more than 2 GB (notes/VITA.md)
+#endif
     return fseeko(f, (off_t)o, SEEK_SET) == 0;
 #endif
 }

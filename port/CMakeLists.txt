@@ -343,6 +343,8 @@ if(WIN32)
     target_link_options(rorpc PRIVATE -Wl,--image-base=0x00100000 -Wl,--disable-dynamicbase
         -Wl,-T,${CMAKE_CURRENT_BINARY_DIR}/pe.ld
         -Wl,--stack,0x800000 -static -static-libgcc -static-libstdc++)
+elseif(VITA)
+    target_link_libraries(rorpc PRIVATE pthread m)
 else()
     # -rdynamic: names in the crash report's backtrace.
     target_link_options(rorpc PRIVATE -rdynamic)

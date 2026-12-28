@@ -22,6 +22,10 @@
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#elif defined(__vita__)
+#ifndef ROR_GUEST_IN_PROGRAM
+#error "A Vita gives no memory at an address of our choice: -DROR_GUEST_AT=program"
+#endif
 #else
 #include <errno.h>
 #include <sys/mman.h>
@@ -60,6 +64,13 @@ static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
         err = buf;
         return false;
     }
+#elif defined(__vita__)
+    // Still to do: the registers and the scratchpad in arrays of ours (notes/VITA.md).
+    char buf[96];
+    snprintf(buf, sizeof buf, "0x%08X, 0x%X bytes: the system gives no memory at an address of our choice",
+             (unsigned)addr, (unsigned)size);
+    err = buf;
+    return false;
 #else
     int flags = MAP_PRIVATE | MAP_ANONYMOUS;
 #ifdef MAP_FIXED_NOREPLACE
@@ -86,6 +97,8 @@ static void close_range(uint8_t *at)
 {
 #ifdef _WIN32
     VirtualAlloc(at, PS2_RAM_SIZE, MEM_RESERVE, PAGE_NOACCESS);
+#elif defined(__vita__)
+    (void)at;
 #else
     void *p = mmap(at, PS2_RAM_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     if (p != at && p != MAP_FAILED)
@@ -126,7 +139,7 @@ static bool map_ram(std::string &err)
 static const uint32_t kHeaders = 0;
 #ifdef ROR_GUEST_IN_PROGRAM
 extern "C" {
-alignas(0x10000) uint8_t ror_guest_ram[PS2_RAM_SIZE];
+alignas(0x1000) uint8_t ror_guest_ram[PS2_RAM_SIZE];
 }
 #endif
 
@@ -144,8 +157,8 @@ static bool place_is_good(std::string &err)
     const uint32_t mask = 0x0FFFFFFF;
     char b[200];
     const char *why = nullptr;
-    if (first & 0xFFFF)
-        why = "is not a multiple of 0x10000";
+    if (first & 0xFFF)
+        why = "is not a multiple of 0x1000";
     else if (first >> 28 != last >> 28)
         why = "crosses a multiple of 0x10000000";
 #ifdef ROR_GUEST_IN_PROGRAM
