@@ -102,8 +102,8 @@ int func_00180CA8(SndMan *, int);
 int func_001D1C80(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
 float func_001D4A3C(GamMan *, unsigned int, int);
 float func_001D4AEC(GamMan *, unsigned int, int);
-int func_001D5A0C(GamMan *, float *, unsigned int, int, int, void *);
-SctCell *func_001D7F48(GamMan *, float *, int);
+int gamFindHit(GamMan *, float *, unsigned int, int, int, void *);
+SctCell *gamFindSectorAt(GamMan *, float *, int);
 void achrSetValue(ACHRstat *, int, void *);
 
 // Task / motion / attack / damage helpers.

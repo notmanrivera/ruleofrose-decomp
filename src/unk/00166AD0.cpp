@@ -11,7 +11,7 @@
 // This file's callers read gamGetUid's result as a full int (no
 // 0xFFFF mask); game/gamman.h declares it unsigned short as defined.
 extern "C" int func_001CBEDC_int(GamMan *, unsigned int) asm("gamGetUid");
-extern "C" float func_001D7DE4(GamMan *, float *);
+extern "C" float gamGetGroundYAt(GamMan *, float *);
 extern "C" int gamIsItemFlag100000(GamMan *, unsigned int);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 #include "emy/emy.h"
@@ -294,8 +294,8 @@ extern "C" int func_0016768C(EmyOut *theOut, unsigned int arg1)
 
     func_00166B74(theOut, pos1);
     cCopy(pos2, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg1)]));
-    SctCell *a = func_001D7F48(&D_007812C0, pos1, 0);
-    SctCell *b = func_001D7F48(&D_007812C0, pos2, 0);
+    SctCell *a = gamFindSectorAt(&D_007812C0, pos1, 0);
+    SctCell *b = gamFindSectorAt(&D_007812C0, pos2, 0);
     if (a != 0) {
         if (b != 0) {
             if (a->m_id == b->m_id) {
@@ -879,7 +879,7 @@ extern "C" void func_00168EA0(EmyOut *theOut, int *arg1, int *arg2)
     pos[0] = mat[12];
     pos[1] = mat[13];
     pos[2] = mat[14];
-    pos[1] = func_001D7DE4(&D_007812C0, pos);
+    pos[1] = gamGetGroundYAt(&D_007812C0, pos);
     objSetPos((ObjStat *)arg0->m_achr, pos);
     float zero = 0.0f;
     rot[2] = zero;
@@ -923,7 +923,7 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
         pos[1] = mat[13];
         pos[0] = mat[12] + offset[0];
         pos[2] = mat[14] + offset[2];
-        pos[1] = func_001D7DE4(&D_007812C0, pos) + offset[1];
+        pos[1] = gamGetGroundYAt(&D_007812C0, pos) + offset[1];
         gamSetPos(&D_007812C0, sp4, pos);
         int uid = func_001CBEDC_int(&D_007812C0, sp4);
         sp0 = uid;

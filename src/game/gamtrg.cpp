@@ -253,7 +253,7 @@ extern "C" void objSetPos(ObjStat *arg0, float *arg1)
         actor->m_dirty = 1;
         SctCell *secta = arg0->m_secta;
         if (secta == 0 || (arg0->m_flg & 0x40)) {
-            objSetSector(arg0, func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
+            objSetSector(arg0, gamFindSector(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
         }
     }
 }
@@ -271,7 +271,7 @@ extern "C" void objSetRot(ObjStat *arg0, float *arg1)
 
 extern "C" int objMoveTo(ObjStat *arg0, float *arg1)
 {
-    SctCell *a = func_001D8064(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *a = gamFindSector(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     if (a != 0) {
         objSetSector(arg0, a);
         arg1[1] = arg0->m_posParam[1];
@@ -283,15 +283,15 @@ extern "C" int objMoveTo(ObjStat *arg0, float *arg1)
 
 extern "C" int objCanStandAt(ObjStat *arg0, float *arg1)
 {
-    return func_001D8064(&D_007812C0, arg1, arg0->m_secta,
+    return gamFindSector(&D_007812C0, arg1, arg0->m_secta,
                            (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2) != 0;
 }
 
 extern "C" void objPutOnGround(ObjStat *arg0, float *arg1)
 {
-    SctCell *secta = func_001D8064(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *secta = gamFindSector(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     objSetSector(arg0, secta);
-    float y = func_001D817C(&D_007812C0, secta, arg1, 0);
+    float y = gamGetGroundY(&D_007812C0, secta, arg1, 0);
     if (y != 100000.0f) {
         arg1[1] = y;
     }
@@ -304,9 +304,9 @@ extern "C" float objGetGroundHeight(ObjStat *arg0)
 
     if (arg0->m_secta == 0) {
         int r = func_001F6878((unsigned int)arg0->m_oid);
-        func_001D7EB8(&D_007812C0, r);
-        var_s2 = func_001D7F48(&D_007812C0, arg0->m_posParam, 0);
-        func_001D7EB8(&D_007812C0, 0);
+        gamUseSectorLayer(&D_007812C0, r);
+        var_s2 = gamFindSectorAt(&D_007812C0, arg0->m_posParam, 0);
+        gamUseSectorLayer(&D_007812C0, 0);
         if (var_s2 != 0) {
             objSetSector(arg0, var_s2);
         } else {
@@ -314,7 +314,7 @@ extern "C" float objGetGroundHeight(ObjStat *arg0)
         }
     }
     objGetPos(arg0, arg0->m_posParam);
-    return func_001D817C(&D_007812C0, var_s2, arg0->m_posParam, 0);
+    return gamGetGroundY(&D_007812C0, var_s2, arg0->m_posParam, 0);
 }
 
 extern "C" int objSetSector(ObjStat *arg0, SctCell *arg1)
@@ -322,7 +322,7 @@ extern "C" int objSetSector(ObjStat *arg0, SctCell *arg1)
     unsigned int flg = arg0->m_flg;
     if (flg & 0x40) {
         if (!(flg & 0x10000000)) {
-            func_001D5BC8(&D_007812C0, (int)arg1, arg0->m_oid);
+            gamAddSolid(&D_007812C0, (int)arg1, arg0->m_oid);
         }
         arg0->m_secta = arg1;
         arg0->m_unk110 = arg1;
@@ -351,7 +351,7 @@ extern "C" void objUpdateSector(ObjStat *arg0)
     SctCell *newSecta;
 
     if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, arg0->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = arg0->m_secta, (secta == 0)) || !(secta->m_rect[0] <= x) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3]))) {
-        newSecta = func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+        newSecta = gamFindSector(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             objSetSector(arg0, newSecta);
         }
@@ -360,7 +360,7 @@ extern "C" void objUpdateSector(ObjStat *arg0)
 
 extern "C" void objFindSector(ObjStat *arg0)
 {
-    SctCell *secta = func_001D8064(&D_007812C0, arg0->m_posParam, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *secta = gamFindSector(&D_007812C0, arg0->m_posParam, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     if (secta != 0) {
         arg0->m_unk110 = 0;
         objSetSector(arg0, secta);
@@ -379,7 +379,7 @@ extern "C" void objUpdatePos(ObjStat *arg0, float *arg1)
     float x;
     float z;
     if ((secta == 0) || (x = pos[0], !(secta->m_rect[0] <= x)) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3])) {
-        SctCell *newSecta = func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+        SctCell *newSecta = gamFindSector(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             objSetSector(arg0, newSecta);
         }
@@ -390,7 +390,7 @@ extern "C" void objSetSectorNo(ObjStat *arg0, int arg1)
 {
     float buf[4];
 
-    objSetSector(arg0, func_001D811C(&D_007812C0, arg1, buf, 0));
+    objSetSector(arg0, gamGetSectorCenter(&D_007812C0, arg1, buf, 0));
     if (arg0->m_secta != 0) {
         objSetPos(arg0, buf);
     }
@@ -525,14 +525,14 @@ extern "C" void objSetValue(ObjStat *arg0, int arg1, void *arg2)
     }
 }
 
-extern "C" void func_001D5DA0(GamMan *, unsigned int);
+extern "C" void gamRemoveSolid(GamMan *, unsigned int);
 extern "C" void objSetHide(ObjStat *arg0, int arg1)
 {
     int idx;
 
     if (arg1 != 0) {
         if (arg0->m_flg & 0x40) {
-            func_001D5DA0(&D_007812C0, arg0->m_oid);
+            gamRemoveSolid(&D_007812C0, arg0->m_oid);
         }
     } else {
         if (arg0->m_flg & 0x40) {
@@ -1659,7 +1659,7 @@ extern "C" void fchrSetPos(ObjStat *arg0, float *arg1)
     }
     SctCell *secta = arg0->m_secta;
     if ((secta == 0) || (arg0->m_flg & 0x40)) {
-        objSetSector(arg0, func_001D8064(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
+        objSetSector(arg0, gamFindSector(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
     }
 }
 

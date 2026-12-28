@@ -45,8 +45,8 @@ extern "C" int mnuRpkOpenFont(MnuRpk *, const char *, int);
 extern "C" void mnuMcdMakeSums(MnuMcd *, unsigned char *);
 extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad);
 extern "C" void gamFadeOutIcon(GamMan *, int, int);
-extern "C" int func_001D6078(GamMan *, void *);
-extern "C" int func_001D68A0(GamMan *, void *);
+extern "C" int gamMakeSave(GamMan *, void *);
+extern "C" int gamReadSave(GamMan *, void *);
 extern "C" void func_002155F4(const char *, int, const char *);
 extern "C" int mnuMcdGetFileNum(MnuMcd *);
 extern int D_002A4530;
@@ -793,7 +793,7 @@ extern "C" void *mnuSvldMakeData(MnuSvld *arg0)
         func_002155F4(D_002F91E8, 0x2C4, D_002F91F8);
     }
     memset(arg0->m_saveBuf, 0, 0x3000);
-    func_001D6078(&D_007812C0, arg0->m_saveBuf);
+    gamMakeSave(&D_007812C0, arg0->m_saveBuf);
     mnuMcdMakeSums(&arg0->m_mcd, (unsigned char *)arg0->m_saveBuf);
     return arg0->m_saveBuf;
 }
@@ -803,7 +803,7 @@ extern "C" int mnuSvldReadData(MnuSvld *arg0)
     if (arg0->m_saveBuf == 0) {
         func_002155F4(D_002F91E8, 0x2D7, D_002F91F8);
     }
-    func_001D68A0(&D_007812C0, arg0->m_saveBuf);
+    gamReadSave(&D_007812C0, arg0->m_saveBuf);
     return 1;
 }
 

@@ -868,7 +868,7 @@ extern "C" int mnuItemRunMakeRoom(MnuItemView *self, const BedPad *pad)
 #include "sdk/string.h"
 #include "msg/msgman.h"
 #include "sdk/stdio.h"
-extern "C" int func_001D83D0(GamMan *, int, int, int);
+extern "C" int gamLookUpItem(GamMan *, int, int, int);
 extern "C" void mnuItemReadExtraLines(MnuItemView *self)
 {
     int i;
@@ -876,8 +876,8 @@ extern "C" void mnuItemReadExtraLines(MnuItemView *self)
 
     self->m_selItems[0] = -1;
     self->m_selLines[0] = 0;
-    for (i = 0; func_001D83D0(&D_007812C0, 0x63, i, 0) != -1; i++) {
-        unsigned int bit = func_001D83D0(&D_007812C0, 0x63, i, 3);
+    for (i = 0; gamLookUpItem(&D_007812C0, 0x63, i, 0) != -1; i++) {
+        unsigned int bit = gamLookUpItem(&D_007812C0, 0x63, i, 3);
         if (bit != (unsigned int)-1) {
             // m_words[bit >> 5], written as pointer + index: the indexed form
             // swaps the operands of the add.
@@ -888,7 +888,7 @@ extern "C" void mnuItemReadExtraLines(MnuItemView *self)
                 self->m_selItems[n++] = i;
                 self->m_selItems[n] = -1;
                 char *lines = (char *)self->m_selLines;
-                const char *s = msgGetText(func_001D83D0(&D_007812C0, 0x63, i, 5));
+                const char *s = msgGetText(gamLookUpItem(&D_007812C0, 0x63, i, 5));
                 strcpy(lines + strlen(lines), s);
             }
         }
@@ -965,7 +965,7 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         const MnuItemViewBase2 &view = *self;
         int res = self->m_selRes;
         if (res >= 0) {
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = func_001D83D0(&D_007812C0, 0x63, view.m_selItems[res], 2);
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = gamLookUpItem(&D_007812C0, 0x63, view.m_selItems[res], 2);
             ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 3;
             ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 1;
             result = 1;

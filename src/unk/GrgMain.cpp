@@ -98,7 +98,7 @@ extern int _vt$10GrgOutTest;
 
 extern "C" int func_0010423C(int, int);
 extern "C" int getPcState__9MagSystem(void *);
-extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
+extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
 extern "C" int func_00154408(GrgMain *);
 extern "C" int func_00154E20(GrgOutDisappear *);
 extern "C" short func_0015558C(GrgOutWalk *);
@@ -489,7 +489,7 @@ int GrgOutCatch::exec()
             float pcPos[4];
             objGetPos((ObjStat *)pc, pcPos);
             objGetPos((ObjStat *)self->m_objStat, selfPos);
-            SctCell *sect = func_001D7F48(&D_007812C0, selfPos, 0);
+            SctCell *sect = gamFindSectorAt(&D_007812C0, selfPos, 0);
             if (sect == 0) {
                 return 0xA;
             }

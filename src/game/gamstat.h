@@ -1,13 +1,13 @@
 // game/gamstat.h: Game status / collision / sector-query methods of GamMan
-// (0x001D5610..0x001D84C7) and GamTrg0 constructor (func_001D84C8).
+// (0x001D5610..0x001D84C7) and GamTrg0 constructor (valueTableAlloc).
 //
 // Evidence:
-// - Every function in game/gamstat.cpp except func_001D84C8 operates on
+// - Every function in game/gamstat.cpp except valueTableAlloc operates on
 //   GamMan (D_007812C0, game/gamman.h), ACHRstat/ObjStat (game/gamtrg.h),
 //   SctMap/SctLayer/SctCell/SctCellPath (unk/WrdSrv.h inside MagScene
 //   D_006FBD80), GamTaskMan (D_007A3D80, game/gamsnd.h), and TskAvoidMove
 //   (unk/TskMsgMan.h).
-// - func_001D84C8 initializes GamTrg0 (game/gamtrg.h) via BedMemory::alloc
+// - valueTableAlloc initializes GamTrg0 (game/gamtrg.h) via BedMemory::alloc
 //   with source path "game/gamstat.cpp" lines 0x1F and 0x21.
 // - RTTI strings D_002FC3D8..D_002FC3F8 name 8ACHRstat, 8FCHRstat, 6GamMan.
 #ifndef GAME_GAMSTAT_H
@@ -30,7 +30,7 @@
 #include "unk/WrdSrv.h"
 #include "unk/TskMsgMan.h"
 
-// Save-data record layouts serialized by func_001D6078 and loaded by func_001D68A0.
+// Save-data record layouts serialized by gamMakeSave and loaded by gamReadSave.
 struct GamSaveHeader {
     char m_magic[8];                // +0x00 ("FEB_SAVE")
     char m_ver[8];                  // +0x08
@@ -106,33 +106,33 @@ int scrLoadVarsB(ScrMan *, void *);
 void func_0021838C(char *, const char *, int);
 
 // Functions defined in game/gamstat.cpp.
-int func_001D5610(GamMan *, unsigned int);
-int func_001D56F4(GamMan *, const u_long128 *, GamStatOut *);
+int gamIsTouching(GamMan *, unsigned int);
+int gamFindPcHit(GamMan *, const u_long128 *, GamStatOut *);
 int func_001D58D8(GamMan *, float *, float);
-int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
-void func_001D5BC8(GamMan *, int, unsigned int);
-void func_001D5DA0(GamMan *, unsigned int);
-void func_001D5EC4(GamMan *, int);
-int func_001D6078(GamMan *, void *);
-int func_001D68A0(GamMan *, void *);
+int gamFindHit(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
+void gamAddSolid(GamMan *, int, unsigned int);
+void gamRemoveSolid(GamMan *, unsigned int);
+void gamClearSolids(GamMan *, int);
+int gamMakeSave(GamMan *, void *);
+int gamReadSave(GamMan *, void *);
 void func_001D7B00(void);
-int func_001D7B08(GamMan *, unsigned int, int);
-int func_001D7C20(GamMan *, void *, unsigned int, GamStatOut *, unsigned int);
-float func_001D7DE4(GamMan *, float *);
-void func_001D7EB8(GamMan *, int);
-SctCell *func_001D7ED4(GamMan *, int, int);
-SctCell *func_001D7F48(GamMan *, float *, int);
-SctCell *func_001D7FB8(GamMan *, float *, int *, int);
-SctCell *func_001D8064(GamMan *, float *, SctCell *, int);
+int gamGetSectorIdIn(GamMan *, unsigned int, int);
+int gamCheckSolids(GamMan *, void *, unsigned int, GamStatOut *, unsigned int);
+float gamGetGroundYAt(GamMan *, float *);
+void gamUseSectorLayer(GamMan *, int);
+SctCell *gamGetSector(GamMan *, int, int);
+SctCell *gamFindSectorAt(GamMan *, float *, int);
+SctCell *gamFindNextSector(GamMan *, float *, int *, int);
+SctCell *gamFindSector(GamMan *, float *, SctCell *, int);
 void func_001D8114(void);
-SctCell *func_001D811C(GamMan *, int, float *, int);
-float func_001D817C(GamMan *, SctCell *, float *, int);
-int func_001D81C4(GamMan *, int, int, int, int, int, int);
-int func_001D81F0(GamMan *, int, int, int, SctCellPath *);
-int func_001D836C(GamMan *, int);
-void func_001D83C0(GamMan *, int);
-int func_001D83D0(GamMan *, int, int, int);
-void func_001D84C8(GamTrg0 *, int, int);
+SctCell *gamGetSectorCenter(GamMan *, int, float *, int);
+float gamGetGroundY(GamMan *, SctCell *, float *, int);
+int gamGetPathLength(GamMan *, int, int, int, int, int, int);
+int gamFindPath(GamMan *, int, int, int, SctCellPath *);
+int gamGetSectorFlags(GamMan *, int);
+void gamSetSectorLayer(GamMan *, int);
+int gamLookUpItem(GamMan *, int, int, int);
+void valueTableAlloc(GamTrg0 *, int, int);
 
 } // extern "C"
 

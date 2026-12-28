@@ -39,7 +39,7 @@ extern int D_007A34CC;
 extern int D_007A32CC;
 extern "C" int gamGetBullets(GamMan *);
 extern "C" void gamUseBullet(GamMan *);
-extern "C" int func_001D56F4(GamMan *, const u_long128 *, GamStatOut *);   // game/gamstat.h
+extern "C" int gamFindPcHit(GamMan *, const u_long128 *, GamStatOut *);   // game/gamstat.h
 
 extern "C" int func_0011C464(MagLifePC *self)
 {
@@ -369,7 +369,7 @@ extern "C" int func_0011CCD4(MagLifePC *self, const u_long128 *thePos, int *theO
 {
     GamStatOut out;
     DogVector pos(*(const DogVector *)thePos);
-    int r = func_001D56F4(&D_007812C0, (const u_long128 *)&pos, &out);
+    int r = gamFindPcHit(&D_007812C0, (const u_long128 *)&pos, &out);
     if (theOut) {
         *theOut = out.m_oid;
     }

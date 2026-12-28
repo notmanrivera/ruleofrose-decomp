@@ -1,7 +1,7 @@
 #include "include_asm.h"
 #include "game/gamstat.h"
 
-extern "C" int func_001D5610(GamMan *arg0, unsigned int arg1)
+extern "C" int gamIsTouching(GamMan *arg0, unsigned int arg1)
 {
     if (gamExists(arg0, arg1) == 0) {
         return 0;
@@ -21,16 +21,16 @@ extern "C" int func_001D5610(GamMan *arg0, unsigned int arg1)
     register int zero PS2_REG("$6") = 0;
     arg0->m_statRadius = func_001D4A3C(arg0, arg1, zero);
     arg0->m_statCbRaw = D_002FC1D8;
-    return func_001D7C20(arg0, unk114, arg1, 0, 0);
+    return gamCheckSolids(arg0, unk114, arg1, 0, 0);
 }
 
-extern "C" int func_001D56F4(GamMan *arg0, const u_long128 *arg1, GamStatOut *arg2)
+extern "C" int gamFindPcHit(GamMan *arg0, const u_long128 *arg1, GamStatOut *arg2)
 {
     ACHRstat *pc = arg0->m_pc;
     if (pc->m_flg & 0x80) {
         return 0;
     }
-    SctCell *secta = func_001D8064(arg0, (float *)arg1, pc->m_secta, 0);
+    SctCell *secta = gamFindSector(arg0, (float *)arg1, pc->m_secta, 0);
     {
         register u_long128 *dst PS2_REG("$2") = (u_long128 *)arg0->m_unk225B0;
         do {
@@ -41,7 +41,7 @@ extern "C" int func_001D56F4(GamMan *arg0, const u_long128 *arg1, GamStatOut *ar
     register int zero PS2_REG("$6") = 0;
     arg0->m_statRadius = func_001D4A3C(arg0, arg0->m_pcOid, zero);
     arg0->m_statCbRaw = D_002FC1D8;
-    int ret = func_001D7C20(arg0, secta, arg0->m_pcOid, arg2, arg0->m_dogOid);
+    int ret = gamCheckSolids(arg0, secta, arg0->m_pcOid, arg2, arg0->m_dogOid);
     if (ret != 0 && arg2 != 0) {
         unsigned int oid = arg2->m_oid;
         switch ((oid >> 23) & 0x1F) {
@@ -73,7 +73,7 @@ extern "C" int func_001D58D8(GamMan *arg0, float *arg1, float fparg0)
     if (temp_v1 == 0 || (temp_v1->m_flg & 0x80)) {
         return 0;
     }
-    func_001D8064(p0, p1, temp_v1->m_secta, 0);
+    gamFindSector(p0, p1, temp_v1->m_secta, 0);
     do {
         register u_long128 *dst1 PS2_REG("$2") = (u_long128 *)p0->m_unk225B0;
         register u_long128 tmp1 PS2_REG("$6") = *(u_long128 *)p1;
@@ -111,7 +111,7 @@ extern "C" int func_001D58D8(GamMan *arg0, float *arg1, float fparg0)
     return result;
 }
 
-extern "C" int func_001D5A0C(GamMan *arg0, const u_long128 *arg1, unsigned int arg2, unsigned int arg3, int arg4, GamStatOut *arg5)
+extern "C" int gamFindHit(GamMan *arg0, const u_long128 *arg1, unsigned int arg2, unsigned int arg3, int arg4, GamStatOut *arg5)
 {
     GamStatOut sp10;
     int ret;
@@ -133,7 +133,7 @@ extern "C" int func_001D5A0C(GamMan *arg0, const u_long128 *arg1, unsigned int a
     arg0->m_statRadius = (arg2 != 0) ? func_001D4A3C(ctx, arg2, 0) : 25.0f;
     arg0->m_statCbRaw = D_002FC1D8;
 
-    ret = func_001D7C20(arg0, 0, arg2, &sp10, arg3);
+    ret = gamCheckSolids(arg0, 0, arg2, &sp10, arg3);
     if (arg5 != 0 && ret != 0) {
         *arg5 = sp10;
         {
@@ -152,7 +152,7 @@ extern "C" int func_001D5A0C(GamMan *arg0, const u_long128 *arg1, unsigned int a
     return ret;
 }
 
-extern "C" void func_001D5BC8(GamMan *arg0, int arg1, unsigned int arg2)
+extern "C" void gamAddSolid(GamMan *arg0, int arg1, unsigned int arg2)
 {
     GamList<GamStatElem>::iterator it;
     GamList<GamStatElem>::iterator last;
@@ -176,7 +176,7 @@ extern "C" void func_001D5BC8(GamMan *arg0, int arg1, unsigned int arg2)
     arg0->m_statList->push_back(elem);
 }
 
-extern "C" void func_001D5DA0(GamMan *arg0, unsigned int arg1)
+extern "C" void gamRemoveSolid(GamMan *arg0, unsigned int arg1)
 {
     GamList<GamStatElem>::iterator it;
     GamList<GamStatElem>::iterator last;
@@ -194,7 +194,7 @@ extern "C" void func_001D5DA0(GamMan *arg0, unsigned int arg1)
     }
 }
 
-extern "C" void func_001D5EC4(GamMan *arg0, int arg1)
+extern "C" void gamClearSolids(GamMan *arg0, int arg1)
 {
     GamList<GamStatElem>::iterator it;
     GamList<GamStatElem>::iterator last;
@@ -222,7 +222,7 @@ extern "C" void func_001D5EC4(GamMan *arg0, int arg1)
     }
 }
 
-extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
+extern "C" int gamMakeSave(GamMan *arg0, void *theBuf)
 {
     unsigned char *p = (unsigned char *)theBuf;
     unsigned char *start = p;
@@ -391,7 +391,7 @@ static inline GamItem *itemAt_68A0(GamItem *base, int idx)
     return base + idx;
 }
 
-extern "C" int func_001D68A0(GamMan *arg0, void *arg1)
+extern "C" int gamReadSave(GamMan *arg0, void *arg1)
 {
     char *p = (char *)arg1;
     GamSaveHeader *hdr = (GamSaveHeader *)p;
@@ -616,7 +616,7 @@ extern "C" void func_001D7B00(void)
 {
 }
 
-extern "C" int func_001D7B08(GamMan *arg0, unsigned int arg1, int arg2)
+extern "C" int gamGetSectorIdIn(GamMan *arg0, unsigned int arg1, int arg2)
 {
     float pos[4];
     SctCell *out[4];
@@ -640,11 +640,11 @@ extern "C" int func_001D7B08(GamMan *arg0, unsigned int arg1, int arg2)
     if (*p == 0) {
         return -1;
     }
-    func_001D83C0(arg0, 0);
+    gamSetSectorLayer(arg0, 0);
     return (*p)->m_id;
 }
 
-extern "C" int func_001D7C20(GamMan *arg0, void *arg1, unsigned int arg2, GamStatOut *arg3, unsigned int arg4)
+extern "C" int gamCheckSolids(GamMan *arg0, void *arg1, unsigned int arg2, GamStatOut *arg3, unsigned int arg4)
 {
     GamList<GamStatElem>::iterator it;
     GamList<GamStatElem>::iterator last;
@@ -673,7 +673,7 @@ extern "C" int func_001D7C20(GamMan *arg0, void *arg1, unsigned int arg2, GamSta
     return 0;
 }
 
-extern "C" float func_001D7DE4(GamMan *arg0, float *arg1)
+extern "C" float gamGetGroundYAt(GamMan *arg0, float *arg1)
 {
     SctCell *sp[4];
     func_0017C340(D_006FBD80.getSctMap(), arg1, sp, 0, 40.0f, 0.0f);
@@ -690,31 +690,31 @@ extern "C" float func_001D7DE4(GamMan *arg0, float *arg1)
         }
         p = sp[i];
     }
-    return func_001D817C(arg0, p, arg1, i);
+    return gamGetGroundY(arg0, p, arg1, i);
 }
 
-extern "C" void func_001D7EB8(GamMan *arg0, int arg1)
+extern "C" void gamUseSectorLayer(GamMan *arg0, int arg1)
 {
-    func_001D83C0(arg0, arg1);
+    gamSetSectorLayer(arg0, arg1);
 }
 
-extern "C" SctCell *func_001D7ED4(GamMan *arg0, int arg1, int arg2)
+extern "C" SctCell *gamGetSector(GamMan *arg0, int arg1, int arg2)
 {
-    func_001D83C0(arg0, arg2);
+    gamSetSectorLayer(arg0, arg2);
     return D_007811B4[arg2].getCell(arg1);
 }
 
-extern "C" SctCell *func_001D7F48(GamMan *arg0, float *arg1, int arg2)
+extern "C" SctCell *gamFindSectorAt(GamMan *arg0, float *arg1, int arg2)
 {
     SctCell *sp[4];
-    func_001D83C0(arg0, arg2);
+    gamSetSectorLayer(arg0, arg2);
     func_0017C340(D_006FBD80.getSctMap(), arg1, sp, 0, 40.0f, 0.0f);
     return sp[arg2];
 }
 
-extern "C" SctCell *func_001D7FB8(GamMan *arg0, float *arg1, int *arg2, int arg3)
+extern "C" SctCell *gamFindNextSector(GamMan *arg0, float *arg1, int *arg2, int arg3)
 {
-    func_001D83C0(arg0, arg3);
+    gamSetSectorLayer(arg0, arg3);
     SctLayer *entry = &D_007811B4[arg3];
     int idx = func_0017DED0(entry, *arg2, arg1, 40.0f);
     if (idx == -1) {
@@ -723,10 +723,10 @@ extern "C" SctCell *func_001D7FB8(GamMan *arg0, float *arg1, int *arg2, int arg3
     return entry->getCell(idx);
 }
 
-extern "C" SctCell *func_001D8064(GamMan *arg0, float *arg1, SctCell *arg2, int arg3)
+extern "C" SctCell *gamFindSector(GamMan *arg0, float *arg1, SctCell *arg2, int arg3)
 {
     SctCell *sp[4];
-    func_001D83C0(arg0, arg3);
+    gamSetSectorLayer(arg0, arg3);
     memset(sp, 0, sizeof(sp));
     sp[arg3] = arg2;
     func_0017C340(D_006FBD80.getSctMap(), arg1, sp, arg2 != 0, 200.0f, 0.0f);
@@ -740,7 +740,7 @@ extern "C" void func_001D8114(void)
 {
 }
 
-extern "C" SctCell *func_001D811C(GamMan *arg0, int arg1, float *arg2, int arg3)
+extern "C" SctCell *gamGetSectorCenter(GamMan *arg0, int arg1, float *arg2, int arg3)
 {
     (void)arg0;
     SctLayer *entry = &D_007811B4[arg3];
@@ -751,7 +751,7 @@ extern "C" SctCell *func_001D811C(GamMan *arg0, int arg1, float *arg2, int arg3)
     return ptr;
 }
 
-extern "C" float func_001D817C(GamMan *arg0, SctCell *arg1, float *arg2, int arg3)
+extern "C" float gamGetGroundY(GamMan *arg0, SctCell *arg1, float *arg2, int arg3)
 {
     (void)arg0;
     float ret = 100000.0f;
@@ -761,13 +761,13 @@ extern "C" float func_001D817C(GamMan *arg0, SctCell *arg1, float *arg2, int arg
     return ret;
 }
 
-extern "C" int func_001D81C4(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6)
+extern "C" int gamGetPathLength(GamMan *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6)
 {
     SctCellPath stack;
     (void)arg3;
     (void)arg4;
     (void)arg5;
-    return func_001D81F0(arg0, arg6, arg1, arg2, &stack);
+    return gamFindPath(arg0, arg6, arg1, arg2, &stack);
 }
 
 static inline int sctSearchPath(SctMap *map, SctPathReq *req)
@@ -789,7 +789,7 @@ static inline SctCell *mapCell(SctMap *theMap, int theLayer, int theCell)
 }
 
 // Finds a path between two cells of a layer; the number of cells in it.
-extern "C" int func_001D81F0(GamMan *self, int theLayer, int theStart, int theEnd, SctCellPath *thePath)
+extern "C" int gamFindPath(GamMan *self, int theLayer, int theStart, int theEnd, SctCellPath *thePath)
 {
     SctPathReq req;
     SctCell *start[4];
@@ -860,18 +860,18 @@ extern "C" int func_001D8364()
     return 0;
 }
 
-extern "C" int func_001D836C(GamMan *arg0, int arg1)
+extern "C" int gamGetSectorFlags(GamMan *arg0, int arg1)
 {
     SctCell *ptr = D_007811B4[arg0->m_unk22AB0].getCell(arg1);
     return ptr->m_flags;
 }
 
-extern "C" void func_001D83C0(GamMan *arg0, int arg1)
+extern "C" void gamSetSectorLayer(GamMan *arg0, int arg1)
 {
     arg0->m_unk22AB0 = arg1;
 }
 
-extern "C" int func_001D83D0(GamMan *arg0, int arg1, int arg2, int arg3)
+extern "C" int gamLookUpItem(GamMan *arg0, int arg1, int arg2, int arg3)
 {
     (void)arg0;
     int ret = -1;
@@ -927,7 +927,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC3E8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC3F8);
 
-extern "C" void func_001D84C8(GamTrg0 *arg0, int arg1, int arg2)
+extern "C" void valueTableAlloc(GamTrg0 *arg0, int arg1, int arg2)
 {
     int size = arg2 * 2;
     arg0->m_keys = (unsigned short *)D_006E9800.alloc(size, "game/gamstat.cpp", 0x1F, 0, 2);

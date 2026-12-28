@@ -15,8 +15,8 @@ extern "C" int memcmp(const void *, const void *, __SIZE_TYPE__);
 extern "C" int gamIsMessageOpen(GamMan *self);
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" void gamEquipItem(GamMan *self, unsigned short uid);
-extern "C" int func_001D6078(GamMan *self, void *buf);
-extern "C" int func_001D68A0(GamMan *self, void *buf);
+extern "C" int gamMakeSave(GamMan *self, void *buf);
+extern "C" int gamReadSave(GamMan *self, void *buf);
 
 enum { ITEM_NONE = 0xA00, SIZE = 0x3000, SETTLED = 30 };       // the size of a file on the card; frames she has been free to move
 static int s_buf[SIZE / 4];
@@ -42,7 +42,7 @@ static void here()
 static bool save(int which)
 {
     memset(s_buf, 0, SIZE);
-    func_001D6078(&D_007812C0, s_buf);
+    gamMakeSave(&D_007812C0, s_buf);
     const bool all = ror_save_file(which, s_buf, SIZE, 1) != 0;
     s_ours = s_ours || all;
     return all;
@@ -56,7 +56,7 @@ static bool load(int which)
         return false;
     // the one in her hand goes with its actor; as at the title, none is there
     gamEquipItem(&D_007812C0, ITEM_NONE);
-    func_001D68A0(&D_007812C0, s_buf);
+    gamReadSave(&D_007812C0, s_buf);
     // one saved in a fight she was losing is no use: half her health at least
     ACHRstat *pc = D_007812C0.m_pc;
     const int half = ((GamUnqA0 *)pc->m_unk424)->m_stat.m_maxLp / 2;

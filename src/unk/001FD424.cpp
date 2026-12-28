@@ -221,8 +221,8 @@ extern "C" int func_001FDDB8(TskEnemyAct *arg0)
         pos1[0] = pos0[0] + sinf(yaw) * dist;
         pos1[2] = pos0[2] + cosf(yaw) * dist;
         pos1[1] = 0.0f;
-        if (func_001D7F48(&D_007812C0, pos1, 0) != 0 &&
-            func_001D5A0C(&D_007812C0, pos1, arg0->m_oid, 0, 0, 0) == 0) {
+        if (gamFindSectorAt(&D_007812C0, pos1, 0) != 0 &&
+            gamFindHit(&D_007812C0, pos1, arg0->m_oid, 0, 0, 0) == 0) {
             return kBackStep[i];
         }
     }
@@ -248,8 +248,8 @@ extern "C" int func_001FDF8C(TskEnemyAct *arg0)
         pos1[0] = pos0[0] + sinf(yaw) * dist;
         pos1[2] = pos0[2] + cosf(yaw) * dist;
         pos1[1] = 0.0f;
-        if (func_001D7F48(&D_007812C0, pos1, 0) != 0 &&
-            func_001D5A0C(&D_007812C0, pos1, arg0->m_oid, 0, 0, 0) == 0) {
+        if (gamFindSectorAt(&D_007812C0, pos1, 0) != 0 &&
+            gamFindHit(&D_007812C0, pos1, arg0->m_oid, 0, 0, 0) == 0) {
             return kFrontStep[i];
         }
     }

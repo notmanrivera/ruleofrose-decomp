@@ -441,7 +441,7 @@ struct DwfDeadEffParam {
     int m_num;
     int m_pad[20];
 };
-extern "C" float func_001D7DE4(GamMan *, float *);
+extern "C" float gamGetGroundYAt(GamMan *, float *);
 extern "C" void func_0016913C(EmyOut *);
 extern "C" int func_001042EC(int, int, int);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
@@ -466,7 +466,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
         break;
     }
     objGetPos((ACHRstat *)self->m_objStat, pos);
-    float y = func_001D7DE4(&D_007812C0, pos);
+    float y = gamGetGroundYAt(&D_007812C0, pos);
     param.m_pos[0] = pos[0];
     param.m_pos[1] = y;
     param.m_pos[2] = pos[2];

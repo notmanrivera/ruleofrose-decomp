@@ -586,7 +586,7 @@ extern "C" int func_00202234(TskEnemyMove *arg0, float *arg1)
     float yaw;
     int mot;
 
-    if (func_001D5A0C(&D_007812C0, arg1, arg0->m_oid, 0, 0, info) != 0) {
+    if (gamFindHit(&D_007812C0, arg1, arg0->m_oid, 0, 0, info) != 0) {
         func_0016A594(info[4], pos);
         yaw = atan2f(pos[0] - arg1[0], pos[2] - arg1[2]) - arg0->m_actor->getCurRotY();
         if (yaw < -3.14159265358979323846) {
@@ -638,7 +638,7 @@ extern "C" int enemyMoveTravel(TskEnemyMove *arg0, float angle)
                 return 1;
             }
         }
-        if (func_001D5A0C(&D_007812C0, &p->m_x, arg0->m_oid, 0, 0, 0) != 0) {
+        if (gamFindHit(&D_007812C0, &p->m_x, arg0->m_oid, 0, 0, 0) != 0) {
             return 2;
         }
         float diff = yaw - angle;
@@ -688,7 +688,7 @@ extern "C" int enemyMoveTravelAround(TskEnemyMove *arg0)
                 return 1;
             }
         }
-        if (func_001D5A0C(&D_007812C0, &p->m_x, arg0->m_oid, 0, 0, hit) != 0 &&
+        if (gamFindHit(&D_007812C0, &p->m_x, arg0->m_oid, 0, 0, hit) != 0 &&
             (((unsigned int)hit[4] >> 23) & 31) != 2) {
             return 2;
         }
@@ -783,7 +783,7 @@ extern "C" int func_00202E20(TskEnemyMove *arg0, float *arg1, float *arg2, int a
     if (arg0->m_hitTbl[arg0->m_sectaId] == 0) {
         return 1;
     }
-    return func_001D5A0C(&D_007812C0, arg1, arg0->m_oid, arg3, 0, 0) != 0;
+    return gamFindHit(&D_007812C0, arg1, arg0->m_oid, arg3, 0, 0) != 0;
 }
 
 void TskEnemyMove::pause(bool paused)

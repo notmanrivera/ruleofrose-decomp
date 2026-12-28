@@ -24,7 +24,7 @@ static inline GamUnqMan *gamUnq() { return D_007812C0.getUnqMan(); }
 
 // Unmangled game functions, now declared under their own names.
 extern "C" void mnuBaseAllocSlots(MnuBase *, int, int, int, int, int);
-extern "C" int func_001D83D0(GamMan *, int, int, int);
+extern "C" int gamLookUpItem(GamMan *, int, int, int);
 // The real parameter is a GamItemStock (game/gamman.h); a GamItem, which
 // has no operator=, keeps mnuStockExchange's copy as the game has it.
 extern "C" void mnuStockReadStore(MnuStock *, int);
@@ -255,11 +255,11 @@ void MnuDiary::init(int arg1)
 {
     MnuDiary *arg0 = this;
     mnuBaseAllocSlots(arg0, arg1, 0x10, 6, 2, 0x13);
-    arg0->m_unk118 = func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 0);
-    int v = *(sysWork()->m_var + func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 4));
+    arg0->m_unk118 = gamLookUpItem(&D_007812C0, 1, arg0->m_diaryId, 0);
+    int v = *(sysWork()->m_var + gamLookUpItem(&D_007812C0, 1, arg0->m_diaryId, 4));
     arg0->m_flags |= 0x40000;
     arg0->m_unk11C = v;
-    arg0->m_curPage = *(sysWork()->m_var + func_001D83D0(&D_007812C0, 1, arg0->m_diaryId, 7)) & ~1;
+    arg0->m_curPage = *(sysWork()->m_var + gamLookUpItem(&D_007812C0, 1, arg0->m_diaryId, 7)) & ~1;
     arg0->m_texPageMap = (int *)mnuHeapAlloc(0x4C);
     memset(arg0->m_texPageMap, -1, 0x4C);
     int pages = (arg0->m_info->m_pageCount / 2) + 1;
@@ -518,14 +518,14 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         }
         break;
     case 5:
-        sysWork()->m_unk44 = func_001D83D0(&D_007812C0, 1, self->m_diaryId, 2);
+        sysWork()->m_unk44 = gamLookUpItem(&D_007812C0, 1, self->m_diaryId, 2);
         int item = self->m_unk118;
         sysWork()->m_unk194 = item;
         clearBits(&scriptFlags()->m_flags, 0x04000000);
         if (func_001D44E4(&D_007812C0) != 0) {
             setBits(&scriptFlags()->m_flags, 0x02000000);
         }
-        unsigned int no = func_001D83D0(&D_007812C0, 1, self->m_diaryId, 6);
+        unsigned int no = gamLookUpItem(&D_007812C0, 1, self->m_diaryId, 6);
         unsigned int *words = scriptFlags()->m_words;
         words[no >> 5] &= ~(1 << (no & 0x1F));
         self->restoreCamera();

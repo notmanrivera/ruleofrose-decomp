@@ -365,7 +365,7 @@ extern "C" void func_001F68BC(unsigned int arg0, unsigned int arg1)
     dir[0] *= 10.0f;
     dir[2] *= 10.0f;
     sceVu0AddVector(pos3, pos1, dir);
-    if (func_001D5A0C(&D_007812C0, pos3, arg1, 0, 1, 0) == 0 && objMoveTo(obj, pos2) != 0) {
+    if (gamFindHit(&D_007812C0, pos3, arg1, 0, 1, 0) == 0 && objMoveTo(obj, pos2) != 0) {
         D_002D8F70[D_002D8F68++] = (int)arg0;
     }
 }

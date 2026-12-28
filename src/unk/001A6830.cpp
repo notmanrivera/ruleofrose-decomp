@@ -4807,7 +4807,7 @@ extern "C" int mnuItemRun(MnuItem *arg0, BedPad *arg1)
                     case 0xACE:
                         {
                             itemFlagSet(58);
-                            itemFlagSet(func_001D83D0(&D_007812C0, 2, id, 6));
+                            itemFlagSet(gamLookUpItem(&D_007812C0, 2, id, 6));
                         }
                         break;
                     }

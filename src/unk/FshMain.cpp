@@ -990,7 +990,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
             target[1] = pos[1];
             target[2] = pos[2] + (float)rz;
         }
-        target[1] = func_001D7DE4(&D_007812C0, pos);
+        target[1] = gamGetGroundYAt(&D_007812C0, pos);
         int ok;
         if (func_0016976C(pos, target) != 0) {
             func_00166B74(self, selfPos);
@@ -1389,7 +1389,7 @@ void FshOutDead::enter()
 
     objGetPos((ObjStat *)self->m_objStat, pos);
     {
-        float y = func_001D7DE4(&D_007812C0, pos);
+        float y = gamGetGroundYAt(&D_007812C0, pos);
         param.m_pos[0] = pos[0];
         param.m_pos[1] = y;
         param.m_pos[2] = pos[2];

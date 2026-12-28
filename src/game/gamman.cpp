@@ -69,7 +69,7 @@ extern "C" void setPlayer__9MagSystemii(void *, int, int);
 extern "C" int setBwnActor__9MagSystemii(void *, int, int);
 extern "C" int addPrivateColli(MagPrivateColli *, const float *, const float *);
 extern "C" void objSetValue(ObjStat *, int, void *);
-extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
+extern "C" void gamAddSolid(GamMan *, int, unsigned int);
 extern "C" void gamLoadMapPack(GamMan *, unsigned short, char *, int);
 extern BedMemory D_006E9800;
 extern const char D_002FB3C8[];
@@ -91,7 +91,7 @@ extern "C" void gamSndSetKept(GamSndMan *, const GamSndBgm *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 extern "C" void fchrSetValue(FCHRstat *, int, void *);
-extern "C" int func_001D83D0(GamMan *, int, int, int);
+extern "C" int gamLookUpItem(GamMan *, int, int, int);
 extern "C" int gamHasFreeSlot(GamMan *);
 extern "C" void fchrGetRot(ObjStat *, float *);
 extern "C" void objGetValue(ObjStat *, int, void *);
@@ -222,7 +222,7 @@ struct GamList16 {
     void clear() { m_free.splice(m_used); }
 };
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
-extern "C" void func_001D5DA0(GamMan *, unsigned int);
+extern "C" void gamRemoveSolid(GamMan *, unsigned int);
 extern "C" void func_001D3588(GamMan *);
 struct Item1A6C0 {
     int unk0;
@@ -2573,7 +2573,7 @@ extern "C" int gamAddItem(register GamMan *self, int uid, int quantity)
     ror_feat(ROR_FEAT_THING, itemId);
 #endif
     register int present = -1;
-    register int flag PS2_REG("$3") = func_001D83D0(self, 2, itemId, 3);
+    register int flag PS2_REG("$3") = gamLookUpItem(self, 2, itemId, 3);
     if (flag != present) {
         register unsigned int index PS2_REG("$4") = (unsigned int)flag >> 5;
         register unsigned int *words PS2_REG("$5") = D_007B2060->m_words;
@@ -4481,7 +4481,7 @@ extern "C" void gamDeleteFchr(GamMan *self, int theOID)
 extern "C" void gamDeletePlaced(GamMan *self, int theOID)
 {
     if (self->m_vfchrList.size() != 0) {
-        func_001D5DA0(self, theOID);
+        gamRemoveSolid(self, theOID);
 
         GamList<ObjStat *>::iterator it;
         GamList<ObjStat *>::iterator last;
@@ -4555,7 +4555,7 @@ extern "C" void gamRemoveObject(GamMan *self, int theOID)
             self->m_pcLastMot = -1;
         }
 
-        func_001D5DA0(self, theOID);
+        gamRemoveSolid(self, theOID);
         GamList<ACHRstat *>::iterator it;
         GamList<ACHRstat *>::iterator last;
         it = self->m_achrList.begin();
@@ -4585,7 +4585,7 @@ extern "C" void gamRemoveObject(GamMan *self, int theOID)
     case 2:
         if (self->m_fchrList.size() != 0 && self->hasFCHR(theOID) != 0) {
             func_001D3588(self);
-            func_001D5DA0(self, theOID);
+            gamRemoveSolid(self, theOID);
             gamDeleteFchr(self, theOID);
         }
         gamDeletePlaced(self, theOID);
@@ -5778,7 +5778,7 @@ extern "C" void gamSetEdgeCollision(GamMan *arg0, unsigned int arg1, int arg2)
         do { a0 = actor; } while (0);
         objSetValue((ObjStat *)a0, 5, (void *)arg2);
         objSetValue((ObjStat *)actor, 6, (void *)pos2);
-        func_001D5BC8(arg0, 0, arg1);
+        gamAddSolid(arg0, 0, arg1);
 
         int stack[12];
         stack[0] = 5;
@@ -5865,7 +5865,7 @@ extern "C" void gamSetBoxCollision(GamMan *self, unsigned int oid, float *box)
         objSetValue(object, 0x1003, corners);
         objSetPos(object, box);
         objSetValue(object, 0x18, &col);
-        func_001D5BC8(self, 0, oid);
+        gamAddSolid(self, 0, oid);
     }
 }
 
@@ -5958,7 +5958,7 @@ extern "C" void gamSetQuadCollision(GamMan *arg0, unsigned int arg1, GamColliQua
         p1[2] = pts[0][1];
         objSetPos((ObjStat *)actor, p1);
         objSetValue((ObjStat *)actor, 0x18, (void *)&col);
-        func_001D5BC8((GamMan *)arg0, 0, arg1);
+        gamAddSolid((GamMan *)arg0, 0, arg1);
     }
 }
 
@@ -6013,7 +6013,7 @@ extern "C" int gamSetObjFlag(GamMan *self, unsigned int oid, int flags)
         if (flags & 0x40) {
             actor->unsetFlg(0x10000080);
             objFindSector(actor);
-            func_001D5BC8(self, 0, oid);
+            gamAddSolid(self, 0, oid);
             if (((oid >> 23) & 0x1F) == 2) {
                 float height = func_001D4A3C(self, oid, 0);
                 register GamMan *manager PS2_REG("$4") = self;
@@ -6023,7 +6023,7 @@ extern "C" int gamSetObjFlag(GamMan *self, unsigned int oid, int flags)
             }
         }
         if (flags & 0x10000000) {
-            func_001D5DA0(self, oid);
+            gamRemoveSolid(self, oid);
         }
         if (flags & 1) {
             if (oid == (unsigned int)self->m_pcOid) {
@@ -6064,11 +6064,11 @@ extern "C" int gamSetObjFlag(GamMan *self, unsigned int oid, int flags)
             if (flags & 0x40) {
                 obj->updateFlg(objFlags & ~0x10000080);
                 objFindSector(obj);
-                func_001D5BC8(self, 0, oid);
+                gamAddSolid(self, 0, oid);
                 objFindSector(obj);
             }
             if (flags & 0x10000000) {
-                func_001D5DA0(self, oid);
+                gamRemoveSolid(self, oid);
             }
             if (flags & 1) {
                 gamStopGlint(self, oid);
@@ -6096,7 +6096,7 @@ extern "C" int gamClearObjFlag(GamMan *self, unsigned int oid, int flags)
     case 1: {
         ACHRstat *actor = (ACHRstat *)self->getACHRstat(oid);
         if (flags & 0x40) {
-            func_001D5DA0(self, oid);
+            gamRemoveSolid(self, oid);
             actor->setFlg(0x10000080);
             taskKill(&D_007A3D80, actor->m_unk3E8);
         }
@@ -6134,8 +6134,8 @@ extern "C" int gamClearObjFlag(GamMan *self, unsigned int oid, int flags)
             if (flags & 0x40) {
                 objFindSector(obj);
                 obj->setFlg(0x10000080);
-                func_001D5DA0(self, oid);
-                func_001D5DA0(self, oid);
+                gamRemoveSolid(self, oid);
+                gamRemoveSolid(self, oid);
             }
             if (flags & 0x10000000) {
                 objUpdateSector((ObjStat *)obj);

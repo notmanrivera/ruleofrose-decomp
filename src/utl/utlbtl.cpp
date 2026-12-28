@@ -31,7 +31,7 @@ void func_001D49D0(GamMan *g, int oid);
 #else
 void func_001D49D0(GamMan *g, int oid, float theValue);
 #endif
-int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
+int gamFindHit(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
 float func_001D4A3C(GamMan *g, unsigned int oid, int *a);   // unk/001D3B44.cpp
 int func_001D1C80(GamMan *g, unsigned int oid, int kind, void *value);   // unk/001D1BEC.cpp
 int func_00235608(float *target, float *v, float *origin, float *q);
@@ -105,14 +105,14 @@ static inline int utlPlayerOID(GamMan *g)
 
 #include "dog/dogentity.h"
 
-// 0x00104004: whether someone is at thePos (func_001D5A0C), and who.
+// 0x00104004: whether someone is at thePos (gamFindHit), and who.
 extern "C" int func_00104004(DogVector *thePos, unsigned int *theOut, float theA)
 {
     GamStatOut out;
     DogVector vec = *thePos;
     int oid = utlPlayerOID(&D_007812C0);
     func_001D49D0(&D_007812C0, oid, theA);
-    int ret = func_001D5A0C(&D_007812C0, (const u_long128 *)&vec, oid, 0, 1, &out);
+    int ret = gamFindHit(&D_007812C0, (const u_long128 *)&vec, oid, 0, 1, &out);
     if (theOut) *theOut = out.m_oid;
     return ret;
 }

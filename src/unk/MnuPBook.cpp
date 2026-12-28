@@ -27,7 +27,7 @@
 extern "C" void mnuBaseSetCamera(MnuBase *, float, float);
 extern "C" void mnuBaseHoldNoise(MnuBase *);
 extern "C" void mnuBaseAllocSlots(MnuBase *, int, int, int, int, int);
-extern "C" int func_001D83D0(GamMan *, int, int, int);
+extern "C" int gamLookUpItem(GamMan *, int, int, int);
 
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
@@ -1044,13 +1044,13 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F8048);
 extern "C" void init__8MnuPBooki(MnuPBook *self, int arg1)
 {
     mnuBaseAllocSlots(self, arg1, 0x40, 0x20, 0x40, 0x22);
-    self->m_unk118 = func_001D83D0(&D_007812C0, 1, self->m_unk114, 0);
-    self->m_unk11C = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + func_001D83D0(&D_007812C0, 1, self->m_unk114, 4));
-    unsigned int bit = func_001D83D0(&D_007812C0, 1, self->m_unk114, 6);
+    self->m_unk118 = gamLookUpItem(&D_007812C0, 1, self->m_unk114, 0);
+    self->m_unk11C = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + gamLookUpItem(&D_007812C0, 1, self->m_unk114, 4));
+    unsigned int bit = gamLookUpItem(&D_007812C0, 1, self->m_unk114, 6);
     if (*(((MagGameFlags *)D_007A4440.m_varBufB)->m_words + (bit >> 5)) & (1 << (bit & 0x1F))) {
         self->m_flags |= 0x40000;
     }
-    int page = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + func_001D83D0(&D_007812C0, 1, self->m_unk114, 7));
+    int page = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + gamLookUpItem(&D_007812C0, 1, self->m_unk114, 7));
     int cur = page - 1;
     self->m_curPage = cur;
     if ((cur & 1) == 0) {
@@ -1371,14 +1371,14 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         }
         break;
     case 5: {
-        PBookStateObject1(&D_007A4440)->m_unk44 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 2);
+        PBookStateObject1(&D_007A4440)->m_unk44 = gamLookUpItem(&D_007812C0, 1, arg0->m_unk114, 2);
         int page = arg0->m_unk118;
         PBookStateSetPage(PBookStateObject1(&D_007A4440), page);
         PBookStateClear(PBookStateObject2(&D_007A4440) + 1, 0x04000000);
         if (func_001D44E4(&D_007812C0) != 0) {
             PBookStateSet(PBookStateObject2(&D_007A4440) + 1, 0x02000000);
         }
-        temp_v0_3 = func_001D83D0(&D_007812C0, 1, arg0->m_unk114, 6);
+        temp_v0_3 = gamLookUpItem(&D_007812C0, 1, arg0->m_unk114, 6);
         PBookStateBitClear(PBookStateObject2(&D_007A4440), temp_v0_3);
         var_s2 = 1;
         arg0->restoreCamera();

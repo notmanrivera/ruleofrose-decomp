@@ -121,8 +121,8 @@ struct GamElem22470 {
 };
 
 
-// m_statList's element, 16 bytes (game/gamstat.cpp: func_001D5BC8, func_001D5DA0,
-// func_001D5EC4, func_001D7C20).
+// m_statList's element, 16 bytes (game/gamstat.cpp: gamAddSolid, gamRemoveSolid,
+// gamClearSolids, gamCheckSolids).
 struct GamStatElem {
     unsigned int m_oid;
     int m_unk04;
@@ -131,7 +131,7 @@ struct GamStatElem {
 };
 
 // Collision/status hit output (0x20 bytes, 8-byte aligned) written by
-// func_001D7C20 callbacks and copied to callers of func_001D5A0C / func_001D56F4;
+// gamCheckSolids callbacks and copied to callers of gamFindHit / gamFindPcHit;
 // func_001D544C (unk/001D3B44.cpp) fills one too, and its callers print m_oid.
 struct GamStatOut {
     int m_unk00;                    // +0x00
@@ -144,7 +144,7 @@ struct GamStatOut {
     int m_unk1C;                    // +0x1C
 } ALIGNED(8);
 
-// m_statCbRaw: the 8-byte pointer to member m_statCb that func_001D7C20 calls,
+// m_statCbRaw: the 8-byte pointer to member m_statCb that gamCheckSolids calls,
 // copied as two words (ldl/ldr aligned to 4).
 struct GamCb225D0 {
     int m_w0;
@@ -299,7 +299,7 @@ public:
     int m_camDepth;                                 // +0x22530
     unsigned char m_pad22534[0xC];
     MagFogParam m_savedFog[3];                      // +0x22540: gamPushFog saves the scene's fog (m_fogBlock.m_cur) here, sceneFadeFog puts it back; m_color[0] -1.0f means unused
-    float m_statRadius;                             // +0x225A0: the queried object's radius (func_001D4A3C), set before func_001D7C20
+    float m_statRadius;                             // +0x225A0: the queried object's radius (func_001D4A3C), set before gamCheckSolids
     float m_unk225A4;                               // +0x225A4
     unsigned char m_pad225A8[0x8];
     float m_unk225B0[4];                            // +0x225B0

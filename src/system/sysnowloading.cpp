@@ -3017,7 +3017,7 @@ extern "C" int func_001D2334(GamMan *, unsigned int, int, int);
 extern "C" void func_001D2428(GamMan *, unsigned int, int);
 extern "C" void func_001D480C(GamMan *, unsigned int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
-extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
+extern "C" void gamAddSolid(GamMan *, int, unsigned int);
 extern "C" void gamSetBoxCollision(GamMan *, unsigned int, float *);
 extern "C" void gamSetQuadCollision(GamMan *, unsigned int, GamColliQuad *);
 extern "C" void gamSetDamageFlag(GamMan *, unsigned int, unsigned int);
@@ -3171,7 +3171,7 @@ extern "C" int func_00209D4C(unsigned int theCmd, int theArg, int theArg2, int t
         pts[2][1] = -s * w + c * d + box.m_z;
         func_001D1D5C(&D_007812C0, theOid, 0x1003, pts);
         gamSetPos(&D_007812C0, theOid, &box.m_x);
-        func_001D5BC8(&D_007812C0, 0, theOid);
+        gamAddSolid(&D_007812C0, 0, theOid);
         break;
     }
     case 54:

@@ -124,7 +124,7 @@ struct GamUnq200 {
     int m_unk1FC;
 };
 
-// Small lookup table helper (ctor func_001D84C8 in game/gamstat.cpp; methods
+// Small lookup table helper (ctor valueTableAlloc in game/gamstat.cpp; methods
 // valueTableDtor-0x001D8778 in game/gamtrg.cpp; 0x20 bytes in emy/emy_main.cpp).
 struct GamTrg0 {
     unsigned int m_count;           // +0x00

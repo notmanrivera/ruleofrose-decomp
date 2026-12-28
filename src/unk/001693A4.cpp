@@ -44,8 +44,8 @@ extern const char *D_00298DE8[];
 extern "C" void fchrSetValue(FCHRstat *, int, void *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" EmyMain *func_001636A4(EmyManager *, int);
-extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
-extern "C" int func_001D81C4(GamMan *, int, int, int, int, int, int);   // game/gamstat.h
+extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
+extern "C" int gamGetPathLength(GamMan *, int, int, int, int, int, int);   // game/gamstat.h
 extern "C" void valueTableDtor(GamTrg0 *, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_0010423C(int theMin, int theMax);
@@ -184,15 +184,15 @@ extern "C" int func_001696FC(EmyBrain *arg0, int arg1)
 
 extern "C" int func_0016976C(const float *arg0, const float *arg1)
 {
-    SctCell *p0 = func_001D7F48(&D_007812C0, (float *)arg0, 0);
-    SctCell *p1 = func_001D7F48(&D_007812C0, (float *)arg1, 0);
+    SctCell *p0 = gamFindSectorAt(&D_007812C0, (float *)arg0, 0);
+    SctCell *p1 = gamFindSectorAt(&D_007812C0, (float *)arg1, 0);
     if (p1 != 0 && p0 != 0) {
         int a = p0->m_id;
         int b = p1->m_id;
         if (a == b) {
             return 1;
         }
-        if (func_001D81C4(&D_007812C0, a, b, 0, 0, 0, 0) != 0) {
+        if (gamGetPathLength(&D_007812C0, a, b, 0, 0, 0, 0) != 0) {
             return 1;
         }
     }

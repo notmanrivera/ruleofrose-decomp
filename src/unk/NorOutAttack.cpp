@@ -46,7 +46,7 @@ extern "C" void norStruggle(NorOutAttack *);
 extern "C" void func_00152F3C(NorOutAttack *);
 extern "C" int func_001536CC(void);
 extern "C" float func_00167E38(EmyOut *);
-extern "C" float func_001D7DE4(GamMan *, float *);
+extern "C" float gamGetGroundYAt(GamMan *, float *);
 
 static inline void NorInc(int *p) { (*p)++; }
 
@@ -921,7 +921,7 @@ block_11:
                         stack.flags[2] = 1;
                     }
                 }
-                stack.target[1] += func_001D7DE4(&D_007812C0, &stack.origin[0]);
+                stack.target[1] += gamGetGroundYAt(&D_007812C0, &stack.origin[0]);
                 if (func_0016976C(&stack.origin[0], &stack.target[0]) == 0) {
                     tries += 1;
                 } else {

@@ -958,8 +958,8 @@ extern "C" void movePathAim(TskMovePointPath *arg0)
 }
 
 extern "C" int func_001F6878(unsigned int);
-extern "C" int func_001D7B08(GamMan *, unsigned int, int);
-extern "C" int func_001D81F0(GamMan *, int, int, int, SctCellPath *);
+extern "C" int gamGetSectorIdIn(GamMan *, unsigned int, int);
+extern "C" int gamFindPath(GamMan *, int, int, int, SctCellPath *);
 extern int D_002FDDA0;
 extern int D_002FDDA8;
 extern int D_002FDDB0;
@@ -982,7 +982,7 @@ TskMoveSectaFindPath::TskMoveSectaFindPath(unsigned int theOid, int theSecta, in
     achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1104, (void *)&m_rotSpeed);
     temp_v0_2 = func_001F6878(m_oid);
     if (temp_v0_2 != 0) {
-        m_unk224 = func_001D7B08(&D_007812C0, m_oid, temp_v0_2);
+        m_unk224 = gamGetSectorIdIn(&D_007812C0, m_oid, temp_v0_2);
     } else {
         m_unk224 = m_obj->getSectaID();
     }
@@ -998,7 +998,7 @@ TskMoveSectaFindPath::TskMoveSectaFindPath(unsigned int theOid, int theSecta, in
     if ((theTurn > 0) && (!(temp_f1 > 0.0001f) || !(temp_f1 < 1.0f))) {
         m_mtnSpeed = (1.0f / 60.0f);
     }
-    func_001D81F0(&D_007812C0, func_001F6878(theOid), m_unk224, m_unk228, (SctCellPath *)m_waypoints);
+    gamFindPath(&D_007812C0, func_001F6878(theOid), m_unk224, m_unk228, (SctCellPath *)m_waypoints);
     if (m_waypointNum > 0) {
         moveSectaAim(this);
     } else {
@@ -1246,10 +1246,10 @@ TskMoveSecta::TskMoveSecta(int theOid, int theType, int theNum, int theTarget, f
     case 5:
     case 10:
     case 11: {
-        int secta = func_001D7B08(&D_007812C0, m_unk18, func_001F6878(m_oid));
+        int secta = gamGetSectorIdIn(&D_007812C0, m_unk18, func_001F6878(m_oid));
         if (secta == -1) {
             m_unk0C |= 4;
-        } else if (func_001D7B08(&D_007812C0, m_oid, func_001F6878(m_oid)) == secta) {
+        } else if (gamGetSectorIdIn(&D_007812C0, m_oid, func_001F6878(m_oid)) == secta) {
             if (isMove) {
                 TskMoveTypeGen *task = new TskMoveTypeGen(m_oid, 3, m_unk18, 0, 1.0f, 1.0f / 60.0f);
                 taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
@@ -1354,7 +1354,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
         } else {
             int isMove = arg0->m_type < 6;
             int isTurn = !isMove;
-            int secta = func_001D7B08(&D_007812C0, arg0->m_unk18, func_001F6878(arg0->m_oid));
+            int secta = gamGetSectorIdIn(&D_007812C0, arg0->m_unk18, func_001F6878(arg0->m_oid));
             if (secta == -1) {
             func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
             arg0->m_unk0C = (arg0->m_unk0C & ~4) | 8;
@@ -1362,8 +1362,8 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
             } else {
             GamTaskMan *man = &D_007A3D80;
             if (taskIsAlive(man, *arg0->m_taskSlot)) taskKill(man, *arg0->m_taskSlot);
-            if (func_001D7B08(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
-                if (func_001D7B08(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
+            if (gamGetSectorIdIn(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
+                if (gamGetSectorIdIn(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
                     if (arg0->m_type < 6) {
                     TskMoveTypeGen *task = new TskMoveTypeGen(arg0->m_oid, 3, arg0->m_unk18, arg0->m_unk40, 1.0f, arg0->m_unk44);
                     taskAdd(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
@@ -1630,7 +1630,7 @@ extern "C" int func_001EEC44()
 
 extern "C" int objIsNear(unsigned int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, unsigned int, int, void *, int, unsigned int, int);
-extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
+extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
 extern "C" float func_001EF0D8(TskMovePhysic *, float);
 extern "C" float func_001EF100(TskMovePhysic *, float);
 extern "C" void fchrSetPos(ObjStat *, float *);
@@ -1682,7 +1682,7 @@ extern "C" int movePhysicStep(TskMovePhysic *arg0)
             arg0->m_flg &= ~1;
         }
     }
-    SctCell *cell = func_001D7F48(&D_007812C0, arg0->m_pos.f, 0);
+    SctCell *cell = gamFindSectorAt(&D_007812C0, arg0->m_pos.f, 0);
     if (cell && arg0->m_pos.f[1] > cell->m_center[1]) return 1;
     return 0;
 }
@@ -1836,7 +1836,7 @@ done:
     } else {
         objSetPos(arg0->m_obj, next);
         if (arg0->m_step++ > arg0->m_stepNum) {
-            if (!func_001D5A0C(&D_007812C0, next, arg0->m_oid, 0, 0, &hit)) return 1;
+            if (!gamFindHit(&D_007812C0, next, arg0->m_oid, 0, 0, &hit)) return 1;
         }
     }
     return arg0->m_time++ > arg0->m_timeLimit;
@@ -1854,7 +1854,7 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
     }
     sceVu0AddVector(pos.f, node.f, arg0->m_vel.f);
     for (int i = 0; i < 1; i++) {
-        if (func_001D5A0C(&D_007812C0, pos.f, arg0->m_oid, 0, 0, &info) == 0) {
+        if (gamFindHit(&D_007812C0, pos.f, arg0->m_oid, 0, 0, &info) == 0) {
             return 1;
         }
     }
@@ -1873,7 +1873,7 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
     next = pos.f;
     check = 0;
     arg0->m_moveCnt = 0;
-    if ((*step)++ > arg0->m_stepNum && func_001D5A0C(man, next, arg0->m_oid, check, 0, out) == 0) {
+    if ((*step)++ > arg0->m_stepNum && gamFindHit(man, next, arg0->m_oid, check, 0, out) == 0) {
         return 1;
     }
     return arg0->m_time++ > arg0->m_timeLimit;

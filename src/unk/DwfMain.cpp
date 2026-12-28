@@ -126,7 +126,7 @@ extern const int D_002F1020[];
 extern const float D_002F1030[];
 extern const int D_002F1040[];
 
-extern "C" float func_001D7DE4(GamMan *, float *);
+extern "C" float gamGetGroundYAt(GamMan *, float *);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" void fchrSetValue(FCHRstat *, int, void *);
 
@@ -1404,7 +1404,7 @@ int DwfOutWalk::exec()
             targetPos[1] = basePos[1];
             targetPos[2] = basePos[2] + (float)rz;
         }
-        targetPos[1] = func_001D7DE4(&D_007812C0, basePos);
+        targetPos[1] = gamGetGroundYAt(&D_007812C0, basePos);
         int ok;
         if (func_0016976C(basePos, targetPos) != 0) {
             func_00166B74(self, curPos);

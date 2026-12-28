@@ -19,7 +19,7 @@ extern "C" void gamControlOn(GamMan *, int);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void gamEndItemUse(GamMan *, int);
 extern "C" void func_001D4370(GamMan *, int);
-extern "C" int func_001D83D0(GamMan *, int, int, int);
+extern "C" int gamLookUpItem(GamMan *, int, int, int);
 extern "C" void scrStartSingle(ScrMan *, unsigned int, int, int, int);
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int) ASM_NOTHROW;
 struct GamSndMan;
@@ -199,7 +199,7 @@ extern "C" void func_001D3B44(GamMan *self)
         case 0xACE:
             if (!varFlags(D_007A4440)->chkFlag(0x3D)) {
                 D_007812C0.m_sysFlg |= 0x400;
-                int msg = func_001D83D0(self, 2, uid, 0);
+                int msg = gamLookUpItem(self, 2, uid, 0);
                 sceneRequestMenu(D_006E9840.getScene(), msg, 0);
                 gamEndItemUse(self, 0);
                 unsigned int flg = self->m_sysFlg2;
@@ -867,7 +867,7 @@ extern const GamCb225D0 D_002FC1D8;
 // GamMan::getACHRstat through its mangled name: a nothrow declaration (as
 // for an asm function) is what makes func_001D544C below match.
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
-extern "C" int func_001D7C20(GamMan *, void *, unsigned int, GamStatOut *, unsigned int);   // game/gamstat.h
+extern "C" int gamCheckSolids(GamMan *, void *, unsigned int, GamStatOut *, unsigned int);   // game/gamstat.h
 extern "C" int taskIsAlive(GamTaskMan *, int);
 extern "C" void func_001EF184(void *, unsigned int, GamStatOut *, int, int, int, int);
 extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, int arg3)
@@ -885,7 +885,7 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
     arg0->m_statRadius = func_001D4A3C(arg0, arg1, 0);
     arg0->m_statCbRaw = D_002FC1D8;
 
-    int ret = func_001D7C20(arg0, secta, arg1, arg2, 0);
+    int ret = gamCheckSolids(arg0, secta, arg1, arg2, 0);
     if (ret != 0 && arg2 != 0) {
         unsigned int oid = arg2->m_oid;
         if (arg3 == 0) {
