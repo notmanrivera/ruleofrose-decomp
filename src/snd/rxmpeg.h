@@ -76,7 +76,7 @@ extern RxMpegPlayer D_007B40C0;
 
 // Plays the movie theName at theW x theH (snd/rxmpeg.cpp).
 extern "C" int movieOpen(RxMpegPlayer *self, const char *theName, int theW, int theH);
-// The player's state (func_00182BFC); the RxMpegPlayer is not read.
+// The player's state (movieHasBuffered); the RxMpegPlayer is not read.
 extern "C" int movieIsReady(RxMpegPlayer *self);
 // Whether the movie has ended (TskMovie); snd/rxmpeg.cpp.
 extern "C" int movieIsEnding(RxMpegPlayer *self);

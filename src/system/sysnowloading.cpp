@@ -43,7 +43,7 @@ extern "C" int emyManGetState(EmyManager *, int);
 extern "C" int func_00163B80(EmyManager *, int);
 extern "C" void func_00163BB8(EmyManager *, int);
 extern "C" int emyManIsFlag30Bit0(EmyManager *, int);
-extern "C" int func_00182BE8();
+extern "C" int movieGetFrameNo();
 extern "C" int cineScoShow(S2dCineSco *, int);
 extern "C" int cineScoHide(S2dCineSco *, int);
 extern "C" void gamResetWorld(GamMan *);
@@ -4748,7 +4748,7 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
       break;
 
     case 5:
-      return func_00182BE8();
+      return movieGetFrameNo();
 
     case 0:
 

@@ -35,7 +35,7 @@ extern "C" int func_00103484();             // the vibration option
 // global objects), the sequencer and a debug print.
 #include "snd/rxmpeg.h"    // D_007B40C0 and movieSetField
 #include "snd/sndman.h"    // D_007B2580 and sndStep
-extern "C" void func_00182118(int theCount);
+extern "C" void movieSetVCount(int theCount);
 // (These lines replace four local declarations one for one, so the
 // asserts' __LINE__s below stay.)
 extern "C" void rxThVSync(int);
@@ -71,7 +71,7 @@ struct MagBmpHeader {
 int vsyncHandler(int)
 {
     MagSystem::m_v_count++;
-    func_00182118(MagSystem::m_v_count);
+    movieSetVCount(MagSystem::m_v_count);
     if (MagSystem::m_v_count >= MagSystem::m_v_rate) {
         MagSystem::m_v_count = 0;
         iSignalSema(MagSystem::m_v_sema);

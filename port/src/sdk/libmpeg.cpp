@@ -1,10 +1,10 @@
 // libmpeg over the port's own decoder (host/mpeg2.cpp). The game's callbacks
 // stay in charge of the data, as on the PS2: the demuxer hands them the
 // packets, and when the decoder runs dry the "no data" callback starts an IPU
-// transfer (func_00181F5C), whose address and size are read back here.
+// transfer (movieOnNoData), whose address and size are read back here.
 //
-// On the PS2 the pictures are decoded by a background thread, func_00182154.
-// Here background_work() runs its body, func_001822C4, once per vsync.
+// On the PS2 the pictures are decoded by a background thread, movieDecodeThread.
+// Here background_work() runs its body, movieDecodeOnce, once per vsync.
 #include "../host/mpeg2.h"
 #include "../enhance.h"
 #include "../host/runtime.h"
@@ -15,8 +15,8 @@
 using namespace ror;
 
 extern "C" {
-void func_00182154();
-void func_001822C4();
+void movieDecodeThread();
+void movieDecodeOnce();
 }
 
 namespace {
@@ -224,7 +224,7 @@ int sceMpegGetPicture(SceMpeg *mp, void *theOut, int theMaxBlocks)
 int rxThAddBgFunc(void (*theFn)(), int, int, int)
 {
     ROR_SDK("rx");
-    g_background = theFn == func_00182154 ? func_001822C4 : theFn;
+    g_background = theFn == movieDecodeThread ? movieDecodeOnce : theFn;
     return 0;
 }
 
