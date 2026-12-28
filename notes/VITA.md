@@ -67,8 +67,8 @@ own program does the transformation, the lights and the fog.
 | Bones | node matrices are the third argument; weights in `m_itemData[5]` | `func_00225670` and `func_00225AF0`, which apply them, are asm |
 | Blend shapes (faces) | `func_00220670` (weights of five channels), `func_00225498` | nothing |
 | World matrix, camera | the fourth argument; `func_00226C58` | nothing |
-| Lights | the lists of `DogLightSet` before `func_0021B148`: ambient, direct, point, spot, hemi, dist | **the formula, in VU1's program**, which this repository has not taken apart |
-| Fog | `m_fogBlock`, `func_0021A158` | the function is asm, the formula in VU1 |
+| Lights | the lists of `DogLightSet` before `func_0021B148`: ambient, direct, point, spot, hemi, dist | nothing: the formulas are in [VU1.md](VU1.md) |
+| Fog | `m_fogBlock`, `func_0021A158` | the function is asm; the formula is in [VU1.md](VU1.md) |
 | Textures | `func_002193F0` and what follows (TIM2), the cache `func_00228650` | a hook that gives picture and palette. The chip reads paletted textures (G) |
 | Material: tests, blending, filter | `func_00229678`, `func_0022A050` | `func_00229380` and `func_00229B70` are asm |
 | Order | depth of the stage (`func_0021F7E0`), then of the draw (`func_00223298`) | nothing |
@@ -134,8 +134,7 @@ The tests need no Vita.
 | 7 | The same behind the Vita's library; sound, pad, files | what an emulator allows; the rest needs the console |
 | 8 | Measure on the console: logic, building the list, drawing | none without a Vita. The game is compiled at `-O0` today: optimise file by file with step 1's test, minding the results that `void` functions leave behind (task 35's report) |
 
-The largest unknown is VU1's program: read it before step 6, since lights and fog
-depend on it. The largest risk is speed, and only the last step measures it.
+What VU1's program computes is in [VU1.md](VU1.md). The largest risk is speed, and only the last step measures it.
 
 ## Not known
 
