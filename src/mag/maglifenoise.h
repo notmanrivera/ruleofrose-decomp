@@ -9,7 +9,7 @@
 
 class MagLifeNoise : public MagLife {
 public:
-    int m_level;                    // +0x30: noise strength; drawn only while nonzero (func_00130DE0 sets it)
+    int m_level;                    // +0x30: noise strength; drawn only while nonzero (noiseSetLevel sets it)
     int m_tex;                      // +0x34: the "noise" texture (MagScene::m_common_tex[1])
     MagLifeNoise();
     virtual ~MagLifeNoise() {}
@@ -17,6 +17,6 @@ public:
 };
 STATIC_ASSERT(sizeof(MagLifeNoise) == 0x38, MagLifeNoise_size);
 
-extern "C" void func_00130DE0(MagLifeNoise *self, int theLevel);   // sets m_level
+extern "C" void noiseSetLevel(MagLifeNoise *self, int theLevel);   // sets m_level
 
 #endif

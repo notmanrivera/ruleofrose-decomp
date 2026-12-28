@@ -64,8 +64,8 @@ public:
 
     virtual int processPad(const BedPad &thePad0, const BedPad &thePad1);
     void setSize(int theW, int theH) { m_h = theH; m_w = theW; }
-    void func_0012FE30(int theW, int theH) asm("func_0012FE30");
-    void func_00130778(FntCanvas *thefontManager) asm("func_00130778");
+    void initSize(int theW, int theH) asm("initSize");
+    void setFontManager(FntCanvas *thefontManager) asm("setFontManager");
 };
 
 class MagLifeWindowDebug : public MagLifeWindow {
@@ -73,18 +73,18 @@ public:
     MagLifeWindowDebug();
 };
 
-extern "C" void func_00130214(MagLifeWindow *self, int *theX, int *theY);
+extern "C" void windowGetPosXY(MagLifeWindow *self, int *theX, int *theY);
 
-extern "C" void func_00130230(MagLifeWindow *self, int *theX, int *theY, int *theZ);
+extern "C" void windowGetPosXYZ(MagLifeWindow *self, int *theX, int *theY, int *theZ);
 
-extern "C" void func_0012FCA8(MagLifeWindow *self, int theCode, int *theA, int *theB, int *theC);
+extern "C" void windowGetCharMetrics(MagLifeWindow *self, int theCode, int *theA, int *theB, int *theC);
 
-extern "C" void func_0012FC80(MagLifeFadeKeyHole *self, float theMagnify, int theCount);
+extern "C" void keyHoleZoom(MagLifeFadeKeyHole *self, float theMagnify, int theCount);
 
-extern "C" void func_0012F7F4(MagLifeFadeKeyHole *self, int theMode, int theCount);
+extern "C" void keyHoleSet(MagLifeFadeKeyHole *self, int theMode, int theCount);
 
-extern "C" void func_001305EC(MagLifeWindow *self, const char *theStr, int theA);
+extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int theA);
 
-extern "C" void func_0012F824(MagLifeFadeKeyHole *self, MagFadeReq *theReq);
+extern "C" void keyHoleSetReq(MagLifeFadeKeyHole *self, MagFadeReq *theReq);
 
 #endif

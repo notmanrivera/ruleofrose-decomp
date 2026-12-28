@@ -51,7 +51,7 @@ extern "C" void __12MagLifeFader(MagFader *self)
     self->m_unk38 = 0;
 }
 
-extern "C" void func_0012F048(MagFader *self, int theMode, int theCount)
+extern "C" void faderSet(MagFader *self, int theMode, int theCount)
 {
     self->m_count = theCount;
     self->m_unk04 = -1;
@@ -60,7 +60,7 @@ extern "C" void func_0012F048(MagFader *self, int theMode, int theCount)
 }
 
 
-extern "C" void func_0012F060(MagFader *self, MagFadeReq *theReq)
+extern "C" void faderSetReq(MagFader *self, MagFadeReq *theReq)
 {
   MagFader *fader;
   self->m_mode = theReq->m_mode;
@@ -71,7 +71,7 @@ extern "C" void func_0012F060(MagFader *self, MagFadeReq *theReq)
 }
 
 
-extern "C" void func_0012F080(MagFader *self)
+extern "C" void faderReset(MagFader *self)
 {
     self->m_mode = 4;
     self->m_unk04 = -1;
@@ -177,7 +177,7 @@ extern "C" void __18MagLifeFadeKeyHole(MagFadeKeyHole *self)
     self->m_unk50 = self->m_unk54 = 0.0f;
 }
 
-extern "C" int func_0012F2F0(MagFader *self, DogTexInfo *theTexInfo, int theN)
+extern "C" int faderLoadTexNo(MagFader *self, DogTexInfo *theTexInfo, int theN)
 {
     char tmp[0x840];
     memset(tmp, 0, sizeof(tmp));
@@ -224,7 +224,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifefadekey", D_002ED268);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifefadekey", D_002ED278);
 
-extern "C" int func_0012F518(MagFader *self, DogTexInfo *theTexInfo, const char *theName)
+extern "C" int faderLoadTexName(MagFader *self, DogTexInfo *theTexInfo, const char *theName)
 {
 #line 110
     ASSERT(theName);
@@ -262,7 +262,7 @@ extern "C" int func_0012F518(MagFader *self, DogTexInfo *theTexInfo, const char 
 }
 
 
-extern "C" void func_0012F790(MagFader *self, DogTexInfo *theTexInfo)
+extern "C" void faderReleaseTex(MagFader *self, DogTexInfo *theTexInfo)
 {
 #line 168
     ASSERT(theTexInfo);

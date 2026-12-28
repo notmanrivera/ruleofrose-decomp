@@ -58,7 +58,7 @@ Menus, texts and films stay as they are.
 | `sprStepMove`, `sprStepAnim`, `sprStepColor`, `sprDraw` | sprites of menus and bars: place, picture, colour, show and hide |
 | `render__13MagLifeWindow…` | fade of text windows |
 | `EffFog1__vfunc_08` | drift of fog |
-| `func_00130A2C` | film grain: calls `rand()`, which also picks where foes walk (`TskMoveTypeGen.cpp`) |
+| `noiseDrawQuad` | film grain: calls `rand()`, which also picks where foes walk (`TskMoveTypeGen.cpp`) |
 | `render__18MagLifeMenuSpecial…`, `render__19MagLifeMenuSpecial2…` | test menus; the second also draws from the fights' numbers (`sSeed`) |
 
 Found by following names; calls through vtables may hide more. Test 1 finds them.

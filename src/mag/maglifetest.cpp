@@ -21,7 +21,7 @@ struct NoiseDrawParam {
     int unk14;
     int unk18;
 };
-extern "C" unsigned long long *func_00130C34(MagLifeNoise *, unsigned long long *, NoiseDrawParam *);
+extern "C" unsigned long long *noiseDraw(MagLifeNoise *, unsigned long long *, NoiseDrawParam *);
 class MagLifeTest : public MagLifeControlChara {
 public:
     int m_unk80;                    // +0x80
@@ -29,7 +29,7 @@ public:
 };
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" unsigned long long *func_00130A2C(MagLifeNoise *, unsigned long long *, NoiseDrawParam *, int, int, int, int);
+extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *, unsigned long long *, NoiseDrawParam *, int, int, int, int);
 extern "C" int rand(void);
 
 MagLifeWindow::MagLifeWindow()
@@ -60,7 +60,7 @@ MagLifeWindow::MagLifeWindow()
     m_unkDC = 0;
 }
 
-extern "C" unsigned long long *func_00130A2C(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param, int w, int h, int alpha, int flag)
+extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param, int w, int h, int alpha, int flag)
 {
     if (flag != 0) {
         prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x64);
@@ -94,7 +94,7 @@ static inline int clamp0(int n)
     return n;
 }
 
-extern "C" unsigned long long *func_00130C34(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param)
+extern "C" unsigned long long *noiseDraw(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param)
 {
     if (param->unk18 == 0) {
         return prim;
@@ -104,10 +104,10 @@ extern "C" unsigned long long *func_00130C34(MagLifeNoise *self, unsigned long l
     prim = func_0021B550(prim, 1, 0x3F202020);
     prim = func_0021B550(prim, 0x47, 0x31001);
 
-    prim = func_00130A2C(self, prim, param, 0x190, 0x190, clamp0((param->unk18 + 3) / 4), 1);
-    prim = func_00130A2C(self, prim, param, 0x258, 0x258, clamp0((param->unk18 + 2) / 4), 0);
-    prim = func_00130A2C(self, prim, param, 0x378, 0x378, clamp0((param->unk18 + 1) / 4), 1);
-    return func_00130A2C(self, prim, param, 0x3E8, 0x3E8, clamp0(param->unk18 / 4), 0);
+    prim = noiseDrawQuad(self, prim, param, 0x190, 0x190, clamp0((param->unk18 + 3) / 4), 1);
+    prim = noiseDrawQuad(self, prim, param, 0x258, 0x258, clamp0((param->unk18 + 2) / 4), 0);
+    prim = noiseDrawQuad(self, prim, param, 0x378, 0x378, clamp0((param->unk18 + 1) / 4), 1);
+    return noiseDrawQuad(self, prim, param, 0x3E8, 0x3E8, clamp0(param->unk18 / 4), 0);
 }
 
 MagLifeNoise::MagLifeNoise()
@@ -115,7 +115,7 @@ MagLifeNoise::MagLifeNoise()
     m_tex = m_level = 0;
 }
 
-extern "C" void func_00130DE0(MagLifeNoise *arg0, int arg1)
+extern "C" void noiseSetLevel(MagLifeNoise *arg0, int arg1)
 {
     arg0->m_level = arg1;
 }
@@ -140,7 +140,7 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theSt
         I3dRenderNode *tex = func_00223558(theStage, &q);
         func_00223228(theStage, tex);
         unsigned long long *ctx = func_00223298(theStage, 895.0f);
-        func_002232F0(theStage, func_00130C34(self, func_0021B4F8(ctx, func_0021B260(tex, 0)), &param));
+        func_002232F0(theStage, noiseDraw(self, func_0021B4F8(ctx, func_0021B260(tex, 0)), &param));
     }
 }
 

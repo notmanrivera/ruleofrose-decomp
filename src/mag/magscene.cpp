@@ -38,7 +38,7 @@ struct MagLifePC;
 #endif
 extern "C" float func_002337E0(const float *, const float *, const float *, float *);
 void vecNormalize(float *v);
-extern "C" void func_00130258(MagLifeWindow *w, int a, int b, const char *str, int d);
+extern "C" void windowDrawText(MagLifeWindow *w, int a, int b, const char *str, int d);
 extern const char D_002ED4B8[];
 extern "C" void live__10MagLifeBwn(MagLifeBwn *);
 extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *);
@@ -67,11 +67,11 @@ extern const char D_002ED4A0[];     // "mag/magscene.cpp"
 extern const char D_002ED680[];     // "winNo >= 0 && winNo < MAX_WINDOW"
 extern const char D_002ED6A8[];     // "theN >= 0 && theN < MAX_WINDOW"
 
-extern "C" void func_0012FD30(MagLifeWindow *w, int a);
-extern "C" void func_0012FD88(MagLifeWindow *w, int a);
-extern "C" void func_0012FDDC(MagLifeWindow *w, int a);
-extern "C" void func_0012FE68(MagLifeWindow *w, int a, int b, int c);
-extern "C" void func_0012FEF8(MagLifeWindow *w, int a, int b, int c);
+extern "C" void windowSetProportional(MagLifeWindow *w, int a);
+extern "C" void windowSetFixedStep(MagLifeWindow *w, int a);
+extern "C" void windowSetPropStep(MagLifeWindow *w, int a);
+extern "C" void windowFadeIn(MagLifeWindow *w, int a, int b, int c);
+extern "C" void windowFadeOut(MagLifeWindow *w, int a, int b, int c);
 extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *, DogActor *, int, int);
 extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *theBwn, DogActor *theActor, int theNo, int theType);
 extern "C" void func_0011DD40(MagLifePC *);
@@ -151,11 +151,11 @@ extern "C" void processFadeRequest(MagScene *self, int *theParam)
         switch (curType) {
         case 0:
         case 4:
-            func_0012F080((MagFader *)&self->m_color_fader);
+            faderReset((MagFader *)&self->m_color_fader);
             break;
         case 1:
         case 2:
-            func_0012F790((MagFader *)&self->m_tex_fader, &self->m_tex_info);
+            faderReleaseTex((MagFader *)&self->m_tex_fader, &self->m_tex_info);
             self->m_life_man.remove(&self->m_tex_fader);
             break;
         default:
@@ -166,7 +166,7 @@ extern "C" void processFadeRequest(MagScene *self, int *theParam)
     } else {
         int type = curType;
         if (type >= 0 && type != req->m_type) {
-            func_0012F790((MagFader *)&self->m_tex_fader, &self->m_tex_info);
+            faderReleaseTex((MagFader *)&self->m_tex_fader, &self->m_tex_info);
             self->m_life_man.remove(&self->m_tex_fader);
             type = -1;
         }
@@ -187,19 +187,19 @@ extern "C" void processFadeRequest(MagScene *self, int *theParam)
                 }
                 case 1: {
                     MagLife *f = &self->m_tex_fader;
-                    func_0012F2F0((MagFader *)f, &self->m_tex_info, 0);
+                    faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
                     f->m_mask = req->m_unk14;
                     break;
                 }
                 case 2: {
                     MagLife *f = &self->m_tex_fader;
-                    func_0012F2F0((MagFader *)f, &self->m_tex_info, 0);
+                    faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
                     f->m_mask = req->m_unk14;
                     break;
                 }
                 case 3: {
                     MagLife *f = &self->m_tex_fader;
-                    func_0012F2F0((MagFader *)f, &self->m_tex_info, 0);
+                    faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
                     f->m_mask = req->m_unk14;
                     break;
                 }
@@ -213,11 +213,11 @@ extern "C" void processFadeRequest(MagScene *self, int *theParam)
         switch (req->m_type) {
         case 0:
         case 4:
-            func_0012F060((MagFader *)&self->m_color_fader, (MagFadeReq *)req);
+            faderSetReq((MagFader *)&self->m_color_fader, (MagFadeReq *)req);
             break;
         case 1:
         case 2:
-            func_0012F824(&self->m_tex_fader, (MagFadeReq *)req);
+            keyHoleSetReq(&self->m_tex_fader, (MagFadeReq *)req);
             if (self->m_life_man.indexOf(&self->m_tex_fader) < 0) {
                 self->m_life_man.add(&self->m_tex_fader, 0x8003);
             }
@@ -1347,9 +1347,9 @@ extern "C" int sceneOpenWindow(MagScene *self, int theW, int theH, int theA, int
     self->m_window[n] = new MagLifeWindow;
 #line 2110
     ASSERT_S(self->m_window[n], "m_window[ n ]");
-    self->m_window[n]->func_0012FE30(theW, theH);
+    self->m_window[n]->initSize(theW, theH);
     func_001BEBEC(&self->m_fnt_man[n].m_canvas, self->m_fnt_data);
-    self->m_window[n]->func_00130778(&self->m_fnt_man[n].m_canvas);
+    self->m_window[n]->setFontManager(&self->m_fnt_man[n].m_canvas);
     self->m_window[n]->m_font_tex = self->m_font_tex[n];
     self->m_window[n]->m_unk80 = theFlag;
     if (theFlag > 0) {
@@ -1426,7 +1426,7 @@ extern "C" void sceneGetWindowPosXY(MagScene *self, int winNo, int a, int b)
 #line 2205
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_00130214(self->m_window[winNo], (int *)a, (int *)b);
+        windowGetPosXY(self->m_window[winNo], (int *)a, (int *)b);
     }
 }
 
@@ -1436,7 +1436,7 @@ extern "C" void sceneGetWindowPos(MagScene *self, int winNo, int *theX, int *the
 #line 2215
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_00130230(self->m_window[winNo], theX, theY, theZ);
+        windowGetPosXYZ(self->m_window[winNo], theX, theY, theZ);
     }
 }
 
@@ -1497,7 +1497,7 @@ extern "C" void sceneGetWindowCharMetrics(MagScene *self, int winNo, int a, int 
 #line 2272
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_0012FCA8(self->m_window[winNo], a, (int *)b, (int *)c, (int *)d);
+        windowGetCharMetrics(self->m_window[winNo], a, (int *)b, (int *)c, (int *)d);
     }
 }
 
@@ -1507,7 +1507,7 @@ extern "C" void sceneSetWindowUseProp(MagScene *self, int winNo, int a)
 #line 2282
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_0012FD30(self->m_window[winNo], a);
+        windowSetProportional(self->m_window[winNo], a);
     }
 }
 
@@ -1517,7 +1517,7 @@ extern "C" void sceneSetWindowFixedStep(MagScene *self, int winNo, int a)
 #line 2292
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_0012FD88(self->m_window[winNo], a);
+        windowSetFixedStep(self->m_window[winNo], a);
     }
 }
 
@@ -1527,7 +1527,7 @@ extern "C" void sceneSetWindowPropStep(MagScene *self, int winNo, int a)
 #line 2302
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_0012FDDC(self->m_window[winNo], a);
+        windowSetPropStep(self->m_window[winNo], a);
     }
 }
 
@@ -1537,7 +1537,7 @@ extern "C" void sceneFadeInWindow(MagScene *self, int theN, int a, int b, int c)
 #line 2318
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
     if (self->m_window[theN]) {
-        func_0012FE68(self->m_window[theN], a, b, c);
+        windowFadeIn(self->m_window[theN], a, b, c);
     }
 }
 
@@ -1547,7 +1547,7 @@ extern "C" void sceneFadeOutWindow(MagScene *self, int theN, int a, int b, int c
 #line 2333
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
     if (self->m_window[theN]) {
-        func_0012FEF8(self->m_window[theN], a, b, c);
+        windowFadeOut(self->m_window[theN], a, b, c);
     }
 }
 
@@ -1573,7 +1573,7 @@ void MagScene::drawWindowText(int winNo, int theB, int theC, int str, int theE)
 #line 2371
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (m_window[winNo]) {
-        func_00130258(m_window[winNo], theB, theC, (const char *)str, theE);
+        windowDrawText(m_window[winNo], theB, theC, (const char *)str, theE);
         tag_I3dTexInfo_s *pti = m_tex_info.getTexInfo(m_font_tex[winNo]);
 #line 2381
         ASSERT(pti);
@@ -1587,7 +1587,7 @@ extern "C" void sceneAddWindowText(MagScene *self, int winNo, int theA, int theB
 #line 2395
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        func_001305EC(self->m_window[winNo], (const char *)theA, theB);
+        windowAddText(self->m_window[winNo], (const char *)theA, theB);
         tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
         func_00219A98(tab[self->m_font_tex[winNo]].pPicture);
     }
@@ -1812,9 +1812,9 @@ extern "C" void sceneOpenKeyHole(MagScene *self, const char *theTexName)
 #line 2711
     ASSERT(theTexName);
     MagLife *fader = &self->m_tex_fader;
-    func_0012F518((MagFader *)fader, &self->m_tex_info, theTexName);
+    faderLoadTexName((MagFader *)fader, &self->m_tex_info, theTexName);
     MagLifeManager *man = &self->m_life_man;
-    func_0012F7F4((MagLifeFadeKeyHole *)fader, 5, 0);
+    keyHoleSet((MagLifeFadeKeyHole *)fader, 5, 0);
     if (man->indexOf(fader) < 0) {
         man->add(fader, 0x8003);
     }
@@ -1825,7 +1825,7 @@ extern "C" void sceneSetKeyHoleZoom(MagScene *self, float theMagnify, int theA)
 {
 #line 2725
     ASSERT(theMagnify > 0.0f);
-    func_0012FC80(&self->m_tex_fader, theMagnify, theA);
+    keyHoleZoom(&self->m_tex_fader, theMagnify, theA);
 }
 
 
@@ -1833,7 +1833,7 @@ extern "C" void sceneCloseKeyHole(MagScene *self)
 {
     MagLife *fader = &self->m_tex_fader;
     self->m_life_man.remove(fader);
-    func_0012F790((MagFader *)fader, &self->m_tex_info);
+    faderReleaseTex((MagFader *)fader, &self->m_tex_info);
 }
 
 

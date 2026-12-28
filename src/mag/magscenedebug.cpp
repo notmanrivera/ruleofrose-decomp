@@ -49,9 +49,9 @@ int MagScene::openDebugWindow(int theLevel)
     m_window[n] = new MagLifeWindowDebug;
 
     ASSERT(m_window[n]);
-    m_window[n]->func_0012FE30(0x200, 0x100);
+    m_window[n]->initSize(0x200, 0x100);
     func_001BEBEC(&m_fnt_man[n].m_canvas, m_fnt_data);
-    m_window[n]->func_00130778(&m_fnt_man[n].m_canvas);
+    m_window[n]->setFontManager(&m_fnt_man[n].m_canvas);
     m_window[n]->m_font_tex = m_font_tex[n];
     m_life_man.add(m_window[n], 0x8000);
     sceneSetPageAlpha(this, n, 1);

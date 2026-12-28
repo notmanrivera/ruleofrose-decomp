@@ -1,5 +1,5 @@
-// mag/magfadereq.h: the fade request that func_0012F060 (MagFader) and
-// func_0012F824 (MagLifeFadeKeyHole) read. Field names are ours.
+// mag/magfadereq.h: the fade request that faderSetReq (MagFader) and
+// keyHoleSetReq (MagLifeFadeKeyHole) read. Field names are ours.
 #ifndef MAG_MAGFADEREQ_H
 #define MAG_MAGFADEREQ_H
 
@@ -14,10 +14,10 @@ struct MagFadeReq {
 // that mag/magscene.cpp makes.
 struct MagFader;
 class DogTexInfo;
-extern "C" void func_0012F060(MagFader *self, MagFadeReq *theReq);
-extern "C" void func_0012F080(MagFader *self);
-extern "C" int func_0012F2F0(MagFader *self, DogTexInfo *theTexInfo, int theN);
-extern "C" int func_0012F518(MagFader *self, DogTexInfo *theTexInfo, const char *theName);
-extern "C" void func_0012F790(MagFader *self, DogTexInfo *theTexInfo);
+extern "C" void faderSetReq(MagFader *self, MagFadeReq *theReq);
+extern "C" void faderReset(MagFader *self);
+extern "C" int faderLoadTexNo(MagFader *self, DogTexInfo *theTexInfo, int theN);
+extern "C" int faderLoadTexName(MagFader *self, DogTexInfo *theTexInfo, const char *theName);
+extern "C" void faderReleaseTex(MagFader *self, DogTexInfo *theTexInfo);
 
 #endif

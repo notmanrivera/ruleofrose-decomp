@@ -697,7 +697,7 @@ extern "C" void func_001D3A38(GamMan *arg0, int arg1)
         int val = arg0->m_noiseScale;
         MagLifeNoise *p = getSceneNoiseObj(&D_006FBD80);
         arg0->m_noiseLevel = arg1;
-        func_00130DE0(p, (int)(((float)(arg1 * val) / 255.0f) * 2.0f));
+        noiseSetLevel(p, (int)(((float)(arg1 * val) / 255.0f) * 2.0f));
     }
 }
 

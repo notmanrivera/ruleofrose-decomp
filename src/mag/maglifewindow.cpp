@@ -19,7 +19,7 @@ extern const char D_002ED328[];     // "mag/maglifewindow.cpp"
 extern const char D_002ED340[];     // "m_fntman"
 
 
-extern "C" void func_0012F7F4(MagLifeFadeKeyHole *self, int theMode, int theCount)
+extern "C" void keyHoleSet(MagLifeFadeKeyHole *self, int theMode, int theCount)
 {
     self->m_no = theMode;
     self->m_frame = 0;
@@ -33,7 +33,7 @@ extern "C" void func_0012F7F4(MagLifeFadeKeyHole *self, int theMode, int theCoun
 }
 
 
-extern "C" void func_0012F824(MagLifeFadeKeyHole *self, MagFadeReq *theReq)
+extern "C" void keyHoleSetReq(MagLifeFadeKeyHole *self, MagFadeReq *theReq)
 {
     self->m_no = theReq->m_mode;
     self->m_frame = 0;
@@ -166,7 +166,7 @@ extern "C" void render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s(MagLifeFadeK
     func_002232F0(theStage, func_0021C1A0(pkt, v0, v1, uv0, uv1, rgba));
 }
 
-extern "C" void func_0012FC80(MagLifeFadeKeyHole *self, float theMagnify, int theCount)
+extern "C" void keyHoleZoom(MagLifeFadeKeyHole *self, float theMagnify, int theCount)
 {
     if (theCount <= 0) {
         self->m_ratio0 = theMagnify;
@@ -180,7 +180,7 @@ extern "C" void func_0012FC80(MagLifeFadeKeyHole *self, float theMagnify, int th
 }
 
 
-extern "C" void func_0012FCA8(MagLifeWindow *self, int ch, int *b, int *c, int *d)
+extern "C" void windowGetCharMetrics(MagLifeWindow *self, int ch, int *b, int *c, int *d)
 {
 #line 43
     ASSERT_S(self->m_fntman, FNTMAN);
@@ -188,7 +188,7 @@ extern "C" void func_0012FCA8(MagLifeWindow *self, int ch, int *b, int *c, int *
 }
 
 
-extern "C" void func_0012FD30(MagLifeWindow *self, int a)
+extern "C" void windowSetProportional(MagLifeWindow *self, int a)
 {
 #line 49
     ASSERT_S(self->m_fntman, FNTMAN);
@@ -196,7 +196,7 @@ extern "C" void func_0012FD30(MagLifeWindow *self, int a)
 }
 
 
-extern "C" void func_0012FD88(MagLifeWindow *self, int a)
+extern "C" void windowSetFixedStep(MagLifeWindow *self, int a)
 {
 #line 55
     ASSERT_S(self->m_fntman, FNTMAN);
@@ -204,7 +204,7 @@ extern "C" void func_0012FD88(MagLifeWindow *self, int a)
 }
 
 
-extern "C" void func_0012FDDC(MagLifeWindow *self, int a)
+extern "C" void windowSetPropStep(MagLifeWindow *self, int a)
 {
 #line 61
     ASSERT_S(self->m_fntman, FNTMAN);
@@ -212,7 +212,7 @@ extern "C" void func_0012FDDC(MagLifeWindow *self, int a)
 }
 
 
-void MagLifeWindow::func_0012FE30(int theW, int theH)
+void MagLifeWindow::initSize(int theW, int theH)
 {
     m_buf_w = 0x200;
     m_fade_max = 128.0f;
@@ -226,7 +226,7 @@ void MagLifeWindow::func_0012FE30(int theW, int theH)
 }
 
 
-extern "C" void func_0012FE68(MagLifeWindow *self, int a1, int a2, int a3)
+extern "C" void windowFadeIn(MagLifeWindow *self, int a1, int a2, int a3)
 {
     if (0 == a1 || a1 < 0) {
         a1 = 1;
@@ -259,7 +259,7 @@ extern "C" void func_0012FE68(MagLifeWindow *self, int a1, int a2, int a3)
     self->m_fade_step = (f2 - f1) / ((float)a1);
 }
 
-extern "C" void func_0012FEF8(MagLifeWindow *self, int a1, int a2, int a3)
+extern "C" void windowFadeOut(MagLifeWindow *self, int a1, int a2, int a3)
 {
     bool durationPositive = a1 > 0;
     if (a2 < 0) {
@@ -362,13 +362,13 @@ extern "C" void render__13MagLifeWindowP20tag_I3dRenderStage_s(MagLifeWindow *se
     func_002232F0(theStage, func_0021C1A0(pkt, v0, v1, uv0, uv1, rgba));
 }
 
-extern "C" void func_00130214(MagLifeWindow *self, int *theX, int *theY)
+extern "C" void windowGetPosXY(MagLifeWindow *self, int *theX, int *theY)
 {
     *theX = (int)self->m_pos.m_x;
     *theY = (int)self->m_pos.m_y;
 }
 
-extern "C" void func_00130230(MagLifeWindow *self, int *theX, int *theY, int *theZ)
+extern "C" void windowGetPosXYZ(MagLifeWindow *self, int *theX, int *theY, int *theZ)
 {
     *theX = (int)self->m_pos.m_x;
     *theY = (int)self->m_pos.m_y;
@@ -381,7 +381,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifewindow", D_002ED328);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifewindow", D_002ED340);
 
-extern "C" void func_00130258(MagLifeWindow *self, int arg1, int arg2, const char *theStr, int arg4)
+extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const char *theStr, int arg4)
 {
 #line 319
     ASSERT_S(self->m_fntman, FNTMAN);
@@ -488,7 +488,7 @@ extern "C" void func_00130258(MagLifeWindow *self, int arg1, int arg2, const cha
     self->m_unkDC = y;
 }
 
-extern "C" void func_001305EC(MagLifeWindow *self, const char *theStr, int arg2)
+extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int arg2)
 {
 #line 503
     ASSERT_S(self->m_fntman, FNTMAN);
@@ -529,7 +529,7 @@ extern "C" void func_001305EC(MagLifeWindow *self, const char *theStr, int arg2)
     self->m_unkDC = y;
 }
 
-void MagLifeWindow::func_00130778(FntCanvas *thefontManager)
+void MagLifeWindow::setFontManager(FntCanvas *thefontManager)
 {
 #line 578
     ASSERT(thefontManager);
@@ -553,7 +553,7 @@ void MagLifeWindow::func_00130778(FntCanvas *thefontManager)
 }
 
 
-extern "C" int func_0013086C(MagLifeWindow *self, const char *theStr)
+extern "C" int windowGetTextWidth(MagLifeWindow *self, const char *theStr)
 {
 #line 608
     ASSERT(theStr);
