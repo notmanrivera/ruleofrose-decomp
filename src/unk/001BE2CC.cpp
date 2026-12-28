@@ -85,10 +85,10 @@ extern int D_002B8F50;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 
-extern "C" void __10FileReader(FileReader *arg0)
+extern "C" void __10FileReader(FileReader *self)
 {
-    arg0->m_req = 0;
-    arg0->m_fd = -1;
+    self->m_req = 0;
+    self->m_fd = -1;
 }
 
 FileReader::~FileReader()
@@ -98,48 +98,48 @@ FileReader::~FileReader()
     }
 }
 
-int FileReader::open(const char *arg1)
+int FileReader::open(const char *fileName)
 {
-    m_fd = func_00243788(arg1, 0x8001);
+    m_fd = func_00243788(fileName, 0x8001);
     return 0;
 }
 
-extern "C" int fileReaderRead(FileReader *arg0, int arg1, void *arg2, int arg3)
+extern "C" int fileReaderRead(FileReader *self, int fd, void *buf, int size)
 {
-    return rxFileRead(arg1, arg2, arg3);
+    return rxFileRead(fd, buf, size);
 }
 
-int FileReader::read(void *arg1, int arg2)
+int FileReader::read(void *buf, int size)
 {
-    int temp_v1;
+    int fd;
 
-    temp_v1 = m_fd;
-    if (temp_v1 < 0) {
+    fd = m_fd;
+    if (fd < 0) {
         return -1;
     }
-    return fileReaderRead(this, temp_v1, arg1, arg2);
+    return fileReaderRead(this, fd, buf, size);
 }
 
-extern "C" int fileReaderClose(FileReader *arg0, int arg1)
+extern "C" int fileReaderClose(FileReader *self, int fd)
 {
-    if (arg1 == arg0->m_fd) {
-        rxFileClose(arg1);
-        arg0->m_fd = -1;
+    if (fd == self->m_fd) {
+        rxFileClose(fd);
+        self->m_fd = -1;
         return 1;
     }
-    rxFileClose(arg1);
+    rxFileClose(fd);
     return 2;
 }
 
 int FileReader::close()
 {
-    int temp_v1;
+    int fd;
 
-    temp_v1 = m_fd;
-    if (temp_v1 < 0) {
+    fd = m_fd;
+    if (fd < 0) {
         return -1;
     }
-    return fileReaderClose(this, temp_v1);
+    return fileReaderClose(this, fd);
 }
 
 extern "C" int fileReaderSeekFd(FileReader *theA, int theB, int theC, int theD)
@@ -159,31 +159,31 @@ extern "C" int fileReaderSeekFd(FileReader *theA, int theB, int theC, int theD)
     return rxFileSeek(theB, theC, mode);
 }
 
-extern "C" int fileReaderSeek(FileReader *arg0, int arg1, int arg2)
+extern "C" int fileReaderSeek(FileReader *self, int offset, int whence)
 {
-    int temp_v1;
+    int fd;
 
-    temp_v1 = arg0->m_fd;
-    if (temp_v1 < 0) {
+    fd = self->m_fd;
+    if (fd < 0) {
         return -1;
     }
-    return fileReaderSeekFd(arg0, temp_v1, arg1, arg2);
+    return fileReaderSeekFd(self, fd, offset, whence);
 }
 
-extern "C" int fileReaderPoll(FileReader *arg0, int *arg1, int *arg2)
+extern "C" int fileReaderPoll(FileReader *self, int *arg1, int *outFd)
 {
-    int temp_v0;
-    int var_v1;
+    int fd;
+    int syncRes;
 
-    var_v1 = 0;
-    temp_v0 = arg0->m_fd;
-    if (temp_v0 >= 0) {
-        var_v1 = rxFileSync(temp_v0, 1);
+    syncRes = 0;
+    fd = self->m_fd;
+    if (fd >= 0) {
+        syncRes = rxFileSync(fd, 1);
     }
-    if (arg2 != 0) {
-        *arg2 = arg0->m_fd;
+    if (outFd != 0) {
+        *outFd = self->m_fd;
     }
-    return var_v1 == 0;
+    return syncRes == 0;
 }
 
 extern "C" void beginRead__10FileReaderP11FileReadReqi(FileReader *self, FileReadReq *theReq, int theA)
@@ -202,7 +202,7 @@ extern "C" int fileReaderBeginReq(FileReader *theOut, FileReadReq *theA, int the
 struct SysNowLoading;
 extern "C" void nowLoadingDraw(SysNowLoading *);
 extern SysNowLoadingCtor *g_sysNowLoadingTask;
-extern "C" int fileReaderRun(FileReader *self, int arg1)
+extern "C" int fileReaderRun(FileReader *self, int nonBlocking)
 {
     while (1) {
         while ((self->m_req->m_state & 1) == 0) {
@@ -250,7 +250,7 @@ extern "C" int fileReaderRun(FileReader *self, int arg1)
             }
         }
 
-        if (arg1 == 0) {
+        if (nonBlocking == 0) {
             do {
                 if (g_sysNowLoadingTask != 0) {
                     nowLoadingDraw((SysNowLoading *)g_sysNowLoadingTask);
@@ -280,26 +280,26 @@ void FileReadReq::init()
 
 extern "C" int fileGetSize(const char *theName)
 {
-    int fd = func_00243788(theName, 0x8001);
-    if (fd < 0) {
-        return fd;
+    int fileDesc = func_00243788(theName, 0x8001);
+    if (fileDesc < 0) {
+        return fileDesc;
     }
 
-    while (rxFileSync(fd, 1) != 0) {
+    while (rxFileSync(fileDesc, 1) != 0) {
         rxGsVSync(1);
         sndStep(&g_sndMan);
     }
 
-    int size = rxFileSeek(fd, 0, 2);
+    int size = rxFileSeek(fileDesc, 0, 2);
 
-    while (rxFileSync(fd, 1) != 0) {
+    while (rxFileSync(fileDesc, 1) != 0) {
         rxGsVSync(1);
         sndStep(&g_sndMan);
     }
 
-    rxFileClose(fd);
+    rxFileClose(fileDesc);
 
-    while (rxFileSync(fd, 1) != 0) {
+    while (rxFileSync(fileDesc, 1) != 0) {
         rxGsVSync(1);
         sndStep(&g_sndMan);
     }
@@ -309,12 +309,12 @@ extern "C" int fileGetSize(const char *theName)
 
 int fileExists(const char *theName)
 {
-    int r = func_00243788(theName, 1);
+    int fileDesc = func_00243788(theName, 1);
 
-    if (r < 0) {
+    if (fileDesc < 0) {
         return 0;
     }
-    rxFileClose(r);
+    rxFileClose(fileDesc);
     return 1;
 }
 
@@ -333,20 +333,20 @@ extern "C" int func_001BE8A8()
     return func_00247F10();
 }
 
-extern "C" int dateToSeconds(const unsigned char *arg0, int *arg1, int *arg2, int *arg3)
+extern "C" int dateToSeconds(const unsigned char *rtcDate, int *outYearSec, int *outRemSec, int *outTotalSec)
 {
     int yearDays = 0;
     int leap = 0;
     int days = 0;
     int i;
 
-    *arg1 = 0;
-    *arg2 = 0;
-    if ((unsigned char)(arg0[6] - 1) >= 12) {
+    *outYearSec = 0;
+    *outRemSec = 0;
+    if ((unsigned char)(rtcDate[6] - 1) >= 12) {
         return 0;
     }
 
-    unsigned char year = arg0[7];
+    unsigned char year = rtcDate[7];
     if ((year & 3) == 0) {
         leap = 1;
         if ((year % 100U) == 0) {
@@ -362,85 +362,85 @@ extern "C" int dateToSeconds(const unsigned char *arg0, int *arg1, int *arg2, in
     }
 
     int yearSec = yearDays * 0x15180;
-    *arg3 = yearSec;
+    *outTotalSec = yearSec;
 
-    for (i = 0; i < arg0[6] - 1; i++) {
+    for (i = 0; i < rtcDate[6] - 1; i++) {
         days += s_daysPerMonth[i];
         if (i == 1) {
             days += leap;
         }
     }
 
-    days += arg0[5];
-    int sec = (((days * 24 + arg0[3]) * 60 + arg0[2]) * 60) + arg0[1];
-    *arg1 = sec;
-    *arg2 = yearSec - sec;
+    days += rtcDate[5];
+    int sec = (((days * 24 + rtcDate[3]) * 60 + rtcDate[2]) * 60) + rtcDate[1];
+    *outYearSec = sec;
+    *outRemSec = yearSec - sec;
     return 1;
 }
 
-extern "C" int dateGetDifference(const unsigned char *arg0, const unsigned char *arg1, int *arg2, int *arg3)
+extern "C" int dateGetDifference(const unsigned char *dateA, const unsigned char *dateB, int *outHours, int *outMins)
 {
-    int a0 = 0;
-    int a1 = 0;
-    int a2 = 0;
-    int b0 = 0;
-    int b1 = 0;
-    int b2 = 0;
+    int elapsedSecA = 0;
+    int remSecA = 0;
+    int totalSecA = 0;
+    int elapsedSecB = 0;
+    int remSecB = 0;
+    int totalSecB = 0;
 
-    *arg2 = 0;
-    *arg3 = 0;
+    *outHours = 0;
+    *outMins = 0;
 
-    int ok = dateToSeconds(arg0, &a0, &a1, &a2);
-    if (ok != 1) {
+    int dateOk = dateToSeconds(dateA, &elapsedSecA, &remSecA, &totalSecA);
+    if (dateOk != 1) {
         return 0;
     }
-    if (dateToSeconds(arg1, &b0, &b1, &b2) != ok) {
+    if (dateToSeconds(dateB, &elapsedSecB, &remSecB, &totalSecB) != dateOk) {
         return 0;
     }
 
-    int prev = arg1[7];
+    int prev = dateB[7];
     prev = prev ? prev - 1 : 99;
     int diff;
-    if (arg0[7] == arg1[7]) {
-        diff = b0 - a0;
-    } else if (arg0[7] == prev) {
-        diff = a1 + b0;
+    if (dateA[7] == dateB[7]) {
+        diff = elapsedSecB - elapsedSecA;
+    } else if (dateA[7] == prev) {
+        diff = remSecA + elapsedSecB;
     } else {
         diff = 0x57E04;
     }
 
-    int h = diff / 3600;
-    *arg2 = h;
-    if (h >= 100) {
-        *arg2 = 99;
-        *arg3 = 59;
+    int hours = diff / 3600;
+    *outHours = hours;
+    if (hours >= 100) {
+        *outHours = 99;
+        *outMins = 59;
         return 1;
     }
-    *arg3 = diff % 3600;
-    *arg3 /= 60;
+    *outMins = diff % 3600;
+    *outMins /= 60;
     return 1;
 }
 
-extern "C" void fntCanvasInit(FntCanvas *arg0)
+extern "C" void fntCanvasInit(FntCanvas *self)
 {
     register int state PS2_REG("$2") = 2;
     register int mode PS2_REG("$3") = 4;
-    arg0->m_bpp = mode;
-    arg0->m_propStep = state;
-    arg0->m_bgColor = 0x80;
-    arg0->m_alphaFlag = 1;
-    arg0->m_ownBuf = 0;
-    arg0->m_buf = 0;
-    arg0->m_width = 0;
-    arg0->m_height = 0;
-    arg0->m_bufSize = 0;
-    arg0->m_fgColor = 0;
-    arg0->m_cellW = 0;
-    arg0->m_cellH = 0;
-    arg0->m_glyphCount = 0;
-    arg0->m_fnt = 0;
-    arg0->m_fixedStep = 0;
-    arg0->m_unk00 = 0;
+    self->m_bpp = mode;
+    self->m_propStep = state;
+    self->m_bgColor = 0x80;
+    self->m_alphaFlag = 1;
+    self->m_ownBuf = 0;
+    self->m_buf = 0;
+    self->m_width = 0;
+    self->m_height = 0;
+    self->m_bufSize = 0;
+    self->m_fgColor = 0;
+    self->m_cellW = 0;
+    self->m_cellH = 0;
+    self->m_glyphCount = 0;
+    self->m_fnt = 0;
+    self->m_fixedStep = 0;
+    self->m_unk00 = 0;
 }
 
 extern "C" void fntCanvasDtor(void *self, int theFlags)
@@ -450,70 +450,70 @@ extern "C" void fntCanvasDtor(void *self, int theFlags)
     }
 }
 
-extern "C" void fntSetFont(FntCanvas *arg0, FntDataHdr *arg1)
+extern "C" void fntSetFont(FntCanvas *self, FntDataHdr *fontHdr)
 {
-    if (arg1 == 0) {
+    if (fontHdr == 0) {
         return;
     }
 
 #ifdef ROR_ENHANCE
-    ror_enhance_font(arg1);
+    ror_enhance_font(fontHdr);
 #endif
-    arg0->m_fnt = arg1;
-    arg0->m_cellW = arg1->m_cellW;
-    arg0->m_cellH = arg1->m_cellH;
-    arg0->m_fntBpp = arg1->m_bpp;
-    int count = arg1->m_glyphCount;
-    arg0->m_glyphCount = count;
-    if (arg1->m_flagBytes[3] & 2) {
-        arg0->m_glyphCount = count - 0x1130;
+    self->m_fnt = fontHdr;
+    self->m_cellW = fontHdr->m_cellW;
+    self->m_cellH = fontHdr->m_cellH;
+    self->m_fntBpp = fontHdr->m_bpp;
+    int count = fontHdr->m_glyphCount;
+    self->m_glyphCount = count;
+    if (fontHdr->m_flagBytes[3] & 2) {
+        self->m_glyphCount = count - 0x1130;
     }
-    FntDataHdr *p = arg0->m_fnt;
-    if (p->m_flagBytes[3] & 4) {
-        arg0->m_glyphCount = arg0->m_glyphCount - 0xDE0;
+    FntDataHdr *fnt = self->m_fnt;
+    if (fnt->m_flagBytes[3] & 4) {
+        self->m_glyphCount = self->m_glyphCount - 0xDE0;
     }
     long off;
-    arg0->m_codeTbl = 0;
-    arg0->m_metricTbl = 0;
-    arg0->m_bmpTbl = 0;
-    arg0->m_useProp = 0;
-    arg0->m_hasMetrics = 0;
+    self->m_codeTbl = 0;
+    self->m_metricTbl = 0;
+    self->m_bmpTbl = 0;
+    self->m_useProp = 0;
+    self->m_hasMetrics = 0;
 
-    if (p->m_codeTblOff != 0) {
-        off = p->m_codeTblOff;
-        off += (int)arg0->m_fnt;
+    if (fnt->m_codeTblOff != 0) {
+        off = fnt->m_codeTblOff;
+        off += (int)self->m_fnt;
         off += 4;
-        arg0->m_codeTbl = (int)off;
+        self->m_codeTbl = (int)off;
     }
-    if (p->m_metricTblOff != 0) {
-        off = p->m_metricTblOff;
-        off += (int)arg0->m_fnt;
+    if (fnt->m_metricTblOff != 0) {
+        off = fnt->m_metricTblOff;
+        off += (int)self->m_fnt;
         off += 4;
-        arg0->m_metricTbl = (int)off;
-        arg0->m_useProp = 1;
-        arg0->m_hasMetrics = 1;
+        self->m_metricTbl = (int)off;
+        self->m_useProp = 1;
+        self->m_hasMetrics = 1;
     }
-    if (p->m_bmpTblOff != 0) {
-        off = p->m_bmpTblOff;
-        off += (int)arg0->m_fnt;
+    if (fnt->m_bmpTblOff != 0) {
+        off = fnt->m_bmpTblOff;
+        off += (int)self->m_fnt;
         off += 4;
-        arg0->m_bmpTbl = (int)off;
+        self->m_bmpTbl = (int)off;
     }
 
-    int a = 0;
-    int b = 0;
-    int c = 0;
-    fntGetCharMetrics(arg0, 'A', &a, &b, &c);
-    fntGetCharMetrics(arg0, 'Z', &a, &b, &c);
-    fntGetCharMetrics(arg0, 'a', &a, &b, &c);
-    fntGetCharMetrics(arg0, 'z', &a, &b, &c);
+    int leftBearing = 0;
+    int glyphWidth = 0;
+    int stepWidth = 0;
+    fntGetCharMetrics(self, 'A', &leftBearing, &glyphWidth, &stepWidth);
+    fntGetCharMetrics(self, 'Z', &leftBearing, &glyphWidth, &stepWidth);
+    fntGetCharMetrics(self, 'a', &leftBearing, &glyphWidth, &stepWidth);
+    fntGetCharMetrics(self, 'z', &leftBearing, &glyphWidth, &stepWidth);
 
-    int bits = arg0->m_cellW * arg0->m_fntBpp;
+    int bits = self->m_cellW * self->m_fntBpp;
     int stride = (bits >> 3) + ((bits & 7) != 0);
-    int glyphSize = stride * arg0->m_cellH;
-    arg0->m_rowBytes = stride;
-    arg0->m_glyphBytes = glyphSize;
-    arg0->m_totalBmpSize = glyphSize * count;
+    int glyphSize = stride * self->m_cellH;
+    self->m_rowBytes = stride;
+    self->m_glyphBytes = glyphSize;
+    self->m_totalBmpSize = glyphSize * count;
 }
 
 extern "C" int func_001BEDB0()
@@ -526,33 +526,33 @@ extern "C" int func_001BEDB8()
     return 1;
 }
 
-extern "C" int fntSetBuffer(FntCanvas *arg0, unsigned char *arg1, int arg2, int arg3, int arg4)
+extern "C" int fntSetBuffer(FntCanvas *self, unsigned char *buf, int width, int height, int bpp)
 {
-    fntDropBuffer(arg0);
-    arg0->m_width = arg2 & 0xFF80;
-    int w;
-    if (arg4 == 4) {
-        arg0->m_height = arg3 & 0xFF80;
+    fntDropBuffer(self);
+    self->m_width = width & 0xFF80;
+    int alignedW;
+    if (bpp == 4) {
+        self->m_height = height & 0xFF80;
     } else {
-        if (arg4 != 8) {
+        if (bpp != 8) {
             goto invalid;
         }
-        arg0->m_height = arg3 & 0xFFC0;
+        self->m_height = height & 0xFFC0;
     }
 
-    w = arg0->m_width;
-    if (w == 0) {
+    alignedW = self->m_width;
+    if (alignedW == 0) {
     invalid:
         return 0;
     }
-    int h = arg0->m_height;
-    if (h == 0) {
+    int alignedH = self->m_height;
+    if (alignedH == 0) {
         return 0;
     }
 
-    int size = w * h;
-    arg0->m_bpp = arg4;
-    switch (arg4) {
+    int size = alignedW * alignedH;
+    self->m_bpp = bpp;
+    switch (bpp) {
     case 4:
         size >>= 1;
     case 8:
@@ -560,26 +560,26 @@ extern "C" int fntSetBuffer(FntCanvas *arg0, unsigned char *arg1, int arg2, int 
     default:
         return 0;
     }
-    arg0->m_buf = arg1;
-    arg0->m_bufSize = size;
-    arg0->m_ownBuf = 0;
+    self->m_buf = buf;
+    self->m_bufSize = size;
+    self->m_ownBuf = 0;
     return 1;
 }
 
-extern "C" int fntDropBuffer(FntCanvas *arg0)
+extern "C" int fntDropBuffer(FntCanvas *self)
 {
-    if (arg0->m_ownBuf == 1) {
-        if (arg0->m_buf == 0) {
+    if (self->m_ownBuf == 1) {
+        if (self->m_buf == 0) {
             return 0;
         }
-        arg0->m_ownBuf = 0;
-        arg0->m_buf = 0;
+        self->m_ownBuf = 0;
+        self->m_buf = 0;
     } else {
-        if (arg0->m_buf == 0) {
+        if (self->m_buf == 0) {
             return 0;
         }
-        arg0->m_ownBuf = 0;
-        arg0->m_buf = 0;
+        self->m_ownBuf = 0;
+        self->m_buf = 0;
     }
     return 1;
 }
@@ -590,12 +590,12 @@ extern "C" int fntDropBuffer(FntCanvas *arg0)
 // other four are real members.
 extern "C" int clear__9FntCanvas(FntCanvas *self)
 {
-    void *p = self->m_buf;
+    void *buf = self->m_buf;
 
-    if (p == 0) {
+    if (buf == 0) {
         return 0;
     }
-    memset((void *)p, self->m_bgColor, self->m_bufSize);
+    memset((void *)buf, self->m_bgColor, self->m_bufSize);
     return 1;
 }
 
@@ -607,40 +607,40 @@ int FntCanvas::getCharWidth(int theA)
     return m_cellW;
 }
 
-extern "C" int fntFillRect(FntCanvas *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int fntFillRect(FntCanvas *self, int posX, int posY, int width, int height)
 {
-    unsigned char *buf = arg0->m_buf;
+    unsigned char *buf = self->m_buf;
     if (buf == 0) {
         return 0;
     }
 
-    int pitch = arg0->m_width;
+    int pitch = self->m_width;
     int x, y;
-    unsigned char *p;
-    if (arg0->m_bpp == 4) {
-        int c = arg0->m_bgColor & 0xF;
-        unsigned char color = c | (c << 4);
-        unsigned char *row = buf + (arg1 >> 1) + ((pitch >> 1) * arg2);
-        int w = arg3 >> 1;
-        for (y = 0; y < arg4; y++) {
-            p = row + (arg0->m_width >> 1) * y;
-            if (w > 0) {
-                x = w;
+    unsigned char *dst;
+    if (self->m_bpp == 4) {
+        int nibbleColor = self->m_bgColor & 0xF;
+        unsigned char color = nibbleColor | (nibbleColor << 4);
+        unsigned char *row = buf + (posX >> 1) + ((pitch >> 1) * posY);
+        int halfWidth = width >> 1;
+        for (y = 0; y < height; y++) {
+            dst = row + (self->m_width >> 1) * y;
+            if (halfWidth > 0) {
+                x = halfWidth;
                 do {
                     --x;
-                    *p++ = color;
+                    *dst++ = color;
                 } while (x != 0);
             }
         }
     } else {
-        unsigned char *row = buf + arg1 + (pitch * arg2);
-        for (y = 0; y < arg4; y++) {
-            p = row + arg0->m_width * y;
-            if (arg3 > 0) {
-                x = arg3;
+        unsigned char *row = buf + posX + (pitch * posY);
+        for (y = 0; y < height; y++) {
+            dst = row + self->m_width * y;
+            if (width > 0) {
+                x = width;
                 do {
                     --x;
-                    *p++ = (unsigned char)arg0->m_bgColor;
+                    *dst++ = (unsigned char)self->m_bgColor;
                 } while (x != 0);
             }
         }
@@ -651,16 +651,16 @@ extern "C" int fntFillRect(FntCanvas *arg0, int arg1, int arg2, int arg3, int ar
 
 // One glyph pixel over the canvas byte dst[ofs]; v 0 leaves the byte as it
 // is.
-static inline int mixPixel(unsigned char *dst, int ofs, int v, int theColor, int theShift)
+static inline int mixPixel(unsigned char *dst, int ofs, int pixel, int theColor, int theShift)
 {
-    int d = dst[ofs];
-    int c;
-    if (v) {
-        c = d | ((v | theColor) << theShift);
+    int dstByte = dst[ofs];
+    int mixed;
+    if (pixel) {
+        mixed = dstByte | ((pixel | theColor) << theShift);
     } else {
-        c = d;
+        mixed = dstByte;
     }
-    return c;
+    return mixed;
 }
 
 // The pixel at ofs, and on to the next one. The original does it in one
@@ -681,23 +681,23 @@ static inline int mixPixel(unsigned char *dst, int ofs, int v, int theColor, int
 // low bits set.
 static inline int mixDot(unsigned char *dst, int ofs, int v, int theColor, int theShift)
 {
-    int d = dst[ofs];
-    int c;
+    int dstByte = dst[ofs];
+    int mixed;
     if (v) {
-        c = d | (theColor << theShift);
+        mixed = dstByte | (theColor << theShift);
     } else {
-        c = d;
+        mixed = dstByte;
     }
-    return c;
+    return mixed;
 }
 
-static inline int addDot(unsigned char *dst, int ofs, int v, int theColor, int theShift)
+static inline int addDot(unsigned char *dst, int ofs, int pixel, int theColor, int theShift)
 {
-    int c = dst[ofs];
-    if (v) {
-        c |= theColor << theShift;
+    int combined = dst[ofs];
+    if (pixel) {
+        combined |= theColor << theShift;
     }
-    return c;
+    return combined;
 }
 
 // Draws one glyph on the canvas at (theX, theY): the font's 1- or 2-bit pixels
@@ -848,20 +848,20 @@ extern "C" void fntDrawGlyph(FntCanvas *self, int theX, int theY, int theCode)
 
 // A glyph pixel on its own (v 0 is the background, 0), and the same for the
 // byte's high half or the next byte.
-static inline int ink(int v, int theColor)
+static inline int ink(int pixel, int theColor)
 {
-    return v ? v | theColor : v;
+    return pixel ? pixel | theColor : pixel;
 }
 
-static inline int inkShifted(int v, int theColor, int theShift)
+static inline int inkShifted(int pixel, int theColor, int theShift)
 {
-    int c;
-    if (v) {
-        c = (v | theColor) << theShift;
+    int shifted;
+    if (pixel) {
+        shifted = (pixel | theColor) << theShift;
     } else {
-        c = 0;
+        shifted = 0;
     }
-    return c;
+    return shifted;
 }
 
 // fntDrawGlyph for an even theX, overwriting what the canvas had.
@@ -879,12 +879,12 @@ extern "C" void fntDrawGlyphOver(FntCanvas *self, int theX, int theY, int theCod
         step = 0;
     }
     int color = self->m_fgColor;
-    int w = self->m_width;
+    int canvasWidth = self->m_width;
     int pitch;
     if (self->m_bpp == 4) {
-        pitch = w >> 1;
+        pitch = canvasWidth >> 1;
     } else {
-        pitch = w;
+        pitch = canvasWidth;
     }
     int glyph = fntFindGlyph(self, theCode);
     if (glyph < 0) {
@@ -967,8 +967,8 @@ extern "C" void fntDrawGlyphOver(FntCanvas *self, int theX, int theY, int theCod
 // lines that come in.
 extern "C" void fntScroll(FntCanvas *self, int theLines)
 {
-    int h = self->m_height;
-    if (theLines >= h || theLines < -h) {
+    int canvasHeight = self->m_height;
+    if (theLines >= canvasHeight || theLines < -canvasHeight) {
         return;
     }
     int size = self->m_width * (theLines >= 0 ? theLines : -theLines);
@@ -1006,9 +1006,9 @@ extern "C" void fntSetBgColor(FntCanvas *self, int theA)
     }
 }
 
-extern "C" void fntSetAlphaFlag(FntCanvas *arg0, int arg1)
+extern "C" void fntSetAlphaFlag(FntCanvas *self, int alphaFlag)
 {
-    arg0->m_alphaFlag = arg1;
+    self->m_alphaFlag = alphaFlag;
 }
 
 extern "C" void fntSetTextColor(FntCanvas *self, int theA)
@@ -1028,150 +1028,150 @@ extern "C" void fntSetTextColor(FntCanvas *self, int theA)
 
 int cmpU16(unsigned short *theA, unsigned short *theB)
 {
-    int a = *theA;
-    int b = *theB;
+    int lhs = *theA;
+    int rhs = *theB;
 
-    if (a < b) {
+    if (lhs < rhs) {
         return -1;
     }
-    return b < a;
+    return rhs < lhs;
 }
 
-extern "C" int fntFindGlyph(FntCanvas *arg0, int arg1)
+extern "C" int fntFindGlyph(FntCanvas *self, int chCode)
 {
-    short key = arg1;
+    short key = chCode;
 
-    if (arg0->m_fnt->m_flags & 0x06000000) {
-        if ((unsigned short)arg1 > 0x813F) {
-            int ret = fntSjisToGlyph(arg0, (unsigned short)arg1);
-            if (ret >= 0) {
-                ret += arg0->m_glyphCount;
+    if (self->m_fnt->m_flags & 0x06000000) {
+        if ((unsigned short)chCode > 0x813F) {
+            int glyphIdx = fntSjisToGlyph(self, (unsigned short)chCode);
+            if (glyphIdx >= 0) {
+                glyphIdx += self->m_glyphCount;
             }
-            return ret;
+            return glyphIdx;
         }
     }
 
-    void *found = bsearch(&key, (void *)arg0->m_codeTbl, arg0->m_glyphCount, 2, (int (*)(const void *, const void *))cmpU16);
+    void *found = bsearch(&key, (void *)self->m_codeTbl, self->m_glyphCount, 2, (int (*)(const void *, const void *))cmpU16);
     if (found == 0) {
         return -1;
     }
-    return ((int)found - arg0->m_codeTbl) / 2;
+    return ((int)found - self->m_codeTbl) / 2;
 }
 
-extern "C" void fntGetCharMetrics(FntCanvas *arg0, int arg1, int *arg2, int *arg3, int *arg4)
+extern "C" void fntGetCharMetrics(FntCanvas *self, int chCode, int *outLeft, int *outWidth, int *outStep)
 {
-    if (arg1 < 0x20) {
-        *arg2 = 0;
-        *arg3 = 0;
-        *arg4 = 0;
+    if (chCode < 0x20) {
+        *outLeft = 0;
+        *outWidth = 0;
+        *outStep = 0;
         return;
     }
 
-    if (arg0->m_hasMetrics != 0) {
-        int temp = fntFindGlyph(arg0, arg1);
+    if (self->m_hasMetrics != 0) {
+        int temp = fntFindGlyph(self, chCode);
         if (temp < 0) {
-            *arg2 = 0;
-            *arg3 = arg0->m_cellW;
-            *arg4 = 0;
+            *outLeft = 0;
+            *outWidth = self->m_cellW;
+            *outStep = 0;
             return;
         }
 
-        *arg2 = fntGetGlyphLeft(arg0, temp);
-        *arg3 = arg0->getGlyphWidth(temp);
+        *outLeft = fntGetGlyphLeft(self, temp);
+        *outWidth = self->getGlyphWidth(temp);
 
-        register int var_a0 PS2_REG("$4");
-        if (arg0->m_hasMetrics != 0) {
-            var_a0 = arg0->m_propStep;
+        register int stepSize PS2_REG("$4");
+        if (self->m_hasMetrics != 0) {
+            stepSize = self->m_propStep;
         } else {
-            var_a0 = arg0->m_fixedStep;
+            stepSize = self->m_fixedStep;
         }
-        *arg4 = var_a0;
+        *outStep = stepSize;
         return;
     }
 
-    *arg2 = 0;
-    *arg3 = fntGetCharWidth(arg0, arg1);
-    *arg4 = 0;
+    *outLeft = 0;
+    *outWidth = fntGetCharWidth(self, chCode);
+    *outStep = 0;
 }
 
-extern "C" int fntGetCharWidth(FntCanvas *arg0, int arg1)
+extern "C" int fntGetCharWidth(FntCanvas *self, int chCode)
 {
     register int one PS2_REG("$18") = 1;
-    register int var_v0 PS2_REG("$2");
+    register int charWidth PS2_REG("$2");
     int flag = 0;
 
-    if (arg0->m_hasMetrics == one) {
-        flag = arg0->m_useProp == one;
+    if (self->m_hasMetrics == one) {
+        flag = self->m_useProp == one;
     }
     if (flag == one) {
-        var_v0 = 6;
-        if (arg1 != 0x20 && arg1 != 0x8140) {
-            return arg0->getGlyphWidth(fntFindGlyph(arg0, arg1));
+        charWidth = 6;
+        if (chCode != 0x20 && chCode != 0x8140) {
+            return self->getGlyphWidth(fntFindGlyph(self, chCode));
         }
-    } else if (arg0->isHalfWidth(arg1) == one) {
-        var_v0 = arg0->m_cellW / 2;
+    } else if (self->isHalfWidth(chCode) == one) {
+        charWidth = self->m_cellW / 2;
     } else {
-        var_v0 = 0;
-        if (arg1 >= 0x21) {
-            var_v0 = arg0->m_cellW;
+        charWidth = 0;
+        if (chCode >= 0x21) {
+            charWidth = self->m_cellW;
         }
     }
-    return var_v0;
+    return charWidth;
 }
 
-extern "C" int fntGetGlyphLeft(FntCanvas *arg0, int arg1)
+extern "C" int fntGetGlyphLeft(FntCanvas *self, int glyphIdx)
 {
     register int one PS2_REG("$3") = 1;
     int flag = 0;
 
-    if (arg0->m_hasMetrics == one) {
-        flag = (arg0->m_useProp == one);
+    if (self->m_hasMetrics == one) {
+        flag = (self->m_useProp == one);
     }
     if (flag == one) {
-        if (arg1 < 0) {
-            return arg0->m_cellW;
+        if (glyphIdx < 0) {
+            return self->m_cellW;
         }
-        return *(unsigned char *)((arg1 * 2) + arg0->m_metricTbl);
+        return *(unsigned char *)((glyphIdx * 2) + self->m_metricTbl);
     }
     return 0;
 }
 
 int FntCanvas::getGlyphWidth(int theA)
 {
-    int r = m_cellW;
+    int glyphWidth = m_cellW;
 
     if (m_hasMetrics != 0 && m_useProp != 0 && theA >= 0) {
-        r = *(unsigned char *)(m_metricTbl + ((theA << 1) + 1 & 0xFF));
+        glyphWidth = *(unsigned char *)(m_metricTbl + ((theA << 1) + 1 & 0xFF));
 #ifdef ROR_ENHANCE
         const char *letter;
         if (theA < 160 && ror_letters(0, &letter))      // the game wraps past its 128th letter
-            r = *(unsigned char *)(m_metricTbl + theA * 2 + 1);
+            glyphWidth = *(unsigned char *)(m_metricTbl + theA * 2 + 1);
 #endif
     }
-    return r;
+    return glyphWidth;
 }
 
-int FntCanvas::isHalfWidth(int arg1)
+int FntCanvas::isHalfWidth(int chCode)
 {
-    if ((unsigned int)(arg1 - 0x20) < 0x60U) {
+    if ((unsigned int)(chCode - 0x20) < 0x60U) {
         return 1;
     }
-    return (unsigned int)(arg1 - 0xA0) < 0x40U;
+    return (unsigned int)(chCode - 0xA0) < 0x40U;
 }
 
-int FntCanvas::isSjisLead(int arg1)
+int FntCanvas::isSjisLead(int chCode)
 {
-    int v = arg1 & 0xFF00;
+    int hiByte = chCode & 0xFF00;
 
-    if ((unsigned int)(v - 0x8000) < 0x1F01U) {
+    if ((unsigned int)(hiByte - 0x8000) < 0x1F01U) {
         return 1;
     }
-    return (unsigned int)(v - 0xE000) < 0xA01U;
+    return (unsigned int)(hiByte - 0xE000) < 0xA01U;
 }
 
-extern "C" int fntIsOneByte(FntCanvas *arg0, int arg1)
+extern "C" int fntIsOneByte(FntCanvas *self, int chCode)
 {
-    return (unsigned int) (arg1 - 0x20) < 0xE0U;
+    return (unsigned int) (chCode - 0x20) < 0xE0U;
 }
 
 extern "C" int func_001C02F0()
@@ -1179,28 +1179,28 @@ extern "C" int func_001C02F0()
     return 0;
 }
 
-extern "C" int fntGetWidthWithStep(FntCanvas *arg0, const unsigned char *arg1)
+extern "C" int fntGetWidthWithStep(FntCanvas *self, const unsigned char *str)
 {
-    const unsigned char *p = arg1;
+    const unsigned char *cursor = str;
     int total = 0;
-    int c;
+    int chCode;
 
-    while ((c = *p++) != 0) {
+    while ((chCode = *cursor++) != 0) {
         int width;
-        if (arg0->isHalfWidth(c) == 1) {
-            width = fntGetCharWidth(arg0, c);
+        if (self->isHalfWidth(chCode) == 1) {
+            width = fntGetCharWidth(self, chCode);
         } else {
-            c <<= 8;
-            c |= *p;
-            if (arg0->isSjisLead(c) != 1) {
+            chCode <<= 8;
+            chCode |= *cursor;
+            if (self->isSjisLead(chCode) != 1) {
                 continue;
             }
-            p++;
+            cursor++;
             int mid = 0x8149;
-            if (c != 0x8164) {
+            if (chCode != 0x8164) {
                 width = 0xA;
-                if (c != mid) {
-                    width = fntGetCharWidth(arg0, c);
+                if (chCode != mid) {
+                    width = fntGetCharWidth(self, chCode);
                 }
             } else {
                 width = 0x12;
@@ -1208,67 +1208,67 @@ extern "C" int fntGetWidthWithStep(FntCanvas *arg0, const unsigned char *arg1)
         }
         total += width;
         int step;
-        if (arg0->m_hasMetrics != 0) {
-            step = arg0->m_propStep;
+        if (self->m_hasMetrics != 0) {
+            step = self->m_propStep;
         } else {
-            step = arg0->m_fixedStep;
+            step = self->m_fixedStep;
         }
         total += step;
     }
     return total;
 }
 
-extern "C" int fntGetWidthOneByte(FntCanvas *arg0, const unsigned char *arg1)
+extern "C" int fntGetWidthOneByte(FntCanvas *self, const unsigned char *str)
 {
     int total = 0;
-    int c;
-    const unsigned char *p = arg1;
+    int chCode;
+    const unsigned char *cursor = str;
 
-    while ((c = *p++) != 0) {
-        if (fntIsOneByte(arg0, c) == 1) {
+    while ((chCode = *cursor++) != 0) {
+        if (fntIsOneByte(self, chCode) == 1) {
             int width;
-            if (c == 0x8164) {
+            if (chCode == 0x8164) {
                 width = 0x12;
-            } else if (c == 0x8149) {
+            } else if (chCode == 0x8149) {
                 width = 0xA;
             } else {
-                width = fntGetCharWidth(arg0, c);
+                width = fntGetCharWidth(self, chCode);
             }
             total += width;
-            if (arg0->m_hasMetrics != 0) {
-                total += arg0->m_propStep;
+            if (self->m_hasMetrics != 0) {
+                total += self->m_propStep;
             } else {
-                total += arg0->m_fixedStep;
+                total += self->m_fixedStep;
             }
         }
     }
     return total;
 }
 
-extern "C" int fntGetTextWidth(FntCanvas *arg0, const unsigned char *arg1)
+extern "C" int fntGetTextWidth(FntCanvas *self, const unsigned char *str)
 {
 #ifdef ROR_ENHANCE
-    arg1 = (const unsigned char *)ror_text((const char *)arg1);
+    str = (const unsigned char *)ror_text((const char *)str);
 #endif
-    return fntGetWidthWithStep(arg0, arg1);
+    return fntGetWidthWithStep(self, str);
 }
 
-extern "C" int fntGetWidthNoStep(FntCanvas *arg0, const unsigned char *arg1)
+extern "C" int fntGetWidthNoStep(FntCanvas *self, const unsigned char *str)
 {
     int total = 0;
-    int c;
-    const unsigned char *p = arg1;
+    int chCode;
+    const unsigned char *cursor = str;
 
-    while ((c = *p++) != 0) {
-        if (arg0->isHalfWidth(c) == 1) {
+    while ((chCode = *cursor++) != 0) {
+        if (self->isHalfWidth(chCode) == 1) {
             goto do_add;
         }
-        c <<= 8;
-        c |= *p;
-        if (arg0->isSjisLead(c) == 1) {
-            p++;
+        chCode <<= 8;
+        chCode |= *cursor;
+        if (self->isSjisLead(chCode) == 1) {
+            cursor++;
 do_add:
-            total += fntGetCharWidth(arg0, c);
+            total += fntGetCharWidth(self, chCode);
         }
     }
     return total;
@@ -1335,10 +1335,10 @@ GamMan::GamMan()
 
 // GamMan's destructor (vtable slot 1), named through an asm label (GCC 2.96
 // cannot compile a definition whose name starts with _$_)
-extern "C" void dtor_6GamMan(GamMan *self, int arg1) asm("_$_6GamMan");
-extern "C" void dtor_6GamMan(GamMan *self, int arg1)
+extern "C" void dtor_6GamMan(GamMan *self, int flags) asm("_$_6GamMan");
+extern "C" void dtor_6GamMan(GamMan *self, int flags)
 {
-    char *arg0 = (char *)self;
+    char *rawSelf = (char *)self;
     GamItemHave *vec = &self->m_itemHave;
     SET_VTABLE(self, 0x22AB4, &_vt$6GamMan);
     GamItem *finish = vec->m_end;
@@ -1348,10 +1348,10 @@ extern "C" void dtor_6GamMan(GamMan *self, int arg1)
             start++;
         } while (start != finish);
     }
-    GamSndMan__vfunc_01(arg0 + 0x18E00, 2);
-    trgManDtor(reinterpret_cast<GamTrgMan *>(arg0 + 0x40), 2);
-    if (arg1 & 1) {
-        return operator delete(arg0);
+    GamSndMan__vfunc_01(rawSelf + 0x18E00, 2);
+    trgManDtor(reinterpret_cast<GamTrgMan *>(rawSelf + 0x40), 2);
+    if (flags & 1) {
+        return operator delete(rawSelf);
     }
 }
 
