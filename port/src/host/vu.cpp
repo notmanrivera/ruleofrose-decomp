@@ -235,34 +235,66 @@ void Vu::set_p(float v, int cycles)
     m_p_ready = m_cycle + cycles;
 }
 
-// An instruction that reads a vector register still in the pipeline stalls.
-// Registers are not split by element: a stall too many only moves the flags,
-// Q and P, which the programs read with waits of their own.
-void Vu::wait_vf(uint32_t up, uint32_t low, bool has_low)
+// The vector registers an instruction reads, and which of their elements (as
+// in dest(): 8 is x). It stalls while one of those is still in the pipeline,
+// and only then: the spot light reads Q in the last cycle before the next
+// vertex's 1/d comes, so a stall too many lights each vertex with the
+// distance of another.
+static int reads(uint32_t up, uint32_t low, bool has_low, uint8_t reg[4], uint8_t elements[4])
 {
-    uint32_t at = m_cycle;
-    int f = up & 0x3F;
-    bool nop = f >= 0x3C && (special2(up) == 0x2F || special2(up) == 0x30);
-    if (!nop) {
-        at = at > m_vf_ready[fs(up)] ? at : m_vf_ready[fs(up)];
-        bool one = f >= 0x3C && special2(up) >= 0x10 && special2(up) <= 0x1D && !(special2(up) >= 0x18 && special2(up) < 0x1C);
-        bool qi = (f >= 0x1C && f <= 0x27) && f < 0x3C;
-        if (!one && !qi)
-            at = at > m_vf_ready[ft(up)] ? at : m_vf_ready[ft(up)];
+    int n = 0;
+    const auto add = [&](int r, uint32_t mask) {
+        if (r && mask) {
+            reg[n] = (uint8_t)r;
+            elements[n++] = (uint8_t)mask;
+        }
+    };
+    const bool to_acc = (up & 0x3F) >= 0x3C;
+    const int op = to_acc ? special2(up) : (int)(up & 0x3F);
+    if (op == 0x2E) {                                       // OPMULA, OPMSUB
+        add(fs(up), 0xE);
+        add(ft(up), 0xE);
+    } else if (to_acc && op == 0x1F) {                      // CLIP
+        add(fs(up), 0xE);
+        add(ft(up), 1);
+    } else if (!(to_acc && op >= 0x2F)) {                   // not NOP
+        add(fs(up), dest(up));
+        if (to_acc && ((op >= 0x10 && op < 0x18) || op == 0x1D))
+            ;                                               // ITOF, FTOI, ABS: one operand
+        else if (op < 0x1C)
+            add(ft(up), 8u >> (op & 3));
+        else if (op >= 0x28)
+            add(ft(up), dest(up));
     }
-    if (has_low) {
-        int op = low >> 25;
-        if (op == 0x01) {
-            at = at > m_vf_ready[fs(low)] ? at : m_vf_ready[fs(low)];
-        } else if (op == 0x40 && (low & 0x3F) >= 0x3C) {
-            int k = special2(low);
-            if (k == 0x30 || k == 0x31 || k == 0x35 || k == 0x37 || k == 0x38 || k == 0x3A || k == 0x3C || (k >= 0x42 && k <= 0x43) || (k >= 0x70 && k <= 0x7E))
-                at = at > m_vf_ready[fs(low)] ? at : m_vf_ready[fs(low)];
-            if (k == 0x38 || k == 0x39 || k == 0x3A)
-                at = at > m_vf_ready[ft(low)] ? at : m_vf_ready[ft(low)];
+    if (!has_low)
+        return n;
+    if (low >> 25 == 0x01) {                                // SQ
+        add(fs(low), dest(low));
+    } else if (low >> 25 == 0x40 && (low & 0x3F) >= 0x3C) {
+        const uint32_t mask = dest(low), fsf = 8u >> (low >> 21 & 3), ftf = 8u >> (low >> 23 & 3);
+        switch (special2(low)) {
+        case 0x30: case 0x35: case 0x37: add(fs(low), mask); break;             // MOVE, SQI, SQD
+        case 0x31: add(fs(low), mask >> 1 | (mask & 1) << 3); break;            // MR32
+        case 0x38: case 0x3A: add(fs(low), fsf); add(ft(low), ftf); break;      // DIV, RSQRT
+        case 0x39: add(ft(low), ftf); break;                                    // SQRT
+        case 0x70: case 0x71: case 0x72: case 0x73: add(fs(low), 0xE); break;   // of x, y and z
+        case 0x74: add(fs(low), 0xC); break;                                    // EATANxy
+        case 0x75: add(fs(low), 0xA); break;                                    // EATANxz
+        case 0x76: add(fs(low), 0xF); break;                                    // ESUM
+        case 0x3C: case 0x42: case 0x43:                                        // MTIR, RINIT, RXOR
+        case 0x78: case 0x79: case 0x7A: case 0x7C: case 0x7D: case 0x7E: add(fs(low), fsf); break;
         }
     }
-    m_cycle = at;
+    return n;
+}
+
+void Vu::wait_vf(uint32_t up, uint32_t low, bool has_low)
+{
+    uint8_t reg[4], elements[4];
+    for (int n = reads(up, low, has_low, reg, elements); n-- > 0;)
+        for (int k = 0; k < 4; k++)
+            if (has(elements[n], k) && m_vf_ready[reg[n]][k] > m_cycle)
+                m_cycle = m_vf_ready[reg[n]][k];
 }
 
 // The FMAC instructions: SPECIAL1 0x00-0x2F and SPECIAL2 0x00-0x2F (whose
@@ -506,9 +538,10 @@ bool Vu::lower_special(uint32_t c)
     }
     if (write && ft(c)) {
         for (int k = 0; k < 4; k++)
-            if (has(mask, k))
+            if (has(mask, k)) {
                 vf[ft(c)].u[k] = o.u[k];
-        m_vf_ready[ft(c)] = m_cycle + 4;
+                m_vf_ready[ft(c)][k] = m_cycle + 4;
+            }
     }
     return true;
 }
@@ -528,9 +561,10 @@ bool Vu::lower(uint32_t c, uint32_t pc, int32_t &branch)
         at = &((VuReg *)mem)[(vi[is] + imm11) & mem_mask];
         if (ft(c)) {
             for (int k = 0; k < 4; k++)
-                if (has(mask, k))
+                if (has(mask, k)) {
                     vf[ft(c)].u[k] = at->u[k];
-            m_vf_ready[ft(c)] = m_cycle + 4;
+                    m_vf_ready[ft(c)][k] = m_cycle + 4;
+                }
         }
         return true;
     case 0x01:                                                  // SQ
@@ -640,9 +674,10 @@ bool Vu::run_plain(uint32_t pc)
             return m_micro = false;
         if (m_out.reg > 0) {
             for (int k = 0; k < 4; k++)
-                if (has(m_out.mask, k))
+                if (has(m_out.mask, k)) {
                     vf[m_out.reg].u[k] = m_out.v.u[k];
-            m_vf_ready[m_out.reg] = m_cycle + 4;
+                    m_vf_ready[m_out.reg][k] = m_cycle + 4;
+                }
         }
         if (left > 0)
             left--;
@@ -680,7 +715,7 @@ struct Vu::Op {
     uint16_t pc;
     uint8_t fs, ft, bc, dest;       // the upper instruction's
     uint8_t out;                    // the register it writes, 0: none
-    uint8_t wait[4];                // registers either instruction waits for
+    uint8_t wait[4], elements[4];   // registers either instruction waits for, and what of them
     uint8_t lfs, lft, lfd, ldest;   // the lower instruction's
     bool waits;                     // any but register 0
     bool wait_q;                    // for the divider: both instructions wait
@@ -701,16 +736,20 @@ struct VuFast {
                                              _mm_min_epi32(_mm_and_si128(x, magnitude), _mm_set1_epi32(0x7F7FFFFF))));
     }
     static __m128 load(const VuReg &r) { return _mm_loadu_ps(r.f); }
-    static void store(VuReg &r, __m128 v, uint32_t dest)    // the elements of `dest`
+    static __m128 mask_of(uint32_t dest)
     {
         alignas(16) static const int32_t masks[16][4] = {
             {0, 0, 0, 0}, {0, 0, 0, -1}, {0, 0, -1, 0}, {0, 0, -1, -1}, {0, -1, 0, 0}, {0, -1, 0, -1}, {0, -1, -1, 0}, {0, -1, -1, -1},
             {-1, 0, 0, 0}, {-1, 0, 0, -1}, {-1, 0, -1, 0}, {-1, 0, -1, -1}, {-1, -1, 0, 0}, {-1, -1, 0, -1}, {-1, -1, -1, 0}, {-1, -1, -1, -1}};
+        return _mm_load_ps((const float *)masks[dest]);
+    }
+    static void store(VuReg &r, __m128 v, uint32_t dest)    // the elements of `dest`
+    {
         if (dest == 15) {
             _mm_storeu_ps(r.f, v);
             return;
         }
-        _mm_storeu_ps(r.f, _mm_blendv_ps(load(r), v, _mm_load_ps((const float *)masks[dest])));
+        _mm_storeu_ps(r.f, _mm_blendv_ps(load(r), v, mask_of(dest)));
     }
 
     static void flags(Vu &v, uint32_t mask, __m128 o)
@@ -890,11 +929,17 @@ struct VuFast {
     // ---- lower instructions: the frequent ones; lower() does the others
 
     static VuReg &memory(Vu &v, uint32_t at) { return ((VuReg *)v.mem)[at & v.mem_mask]; }
+    static void ready(Vu &v, int reg, uint32_t dest, uint32_t at)
+    {
+        __m128i *const to = (__m128i *)v.m_vf_ready[reg];
+        const __m128 old = _mm_castsi128_ps(_mm_loadu_si128(to));
+        _mm_storeu_si128(to, _mm_castps_si128(_mm_blendv_ps(old, _mm_castsi128_ps(_mm_set1_epi32((int)at)), mask_of(dest))));
+    }
     static void write(Vu &v, const Op &o, __m128 x)
     {
         if (o.lft) {
             store(v.vf[o.lft], x, o.ldest);
-            v.m_vf_ready[o.lft] = v.m_cycle + 4;
+            ready(v, o.lft, o.ldest, v.m_cycle + 4);
         }
     }
     VU_OP static bool set_i(Vu &v, const Op &o)
@@ -1042,34 +1087,6 @@ struct VuFast {
         }
     }
 
-    // The registers an instruction waits for. Registers are not split by
-    // element: a stall too many only moves the flags, Q and P, which the
-    // programs read with waits of their own.
-    static void decode_waits(Op &o, uint32_t up, uint32_t low, bool has_low)
-    {
-        int n = 0;
-        memset(o.wait, 0, sizeof o.wait);           // register 0 is always ready
-        const int f = up & 0x3F, s = special2(up);
-        if (!(f >= 0x3C && (s == 0x2F || s == 0x30))) {
-            o.wait[n++] = (uint8_t)fs(up);
-            const bool one = f >= 0x3C && s >= 0x10 && s <= 0x1D && !(s >= 0x18 && s < 0x1C);
-            if (!one && !(f >= 0x1C && f <= 0x27))
-                o.wait[n++] = (uint8_t)ft(up);
-        }
-        if (!has_low)
-            return;
-        if (low >> 25 == 0x01) {
-            o.wait[n++] = (uint8_t)fs(low);
-        } else if (low >> 25 == 0x40 && (low & 0x3F) >= 0x3C) {
-            const int k = special2(low);
-            if (k == 0x30 || k == 0x31 || k == 0x35 || k == 0x37 || k == 0x38 || k == 0x3A || k == 0x3C ||
-                (k >= 0x42 && k <= 0x43) || (k >= 0x70 && k <= 0x7E))
-                o.wait[n++] = (uint8_t)fs(low);
-            if (k == 0x38 || k == 0x39 || k == 0x3A)
-                o.wait[n++] = (uint8_t)ft(low);
-        }
-    }
-
     static bool decode(const Vu &v, Op &o, uint32_t pc)
     {
         const uint32_t *w = (const uint32_t *)(v.micro + 8 * pc), low = w[0], up = w[1];
@@ -1082,8 +1099,9 @@ struct VuFast {
             o.low = set_i;
         else
             decode_lower(v, o, low);
-        decode_waits(o, up, low, !imm);
-        o.waits = o.wait[0] | o.wait[1] | o.wait[2] | o.wait[3];
+        memset(o.wait, 0, sizeof o.wait);           // register 0 is always ready
+        memset(o.elements, 0, sizeof o.elements);
+        o.waits = reads(up, low, !imm, o.wait, o.elements) != 0;
         o.wait_q = !imm && waits_q(low);
         o.end = up >> 30 & 1;
         o.alone = o.end || (!imm && low >> 25 >= 0x20 && low >> 25 <= 0x2F);
@@ -1096,9 +1114,13 @@ struct VuFast {
     static inline __attribute__((always_inline)) bool step(Vu &v, const Op &o, uint32_t &cycle)
     {
         if (o.waits) {
-            const uint32_t *ready = v.m_vf_ready;
-            const uint32_t w0 = std::max(ready[o.wait[0]], ready[o.wait[1]]), w1 = std::max(ready[o.wait[2]], ready[o.wait[3]]);
-            cycle = std::max(cycle, std::max(w0, w1));
+            const auto at = [&](int w) { return _mm_and_si128(_mm_loadu_si128((const __m128i *)v.m_vf_ready[o.wait[w]]), _mm_castps_si128(mask_of(o.elements[w]))); };
+            __m128i m = _mm_max_epi32(_mm_max_epi32(at(0), at(1)), _mm_max_epi32(at(2), at(3)));
+            m = _mm_max_epi32(m, _mm_shuffle_epi32(m, _MM_SHUFFLE(1, 0, 3, 2)));
+            m = _mm_max_epi32(m, _mm_shuffle_epi32(m, _MM_SHUFFLE(2, 3, 0, 1)));
+            uint32_t last[4];
+            _mm_storeu_si128((__m128i *)last, m);
+            cycle = std::max(cycle, last[0]);
         }
         v.m_cycle = cycle;
         if (o.wait_q)
@@ -1110,7 +1132,7 @@ struct VuFast {
             cycle = v.m_cycle;
         if (o.out) {
             store(v.vf[o.out], result, o.dest);
-            v.m_vf_ready[o.out] = cycle + 4;
+            ready(v, o.out, o.dest, cycle + 4);
         }
         cycle++;
         return true;
@@ -1183,18 +1205,22 @@ struct VuFast {
         {
             const Op &o = row[k];
             // An instruction takes a cycle at least, and a result four: only
-            // the last three and those before the row can be waited for.
-            for (int w = 0; w < 4; w++) {
-                bool late = o.wait[w] != 0 && k < 4;
-                for (uint32_t b = k > 3 ? k - 3 : 0; b < k && o.wait[w]; b++)
-                    late |= row[b].out == o.wait[w] || row[b].low;
-                for (int d = 0; d < w; d++)
-                    late &= o.wait[d] != o.wait[w];
-                if (!late)
-                    continue;
-                byte(0x8B); with(v, EAX, &v.m_vf_ready[o.wait[w]]);     // mov eax, [ready]
-                byte(0x39); byte(0xF0);             // cmp eax, esi
-                byte(0x0F); byte(0x47); byte(0xF0); // cmova esi, eax
+            // the last three and those before the row can be waited for. What
+            // one instruction writes is ready at once: one element tells.
+            for (int w = 0; w < 4 && o.wait[w]; w++) {
+                uint32_t which = k < 4 ? o.elements[w] : 0;
+                for (uint32_t b = k > 3 ? k - 3 : 0; b < k; b++) {
+                    const uint32_t by_up = row[b].out == o.wait[w] ? row[b].dest & o.elements[w] : 0;
+                    const uint32_t by_low = writes(row[b]) && row[b].lft == o.wait[w] ? row[b].ldest & o.elements[w] : 0;
+                    which |= (by_up & (0u - by_up)) | (by_low & (0u - by_low));
+                }
+                for (int e = 0; e < 4; e++) {
+                    if (!has(which, e))
+                        continue;
+                    byte(0x8B); with(v, EAX, &v.m_vf_ready[o.wait[w]][e]);  // mov eax, [ready]
+                    byte(0x39); byte(0xF0);             // cmp eax, esi
+                    byte(0x0F); byte(0x47); byte(0xF0); // cmova esi, eax
+                }
             }
             byte(0x89); with(v, ESI, &v.m_cycle);   // mov [m_cycle], esi
             if (o.wait_q)
@@ -1226,11 +1252,16 @@ struct VuFast {
                 }
                 byte(0x0F); byte(0x11); with(v, 0, &v.vf[o.out]);       // movups [vf], xmm0
                 byte(0x8D); byte(0x46); byte(4);    // lea eax, [esi + 4]
-                byte(0x89); with(v, EAX, &v.m_vf_ready[o.out]);         // mov [ready], eax
+                for (int e = 0; e < 4; e++)
+                    if (has(o.dest, e)) {
+                        byte(0x89); with(v, EAX, &v.m_vf_ready[o.out][e]);      // mov [ready], eax
+                    }
             }
             byte(0x83); byte(0xC6); byte(1);        // add esi, 1
         }
         VU_OP static void wait_q(Vu &v, const Op &) { v.wait_q(); }
+        // Can the lower one write a vector register?
+        static bool writes(const Op &o) { return o.low == lq || o.low == lqi || o.low == move || o.low == mr32 || o.low == other; }
 
         // Does no one see the flags of the k-th? The next ones take their
         // place four cycles after the instruction that sets them.
@@ -1272,7 +1303,7 @@ struct VuFast {
                 if (o[n + 1].decoded && !o[n + 1].alone)
                     n += 2;                         // the branch, and what runs before it goes
             }
-            if (!n || at + 192 * n + 64 > code + SIZE || !allow(code, false))
+            if (!n || at + 384 * n + 64 > code + SIZE || !allow(code, false))
                 return;
             uint8_t *const start = at;
             byte(0x53);                             // push ebx

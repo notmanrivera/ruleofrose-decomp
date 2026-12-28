@@ -2,8 +2,7 @@
 
 i3d has one VU1 program (1,729 pairs), and it does the transformation, the lights
 and the fog of every model. Read from its listing, which `port/tools/vu_dis.py`
-makes from your own ELF (never commit the listing). **Read, not yet checked by
-numbers**; "?" marks what is a guess. For a renderer of our own (VITA.md, step 6).
+makes from your own ELF (never commit the listing). **The lights are checked by numbers (below); the rest is read, not yet checked.**; "?" marks what is a guess. For a renderer of our own (VITA.md, step 6).
 
 It is a list of small routines. Each packet in VU1's memory starts with the
 address of a routine, its arguments follow, and the routine jumps to the next.
@@ -49,9 +48,16 @@ distance, `V` 1017, `H = normalize(L + V)`, `C` the light's colour. All sum into
 | 0C8 | point | `C max(0, N.L) / d` |
 | 108 | point, shine | `C p(N.H) / d` |
 | 19A | spot; does nothing if the bounding sphere is out of the cone | `C max(0, N.L) k / d`, with `k = clamp((L.D - x) y, 0, 1)` |
-| 212 | spot, shine | `C p(N.H) k / d` |
+| 212 | spot, shine | `C p(k N.H) / d`: the cone goes into the polynomial |
 | 2BC | hemisphere: two colours and a direction | `C1 t + C2 (1 - t)`, `t = 0.5 + 0.5 N.D` |
 | 2E4 | by distance only | `C clamp(x d^2 + y d + z, 0, w)` |
+
+These, 2BC to 3CA and the first texture places (34D) are checked by numbers:
+`port/tests/vu1_lights.cpp` runs the program itself on made-up vertices, and the
+largest difference is in the seventh digit. The spot light (19A) reads Q twelve
+cycles after its RSQRT, one before the new one comes: it wants the vertex
+before's. So the unit's stalls have to be counted by element, as the PS2 does;
+by whole registers each vertex got the distance of the next.
 
 The fall with distance is `1/d`, not its square, and there is no limit in range
 in the program: the CPU decides which lights a model gets.

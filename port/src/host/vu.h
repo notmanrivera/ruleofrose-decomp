@@ -68,7 +68,7 @@ private:
     VuReg m_late_of;
     void read_mac();
     unsigned m_flag_pos, m_flag_seen;   // the next to fill, the next to become visible
-    uint32_t m_cycle, m_vf_ready[32], m_q_ready, m_p_ready;
+    uint32_t m_cycle, m_vf_ready[32][4], m_q_ready, m_p_ready;
     VuReg m_q_next, m_p_next;
     int m_vi_old_reg;       // integer register the last instruction wrote...
     uint16_t m_vi_old;      // ...and its value before
