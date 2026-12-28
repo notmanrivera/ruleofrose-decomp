@@ -559,21 +559,23 @@ typedef struct I3dRenderList {
     int m_unk10;
 } I3dRenderList;
 
+/* A material's drawing: its packets, and the state they go to. The game reads
+   the parameters again after storing here, hence the unions. */
 typedef struct I3dRenderNode {
-    unsigned int m_unk0;
-    struct I3dRenderNode *m_next;
-    struct I3dRenderNode *m_prev;
-    I3dPacketState *m_unk0C;
-    unsigned long long **m_unk10;
-    unsigned int *m_unk14;
-    struct tag_I3dRenderStage_s *m_unk18;
-    struct I3dRenderNode *m_unk1C;
-    float m_unk20;
-    unsigned int *m_unk24;
-    unsigned int m_unk28;
-    unsigned int m_unk2C;
-    unsigned int m_unk30;
-    unsigned int m_unk34;
+    union { unsigned int m_unk0; };
+    union { struct I3dRenderNode *m_next; };
+    union { struct I3dRenderNode *m_prev; };
+    union { I3dPacketState *m_unk0C; };
+    union { unsigned long long **m_unk10; };
+    union { unsigned int *m_unk14; };
+    union { struct tag_I3dRenderStage_s *m_unk18; };
+    union { struct I3dRenderNode *m_unk1C; };
+    union { float m_unk20; };
+    union { unsigned int *m_unk24; };
+    union { unsigned int m_unk28; };
+    union { unsigned int m_unk2C; };
+    union { unsigned int m_unk30; };
+    union { unsigned int m_unk34; };
 } I3dRenderNode;
 
 typedef union I3dPacketOffset {

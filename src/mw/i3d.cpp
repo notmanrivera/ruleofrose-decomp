@@ -2229,79 +2229,55 @@ void func_0021B300(I3dRenderNodeParams *theParams)
     theParams->m_unk14 = 0;
 }
 
-// NON_MATCHING: 2/92 differ, 2 edits: the copy of the draw into $a0 comes one store early
-#ifdef NON_MATCHING
+// Makes the node of theKey: a copy of its parameters, and a packet of six
+// quadwords for each key.
 int func_0021B320(I3dRenderNode *theNode, I3dRenderStage *theStage,
                   const I3dRenderNodeParams *theParams, unsigned int theKey)
 {
-    volatile I3dRenderStage *stage = theStage;
-    volatile I3dRenderNode *node = theNode;
-    const volatile I3dRenderNodeParams *params = theParams;
-    I3dDraw *draw = stage->m_draw;
-    I3dPacketState *state;
-    unsigned int count;
-    unsigned int keyCount;
-    float depth;
-    unsigned int copy0C;
-    unsigned int copy10;
-    unsigned int copy14;
-    unsigned int mode;
-    unsigned int arg2;
-    unsigned int arg3;
+    I3dDraw *draw = theStage->m_draw;
+    unsigned int i;
+    unsigned int *keys;
 
-    node->m_unk0 = theKey;
-    node->m_next = theNode;
-    node->m_prev = theNode;
-    __builtin_memcpy(&mode, &theParams->m_unk0C, sizeof(mode));
-    __builtin_memcpy(&arg2, &theParams->m_unk10, sizeof(arg2));
-    __builtin_memcpy(&arg3, &theParams->m_unk14, sizeof(arg3));
-    state = func_0021F850(draw, mode, arg2, arg3);
-    node->m_unk0C = state;
-    node->m_unk18 = theStage;
-    node->m_unk10 = 0;
-    node->m_unk1C = 0;
-    node->m_unk24 = 0;
-    keyCount = params->m_unk08;
-    depth = params->m_unk00;
-    node->m_unk28 = keyCount;
-    copy0C = params->m_unk0C;
-    copy10 = params->m_unk10;
-    copy14 = params->m_unk14;
-    node->m_unk20 = depth;
-    node->m_unk2C = copy0C;
-    node->m_unk30 = copy10;
-    node->m_unk34 = copy14;
+    theNode->m_unk0 = theKey;
+    theNode->m_next = theNode;
+    theNode->m_prev = theNode;
+    theNode->m_unk0C = func_0021F850(draw, theParams->m_unk0C, theParams->m_unk10, theParams->m_unk14);
+    theNode->m_unk18 = theStage;
+    theNode->m_unk10 = 0;
+    theNode->m_unk1C = 0;
+    theNode->m_unk24 = 0;
+    {
+        unsigned int count = theParams->m_unk08;
+        float depth = theParams->m_unk00;
+        unsigned int unk0C;
+        unsigned int unk10;
+        unsigned int unk14;
 
-    count = params->m_unk08;
-    if (count != 0) {
-        unsigned int index = 0;
-        unsigned int *keys = (unsigned int *)func_0021F280(draw, (count * sizeof(*keys) + 15) >> 4);
-        unsigned long long **slots
-            = (unsigned long long **)func_0021F280(draw, (params->m_unk08 * sizeof(*slots) + 15) >> 4);
-        unsigned int *offsets;
+        theNode->m_unk28 = count;
+        unk0C = theParams->m_unk0C;
+        unk10 = theParams->m_unk10;
+        unk14 = theParams->m_unk14;
+        theNode->m_unk20 = depth;
+        theNode->m_unk2C = unk0C;
+        theNode->m_unk30 = unk10;
+        theNode->m_unk34 = unk14;
+    }
+    if (theParams->m_unk08 != 0) {
+        keys = (unsigned int *)func_0021F280(draw, (theParams->m_unk08 * 4 + 15) >> 4);
+        theNode->m_unk10 = (unsigned long long **)func_0021F280(draw, (theParams->m_unk08 * 4 + 15) >> 4);
+        theNode->m_unk14 = (unsigned int *)func_0021F280(draw, (theParams->m_unk08 * 4 + 15) >> 4);
+        theNode->m_unk24 = keys;
+        for (i = 0; i < theParams->m_unk08; ++i) {
+            unsigned long long *packet;
 
-        node->m_unk10 = slots;
-        offsets = (unsigned int *)func_0021F280(draw, (params->m_unk08 * sizeof(*offsets) + 15) >> 4);
-        node->m_unk14 = offsets;
-        node->m_unk24 = keys;
-
-        if (params->m_unk08 != 0) {
-            do {
-                unsigned int current = index++;
-                unsigned long long *packet;
-
-                keys[current] = theParams->m_unk04[current];
-                packet = (unsigned long long *)func_0021F280(draw, 6);
-                ((unsigned long long *volatile *)node->m_unk10)[current] = packet;
-                ((volatile unsigned int *)node->m_unk14)[current] = 0;
-            } while (index < params->m_unk08);
+            keys[i] = theParams->m_unk04[i];
+            packet = (unsigned long long *)func_0021F280(draw, 6);
+            theNode->m_unk10[i] = packet;
+            theNode->m_unk14[i] = 0;
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021B320);
-#endif
 
 unsigned long long *func_0021B490(unsigned long long *thePacket, unsigned long long theCount,
                                   unsigned int theTag, unsigned int theAddress,
