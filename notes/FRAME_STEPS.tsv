@@ -551,7 +551,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 5	src/unk/MnuDiary.cpp	diaryRun	m_unk8B4	modulo	Arrow that blinks, as in the picture book	steps	double limit: 300 -> 600, and >> 1 -> >> 2 in the draw	sure	(arg0->m_unk8B4 + 1) % 300U
 5	src/unk/MnuDiary.cpp	mnuStockStepSprites	m_timer	timer	Storage box: a change on step 10	steps	double limit: 0xA -> 0x14	sure	arg0->m_timer == 0xA
 5	src/unk/MnuDiary.cpp	mnuStockRunBag	m_unk1578	timer	Storage box: wait of 10 steps	steps	double limit: 0xA -> 0x14	sure	self->m_unk1578 = 0xA
-5	src/mnu/mnudlg.cpp	func_001A0BE4	D_002A4524	modulo	Yes or no box: steps since the cursor moved	steps	nothing: the tree sets and counts it but never tests it	likely	D_002A4524++
+5	src/mnu/mnudlg.cpp	mnuSelectRunChoice	D_002A4524	modulo	Yes or no box: steps since the cursor moved	steps	nothing: the tree sets and counts it but never tests it	likely	D_002A4524++
 5	src/mnu/mnudlg.cpp	func_001A3C4C	m_unk68	timer	Memory card text stays at least 60 steps	steps	double limit: 0x3C -> 0x78	sure	arg0->m_unk68 = 0x3C
 5	src/mnu/mnudlg.cpp	func_001A44FC	m_unk68	timer	Same	steps	double limit: 0x3C -> 0x78	sure	arg0->m_unk68-- <= 0
 5	src/mnu/mnudlg.cpp	func_001A47F0	m_unk64	timer	Memory card: a count that goes round every 49 steps	steps	double limit: 0x31 -> 0x62	likely	arg0->m_unk64 >= 0x31

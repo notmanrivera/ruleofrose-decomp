@@ -80,14 +80,14 @@ extern "C" int func_0010456C(UtlHitLine *);
 extern "C" void processFadeRequest(MagScene *, int *);
 extern "C" void gamSetPcRot(GamMan *, float *);
 extern "C" void gamControlOn(GamMan *, int);
-extern "C" int func_001A074C(MnuSub104 *);
-extern "C" void func_001A0684(MnuSub104 *, int);
+extern "C" int mnuSelectClose(MnuSub104 *);
+extern "C" void mnuSelectDtor(MnuSub104 *, int);
 extern "C" void scrStartSingle(ScrMan *, unsigned int, int, int, int);
 extern "C" int scrIsRunning(ScrMan *, unsigned int, int);
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 extern "C" void gamEndItemUse(GamMan *, int);
-extern "C" int func_001A0BA0(MnuSub104 *);
-extern "C" int func_001A06D4(MnuSub104 *, int);
+extern "C" int mnuSelectGetResult(MnuSub104 *);
+extern "C" int mnuSelectStep(MnuSub104 *, int);
 extern "C" void gamCloseMessage(GamMan *);
 extern "C" void func_001F0F9C(unsigned int, float, float);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
@@ -157,8 +157,8 @@ extern GamTaskMan D_007A3D80;
 
 extern "C" int printf(const char *, ...);
 extern "C" void func_0021838C(char *, const char *, int);
-extern "C" int func_001A066C(MnuSub104 *);
-extern "C" int func_001A06E8(MnuSub104 *);
+extern "C" int mnuSelectCtor(MnuSub104 *);
+extern "C" int mnuSelectOpen(MnuSub104 *);
 extern "C" void gamSetPcPos(GamMan *, float *);
 extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 
@@ -305,14 +305,14 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         int p3 = prm[3];
         int p4 = 0x8001;
         MnuSub104 *sub = (MnuSub104 *)operator new(sizeof(MnuSub104));
-        func_001A066C(sub);
+        mnuSelectCtor(sub);
         arg0->m_mnuSub = sub;
-        func_001A06E8(sub);
+        mnuSelectOpen(sub);
         MnuSub104 *menu = arg0->m_mnuSub;
         menu->m_unk54 = p2;
         menu->m_unk58 = p3;
         menu->m_unk5C = p4;
-        func_001A09B8(menu, (const char *)text, flags);
+        mnuSelectSetText(menu, (const char *)text, flags);
         arg0->m_func = &TskFrameFunc::execType8;
         break;
     }
@@ -401,10 +401,10 @@ void TskFrameFunc::term()
     if (arg0->m_type == 8) {
         temp_v0 = arg0->m_mnuSub;
         if (temp_v0 != 0) {
-            func_001A074C(temp_v0);
+            mnuSelectClose(temp_v0);
             temp_v0_2 = arg0->m_mnuSub;
             if (temp_v0_2 != 0) {
-                func_001A0684(temp_v0_2, 3);
+                mnuSelectDtor(temp_v0_2, 3);
             }
             arg0->m_mnuSub = 0;
         }
@@ -747,9 +747,9 @@ extern "C" int func_001F34C8(TskFrameFunc *arg0)
 
 extern "C" int func_001F370C(TskFrameFunc *arg0)
 {
-    if (func_001A06D4(arg0->m_mnuSub,
+    if (mnuSelectStep(arg0->m_mnuSub,
                           (int)MagSystem::m_current_system->m_pad) != 0) {
-        D_007B205C->m_unkB4 = func_001A0BA0(arg0->m_mnuSub);
+        D_007B205C->m_unkB4 = mnuSelectGetResult(arg0->m_mnuSub);
         return 1;
     }
     return 0;

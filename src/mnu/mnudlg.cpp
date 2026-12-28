@@ -57,7 +57,7 @@ static inline bool checkPortValid(const int &port)
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
 
-extern "C" void func_001A0950(MnuSub104 *arg0)
+extern "C" void mnuSelectFreeLines(MnuSub104 *arg0)
 {
     if (arg0->m_lines[0] != 0) {
         for (int i = 0; i < 32; i++) {
@@ -67,7 +67,7 @@ extern "C" void func_001A0950(MnuSub104 *arg0)
     }
 }
 
-extern "C" void func_001A09B8(MnuSub104 *self, const char *text, int flags)
+extern "C" void mnuSelectSetText(MnuSub104 *self, const char *text, int flags)
 {
     int col = 0;
 
@@ -134,7 +134,7 @@ done:
     self->m_max[0] = count;
 }
 
-extern "C" int func_001A0BA0(MnuSub104 *arg0)
+extern "C" int mnuSelectGetResult(MnuSub104 *arg0)
 {
     if (arg0->m_open == 0) {
         return -2;
@@ -142,7 +142,7 @@ extern "C" int func_001A0BA0(MnuSub104 *arg0)
     return arg0->m_result;
 }
 
-extern "C" void func_001A0BB8(MnuSub104 *arg0)
+extern "C" void mnuSelectEnd(MnuSub104 *arg0)
 {
     if (arg0->m_open != 0 && arg0->m_active == 1) {
         arg0->m_subStep = 4;
@@ -166,7 +166,7 @@ extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
 extern MagScene D_006FBD80;
 
-extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
+extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
 {
     int ret = 0;
     int menu = 0;

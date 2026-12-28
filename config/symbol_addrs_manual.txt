@@ -3516,3 +3516,17 @@ mnuBaseFindFreeTexture = 0x00194404; // type:func
 mnuHeapAlloc = 0x00194588; // type:func
 mnuHeapFree = 0x00194688; // type:func
 mnuHeapJoin = 0x001946E4; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): MnuSub104: the window with a choice.
+mnuSelectCtor = 0x001A066C; // type:func
+mnuSelectDtor = 0x001A0684; // type:func
+mnuSelectStep = 0x001A06D4; // type:func
+mnuSelectOpen = 0x001A06E8; // type:func
+mnuSelectClose = 0x001A074C; // type:func
+mnuSelectRun = 0x001A0788; // type:func
+mnuSelectClear = 0x001A0860; // type:func
+mnuSelectAllocLines = 0x001A08D4; // type:func
+mnuSelectFreeLines = 0x001A0950; // type:func
+mnuSelectSetText = 0x001A09B8; // type:func
+mnuSelectGetResult = 0x001A0BA0; // type:func
+mnuSelectEnd = 0x001A0BB8; // type:func
+mnuSelectRunChoice = 0x001A0BE4; // type:func

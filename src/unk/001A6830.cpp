@@ -65,8 +65,8 @@ extern "C" int sprTexFreeEntryData(SprTexture *, int);
 extern "C" int sprTexUnloadTexture(SprTexture *, int);
 extern "C" int sprTexLoadTexture(SprTexture *, int);
 extern "C" int sprTexStep(SprTexture *);
-extern "C" int func_001A066C(MnuSub104 *);
-extern "C" void func_001A0684(MnuSub104 *, int);
+extern "C" int mnuSelectCtor(MnuSub104 *);
+extern "C" void mnuSelectDtor(MnuSub104 *, int);
 extern "C" void func_001A59B8(MnuSvld *);
 extern "C" void func_001A5A34(MnuSvld *, int);
 extern "C" void func_001A5AF4(MnuSvld *, int);
@@ -162,7 +162,7 @@ extern "C" int mnuItemRunGiftConfirm(MnuItemView *, const BedPad *);
 extern "C" void mnuItemReadLife(MnuItem *);
 struct Sub1B64_AE9F4 {
     unsigned char m_unk[0x104];
-    ~Sub1B64_AE9F4() asm("func_001A0684");
+    ~Sub1B64_AE9F4() asm("mnuSelectDtor");
 };
 struct Base1_AE9F4 {
     unsigned char m_pad00[0x98];
@@ -245,7 +245,7 @@ extern "C" void mnuTitleClear(MnuTitle *arg0)
     func_001A59B8((MnuSvld *)svld);
     svld->m_isLoad = 0;
     mnuOptClear((MnuOpt *)&arg0->m_opt);
-    func_001A066C((MnuSub104 *)&arg0->m_sub4C68);
+    mnuSelectCtor((MnuSub104 *)&arg0->m_sub4C68);
     mnuRpkClear((MnuRpk *)&arg0->m_rpk);
     arg0->m_open = 0;
     mnuTitleResetCursors((MnuTitle *)arg0);
@@ -260,7 +260,7 @@ extern "C" void mnuTitleDtor(MnuTitle *arg0, int arg1)
         mnuTitleTerm((MnuTitle *)arg0);
     }
     func_0018BC18((MnuRpk *)&arg0->m_rpk, 2);
-    func_001A0684((MnuSub104 *)&arg0->m_sub4C68, 2);
+    mnuSelectDtor((MnuSub104 *)&arg0->m_sub4C68, 2);
     func_001AB4E0((MnuOpt *)&arg0->m_opt, 2);
     func_001A5A34((MnuSvld *)&arg0->m_svld, 2);
     func_001A12A8(&arg0->m_mcd, 2);
@@ -1530,11 +1530,11 @@ struct MnuMoviePage {
 };
 
 extern MnuMoviePage D_002A8428[];
-extern "C" int func_001A06D4(MnuSub104 *, int);
-extern "C" int func_001A06E8(MnuSub104 *);
-extern "C" int func_001A074C(MnuSub104 *);
-extern "C" int func_001A0BA0(MnuSub104 *);
-extern "C" void func_001A0BB8(MnuSub104 *);
+extern "C" int mnuSelectStep(MnuSub104 *, int);
+extern "C" int mnuSelectOpen(MnuSub104 *);
+extern "C" int mnuSelectClose(MnuSub104 *);
+extern "C" int mnuSelectGetResult(MnuSub104 *);
+extern "C" void mnuSelectEnd(MnuSub104 *);
 
 extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
 {
@@ -1550,7 +1550,7 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
         // fall through
     case 1: {
         MnuSub104 *list = &self->m_sub4C68;
-        func_001A06E8(list);
+        mnuSelectOpen(list);
         int mask = 0;
         for (int i = 0; i < D_002A8428[self->m_cursor[page]].m_count; i++) {
             mask |= 1 << i;
@@ -1559,7 +1559,7 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
         list->m_unk54 = 0x40;
         list->m_unk58 = 0x40;
         list->m_unk5C = 0x7D0;
-        func_001A09B8(list, text, mask);
+        mnuSelectSetText(list, text, mask);
         list->m_cursor[0] = self->m_cursor[6];
         self->m_subStep = 15;
         break;
@@ -1567,12 +1567,12 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
     case 15: {
         MnuSub104 *list = &self->m_sub4C68;
         int &sel = self->m_cursor[6];
-        func_001A06D4(list, (int)pad);
-        sel = func_001A0BA0(list);
+        mnuSelectStep(list, (int)pad);
+        sel = mnuSelectGetResult(list);
         if (sel >= 0) {
-            func_001A0BB8(list);
-            func_001A06D4(list, (int)pad);
-            func_001A074C(list);
+            mnuSelectEnd(list);
+            mnuSelectStep(list, (int)pad);
+            mnuSelectClose(list);
             switch (D_002A8428[self->m_cursor[page]].m_actions[sel]) {
             case 0: {
                 RxMpegPlayer *player = &D_007B40C0;
@@ -1595,9 +1595,9 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
             }
         }
         if ((padTriggerU(pad) >> 13) & 1) {
-            func_001A0BB8(list);
-            func_001A06D4(list, (int)pad);
-            func_001A074C(list);
+            mnuSelectEnd(list);
+            mnuSelectStep(list, (int)pad);
+            mnuSelectClose(list);
             self->m_subStep = 28;
         }
         break;
@@ -3677,7 +3677,7 @@ extern "C" void mnuItemClear(MnuItem *arg0)
     w = arg0->m_msgWin;
     mnuRpkClear((MnuRpk *)&arg0->m_rpk[1]);
     mnuRpkClear((MnuRpk *)&arg0->m_rpk[2]);
-    func_001A066C((MnuSub104 *)&arg0->m_sub1B64);
+    mnuSelectCtor((MnuSub104 *)&arg0->m_sub1B64);
     do {
         MnuMsgWin *cur = w;
         w += 1;

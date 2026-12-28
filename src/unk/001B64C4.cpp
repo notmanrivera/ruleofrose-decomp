@@ -897,11 +897,11 @@ extern "C" void mnuItemReadExtraLines(MnuItemView *self)
 #line 427
 
 extern "C" void sprFadeOutColors(MnuRpk *, int, int, int *, int *);
-extern "C" int func_001A06D4(MnuSub104 *, int);
-extern "C" int func_001A06E8(MnuSub104 *);
-extern "C" int func_001A074C(MnuSub104 *);
-extern "C" int func_001A0BA0(MnuSub104 *);
-extern "C" void func_001A0BB8(MnuSub104 *);
+extern "C" int mnuSelectStep(MnuSub104 *, int);
+extern "C" int mnuSelectOpen(MnuSub104 *);
+extern "C" int mnuSelectClose(MnuSub104 *);
+extern "C" int mnuSelectGetResult(MnuSub104 *);
+extern "C" void mnuSelectEnd(MnuSub104 *);
 extern "C" void mnuItemReadExtraLines(MnuItemView *);
 extern int D_00299950[];
 extern int D_00299970[];
@@ -915,7 +915,7 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         self->m_subState = 1;
         self->m_selRes = -1;
         MnuSub104 *sel = &self->m_select;
-        func_001A06E8(sel);
+        mnuSelectOpen(sel);
         mnuItemReadExtraLines(self);
         int buttons = 0;
         for (int i = 0;; i++) {
@@ -929,7 +929,7 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         sel->m_unk58 = 0x64;
         sel->m_unk5C = 0x7FF8;
         MnuRpk *rpk = &self->m_rpk0;
-        func_001A09B8(sel, (const char *)self->m_selLines, buttons | 0x40000);
+        mnuSelectSetText(sel, (const char *)self->m_selLines, buttons | 0x40000);
         rpk->m_sprTbl[0x73].m_rgba[0] = 0;
         rpk->m_sprTbl[0x73].m_rgba[1] = 0;
         rpk->m_sprTbl[0x73].m_rgba[2] = 0;
@@ -949,8 +949,8 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         break;
     case 6: {
         MnuSub104 *sel = &self->m_select;
-        func_001A06D4(sel, pad);
-        int res = func_001A0BA0(sel);
+        mnuSelectStep(sel, pad);
+        int res = mnuSelectGetResult(sel);
         self->m_selRes = res;
         if (res >= 0) {
             func_0017F8FC(&D_007B2580, 4);
@@ -976,9 +976,9 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         }
         MnuSub104 *sel = &self->m_select;
         MnuRpk *rpk = &self->m_rpk0;
-        func_001A0BB8(sel);
-        func_001A06D4(sel, pad);
-        func_001A074C(sel);
+        mnuSelectEnd(sel);
+        mnuSelectStep(sel, pad);
+        mnuSelectClose(sel);
         sprFadeOutColors(rpk, 0x73, 6, D_00299950, D_00299970);
         sprFadeOut(rpk, 0x74, 6);
         sprFadeOut(rpk, 0x75, 6);

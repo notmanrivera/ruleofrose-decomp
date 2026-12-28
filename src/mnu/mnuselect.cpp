@@ -4,35 +4,35 @@
 #include "bed/bedmemory.h"
 #include "game/gamstat.h"
 
-extern "C" int func_001A074C(MnuSub104 *self);
-extern "C" int func_001A0788(MnuSub104 *self, int arg1);
-extern "C" int func_001A0860(MnuSub104 *self);
-extern "C" void func_001A08D4(MnuSub104 *self);
-extern "C" void func_001A0950(MnuSub104 *self);
+extern "C" int mnuSelectClose(MnuSub104 *self);
+extern "C" int mnuSelectRun(MnuSub104 *self, int arg1);
+extern "C" int mnuSelectClear(MnuSub104 *self);
+extern "C" void mnuSelectAllocLines(MnuSub104 *self);
+extern "C" void mnuSelectFreeLines(MnuSub104 *self);
 
-extern "C" int func_001A066C(MnuSub104 *self)
+extern "C" int mnuSelectCtor(MnuSub104 *self)
 {
     self->m_open = 0;
-    return func_001A0860(self);
+    return mnuSelectClear(self);
 }
 
 
-extern "C" void func_001A0684(MnuSub104 *arg0, int arg1)
+extern "C" void mnuSelectDtor(MnuSub104 *arg0, int arg1)
 {
-    func_001A074C(arg0);
+    mnuSelectClose(arg0);
     if (arg1 & 1) {
         return __builtin_delete((void *)arg0);
     }
 }
 
 
-extern "C" int func_001A06D4(MnuSub104 *self, int arg1)
+extern "C" int mnuSelectStep(MnuSub104 *self, int arg1)
 {
-    return func_001A0788(self, arg1);
+    return mnuSelectRun(self, arg1);
 }
 
 
-extern "C" int func_001A06E8(MnuSub104 *self)
+extern "C" int mnuSelectOpen(MnuSub104 *self)
 {
     if (self->m_open == 1) {
         return -1;
@@ -55,23 +55,23 @@ extern "C" int func_001A06E8(MnuSub104 *self)
         self->m_subStep = 0;
     } while (0);
     self->m_unk54 = initialValue;
-    func_001A08D4(self);
+    mnuSelectAllocLines(self);
     return 0;
 }
 
 
-extern "C" int func_001A074C(MnuSub104 *self)
+extern "C" int mnuSelectClose(MnuSub104 *self)
 {
     if (self->m_open == 0) {
         return -1;
     }
-    func_001A0950(self);
+    mnuSelectFreeLines(self);
     self->m_open = 0;
     return 0;
 }
 
 
-extern "C" int func_001A0788(MnuSub104 *self, int arg1)
+extern "C" int mnuSelectRun(MnuSub104 *self, int arg1)
 {
     int r = 0;
     if (self->m_open == 0) {
@@ -86,7 +86,7 @@ extern "C" int func_001A0788(MnuSub104 *self, int arg1)
         break;
     case 2:
         if (self->m_mode == 0) {
-            switch (func_001A0BE4(self, (const BedPad *)arg1)) {
+            switch (mnuSelectRunChoice(self, (const BedPad *)arg1)) {
             case 0:
                 break;
             case 1:
@@ -108,7 +108,7 @@ extern "C" int func_001A0788(MnuSub104 *self, int arg1)
 }
 
 
-extern "C" int func_001A0860(MnuSub104 *self)
+extern "C" int mnuSelectClear(MnuSub104 *self)
 {
     for (int i = 0; i < 7; i++) {
         self->m_cursor[i] = 0;
@@ -127,7 +127,7 @@ extern "C" int func_001A0860(MnuSub104 *self)
 }
 
 
-extern "C" void func_001A08D4(MnuSub104 *self)
+extern "C" void mnuSelectAllocLines(MnuSub104 *self)
 {
     if (self->m_lines[0] == 0) {
         for (int i = 0; i < 32; i++) {

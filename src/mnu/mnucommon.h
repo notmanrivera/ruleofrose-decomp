@@ -3,7 +3,7 @@
 //   MnuSprElem  (0x154): Sprite/text element in MnuRpk::m_sprTbl
 //   MnuRpk      (0x8EC): RPK/sprite manager (ctor mnuRpkClear, dtor func_0018BC18)
 //   MnuMsgWin   (0x3BC): Message window (ctor func_0018330C, dtor func_00183B24)
-//   MnuSub104   (0x104): Selection sub-menu (ctor func_001A066C, dtor func_001A0684,
+//   MnuSub104   (0x104): Selection sub-menu (ctor mnuSelectCtor, dtor mnuSelectDtor,
 //                        implemented in mnu/mnuselect.cpp and mnu/mnudlg.cpp)
 #ifndef MNU_MNUCOMMON_H
 #define MNU_MNUCOMMON_H
@@ -173,7 +173,7 @@ struct MnuSub104Base {
     int m_open;                         // +0x000
 }; // size 0x004
 
-// Selection sub-menu (ctor func_001A066C, dtor func_001A0684, size 0x104)
+// Selection sub-menu (ctor mnuSelectCtor, dtor mnuSelectDtor, size 0x104)
 // Offsets are this struct's own: 4 more inside MnuSub104, after m_open.
 struct MnuSub104Menu {
     int m_cursor[7];                    // +0x000
@@ -205,14 +205,14 @@ struct MnuSub104 : public MnuSub104Base, public MnuSub104Menu {
 
 // Opens the selection menu on a text whose lines "#0#0" separates
 // (mnu/mnudlg.cpp).
-extern "C" void func_001A09B8(MnuSub104 *self, const char *theText, int theFlags);
+extern "C" void mnuSelectSetText(MnuSub104 *self, const char *theText, int theFlags);
 
 // The selection menu's empty step hook (mnu/mnudlg.cpp): always 0.
 extern "C" int func_001A0BDC(MnuSub104 *self, int theArg);
 
 // One step of the selection menu: 1 on the step that closes it.
 class BedPad;
-extern "C" int func_001A0BE4(MnuSub104 *self, const BedPad *thePad);
+extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad);
 
 typedef char MnuRpkEntry_size_check[sizeof(MnuRpkEntry) == 0x18 ? 1 : -1];
 typedef char MnuSprElem_size_check[sizeof(MnuSprElem) == 0x154 ? 1 : -1];
