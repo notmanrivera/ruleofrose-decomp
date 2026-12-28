@@ -178,7 +178,7 @@ extern "C" void func_001924E0(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, 
         rpk = &arg0->m_rpk;
         rpk->m_renderCtx[0] = temp_s1;
         rpk->m_renderCtx[1] = temp_s0;
-        func_0018BD94(rpk);
+        mnuRpkDraw(rpk);
     }
 }
 

@@ -87,7 +87,9 @@ address	name	confidence	their_description
 0x0017f164	sndEnable	medium	Enable original sound (called from startup 20499C)
 0x0017f188	sndShutdown	medium	Shut down audio
 0x0017f200	sndUpdate	high	Original sound job updates on mapped object
-0x0017f3b8	sndUpdateMasterFade	high	Retained master fades
+0x0017f264	sndStartFadeIn	high	State 2: raises the master volume to its old value over arg1 steps [task 34]
+0x0017f308	sndStartFadeOut	high	State 1: lowers the master volume to 0 over arg1 steps [task 34]
+0x0017f3b8	sndUpdateMasterFade	high	One step of either fade, sets rxSndSetMasterVolume [task 34]
 0x00180230	sndOpenStream	medium	Stream handles/looping/job feeds
 0x001809d8	sndOpenXVab	high	Register uploaded XVAB bank handle in registry
 0x00180f44	sndPlaySe	medium	Request jobs for sound effects
@@ -98,13 +100,29 @@ address	name	confidence	their_description
 0x001828c4	movieInitDecoder	medium	Native decoder lifecycle: init
 0x00182a6c	movieOpenStream	medium	Native decoder lifecycle: open file
 0x00182c08	movieDemux	medium	Native decoder lifecycle: feed stream
+0x00184a94	msgWinRun	medium	Runs a message's text until it has to wait: letters, pauses, commands [task 34]
+0x00186018	msgCmdWait	high	Text command: reads the length of a pause [task 34]
+0x0018674c	msgCmdFadeOut	medium	Text command: fades the window and three sprites of S2dMes out over v steps [task 34]
+0x001868b8	msgCmdFadeBar	medium	Text command: fades sprite 3 of S2dMes over v steps [task 34]
+0x00186960	msgCmdVoice	high	Text command: stops the last voice and plays another [task 34]
+0x00187144	msgCmdScroll	high	Text command: scrolls v % 10 lines over v / 10 steps [task 34]
+0x0018bd94	mnuRpkDraw	high	Steps and draws every sprite of a MnuRpk, those of layer 0 first [task 34]
 0x0018c814	initSpriteDefaults	medium	Initialize sprite defaults
-0x0018d640	advanceSpriteTexAnim	medium	Advance sprite texture animation
-0x0018e05c	buildSpritePackets	medium	Compute position, size, clipping, texture region, RGBA/Q
+0x0018ca98	sprAccelForWay	high	Acceleration that covers a way in t steps: way / ((t * t + t) / 2) [task 34]
+0x0018cc54	sprSetSlide	high	Even slide of a sprite between two places in 1/16 pixels over arg2 steps [task 34]
+0x0018ceec	sprSetSlideF	high	The same with places in pixels [task 34]
+0x0018d1e8	sprStepMove	high	One step of a sprite's slide (m_velocity, m_acceleration, m_frames) [task 34]
+0x0018d640	sprStepAnim	high	One step of a sprite's pictures (m_frame, m_key) (R33: advanceSpriteTexAnim) [task 34]
+0x0018dafc	sprStepColor	high	One step of a sprite's colour (m_colorFrames) [task 34]
+0x0018e05c	sprDraw	medium	Counts a sprite's time to show or hide, places it by its parent and draws it (R33: buildSpritePackets) [task 34]
 0x0018f024	GamMan::restoreHeldNoise	medium	Shared control callback, arg 1 when sentinel permits
 0x0018f060	GamMan::saveNoise	medium	Shared control callback, arg 0 when sentinel permits
+0x00196790	mapZoomRatio	high	Soft start and end: (1 - cos(180 degrees * m_animFrame / m_animLen)) / 2 [task 34]
+0x00197d28	pbookStepPages	high	One step of every turning page of the picture book [task 34]
+0x00199714	diaryStepPages	high	One step of every turning page of the diary [task 34]
 0x001a9258	termTitle	medium	title-term entry
 0x001a92a0	updateTitle	high	title-update entry
+0x001b5c20	mnuItemReload	medium	Item menu: loads the gun's bullets one by one [task 34]
 0x001be524	FileReader::beginRead	medium	Install request descriptor, advance loader
 0x001be564	runRead	medium	Request phases and poll loop with audio callback
 0x001c05c0	GamMan::GamMan	medium	Shared game/script/resource state (0x7812C0) constructor

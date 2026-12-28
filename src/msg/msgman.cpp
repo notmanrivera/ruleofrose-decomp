@@ -24,7 +24,7 @@ extern "C" int func_00191ED0(S2dMes *, int);
 extern "C" int func_00191F98(S2dMes *, int);
 extern "C" long long strtol(const char *, int, int);
 extern "C" int func_00183BB8(MsgWin *);
-extern "C" int func_00184A94(MsgWin *);
+extern "C" int msgWinRun(MsgWin *);
 extern "C" int func_00184F2C(MsgWin *, const char *);
 extern "C" int func_001850FC(MsgWin *, const char *);
 extern "C" void func_00185594(MsgWin *, int);
@@ -83,7 +83,7 @@ extern "C" int func_00185D2C(MsgWin *self);
 extern "C" int func_00185DEC(MsgWin *self, const unsigned char *theStr, int *theLen);
 extern "C" int func_00185EA4(MsgWin *self);
 extern "C" int func_00185F68(MsgWin *self, const char *theStr, int *theLen);
-extern "C" int func_00186018(MsgWin *arg0);
+extern "C" int msgCmdWait(MsgWin *arg0);
 extern "C" int func_00186088(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int func_001861CC(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int func_00186204(MsgWin *self);
@@ -98,13 +98,13 @@ extern "C" int func_00186578(MsgWin *self);
 extern "C" int func_001865EC(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int func_00186624(MsgWin *self);
 extern "C" int func_00186714(MsgWin *self, const char *theStr, int *theLen);
-extern "C" int func_0018674C(MsgWin *self);
+extern "C" int msgCmdFadeOut(MsgWin *self);
 extern "C" int func_00186804(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int func_0018683C(MsgWin *self);
 extern "C" int func_00186880(MsgWin *self, const char *theStr, int *theLen);
-extern "C" int func_001868B8(MsgWin *arg0);
+extern "C" int msgCmdFadeBar(MsgWin *arg0);
 extern "C" int func_00186928(MsgWin *self, const char *theStr, int *theLen);
-extern "C" int func_00186960(MsgWin *self);
+extern "C" int msgCmdVoice(MsgWin *self);
 extern "C" int func_00186A04(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int func_00186A3C(MsgWin *self);
 extern "C" int func_00186AB4(MsgWin *self, const char *theStr, int *theLen);
@@ -594,7 +594,7 @@ extern "C" int func_00184008(MsgWin *arg0)
         return -1;
     }
     if (arg0->m_unk14 == 1) {
-        func_00184A94(arg0);
+        msgWinRun(arg0);
     }
     return 0;
 }
@@ -1585,7 +1585,7 @@ extern "C" void func_001848C4(MsgWin *self, const char *str, int *outLen)
     self->m_unk38 += w;
 }
 
-extern "C" int func_00184A94(MsgWin *self)
+extern "C" int msgWinRun(MsgWin *self)
 {
     int cont = 1;
     if (self->m_open == 0) {
@@ -2261,7 +2261,7 @@ extern "C" int func_00185F68(MsgWin *self, const char *theStr, int *theLen)
     return 0;
 }
 
-extern "C" int func_00186018(MsgWin *arg0)
+extern "C" int msgCmdWait(MsgWin *arg0)
 {
     int v;
     int n = func_00184578(arg0, arg0->m_str + arg0->m_pos, &v);
@@ -2501,7 +2501,7 @@ extern "C" int func_00186714(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-extern "C" int func_0018674C(MsgWin *self)
+extern "C" int msgCmdFadeOut(MsgWin *self)
 {
     int v;
     int n = func_00184578(self, self->m_str + self->m_pos, &v);
@@ -2542,7 +2542,7 @@ extern "C" int func_00186880(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-extern "C" int func_001868B8(MsgWin *arg0)
+extern "C" int msgCmdFadeBar(MsgWin *arg0)
 {
     int v;
     int n = func_00184578(arg0, arg0->m_str + arg0->m_pos, &v);
@@ -2564,7 +2564,7 @@ extern "C" int func_00186928(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-extern "C" int func_00186960(MsgWin *self)
+extern "C" int msgCmdVoice(MsgWin *self)
 {
     int v;
     int n = func_00184578(self, self->m_str + self->m_pos, &v);
@@ -2825,7 +2825,7 @@ extern "C" int func_00187114(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-extern "C" int func_00187144(MsgWin *self)
+extern "C" int msgCmdScroll(MsgWin *self)
 {
     int value;
     int n = func_00184578(self, self->m_str + self->m_pos, &value);

@@ -27,7 +27,7 @@
 #endif
 extern "C" {
 int func_0018BCC0(MnuRpk *, int);
-int func_0018BD94(MnuRpk *);
+int mnuRpkDraw(MnuRpk *);
 int func_0018C068(MnuRpk *);
 int func_0018C130(MnuRpk *);
 void func_0018C190(MnuRpk *, MnuRpkInitEnt *);
@@ -493,7 +493,7 @@ void S2dMes::render(tag_I3dRenderStage_s *arg1)
     if (arg1) {
         MnuRpk *rpk = &this->m_rpk;
         rpk->m_renderCtx[0] = arg1;
-        func_0018BD94(rpk);
+        mnuRpkDraw(rpk);
     }
 }
 

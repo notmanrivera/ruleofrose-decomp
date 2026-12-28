@@ -56,7 +56,7 @@ extern "C" void func_0018330C(MnuMsgWin *);
 extern "C" void func_0018BB8C(MnuRpk *);
 extern "C" void func_0018BC18(MnuRpk *, int);
 extern "C" int func_0018BCC0(MnuRpk *, int);
-extern "C" int func_0018BD94(MnuRpk *);
+extern "C" int mnuRpkDraw(MnuRpk *);
 extern "C" int func_0018C068(MnuRpk *);
 extern "C" int func_0018C130(MnuRpk *);
 extern "C" int func_0018C2E4(MnuRpk *, const char *, int);
@@ -143,7 +143,7 @@ extern "C" int func_001B3534(MnuItem *, const BedPad *);
 extern "C" int func_001B3E20(MnuItem *);
 extern "C" int func_001B3E28(MnuItem *, const BedPad *);
 extern "C" int func_001B4488(MnuItem *, const BedPad *);
-extern "C" int func_001B5C20(MnuItem *);
+extern "C" int mnuItemReload(MnuItem *);
 extern "C" int func_001B113C(MnuItem *, const BedPad *);
 extern "C" int func_001B1BA0(MnuItem *, const BedPad *);
 extern "C" int scePrintf(const char *, ...);
@@ -586,7 +586,7 @@ extern "C" void func_001A972C(MnuTitle *arg0, int arg1)
         return;
     }
     rpk->m_renderCtx[0] = (I3dRenderStage *)arg1;
-    func_0018BD94(rpk);
+    mnuRpkDraw(rpk);
     setModeContext(arg0, arg1);
 }
 
@@ -710,8 +710,8 @@ static inline void titleMovieFlag(int on)
     }
 }
 
-extern "C" void func_0017F264(SndMan *, int);
-extern "C" void func_0017F308(SndMan *, int);
+extern "C" void sndStartFadeIn(SndMan *, int);
+extern "C" void sndStartFadeOut(SndMan *, int);
 extern int D_002A8408[];
 extern int D_002A8418[];
 extern "C" int func_00181644(RxMpegPlayer *);
@@ -888,7 +888,7 @@ extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
             self->m_subStep = 22;
             self->m_unk4DB8 = 0;
         } else if (func_00181780(player) == 1) {
-            func_0017F308(&D_007B2580, 60);
+            sndStartFadeOut(&D_007B2580, 60);
             self->m_subStep = 20;
             MnuRpk *rpk = &self->m_rpk;
             rpk->setSprVis10(6, 1);
@@ -897,7 +897,7 @@ extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
             func_0018D7EC(rpk, 8, 5, 40, D_002999C0, D_00299990);
             self->m_unk4DB8 = 0;
         } else if ((padTriggerU(pad) >> 3) & 1) {
-            func_0017F308(&D_007B2580, 20);
+            sndStartFadeOut(&D_007B2580, 20);
             self->m_subStep = 21;
             MnuRpk *rpk = &self->m_rpk;
             rpk->setSprVis10(6, 1);
@@ -912,7 +912,7 @@ extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
         if (++self->m_unk4DB8 > 60 || func_0018173C(&D_007B40C0) == 1) {
             func_001816B0(&D_007B40C0);
             titleRate(2);
-            func_0017F264(&D_007B2580, 7);
+            sndStartFadeIn(&D_007B2580, 7);
             self->m_unk4DB8 = 0;
             self->m_subStep = 22;
         }
@@ -921,7 +921,7 @@ extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
         if (++self->m_unk4DB8 > 20 || func_0018173C(&D_007B40C0) == 1) {
             func_001816B0(&D_007B40C0);
             titleRate(2);
-            func_0017F264(&D_007B2580, 7);
+            sndStartFadeIn(&D_007B2580, 7);
             self->m_unk4DB8 = 0;
             self->m_subStep = 22;
         }
@@ -941,7 +941,7 @@ extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
         if (++self->m_unk4DB8 > 1800) {
             self->m_unk4DB8 = 0;
             self->m_subStep = 24;
-            func_0017F308(&D_007B2580, 7);
+            sndStartFadeOut(&D_007B2580, 7);
             func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         } else if ((padTriggerU(pad) >> 3) & 1) {
             MnuRpk *rpk = &self->m_rpk;
@@ -959,7 +959,7 @@ extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
                 SndMan *sound = &D_007B2580;
                 func_0017F5E8(sound, 1);
                 self->m_streamId = -1;
-                func_0017F264(sound, 2);
+                sndStartFadeIn(sound, 2);
             }
         }
         break;
@@ -1012,7 +1012,7 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
         int *idleFrames = &self->m_idleFrames;
         if ((*idleFrames)++ >= 0x708) {
             self->m_unk4DB8 = 0;
-            func_0017F308(&D_007B2580, 7);
+            sndStartFadeOut(&D_007B2580, 7);
             func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
             self->m_subStep = 18;
             break;
@@ -1055,7 +1055,7 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
                 self->m_subStep = 31;
                 break;
             case 1:
-                func_0017F308(&D_007B2580, 7);
+                sndStartFadeOut(&D_007B2580, 7);
                 self->m_subStep = 28;
                 break;
             default:
@@ -1076,7 +1076,7 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
             SndMan *sound = &D_007B2580;
             func_0017F5E8(sound, 1);
             self->m_streamId = -1;
-            func_0017F264(sound, 2);
+            sndStartFadeIn(sound, 2);
         }
         self->m_cursor[menu] = 0;
         MnuRpk *rpk = &self->m_rpk;
@@ -1103,7 +1103,7 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
                     func_0017F5E8(&D_007B2580, 1);
                     self->m_streamId = -1;
                 }
-                func_0017F264(&D_007B2580, 2);
+                sndStartFadeIn(&D_007B2580, 2);
             }
             MnuRpk *rpk = &self->m_rpk;
             result = 1;
@@ -1711,7 +1711,7 @@ extern "C" void func_001AB680(MnuOpt *arg0, int arg1)
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
         rpk->m_renderCtx[0] = (I3dRenderStage *)arg1;
-        func_0018BD94((MnuRpk *)rpk);
+        mnuRpkDraw((MnuRpk *)rpk);
     }
 }
 
@@ -2502,7 +2502,7 @@ extern "C" void func_001AD8E0(MnuBoard *arg0, int arg1)
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
         rpk->m_renderCtx[0] = (I3dRenderStage *)arg1;
-        func_0018BD94((MnuRpk *)rpk);
+        mnuRpkDraw((MnuRpk *)rpk);
     }
 }
 
@@ -3528,7 +3528,7 @@ extern "C" void func_001AE614(MnuNow *arg0, int arg1)
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
         rpk->m_renderCtx[0] = (I3dRenderStage *)arg1;
-        func_0018BD94((MnuRpk *)rpk);
+        mnuRpkDraw((MnuRpk *)rpk);
     }
 }
 
@@ -3834,13 +3834,13 @@ extern "C" void func_001AED08(MnuItem *arg0, int arg1)
 
     if (arg1 != 0) {
         rpk2->m_renderCtx[0] = (I3dRenderStage *)arg1;
-        func_0018BD94((MnuRpk *)rpk2);
+        mnuRpkDraw((MnuRpk *)rpk2);
         MnuRpk *rpk1 = &arg0->m_rpk[1];
         rpk1->m_renderCtx[0] = (I3dRenderStage *)arg1;
-        func_0018BD94((MnuRpk *)rpk1);
+        mnuRpkDraw((MnuRpk *)rpk1);
         MnuRpk *rpk0 = &arg0->m_rpk[0];
         rpk0->m_renderCtx[0] = (I3dRenderStage *)arg1;
-        func_0018BD94((MnuRpk *)rpk0);
+        mnuRpkDraw((MnuRpk *)rpk0);
     }
 }
 
@@ -5064,7 +5064,7 @@ extern "C" int func_001B1BA0(MnuItem *arg0, const BedPad *arg1)
         func_001B4488(arg0, arg1);
         break;
     case 5:
-        if (func_001B5C20(arg0) == 1) {
+        if (mnuItemReload(arg0) == 1) {
             arg0->m_unk54 = 6;
         }
         break;
@@ -6358,7 +6358,7 @@ extern "C" int func_001B4488(MnuItem *arg0, const BedPad *arg1)
     return 0;
 }
 
-extern "C" int func_001B5C20(MnuItem *arg0)
+extern "C" int mnuItemReload(MnuItem *arg0)
 {
     int run = 0;
     int ret = 0;

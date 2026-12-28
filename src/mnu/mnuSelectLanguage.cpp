@@ -13,7 +13,7 @@ class GamSndMan;
 extern "C" {
 int func_0018BCC0(MnuRpk *theRpk, int theN);
 void func_0018BC18(MnuRpk *theRpk, int theFlags);
-int func_0018BD94(MnuRpk *theRpk);
+int mnuRpkDraw(MnuRpk *theRpk);
 int func_0018C068(MnuRpk *theRpk);
 int func_0018C130(MnuRpk *theRpk);
 void func_0018C190(MnuRpk *theRpk, MnuRpkInitEnt *theInit);
@@ -216,7 +216,7 @@ extern "C" void func_001BDFE0(MnuSelectLanguage *self, I3dRenderStage *theRender
 {
     if (theRenderCtx != 0) {
         self->m_rpk.setRenderCtx(theRenderCtx);
-        func_0018BD94(&self->m_rpk);
+        mnuRpkDraw(&self->m_rpk);
     }
 }
 

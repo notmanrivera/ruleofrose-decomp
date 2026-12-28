@@ -60,14 +60,14 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 1	src/unk/0020ED9C.cpp	func_00211318	m_timer	wait	The wait counter of a script; every timed native ends here	steps	nothing if the script machine runs every second step; else double what is stored	sure	m_timer is set here and goes down one per call
 1	src/mag/magscene.cpp	requestFadeIn	local	timer	Starts a fade in of the whole picture over N steps; N comes from about every scene, menu and the title	steps	double at call: one doubling inside this function covers all callers	sure	its number becomes the count of the fader
 1	src/mag/magscene.cpp	func_001311BC	local	timer	Starts a fade out over N steps, same as above	steps	double at call: one doubling inside this function covers all callers	sure	its number becomes the count of the fader
-1	src/msg/msgman.cpp	func_00184A94	m_unk98	wait	Pause inside a subtitle or dialogue text	steps, from the text on the disc	nothing if func_00186018 doubles it	sure	self->m_unk98--
-1	src/msg/msgman.cpp	func_00184A94	m_unkAC	wait	Steps between two letters when a text types itself	steps, from the text on the disc	double limit: use 2 x m_unkB0 or m_unkBC when it reloads	sure	self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0
-1	src/msg/msgman.cpp	func_00184A94	m_unkF8 m_unkE4	timer	Lines of a long text scroll up over m_unkE4 steps	steps, from the text on the disc	nothing if func_00187144 doubles it	sure	self->m_unkF8 < self->m_unkE4
-1	src/msg/msgman.cpp	func_00186018	m_unk98	wait	Reads the length of a pause from the text	steps, from the disc	double at call	sure	arg0->m_unk98 = c
-1	src/msg/msgman.cpp	func_00187144	m_unkE4 m_unkEC	timer	Reads the length of a text scroll from the text	steps, from the disc	double at call: frames x 2 before the division, step follows by itself	sure	step = (float)dist / (float)frames
-1	src/msg/msgman.cpp	func_0018674C	local	timer	Fades text and its bars out over v steps	steps, from the disc	nothing if the window fade (func_0012FE68, func_0012FEF8) and the sprites (func_0018BD94) are converted; else double at call	sure	func_00191E58(sub, 0, v)
-1	src/msg/msgman.cpp	func_001868B8	local	timer	Fades the dark bar of a text over v steps	steps, from the disc	nothing if the sprites (func_0018BD94) are converted; else double at call	sure	func_00191E58(s2d, 3, v)
-1	src/msg/msgman.cpp	func_00186960	m_id	sync	Starts a voice from a text; the voice then plays in real time, so a text at double speed runs ahead of it	real time	nothing	sure	calls func_001E5250; the player is not driven by steps
+1	src/msg/msgman.cpp	msgWinRun	m_unk98	wait	Pause inside a subtitle or dialogue text	steps, from the text on the disc	nothing if msgCmdWait doubles it	sure	self->m_unk98--
+1	src/msg/msgman.cpp	msgWinRun	m_unkAC	wait	Steps between two letters when a text types itself	steps, from the text on the disc	double limit: use 2 x m_unkB0 or m_unkBC when it reloads	sure	self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0
+1	src/msg/msgman.cpp	msgWinRun	m_unkF8 m_unkE4	timer	Lines of a long text scroll up over m_unkE4 steps	steps, from the text on the disc	nothing if msgCmdScroll doubles it	sure	self->m_unkF8 < self->m_unkE4
+1	src/msg/msgman.cpp	msgCmdWait	m_unk98	wait	Reads the length of a pause from the text	steps, from the disc	double at call	sure	arg0->m_unk98 = c
+1	src/msg/msgman.cpp	msgCmdScroll	m_unkE4 m_unkEC	timer	Reads the length of a text scroll from the text	steps, from the disc	double at call: frames x 2 before the division, step follows by itself	sure	step = (float)dist / (float)frames
+1	src/msg/msgman.cpp	msgCmdFadeOut	local	timer	Fades text and its bars out over v steps	steps, from the disc	nothing if the window fade (func_0012FE68, func_0012FEF8) and the sprites (mnuRpkDraw) are converted; else double at call	sure	func_00191E58(sub, 0, v)
+1	src/msg/msgman.cpp	msgCmdFadeBar	local	timer	Fades the dark bar of a text over v steps	steps, from the disc	nothing if the sprites (mnuRpkDraw) are converted; else double at call	sure	func_00191E58(s2d, 3, v)
+1	src/msg/msgman.cpp	msgCmdVoice	m_id	sync	Starts a voice from a text; the voice then plays in real time, so a text at double speed runs ahead of it	real time	nothing	sure	calls func_001E5250; the player is not driven by steps
 1	src/unk/TskMsgMan.cpp	TskMsgMan::exec	m_cnt m_time	timer	How long a message stays when it closes by itself	steps	double limit: m_time	sure	arg0->m_time < tmp
 1	src/unk/TskMsgMan.cpp	TskMsgMan::exec	m_cnt	timer	Cross cannot close a message in its first 11 steps	steps	double limit: 0xB -> 0x16	sure	arg0->m_cnt >= 0xB
 1	src/unk/TskMsgMan.cpp	func_001F27E0	m_cnt	timer	Timed fade for scripts (one of four alike)	steps, from the disc	double limit: the count and the half or quarter taken of it	likely	counts its parameter down in steps
@@ -105,9 +105,9 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 1	src/unk/TskSnd.cpp	func_001F92C8	m_cnt	timer	Fades the volume of a sound or voice	steps	double limit: m_maxCnt	sure	self->m_cnt++
 1	src/unk/TskSnd.cpp	func_001F974C	m_cnt m_maxCnt	timer	Stops a sound after m_maxCnt steps	steps	double limit: m_maxCnt	sure	self->m_cnt++ >= self->m_maxCnt
 1	src/unk/TskSnd.cpp	func_001F97C8	arg1	timer	Starts a sound arg1 steps later	steps	double at call; all three calls read pass 0	sure	D_007A3D80.m_base.m_prio + arg1
-1	src/snd/sndman.cpp	func_0017F3B8	m_unk1AFC	timer	Fades all sound out or in	steps	nothing if func_0017F264 and func_0017F308 double their count	sure	arg0->m_unk1AFC = t - 1
-1	src/snd/sndman.cpp	func_0017F264	arg1	timer	Starts the fade in of all sound over arg1 steps	steps	double at call, except the title calls made while the rate is already 1	sure	arg0->m_unk1B00 = arg1
-1	src/snd/sndman.cpp	func_0017F308	arg1	timer	Starts the fade out of all sound over arg1 steps	steps	double at call, except the title calls made while the rate is already 1	sure	arg0->m_unk1B00 = arg1
+1	src/snd/sndman.cpp	sndUpdateMasterFade	m_unk1AFC	timer	Fades all sound out or in	steps	nothing if sndStartFadeIn and sndStartFadeOut double their count	sure	arg0->m_unk1AFC = t - 1
+1	src/snd/sndman.cpp	sndStartFadeIn	arg1	timer	Starts the fade in of all sound over arg1 steps	steps	double at call, except the title calls made while the rate is already 1	sure	arg0->m_unk1B00 = arg1
+1	src/snd/sndman.cpp	sndStartFadeOut	arg1	timer	Starts the fade out of all sound over arg1 steps	steps	double at call, except the title calls made while the rate is already 1	sure	arg0->m_unk1B00 = arg1
 1	src/game/gamsnd.cpp	func_001E386C	m_left m_right	easing	Volume of a placed sound jumps in parts when it changes by 33 or more	fraction per step	unknown: the kept volume settles over the steps, twice as fast at 60; a new factor needs a listen	unknown	left = (int)((left + oldLeft) * 0.75f)
 1	src/unk/S2dMes.cpp	func_00191938	m_unk940 m_unk94C	timer	Name of a place or speaker is held until its fade has ended	steps	double limit: m_unk94C	likely	mes->m_unk940 > mes->m_unk94C
 1	src/unk/S2dBg.cpp	S2dBg::live	m_frame	timer	Frame count of a full screen picture	steps	nothing	unknown	this->m_frame + 1; no reader with a visible use was found
@@ -510,14 +510,14 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 4	src/mag/maglifewindow.cpp	live__18MagLifeFadeKeyHole	m_time m_count	timer	Keyhole that opens or closes on the picture	steps	double limit: m_count where it is set	sure	++self->m_time > self->m_count
 4	src/mag/magscenerender.cpp	sceneDrawStrips	m_unk08	timer	Debug or effect strips live for m_unk08 draws	draws	double limit: where it is set	likely	--scene->m_strip[i].m_sub.m_unk08 <= 0; counted in the draw
 4	src/mag/magscenerender.cpp	func_00139B4C	m_shadow_count	timer	Shadow goes over from one lamp to the next in 60 draws: 30 out, 30 in	draws	double limit: 30 -> 60 and 60 -> 120	sure	(float)(30 - count) / 30.0f; stepShadowCount counts in the draw
-5	src/unk/0018BD94.cpp	func_0018BD94	func_0018D1E8	step	Sprite sheets of all menus, dialogue bars, name plates and the title move while they are DRAWN: this draw function steps each sprite	draws	every second step: one test here keeps all sprite rows below right; for smooth menus use those rows instead	sure	calls func_0018D1E8, func_0018D640, func_0018DAFC and func_0018E05C from the draw
-5	src/unk/0018BD94.cpp	func_0018D1E8	m_frames m_velocity m_acceleration	step	A sprite slides to its place	1/16 pixels per draw	halve step: m_frames x 2, m_velocity / 2, m_acceleration / 4, cap 8.0 -> 4.0	sure	arg1->m_velocity[0] > 8.0
-5	src/unk/0018BD94.cpp	func_0018CA98	t	step	Works out the push a sprite needs to cover a way in t steps	steps	double at call	sure	(t * t + t) * 0.5f
-5	src/unk/0018BD94.cpp	func_0018CC54	temp_f1	step	Even slide of a sprite over a number of steps	steps	double at call	sure	(float)((arg4->x >> 4) - (arg3->x >> 4)) / temp_f1
-5	src/unk/0018BD94.cpp	func_0018CEEC	arg2	step	Same, with plain numbers	steps	double at call	sure	(arg4[0] - arg3[0]) / (float)arg2
-5	src/unk/0018BD94.cpp	func_0018D640	m_frame	timer	A sprite's pictures change after m_frame draws	draws, from the sheet	double limit: when m_frame is loaded	sure	arg1->m_frame--
-5	src/unk/0018BD94.cpp	func_0018DAFC	m_colorFrames	timer	A sprite fades from one colour to another	draws	double limit: m_colorFrames where it is set	sure	arg1->m_colorFrames--
-5	src/unk/0018BD94.cpp	func_0018E05C	m_time	timer	A sprite shows or hides for m_time draws	draws, from the sheet	double limit: when m_time is loaded	sure	arg1->m_time--
+5	src/unk/0018BD94.cpp	mnuRpkDraw	sprStepMove	step	Sprite sheets of all menus, dialogue bars, name plates and the title move while they are DRAWN: this draw function steps each sprite	draws	every second step: one test here keeps all sprite rows below right; for smooth menus use those rows instead	sure	calls sprStepMove, sprStepAnim, sprStepColor and sprDraw from the draw
+5	src/unk/0018BD94.cpp	sprStepMove	m_frames m_velocity m_acceleration	step	A sprite slides to its place	1/16 pixels per draw	halve step: m_frames x 2, m_velocity / 2, m_acceleration / 4, cap 8.0 -> 4.0	sure	arg1->m_velocity[0] > 8.0
+5	src/unk/0018BD94.cpp	sprAccelForWay	t	step	Works out the push a sprite needs to cover a way in t steps	steps	double at call	sure	(t * t + t) * 0.5f
+5	src/unk/0018BD94.cpp	sprSetSlide	temp_f1	step	Even slide of a sprite over a number of steps	steps	double at call	sure	(float)((arg4->x >> 4) - (arg3->x >> 4)) / temp_f1
+5	src/unk/0018BD94.cpp	sprSetSlideF	arg2	step	Same, with plain numbers	steps	double at call	sure	(arg4[0] - arg3[0]) / (float)arg2
+5	src/unk/0018BD94.cpp	sprStepAnim	m_frame	timer	A sprite's pictures change after m_frame draws	draws, from the sheet	double limit: when m_frame is loaded	sure	arg1->m_frame--
+5	src/unk/0018BD94.cpp	sprStepColor	m_colorFrames	timer	A sprite fades from one colour to another	draws	double limit: m_colorFrames where it is set	sure	arg1->m_colorFrames--
+5	src/unk/0018BD94.cpp	sprDraw	m_time	timer	A sprite shows or hides for m_time draws	draws, from the sheet	double limit: when m_time is loaded	sure	arg1->m_time--
 5	src/unk/0018BD94.cpp	func_0018BEF8	m_frame	modulo	Picks one of two buffers	steps	nothing: has to alternate every step	sure	(MagSystem::m_current_system->m_frame & 1) ? 0 : 0xE00
 5	src/mag/maglifewindow.cpp	live__13MagLifeWindow	m_unk80	timer	Text window stays m_unk80 steps	steps	double limit: where m_unk80 is set	sure	self->m_unk80--
 5	src/mag/maglifewindow.cpp	render__13MagLifeWindowP20tag_I3dRenderStage_s	m_fade_alpha m_fade_step m_fade_time	step	Text window fades while it is DRAWN	per draw, draws	halve step: m_fade_step / 2 and m_fade_time x 2, both set in func_0012FE68 and func_0012FEF8	sure	self->m_fade_alpha += self->m_fade_step
@@ -525,7 +525,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 5	src/unk/001A6830.cpp	func_001A98FC	m_unk4DB8 1800	timer	Title goes back to the film after 60 seconds	steps	double limit: 1800 -> 3600	sure	++self->m_unk4DB8 > 1800
 5	src/unk/001A6830.cpp	func_001A98FC	m_unk4DB8 7	timer	Wait of 8 steps for the fade out	steps	double limit: 7 -> 15	sure	++self->m_unk4DB8 > 7
 5	src/unk/001A6830.cpp	func_001A98FC	m_unk4DB8 20	sync	End of the title film: 60 or 20 steps of fading	steps, 60 a second here	nothing: the film runs at rate 1	sure	++self->m_unk4DB8 > 20 in state 21, beside a test that the film has ended
-5	src/unk/001A6830.cpp	func_001A98FC	func_0017F308	sync	Sound fades of 60 and 20 steps that go with it	steps, 60 a second here	nothing	sure	func_0017F308(&D_007B2580, 60)
+5	src/unk/001A6830.cpp	func_001A98FC	sndStartFadeOut	sync	Sound fades of 60 and 20 steps that go with it	steps, 60 a second here	nothing	sure	sndStartFadeOut(&D_007B2580, 60)
 5	src/unk/001A6830.cpp	func_001A98FC	titleRate	sync	Puts the step rate back to 2 after the title film	vsyncs	halve step: 2 -> 1	sure	titleRate(2)
 5	src/unk/001A6830.cpp	func_001AA248	m_unk4DB8	timer	Waits of 8 and 31 steps for fades in the start menu	steps	double limit: 8 -> 16 and 31 -> 62	sure	++self->m_unk4DB8 >= 31
 5	src/unk/001A6830.cpp	func_001AA7D0	m_unk4DB8	timer	Wait of 16 steps for a fade	steps	double limit: 16 -> 32	sure	++self->m_unk4DB8 >= 16
@@ -536,18 +536,18 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 5	src/unk/001A6830.cpp	func_001B113C	m_shown	step	Bars of health and so on in the item menu run by 1 point per step to their new value	points per step	every second step	sure	arg0->m_shown[i]++
 5	src/unk/001A6830.cpp	func_001B113C	m_unk2464	timer	Item menu: opens over 60 steps (any key skips it), and its first help text comes on step 150	steps	double limit: 0x3B, 0x3C, 0x96 and 0x4650; or count every second step, but then the two tests for an exact number hold twice	sure	arg0->m_unk2464 == 0x96 && arg0->m_unk2494 == 0
 5	src/unk/001A6830.cpp	func_001AC5B0	m_frames	timer	Options: wait of 71 steps at the start	steps	double limit: 70 -> 141	sure	frames++ <= 70
-5	src/unk/001A6830.cpp	func_001B5C20	m_unk2468	timer	Bullets are loaded one by one, every 3 steps, with a click	steps	double limit: 3 -> 6	sure	--arg0->m_unk2468 <= 0
+5	src/unk/001A6830.cpp	mnuItemReload	m_unk2468	timer	Bullets are loaded one by one, every 3 steps, with a click	steps	double limit: 3 -> 6	sure	--arg0->m_unk2468 <= 0
 5	src/unk/001B64C4.cpp	func_001BA3A0	m_fadeTimer	timer	Fade of 10 steps when an item is looked at	steps	double limit: 0xA -> 0x14	sure	self->m_fadeTimer-- <= 0
 5	src/unk/mnuBase.cpp	func_00193A1C	m_len	timer	Length of the page and map motions, worked out for 30 steps a second	steps	double limit: 30.0 -> 60.0; every menu of this family follows	sure	anim->m_len = (int)(func_0022E958((void *)anim->m_unk00) * 30.0f)
 5	src/unk/MnuPBook.cpp	func_0019722C	m_len	timer	Pages of the picture book turn at half speed	steps	nothing: follows func_00193A1C	sure	self->m_animSlots[i * 2].m_len *= 2
-5	src/unk/MnuPBook.cpp	func_00197D28	m_frame m_len	timer	Turns the pages	steps	nothing: follows m_len	sure	p->m_frame++
+5	src/unk/MnuPBook.cpp	pbookStepPages	m_frame m_len	timer	Turns the pages	steps	nothing: follows m_len	sure	p->m_frame++
 5	src/unk/MnuPBook.cpp	func_00197A74	m_unk8B8	modulo	Arrow that blinks: 3 pictures, 2 steps each	steps	double limit: 300 -> 600, and >> 1 -> >> 2 in the draw	sure	(int)(((unsigned int)arg0->m_unk8B8 + 1) % 300U)
 5	src/unk/MnuPBook.cpp	func_00195430	m_unk140	modulo	Map: count of 12 steps while the map stands still, 0 while it moves (sets when it blinks, by its use in the draw)	steps	double limit: 12 -> 24 and its reader	likely	(arg0->m_unk140 + 1) % 12
 5	src/unk/MnuPBook.cpp	func_00195430	16.0f	step	Map: stick or cross moves the map 16 units per step	units per step	halve step: 8.0	sure	arg1->getLeftX() * 16.0f
 5	src/unk/MnuPBook.cpp	exec__6MnuMapP6BedPad	m_animFrame m_animLen	timer	Map: counts the zoom	steps	nothing: follows m_animLen	sure	temp_v1 = arg0->m_animFrame
 5	src/unk/MnuPBook.cpp	func_00195430	m_animLen m_animFrame	timer	Map: zoom of 18 steps	steps	double limit: 0x12 -> 0x24	sure	arg0->m_animLen = 0x12
-5	src/unk/MnuPBook.cpp	func_00196790	m_animFrame m_animLen	timer	Same: soft start and end of the zoom	part of its length	nothing: follows m_animLen	sure	((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen
-5	src/unk/MnuDiary.cpp	func_00199714	m_frame m_len	timer	Turns the pages of the diary	steps	nothing: follows func_00193A1C	sure	pg->m_frame = ++frame
+5	src/unk/MnuPBook.cpp	mapZoomRatio	m_animFrame m_animLen	timer	Same: soft start and end of the zoom	part of its length	nothing: follows m_animLen	sure	((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen
+5	src/unk/MnuDiary.cpp	diaryStepPages	m_frame m_len	timer	Turns the pages of the diary	steps	nothing: follows func_00193A1C	sure	pg->m_frame = ++frame
 5	src/unk/MnuDiary.cpp	func_0019946C	m_unk8B4	modulo	Arrow that blinks, as in the picture book	steps	double limit: 300 -> 600, and >> 1 -> >> 2 in the draw	sure	(arg0->m_unk8B4 + 1) % 300U
 5	src/unk/MnuDiary.cpp	func_0019CEAC	m_timer	timer	Storage box: a change on step 10	steps	double limit: 0xA -> 0x14	sure	arg0->m_timer == 0xA
 5	src/unk/MnuDiary.cpp	func_0019FBC8	m_unk1578	timer	Storage box: wait of 10 steps	steps	double limit: 0xA -> 0x14	sure	self->m_unk1578 = 0xA

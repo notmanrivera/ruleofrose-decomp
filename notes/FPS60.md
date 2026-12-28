@@ -55,7 +55,7 @@ Menus, texts and films stay as they are.
 | `DogActor::vfunc12` | `m_unk460`, the turn `m_rot_y_aar`, the pose (`func_0010DF54`, with `m_time` in `func_00116130`), `nextStep()` |
 | `func_00139B4C` | `stepShadowCount()` |
 | `sceneDrawStrips` | life of the strips |
-| `func_0018D1E8`, `func_0018D640`, `func_0018DAFC`, `func_0018E05C` | sprites of menus and bars: place, picture, colour, show and hide |
+| `sprStepMove`, `sprStepAnim`, `sprStepColor`, `sprDraw` | sprites of menus and bars: place, picture, colour, show and hide |
 | `render__13MagLifeWindow…` | fade of text windows |
 | `EffFog1__vfunc_08` | drift of fog |
 | `func_00130A2C` | film grain: calls `rand()`, which also picks where foes walk (`TskMoveTypeGen.cpp`) |

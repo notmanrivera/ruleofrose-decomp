@@ -945,7 +945,7 @@ def bool_locals(lines):
             out.append(lines[:i] + [f"{m.group(1)}int perm_c{i} = {m.group(2)};", f"{m.group(1)}if (perm_c{i}){m.group(3)}"]
                        + lines[i + 1:])
             # A bool test flips the predicted side of the branch, and with it who fills the delay slot
-            # (func_0018E05C, func_00216AD0: beqz + fall-through insn <-> beql + target insn).
+            # (sprDraw, func_00216AD0: beqz + fall-through insn <-> beql + target insn).
             c = m.group(2)
             for decl, test in ((f"bool perm_c{i} = ({c}) != 0;", f"perm_c{i}"), (f"bool perm_c{i} = !({c});", f"!perm_c{i}")):
                 out.append(lines[:i] + [m.group(1) + decl, f"{m.group(1)}if ({test}){m.group(3)}"] + lines[i + 1:])

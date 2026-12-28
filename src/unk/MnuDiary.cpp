@@ -452,7 +452,7 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8228);
 
 extern "C" void func_00193A1C(MnuBase *);
-extern "C" void func_00199714(MnuDiary *self);
+extern "C" void diaryStepPages(MnuDiary *self);
 extern "C" int func_0019946C(MnuDiary *arg0, BedPad *arg1);
 static inline MagScene *diaryScene(MnuDiary *self) { return (MagScene *)self->m_scene; }
 static inline bool diarySceneReady(MnuDiary *self) { return func_00131550(diaryScene(self)) >= 5; }
@@ -463,7 +463,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
     int done = 0;
 
     func_00193A1C(self);
-    func_00199714(self);
+    diaryStepPages(self);
     self->m_unk10 = self->m_state;
     switch (self->m_unk10) {
     case 0:
@@ -598,7 +598,7 @@ tick:
 }
 
 extern "C" void func_00194370(MnuBase *, int);
-extern "C" void func_00199714(MnuDiary *self)
+extern "C" void diaryStepPages(MnuDiary *self)
 {
     int n, t;
     if (self->m_slots != 0) {
@@ -1060,7 +1060,7 @@ extern "C" void func_0019A754(MnuStock *arg0, int arg1)
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
         rpk->setRenderCtx((I3dRenderStage *)arg1);
-        func_0018BD94(rpk);
+        mnuRpkDraw(rpk);
     }
 }
 

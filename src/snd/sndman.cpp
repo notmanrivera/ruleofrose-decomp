@@ -44,7 +44,7 @@ int func_00180A90(SndMan *, int);
 int func_001E435C(GamSndMan *, int);
 void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
 
-void func_0017F3B8(SndMan *);
+void sndUpdateMasterFade(SndMan *);
 void func_0017F514(SndMan *, SndSlot *);
 void func_0017F530(SndMan *);
 void func_0017F6B8(SndMan *);
@@ -109,11 +109,11 @@ extern "C" void func_0017F200(SndMan *arg0)
         func_0018120C(&D_007B40C0);
         rxSndProc();
         func_00181494(&D_007B40C0);
-        func_0017F3B8(arg0);
+        sndUpdateMasterFade(arg0);
     }
 }
 
-extern "C" void func_0017F264(SndMan *arg0, int arg1)
+extern "C" void sndStartFadeIn(SndMan *arg0, int arg1)
 {
     switch (arg0->m_unk1AF8) {
     case 0:
@@ -136,7 +136,7 @@ extern "C" void func_0017F264(SndMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_0017F308(SndMan *arg0, int arg1)
+extern "C" void sndStartFadeOut(SndMan *arg0, int arg1)
 {
     switch (arg0->m_unk1AF8) {
     case 0:
@@ -159,7 +159,7 @@ extern "C" void func_0017F308(SndMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_0017F3B8(SndMan *arg0)
+extern "C" void sndUpdateMasterFade(SndMan *arg0)
 {
     switch (arg0->m_unk1AF8) {
     case 0:

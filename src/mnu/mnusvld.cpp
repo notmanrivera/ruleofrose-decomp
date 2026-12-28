@@ -38,7 +38,7 @@ extern "C" void func_001A4DB8(MnuDlgObj *, char **, int, int);
 extern "C" int func_001A5584(void *, int);
 extern "C" int func_001A557C(void *, int);
 extern "C" int func_0018BCC0(MnuRpk *, int);
-extern "C" int func_0018BD94(MnuRpk *);
+extern "C" int mnuRpkDraw(MnuRpk *);
 extern "C" int func_0018C068(MnuRpk *);
 extern "C" int func_0018C130(MnuRpk *);
 extern "C" int func_0018C2E4(MnuRpk *, const char *, int);
@@ -442,7 +442,7 @@ extern "C" void func_001A5CD8(MnuSvld *arg0, int arg1)
     arg0->m_renderCtx = arg1;
     if (arg1 != 0) {
         rpk->setRenderCtx((I3dRenderStage *)arg1);
-        func_0018BD94(rpk);
+        mnuRpkDraw(rpk);
     }
 }
 

@@ -670,7 +670,7 @@ extern "C" void func_001959EC(MnuMap *arg0, float *arg1)
     arg1[0] = var_f1;
 }
 
-extern "C" float func_00196790(MnuMap *arg0);
+extern "C" float mapZoomRatio(MnuMap *arg0);
 extern "C" int func_00195A34(MnuMap *arg0)
 {
     float t;
@@ -680,7 +680,7 @@ extern "C" int func_00195A34(MnuMap *arg0)
     int i;
     char sp[0x20];
 
-    t = func_00196790(arg0);
+    t = mapZoomRatio(arg0);
     v = arg0->m_unk124 + (arg0->m_unk11C - arg0->m_unk124) * t;
     count = (int)v / 0x80;
     limit = count - 3;
@@ -770,7 +770,7 @@ extern "C" void func_00192F68(MnuBase *, I3dRenderStage *);
 extern "C" void func_001930F8(MnuBase *, I3dRenderStage *);
 extern "C" void func_00193210(MnuBase *, int);
 extern "C" void func_00193258(MnuBase *, float, float, const MnuQuad *);
-extern "C" float func_00196790(MnuMap *);
+extern "C" float mapZoomRatio(MnuMap *);
 extern "C" float func_00196804(MnuMap *);
 extern "C" int func_00196760(MnuMap *);
 extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
@@ -791,7 +791,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
                 scale = t * -0.5f + 1.0f;
             }
         } else if (self->m_flags & 0x40000) {
-            t = func_00196790(self);
+            t = mapZoomRatio(self);
             view[0] = self->m_unk124 + (self->m_unk11C - self->m_unk124) * t;
             view[1] = self->m_unk128 + (self->m_unk120 - self->m_unk128) * t;
         } else {
@@ -950,7 +950,7 @@ extern "C" int func_00196760(MnuMap *arg0)
     return var_a2;
 }
 
-extern "C" float func_00196790(MnuMap *arg0)
+extern "C" float mapZoomRatio(MnuMap *arg0)
 {
     return (-cosf(((((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen) * 3.141592562198639f) / 180.0f) * 0.5f) + 0.5f;
 }
@@ -1291,7 +1291,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F80F0);
 extern "C" void func_00196EFC(MnuPBook *);
 extern "C" void func_0019722C(MnuPBook *);
 extern "C" void func_001973FC(MnuPBook *);
-extern "C" void func_00197D28(MnuPBook *);
+extern "C" void pbookStepPages(MnuPBook *);
 extern "C" int func_00197A74(MnuPBook *, BedPad *);
 static inline bool PBookStateReady(int object) { return func_00131550((MagScene *)object) >= 5; }
 static inline GamSysWork *PBookStateObject1(ScrMan *game) { return (GamSysWork *)game->m_varBufA; }
@@ -1310,7 +1310,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
 
     var_s2 = 0;
     func_00193A1C(arg0);
-    func_00197D28(arg0);
+    pbookStepPages(arg0);
     temp_v1 = (unsigned int)arg0->m_state;
     arg0->m_unk10 = (int)temp_v1;
     switch (temp_v1) {
@@ -1459,7 +1459,7 @@ done:
     return 1;
 }
 
-extern "C" void func_00197D28(MnuPBook *arg0)
+extern "C" void pbookStepPages(MnuPBook *arg0)
 {
     register MnuPBook *self PS2_REG("$17");
     register MnuBookPage *p PS2_REG("$16");

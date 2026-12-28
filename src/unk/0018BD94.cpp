@@ -23,7 +23,7 @@ void func_001D3AC8(GamMan *, int);
 int func_001BEF24(FntCanvas *, int, int, int, int);
 }
 
-extern "C" int func_0018BD94(MnuRpk *arg0)
+extern "C" int mnuRpkDraw(MnuRpk *arg0)
 {
     int i;
     MnuSprElem *p;
@@ -37,13 +37,13 @@ extern "C" int func_0018BD94(MnuRpk *arg0)
     for (i = 0; i < arg0->m_sprCount; i++) {
         p = arg0->m_sprTbl + i;
         if (p->m_layer == 0 && !(p->m_flags & 2)) {
-            func_0018D1E8(arg0, p);
-            func_0018D640(arg0, p);
-            func_0018DAFC(arg0, p);
+            sprStepMove(arg0, p);
+            sprStepAnim(arg0, p);
+            sprStepColor(arg0, p);
 #ifdef ROR_ENHANCE
             ror_enhance_chosen(p, true);
 #endif
-            func_0018E05C(arg0, p, 0);
+            sprDraw(arg0, p, 0);
 #ifdef ROR_ENHANCE
             ror_enhance_chosen(p, false);
 #endif
@@ -52,13 +52,13 @@ extern "C" int func_0018BD94(MnuRpk *arg0)
     for (i = 0; i < arg0->m_sprCount; i++) {
         p = arg0->m_sprTbl + i;
         if (p->m_layer > 0 && !(p->m_flags & 2)) {
-            func_0018D1E8(arg0, p);
-            func_0018D640(arg0, p);
-            func_0018DAFC(arg0, p);
+            sprStepMove(arg0, p);
+            sprStepAnim(arg0, p);
+            sprStepColor(arg0, p);
 #ifdef ROR_ENHANCE
             ror_enhance_chosen(p, true);
 #endif
-            func_0018E05C(arg0, p, 0);
+            sprDraw(arg0, p, 0);
 #ifdef ROR_ENHANCE
             ror_enhance_chosen(p, false);
 #endif
@@ -460,7 +460,7 @@ extern "C" int func_0018CA58(MnuRpk *arg0, MnuMotionKey *arg1)
     return n;
 }
 
-extern "C" float func_0018CA98(MnuRpk *arg0, int arg1, float arg2)
+extern "C" float sprAccelForWay(MnuRpk *arg0, int arg1, float arg2)
 {
     float t = (float) arg1;
 
@@ -482,9 +482,9 @@ extern "C" void func_0018CAC8(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *ar
     temp_s0->m_currentPos[0] = (float)(arg3->x >> 4);
     temp_s0->m_currentPos[1] = (float)(arg3->y >> 4);
     temp_s0->m_currentPos[2] = (float)(arg3->z >> 4);
-    temp_s0->m_acceleration[0] = func_0018CA98(arg0, temp_s2, (float)((arg4->x >> 4) - (arg3->x >> 4)) * 0.5f);
-    temp_s0->m_acceleration[1] = func_0018CA98(arg0, temp_s2, (float)((arg4->y >> 4) - (arg3->y >> 4)) * 0.5f);
-    temp_f0 = func_0018CA98(arg0, temp_s2, (float)((arg4->z >> 4) - (arg3->z >> 4)) * 0.5f);
+    temp_s0->m_acceleration[0] = sprAccelForWay(arg0, temp_s2, (float)((arg4->x >> 4) - (arg3->x >> 4)) * 0.5f);
+    temp_s0->m_acceleration[1] = sprAccelForWay(arg0, temp_s2, (float)((arg4->y >> 4) - (arg3->y >> 4)) * 0.5f);
+    temp_f0 = sprAccelForWay(arg0, temp_s2, (float)((arg4->z >> 4) - (arg3->z >> 4)) * 0.5f);
     temp_s0->m_velocity[0] = 0;
     temp_s0->m_acceleration[2] = temp_f0;
     temp_s0->m_velocity[1] = 0;
@@ -493,7 +493,7 @@ extern "C" void func_0018CAC8(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *ar
     temp_s0->m_to = *arg4;
 }
 
-extern "C" void func_0018CC54(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *arg3, MnuFixedVec3 *arg4)
+extern "C" void sprSetSlide(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *arg3, MnuFixedVec3 *arg4)
 {
     float temp_f1;
     MnuSprElem *temp_a0;
@@ -526,9 +526,9 @@ extern "C" void func_0018CD88(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *a
     arg1->m_currentPos[0] = arg3[0];
     arg1->m_currentPos[1] = arg3[1];
     arg1->m_currentPos[2] = arg3[2];
-    arg1->m_acceleration[0] = func_0018CA98(arg0, half, (arg4[0] - arg3[0]) * 0.5f);
-    arg1->m_acceleration[1] = func_0018CA98(arg0, half, (arg4[1] - arg3[1]) * 0.5f);
-    arg1->m_acceleration[2] = func_0018CA98(arg0, half, (arg4[2] - arg3[2]) * 0.5f);
+    arg1->m_acceleration[0] = sprAccelForWay(arg0, half, (arg4[0] - arg3[0]) * 0.5f);
+    arg1->m_acceleration[1] = sprAccelForWay(arg0, half, (arg4[1] - arg3[1]) * 0.5f);
+    arg1->m_acceleration[2] = sprAccelForWay(arg0, half, (arg4[2] - arg3[2]) * 0.5f);
     arg1->m_velocity[0] = 0;
     arg1->m_velocity[1] = 0;
     arg1->m_velocity[2] = 0;
@@ -540,7 +540,7 @@ extern "C" void func_0018CD88(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *a
     arg1->m_to.z = (int)arg4[2] * 16;
 }
 
-extern "C" void func_0018CEEC(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *arg3, float *arg4)
+extern "C" void sprSetSlideF(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *arg3, float *arg4)
 {
     arg1->m_frames = arg2;
     arg1->m_max = arg2;
@@ -601,7 +601,7 @@ extern "C" void func_0018D08C(MnuRpk *arg0, MnuSprElem *arg1)
         }
         break;
     case 2:
-        func_0018CEEC(arg0, arg1, temp_a3->m_frames, temp_a3->m_from, temp_a3->m_to);
+        sprSetSlideF(arg0, arg1, temp_a3->m_frames, temp_a3->m_from, temp_a3->m_to);
         break;
     case 3:
         {
@@ -610,7 +610,7 @@ extern "C" void func_0018D08C(MnuRpk *arg0, MnuSprElem *arg1)
             float z = (float)(arg1->m_basePos[2] >> 4);
             vec[0] = x; vec[1] = y; vec[2] = z;
             MnuMotionKey *e = &temp_a6->m_keys[temp_a7];
-            func_0018CEEC(arg0, arg1, e->m_frames, vec, e->m_to);
+            sprSetSlideF(arg0, arg1, e->m_frames, vec, e->m_to);
         }
         break;
     }
@@ -665,7 +665,7 @@ static inline void sprMove(MnuSprElem *arg1)
     }
 }
 
-extern "C" void func_0018D1E8(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStepMove(MnuRpk *arg0, MnuSprElem *arg1)
 {
     if (arg1->m_mode == 0) {
         return;
@@ -762,7 +762,7 @@ static inline bool sprAnimates(const int &state)
     return state != 2;
 }
 
-extern "C" void func_0018D640(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStepAnim(MnuRpk *arg0, MnuSprElem *arg1)
 {
     if (arg1->m_vis0C == 0) {
         return;
@@ -874,7 +874,7 @@ extern "C" void func_0018D7EC(MnuRpk *arg0, int arg1, int arg2, int arg3, int *a
     }
 }
 
-extern "C" void func_0018DAFC(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStepColor(MnuRpk *arg0, MnuSprElem *arg1)
 {
     int flags = arg1->m_type;
     if (flags == 0) return;
@@ -1014,7 +1014,7 @@ extern "C" int func_0018E028(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg
     return var_v0;
 }
 
-extern "C" void func_0018E05C(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
+extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
 {
     int width = 0;
     unsigned char *pixels = 0;
