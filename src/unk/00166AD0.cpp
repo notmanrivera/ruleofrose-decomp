@@ -10,7 +10,7 @@
 #include "snd/rxmpeg.h"
 // This file's callers read gamGetUid's result as a full int (no
 // 0xFFFF mask); game/gamman.h declares it unsigned short as defined.
-extern "C" int func_001CBEDC_int(GamMan *, unsigned int) asm("gamGetUid");
+extern "C" int gamGetUid_int(GamMan *, unsigned int) asm("gamGetUid");
 extern "C" float gamGetGroundYAt(GamMan *, float *);
 extern "C" int gamIsItemFlag100000(GamMan *, unsigned int);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
@@ -170,7 +170,7 @@ extern "C" void emyOutMoveTo(EmyOut *theOut, int theTarget, float theMargin)
     param.m_unk24 = 0;
     if (kind == 2) {
         achrGetValue((ACHRstat *)theOut->m_objStat, 0x67, &item);
-        if (item != 0 && func_001CBEDC_int(&D_007812C0, item) == 0xA2E) {
+        if (item != 0 && gamGetUid_int(&D_007812C0, item) == 0xA2E) {
             param.m_unk24 = 1;
         }
     }
@@ -332,7 +332,7 @@ extern "C" int emyOutPickWalk(EmyOut *theOut, int *arg1, int *arg2)
             n = n >= 3 ? 0 : n;
             result = D_002F1DE0[n];
             achrGetValue(arg0->m_achr,0x67,&sp0);
-            if ((func_001CBEDC_int(&D_007812C0,sp0) ^ 0xa2e) == 0) {
+            if ((gamGetUid_int(&D_007812C0,sp0) ^ 0xa2e) == 0) {
                 achrGetValue(arg0->m_achr,0x67,&sp4);
                 int sound = gamGetChrID(&D_007812C0,sp4);
                 scenePlayMotion(sysScene(),sound,4,0,0x100,sp4,0.016666694f);
@@ -677,7 +677,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
         objPlayMotionRate(handle,motion,-1,flags,rate,angle,1);
     } else objPlayMotionRate(self->m_oid,motion,-1,flags,rate,32769.0f,1);
     achrGetValue(self->m_achr,0x67,&sp10);
-    if ((func_001CBEDC_int(&D_007812C0,sp10)^0xa2e)==0) {
+    if ((gamGetUid_int(&D_007812C0,sp10)^0xa2e)==0) {
         switch(motion) {
         case 11: mode=4; break;
         case 10: mode=3; break;
@@ -728,7 +728,7 @@ extern "C" void emyPlayStandWithItem(EmyOut *theOut)
         }
     }
     achrGetValue(p8, 0x67, &sp0);
-    if ((func_001CBEDC_int(&D_007812C0, sp0) ^ 0xA2E) == 0) {
+    if ((gamGetUid_int(&D_007812C0, sp0) ^ 0xA2E) == 0) {
         var_s1 = 0xA;
         achrGetValue(arg0->m_achr, 0x67, &sp4);
         int id = gamGetChrID(&D_007812C0, sp4);
@@ -925,7 +925,7 @@ extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
         pos[2] = mat[14] + offset[2];
         pos[1] = gamGetGroundYAt(&D_007812C0, pos) + offset[1];
         gamSetPos(&D_007812C0, sp4, pos);
-        int uid = func_001CBEDC_int(&D_007812C0, sp4);
+        int uid = gamGetUid_int(&D_007812C0, sp4);
         sp0 = uid;
         if (uid == 0xA2E) {
             arg0->m_owner->m_mot[0] = 1;

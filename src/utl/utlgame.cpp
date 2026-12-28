@@ -51,7 +51,7 @@ extern const char D_002E5808[];
 extern const char D_002E5830[];
 #include "utl/utlenemy.h"
 extern const char D_002E57B8[];
-extern "C" int X_func_001033F0(int theA) asm("utlCheckUidFlag2");
+extern "C" int X_utlCheckUidFlag2(int theA) asm("utlCheckUidFlag2");
 extern "C" int gamGetValue(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
 static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return g->getUnqMan(); }
 #include "game/gamflags.h"
@@ -287,7 +287,7 @@ extern "C" unsigned long long utlFindAVFchr(float *theOut, unsigned int theA)
 
     for (GamList<ObjStat *>::iterator it = list->begin(); it != list->end(); it++) {
         if (theA == (*it)->getUID()) {
-            if (X_func_001033F0(theA) != 0) {
+            if (X_utlCheckUidFlag2(theA) != 0) {
                 fchrGetPos(*it, &pos.x);
                 ret = (unsigned int)(*it)->getOID() | ((unsigned long long)(int)theA << 32);
                 found = 1;
@@ -404,7 +404,7 @@ extern "C" unsigned long long utlFindFchr(float *theOut, int theA)
 
     for (GamList<FCHRstat *>::iterator it = list->begin(); it != list->end(); it++) {
         if (theA == (*it)->getUID()) {
-            if (X_func_001033F0(theA) == 0) {
+            if (X_utlCheckUidFlag2(theA) == 0) {
                 fchrGetPos(*it, theOut);
                 return (unsigned int)(*it)->getOID() | ((unsigned long long)theA << 32);
             }

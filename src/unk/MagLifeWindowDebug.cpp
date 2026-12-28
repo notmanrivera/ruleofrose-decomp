@@ -102,10 +102,10 @@ extern "C" int bwnIsBarking()
 
 // bwnCtrlDamage takes two arguments, but this hook passes its own second one
 // on as a third ($a2), which the game's code does; hence the alias.
-extern "C" void func_0012A6A8_3(MagLifeBwnCtrl *, int, int) asm("bwnCtrlDamage");
+extern "C" void bwnCtrlDamage_3(MagLifeBwnCtrl *, int, int) asm("bwnCtrlDamage");
 extern "C" void bwnDamage(int arg0, int arg1)
 {
-    func_0012A6A8_3(getBwnCtrl(), arg0, arg1);
+    bwnCtrlDamage_3(getBwnCtrl(), arg0, arg1);
 }
 
 extern "C" int bwnIsInDamage()

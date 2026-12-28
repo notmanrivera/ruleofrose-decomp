@@ -388,6 +388,6 @@ STATIC_ASSERT(sizeof(DogActor) == 0x4D0, DogActor_size);
 
 // Matching aid: call DogActor::getNodeBlendRatio with this in $a0 and the node
 // index in $a1, letting the loop schedule the argument setup like the game.
-extern "C" float func_0010DD30_onearg(DogActor *) asm("getNodeBlendRatio__8DogActori");
+extern "C" float getNodeBlendRatio_onearg(DogActor *) asm("getNodeBlendRatio__8DogActori");
 
 #endif

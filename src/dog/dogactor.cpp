@@ -3357,7 +3357,7 @@ int DogActor::blendPosture(int theStep)
         float rrr = getNodeBlendRatio(i);
 #else
         asm volatile("daddu $5, %0, $0" : : "r"(i) : "$5");
-        float rrr = func_0010DD30_onearg(this);
+        float rrr = getNodeBlendRatio_onearg(this);
 #endif
 
 
