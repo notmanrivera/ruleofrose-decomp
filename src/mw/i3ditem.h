@@ -430,6 +430,13 @@ typedef union I3dGsWord {
     unsigned int m_word[2];
 } I3dGsWord;
 
+// A pointer field read as the library does it, in its place among the stores
+// around it.
+typedef union I3dPointerWord {
+    void *m_pointer;
+    unsigned int m_word;
+} I3dPointerWord;
+
 typedef struct I3dPacketExtendedEntry {
     I3dPacketCommand m_command;
     unsigned char m_pad10[8];
