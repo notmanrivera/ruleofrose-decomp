@@ -1005,9 +1005,9 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
         self->m_giftWin = func_00134730(&((MagSystem *)self->m_unk1B5C)->m_scene, 0x200, 0x100, 0, -1);
         func_00135594(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin);
         MnuRpk *rpk = &self->m_rpk0;
-        ((MagSystem *)self->m_unk1B5C)->func_00118980(self->m_giftWin, 0xA0, 0x82, 0x32767, 0x200, 0x100);
+        ((MagSystem *)self->m_unk1B5C)->setWindowRect(self->m_giftWin, 0xA0, 0x82, 0x32767, 0x200, 0x100);
         func_001351B0(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0);
-        ((MagSystem *)self->m_unk1B5C)->func_001189BC(self->m_giftWin, 0, 0, (int)"Choose a gift to offer.", 0);
+        ((MagSystem *)self->m_unk1B5C)->drawWindowText(self->m_giftWin, 0, 0, (int)"Choose a gift to offer.", 0);
         func_00135088(&((MagSystem *)self->m_unk1B5C)->m_scene, self->m_giftWin, 0xA, 0, 0x80);
         self->m_cursor[list] = 2;
         self->m_cursor[menu] = 0;

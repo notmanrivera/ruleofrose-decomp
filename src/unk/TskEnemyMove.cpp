@@ -905,16 +905,16 @@ extern "C" void func_0020313C(TskEnemyMove *arg0, unsigned int arg1, float *arg2
         dist = 250.0f;
     }
     float speed;
-    switch (D_006E9840.func_00118FEC()) {
+    switch (D_006E9840.getPcState()) {
     case 6:
         speed = 2.575f;
-        if (D_006E9840.func_00118FDC() == 0) {
+        if (D_006E9840.getPcHealthStat() == 0) {
             speed = 26.0f / 7.0f;
         }
         break;
     case 7:
         speed = 2.575f;
-        if (D_006E9840.func_00118FDC() == 0) {
+        if (D_006E9840.getPcHealthStat() == 0) {
             speed = 90.0f / 13.0f;
         }
         break;

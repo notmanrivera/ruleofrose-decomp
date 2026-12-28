@@ -787,7 +787,7 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
     switch (arg0->m_step) {
     case 0:
         if (D_007812C0.chkSysFlg2(0x80000)) {
-            if ((unsigned int)(D_006E9840.func_00118FEC() - 5) >= 3) {
+            if ((unsigned int)(D_006E9840.getPcState() - 5) >= 3) {
                 D_007812C0.unsetSysFlg2(0x80000);
             D_007812C0.unsetSysFlg2(0x40000);
                 return 1;
@@ -798,7 +798,7 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
         return 1;
     case 1:
         if (!func_001C574C(&D_007812C0)) {
-        if ((unsigned int)(D_006E9840.func_00118FEC() - 5) >= 3) {
+        if ((unsigned int)(D_006E9840.getPcState() - 5) >= 3) {
             D_007812C0.unsetSysFlg2(0x80000);
             D_007812C0.unsetSysFlg2(0x40000);
             return 1;
@@ -1262,7 +1262,7 @@ extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsg
     arg0->m_window_no = temp_v0_2;
     arg0->m_cnt = 0;
     arg3->m_w = 0x8001;
-    D_006E9840.func_00118980(arg0->m_window_no, arg3->m_x, arg3->m_y, 0x8001, arg3->m_h, arg3->m_unk10);
+    D_006E9840.setWindowRect(arg0->m_window_no, arg3->m_x, arg3->m_y, 0x8001, arg3->m_h, arg3->m_unk10);
     func_00134CD0(scene, arg0->m_window_no, 0, 0, arg3->m_h, arg3->m_unk10);
     temp_a1 = arg0->m_window_no;
     if (arg4 != 0) {
@@ -1390,7 +1390,7 @@ extern "C" void func_001F50B8(TskMsgMan *arg0, const char *arg1, int arg2, int a
     arg0->m_rect.m_w = 0x8001;
     no = func_00134730(scene, arg0->m_rect.m_h, arg0->m_rect.m_unk10, arg0->m_rect.m_unk18, -1);
     arg0->m_window_no = no;
-    D_006E9840.func_00118980(no, arg0->m_rect.m_x, arg0->m_rect.m_y, arg0->m_rect.m_w, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
+    D_006E9840.setWindowRect(no, arg0->m_rect.m_x, arg0->m_rect.m_y, arg0->m_rect.m_w, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
     func_00134CD0(scene, (unsigned int)arg0->m_window_no, 0, 0, arg0->m_rect.m_h, arg0->m_rect.m_unk10);
     if (arg4 != 0) {
         func_00135494(scene, (unsigned int)arg0->m_window_no, 1);

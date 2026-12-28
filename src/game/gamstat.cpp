@@ -661,7 +661,7 @@ extern "C" int func_001D7C20(GamMan *arg0, void *arg1, unsigned int arg2, GamSta
             }
             unsigned int id = (*it).m_oid;
             if (id != arg2 && (arg4 == 0 || id != arg4)) {
-                if (((id >> 23) & 0x1F) != 1 || D_006E9840.func_00119090() != 0xD) {
+                if (((id >> 23) & 0x1F) != 1 || D_006E9840.getBwnState() != 0xD) {
                     if ((arg0->*arg0->m_statCb)((*it).m_oid, arg3) != 0) {
                         return 1;
                     }

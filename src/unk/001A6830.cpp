@@ -1779,7 +1779,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         int window = func_00134730(scene, 0x200, 0xE0, 0, -1);
         self->m_winId = window;
         func_00135594(scene, window);
-        system->func_00118980(self->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
+        system->setWindowRect(self->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
         func_001351B0(scene, self->m_winId, 0);
         const char *text = func_001832E8(0x1C);
         func_001874F4(&self->m_msgWin[0], self->m_winId, text, 0);
@@ -4631,7 +4631,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
             MagScene *scene = D_006E9840.getScene();
             arg0->m_winId = func_00134730(scene, 0x200, 0xE0, 0, -1);
             func_00135594(scene, arg0->m_winId);
-            D_006E9840.func_00118980(arg0->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
+            D_006E9840.setWindowRect(arg0->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
             if (D_007B2060->m_flags & 0x10000000) {
                 func_001351B0(scene, arg0->m_winId, 1);
             } else {

@@ -107,7 +107,7 @@ extern int D_007A3208;
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" float func_001044B8(float, float);
-extern "C" int func_00118FEC__9MagSystem(void *);
+extern "C" int getPcState__9MagSystem(void *);
 extern "C" int func_0015DAA8(ObjStat *);
 extern "C" int func_0015DD74(ACHRstat *);
 extern "C" void func_0015EAA8(DwfOutWalk *, int);
@@ -650,7 +650,7 @@ extern "C" int func_0015CF30(DwfMain *self)
 
     func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &sp0);
     if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1) || self->m_curState == 1) {
-        switch (D_006E9840.func_00118FEC()) {
+        switch (D_006E9840.getPcState()) {
         case 2:
         case 3:
         case 7:
@@ -2060,7 +2060,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
     case 2:
         self->m_unk64++;
         if ((float)DwfInRange(self->m_unk64, 5, 15) != 0.0f) {
-            if (self->m_unk7C == 0 && D_006E9840.func_00118FEC() != 9) {
+            if (self->m_unk7C == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 12.0f) != 0) {
                     func_001694CC(self, 5);
@@ -2076,8 +2076,8 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                 }
             }
             if (self->m_unk80 == 0 &&
-                D_006E9840.func_00119090() != 0xA &&
-                D_006E9840.func_00119090() != 0xD) {
+                D_006E9840.getBwnState() != 0xA &&
+                D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 12.0f) != 0) {
                     func_001694CC(self, 5);
@@ -2269,7 +2269,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
             func_001FAC60(0xB, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
             self->m_step = 3;
         }
-        if (D_006E9840.func_00118FEC() == 3) {
+        if (D_006E9840.getPcState() == 3) {
             self->m_unk5C++;
             if (self->m_unk5C > D_002F1020[self->m_type]) {
                 self->m_unk5C = 0;

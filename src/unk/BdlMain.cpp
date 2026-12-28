@@ -46,7 +46,7 @@ extern int _vt$7BdlMain;
 
 extern "C" int func_0010423C(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
-extern "C" int func_00118FEC__9MagSystem(void *);
+extern "C" int getPcState__9MagSystem(void *);
 extern "C" int func_00144244(void);
 extern "C" int func_0014B8C0(BdlMain *);
 extern "C" int func_0014B8D4(BdlMain *);
@@ -256,7 +256,7 @@ extern "C" int func_0014B8D4(BdlMain *self)
 
 extern "C" int func_0014B8E8(BdlMain *)
 {
-    return func_00118FEC__9MagSystem(&D_006E9840) == 4;
+    return getPcState__9MagSystem(&D_006E9840) == 4;
 }
 
 extern "C" int func_0014B910(BdlMain *self)

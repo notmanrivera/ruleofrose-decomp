@@ -85,7 +85,7 @@ extern int _vt$7BdsMain;
 
 extern "C" int func_0010423C(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
-extern "C" int func_00118FEC__9MagSystem(void *);
+extern "C" int getPcState__9MagSystem(void *);
 extern "C" int func_00144244(void);
 extern "C" int func_0014A21C(BdsMain *);
 extern "C" int func_0014A230(BdsMain *);
@@ -315,7 +315,7 @@ extern "C" int func_0014A230(BdsMain *)
 
 extern "C" int func_0014A240(BdsMain *)
 {
-    return func_00118FEC__9MagSystem(&D_006E9840) == 4;
+    return getPcState__9MagSystem(&D_006E9840) == 4;
 }
 
 extern "C" int func_0014A268(BdsMain *self)
@@ -646,7 +646,7 @@ int BdsOutAtk::exec()
     case 1:
         self->m_unk38++;
         if ((float)BdsInRange(self->m_unk38, 0xC, 0x10) != 0.0f) {
-            if (self->m_unk3C == 0 && D_006E9840.func_00118FEC() != 9) {
+            if (self->m_unk3C == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
@@ -655,7 +655,7 @@ int BdsOutAtk::exec()
                     func_001694CC(self, 1);
                 }
             }
-            if (self->m_unk40 == 0 && D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+            if (self->m_unk40 == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int target = dogOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
@@ -674,7 +674,7 @@ int BdsOutAtk::exec()
         if ((float)BdsInRange(self->m_unk38, 0xC, 0x10) != 0.0f ||
             (float)BdsInRange(self->m_unk38, 0x20, 0x23) != 0.0f ||
             (float)BdsInRange(self->m_unk38, 0x35, 0x38) != 0.0f) {
-            if (self->m_unk3C == 0 && D_006E9840.func_00118FEC() != 9) {
+            if (self->m_unk3C == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
@@ -683,7 +683,7 @@ int BdsOutAtk::exec()
                     func_001694CC(self, 1);
                 }
             }
-            if (self->m_unk40 == 0 && D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+            if (self->m_unk40 == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
                     self->m_unk40 = 1;

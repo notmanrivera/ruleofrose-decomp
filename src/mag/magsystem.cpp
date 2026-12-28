@@ -319,7 +319,7 @@ void MagSystem::setDisplay384()
 }
 
 // 0x00117DC8
-void MagSystem::func_00117DC8()
+void MagSystem::initSceneState()
 {
     init();
     m_scene.func_00131840();
@@ -328,7 +328,7 @@ void MagSystem::func_00117DC8()
 // 0x00117DFC
 void MagSystem::func_00117DFC()
 {
-    func_00117DC8();
+    initSceneState();
 }
 
 
@@ -677,7 +677,7 @@ void MagSystem::term()
 }
 
 // 0x00117F80
-void MagSystem::func_00117F80(int theA, int theB, int theC, int, int, int, int theG)
+void MagSystem::setLightSet(int theA, int theB, int theC, int, int, int, int theG)
 {
     int param[6];
     param[0] = theA; param[1] = theB; param[2] = theC; param[3] = 0; param[4] = 0; param[5] = 0;
@@ -708,7 +708,7 @@ void MagSystem::func_00117F80(int theA, int theB, int theC, int, int, int, int t
 
 
 // 0x00117FC4
-void MagSystem::func_00117FC4(unsigned int theType, int theA, float *theColor0, float *theColor1)
+void MagSystem::addLight(unsigned int theType, int theA, float *theColor0, float *theColor1)
 {
     int no = m_scene.func_0013FE64(theType, theA);
     if (no < 0) {
@@ -779,14 +779,14 @@ void MagSystem::setPlayer(int theNo, int theType)
 }
 
 // 0x0011825C
-void MagSystem::func_0011825C(int theA, int theB)
+void MagSystem::setBwnActor(int theA, int theB)
 {
     m_unk97A64 = theA;
     m_scene.func_00131790(theA, theB);
 }
 
 // 0x0011828C: a frame without the scene.
-void MagSystem::func_0011828C()
+void MagSystem::updateNoScene()
 {
     m_pad[0].update();
     m_pad[1].update();
@@ -1227,13 +1227,13 @@ void MagSystem::sendPacket()
 }
 
 // 0x00118880
-void MagSystem::func_00118880(int theA, int theB, int *theOpt)
+void MagSystem::setCameraMode(int theA, int theB, int *theOpt)
 {
     m_scene.func_0013CAF0(theA, theB, theOpt);
 }
 
 // 0x001188A8
-void MagSystem::func_001188A8(int theType, int theNo, int theMode, float r, float g, float b, float a)
+void MagSystem::setLightParam(int theType, int theNo, int theMode, float r, float g, float b, float a)
 {
     float c[4];
     c[0] = r;
@@ -1244,7 +1244,7 @@ void MagSystem::func_001188A8(int theType, int theNo, int theMode, float r, floa
 }
 
 // 0x001188E4
-void MagSystem::func_001188E4(int theType, int theNo, int theMode, float *r, float *g, float *b,
+void MagSystem::getLightParam(int theType, int theNo, int theMode, float *r, float *g, float *b,
                               float *a)
 {
     float c[4];
@@ -1256,26 +1256,26 @@ void MagSystem::func_001188E4(int theType, int theNo, int theMode, float *r, flo
 }
 
 // 0x00118960
-void MagSystem::func_00118960(int *theOut)
+void MagSystem::getCameraMode(int *theOut)
 {
     return m_scene.func_0013D5AC(theOut);
 }
 
 // 0x00118980
-void MagSystem::func_00118980(int theA, int theB, int theC, int theD, int theE, int theF)
+void MagSystem::setWindowRect(int theA, int theB, int theC, int theD, int theE, int theF)
 {
     int param[5] = {theB, theC, theD, theE, theF};
     m_scene.func_00134944(theA, param);
 }
 
 // 0x001189BC
-void MagSystem::func_001189BC(int theA, int theB, int theC, int theD, int theE)
+void MagSystem::drawWindowText(int theA, int theB, int theC, int theD, int theE)
 {
     m_scene.func_00135234(theA, theB, theC, theD, theE);
 }
 
 // 0x001189E4
-int MagSystem::func_001189E4(int theA, int theB, int theC)
+int MagSystem::addMap(int theA, int theB, int theC)
 {
     return m_scene.func_001377F0(&m_draw, theA, theB, theC);
 }
@@ -1563,32 +1563,32 @@ int MagSystem::getActorNodeMatrix(int theNo, float (*theOut)[4], const char *the
 }
 
 // 0x00118E6C
-int MagSystem::func_00118E6C(int theNo, float theFrom, float theTo, DogVector &theResult,
+int MagSystem::getActorAuxMove(int theNo, float theFrom, float theTo, DogVector &theResult,
                              float *theTurn, DogVector *theAbs)
 {
     return m_scene.m_actor[theNo].getAuxMove(theFrom, theTo, theResult, theTurn, theAbs);
 }
 
 // 0x00118EA4
-void MagSystem::func_00118EA4(int theNo, const DogVector &theMove, float theRot, float theAar)
+void MagSystem::moveActorBy(int theNo, const DogVector &theMove, float theRot, float theAar)
 {
     m_scene.m_actor[theNo].moveBy(theMove, theRot, theAar);
 }
 
 // 0x00118ED8
-void MagSystem::func_00118ED8(int theA, int theB, int theC)
+void MagSystem::loadPcMotion(int theA, int theB, int theC)
 {
     return m_scene.func_001390D4(theA, theC, theB);
 }
 
 // 0x00118F04
-void MagSystem::func_00118F04(int theA, int theB, int theC)
+void MagSystem::loadActorMotion(int theA, int theB, int theC)
 {
     return m_scene.func_0013910C(theA, theC, theB);
 }
 
 // 0x00118F30
-void MagSystem::func_00118F30(int theNo, int theId)
+void MagSystem::unloadActorMotion(int theNo, int theId)
 {
     m_scene.m_actor[theNo].unloadMotions(theId);
 }
@@ -1610,13 +1610,13 @@ void MagSystem::func_00118F64(const float *thePos, const float *theDir)
 }
 
 // 0x00118FDC
-int MagSystem::func_00118FDC()
+int MagSystem::getPcHealthStat()
 {
     return m_scene.m_pc.m_health_stat;
 }
 
 // 0x00118FEC: the player's state, as the pause menu sees it.
-int MagSystem::func_00118FEC()
+int MagSystem::getPcState()
 {
     MagLifePC *pc = &m_scene.m_pc;
     int r;
@@ -1655,7 +1655,7 @@ int MagSystem::func_00118FEC()
 }
 
 // 0x00119090
-int MagSystem::func_00119090()
+int MagSystem::getBwnState()
 {
     switch (m_scene.m_bwn_ctrl) {
     case 0:
@@ -1709,7 +1709,7 @@ int MagSystem::loadModel(int theA, int theChapter)
 }
 
 // 0x001191E0
-void MagSystem::func_001191E0(int theA, int theB, int theChapter)
+void MagSystem::addChara(int theA, int theB, int theChapter)
 {
     const char *pack = 0;
     if (theChapter >= 0) {
@@ -1914,7 +1914,7 @@ void MagSystem::setActorRot(int theNo, const float *theRot)
 }
 
 // 0x0011948C
-void MagSystem::func_0011948C()
+void MagSystem::termWorld()
 {
     m_scene.func_0013604C();
 }

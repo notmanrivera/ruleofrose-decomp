@@ -175,11 +175,11 @@ extern "C" void func_002046D4(int arg0)
     sysInitDevices();
     func_0020491C();
     func_00204148();
-    D_006E9840.func_00117DC8();
+    D_006E9840.initSceneState();
     D_002D8FFC = new SysNowLoadingCtor;
     if (D_002D8FFC != 0) {
         func_002052AC(D_002D8FFC);
-        D_006E9840.func_00117F80(1, 1, 1, 1, 1, 1, 0);
+        D_006E9840.setLightSet(1, 1, 1, 1, 1, 1, 0);
         func_0013C928(&D_006E9840.m_scene);
         D_006E9840.start();
         func_0020E3D8(D_006E9840.m_unk97A6C, 1);

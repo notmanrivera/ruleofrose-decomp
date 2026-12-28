@@ -150,7 +150,7 @@ int DwfOutFort::exec()
             func_001FAC60(0xBU, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
             self->m_step = 4;
         }
-        if (D_006E9840.func_00118FEC() == 3 && ++self->m_unk48 > D_002F1160[self->m_unk38]) {
+        if (D_006E9840.getPcState() == 3 && ++self->m_unk48 > D_002F1160[self->m_unk38]) {
             self->m_unk48 = 0;
             func_0013166C(D_006E9840.getScene(), 1, 0);
             D_006E9840.attachActor(actor, -1, 0);

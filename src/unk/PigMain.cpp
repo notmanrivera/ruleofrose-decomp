@@ -494,7 +494,7 @@ extern "C" int func_0015AD18(PigMain *self)
         func_001DA228(static_cast<ACHRstat *>(self->m_objStat), 0x5F, &dist);
         mode = 1;
     } else {
-        switch (D_006E9840.func_00118FEC()) {
+        switch (D_006E9840.getPcState()) {
         case 2:
         case 3:
         case 7:
@@ -909,7 +909,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             self->m_step = 3;
         } else {
             if (!self->m_unk38) {
-                if (D_006E9840.func_00118FEC() != 9) {
+                if (D_006E9840.getPcState() != 9) {
                     unsigned int pc = D_007A3350 ? D_007A3350->m_oid : 0;
                     target = pc;
                     if (func_00169F94(self->m_id, 1, target, 50.0f)) {
@@ -920,7 +920,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                 }
             }
             if (!self->m_unk3C) {
-                if (D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+                if (D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                     target = 0;
                     if (D_007A3354 != 0) {
                         target = D_007A3354->m_oid;

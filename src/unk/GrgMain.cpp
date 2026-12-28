@@ -97,7 +97,7 @@ extern int _vt$11GrgOutEvent;
 extern int _vt$10GrgOutTest;
 
 extern "C" int func_0010423C(int, int);
-extern "C" int func_00118FEC__9MagSystem(void *);
+extern "C" int getPcState__9MagSystem(void *);
 extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
 extern "C" int func_00154408(GrgMain *);
 extern "C" int func_00154E20(GrgOutDisappear *);
@@ -388,7 +388,7 @@ extern "C" int func_001544D0(GrgMain *self)
     if (self->m_unk237 >= 0x10) {
         func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
         if (b != a) {
-            if (func_00118FEC__9MagSystem(&D_006E9840) != 10) {
+            if (getPcState__9MagSystem(&D_006E9840) != 10) {
                 self->m_unk234 = 1;
                 return 1;
             }

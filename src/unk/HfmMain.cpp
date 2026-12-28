@@ -13,8 +13,8 @@
 #include "unk/WrdSrv.h"
 #include "unk/MagLifeWindowDebug.h"
 #include "snd/rxmpeg.h"
-extern "C" int func_00118FEC__9MagSystem(void *sys);
-extern "C" int func_00119090__9MagSystem(void *sys);
+extern "C" int getPcState__9MagSystem(void *sys);
+extern "C" int getBwnState__9MagSystem(void *sys);
 static inline unsigned int HfmInRange(int n, int lo, int hi)
 {
     if (n < lo) return 0;
@@ -176,7 +176,7 @@ extern "C" int func_00103DE4(void);
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
 extern "C" float func_001044B8(float, float);
-extern "C" int func_00117FC4__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
+extern "C" int addLight__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
 extern "C" void func_0012A7CC(MagLifeBwnCtrl *);
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" int func_0013F528__8MagScenePii(void *, int *, int);
@@ -218,7 +218,7 @@ static inline int HfmAnimDone(EmyOut *self, GamMan *world)
 
 extern "C" int func_001445D8(void)
 {
-    switch (func_00119090__9MagSystem(&D_006E9840)) {
+    switch (getBwnState__9MagSystem(&D_006E9840)) {
         case 0: return 0x4E554C4C;
         case 1: return 0x57414954;
         case 2: return 0x464F4C57;
@@ -327,7 +327,7 @@ extern "C" int func_0014499C(HfmCmdArg *arg0)
 
 extern "C" int func_001449FC(HfmCmdArg *arg0)
 {
-    func_00117FC4__9MagSystemUiiPfT3(&D_006E9840, (unsigned int)arg0->m_arg1, arg0->m_arg2, arg0->m_arg3, arg0->m_arg4);
+    addLight__9MagSystemUiiPfT3(&D_006E9840, (unsigned int)arg0->m_arg1, arg0->m_arg2, arg0->m_arg3, arg0->m_arg4);
     return 0;
 }
 
@@ -767,7 +767,7 @@ extern "C" int func_00145758(void)
 
 extern "C" int func_00145760(HfmMain *)
 {
-    return func_00118FEC__9MagSystem(&D_006E9840) == 4;
+    return getPcState__9MagSystem(&D_006E9840) == 4;
 }
 
 extern "C" int func_00145788(HfmMain *self)
@@ -1043,7 +1043,7 @@ int HfmOutSlap::exec()
             self->m_unk64 = 1;
         }
         if ((float)HfmInRange(self->m_unk48, self->m_unk4C, self->m_unk50) != 0.0f) {
-            if (self->m_unk5C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_unk5C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
                 self->m_unk5C = 1;
                 unsigned int pcOid = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, self->m_unk58) != 0) {
@@ -1052,7 +1052,7 @@ int HfmOutSlap::exec()
                     func_001FAC60(0xBU, self->m_id, 0, 0, dmg, pcOid, 0);
                 }
             }
-            if (self->m_unk60 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_unk60 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk60 = 1;
                 unsigned int dogOid = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, dogOid, self->m_unk58) != 0) {
@@ -1500,7 +1500,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
             func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_unk48, 0xE, 0x11) != 0.0f) {
-            if (self->m_unk7C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
                 self->m_unk7C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
@@ -1509,7 +1509,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                     func_001FAC60(0xBU, self->m_id, 0, 0, 0x26, targetPc, 0);
                 }
             }
-            if (self->m_unk80 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk80 = 1;
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int targetDog = dogOid;
@@ -1557,7 +1557,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
             func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_unk48, 8, 0xB) != 0.0f) {
-            if (self->m_unk7C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
                 self->m_unk7C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
@@ -1566,7 +1566,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                     func_001FAC60(0xBU, self->m_id, 0, 0, 0x27, targetPc, 0);
                 }
             }
-            if (self->m_unk80 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk80 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 85.0f) != 0) {
@@ -1631,7 +1631,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
             func_001D1410(&D_007812C0, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_unk48, 0x4B, 0x4E) != 0.0f) {
-            if (self->m_unk7C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_unk7C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
                 self->m_unk7C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
@@ -1640,7 +1640,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                     func_001FAC60(0xBU, self->m_id, 0, 0, 0x28, targetPc, 0);
                 }
             }
-            if (self->m_unk80 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk80 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 105.0f) != 0) {
@@ -1867,7 +1867,7 @@ extern "C" void hfmRideHoldWait(HfmOutRide *self)
     int anim;
 
     emyTickVoice(self, 5, 0xF, 0x25);
-    sysState = func_00118FEC__9MagSystem(&D_006E9840);
+    sysState = getPcState__9MagSystem(&D_006E9840);
     if (sysState != 9) {
         func_00146C8C(self, -3.0f);
         timer = self->m_unk68 - 1;
@@ -1926,7 +1926,7 @@ extern "C" void func_001480E0(HfmOutRide *self)
     int nextState;
 
     if (HfmAnimDone(self, &D_007812C0) != 0) {
-        if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
+        if (getPcState__9MagSystem(&D_006E9840) == 3) {
             func_001680A0_v0(self, (self->m_unk60 == 0) ? 0x21 : 0x22, 0x100);
             nextState = 9;
         } else {
@@ -1985,7 +1985,7 @@ extern "C" void func_0014827C(HfmOutRide *self)
 
 extern "C" void func_00148304(HfmOutRide *self)
 {
-    if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
+    if (getPcState__9MagSystem(&D_006E9840) == 3) {
         if (((HfmMain *)self->m_owner)->tickWait() != 0) {
             return func_00147760(self);
         }
@@ -1999,7 +1999,7 @@ extern "C" void hfmRideSqueeze(HfmOutRide *self)
 {
     self->m_unk6C = self->m_unk6C - 1;
     emyTickVoice(self, 1, 0xA, 0x13);
-    if (func_00118FEC__9MagSystem(&D_006E9840) == 3) {
+    if (getPcState__9MagSystem(&D_006E9840) == 3) {
         if (((HfmMain *)self->m_owner)->tickWait() != 0) {
             self->stopVoice();
             return func_00147760(self);
@@ -2176,7 +2176,7 @@ extern "C" void func_00148AF0(HfmOutRide *self)
         return func_00148A00(self);
     }
     func_00146C8C(self, 15.0f);
-    sysState = func_00118FEC__9MagSystem(&D_006E9840);
+    sysState = getPcState__9MagSystem(&D_006E9840);
     if (sysState != 9) {
         timer = self->m_unk68 - 1;
         self->m_unk68 = timer;
@@ -2400,7 +2400,7 @@ int HfmOutCounter::exec()
         self->m_owner->setThinkEnable(0);
         func_001D10D0(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if ((float)HfmInRange(self->m_unk38, 8, 0x17) != 0.0f) {
-            if (self->m_unk3C == 0 && func_00118FEC__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_unk3C == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
                 self->m_unk3C = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
                 unsigned int targetPc = pcOid;
@@ -2409,7 +2409,7 @@ int HfmOutCounter::exec()
                     func_001FAC60(0xBU, self->m_id, 0, 0, 0x2C, targetPc, 0);
                 }
             }
-            if (self->m_unk40 == 0 && func_00119090__9MagSystem(&D_006E9840) != 0xA && func_00119090__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_unk40 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
                 self->m_unk40 = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 126.4999924f) != 0) {

@@ -213,7 +213,7 @@ extern "C" int mtnMoveTravel(TskMtnMove *self)
     if (self->m_chrID == -1) {
         return 1;
     }
-    if (D_006E9840.func_00118E6C(self->m_chrID, time, time + self->m_unk7C * 2.0f, *(DogVector *)&self->m_vec40, &sp0, (DogVector *)&self->m_vec30) != 0) {
+    if (D_006E9840.getActorAuxMove(self->m_chrID, time, time + self->m_unk7C * 2.0f, *(DogVector *)&self->m_vec40, &sp0, (DogVector *)&self->m_vec30) != 0) {
         if (self->m_flags & 1) {
             return 0;
         }
@@ -223,7 +223,7 @@ extern "C" int mtnMoveTravel(TskMtnMove *self)
         self->m_vec50.f[2] = self->m_vec40.f[0] * sinf(wrapMtnAngle(-self->m_unk6C)) + self->m_vec40.f[2] * cosf(wrapMtnAngle(-self->m_unk6C));
         self->m_vec50.f[3] = 1.0f;
         self->m_vec50.f[1] = 0.0f;
-        D_006E9840.func_00118EA4(self->m_chrID, *(DogVector *)&self->m_vec50, self->m_vec30.f[1], sp0);
+        D_006E9840.moveActorBy(self->m_chrID, *(DogVector *)&self->m_vec50, self->m_vec30.f[1], sp0);
     }
 ret0:
     self->m_unk70 = self->m_unk6C;
@@ -245,7 +245,7 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
     } else if (time < self->m_unk74 && !(self->m_flags & 1)) {
         self->m_chrID = func_001CBE38(&D_007812C0, self->m_oid);
         if (self->m_chrID != -1) {
-            if (D_006E9840.func_00118E6C(self->m_chrID, time, time + self->m_unk7C * 2.0f, *(DogVector *)&self->m_vec40, &sp0, (DogVector *)&self->m_vec30) != 0) {
+            if (D_006E9840.getActorAuxMove(self->m_chrID, time, time + self->m_unk7C * 2.0f, *(DogVector *)&self->m_vec40, &sp0, (DogVector *)&self->m_vec30) != 0) {
                 self->m_vec40.f[1] = 0.0f;
                 self->m_vec40.f[3] = 1.0f;
                 if (self->m_unk6C < -3.1415926535897932384626433832795 || self->m_unk6C > 3.1415926535897932384626433832795) {
@@ -269,11 +269,11 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
                 self->m_vec20.f[0] += self->m_vec50.f[0];
                 self->m_vec20.f[2] += self->m_vec50.f[2];
                 if (func_001D5A0C(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 0, 0) != 0) {
-                    D_006E9840.func_00118EA4(self->m_chrID, *(DogVector *)&sp10, self->m_vec30.f[1], sp0);
+                    D_006E9840.moveActorBy(self->m_chrID, *(DogVector *)&sp10, self->m_vec30.f[1], sp0);
                 } else if (func_001D8B5C((ObjStat *)self->m_obj, self->m_vec20.f) == 0) {
-                    D_006E9840.func_00118EA4(self->m_chrID, *(DogVector *)&sp10, self->m_vec30.f[1], sp0);
+                    D_006E9840.moveActorBy(self->m_chrID, *(DogVector *)&sp10, self->m_vec30.f[1], sp0);
                 } else {
-                    D_006E9840.func_00118EA4(self->m_chrID, *(DogVector *)&self->m_vec50, self->m_vec30.f[1], sp0);
+                    D_006E9840.moveActorBy(self->m_chrID, *(DogVector *)&self->m_vec50, self->m_vec30.f[1], sp0);
                 }
             }
         }

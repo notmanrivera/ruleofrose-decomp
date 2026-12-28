@@ -403,7 +403,7 @@ extern "C" int func_001562AC(FshMain *self)
         mode = 1;
         goto call_trg;
     }
-    switch (D_006E9840.func_00118FEC()) {
+    switch (D_006E9840.getPcState()) {
     case 2:
     case 3:
     case 7:
@@ -868,7 +868,7 @@ extern "C" void func_001570FC(FshOutAtk *self)
     void *target;
     void *target2;
 
-    if ((D_006E9840.func_00118FEC() != 9) && (self->m_unk54 < 2)) {
+    if ((D_006E9840.getPcState() != 9) && (self->m_unk54 < 2)) {
         target = 0;
         if (D_007A3350 != 0) {
             target = (void *)D_007A3350->m_oid;

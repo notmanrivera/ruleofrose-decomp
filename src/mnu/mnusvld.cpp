@@ -254,7 +254,7 @@ extern "C" int func_001A5584(void *rawArg0, int rawArg1)
         if (arg0->m_active == 1) {
             arg0->m_subStep = 3;
             arg0->m_winId = func_00134730(&((MagSystem *)arg0->m_sys)->m_scene, 0x100, 0x100, 0, -1);
-            ((MagSystem *)arg0->m_sys)->func_00118980(arg0->m_winId, arg0->m_arg3, arg0->m_arg4, 0x7FFF, 0x100, 0x100);
+            ((MagSystem *)arg0->m_sys)->setWindowRect(arg0->m_winId, arg0->m_arg3, arg0->m_arg4, 0x7FFF, 0x100, 0x100);
             func_00134CD0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0, 0, 0x100, 0x100);
             func_00135494(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
             func_00135418(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0);
@@ -322,14 +322,14 @@ extern "C" int func_001A5584(void *rawArg0, int rawArg1)
                 int nextX = x + strlen(arg0->m_bodyLines[i]);
                 if (i == arg0->m_cursor[menu]) {
                     if (arg0->m_pad7EC[1] != 0) {
-                        ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)arg0->m_bodyLines[i], 0xF);
+                        ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)arg0->m_bodyLines[i], 0xF);
                     }
                 } else {
-                    ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)arg0->m_bodyLines[i], 0xF);
+                    ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)arg0->m_bodyLines[i], 0xF);
                 }
                 x = nextX + 1;
                 if (i != arg0->m_max[menu] - 1) {
-                    ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)" / ", 0xF);
+                    ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId, arg0->m_arg5 + x * 8, arg0->m_arg6, (int)" / ", 0xF);
                     x += 4;
                 }
             }
@@ -546,7 +546,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         self->m_winId = func_00134730(scene, 0x200, 0xE0, 0, -1);
         S2dMes *mes = scene->getS2dMes();
         func_00135594(scene, self->m_winId);
-        sys->func_00118980(self->m_winId, 0x88, 0x1A0, 0x8001, 0x200, 0xE0);
+        sys->setWindowRect(self->m_winId, 0x88, 0x1A0, 0x8001, 0x200, 0xE0);
         func_001351B0(scene, self->m_winId, 1);
         func_001874F4(self->m_msgWin, self->m_winId, func_001832E8(0x19), 0);
         func_001A6BF8(self);

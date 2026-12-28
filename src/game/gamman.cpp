@@ -66,7 +66,7 @@ extern "C" int func_001D9830(ObjStat *, const ObjStatSave *);
 extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void setPlayer__9MagSystemii(void *, int, int);
-extern "C" int func_0011825C__9MagSystemii(void *, int, int);
+extern "C" int setBwnActor__9MagSystemii(void *, int, int);
 extern "C" int func_00135E20(MagPrivateColli *, const float *, const float *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
@@ -259,7 +259,7 @@ extern "C" int func_001D2B10(GamMan *, int);
 extern "C" void func_001D9F10(ACHRstat *, int);
 extern "C" void func_001634D4(EmyManager *, int);
 extern "C" int func_001C7494(GamMan *);
-extern "C" void func_00118880__9MagSystemiiPi(void *, int, int, int *);
+extern "C" void setCameraMode__9MagSystemiiPi(void *, int, int, int *);
 extern "C" void func_0013D52C(MagScene *, float);
 extern "C" void func_001DB7CC(ObjStat *, float *);
 extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
@@ -1394,12 +1394,12 @@ extern "C" void func_001C4F30(void) {
 
 extern "C" void func_001C4F38(GamMan *arg0, int arg1)
 {
-    reinterpret_cast<MagSystem *>(&D_006E9840)->func_00118ED8(arg0->m_pcChrNo, arg1, 1);
+    reinterpret_cast<MagSystem *>(&D_006E9840)->loadPcMotion(arg0->m_pcChrNo, arg1, 1);
 }
 
 extern "C" void func_001C4F70(GamMan *arg0, int arg1)
 {
-    reinterpret_cast<MagSystem *>(&D_006E9840)->func_00118F30(arg0->m_pcChrNo, arg1);
+    reinterpret_cast<MagSystem *>(&D_006E9840)->unloadActorMotion(arg0->m_pcChrNo, arg1);
 }
 
 extern "C" void func_001C4FA4(GamMan *self)
@@ -1767,7 +1767,7 @@ extern "C" void func_001C5FFC(GamMan *self)
         return;
     }
     int args[2];
-    D_006E9840.func_00118960(args);
+    D_006E9840.getCameraMode(args);
     args[0] &= 0xF;
     if ((unsigned int)args[0] >= 6) {
         return;
@@ -1806,17 +1806,17 @@ extern "C" void func_001C621C(GamMan *self)
         args[0] = -1;
         args[1] = -1;
         args[2] = self->m_unk22470[self->m_unk22530].m_unk04;
-        func_00118880__9MagSystemiiPi(&D_006E9840, self->m_unk22470[self->m_unk22530].m_unk00, self->m_unk22470[self->m_unk22530].m_unk08, args);
+        setCameraMode__9MagSystemiiPi(&D_006E9840, self->m_unk22470[self->m_unk22530].m_unk00, self->m_unk22470[self->m_unk22530].m_unk08, args);
         func_0013D52C(D_006E9840.getScene(), self->m_unk22470[self->m_unk22530].m_unk28);
         break;
     }
     case 0:
     case 1:
     case 2:
-        func_00118880__9MagSystemiiPi(&D_006E9840, kind, self->m_unk22470[self->m_unk22530].m_unk04, 0);
+        setCameraMode__9MagSystemiiPi(&D_006E9840, kind, self->m_unk22470[self->m_unk22530].m_unk04, 0);
         break;
     default:
-        func_00118880__9MagSystemiiPi(&D_006E9840, 1, 0, 0);
+        setCameraMode__9MagSystemiiPi(&D_006E9840, 1, 0, 0);
         break;
     }
 
@@ -1924,7 +1924,7 @@ extern "C" void func_001C65E8(GamMan *arg0, int arg1)
         if (arg0->m_inuMode == 1 && !arg0->chkSysFlg2(0x2000)) {
             func_00144334(1);
             if (arg0->m_dog != 0 && arg0->m_dogChrNo != -1) {
-                func_0011825C__9MagSystemii(&D_006E9840, arg0->m_dogChrNo, 0);
+                setBwnActor__9MagSystemii(&D_006E9840, arg0->m_dogChrNo, 0);
                 func_001D9F10((ACHRstat *)arg0->m_dog, 1);
             }
         } else {
@@ -2223,19 +2223,19 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
     case 0:
         break;
     case 1:
-        func_00118880__9MagSystemiiPi(&D_006E9840, 0, 0, 0);
+        setCameraMode__9MagSystemiiPi(&D_006E9840, 0, 0, 0);
         break;
     case 2:
         if (arg0->m_pcChrNo == -1) {
-            func_00118880__9MagSystemiiPi(&D_006E9840, 2, 0, 0);
+            setCameraMode__9MagSystemiiPi(&D_006E9840, 2, 0, 0);
         } else {
-            func_00118880__9MagSystemiiPi(&D_006E9840, 2, arg0->m_cameraTarget, 0);
+            setCameraMode__9MagSystemiiPi(&D_006E9840, 2, arg0->m_cameraTarget, 0);
         }
         arg0->m_camPathSet = -1;
         arg0->m_sysFlg &= ~0x20000;
         break;
     case 3:
-        func_00118880__9MagSystemiiPi(&D_006E9840, 3, 0, 0);
+        setCameraMode__9MagSystemiiPi(&D_006E9840, 3, 0, 0);
         break;
     case 4:
         if (arg2 >= func_001C7494((GamMan *)&D_007812C0)) {
@@ -2249,7 +2249,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
             sp[1] = -1;
             sp[2] = arg0->m_cameraTarget;
             if (arg0->m_camPathSet != val) {
-                func_00118880__9MagSystemiiPi(&D_006E9840, 4, val, sp);
+                setCameraMode__9MagSystemiiPi(&D_006E9840, 4, val, sp);
                 arg0->m_camPathSet = arg0->m_camPath;
                 arg0->m_sysFlg &= ~0x20000;
             } else {
@@ -2268,7 +2268,7 @@ extern "C" void func_001C7210(GamMan *arg0, unsigned int arg1, unsigned short ar
             sp[2] = arg0->m_cameraTarget;
             sp[0] = -1;
             sp[1] = -1;
-            func_00118880__9MagSystemiiPi(&D_006E9840, 5, val, sp);
+            setCameraMode__9MagSystemiiPi(&D_006E9840, 5, val, sp);
             arg0->m_camPathSet = -1;
             arg0->m_sysFlg &= ~0x20000;
         }
@@ -3652,7 +3652,7 @@ extern "C" void func_001CA38C(GamMan *self, unsigned short id, char *data, int s
     }
 
     elem.m_unk04[0] = id;
-    elem.m_unk04[1] = D_006E9840.func_001189E4(id, (int)data, 0);
+    elem.m_unk04[1] = D_006E9840.addMap(id, (int)data, 0);
     func_001C4610(self);
     elem.m_flg = status << 30;
     self->m_unk1D240.push_back(elem);
@@ -3982,7 +3982,7 @@ extern "C" void func_001CB384(GamMan *arg0, int arg1)
         reinterpret_cast<ACHRstat *>(temp_v0)->m_flg |= 0x10000;
         temp_a1 = arg0->m_dog->m_chrID;
         arg0->m_dogChrNo = temp_a1;
-        func_0011825C__9MagSystemii(&D_006E9840, temp_a1, 0);
+        setBwnActor__9MagSystemii(&D_006E9840, temp_a1, 0);
     }
 }
 
@@ -4866,7 +4866,7 @@ extern "C" void func_001CDBF0(GamMan *self)
     }
     func_001C7210(&D_007812C0, 1, 0, 0);
     self->m_unk22530 = 0;
-    reinterpret_cast<MagSystem *>(&D_006E9840)->func_0011948C();
+    reinterpret_cast<MagSystem *>(&D_006E9840)->termWorld();
     func_001CB24C(self, -1);
     func_001CB384(self, -1);
 

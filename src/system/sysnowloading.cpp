@@ -364,7 +364,7 @@ extern "C" int func_0020544C()
     scene->m_unk022B4 = 0;
     memcpy(c0, D_002FF8F0, sizeof(c0));
     memcpy(c1, D_002FF900, sizeof(c1));
-    D_006E9840.func_00117F80(1, 1, 1, 1, 1, 1, 0);
+    D_006E9840.setLightSet(1, 1, 1, 1, 1, 1, 0);
     scene->func_0013F980(0, 0, 2, c0, 0);
     scene->func_0013F980(1, 0, 1, c1, 0);
     scene->func_0013F980(1, 0, 2, c0, 0);
@@ -824,7 +824,7 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
         break;
     case 500: {
         const int *arg = (const int *)theVal;
-        D_006E9840.func_00117F80(arg[0], arg[1], arg[2], arg[3], arg[4], arg[5], 0);
+        D_006E9840.setLightSet(arg[0], arg[1], arg[2], arg[3], arg[4], arg[5], 0);
         break;
     }
     }

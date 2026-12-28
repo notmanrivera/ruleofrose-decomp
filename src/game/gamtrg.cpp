@@ -3460,7 +3460,7 @@ extern "C" int func_001DED70(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1
         return 0;
     }
     MagSystem *ms = &D_006E9840;
-    int mode = ms->func_00118FEC();
+    int mode = ms->getPcState();
     if (mode < 5 || mode > 7) {
         return 0;
     }

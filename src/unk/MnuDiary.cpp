@@ -1174,7 +1174,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
         int win = func_00134730(scene, 0x200, 0xE0, 0, -1);
         self->m_unk1580 = win;
         func_00135594(scene, win);
-        sys->func_00118980(self->m_unk1580, 0x90, 0x1A0, 0x8001, 0x200, 0xE0);
+        sys->setWindowRect(self->m_unk1580, 0x90, 0x1A0, 0x8001, 0x200, 0xE0);
         func_001351B0(scene, self->m_unk1580, 0);
         func_001874F4((MsgWin *)self->m_msgs, self->m_unk1580, func_001832E8(0x1B), 0);
         if (D_007812C0.m_cursolInitFlgStock != 0) {

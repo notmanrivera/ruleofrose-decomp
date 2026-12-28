@@ -183,7 +183,7 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
         if (arg0->m_active == 1) {
             MagScene *scene = &system->m_scene;
             arg0->m_unk60 = func_00134730(scene, 0x200, 0x100, 0, -1);
-            system->func_00118980(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
+            system->setWindowRect(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
             func_00134CD0(scene, arg0->m_unk60, 0, 0, 0x200, 0x100);
             int *pitch = &arg0->m_pitch;
             func_00134E18(scene, arg0->m_unk60, pitch);
@@ -201,7 +201,7 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
         }
         break;
     case 3:
-        system->func_00118980(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
+        system->setWindowRect(arg0->m_unk60, arg0->m_unk54, arg0->m_unk58, arg0->m_unk5C, 0x200, 0x100);
         func_00191BA8(D_006FBD80.getS2dMes(), 1, arg0->m_unk54 << 4, arg0->m_unk58 << 4);
         break;
     case 4: {
@@ -307,7 +307,7 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                             func_00191C64(D_006FBD80.getS2dMes(), 1, 0, (arg0->m_pitch * n) << 4);
                         }
                         if (show == 1) {
-                            system->func_001189BC(arg0->m_unk60, 0x20, arg0->m_pitch * n, (int)lines.getLine(i), color);
+                            system->drawWindowText(arg0->m_unk60, 0x20, arg0->m_pitch * n, (int)lines.getLine(i), color);
                         }
                         n++;
                     }
@@ -327,7 +327,7 @@ extern "C" int func_001A0BE4(MnuSub104 *arg0, const BedPad *thePad)
                             func_00191C64(D_006FBD80.getS2dMes(), 1, x << 4, 0);
                         }
                         if (show == 1) {
-                            system->func_001189BC(arg0->m_unk60, x + 0x20, 0, (int)lines.getLine(i), color);
+                            system->drawWindowText(arg0->m_unk60, x + 0x20, 0, (int)lines.getLine(i), color);
                         }
                         x += func_0013555C(&system->m_scene, arg0->m_unk60, lines.getLine(i));
                         n++;
@@ -583,11 +583,11 @@ extern "C" int func_001A17FC(MnuMcd *arg0, BedPad *arg1)
         arg0->m_pad38[1] = 0;
         arg0->m_winId0 = func_00134730(&((MagSystem *)arg0->m_sys)->m_scene, 0x200, 0x100, 0, -1);
         func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
-        ((MagSystem *)arg0->m_sys)->func_00118980(arg0->m_winId0, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
+        ((MagSystem *)arg0->m_sys)->setWindowRect(arg0->m_winId0, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
         func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0, 1);
         arg0->m_winId1 = func_00134730(&((MagSystem *)arg0->m_sys)->m_scene, 0x200, 0x100, 0, -1);
         func_00135594(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
-        ((MagSystem *)arg0->m_sys)->func_00118980(arg0->m_winId1, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
+        ((MagSystem *)arg0->m_sys)->setWindowRect(arg0->m_winId1, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
         func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1, 1);
         func_0018741C(arg0->m_msgWin);
         break;
@@ -1546,34 +1546,34 @@ extern "C" int func_001A2B14(MnuMcd *arg0, BedPad *arg1)
         func_001351B0(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0, 0);
         switch (step) {
         case 1:
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x14, (int)D_002F88E0, 0);
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x28, (int)D_002F8910, 0);
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x3C, (int)D_002F8940, 0);
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x50, (int)D_002F8970, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x14, (int)D_002F88E0, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x28, (int)D_002F8910, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x3C, (int)D_002F8940, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x50, (int)D_002F8970, 0);
             break;
         case 2:
             if (func_001A1684(arg0, 0) == 8) {
-                ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x14, (int)D_002F89A0, 0);
+                ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x14, (int)D_002F89A0, 0);
             } else if (func_001A1684(arg0, 1) == 8) {
-                ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x14, (int)D_002F89D8, 0);
+                ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x14, (int)D_002F89D8, 0);
             }
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x28, (int)D_002F8A10, 0);
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x3C, (int)D_002F8A38, 0);
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x50, (int)D_002F8970, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x28, (int)D_002F8A10, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x3C, (int)D_002F8A38, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x50, (int)D_002F8970, 0);
             break;
         case 0x63:
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x14, (int)D_002F8A68, 0);
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x28, (int)D_002F8A90, 0);
-            ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0, 0x3C, (int)D_002F8AB8, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x14, (int)D_002F8A68, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x28, (int)D_002F8A90, 0);
+            ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0, 0x3C, (int)D_002F8AB8, 0);
             break;
         }
         if (step != 0x63) {
             switch (arg0->m_cursor[menu]) {
             case 0:
-                ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0x1E, 0x78, (int)D_002F8AE8, 0);
+                ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0x1E, 0x78, (int)D_002F8AE8, 0);
                 break;
             case 1:
-                ((MagSystem *)arg0->m_sys)->func_001189BC(arg0->m_winId0, 0x1E, 0x78, (int)D_002F8AE8, 8);
+                ((MagSystem *)arg0->m_sys)->drawWindowText(arg0->m_winId0, 0x1E, 0x78, (int)D_002F8AE8, 8);
                 break;
             }
         }

@@ -113,7 +113,7 @@ int EventTestTask::exec(int, int, void *)
     if (D_002DB2B8 != 0) {
         MagSystem *sys2 = &D_006E9840;
         MagScene *scene = &sys2->m_scene;
-        sys2->func_001188A8(0, 0, 2, 0.99f, 0.99f, 0.99f, 1.0f);
+        sys2->setLightParam(0, 0, 2, 0.99f, 0.99f, 0.99f, 1.0f);
         scene->m_unk2AA84 = 0;
         func_00131618(scene, 10000.0f);
     }

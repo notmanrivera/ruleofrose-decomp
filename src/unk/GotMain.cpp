@@ -458,7 +458,7 @@ extern "C" int func_00158F2C(GotMain *self)
         func_001DA228((ACHRstat *)self->m_objStat, 0x5F, &dist);
         mode = 1;
     } else {
-        switch (D_006E9840.func_00118FEC()) {
+        switch (D_006E9840.getPcState()) {
         case 2:
         case 3:
         case 7:

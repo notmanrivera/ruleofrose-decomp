@@ -89,16 +89,16 @@ extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
         outPos[2] = pos[2];
     }
     float speed;
-    switch (D_006E9840.func_00118FEC()) {
+    switch (D_006E9840.getPcState()) {
     case 6:
-        if (D_006E9840.func_00118FDC() != 0) {
+        if (D_006E9840.getPcHealthStat() != 0) {
             speed = 2.575f;
         } else {
             speed = 26.0f / 7.0f;
         }
         break;
     case 7:
-        if (D_006E9840.func_00118FDC() != 0) {
+        if (D_006E9840.getPcHealthStat() != 0) {
             speed = 2.575f;
         } else {
             speed = 90.0f / 13.0f;

@@ -63,7 +63,7 @@ extern int _vt$6EmyOut;
 
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00104394(int, int, int);
-extern "C" int func_00118FEC__9MagSystem(void *sys);
+extern "C" int getPcState__9MagSystem(void *sys);
 extern "C" int func_001442D4();
 extern "C" void func_0016913C(EmyOut *);
 extern "C" float atan2f(float, float);
@@ -297,7 +297,7 @@ extern "C" int emyCheckStare(EmyMain *self)
 
 extern "C" int func_00165A68(EmyMain *self)
 {
-    if (!(func_00118FEC__9MagSystem(&D_006E9840) != 1) || !(func_001442D4() != 0)) {
+    if (!(getPcState__9MagSystem(&D_006E9840) != 1) || !(func_001442D4() != 0)) {
         return 1;
     }
     return 0;
@@ -313,7 +313,7 @@ extern "C" int func_00165AA8(EmyMain *self)
         return 0;
     }
     MagSystem *sys = &D_006E9840;
-    if ((unsigned int)(sys->func_00118FEC() - 6) < 3U) {
+    if ((unsigned int)(sys->getPcState() - 6) < 3U) {
         func_0016A6B4(targetPos);
         func_00165280(self, selfPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
@@ -327,7 +327,7 @@ extern "C" int func_00165AA8(EmyMain *self)
 
 extern "C" int func_00165D38(EmyMain *self)
 {
-    if (!(func_00118FEC__9MagSystem(&D_006E9840) != 2) || !(func_001442D4() != 1)) {
+    if (!(getPcState__9MagSystem(&D_006E9840) != 2) || !(func_001442D4() != 1)) {
         return 1;
     }
     return 0;
@@ -343,7 +343,7 @@ extern "C" int func_00165D7C(EmyMain *self)
         return 0;
     }
     MagSystem *sys = &D_006E9840;
-    if (sys->func_00118FEC() == 7) {
+    if (sys->getPcState() == 7) {
         func_00165280(self, selfPos);
         func_0016A6B4(targetPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
@@ -401,7 +401,7 @@ int EmyMain::isHpBelowHalf()
 
 extern "C" int func_00166198(EmyMain *self)
 {
-    if (!(func_00118FEC__9MagSystem(&D_006E9840) != 4) || !(func_001442D4() != 2)) {
+    if (!(getPcState__9MagSystem(&D_006E9840) != 4) || !(func_001442D4() != 2)) {
         return 1;
     }
     return 0;

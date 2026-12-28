@@ -569,7 +569,7 @@ extern "C" void func_001FAE14(unsigned int attacker, int hit)
     float rot[4] __attribute__((aligned(16)));
     GamMan *game = &D_007812C0;
     int mode = game->m_inuMode;
-    if (mode != 1 || D_006E9840.func_00119090() == 0xA) {
+    if (mode != 1 || D_006E9840.getBwnState() == 0xA) {
         return;
     }
     ACHRstat *dog = game->m_dog;
@@ -624,7 +624,7 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
     TskVec4 from;
     TskVec4 to;
     ACHRstat *pc = D_007812C0.getPCPtr();
-    if (D_006E9840.func_00118FEC() == 9) return;
+    if (D_006E9840.getPcState() == 9) return;
 #ifdef ROR_ENHANCE
     if (ror_enhance_mercy()) return;
 #endif
@@ -679,7 +679,7 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
             func_001CB4F0(&D_007812C0, 0x1B, &hp);
         }
         int *taskID = &D_007812C0.m_seqEvtTaskID;
-        int mode = D_006E9840.func_00118FEC();
+        int mode = D_006E9840.getPcState();
         func_00131690(D_006E9840.getScene(), 3, react);
         if (func_001E7D7C(&D_007A3D80, *taskID) == 0) {
             TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));

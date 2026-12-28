@@ -648,9 +648,9 @@ extern "C" int func_00191938(S2dMes *arg0)
         int w = func_0013555C(&mes->m_system->m_scene, win, mes->m_text);
         int x = 0x100 - w / 2;
         func_00135594(&mes->m_system->m_scene, mes->m_unk948);
-        mes->m_system->func_00118980(mes->m_unk948, x, 0x168, 0xFFFF, 0x200, 0x100);
+        mes->m_system->setWindowRect(mes->m_unk948, x, 0x168, 0xFFFF, 0x200, 0x100);
         func_001351B0(&mes->m_system->m_scene, mes->m_unk948, 0);
-        mes->m_system->func_001189BC(mes->m_unk948, 0, 0, (int)mes->m_text, 0);
+        mes->m_system->drawWindowText(mes->m_unk948, 0, 0, (int)mes->m_text, 0);
         func_00135088(&mes->m_system->m_scene, mes->m_unk948, mes->m_unk94C, 0, 0x80);
         MnuRpk *rpk = &mes->m_rpk;
         rpk->m_sprTbl[2].m_basePos[0] = 0x9C0;

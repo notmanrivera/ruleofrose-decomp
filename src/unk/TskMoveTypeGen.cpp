@@ -1543,7 +1543,7 @@ extern "C" int mtnStepsForWay(unsigned int arg0, unsigned short arg1, float f0, 
     }
     sys = &D_006E9840;
     time = func_001333E4(&sys->m_scene, arg1, arg3);
-    sys->func_00118E6C(arg1, 0.0f, time * 50.0f, *(DogVector *)&vec, &f0, 0);
+    sys->getActorAuxMove(arg1, 0.0f, time * 50.0f, *(DogVector *)&vec, &f0, 0);
     dist = sqrtf(vec.f[0] * vec.f[0] + vec.f[2] * vec.f[2]);
     speed = dist * (f2 / 0.016666666f);
     if (speed <= 0.0f) {
@@ -1565,7 +1565,7 @@ extern "C" void mtnPlayForSteps(unsigned int arg0, unsigned short arg1, int *arg
 
     time = func_001333E4(scene, arg1, arg3);
     func_001331F4(scene, arg1, arg3, 0, 0x100, 0, 0.016666694f);
-    sys->func_00118E6C(arg1, 0.0f, time * 50.0f, *(DogVector *)vec, &f0, 0);
+    sys->getActorAuxMove(arg1, 0.0f, time * 50.0f, *(DogVector *)vec, &f0, 0);
     dist = sqrtf(vec[0] * vec[0] + vec[2] * vec[2]);
     if (dist <= 0.0f || arg4 == 0) {
         dist = 0.0f;

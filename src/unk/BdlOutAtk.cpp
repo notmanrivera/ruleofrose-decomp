@@ -190,7 +190,7 @@ int BdlOutAtk::exec()
     case 3:
         self->m_unk38++;
         if ((float)BdlInRange(self->m_unk38, 0xC, 0x10) != 0.0f) {
-            if (self->m_unk48 == 0 && D_006E9840.func_00118FEC() != 9) {
+            if (self->m_unk48 == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
@@ -199,7 +199,7 @@ int BdlOutAtk::exec()
                     func_001694CC(self, 1);
                 }
             }
-            if (self->m_unk4C == 0 && D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+            if (self->m_unk4C == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int target = dogOid;
                 if (func_00169F94((unsigned int)self->m_id, 4, dogOid, 40.0f) != 0) {
@@ -218,7 +218,7 @@ int BdlOutAtk::exec()
         if ((float)BdlInRange(self->m_unk38, 0xC, 0x10) != 0.0f ||
             (float)BdlInRange(self->m_unk38, 0x20, 0x23) != 0.0f ||
             (float)BdlInRange(self->m_unk38, 0x35, 0x38) != 0.0f) {
-            if (self->m_unk48 == 0 && D_006E9840.func_00118FEC() != 9) {
+            if (self->m_unk48 == 0 && D_006E9840.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
@@ -227,7 +227,7 @@ int BdlOutAtk::exec()
                     func_001694CC(self, 1);
                 }
             }
-            if (self->m_unk4C == 0 && D_006E9840.func_00119090() != 0xA && D_006E9840.func_00119090() != 0xD) {
+            if (self->m_unk4C == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 4, target, 40.0f) != 0) {
                     self->m_unk4C = 1;

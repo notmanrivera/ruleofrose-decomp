@@ -1573,7 +1573,7 @@ extern "C" void func_001848C4(MsgWin *self, const char *str, int *outLen)
         self->m_unk38 += 4;
     }
 
-    self->m_system->func_001189BC(self->m_no, self->m_unk38, self->m_unk3C, (int)buf, self->m_unk90);
+    self->m_system->drawWindowText(self->m_no, self->m_unk38, self->m_unk3C, (int)buf, self->m_unk90);
     int w = func_0013555C(&self->m_system->m_scene, self->m_no, buf);
     const char *k2 = D_002F72B8;
     const char *k3 = D_002F72C0;

@@ -32,14 +32,14 @@ extern "C" int func_001FD424(TskEnemyAct *arg0)
         if ((float)(unsigned int)(cur >= start && cur <= end) != 0.0f) {
             int hit = 0;
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
-            if (D_006E9840.func_00118FEC() != 9 &&
+            if (D_006E9840.getPcState() != 9 &&
                 func_00169F94(arg0->m_oid, 1U, pcOid, arg0->m_unk40) != 0) {
                 hit = 1;
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
-            if (D_006E9840.func_00119090() != 0xA &&
-                D_006E9840.func_00119090() != 0xD &&
+            if (D_006E9840.getBwnState() != 0xA &&
+                D_006E9840.getBwnState() != 0xD &&
                 func_00169F94(arg0->m_oid, 1U, dogOid, arg0->m_unk40) != 0) {
                 hit = 1;
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
@@ -95,14 +95,14 @@ extern "C" int func_001FD6BC(TskEnemyAct *arg0)
             func_001DC48C(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
             func_001DC48C(D_007812C0.getUnqMan(), uid, 0x30, &range);
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
-            if (D_006E9840.func_00118FEC() != 9 &&
+            if (D_006E9840.getPcState() != 9 &&
                 func_00169F94(wepOid, hitType, pcOid, range) != 0) {
                 hit = 1;
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
-            if (D_006E9840.func_00119090() != 0xA &&
-                D_006E9840.func_00119090() != 0xD &&
+            if (D_006E9840.getBwnState() != 0xA &&
+                D_006E9840.getBwnState() != 0xD &&
                 func_00169F94(wepOid, hitType, dogOid, range) != 0) {
                 hit = 1;
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
@@ -952,14 +952,14 @@ extern "C" int func_001FFCE0(TskEnemyAct *arg0)
             func_001DC48C(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
             func_001DC48C(D_007812C0.getUnqMan(), uid, 0x30, &range);
             unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
-            if (D_006E9840.func_00118FEC() != 9 &&
+            if (D_006E9840.getPcState() != 9 &&
                 func_00169F94(wepOid, hitType, pcOid, range) != 0) {
                 hit = 1;
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, pcOid, 0);
             }
             unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
-            if (D_006E9840.func_00119090() != 0xA &&
-                D_006E9840.func_00119090() != 0xD &&
+            if (D_006E9840.getBwnState() != 0xA &&
+                D_006E9840.getBwnState() != 0xD &&
                 func_00169F94(wepOid, hitType, dogOid, range) != 0) {
                 hit = 1;
                 func_001FAC60(0xB, arg0->m_oid, 0, 0, arg0->m_unk3C, dogOid, 0);
