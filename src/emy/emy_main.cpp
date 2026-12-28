@@ -274,7 +274,7 @@ extern "C" unsigned int emyManAddAs(EmyManager *a0, int a1, unsigned short a2, A
 extern "C" int emyMakeBrain(EmyMain *self, int arg1, const EmyBrainParam *param);
 extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6);
 extern "C" int emySetParam(EmyMain *self, const NorInitParam *param);
-extern "C" void func_001452FC(HfmMain *self);
+extern "C" void hfmMakeItem(HfmMain *self);
 extern "C" void func_001D2428(GamMan *arg0, unsigned int arg1, int arg2);
 extern int D_002F12A0[];
 extern int D_002F12D0[];
@@ -293,7 +293,7 @@ extern "C" void bdsMainInit(BdsMain *self);
 extern int _vt$7BdlMain;
 extern "C" void bdlMainInit(BdlMain *self);
 extern int _vt$7HfmMain;
-extern "C" void func_00145020(HfmMain *self);
+extern "C" void hfmMainInit(HfmMain *self);
 extern int _vt$7MrtMain;
 extern "C" void mrtMainInit(MrtMain *self);
 extern int _vt$7ClrMain;
@@ -362,7 +362,7 @@ static inline HfmMain *newHfmMain(int id, int chrNo, ACHRstat *stat, const NorIn
     HfmMain *self = (HfmMain *)::operator new(sizeof(HfmMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7HfmMain;
-    func_00145020(self);
+    hfmMainInit(self);
     return self;
 }
 
@@ -507,7 +507,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         self->m_emy[no] = newHfmMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
-        func_001452FC((HfmMain *)self->m_emy[no]);
+        hfmMakeItem((HfmMain *)self->m_emy[no]);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F1300);
         break;
     }

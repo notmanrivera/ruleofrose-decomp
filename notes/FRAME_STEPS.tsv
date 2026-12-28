@@ -337,23 +337,23 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/unk/HfmMain.cpp	HfmOutWalk2::exec	m_unk38	timer	Same in the second walk	steps	double limit: 0x1E -> 0x3C	likely	self->m_unk38 + 1
 2	src/unk/HfmMain.cpp	HfmOutSlap::exec	m_unk44	timer	Slaps at once if the last slap was 46 steps ago, else jumps	steps	double limit: 0x2E -> 0x5C, and 0x2D in enter	sure	(unsigned int)self->m_unk44 >= 0x2EU
 2	src/unk/HfmMain.cpp	HfmOutSlap::exec	m_unk48 m_unk4C m_unk50 m_unk54	timer	Slaps hit in steps 14-17, 8-11 or 75-78, sound at 70, cannot be hit from 13 or 58	steps	double limit: thresh and the four members	sure	HfmInRange(self->m_unk48, self->m_unk4C, self->m_unk50)
-2	src/unk/HfmMain.cpp	func_00146AE4	m_unk38	timer	Longest walk before the next attack, 10 to 150 steps, more often short	steps	double limit	sure	timer = utlRandHigh(0xA, 0x96, 3)
-2	src/unk/HfmMain.cpp	func_00146BF0	m_unk38	timer	Same	steps	double limit	sure	timer = utlRandHigh(0xA, 0x96, 3)
-2	src/unk/HfmMain.cpp	func_00146D88	m_unk3C	timer	Counts that walk	steps	nothing: follows m_unk38	sure	(unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38
-2	src/unk/HfmMain.cpp	func_00146D88	m_unk48	timer	Slaps in this fight: hit in steps 14-17 and 8-11	steps	double limit: these, thresh, 0x11 and 0xB	sure	HfmInRange(self->m_unk48, 0xE, 0x11)
+2	src/unk/HfmMain.cpp	hfmRidePick	m_unk38	timer	Longest walk before the next attack, 10 to 150 steps, more often short	steps	double limit	sure	timer = utlRandHigh(0xA, 0x96, 3)
+2	src/unk/HfmMain.cpp	hfmRidePickBlow	m_unk38	timer	Same	steps	double limit	sure	timer = utlRandHigh(0xA, 0x96, 3)
+2	src/unk/HfmMain.cpp	hfmRideSlap	m_unk3C	timer	Counts that walk	steps	nothing: follows m_unk38	sure	(unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38
+2	src/unk/HfmMain.cpp	hfmRideSlap	m_unk48	timer	Slaps in this fight: hit in steps 14-17 and 8-11	steps	double limit: these, thresh, 0x11 and 0xB	sure	HfmInRange(self->m_unk48, 0xE, 0x11)
 2	src/unk/HfmMain.cpp	hfmRideJump	m_unk48 m_unk54	timer	Jump: sound at 70, cannot be hit from 66 to 89, hits in 75-78	steps	double limit: 0x46, 0x42, 0x4B, 0x4E and 0x59	sure	HfmInRange(self->m_unk48, 0x4B, 0x4E)
 2	src/unk/HfmMain.cpp	hfmRideGrab	m_unk48	timer	Grab: cannot be hit from step 7, takes hold in 27-32	steps	double limit: 7, 0x1B and 0x20	sure	HfmInRange(self->m_unk48, 0x1B, 0x20)
 2	src/unk/HfmMain.cpp	hfmRideHoldWait	m_unk68	timer	Holds her 20, 45 or 75 steps before the next series	steps	double limit: the three values in hfmRidePickHold	sure	self->m_unk68 - 1
 2	src/unk/HfmMain.cpp	hfmRideHoldHit	m_unk48 m_unk4C	timer	A blow of the series hurts on step 12	steps	double limit: m_unk4C 0xC -> 0x18	sure	frame == self->m_unk4C
-2	src/unk/HfmMain.cpp	func_001480E0	m_unk4C	timer	Sets that step again	steps	double limit: 0xC -> 0x18	sure	self->m_unk4C = 0xC
-2	src/unk/HfmMain.cpp	func_001481B8	m_unk48	timer	Sound of a fall on step 41	steps	double limit: 0x29 -> 0x52	sure	frame >= 0x29
-2	src/unk/HfmMain.cpp	func_0014827C	m_unk48	timer	Same	steps	double limit: 0x29 -> 0x52	sure	frame >= 0x29
+2	src/unk/HfmMain.cpp	hfmRideHoldNext	m_unk4C	timer	Sets that step again	steps	double limit: 0xC -> 0x18	sure	self->m_unk4C = 0xC
+2	src/unk/HfmMain.cpp	hfmRideFallEnd	m_unk48	timer	Sound of a fall on step 41	steps	double limit: 0x29 -> 0x52	sure	frame >= 0x29
+2	src/unk/HfmMain.cpp	hfmRideFallEnd2	m_unk48	timer	Same	steps	double limit: 0x29 -> 0x52	sure	frame >= 0x29
 2	src/unk/HfmMain.cpp	hfmRideSqueeze	m_unk6C	timer	Squeezes for 20 to 40 steps, then hurts	steps	double limit	sure	self->m_unk6C - 1
 2	src/unk/HfmMain.cpp	hfmRidePickHold	m_unk68 m_unk6C	timer	Picks these times	steps	double limit: 0x14, 0x2D, 0x4B and the random range	sure	self->m_unk68 = 0x4B
-2	src/unk/HfmMain.cpp	func_00148620	m_unk48	timer	Grab from the ceiling side: cannot be hit from step 7, takes hold in 15-19	steps	double limit: 7, 0xF and 0x13	sure	HfmInRange(self->m_unk48, 0xF, 0x13)
-2	src/unk/HfmMain.cpp	func_00148620	m_unk68	timer	First blow after 20 to 40 steps	steps	double limit	sure	self->m_unk68 = utlRandRange(0x14, 0x28)
-2	src/unk/HfmMain.cpp	func_00148AF0	m_unk68	timer	Counts to the next blow	steps	nothing: follows m_unk68	sure	self->m_unk68 - 1
-2	src/unk/HfmMain.cpp	func_00148BD0	m_unk48	timer	The blow hurts on step 18	steps	double limit: 0x12 -> 0x24	sure	frame == 0x12
+2	src/unk/HfmMain.cpp	hfmRideHangGrab	m_unk48	timer	Grab from the ceiling side: cannot be hit from step 7, takes hold in 15-19	steps	double limit: 7, 0xF and 0x13	sure	HfmInRange(self->m_unk48, 0xF, 0x13)
+2	src/unk/HfmMain.cpp	hfmRideHangGrab	m_unk68	timer	First blow after 20 to 40 steps	steps	double limit	sure	self->m_unk68 = utlRandRange(0x14, 0x28)
+2	src/unk/HfmMain.cpp	hfmRideHangWait	m_unk68	timer	Counts to the next blow	steps	nothing: follows m_unk68	sure	self->m_unk68 - 1
+2	src/unk/HfmMain.cpp	hfmRideHangHit	m_unk48	timer	The blow hurts on step 18	steps	double limit: 0x12 -> 0x24	sure	frame == 0x12
 2	src/unk/HfmMain.cpp	HfmOutBitten::exec	m_unk38	timer	Brown is hurt and lets go on step 25	steps	double limit: 0x19 -> 0x32	sure	self->m_unk38 = 0x19
 2	src/unk/HfmMain.cpp	HfmOutCounter::exec	m_unk38	timer	Counter blow hits in steps 8 to 23, cannot be hit	steps	double limit: 8, 0x17 and 0x1C	sure	HfmInRange(self->m_unk38, 8, 0x17)
 2	src/unk/HfmMain.cpp	hfmWalkPlayMotion	0.016666666f	motion	Motion speed of this foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	v = v * 0.016666666f
