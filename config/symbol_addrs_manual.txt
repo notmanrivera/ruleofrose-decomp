@@ -4960,3 +4960,4 @@ func_0021D2E0 = 0x0021D2E0; // type:func size:0x30
 func_0021D378 = 0x0021D378; // type:func size:0x228
 func_0021D5A0 = 0x0021D5A0; // type:func size:0x310
 func_0021D8B0 = 0x0021D8B0; // type:func size:0x268
+D_00302388 = 0x00302388; // type:u32 size:0x90

@@ -1167,15 +1167,14 @@ int func_00219A98(struct I3dPicture *thePicture)
     return func_00227C60(&thePicture->m_resource);
 }
 
-// NON_MATCHING: 2/77 differ, 2 edits: one srl is scheduled two places early
-#ifdef NON_MATCHING
 extern unsigned char *func_00224FF0(struct Tm2Picture *);
-extern const unsigned long long D_00302378;
+// Sets up the palette of a TM2 picture: its pixel format, its size in quads,
+// its colors and the registers that name and send it (TEX2 and BITBLTBUF).
 int func_00219AB0(I3dClut *theClut, struct Tm2Header *theFile, unsigned int theIndex,
                   unsigned char theFlag)
 {
     struct Tm2Picture *picture;
-    register int imageType PS2_REG("$12");
+    int imageType;
     int type;
     int clutType;
     int result;
@@ -1187,10 +1186,7 @@ int func_00219AB0(I3dClut *theClut, struct Tm2Header *theFile, unsigned int theI
     clutType = type & 0x1F;
     imageType = picture->ImageType;
     if (clutType != 0) {
-        volatile I3dClut *clut = theClut;
-        register unsigned int size PS2_REG("$16");
-        register unsigned long long tag PS2_REG("$14");
-        unsigned long long formatBits;
+        unsigned int size;
         // The pixel format of the palette, as the GS numbers them.
         unsigned short format;
         int savedFormat;
@@ -1221,46 +1217,28 @@ int func_00219AB0(I3dClut *theClut, struct Tm2Header *theFile, unsigned int theI
         theClut->m_unk2C = size;
         theClut->m_unk34 = (int)(__SIZE_TYPE__)func_00224FF0(picture);
         size *= func_00218DB8(psm);
-        clut->m_unk14 = 0;
-        formatBits = (unsigned long long)psm << 51;
+        theClut->m_resource.m_unk04 = (size + 0x1FFF) >> 13;
         theClut->m_resource.m_unk00 = &theClut->m_resource;
-        theClut->m_unk20 = formatBits;
-        tag = D_00302378;
-        formatBits |= tag;
-        clut->m_unk18 = formatBits;
+        theClut->m_unk18 = ((unsigned long long)psm << 51) | 0x8000000001300000ULL;
+        theClut->m_unk20 = (unsigned long long)psm << 51;
         theClut->m_unk10 = 2;
-        size += 0x1FFF;
-        size >>= 13;
-        theClut->m_resource.m_unk04 = size;
-        for (;;) {
-            result = 0;
-            break;
-        }
+        theClut->m_unk14 = 0;
+        result = 0;
     }
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00219AB0);
-#endif
 
-extern const unsigned long long D_00302380;
 // Sets up the palette of a picture that the game makes itself.
 int func_00219BE8(I3dClut *theClut, const I3dClutDesc *theDesc)
 {
-    const volatile I3dClutDesc *desc = theDesc;
-    register unsigned short count PS2_REG("$15");
-    unsigned long long tag;
-
     func_00219C70(theClut);
-    count = desc->m_unk00;
-    tag = D_00302380;
-    theClut->m_unk28 = count;
+    theClut->m_unk28 = theDesc->m_unk00;
     theClut->m_resource.m_unk04 = 0;
     theClut->m_resource.m_unk00 = &theClut->m_resource;
     theClut->m_unk2C = 0;
     theClut->m_unk34 = 0;
     theClut->m_unk30 = 0;
-    theClut->m_unk18 = ((unsigned long long)theDesc->m_unk04 << 51) | tag;
+    theClut->m_unk18 = ((unsigned long long)theDesc->m_unk04 << 51) | 0x8000000001300000ULL;
     theClut->m_unk20 = (unsigned long long)theDesc->m_unk04 << 51;
     theClut->m_unk10 = 2;
     theClut->m_unk14 = 1;
@@ -1460,9 +1438,7 @@ void func_0021A120(I3dFogState *theFog)
     theFog->m_unk14 = 0.0f;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302378);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302380);
+INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302388);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A158);
 
