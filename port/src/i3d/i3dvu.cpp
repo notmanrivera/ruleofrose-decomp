@@ -711,3 +711,11 @@ static unsigned int transformVector(void *out, const void *first, const void *se
 // Direct calls already have a draft in mw/i3d.cpp.
 static const I3dKernel transform36A08(0x00236A08, I3dKernel::Memory, sizeof(I3dVector),
                                        sizeof(I3dMatrix), sizeof(I3dVector), transformVector);
+
+static const I3dKernel transform373A8(0x002373A8, I3dKernel::Memory, sizeof(I3dVector),
+                                       sizeof(I3dMatrix), sizeof(I3dVector), transformVector);
+
+void func_002373A8(I3dVector out, const I3dMatrix matrix, const I3dVector in)
+{
+    transform373A8.run(out, matrix, in);
+}
