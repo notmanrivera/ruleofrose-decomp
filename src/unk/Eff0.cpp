@@ -11,8 +11,8 @@
 #include "game/gamsnd.h"
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
-extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
-extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
+extern "C" void effGenericApplyUvScroll(EffGeneric1 *, EffGenericChunk *);
+extern "C" void effGenericApplyUvTrack(EffGeneric1 *, EffUvTrack *);
 struct EffBg1TexTrack;
 extern "C" void effGenericApplyTexTrack(EffGeneric1 *, EffBg1TexTrack *);
 extern "C" void term__4Eff0(Eff0 *);
@@ -461,10 +461,10 @@ extern "C" void renderPreMain__6EffBg1PQ24Eff011RENDERPARAM(EffGeneric1 *arg0, E
             temp_v1 = reinterpret_cast<EffGenericChunk *>(chunk)->m_type;
             switch (temp_v1) {                      
             case 4:
-                func_00174BB0(arg0, reinterpret_cast<EffGenericChunk *>(chunk));
+                effGenericApplyUvScroll(arg0, reinterpret_cast<EffGenericChunk *>(chunk));
                 break;
             case 5:
-                func_00174BD8(arg0, reinterpret_cast<EffUvTrack *>(chunk));
+                effGenericApplyUvTrack(arg0, reinterpret_cast<EffUvTrack *>(chunk));
                 break;
             case 6:
                 effGenericApplyTexTrack(arg0, reinterpret_cast<EffBg1TexTrack *>(chunk));

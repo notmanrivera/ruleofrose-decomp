@@ -2636,3 +2636,15 @@ muzzleDrawSmoke = 0x00178DD8; // type:func
 muzzleDrawFlash = 0x00178E68; // type:func
 muzzleDrawLayer = 0x00178EEC; // type:func
 cloud1SetRandomPos = 0x0017A410; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Effects: generic tracks, light 3.
+effGenericApplyPos = 0x001749FC; // type:func
+effGenericApplyRot = 0x00174A60; // type:func
+effGenericApplyScale = 0x00174AD8; // type:func
+effGenericApplyColor = 0x00174B3C; // type:func
+effGenericApplyUvScroll = 0x00174BB0; // type:func
+effGenericApplyUvTrack = 0x00174BD8; // type:func
+effGenericSetUv = 0x00174C4C; // type:func
+effGenericGetTrackValue = 0x00174D14; // type:func
+light3CopyLights = 0x00176430; // type:func
+light3GetFlashSteps = 0x001764FC; // type:func
+light3SetMaterials = 0x0017653C; // type:func

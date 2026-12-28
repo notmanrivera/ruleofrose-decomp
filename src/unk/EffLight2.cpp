@@ -108,11 +108,11 @@ extern "C" void foot2CheckEvents(void *, DogActor *, EffFoot2State *);
 extern "C" float getMotionFrame__8DogActor(DogActor *);
 extern "C" int getMotionEvents__8DogActoriff(DogActor *, int, float, float);
 extern "C" void foot2SpawnPrint(void *, DogActor *, const char *, EffFoot2State *);
-extern "C" void func_00174C4C(EffGeneric1 *, float *, float, float);
-extern "C" float func_00174D14(EffGeneric1 *, EffGenericTrack *);
-extern "C" void func_00176430(EffLight3 *, int);
-extern "C" int func_001764FC(EffLight3 *, int);
-extern "C" void func_0017653C(EffLight3 *);
+extern "C" void effGenericSetUv(EffGeneric1 *, float *, float, float);
+extern "C" float effGenericGetTrackValue(EffGeneric1 *, EffGenericTrack *);
+extern "C" void light3CopyLights(EffLight3 *, int);
+extern "C" int light3GetFlashSteps(EffLight3 *, int);
+extern "C" void light3SetMaterials(EffLight3 *);
 int effRand();                        // unk/Eff0.cpp
 extern "C" int effSpawn(EffMan *, Eff0Arg *);
 void effApplyAmbient(float *);        // unk/Eff0.cpp
@@ -664,12 +664,12 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F2880);
 struct tag_I3mPosture_s;
 extern const EffVec4A8 D_002F2870;
 extern const EffVec4A8 D_002F2880;
-extern "C" void func_001749FC(EffGeneric1 *, EffGenericTrack *, float *);
-extern "C" void func_00174A60(EffGeneric1 *, EffGenericTrack *, float *);
-extern "C" void func_00174AD8(EffGeneric1 *, EffGenericTrack *, float *);
-extern "C" void func_00174B3C(EffGeneric1 *, EffGenericTrack *, float *);
-extern "C" void func_00174BB0(EffGeneric1 *, EffGenericChunk *);
-extern "C" void func_00174BD8(EffGeneric1 *, EffUvTrack *);
+extern "C" void effGenericApplyPos(EffGeneric1 *, EffGenericTrack *, float *);
+extern "C" void effGenericApplyRot(EffGeneric1 *, EffGenericTrack *, float *);
+extern "C" void effGenericApplyScale(EffGeneric1 *, EffGenericTrack *, float *);
+extern "C" void effGenericApplyColor(EffGeneric1 *, EffGenericTrack *, float *);
+extern "C" void effGenericApplyUvScroll(EffGeneric1 *, EffGenericChunk *);
+extern "C" void effGenericApplyUvTrack(EffGeneric1 *, EffUvTrack *);
 extern "C" void func_00174C44(EffGeneric1 *, EffGenericChunk *);
 extern "C" void func_0022E960(void *, tag_I3mPosture_s *, int, float);
 extern "C" void func_0022F7A0(tag_I3mPosture_s *, void *, short *);
@@ -703,22 +703,22 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
             EffGenericChunk *c = (EffGenericChunk *)chunk;
             switch (c->m_type) {
             case 0:
-                func_001749FC(self, (EffGenericTrack *)c, &pos.x);
+                effGenericApplyPos(self, (EffGenericTrack *)c, &pos.x);
                 break;
             case 1:
-                func_00174A60(self, (EffGenericTrack *)c, &rot.x);
+                effGenericApplyRot(self, (EffGenericTrack *)c, &rot.x);
                 break;
             case 2:
-                func_00174AD8(self, (EffGenericTrack *)c, &scale.x);
+                effGenericApplyScale(self, (EffGenericTrack *)c, &scale.x);
                 break;
             case 3:
-                func_00174B3C(self, (EffGenericTrack *)c, &col.x);
+                effGenericApplyColor(self, (EffGenericTrack *)c, &col.x);
                 break;
             case 4:
-                func_00174BB0(self, c);
+                effGenericApplyUvScroll(self, c);
                 break;
             case 5:
-                func_00174BD8(self, (EffUvTrack *)c);
+                effGenericApplyUvTrack(self, (EffUvTrack *)c);
                 break;
             case 6:
                 func_00174C44(self, c);
@@ -783,9 +783,9 @@ extern "C" void renderPreMain__11EffGeneric1PQ24Eff011RENDERPARAM(EffGeneric1 *s
     }
 }
 
-extern "C" void func_001749FC(EffGeneric1 *self, EffGenericTrack *track, float *out)
+extern "C" void effGenericApplyPos(EffGeneric1 *self, EffGenericTrack *track, float *out)
 {
-    float v = func_00174D14(self, track);
+    float v = effGenericGetTrackValue(self, track);
     if (track->m_mask & 1) {
         out[0] = v;
     }
@@ -797,10 +797,10 @@ extern "C" void func_001749FC(EffGeneric1 *self, EffGenericTrack *track, float *
     }
 }
 
-extern "C" void func_00174A60(EffGeneric1 *self, EffGenericTrack *track, float *out)
+extern "C" void effGenericApplyRot(EffGeneric1 *self, EffGenericTrack *track, float *out)
 {
     if (!(self->m_data->m_flags & 4)) {
-        float v = func_00174D14(self, track);
+        float v = effGenericGetTrackValue(self, track);
         if (track->m_mask & 1) {
             out[0] = v;
         }
@@ -813,9 +813,9 @@ extern "C" void func_00174A60(EffGeneric1 *self, EffGenericTrack *track, float *
     }
 }
 
-extern "C" void func_00174AD8(EffGeneric1 *self, EffGenericTrack *track, float *out)
+extern "C" void effGenericApplyScale(EffGeneric1 *self, EffGenericTrack *track, float *out)
 {
-    float v = func_00174D14(self, track);
+    float v = effGenericGetTrackValue(self, track);
     if (track->m_mask & 1) {
         out[0] = v;
     }
@@ -827,9 +827,9 @@ extern "C" void func_00174AD8(EffGeneric1 *self, EffGenericTrack *track, float *
     }
 }
 
-extern "C" void func_00174B3C(EffGeneric1 *self, EffGenericTrack *track, float *out)
+extern "C" void effGenericApplyColor(EffGeneric1 *self, EffGenericTrack *track, float *out)
 {
-    float v = func_00174D14(self, track);
+    float v = effGenericGetTrackValue(self, track);
     if (track->m_mask & 1) {
         out[0] = v;
     }
@@ -844,12 +844,12 @@ extern "C" void func_00174B3C(EffGeneric1 *self, EffGenericTrack *track, float *
     }
 }
 
-extern "C" void func_00174BB0(EffGeneric1 *self, EffGenericChunk *chunk)
+extern "C" void effGenericApplyUvScroll(EffGeneric1 *self, EffGenericChunk *chunk)
 {
-    func_00174C4C(self, chunk->m_tag, chunk->m_u, chunk->m_v);
+    effGenericSetUv(self, chunk->m_tag, chunk->m_u, chunk->m_v);
 }
 
-extern "C" void func_00174BD8(EffGeneric1 *self, EffUvTrack *track)
+extern "C" void effGenericApplyUvTrack(EffGeneric1 *self, EffUvTrack *track)
 {
     unsigned short num = track->m_numKeys;
     int i = num - 1;
@@ -866,7 +866,7 @@ extern "C" void func_00174BD8(EffGeneric1 *self, EffUvTrack *track)
             k--;
         }
         if (i >= 0) {
-            func_00174C4C(self, track->m_tag, k->m_u, k->m_v);
+            effGenericSetUv(self, track->m_tag, k->m_u, k->m_v);
         }
     }
 }
@@ -875,7 +875,7 @@ extern "C" void func_00174C44(EffGeneric1 *, EffGenericChunk *)
 {
 }
 
-extern "C" void func_00174C4C(EffGeneric1 *self, float *tag, float u, float v)
+extern "C" void effGenericSetUv(EffGeneric1 *self, float *tag, float u, float v)
 {
     int idx;
     EffRetSub **p = (EffRetSub **)effFindMaterial(self->m_buf24 + 0x10, (const char *)tag, &idx);
@@ -914,7 +914,7 @@ static inline float trackValue(EffGeneric1 *self, EffGenericTrack *track)
     return 0.0f;
 }
 
-extern "C" float func_00174D14(EffGeneric1 *self, EffGenericTrack *track)
+extern "C" float effGenericGetTrackValue(EffGeneric1 *self, EffGenericTrack *track)
 {
     return trackValue(self, track);
 }
@@ -1107,7 +1107,7 @@ EffLight3::~EffLight3()
         m_f365 = m_f364 = 1;
         m_f360 = m_f340[0] = m_f340[1] = m_f340[2] = m_f340[3] = 0.0f;
         m_f350[0] = m_f350[1] = m_f350[2] = m_f350[3] = 1.0f;
-        func_0017653C(this);
+        light3SetMaterials(this);
         applyAmbient(1.0f);
         DogLightPool *pool = D_00298E08->m_light_pool;
         for (int i = 0; i < 6; i++) {
@@ -1134,9 +1134,9 @@ extern "C" int EffLight3__vfunc_02(EffLight3 *self, EffLight3Arg *arg)
     memset(self->m_entries, -1, sizeof(self->m_entries));
 
     if (self->m_unk390 == 0) {
-        func_00176430(self, 1);
-        func_00176430(self, 2);
-        func_00176430(self, 3);
+        light3CopyLights(self, 1);
+        light3CopyLights(self, 2);
+        light3CopyLights(self, 3);
 
         int i;
         COPY_LIGHTS(getDirect, DOG_LIGHT_DIRECT)
@@ -1167,7 +1167,7 @@ extern "C" int EffLight3__vfunc_05(EffLight3 *self)
     if (++self->m_unk388 >= self->m_unk38C) {
         self->m_unk388 = 0;
         self->m_unk38C = effRand() * 0x78 / 255 + 0x5A;
-        self->m_unk370 = func_001764FC(self, effRand() & 3);
+        self->m_unk370 = light3GetFlashSteps(self, effRand() & 3);
         self->m_unk374 = 0;
         int id = func_001E4EBC(D_007812C0.getGamSnd(), 0xB030352, 0, 0, 0);
         func_00180EEC(&D_007B2580, id, 0);
@@ -1188,7 +1188,7 @@ extern "C" int EffLight3__vfunc_05(EffLight3 *self)
             self->m_f340[0] = self->m_f340[1] = self->m_f340[2] = 0.0f;
             self->m_f350[0] = self->m_f350[1] = self->m_f350[2] = 0.0f;
         }
-        func_0017653C(self);
+        light3SetMaterials(self);
         if (self->m_unk390 == 1) {
             self->applyAmbient(self->m_unk380 + (self->m_unk384 - self->m_unk380) * self->m_unk378 / 5.0f);
         } else {
@@ -1210,7 +1210,7 @@ extern "C" int EffLight3__vfunc_05(EffLight3 *self)
 
 // Lights of type `group` in light set 1 (the set that func_0013FE64's mask 2
 // adds to): record each one's index and a newly allocated light ID.
-extern "C" void func_00176430(EffLight3 *self, int group)
+extern "C" void light3CopyLights(EffLight3 *self, int group)
 {
     unsigned int mask =
         ((DogLightPool *)D_00298E08->m_light_pool)->m_set[1][group];
@@ -1246,7 +1246,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F29C0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffLight2", D_002F29E0);
 
-extern "C" int func_001764FC(EffLight3 *self, int theNo)
+extern "C" int light3GetFlashSteps(EffLight3 *self, int theNo)
 {
     int tbl[4] = { 0x0D, 3, 11, 7 };
     return tbl[theNo];
@@ -1256,7 +1256,7 @@ struct EffSceneObj_17653C {
     char pad0[0x11C];
     char *f11C;
 };
-extern "C" void func_0017653C(EffLight3 *arg0)
+extern "C" void light3SetMaterials(EffLight3 *arg0)
 {
     char buf[0x20];
     EffSceneObj_17653C *p = (EffSceneObj_17653C *)&D_00298E08->m_map[0].m_model0;
