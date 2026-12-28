@@ -264,6 +264,17 @@ typedef struct I3mRoot {
     unsigned int m_unk28;
 } I3mRoot;
 
+// The keyframes of a node in two animations, picked together. Each pointer is
+// in a union: the library orders them with every load.
+typedef struct I3mKeyframePair {
+    union {
+        const unsigned short *m_first;
+    };
+    union {
+        const unsigned short *m_second;
+    };
+} I3mKeyframePair;
+
 typedef struct I3mTrack {
     unsigned char m_pad00[6];
     unsigned short m_unk06; /* Keyframe count. */

@@ -14265,50 +14265,32 @@ I3rItemData *func_0022E820(I3rItem *theItem) { return &theItem->m_data[4]; }
 
 int func_0022E830(I3rItem *theItem) { return theItem->m_data[4].m_unk0 != 0; }
 
-// NON_MATCHING: 3/69 differ, 4 edits
-#ifdef NON_MATCHING
+// The posture of a node half way between two animations, each at its own time.
 void func_0022E840(I3dVector (*theOut)[3], const I3mRoot *theFirst, const I3mNode *theNodeA,
                   const I3mRoot *theSecond, const I3mNode *theNodeB, int theFlags,
                   float theTimeA, float theTimeB, float theRate)
 {
-    I3dVector sample[3] ALIGNED(16);
-    struct {
-        const unsigned short *first;
-        const unsigned short *second;
-    } selected ALIGNED(8), keys ALIGNED(8);
+    I3dVector sample[3];
+    I3mKeyframePair selected;
+    I3mKeyframePair keys;
     int sampledA;
     int sampledB;
 
-    {
-        register const unsigned short *first PS2_REG("$2");
-        register const float *times PS2_REG("$5");
-
-        first = func_00230380(theNodeA, theFirst->m_unk24, theTimeA);
-        times = theSecond->m_unk24;
-        keys.first = first;
-        keys.second = func_00230380(theNodeB, times, theTimeB);
-    }
+    keys.m_first = func_00230380(theNodeA, theFirst->m_unk24, theTimeA);
+    keys.m_second = func_00230380(theNodeB, theSecond->m_unk24, theTimeB);
     selected = keys;
-    sampledA = func_00230160(selected.first, theOut, theFlags, theFirst, theTimeA);
-    sampledB = func_00230160(selected.second, &sample, theFlags, theSecond, theTimeB);
-
+    sampledA = func_00230160(selected.m_first, theOut, theFlags, theFirst, theTimeA);
+    sampledB = func_00230160(selected.m_second, &sample, theFlags, theSecond, theTimeB);
     if (sampledA) {
         if (sampledB) {
             func_0022F610(theOut, theOut, &sample, theRate);
         }
     } else if (sampledB) {
-        u_long128 row0 = *(const u_long128 *)sample[0];
-        u_long128 row1 = *(const u_long128 *)sample[1];
-        u_long128 row2 = *(const u_long128 *)sample[2];
-
-        *(u_long128 *)(*theOut)[0] = row0;
-        *(u_long128 *)(*theOut)[1] = row1;
-        *(u_long128 *)(*theOut)[2] = row2;
+        *(u_long128 *)(*theOut)[0] = *(const u_long128 *)sample[0];
+        *(u_long128 *)(*theOut)[1] = *(const u_long128 *)sample[1];
+        *(u_long128 *)(*theOut)[2] = *(const u_long128 *)sample[2];
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022E840);
-#endif
 
 float func_0022E958(void *theRoot)
 {
