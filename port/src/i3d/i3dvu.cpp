@@ -834,3 +834,22 @@ float func_00237580(const I3dVector a, const I3dVector b)
     result.bits = dot37580.run(0, a, b);
     return result.value;
 }
+
+static unsigned int addVector(void *out, const void *first, const void *second)
+{
+    const I3dVector &a = *(const I3dVector *)first;
+    const I3dVector &b = *(const I3dVector *)second;
+    I3dVector result;
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = vuAdd(a[lane], b[lane]);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel add373D8(0x002373D8, I3dKernel::Memory, sizeof(I3dVector),
+                                sizeof(I3dVector), sizeof(I3dVector), addVector);
+
+void func_002373D8(I3dVector out, const I3dVector a, const I3dVector b)
+{
+    add373D8.run(out, a, b);
+}
