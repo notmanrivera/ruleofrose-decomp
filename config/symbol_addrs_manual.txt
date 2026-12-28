@@ -4475,3 +4475,10 @@ gotCheckLegLost = 0x001596F8; // type:func
 gotCheckPcState4 = 0x00159788; // type:func
 gotFindWeapon = 0x00159800; // type:func
 gotFindLimb = 0x00159AF8; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Dwarf: walk and blows.
+dwfWalkSetStep = 0x0015EAA8; // type:func
+dwfAtkWithWeapon = 0x0015F37C; // type:func
+dwfAtkSwing = 0x0015F744; // type:func
+dwfAtkWithBody = 0x0015F8AC; // type:func
+dwfAtkBodyStart = 0x0015FEE8; // type:func
+dwfAtkGrab = 0x0015FF54; // type:func

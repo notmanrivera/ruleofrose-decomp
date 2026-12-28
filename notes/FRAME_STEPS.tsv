@@ -303,11 +303,11 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/unk/ClrMain.cpp	func_00150290	m_unk08 m_dur	timer	Spray on the floor that hurts: delay and length	steps	nothing if func_0014E3D0 doubles its delay and duration, and the effects theirs (exec__4Eff0 and their own rows)	likely	func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f)
 2	src/unk/DwfMain.cpp	DwfOutWalk::exec	m_timer	timer	Small foe stands 20 steps, or sits 60, then rolls what to do; on a no it rolls again after 10 or 60	steps	double limit: 20 -> 40, 10 -> 20, 60 -> 120	sure	self->m_timer >= 60
 2	src/unk/DwfMain.cpp	DwfOutWalk::exec	utlRandRange	chance	What it does then	per wait	nothing: rolled when the wait ends	sure	utlRandRange(0, 99) < 30
-2	src/unk/DwfMain.cpp	func_0015F8AC	m_unk64	timer	Blows in a row: each hits in steps 5 to 15	steps	double limit: 5 and 15, twice	sure	DwfInRange(self->m_unk64, 5, 15)
-2	src/unk/DwfMain.cpp	func_0015F8AC	m_hitCount m_unk4C m_unk40	timer	How many blows and tries in a row	blows	nothing	sure	self->m_hitCount >= self->m_maxHits
-2	src/unk/DwfMain.cpp	func_0015FF54	m_unk50	timer	Jump at Jennifer: takes hold in steps 17 to 23	steps	double limit: 17 and 23	sure	self->m_unk50 >= 17 && self->m_unk50 <= 23
-2	src/unk/DwfMain.cpp	func_0015FF54	utlRandRange	chance	While it hangs on her, 4 in 100 per step to hurt her	per step	new factor: 4 in 100 -> about 2 in 100 (exactly 2.02), or she is hurt twice as often	sure	utlRandRange(0, 99) < 4
-2	src/unk/DwfMain.cpp	func_0015FF54	m_unk5C	timer	Steps of struggle to throw it off, by kind of foe	steps	double limit: the table D_002F1020	sure	self->m_unk5C > D_002F1020[self->m_type]
+2	src/unk/DwfMain.cpp	dwfAtkWithBody	m_unk64	timer	Blows in a row: each hits in steps 5 to 15	steps	double limit: 5 and 15, twice	sure	DwfInRange(self->m_unk64, 5, 15)
+2	src/unk/DwfMain.cpp	dwfAtkWithBody	m_hitCount m_unk4C m_unk40	timer	How many blows and tries in a row	blows	nothing	sure	self->m_hitCount >= self->m_maxHits
+2	src/unk/DwfMain.cpp	dwfAtkGrab	m_unk50	timer	Jump at Jennifer: takes hold in steps 17 to 23	steps	double limit: 17 and 23	sure	self->m_unk50 >= 17 && self->m_unk50 <= 23
+2	src/unk/DwfMain.cpp	dwfAtkGrab	utlRandRange	chance	While it hangs on her, 4 in 100 per step to hurt her	per step	new factor: 4 in 100 -> about 2 in 100 (exactly 2.02), or she is hurt twice as often	sure	utlRandRange(0, 99) < 4
+2	src/unk/DwfMain.cpp	dwfAtkGrab	m_unk5C	timer	Steps of struggle to throw it off, by kind of foe	steps	double limit: the table D_002F1020	sure	self->m_unk5C > D_002F1020[self->m_type]
 2	src/unk/DwfOutAtkFar.cpp	DwfOutStared__vfunc_03	m_unk38 m_unk3A	timer	Small foe stays still when stared at, and a tenth of that time after	steps	double limit: m_unk3A	sure	(unsigned short)self->m_unk38 > (unsigned int)self->m_unk3A / 10U
 2	src/unk/DwfOutAtkFar.cpp	func_00160E44	m_unk38	timer	Laughs on step 17 of its motion	steps	double limit: 0x11 -> 0x22	sure	++self->m_unk38 == 0x11
 2	src/unk/DwfOutAtkFar.cpp	DwfOutAtkFar__vfunc_02	m_unk38	timer	Random time of 90 to 150 steps	steps	double limit	unknown	self->m_unk38 = utlRandRange(0x5A, 0x96); no step count against it was found

@@ -110,12 +110,12 @@ extern "C" float utlRandFloat(float, float);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int dwfFindWeapon(ObjStat *);
 extern "C" int dwfFindLimb(ACHRstat *);
-extern "C" void func_0015EAA8(DwfOutWalk *, int);
-extern "C" int func_0015F37C(DwfOutAtkNear *);
-extern "C" int func_0015F744(DwfOutAtkNear *);
-extern "C" int func_0015F8AC(DwfOutAtkNear *);
-extern "C" int func_0015FEE8(DwfOutAtkNear *);
-extern "C" int func_0015FF54(DwfOutAtkNear *);
+extern "C" void dwfWalkSetStep(DwfOutWalk *, int);
+extern "C" int dwfAtkWithWeapon(DwfOutAtkNear *);
+extern "C" int dwfAtkSwing(DwfOutAtkNear *);
+extern "C" int dwfAtkWithBody(DwfOutAtkNear *);
+extern "C" int dwfAtkBodyStart(DwfOutAtkNear *);
+extern "C" int dwfAtkGrab(DwfOutAtkNear *);
 extern "C" int emyManHasChosen(EmyManager *, int);
 extern "C" int emyManIsItemTaken(EmyManager *, int);
 extern "C" void emyManSetChosen(EmyManager *, int, int);
@@ -1424,21 +1424,21 @@ int DwfOutWalk::exec()
         }
         if (ok) {
             emyOutMoveToPos(self, targetPos, 0.0f);
-            func_0015EAA8(self, 1);
+            dwfWalkSetStep(self, 1);
         } else {
             if (self->m_type == 2) {
                 emyPlayStandWithItem(self);
             } else {
                 emyPlayStandMotion(self);
             }
-            func_0015EAA8(self, 2);
+            dwfWalkSetStep(self, 2);
         }
         break;
     }
     case 1:
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
-            func_0015EAA8(self, 0);
+            dwfWalkSetStep(self, 0);
             if (self->m_type == 2) {
                 emyPlayStandWithItem(self);
             } else {
@@ -1450,7 +1450,7 @@ int DwfOutWalk::exec()
         if (self->m_timer >= 20) {
             int r = utlRandRange(0, 99);
             if (r < 50) {
-                func_0015EAA8(self, 0);
+                dwfWalkSetStep(self, 0);
             } else if (r < 60) {
                 int mot;
                 if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
@@ -1468,7 +1468,7 @@ int DwfOutWalk::exec()
                 }
             play2:
                 emyOutPlayByKind(self, mot, 0);
-                func_0015EAA8(self, 3);
+                dwfWalkSetStep(self, 3);
             } else {
                 self->m_timer = 10;
             }
@@ -1476,7 +1476,7 @@ int DwfOutWalk::exec()
         break;
     case 3:
         if (DwfAnimDone(&D_007812C0, self)) {
-            func_0015EAA8(self, 0);
+            dwfWalkSetStep(self, 0);
             if (self->m_type == 2) {
                 emyPlayStandWithItem(self);
             } else {
@@ -1487,7 +1487,7 @@ int DwfOutWalk::exec()
     case 4:
         if (DwfAnimDone(&D_007812C0, self)) {
             int mot;
-            func_0015EAA8(self, 5);
+            dwfWalkSetStep(self, 5);
             if (DwfHasPartObj((ACHRstat *)self->m_objStat, 8) &&
                 DwfHasPartObj((ACHRstat *)self->m_objStat, 0x10)) {
                 mot = 0xA;
@@ -1509,7 +1509,7 @@ int DwfOutWalk::exec()
         if (self->m_timer >= 60) {
             if (utlRandRange(0, 99) < 30) {
                 int mot;
-                func_0015EAA8(self, 6);
+                dwfWalkSetStep(self, 6);
                 if (self->m_type == 2) {
                     achrGetValue((ACHRstat *)self->m_objStat, 0x67, &held);
                     if (DwfHasItemA2E(held)) {
@@ -1527,7 +1527,7 @@ int DwfOutWalk::exec()
         break;
     case 6:
         if (DwfAnimDone(&D_007812C0, self)) {
-            func_0015EAA8(self, 0);
+            dwfWalkSetStep(self, 0);
             if (self->m_type == 2) {
                 emyPlayStandWithItem(self);
             } else {
@@ -1545,7 +1545,7 @@ void DwfOutWalk::exit()
     emyOutReset(self);
 }
 
-extern "C" void func_0015EAA8(DwfOutWalk *self, int state)
+extern "C" void dwfWalkSetStep(DwfOutWalk *self, int state)
 {
     if (self->m_step != state) {
         self->m_step = state;
@@ -1838,13 +1838,13 @@ int DwfOutAtkNear::exec()
 
     switch (self->m_subMode) {
     case 0:
-        var_a2 = func_0015F37C(self);
+        var_a2 = dwfAtkWithWeapon(self);
         break;
     case 1:
-        var_a2 = func_0015F8AC(self);
+        var_a2 = dwfAtkWithBody(self);
         break;
     case 2:
-        var_a2 = func_0015FF54(self);
+        var_a2 = dwfAtkGrab(self);
         break;
     }
     return var_a2;
@@ -1862,14 +1862,14 @@ static inline int DwfGetMot6(DwfOutAtkNear *self)
     return 6;
 }
 
-extern "C" int func_0015F37C(DwfOutAtkNear *self)
+extern "C" int dwfAtkWithWeapon(DwfOutAtkNear *self)
 {
     switch (self->m_step) {
     case 0:
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             if (self->m_moveResult == 1) {
-                if (func_0015F744(self) != 0) {
+                if (dwfAtkSwing(self) != 0) {
                     self->m_step = 1;
                 } else {
                     return D_002F1000[self->m_type];
@@ -1884,7 +1884,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
             self->m_owner->setThinkEnable(1);
             int r = utlRandRange(0, 99);
             if (self->m_hitCount <= 0 && r < 60) {
-                if (func_0015F744(self) != 0) {
+                if (dwfAtkSwing(self) != 0) {
                     self->m_step = 1;
                 } else {
                     return D_002F1000[self->m_type];
@@ -1915,7 +1915,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
         register float range PS2_REG("$f12") = self->m_range;
         register float angle PS2_REG("$f13") = 0.7853981405496597f;
         if (emyIsNearAhead(range, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-            if (func_0015F744(self) != 0) {
+            if (dwfAtkSwing(self) != 0) {
                 self->m_step = 1;
             } else {
                 return D_002F1000[self->m_type];
@@ -1956,7 +1956,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
     return -1;
 }
 
-extern "C" int func_0015F744(DwfOutAtkNear *self)
+extern "C" int dwfAtkSwing(DwfOutAtkNear *self)
 {
     unsigned int weapon;
     TskAttackParam param;
@@ -2026,14 +2026,14 @@ static inline int DwfPartMot(ACHRstat *s, int bothMot, int otherMot)
     return otherMot;
 }
 
-extern "C" int func_0015F8AC(DwfOutAtkNear *self)
+extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
 {
     switch (self->m_step) {
     case 0:
         if (self->m_moveResult != 0) {
             self->m_owner->m_moveTask->stop();
             if (self->m_moveResult == 1) {
-                if (func_0015FEE8(self) != 0) {
+                if (dwfAtkBodyStart(self) != 0) {
                     self->m_step = 1;
                 } else {
                     return D_002F1000[self->m_type];
@@ -2126,7 +2126,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
         register float dist PS2_REG("$f12") = 60.0f;
         register float angle PS2_REG("$f13") = 0.7853981405496597f;
         if (emyIsNearAhead(dist, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-            if (func_0015FEE8(self) != 0) {
+            if (dwfAtkBodyStart(self) != 0) {
                 self->m_step = 1;
             } else {
                 return D_002F1000[self->m_type];
@@ -2149,7 +2149,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
             register float dist PS2_REG("$f12") = 60.0f;
             register float angle PS2_REG("$f13") = 0.7853981405496597f;
             if (emyIsNearAhead(dist, angle, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-                if (func_0015FEE8(self) != 0) {
+                if (dwfAtkBodyStart(self) != 0) {
                     self->m_step = 1;
                 } else {
                     return D_002F1000[self->m_type];
@@ -2173,7 +2173,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
     return -1;
 }
 
-extern "C" int func_0015FEE8(DwfOutAtkNear *self)
+extern "C" int dwfAtkBodyStart(DwfOutAtkNear *self)
 {
     if (((ACHRstat *)self->m_objStat)->hasDamageFlag(1)) {
         return 0;
@@ -2192,7 +2192,7 @@ extern "C" int func_0015FEE8(DwfOutAtkNear *self)
 // The grab (DwfOutAtkNear::m_subMode 2): the dwarf gets hold of its target
 // from the front or from behind, hangs from it (m_step 2, biting at times)
 // and lets go. Returns the next state or -1.
-extern "C" int func_0015FF54(DwfOutAtkNear *self)
+extern "C" int dwfAtkGrab(DwfOutAtkNear *self)
 {
     int next = -1;
     int no = gamGetChrID(&D_007812C0, self->m_id);
