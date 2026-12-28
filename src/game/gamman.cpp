@@ -175,7 +175,7 @@ extern "C" void objForgetSector(ObjStat *);
 extern "C" void func_001E7544(GamTaskMan *, int);
 extern "C" void func_001E7618(GamTaskMan *);
 extern "C" void func_001635E0(EmyManager *);
-extern "C" void func_001E2178(GamSndMan *);
+extern "C" void gamSndLeaveMap(GamSndMan *);
 extern "C" void gamForgetSectors(GamMan *);
 extern "C" int gamIsFading(GamMan *self) throw();
 extern "C" int gamFreezeEnemies(GamMan *, int);
@@ -4516,8 +4516,8 @@ extern "C" void gamDeletePlaced(GamMan *self, int theOID)
 }
 
 extern "C" void removePrivateColli(MagPrivateColli *, int);
-extern "C" void func_001E2C40(GamSndMan *, int);
-extern "C" void func_001E3698(GamSndMan *, int);
+extern "C" void gamSndRemoveSeOn(GamSndMan *, int);
+extern "C" void gamSndRemoveStreamOn(GamSndMan *, int);
 
 static inline int pcOid(GamMan *self) { return self->m_pc != 0 ? self->m_pc->getOID() : 0; }
 static inline int dogOid(GamMan *self) { return self->m_dog != 0 ? self->m_dog->getOID() : 0; }
@@ -4593,8 +4593,8 @@ extern "C" void gamRemoveObject(GamMan *self, int theOID)
     }
 
     GamSndMan *sound = self->getGamSnd();
-    func_001E2C40(sound, theOID);
-    func_001E3698(sound, theOID);
+    gamSndRemoveSeOn(sound, theOID);
+    gamSndRemoveStreamOn(sound, theOID);
 }
 
 static inline GamSysWork *sysWork() { return reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA); }
@@ -4995,7 +4995,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
     trgStopAll(triggers);
     trgDropAll(triggers);
     gamDropEffects(self, mode);
-    func_001E2178(self->getGamSnd());
+    gamSndLeaveMap(self->getGamSnd());
     self->m_camDepth = 0;
     self->m_nextNo[0] = 0x7F;
     self->m_nextNo[1] = 0x6F;

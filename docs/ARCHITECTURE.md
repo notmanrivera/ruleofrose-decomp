@@ -904,7 +904,7 @@ Three layers **[M]** unless noted:
    inside `GamMan` at +0x18E00: what the game asks for. `GamSndMan` and
    `SND_PARAM` are original names (`src/game/gamsnd.h:2`). It keeps the SE
    and stream parameter tables, a queue of positioned sounds sorted by
-   distance (`m_queue`; insertion in `func_001E239C`, line 573, a draft),
+   distance (`m_queue`; insertion in `gamSndAddSeAt`, line 573, a draft),
    BGM and ambient state, and the listener position, updated each frame
    by `gamSndStep3D` (line 197). Sound banks are loaded from
    `data/snd/xv/` (`func_001E4540`, line 1075). Some commands run as a

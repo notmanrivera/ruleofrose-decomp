@@ -189,9 +189,9 @@ extern "C" void gamSndStep3D(GamSndMan *arg0, EffVec3 *v)
             tmp.x = src->m_pos.m_x;
             tmp.y = src->m_pos.m_y;
             tmp.z = src->m_pos.m_z;
-            func_001E3C24(arg0, &tmp);
+            gamSndUpdatePlaced(arg0, &tmp);
         } else {
-            func_001E3C24(arg0, v);
+            gamSndUpdatePlaced(arg0, v);
         }
     }
 }
@@ -382,7 +382,7 @@ extern "C" void gamSndFadeOutKept(GamSndMan *arg0, int arg1)
         msg.m_unk08 = 0;
         func_001E5E58(arg0, arg0->m_ambient[i].m_unk00, 0x15, &msg);
     }
-    func_001E4120(arg0);
+    gamSndFadeOutPlaced(arg0);
     arg0->m_unk1870 |= 1;
 }
 
@@ -495,7 +495,7 @@ extern "C" void gamSndClear(GamSndMan *self)
     self->m_queue.clearUsed();
 }
 
-extern "C" void func_001E2178(GamSndMan *self)
+extern "C" void gamSndLeaveMap(GamSndMan *self)
 {
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator end;
@@ -513,7 +513,7 @@ extern "C" void func_001E2178(GamSndMan *self)
     }
 }
 
-extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point, const EffVec3 *origin, float distance)
+extern "C" void gamSnd3DSetRelative(GamSndMan *, GamSnd3D *item, const TskVec4 *point, const EffVec3 *origin, float distance)
 {
     item->distance = distance;
     register const TskVec4 *source PS2_REG("$2") = point;
@@ -528,7 +528,7 @@ extern "C" void func_001E2350(GamSndMan *, GamSnd3D *item, const TskVec4 *point,
     *(u_long128 *)&item->m_relativePosition = copy;
 }
 
-extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
+extern "C" void gamSndAddSeAt(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = gamGetMapNo(&D_007812C0);
     WrdRoom *entry = func_0017EA44(&D_00298EE0, scene);
@@ -571,7 +571,7 @@ extern "C" void func_001E239C(GamSndMan *self, unsigned int id, EffVec3 *positio
     }
 }
 
-extern "C" void func_001E2704(GamSndMan *self, unsigned int id, int key, int flags)
+extern "C" void gamSndAddSeOn(GamSndMan *self, unsigned int id, int key, int flags)
 {
     GamSnd3D item;
     item.distance = 3000.0f;
@@ -612,7 +612,7 @@ extern "C" void func_001E2704(GamSndMan *self, unsigned int id, int key, int fla
     queue->push_back(item);
     }
 }
-extern "C" void func_001E2AA0(GamSndMan *arg0, unsigned int arg1, int arg2) {
+extern "C" void gamSndRemoveSeAt(GamSndMan *arg0, unsigned int arg1, int arg2) {
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator last;
     it = arg0->m_queue.begin();
@@ -627,7 +627,7 @@ extern "C" void func_001E2AA0(GamSndMan *arg0, unsigned int arg1, int arg2) {
         }
     }
 }
-extern "C" void func_001E2C40(GamSndMan *arg0, int arg1) {
+extern "C" void gamSndRemoveSeOn(GamSndMan *arg0, int arg1) {
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator last;
     it = arg0->m_queue.begin();
@@ -643,7 +643,7 @@ extern "C" void func_001E2C40(GamSndMan *arg0, int arg1) {
     }
 }
 
-extern "C" void func_001E2DB4(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
+extern "C" void gamSndAddStreamAt(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = gamGetMapNo(&D_007812C0);
     WrdRoom *entry = func_0017EA44(&D_00298EE0, scene);
@@ -684,7 +684,7 @@ extern "C" void func_001E2DB4(GamSndMan *self, unsigned int id, EffVec3 *positio
     }
 }
 
-extern "C" void func_001E3138(GamSndMan *self, unsigned int id, unsigned int key, int flags)
+extern "C" void gamSndAddStreamOn(GamSndMan *self, unsigned int id, unsigned int key, int flags)
 {
     unsigned int kind = (key >> 30) ^ 2;
     GamSnd3D item;
@@ -726,7 +726,7 @@ extern "C" void func_001E3138(GamSndMan *self, unsigned int id, unsigned int key
     }
     queue->push_back(item);
 }
-extern "C" void func_001E34EC(GamSndMan *arg0, int arg1, int arg2) {
+extern "C" void gamSndRemoveStreamAt(GamSndMan *arg0, int arg1, int arg2) {
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator last;
     it = arg0->m_queue.begin();
@@ -742,7 +742,7 @@ extern "C" void func_001E34EC(GamSndMan *arg0, int arg1, int arg2) {
     }
 }
 
-extern "C" void func_001E3698(GamSndMan *self, int key)
+extern "C" void gamSndRemoveStreamOn(GamSndMan *self, int key)
 {
     GamList<GamSnd3D>::iterator it;
     GamList<GamSnd3D>::iterator end;
@@ -756,7 +756,7 @@ extern "C" void func_001E3698(GamSndMan *self, int key)
     }
 }
 
-extern "C" void func_001E3804(GamSndMan *arg0)
+extern "C" void gamSndClearPlaced(GamSndMan *arg0)
 {
     arg0->m_queue.clearUsed();
 }
@@ -794,7 +794,7 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
         item->b = right;
         if (!func_001E5B60(self, item->id, item->handle)) {
             if ((*(long long *)&item->flags & 0x60) == 0x60 || (item->flags & 0x200)) {
-                func_001E34EC(self, item->id, -1);
+                gamSndRemoveStreamAt(self, item->id, -1);
             } else {
                 item->handle = func_001E5428(self, item->id, left, right, 0, 1, 0x80, 1.0f);
                 item->flags |= 0x40;
@@ -821,7 +821,7 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
         item->b = right;
         if (!func_001E6368(self, item->id, item->handle)) {
             if ((*(long long *)&item->flags & 0x60) == 0x60 || (item->flags & 0x200)) {
-                func_001E2AA0(self, item->id, -1);
+                gamSndRemoveSeAt(self, item->id, -1);
             } else {
                 item->handle = func_001E50C8(self, item->id, left, right, 1.0f, 1, 0, 0x80);
                 item->flags |= 0x40;
@@ -833,7 +833,7 @@ extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
 #endif
 }
 
-extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
+extern "C" void gamSndUpdatePlaced(GamSndMan *self, EffVec3 *position)
 {
     GamSnd3D *nearest[4];
     TskVec4 v;
@@ -855,7 +855,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                         continue;
                     }
                     distance=(v.f[0]-position->x)+(v.f[1]-position->y)+(v.f[2]-position->z);
-                    func_001E2350(self,&*it,(const TskVec4 *)&v,0,distance);
+                    gamSnd3DSetRelative(self,&*it,(const TskVec4 *)&v,0,distance);
                 } else {
                     float x=((*it).position.x-obj->m_origin[0])-position->x;
                     float ax;
@@ -864,7 +864,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                     v.f[1]=((*it).position.y-obj->m_origin[1])-position->y;
                     v.f[2]=((*it).position.z-obj->m_origin[2])-position->z;
                     distance=ax;
-                    func_001E2350(self,&*it,(const TskVec4 *)&(*it).position,(const EffVec3 *)obj->m_origin,ax);
+                    gamSnd3DSetRelative(self,&*it,(const TskVec4 *)&(*it).position,(const EffVec3 *)obj->m_origin,ax);
                 }
                 float dx=(*it).m_relativePosition.f[0]-position->x;
                 float dz;
@@ -906,7 +906,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
     }
 }
 
-extern "C" void func_001E4120(GamSndMan *self)
+extern "C" void gamSndFadeOutPlaced(GamSndMan *self)
 {
     GamList<GamSnd3D>::iterator it, last;
     GamSndMessage msg;

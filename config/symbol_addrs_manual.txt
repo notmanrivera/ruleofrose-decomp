@@ -3700,3 +3700,17 @@ gamSndForgetKept = 0x001E1620; // type:func
 gamSndFadeOutKept = 0x001E17B4; // type:func
 gamSndPlayKept = 0x001E1920; // type:func
 gamSndClear = 0x001E1FA4; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamSndMan: sounds with a place.
+gamSndLeaveMap = 0x001E2178; // type:func
+gamSnd3DSetRelative = 0x001E2350; // type:func
+gamSndAddSeAt = 0x001E239C; // type:func
+gamSndAddSeOn = 0x001E2704; // type:func
+gamSndRemoveSeAt = 0x001E2AA0; // type:func
+gamSndRemoveSeOn = 0x001E2C40; // type:func
+gamSndAddStreamAt = 0x001E2DB4; // type:func
+gamSndAddStreamOn = 0x001E3138; // type:func
+gamSndRemoveStreamAt = 0x001E34EC; // type:func
+gamSndRemoveStreamOn = 0x001E3698; // type:func
+gamSndClearPlaced = 0x001E3804; // type:func
+gamSndUpdatePlaced = 0x001E3C24; // type:func
+gamSndFadeOutPlaced = 0x001E4120; // type:func
