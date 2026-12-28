@@ -234,6 +234,7 @@ typedef struct tag_I3rRoot_s {
             I3rItemData *m_unk18;
         };
         I3rItemData m_itemData;
+        I3rItem m_item;  // the model's own item, with its lists of parts
     };
 } I3rRoot;
 
@@ -633,8 +634,11 @@ typedef struct I3dRenderItemContext {
     I3dMatrix m_unk40;
     u_long128 m_unk80;
     unsigned int m_unk90;
-    I3dVector *m_unk94;
-    I3dMatrix *m_unk98;
+    union {
+        I3dVector *m_unk94;  // the model's world matrix
+        I3dPointerWord m_worldMatrix;
+    };
+    I3dMatrix *m_unk98;  // the parts' matrices
     const I3rItem *m_unk9C;
     unsigned int m_unkA0;
     unsigned int m_unkA4;

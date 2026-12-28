@@ -1585,7 +1585,7 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A270);
 
 int func_0021A3E8(I3rRoot *theRoot)
 {
-    I3rItem *rootItem = (I3rItem *)&theRoot->m_unk10;
+    I3rItem *rootItem = &theRoot->m_item;
     I3rItemData *packetData = func_0022B170(rootItem);
     I3rItemData *list = &rootItem->m_data[2];
     I3rQuadwordList *packetList = (I3rQuadwordList *)(__SIZE_TYPE__)packetData->m_unk0;
@@ -1638,7 +1638,7 @@ int func_0021A3E8(I3rRoot *theRoot)
 #ifdef NON_MATCHING
 int func_0021A558(I3rRoot *theRoot)
 {
-    I3rItemData *itemData = func_0022B170((I3rItem *)&theRoot->m_unk10);
+    I3rItemData *itemData = func_0022B170(&theRoot->m_item);
     register I3rQuadwordList *list PS2_REG("$15") = (I3rQuadwordList *)(__SIZE_TYPE__)itemData->m_unk0;
     unsigned int index;
     unsigned int count = list->m_count;
@@ -1810,7 +1810,7 @@ int func_0021A858(I3rRoot *theRoot, int theIndex, float theAmount)
 #ifdef NON_MATCHING
 int func_0021A888(I3rRoot *theRoot, float theAmount)
 {
-    register I3rItem *item PS2_REG("$4") = (I3rItem *)&theRoot->m_unk10;
+    register I3rItem *item PS2_REG("$4") = &theRoot->m_item;
     register I3rItemData *list PS2_REG("$14") = item->m_data;
     unsigned int field = list->m_unk4;
     unsigned int count = I3D_U24(field);
@@ -1842,7 +1842,7 @@ int func_0021A8E0(I3rRoot *theRoot)
     int count;
     register int index PS2_REG("$11");
 
-    item = (I3rItem *)&theRoot->m_unk10;
+    item = &theRoot->m_item;
     list = item->m_data;
     count = I3D_U24(list->m_unk4);
     index = 0;
@@ -4933,27 +4933,31 @@ u_long128 *func_0021FB50(const I3rItemEntry *theItem, u_long128 *thePacket)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FB50);
 #endif
 
-// NON_MATCHING: 60/140 differ, 60 edits
-#ifdef NON_MATCHING
 extern int func_002268B0(I3dViewState *, I3dMatrix);
 extern int func_00220098(I3dRenderStage *, const I3rItem *, int, I3dRenderItemContext *);
 extern int func_00220290(I3dRenderStage *, const I3rItem *, int, I3dRenderItemContext *);
 extern void func_00220670(I3rItem *, const I3rBlendControl *, I3dRenderItemContext *);
+// Draws the parts of a model: culls it by its bounds when it has no matrices of
+// its own, then for each visible part sets its matrix and draws its buffers.
 int func_0021FE68(I3dRenderStage *theStage, I3rRoot *theRoot, const I3dMatrix *theMatrices,
                   I3dMatrix theWorldMatrix, const I3rBlendControl *theBlendControl)
 {
     I3dRenderItemContext context;
-    I3rItem *item = (I3rItem *)&theRoot->m_unk10;
+    register I3dRenderStage *stage PS2_REG("$22") = theStage;
+    register const I3dMatrix *matrices PS2_REG("$23") = theMatrices;
+    I3rItem *item = &theRoot->m_item;
     const I3rRootInfo *info = theRoot->m_unk10;
-    I3dViewState *view = theStage->m_unk834;
+    I3dViewState *view = stage->m_unk834;
     int mode = 2;
     int rendered;
     const I3rItemData *list;
     unsigned int count;
 
-    if (theMatrices == 0) {
+    if (matrices == 0) {
         I3dMatrix matrix;
+        I3dVector unused[5];  // only its room in the frame is left
 
+        (void)unused;
         func_00236D30(matrix, theWorldMatrix, (I3dVector *)(__SIZE_TYPE__)item->m_data[4].m_unk0);
         mode = func_002268B0(view, matrix);
         if (mode == 0) {
@@ -4962,14 +4966,14 @@ int func_0021FE68(I3dRenderStage *theStage, I3rRoot *theRoot, const I3dMatrix *t
     }
 
     rendered = 0;
-    if (theMatrices == 0) {
-        theMatrices = info->m_unk14;
+    if (matrices == 0) {
+        matrices = info->m_unk14;
     }
-    context.m_unk98 = (I3dMatrix *)theMatrices;
-    context.m_unk94 = theWorldMatrix;
-    context.m_unk9C = item;
+    context.m_worldMatrix.m_pointer = (void *)theWorldMatrix;
     list = &item->m_data[3];
     context.m_unkAC = theBlendControl;
+    context.m_unk98 = (I3dMatrix *)matrices;
+    context.m_unk9C = item;
 
     count = I3D_U24(list->m_unk4);
     if (count != 0) {
@@ -4991,25 +4995,29 @@ int func_0021FE68(I3dRenderStage *theStage, I3rRoot *theRoot, const I3dMatrix *t
                 if (subCount != 0) {
                     const I3rDmaBufferItem *subEntry = (const I3rDmaBufferItem *)subList->m_entries;
                     const I3rDmaBufferItem *subEnd = subEntry + subCount;
+                    register int offset PS2_REG("$6");  // of the part's matrix
 
-                    func_00236D30(context.m_unk00, theWorldMatrix, (I3dVector *)theMatrices[index]);
+                    offset = index << 6;
+                    func_00236D30(context.m_unk00, theWorldMatrix,
+                                  (I3dVector *)((const char *)matrices + offset));
                     do {
                         const I3dDmaBufferDesc *desc = subEntry->m_item.m_dmaBuffer;
 
                         if (desc->m_unk08 != 0) {
-                            const I3rItemEntry *entry2 =
-                                &item->m_data[2].m_entries[(short)desc->m_unk04];
+                            const I3rItemEntry *entries = (const I3rItemEntry *)
+                                ((I3dPointerWord *)&item->m_data[2].m_entries)->m_pointer;
+                            const I3rItemEntry *entry2 = entries + (short)desc->m_unk04;
 
                             context.m_unkA0 = (unsigned int)(__SIZE_TYPE__)desc;
                             func_00220670((I3rItem *)subEntry, theBlendControl, &context);
                             if (entry2->m_itemData[1].m_unk0 != 0) {
-                                if (func_00220098(theStage, (const I3rItem *)&entry2->m_itemData[1],
+                                if (func_00220098(stage, (const I3rItem *)&entry2->m_itemData[1],
                                                   mode, &context) != 0) {
                                     rendered = 1;
                                 }
                             }
                             if (entry2->m_itemData[0].m_unk0 != 0) {
-                                if (func_00220290(theStage, (const I3rItem *)&entry2->m_itemData[0],
+                                if (func_00220290(stage, (const I3rItem *)&entry2->m_itemData[0],
                                                   mode, &context) != 0) {
                                     rendered = 1;
                                 }
@@ -5028,9 +5036,6 @@ int func_0021FE68(I3dRenderStage *theStage, I3rRoot *theRoot, const I3dMatrix *t
     }
     return 0xD;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FE68);
-#endif
 
 extern int func_002268B0(I3dViewState *, I3dMatrix);
 extern void func_00236CE8(I3dMatrix, const I3dMatrix);
@@ -5447,8 +5452,8 @@ void func_00220CF8(I3dRenderStage *theStage, const I3rItemEntry *theItem,
     } while (item != limit);
 }
 
-// NON_MATCHING: 7/50 differ, 1 reloc differs, 6 edits
-#ifdef NON_MATCHING
+// Adds the packet with the words a draw needs in VU1 memory, theValue among
+// them, and the VIF codes that follow.
 unsigned long long *func_00220FB0(unsigned long long *thePacket, const I3dVector theValue,
                                   unsigned char theFlag, unsigned int theMode)
 {
@@ -5467,14 +5472,9 @@ unsigned long long *func_00220FB0(unsigned long long *thePacket, const I3dVector
     words[12] = 0x60028003;
     words[15] = 0x14000001;
     words[13] = 0x15;
-    {
-        register unsigned int *next PS2_REG("$16") = words + 16;
-        return (unsigned long long *)next;
-    }
+    words += 16;
+    return (unsigned long long *)words;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00220FB0);
-#endif
 
 unsigned long long *func_00221080(unsigned long long *thePacket, const signed char *theIndices,
                                   const unsigned int *theAddresses, const unsigned int *theIndexedAddresses,
