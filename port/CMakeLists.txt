@@ -198,6 +198,7 @@ add_library(ror_runtime OBJECT
     src/host/gsgl.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/host/smooth.cpp
     src/host/stage.cpp
+    src/host/start.cpp
     src/host/guest_memory.cpp
     src/host/keep.cpp
     src/host/main.cpp

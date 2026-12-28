@@ -141,7 +141,6 @@ Found check(const std::string &disc)
         char head[16] = "";
         const size_t n = fread(head, 1, sizeof head, f);
         fclose(f);
-        std::error_code ec;
         if (n >= 8 && (!memcmp(head, "MComprHD", 8) || !memcmp(head, "CISO", 4) || !memcmp(head, "ZISO", 4) || !memcmp(head, "7z\xBC\xAF", 4)
             || !memcmp(head, "PK\3\4", 4) || !memcmp(head, "Rar!", 4) || !memcmp(head, "\x1F\x8B", 2)))
             return COMPRESSED;
@@ -149,7 +148,7 @@ Found check(const std::string &disc)
         std::string err;
         if (!image.open(disc, err))
             return OTHER_DISC;
-        if (fs::file_size(disc, ec) < image.size() && !ec)
+        if (!image.ends())
             return CUT_SHORT;
     }
     if (disc_file(disc, "SLUS_214.48", elf))
@@ -780,6 +779,13 @@ void turn_logs(const char *path)
 }
 
 }  // namespace
+
+std::string disc_complaint(const std::string &disc, bool spanish)
+{
+    const Found f = check(disc);
+    g_spanish = spanish;
+    return f == RIGHT ? "" : complaint(f);
+}
 
 bool launcher_again()
 {

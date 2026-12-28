@@ -70,7 +70,9 @@ jobs:
       - name: Build
         run: cmake --build build/port
       - name: Smoke test (headless, no ELF, no disc)
-        run: port/tools/smoke.sh build/port/rorpc build/port/rorpc-smoke.log
+        run: |
+          port/tools/smoke.sh build/port/rorpc build/port/rorpc-smoke.log
+          port/tests/folder.sh build/port/rorpc
       - name: Arithmetic (port/tests/arith.cpp, the same on every processor)
         run: |
           cmake --build build/port --target arith arith-plain

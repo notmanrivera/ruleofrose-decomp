@@ -225,14 +225,24 @@ last, and the pad's own buttons once the gamepad is touched
 are drawn from the ones in use. The game's documents still name the buttons.
 
 `--options FILE` takes options from a file: one a line, and after a space its value,
-to the end of the line. Lines that start with `#` are for you. A PS Vita has no command
-line, so there it is always read, from `ux0:data/ruleofrose/options.txt`:
+to the end of the line. Lines that start with `#` are for you:
 
 ```
-# the American disc, in the same folder
+# the American disc
 --iso Rule of Rose.iso
 --log log.txt
 ```
+
+`--folder DIR` starts as a PS Vita does, where nobody gives a program options: the
+folder is `ux0:data/ruleofrose` there. It becomes the current one, so the memory card and the
+settings are in it. `options.txt` in it is read if there is one. The disc is the `.iso`
+that lies there, whatever its name; with several, those that are not the American disc
+are left out, and if more than one is left a plain screen of text asks which. If there
+is none, the screen says so, or what is wrong with each. When the program stops for something
+that went wrong, that screen says that too. All it says is in `messages.txt` in the folder; those of the
+four runs before are `messages-1.txt` (the newest) to `messages-4.txt`. `tests/folder.sh RORPC
+[DISC.iso]` tries it. For tests, `ROR_SCREEN_PRESS=down,x;FILE.bmp` presses that screen's buttons and
+keeps its picture. The code is `src/host/start.cpp`.
 
 ## Improvements
 

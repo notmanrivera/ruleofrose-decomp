@@ -61,6 +61,7 @@ struct Options {
     bool assert_abort = false;  // --assert-abort: stop at the first failed ASSERT
     bool allow_bad_elf = false; // --allow-unknown-elf: load an ELF whose SHA-1 differs
     bool fullscreen = false;    // --fullscreen, or F11
+    bool folder = false;        // --folder: everything in the current folder; what goes wrong is told on a screen
     bool from_launcher = false; // --play: what goes wrong is told in a window
     std::vector<std::string> game_args;  // after `--`: the game's argv[1...]
 };
@@ -272,7 +273,7 @@ public:
     ~VfsDisc();
     bool open(const std::string &path, std::string &err);
     bool whole(const std::string &path, std::vector<uint8_t> &out);
-    uint64_t size();            // what the disc says it takes
+    bool ends();                // whether the file goes on to where the disc says it ends
 private:
     void *m_iso;
 };
@@ -280,6 +281,12 @@ private:
 // launcher.cpp
 int launcher_run(const std::string &disc);     // the first screen; `disc`: a file dropped on the program, or empty
 bool launcher_play(std::string &err);          // --play: what was chosen there
+std::string disc_complaint(const std::string &disc, bool spanish);     // why the game cannot use it, or nothing
+
+// start.cpp: --folder, a start with no command line and no window (a PS Vita)
+bool start_folder(const std::string &dir, std::string &err);    // makes it the current one
+bool start_disc(std::string &err);             // the image that lies there
+void start_failed(const char *why);            // says it on the screen and waits for a button
 
 // language.cpp
 bool language_init(std::string &err);

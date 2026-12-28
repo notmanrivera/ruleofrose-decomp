@@ -1,0 +1,414 @@
+// A start with everything in one folder: no command line, no window to choose a
+// file and no second process, as on a PS Vita. There it is the only way; on a PC
+// it is --folder DIR, so that it can be tried. The folder becomes the current
+// one, options.txt in it is optional, and the disc's image is the one that lies
+// there. What goes wrong is told on a plain screen of text, and in messages.txt.
+//
+// All of this runs before any constructor of the game's (main.cpp), so it counts
+// on nothing but the C library, SDL's software renderer and, on a Vita, the
+// system's own calls for the display and the pad.
+#include "runtime.h"
+
+#include <SDL3/SDL.h>
+
+#include <dirent.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+#include <algorithm>
+#include <exception>
+
+#ifdef __vita__
+#include <psp2/ctrl.h>
+#include <psp2/display.h>
+#include <psp2/kernel/sysmem.h>
+#endif
+
+namespace ror {
+
+namespace {
+
+// ------------------------------------------------------------ the plain screen
+enum { WIDTH = 960, HEIGHT = 544, SCALE = 2, LETTER = 8 * SCALE, LINE = 11 * SCALE, MARGIN = 24 };
+enum { COLUMNS = (WIDTH - 2 * MARGIN) / LETTER };
+
+SDL_Surface *g_board;
+SDL_Renderer *g_pen;
+#ifdef __vita__
+void *g_shown;                  // the display's memory
+#else
+SDL_Window *g_board_window;
+#endif
+
+bool spanish()
+{
+    static int is = -1;
+    if (is < 0) {
+        is = 0;
+        int n = 0;
+        if (SDL_Locale **all = SDL_GetPreferredLocales(&n)) {
+            is = n > 0 && !strcmp(all[0]->language, "es");
+            SDL_free(all);
+        }
+    }
+    return is;
+}
+const char *say(const char *en, const char *es) { return spanish() ? es : en; }
+
+// SDL's own small letters are one byte wide on the screen and up to two in the text.
+size_t letters(const std::string &s)
+{
+    return (size_t)std::count_if(s.begin(), s.end(), [](char c) { return (c & 0xC0) != 0x80; });
+}
+
+// A line of text in as many as the screen needs, cut at spaces.
+void wrap(const std::string &text, std::vector<std::string> &out)
+{
+    std::string line;
+    for (size_t at = 0; at <= text.size();) {
+        const size_t end = std::min(text.find(' ', at), text.size());
+        std::string word = text.substr(at, end - at);
+        at = end + 1;
+        if (!line.empty() && letters(line) + 1 + letters(word) > COLUMNS) {
+            out.push_back(line);
+            line.clear();
+        }
+        while (letters(word) > COLUMNS) {       // a path
+            out.push_back(word.substr(0, COLUMNS));
+            word.erase(0, COLUMNS);
+        }
+        line += (line.empty() ? "" : " ") + word;
+    }
+    out.push_back(line);
+}
+
+bool make_board()
+{
+    if (g_pen)
+        return true;
+    g_board = SDL_CreateSurface(WIDTH, HEIGHT, SDL_PIXELFORMAT_ABGR8888);
+    g_pen = g_board ? SDL_CreateSoftwareRenderer(g_board) : nullptr;
+    if (!g_pen) {
+        fprintf(stderr, "rorpc: no plain screen: %s\n", SDL_GetError());
+        return false;
+    }
+#ifdef __vita__
+    // 256 KB is what this kind of memory comes in.
+    const SceSize size = (4 * WIDTH * HEIGHT + 0x3FFFF) & ~0x3FFFFu;
+    const SceUID block = sceKernelAllocMemBlock("plain screen", SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, size, nullptr);
+    if (block < 0 || sceKernelGetMemBlockBase(block, &g_shown) < 0) {
+        fprintf(stderr, "rorpc: no memory for the plain screen: %08X\n", (unsigned)block);
+        g_shown = nullptr;
+    }
+#endif
+    return true;
+}
+
+// Puts the picture where it is seen. On a Vita again and again while a question
+// waits: the game's own pictures may still be on their way there.
+void show_board()
+{
+#ifdef __vita__
+    if (!g_shown)
+        return;
+    memcpy(g_shown, g_board->pixels, 4 * WIDTH * HEIGHT);
+    SceDisplayFrameBuf frame = {};
+    frame.size = sizeof frame;
+    frame.base = g_shown;
+    frame.pitch = WIDTH;
+    frame.pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
+    frame.width = WIDTH;
+    frame.height = HEIGHT;
+    sceDisplaySetFrameBuf(&frame, SCE_DISPLAY_SETBUF_NEXTFRAME);
+#else
+    if (g_opt.headless)
+        return;
+    if (!g_board_window) {
+        if (!SDL_InitSubSystem(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD))
+            return;
+        g_board_window = SDL_CreateWindow("Rule of Rose", WIDTH, HEIGHT, 0);
+    }
+    if (SDL_Surface *to = g_board_window ? SDL_GetWindowSurface(g_board_window) : nullptr) {
+        SDL_BlitSurface(g_board, nullptr, to, nullptr);
+        SDL_UpdateWindowSurface(g_board_window);
+    }
+#endif
+}
+
+void close_board()
+{
+#ifndef __vita__
+    if (!g_board_window)
+        return;
+    SDL_DestroyWindow(g_board_window);
+    g_board_window = nullptr;
+    SDL_QuitSubSystem(SDL_INIT_VIDEO | SDL_INIT_EVENTS | SDL_INIT_GAMEPAD);
+#endif
+}
+
+// `chosen`: the row, counted from the first of `rows`, with a mark; -1: none.
+void draw_board(const std::string &title, const std::vector<std::string> &text, const std::vector<std::string> &rows, int chosen, const std::string &buttons)
+{
+    if (!make_board())
+        return;
+    SDL_SetRenderScale(g_pen, 1, 1);
+    SDL_SetRenderDrawColor(g_pen, 24, 30, 28, 255);
+    SDL_RenderClear(g_pen);
+    SDL_SetRenderScale(g_pen, SCALE, SCALE);
+    int y = MARGIN;
+    auto print = [&y](const std::string &s, int r, int g, int b) {
+        SDL_SetRenderDrawColor(g_pen, (Uint8)r, (Uint8)g, (Uint8)b, 255);
+        SDL_RenderDebugText(g_pen, (float)MARGIN / SCALE, (float)y / SCALE, s.c_str());
+        y += LINE;
+    };
+    print(title, 226, 120, 120);
+    y += LINE / 2;
+    std::vector<std::string> lines;
+    for (const std::string &t : text)
+        wrap(t, lines);
+    for (const std::string &l : lines)
+        if (y < HEIGHT - 3 * LINE)
+            print(l, 228, 228, 216);
+    y += rows.empty() ? 0 : LINE / 2;
+    const int room = std::max(1, (HEIGHT - 3 * LINE - y) / LINE), first = std::max(0, std::min(chosen - room / 2, (int)rows.size() - room));
+    for (int i = first; i < (int)rows.size() && i < first + room; i++) {
+        const std::string row = (i == chosen ? "> " : "  ") + rows[i].substr(0, COLUMNS - 2);
+        i == chosen ? print(row, 255, 226, 120) : print(row, 170, 170, 160);
+    }
+    y = HEIGHT - MARGIN - LINE;
+    print(buttons, 150, 190, 200);
+    SDL_RenderPresent(g_pen);
+    show_board();
+}
+
+enum { UP = 1, DOWN = 2, YES = 4, NO = 8 };
+
+// Which button is down now, or for a test (ROR_SCREEN_PRESS=down,x;FILE.bmp: one a
+// question's look, and the last picture as a file) the next of its list.
+int button_now()
+{
+    static std::string *test;
+    if (!test) {
+        const char *asked = getenv("ROR_SCREEN_PRESS");
+        test = new std::string(asked ? asked : "");
+    }
+    if (!test->empty() || g_opt.headless) {
+        const size_t file = test->find(';');
+        if (file != std::string::npos && g_board)
+            SDL_SaveBMP(g_board, test->c_str() + file + 1);
+        const std::string keys = test->substr(0, file), now = keys.substr(0, keys.find(','));
+        test->erase(0, now.size() + (now.size() < keys.size()));
+        return now == "up" ? UP : now == "down" ? DOWN : now == "x" ? YES : NO;
+    }
+#ifdef __vita__
+    SceCtrlData pad = {};
+    sceCtrlPeekBufferPositive(0, &pad, 1);
+    return (pad.buttons & SCE_CTRL_UP ? UP : 0) | (pad.buttons & SCE_CTRL_DOWN ? DOWN : 0)
+        | (pad.buttons & SCE_CTRL_CROSS ? YES : 0) | (pad.buttons & SCE_CTRL_CIRCLE ? NO : 0);
+#else
+    if (!g_board_window)
+        return NO;
+    int down = 0;
+    SDL_Event e;
+    while (SDL_PollEvent(&e)) {
+        if (e.type == SDL_EVENT_QUIT)
+            return NO;
+        if (e.type == SDL_EVENT_GAMEPAD_ADDED)
+            SDL_OpenGamepad(e.gdevice.which);
+        if (e.type == SDL_EVENT_KEY_DOWN)
+            down |= e.key.key == SDLK_UP ? UP : e.key.key == SDLK_DOWN ? DOWN : e.key.key == SDLK_RETURN || e.key.key == SDLK_X ? YES
+                : e.key.key == SDLK_ESCAPE || e.key.key == SDLK_O ? NO : 0;
+        if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
+            down |= e.gbutton.button == SDL_GAMEPAD_BUTTON_DPAD_UP ? UP : e.gbutton.button == SDL_GAMEPAD_BUTTON_DPAD_DOWN ? DOWN
+                : e.gbutton.button == SDL_GAMEPAD_BUTTON_SOUTH ? YES : e.gbutton.button == SDL_GAMEPAD_BUTTON_EAST ? NO : 0;
+    }
+    return down;
+#endif
+}
+
+// Shows the text, and the rows to choose from if there are any, until X or O. The
+// row, or -1 for O.
+int ask(const std::string &title, const std::vector<std::string> &text, const std::vector<std::string> &rows, const std::string &buttons)
+{
+    fprintf(stderr, "[ror] screen: %s\n", title.c_str());
+    for (const std::string &t : text)
+        fprintf(stderr, "[ror] screen:   %s\n", t.c_str());
+    for (const std::string &r : rows)
+        fprintf(stderr, "[ror] screen:   - %s\n", r.c_str());
+    fflush(stderr);
+    int chosen = rows.empty() ? -1 : 0;
+    [[maybe_unused]] int held = getenv("ROR_SCREEN_PRESS") ? 0 : ~0;     // what is down already does not count
+    bool again = true;
+    for (;;) {
+        if (again)
+            draw_board(title, text, rows, chosen, buttons);
+        else
+            show_board();
+        again = false;
+        const int now = button_now();
+#ifdef __vita__
+        const int fresh = now & ~held;      // the pad says what is down, not what changed
+#else
+        const int fresh = now;
+#endif
+        held = now;
+        if (fresh & (UP | DOWN) && !rows.empty()) {
+            const int n = (int)rows.size();
+            chosen = (chosen + (fresh & UP ? n - 1 : 1)) % n;
+            again = true;
+        }
+        if (fresh & NO)
+            return -1;
+        if (fresh & YES)
+            return std::max(chosen, 0);
+        SDL_Delay(30);
+    }
+}
+
+// ------------------------------------------------------------------ the folder
+// As it was given. Constructed before main.cpp's early constructor, which sets it.
+std::string g_folder __attribute__((init_priority(101)));
+
+// The messages of the runs before stay: a second try must not lose the first.
+void turn_messages()
+{
+    enum { KEPT = 4 };
+    auto name = [](int k) { return "messages-" + std::to_string(k) + ".txt"; };
+    struct stat st;
+    if (stat("messages.txt", &st) != 0)
+        return;
+    remove(name(KEPT).c_str());
+    for (int k = KEPT; k > 1; k--)
+        rename(name(k - 1).c_str(), name(k).c_str());
+    rename("messages.txt", name(1).c_str());
+}
+
+// What std::terminate stops for, in words.
+[[noreturn]] void uncaught()
+{
+    static bool once;
+    if (!once) {
+        once = true;
+        std::string what = "an exception that nobody caught";
+        try {
+            if (std::current_exception())
+                std::rethrow_exception(std::current_exception());
+        } catch (const std::bad_alloc &) {
+            what = "there was no memory left (std::bad_alloc)";
+        } catch (const std::exception &e) {
+            what += std::string(": ") + e.what();
+        } catch (...) {
+        }
+        finish(EXIT_CRASH, what.c_str());
+    }
+    abort();
+}
+
+std::vector<std::string> images()
+{
+    std::vector<std::string> all;
+    if (DIR *d = opendir(".")) {
+        while (const dirent *e = readdir(d)) {
+            const std::string name = e->d_name;
+            // "._NAME.iso" is what a Mac leaves beside a file it copies.
+            if (name.size() > 4 && name[0] != '.' && SDL_strcasecmp(name.c_str() + name.size() - 4, ".iso") == 0)
+                all.push_back(name);
+        }
+        closedir(d);
+    }
+    std::sort(all.begin(), all.end());
+    return all;
+}
+
+}  // namespace
+
+bool start_folder(const std::string &dir, std::string &err)
+{
+    if (g_opt.folder) {
+        err = "--folder: only once";
+        return false;
+    }
+    g_opt.folder = true;
+    g_folder = dir;
+    std::set_terminate(uncaught);
+#ifdef _WIN32
+    mkdir(dir.c_str());
+#else
+    mkdir(dir.c_str(), 0777);
+#endif
+    if (chdir(dir.c_str()) != 0) {
+        err = say("There is no folder ", "No existe la carpeta ") + dir + say(", and it cannot be made.", ", y no se puede crear.");
+        return false;
+    }
+    turn_messages();
+    if (!freopen("messages.txt", "w", stderr)) {
+        err = say("Nothing can be written in ", "No se puede escribir en ") + dir + say(". Is the memory card full?", ". ¿Está llena la tarjeta de memoria?");
+        return false;
+    }
+    setvbuf(stderr, nullptr, _IOLBF, 1024);
+    return true;
+}
+
+// The disc's image in the folder. If only one of several is the right disc there is
+// nothing to ask.
+bool start_disc(std::string &err)
+{
+    std::vector<std::string> good, rows, bad;
+    for (;;) {
+        good.clear();
+        bad.clear();
+        for (const std::string &name : images()) {
+            const std::string wrong = disc_complaint(name, spanish());
+            log("disc image %s: %s", name.c_str(), wrong.empty() ? "right" : wrong.c_str());
+            if (wrong.empty())
+                good.push_back(name);
+            else
+                bad.push_back(name + ": " + wrong);
+        }
+        if (!good.empty())
+            break;
+        std::vector<std::string> text;
+        if (bad.empty()) {
+            text = {say("There is no disc image (a file that ends in .iso) in this folder:", "No hay ninguna imagen del disco (un archivo que termine en .iso) en esta carpeta:"),
+                "  " + g_folder, "",
+                say("Copy there the .iso of your own Rule of Rose disc, the American one (SLUS-21448).",
+                    "Copia ahí el .iso de tu propio disco de Rule of Rose, el americano (SLUS-21448).")};
+        } else {
+            text = {say("The disc image cannot be used:", "La imagen del disco no sirve:"), ""};
+            text.insert(text.end(), bad.begin(), bad.end());
+            text.insert(text.end(), {"", say("It has to be the .iso of your own Rule of Rose disc, the American one (SLUS-21448), in this folder:",
+                    "Tiene que ser el .iso de tu propio disco de Rule of Rose, el americano (SLUS-21448), en esta carpeta:"), "  " + g_folder});
+        }
+        if (ask(say("Rule of Rose: no disc", "Rule of Rose: falta el disco"), text, {}, say("X  look again     O  leave", "X  buscar otra vez     O  salir")) < 0) {
+            err = say("no disc image in ", "no hay imagen del disco en ") + g_folder;
+            close_board();
+            return false;
+        }
+    }
+    int n = 0;
+    if (good.size() > 1) {
+        n = ask("Rule of Rose", {say("There are several images of the disc. Which one?", "Hay varias imágenes del disco. ¿Cuál?")}, good,
+            say("Up, down  choose     X  play     O  leave", "Arriba, abajo  elegir     X  jugar     O  salir"));
+        if (n < 0) {
+            err = say("no disc image was chosen", "no se eligió ninguna imagen del disco");
+            close_board();
+            return false;
+        }
+    }
+    close_board();
+    g_opt.iso = good[(size_t)n];
+    return true;
+}
+
+// The end, told where it is seen.
+void start_failed(const char *why)
+{
+    ask(say("Rule of Rose stopped", "Rule of Rose se detuvo"), {why, "",
+        say("The whole story is in this file. To get help, send it:", "Todo lo que pasó está en este archivo. Para pedir ayuda, mándalo:"), "  " + g_folder + "/messages.txt"}, {},
+        say("X or O  leave", "X u O  salir"));
+}
+
+}  // namespace ror

@@ -10,10 +10,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#elif defined(__vita__)
-#include <sys/stat.h>
-#include <unistd.h>
-#else
+#elif !defined(__vita__)
 #include <sys/mman.h>
 #include <ucontext.h>
 #endif
@@ -50,6 +47,7 @@ static std::string g_arg_error __attribute__((init_priority(101)));
 static std::string g_setup_error __attribute__((init_priority(101)));
 static bool g_help;
 static bool g_launcher;             // opened with no options: the first screen
+static bool g_no_disc;              // --folder: there was none, and the player knows
 static std::string g_dropped __attribute__((init_priority(101)));      // the file dropped on the program
 
 static const char kUsage[] =
@@ -65,6 +63,9 @@ static const char kUsage[] =
     "  --card DIR          the memory card in slot 1 (default: ./ror-card)\n"
     "  --improve LIST      optional changes, off by default: all, or name[=value],...\n"
     "  --settings FILE     the same from a file, one name=value a line\n"
+    "  --folder DIR        everything is in DIR, as on a PS Vita: options.txt, if there is\n"
+    "                      one, and the disc's image, which needs no option; what goes\n"
+    "                      wrong is told on a plain screen and in messages.txt\n"
     "  --options FILE      options like these from a file, one a line with its value\n"
     "  --keys NAME         the keys: modern (the default) or classic\n"
     "  --prompts NAME      the menus' button pictures: auto (what was used last), keys or pad\n"
@@ -225,6 +226,13 @@ static void parse_args(int argc, char **argv)
                 break;
             }
             args.insert(args.begin() + (long)i + 1, more.begin(), more.end());
+        } else if (a == "--folder") {
+            const std::string dir = value("--folder");
+            std::vector<std::string> more;
+            if (!g_arg_error.empty() || !start_folder(dir, g_arg_error))
+                break;
+            read_options("options.txt", more);
+            args.insert(args.begin() + (long)i + 1, more.begin(), more.end());
         } else if (a == "--play") {
             launcher_play(g_arg_error);
         } else if (a == "--fullscreen") {
@@ -318,6 +326,8 @@ static void parse_args(int argc, char **argv)
         settings_default(g_arg_error);
     if (!g_opt.iso.empty() && !g_opt.disc.empty())
         g_arg_error = "--iso and --disc are exclusive";
+    if (g_opt.folder && g_arg_error.empty() && g_opt.iso.empty() && g_opt.disc.empty() && g_opt.elf.empty())
+        g_no_disc = !start_disc(g_arg_error);
 }
 
 }  // namespace ror
@@ -342,20 +352,11 @@ __attribute__((constructor(102))) static void ror_early_init()
     char **argv = __argv;
 #elif defined(__vita__)
 // Nobody gives a program options here, and only glibc would hand them to a
-// constructor. They come from a file in the program's folder, which is also the
-// current one: the names in it, and ./ror-card and the like, are in there.
-static const char kVitaFolder[] = "ux0:data/ruleofrose";
+// constructor. Everything is in one folder (start.cpp).
 __attribute__((constructor(102))) static void ror_early_init()
 {
-    mkdir(kVitaFolder, 0777);
-    if (chdir(kVitaFolder) != 0) {
-        g_arg_error = std::string("no folder ") + kVitaFolder;
-        return;
-    }
-    freopen("messages.txt", "w", stderr);
-    setvbuf(stderr, nullptr, _IOLBF, 1024);
-    static char name[] = "rorpc", option[] = "--options", file[] = "options.txt";
-    static char *argv[] = {name, option, file, nullptr};
+    static char name[] = "rorpc", option[] = "--folder", folder[] = "ux0:data/ruleofrose";
+    static char *argv[] = {name, option, folder, nullptr};
     const int argc = 3;
 #else
 __attribute__((constructor(102))) static void ror_early_init(int argc, char **argv, char **)
@@ -436,6 +437,13 @@ int main(int argc, char **argv)
         fputs("keys (action, modern, classic); key.ACTION=KEY,KEY in the settings file changes one:\n", stdout);
         keys_help(stdout);
         return 0;
+    }
+    if (!g_arg_error.empty() && g_opt.folder) {
+        fprintf(stderr, "[ror] exit %d: %s\n", EXIT_USAGE, g_arg_error.c_str());
+        if (!g_no_disc)
+            start_failed(g_arg_error.c_str());
+        fflush(stderr);
+        _Exit(EXIT_USAGE);
     }
     if (!g_arg_error.empty()) {
         fprintf(stderr, "rorpc: %s\n%s", g_arg_error.c_str(), kUsage);

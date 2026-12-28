@@ -151,8 +151,8 @@ Nothing was run.
 |---|---|
 | `host/disc_file.h` | done: the disc's image goes through `sceIoOpen` and `sceIoPread`, with 64 bits. Tried on Linux with calls of the same form (`tests/disc.cpp`). A disc given as a folder of files still goes through the C library, which is enough for files below 2 GB |
 | `host/crash.cpp` | no report: the system writes its own dump (G) |
-| `host/launcher.cpp` | no window to choose a file, no second process (`SDL_CreateProcess`), no `/proc/self/exe`: a list of the images in one folder, and the game in the same process |
-| `host/main.cpp` | options come from `ux0:data/ruleofrose/options.txt` (`--options`, port/README.md). That folder is the current one, so the card, the settings and the disc's image can be there by name alone. What the program says goes to `messages.txt` there |
+| `host/launcher.cpp` | not used: no window to choose a file, no second process (`SDL_CreateProcess`), no `/proc/self/exe` |
+| `host/start.cpp` | done, in its place (`--folder`, port/README.md): everything is in `ux0:data/ruleofrose`, the disc is the `.iso` that lies there, and what goes wrong is told on a plain screen, drawn by SDL's software renderer straight into the display's memory (`sceDisplaySetFrameBuf`), and in `messages.txt` |
 | `host/keep.cpp` | the quick save is a copy of the process (`fork`): off, as on Windows |
 | `host/gs.cpp`, `host/stage.cpp` | how many threads `hardware_concurrency()` gives and how large their stacks are (not looked at) |
 | `host/gsgl.cpp` | OpenGL 3.3: `gl_start` should fail and leave the drawing to the software GS (G) |

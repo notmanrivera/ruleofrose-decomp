@@ -237,7 +237,12 @@ static bool whole(Iso &iso, const std::string &path, std::vector<uint8_t> &out)
 VfsDisc::VfsDisc() : m_iso(new Iso) {}
 VfsDisc::~VfsDisc() { delete (Iso *)m_iso; }
 bool VfsDisc::open(const std::string &path, std::string &err) { return ((Iso *)m_iso)->open(path, err); }
-uint64_t VfsDisc::size() { return ((Iso *)m_iso)->size; }
+bool VfsDisc::ends()
+{
+    uint8_t last[2048];
+    Iso &iso = *(Iso *)m_iso;
+    return iso.size < sizeof last || iso.file.read((int64_t)(iso.size - sizeof last), last, sizeof last);
+}
 bool VfsDisc::whole(const std::string &path, std::vector<uint8_t> &out) { return ror::whole(*(Iso *)m_iso, path, out); }
 
 bool vfs_whole(const std::string &ps2_path, std::vector<uint8_t> &out)

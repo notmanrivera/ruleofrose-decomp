@@ -145,6 +145,8 @@ void last_stubs(char *out, size_t size)
     gfx_report();
     sound_report();
     fflush(stdout);
+    if (g_opt.folder && code != EXIT_FRAMES)
+        start_failed(why);
     if (g_opt.from_launcher && code != EXIT_FRAMES) {
         const std::string all = std::string(why) + "\n\nror-log.txt, in the folder of the saved games, says more.";
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Rule of Rose", all.c_str(), nullptr);
