@@ -305,6 +305,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `camera` | 1 | 0 | the right stick or the mouse takes the camera and turns it around her; L2, R2 or C gives it back to the game |
 | `music`, `voices`, `effects` | 1 | 1 | loudness of each, 0 to 2 (films keep theirs) |
 | `grain` | 1 | 1 | the film grain over the picture, 0 to 1 |
+| `finegrain` | 1 | 0 | the remaster's look: that grain drawn anew by the graphics card, small and soft as on film, most in the middle tones. As strong as the game wants it in each place, times `grain`; not on a PS Vita |
 | `resolution` | 2 | 1 | the picture drawn by the graphics card (OpenGL 3.3) so many times larger each way, 2 to 4; 1 is the original, drawn by the processor |
 | `card` | 1 | 0 | the graphics card draws the original size too: lighter for a slow processor, and nearly the same picture. On a PS Vita, its graphics chip; there 2 takes the GS's own texture filter, slower (`notes/VITA_GXM.md`). Not seen on a console yet |
 | `smooth` | 1 | 0 | 60 pictures a second instead of 30: between two pictures of the game, one with everything half way. The game itself goes as always. Drawn by the graphics card (OpenGL 3.3); without it, 30 |
@@ -315,7 +316,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `corners` | 0.5 | 0 | the remaster's look: soft shade where things meet, 0 to 1. Drawn by the graphics card, like the next two; menus, texts and films stay as they are, and `all` leaves the three alone |
 | `vignette` | 0.25 | 0 | ... the scene darker towards the edges of the picture, 0 to 1 |
 | `colour` | 0.5 | 0 | ... cool shadows, warm lights and more contrast, 0 to 1 |
-| `look=remaster` | | `original` | sets those three |
+| `look=remaster` | | `original` | sets those three and `finegrain` |
 | `find` | 1 | 0 | Brown leaves prints while he searches; a line says which room the trail goes on to, or why he gives up; he tries again when he is only stuck, and always comes when called |
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |
 | `glows` | 1 | 0 | the glow of a candle or lamp no longer cuts, along a straight line, the glow behind it (a fault of the game) |

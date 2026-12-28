@@ -133,6 +133,12 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theSt
 #ifdef ROR_ENHANCE
         param.m_level = (int)(self->m_level * g_enhance.grain);
         if (param.m_level == 0) return;
+        if (ror_fine_grain()) {
+            static unsigned int pictures;       // 30 a second, and film has 24
+            unsigned long long number = ++pictures * 4 / 5 & 0xFFFF;
+            i3dRenderStageCloseColorPacket(theStage, i3dPackGsRegWrite(i3dRenderStageOpenSortedColorPacket(theStage, 895.0f), GS_GRAIN, number << 16 | (unsigned)param.m_level));
+            return;
+        }
 #endif
         param.unk08 = 0;
         param.unk0C = 0;

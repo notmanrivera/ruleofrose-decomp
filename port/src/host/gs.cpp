@@ -2022,9 +2022,35 @@ static void hw_lost()
 bool gs_wants_card()
 {
     return g_enhance.resolution > 1 || g_enhance.card != 0.0f || g_enhance.smooth != 0.0f
-        || g_enhance.textures != 0.0f || !g_opt.dump_textures.empty() || g_enhance.corners != 0.0f || g_enhance.vignette != 0.0f || g_enhance.colour != 0.0f;
+        || g_enhance.textures != 0.0f || !g_opt.dump_textures.empty() || g_enhance.finegrain != 0.0f || g_enhance.corners != 0.0f || g_enhance.vignette != 0.0f || g_enhance.colour != 0.0f;
 }
 std::atomic<bool> g_card_draws{false};
+extern "C" int ror_fine_grain()
+{
+#ifdef __vita__
+    return 0;                   // gsgxm.cpp does not draw it: the game's own stays
+#else
+    return g_enhance.finegrain != 0.0f && g_card_draws;
+#endif
+}
+
+// The grain over what is drawn so far: the scene, and not the texts to come.
+static void hw_grain(uint64_t v)
+{
+    if (!g_hw_scale)
+        return;
+    hw_scene_done();
+    hw_flush();
+    const uint64_t frame = g.ctx[0].frame, sc = g.ctx[0].scissor;
+    const int x0 = (int)field(sc, 0, 11), x1 = (int)field(sc, 16, 11), y0 = (int)field(sc, 32, 11), y1 = (int)field(sc, 48, 11);
+    const uint32_t bw = field(frame, 16, 6);
+    Hw *t = bw && x1 >= x0 && y1 >= y0 ? hw_target(false, (int)field(frame, 24, 6), field(frame, 0, 9) * 32, bw, y1 + 1) : nullptr;
+    g_state_changed = true;
+    if (!t)
+        return;
+    gl_grain(t->image, x0, y0, x1 - x0 + 1, y1 - y0 + 1, ror_wide() ? 14.0f / 9 : 7.0f / 6, (float)(v & 0xFFFF), (unsigned)(v >> 16 & 0xFFFF));
+    t->dirty = true;
+}
 
 // Between two pictures: the option may have changed, unused textures go.
 static void hw_turn()
@@ -2469,6 +2495,7 @@ void gs_write(int reg, uint64_t v)
             local_copy();
         break;
     case 0x54: gs_image(&v, 1); break;
+    case GS_GRAIN: hw_grain(v); break;
     default: break;         // SIGNAL, FINISH, LABEL, TEXFLUSH, SCANMSK
     }
 }

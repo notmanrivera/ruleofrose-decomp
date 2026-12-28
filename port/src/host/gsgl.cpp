@@ -279,9 +279,47 @@ void main()
     oColor = vec4(vec3(1.0 - min(1.0, (1.0 - sum / all) * 1.8) * uStrength), 1.0);
 }
 )";
+// Film grain: soft specks at places a little out of line, some 1.8 dots of a
+// screen of 1080 lines, whatever the picture's size. Film shows it most in
+// the middle tones, little in the lights and none in black.
+const char kGrain[] = R"(#version 330 core
+uniform sampler2D uPicture;
+uniform vec4 uCell;             // a dot, in specks: across, down; a turn: cosine, sine
+uniform float uStrength;
+uniform int uNumber;
+out vec4 oColor;
+uint mixed(uvec3 v)
+{
+    v = v * 1664525u + 1013904223u;
+    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+    v ^= v >> 16u;
+    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+    return v.x ^ v.z;
+}
+void main()
+{
+    vec4 c = texelFetch(uPicture, ivec2(gl_FragCoord.xy), 0);
+    vec2 p = gl_FragCoord.xy * uCell.xy;
+    p = mat2(uCell.z, uCell.w, -uCell.w, uCell.z) * p + 4096.0;
+    ivec2 cell = ivec2(floor(p));
+    float sum = 0.0, all = 0.0;
+    for (int y = -1; y <= 1; y++)
+        for (int x = -1; x <= 1; x++) {
+            uint r = mixed(uvec3(cell + ivec2(x, y), uNumber));
+            vec2 to = vec2(cell + ivec2(x, y)) + 0.2 + 0.6 * vec2(r & 255u, r >> 8u & 255u) / 255.0 - p;
+            float w = exp(-2.5 * dot(to, to));
+            // two numbers added: near the bell curve of real grain
+            sum += w * (float(r >> 16u & 255u) + float(r >> 24u) - 255.0) / 104.0;
+            all += w * w;
+        }
+    float light = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+    float much = 2.6 * sqrt(light) * (1.0 - light);
+    oColor = vec4(clamp(c.rgb + sum / sqrt(all) * much * uStrength, 0.0, 1.0), c.a);
+}
+)";
 GLuint g_show, g_empty;
 GLint g_from, g_bright, g_look;
-GLuint g_corners, g_corners_blur;
+GLuint g_corners, g_corners_blur, g_grain;
 Image g_cut;                    // see uCut
 GLint g_mark;
 bool g_shared;
@@ -354,6 +392,14 @@ bool make_program()
     g_corners_blur = gl.CreateProgram();
     gl.AttachShader(g_corners_blur, sv);
     gl.AttachShader(g_corners_blur, sb);
+    const GLuint sg = shader(GL_FRAGMENT_SHADER, kGrain);
+    g_grain = gl.CreateProgram();
+    gl.AttachShader(g_grain, sv);
+    gl.AttachShader(g_grain, sg);
+    if (!sg || !link(g_grain))
+        return false;
+    gl.UseProgram(g_grain);
+    gl.Uniform1i(gl.GetUniformLocation(g_grain, "uPicture"), 1);
     if (!sv || !sf || !sc || !sb || !link(g_program) || !link(g_show) || !link(g_corners) || !link(g_corners_blur))
         return false;
     for (const GLuint p : {g_corners, g_corners_blur}) {
@@ -713,6 +759,44 @@ void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scen
     gl.ReadPixels(scene ? 0 : x, scene ? 0 : y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
 }
 
+// The picture so far, for a shader to read while it is drawn on: texture 1.
+static void copy_of(const Image &target)
+{
+    const int w = target.w * g_scale, h = target.h * g_scale;
+    if (w > g_copy_w || h > g_copy_h) {
+        if (g_copy)
+            gl.DeleteTextures(1, &g_copy);
+        g_copy_w = SDL_max(w, g_copy_w);
+        g_copy_h = SDL_max(h, g_copy_h);
+        g_copy = new_texture(g_copy_w, g_copy_h, false, nullptr);
+    }
+    gl.BindFramebuffer(GL_FRAMEBUFFER, target.frame);
+    gl.ActiveTexture(GL_TEXTURE1);
+    gl.BindTexture(GL_TEXTURE_2D, g_copy);
+    gl.CopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+}
+
+void gl_grain(int target, int x, int y, int w, int h, float across, float level, unsigned number)
+{
+    const Image &t = g_images[(size_t)target];
+    copy_of(t);
+    gl.BindFramebuffer(GL_FRAMEBUFFER, t.frame);
+    gl.Viewport(0, 0, t.w * g_scale, t.h * g_scale);
+    gl.Enable(GL_SCISSOR_TEST);
+    gl.Scissor(x * g_scale, y * g_scale, w * g_scale, h * g_scale);
+    gl.Disable(GL_BLEND);
+    gl.Disable(GL_DEPTH_TEST);
+    gl.ColorMask(1, 1, 1, 0);
+    gl.BindVertexArray(g_empty);
+    gl.UseProgram(g_grain);
+    const float down = 1080.0f / (448 * g_scale), speck = SDL_max(1.8f, down * across);
+    const float turn = 0.6f + 2.4f * (float)(number % 64);
+    uniform4f()(gl.GetUniformLocation(g_grain, "uCell"), down * across / speck, down / speck, SDL_cosf(turn), SDL_sinf(turn));
+    gl.Uniform1f(gl.GetUniformLocation(g_grain, "uStrength"), level * 0.0002f);
+    gl.Uniform1i(gl.GetUniformLocation(g_grain, "uNumber"), (GLint)number);
+    gl.DrawArrays(GL_TRIANGLES, 0, 3);
+}
+
 void gl_corners(int target, int depth, int rows, float zero, float slope, float across, float strength)
 {
     static Image shade;
@@ -798,18 +882,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
     if (s.depth >= 0)
         g_scene.depth = s.depth;
     if (read || own) {
-        const int w = target.w * g_scale, h = target.h * g_scale;
-        if (w > g_copy_w || h > g_copy_h) {
-            if (g_copy)
-                gl.DeleteTextures(1, &g_copy);
-            g_copy_w = SDL_max(w, g_copy_w);
-            g_copy_h = SDL_max(h, g_copy_h);
-            g_copy = new_texture(g_copy_w, g_copy_h, false, nullptr);
-        }
-        gl.BindFramebuffer(GL_FRAMEBUFFER, target.frame);
-        gl.ActiveTexture(GL_TEXTURE1);
-        gl.BindTexture(GL_TEXTURE_2D, g_copy);
-        gl.CopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
+        copy_of(target);
     }
     gl.BindFramebuffer(GL_FRAMEBUFFER, g_pass);
     gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, target.texture, 0);

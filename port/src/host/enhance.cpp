@@ -48,6 +48,7 @@ constexpr EnhanceEntry kEnhance[] = {
     {"voices", &RorEnhance::voices, 1, 1, 0, 2, 0.25f, "Voices", "loudness of the voices, not in films"},
     {"effects", &RorEnhance::effects, 1, 1, 0, 2, 0.25f, "Sounds", "loudness of steps, doors, blows and the rest"},
     {"grain", &RorEnhance::grain, 1, 1, 0, 1, 0.25f, "Film grain", "the noise over the picture; 0 takes it away"},
+    {"finegrain", &RorEnhance::finegrain, 0, 1, 0, 1, 1, "Fine grain", "remaster: the grain small and soft, as film has it; the graphics card draws it"},
     {"resolution", &RorEnhance::resolution, 1, 2, 1, 4, 1, "Sharper picture", "drawn by the graphics card, so many times the original size"},
     {"card", &RorEnhance::card, 0, 1, 0, CARD_MOST, 1, "Lighter drawing", "the graphics card draws the original size too: for slow processors"},
     {"glows", &RorEnhance::glows, 0, 1, 0, 1, 0, "Whole glows", "the glow of a candle no longer cuts the one behind it"},
@@ -112,18 +113,18 @@ bool enhance_set(const std::string &item, std::string &err)
     if ((name == "all" || name == "none") && eq == std::string::npos) {
         for (const EnhanceEntry &e : kEnhance)
             if (name == "none" || (e.value != &RorEnhance::dress && e.value != &RorEnhance::coat && e.value != &RorEnhance::hide && e.value != &RorEnhance::dev
-                && e.value != &RorEnhance::textures && e.value != &RorEnhance::models && e.value != &RorEnhance::corners && e.value != &RorEnhance::vignette && e.value != &RorEnhance::colour))    // those are for who asks for them
+                && e.value != &RorEnhance::textures && e.value != &RorEnhance::models && e.value != &RorEnhance::finegrain && e.value != &RorEnhance::corners && e.value != &RorEnhance::vignette && e.value != &RorEnhance::colour))    // those are for who asks for them
                 g_enhance.*e.value = name == "all" ? e.on : e.off;
         return true;
     }
-    if (name == "look") {           // the remaster's three at once
+    if (name == "look") {           // the remaster's four at once
         const bool on = item == "look=remaster";
         if (!on && item != "look=original") {
             err = "look is original or remaster";
             return false;
         }
         for (const EnhanceEntry &e : kEnhance)
-            if (e.value == &RorEnhance::corners || e.value == &RorEnhance::vignette || e.value == &RorEnhance::colour)
+            if (e.value == &RorEnhance::finegrain || e.value == &RorEnhance::corners || e.value == &RorEnhance::vignette || e.value == &RorEnhance::colour)
                 g_enhance.*e.value = on ? e.on : e.off;
         return true;
     }
@@ -183,7 +184,7 @@ static bool g_playing;
 bool enhance_at_start(const EnhanceEntry &e)
 {
     static float RorEnhance::*const all[] = {&RorEnhance::resolution, &RorEnhance::card, &RorEnhance::letters, &RorEnhance::smooth, &RorEnhance::wide,
-        &RorEnhance::textures, &RorEnhance::models, &RorEnhance::corners, &RorEnhance::vignette, &RorEnhance::colour};
+        &RorEnhance::textures, &RorEnhance::models, &RorEnhance::finegrain, &RorEnhance::corners, &RorEnhance::vignette, &RorEnhance::colour};
     for (float RorEnhance::*v : all)
         if (e.value == v)
             return true;
@@ -366,7 +367,7 @@ void enhance_report()
 void enhance_help(FILE *f)
 {
     fprintf(f, "    %-10s story, original or nightmare: sets hurt, strike and boss\n", "difficulty");
-    fprintf(f, "    %-10s original or remaster: sets corners, vignette and colour\n", "look");
+    fprintf(f, "    %-10s original or remaster: sets finegrain, corners, vignette and colour\n", "look");
     for (const EnhanceEntry &e : kEnhance)
         fprintf(f, "    %-10s %s (on = %g, off = %g)\n", e.name, e.text, e.on, e.off);
 }

@@ -8,6 +8,7 @@
 struct RorEnhance {
     float music, voices, effects;   // loudness of each, 1 = the game's
     float grain;        // of the film grain over the picture, 1 = the game's
+    float finegrain;    // 1: that grain made anew, fine as film's
     float resolution;   // times the original picture each way, 1 = the game's
     float card;         // 1: the graphics card draws the original size too
     float glows;        // 1: a light's glow does not cut the one behind it
@@ -125,6 +126,10 @@ void ror_enhance_font(FntDataHdr *font);        // one is loaded
 
 // port/src/host/video.cpp
 void ror_rumble(int small, int big);            // the pad's motors: on or off, 0-255; below 0: as it was
+
+// port/src/host/gs.cpp
+int ror_fine_grain(void);                       // the graphics card draws the grain, told how much by GS_GRAIN
+enum { GS_GRAIN = 0x7F };                       // a register the GS does not have: strength, and the grain's number << 16
 
 // port/src/game/wide.cpp
 int ror_wide(void);                             // the picture made now is a 16:9 one

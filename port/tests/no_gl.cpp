@@ -20,6 +20,7 @@ void gl_free(int) {}
 void gl_load(int, int, int, const void *) {}
 void gl_store(int, int, int, void *) {}
 void gl_draw(const GlState &, const std::vector<GlVertex> &) {}
+void gl_grain(int, int, int, int, int, float, float, unsigned) {}
 void gl_corners(int, int, int, float, float, float, float) {}
 void gl_read(int, int, int, int, int, uint32_t *, bool) {}
 unsigned gl_show(int, int, int, int, int, int, bool) { return 0; }

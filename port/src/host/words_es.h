@@ -312,6 +312,7 @@ static const char *const kWordsEs[][2] = {
     {"Wide screen", "Pantalla ancha"}, {"sees more to the sides, for a 16:9 screen; films stay as they are", "se ve más a los lados, para pantallas 16:9; los videos no cambian"},
     {"Better models", "Modelos mejores"}, {"remaster: furniture at the next room, Jennifer at the next start", "remasterización: muebles en la próxima sala, Jennifer al reiniciar"},
     {"Restored textures", "Texturas restauradas"}, {"remaster: larger ones, from the textures folder", "remasterización: más grandes, de la carpeta textures"},
+    {"Fine grain", "Grano fino"}, {"remaster: the grain small and soft, as film has it; the graphics card draws it", "remasterización: el grano pequeño y suave, como el del cine; lo dibuja la tarjeta gráfica"},
     {"Shade in corners", "Sombra en rincones"}, {"remaster: soft shade where things meet; the graphics card draws it", "remasterización: sombra suave donde las cosas se tocan"},
     {"Dark edges", "Bordes oscuros"}, {"remaster: the scene darker towards the edges of the picture", "remasterización: la escena, más oscura hacia los bordes"},
     {"Film colours", "Color de cine"}, {"remaster: cool shadows, warm lights, more contrast", "remasterización: sombras frías, luces cálidas, más contraste"},

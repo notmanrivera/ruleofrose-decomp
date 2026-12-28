@@ -935,6 +935,7 @@ void gl_store(int target, int w, int h, void *pixels)
     }
 }
 
+void gl_grain(int, int, int, int, int, float, float, unsigned) {}       // never asked: ror_fine_grain
 void gl_corners(int, int, int, float, float, float, float) { once("--improve corners is not done here"); }
 
 void gl_draw(const GlState &s, const std::vector<GlVertex> &given)

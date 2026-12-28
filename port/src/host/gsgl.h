@@ -62,6 +62,8 @@ void gl_store(int target, int w, int h, void *pixels);
 void gl_draw(const GlState &s, const std::vector<GlVertex> &triangles);
 // Shade where things meet, over what `target` has now. A depth of `depth`
 // (0 to 65535) is zero + slope / distance; `across`: a pixel's width by its height.
+// Film grain over a part of it: `level` is the game's strength, `number` which grain, `across` how much wider than high a dot shows.
+void gl_grain(int target, int x, int y, int w, int h, float across, float level, unsigned number);
 void gl_corners(int target, int depth, int rows, float zero, float slope, float across, float strength);
 // In its own pixels; `scene`: with the remaster's colours and dark edges.
 void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene);
