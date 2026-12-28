@@ -55,10 +55,19 @@ static __inline__ void fixupU32(unsigned int *thePtr, unsigned int theBase)
 }
 extern const I3dVector D_00302A30[3];
 /* The view of the RAM that does not go through the cache; a PC has one view. */
-#ifdef TARGET_PC
+#ifdef ROR_GUEST_MOVED
+#define I3D_UNCACHED ((unsigned int)(__SIZE_TYPE__)ror_guest_ram & 0xF0000000U)
+#elif defined(TARGET_PC)
 #define I3D_UNCACHED 0U
 #else
 #define I3D_UNCACHED 0x30000000U
+#endif
+/* What `<< 4 >> 4` takes off a pointer that our own code follows: on the PS2
+   the rest is one too (the cached view), elsewhere only if it is put back. */
+#ifdef ROR_GUEST_MOVED
+#define I3D_SAME_VIEW I3D_UNCACHED
+#else
+#define I3D_SAME_VIEW 0U
 #endif
 extern int func_00228650(I3dTextureCache *, I3dTextureResource **, unsigned int);
 extern int func_0022ABC8(I3rItem *);
@@ -5540,7 +5549,7 @@ void func_002210F0(const I3rItemEntry *theItem, I3dPacketState *thePacket,
                 I3dDmaBuffer subBuf1[80];
                 I3dDmaBuffer subBuf2[80];
                 unsigned int subBlendMask3 = blendMask & 0x8;
-                unsigned int subAddrBase = (((outAddr + 0x7FU) & ~0x7FU) << 4) >> 4;
+                unsigned int subAddrBase = ((((outAddr + 0x7FU) & ~0x7FU) << 4) >> 4) | I3D_SAME_VIEW;
                 unsigned int *subAddresses = (unsigned int *)(__SIZE_TYPE__)subAddrBase;
                 unsigned int subBlendMask4 = blendMask & 0x10;
                 I3rItemData *subData = entry->m_itemData;
