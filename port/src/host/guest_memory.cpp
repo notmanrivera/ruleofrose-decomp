@@ -176,6 +176,20 @@ bool guest_load_elf(const std::string &path, std::string &err)
     return load_elf(elf, path, err);
 }
 
+// The EE has no infinity and no NaN: 0x7FFFFFFF is its largest float, and the
+// game starts from it where it looks for the nearest or sorts by depth. On a
+// PC that is a NaN and every comparison with it is false. These are all the
+// ones its code loads as a float from its data; two more are constants in the
+// source (DogLightPool::getNearestPoint, the camera's nearest path).
+static void largest_floats()
+{
+    for (uint32_t at : {0x002F1ED0u, 0x002F2240u, 0x002F2FB0u}) {
+        uint32_t *v = (uint32_t *)(uintptr_t)at;
+        if ((*v & 0x7FFFFFFF) == 0x7FFFFFFF)
+            *v &= 0xFF7FFFFF;
+    }
+}
+
 static bool load_elf(const std::vector<uint8_t> &elf, const std::string &path, std::string &err)
 {
     std::string sum = sha1_hex(elf.data(), elf.size());
@@ -220,6 +234,7 @@ static bool load_elf(const std::vector<uint8_t> &elf, const std::string &path, s
         err = "no PT_LOAD segment";
         return false;
     }
+    largest_floats();
     return true;
 }
 

@@ -169,7 +169,11 @@ extern "C" void func_0013E548(MagScene *self)
                     }
                 }
             }
+#ifdef TARGET_PS2
             static const unsigned int lowest = 0xFFFFFFFF;  // the EE's most negative float
+#else
+            static const unsigned int lowest = 0xFF7FFFFF;  // elsewhere that one is not a number
+#endif
             float best = *(const float *)&lowest;
             int bestPath = -1;
             int bestMap = -1;

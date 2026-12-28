@@ -1519,7 +1519,11 @@ I3dLightState *DogLightPool::apply(void *theTarget, int theSet, float theScale, 
 // 0x001129CC: the point light of set theSet nearest to thePos, or -1.
 int DogLightPool::getNearestPoint(int theSet, const float *thePos)
 {
-    static const int sMaxDist = 0x7FFFFFFF;
+#ifdef TARGET_PS2
+    static const int sMaxDist = 0x7FFFFFFF;     // the EE's largest float
+#else
+    static const int sMaxDist = 0x7F7FFFFF;     // elsewhere that one is not a number
+#endif
     unsigned int mask = m_set[theSet][DOG_LIGHT_POINT];
     int best = -1;
     float d = *(const float *)&sMaxDist;
