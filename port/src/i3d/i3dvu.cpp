@@ -910,3 +910,29 @@ static void testScale(unsigned int test)
     }
     func_00237360(test & 1 ? in : out, in, (int)(test % 65) - 32.0f);
 }
+
+static unsigned int transformRay(void *out, const void *first, const void *second)
+{
+    const I3dMatrix &matrix = *(const I3dMatrix *)first;
+    const I3dVector *in = (const I3dVector *)second;
+    I3dVector result[2];
+    for (int row = 0; row < 2; ++row) {
+        for (int lane = 0; lane < 3; ++lane) {
+            float value = vuMul(matrix[0][lane], in[row][0]);
+            for (int axis = 1; axis < 3; ++axis)
+                value = vuAdd(value, vuMul(matrix[axis][lane], in[row][axis]));
+            result[row][lane] = row ? value : vuAdd(value, matrix[3][lane]);
+        }
+        result[row][3] = in[row][3];
+    }
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel ray312A0(0x002312A0, I3dKernel::Memory, 2 * sizeof(I3dVector),
+                                 sizeof(I3dMatrix), 2 * sizeof(I3dVector), transformRay);
+
+void func_002312A0(I3dVector *out, const I3dMatrix matrix, const float *ray)
+{
+    ray312A0.run(out, matrix, ray);
+}
