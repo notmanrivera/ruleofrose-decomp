@@ -368,8 +368,10 @@ bool Vu::upper(uint32_t c)
         case MUL: o.f[k] = x * y; break;
         case MADD: o.f[k] = in(acc.f[k]) + ps2_float(x * y); break;
         case MSUB: o.f[k] = in(acc.f[k]) - ps2_float(x * y); break;
-        case MAX: o.f[k] = a.f[k] > b.f[k] ? a.f[k] : b.f[k]; break;
-        case MINI: o.f[k] = a.f[k] < b.f[k] ? a.f[k] : b.f[k]; break;
+        // The bits, not the floats: as floats GCC 15 makes it one maxss, which
+        // gives 0 for a denormal, and small whole numbers go through here.
+        case MAX: o.u[k] = a.f[k] > b.f[k] ? a.u[k] : b.u[k]; break;
+        case MINI: o.u[k] = a.f[k] < b.f[k] ? a.u[k] : b.u[k]; break;
         }
         o.f[k] = ps2_float(o.f[k]);
     }
