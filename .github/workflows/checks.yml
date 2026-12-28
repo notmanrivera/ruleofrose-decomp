@@ -95,3 +95,32 @@ jobs:
           -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/mingw-i686.cmake
       - name: Build rorpc.exe
         run: cmake --build build/port-mingw
+
+  # The same build for 32-bit ARM (the PS Vita's processor), run under
+  # qemu-arm. g++-multilib and this compiler exclude each other: its own job.
+  port-arm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ARM cross compiler and emulator
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends cmake ninja-build \
+            g++-arm-linux-gnueabihf qemu-user
+      - name: Configure
+        run: cmake -S port -B build/port-arm -G Ninja -DROR_SDL3=fetch
+          -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/linux-armhf.cmake
+      - name: Build
+        run: cmake --build build/port-arm
+      - name: Smoke test under qemu-arm (headless, no ELF, no disc)
+        run: port/tools/smoke.sh build/port-arm/rorpc build/port-arm/rorpc-smoke.log
+        env:
+          ROR_RUN: qemu-arm -L /usr/arm-linux-gnueabihf
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: port-arm-report
+          path: |
+            build/port-arm/gen/missing.tsv
+            build/port-arm/rorpc-smoke.log
+          if-no-files-found: ignore

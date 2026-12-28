@@ -51,6 +51,22 @@ cmake -S port -B build/port-mingw -G Ninja \
 cmake --build build/port-mingw
 ```
 
+**32-bit ARM Linux** (ARMv7-A with NEON and hard float, the processor of the
+PS Vita), cross-built and run under `qemu-arm`:
+
+```sh
+sudo apt-get install cmake ninja-build python3 g++-arm-linux-gnueabihf qemu-user
+cmake -S port -B build/port-arm -G Ninja -DROR_SDL3=fetch \
+    -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/linux-armhf.cmake
+cmake --build build/port-arm
+ROR_RUN="qemu-arm -L /usr/arm-linux-gnueabihf" port/tools/smoke.sh build/port-arm/rorpc
+```
+
+`-DROR_ARM_MODE=thumb` builds Thumb-2 code. It passes the smoke test and nothing
+more: it has not been run with the game's data nor on a real ARM machine. On
+Ubuntu `g++-arm-linux-gnueabihf` and `g++-multilib` exclude each other, so it
+needs a machine or a container of its own, not `docker/port`.
+
 MSVC is not supported: the game's sources name the functions still in
 assembly with GCC's `__asm__("label")`, which MSVC does not have. clang
 (`-target i686-pc-windows-gnu`) should work like MinGW but was not tried.
@@ -482,6 +498,9 @@ usual reasons:
 - `tools/virtual_check.py OBJDUMP game.o SLUS_214.48`: virtual functions
   declared without an argument that the function they reach reads. On the PS2
   the register still holds the caller's value; here it is garbage.
+
+With `--aapcs`, `call_check.py` tells which of its rows also go wrong on ARM,
+where a missing argument moves the others in fewer cases.
 
 For a wrong picture, `--gs-trace N:FILE` lists what the GS and VIF1 received
 in the two vsyncs before vsync N.
