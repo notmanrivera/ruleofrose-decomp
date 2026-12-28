@@ -23,735 +23,735 @@ void gamHoldNoise(GamMan *, int);
 int fntFillRect(FntCanvas *, int, int, int, int);
 }
 
-extern "C" int mnuRpkDraw(MnuRpk *arg0)
+extern "C" int mnuRpkDraw(MnuRpk *self)
 {
     int i;
-    MnuSprElem *p;
+    MnuSprElem *spr;
 
-    if (arg0->m_active == 0) {
+    if (self->m_active == 0) {
         return 0;
     }
-    if (mnuRpkBeginPacket(arg0, 0) != 0) {
+    if (mnuRpkBeginPacket(self, 0) != 0) {
         return 1;
     }
-    for (i = 0; i < arg0->m_sprCount; i++) {
-        p = arg0->m_sprTbl + i;
-        if (p->m_layer == 0 && !(p->m_flags & 2)) {
-            sprStepMove(arg0, p);
-            sprStepAnim(arg0, p);
-            sprStepColor(arg0, p);
+    for (i = 0; i < self->m_sprCount; i++) {
+        spr = self->m_sprTbl + i;
+        if (spr->m_layer == 0 && !(spr->m_flags & 2)) {
+            sprStepMove(self, spr);
+            sprStepAnim(self, spr);
+            sprStepColor(self, spr);
 #ifdef ROR_ENHANCE
-            ror_enhance_chosen(p, true);
+            ror_enhance_chosen(spr, true);
 #endif
-            sprDraw(arg0, p, 0);
+            sprDraw(self, spr, 0);
 #ifdef ROR_ENHANCE
-            ror_enhance_chosen(p, false);
-#endif
-        }
-    }
-    for (i = 0; i < arg0->m_sprCount; i++) {
-        p = arg0->m_sprTbl + i;
-        if (p->m_layer > 0 && !(p->m_flags & 2)) {
-            sprStepMove(arg0, p);
-            sprStepAnim(arg0, p);
-            sprStepColor(arg0, p);
-#ifdef ROR_ENHANCE
-            ror_enhance_chosen(p, true);
-#endif
-            sprDraw(arg0, p, 0);
-#ifdef ROR_ENHANCE
-            ror_enhance_chosen(p, false);
+            ror_enhance_chosen(spr, false);
 #endif
         }
     }
-    mnuRpkEndPacket(arg0, 0);
-    mnuRpkDrawLastPicture(arg0);
+    for (i = 0; i < self->m_sprCount; i++) {
+        spr = self->m_sprTbl + i;
+        if (spr->m_layer > 0 && !(spr->m_flags & 2)) {
+            sprStepMove(self, spr);
+            sprStepAnim(self, spr);
+            sprStepColor(self, spr);
+#ifdef ROR_ENHANCE
+            ror_enhance_chosen(spr, true);
+#endif
+            sprDraw(self, spr, 0);
+#ifdef ROR_ENHANCE
+            ror_enhance_chosen(spr, false);
+#endif
+        }
+    }
+    mnuRpkEndPacket(self, 0);
+    mnuRpkDrawLastPicture(self);
     return 0;
 }
 
-extern "C" void mnuRpkDrawLastPicture(MnuRpk *arg0)
+extern "C" void mnuRpkDrawLastPicture(MnuRpk *self)
 {
-    int temp_s0;
-    unsigned long long temp_s3;
-    unsigned long long temp_s2;
-    unsigned long long temp_s1;
-    unsigned long long temp_s0_2;
-    int c;
+    int fbAddr;
+    unsigned long long pos0;
+    unsigned long long pos1;
+    unsigned long long uv0;
+    unsigned long long uv1;
+    int luma;
 
-    if ((arg0->m_renderCtx[1] != 0) && (mnuRpkBeginPacket(arg0, 1) == 0)) {
-        temp_s0 = (MagSystem::m_current_system->m_frame & 1) ? 0 : 0xE00;
-        arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
-        arg0->m_packet = func_0021B5A0(arg0->m_packet, arg0->m_renderCtx[1]);
-        arg0->m_packet = func_0021B550(arg0->m_packet, 6, (0x24020000 | temp_s0) | ((unsigned long long)0x9000 << 18));
-        arg0->m_packet = func_0021B550(arg0->m_packet, 0x14, 0x60);
-        arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
-        temp_s3 = func_0021C940(0x7000, 0x7200, 0x80000);
-        temp_s2 = func_0021C940(0x9000, 0x8E00, 0x80000);
-        temp_s1 = func_0021C928(8, 7);
-        temp_s0_2 = func_0021C928(0x2008, 0x1C07);
-        c = arg0->m_fadeLuma;
-        arg0->m_packet = func_0021C1A0(arg0->m_packet, temp_s3, temp_s2, temp_s1, temp_s0_2, func_0021C8C8(c, c, c, 0x80, 1.0f));
-        mnuRpkEndPacket(arg0, 1);
+    if ((self->m_renderCtx[1] != 0) && (mnuRpkBeginPacket(self, 1) == 0)) {
+        fbAddr = (MagSystem::m_current_system->m_frame & 1) ? 0 : 0xE00;
+        self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
+        self->m_packet = func_0021B5A0(self->m_packet, self->m_renderCtx[1]);
+        self->m_packet = func_0021B550(self->m_packet, 6, (0x24020000 | fbAddr) | ((unsigned long long)0x9000 << 18));
+        self->m_packet = func_0021B550(self->m_packet, 0x14, 0x60);
+        self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
+        pos0 = func_0021C940(0x7000, 0x7200, 0x80000);
+        pos1 = func_0021C940(0x9000, 0x8E00, 0x80000);
+        uv0 = func_0021C928(8, 7);
+        uv1 = func_0021C928(0x2008, 0x1C07);
+        luma = self->m_fadeLuma;
+        self->m_packet = func_0021C1A0(self->m_packet, pos0, pos1, uv0, uv1, func_0021C8C8(luma, luma, luma, 0x80, 1.0f));
+        mnuRpkEndPacket(self, 1);
     }
 }
 
-extern "C" int mnuRpkStep(MnuRpk *arg0)
+extern "C" int mnuRpkStep(MnuRpk *self)
 {
     int i;
 
-    if (arg0->m_active == 0) {
+    if (self->m_active == 0) {
         return 0;
     }
-    for (i = 0; i < arg0->m_sprCount; i++) {
-        MnuSprElem *p = arg0->m_sprTbl + i;
-        if (p->m_layer == 0) {
-            sprStepTexFrame(arg0, p);
+    for (i = 0; i < self->m_sprCount; i++) {
+        MnuSprElem *spr = self->m_sprTbl + i;
+        if (spr->m_layer == 0) {
+            sprStepTexFrame(self, spr);
         }
     }
-    for (i = 0; i < arg0->m_sprCount; i++) {
-        MnuSprElem *p = arg0->m_sprTbl + i;
-        if (p->m_layer > 0) {
-            sprStepTexFrame(arg0, p);
+    for (i = 0; i < self->m_sprCount; i++) {
+        MnuSprElem *spr = self->m_sprTbl + i;
+        if (spr->m_layer > 0) {
+            sprStepTexFrame(self, spr);
         }
     }
     return 0;
 }
 
-extern "C" int mnuRpkTerm(MnuRpk *arg0)
+extern "C" int mnuRpkTerm(MnuRpk *self)
 {
-    if (arg0->m_sprTbl == 0) return -1;
-    sprTexRelease(&arg0->m_loader);
-    heapFree(arg0->m_sprTbl);
-    arg0->m_sprTbl = 0;
-    FntDataHdr **p = &arg0->m_font;
-    int *q = &arg0->m_active;
-    if (*p != 0) *p = 0;
-    *q = 0;
+    if (self->m_sprTbl == 0) return -1;
+    sprTexRelease(&self->m_loader);
+    heapFree(self->m_sprTbl);
+    self->m_sprTbl = 0;
+    FntDataHdr **fontPtr = &self->m_font;
+    int *activePtr = &self->m_active;
+    if (*fontPtr != 0) *fontPtr = 0;
+    *activePtr = 0;
     return 0;
 }
 
-extern "C" void mnuRpkInitSprites(MnuRpk *arg0, MnuRpkInitEnt *arg1)
+extern "C" void mnuRpkInitSprites(MnuRpk *self, MnuRpkInitEnt *entries)
 {
-    MnuRpkInitEnt *var_s0;
-    int temp_a1;
-    int temp_a2;
-    int temp_v1;
+    MnuRpkInitEnt *entry;
+    int sprNo;
+    int frame;
+    int sprId;
     int x, y, z;
-    if (arg1->m_id != -1) {
-        var_s0 = arg1;
+    if (entries->m_id != -1) {
+        entry = entries;
         do {
-            sprSetTracks(arg0, var_s0->m_id, var_s0->m_tracks);
-            arg0->m_sprTbl[var_s0->m_id].m_vis0C = var_s0->m_vis0C;
-            arg0->m_sprTbl[var_s0->m_id].m_vis10 = var_s0->m_vis10;
-            arg0->m_sprTbl[var_s0->m_id].m_iconId = var_s0->m_iconId;
-            arg0->m_sprTbl[var_s0->m_id].m_layer = var_s0->m_layer;
-            temp_v1 = var_s0->m_id;
-            x = var_s0->m_position.x;
-            y = var_s0->m_position.y;
-            z = var_s0->m_position.z;
-            arg0->m_sprTbl[temp_v1].m_basePos[0] = x;
-            arg0->m_sprTbl[temp_v1].m_basePos[1] = y;
-            arg0->m_sprTbl[temp_v1].m_basePos[2] = z;
-            temp_a1 = var_s0->m_id;
-            temp_a2 = var_s0->m_frame;
-            var_s0++;
-            sprSetTrackNo(arg0, temp_a1, temp_a2);
-        } while (var_s0->m_id != -1);
+            sprSetTracks(self, entry->m_id, entry->m_tracks);
+            self->m_sprTbl[entry->m_id].m_vis0C = entry->m_vis0C;
+            self->m_sprTbl[entry->m_id].m_vis10 = entry->m_vis10;
+            self->m_sprTbl[entry->m_id].m_iconId = entry->m_iconId;
+            self->m_sprTbl[entry->m_id].m_layer = entry->m_layer;
+            sprId = entry->m_id;
+            x = entry->m_position.x;
+            y = entry->m_position.y;
+            z = entry->m_position.z;
+            self->m_sprTbl[sprId].m_basePos[0] = x;
+            self->m_sprTbl[sprId].m_basePos[1] = y;
+            self->m_sprTbl[sprId].m_basePos[2] = z;
+            sprNo = entry->m_id;
+            frame = entry->m_frame;
+            entry++;
+            sprSetTrackNo(self, sprNo, frame);
+        } while (entry->m_id != -1);
     }
 }
 
-extern "C" int mnuRpkOpenFont(MnuRpk *arg0, const char *arg1, int arg2)
+extern "C" int mnuRpkOpenFont(MnuRpk *self, const char *fontName, int slot)
 {
-    int font = arg2;
-    FntDataHdr **p;
+    int font = slot;
+    FntDataHdr **fontPtr;
     if (font == 0) return 1;
     if (font == 1) font = 0;
     // The slot stride precedes the object's member displacement in this API.
-    p = (FntDataHdr **)(font * sizeof(FntDataHdr *) + (unsigned int)arg0
+    fontPtr = (FntDataHdr **)(font * sizeof(FntDataHdr *) + (unsigned int)self
                        + offsetof(MnuRpk, m_font));
-    if (*p != 0) return 0;
-    if (arg0->m_useOwnFont == 1) {
-        SprTexture *sub = &arg0->m_loader;
-        int n = sprTexFindFile(sub, arg1);
-        if (n < 0) return 1;
+    if (*fontPtr != 0) return 0;
+    if (self->m_useOwnFont == 1) {
+        SprTexture *sub = &self->m_loader;
+        int fileIdx = sprTexFindFile(sub, fontName);
+        if (fileIdx < 0) return 1;
         BedPfh *pfh = sub->m_pfh;
-        FntDataHdr *top = (FntDataHdr *)pfh->getFileTop(n);
-        *p = top;
+        FntDataHdr *top = (FntDataHdr *)pfh->getFileTop(fileIdx);
+        *fontPtr = top;
         g_loadedFontHdr = top;
-        fntSetFont(&arg0->m_canvas[font], *p);
+        fntSetFont(&self->m_canvas[font], *fontPtr);
     } else {
-        *p = g_loadedFontHdr;
-        fntSetFont(&arg0->m_canvas[font], *p);
+        *fontPtr = g_loadedFontHdr;
+        fntSetFont(&self->m_canvas[font], *fontPtr);
     }
     return 0;
 }
 
-extern "C" int sprSetTracks(MnuRpk *arg0, int arg1, MnuSpriteTrack *arg2)
+extern "C" int sprSetTracks(MnuRpk *self, int sprNo, MnuSpriteTrack *tracks)
 {
-    MnuSprElem *p;
+    MnuSprElem *spr;
 
-    if (arg0->m_sprTbl == 0) {
+    if (self->m_sprTbl == 0) {
         return 1;
     }
-    if (arg1 >= arg0->m_sprCount) {
+    if (sprNo >= self->m_sprCount) {
         return 1;
     }
-    p = &arg0->m_sprTbl[arg1];
-    p->m_sprites = arg2;
-    p->m_no = 0;
-    p->m_key = 0;
-    p->m_frame = arg2->m_keys->m_id;
-    p->m_attr = arg2->m_keys->m_flags & 0xFF0000;
-    p->m_num = sprCountTracks(arg0, arg2);
+    spr = &self->m_sprTbl[sprNo];
+    spr->m_sprites = tracks;
+    spr->m_no = 0;
+    spr->m_key = 0;
+    spr->m_frame = tracks->m_keys->m_id;
+    spr->m_attr = tracks->m_keys->m_flags & 0xFF0000;
+    spr->m_num = sprCountTracks(self, tracks);
     return 0;
 }
 
-extern "C" int sprSetTrackNo(MnuRpk *arg0, int arg1, int arg2)
+extern "C" int sprSetTrackNo(MnuRpk *self, int sprNo, int trackNo)
 {
-    MnuSprElem *p = arg0->m_sprTbl;
-    MnuSpriteTrack *temp_a0;
+    MnuSprElem *spr = self->m_sprTbl;
+    MnuSpriteTrack *track;
 
-    p += arg1;
-    if (arg2 >= p->m_num) {
+    spr += sprNo;
+    if (trackNo >= spr->m_num) {
         return 1;
     }
-    p->m_no = arg2;
-    p->m_key = 0;
-    temp_a0 = &p->m_sprites[arg2];
-    p->m_frame = temp_a0->m_keys->m_id;
-    p->m_attr = temp_a0->m_keys->m_flags & 0xFF0000;
+    spr->m_no = trackNo;
+    spr->m_key = 0;
+    track = &spr->m_sprites[trackNo];
+    spr->m_frame = track->m_keys->m_id;
+    spr->m_attr = track->m_keys->m_flags & 0xFF0000;
     return 0;
 }
 
-extern "C" int sprSetTrackNoOf(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
+extern "C" int sprSetTrackNoOf(MnuRpk *self, MnuSprElem *spr, int trackNo)
 {
-    MnuSpriteTrack *temp_a0;
+    MnuSpriteTrack *track;
 
-    if (arg2 >= arg1->m_num) {
+    if (trackNo >= spr->m_num) {
         return 1;
     }
-    arg1->m_no = arg2;
-    arg1->m_key = 0;
-    temp_a0 = &arg1->m_sprites[arg2];
-    arg1->m_frame = temp_a0->m_keys->m_id;
-    arg1->m_attr = temp_a0->m_keys->m_flags & 0xFF0000;
+    spr->m_no = trackNo;
+    spr->m_key = 0;
+    track = &spr->m_sprites[trackNo];
+    spr->m_frame = track->m_keys->m_id;
+    spr->m_attr = track->m_keys->m_flags & 0xFF0000;
     return 0;
 }
 
-extern "C" int sprSetKey(MnuRpk *arg0, int arg1, int arg2)
+extern "C" int sprSetKey(MnuRpk *self, int sprNo, int keyNo)
 {
-    MnuSprElem *p = &arg0->m_sprTbl[arg1];
-    MnuSpriteTrack *q = &p->m_sprites[p->m_no];
-    int key = arg2;
+    MnuSprElem *spr = &self->m_sprTbl[sprNo];
+    MnuSpriteTrack *track = &spr->m_sprites[spr->m_no];
+    int key = keyNo;
 
-    if (arg2 >= q->m_count) {
+    if (keyNo >= track->m_count) {
         return 1;
     }
-    p->m_key = arg2;
-    MnuSpriteKey *frame = q->m_keys;
+    spr->m_key = keyNo;
+    MnuSpriteKey *frame = track->m_keys;
     frame += key;
-    p->m_frame = frame->m_id;
-    frame = q->m_keys;
+    spr->m_frame = frame->m_id;
+    frame = track->m_keys;
     frame += key;
-    p->m_attr = frame->m_flags & 0xFF0000;
+    spr->m_attr = frame->m_flags & 0xFF0000;
     return 0;
 }
 
-extern "C" int sprSetMotionTracks(MnuRpk *arg0, int arg1, MnuMotionTrack *arg2)
+extern "C" int sprSetMotionTracks(MnuRpk *self, int sprNo, MnuMotionTrack *tracks)
 {
-    MnuSprElem *p;
+    MnuSprElem *spr;
 
-    if (arg0->m_sprTbl == 0) {
+    if (self->m_sprTbl == 0) {
         return 1;
     }
-    if (arg1 >= arg0->m_sprCount) {
+    if (sprNo >= self->m_sprCount) {
         return 1;
     }
-    p = &arg0->m_sprTbl[arg1];
-    p->m_motionTracks = arg2;
-    p->m_motion = 0;
-    p->m_step = 0;
-    p->m_frames = arg2->m_keys->m_frames;
-    p->m_max_motion = sprCountMotionTracks(arg0, arg2);
-    sprStartMotionKey(arg0, p);
+    spr = &self->m_sprTbl[sprNo];
+    spr->m_motionTracks = tracks;
+    spr->m_motion = 0;
+    spr->m_step = 0;
+    spr->m_frames = tracks->m_keys->m_frames;
+    spr->m_max_motion = sprCountMotionTracks(self, tracks);
+    sprStartMotionKey(self, spr);
     return 0;
 }
 
-extern "C" int sprSetMotionNo(MnuRpk *arg0, int arg1, int arg2)
+extern "C" int sprSetMotionNo(MnuRpk *self, int sprNo, int motionNo)
 {
-    MnuSprElem *p = arg0->m_sprTbl;
-    MnuMotionTrack *q;
+    MnuSprElem *spr = self->m_sprTbl;
+    MnuMotionTrack *track;
 
-    p += arg1;
-    if (arg2 >= p->m_max_motion) {
+    spr += sprNo;
+    if (motionNo >= spr->m_max_motion) {
         return 1;
     }
-    p->m_motion = arg2;
-    p->m_step = 0;
-    q = p->m_motionTracks;
-    q += arg2;
-    p->m_frames = q->m_keys->m_frames;
-    sprStartMotionKey(arg0, p);
+    spr->m_motion = motionNo;
+    spr->m_step = 0;
+    track = spr->m_motionTracks;
+    track += motionNo;
+    spr->m_frames = track->m_keys->m_frames;
+    sprStartMotionKey(self, spr);
     return 0;
 }
 
-extern "C" int sprSetMotionNoOf(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
+extern "C" int sprSetMotionNoOf(MnuRpk *self, MnuSprElem *spr, int motionNo)
 {
-    MnuMotionTrack *p;
+    MnuMotionTrack *track;
 
-    if (arg2 >= arg1->m_max_motion) {
+    if (motionNo >= spr->m_max_motion) {
         return 1;
     }
-    arg1->m_motion = arg2;
-    arg1->m_step = 0;
-    p = arg1->m_motionTracks;
-    p += arg2;
-    arg1->m_frames = p->m_keys->m_frames;
-    sprStartMotionKey(arg0, arg1);
+    spr->m_motion = motionNo;
+    spr->m_step = 0;
+    track = spr->m_motionTracks;
+    track += motionNo;
+    spr->m_frames = track->m_keys->m_frames;
+    sprStartMotionKey(self, spr);
     return 0;
 }
 
-extern "C" int sprSetMotionKey(MnuRpk *arg0, int arg1, int arg2)
+extern "C" int sprSetMotionKey(MnuRpk *self, int sprNo, int stepNo)
 {
-    MnuSprElem *p = &arg0->m_sprTbl[arg1];
-    MnuMotionTrack *q = &p->m_motionTracks[p->m_motion];
+    MnuSprElem *spr = &self->m_sprTbl[sprNo];
+    MnuMotionTrack *track = &spr->m_motionTracks[spr->m_motion];
     int step;
-    if (arg2 >= q->m_count) return 1;
-    p->m_step = arg2;
-    step = arg2;
-    MnuMotionKey *frame = q->m_keys;
+    if (stepNo >= track->m_count) return 1;
+    spr->m_step = stepNo;
+    step = stepNo;
+    MnuMotionKey *frame = track->m_keys;
     frame += step;
-    p->m_frames = frame->m_frames;
-    sprStartMotionKey(arg0, p);
+    spr->m_frames = frame->m_frames;
+    sprStartMotionKey(self, spr);
     return 0;
 }
 
-extern "C" void sprClear(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprClear(MnuRpk *self, MnuSprElem *spr)
 {
-    arg1->m_layer = -1;
-    arg1->m_flags = 1;
-    arg1->m_mode = 0;
-    arg1->m_vis0C = 0;
-    arg1->m_vis10 = 0;
-    arg1->m_type = 0;
-    arg1->m_shiftX = 0;
-    arg1->m_shiftY = 0;
-    arg1->m_shiftZ = 0;
-    arg1->m_basePos[0] = 0;
-    arg1->m_basePos[1] = 0;
-    arg1->m_basePos[2] = 0;
-    arg1->m_offsetPos[0] = 0;
-    arg1->m_offsetPos[1] = 0;
-    arg1->m_offsetPos[2] = 0;
-    arg1->m_velocity[0] = 0;
-    arg1->m_velocity[1] = 0;
-    arg1->m_velocity[2] = 0;
-    arg1->m_acceleration[0] = 0;
-    arg1->m_acceleration[1] = 0;
-    arg1->m_acceleration[2] = 0;
-    arg1->m_from.x = 0;
-    arg1->m_from.y = 0;
-    arg1->m_from.z = 0;
-    arg1->m_to.x = 0;
-    arg1->m_to.y = 0;
-    arg1->m_to.z = 0;
-    arg1->m_u = 0;
-    arg1->m_v = 0;
-    arg1->m_texW = 0;
-    arg1->m_texH = 0;
-    arg1->m_drawW = 0x10;
-    arg1->m_drawH = 0x10;
-    arg1->m_forceW = -1;
-    arg1->m_forceH = -1;
-    arg1->m_rgba[0] = 0x80;
-    arg1->m_rgba[1] = 0x80;
-    arg1->m_rgba[2] = 0x80;
-    arg1->m_rgba[3] = 0x80;
-    arg1->m_texAnimVal = 0;
-    arg1->m_texAnimCount = 0;
-    arg1->m_texAnimStep = 0;
-    arg1->m_unk128 = 0;
-    arg1->m_texAnimMax = 0;
-    arg1->m_texAnimPeriod = 0;
-    arg1->m_attr = 0;
-    arg1->m_iconId = 0;
-    arg1->m_frame = 0;
-    arg1->m_frames = 0;
-    arg1->m_texId = -1;
-    arg1->m_no = -1;
-    arg1->m_key = -1;
-    arg1->m_sprites = 0;
-    arg1->m_motion = -1;
-    arg1->m_motionTracks = 0;
-    arg1->m_step = -1;
-    arg1->m_text = 0;
-    arg1->m_color = 0;
+    spr->m_layer = -1;
+    spr->m_flags = 1;
+    spr->m_mode = 0;
+    spr->m_vis0C = 0;
+    spr->m_vis10 = 0;
+    spr->m_type = 0;
+    spr->m_shiftX = 0;
+    spr->m_shiftY = 0;
+    spr->m_shiftZ = 0;
+    spr->m_basePos[0] = 0;
+    spr->m_basePos[1] = 0;
+    spr->m_basePos[2] = 0;
+    spr->m_offsetPos[0] = 0;
+    spr->m_offsetPos[1] = 0;
+    spr->m_offsetPos[2] = 0;
+    spr->m_velocity[0] = 0;
+    spr->m_velocity[1] = 0;
+    spr->m_velocity[2] = 0;
+    spr->m_acceleration[0] = 0;
+    spr->m_acceleration[1] = 0;
+    spr->m_acceleration[2] = 0;
+    spr->m_from.x = 0;
+    spr->m_from.y = 0;
+    spr->m_from.z = 0;
+    spr->m_to.x = 0;
+    spr->m_to.y = 0;
+    spr->m_to.z = 0;
+    spr->m_u = 0;
+    spr->m_v = 0;
+    spr->m_texW = 0;
+    spr->m_texH = 0;
+    spr->m_drawW = 0x10;
+    spr->m_drawH = 0x10;
+    spr->m_forceW = -1;
+    spr->m_forceH = -1;
+    spr->m_rgba[0] = 0x80;
+    spr->m_rgba[1] = 0x80;
+    spr->m_rgba[2] = 0x80;
+    spr->m_rgba[3] = 0x80;
+    spr->m_texAnimVal = 0;
+    spr->m_texAnimCount = 0;
+    spr->m_texAnimStep = 0;
+    spr->m_unk128 = 0;
+    spr->m_texAnimMax = 0;
+    spr->m_texAnimPeriod = 0;
+    spr->m_attr = 0;
+    spr->m_iconId = 0;
+    spr->m_frame = 0;
+    spr->m_frames = 0;
+    spr->m_texId = -1;
+    spr->m_no = -1;
+    spr->m_key = -1;
+    spr->m_sprites = 0;
+    spr->m_motion = -1;
+    spr->m_motionTracks = 0;
+    spr->m_step = -1;
+    spr->m_text = 0;
+    spr->m_color = 0;
 }
 
-extern "C" int sprCountTracks(MnuRpk *arg0, MnuSpriteTrack *arg1)
+extern "C" int sprCountTracks(MnuRpk *self, MnuSpriteTrack *tracks)
 {
-    int n = 0;
+    int count = 0;
 
-    if (arg1 == 0) {
+    if (tracks == 0) {
         return 0;
     }
-    if (arg1->m_id != -1) {
-        MnuSpriteTrack *p = arg1;
+    if (tracks->m_id != -1) {
+        MnuSpriteTrack *track = tracks;
         do {
-            if (p->m_count < 0) {
-                p->m_count = sprCountKeys(arg0, p->m_keys);
+            if (track->m_count < 0) {
+                track->m_count = sprCountKeys(self, track->m_keys);
             }
-            p++;
-            n += 1;
-        } while (p->m_id != -1);
+            track++;
+            count += 1;
+        } while (track->m_id != -1);
     }
-    return n;
+    return count;
 }
 
-extern "C" int sprCountKeys(MnuRpk *arg0, MnuSpriteKey *arg1)
+extern "C" int sprCountKeys(MnuRpk *self, MnuSpriteKey *keys)
 {
-    int n = 0;
+    int count = 0;
 
-    if (arg1 == 0) {
+    if (keys == 0) {
         return 0;
     }
-    if ((arg1->m_flags & 0xFF000000) == 0) {
+    if ((keys->m_flags & 0xFF000000) == 0) {
         do {
-            arg1++;
-            n += 1;
-        } while ((arg1->m_flags & 0xFF000000) == 0);
+            keys++;
+            count += 1;
+        } while ((keys->m_flags & 0xFF000000) == 0);
     }
-    return n;
+    return count;
 }
 
-extern "C" int sprCountMotionTracks(MnuRpk *arg0, MnuMotionTrack *arg1)
+extern "C" int sprCountMotionTracks(MnuRpk *self, MnuMotionTrack *tracks)
 {
-    int n = 0;
+    int count = 0;
 
-    if (arg1 == 0) {
+    if (tracks == 0) {
         return 0;
     }
-    if (arg1->m_id != -1) {
-        MnuMotionTrack *p = arg1;
+    if (tracks->m_id != -1) {
+        MnuMotionTrack *track = tracks;
         do {
-            if (p->m_count < 0) {
-                p->m_count = sprCountMotionKeys(arg0, p->m_keys);
+            if (track->m_count < 0) {
+                track->m_count = sprCountMotionKeys(self, track->m_keys);
             }
-            p++;
-            n += 1;
-        } while (p->m_id != -1);
+            track++;
+            count += 1;
+        } while (track->m_id != -1);
     }
-    return n;
+    return count;
 }
 
-extern "C" int sprCountMotionKeys(MnuRpk *arg0, MnuMotionKey *arg1)
+extern "C" int sprCountMotionKeys(MnuRpk *self, MnuMotionKey *keys)
 {
-    int n = 0;
+    int count = 0;
 
-    if (arg1 == 0) {
+    if (keys == 0) {
         return 0;
     }
-    if (arg1->m_kind >= 0) {
+    if (keys->m_kind >= 0) {
         do {
-            arg1++;
-            n += 1;
-        } while (arg1->m_kind >= 0);
+            keys++;
+            count += 1;
+        } while (keys->m_kind >= 0);
     }
-    return n;
+    return count;
 }
 
-extern "C" float sprAccelForWay(MnuRpk *arg0, int arg1, float arg2)
+extern "C" float sprAccelForWay(MnuRpk *self, int frames, float dist)
 {
-    float t = (float) arg1;
+    float sumSteps = (float) frames;
 
-    t = (t * t + t) * 0.5f;
-    return arg2 / t;
+    sumSteps = (sumSteps * sumSteps + sumSteps) * 0.5f;
+    return dist / sumSteps;
 }
 
-extern "C" void sprSetEase(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *arg3, MnuFixedVec3 *arg4)
+extern "C" void sprSetEase(MnuRpk *self, int sprNo, int frames, MnuFixedVec3 *fromPos, MnuFixedVec3 *toPos)
 {
-    float temp_f0;
-    int temp_s2;
-    MnuSprElem *temp_s0;
+    float accelZ;
+    int halfFrames;
+    MnuSprElem *spr;
 
-    temp_s2 = arg2 >> 1;
-    temp_s0 = &arg0->m_sprTbl[arg1];
-    temp_s0->m_max = arg2;
-    temp_s0->m_frames = arg2;
-    temp_s0->m_mode = 1;
-    temp_s0->m_currentPos[0] = (float)(arg3->x >> 4);
-    temp_s0->m_currentPos[1] = (float)(arg3->y >> 4);
-    temp_s0->m_currentPos[2] = (float)(arg3->z >> 4);
-    temp_s0->m_acceleration[0] = sprAccelForWay(arg0, temp_s2, (float)((arg4->x >> 4) - (arg3->x >> 4)) * 0.5f);
-    temp_s0->m_acceleration[1] = sprAccelForWay(arg0, temp_s2, (float)((arg4->y >> 4) - (arg3->y >> 4)) * 0.5f);
-    temp_f0 = sprAccelForWay(arg0, temp_s2, (float)((arg4->z >> 4) - (arg3->z >> 4)) * 0.5f);
-    temp_s0->m_velocity[0] = 0;
-    temp_s0->m_acceleration[2] = temp_f0;
-    temp_s0->m_velocity[1] = 0;
-    temp_s0->m_velocity[2] = 0;
-    temp_s0->m_from = *arg3;
-    temp_s0->m_to = *arg4;
+    halfFrames = frames >> 1;
+    spr = &self->m_sprTbl[sprNo];
+    spr->m_max = frames;
+    spr->m_frames = frames;
+    spr->m_mode = 1;
+    spr->m_currentPos[0] = (float)(fromPos->x >> 4);
+    spr->m_currentPos[1] = (float)(fromPos->y >> 4);
+    spr->m_currentPos[2] = (float)(fromPos->z >> 4);
+    spr->m_acceleration[0] = sprAccelForWay(self, halfFrames, (float)((toPos->x >> 4) - (fromPos->x >> 4)) * 0.5f);
+    spr->m_acceleration[1] = sprAccelForWay(self, halfFrames, (float)((toPos->y >> 4) - (fromPos->y >> 4)) * 0.5f);
+    accelZ = sprAccelForWay(self, halfFrames, (float)((toPos->z >> 4) - (fromPos->z >> 4)) * 0.5f);
+    spr->m_velocity[0] = 0;
+    spr->m_acceleration[2] = accelZ;
+    spr->m_velocity[1] = 0;
+    spr->m_velocity[2] = 0;
+    spr->m_from = *fromPos;
+    spr->m_to = *toPos;
 }
 
-extern "C" void sprSetSlide(MnuRpk *arg0, int arg1, int arg2, MnuFixedVec3 *arg3, MnuFixedVec3 *arg4)
+extern "C" void sprSetSlide(MnuRpk *self, int sprNo, int frames, MnuFixedVec3 *fromPos, MnuFixedVec3 *toPos)
 {
-    float temp_f1;
-    MnuSprElem *temp_a0;
+    float frameSpan;
+    MnuSprElem *spr;
 
-    temp_f1 = (float)arg2;
-    temp_a0 = &arg0->m_sprTbl[arg1];
-    temp_a0->m_mode = 1;
-    temp_a0->m_max = arg2;
-    temp_a0->m_frames = arg2;
-    temp_a0->m_currentPos[0] = (float)(arg3->x >> 4);
-    temp_a0->m_currentPos[1] = (float)(arg3->y >> 4);
-    temp_a0->m_currentPos[2] = (float)(arg3->z >> 4);
-    temp_a0->m_velocity[0] = (float)((arg4->x >> 4) - (arg3->x >> 4)) / temp_f1;
-    temp_a0->m_velocity[1] = (float)((arg4->y >> 4) - (arg3->y >> 4)) / temp_f1;
-    temp_a0->m_velocity[2] = (float)((arg4->z >> 4) - (arg3->z >> 4)) / temp_f1;
-    temp_a0->m_acceleration[0] = 0;
-    temp_a0->m_acceleration[1] = 0;
-    temp_a0->m_acceleration[2] = 0;
-    temp_a0->m_from = *arg3;
-    temp_a0->m_to = *arg4;
+    frameSpan = (float)frames;
+    spr = &self->m_sprTbl[sprNo];
+    spr->m_mode = 1;
+    spr->m_max = frames;
+    spr->m_frames = frames;
+    spr->m_currentPos[0] = (float)(fromPos->x >> 4);
+    spr->m_currentPos[1] = (float)(fromPos->y >> 4);
+    spr->m_currentPos[2] = (float)(fromPos->z >> 4);
+    spr->m_velocity[0] = (float)((toPos->x >> 4) - (fromPos->x >> 4)) / frameSpan;
+    spr->m_velocity[1] = (float)((toPos->y >> 4) - (fromPos->y >> 4)) / frameSpan;
+    spr->m_velocity[2] = (float)((toPos->z >> 4) - (fromPos->z >> 4)) / frameSpan;
+    spr->m_acceleration[0] = 0;
+    spr->m_acceleration[1] = 0;
+    spr->m_acceleration[2] = 0;
+    spr->m_from = *fromPos;
+    spr->m_to = *toPos;
 }
 
-extern "C" void sprSetEaseF(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *arg3, float *arg4)
+extern "C" void sprSetEaseF(MnuRpk *self, MnuSprElem *spr, int frames, float *fromPos, float *toPos)
 {
     int half;
 
-    arg1->m_frames = arg2;
-    arg1->m_max = arg2;
-    half = arg2 >> 1;
-    arg1->m_currentPos[0] = arg3[0];
-    arg1->m_currentPos[1] = arg3[1];
-    arg1->m_currentPos[2] = arg3[2];
-    arg1->m_acceleration[0] = sprAccelForWay(arg0, half, (arg4[0] - arg3[0]) * 0.5f);
-    arg1->m_acceleration[1] = sprAccelForWay(arg0, half, (arg4[1] - arg3[1]) * 0.5f);
-    arg1->m_acceleration[2] = sprAccelForWay(arg0, half, (arg4[2] - arg3[2]) * 0.5f);
-    arg1->m_velocity[0] = 0;
-    arg1->m_velocity[1] = 0;
-    arg1->m_velocity[2] = 0;
-    arg1->m_from.x = (int)arg3[0] * 16;
-    arg1->m_from.y = (int)arg3[1] * 16;
-    arg1->m_from.z = (int)arg3[2] * 16;
-    arg1->m_to.x = (int)arg4[0] * 16;
-    arg1->m_to.y = (int)arg4[1] * 16;
-    arg1->m_to.z = (int)arg4[2] * 16;
+    spr->m_frames = frames;
+    spr->m_max = frames;
+    half = frames >> 1;
+    spr->m_currentPos[0] = fromPos[0];
+    spr->m_currentPos[1] = fromPos[1];
+    spr->m_currentPos[2] = fromPos[2];
+    spr->m_acceleration[0] = sprAccelForWay(self, half, (toPos[0] - fromPos[0]) * 0.5f);
+    spr->m_acceleration[1] = sprAccelForWay(self, half, (toPos[1] - fromPos[1]) * 0.5f);
+    spr->m_acceleration[2] = sprAccelForWay(self, half, (toPos[2] - fromPos[2]) * 0.5f);
+    spr->m_velocity[0] = 0;
+    spr->m_velocity[1] = 0;
+    spr->m_velocity[2] = 0;
+    spr->m_from.x = (int)fromPos[0] * 16;
+    spr->m_from.y = (int)fromPos[1] * 16;
+    spr->m_from.z = (int)fromPos[2] * 16;
+    spr->m_to.x = (int)toPos[0] * 16;
+    spr->m_to.y = (int)toPos[1] * 16;
+    spr->m_to.z = (int)toPos[2] * 16;
 }
 
-extern "C" void sprSetSlideF(MnuRpk *arg0, MnuSprElem *arg1, int arg2, float *arg3, float *arg4)
+extern "C" void sprSetSlideF(MnuRpk *self, MnuSprElem *spr, int frames, float *fromPos, float *toPos)
 {
-    arg1->m_frames = arg2;
-    arg1->m_max = arg2;
-    arg1->m_currentPos[0] = arg3[0];
-    arg1->m_currentPos[1] = arg3[1];
-    arg1->m_currentPos[2] = arg3[2];
-    arg1->m_velocity[0] = (arg4[0] - arg3[0]) / (float)arg2;
-    arg1->m_velocity[1] = (arg4[1] - arg3[1]) / (float)arg2;
-    arg1->m_velocity[2] = (arg4[2] - arg3[2]) / (float)arg2;
-    arg1->m_acceleration[0] = 0;
-    arg1->m_acceleration[1] = 0;
-    arg1->m_acceleration[2] = 0;
-    arg1->m_from.x = (int)arg3[0] * 16;
-    arg1->m_from.y = (int)arg3[1] * 16;
-    arg1->m_from.z = (int)arg3[2] * 16;
-    arg1->m_to.x = (int)arg4[0] * 16;
-    arg1->m_to.y = (int)arg4[1] * 16;
-    arg1->m_to.z = (int)arg4[2] * 16;
+    spr->m_frames = frames;
+    spr->m_max = frames;
+    spr->m_currentPos[0] = fromPos[0];
+    spr->m_currentPos[1] = fromPos[1];
+    spr->m_currentPos[2] = fromPos[2];
+    spr->m_velocity[0] = (toPos[0] - fromPos[0]) / (float)frames;
+    spr->m_velocity[1] = (toPos[1] - fromPos[1]) / (float)frames;
+    spr->m_velocity[2] = (toPos[2] - fromPos[2]) / (float)frames;
+    spr->m_acceleration[0] = 0;
+    spr->m_acceleration[1] = 0;
+    spr->m_acceleration[2] = 0;
+    spr->m_from.x = (int)fromPos[0] * 16;
+    spr->m_from.y = (int)fromPos[1] * 16;
+    spr->m_from.z = (int)fromPos[2] * 16;
+    spr->m_to.x = (int)toPos[0] * 16;
+    spr->m_to.y = (int)toPos[1] * 16;
+    spr->m_to.z = (int)toPos[2] * 16;
 }
 
-extern "C" void sprSetAccelMove(MnuRpk *arg0, int arg1, int arg2, float *arg3, float *arg4)
+extern "C" void sprSetAccelMove(MnuRpk *self, int sprNo, int frames, float *vel, float *accel)
 {
-    MnuSprElem *temp_v1;
+    MnuSprElem *spr;
 
-    temp_v1 = &arg0->m_sprTbl[arg1];
-    temp_v1->m_mode = 2;
-    temp_v1->m_frames = arg2;
-    temp_v1->m_currentPos[0] = (float)(temp_v1->m_basePos[0] >> 4);
-    temp_v1->m_currentPos[1] = (float)(temp_v1->m_basePos[1] >> 4);
-    temp_v1->m_currentPos[2] = (float)(temp_v1->m_basePos[2] >> 4);
-    temp_v1->m_max = arg2;
-    temp_v1->m_acceleration[0] = arg4[0];
-    temp_v1->m_acceleration[1] = arg4[1];
-    temp_v1->m_acceleration[2] = arg4[2];
-    temp_v1->m_velocity[0] = arg3[0];
-    temp_v1->m_velocity[1] = arg3[1];
-    temp_v1->m_velocity[2] = arg3[2];
+    spr = &self->m_sprTbl[sprNo];
+    spr->m_mode = 2;
+    spr->m_frames = frames;
+    spr->m_currentPos[0] = (float)(spr->m_basePos[0] >> 4);
+    spr->m_currentPos[1] = (float)(spr->m_basePos[1] >> 4);
+    spr->m_currentPos[2] = (float)(spr->m_basePos[2] >> 4);
+    spr->m_max = frames;
+    spr->m_acceleration[0] = accel[0];
+    spr->m_acceleration[1] = accel[1];
+    spr->m_acceleration[2] = accel[2];
+    spr->m_velocity[0] = vel[0];
+    spr->m_velocity[1] = vel[1];
+    spr->m_velocity[2] = vel[2];
 }
 
-extern "C" void sprStartMotionKey(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStartMotionKey(MnuRpk *self, MnuSprElem *spr)
 {
     float vec[3];
-    int temp_a7 = arg1->m_step;
-    MnuMotionTrack *temp_a6 = &arg1->m_motionTracks[arg1->m_motion];
-    MnuMotionKey *temp_a3 = (MnuMotionKey *)(temp_a7 * sizeof(MnuMotionKey) + (unsigned int)temp_a6->m_keys);
-    switch (temp_a3->m_kind) {
+    int stepNo = spr->m_step;
+    MnuMotionTrack *track = &spr->m_motionTracks[spr->m_motion];
+    MnuMotionKey *motionKey = (MnuMotionKey *)(stepNo * sizeof(MnuMotionKey) + (unsigned int)track->m_keys);
+    switch (motionKey->m_kind) {
     case 0:
-        sprSetEaseF(arg0, arg1, temp_a3->m_frames, temp_a3->m_from, temp_a3->m_to);
+        sprSetEaseF(self, spr, motionKey->m_frames, motionKey->m_from, motionKey->m_to);
         break;
     case 1:
         {
-            float x = (float)(arg1->m_basePos[0] >> 4);
-            float y = (float)(arg1->m_basePos[1] >> 4);
-            float z = (float)(arg1->m_basePos[2] >> 4);
+            float x = (float)(spr->m_basePos[0] >> 4);
+            float y = (float)(spr->m_basePos[1] >> 4);
+            float z = (float)(spr->m_basePos[2] >> 4);
             vec[0] = x; vec[1] = y; vec[2] = z;
-            MnuMotionKey *e = &temp_a6->m_keys[temp_a7];
-            sprSetEaseF(arg0, arg1, e->m_frames, vec, e->m_to);
+            MnuMotionKey *key = &track->m_keys[stepNo];
+            sprSetEaseF(self, spr, key->m_frames, vec, key->m_to);
         }
         break;
     case 2:
-        sprSetSlideF(arg0, arg1, temp_a3->m_frames, temp_a3->m_from, temp_a3->m_to);
+        sprSetSlideF(self, spr, motionKey->m_frames, motionKey->m_from, motionKey->m_to);
         break;
     case 3:
         {
-            float x = (float)(arg1->m_basePos[0] >> 4);
-            float y = (float)(arg1->m_basePos[1] >> 4);
-            float z = (float)(arg1->m_basePos[2] >> 4);
+            float x = (float)(spr->m_basePos[0] >> 4);
+            float y = (float)(spr->m_basePos[1] >> 4);
+            float z = (float)(spr->m_basePos[2] >> 4);
             vec[0] = x; vec[1] = y; vec[2] = z;
-            MnuMotionKey *e = &temp_a6->m_keys[temp_a7];
-            sprSetSlideF(arg0, arg1, e->m_frames, vec, e->m_to);
+            MnuMotionKey *key = &track->m_keys[stepNo];
+            sprSetSlideF(self, spr, key->m_frames, vec, key->m_to);
         }
         break;
     }
 }
 
 // One frame of a sprite's move: it speeds up in the first half of m_max and slows down in the second.
-static inline void sprMove(MnuSprElem *arg1)
+static inline void sprMove(MnuSprElem *spr)
 {
-    int half = arg1->m_max / 2;
-    float vx, vy, vz;
-    float py, pz, px;
-    vx = arg1->m_velocity[0];
-    vy = arg1->m_velocity[1];
-    vz = arg1->m_velocity[2];
-    px = arg1->m_currentPos[0];
-    py = arg1->m_currentPos[1];
-    pz = arg1->m_currentPos[2];
-    if (half < arg1->m_frames) {
-        float ax = vx + arg1->m_acceleration[0];
-        float ay = vy + arg1->m_acceleration[1];
-        float az = vz + arg1->m_acceleration[2];
-        arg1->m_velocity[0] = ax;
-        arg1->m_velocity[1] = ay;
-        arg1->m_velocity[2] = az;
-    } else if (arg1->m_frames < half) {
-        float ax = vx - arg1->m_acceleration[0];
-        float ay = vy - arg1->m_acceleration[1];
-        float az = vz - arg1->m_acceleration[2];
-        arg1->m_velocity[0] = ax;
-        arg1->m_velocity[1] = ay;
-        arg1->m_velocity[2] = az;
+    int half = spr->m_max / 2;
+    float velX, velY, velZ;
+    float posY, posZ, posX;
+    velX = spr->m_velocity[0];
+    velY = spr->m_velocity[1];
+    velZ = spr->m_velocity[2];
+    posX = spr->m_currentPos[0];
+    posY = spr->m_currentPos[1];
+    posZ = spr->m_currentPos[2];
+    if (half < spr->m_frames) {
+        float nextVelX = velX + spr->m_acceleration[0];
+        float nextVelY = velY + spr->m_acceleration[1];
+        float nextVelZ = velZ + spr->m_acceleration[2];
+        spr->m_velocity[0] = nextVelX;
+        spr->m_velocity[1] = nextVelY;
+        spr->m_velocity[2] = nextVelZ;
+    } else if (spr->m_frames < half) {
+        float nextVelX = velX - spr->m_acceleration[0];
+        float nextVelY = velY - spr->m_acceleration[1];
+        float nextVelZ = velZ - spr->m_acceleration[2];
+        spr->m_velocity[0] = nextVelX;
+        spr->m_velocity[1] = nextVelY;
+        spr->m_velocity[2] = nextVelZ;
     }
-    float x = px + arg1->m_velocity[0];
-    float y = py + arg1->m_velocity[1];
-    float z = pz + arg1->m_velocity[2];
-    arg1->m_currentPos[0] = x;
-    arg1->m_currentPos[1] = y;
-    arg1->m_currentPos[2] = z;
-    arg1->m_basePos[0] = (int)x * 16;
-    arg1->m_basePos[1] = (int)y * 16;
-    arg1->m_basePos[2] = (int)z * 16;
-    if (arg1->m_frames > 0) {
-        arg1->m_frames = arg1->m_frames - 1;
+    float x = posX + spr->m_velocity[0];
+    float y = posY + spr->m_velocity[1];
+    float z = posZ + spr->m_velocity[2];
+    spr->m_currentPos[0] = x;
+    spr->m_currentPos[1] = y;
+    spr->m_currentPos[2] = z;
+    spr->m_basePos[0] = (int)x * 16;
+    spr->m_basePos[1] = (int)y * 16;
+    spr->m_basePos[2] = (int)z * 16;
+    if (spr->m_frames > 0) {
+        spr->m_frames = spr->m_frames - 1;
     } else {
-        int toX = arg1->m_to.x;
-        int toY = arg1->m_to.y;
-        int toZ = arg1->m_to.z;
-        arg1->m_basePos[0] = toX;
-        arg1->m_basePos[1] = toY;
-        arg1->m_basePos[2] = toZ;
-        arg1->m_mode = 0;
+        int toX = spr->m_to.x;
+        int toY = spr->m_to.y;
+        int toZ = spr->m_to.z;
+        spr->m_basePos[0] = toX;
+        spr->m_basePos[1] = toY;
+        spr->m_basePos[2] = toZ;
+        spr->m_mode = 0;
     }
 }
 
-extern "C" void sprStepMove(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStepMove(MnuRpk *self, MnuSprElem *spr)
 {
-    if (arg1->m_mode == 0) {
+    if (spr->m_mode == 0) {
         return;
     }
-    switch (arg1->m_mode) {
+    switch (spr->m_mode) {
     case 5: {
-        if (arg1->m_frames <= 0) {
+        if (spr->m_frames <= 0) {
             int repeat = 0;
             do {
-                MnuMotionTrack *track = &arg1->m_motionTracks[arg1->m_motion];
-                if (arg1->m_step < track->m_count - 1) {
-                    arg1->m_step++;
-                    MnuMotionKey *key = &track->m_keys[arg1->m_step];
-                    arg1->m_frames = key->m_frames;
-                    if (track->m_keys[arg1->m_step].m_kind == 5) {
-                        arg1->m_acceleration[0] = 0.0f;
+                MnuMotionTrack *track = &spr->m_motionTracks[spr->m_motion];
+                if (spr->m_step < track->m_count - 1) {
+                    spr->m_step++;
+                    MnuMotionKey *key = &track->m_keys[spr->m_step];
+                    spr->m_frames = key->m_frames;
+                    if (track->m_keys[spr->m_step].m_kind == 5) {
+                        spr->m_acceleration[0] = 0.0f;
                         repeat = 1;
-                        arg1->m_acceleration[1] = 0.0f;
-                        arg1->m_acceleration[2] = 0.0f;
-                        arg1->m_velocity[0] = 0.0f;
-                        arg1->m_velocity[1] = 0.0f;
-                        arg1->m_velocity[2] = 0.0f;
+                        spr->m_acceleration[1] = 0.0f;
+                        spr->m_acceleration[2] = 0.0f;
+                        spr->m_velocity[0] = 0.0f;
+                        spr->m_velocity[1] = 0.0f;
+                        spr->m_velocity[2] = 0.0f;
                     }
                 } else {
-                    int next = arg1->m_step + 1;
+                    int next = spr->m_step + 1;
                     MnuMotionKey *keys = track->m_keys;
                     switch (keys[next].m_kind) {
                     case -1:
-                        arg1->m_mode = 0;
+                        spr->m_mode = 0;
                         break;
                     case -2: {
-                        int n = arg1->m_key + 1;
-                        sprSetMotionNoOf(arg0, arg1, keys[n].m_frames);
-                        arg1->m_step = 0;
-                        MnuMotionTrack *first = &arg1->m_motionTracks[arg1->m_motion];
-                        arg1->m_frames = first->m_keys[0].m_frames;
+                        int nextKey = spr->m_key + 1;
+                        sprSetMotionNoOf(self, spr, keys[nextKey].m_frames);
+                        spr->m_step = 0;
+                        MnuMotionTrack *first = &spr->m_motionTracks[spr->m_motion];
+                        spr->m_frames = first->m_keys[0].m_frames;
                         break;
                     }
                     }
                 }
                 // Retail keeps this flag set after a kind-5 control key.
             } while (repeat != 0);
-            if (arg1->m_mode == 0) {
+            if (spr->m_mode == 0) {
                 return;
             }
-            sprStartMotionKey(arg0, arg1);
+            sprStartMotionKey(self, spr);
         }
-        MnuMotionTrack *track = &arg1->m_motionTracks[arg1->m_motion];
-        int kind = track->m_keys[arg1->m_step].m_kind;
+        MnuMotionTrack *track = &spr->m_motionTracks[spr->m_motion];
+        int kind = track->m_keys[spr->m_step].m_kind;
         if (kind < 4) {
             if (kind >= 0) {
-                sprMove(arg1);
+                sprMove(spr);
                 return;
             }
         }
-        if (arg1->m_frames > 0) {
-            arg1->m_frames = arg1->m_frames - 1;
+        if (spr->m_frames > 0) {
+            spr->m_frames = spr->m_frames - 1;
         }
         return;
     }
     case 1:
-        sprMove(arg1);
+        sprMove(spr);
         return;
     case 2:
-        if (arg1->m_frames > 0) arg1->m_frames--;
-        if (arg1->m_frames == 0) arg1->m_mode = 0;
-        arg1->m_velocity[0] += arg1->m_acceleration[0];
-        if (arg1->m_velocity[0] > 8.0) arg1->m_velocity[0] = 8.0f;
-        arg1->m_velocity[1] += arg1->m_acceleration[1];
-        if (arg1->m_velocity[1] > 8.0) arg1->m_velocity[1] = 8.0f;
-        arg1->m_velocity[2] += arg1->m_acceleration[2];
-        if (arg1->m_velocity[2] > 8.0) arg1->m_velocity[2] = 8.0f;
+        if (spr->m_frames > 0) spr->m_frames--;
+        if (spr->m_frames == 0) spr->m_mode = 0;
+        spr->m_velocity[0] += spr->m_acceleration[0];
+        if (spr->m_velocity[0] > 8.0) spr->m_velocity[0] = 8.0f;
+        spr->m_velocity[1] += spr->m_acceleration[1];
+        if (spr->m_velocity[1] > 8.0) spr->m_velocity[1] = 8.0f;
+        spr->m_velocity[2] += spr->m_acceleration[2];
+        if (spr->m_velocity[2] > 8.0) spr->m_velocity[2] = 8.0f;
         {
-            float x = arg1->m_currentPos[0] + arg1->m_velocity[0];
-            float y = arg1->m_currentPos[1] + arg1->m_velocity[1];
-            float z = arg1->m_currentPos[2] + arg1->m_velocity[2];
-            arg1->m_currentPos[0] = x;
-            arg1->m_currentPos[1] = y;
-            arg1->m_currentPos[2] = z;
-            arg1->m_basePos[0] = (int)x * 16;
-            arg1->m_basePos[1] = (int)y * 16;
-            arg1->m_basePos[2] = (int)z * 16;
+            float x = spr->m_currentPos[0] + spr->m_velocity[0];
+            float y = spr->m_currentPos[1] + spr->m_velocity[1];
+            float z = spr->m_currentPos[2] + spr->m_velocity[2];
+            spr->m_currentPos[0] = x;
+            spr->m_currentPos[1] = y;
+            spr->m_currentPos[2] = z;
+            spr->m_basePos[0] = (int)x * 16;
+            spr->m_basePos[1] = (int)y * 16;
+            spr->m_basePos[2] = (int)z * 16;
         }
         return;
     case 3:
-        arg1->m_mode = 0;
+        spr->m_mode = 0;
         return;
     }
 }
@@ -762,143 +762,143 @@ static inline bool sprAnimates(const int &state)
     return state != 2;
 }
 
-extern "C" void sprStepAnim(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStepAnim(MnuRpk *self, MnuSprElem *spr)
 {
-    if (arg1->m_vis0C == 0) {
+    if (spr->m_vis0C == 0) {
         return;
     }
-    if (sprAnimates(arg1->m_vis0C)) {
-        arg1->m_frame--;
+    if (sprAnimates(spr->m_vis0C)) {
+        spr->m_frame--;
     }
-    if (arg1->m_frame > 0) {
+    if (spr->m_frame > 0) {
         return;
     }
-    MnuSpriteTrack *track = &arg1->m_sprites[arg1->m_no];
-    if (arg1->m_key < track->m_count - 1) {
-        arg1->m_key++;
-        MnuSpriteKey *frame = &track->m_keys[arg1->m_key];
-        arg1->m_frame = frame->m_id;
-        frame = &track->m_keys[arg1->m_key];
-        arg1->m_attr = frame->m_flags & 0xFF0000;
+    MnuSpriteTrack *track = &spr->m_sprites[spr->m_no];
+    if (spr->m_key < track->m_count - 1) {
+        spr->m_key++;
+        MnuSpriteKey *frame = &track->m_keys[spr->m_key];
+        spr->m_frame = frame->m_id;
+        frame = &track->m_keys[spr->m_key];
+        spr->m_attr = frame->m_flags & 0xFF0000;
     } else {
-        arg1->m_attr = 0;
-        int next = arg1->m_key + 1;
+        spr->m_attr = 0;
+        int next = spr->m_key + 1;
         unsigned int kind = track->m_keys[next].m_flags & 0xFF000000;
         switch (kind) {
         case 0x01000000:
-            arg1->m_vis0C = 0;
+            spr->m_vis0C = 0;
             break;
         case 0x02000000:
             break;
         case 0x03000000:
-            arg1->m_key = 0;
-            arg1->m_frame = track->m_keys[0].m_id;
-            arg1->m_attr = track->m_keys[0].m_flags & 0xFF0000;
+            spr->m_key = 0;
+            spr->m_frame = track->m_keys[0].m_id;
+            spr->m_attr = track->m_keys[0].m_flags & 0xFF0000;
             break;
         case 0x04000000:
-            sprSetTrackNoOf(arg0, arg1, (&track->m_keys[next])->m_values[1]);
-            arg1->m_key = 0;
+            sprSetTrackNoOf(self, spr, (&track->m_keys[next])->m_values[1]);
+            spr->m_key = 0;
             {
-            MnuSpriteTrack *first = &arg1->m_sprites[arg1->m_no];
-            arg1->m_frame = first->m_keys[0].m_id;
-            arg1->m_attr = first->m_keys[0].m_flags & 0xFF0000;
+            MnuSpriteTrack *first = &spr->m_sprites[spr->m_no];
+            spr->m_frame = first->m_keys[0].m_id;
+            spr->m_attr = first->m_keys[0].m_flags & 0xFF0000;
             break;
         }
         }
     }
 }
 
-extern "C" int sprGetColorMode(MnuRpk *arg0, int arg1)
+extern "C" int sprGetColorMode(MnuRpk *self, int sprNo)
 {
-    MnuSprElem *p = arg0->m_sprTbl;
+    MnuSprElem *spr = self->m_sprTbl;
 
-    p += arg1;
-    return p->m_type;
+    spr += sprNo;
+    return spr->m_type;
 }
 
-extern "C" void sprSetColorFade(MnuRpk *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5)
+extern "C" void sprSetColorFade(MnuRpk *self, int sprNo, int colorType, int fadeFrames, int *fromRgba, int *toRgba)
 {
-    MnuSprElem *p = &arg0->m_sprTbl[arg1];
-    p->m_type = arg2;
-    p->m_colorFrames = arg3;
-    p->m_colorTotal = arg3;
-    p->m_colorRate[0] = 0.0f;
-    p->m_colorRate[1] = 0.0f;
-    p->m_colorRate[2] = 0.0f;
-    p->m_colorRate[3] = 0.0f;
-    p->m_colorFrom = *(MnuColor *)arg4;
-    p->m_colorTo = *(MnuColor *)arg5;
-    if ((p->m_type & 0xFF00) == 0x100) p->m_type = 0x101;
+    MnuSprElem *spr = &self->m_sprTbl[sprNo];
+    spr->m_type = colorType;
+    spr->m_colorFrames = fadeFrames;
+    spr->m_colorTotal = fadeFrames;
+    spr->m_colorRate[0] = 0.0f;
+    spr->m_colorRate[1] = 0.0f;
+    spr->m_colorRate[2] = 0.0f;
+    spr->m_colorRate[3] = 0.0f;
+    spr->m_colorFrom = *(MnuColor *)fromRgba;
+    spr->m_colorTo = *(MnuColor *)toRgba;
+    if ((spr->m_type & 0xFF00) == 0x100) spr->m_type = 0x101;
 #ifdef AVOID_UB
     // No frames: a PS2 division by zero gives the largest float, times 0 later
     // it is 0 and the last colour shows. A PC's gives infinity, then NaN: the
     // sprite stayed invisible (the buttons under the map).
-    if (arg3 == 0) return;
+    if (fadeFrames == 0) return;
 #endif
-    unsigned char mode = (unsigned char)p->m_type;
+    unsigned char mode = (unsigned char)spr->m_type;
     if ((unsigned int)(mode - 1) < 5) {
-        float frames = (float)arg3;
+        float frames = (float)fadeFrames;
         switch (mode) {
         case 1:
-            p->m_colorRate[0] = (float)(arg5[0] - arg4[0]) / frames;
-            p->m_colorRate[1] = (float)(arg5[1] - arg4[1]) / frames;
-            p->m_colorRate[2] = (float)(arg5[2] - arg4[2]) / frames;
-            p->m_colorRate[3] = (float)(arg5[3] - arg4[3]) / frames;
+            spr->m_colorRate[0] = (float)(toRgba[0] - fromRgba[0]) / frames;
+            spr->m_colorRate[1] = (float)(toRgba[1] - fromRgba[1]) / frames;
+            spr->m_colorRate[2] = (float)(toRgba[2] - fromRgba[2]) / frames;
+            spr->m_colorRate[3] = (float)(toRgba[3] - fromRgba[3]) / frames;
             return;
         case 2:
-            p->m_colorRate[0] = (float)(arg5[0] - arg4[0]) / frames;
-            p->m_colorRate[1] = (float)(arg5[1] - arg4[1]) / frames;
-            p->m_colorRate[2] = (float)(arg5[2] - arg4[2]) / frames;
-            p->m_colorRate[3] = (float)(arg5[3] - arg4[3]) / frames;
+            spr->m_colorRate[0] = (float)(toRgba[0] - fromRgba[0]) / frames;
+            spr->m_colorRate[1] = (float)(toRgba[1] - fromRgba[1]) / frames;
+            spr->m_colorRate[2] = (float)(toRgba[2] - fromRgba[2]) / frames;
+            spr->m_colorRate[3] = (float)(toRgba[3] - fromRgba[3]) / frames;
             return;
         case 4:
-            p->m_colorRate[0] = (float)(arg5[0] - p->m_rgba[0]) / frames;
-            p->m_colorRate[1] = (float)(arg5[1] - p->m_rgba[1]) / frames;
-            p->m_colorRate[2] = (float)(arg5[2] - p->m_rgba[2]) / frames;
-            p->m_colorRate[3] = (float)(arg5[3] - p->m_rgba[3]) / frames;
+            spr->m_colorRate[0] = (float)(toRgba[0] - spr->m_rgba[0]) / frames;
+            spr->m_colorRate[1] = (float)(toRgba[1] - spr->m_rgba[1]) / frames;
+            spr->m_colorRate[2] = (float)(toRgba[2] - spr->m_rgba[2]) / frames;
+            spr->m_colorRate[3] = (float)(toRgba[3] - spr->m_rgba[3]) / frames;
             return;
         case 3:
-            p->m_colorRate[0] = (float)(p->m_rgba[0] - arg4[0]) / frames;
-            p->m_colorRate[1] = (float)(p->m_rgba[1] - arg4[1]) / frames;
-            p->m_colorRate[2] = (float)(p->m_rgba[2] - arg4[2]) / frames;
-            p->m_colorRate[3] = (float)(p->m_rgba[3] - arg4[3]) / frames;
+            spr->m_colorRate[0] = (float)(spr->m_rgba[0] - fromRgba[0]) / frames;
+            spr->m_colorRate[1] = (float)(spr->m_rgba[1] - fromRgba[1]) / frames;
+            spr->m_colorRate[2] = (float)(spr->m_rgba[2] - fromRgba[2]) / frames;
+            spr->m_colorRate[3] = (float)(spr->m_rgba[3] - fromRgba[3]) / frames;
             return;
         case 5:
             float rate = 128.0f / frames;
-            p->m_colorRate[0] = rate;
-            p->m_colorRate[1] = rate;
-            p->m_colorRate[2] = rate;
-            p->m_colorRate[3] = rate;
+            spr->m_colorRate[0] = rate;
+            spr->m_colorRate[1] = rate;
+            spr->m_colorRate[2] = rate;
+            spr->m_colorRate[3] = rate;
             break;
         }
     }
 }
 
-extern "C" void sprStepColor(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStepColor(MnuRpk *self, MnuSprElem *spr)
 {
-    int flags = arg1->m_type;
+    int flags = spr->m_type;
     if (flags == 0) return;
-    if (arg1->m_vis10 == 2) return;
-    if (arg1->m_vis10 == 3) return;
+    if (spr->m_vis10 == 2) return;
+    if (spr->m_vis10 == 3) return;
     switch (flags & 0xFF) {
     case 2:
     case 3:
-        arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(arg1->m_colorRate[0] * (float)arg1->m_colorFrames);
-        arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(arg1->m_colorRate[1] * (float)arg1->m_colorFrames);
-        arg1->m_rgba[2] = arg1->m_colorFrom.v[2] + (int)(arg1->m_colorRate[2] * (float)arg1->m_colorFrames);
-        arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(arg1->m_colorRate[3] * (float)arg1->m_colorFrames);
+        spr->m_rgba[0] = spr->m_colorFrom.v[0] + (int)(spr->m_colorRate[0] * (float)spr->m_colorFrames);
+        spr->m_rgba[1] = spr->m_colorFrom.v[1] + (int)(spr->m_colorRate[1] * (float)spr->m_colorFrames);
+        spr->m_rgba[2] = spr->m_colorFrom.v[2] + (int)(spr->m_colorRate[2] * (float)spr->m_colorFrames);
+        spr->m_rgba[3] = spr->m_colorFrom.v[3] + (int)(spr->m_colorRate[3] * (float)spr->m_colorFrames);
         break;
     case 1:
     case 4:
     case 5:
-        arg1->m_rgba[0] = arg1->m_colorTo.v[0] - (int)(arg1->m_colorRate[0] * (float)arg1->m_colorFrames);
-        arg1->m_rgba[1] = arg1->m_colorTo.v[1] - (int)(arg1->m_colorRate[1] * (float)arg1->m_colorFrames);
-        arg1->m_rgba[2] = arg1->m_colorTo.v[2] - (int)(arg1->m_colorRate[2] * (float)arg1->m_colorFrames);
-        arg1->m_rgba[3] = arg1->m_colorTo.v[3] - (int)(arg1->m_colorRate[3] * (float)arg1->m_colorFrames);
+        spr->m_rgba[0] = spr->m_colorTo.v[0] - (int)(spr->m_colorRate[0] * (float)spr->m_colorFrames);
+        spr->m_rgba[1] = spr->m_colorTo.v[1] - (int)(spr->m_colorRate[1] * (float)spr->m_colorFrames);
+        spr->m_rgba[2] = spr->m_colorTo.v[2] - (int)(spr->m_colorRate[2] * (float)spr->m_colorFrames);
+        spr->m_rgba[3] = spr->m_colorTo.v[3] - (int)(spr->m_colorRate[3] * (float)spr->m_colorFrames);
         break;
     }
-    if (arg1->m_colorFrames > 0) {
-        arg1->m_colorFrames--;
+    if (spr->m_colorFrames > 0) {
+        spr->m_colorFrames--;
     } else {
         unsigned char mode = flags;
         switch (mode) {
@@ -910,36 +910,36 @@ extern "C" void sprStepColor(MnuRpk *arg0, MnuSprElem *arg1)
             switch (flags & 0xFF00) {
             case 0:
                 if ((mode) != 5) {
-                    arg1->m_type = 0;
+                    spr->m_type = 0;
                 } else {
-                    arg1->m_type = 0x102;
-                    arg1->m_colorFrames = arg1->m_colorTotal;
-                    arg1->m_colorRate[0] = (float)(arg1->m_colorTo.v[0] - arg1->m_colorFrom.v[0]) / (float)arg1->m_colorTotal;
-                    arg1->m_colorRate[1] = (float)(arg1->m_colorTo.v[1] - arg1->m_colorFrom.v[1]) / (float)arg1->m_colorTotal;
-                    arg1->m_colorRate[2] = (float)(arg1->m_colorTo.v[2] - arg1->m_colorFrom.v[2]) / (float)arg1->m_colorTotal;
-                    arg1->m_colorRate[3] = (float)(arg1->m_colorTo.v[3] - arg1->m_colorFrom.v[3]) / (float)arg1->m_colorTotal;
-                    arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(arg1->m_colorRate[0] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(arg1->m_colorRate[1] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[2] = arg1->m_colorFrom.v[2] + (int)(arg1->m_colorRate[2] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(arg1->m_colorRate[3] * (float)arg1->m_colorTotal);
+                    spr->m_type = 0x102;
+                    spr->m_colorFrames = spr->m_colorTotal;
+                    spr->m_colorRate[0] = (float)(spr->m_colorTo.v[0] - spr->m_colorFrom.v[0]) / (float)spr->m_colorTotal;
+                    spr->m_colorRate[1] = (float)(spr->m_colorTo.v[1] - spr->m_colorFrom.v[1]) / (float)spr->m_colorTotal;
+                    spr->m_colorRate[2] = (float)(spr->m_colorTo.v[2] - spr->m_colorFrom.v[2]) / (float)spr->m_colorTotal;
+                    spr->m_colorRate[3] = (float)(spr->m_colorTo.v[3] - spr->m_colorFrom.v[3]) / (float)spr->m_colorTotal;
+                    spr->m_rgba[0] = spr->m_colorFrom.v[0] + (int)(spr->m_colorRate[0] * (float)spr->m_colorTotal);
+                    spr->m_rgba[1] = spr->m_colorFrom.v[1] + (int)(spr->m_colorRate[1] * (float)spr->m_colorTotal);
+                    spr->m_rgba[2] = spr->m_colorFrom.v[2] + (int)(spr->m_colorRate[2] * (float)spr->m_colorTotal);
+                    spr->m_rgba[3] = spr->m_colorFrom.v[3] + (int)(spr->m_colorRate[3] * (float)spr->m_colorTotal);
                 }
                 break;
             case 0x100:
-                arg1->m_colorFrames = arg1->m_colorTotal;
+                spr->m_colorFrames = spr->m_colorTotal;
                 switch (mode) {
                 case 1:
-                    arg1->m_type = 0x102;
-                    arg1->m_rgba[0] = arg1->m_colorFrom.v[0] + (int)(arg1->m_colorRate[0] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[1] = arg1->m_colorFrom.v[1] + (int)(arg1->m_colorRate[1] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[2] = arg1->m_colorFrom.v[2] + (int)(arg1->m_colorRate[2] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[3] = arg1->m_colorFrom.v[3] + (int)(arg1->m_colorRate[3] * (float)arg1->m_colorTotal);
+                    spr->m_type = 0x102;
+                    spr->m_rgba[0] = spr->m_colorFrom.v[0] + (int)(spr->m_colorRate[0] * (float)spr->m_colorTotal);
+                    spr->m_rgba[1] = spr->m_colorFrom.v[1] + (int)(spr->m_colorRate[1] * (float)spr->m_colorTotal);
+                    spr->m_rgba[2] = spr->m_colorFrom.v[2] + (int)(spr->m_colorRate[2] * (float)spr->m_colorTotal);
+                    spr->m_rgba[3] = spr->m_colorFrom.v[3] + (int)(spr->m_colorRate[3] * (float)spr->m_colorTotal);
                     break;
                 case 2:
-                    arg1->m_type = 0x101;
-                    arg1->m_rgba[0] = arg1->m_colorTo.v[0] - (int)(arg1->m_colorRate[0] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[1] = arg1->m_colorTo.v[1] - (int)(arg1->m_colorRate[1] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[2] = arg1->m_colorTo.v[2] - (int)(arg1->m_colorRate[2] * (float)arg1->m_colorTotal);
-                    arg1->m_rgba[3] = arg1->m_colorTo.v[3] - (int)(arg1->m_colorRate[3] * (float)arg1->m_colorTotal);
+                    spr->m_type = 0x101;
+                    spr->m_rgba[0] = spr->m_colorTo.v[0] - (int)(spr->m_colorRate[0] * (float)spr->m_colorTotal);
+                    spr->m_rgba[1] = spr->m_colorTo.v[1] - (int)(spr->m_colorRate[1] * (float)spr->m_colorTotal);
+                    spr->m_rgba[2] = spr->m_colorTo.v[2] - (int)(spr->m_colorRate[2] * (float)spr->m_colorTotal);
+                    spr->m_rgba[3] = spr->m_colorTo.v[3] - (int)(spr->m_colorRate[3] * (float)spr->m_colorTotal);
                     break;
                 }
                 break;
@@ -947,471 +947,471 @@ extern "C" void sprStepColor(MnuRpk *arg0, MnuSprElem *arg1)
             break;
         }
     }
-    if (arg1->m_rgba[0] < 0) arg1->m_rgba[0] = 0;
-    if (arg1->m_rgba[1] < 0) arg1->m_rgba[1] = 0;
-    if (arg1->m_rgba[2] < 0) arg1->m_rgba[2] = 0;
-    if (arg1->m_rgba[3] < 0) arg1->m_rgba[3] = 0;
-    if (arg1->m_rgba[0] >= 0x100) arg1->m_rgba[0] = 255;
-    if (arg1->m_rgba[1] >= 0x100) arg1->m_rgba[1] = 255;
-    if (arg1->m_rgba[2] >= 0x100) arg1->m_rgba[2] = 255;
-    if (arg1->m_rgba[3] >= 0x100) arg1->m_rgba[3] = 255;
+    if (spr->m_rgba[0] < 0) spr->m_rgba[0] = 0;
+    if (spr->m_rgba[1] < 0) spr->m_rgba[1] = 0;
+    if (spr->m_rgba[2] < 0) spr->m_rgba[2] = 0;
+    if (spr->m_rgba[3] < 0) spr->m_rgba[3] = 0;
+    if (spr->m_rgba[0] >= 0x100) spr->m_rgba[0] = 255;
+    if (spr->m_rgba[1] >= 0x100) spr->m_rgba[1] = 255;
+    if (spr->m_rgba[2] >= 0x100) spr->m_rgba[2] = 255;
+    if (spr->m_rgba[3] >= 0x100) spr->m_rgba[3] = 255;
 }
 
-extern "C" void sprStepTexFrame(MnuRpk *arg0, MnuSprElem *arg1)
+extern "C" void sprStepTexFrame(MnuRpk *self, MnuSprElem *spr)
 {
-    int temp_a1;
-    int temp_v0;
-    int temp_v0_2;
+    int texId;
+    int animCount;
+    int animVal;
 
-    if (arg1->m_vis10 == 0) {
+    if (spr->m_vis10 == 0) {
         return;
     }
-    switch (arg1->m_vis10) {
+    switch (spr->m_vis10) {
     case 1:
     case 3:
     case 4:
     case 5:
-        temp_a1 = arg1->m_texId;
-        if ((temp_a1 != -1) && (arg1->m_texAnimPeriod != 0) && (sprTexGetTexInfo(&arg0->m_loader, temp_a1) != 0)) {
-            temp_v0 = arg1->m_texAnimCount;
-            if (temp_v0 <= 0) {
-                temp_v0_2 = arg1->m_texAnimVal + arg1->m_texAnimStep;
-                arg1->m_texAnimVal = temp_v0_2;
-                arg1->m_texAnimCount = arg1->m_texAnimPeriod;
-                if (temp_v0_2 >= arg1->m_texAnimMax) {
-                    arg1->m_texAnimPeriod = 0;
+        texId = spr->m_texId;
+        if ((texId != -1) && (spr->m_texAnimPeriod != 0) && (sprTexGetTexInfo(&self->m_loader, texId) != 0)) {
+            animCount = spr->m_texAnimCount;
+            if (animCount <= 0) {
+                animVal = spr->m_texAnimVal + spr->m_texAnimStep;
+                spr->m_texAnimVal = animVal;
+                spr->m_texAnimCount = spr->m_texAnimPeriod;
+                if (animVal >= spr->m_texAnimMax) {
+                    spr->m_texAnimPeriod = 0;
                     return;
                 }
             } else {
-                arg1->m_texAnimCount = temp_v0 - 1;
+                spr->m_texAnimCount = animCount - 1;
             }
         }
         break;
     }
 }
 
-extern "C" int sprGetPixels(MnuRpk *arg0, int arg1)
+extern "C" int sprGetPixels(MnuRpk *self, int sprNo)
 {
-    MnuSprElem *p = arg0->m_sprTbl;
-    tag_I3dTexInfo_s *r;
-    p += arg1;
-    r = sprTexGetTexInfo(&arg0->m_loader, p->m_texId);
-    if (r == 0) return 0;
-    return (int)((I3dPicture *)r->pPicture)->m_pixels;
+    MnuSprElem *spr = self->m_sprTbl;
+    tag_I3dTexInfo_s *texInfo;
+    spr += sprNo;
+    texInfo = sprTexGetTexInfo(&self->m_loader, spr->m_texId);
+    if (texInfo == 0) return 0;
+    return (int)((I3dPicture *)texInfo->pPicture)->m_pixels;
 }
 
-extern "C" int sprIsOnScreen(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int sprIsOnScreen(MnuRpk *self, int minX, int minY, int maxX, int maxY)
 {
-    int var_v0;
+    int onScreen;
 
-    var_v0 = 1;
-    if ((arg3 < 0) || (arg4 < 0)) {
-        var_v0 = 0;
+    onScreen = 1;
+    if ((maxX < 0) || (maxY < 0)) {
+        onScreen = 0;
     }
-    if ((arg1 >= 0x2801) || (arg2 >= 0x1E01)) {
-        var_v0 = 0;
+    if ((minX >= 0x2801) || (minY >= 0x1E01)) {
+        onScreen = 0;
     }
-    return var_v0;
+    return onScreen;
 }
 
-extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
+extern "C" void sprDraw(MnuRpk *self, MnuSprElem *spr, int ctxIdx)
 {
     int width = 0;
     unsigned char *pixels = 0;
     int height = 0;
 
-    if (arg1->m_vis10 == 0) {
+    if (spr->m_vis10 == 0) {
         return;
     }
-    switch (arg1->m_vis10) {
+    switch (spr->m_vis10) {
     case 2:
-        if (arg1->m_time > 0) {
-            arg1->m_time--;
+        if (spr->m_time > 0) {
+            spr->m_time--;
         } else {
-            arg1->m_vis10 = 1;
+            spr->m_vis10 = 1;
         }
         break;
     case 3:
-        if (arg1->m_time > 0) {
-            arg1->m_time--;
+        if (spr->m_time > 0) {
+            spr->m_time--;
         } else {
-            arg1->m_vis10 = 1;
+            spr->m_vis10 = 1;
         }
         break;
     case 4:
-        if (arg1->m_time > 0) {
-            arg1->m_time--;
+        if (spr->m_time > 0) {
+            spr->m_time--;
         } else {
-            arg1->m_vis10 = 0;
+            spr->m_vis10 = 0;
         }
         break;
     case 5:
-        if (arg1->m_text == 0) {
+        if (spr->m_text == 0) {
             return;
         }
         break;
     }
-    arg1->m_offsetPos[0] = 0;
-    arg1->m_offsetPos[1] = 0;
-    arg1->m_offsetPos[2] = 0;
-    switch (arg1->m_vis10) {
+    spr->m_offsetPos[0] = 0;
+    spr->m_offsetPos[1] = 0;
+    spr->m_offsetPos[2] = 0;
+    switch (spr->m_vis10) {
     case 1:
     case 3:
     case 4:
     case 5:
     case 8: {
-        if (arg1->m_layer > 0) {
-            arg1->m_offsetPos[0] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[0];
-            arg1->m_offsetPos[1] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[1];
-            arg1->m_offsetPos[2] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[2];
+        if (spr->m_layer > 0) {
+            spr->m_offsetPos[0] = self->m_sprTbl[spr->m_layer].m_offsetPos[0];
+            spr->m_offsetPos[1] = self->m_sprTbl[spr->m_layer].m_offsetPos[1];
+            spr->m_offsetPos[2] = self->m_sprTbl[spr->m_layer].m_offsetPos[2];
         }
-        arg1->m_offsetPos[0] += arg1->m_shiftX + arg1->m_basePos[0];
-        arg1->m_offsetPos[1] += arg1->m_shiftY + arg1->m_basePos[1];
-        arg1->m_offsetPos[2] += arg1->m_shiftZ + arg1->m_basePos[2];
-        int &vis = arg1->m_vis0C;
+        spr->m_offsetPos[0] += spr->m_shiftX + spr->m_basePos[0];
+        spr->m_offsetPos[1] += spr->m_shiftY + spr->m_basePos[1];
+        spr->m_offsetPos[2] += spr->m_shiftZ + spr->m_basePos[2];
+        int &vis = spr->m_vis0C;
         bool on = vis != 0;
         if (on) {
-            MnuSpriteTrack *track = arg1->m_sprites;
-            track += arg1->m_no;
-            MnuSpriteKey *key = &track->m_keys[arg1->m_key];
-            arg1->m_texId = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_tex;
-            arg1->m_offsetPos[0] += key->m_values[1];
-            arg1->m_offsetPos[1] += key->m_values[2];
-            arg1->m_offsetPos[2] += key->m_values[3];
+            MnuSpriteTrack *track = spr->m_sprites;
+            track += spr->m_no;
+            MnuSpriteKey *key = &track->m_keys[spr->m_key];
+            spr->m_texId = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_tex;
+            spr->m_offsetPos[0] += key->m_values[1];
+            spr->m_offsetPos[1] += key->m_values[2];
+            spr->m_offsetPos[2] += key->m_values[3];
             if (key->m_values[4] != 999 * 16) {
-                arg1->m_drawW = key->m_values[4];
+                spr->m_drawW = key->m_values[4];
             }
             if (key->m_values[5] != 999 * 16) {
-                arg1->m_drawH = key->m_values[5];
+                spr->m_drawH = key->m_values[5];
             }
-            if (arg1->m_texId != -99 || arg1->m_u == 0) {
-                arg1->m_u = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_u;
-                arg1->m_v = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_v;
+            if (spr->m_texId != -99 || spr->m_u == 0) {
+                spr->m_u = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_u;
+                spr->m_v = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_v;
             }
-            if (arg1->m_attr & 0x10000) {
-                if (arg1->m_drawW == -16) {
-                    arg1->m_drawW = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_w;
-                    arg1->m_texW = arg1->m_drawW;
+            if (spr->m_attr & 0x10000) {
+                if (spr->m_drawW == -16) {
+                    spr->m_drawW = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_w;
+                    spr->m_texW = spr->m_drawW;
                 } else {
-                    arg1->m_texW = key->m_values[4];
+                    spr->m_texW = key->m_values[4];
                 }
-                if (arg1->m_drawH == -16) {
-                    arg1->m_drawH = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_h;
-                    arg1->m_texH = arg1->m_drawH;
+                if (spr->m_drawH == -16) {
+                    spr->m_drawH = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_h;
+                    spr->m_texH = spr->m_drawH;
                 } else {
-                    arg1->m_texH = key->m_values[5];
+                    spr->m_texH = key->m_values[5];
                 }
             } else {
-                arg1->m_texW = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_w;
-                arg1->m_texH = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_h;
+                spr->m_texW = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_w;
+                spr->m_texH = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_h;
             }
-            if (arg1->m_drawW == -16) {
-                arg1->m_drawW = arg1->m_texW;
+            if (spr->m_drawW == -16) {
+                spr->m_drawW = spr->m_texW;
             }
-            if (arg1->m_drawH == -16) {
-                arg1->m_drawH = arg1->m_texH;
+            if (spr->m_drawH == -16) {
+                spr->m_drawH = spr->m_texH;
             }
         }
-        if (-1 != arg1->m_forceW) {
-            arg1->m_drawW = arg1->m_forceW;
+        if (-1 != spr->m_forceW) {
+            spr->m_drawW = spr->m_forceW;
         }
-        if (arg1->m_forceH != -1) {
-            arg1->m_drawH = arg1->m_forceH;
+        if (spr->m_forceH != -1) {
+            spr->m_drawH = spr->m_forceH;
         }
-        if (arg1->m_texW == 0 || arg1->m_texH == 0) {
+        if (spr->m_texW == 0 || spr->m_texH == 0) {
             return;
         }
-        switch (arg1->m_texId) {
+        switch (spr->m_texId) {
         case -1:
             return;
         case -98: {
-            if (sprIsOnScreen(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_drawW,
-                              arg1->m_offsetPos[1] + arg1->m_drawH) != 1) {
+            if (sprIsOnScreen(self, spr->m_offsetPos[0], spr->m_offsetPos[1], spr->m_offsetPos[0] + spr->m_drawW,
+                              spr->m_offsetPos[1] + spr->m_drawH) != 1) {
                 return;
             }
-            arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
-            arg0->m_packet = func_0021B550(arg0->m_packet, 0x47, 0x31001);
-            arg0->m_packet = func_0021B5A0(arg0->m_packet, arg0->m_renderCtx[arg2]);
-            unsigned long long xyz0 = func_0021C940(arg1->m_offsetPos[0] + 0x7000, arg1->m_offsetPos[1] + 0x7200,
-                                                    arg1->m_offsetPos[2]);
-            unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_drawW + 0x7000,
-                                                    arg1->m_offsetPos[1] + arg1->m_drawH + 0x7200, arg1->m_offsetPos[2]);
+            self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
+            self->m_packet = func_0021B550(self->m_packet, 0x47, 0x31001);
+            self->m_packet = func_0021B5A0(self->m_packet, self->m_renderCtx[ctxIdx]);
+            unsigned long long xyz0 = func_0021C940(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
+                                                    spr->m_offsetPos[2]);
+            unsigned long long xyz1 = func_0021C940(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
+                                                    spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
 #ifdef ROR_ENHANCE
             {
-                const int left = arg1->m_offsetPos[0] + 0x7000, right = left + arg1->m_drawW;
-                xyz0 = func_0021C940(ror_wide_box(left, left, right), arg1->m_offsetPos[1] + 0x7200, arg1->m_offsetPos[2]);
-                xyz1 = func_0021C940(ror_wide_box(right, left, right), arg1->m_offsetPos[1] + arg1->m_drawH + 0x7200, arg1->m_offsetPos[2]);
+                const int left = spr->m_offsetPos[0] + 0x7000, right = left + spr->m_drawW;
+                xyz0 = func_0021C940(ror_wide_box(left, left, right), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
+                xyz1 = func_0021C940(ror_wide_box(right, left, right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
             }
 #endif
-            unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);
-            arg0->m_packet = func_0021C140(arg0->m_packet, xyz0, xyz1, color);
+            unsigned long long color = func_0021C8C8(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
+            self->m_packet = func_0021C140(self->m_packet, xyz0, xyz1, color);
             return;
         }
         case -99: {
-            if (sprIsOnScreen(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_drawW,
-                              arg1->m_offsetPos[1] + arg1->m_drawH) != 1) {
+            if (sprIsOnScreen(self, spr->m_offsetPos[0], spr->m_offsetPos[1], spr->m_offsetPos[0] + spr->m_drawW,
+                              spr->m_offsetPos[1] + spr->m_drawH) != 1) {
                 return;
             }
-            arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
-            arg0->m_packet = func_0021B5A0(arg0->m_packet, arg0->m_renderCtx[arg2]);
-            arg0->m_packet = func_0021B550(arg0->m_packet, 6, (arg1->m_u << 4) |
-                                           ((unsigned long long)((arg1->m_texW >> 4) / 64) << 14) |
+            self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
+            self->m_packet = func_0021B5A0(self->m_packet, self->m_renderCtx[ctxIdx]);
+            self->m_packet = func_0021B550(self->m_packet, 6, (spr->m_u << 4) |
+                                           ((unsigned long long)((spr->m_texW >> 4) / 64) << 14) |
                                            ((unsigned long long)0xEE00 << 17));
-            arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
-            unsigned long long xyz0 = func_0021C940(arg1->m_offsetPos[0] + 0x7000, arg1->m_offsetPos[1] + 0x7200,
-                                                    arg1->m_offsetPos[2]);
-            unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_drawW + 0x7000,
-                                                    arg1->m_offsetPos[1] + arg1->m_drawH + 0x7200, arg1->m_offsetPos[2]);
+            self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
+            unsigned long long xyz0 = func_0021C940(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
+                                                    spr->m_offsetPos[2]);
+            unsigned long long xyz1 = func_0021C940(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
+                                                    spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
 #ifdef ROR_ENHANCE
             {
-                const int left = arg1->m_offsetPos[0] + 0x7000, right = left + arg1->m_drawW;
-                xyz0 = func_0021C940(ror_wide_box(left, left, right), arg1->m_offsetPos[1] + 0x7200, arg1->m_offsetPos[2]);
-                xyz1 = func_0021C940(ror_wide_box(right, left, right), arg1->m_offsetPos[1] + arg1->m_drawH + 0x7200, arg1->m_offsetPos[2]);
+                const int left = spr->m_offsetPos[0] + 0x7000, right = left + spr->m_drawW;
+                xyz0 = func_0021C940(ror_wide_box(left, left, right), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
+                xyz1 = func_0021C940(ror_wide_box(right, left, right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
             }
 #endif
             unsigned long long uv0 = func_0021C928(0, 0);
-            unsigned long long uv1 = func_0021C928(arg1->m_texW, arg1->m_texH);
-            unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);
-            arg0->m_packet = func_0021C1A0(arg0->m_packet, xyz0, xyz1, uv0, uv1, color);
+            unsigned long long uv1 = func_0021C928(spr->m_texW, spr->m_texH);
+            unsigned long long color = func_0021C8C8(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
+            self->m_packet = func_0021C1A0(self->m_packet, xyz0, xyz1, uv0, uv1, color);
             return;
         }
         default: {
-            if (sprIsOnScreen(arg0, arg1->m_offsetPos[0], arg1->m_offsetPos[1], arg1->m_offsetPos[0] + arg1->m_drawW,
-                              arg1->m_offsetPos[1] + arg1->m_drawH) != 1) {
+            if (sprIsOnScreen(self, spr->m_offsetPos[0], spr->m_offsetPos[1], spr->m_offsetPos[0] + spr->m_drawW,
+                              spr->m_offsetPos[1] + spr->m_drawH) != 1) {
                 return;
             }
-            int index = sprTexGetIndex(&arg0->m_loader, arg1->m_texId);
-            tag_I3dTexInfo_s *info = sprTexGetTexInfo(&arg0->m_loader, arg1->m_texId);
+            int index = sprTexGetIndex(&self->m_loader, spr->m_texId);
+            tag_I3dTexInfo_s *info = sprTexGetTexInfo(&self->m_loader, spr->m_texId);
             if (info == 0) {
                 return;
             }
-            info->nUnk0C = arg1->m_texAnimVal;
-            unsigned long long *next = func_0021B260(arg0->m_packetByCtx[0], index);
-            if (arg1->m_text != 0 || arg1->m_color != 0) {
+            info->nUnk0C = spr->m_texAnimVal;
+            unsigned long long *next = func_0021B260(self->m_packetByCtx[0], index);
+            if (spr->m_text != 0 || spr->m_color != 0) {
                 I3dPicture *picture = (I3dPicture *)info->pPicture;
                 pixels = (unsigned char *)picture->m_pixels;
                 width = picture->m_width;
                 height = picture->m_height;
-                if (arg1->m_color != 0) {
-                    sprClearTextBox(arg0, arg1, pixels, width, height);
-                    arg1->m_color = 0;
-                    if (arg1->m_text == 0) {
+                if (spr->m_color != 0) {
+                    sprClearTextBox(self, spr, pixels, width, height);
+                    spr->m_color = 0;
+                    if (spr->m_text == 0) {
                         func_00219A98(info->pPicture);
                     }
                 }
             }
-            if (arg1->m_text != 0) {
-                sprDrawText(arg0, arg1, pixels, width, height);
+            if (spr->m_text != 0) {
+                sprDrawText(self, spr, pixels, width, height);
                 func_00219A98(info->pPicture);
-                arg1->m_text = 0;
+                spr->m_text = 0;
             }
-            if (arg1->m_vis10 == 5) {
+            if (spr->m_vis10 == 5) {
                 return;
             }
-            arg0->m_packet = func_0021B550(arg0->m_packet, 0x3B, 0x8000);
-            arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
-            arg0->m_packet = func_0021B4F8(arg0->m_packet, next);
-            int u0 = arg1->m_u;
-            int v0 = arg1->m_v;
+            self->m_packet = func_0021B550(self->m_packet, 0x3B, 0x8000);
+            self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
+            self->m_packet = func_0021B4F8(self->m_packet, next);
+            int u0 = spr->m_u;
+            int v0 = spr->m_v;
             int left = u0;
             int top = v0;
-            int u1 = u0 + arg1->m_texW;
-            int v1 = v0 + arg1->m_texH;
+            int u1 = u0 + spr->m_texW;
+            int v1 = v0 + spr->m_texH;
             if (vis != 0) {
-                if (arg1->m_attr & 0x20000) {
+                if (spr->m_attr & 0x20000) {
                     u0 = u1;
                     u1 = left;
                 }
-                if (arg1->m_attr & 0x40000) {
+                if (spr->m_attr & 0x40000) {
                     v0 = v1;
                     v1 = top;
                 }
             }
-            unsigned long long xyz0 = func_0021C940(arg1->m_offsetPos[0] + 0x7000, arg1->m_offsetPos[1] + 0x7200,
-                                                    arg1->m_offsetPos[2]);
-            unsigned long long xyz1 = func_0021C940(arg1->m_offsetPos[0] + arg1->m_drawW + 0x7000,
-                                                    arg1->m_offsetPos[1] + arg1->m_drawH + 0x7200, arg1->m_offsetPos[2]);
+            unsigned long long xyz0 = func_0021C940(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
+                                                    spr->m_offsetPos[2]);
+            unsigned long long xyz1 = func_0021C940(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
+                                                    spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
 #ifdef ROR_ENHANCE
             {
-                const int left = arg1->m_offsetPos[0] + 0x7000, right = left + arg1->m_drawW;
-                xyz0 = func_0021C940(ror_wide_x(left), arg1->m_offsetPos[1] + 0x7200, arg1->m_offsetPos[2]);
-                xyz1 = func_0021C940(ror_wide_x(right), arg1->m_offsetPos[1] + arg1->m_drawH + 0x7200, arg1->m_offsetPos[2]);
+                const int left = spr->m_offsetPos[0] + 0x7000, right = left + spr->m_drawW;
+                xyz0 = func_0021C940(ror_wide_x(left), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
+                xyz1 = func_0021C940(ror_wide_x(right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
             }
 #endif
             unsigned long long uv0 = func_0021C928(u0, v0);
             unsigned long long uv1 = func_0021C928(u1, v1);
-            unsigned long long color = func_0021C8C8(arg1->m_rgba[0], arg1->m_rgba[1], arg1->m_rgba[2], arg1->m_rgba[3], 1.0f);
-            arg0->m_packet = func_0021C1A0(arg0->m_packet, xyz0, xyz1, uv0, uv1, color);
+            unsigned long long color = func_0021C8C8(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
+            self->m_packet = func_0021C1A0(self->m_packet, xyz0, xyz1, uv0, uv1, color);
             return;
         }
         }
     }
     case 6:
-        if (arg1->m_layer > 0) {
-            arg1->m_offsetPos[0] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[0];
-            arg1->m_offsetPos[1] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[1];
-            arg1->m_offsetPos[2] = arg0->m_sprTbl[arg1->m_layer].m_offsetPos[2];
+        if (spr->m_layer > 0) {
+            spr->m_offsetPos[0] = self->m_sprTbl[spr->m_layer].m_offsetPos[0];
+            spr->m_offsetPos[1] = self->m_sprTbl[spr->m_layer].m_offsetPos[1];
+            spr->m_offsetPos[2] = self->m_sprTbl[spr->m_layer].m_offsetPos[2];
         }
-        arg1->m_offsetPos[0] += arg1->m_shiftX + arg1->m_basePos[0];
-        arg1->m_offsetPos[1] += arg1->m_shiftY + arg1->m_basePos[1];
-        arg1->m_offsetPos[2] += arg1->m_shiftZ + arg1->m_basePos[2];
-        if (arg1->m_vis0C != 0) {
-            MnuSpriteTrack *track = arg1->m_sprites;
-            track += arg1->m_no;
-            MnuSpriteKey *key = &track->m_keys[arg1->m_key];
-            arg1->m_texId = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_tex;
-            arg1->m_offsetPos[0] += key->m_values[1];
-            arg1->m_offsetPos[1] += key->m_values[2];
-            arg1->m_offsetPos[2] += key->m_values[3];
-            arg1->m_drawW = key->m_values[4];
-            arg1->m_drawH = key->m_values[5];
-            arg1->m_u = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_u;
-            arg1->m_v = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_v;
-            arg1->m_texW = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_w;
-            arg1->m_texH = ((MnuSprCell *)arg0->m_tbl)[arg1->m_iconId + key->m_values[0]].m_h;
+        spr->m_offsetPos[0] += spr->m_shiftX + spr->m_basePos[0];
+        spr->m_offsetPos[1] += spr->m_shiftY + spr->m_basePos[1];
+        spr->m_offsetPos[2] += spr->m_shiftZ + spr->m_basePos[2];
+        if (spr->m_vis0C != 0) {
+            MnuSpriteTrack *track = spr->m_sprites;
+            track += spr->m_no;
+            MnuSpriteKey *key = &track->m_keys[spr->m_key];
+            spr->m_texId = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_tex;
+            spr->m_offsetPos[0] += key->m_values[1];
+            spr->m_offsetPos[1] += key->m_values[2];
+            spr->m_offsetPos[2] += key->m_values[3];
+            spr->m_drawW = key->m_values[4];
+            spr->m_drawH = key->m_values[5];
+            spr->m_u = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_u;
+            spr->m_v = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_v;
+            spr->m_texW = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_w;
+            spr->m_texH = ((MnuSprCell *)self->m_tbl)[spr->m_iconId + key->m_values[0]].m_h;
         }
         break;
     case 7:
-        arg1->m_vis10 = 0;
+        spr->m_vis10 = 0;
         break;
     }
 }
 
-extern "C" void sprClearTextBox(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
+extern "C" void sprClearTextBox(MnuRpk *self, MnuSprElem *spr, unsigned char *pixels, int width, int height)
 {
-    FntCanvas *temp_s3;
-    int temp_s0;
-    int temp_s1;
-    MnuTextBox *temp_v0;
-    MnuTextBox *temp_v0_2;
-    temp_s3 = &arg0->m_canvas[0];
-    temp_v0 = (MnuTextBox *)arg1->m_color;
-    temp_s0 = (arg1->m_u >> 4) + temp_v0->m_x;
-    temp_s1 = (arg1->m_v >> 4) + temp_v0->m_y;
-    fntSetBuffer(temp_s3, arg2, arg3, arg4, 4);
-    temp_v0_2 = (MnuTextBox *)arg1->m_color;
-    fntFillRect(temp_s3, temp_s0, temp_s1, temp_v0_2->m_w, temp_v0_2->m_h);
+    FntCanvas *canvas;
+    int boxX;
+    int boxY;
+    MnuTextBox *box;
+    MnuTextBox *textBox;
+    canvas = &self->m_canvas[0];
+    box = (MnuTextBox *)spr->m_color;
+    boxX = (spr->m_u >> 4) + box->m_x;
+    boxY = (spr->m_v >> 4) + box->m_y;
+    fntSetBuffer(canvas, pixels, width, height, 4);
+    textBox = (MnuTextBox *)spr->m_color;
+    fntFillRect(canvas, boxX, boxY, textBox->m_w, textBox->m_h);
 }
 
-extern "C" int textCountLines(MnuRpk *arg0, unsigned char *arg1)
+extern "C" int textCountLines(MnuRpk *self, unsigned char *text)
 {
-    unsigned int c;
+    unsigned int ch;
     unsigned int off;
-    int var_a3 = 0;
+    int lineBreaks = 0;
 
 #ifdef ROR_ENHANCE
-    arg1 = (unsigned char *)ror_text((const char *)arg1);
+    text = (unsigned char *)ror_text((const char *)text);
 #endif
-    if (*arg1 != 0) {
+    if (*text != 0) {
         do {
-            c = *arg1++;
-            c &= 0xFF;
-            off = c - 0x81;
-            if (c == 0x23) {
-                if (*arg1 == 0x30) {
-                    arg1++;
-                    var_a3++;
+            ch = *text++;
+            ch &= 0xFF;
+            off = ch - 0x81;
+            if (ch == 0x23) {
+                if (*text == 0x30) {
+                    text++;
+                    lineBreaks++;
                     continue;
                 }
             }
-            if (off < 0x1F || (unsigned int)(c - 0xE0) < 0x1D) {
-                arg1++;
+            if (off < 0x1F || (unsigned int)(ch - 0xE0) < 0x1D) {
+                text++;
             }
-        } while (*arg1 != 0);
+        } while (*text != 0);
     }
-    return var_a3 + 1;
+    return lineBreaks + 1;
 }
 
-extern "C" void textGetLine(MnuRpk *arg0, unsigned char *arg1, unsigned char *arg2, int arg3)
+extern "C" void textGetLine(MnuRpk *self, unsigned char *text, unsigned char *outLine, int targetLine)
 {
-    unsigned int c;
+    unsigned int ch;
     int line = 0;
     int len = 0;
 
 #ifdef ROR_ENHANCE
-    arg1 = (unsigned char *)ror_text((const char *)arg1);
+    text = (unsigned char *)ror_text((const char *)text);
 #endif
-    if (*arg1 != 0) {
+    if (*text != 0) {
         do {
-            c = *arg1;
-            if (arg3 == line) {
-                *arg2 = c;
+            ch = *text;
+            if (targetLine == line) {
+                *outLine = ch;
             }
-            c &= 0xFF;
-            arg1++;
-            if (c == 0x23) {
-                if (*arg1 == 0x30) {
-                    arg1++;
-                    if (arg3 == line) {
+            ch &= 0xFF;
+            text++;
+            if (ch == 0x23) {
+                if (*text == 0x30) {
+                    text++;
+                    if (targetLine == line) {
                         break;
                     }
                     line++;
                     continue;
                 }
             }
-            if ((unsigned int)(c - 0x81) < 0x1F || (unsigned int)(c - 0xE0) < 0x1D) {
-                if (arg3 == line) {
-                    arg2++;
+            if ((unsigned int)(ch - 0x81) < 0x1F || (unsigned int)(ch - 0xE0) < 0x1D) {
+                if (targetLine == line) {
+                    outLine++;
                     len++;
-                    *arg2 = *arg1;
+                    *outLine = *text;
                 }
-                arg1++;
+                text++;
             }
-            if (arg3 == line) {
-                arg2++;
+            if (targetLine == line) {
+                outLine++;
                 len++;
             }
             if (len >= 0x3F) {
                 break;
             }
-        } while (*arg1 != 0);
+        } while (*text != 0);
     }
-    *arg2 = 0;
+    *outLine = 0;
 }
 
-extern "C" int mnuRpkGetTextWidth(MnuRpk *arg0, const char *theText)
+extern "C" int mnuRpkGetTextWidth(MnuRpk *self, const char *theText)
 {
-    const unsigned char *arg1 = (const unsigned char *)theText;
+    const unsigned char *textPtr = (const unsigned char *)theText;
     int width = 0;
 
 #ifdef ROR_ENHANCE
-    arg1 = (const unsigned char *)ror_text(theText);
+    textPtr = (const unsigned char *)ror_text(theText);
 #endif
-    while (*arg1 != 0) {
-        unsigned int c = *arg1++;
-        c &= 0xFF;
-        if ((unsigned int)(c - 0x81) < 0x1F || (unsigned int)(c - 0xE0) < 0x1D) {
-            c = (c << 8) | *arg1++;
+    while (*textPtr != 0) {
+        unsigned int ch = *textPtr++;
+        ch &= 0xFF;
+        if ((unsigned int)(ch - 0x81) < 0x1F || (unsigned int)(ch - 0xE0) < 0x1D) {
+            ch = (ch << 8) | *textPtr++;
         }
-        if (c == 0x23 && *arg1 == 0x30) {
-            arg1++;
+        if (ch == 0x23 && *textPtr == 0x30) {
+            textPtr++;
             continue;
         }
-        if (c != 0xA) {
-            FntCanvas *sub = &arg0->m_canvas[0];
+        if (ch != 0xA) {
+            FntCanvas *sub = &self->m_canvas[0];
             if (sub->m_hasMetrics != 0) {
-                width += sub->getGlyphWidth(fntFindGlyph(sub, c));
+                width += sub->getGlyphWidth(fntFindGlyph(sub, ch));
                 width += 2;
             } else {
-                width += sub->getGlyphWidth(c);
+                width += sub->getGlyphWidth(ch);
             }
         }
     }
     return width;
 }
 
-extern "C" void sprDrawText(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
+extern "C" void sprDrawText(MnuRpk *self, MnuSprElem *spr, unsigned char *pixels, int bufW, int bufH)
 {
-    char *text = arg1->m_text;
-    int left = (arg1->m_u >> 4) + arg1->m_textX;
-    int y = (arg1->m_v >> 4) + arg1->m_textY;
+    char *text = spr->m_text;
+    int left = (spr->m_u >> 4) + spr->m_textX;
+    int y = (spr->m_v >> 4) + spr->m_textY;
     int x;
     int font = 0;
 #ifdef ROR_ENHANCE
     text = (char *)ror_text(text);
 #endif
-    fntSetBuffer(&arg0->m_canvas[font], arg2, arg3, arg4, 4);
-    fntSetTextColor(&arg0->m_canvas[font], 0xF);
+    fntSetBuffer(&self->m_canvas[font], pixels, bufW, bufH, 4);
+    fntSetTextColor(&self->m_canvas[font], 0xF);
     x = left;
     while (*text != 0) {
         unsigned int code = *text++;
@@ -1422,16 +1422,16 @@ extern "C" void sprDrawText(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2,
         if (code == '#' && *text == '0') {
             text++;
             x = left;
-            y += arg0->m_canvas[font].m_cellH;
+            y += self->m_canvas[font].m_cellH;
         } else if (code == '\n') {
             x = left;
-            y += arg0->m_canvas[font].m_cellH;
+            y += self->m_canvas[font].m_cellH;
         } else if (code == ' ') {
-            x += arg0->m_canvas[font].m_cellW / 2;
+            x += self->m_canvas[font].m_cellW / 2;
         } else if (code == 0x8140) {
-            x += arg0->m_canvas[font].m_cellW;
+            x += self->m_canvas[font].m_cellW;
         } else {
-            FntCanvas *canvas = &arg0->m_canvas[font];
+            FntCanvas *canvas = &self->m_canvas[font];
             int width;
             if (canvas->m_hasMetrics != 0) {
                 int glyph = fntFindGlyph(canvas, code);
@@ -1451,29 +1451,29 @@ extern "C" void sprDrawText(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2,
     }
 }
 
-extern "C" int mnuRpkBeginPacket(MnuRpk *arg0, int arg1)
+extern "C" int mnuRpkBeginPacket(MnuRpk *self, int ctxIdx)
 {
-    Arg223558 q;
-    I3dRenderNode *v;
-    if (arg0->m_renderCtx[arg1] == 0) return 1;
-    q.unk00 = 1.0f;
-    q.unk04 = &arg0->m_loader.m_texIds[0];
-    q.unk08 = arg0->m_loader.m_count;
-    q.unk0C = 0;
-    q.unk10 = 0;
-    q.unk14 = 0;
-    v = func_00223558(arg0->m_renderCtx[arg1], &q);
-    arg0->m_packetByCtx[arg1] = v;
-    if (v == 0) return 1;
-    func_00223228(arg0->m_renderCtx[arg1], v);
-    arg0->m_packet = func_00223298(arg0->m_renderCtx[arg1], 0.0f);
+    Arg223558 renderArg;
+    I3dRenderNode *renderNode;
+    if (self->m_renderCtx[ctxIdx] == 0) return 1;
+    renderArg.unk00 = 1.0f;
+    renderArg.unk04 = &self->m_loader.m_texIds[0];
+    renderArg.unk08 = self->m_loader.m_count;
+    renderArg.unk0C = 0;
+    renderArg.unk10 = 0;
+    renderArg.unk14 = 0;
+    renderNode = func_00223558(self->m_renderCtx[ctxIdx], &renderArg);
+    self->m_packetByCtx[ctxIdx] = renderNode;
+    if (renderNode == 0) return 1;
+    func_00223228(self->m_renderCtx[ctxIdx], renderNode);
+    self->m_packet = func_00223298(self->m_renderCtx[ctxIdx], 0.0f);
     return 0;
 }
 
-extern "C" void mnuRpkEndPacket(MnuRpk *arg0, int arg1)
+extern "C" void mnuRpkEndPacket(MnuRpk *self, int ctxIdx)
 {
-    I3dRenderStage *temp_v0 = (&arg0->m_renderCtx[0])[arg1];
-    if (temp_v0 != 0) func_002232F0(temp_v0, arg0->m_packet);
+    I3dRenderStage *stage = (&self->m_renderCtx[0])[ctxIdx];
+    if (stage != 0) func_002232F0(stage, self->m_packet);
 }
 
 
@@ -1491,122 +1491,122 @@ extern "C" void mnuSaveNoise(MnuRpk *)
     }
 }
 
-extern "C" void mnuKeepNoiseState(MnuRpk *arg0)
+extern "C" void mnuKeepNoiseState(MnuRpk *self)
 {
-    arg0->m_noiseState = ~D_007A34D4 == 0;
+    self->m_noiseState = ~D_007A34D4 == 0;
 }
 
 
-extern "C" void mnuPutNoiseStateBack(MnuRpk *arg0)
+extern "C" void mnuPutNoiseStateBack(MnuRpk *self)
 {
-    int temp_v1;
+    int state;
 
-    temp_v1 = arg0->m_noiseState;
-    switch (temp_v1) {                              
+    state = self->m_noiseState;
+    switch (state) {                              
     case 0:
-        return mnuSaveNoise(arg0);
+        return mnuSaveNoise(self);
     case 1:
-        return mnuRestoreNoise(arg0);
+        return mnuRestoreNoise(self);
     }
 }
 
 
-extern "C" void sprSetTrackAndMotion(MnuRpk *arg0, int arg1, int arg2, int arg3)
+extern "C" void sprSetTrackAndMotion(MnuRpk *self, int sprNo, int trackNo, int motionNo)
 {
-    applyAnimationIds(arg0, arg1, arg2, arg3);
+    applyAnimationIds(self, sprNo, trackNo, motionNo);
 }
 
-extern "C" void sprFadeInWithTrack(MnuRpk *arg0, int arg1, int arg2, int arg3, int arg4, int arg5, int *arg6, int *arg7)
+extern "C" void sprFadeInWithTrack(MnuRpk *self, int sprNo, int time, int fadeFrames, int trackNo, int motionNo, int *fromRgba, int *toRgba)
 {
-    int temp_v1;
-    int r, g, b, a;
+    int sprIdx;
+    int red, green, blue, alpha;
 
-    sprSetTrackAndMotion(arg0, arg1, arg4, arg5);
-    r = arg6[0];
-    g = arg6[1];
-    b = arg6[2];
-    a = arg6[3];
-    temp_v1 = arg1;
-    arg0->m_sprTbl[temp_v1].m_rgba[0] = r;
-    arg0->m_sprTbl[temp_v1].m_rgba[1] = g;
-    arg0->m_sprTbl[temp_v1].m_rgba[2] = b;
-    arg0->m_sprTbl[temp_v1].m_rgba[3] = a;
-    arg0->m_sprTbl[temp_v1].m_vis10 = 2;
-    arg0->m_sprTbl[temp_v1].m_time = arg2;
-    sprSetColorFade(arg0, arg1, 4, arg3, arg6, arg7);
+    sprSetTrackAndMotion(self, sprNo, trackNo, motionNo);
+    red = fromRgba[0];
+    green = fromRgba[1];
+    blue = fromRgba[2];
+    alpha = fromRgba[3];
+    sprIdx = sprNo;
+    self->m_sprTbl[sprIdx].m_rgba[0] = red;
+    self->m_sprTbl[sprIdx].m_rgba[1] = green;
+    self->m_sprTbl[sprIdx].m_rgba[2] = blue;
+    self->m_sprTbl[sprIdx].m_rgba[3] = alpha;
+    self->m_sprTbl[sprIdx].m_vis10 = 2;
+    self->m_sprTbl[sprIdx].m_time = time;
+    sprSetColorFade(self, sprNo, 4, fadeFrames, fromRgba, toRgba);
 }
 
-extern "C" void sprFadeIn(MnuRpk *arg0, int arg1, int arg2, int arg3, int *arg4, int *arg5)
+extern "C" void sprFadeIn(MnuRpk *self, int sprNo, int time, int fadeFrames, int *fromRgba, int *toRgba)
 {
-    arg0->m_sprTbl[arg1].m_vis10 = 3;
-    arg0->m_sprTbl[arg1].m_time = arg2;
-    sprSetColorFade(arg0, arg1, 4, arg3, arg4, arg5);
+    self->m_sprTbl[sprNo].m_vis10 = 3;
+    self->m_sprTbl[sprNo].m_time = time;
+    sprSetColorFade(self, sprNo, 4, fadeFrames, fromRgba, toRgba);
 }
 
-extern "C" void sprFadeInIfHidden(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
+extern "C" void sprFadeInIfHidden(MnuRpk *self, int sprNo, int fadeFrames, int *fromRgba, int *toRgba)
 {
-    int temp_a7;
-    MnuSprElem *temp_t1;
+    int sprIdx;
+    MnuSprElem *spr;
 
-    temp_a7 = arg1;
-    temp_t1 = (MnuSprElem *)(temp_a7 * sizeof(MnuSprElem) + (unsigned int)arg0->m_sprTbl);
-    if (temp_t1->m_vis10 == 0) {
-        temp_t1->m_vis10 = 1;
-        arg0->m_sprTbl[temp_a7].m_vis0C = 1;
-        arg0->m_sprTbl[temp_a7].m_rgba[0] = 0x80;
-        arg0->m_sprTbl[temp_a7].m_rgba[1] = 0x80;
-        arg0->m_sprTbl[temp_a7].m_rgba[2] = 0x80;
-        arg0->m_sprTbl[temp_a7].m_rgba[3] = 0;
-        return sprSetColorFade(arg0, arg1, 4, arg2, arg3, arg4);
+    sprIdx = sprNo;
+    spr = (MnuSprElem *)(sprIdx * sizeof(MnuSprElem) + (unsigned int)self->m_sprTbl);
+    if (spr->m_vis10 == 0) {
+        spr->m_vis10 = 1;
+        self->m_sprTbl[sprIdx].m_vis0C = 1;
+        self->m_sprTbl[sprIdx].m_rgba[0] = 0x80;
+        self->m_sprTbl[sprIdx].m_rgba[1] = 0x80;
+        self->m_sprTbl[sprIdx].m_rgba[2] = 0x80;
+        self->m_sprTbl[sprIdx].m_rgba[3] = 0;
+        return sprSetColorFade(self, sprNo, 4, fadeFrames, fromRgba, toRgba);
     }
 }
 
-extern "C" void sprHide(MnuRpk *arg0, int arg1)
+extern "C" void sprHide(MnuRpk *self, int sprNo)
 {
-    int temp_v1 = arg1;
-    arg0->m_sprTbl[temp_v1].m_vis0C = 0;
-    arg0->m_sprTbl[temp_v1].m_mode = 0;
-    arg0->m_sprTbl[temp_v1].m_vis10 = 0;
+    int sprIdx = sprNo;
+    self->m_sprTbl[sprIdx].m_vis0C = 0;
+    self->m_sprTbl[sprIdx].m_mode = 0;
+    self->m_sprTbl[sprIdx].m_vis10 = 0;
 }
 
 
-extern "C" void sprFadeOut(MnuRpk *arg0, int arg1, int arg2)
+extern "C" void sprFadeOut(MnuRpk *self, int sprNo, int fadeFrames)
 {
-    int temp_v0;
+    int sprIdx;
 
-    sprSetColorFade(arg0, arg1, 3, arg2, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
-    temp_v0 = arg1;
-    arg0->m_sprTbl[temp_v0].m_vis10 = 4;
-    arg0->m_sprTbl[temp_v0].m_time = arg2;
+    sprSetColorFade(self, sprNo, 3, fadeFrames, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
+    sprIdx = sprNo;
+    self->m_sprTbl[sprIdx].m_vis10 = 4;
+    self->m_sprTbl[sprIdx].m_time = fadeFrames;
 }
 
-extern "C" void sprFadeOutColors(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
+extern "C" void sprFadeOutColors(MnuRpk *self, int sprNo, int fadeFrames, int *fromRgba, int *toRgba)
 {
-    int temp_v0;
+    int sprIdx;
 
-    sprSetColorFade(arg0, arg1, 3, arg2, arg3, arg4);
-    temp_v0 = arg1;
-    arg0->m_sprTbl[temp_v0].m_vis10 = 4;
-    arg0->m_sprTbl[temp_v0].m_time = arg2;
+    sprSetColorFade(self, sprNo, 3, fadeFrames, fromRgba, toRgba);
+    sprIdx = sprNo;
+    self->m_sprTbl[sprIdx].m_vis10 = 4;
+    self->m_sprTbl[sprIdx].m_time = fadeFrames;
 }
 
-extern "C" void sprFadeOutIfShown(MnuRpk *arg0, int arg1, int arg2, int *arg3, int *arg4)
+extern "C" void sprFadeOutIfShown(MnuRpk *self, int sprNo, int fadeFrames, int *fromRgba, int *toRgba)
 {
-    int temp_s0;
+    int sprIdx;
 
-    temp_s0 = arg1;
-    if (arg0->m_sprTbl[temp_s0].m_vis10 != 0) {
-        sprSetColorFade(arg0, arg1, 3, arg2, arg3, arg4);
-        arg0->m_sprTbl[temp_s0].m_vis10 = 4;
-        arg0->m_sprTbl[temp_s0].m_time = arg2;
+    sprIdx = sprNo;
+    if (self->m_sprTbl[sprIdx].m_vis10 != 0) {
+        sprSetColorFade(self, sprNo, 3, fadeFrames, fromRgba, toRgba);
+        self->m_sprTbl[sprIdx].m_vis10 = 4;
+        self->m_sprTbl[sprIdx].m_time = fadeFrames;
     }
 }
 
-extern "C" void sprTexCtor(SprTexture *arg0)
+extern "C" void sprTexCtor(SprTexture *self)
 {
-    arg0->m_pack.clear();
-    sprTexInit(arg0);
-    arg0->m_drawCmd = 0;
+    self->m_pack.clear();
+    sprTexInit(self);
+    self->m_drawCmd = 0;
 }
 
 
@@ -1617,22 +1617,22 @@ extern "C" void sprTexDtor(void *self, int theFlags)
     }
 }
 
-extern "C" void sprTexInit(SprTexture *arg0)
+extern "C" void sprTexInit(SprTexture *self)
 {
     int i;
-    sprTexSetState(arg0, 0);
-    sprTexSetReadState(arg0, 0);
-    arg0->m_reader = 0;
-    arg0->m_entries = 0;
-    arg0->m_unk400 = 0x40;
-    arg0->m_count = 0;
-    arg0->m_entryIdx = 0;
-    arg0->m_texInfo = 0;
-    arg0->m_packName = 0;
-    arg0->m_data = 0;
-    arg0->m_loadMode = 0;
-    for (i = 0; i < 60; i++) arg0->m_texIds[i] = 0;
-    for (i = 0; i < 60; i++) arg0->m_indices[i] = -1;
-    for (i = 0; i < 60; i++) arg0->m_texPtrs[i] = 0;
-    arg0->m_pfh = 0;
+    sprTexSetState(self, 0);
+    sprTexSetReadState(self, 0);
+    self->m_reader = 0;
+    self->m_entries = 0;
+    self->m_unk400 = 0x40;
+    self->m_count = 0;
+    self->m_entryIdx = 0;
+    self->m_texInfo = 0;
+    self->m_packName = 0;
+    self->m_data = 0;
+    self->m_loadMode = 0;
+    for (i = 0; i < 60; i++) self->m_texIds[i] = 0;
+    for (i = 0; i < 60; i++) self->m_indices[i] = -1;
+    for (i = 0; i < 60; i++) self->m_texPtrs[i] = 0;
+    self->m_pfh = 0;
 }
