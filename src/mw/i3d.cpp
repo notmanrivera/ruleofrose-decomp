@@ -12169,83 +12169,65 @@ void func_0022C318(void) {
 void func_0022C320(void) {
 }
 
-// NON_MATCHING: 9/83 differ, 6 edits: the call that undoes the data takes it from its copy on the stack, the game from the register
-#ifdef NON_MATCHING
 extern void (*D_002DB360[90])(void *);
-// The opposite of loading an item: undoes what its type set up, does the same with
-// every item of its list, and turns its three addresses back into offsets from theBase.
+static inline void toOffset(int *theAddress, const void *theBase)
+{
+    if (*theAddress) {
+        *theAddress = *theAddress - (int)(__SIZE_TYPE__)theBase;
+    }
+}
+
+static inline void entriesToOffset(I3rItemEntry **theEntries, const void *theBase)
+{
+    if (*theEntries) {
+        *theEntries = (I3rItemEntry *)((__SIZE_TYPE__)*theEntries - (__SIZE_TYPE__)theBase);
+    }
+}
+
+// The opposite of func_0022C478: undoes what the item's type set up, does the
+// same with every item of its list, and turns its three addresses back into
+// offsets from theBase.
 int func_0022C328(I3rItemData *theData, const void *theBase)
 {
-    register I3rItemData *list PS2_REG("$18") = theData;
-    register const void *base PS2_REG("$19") = theBase;
-    unsigned int header = list->m_unk4;
-    register int data PS2_REG("$20");
-    register I3rItemEntry *entries PS2_REG("$22");
-    register int extra PS2_REG("$21");
-    register I3rItemEntry *oldEntries PS2_REG("$23");
-    int oldData;
-    int oldExtra;
-    register int dataOffset PS2_REG("$14");
-    register I3rItemEntry *entryOffset PS2_REG("$13");
-    register int extraOffset PS2_REG("$15");
-    unsigned int i;
-    register int result PS2_REG("$14");
-    int status;
-    int childResult;
-    unsigned int type;
+    unsigned int header = theData->m_unk4;
+    I3rItemEntry *entries = theData->m_entries;
+    int data = theData->m_unk0;
+    int extra = theData->m_unkC;
+    unsigned int type = (header >> 24) & 0x7F;
+    int skipFixup = 0;
     unsigned int count;
-    int skip = 0;
+    unsigned int i;
 
-    entries = list->m_entries;
-    type = (header >> 24) & 0x7F;
-    data = list->m_unk0;
-    extra = list->m_unkC;
-    count = header << 8;
     if ((int)header < 0) {
-        skip = 1;
+        skipFixup = 1;
     }
-    count >>= 8;
-    status = func_0022C2A0(type);
-    oldEntries = entries;
-    oldData = data;
-    oldExtra = extra;
-    result = 4;
-    if (status == 0) {
-        goto done;
+    count = I3D_U24(header);
+    if (!func_0022C2A0(type)) {
+        return 4;
     }
-    if (data && !skip) {
-        result = 3;
+
+    if (data && !skipFixup) {
         if (type >= 90) {
-            goto done;
+            return 3;
         }
         D_002DB360[type]((void *)(__SIZE_TYPE__)data);
     }
+
     for (i = 0; i < count; ++i) {
-        childResult = func_0022C328((I3rItemData *)&oldEntries[i], base);
-        if (childResult != 0) {
-            goto failed;
+        int result = func_0022C328((I3rItemData *)&entries[i], theBase);
+        if (result) {
+            return result;
         }
     }
-    dataOffset = oldData - (int)(__SIZE_TYPE__)base;
-    entryOffset = (I3rItemEntry *)((char *)oldEntries - (int)(__SIZE_TYPE__)base);
-    extraOffset = oldExtra - (int)(__SIZE_TYPE__)base;
-    entries = oldEntries ? entryOffset : entries;
-    data = oldData ? dataOffset : data;
-    extra = oldExtra ? extraOffset : extra;
-    list->m_unk0 = data;
-    list->m_unkC = extra;
-    list->m_entries = entries;
-    result = 0;
-done:
-    return result;
 
-failed:
-    result = childResult;
-    goto done;
+    toOffset(&data, theBase);
+    entriesToOffset(&entries, theBase);
+    toOffset(&extra, theBase);
+    theData->m_unk0 = data;
+    theData->m_entries = entries;
+    theData->m_unkC = extra;
+    return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022C328);
-#endif
 
 int func_0022C478(I3rItemData *theData, const void *theBase)
 {

@@ -105,7 +105,9 @@ typedef struct I3rItemData {             /* 0x10 */
     union {
         unsigned int m_unk4;        /* +0x04: low 24 bits: entries; read through a union, the library orders it with every store */
     };
-    I3rItemEntry *m_entries;        /* +0x08 */
+    union {
+        I3rItemEntry *m_entries;        /* +0x08 */
+    };
     int m_unkC;                     /* +0x0C */
 } I3rItemData;
 
