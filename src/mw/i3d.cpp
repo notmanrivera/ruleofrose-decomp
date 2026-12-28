@@ -3429,12 +3429,131 @@ void *func_0021D378(void *thePacket, const I3dMatrix *theMatrix, int theCount,
     return packet;
 }
 
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D5A0);
-
 // Two VIF codes, in the order the VIF reads them.
 static inline unsigned long long vifCodes(unsigned int theFirst, unsigned int theSecond)
 {
     return ((unsigned long long)theSecond << 32) | theFirst;
+}
+
+// A DMA tag that sends the theCount quadwords after it and jumps to theNext.
+static inline unsigned long long nextTag(const void *theNext, unsigned short theCount)
+{
+    unsigned long long tag = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)theNext << 32) | 0x20000000ULL;
+
+    return tag | theCount;
+}
+
+// Like func_0021CFE8, a packet with a copy of what it draws (what is null is
+// left for the caller to fill), but every vertex has the same normal: the
+// VIF's row registers take it and a masked unpack writes it theCount times.
+void *func_0021D5A0(void *thePacket, const I3dMatrix *theMatrix, int theCount, unsigned char theMode,
+                    const u_long128 *theColors, const u_long128 *theNormal,
+                    const u_long128 *thePositions, const unsigned char *theFlags)
+{
+    unsigned long long *packet = (unsigned long long *)thePacket;
+    I3dVifQuadword *quadwords = (I3dVifQuadword *)packet;
+    unsigned long long *colorTag;
+    unsigned long long *normalTag;
+    unsigned long long *setupTag;
+
+    func_0021CFB0(packet, theMode);
+    packet[2] = 0x10000004ULL;
+    packet[3] = (0x6C048006ULL << 32) | (unsigned int)theCount;
+    {
+        I3dVector *matrix = (I3dVector *)(packet + 4);
+
+        if (theMatrix != 0) {
+            func_002372F0(matrix, *theMatrix);
+        }
+    }
+
+    // Room for 20 vertices in each array.
+    colorTag = packet + 54;
+    {
+        unsigned short positionCount = theCount + 1;
+        unsigned int positionCode = ((unsigned int)theCount << 16) | 0x6C0001DC;
+
+        packet[12] = nextTag(colorTag, positionCount);
+        packet[13] = (unsigned long long)positionCode << 32;
+    }
+    if (thePositions != 0) {
+        const I3dVifQuadword *positions = (const I3dVifQuadword *)thePositions;
+        int i = theCount - 1;
+
+        do {
+            quadwords[7 + i] = positions[i];
+            --i;
+        } while (i >= 0);
+    }
+
+    if (theMode != 0) {
+        normalTag = packet + 96;
+        {
+            unsigned long long codes = unpackCodes(0x14000001, theCount, 0x6C008028);
+
+            packet[54] = nextTag(normalTag, theCount);
+            colorTag[1] = codes;
+        }
+        if (theColors != 0) {
+            const I3dVifQuadword *colors = (const I3dVifQuadword *)theColors;
+            int i = theCount - 1;
+
+            do {
+                quadwords[28 + i] = colors[i];
+                --i;
+            } while (i >= 0);
+        }
+    } else {
+        normalTag = packet + 96;
+        packet[54] = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)normalTag << 32) | 0x20000000ULL;
+        colorTag[1] = 0x14000001ULL;
+    }
+
+    // STCYCL (theCount writes for each read) and STROW with the normal; then
+    // STMASK (all from the row), the unpack and STCYCL back to normal.
+    packet[96] = 0x10000002ULL;
+    normalTag[1] = vifCodes((theCount << 8) | 0x01000000, 0x30000000);
+    if (theNormal != 0) {
+        quadwords[49] = *(const I3dVifQuadword *)theNormal;
+    }
+    quadwords[50].m_words[0] = 0x20000000;
+    quadwords[50].m_words[1] = 0x55555555;
+    quadwords[50].m_words[2] = (theCount << 16) | 0x7C00803C;
+    quadwords[50].m_words[3] = 0x01000101;
+
+    // The flags: 16 bits for 8 vertices by default, or theFlags, a byte each.
+    if (theFlags == 0) {
+        unsigned int groups = (unsigned int)(theCount + 7) >> 3;
+        unsigned int code = (groups << 19) | 0x66008050;
+
+        packet[102] = refTag(D_003026D0, groups);
+        packet[103] = (unsigned long long)code << 32;
+        setupTag = packet + 114;
+        packet[104] = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)setupTag << 32) | 0x20000000ULL;
+        packet[105] = 0;
+    } else {
+        unsigned int groups = (unsigned int)(theCount + 3) >> 2;
+        unsigned int code;
+
+        setupTag = packet + 114;
+        code = (groups << 18) | 0x65008050;
+        packet[102] = nextTag(setupTag, groups);
+        packet[103] = (unsigned long long)code << 32;
+        func_0021D310((unsigned int (*)[4])(packet + 104), theFlags, theCount);
+    }
+
+    {
+        const u_long128 *setup = D_00302970[0];
+
+        if (theMode != 0) {
+            setup = D_00302970[1];
+        }
+        packet[114] = refTag(setup, 4);
+    }
+    setupTag[1] = 0x19068048000ULL;
+    packet[116] = 0x60000000ULL;
+    packet[117] = (0x14000001ULL << 32) | (unsigned int)theCount;
+    return packet;
 }
 
 // Like func_0021D378, but every vertex has the same normal: the VIF's row
