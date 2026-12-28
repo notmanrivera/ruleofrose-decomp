@@ -5279,8 +5279,10 @@ unsigned long long *func_00221080(unsigned long long *thePacket, const signed ch
     return addCalls(thePacket, theIndices, theAddresses, theIndexedAddresses, theCount);
 }
 
-// NON_MATCHING: 523/623 differ, 21 relocs differ, 413 edits
-#ifdef NON_MATCHING
+INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302C40);
+
+INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303030);
+
 extern void func_00225460(I3dDmaBuffer *theBuf, const I3dDmaBufferRef *theRef);
 extern I3dVector *func_00225498(I3dDmaBuffer *theBuf, I3dVector *theOut, const I3rDmaBufferItem *theItems, unsigned int theCount, const I3dAnimationWeight *theWeights, unsigned int theWeightCount, unsigned int theFlags, float theTime);
 extern unsigned int func_00225670(I3dDmaBuffer *theBuf1, I3dDmaBuffer *theBuf2, unsigned long long *theOut, const I3rItemEntry *theStart, const I3rItemEntry *theEnd, I3dMatrix *theMat, unsigned int theArg6, unsigned int theArg7);
@@ -5292,102 +5294,101 @@ extern void func_00236A08(I3dVector theOut, const I3dMatrix theMat, const I3dVec
 extern unsigned long long *func_00223A68(I3dPacketState *theState, unsigned int theKey);
 extern int func_00223AA8(I3dPacketState *theState, unsigned char *thePacketEnd);
 extern const unsigned int D_00302C40[][12];
-extern I3dVifQuadword D_003030C8;
 
+static inline unsigned long long *addPartCalls(unsigned long long *thePacket, const signed char *theIndices,
+                                               const unsigned int *theAddresses,
+                                               const unsigned int *theIndexedAddresses, unsigned int theCount)
+{
+    return func_00221080(thePacket, theIndices, theAddresses, theIndexedAddresses, theCount);
+}
+
+// Draws the entries of an item, up to 16 at a time: leaves out those that the
+// view does not see, blends their positions, normals, texture coordinates and
+// colours when the item is animated, and then adds the packets of each part,
+// sorted by depth (theFlag) or all in one.
 void func_002210F0(const I3rItemEntry *theItem, I3dPacketState *thePacket,
                    const I3rItemEntry *theEnd, unsigned int theAddress,
                    unsigned int *theIndices, unsigned int theLinkValue,
-                   unsigned int theCount, unsigned int theBounds,
+                   const unsigned int theCount, unsigned int theBounds,
                    int theMode, int theFlags, unsigned char theFlag,
                    I3dRenderStage *theStage, I3dRenderItemContext *theContext)
 {
-    struct {
-        unsigned int m_unk00;
-        unsigned int m_unk04;
-        unsigned int m_unk08;
-        union {
-            float value;
-            int bits;
-        } m_unk0C;
-        int m_unk10;
-    } entries[16];
-    I3dDmaBuffer buf1;
-    I3dDmaBuffer buf2;
+    I3dBatchPart parts[16];
+    I3dDmaBuffer positions;
+    I3dDmaBuffer normals;
     I3rItemEntry *entry;
     I3rItemEntry *end;
-    const I3rBlendControl *blendControl;
-    unsigned int blendMask;
-    unsigned int flagMask;
-    I3dViewState *view;
-    I3dMatrix *ctxMat40;
-    I3dMatrix *ctxMat98;
+    unsigned int blendMask = 0;
+    const I3rBlendControl *blend;
+    I3dMatrix *matrices;
+    unsigned int normalMode;
+    unsigned int positionMode;
+    I3dMatrix *itemMatrix;
     I3dDraw *draw;
-    unsigned int valA0;
-    unsigned int valA4;
-    const I3dVector *ctxVec;
+    I3dViewState *view;
+    unsigned int kind;
+    const I3dVector *color;
 
-    blendMask = 0;
     entry = func_0022A7D0((I3rItem *)theItem);
     end = func_0022A7E0((I3rItem *)theItem);
-    blendControl = (const I3rBlendControl *)theContext->m_unkAC;
-    if (blendControl != 0) {
-        blendMask = blendControl->m_mask;
+    blend = (const I3rBlendControl *)theContext->m_unkAC;
+    if (blend != 0) {
+        blendMask = blend->m_mask;
     }
     if (!theFlag) {
         unsigned long long *packet = func_00223B88(thePacket, 0, 0, (unsigned int)(__SIZE_TYPE__)theEnd);
-        register unsigned long long addressTag PS2_REG("$15") = (unsigned long long)(int)theAddress << 32;
-
-        packet[1] = 0;
-        addressTag |= 0x50000000ULL;
-        packet[0] = addressTag;
-        func_00223BE0(thePacket, packet + 2);
+        packet = addCallTag(packet, theAddress, 0x50000000ULL);
+        func_00223BE0(thePacket, packet);
     }
 
-    valA0 = *(const unsigned int *)(__SIZE_TYPE__)theContext->m_unkA0;
-    ctxMat40 = &theContext->m_unk40;
-    valA4 = 0;
-    flagMask = theFlags & 0xC;
-    view = theStage->m_unk834;
-    ctxMat98 = theContext->m_unk98;
+    normalMode = 0;
+    matrices = theContext->m_partMatrices;
     draw = theStage->m_draw;
-    if (flagMask == 4) {
-        valA4 = *(const unsigned int *)(__SIZE_TYPE__)theContext->m_unkA4;
+    itemMatrix = &theContext->m_unk40;
+    positionMode = theContext->m_unkA0Words->m_word[0];
+    view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_unk834)->m_pointer;
+    kind = theFlags & 0xC;
+    if (kind == 4) {
+        normalMode = theContext->m_unkA4Words->m_word[0];
     }
-    ctxVec = (const I3dVector *)&theContext->m_unk80;
 
     do {
-        register unsigned int outAddr PS2_REG("$20") = func_0021F320(draw);
-        typeof(entries[0]) *q = entries;
+        I3dBatchPart *part = parts;
+        unsigned int out = func_0021F320(draw);
         int remaining = end - entry;
         I3rItemEntry *batchEnd = entry + ((unsigned int)remaining < 17U ? remaining : 16);
 
         do {
             int mode = theMode;
+            const I3rRenderItemBounds *bounds = (const I3rRenderItemBounds *)(__SIZE_TYPE__)theBounds;
 
-            if (mode == 2 && !(blendMask & 1)) {
-                switch (flagMask) {
-                case 0:
-                    {
-                        const I3rRenderItemBounds *bounds = entry->m_itemData[3].m_bounds;
-                        if ((const I3rRenderItemBounds *)(__SIZE_TYPE__)theBounds != bounds) {
-                            I3dMatrix localMatrix ALIGNED(16);
-                            func_00236D30(localMatrix, (I3dVector *)theContext->m_unk00, (I3dVector *)bounds);
+            // Mode 2 asks to test each entry on its own against the view: 0
+            // is out of it, 2 needs clipping.
+            if (mode == 2) {
+                if (!(blendMask & 1)) {
+                    I3dMatrix localMatrix ALIGNED(16);
+                    const I3rRenderItemBounds *own;
+
+                    switch (kind) {
+                    case 0:
+                        own = entry->m_itemData[3].m_bounds;
+                        if (bounds != own) {
+                            bounds = own;
+                            func_00236D30(localMatrix, (I3dVector *)theContext->m_unk00, (I3dVector *)own);
                             mode = func_002268B0(view, localMatrix);
                         }
-                    }
-                    break;
-                case 4:
-                    break;
-                case 12:
-                    {
-                        I3dMatrix localMatrix ALIGNED(16);
-                        func_00236D30(localMatrix, (I3dVector *)ctxMat40, (I3dVector *)entry->m_itemData[3].m_bounds);
+                        break;
+                    case 4:
+                        break;
+                    case 12:
+                        own = entry->m_itemData[3].m_bounds;
+                        bounds = own;
+                        func_00236D30(localMatrix, *itemMatrix, (I3dVector *)bounds);
                         mode = func_002268B0(view, localMatrix);
+                        break;
                     }
-                    break;
                 }
             }
-
             if (mode == 0) {
                 ++entry;
                 if (entry == end) {
@@ -5396,267 +5397,261 @@ void func_002210F0(const I3rItemEntry *theItem, I3dPacketState *thePacket,
                 continue;
             }
 
-            q->m_unk10 = (mode == 2);
-            if ((blendMask & 7) || flagMask == 4) {
-                I3rItemData *data2;
-                unsigned int count2;
-                unsigned long long *alignedOut;
-                unsigned long long *packet;
+            part->m_flag = mode == 2;
+            if ((blendMask & 7) || kind == 4) {
+                unsigned long long *next;
 
                 if (blendMask & 1) {
-                    I3rItemData *data4 = &entry->m_itemData[4];
-                    outAddr = (unsigned int)(__SIZE_TYPE__)func_00225498(
-                        &buf1, (I3dVector *)(__SIZE_TYPE__)outAddr,
-                        (const I3rDmaBufferItem *)data4->m_entries,
-                        I3D_U24(data4->m_unk4),
-                        theContext->m_unkF0.m_channels[0].m_weights,
-                        theContext->m_unkF0.m_channels[0].m_count,
-                        theFlags, blendControl->m_times[0]);
-                } else {
-                    func_00225460(&buf1, (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries);
-                }
+                    const I3rItemData *data = &entry->m_itemData[4];
 
-                data2 = &entry->m_itemData[2];
-                count2 = I3D_U24(data2->m_unk4);
-                if (count2 != 0) {
-                    if (blendMask & 2) {
-                        outAddr = (unsigned int)(__SIZE_TYPE__)func_00225498(
-                            &buf2, (I3dVector *)(__SIZE_TYPE__)outAddr,
-                            (const I3rDmaBufferItem *)data2->m_entries,
-                            count2,
-                            theContext->m_unkF0.m_channels[1].m_weights,
-                            theContext->m_unkF0.m_channels[1].m_count,
-                            theFlags, blendControl->m_times[1]);
+                    out = (unsigned int)(__SIZE_TYPE__)func_00225498(
+                        &positions, (I3dVector *)(__SIZE_TYPE__)out,
+                        (const I3rDmaBufferItem *)data->m_entries, I3D_U24(data->m_unk4),
+                        theContext->m_unkF0.m_channels[0].m_weights, theContext->m_unkF0.m_channels[0].m_count,
+                        theFlags, blend->m_times[0]);
+                } else {
+                    func_00225460(&positions, (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries);
+                }
+                {
+                    const I3rItemData *data = &entry->m_itemData[2];
+                    unsigned int count = I3D_U24(data->m_unk4);
+
+                    if (count != 0) {
+                        if (blendMask & 2) {
+                            out = (unsigned int)(__SIZE_TYPE__)func_00225498(
+                                &normals, (I3dVector *)(__SIZE_TYPE__)out,
+                                (const I3rDmaBufferItem *)data->m_entries, count,
+                                theContext->m_unkF0.m_channels[1].m_weights,
+                                theContext->m_unkF0.m_channels[1].m_count, theFlags, blend->m_times[1]);
+                        } else {
+                            func_00225460(&normals, (const I3dDmaBufferRef *)data->m_entries);
+                        }
                     } else {
-                        func_00225460(&buf2, (const I3dDmaBufferRef *)data2->m_entries);
+                        normals.m_unk00 = 0;
                     }
-                } else {
-                    buf2.m_unk00 = 0;
                 }
+                if (kind == 4) {
+                    const I3rItemData *data = &entry->m_itemData[5];
 
-                if (flagMask == 4) {
-                    I3rItemData *data5 = &entry->m_itemData[5];
-                    const I3rItemEntry *start5 = data5->m_entries;
-                    outAddr = func_00225670(
-                        &buf1, &buf2, (unsigned long long *)(__SIZE_TYPE__)outAddr,
-                        start5, start5 + I3D_U24(data5->m_unk4),
-                        ctxMat98, valA4, valA0);
+                    out = func_00225670(&positions, &normals, (unsigned long long *)(__SIZE_TYPE__)out,
+                                        data->m_entries, data->m_entries + I3D_U24(data->m_unk4),
+                                        matrices, normalMode, positionMode);
                 }
+                {
+                    unsigned int aligned = (out + 0xF) & ~0xF;
 
-                alignedOut = (unsigned long long *)(__SIZE_TYPE__)((outAddr + 0xFU) & ~0xFU);
-                q->m_unk00 = ((unsigned int)(__SIZE_TYPE__)alignedOut << 4) >> 4;
-                packet = func_002261B8(&buf2, func_002261B8(&buf1, alignedOut, 0x1DC, 0), 0x22C, 0);
-                packet[1] = 0;
-                packet[0] = 0x60000000ULL;
-                outAddr = (unsigned int)(__SIZE_TYPE__)(packet + 2);
+                    part->m_vertexPacket = (aligned << 4) >> 4;
+                    next = func_002261B8(&positions, (unsigned long long *)(__SIZE_TYPE__)aligned, 0x1DC, 0);
+                    next = func_002261B8(&normals, next, 0x22C, 0);
+                }
+                next[1] = 0;
+                next[0] = 0x60000000ULL;
+                next += 2;
+                out = (unsigned int)(__SIZE_TYPE__)next;
             } else {
-                q->m_unk00 = entry->m_renderLink->m_unk04;
+                part->m_vertexPacket = entry->m_renderLink->m_unk04;
             }
 
             if (theFlag) {
-                I3dVector pos ALIGNED(16);
-                I3dVector localVec ALIGNED(16);
+                I3dVector position ALIGNED(16);
 
-                switch (flagMask) {
+                switch (kind) {
                 case 0:
-                    func_00236A08(pos, theContext->m_unk00, entry->m_itemData[3].m_bounds->m_unk30);
+                    func_00236A08(position, theContext->m_unk00, entry->m_itemData[3].m_bounds->m_unk30);
                     break;
-                case 12:
-                    func_00236A08(pos, *ctxMat40, entry->m_itemData[3].m_bounds->m_unk30);
-                    break;
-                case 4:
-                    func_00225FD8(&buf1, localVec);
-                    func_00236A08(pos, (const float (*)[4])theContext->m_unk94, localVec);
+                case 4: {
+                    I3dVector center ALIGNED(16);
+
+                    func_00225FD8(&positions, center);
+                    func_00236A08(position, (const float (*)[4])theContext->m_unk94, center);
                     break;
                 }
-                q->m_unk0C.value = func_00226C18(view, pos);
+                case 12:
+                    func_00236A08(position, *itemMatrix, entry->m_itemData[3].m_bounds->m_unk30);
+                    break;
+                }
+                part->m_depth = func_00226C18(view, position);
             }
 
-            q->m_unk08 = entry->m_renderLink->m_unk09;
+            part->m_mode = entry->m_renderLink->m_unk09;
             if (blendMask & 0x18) {
-                I3dDmaBuffer subBuf1[80];
-                I3dDmaBuffer subBuf2[80];
-                unsigned int subBlendMask3 = blendMask & 0x8;
-                unsigned int subAddrBase = ((((outAddr + 0x7FU) & ~0x7FU) << 4) >> 4) | I3D_SAME_VIEW;
-                unsigned int *subAddresses = (unsigned int *)(__SIZE_TYPE__)subAddrBase;
-                unsigned int subBlendMask4 = blendMask & 0x10;
-                I3rItemData *subData = entry->m_itemData;
-                unsigned int subCount = I3D_U24(subData->m_unk4);
-                I3rItemEntry *subEntry = subData->m_entries;
-                I3rItemEntry *subEnd = subEntry + subCount;
-                u_long64 vifDirect = 0x30000000ULL;
+                I3dDmaBuffer texCoords[80];
+                I3dDmaBuffer colors[80];
+                I3dAddressWord *addresses;
+                const I3rItemEntry *group;
+                const I3rItemEntry *groupEnd;
+                const I3rItemData *groups;
+                unsigned int groupCount;
+                unsigned int base;
 
-                q->m_unk04 = subAddrBase;
-                outAddr = (((((unsigned int)(__SIZE_TYPE__)(subAddresses + subCount) + 0x7FU) & ~0x7FU) << 4) >> 4) | I3D_UNCACHED;
-
+                // A table with the address of each group's packet, and then
+                // the packets.
+                base = (((out + 0x7F) & ~0x7F) << 4) >> 4;
+                part->m_addresses = base;
+                groups = entry->m_itemData;
+                groupCount = I3D_U24(groups->m_unk4);
+                group = groups->m_entries;
+                groupEnd = group + groupCount;
+                out = ((((base + groupCount * 4 + 0x7F) & ~0x7F) << 4) >> 4) | 0x30000000;
+                addresses = (I3dAddressWord *)(__SIZE_TYPE__)base;
                 do {
-                    I3dDmaBuffer *b1 = subBuf1;
-                    I3dDmaBuffer *b2 = subBuf2;
-                    I3rItemData *innerData = subEntry->m_itemData;
-                    I3rItemEntry *innerEntry = innerData->m_entries;
-                    I3rItemEntry *innerEnd = innerEntry + I3D_U24(innerData->m_unk4);
-                    unsigned long long *out;
+                    unsigned long long *packet;
+                    {
+                        I3dDmaBuffer *texCoord = texCoords;
+                        I3dDmaBuffer *color = colors;
+                        const I3rItemEntry *strip = group->m_itemData->m_entries;
+                        const I3rItemEntry *stripEnd = strip + I3D_U24(group->m_itemData->m_unk4);
+                        do {
+                            const I3rItemData *data = &strip->m_itemData[0];
+                            unsigned int count = I3D_U24(data->m_unk4);
 
-                    do {
-                        I3rItemData *list0 = &innerEntry->m_itemData[0];
-                        unsigned int count0 = I3D_U24(list0->m_unk4);
-                        I3rItemData *list1;
-                        unsigned int count1;
-
-                        if (count0 != 0) {
-                            if (subBlendMask3 != 0) {
-                                outAddr = (unsigned int)(__SIZE_TYPE__)func_00225498(
-                                    b1, (I3dVector *)(__SIZE_TYPE__)outAddr,
-                                    (const I3rDmaBufferItem *)list0->m_entries,
-                                    count0,
-                                    theContext->m_unkF0.m_channels[3].m_weights,
-                                    theContext->m_unkF0.m_channels[3].m_count,
-                                    theFlags, blendControl->m_times[3]);
+                            if (count != 0) {
+                                if (blendMask & 8) {
+                                    out = (unsigned int)(__SIZE_TYPE__)func_00225498(
+                                        texCoord, (I3dVector *)(__SIZE_TYPE__)out,
+                                        (const I3rDmaBufferItem *)data->m_entries, count,
+                                        theContext->m_unkF0.m_channels[3].m_weights, theContext->m_unkF0.m_channels[3].m_count,
+                                        theFlags, blend->m_times[3]);
+                                } else {
+                                    func_00225460(texCoord, (const I3dDmaBufferRef *)data->m_entries);
+                                }
                             } else {
-                                func_00225460(b1, (const I3dDmaBufferRef *)list0->m_entries);
+                                texCoord->m_unk00 = 0;
                             }
-                        } else {
-                            b1->m_unk00 = 0;
-                        }
-
-                        list1 = &innerEntry->m_itemData[1];
-                        count1 = I3D_U24(list1->m_unk4);
-                        if (count1 != 0) {
-                            if (subBlendMask4 != 0) {
-                                outAddr = (unsigned int)(__SIZE_TYPE__)func_00225498(
-                                    b2, (I3dVector *)(__SIZE_TYPE__)outAddr,
-                                    (const I3rDmaBufferItem *)list1->m_entries,
-                                    count1,
-                                    theContext->m_unkF0.m_channels[4].m_weights,
-                                    theContext->m_unkF0.m_channels[4].m_count,
-                                    theFlags, blendControl->m_times[4]);
+                            data = &strip->m_itemData[1];
+                            count = I3D_U24(data->m_unk4);
+                            if (count != 0) {
+                                if (blendMask & 0x10) {
+                                    out = (unsigned int)(__SIZE_TYPE__)func_00225498(
+                                        color, (I3dVector *)(__SIZE_TYPE__)out,
+                                        (const I3rDmaBufferItem *)data->m_entries, count,
+                                        theContext->m_unkF0.m_channels[4].m_weights, theContext->m_unkF0.m_channels[4].m_count,
+                                        theFlags, blend->m_times[4]);
+                                } else {
+                                    func_00225460(color, (const I3dDmaBufferRef *)data->m_entries);
+                                }
                             } else {
-                                func_00225460(b2, (const I3dDmaBufferRef *)list1->m_entries);
+                                color->m_unk00 = 0;
                             }
-                        } else {
-                            b2->m_unk00 = 0;
-                        }
+                            ++strip;
+                            ++texCoord;
+                            ++color;
+                        } while (strip != stripEnd);
+                    }
+                    packet = (unsigned long long *)(__SIZE_TYPE__)((out + 0xF) & ~0xF);
+                    addresses->m_word = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
+                    {
+                        I3dDmaBuffer *texCoord = texCoords;
+                        I3dDmaBuffer *color = colors;
+                        const I3rItemEntry *strip = group->m_itemData->m_entries;
+                        const I3rItemEntry *stripEnd = strip + I3D_U24(group->m_itemData->m_unk4);
+                        unsigned int kindSize = 0x30; /* sizeof(D_00302C40[0]) */
 
-                        ++innerEntry;
-                        ++b1;
-                        ++b2;
-                    } while (innerEntry != innerEnd);
+                        // Each strip: its own packet, the texture coordinates
+                        // and colours, and the three quadwords of its kind.
+                        do {
+                            const I3dStripInfo *info = (const I3dStripInfo *)(__SIZE_TYPE__)strip->m_unk0;
+                            int count = info->m_count;
+                            I3dGsWord *words = (I3dGsWord *)packet;
 
-                    out = (unsigned long long *)(__SIZE_TYPE__)((outAddr + 0xFU) & ~0xFU);
-                    *subAddresses = ((unsigned int)(__SIZE_TYPE__)out << 4) >> 4;
-                    b1 = subBuf1;
-                    b2 = subBuf2;
-                    innerData = subEntry->m_itemData;
-                    innerEntry = innerData->m_entries;
-                    innerEnd = innerEntry + I3D_U24(innerData->m_unk4);
-                    do {
-                        struct SubEntryInfo {
-                            unsigned int m_unk00;
-                            unsigned char m_unk04;
-                            unsigned char m_unk05;
-                        };
-                        const struct SubEntryInfo *info =
-                            (const struct SubEntryInfo *)(__SIZE_TYPE__)innerEntry->m_unk0;
-                        int qwc = info->m_unk04;
-                        u_long64 q0 = ((u_long64)info->m_unk00 << 32) | vifDirect;
-                        u_long64 q1 = (u_long64)((qwc << 18) | 0x65008003) << 32;
-                        ++innerEntry;
-                        q0 |= qwc;
-                        q1 |= 0x01000101;
-                        out[0] = q0;
-                        out[1] = q1;
-                        out = func_002261B8(b2, func_002261B8(b1, out + 2, 0x17, 1), 0x2B, 1);
-                        ++b1;
-                        ++b2;
-                        out[1] = D_003030C8.m_dwords[0];
-                        out[0] = ((u_long64)(unsigned int)(__SIZE_TYPE__)&D_00302C40[info->m_unk05] << 32) | vifDirect | 3;
-                        out += 2;
-                    } while (innerEntry != innerEnd);
-                    out[1] = 0;
-                    out[0] = 0x60000000ULL;
-                    outAddr = (unsigned int)(__SIZE_TYPE__)(out + 2);
-                    ++subEntry;
-                    ++subAddresses;
-                } while (subEntry != subEnd);
+                            {
+                                unsigned long long tag;
+                                unsigned long long codes;
+
+                                codes = (unsigned int)((count << 18) | 0x65008003);
+                                tag = (unsigned long long)info->m_packet << 32;
+                                tag |= 0x30000000ULL;
+                                codes <<= 32;
+                                tag |= count;
+                                codes |= 0x01000101;
+                                words[0].m_value = tag;
+                                words[1].m_value = codes;
+                            }
+                            packet += 2;
+                            packet = func_002261B8(color, func_002261B8(texCoord, packet, 0x17, 1), 0x2B, 1);
+                            words = (I3dGsWord *)packet;
+                            {
+                                unsigned long long tag =
+                                    ((unsigned long long)((unsigned int)(__SIZE_TYPE__)D_00302C40 +
+                                                          info->m_kind * kindSize) << 32) | 0x30000000ULL;
+
+                                tag |= 3;
+                                words[0].m_value = tag;
+                            }
+                            words[1].m_value = 0x6C02800001000101ULL;
+                            packet += 2;
+                            ++strip;
+                            ++texCoord;
+                            ++color;
+                        } while (strip != stripEnd);
+                    }
+                    {
+                        I3dGsWord *words = (I3dGsWord *)packet;
+
+                        words[1].m_value = 0;
+                        words[0].m_value = 0x60000000ULL;
+                    }
+                    packet += 2;
+                    out = (unsigned int)(__SIZE_TYPE__)packet;
+                    ++group;
+                    ++addresses;
+                } while (group != groupEnd);
             } else {
-                q->m_unk04 = entry->m_renderLink->m_unk00;
+                part->m_addresses = entry->m_renderLink->m_unk00;
             }
-
             ++entry;
-            ++q;
+            ++part;
         } while (entry != batchEnd);
 
-        func_0021F328(draw, outAddr);
+        color = (const I3dVector *)&theContext->m_unk80;
+        func_0021F328(draw, out);
         if (theFlag) {
-            if (entries != q) {
-                typeof(entries[0]) *iter = entries;
-                do {
-                    int bits = iter->m_unk0C.bits;
-                    unsigned int mask = (bits >> 31) | 0x80000000U;
-                    unsigned long long *packet = func_00223B88(thePacket, bits ^ mask, 0,
-                                                               (unsigned int)(__SIZE_TYPE__)theEnd);
-                    unsigned long long linkTag;
+            const I3dBatchPart *current;
 
-                    packet[0] = ((unsigned long long)(int)theAddress << 32) | 0x50000000ULL;
-                    packet[1] = 0;
-                    packet += 2;
-                    linkTag = ((unsigned long long)iter->m_unk00 << 32) | 0x50000000ULL;
-                    packet[1] = 0;
-                    packet[0] = linkTag;
-                    packet += 2;
-                    packet = func_00220FB0(packet, *ctxVec, iter->m_unk10 != 0, iter->m_unk08);
-                    packet = func_00221080(packet, (const signed char *)(__SIZE_TYPE__)theLinkValue,
-                                           theIndices, (const unsigned int *)(__SIZE_TYPE__)iter->m_unk04,
-                                           theCount);
-                    func_00223BE0(thePacket, packet);
-                    ++iter;
-                } while (iter != q);
+            for (current = parts; current != part; ++current) {
+                unsigned long long *packet = func_00223B88(thePacket, depthKey(current->m_depth), 0,
+                                                           (unsigned int)(__SIZE_TYPE__)theEnd);
+                {
+                    I3dGsWord *words = (I3dGsWord *)packet;
+
+                    words[0].m_value = ((unsigned long long)theAddress << 32) | 0x50000000ULL;
+                    words[1].m_value = 0;
+                    words += 2;
+                    packet = (unsigned long long *)words;
+                }
+                packet = addCallTag(packet, current->m_vertexPacket, 0x50000000ULL);
+                packet = func_00220FB0(packet, *color, current->m_flag != 0, current->m_mode);
+                packet = func_00221080(packet, (const signed char *)(__SIZE_TYPE__)theLinkValue, theIndices,
+                                       (const unsigned int *)(__SIZE_TYPE__)current->m_addresses, theCount);
+                func_00223BE0(thePacket, packet);
             }
         } else {
-            typeof(entries[0]) *iter = entries;
+            const I3dBatchPart *current;
             unsigned long long *packet = func_00223A68(thePacket, 0);
 
-            if (iter != q) {
-                do {
-                    unsigned long long linkTag = ((unsigned long long)iter->m_unk00 << 32) | 0x50000000ULL;
-                    unsigned int mode;
-                    unsigned int flag;
-                    unsigned int *words;
-
-                    packet[1] = 0;
-                    packet[0] = linkTag;
-                    flag = iter->m_unk10 != 0;
-                    packet += 2;
-                    mode = iter->m_unk08;
-                    words = (unsigned int *)func_0021B490(packet, 4, 0x10, 0,
-                                                        0x01000101, 0x6C038000);
-                    words[0] = 0x190;
-                    words[1] = 0x3F4;
-                    words[2] = 0x3F2;
-                    func_00236980((float *)&words[4], *ctxVec);
-                    words[11] = mode;
-                    words[8] = 0;
-                    words[9] = flag ? 0x8000 : 0;
-                    words[10] = 0;
-                    words[12] = 0x60028003;
-                    words[13] = 0x15;
-                    words[14] = 0;
-                    words[15] = 0x14000001;
-                    packet = func_00221080((unsigned long long *)(words + 16),
-                                           (const signed char *)(__SIZE_TYPE__)theLinkValue,
-                                           theIndices,
-                                           (const unsigned int *)(__SIZE_TYPE__)iter->m_unk04,
-                                           theCount);
-                    ++iter;
-                } while (iter != q);
+            for (current = parts; current != part; ++current) {
+                packet = addCallTag(packet, current->m_vertexPacket, 0x50000000ULL);
+                packet = addDrawWords(packet, *color, current->m_flag != 0, current->m_mode);
+                packet = addPartCalls(packet, (const signed char *)(__SIZE_TYPE__)theLinkValue, theIndices,
+                                       (const unsigned int *)(__SIZE_TYPE__)current->m_addresses, theCount);
             }
             func_00223AA8(thePacket, (unsigned char *)packet);
         }
     } while (entry != end);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002210F0);
-#endif
+
+// Splat's D_003030C8 starts with the code word of func_002210F0's strips; the
+// rest is the library's read-only table, twice.
+extern const unsigned int D_003030D0_table[72] ALIGNED(8) = {
+    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18, 0x8, 0x20,
+    0x20, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x4D0, 0x3B0,
+    0x80, 0xA0, 0x8, 0x44, 0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18,
+    0x60, 0x400, 0x400, 0x18, 0x20, 0x38,
+    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18, 0x8, 0x20,
+    0x20, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x4D0, 0x3B0,
+    0x80, 0xA0, 0x8, 0x44, 0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18,
+    0x60, 0x400, 0x400, 0x18, 0x20, 0x38
+};
 
 static inline unsigned long long *addCallTag2(unsigned long long *packet, unsigned int theAddress, unsigned long long theCall)
 {
@@ -8073,12 +8068,6 @@ int func_00224EC0(const struct Tm2Picture *thePicture)
 {
     return thePicture->MipMapTextures == 0;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302C40);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303030);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003030C8);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003031F0);
 

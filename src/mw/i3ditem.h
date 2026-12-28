@@ -722,7 +722,7 @@ typedef struct I3dRenderItemContext {
         const I3dGsWord *m_unkA4Words;
     };
     const I3rRenderItemAdjustment *m_unkA8;
-    const void *m_unkAC;
+    union { const void *m_unkAC; };
     unsigned char m_padB0[0xF0 - 0xB0];
     I3dBlendState m_unkF0;
     void *m_unk248;
@@ -737,11 +737,23 @@ typedef struct I3dRenderItemContext {
    func_00222560) keep of each one until they add its packets. */
 typedef struct I3dBatchPart {           /* 0x14 */
     unsigned int m_vertexPacket;        /* +0x00: the packet with its vertices */
-    unsigned int m_addresses;           /* +0x04: its table of packet addresses */
+    union { unsigned int m_addresses; }; /* +0x04: its table of packet addresses */
     unsigned int m_mode;                /* +0x08 */
     float m_depth;                      /* +0x0C */
-    int m_flag;                         /* +0x10 */
+    union { int m_flag; };              /* +0x10: needs clipping */
 } I3dBatchPart;
+
+/* An entry of that table. */
+typedef union I3dAddressWord {
+    unsigned int m_word;
+} I3dAddressWord;
+
+/* A strip of a group, as func_002210F0 draws it. */
+typedef struct I3dStripInfo {
+    unsigned int m_packet;              /* +0x00: the address of its packet */
+    unsigned char m_count;              /* +0x04: the quadwords of that packet */
+    unsigned char m_kind;               /* +0x05: its three quadwords of D_00302C40 */
+} I3dStripInfo;
 
 typedef struct I3dRenderCacheEntry {
     unsigned char m_pad00[0x10];
