@@ -9,7 +9,7 @@ uniform half4 uKeep;            // the texture's alpha times x plus y
 uniform half4 uFog;             // its colour
 uniform half4 uTest;            // the middle and the half width of what passes; 1 inside passes, -1 outside
 uniform half4 uOwn;             // the factor of our colour, alpha * x + y; of the picture's, * z + w
-uniform half4 uAdd;             // to the colour at the end
+uniform half4 uAdd;             // x to the colour before that factor, y after it
 half4 main(half4 vColor : TEXCOORD0, float4 vStq : TEXCOORD1) : COLOR
 {
     half4 t = tex2D(uTexture, clamp(vStq.xy / vStq.z, uLimits.xy, uLimits.zw));
@@ -24,7 +24,7 @@ half4 main(half4 vColor : TEXCOORD0, float4 vStq : TEXCOORD1) : COLOR
     if ((abs(c.a - uTest.x) - uTest.y) * uTest.z > 0.0h)
         discard;
 #endif
-    c.rgb = c.rgb * (c.a * uOwn.x + uOwn.y) + uAdd.rgb;
+    c.rgb = (c.rgb + uAdd.x) * (c.a * uOwn.x + uOwn.y) + uAdd.y;
 #if OUT == 1
     return half4(c.rgb, c.a * uOwn.z + uOwn.w);
 #else

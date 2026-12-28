@@ -149,7 +149,7 @@ With `card` off all is as it is today. It should stay off until a console has sh
 
 ## 8. How close it comes, in Vita3K
 
-`port/tests/card.cpp`: 31 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
+`port/tests/card.cpp`: 32 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
 by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's llvmpipe) for the same lists.
 
 | | Exact filter (`card=2`) | The chip's filter (`card=1`) | OpenGL |
@@ -158,11 +158,12 @@ by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's
 | One texel, functions, wrapping | 3270 to 7383 | the same | 3269 to 7383 |
 | Filter over noise | 32022 | 41343 | 32025 |
 | Fog, alpha test | 4107, 5419 | 4312, 6246 | 4109, 5418 |
-| Blending: glass, glow, dark | 1501, 670, 4034 | 3413, 869, 4745 | 2631, 788, 2309 |
-| Factors over 128 | 8373 | 14137 | 8884 |
+| Blending: glass, glow, dark | 1262, 670, 2284 | 1741, 681, 2959 | 2631, 788, 2309 |
+| Factors over 128 | 8358 | 24015 | 8884 |
 | The picture's alpha, its tests | 502, 121 | 670, 121 | 504, 121 |
-| Small targets and back | 9520 | 25841 | 15775 |
-| A room, with everything | 7949 | 11162 | 8342 |
+| Small targets and back | 9310 | 26088 | 15775 |
+| A room, with everything | 7949 | 12357 | 8342 |
+| The film grain, four times | 8216 | 12885 | 42513 |
 | A film with its fade; depths beyond the largest | 512, 19672 | 512, 26814 | 3511, 19671 |
 | **The same wall twice, cut otherwise** | **6137** | 6137 | 109 |
 
@@ -174,6 +175,10 @@ cut to whole steps too (G).
 **Depths beyond the largest.** The game draws its fades, its captions, the black bars and the last pass over the picture at a depth of 524288 into
 a buffer of 16 bits. The GS holds each pixel at 65535, and so does OpenGL's side; the chip leaves out what is beyond its range. The first run of the
 game in Vita3K showed it: none of those was there. `hold_depths` cuts such triangles at the largest depth and lays the rest flat (list `beyond`).
+
+**What each blending rounds.** The film grain is laid over the picture four times with a factor of 15 / 128, so half a step each time shows: the game's picture was
+1.5 of 255 too dark with the chip's filter. What the GS loses before the blending is now multiplied by the factor too, and what the blending itself loses goes by the factor: half a
+step for 15 / 128, a quarter for 64 / 128, nothing for 1. OpenGL's side is 1 too bright there.
 
 This says that the arithmetic is right **if the chip does what Vita3K does**. It says nothing about speed, about waiting, or about chapter 7.
 

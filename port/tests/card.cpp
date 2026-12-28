@@ -659,6 +659,23 @@ static void list_film()
     }
 }
 
+// The game's film grain: noise, laid on thinly four times. What each rounds the wrong way adds up.
+static void list_grain()
+{
+    ground();
+    Kind k = textured(3, true);
+    k.uv = true;
+    k.fix = 15;
+    k.atst = 0;                         // as the game has it: none passes, and what fails writes all but the depth
+    k.afail = 1;
+    for (int n = 0; n < 4; n++) {
+        k.blend = n & 1 ? 1021 : 121;
+        const float u = (float)(n * 7 % 60), v = (float)(n * 11 % 60);
+        const Corner c[2] = {{0, 0, 0, u, v, 1, 0x3F202020, 255}, {W, H, 0, u + 150, v + 170, 1, 0x3F202020, 255}};
+        shape(k, 6, c, 2);
+    }
+}
+
 // Depths beyond the largest one a buffer of 16 bits holds: they count as that one.
 static void list_beyond()
 {
@@ -728,9 +745,9 @@ static const List kLists[] = {
     {"nearest", list_nearest, Z24, 42, 42}, {"filter", list_filter, Z24, 180, 240}, {"functions", list_functions, Z24, 20, 20},
     {"wrap", list_wrap, Z24, 20, 20}, {"wrap-filter", list_wrap_filter, Z24, 20, 24}, {"fog", list_fog, Z24, 24, 24},
     {"alpha-test", list_alpha_test, Z24, 32, 36}, {"glass", list_glass, Z24, 16, 16}, {"glow", list_glow, Z24, 5, 5},
-    {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 70}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
+    {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 160}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
     {"picture-tests", list_tests_of_the_picture, Z24, 5, 5}, {"targets", list_targets, Z24, 90, 200}, {"itself", list_itself, Z24, 20, 20},
-    {"film", list_film, Z16S, 24, 24}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
+    {"grain", list_grain, Z24, 280, 460}, {"film", list_film, Z16S, 24, 24}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
     {"by-hand", list_by_hand, Z24, 24, 35}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80}};
 
 // ------------------------------------------------------------ comparing

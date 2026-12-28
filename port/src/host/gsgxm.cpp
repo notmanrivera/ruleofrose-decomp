@@ -1036,6 +1036,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
     int out = 0, func = SCE_GXM_BLEND_FUNC_NONE, src = SCE_GXM_BLEND_FACTOR_ONE, dst = SCE_GXM_BLEND_FACTOR_ZERO;
     set(n.of[U_OWN], 0, 1, 0, 1);
     const int on = (s.a == 0) - (s.b == 0), od = (s.a == 1) - (s.b == 1);
+    float part = 0;                         // of a step, lost by the blending
     if (read) {
         out = 2;
         if (s.abe) {
@@ -1056,7 +1057,11 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
                 dst = od > 0 ? SCE_GXM_BLEND_FACTOR_SRC_ALPHA : SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
                 n.of[U_OWN][2] = by_alpha;
                 n.of[U_OWN][3] = by_number;
-                n.of[U_ADD][2] = 0.5f;      // two products rounded in place of one
+                // Two products rounded in place of one; and the GS rounds down: by half a step for a factor
+                // of 15 / 128, a quarter for 64 / 128, nothing for 1. An alpha that varies: as if it were 1.
+                const int factor = s.c == 2 ? s.fix : s.c == 0 && std::all_of(all.begin(), all.end(), [&](const GlVertex &c) { return c.c[3] == all[0].c[3]; }) ? (int)all[0].c[3] : 128;
+                part = 0.5f - (float)std::min(128, factor ? factor & -factor : 128) / 256;
+                n.of[U_ADD][2] = 0.5f - part;
             } else {
                 dst = SCE_GXM_BLEND_FACTOR_ONE;
             }
@@ -1102,15 +1107,13 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
         n.of[U_OWN][0] *= 255;
         n.of[U_OWN][2] *= 255;
         // Half a step for each time the GS rounds down and this does not: after its
-        // filter, the corners' colours (some of them), the product, the fog, the blending.
+        // filter, the corners' colours (some of them), the product, the fog; and after the blending.
         // A sprite with 128 for its colour is the texture itself: no product to round.
         bool product = s.tfx != 1;
         if (all.size() <= 6)
             product &= std::any_of(all.begin(), all.end(), [](const GlVertex &c) { return c.c[0] != 128 || c.c[1] != 128 || c.c[2] != 128; });
-        const float down = 1 + 1.5f * (float)product + (float)s.fge + (float)(s.abe && !n.of[U_ADD][2]);
-        const float add = (n.of[U_ADD][2] > 0.9f ? 0.5f : 0) - down / 2;
-        for (int k = 0; k < 3; k++)
-            n.of[U_ADD][k] = add / 255;
+        const float end = !s.abe ? 0 : n.of[U_ADD][2] > 0.9f ? 0.5f : out == 1 ? -part : -0.5f;
+        set(n.of[U_ADD], -(1 + 1.5f * (float)product + (float)s.fge) / 2 / 255, end / 255, 0, 0);
     }
 
     // ---- the draws: what passes the test, then what fails it with less to write;
