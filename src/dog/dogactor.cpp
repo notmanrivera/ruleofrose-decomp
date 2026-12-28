@@ -10,7 +10,7 @@ extern BedMemory D_006E9800;     // the global heap
 class MagSystem; extern MagSystem D_006E9840; // mag/magsystem.h (one line: the asserts below use __LINE__)
 
 // utl/utlbtl: a random number from theMin to theMax.
-extern "C" int func_0010423C(int theMin, int theMax);
+extern "C" int utlRandRange(int theMin, int theMax);
 // unk/001056E8 and unk/00106658.
 struct I3dOwner;
 int i3dCallLocked(void *a, void *b, void *c, void *d, void *e);
@@ -2946,7 +2946,7 @@ void DogActor::updateMotion()
                 break;
             case 4:
                 if (!m_unk450) {
-                    if (func_0010423C(0, 1000) >= p || playCmdMotion(op1, flags) < 0) {
+                    if (utlRandRange(0, 1000) >= p || playCmdMotion(op1, flags) < 0) {
                         goto next;
                     }
                 }

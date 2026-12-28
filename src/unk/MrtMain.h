@@ -71,7 +71,7 @@ extern GamTaskMan D_007A3D80;
 
 extern "C" {
 
-float func_001044B8(float, float);
+float utlRandFloat(float, float);
 int sceneGetMotionNo(MagScene *, int);
 
 bool func_0014D308(MrtMain *);

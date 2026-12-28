@@ -66,7 +66,7 @@ extern "C" int func_001026B0(int theN, int theFade, EffVec4 *thePos);   // utl/u
 extern "C" int func_001025C0(unsigned int theN);
 static inline char *getSnd(GamMan *g) { return (char *)g->m_snd; }
 extern "C" void taskAddFrameFunc(int theOID, int theFade);
-extern "C" int func_0010423C(int theMin, int theMax);
+extern "C" int utlRandRange(int theMin, int theMax);
 extern "C" unsigned long long func_0010315C(float *theOut, int theA);
 extern "C" unsigned long long func_00102BF0(float *theOut, unsigned int theA);
 
@@ -186,7 +186,7 @@ extern "C" int func_001027D4(int theN)
 
 extern "C" int func_0010284C(int theN, int theLimit, int theMax)
 {
-    if (func_0010423C(0, theMax) < theLimit) {
+    if (utlRandRange(0, theMax) < theLimit) {
         func_001026B0(theN, 0, 0);
         return 1;
     }
@@ -196,7 +196,7 @@ extern "C" int func_0010284C(int theN, int theLimit, int theMax)
 
 extern "C" void func_001028A8(int theA, int theB)
 {
-    if (func_0010423C(0, 200) < 100) {
+    if (utlRandRange(0, 200) < 100) {
         func_001026B0(theA, 0, 0);
         return;
     }
@@ -206,7 +206,7 @@ extern "C" void func_001028A8(int theA, int theB)
 
 extern "C" void func_00102918(int theA, int theB, int theC)
 {
-    int r = func_0010423C(0, 300);
+    int r = utlRandRange(0, 300);
     if (r < 100) {
         func_001026B0(theA, 0, 0);
         return;
@@ -221,7 +221,7 @@ extern "C" void func_00102918(int theA, int theB, int theC)
 
 extern "C" void func_001029C4(int theA, int theB, int theC, int theD)
 {
-    int r = func_0010423C(0, 400);
+    int r = utlRandRange(0, 400);
     if (r < 100) {
         func_001026B0(theA, 0, 0);
         return;

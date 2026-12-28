@@ -37,7 +37,7 @@ struct Tbl5_v09 {
 };
 extern const Tbl5_v09 D_002ED090;
 extern "C" int addCharaByID__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" void sceneSaveCamera(MagScene *);   // mag/magscenecamera.h
 struct MagMenuSp2 : public MagLifeHead {
     void *m_scene;                  // +0x30
@@ -621,8 +621,8 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
         }
         case 5:
             if (self->m_unk04 < 0x14) {
-                float x = (float)(func_0010423C(0, 10) - 5) * 0.08f;
-                float y = (float)(func_0010423C(0, 10) - 5) * 0.08f;
+                float x = (float)(utlRandRange(0, 10) - 5) * 0.08f;
+                float y = (float)(utlRandRange(0, 10) - 5) * 0.08f;
                 for (int j = 0; j < 4; j++) {
                     DogActor *a = ((MagScene *)self->m_scene)->getActor(self->m_chara[j]);
                     a->m_pos.m_x = x;

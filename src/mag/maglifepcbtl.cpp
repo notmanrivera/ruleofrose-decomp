@@ -420,10 +420,10 @@ extern "C" void func_0012C1FC(MagLifePC *arg0, unsigned int arg1, unsigned int a
     func_001026B0(func_0011D1CC(arg0, arg2, theCombo, 0), 0, 0);
 }
 
-extern "C" void func_0010454C(void *);
-extern "C" int func_0010456C(UtlHitLine *);
-extern "C" int func_0010426C(int theMin, int theMax, int theNum);
-extern "C" float func_001044B8(float a, float b);
+extern "C" void utlClearHitCone(void *);
+extern "C" int utlHitLine(UtlHitLine *);
+extern "C" int utlRandMean(int theMin, int theMax, int theNum);
+extern "C" float utlRandFloat(float a, float b);
 extern "C" void func_0011C974(MagLifePC *, int, int, int);
 extern "C" float func_0011D028(MagLifePC *, int);
 extern "C" void func_0011D178(MagLifePC *);
@@ -507,7 +507,7 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
             }
 
             UtlHitLine hit;
-            func_0010454C(&hit);
+            utlClearHitCone(&hit);
             DogVector pos;
             func_0012BC98(arg0, &pos, ret, 0);
             hit.m_origin_pos = &pos.m_x;
@@ -516,7 +516,7 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
 #ifdef ROR_ENHANCE
             if (g_enhance.aim == 0.0f)
 #endif
-            vecTurnY(&dir.m_x, (float)func_0010426C(-100000, 100000, 4) * DOG_PI / 180.0f / 10000.0f);
+            vecTurnY(&dir.m_x, (float)utlRandMean(-100000, 100000, 4) * DOG_PI / 180.0f / 10000.0f);
             hit.m_dir = &dir.m_x;
             hit.m_angle = 800.0f;
             hit.m_scale = 0.0f;
@@ -527,11 +527,11 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
                 }
                 list.m_info[i].m_pos.m_w = list.m_info[i].m_unk2C;
                 hit.m_target_pos = &list.m_info[i].m_pos.m_x;
-                if (func_0010456C(&hit) != 0) {
+                if (utlHitLine(&hit) != 0) {
                     hits++;
                     func_0011C974(arg0, list.m_info[i].m_obj_id, 0, 0);
                     float rate = func_0011D028(arg0, list.m_info[i].m_obj_id) * ((800.0f - list.m_info[i].m_dist) / 800.0f);
-                    if (rate <= func_001044B8(0.0f, 1.0f)) {
+                    if (rate <= utlRandFloat(0.0f, 1.0f)) {
                         break;
                     }
                 }

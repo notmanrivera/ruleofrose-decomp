@@ -96,7 +96,7 @@ extern int _vt$15GrgOutDisappear;
 extern int _vt$11GrgOutEvent;
 extern int _vt$10GrgOutTest;
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
 extern "C" int func_00154408(GrgMain *);
@@ -543,7 +543,7 @@ void GrgOutBitten::enter()
     int rnd;
 
     D_007B205C->m_unk14C = 1;
-    rnd = func_0010423C(0x3C, 0xB4);
+    rnd = utlRandRange(0x3C, 0xB4);
     self->m_unk38 = 1;
     self->m_unk3C = rnd;
     emyPlayMotion(self, 0x13, 0x100);
@@ -685,7 +685,7 @@ extern "C" int func_00154E20(GrgOutDisappear *self)
     float dx = target[0] - pos[0];
     float dz = target[2] - pos[2];
     float half = sqrtf(dx * dx + dz * dz) * 0.5f;
-    return func_0010423C((int)(half * 0.7f), (int)(half * 1.3f));
+    return utlRandRange((int)(half * 0.7f), (int)(half * 1.3f));
 }
 
 void GrgOutDisappear::exit()
@@ -780,7 +780,7 @@ int GrgOutWalk::exec()
     case 4:
         if (GrgAnimDone(&D_007812C0, self)) {
             if (--self->m_unk39 != 0) {
-                emyPlayMotion(self, func_0010423C(0x2A, 0x2B), 0);
+                emyPlayMotion(self, utlRandRange(0x2A, 0x2B), 0);
             } else {
                 emyPlayMotion(self, 0x29, 0);
                 self->m_step = 5;
@@ -800,7 +800,7 @@ int GrgOutWalk::exec()
 
 extern "C" int func_00155498(GrgOutWalk *self)
 {
-    int r = func_0010423C(0, D_002F0410[(unsigned short)self->m_unk3A][2]);
+    int r = utlRandRange(0, D_002F0410[(unsigned short)self->m_unk3A][2]);
     unsigned short idx = (unsigned short)self->m_unk3A;
     if (r < D_002F0410[idx][0]) {
         if (func_00155648(self) != 0) {
@@ -856,7 +856,7 @@ extern "C" int func_00155648(GrgOutWalk *self)
 {
     float target[4];
     float pos[4];
-    int r = func_0010423C(0, 2);
+    int r = utlRandRange(0, 2);
     if ((signed char)r >= self->m_unk38) {
         r++;
     }
@@ -903,7 +903,7 @@ extern "C" int func_0015582C(GrgOutWalk *self)
     func_001D35AC(&D_007812C0, &pos, &list, 9, 0, 0, 1000.0f);
     it = list.begin();
     end = list.end();
-    limit = D_002F08B0[(unsigned short)self->m_unk3A][func_0010423C(0, 0x40)];
+    limit = D_002F08B0[(unsigned short)self->m_unk3A][utlRandRange(0, 0x40)];
     count = 0;
     for (; it != end; it++) {
         if ((*it)->m_oid == 0) {
@@ -946,7 +946,7 @@ extern "C" int func_0015582C(GrgOutWalk *self)
 
 extern "C" int func_00155BB4(GrgOutWalk *self)
 {
-    self->m_unk39 = func_0010423C(2, 6);
+    self->m_unk39 = utlRandRange(2, 6);
     emyPlayMotion(self, 0x28, 0);
     return 4U;
 }

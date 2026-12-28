@@ -25,7 +25,7 @@ extern const char D_002EC398[];
 float vecYaw(const float *);
 float vecLength(float *);
 extern "C" int func_0012B19C(MagLifeBwnCtrl *);
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" int func_0012AB20(MagLifeBwnCtrl *) ASM_NOTHROW;
 extern "C" int func_0012ADEC(MagLifeBwnCtrl *) ASM_NOTHROW;
 extern "C" int func_0012AF70(MagLifeBwnCtrl *) ASM_NOTHROW;
@@ -256,7 +256,7 @@ extern "C" void live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLif
         return;
     }
     if ((arg1->m_unk84 % 300) == 0) {
-        unsigned int r = func_0010423C(0, 0xA);
+        unsigned int r = utlRandRange(0, 0xA);
         if (r < 5) {
             arg1->m_bwn->setSitMode(0);
             MagLifeBwn *bwn = arg1->m_bwn;
@@ -1138,9 +1138,9 @@ extern "C" int func_00128E6C(int arg0, MagLifeBwnCtrl *arg1, UtlEnemyList *arg2,
 extern "C" int func_00102B24(int);
 extern "C" int func_00103F68(int);
 extern "C" int func_00103F88(int);
-extern "C" int func_00103FAC(int);
-extern "C" int func_00103FD8(int);
-extern "C" int func_0010411C(int);
+extern "C" int utlIsEnemyState7(int);
+extern "C" int utlIsEnemyState4(int);
+extern "C" int utlGetUid(int);
 extern "C" void func_00215BB4(float *);
 
 enum {
@@ -1198,9 +1198,9 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     if (arg0->m_unk24 != 0 && arg0->m_unk28 != 0) {
         int gone = 0;
         if (arg0->m_unk28 == 0x401) {
-            gone = func_00103FD8(arg0->m_unk24);
+            gone = utlIsEnemyState4(arg0->m_unk24);
         } else if (arg0->m_unk28 == 0x421) {
-            gone = func_00103FAC(arg0->m_unk24);
+            gone = utlIsEnemyState7(arg0->m_unk24);
         }
         if (gone != 0) {
             func_0012A56C(arg1, 0, 0, 0);
@@ -1326,16 +1326,16 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             if (func_00103F68(arg0->m_unk24) != 0) {
                 work = MODE_START;
             } else {
-                int uid = func_0010411C(arg0->m_unk24);
+                int uid = utlGetUid(arg0->m_unk24);
                 if (uid == 0x401 || uid == 0x421) {
                     work = MODE_START;
 #ifdef ROR_ENHANCE
                 } else if (ror_enhance_brown_bites()) {
                     work = MODE_START;
 #endif
-                } else if (func_0010423C(0, 10) == 0) {
+                } else if (utlRandRange(0, 10) == 0) {
                     work = MODE_WAIT;
-                } else if (func_0010423C(0, 10) == 0) {
+                } else if (utlRandRange(0, 10) == 0) {
                     work = MODE_START;
                 } else {
                     work = MODE_BARK;
@@ -2098,7 +2098,7 @@ extern "C" void func_0012B4A0(MagLifeBwnCtrl *arg0, int)
         bwn2->m_frame = -1;
         bwn2->m_no = -1;
         const int tbl[6] = { 3, 4, 5, 6, 0x27, 0x12 };
-        arg0->m_bwn->message(1, tbl[func_0010423C(0, 5)], (void *)1);
+        arg0->m_bwn->message(1, tbl[utlRandRange(0, 5)], (void *)1);
     }
 }
 

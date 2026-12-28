@@ -107,7 +107,7 @@ extern "C" void emyOutGetTargetPos(EmyOut *theOut, float *arg1)
     arg1[1] = sp[1];
 }
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" void emyPickTarget(EmyOut *theOut, int arg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
@@ -123,7 +123,7 @@ extern "C" void emyPickTarget(EmyOut *theOut, int arg1)
         register float f2pi PS2_REG("$f20") = 6.283185124397278f;
         if (emyIsNearAhead(f60, f2pi, 0, pc, temp_a2) == 0) {
             if (emyIsNearAhead(f60, f2pi, 0, dog, self->m_achr) != 0 ||
-                func_0010423C(0, 0x63) >= rate) {
+                utlRandRange(0, 0x63) >= rate) {
                 self->m_targetKind = one;
                 self->m_targetOid = dog;
                 return;

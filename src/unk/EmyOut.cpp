@@ -40,7 +40,7 @@ extern "C" int objPutLimbBack(int, unsigned int);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);   // game/gamman.cpp
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
 extern "C" void achrPauseTasks(ACHRstat *, int, int);   // game/gamtrg.cpp
-extern "C" int func_00104394(int, int, int);
+extern "C" int utlRandHigh(int, int, int);
 static inline float wrap_angle(float a)
 {
     if (a < -3.14159265358979323846) {
@@ -61,8 +61,8 @@ struct EmyEntry24 {
 extern EmyEntry24 D_002F18B8[];
 extern int _vt$6EmyOut;
 
-extern "C" int func_0010423C(int, int);
-extern "C" int func_00104394(int, int, int);
+extern "C" int utlRandRange(int, int);
+extern "C" int utlRandHigh(int, int, int);
 extern "C" int getPcState__9MagSystem(void *sys);
 extern "C" int func_001442D4();
 extern "C" void emyOutDropWeapon(EmyOut *);
@@ -181,7 +181,7 @@ extern "C" void emySetSound(EmyMain *self, int arg1, int arg2, int arg3)
     self->m_sndSlots[0].m_unk0C = arg2;
     self->m_sndSlots[0].m_unk10 = 0;
     self->m_sndSlots[0].m_unk14 = 0;
-    self->m_sndSlots[0].m_unk18 = func_00104394(1, arg3, 4);
+    self->m_sndSlots[0].m_unk18 = utlRandHigh(1, arg3, 4);
 }
 
 extern "C" void emyAddSound(EmyMain *self, int arg1, int arg2, int arg3)
@@ -192,7 +192,7 @@ extern "C" void emyAddSound(EmyMain *self, int arg1, int arg2, int arg3)
             self->m_sndSlots[i].m_unk10 = 0;
             self->m_sndSlots[i].m_unk0C = arg2;
             self->m_sndSlots[i].m_unk14 = 0;
-            self->m_sndSlots[i].m_unk18 = func_00104394(1, arg3, 4);
+            self->m_sndSlots[i].m_unk18 = utlRandHigh(1, arg3, 4);
             return;
         }
     }
@@ -286,8 +286,8 @@ extern "C" int emyCheckStare(EmyMain *self)
             targetRot[1] = D_006FE6A0[D_007A3354->m_chrID].getCurRotY();
             float diff = yaw - targetRot[1];
             if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 4.0) {
-                self->m_stareDelay = func_0010423C(0, 0x14);
-                self->m_stareCooldown = func_0010423C(0x3C, 0x78);
+                self->m_stareDelay = utlRandRange(0, 0x14);
+                self->m_stareCooldown = utlRandRange(0x3C, 0x78);
                 return 1;
             }
         }
@@ -541,7 +541,7 @@ int EmyMain::selectByVariant(int *tbl)
     unsigned char idx = m_variant;
 
     if (idx == 2) {
-        int t = func_0010423C(0, 0x63) < 0x32;
+        int t = utlRandRange(0, 0x63) < 0x32;
         idx = !t;
     }
     return tbl[idx];
@@ -730,7 +730,7 @@ extern "C" int __6EmyOutiPvP7EmyMain(EmyOut *self, int theId, void *theObjStat, 
     self->m_vtbl = &_vt$6EmyOut;
     self->m_unk1C = 0;
     self->m_unk20 = 0;
-    self->m_voiceWait = func_0010423C(8, 0x18);
+    self->m_voiceWait = utlRandRange(8, 0x18);
 #ifdef AVOID_UB
     return (int)self;               // as every g++ 2.96 constructor
 #endif

@@ -28,7 +28,7 @@ extern BedMemory D_006E9800;     // the global heap
 
 // unk/001056E8, utl/utlbtl, utl/utlgame (names ours but countFrame).
 void countFrame();
-extern "C" void func_0010421C();
+extern "C" void utlRandReset();
 extern "C" int func_00103484();             // the vibration option
 
 // Other modules (names ours): the movie player and the sound manager (their
@@ -184,7 +184,7 @@ MagSystem::MagSystem()
     ASSERT(m_current_system == __null);
     m_current_system = this;
     m_packet = 0;
-    func_0010421C();
+    utlRandReset();
     memset(&m_info, 0, sizeof(m_info));
     m_unk97A6C = 0;
     m_unk97A70 = 1;

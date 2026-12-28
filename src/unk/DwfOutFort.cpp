@@ -50,7 +50,7 @@ extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
     self->m_step = 0;
 }
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" int emyManHasChosen(EmyManager *self, int idx);
 extern "C" void emyManSetChosen(EmyManager *self, int idx, int val);
 extern "C" void emyManClearChosen(EmyManager *self, int idx);
@@ -145,7 +145,7 @@ int DwfOutFort::exec()
         }
         break;
     case 3:
-        if (func_0010423C(0, 0x63) < 4) {
+        if (utlRandRange(0, 0x63) < 4) {
             emyOutPlaySound(self, 5);
             damageHit(0xBU, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
             self->m_step = 4;
@@ -174,7 +174,7 @@ int DwfOutFort::exec()
             gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
-            emyOutPlayByKind(self, func_0010423C(0, 2) + 0x2B, 0);
+            emyOutPlayByKind(self, utlRandRange(0, 2) + 0x2B, 0);
             self->m_owner->m_unk10 = 1;
             self->m_step = 6;
         }
@@ -371,7 +371,7 @@ extern "C" void func_00161E74(EmyOut *self, float *pos, float f1, float f2)
 }
 
 extern int D_002F11B8[];
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 static inline int DwfPlayerOid(GamMan *gm)
 {
     return gm->m_pc ? gm->m_pc->m_oid : 0;
@@ -402,7 +402,7 @@ extern "C" int func_00161F28(DwfOutIrritate *self)
         emyOutMoveTo(self, DwfPlayerOid(&D_007812C0), 10.0f);
         self->m_step = 1;
     } else {
-        int r = func_0010423C(0, 99);
+        int r = utlRandRange(0, 99);
         int motion;
         if (r < 10) {
             int prev = self->m_unk3C;
@@ -443,7 +443,7 @@ struct DwfDeadEffParam {
 };
 extern "C" float gamGetGroundYAt(GamMan *, float *);
 extern "C" void emyOutDropWeapon(EmyOut *);
-extern "C" int func_001042EC(int, int, int);
+extern "C" int utlRandLow(int, int, int);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 #ifdef ROR_ENHANCE
 #include "enhance.h"
@@ -509,9 +509,9 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
             }
         }
         self->m_step = 0;
-        sp0 -= func_001042EC(1, sp0, 4);
+        sp0 -= utlRandLow(1, sp0, 4);
         achrSetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
-        self->m_unk3C = func_001042EC(0xFA, 0x1D4C, 4);
+        self->m_unk3C = utlRandLow(0xFA, 0x1D4C, 4);
         return;
     }
     self->m_step = 3;

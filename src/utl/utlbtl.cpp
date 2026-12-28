@@ -46,14 +46,14 @@ extern unsigned int D_00308484;     // the random number state
 #define sSeed D_00308484
 
 // 0x00103EDC
-extern "C" void func_00103EDC(int theValue)
+extern "C" void utlSetDogHp(int theValue)
 {
     int v = theValue;
     gamSetDogStat(&D_007812C0, 0x1B, &v);
 }
 
 // 0x00103F08
-extern "C" int func_00103F08()
+extern "C" int utlGetDogHp()
 {
     int v = 0;
     gamGetDogStat(&D_007812C0, 0x1B, &v);
@@ -61,7 +61,7 @@ extern "C" int func_00103F08()
 }
 
 // 0x00103F38
-extern "C" int func_00103F38()
+extern "C" int utlGetDogMaxHp()
 {
     int v = 0;
     gamGetDogStat(&D_007812C0, 0x1C, &v);
@@ -85,13 +85,13 @@ extern "C" int func_00103F88(int a)
 }
 
 // 0x00103FAC
-extern "C" int func_00103FAC(int a)
+extern "C" int utlIsEnemyState7(int a)
 {
     return emyManGetState(&D_007B2140, a) == 7;
 }
 
 // 0x00103FD8
-extern "C" int func_00103FD8(int a)
+extern "C" int utlIsEnemyState4(int a)
 {
     return emyManGetState(&D_007B2140, a) == 4;
 }
@@ -106,7 +106,7 @@ static inline int utlPlayerOID(GamMan *g)
 #include "dog/dogentity.h"
 
 // 0x00104004: whether someone is at thePos (gamFindHit), and who.
-extern "C" int func_00104004(DogVector *thePos, unsigned int *theOut, float theA)
+extern "C" int utlFindHitAt(DogVector *thePos, unsigned int *theOut, float theA)
 {
     GamStatOut out;
     DogVector vec = *thePos;
@@ -118,20 +118,20 @@ extern "C" int func_00104004(DogVector *thePos, unsigned int *theOut, float theA
 }
 
 // 0x001040A0
-extern "C" float func_001040A0()
+extern "C" float utlGetPlayerRadius()
 {
     int oid = utlPlayerOID(&D_007812C0);
     return func_001D4A3C(&D_007812C0, oid, 0);
 }
 
 // 0x001040DC
-extern "C" void func_001040DC(float theValue)
+extern "C" void utlSetPlayerRadius(float theValue)
 {
     func_001D49D0(&D_007812C0, utlPlayerOID(&D_007812C0), theValue);
 }
 
 // 0x0010411C
-extern "C" int func_0010411C(int a)
+extern "C" int utlGetUid(int a)
 {
     int v = 0;
     func_001D1C80(&D_007812C0, a, 2, &v);
@@ -149,94 +149,94 @@ extern "C" void func_00104150(int a)
 }
 
 // 0x001041C4: next random number state.
-extern "C" void func_001041C4()
+extern "C" void utlRandNext()
 {
     sSeed = sSeed * 0x769 + 0x7CF9;
 }
 
 // 0x001041E4: random number in [0, n).
-extern "C" int func_001041E4(int n)
+extern "C" int utlRandBelow(int n)
 {
-    func_001041C4();
+    utlRandNext();
     return (int)(((long64)sSeed * n) >> 32);
 }
 
 // 0x0010421C
-extern "C" void func_0010421C()
+extern "C" void utlRandReset()
 {
     sSeed = 0xC45330AF;
 }
 
 // 0x00104230
-extern "C" void func_00104230(int theSeed)
+extern "C" void utlRandSetSeed(int theSeed)
 {
     sSeed = theSeed;
 }
 
 // 0x0010423C: random number in [theMin, theMax].
-extern "C" int func_0010423C(int theMin, int theMax)
+extern "C" int utlRandRange(int theMin, int theMax)
 {
-    return func_001041E4(theMax - theMin + 1) + theMin;
+    return utlRandBelow(theMax - theMin + 1) + theMin;
 }
 
 // 0x0010426C: average of theNum random numbers in [theMin, theMax].
-extern "C" int func_0010426C(int theMin, int theMax, int theNum)
+extern "C" int utlRandMean(int theMin, int theMax, int theNum)
 {
     int range = theMax - theMin + 1;
     int sum = 0;
-    for (int i = 0; i < theNum; i++) sum += func_001041E4(range);
+    for (int i = 0; i < theNum; i++) sum += utlRandBelow(range);
     return sum / theNum + theMin;
 }
 
 // 0x001042EC
-extern "C" int func_001042EC(int theMin, int theMax, int theNum)
+extern "C" int utlRandLow(int theMin, int theMax, int theNum)
 {
     int sum = 0;
     int d = theMax - theMin;
     int range = d * 2 + 1;
-    for (int i = 0; i < theNum; i++) sum += func_001041E4(range);
+    for (int i = 0; i < theNum; i++) sum += utlRandBelow(range);
     sum /= theNum;
     if (sum < d) sum = d + (d - sum);
     return theMin + (sum - d);
 }
 
 // 0x00104394
-extern "C" int func_00104394(int theMin, int theMax, int theNum)
+extern "C" int utlRandHigh(int theMin, int theMax, int theNum)
 {
     int sum = 0;
     int d = theMax - theMin;
     int range = d * 2 + 1;
-    for (int i = 0; i < theNum; i++) sum += func_001041E4(range);
+    for (int i = 0; i < theNum; i++) sum += utlRandBelow(range);
     sum /= theNum;
     if (sum > d) sum = d - (sum - d);
     return sum + theMin;
 }
 
 // 0x00104438: skewed around theMid.
-extern "C" int func_00104438(int theMin, int theMax, int theMid, int theNum)
+extern "C" int utlRandAround(int theMin, int theMax, int theMid, int theNum)
 {
-    if (theMid < func_0010423C(theMin, theMax)) return func_00104394(theMin, theMid, theNum);
-    return func_001042EC(theMid, theMax, theNum);
+    if (theMid < utlRandRange(theMin, theMax)) return utlRandHigh(theMin, theMid, theNum);
+    return utlRandLow(theMid, theMax, theNum);
 }
 
 // 0x001044B8: random float in [a, b] (0 when the draw is 0).
-extern "C" float func_001044B8(float a, float b)
+extern "C" float utlRandFloat(float a, float b)
 {
     float d = b - a;
     float s = d * 65536.0f;
-    int r = func_0010423C(0, (int)s);
+    int r = utlRandRange(0, (int)s);
     if (r == 0) return 0.0f;
     return (float)r / s * d + a;
 }
 
 // 0x0010452C
-extern "C" void func_0010452C(void *p)
+extern "C" void utlClearHitLine(void *p)
 {
     memset(p, 0, 0x28);
 }
 
 // 0x0010454C
-extern "C" void func_0010454C(void *p)
+extern "C" void utlClearHitCone(void *p)
 {
     memset(p, 0, 0x14);
 }
@@ -245,7 +245,7 @@ INCLUDE_RODATA("asm/nonmatchings/utl/utlbtl", D_002E75F8);
 
 // Whether the line (or capsule) from m_origin_pos hits the sphere m_target_pos.
 // 0x0010456C
-extern "C" int func_0010456C(UtlHitLine *theHitCheck)
+extern "C" int utlHitLine(UtlHitLine *theHitCheck)
 {
 #line 60
     ASSERT(theHitCheck);
@@ -280,7 +280,7 @@ extern "C" int func_0010456C(UtlHitLine *theHitCheck)
 }
 
 // 0x001046B4
-extern "C" int func_001046B4(UtlHitCone *theHitCheck)
+extern "C" int utlHitCone(UtlHitCone *theHitCheck)
 {
     int ret = 0;
 #line 148
@@ -301,7 +301,7 @@ extern "C" int func_001046B4(UtlHitCone *theHitCheck)
         if (dist > 500.0f) break;
         if (dot <= 0.0f) break;
         float a = acosf(dot);
-        int r = func_0010426C(-10000, 10000, 4);
+        int r = utlRandMean(-10000, 10000, 4);
         float t = (float)r / 100.0f;
         t = t * 3.14159265f / 180.0f;
         a = a + t;
@@ -330,7 +330,7 @@ extern "C" int func_001046B4(UtlHitCone *theHitCheck)
 }
 
 // 0x00104970: cone test, types 0 and 0x100.
-extern "C" int func_00104970(UtlHitCone *theHitCheck)
+extern "C" int utlHitCone2(UtlHitCone *theHitCheck)
 {
     int ret = 0;
     float aim[4];
@@ -359,7 +359,7 @@ extern "C" int func_00104970(UtlHitCone *theHitCheck)
 }
 
 // 0x00104AD0: cone test, types 0 and 6.
-extern "C" int func_00104AD0(UtlHitCone *theHitCheck)
+extern "C" int utlHitCone3(UtlHitCone *theHitCheck)
 {
     int ret = 0;
     float aim[4];
@@ -388,7 +388,7 @@ extern "C" int func_00104AD0(UtlHitCone *theHitCheck)
 }
 
 // 0x00104C44: cone test, types 0, 2, 4 and 5.
-extern "C" int func_00104C44(UtlHitCone *theHitCheck)
+extern "C" int utlHitCone4(UtlHitCone *theHitCheck)
 {
     int ret = 0;
     float aim[4];

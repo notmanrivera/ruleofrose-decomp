@@ -49,7 +49,7 @@ extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
     if (isNearXZ(pos, self->m_targetPos, 180.0f) != 0) {
         return;
     }
-    self->m_sndTimer = func_0010423C(0x1E, 0x50);
+    self->m_sndTimer = utlRandRange(0x1E, 0x50);
     switch (self->m_sndType) {
     case 0:
     case 1:
@@ -60,10 +60,10 @@ extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
         self->m_sndHandle = emyPlaySound(self->m_oid, 0xC);
         break;
     case 6:
-        self->m_sndHandle = emyPlaySound(self->m_oid, D_002FF6A8[func_0010423C(0, 0xF)]);
+        self->m_sndHandle = emyPlaySound(self->m_oid, D_002FF6A8[utlRandRange(0, 0xF)]);
         break;
     case 10:
-        self->m_sndHandle = emyPlaySound(self->m_oid, D_002FF6E8[func_0010423C(0, 3)]);
+        self->m_sndHandle = emyPlaySound(self->m_oid, D_002FF6E8[utlRandRange(0, 3)]);
         break;
     }
 }

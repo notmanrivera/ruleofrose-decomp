@@ -486,7 +486,7 @@ void MrtOutAtk::exit()
 void MrtOutWin::enter()
 {
     MrtOutWin *self = this;
-    self->m_unk38 = func_001044B8(100.0f, 200.0f);
+    self->m_unk38 = utlRandFloat(100.0f, 200.0f);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }

@@ -76,7 +76,7 @@ static inline void s2dBgFinishWait(S2dBg *p)
         p->m_loadState = 7;
     }
 }
-extern "C" int func_0010456C(UtlHitLine *);
+extern "C" int utlHitLine(UtlHitLine *);
 extern "C" void processFadeRequest(MagScene *, int *);
 extern "C" void gamSetPcRot(GamMan *, float *);
 extern "C" void gamControlOn(GamMan *, int);
@@ -1456,7 +1456,7 @@ extern "C" int objIsNear(unsigned int arg0, unsigned int arg1, float fparg0)
     hit.m_dir = 0;
     hit.m_angle = fparg0;
     hit.m_target_pos = pos1.f;
-    return func_0010456C((UtlHitLine *)&hit) != 0;
+    return utlHitLine((UtlHitLine *)&hit) != 0;
 }
 
 extern "C" int objIsNearNode(unsigned int arg0, unsigned int arg1, int arg2, float fparg0)
@@ -1478,7 +1478,7 @@ extern "C" int objIsNearNode(unsigned int arg0, unsigned int arg1, int arg2, flo
     hit.m_angle = 0.0f;
     hit.m_target_pos = pos1.f;
     hit.m_scale = 0.0f;
-    return func_0010456C((UtlHitLine *)&hit) != 0;
+    return utlHitLine((UtlHitLine *)&hit) != 0;
 }
 
 extern "C" int objGetNodePos(unsigned int arg0, float *arg1, const char *arg2)

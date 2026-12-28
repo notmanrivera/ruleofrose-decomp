@@ -11,7 +11,7 @@
 #include "game/gamstat.h"
 #include "mag/magsystem.h"
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" float atan2f(float, float);
 
 struct BdlPos {
@@ -82,7 +82,7 @@ int BdlOutAtk::exec()
             self->m_unk4C = 0;
             self->m_unk48 = 0;
             int anim;
-            if (func_0010423C(0, 0x63) < 0x42) {
+            if (utlRandRange(0, 0x63) < 0x42) {
                 self->m_step = 3;
                 anim = 0x20;
             } else {
@@ -136,7 +136,7 @@ int BdlOutAtk::exec()
                 self->m_unk4C = 0;
                 self->m_unk48 = 0;
                 int anim;
-                if (func_0010423C(0, 0x63) < 0x42) {
+                if (utlRandRange(0, 0x63) < 0x42) {
                     self->m_step = 3;
                     anim = 0x20;
                 } else {

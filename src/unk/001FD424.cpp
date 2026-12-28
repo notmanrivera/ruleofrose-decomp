@@ -283,7 +283,7 @@ block_6:
             if (!(f & 0x800)) {
                 prob = (f & 0x400) ? 40 : 10;
             }
-            if (func_0010423C(0, 99) < prob) {
+            if (utlRandRange(0, 99) < prob) {
                 arg0->m_step = damagePickFallBack(arg0) - 1;
             } else {
                 arg0->m_flags |= 8;
@@ -293,7 +293,7 @@ block_6:
         case 10:
             arg0->m_mtnNo = 0x27;
             taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 3), 0);
-            if (func_0010423C(0, 99) < 10) {
+            if (utlRandRange(0, 99) < 10) {
                 arg0->m_step = damagePickFallForward(arg0) - 1;
             } else {
                 arg0->m_flags |= 8;
@@ -320,7 +320,7 @@ block_6:
             taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 5), 0);
             break;
         case 21:
-            if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
+            if (chkFlag3EC(arg0->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
                 emyManDropWeapon(&D_007B2140, arg0->m_oid);
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
@@ -328,7 +328,7 @@ block_6:
             arg0->m_mtnNo = 0x2B;
             break;
         case 22:
-            arg0->m_mtnNo = func_0010423C(0, 2) + 0x2B;
+            arg0->m_mtnNo = utlRandRange(0, 2) + 0x2B;
             break;
         case 23:
             func_00163ACC(&D_007B2140, arg0->m_oid, 0);
@@ -341,7 +341,7 @@ block_6:
             taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 5), 0);
             break;
         case 31:
-            if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
+            if (chkFlag3EC(arg0->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
                 emyManDropWeapon(&D_007B2140, arg0->m_oid);
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
@@ -349,7 +349,7 @@ block_6:
             arg0->m_mtnNo = 0x31;
             break;
         case 32:
-            arg0->m_mtnNo = func_0010423C(0, 2) + 0x31;
+            arg0->m_mtnNo = utlRandRange(0, 2) + 0x31;
             break;
         case 33:
             func_00163ACC(&D_007B2140, arg0->m_oid, 0);
@@ -358,7 +358,7 @@ block_6:
             arg0->m_flags |= 8;
             break;
         case 60:
-            if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
+            if (chkFlag3EC(arg0->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
                 emyManDropWeapon(&D_007B2140, arg0->m_oid);
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
@@ -371,7 +371,7 @@ block_6:
             arg0->m_flags |= 8;
             break;
         case 70:
-            if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
+            if (chkFlag3EC(arg0->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
                 emyManDropWeapon(&D_007B2140, arg0->m_oid);
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
@@ -594,8 +594,8 @@ extern "C" void enemyLoseLimb(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
                 D_006FBD80.getActor(chrID)->vfunc17(mtx2, rootBone);
                 efx2.m_10 = mtx2[3];
                 efx2.m_14 = kDownDir;
-                efx2.m_18 = func_001044B8(5.0f, 15.0f);
-                efx2.m_1C = func_001044B8(280.0f, 350.0f);
+                efx2.m_18 = utlRandFloat(5.0f, 15.0f);
+                efx2.m_1C = utlRandFloat(280.0f, 350.0f);
             }
         }
     }
@@ -987,7 +987,7 @@ extern "C" int damageReact7(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
-            emyManCutHoldTimer(&D_007B2140, arg0->m_oid, func_0010423C(8, 0x10));
+            emyManCutHoldTimer(&D_007B2140, arg0->m_oid, utlRandRange(8, 0x10));
             return 1;
         }
         goto block_6;

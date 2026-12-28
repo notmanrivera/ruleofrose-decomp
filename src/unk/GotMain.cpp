@@ -28,7 +28,7 @@ extern int _vt$10GotOutTest;
 
 extern "C" int emyManIsItemTaken(EmyManager *, int);
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" int func_00158EB4(GotMain *);
 extern "C" int func_00158F2C(GotMain *);
 extern "C" int func_0015908C(GotMain *);
@@ -189,7 +189,7 @@ extern "C" void func_001583D4(GotMain *self)
 
     self->m_unk268 = func_00159800(static_cast<ACHRstat *>(self->m_objStat));
     self->m_unk26C = func_00159AF8(static_cast<ACHRstat *>(self->m_objStat));
-    self->m_variant = func_0010423C(0, 2);
+    self->m_variant = utlRandRange(0, 2);
 }
 
 GotMain::~GotMain()

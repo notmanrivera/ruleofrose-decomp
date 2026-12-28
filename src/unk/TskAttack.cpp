@@ -8,7 +8,7 @@
 #include "mag/magscene.h"
 #include "game/gamsnd.h"
 #include "game/gamstat.h"
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 typedef int (TskAttack::*TskAttackFunc)();
 extern TskAttackFunc D_002FEA90;
@@ -81,7 +81,7 @@ extern "C" void attackInit(TskAttack *arg0, int arg1, int arg2)
         func_001D1C80(&D_007812C0, arg0->m_oid, 0x66, &uid);
         unqGetValue(D_007812C0.getUnqMan(), uid, 0x28, &attr);
         if (attr == 4) {
-            if (func_0010423C(0, 100) < 50) {
+            if (utlRandRange(0, 100) < 50) {
                 arg0->m_mtnNo = 0x42;
                 arg0->m_unk44 = 0x10;
                 arg0->m_unk48 = 0x14;

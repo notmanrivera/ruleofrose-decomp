@@ -19,9 +19,9 @@ extern int *D_00298DD8[];
 
 extern MagScene D_006FBD80;
 
-extern "C" int func_0010423C(int, int);
-extern "C" int func_00104394(int, int, int);
-extern "C" float func_001044B8(float, float);
+extern "C" int utlRandRange(int, int);
+extern "C" int utlRandHigh(int, int, int);
+extern "C" float utlRandFloat(float, float);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int getBwnState__9MagSystem(void *);
@@ -89,7 +89,7 @@ static inline void NorHitBite(NorOutAttack *self, unsigned int target)
 extern "C" int norNextBlow(NorMain *self)
 {
     if (++self->m_unk254 == D_002EFA60[self->m_unk250]) {
-        int r = func_0010423C(0, 0x63);
+        int r = utlRandRange(0, 0x63);
         if (r < 0x1E) {
             self->m_unk250 = 0;
         } else if (r < 0x3C) {
@@ -165,7 +165,7 @@ extern "C" void func_001517E0(NorOutAttack *self)
         switch (mode) {
         case 0: {
             dist = 88.5f;
-            int tmp = func_00104394(0xA, 0x96, 3);
+            int tmp = utlRandHigh(0xA, 0x96, 3);
             self->m_step = 0;
             self->m_unk38 = tmp;
             break;
@@ -188,13 +188,13 @@ extern "C" void func_001517E0(NorOutAttack *self)
             return self->m_owner->setThinkEnable(0);
         }
     } else {
-        int r = func_0010423C(0, 0x63);
+        int r = utlRandRange(0, 0x63);
         if (((NorMain *)self->m_owner)->m_isAngry == 0) {
             r = 0;
         }
         if (r < 0x32) {
             self->m_unk40 = 0;
-            int tmp = func_00104394(0xA, 0x96, 3);
+            int tmp = utlRandHigh(0xA, 0x96, 3);
             self->m_step = 0;
             dist = 88.5f;
             self->m_unk38 = tmp;
@@ -215,7 +215,7 @@ extern "C" void func_0015195C(NorOutAttack *self)
     self->m_unk48 = 0;
     self->m_unk54 = 0;
     self->m_unk40 = 0;
-    rnd = func_00104394(0xA, 0x96, 3);
+    rnd = utlRandHigh(0xA, 0x96, 3);
     self->m_step = 0;
     self->m_unk38 = rnd;
     emyOutMoveTo(self, self->m_targetOid, 88.5f);
@@ -363,7 +363,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
     case 1:
         if (NorAnimDone(&D_007812C0, self)) {
             emyPlayMotion(self, 0x13, 0x100);
-            self->m_unk78 = func_0010423C(0x2D, 0x3C);
+            self->m_unk78 = utlRandRange(0x2D, 0x3C);
             self->m_step = 2;
         }
         break;
@@ -648,7 +648,7 @@ extern "C" void norHoldStart(NorOutAttack *self)
     }
     emyPlayMotion(self, (self->m_unk50 == 0) ? 0x24 : 0x25, 0x100);
     self->m_step = 3;
-    self->m_unk58 = func_0010423C(5, 0x12);
+    self->m_unk58 = utlRandRange(5, 0x12);
 }
 
 extern "C" void norHoldTick(NorOutAttack *self)
@@ -656,7 +656,7 @@ extern "C" void norHoldTick(NorOutAttack *self)
     func_00152F3C(self);
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (--self->m_unk58 <= 0) {
-        self->m_unk5C = func_0010423C(1, 3);
+        self->m_unk5C = utlRandRange(1, 3);
         emyPlayMotion(self, 0x1D, 0);
         self->m_step = 4;
     } else if (getPcState__9MagSystem(&D_006E9840) == 3) {
@@ -722,7 +722,7 @@ extern "C" void norStruggle(NorOutAttack *self)
     } else {
         emyPlayMotion(self, (self->m_unk50 == 0) ? 0x24 : 0x25, 0x100);
         self->m_step = 3;
-        self->m_unk58 = func_0010423C(5, 0x12);
+        self->m_unk58 = utlRandRange(5, 0x12);
     }
 }
 
@@ -842,7 +842,7 @@ void NorOutWalk::enter()
     int timer;
 
     self->m_unk3A = func_001536CC();
-    timer = func_0010423C(0x3E8, 0x7D0);
+    timer = utlRandRange(0x3E8, 0x7D0);
     self->m_step = 0;
     self->m_unk44 = timer;
 }
@@ -890,7 +890,7 @@ walk_success:
             stack.flags[1] = 0;
             stack.flags[0] = 0;
             emyOutGetPos(self, &stack.origin[0]);
-            rnd = func_0010423C(0, 0x59);
+            rnd = utlRandRange(0, 0x59);
             do {
                 dst = &stack.target[0];
                 count = 3;
@@ -906,18 +906,18 @@ walk_success:
                     if (rnd >= 0x1E) {
                         goto block_11;
                     }
-                    stack.target[0] += func_001044B8(-120.0f, -80.0f);
-                    stack.target[2] += func_001044B8(80.0f, 120.0f);
+                    stack.target[0] += utlRandFloat(-120.0f, -80.0f);
+                    stack.target[2] += utlRandFloat(80.0f, 120.0f);
                     stack.flags[0] = 1;
                 } else {
 block_11:
                     if ((stack.flags[1] == 0) && (rnd < 0x3C)) {
-                        stack.target[0] += func_001044B8(-20.0f, 20.0f);
-                        stack.target[2] += func_001044B8(120.0f, 160.0f);
+                        stack.target[0] += utlRandFloat(-20.0f, 20.0f);
+                        stack.target[2] += utlRandFloat(120.0f, 160.0f);
                         stack.flags[1] = 1;
                     } else {
-                        stack.target[0] += func_001044B8(-20.0f, 20.0f);
-                        stack.target[2] += func_001044B8(120.0f, 160.0f);
+                        stack.target[0] += utlRandFloat(-20.0f, 20.0f);
+                        stack.target[2] += utlRandFloat(120.0f, 160.0f);
                         stack.flags[2] = 1;
                     }
                 }
@@ -931,7 +931,7 @@ block_11:
 walk_after:
             if (tries == 3) {
                 if (self->m_unk40 >= 2U) {
-                    func_0010423C(0, 0x63);
+                    utlRandRange(0, 0x63);
                 }
                 emyPlayMotion(self, 0xC, 0);
                 self->m_step = 4;
@@ -963,11 +963,11 @@ walk_after:
                 if (tries) {
                     stepCount = self->m_unk40 + 1;
                     self->m_unk40 = stepCount;
-                    if ((stepCount < 3U) && (func_0010423C(0, 0x63) < 0x32)) {
+                    if ((stepCount < 3U) && (utlRandRange(0, 0x63) < 0x32)) {
                         self->m_step = 0;
                     } else {
                         emyPlayStandMotion(self);
-                        waitTimer = func_0010423C(0x14, 0x32);
+                        waitTimer = utlRandRange(0x14, 0x32);
                         self->m_unk48 = waitTimer;
                         self->m_step = 3;
                     }

@@ -35,15 +35,15 @@ struct DwfAtkFarParam {
 };
 
 
-extern "C" int func_0010423C(int, int);
-extern "C" float func_001044B8(float, float);
+extern "C" int utlRandRange(int, int);
+extern "C" float utlRandFloat(float, float);
 extern "C" void func_00160D94(DwfOutWin *);
 extern "C" void func_00160E44(DwfOutWin *);
 
 extern "C" void DwfOutAtkFar__vfunc_02(DwfOutAtkFar *self)
 {
     int val;
-    self->m_unk38 = func_0010423C(0x5A, 0x96);
+    self->m_unk38 = utlRandRange(0x5A, 0x96);
     emyOutPickNearer(self, 0x64);
     achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
     if ((((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) || val == 0) {
@@ -92,7 +92,7 @@ int DwfOutAtkFar::exec()
             if (emyIsNearAhead(dist, angle, mode, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 func_00160998(self, &ret);
             } else if (DwfAnimDone(&D_007812C0, self)) {
-                if (self->m_unk3C >= 3 || func_0010423C(0, 0x63) >= 0x28) {
+                if (self->m_unk3C >= 3 || utlRandRange(0, 0x63) >= 0x28) {
                     self->m_step = 0;
                     emyOutPickNearer(self, 0x64);
                     emyOutMoveTo(self, self->m_targetOid, 150.0f);
@@ -157,7 +157,7 @@ void DwfOutStared::enter()
     self->m_step = 0;
     self->m_unk38 = 0;
     self->m_unk44 = 0;
-    int idx = func_0010423C(0, 2);
+    int idx = utlRandRange(0, 2);
     self->m_voiceWait = 0;
     self->m_unk3A = D_002F1068[idx];
 }
@@ -187,7 +187,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
                     goto play;
                 }
             }
-            if (func_0010423C(0, 0x63) < 0x1E) {
+            if (utlRandRange(0, 0x63) < 0x1E) {
                 motion = 0x25;
             } else {
                 motion = self->m_unk40;
@@ -239,7 +239,7 @@ void DwfOutWin::enter()
     if ((unsigned int)self->m_targetKind >= 2U) {
         emyPickTarget(self, 0x64);
     }
-    float dist = func_001044B8(100.0f, 200.0f);
+    float dist = utlRandFloat(100.0f, 200.0f);
     self->m_unk3C = dist;
     emyOutMoveTo(self, self->m_targetOid, dist);
     self->m_step = 0;

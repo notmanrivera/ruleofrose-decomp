@@ -11,7 +11,7 @@
 #include "sdk/string.h"
 
 // utl/utlbtl: a random number from theMin to theMax.
-extern "C" int func_0010423C(int theMin, int theMax);
+extern "C" int utlRandRange(int theMin, int theMax);
 
 // 0x0010F3A4: finds the eye material (the first named "...eye...") and
 // resets the blinking.
@@ -68,7 +68,7 @@ void DogActor::stepBlink()
     if (tbl[i] != -1) {
         return;
     }
-    m_unk494 = (m_unk494 < 60 || func_0010423C(0, 1)) ? func_0010423C(60, 90) : 0;
+    m_unk494 = (m_unk494 < 60 || utlRandRange(0, 1)) ? utlRandRange(60, 90) : 0;
     m_unk490 = 0;
 }
 

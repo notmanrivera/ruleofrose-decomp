@@ -130,8 +130,8 @@ extern int _vt$10FshOutWait;
 extern int _vt$10FshOutTest;
 void *operator new(unsigned int size);
 
-extern "C" int func_0010423C(int, int);
-extern "C" float func_001044B8(float, float);
+extern "C" int utlRandRange(int, int);
+extern "C" float utlRandFloat(float, float);
 extern "C" int func_001442A4(void);
 extern "C" int func_00144244(void);
 extern "C" void func_001570FC(FshOutAtk *self);
@@ -570,7 +570,7 @@ extern "C" void func_00156620(FshMain *self)
     param.m_bottom = param.m_top = param.m_unk14 = 0.0f;
     achrSetValue((ACHRstat *)self->m_objStat, self->m_stateModes[9], &param);
 
-    self->m_variant = func_0010423C(0, 2);
+    self->m_variant = utlRandRange(0, 2);
 
     out = (EmyOut *)operator new(0x38);
     __6EmyOutiPvP7EmyMain(out, self->m_id, self->m_objStat, self);
@@ -706,7 +706,7 @@ void FshOutAtk::enter()
     int val;
     int entry;
 
-    self->m_unk38 = func_0010423C(0x32, 0x50);
+    self->m_unk38 = utlRandRange(0x32, 0x50);
     self->m_unk3C = 0;
     val = ((ACHRstat *)self->m_objStat)->m_unk13C;
     if (val == 0x20 || val == 0x23 || val == 0x1C || val == 0x20 || val == 0x1E || val == 0x2A || val == 0x2B) {
@@ -733,7 +733,7 @@ int FshOutAtk::exec()
             func_001570FC(self);
         } else {
             self->m_unk3C = 0;
-            if (func_0010423C(0, 0x63) < 0x1E) {
+            if (utlRandRange(0, 0x63) < 0x1E) {
                 emyPlayMotion(self, D_002F0C08[self->m_unk40], 0);
                 self->m_voiceHandle = emyOutPlaySound(self, 0xB);
                 self->m_step = 1;
@@ -741,8 +741,8 @@ int FshOutAtk::exec()
                 if (func_00180CA8((SndMan *)&D_007B2580, self->m_voiceHandle) == -1) {
                     self->m_voiceHandle = emyOutPlaySound(self, 0xC);
                 }
-                self->m_unk40 = func_0010423C(0, 3);
-                self->m_unk38 = func_0010423C(0x1E, 0x96);
+                self->m_unk40 = utlRandRange(0, 3);
+                self->m_unk38 = utlRandRange(0x1E, 0x96);
                 if (self->m_unk42 != 0) {
                     if (self->m_unk40 == 0) {
                         emyPlayMotion(self, 0x22, 0);
@@ -771,8 +771,8 @@ int FshOutAtk::exec()
             func_001570FC(self);
         } else {
             self->m_unk3C = 0;
-            self->m_unk40 = func_0010423C(0, 3);
-            self->m_unk38 = func_0010423C(0x1E, 0x3C);
+            self->m_unk40 = utlRandRange(0, 3);
+            self->m_unk38 = utlRandRange(0x1E, 0x3C);
             if (self->m_unk42 != 0) {
                 if (self->m_unk40 == 0) {
                     emyPlayMotion(self, 0x22, 0);
@@ -804,8 +804,8 @@ int FshOutAtk::exec()
             int nextAnim;
             int nextStep;
 
-            self->m_unk40 = func_0010423C(0, 3);
-            if (func_0010423C(0, 0x63) < 0x1E) {
+            self->m_unk40 = utlRandRange(0, 3);
+            if (utlRandRange(0, 0x63) < 0x1E) {
                 self->m_unk4C = 0;
                 nextAnim = D_002F0C08[self->m_unk40];
                 nextStep = 1;
@@ -815,7 +815,7 @@ int FshOutAtk::exec()
                 self->m_unk3C = 0;
                 nextAnim = D_002F0BF8[self->m_unk40];
             }
-            self->m_unk38 = func_0010423C(0x32, 0x50);
+            self->m_unk38 = utlRandRange(0x32, 0x50);
             if (self->m_unk42 != 0) {
                 if (self->m_unk40 == 0) {
                     emyPlayMotion(self, 0x22, 0);
@@ -984,9 +984,9 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         float target[4];
 
         achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
-        target[0] = pos[0] + (float)func_0010423C(-500, 500);
+        target[0] = pos[0] + (float)utlRandRange(-500, 500);
         {
-            int rz = func_0010423C(-500, 500);
+            int rz = utlRandRange(-500, 500);
             target[1] = pos[1];
             target[2] = pos[2] + (float)rz;
         }
@@ -1017,7 +1017,7 @@ extern "C" int FshOutWalk__vfunc_03(FshOutWalk *self)
         break;
     case 2:
         if (count >= 0x14) {
-            if (func_0010423C(0, 99) < 50) {
+            if (utlRandRange(0, 99) < 50) {
                 func_001577F8(self, 0);
             } else {
                 self->m_unk38 = 10;
@@ -1124,7 +1124,7 @@ void FshOutStared::enter()
     self->m_step = 0;
     self->m_unk38 = 0;
     self->m_unk3C = 0;
-    self->m_unk3A = D_002F0C78[func_0010423C(0, 2)];
+    self->m_unk3A = D_002F0C78[utlRandRange(0, 2)];
 }
 
 int FshOutStared::exec()
@@ -1148,7 +1148,7 @@ int FshOutStared::exec()
             sel = 0x1A;
             goto play;
         }
-        sel = (func_0010423C(0, sel) < 0x1E) ? 0x19 : 0x2E;
+        sel = (utlRandRange(0, sel) < 0x1E) ? 0x19 : 0x2E;
     play:
         emyPlayMotion(self, sel, 0x100);
         self->m_step = 1;
@@ -1241,7 +1241,7 @@ void FshOutWin::enter()
     if ((unsigned int)self->m_targetKind >= 2U) {
         emyPickTarget(self, 0x64);
     }
-    self->m_unk38 = func_001044B8(100.0f, 200.0f);
+    self->m_unk38 = utlRandFloat(100.0f, 200.0f);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }
@@ -1379,7 +1379,7 @@ void FshOutDead::exit()
 }
 
 struct FshDeadEffParam { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; int m_posW; float m_rot[3]; int m_num; int m_pad[20]; };
-extern "C" int func_001042EC(int, int, int);
+extern "C" int utlRandLow(int, int, int);
 void FshOutDead::enter()
 {
     FshOutDead *self = this;
@@ -1414,9 +1414,9 @@ void FshOutDead::enter()
     achrGetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
     if (sp0 != 0 && self->m_owner->m_groupNo == 0) {
         self->m_step = 0;
-        sp0 -= func_001042EC(1, sp0, 4);
+        sp0 -= utlRandLow(1, sp0, 4);
         achrSetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
-        self->m_unk38 = func_001042EC(0xFA, 0x1D4C, 4);
+        self->m_unk38 = utlRandLow(0xFA, 0x1D4C, 4);
     } else {
         self->m_step = 1;
     }

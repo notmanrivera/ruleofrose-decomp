@@ -3,7 +3,7 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 #include "game/gamstat.h"
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00151218(NorMain *);
 extern "C" int norCheckAnger(NorMain *);
@@ -150,14 +150,14 @@ extern "C" void think__7NorMain(NorMain *self)
         if (self->m_unk204[3] != 0 && (self->m_flags30 & 0x11) == 1) {
             self->m_unk238++;
             const int table[6] = { 0, 50, 30, 40, 60, 100 };
-            if (func_0010423C(0, 0x63) < table[self->m_unk238]) {
+            if (utlRandRange(0, 0x63) < table[self->m_unk238]) {
                 self->m_unk238 = 0;
                 self->m_nextState = 3;
                 return;
             }
         }
         if (self->m_unk204[2] != 0 && func_001442DC(self->m_id) != -1) {
-            self->m_holdTimer = func_0010423C(0x1E, 0x3C);
+            self->m_holdTimer = utlRandRange(0x1E, 0x3C);
             self->m_nextState = 2;
         }
         int seen = func_00151328(self);

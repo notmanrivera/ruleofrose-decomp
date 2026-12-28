@@ -13,7 +13,7 @@ extern int _vt$9BdlOutWin;
 extern int _vt$12BdlOutStared;
 extern int _vt$10BdlOutDead;
 struct BdlOutWalk;
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" void func_0014BAF8(BdlOutWalk *, float *);
 extern "C" void func_0014BDBC(BdlOutWalk *, int);
 
@@ -44,7 +44,7 @@ struct BdlOutSearch : EmyOut {
 
 extern int _vt$7BdlMain;
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int func_00144244(void);
@@ -294,7 +294,7 @@ int BdlOutWalk::exec()
 
     switch (step) {
     case 0: {
-        int r = func_0010423C(1, 0x64);
+        int r = utlRandRange(1, 0x64);
         if (r < 0x51) {
             func_0014BAF8(self, vec);
             if (emyVecLength3(vec) >= 100.0f) {
@@ -328,7 +328,7 @@ int BdlOutWalk::exec()
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF618);
 
-extern "C" float func_001044B8(float, float);
+extern "C" float utlRandFloat(float, float);
 static inline void BdlCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
 extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
 {
@@ -347,8 +347,8 @@ extern "C" void func_0014BAF8(BdlOutWalk *self, float *out)
     minR = -500.0f;
     maxR = 500.0f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
-    rx[0] = func_001044B8(minR, maxR);
-    rz[0] = func_001044B8(minR, maxR);
+    rx[0] = utlRandFloat(minR, maxR);
+    rz[0] = utlRandFloat(minR, maxR);
     if (scales[0] > 0.0f) {
         pScales = scales;
         do {
@@ -397,7 +397,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF640);
 extern "C" void func_0014BDBC(BdlOutWalk *self, int arg1)
 {
     if (arg1 < 0x56) {
-        int r = func_0010423C(1, 0x64);
+        int r = utlRandRange(1, 0x64);
         func_0014BE48(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
         return func_0014BED0(self, 2);
     }

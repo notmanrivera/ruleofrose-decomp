@@ -32,7 +32,7 @@ extern "C" int func_0011C64C(MagLifePC *, MagPCItemData *, int, float);
 extern "C" int func_0011CBF4(MagLifePC *, int);
 extern "C" int func_0011CC14(MagLifePC *, int);
 extern "C" int func_0013F210(MagScene *, int, const int *, int);
-extern "C" int func_0010423C(int theMin, int theMax);
+extern "C" int utlRandRange(int theMin, int theMax);
 extern "C" int func_001034B8();
 extern "C" float func_0011D720(MagLifePC *);
 void vecTurnY(float *, float);
@@ -174,7 +174,7 @@ extern "C" void func_00120A54(MagLifePCModeWait *arg0, MagLifePC *arg1)
         }
     }
     if (cur == 0 && (arg1->m_frames + 1) % 5400 == 0) {
-        unsigned int r = func_0010423C(0, 7);
+        unsigned int r = utlRandRange(0, 7);
         if (r < 5U) {
             if (r != 4) {
                 changeMotionState(arg1, r + 0x9F, -1);
@@ -186,7 +186,7 @@ extern "C" void func_00120A54(MagLifePCModeWait *arg0, MagLifePC *arg1)
                 changeMotionState(arg1, 0xA3, -1);
                 return;
             }
-            changeMotionState(arg1, func_0010423C(0, 3) + 0x9F, -1);
+            changeMotionState(arg1, utlRandRange(0, 3) + 0x9F, -1);
         }
     }
 }
@@ -1180,7 +1180,7 @@ extern "C" int pad__18MagLifePCModeRopedR9MagLifePCRC6BedPad(MagLifePCModeRoped 
         }
         changeMotionState(arg1, mot + dir, -1);
         if (dir != 0) {
-            int r = func_0010423C(0, 0x63);
+            int r = utlRandRange(0, 0x63);
             int snd;
             if (r < 0xF) {
                 snd = 0x3F;
@@ -1254,7 +1254,7 @@ extern "C" void live__16MagLifePCModeHugR9MagLifePC(MagLifePCModeHug *arg0, MagL
         }
         float diff = r;
         if (diff == 0.0f) {
-            int work = func_0010423C(1, 2);
+            int work = utlRandRange(1, 2);
             step = work;
             if ((unsigned int)(work - 1) >= 2U) {
                 ror_assert(D_002EAD28, 0x9DA, "work == 1 || work == 2");

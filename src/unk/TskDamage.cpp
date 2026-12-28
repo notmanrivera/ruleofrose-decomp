@@ -45,9 +45,9 @@ extern "C" int damageCalc(int, int, int);
 extern GamTaskMan D_007A3D80;
 extern "C" void func_0014426C(int, int);
 extern "C" float func_00217F10(float, float);
-extern "C" int func_0010423C(int, int);
-extern "C" int func_0010426C(int, int, int);
-extern "C" int func_00104438(int, int, int, int);
+extern "C" int utlRandRange(int, int);
+extern "C" int utlRandMean(int, int, int);
+extern "C" int utlRandAround(int, int, int, int);
 extern "C" float atan2f(float, float);
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" const int D_002FEEA0[];
@@ -182,7 +182,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
         if (self->m_flags & 0x100) {
             snd = 0xA;
         } else if (self->m_unk40 == 2) {
-            snd = func_0010423C(0, 99) < 50 ? 6 : 7;
+            snd = utlRandRange(0, 99) < 50 ? 6 : 7;
         } else {
             snd = 8;
         }
@@ -191,7 +191,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
         if (self->m_flags & 0x100) {
             snd = 0x29;
         } else {
-            int r = func_0010423C(0, 100);
+            int r = utlRandRange(0, 100);
             switch (theArg2[1]) {
             case 3:
             case 4:
@@ -224,7 +224,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
         if (self->m_flags & 0x100) {
             snd = 0x5E;
         } else {
-            func_0010423C(0, 100);
+            utlRandRange(0, 100);
             switch (theArg2[1]) {
             case 3:
             case 4:
@@ -406,7 +406,7 @@ extern "C" void damageKill(TskDamage *self)
     func_001D1D5C(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
 }
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" int damageLoseLimb(TskDamage *self)
 {
     unsigned int arr[8];
@@ -432,7 +432,7 @@ extern "C" int damageLoseLimb(TskDamage *self)
     if (count == 0) {
         return 0;
     }
-    unsigned int val = arr[func_0010423C(0, count - 1)];
+    unsigned int val = arr[utlRandRange(0, count - 1)];
     self->m_unk44 = val;
     self->m_obj->m_damageFlg[val >> 24] |= (val & mask);
     unsigned int f = self->m_obj->m_damageFlg[0];
@@ -738,7 +738,7 @@ weaponStats:
         void *unq = game->m_unq;
         unqGetValue((GamUnqMan *)unq, values.weaponUid, 0x2A, &values.bonus);
         unqGetValue((GamUnqMan *)unq, values.weaponUid, 0x2B, &values.multiplier);
-        int factor = func_0010423C(70, 100);
+        int factor = utlRandRange(70, 100);
         return static_cast<int>(values.multiplier * factor / 100.0f) * values.bonus;
     } else {
         func_001D1C80(game, attacker, 0x1D, &values.power);
@@ -749,41 +749,41 @@ unarmed:
 
 calculate:
     unqGetValue(D_007812C0.getUnqMan(), values.targetUid, 0x1E, &values.defense);
-    float defense = values.defense * static_cast<float>(func_0010423C(90, 110)) / 100.0f;
+    float defense = values.defense * static_cast<float>(utlRandRange(90, 110)) / 100.0f;
     float factor;
     switch (hit) {
     case 1:
-        factor = func_0010423C(5, 20);
+        factor = utlRandRange(5, 20);
         break;
     case 2:
-        factor = func_0010423C(5, 20);
+        factor = utlRandRange(5, 20);
         break;
     case 7:
-        factor = func_0010423C(200, 250);
+        factor = utlRandRange(200, 250);
         break;
     case 3:
-        factor = func_0010423C(130, 170);
+        factor = utlRandRange(130, 170);
         break;
     case 4:
-        factor = func_0010426C(90, 110, 3);
+        factor = utlRandMean(90, 110, 3);
         break;
     case 5:
-        factor = func_00104438(70, 160, 100, 8);
+        factor = utlRandAround(70, 160, 100, 8);
         break;
     case 8:
-        factor = func_0010423C(60, 140);
+        factor = utlRandRange(60, 140);
         break;
     case 9:
-        factor = func_0010423C(80, 160);
+        factor = utlRandRange(80, 160);
         break;
     case 11:
-        factor = func_00104438(100, 400, 300, 8);
+        factor = utlRandAround(100, 400, 300, 8);
         break;
     case 13:
-        factor = func_0010423C(80, 90);
+        factor = utlRandRange(80, 90);
         break;
     case 17:
-        factor = func_0010423C(75, 85);
+        factor = utlRandRange(75, 85);
         break;
     case 6:
     case 12:
@@ -792,81 +792,81 @@ calculate:
         factor = 0.0f;
         break;
     case 23:
-        factor = func_0010423C(80, 150);
+        factor = utlRandRange(80, 150);
         break;
     case 24:
-        factor = func_0010423C(200, 260);
+        factor = utlRandRange(200, 260);
         break;
     case 19:
-        factor = func_0010423C(90, 110);
+        factor = utlRandRange(90, 110);
         break;
     case 20:
-        factor = func_0010423C(140, 160);
+        factor = utlRandRange(140, 160);
         break;
     case 38:
-        factor = func_0010423C(90, 110);
+        factor = utlRandRange(90, 110);
         break;
     case 39:
-        factor = func_0010423C(90, 120);
+        factor = utlRandRange(90, 120);
         break;
     case 40:
-        factor = func_0010423C(150, 180);
+        factor = utlRandRange(150, 180);
         break;
     case 41:
-        factor = func_0010423C(60, 70);
+        factor = utlRandRange(60, 70);
         break;
     case 42:
-        factor = func_0010423C(60, 70);
+        factor = utlRandRange(60, 70);
         break;
     case 43:
-        factor = func_0010423C(90, 100);
+        factor = utlRandRange(90, 100);
         break;
     case 44:
-        factor = func_0010423C(70, 80);
+        factor = utlRandRange(70, 80);
         break;
     case 34:
-        factor = func_0010423C(90, 100);
+        factor = utlRandRange(90, 100);
         break;
     case 35:
-        factor = func_0010423C(180, 220);
+        factor = utlRandRange(180, 220);
         break;
     case 36:
-        factor = func_0010423C(70, 80);
+        factor = utlRandRange(70, 80);
         break;
     case 37:
     case 45:
         factor = 200.0f;
         break;
     case 29:
-        factor = func_0010423C(100, 120);
+        factor = utlRandRange(100, 120);
         break;
     case 30:
-        factor = func_0010423C(80, 90);
+        factor = utlRandRange(80, 90);
         break;
     case 31:
-        factor = func_0010423C(100, 120);
+        factor = utlRandRange(100, 120);
         break;
     case 32:
-        factor = func_0010423C(80, 90);
+        factor = utlRandRange(80, 90);
         break;
     case 47:
-        factor = func_0010423C(40, 100);
+        factor = utlRandRange(40, 100);
         break;
     case 48:
-        factor = func_0010423C(40, 100);
+        factor = utlRandRange(40, 100);
         break;
     case 49:
-        factor = func_0010423C(60, 80);
+        factor = utlRandRange(60, 80);
         break;
     case 50:
-        factor = func_0010423C(30, 40);
+        factor = utlRandRange(30, 40);
         break;
     case 15:
     case 16:
     case 33:
     case 46:
     case 51:
-        factor = func_0010423C(80, 120);
+        factor = utlRandRange(80, 120);
         break;
     case 26:
         factor = 150.0f;

@@ -173,9 +173,9 @@ extern int D_00727B1C;
 struct SndMan;
 
 extern "C" int func_00103DE4(void);
-extern "C" int func_0010423C(int, int);
-extern "C" int func_00104394(int, int, int);
-extern "C" float func_001044B8(float, float);
+extern "C" int utlRandRange(int, int);
+extern "C" int utlRandHigh(int, int, int);
+extern "C" float utlRandFloat(float, float);
 extern "C" int addLight__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
 extern "C" void func_0012A7CC(MagLifeBwnCtrl *);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
@@ -634,13 +634,13 @@ extern "C" void think__7HfmMain(HfmMain *self)
     if ((self->m_thinkEnable != 0) && (next = self->m_nextState, (next == -1))) {
         if ((self->m_condFlags[1] != 0) && (func_001442DC(self->m_id) != next)) {
             self->m_nextState = 1;
-            self->m_holdTimer = func_0010423C(0x3C, 0x78);
+            self->m_holdTimer = utlRandRange(0x3C, 0x78);
             return;
         }
         if ((self->m_condFlags[2] != 0) && ((self->m_flags30 & 0x11) == 1)) {
             self->m_unk22A = self->m_unk22A + 1;
             const int tbl[6] = { 0, 10, 30, 50, 70, 100 };
-            if (func_0010423C(0, 0x63) < tbl[self->m_unk22A]) {
+            if (utlRandRange(0, 0x63) < tbl[self->m_unk22A]) {
                 self->m_unk22A = 0;
                 self->m_nextState = 2;
                 return;
@@ -838,7 +838,7 @@ int HfmOutWalk::exec()
     self->m_stepTimer = step;
     switch (state) {
         case 0:
-            r = func_0010423C(1, 0x5F);
+            r = utlRandRange(1, 0x5F);
             if (r < 0x51) {
                 func_00145A10(self, sp);
                 v = 0;
@@ -875,7 +875,7 @@ int HfmOutWalk::exec()
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF318);
 
-extern "C" float func_001044B8(float minVal, float maxVal);
+extern "C" float utlRandFloat(float minVal, float maxVal);
 static inline void HfmCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
 extern "C" void func_00145A10(HfmOutWalk *self, float *out)
 {
@@ -895,8 +895,8 @@ extern "C" void func_00145A10(HfmOutWalk *self, float *out)
     minR = -574.99994f;
     maxR = 574.99994f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
-    rx[0] = func_001044B8(minR, maxR);
-    rz[0] = func_001044B8(minR, maxR);
+    rx[0] = utlRandFloat(minR, maxR);
+    rz[0] = utlRandFloat(minR, maxR);
     pScales = scales;
     for (i = 0; i < 4; i++) {
         rx[1] = rx[0] * *pScales;
@@ -987,7 +987,7 @@ int HfmOutSlap::exec()
                     if (self->m_unk38 != 0 && self->m_unk40 == 0x15) {
                         goto slap_20;
                     }
-                    if (func_0010423C(0, 0x63) < 0x32) {
+                    if (utlRandRange(0, 0x63) < 0x32) {
                     slap_20:
                         self->m_unk40 = 0x14;
                         self->m_unk4C = 0xE;
@@ -1073,7 +1073,7 @@ int HfmOutSlap::exec()
     case 2:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
             if (emyIsNearAhead(91.99999237060547f, 1.0471974611282349f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0 &&
-                func_0010423C(0, 0x63) < 0x32) {
+                utlRandRange(0, 0x63) < 0x32) {
                 self->m_unk38++;
                 if (self->m_unk40 == 0x15) {
                     self->m_unk40 = 0x14;
@@ -1100,7 +1100,7 @@ int HfmOutSlap::exec()
     case 3:
         if (HfmAnimDone(self, &D_007812C0) != 0) {
         next_slap:
-            if (func_0010423C(0, 0x63) < 0x32) {
+            if (utlRandRange(0, 0x63) < 0x32) {
                 ret = 7;
             } else {
                 emyOutMoveTo(self, self->m_targetOid, 10.0f);
@@ -1175,7 +1175,7 @@ int HfmOutWalk2::exec()
     self->m_unk38 = step;
     switch (state) {
         case 0:
-            r = func_0010423C(1, 0x5F);
+            r = utlRandRange(1, 0x5F);
             if (r < 0x51) {
                 func_00146628(self, sp);
                 if (emyVecLength3(sp) >= 114.9999924f) {
@@ -1212,7 +1212,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF348);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF358);
 
-extern "C" float func_001044B8(float a, float b);
+extern "C" float utlRandFloat(float a, float b);
 
 static inline void HfmWalk2CopyVec4(float *dst, const float *src)
 {
@@ -1240,8 +1240,8 @@ extern "C" void func_00146628(HfmOutWalk2 *self, float *out)
     minR = -574.99994f;
     maxR = 574.99994f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
-    rx[0] = func_001044B8(minR, maxR);
-    rz[0] = func_001044B8(minR, maxR);
+    rx[0] = utlRandFloat(minR, maxR);
+    rz[0] = utlRandFloat(minR, maxR);
     pScales = scales;
     for (i = 0; i < 4; i++) {
         float *dst = cand;
@@ -1367,8 +1367,8 @@ extern "C" void func_00146AE4(HfmOutRide *self)
     self->m_unk3C = 0;
     self->m_unk48 = 0;
     self->m_unk58 = 0;
-    self->m_unk5C = func_0010423C(0x3C, 0x5A);
-    r = func_0010423C(0, 0x63);
+    self->m_unk5C = utlRandRange(0x3C, 0x5A);
+    r = utlRandRange(0, 0x63);
     if (scenePcMessage(D_006E9840.getScene(), 0x16, 0) != 0) {
         t0 = 0xA;
         t1 = 0x4B;
@@ -1378,12 +1378,12 @@ extern "C" void func_00146AE4(HfmOutRide *self)
     }
     if (r < t0) {
         self->m_unk40 = 0;
-        timer = func_00104394(0xA, 0x96, 3);
+        timer = utlRandHigh(0xA, 0x96, 3);
         self->m_step = 0;
         self->m_unk38 = timer;
     } else if (r < t1) {
         self->m_unk40 = 1;
-        timer = func_00104394(0xA, 0x50, 3);
+        timer = utlRandHigh(0xA, 0x50, 3);
         self->m_step = 0;
         self->m_unk38 = timer;
     } else if (r < 0x55) {
@@ -1393,7 +1393,7 @@ extern "C" void func_00146AE4(HfmOutRide *self)
         self->m_step = 0;
         self->m_unk40 = 3;
     }
-    func_0010423C(0, 0x63);
+    utlRandRange(0, 0x63);
     emyOutMoveTo(self, self->m_targetOid, 114.9999924f);
 }
 
@@ -1404,15 +1404,15 @@ extern "C" void func_00146BF0(HfmOutRide *self)
     self->m_unk3C = 0;
     self->m_unk48 = 0;
     self->m_unk58 = 0;
-    self->m_unk5C = func_0010423C(0x3C, 0x5A);
-    if (func_0010423C(0, 0x63) < 0x4B) {
+    self->m_unk5C = utlRandRange(0x3C, 0x5A);
+    if (utlRandRange(0, 0x63) < 0x4B) {
         self->m_unk40 = 0;
-        timer = func_00104394(0xA, 0x96, 3);
+        timer = utlRandHigh(0xA, 0x96, 3);
         self->m_step = 0;
         self->m_unk38 = timer;
     } else {
         self->m_unk40 = 1;
-        timer = func_00104394(0xA, 0x50, 3);
+        timer = utlRandHigh(0xA, 0x50, 3);
         self->m_step = 0;
         self->m_unk38 = timer;
     }
@@ -1874,8 +1874,8 @@ extern "C" void hfmRideHoldWait(HfmOutRide *self)
         self->m_unk68 = timer;
         self->m_unk64 = self->m_unk64 - 1;
         if (timer <= 0) {
-            self->m_unk70 = func_0010423C(1, 3);
-            if (func_0010423C(0, 0x63) < 0x32) {
+            self->m_unk70 = utlRandRange(1, 3);
+            if (utlRandRange(0, 0x63) < 0x32) {
                 self->m_unk74 = 1;
                 self->m_unk4C = 0xC;
                 anim = 0x28;
@@ -1886,7 +1886,7 @@ extern "C" void hfmRideHoldWait(HfmOutRide *self)
             }
             func_001680A0_v0(self, anim, 0);
             self->stopVoice();
-            emyOutPlaySound(self, D_002EF418[func_0010423C(0, 4)]);
+            emyOutPlaySound(self, D_002EF418[utlRandRange(0, 4)]);
             emyOutPlaySound(self, 0x38);
             self->m_step = 5;
             return;
@@ -2016,13 +2016,13 @@ extern "C" int hfmRidePickHold(HfmOutRide *self)
 {
     int r;
 
-    if (func_0010423C(0, 0x63) < 0x1E) {
+    if (utlRandRange(0, 0x63) < 0x1E) {
         self->m_step = 0xA;
-        self->m_unk6C = func_0010423C(0x14, 0x28);
+        self->m_unk6C = utlRandRange(0x14, 0x28);
         return func_001680A0_v0(self, 0x23, 0x100);
     }
     self->m_step = 4;
-    r = func_0010423C(0, 0x63);
+    r = utlRandRange(0, 0x63);
     if (r < 0x27) {
         self->m_unk68 = 0x14;
     } else if (r < 0x4F) {
@@ -2104,7 +2104,7 @@ extern "C" void func_00148620(HfmOutRide *self)
                     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
                     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                    self->m_unk68 = func_0010423C(0x14, 0x28);
+                    self->m_unk68 = utlRandRange(0x14, 0x28);
                     self->m_owner->m_unk150 = 2;
                     DogActor *actor = &scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid)];
                     emyOutGetPosAhead(self, vec, 26.5f);
@@ -2210,7 +2210,7 @@ extern "C" void func_00148BD0(HfmOutRide *self)
         } else {
             damageHit(0xBU, self->m_id, 0, 0, 0x2A, (unsigned int)self->m_targetOid, 0);
         }
-        self->m_unk68 = func_0010423C(0x14, 0x28);
+        self->m_unk68 = utlRandRange(0x14, 0x28);
     }
     if (HfmAnimDone(self, &D_007812C0) != 0) {
         func_001680A0_v0(self, 0x1A, 0x100);
@@ -2297,7 +2297,7 @@ void HfmOutDead::exit()
 void HfmOutWin::enter()
 {
     HfmOutWin *self = this;
-    self->m_unk38 = func_001044B8(114.99999237060547f, 172.49998474121094f);
+    self->m_unk38 = utlRandFloat(114.99999237060547f, 172.49998474121094f);
     emyPickTarget(self, 0x64);
     emyOutMoveTo(self, self->m_targetOid, self->m_unk38);
     self->m_step = 0;

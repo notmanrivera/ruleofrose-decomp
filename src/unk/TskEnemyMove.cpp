@@ -82,7 +82,7 @@ extern "C" void enemyMoveInit(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     arg0->m_unkAA8 = arg1->m_unk4C;
     arg0->m_unkAB0 = arg1->m_unk50;
     arg0->m_unkAB4 = arg1->m_unk58;
-    arg0->m_sndTimer = func_0010423C(0xF, 0x1E);
+    arg0->m_sndTimer = utlRandRange(0xF, 0x1E);
     arg0->m_sndHandle = -1;
     arg0->m_sndType = arg1->m_sndType;
 }
@@ -725,7 +725,7 @@ extern "C" void enemyMovePickSide(TskEnemyMove *arg0, float *arg1, float facing)
     float angle;
 
     start[1] = end[1] = arg1[1];
-    if (func_0010423C(0, 99) < 50) {
+    if (utlRandRange(0, 99) < 50) {
         angle = wrap_angle(facing - arg0->m_unkA94);
         start[0] = arg1[0] + sinf(angle) * arg0->m_unkA90;
         start[2] = arg1[2] + cosf(angle) * arg0->m_unkA90;
@@ -854,7 +854,7 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
     if (isNearXZ(arg1, arg0->m_work.m_targetPos, 60.0f) != 0) {
         return;
     }
-    arg0->m_sndTimer = func_0010423C(0x1E, 0x50);
+    arg0->m_sndTimer = utlRandRange(0x1E, 0x50);
     if (emyManCountSlotVal(&D_007B2140) >= 4) {
         return;
     }
@@ -868,10 +868,10 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
         arg0->m_sndHandle = emyPlaySound(arg0->m_oid, 0xC);
         break;
     case 6:
-        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF5C0[func_0010423C(0, 0xF)]);
+        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF5C0[utlRandRange(0, 0xF)]);
         break;
     case 10:
-        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF600[func_0010423C(0, 3)]);
+        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF600[utlRandRange(0, 3)]);
         break;
     }
     emyManSetSlotVal(&D_007B2140, arg0->m_oid, 1);

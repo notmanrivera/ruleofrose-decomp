@@ -104,9 +104,9 @@ struct EmyOutView;
 extern GamTaskMan D_007A3D80;
 extern int D_007A3208;
 
-extern "C" int func_0010423C(int, int);
-extern "C" int func_00104394(int, int, int);
-extern "C" float func_001044B8(float, float);
+extern "C" int utlRandRange(int, int);
+extern "C" int utlRandHigh(int, int, int);
+extern "C" float utlRandFloat(float, float);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int func_0015DAA8(ObjStat *);
 extern "C" int func_0015DD74(ACHRstat *);
@@ -298,8 +298,8 @@ extern "C" void func_0015C304(DwfMain *self)
         stack.sp4 = one;
         achrSetValue((ACHRstat *)actor, 0x18, &stack);
     }
-    self->m_variant = func_0010423C(0, 2);
-    self->m_unk07 = func_0010423C(0, 3);
+    self->m_variant = utlRandRange(0, 2);
+    self->m_unk07 = utlRandRange(0, 3);
     self->m_unk26C = func_0015DAA8((ObjStat *)self->m_objStat);
     self->m_unk270 = func_0015DD74((ACHRstat *)self->m_objStat);
 }
@@ -1398,9 +1398,9 @@ int DwfOutWalk::exec()
     switch (self->m_step) {
     case 0: {
         achrGetValue((ACHRstat *)self->m_objStat, 0x59, basePos);
-        targetPos[0] = basePos[0] + (float)func_0010423C(-500, 500);
+        targetPos[0] = basePos[0] + (float)utlRandRange(-500, 500);
         {
-            int rz = func_0010423C(-500, 500);
+            int rz = utlRandRange(-500, 500);
             targetPos[1] = basePos[1];
             targetPos[2] = basePos[2] + (float)rz;
         }
@@ -1448,7 +1448,7 @@ int DwfOutWalk::exec()
         break;
     case 2:
         if (self->m_timer >= 20) {
-            int r = func_0010423C(0, 99);
+            int r = utlRandRange(0, 99);
             if (r < 50) {
                 func_0015EAA8(self, 0);
             } else if (r < 60) {
@@ -1507,7 +1507,7 @@ int DwfOutWalk::exec()
         break;
     case 5:
         if (self->m_timer >= 60) {
-            if (func_0010423C(0, 99) < 30) {
+            if (utlRandRange(0, 99) < 30) {
                 int mot;
                 func_0015EAA8(self, 6);
                 if (self->m_type == 2) {
@@ -1734,7 +1734,7 @@ static inline int DwfHasFlags2Bit0(ACHRstat *s)
 
 static inline void DwfMoveRandRange(EmyOut *self, int target, float range)
 {
-    emyOutMoveTo(self, target, func_001044B8(range * 0.7999999672174454f, range));
+    emyOutMoveTo(self, target, utlRandFloat(range * 0.7999999672174454f, range));
 }
 
 void DwfOutAtkNear::enter()
@@ -1771,7 +1771,7 @@ void DwfOutAtkNear::enter()
     if (maxHitsVal == 0) {
         self->m_maxHits = 2;
     } else {
-        self->m_maxHits = func_00104394(1, maxHitsVal, 4);
+        self->m_maxHits = utlRandHigh(1, maxHitsVal, 4);
     }
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x67, &heldOid);
@@ -1816,7 +1816,7 @@ void DwfOutAtkNear::enter()
 
     if (!(emyManHasChosen(&D_007B2140, 0) != 0 && emyManHasChosen(&D_007B2140, 0) != 0) &&
         self->m_targetKind == 0 &&
-        ((func_0010423C(0, 99) < 50 && (((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 0x800000)) ||
+        ((utlRandRange(0, 99) < 50 && (((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 0x800000)) ||
          DwfHasFlags2Bit0((ACHRstat *)self->m_objStat))) {
         DwfMoveRandRange(self, self->m_targetOid, D_002F0FF0[self->m_type]);
         self->m_subMode = 2;
@@ -1882,7 +1882,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
     case 1:
         if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(1);
-            int r = func_0010423C(0, 99);
+            int r = utlRandRange(0, 99);
             if (self->m_hitCount <= 0 && r < 60) {
                 if (func_0015F744(self) != 0) {
                     self->m_step = 1;
@@ -1892,7 +1892,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
             } else {
                 self->m_hitCount = 0;
                 if (r <= 100) {
-                    if (func_0010423C(0, 99) < 20) {
+                    if (utlRandRange(0, 99) < 20) {
                         if (self->m_type == 2) {
                             emyPlayStandWithItem(self);
                         } else {
@@ -1921,7 +1921,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
                 return D_002F1000[self->m_type];
             }
         } else if (DwfAnimDone(&D_007812C0, self)) {
-            if (self->m_unk4C < 3 && func_0010423C(0, 99) < 5) {
+            if (self->m_unk4C < 3 && utlRandRange(0, 99) < 5) {
                 if (self->m_type == 2) {
                     emyPlayStandWithItem(self);
                 } else {
@@ -1939,7 +1939,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
     }
     case 3:
         if (DwfAnimDone(&D_007812C0, self)) {
-            int r = func_0010423C(0, 99);
+            int r = utlRandRange(0, 99);
             if (self->m_unk40 == 0 && r < 20) {
                 emyOutPlayByKind(self, 6, 0);
                 self->m_step = 3;
@@ -1978,7 +1978,7 @@ extern "C" int func_0015F744(DwfOutAtkNear *self)
                 param.m_kind = 0x14;
                 break;
             case 0:
-                if (func_0010423C(0, 0x63) < 0x32) {
+                if (utlRandRange(0, 0x63) < 0x32) {
                     param.m_kind = 0x14;
                     self->m_hitCount = 1;
                 } else {
@@ -2107,7 +2107,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
     case 3:
         if (DwfAnimDone(&D_007812C0, self)) {
             self->m_hitCount = 0;
-            int r = func_0010423C(0, 99);
+            int r = utlRandRange(0, 99);
             if (r < 50) {
                 return D_002F1010[self->m_type];
             } else if (r < 70 &&
@@ -2132,7 +2132,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                 return D_002F1000[self->m_type];
             }
         } else if (DwfAnimDone(&D_007812C0, self)) {
-            if (self->m_unk4C < 3 && func_0010423C(0, 99) < 10) {
+            if (self->m_unk4C < 3 && utlRandRange(0, 99) < 10) {
                 emyOutWalkByLegs(self);
                 self->m_unk4C++;
             } else {
@@ -2155,7 +2155,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                     return D_002F1000[self->m_type];
                 }
             } else {
-                int r = func_0010423C(0, 99);
+                int r = utlRandRange(0, 99);
                 if (self->m_unk40 == 0 && r < 20) {
                     emyOutPlayByKind(self, 6, 0);
                     self->m_step = 5;
@@ -2264,7 +2264,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
         }
         break;
     case 2:
-        if (func_0010423C(0, 99) < 4) {
+        if (utlRandRange(0, 99) < 4) {
             emyOutPlaySound(self, 5);
             damageHit(0xB, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
             self->m_step = 3;
@@ -2300,7 +2300,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
             gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x4000000);
-            emyOutPlayByKind(self, func_0010423C(0, 2) + 0x2B, 0);
+            emyOutPlayByKind(self, utlRandRange(0, 2) + 0x2B, 0);
             self->m_owner->m_unk10 = 1;
             self->m_step = 5;
         }

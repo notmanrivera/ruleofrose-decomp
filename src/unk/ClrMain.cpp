@@ -147,8 +147,8 @@ extern DogActor D_006FE6A0[];
 extern int D_00724EA0[];
 extern GamTaskMan D_007A3D80;
 
-extern "C" int func_0010423C(int, int);
-extern "C" float func_001044B8(float, float);
+extern "C" int utlRandRange(int, int);
+extern "C" float utlRandFloat(float, float);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int clrStepDmgList(ClrMain *);
 extern "C" int clrUpStep(ClrOutUp *, int);
@@ -194,7 +194,7 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self)
     self->m_phase = 5;
     self->m_stateFlags[5] = 1;
     self->m_heightMode = 1;
-    self->m_unk26C = func_0010423C(0x5A, 0xD2);
+    self->m_unk26C = utlRandRange(0x5A, 0xD2);
     objGetPos((ObjStat *)self->m_objStat, self->m_pos);
     self->m_pos[1] = -52.652984619140625f;
     objSetPos((ObjStat *)self->m_objStat, self->m_pos);
@@ -574,7 +574,7 @@ int ClrOutUp::exec()
             ((ClrMain *)self->m_owner)->m_phase = 0;
             ret = 0xD;
             o = (ClrMain *)self->m_owner;
-            o->m_unk26C = func_0010423C(0x1E, 0x96);
+            o->m_unk26C = utlRandRange(0x1E, 0x96);
         }
         break;
     }
@@ -711,7 +711,7 @@ int ClrOutDeathUp::exec()
             ClrMain *o;
             ((ClrMain *)self->m_owner)->m_phase = 0;
             o = (ClrMain *)self->m_owner;
-            o->m_unk26C = func_0010423C(0x1E, 0x96);
+            o->m_unk26C = utlRandRange(0x1E, 0x96);
         }
         break;
     }
@@ -783,16 +783,16 @@ int ClrOutMove::exec()
         self->m_owner->setThinkEnable(1);
         gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
         ((ClrMain *)self->m_owner)->m_unk248 = 1;
-        if (func_0010423C(0, 100) < 50) {
+        if (utlRandRange(0, 100) < 50) {
             objGetPos((ObjStat *)self->m_objStat, self->m_pos);
-            self->m_pos[0] = func_001044B8(-340.0f, 340.0f);
-            self->m_pos[2] = func_001044B8(-340.0f, 340.0f);
+            self->m_pos[0] = utlRandFloat(-340.0f, 340.0f);
+            self->m_pos[2] = utlRandFloat(-340.0f, 340.0f);
         } else {
             emyOutGetTargetPos((EmyOut *)((EmyOutView *)self), pcPos);
             objGetPos((ObjStat *)D_007812C0.getPCPtr(), pcPos);
             objGetPos((ObjStat *)self->m_objStat, self->m_pos);
-            self->m_pos[0] = pcPos[0] + func_001044B8(-60.0f, 60.0f);
-            self->m_pos[2] = pcPos[2] + func_001044B8(-60.0f, 60.0f);
+            self->m_pos[0] = pcPos[0] + utlRandFloat(-60.0f, 60.0f);
+            self->m_pos[2] = pcPos[2] + utlRandFloat(-60.0f, 60.0f);
             if (self->m_pos[0] < -340.0f) {
                 self->m_pos[0] = -340.0f;
             } else if (self->m_pos[0] > 340.0f) {
@@ -808,7 +808,7 @@ int ClrOutMove::exec()
         self->m_rot[1] = 0.0f;
         objSetRot((ObjStat *)self->m_objStat, self->m_rot);
         func_0014F23C(self, 1);
-        self->m_waitTimer = func_0010423C(0x3C, 0x96);
+        self->m_waitTimer = utlRandRange(0x3C, 0x96);
         ((ClrMain *)self->m_owner)->m_phase = 1;
         break;
     }
@@ -816,9 +816,9 @@ int ClrOutMove::exec()
         self->m_waitTimer--;
         if (self->m_waitTimer == 10) {
             self->stopVoice();
-            self->m_seHandle = emyOutPlaySound(self, D_002EF8B0[func_0010423C(0, 3)]);
+            self->m_seHandle = emyOutPlaySound(self, D_002EF8B0[utlRandRange(0, 3)]);
         } else if (self->m_waitTimer > 10) {
-            emyTickVoice(self, 4, 20, D_002EF898[func_0010423C(0, 5)]);
+            emyTickVoice(self, 4, 20, D_002EF898[utlRandRange(0, 5)]);
         }
         if (self->m_waitTimer < 0) {
             ((ClrMain *)self->m_owner)->m_phase = 2;
@@ -1174,7 +1174,7 @@ extern "C" int func_0014FEBC(ClrOutAtk *self, int flag)
     } else {
         prob = 40;
     }
-    if (func_0010423C(0, 99) < prob) {
+    if (utlRandRange(0, 99) < prob) {
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         self->m_unk184 = -1;
@@ -1182,7 +1182,7 @@ extern "C" int func_0014FEBC(ClrOutAtk *self, int flag)
     }
 
 select_atk:
-    int r = func_0010423C(0, 99);
+    int r = utlRandRange(0, 99);
     int atk;
     if (r < 40) {
         atk = 20;
@@ -1195,7 +1195,7 @@ select_atk:
         atk = 20;
     }
     if (self->m_owner->m_unk14 != 0) {
-        if (func_0010423C(0, 99) < 80) {
+        if (utlRandRange(0, 99) < 80) {
             int dir = func_001506A0(self);
             if (dir == 2) {
                 atk = 4;
@@ -1429,7 +1429,7 @@ void ClrOutAtk::exit()
 void ClrOutWin::enter()
 {
     ClrOutWin *self = this;
-    self->m_dist = func_001044B8(100.0f, 200.0f);
+    self->m_dist = utlRandFloat(100.0f, 200.0f);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
 }

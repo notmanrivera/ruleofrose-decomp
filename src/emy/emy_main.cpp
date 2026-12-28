@@ -8,7 +8,7 @@
 #include "game/gamstat.h"
 #include "game/gamsnd.h"
 #include "unk/Eff0.h"
-extern "C" int func_0010423C(int, int) ASM_NOTHROW;
+extern "C" int utlRandRange(int, int) ASM_NOTHROW;
 struct EmyBrainParam {
     unsigned char m_rows;
     unsigned char m_cols;
@@ -120,7 +120,7 @@ extern "C" void emyUpdateGroups(EmyManager *self)
                         register int negative PS2_REG("$2") = delay < 0;
                         int adjusted = delay + negative;
                         register int half PS2_REG("$4") = adjusted >> 1;
-                        member->m_unk1D0 = func_0010423C(half, delay + half);
+                        member->m_unk1D0 = utlRandRange(half, delay + half);
                     } else {
                         member->m_unk1D0 = 0;
                         group->m_unk2C = 1;
@@ -163,7 +163,7 @@ extern "C" void emyUpdateGroups(EmyManager *self)
                         register int negative PS2_REG("$2") = delay < 0;
                         int adjusted = delay + negative;
                         register int half PS2_REG("$4") = adjusted >> 1;
-                        member->m_unk1D0 = func_0010423C(half, delay + half);
+                        member->m_unk1D0 = utlRandRange(half, delay + half);
                         member->m_unk1CC = 4;
                         member->m_unk1D4 = 0;
                         member->m_unk1D2 = 0;
@@ -1234,7 +1234,7 @@ extern "C" int emyMakeBrain(EmyMain *self, int arg1, const EmyBrainParam *param)
 }
 
 #include "unk/TskEnemyTurn.h"
-extern "C" float func_001044B8(float, float);
+extern "C" float utlRandFloat(float, float);
 static inline void EmySetDamageFlag(ACHRstat *stat, unsigned int flag)
 {
     stat->m_damageFlg[flag >> 24] |= flag & 0xFFFFFF;
@@ -1277,7 +1277,7 @@ extern "C" int emySetParam(EmyMain *self, const NorInitParam *theParam)
     unsigned short *hpPtr = &hp;
     unqGetValue((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1C, hpPtr);
     unqGetValue((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1F, &range);
-    hp = func_0010423C(hp - range, hp + range);
+    hp = utlRandRange(hp - range, hp + range);
     achrSetValue(((ACHRstat *)self->m_objStat), 0x1B, hpPtr);
     self->m_maxHp = hp;
     if (param->m_unk17) {
@@ -1452,11 +1452,11 @@ extern "C" int emySetParam(EmyMain *self, const NorInitParam *theParam)
     achrSetValue(((ACHRstat *)self->m_objStat), 0x6A, &param->m_unk54);
     achrSetValue(((ACHRstat *)self->m_objStat), 0x67, &param->m_unk58);
     self->m_unk04 = param->m_kind;
-    self->m_stareDelay = func_0010423C(0, 0x14);
+    self->m_stareDelay = utlRandRange(0, 0x14);
     self->m_stareCooldown = 0;
     self->m_curState = param->m_brainNo;
     float speed = ((const float *)emyGetMoveParam(self))[5];
-    self->m_motSpeed = func_001044B8(speed * 0.9f, speed * 1.1f);
+    self->m_motSpeed = utlRandFloat(speed * 0.9f, speed * 1.1f);
     heapFree(param);
     self->m_moveTask = new TskEnemyMove;
     taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_moveTask, 0, &self->m_unk1F4, 0x11);

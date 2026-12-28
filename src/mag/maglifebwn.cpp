@@ -22,16 +22,16 @@ struct MagLifeBwnModeV {
     virtual int vfunc04(MagLifeBwn *, int);
 };
 extern "C" void bwnBlendSubMotion(MagLifeBwn *, int, float);
-extern "C" int func_00103F38();
-extern "C" int func_00103F08();
-extern "C" void func_00103EDC(int);
+extern "C" int utlGetDogMaxHp();
+extern "C" int utlGetDogHp();
+extern "C" void utlSetDogHp(int);
 extern "C" int func_001252C4(MagLifeBwn *);
 extern const char D_002EB208[];
-extern "C" float func_001040A0();
-extern "C" int func_00104004(DogVector *thePos, unsigned int *theOut, float theA);
+extern "C" float utlGetPlayerRadius();
+extern "C" int utlFindHitAt(DogVector *thePos, unsigned int *theOut, float theA);
 extern const char D_002EB870[];
-extern "C" int func_00103F08();
-extern "C" int func_00103F38();
+extern "C" int utlGetDogHp();
+extern "C" int utlGetDogMaxHp();
 extern "C" int func_00125704(MagLifeBwn *self, int theA);
 extern "C" void func_00125A90(MagLifeBwn *self);
 extern "C" void stepMotionState(MagLifeBwn *self);
@@ -593,7 +593,7 @@ extern "C" unsigned int func_00123F78(MagLifeBwn *arg0, const DogVector *arg1)
     pos.m_x = actor->m_pos.m_x + arg1->m_x;
     pos.m_y = actor->m_pos.m_y + arg1->m_y;
     pos.m_z = actor->m_pos.m_z + arg1->m_z;
-    int ret = func_00104004(&pos, &oid, func_001040A0());
+    int ret = utlFindHitAt(&pos, &oid, utlGetPlayerRadius());
     if (ret != 0) {
         return (((oid >> 23) & 0x1F) == 2) ? oid : 0;
     }
@@ -1026,14 +1026,14 @@ extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *arg0)
     bwnBlendSubMotion(arg0, -1, 0.0f);
     arg0->m_unkCAC = 0;
     arg0->m_unkCD0 = -1;
-    int maxHp = func_00103F38() / 5;
-    int hp = func_00103F08();
+    int maxHp = utlGetDogMaxHp() / 5;
+    int hp = utlGetDogHp();
     if (hp < maxHp) {
         hp += maxHp / 4;
         if (hp > maxHp) {
             hp = maxHp;
         }
-        func_00103EDC(hp + 1);
+        utlSetDogHp(hp + 1);
     }
     arg0->m_unkCB8 = func_001252C4(arg0);
 }
@@ -1105,8 +1105,8 @@ extern "C" int func_001252C4(MagLifeBwn *)
     int temp_s0;
     int var_v0;
 
-    temp_s0 = func_00103F08();
-    temp_f1 = (float) temp_s0 / (float) func_00103F38();
+    temp_s0 = utlGetDogHp();
+    temp_f1 = (float) temp_s0 / (float) utlGetDogMaxHp();
     var_v0 = 4;
     if (!(temp_f1 <= 0.0f)) {
         var_v0 = 3;

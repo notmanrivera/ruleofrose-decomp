@@ -48,7 +48,7 @@ extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
 extern "C" int gamGetPathLength(GamMan *, int, int, int, int, int, int);   // game/gamstat.h
 extern "C" void valueTableDtor(GamTrg0 *, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" int func_0010423C(int theMin, int theMax);
+extern "C" int utlRandRange(int theMin, int theMax);
 extern "C" int func_00180CA8(SndMan *, int);
 extern "C" int valueTableGet(GamTrg0 *, int);
 
@@ -73,7 +73,7 @@ extern "C" int emyTickVoice(EmyOut *arg0, int arg1, int arg2, int arg3)
         wait = arg0->m_voiceWait - 1;
         arg0->m_voiceWait = wait;
         if (wait < 0) {
-            arg0->m_voiceWait = func_0010423C(arg1, arg2);
+            arg0->m_voiceWait = utlRandRange(arg1, arg2);
             arg0->m_voiceHandle = emyOutPlaySound(arg0, arg3);
             return 1;
         }
@@ -92,7 +92,7 @@ void EmyOut::stopVoice()
 {
     func_00180EA8(&D_007B2580, m_voiceHandle);
     m_voiceHandle = -1;
-    m_voiceWait = func_0010423C(8, 0x18);
+    m_voiceWait = utlRandRange(8, 0x18);
 }
 
 

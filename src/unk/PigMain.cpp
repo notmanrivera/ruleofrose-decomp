@@ -11,7 +11,7 @@
 
 extern int D_007A3208;
 extern "C" int emyManIsItemTaken(EmyManager *, int);
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 
 struct PigOutParts : EmyOut {
     void enter();
@@ -218,7 +218,7 @@ extern "C" void func_0015A17C(PigMain *self)
 
     self->m_unk268 = func_0015B5EC((ObjStat *)self->m_objStat);
     self->m_unk26C = func_0015B8B8((ACHRstat *)self->m_objStat);
-    self->m_variant = func_0010423C(0, 2);
+    self->m_variant = utlRandRange(0, 2);
 }
 
 PigMain::~PigMain()
@@ -884,7 +884,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
     case 1: {
         if (PigAnimDone(self)) {
             emyPlayMotion(self, 0x4C, 0x100);
-            if (func_0010423C(0, 0x63) < 0x46) {
+            if (utlRandRange(0, 0x63) < 0x46) {
                 self->m_timer = 0x1C;
             } else {
                 self->m_timer = 0x2A;

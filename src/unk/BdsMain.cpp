@@ -83,7 +83,7 @@ STATIC_ASSERT(sizeof(BdsOutWin) == 0x3C, BdsOutWin_size);
 
 extern int _vt$7BdsMain;
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int func_00144244(void);
@@ -353,7 +353,7 @@ int BdsOutWalk::exec()
 
     switch (step) {
     case 0: {
-        int r = func_0010423C(1, 0x64);
+        int r = utlRandRange(1, 0x64);
         if (r < 0x51) {
             func_0014A450(self, vec);
             if (emyVecLength3(vec) >= 100.0f) {
@@ -389,7 +389,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF568);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF578);
 
-extern "C" float func_001044B8(float, float);
+extern "C" float utlRandFloat(float, float);
 static inline void BdsCopyVec4(float *dst, const float *src) { int n = 4; while (n--) *dst++ = *src++; }
 extern "C" void func_0014A450(BdsOutWalk *self, float *out)
 {
@@ -408,8 +408,8 @@ extern "C" void func_0014A450(BdsOutWalk *self, float *out)
     minR = -500.0f;
     maxR = 500.0f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
-    rx[0] = func_001044B8(minR, maxR);
-    rz[0] = func_001044B8(minR, maxR);
+    rx[0] = utlRandFloat(minR, maxR);
+    rz[0] = utlRandFloat(minR, maxR);
     for (i = 0; i < 4; i++) {
         float *dst = cand;
         int n = 3;
@@ -449,7 +449,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/BdsMain", D_002EF598);
 extern "C" void func_0014A700(BdsOutWalk *self, int arg1)
 {
     if (arg1 < 0x56) {
-        int r = func_0010423C(1, 0x64);
+        int r = utlRandRange(1, 0x64);
         bdsWalkPlayMotion(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
         return func_0014A814(self, 2);
     }
@@ -632,7 +632,7 @@ int BdsOutAtk::exec()
         if (emyIsNearAhead(150.0f, 1.0471974909305573f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             self->m_owner->m_moveTask->stop();
             int anim;
-            if (func_0010423C(0, 0x63) < 0x42) {
+            if (utlRandRange(0, 0x63) < 0x42) {
                 self->m_step = 1;
                 anim = 0x20;
             } else {

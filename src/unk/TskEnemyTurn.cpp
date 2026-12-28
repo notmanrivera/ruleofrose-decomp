@@ -8,7 +8,7 @@
 #include "snd/rxmpeg.h"
 #include "mag/magscene.h"
 
-extern "C" int func_0010423C(int, int);
+extern "C" int utlRandRange(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int isMotionRunning__8DogActor(void *);
 extern "C" int changeMotion__8DogActoriifii(void *, int, int, float, int, int);
@@ -64,7 +64,7 @@ extern "C" void enemyTurnInit(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
     self->m_turnDir = 1;
     self->m_curMtn = 0;
     self->m_stopAngle = arg1->m_stopAngle;
-    self->m_sndTimer = func_0010423C(0xF, 0x1E);
+    self->m_sndTimer = utlRandRange(0xF, 0x1E);
     self->m_sndHandle = -1;
     self->m_sndType = arg1->m_sndType;
 }

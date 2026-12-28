@@ -79,8 +79,8 @@ void vecTurnY(float *vec, float angle);
 extern "C" {
 
 // Math / utility helpers.
-int func_0010423C(int minVal, int maxVal);
-float func_001044B8(float minVal, float maxVal);
+int utlRandRange(int minVal, int maxVal);
+float utlRandFloat(float minVal, float maxVal);
 float atan2f(float x, float z);
 
 // MagScene / Effect helpers.
@@ -159,7 +159,7 @@ int emyPlaySound(unsigned int theOid, int theSound);   // unk/Eff0.cpp
 
 inline int TskEnemyMove::set_random(int v)
 {
-    return func_0010423C(v * 80, v * 120) / 100;
+    return utlRandRange(v * 80, v * 120) / 100;
 }
 
 inline void TskEnemyMove::set_rot_y(float y)
