@@ -54,9 +54,9 @@ extern "C" void func_001A1428(MnuMcd *);
 extern "C" void func_001A5AF4(MnuSvld *, int);
 extern "C" int func_001A5CC4(MnuSvld *, const BedPad *);
 extern "C" void func_001A5CD8(MnuSvld *, int);
-extern "C" void func_001A91F4(MnuTitle *, int);
-extern "C" int func_001A92A0(MnuTitle *, const BedPad *);
-extern "C" void func_001A972C(MnuTitle *, int);
+extern "C" void mnuTitleInit(MnuTitle *, int);
+extern "C" int mnuTitleStep(MnuTitle *, const BedPad *);
+extern "C" void mnuTitleDraw(MnuTitle *, int);
 extern "C" void func_001AB598(MnuOpt *, int);
 extern "C" int func_001AB66C(MnuOpt *, const BedPad *);
 extern "C" void func_001AB680(MnuOpt *, int);
@@ -257,7 +257,7 @@ extern "C" void init__16MagLifeMenuTitleP10DogTexInfo(MagLifeMenuTitle *self, in
 {
     MnuTitle *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    func_001A91F4(menu, arg1);
+    mnuTitleInit(menu, arg1);
 }
 
 
@@ -269,13 +269,13 @@ extern "C" int processPad__16MagLifeMenuTitleRC6BedPad(MagLifeMenuTitle *self, B
 #ifdef ROR_ENHANCE
     if (ror_enhance_title()) return 0;
 #endif
-    return func_001A92A0(self->getMenu(), pad);
+    return mnuTitleStep(self->getMenu(), pad);
 }
 
 
 extern "C" void render__16MagLifeMenuTitleP20tag_I3dRenderStage_s(MagLifeMenuTitle *self, int arg1)
 {
-    func_001A972C(self->getMenu(), arg1);
+    mnuTitleDraw(self->getMenu(), arg1);
 }
 
 
