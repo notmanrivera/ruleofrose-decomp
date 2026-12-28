@@ -268,15 +268,15 @@ extern "C" void sceneUpdateCamera(MagScene *self)
     }
 }
 
-void MagScene::func_0013F07C(int theA)
+void MagScene::pauseGame(int theA)
 {
     func_001C5E1C(&D_007812C0, theA);
 }
-void MagScene::func_0013F09C()
+void MagScene::resumeGame()
 {
     func_001C5F70(&D_007812C0, 0);
 }
-int MagScene::func_0013F0C0()
+int MagScene::canOpenStartMenu()
 {
     int r = 0;
     int mode = *(int *)&m_pc;
@@ -285,7 +285,7 @@ int MagScene::func_0013F0C0()
     }
     return r;
 }
-int MagScene::func_0013F114()
+int MagScene::canOpenMap()
 {
     return func_001C97F0(&D_007812C0);
 }
@@ -293,7 +293,7 @@ void MagScene::func_0013F130()
 {
     D_007B205C->m_unk54 = 0xA;
 }
-int MagScene::func_0013F144(int theMenuNo)
+int MagScene::getMenuFadeOutFrames(int theMenuNo)
 {
     int flags = ((MagGameFlags *)D_007A4440.m_varBufB)->m_flags;
     if (flags & 0x04000000) {
@@ -304,7 +304,7 @@ int MagScene::func_0013F144(int theMenuNo)
     }
     return 0xF;
 }
-int MagScene::func_0013F194(int theMenuNo)
+int MagScene::getMenuFadeInFrames(int theMenuNo)
 {
     int flags = ((MagGameFlags *)D_007A4440.m_varBufB)->m_flags;
     if (flags & 0x04000000) {
@@ -330,12 +330,12 @@ int MagScene::func_0013F210()
     sub->push();
     sub->m_step = -1;
     sub->m_mode = mode;
-    func_0013F07C(0x1000A);
-    func_0013F09C();
+    pauseGame(0x1000A);
+    resumeGame();
     sub->pop();
     return 0;
 }
-int MagScene::func_0013F280(int theType, const int *theParam, int theA)
+int MagScene::openSystemMessage(int theType, const int *theParam, int theA)
 {
     char buf[0x400];
     MagMsgReq req;
@@ -370,16 +370,16 @@ int MagScene::func_0013F280(int theType, const int *theParam, int theA)
     sub->m_step = -1;
     sub->m_mode = mode;
     m_sys_msg_window = no;
-    func_0013F07C(0x1000A);
+    pauseGame(0x1000A);
     return no;
 }
 int MagScene::isWindowOpen(int theNo)
 {
     return m_window[theNo] != 0;
 }
-void MagScene::func_0013F458(int theNo)
+void MagScene::closeSystemMessage(int theNo)
 {
-    func_0013F09C();
+    resumeGame();
     sceneCloseWindow(this, theNo);
     m_sub_mode.pop();
 }

@@ -1077,7 +1077,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         unsigned short uid = theArg1;
         func_001C7E40(&D_007812C0, uid, 0);
         param[0] = uid;
-        func_001CFB38(&D_007812C0, D_006E9840.getScene()->func_0013F280(0x11, param, 1));
+        func_001CFB38(&D_007812C0, D_006E9840.getScene()->openSystemMessage(0x11, param, 1));
         break;
     }
     case 17:

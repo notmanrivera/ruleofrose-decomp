@@ -835,10 +835,10 @@ extern "C" void live__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, Ma
                         func_0013F210(scene, 0x11, param, 1);
                         return;
                     }
-                    scene->func_0013F280(0x11, param, 1);
+                    scene->openSystemMessage(0x11, param, 1);
                     return;
                 }
-                scene->func_0013F280(0x12, 0, 1);
+                scene->openSystemMessage(0x12, 0, 1);
             }
         }
     } else if (end != 0) {

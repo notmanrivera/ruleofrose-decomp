@@ -2670,3 +2670,12 @@ getDebugWindow = 0x00143114; // type:func
 updateDebugWindows = 0x0014313C; // type:func
 openDebugWindow = 0x0014324C; // type:func
 closeDebugWindow = 0x00143430; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Pause, menus and system messages of the scene.
+pauseGame = 0x0013F07C; // type:func
+resumeGame = 0x0013F09C; // type:func
+canOpenStartMenu = 0x0013F0C0; // type:func
+canOpenMap = 0x0013F114; // type:func
+getMenuFadeOutFrames = 0x0013F144; // type:func
+getMenuFadeInFrames = 0x0013F194; // type:func
+openSystemMessage = 0x0013F280; // type:func
+closeSystemMessage = 0x0013F458; // type:func

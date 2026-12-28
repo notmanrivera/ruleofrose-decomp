@@ -80,7 +80,7 @@ extern "C" void transform__11DogEntityEx(void *theCamera);
 extern const char D_002ED570[];
 extern const char D_002ED580[];
 extern "C" void sceneChangeMotion(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
-extern "C" void func_0013F07C(MagScene *self, int theA);
+extern "C" void pauseGame(MagScene *self, int theA);
 // func_00219A98 (mw/i3d.h) takes just the picture; the alias updatePicture
 // that stood here was this file's own name for it.
 
@@ -729,13 +729,13 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         ASSERT_S(m_pMenuBase == __null, "m_pMenuBase == __null");
         unsigned int repeat = thePad0->m_repeat;
         if ((repeat >> BEDPAD_BIT_START) & 1) {
-            if (func_0013F0C0()) {
+            if (canOpenStartMenu()) {
                 func_0013F1E4();
                 sceneRequestMenu(this, 0x10000, 0);
                 return;
             }
         } else if ((repeat >> BEDPAD_BIT_SELECT) & 1) {
-            if (func_0013F114()) {
+            if (canOpenMap()) {
                 func_0013F1E4();
                 sceneRequestMenu(this, 0x10001, 0);
             }
@@ -779,7 +779,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         if (m_sub_mode.m_unk08 == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
-            int t = func_0013F144(m_sub_mode.m_unk08);
+            int t = getMenuFadeOutFrames(m_sub_mode.m_unk08);
             if (t > 0) {
                 int arr[8];
                 arr[0] = 0;
@@ -834,7 +834,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         if (m_sub_mode.m_unk08 == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
-            int t = func_0013F194(m_sub_mode.m_unk08);
+            int t = getMenuFadeInFrames(m_sub_mode.m_unk08);
             if (t > 0) {
                 int arr[8];
                 arr[0] = 0;
@@ -875,7 +875,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         ASSERT_S(m_sys_msg_window >= 0, "m_sys_msg_window >= 0");
         unsigned int repeat = thePad0->m_repeat;
         if (((repeat >> BEDPAD_BIT_CIRCLE) & 1) || ((repeat >> BEDPAD_BIT_CROSS) & 1)) {
-            func_0013F458(m_sys_msg_window);
+            closeSystemMessage(m_sys_msg_window);
         }
     } else if (mode == 6) {
         sceneStepFog(this);
@@ -1669,7 +1669,7 @@ extern "C" void sceneRequestMenu(MagScene *self, int theA, int theB)
     self->m_menu_param = theB;
     self->m_sub_mode.m_unk08 = theA;
     self->m_sub_mode.m_unk0C = *(unsigned short *)&self->m_pc_actor_no | (*(unsigned short *)&self->m_pc_type << 16);
-    func_0013F07C(self, theA);
+    pauseGame(self, theA);
 }
 
 
@@ -1796,7 +1796,7 @@ extern "C" void sceneCloseMenu(MagScene *self)
         }
         self->m_pMenuBase = 0;
         self->m_menu_no = -1;
-        self->func_0013F09C();
+        self->resumeGame();
         BedSubMode *sub = &self->m_sub_mode;
         sub->m_step = -1;
         sub->m_mode = 4;

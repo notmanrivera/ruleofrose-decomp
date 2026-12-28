@@ -807,8 +807,8 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
             func_001F5BDC(getPCOid(&D_007812C0), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
             int prm[16];
             memset(prm, 0, sizeof(prm));
-            if (D_007812C0.chkSysFlg2(0x40000)) arg0->m_param.i[2] = D_006E9840.getScene()->func_0013F280(0x16, prm, 1);
-            else arg0->m_param.i[2] = D_006E9840.getScene()->func_0013F280(0xB, prm, 1);
+            if (D_007812C0.chkSysFlg2(0x40000)) arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(0x16, prm, 1);
+            else arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(0xB, prm, 1);
             D_007812C0.unsetSysFlg2(0x80000);
             D_007812C0.unsetSysFlg2(0x40000);
             arg0->m_cnt = 1;
@@ -925,7 +925,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
         func_001E4EBC(D_007812C0.getGamSnd(), 17, 0, 0, 0);
         data[0] = arg0->m_param.us[0];
         data[1] = 1;
-        arg0->m_param.i[2] = D_006E9840.getScene()->func_0013F280(17, data, 1);
+        arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(17, data, 1);
         arg0->m_step = 101;
         break;
     case 101:
@@ -939,7 +939,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
         memset(data, 0, sizeof(data));
         func_001E4EBC(D_007812C0.getGamSnd(), 17, 0, 0, 0);
         data[0] = arg0->m_param.us[0];
-        arg0->m_param.i[2] = D_006E9840.getScene()->func_0013F280(19, data, 1);
+        arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(19, data, 1);
         arg0->m_step = 201;
         break;
     case 201:
