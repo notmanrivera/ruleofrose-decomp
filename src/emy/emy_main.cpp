@@ -847,7 +847,7 @@ extern "C" void func_00163ACC(EmyManager *self, int id, int val)
     }
 }
 
-extern "C" int func_00163AF8(EmyManager *self, int id)
+extern "C" int emyManWasHit(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
@@ -865,7 +865,7 @@ extern "C" int emyManGetState(EmyManager *self, int id)
     return 0;
 }
 
-extern "C" int func_00163B48(EmyManager *self, int id, int val)
+extern "C" int emyManSetHfmHold(EmyManager *self, int id, int val)
 {
     (void)self;
     (void)id;
@@ -1021,7 +1021,7 @@ extern "C" void emyManCutHoldTimer(EmyManager *self, int id, int arg2)
     }
 }
 
-extern "C" int func_00163F1C(EmyManager *self, int id)
+extern "C" int emyManGetHfmHold(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {

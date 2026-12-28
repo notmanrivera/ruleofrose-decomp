@@ -4689,3 +4689,8 @@ bwnGetHurtLevel = 0x001252C4; // type:func
 bwnGoNextMode = 0x00125704; // type:func
 bwnHold = 0x001258A4; // type:func
 bwnRelease = 0x00125980; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Other small ones.
+utlGetHfmHold = 0x00103F88; // type:func
+emyManSetHfmHold = 0x00163B48; // type:func
+emyManGetHfmHold = 0x00163F1C; // type:func
+emyManWasHit = 0x00163AF8; // type:func

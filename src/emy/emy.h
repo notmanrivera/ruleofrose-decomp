@@ -403,8 +403,8 @@ int emyManIsInDamage(EmyManager *self, int id);
 void emyManClearFlag400(EmyManager *self, int id);
 int func_00163A8C(EmyManager *self, int id);
 void func_00163ACC(EmyManager *self, int id, int val);
-int func_00163AF8(EmyManager *self, int id);
-int func_00163B48(EmyManager *self, int id, int val);
+int emyManWasHit(EmyManager *self, int id);
+int emyManSetHfmHold(EmyManager *self, int id, int val);
 void func_00163C24(EmyManager *self, int id);
 void func_00163C50(EmyManager *self, int id);
 int emyManGetMaxHp(EmyManager *self, int id);
@@ -413,7 +413,7 @@ void emyManPause(EmyManager *self, int id, int arg2);
 void emyManStopMove(EmyManager *self, int id);
 void emyManStartFlag400(EmyManager *self, int id);
 void emyManCutHoldTimer(EmyManager *self, int id, int arg2);
-int func_00163F1C(EmyManager *self, int id);
+int emyManGetHfmHold(EmyManager *self, int id);
 int func_00163F44(EmyManager *self, int id);
 int func_00163F9C(EmyManager *self, int id);
 int func_00163FF4(EmyManager *self, int id);
@@ -444,9 +444,9 @@ extern "C" int func_00163A8C(EmyManager *self, int id);
 
 extern "C" void func_00163ACC(EmyManager *self, int id, int val);
 
-extern "C" int func_00163AF8(EmyManager *self, int id);
+extern "C" int emyManWasHit(EmyManager *self, int id);
 
-extern "C" int func_00163B48(EmyManager *self, int id, int val);
+extern "C" int emyManSetHfmHold(EmyManager *self, int id, int val);
 
 extern "C" void func_00163C24(EmyManager *self, int id);
 
@@ -464,7 +464,7 @@ extern "C" void emyManStartFlag400(EmyManager *self, int id);
 
 extern "C" void emyManCutHoldTimer(EmyManager *self, int id, int arg2);
 
-extern "C" int func_00163F1C(EmyManager *self, int id);
+extern "C" int emyManGetHfmHold(EmyManager *self, int id);
 
 extern "C" int func_00163F44(EmyManager *self, int id);
 

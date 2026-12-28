@@ -75,9 +75,9 @@ extern "C" int func_00103F68(int a)
 }
 
 // 0x00103F88
-extern "C" int func_00103F88(int a)
+extern "C" int utlGetHfmHold(int a)
 {
-    int v = func_00163F1C(&D_007B2140, a);
+    int v = emyManGetHfmHold(&D_007B2140, a);
     if (v != 0) {
         return v;
     }

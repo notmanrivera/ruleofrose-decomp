@@ -4102,7 +4102,7 @@ extern "C" int vmEnemy(unsigned int arg0, int arg1, int arg2)
     case 20:
         return emyManGetState(&D_007B2140, arg1);
     case 21:
-        func_00163B48(&D_007B2140, arg1, arg2);
+        emyManSetHfmHold(&D_007B2140, arg1, arg2);
         break;
     case 22:
         return emyManIsGrgNear(&D_007B2140, arg1);

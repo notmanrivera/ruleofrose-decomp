@@ -144,7 +144,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
         self->m_func = &TskDamage::execType1;
         break;
     case 7:
-        if (func_00163F1C(&D_007B2140, self->m_oid)) {
+        if (emyManGetHfmHold(&D_007B2140, self->m_oid)) {
             self->m_flags |= 8;
             self->m_flags ^= 4;
         }

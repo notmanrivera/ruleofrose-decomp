@@ -1137,7 +1137,7 @@ extern "C" int bwnBarkFindEnemy(int arg0, MagLifeBwnCtrl *arg1, UtlEnemyList *ar
 
 extern "C" int utlCanBeBitten(int);
 extern "C" int func_00103F68(int);
-extern "C" int func_00103F88(int);
+extern "C" int utlGetHfmHold(int);
 extern "C" int utlIsEnemyState7(int);
 extern "C" int utlIsEnemyState4(int);
 extern "C" int utlGetUid(int);
@@ -1230,7 +1230,7 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             } else {
                 work = MODE_MOVE;
             }
-        } else if (arg0->m_unk28 == 0x421 && func_00103F88(arg0->m_unk24) == 0) {
+        } else if (arg0->m_unk28 == 0x421 && utlGetHfmHold(arg0->m_unk24) == 0) {
             arg0->m_unk20 = 110.0f;
             if (list.m_info[no].m_dist < 115.0f) {
                 work = MODE_ROTATE2;
