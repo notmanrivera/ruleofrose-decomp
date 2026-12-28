@@ -521,7 +521,7 @@ extern "C" int func_0015AD18(PigMain *self)
 extern "C" int func_0015AE78(PigMain *self)
 {
     if (PigCheckBlocked(self, 7) == 0) {
-        return func_00165A68(self);
+        return emyIsPcState1(self);
     }
     return 0;
 }
@@ -529,7 +529,7 @@ extern "C" int func_0015AE78(PigMain *self)
 extern "C" int func_0015AEF0(PigMain *self)
 {
     if (PigCheckBlocked(self, 8) == 0) {
-        return func_00165AA8(self);
+        return emyIsPcAimingAhead(self);
     }
     return 0;
 }
@@ -537,7 +537,7 @@ extern "C" int func_0015AEF0(PigMain *self)
 extern "C" int func_0015AF68(PigMain *self)
 {
     if (PigCheckBlocked(self, 9) == 0) {
-        return func_00165D38(self);
+        return emyIsPcState2(self);
     }
     return 0;
 }
@@ -553,7 +553,7 @@ extern "C" int func_0015AFE0(PigMain *self)
 extern "C" int func_0015B058(PigMain *self)
 {
     if (PigCheckBlocked(self, 0xB) == 0) {
-        return func_00166004(self);
+        return emyIsNearPc(self);
     }
     return 0;
 }
@@ -657,7 +657,7 @@ extern "C" int func_0015B4E4(PigMain *self)
 extern "C" int func_0015B574(PigMain *self)
 {
     if (PigCheckBlocked(self, 0x15) == 0) {
-        return func_00166198(self);
+        return emyIsPcState4(self);
     }
     return 0;
 }

@@ -394,22 +394,22 @@ int ClrMain::enterState()
 
 extern "C" int func_0014E2EC(ClrMain *self)
 {
-    return func_00165A68(self);
+    return emyIsPcState1(self);
 }
 
 extern "C" int func_0014E300(ClrMain *self)
 {
-    return func_00165A68(self);
+    return emyIsPcState1(self);
 }
 
 extern "C" int func_0014E314(ClrMain *self)
 {
-    return func_00165AA8(self);
+    return emyIsPcAimingAhead(self);
 }
 
 extern "C" int func_0014E328(ClrMain *self)
 {
-    return func_00165AA8(self);
+    return emyIsPcAimingAhead(self);
 }
 
 extern "C" int func_0014E33C(ClrMain *self)

@@ -437,7 +437,7 @@ extern "C" int func_0015640C(FshMain *self)
     int target;
     ACHRstat *pc;
 
-    func_00165280(self, (float *)&stack);
+    emyGetPos(self, (float *)&stack);
     func_0016A6B4(&stack.sp10);
     radius = func_001D4A3C(&D_007812C0, self->m_id, 0);
     pc = D_007812C0.getPCPtr();
@@ -447,17 +447,17 @@ extern "C" int func_0015640C(FshMain *self)
 
 extern "C" int func_001564C0(FshMain *self)
 {
-    return func_00165A68(self);
+    return emyIsPcState1(self);
 }
 
 extern "C" int func_001564D4(FshMain *self)
 {
-    return func_00165AA8(self);
+    return emyIsPcAimingAhead(self);
 }
 
 extern "C" int func_001564E8(FshMain *self)
 {
-    return func_00165D38(self);
+    return emyIsPcState2(self);
 }
 
 extern "C" int func_001564FC(FshMain *self)
@@ -467,7 +467,7 @@ extern "C" int func_001564FC(FshMain *self)
 
 extern "C" int func_00156510(FshMain *self)
 {
-    return func_00166004(self);
+    return emyIsNearPc(self);
 }
 
 extern "C" int func_00156524(FshMain *self)
@@ -531,7 +531,7 @@ extern "C" int func_001565E0(FshMain *self)
 
 extern "C" int func_0015660C(FshMain *self)
 {
-    return func_00166198(self);
+    return emyIsPcState4(self);
 }
 
 extern "C" void func_00156620(FshMain *self)
@@ -1052,7 +1052,7 @@ void FshOutSerch::enter()
     FshOutSerch *self = this;
     emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
-    func_00165398(self->m_owner, 1, 2, 0x5A);
+    emySetSound(self->m_owner, 1, 2, 0x5A);
 }
 
 int FshOutSerch::exec()
@@ -1083,7 +1083,7 @@ void FshOutSerch::exit()
 void FshOutRound::enter()
 {
     FshOutRound *self = this;
-    func_00165398(self->m_owner, 1, 2, 0x5A);
+    emySetSound(self->m_owner, 1, 2, 0x5A);
     emyPickTarget(self, 0x64);
     func_00166F50(self, self->m_targetOid, 10.0f);
 }
@@ -1407,7 +1407,7 @@ void FshOutDead::enter()
     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
     self->m_unk38 = 0;
-    func_00165570(self->m_owner);
+    emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     emyPlayMotion(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);

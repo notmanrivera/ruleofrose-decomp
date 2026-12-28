@@ -493,7 +493,7 @@ extern "C" int func_00158F2C(GotMain *self)
 extern "C" int func_0015908C(GotMain *self)
 {
     if (GotCheckBlocked(self, 7) == 0) {
-        return func_00165A68(self);
+        return emyIsPcState1(self);
     }
     return 0;
 }
@@ -501,7 +501,7 @@ extern "C" int func_0015908C(GotMain *self)
 extern "C" int func_00159104(GotMain *self)
 {
     if (GotCheckBlocked(self, 8) == 0) {
-        return func_00165AA8(self);
+        return emyIsPcAimingAhead(self);
     }
     return 0;
 }
@@ -509,7 +509,7 @@ extern "C" int func_00159104(GotMain *self)
 extern "C" int func_0015917C(GotMain *self)
 {
     if (GotCheckBlocked(self, 9) == 0) {
-        return func_00165D38(self);
+        return emyIsPcState2(self);
     }
     return 0;
 }
@@ -525,7 +525,7 @@ extern "C" int func_001591F4(GotMain *self)
 extern "C" int func_0015926C(GotMain *self)
 {
     if (GotCheckBlocked(self, 0xB) == 0) {
-        return func_00166004(self);
+        return emyIsNearPc(self);
     }
     return 0;
 }
@@ -629,7 +629,7 @@ extern "C" int func_001596F8(GotMain *self)
 extern "C" int func_00159788(GotMain *self)
 {
     if (GotCheckBlocked(self, 0x15) == 0) {
-        return func_00166198(self);
+        return emyIsPcState4(self);
     }
     return 0;
 }

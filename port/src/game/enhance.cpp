@@ -155,7 +155,7 @@ void ror_enhance_foe(EmyMain *foe)
     if (foe->m_groupNo != 0)
         foe->m_unk1CC = DEAD;
     else
-        func_001661DC(foe, 2);  // dead, from its next frame on
+        emySetFlags30(foe, 2);  // dead, from its next frame on
     objSetPos((ObjStat *)foe->m_objStat, f->pos);
     hideFoe(foe);
 }

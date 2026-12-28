@@ -286,7 +286,7 @@ extern "C" int func_0015130C(NorMain *)
 
 extern "C" int func_00151314(NorMain *self)
 {
-    return func_00166198(self);
+    return emyIsPcState4(self);
 }
 
 extern "C" int func_00151328(NorMain *self)

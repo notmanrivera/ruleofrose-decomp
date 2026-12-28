@@ -186,7 +186,7 @@ extern "C" void func_00166F50(EmyOut *theOut, int theTarget, float theMargin)
     param.m_targetOid = theTarget;
     param.m_stopAngle = D_002F1C90[kind].m_stop;
     param.m_stopMargin = theMargin;
-    MvSnd *snd = (MvSnd *)func_001669A4(theOut->m_owner);
+    MvSnd *snd = (MvSnd *)emyGetMoveParam(theOut->m_owner);
     param.m_unk44 = snd->m_a[0];
     param.m_unk48 = snd->m_a[1];
     param.m_unk4C = snd->m_a[2];
@@ -217,7 +217,7 @@ extern "C" void func_001670DC(EmyOut *theOut, float *thePos, float theMargin)
     param.m_unk34 = thePos[2];
     param.m_stopAngle = D_002F1C90[kind].m_stop;
     param.m_stopMargin = theMargin;
-    MvSnd *snd = (MvSnd *)func_001669A4(theOut->m_owner);
+    MvSnd *snd = (MvSnd *)emyGetMoveParam(theOut->m_owner);
     param.m_unk44 = snd->m_a[0];
     param.m_unk48 = snd->m_a[1];
     param.m_unk4C = snd->m_a[2];

@@ -208,12 +208,12 @@ extern "C" int func_0014D320(MrtMain *)
 
 extern "C" int func_0014D328(MrtMain *self)
 {
-    return func_00165A68(self);
+    return emyIsPcState1(self);
 }
 
 extern "C" int func_0014D33C(MrtMain *self)
 {
-    return func_00165AA8(self);
+    return emyIsPcAimingAhead(self);
 }
 
 extern "C" int func_0014D350(MrtMain *self)

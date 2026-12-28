@@ -74,7 +74,7 @@ STATIC_ASSERT(sizeof(EmyBrain) == 0xA8, EmyBrain_size);
 class TskEnemyMove;                     // unk/TskEnemyMove.h
 class TskEnemyTurn;                     // unk/TskEnemyTurn.h
 
-// A sound an enemy holds (unk/EmyOut.cpp func_00165398..func_00165638):
+// A sound an enemy holds (unk/EmyOut.cpp emySetSound..emyForgetSounds):
 // stopped through GamSndMan by m_unk00, with a different call when
 // m_unk0C is 3 or more.
 struct EmySndSlot {
@@ -312,39 +312,39 @@ extern "C" void damageHit(unsigned int theKind, unsigned int theOwner, int theA,
 
 // EmyMain helpers defined in unk/EmyOut.cpp. The enemy controllers' vtables
 // point at one-line wrappers that pass their own object straight through.
-extern "C" int func_00166004(EmyMain *theMain);
+extern "C" int emyIsNearPc(EmyMain *theMain);
 // emyWaitEntry steps the enemy's appear/vanish state (m_unk1CC), handing
 // thePos to its object (ACHRstat kind 5) and facing it theAngle; EmyManager
 // passes its group's values. theUnused is not read.
 extern "C" int emyWaitEntry(EmyMain *theMain, int theUnused, const float *thePos, float theAngle);
-extern "C" void func_00165010(EmyMain *theMain);
-extern "C" void func_00165038(EmyMain *theMain);
+extern "C" void emyHoldPose(EmyMain *theMain);
+extern "C" void emyLeavePose(EmyMain *theMain);
 extern "C" void func_00165060(EmyMain *theMain);
-extern "C" void func_00165280(EmyMain *theMain, float *thePos);
-extern "C" void func_00165398(EmyMain *theMain, int, int, int);
-extern "C" void func_00165404(EmyMain *theMain, int, int, int);
-extern "C" void func_00165498(EmyMain *theMain, int);
-extern "C" void func_00165570(EmyMain *theMain);
-extern "C" void func_00165638(EmyMain *theMain, int);
+extern "C" void emyGetPos(EmyMain *theMain, float *thePos);
+extern "C" void emySetSound(EmyMain *theMain, int, int, int);
+extern "C" void emyAddSound(EmyMain *theMain, int, int, int);
+extern "C" void emyStopSound(EmyMain *theMain, int);
+extern "C" void emyStopSounds(EmyMain *theMain);
+extern "C" void emyForgetSounds(EmyMain *theMain, int);
 extern "C" int func_001656B4(EmyMain *theMain);
 extern "C" int func_00165710(EmyMain *theMain);
 extern "C" int func_00165734(EmyMain *theMain);
 extern "C" int emyCheckStare(EmyMain *theMain);
-extern "C" int func_00165A68(EmyMain *theMain);
-extern "C" int func_00165AA8(EmyMain *theMain);
-extern "C" int func_00165D38(EmyMain *theMain);
+extern "C" int emyIsPcState1(EmyMain *theMain);
+extern "C" int emyIsPcAimingAhead(EmyMain *theMain);
+extern "C" int emyIsPcState2(EmyMain *theMain);
 extern "C" int func_00165D7C(EmyMain *theMain);
 extern "C" int func_00166128(EmyMain *theMain);
-extern "C" int func_00166198(EmyMain *theMain);
-extern "C" void func_001661DC(EmyMain *theMain, int theFlag);
-extern "C" void func_0016621C(EmyMain *theMain);
-extern "C" void func_00166378(EmyMain *theMain, int);
+extern "C" int emyIsPcState4(EmyMain *theMain);
+extern "C" void emySetFlags30(EmyMain *theMain, int theFlag);
+extern "C" void emyMakeWeapon(EmyMain *theMain);
+extern "C" void emySetActive(EmyMain *theMain, int);
 extern "C" int func_0016640C(EmyMain *theMain);
-extern "C" void func_00166434(EmyMain *theMain);
-extern "C" void func_00166518(EmyMain *theMain);
+extern "C" void emyRunCallback(EmyMain *theMain);
+extern "C" void emyDropWeapon(EmyMain *theMain);
 extern "C" void emyTickFlag400(EmyMain *theMain);
-extern "C" int func_001665B8(EmyMain *theMain, int);
-extern "C" void *func_001669A4(EmyMain *theMain);
+extern "C" int emyGetSoundNo(EmyMain *theMain, int);
+extern "C" void *emyGetMoveParam(EmyMain *theMain);
 
 struct EmyOut3C : public EmyOut {
     int m_unk38;                        // +0x38

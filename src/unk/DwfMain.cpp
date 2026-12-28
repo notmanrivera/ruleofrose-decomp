@@ -713,7 +713,7 @@ extern "C" int func_0015D08C(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00165A68(self);
+    return emyIsPcState1(self);
 }
 
 extern "C" int func_0015D134(DwfMain *self)
@@ -742,7 +742,7 @@ extern "C" int func_0015D134(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00165AA8(self);
+    return emyIsPcAimingAhead(self);
 }
 
 extern "C" int func_0015D1DC(DwfMain *self)
@@ -771,7 +771,7 @@ extern "C" int func_0015D1DC(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00165D38(self);
+    return emyIsPcState2(self);
 }
 
 extern "C" int func_0015D284(DwfMain *self)
@@ -830,7 +830,7 @@ extern "C" int func_0015D32C(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00166004(self);
+    return emyIsNearPc(self);
 }
 
 extern "C" int func_0015D3E0(DwfMain *self)
@@ -1142,7 +1142,7 @@ extern "C" int func_0015DA00(DwfMain *self)
     if (var_a0) {
         return 0;
     }
-    return func_00166198(self);
+    return emyIsPcState4(self);
 }
 
 extern "C" int func_0015DAA8(ObjStat *obj)

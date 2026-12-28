@@ -772,7 +772,7 @@ void BdsOutDead::enter()
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-    func_00165570(self->m_owner);
+    emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
     func_001687BC(self, (self->m_owner->m_unk18 != 0) ? 0xA : 0xB, 0x100);

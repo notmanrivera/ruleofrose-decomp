@@ -185,7 +185,7 @@ extern "C" void emyManStep(EmyManager *self)
         if (e == 0) {
             continue;
         }
-        func_00166434(e);
+        emyRunCallback(e);
         int *sub = &e->m_groupNo;
         if (sub[0] != 0) {
             EmyGroup *g = &self->m_groups[sub[0]];
@@ -201,7 +201,7 @@ extern "C" void emyManStep(EmyManager *self)
                 if (e->m_flag400Timer > 0) {
                     emyTickFlag400(e);
                 }
-                func_00165038(e);
+                emyLeavePose(e);
                 EmyVtblEntry *e4 = (EmyVtblEntry *)e->m_vtbl + 4;
                 ((void (*)(char *))e4->m_pfn)((char *)e + e4->m_delta);
                 EmyVtblEntry *e5 = (EmyVtblEntry *)e->m_vtbl + 5;
@@ -462,7 +462,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
             emyMakeBrain(self->m_emy[no], 4, (const EmyBrainParam *)table);
         }
         emySetParam(self->m_emy[no], param);
-        func_0016621C(self->m_emy[no]);
+        emyMakeWeapon(self->m_emy[no]);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
@@ -470,7 +470,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         self->m_emy[no] = newPigMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
-        func_0016621C(self->m_emy[no]);
+        emyMakeWeapon(self->m_emy[no]);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12D0);
         break;
     }
@@ -478,7 +478,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         self->m_emy[no] = newGotMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
-        func_0016621C(self->m_emy[no]);
+        emyMakeWeapon(self->m_emy[no]);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
@@ -599,7 +599,7 @@ extern "C" void emyManSetFlags30(EmyManager *self, int id, int arg2)
     (void)id;
     EmyMain *e = emyManFind(self, id);
     if (e != 0) {
-        func_001661DC(e, arg2);
+        emySetFlags30(e, arg2);
     }
 }
 
@@ -614,7 +614,7 @@ extern "C" void emyManSetActive(EmyManager *self, int id, int arg2)
     (void)id;
     EmyMain *e = emyManFind(self, id);
     if (e != 0) {
-        func_00166378(e, arg2);
+        emySetActive(e, arg2);
     }
 }
 
@@ -1006,7 +1006,7 @@ extern "C" int emyManGetSound(EmyManager *self, int id, int arg2)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        return func_001665B8(p, arg2);
+        return emyGetSoundNo(p, arg2);
     }
     return 0;
 }
@@ -1076,7 +1076,7 @@ extern "C" void emyManDropWeapon(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        func_00166518(p);
+        emyDropWeapon(p);
     }
 }
 
@@ -1455,7 +1455,7 @@ extern "C" int emySetParam(EmyMain *self, const NorInitParam *theParam)
     self->m_stareDelay = func_0010423C(0, 0x14);
     self->m_stareCooldown = 0;
     self->m_curState = param->m_brainNo;
-    float speed = ((const float *)func_001669A4(self))[5];
+    float speed = ((const float *)emyGetMoveParam(self))[5];
     self->m_motSpeed = func_001044B8(speed * 0.9f, speed * 1.1f);
     heapFree(param);
     self->m_moveTask = new TskEnemyMove;

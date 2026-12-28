@@ -68,7 +68,7 @@ extern "C" int func_001442D4();
 extern "C" void func_0016913C(EmyOut *);
 extern "C" float atan2f(float, float);
 
-extern "C" void func_00165010(EmyMain *self)
+extern "C" void emyHoldPose(EmyMain *self)
 {
     EmyOut *out = self->m_curOut;
     if (out != 0) {
@@ -76,7 +76,7 @@ extern "C" void func_00165010(EmyMain *self)
     }
 }
 
-extern "C" void func_00165038(EmyMain *self)
+extern "C" void emyLeavePose(EmyMain *self)
 {
     EmyOut *out = self->m_curOut;
     if (out != 0) {
@@ -164,7 +164,7 @@ static inline void copyVec_5280(float *dst, const float *src)
     dst[2] = src[2];
 }
 
-extern "C" void func_00165280(EmyMain *arg0, float *arg1)
+extern "C" void emyGetPos(EmyMain *arg0, float *arg1)
 {
     float sp[4];
     float mat[4][4];
@@ -174,9 +174,9 @@ extern "C" void func_00165280(EmyMain *arg0, float *arg1)
     arg1[1] = sp[1];
 }
 
-extern "C" void func_00165398(EmyMain *self, int arg1, int arg2, int arg3)
+extern "C" void emySetSound(EmyMain *self, int arg1, int arg2, int arg3)
 {
-    func_00165570(self);
+    emyStopSounds(self);
     self->m_sndSlots[0].m_unk00 = arg1;
     self->m_sndSlots[0].m_unk0C = arg2;
     self->m_sndSlots[0].m_unk10 = 0;
@@ -184,7 +184,7 @@ extern "C" void func_00165398(EmyMain *self, int arg1, int arg2, int arg3)
     self->m_sndSlots[0].m_unk18 = func_00104394(1, arg3, 4);
 }
 
-extern "C" void func_00165404(EmyMain *self, int arg1, int arg2, int arg3)
+extern "C" void emyAddSound(EmyMain *self, int arg1, int arg2, int arg3)
 {
     for (int i = 0; i < 4; i++) {
         if (self->m_sndSlots[i].m_unk00 == 0) {
@@ -198,7 +198,7 @@ extern "C" void func_00165404(EmyMain *self, int arg1, int arg2, int arg3)
     }
 }
 
-extern "C" void func_00165498(EmyMain *self, int arg1)
+extern "C" void emyStopSound(EmyMain *self, int arg1)
 {
     for (int i = 0; i < 4; i++) {
         if (self->m_sndSlots[i].m_unk00 == arg1) {
@@ -212,7 +212,7 @@ extern "C" void func_00165498(EmyMain *self, int arg1)
     }
 }
 
-extern "C" void func_00165570(EmyMain *self)
+extern "C" void emyStopSounds(EmyMain *self)
 {
     for (int i = 0; i < 4; i++) {
         int id = self->m_sndSlots[i].m_unk00;
@@ -227,7 +227,7 @@ extern "C" void func_00165570(EmyMain *self)
     }
 }
 
-extern "C" void func_00165638(EmyMain *self, int arg1)
+extern "C" void emyForgetSounds(EmyMain *self, int arg1)
 {
     for (int i = 0; i < 4; i++) {
         if (self->m_sndSlots[i].m_unk0C == arg1) {
@@ -279,7 +279,7 @@ extern "C" int emyCheckStare(EmyMain *self)
     }
     if (func_00144244() != 0) {
         func_0016A7AC(targetPos);
-        func_00165280(self, selfPos);
+        emyGetPos(self, selfPos);
         self->m_stareDelay--;
         if (self->m_stareDelay < 0 && func_00169A98(selfPos, targetPos, 300.0f) != 0) {
             float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
@@ -295,7 +295,7 @@ extern "C" int emyCheckStare(EmyMain *self)
     return 0;
 }
 
-extern "C" int func_00165A68(EmyMain *self)
+extern "C" int emyIsPcState1(EmyMain *self)
 {
     if (!(getPcState__9MagSystem(&D_006E9840) != 1) || !(func_001442D4() != 0)) {
         return 1;
@@ -303,7 +303,7 @@ extern "C" int func_00165A68(EmyMain *self)
     return 0;
 }
 
-extern "C" int func_00165AA8(EmyMain *self)
+extern "C" int emyIsPcAimingAhead(EmyMain *self)
 {
     float targetPos[4];
     float selfPos[4];
@@ -315,7 +315,7 @@ extern "C" int func_00165AA8(EmyMain *self)
     MagSystem *sys = &D_006E9840;
     if ((unsigned int)(sys->getPcState() - 6) < 3U) {
         func_0016A6B4(targetPos);
-        func_00165280(self, selfPos);
+        emyGetPos(self, selfPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
                      sys->m_scene.m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
         if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 8.0) {
@@ -325,7 +325,7 @@ extern "C" int func_00165AA8(EmyMain *self)
     return 0;
 }
 
-extern "C" int func_00165D38(EmyMain *self)
+extern "C" int emyIsPcState2(EmyMain *self)
 {
     if (!(getPcState__9MagSystem(&D_006E9840) != 2) || !(func_001442D4() != 1)) {
         return 1;
@@ -344,7 +344,7 @@ extern "C" int func_00165D7C(EmyMain *self)
     }
     MagSystem *sys = &D_006E9840;
     if (sys->getPcState() == 7) {
-        func_00165280(self, selfPos);
+        emyGetPos(self, selfPos);
         func_0016A6B4(targetPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
                      sys->m_scene.m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
@@ -355,14 +355,14 @@ extern "C" int func_00165D7C(EmyMain *self)
     return 0;
 }
 
-extern "C" int func_00166004(EmyMain *self)
+extern "C" int emyIsNearPc(EmyMain *self)
 {
     struct {
         char pad0[16];
         float sp10;
     } stack;
 
-    func_00165280(self, (float *)&stack);
+    emyGetPos(self, (float *)&stack);
     func_0016A6B4(&stack.sp10);
     return func_00169A98((const float *)&stack, &stack.sp10, 60.0f);
 }
@@ -399,7 +399,7 @@ int EmyMain::isHpBelowHalf()
     return ((ACHRstat *)m_objStat)->m_lp < (unsigned int)((unsigned short)m_maxHp >> 1);
 }
 
-extern "C" int func_00166198(EmyMain *self)
+extern "C" int emyIsPcState4(EmyMain *self)
 {
     if (!(getPcState__9MagSystem(&D_006E9840) != 4) || !(func_001442D4() != 2)) {
         return 1;
@@ -407,7 +407,7 @@ extern "C" int func_00166198(EmyMain *self)
     return 0;
 }
 
-extern "C" void func_001661DC(EmyMain *self, int flag)
+extern "C" void emySetFlags30(EmyMain *self, int flag)
 {
     if (((unsigned int)(flag - 1) >= 2U) && (flag != 4)) {
         if (flag == 8) {
@@ -420,7 +420,7 @@ set_flag:
     self->m_flags30 |= flag;
 }
 
-extern "C" void func_0016621C(EmyMain *self)
+extern "C" void emyMakeWeapon(EmyMain *self)
 {
     unsigned short sp0;
     unsigned short sp2;
@@ -459,7 +459,7 @@ void EmyMain::setGroup(int theGroup)
     m_unk1CC = 0;
 }
 
-extern "C" void func_00166378(EmyMain *self, int arg1)
+extern "C" void emySetActive(EmyMain *self, int arg1)
 {
     self->m_active = arg1;
     if (arg1 == 0) {
@@ -482,7 +482,7 @@ extern "C" int func_0016640C(EmyMain *self)
     return r;
 }
 
-extern "C" void func_00166434(EmyMain *self)
+extern "C" void emyRunCallback(EmyMain *self)
 {
 #ifdef TARGET_PC
     // The PC compiler's pointer to member function (guest_member_pointers_install).
@@ -521,7 +521,7 @@ void EmyMain::pause(int theOn)
     m_turnTask->resume();
 }
 
-extern "C" void func_00166518(EmyMain *self)
+extern "C" void emyDropWeapon(EmyMain *self)
 {
     func_0016913C(self->m_curOut);
 }
@@ -547,7 +547,7 @@ int EmyMain::selectByVariant(int *tbl)
     return tbl[idx];
 }
 
-extern "C" int func_001665B8(EmyMain *self, int arg1)
+extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
 {
     int over = !isEmyMotionId(arg1);
     if (over) {
@@ -704,7 +704,7 @@ extern "C" int func_001665B8(EmyMain *self, int arg1)
     return ret;
 }
 
-extern "C" void *func_001669A4(EmyMain *self)
+extern "C" void *emyGetMoveParam(EmyMain *self)
 {
     unsigned short idx;
 

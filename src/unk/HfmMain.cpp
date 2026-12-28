@@ -2278,7 +2278,7 @@ void HfmOutDead::enter()
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
     func_001680A0_v0(self, 0x31, 0x100);
-    func_00165570(self->m_owner);
+    emyStopSounds(self->m_owner);
     self->m_owner->m_unk150 = 0;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
