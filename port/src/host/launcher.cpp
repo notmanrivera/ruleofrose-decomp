@@ -38,7 +38,7 @@ namespace {
 const char kFile[] = "launcher.txt";
 struct Kept {
     std::string disc, euro, text = "en", words;     // the game's texts; this program's own words, en or es
-    bool full = false;
+    bool full = true;
 };
 
 // Constructors of the program run after launcher_play: nothing here may need one.
@@ -223,7 +223,9 @@ std::string own_path()
 const struct { const char *code, *name; } kTexts[] = {{"en", "English"}, {"es", "Español"}, {"fr", "Français"}, {"de", "Deutsch"}, {"it", "Italiano"}};
 enum { TEXTS = 5 };
 
-enum Row { PLAY, IMPROVE, WORDS, LANGUAGE, SCREEN, DISC, FOLDER, LEAVE };
+enum Row { PLAY, IMPROVE, WORDS, LANGUAGE, SCREEN, DISC, FOLDER, LEAVE, RECOMMENDED, AS_PS2, MYSELF, BACK };
+
+const char kSettings[] = "ror-settings.txt", kSettingsBefore[] = "ror-settings-before.txt";
 
 const ChalkColour kWhite = {226, 222, 210}, kGrey = {160, 158, 150}, kYellow = {240, 204, 104}, kRed = {214, 84, 74};
 
@@ -239,6 +241,8 @@ public:
         }
         if (!given.empty())
             take(given);
+        std::error_code ec;
+        m_first = !fs::exists(kSettings, ec);
         disc_ready();
         make_rows();
     }
@@ -296,6 +300,8 @@ private:
     std::string m_dropped;
     std::vector<Row> m_rows;
     int m_at = 0;
+    bool m_first = false;           // no improvements were ever chosen: the welcome asks
+    bool m_presets = false;         // the rows are the ways to play
     bool m_done = false, m_for_euro = false, m_ready = false;
     long m_frame = 0;
     Uint64 m_since = SDL_GetTicks();
@@ -311,9 +317,13 @@ private:
     void make_rows()
     {
         const Row was = m_rows.empty() ? PLAY : m_rows[m_at];
-        const bool had = m_rows.size() > 3;
+        const bool had = m_rows.size() > 4;
         if (m_kept.disc.empty())
             m_rows = {DISC, WORDS, LEAVE};
+        else if (m_first)
+            m_rows = {RECOMMENDED, AS_PS2, MYSELF, WORDS};
+        else if (m_presets)
+            m_rows = {RECOMMENDED, AS_PS2, MYSELF, BACK};
         else
             m_rows = {PLAY, IMPROVE, WORDS, LANGUAGE, SCREEN, DISC, FOLDER, LEAVE};
         m_at = 0;
@@ -373,6 +383,30 @@ private:
         SDL_ShowOpenFileDialog(chosen, nullptr, m_window, filters, 2, nullptr, false);
     }
 
+    // The first time, or from "Improvements". A choice made by hand is not lost:
+    // its file stays beside the new one.
+    void improve(Row how)
+    {
+        const bool first = m_first;
+        if (how == MYSELF) {
+            if (first)
+                enhance_preset(PRESET_RECOMMENDED);
+        } else {
+            std::error_code ec;
+            if (!first && !enhance_is_preset(PRESET_RECOMMENDED) && !enhance_is_preset(PRESET_PS2))
+                fs::copy_file(kSettings, kSettingsBefore, fs::copy_options::overwrite_existing, ec);
+            enhance_preset(how == AS_PS2 ? PRESET_PS2 : PRESET_RECOMMENDED);
+        }
+        if (first || how != MYSELF)
+            settings_save();
+        m_first = m_presets = m_bad = false;
+        m_say.clear();
+        make_rows();
+        m_at = first ? 0 : 1;
+        if (how == MYSELF)
+            options_show();
+    }
+
     void play()
     {
         if (needs_euro()) {
@@ -382,9 +416,7 @@ private:
             return;
         }
         write_kept(m_kept);
-        const std::string self = own_path();
-        const char *args[] = {self.c_str(), "--play", nullptr};
-        if (SDL_CreateProcess(args, false)) {
+        if (launcher_again()) {
             m_done = true;
             return;
         }
@@ -425,7 +457,14 @@ private:
             } else if (key == OPT_CONFIRM) {
                 switch (row) {
                 case PLAY: play(); break;
-                case IMPROVE: options_show(); break;
+                case IMPROVE:
+                    m_presets = true;
+                    m_say.clear();
+                    make_rows();
+                    m_at = enhance_is_preset(PRESET_RECOMMENDED) ? 0 : enhance_is_preset(PRESET_PS2) ? 1 : 2;
+                    break;
+                case RECOMMENDED: case AS_PS2: case MYSELF: improve(row); break;
+                case BACK: back(); break;
                 case DISC: choose(false); break;
                 case FOLDER: {
                     std::string here = fs::current_path().generic_string();
@@ -437,6 +476,15 @@ private:
                 }
             }
         }
+    }
+
+    void back()
+    {
+        if (!m_presets)
+            return;
+        m_presets = false;
+        make_rows();
+        m_at = 1;
     }
 
     int row_under(float x, float y) const
@@ -479,6 +527,8 @@ private:
             case SDL_SCANCODE_ESCAPE:
                 if (options_open())
                     press(OPT_CANCEL);
+                else
+                    back();
                 return;
             default: return;
             }
@@ -492,6 +542,8 @@ private:
             case SDL_GAMEPAD_BUTTON_EAST:
                 if (options_open())
                     press(OPT_CANCEL);
+                else
+                    back();
                 return;
             default: return;
             }
@@ -503,7 +555,13 @@ private:
     {
         switch (row) {
         case PLAY: return say("Play", "Jugar");
-        case IMPROVE: return say("Improvements", "Mejoras");
+        case IMPROVE:
+            return std::string(say("Improvements", "Mejoras")) + "  (" + (enhance_is_preset(PRESET_RECOMMENDED) ? say("recommended", "recomendadas")
+                : enhance_is_preset(PRESET_PS2) ? say("none", "ninguna") : say("my own", "a mi gusto")) + ")";
+        case RECOMMENDED: return say("Recommended", "Recomendado");
+        case AS_PS2: return say("As on the PS2", "Como en PS2");
+        case MYSELF: return say("Choose one by one", "Personalizar");
+        case BACK: return say("Back", "Volver");
         case WORDS: return std::string("Language / Idioma  < ") + (g_spanish ? "Español" : "English") + " >";
         case LANGUAGE: {
             std::string name = "?";
@@ -608,6 +666,12 @@ private:
             }
             y += 18;
         }
+        const bool ways = m_rows[0] == RECOMMENDED;
+        if (ways) {
+            p.text(X(262), y * s, 14 * s, m_first ? say("Welcome. How do you want to play?", "Hola. ¿Cómo quieres jugar?") : say("How do you want to play?", "¿Cómo quieres jugar?"),
+                kGrey, 1, 1, shown);
+            y += 38;
+        }
         for (size_t i = 0; i < m_rows.size(); i++) {
             const bool here = (int)i == m_at;
             const std::string t = words(m_rows[i]);
@@ -620,6 +684,24 @@ private:
             m_places_drawn.push_back({X(250), (y - 6) * s, 340 * s, 30 * s});
             y += m_rows.size() > 7 ? 29 : 31;
         }
+        if (ways) {                     // what the one chosen means
+            const char *what = "";
+            switch (m_rows[m_at]) {
+            case RECOMMENDED:
+                what = say("Wide screen, a sharper picture, 60 pictures a second, smooth letters, quick save (F5 and F9) and fast scenes. The game is as hard as always.",
+                    "Pantalla ancha, imagen más nítida, 60 imágenes por segundo, letras suaves, guardado rápido (F5 y F9) y escenas rápidas. La dificultad es la de siempre.");
+                break;
+            case AS_PS2: what = say("The game as it was, with nothing added.", "El juego tal como era, sin añadir nada."); break;
+            case MYSELF: what = say("Opens the list: combat, help, sound, picture and more.", "Abre la lista: combate, ayudas, sonido, imagen y más."); break;
+            default: break;
+            }
+            y += 14;
+            for (const std::string &line : folded(what, 13, 322)) {
+                p.text(X(262), y * s, 13 * s, line, kGrey, 1, 1, shown);
+                y += 21;
+            }
+            return;
+        }
         y = 372;
         if (m_opening) {
             p.text(X(262), y * s, 13 * s, say("Opening the window to choose the file...", "Abriendo la ventana para elegir el archivo..."), kYellow, 1, 1, shown);
@@ -630,6 +712,12 @@ private:
             }
         } else if (m_kept.disc.empty()) {
             p.text(X(262), y * s, 12 * s, say("Or drop the file on this window.", "O suelta el archivo en esta ventana."), kGrey, 0.8f, 1, shown);
+        } else {
+            for (const std::string &line : folded(say("In the game: Enter skips the films, F1 opens the improvements, F11 changes the full screen.",
+                     "En el juego: Enter salta las películas, F1 abre las mejoras, F11 cambia la pantalla completa."), 12, 322)) {
+                p.text(X(262), y * s, 12 * s, line, kGrey, 0.8f, 1, shown);
+                y += 20;
+            }
         }
     }
 
@@ -672,7 +760,33 @@ private:
     }
 };
 
+// The logs of the last games stay, to tell what went wrong in one. The game that
+// starts this one again may still hold its own for a moment.
+void turn_logs(const char *path)
+{
+    enum { KEPT = 4 };
+    std::error_code ec;
+    auto name = [](int k) { return "ror-log-" + std::to_string(k) + ".txt"; };
+    if (!fs::exists(path, ec))
+        return;
+    for (int k = KEPT; k > 1; k--)
+        fs::rename(name(k - 1), name(k), ec);
+    for (int i = 0; i < 20; i++) {
+        fs::rename(path, name(1), ec);
+        if (!ec)
+            return;
+        SDL_Delay(100);
+    }
+}
+
 }  // namespace
+
+bool launcher_again()
+{
+    const std::string self = own_path();
+    const char *args[] = {self.c_str(), "--play", nullptr};
+    return SDL_CreateProcess(args, false) != nullptr;
+}
 
 bool launcher_play(std::string &err)
 {
@@ -692,6 +806,7 @@ bool launcher_play(std::string &err)
     std::error_code ec;
     fs::create_directories(g_opt.card, ec);     // the texts of a language are kept there
     g_opt.log_path = "ror-log.txt";
+    turn_logs("ror-log.txt");
     g_opt.quiet_stubs = true;
     g_opt.from_launcher = true;
     return true;

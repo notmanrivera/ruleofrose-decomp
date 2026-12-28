@@ -44,6 +44,15 @@ void vlog(const char *fmt, va_list ap)
     va_end(copy);
 }
 
+void log_close()
+{
+    std::lock_guard<std::recursive_mutex> lock(g_log_mutex);
+    if (g_log_file)
+        fclose(g_log_file);
+    g_log_file = nullptr;
+    g_opt.log_path.clear();
+}
+
 void log(const char *fmt, ...)
 {
     va_list ap;

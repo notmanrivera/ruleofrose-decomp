@@ -28,6 +28,8 @@ const char *const kDresses[] = {"doll", "gothic", "tennis", "nurse", "octopus"},
 enum { VISIBLE = 14, CHALK_VISIBLE = 11 };
 
 bool g_open, g_changed;
+bool g_ask, g_asked_for;         // the question at the end is on the screen; something changed that it is about
+int g_answer;                   // 0: restart now, 1: the next time
 int g_dev[ROR_DEV_KINDS] = {-1, -1, 0, 0, 0, -1};       // what each test tool is at
 int g_row, g_top;
 int g_items[64], g_count;       // the improvements with a row of their own
@@ -66,9 +68,14 @@ Row describe(int row)
         r.text = "How hard the blows are, hers and theirs. Original is the game as it was.";
     } else if (row < FIRST_ENTRY + g_count) {
         const EnhanceEntry &e = kEnhance[g_items[row - FIRST_ENTRY]];
-        const float v = g_enhance.*e.value;
+        const float v = enhance_shown(e);
         r.label = e.label;
         r.text = e.text;
+        if (g_opt.from_launcher && enhance_at_start(e)) {
+            static std::string more;
+            more = std::string(ror_text(e.text)) + ". " + ror_text("The game must start again for it.");
+            r.text = more.c_str();
+        }
         r.on = v != e.off;
         if (!r.on && e.off != 1)
             value = "off";
@@ -171,6 +178,15 @@ Row describe(int row)
     return r;
 }
 
+// Out of the menu; first, when it must, the question about starting again.
+void leave()
+{
+    g_ask = g_opt.from_launcher && g_asked_for && enhance_waiting();
+    g_answer = 0;
+    if (!g_ask)
+        options_close();
+}
+
 const char *turn(const char *const *list, int n, const char *now, int by)
 {
     return list[(find(list, n, now) + by + n) % n];
@@ -184,7 +200,8 @@ void change(int row, int by, bool confirm)
         enhance_set(std::string("difficulty=") + kLevels[at < 0 ? 1 : (at + by + 3) % 3], err);
     } else if (row < FIRST_ENTRY + g_count) {
         const EnhanceEntry &e = kEnhance[g_items[row - FIRST_ENTRY]];
-        float &v = g_enhance.*e.value;
+        float &v = enhance_shown(e);
+        g_asked_for |= enhance_at_start(e);
         if (confirm || e.step == 0)
             v = v == e.off ? e.on : e.off;
         else
@@ -246,11 +263,25 @@ void change(int row, int by, bool confirm)
         case ROW_ALL:
             if (confirm)
                 return;
-            enhance_set(by < 0 ? "all" : "none", err);
+            {
+                // What waits for the next start is chosen too, but does not go in now.
+                const RorEnhance runs = g_enhance;
+                for (int i = 0; i < kEnhanceCount; i++)
+                    g_enhance.*kEnhance[i].value = enhance_shown(kEnhance[i]);
+                enhance_set(by < 0 ? "all" : "none", err);
+                const RorEnhance now = g_enhance;
+                for (int i = 0; i < kEnhanceCount; i++) {
+                    const EnhanceEntry &e = kEnhance[i];
+                    if (enhance_at_start(e))
+                        g_enhance.*e.value = runs.*e.value;
+                    enhance_shown(e) = now.*e.value;
+                }
+                g_asked_for = true;
+            }
             break;
         case ROW_CLOSE:
             if (confirm)
-                options_close();
+                leave();
             return;
         }
     }
@@ -449,6 +480,41 @@ bool board_draw(SDL_Renderer *r, int w, int h)
 
 namespace {
 
+const char *const kAsk[] = {"Some changes need the game to start again.", "What was not saved is lost.", "Restart now", "The next time I play"};
+
+void draw_ask(SDL_Renderer *r, int w, int h)
+{
+    SDL_SetRenderDrawColor(r, 0, 0, 0, 255);
+    SDL_RenderClear(r);
+    if (!g_look) {
+        const float s = (float)SDL_max(1, SDL_min(w / 380, h / 232)), x = SDL_floorf((w / s - 340) / 2);
+        SDL_SetRenderScale(r, s, s);
+        for (int i = 0; i < 4; i++) {
+            const bool here = i - 2 == g_answer;
+            SDL_SetRenderDrawColor(r, 226, here ? 180 : 214, here ? 90 : 200, 255);
+            SDL_RenderDebugText(r, x + (i < 2 ? 0 : 20), 70 + 20.0f * i, ror_text(kAsk[i]));
+        }
+        SDL_SetRenderScale(r, 1, 1);
+        return;
+    }
+    look_textures(r);
+    const float s = unit(w, h);
+    const Chalk c = {r, (w - 4 * s) / 2, (h - 3 * s) / 2, 4 * s / 512, 3 * s / 448};
+    c.copy(g_board_tex, {0, 0, 512, 448}, 0, 0, 512, 448);
+    c.piece(kFish, 112, -8, 110);
+    c.piece(kTitle, 44, 14);
+    c.piece(kUnderline, 32, 68);
+    for (int i = 0; i < 4; i++) {
+        const char *text = ror_text(kAsk[i]);
+        const bool here = i - 2 == g_answer;
+        const float x = (512 - Chalk::width(text)) / 2, y = i < 2 ? 150 + 24.0f * i : 226 + 30.0f * (i - 2);
+        if (here)
+            c.piece(kMark, x - 54, y - 2);
+        const int light = i < 2 ? 200 : here ? 255 : 150;
+        c.text(x, y, text, light, light, light - 8);
+    }
+}
+
 void draw_chalk(SDL_Renderer *r, int w, int h)
 {
     look_textures(r);
@@ -547,7 +613,7 @@ void options_show()
             g_items[g_count++] = i;
     load_look();
     g_open = true;
-    g_changed = false;
+    g_changed = g_ask = g_asked_for = false;
     g_row = g_top = 0;
 }
 
@@ -560,6 +626,24 @@ void options_close()
 
 void options_press(int key)
 {
+    if (g_ask) {
+        if (key == OPT_UP || key == OPT_DOWN)
+            g_answer = !g_answer;
+        else if (key == OPT_CANCEL)
+            g_ask = false;              // back to the menu
+        else if (key == OPT_CONFIRM) {
+            g_ask = false;
+            options_close();
+            if (g_answer == 0) {
+                log("the player starts the game again, for the new improvements");
+                log_close();                // the new one would hold this file open too, and could not put it aside
+                if (launcher_again())
+                    finish(EXIT_FRAMES, "starts again with the new improvements");
+                ror_notice("It could not start again: open the game anew.");
+            }
+        }
+        return;
+    }
     switch (key) {
     case OPT_UP:
         g_row = (g_row + rows() - 1) % rows();
@@ -577,7 +661,7 @@ void options_press(int key)
         change(g_row, 1, true);
         break;
     case OPT_CANCEL:
-        options_close();
+        leave();
         break;
     }
     g_top = SDL_clamp(g_top, g_row - (g_look ? CHALK_VISIBLE : VISIBLE) + 1, g_row);
@@ -587,6 +671,10 @@ void options_press(int key)
 // steps, so that the letters stay sharp.
 void options_draw(SDL_Renderer *r, int w, int h)
 {
+    if (g_ask) {
+        draw_ask(r, w, h);
+        return;
+    }
     if (g_look) {
         draw_chalk(r, w, h);
         return;

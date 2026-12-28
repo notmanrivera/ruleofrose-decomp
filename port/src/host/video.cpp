@@ -224,9 +224,9 @@ static void present(const GsPicture &p, bool options = false)
         }
         notice_draw(g_renderer, ow, oh);
     }
-    // For tests: VSYNC:FILE.bmp, the window with all that is drawn over it.
+    // For tests: VSYNC:FILE.bmp, the window with all that is drawn over it; -1: whenever the options are open.
     static const char *const keep = getenv("ROR_WINDOW_PICTURE");
-    if (keep && g_vsyncs == atol(keep) && strchr(keep, ':'))
+    if (keep && (g_vsyncs == atol(keep) || (options && atol(keep) == -1)) && strchr(keep, ':'))
         if (SDL_Surface *s = SDL_RenderReadPixels(g_renderer, nullptr)) {
             SDL_SaveBMP(s, strchr(keep, ':') + 1);
             SDL_DestroySurface(s);

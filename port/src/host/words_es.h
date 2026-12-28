@@ -18,6 +18,11 @@ static const char *const kWordsEs[][2] = {
     {"All improvements", "Todas las mejoras"}, {"< on  off >", "< sí  no >"},
     {"Left turns all of them on, right goes back to the original game.", "A la izquierda se activan todas; a la derecha vuelve el juego original."},
     {"Back to the game", "Volver al juego"},
+    {"The game must start again for it.", "El juego tiene que reiniciarse."},
+    {"Some changes need the game to start again.", "Algunos cambios necesitan reiniciar el juego."},
+    {"What was not saved is lost.", "Se pierde lo que no se haya guardado."},
+    {"Restart now", "Reiniciar ahora"}, {"The next time I play", "La próxima vez que juegue"},
+    {"It could not start again: open the game anew.", "No se pudo reiniciar: abre el juego de nuevo."},
     {"more above and below", "hay más arriba y abajo"}, {"more above", "hay más arriba"}, {"more below", "hay más abajo"},
     // the improvements
     {"Quick getting up", "Levantarse rápido"}, {"speed of getting up after a fall", "velocidad al levantarse tras una caída"},

@@ -170,6 +170,65 @@ bool enhance_list(const std::string &list, std::string &err)
     return true;
 }
 
+static RorEnhance g_next;            // of enhance_at_start's
+static bool g_playing;
+
+bool enhance_at_start(const EnhanceEntry &e)
+{
+    static float RorEnhance::*const all[] = {&RorEnhance::resolution, &RorEnhance::card, &RorEnhance::letters, &RorEnhance::smooth, &RorEnhance::wide,
+        &RorEnhance::textures, &RorEnhance::models, &RorEnhance::corners, &RorEnhance::vignette, &RorEnhance::colour};
+    for (float RorEnhance::*v : all)
+        if (e.value == v)
+            return true;
+    return false;
+}
+
+void enhance_playing()
+{
+    g_next = g_enhance;
+    g_playing = true;
+}
+
+float &enhance_shown(const EnhanceEntry &e)
+{
+    RorEnhance &of = g_playing && enhance_at_start(e) ? g_next : g_enhance;     // in one expression GCC gives a copy
+    return of.*e.value;
+}
+
+bool enhance_waiting()
+{
+    for (const EnhanceEntry &e : kEnhance)
+        if (enhance_shown(e) != g_enhance.*e.value)
+            return true;
+    return false;
+}
+
+// What makes it look and feel right on a PC, and changes neither how hard the
+// game is nor its story; nothing that needs files of the player's own making.
+static const struct { float RorEnhance::*value; float is; } kRecommended[] = {{&RorEnhance::wide, 1}, {&RorEnhance::resolution, 2},
+    {&RorEnhance::smooth, 1}, {&RorEnhance::letters, 1}, {&RorEnhance::quicksave, 1}, {&RorEnhance::skip, 1}};
+
+static float preset_value(int which, const EnhanceEntry &e)
+{
+    if (which == PRESET_RECOMMENDED)
+        for (const auto &r : kRecommended)
+            if (r.value == e.value)
+                return r.is;
+    return e.off;
+}
+void enhance_preset(int which)
+{
+    for (const EnhanceEntry &e : kEnhance)
+        enhance_shown(e) = preset_value(which, e);
+}
+bool enhance_is_preset(int which)
+{
+    for (const EnhanceEntry &e : kEnhance)
+        if (enhance_shown(e) != preset_value(which, e))
+            return false;
+    return true;
+}
+
 // One name=value a line; # starts a comment.
 bool enhance_file(const std::string &path, std::string &err)
 {
@@ -262,7 +321,7 @@ void settings_save()
     std::string out;
     char line[96];
     for (const EnhanceEntry &e : kEnhance) {
-        snprintf(line, sizeof line, "%s=%g\n", e.name, g_enhance.*e.value);
+        snprintf(line, sizeof line, "%s=%g\n", e.name, enhance_shown(e));
         out += line;
     }
     out += std::string("keys=") + keys_now() + "\nprompts=" + prompts_now() + "\n";

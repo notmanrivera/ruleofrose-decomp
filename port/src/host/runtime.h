@@ -70,6 +70,7 @@ extern Options g_opt;
 #define ROR_PRINTF_FORMAT printf
 #endif
 void log(const char *fmt, ...) __attribute__((format(ROR_PRINTF_FORMAT, 1, 2)));
+void log_close();           // no more of it goes to the file, which another process may want
 void vlog(const char *fmt, va_list ap);
 
 // Exit codes, so CI and scripts can tell why the run ended.
@@ -110,6 +111,17 @@ bool enhance_is_level(const char *name);
 void settings_default(std::string &err);     // ./ror-settings.txt if there is one and no --settings
 void settings_keys();                        // the key.ACTION lines of the file again
 void settings_save();
+enum { PRESET_PS2, PRESET_RECOMMENDED, PRESETS };
+struct EnhanceEntry;
+void enhance_preset(int which);
+bool enhance_is_preset(int which);
+// What changes how the game is drawn or loaded counts from the next start: once
+// the game runs, its new value waits apart, and the settings file gets that one.
+void enhance_playing();
+bool enhance_at_start(const EnhanceEntry &e);
+float &enhance_shown(const EnhanceEntry &e);    // to show and change: the one that waits, if it does
+bool enhance_waiting();                         // some differ from what runs
+bool launcher_again();                          // the program once more, with --play
 struct EnhanceEntry {
     const char *name;
     float RorEnhance::*value;

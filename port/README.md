@@ -60,14 +60,22 @@ assembly with GCC's `__asm__("label")`, which MSVC does not have. clang
 Open the program with a double click. The first time it asks for your own disc,
 the American one (SLUS-21448), as an `.iso` file: choose it, or drop it on the
 window. It checks it (another edition, a changed, compressed or cut file is
-refused, and it says why), remembers where it is and starts the game. The same
-screen has the improvements, the language of the program's own words (English
+refused, and it says why) and remembers where it is. Then it asks how to play:
+*Recommended* (wide screen, twice the resolution, 60 pictures a second, smooth
+letters, quick save and fast scenes; as hard as the original), *As on the PS2*
+(nothing added) or *Choose one by one*. "Improvements" changes that later; what
+was chosen by hand stays in `ror-settings-before.txt`. The same
+screen has the language of the program's own words (English
 at first, or Spanish), that of the game's texts (the others need the European
 disc too), full screen and the folder of the saved games. The arrows and Enter, the
-mouse or a pad work. For a disc in the drive choose its `SYSTEM.CNF`.
+mouse or a pad work. In the game Enter skips the films, F1 opens the
+improvements and F11 changes the full screen. The improvements that change how
+the game is drawn or loaded wait for the next start: on leaving the list it asks
+whether to start again now. For a disc in the drive choose its `SYSTEM.CNF`.
 
 What it keeps (`launcher.txt`, the settings, the memory card, the log
-`ror-log.txt`) is in one folder of the user: `%APPDATA%\ruleofrose-decomp` on
+`ror-log.txt` and those of the four games before, `ror-log-1.txt` the newest) is
+in one folder of the user: `%APPDATA%\ruleofrose-decomp` on
 Windows, `~/.local/share/ruleofrose-decomp` on Linux. With an empty
 `launcher.txt` beside the program, everything is kept beside it.
 

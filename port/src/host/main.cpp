@@ -315,6 +315,7 @@ static char **g_game_argv;
 static void run_game()
 {
     enhance_report();
+    enhance_playing();
     log("running the game's global constructors");
     func_002159F0();
     func_002155D4();
