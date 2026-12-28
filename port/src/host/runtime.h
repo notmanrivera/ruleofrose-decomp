@@ -91,15 +91,34 @@ void last_stubs(char *out, size_t size);  // the last few stubs hit, for crash r
 
 // Guest memory: the PS2's main RAM. `ps2` is always an address of the PS2, in
 // [PS2_RAM, PS2_RAM_END); guest_at gives the place where the port has it, and
-// guest_ps2 goes back. The two are the same today; nothing may count on that.
+// guest_ps2 goes back. The two are the same unless the program was built with
+// -DROR_GUEST_AT (CMakeLists.txt): then ror_guest_ram is where the PS2's
+// 0x00100000 lies, a number for the linker or an array of the program.
 constexpr uint32_t PS2_RAM = 0x00100000;        // the ELF's first segment (crt0)
 constexpr uint32_t PS2_RAM_END = 0x06000000;    // 32 MB of EE RAM, and 64 more for --improve models (ror_memory_more)
 constexpr uint32_t PS2_RAM_SIZE = PS2_RAM_END - PS2_RAM;
 constexpr uint32_t GUEST_BASE = PS2_RAM, GUEST_END = PS2_RAM_END;   // gif.cpp's
+#ifdef ROR_GUEST_MOVED
+constexpr bool GUEST_MOVED = true;
+extern "C" uint8_t ror_guest_ram[];
+inline uint32_t guest_distance() { return (uint32_t)(uintptr_t)ror_guest_ram - PS2_RAM; }
+#else
+constexpr bool GUEST_MOVED = false;
 constexpr uint32_t guest_distance() { return 0; }
+#endif
 constexpr bool ps2_has(uint32_t ps2) { return ps2 - PS2_RAM < PS2_RAM_SIZE; }
 inline uint8_t *guest_at(uint32_t ps2) { return (uint8_t *)(uintptr_t)(ps2 + guest_distance()); }
 inline uint32_t guest_ps2(const void *at) { return (uint32_t)(uintptr_t)at - guest_distance(); }
+// A pointer that may have lost its top four bits, or have the number of one of
+// the PS2's views of the RAM there (2 and 3): i3d and the films hand such ones
+// to the DMA. The rest of the address says whether it is in the RAM;
+// guest_reserve makes sure that nothing else of the program could be meant.
+inline uint32_t guest_whole(uint32_t at)
+{
+    const uint32_t first = PS2_RAM + guest_distance(), view = at >> 28;
+    const uint32_t in = (at & 0x0FFFFFFF) - (first & 0x0FFFFFFF);
+    return (view == 0 || view == 2 || view == 3) && in < PS2_RAM_SIZE ? first + in : at;
+}
 bool guest_reserve(std::string &err);         // before anything touches guest data
 bool guest_load_elf(const std::string &path, std::string &err);
 bool guest_load_disc(std::string &err);       // the same, from --iso or --disc
@@ -107,6 +126,8 @@ const char *game_sha1();                      // of the executable it takes
 bool guest_is_reserved();
 void guest_vtables_install();                 // the ELF's vtables in the PC compiler's layout (before guest_code_install)
 void guest_member_pointers_install();         // the ELF's pointers to member functions, likewise
+void guest_pointers_install();                // GUEST_MOVED: every other pointer of the ELF's data, after those two
+const void *guest_function(uint32_t ps2);     // ours for the one that starts there, or null
 bool guest_code_install();                    // jumps from PS2 code addresses to the PC functions
 void ee_init();                               // the bridge for i3d functions still in asm (ee.cpp), before guest_code_install
 const char *guest_symbol(uint32_t addr, uint32_t *offset);  // function containing addr
