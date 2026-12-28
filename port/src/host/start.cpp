@@ -7,6 +7,7 @@
 // All of this runs before any constructor of the game's (main.cpp), so it counts
 // on nothing but the C library, SDL's software renderer and, on a Vita, the
 // system's own calls for the display and the pad.
+#include "gsgl.h"
 #include "runtime.h"
 
 #include <SDL3/SDL.h>
@@ -466,6 +467,48 @@ void start_step(int step, const char *fmt, ...)
 #endif
 }
 
+// What the graphics card did since the last time, for each picture of the game's shown.
+static void card_report()
+{
+    static GlCounts was;
+    const GlCounts now = gl_counts();
+    const unsigned pictures = now.pictures - was.pictures;
+    if (!pictures) {
+        was = now;
+        return;
+    }
+    const auto each = [&](unsigned GlCounts::*what) { return (double)(now.*what - was.*what) / pictures; };
+    log("card: %u pictures; in each %.0f draws in %.0f passes, %.0f vertices, %.0f thousand pixels; %.2f new textures of %.0f thousand texels in all; "
+        "%.2f loads, %.2f stores, %.2f reads", pictures, each(&GlCounts::draws), each(&GlCounts::passes), each(&GlCounts::vertices), each(&GlCounts::pixels) / 100,
+        each(&GlCounts::textures), each(&GlCounts::texels) / 1000, each(&GlCounts::loads), each(&GlCounts::stores), each(&GlCounts::reads));
+    static const char *const kWhy[GL_ENDS] = {"another target", "another depth", "a target as texture", "reading the picture", "a load", "a store", "a read", "the end", "no room"};
+    std::string why, reads;
+    char part[80];
+    for (int k = 0; k < GL_ENDS; k++)
+        if (const unsigned n = now.ended[k] - was.ended[k]) {
+            snprintf(part, sizeof part, ", %.2f %s", (double)n / pictures, kWhy[k]);
+            why += part;
+        }
+    for (int k = 0; k < GL_READS; k++)
+        if (const unsigned n = now.read_by[k] - was.read_by[k]) {
+            if (k < GL_READ_DATE)
+                snprintf(part, sizeof part, ", %.2f with %d%d%d%d", (double)n / pictures, k / 27, k / 9 % 3, k / 3 % 3, k % 3);
+            else
+                snprintf(part, sizeof part, ", %.2f %s", (double)n / pictures, k == GL_READ_DATE ? "by its alpha test" : k == GL_READ_PABE ? "by PABE" : "of itself");
+            reads += part;
+        }
+    log("card: %.2f scenes%s%s%s", each(&GlCounts::scenes), why.c_str(), reads.empty() ? "" : "; draws that read the picture (A B C D)", reads.c_str());
+    if (now.memory_most) {
+        const unsigned lates = now.lates - was.lates;
+        const auto ms = [&](unsigned GlCounts::*what) { return each(what) / 1000; };
+        log("card: %.1f million instructions for the pixels in each", each(&GlCounts::work) / 1000);
+        log("card: ms in each: orders %.1f, textures and loads %.1f, stores and reads %.1f, of these %.1f waiting; the window waited %.1f; the chip ended %.1f after "
+            "its last order; memory %u of %u MB", ms(&GlCounts::drawing), ms(&GlCounts::loading), ms(&GlCounts::storing), ms(&GlCounts::waited), ms(&GlCounts::shown),
+            lates ? (double)(now.late - was.late) / lates / 1000 : 0.0, now.memory >> 10, now.memory_most >> 10);
+    }
+    was = now;
+}
+
 // Every so often a line that says that the game goes on, how fast, and with how much
 // memory: a slow console and one that hangs look the same on the screen.
 void start_pulse()
@@ -496,6 +539,7 @@ void start_pulse()
             last = now;
             before = at;
             room_report();
+            card_report();
 #ifndef _WIN32
             fsync(fileno(stderr));
 #endif

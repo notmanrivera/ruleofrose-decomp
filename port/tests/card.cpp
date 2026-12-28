@@ -768,6 +768,12 @@ int main(int argc, char **argv)
             }
         }
     }
+    const GlCounts n = gl_counts();
+    tell("%u draws, %u passes, %u scenes, %u copies, %u textures, %u loads, %u stores, %u reads, %u thousand pixels", n.draws, n.passes, n.scenes, n.copies,
+         n.textures, n.loads, n.stores, n.reads, n.pixels / 100);
+    if (n.memory_most)
+        tell("ms: orders %u, textures and loads %u, stores and reads %u, of these %u waiting; memory %u of %u MB", n.drawing / 1000, n.loading / 1000, n.storing / 1000,
+             n.waited / 1000, n.memory >> 10, n.memory_most >> 10);
     if (wrong)
         tell("all: %d not as expected", wrong);
     else

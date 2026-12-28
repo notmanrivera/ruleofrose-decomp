@@ -283,6 +283,17 @@ bool g_shared;
 Image g_shown[6];
 GLsync g_drawn_there[6];                         // the card has finished it
 
+GlCounts g_counts;
+struct { int target = -1, depth = -1; } g_scene;         // what a PS Vita's chip would have open
+void scene_ends(int why)
+{
+    if (g_scene.target < 0)
+        return;
+    g_scene.target = g_scene.depth = -1;
+    g_counts.scenes++;
+    g_counts.ended[why]++;
+}
+
 GLint g_times, g_view, g_tex, g_size, g_region, g_filter, g_lod, g_alpha, g_fog, g_test, g_blend, g_mode, g_zmax;
 
 GLuint shader(GLenum type, const char *text)
@@ -531,7 +542,10 @@ void gl_scale(int n)
     g_copy = 0;
     g_copy_w = g_copy_h = 0;
     g_scale = n;
+    g_scene = {};
 }
+
+GlCounts gl_counts() { return g_counts; }
 
 int gl_target(int w, int h, bool depth)
 {
@@ -557,6 +571,8 @@ int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
     i.w = w;
     i.h = h;
     i.texture = new_texture(w, h, false, pixels);
+    g_counts.textures++;
+    g_counts.texels += (unsigned)(w * h);
     if (restored) {
         static const PFNGLGENERATEMIPMAPPROC smaller = (PFNGLGENERATEMIPMAPPROC)SDL_GL_GetProcAddress("glGenerateMipmap");
         gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, 1000);
@@ -573,6 +589,8 @@ void gl_free(int image) { drop(g_images[(size_t)image]); }
 
 void gl_load(int target, int w, int h, const void *pixels)
 {
+    g_counts.loads++;
+    scene_ends(GL_END_LOAD);
     const Image &t = g_images[(size_t)target];
     Image small;
     small.texture = new_texture(w, h, t.depth, pixels);
@@ -589,6 +607,8 @@ void gl_load(int target, int w, int h, const void *pixels)
 
 void gl_store(int target, int w, int h, void *pixels)
 {
+    g_counts.stores++;
+    scene_ends(GL_END_STORE);
     const Image &t = g_images[(size_t)target];
     Image small;
     small.texture = new_texture(w, h, t.depth, nullptr);
@@ -645,6 +665,8 @@ static void show(int target, int x, int y, int w, int h, Image &to, float bright
 void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene)
 {
     static Image seen;
+    g_counts.reads++;
+    scene_ends(GL_END_READ);
     if (scene)
         show(target, x, y, w, h, seen, 1, true);
     gl.BindFramebuffer(GL_FRAMEBUFFER, scene ? seen.frame : g_images[(size_t)target].frame);
@@ -687,6 +709,8 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
 {
     if (!g_shared)
         return 0;
+    g_counts.pictures++;
+    scene_ends(GL_END_SHOW);
     Image &to = g_shown[slot];
     show(target, x, y, w, h, to, g_enhance.bright, scene);
     if (g_drawn_there[slot])
@@ -711,6 +735,24 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
         cut_image(g_images[(size_t)s.target].w * g_scale, g_images[(size_t)s.target].h * g_scale);
     const Image &target = g_images[(size_t)s.target];
     const bool read = s.reads_picture(), own = s.texture == s.target;
+    g_counts.draws++;
+    g_counts.vertices += (unsigned)v.size();
+    if (g_scene.target >= 0 && g_scene.target == s.texture)
+        scene_ends(own ? GL_END_COPY : GL_END_TEXTURE);
+    if (read)
+        scene_ends(GL_END_COPY);
+    g_counts.copies += read || own;
+    const int reason = gl_read_reason(s);
+    if (reason >= 0)
+        g_counts.read_by[reason]++;
+    const unsigned area = gl_area(v, s);
+    if (g_scene.target != s.target)
+        scene_ends(GL_END_TARGET);
+    else if (s.depth >= 0 && g_scene.depth != s.depth)
+        scene_ends(GL_END_DEPTH);
+    g_scene.target = s.target;
+    if (s.depth >= 0)
+        g_scene.depth = s.depth;
     if (read || own) {
         const int w = target.w * g_scale, h = target.h * g_scale;
         if (w > g_copy_w || h > g_copy_h) {
@@ -787,6 +829,8 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
         gl.ColorMask(rgb && s.write_rgb[0], rgb && s.write_rgb[1], rgb && s.write_rgb[2], a);
         gl.DepthMask(z);
         gl.DrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
+        g_counts.passes++;
+        g_counts.pixels += area;
     }
     if (mark) {
         gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, g_cut.texture, 0);

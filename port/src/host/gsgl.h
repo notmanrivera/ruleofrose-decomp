@@ -6,8 +6,10 @@
 #ifndef ROR_GSGL_H
 #define ROR_GSGL_H
 
+#include <math.h>
 #include <stdint.h>
 
+#include <algorithm>
 #include <vector>
 
 namespace ror {
@@ -72,15 +74,48 @@ void gl_wait_shown(int slot);
 bool gl_present(int slot);
 uint32_t *gl_slot_pixels(int slot);             // 960 x 544, slow to read
 
-// What was asked of the card since the last time, for start.cpp's line of each minute.
+// What the card was asked for since the start: start.cpp's line of each minute. A
+// scene is what a PS Vita's chip draws in one go (notes/VITA_GXM.md, chapter 5); in
+// OpenGL they are counted as that chip would need them.
 enum { GL_END_TARGET, GL_END_DEPTH, GL_END_TEXTURE, GL_END_COPY, GL_END_LOAD, GL_END_STORE, GL_END_READ, GL_END_SHOW, GL_END_ROOM, GL_ENDS };
+// Why a draw reads what is under it: blending, as A * 27 + B * 9 + C * 3 + D of (A - B) * C + D; else these.
+enum { GL_READ_DATE = 81, GL_READ_PABE, GL_READ_ITSELF, GL_READS };
 struct GlCounts {
     unsigned pictures = 0, draws = 0, passes = 0, vertices = 0;
     unsigned textures = 0, texels = 0, copies = 0, loads = 0, stores = 0, reads = 0;
     unsigned scenes = 0, ended[GL_ENDS] = {};   // and why each ended
-    unsigned waited = 0;                        // for the card, in microseconds
+    unsigned pixels = 0;                        // in tens: the triangles' areas, once for each pass
+    unsigned read_by[GL_READS] = {};            // draws that read the picture, by why
+    // The rest on a Vita only, times in microseconds.
+    unsigned drawing = 0, loading = 0, storing = 0;     // the processor's own, in gl_draw; gl_texture and gl_load; gl_store and gl_read
+    unsigned work = 0;                          // instructions for all those pixels, in thousands
+    unsigned waited = 0;                        // by the thread that draws, of those
+    unsigned shown = 0;                         // by the window, for a picture to be finished
+    unsigned late = 0, lates = 0;               // from the last order of a picture to its end, now and then
+    unsigned memory = 0, memory_most = 0;       // KB taken, and all there is
 };
-GlCounts gl_counts();                           // on the thread that draws
+// The numbers as they are now, a word at a time: one thread writes them, any may read.
+GlCounts gl_counts();
+// Of those; -1: it does not read.
+inline int gl_read_reason(const GlState &s)
+{
+    return s.texture == s.target ? GL_READ_ITSELF : !s.reads_picture() ? -1 : s.date ? GL_READ_DATE : s.pabe ? GL_READ_PABE
+        : s.a * 27 + s.b * 9 + s.c * 3 + s.d;
+}
+// Tens of pixels, about: a triangle the scissor cuts counts whole up to its rectangle there.
+inline unsigned gl_area(const std::vector<GlVertex> &v, const GlState &s)
+{
+    float sum = 0;
+    const float x0 = (float)s.x0, y0 = (float)s.y0, x1 = (float)s.x1 + 1, y1 = (float)s.y1 + 1;
+    for (size_t k = 0; k + 2 < v.size(); k += 3) {
+        const GlVertex &a = v[k], &b = v[k + 1], &c = v[k + 2];
+        const float w = std::min(x1, std::max(a.x, std::max(b.x, c.x))) - std::max(x0, std::min(a.x, std::min(b.x, c.x)));
+        const float h = std::min(y1, std::max(a.y, std::max(b.y, c.y))) - std::max(y0, std::min(a.y, std::min(b.y, c.y)));
+        if (w > 0 && h > 0)
+            sum += std::min(w * h, fabsf((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2);
+    }
+    return (unsigned)(sum / 10 + 0.5f);
+}
 
 }  // namespace ror
 
