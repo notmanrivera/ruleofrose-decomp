@@ -31,15 +31,15 @@ extern "C" void func_0019B020(MnuStock *, int);
 extern "C" void func_0019B384(MnuStock *, int);
 extern "C" void func_0019BD6C(MnuStock *);
 extern "C" int mnuRpkInit(MnuRpk *, int);
-extern "C" int func_0019A054(MnuDiary *, int);
-extern "C" int func_0019A1D0(MnuDiary *);
-extern "C" int func_0019A20C(MnuDiary *, int);
-extern "C" int func_0019A24C(MnuDiary *, int);
-extern "C" void func_0019A290(MnuDiary *, int);
+extern "C" int diaryCanTurn(MnuDiary *, int);
+extern "C" int diaryFindFreePaper(MnuDiary *);
+extern "C" int diaryFindPaper(MnuDiary *, int);
+extern "C" int diaryFindPageTex(MnuDiary *, int);
+extern "C" void diaryLoadPages(MnuDiary *, int);
 extern "C" void func_00193FEC(MnuBase *, int, int);
-extern "C" void func_00199AB4(MnuDiary *, int, int);
-extern "C" void func_00199A08(MnuDiary *, int, int, int);
-extern "C" void func_0019A3C0(MnuDiary *, int);
+extern "C" void diarySetBaseTex(MnuDiary *, int, int);
+extern "C" void diarySetPaperTex(MnuDiary *, int, int, int);
+extern "C" void diaryShowText(MnuDiary *, int);
 extern "C" void func_0019A6B8(MnuStock *);
 extern "C" int func_0019A780(MnuStock *);
 extern "C" int func_0019A7D8(MnuStock *);
@@ -47,7 +47,7 @@ extern "C" int func_0019A824(MnuStock *, BedPad *);
 extern "C" int func_0019AE20(MnuStock *);
 extern "C" void func_0019C0E4(MnuStock *, int);
 extern "C" void func_0019DBC8(MnuStock *, int, int);
-extern "C" void func_00199B3C(MnuDiary *, int, int);
+extern "C" void diaryTurn(MnuDiary *, int, int);
 extern "C" void *func_0022AED8(void *, int);
 extern "C" void func_00193868(MnuBase *);
 
@@ -308,7 +308,7 @@ void MnuDiary::term()
     term__7mnuBase(arg0);
 }
 
-extern "C" int func_00198B04(MnuDiary *arg0, int arg1)
+extern "C" int diaryFind(MnuDiary *arg0, int arg1)
 {
     for (arg0->m_info = D_0029C368; arg0->m_info->m_id != -1; arg0->m_info++) {
         if (arg0->m_info->m_id == arg1) {
@@ -322,7 +322,7 @@ extern "C" int func_00198B04(MnuDiary *arg0, int arg1)
     return 1;
 }
 
-extern "C" void func_00198B54(MnuDiary *arg0)
+extern "C" void diaryRequestFiles(MnuDiary *arg0)
 {
     char buf[32];
     arg0->m_slots = (MnuBookPage *)func_00194588(0xA0);
@@ -341,8 +341,8 @@ extern "C" void func_00198B54(MnuDiary *arg0)
     sprintf(buf, "%s_base.i3s", arg0->m_info->m_prefix);
     func_0019397C(arg0, buf, 1, 5);
     int paper = (arg0->m_curPage + 1) / 2;
-    func_0019A290(arg0, paper - 1);
-    func_0019A290(arg0, paper);
+    diaryLoadPages(arg0, paper - 1);
+    diaryLoadPages(arg0, paper);
     sprintf(buf, "%s01_base.i3s", arg0->m_info->m_prefix);
     func_0019397C(arg0, buf, 1, 0);
     sprintf(buf, "%s01_turn_r.i3s", arg0->m_info->m_prefix);
@@ -353,7 +353,7 @@ extern "C" void func_00198B54(MnuDiary *arg0)
 
 extern "C" void func_00192E94(MnuBase *, float, float);
 extern "C" void func_0019381C(MnuBase *);
-extern "C" void func_00198CA8(MnuDiary *arg0)
+extern "C" void diaryStart(MnuDiary *arg0)
 {
     int temp_s0_2;
     int temp_s0_3;
@@ -384,7 +384,7 @@ extern "C" void func_00198CA8(MnuDiary *arg0)
     temp_s0 = arg0->m_curPage + 1;
     temp_s0_2 = temp_s0 + (temp_s0 >> 0x1F);
     temp_s0_3 = temp_s0_2 >> 1;
-    var_s2 = func_0019A1D0(arg0);
+    var_s2 = diaryFindFreePaper(arg0);
     temp_v1_3 = &arg0->m_slots[var_s2];
     temp_s1 = temp_s0_3 - 1;
     temp_v1_3->m_animIdx = 1;
@@ -393,9 +393,9 @@ extern "C" void func_00198CA8(MnuDiary *arg0)
     temp_v1_3->m_frame = arg0->m_animSlots[1].m_len;
     func_00193FEC(arg0, var_s2, 1);
     doubled = temp_s1 * 2;
-    func_00199A08(arg0, temp_s1, doubled + 1, 0);
-    func_00199A08(arg0, temp_s1, doubled + 2, 1);
-    var_s2 = func_0019A1D0(arg0);
+    diarySetPaperTex(arg0, temp_s1, doubled + 1, 0);
+    diarySetPaperTex(arg0, temp_s1, doubled + 2, 1);
+    var_s2 = diaryFindFreePaper(arg0);
     temp_v1_4 = &arg0->m_slots[var_s2];
     temp_v1_4->m_page = temp_s0_3;
     temp_v1_4->m_animIdx = 0;
@@ -403,16 +403,16 @@ extern "C" void func_00198CA8(MnuDiary *arg0)
     temp_v1_4->m_frame = arg0->m_animSlots[0].m_len;
     func_00193FEC(arg0, var_s2, 0);
     temp_s3 = temp_s0_3 * 2;
-    func_00199A08(arg0, temp_s0_3, temp_s3 + 1, 0);
-    func_00199A08(arg0, temp_s0_3, temp_s3 + 2, 1);
-    func_00199AB4(arg0, arg0->m_curPage, 0);
-    func_00199AB4(arg0, arg0->m_curPage + 1, 1);
+    diarySetPaperTex(arg0, temp_s0_3, temp_s3 + 1, 0);
+    diarySetPaperTex(arg0, temp_s0_3, temp_s3 + 2, 1);
+    diarySetBaseTex(arg0, arg0->m_curPage, 0);
+    diarySetBaseTex(arg0, arg0->m_curPage + 1, 1);
     temp_s0_4 = (arg0->m_curPage + 1) / 2;
-    func_0019A290(arg0, temp_s0_4 + 1);
-    func_0019A290(arg0, temp_s0_4 - 2);
+    diaryLoadPages(arg0, temp_s0_4 + 1);
+    diaryLoadPages(arg0, temp_s0_4 - 2);
 }
 
-extern "C" void func_00198EB4(MnuDiary *arg0)
+extern "C" void diaryOpenWindow(MnuDiary *arg0)
 {
     int temp_v0_2;
     int temp_v0_3;
@@ -432,7 +432,7 @@ extern "C" void func_00198EB4(MnuDiary *arg0)
     sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
     sceneClearPage((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId);
-    func_0019A3C0(arg0, arg0->m_curPage);
+    diaryShowText(arg0, arg0->m_curPage);
     gamSetIconPos(&D_007812C0, (int) 4, 0xDC, 0x198);
     gamFadeInIcon(&D_007812C0, (int) 4, 0);
     gamShowIcon(&D_007812C0, (int) 4, 0, 0);
@@ -475,7 +475,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
             self->vfunc11();
             sprintf(self->m_rpkPath, "data/mnurpk/mnupbook/%s.rpk", self->m_info->m_prefix);
             self->vfunc10();
-            func_00198B54(self);
+            diaryRequestFiles(self);
             self->m_flags |= 0x20000;
         }
         if ((self->m_flags & 0x30000) == 0x30000) {
@@ -484,7 +484,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         break;
     case 1:
         if (self->m_resUsed == 0) {
-            func_00198CA8(self);
+            diaryStart(self);
             self->m_flags &= ~0x30000;
             requestFadeIn(diaryScene(self), 0xF, 7, 0);
             self->m_state = 2;
@@ -496,7 +496,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         }
         if (!(self->m_flags & 0x10000) && self->m_resUsed == 0) {
             self->m_flags |= 0x10000;
-            func_00198EB4(self);
+            diaryOpenWindow(self);
         }
         if ((self->m_flags & 0x30000) == 0x30000) {
             self->m_state = 3;
@@ -556,7 +556,7 @@ extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
         arg0->m_unk120 = temp_v0;
         if (temp_v0 == 0) {
             arg0->m_flags = (int) (arg0->m_flags & 0xFFE7FFFD);
-            func_0019A3C0(arg0, arg0->m_curPage);
+            diaryShowText(arg0, arg0->m_curPage);
             if ((arg0->m_curPage + 1) >= arg0->m_unk11C) {
                 arg0->m_flags = (int) (arg0->m_flags | 0x40000);
             }
@@ -572,20 +572,20 @@ extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
             return 0;
         }
         if (arg0->m_unk120 == 0) {
-            if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || (arg1->getLeftX() >= 0.75f)) && (func_0019A054(arg0, 1) != 0)) {
+            if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || (arg1->getLeftX() >= 0.75f)) && (diaryCanTurn(arg0, 1) != 0)) {
                 temp_v0_3 = arg0->m_curPage;
                 temp_a1 = temp_v0_3 + 3;
                 arg0->m_curPage = (int) (temp_v0_3 + 2);
-                func_00199B3C(arg0, ((int) (temp_a1 + (temp_a1 >> 0x1F)) >> 1) - 1, 1);
+                diaryTurn(arg0, ((int) (temp_a1 + (temp_a1 >> 0x1F)) >> 1) - 1, 1);
                 arg0->m_flags = (int) (arg0->m_flags | 0x100002);
                 func_0017F8FC(&D_007B2580, 8);
-                func_0019A3C0(arg0, -1);
-            } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || (arg1->getLeftX() <= -0.75f)) && (func_0019A054(arg0, 0) != 0)) {
-                func_00199B3C(arg0, ((int) (arg0->m_curPage + 1) / 2) - 1, 0);
+                diaryShowText(arg0, -1);
+            } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || (arg1->getLeftX() <= -0.75f)) && (diaryCanTurn(arg0, 0) != 0)) {
+                diaryTurn(arg0, ((int) (arg0->m_curPage + 1) / 2) - 1, 0);
                 arg0->m_curPage = (int) (arg0->m_curPage - 2);
                 arg0->m_flags = (int) (arg0->m_flags | 0x80002);
                 func_0017F8FC(&D_007B2580, 8);
-                func_0019A3C0(arg0, -1);
+                diaryShowText(arg0, -1);
             }
         }
 
@@ -614,17 +614,17 @@ extern "C" void diaryStepPages(MnuDiary *self)
                     t = a->m_len - frame;
                     if (t == 0) {
                         if ((anim & 1) == 0) {
-                            func_00199AB4(self, pg->m_page * 2 + 1, 1);
+                            diarySetBaseTex(self, pg->m_page * 2 + 1, 1);
                         } else {
-                            func_00199AB4(self, pg->m_page * 2 + 2, 0);
+                            diarySetBaseTex(self, pg->m_page * 2 + 2, 0);
                         }
                     } else if (t == 4) {
-                        t = func_0019A20C(self, ((anim & 1) ^ 0) == 0 ? pg->m_page + 1 : pg->m_page - 1);
+                        t = diaryFindPaper(self, ((anim & 1) ^ 0) == 0 ? pg->m_page + 1 : pg->m_page - 1);
                         if (t != -1) {
                             self->m_slots[t].m_flags &= ~3;
                         }
                     } else if (frame == 4) {
-                        t = func_0019A20C(self, ((anim & 1) ^ 0) == 0 ? pg->m_page - 1 : pg->m_page + 1);
+                        t = diaryFindPaper(self, ((anim & 1) ^ 0) == 0 ? pg->m_page - 1 : pg->m_page + 1);
                         if (t != -1) {
                             self->m_slots[t].m_flags |= 2;
                         }
@@ -635,9 +635,9 @@ extern "C" void diaryStepPages(MnuDiary *self)
     n = (self->m_curPage + 1) / 2 - 2;
     while (n >= -1) {
         int prev = n - 1;
-        if (func_0019A20C(self, n) == -1) {
+        if (diaryFindPaper(self, n) == -1) {
             for (n = prev * 2 + 2; n >= 0; n--) {
-            t = func_0019A24C(self, n);
+            t = diaryFindPageTex(self, n);
             if (t != -1) {
                 func_00194370(self, t);
                 self->m_texPageMap[t] = -1;
@@ -650,9 +650,9 @@ extern "C" void diaryStepPages(MnuDiary *self)
     n = (self->m_curPage + 1) / 2 + 1;
     while (n < self->m_paperNum) {
         int next = n + 1;
-        if (func_0019A20C(self, n) == -1) {
+        if (diaryFindPaper(self, n) == -1) {
             for (n = next * 2 + 1; n < self->m_info->m_pageCount; n++) {
-            t = func_0019A24C(self, n);
+            t = diaryFindPageTex(self, n);
             if (t != -1) {
                 func_00194370(self, t);
                 self->m_texPageMap[t] = -1;
@@ -665,18 +665,18 @@ extern "C" void diaryStepPages(MnuDiary *self)
     }
 }
 
-extern "C" void func_00199A08(MnuDiary *arg0, int arg1, int arg2, int arg3)
+extern "C" void diarySetPaperTex(MnuDiary *arg0, int arg1, int arg2, int arg3)
 {
-    int idx1 = func_0019A20C(arg0, arg1);
-    int idx2 = func_0019A24C(arg0, arg2);
+    int idx1 = diaryFindPaper(arg0, arg1);
+    int idx2 = diaryFindPageTex(arg0, arg2);
     UnkHdr_9AB4 **p = (UnkHdr_9AB4 **)func_0022AED8(arg0->m_models[idx1].m_data + 0x10, arg3 != 0);
     (*(UnkItem_9AB4 **)func_0022AAD0(p, 0))->unk1C = arg0->m_texSlots[idx2].m_texId;
     (*p)->unk08++;
 }
 
-extern "C" void func_00199AB4(MnuDiary *arg0, int arg1, int arg2)
+extern "C" void diarySetBaseTex(MnuDiary *arg0, int arg1, int arg2)
 {
-    int idx = func_0019A24C(arg0, arg1);
+    int idx = diaryFindPageTex(arg0, arg1);
     UnkHdr_9AB4 **p = (UnkHdr_9AB4 **)func_0022AED8(arg0->m_models[5].m_data + 0x10, arg2 != 0);
     (*(UnkItem_9AB4 **)func_0022AAD0(p, 0))->unk1C = arg0->m_texSlots[idx].m_texId;
     (*p)->unk08++;
@@ -685,13 +685,13 @@ extern "C" void func_00199AB4(MnuDiary *arg0, int arg1, int arg2)
 
 static inline void diaryLoadPaper(MnuDiary *self, int paper, int page2)
 {
-    func_00199A08(self, paper, page2 + 1, 0);
-    func_00199A08(self, paper, page2 + 2, 1);
+    diarySetPaperTex(self, paper, page2 + 1, 0);
+    diarySetPaperTex(self, paper, page2 + 2, 1);
 }
 
-extern "C" void func_00199B3C(MnuDiary *self, int paper, int forward)
+extern "C" void diaryTurn(MnuDiary *self, int paper, int forward)
 {
-    int idx = func_0019A20C(self, paper);
+    int idx = diaryFindPaper(self, paper);
     MnuBookPage *pg = &self->m_slots[idx];
     pg->m_animIdx = (forward != 0);
     pg->m_frame = 0;
@@ -699,10 +699,10 @@ extern "C" void func_00199B3C(MnuDiary *self, int paper, int forward)
     int cur2 = paper * 2;
     diaryLoadPaper(self, paper, cur2);
     self->m_unk120 = 0xA;
-    func_00199AB4(self, (forward != 0) ? (cur2 + 3) : cur2, forward);
-    func_0019A290(self, (forward != 0) ? (paper + 2) : (paper - 2));
+    diarySetBaseTex(self, (forward != 0) ? (cur2 + 3) : cur2, forward);
+    diaryLoadPages(self, (forward != 0) ? (paper + 2) : (paper - 2));
 
-    idx = func_0019A1D0(self);
+    idx = diaryFindFreePaper(self);
     pg = &self->m_slots[idx];
     int anim = forward == 0;
     int next = (forward != 0) ? (paper + 1) : (paper - 1);
@@ -820,14 +820,14 @@ extern "C" void MnuDiary__vfunc_07(MnuDiary *arg0, I3dRenderStage *arg1)
     func_00223228(arg1, v);
 }
 
-extern "C" int func_0019A174(MnuDiary *, int);
+extern "C" int diaryIsTurning(MnuDiary *, int);
 extern "C" int func_001943D8(MnuBase *, int);
-extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
+extern "C" int diaryCanTurn(MnuDiary *arg0, int arg1)
 {
     int idx;
     int page;
 
-    if (func_0019A1D0(arg0) == -1) {
+    if (diaryFindFreePaper(arg0) == -1) {
         return 0;
     }
     if (arg1 != 0) {
@@ -835,12 +835,12 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
         if (idx >= arg0->m_paperNum) {
             return 0;
         }
-        if (func_0019A174(arg0, idx) != 0) {
+        if (diaryIsTurning(arg0, idx) != 0) {
             return 0;
         }
         idx++;
         if (idx < arg0->m_paperNum) {
-            int i = func_0019A24C(arg0, idx * 2 + 1);
+            int i = diaryFindPageTex(arg0, idx * 2 + 1);
             if (i == -1) {
                 return 0;
             }
@@ -855,12 +855,12 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
         if (idx < 0) {
             return 0;
         }
-        if (func_0019A174(arg0, idx) != 0) {
+        if (diaryIsTurning(arg0, idx) != 0) {
             return 0;
         }
         idx = page - 2;
         if (idx >= -1) {
-            int i = func_0019A24C(arg0, idx * 2 + 2);
+            int i = diaryFindPageTex(arg0, idx * 2 + 2);
             if (i == -1) {
                 return 0;
             }
@@ -872,9 +872,9 @@ extern "C" int func_0019A054(MnuDiary *arg0, int arg1)
     }
 }
 
-extern "C" int func_0019A174(MnuDiary *arg0, int paper)
+extern "C" int diaryIsTurning(MnuDiary *arg0, int paper)
 {
-    int idx = func_0019A20C(arg0, paper);
+    int idx = diaryFindPaper(arg0, paper);
     if (idx != -1) {
         MnuBookPage *p = &arg0->m_slots[idx];
         return p->m_frame < arg0->m_animSlots[p->m_animIdx].m_len;
@@ -882,7 +882,7 @@ extern "C" int func_0019A174(MnuDiary *arg0, int paper)
     return 0;
 }
 
-extern "C" int func_0019A1D0(MnuDiary *self)
+extern "C" int diaryFindFreePaper(MnuDiary *self)
 {
     MnuBookPage *p = self->m_slots;
     int i;
@@ -896,7 +896,7 @@ extern "C" int func_0019A1D0(MnuDiary *self)
     return -1;
 }
 
-extern "C" int func_0019A20C(MnuDiary *arg0, int arg1)
+extern "C" int diaryFindPaper(MnuDiary *arg0, int arg1)
 {
     MnuBookPage *p = arg0->m_slots;
     int i = 0;
@@ -920,7 +920,7 @@ extern "C" int func_0019A20C(MnuDiary *arg0, int arg1)
 // 0x2F8280): a constant condition, as in the picture book's loader.
 enum { DIARY_PAGE_BROKEN = 0 };
 
-extern "C" int func_0019A24C(MnuDiary *arg0, int arg1)
+extern "C" int diaryFindPageTex(MnuDiary *arg0, int arg1)
 {
     for (int i = 0; i < arg0->m_texSlotNum; i++) {
         if (arg0->m_texPageMap[i] == arg1) {
@@ -931,14 +931,14 @@ extern "C" int func_0019A24C(MnuDiary *arg0, int arg1)
 }
 
 
-extern "C" void func_0019A290(MnuDiary *arg0, int arg1)
+extern "C" void diaryLoadPages(MnuDiary *arg0, int arg1)
 {
     char buf[32];
     int page;
     int idx;
 
     page = arg0->getPageByPaper(arg1);
-    if (page >= 0 && page < arg0->m_info->m_pageCount && func_0019A24C(arg0, page) == -1) {
+    if (page >= 0 && page < arg0->m_info->m_pageCount && diaryFindPageTex(arg0, page) == -1) {
         idx = func_00194404(arg0, 3, 0x12);
         arg0->m_texPageMap[idx] = page;
         if (DIARY_PAGE_BROKEN) {
@@ -949,7 +949,7 @@ extern "C" void func_0019A290(MnuDiary *arg0, int arg1)
         func_0019397C(arg0, buf, 4, idx);
     }
     page++;
-    if (page >= 0 && page < arg0->m_info->m_pageCount && func_0019A24C(arg0, page) == -1) {
+    if (page >= 0 && page < arg0->m_info->m_pageCount && diaryFindPageTex(arg0, page) == -1) {
         idx = func_00194404(arg0, 3, 0x12);
         arg0->m_texPageMap[idx] = page;
         if (DIARY_PAGE_BROKEN) {
@@ -961,7 +961,7 @@ extern "C" void func_0019A290(MnuDiary *arg0, int arg1)
     }
 }
 
-extern "C" void func_0019A3C0(MnuDiary *arg0, int arg1)
+extern "C" void diaryShowText(MnuDiary *arg0, int arg1)
 {
     memset(arg0->m_textBuf, 0, 0x4C8);
     __builtin_memcpy(arg0->m_textBuf, "#r#L#T#[50#]50#f00#w001#F20", 28);

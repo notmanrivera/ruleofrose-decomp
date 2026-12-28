@@ -16,7 +16,7 @@ inline void *operator new(unsigned int, void *p) { return p; }
 #endif
 #include "mag/maglifemenupbook.h"
 extern "C" int pbookFind(MnuPBook *, int);
-extern "C" int func_00198B04(MnuDiary *, int);
+extern "C" int diaryFind(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
 // The model id for the menu type m_type (D_00298318, ended by type -1):
 // the pbook / diary page test and MagScene::addCharaByID take it.
@@ -324,7 +324,7 @@ extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, in
     int type = func_0012CF3C((MagLifeMenuBoard3D *)self);
     if (pbookFind((MnuPBook *)pbook, type) != 0) {
         self->m_menu = pbook;
-    } else if (func_00198B04((MnuDiary *)diary, type) != 0) {
+    } else if (diaryFind((MnuDiary *)diary, type) != 0) {
         self->m_menu = diary;
     } else {
         ror_assert(D_002ECE90, 0x298, "0");
