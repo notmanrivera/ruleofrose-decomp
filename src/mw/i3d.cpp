@@ -4853,7 +4853,7 @@ int func_0021FE68(I3dRenderStage *theStage, I3rRoot *theRoot, const I3dMatrix *t
         } while (++entry != end);
     }
 
-    sceDmaSync((sceDmaChan *)0x1000D000, 0, 0);
+    sceDmaSync((sceDmaChan *)EE_REGISTER(0x1000D000), 0, 0);
     if (rendered != 0) {
         return 0;
     }
@@ -7359,9 +7359,9 @@ I3dPacketList *func_00223E20(I3dPacketList *theList, int theMode)
         I3dPacketBucket *src;
         I3dPacketBucket *p;
 
-        dst = (I3dPacketBucket *)(0x70000000 + ((i & 1) << 13));
+        dst = (I3dPacketBucket *)(SCRATCHPAD + ((i & 1) << 13));
         end = dst + 256;
-        src = (I3dPacketBucket *)(0x70000000 + ((~i & 1) << 13));
+        src = (I3dPacketBucket *)(SCRATCHPAD + ((~i & 1) << 13));
         for (p = dst; p < end; p++) {
             p->m_head = 0;
             p->m_tail = (I3dPacketCommand *)p;
@@ -7438,7 +7438,7 @@ I3dPacketList *func_00224050(I3dPacketList *theList, int theMode)
     if (command->m_next == 0) {
         return theList;
     }
-    entries = (I3dPacketSortEntry *)0x70000000;
+    entries = (I3dPacketSortEntry *)SCRATCHPAD;
     {
         int n = 0;
 
