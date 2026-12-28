@@ -97,19 +97,19 @@ extern "C" void init__18MagLifeMenuSelLangP10DogTexInfo(MagLifeMenuSelLang *self
 {
     MnuSelectLanguage *menu = self->getMenu();
     menu->m_scene = self->m_menuScene;
-    func_001BDC00(menu, theTexInfo);
+    selectLanguageInit(menu, theTexInfo);
 }
 
 
 extern "C" int processPad__18MagLifeMenuSelLangRC6BedPad(MagLifeMenuSelLang *self, BedPad *pad)
 {
-    return func_001BDE58(self->getMenu(), pad);
+    return selectLanguageStep(self->getMenu(), pad);
 }
 
 
 extern "C" void render__18MagLifeMenuSelLangP20tag_I3dRenderStage_s(MagLifeMenuSelLang *self, I3dRenderStage *theRenderCtx)
 {
-    func_001BDFE0(self->getMenu(), theRenderCtx);
+    selectLanguageDraw(self->getMenu(), theRenderCtx);
 }
 
 

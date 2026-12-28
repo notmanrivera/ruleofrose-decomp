@@ -378,7 +378,7 @@ MENU(MagLifeMenuSave, MnuSvld, mnuSvldTerm, mnuSvldIsActive)
 MENU(MagLifeMenuMovie, MnuMovie, mnuMovieTerm, mnuMovieIsActive)
 MENU(MagLifeMenuStock, MnuStock, mnuStockTerm, mnuStockIsActive)
 MENU(MagLifeMenuTitle, MnuTitle, mnuTitleTerm, mnuTitleIsActive)
-MENU(MagLifeMenuSelLang, MnuSelectLanguage, func_001BDC54, func_001BDC94)
+MENU(MagLifeMenuSelLang, MnuSelectLanguage, selectLanguageTerm, selectLanguageIsActive)
 extern "C" int func_00194960(MnuMap *theMenu);
 void MagLifeMenuMap::term() { func_00194960(getMenu()); }
 int MagLifeMenuMap::isInit() { return getMenu()->m_flags & 1; }

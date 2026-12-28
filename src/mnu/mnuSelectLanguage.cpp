@@ -41,15 +41,15 @@ MnuSelectLanguage::MnuSelectLanguage()
 {
     m_open = 0;
     m_unk1080 = 0;
-    func_001BE0C0(this);
+    selectLanguageResetCursor(this);
 }
 
-extern "C" void func_001BDB4C(MnuSelectLanguage *self, int flags)
+extern "C" void selectLanguageDtor(MnuSelectLanguage *self, int flags)
 {
-    func_001BE084(self);
+    selectLanguageClose(self);
 
     if (self->m_unk1080 != 0) {
-        func_001BDC54(self);
+        selectLanguageTerm(self);
     }
 
     MnuMsgWin *p = &self->m_msgWin[2];
@@ -72,30 +72,30 @@ extern "C" void func_001BDB4C(MnuSelectLanguage *self, int flags)
     }
 }
 
-extern "C" void func_001BDC00(MnuSelectLanguage *self, DogTexInfo *theTexInfo)
+extern "C" void selectLanguageInit(MnuSelectLanguage *self, DogTexInfo *theTexInfo)
 {
     D_006FE04C = 0;
     mnuRpkInit(&self->m_rpk, 2);
     self->m_rpk.m_loader.m_texInfo = theTexInfo;
-    func_001BE048(self);
+    selectLanguageOpen(self);
     self->m_unk1080 = 1;
 }
 
-extern "C" void func_001BDC54(MnuSelectLanguage *self)
+extern "C" void selectLanguageTerm(MnuSelectLanguage *self)
 {
     if (self->m_unk1080 != 0) {
         mnuRpkTerm(&self->m_rpk);
-        func_001BE084(self);
+        selectLanguageClose(self);
         self->m_unk1080 = 0;
     }
 }
 
-extern "C" int func_001BDC94(MnuSelectLanguage *self)
+extern "C" int selectLanguageIsActive(MnuSelectLanguage *self)
 {
     return self->m_unk1080;
 }
 
-extern "C" void func_001BDC9C(MnuSelectLanguage *self)
+extern "C" void selectLanguageOpenWindow(MnuSelectLanguage *self)
 {
     int win;
 
@@ -111,7 +111,7 @@ extern "C" void func_001BDC9C(MnuSelectLanguage *self)
     sceneHideWindow(self->m_scene, (unsigned int)self->m_unk1084, 0);
 }
 
-extern "C" void func_001BDD48(MnuSelectLanguage *self)
+extern "C" void selectLanguageCloseWindow(MnuSelectLanguage *self)
 {
     int win;
 
@@ -127,7 +127,7 @@ extern "C" void func_001BDD48(MnuSelectLanguage *self)
     func_00187464(&self->m_msgWin[0]);
 }
 
-extern "C" void func_001BDDBC(MnuSelectLanguage *self)
+extern "C" void selectLanguageShowText(MnuSelectLanguage *self)
 {
     MnuMsgWin *msgWin = &self->m_msgWin[0];
 
@@ -162,7 +162,7 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnuSelectLanguage", D_002FB330);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnuSelectLanguage", D_002FB350);
 
-extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
+extern "C" int selectLanguageStep(MnuSelectLanguage *self, BedPad *thePad)
 {
     int val;
     int ret = 0;
@@ -179,11 +179,11 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
         self->m_step = 1;
         break;
     case 1:
-        func_001BE004(self);
+        selectLanguageLoad(self);
         self->m_step = 2;
         break;
     case 2:
-        func_001BE0CC(self);
+        selectLanguageInitSprites(self);
         self->m_step = 3;
     case 3:
         gamApplySetting(&D_007812C0, 0, 4);
@@ -212,7 +212,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
     return ret;
 }
 
-extern "C" void func_001BDFE0(MnuSelectLanguage *self, I3dRenderStage *theRenderCtx)
+extern "C" void selectLanguageDraw(MnuSelectLanguage *self, I3dRenderStage *theRenderCtx)
 {
     if (theRenderCtx != 0) {
         self->m_rpk.setRenderCtx(theRenderCtx);
@@ -220,7 +220,7 @@ extern "C" void func_001BDFE0(MnuSelectLanguage *self, I3dRenderStage *theRender
     }
 }
 
-extern "C" void func_001BE004(MnuSelectLanguage *self)
+extern "C" void selectLanguageLoad(MnuSelectLanguage *self)
 {
     SprTexture *loader = &self->m_rpk.m_loader;
     sprTexStartLoad(loader, D_002B89E0, "data/mnurpk/mnusllg.rpk");
@@ -229,7 +229,7 @@ extern "C" void func_001BE004(MnuSelectLanguage *self)
     } while (sprTexStep(loader) == 0);
 }
 
-extern "C" int func_001BE048(MnuSelectLanguage *self)
+extern "C" int selectLanguageOpen(MnuSelectLanguage *self)
 {
     if (self->m_open == 1) {
         return -1;
@@ -237,27 +237,27 @@ extern "C" int func_001BE048(MnuSelectLanguage *self)
     self->m_open = 1;
     self->m_step = 0;
     self->m_mode = 0;
-    func_001BDC9C(self);
+    selectLanguageOpenWindow(self);
     return 0;
 }
 
-extern "C" int func_001BE084(MnuSelectLanguage *self)
+extern "C" int selectLanguageClose(MnuSelectLanguage *self)
 {
     if (self->m_open == 0) {
         return -1;
     }
-    func_001BDD48(self);
+    selectLanguageCloseWindow(self);
     self->m_open = 0;
     return 0;
 }
 
-extern "C" int func_001BE0C0(MnuSelectLanguage *self)
+extern "C" int selectLanguageResetCursor(MnuSelectLanguage *self)
 {
     self->m_unk107C = 0;
     return 0;
 }
 
-extern "C" void func_001BE0CC(MnuSelectLanguage *self)
+extern "C" void selectLanguageInitSprites(MnuSelectLanguage *self)
 {
     MnuRpk *rpk = &self->m_rpk;
     rpk->setTbl(D_002B8A10);
@@ -293,7 +293,7 @@ extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
             func_0017F8FC(&D_007B2580, 4);
             self->m_mode = 2;
         }
-        func_001BDDBC(self);
+        selectLanguageShowText(self);
         break;
     case 2:
         fadeOutScene(&D_006E9840, 7, 7, 0);

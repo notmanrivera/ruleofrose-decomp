@@ -26,25 +26,25 @@ struct MnuSelectLanguage {
     int m_unk1080;                  // +0x1080: initialized/active flag
     int m_unk1084;                  // +0x1084: scene window handle (-1 when closed)
 
-    MnuSelectLanguage() asm("func_001BDAE4");
+    MnuSelectLanguage() asm("selectLanguageCtor");
 };
 STATIC_ASSERT(sizeof(MnuSelectLanguage) == 0x1088, MnuSelectLanguage_size);
 
 extern "C" {
-void func_001BDB4C(MnuSelectLanguage *self, int flags);
-void func_001BDC00(MnuSelectLanguage *self, DogTexInfo *theTexInfo);
-void func_001BDC54(MnuSelectLanguage *self);
-int func_001BDC94(MnuSelectLanguage *self);
-void func_001BDC9C(MnuSelectLanguage *self);
-void func_001BDD48(MnuSelectLanguage *self);
-void func_001BDDBC(MnuSelectLanguage *self);
-int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad);
-void func_001BDFE0(MnuSelectLanguage *self, I3dRenderStage *theRenderCtx);
-void func_001BE004(MnuSelectLanguage *self);
-int func_001BE048(MnuSelectLanguage *self);
-int func_001BE084(MnuSelectLanguage *self);
-int func_001BE0C0(MnuSelectLanguage *self);
-void func_001BE0CC(MnuSelectLanguage *self);
+void selectLanguageDtor(MnuSelectLanguage *self, int flags);
+void selectLanguageInit(MnuSelectLanguage *self, DogTexInfo *theTexInfo);
+void selectLanguageTerm(MnuSelectLanguage *self);
+int selectLanguageIsActive(MnuSelectLanguage *self);
+void selectLanguageOpenWindow(MnuSelectLanguage *self);
+void selectLanguageCloseWindow(MnuSelectLanguage *self);
+void selectLanguageShowText(MnuSelectLanguage *self);
+int selectLanguageStep(MnuSelectLanguage *self, BedPad *thePad);
+void selectLanguageDraw(MnuSelectLanguage *self, I3dRenderStage *theRenderCtx);
+void selectLanguageLoad(MnuSelectLanguage *self);
+int selectLanguageOpen(MnuSelectLanguage *self);
+int selectLanguageClose(MnuSelectLanguage *self);
+int selectLanguageResetCursor(MnuSelectLanguage *self);
+void selectLanguageInitSprites(MnuSelectLanguage *self);
 int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad);
 }
 

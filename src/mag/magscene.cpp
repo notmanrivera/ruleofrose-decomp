@@ -1906,7 +1906,7 @@ extern "C" void _$_8MnuDiary(MnuDiary *, int);
 extern "C" void _$_8MnuPBook(MnuPBook *, int);
 extern void *_vt$16MagLifeMenuPBook[];
 
-extern "C" void func_001BDB4C(MnuSelectLanguage *, int);
+extern "C" void selectLanguageDtor(MnuSelectLanguage *, int);
 extern "C" void func_001AD72C(MnuBoard *, int);
 extern "C" void mnuNowDtor(MnuNow *, int);
 extern "C" void mnuMcdDtor(MnuMcd *, int);
@@ -1920,7 +1920,7 @@ extern "C" void func_001AE9F4(MnuItem *, int);
 
 inline MagLifeMenuSelLang::~MagLifeMenuSelLang()
 {
-    func_001BDB4C(getMenu(), 2);
+    selectLanguageDtor(getMenu(), 2);
 }
 
 inline MagLifeMenuBoard2D::~MagLifeMenuBoard2D()
@@ -2020,7 +2020,7 @@ extern "C" void mnuBoardTerm(MnuBoard *);
 extern "C" int mnuBoardIsActive(MnuBoard *);
 extern "C" int mnuBoardStep(MnuBoard *, const BedPad *);
 extern "C" void mnuBoardDraw(MnuBoard *, int);
-extern "C" void func_001BDAE4(MnuSelectLanguage *);
+extern "C" void selectLanguageCtor(MnuSelectLanguage *);
 extern "C" void fntCanvasInit(FntCanvas *);
 extern "C" void func_0012BA80(MagLifeBwnCtrl *);
 
@@ -2115,7 +2115,7 @@ inline int MagLifeMenuBoard2D::processPad(const BedPad &thePad)
 
 inline MagLifeMenuSelLang::MagLifeMenuSelLang()
 {
-    func_001BDAE4(getMenu());
+    selectLanguageCtor(getMenu());
 }
 
 inline MagScenePBookStorage::MagScenePBookStorage()
