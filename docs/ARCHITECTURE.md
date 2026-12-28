@@ -995,9 +995,9 @@ flowchart TD
   and `getFileOffset` are original names (assert strings).
 - **Reading.** `FileReader` with a `FileReadReq` (`src/utl/filereader.h`;
   code in `src/unk/001BE2CC.cpp`) runs a small state machine
-  (`func_001BE564`, line 284): open, seek, read, close, with
+  (`fileReaderRun`, line 284): open, seek, read, close, with
   `rxFileOpen`, `rxFileSeek`, `rxFileRead` and `rxFileSync` from the RX
-  library. `func_001BE768` (line 360) returns a file's size, running the
+  library. `fileGetSize` (line 360) returns a file's size, running the
   sound driver's frame while it waits. Names are
   ours. Note: `FileReadReq` is also declared in `src/unk/001BE2CC.h`
   with other field names; both describe the same 0x24 bytes.

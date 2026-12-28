@@ -373,9 +373,9 @@ void MagScene::initCommonResources()
         DogTexData *d = &m_tex_info.m_tex_data[m_font_tex[i]];
         Tm2Picture *pic = tm2GetPicture((Tm2Header *)d->m_data, 0);
         if (pic->ImageType == 5) {
-            func_001BEDC0(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 8);
+            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 8);
         } else {
-            func_001BEDC0(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 4);
+            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 4);
         }
     }
     m_if_map.m_scene_ptr = this;
@@ -1348,7 +1348,7 @@ extern "C" int sceneOpenWindow(MagScene *self, int theW, int theH, int theA, int
 #line 2110
     ASSERT_S(self->m_window[n], "m_window[ n ]");
     self->m_window[n]->initSize(theW, theH);
-    func_001BEBEC(&self->m_fnt_man[n].m_canvas, self->m_fnt_data);
+    fntSetFont(&self->m_fnt_man[n].m_canvas, self->m_fnt_data);
     self->m_window[n]->setFontManager(&self->m_fnt_man[n].m_canvas);
     self->m_window[n]->m_font_tex = self->m_font_tex[n];
     self->m_window[n]->m_unk80 = theFlag;
@@ -1598,7 +1598,7 @@ extern "C" void sceneSetPageBgColor(MagScene *self, int winNo, int theA)
 {
 #line 2409
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
-    func_001BFF28(&self->m_fnt_man[winNo].m_canvas, theA);
+    fntSetBgColor(&self->m_fnt_man[winNo].m_canvas, theA);
 }
 
 
@@ -1606,20 +1606,20 @@ extern "C" void sceneSetPageAlpha(MagScene *self, int winNo, int theA)
 {
 #line 2417
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
-    func_001BFF5C(&self->m_fnt_man[winNo].m_canvas, theA);
+    fntSetAlphaFlag(&self->m_fnt_man[winNo].m_canvas, theA);
     sceneSetPageBgColor(self, winNo, 0);
 }
 
 
 extern "C" void sceneSetPageFgColor(MagScene *self, int theN, int theA)
 {
-    func_001BFF64(&self->m_fnt_man[theN].m_canvas, theA);
+    fntSetTextColor(&self->m_fnt_man[theN].m_canvas, theA);
 }
 
 
 extern "C" int sceneGetTextWidth(MagScene *self, int theN, const char *theText)
 {
-    return func_001C047C(&self->m_fnt_man[theN].m_canvas, (const unsigned char *)theText);
+    return fntGetTextWidth(&self->m_fnt_man[theN].m_canvas, (const unsigned char *)theText);
 }
 
 
@@ -1646,7 +1646,7 @@ extern "C" void sceneScrollPage(MagScene *self, int theN, int theA)
 {
 #line 2478
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
-    func_001BFE30(&self->m_fnt_man[theN].m_canvas, theA);
+    fntScroll(&self->m_fnt_man[theN].m_canvas, theA);
     tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
     func_00219A98(tab[self->m_font_tex[theN]].pPicture);
 }
@@ -1656,7 +1656,7 @@ extern "C" void sceneSetPageFont(MagScene *self, int winNo)
 {
 #line 2489
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
-    func_001BEBEC(&self->m_fnt_man[winNo].m_canvas, self->m_fnt_data);
+    fntSetFont(&self->m_fnt_man[winNo].m_canvas, self->m_fnt_data);
 }
 
 
@@ -2021,7 +2021,7 @@ extern "C" int func_001AD8BC(MnuBoard *);
 extern "C" int func_001AD8CC(MnuBoard *, const BedPad *);
 extern "C" void func_001AD8E0(MnuBoard *, int);
 extern "C" void func_001BDAE4(MnuSelectLanguage *);
-extern "C" void func_001BEB70(FntCanvas *);
+extern "C" void fntCanvasInit(FntCanvas *);
 extern "C" void func_0012BA80(MagLifeBwnCtrl *);
 
 inline MagLifeMenuItem::MagLifeMenuItem()
@@ -2140,7 +2140,7 @@ inline MagSceneBwnCtrlStorage::MagSceneBwnCtrlStorage()
 
 inline MagWindowPage::MagWindowPage()
 {
-    func_001BEB70(&m_canvas);
+    fntCanvasInit(&m_canvas);
 }
 
 inline MagSceneEffManStorage::MagSceneEffManStorage()

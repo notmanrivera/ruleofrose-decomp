@@ -27,7 +27,7 @@ extern "C" int func_001831A8(MsgQueue *);
 extern "C" char *func_001832A4(MsgQueue *);
 extern "C" void func_001832B8(MsgQueue *, int);
 extern "C" void func_002155F4(const char *theFile, int theLine, const char *theExpr);
-extern "C" int func_001BE768(const char *theName);
+extern "C" int fileGetSize(const char *theName);
 extern "C" int func_00182F58();
 extern "C" int func_00182F64();
 extern "C" int rxSndXVabOpen(int, void *, int, int);
@@ -1237,7 +1237,7 @@ extern "C" int func_0018294C(const char *theName)
     D_00298F54 = 0;
     D_00298F60 = 0;
     utlStrJoin(path, sizeof(path), "movie/", theName);
-    int size = func_001BE768(path);
+    int size = fileGetSize(path);
     if (size < 0) {
         return -1;
     }
@@ -1270,7 +1270,7 @@ extern "C" int func_00182A6C(const char *theName)
     D_00298F54 = 0;
     D_00298F60 = 0;
     utlStrJoin(path, sizeof(path), "movie/", theName);
-    int size = func_001BE768(path);
+    int size = fileGetSize(path);
     if (size < 0) {
         return -1;
     }

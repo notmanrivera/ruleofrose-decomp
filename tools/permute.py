@@ -2,7 +2,7 @@
 """Search source variants of a near miss until it matches: a small
 permuter for our C++ (decomp-permuter parses C only).
 
-    tools/.venv/bin/python tools/permute.py game/gamman func_001BEDC0 --minutes 20
+    tools/.venv/bin/python tools/permute.py game/gamman fntSetBuffer --minutes 20
 
 It starts from the function's best version so far (tools/work.py keeps it
 in build/work/.best/; else its scratch file) and tries rewrites that can

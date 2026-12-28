@@ -32,7 +32,7 @@ extern "C" float sceneGetMotionSpeed(MagScene *, int);
 extern BedMemory D_006E9800;
 extern const char D_002FE858[];
 extern "C" int snprintf(char *, size_t, const char *, ...);
-extern "C" int func_001BE768(const char *);
+extern "C" int fileGetSize(const char *);
 #include "mag/magscenefocus.h"
 #include "vtable.h"
 #ifdef ROR_ENHANCE
@@ -355,7 +355,7 @@ extern "C" void func_001F8034(ScenePlay *self, const char *arg1)
         req.m_unk14 = 0;
         req.m_offset = 0;
         req.m_unk20 = 1;
-        reader.func_001BE524(&req, 0);
+        reader.beginRead(&req, 0);
         SceneEffParam param;
         param.m_unk10 = self->m_unk44;
         param.m_kind = 0xD;
@@ -377,7 +377,7 @@ extern "C" void func_001F81A8(ScenePlay *self, const char *arg1)
         char *path = self->m_unk8C;
         FileReader reader;
         snprintf(path, 0x40, "data/evt/%02d/focus/%s", stage, arg1);
-        int size = func_001BE768(path);
+        int size = fileGetSize(path);
         self->m_unk88 = D_006E9800.alloc(size, D_002FE858, 0x354, 0, 1);
         FileReadReq req;
         req.init();
@@ -388,7 +388,7 @@ extern "C" void func_001F81A8(ScenePlay *self, const char *arg1)
         req.m_buf = self->m_unk88;
         req.m_size = size;
         req.m_unk20 = 1;
-        reader.func_001BE524(&req, 0);
+        reader.beginRead(&req, 0);
         sceneStartFocusScript(&MagSystem::m_current_system->m_scene, self->m_unk88, size);
     }
 }

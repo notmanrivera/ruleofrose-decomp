@@ -153,7 +153,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     req.m_name = theFileName;
     req.m_buf = (void *)(((int)work / 64 + 1) * 64);
     req.m_size = 0x800;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh1(req.m_buf);
     if (pfh1.getFileOffset(0) != 2048) {
         ror_assert(__FILE__, 0x114, "pfh1.getFileOffset(0) == (2048)");
@@ -179,7 +179,7 @@ extern "C" int func_0011D990(MagLifePC *arg0, int arg1, const char *theFileName,
     req.m_buf = p;
     req.m_size = bytes;
     req.m_unk20 = 1;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh2(p);
     if (arg0->m_actor->attachMotionPack(&pfh2, arg1) <= 0) {
         D_006E9800.free(p);

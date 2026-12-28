@@ -935,7 +935,7 @@ struct EffWater1Arg : public Eff0Arg {
 };
 
 extern int D_00298E0C;
-extern "C" int func_001BE768(const char *);
+extern "C" int fileGetSize(const char *);
 
 inline void *operator new(size_t, void *p) { return p; }
 
@@ -951,7 +951,7 @@ extern "C" int init__9EffWater1P7Eff0Arg(EffWater1 *arg0, EffWater1Arg *arg1)
         char path[0x40];
         DogTexInfo *texInfo = &D_00298E08->m_tex_info;
         sprintf(path, "data/eff/EFFWATER1.RPK");
-        int packSize = func_001BE768(path);
+        int packSize = fileGetSize(path);
         void *packBuf = D_006E9800.alloc(packSize, -1);
         memset(packBuf, 0, packSize);
         req.init();
@@ -963,7 +963,7 @@ extern "C" int init__9EffWater1P7Eff0Arg(EffWater1 *arg0, EffWater1Arg *arg1)
         req.m_offset = 0;
         req.m_buf = packBuf;
         req.m_unk04 = 0;
-        reader.func_001BE524(&req, 0);
+        reader.beginRead(&req, 0);
         pfh.setTop(packBuf);
         int fileSize = pfh.getFileSize(0);
         void *modelBuf = D_006E9800.alloc(fileSize, -1);

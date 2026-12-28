@@ -2341,7 +2341,7 @@ int DogActor::loadMotionPack(const char *theFileName, int theIndex, int theLevel
     req.m_name = theFileName;
     req.m_buf = (void *)(((int)work / 64 + 1) * 64);
     req.m_size = 0x800;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh1(req.m_buf);
 
 
@@ -2373,7 +2373,7 @@ int DogActor::loadMotionPack(const char *theFileName, int theIndex, int theLevel
     req.m_buf = p;
     req.m_size = bytes;
     req.m_unk20 = 1;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh2(p);
     if (attachMotionPack(&pfh2, lev) < 0) {
         D_006E9800.free(p);

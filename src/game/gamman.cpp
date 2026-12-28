@@ -629,7 +629,7 @@ extern "C" void func_001C1B48(GamMan *self)
         request.m_unk20 = readFlag;
         request.m_unk14 = 0;
         request.m_offset = 0;
-        reader.func_001BE524(&request, 0);
+        reader.beginRead(&request, 0);
 
         BedPfh pack(request.m_buf);
         BedPfh *view = &pack;
@@ -732,7 +732,7 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
         request.m_size = 0x1800;
         request.m_buf = &storage[i];
         request.m_unk20 = 1;
-        reader.func_001BE524(&request, 0);
+        reader.beginRead(&request, 0);
         BedPfh pfh1(request.m_buf);
         if (pfh1.getFileOffset(0) > 0x1800) {
             ror_assert(D_002FB3C8, 0x489, "pfh1.getFileOffset(0) <= (2048) * 3");
@@ -748,7 +748,7 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
         request.m_offset = 0;
         request.m_buf = buffer;
         request.m_unk20 = 1;
-        reader.func_001BE524(&request, 0);
+        reader.beginRead(&request, 0);
 
         BedPfh pfh2(request.m_buf);
         func_0020EDA4(&D_007A4440, static_cast<ScrBlock18000 *>(pfh2.getFileTop(0)));
@@ -809,7 +809,7 @@ extern "C" void func_001C204C(GamMan *self, int chapter)
         request.m_size = 0x80000; \
         request.m_buf = buffer; \
         request.m_unk20 = 1; \
-        reader.func_001BE524(&request, 0); \
+        reader.beginRead(&request, 0); \
         func_001E4458(self->getGamSnd(), const_cast<char *>(bank), buffer, 0); \
     }
 
@@ -1335,7 +1335,7 @@ extern "C" void func_001C47C4(GamMan *self)
     request.m_size = 0x1800;
     request.m_buf = &storage[cnt];
     request.m_unk20 = 1;
-    reader.func_001BE524(&request, 0);
+    reader.beginRead(&request, 0);
     BedPfh pfh1(request.m_buf);
     int readSize = (pfh1.getSize() + 0x7FF) / 0x800 * 0x800;
     void *buffer = D_006E9800.alloc(readSize, D_002FB3C8, 0xA0C, 0, 0x101);
@@ -1348,7 +1348,7 @@ extern "C" void func_001C47C4(GamMan *self)
     request.m_size = readSize;
     request.m_buf = buffer;
     request.m_unk20 = 1;
-    reader.func_001BE524(&request, 0);
+    reader.beginRead(&request, 0);
     BedPfh pfh(request.m_buf);
     if (0) {
         // The loose files of a debug build: only their names are left in the game.
@@ -2438,7 +2438,7 @@ extern "C" void func_001C772C(GamMan *self, unsigned short item, int useEquipped
     req.m_unk20 = readFlag;
     req.m_unk14 = 0;
     req.m_offset = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     func_001E4458(self->getGamSnd(), const_cast<char *>(bank), buffer, 0);
     heapFree(buffer);
 }
@@ -3603,7 +3603,7 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
         req.m_name = "data/bg/mapunit.bin";
         req.m_buf = (void *)(((int)work / 64 + 1) * 64);
         req.m_size = 0x1800;
-        reader.func_001BE524(&req, 0);
+        reader.beginRead(&req, 0);
         BedPfh pfh(req.m_buf);
         strncpy(name, arg1, 0x40);
         *strstr(name, ".") = 0;
@@ -3619,7 +3619,7 @@ extern "C" void func_001CA0DC(GamMan *arg0, const char *arg1, int arg2, int arg3
         req.m_buf = p;
         req.m_size = bytes;
         req.m_unk20 = 1;
-        reader.func_001BE524(&req, 0);
+        reader.beginRead(&req, 0);
     }
     func_001CA38C(arg0, (unsigned short)arg2, (char *)p, arg3);
     arg0->m_p_keep_buf = (int)p;

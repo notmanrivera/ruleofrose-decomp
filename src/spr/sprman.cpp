@@ -29,7 +29,7 @@ extern "C" int mcdHasRoomForSave(McdMan *self)
 }
 
 
-extern "C" void func_001BEB70(FntCanvas *);     // FntCanvas's constructor body (unk/001BE2CC.cpp)
+extern "C" void fntCanvasInit(FntCanvas *);     // FntCanvas's constructor body (unk/001BE2CC.cpp)
 extern "C" void mnuRpkClear(MnuRpk *arg0)
 {
     int var_s2;
@@ -41,7 +41,7 @@ extern "C" void mnuRpkClear(MnuRpk *arg0)
     sprTexCtor(&arg0->m_loader);
     var_a0 = var_s1;
     do {
-        func_001BEB70(var_a0);
+        fntCanvasInit(var_a0);
         var_s1 += 1;
         var_s2 -= 1;
         var_a0 = var_s1;

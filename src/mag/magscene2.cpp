@@ -23,7 +23,7 @@ static inline int pfhGetNumFile(const BedPfh *pfh)
     (pfh->m_top ? (void)0 : ror_assert(D_002EDD68, 71, D_002EDD78));
     return pfh->m_top->m_num_file;
 }
-extern "C" int func_001BE768(const char *theName);
+extern "C" int fileGetSize(const char *theName);
 extern const char D_002EDD68[];
 extern const char D_002EDD78[];
 extern const char D_002EDEA8[];
@@ -194,7 +194,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
         req.m_buf = buf;
         req.m_size = 0x800;
         req.m_unk20 = 1;
-        if (reader.func_001BE524(&req, 0) >= 0) {
+        if (reader.beginRead(&req, 0) >= 0) {
             self->setOptions(buf);
         }
     }
@@ -204,7 +204,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
     req.m_name = "data/PREMIERE.RPK";
     req.m_buf = tmp + i;
     req.m_size = 0x800;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
 
     BedPfh pfh_head(req.m_buf);
     (pfh_head.getFileOffset(0) == 2048 ? (void)0 : ror_assert(ASSERT_FILE, 0x11B, D_002EDC70));
@@ -228,7 +228,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
     req.m_unk14 = 0;
     req.m_buf = self->m_fnt_data;
     req.m_size = size;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
 
     filelen = pfh_head.getFileSize(0);
     (filelen > 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x14A, D_002EDCB0));
@@ -241,7 +241,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
     req.m_buf = self->m_common_pack;
     req.m_size = size;
     req.m_unk20 = 1;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
 
     BedPfh pfh_pack(self->m_common_pack);
     self->m_tex_info.loadPack(&pfh_pack, 0, 0, 0);
@@ -486,7 +486,7 @@ extern "C" int sceneLoadMapByNo(MagScene *self, I3dDraw *theDraw, int theNo)
     req.m_name = "data/bg/mapunit.bin";
     req.m_buf = (void *)((int)buf / 64 * 64 + 0x40);
     req.m_size = SIZE_HEADER;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh1(req.m_buf);
 #line 726
     ASSERT(pfh1.getFileOffset(0) <= SIZE_HEADER);
@@ -509,7 +509,7 @@ extern "C" int sceneLoadMapByNo(MagScene *self, I3dDraw *theDraw, int theNo)
     req.m_size = bytes;
     req.m_unk20 = 1;
     req.m_unk14 = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     return self->addMap(theDraw, theNo, (int)p, 0);
 }
 
@@ -747,7 +747,7 @@ extern "C" int loadActorMotion__8MagSceneiii(MagScene *self, int theA, int theB,
     if (!theC) {
         return -1;
     }
-    if (func_001BE768((const char *)theC) <= 0) {
+    if (fileGetSize((const char *)theC) <= 0) {
         return -2;
     }
     char buf[0x800 + 0x40];
@@ -758,7 +758,7 @@ extern "C" int loadActorMotion__8MagSceneiii(MagScene *self, int theA, int theB,
     req.m_buf = (void *)((int)buf / 64 * 64 + 0x40);
     req.m_size = 0x800;
     req.m_unk08 = 1;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh(req.m_buf);
     int bytes = (pfhGetSize(&pfh) + 0x7FF) / 0x800 * 0x800;
 #line 1484
@@ -770,7 +770,7 @@ extern "C" int loadActorMotion__8MagSceneiii(MagScene *self, int theA, int theB,
     req.m_unk20 = 1;
     req.m_offset = 0;
     req.m_unk14 = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     pfh.setTop(p);
     return self->m_actor[theA].attachMotionPack(&pfh, theB);
 }
@@ -787,7 +787,7 @@ extern "C" int sceneLoadTexFromPack(MagScene *self, const char *thePack, const c
     req.m_name = thePack;
     req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
     req.m_size = 0x800;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh_head(req.m_buf);
 #line 1548
     ASSERT_S(pfh_head.getFileOffset(0) == (2048), D_002EDC70);
@@ -806,7 +806,7 @@ extern "C" int sceneLoadTexFromPack(MagScene *self, const char *thePack, const c
     req.m_buf = p;
     req.m_offset = ofs;
     req.m_unk14 = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     int ret = self->m_tex_info.loadTM2(theTexName, p, 1, -1);
     D_006E9800.free(p);
     return ret;

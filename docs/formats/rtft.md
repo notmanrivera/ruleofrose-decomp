@@ -3,8 +3,8 @@
 The menu fonts live inside the menu packs (`DATA/MNURPK/*.RPK`, each carries
 `fnt16US.bin` and `fnt20US.bin`; `docs/formats/rpk.md`). The client is
 `FntCanvas` (`src/utl/fntcanvas.h`, code in `src/unk/001BE2CC.cpp`): its
-init `func_001BEBEC` reads the header, `func_001BFFCC` maps a character to a
-glyph, `FntCanvas::getGlyphWidth` and `func_001C020C` read the metrics.
+init `fntSetFont` reads the header, `fntFindGlyph` maps a character to a
+glyph, `FntCanvas::getGlyphWidth` and `fntGetGlyphLeft` read the metrics.
 Field names are `FntDataHdr`'s.
 
     tools/.venv/Scripts/python.exe tools/rpk.py build/disc_files/DATA/MNURPK/MNUSVLD.RPK --find fnt --out build/disc_files/fnt
@@ -49,7 +49,7 @@ in `fnt16US.bin`: bit 1 is set, bit 2 is not).
   glyph is its position. `fnt16US.bin` covers 0x20..0xDF: ASCII and the
   half-width katakana range.
 - A larger code is Shift-JIS and goes through a table in the executable, not
-  the font: `D_002B8DE8` (`func_001C0534`), 8-byte entries `u16 start`,
+  the font: `D_002B8DE8` (`fntSjisToGlyph`), 8-byte entries `u16 start`,
   `u16 ?`, `u16 count`, `u16 ?`, from entry 1 to a zero start. The glyph is
   the code-table count + the glyphs of the earlier ranges + (code − start).
   The US table has 43 ranges, 0x1F10 codes in all: exactly the 0x1130 +
@@ -63,7 +63,7 @@ in `fnt16US.bin`: bit 1 is set, bit 2 is not).
   ⌈`m_cellW` × `m_bpp` / 8⌉ bytes (the init's `m_rowBytes`, `m_glyphBytes`),
   most significant bit = leftmost pixel. 32 bytes per glyph here.
 - Metrics (`m_metricTblOff`): 2 bytes per glyph, `u8` left offset and `u8`
-  width (`func_001C020C` reads the first, `getGlyphWidth` the second):
+  width (`fntGetGlyphLeft` reads the first, `getGlyphWidth` the second):
   'I' 5, 'W' 15, space 8. `getGlyphWidth` as matched indexes it with
   `(n * 2 + 1) & 0xFF`, i.e. only the first 128 glyphs' widths are reached
   through it.

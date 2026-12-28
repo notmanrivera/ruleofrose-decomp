@@ -447,7 +447,7 @@ extern "C" void openRpk__7mnuBase(MnuBase *arg0)
     arg0->m_fileReq.m_unk14 = 0;
     arg0->m_fileReq.m_offset = 0;
     arg0->m_fileReq.m_unk20 = 0;
-    arg0->m_fileReader.func_001BE524(temp_s1, 0);
+    arg0->m_fileReader.beginRead(temp_s1, 0);
     arg0->m_fileReq.m_buf = 0;
 }
 
@@ -459,7 +459,7 @@ extern "C" void closeRpk__7mnuBase(MnuBase *arg0)
         arg0->m_fileReq.m_size = 0;
         arg0->m_fileReq.m_buf = 0;
         arg0->m_fileReq.m_unk20 = 1;
-        arg0->m_fileReader.func_001BE524(&arg0->m_fileReq, 0);
+        arg0->m_fileReader.beginRead(&arg0->m_fileReq, 0);
         func_00194688(static_cast<char *>(arg0->m_readBuf));
         arg0->m_readBuf = 0;
     }
@@ -504,7 +504,7 @@ extern "C" void func_00193A1C(MnuBase *arg0)
     for (;;) {
         slot = arg0->m_resSlots;
         if (arg0->m_flags & 4) {
-            if (func_001BE564(&arg0->m_fileReader, 1) != 0) {
+            if (fileReaderRun(&arg0->m_fileReader, 1) != 0) {
                 return;
             }
             if (arg0->m_flags & 8) {
@@ -559,10 +559,10 @@ extern "C" void func_00193A1C(MnuBase *arg0)
         arg0->m_fileReq.m_size = slot->m_unk04;
         arg0->m_fileReq.m_buf = (void *)slot->m_unk00;
         if (slot->m_type & 0x10) {
-            arg0->m_fileReader.func_001BE524(&arg0->m_fileReq, 0);
+            arg0->m_fileReader.beginRead(&arg0->m_fileReq, 0);
             arg0->m_flags |= 4;
         } else {
-            arg0->m_fileReader.func_001BE524(&arg0->m_fileReq, 1);
+            arg0->m_fileReader.beginRead(&arg0->m_fileReq, 1);
             arg0->m_flags |= 4;
             return;
         }
@@ -650,7 +650,7 @@ extern "C" int func_00193E7C(MnuBase *arg0, int arg1, int *arg2)
     arg0->m_fileReq.m_offset = pfh.getFileOffset(idx);
     arg0->m_fileReq.m_size = size;
     arg0->m_fileReq.m_buf = (void *)result;
-    arg0->m_fileReader.func_001BE524(&arg0->m_fileReq, 0);
+    arg0->m_fileReader.beginRead(&arg0->m_fileReq, 0);
     if (arg2 != 0) {
         *arg2 = size;
     }

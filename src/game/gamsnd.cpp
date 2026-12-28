@@ -1042,7 +1042,7 @@ extern "C" void func_001E4540(GamSndMan *arg0, char *arg1, int arg2) {
     req.m_buf = buf;
     req.m_size = 0x80000;
     req.m_unk20 = 1;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     func_001E44B4(arg0, bank, val, buf, arg2);
     arg0->m_bankIds[bank] = val;
     heapFree(buf);

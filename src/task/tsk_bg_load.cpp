@@ -135,7 +135,7 @@ void TskBGLoad::term()
 
 int TskBGLoad::exec(int, int, void *)
 {
-    return func_001BE564(&m_reader, 1) == 0;
+    return fileReaderRun(&m_reader, 1) == 0;
 }
 
 
@@ -157,7 +157,7 @@ extern "C" int func_001FCE40(TskBGLoad *arg0, const char *arg1, void *arg2, int 
     arg0->m_req.m_buf = arg2;
     arg0->m_req.m_unk20 = 1;
     arg0->m_req.m_unk14 = 0;
-    arg0->m_reader.func_001BE524(temp_s0, 1);
+    arg0->m_reader.beginRead(temp_s0, 1);
     return 0;
 }
 
@@ -187,7 +187,7 @@ int TskBGLoadArea::exec(int, int, void *)
     case 0:
         return 0;
     case 1: {
-        if (func_001BE548(&m_reader, (FileReadReq *)&m_req, 1) != 0) {
+        if (fileReaderBeginReq(&m_reader, (FileReadReq *)&m_req, 1) != 0) {
             return 0;
         }
         BedPfh pfh(m_req.m_buf);
@@ -222,7 +222,7 @@ int TskBGLoadArea::exec(int, int, void *)
         return 0;
     }
     case 2:
-        return func_001BE548(&m_reader, (FileReadReq *)&m_req, 1) == 0;
+        return fileReaderBeginReq(&m_reader, (FileReadReq *)&m_req, 1) == 0;
     }
     return 1;
 }
@@ -248,7 +248,7 @@ int TskBGLoadMap::exec(int, int, void *)
     case 0:
         return 0;
     case 1: {
-        if (func_001BE548(&m_reader, (FileReadReq *)&m_req, 1) != 0) {
+        if (fileReaderBeginReq(&m_reader, (FileReadReq *)&m_req, 1) != 0) {
             return 0;
         }
         BedPfh pfh(m_req.m_buf);
@@ -268,7 +268,7 @@ int TskBGLoadMap::exec(int, int, void *)
         return 0;
     }
     case 2:
-        return func_001BE548(&m_reader, (FileReadReq *)&m_req, 1) == 0;
+        return fileReaderBeginReq(&m_reader, (FileReadReq *)&m_req, 1) == 0;
     }
     return 1;
 }

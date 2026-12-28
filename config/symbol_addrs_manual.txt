@@ -226,7 +226,7 @@ attachMotionPack__8DogActorP6BedPfhi = 0x0010C568; // type:func size:0x7F4
 loadMotionPack__8DogActorPCcii = 0x0010C17C; // type:func size:0x3EC
 __10FileReader = 0x001BE2CC; // type:func size:0x10
 _$_10FileReader = 0x001BE2DC; // type:func
-func_001BE524__10FileReaderP11FileReadReqi = 0x001BE524; // type:func size:0x24
+beginRead__10FileReaderP11FileReadReqi = 0x001BE524; // type:func size:0x24
 init__11FileReadReq = 0x001BE734; // type:func size:0x34
 // Linker script symbols, named as in the SDK's crt0 (SetupThread(_gp, _stack,
 // _stack_size, ...), SetupHeap(_end, _heap_size)).
@@ -1804,7 +1804,7 @@ isSjisLead__9FntCanvasi = 0x001C02B8; // type:func
 // unk/001BE2CC.cpp, file and table helpers (free functions).
 // fileExists__FPCc: opens the path read-only (func_00243788(path, 1)), closes it and returns 1, or 0 when the open fails; MagLoader checks its file list with it
 fileExists__FPCc = 0x001BE84C; // type:func
-// cmpU16__FPUsT0: -1/0/1 compare of two unsigned shorts; bsearch comparator for FntCanvas's code table (func_001BFFCC)
+// cmpU16__FPUsT0: -1/0/1 compare of two unsigned shorts; bsearch comparator for FntCanvas's code table (fntFindGlyph)
 cmpU16__FPUsT0 = 0x001BFFAC; // type:func
 // unk/001D1BEC.cpp, GamMan (detachActor stays an extern "C" function under its mangled name: as a fifth member in game/gamman.h it changes snd/rxmpeg.cpp).
 // detachActor__6GamManUiUi: when func_001D046C(oid) is set: MagSystem::attachActor(chr, -1, 0), and for an ACHR second id (kind 1) clears its m_attachID
@@ -1856,11 +1856,11 @@ setStep__10HfmOutWalki = 0x00145D44; // type:func
 // setStep__11HfmOutWalk2i: the same for HfmOutWalk2
 setStep__11HfmOutWalk2i = 0x001469CC; // type:func
 // unk/001BE2CC.cpp, FileReader (utl/filereader.h): open, read and close are members.
-// open__10FileReaderPCc: m_unk04 (the open file) = func_00243788(path, 0x8001), returns 0; SprTexture and the request loop (func_001BE564) call it
+// open__10FileReaderPCc: m_unk04 (the open file) = func_00243788(path, 0x8001), returns 0; SprTexture and the request loop (fileReaderRun) call it
 open__10FileReaderPCc = 0x001BE338; // type:func
-// read__10FileReaderPvi: -1 without an open file, else reads size bytes into buf from it (func_001BE36C)
+// read__10FileReaderPvi: -1 without an open file, else reads size bytes into buf from it (fileReaderRead)
 read__10FileReaderPvi = 0x001BE38C; // type:func
-// close__10FileReader: -1 without an open file, else closes it and resets m_unk04 to -1 (func_001BE3C4); the destructor calls it
+// close__10FileReader: -1 without an open file, else closes it and resets m_unk04 to -1 (fileReaderClose); the destructor calls it
 close__10FileReader = 0x001BE414; // type:func
 
 // Task 32 (names: Duet 2026-12). Constructors and destructors that were bound
@@ -2771,3 +2771,36 @@ getSector = 0x0011A64C; // type:func
 updateSector = 0x0011A6B0; // type:func
 playSoundAtActor = 0x0011A704; // type:func
 playFootstep = 0x0011A738; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): FileReader and the font canvas.
+fileReaderRead = 0x001BE36C; // type:func
+fileReaderClose = 0x001BE3C4; // type:func
+fileReaderSeekFd = 0x001BE444; // type:func
+fileReaderSeek = 0x001BE490; // type:func
+fileReaderPoll = 0x001BE4C8; // type:func
+fileReaderBeginReq = 0x001BE548; // type:func
+fileReaderRun = 0x001BE564; // type:func
+fileGetSize = 0x001BE768; // type:func
+dateToSeconds = 0x001BE8BC; // type:func
+dateGetDifference = 0x001BEA18; // type:func
+fntCanvasInit = 0x001BEB70; // type:func
+fntCanvasDtor = 0x001BEBC4; // type:func
+fntSetFont = 0x001BEBEC; // type:func
+fntSetBuffer = 0x001BEDC0; // type:func
+fntDropBuffer = 0x001BEE8C; // type:func
+fntFillRect = 0x001BEF24; // type:func
+fntDrawGlyph = 0x001BF024; // type:func
+fntDrawGlyphOver = 0x001BF8C4; // type:func
+fntScroll = 0x001BFE30; // type:func
+fntSetBgColor = 0x001BFF28; // type:func
+fntSetAlphaFlag = 0x001BFF5C; // type:func
+fntSetTextColor = 0x001BFF64; // type:func
+fntFindGlyph = 0x001BFFCC; // type:func
+fntGetCharMetrics = 0x001C0078; // type:func
+fntGetCharWidth = 0x001C0148; // type:func
+fntGetGlyphLeft = 0x001C020C; // type:func
+fntIsOneByte = 0x001C02E4; // type:func
+fntGetWidthWithStep = 0x001C02F8; // type:func
+fntGetWidthOneByte = 0x001C03D0; // type:func
+fntGetTextWidth = 0x001C047C; // type:func
+fntGetWidthNoStep = 0x001C0490; // type:func
+fntSjisToGlyph = 0x001C0534; // type:func

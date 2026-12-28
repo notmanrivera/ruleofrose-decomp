@@ -928,7 +928,7 @@ extern "C" int func_0017E5C0(WrdSrv *self, int idx)
     req.m_offset = 0;
     req.m_buf = buf;
     req.m_unk04 = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
 
     BedPfh pfh;
     char name[16];
@@ -947,7 +947,7 @@ extern "C" int func_0017E5C0(WrdSrv *self, int idx)
     req.m_unk20 = 1;
     req.m_buf = data;
     req.m_unk04 = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
 
     if (func_0017E798(self, (WrdHeader *)data, 1) == 0) {
         D_006E9800.free(data);

@@ -259,7 +259,7 @@ extern "C" int sprTexFindFile(SprTexture *self, const char *name)
     return self->m_pfh->getIndex(name);
 }
 
-extern "C" int func_001BE768(const char *);
+extern "C" int fileGetSize(const char *);
 extern "C" int sprTexStep(SprTexture *self)
 {
     int result = 0;
@@ -285,7 +285,7 @@ extern "C" int sprTexStep(SprTexture *self)
     case 3:
         if (self->m_data == 0) {
             self->m_pfh = 0;
-            self->m_unk0C = func_001BE768(self->m_packName);
+            self->m_unk0C = fileGetSize(self->m_packName);
             self->m_data = D_006E9800.alloc(self->m_unk0C, __FILE__, 0x1D2, 0, 2);
             if (self->m_data == 0) {
                 sprTexSetState(self, 0);
@@ -325,7 +325,7 @@ extern "C" int sprTexStep(SprTexture *self)
         }
         int n = sprTexFindFile(self, self->m_entries[self->m_unk124].m_name);
         if (n < 0) {
-            self->m_entries[self->m_unk124].m_unk0C = func_001BE768(self->m_entries[self->m_unk124].m_name);
+            self->m_entries[self->m_unk124].m_unk0C = fileGetSize(self->m_entries[self->m_unk124].m_name);
             if (self->m_entries[self->m_unk124].m_unk0C < 0) { sprTexSetState(self, 0); break; }
             self->m_entries[self->m_unk124].m_data = D_006E9800.alloc(self->m_entries[self->m_unk124].m_unk0C, __FILE__, 0x21E, 0, 2);
             if (self->m_entries[self->m_unk124].m_data == 0) { sprTexSetState(self, 0); break; }
@@ -408,10 +408,10 @@ extern "C" int sprTexRequestRead(SprTexture *self, const char *name, void *arg2,
 
 #include "utl/filereader.h"
 #include "snd/sndman.h"
-extern "C" int func_001BE36C(FileReader *, int, void *, int);
-extern "C" int func_001BE3C4(FileReader *, int);
-extern "C" int func_001BE444(FileReader *, int, int, int);
-extern "C" int func_001BE4C8(FileReader *, int *, int *);
+extern "C" int fileReaderRead(FileReader *, int, void *, int);
+extern "C" int fileReaderClose(FileReader *, int);
+extern "C" int fileReaderSeekFd(FileReader *, int, int, int);
+extern "C" int fileReaderPoll(FileReader *, int *, int *);
 extern "C" void rxGsVSync(int);
 extern "C" int sprTexStepRead(SprTexture *self)
 {
@@ -425,7 +425,7 @@ extern "C" int sprTexStepRead(SprTexture *self)
         sprTexSetReadState(self, 2);
         break;
     case 2:
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_readResult)) sprTexSetReadState(self, 3);
+        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_readResult)) sprTexSetReadState(self, 3);
         break;
     case 3:
         if ((int)self->m_unk114 < 0) {
@@ -439,7 +439,7 @@ extern "C" int sprTexStepRead(SprTexture *self)
         }
         break;
     case 4:
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_readResult)) {
+        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_readResult)) {
             if (self->m_readResult < 0) {
                 result = self->m_readResult;
             }
@@ -451,29 +451,29 @@ extern "C" int sprTexStepRead(SprTexture *self)
         }
         break;
     case 5:
-        func_001BE444(self->m_reader, self->m_readResult, self->m_unk118, 0);
+        fileReaderSeekFd(self->m_reader, self->m_readResult, self->m_unk118, 0);
         sprTexSetReadState(self, 6);
         break;
     case 6:
         rxGsVSync(1);
         func_0017F200(&D_007B2580);
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 7);
+        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 7);
         break;
     case 7:
-        func_001BE36C(self->m_reader, self->m_readResult, (void *)self->m_unk110, self->m_unk114);
+        fileReaderRead(self->m_reader, self->m_readResult, (void *)self->m_unk110, self->m_unk114);
         sprTexSetReadState(self, 8);
         break;
     case 8:
         rxGsVSync(1);
         func_0017F200(&D_007B2580);
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 9);
+        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 9);
         break;
     case 9:
-        func_001BE3C4(self->m_reader, self->m_readResult);
+        fileReaderClose(self->m_reader, self->m_readResult);
         sprTexSetReadState(self, 10);
         break;
     case 10:
-        if (func_001BE4C8(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 11);
+        if (fileReaderPoll(self->m_reader, self->m_unk404, &self->m_unk404[1])) sprTexSetReadState(self, 11);
         break;
     case 11:
         delete self->m_reader;

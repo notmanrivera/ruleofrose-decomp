@@ -50,7 +50,7 @@ int MagScene::openDebugWindow(int theLevel)
 
     ASSERT(m_window[n]);
     m_window[n]->initSize(0x200, 0x100);
-    func_001BEBEC(&m_fnt_man[n].m_canvas, m_fnt_data);
+    fntSetFont(&m_fnt_man[n].m_canvas, m_fnt_data);
     m_window[n]->setFontManager(&m_fnt_man[n].m_canvas);
     m_window[n]->m_font_tex = m_font_tex[n];
     m_life_man.add(m_window[n], 0x8000);

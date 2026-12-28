@@ -38,7 +38,7 @@ public:
     virtual void term();
 };
 
-// The 0x6C bytes MagScene keeps per window; func_001BEBEC fills them.
+// The 0x6C bytes MagScene keeps per window; fntSetFont fills them.
 // A window's text page (MagScene::m_fnt_man).
 struct MagWindowPage {
     FntCanvas m_canvas;

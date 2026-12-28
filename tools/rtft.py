@@ -7,7 +7,7 @@
     (fonts come out of DATA/MNURPK/*.RPK: tools/rpk.py <pack> --find fnt --out DIR)
 
 The full-width (Shift-JIS) block's code ranges are not in the font but in the
-executable (D_002B8DE8, read by func_001C0534); --elf reads them from it.
+executable (D_002B8DE8, read by fntSjisToGlyph); --elf reads them from it.
 """
 import argparse
 import struct
@@ -27,7 +27,7 @@ class Font:
         assert unk18 == 0
         top = self.flags >> 24
         self.count_all = count
-        # FntCanvas init (func_001BEBEC): the full-width block is not in the code table
+        # FntCanvas init (fntSetFont): the full-width block is not in the code table
         self.count = count - (0x1130 if top & 2 else 0) - (0xDE0 if top & 4 else 0)
         base = 4                                       # table offsets count from +4
         self.code = base + code if code else None
@@ -46,7 +46,7 @@ class Font:
         self.ranges = sjis_ranges
 
     def index(self, ch):
-        """Glyph index of a character code, as func_001BFFCC finds it."""
+        """Glyph index of a character code, as fntFindGlyph finds it."""
         if self.flags & 0x06000000 and ch > 0x813F and self.ranges:
             total = 0
             for start, num in self.ranges:

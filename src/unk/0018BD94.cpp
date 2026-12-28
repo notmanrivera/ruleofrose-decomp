@@ -20,7 +20,7 @@ extern FntDataHdr *D_006E93D4;      // the loaded font of the last texture pack
 extern int D_007A34D4;
 extern "C" {
 void func_001D3AC8(GamMan *, int);
-int func_001BEF24(FntCanvas *, int, int, int, int);
+int fntFillRect(FntCanvas *, int, int, int, int);
 }
 
 extern "C" int mnuRpkDraw(MnuRpk *arg0)
@@ -178,10 +178,10 @@ extern "C" int mnuRpkOpenFont(MnuRpk *arg0, const char *arg1, int arg2)
         FntDataHdr *top = (FntDataHdr *)pfh->getFileTop(n);
         *p = top;
         D_006E93D4 = top;
-        func_001BEBEC(&arg0->m_canvas[font], *p);
+        fntSetFont(&arg0->m_canvas[font], *p);
     } else {
         *p = D_006E93D4;
-        func_001BEBEC(&arg0->m_canvas[font], *p);
+        fntSetFont(&arg0->m_canvas[font], *p);
     }
     return 0;
 }
@@ -1288,9 +1288,9 @@ extern "C" void sprClearTextBox(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *a
     temp_v0 = (MnuTextBox *)arg1->m_color;
     temp_s0 = (arg1->m_unkB8 >> 4) + temp_v0->m_x;
     temp_s1 = (arg1->m_unkBC >> 4) + temp_v0->m_y;
-    func_001BEDC0(temp_s3, arg2, arg3, arg4, 4);
+    fntSetBuffer(temp_s3, arg2, arg3, arg4, 4);
     temp_v0_2 = (MnuTextBox *)arg1->m_color;
-    func_001BEF24(temp_s3, temp_s0, temp_s1, temp_v0_2->m_w, temp_v0_2->m_h);
+    fntFillRect(temp_s3, temp_s0, temp_s1, temp_v0_2->m_w, temp_v0_2->m_h);
 }
 
 extern "C" int textCountLines(MnuRpk *arg0, unsigned char *arg1)
@@ -1390,7 +1390,7 @@ extern "C" int mnuRpkGetTextWidth(MnuRpk *arg0, const char *theText)
         if (c != 0xA) {
             FntCanvas *sub = &arg0->m_canvas[0];
             if (sub->m_hasMetrics != 0) {
-                width += sub->getGlyphWidth(func_001BFFCC(sub, c));
+                width += sub->getGlyphWidth(fntFindGlyph(sub, c));
                 width += 2;
             } else {
                 width += sub->getGlyphWidth(c);
@@ -1410,8 +1410,8 @@ extern "C" void sprDrawText(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2,
 #ifdef ROR_ENHANCE
     text = (char *)ror_text(text);
 #endif
-    func_001BEDC0(&arg0->m_canvas[font], arg2, arg3, arg4, 4);
-    func_001BFF64(&arg0->m_canvas[font], 0xF);
+    fntSetBuffer(&arg0->m_canvas[font], arg2, arg3, arg4, 4);
+    fntSetTextColor(&arg0->m_canvas[font], 0xF);
     x = left;
     while (*text != 0) {
         unsigned int code = *text++;
@@ -1434,17 +1434,17 @@ extern "C" void sprDrawText(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2,
             FntCanvas *canvas = &arg0->m_canvas[font];
             int width;
             if (canvas->m_hasMetrics != 0) {
-                int glyph = func_001BFFCC(canvas, code);
-                int bearing = func_001C020C(canvas, glyph);
+                int glyph = fntFindGlyph(canvas, code);
+                int bearing = fntGetGlyphLeft(canvas, glyph);
                 width = canvas->getGlyphWidth(glyph);
                 x -= bearing;
-                func_001BF024(canvas, x, y, code);
+                fntDrawGlyph(canvas, x, y, code);
                 x += bearing;
                 x += width;
                 x += 2;
             } else {
                 width = canvas->getGlyphWidth(code);
-                func_001BF024(canvas, x, y, code);
+                fntDrawGlyph(canvas, x, y, code);
                 x += width;
             }
         }

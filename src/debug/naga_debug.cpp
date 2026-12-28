@@ -9,7 +9,7 @@
 extern BedMemory D_006E9800;        // the global heap
 
 extern "C" int scePrintf(const char *theFormat, ...);   // SDK printf
-extern "C" int func_001BE768(const char *theName);
+extern "C" int fileGetSize(const char *theName);
 
 // 0x00216728: this file's own copy of the assert handler (ror_assert at
 // 0x00215A30 is another copy). Never returns.
@@ -30,7 +30,7 @@ static void assertFail(const char *theFile, int theLine, const char *theExpr)
 void *nagaLoadFile(const char *theName)
 {
     FileReader reader;
-    int size = func_001BE768(theName);
+    int size = fileGetSize(theName);
 
 
 
@@ -118,6 +118,6 @@ void *nagaLoadFile(const char *theName)
     req.m_buf = p;
     req.m_size = size;
     req.m_unk20 = 1;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     return p;
 }

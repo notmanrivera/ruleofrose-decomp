@@ -7,8 +7,8 @@
 struct FntDataHdr {
     int m_unk00;                        // +0x00
     int m_unk04;                        // +0x04
-    union {                             // +0x08: read as a word (func_001BFFCC) and
-        unsigned int m_flags;           // its top byte alone (func_001BEBEC)
+    union {                             // +0x08: read as a word (fntFindGlyph) and
+        unsigned int m_flags;           // its top byte alone (fntSetFont)
         unsigned char m_flagBytes[4];
     };
     unsigned short m_glyphCount;        // +0x0C
@@ -51,7 +51,7 @@ struct FntCanvas {
     int m_bgColor;                      // +0x64
     int m_alphaFlag;                    // +0x68
 
-    ~FntCanvas() asm("func_001BEBC4");
+    ~FntCanvas() asm("fntCanvasDtor");
     // Names: Duet 2026-12 (unk/001BE2CC.cpp). clear (0x001BEEB4) stays
     // extern "C" there: as a fifth member here it changed matched code (63c098ca).
     int getCharWidth(int);

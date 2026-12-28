@@ -187,7 +187,7 @@ extern "C" int faderLoadTexNo(MagFader *self, DogTexInfo *theTexInfo, int theN)
     req.m_name = D_002ED200;
     req.m_size = 0x800;
     req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh_head(req.m_buf);
 #line 77
     ASSERT_S(pfh_head.getFileOffset(0) == (2048), D_002ED230);
@@ -203,7 +203,7 @@ extern "C" int faderLoadTexNo(MagFader *self, DogTexInfo *theTexInfo, int theN)
     req.m_buf = p;
     req.m_unk20 = 1;
     req.m_unk14 = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     self->m_tex = theTexInfo->loadTM2(D_002ED278, p, 1, -1);
     D_006E9800.free(p);
     return 0;
@@ -236,7 +236,7 @@ extern "C" int faderLoadTexName(MagFader *self, DogTexInfo *theTexInfo, const ch
     req.m_name = D_002ED200;
     req.m_size = 0x800;
     req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     BedPfh pfh_head(req.m_buf);
 #line 132
     ASSERT_S(pfh_head.getFileOffset(0) == (2048), D_002ED230);
@@ -255,7 +255,7 @@ extern "C" int faderLoadTexName(MagFader *self, DogTexInfo *theTexInfo, const ch
     req.m_buf = p;
     req.m_unk20 = 1;
     req.m_unk14 = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     self->m_tex = theTexInfo->loadTM2(D_002ED278, p, 1, -1);
     D_006E9800.free(p);
     return 0;

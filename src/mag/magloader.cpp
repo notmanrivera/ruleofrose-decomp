@@ -440,7 +440,7 @@ int MagCharaLoader::readCharaList()
     m_req.m_name = "data/ch/CHARA.RPK";
     m_req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
     m_req.m_size = 0x800;
-    m_reader.func_001BE524(req, 0);
+    m_reader.beginRead(req, 0);
     BedPfh pfh(m_req.m_buf);
     const char *names[] = {
         "PC", "BWN", "ACTION", "ITEM", "FIX", "ENEMY", "DOOR", "INST",
@@ -466,7 +466,7 @@ int MagCharaLoader::readCharaList()
                 m_req.m_buf = bb;
                 m_req.m_unk14 = 0;
                 m_req.m_name = 0;
-                m_reader.func_001BE524(req, 0);
+                m_reader.beginRead(req, 0);
                 BedPfh pfh2(m_req.m_buf);
                 int num = pfh2.getNumFile();
                 m_num_chara[i] = num;
@@ -585,7 +585,7 @@ int MagCharaLoader::readListFromFiles()
             req.m_buf = tmp + pad;
             req.m_size = 0x2000;
             req.m_unk20 = 1;
-            if (reader.func_001BE524(&req, 0) >= 0) {
+            if (reader.beginRead(&req, 0) >= 0) {
                 BedPfh pfh(req.m_buf);
                 int num = pfh.getNumFile();
                 m_num_chara[i] = num;
@@ -642,7 +642,7 @@ void *MagCharaLoader::loadCharaPack(int theIndex)
     m_req.m_size = size;
     m_req.m_buf = pbuf;
     m_req.m_unk14 = 0;
-    m_reader.func_001BE524(&m_req, 0);
+    m_reader.beginRead(&m_req, 0);
     return pbuf;
 }
 
@@ -739,7 +739,7 @@ int MagMapLoader::readMapList()
     m_req.m_name = "data/bg/mapunit.bin";
     m_req.m_size = 0x2000;
     m_req.m_buf = (void *)((int)tmp / 0x40 * 0x40 + 0x40);
-    m_reader.func_001BE524(req, 0);
+    m_reader.beginRead(req, 0);
     BedPfh pfh(m_req.m_buf);
     list->createNames(pfh.getNumFile(), pfh.m_name, pfh.m_file_offset, pfh.m_file_size, 0);
     return 1;
@@ -833,6 +833,6 @@ void *MagMapLoader::loadMapUnit(const char *theName)
     m_req.m_size = size;
     m_req.m_buf = pbuf;
     m_req.m_unk14 = 0;
-    m_reader.func_001BE524(&m_req, 0);
+    m_reader.beginRead(&m_req, 0);
     return pbuf;
 }

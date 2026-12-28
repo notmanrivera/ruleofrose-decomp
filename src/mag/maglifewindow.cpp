@@ -184,7 +184,7 @@ extern "C" void windowGetCharMetrics(MagLifeWindow *self, int ch, int *b, int *c
 {
 #line 43
     ASSERT_S(self->m_fntman, FNTMAN);
-    func_001C0078(self->m_fntman, ch, b, c, d);
+    fntGetCharMetrics(self->m_fntman, ch, b, c, d);
 }
 
 
@@ -395,7 +395,7 @@ extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const ch
     ASSERT_S(self->m_buf_h > 0, "m_buf_h > 0");
 
     const char *p = theStr;
-    func_001BFF64(self->m_fntman, arg4 * 4);
+    fntSetTextColor(self->m_fntman, arg4 * 4);
 
     int lineOff[10];
     int ox, w, sp38;
@@ -416,7 +416,7 @@ extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const ch
                     ch = (ch << 8) | (unsigned char)*p;
                     p++;
                 }
-                func_001C0078(self->m_fntman, ch, &ox, &w, &sp38);
+                fntGetCharMetrics(self->m_fntman, ch, &ox, &w, &sp38);
                 c = ox + w;
                 if (ch == '\n') {
                     lp++;
@@ -452,7 +452,7 @@ extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const ch
                 ch = (ch << 8) | (unsigned char)*p;
                 p++;
             }
-            func_001C0078(self->m_fntman, ch, &ox, &w, &sp38);
+            fntGetCharMetrics(self->m_fntman, ch, &ox, &w, &sp38);
             int oxVal = ox;
             if (ch == '\n') {
                 lp++;
@@ -468,13 +468,13 @@ extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const ch
 #line 462
                 ASSERT_S(self->m_buf_h > 0, "m_buf_h > 0");
                 if (self->m_buf_h < y + self->m_ch_h) {
-                    func_001BFE30(self->m_fntman, y + self->m_ch_h - self->m_buf_h);
+                    fntScroll(self->m_fntman, y + self->m_ch_h - self->m_buf_h);
                     y -= self->m_ch_h;
                     if (y < 0) {
                         y = 0;
                     }
                 }
-                func_001BF024(self->m_fntman, x - oxVal, y, ch);
+                fntDrawGlyph(self->m_fntman, x - oxVal, y, ch);
                 x = x + w + sp38;
             }
             char t = *p;
@@ -493,7 +493,7 @@ extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int arg2)
 #line 503
     ASSERT_S(self->m_fntman, FNTMAN);
     const char *p = theStr;
-    func_001BFF64(self->m_fntman, arg2 * 4);
+    fntSetTextColor(self->m_fntman, arg2 * 4);
     int x = self->m_unkD8;
     int y = self->m_unkDC;
     while (*p != '\0') {
@@ -518,10 +518,10 @@ extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int arg2)
         if (self->m_buf_h < y + self->m_ch_h) {
             int dy = self->m_buf_h - (y + self->m_ch_h);
             y += dy;
-            func_001BFE30(self->m_fntman, dy);
+            fntScroll(self->m_fntman, dy);
         }
         if (ch >= 0x20) {
-            func_001BF024(self->m_fntman, x, y, ch);
+            fntDrawGlyph(self->m_fntman, x, y, ch);
             x += w;
         }
     }
@@ -557,6 +557,6 @@ extern "C" int windowGetTextWidth(MagLifeWindow *self, const char *theStr)
 {
 #line 608
     ASSERT(theStr);
-    return func_001C047C(self->m_fntman, (const unsigned char *)theStr);
+    return fntGetTextWidth(self->m_fntman, (const unsigned char *)theStr);
 }
 

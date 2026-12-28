@@ -26,7 +26,7 @@ void func_00185268(MsgWin *, int);
 void func_001853CC(MsgWin *, int);
 void func_00185594(MsgWin *, int);
 void func_001856F4(MsgWin *, int);
-int func_001BE768(const char *);
+int fileGetSize(const char *);
 }
 
 extern "C" int func_001875C0(MsgWin *arg0, int arg1)
@@ -258,7 +258,7 @@ extern "C" int func_00187A28(McdMan *arg0)
         arg0->m_pfhBuf = 0;
         arg0->m_pfhSize = 0;
     }
-    arg0->m_pfhSize = func_001BE768(D_0029993C);
+    arg0->m_pfhSize = fileGetSize(D_0029993C);
     int attr = 2;
     arg0->m_pfhBuf = D_006E9800.alloc(arg0->m_pfhSize, D_002F7728, 0x119, 0, attr);
     FileReadReq req;
@@ -273,7 +273,7 @@ extern "C" int func_00187A28(McdMan *arg0)
     req.m_unk20 = 1;
     req.m_unk14 = 0;
     req.m_offset = 0;
-    reader.func_001BE524(&req, 0);
+    reader.beginRead(&req, 0);
     return 0;
 }
 
