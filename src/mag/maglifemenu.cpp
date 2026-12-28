@@ -18,7 +18,7 @@ inline void *operator new(unsigned int, void *p) { return p; }
 extern "C" int pbookFind(MnuPBook *, int);
 extern "C" int diaryFind(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
-// The model id for the menu type m_type (D_00298318, ended by type -1):
+// The model id for the menu type m_type (s_menuBoardMotions, ended by type -1):
 // the pbook / diary page test and MagScene::addCharaByID take it.
 extern "C" int menuBoardGetMotionId(MagLifeMenuBoard3D *) ASM_NOTHROW;
 extern "C" int addCharaByID__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
@@ -76,13 +76,13 @@ struct MagMenuNameEntry {
     int m_type;
     int m_id;
 };
-extern MagMenuNameEntry D_00298318[];
+extern MagMenuNameEntry s_menuBoardMotions[];
 extern "C" int menuBoardGetMotionId(MagLifeMenuBoard3D *self) ASM_NOTHROW
 {
     int i;
-    for (i = 0; D_00298318[i].m_type != -1; i++) {
-        if (self->m_type == D_00298318[i].m_type) {
-            return D_00298318[i].m_id;
+    for (i = 0; s_menuBoardMotions[i].m_type != -1; i++) {
+        if (self->m_type == s_menuBoardMotions[i].m_type) {
+            return s_menuBoardMotions[i].m_id;
         }
         do {
         } while (0);
@@ -90,7 +90,7 @@ extern "C" int menuBoardGetMotionId(MagLifeMenuBoard3D *self) ASM_NOTHROW
     if (self->m_type == 0) {
         ror_assert(D_002ECE90, 0x149, "m_type");
     }
-    return *(&D_00298318[0].m_id + i * 2);
+    return *(&s_menuBoardMotions[0].m_id + i * 2);
 }
 
 extern "C" void init__18MagLifeMenuSelLangP10DogTexInfo(MagLifeMenuSelLang *self, DogTexInfo *theTexInfo)

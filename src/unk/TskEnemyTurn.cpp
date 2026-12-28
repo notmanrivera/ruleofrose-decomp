@@ -25,7 +25,7 @@ void TskEnemyTurn::term()
     TskEnemyTurn *self = this;
     int h = self->m_sndHandle;
     if (h >= 0) {
-        sndSeStop(&D_007B2580, h);
+        sndSeStop(&g_sndMan, h);
     }
 }
 
@@ -34,7 +34,7 @@ void TskEnemyTurn::init()
     TskEnemyTurn *self = this;
     int h = self->m_sndHandle;
     if (h >= 0) {
-        sndSeStop(&D_007B2580, h);
+        sndSeStop(&g_sndMan, h);
     }
 }
 
@@ -53,7 +53,7 @@ extern "C" void enemyTurnInit(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
     self->m_active = 1;
     int oid = arg1->m_oid;
     self->m_oid = oid;
-    int chrId = D_007812C0.getACHRstat(oid)->m_chrID;
+    int chrId = g_gamMan.getACHRstat(oid)->m_chrID;
     self->m_chrID = chrId;
     self->m_actor = &D_006FE6A0[chrId];
     int *done = arg1->m_donePtr;
@@ -80,7 +80,7 @@ int TskEnemyTurn::exec(int, int, void *)
     if (self->m_active == 0) {
         return 0;
     }
-    if (gamExists(&D_007812C0, self->m_targetOid) == 0) {
+    if (gamExists(&g_gamMan, self->m_targetOid) == 0) {
         *self->m_donePtr = 2;
         self->m_targetPos[0] = self->m_targetPos[1] = self->m_targetPos[2] = 0.0f;
     } else {

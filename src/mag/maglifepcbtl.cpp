@@ -33,11 +33,11 @@ void vecDirToRot(float *theDir, float *theRot);
 
 extern const char *D_00298228[4][5][3];
 extern const char D_002EC8B0[];
-extern const PairF D_002EC9C8;
-extern const PairF D_002EC9D0;
-extern const PairF D_002EC9D8[4];
-extern const PairF D_002EC9F8[4][3];
-extern const PairF D_002ECA58[4][3];
+extern const PairF s_pcAttackFramesDefault;
+extern const PairF s_pcAttackFramesStomp;
+extern const PairF s_pcAttackFramesUnarmed[4];
+extern const PairF s_pcAttackFramesWeaponTwo[4][3];
+extern const PairF s_pcAttackFramesWeaponThree[4][3];
 extern const char D_002ECAD8[];
 extern const char D_002ECAF8[];
 extern const char D_002ECB18[];
@@ -156,7 +156,7 @@ extern "C" float pcGetEyePos(MagLifePC *arg0, DogVector *arg1)
 }
 
 extern "C" int pcGetWeaponChrNo(MagLifePC *);
-extern const char *D_00298208[8];
+extern const char *s_pcWeaponHitNodeNames[8];
 
 extern "C" float pcGetHitPos(MagLifePC *arg0, DogVector *arg1, int arg2, unsigned int theHitNo)
 {
@@ -184,7 +184,7 @@ extern "C" float pcGetHitPos(MagLifePC *arg0, DogVector *arg1, int arg2, unsigne
         }
     } else if (arg0->m_weapon == 2 || arg0->m_weapon == 3) {
         // D_002EC900..D_002EC938: the weapon-node names the asm .data table
-        // D_00298208 points at. The compiler's local-static pool places them
+        // s_pcWeaponHitNodeNames points at. The compiler's local-static pool places them
         // between "equipchrid >= 0" and the assert string below, where the
         // game keeps them; build/cpp_syms.ld defines the eight labels for
         // the .data relocations the partial file still keeps in asm.
@@ -203,7 +203,7 @@ extern "C" float pcGetHitPos(MagLifePC *arg0, DogVector *arg1, int arg2, unsigne
             ror_assert(D_002EC8B0, 0x13C, "theHitNo >= 0 && theHitNo < MAX_WEAPON_NODE");
         }
         ret = 5.0f;
-        p = D_00298208[theHitNo];
+        p = s_pcWeaponHitNodeNames[theHitNo];
     } else if (type == 2) {
         if (theHitNo != 0) {
             p = "Bip01 R Toe0";
@@ -269,23 +269,23 @@ extern "C" float pcGetAngleTo(MagLifePC *arg0, float *theYaw, float *thePitch, c
 extern "C" void pcGetAttackFrames(MagLifePC *arg0, float *arg1, float *arg2)
 {
     int n = arg0->m_atk_height;
-    PairF def = D_002EC9C8;
+    PairF def = s_pcAttackFramesDefault;
     const PairF *p;
     if (n >= 4) {
-        p = &D_002EC9D0;
+        p = &s_pcAttackFramesStomp;
     } else {
         switch (arg0->m_atk_weapon) {
         case 0:
-            p = &D_002EC9D8[n];
+            p = &s_pcAttackFramesUnarmed[n];
             break;
         case 1:
             p = &def;
             break;
         case 2:
-            p = &D_002EC9F8[n][arg0->m_atk_combo];
+            p = &s_pcAttackFramesWeaponTwo[n][arg0->m_atk_combo];
             break;
         case 3:
-            p = &D_002ECA58[n][arg0->m_atk_combo];
+            p = &s_pcAttackFramesWeaponThree[n][arg0->m_atk_combo];
             break;
         default:
             p = &def;
@@ -296,15 +296,15 @@ extern "C" void pcGetAttackFrames(MagLifePC *arg0, float *arg1, float *arg2)
     *arg2 = p->b;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002EC9C8);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", s_pcAttackFramesDefault);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002EC9D0);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", s_pcAttackFramesStomp);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002EC9D8);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", s_pcAttackFramesUnarmed);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002EC9F8);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", s_pcAttackFramesWeaponTwo);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002ECA58);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", s_pcAttackFramesWeaponThree);
 
 extern "C" const char *pcGetAttackMotion(MagLifePC *arg0, unsigned int theWeapon, unsigned int theHeight, unsigned int theCombo)
 {

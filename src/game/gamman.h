@@ -1,4 +1,4 @@
-// game/gamman.h: GamMan, the game manager (one object, D_007812C0, built by
+// game/gamman.h: GamMan, the game manager (one object, g_gamMan, built by
 // the main file's static initialiser), and the containers it is made of.
 //
 // Evidence. GamMan, ACHRstat, FCHRstat, ObjStat, DOOR_OBJ_HEAD, DOOR_OBJ and
@@ -156,7 +156,7 @@ extern "C" void objRemoveActor(ObjStat *theStat);
 
 // Aligned to 64: arrays at an offset that is no multiple of 64 are addressed
 // as (this + remainder) + (multiple + index) (gamPushCamera, gamPopCamera).
-// sizeof 0x22AC0: the next object in .bss, D_007A3D80, starts there.
+// sizeof 0x22AC0: the next object in .bss, g_gamTaskMan, starts there.
 // Vtable pointer at +0x22AB4, after the last member (constructor), as g++ 2.96
 // places it for a class with no base; two slots, the destructor only
 // (notes/class_hierarchy.txt). The destructor is _$_6GamMan in
@@ -395,10 +395,10 @@ public:
 STATIC_ASSERT(sizeof(GamMan) == 0x22AC0, GamMan_size);
 
 // The game manager, constructed by the main file's static initialiser.
-extern GamMan D_007812C0;
+extern GamMan g_gamMan;
 // The enemy manager task (emy/emy.h); GamMan creates and removes enemies
 // through it.
-extern EmyManager D_007B2140;
+extern EmyManager g_emyManager;
 
 // Still asm (game/gamman.cpp).
 extern "C" int gamGetPlaceNo(GamMan *theGamMan);    // 0-2 or -1: which sound-id column is in use
@@ -530,7 +530,7 @@ extern "C" unsigned int emyManAddNew(EmyManager *self, int theType, unsigned sho
 extern "C" void emyManSetGroup(EmyManager *self, int theIdx, int theA, int theB, int theC, int theD, const float *thePos, float theE);
 extern "C" void emyManGetGrabbers(EmyManager *self, int *theOid1, int *theOid2);
 
-// Does nothing; the main loop (unk/002043DC.cpp) calls it on D_007812C0.
+// Does nothing; the main loop (unk/002043DC.cpp) calls it on g_gamMan.
 extern "C" void func_001C53D8(GamMan *self);
 
 #endif

@@ -108,7 +108,7 @@ int sndConvertId(int theId)
     default:
         return theId;
     }
-    int cur = gamGetPlaceNo(&D_007812C0);
+    int cur = gamGetPlaceNo(&g_gamMan);
     if (col == cur || cur == -1) {
         return theId;
     }

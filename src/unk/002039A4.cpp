@@ -3,15 +3,15 @@
 #include "sdk/stdio.h"
 #include "emy/emy.h"
 
-extern const int D_002FF6A8[];
-extern const int D_002FF6E8[];
+extern const int s_emyTurnStdSndIds[];
+extern const int s_emyTurnAltSndIds[];
 
 void TskEnemyTurn::suspend()
 {
     DogActor *actor;
 
     m_paused = 1;
-    sndSeStop(&D_007B2580, m_sndHandle);
+    sndSeStop(&g_sndMan, m_sndHandle);
     if (m_active == 0) {
         return;
     }
@@ -37,7 +37,7 @@ void TskEnemyTurn::resume()
 extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
 {
     if (self->m_sndHandle >= 0) {
-        int h = sndSeGetState(&D_007B2580, self->m_sndHandle);
+        int h = sndSeGetState(&g_sndMan, self->m_sndHandle);
         if (h != -1) {
             return;
         }
@@ -60,10 +60,10 @@ extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
         self->m_sndHandle = emyPlaySound(self->m_oid, 0xC);
         break;
     case 6:
-        self->m_sndHandle = emyPlaySound(self->m_oid, D_002FF6A8[utlRandRange(0, 0xF)]);
+        self->m_sndHandle = emyPlaySound(self->m_oid, s_emyTurnStdSndIds[utlRandRange(0, 0xF)]);
         break;
     case 10:
-        self->m_sndHandle = emyPlaySound(self->m_oid, D_002FF6E8[utlRandRange(0, 3)]);
+        self->m_sndHandle = emyPlaySound(self->m_oid, s_emyTurnAltSndIds[utlRandRange(0, 3)]);
         break;
     }
 }
@@ -71,16 +71,16 @@ extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
 extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
 {
     float pos[4];
-    int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
+    int pcOid = g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0;
     if (oid != pcOid) {
         gamGetBodyPos(oid, outPos);
         return;
     }
-    gamGetPos(&D_007812C0, oid, outPos);
+    gamGetPos(&g_gamMan, oid, outPos);
     {
         float mtx[4][4];
         const char *nodeName = "Bip01 Spine1";
-        DogActor *actor = &D_006FE6A0[gamGetChrID(&D_007812C0, oid)];
+        DogActor *actor = &D_006FE6A0[gamGetChrID(&g_gamMan, oid)];
         actor->vfunc17(mtx, actor->getNodeIndexByName(nodeName));
         pos[0] = mtx[3][0];
         pos[1] = mtx[3][1];
@@ -89,16 +89,16 @@ extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
         outPos[2] = pos[2];
     }
     float speed;
-    switch (D_006E9840.getPcState()) {
+    switch (g_magSystem.getPcState()) {
     case 6:
-        if (D_006E9840.getPcHealthStat() != 0) {
+        if (g_magSystem.getPcHealthStat() != 0) {
             speed = 2.575f;
         } else {
             speed = 26.0f / 7.0f;
         }
         break;
     case 7:
-        if (D_006E9840.getPcHealthStat() != 0) {
+        if (g_magSystem.getPcHealthStat() != 0) {
             speed = 2.575f;
         } else {
             speed = 90.0f / 13.0f;
@@ -131,8 +131,8 @@ extern "C" void taskClockInit(GamTaskBase *arg0)
     unsigned int t;
 
     arg0->m_running = 0;
-    D_007812C0.m_sysTime = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
-    t = D_007812C0.m_sysTime;
+    g_gamMan.m_sysTime = (unsigned int)((float)(g_gamMan.m_vcount * 1000) / 25.0f);
+    t = g_gamMan.m_sysTime;
     arg0->m_now = t;
     arg0->m_prev = t;
     arg0->m_unk10 = t;
@@ -170,8 +170,8 @@ extern "C" void taskClockRead(GamTaskBase *arg0)
     unsigned int diff;
 
     arg0->m_prev = arg0->m_now;
-    D_007812C0.getSysTime();
-    cur = D_007812C0.m_sysTime;
+    g_gamMan.getSysTime();
+    cur = g_gamMan.m_sysTime;
     prev = (unsigned int)arg0->m_prev;
     diff = (cur < prev) ? (prev - cur) : (cur - prev);
     arg0->m_now = cur;
@@ -208,26 +208,26 @@ extern "C" void func_00204090(GamTaskBase *arg0)
 
 extern "C" void gamUpdateSysTime()
 {
-    D_007812C0.m_sysTime = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
+    g_gamMan.m_sysTime = (unsigned int)((float)(g_gamMan.m_vcount * 1000) / 25.0f);
 }
 
 extern "C" void gameSetup()
 {
-    scrSetup(&D_007A4440);
-    gamInit(&D_007812C0);
+    scrSetup(&g_scrMan);
+    gamInit(&g_gamMan);
 }
 
 extern "C" void gameRestart()
 {
-    scrRestart(&D_007A4440);
-    gamDropAndInit(&D_007812C0);
+    scrRestart(&g_scrMan);
+    gamDropAndInit(&g_gamMan);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", D_002FF698);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", D_002FF6A8);
+INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", s_emyTurnStdSndIds);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", D_002FF6E8);
+INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", s_emyTurnAltSndIds);
 
 extern "C" void gameReloadElf()
 {
@@ -247,23 +247,23 @@ extern "C" void _$_9MagSystem(MagSystem *, int);
 
 extern "C" void func_002041F8(int arg0, int arg1)
 {
-    if (arg1 == 0xFFFF && arg0 == 1) __9BedMemory(&D_006E9800);
-    if (arg1 == 0xFFFF && arg0 == 1) __9MagSystem(&D_006E9840);
-    if (arg1 == 0xFFFF && arg0 == 1) __6GamMan(&D_007812C0);
-    if (arg1 == 0xFFFF && arg0 == 1) taskManCtor(&D_007A3D80);
-    if (arg1 == 0xFFFF && arg0 == 1) scrManInit(&D_007A4440);
-    if (arg1 == 0xFFFF && arg0 == 1) __10EmyManager(&D_007B2140);
-    if (arg1 == 0xFFFF && arg0 == 1) sndCtor(&D_007B2580);
-    if (arg1 == 0xFFFF && arg0 == 1) movieCtor(&D_007B40C0);
+    if (arg1 == 0xFFFF && arg0 == 1) __9BedMemory(&g_bedMemory);
+    if (arg1 == 0xFFFF && arg0 == 1) __9MagSystem(&g_magSystem);
+    if (arg1 == 0xFFFF && arg0 == 1) __6GamMan(&g_gamMan);
+    if (arg1 == 0xFFFF && arg0 == 1) taskManCtor(&g_gamTaskMan);
+    if (arg1 == 0xFFFF && arg0 == 1) scrManInit(&g_scrMan);
+    if (arg1 == 0xFFFF && arg0 == 1) __10EmyManager(&g_emyManager);
+    if (arg1 == 0xFFFF && arg0 == 1) sndCtor(&g_sndMan);
+    if (arg1 == 0xFFFF && arg0 == 1) movieCtor(&g_rxMpegPlayer);
 
-    if (arg1 == 0xFFFF && arg0 == 0) movieDtor(&D_007B40C0, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) sndDtor(&D_007B2580, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) dtor_10EmyManager(&D_007B2140, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) scrManDtor(&D_007A4440, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) taskManDtor(&D_007A3D80, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) _$_6GamMan(&D_007812C0, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) _$_9MagSystem(&D_006E9840, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) destroy__9BedMemory(&D_006E9800);
+    if (arg1 == 0xFFFF && arg0 == 0) movieDtor(&g_rxMpegPlayer, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) sndDtor(&g_sndMan, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) dtor_10EmyManager(&g_emyManager, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) scrManDtor(&g_scrMan, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) taskManDtor(&g_gamTaskMan, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) _$_6GamMan(&g_gamMan, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) _$_9MagSystem(&g_magSystem, 2);
+    if (arg1 == 0xFFFF && arg0 == 0) destroy__9BedMemory(&g_bedMemory);
 }
 
 extern "C" void func_0020439C()

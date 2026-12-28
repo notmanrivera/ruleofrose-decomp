@@ -21,7 +21,7 @@ extern "C" void achrSetValue(ACHRstat *, int, void *);
 #include "snd/sndman.h"
 #include "unk/001D1BEC.h"
 // The system's scene, through MagSystem (the game adds 0x12540 to the system).
-static inline MagScene *sysScene() { MagSystem *sys = &D_006E9840; return &sys->m_scene; }
+static inline MagScene *sysScene() { MagSystem *sys = &g_magSystem; return &sys->m_scene; }
 extern "C" void *objPlayMotionRate(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float sinf(float);
 extern "C" float cosf(float);
@@ -70,7 +70,7 @@ extern "C" void emyOutReset(EmyOut *theOut)
     int temp_v0;
 
     ((EmyMain *)arg0->m_owner)->setThinkEnable(1);
-    gamClearObjFlag(&D_007812C0, arg0->m_oid, 0x400);
+    gamClearObjFlag(&g_gamMan, arg0->m_oid, 0x400);
     ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
     arg0->m_owner->m_turnTask[1] = 0;
     achrEndTasks(arg0->m_achr);
@@ -79,7 +79,7 @@ extern "C" void emyOutReset(EmyOut *theOut)
     arg0->m_owner->m_noBite = 0;
     temp_v0 = arg0->m_sndHandle;
     if (temp_v0 >= 0) {
-        sndSeStop(&D_007B2580, temp_v0);
+        sndSeStop(&g_sndMan, temp_v0);
         arg0->m_sndHandle = -1;
     }
 }
@@ -90,8 +90,8 @@ extern "C" void emyOutGetPos(EmyOut *theOut, float *arg1)
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float sp[4];
     float mat[16];
-    float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_oid);
-    cCopy(arg1, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]));
+    float *temp_s3 = (float *)g_gamMan.getACHRstat(arg0->m_oid);
+    cCopy(arg1, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&g_gamMan, arg0->m_oid)]));
     objGetPos((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
@@ -101,8 +101,8 @@ extern "C" void emyOutGetTargetPos(EmyOut *theOut, float *arg1)
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float sp[4];
     float mat[16];
-    float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_targetOid);
-    cCopy(arg1, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_targetOid)]));
+    float *temp_s3 = (float *)g_gamMan.getACHRstat(arg0->m_targetOid);
+    cCopy(arg1, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&g_gamMan, arg0->m_targetOid)]));
     objGetPos((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
@@ -112,7 +112,7 @@ extern "C" void emyPickTarget(EmyOut *theOut, int arg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     register EmyOutView *self PS2_REG("$16") = arg0;
-    register GamMan *g PS2_REG("$3") = &D_007812C0;
+    register GamMan *g PS2_REG("$3") = &g_gamMan;
     register int one PS2_REG("$20") = 1;
     ACHRstat *temp_a2 = self->m_achr;
     register int pc PS2_REG("$17") = g->m_pc->m_oid;
@@ -158,9 +158,9 @@ extern "C" void emyOutPickNearer(EmyOut *theOut, int arg1)
 struct MvSpeed { float m_walk; float m_nearSpeed; float m_stop; int m_unkC; };
 struct MvUnk { float m_unk0; float m_unk4; };
 struct MvSnd { int m_a[4]; float m_f; };
-extern const int D_002F1D50[];
-extern const MvSpeed D_002F1C90[];
-extern const float D_002F1D80[][2];
+extern const int s_emyMoveKinds[];
+extern const MvSpeed s_emyMoveSpeeds[];
+extern const float s_emySidestepParams[][2];
 
 extern "C" void emyOutMoveTo(EmyOut *theOut, int theTarget, float theMargin)
 {
@@ -170,21 +170,21 @@ extern "C" void emyOutMoveTo(EmyOut *theOut, int theTarget, float theMargin)
     param.m_useAltMtn = 0;
     if (kind == 2) {
         achrGetValue((ACHRstat *)theOut->m_objStat, 0x67, &item);
-        if (item != 0 && gamGetUid_int(&D_007812C0, item) == 0xA2E) {
+        if (item != 0 && gamGetUid_int(&g_gamMan, item) == 0xA2E) {
             param.m_useAltMtn = 1;
         }
     }
     param.m_oid = theOut->m_id;
     param.m_donePtr = &theOut->m_moveResult;
-    param.m_moveKind = D_002F1D50[kind];
+    param.m_moveKind = s_emyMoveKinds[kind];
     param.m_speedScale = theOut->m_owner->m_motSpeed;
-    param.m_walkSpeed = D_002F1C90[kind].m_walk;
-    param.m_nearSpeed = D_002F1C90[kind].m_nearSpeed;
-    param.m_sideDist = D_002F1D80[kind][0];
-    param.m_sideAngle = D_002F1D80[kind][1];
+    param.m_walkSpeed = s_emyMoveSpeeds[kind].m_walk;
+    param.m_nearSpeed = s_emyMoveSpeeds[kind].m_nearSpeed;
+    param.m_sideDist = s_emySidestepParams[kind][0];
+    param.m_sideAngle = s_emySidestepParams[kind][1];
     param.m_moveMode = theOut->m_owner->m_variant;
     param.m_targetOid = theTarget;
-    param.m_stopAngle = D_002F1C90[kind].m_stop;
+    param.m_stopAngle = s_emyMoveSpeeds[kind].m_stop;
     param.m_stopMargin = theMargin;
     MvSnd *snd = (MvSnd *)emyGetMoveParam(theOut->m_owner);
     param.m_pausePeriod = snd->m_a[0];
@@ -203,19 +203,19 @@ extern "C" void emyOutMoveToPos(EmyOut *theOut, float *thePos, float theMargin)
     int kind = ((EmyMainVCall *)theOut->m_owner)->getType();
     param.m_oid = theOut->m_id;
     param.m_donePtr = &theOut->m_moveResult;
-    param.m_moveKind = D_002F1D50[kind];
+    param.m_moveKind = s_emyMoveKinds[kind];
     param.m_speedScale = theOut->m_owner->m_motSpeed;
-    param.m_walkSpeed = D_002F1C90[kind].m_walk;
+    param.m_walkSpeed = s_emyMoveSpeeds[kind].m_walk;
     param.m_nearSpeed = 0.0f;
-    param.m_sideDist = D_002F1D80[kind][0];
-    param.m_sideAngle = D_002F1D80[kind][1];
+    param.m_sideDist = s_emySidestepParams[kind][0];
+    param.m_sideAngle = s_emySidestepParams[kind][1];
     param.m_moveMode = theOut->m_owner->m_variant;
     param.m_useAltMtn = 0;
     param.m_targetOid = 0;
     param.m_destX = thePos[0];
     param.m_destY = thePos[1];
     param.m_destZ = thePos[2];
-    param.m_stopAngle = D_002F1C90[kind].m_stop;
+    param.m_stopAngle = s_emyMoveSpeeds[kind].m_stop;
     param.m_stopMargin = theMargin;
     MvSnd *snd = (MvSnd *)emyGetMoveParam(theOut->m_owner);
     param.m_pausePeriod = snd->m_a[0];
@@ -237,7 +237,7 @@ extern "C" void emyOutTurnTo(EmyOut *theOut, int theTarget, float theStopAngle)
     param.m_oid = theOut->m_id;
     EmyMain *owner = theOut->m_owner;
     param.m_speed = owner->m_motSpeed;
-    param.m_targetOid = (theTarget == 0) ? getPCOid(&D_007812C0) : getDogOid(&D_007812C0);
+    param.m_targetOid = (theTarget == 0) ? getPCOid(&g_gamMan) : getDogOid(&g_gamMan);
     param.m_stopAngle = theStopAngle;
     param.m_sndType = ((EmyMainVCall *)owner)->getType();
     achrEndTasks((ACHRstat *)theOut->m_objStat);
@@ -257,11 +257,11 @@ extern "C" int emyOutIsFacing(EmyOut *theOut, float fparg0, unsigned int arg1)
     float pos1[4];
     float mat[4][4];
     int ret = 0;
-    int idx = gamGetChrID(&D_007812C0, arg1);
+    int idx = gamGetChrID(&g_gamMan, arg1);
     DogActor *actor = D_006FBD80.getActor(idx);
     int node = actorGetNodeIndexByName(actor, bone);
     actor->vfunc17(mat, node);
-    register GamMan *game PS2_REG("$4") = &D_007812C0;
+    register GamMan *game PS2_REG("$4") = &g_gamMan;
     register float component PS2_REG("$f0") = mat[3][0];
     pos1[0] = component;
     register unsigned int oid PS2_REG("$5") = arg0->m_oid;
@@ -277,7 +277,7 @@ extern "C" int emyOutIsFacing(EmyOut *theOut, float fparg0, unsigned int arg1)
     pos2[1] = mat[3][1];
     pos2[2] = mat[3][2];
     float yaw = atan2f(pos1[0] - pos2[0], pos1[2] - pos2[2]);
-    float rot = getCurRotY__8DogActor(D_006FBD80.getActor(gamGetChrID(&D_007812C0, arg0->m_oid)));
+    float rot = getCurRotY__8DogActor(D_006FBD80.getActor(gamGetChrID(&g_gamMan, arg0->m_oid)));
     float angle = ABS_F(wrap_angle(yaw - rot));
     if (angle < fparg0) {
         ret = 1;
@@ -293,9 +293,9 @@ extern "C" int func_0016768C(EmyOut *theOut, unsigned int arg1)
     float mat[16];
 
     emyOutGetPos(theOut, pos1);
-    cCopy(pos2, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg1)]));
-    SctCell *a = gamFindSectorAt(&D_007812C0, pos1, 0);
-    SctCell *b = gamFindSectorAt(&D_007812C0, pos2, 0);
+    cCopy(pos2, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&g_gamMan, arg1)]));
+    SctCell *a = gamFindSectorAt(&g_gamMan, pos1, 0);
+    SctCell *b = gamFindSectorAt(&g_gamMan, pos2, 0);
     if (a != 0) {
         if (b != 0) {
             if (a->m_id == b->m_id) {
@@ -310,7 +310,7 @@ inline int flag8(ACHRstat *p) { return (*(int *)p->m_damageFlg) & 8; }
 inline int flag16(ACHRstat *p) { return (*(int *)p->m_damageFlg) & 16; }
 inline int oneFlag(EmyOutView *a) { return a->m_owner->m_mot[5]; }
 inline EmyMainView *objGet(EmyOutView *p) { return p->m_owner; }
-extern int D_002F1DE0[];
+extern int s_emyVariantWalkMotions[];
 extern "C" int emyOutPickWalk(EmyOut *theOut, int *arg1, int *arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
@@ -330,11 +330,11 @@ extern "C" int emyOutPickWalk(EmyOut *theOut, int *arg1, int *arg2)
             arg0->m_owner->getType() == 1) {
             int n = arg0->m_owner->m_variant;
             n = n >= 3 ? 0 : n;
-            result = D_002F1DE0[n];
+            result = s_emyVariantWalkMotions[n];
             achrGetValue(arg0->m_achr,0x67,&sp0);
-            if ((gamGetUid_int(&D_007812C0,sp0) ^ 0xa2e) == 0) {
+            if ((gamGetUid_int(&g_gamMan,sp0) ^ 0xa2e) == 0) {
                 achrGetValue(arg0->m_achr,0x67,&sp4);
-                int sound = gamGetChrID(&D_007812C0,sp4);
+                int sound = gamGetChrID(&g_gamMan,sp4);
                 scenePlayMotion(sysScene(),sound,4,0,0x100,sp4,0.016666694f);
             }
         } else result = arg0->m_owner->m_mot[2];
@@ -351,7 +351,7 @@ extern "C" int emyOutPickWalk(EmyOut *theOut, int *arg1, int *arg2)
 extern "C" int emyOutCheckReach(EmyOut *theOut, unsigned int arg1, int arg2, float fparg0, float fparg1)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
-    if (!gamExists(&D_007812C0, arg1) || arg0->m_moveResult == 2) {
+    if (!gamExists(&g_gamMan, arg1) || arg0->m_moveResult == 2) {
         ((EmyMain *)arg0->m_owner)->m_moveTask->stop();
         return 2;
     }
@@ -367,16 +367,16 @@ extern "C" int emyOutGetWay(EmyOut *theOut, float *arg1, float *arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float origin[4], pos[4], mat[16];
-    if (!taskIsAlive(&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
-        !gamExists(&D_007812C0,arg0->m_targetOid)) {
+    if (!taskIsAlive(&g_gamTaskMan,arg0->m_achr->m_moveTaskID) ||
+        !gamExists(&g_gamMan,arg0->m_targetOid)) {
         achrEndTasks(arg0->m_achr);
         return 2;
     }
-    cCopy(pos,cGetBone(D_002F19E0,mat,cActor(gamGetChrID(&D_007812C0,arg0->m_targetOid))));
+    cCopy(pos,cGetBone(D_002F19E0,mat,cActor(gamGetChrID(&g_gamMan,arg0->m_targetOid))));
     emyOutGetPos(theOut,origin);
     sceVu0SubVector(arg1,pos,origin);
     float angle=atan2f(arg1[0],arg1[2]);
-    float yaw=getCurRotY__8DogActor(cActor(gamGetChrID(&D_007812C0,arg0->m_oid)));
+    float yaw=getCurRotY__8DogActor(cActor(gamGetChrID(&g_gamMan,arg0->m_oid)));
     angle=angle-yaw;
     mat[1]=yaw;
     if (angle < -3.14159265358979323846) angle += 6.28318530717958647692;
@@ -427,7 +427,7 @@ extern "C" void emyOutGetPosAhead(EmyOut *theOut, float *arg1, float fparg0)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float rot[4];
-    rot[1] = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
+    rot[1] = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, arg0->m_oid)]);
     emyOutGetPos(theOut, arg1);
     float x = arg1[0] + sinf(rot[1]) * fparg0;
     arg1[1] += 0.0f;
@@ -453,7 +453,7 @@ extern "C" float emyOutGetTargetAngle(EmyOut *rawArg0)
     }
     emyOutGetPos(rawArg0, selfPos);
     float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
-    rot[1] = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_targetOid) & 0xFFFF]);
+    rot[1] = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, arg0->m_targetOid) & 0xFFFF]);
     return ABS_F(wrap_angle(yaw - rot[1]));
 }
 
@@ -470,8 +470,8 @@ extern "C" void emyPlayMotion(EmyOut *theOut, int arg1, int arg2)
     } else {
         rate = 0.016666666f;
     }
-    if (taskIsAlive(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
-        float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_achr->m_mtnTaskID) == 0) {
+        float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, arg0->m_oid)]);
         objPlayMotionRate(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
         return;
     }
@@ -485,8 +485,8 @@ extern "C" void emyOutPlayMotionRate(EmyOut *theOut, int arg1, int arg2, float f
     if (arg2 == 0) {
         arg0->m_owner->m_actionDone = 0;
     }
-    if (taskIsAlive(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
-        float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_achr->m_mtnTaskID) == 0) {
+        float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, arg0->m_oid)]);
         int handle = arg0->m_oid;
         yaw[1] = angle;
         objPlayMotionRate(handle, arg1, -1, arg2, fparg0, angle, 1);
@@ -670,14 +670,14 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
     float v = self->m_owner->m_motSpeed;
     if (v != 0.0f) rate=v*0.016666666f;
     else rate=0.016666666f;
-    if (taskIsAlive(&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
-        float angle=getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0,self->m_oid)]);
+    if (taskIsAlive(&g_gamTaskMan,self->m_achr->m_mtnTaskID) == 0) {
+        float angle=getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan,self->m_oid)]);
         int handle=self->m_oid;
         bSetYaw(yaw,angle);
         objPlayMotionRate(handle,motion,-1,flags,rate,angle,1);
     } else objPlayMotionRate(self->m_oid,motion,-1,flags,rate,32769.0f,1);
     achrGetValue(self->m_achr,0x67,&sp10);
-    if ((gamGetUid_int(&D_007812C0,sp10)^0xa2e)==0) {
+    if ((gamGetUid_int(&g_gamMan,sp10)^0xa2e)==0) {
         switch(motion) {
         case 11: mode=4; break;
         case 10: mode=3; break;
@@ -698,7 +698,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
             mode=2; break;
         }
         achrGetValue(self->m_achr,0x67,&sp14);
-        int id=gamGetChrID(&D_007812C0,sp14);
+        int id=gamGetChrID(&g_gamMan,sp14);
         scenePlayMotion(sysScene(),id,mode,0,0x100,sp14,0.016666694f);
     }
 }
@@ -728,10 +728,10 @@ extern "C" void emyPlayStandWithItem(EmyOut *theOut)
         }
     }
     achrGetValue(p8, 0x67, &sp0);
-    if ((gamGetUid_int(&D_007812C0, sp0) ^ 0xA2E) == 0) {
+    if ((gamGetUid_int(&g_gamMan, sp0) ^ 0xA2E) == 0) {
         var_s1 = 0xA;
         achrGetValue(arg0->m_achr, 0x67, &sp4);
-        int id = gamGetChrID(&D_007812C0, sp4);
+        int id = gamGetChrID(&g_gamMan, sp4);
         scenePlayMotion(sysScene(), id, 3, 0, 0x100, sp4, 0.016666694f);
     } else {
         var_s1 = arg0->m_owner->m_mot[0];
@@ -756,7 +756,7 @@ extern "C" void emyOutPlay(EmyOut *theOut, int theMotion, int theFlag)
 extern "C" int emyOutIsMotionDone(EmyOut *theOut)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
-    int r = gamIsMotionDone(&D_007812C0, arg0->m_oid);
+    int r = gamIsMotionDone(&g_gamMan, arg0->m_oid);
     if (r) {
         arg0->m_owner->m_actionDone = 1;
     }
@@ -781,7 +781,7 @@ extern "C" void emyOutNoteFall(EmyOut *theOut)
     temp_v0_2 = temp_v0->m_groupNo;
     if (temp_v0_2 != 0) {
         temp_s0[1] = 5;
-        temp_s0[3] = emyManTakeGroupNo(&D_007B2140, temp_v0_2);
+        temp_s0[3] = emyManTakeGroupNo(&g_emyManager, temp_v0_2);
     }
 }
 
@@ -801,7 +801,7 @@ extern "C" int emyOutSlideToTarget(EmyOut *theOut, int *arg1, int *arg2, int *ar
     float rotOffset;
     int ret;
 
-    int actorIdx = gamGetChrID(&D_007812C0, arg0->m_targetOid);
+    int actorIdx = gamGetChrID(&g_gamMan, arg0->m_targetOid);
     if (*arg2 == 0) {
         *arg1 = actorGetNodeIndexByName(D_006FBD80.getActor(actorIdx), D_002F1C10);
         rotOffset = -3.14159255f;
@@ -828,7 +828,7 @@ extern "C" int emyOutSlideToTarget(EmyOut *theOut, int *arg1, int *arg2, int *ar
         pos[2] += delta[2] * t;
         targetRot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(actorIdx));
         targetRot[1] = wrap_angle(targetRot[1] + rotOffset);
-        int myIdx = gamGetChrID(&D_007812C0, arg0->m_oid);
+        int myIdx = gamGetChrID(&g_gamMan, arg0->m_oid);
         float zero = 0.0f;
         rot[2] = zero;
         rot[0] = zero;
@@ -849,7 +849,7 @@ extern "C" void emyOutPutAtTarget(EmyOut *theOut, int *arg1, int *arg2)
     float rot[4];
     float rotOffset;
 
-    int actorIdx = gamGetChrID(&D_007812C0, arg0->m_targetOid);
+    int actorIdx = gamGetChrID(&g_gamMan, arg0->m_targetOid);
     if (*arg2 == 0) {
         DogActor *model = cActor(actorIdx);
         const char *name = D_002F1C10;
@@ -879,7 +879,7 @@ extern "C" void emyOutPutAtTarget(EmyOut *theOut, int *arg1, int *arg2)
     pos[0] = mat[12];
     pos[1] = mat[13];
     pos[2] = mat[14];
-    pos[1] = gamGetGroundYAt(&D_007812C0, pos);
+    pos[1] = gamGetGroundYAt(&g_gamMan, pos);
     objSetPos((ObjStat *)arg0->m_achr, pos);
     float zero = 0.0f;
     rot[2] = zero;
@@ -900,7 +900,7 @@ extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
     float pos[4];
     float mat[16];
 
-    int actorIdx = gamGetChrID(&D_007812C0, arg0->m_oid);
+    int actorIdx = gamGetChrID(&g_gamMan, arg0->m_oid);
     achrGetValue(arg0->m_achr, 0x67, &sp4);
     if (sp4 != 0) {
         DogActor *model = cActor(actorIdx);
@@ -912,9 +912,9 @@ extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
             ror_assert(D_002F19F0, 305, D_002F1A10);
         }
         int node = func_0022B3D8(model->m_i3r_root, name);
-        gamClearObjFlag(&D_007812C0, sp4, 0x04000000);
-        int childIdx = gamGetChrID(&D_007812C0, sp4) & 0xFFFF;
-        D_006E9840.attachActor(childIdx, -1, 0);
+        gamClearObjFlag(&g_gamMan, sp4, 0x04000000);
+        int childIdx = gamGetChrID(&g_gamMan, sp4) & 0xFFFF;
+        g_magSystem.attachActor(childIdx, -1, 0);
         scenePlayMotion(&D_006FBD80, childIdx, 1, 0, 0x100, sp4, 0.016666694f);
         offset[0] = 0.0f;
         offset[1] = 0.0f;
@@ -923,9 +923,9 @@ extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
         pos[1] = mat[13];
         pos[0] = mat[12] + offset[0];
         pos[2] = mat[14] + offset[2];
-        pos[1] = gamGetGroundYAt(&D_007812C0, pos) + offset[1];
-        gamSetPos(&D_007812C0, sp4, pos);
-        int uid = gamGetUid_int(&D_007812C0, sp4);
+        pos[1] = gamGetGroundYAt(&g_gamMan, pos) + offset[1];
+        gamSetPos(&g_gamMan, sp4, pos);
+        int uid = gamGetUid_int(&g_gamMan, sp4);
         sp0 = uid;
         if (uid == 0xA2E) {
             arg0->m_owner->m_mot[0] = 1;
@@ -934,8 +934,8 @@ extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
             register int mot12 PS2_REG("$6") = 9;
             arg0->m_owner->m_mot[12] = mot12;
         }
-        if (gamIsItemFlag100000(&D_007812C0, sp4) != 0) {
-            gamSetObjFlag(&D_007812C0, sp4, 0x10);
+        if (gamIsItemFlag100000(&g_gamMan, sp4) != 0) {
+            gamSetObjFlag(&g_gamMan, sp4, 0x10);
         }
         sp0 = 0xA00;
         achrSetValue(arg0->m_achr, 0x66, &sp0);
@@ -946,10 +946,10 @@ extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C88);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1C90);
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", s_emyMoveSpeeds);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1D50);
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", s_emyMoveKinds);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1D80);
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", s_emySidestepParams);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", D_002F1DE0);
+INCLUDE_RODATA("asm/nonmatchings/unk/00166AD0", s_emyVariantWalkMotions);

@@ -458,7 +458,7 @@ extern "C" int gotCheckNear(GotMain *self)
         achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
         mode = 1;
     } else {
-        switch (D_006E9840.getPcState()) {
+        switch (g_magSystem.getPcState()) {
         case 2:
         case 3:
         case 7:
@@ -475,14 +475,14 @@ extern "C" int gotCheckNear(GotMain *self)
         }
         mode = 0;
     }
-    if (D_007812C0.m_pc != 0) {
-        oid = D_007812C0.m_pc->m_oid;
+    if (g_gamMan.m_pc != 0) {
+        oid = g_gamMan.m_pc->m_oid;
     } else {
         oid = 0;
     }
     r1 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
-    if (D_007812C0.m_dog != 0) {
-        oid = D_007812C0.m_dog->m_oid;
+    if (g_gamMan.m_dog != 0) {
+        oid = g_gamMan.m_dog->m_oid;
     } else {
         oid = 0;
     }
@@ -647,7 +647,7 @@ extern "C" int gotFindWeapon(ACHRstat *arg0)
 
     objGetPos(reinterpret_cast<ObjStat *>(arg0), selfPos);
     {
-        register GamMan *game PS2_REG("$4") = &D_007812C0;
+        register GamMan *game PS2_REG("$4") = &g_gamMan;
         register float queryRange PS2_REG("$f12") = range;
         gamListFchrNear(game, reinterpret_cast<GamVec3 *>(selfPos), &list, 5, 0x800000U, 0x04000000U, queryRange);
     }
@@ -661,10 +661,10 @@ extern "C" int gotFindWeapon(ACHRstat *arg0)
         if (oid == 0) {
             continue;
         }
-        if (emyManIsItemTaken(&D_007B2140, oid) != 0) {
+        if (emyManIsItemTaken(&g_emyManager, oid) != 0) {
             continue;
         }
-        if (gamGetUid(&D_007812C0, oid) == 0xA2E) {
+        if (gamGetUid(&g_gamMan, oid) == 0xA2E) {
             int f = arg0->m_damageFlg[0];
             if (!(f & 2)) {
                 if (!(f & 4)) {
@@ -717,35 +717,35 @@ extern "C" int gotFindLimb(ACHRstat *stat)
     float bestZ = 490000.0f;
     objGetPos(stat, &origin.x);
     int result = 0;
-    gamListFchrNear(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
+    gamListFchrNear(&g_gamMan, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;
 
     it = list.begin();
     end = list.end();
     for (; it != end; it++) {
         lookup.oid = (*it)->getOID();
-        if (lookup.oid == 0 || emyManIsItemTaken(&D_007B2140, lookup.oid) != 0) {
+        if (lookup.oid == 0 || emyManIsItemTaken(&g_emyManager, lookup.oid) != 0) {
             continue;
         }
         int uid = (*it)->getUID();
         if (uid == 0xBCE && stat->hasDamageFlag(1)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x4F, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x50, &lookup.secondUid);
         } else if (uid == 0xBD2 && stat->hasDamageFlag(2)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x51, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x52, &lookup.secondUid);
         } else if (uid == 0xBD0 && stat->hasDamageFlag(4)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x53, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x54, &lookup.secondUid);
         } else if (uid == 0xBD1 && stat->hasDamageFlag(8)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x55, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x56, &lookup.secondUid);
         } else if (uid == 0xBCF && stat->hasDamageFlag(0x10)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x57, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x58, &lookup.secondUid);
         } else {
@@ -784,7 +784,7 @@ void GotOutParts::enter()
     } else {
         int val;
         achrGetValue((ACHRstat *)stat, 0x67, &val);
-        if (gamGetUid(&D_007812C0, val) == 0xA2E)
+        if (gamGetUid(&g_gamMan, val) == 0xA2E)
         {
             anim = 0x4F;
         }
@@ -815,7 +815,7 @@ void GotOutTest::enter()
 
 static inline int GotAnimDone(EmyOut *self)
 {
-    int ret = gamIsMotionDone(&D_007812C0, self->m_id);
+    int ret = gamIsMotionDone(&g_gamMan, self->m_id);
     if (ret != 0) {
         self->m_owner->m_actionDone = 1;
     }

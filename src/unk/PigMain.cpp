@@ -494,7 +494,7 @@ extern "C" int pigCheckNear(PigMain *self)
         achrGetValue(static_cast<ACHRstat *>(self->m_objStat), 0x5F, &dist);
         mode = 1;
     } else {
-        switch (D_006E9840.getPcState()) {
+        switch (g_magSystem.getPcState()) {
         case 2:
         case 3:
         case 7:
@@ -511,9 +511,9 @@ extern "C" int pigCheckNear(PigMain *self)
         }
         mode = 0;
     }
-    int pcOid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
+    int pcOid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
     int r1 = emyIsNearAhead(dist, 3.1415926218032837f, mode, pcOid, (ACHRstat *)self->m_objStat);
-    int dogOid = D_007812C0.m_dog ? D_007812C0.m_dog->m_oid : 0;
+    int dogOid = g_gamMan.m_dog ? g_gamMan.m_dog->m_oid : 0;
     int r2 = emyIsNearAhead(dist, 3.1415926218032837f, mode, dogOid, (ACHRstat *)self->m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
@@ -676,7 +676,7 @@ extern "C" int pigFindWeapon(ObjStat *obj)
     objGetPos(obj, &origin.x);
     register GamList<ObjStat *> *candidates PS2_REG("$6") = &list;
     register GamVec3 *center PS2_REG("$5") = &origin;
-    register GamMan *game PS2_REG("$4") = &D_007812C0;
+    register GamMan *game PS2_REG("$4") = &g_gamMan;
     register float queryRange PS2_REG("$f12") = range;
     gamListFchrNear(game, center, candidates, 5, 0x800000U, 0x04000000U, queryRange);
     bestDelta.z = range;
@@ -686,10 +686,10 @@ extern "C" int pigFindWeapon(ObjStat *obj)
     end = list.end();
     for (; it != end; it++) {
         int oid = (*it)->m_oid;
-        if (oid == 0 || gamCheckObjFlag(&D_007812C0, oid, 1)) {
+        if (oid == 0 || gamCheckObjFlag(&g_gamMan, oid, 1)) {
             continue;
         }
-        if (emyManIsItemTaken(&D_007B2140, oid) != 0) {
+        if (emyManIsItemTaken(&g_emyManager, oid) != 0) {
             continue;
         }
 
@@ -738,35 +738,35 @@ extern "C" int pigFindLimb(ACHRstat *stat)
     float bestZ = 490000.0f;
     objGetPos(stat, &origin.x);
     int result = 0;
-    gamListFchrNear(&D_007812C0, &origin, &list, 5, 0, 0, 700.0f);
+    gamListFchrNear(&g_gamMan, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;
 
     it = list.begin();
     end = list.end();
     for (; it != end; it++) {
         lookup.oid = (*it)->getOID();
-        if (lookup.oid == 0 || emyManIsItemTaken(&D_007B2140, lookup.oid) != 0) {
+        if (lookup.oid == 0 || emyManIsItemTaken(&g_emyManager, lookup.oid) != 0) {
             continue;
         }
         int uid = (*it)->getUID();
         if (uid == 0xBD3 && stat->hasDamageFlag(1)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x4F, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x50, &lookup.secondUid);
         } else if (uid == 0xBD7 && stat->hasDamageFlag(2)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x51, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x52, &lookup.secondUid);
         } else if (uid == 0xBD5 && stat->hasDamageFlag(4)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x53, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x54, &lookup.secondUid);
         } else if (uid == 0xBD6 && stat->hasDamageFlag(8)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x55, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x56, &lookup.secondUid);
         } else if (uid == 0xBD4 && stat->hasDamageFlag(0x10)) {
-            GamUnqMan *unq = D_007812C0.getUnqMan();
+            GamUnqMan *unq = g_gamMan.getUnqMan();
             unqGetValue(unq, stat->getUID(), 0x57, &lookup.firstUid);
             unqGetValue(unq, stat->getUID(), 0x58, &lookup.secondUid);
         } else {
@@ -840,7 +840,7 @@ void PigOutTackle::enter()
 
 static inline int PigAnimDone(EmyOut *self)
 {
-    int ret = gamIsMotionDone(&D_007812C0, self->m_id);
+    int ret = gamIsMotionDone(&g_gamMan, self->m_id);
     if (ret != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -889,7 +889,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             } else {
                 self->m_timer = 0x2A;
             }
-            GamMan *game = &D_007812C0;
+            GamMan *game = &g_gamMan;
             gamClearObjFlag(game, self->m_id, 0x40);
             gamSetObjFlag(game, self->m_id, 0x10000000);
             gamSetObjFlag(game, self->m_id, 0x400);
@@ -900,7 +900,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
     }
     case 2: {
         if (--self->m_timer == 0) {
-            GamMan *game = &D_007812C0;
+            GamMan *game = &g_gamMan;
             gamSetObjFlag(game, self->m_id, 0x40);
             gamClearObjFlag(game, self->m_id, 0x10000000);
             gamClearObjFlag(game, self->m_id, 0x400);
@@ -909,7 +909,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             self->m_step = 3;
         } else {
             if (!self->m_hitPc) {
-                if (D_006E9840.getPcState() != 9) {
+                if (g_magSystem.getPcState() != 9) {
                     unsigned int pc = D_007A3350 ? D_007A3350->m_oid : 0;
                     target = pc;
                     if (emyWeaponHits(self->m_id, 1, target, 50.0f)) {
@@ -920,7 +920,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                 }
             }
             if (!self->m_hitDog) {
-                if (D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+                if (g_magSystem.getBwnState() != 0xA && g_magSystem.getBwnState() != 0xD) {
                     target = 0;
                     if (D_007A3354 != 0) {
                         target = D_007A3354->m_oid;

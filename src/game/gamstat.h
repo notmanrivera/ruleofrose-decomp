@@ -3,9 +3,9 @@
 //
 // Evidence:
 // - Every function in game/gamstat.cpp except valueTableAlloc operates on
-//   GamMan (D_007812C0, game/gamman.h), ACHRstat/ObjStat (game/gamtrg.h),
+//   GamMan (g_gamMan, game/gamman.h), ACHRstat/ObjStat (game/gamtrg.h),
 //   SctMap/SctLayer/SctCell/SctCellPath (unk/WrdSrv.h inside MagScene
-//   D_006FBD80), GamTaskMan (D_007A3D80, game/gamsnd.h), and TskAvoidMove
+//   D_006FBD80), GamTaskMan (g_gamTaskMan, game/gamsnd.h), and TskAvoidMove
 //   (unk/TskMsgMan.h).
 // - valueTableAlloc initializes GamTrg0 (game/gamtrg.h) via BedMemory::alloc
 //   with source path "game/gamstat.cpp" lines 0x1F and 0x21.
@@ -70,16 +70,16 @@ struct GamSaveVFchr2 {
 } ALIGNED(8);
 
 // Global objects accessed by game/gamstat.cpp.
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern MagScene D_006FBD80;
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 extern SctMap D_007811AC;
 extern SctLayer D_007811B4[4];
-extern int D_002D8F58;
-extern const char *D_002D9E18;
-extern const GamCb225D0 D_002FC1D8;
-extern const GamCb225D0 D_002FC1E0;
-extern const int D_002FC1F8[][8];
+extern int g_gamCheckSolidsCount;
+extern const char *g_gameBuildRevStr;
+extern const GamCb225D0 g_gamStatDefaultCb;
+extern const GamCb225D0 g_gamHitObjectSideCb;
+extern const int g_gamStatLookup[][8];
 
 extern "C" {
 

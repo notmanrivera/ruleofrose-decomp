@@ -31,15 +31,15 @@ extern "C" int attackBody(TskEnemyAct *arg0)
         int end = arg0->m_hitEnd;
         if ((float)(unsigned int)(cur >= start && cur <= end) != 0.0f) {
             int hit = 0;
-            unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
-            if (D_006E9840.getPcState() != 9 &&
+            unsigned int pcOid = g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0;
+            if (g_magSystem.getPcState() != 9 &&
                 emyWeaponHits(arg0->m_oid, 1U, pcOid, arg0->m_hitRange) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, pcOid, 0);
             }
-            unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
-            if (D_006E9840.getBwnState() != 0xA &&
-                D_006E9840.getBwnState() != 0xD &&
+            unsigned int dogOid = g_gamMan.getDogPtr() ? g_gamMan.getDogPtr()->getOID() : 0;
+            if (g_magSystem.getBwnState() != 0xA &&
+                g_magSystem.getBwnState() != 0xD &&
                 emyWeaponHits(arg0->m_oid, 1U, dogOid, arg0->m_hitRange) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, dogOid, 0);
@@ -59,7 +59,7 @@ extern "C" int attackBody(TskEnemyAct *arg0)
         }
         break;
     case 3:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -90,19 +90,19 @@ extern "C" int attackWeapon(TskEnemyAct *arg0)
             unsigned int wepOid;
             float range;
             int hit = 0;
-            gamGetValue(&D_007812C0, arg0->m_oid, 0x66, &uid);
-            gamGetValue(&D_007812C0, arg0->m_oid, 0x67, &wepOid);
-            unqGetValue(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
-            unqGetValue(D_007812C0.getUnqMan(), uid, 0x30, &range);
-            unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
-            if (D_006E9840.getPcState() != 9 &&
+            gamGetValue(&g_gamMan, arg0->m_oid, 0x66, &uid);
+            gamGetValue(&g_gamMan, arg0->m_oid, 0x67, &wepOid);
+            unqGetValue(g_gamMan.getUnqMan(), uid, 0x22, &hitType);
+            unqGetValue(g_gamMan.getUnqMan(), uid, 0x30, &range);
+            unsigned int pcOid = g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0;
+            if (g_magSystem.getPcState() != 9 &&
                 emyWeaponHits(wepOid, hitType, pcOid, range) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, pcOid, 0);
             }
-            unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
-            if (D_006E9840.getBwnState() != 0xA &&
-                D_006E9840.getBwnState() != 0xD &&
+            unsigned int dogOid = g_gamMan.getDogPtr() ? g_gamMan.getDogPtr()->getOID() : 0;
+            if (g_magSystem.getBwnState() != 0xA &&
+                g_magSystem.getBwnState() != 0xD &&
                 emyWeaponHits(wepOid, hitType, dogOid, range) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, dogOid, 0);
@@ -122,7 +122,7 @@ extern "C" int attackWeapon(TskEnemyAct *arg0)
         }
         break;
     case 20:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -155,9 +155,9 @@ extern "C" int attackThrow(TskEnemyAct *arg0)
         break;
     case 1:
         if (arg0->m_timer >= arg0->m_hitStart) {
-            int index = gamGetChrID(&D_007812C0, arg0->m_itemOid);
-            D_006E9840.attachActor(index, -1, 0);
-            gamGetRot(&D_007812C0, arg0->m_oid, rot);
+            int index = gamGetChrID(&g_gamMan, arg0->m_itemOid);
+            g_magSystem.attachActor(index, -1, 0);
+            gamGetRot(&g_gamMan, arg0->m_oid, rot);
             int bone = D_006FBD80.getActor(arg0->m_chrID)->getNodeIndexByName("p_hn_r");
             offset[0] = 0.0f;
             offset[1] = 0.0f;
@@ -166,8 +166,8 @@ extern "C" int attackThrow(TskEnemyAct *arg0)
             pos[0] = mtx[3][0] + offset[0];
             pos[1] = mtx[3][1] + offset[1];
             pos[2] = mtx[3][2] + offset[2];
-            gamGetRot(&D_007812C0, arg0->m_oid, rot);
-            gamSetPos(&D_007812C0, arg0->m_itemOid, pos);
+            gamGetRot(&g_gamMan, arg0->m_oid, rot);
+            gamSetPos(&g_gamMan, arg0->m_itemOid, pos);
             float vx = sinf(rot[1]) * arg0->m_sprayPos[0];
             float vz = cosf(rot[1]) * arg0->m_sprayPos[0];
             float len = sqrtf(vx * vx + vz * vz);
@@ -178,11 +178,11 @@ extern "C" int attackThrow(TskEnemyAct *arg0)
             temp.m_v[4] = 1.0f;
             temp.m_v[1] = vy;
             motion = temp;
-            gamSetRot(&D_007812C0, arg0->m_itemOid, rot);
+            gamSetRot(&g_gamMan, arg0->m_itemOid, rot);
             sceneChangeMotion(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
             CmnITask *task = (CmnITask *)operator new(0x80);
             movePhysicCtor(task, arg0->m_itemOid, &motion);
-            taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+            taskAdd(&g_gamTaskMan, 1, -1, 1, 0, task, 0, 0, 1);
             arg0->m_step = 20;
         }
         break;
@@ -192,7 +192,7 @@ extern "C" int attackThrow(TskEnemyAct *arg0)
         }
         break;
     case 20:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -221,8 +221,8 @@ extern "C" int damagePickFallBack(TskEnemyAct *arg0)
         pos1[0] = pos0[0] + sinf(yaw) * dist;
         pos1[2] = pos0[2] + cosf(yaw) * dist;
         pos1[1] = 0.0f;
-        if (gamFindSectorAt(&D_007812C0, pos1, 0) != 0 &&
-            gamFindHit(&D_007812C0, pos1, arg0->m_oid, 0, 0, 0) == 0) {
+        if (gamFindSectorAt(&g_gamMan, pos1, 0) != 0 &&
+            gamFindHit(&g_gamMan, pos1, arg0->m_oid, 0, 0, 0) == 0) {
             return kBackStep[i];
         }
     }
@@ -248,8 +248,8 @@ extern "C" int damagePickFallForward(TskEnemyAct *arg0)
         pos1[0] = pos0[0] + sinf(yaw) * dist;
         pos1[2] = pos0[2] + cosf(yaw) * dist;
         pos1[1] = 0.0f;
-        if (gamFindSectorAt(&D_007812C0, pos1, 0) != 0 &&
-            gamFindHit(&D_007812C0, pos1, arg0->m_oid, 0, 0, 0) == 0) {
+        if (gamFindSectorAt(&g_gamMan, pos1, 0) != 0 &&
+            gamFindHit(&g_gamMan, pos1, arg0->m_oid, 0, 0, 0) == 0) {
             return kFrontStep[i];
         }
     }
@@ -266,7 +266,7 @@ extern "C" int damageReact0(TskEnemyAct *arg0)
 {
     float rot[4];
 
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
             return 1;
         }
@@ -277,7 +277,7 @@ block_6:
         switch (arg0->m_step) {
         case 0: {
             arg0->m_mtnNo = 0x27;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 3), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 3), 0);
             int prob = 80;
             int f = arg0->m_obj->m_damageFlg[0];
             if (!(f & 0x800)) {
@@ -292,7 +292,7 @@ block_6:
         }
         case 10:
             arg0->m_mtnNo = 0x27;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 3), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 3), 0);
             if (utlRandRange(0, 99) < 10) {
                 arg0->m_step = damagePickFallForward(arg0) - 1;
             } else {
@@ -317,13 +317,13 @@ block_6:
             break;
         case 20:
             arg0->m_mtnNo = 0x29;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 5), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 5), 0);
             break;
         case 21:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
-                emyManDropWeapon(&D_007B2140, arg0->m_oid);
+                emyManDropWeapon(&g_emyManager, arg0->m_oid);
             }
-            func_00163ACC(&D_007B2140, arg0->m_oid, 1);
+            func_00163ACC(&g_emyManager, arg0->m_oid, 1);
             arg0->m_obj->m_flg &= ~0x400;
             arg0->m_mtnNo = 0x2B;
             break;
@@ -331,20 +331,20 @@ block_6:
             arg0->m_mtnNo = utlRandRange(0, 2) + 0x2B;
             break;
         case 23:
-            func_00163ACC(&D_007B2140, arg0->m_oid, 0);
+            func_00163ACC(&g_emyManager, arg0->m_oid, 0);
             arg0->m_obj->m_flg |= 0x400;
             arg0->m_mtnNo = 0x2A;
             arg0->m_flags |= 8;
             break;
         case 30:
             arg0->m_mtnNo = 0x2F;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 5), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 5), 0);
             break;
         case 31:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
-                emyManDropWeapon(&D_007B2140, arg0->m_oid);
+                emyManDropWeapon(&g_emyManager, arg0->m_oid);
             }
-            func_00163ACC(&D_007B2140, arg0->m_oid, 1);
+            func_00163ACC(&g_emyManager, arg0->m_oid, 1);
             arg0->m_obj->m_flg &= ~0x400;
             arg0->m_mtnNo = 0x31;
             break;
@@ -352,46 +352,46 @@ block_6:
             arg0->m_mtnNo = utlRandRange(0, 2) + 0x31;
             break;
         case 33:
-            func_00163ACC(&D_007B2140, arg0->m_oid, 0);
+            func_00163ACC(&g_emyManager, arg0->m_oid, 0);
             arg0->m_obj->m_flg |= 0x400;
             arg0->m_mtnNo = 0x30;
             arg0->m_flags |= 8;
             break;
         case 60:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
-                emyManDropWeapon(&D_007B2140, arg0->m_oid);
+                emyManDropWeapon(&g_emyManager, arg0->m_oid);
             }
-            func_00163ACC(&D_007B2140, arg0->m_oid, 1);
+            func_00163ACC(&g_emyManager, arg0->m_oid, 1);
             arg0->m_mtnNo = 0x2E;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 4), 0);
             break;
         case 61:
-            func_00163ACC(&D_007B2140, arg0->m_oid, 0);
+            func_00163ACC(&g_emyManager, arg0->m_oid, 0);
             arg0->m_mtnNo = 0x30;
             arg0->m_flags |= 8;
             break;
         case 70:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
-                emyManDropWeapon(&D_007B2140, arg0->m_oid);
+                emyManDropWeapon(&g_emyManager, arg0->m_oid);
             }
-            func_00163ACC(&D_007B2140, arg0->m_oid, 1);
+            func_00163ACC(&g_emyManager, arg0->m_oid, 1);
             arg0->m_mtnNo = 0x28;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 4), 0);
             break;
         case 71:
-            func_00163ACC(&D_007B2140, arg0->m_oid, 0);
+            func_00163ACC(&g_emyManager, arg0->m_oid, 0);
             arg0->m_mtnNo = 0x2A;
             arg0->m_flags |= 8;
             break;
         case 80:
             arg0->m_mtnNo = 0x2E;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 4), 0);
             break;
         case 10000:
         case 10010:
             arg0->m_mtnNo = 0x27;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 6), 0);
             break;
         case 10001:
             arg0->m_mtnNo = 0x29;
@@ -404,23 +404,23 @@ block_6:
         case 10020:
             arg0->m_mtnNo = 0x29;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 6), 0);
             break;
         case 10030:
             arg0->m_mtnNo = 0x2F;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 6), 0);
             break;
         case 10060:
         case 10080:
             arg0->m_mtnNo = 0x2E;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 6), 0);
             break;
         case 10070:
             arg0->m_mtnNo = 0x28;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&g_emyManager, arg0->m_oid, 6), 0);
             break;
         }
         arg0->m_step++;
@@ -465,8 +465,8 @@ extern "C" void enemyDropWeapon(ACHRstat *arg0, unsigned int arg1, int arg2, uns
         if (arg4 & 0x100) {
             drop = 1;
         }
-        if (emyManGetKind(&D_007B2140, arg1) == 2) {
-            uid = gamGetUid(&D_007812C0, itemOid);
+        if (emyManGetKind(&g_emyManager, arg1) == 2) {
+            uid = gamGetUid(&g_gamMan, itemOid);
             if (uid == 0xA2E && (arg3 == 0xBC3 || arg3 == 0xBC1)) {
                 drop = 1;
             }
@@ -481,12 +481,12 @@ extern "C" void enemyDropWeapon(ACHRstat *arg0, unsigned int arg1, int arg2, uns
             pos[0] = mtx[3][0] + offset[0];
             pos[1] = mtx[3][1] + offset[1];
             pos[2] = mtx[3][2] + offset[2];
-            gamSetPos(&D_007812C0, itemOid, pos);
-            gamClearObjFlag(&D_007812C0, itemOid, 0x04000000);
-            D_006E9840.attachActor(gamGetChrID(&D_007812C0, itemOid), -1, 0);
+            gamSetPos(&g_gamMan, itemOid, pos);
+            gamClearObjFlag(&g_gamMan, itemOid, 0x04000000);
+            g_magSystem.attachActor(gamGetChrID(&g_gamMan, itemOid), -1, 0);
             static const TskEnemyDropParam initParam = { 2.0f, -15.0f, 2.0f, 0, 0 };
             dropParam = initParam;
-            taskAdd(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(itemOid, &dropParam), 0, 0, 1);
+            taskAdd(&g_gamTaskMan, 1, -1, 1, 0, new TskMovePhysic(itemOid, &dropParam), 0, 0, 1);
             uid = 0xA00;
             achrSetValue(arg0, 0x66, &uid);
             itemOid = 0;
@@ -507,7 +507,7 @@ struct TskEnemyBloodStayParam : public EffBloodStay2Arg {
 
 static inline int enemyTypeOf(int oid)
 {
-    switch (emyManGetKind(&D_007B2140, oid)) {
+    switch (emyManGetKind(&g_emyManager, oid)) {
     case 0:
         return 0;
     case 1:
@@ -614,7 +614,7 @@ extern "C" void enemyLoseLimb(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
         pos[2] = mtx[3][2] + offset[2];
         unsigned int partOid = gamMakeByUid(uid, pos, rot);
         TskEnemyDropParam dropParam = { 1.0f, -10.0f, 1.0f, 0, 0 };
-        taskAdd(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(partOid, &dropParam), 0, 0, 1);
+        taskAdd(&g_gamTaskMan, 1, -1, 1, 0, new TskMovePhysic(partOid, &dropParam), 0, 0, 1);
     }
 }
 
@@ -650,7 +650,7 @@ extern "C" void enemyBloodAtNode(TskEnemyAct *arg0)
 
 extern "C" int damageReact1(TskEnemyAct *arg0)
 {
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
             return 1;
         }
@@ -718,7 +718,7 @@ extern "C" int attackClaw(TskEnemyAct *arg0)
         }
         break;
     case 2:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_hitEnd) {
                 const char *s = "b_fg_l";
                 if (s != 0) {
@@ -739,7 +739,7 @@ extern "C" int attackClaw(TskEnemyAct *arg0)
         }
         break;
     case 4:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -769,7 +769,7 @@ extern "C" int attackVomit(TskEnemyAct *arg0)
         }
         break;
     case 2:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_hitEnd) {
                 if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_hitRange) != 0 ||
                     objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_hitRange) != 0) {
@@ -786,7 +786,7 @@ extern "C" int attackVomit(TskEnemyAct *arg0)
         }
         break;
     case 4:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -816,7 +816,7 @@ extern "C" int attackVomit2(TskEnemyAct *arg0)
         }
         break;
     case 2:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_hitEnd) {
                 if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_hitRange) != 0 ||
                     objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_hitRange) != 0) {
@@ -833,7 +833,7 @@ extern "C" int attackVomit2(TskEnemyAct *arg0)
         }
         break;
     case 4:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -846,7 +846,7 @@ extern "C" int attackVomit2(TskEnemyAct *arg0)
 
 extern "C" int damageReact9(TskEnemyAct *arg0)
 {
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
             return 1;
         }
@@ -896,7 +896,7 @@ block_6:
 
 extern "C" int damageReact2(TskEnemyAct *arg0)
 {
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
             return 1;
         }
@@ -947,19 +947,19 @@ extern "C" int attackWeapon2(TskEnemyAct *arg0)
             unsigned int wepOid;
             float range;
             int hit = 0;
-            gamGetValue(&D_007812C0, arg0->m_oid, 0x66, &uid);
-            gamGetValue(&D_007812C0, arg0->m_oid, 0x67, &wepOid);
-            unqGetValue(D_007812C0.getUnqMan(), uid, 0x22, &hitType);
-            unqGetValue(D_007812C0.getUnqMan(), uid, 0x30, &range);
-            unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
-            if (D_006E9840.getPcState() != 9 &&
+            gamGetValue(&g_gamMan, arg0->m_oid, 0x66, &uid);
+            gamGetValue(&g_gamMan, arg0->m_oid, 0x67, &wepOid);
+            unqGetValue(g_gamMan.getUnqMan(), uid, 0x22, &hitType);
+            unqGetValue(g_gamMan.getUnqMan(), uid, 0x30, &range);
+            unsigned int pcOid = g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0;
+            if (g_magSystem.getPcState() != 9 &&
                 emyWeaponHits(wepOid, hitType, pcOid, range) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, pcOid, 0);
             }
-            unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
-            if (D_006E9840.getBwnState() != 0xA &&
-                D_006E9840.getBwnState() != 0xD &&
+            unsigned int dogOid = g_gamMan.getDogPtr() ? g_gamMan.getDogPtr()->getOID() : 0;
+            if (g_magSystem.getBwnState() != 0xA &&
+                g_magSystem.getBwnState() != 0xD &&
                 emyWeaponHits(wepOid, hitType, dogOid, range) != 0) {
                 hit = 1;
                 damageHit(0xB, arg0->m_oid, 0, 0, arg0->m_atkKind, dogOid, 0);
@@ -972,7 +972,7 @@ extern "C" int attackWeapon2(TskEnemyAct *arg0)
         break;
     }
     case 20:
-        if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+        if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
             return 1;
         }
         break;
@@ -985,9 +985,9 @@ extern "C" int attackWeapon2(TskEnemyAct *arg0)
 
 extern "C" int damageReact7(TskEnemyAct *arg0)
 {
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
-            emyManCutHoldTimer(&D_007B2140, arg0->m_oid, utlRandRange(8, 0x10));
+            emyManCutHoldTimer(&g_emyManager, arg0->m_oid, utlRandRange(8, 0x10));
             return 1;
         }
         goto block_6;
@@ -1026,7 +1026,7 @@ block_6:
 
 extern "C" int damageReact8(TskEnemyAct *arg0)
 {
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
             return 1;
         }
@@ -1067,7 +1067,7 @@ block_6:
 
 extern "C" int damageReact10(TskEnemyAct *arg0)
 {
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
             return 1;
         }
@@ -1110,7 +1110,7 @@ block_6:
 
 extern "C" int damageReact5(TskEnemyAct *arg0)
 {
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
             return 1;
         }
@@ -1153,7 +1153,7 @@ block_6:
 
 extern "C" int damageReact6(TskEnemyAct *arg0)
 {
-    if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
+    if (gamIsMotionDone(&g_gamMan, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
             return 1;
         }

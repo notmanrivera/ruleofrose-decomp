@@ -66,8 +66,8 @@ extern "C" void effManTerm(EffMan *self);
 
 struct I3dDraw;
 class MagScene;
-// EffMan's init: theDraw and theScene become the effects' D_00298E0C and
-// D_00298E08.
+// EffMan's init: theDraw and theScene become the effects' g_effDrawCtx and
+// g_effScene.
 extern "C" int effManInit(EffMan *self, I3dDraw *theDraw, MagScene *theScene);
 
 struct tag_I3dRenderStage_s;

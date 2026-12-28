@@ -19,18 +19,18 @@ struct EmyBrainPair {
     signed char m_col;
     signed char m_val;
 };
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern const char D_002F14B8[];
-extern int D_002F13F0[];
-extern int D_002F1400[];
-extern int D_002F1410[];
-extern int D_002F1420[];
-extern int D_002F1430[];
-extern int D_002F1440[];
-extern int D_002F1450[];
-extern int D_002F1460[];
+extern int s_emyPainSoundsCaseZero[];
+extern int s_emyPainSoundsCaseOne[];
+extern int s_emyPainSoundsCaseTwo[];
+extern int s_emyPainSoundsCaseThree[];
+extern int s_emyPainSoundsCaseFour[];
+extern int s_emyPainSoundsCaseFive[];
+extern int s_emyPainSoundsCaseSix[];
+extern int s_emyPainSoundsCaseSeven[];
 
-extern EmyMemFn D_002F14B0;
+extern EmyMemFn s_emyDefaultCallback;
 extern int _vt$7EmyMain;
 extern int _vt$10EmyManager;
 
@@ -42,12 +42,12 @@ extern "C" EmyMain *emyManFind(EmyManager *self, int id);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 
-// MagSystem D_006E9840 is declared in mag/magsystem.h. Including that
+// MagSystem g_magSystem is declared in mag/magsystem.h. Including that
 // header here changes this file's code (ee-gcc 2.96's output depends on
 // how much the compiler has read; see the commit message), so this file
 // keeps a declaration of the same type.
 class MagSystem;
-extern MagSystem D_006E9840;
+extern MagSystem g_magSystem;
 
 extern "C" void emyManClear(EmyManager *self);
 extern "C" void emyManRemoveAll(EmyManager *self);
@@ -142,7 +142,7 @@ extern "C" void emyUpdateGroups(EmyManager *self)
                     if (enemy && member->m_groupNo == groupNo && member->m_entryStat == 5 &&
                         member->m_deadNo == group->m_returnNo) {
                         objGetPos((ObjStat *)enemy->m_objStat, pos);
-                        float y = gamGetGroundYAt(&D_007812C0, pos);
+                        float y = gamGetGroundYAt(&g_gamMan, pos);
                         register float normalY PS2_REG("$f4") = -1.0f;
                         register float x PS2_REG("$f1") = pos[0];
                         register float z PS2_REG("$f2") = pos[2];
@@ -276,10 +276,10 @@ extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int
 extern "C" int emySetParam(EmyMain *self, const NorInitParam *param);
 extern "C" void hfmMakeItem(HfmMain *self);
 extern "C" void gamSetActorBits(GamMan *arg0, unsigned int arg1, int arg2);
-extern int D_002F12A0[];
-extern int D_002F12D0[];
-extern int D_002F1300[];
-extern int D_002F1330[];
+extern int s_emyDefaultActorSnd[];
+extern int s_pigActorSoundIds[];
+extern int s_hfmActorSoundIds[];
+extern int s_norActorSoundIds[];
 extern int _vt$7DwfMain;
 extern "C" void dwfMainInit(DwfMain *self);
 extern int _vt$7PigMain;
@@ -404,7 +404,7 @@ static inline NorMain *newNorMain(int id, int chrNo, ACHRstat *stat, const NorIn
 
 static inline void EmySetActorSnd(int no, int *table)
 {
-    D_006E9840.m_scene.m_actor_snd[no] = table;
+    g_magSystem.m_scene.m_actor_snd[no] = table;
 }
 
 extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chrNo, ACHRstat *stat, unsigned int paramP, int table, const float *pos, unsigned int oid, int group, int makeOid, int appear)
@@ -434,7 +434,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         }
         oid = serial + 0x9100006F;
         unsigned int newOid = oid;
-        D_007812C0.m_achrTbl[oid & 0x1FF] = stat;
+        g_gamMan.m_achrTbl[oid & 0x1FF] = stat;
         achrSetValue(stat, 1, &newOid);
         self->m_oidSerial++;
     }
@@ -463,7 +463,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         }
         emySetParam(self->m_emy[no], param);
         emyMakeWeapon(self->m_emy[no]);
-        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&g_gamMan, oid), s_emyDefaultActorSnd);
         break;
     }
     case 1: {
@@ -471,7 +471,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
         emyMakeWeapon(self->m_emy[no]);
-        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12D0);
+        EmySetActorSnd(gamGetChrID(&g_gamMan, oid), s_pigActorSoundIds);
         break;
     }
     case 2: {
@@ -479,28 +479,28 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
         emyMakeWeapon(self->m_emy[no]);
-        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&g_gamMan, oid), s_emyDefaultActorSnd);
         break;
     }
     case 3: {
         self->m_emy[no] = newFshMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
-        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&g_gamMan, oid), s_emyDefaultActorSnd);
         break;
     }
     case 4: {
         self->m_emy[no] = newBdsMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
-        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&g_gamMan, oid), s_emyDefaultActorSnd);
         break;
     }
     case 5: {
         self->m_emy[no] = newBdlMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
-        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
+        EmySetActorSnd(gamGetChrID(&g_gamMan, oid), s_emyDefaultActorSnd);
         break;
     }
     case 6: {
@@ -508,7 +508,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
         hfmMakeItem((HfmMain *)self->m_emy[no]);
-        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F1300);
+        EmySetActorSnd(gamGetChrID(&g_gamMan, oid), s_hfmActorSoundIds);
         break;
     }
     case 7: {
@@ -533,7 +533,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
         self->m_emy[no] = newNorMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         emySetParam(self->m_emy[no], param);
-        EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F1330);
+        EmySetActorSnd(gamGetChrID(&g_gamMan, oid), s_norActorSoundIds);
         break;
     }
     case 11:
@@ -545,7 +545,7 @@ extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chr
     if (group == 0) {
         self->m_groups[0].m_unk0C = 0x1E;
     }
-    gamSetActorBits(&D_007812C0, oid, 1);
+    gamSetActorBits(&g_gamMan, oid, 1);
 #ifdef ROR_ENHANCE
     ror_enhance_foe(self->m_emy[no]);
 #endif
@@ -744,7 +744,7 @@ extern "C" int emyManIsItemTaken(EmyManager *self, int arg1)
     return 0;
 }
 
-extern float D_002F1360[];
+extern float s_emyBodyRadii[];
 
 extern "C" float emyManGetBodyRadius(EmyManager *self, int id)
 {
@@ -754,7 +754,7 @@ extern "C" float emyManGetBodyRadius(EmyManager *self, int id)
     }
     {
         EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
-        float *tbl = D_002F1360;
+        float *tbl = s_emyBodyRadii;
         int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
         return tbl[r];
     }
@@ -762,7 +762,7 @@ fail:
     return 0.0f;
 }
 
-extern float D_002F1390[];
+extern float s_emyAimRadii[];
 
 extern "C" float emyManGetAimRadius(EmyManager *self, int id)
 {
@@ -772,7 +772,7 @@ extern "C" float emyManGetAimRadius(EmyManager *self, int id)
     }
     {
         EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
-        float *tbl = D_002F1390;
+        float *tbl = s_emyAimRadii;
         int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
         return tbl[r];
     }
@@ -780,7 +780,7 @@ fail:
     return 0.0f;
 }
 
-extern float D_002F13C0[];
+extern float s_emyAimWeights[];
 
 extern "C" float emyManGetAimWeight(EmyManager *self, int id)
 {
@@ -790,7 +790,7 @@ extern "C" float emyManGetAimWeight(EmyManager *self, int id)
     }
     {
         EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
-        float *tbl = D_002F13C0;
+        float *tbl = s_emyAimWeights;
         int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
         return tbl[r];
     }
@@ -934,22 +934,22 @@ extern "C" int emyManGetPainSound(EmyManager *self, int id, unsigned int arg2)
     unsigned int idx = p->m_voiceIdx;
     switch (arg2) {
     case 0:
-        return D_002F13F0[idx];
+        return s_emyPainSoundsCaseZero[idx];
     case 1:
-        return D_002F1400[idx];
+        return s_emyPainSoundsCaseOne[idx];
     case 2:
-        return D_002F1410[idx];
+        return s_emyPainSoundsCaseTwo[idx];
     case 3:
-        return D_002F1420[idx];
+        return s_emyPainSoundsCaseThree[idx];
     case 4:
-        return D_002F1430[idx];
+        return s_emyPainSoundsCaseFour[idx];
     case 5:
-        return D_002F1440[idx];
+        return s_emyPainSoundsCaseFive[idx];
     case 6:
-        return D_002F1450[idx];
+        return s_emyPainSoundsCaseSix[idx];
     case 7:
     default:
-        return D_002F1460[idx];
+        return s_emyPainSoundsCaseSeven[idx];
     }
 }
 
@@ -962,7 +962,7 @@ extern "C" int emyManGetMaxHp(EmyManager *self, int id)
     return 0;
 }
 
-extern int D_002F1470[];
+extern int s_emySectaTypeTable[];
 
 extern "C" int emyManGetSectaNo(EmyManager *self, int id)
 {
@@ -970,7 +970,7 @@ extern "C" int emyManGetSectaNo(EmyManager *self, int id)
     if (p == 0) {
         return 0;
     }
-    int *tbl = D_002F1470;
+    int *tbl = s_emySectaTypeTable;
     EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
     int r = ((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta);
     return tbl[r];
@@ -1133,7 +1133,7 @@ extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int
     self->m_actionDone = 1;
     self->m_flags30 = 0;
     self->m_hitPose = 0;
-    self->m_callback = D_002F14B0;
+    self->m_callback = s_emyDefaultCallback;
     self->m_motSpeed = 1.0f;
     self->m_variant = 0;
     self->m_unk1EC = 0;
@@ -1157,10 +1157,10 @@ EmyMain::~EmyMain()
     if (sp0 != 0) {
 #ifdef AVOID_UB
         // When a chapter ends, what she held may be gone first: -1 then
-        if (gamGetChrID(&D_007812C0, sp0) >= 0)
+        if (gamGetChrID(&g_gamMan, sp0) >= 0)
 #endif
-        attachActor__9MagSystemiii(&D_006E9840, gamGetChrID(&D_007812C0, sp0), -1, 0);
-        gamRemoveObject(&D_007812C0, sp0);
+        attachActor__9MagSystemiii(&g_magSystem, gamGetChrID(&g_gamMan, sp0), -1, 0);
+        gamRemoveObject(&g_gamMan, sp0);
         sp0 = 0;
         achrSetValue((ACHRstat *)m_objStat, 0x67, &sp0);
     }
@@ -1175,11 +1175,11 @@ EmyMain::~EmyMain()
             ((void (*)(char *, int))entry->m_pfn)((char *)out + entry->m_delta, 3);
         }
     }
-    if (taskIsAlive(&D_007A3D80, m_moveTaskID) != 0) {
-        taskKill(&D_007A3D80, m_moveTaskID);
+    if (taskIsAlive(&g_gamTaskMan, m_moveTaskID) != 0) {
+        taskKill(&g_gamTaskMan, m_moveTaskID);
     }
-    if (taskIsAlive(&D_007A3D80, m_turnTaskID) != 0) {
-        taskKill(&D_007A3D80, m_turnTaskID);
+    if (taskIsAlive(&g_gamTaskMan, m_turnTaskID) != 0) {
+        taskKill(&g_gamTaskMan, m_turnTaskID);
     }
 }
 
@@ -1191,7 +1191,7 @@ extern "C" int emyMakeBrain(EmyMain *self, int arg1, const EmyBrainParam *param)
     int cols = param->m_cols;
     int rows = param->m_rows;
     const signed char *data = param->m_data;
-    EmyBrainPair *buf = (EmyBrainPair *)D_006E9800.alloc(cols * 2, D_002F14B8, 0x91, 0, 2);
+    EmyBrainPair *buf = (EmyBrainPair *)g_bedMemory.alloc(cols * 2, D_002F14B8, 0x91, 0, 2);
 
     if (rows != 0) {
         do {
@@ -1262,21 +1262,21 @@ extern "C" int emySetParam(EmyMain *self, const NorInitParam *theParam)
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x200000;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400000;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x20000000;
-    gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
-    gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
-    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+    gamSetObjFlag(&g_gamMan, self->m_id, 0x40);
+    gamClearObjFlag(&g_gamMan, self->m_id, 0x10000000);
+    gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
     float rot = 3.1415926f;
     achrSetValue(((ACHRstat *)self->m_objStat), 0x1105, &rot);
-    NorInitParam *param = (NorInitParam *)D_006E9800.alloc(sizeof(NorInitParam), D_002F14B8, 0xD3, 0, 2);
+    NorInitParam *param = (NorInitParam *)g_bedMemory.alloc(sizeof(NorInitParam), D_002F14B8, 0xD3, 0, 2);
     *param = *theParam;
     achrSetValue(((ACHRstat *)self->m_objStat), 7, &zero);
     achrSetValue(((ACHRstat *)self->m_objStat), 6, param);
     achrGetValue(((ACHRstat *)self->m_objStat), 0x59, pos);
     achrSetValue(((ACHRstat *)self->m_objStat), 5, pos);
-    unsigned int chrNo = gamGetUid(&D_007812C0, self->m_id);
+    unsigned int chrNo = gamGetUid(&g_gamMan, self->m_id);
     unsigned short *hpPtr = &hp;
-    unqGetValue((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1C, hpPtr);
-    unqGetValue((GamUnqMan *)D_007812C0.m_unq, chrNo, 0x1F, &range);
+    unqGetValue((GamUnqMan *)g_gamMan.m_unq, chrNo, 0x1C, hpPtr);
+    unqGetValue((GamUnqMan *)g_gamMan.m_unq, chrNo, 0x1F, &range);
     hp = utlRandRange(hp - range, hp + range);
     achrSetValue(((ACHRstat *)self->m_objStat), 0x1B, hpPtr);
     self->m_maxHp = hp;
@@ -1459,9 +1459,9 @@ extern "C" int emySetParam(EmyMain *self, const NorInitParam *theParam)
     self->m_motSpeed = utlRandFloat(speed * 0.9f, speed * 1.1f);
     heapFree(param);
     self->m_moveTask = new TskEnemyMove;
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_moveTask, 0, &self->m_moveTaskID, 0x11);
+    taskAdd(&g_gamTaskMan, 1, -1, 1, 0, self->m_moveTask, 0, &self->m_moveTaskID, 0x11);
     self->m_turnTask = new TskEnemyTurn;
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_turnTask, 0, &self->m_turnTaskID, 0x11);
+    taskAdd(&g_gamTaskMan, 1, -1, 1, 0, self->m_turnTask, 0, &self->m_turnTaskID, 0x11);
     return 0;
 }
 
@@ -1480,40 +1480,40 @@ extern "C" void updateState__7EmyMain(EmyMain *self)
 
 INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1290);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F12A0);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyDefaultActorSnd);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F12D0);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_pigActorSoundIds);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1300);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_hfmActorSoundIds);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1330);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_norActorSoundIds);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1360);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyBodyRadii);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1390);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyAimRadii);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F13C0);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyAimWeights);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F13F0);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyPainSoundsCaseZero);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1400);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyPainSoundsCaseOne);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1410);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyPainSoundsCaseTwo);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1420);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyPainSoundsCaseThree);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1430);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyPainSoundsCaseFour);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1440);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyPainSoundsCaseFive);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1450);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyPainSoundsCaseSix);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1460);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyPainSoundsCaseSeven);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F1470);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emySectaTypeTable);
 
 INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F14A0);
 
-INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F14B0);
+INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", s_emyDefaultCallback);
 
 INCLUDE_RODATA("asm/nonmatchings/emy/emy_main", D_002F14B8);

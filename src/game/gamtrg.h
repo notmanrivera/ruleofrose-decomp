@@ -352,7 +352,7 @@ public:
     virtual ~ACHRstat();
 };
 
-// GamMan::m_pc and GamMan::m_dog (D_007812C0 + 0x22090 and + 0x22094),
+// GamMan::m_pc and GamMan::m_dog (g_gamMan + 0x22090 and + 0x22094),
 // which decompiled code reaches by their own addresses. Declared here, not
 // in game/gamman.h: two more names there change ee-gcc 2.96's code for
 // mnu/mnuSelectLanguage selectLanguageShowText, which uses neither.
@@ -456,7 +456,7 @@ enum {
     MAPSCALE_MAP_Y,
     MAPSCALE_NUM
 };
-extern const float D_002FC748[26];
+extern const float g_mapScaleTable[26];
 
 // A marker on the map menu's map: mapGetMarkers fills two, kind 1 from the
 // player's position and yaw, kind 2 from bwnGetPos / bwnGetRot;

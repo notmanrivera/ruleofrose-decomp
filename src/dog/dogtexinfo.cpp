@@ -7,7 +7,7 @@
 #include "sdk/string.h"
 #include "include_asm.h"
 
-extern BedMemory D_006E9800;     // the global heap
+extern BedMemory g_bedMemory;     // the global heap
 
 // utl/utlfile, utl/utlmisc.
 void utlStrCopy(char *theDest, int theSize, const char *theSrc);
@@ -100,14 +100,14 @@ void DogTexInfo::create(int theMax)
     release();
     m_max_tex = theMax;
     int size = theMax * sizeof(tag_I3dTexInfo_s);
-    m_tex_info = (tag_I3dTexInfo_s *)D_006E9800.alloc(size, -1);
+    m_tex_info = (tag_I3dTexInfo_s *)g_bedMemory.alloc(size, -1);
 
 
 
     ASSERT(m_tex_info);
     memset(m_tex_info, 0, size);
     size = theMax * sizeof(DogTexData);
-    m_tex_data = (DogTexData *)D_006E9800.alloc(size, -1);
+    m_tex_data = (DogTexData *)g_bedMemory.alloc(size, -1);
 
 
     ASSERT(m_tex_data);
@@ -152,12 +152,12 @@ void DogTexInfo::release()
         if (m_num_tex > 0) {
             for (int i = 0; i < m_num_tex; i++) {
                 if (m_tex_data[i].m_own && m_tex_data[i].m_data) {
-                    D_006E9800.free(m_tex_data[i].m_data);
+                    g_bedMemory.free(m_tex_data[i].m_data);
                     m_tex_data[i].m_data = 0;
                 }
             }
         }
-        D_006E9800.free(m_tex_data);
+        g_bedMemory.free(m_tex_data);
         m_tex_data = 0;
     }
     if (m_tex_info) {
@@ -173,7 +173,7 @@ void DogTexInfo::release()
                 }
             }
         }
-        D_006E9800.free(m_tex_info);
+        g_bedMemory.free(m_tex_info);
         m_tex_info = 0;
     }
     clear();
@@ -269,7 +269,7 @@ void DogTexInfo::releaseTex(int theN)
                 ASSERT(p);
                 if (p) {
                     if (p->m_own) {
-                        D_006E9800.free(p->m_data);
+                        g_bedMemory.free(p->m_data);
                     }
                     memset(p, 0, sizeof(DogTexData));
                 }
@@ -498,11 +498,11 @@ int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int 
         int size = tm2GetSize((Tm2Header *)theTM2);
         void *p;
         if (tm2GetSize((Tm2Header *)theTM2) == 0) {
-            p = D_006E9800.alloc(size, __FILE__, __LINE__, place, 0);
+            p = g_bedMemory.alloc(size, __FILE__, __LINE__, place, 0);
         } else {
 
 
-            p = D_006E9800.alloc(size, __FILE__, __LINE__, place, 2);
+            p = g_bedMemory.alloc(size, __FILE__, __LINE__, place, 2);
         }
         if (!p) {
             return -2;

@@ -19,8 +19,8 @@ struct Vec4_2DC0 {
     float x, y, z, w;
     Vec4_2DC0() { x = y = z = 0.0f; w = 1.0f; }
 } __attribute__((aligned(16)));
-extern char D_002E5884;
-extern char D_002E5888;
+extern char s_utlDoorStateOneArg;
+extern char s_utlDoorStateTwoArg;
 extern "C" int gamQueryDoor(GamMan *, int, int, void *, void *);
 extern "C" float vecDist__FPCfT0(const float *, const float *);
 static inline void wrapAngle_2DC0(float *theAng)
@@ -53,7 +53,7 @@ extern const char D_002E5830[];
 extern const char D_002E57B8[];
 extern "C" int X_utlCheckUidFlag2(int theA) asm("utlCheckUidFlag2");
 extern "C" int gamGetValue(GamMan *, unsigned int, int, void *);   // unk/001D1BEC.h
-static inline GamUnqMan *gamSub22220() { GamMan *g = &D_007812C0; return g->getUnqMan(); }
+static inline GamUnqMan *gamSub22220() { GamMan *g = &g_gamMan; return g->getUnqMan(); }
 #include "game/gamflags.h"
 struct TblSound {
     int m_oid;
@@ -94,9 +94,9 @@ extern "C" const char *utlGetSoundName(int theN)
 extern "C" int utlPlaySe(int theOID, EffVec4 *thePos)
 {
     if (thePos) {
-        gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, thePos, 0);
+        gamSndPlaySeAt((GamSndMan *)(getSnd(&g_gamMan)), theOID, 1, thePos, 0);
     } else {
-        gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), theOID, 1, 0, 0);
+        gamSndPlaySeAt((GamSndMan *)(getSnd(&g_gamMan)), theOID, 1, 0, 0);
     }
 #ifdef AVOID_UB
     return 0;                       // the original returns nothing here
@@ -146,11 +146,11 @@ extern "C" int utlPlaySound(int theN, int theFade, EffVec4 *thePos)
     int oid = utlGetSoundId(theN);
     if (oid) {
         if (thePos) {
-            gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, thePos, 0);
+            gamSndPlaySeAt((GamSndMan *)(getSnd(&g_gamMan)), oid, 1, thePos, 0);
         } else if (theFade > 0) {
             taskAddFrameFunc(oid, theFade);
         } else {
-            gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
+            gamSndPlaySeAt((GamSndMan *)(getSnd(&g_gamMan)), oid, 1, 0, 0);
         }
     }
 #ifdef AVOID_UB
@@ -164,9 +164,9 @@ extern "C" void utlPlaySoundOnce(int theN)
     int oid = utlGetSoundId(theN);
 
     if (oid == 0) return;
-    if (gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) return;
+    if (gamSndSeMessage((GamSndMan *)(getSnd(&g_gamMan)), oid, 0x16, 0) != 0) return;
     {
-        gamSndPlaySeAt((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0, 0);
+        gamSndPlaySeAt((GamSndMan *)(getSnd(&g_gamMan)), oid, 1, 0, 0);
     }
 }
 
@@ -175,8 +175,8 @@ extern "C" int utlStopSound(int theN)
 {
     int oid = utlGetSoundId(theN);
 
-    if (oid && gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 0x16, 0) != 0) {
-        gamSndSeMessage((GamSndMan *)(getSnd(&D_007812C0)), oid, 1, 0);
+    if (oid && gamSndSeMessage((GamSndMan *)(getSnd(&g_gamMan)), oid, 0x16, 0) != 0) {
+        gamSndSeMessage((GamSndMan *)(getSnd(&g_gamMan)), oid, 1, 0);
     }
 #ifdef AVOID_UB
     return 0;                       // the original returns nothing here
@@ -240,7 +240,7 @@ extern "C" void utlPlaySound4(int theA, int theB, int theC, int theD)
 
 extern "C" void utlGetPos(DogVector *theOut, int theA)
 {
-    gamGetPos(&D_007812C0, theA, (float *)theOut);
+    gamGetPos(&g_gamMan, theA, (float *)theOut);
 }
 
 
@@ -248,7 +248,7 @@ extern "C" int utlIsEnemyInDamage(int theOID)
 {
 #line 575
     ASSERT_S(theOID != 0, D_002E57A8);
-    return emyManIsInDamage(&D_007B2140, theOID);
+    return emyManIsInDamage(&g_emyManager, theOID);
 }
 
 
@@ -256,7 +256,7 @@ extern "C" int utlCanBeBitten(int theOID)
 {
 #line 584
     ASSERT_S(theOID != 0, D_002E57A8);
-    return emyManCanBeBitten(&D_007B2140, theOID);
+    return emyManCanBeBitten(&g_emyManager, theOID);
 }
 
 
@@ -283,7 +283,7 @@ extern "C" unsigned long long utlFindAVFchr(float *theOut, unsigned int theA)
     unsigned long long ret = 0;
     int found = 0;
     Vec4_2DC0 pos;
-    GamList<ObjStat *> *list = D_007812C0.getAVFchrListPtr();
+    GamList<ObjStat *> *list = g_gamMan.getAVFchrListPtr();
 
     for (GamList<ObjStat *>::iterator it = list->begin(); it != list->end(); it++) {
         if (theA == (*it)->getUID()) {
@@ -306,7 +306,7 @@ extern "C" unsigned long long utlFindAVFchr(float *theOut, unsigned int theA)
 
 extern "C" ObjStat *utlFindVFchr(int theUid)
 {
-    GamList<ObjStat *> *list = D_007812C0.getVFchrListPtr();
+    GamList<ObjStat *> *list = g_gamMan.getVFchrListPtr();
 
     for (GamList<ObjStat *>::iterator it = list->begin(); it != list->end(); it++) {
         ObjStat *obj = *it;
@@ -337,17 +337,17 @@ INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5830);
 
 INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5878);
 
-INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5884);
+INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", s_utlDoorStateOneArg);
 
-INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", D_002E5888);
+INCLUDE_RODATA("asm/nonmatchings/utl/utlgame", s_utlDoorStateTwoArg);
 
 extern "C" int utlFindDoor(UtlFindInfo *theOut, int theA, int theB, const float *thePos)
 {
     // the space key: rodata 0x2E588C (splat put it in this function's .s)
     static const int D_002E588C = ' ';
     float best = 1000000.0f;
-    GamList<FCHRstat *>::iterator end = D_007812C0.getFchrListPtr()->end();
-    GamList<FCHRstat *>::iterator it = D_007812C0.getFchrListPtr()->begin();
+    GamList<FCHRstat *>::iterator end = g_gamMan.getFchrListPtr()->end();
+    GamList<FCHRstat *>::iterator it = g_gamMan.getFchrListPtr()->begin();
 
     for (; it != end; it++) {
         if ((((unsigned int)(*it)->getOID() >> 0x17) & 0x1F) != 9) {
@@ -357,7 +357,7 @@ extern "C" int utlFindDoor(UtlFindInfo *theOut, int theA, int theB, const float 
         int ids[2];
 
         fchrGetValue(*it, 0x41, &kind);
-        gamQueryDoor(&D_007812C0, kind, 0xC, ids, 0);
+        gamQueryDoor(&g_gamMan, kind, 0xC, ids, 0);
         if (!((theA == ids[0] && theB == ids[1]) ||
               (theA == ids[1] && theB == ids[0]))) {
             continue;
@@ -378,11 +378,11 @@ extern "C" int utlFindDoor(UtlFindInfo *theOut, int theA, int theB, const float 
         theOut->m_oid = ids[0];
         theOut->m_uid = ids[1];
         theOut->m_obj = *it;
-        if (gamQueryDoor(&D_007812C0, kind, 2, &D_002E5884, 0)) {
+        if (gamQueryDoor(&g_gamMan, kind, 2, &s_utlDoorStateOneArg, 0)) {
             theOut->m_state = 1;
-        } else if (gamQueryDoor(&D_007812C0, kind, 2, &D_002E5888, 0)) {
+        } else if (gamQueryDoor(&g_gamMan, kind, 2, &s_utlDoorStateTwoArg, 0)) {
             theOut->m_state = 2;
-        } else if (gamQueryDoor(&D_007812C0, kind, 2, (void *)&D_002E588C, 0)) {
+        } else if (gamQueryDoor(&g_gamMan, kind, 2, (void *)&D_002E588C, 0)) {
             theOut->m_state = 3;
             theOut->m_ang += 3.141593f;
             while (theOut->m_ang < -3.141593f) {
@@ -400,7 +400,7 @@ extern "C" int utlFindDoor(UtlFindInfo *theOut, int theA, int theB, const float 
 
 extern "C" unsigned long long utlFindFchr(float *theOut, int theA)
 {
-    GamList<FCHRstat *> *list = D_007812C0.getFchrListPtr();
+    GamList<FCHRstat *> *list = g_gamMan.getFchrListPtr();
 
     for (GamList<FCHRstat *>::iterator it = list->begin(); it != list->end(); it++) {
         if (theA == (*it)->getUID()) {
@@ -437,7 +437,7 @@ extern "C" int utlGetItemSmells(int *theOut, int theMax, int theA)
 
 extern "C" void utlTakeItem(int theA)
 {
-    GamMan *g = &D_007812C0;
+    GamMan *g = &g_gamMan;
     int v = 0;
 
     gamGetValue(g, theA, 2, &v);
@@ -467,17 +467,17 @@ extern "C" void utlCheckUidFlag2(unsigned short theA)
 
 extern "C" void utlShowItemObject(int theA)
 {
-    gamShowItemObject(&D_007812C0, theA);
+    gamShowItemObject(&g_gamMan, theA);
 }
 
 extern "C" int utlExists(int arg0)
 {
-    return gamExists(&D_007812C0, arg0);
+    return gamExists(&g_gamMan, arg0);
 }
 
 extern "C" int func_0010346C()
 {
-    if (D_007B2060->m_flags & 4) {
+    if (g_magGameBits->m_flags & 4) {
         return 1;
     }
     return 0;
@@ -487,7 +487,7 @@ extern "C" int func_00103484()
 {
     int v = 0;
 
-    gamQuery(&D_007812C0, 0x12, &v);
+    gamQuery(&g_gamMan, 0x12, &v);
     return v != 0;
 }
 
@@ -495,18 +495,18 @@ extern "C" int utlGetMapNo()
 {
     int v;
 
-    gamQuery(&D_007812C0, 5, &v);
+    gamQuery(&g_gamMan, 5, &v);
     return v;
 }
 
 extern "C" short utlGetChrID(int theA)
 {
-    return gamGetChrID(&D_007812C0, theA);
+    return gamGetChrID(&g_gamMan, theA);
 }
 
 extern "C" float utlGetBodyPos(void *theOut, int theId, int theFlag)
 {
-    int id = (short)gamGetChrID(&D_007812C0, theId);
+    int id = (short)gamGetChrID(&g_gamMan, theId);
     float r = 0.0f;
     if ((unsigned int)id < 0x80U) {
         DogActor *actor = &D_006FE6A0[id];
@@ -515,9 +515,9 @@ extern "C" float utlGetBodyPos(void *theOut, int theId, int theFlag)
         ASSERT_S(n >= 0, D_002E5800);
         actor->vfunc18(*(DogVector *)theOut, n);
         if (theFlag) {
-            r = emyManGetBodyRadius(&D_007B2140, theId);
+            r = emyManGetBodyRadius(&g_emyManager, theId);
         } else {
-            r = emyManGetAimRadius(&D_007B2140, theId);
+            r = emyManGetAimRadius(&g_emyManager, theId);
         }
     }
     return r;
@@ -576,7 +576,7 @@ static inline int nodeIndexByName_376C(DogActor *self, const char *p)
 extern "C" int utlListEnemiesNear(UtlEnemyInfoBuf *theOut, const DogVector *thePos, float theAng,
                              int theMode, int theFlg, float theDist)
 {
-    GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
+    GamList<ACHRstat *> *list = g_gamMan.getAchrListPtr();
     int count = 0;
 
     theOut->m_count = 0;
@@ -612,9 +612,9 @@ extern "C" int utlListEnemiesNear(UtlEnemyInfoBuf *theOut, const DogVector *theP
                     if (theMode == 0) {
                         theOut->m_info[count].m_radius = 0.0f;
                     } else if (theMode == 1) {
-                        theOut->m_info[count].m_radius = emyManGetBodyRadius(&D_007B2140, oid);
+                        theOut->m_info[count].m_radius = emyManGetBodyRadius(&g_emyManager, oid);
                     } else {
-                        theOut->m_info[count].m_radius = emyManGetAimRadius(&D_007B2140, oid);
+                        theOut->m_info[count].m_radius = emyManGetAimRadius(&g_emyManager, oid);
                     }
                 }
                 theOut->m_info[count].m_dist = vecDistYaw__FPCfPfT0(&thePos->m_x, &theOut->m_info[count].m_ang, &theOut->m_info[count].m_pos.m_x);
@@ -635,7 +635,7 @@ extern "C" int utlListEnemiesNear(UtlEnemyInfoBuf *theOut, const DogVector *theP
 
 extern "C" int utlListEnemies(UtlEnemyInfoBuf *theOut, int theFlg)
 {
-    GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
+    GamList<ACHRstat *> *list = g_gamMan.getAchrListPtr();
     int count = 0;
 
     theOut->m_count = 0;
@@ -668,7 +668,7 @@ extern "C" int utlListEnemies(UtlEnemyInfoBuf *theOut, int theFlg)
                     } else {
                         theOut->m_info[count].m_pos = actor->m_pos;
                     }
-                    theOut->m_info[count].m_radius = emyManGetBodyRadius(&D_007B2140, oid);
+                    theOut->m_info[count].m_radius = emyManGetBodyRadius(&g_emyManager, oid);
                 }
                 count++;
                 if (count >= UtlEnemyInfoBuf::MAX_INFO) {
@@ -686,7 +686,7 @@ struct UtlEnemySub { int m_obj_id; int m_uid; };
 extern "C" int utlListItems(UtlEnemyInfo *theOut, int theFlg)
 {
     int count = 0;
-    GamList<ObjStat *> *list = D_007812C0.getAVFchrListPtr();
+    GamList<ObjStat *> *list = g_gamMan.getAVFchrListPtr();
     GamList<ObjStat *>::iterator end = list->end();
     GamList<ObjStat *>::iterator it = list->begin();
     if (it != end) {
@@ -712,7 +712,7 @@ extern "C" int utlListItems(UtlEnemyInfo *theOut, int theFlg)
 
 extern "C" int utlBeginMenu()
 {
-    GamMan *g = &D_007812C0;
+    GamMan *g = &g_gamMan;
 
     if (g->gamIsMenuOpen()) {
         return 0;

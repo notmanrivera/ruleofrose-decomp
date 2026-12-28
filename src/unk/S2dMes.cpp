@@ -41,8 +41,8 @@ void s2dMesClose(S2dMes *arg0);
 int s2dMesIsOpen(S2dMes *arg0);
 void s2dMesLoad(S2dMes *arg0);
 }
-extern int D_00299990[];
-extern int D_002999B0[];
+extern int g_sprOpaqueWhiteRgba[];
+extern int g_sprClearWhiteRgba[];
 
 inline void *operator new(size_t, void *p) { return p; }
 
@@ -208,7 +208,7 @@ MnuSpriteKey D_0029AE28[] = {
     { { 0x6 }, { 28, 0, 0, 0, -16, -16 } },
     { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
 };
-MnuSpriteKey D_0029AE60[] = {
+MnuSpriteKey s_mesDigitKeysA[] = {
     { { 0x3 }, { 29, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 30, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 31, -48, -128, 0, -16, -16 } },
@@ -219,7 +219,7 @@ MnuSpriteKey D_0029AE60[] = {
     { { 0x3 }, { 36, -48, -128, 0, -16, -16 } },
     { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
 };
-MnuSpriteKey D_0029AF60[] = {
+MnuSpriteKey s_mesDigitKeysB[] = {
     { { 0x3 }, { 37, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 38, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 39, -48, -128, 0, -16, -16 } },
@@ -230,7 +230,7 @@ MnuSpriteKey D_0029AF60[] = {
     { { 0x3 }, { 44, -48, -128, 0, -16, -16 } },
     { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
 };
-MnuSpriteKey D_0029B060[] = {
+MnuSpriteKey s_mesDigitKeysC[] = {
     { { 0x3 }, { 45, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 46, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 47, -48, -128, 0, -16, -16 } },
@@ -241,7 +241,7 @@ MnuSpriteKey D_0029B060[] = {
     { { 0x3 }, { 52, -48, -128, 0, -16, -16 } },
     { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
 };
-MnuSpriteKey D_0029B160[] = {
+MnuSpriteKey s_mesDigitKeysD[] = {
     { { 0x3 }, { 53, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 54, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 55, -48, -128, 0, -16, -16 } },
@@ -252,7 +252,7 @@ MnuSpriteKey D_0029B160[] = {
     { { 0x3 }, { 60, -48, -128, 0, -16, -16 } },
     { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
 };
-MnuSpriteKey D_0029B260[] = {
+MnuSpriteKey s_mesDigitKeysE[] = {
     { { 0x3 }, { 61, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 62, -48, -128, 0, -16, -16 } },
     { { 0x3 }, { 63, -48, -128, 0, -16, -16 } },
@@ -303,36 +303,36 @@ MnuSpriteKey D_0029B558[] = {
     { { 0x5 }, { 78, 0, 0, 0, -16, -16 } },
     { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
 };
-MnuSpriteTrack D_0029B590[] = {
+MnuSpriteTrack s_mesIconPrimaryTracks[] = {
     { 0, -1, D_0029A9B8 },
     { 0, -1, D_0029A9F0 },
     { -1, -1, 0 },
 };
 
 MnuSpriteTrack D_0029B5B8[] = {
-    { 0, -1, D_0029AE60 },
-    { 0, -1, D_0029AF60 },
-    { 0, -1, D_0029B060 },
-    { 0, -1, D_0029B160 },
-    { 0, -1, D_0029B260 },
+    { 0, -1, s_mesDigitKeysA },
+    { 0, -1, s_mesDigitKeysB },
+    { 0, -1, s_mesDigitKeysC },
+    { 0, -1, s_mesDigitKeysD },
+    { 0, -1, s_mesDigitKeysE },
     { -1, -1, 0 },
 };
 
 MnuSpriteTrack D_0029B600[] = {
-    { 0, -1, D_0029AE60 },
-    { 0, -1, D_0029AF60 },
-    { 0, -1, D_0029B060 },
-    { 0, -1, D_0029B160 },
-    { 0, -1, D_0029B260 },
+    { 0, -1, s_mesDigitKeysA },
+    { 0, -1, s_mesDigitKeysB },
+    { 0, -1, s_mesDigitKeysC },
+    { 0, -1, s_mesDigitKeysD },
+    { 0, -1, s_mesDigitKeysE },
     { -1, -1, 0 },
 };
 
 MnuSpriteTrack D_0029B648[] = {
-    { 0, -1, D_0029AE60 },
-    { 0, -1, D_0029AF60 },
-    { 0, -1, D_0029B060 },
-    { 0, -1, D_0029B160 },
-    { 0, -1, D_0029B260 },
+    { 0, -1, s_mesDigitKeysA },
+    { 0, -1, s_mesDigitKeysB },
+    { 0, -1, s_mesDigitKeysC },
+    { 0, -1, s_mesDigitKeysD },
+    { 0, -1, s_mesDigitKeysE },
     { -1, -1, 0 },
 };
 
@@ -402,7 +402,7 @@ MnuSpriteTrack D_0029B7C0[] = {
 int D_0029B7D8[4] = { 255, 0, 0, 0 };
 int D_0029B7E8[4] = { 255, 0, 0, 128 };
 MnuRpkInitEnt D_0029B7F8[] = {
-    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 524288 }, D_0029B590 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 524288 }, s_mesIconPrimaryTracks },
     { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B690 },
     { 2, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B6D0 },
     { 3, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B5B8 },
@@ -418,16 +418,16 @@ MnuRpkInitEnt D_0029B7F8[] = {
     { 13, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B790 },
     { 14, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B7A8 },
     { 15, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B7C0 },
-    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, D_0029B590 },
+    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, s_mesIconPrimaryTracks },
 };
 
-int D_0029BB70[14] = { 3, 4, 5, 1, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
-int D_0029BBA8[14] = { 0 };
-int D_0029BBE0[14] = { 0 };
-int D_0029BC18[14] = { 0 };
-int D_0029BC50[14] = { 0 };
-int D_0029BC88[14] = { 0 };
-int D_0029BCC0[14] = { 0 };
+int s_mesSprMap[14] = { 3, 4, 5, 1, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+int g_mesSavedFlipFlags[14] = { 0 };
+int s_mesIconSavedShiftX[14] = { 0 };
+int s_mesIconSavedShiftXAlt[14] = { 0 };
+int s_mesIconSavedPosX[14] = { 0 };
+int s_mesIconSavedPosY[14] = { 0 };
+int g_mesSavedVis[14] = { 0 };
 
 S2dMes::S2dMes()
 {
@@ -636,7 +636,7 @@ extern "C" int s2dMesStepRoomName(S2dMes *arg0)
         mes->m_subState = 6;
         mes->m_text[0] = 0;
         const char *name = 0;
-        WrdRoom *info = wrdGetRoom(&D_00298EE0, mes->m_roomNo);
+        WrdRoom *info = wrdGetRoom(&g_wrdSrv, mes->m_roomNo);
         if (info != 0) {
             name = info->m_strings[2];
         }
@@ -655,7 +655,7 @@ extern "C" int s2dMesStepRoomName(S2dMes *arg0)
         MnuRpk *rpk = &mes->m_rpk;
         rpk->m_sprTbl[2].m_basePos[0] = 0x9C0;
         rpk->m_sprTbl[2].m_basePos[1] = 0x17C0;
-        sprFadeInIfHidden(rpk, 2, mes->m_fadeFrames, D_002999B0, D_00299990);
+        sprFadeInIfHidden(rpk, 2, mes->m_fadeFrames, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
         break;
     }
     case 6:
@@ -665,7 +665,7 @@ extern "C" int s2dMesStepRoomName(S2dMes *arg0)
         break;
     case 15:
         mes->m_fadeTimer = 0;
-        sprFadeOutIfShown(&mes->m_rpk, 2, mes->m_fadeFrames, D_002999B0, D_00299990);
+        sprFadeOutIfShown(&mes->m_rpk, 2, mes->m_fadeFrames, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
         sceneFadeOutWindow(&mes->m_system->m_scene, mes->m_winId, mes->m_fadeFrames, 0, 0x80);
         mes->m_subState = 0xE;
         break;
@@ -690,7 +690,7 @@ extern "C" int s2dMesSetOffset(S2dMes *arg0, int arg1, int arg2, int arg3)
         return 0;
     }
     sub = &arg0->m_rpk;
-    idx = D_0029BB70[arg1];
+    idx = s_mesSprMap[arg1];
     sub->m_sprTbl[idx].m_shiftX = arg2;
     sub->m_sprTbl[idx].m_shiftY = arg3;
     return 1;
@@ -705,7 +705,7 @@ extern "C" int s2dMesSetOffset3(S2dMes *arg0, int arg1, int arg2, int arg3, int 
         return 0;
     }
     sub = &arg0->m_rpk;
-    idx = D_0029BB70[arg1];
+    idx = s_mesSprMap[arg1];
     sub->m_sprTbl[idx].m_shiftX = arg2;
     sub->m_sprTbl[idx].m_shiftY = arg3;
     sub->m_sprTbl[idx].m_shiftZ = arg4;
@@ -721,7 +721,7 @@ extern "C" int s2dMesSetPos(S2dMes *arg0, int arg1, int arg2, int arg3)
         return 0;
     }
     sub = &arg0->m_rpk;
-    idx = D_0029BB70[arg1];
+    idx = s_mesSprMap[arg1];
     sub->m_sprTbl[idx].m_basePos[0] = arg2;
     sub->m_sprTbl[idx].m_basePos[1] = arg3;
     return 1;
@@ -736,7 +736,7 @@ extern "C" int s2dMesSetPos3(S2dMes *arg0, int arg1, int arg2, int arg3, int arg
         return 0;
     }
     sub = &arg0->m_rpk;
-    idx = D_0029BB70[arg1];
+    idx = s_mesSprMap[arg1];
     sub->m_sprTbl[idx].m_basePos[0] = arg2;
     sub->m_sprTbl[idx].m_basePos[1] = arg3;
     sub->m_sprTbl[idx].m_basePos[2] = arg4;
@@ -751,7 +751,7 @@ extern "C" int s2dMesSetShown(S2dMes *arg0, int arg1, int arg2)
     if (arg1 >= 0xE) {
         return 0;
     }
-    arg0->m_rpk.m_sprTbl[D_0029BB70[arg1]].m_vis10 = flag;
+    arg0->m_rpk.m_sprTbl[s_mesSprMap[arg1]].m_vis10 = flag;
     return 1;
 }
 
@@ -763,7 +763,7 @@ extern "C" int s2dMesSetAnimated(S2dMes *arg0, int arg1, int arg2)
     if (arg1 >= 0xE) {
         return 0;
     }
-    arg0->m_rpk.m_sprTbl[D_0029BB70[arg1]].m_vis0C = flag;
+    arg0->m_rpk.m_sprTbl[s_mesSprMap[arg1]].m_vis0C = flag;
     return 1;
 }
 
@@ -772,7 +772,7 @@ extern "C" int s2dMesSetTrackNo(S2dMes *arg0, int arg1, int arg2)
     if (arg1 >= 0xE) {
         return 0;
     }
-    int id = D_0029BB70[arg1];
+    int id = s_mesSprMap[arg1];
     sprSetTrackNo(&arg0->m_rpk, id, arg2);
     return 1;
 }
@@ -783,7 +783,7 @@ extern "C" int s2dMesFadeIn(S2dMes *arg0, int arg1, int arg2)
 
     var_v0 = 0;
     if (arg1 < 0xE) {
-        sprSetColorFade(&arg0->m_rpk, D_0029BB70[arg1], 1, arg2, D_002999B0, D_00299990);
+        sprSetColorFade(&arg0->m_rpk, s_mesSprMap[arg1], 1, arg2, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
         var_v0 = 1;
     }
     return var_v0;
@@ -799,10 +799,10 @@ extern "C" int s2dMesFadeOut(S2dMes *arg0, int arg1, int arg2)
         return 0;
     }
     sub = &arg0->m_rpk;
-    entry = D_0029BB70[arg1];
+    entry = s_mesSprMap[arg1];
     idx = entry;
     if (sub->m_sprTbl[idx].m_vis10 != 0) {
-        sprFadeOutIfShown(sub, entry, arg2, D_002999B0, D_00299990);
+        sprFadeOutIfShown(sub, entry, arg2, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
     }
     return 1;
 }
@@ -816,7 +816,7 @@ extern "C" int s2dMesResetColor(S2dMes *arg0, int arg1)
         return 0;
     }
     sub = &arg0->m_rpk;
-    idx = D_0029BB70[arg1];
+    idx = s_mesSprMap[arg1];
     sub->m_sprTbl[idx].m_rgba[0] = 0x80;
     sub->m_sprTbl[idx].m_rgba[1] = 0x80;
     sub->m_sprTbl[idx].m_rgba[2] = 0x80;
@@ -831,7 +831,7 @@ extern "C" int s2dMesSetFlag2(S2dMes *arg0, int arg1)
     if (arg1 >= 0xE) {
         return 0;
     }
-    int offset = D_0029BB70[arg1] * sizeof(MnuSprElem);
+    int offset = s_mesSprMap[arg1] * sizeof(MnuSprElem);
     p = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(arg0->m_rpk.m_sprTbl));
     p->m_flags |= 2;
     return 1;
@@ -844,7 +844,7 @@ extern "C" int s2dMesClearFlag2(S2dMes *arg0, int arg1)
     if (arg1 >= 0xE) {
         return 0;
     }
-    int offset = D_0029BB70[arg1] * sizeof(MnuSprElem);
+    int offset = s_mesSprMap[arg1] * sizeof(MnuSprElem);
     p = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(arg0->m_rpk.m_sprTbl));
     p->m_flags &= ~2;
     return 1;
@@ -859,13 +859,13 @@ extern "C" int s2dMesSaveIcon(S2dMes *arg0, int arg1)
     if (arg1 >= 0xE) {
         return 0;
     }
-    temp_a0 = D_0029BB70[arg1];
-    D_0029BBA8[arg1] = rpk->m_sprTbl[temp_a0].m_flags & 2;
-    D_0029BBE0[arg1] = rpk->m_sprTbl[temp_a0].m_shiftX;
-    D_0029BC18[arg1] = rpk->m_sprTbl[temp_a0].m_shiftX;
-    D_0029BC50[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[0];
-    D_0029BC88[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[1];
-    D_0029BCC0[arg1] = rpk->m_sprTbl[temp_a0].m_vis10;
+    temp_a0 = s_mesSprMap[arg1];
+    g_mesSavedFlipFlags[arg1] = rpk->m_sprTbl[temp_a0].m_flags & 2;
+    s_mesIconSavedShiftX[arg1] = rpk->m_sprTbl[temp_a0].m_shiftX;
+    s_mesIconSavedShiftXAlt[arg1] = rpk->m_sprTbl[temp_a0].m_shiftX;
+    s_mesIconSavedPosX[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[0];
+    s_mesIconSavedPosY[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[1];
+    g_mesSavedVis[arg1] = rpk->m_sprTbl[temp_a0].m_vis10;
     return 1;
 }
 
@@ -881,18 +881,18 @@ extern "C" int s2dMesRestoreIcon(S2dMes *arg0, int arg1)
     if (arg1 >= 0xE) {
         return 0;
     }
-    int idx = D_0029BB70[arg1];
-    if (D_0029BBA8[arg1] == 2) {
-        sprSetFlag(&arg0->m_rpk, idx, D_0029BBA8[arg1]);
+    int idx = s_mesSprMap[arg1];
+    if (g_mesSavedFlipFlags[arg1] == 2) {
+        sprSetFlag(&arg0->m_rpk, idx, g_mesSavedFlipFlags[arg1]);
     } else {
         sprClrFlag(&arg0->m_rpk, idx, 2);
     }
-    sprUnk58(&arg0->m_rpk, idx, D_0029BBE0[arg1]);
-    sprUnk58(&arg0->m_rpk, idx, D_0029BC18[arg1]);
-    sprX(&arg0->m_rpk, idx, D_0029BC50[arg1]);
-    sprY(&arg0->m_rpk, idx, D_0029BC88[arg1]);
-    sprVis(&arg0->m_rpk, idx, D_0029BCC0[arg1]);
-    if (D_0029BCC0[arg1] == 0) {
+    sprUnk58(&arg0->m_rpk, idx, s_mesIconSavedShiftX[arg1]);
+    sprUnk58(&arg0->m_rpk, idx, s_mesIconSavedShiftXAlt[arg1]);
+    sprX(&arg0->m_rpk, idx, s_mesIconSavedPosX[arg1]);
+    sprY(&arg0->m_rpk, idx, s_mesIconSavedPosY[arg1]);
+    sprVis(&arg0->m_rpk, idx, g_mesSavedVis[arg1]);
+    if (g_mesSavedVis[arg1] == 0) {
         s2dMesSetShown(arg0, arg1, 0);
         s2dMesSetAnimated(arg0, arg1, 0);
         return 1;

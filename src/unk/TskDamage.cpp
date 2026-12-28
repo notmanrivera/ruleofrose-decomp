@@ -42,7 +42,7 @@ static inline void *getEffMan(MagScene *s)
 
 extern "C" void damageCtor(TskDamage *, int, void *, int *, int);
 extern "C" int damageCalc(int, int, int);
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 extern "C" void bwnDamage(int, int);
 extern "C" float vecToYaw(float, float);
 extern "C" int utlRandRange(int, int);
@@ -50,7 +50,7 @@ extern "C" int utlRandMean(int, int, int);
 extern "C" int utlRandAround(int, int, int, int);
 extern "C" float atan2f(float, float);
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
-extern "C" const int D_002FEEA0[];
+extern "C" const int s_damageHitReactKinds[];
 
 TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
 {
@@ -74,14 +74,14 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     self->m_timer = 0;
     self->m_damage = 0;
     self->m_obj = 0;
-    self->m_obj = D_007812C0.getACHRstat((unsigned int)theOid);
+    self->m_obj = g_gamMan.getACHRstat((unsigned int)theOid);
     self->m_chrID = self->m_obj->m_chrID;
     self->m_power = theArg2[0];
-    self->m_prevMtnNo = sceneGetMotionNo(D_006E9840.getScene(), self->m_chrID);
+    self->m_prevMtnNo = sceneGetMotionNo(g_magSystem.getScene(), self->m_chrID);
     achrGetValue(self->m_obj, 0x1B, &self->m_hp);
-    self->m_maxHp = emyManGetMaxHp(&D_007B2140, self->m_oid);
+    self->m_maxHp = emyManGetMaxHp(&g_emyManager, self->m_oid);
     int rate = self->m_hp * 100 / self->m_maxHp;
-    if (D_007B205C->m_dwfHold != 0) theArg3 = 0;
+    if (g_gamSysWork->m_dwfHold != 0) theArg3 = 0;
     switch (theArg3) {
     case 0:
         self->m_hitTier = 2;
@@ -101,36 +101,36 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     float pos[4];
     rot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(self->m_chrID));
     part = 0;
-    gamGetPos(&D_007812C0, (unsigned int)theArg1, from);
+    gamGetPos(&g_gamMan, (unsigned int)theArg1, from);
     objGetPos(self->m_obj, pos);
     float ang = atan2f(pos[0] - from[0], pos[2] - from[2]);
     if (ABS(wrapPi(rot[1] - ang)) < 3.14159265358979323846 / 2) {
         part = 1;
-        func_00163C50(&D_007B2140, self->m_oid);
+        func_00163C50(&g_emyManager, self->m_oid);
     } else {
-        func_00163C24(&D_007B2140, self->m_oid);
+        func_00163C24(&g_emyManager, self->m_oid);
     }
     self->m_damage = damagePickByMotion(self, theArg2[2], &part);
     if (self->m_damage == 0) {
         if (self->m_hitTier == 2) {
-            emyManSetFlags30(&D_007B2140, self->m_oid, 4);
+            emyManSetFlags30(&g_emyManager, self->m_oid, 4);
             self->m_damage = part ? 10 : 0;
         } else {
-            emyManSetFlags30(&D_007B2140, self->m_oid, 8);
+            emyManSetFlags30(&g_emyManager, self->m_oid, 8);
             self->m_damage = part ? 30 : 20;
         }
     }
     if (!(self->m_obj->m_flg & 0xC00)) {
         if (self->m_hp > self->m_power) {
             self->m_hp -= self->m_power;
-            gamSetValue(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_hp);
+            gamSetValue(&g_gamMan, (unsigned int)self->m_oid, 0x1B, &self->m_hp);
         } else {
             damageKill(self);
         }
     }
-    emyManSetFlags30(&D_007B2140, self->m_oid, 1);
+    emyManSetFlags30(&g_emyManager, self->m_oid, 1);
     if (theArg2[1] == 6) {
-        emyManSetFlags30(&D_007B2140, self->m_oid, 0x10);
+        emyManSetFlags30(&g_emyManager, self->m_oid, 0x10);
     }
     self->m_unk28 = self->m_prevMtnNo;
     self->m_flags |= 4;
@@ -144,7 +144,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
         self->m_func = &TskDamage::execType1;
         break;
     case 7:
-        if (emyManGetHfmHold(&D_007B2140, self->m_oid)) {
+        if (emyManGetHfmHold(&g_emyManager, self->m_oid)) {
             self->m_flags |= 8;
             self->m_flags ^= 4;
         }
@@ -262,11 +262,11 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
 
 extern "C" void damageStart(int arg0, void *arg1, int *arg2, int arg3)
 {
-    ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
+    ACHRstat *obj = g_gamMan.getACHRstat((unsigned int)arg0);
     if (!(obj->m_flg & 0x400)) {
         int *slot = &obj->m_actionTaskID;
-        emyManPause(&D_007B2140, arg0, 1);
-        GamTaskMan *taskMan = &D_007A3D80;
+        emyManPause(&g_emyManager, arg0, 1);
+        GamTaskMan *taskMan = &g_gamTaskMan;
         if (taskIsAlive(taskMan, *slot) != 0) {
             taskKill(taskMan, *slot);
             *slot = -1;
@@ -316,7 +316,7 @@ checkHit:
             do {
                 *part = 0;
             } while (0);
-            manager = &D_007B2140;
+            manager = &g_emyManager;
             power = 0x46;
             goto mark;
         }
@@ -324,7 +324,7 @@ checkHit:
             hit == 49 || hit == 50 || hit == 51 || hit == -50 ||
             hit == -51 || hit == -52) {
             *part = 1;
-            manager = &D_007B2140;
+            manager = &g_emyManager;
             power = 0x3C;
             goto clear;
         }
@@ -338,7 +338,7 @@ checkHit:
             do {
                 *part = 0;
             } while (0);
-            manager = &D_007B2140;
+            manager = &g_emyManager;
             power = 0x46;
 clear:
             func_00163C50(manager, self->m_oid);
@@ -348,7 +348,7 @@ clear:
             hit == 45 || hit == 34 || hit == -34 || hit == -43 ||
             hit == -44 || hit == -45 || hit == -46 || hit == -35) {
             *part = 1;
-            manager = &D_007B2140;
+            manager = &g_emyManager;
             power = 0x3C;
 mark:
             func_00163C24(manager, self->m_oid);
@@ -397,13 +397,13 @@ extern "C" void damageKill(TskDamage *self)
     self->m_obj->m_flg |= 0x2000;
     achrStop(self->m_obj, 0);
     achrEndTasks(self->m_obj);
-    scrKillByArg(&D_007A4440, self->m_oid);
-    emyManSetFlags30(&D_007B2140, self->m_oid, 2);
+    scrKillByArg(&g_scrMan, self->m_oid);
+    emyManSetFlags30(&g_emyManager, self->m_oid, 2);
     int d = self->m_damage;
     self->m_hp = 0;
     self->m_flags |= 0x100;
     self->m_damage = d + 10000;
-    gamSetValue(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_hp);
+    gamSetValue(&g_gamMan, (unsigned int)self->m_oid, 0x1B, &self->m_hp);
 }
 
 extern "C" int utlRandRange(int, int);
@@ -470,7 +470,7 @@ extern "C" void damageHit(unsigned int arg0, unsigned int arg1, int arg2, void *
             arg0 = 3;
             break;
         case 2:
-            unqGetValue((GamUnqMan *)D_007812C0.m_unq, gamGetUid(&D_007812C0, arg5), 0x72, &val);
+            unqGetValue((GamUnqMan *)g_gamMan.m_unq, gamGetUid(&g_gamMan, arg5), 0x72, &val);
             arg0 = 0;
             switch ((unsigned short)val) {
             case 3:
@@ -525,7 +525,7 @@ extern "C" void damageHit(unsigned int arg0, unsigned int arg1, int arg2, void *
     case 8:
     case 9:
     case 10:
-        gamGetPos(&D_007812C0, arg5, pos);
+        gamGetPos(&g_gamMan, arg5, pos);
         sp20[0] = arg2;
         sp20[1] = arg4;
         damageStart((int)arg5, (void *)arg1, sp20, arg6);
@@ -567,9 +567,9 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     float pos[4] __attribute__((aligned(16)));
     float dogPos[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
-    GamMan *game = &D_007812C0;
+    GamMan *game = &g_gamMan;
     int mode = game->m_inuMode;
-    if (mode != 1 || D_006E9840.getBwnState() == 0xA) {
+    if (mode != 1 || g_magSystem.getBwnState() == 0xA) {
         return;
     }
     ACHRstat *dog = game->m_dog;
@@ -577,7 +577,7 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     int damage = damageCalc(attacker, oid, hit);
     gamGetValue(game, oid, 0x1C, &maxHp);
     gamGetValue(game, oid, 0x1B, &hp);
-    DogActor *actor = D_006E9840.m_scene.getActor(gamGetChrID(game, attacker));
+    DogActor *actor = g_magSystem.m_scene.getActor(gamGetChrID(game, attacker));
     getActorRot(rot, actor);
     getActorPos(pos, actor);
     gamGetPos(game, oid, dogPos);
@@ -598,7 +598,7 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     if (damage < hp) {
         if (!isFlgOn(flg, 0x400)) {
             hp -= damage;
-            gamSetValue(&D_007812C0, oid, 0x1B, &hp);
+            gamSetValue(&g_gamMan, oid, 0x1B, &hp);
         }
         switch (effect) {
         case 0:
@@ -612,7 +612,7 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     } else {
         if (!isFlgOn(flg, 0x400)) {
             hp = 0;
-            gamSetValue(&D_007812C0, oid, 0x1B, &hp);
+            gamSetValue(&g_gamMan, oid, 0x1B, &hp);
         }
     }
 }
@@ -623,8 +623,8 @@ extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
     float yaw;
     TskVec4 from;
     TskVec4 to;
-    ACHRstat *pc = D_007812C0.getPCPtr();
-    if (D_006E9840.getPcState() == 9) return;
+    ACHRstat *pc = g_gamMan.getPCPtr();
+    if (g_magSystem.getPcState() == 9) return;
 #ifdef ROR_ENHANCE
     if (ror_enhance_mercy()) return;
 #endif
@@ -632,59 +632,59 @@ extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
 #ifdef ROR_ENHANCE
     damage = ror_enhance_hurt(damage);
 #endif
-    gamGetPcStat(&D_007812C0, 0x1B, &hp);
-    DogActor *actor = &D_006E9840.getScene()->m_actor[gamGetChrID(&D_007812C0, theAttacker)];
+    gamGetPcStat(&g_gamMan, 0x1B, &hp);
+    DogActor *actor = &g_magSystem.getScene()->m_actor[gamGetChrID(&g_gamMan, theAttacker)];
     from.f[0] = actor->m_pos.m_x;
     from.f[1] = actor->m_pos.m_y;
     from.f[2] = actor->m_pos.m_z;
-    vu0CopyVector(to.f, D_007812C0.m_pcPos);
+    vu0CopyVector(to.f, g_gamMan.m_pcPos);
     float dir = atan2f(from.f[0] - to.f[0], from.f[2] - to.f[2]);
-    gamGetCurRotY(&D_007812C0, getPCOid(&D_007812C0), &yaw);
+    gamGetCurRotY(&g_gamMan, getPCOid(&g_gamMan), &yaw);
     int react = !pc->checkFlg(0x800);
     if (hp > damage) {
         if (!pc->checkFlg(0x400)) {
             hp -= damage;
-            gamSetPcStat(&D_007812C0, 0x1B, &hp);
+            gamSetPcStat(&g_gamMan, 0x1B, &hp);
         }
-        int kind = D_002FEEA0[theHit];
+        int kind = s_damageHitReactKinds[theHit];
         switch (kind) {
         case 2:
             if (ABS(wrapPi(dir - yaw)) > 1.57079632679489661923) {
-                scenePcDamage(D_006E9840.getScene(), 4, react);
+                scenePcDamage(g_magSystem.getScene(), 4, react);
             } else {
-                scenePcDamage(D_006E9840.getScene(), 5, react);
+                scenePcDamage(g_magSystem.getScene(), 5, react);
             }
             break;
         case 9:
-            if (func_00163F44(&D_007B2140, theAttacker)) {
-                scenePcDamage(D_006E9840.getScene(), 11, react);
+            if (func_00163F44(&g_emyManager, theAttacker)) {
+                scenePcDamage(g_magSystem.getScene(), 11, react);
             } else {
-                scenePcDamage(D_006E9840.getScene(), 9, react);
+                scenePcDamage(g_magSystem.getScene(), 9, react);
             }
             break;
         case 10:
-            if (func_00163F9C(&D_007B2140, theAttacker)) {
-                scenePcDamage(D_006E9840.getScene(), 12, react);
+            if (func_00163F9C(&g_emyManager, theAttacker)) {
+                scenePcDamage(g_magSystem.getScene(), 12, react);
             } else {
-                scenePcDamage(D_006E9840.getScene(), 10, react);
+                scenePcDamage(g_magSystem.getScene(), 10, react);
             }
             break;
         default:
-            scenePcDamage(D_006E9840.getScene(), kind, react);
+            scenePcDamage(g_magSystem.getScene(), kind, react);
             break;
         }
     } else {
         if (!pc->checkFlg(0x400)) {
             hp = 0;
-            gamSetPcStat(&D_007812C0, 0x1B, &hp);
+            gamSetPcStat(&g_gamMan, 0x1B, &hp);
         }
-        int *taskID = &D_007812C0.m_seqEvtTaskID;
-        int mode = D_006E9840.getPcState();
-        scenePcDamage(D_006E9840.getScene(), 3, react);
-        if (taskIsAlive(&D_007A3D80, *taskID) == 0) {
+        int *taskID = &g_gamMan.m_seqEvtTaskID;
+        int mode = g_magSystem.getPcState();
+        scenePcDamage(g_magSystem.getScene(), 3, react);
+        if (taskIsAlive(&g_gamTaskMan, *taskID) == 0) {
             TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
             frameFuncCtor(task, 0xE, reinterpret_cast<void *>(mode), 0);
-            taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, taskID, 0x11);
+            taskAdd(&g_gamTaskMan, 1, -1, 1, 0, task, 0, taskID, 0x11);
         }
     }
 }
@@ -693,7 +693,7 @@ extern "C" int damageCalcByPlayer(int arg0, int arg1)
 {
     int info[4];
 
-    gamGetPcStat(&D_007812C0, 1, info);
+    gamGetPcStat(&g_gamMan, 1, info);
     return damageCalc(info[0], arg0, arg1);
 }
 
@@ -708,7 +708,7 @@ extern "C" int damageCalc(int attacker, int target, int hit)
         float multiplier;
         unsigned short weaponUid;
     } values;
-    GamMan *game = &D_007812C0;
+    GamMan *game = &g_gamMan;
     gamGetValue(game, target, 2, &values.targetUid);
     gamGetValue(game, attacker, 2, &values.attackerUid);
 
@@ -748,7 +748,7 @@ unarmed:
     values.multiplier = 1.0f;
 
 calculate:
-    unqGetValue(D_007812C0.getUnqMan(), values.targetUid, 0x1E, &values.defense);
+    unqGetValue(g_gamMan.getUnqMan(), values.targetUid, 0x1E, &values.defense);
     float defense = values.defense * static_cast<float>(utlRandRange(90, 110)) / 100.0f;
     float factor;
     switch (hit) {
@@ -897,11 +897,11 @@ extern "C" int damageFinish(TskDamage *self)
         temp_v1->m_flg &= ~0x200;
         int temp_v1_2 = self->m_oid;
         if (self->m_damage < 0x2710) {
-            emyManPause(&D_007B2140, temp_v1_2, 0);
-            emyManStartFlag400(&D_007B2140, self->m_oid);
+            emyManPause(&g_emyManager, temp_v1_2, 0);
+            emyManStartFlag400(&g_emyManager, self->m_oid);
             return 1;
         }
-        emyManStopMove(&D_007B2140, temp_v1_2);
+        emyManStopMove(&g_emyManager, temp_v1_2);
         achrEndTasks(self->m_obj);
         return 1;
     }
@@ -910,4 +910,4 @@ extern "C" int damageFinish(TskDamage *self)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEE90);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", D_002FEEA0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskDamage", s_damageHitReactKinds);

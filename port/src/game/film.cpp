@@ -14,7 +14,7 @@ extern "C" int s2dManStep(S2dMan *);
 extern "C" void requestFadeOut(MagScene *arg0, int arg1, int arg2, int arg3);
 extern "C" void taskMovieCtor(TskMovie *, const char *);
 extern "C" int TskMovie__vfunc_04(TskMovie *arg0);
-extern MagSystem D_006E9840;
+extern MagSystem g_magSystem;
 
 static TskMovie *s_film;
 static const char *s_name;
@@ -23,11 +23,11 @@ static int s_dark;              // frames until the picture is black
 int ror_enhance_film()
 {
     const int PLAYING = 1, FADE = 20, BLACK = 7;
-    MagScene *scene = D_006E9840.getScene();
+    MagScene *scene = g_magSystem.getScene();
     if (s_name == 0) {
         s_name = ror_film_asked();
         if (s_name == 0) return 0;
-        if (scene->m_sub_mode.m_mode != PLAYING || D_007812C0.m_pc == 0 || (D_007B2060->m_flags & 0x08000000)) {
+        if (scene->m_sub_mode.m_mode != PLAYING || g_gamMan.m_pc == 0 || (g_magGameBits->m_flags & 0x08000000)) {
             ror_notice("Not now");
             s_name = 0;
             return 0;

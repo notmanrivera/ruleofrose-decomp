@@ -14,11 +14,11 @@
 #include "unk/00166AD0.h"
 #include "snd/rxmpeg.h"
 struct EmyOutView;
-extern const int D_002EF898[];
-extern const int D_002EF8B0[];
+extern const int s_clrWaitVoices[];
+extern const int s_clrSplashVoices[];
 extern "C" void objPlayMotionPlain(unsigned int, int, int, int, float, float, const char *);
 extern "C" float gamGetRadius(GamMan *, unsigned int, int *);
-extern int D_00298DD0;
+extern int g_clrTrailIdx;
 
 struct ClrOutUp : public EmyOut {
     unsigned char m_pad38[0x08];        // +0x38
@@ -145,7 +145,7 @@ extern int _vt$9ClrOutAtk;
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
 extern int D_00724EA0[];
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 
 extern "C" int utlRandRange(int, int);
 extern "C" float utlRandFloat(float, float);
@@ -343,7 +343,7 @@ zero:
 void ClrMain::execState()
 {
     ClrMain *self = this;
-    int idx = gamGetChrID(&D_007812C0, self->m_id) & 0xFFFF;
+    int idx = gamGetChrID(&g_gamMan, self->m_id) & 0xFFFF;
     D_00724EA0[idx] &= ~0x60;
     clrStepDmgList(self);
     if (self->m_stateChanged != 0) {
@@ -504,18 +504,18 @@ extern "C" int clrAddDmg(ClrMain *self, float *pos, int delay, int duration, int
 extern "C" int clrStepDmgList(ClrMain *self)
 {
     int ret = 0;
-    unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
-    unsigned int dogOid = D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0;
+    unsigned int pcOid = g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0;
+    unsigned int dogOid = g_gamMan.getDogPtr() ? g_gamMan.getDogPtr()->getOID() : 0;
 
     for (int i = 0; i < 64; i++) {
         if (self->m_dmgList[i].m_active != 0) {
             if (self->m_dmgList[i].m_delay == 1) {
                 if (self->m_dmgList[i].m_kind == 0) {
                     if (i % 20 == 0) {
-                        gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010594, 0, 0, 0);
+                        gamSndPlaySeAt(g_gamMan.getGamSnd(), 0x1F010594, 0, 0, 0);
                     }
                 } else {
-                    gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010594, 0, 0, 0);
+                    gamSndPlaySeAt(g_gamMan.getGamSnd(), 0x1F010594, 0, 0, 0);
                 }
             }
             if (self->m_dmgList[i].m_delay > 0) {
@@ -550,7 +550,7 @@ extern "C" int clrStepDmgList(ClrMain *self)
 void ClrOutUp::enter()
 {
     ClrOutUp *self = this;
-    self->m_effId = D_007B205C->m_effId;
+    self->m_effId = g_gamSysWork->m_effId;
 }
 
 int ClrOutUp::exec()
@@ -563,7 +563,7 @@ int ClrOutUp::exec()
     case 5:
         owner->m_phase = 6;
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
     case 6:
         clrUpStep(self, 1);
         ((ClrMain *)self->m_owner)->m_phase = 7;
@@ -600,7 +600,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
     int ret = 0;
 
     self->m_owner->setThinkEnable(0);
-    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+    gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
     if (reset == 1) {
         self->m_step = 0;
     }
@@ -612,7 +612,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
         emyPlayMotion(self, 0xA, 0x100);
         self->m_timer = 0.0f;
     case 1:
-        if (ClrAnimDone(&D_007812C0, self)) {
+        if (ClrAnimDone(&g_gamMan, self)) {
             emyPlayMotion(self, 0xA, 0x100);
         }
         objGetPos((ObjStat *)self->m_objStat, self->m_pos);
@@ -621,7 +621,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
             objPlayMotionPlain(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
         }
         if ((int)self->m_timer % 20 == 0) {
-            gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010596, 0, 0, 0);
+            gamSndPlaySeAt(g_gamMan.getGamSnd(), 0x1F010596, 0, 0, 0);
         }
         self->m_pos[1] -= 4.0f;
         if (self->m_pos[1] <= -347.345977783203125f) {
@@ -653,7 +653,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
     }
     if (self->m_hitLocked == 1) {
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
     }
     if (self->m_hitLocked == 0) {
         if (self->m_owner->m_flags30 & 1) {
@@ -668,9 +668,9 @@ void ClrOutDeathUp::enter()
     ClrOutDeathUp *self = this;
     ClrMain *owner;
 
-    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
-    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
-    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, self->m_id, 0x40);
+    gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);
+    gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
     owner = (ClrMain *)self->m_owner;
     if (owner->m_phase == 5) {
         owner->m_phase = 6;
@@ -694,9 +694,9 @@ int ClrOutDeathUp::exec()
     case 8:
         break;
     case 5:
-        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, self->m_id, 0x40);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         ((ClrMain *)self->m_owner)->m_phase = 6;
         break;
     case 6:
@@ -704,9 +704,9 @@ int ClrOutDeathUp::exec()
         ((ClrMain *)self->m_owner)->m_phase = 7;
         break;
     case 7:
-        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, self->m_id, 0x40);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         if (clrDeathUpStep(self, 0) == 1) {
             ClrMain *o;
             ((ClrMain *)self->m_owner)->m_phase = 0;
@@ -728,7 +728,7 @@ extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset)
     int ret = 0;
 
     self->m_owner->setThinkEnable(0);
-    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+    gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
     if (reset == 1) {
         self->m_step = 0;
     }
@@ -761,9 +761,9 @@ void ClrOutMove::enter()
 {
     ClrOutMove *self = this;
     self->m_owner->setThinkEnable(1);
-    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
     emyPickTarget(self, 0x64);
-    self->m_effId = D_007B205C->m_effId;
+    self->m_effId = g_gamSysWork->m_effId;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF828);
@@ -781,7 +781,7 @@ int ClrOutMove::exec()
     case 0: {
         float pcPos[4];
         self->m_owner->setThinkEnable(1);
-        gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
         ((ClrMain *)self->m_owner)->m_unk248 = 1;
         if (utlRandRange(0, 100) < 50) {
             objGetPos((ObjStat *)self->m_objStat, self->m_pos);
@@ -789,7 +789,7 @@ int ClrOutMove::exec()
             self->m_pos[2] = utlRandFloat(-340.0f, 340.0f);
         } else {
             emyOutGetTargetPos((EmyOut *)((EmyOutView *)self), pcPos);
-            objGetPos((ObjStat *)D_007812C0.getPCPtr(), pcPos);
+            objGetPos((ObjStat *)g_gamMan.getPCPtr(), pcPos);
             objGetPos((ObjStat *)self->m_objStat, self->m_pos);
             self->m_pos[0] = pcPos[0] + utlRandFloat(-60.0f, 60.0f);
             self->m_pos[2] = pcPos[2] + utlRandFloat(-60.0f, 60.0f);
@@ -816,9 +816,9 @@ int ClrOutMove::exec()
         self->m_waitTimer--;
         if (self->m_waitTimer == 10) {
             self->stopVoice();
-            self->m_seHandle = emyOutPlaySound(self, D_002EF8B0[utlRandRange(0, 3)]);
+            self->m_seHandle = emyOutPlaySound(self, s_clrSplashVoices[utlRandRange(0, 3)]);
         } else if (self->m_waitTimer > 10) {
-            emyTickVoice(self, 4, 20, D_002EF898[utlRandRange(0, 5)]);
+            emyTickVoice(self, 4, 20, s_clrWaitVoices[utlRandRange(0, 5)]);
         }
         if (self->m_waitTimer < 0) {
             ((ClrMain *)self->m_owner)->m_phase = 2;
@@ -844,7 +844,7 @@ int ClrOutMove::exec()
         }
         break;
     case 5:
-        sndSeStop(&D_007B2580, self->m_seHandle);
+        sndSeStop(&g_sndMan, self->m_seHandle);
         ret = 0xD;
         break;
     case 6:
@@ -930,7 +930,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
             objPlayMotionPlain(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
         }
         if ((int)self->m_timer % 10 == 0) {
-            gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010597, 0, 0, 0);
+            gamSndPlaySeAt(g_gamMan.getGamSnd(), 0x1F010597, 0, 0, 0);
         }
         if (self->m_pos[1] >= self->m_targetY) {
             self->m_pos[1] = self->m_targetY;
@@ -940,12 +940,12 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         }
         objSetPos((ObjStat *)self->m_objStat, self->m_pos);
         if (self->m_hit0 == 0) {
-            register unsigned int pcOid PS2_REG("$5") = ((&D_007812C0)->m_pc) ? D_007812C0.getPCPtr()->getOID() : 0;
+            register unsigned int pcOid PS2_REG("$5") = ((&g_gamMan)->m_pc) ? g_gamMan.getPCPtr()->getOID() : 0;
             unsigned int target = pcOid;
             if (objIsNear(self->m_id, pcOid, 60.0f) != 0) {
                 damageHit(0xB, self->m_id, 0, 0, 0x31, target, 0);
                 self->m_hit0 = 1;
-                gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
+                gamSndPlaySeAt(g_gamMan.getGamSnd(), 0x1F0105AC, 0, 0, 0);
             }
         }
         if (self->m_hit1 == 0) {
@@ -958,7 +958,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         break;
     }
     case 2:
-        if (ClrAnimDone(&D_007812C0, self)) {
+        if (ClrAnimDone(&g_gamMan, self)) {
             self->m_hit0 = 0;
             self->m_step = 9999;
             ret = 1;
@@ -1022,15 +1022,15 @@ void ClrOutAtk::enter()
     emyPickTarget(self, 0x64);
     clrAtkPick(self, 1);
     self->m_owner->setThinkEnable(1);
-    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
     self->m_lastAtk = -1;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF888);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF898);
+INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", s_clrWaitVoices);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF8B0);
+INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", s_clrSplashVoices);
 
 static inline float ClrInFrame(int cur, int start, int end)
 {
@@ -1046,11 +1046,11 @@ int ClrOutAtk::exec()
     case 1:
         if (((ClrMain *)self->m_owner)->m_atkChain > 0) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         }
-        if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+        if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
             ret = clrAtkPick(self, 0);
         }
         break;
@@ -1060,17 +1060,17 @@ int ClrOutAtk::exec()
             self->m_step = 3;
             self->m_chargeTimer = 0;
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-            gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105A7, 0, 0, 0);
+            gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
+            gamSndPlaySeAt(g_gamMan.getGamSnd(), 0x1F0105A7, 0, 0, 0);
         }
-        if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+        if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
             ret = clrAtkPick(self, 0);
         }
         if (self->m_owner->m_flags30 & 1) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
             ret = clrAtkPick(self, 0);
             self->m_lastAtk = self->m_curAtk;
         }
@@ -1078,15 +1078,15 @@ int ClrOutAtk::exec()
     case 3:
         if (((ClrMain *)self->m_owner)->m_atkChain > 0) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         }
         self->m_trailTimer--;
         if (self->m_trailTimer <= 0) {
             self->m_step = 4;
         }
-        if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+        if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
             ret = clrAtkPick(self, 0);
         } else {
             self->m_chargeTimer++;
@@ -1096,17 +1096,17 @@ int ClrOutAtk::exec()
     case 4:
         if (((ClrMain *)self->m_owner)->m_atkChain > 0) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         }
-        if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+        if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             ret = clrAtkPick(self, 0);
-        } else if (ClrAnimDone(&D_007812C0, self)) {
+        } else if (ClrAnimDone(&g_gamMan, self)) {
             ret = clrAtkPick(self, 0);
         }
         break;
     case 5: {
         float rot[4];
-        DogActor *actor = &D_006FE6A0[gamGetChrID(&D_007812C0, self->m_id)];
+        DogActor *actor = &D_006FE6A0[gamGetChrID(&g_gamMan, self->m_id)];
         rot[0] = rot[2] = 0.0f;
         rot[1] = getCurRotY__8DogActor(actor);
         float yaw = rot[1] + self->m_yawSpeed;
@@ -1120,29 +1120,29 @@ int ClrOutAtk::exec()
         objSetRot((ObjStat *)self->m_objStat, rot);
         self->m_atkFrame++;
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         if (ClrInFrame(self->m_atkFrame, 11, 28) != 0.0f) {
             if (self->m_hitPc == 0) {
-                if (clrAtkReaches(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
+                if (clrAtkReaches(self, g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0) != 0) {
                     self->m_hitPc = 1;
                     emyOutPlaySound(self, 7);
-                    damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
+                    damageHit(0xB, self->m_id, 0, 0, 0x33, g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0, 0);
                 }
             }
             if (self->m_hitDog == 0) {
-                if (clrAtkReaches(self, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0) != 0) {
+                if (clrAtkReaches(self, g_gamMan.getDogPtr() ? g_gamMan.getDogPtr()->getOID() : 0) != 0) {
                     self->m_hitPc = 1;
                     emyOutPlaySound(self, 7);
-                    damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
+                    damageHit(0xB, self->m_id, 0, 0, 0x33, g_gamMan.getDogPtr() ? g_gamMan.getDogPtr()->getOID() : 0, 0);
                 }
             }
         }
-        if (ClrAnimDone(&D_007812C0, self)) {
+        if (ClrAnimDone(&g_gamMan, self)) {
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-            gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
-            gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
-            gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, self->m_id, 0x40);
+            gamClearObjFlag(&g_gamMan, self->m_id, 0x10000000);
+            gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
             ret = clrAtkPick(self, 0);
         }
         break;
@@ -1176,7 +1176,7 @@ extern "C" int clrAtkPick(ClrOutAtk *self, int flag)
     }
     if (utlRandRange(0, 99) < prob) {
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         self->m_lastAtk = -1;
         return 0xD;
     }
@@ -1219,7 +1219,7 @@ select_atk:
         self->m_trailTimer = 0x78;
         self->m_step = 2;
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         break;
     }
     case 19: {
@@ -1235,12 +1235,12 @@ select_atk:
         self->m_trailTimer = 0x12C;
         self->m_step = 2;
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         break;
     }
     case 20: {
         self->m_owner->setThinkEnable(1);
-        gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
         param.m_kind = 0x2E;
         param.m_hitRange = 80.0f;
         param.m_mtnNo = 0x14;
@@ -1249,7 +1249,7 @@ select_atk:
         param.m_targetOid = self->m_targetOid;
         param.m_unk20 = 1;
         TskAttack::create(self->m_id, &param);
-        gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
+        gamSndPlaySeAt(g_gamMan.getGamSnd(), 0x1F0105AC, 0, 0, 0);
         self->m_chargeTimer = 0;
         self->m_step = 1;
         break;
@@ -1259,24 +1259,24 @@ select_atk:
         self->m_step = 5;
         emyPlayMotion(self, atk, 0);
         self->m_yawSpeed = 0.095199775f;
-        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, self->m_id, 0x40);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         break;
     case 3:
         self->m_useRightArm = 1;
         self->m_step = 5;
         emyPlayMotion(self, atk, 0);
         self->m_yawSpeed = -0.095199775f;
-        gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, self->m_id, 0x40);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         break;
     default:
         break;
     }
     self->m_owner->setThinkEnable(1);
-    gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
     self->m_lastAtk = self->m_curAtk;
     return -1;
 }
@@ -1293,10 +1293,10 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
         return;
     }
 
-    if (D_00298DD0 < 8) {
-        D_00298DD0++;
+    if (g_clrTrailIdx < 8) {
+        g_clrTrailIdx++;
     } else {
-        D_00298DD0 = 0;
+        g_clrTrailIdx = 0;
     }
 
     MagScene *scene = &D_006FBD80;
@@ -1304,18 +1304,18 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
     int node = actor->getNodeIndexByName("p_eff");
     if (node >= 0) {
         actor->vfunc17(mat0, node);
-        self->m_effPos[D_00298DD0][0] = mat0[3][0];
-        self->m_effPos[D_00298DD0][1] = mat0[3][1];
-        self->m_effPos[D_00298DD0][2] = mat0[3][2];
-        self->m_effPos[D_00298DD0][3] = mat0[3][3];
-        self->m_effDir[D_00298DD0][0] = mat0[2][0];
-        self->m_effDir[D_00298DD0][1] = mat0[2][1];
-        self->m_effDir[D_00298DD0][2] = mat0[2][2];
-        self->m_effDir[D_00298DD0][3] = mat0[2][3];
+        self->m_effPos[g_clrTrailIdx][0] = mat0[3][0];
+        self->m_effPos[g_clrTrailIdx][1] = mat0[3][1];
+        self->m_effPos[g_clrTrailIdx][2] = mat0[3][2];
+        self->m_effPos[g_clrTrailIdx][3] = mat0[3][3];
+        self->m_effDir[g_clrTrailIdx][0] = mat0[2][0];
+        self->m_effDir[g_clrTrailIdx][1] = mat0[2][1];
+        self->m_effDir[g_clrTrailIdx][2] = mat0[2][2];
+        self->m_effDir[g_clrTrailIdx][3] = mat0[2][3];
         memset(&param0, 0, sizeof(param0));
         param0.m_kind = 0xA;
-        param0.m_p0 = self->m_effPos[D_00298DD0];
-        param0.m_p1 = self->m_effDir[D_00298DD0];
+        param0.m_p0 = self->m_effPos[g_clrTrailIdx];
+        param0.m_p1 = self->m_effDir[g_clrTrailIdx];
         param0.m_f18 = 0.5f;
         param0.m_delay = 0;
         param0.m_f1C = 1.0f;
@@ -1325,12 +1325,12 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
         param0.m_f2C = 1.0f;
         param0.m_f30 = 1.0f;
         param0.m_i34 = 8;
-        if (D_00298DD0 == 0 || D_00298DD0 == 4) {
+        if (g_clrTrailIdx == 0 || g_clrTrailIdx == 4) {
             effSpawn(scene->getEffMan(), (Eff0Arg *)&param0);
         }
     }
 
-    if (D_00298DD0 == 1 || D_00298DD0 == 4 || D_00298DD0 == 7) {
+    if (g_clrTrailIdx == 1 || g_clrTrailIdx == 4 || g_clrTrailIdx == 7) {
         int node2 = (&D_006FBD80)->getActor(actorId)->getNodeIndexByName("p_gero3");
         if (node2 >= 0) {
             float y = -3.0f;
@@ -1366,7 +1366,7 @@ extern "C" int clrAtkGetPcSide(ClrOutAtk *self)
     float yaw;
     register int ret PS2_REG("$2");
 
-    actor = (char *)&D_006FE6A0[gamGetChrID(&D_007812C0, self->m_id)];
+    actor = (char *)&D_006FE6A0[gamGetChrID(&g_gamMan, self->m_id)];
     emyOutGetPos(self, selfPos);
     gamGetPcBodyPos(targetPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
@@ -1390,7 +1390,7 @@ extern "C" int clrAtkGetPcSide(ClrOutAtk *self)
 static inline void ClrGetBonePos(unsigned int id, const char *name, float *out)
 {
     float mat[4][4];
-    int idx = gamGetChrID(&D_007812C0, id);
+    int idx = gamGetChrID(&g_gamMan, id);
     MagScene *scene = &D_006FBD80;
     DogActor *actor = scene->getActor(idx);
     actor->vfunc17(mat, actor->getNodeIndexByName(name));
@@ -1405,7 +1405,7 @@ extern "C" int clrAtkReaches(ClrOutAtk *self, unsigned int target)
     float pos2[4];
 
     ClrGetBonePos(target, "Bip01 Spine1", pos1);
-    float radius = gamGetRadius(&D_007812C0, target, 0) + 32.0f;
+    float radius = gamGetRadius(&g_gamMan, target, 0) + 32.0f;
 
     if (self->m_useRightArm != 0) {
         ClrGetBonePos(self->m_id, "nodel_p_arm_r", pos2);

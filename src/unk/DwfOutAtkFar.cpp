@@ -9,9 +9,9 @@
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
 #include "unk/00166AD0.h"
-extern float D_002F1090[];
+extern float s_dwfFallResetPos[];
 struct EmyOutView;
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 extern "C" void dwfAtkFarThrow(DwfOutAtkFar *, int *);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
@@ -23,7 +23,7 @@ static inline int DwfAnimDone(GamMan *world, EmyOut *obj)
     return r;
 }
 #include "unk/TskAttack.h"
-extern const unsigned short D_002F1068[];
+extern const unsigned short s_dwfStaredWaitLimits[];
 
 struct DwfAtkFarParam {
     int m_target;                       // +0x00
@@ -72,10 +72,10 @@ int DwfOutAtkFar::exec()
         }
         break;
     case 1:
-        if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+        if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             int val;
             achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
-            gamClearObjFlag(&D_007812C0, (unsigned int)val, 0x04000000);
+            gamClearObjFlag(&g_gamMan, (unsigned int)val, 0x04000000);
             self->m_owner->setThinkEnable(1);
             s = 0xA00;
             achrSetValue((ACHRstat *)self->m_objStat, 0x66, &s);
@@ -91,7 +91,7 @@ int DwfOutAtkFar::exec()
             register float angle PS2_REG("$f13") = 0.39269906282424927f;
             if (emyIsNearAhead(dist, angle, mode, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
                 dwfAtkFarThrow(self, &ret);
-            } else if (DwfAnimDone(&D_007812C0, self)) {
+            } else if (DwfAnimDone(&g_gamMan, self)) {
                 if (self->m_stepCount >= 3 || utlRandRange(0, 0x63) >= 0x28) {
                     self->m_step = 0;
                     emyOutPickNearer(self, 0x64);
@@ -159,11 +159,11 @@ void DwfOutStared::enter()
     self->m_barkStopped = 0;
     int idx = utlRandRange(0, 2);
     self->m_voiceWait = 0;
-    self->m_waitLimit = D_002F1068[idx];
+    self->m_waitLimit = s_dwfStaredWaitLimits[idx];
 }
 
-extern const int D_002F1070[];
-static inline int stIsA2E(int oid) { return gamGetUid(&D_007812C0, oid) == 0xA2E; }
+extern const int s_dwfStaredNextState[];
+static inline int stIsA2E(int oid) { return gamGetUid(&g_gamMan, oid) == 0xA2E; }
 extern "C" int bwnIsBarking(void);
 extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 {
@@ -207,13 +207,13 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
             self->m_waitTimer++;
             if ((unsigned short)self->m_waitTimer > (unsigned int)self->m_waitLimit / 10U) {
                 self->stopVoice();
-                ret = D_002F1070[self->m_dwfType];
+                ret = s_dwfStaredNextState[self->m_dwfType];
             }
         } else {
             self->m_waitTimer++;
             if ((unsigned short)self->m_waitTimer > (unsigned int)self->m_waitLimit) {
                 self->stopVoice();
-                ret = D_002F1070[self->m_dwfType];
+                ret = s_dwfStaredNextState[self->m_dwfType];
             }
         }
         break;
@@ -230,7 +230,7 @@ void DwfOutStared::exit()
 void DwfOutWin::enter()
 {
     DwfOutWin *self = this;
-    if (D_007B205C->m_dwfHold != 0) {
+    if (g_gamSysWork->m_dwfHold != 0) {
         emyOutPlayByKind(self, 0x44, 0);
         emyOutPickNearer(self, 0x64);
         self->m_soundTimer = 0;
@@ -248,7 +248,7 @@ void DwfOutWin::enter()
 int DwfOutWin::exec()
 {
     DwfOutWin *self = this;
-    if (D_007B205C->m_dwfHold != 0) {
+    if (g_gamSysWork->m_dwfHold != 0) {
         dwfWinThrow(self);
     } else {
         dwfWinStart(self);
@@ -276,7 +276,7 @@ extern "C" void dwfWinStart(DwfOutWin *self)
             emyOutPlayByKind(receiver, 0x15, animFlags);
             int snd = emyOutPlaySound(self, 0xD);
             self->m_voiceHandle = snd;
-            sndSeSetLoop(&D_007B2580, snd, 1);
+            sndSeSetLoop(&g_sndMan, snd, 1);
         }
         self->m_step = 1;
     }
@@ -285,10 +285,10 @@ extern "C" void dwfWinStart(DwfOutWin *self)
 static inline void DwfWinClearFlags(DwfOutWin *self)
 {
     self->m_owner->setThinkEnable(0);
-    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
+    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
+    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
 }
 
 extern "C" void dwfWinThrow(DwfOutWin *self)
@@ -297,23 +297,23 @@ extern "C" void dwfWinThrow(DwfOutWin *self)
     int val;
     switch (self->m_step) {
     case 0:
-        if (D_007B205C->m_dwfAbort != 0 || self->m_owner->m_wasHit != 0) {
+        if (g_gamSysWork->m_dwfAbort != 0 || self->m_owner->m_wasHit != 0) {
             emyOutPlayByKind(self, 8, 0);
             self->m_step = 1;
-        } else if (!DwfAnimDone(&D_007812C0, self)) {
+        } else if (!DwfAnimDone(&g_gamMan, self)) {
             if (++self->m_soundTimer == 0x11) {
                 emyOutPlaySound(self, 2);
             }
         } else {
             self->m_soundTimer = 0;
             emyOutPlayByKind(self, 0x44, 0);
-            objSetPos((ObjStat *)self->m_objStat, D_002F1090);
+            objSetPos((ObjStat *)self->m_objStat, s_dwfFallResetPos);
         }
         break;
     case 1:
         DwfWinClearFlags(self);
         self->m_owner->setThinkEnable(0);
-        if (DwfAnimDone(&D_007812C0, self)) {
+        if (DwfAnimDone(&g_gamMan, self)) {
             DwfAtkFarParam arg;
             arg.m_target = self->m_targetOid;
             arg.m_kind = 0x15;
@@ -328,9 +328,9 @@ extern "C" void dwfWinThrow(DwfOutWin *self)
         DwfWinClearFlags(self);
         {
             int taskId = ((ACHRstat *)self->m_objStat)->m_actionTaskID;
-            if (taskIsAlive(&D_007A3D80, taskId) == 0) {
+            if (taskIsAlive(&g_gamTaskMan, taskId) == 0) {
             achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
-            gamClearObjFlag(&D_007812C0, (unsigned int)val, 0x04000000);
+            gamClearObjFlag(&g_gamMan, (unsigned int)val, 0x04000000);
             s = 0xA00;
             achrSetValue((ACHRstat *)self->m_objStat, 0x66, &s);
             val = 0;
@@ -391,13 +391,13 @@ INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", D_002F1048);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", D_002F1058);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", D_002F1068);
+INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", s_dwfStaredWaitLimits);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", D_002F1070);
+INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", s_dwfStaredNextState);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", D_002F1080);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", D_002F1090);
+INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", s_dwfFallResetPos);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/DwfOutAtkFar", D_002F10A0);
 

@@ -4,7 +4,7 @@
 #include "bed/bedmemory.h"
 #include "sdk/string.h"
 
-extern BedMemory D_006E9800;     // the global heap
+extern BedMemory g_bedMemory;     // the global heap
 
 // 0x00112B08: no lights, every type on.
 void DogLight::init()
@@ -36,7 +36,7 @@ void DogLight::reset()
 void DogLight::release()
 {
     if (m_data) {
-        D_006E9800.free(m_data);
+        g_bedMemory.free(m_data);
         m_data = 0;
     }
     init();
@@ -139,7 +139,7 @@ void DogLight::create(const int *theNum)
     release();
     int sz = getSize(theNum);
     if (sz > 0) {
-        m_data = D_006E9800.alloc(sz, -1);
+        m_data = g_bedMemory.alloc(sz, -1);
         char *p = (char *)m_data;
         memset(p, 0, sz);
         m_num[DOG_LIGHT_AMBIENT] = theNum[DOG_LIGHT_AMBIENT];

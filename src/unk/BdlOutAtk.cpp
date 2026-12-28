@@ -64,7 +64,7 @@ static inline unsigned int BdlInRange(int n, int lo, int hi)
 
 static inline int BdlAnimDone(EmyOut *self)
 {
-    int ret = gamIsMotionDone(&D_007812C0, self->m_id);
+    int ret = gamIsMotionDone(&g_gamMan, self->m_id);
     if (ret != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -190,7 +190,7 @@ int BdlOutAtk::exec()
     case 3:
         self->m_hitFrame++;
         if ((float)BdlInRange(self->m_hitFrame, 0xC, 0x10) != 0.0f) {
-            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
+            if (self->m_hitPc == 0 && g_magSystem.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
@@ -199,7 +199,7 @@ int BdlOutAtk::exec()
                     emyOutPlaySound(self, 1);
                 }
             }
-            if (self->m_hitDog == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+            if (self->m_hitDog == 0 && g_magSystem.getBwnState() != 0xA && g_magSystem.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int target = dogOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 4, dogOid, 40.0f) != 0) {
@@ -218,7 +218,7 @@ int BdlOutAtk::exec()
         if ((float)BdlInRange(self->m_hitFrame, 0xC, 0x10) != 0.0f ||
             (float)BdlInRange(self->m_hitFrame, 0x20, 0x23) != 0.0f ||
             (float)BdlInRange(self->m_hitFrame, 0x35, 0x38) != 0.0f) {
-            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
+            if (self->m_hitPc == 0 && g_magSystem.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 4, pcOid, 40.0f) != 0) {
@@ -227,7 +227,7 @@ int BdlOutAtk::exec()
                     emyOutPlaySound(self, 1);
                 }
             }
-            if (self->m_hitDog == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+            if (self->m_hitDog == 0 && g_magSystem.getBwnState() != 0xA && g_magSystem.getBwnState() != 0xD) {
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 4, target, 40.0f) != 0) {
                     self->m_hitDog = 1;
@@ -269,7 +269,7 @@ void BdlOutWin::enter()
     emyPlayMotion(self, 0x15, 0x100);
     int snd = emyOutPlaySound(self, 0xD);
     self->m_voiceHandle = snd;
-    sndSeSetLoop(&D_007B2580, snd, 1);
+    sndSeSetLoop(&g_sndMan, snd, 1);
     self->m_step = 1;
 }
 
@@ -312,9 +312,9 @@ extern "C" void BdlOutDead__vfunc_02(EmyOut *self)
     param.m_delay = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
-    gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
-    gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
-    gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, self->m_id, 0x40);
+    gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);
+    gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;

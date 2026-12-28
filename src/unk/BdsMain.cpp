@@ -108,7 +108,7 @@ static inline unsigned int BdsInRange(int n, int lo, int hi)
 
 static inline int BdsAnimDone(EmyOut *self)
 {
-    int r = gamIsMotionDone(&D_007812C0, (unsigned int)self->m_id);
+    int r = gamIsMotionDone(&g_gamMan, (unsigned int)self->m_id);
     if (r != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -315,7 +315,7 @@ extern "C" int func_0014A230(BdsMain *)
 
 extern "C" int bdsCheckPcState4(BdsMain *)
 {
-    return getPcState__9MagSystem(&D_006E9840) == 4;
+    return getPcState__9MagSystem(&g_magSystem) == 4;
 }
 
 extern "C" int bdsCheckNear(BdsMain *self)
@@ -337,7 +337,7 @@ void BdsOutWalk::enter()
 
 static inline int checkHitWalk(BdsOutWalk *self)
 {
-    int r = gamIsMotionDone(&D_007812C0, self->m_id);
+    int r = gamIsMotionDone(&g_gamMan, self->m_id);
     if (r) {
         self->m_owner->m_actionDone = 1;
     }
@@ -646,7 +646,7 @@ int BdsOutAtk::exec()
     case 1:
         self->m_atkFrame++;
         if ((float)BdsInRange(self->m_atkFrame, 0xC, 0x10) != 0.0f) {
-            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
+            if (self->m_hitPc == 0 && g_magSystem.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
@@ -655,7 +655,7 @@ int BdsOutAtk::exec()
                     emyOutPlaySound(self, 1);
                 }
             }
-            if (self->m_hitDog == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+            if (self->m_hitDog == 0 && g_magSystem.getBwnState() != 0xA && g_magSystem.getBwnState() != 0xD) {
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int target = dogOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
@@ -674,7 +674,7 @@ int BdsOutAtk::exec()
         if ((float)BdsInRange(self->m_atkFrame, 0xC, 0x10) != 0.0f ||
             (float)BdsInRange(self->m_atkFrame, 0x20, 0x23) != 0.0f ||
             (float)BdsInRange(self->m_atkFrame, 0x35, 0x38) != 0.0f) {
-            if (self->m_hitPc == 0 && D_006E9840.getPcState() != 9) {
+            if (self->m_hitPc == 0 && g_magSystem.getPcState() != 9) {
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
@@ -683,7 +683,7 @@ int BdsOutAtk::exec()
                     emyOutPlaySound(self, 1);
                 }
             }
-            if (self->m_hitDog == 0 && D_006E9840.getBwnState() != 0xA && D_006E9840.getBwnState() != 0xD) {
+            if (self->m_hitDog == 0 && g_magSystem.getBwnState() != 0xA && g_magSystem.getBwnState() != 0xD) {
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
                     self->m_hitDog = 1;
@@ -723,7 +723,7 @@ void BdsOutWin::enter()
     emyPlayMotion(self, 0x15, 0x100);
     id = emyOutPlaySound(self, 0xD);
     self->m_voiceHandle = id;
-    sndSeSetLoop(&D_007B2580, id, 1);
+    sndSeSetLoop(&g_sndMan, id, 1);
     self->m_step = 1;
 }
 
@@ -769,9 +769,9 @@ void BdsOutDead::enter()
     param.m_delay = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
-    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
+    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
+    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;

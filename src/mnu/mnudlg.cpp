@@ -24,7 +24,7 @@ extern "C" int mnuMcdRunLoad(MnuMcd *, BedPad *);
 extern "C" int mnuMcdStepOp(MnuMcd *self);
 extern "C" int mcdHasRoomForSave(McdMan *);
 extern "C" void mnuMcdStepTexts(MnuMcd *);
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern const char D_002F88E0[];
 extern const char D_002F8910[];
 extern const char D_002F8940[];
@@ -154,8 +154,8 @@ extern "C" int func_001A0BDC(MnuSub104 *self, int theArg)
     return 0;
 }
 
-extern int D_002A4524;                          // frames since the cursor moved
-extern int D_002A4528;                          // the cursor line is lit
+extern int g_dlgCursorIdleFrames;                          // frames since the cursor moved
+extern int g_dlgCursorLit;                          // the cursor line is lit
 extern "C" int s2dMesSetOffset(S2dMes *, int, int, int);
 extern "C" int s2dMesSetPos(S2dMes *, int, int, int);
 extern "C" int s2dMesSetShown(S2dMes *, int, int);
@@ -177,8 +177,8 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
     switch (arg0->m_subStep) {
     case 0:
         arg0->m_subStep = 1;
-        D_002A4524 = 0;
-        D_002A4528 = 0;
+        g_dlgCursorIdleFrames = 0;
+        g_dlgCursorLit = 0;
     case 1:
         if (arg0->m_active == 1) {
             MagScene *scene = &system->m_scene;
@@ -237,8 +237,8 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
             switch (arg0->m_isHoriz) {
             case 0:
                 if (thePad->m_dpadRepeat & BEDPAD_UP) {
-                    D_002A4524 = 0;
-                    D_002A4528 = 0;
+                    g_dlgCursorIdleFrames = 0;
+                    g_dlgCursorLit = 0;
                     moved |= 1;
                     if (arg0->m_cursor[menu] > 0) {
                         arg0->m_cursor[menu] = arg0->m_cursor[menu] - 1;
@@ -247,8 +247,8 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                     }
                 }
                 if (thePad->m_dpadRepeat & BEDPAD_DOWN) {
-                    D_002A4524 = 0;
-                    D_002A4528 = 0;
+                    g_dlgCursorIdleFrames = 0;
+                    g_dlgCursorLit = 0;
                     moved |= 1;
                     if (arg0->m_cursor[menu] < arg0->m_max[menu] - 1) {
                         arg0->m_cursor[menu] = arg0->m_cursor[menu] + 1;
@@ -259,8 +259,8 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                 break;
             case 1:
                 if (thePad->m_dpadRepeat & BEDPAD_LEFT) {
-                    D_002A4524 = 0;
-                    D_002A4528 = 0;
+                    g_dlgCursorIdleFrames = 0;
+                    g_dlgCursorLit = 0;
                     moved |= 1;
                     if (arg0->m_cursor[menu] > 0) {
                         arg0->m_cursor[menu] = arg0->m_cursor[menu] - 1;
@@ -269,8 +269,8 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                     }
                 }
                 if (thePad->m_dpadRepeat & BEDPAD_RIGHT) {
-                    D_002A4524 = 0;
-                    D_002A4528 = 0;
+                    g_dlgCursorIdleFrames = 0;
+                    g_dlgCursorLit = 0;
                     moved |= 1;
                     if (arg0->m_cursor[menu] < arg0->m_max[menu] - 1) {
                         arg0->m_cursor[menu] = arg0->m_cursor[menu] + 1;
@@ -287,8 +287,8 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                 arg0->m_subStep = 4;
             }
         }
-        D_002A4528 = 1;
-        D_002A4524++;
+        g_dlgCursorLit = 1;
+        g_dlgCursorIdleFrames++;
         if (moved != 0 && (moved & 7) != 0 && (moved & 1) != 0) {
             int color = 8;
             int show = 1;
@@ -302,7 +302,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                     if ((arg0->m_lineMask >> i) & 1) {
                         MnuSub104Menu &lines = *arg0;
                         if (n == lines.m_cursor[menu]) {
-                            show = D_002A4528 != 0;
+                            show = g_dlgCursorLit != 0;
                             color = 0;
                             s2dMesSetPos(D_006FBD80.getS2dMes(), 1, 0, (arg0->m_pitch * n) << 4);
                         }
@@ -322,7 +322,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *arg0, const BedPad *thePad)
                     if ((arg0->m_lineMask >> i) & 1) {
                         MnuSub104Menu &lines = *arg0;
                         if (i == lines.m_cursor[menu]) {
-                            show = D_002A4528 != 0;
+                            show = g_dlgCursorLit != 0;
                             color = 0;
                             s2dMesSetPos(D_006FBD80.getS2dMes(), 1, x << 4, 0);
                         }
@@ -1350,7 +1350,7 @@ extern "C" int mnuMcdRunBoot(MnuMcd *arg0, BedPad *arg1)
     default: {
         if (arg0->m_cursor[menu] != 2) {
             if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
                 if (arg0->m_cursor[menu] == 1) {
                     arg0->m_subStep = 0x32;
                 } else {
@@ -1370,12 +1370,12 @@ extern "C" int mnuMcdRunBoot(MnuMcd *arg0, BedPad *arg1)
                 if (arg1->m_dpadRepeat & 0x80) {
                     if (arg0->m_cursor[menu] != 0) {
                         arg0->m_cursor[menu] = 0;
-                        sndPlaySe(&D_007B2580, 1);
+                        sndPlaySe(&g_sndMan, 1);
                     }
                 } else if (arg1->m_dpadRepeat & 0x20) {
                     if (arg0->m_cursor[menu] != 1) {
                         arg0->m_cursor[menu] = 1;
-                        sndPlaySe(&D_007B2580, 1);
+                        sndPlaySe(&g_sndMan, 1);
                     }
                 }
             }
@@ -1501,7 +1501,7 @@ extern "C" int mnuMcdRunChoosePort(MnuMcd *arg0, BedPad *arg1)
             case 2:
             case 8:
                 step = 2;
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
                 break;
             case 1:
             case 3:
@@ -1514,7 +1514,7 @@ extern "C" int mnuMcdRunChoosePort(MnuMcd *arg0, BedPad *arg1)
                 case 0:
                 case 1:
                     arg0->m_pad38[0] = 0x32;
-                    sndPlaySe(&D_007B2580, 4);
+                    sndPlaySe(&g_sndMan, 4);
                     break;
                 }
                 break;
@@ -1522,19 +1522,19 @@ extern "C" int mnuMcdRunChoosePort(MnuMcd *arg0, BedPad *arg1)
         } else if ((padRepeatU(arg1) >> BEDPAD_BIT_CIRCLE) & 1) {
             arg0->m_pad38[0] = 0x32;
             arg0->m_cursor[menu] = 2;
-            sndPlaySe(&D_007B2580, 2);
+            sndPlaySe(&g_sndMan, 2);
         } else {
             if (arg1->m_dpadRepeat & 0x80) {
                 step = 1;
                 if (arg0->m_cursor[menu] != 0) {
                     arg0->m_cursor[menu] = 0;
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                 }
             } else if (arg1->m_dpadRepeat & 0x20) {
                 step = 1;
                 if (arg0->m_cursor[menu] != 1) {
                     arg0->m_cursor[menu] = 1;
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                 }
             }
         }
@@ -1697,7 +1697,7 @@ extern "C" int mnuMcdRunCheckSave(MnuMcd *arg0, BedPad *arg1)
         int cur = *cursor;
         if (cur != 2) {
             if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
                 if (*cursor == 1) {
                     arg0->m_result = 2;
                     arg0->m_subStep = 0x32;
@@ -1712,12 +1712,12 @@ extern "C" int mnuMcdRunCheckSave(MnuMcd *arg0, BedPad *arg1)
                 if (arg1->m_dpadRepeat & 0x80) {
                     if (cur != 0) {
                         *cursor = 0;
-                        sndPlaySe(&D_007B2580, 1);
+                        sndPlaySe(&g_sndMan, 1);
                     }
                 } else if (arg1->m_dpadRepeat & 0x20) {
                     if (cur != 1) {
                         *cursor = 1;
-                        sndPlaySe(&D_007B2580, 1);
+                        sndPlaySe(&g_sndMan, 1);
                     }
                 }
             }
@@ -1924,7 +1924,7 @@ extern "C" int mnuMcdRunCheckLoad(MnuMcd *arg0, BedPad *arg1)
         int cur = *cursor;
         if (cur != 2) {
             if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
                 if (*cursor == 1) {
                     arg0->m_result = 2;
                     arg0->m_subStep = 0x32;
@@ -1939,12 +1939,12 @@ extern "C" int mnuMcdRunCheckLoad(MnuMcd *arg0, BedPad *arg1)
                 if (arg1->m_dpadRepeat & 0x80) {
                     if (cur != 0) {
                         *cursor = 0;
-                        sndPlaySe(&D_007B2580, 1);
+                        sndPlaySe(&g_sndMan, 1);
                     }
                 } else if (arg1->m_dpadRepeat & 0x20) {
                     if (cur != 1) {
                         *cursor = 1;
-                        sndPlaySe(&D_007B2580, 1);
+                        sndPlaySe(&g_sndMan, 1);
                     }
                 }
             }
@@ -2096,19 +2096,19 @@ extern "C" int mnuMcdRunSave(MnuMcd *arg0, BedPad *arg1)
         int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
         if (on != 0) {
             arg0->m_decided = on;
-            sndPlaySe(&D_007B2580, 4);
+            sndPlaySe(&g_sndMan, 4);
         } else if (arg0->m_decided == 0) {
             if (arg1->m_dpadRepeat & 0x80) {
                 int *cursor = &arg0->m_cursor[5];
                 if (*cursor != 0) {
                     *cursor = 0;
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                 }
             } else if (arg1->m_dpadRepeat & 0x20) {
                 int *cursor = &arg0->m_cursor[5];
                 if (*cursor != 1) {
                     *cursor = 1;
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                 }
             }
         }
@@ -2293,20 +2293,20 @@ extern "C" int mnuMcdRunSave(MnuMcd *arg0, BedPad *arg1)
         int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
         if (on != 0) {
             arg0->m_decided = on;
-            sndPlaySe(&D_007B2580, 4);
+            sndPlaySe(&g_sndMan, 4);
         } else if (arg0->m_decided == 0) {
             if (arg1->m_dpadRepeat & 0x80) {
                 int *cursor = &arg0->m_cursor[5];
                 if (*cursor != 0) {
                     *cursor = 0;
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                 }
             }
             if (arg1->m_dpadRepeat & 0x20) {
                 int *cursor = &arg0->m_cursor[5];
                 if (*cursor != 1) {
                     *cursor = 1;
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                 }
             }
         }
@@ -2390,7 +2390,7 @@ extern "C" int mnuMcdRunSave(MnuMcd *arg0, BedPad *arg1)
         int on = (padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1;
         if (on != 0) {
             arg0->m_decided = on;
-            sndPlaySe(&D_007B2580, 4);
+            sndPlaySe(&g_sndMan, 4);
         }
         if (arg0->m_decided != 0) {
             arg0->m_result = 2;
@@ -2509,7 +2509,7 @@ extern "C" int mnuMcdRunLoad(MnuMcd *arg0, BedPad *arg1)
     wait_btn:
         if ((padTriggerU(arg1) >> BEDPAD_BIT_CROSS) & 1) {
             arg0->m_subStep = 0x32;
-            sndPlaySe(&D_007B2580, 4);
+            sndPlaySe(&g_sndMan, 4);
         }
         break;
     case 0x32:
@@ -2755,7 +2755,7 @@ extern "C" void mnuDlgAllocLines(MnuDlgObj *arg0, char **lines, int count, int s
         int n = count;
         do {
             if (*p == 0) {
-                *p = (char *)D_006E9800.alloc(size, dlgSourceFile, 0x78, 0, 2);
+                *p = (char *)g_bedMemory.alloc(size, dlgSourceFile, 0x78, 0, 2);
             }
             n--;
             p++;

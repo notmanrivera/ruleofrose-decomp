@@ -32,8 +32,8 @@ enum { THINGS = 0xA00, CHANGING = 2, SAME_PLACE = (int)0xCCCCCCCD, SEARCH = 512 
 static bool hasRoom(int id)
 {
     char path[64];
-    const int w = D_007812C0.m_chapter;
-    if (id < 0 || id >= SEARCH || wrdGetRoom(&D_00298EE0, id) == 0)
+    const int w = g_gamMan.m_chapter;
+    if (id < 0 || id >= SEARCH || wrdGetRoom(&g_wrdSrv, id) == 0)
         return false;
     sprintf(path, "data/%s/W%03d/A%03d/A%03d.ARA", seqGetDir(), w, id, id);
     return ror_file_exists(path) != 0;
@@ -45,7 +45,7 @@ static int s_arriving, s_tries;      // the room she was sent to (0: none), and 
 // she came by, and there was none. A door of the list may not be in the room.
 static void arrive()
 {
-    GamMan *man = &D_007812C0;
+    GamMan *man = &g_gamMan;
     const DOOR_OBJ *door = man->m_doorObj;
     if (s_arriving == 0 || s_arriving != man->m_mapNo || (man->m_sysFlg2 & CHANGING))
         return;
@@ -68,22 +68,22 @@ static void arrive()
 
 static const char *thingName(int uid)
 {
-    const GamUnqMan *man = D_007812C0.getUnqMan();
+    const GamUnqMan *man = g_gamMan.getUnqMan();
     const int num = man->m_a5 == 0 ? 0 : ((char *)man->m_a6 - (char *)man->m_a5) / (int)sizeof(GamUnq200);
     if (uid <= THINGS || uid >= THINGS + num)
         return 0;
-    const char *name = unqGetRecord(D_007812C0.getUnqMan(), uid)->m_common.m_nameEng;
+    const char *name = unqGetRecord(g_gamMan.getUnqMan(), uid)->m_common.m_nameEng;
     return *name > ' ' ? name : 0;
 }
 
 // The next choice from `now`, by 1 or -1 (0: that one if it is any good, else the next).
 int ror_dev_next(int kind, int now, int by)
 {
-    if (D_007812C0.m_pc == 0)
+    if (g_gamMan.m_pc == 0)
         return -1;
     const int step = by < 0 ? -1 : 1, first = kind == ROR_DEV_THING ? THINGS : 0;
     if (now < 0)
-        now = kind == ROR_DEV_ROOM ? D_007812C0.m_mapNo : first;
+        now = kind == ROR_DEV_ROOM ? g_gamMan.m_mapNo : first;
     else
         now += by;
     for (int i = 0; i < SEARCH; i++, now += step) {
@@ -98,11 +98,11 @@ const char *ror_dev_name(int kind, int which)
 {
     if (kind == ROR_DEV_THING)
         return thingName(which);
-    const WrdRoom *room = wrdGetRoom(&D_00298EE0, which);
+    const WrdRoom *room = wrdGetRoom(&g_wrdSrv, which);
     return room == 0 ? 0 : room->m_strings[2] != 0 ? room->m_strings[2] : room->m_name;
 }
 
-extern BedMemory D_006E9800;     // the global heap
+extern BedMemory g_bedMemory;     // the global heap
 extern "C" int scePrintf(const char *format, ...);
 
 // The log says what each thing makes Brown look for that is in this chapter now,
@@ -121,8 +121,8 @@ static void tellSmells()
                 continue;
             WrdRoomPath way;
             const int there = utlFindGetArea(thing);
-            const WrdRoom *room = there < 0 ? 0 : wrdGetRoom(&D_00298EE0, there);
-            const int rooms = room == 0 ? -1 : there == D_007812C0.m_mapNo ? 1 : wrdFindRoomPath(&D_00298EE0, D_007812C0.m_mapNo, there, &way) ? way.m_count : 0;
+            const WrdRoom *room = there < 0 ? 0 : wrdGetRoom(&g_wrdSrv, there);
+            const int rooms = room == 0 ? -1 : there == g_gamMan.m_mapNo ? 1 : wrdFindRoomPath(&g_wrdSrv, g_gamMan.m_mapNo, there, &way) ? way.m_count : 0;
             scePrintf("smell: %s", thingName(uid));
             scePrintf("smell:   -> %s in %d", thingName(find.m_uid[i]) ? thingName(find.m_uid[i]) : "?", there);
             scePrintf("smell:   %s, %d rooms", room && room->m_name ? room->m_name : "nowhere", rooms);
@@ -132,7 +132,7 @@ static void tellSmells()
 
 int ror_dev_step()
 {
-    return D_007B205C->m_storyStep;
+    return g_gamSysWork->m_storyStep;
 }
 
 void ror_enhance_dev(EmyManager *foes)
@@ -140,13 +140,13 @@ void ror_enhance_dev(EmyManager *foes)
     enum { ATTACK = 0xB, LIGHT = 1, HARD = 9999, KNOCK = 0x1F };
     int kind, value;
     static int s_least = 0x7FFFFFFF, s_told, s_when, s_packets = 0x7FFFFFFF;
-    if (D_006E9840.m_info.m_packet_used < s_packets - 0x8000) {     // it holds what was left, not what was used
-        s_packets = D_006E9840.m_info.m_packet_used;
-        scePrintf("packets: %d KB free of %d", s_packets / 1024, D_006E9840.m_info.m_packet_size / 1024);
+    if (g_magSystem.m_info.m_packet_used < s_packets - 0x8000) {     // it holds what was left, not what was used
+        s_packets = g_magSystem.m_info.m_packet_used;
+        scePrintf("packets: %d KB free of %d", s_packets / 1024, g_magSystem.m_info.m_packet_size / 1024);
     }
     if (++s_when % 30 == 0) {                   // what is left of the game's memory
         BedMemoryInfo info;
-        D_006E9800.getInfo(&info, 0);
+        g_bedMemory.getInfo(&info, 0);
         s_least = info.m_maxFree < s_least ? info.m_maxFree : s_least;
         if (s_told != info.m_maxFree / 0x100000)
             scePrintf("memory: %d KB free in one piece of %d, the least %d", info.m_maxFree / 1024, info.m_size / 1024, s_least / 1024);
@@ -154,11 +154,11 @@ void ror_enhance_dev(EmyManager *foes)
     }
     arrive();
     while (ror_dev_asked(&kind, &value)) {
-        const int her = D_007812C0.m_pc->getOID();
+        const int her = g_gamMan.m_pc->getOID();
         switch (kind) {
         case ROR_DEV_ROOM:
             if (hasRoom(value)) {
-                gamRequestJump(&D_007812C0, 2, value, 0, -1, SAME_PLACE);
+                gamRequestJump(&g_gamMan, 2, value, 0, -1, SAME_PLACE);
                 s_arriving = value;
                 s_tries = 60;
             } else
@@ -166,18 +166,18 @@ void ror_enhance_dev(EmyManager *foes)
             break;
         case ROR_DEV_THING:
             if (thingName(value) != 0)
-                gamAddItem(&D_007812C0, value, 1);
+                gamAddItem(&g_gamMan, value, 1);
             break;
         case ROR_DEV_DROP:                      // empties a place of her bag, 1 to 12
             if (value >= 1 && value <= 12)
-                gamClearItemAt(&D_007812C0, value - 1);
+                gamClearItemAt(&g_gamMan, value - 1);
             break;
         case ROR_DEV_SMELL:                     // she has it, and it is what Brown is to smell; 0: only tells
             if (value == 0)
                 tellSmells();
             if (thingName(value) != 0) {
-                gamAddItem(&D_007812C0, value, 1);
-                gamSetFindTarget(&D_007812C0, (unsigned short)value);
+                gamAddItem(&g_gamMan, value, 1);
+                gamSetFindTarget(&g_gamMan, (unsigned short)value);
             }
             break;
         case ROR_DEV_FOES:
@@ -189,13 +189,13 @@ void ror_enhance_dev(EmyManager *foes)
             damageHit(ATTACK, her, value, 0, KNOCK, her, 0);
             break;
         case ROR_DEV_HEALTH:
-            D_007812C0.m_pc->m_lp = ((GamUnqA0 *)D_007812C0.m_pc->m_unqRecord)->m_stat.m_maxLp;
+            g_gamMan.m_pc->m_lp = ((GamUnqA0 *)g_gamMan.m_pc->m_unqRecord)->m_stat.m_maxLp;
             break;
         case ROR_DEV_CHAPTER:
-            gamRequestJump(&D_007812C0, 1, -1, -1, value, SAME_PLACE);
+            gamRequestJump(&g_gamMan, 1, -1, -1, value, SAME_PLACE);
             break;
         case ROR_DEV_STEP:
-            D_007B205C->m_storyStep = value;
+            g_gamSysWork->m_storyStep = value;
             break;
         }
     }

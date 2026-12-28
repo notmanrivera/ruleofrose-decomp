@@ -70,8 +70,8 @@ STATIC_ASSERT(sizeof(TskEnemyMoveParam) == 0x60, TskEnemyMoveParam_size);
 // Globals used across unk/TskEnemyMove.
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
-extern GamTaskMan D_007A3D80;
-extern float D_006E97D8[];
+extern GamTaskMan g_gamTaskMan;
+extern float g_enemyMoveStartPos[];
 
 // C++ helper (utl/utlmisc).
 void vecTurnY(float *vec, float angle);

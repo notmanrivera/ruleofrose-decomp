@@ -256,7 +256,7 @@ extern "C" int bdlCheckStare(BdlMain *self)
 
 extern "C" int bdlCheckPcState4(BdlMain *)
 {
-    return getPcState__9MagSystem(&D_006E9840) == 4;
+    return getPcState__9MagSystem(&g_magSystem) == 4;
 }
 
 extern "C" int bdlCheckNear(BdlMain *self)
@@ -278,7 +278,7 @@ void BdlOutWalk::enter()
 
 static inline int checkHit(BdlOutWalk *self)
 {
-    int r = gamIsMotionDone(&D_007812C0, self->m_id);
+    int r = gamIsMotionDone(&g_gamMan, self->m_id);
     if (r) {
         self->m_owner->m_actionDone = 1;
     }

@@ -34,7 +34,7 @@ struct EffFog3Res {
     int m_cnt2;                         // +0x58
 };
 
-extern Fog3Entry *D_00298E18;   // the fog table entry in use (EffFog3)
+extern Fog3Entry *g_fogCurEntry;   // the fog table entry in use (EffFog3)
 #include "unk/TskEnemyMove.h"
 extern "C" int emyManGetState(EmyManager *, int);
 
@@ -72,7 +72,7 @@ extern MagScene D_006FBD80;
 // Moves the scene fog to this EffFog3's entry (theOn) or back, over theFrames.
 extern "C" void fog3Apply(int theOn, int theFrames);
 extern "C" void effCheckFootNode(EffFoot1CheckArg *theArg, int theNo, const char *theNode);
-extern int D_00298E14;
+extern int g_fogActiveBits;
 extern "C" char _vt$7EffFog3[];
 
 extern "C" int effIsActorNear(EffFoot1CheckArg *arg0)
@@ -147,7 +147,7 @@ extern "C" int init__8EffDust2P7Eff0Arg(EffDust2 *arg0, EffDust2Arg *arg1)
 extern "C" int liveExec__8EffDust2(EffDust2 *self)
 {
     for (int i = 0; i < 12; i++) {
-        if (D_00298E08->getEffMan()->m_ptrs[self->m_prims[i]] == 0) {
+        if (g_effScene->getEffMan()->m_ptrs[self->m_prims[i]] == 0) {
             self->m_prims[i] = dust2EmitPrim(self, 0);
         }
     }
@@ -200,7 +200,7 @@ extern "C" int dust2EmitPrim(EffDust2 *arg0, int arg1)
         }
     }
     param.m_color.w *= k * (1.0f - 0.2f) + 0.2f;
-    return effSpawn(D_00298E08->getEffMan(), &param);
+    return effSpawn(g_effScene->getEffMan(), &param);
 }
 
 extern "C" int init__12EffDust2PrimP7Eff0Arg(EffDust2Prim *arg0, EffDust2PrimArg *arg1)
@@ -239,7 +239,7 @@ extern "C" void EffDust2Prim__vfunc_08(EffDust2Prim *arg0, EffRenderParam *arg1,
     EffMat4 mat;
     func_00237340(mat.m);
     func_00237848(mat.m, mat.m, arg0->m_age * 0.06f * 3.1415926f / 180.0f);
-    DogEntityEx *cam = &D_00298E08->m_camera;
+    DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     func_002377D0(mat.m, mat.m, cam->m_mat);
     {
@@ -260,7 +260,7 @@ extern "C" void EffDust2Prim__vfunc_08(EffDust2Prim *arg0, EffRenderParam *arg1,
 
 extern "C" void updateZDepth__12EffDust2Prim(EffDust2Prim *arg0)
 {
-    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
+    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &arg0->m_pos);
 }
 
 extern "C" int init__8EffFire1P7Eff0Arg(EffFire1 *arg0, EffFire1Arg *arg1)
@@ -283,9 +283,9 @@ extern "C" int init__8EffFire1P7Eff0Arg(EffFire1 *arg0, EffFire1Arg *arg1)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23B8);
 INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23C8);
-INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F23E0);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", s_effFireFlickerBitmask);
 
-extern int D_002F23E0;
+extern int s_effFireFlickerBitmask;
 extern "C" int liveExec__8EffFire1(EffFire1 *arg0)
 {
     unsigned int bits[3];
@@ -303,7 +303,7 @@ extern "C" int liveExec__8EffFire1(EffFire1 *arg0)
     }
     arg0->m_intensity = var_f2;
     temp_hi = ((*(volatile unsigned int *)&arg0->m_tick) >> 1) % 96U;
-    *(m2c_block12 *)bits = *(m2c_block12 *)&D_002F23E0;
+    *(m2c_block12 *)bits = *(m2c_block12 *)&s_effFireFlickerBitmask;
     if (bits[temp_hi >> 5] & (1 << SHIFT_COUNT(temp_hi))) {
         var_f0 = 1.0f;
         var_f2 += 0.75f;
@@ -331,7 +331,7 @@ extern "C" unsigned long long *EffFire1__vfunc_08(EffFire1 *arg0, EffRenderParam
     }
     arg3 = func_0021B550_i32(arg3, 0x42, 0x44);
     arg3 = func_0021B4F8(arg3, func_0021B260(arg2, 0));
-    DogEntityEx *cam = &D_00298E08->m_camera;
+    DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     EffMat4 mat;
     mat = *(EffMat4 *)cam->m_mat;
@@ -374,7 +374,7 @@ extern "C" void updateZDepth__8EffFire1(EffFire1 *arg0)
 {
     EffVec4A8 v = arg0->m_pos;
     v.y += -1.9999999f;
-    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &v) - (arg0->m_scale + 10.0f);
+    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &v) - (arg0->m_scale + 10.0f);
 }
 
 extern "C" void liveActivateExec__8EffFire1(EffFire1 *arg0)
@@ -498,7 +498,7 @@ extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
 
 extern "C" void updateZDepth__8EffFire2(EffFire2 *arg0)
 {
-    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, arg0->m_mat.m[3]);
+    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, arg0->m_mat.m[3]);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffFire1", D_002F2438);
@@ -541,7 +541,7 @@ extern "C" void EffFog1__vfunc_08(EffFog1 *arg0, EffRenderParam *arg1, I3dRender
 {
     unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_curStage);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
-    DogEntityEx *cam = &D_00298E08->m_camera;
+    DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
     arg0->m_pos.x += mat.m[0][0] * arg0->m_driftSpeed;
@@ -573,7 +573,7 @@ extern "C" void EffFog1__vfunc_08(EffFog1 *arg0, EffRenderParam *arg1, I3dRender
 
 extern "C" void updateZDepth__7EffFog1(EffFog1 *arg0)
 {
-    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
+    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &arg0->m_pos);
 }
 
 extern "C" int init__7EffFog2P7Eff0Arg(EffFog2 *arg0, EffFog2Arg *arg1)
@@ -614,7 +614,7 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *arg0)
         param.m_angle = effWrapAngle(arg0->m_angle + (r * 90.0f * 3.1415926f) / 180.0f);
         param.m_scale = arg0->m_scale;
         param.m_color = arg0->m_color;
-        effSpawn(D_00298E08->getEffMan(), &param);
+        effSpawn(g_effScene->getEffMan(), &param);
     }
     return 1;
 }
@@ -714,7 +714,7 @@ extern "C" void EffFog2Prim__vfunc_08(EffFog2Prim *arg0, EffRenderParam *arg1, I
 {
     unsigned long long *packet = func_0021B5A0(func_0021B550_i32(arg3, 0x42, 0x44), arg1->m_curStage);
     packet = func_0021B4F8(packet, func_0021B260(arg2, 0));
-    DogEntityEx *cam = &D_00298E08->m_camera;
+    DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
     EffVec4A8 scale;
@@ -758,7 +758,7 @@ extern "C" void EffFog2Prim__vfunc_08(EffFog2Prim *arg0, EffRenderParam *arg1, I
 
 extern "C" void updateZDepth__11EffFog2Prim(EffFog2Prim *arg0)
 {
-    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
+    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &arg0->m_pos);
 }
 
 extern "C" void effStartFog3()
@@ -772,27 +772,27 @@ extern "C" void effStartFog3()
 
 extern "C" int emyIsAnyAlive()
 {
-    GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
+    GamList<ACHRstat *> *list = g_gamMan.getAchrListPtr();
     GamList<ACHRstat *>::iterator last = list->end();
     for (GamList<ACHRstat *>::iterator it = list->begin(); it != last; ++it) {
         int oid = (*it)->getOID();
         if (((unsigned int)oid >> 23 & 0x1F) == 2) {
-            switch (emyManGetKind(&D_007B2140, oid)) {
+            switch (emyManGetKind(&g_emyManager, oid)) {
             case 0:
             case 1:
             case 2:
             case 3:
-                if (emyManGetState(&D_007B2140, oid) == 4) {
+                if (emyManGetState(&g_emyManager, oid) == 4) {
                     break;
                 }
                 goto found;
             case 4:
-                if (emyManGetState(&D_007B2140, oid) == 6) {
+                if (emyManGetState(&g_emyManager, oid) == 6) {
                     break;
                 }
                 goto found;
             case 5:
-                if (emyManGetState(&D_007B2140, oid) == 6) {
+                if (emyManGetState(&g_emyManager, oid) == 6) {
                     break;
                 }
             default:
@@ -812,35 +812,35 @@ extern "C" int emyIsAnyAlive()
 
 extern "C" int emyAreAllDead()
 {
-    GamList<ACHRstat *> *list = D_007812C0.getAchrListPtr();
+    GamList<ACHRstat *> *list = g_gamMan.getAchrListPtr();
     GamList<ACHRstat *>::iterator last = list->end();
     for (GamList<ACHRstat *>::iterator it = list->begin(); it != last; ++it) {
         int oid = (*it)->getOID();
         if (((unsigned int)oid >> 23 & 0x1F) == 2) {
-            switch (emyManGetKind(&D_007B2140, oid)) {
+            switch (emyManGetKind(&g_emyManager, oid)) {
             case 0:
-                if (emyManGetState(&D_007B2140, oid) != 4) {
+                if (emyManGetState(&g_emyManager, oid) != 4) {
                     return 0;
                 }
                 break;
             case 1:
-                if (emyManGetState(&D_007B2140, oid) != 4) {
+                if (emyManGetState(&g_emyManager, oid) != 4) {
                     return 0;
                 }
                 break;
             case 2:
-                if (emyManGetState(&D_007B2140, oid) != 4) {
+                if (emyManGetState(&g_emyManager, oid) != 4) {
                     return 0;
                 }
                 break;
             case 3:
-                if (emyManGetState(&D_007B2140, oid) != 4) {
+                if (emyManGetState(&g_emyManager, oid) != 4) {
                     return 0;
                 }
                 break;
             case 4:
             case 5:
-                if (emyManGetState(&D_007B2140, oid) != 6) {
+                if (emyManGetState(&g_emyManager, oid) != 6) {
                     return 0;
                 }
                 break;
@@ -862,7 +862,7 @@ static inline const MagFogParam &fogBase(MagScene *s) { return s->m_fogBlock.m_b
 extern "C" void fog3Apply(int arg0, int arg1)
 {
     MagFogParam src = fogBase(&D_006FBD80);
-    Fog3Entry *e = D_00298E18;
+    Fog3Entry *e = g_fogCurEntry;
     MagFogParam dst;
     dst.m_near = src.m_near * e->m_distScale;
     float d = src.m_max - src.m_min;
@@ -893,13 +893,13 @@ extern "C" void fog3Apply(int arg0, int arg1)
         dst.m_color[3] = src.m_color[3] - dst.m_color[3];
     }
     float *color = (float *)&dst;
-    sceneAddFog(D_006E9840.getScene(), color, arg1);
+    sceneAddFog(g_magSystem.getScene(), color, arg1);
 }
 
 EffFog3::~EffFog3()
 {
     m_vtbl = _vt$7EffFog3;
-    D_00298E18 = 0;
+    g_fogCurEntry = 0;
 }
 
 extern "C" int init__7EffFog3P7Eff0Arg(EffFog3 *arg0, Eff0Arg *arg1)
@@ -911,15 +911,15 @@ extern "C" int init__7EffFog3P7Eff0Arg(EffFog3 *arg0, Eff0Arg *arg1)
     int target = D_007A3210;
     pfh.setTop(((EffFog3Res *)arg0->m_parent)->m_pfhTop);
     EffFog3Res *res = (EffFog3Res *)arg0->m_parent;
-    D_00298E18 = (Fog3Entry *)pfh.getFileTop(res->m_cnt0 + res->m_cnt1 + res->m_cnt2);
-    while (D_00298E18->id != -1 && D_00298E18->id != target) {
-        D_00298E18++;
+    g_fogCurEntry = (Fog3Entry *)pfh.getFileTop(res->m_cnt0 + res->m_cnt1 + res->m_cnt2);
+    while (g_fogCurEntry->id != -1 && g_fogCurEntry->id != target) {
+        g_fogCurEntry++;
     }
-    D_00298E14 = 0;
+    g_fogActiveBits = 0;
     arg0->m_interval = 0x1E;
     arg0->m_tick = 0;
     if (emyIsAnyAlive()) {
-        D_00298E14 |= 1;
+        g_fogActiveBits |= 1;
         fog3Apply(1, 0);
     }
     return 1;
@@ -934,11 +934,11 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
     temp_v0 = arg0->m_tick + 1;
     arg0->m_tick = temp_v0;
     if ((temp_v0 % arg0->m_interval) == 0) {
-        if (D_00298E14 & 1) {
+        if (g_fogActiveBits & 1) {
             if (emyAreAllDead()) {
                 param.m_kind = 0x1C;
                 param.m_delay = 0x96;
-                effSpawn((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
+                effSpawn((EffMan *)((g_effScene->m_eff_man)), (Eff0Arg *)&param);
                 var_v0 = 0xB4;
                 goto done;
             }
@@ -946,7 +946,7 @@ extern "C" int liveExec__7EffFog3(EffFog3 *arg0)
             if (emyIsAnyAlive()) {
                 param.m_delay = 0;
                 param.m_kind = 0x1B;
-                effSpawn((EffMan *)((D_00298E08->m_eff_man)), (Eff0Arg *)&param);
+                effSpawn((EffMan *)((g_effScene->m_eff_man)), (Eff0Arg *)&param);
             }
         }
         var_v0 = 0x1E;
@@ -962,8 +962,8 @@ extern "C" int init__11EffFog3DarkP7Eff0Arg(Eff0 *arg0, Eff0Arg *arg1)
     if (!init__4Eff0P7Eff0Arg(arg0, arg1)) {
         return 0;
     }
-    if (!(D_00298E14 & 1)) {
-        D_00298E14 |= 1;
+    if (!(g_fogActiveBits & 1)) {
+        g_fogActiveBits |= 1;
         fog3Apply(1, 0x1E);
     }
     return 1;
@@ -977,8 +977,8 @@ extern "C" int init__13EffFog3WeakUpP7Eff0Arg(Eff0 *self, Eff0Arg *theArg)
 
 extern "C" int liveExec__13EffFog3WeakUp()
 {
-    if ((*(int *)&D_00298E14) & 1) {
-        (*(int *)&D_00298E14) &= ~1;
+    if ((*(int *)&g_fogActiveBits) & 1) {
+        (*(int *)&g_fogActiveBits) &= ~1;
         fog3Apply(0, 0x5A);
     }
     return 0;

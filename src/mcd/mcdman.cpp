@@ -8,11 +8,11 @@
 #include "sdk/string.h"
 
 extern const char *D_002998C0[];
-extern const char *D_002998D0[];
+extern const char *s_mcdIconFileNames[];
 extern int D_002998E0[];
 extern const char *D_002998F0[];
-extern BedMemory D_006E9800;
-extern const char *D_0029993C;
+extern BedMemory g_bedMemory;
+extern const char *s_mcdIconPackPath;
 extern const char D_002F7728[];
 extern const char D_002F7898[];
 extern const char D_002F78A0[];
@@ -258,12 +258,12 @@ extern "C" int mcdReadIconFile(McdMan *arg0)
         arg0->m_pfhBuf = 0;
         arg0->m_pfhSize = 0;
     }
-    arg0->m_pfhSize = fileGetSize(D_0029993C);
+    arg0->m_pfhSize = fileGetSize(s_mcdIconPackPath);
     int attr = 2;
-    arg0->m_pfhBuf = D_006E9800.alloc(arg0->m_pfhSize, D_002F7728, 0x119, 0, attr);
+    arg0->m_pfhBuf = g_bedMemory.alloc(arg0->m_pfhSize, D_002F7728, 0x119, 0, attr);
     FileReadReq req;
     req.init();
-    const char *name = D_0029993C;
+    const char *name = s_mcdIconPackPath;
     int rsize = arg0->m_pfhSize;
     void *rbuf = arg0->m_pfhBuf;
     req.m_name = name;
@@ -286,7 +286,7 @@ extern "C" int mcdLoadIcon(McdMan *arg0, int arg1)
         mcdReadIconFile(arg0);
     }
     pfh.setTop(arg0->m_pfhBuf);
-    int idx = pfh.getIndex(D_002998D0[arg1]);
+    int idx = pfh.getIndex(s_mcdIconFileNames[arg1]);
     if (idx >= 0) {
         arg0->m_iconTop[arg1] = pfh.getFileTop(idx);
         arg0->m_iconSize[arg1] = pfh.getFileSize(idx);
@@ -1955,7 +1955,7 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         arg0->m_subStep = 10;
         arg0->m_step = 0;
         mcd_setPath(arg0, D_002998C0[arg0->m_loopIdx]);
-        switch (mcdCheckFile(arg0, D_002998D0[arg0->m_loopIdx], D_002998E0[arg0->m_loopIdx])) {
+        switch (mcdCheckFile(arg0, s_mcdIconFileNames[arg0->m_loopIdx], D_002998E0[arg0->m_loopIdx])) {
         case 0:
             arg0->m_openMode = 0x203;
             break;
@@ -2120,7 +2120,7 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         break;
     case 130:
         arg0->m_subStep = 140;
-        arg0->m_tmpBuf = D_006E9800.alloc(0x3000, D_002F7728, 0xADC, 0, 2);
+        arg0->m_tmpBuf = g_bedMemory.alloc(0x3000, D_002F7728, 0xADC, 0, 2);
         if (arg0->m_tmpBuf == 0) {
             done = 1;
             arg0->m_subStep = 999;

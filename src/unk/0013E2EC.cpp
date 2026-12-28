@@ -270,54 +270,54 @@ extern "C" void sceneUpdateCamera(MagScene *self)
 
 void MagScene::pauseGame(int theA)
 {
-    gamPause(&D_007812C0, theA);
+    gamPause(&g_gamMan, theA);
 }
 void MagScene::resumeGame()
 {
-    gamResume(&D_007812C0, 0);
+    gamResume(&g_gamMan, 0);
 }
 int MagScene::canOpenStartMenu()
 {
     int r = 0;
     int mode = *(int *)&m_pc;
     if (mode != 7 && mode != 0x13 && mode != 0xA) {
-        r = gamIsMenuAllowed(&D_007812C0) != 0;
+        r = gamIsMenuAllowed(&g_gamMan) != 0;
     }
     return r;
 }
 int MagScene::canOpenMap()
 {
-    return gamCanOpenMap(&D_007812C0);
+    return gamCanOpenMap(&g_gamMan);
 }
 void MagScene::func_0013F130()
 {
-    D_007B205C->m_menuEvt = 0xA;
+    g_gamSysWork->m_menuEvt = 0xA;
 }
 int MagScene::getMenuFadeOutFrames(int theMenuNo)
 {
-    int flags = ((MagGameFlags *)D_007A4440.m_varBufB)->m_flags;
+    int flags = ((MagGameFlags *)g_scrMan.m_varBufB)->m_flags;
     if (flags & 0x04000000) {
         return 0;
     }
     if (flags & 0x02000000) {
-        return ((GamSysWork *)D_007A4440.m_varBufA)->m_fadeOutLen;
+        return ((GamSysWork *)g_scrMan.m_varBufA)->m_fadeOutLen;
     }
     return 0xF;
 }
 int MagScene::getMenuFadeInFrames(int theMenuNo)
 {
-    int flags = ((MagGameFlags *)D_007A4440.m_varBufB)->m_flags;
+    int flags = ((MagGameFlags *)g_scrMan.m_varBufB)->m_flags;
     if (flags & 0x04000000) {
         return 0;
     }
     if (flags & 0x02000000) {
-        return ((GamSysWork *)D_007A4440.m_varBufA)->m_fadeInLen;
+        return ((GamSysWork *)g_scrMan.m_varBufA)->m_fadeInLen;
     }
     return 0xF;
 }
 void MagScene::func_0013F1E4()
 {
-    int *p = &D_007B2060->m_flags;
+    int *p = &g_magGameBits->m_flags;
     *p &= 0xFDFFFFFF;
 }
 void MagScene::func_0013F208()

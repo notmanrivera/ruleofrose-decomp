@@ -24,7 +24,7 @@
 #define ASSERT_FILE D_002E9050
 extern const char D_002E9050[];     // "mag/magsystem.cpp"
 
-extern BedMemory D_006E9800;     // the global heap
+extern BedMemory g_bedMemory;     // the global heap
 
 // unk/001056E8, utl/utlbtl, utl/utlgame (names ours but countFrame).
 void countFrame();
@@ -33,8 +33,8 @@ extern "C" int func_00103484();             // the vibration option
 
 // Other modules (names ours): the movie player and the sound manager (their
 // global objects), the sequencer and a debug print.
-#include "snd/rxmpeg.h"    // D_007B40C0 and movieSetField
-#include "snd/sndman.h"    // D_007B2580 and sndStep
+#include "snd/rxmpeg.h"    // g_rxMpegPlayer and movieSetField
+#include "snd/sndman.h"    // g_sndMan and sndStep
 extern "C" void movieSetVCount(int theCount);
 // (These lines replace four local declarations one for one, so the
 // asserts' __LINE__s below stay.)
@@ -44,8 +44,8 @@ extern "C" void seqInitDir(int theNo, int theA);
 extern "C" void mimuPrint3(float x, float y, float z);
 
 // .data and .bss, still in asm.
-extern const char *D_002961A8[];            // the chapter packs
-extern unsigned char D_00308580[];          // the drawing packets
+extern const char *s_magChapterPacks[];            // the chapter packs
+extern unsigned char g_sysDrawPacketBuf[];          // the drawing packets
 
 // A .bmp header (the screenshots).
 struct MagBmpHeader {
@@ -278,12 +278,12 @@ void MagSystem::init()
     }
     if (!func_0021EB28()) {
 #ifdef TARGET_PS2
-        m_packet = D_00308580;
-        func_0021F900(&m_draw, D_00308580, 0x35C000, 2);
+        m_packet = g_sysDrawPacketBuf;
+        func_0021F900(&m_draw, g_sysDrawPacketBuf, 0x35C000, 2);
         m_info.m_packet_size = 0x1AE000;
 #else
         int packets = 0x35C000;
-        m_packet = ror_packets(D_00308580, &packets);
+        m_packet = ror_packets(g_sysDrawPacketBuf, &packets);
         func_0021F900(&m_draw, m_packet, packets, 2);
         m_info.m_packet_size = packets / 2;
 #endif
@@ -590,7 +590,7 @@ void MagSystem::start()
     m_v_sema = CreateSema(&param);
     ASSERT(m_v_sema >= 0);
     sceGsSyncVCallback(vsyncHandler);
-    D_006E9800.check(0);
+    g_bedMemory.check(0);
     m_scene.init(&m_draw);
 }
 
@@ -664,7 +664,7 @@ void MagSystem::func_00117EC0()
 void MagSystem::term()
 {
     if (m_packet) {
-        D_006E9800.free(m_packet);
+        g_bedMemory.free(m_packet);
         m_packet = 0;
     }
     func_0021F8C8(&m_draw);
@@ -927,9 +927,9 @@ void MagSystem::update()
     }
     m_pad[0].update();
     m_pad[1].update();
-    movieSetField(&D_007B40C0, m_frame & 1);
+    movieSetField(&g_rxMpegPlayer, m_frame & 1);
     m_scene.update(&m_pad[0], &m_pad[1]);
-    sndStep(&D_007B2580);
+    sndStep(&g_sndMan);
     beginDraw();
     m_scene.render(&m_draw, &m_db, m_frame);
     m_scene.renderPostProcess();
@@ -1166,7 +1166,7 @@ void MagSystem::endFrame()
     m_info.m_trash_overrun = func_0021F250(&m_draw);
     ASSERT(m_info.m_trash_overrun == 0);
     BedMemoryInfo info;
-    D_006E9800.getInfo(&info, 0);
+    g_bedMemory.getInfo(&info, 0);
     m_info.m_max_free = info.m_maxFree;
     m_info.m_total_free = info.m_totalFree;
     func_0021F760(&m_draw);
@@ -1197,7 +1197,7 @@ void MagSystem::setPmodeEn2(int theOn)
 // 0x00118754: waits for the vsync and the DMA, then swaps the buffers.
 void MagSystem::waitVSync()
 {
-    if (D_007B40C0.m_open) {
+    if (g_rxMpegPlayer.m_open) {
         rxThVSync(0);
     }
     m_info.m_draw_time = *T0_COUNT;
@@ -1695,7 +1695,7 @@ int MagSystem::loadModel(int theA, int theChapter)
 {
     const char *pack = 0;
     if (theChapter >= 0) {
-        pack = D_002961A8[theChapter];
+        pack = s_magChapterPacks[theChapter];
     }
     int r = m_scene.addCharaByID(&m_draw, theA, pack);
     int type = theA & 0xFF00;
@@ -1713,7 +1713,7 @@ void MagSystem::addChara(int theA, int theB, int theChapter)
 {
     const char *pack = 0;
     if (theChapter >= 0) {
-        pack = D_002961A8[theChapter];
+        pack = s_magChapterPacks[theChapter];
     }
     return (void)m_scene.addCharaByName(&m_draw, theA, theB, pack);
 }
@@ -1919,7 +1919,7 @@ void MagSystem::termWorld()
     m_scene.termWorld();
 }
 
-// The chapter packs D_002961A8 (.data, still asm) points to; a file-scope
+// The chapter packs s_magChapterPacks (.data, still asm) points to; a file-scope
 // table's strings come after the functions' .rodata.
 INCLUDE_RODATA("asm/nonmatchings/mag/magsystem", D_002E93D8);
 INCLUDE_RODATA("asm/nonmatchings/mag/magsystem", D_002E93F0);

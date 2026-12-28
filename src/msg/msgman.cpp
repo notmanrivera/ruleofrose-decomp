@@ -137,82 +137,82 @@ extern "C" int func_0018740C();
 extern "C" int func_00187414();
 
 
-extern MsgWin::Command D_002F6F40;
-extern MsgWin::Parser D_002F6F48;
-extern MsgWin::Command D_002F6F50;
-extern MsgWin::Parser D_002F6F58;
-extern MsgWin::Command D_002F6F60;
-extern MsgWin::Parser D_002F6F68;
-extern MsgWin::Command D_002F6F70;
-extern MsgWin::Parser D_002F6F78;
-extern MsgWin::Command D_002F6F80;
-extern MsgWin::Parser D_002F6F88;
-extern MsgWin::Command D_002F6F90;
-extern MsgWin::Parser D_002F6F98;
-extern MsgWin::Command D_002F6FA0;
-extern MsgWin::Parser D_002F6FA8;
-extern MsgWin::Command D_002F6FB0;
-extern MsgWin::Parser D_002F6FB8;
-extern MsgWin::Command D_002F6FC0;
-extern MsgWin::Parser D_002F6FC8;
-extern MsgWin::Command D_002F6FD0;
-extern MsgWin::Parser D_002F6FD8;
-extern MsgWin::Command D_002F6FE0;
-extern MsgWin::Parser D_002F6FE8;
-extern MsgWin::Command D_002F6FF0;
-extern MsgWin::Parser D_002F6FF8;
-extern MsgWin::Command D_002F7000;
-extern MsgWin::Parser D_002F7008;
-extern MsgWin::Command D_002F7010;
-extern MsgWin::Parser D_002F7018;
-extern MsgWin::Command D_002F7020;
-extern MsgWin::Parser D_002F7028;
-extern MsgWin::Command D_002F7030;
-extern MsgWin::Parser D_002F7038;
-extern MsgWin::Command D_002F7040;
-extern MsgWin::Parser D_002F7048;
-extern MsgWin::Command D_002F7050;
-extern MsgWin::Parser D_002F7058;
-extern MsgWin::Command D_002F7060;
-extern MsgWin::Parser D_002F7068;
-extern MsgWin::Command D_002F7070;
-extern MsgWin::Parser D_002F7078;
-extern MsgWin::Command D_002F7080;
-extern MsgWin::Parser D_002F7088;
-extern MsgWin::Command D_002F7090;
-extern MsgWin::Parser D_002F7098;
-extern MsgWin::Command D_002F70A0;
-extern MsgWin::Parser D_002F70A8;
-extern MsgWin::Command D_002F70B0;
-extern MsgWin::Parser D_002F70B8;
-extern MsgWin::Command D_002F70C0;
-extern MsgWin::Parser D_002F70C8;
-extern MsgWin::Command D_002F70D0;
-extern MsgWin::Parser D_002F70D8;
-extern MsgWin::Command D_002F70E0;
-extern MsgWin::Parser D_002F70E8;
-extern MsgWin::Command D_002F70F0;
-extern MsgWin::Parser D_002F70F8;
-extern MsgWin::Command D_002F7100;
-extern MsgWin::Parser D_002F7108;
-extern MsgWin::Command D_002F7110;
-extern MsgWin::Parser D_002F7118;
-extern MsgWin::Command D_002F7120;
-extern MsgWin::Parser D_002F7128;
-extern MsgWin::Command D_002F7130;
-extern MsgWin::Parser D_002F7138;
-extern MsgWin::Command D_002F7140;
-extern MsgWin::Parser D_002F7148;
-extern MsgWin::Command D_002F7150;
-extern MsgWin::Parser D_002F7158;
-extern MsgWin::Command D_002F7160;
-extern MsgWin::Parser D_002F7168;
-extern MsgWin::Command D_002F7170;
-extern MsgWin::Parser D_002F7178;
-extern MsgWin::Command D_002F7180;
-extern MsgWin::Parser D_002F7188;
-extern MsgWin::Command D_002F7190;
-extern MsgWin::Parser D_002F7198;
+extern MsgWin::Command s_msgBaseCommand;
+extern MsgWin::Parser s_msgBaseParser;
+extern MsgWin::Command s_msgCmdNewLine;
+extern MsgWin::Parser s_msgLenNewLine;
+extern MsgWin::Command s_msgCmdNewPage;
+extern MsgWin::Parser s_msgLenNewPage;
+extern MsgWin::Command s_msgCmdPace;
+extern MsgWin::Parser s_msgLenPace;
+extern MsgWin::Command s_msgCmdPaceSkip;
+extern MsgWin::Parser s_msgLenPaceSkip;
+extern MsgWin::Command s_msgCmdColor;
+extern MsgWin::Parser s_msgLenColor;
+extern MsgWin::Command s_msgCmdCenter;
+extern MsgWin::Parser s_msgLenCenter;
+extern MsgWin::Command s_msgCmdMiddle;
+extern MsgWin::Parser s_msgLenMiddle;
+extern MsgWin::Command s_msgCmdTop;
+extern MsgWin::Parser s_msgLenTop;
+extern MsgWin::Command s_msgCmdLeft;
+extern MsgWin::Parser s_msgLenLeft;
+extern MsgWin::Command s_msgCmdTallLines;
+extern MsgWin::Parser s_msgLenTallLines;
+extern MsgWin::Command s_msgCmdPenX;
+extern MsgWin::Parser s_msgLenPenX;
+extern MsgWin::Command s_msgCmdPenY;
+extern MsgWin::Parser s_msgLenPenY;
+extern MsgWin::Command s_msgCmdWindowX;
+extern MsgWin::Parser s_msgLenWindowX;
+extern MsgWin::Command s_msgCmdWindowY;
+extern MsgWin::Parser s_msgLenWindowY;
+extern MsgWin::Command s_msgCmdFixedStep;
+extern MsgWin::Parser s_msgLenFixedStep;
+extern MsgWin::Command s_msgCmdPropStep;
+extern MsgWin::Parser s_msgLenPropStep;
+extern MsgWin::Command s_msgCmdFadeIn;
+extern MsgWin::Parser s_msgLenFadeIn;
+extern MsgWin::Command s_msgCmdFadeOut;
+extern MsgWin::Parser s_msgLenFadeOut;
+extern MsgWin::Command s_msgCmdSkipNumber;
+extern MsgWin::Parser s_msgLenSkipNumber;
+extern MsgWin::Command s_msgCmdFadeBar;
+extern MsgWin::Parser s_msgLenFadeBar;
+extern MsgWin::Command s_msgCmdVoice;
+extern MsgWin::Parser s_msgLenVoice;
+extern MsgWin::Command s_msgCmdStopVoice;
+extern MsgWin::Parser s_msgLenStopVoice;
+extern MsgWin::Command s_msgCmdSpaceWidth;
+extern MsgWin::Parser s_msgLenSpaceWidth;
+extern MsgWin::Command s_msgCmdLineHeight;
+extern MsgWin::Parser s_msgLenLineHeight;
+extern MsgWin::Command s_msgCmdItemName;
+extern MsgWin::Parser s_msgLenItemName;
+extern MsgWin::Command s_msgCmdWideDigits;
+extern MsgWin::Parser s_msgLenWideDigits;
+extern MsgWin::Command s_msgCmdWait;
+extern MsgWin::Parser s_msgLenWait;
+extern MsgWin::Command s_msgCmdHasNumber;
+extern MsgWin::Parser s_msgLenHasNumber;
+extern MsgWin::Command s_msgCmdHold;
+extern MsgWin::Parser s_msgLenHold;
+extern MsgWin::Command s_msgCmdWaitKey;
+extern MsgWin::Parser s_msgLenWaitKey;
+extern MsgWin::Command s_msgCmdNextIcon;
+extern MsgWin::Parser s_msgLenNextIcon;
+extern MsgWin::Command s_msgCmdWaitKeyFoot;
+extern MsgWin::Parser s_msgLenWaitKeyFoot;
+extern MsgWin::Command s_msgCmdInlineIcon;
+extern MsgWin::Parser s_msgLenInlineIcon;
+extern MsgWin::Command s_msgCmdScroll;
+extern MsgWin::Parser s_msgLenScroll;
+extern MsgWin::Command s_msgCmdProportional;
+extern MsgWin::Parser s_msgLenProportional;
+extern MsgWin::Command s_msgCmdFixed;
+extern MsgWin::Parser s_msgLenFixed;
+extern MsgWin::Command s_msgCmdVariable;
+extern MsgWin::Parser s_msgLenVariable;
 extern MsgWin::Command D_002F71A0;
 extern MsgWin::Parser D_002F71A8;
 extern MsgWin::Command D_002F71B0;
@@ -236,15 +236,15 @@ static inline void msg6624_set(S2dMes *sub, int ch, int val)
     s2dMesClearFlag2(sub, ch);
     s2dMesFadeIn(sub, ch, val);
 }
-extern char *D_002997D0[];
+extern char *s_msgWideDigitGlyphs[];
 
 
 extern const char D_002F7200[];
 extern MagScene D_006FBD80;
-// A message reads script variable v as *(D_007B205C->m_var + v).
+// A message reads script variable v as *(g_gamSysWork->m_var + v).
 
-extern MsgNameEnt D_00299738[];
-extern int D_002F73E4;
+extern MsgNameEnt s_msgCommandTable[];
+extern int g_msgLangMode;
 extern char D_002F71F0[];
 extern const char *D_00298FE8[];
 
@@ -318,88 +318,88 @@ MsgWin::MsgWin()
 {
     this->m_open = 0;
     this->m_str = 0;
-    this->m_commands[0] = D_002F6F40;
-    this->m_parsers[0] = D_002F6F48;
-    this->m_commands[1] = D_002F6F50;
-    this->m_parsers[1] = D_002F6F58;
-    this->m_commands[2] = D_002F6F60;
-    this->m_parsers[2] = D_002F6F68;
-    this->m_commands[3] = D_002F6F70;
-    this->m_parsers[3] = D_002F6F78;
-    this->m_commands[4] = D_002F6F80;
-    this->m_parsers[4] = D_002F6F88;
-    this->m_commands[5] = D_002F6F90;
-    this->m_parsers[5] = D_002F6F98;
-    this->m_commands[6] = D_002F6FA0;
-    this->m_parsers[6] = D_002F6FA8;
-    this->m_commands[7] = D_002F6FB0;
-    this->m_parsers[7] = D_002F6FB8;
-    this->m_commands[8] = D_002F6FC0;
-    this->m_parsers[8] = D_002F6FC8;
-    this->m_commands[9] = D_002F6FD0;
-    this->m_parsers[9] = D_002F6FD8;
-    this->m_commands[10] = D_002F6FE0;
-    this->m_parsers[10] = D_002F6FE8;
-    this->m_commands[11] = D_002F6FF0;
-    this->m_parsers[11] = D_002F6FF8;
-    this->m_commands[12] = D_002F7000;
-    this->m_parsers[12] = D_002F7008;
-    this->m_commands[13] = D_002F7010;
-    this->m_parsers[13] = D_002F7018;
-    this->m_commands[14] = D_002F7020;
-    this->m_parsers[14] = D_002F7028;
-    this->m_commands[15] = D_002F7030;
-    this->m_parsers[15] = D_002F7038;
-    this->m_commands[16] = D_002F7040;
-    this->m_parsers[16] = D_002F7048;
-    this->m_commands[17] = D_002F7050;
-    this->m_parsers[17] = D_002F7058;
-    this->m_commands[18] = D_002F7060;
-    this->m_parsers[18] = D_002F7068;
-    this->m_commands[19] = D_002F7070;
-    this->m_parsers[19] = D_002F7078;
-    this->m_commands[20] = D_002F7080;
-    this->m_parsers[20] = D_002F7088;
-    this->m_commands[21] = D_002F7090;
-    this->m_parsers[21] = D_002F7098;
-    this->m_commands[22] = D_002F70A0;
-    this->m_parsers[22] = D_002F70A8;
-    this->m_commands[23] = D_002F70B0;
-    this->m_parsers[23] = D_002F70B8;
-    this->m_commands[24] = D_002F70C0;
-    this->m_parsers[24] = D_002F70C8;
-    this->m_commands[25] = D_002F70D0;
-    this->m_parsers[25] = D_002F70D8;
-    this->m_commands[26] = D_002F70E0;
-    this->m_parsers[26] = D_002F70E8;
-    this->m_commands[27] = D_002F70F0;
-    this->m_parsers[27] = D_002F70F8;
-    this->m_commands[28] = D_002F7100;
-    this->m_parsers[28] = D_002F7108;
-    this->m_commands[29] = D_002F7110;
-    this->m_parsers[29] = D_002F7118;
-    this->m_commands[30] = D_002F7120;
-    this->m_parsers[30] = D_002F7128;
-    this->m_commands[31] = D_002F7130;
-    this->m_parsers[31] = D_002F7138;
-    this->m_commands[32] = D_002F7140;
-    this->m_parsers[32] = D_002F7148;
-    this->m_commands[33] = D_002F7150;
-    this->m_parsers[33] = D_002F7158;
-    this->m_commands[34] = D_002F7160;
-    this->m_parsers[34] = D_002F7168;
-    this->m_commands[35] = D_002F7170;
-    this->m_parsers[35] = D_002F7178;
-    this->m_commands[36] = D_002F7180;
-    this->m_parsers[36] = D_002F7188;
-    this->m_commands[37] = D_002F7190;
-    this->m_parsers[37] = D_002F7198;
+    this->m_commands[0] = s_msgBaseCommand;
+    this->m_parsers[0] = s_msgBaseParser;
+    this->m_commands[1] = s_msgCmdNewLine;
+    this->m_parsers[1] = s_msgLenNewLine;
+    this->m_commands[2] = s_msgCmdNewPage;
+    this->m_parsers[2] = s_msgLenNewPage;
+    this->m_commands[3] = s_msgCmdPace;
+    this->m_parsers[3] = s_msgLenPace;
+    this->m_commands[4] = s_msgCmdPaceSkip;
+    this->m_parsers[4] = s_msgLenPaceSkip;
+    this->m_commands[5] = s_msgCmdColor;
+    this->m_parsers[5] = s_msgLenColor;
+    this->m_commands[6] = s_msgCmdCenter;
+    this->m_parsers[6] = s_msgLenCenter;
+    this->m_commands[7] = s_msgCmdMiddle;
+    this->m_parsers[7] = s_msgLenMiddle;
+    this->m_commands[8] = s_msgCmdTop;
+    this->m_parsers[8] = s_msgLenTop;
+    this->m_commands[9] = s_msgCmdLeft;
+    this->m_parsers[9] = s_msgLenLeft;
+    this->m_commands[10] = s_msgCmdTallLines;
+    this->m_parsers[10] = s_msgLenTallLines;
+    this->m_commands[11] = s_msgCmdPenX;
+    this->m_parsers[11] = s_msgLenPenX;
+    this->m_commands[12] = s_msgCmdPenY;
+    this->m_parsers[12] = s_msgLenPenY;
+    this->m_commands[13] = s_msgCmdWindowX;
+    this->m_parsers[13] = s_msgLenWindowX;
+    this->m_commands[14] = s_msgCmdWindowY;
+    this->m_parsers[14] = s_msgLenWindowY;
+    this->m_commands[15] = s_msgCmdFixedStep;
+    this->m_parsers[15] = s_msgLenFixedStep;
+    this->m_commands[16] = s_msgCmdPropStep;
+    this->m_parsers[16] = s_msgLenPropStep;
+    this->m_commands[17] = s_msgCmdFadeIn;
+    this->m_parsers[17] = s_msgLenFadeIn;
+    this->m_commands[18] = s_msgCmdFadeOut;
+    this->m_parsers[18] = s_msgLenFadeOut;
+    this->m_commands[19] = s_msgCmdSkipNumber;
+    this->m_parsers[19] = s_msgLenSkipNumber;
+    this->m_commands[20] = s_msgCmdFadeBar;
+    this->m_parsers[20] = s_msgLenFadeBar;
+    this->m_commands[21] = s_msgCmdVoice;
+    this->m_parsers[21] = s_msgLenVoice;
+    this->m_commands[22] = s_msgCmdStopVoice;
+    this->m_parsers[22] = s_msgLenStopVoice;
+    this->m_commands[23] = s_msgCmdSpaceWidth;
+    this->m_parsers[23] = s_msgLenSpaceWidth;
+    this->m_commands[24] = s_msgCmdLineHeight;
+    this->m_parsers[24] = s_msgLenLineHeight;
+    this->m_commands[25] = s_msgCmdItemName;
+    this->m_parsers[25] = s_msgLenItemName;
+    this->m_commands[26] = s_msgCmdWideDigits;
+    this->m_parsers[26] = s_msgLenWideDigits;
+    this->m_commands[27] = s_msgCmdWait;
+    this->m_parsers[27] = s_msgLenWait;
+    this->m_commands[28] = s_msgCmdHasNumber;
+    this->m_parsers[28] = s_msgLenHasNumber;
+    this->m_commands[29] = s_msgCmdHold;
+    this->m_parsers[29] = s_msgLenHold;
+    this->m_commands[30] = s_msgCmdWaitKey;
+    this->m_parsers[30] = s_msgLenWaitKey;
+    this->m_commands[31] = s_msgCmdNextIcon;
+    this->m_parsers[31] = s_msgLenNextIcon;
+    this->m_commands[32] = s_msgCmdWaitKeyFoot;
+    this->m_parsers[32] = s_msgLenWaitKeyFoot;
+    this->m_commands[33] = s_msgCmdInlineIcon;
+    this->m_parsers[33] = s_msgLenInlineIcon;
+    this->m_commands[34] = s_msgCmdScroll;
+    this->m_parsers[34] = s_msgLenScroll;
+    this->m_commands[35] = s_msgCmdProportional;
+    this->m_parsers[35] = s_msgLenProportional;
+    this->m_commands[36] = s_msgCmdFixed;
+    this->m_parsers[36] = s_msgLenFixed;
+    this->m_commands[37] = s_msgCmdVariable;
+    this->m_parsers[37] = s_msgLenVariable;
     this->m_commands[38] = D_002F71A0;
     this->m_parsers[38] = D_002F71A8;
     this->m_commands[39] = D_002F71B0;
     this->m_parsers[39] = D_002F71B8;
-    this->m_commands[40] = D_002F6F40;
-    this->m_parsers[40] = D_002F6F48;
+    this->m_commands[40] = s_msgBaseCommand;
+    this->m_parsers[40] = s_msgBaseParser;
     msgWinClear(this);
 }
 
@@ -469,7 +469,7 @@ extern "C" int msgWinClose(MsgWin *self)
     self->m_system = 0;
     self->m_open = 0;
     if (self->m_id != -1) {
-        sndStopStream(&D_007B2580, self->m_id);
+        sndStopStream(&g_sndMan, self->m_id);
         self->m_id = -1;
     }
     return 0;
@@ -515,7 +515,7 @@ extern "C" void sceneGetWindowSize(MagScene *, int, int *, int *);
 extern "C" void sceneGetWindowTexRect(MagScene *, int, int *, int *, int *, int *);
 extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
 extern "C" void assertFailed(const char *, int, const char *);
-extern char D_006E92D0[];
+extern char g_msgLatinConvertBuf[];
 extern const char D_002F71C0[];
 extern const char D_002F71D0[];
 extern "C" void msgWinSetText(MsgWin *arg0, int arg1, char *arg2, int arg3)
@@ -524,11 +524,11 @@ extern "C" void msgWinSetText(MsgWin *arg0, int arg1, char *arg2, int arg3)
     arg2 = (char *)ror_text(arg2);
 #endif
     arg0->m_no = arg1;
-    if ((D_002F73E4 ^ 3) != 0) {
+    if ((g_msgLangMode ^ 3) != 0) {
         arg0->m_str = arg2;
     } else {
-        msgUtf8ToLatin1(D_006E92D0, arg2);
-        arg0->m_str = D_006E92D0;
+        msgUtf8ToLatin1(g_msgLatinConvertBuf, arg2);
+        arg0->m_str = g_msgLatinConvertBuf;
     }
     if (arg0->m_str == 0) {
         assertFailed(D_002F71C0, 0x1FD, D_002F71D0);
@@ -601,7 +601,7 @@ extern "C" int msgWinStep(MsgWin *arg0)
 
 extern "C" char *msgGetItemName(MsgWin *arg0, int arg1)
 {
-    void *unq = uniqueObjects(&D_007812C0);
+    void *unq = uniqueObjects(&g_gamMan);
     int v = 0;
     unqGetValue((GamUnqMan *)unq, arg1 & 0xFFFF, 0xC, &v);
     if (!v) {
@@ -1106,157 +1106,157 @@ INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F30);
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F38);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F40);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgBaseCommand);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F48);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgBaseParser);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F50);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdNewLine);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F58);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenNewLine);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F60);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdNewPage);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F68);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenNewPage);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F70);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdPace);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F78);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenPace);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F80);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdPaceSkip);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F88);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenPaceSkip);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F90);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdColor);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6F98);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenColor);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FA0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdCenter);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FA8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenCenter);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FB0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdMiddle);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FB8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenMiddle);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FC0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdTop);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FC8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenTop);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FD0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdLeft);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FD8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenLeft);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FE0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdTallLines);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FE8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenTallLines);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FF0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdPenX);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F6FF8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenPenX);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7000);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdPenY);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7008);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenPenY);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7010);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdWindowX);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7018);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenWindowX);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7020);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdWindowY);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7028);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenWindowY);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7030);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdFixedStep);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7038);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenFixedStep);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7040);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdPropStep);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7048);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenPropStep);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7050);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdFadeIn);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7058);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenFadeIn);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7060);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdFadeOut);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7068);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenFadeOut);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7070);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdSkipNumber);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7078);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenSkipNumber);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7080);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdFadeBar);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7088);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenFadeBar);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7090);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdVoice);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7098);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenVoice);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70A0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdStopVoice);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70A8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenStopVoice);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70B0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdSpaceWidth);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70B8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenSpaceWidth);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70C0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdLineHeight);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70C8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenLineHeight);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70D0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdItemName);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70D8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenItemName);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70E0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdWideDigits);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70E8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenWideDigits);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70F0);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdWait);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F70F8);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenWait);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7100);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdHasNumber);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7108);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenHasNumber);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7110);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdHold);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7118);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenHold);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7120);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdWaitKey);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7128);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenWaitKey);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7130);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdNextIcon);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7138);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenNextIcon);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7140);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdWaitKeyFoot);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7148);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenWaitKeyFoot);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7150);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdInlineIcon);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7158);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenInlineIcon);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7160);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdScroll);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7168);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenScroll);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7170);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdProportional);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7178);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenProportional);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7180);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdFixed);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7188);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenFixed);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7190);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgCmdVariable);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7198);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", s_msgLenVariable);
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F71A0);
 
@@ -1302,7 +1302,7 @@ extern "C" int msgExpand(MsgWin *arg0, MagMsgReq *arg1)
                     if (n <= 0) {
                         return i + 1;
                     }
-                    v = *(D_007B205C->m_var + v);
+                    v = *(g_gamSysWork->m_var + v);
                 } else {
                     n = msgReadNumber(arg0, arg1->m_source + i, &v);
                 }
@@ -1345,7 +1345,7 @@ extern "C" int msgExpand(MsgWin *arg0, MagMsgReq *arg1)
                     if (n <= 0) {
                         return i + 1;
                     }
-                    v = *(D_007B205C->m_var + v);
+                    v = *(g_gamSysWork->m_var + v);
                 } else {
                     n = msgReadNumber(arg0, arg1->m_source + i, &v);
                 }
@@ -1474,9 +1474,9 @@ extern "C" int msgFindCommand(MsgWin *arg0, char *arg1)
         *arg1 = 0;
     }
     int i = 0;
-    while (D_00299738[i].id != 0x29) {
-        if (msgStartsWith(arg0, D_00299738[i].name, arg1) == 0) {
-            return D_00299738[i].id;
+    while (s_msgCommandTable[i].id != 0x29) {
+        if (msgStartsWith(arg0, s_msgCommandTable[i].name, arg1) == 0) {
+            return s_msgCommandTable[i].id;
         }
         i++;
     }
@@ -1487,13 +1487,13 @@ extern "C" char *msgGetCommandText(MsgWin *arg0, int theId)
 {
     int i = 0;
 
-    while (D_00299738[i].id != 0x29) {
-        if (theId == D_00299738[i].id) {
-            return D_00299738[i].name;
+    while (s_msgCommandTable[i].id != 0x29) {
+        if (theId == s_msgCommandTable[i].id) {
+            return s_msgCommandTable[i].name;
         }
         i++;
     }
-    return D_00299738[i].name;
+    return s_msgCommandTable[i].name;
 }
 
 extern "C" int msgIsSingleByte(MsgWin *arg0, signed char arg1)
@@ -1502,7 +1502,7 @@ extern "C" int msgIsSingleByte(MsgWin *arg0, signed char arg1)
     unsigned int temp_v1 = temp_a1 - 0x20;
     int var_v0;
 
-    if (((*(int *)&D_002F73E4) ^ 3) != 0) {
+    if (((*(int *)&g_msgLangMode) ^ 3) != 0) {
         var_v0 = 1;
         if (temp_v1 < 0x60U) {
             return 1;
@@ -1520,7 +1520,7 @@ block_5:
     return var_v0;
 }
 
-static inline int isWide(signed char ch) { unsigned int c = (unsigned char)ch; if ((D_002F73E4 ^ 3) != 0) { if (c - 0x80 < 0x20U) return 1; if (c - 0xE0 < 0xBU) return 1; } return 0; }
+static inline int isWide(signed char ch) { unsigned int c = (unsigned char)ch; if ((g_msgLangMode ^ 3) != 0) { if (c - 0x80 < 0x20U) return 1; if (c - 0xE0 < 0xBU) return 1; } return 0; }
 static inline unsigned int uch(signed char c) { return (unsigned char)c; }
 // Is this byte the first of a two-byte (Shift-JIS) character? Not in language 3.
 extern "C" int msgIsLeadByte(MsgWin *arg0, signed char arg1)
@@ -1528,7 +1528,7 @@ extern "C" int msgIsLeadByte(MsgWin *arg0, signed char arg1)
     int ch = arg1;
     int isLead;
 
-    if ((D_002F73E4 ^ 3) != 0) {
+    if ((g_msgLangMode ^ 3) != 0) {
         unsigned int c = uch(ch);
         if (c - 0x80 < 0x20) {
             isLead = 1;
@@ -1593,7 +1593,7 @@ extern "C" int msgWinRun(MsgWin *self)
         }
     }
     if (self->m_id != -1) {
-        int id = sndGetStreamState(&D_007B2580, self->m_id);
+        int id = sndGetStreamState(&g_sndMan, self->m_id);
         if (id == -1) {
             self->m_id = id;
         }
@@ -2080,7 +2080,7 @@ extern "C" int msgCmdColor(MsgWin *self)
         if (n <= 0) {
             return 0;
         }
-        v = *(D_007B205C->m_var + v);
+        v = *(g_gamSysWork->m_var + v);
     } else {
         int n = msgReadHex(self, self->m_str + self->m_pos, &v);
         self->m_pos += n;
@@ -2187,7 +2187,7 @@ extern "C" int msgCmdItemName(MsgWin *self)
         if (n <= 0) {
             return 0;
         }
-        v = *(D_007B205C->m_var + v);
+        v = *(g_gamSysWork->m_var + v);
     } else {
         int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
         self->m_pos += n;
@@ -2212,7 +2212,7 @@ extern "C" int msgLenItemName(MsgWin *self, const unsigned char *theStr, int *th
         if (n <= 0) {
             return 0;
         }
-        v = *(D_007B205C->m_var + v);
+        v = *(g_gamSysWork->m_var + v);
     } else {
         n = msgReadNumber(self, (const char *)theStr, &v);
         *theLen = n;
@@ -2236,8 +2236,8 @@ extern "C" int msgCmdWideDigits(MsgWin *self)
     }
     self->m_pos += n;
     for (int i = 0; i < n; i++) {
-        self->m_buf10C[i * 2] = D_002997D0[buf[i]][0];
-        self->m_buf10C[i * 2 + 1] = D_002997D0[buf[i]][1];
+        self->m_buf10C[i * 2] = s_msgWideDigitGlyphs[buf[i]][0];
+        self->m_buf10C[i * 2 + 1] = s_msgWideDigitGlyphs[buf[i]][1];
     }
     self->m_subPos = 0;
     self->m_str104 = self->m_buf10C;
@@ -2253,8 +2253,8 @@ extern "C" int msgLenWideDigits(MsgWin *self, const char *theStr, int *theLen)
     }
     *theLen += n;
     for (int i = 0; i < n; i++) {
-        self->m_buf10C[i * 2] = D_002997D0[buf[i]][0];
-        self->m_buf10C[i * 2 + 1] = D_002997D0[buf[i]][1];
+        self->m_buf10C[i * 2] = s_msgWideDigitGlyphs[buf[i]][0];
+        self->m_buf10C[i * 2 + 1] = s_msgWideDigitGlyphs[buf[i]][1];
     }
     self->m_subPos = 0;
     self->m_str104 = self->m_buf10C;
@@ -2573,10 +2573,10 @@ extern "C" int msgCmdVoice(MsgWin *self)
         return 0;
     }
     if (self->m_id != -1) {
-        sndStopStream(&D_007B2580, self->m_id);
+        sndStopStream(&g_sndMan, self->m_id);
         self->m_id = -1;
     }
-    self->m_id = gamSndPlayStreamAt((GamSndMan *)(getGamSnd(&D_007812C0)), v, -1, 0, 0, 0);
+    self->m_id = gamSndPlayStreamAt((GamSndMan *)(getGamSnd(&g_gamMan)), v, -1, 0, 0, 0);
     return 0;
 }
 
@@ -2599,7 +2599,7 @@ extern "C" int msgCmdStopVoice(MsgWin *self)
     if (self->m_id == -1) {
         return 0;
     }
-    sndStopStream(&D_007B2580, self->m_id);
+    sndStopStream(&g_sndMan, self->m_id);
     self->m_id = -1;
     return 0;
 }
@@ -2903,7 +2903,7 @@ extern "C" int msgCmdVariable(MsgWin *self)
     if (n < 0) {
         return 0;
     }
-    v = *(D_007B205C->m_var + v);
+    v = *(g_gamSysWork->m_var + v);
     sprintf(buf, D_002F7200, v);
     self->m_str104 = buf;
     self->m_subPos = 0;
@@ -2918,7 +2918,7 @@ extern "C" int msgLenVariable(MsgWin *self, const char *theStr, int *theLen)
     if (n < 0) {
         return 0;
     }
-    v = *(D_007B205C->m_var + v);
+    v = *(g_gamSysWork->m_var + v);
     sprintf(self->m_buf10C, D_002F7200, v);
     self->m_str108 = self->m_buf10C;
     self->m_unk100 = 0;
@@ -3024,4 +3024,4 @@ INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F73D8);
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F73E0);
 
-INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F73E4);
+INCLUDE_RODATA("asm/nonmatchings/msg/msgman", g_msgLangMode);

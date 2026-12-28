@@ -19,7 +19,7 @@ typedef struct tag_I3dRenderStage_s I3dRenderStage;
 class MagScene;
 // The scene effects run in: EffMan sets it when it starts (and clears it
 // when it stops); effects read the camera, lights and EffMan through it.
-extern MagScene *D_00298E08;
+extern MagScene *g_effScene;
 
 struct EffVec2 {
     float x, y;
@@ -45,8 +45,8 @@ struct EffVec4A8 {
 } __attribute__((aligned(8)));
 // The same four floats without the 8-byte alignment (copied word by word).
 static inline EffVec4 &asVec4(EffVec4A8 &v) { return *(EffVec4 *)&v; }
-extern const EffVec4A8 D_002F2200;
-extern const EffVec4A8 D_002F2230;
+extern const EffVec4A8 g_breathTexUv;
+extern const EffVec4A8 g_breathBaseScale;
 
 struct EffMat4 {
     float m[4][4];

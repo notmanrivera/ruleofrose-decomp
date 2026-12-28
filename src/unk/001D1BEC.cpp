@@ -26,7 +26,7 @@ static inline MagLifeNoise *getSceneNoiseObj(MagScene *scene) { return &scene->m
 extern "C" void detachActor__6GamManUiUi(GamMan *arg0, unsigned int arg1, unsigned int arg2)
 {
     if (gamExists(arg0, arg1) != 0) {
-        D_006E9840.attachActor(gamGetChrID(&D_007812C0, arg1), -1, 0);
+        g_magSystem.attachActor(gamGetChrID(&g_gamMan, arg1), -1, 0);
         if (((arg2 >> 0x1C) & 3) == 1) {
             arg0->getACHRstat(arg2)->m_attachID = -1;
         }
@@ -253,21 +253,21 @@ extern "C" void gamKeepLights(GamMan *arg0, int arg1)
 {
     switch (arg1) {
     case 0:
-        getMagScene(&D_006E9840)->copyLightSet(7, 0);
+        getMagScene(&g_magSystem)->copyLightSet(7, 0);
         if (arg0->m_sysFlg & 0x04000000) {
-            getMagScene(&D_006E9840)->copyLightSet(6, 1);
+            getMagScene(&g_magSystem)->copyLightSet(6, 1);
             arg0->m_sysFlg |= 0x10000000;
         }
         arg0->m_sysFlg |= 0x08000000;
         break;
     case 1:
         if (arg0->m_sysFlg & 0x04000000) {
-            getMagScene(&D_006E9840)->copyLightSet(6, 1);
+            getMagScene(&g_magSystem)->copyLightSet(6, 1);
             arg0->m_sysFlg |= 0x10000000;
         }
         break;
     case 2:
-        getMagScene(&D_006E9840)->copyLightSet(7, 0);
+        getMagScene(&g_magSystem)->copyLightSet(7, 0);
         arg0->m_sysFlg |= 0x08000000;
         break;
     }
@@ -278,20 +278,20 @@ extern "C" void gamRestoreLights(GamMan *arg0, int arg1)
     switch (arg1) {
     case 0:
         if (arg0->m_sysFlg & 0x08000000) {
-            getMagScene(&D_006E9840)->copyLightSet(arg1, 7);
+            getMagScene(&g_magSystem)->copyLightSet(arg1, 7);
         }
         if (arg0->m_sysFlg & 0x10000000) {
-            return getMagScene(&D_006E9840)->copyLightSet(1, 6);
+            return getMagScene(&g_magSystem)->copyLightSet(1, 6);
         }
         return;
     case 1:
         if (arg0->m_sysFlg & 0x10000000) {
-            return getMagScene(&D_006E9840)->copyLightSet(arg1, 6);
+            return getMagScene(&g_magSystem)->copyLightSet(arg1, 6);
         }
         break;
     case 2:
         if (arg0->m_sysFlg & 0x08000000) {
-            getMagScene(&D_006E9840)->copyLightSet(0, 7);
+            getMagScene(&g_magSystem)->copyLightSet(0, 7);
         }
         break;
     }
@@ -313,7 +313,7 @@ extern "C" void gamCopyLights(GamMan *arg0, unsigned int arg1, int arg2)
         arg0->m_sysFlg |= 0x10000000;
         break;
     }
-    getMagScene(&D_006E9840)->copyLightSet(arg1, arg2);
+    getMagScene(&g_magSystem)->copyLightSet(arg1, arg2);
 }
 
 static inline float wrapAngle(float a)

@@ -2,23 +2,23 @@
 #include "mag/maglifepc.h"
 #include "mag/magscene.h"
 #include "sdk/math.h"
-extern float D_00297380;
+extern float g_pcMoveTargetYaw;
 extern const char *D_00297388[8];
-extern const float D_002EAC38[8];
-extern float D_002973A8;
+extern const float s_pcWalkOctantAngles[8];
+extern float g_pcStrafeTargetYaw;
 extern const char *D_002973B0[8];
-extern const float D_002EACC0[8];
+extern const float s_pcStrafeOctantAngles[8];
 extern float D_006646B0;
-extern float D_006646B4;
+extern float g_pcStrafeYaw;
 extern const char D_002EABA8[];
 extern const char D_002EAC58[];
 extern "C" int pcFindHitAt(MagLifePC *, const u_long128 *, int *);
 extern "C" void pcSlideAlongObject(MagLifePC *, DogVector *, DogVector *, int);
 extern "C" float sceneCollideWall(MagScene *, const float *, const float *, int, float, DogModelHit *);
 float vecLength(float *);
-extern DogModelHit D_00664640;
-extern int D_00297340;
-extern int D_00297344;
+extern DogModelHit g_pcWallSlideHit;
+extern int s_pcWallCollideHitInit;
+extern int s_pcWallCollideDbgAdded;
 extern DogVector D_00297350[3];
 extern const char D_002EA9E8[];
 extern "C" float pcGetMotionSpeed(MagLifePC *);
@@ -36,17 +36,17 @@ struct MagPCMoveMotions {
     const char *m_right;
     const char *m_unk1C;
 };
-extern const MagPCMoveMotions D_00297240[];
+extern const MagPCMoveMotions s_pcMoveMotionTable[];
 extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" int sceneAddLineStrip(MagScene *, int, int, unsigned int, int);
 extern "C" int sceneAddStrip(MagScene *, int, int, int, int, int);
 void vecCross(float *, float *, float *);
-extern DogModelHit D_00664590;
-extern DogVector D_00664600[4];
+extern DogModelHit g_pcMoveSegHit;
+extern DogVector g_pcMoveDebugPts[4];
 extern DogVector D_00297310[3];
-extern int D_00297300;
-extern int D_00297304;
-extern int D_00297308;
+extern int s_pcWallSlideHitInit;
+extern int s_pcWallSlideDbgPtsInit;
+extern int s_pcWallSlideDbgAdded;
 extern "C" float pcCheckMove(MagLifePC *, DogVector *, DogVector *, DogVector *, float, float);
 extern "C" float pcSlideBetweenWalls(MagLifePC *, DogVector *, DogVector *, DogVector *, float, float);
 extern "C" void mimuPrintVec(float *);
@@ -63,19 +63,19 @@ void vecTurnY(float *, float);
 extern const char D_002EA9C0[];
 extern const char D_002EAA58[];
 
-extern const char *D_00297160[];
-extern const char *D_002971A0[];
+extern const char *g_pcUpperBodyBoneNames[];
+extern const char *g_pcBothArmBones[];
 extern int D_00297220[];
-extern const char *D_00297238[];
+extern const char *s_pcRightHandBones[];
 
 extern "C" void pcPlayArmMotion(MagLifePC *arg0)
 {
     int id = D_00297220[arg0->m_attack_stat];
     const char **tbl;
     if (arg0->m_attack_stat == 4) {
-        tbl = D_002971A0;
+        tbl = g_pcBothArmBones;
     } else {
-        tbl = D_00297160;
+        tbl = g_pcUpperBodyBoneNames;
     }
     arg0->m_actor->playSubMotionByID(0, id, tbl);
 }
@@ -89,15 +89,15 @@ extern "C" void pcPlayHandMotion(MagLifePC *arg0, int arg1)
 {
     int wep = arg0->m_weapon;
     if (wep == 3) {
-        return (void)arg0->m_actor->playSubMotionByID(0, 0xA5, D_002971A0);
+        return (void)arg0->m_actor->playSubMotionByID(0, 0xA5, g_pcBothArmBones);
     }
     if (wep == 0) {
-        return (void)arg0->m_actor->playSubMotionByID(0, -1, D_00297238);
+        return (void)arg0->m_actor->playSubMotionByID(0, -1, s_pcRightHandBones);
     }
     if (arg1 == 0) {
-        return (void)arg0->m_actor->playSubMotionByID(0, 0x19, D_00297238);
+        return (void)arg0->m_actor->playSubMotionByID(0, 0x19, s_pcRightHandBones);
     }
-    arg0->m_actor->playSubMotionByID(0, -1, D_00297238);
+    arg0->m_actor->playSubMotionByID(0, -1, s_pcRightHandBones);
 }
 
 int MagLifePC::func_0011E080()
@@ -136,18 +136,18 @@ extern "C" float pcSlideAlongWall(MagLifePC *self, DogVector *out, const DogVect
     float scaledX = x * radius;
     float scaledZ = z * radius;
     DogVector ray(scaledX / length, 0.0f, scaledZ / length, 1.0f);
-    if (D_00297300 == 0) {
-        D_00664590.m_pos.clear();
-        D_00664590.m_normal.clear();
-        DogVector *tri = D_00664590.m_tri;
+    if (s_pcWallSlideHitInit == 0) {
+        g_pcMoveSegHit.m_pos.clear();
+        g_pcMoveSegHit.m_normal.clear();
+        DogVector *tri = g_pcMoveSegHit.m_tri;
         int remaining = 2;
         do {
             tri->clear();
             ++tri;
         } while (--remaining != -1);
-        D_00297300 = 1;
+        s_pcWallSlideHitInit = 1;
     }
-    DogModelHit *hit = &D_00664590;
+    DogModelHit *hit = &g_pcMoveSegHit;
     hit->m_node = -1;
     float distance = sceneCollideSegment(self->m_scene, hit, &pos, &ray, -1);
     if (distance >= 0.0f) {
@@ -173,25 +173,25 @@ extern "C" float pcSlideAlongWall(MagLifePC *self, DogVector *out, const DogVect
         *out = normalVec;
     }
     if (self->m_debug_draw != 0.0f) {
-        if (D_00297304 == 0) {
-            DogVector *point = D_00664600;
+        if (s_pcWallSlideDbgPtsInit == 0) {
+            DogVector *point = g_pcMoveDebugPts;
             int remaining = 3;
             do {
                 point->clear();
                 ++point;
             } while (--remaining != -1);
-            D_00297304 = 1;
+            s_pcWallSlideDbgPtsInit = 1;
         }
-        D_00664600[0] = pos;
-        D_00664600[1] = pos;
-        int initialized = D_00297308;
+        g_pcMoveDebugPts[0] = pos;
+        g_pcMoveDebugPts[1] = pos;
+        int initialized = s_pcWallSlideDbgAdded;
         DogVector delta(*out);
         DogVector *offset = &delta;
         offset->m_x *= 50.0f;
         offset->m_w = 1.0f;
         offset->m_y *= 50.0f;
         offset->m_z *= 50.0f;
-        DogVector *end = &D_00664600[1];
+        DogVector *end = &g_pcMoveDebugPts[1];
         float endX = end->m_x;
         end->m_w = 1.0f;
         float endY = end->m_y;
@@ -200,9 +200,9 @@ extern "C" float pcSlideAlongWall(MagLifePC *self, DogVector *out, const DogVect
         end->m_z = endZ + offset->m_z;
         end->m_x = endX + offset->m_x;
         if (initialized == 0) {
-            D_00297308 = 1;
-            sceneAddLineStrip(self->m_scene, 2, (int)D_00664600, 0x80FF8030U, 0);
-            sceneAddStrip(self->m_scene, 3, (int)D_00664590.m_tri, (int)D_00297310, 0, -1);
+            s_pcWallSlideDbgAdded = 1;
+            sceneAddLineStrip(self->m_scene, 2, (int)g_pcMoveDebugPts, 0x80FF8030U, 0);
+            sceneAddStrip(self->m_scene, 3, (int)g_pcMoveSegHit.m_tri, (int)D_00297310, 0, -1);
         }
     }
     return distance;
@@ -396,21 +396,21 @@ extern "C" float pcCheckMove(MagLifePC *self, DogVector *origin, DogVector *move
     if (distance <= 0.1f) {
         distance = 10.0f;
     }
-    if (D_00297340 == 0) {
-        D_00664640.m_pos.clear();
-        D_00664640.m_normal.clear();
-        DogVector *tri = D_00664640.m_tri;
+    if (s_pcWallCollideHitInit == 0) {
+        g_pcWallSlideHit.m_pos.clear();
+        g_pcWallSlideHit.m_normal.clear();
+        DogVector *tri = g_pcWallSlideHit.m_tri;
         int remaining = 2;
         do {
             tri->clear();
             ++tri;
         } while (--remaining != -1);
-        D_00297340 = 1;
+        s_pcWallCollideHitInit = 1;
     }
     if (!self->m_scene) {
         ror_assert(D_002EA9C0, 0x1AC, D_002EA9E8);
     }
-    DogModelHit *hit = &D_00664640;
+    DogModelHit *hit = &g_pcWallSlideHit;
     float result = sceneCollideWall(self->m_scene, &posPtr->m_x, &down.m_x, -1, distance, hit);
     if (out && result >= 0.0f) {
         DogVector normalVec(hit->m_normal);
@@ -434,9 +434,9 @@ extern "C" float pcCheckMove(MagLifePC *self, DogVector *origin, DogVector *move
         normalVec.m_z *= length;
         *out = normalVec;
     }
-    if (self->m_debug_draw != 0.0f && D_00297344 == 0) {
-        D_00297344 = 1;
-        sceneAddStrip(self->m_scene, 3, (int)D_00664640.m_tri, (int)D_00297350, 0, -1);
+    if (self->m_debug_draw != 0.0f && s_pcWallCollideDbgAdded == 0) {
+        s_pcWallCollideDbgAdded = 1;
+        sceneAddStrip(self->m_scene, 3, (int)g_pcWallSlideHit.m_tri, (int)D_00297350, 0, -1);
     }
     return result;
 }
@@ -539,21 +539,21 @@ extern "C" int pcTankMove(MagLifePC *self, BedPad *pad)
 
         if (stickY < 0.0f) {
             if (startIndex >= 0) {
-                startMotion = (startIndex + D_00297240)->m_startForward;
+                startMotion = (startIndex + s_pcMoveMotionTable)->m_startForward;
             }
-            motion = (index + D_00297240)->m_forward;
+            motion = (index + s_pcMoveMotionTable)->m_forward;
         } else {
             if (startIndex >= 0) {
-                startMotion = (startIndex + D_00297240)->m_startBackward;
+                startMotion = (startIndex + s_pcMoveMotionTable)->m_startBackward;
             }
-            motion = D_00297240[index].m_backward;
+            motion = s_pcMoveMotionTable[index].m_backward;
         }
         forwardOrBackward = 1;
     } else if (self->m_attack_stat == 0) {
         if (x > 0.0f) {
-            motion = D_00297240[self->m_health_stat].m_right;
+            motion = s_pcMoveMotionTable[self->m_health_stat].m_right;
         } else {
-            motion = D_00297240[self->m_health_stat].m_left;
+            motion = s_pcMoveMotionTable[self->m_health_stat].m_left;
         }
     } else if (x > 0.0f) {
         motion = D_002EAA38;
@@ -744,12 +744,12 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
         vecNormalize(&front.m_x);
         DogVector cameraRot;
         vecDirToRot(&front.m_x, &cameraRot.m_x);
-        D_00297380 = yaw + cameraRot.m_y;
-        if (D_00297380 < -DOG_PI) {
-            D_00297380 += DOG_PI2;
+        g_pcMoveTargetYaw = yaw + cameraRot.m_y;
+        if (g_pcMoveTargetYaw < -DOG_PI) {
+            g_pcMoveTargetYaw += DOG_PI2;
         }
-        if (D_00297380 >= DOG_PI) {
-            D_00297380 -= DOG_PI2;
+        if (g_pcMoveTargetYaw >= DOG_PI) {
+            g_pcMoveTargetYaw -= DOG_PI2;
         }
     }
 
@@ -784,17 +784,17 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
         }
         const char *startMotion;
         if (startIndex >= 0) {
-            startMotion = D_00297240[startIndex].m_startForward;
+            startMotion = s_pcMoveMotionTable[startIndex].m_startForward;
         } else {
             startMotion = 0;
         }
         register DogActor *actor PS2_REG("$2") = self->m_actor;
-        register float rotY PS2_REG("$f12") = D_00297380;
+        register float rotY PS2_REG("$f12") = g_pcMoveTargetYaw;
         register float plyY PS2_REG("$f13") = actor->m_rot.m_y;
-        register const char *forward PS2_REG("$6") = D_00297240[index].m_forward;
+        register const char *forward PS2_REG("$6") = s_pcMoveMotionTable[index].m_forward;
         pcWalkToward(self, startMotion, forward, turnMotion, rotY, plyY, dt);
     } else {
-        float yyy = D_00297380 + DOG_PI;
+        float yyy = g_pcMoveTargetYaw + DOG_PI;
         if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
             ror_assert(D_002EA9C0, 0x55D, D_002EAB88);
         }
@@ -814,7 +814,7 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
         ay = ((ay + 1) / 2) & 7;
         int index = (py - ay) & 7;
         const char *motion = D_00297388[index];
-        float ppp = D_00297380 - D_002EAC38[index];
+        float ppp = g_pcMoveTargetYaw - s_pcWalkOctantAngles[index];
         if (ppp < -DOG_PI) {
             ppp += DOG_PI2;
         }
@@ -849,7 +849,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAC18);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAC28);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAC38);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", s_pcWalkOctantAngles);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAC58);
 
@@ -878,12 +878,12 @@ extern "C" int pcAimMove(MagLifePC *self, const BedPad *pad)
         vecNormalize(&front.m_x);
         DogVector cameraRot;
         vecDirToRot(&front.m_x, &cameraRot.m_x);
-        D_002973A8 = yaw + cameraRot.m_y;
-        if (D_002973A8 < -DOG_PI) {
-            D_002973A8 += DOG_PI2;
+        g_pcStrafeTargetYaw = yaw + cameraRot.m_y;
+        if (g_pcStrafeTargetYaw < -DOG_PI) {
+            g_pcStrafeTargetYaw += DOG_PI2;
         }
-        if (D_002973A8 >= DOG_PI) {
-            D_002973A8 -= DOG_PI2;
+        if (g_pcStrafeTargetYaw >= DOG_PI) {
+            g_pcStrafeTargetYaw -= DOG_PI2;
         }
     }
 
@@ -891,7 +891,7 @@ extern "C" int pcAimMove(MagLifePC *self, const BedPad *pad)
     int moveState = self->m_move_input;
     register int result PS2_REG("$2") = 0;
     if (moveState != 0) {
-        float yyy = D_002973A8 + DOG_PI;
+        float yyy = g_pcStrafeTargetYaw + DOG_PI;
         if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
             ror_assert(D_002EA9C0, 0x707, D_002EAB88);
         }
@@ -915,24 +915,24 @@ extern "C" int pcAimMove(MagLifePC *self, const BedPad *pad)
         ay = ((ay + 1) / 2) & 7;
         int index = (py - ay) & 7;
         const char *motion = D_002973B0[index];
-        D_006646B4 = D_002973A8 - D_002EACC0[index];
-        if (D_006646B4 < -DOG_PI) {
-            D_006646B4 += DOG_PI2;
+        g_pcStrafeYaw = g_pcStrafeTargetYaw - s_pcStrafeOctantAngles[index];
+        if (g_pcStrafeYaw < -DOG_PI) {
+            g_pcStrafeYaw += DOG_PI2;
         }
-        if (D_006646B4 >= DOG_PI) {
-            D_006646B4 -= DOG_PI2;
+        if (g_pcStrafeYaw >= DOG_PI) {
+            g_pcStrafeYaw -= DOG_PI2;
         }
-        if (!(D_006646B4 >= -DOG_PI && D_006646B4 < DOG_PI)) {
+        if (!(g_pcStrafeYaw >= -DOG_PI && g_pcStrafeYaw < DOG_PI)) {
             ror_assert(D_002EA9C0, 0x729, D_002EAC58);
         }
         D_006646B0 = dt;
-        pcStrafe(self, motion, D_006646B4, dt);
+        pcStrafe(self, motion, g_pcStrafeYaw, dt);
         result = 1;
     }
     return result;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EACC0);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", s_pcStrafeOctantAngles);
 
 extern "C" int pcHeldMove(MagLifePC *self, BedPad *pad)
 {

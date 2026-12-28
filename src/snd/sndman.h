@@ -1,6 +1,6 @@
 // snd/sndman.h: low-level sound driver state (name inferred from the module).
 // sndCtor initializes the master volumes at +0x1B04/+0x1B08.
-// D_007B2580 occupies 0x1B40 bytes before D_007B40C0.
+// g_sndMan occupies 0x1B40 bytes before g_rxMpegPlayer.
 #ifndef SND_SNDMAN_H
 #define SND_SNDMAN_H
 #include "ror.h"
@@ -63,7 +63,7 @@ extern "C" SndSlot *sndFindEmptySlot(SndMan *);
 // handle is not a playing slot.
 extern "C" int sndSeSetLoop(SndMan *theMan, int theHandle, int theOn);
 
-extern SndMan D_007B2580;
+extern SndMan g_sndMan;
 
 // SndMan's sound and stream calls (snd/sndman.cpp).
 // Marks the manager started (m_unk00 = 1) and starts the sound driver.

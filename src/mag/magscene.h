@@ -425,7 +425,7 @@ struct I3dDraw;
 // A view func_00226C58 builds a frame's view state from (names ours; the
 // four bounds as mw/i3ditem.h's I3dViewBounds names them). MagScene keeps
 // one for the scene and one for the shadow pass, both copied from
-// D_002ED538 at start.
+// s_magSceneDefaultView at start.
 struct MagViewParam {
     float m_dist;                   // +0x00: the projection distance
     float m_farClip;                  // +0x04: mnuBase saves it as m_savedFov

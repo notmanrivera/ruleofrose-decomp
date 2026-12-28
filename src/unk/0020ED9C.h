@@ -14,7 +14,7 @@ struct ScrBlock780 {
     unsigned char b[0x780];
 }; // size 0x780
 
-// One of the 32 stacks in the 0x10000 bytes at D_007B4D20.
+// One of the 32 stacks in the 0x10000 bytes at g_scrStackPool.
 struct ScrStack {
     unsigned char b[0x800];
 }; // size 0x800
@@ -259,7 +259,7 @@ struct ScrMan {
 }; // size 0xDD00 (64-byte aligned due to GamPool)
 
 // The game's one script manager (unk/0020ED9C.cpp's functions run on it).
-extern ScrMan D_007A4440;
+extern ScrMan g_scrMan;
 
 struct ScrEntryBlock {
     unsigned char m_pad00[0x94];
@@ -292,14 +292,14 @@ struct ScrBinHdr {
     int m_unk28[2];                     // +0x28..+0x2F
 }; // size 0x30; the code follows it
 
-// 32 MIPS VM registers (D_007B4700, 0x80 bytes; slot 28 holds the stack buffer).
+// 32 MIPS VM registers (g_scrVmRegs, 0x80 bytes; slot 28 holds the stack buffer).
 struct ScrVmRegs {
     int m_r[28];                        // +0x00..+0x6F
     ScrBlock780 *m_stackBuf;            // +0x70
     int m_rest[3];                      // +0x74..+0x7F
 } ALIGNED(8); // size 0x80
 
-// Per-slot binary section descriptors (D_007B4850[3], 0x30 bytes each).
+// Per-slot binary section descriptors (g_scrSlotTables[3], 0x30 bytes each).
 struct ScrSlotTable {
     int m_codeBase;                        // +0x00
     int m_vaddrBase;                        // +0x04

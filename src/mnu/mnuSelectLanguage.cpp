@@ -174,8 +174,8 @@ extern "C" int selectLanguageStep(MnuSelectLanguage *self, BedPad *thePad)
     case 0:
         mnuKeepNoiseState(&self->m_rpk);
         mnuSaveNoise(&self->m_rpk);
-        gamApplySetting(&D_007812C0, 0, 4);
-        gamSndResetVolumes((GamSndMan *)D_007812C0.m_snd);
+        gamApplySetting(&g_gamMan, 0, 4);
+        gamSndResetVolumes((GamSndMan *)g_gamMan.m_snd);
         self->m_step = 1;
         break;
     case 1:
@@ -186,7 +186,7 @@ extern "C" int selectLanguageStep(MnuSelectLanguage *self, BedPad *thePad)
         selectLanguageInitSprites(self);
         self->m_step = 3;
     case 3:
-        gamApplySetting(&D_007812C0, 0, 4);
+        gamApplySetting(&g_gamMan, 0, 4);
         self->m_step = 4;
     case 4:
         if (selectLanguageRun(self, thePad) == 1) {
@@ -203,10 +203,10 @@ extern "C" int selectLanguageStep(MnuSelectLanguage *self, BedPad *thePad)
         self->m_mode = 0;
         ret = -1;
         mnuPutNoiseStateBack(&self->m_rpk);
-        D_007812C0.m_cursolInitFlgItem = 1;
-        D_007812C0.m_cursolInitFlgStock = 1;
-        gamQuery(&D_007812C0, 0x10, &val);
-        gamApplySetting(&D_007812C0, 0, val);
+        g_gamMan.m_cursolInitFlgItem = 1;
+        g_gamMan.m_cursolInitFlgStock = 1;
+        gamQuery(&g_gamMan, 0x10, &val);
+        gamApplySetting(&g_gamMan, 0, val);
         break;
     }
     return ret;
@@ -279,24 +279,24 @@ extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
             if (*cur > 0) {
                 (*cur)--;
             }
-            sndPlaySe(&D_007B2580, 1);
+            sndPlaySe(&g_sndMan, 1);
             sceneClearPage(self->m_scene, (unsigned int)self->m_winId);
         } else if (thePad->m_dpadRepeat & BEDPAD_DOWN) {
             if (self->m_langIdx < 4) {
                 self->m_langIdx++;
             }
-            sndPlaySe(&D_007B2580, 1);
+            sndPlaySe(&g_sndMan, 1);
             sceneClearPage(self->m_scene, (unsigned int)self->m_winId);
         }
         if ((padTriggerU(thePad) >> BEDPAD_BIT_CROSS) & 1) {
-            D_006E9840.startSequence(self->m_langIdx);
-            sndPlaySe(&D_007B2580, 4);
+            g_magSystem.startSequence(self->m_langIdx);
+            sndPlaySe(&g_sndMan, 4);
             self->m_mode = 2;
         }
         selectLanguageShowText(self);
         break;
     case 2:
-        fadeOutScene(&D_006E9840, 7, 7, 0);
+        fadeOutScene(&g_magSystem, 7, 7, 0);
         sceneClearPage(self->m_scene, (unsigned int)self->m_winId);
         self->m_mode = 3;
         break;

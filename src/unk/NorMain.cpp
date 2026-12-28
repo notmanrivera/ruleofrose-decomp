@@ -20,7 +20,7 @@ extern int _vt$13NorOutCounter;
 extern int _vt$13NorOutBrownEv;
 extern int _vt$10NorOutCoax;
 extern int _vt$10NorOutTest;
-extern EmyMemFn D_002EFA00;
+extern EmyMemFn s_norFuncCountCallback;
 extern DogActor D_006FE6A0[];
 
 void *operator new(unsigned int size);
@@ -110,21 +110,21 @@ extern "C" void norMainInit(NorMain *self, const NorInitParam *arg1)
     self->m_isAngry = 0;
     self->m_flinchCount = 0;
     self->m_hitCount = 0;
-    gamGetPcStat(&D_007812C0, 0x1C, &self->m_pcMaxHp);
+    gamGetPcStat(&g_gamMan, 0x1C, &self->m_pcMaxHp);
     self->m_funcCount = 0;
-    self->m_callback = D_002EFA00;
+    self->m_callback = s_norFuncCountCallback;
     self->m_initHp = p->m_initHp;
     self->m_comboStep = c9;
     self->m_comboPhase = 0;
-    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk650 = 0;
-    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk64C = 0;
+    ((GamSysWork *)g_scrMan.m_varBufA)->m_unk650 = 0;
+    ((GamSysWork *)g_scrMan.m_varBufA)->m_unk64C = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EF9E0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EF9F0);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EFA00);
+INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", s_norFuncCountCallback);
 
 NorMain::~NorMain()
 {
@@ -259,7 +259,7 @@ extern "C" int norCheckAnger(NorMain *self)
     unsigned short sp0;
     int ret = 0;
 
-    gamGetPcStat(&D_007812C0, 0x1B, &sp0);
+    gamGetPcStat(&g_gamMan, 0x1B, &sp0);
     if (self->m_isAngry != 0) {
         return 0;
     }
@@ -272,9 +272,9 @@ extern "C" int norCheckAnger(NorMain *self)
         ret = 1;
     }
     if (self->m_isAngry == 0) {
-        gamSetObjFlag(&D_007812C0, self->m_id, 0x800);
+        gamSetObjFlag(&g_gamMan, self->m_id, 0x800);
     } else {
-        gamClearObjFlag(&D_007812C0, self->m_id, 0x800);
+        gamClearObjFlag(&g_gamMan, self->m_id, 0x800);
     }
     return ret;
 }
@@ -297,14 +297,14 @@ extern "C" int norCheckNear(NorMain *self)
     int r2;
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
-    if (D_007812C0.m_pc != 0) {
-        oid = D_007812C0.m_pc->m_oid;
+    if (g_gamMan.m_pc != 0) {
+        oid = g_gamMan.m_pc->m_oid;
     } else {
         oid = 0;
     }
     r1 = emyIsNearAhead(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
-    if (D_007812C0.m_dog != 0) {
-        oid = D_007812C0.m_dog->m_oid;
+    if (g_gamMan.m_dog != 0) {
+        oid = g_gamMan.m_dog->m_oid;
     } else {
         oid = 0;
     }
@@ -349,7 +349,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
     int flag;
     unsigned short sp0;
 
-    gamGetPcStat(&D_007812C0, 0x1B, &sp0);
+    gamGetPcStat(&g_gamMan, 0x1B, &sp0);
     flag = false;
     if ((int)sp0 < ((self->m_pcMaxHp * 3) >> 2))
     {

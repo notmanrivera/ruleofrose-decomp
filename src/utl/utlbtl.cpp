@@ -49,14 +49,14 @@ extern unsigned int D_00308484;     // the random number state
 extern "C" void utlSetDogHp(int theValue)
 {
     int v = theValue;
-    gamSetDogStat(&D_007812C0, 0x1B, &v);
+    gamSetDogStat(&g_gamMan, 0x1B, &v);
 }
 
 // 0x00103F08
 extern "C" int utlGetDogHp()
 {
     int v = 0;
-    gamGetDogStat(&D_007812C0, 0x1B, &v);
+    gamGetDogStat(&g_gamMan, 0x1B, &v);
     return v;
 }
 
@@ -64,20 +64,20 @@ extern "C" int utlGetDogHp()
 extern "C" int utlGetDogMaxHp()
 {
     int v = 0;
-    gamGetDogStat(&D_007812C0, 0x1C, &v);
+    gamGetDogStat(&g_gamMan, 0x1C, &v);
     return v;
 }
 
 // 0x00103F68
 extern "C" int func_00103F68(int a)
 {
-    return func_00163FF4(&D_007B2140, a);
+    return func_00163FF4(&g_emyManager, a);
 }
 
 // 0x00103F88
 extern "C" int utlGetHfmHold(int a)
 {
-    int v = emyManGetHfmHold(&D_007B2140, a);
+    int v = emyManGetHfmHold(&g_emyManager, a);
     if (v != 0) {
         return v;
     }
@@ -87,13 +87,13 @@ extern "C" int utlGetHfmHold(int a)
 // 0x00103FAC
 extern "C" int utlIsEnemyState7(int a)
 {
-    return emyManGetState(&D_007B2140, a) == 7;
+    return emyManGetState(&g_emyManager, a) == 7;
 }
 
 // 0x00103FD8
 extern "C" int utlIsEnemyState4(int a)
 {
-    return emyManGetState(&D_007B2140, a) == 4;
+    return emyManGetState(&g_emyManager, a) == 4;
 }
 
 // The player's object ID, or 0 (an inline method of GamMan in the game).
@@ -110,9 +110,9 @@ extern "C" int utlFindHitAt(DogVector *thePos, unsigned int *theOut, float theA)
 {
     GamStatOut out;
     DogVector vec = *thePos;
-    int oid = utlPlayerOID(&D_007812C0);
-    gamSetRadius(&D_007812C0, oid, theA);
-    int ret = gamFindHit(&D_007812C0, (const u_long128 *)&vec, oid, 0, 1, &out);
+    int oid = utlPlayerOID(&g_gamMan);
+    gamSetRadius(&g_gamMan, oid, theA);
+    int ret = gamFindHit(&g_gamMan, (const u_long128 *)&vec, oid, 0, 1, &out);
     if (theOut) *theOut = out.m_oid;
     return ret;
 }
@@ -120,21 +120,21 @@ extern "C" int utlFindHitAt(DogVector *thePos, unsigned int *theOut, float theA)
 // 0x001040A0
 extern "C" float utlGetPlayerRadius()
 {
-    int oid = utlPlayerOID(&D_007812C0);
-    return gamGetRadius(&D_007812C0, oid, 0);
+    int oid = utlPlayerOID(&g_gamMan);
+    return gamGetRadius(&g_gamMan, oid, 0);
 }
 
 // 0x001040DC
 extern "C" void utlSetPlayerRadius(float theValue)
 {
-    gamSetRadius(&D_007812C0, utlPlayerOID(&D_007812C0), theValue);
+    gamSetRadius(&g_gamMan, utlPlayerOID(&g_gamMan), theValue);
 }
 
 // 0x0010411C
 extern "C" int utlGetUid(int a)
 {
     int v = 0;
-    gamGetValue(&D_007812C0, a, 2, &v);
+    gamGetValue(&g_gamMan, a, 2, &v);
     return v;
 }
 
@@ -142,10 +142,10 @@ extern "C" int utlGetUid(int a)
 extern "C" void func_00104150(int a)
 {
     if (a) {
-        gamSetObjFlag(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
+        gamSetObjFlag(&g_gamMan, utlPlayerOID(&g_gamMan), 0x40);
         return;
     }
-    gamSetObjFlag(&D_007812C0, utlPlayerOID(&D_007812C0), 0x40);
+    gamSetObjFlag(&g_gamMan, utlPlayerOID(&g_gamMan), 0x40);
 }
 
 // 0x001041C4: next random number state.

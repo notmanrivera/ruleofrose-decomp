@@ -166,7 +166,7 @@ struct HfmOutTest : EmyOut {
 
 extern int _vt$7HfmMain;
 
-extern int D_002EF418[];
+extern int s_hfmRideSwingVoices[];
 extern MagScene D_006FBD80;
 extern int D_00727AE4;
 extern int D_00727B1C;
@@ -218,7 +218,7 @@ static inline int HfmAnimDone(EmyOut *self, GamMan *world)
 
 extern "C" int cmdGetBwnState(void)
 {
-    switch (getBwnState__9MagSystem(&D_006E9840)) {
+    switch (getBwnState__9MagSystem(&g_magSystem)) {
         case 0: return 0x4E554C4C;
         case 1: return 0x57414954;
         case 2: return 0x464F4C57;
@@ -260,12 +260,12 @@ extern "C" int cmdOpenMenu(HfmCmdArg *arg0)
     }
     for (i = 0; i < 26; i += 2) {
         if (tbl[i] == arg0->m_arg1) {
-            sceneRequestMenu(D_006E9840.getScene(), tbl[i + 1], arg0->m_arg2);
+            sceneRequestMenu(g_magSystem.getScene(), tbl[i + 1], arg0->m_arg2);
             return 0;
         }
     }
     {
-        sceneRequestMenu(D_006E9840.getScene(), 0x1000B, arg0->m_arg2);
+        sceneRequestMenu(g_magSystem.getScene(), 0x1000B, arg0->m_arg2);
     }
     return 0;
 }
@@ -297,14 +297,14 @@ extern "C" int cmdSetPropShown(HfmCmdArg *arg0)
 extern "C" int cmdFadeIn(HfmCmdArg *arg0)
 {
 
-    requestFadeIn(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
+    requestFadeIn(g_magSystem.getScene(), arg0->m_arg1, 7, 1);
     return 0;
 }
 
 extern "C" int cmdFadeOut(HfmCmdArg *arg0)
 {
 
-    requestFadeOut(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
+    requestFadeOut(g_magSystem.getScene(), arg0->m_arg1, 7, 1);
     return 0;
 }
 
@@ -321,13 +321,13 @@ extern "C" int cmdSetLightSet(HfmCmdArg *arg0)
     arr[3] = 0;
     arr[4] = 0;
     arr[5] = 0;
-    setLightSet__8MagScenePii(D_006E9840.getScene(), arr, arg0->m_arg1);
+    setLightSet__8MagScenePii(g_magSystem.getScene(), arr, arg0->m_arg1);
     return 0;
 }
 
 extern "C" int cmdAddLight(HfmCmdArg *arg0)
 {
-    addLight__9MagSystemUiiPfT3(&D_006E9840, (unsigned int)arg0->m_arg1, arg0->m_arg2, arg0->m_arg3, arg0->m_arg4);
+    addLight__9MagSystemUiiPfT3(&g_magSystem, (unsigned int)arg0->m_arg1, arg0->m_arg2, arg0->m_arg3, arg0->m_arg4);
     return 0;
 }
 
@@ -362,7 +362,7 @@ extern "C" int cmdStopBwnFind(void)
 extern "C" int cmdPcMessage14(void)
 {
 
-    scenePcMessage(D_006E9840.getScene(), 0x14, 0);
+    scenePcMessage(g_magSystem.getScene(), 0x14, 0);
     return 0;
 }
 
@@ -615,7 +615,7 @@ extern "C" void hfmMakeItem(HfmMain *self)
     if (stack.sp4 != 0) {
         char *base;
         achrGetValue((ACHRstat *)self->m_objStat, 0x66, &stack.sp0);
-        base = (char *)&D_007812C0;
+        base = (char *)&g_gamMan;
         unqGetValue(((GamMan *)base)->getUnqMan(), stack.sp0, 0xF, &stack.sp2);
         if (stack.sp2 != 0xFFFF) {
             gamLoadChara((GamMan *)base, stack.sp2, stack.sp4, stack.sp0, 0, -1, 1);
@@ -767,7 +767,7 @@ extern "C" int func_00145758(void)
 
 extern "C" int hfmCheckPcState4(HfmMain *)
 {
-    return getPcState__9MagSystem(&D_006E9840) == 4;
+    return getPcState__9MagSystem(&g_magSystem) == 4;
 }
 
 extern "C" int hfmCheckNear(HfmMain *self)
@@ -865,7 +865,7 @@ int HfmOutWalk::exec()
             }
             break;
         case 3:
-            if (HfmAnimDone(self, &D_007812C0) != 0) {
+            if (HfmAnimDone(self, &g_gamMan) != 0) {
                 self->setStep(0);
             }
             break;
@@ -1036,14 +1036,14 @@ int HfmOutSlap::exec()
         }
         if (self->m_atkFrame > thresh) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
         if (self->m_atkFrame > self->m_whooshFrame && self->m_playedWhoosh == 0) {
             emyOutPlaySound(self, 0x38);
             self->m_playedWhoosh = 1;
         }
         if ((float)HfmInRange(self->m_atkFrame, self->m_hitStart, self->m_hitEnd) != 0.0f) {
-            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&g_magSystem) != 9) {
                 self->m_hitPc = 1;
                 unsigned int pcOid = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, self->m_reach) != 0) {
@@ -1052,7 +1052,7 @@ int HfmOutSlap::exec()
                     damageHit(0xBU, self->m_id, 0, 0, dmg, pcOid, 0);
                 }
             }
-            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&g_magSystem) != 0xA && getBwnState__9MagSystem(&g_magSystem) != 0xD) {
                 self->m_hitDog = 1;
                 unsigned int dogOid = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, self->m_reach) != 0) {
@@ -1064,14 +1064,14 @@ int HfmOutSlap::exec()
         }
         if (self->m_atkFrame == self->m_hitEnd) {
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
             self->m_atkFrame = 0;
             self->m_step = (self->m_isHeavy == 0) ? 2 : 3;
         }
         break;
     }
     case 2:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             if (emyIsNearAhead(91.99999237060547f, 1.0471974611282349f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0 &&
                 utlRandRange(0, 0x63) < 0x32) {
                 self->m_comboCount++;
@@ -1098,7 +1098,7 @@ int HfmOutSlap::exec()
         }
         break;
     case 3:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
         next_slap:
             if (utlRandRange(0, 0x63) < 0x32) {
                 ret = 7;
@@ -1138,7 +1138,7 @@ int HfmOutBreak::exec()
             self->m_step = 1;
             break;
         case 1:
-            if (HfmAnimDone(self, &D_007812C0) != 0) {
+            if (HfmAnimDone(self, &g_gamMan) != 0) {
                 self->m_owner->setThinkEnable(1);
                 return 7;
             }
@@ -1198,7 +1198,7 @@ int HfmOutWalk2::exec()
             }
             break;
         case 3:
-            if (HfmAnimDone(self, &D_007812C0) != 0) {
+            if (HfmAnimDone(self, &g_gamMan) != 0) {
                 self->setStep(0);
             }
             break;
@@ -1369,7 +1369,7 @@ extern "C" void hfmRidePick(HfmOutRide *self)
     self->m_unk58 = 0;
     self->m_unk5C = utlRandRange(0x3C, 0x5A);
     r = utlRandRange(0, 0x63);
-    if (scenePcMessage(D_006E9840.getScene(), 0x16, 0) != 0) {
+    if (scenePcMessage(g_magSystem.getScene(), 0x16, 0) != 0) {
         t0 = 0xA;
         t1 = 0x4B;
     } else {
@@ -1432,7 +1432,7 @@ extern "C" void hfmRideFollowPc(HfmOutRide *self, float dist)
     emyOutGetPos(self, stack.vec);
     stack.vec[3] = self->m_followYaw;
     emyOutGetPosAhead(self, stack.vec, dist);
-    sys = &D_006E9840;
+    sys = &g_magSystem;
     scene = sys->getScene();
     if (scenePcMessage(scene, 0x15, (int)stack.vec) == 0) {
         emyOutGetPosAhead(self, stack.vec, 30.0f);
@@ -1497,10 +1497,10 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
         }
         if (self->m_atkFrame > thresh) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_atkFrame, 0xE, 0x11) != 0.0f) {
-            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&g_magSystem) != 9) {
                 self->m_hitPc = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
@@ -1509,7 +1509,7 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
                     damageHit(0xBU, self->m_id, 0, 0, 0x26, targetPc, 0);
                 }
             }
-            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&g_magSystem) != 0xA && getBwnState__9MagSystem(&g_magSystem) != 0xD) {
                 self->m_hitDog = 1;
                 register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 unsigned int targetDog = dogOid;
@@ -1521,14 +1521,14 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
         }
         if (self->m_atkFrame == 0x11) {
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
             self->m_atkFrame = 0;
             self->m_step = 2;
         }
         break;
     }
     case 2:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion_v0(self, 0x15, 0);
             emyOutPlaySound(self, 0x13);
             emyOutPlaySound(self, 0x38);
@@ -1554,10 +1554,10 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
         }
         if (self->m_atkFrame > thresh) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_atkFrame, 8, 0xB) != 0.0f) {
-            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&g_magSystem) != 9) {
                 self->m_hitPc = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
@@ -1566,7 +1566,7 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
                     damageHit(0xBU, self->m_id, 0, 0, 0x27, targetPc, 0);
                 }
             }
-            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&g_magSystem) != 0xA && getBwnState__9MagSystem(&g_magSystem) != 0xD) {
                 self->m_hitDog = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 85.0f) != 0) {
@@ -1577,20 +1577,20 @@ extern "C" int hfmRideSlap(HfmOutRide *self)
         }
         if (self->m_atkFrame == 0xB) {
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
             self->m_atkFrame = 0;
             self->m_step = 4;
         }
         break;
     }
     case 4:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion_v0(self, 2, 0);
             self->m_step = 5;
         }
         break;
     case 5:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             hfmRidePick(self);
         }
         break;
@@ -1625,13 +1625,13 @@ extern "C" int hfmRideJump(HfmOutRide *self)
         }
         if (self->m_atkFrame >= 0x42) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         } else {
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
         if ((float)HfmInRange(self->m_atkFrame, 0x4B, 0x4E) != 0.0f) {
-            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&g_magSystem) != 9) {
                 self->m_hitPc = 1;
                 register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
                 unsigned int targetPc = pcOid;
@@ -1640,7 +1640,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                     damageHit(0xBU, self->m_id, 0, 0, 0x28, targetPc, 0);
                 }
             }
-            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&g_magSystem) != 0xA && getBwnState__9MagSystem(&g_magSystem) != 0xD) {
                 self->m_hitDog = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 105.0f) != 0) {
@@ -1657,14 +1657,14 @@ extern "C" int hfmRideJump(HfmOutRide *self)
         self->m_atkFrame++;
         if (self->m_atkFrame >= 0x59) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         } else {
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
             self->m_atkFrame = 0;
             hfmRidePick(self);
         }
@@ -1679,15 +1679,15 @@ extern "C" void hfmRideThrownOff(HfmOutRide *self)
     self->stopVoice();
     self->m_owner->m_hitPose = 0;
     if (self->m_grabSide == 0) {
-        scenePcMessage(D_006E9840.getScene(), 6, 0);
+        scenePcMessage(g_magSystem.getScene(), 6, 0);
     } else {
-        scenePcMessage(D_006E9840.getScene(), 9, 0);
+        scenePcMessage(g_magSystem.getScene(), 9, 0);
     }
     emyPlayMotion_v0(self, 0x2F, 0);
     ((HfmMain *)self->m_owner)->m_isHolding = 1;
     emyOutPlaySound(self, 0x39);
     self->m_owner->setThinkEnable(1);
-    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
     self->m_atkFrame = 0;
     self->m_step = 7;
     {
@@ -1769,28 +1769,28 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
     self->m_atkFrame++;
     if (self->m_atkFrame >= 7) {
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         ((HfmMain *)self->m_owner)->m_isHolding = 1;
     } else {
         self->m_owner->setThinkEnable(1);
-        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
     }
 
-    if (HfmAnimDone(self, &D_007812C0) == 0) {
+    if (HfmAnimDone(self, &g_gamMan) == 0) {
         if ((float)HfmInRange(self->m_atkFrame, 0x1B, 0x20) == 0.0f) {
             return;
         }
         if (emyIsNearAhead(60.0f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
             return;
         }
-        MagScene *scene = (MagScene *)(D_006E9840.getScene());
+        MagScene *scene = (MagScene *)(g_magSystem.getScene());
         if ((bool)scenePcMessage(scene, 0x16, 0)) {
             return;
         }
-        if (D_007812C0.chkSysFlg(0x2000)) {
+        if (g_gamMan.chkSysFlg(0x2000)) {
             return;
         }
-        if (!D_007812C0.chkSysFlg(4)) {
+        if (!g_gamMan.chkSysFlg(4)) {
             return;
         }
         {
@@ -1798,11 +1798,11 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                 ((HfmMain *)self->m_owner)->m_isHolding = 0;
                 self->m_owner->setThinkEnable(0);
                 ((HfmMain *)self->m_owner)->setWait(0x28);
-                gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
-                self->m_followYaw = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
-                gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid);
+                gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
+                gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
+                gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x04000000);
+                self->m_followYaw = scene->m_actor[gamGetChrID(&g_gamMan, (unsigned int)self->m_id)].getCurRotY();
+                gamGetChrID(&g_gamMan, (unsigned int)self->m_targetOid);
                 int side = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
                 self->m_grabSide = side;
                 ((HfmMain *)self->m_owner)->m_rideSide = side;
@@ -1832,7 +1832,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
         }
     } else {
         self->m_owner->setThinkEnable(1);
-        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         ((HfmMain *)self->m_owner)->m_isHolding = 0;
         self->m_atkFrame = 0;
         self->m_playedSe = 0;
@@ -1843,7 +1843,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
 
 extern "C" void hfmRideHoldStart(HfmOutRide *self)
 {
-    if (HfmAnimDone(self, &D_007812C0) == 0) {
+    if (HfmAnimDone(self, &g_gamMan) == 0) {
         hfmRideFollowPc(self, -3.0f);
         return;
     }
@@ -1854,7 +1854,7 @@ extern "C" void hfmRideHoldStart(HfmOutRide *self)
 
 extern "C" void hfmRideHoldBack(HfmOutRide *self)
 {
-    if (HfmAnimDone(self, &D_007812C0) != 0) {
+    if (HfmAnimDone(self, &g_gamMan) != 0) {
         emyPlayMotion_v0(self, (self->m_grabSide == 0) ? 0x24 : 0x25, 0x100);
         hfmRidePickHold(self);
     }
@@ -1867,7 +1867,7 @@ extern "C" void hfmRideHoldWait(HfmOutRide *self)
     int anim;
 
     emyTickVoice(self, 5, 0xF, 0x25);
-    sysState = getPcState__9MagSystem(&D_006E9840);
+    sysState = getPcState__9MagSystem(&g_magSystem);
     if (sysState != 9) {
         hfmRideFollowPc(self, -3.0f);
         timer = self->m_holdTimer - 1;
@@ -1886,7 +1886,7 @@ extern "C" void hfmRideHoldWait(HfmOutRide *self)
             }
             emyPlayMotion_v0(self, anim, 0);
             self->stopVoice();
-            emyOutPlaySound(self, D_002EF418[utlRandRange(0, 4)]);
+            emyOutPlaySound(self, s_hfmRideSwingVoices[utlRandRange(0, 4)]);
             emyOutPlaySound(self, 0x38);
             self->m_step = 5;
             return;
@@ -1925,8 +1925,8 @@ extern "C" void hfmRideHoldNext(HfmOutRide *self)
     int anim;
     int nextState;
 
-    if (HfmAnimDone(self, &D_007812C0) != 0) {
-        if (getPcState__9MagSystem(&D_006E9840) == 3) {
+    if (HfmAnimDone(self, &g_gamMan) != 0) {
+        if (getPcState__9MagSystem(&g_magSystem) == 3) {
             emyPlayMotion_v0(self, (self->m_grabSide == 0) ? 0x21 : 0x22, 0x100);
             nextState = 9;
         } else {
@@ -1958,11 +1958,11 @@ extern "C" void hfmRideFallEnd(HfmOutRide *self)
         emyOutPlaySound(self, 0x37);
         self->m_playedSe = 1;
     }
-    if (HfmAnimDone(self, &D_007812C0) != 0) {
+    if (HfmAnimDone(self, &g_gamMan) != 0) {
         ((HfmMain *)self->m_owner)->m_isHolding = 0;
-        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
-        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+        gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
+        gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
+        gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x04000000);
         hfmRidePick(self);
     }
 }
@@ -1977,7 +1977,7 @@ extern "C" void hfmRideFallEnd2(HfmOutRide *self)
         emyOutPlaySound(self, 0x37);
         self->m_playedSe = 1;
     }
-    if (HfmAnimDone(self, &D_007812C0) != 0) {
+    if (HfmAnimDone(self, &g_gamMan) != 0) {
         ((HfmMain *)self->m_owner)->m_isHolding = 0;
         hfmRidePick(self);
     }
@@ -1985,7 +1985,7 @@ extern "C" void hfmRideFallEnd2(HfmOutRide *self)
 
 extern "C" void hfmRideShake(HfmOutRide *self)
 {
-    if (getPcState__9MagSystem(&D_006E9840) == 3) {
+    if (getPcState__9MagSystem(&g_magSystem) == 3) {
         if (((HfmMain *)self->m_owner)->tickWait() != 0) {
             return hfmRideThrownOff(self);
         }
@@ -1999,7 +1999,7 @@ extern "C" void hfmRideSqueeze(HfmOutRide *self)
 {
     self->m_squeezeTimer = self->m_squeezeTimer - 1;
     emyTickVoice(self, 1, 0xA, 0x13);
-    if (getPcState__9MagSystem(&D_006E9840) == 3) {
+    if (getPcState__9MagSystem(&g_magSystem) == 3) {
         if (((HfmMain *)self->m_owner)->tickWait() != 0) {
             self->stopVoice();
             return hfmRideThrownOff(self);
@@ -2035,7 +2035,7 @@ extern "C" int hfmRidePickHold(HfmOutRide *self)
 #endif
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF418);
+INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", s_hfmRideSwingVoices);
 
 extern "C" int hfmRideHang(HfmOutRide *self)
 {
@@ -2087,32 +2087,32 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
     self->m_atkFrame++;
     if (self->m_atkFrame >= 7) {
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
     } else {
         self->m_owner->setThinkEnable(1);
-        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
     }
 
-    if (HfmAnimDone(self, &D_007812C0) == 0) {
+    if (HfmAnimDone(self, &g_gamMan) == 0) {
         if ((float)HfmInRange(self->m_atkFrame, 0xF, 0x13) != 0.0f &&
             emyIsNearAhead(90.4999924f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
-            MagScene *scene = (MagScene *)(D_006E9840.getScene());
-            if (!(bool)scenePcMessage(scene, 0x16, 0) && !D_007812C0.chkSysFlg(0x2000)) {
-                if (D_007812C0.chkSysFlg(4)) {
+            MagScene *scene = (MagScene *)(g_magSystem.getScene());
+            if (!(bool)scenePcMessage(scene, 0x16, 0) && !g_gamMan.chkSysFlg(0x2000)) {
+                if (g_gamMan.chkSysFlg(4)) {
                     self->m_owner->setThinkEnable(0);
                     ((HfmMain *)self->m_owner)->setWait(0x28);
-                    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
-                    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-                    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+                    gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
+                    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
+                    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x04000000);
                     self->m_holdTimer = utlRandRange(0x14, 0x28);
                     self->m_owner->m_hitPose = 2;
-                    DogActor *actor = &scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_targetOid)];
+                    DogActor *actor = &scene->m_actor[gamGetChrID(&g_gamMan, (unsigned int)self->m_targetOid)];
                     emyOutGetPosAhead(self, vec, 26.5f);
                     actor->m_pos.m_x = vec[0];
                     actor->m_pos.m_y = vec[1];
                     actor->m_pos.m_z = vec[2];
                     actor->m_dirty = 1;
-                    self->m_followYaw = scene->m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                    self->m_followYaw = scene->m_actor[gamGetChrID(&g_gamMan, (unsigned int)self->m_id)].getCurRotY();
                     self->m_grabSide = ((double)emyOutGetTargetAngle(self) < 1.57079632679489661923) ^ 1;
                     ((HfmMain *)self->m_owner)->m_rideSide = self->m_grabSide;
                     if (self->m_grabSide == 0) {
@@ -2139,7 +2139,7 @@ extern "C" void hfmRideHangGrab(HfmOutRide *self)
         }
     } else {
         self->m_owner->setThinkEnable(1);
-        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         self->m_atkFrame = 0;
         self->m_playedSe = 0;
         hfmRidePick(self);
@@ -2151,15 +2151,15 @@ extern "C" void hfmRideHangOff(HfmOutRide *self)
 
     self->m_owner->m_hitPose = 0;
     if (self->m_grabSide == 0) {
-        scenePcMessage(D_006E9840.getScene(), 0xB, 0);
+        scenePcMessage(g_magSystem.getScene(), 0xB, 0);
     } else {
-        scenePcMessage(D_006E9840.getScene(), 0xD, 0);
+        scenePcMessage(g_magSystem.getScene(), 0xD, 0);
     }
     emyPlayMotion_v0(self, 0x19, 0);
     emyOutPlaySound(self, 0x37);
-    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
+    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
+    gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
+    gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x04000000);
     self->m_owner->setThinkEnable(1);
     self->m_atkFrame = 0;
     self->m_playedSe = 0;
@@ -2176,7 +2176,7 @@ extern "C" void hfmRideHangWait(HfmOutRide *self)
         return hfmRideHangOff(self);
     }
     hfmRideFollowPc(self, 15.0f);
-    sysState = getPcState__9MagSystem(&D_006E9840);
+    sysState = getPcState__9MagSystem(&g_magSystem);
     if (sysState != 9) {
         timer = self->m_holdTimer - 1;
         self->m_holdTimer = timer;
@@ -2203,7 +2203,7 @@ extern "C" void hfmRideHangHit(HfmOutRide *self)
     frame = self->m_atkFrame + 1;
     self->m_atkFrame = frame;
     if (frame == 0x12) {
-        sndSeStop(&D_007B2580, self->m_voiceHandle);
+        sndSeStop(&g_sndMan, self->m_voiceHandle);
         emyOutPlaySound(self, 0x10);
         if (self->m_grabSide == 0) {
             damageHit(0xBU, self->m_id, 0, 0, 0x29, (unsigned int)self->m_targetOid, 0);
@@ -2212,7 +2212,7 @@ extern "C" void hfmRideHangHit(HfmOutRide *self)
         }
         self->m_holdTimer = utlRandRange(0x14, 0x28);
     }
-    if (HfmAnimDone(self, &D_007812C0) != 0) {
+    if (HfmAnimDone(self, &g_gamMan) != 0) {
         emyPlayMotion_v0(self, 0x1A, 0x100);
         self->m_atkFrame = 0;
         self->m_step = 2;
@@ -2227,7 +2227,7 @@ extern "C" void hfmRideHangEnd(HfmOutRide *self)
         emyOutPlaySound(self, 0x37);
         self->m_playedSe = 1;
     }
-    if (HfmAnimDone(self, &D_007812C0) != 0) {
+    if (HfmAnimDone(self, &g_gamMan) != 0) {
         hfmRidePick(self);
     }
 }
@@ -2274,9 +2274,9 @@ void HfmOutDead::enter()
     param.m_delay = 0;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
-    gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
-    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-    gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+    gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
+    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
+    gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
     emyPlayMotion_v0(self, 0x31, 0x100);
     emyStopSounds(self->m_owner);
     self->m_owner->m_hitPose = 0;
@@ -2341,7 +2341,7 @@ int HfmOutBitten::exec()
         if (hfmTickHoldTimer((HfmMain *)self->m_owner) == 0) {
             self->stopVoice();
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
             emyPlayMotion_v0(self, 0xE, 0);
             self->m_throwTimer = 0x19;
             emyOutPlaySound(self, 0x12);
@@ -2350,20 +2350,20 @@ int HfmOutBitten::exec()
         break;
     case 1:
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         if (--self->m_throwTimer == 0) {
-            damageHit(0xBU, self->m_id, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
+            damageHit(0xBU, self->m_id, 0, 0, 0x2D, (unsigned int)g_gamMan.m_dog->m_oid, 0);
             bwnUnbite(0);
             self->m_step = 2;
         }
         break;
     case 2:
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             ret = 7;
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
         break;
     }
@@ -2398,18 +2398,18 @@ int HfmOutCounter::exec()
     case 0:
         self->m_atkFrame++;
         self->m_owner->setThinkEnable(0);
-        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         if ((float)HfmInRange(self->m_atkFrame, 8, 0x17) != 0.0f) {
-            if (self->m_hitPc == 0 && getPcState__9MagSystem(&D_006E9840) != 9) {
+            if (self->m_hitPc == 0 && getPcState__9MagSystem(&g_magSystem) != 9) {
                 self->m_hitPc = 1;
-                register unsigned int pcOid PS2_REG("$6") = (D_007812C0.m_pc != 0) ? D_007812C0.m_pc->m_oid : 0;
+                register unsigned int pcOid PS2_REG("$6") = (g_gamMan.m_pc != 0) ? g_gamMan.m_pc->m_oid : 0;
                 unsigned int targetPc = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 126.4999924f) != 0) {
                     emyOutPlaySound(self, 0x10);
                     damageHit(0xBU, self->m_id, 0, 0, 0x2C, targetPc, 0);
                 }
             }
-            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
+            if (self->m_hitDog == 0 && getBwnState__9MagSystem(&g_magSystem) != 0xA && getBwnState__9MagSystem(&g_magSystem) != 0xD) {
                 self->m_hitDog = 1;
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, targetDog, 126.4999924f) != 0) {
@@ -2426,15 +2426,15 @@ int HfmOutCounter::exec()
     case 2:
         if ((unsigned int)self->m_atkFrame < 0x1CU) {
             self->m_owner->setThinkEnable(0);
-            gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         } else {
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             ret = 7;
             self->m_owner->setThinkEnable(1);
-            gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+            gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
         }
         break;
@@ -2467,267 +2467,267 @@ extern "C" int HfmOutTest__vfunc_03(HfmOutTest *self)
 {
     switch (self->m_step) {
     case 0:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x10, 0);
             self->m_step++;
         }
         break;
     case 1:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x10, 0);
             self->m_step++;
         }
         break;
     case 2:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x10, 0);
             self->m_step++;
         }
         break;
     case 3:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x10, 0);
             self->m_step++;
         }
         break;
     case 4:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x10, 0);
             self->m_step = 0;
         }
         break;
     case 5:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x7, 0);
             self->m_step++;
         }
         break;
     case 6:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0xC, 0);
             self->m_step++;
         }
         break;
     case 7:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x14, 0);
             self->m_step++;
         }
         break;
     case 8:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x15, 0);
             self->m_step++;
         }
         break;
     case 9:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0, 0);
             self->m_step++;
         }
         break;
     case 10:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0, 0);
             self->m_step++;
         }
         break;
     case 11:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x16, 0);
             self->m_step++;
         }
         break;
     case 12:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x17, 0);
             self->m_step++;
         }
         break;
     case 13:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x18, 0);
             self->m_step++;
         }
         break;
     case 14:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x19, 0);
             self->m_step++;
         }
         break;
     case 15:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x1A, 0);
             self->m_step++;
         }
         break;
     case 16:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x1C, 0);
             self->m_step++;
         }
         break;
     case 17:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x1C, 0);
             self->m_step++;
         }
         break;
     case 18:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             self->m_step++;
         }
         break;
     case 19:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x24, 0);
             self->m_step++;
         }
         break;
     case 20:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x21, 0);
             self->m_step++;
         }
         break;
     case 21:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x1F, 0);
             self->m_step++;
         }
         break;
     case 22:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x23, 0);
             self->m_step++;
         }
         break;
     case 23:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x26, 0);
             self->m_step++;
         }
         break;
     case 24:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x27, 0);
             self->m_step++;
         }
         break;
     case 25:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x28, 0);
             self->m_step++;
         }
         break;
     case 26:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x29, 0);
             self->m_step++;
         }
         break;
     case 27:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x2E, 0);
             self->m_step++;
         }
         break;
     case 28:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x2F, 0);
             self->m_step++;
         }
         break;
     case 29:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             self->m_step++;
         }
         break;
     case 30:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             self->m_step++;
         }
         break;
     case 31:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             self->m_step++;
         }
         break;
     case 32:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x25, 0);
             self->m_step++;
         }
         break;
     case 33:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x20, 0);
             self->m_step++;
         }
         break;
     case 34:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x30, 0);
             self->m_step++;
         }
         break;
     case 35:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x13, 0);
             self->m_step++;
         }
         break;
     case 36:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x32, 0);
             self->m_step++;
         }
         break;
     case 37:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x33, 0);
             self->m_step++;
         }
         break;
     case 38:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0xD, 0);
             self->m_step++;
         }
         break;
     case 39:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0xE, 0);
             self->m_step++;
         }
         break;
     case 40:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0xF, 0);
             self->m_step++;
         }
         break;
     case 41:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x12, 0);
             self->m_step++;
         }
         break;
     case 42:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0xB, 0);
             self->m_step++;
         }
         break;
     case 43:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0xA, 0);
             self->m_step++;
         }
         break;
     case 44:
-        if (HfmAnimDone(self, &D_007812C0) != 0) {
+        if (HfmAnimDone(self, &g_gamMan) != 0) {
             emyPlayMotion(self, 0x31, 0);
             self->m_step = 0;
         }

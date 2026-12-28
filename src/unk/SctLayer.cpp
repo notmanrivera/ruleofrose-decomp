@@ -21,7 +21,7 @@ extern "C" void __8SctLayer(SctLayer *) throw();
 extern "C" void sctLayerSetFlags(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
 
 extern int _vt$8SctLayer;
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 
 extern "C" int calcSize__6SctMapP12SctMapHeader(SctMapHeader *);
 extern "C" int sctLayerSetData(SctLayer *, SctLayerHeader *, int);   // unk/WrdSrv.cpp
@@ -101,7 +101,7 @@ extern "C" int effWater3IsCellSeen(const SctCell *arg0, const float *arg1, I3dVi
     return (unsigned int)(func_002268B0(arg2, mat) - 1) < 2;
 }
 
-extern "C" const EffVec4A8 D_002F3070;
+extern "C" const EffVec4A8 s_effRainDropUvBounds;
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" void effMakeUpright(float *);
@@ -112,7 +112,7 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
     EffVec4A8 color = { arg0->m_dropColor, arg0->m_dropColor, arg0->m_dropColor, arg0->m_dropAlpha };
     effApplyAmbient(&color.x);
 
-    DogEntityEx *cam = &D_00298E08->m_camera;
+    DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
 
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
@@ -121,7 +121,7 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
     EffVec4A8 scale = { arg0->m_dropWidth, arg0->m_dropHeight, 1.0f, 1.0f };
     func_00237A40(mat.m, mat.m, &scale.x);
 
-    EffVec4A8 uv = D_002F3070;
+    EffVec4A8 uv = s_effRainDropUvBounds;
     int idx = -1;
     EffVec4 *drop = arg2->m_drops;
     int i;
@@ -184,7 +184,7 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *arg0, unsigned long 
         drop = arg2->m_ripples;
         for (i = 3; i >= 0; i--, drop++) {
             scale.x = scale.y = (arg0->m_splashScale * arg0->m_rippleSize * drop->y) / -3.0f;
-            DogEntityEx *cam2 = &D_00298E08->m_camera;
+            DogEntityEx *cam2 = &g_effScene->m_camera;
             cam2->transform();
             func_00237A40(mat.m, cam2->m_mat, &scale.x);
             mat.m[3][0] = drop->x + arg2->m_header.x;
@@ -244,7 +244,7 @@ extern "C" int sctMapSetData(SctMap *self, SctMapHeader *hdr, int copy)
 {
     if (copy != 0) {
         int size = calcSize__6SctMapP12SctMapHeader(hdr);
-        SctMapHeader *buf = (SctMapHeader *)D_006E9800.alloc(size, -1);
+        SctMapHeader *buf = (SctMapHeader *)g_bedMemory.alloc(size, -1);
         memcpy(buf, hdr, size);
         self->m_data = buf;
         self->m_flags |= 2;
@@ -267,7 +267,7 @@ extern "C" void release__6SctMap(SctMap *self)
         sctLayerFree(&self->m_layers[i]);
     }
     if ((self->m_flags & 2) && self->m_data != 0) {
-        D_006E9800.free(self->m_data);
+        g_bedMemory.free(self->m_data);
     }
     self->m_data = 0;
     self->m_flags = 0;
@@ -340,4 +340,4 @@ extern "C" void dtor_8SctLayer(SctLayer *self, int flags)
     }
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/SctLayer", D_002F3070);
+INCLUDE_RODATA("asm/nonmatchings/unk/SctLayer", s_effRainDropUvBounds);

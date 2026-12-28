@@ -29,9 +29,9 @@ struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; i
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 
 struct Bg8Pair { long long a, b; };
-extern const float D_002F2278[4];
-extern const float D_002F2288[4];
-extern const int D_002F2298[4];
+extern const float s_effBreathGroundScales[4];
+extern const float s_effBreathGroundAlphas[4];
+extern const int s_effBreathGroundDelays[4];
 extern "C" unsigned long long *breath2DrawGround(EffBreath2Ground *, Param_f55c *);
 
 
@@ -44,7 +44,7 @@ class MagScene;
 extern "C" int getCameraMode__8MagScenePi(MagScene *, int *);
 extern "C" void setCameraMode__8MagSceneiiPi(MagScene *, int, int, int *);
 extern "C" void effCameraAnimApply(EffCameraAnim1 *, EffCamAnimFrame *);
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 int effRand();                        // unk/Eff0.cpp
 
 extern "C" int init__10EffBreath2P7Eff0Arg(EffBreath2 *arg0, EffBreath2Arg *arg1)
@@ -95,7 +95,7 @@ extern "C" int liveExec__10EffBreath2(EffBreath2 *arg0)
         *(EffVec3 *)&param.m_dirX = *(EffVec3 *)&tmp;
         param.m_color = arg0->m_color;
         param.m_uvHalf = arg0->m_frame & 1;
-        effSpawn((EffMan *)((D_00298E08->m_eff_man)), &param);
+        effSpawn((EffMan *)((g_effScene->m_eff_man)), &param);
     }
     if ((unsigned int)arg0->m_frame < (unsigned int)arg0->m_life) {
         if (!(arg0->m_flags & 2)) {
@@ -149,7 +149,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
     EffMat4 mat;
     EffVec4A8 color;
     EffVec4A8 vec;
-    DogCamera *cam = D_00298E08->getCamera();
+    DogCamera *cam = g_effScene->getCamera();
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
     color = *(EffVec4A8 *)&arg0->m_color;
@@ -180,7 +180,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *arg0, EffRenderParam *a
 
 extern "C" void updateZDepth__14EffBreath2Prim(EffBreath2Prim *arg0)
 {
-    arg0->m_zDepth = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_pos);
+    arg0->m_zDepth = effGetCameraDepth(&g_effScene->m_camera, &arg0->m_pos);
 }
 
 extern "C" int EffBreath2Ground__vfunc_02(EffBreath2Ground *arg0, EffBreath2GroundArg *arg1)
@@ -237,19 +237,19 @@ extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPa
     temp_s0 = func_0021B550(func_0021B5A0(arg3, arg1->m_curStage), 0x42, 0x44);
     temp_v0 = func_0021B550(func_0021B4F8(temp_s0, func_0021B260(arg2, 1)), 0x47, 0x51001);
     I3dRenderStage *texture = arg1->m_curStage;
-    *(Bg8Pair *)&stack.sp0 = *(const Bg8Pair *)&D_002F2200;
+    *(Bg8Pair *)&stack.sp0 = *(const Bg8Pair *)&g_breathTexUv;
     temp_v0 = func_0021E488(func_0021E5A0(temp_v0, texture, 1), (const float *)&stack);
     stack.sp24 = arg1;
     stack.sp10 = arg0->m_parts;
     stack.sp28 = temp_v0;
-    stack.sp14 = effGetCameraDepth(&D_00298E08->m_camera, &arg0->m_x);
+    stack.sp14 = effGetCameraDepth(&g_effScene->m_camera, &arg0->m_x);
     do {
         int temp_v1 = arg0->m_age;
-        int thresh = D_002F2298[var_s4];
+        int thresh = s_effBreathGroundDelays[var_s4];
         if (temp_v1 >= thresh) {
             int val = ((arg0->m_life - temp_v1) < 0x10) ? (temp_v1 - thresh) : temp_v1;
-            stack.sp18 = D_002F2278[var_s4];
-            stack.sp1C = D_002F2288[var_s4];
+            stack.sp18 = s_effBreathGroundScales[var_s4];
+            stack.sp1C = s_effBreathGroundAlphas[var_s4];
             stack.sp20 = val;
             stack.sp28 = breath2DrawGround(arg0, (Param_f55c *)&stack.sp10);
         }
@@ -270,7 +270,7 @@ extern "C" unsigned long long *breath2DrawGround(EffBreath2Ground *arg0, Param_f
 
     func_00237340(mat);
     temp_f2 = (float)arg0->m_age * 0.5f;
-    scale = D_002F2230;
+    scale = g_breathBaseScale;
     var_f3 = (temp_f2 > 1.0f) ? 1.0f : temp_f2;
     float s = arg0->m_scale * arg1->sp18 * var_f3;
     scale.y = s;
@@ -310,8 +310,8 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
     if (data->m_magic != 1) {
         return 0;
     }
-    cam = D_00298E08->getCamera();
-    arg0->m_savedCamId = getCameraMode__8MagScenePi((MagScene *)D_00298E08, 0);
+    cam = g_effScene->getCamera();
+    arg0->m_savedCamId = getCameraMode__8MagScenePi((MagScene *)g_effScene, 0);
     arg0->m_savedPosX = cam->m_pos.m_x;
     arg0->m_savedPosY = cam->m_pos.m_y;
     arg0->m_savedPosZ = cam->m_pos.m_z;
@@ -322,15 +322,15 @@ extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *arg0, EffCameraAn
     arg0->m_frame = 0;
     arg0->m_frameCount = data->m_frameCount;
     arg0->m_curFrame = data->m_frames;
-    setCameraMode__8MagSceneiiPi((MagScene *)D_00298E08, 0, 0, 0);
+    setCameraMode__8MagSceneiiPi((MagScene *)g_effScene, 0, 0, 0);
     effCameraAnimApply(arg0, arg0->m_curFrame);
     return 1;
 }
 
 extern "C" void effCameraAnimApply(EffCameraAnim1 *arg0, EffCamAnimFrame *frame)
 {
-    if (getCameraMode__8MagScenePi((MagScene *)D_00298E08, 0) != 0) {
-        setCameraMode__8MagSceneiiPi((MagScene *)D_00298E08, 0, 0, 0);
+    if (getCameraMode__8MagScenePi((MagScene *)g_effScene, 0) != 0) {
+        setCameraMode__8MagSceneiiPi((MagScene *)g_effScene, 0, 0, 0);
     }
     EffVec3 rot;
     {
@@ -358,7 +358,7 @@ extern "C" void effCameraAnimApply(EffCameraAnim1 *arg0, EffCamAnimFrame *frame)
     while (rot.z >= 3.14159255f) {
         rot.z -= 6.2831851f;
     }
-    DogCamera *cam = D_00298E08->getCamera();
+    DogCamera *cam = g_effScene->getCamera();
     effCamSetPos(cam, frame->x, frame->y, frame->z);
     cam->setRot(rot.x, rot.y, rot.z);
     cam->m_fov = (frame->fov * 3.141593f) / 180.0f;
@@ -378,11 +378,11 @@ extern "C" int liveExec__14EffCameraAnim1(EffCameraAnim1 *arg0)
         effCameraAnimApply(arg0, next);
         return 1;
     }
-    cam = D_00298E08->getCamera();
+    cam = g_effScene->getCamera();
     effCamSetPos(cam, arg0->m_savedPosX, arg0->m_savedPosY, arg0->m_savedPosZ);
     cam->setRot(arg0->m_savedRotX, arg0->m_savedRotY, arg0->m_savedRotZ);
     cam->m_fov = arg0->m_savedFov;
-    setCameraMode__8MagSceneiiPi((MagScene *)D_00298E08, arg0->m_savedCamId, 0, 0);
+    setCameraMode__8MagSceneiiPi((MagScene *)g_effScene, arg0->m_savedCamId, 0, 0);
     return 0;
 }
 
@@ -518,7 +518,7 @@ extern "C" short *effMakeNodeTable(void *arg0, void *arg1)
 
     var_s3 = 0;
     temp_v0_2 = func_0022B6F8(arg1);
-    temp_v0 = (short *)D_006E9800.alloc((temp_v0_2 * 2) + 2, -1);
+    temp_v0 = (short *)g_bedMemory.alloc((temp_v0_2 * 2) + 2, -1);
     *temp_v0 = temp_v0_2;
     if (temp_v0_2 > 0) {
         var_s0 = temp_v0 + 1;
@@ -551,11 +551,11 @@ extern "C" void *effFindMaterial(void *arg0, const char *arg1, int *arg2)
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", D_002F2278);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", s_effBreathGroundScales);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", D_002F2288);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", s_effBreathGroundAlphas);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", D_002F2298);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", s_effBreathGroundDelays);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffBreath2Prim", D_002F22A8);
 

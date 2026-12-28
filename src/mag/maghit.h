@@ -17,7 +17,7 @@ static inline float hitMap(DogModelHit *hit, float *a, float *b)
     TskVec4 from, to;
     copyVec4(from.f, a);
     copyVec4(to.f, b);
-    return sceneCollideSegment(D_006E9840.getScene(), hit, (DogVector *)&from, (DogVector *)&to, 0);
+    return sceneCollideSegment(g_magSystem.getScene(), hit, (DogVector *)&from, (DogVector *)&to, 0);
 }
 
 #endif

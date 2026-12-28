@@ -30,9 +30,9 @@
 #include "snd/rxmpeg.h"
 
 
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern DogActor D_006FE6A0[];
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 
 extern "C" {
 void __9BedMemory(BedMemory *);

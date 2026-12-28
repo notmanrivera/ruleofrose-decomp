@@ -1,5 +1,5 @@
 // unk/S2dMan.h: S2dMan, the loader of data/mnurpk/s2dman.rpk that also starts
-// and stops the menu movies through RxMpegPlayer (D_007B40C0). One lives in
+// and stops the menu movies through RxMpegPlayer (g_rxMpegPlayer). One lives in
 // MagScene at +0x84AA8.
 //
 // Evidence: the constructor (__6S2dMan, 0x0019226C) builds the MnuRpk at
@@ -46,10 +46,10 @@ extern "C" void s2dManDrawFilm(S2dMan *self, I3dDraw *theDraw, I3dLightState *th
 extern "C" void s2dManDrawSprites(S2dMan *self, I3dDraw *theDraw, I3dLightState *theLight, I3dViewState *theView);
 extern "C" tag_I3dRenderStage_s *s2dManOpenStage(S2dMan *self, I3dDraw *theDraw, float theDepth);
 
-// The menu movie's state (movieIsOver on D_007B40C0); the S2dMan is not
+// The menu movie's state (movieIsOver on g_rxMpegPlayer); the S2dMan is not
 // read (unk/mnuBase.cpp).
 extern "C" int s2dIsMovieOver(S2dMan *self);
-// The menu movie's state (movieIsReady on D_007B40C0); the S2dMan is not
+// The menu movie's state (movieIsReady on g_rxMpegPlayer); the S2dMan is not
 // read (unk/mnuBase.cpp).
 extern "C" int s2dIsMovieReady(S2dMan *self);
 

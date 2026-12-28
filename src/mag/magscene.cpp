@@ -43,7 +43,7 @@ extern const char D_002ED4B8[];
 extern "C" void live__10MagLifeBwn(MagLifeBwn *);
 extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *);
 extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern "C" void sceneRemoveAllMaps(MagScene *);
 void pbookHeapDestroy();                 // unk/MnuPBook.cpp
 class MagScene;
@@ -334,10 +334,10 @@ void MagScene::setBwnActor(int theNo, int theType)
 }
 
 
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED500);
+INCLUDE_RODATA("asm/nonmatchings/mag/magscene", s_sceneShadowTmHeader);
 
 extern "C" void func_0021A120(void *);
-extern unsigned int D_002ED500[];
+extern unsigned int s_sceneShadowTmHeader[];
 
 void MagScene::initContext()
 {
@@ -348,7 +348,7 @@ void MagScene::initContext()
     clearLightSet(-1);
     m_life_man.init();
     m_tex_info.create(0x100);
-    m_tex_info.addPicture(D_002ED500, "shadow01");
+    m_tex_info.addPicture(s_sceneShadowTmHeader, "shadow01");
     m_fogBlock.m_entityId = 3;
     m_fogBlock.m_unk40 = 1;
     for (int i = 0; i < 4; i++) {
@@ -385,17 +385,17 @@ void MagScene::initCommonResources()
 // (MagViewParam is in mag/magscene.h.)
 
 
-extern const MagViewParam D_002ED538;
+extern const MagViewParam s_magSceneDefaultView;
 extern "C" int s2dMesOpen(S2dMes *, DogTexInfo *);
 void pbookHeapCreate();                  // unk/MnuPBook.cpp
 
 int MagScene::init(I3dDraw *theDraw)
 {
-    m_view = D_002ED538;
-    m_shadow_view = D_002ED538;
+    m_view = s_magSceneDefaultView;
+    m_shadow_view = s_magSceneDefaultView;
     m_drawnFov = -1.0f;
-    m_shadow_view.m_scrZNear = D_002ED538.m_scrZNear * m_opt_shadow_offset;
-    m_shadow_view.m_scrZFar = D_002ED538.m_scrZFar * m_opt_shadow_offset;
+    m_shadow_view.m_scrZNear = s_magSceneDefaultView.m_scrZNear * m_opt_shadow_offset;
+    m_shadow_view.m_scrZFar = s_magSceneDefaultView.m_scrZFar * m_opt_shadow_offset;
     clearLightSet(-1);
     m_pc.m_scene = this;
     m_menu_no = -1;
@@ -437,7 +437,7 @@ extern "C" void sceneTerm(MagScene *self)
     effManTerm((EffMan *)self->m_eff_man);
     ((S2dMan *)self->m_s2d_man)->close();
     if (self->m_fnt_data) {
-        D_006E9800.free(self->m_fnt_data);
+        g_bedMemory.free(self->m_fnt_data);
         self->m_fnt_data = 0;
     }
     for (int i = 0; i < MAG_MAX_ACTOR; i++) {
@@ -450,7 +450,7 @@ extern "C" void sceneTerm(MagScene *self)
     pbookHeapDestroy();
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED538);
+INCLUDE_RODATA("asm/nonmatchings/mag/magscene", s_magSceneDefaultView);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED570);
 

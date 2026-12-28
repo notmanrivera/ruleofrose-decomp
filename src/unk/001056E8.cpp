@@ -17,7 +17,7 @@ extern char _stack_size[];
 
 // The global heap, defined (and constructed) with the other globals of the
 // main file (0x002041F8).
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 
 // TxtToken::m_type. A TxtToken (mag/magscene.h) is one line of a
 // parameter text, split by txtParse: a name, then maybe a value.
@@ -248,19 +248,19 @@ void heapInit()
         p = malloc(size);
     } while (p == 0);
     free(p);
-    D_006E9800.create(size, 0);
+    g_bedMemory.create(size, 0);
 }
 
 // 0x00105C80
 void heapExit()
 {
-    D_006E9800.destroy();
+    g_bedMemory.destroy();
 }
 
 // 0x00105CA0 (the sound library's malloc too)
 void *heapAlloc(int size)
 {
-    return D_006E9800.alloc(size, -1);
+    return g_bedMemory.alloc(size, -1);
 }
 
 // 0x00105CC4: BedMemory's alignment attribute for 32, 64 or 128 bytes.
@@ -289,36 +289,36 @@ int heapAlignAttr(int align)
 void *heapAlloc(int size, int align)
 {
     int attr = heapAlignAttr(align);
-    return D_006E9800.alloc(size, attr);
+    return g_bedMemory.alloc(size, attr);
 }
 
 // 0x00105D40
 void *heapAlloc(int size, const char *file, int line, int id)
 {
-    return D_006E9800.alloc(size, file, line, id, -1);
+    return g_bedMemory.alloc(size, file, line, id, -1);
 }
 
 // 0x00105D78
 void *heapAlloc(int size, int align, const char *file, int line, int id)
 {
     int attr = heapAlignAttr(align);
-    return D_006E9800.alloc(size, file, line, id, attr);
+    return g_bedMemory.alloc(size, file, line, id, attr);
 }
 
 // 0x00105DE0 (the sound library's realloc too)
 void *heapRealloc(void *p, int size)
 {
-    return D_006E9800.realloc(p, size);
+    return g_bedMemory.realloc(p, size);
 }
 
 // 0x00105E08 (the sound library's free too)
 void heapFree(void *p)
 {
-    D_006E9800.free(p);
+    g_bedMemory.free(p);
 }
 
 // 0x00105E2C
 void heapCheck()
 {
-    D_006E9800.check(0);
+    g_bedMemory.check(0);
 }

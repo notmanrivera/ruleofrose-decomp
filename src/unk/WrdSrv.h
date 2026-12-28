@@ -178,7 +178,7 @@ struct WrdSrv {
 }; // size 0x18
 
 // The game's one WrdSrv (rooms, areas and paths of the current world).
-extern WrdSrv D_00298EE0;
+extern WrdSrv g_wrdSrv;
 
 // Finds the cells under thePos on each layer of the map, into theCells (unk/SctLayer.cpp).
 extern "C" void sctMapFindCells(SctMap *self, float *thePos, SctCell **theCells, int theFlag, float theRange, float theB);

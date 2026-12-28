@@ -19,7 +19,7 @@ int utlPlaySound(int theN, int theFade, EffVec4 *thePos);
 // Plays sound theOID at *thePos, or without a position when thePos is 0
 // (returns nothing useful).
 int utlPlaySe(int theOID, EffVec4 *thePos);
-// GamMan gamShowItemObject on D_007812C0 with theA.
+// GamMan gamShowItemObject on g_gamMan with theA.
 void utlShowItemObject(int theA);
 // Object theOid's position into *theOut (gamGetPos).
 void utlGetPos(DogVector *theOut, int theOid);

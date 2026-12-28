@@ -29,7 +29,7 @@ void ror_enhance_placed(unsigned int oid, unsigned short uid, int area, const fl
 {
     if (s_done || pos == 0 || oid >> 30 != 0 || s_num == sizeof s_lies / sizeof s_lies[0])      // 1 << 30: one that a saved game brings back
         return;
-    if ((unqGetRecord(D_007812C0.getUnqMan(), uid)->m_flg & (FOUND | WEAPON | STORY)) != FOUND)
+    if ((unqGetRecord(g_gamMan.getUnqMan(), uid)->m_flg & (FOUND | WEAPON | STORY)) != FOUND)
         return;
     Lies &lies = s_lies[s_num++];
     lies.oid = oid;
@@ -46,7 +46,7 @@ void ror_enhance_hide()
     if (g_enhance.hide == 0.0f)
         return;
     int from[sizeof s_lies / sizeof s_lies[0]];
-    unsigned int seed = (unsigned int)g_enhance.hide * 7919u + D_007812C0.m_chapter;
+    unsigned int seed = (unsigned int)g_enhance.hide * 7919u + g_gamMan.m_chapter;
     for (int i = 0; i < s_num; i++)
         from[i] = i;
     for (int i = s_num - 1; i > 0; i--) {
@@ -56,7 +56,7 @@ void ror_enhance_hide()
         from[k] = was;
     }
     for (int i = 0; i < s_num; i++) {
-        FCHRstat *thing = (FCHRstat *)gamGetVFchr(&D_007812C0, s_lies[i].oid);
+        FCHRstat *thing = (FCHRstat *)gamGetVFchr(&g_gamMan, s_lies[i].oid);
         if (thing == 0)
             continue;
         Lies to = s_lies[from[i]];

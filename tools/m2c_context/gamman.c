@@ -310,7 +310,7 @@ struct GamMan {
     void *vtable;
     u8 m_pad22AB8[8];
 };
-extern struct GamMan D_007812C0;
+extern struct GamMan g_gamMan;
 
 void func_001C05C0(struct GamMan *);
 void gamInit(struct GamMan *);

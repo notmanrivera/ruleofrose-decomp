@@ -7,7 +7,7 @@
 #include "bed/bedmemory.h"
 #include "game/gamman.h"
 #include "task/naga_chunk.h"
-extern BedMemory D_006E9800;       // the game heap (unk/001056E8.cpp)
+extern BedMemory g_bedMemory;       // the game heap (unk/001056E8.cpp)
 extern const int D_002FB3C0;       // game/gamman.cpp
 class TskBGLoadArea : public TskBGLoad {
 public:
@@ -198,16 +198,16 @@ int TskBGLoadArea::exec(int, int, void *)
         int full = (size + 0x7FF) / 0x800 * 0x800;
         void *buf;
         if (D_002FB3C0) {
-            buf = heapAlloc(&D_006E9800, full, __FILE__, 183, 0x101);
+            buf = heapAlloc(&g_bedMemory, full, __FILE__, 183, 0x101);
         } else {
-            buf = heapAlloc(&D_006E9800, full, __FILE__, 187, 1);
+            buf = heapAlloc(&g_bedMemory, full, __FILE__, 187, 1);
         }
         if (buf == 0) {
-            gamDropArea(&D_007812C0, 2, 1);
+            gamDropArea(&g_gamMan, 2, 1);
             if (D_002FB3C0) {
-                buf = heapAlloc(&D_006E9800, full, __FILE__, 216, 0x101);
+                buf = heapAlloc(&g_bedMemory, full, __FILE__, 216, 0x101);
             } else {
-                buf = heapAlloc(&D_006E9800, full, __FILE__, 220, 1);
+                buf = heapAlloc(&g_bedMemory, full, __FILE__, 220, 1);
             }
             if (buf == 0) {
                 *m_outBuf = 0;
@@ -227,7 +227,7 @@ int TskBGLoadArea::exec(int, int, void *)
     return 1;
 }
 
-const char *D_002D8FF4 = "data/bg/mapunit.bin";     // the map file
+const char *g_bgLoadMapUnitPath = "data/bg/mapunit.bin";     // the map file
 
 TskBGLoadMap::TskBGLoadMap(int arg1, void **arg2)
 {
@@ -238,7 +238,7 @@ void TskBGLoadMap::vfunc_07(int arg1, void **arg2)
 {
     m_outBuf = arg2;
     m_step = 0;
-    bgLoadCtor(this, D_002D8FF4, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
+    bgLoadCtor(this, g_bgLoadMapUnitPath, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
 
@@ -258,12 +258,12 @@ int TskBGLoadMap::exec(int, int, void *)
         }
         int full = (size + 0x7FF) / 0x800 * 0x800;
 #line 341
-        void *buf = D_006E9800.alloc(full, __FILE__, __LINE__, 0, 1);
+        void *buf = g_bedMemory.alloc(full, __FILE__, __LINE__, 0, 1);
         if (buf == 0) {
             return 1;
         }
         *m_outBuf = buf;
-        bgLoadCtor(this, D_002D8FF4, buf, size, 0, 1);
+        bgLoadCtor(this, g_bgLoadMapUnitPath, buf, size, 0, 1);
         m_step = 2;
         return 0;
     }

@@ -97,7 +97,7 @@ static inline void applyAnimationIds(MnuRpk *arg0, int arg1, const int &sprite, 
 
 // The two colour tables the menus hand to sprSetColorFade and sprFadeInWithTrack
 // as their last two arguments.
-extern int D_002999B0[];
-extern int D_00299990[];
+extern int g_sprClearWhiteRgba[];
+extern int g_sprOpaqueWhiteRgba[];
 
 #endif

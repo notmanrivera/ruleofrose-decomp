@@ -64,7 +64,7 @@ def asm_features(name):
         m = FUNC.match(line)
         if m:
             close()
-            fn = m.group(1) if not m.group(1).startswith(("D_", "jtbl_")) else None
+            fn = m.group(1) if not m.group(1).startswith(("D_", "jtbl_", "g_", "s_")) else None
             ops, labels = [], {}
             continue
         if fn is None:

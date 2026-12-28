@@ -8,7 +8,7 @@
 #include "mw/i3dbuild.h"
 #include "dog/doglightpool.h"
 int i3dCallLocked(void *, void *, void *, void *, void *);
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern "C" float acosf(float);
 static inline float calcAngleSpeed(float ang, float crossY, float dur)
 {
@@ -19,7 +19,7 @@ static inline float calcAngleSpeed(float ang, float crossY, float dur)
         return ang / denom;
     }
 }
-extern const MagSceneFocusTexName D_002EEB10;
+extern const MagSceneFocusTexName s_sceneFocusTmHeader;
 extern "C" unsigned long long *packTexturedQuad(unsigned long long *, int, int, int, int, int, int, int, int, int);
 extern "C" void sceneSetFocusMode(MagScene *, int);
 extern "C" float focusLerpStep(MagScene *, MagSceneFocusLerp *);
@@ -37,7 +37,7 @@ extern "C" double atof(const char *);
 extern "C" void tenkyuInitMotion(MagScene *arg0, MagTenkyu *arg1, void *arg2)
 {
     int size = arg1->m_num * sizeof(tag_I3mPosture_s) + arg1->m_num * sizeof(float[4][4]) * 2 + (arg1->m_num + 1) * sizeof(short);
-    void *buf = D_006E9800.alloc(size, -1);
+    void *buf = g_bedMemory.alloc(size, -1);
     tag_I3mPosture_s *posture = (tag_I3mPosture_s *)buf;
     int n = arg1->m_num;
     float (*localMat)[4][4] = (float (*)[4][4])(posture + n);
@@ -76,7 +76,7 @@ extern "C" void tenkyuInitMotion(MagScene *arg0, MagTenkyu *arg1, void *arg2)
         func_00237560(cross, v0, v1);
         arg1->m_speed[i] = calcAngleSpeed(acosf(func_00237580(v0, v1)), cross[1], dur);
     }
-    D_006E9800.free(buf);
+    g_bedMemory.free(buf);
 }
 
 extern "C" void sceneTurnTenkyu(MagScene *arg0)
@@ -178,7 +178,7 @@ extern "C" void sceneInitFocus(MagScene *arg0)
     arg0->m_focus.m_scriptPos = 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", D_002EEB10);
+INCLUDE_RODATA("asm/nonmatchings/mag/magscenefocus", s_sceneFocusTmHeader);
 
 extern "C" void sceneSetFocusMode(MagScene *arg0, int arg1) {
     int tex = arg0->m_focus.m_tex;
@@ -193,7 +193,7 @@ extern "C" void sceneSetFocusMode(MagScene *arg0, int arg1) {
         return;
     }
     if (tex == -1) {
-        MagSceneFocusTexName buf = D_002EEB10;
+        MagSceneFocusTexName buf = s_sceneFocusTmHeader;
         int idx = arg0->m_tex_info.addPicture(&buf, "efffocus");
         arg0->m_focus.m_tex = idx;
         if (idx == tex) {

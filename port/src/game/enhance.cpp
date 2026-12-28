@@ -22,7 +22,7 @@ extern "C" float pcGetMotionSpeed(MagLifePC *self);
 extern "C" void pcMoveBy(MagLifePC *self, DogVector *move, float rot, float turn);
 extern "C" void pcStrafe(MagLifePC *self, const char *theMotion, float theRotY, float theDt);
 extern const char *D_002973B0[8];       // the steps with a weapon ready, by direction
-extern const float D_002EACC0[8];       // and the way each one goes
+extern const float s_pcStrafeOctantAngles[8];       // and the way each one goes
 extern "C" int gamIsMessageOpen(GamMan *self);
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
 extern "C" EmyMain *emyManFind(EmyManager *self, int id);
@@ -91,7 +91,7 @@ static int s_goneNum;
 
 static int storyStep()
 {
-    return ((GamSysWork *)D_007A4440.m_varBufA)->m_storyStep;
+    return ((GamSysWork *)g_scrMan.m_varBufA)->m_storyStep;
 }
 
 int ror_enhance_stay_down()
@@ -103,7 +103,7 @@ static Fallen *findFallen(const EmyMain *foe)
 {
     for (int i = 0; i < s_fallenNum && i < 512; i++) {
         Fallen &f = s_fallen[i];
-        if (f.step == storyStep() && f.map == D_007812C0.m_mapNo && f.id == foe->m_id && f.chr == foe->m_kind)
+        if (f.step == storyStep() && f.map == g_gamMan.m_mapNo && f.id == foe->m_id && f.chr == foe->m_kind)
             return &f;
     }
     return 0;
@@ -113,7 +113,7 @@ void ror_enhance_fell(EmyMain *foe)
 {
     for (int i = 0; i < s_goneNum; i++) {
         if (s_gone[i] == foe->m_id) {      // the game counts it next, a second time
-            D_007B205C->m_var[GAMVAR_KILLCOUNT + foe->m_kind]--;
+            g_gamSysWork->m_var[GAMVAR_KILLCOUNT + foe->m_kind]--;
             return;
         }
     }
@@ -122,7 +122,7 @@ void ror_enhance_fell(EmyMain *foe)
     if (f == 0)
         f = &s_fallen[s_fallenNum++ % 512];
     f->step = storyStep();
-    f->map = D_007812C0.m_mapNo;
+    f->map = g_gamMan.m_mapNo;
     f->id = foe->m_id;
     f->chr = foe->m_kind;
     f->visit = s_visit;
@@ -132,10 +132,10 @@ void ror_enhance_fell(EmyMain *foe)
 static void hideFoe(EmyMain *foe)
 {
     int weapon = 0, life = 0;
-    gamSetHidden(&D_007812C0, foe->m_id, 1);
+    gamSetHidden(&g_gamMan, foe->m_id, 1);
     achrGetValue((ACHRstat *)foe->m_objStat, 0x67, &weapon);
     if (weapon != 0)
-        gamSetHidden(&D_007812C0, weapon, 1);
+        gamSetHidden(&g_gamMan, weapon, 1);
     achrSetValue((ACHRstat *)foe->m_objStat, 0x1B, &life);
     ((ACHRstat *)foe->m_objStat)->m_flg |= 0x2400;
 }
@@ -162,7 +162,7 @@ void ror_enhance_foe(EmyMain *foe)
 
 void ror_enhance_fallen(EmyManager *self)
 {
-    if (D_007812C0.m_pc != 0)
+    if (g_gamMan.m_pc != 0)
         ror_enhance_dev(self);
     ror_enhance_saves();
     for (int i = 0; i < s_goneNum; i++) {
@@ -180,8 +180,8 @@ void ror_enhance_forget()
 
 void ror_enhance_leave(int id, int script)
 {
-    s_leaving.chapter = D_007812C0.m_chapter;
-    s_leaving.map = D_007812C0.m_mapNo;
+    s_leaving.chapter = g_gamMan.m_chapter;
+    s_leaving.map = g_gamMan.m_mapNo;
     s_leaving.id = id;
     s_leaving.script = script;
     s_jumped = false;
@@ -210,7 +210,7 @@ void ror_enhance_arrive()
 // A message, or a scene (they put sysFlg 0x100 out before any room changes).
 int ror_enhance_stay()
 {
-    return gamIsMessageOpen(&D_007812C0) || (!s_jumped && !D_007812C0.chkSysFlg(0x100));
+    return gamIsMessageOpen(&g_gamMan) || (!s_jumped && !g_gamMan.chkSysFlg(0x100));
 }
 
 // The game's camera runs on rails and looks at her. The first push of the
@@ -275,8 +275,8 @@ void ror_enhance_camera(MagScene *scene)
 int ror_enhance_camera_back()
 {
     bool was = s_free;
-    if (was && D_006E9840.getScene()->getCamera()->m_fov == CAMERA_FOV)
-        D_006E9840.getScene()->getCamera()->m_fov = s_fov;
+    if (was && g_magSystem.getScene()->getCamera()->m_fov == CAMERA_FOV)
+        g_magSystem.getScene()->getCamera()->m_fov = s_fov;
     s_free = false;
     return was;
 }
@@ -333,12 +333,12 @@ enum { SLOTS = 12 };
 
 static unsigned int itemFlags(unsigned short uid)
 {
-    return ((const GamUnq200 *)unqGetRecord(D_007812C0.getUnqMan(), uid))->m_flg;
+    return ((const GamUnq200 *)unqGetRecord(g_gamMan.getUnqMan(), uid))->m_flg;
 }
 
 static bool inUse(unsigned short uid)
 {
-    return uid == D_007812C0.getPcEquipItem() || uid == D_007812C0.getFindTargetItem();
+    return uid == g_gamMan.getPcEquipItem() || uid == g_gamMan.getFindTargetItem();
 }
 
 static bool isBullet(unsigned short uid)
@@ -350,19 +350,19 @@ int ror_enhance_room(unsigned short uid, int num)
 {
     if (g_enhance.space == 0.0f)
         return -1;
-    GamItem *have = D_007812C0.getItemHavePtr()->m_begin;
+    GamItem *have = g_gamMan.getItemHavePtr()->m_begin;
     if (itemFlags(uid) & ITEM_STORY) {
         for (int i = SLOTS - 1; i >= 0; i--) {
             if (itemFlags(have[i].m_uid) & (ITEM_STORY | ITEM_WEAPON | ITEM_FOOD) || isBullet(have[i].m_uid) || inUse(have[i].m_uid))
                 continue;
-            if (gamStoreItem(&D_007812C0, have[i].m_uid, have[i].m_num) != 0)
+            if (gamStoreItem(&g_gamMan, have[i].m_uid, have[i].m_num) != 0)
                 break;
             have[i].m_uid = ITEM_NONE;
             ror_notice("Another thing went to the storage to make room");
             return i;
         }
     }
-    gamStoreItem(&D_007812C0, uid, num);
+    gamStoreItem(&g_gamMan, uid, num);
     ror_notice("It went to the storage");
     return -1;
 }
@@ -404,7 +404,7 @@ void ror_enhance_sort()
 {
     if (g_enhance.sort == 0.0f)
         return;
-    GamMan *game = &D_007812C0;
+    GamMan *game = &g_gamMan;
     GamItem *have = game->getItemHavePtr()->m_begin;
     const int gun = game->m_equipItemP != 0 ? game->m_equipItemP - have : -1;
     int at = gun;
@@ -436,20 +436,20 @@ static void nextWeapon(MagLifePC *pc, BedPad *pad)
     s_down = (now & L3) != 0;
     asked = ror_weapon_key() || asked;
     if (!asked || g_enhance.weapons == 0.0f || pc->m_attack_stat != 0 || pc->m_no < MODE_WAIT || pc->m_no >= MODE_READY
-        || D_007812C0.m_chapter == RAG_PRINCESS)
+        || g_gamMan.m_chapter == RAG_PRINCESS)
         return;
-    GamItem *have = D_007812C0.getItemHavePtr()->m_begin;
+    GamItem *have = g_gamMan.getItemHavePtr()->m_begin;
     int from = -1;
     for (int i = 0; i < SLOTS; i++) {
-        if (have[i].m_uid == D_007812C0.getPcEquipItem() && have[i].m_uid != ITEM_NONE)
+        if (have[i].m_uid == g_gamMan.getPcEquipItem() && have[i].m_uid != ITEM_NONE)
             from = i;
     }
     for (int i = 1; i <= SLOTS; i++) {
         const unsigned short uid = have[(from + i) % SLOTS].m_uid;
-        if (uid == ITEM_NONE || !(itemFlags(uid) & ITEM_WEAPON) || uid == D_007812C0.getPcEquipItem())
+        if (uid == ITEM_NONE || !(itemFlags(uid) & ITEM_WEAPON) || uid == g_gamMan.getPcEquipItem())
             continue;
-        gamEquipItem(&D_007812C0, uid);
-        sndPlaySe(&D_007B2580, 4);      // the item menu's sound for it
+        gamEquipItem(&g_gamMan, uid);
+        sndPlaySe(&g_sndMan, 4);      // the item menu's sound for it
         return;
     }
 }
@@ -481,7 +481,7 @@ int ror_enhance_dodge(MagLifePC *pc, BedPad *pad)
     }
     const int way = (int)((turnOf(s_dodgeYaw - pc->m_actor->m_rot.m_y) + DOG_PI2) * 4.0f / DOG_PI + 0.5f) & 7;
     // D_002973B0 is indexed as pcAimMove does: eighths of a turn from her front
-    pcStrafe(pc, D_002973B0[way], turnOf(s_dodgeYaw - D_002EACC0[way]), pcGetMotionSpeed(pc));
+    pcStrafe(pc, D_002973B0[way], turnOf(s_dodgeYaw - s_pcStrafeOctantAngles[way]), pcGetMotionSpeed(pc));
     // the steps alone are about 20 long; this adds 85, most of it at the start
     const float push = DODGE_PUSH * s_dodge / DODGE_LENGTH;
     DogVector move(sinf(s_dodgeYaw) * push, 0.0f, cosf(s_dodgeYaw) * push, 1.0f);
@@ -521,7 +521,7 @@ enum { TRG_TIMED = 4, TRG_BUTTON = 0x10 };
 static bool s_again;
 static bool s_looking;     // only asking whether one would answer
 static bool s_answers;
-extern "C" float D_002D8F64;
+extern "C" float g_trgHitAngle;
 
 int ror_enhance_touch(unsigned int flg)
 {
@@ -541,7 +541,7 @@ static bool answered(GamTrgMan *self)
 
 void ror_enhance_touch_again(GamTrgMan *self, float *pos, float *rot)
 {
-    if (s_again || g_enhance.touch == 0.0f || (!s_looking && D_006E9840.m_pad_ref[0].m_pad->m_trigger != 1 << BEDPAD_BIT_CROSS)
+    if (s_again || g_enhance.touch == 0.0f || (!s_looking && g_magSystem.m_pad_ref[0].m_pad->m_trigger != 1 << BEDPAD_BIT_CROSS)
         || answered(self))
         return;
     // in front of her first, then around; straight ahead first, then turned
@@ -570,7 +570,7 @@ static unsigned int s_biteNext;
 
 int ror_enhance_brown_bites()
 {
-    unsigned int now = D_007812C0.m_vcount;
+    unsigned int now = g_gamMan.m_vcount;
     if (s_biteNext > now + BITE_REST)       // a game loaded: its clock is another
         s_biteNext = 0;
     s_bite = 0;
@@ -581,10 +581,10 @@ int ror_enhance_brown_biting(int foe)
 {
     enum { ATTACK = 0xB, LIGHT = 1 };
     if (++s_bite == BITE_HURTS)
-        damageHit(ATTACK, D_007812C0.m_dog->getOID(), (int)g_enhance.brown, 0, 0, foe, LIGHT);
+        damageHit(ATTACK, g_gamMan.m_dog->getOID(), (int)g_enhance.brown, 0, 0, foe, LIGHT);
     if (s_bite < BITE_ENDS)
         return 0;
-    s_biteNext = D_007812C0.m_vcount + BITE_REST;
+    s_biteNext = g_gamMan.m_vcount + BITE_REST;
     return 1;
 }
 
@@ -605,13 +605,13 @@ void ror_enhance_look(GamTrgMan *self, float *pos, float *rot)
     static int frame;
     if (s_looking || s_again || g_enhance.sign == 0.0f || ++frame % 4 != 0)
         return;
-    const float turn = D_002D8F64;
+    const float turn = g_trgHitAngle;
     s_looking = true;
     s_answers = false;
     trgStep(self, pos, rot);
     ror_enhance_touch_again(self, pos, rot);
     s_looking = false;
-    D_002D8F64 = turn;
+    g_trgHitAngle = turn;
     if (s_answers)
         ror_show_sign();
 }
@@ -621,7 +621,7 @@ int ror_enhance_damage(int target, int damage)
     damage = scaled(damage, g_enhance.strike);
     if (g_enhance.boss == 1.0f)
         return damage;
-    EmyMain *p = emyManFind(&D_007B2140, target);
+    EmyMain *p = emyManFind(&g_emyManager, target);
     if (p == 0)
         return damage;
     // EmyMain::GetType, as emyManGetAimWeight calls it

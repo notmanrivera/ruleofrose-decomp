@@ -6,14 +6,14 @@ extern "C" void mnuMcdTerm(MnuMcd *);
 extern int D_002DB280;
 extern int D_002DB284;
 extern int D_002DB288;
-extern int D_002DB28C;
+extern int g_dbgCardCursor;
 extern int D_002DB290;
 extern int D_002DB294;
-extern int D_002DB298;
+extern int g_dbgCardMenuState;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" void func_00215998(int, int);
 // The memory card menu object that func_00215998 builds and tears down.
-extern MnuMcd D_002D9E80;
+extern MnuMcd g_dbgCardMnuMcd;
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002155F4", D_00301720);
 
@@ -69,30 +69,30 @@ extern "C" void dbgCardMenu()
         goto done;
     }
 
-    switch (D_002DB298) {
+    switch (g_dbgCardMenuState) {
     case 0:
         changed = 1;
         scePrintf("--------------------------------------------------futuki\n");
-        D_002DB298 = changed;
+        g_dbgCardMenuState = changed;
         D_002DB280 = 0;
         D_002DB284 = 0;
         D_002DB288 = 0;
-        D_002DB28C = 3;
+        g_dbgCardCursor = 3;
         break;
     case 1:
         if ((pad->m_repeat >> BEDPAD_BIT_SQUARE) & 1) {
-            D_002DB298 = 2;
+            g_dbgCardMenuState = 2;
         }
         break;
     case 3:
-        mnuMcdStep(&D_002D9E80, pad);
+        mnuMcdStep(&g_dbgCardMnuMcd, pad);
         if ((pad->m_repeat >> BEDPAD_BIT_SQUARE) & 1) {
-            D_002DB298 = 4;
+            g_dbgCardMenuState = 4;
         }
         break;
     case 4:
-        mnuMcdTerm(&D_002D9E80);
-        D_002DB298 = 1;
+        mnuMcdTerm(&g_dbgCardMnuMcd);
+        g_dbgCardMenuState = 1;
         break;
     case 2:
     default:
@@ -102,7 +102,7 @@ extern "C" void dbgCardMenu()
     repeat = pad->m_repeat;
     if ((repeat >> BEDPAD_BIT_UP) & 1) {
         int *value;
-        switch (D_002DB28C) {
+        switch (g_dbgCardCursor) {
         case 0:
             value = &D_002DB280;
             goto decrement;
@@ -124,7 +124,7 @@ extern "C" void dbgCardMenu()
     repeat = pad->m_repeat;
     if ((repeat >> BEDPAD_BIT_DOWN) & 1) {
         int *value;
-        switch (D_002DB28C) {
+        switch (g_dbgCardCursor) {
         case 0:
             ++D_002DB280;
             break;
@@ -145,15 +145,15 @@ extern "C" void dbgCardMenu()
     }
     repeat = pad->m_repeat;
     if ((repeat >> BEDPAD_BIT_RIGHT) & 1) {
-        if (D_002DB28C < 2) {
-            ++D_002DB28C;
+        if (g_dbgCardCursor < 2) {
+            ++g_dbgCardCursor;
         }
         changed |= 1;
     }
     repeat = pad->m_repeat;
     if ((repeat >> BEDPAD_BIT_LEFT) & 1) {
-        if (D_002DB28C > 0) {
-            --D_002DB28C;
+        if (g_dbgCardCursor > 0) {
+            --g_dbgCardCursor;
         }
         changed |= 1;
     }
@@ -183,10 +183,10 @@ extern "C" void func_00215998(int arg0, int arg1)
 {
     if (arg1 == 0xFFFF) {
         if (arg0 == 1) {
-            mnuMcdCtor(&D_002D9E80);
+            mnuMcdCtor(&g_dbgCardMnuMcd);
         }
         if (arg0 == 0) {
-            mnuMcdDtor(&D_002D9E80, 2);
+            mnuMcdDtor(&g_dbgCardMnuMcd, 2);
         }
     }
 }

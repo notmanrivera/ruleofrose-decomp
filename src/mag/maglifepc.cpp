@@ -72,7 +72,7 @@ struct MagPCSubMode {
 
 extern MagLifeMotionState D_002961E0[];
 extern int D_00297140;
-extern int D_002E9EF8;
+extern int s_pcFootstepSounds;
 extern const char D_002E9F28[];
 extern const char D_002E9F40[];
 
@@ -152,7 +152,7 @@ extern "C" int pcReadMoveStick(MagLifePC *self, BedPad *thePad)
             r = 2;
             self->m_unk84 = 0;
             if (self->m_prev_move_input != 2) {
-                D_00297140 = D_006E9840.m_frame;
+                D_00297140 = g_magSystem.m_frame;
             }
         } else {
             self->m_unk84 = 0;
@@ -214,7 +214,7 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
             scene->m_shadow_fade += 0.05f;
         }
         self->m_frame++;
-        self->playFootstep(&D_002E9EF8);
+        self->playFootstep(&s_pcFootstepSounds);
         if (self->m_no == 0xB) {
             pcPickTarget(self);
         } else {
@@ -568,7 +568,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc", D_002E9EE8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc", D_002E9EF0);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc", D_002E9EF8);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc", s_pcFootstepSounds);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc", D_002E9F28);
 

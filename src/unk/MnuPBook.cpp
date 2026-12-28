@@ -39,7 +39,7 @@ static inline int PBookButton(unsigned int buttons, int bit)
 }
 struct PBookMapCoords { float v[8]; };
 struct PBookMapTable { PBookMapCoords row[13]; };
-extern PBookMapTable D_002F7DC0;
+extern PBookMapTable s_pbookMapCoordsTable;
 struct GamMapObj;
 extern "C" int mapGetFloor(GamMapObj *);
 extern "C" int gamGetMapNo(GamMan *);
@@ -86,7 +86,7 @@ struct MnuTexCtx {
 extern "C" void mnuBaseFree(int, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 struct PBookHeap;
-extern PBookHeap *D_0029BFB4;
+extern PBookHeap *g_pbookHeap;
 extern int D_0029C0F8;
 
 
@@ -165,7 +165,7 @@ extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
 extern "C" void mnuMapWorldToPicture(int, float *);
 extern "C" void mnuMapClampView(MnuMap *, float *);
 extern "C" int mnuMapStepTiles(MnuMap *);
-extern MnuMapEntry D_0029BFB8[];
+extern MnuMapEntry s_pbookMapRooms[];
 
 static inline void getPcPos(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcPos); }
 static inline void getPcRot(GamMan *g, float *dst) { vu0CopyVector(dst, g->m_pcRot); }
@@ -176,9 +176,9 @@ extern "C" void mnuMapLoad(MnuMap *self)
     GamMapMarker markers[0x80];
     float pos[4] __attribute__((aligned(16)));
     int height;
-    GamMan *game = &D_007812C0;
+    GamMan *game = &g_gamMan;
     GamMapObj *mapObj = (GamMapObj *)game->getMapObjPtr();
-    WrdRoom *room = wrdGetRoom(&D_00298EE0, gamGetMapNo(game));
+    WrdRoom *room = wrdGetRoom(&g_wrdSrv, gamGetMapNo(game));
 
     self->m_prevViewX = self->m_prevViewY = 0.0f;
     self->m_animLen = 1;
@@ -193,7 +193,7 @@ extern "C" void mnuMapLoad(MnuMap *self)
     if (room->m_floorPlace[0] == 0) {
         floor = 0;
     }
-    for (self->m_hereEntry = D_0029BFB8; self->m_hereEntry->m_room != -1; self->m_hereEntry++) {
+    for (self->m_hereEntry = s_pbookMapRooms; self->m_hereEntry->m_room != -1; self->m_hereEntry++) {
         if (self->m_hereEntry->m_room == area && self->m_hereEntry->m_floor == floor) {
             break;
         }
@@ -210,18 +210,18 @@ extern "C" void mnuMapLoad(MnuMap *self)
         GamMapMarker *marker = markers;
         for (int i = 0; i < count; i++, marker++) {
             if (marker->m_kind == 1) {
-                getPcPos(&D_007812C0, pos);
+                getPcPos(&g_gamMan, pos);
                 mnuMapWorldToPicture((int)self, pos);
                 self->m_pcX = pos[0];
                 self->m_pcY = pos[2];
             } else if (marker->m_kind == 2) {
-                getDogPos(&D_007812C0, pos);
+                getDogPos(&g_gamMan, pos);
                 mnuMapWorldToPicture((int)self, pos);
                 self->m_dogX = pos[0];
                 self->m_dogY = pos[2];
             }
         }
-        getPcRot(&D_007812C0, pos);
+        getPcRot(&g_gamMan, pos);
         self->m_pcRot = pos[1] + 3.1415925f;
         while (self->m_pcRot < -3.1415925f) {
             self->m_pcRot += 6.283185f;
@@ -352,7 +352,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
                 mnuMapStart(arg0);
                 requestFadeIn((MagScene *)arg0->m_scene, 0xF, 7, 0);
                 arg0->m_barFrame = 0;
-                sndPlaySe(&D_007B2580, 5);
+                sndPlaySe(&g_sndMan, 5);
                 arg0->m_state = 2;
                 break;
             }
@@ -385,7 +385,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
     case 4:
         if (mapRun(arg0, arg1) == 0) {
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
-            sndPlaySe(&D_007B2580, 2);
+            sndPlaySe(&g_sndMan, 2);
             sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_titleWinId, 1);
             mnuMapShowIcons(arg0, 0);
             arg0->m_state = 5;
@@ -471,7 +471,7 @@ block_48:
     return var_s2;
 }
 
-extern MnuMapEntry D_0029BFB8[];
+extern MnuMapEntry s_pbookMapRooms[];
 extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
 {
     float sp[2];
@@ -495,18 +495,18 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
             if (cur[0].m_room == cur[1].m_room && !(flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags = flags | 0x80002;
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
             } else {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             }
         } else if (PBookButton(trig, 10)) {
             MnuMapEntry *cur = arg0->m_curEntry;
-            if ((unsigned int)D_0029BFB8 < (unsigned int)cur && cur[0].m_room == cur[-1].m_room && !(flags & 0x01000000)) {
+            if ((unsigned int)s_pbookMapRooms < (unsigned int)cur && cur[0].m_room == cur[-1].m_room && !(flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags = flags | 0x100002;
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
             } else {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             }
         } else if ((trig >> 15) != 0) {
             if (!(flags & 0x01000000)) {
@@ -526,17 +526,17 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
                     arg0->m_viewY = y + 128.0f;
                 }
                 mnuMapClampView(arg0, &arg0->m_viewX);
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
             } else {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             }
         } else if (PBookButton(trig, 12)) {
             if (mnuMapIsHereShown(arg0) != 0 && !(arg0->m_flags & 0x01000000)) {
                 arg0->m_state = 6;
                 arg0->m_flags |= 0x200002;
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
             } else {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             }
         } else {
             var_s2 = 1;
@@ -718,24 +718,24 @@ extern "C" void mnuMapShowIcons(MnuMap *arg0, int arg1)
     int temp_s0;
 
     if (arg1 != 0) {
-        gamSetIconPos(&D_007812C0, 7, 0x10, 0x198);
-        gamFadeInIcon(&D_007812C0, 7, 0);
-        gamShowIcon(&D_007812C0, 7, 1, 0);
-        gamSetIconPos(&D_007812C0, 6, 0x88, 0x198);
-        gamFadeInIcon(&D_007812C0, 6, 0);
-        gamShowIcon(&D_007812C0, 6, 1, 0);
-        gamSetIconPos(&D_007812C0, 0xC, 0xFC, 0x198);
-        gamFadeInIcon(&D_007812C0, 0xC, 0);
-        gamShowIcon(&D_007812C0, 0xC, 1, 0);
-        gamSetIconPos(&D_007812C0, 0xA, 0x118, 0x198);
-        gamFadeInIcon(&D_007812C0, 0xA, 0);
-        gamShowIcon(&D_007812C0, 0xA, 1, 0);
-        gamSetIconPos(&D_007812C0, 9, 0x184, 0x198);
-        gamFadeInIcon(&D_007812C0, 9, 0);
-        gamShowIcon(&D_007812C0, 9, 1, 0);
-        gamSetIconPos(&D_007812C0, 4, 0x1A8, 0x198);
-        gamFadeInIcon(&D_007812C0, 4, 0);
-        gamShowIcon(&D_007812C0, 4, 1, 0);
+        gamSetIconPos(&g_gamMan, 7, 0x10, 0x198);
+        gamFadeInIcon(&g_gamMan, 7, 0);
+        gamShowIcon(&g_gamMan, 7, 1, 0);
+        gamSetIconPos(&g_gamMan, 6, 0x88, 0x198);
+        gamFadeInIcon(&g_gamMan, 6, 0);
+        gamShowIcon(&g_gamMan, 6, 1, 0);
+        gamSetIconPos(&g_gamMan, 0xC, 0xFC, 0x198);
+        gamFadeInIcon(&g_gamMan, 0xC, 0);
+        gamShowIcon(&g_gamMan, 0xC, 1, 0);
+        gamSetIconPos(&g_gamMan, 0xA, 0x118, 0x198);
+        gamFadeInIcon(&g_gamMan, 0xA, 0);
+        gamShowIcon(&g_gamMan, 0xA, 1, 0);
+        gamSetIconPos(&g_gamMan, 9, 0x184, 0x198);
+        gamFadeInIcon(&g_gamMan, 9, 0);
+        gamShowIcon(&g_gamMan, 9, 1, 0);
+        gamSetIconPos(&g_gamMan, 4, 0x1A8, 0x198);
+        gamFadeInIcon(&g_gamMan, 4, 0);
+        gamShowIcon(&g_gamMan, 4, 1, 0);
         if (arg0->m_iconWinId == -1) {
             arg0->m_iconWinId = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x20, 0, -1);
         }
@@ -752,12 +752,12 @@ extern "C" void mnuMapShowIcons(MnuMap *arg0, int arg1)
         msgWinShowText((MsgWin *)ctrl, temp_s0, (const char *)texture, 0);
         return;
     }
-    gamShowIcon(&D_007812C0, 7, 0, 0);
-    gamShowIcon(&D_007812C0, 6, 0, 0);
-    gamShowIcon(&D_007812C0, 0xC, 0, 0);
-    gamShowIcon(&D_007812C0, 0xA, 0, 0);
-    gamShowIcon(&D_007812C0, 9, 0, 0);
-    gamShowIcon(&D_007812C0, 4, 0, 0);
+    gamShowIcon(&g_gamMan, 7, 0, 0);
+    gamShowIcon(&g_gamMan, 6, 0, 0);
+    gamShowIcon(&g_gamMan, 0xC, 0, 0);
+    gamShowIcon(&g_gamMan, 0xA, 0, 0);
+    gamShowIcon(&g_gamMan, 9, 0, 0);
+    gamShowIcon(&g_gamMan, 4, 0, 0);
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_iconWinId, 1);
     temp_a1 = arg0->m_iconWinId;
     if (temp_a1 != -1) {
@@ -837,7 +837,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_color[2] = 1.0f;
             q.m_color[3] = 1.0f;
             mnuBaseDrawQuad(self, (self->m_pcX - view[0]) * scale + 64.0f, (self->m_pcY - view[1]) * scale + 112.0f, &q);
-            if (D_007B2060->chkFlag(34)) {
+            if (g_magGameBits->chkFlag(34)) {
                 q.m_x = scale * 16.0f;
                 q.m_y = scale * 16.0f;
                 q.m_rot = 0.0f;
@@ -960,17 +960,17 @@ extern "C" float mnuMapGetEase(MnuMap *arg0)
     return (-cosf(((((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen) * 3.141592562198639f) / 180.0f) * 0.5f) + 0.5f;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F7DC0);
+INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", s_pbookMapCoordsTable);
 
 
 extern "C" void mnuMapWorldToPicture(int arg0, float *arg1)
 {
-    PBookMapTable table = D_002F7DC0;
-    int mapObj = PBookMapObject((int)&D_007812C0);
-    int map = gamGetPlaceNo(&D_007812C0);
+    PBookMapTable table = s_pbookMapCoordsTable;
+    int mapObj = PBookMapObject((int)&g_gamMan);
+    int map = gamGetPlaceNo(&g_gamMan);
     int mode = mapGetFloor((GamMapObj *)mapObj);
-    int id = gamGetMapNo(reinterpret_cast<GamMan *>(&D_007812C0));
-    WrdRoom *obj = wrdGetRoom(&D_00298EE0, id);
+    int id = gamGetMapNo(reinterpret_cast<GamMan *>(&g_gamMan));
+    WrdRoom *obj = wrdGetRoom(&g_wrdSrv, id);
     if (map != -1) {
         PBookMapCoords *row = &table.row[map];
         if (map == 0 && mode == 3) {
@@ -1044,13 +1044,13 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F8048);
 extern "C" void init__8MnuPBooki(MnuPBook *self, int arg1)
 {
     mnuBaseAllocSlots(self, arg1, 0x40, 0x20, 0x40, 0x22);
-    self->m_bookId = gamLookUpItem(&D_007812C0, 1, self->m_itemId, 0);
-    self->m_maxVarPage = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + gamLookUpItem(&D_007812C0, 1, self->m_itemId, 4));
-    unsigned int bit = gamLookUpItem(&D_007812C0, 1, self->m_itemId, 6);
-    if (*(((MagGameFlags *)D_007A4440.m_varBufB)->m_words + (bit >> 5)) & (1 << (bit & 0x1F))) {
+    self->m_bookId = gamLookUpItem(&g_gamMan, 1, self->m_itemId, 0);
+    self->m_maxVarPage = *(((GamSysWork *)g_scrMan.m_varBufA)->m_var + gamLookUpItem(&g_gamMan, 1, self->m_itemId, 4));
+    unsigned int bit = gamLookUpItem(&g_gamMan, 1, self->m_itemId, 6);
+    if (*(((MagGameFlags *)g_scrMan.m_varBufB)->m_words + (bit >> 5)) & (1 << (bit & 0x1F))) {
         self->m_flags |= 0x40000;
     }
-    int page = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + gamLookUpItem(&D_007812C0, 1, self->m_itemId, 7));
+    int page = *(((GamSysWork *)g_scrMan.m_varBufA)->m_var + gamLookUpItem(&g_gamMan, 1, self->m_itemId, 7));
     int cur = page - 1;
     self->m_curPage = cur;
     if ((cur & 1) == 0) {
@@ -1270,9 +1270,9 @@ extern "C" void pbookOpenWindow(MnuPBook *arg0)
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
     sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId);
     pbookShowText(arg0, (unsigned int)arg0->m_curPage);
-    gamSetIconPos(&D_007812C0, 4, 0xDC, 0x198);
-    gamFadeInIcon(&D_007812C0, 4, 0);
-    gamShowIcon(&D_007812C0, 4, 0, 0);
+    gamSetIconPos(&g_gamMan, 4, 0xDC, 0x198);
+    gamFadeInIcon(&g_gamMan, 4, 0);
+    gamShowIcon(&g_gamMan, 4, 0, 0);
     msgWinOpenAll((MsgWin *)temp_s1);
     temp_v0_2 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_winId = temp_v0_2;
@@ -1359,8 +1359,8 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
     case 3:
         if (pbookRun(arg0, arg1) == 0) {
             requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
-            sndPlaySe(&D_007B2580, 2);
-            gamShowIcon(&D_007812C0, 4, 0, 0);
+            sndPlaySe(&g_sndMan, 2);
+            gamShowIcon(&g_gamMan, 4, 0, 0);
             sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId, 1);
             arg0->m_state = 4;
         }
@@ -1371,15 +1371,15 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         }
         break;
     case 5: {
-        PBookStateObject1(&D_007A4440)->m_useItemUid = gamLookUpItem(&D_007812C0, 1, arg0->m_itemId, 2);
+        PBookStateObject1(&g_scrMan)->m_useItemUid = gamLookUpItem(&g_gamMan, 1, arg0->m_itemId, 2);
         int page = arg0->m_bookId;
-        PBookStateSetPage(PBookStateObject1(&D_007A4440), page);
-        PBookStateClear(PBookStateObject2(&D_007A4440) + 1, 0x04000000);
-        if (gamHasEhonCallback(&D_007812C0) != 0) {
-            PBookStateSet(PBookStateObject2(&D_007A4440) + 1, 0x02000000);
+        PBookStateSetPage(PBookStateObject1(&g_scrMan), page);
+        PBookStateClear(PBookStateObject2(&g_scrMan) + 1, 0x04000000);
+        if (gamHasEhonCallback(&g_gamMan) != 0) {
+            PBookStateSet(PBookStateObject2(&g_scrMan) + 1, 0x02000000);
         }
-        temp_v0_3 = gamLookUpItem(&D_007812C0, 1, arg0->m_itemId, 6);
-        PBookStateBitClear(PBookStateObject2(&D_007A4440), temp_v0_3);
+        temp_v0_3 = gamLookUpItem(&g_gamMan, 1, arg0->m_itemId, 6);
+        PBookStateBitClear(PBookStateObject2(&g_scrMan), temp_v0_3);
         var_s2 = 1;
         arg0->restoreCamera();
         arg0->vfunc03();
@@ -1399,7 +1399,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
     unsigned int temp_v1_2;
 
     if (arg0->m_flags & 0x40000) {
-        gamShowIcon(&D_007812C0, 4, 1, 0);
+        gamShowIcon(&g_gamMan, 4, 1, 0);
         sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_winId, 0);
     }
     temp_v0 = arg0->m_turnTimer;
@@ -1433,7 +1433,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
                 }
                 pbookTurnPaper(arg0, var_a1_2, 1);
                 arg0->m_flags |= 0x100002;
-                sndPlaySe(&D_007B2580, 8);
+                sndPlaySe(&g_sndMan, 8);
                 pbookShowText(arg0, -0x63U);
             } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || arg1->getLeftX() <= -0.75f) && pbookCanTurn(arg0, 0)) {
                 temp_v1_2 = (unsigned int)arg0->m_curPage;
@@ -1445,7 +1445,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
                 pbookTurnPaper(arg0, var_a1, 0);
                 arg0->m_curPage -= 2;
                 arg0->m_flags |= 0x80002;
-                sndPlaySe(&D_007B2580, 8);
+                sndPlaySe(&g_sndMan, 8);
                 pbookShowText(arg0, -0x63U);
             }
         }

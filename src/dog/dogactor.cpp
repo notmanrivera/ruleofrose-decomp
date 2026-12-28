@@ -6,8 +6,8 @@
 #include "sdk/string.h"
 #include "utl/filereader.h"
 
-extern BedMemory D_006E9800;     // the global heap
-class MagSystem; extern MagSystem D_006E9840; // mag/magsystem.h (one line: the asserts below use __LINE__)
+extern BedMemory g_bedMemory;     // the global heap
+class MagSystem; extern MagSystem g_magSystem; // mag/magsystem.h (one line: the asserts below use __LINE__)
 
 // utl/utlbtl: a random number from theMin to theMax.
 extern "C" int utlRandRange(int theMin, int theMax);
@@ -63,7 +63,7 @@ int DogActor::allocPosture(int theNo)
     if (!m_posture) {
         m_node_num = get_nNode(theNo);
         int size = m_node_num * sizeof(I3mPosture) * 2 + (m_node_num + 1) * 2;
-        m_posture = (I3mPosture *)D_006E9800.alloc(size, -1);
+        m_posture = (I3mPosture *)g_bedMemory.alloc(size, -1);
         if (!m_posture) {
             ASSERT(m_posture != __null);
             if (!m_posture) {
@@ -83,7 +83,7 @@ int DogActor::allocPosture(int theNo)
 void DogActor::freePosture()
 {
     if (m_posture) {
-        D_006E9800.free(m_posture);
+        g_bedMemory.free(m_posture);
         m_posture = 0;
     }
 }
@@ -740,7 +740,7 @@ void DogActor::allocMotion(int theN)
     int i;
     ASSERT(theN >= 0);
     if (m_max_motion < theN) {
-        DogMotionData *p = (DogMotionData *)D_006E9800.alloc(theN * sizeof(DogMotionData), -1);
+        DogMotionData *p = (DogMotionData *)g_bedMemory.alloc(theN * sizeof(DogMotionData), -1);
 
 
 
@@ -754,7 +754,7 @@ void DogActor::allocMotion(int theN)
 
             ASSERT(m_max_motion != 0);
             memcpy(p, m_motion_data, m_max_motion * sizeof(DogMotionData));
-            D_006E9800.free(m_motion_data);
+            g_bedMemory.free(m_motion_data);
             m_motion_data = 0;
         }
         for (i = m_max_motion; i < theN; i++) {
@@ -781,7 +781,7 @@ void DogActor::allocMotion(int theN)
         ASSERT(m_motion_data);
         for (i = theN; i < m_max_motion; i++) {
             if (m_flag_motion_data == FLAG_MOTION_EACH && m_motion_data[i].m_i3m_root) {
-                D_006E9800.free(m_motion_data[i].m_i3m_root);
+                g_bedMemory.free(m_motion_data[i].m_i3m_root);
             }
             m_motion_data[i].m_i3m_root = 0;
             m_motion_data[i].m_aux_data = 0;
@@ -790,7 +790,7 @@ void DogActor::allocMotion(int theN)
             m_motion_data[i].m_name = 0;
         }
         if (theN > 0) {
-            DogMotionData *p = (DogMotionData *)D_006E9800.alloc(theN * sizeof(DogMotionData), -1);
+            DogMotionData *p = (DogMotionData *)g_bedMemory.alloc(theN * sizeof(DogMotionData), -1);
 
 
 
@@ -801,11 +801,11 @@ void DogActor::allocMotion(int theN)
 
             ASSERT(p);
             memcpy(p, m_motion_data, theN * sizeof(DogMotionData));
-            D_006E9800.free(m_motion_data);
+            g_bedMemory.free(m_motion_data);
             m_motion_data = p;
         } else {
             m_flag_motion_data = -1;
-            D_006E9800.free(m_motion_data);
+            g_bedMemory.free(m_motion_data);
             m_motion_data = 0;
         }
         m_max_motion = theN;
@@ -832,7 +832,7 @@ void DogActor::allocMotion(int theN)
 void DogActor::freeMotionTable()
 {
     if (m_motion_data) {
-        D_006E9800.free(m_motion_data);
+        g_bedMemory.free(m_motion_data);
         m_motion_data = 0;
     }
     m_max_motion = 0;
@@ -887,7 +887,7 @@ void DogActor::unloadMotions(int theId)
 
 
                     ASSERT(pm->m_i3m_root);
-                    D_006E9800.free(pm->m_i3m_root);
+                    g_bedMemory.free(pm->m_i3m_root);
                     pm->m_i3m_root = 0;
                     pm->m_name = 0;
                     pm->m_id = -1;
@@ -914,7 +914,7 @@ void DogActor::unloadMotions(int theId)
                     pm->m_packId = -1;
                 }
             }
-            D_006E9800.free(m_pack_motion[theId]);
+            g_bedMemory.free(m_pack_motion[theId]);
             m_pack_motion[theId] = 0;
             if (!m_motion_data[m_motion_now.getMainMotionNo()].m_i3m_root) {
                 m_motion_now.setMainMotionNo(-1);
@@ -948,16 +948,16 @@ void DogActor::freeAll(int theAll)
         unloadMotions(i);
     }
     if (m_motion_data) {
-        D_006E9800.free(m_motion_data);
+        g_bedMemory.free(m_motion_data);
         m_motion_data = 0;
     }
     if (m_posture) {
-        D_006E9800.free(m_posture);
+        g_bedMemory.free(m_posture);
         m_posture = 0;
     }
     DogModel::vfunc06(1);
     if (m_pack_top) {
-        D_006E9800.free(m_pack_top);
+        g_bedMemory.free(m_pack_top);
         m_pack_top = 0;
     }
 }
@@ -2365,7 +2365,7 @@ int DogActor::loadMotionPack(const char *theFileName, int theIndex, int theLevel
     }
     int bytes = (size + 2047) / 2048 * 2048;
 
-    void *p = D_006E9800.alloc(bytes, __FILE__, __LINE__, 0, 1);
+    void *p = g_bedMemory.alloc(bytes, __FILE__, __LINE__, 0, 1);
     ASSERT(p != __null);
     ASSERT((((int)p)%64)==0);
     req.m_offset = pfh1.getFileOffset(theIndex);
@@ -2376,7 +2376,7 @@ int DogActor::loadMotionPack(const char *theFileName, int theIndex, int theLevel
     reader.beginRead(&req, 0);
     BedPfh pfh2(p);
     if (attachMotionPack(&pfh2, lev) < 0) {
-        D_006E9800.free(p);
+        g_bedMemory.free(p);
         return -1;
     }
     return lev;
@@ -2637,7 +2637,7 @@ int DogActor::initPackage(BedPfh *thePfh, void *theTex, int theMode, int theFlag
     reset();
     void *top;
     if (theMode == 2) {
-        top = D_006E9800.alloc(thePfh->getSize(), __FILE__, __LINE__, 0, 1);
+        top = g_bedMemory.alloc(thePfh->getSize(), __FILE__, __LINE__, 0, 1);
         memcpy(top, thePfh->m_top, thePfh->getSize());
     } else {
         top = thePfh->m_top;
@@ -3519,7 +3519,7 @@ void DogActor::vfunc19(void *theRenderStage, int theUseMatrix, DogEntity *thePar
 {
     int user = 0;
     if (m_attention >= 0) {
-        int f = *(int *)&D_006E9840 & 0x1F;   // MagSystem::m_elems, the frame counter
+        int f = *(int *)&g_magSystem & 0x1F;   // MagSystem::m_elems, the frame counter
         if (f >= 16) {
             f = 31 - f;
         }

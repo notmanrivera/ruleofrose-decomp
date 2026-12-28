@@ -24,19 +24,19 @@ int cineScoStepSprites(S2dCineSco *arg0);
 int cineScoShow(S2dCineSco *arg0, int arg1);
 int cineScoHide(S2dCineSco *arg0, int arg1);
 }
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 
 // Sprite tables of the menu file: picture cells, key frames, tracks and the
 // sprites they make up (mnu/mnucommon.h).
-int D_00299950[4] = { 0, 0, 0, 0 };
+int g_sprClearBlackRgba[4] = { 0, 0, 0, 0 };
 int D_00299960[4] = { 0, 0, 0, 40 };
-int D_00299970[4] = { 0, 0, 0, 112 };
+int g_sprDimBlackRgba[4] = { 0, 0, 0, 112 };
 int D_00299980[4] = { 0, 0, 0, 128 };
-int D_00299990[4] = { 128, 128, 128, 128 };
-int D_002999A0[4] = { 128, 128, 128, 128 };
-int D_002999B0[4] = { 128, 128, 128, 0 };
-int D_002999C0[4] = { 128, 128, 128, 40 };
-int *D_002999D0 = 0;
+int g_sprOpaqueWhiteRgba[4] = { 128, 128, 128, 128 };
+int g_menuOpaqueWhiteRgba[4] = { 128, 128, 128, 128 };
+int g_sprClearWhiteRgba[4] = { 128, 128, 128, 0 };
+int g_sprDimWhiteRgba[4] = { 128, 128, 128, 40 };
+int *g_itemSelColorPtr = 0;
 MnuSprCell D_002999D8[] = {
     { -98, 0x0, 0x0, 0x100, 0x100 },
     { -98, 0x0, 0x0, 0x2000, 0x400 },
@@ -60,7 +60,7 @@ MnuSpriteKey D_00299AE0[] = {
     { { 0x6 }, { 2, 0, 0, 0, -16, -16 } },
     { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
 };
-MnuSpriteTrack D_00299B18[] = {
+MnuSpriteTrack s_sprTexPrimaryTracks[] = {
     { 0, -1, D_00299A18 },
     { 0, -1, D_00299A50 },
     { -1, -1, 0 },
@@ -76,13 +76,13 @@ MnuSpriteTrack D_00299B58[] = {
     { -1, -1, 0 },
 };
 
-int D_00299B70[4] = { 0, 0, 0, 0 };
-int D_00299B80[4] = { 0, 0, 0, 128 };
+int s_texBlackClearRgba[4] = { 0, 0, 0, 0 };
+int s_texBlackOpaqueRgba[4] = { 0, 0, 0, 128 };
 MnuRpkInitEnt D_00299B90[] = {
-    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 480000 }, D_00299B18 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 480000 }, s_sprTexPrimaryTracks },
     { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 480000 }, D_00299B40 },
     { 2, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 6400, 480000 }, D_00299B58 },
-    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, D_00299B18 },
+    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, s_sprTexPrimaryTracks },
 };
 
 extern "C" int sprTexGetIndex(SprTexture *self, int id)
@@ -271,7 +271,7 @@ extern "C" int sprTexStep(SprTexture *self)
         if (self->m_data == 0) {
             self->m_pfh = 0;
             self->m_readSize = 0x1000;
-            self->m_data = D_006E9800.alloc(self->m_readSize, __FILE__, 0x1A9, 0, 2);
+            self->m_data = g_bedMemory.alloc(self->m_readSize, __FILE__, 0x1A9, 0, 2);
             if (self->m_data == 0) {
                 sprTexSetState(self, 0);
             } else {
@@ -286,7 +286,7 @@ extern "C" int sprTexStep(SprTexture *self)
         if (self->m_data == 0) {
             self->m_pfh = 0;
             self->m_readSize = fileGetSize(self->m_packName);
-            self->m_data = D_006E9800.alloc(self->m_readSize, __FILE__, 0x1D2, 0, 2);
+            self->m_data = g_bedMemory.alloc(self->m_readSize, __FILE__, 0x1D2, 0, 2);
             if (self->m_data == 0) {
                 sprTexSetState(self, 0);
             } else {
@@ -327,7 +327,7 @@ extern "C" int sprTexStep(SprTexture *self)
         if (n < 0) {
             self->m_entries[self->m_entryIdx].m_size = fileGetSize(self->m_entries[self->m_entryIdx].m_name);
             if (self->m_entries[self->m_entryIdx].m_size < 0) { sprTexSetState(self, 0); break; }
-            self->m_entries[self->m_entryIdx].m_data = D_006E9800.alloc(self->m_entries[self->m_entryIdx].m_size, __FILE__, 0x21E, 0, 2);
+            self->m_entries[self->m_entryIdx].m_data = g_bedMemory.alloc(self->m_entries[self->m_entryIdx].m_size, __FILE__, 0x21E, 0, 2);
             if (self->m_entries[self->m_entryIdx].m_data == 0) { sprTexSetState(self, 0); break; }
             sprTexRequestRead(self, self->m_entries[self->m_entryIdx].m_name, self->m_entries[self->m_entryIdx].m_data, self->m_entries[self->m_entryIdx].m_size, 0);
             self->m_entries[self->m_entryIdx].m_flags &= ~4;
@@ -341,7 +341,7 @@ extern "C" int sprTexStep(SprTexture *self)
                 self->m_entries[self->m_entryIdx].m_flags |= 4;
                 sprTexSetState(self, 8);
             } else {
-                self->m_entries[self->m_entryIdx].m_data = D_006E9800.alloc(self->m_entries[self->m_entryIdx].m_size, __FILE__, 0x242, 0, 2);
+                self->m_entries[self->m_entryIdx].m_data = g_bedMemory.alloc(self->m_entries[self->m_entryIdx].m_size, __FILE__, 0x242, 0, 2);
                 int offset = self->m_pfh->getFileOffset(n);
                 sprTexRequestRead(self, self->m_packName, self->m_entries[self->m_entryIdx].m_data, self->m_entries[self->m_entryIdx].m_size, offset);
                 self->m_entries[self->m_entryIdx].m_flags &= ~4;
@@ -456,7 +456,7 @@ extern "C" int sprTexStepRead(SprTexture *self)
         break;
     case 6:
         rxGsVSync(1);
-        sndStep(&D_007B2580);
+        sndStep(&g_sndMan);
         if (fileReaderPoll(self->m_reader, self->m_pollOut, &self->m_pollOut[1])) sprTexSetReadState(self, 7);
         break;
     case 7:
@@ -465,7 +465,7 @@ extern "C" int sprTexStepRead(SprTexture *self)
         break;
     case 8:
         rxGsVSync(1);
-        sndStep(&D_007B2580);
+        sndStep(&g_sndMan);
         if (fileReaderPoll(self->m_reader, self->m_pollOut, &self->m_pollOut[1])) sprTexSetReadState(self, 9);
         break;
     case 9:
@@ -522,7 +522,7 @@ extern "C" void *sprTexUnpackRtcm(SprTexture *arg0, const RtcmHeader *arg1)
 
     unitSize = arg1->m_unitSize;
     dataSize = arg1->m_fileSize - 0x20;
-    buf = (unsigned char *)D_006E9800.alloc(arg1->m_outputSize + unitSize, __FILE__, 0x42B, 0, 2);
+    buf = (unsigned char *)g_bedMemory.alloc(arg1->m_outputSize + unitSize, __FILE__, 0x42B, 0, 2);
     if (buf == 0) {
         return 0;
     }
@@ -701,8 +701,8 @@ extern "C" int cineScoShow(S2dCineSco *arg0, int arg1)
         sub->m_sprTbl[2].m_rgba[3] = 0x80;
     } else {
         MnuRpk *sub = &arg0->m_rpk;
-        sprSetColorFade(sub, 1, 1, arg1, D_00299B70, D_00299B80);
-        sprSetColorFade(sub, 2, 1, arg1, D_00299B70, D_00299B80);
+        sprSetColorFade(sub, 1, 1, arg1, s_texBlackClearRgba, s_texBlackOpaqueRgba);
+        sprSetColorFade(sub, 2, 1, arg1, s_texBlackClearRgba, s_texBlackOpaqueRgba);
     }
     MnuRpk *sub2 = &arg0->m_rpk;
     sub2->m_sprTbl[1].m_vis0C = 1;
@@ -723,8 +723,8 @@ extern "C" int cineScoHide(S2dCineSco *arg0, int arg1)
         temp_s2->m_sprTbl[1].m_vis10 = 0;
         temp_s2->m_sprTbl[2].m_vis10 = 0;
     } else {
-        sprSetColorFade(temp_s2, 1, 2, arg1, D_00299B70, D_00299B80);
-        sprSetColorFade(temp_s2, 2, 2, arg1, D_00299B70, D_00299B80);
+        sprSetColorFade(temp_s2, 1, 2, arg1, s_texBlackClearRgba, s_texBlackOpaqueRgba);
+        sprSetColorFade(temp_s2, 2, 2, arg1, s_texBlackClearRgba, s_texBlackOpaqueRgba);
         int v = 4;
         temp_s2->m_sprTbl[1].m_vis10 = v;
         temp_s2->m_sprTbl[1].m_time = arg1;

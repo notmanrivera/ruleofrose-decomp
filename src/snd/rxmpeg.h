@@ -72,7 +72,7 @@ extern "C" int sndSeSet(SndMan *theMan, int theHandle, int theLeft, int theRight
 extern "C" int sndSeStop(SndMan *theMan, int theHandle);
 
 // The movie player the menus and the scene use.
-extern RxMpegPlayer D_007B40C0;
+extern RxMpegPlayer g_rxMpegPlayer;
 
 // Plays the movie theName at theW x theH (snd/rxmpeg.cpp).
 extern "C" int movieOpen(RxMpegPlayer *self, const char *theName, int theW, int theH);

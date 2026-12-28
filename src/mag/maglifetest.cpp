@@ -10,7 +10,7 @@
 #include "mw/i3dpacket.h"
 #include "mag/magscenefocus.h"
 #include "mw/i3dbuild.h"
-extern int D_00298B78;
+extern int g_lifeTestFrameCnt;
 void vecTurnY(float *, float);
 struct NoiseDrawParam {
     int m_x;
@@ -156,23 +156,23 @@ extern "C" void live__11MagLifeTest(MagLifeTest *self)
         return;
     }
     self->m_actor->getCurRotY();
-    int cnt = ++D_00298B78;
+    int cnt = ++g_lifeTestFrameCnt;
     int mode = self->m_testState;
     if (mode != 0) {
         if (mode == 1) {
             self->m_actor->changeMotion(0xAC, 0, 0.016666694f, -1, -1);
-            D_00298B78 = 0;
+            g_lifeTestFrameCnt = 0;
             self->m_testState = 2;
         } else if (mode == 2) {
             if (cnt >= 0x2B) {
                 self->m_actor->changeMotion(5, 0x40, 0.016666694f, -1, -1);
-                D_00298B78 = 0;
+                g_lifeTestFrameCnt = 0;
                 self->m_testState = 3;
             }
         } else if (mode == 3) {
             if (cnt >= 5) {
                 self->m_actor->changeMotion(1, 1, 0.016666694f, -1, -1);
-                D_00298B78 = 0;
+                g_lifeTestFrameCnt = 0;
                 self->m_testState = 0;
             }
         }

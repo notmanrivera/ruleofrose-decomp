@@ -32,7 +32,7 @@ class ACHRstat;
 class S2dMes;
 class SysNowLoadingCtor;
 extern "C" int fntDropBuffer(FntCanvas *);
-extern int D_002B8DA8[];
+extern int s_daysPerMonth[];
 extern "C" void gamSetSysFlg40000(GamMan *);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern "C" void gamSetFindTarget(GamMan *, unsigned short);
@@ -42,7 +42,7 @@ extern "C" int selectLanguageClose(MnuSelectLanguage *);
 extern "C" void selectLanguageTerm(MnuSelectLanguage *);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
 extern "C" int mapGetName(GamMapObj *, unsigned int, int);
-extern char D_006E9640[];
+extern char g_gamMsgFormatBuf[];
 extern "C" int gamHasVFchr(GamMan *, int);
 extern "C" void fchrSetPos(ObjStat *, float *);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
@@ -59,7 +59,7 @@ extern "C" int s2dMesSetShown(S2dMes *, int, int);
 extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
 extern "C" int taskIsAlive(GamTaskMan *, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
-extern int D_002B8870;
+extern int g_itemMysteryNamePtr;
 extern "C" int s2dMesSetOffset(S2dMes *, int, int, int);
 extern "C" int s2dMesSetPos(S2dMes *, int, int, int);
 extern "C" void setActorLight__9MagSystemii(void *, int, int);
@@ -201,7 +201,7 @@ extern "C" int fileReaderBeginReq(FileReader *theOut, FileReadReq *theA, int the
 
 struct SysNowLoading;
 extern "C" void nowLoadingDraw(SysNowLoading *);
-extern SysNowLoadingCtor *D_002D8FFC;
+extern SysNowLoadingCtor *g_sysNowLoadingTask;
 extern "C" int fileReaderRun(FileReader *self, int arg1)
 {
     while (1) {
@@ -252,11 +252,11 @@ extern "C" int fileReaderRun(FileReader *self, int arg1)
 
         if (arg1 == 0) {
             do {
-                if (D_002D8FFC != 0) {
-                    nowLoadingDraw((SysNowLoading *)D_002D8FFC);
+                if (g_sysNowLoadingTask != 0) {
+                    nowLoadingDraw((SysNowLoading *)g_sysNowLoadingTask);
                 } else {
                     rxGsVSync(1);
-                    sndStep(&D_007B2580);
+                    sndStep(&g_sndMan);
                 }
             } while (fileReaderPoll(self, 0, 0) != 1);
         } else {
@@ -287,21 +287,21 @@ extern "C" int fileGetSize(const char *theName)
 
     while (rxFileSync(fd, 1) != 0) {
         rxGsVSync(1);
-        sndStep(&D_007B2580);
+        sndStep(&g_sndMan);
     }
 
     int size = rxFileSeek(fd, 0, 2);
 
     while (rxFileSync(fd, 1) != 0) {
         rxGsVSync(1);
-        sndStep(&D_007B2580);
+        sndStep(&g_sndMan);
     }
 
     rxFileClose(fd);
 
     while (rxFileSync(fd, 1) != 0) {
         rxGsVSync(1);
-        sndStep(&D_007B2580);
+        sndStep(&g_sndMan);
     }
 
     return size;
@@ -355,7 +355,7 @@ extern "C" int dateToSeconds(const unsigned char *arg0, int *arg1, int *arg2, in
     }
 
     for (i = 0; i < 12; i++) {
-        yearDays += D_002B8DA8[i];
+        yearDays += s_daysPerMonth[i];
         if (i == 1) {
             yearDays += leap;
         }
@@ -365,7 +365,7 @@ extern "C" int dateToSeconds(const unsigned char *arg0, int *arg1, int *arg2, in
     *arg3 = yearSec;
 
     for (i = 0; i < arg0[6] - 1; i++) {
-        days += D_002B8DA8[i];
+        days += s_daysPerMonth[i];
         if (i == 1) {
             days += leap;
         }
@@ -1282,18 +1282,18 @@ struct FntCodeRun {
     unsigned short m_num;   // +0x04
     unsigned short m_unk06; // +0x06
 };
-extern FntCodeRun D_002B8DE8[];
+extern FntCodeRun s_fntSjisCodeRuns[];
 
 // The glyph index of a character code, or -1.
 extern "C" int fntSjisToGlyph(FntCanvas *self, unsigned int theCode)
 {
     unsigned short key = theCode;
     unsigned short total = 0;
-    for (int i = 1; D_002B8DE8[i].m_start != 0; i++) {
-        if (key >= D_002B8DE8[i].m_start && key < D_002B8DE8[i].m_start + D_002B8DE8[i].m_num) {
-            return total + (key - D_002B8DE8[i].m_start);
+    for (int i = 1; s_fntSjisCodeRuns[i].m_start != 0; i++) {
+        if (key >= s_fntSjisCodeRuns[i].m_start && key < s_fntSjisCodeRuns[i].m_start + s_fntSjisCodeRuns[i].m_num) {
+            return total + (key - s_fntSjisCodeRuns[i].m_start);
         }
-        total += D_002B8DE8[i].m_num;
+        total += s_fntSjisCodeRuns[i].m_num;
     }
     return -1;
 }

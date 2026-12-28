@@ -6,7 +6,7 @@
 #include "bed/bedmemory.h"
 #include "utl/filereader.h"
 
-extern BedMemory D_006E9800;        // the global heap
+extern BedMemory g_bedMemory;        // the global heap
 
 extern "C" int scePrintf(const char *theFormat, ...);   // SDK printf
 extern "C" int fileGetSize(const char *theName);
@@ -108,7 +108,7 @@ void *nagaLoadFile(const char *theName)
 
 
 
-    void *p = D_006E9800.alloc(size, __FILE__, __LINE__, 0, 2);
+    void *p = g_bedMemory.alloc(size, __FILE__, __LINE__, 0, 2);
     FileReadReq req;
     req.init();
     req.m_unk08 = 1;

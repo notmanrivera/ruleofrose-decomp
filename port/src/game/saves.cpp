@@ -29,20 +29,20 @@ static int s_chapter, s_map, s_step;    // of the last save made by itself
 
 static GamSysWork *work()
 {
-    return (GamSysWork *)D_007A4440.m_varBufA;
+    return (GamSysWork *)g_scrMan.m_varBufA;
 }
 
 static void here()
 {
-    s_chapter = D_007812C0.m_chapter;
-    s_map = D_007812C0.m_mapNo;
+    s_chapter = g_gamMan.m_chapter;
+    s_map = g_gamMan.m_mapNo;
     s_step = work()->m_storyStep;
 }
 
 static bool save(int which)
 {
     memset(s_buf, 0, SIZE);
-    gamMakeSave(&D_007812C0, s_buf);
+    gamMakeSave(&g_gamMan, s_buf);
     const bool all = ror_save_file(which, s_buf, SIZE, 1) != 0;
     s_ours = s_ours || all;
     return all;
@@ -55,21 +55,21 @@ static bool load(int which)
     if (!ror_save_file(which, s_buf, SIZE, 0) || memcmp(head->m_magic, "FEB_SAVE", 8) != 0 || head->m_version != 0x10)
         return false;
     // the one in her hand goes with its actor; as at the title, none is there
-    gamEquipItem(&D_007812C0, ITEM_NONE);
-    gamReadSave(&D_007812C0, s_buf);
+    gamEquipItem(&g_gamMan, ITEM_NONE);
+    gamReadSave(&g_gamMan, s_buf);
     // one saved in a fight she was losing is no use: half her health at least
-    ACHRstat *pc = D_007812C0.m_pc;
+    ACHRstat *pc = g_gamMan.m_pc;
     const int half = ((GamUnqA0 *)pc->m_unqRecord)->m_stat.m_maxLp / 2;
     if (which != ROR_SAVE_QUICK && pc->m_lp < half) {
         pc->m_lp = half;
-        objSave(pc, (ObjStatSave *)D_007812C0.m_pcSave);
+        objSave(pc, (ObjStatSave *)g_gamMan.m_pcSave);
     }
     s_calm = 0;
     s_chapter = work()->m_chapter;
     s_map = work()->m_unkC4;
     s_step = work()->m_storyStep;
     s_ours = true;
-    gamRequestJump(&D_007812C0, 1, -1, -1, work()->m_chapter, (int)0xCCCCCCCC);
+    gamRequestJump(&g_gamMan, 1, -1, -1, work()->m_chapter, (int)0xCCCCCCCC);
     return true;
 }
 
@@ -82,8 +82,8 @@ void ror_enhance_saves_free(MagLifePC *pc)
 
 void ror_enhance_saves()
 {
-    const bool calm = s_moved && !gamIsMessageOpen(&D_007812C0);
-    const bool plays = s_plays && D_007812C0.m_pc != 0 && D_007812C0.m_pc->m_lp > 0 && !gamIsMessageOpen(&D_007812C0);
+    const bool calm = s_moved && !gamIsMessageOpen(&g_gamMan);
+    const bool plays = s_plays && g_gamMan.m_pc != 0 && g_gamMan.m_pc->m_lp > 0 && !gamIsMessageOpen(&g_gamMan);
     s_moved = s_plays = false;
     s_calm = calm ? s_calm + 1 : 0;
     const int asked = ror_save_key();
@@ -95,7 +95,7 @@ void ror_enhance_saves()
     if (g_enhance.quicksave != 0.0f && asked == ROR_ASK_SAVE)
         ror_notice(!calm ? "Not now" : save(ROR_SAVE_QUICK) ? "Saved" : "It could not be saved");
     if (g_enhance.autosave != 0.0f && s_calm >= SETTLED
-        && (s_chapter != D_007812C0.m_chapter || s_map != D_007812C0.m_mapNo || s_step != work()->m_storyStep)) {
+        && (s_chapter != g_gamMan.m_chapter || s_map != g_gamMan.m_mapNo || s_step != work()->m_storyStep)) {
         here();
         ror_notice(save(ROR_SAVE_AUTO) ? "Saved by itself" : "It could not be saved");
     }
@@ -105,7 +105,7 @@ void ror_enhance_saves()
 // next, makes them anew, and its menu is where a save can be read.
 int ror_enhance_title()
 {
-    if (!s_retry || D_007812C0.m_pc == 0)
+    if (!s_retry || g_gamMan.m_pc == 0)
         return 0;
     s_retry = false;
     return load(ror_save_newest());

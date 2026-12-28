@@ -27,7 +27,7 @@ static inline void clampAbs(float *v, float max)
     }
 }
 extern "C" int pcGetAttackHeight(MagLifePC *arg0);
-extern const int D_002EAD98[];
+extern const int s_pcAtkWaitStates[];
 extern "C" int pcListItemsAhead(MagLifePC *, MagPCItemData *, int, float);
 extern "C" int pcCanTakeItem(MagLifePC *, int);
 extern "C" int pcTakeItem(MagLifePC *, int);
@@ -37,9 +37,9 @@ extern "C" int utlGetMapNo();
 extern "C" float pcGetMotionSpeed(MagLifePC *);
 void vecTurnY(float *, float);
 extern "C" int pcIsBlending(MagLifePC *);
-extern const int D_002EAD68[];
-extern const int D_002EAD78[];
-extern const int D_002EAD88[];
+extern const int s_pcWalkBlendMotions[];
+extern const int s_pcWalkDirectMotions[];
+extern const int s_pcWalkTurnMotions[];
 extern "C" int pcGetWeaponChrNo(MagLifePC *);
 extern "C" int pcCanTurnTo(MagLifePC *, float, float);
 
@@ -139,12 +139,12 @@ extern "C" void live__17MagLifePCModeNullR9MagLifePC(MagLifePCModeNull *arg0, Ma
 // NON_MATCHING: 17/30 differ, 4 relocs differ (size 0x78, game 0x74), 3 edits
 // Defined before their use so the assembler knows them (no relaxed load, and it
 // may fill the branch's delay slot).
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD00);
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD10);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", s_pcWaitRunStopMotions);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", s_pcWaitMotions);
 
 extern "C" void pcPlayHandMotion(MagLifePC *, int);
-extern const int D_002EAD00[];
-extern const int D_002EAD10[];
+extern const int s_pcWaitRunStopMotions[];
+extern const int s_pcWaitMotions[];
 extern "C" void init__17MagLifePCModeWaitR9MagLifePC(MagLifePCModeWait *arg0, MagLifePC *arg1)
 {
     int var_a1;
@@ -154,9 +154,9 @@ extern "C" void init__17MagLifePCModeWaitR9MagLifePC(MagLifePCModeWait *arg0, Ma
         if (v1 < 3) {
             a1 = v1;
         }
-        var_a1 = D_002EAD00[a1];
+        var_a1 = s_pcWaitRunStopMotions[a1];
     } else {
-        var_a1 = D_002EAD10[v1];
+        var_a1 = s_pcWaitMotions[v1];
     }
     changeMotionState(arg1, var_a1, -1);
     pcPlayHandMotion(arg1, 0);
@@ -293,12 +293,12 @@ extern "C" void init__19MagLifePCModeWalk2DR9MagLifePC(MagLifePCModeWalk2D *arg0
     int r = pcIsBlending(arg1);
     int *last = &arg1->m_last0;
     if (r != 0 || ec == 2 || *last == 4) {
-        return changeMotionState(arg1, D_002EAD68[e4], -1);
+        return changeMotionState(arg1, s_pcWalkBlendMotions[e4], -1);
     }
     if (ec == 0) {
-        return changeMotionState(arg1, D_002EAD78[e4], -1);
+        return changeMotionState(arg1, s_pcWalkDirectMotions[e4], -1);
     }
-    changeMotionState(arg1, D_002EAD88[e4], -1);
+    changeMotionState(arg1, s_pcWalkTurnMotions[e4], -1);
 }
 
 extern "C" void pcWalkTurn(MagLifePCModeWalk2D *arg0, MagLifePC *arg1, const BedPad *arg2)
@@ -426,13 +426,13 @@ extern "C" int pad__17MagLifePCModeTurnR9MagLifePCRC6BedPad(MagLifePCModeTurn *a
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD60);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD68);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", s_pcWalkBlendMotions);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD78);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", s_pcWalkDirectMotions);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD88);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", s_pcWalkTurnMotions);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD98);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", s_pcAtkWaitStates);
 
 extern "C" void init__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D *arg0, MagLifePC *arg1)
 {
@@ -453,9 +453,9 @@ extern "C" void init__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D
         wc += 4;
     }
     if (*last == 0xA || *last == 0xF || *last == 0x10 || *last == 0x11 || *last == 6) {
-        arg1->startNextMotionState(D_002EAD98[wc * 5 + hhh], -1);
+        arg1->startNextMotionState(s_pcAtkWaitStates[wc * 5 + hhh], -1);
     } else {
-        changeMotionState(arg1, D_002EAD98[wc * 5 + hhh], -1);
+        changeMotionState(arg1, s_pcAtkWaitStates[wc * 5 + hhh], -1);
     }
     pcStopArmMotion(arg1);
     arg1->m_data = 0;
@@ -756,7 +756,7 @@ extern "C" void init__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0
         arg0->m_motion = -1;
         ror_assert(D_002EAD28, 0x573, D_002EAD60);
     }
-    D_006E9840.vibrate(6);
+    g_magSystem.vibrate(6);
 }
 
 extern "C" void live__19MagLifePCModeDamageR9MagLifePC(MagLifePCModeDamage *arg0, MagLifePC *arg1)

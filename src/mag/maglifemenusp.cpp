@@ -20,8 +20,8 @@ struct Tbl4s_v09 {
 struct Tbl3s_v09 {
     short m_a[3];
 };
-extern const Tbl4s_v09 D_002ED0F0;
-extern const Tbl3s_v09 D_002ED0F8;
+extern const Tbl4s_v09 s_menuSpecialKindCharaIds;
+extern const Tbl3s_v09 s_menuSpecialSubCharaIds;
 
 
 
@@ -35,7 +35,7 @@ extern const Tbl3s_v09 D_002ED0F8;
 struct Tbl5_v09 {
     int m_a[5];
 };
-extern const Tbl5_v09 D_002ED090;
+extern const Tbl5_v09 s_menuSpecialCharaIds;
 extern "C" int addCharaByID__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" int utlRandRange(int, int);
 extern "C" void sceneSaveCamera(MagScene *);   // mag/magscenecamera.h
@@ -87,7 +87,7 @@ extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
 
 #line 47
     ASSERT_S(self->m_scene, D_002ED088);
-    Tbl5_v09 tbl = D_002ED090;
+    Tbl5_v09 tbl = s_menuSpecialCharaIds;
     for (i = 0; i < 5; i++) {
         int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl.m_a[i], 0);
         self->m_chara[i] = id;
@@ -215,7 +215,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED070);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED088);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED090);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", s_menuSpecialCharaIds);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0A8);
 
@@ -387,8 +387,8 @@ extern "C" void init__19MagLifeMenuSpecial2P10DogTexInfo(MagMenuSp2 *self)
 
 #line 392
     ASSERT_S(self->m_scene, D_002ED088);
-    Tbl4s_v09 tbl0 = D_002ED0F0;
-    Tbl3s_v09 tbl1 = D_002ED0F8;
+    Tbl4s_v09 tbl0 = s_menuSpecialKindCharaIds;
+    Tbl3s_v09 tbl1 = s_menuSpecialSubCharaIds;
     {
         int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl0.m_a[self->m_menuKind], 0);
         self->m_chara[0] = id;
@@ -517,9 +517,9 @@ extern "C" int processPad__19MagLifeMenuSpecial2RC6BedPad(MagMenuSp2 *self, BedP
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0F0);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", s_menuSpecialKindCharaIds);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", D_002ED0F8);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenusp", s_menuSpecialSubCharaIds);
 
 extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 *self, void *theRenderStage)
 {

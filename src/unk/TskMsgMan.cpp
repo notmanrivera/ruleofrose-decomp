@@ -144,16 +144,16 @@ extern int _vt$12TskFrameFunc;
 extern int _vt$9TskAttach;
 extern int _vt$11TskSeqEvent;
 #endif
-extern int D_002FE590;
+extern int s_sysFuncMessageLightPtr;
 // u_long128: include/target.h
 struct m2c_block8 { int w[2]; };
-extern int D_002FE588;
+extern int s_genFrameFuncPlaySePtr;
 extern int D_002FE5E0;
-extern int D_002FE5E8;
+extern int s_seqEventGrowColFunc;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern MagScene D_006FBD80;
 extern int D_0073E91C;
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 
 extern "C" int printf(const char *, ...);
 extern "C" void strCopyMax(char *, const char *, int);
@@ -205,17 +205,17 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
         break;
     case 6:
         arg0->m_func = &TskFrameFunc::execType6;
-        gamControlOff(&D_007812C0, 0x100000);
+        gamControlOff(&g_gamMan, 0x100000);
         setStep(arg0, theParam != 0);
-        D_007B205C->m_menuEvt = 0;
+        g_gamSysWork->m_menuEvt = 0;
         break;
     case 7: {
         TskVec4 pos;
         TskVec4 eye;
         TskVec4 rot;
-        DogActor *actor = &D_006FE6A0[D_007812C0.getPcChrNo()];
+        DogActor *actor = &D_006FE6A0[g_gamMan.getPcChrNo()];
         int mtnR, mtnO, mtnL, mtnT;
-        if (isPcJnfc(&D_007812C0)) {
+        if (isPcJnfc(&g_gamMan)) {
             mtnR = actor->getMotionNoByFullName("jnfc_doorr_open__x");
             mtnO = actor->getMotionNoByFullName("jnfc_dooro_open__y");
             mtnL = actor->getMotionNoByFullName("jnfc_doorl_open__x");
@@ -234,12 +234,12 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
         float height = door->m_height;
         float ang = door->m_yaw;           // the angle at hand
         float yaw = ang;
-        kind = gamGetUid(&D_007812C0, oid);
-        gamGetPos(&D_007812C0, oid, pos.f);
+        kind = gamGetUid(&g_gamMan, oid);
+        gamGetPos(&g_gamMan, oid, pos.f);
         float side = wrapPi(ang - 3.14159265358979323846 / 2);
         float back = wrapPi(ang - 3.14159265358979323846);
         ang = side;
-        gamSetCameraMode(&D_007812C0, 1, 0, 0);
+        gamSetCameraMode(&g_gamMan, 1, 0, 0);
         eye.f[0] = pos.f[0] + sinf(yaw) * dist;
         eye.f[2] = pos.f[2] + cosf(yaw) * dist;
         eye.f[1] = pos.f[1] + height;
@@ -251,12 +251,12 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
         rot.f[2] = 0.0f;
         rot.f[3] = 0.0f;
         cam->setRot(rot.f);
-        gamGetRot(&D_007812C0, oid, rot.f);
+        gamGetRot(&g_gamMan, oid, rot.f);
         if (kind == 0x1201) {
             arg0->m_param.i[1] = ABS(back - rot.f[1]) - 0.1f > 3.14159265358979323846 ? mtnO : mtnT;
             vu0CopyVector(eye.f, pos.f);
             vecMoveByYaw(eye.f, yaw, -50.0f);
-            setPcPosAMJ(&D_007812C0, eye.f);
+            setPcPosAMJ(&g_gamMan, eye.f);
             if (ABS(wrapPi(back - rot.f[1])) < 0.1f) {
                 arg0->m_param.i[1] = mtnO;
                 printf("<<1>>\n");
@@ -272,7 +272,7 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
             eye.f[0] = pos.f[0];
             eye.f[2] = pos.f[2];
             eye.f[1] = pos.f[1];
-            setPcPosAMJ(&D_007812C0, eye.f);
+            setPcPosAMJ(&g_gamMan, eye.f);
             if (ABS(wrapPi(back - rot.f[1])) < 0.1f) {
                 arg0->m_param.i[1] = mtnR;
                 eye.f[0] = pos.f[0] + sinf(yaw) * 50.0f + sinf(side) * 25.0f;
@@ -286,13 +286,13 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
         ang = back;
         rot.f[1] = ang;
         rot.f[3] = rot.f[0] = rot.f[2] = 0.0f;
-        arg0->m_param.i[0] = getPCOid(&D_007812C0);
-        gamSetPcRot(&D_007812C0, rot.f);
-        gamSetObjFlag(&D_007812C0, getPCOid(&D_007812C0), 0x80);
-        chrPlayMotion(gamGetChrID(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
+        arg0->m_param.i[0] = getPCOid(&g_gamMan);
+        gamSetPcRot(&g_gamMan, rot.f);
+        gamSetObjFlag(&g_gamMan, getPCOid(&g_gamMan), 0x80);
+        chrPlayMotion(gamGetChrID(&g_gamMan, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
         objPlayMotion(arg0->m_param.i[0], arg0->m_param.i[1], 0, 0, 0, 1.0f / 60.0f, rot.f[1]);
         eye.f[1] = pos.f[1];
-        gamSetPcPos(&D_007812C0, eye.f);
+        gamSetPcPos(&g_gamMan, eye.f);
         arg0->m_step = 100;
         arg0->m_cnt = 0;
         arg0->m_func = &TskFrameFunc::execType7;
@@ -375,7 +375,7 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
             arg0->m_step = 300;
             arg0->m_func = &TskFrameFunc::execType19;
         } else {
-            if (gamCountItems(&D_007812C0) == 12) {
+            if (gamCountItems(&g_gamMan) == 12) {
                 if (arg0->m_param.i[3]) arg0->m_step = 200;
                 else arg0->m_step = 300;
             } else {
@@ -427,7 +427,7 @@ extern "C" int frameFuncKeyHole1In(TskFrameFunc *arg0)
     {
         int t = arg0->m_param.i[0] / 2;
         arg0->m_cnt = t;
-        requestFadeOut(D_006E9840.getScene(), t, 7, 0);
+        requestFadeOut(g_magSystem.getScene(), t, 7, 0);
         arg0->m_step++;
         break;
     }
@@ -435,7 +435,7 @@ extern "C" int frameFuncKeyHole1In(TskFrameFunc *arg0)
         if (--arg0->m_cnt != -1) {
             return 0;
         } else {
-            MagScene *p = D_006E9840.getScene();
+            MagScene *p = g_magSystem.getScene();
             requestFadeIn(p, 0, 7, 0);
             int t = arg0->m_param.i[0] / 2;
             arr[0] = 1;
@@ -463,7 +463,7 @@ extern "C" int frameFuncKeyHole1Out(TskFrameFunc *arg0)
         arr[2] = t;
         arr[0] = 1;
         arr[1] = 6;
-        MagScene *p = D_006E9840.getScene();
+        MagScene *p = g_magSystem.getScene();
         processFadeRequest(p, (int *)arr);
         arg0->m_step++;
         arg0->m_cnt = arg0->m_param.i[0] / 2;
@@ -473,7 +473,7 @@ extern "C" int frameFuncKeyHole1Out(TskFrameFunc *arg0)
         if (arg0->m_cnt-- > 0) {
             return 0;
         } else {
-            MagScene *p = D_006E9840.getScene();
+            MagScene *p = g_magSystem.getScene();
             arg0->m_cnt = arg0->m_param.i[0] / 2;
             arr[0] = 1;
             arr[1] = 0;
@@ -497,7 +497,7 @@ extern "C" int frameFuncKeyHole2In(TskFrameFunc *arg0)
     {
         int t = arg0->m_param.i[0] / 2;
         arg0->m_cnt = t;
-        requestFadeOut(D_006E9840.getScene(), t, 7, 0);
+        requestFadeOut(g_magSystem.getScene(), t, 7, 0);
         arg0->m_step++;
         break;
     }
@@ -505,7 +505,7 @@ extern "C" int frameFuncKeyHole2In(TskFrameFunc *arg0)
         if (arg0->m_cnt-- > 0) {
             return 0;
         } else {
-            MagScene *p = D_006E9840.getScene();
+            MagScene *p = g_magSystem.getScene();
             requestFadeIn(p, 0, 7, 0);
             int t = arg0->m_param.i[0] / 2;
             arr[0] = 2;
@@ -532,7 +532,7 @@ extern "C" int frameFuncKeyHole2Out(TskFrameFunc *arg0)
         arr[0] = 2;
         arr[1] = 6;
         arr[2] = t;
-        MagScene *scene = D_006E9840.getScene();
+        MagScene *scene = g_magSystem.getScene();
         processFadeRequest(scene, arr);
         arg0->m_step++;
         arg0->m_cnt = arg0->m_param.i[0] / 2;
@@ -542,7 +542,7 @@ extern "C" int frameFuncKeyHole2Out(TskFrameFunc *arg0)
         if (arg0->m_cnt-- > 0) {
             return 0;
         } else {
-            MagScene *scene = D_006E9840.getScene();
+            MagScene *scene = g_magSystem.getScene();
             arg0->m_cnt = arg0->m_param.i[0] / 2;
             arr[0] = 2;
             arr[1] = 0;
@@ -563,31 +563,31 @@ extern "C" int func_001F2D38(TskFrameFunc *arg0)
 {
     switch (arg0->m_step) {
     case 100:
-        requestFadeIn(D_006E9840.getScene(), 0xA, 7, 0);
-        gamOpenSystemMessage(&D_007812C0, 0xD, -1, -1, -1, -1);
-        if (gamIsMessageOpen(&D_007812C0) == 0) return 0;
+        requestFadeIn(g_magSystem.getScene(), 0xA, 7, 0);
+        gamOpenSystemMessage(&g_gamMan, 0xD, -1, -1, -1, -1);
+        if (gamIsMessageOpen(&g_gamMan) == 0) return 0;
         ++arg0->m_step;
         break;
     case 101:
-        if (gamIsMessageOpen(&D_007812C0)) return 0;
+        if (gamIsMessageOpen(&g_gamMan)) return 0;
         ++arg0->m_step;
         break;
     case 102:
-        gamControlOn(&D_007812C0, 0x100000);
-        gamControlOff(&D_007812C0, 0x8000);
+        gamControlOn(&g_gamMan, 0x100000);
+        gamControlOff(&g_gamMan, 0x8000);
         return 1;
     case 200:
-        requestFadeIn(D_006E9840.getScene(), 0xA, 7, 0);
-        gamOpenSystemMessage(&D_007812C0, 0xE, -1, -1, -1, -1);
-        if (gamIsMessageOpen(&D_007812C0) == 0) return 0;
+        requestFadeIn(g_magSystem.getScene(), 0xA, 7, 0);
+        gamOpenSystemMessage(&g_gamMan, 0xE, -1, -1, -1, -1);
+        if (gamIsMessageOpen(&g_gamMan) == 0) return 0;
         ++arg0->m_step;
         break;
     case 201:
-        if (gamIsMessageOpen(&D_007812C0)) return 0;
+        if (gamIsMessageOpen(&g_gamMan)) return 0;
         ++arg0->m_step;
         break;
     case 202:
-        gamControlOn(&D_007812C0, 0x100000);
+        gamControlOn(&g_gamMan, 0x100000);
         return 1;
     }
     return 0;
@@ -596,7 +596,7 @@ extern "C" int func_001F2D38(TskFrameFunc *arg0)
 extern "C" int frameFuncOpenDoor(TskFrameFunc *arg0)
 {
     if (arg0->m_step == 0x64) {
-        return gamIsMotionDone(&D_007812C0, arg0->m_param.u[0]) != 0;
+        return gamIsMotionDone(&g_gamMan, arg0->m_param.u[0]) != 0;
     }
     arg0->m_cnt = arg0->m_cnt + 1;
     return 0;
@@ -620,19 +620,19 @@ extern "C" int frameFuncDeath(TskFrameFunc *arg0)
 
     switch (arg0->m_step) {
     case 100:
-        gamControlOff(&D_007812C0, 0x100000);
+        gamControlOff(&g_gamMan, 0x100000);
         arg0->m_cnt = 1;
-        requestFadeOut(D_006E9840.getScene(), 0x78, 7, 0);
+        requestFadeOut(g_magSystem.getScene(), 0x78, 7, 0);
         arg0->m_step = 101;
         break;
     case 101: {
         arg0->m_cnt = 0x77;
         arg0->m_step = 102;
-        ObjStat *pc = D_007812C0.getPCPtr();
+        ObjStat *pc = g_gamMan.getPCPtr();
         if (pc == 0 || arg0->m_param.i[2] == 0xB) break;
-        vu0CopyVector(rot.f, D_007812C0.m_pcRot);
-        vu0CopyVector(pos.f, D_007812C0.m_pcPos);
-        objPlayMotion(getPCOid(&D_007812C0), 0x2C, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
+        vu0CopyVector(rot.f, g_gamMan.m_pcRot);
+        vu0CopyVector(pos.f, g_gamMan.m_pcPos);
+        objPlayMotion(getPCOid(&g_gamMan), 0x2C, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
         float angle = rot.f[1];
         int i;
         probe.f[1] = pos.f[1];
@@ -650,7 +650,7 @@ extern "C" int frameFuncDeath(TskFrameFunc *arg0)
                 probe.f[0] = pos.f[0] + sinf(angle) * 140.0f;
                 probe.f[2] = pos.f[2] + cosf(angle) * 140.0f;
                 if (objCanStandAt(pc, probe.f)) {
-                    objTurnTo(getPCOid(&D_007812C0), angle, 1.0f);
+                    objTurnTo(getPCOid(&g_gamMan), angle, 1.0f);
                     return 0;
                 }
             }
@@ -659,9 +659,9 @@ extern "C" int frameFuncDeath(TskFrameFunc *arg0)
     }
     case 102:
         if (arg0->m_cnt-- <= 0) {
-            taskPauseAll(&D_007A3D80, 1);
+            taskPauseAll(&g_gamTaskMan, 1);
             effManRemoveAll(D_006FBD80.getEffMan());
-            gamEndWorld(&D_007812C0);
+            gamEndWorld(&g_gamMan);
             arg0->m_cnt = 0;
             arg0->m_step = 103;
         }
@@ -669,19 +669,19 @@ extern "C" int frameFuncDeath(TskFrameFunc *arg0)
     case 103:
         if (arg0->m_cnt-- <= 0) {
             arg0->m_cnt = 0x28;
-            MagScene *scene = D_006E9840.getScene();
+            MagScene *scene = g_magSystem.getScene();
             sceneSetFocusMode(scene, 0);
             requestFadeIn(scene, arg0->m_cnt, 7, 0);
             TskMovie *task = (TskMovie *)operator new(sizeof(TskMovie));
             taskMovieCtor(task, movie);
-            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, arg0->m_param.i, 0x11);
+            taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)task, 0, arg0->m_param.i, 0x11);
             arg0->m_step = 104;
         }
         break;
     case 104:
-        if (taskIsAlive(&D_007A3D80, arg0->m_param.i[0])) return 0;
+        if (taskIsAlive(&g_gamTaskMan, arg0->m_param.i[0])) return 0;
         arg0->m_cnt = 0x3C;
-        requestFadeOut(D_006E9840.getScene(), 0x3C, 7, 0);
+        requestFadeOut(g_magSystem.getScene(), 0x3C, 7, 0);
         arg0->m_step = 105;
         break;
     case 105:
@@ -689,7 +689,7 @@ extern "C" int frameFuncDeath(TskFrameFunc *arg0)
 #ifdef ROR_ENHANCE
         ror_enhance_retry();
 #endif
-        gamRequestJump(&D_007812C0, 1, -1, -1, 0x63, 0xCCCCCCCC);
+        gamRequestJump(&g_gamMan, 1, -1, -1, 0x63, 0xCCCCCCCC);
         arg0->m_step = 999;
         break;
     case 999:
@@ -749,7 +749,7 @@ extern "C" int frameFuncSelect(TskFrameFunc *arg0)
 {
     if (mnuSelectStep(arg0->m_mnuSub,
                           (int)MagSystem::m_current_system->m_pad) != 0) {
-        D_007B205C->m_unkB4 = mnuSelectGetResult(arg0->m_mnuSub);
+        g_gamSysWork->m_unkB4 = mnuSelectGetResult(arg0->m_mnuSub);
         return 1;
     }
     return 0;
@@ -757,22 +757,22 @@ extern "C" int frameFuncSelect(TskFrameFunc *arg0)
 
 extern "C" int frameFuncEndItemUse()
 {
-    gamEndItemUse(&D_007812C0, 1);
+    gamEndItemUse(&g_gamMan, 1);
     return 1;
 }
 
 extern "C" int func_001F3788()
 {
-    D_007812C0.unsetSysFlg2(0x100);
+    g_gamMan.unsetSysFlg2(0x100);
     return 1;
 }
 
 extern "C" int func_001F37B8()
 {
-    if (D_007812C0.chkSysFlg(4)) {
-        D_007812C0.unsetSysFlg2(0x800);
+    if (g_gamMan.chkSysFlg(4)) {
+        g_gamMan.unsetSysFlg2(0x800);
     }
-    D_007812C0.unsetSysFlg2(0x400000);
+    g_gamMan.unsetSysFlg2(0x400000);
     return 1;
 }
 
@@ -786,10 +786,10 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
 {
     switch (arg0->m_step) {
     case 0:
-        if (D_007812C0.chkSysFlg2(0x80000)) {
-            if ((unsigned int)(D_006E9840.getPcState() - 5) >= 3) {
-                D_007812C0.unsetSysFlg2(0x80000);
-            D_007812C0.unsetSysFlg2(0x40000);
+        if (g_gamMan.chkSysFlg2(0x80000)) {
+            if ((unsigned int)(g_magSystem.getPcState() - 5) >= 3) {
+                g_gamMan.unsetSysFlg2(0x80000);
+            g_gamMan.unsetSysFlg2(0x40000);
                 return 1;
             }
             arg0->m_step = 1;
@@ -797,26 +797,26 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
         }
         return 1;
     case 1:
-        if (!gamIsFading(&D_007812C0)) {
-        if ((unsigned int)(D_006E9840.getPcState() - 5) >= 3) {
-            D_007812C0.unsetSysFlg2(0x80000);
-            D_007812C0.unsetSysFlg2(0x40000);
+        if (!gamIsFading(&g_gamMan)) {
+        if ((unsigned int)(g_magSystem.getPcState() - 5) >= 3) {
+            g_gamMan.unsetSysFlg2(0x80000);
+            g_gamMan.unsetSysFlg2(0x40000);
             return 1;
         }
-            gamControlOff(&D_007812C0, 0x100000);
-            objPlayMotion(getPCOid(&D_007812C0), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
+            gamControlOff(&g_gamMan, 0x100000);
+            objPlayMotion(getPCOid(&g_gamMan), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
             int prm[16];
             memset(prm, 0, sizeof(prm));
-            if (D_007812C0.chkSysFlg2(0x40000)) arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(0x16, prm, 1);
-            else arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(0xB, prm, 1);
-            D_007812C0.unsetSysFlg2(0x80000);
-            D_007812C0.unsetSysFlg2(0x40000);
+            if (g_gamMan.chkSysFlg2(0x40000)) arg0->m_param.i[2] = g_magSystem.getScene()->openSystemMessage(0x16, prm, 1);
+            else arg0->m_param.i[2] = g_magSystem.getScene()->openSystemMessage(0xB, prm, 1);
+            g_gamMan.unsetSysFlg2(0x80000);
+            g_gamMan.unsetSysFlg2(0x40000);
             arg0->m_cnt = 1;
             arg0->m_step = 3;
         }
         break;
     case 2:
-        if (D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2])) arg0->m_step = 3;
+        if (g_magSystem.getScene()->isWindowOpen(arg0->m_param.i[2])) arg0->m_step = 3;
         break;
     case 3:
         if (arg0->m_cnt-- > 0) {
@@ -827,12 +827,12 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
             s2dMesSetAnimated(mes, 2, 1);
             s2dMesSetTrackNo(mes, 2, 2);
         }
-        if (!D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2])) arg0->m_step = 4;
+        if (!g_magSystem.getScene()->isWindowOpen(arg0->m_param.i[2])) arg0->m_step = 4;
         break;
     case 4:
-        if (!D_007812C0.chkSysFlg2(8)) {
-            gamCloseMessage(&D_007812C0);
-            gamControlOn(&D_007812C0, 0x100000);
+        if (!g_gamMan.chkSysFlg2(8)) {
+            gamCloseMessage(&g_gamMan);
+            gamControlOn(&g_gamMan, 0x100000);
             return 1;
         }
         break;
@@ -844,7 +844,7 @@ extern "C" int frameFuncResetPcRot()
 {
     float rotation[4];
     memset(rotation, 0, sizeof(rotation));
-    gamSetPcRot(&D_007812C0, rotation);
+    gamSetPcRot(&g_gamMan, rotation);
     return 1;
 }
 
@@ -855,15 +855,15 @@ extern "C" int frameFuncScriptJump(TskFrameFunc *arg0)
     temp_v1 = arg0->m_step;
     switch (temp_v1) {                              
     case 0:
-        scrStartSingle(&D_007A4440, arg0->m_param.u[0], arg0->m_param.i[1], 0, 0);
+        scrStartSingle(&g_scrMan, arg0->m_param.u[0], arg0->m_param.i[1], 0, 0);
         arg0->m_step = arg0->m_step + 1;
 block_6:
         return 0;
     case 1:
-        if (scrIsRunning(&D_007A4440, arg0->m_param.u[0], 0) == 0) {
-            gamRequestJump(&D_007812C0, 2, arg0->m_param.i[2], 0, -1, arg0->m_param.i[3]);
-            D_007812C0.m_jumpAreaAct[1] = 0;
-            D_007812C0.m_jumpAreaAct[0] = 0;
+        if (scrIsRunning(&g_scrMan, arg0->m_param.u[0], 0) == 0) {
+            gamRequestJump(&g_gamMan, 2, arg0->m_param.i[2], 0, -1, arg0->m_param.i[3]);
+            g_gamMan.m_jumpAreaAct[1] = 0;
+            g_gamMan.m_jumpAreaAct[0] = 0;
             return 1;
         }
         goto block_6;
@@ -901,7 +901,7 @@ extern "C" int frameFuncFadeFog(TskFrameFunc *arg0)
         stack[5] = f5;
         stack[6] = f6;
         stack[7] = f7;
-        sceneFadeFog(D_006E9840.getScene(), (MagFogParam *)stack, 0);
+        sceneFadeFog(g_magSystem.getScene(), (MagFogParam *)stack, 0);
         arg0->m_cnt++;
         return 0;
     }
@@ -922,47 +922,47 @@ extern "C" int frameFuncGetItem(TskFrameFunc *arg0)
     switch (arg0->m_step) {
     case 100:
         memset(data, 0, sizeof(data));
-        gamSndPlaySeAt(D_007812C0.getGamSnd(), 17, 0, 0, 0);
+        gamSndPlaySeAt(g_gamMan.getGamSnd(), 17, 0, 0, 0);
         data[0] = arg0->m_param.us[0];
         data[1] = 1;
-        arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(17, data, 1);
+        arg0->m_param.i[2] = g_magSystem.getScene()->openSystemMessage(17, data, 1);
         arg0->m_step = 101;
         break;
     case 101:
-        if (D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2]) != 0) {
+        if (g_magSystem.getScene()->isWindowOpen(arg0->m_param.i[2]) != 0) {
             break;
         }
     case 150:
-        gamAddItem(&D_007812C0, arg0->m_param.us[0], 0);
+        gamAddItem(&g_gamMan, arg0->m_param.us[0], 0);
         return 1;
     case 200:
         memset(data, 0, sizeof(data));
-        gamSndPlaySeAt(D_007812C0.getGamSnd(), 17, 0, 0, 0);
+        gamSndPlaySeAt(g_gamMan.getGamSnd(), 17, 0, 0, 0);
         data[0] = arg0->m_param.us[0];
-        arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(19, data, 1);
+        arg0->m_param.i[2] = g_magSystem.getScene()->openSystemMessage(19, data, 1);
         arg0->m_step = 201;
         break;
     case 201:
-        if (D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2]) == 0) {
-            cineScoHide(&D_006E9840.getScene()->m_cineSco, 0);
-            reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB)->setFlag(0x3C);
-            sceneRequestMenu(D_006E9840.getScene(), 0x10000, 0);
-            D_007A4440.m_flags |= 1;
+        if (g_magSystem.getScene()->isWindowOpen(arg0->m_param.i[2]) == 0) {
+            cineScoHide(&g_magSystem.getScene()->m_cineSco, 0);
+            reinterpret_cast<ScrVarBufB *>(g_scrMan.m_varBufB)->setFlag(0x3C);
+            sceneRequestMenu(g_magSystem.getScene(), 0x10000, 0);
+            g_scrMan.m_flags |= 1;
             arg0->m_step = 202;
         }
         break;
     case 202:
-        if (D_007812C0.gamIsMenuOpen() == 0) {
+        if (g_gamMan.gamIsMenuOpen() == 0) {
             return 0;
         }
         arg0->m_step = 203;
         break;
     case 203:
-        if (D_007812C0.gamIsMenuOpen() != 0) {
+        if (g_gamMan.gamIsMenuOpen() != 0) {
             break;
         }
-        D_007A4440.m_flags &= ~1;
-        gamAddItem(&D_007812C0, arg0->m_param.us[0], 0);
+        g_scrMan.m_flags &= ~1;
+        gamAddItem(&g_gamMan, arg0->m_param.us[0], 0);
     case 300:
         return 1;
     }
@@ -973,7 +973,7 @@ TskGenFrameFunc::TskGenFrameFunc(int theMode, void *theParam, int theUnused)
 {
     m_param = (int)theParam;
     if (theMode == 1) {
-        *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FE588;
+        *(m2c_block8 *)&m_func = *(m2c_block8 *)&s_genFrameFuncPlaySePtr;
     }
 }
 
@@ -989,7 +989,7 @@ int TskGenFrameFunc::exec(int, int, void *)
 
 extern "C" int genFrameFuncPlaySe(TskGenFrameFunc *arg0)
 {
-    sndPlaySe(&D_007B2580, arg0->m_param);
+    sndPlaySe(&g_sndMan, arg0->m_param);
     return 1;
 }
 
@@ -1010,7 +1010,7 @@ extern "C" void sysFuncCtor(TskSysFunc *arg0, int arg1, int arg2, int arg3)
     arg0->m_startLevel = 0x1E;
     arg0->m_endLevel = 0xF;
     arg0->m_waitCnt = 0x1B;
-    *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE590;
+    *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&s_sysFuncMessageLightPtr;
 }
 
 TskSysFunc::~TskSysFunc()
@@ -1076,15 +1076,15 @@ extern "C" void taskMovieCtor(TskMovie *arg0, const char *arg1)
     int off = offsetof(GamMan, m_snd);
     int v = 1;
     *(void **)arg0 = (void *)&_vt$8TskMovie;
-    gamSndCommand((GamSndMan *)((int)&D_007812C0 + off), 0x1D, 1, 0x40, 0, -1);
-    sndStopKinds(&D_007B2580, 8);
+    gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0x1D, 1, 0x40, 0, -1);
+    sndStopKinds(&g_sndMan, 8);
     arg0->m_unk04 = 0;
     char *s = arg0->m_fileName;
     strncpy(s, arg1, 0x40);
     MagScene *scene = &D_006FBD80;
     s2dMesFadeOut(&scene->m_s2dMes, 3, 0x1E);
     arg0->m_step = 0x64;
-    int *p = &D_007B2060->m_flags;
+    int *p = &g_magGameBits->m_flags;
     *p |= 0x08000000;
     scene->getS2dMan()->playMovie((const char *)s);
     MagSystem::m_v_rate = v;
@@ -1097,18 +1097,18 @@ TskMovie::~TskMovie()
 
 void TskMovie::term()
 {
-    int *p = &D_007B2060->m_flags;
+    int *p = &g_magGameBits->m_flags;
 
     *p &= 0xF7FFFFFF;
-    gamCloseMessage(&D_007812C0);
+    gamCloseMessage(&g_gamMan);
     D_006FBD80.getS2dMan()->closeMovie();
     int v = 2;
     MagSystem::m_v_rate = v;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE588);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", s_genFrameFuncPlaySePtr);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE590);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", s_sysFuncMessageLightPtr);
 
 extern int D_0079A0C0;
 extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
@@ -1129,17 +1129,17 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         break;
     case 102:
         if(arg0->m_cnt-- <= 0) {
-            requestFadeIn((MagScene *)((int)&D_006E9840 + sceneOff), 10, 7, 0);
+            requestFadeIn((MagScene *)((int)&g_magSystem + sceneOff), 10, 7, 0);
             arg0->m_step = 103;
         }
         break;
     case 103: {
         int one = 1;
-        BedPad **pad = (BedPad **)((char *)&D_006E9840 + padOff);
+        BedPad **pad = (BedPad **)((char *)&g_magSystem + padOff);
         if(!(~(*pad)->m_press & 8)) {
-            requestFadeOut((MagScene *)((int)&D_006E9840 + sceneOff), 0, 7, 0);
+            requestFadeOut((MagScene *)((int)&g_magSystem + sceneOff), 0, 7, 0);
             arg0->m_step = 104;
-        } else if(movieIsEnding(&D_007B40C0) == one) {
+        } else if(movieIsEnding(&g_rxMpegPlayer) == one) {
             arg0->m_step = 104;
         }
         break;
@@ -1155,15 +1155,15 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     }
     case 105:
         if(arg0->m_cnt++ >= 31) {
-            int *flags = &D_007B2060->m_flags;
+            int *flags = &g_magGameBits->m_flags;
             // __builtin_expect: the game branches with bltz here, not bltzl.
-            if(__builtin_expect(*flags >= 0, 0)) requestFadeIn((MagScene *)((int)&D_006E9840 + sceneOff), 30, 7, 0);
+            if(__builtin_expect(*flags >= 0, 0)) requestFadeIn((MagScene *)((int)&g_magSystem + sceneOff), 30, 7, 0);
             else *flags &= 0x7FFFFFFF;
             ((S2dMan *)((int)&D_006FBD80 + movieOff))->closeMovie();
             int rate = 2;
             MagSystem::m_v_rate = rate;
             arg0->m_step = 106;
-            GamSndMan *actor = (GamSndMan *)((int)&D_007812C0 + actorOff);
+            GamSndMan *actor = (GamSndMan *)((int)&g_gamMan + actorOff);
             gamSndCommand(actor, 13, arg0->m_savedVolL, arg0->m_savedVolR, 10, -1);
             gamSndCommand(actor, 30, 1, 64, 0, -1);
         }
@@ -1184,9 +1184,9 @@ extern "C" void seqEventCtor(TskSeqEvent *arg0, int arg1, int arg2, const TskSeq
         arg0->m_frameCnt = 0;
         arg0->m_frameMax = params->m_frameMax;
         arg0->m_colScaleDist = params->m_colScaleDist;
-        arg0->m_obj = D_007812C0.getACHRstat((unsigned int)arg1);
+        arg0->m_obj = g_gamMan.getACHRstat((unsigned int)arg1);
         if (!(arg0->m_colScaleDist <= 1.0f)) {
-            *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE5E8;
+            *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&s_seqEventGrowColFunc;
             return;
         }
     }
@@ -1213,7 +1213,7 @@ extern "C" int seqEventGrowCol(TskSeqEvent *arg0)
 {
     int prev = arg0->m_frameCnt++;
     if (prev < arg0->m_frameMax) {
-        if (gamExists(&D_007812C0, arg0->m_obj->getOID()) != 0) {
+        if (gamExists(&g_gamMan, arg0->m_obj->getOID()) != 0) {
             float ratio = (float)arg0->m_frameCnt / (float)arg0->m_frameMax;
             arg0->m_unk4C = ratio;
             tagColParam::Quad col;
@@ -1229,7 +1229,7 @@ extern "C" int seqEventGrowCol(TskSeqEvent *arg0)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE5E0);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE5E8);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", s_seqEventGrowColFunc);
 
 typedef MsgWin MnuMsgWin;
 extern "C" void msgWinCtor(MnuMsgWin *);
@@ -1254,7 +1254,7 @@ extern "C" int taskMsgCtor(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRe
     strncpy(arg0->m_text + strlen(text), arg1, 0x200);
     arg0->m_rect = *arg3;
     arg0->m_msgPtr = text;
-    scene = D_006E9840.getScene();
+    scene = g_magSystem.getScene();
     arg0->m_mode = arg5;
     arg0->m_cnt = 0;
     temp_v0_2 = sceneOpenWindow(scene, arg3->m_h, arg3->m_texH, arg3->m_unk18, -1);
@@ -1262,7 +1262,7 @@ extern "C" int taskMsgCtor(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRe
     arg0->m_window_no = temp_v0_2;
     arg0->m_cnt = 0;
     arg3->m_w = 0x8001;
-    D_006E9840.setWindowRect(arg0->m_window_no, arg3->m_x, arg3->m_y, 0x8001, arg3->m_h, arg3->m_texH);
+    g_magSystem.setWindowRect(arg0->m_window_no, arg3->m_x, arg3->m_y, 0x8001, arg3->m_h, arg3->m_texH);
     sceneSetWindowTexRect(scene, arg0->m_window_no, 0, 0, arg3->m_h, arg3->m_texH);
     temp_a1 = arg0->m_window_no;
     if (arg4 != 0) {
@@ -1272,7 +1272,7 @@ extern "C" int taskMsgCtor(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRe
         sceneSetPageAlpha(scene, temp_a1, 0);
         sceneSetPageBgColor(scene, arg0->m_window_no, 1);
     }
-    sceneClearPage(D_006E9840.getScene(), arg0->m_window_no);
+    sceneClearPage(g_magSystem.getScene(), arg0->m_window_no);
     msgWinOpenAll(arg0->m_sub);
     msgWinShowText(arg0->m_sub, arg0->m_window_no, arg0->m_msgPtr, arg3->m_unk14);
     scePrintf("TskMsgMan::TskMsgMan \n");
@@ -1307,7 +1307,7 @@ extern "C" void dtor_9TskMsgMan(TskMsgMan *arg0, int arg1)
 void TskMsgMan::term()
 {
     TskMsgMan *arg0 = this;
-    MagSystem *sys = &D_006E9840;
+    MagSystem *sys = &g_magSystem;
 
     msgWinCloseAll(arg0->m_sub);
     MagScene *scene = &sys->m_scene;
@@ -1322,10 +1322,10 @@ void TskMsgMan::pause(bool arg1)
     TskMsgMan *arg0 = this;
     unsigned int no = (unsigned int)arg0->m_window_no;
     if (arg1 != 0) {
-        pause_v2(no, &D_006E9840);
+        pause_v2(no, &g_magSystem);
         return;
     }
-    resume_v2(no, &D_006E9840);
+    resume_v2(no, &g_magSystem);
 }
 
 static inline unsigned int padTrigU_04(int p) { return ((const BedPad *)p)->m_trigger; }
@@ -1334,7 +1334,7 @@ int TskMsgMan::exec(int, int, void *)
     TskMsgMan *arg0 = this;
     int var_s1 = 0;
     int off = offsetof(MagSystem, m_pad_ref);
-    int *pad = (int *)((char *)&D_006E9840 + off);
+    int *pad = (int *)((char *)&g_magSystem + off);
     switch ((unsigned int)arg0->m_mode) {
     case 0:
         break;
@@ -1383,14 +1383,14 @@ extern "C" void taskMsgSetText(TskMsgMan *arg0, const char *arg1, int arg2, int 
     arg0->m_msgPtr = arg1;
     arg0->m_unk208 = arg2;
     msgWinCloseAll(sub);
-    scene = D_006E9840.getScene();
+    scene = g_magSystem.getScene();
     sceneHideWindow(scene, (unsigned int)arg0->m_window_no, 1);
     sceneClearPage(scene, (unsigned int)arg0->m_window_no);
     sceneCloseWindow(scene, (unsigned int)arg0->m_window_no);
     arg0->m_rect.m_w = 0x8001;
     no = sceneOpenWindow(scene, arg0->m_rect.m_h, arg0->m_rect.m_texH, arg0->m_rect.m_unk18, -1);
     arg0->m_window_no = no;
-    D_006E9840.setWindowRect(no, arg0->m_rect.m_x, arg0->m_rect.m_y, arg0->m_rect.m_w, arg0->m_rect.m_h, arg0->m_rect.m_texH);
+    g_magSystem.setWindowRect(no, arg0->m_rect.m_x, arg0->m_rect.m_y, arg0->m_rect.m_w, arg0->m_rect.m_h, arg0->m_rect.m_texH);
     sceneSetWindowTexRect(scene, (unsigned int)arg0->m_window_no, 0, 0, arg0->m_rect.m_h, arg0->m_rect.m_texH);
     if (arg4 != 0) {
         sceneSetPageAlpha(scene, (unsigned int)arg0->m_window_no, 1);
@@ -1399,7 +1399,7 @@ extern "C" void taskMsgSetText(TskMsgMan *arg0, const char *arg1, int arg2, int 
         sceneSetPageAlpha(scene, (unsigned int)arg0->m_window_no, 0);
         sceneSetPageBgColor(scene, (unsigned int)arg0->m_window_no, 1);
     }
-    sceneClearPage(D_006E9840.getScene(), (unsigned int)arg0->m_window_no);
+    sceneClearPage(g_magSystem.getScene(), (unsigned int)arg0->m_window_no);
     msgWinOpenAll(sub);
     msgWinShowText((MsgWin *)sub, 0, arg0->m_msgPtr, arg0->m_rect.m_unk14);
 }
@@ -1417,7 +1417,7 @@ TskAttachCtor::TskAttachCtor(unsigned int arg1, int *arg2, const char *arg3)
     : m_oid(arg1)
 {
     vt = (void *)&_vt$9TskAttach;
-    m_chrID = gamGetChrID(&D_007812C0, arg1);
+    m_chrID = gamGetChrID(&g_gamMan, arg1);
     m_nodeName = arg3;
     m_attachID = *arg2;
 }
@@ -1435,8 +1435,8 @@ int TskAttach::exec(int, int, void *)
     TskAttach *arg0 = this;
     struct { char pad0[48]; int sp30; } stack;
 
-    D_006E9840.getActorNodeMatrix(arg0->m_chrID, (tag_I3dMatrixF4x4_s *)&stack, arg0->m_nodeName);
-    D_006E9840.m_scene.setLightParam(2, arg0->m_attachID, 0, (float *)&stack.sp30, 0);
+    g_magSystem.getActorNodeMatrix(arg0->m_chrID, (tag_I3dMatrixF4x4_s *)&stack, arg0->m_nodeName);
+    g_magSystem.m_scene.setLightParam(2, arg0->m_attachID, 0, (float *)&stack.sp30, 0);
     return 0;
 }
 
@@ -1447,10 +1447,10 @@ extern "C" int objIsNear(unsigned int arg0, unsigned int arg1, float fparg0)
     TskVec4 pos0;
     TskVec4 rot0;
 
-    gamGetPos(&D_007812C0, arg1, (float *)&pos1);
-    gamGetRot(&D_007812C0, arg0, (float *)&rot0);
-    gamGetPos(&D_007812C0, arg0, (float *)&pos0);
-    pos1.f[3] = gamGetRadius(&D_007812C0, arg1, 0);
+    gamGetPos(&g_gamMan, arg1, (float *)&pos1);
+    gamGetRot(&g_gamMan, arg0, (float *)&rot0);
+    gamGetPos(&g_gamMan, arg0, (float *)&pos0);
+    pos1.f[3] = gamGetRadius(&g_gamMan, arg1, 0);
     pos0.f[3] = fparg0;
     hit.m_origin_pos = pos0.f;
     hit.m_dir = 0;
@@ -1464,13 +1464,13 @@ extern "C" int objIsNearNode(unsigned int arg0, unsigned int arg1, int arg2, flo
     TskVec4 pos0;
     TskVec4 pos1;
     UtlHitLine hit;
-    DogActor *actor = &D_006FE6A0[gamGetChrID(&D_007812C0, arg0)];
+    DogActor *actor = &D_006FE6A0[gamGetChrID(&g_gamMan, arg0)];
 
     int idx = actor->getNodeIndexByName((const char *)arg2);
     pos0.f[0] = pos0.f[1] = pos0.f[2] = 0.0f;
     pos0.f[3] = 1.0f;
     actor->vfunc18(*(DogVector *)&pos0, idx);
-    gamGetPos(&D_007812C0, arg1, (float *)&pos1);
+    gamGetPos(&g_gamMan, arg1, (float *)&pos1);
     pos1.f[3] = 50.0f;
     pos0.f[3] = fparg0;
     hit.m_origin_pos = pos0.f;
@@ -1483,11 +1483,11 @@ extern "C" int objIsNearNode(unsigned int arg0, unsigned int arg1, int arg2, flo
 
 extern "C" int objGetNodePos(unsigned int arg0, float *arg1, const char *arg2)
 {
-    DogActor *actor = (DogActor *)gamGetActor(&D_007812C0, arg0);
+    DogActor *actor = (DogActor *)gamGetActor(&g_gamMan, arg0);
     if (actor == 0) {
         return 0;
     }
-    if (D_007812C0.m_sysFlg2 & 0x3000) {
+    if (g_gamMan.m_sysFlg2 & 0x3000) {
         return 0;
     }
     int idx = actor->getNodeIndexByName(arg2);
@@ -1506,7 +1506,7 @@ extern "C" int objGetNodePos(unsigned int arg0, float *arg1, const char *arg2)
 }
 
 extern "C" int objPutLimbBack(int arg0, unsigned int arg1) {
-    ACHRstat *obj = D_007812C0.getACHRstat(arg0);
+    ACHRstat *obj = g_gamMan.getACHRstat(arg0);
     int id = obj->m_chrID;
     int node = -1;
     switch (arg1) {

@@ -4,7 +4,7 @@
 #include "bed/bedmemory.h"
 #include "sdk/string.h"
 
-extern BedMemory D_006E9800;     // the global heap
+extern BedMemory g_bedMemory;     // the global heap
 
 // The size of one light of each type (8 entries in the game).
 static const int sLightSize[8] = { 16, 32, 32, 64, 48, 48 };
@@ -388,7 +388,7 @@ void DogLightPool::freeLights()
     ASSERT(0);
     for (int i = 0; i < DOG_MAX_LIGHT_TYPE; i++) {
         if (m_light[i]) {
-            D_006E9800.free(m_light[i]);
+            g_bedMemory.free(m_light[i]);
         }
     }
     clear();
@@ -398,7 +398,7 @@ void DogLightPool::freeLights()
 void DogLightPool::release()
 {
     if (m_data) {
-        D_006E9800.free(m_data);
+        g_bedMemory.free(m_data);
     }
     clear();
 }
@@ -434,7 +434,7 @@ int DogLightPool::add(int theType)
         return -1;
     }
     int size = sLightSize[theType];
-    void *a = D_006E9800.alloc((m_num[theType] + 1) * size, -1);
+    void *a = g_bedMemory.alloc((m_num[theType] + 1) * size, -1);
 
     ASSERT(a);
     if (a == 0) {
@@ -442,7 +442,7 @@ int DogLightPool::add(int theType)
     }
     if (m_light[theType]) {
         memcpy(a, m_light[theType], m_num[theType] * size);
-        D_006E9800.free(m_light[theType]);
+        g_bedMemory.free(m_light[theType]);
         m_light[theType] = 0;
     }
     memset((char *)a + m_num[theType] * size, 0, size);
@@ -516,7 +516,7 @@ int DogLightPool::init()
 
 
     ASSERT(m_data == __null);
-    m_data = D_006E9800.alloc(size, -1);
+    m_data = g_bedMemory.alloc(size, -1);
 
 
 
@@ -594,13 +594,13 @@ void DogLightPool::init(const int *theNum)
     freeLights();
     for (int i = 0; i < DOG_MAX_LIGHT_TYPE; i++) {
         if (m_light[i]) {
-            D_006E9800.free(m_light[i]);
+            g_bedMemory.free(m_light[i]);
             m_light[i] = 0;
         }
         m_num[i] = 0;
         if (theNum[i]) {
             int size = sLightSize[i] * theNum[i];
-            void *p = D_006E9800.alloc(size, -1);
+            void *p = g_bedMemory.alloc(size, -1);
             ASSERT(p);
             memset(p, 0, size);
             m_light[i] = p;

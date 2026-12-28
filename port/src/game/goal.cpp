@@ -95,8 +95,8 @@ static int chapterOf(int step) { return step >= NIGHT && step < 6000 ? NIGHT : s
 
 void ror_enhance_goal()
 {
-    if (g_enhance.goal == 0.0f || D_007A4440.m_varBufA == 0) return;
-    const int step = ((const GamSysWork *)D_007A4440.m_varBufA)->m_storyStep;
+    if (g_enhance.goal == 0.0f || g_scrMan.m_varBufA == 0) return;
+    const int step = ((const GamSysWork *)g_scrMan.m_varBufA)->m_storyStep;
     const char *line = 0;
     for (unsigned int i = 0; i < sizeof kGoals / sizeof kGoals[0]; i++)
         if (kGoals[i].step <= step && chapterOf(kGoals[i].step) == chapterOf(step)) line = kGoals[i].line;

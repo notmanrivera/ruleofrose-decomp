@@ -184,7 +184,7 @@ extern "C" void mnuBaseSetCamera(MnuBase *arg0, float fparg0, float fparg1)
     MagScene *scene;
     DogCamera *cam;
 
-    gamPushCamera(&D_007812C0);
+    gamPushCamera(&g_gamMan);
     cam = reinterpret_cast<MagScene *>(arg0->m_scene)->getCamera();
     register float zero PS2_REG("$f0") = 0.0f;
     cam->m_dirty = 1;
@@ -202,7 +202,7 @@ extern "C" void mnuBaseSetCamera(MnuBase *arg0, float fparg0, float fparg1)
 void MnuBase::restoreCamera()
 {
     sceneSetFarClip(reinterpret_cast<MagScene *>(m_scene), m_savedFov);
-    gamPopCamera(&D_007812C0);
+    gamPopCamera(&g_gamMan);
 }
 
 extern "C" void mnuBaseBeginDraw(MnuBase *arg0, I3dRenderStage *arg1)
@@ -416,7 +416,7 @@ extern "C" void mnuBaseScreenToPlane(MnuBase *arg0, float *arg1, float *arg2)
 
 extern "C" void mnuBaseHoldNoise(MnuBase *arg0)
 {
-    GamMan *manager = &D_007812C0;
+    GamMan *manager = &g_gamMan;
     if (~manager->m_noiseSaved == 0) {
         arg0->m_flags = arg0->m_flags | 0x10;
         gamHoldNoise(manager, 0);
@@ -430,7 +430,7 @@ extern "C" void mnuBasePutNoiseBack(MnuBase *arg0)
     temp_v1 = arg0->m_flags;
     if (temp_v1 & 0x10) {
         arg0->m_flags = temp_v1 & ~0x10;
-        gamHoldNoise(&D_007812C0, 1);
+        gamHoldNoise(&g_gamMan, 1);
     }
 }
 
@@ -469,7 +469,7 @@ extern "C" void closeRpk__7mnuBase(MnuBase *arg0)
 // (unk/MnuPBook.cpp) only matches when these come from another file.
 extern "C" void *memmove(void *, const void *, size_t);
 struct PBookHeap;
-extern PBookHeap *D_0029BFB4;
+extern PBookHeap *g_pbookHeap;
 
 extern "C" void mnuBaseRequestFile(MnuBase *arg0, char *arg1, int arg2, int arg3)
 {
@@ -898,19 +898,19 @@ void pbookHeapCreate()
 {
     PBookHeap *temp_v0;
 
-    temp_v0 = (PBookHeap *)((BedMemory *)&D_006E9800)->alloc(sizeof(PBookHeap), -1);
-    D_0029BFB4 = temp_v0;
+    temp_v0 = (PBookHeap *)((BedMemory *)&g_bedMemory)->alloc(sizeof(PBookHeap), -1);
+    g_pbookHeap = temp_v0;
     memset(temp_v0, 0, sizeof(PBookHeap));
-    D_0029BFB4->entries[0].top = D_0029BFB4->data;
-    D_0029BFB4->entries[0].size = 0x100000;
-    D_0029BFB4->entries[0].flags = 1;
+    g_pbookHeap->entries[0].top = g_pbookHeap->data;
+    g_pbookHeap->entries[0].size = 0x100000;
+    g_pbookHeap->entries[0].flags = 1;
 }
 
 void pbookHeapDestroy()
 {
-    if (D_0029BFB4 != 0) {
-        ((BedMemory *)&D_006E9800)->free(D_0029BFB4);
-        D_0029BFB4 = 0;
+    if (g_pbookHeap != 0) {
+        ((BedMemory *)&g_bedMemory)->free(g_pbookHeap);
+        g_pbookHeap = 0;
     }
 }
 
@@ -922,7 +922,7 @@ extern "C" char *mnuHeapAlloc(unsigned int size)
     int i;
 
     size = (size + 0xF) >> 4 << 4;
-    p = D_0029BFB4->entries;
+    p = g_pbookHeap->entries;
     best = 0;
     bestdiff = -1;
     for (i = 0x7F; i >= 0; i--, p++) {
@@ -935,7 +935,7 @@ extern "C" char *mnuHeapAlloc(unsigned int size)
         return 0;
     }
     if (bestdiff != 0) {
-        p = D_0029BFB4->entries;
+        p = g_pbookHeap->entries;
         i = 0;
         if (((p->flags ^ 1) & 1) == 0) {
             do {
@@ -963,7 +963,7 @@ extern "C" char *mnuHeapAlloc(unsigned int size)
 
 extern "C" void mnuHeapFree(char *arg0)
 {
-    PBookHeapEnt *p = D_0029BFB4->entries;
+    PBookHeapEnt *p = g_pbookHeap->entries;
     for (int i = 0; i < 0x80; i++, p++) {
         if ((p->flags & 3) == 3 && p->top == arg0) {
             p->flags &= ~2;
@@ -980,7 +980,7 @@ extern "C" void mnuHeapJoin()
     int j;
 
     i = 0;
-    p = D_0029BFB4->entries;
+    p = g_pbookHeap->entries;
     do {
         if ((p->flags & 3) == 1) {
             do {

@@ -73,42 +73,42 @@ extern "C" void gamStopGlint(GamMan *, int);
 
 extern unsigned int D_007A3DD8;
 extern int D_002D8F60;
-extern GamTaskMan D_007A3D80;
-extern BedMemory D_006E9800;
+extern GamTaskMan g_gamTaskMan;
+extern BedMemory g_bedMemory;
 extern const char D_002FD640[];
 
-extern ACHRstat::GetterSlot D_002FC418;
-extern ACHRstat::GetterSlot D_002FC420;
-extern ACHRstat::GetterSlot D_002FC428;
-extern ACHRstat::GetterSlot D_002FC430;
-extern ACHRstat::GetterSlot D_002FC438;
-extern ACHRstat::GetterSlot D_002FC440;
-extern ACHRstat::GetterSlot D_002FC448;
-extern ACHRstat::GetterSlot D_002FC450;
-extern ACHRstat::GetterSlot D_002FC458;
-extern ACHRstat::GetterSlot D_002FC460;
-extern ACHRstat::GetterSlot D_002FC468;
-extern ACHRstat::GetterSlot D_002FC470;
-extern ACHRstat::GetterSlot D_002FC478;
-extern ACHRstat::GetterSlot D_002FC480;
-extern ACHRstat::GetterSlot D_002FC488;
-extern ACHRstat::GetterSlot D_002FC490;
-extern ACHRstat::GetterSlot D_002FC498;
-extern ACHRstat::GetterSlot D_002FC4A0;
-extern ACHRstat::GetterSlot D_002FC4A8;
-extern ACHRstat::GetterSlot D_002FC4B0;
-extern ACHRstat::GetterSlot D_002FC4B8;
-extern ACHRstat::GetterSlot D_002FC4C0;
-extern ACHRstat::GetterSlot D_002FC4C8;
-extern ACHRstat::GetterSlot D_002FC4D0;
-extern ACHRstat::GetterSlot D_002FC4D8;
-extern ACHRstat::GetterSlot D_002FC4E0;
-extern ACHRstat::GetterSlot D_002FC4E8;
-extern ACHRstat::GetterSlot D_002FC4F0;
-extern ACHRstat::GetterSlot D_002FC4F8;
-extern ACHRstat::GetterSlot D_002FC500;
-extern ACHRstat::GetterSlot D_002FC508;
-extern ACHRstat::GetterSlot D_002FC510;
+extern ACHRstat::GetterSlot g_objOidGetterSlot;
+extern ACHRstat::GetterSlot s_getterUid;
+extern ACHRstat::GetterSlot s_getterChrId;
+extern ACHRstat::GetterSlot s_getterSectaId;
+extern ACHRstat::GetterSlot s_getterPos;
+extern ACHRstat::GetterSlot s_getterRot;
+extern ACHRstat::GetterSlot s_getterStat;
+extern ACHRstat::GetterSlot s_getterAreaNo;
+extern ACHRstat::GetterSlot s_getterInuFunc;
+extern ACHRstat::GetterSlot s_getterColPrm;
+extern ACHRstat::GetterSlot s_getterNameEng;
+extern ACHRstat::GetterSlot s_getterNameJpn;
+extern ACHRstat::GetterSlot s_getterIconNo;
+extern ACHRstat::GetterSlot s_getterChrIdHigh;
+extern ACHRstat::GetterSlot s_getterChrIdLow;
+extern ACHRstat::GetterSlot s_getterSmellUidFirst;
+extern ACHRstat::GetterSlot s_getterSmellUidSecond;
+extern ACHRstat::GetterSlot s_getterSmellUidThird;
+extern ACHRstat::GetterSlot s_getterSmellRange;
+extern ACHRstat::GetterSlot s_getterScale;
+extern ACHRstat::GetterSlot s_getterMenuOffsetPos;
+extern ACHRstat::GetterSlot s_getterMenuOffsetRot;
+extern ACHRstat::GetterSlot s_getterNodeName;
+extern ACHRstat::GetterSlot s_getterMoveType;
+extern ACHRstat::GetterSlot s_getterOffsetRot;
+extern ACHRstat::GetterSlot s_getterLp;
+extern ACHRstat::GetterSlot s_getterMaxLp;
+extern ACHRstat::GetterSlot s_getterSt;
+extern ACHRstat::GetterSlot s_getterDef;
+extern ACHRstat::GetterSlot s_getterAvoid;
+extern ACHRstat::GetterSlot s_getterAgi;
+extern ACHRstat::GetterSlot s_getterNeckRotRange;
 
 extern "C" void valueTableDtor(GamTrg0 *arg0, int arg1)
 {
@@ -253,7 +253,7 @@ extern "C" void objSetPos(ObjStat *arg0, float *arg1)
         actor->m_dirty = 1;
         SctCell *secta = arg0->m_secta;
         if (secta == 0 || (arg0->m_flg & 0x40)) {
-            objSetSector(arg0, gamFindSector(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
+            objSetSector(arg0, gamFindSector(&g_gamMan, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
         }
     }
 }
@@ -265,13 +265,13 @@ extern "C" void objSetRot(ObjStat *arg0, float *arg1)
     arg0->m_rotParam[1] = arg1[1];
     arg0->m_rotParam[2] = arg1[2];
     if (chrID != -1) {
-        D_006E9840.setActorRot(chrID, arg0->m_rotParam);
+        g_magSystem.setActorRot(chrID, arg0->m_rotParam);
     }
 }
 
 extern "C" int objMoveTo(ObjStat *arg0, float *arg1)
 {
-    SctCell *a = gamFindSector(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *a = gamFindSector(&g_gamMan, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     if (a != 0) {
         objSetSector(arg0, a);
         arg1[1] = arg0->m_posParam[1];
@@ -283,15 +283,15 @@ extern "C" int objMoveTo(ObjStat *arg0, float *arg1)
 
 extern "C" int objCanStandAt(ObjStat *arg0, float *arg1)
 {
-    return gamFindSector(&D_007812C0, arg1, arg0->m_secta,
+    return gamFindSector(&g_gamMan, arg1, arg0->m_secta,
                            (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2) != 0;
 }
 
 extern "C" void objPutOnGround(ObjStat *arg0, float *arg1)
 {
-    SctCell *secta = gamFindSector(&D_007812C0, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *secta = gamFindSector(&g_gamMan, arg1, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     objSetSector(arg0, secta);
-    float y = gamGetGroundY(&D_007812C0, secta, arg1, 0);
+    float y = gamGetGroundY(&g_gamMan, secta, arg1, 0);
     if (y != 100000.0f) {
         arg1[1] = y;
     }
@@ -304,9 +304,9 @@ extern "C" float objGetGroundHeight(ObjStat *arg0)
 
     if (arg0->m_secta == 0) {
         int r = oidIsCharacter((unsigned int)arg0->m_oid);
-        gamUseSectorLayer(&D_007812C0, r);
-        var_s2 = gamFindSectorAt(&D_007812C0, arg0->m_posParam, 0);
-        gamUseSectorLayer(&D_007812C0, 0);
+        gamUseSectorLayer(&g_gamMan, r);
+        var_s2 = gamFindSectorAt(&g_gamMan, arg0->m_posParam, 0);
+        gamUseSectorLayer(&g_gamMan, 0);
         if (var_s2 != 0) {
             objSetSector(arg0, var_s2);
         } else {
@@ -314,7 +314,7 @@ extern "C" float objGetGroundHeight(ObjStat *arg0)
         }
     }
     objGetPos(arg0, arg0->m_posParam);
-    return gamGetGroundY(&D_007812C0, var_s2, arg0->m_posParam, 0);
+    return gamGetGroundY(&g_gamMan, var_s2, arg0->m_posParam, 0);
 }
 
 extern "C" int objSetSector(ObjStat *arg0, SctCell *arg1)
@@ -322,7 +322,7 @@ extern "C" int objSetSector(ObjStat *arg0, SctCell *arg1)
     unsigned int flg = arg0->m_flg;
     if (flg & 0x40) {
         if (!(flg & 0x10000000)) {
-            gamAddSolid(&D_007812C0, (int)arg1, arg0->m_oid);
+            gamAddSolid(&g_gamMan, (int)arg1, arg0->m_oid);
         }
         arg0->m_secta = arg1;
         arg0->m_unk110 = arg1;
@@ -351,7 +351,7 @@ extern "C" void objUpdateSector(ObjStat *arg0)
     SctCell *newSecta;
 
     if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, arg0->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = arg0->m_secta, (secta == 0)) || !(secta->m_rect[0] <= x) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3]))) {
-        newSecta = gamFindSector(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+        newSecta = gamFindSector(&g_gamMan, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             objSetSector(arg0, newSecta);
         }
@@ -360,7 +360,7 @@ extern "C" void objUpdateSector(ObjStat *arg0)
 
 extern "C" void objFindSector(ObjStat *arg0)
 {
-    SctCell *secta = gamFindSector(&D_007812C0, arg0->m_posParam, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+    SctCell *secta = gamFindSector(&g_gamMan, arg0->m_posParam, arg0->m_secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
     if (secta != 0) {
         arg0->m_unk110 = 0;
         objSetSector(arg0, secta);
@@ -379,7 +379,7 @@ extern "C" void objUpdatePos(ObjStat *arg0, float *arg1)
     float x;
     float z;
     if ((secta == 0) || (x = pos[0], !(secta->m_rect[0] <= x)) || !(x <= secta->m_rect[2]) || (z = arg0->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3])) {
-        SctCell *newSecta = gamFindSector(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
+        SctCell *newSecta = gamFindSector(&g_gamMan, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             objSetSector(arg0, newSecta);
         }
@@ -390,7 +390,7 @@ extern "C" void objSetSectorNo(ObjStat *arg0, int arg1)
 {
     float buf[4];
 
-    objSetSector(arg0, gamGetSectorCenter(&D_007812C0, arg1, buf, 0));
+    objSetSector(arg0, gamGetSectorCenter(&g_gamMan, arg1, buf, 0));
     if (arg0->m_secta != 0) {
         objSetPos(arg0, buf);
     }
@@ -532,7 +532,7 @@ extern "C" void objSetHide(ObjStat *arg0, int arg1)
 
     if (arg1 != 0) {
         if (arg0->m_flg & 0x40) {
-            gamRemoveSolid(&D_007812C0, arg0->m_oid);
+            gamRemoveSolid(&g_gamMan, arg0->m_oid);
         }
     } else {
         if (arg0->m_flg & 0x40) {
@@ -548,11 +548,11 @@ extern "C" void objSetHide(ObjStat *arg0, int arg1)
 extern "C" void objRemoveActor(ObjStat *arg0)
 {
     if (arg0->m_chrID != -1) {
-        sceneRemoveActor(D_006E9840.getScene(), arg0->m_chrID);
+        sceneRemoveActor(g_magSystem.getScene(), arg0->m_chrID);
     }
     arg0->m_chrID = -1;
     if ((((unsigned int)arg0->m_oid >> 23) & 0x1F) == 5) {
-        gamStopGlint(&D_007812C0, arg0->m_oid);
+        gamStopGlint(&g_gamMan, arg0->m_oid);
     }
 }
 
@@ -602,7 +602,7 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
 
     switch (id >> 9) {
     case 0: {
-        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
+        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
         arg0->m_unqRecord = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -619,7 +619,7 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
         break;
     }
     case 2: {
-        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
+        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
         arg0->m_unqRecord = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -634,7 +634,7 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
     }
     case 1:
     case 3: {
-        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(D_007812C0.getUnqMan(), id);
+        GamUnqA0 *p = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
         arg0->m_unqRecord = &p->m_common;
         if (p != 0) {
             arg0->m_unqInfo = &p->m_common;
@@ -659,48 +659,48 @@ extern "C" void achrInitByUid(ACHRstat *arg0, int arg1)
 extern "C" void achrInitGetters(ACHRstat *arg0)
 {
     memset(arg0->m_unk280, 0, 0x109);
-    arg0->m_getters[0] = D_002FC418;
-    arg0->m_getters[1] = D_002FC420;
-    arg0->m_getters[2] = D_002FC428;
-    arg0->m_getters[3] = D_002FC430;
-    arg0->m_getters[4] = D_002FC438;
-    arg0->m_getters[5] = D_002FC440;
-    arg0->m_getters[6] = D_002FC448;
-    arg0->m_getters[7] = D_002FC450;
-    arg0->m_getters[9] = D_002FC458;
-    arg0->m_getters[23] = D_002FC460;
-    arg0->m_getters[10] = D_002FC468;
-    arg0->m_getters[11] = D_002FC470;
-    arg0->m_getters[12] = D_002FC478;
-    arg0->m_getters[13] = D_002FC480;
-    arg0->m_getters[14] = D_002FC488;
-    arg0->m_getters[15] = D_002FC490;
-    arg0->m_getters[16] = D_002FC498;
-    arg0->m_getters[17] = D_002FC4A0;
-    arg0->m_getters[18] = D_002FC4A8;
-    arg0->m_getters[19] = D_002FC4B0;
-    arg0->m_getters[20] = D_002FC4B8;
-    arg0->m_getters[21] = D_002FC4C0;
-    arg0->m_getters[22] = D_002FC4C8;
-    arg0->m_getters[24] = D_002FC4D0;
-    arg0->m_getters[25] = D_002FC4D8;
-    arg0->m_getters[26] = D_002FC4E0;
-    arg0->m_getters[27] = D_002FC4E8;
-    arg0->m_getters[28] = D_002FC4F0;
-    arg0->m_getters[29] = D_002FC4F8;
-    arg0->m_getters[30] = D_002FC500;
-    arg0->m_getters[31] = D_002FC508;
-    arg0->m_getters[32] = D_002FC510;
+    arg0->m_getters[0] = g_objOidGetterSlot;
+    arg0->m_getters[1] = s_getterUid;
+    arg0->m_getters[2] = s_getterChrId;
+    arg0->m_getters[3] = s_getterSectaId;
+    arg0->m_getters[4] = s_getterPos;
+    arg0->m_getters[5] = s_getterRot;
+    arg0->m_getters[6] = s_getterStat;
+    arg0->m_getters[7] = s_getterAreaNo;
+    arg0->m_getters[9] = s_getterInuFunc;
+    arg0->m_getters[23] = s_getterColPrm;
+    arg0->m_getters[10] = s_getterNameEng;
+    arg0->m_getters[11] = s_getterNameJpn;
+    arg0->m_getters[12] = s_getterIconNo;
+    arg0->m_getters[13] = s_getterChrIdHigh;
+    arg0->m_getters[14] = s_getterChrIdLow;
+    arg0->m_getters[15] = s_getterSmellUidFirst;
+    arg0->m_getters[16] = s_getterSmellUidSecond;
+    arg0->m_getters[17] = s_getterSmellUidThird;
+    arg0->m_getters[18] = s_getterSmellRange;
+    arg0->m_getters[19] = s_getterScale;
+    arg0->m_getters[20] = s_getterMenuOffsetPos;
+    arg0->m_getters[21] = s_getterMenuOffsetRot;
+    arg0->m_getters[22] = s_getterNodeName;
+    arg0->m_getters[24] = s_getterMoveType;
+    arg0->m_getters[25] = s_getterOffsetRot;
+    arg0->m_getters[26] = s_getterLp;
+    arg0->m_getters[27] = s_getterMaxLp;
+    arg0->m_getters[28] = s_getterSt;
+    arg0->m_getters[29] = s_getterDef;
+    arg0->m_getters[30] = s_getterAvoid;
+    arg0->m_getters[31] = s_getterAgi;
+    arg0->m_getters[32] = s_getterNeckRotRange;
 }
 
 extern "C" void achrRemove(ACHRstat *arg0)
 {
     objRemoveActor(arg0);
-    if (taskIsAlive(&D_007A3D80, arg0->m_avoidTaskID) != 0) {
-        taskKill(&D_007A3D80, arg0->m_avoidTaskID);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_avoidTaskID) != 0) {
+        taskKill(&g_gamTaskMan, arg0->m_avoidTaskID);
     }
-    if (taskIsAlive(&D_007A3D80, arg0->m_colGrowTaskID) != 0) {
-        taskKill(&D_007A3D80, arg0->m_colGrowTaskID);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_colGrowTaskID) != 0) {
+        taskKill(&g_gamTaskMan, arg0->m_colGrowTaskID);
     }
 }
 
@@ -719,7 +719,7 @@ extern "C" void achrStop(ACHRstat *arg0, int arg1)
 
 extern "C" int achrIsMoveDone(ACHRstat *arg0)
 {
-    if (taskIsAlive(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_mtnTaskID) != 0) {
         return ((TskMtnMove *)arg0->m_mtnTask)->isMotionDone();
     }
     return 0;
@@ -757,17 +757,17 @@ extern "C" void func_001DA074(ACHRstat *theStat) {
 
 extern "C" void achrEndTasks(ACHRstat *arg0)
 {
-    if (taskIsAlive(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
-        taskKill(&D_007A3D80, arg0->m_mtnTaskID);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_mtnTaskID) != 0) {
+        taskKill(&g_gamTaskMan, arg0->m_mtnTaskID);
     }
-    if (taskIsAlive(&D_007A3D80, arg0->m_moveTaskID) != 0) {
-        taskKill(&D_007A3D80, arg0->m_moveTaskID);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_moveTaskID) != 0) {
+        taskKill(&g_gamTaskMan, arg0->m_moveTaskID);
     }
-    if (taskIsAlive(&D_007A3D80, arg0->m_actionTaskID) != 0) {
-        taskKill(&D_007A3D80, arg0->m_actionTaskID);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_actionTaskID) != 0) {
+        taskKill(&g_gamTaskMan, arg0->m_actionTaskID);
     }
-    if (taskIsAlive(&D_007A3D80, arg0->m_rotTaskID) != 0) {
-        taskKill(&D_007A3D80, arg0->m_rotTaskID);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_rotTaskID) != 0) {
+        taskKill(&g_gamTaskMan, arg0->m_rotTaskID);
     }
     arg0->m_mtnTaskID = -1;
     arg0->m_moveTaskID = -1;
@@ -778,20 +778,20 @@ extern "C" void achrEndTasks(ACHRstat *arg0)
 extern "C" void achrPauseTasks(ACHRstat *arg0, int arg1, int arg2)
 {
     if (arg2 != 0) {
-        taskPause(&D_007A3D80, arg0->m_mtnTaskID, arg1);
+        taskPause(&g_gamTaskMan, arg0->m_mtnTaskID, arg1);
     }
-    taskPause(&D_007A3D80, arg0->m_moveTaskID, arg1);
-    taskPause(&D_007A3D80, arg0->m_actionTaskID, arg1);
-    taskPause(&D_007A3D80, arg0->m_rotTaskID, arg1);
+    taskPause(&g_gamTaskMan, arg0->m_moveTaskID, arg1);
+    taskPause(&g_gamTaskMan, arg0->m_actionTaskID, arg1);
+    taskPause(&g_gamTaskMan, arg0->m_rotTaskID, arg1);
 }
 
 extern "C" void achrEndMoveTasks(ACHRstat *arg0)
 {
-    if (taskIsAlive(&D_007A3D80, arg0->m_moveTaskID) != 0) {
-        taskKill(&D_007A3D80, arg0->m_moveTaskID);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_moveTaskID) != 0) {
+        taskKill(&g_gamTaskMan, arg0->m_moveTaskID);
     }
-    if (taskIsAlive(&D_007A3D80, arg0->m_actionTaskID) != 0) {
-        taskKill(&D_007A3D80, arg0->m_actionTaskID);
+    if (taskIsAlive(&g_gamTaskMan, arg0->m_actionTaskID) != 0) {
+        taskKill(&g_gamTaskMan, arg0->m_actionTaskID);
     }
     arg0->m_moveTaskID = -1;
     arg0->m_actionTaskID = -1;
@@ -1168,69 +1168,69 @@ extern "C" void achrSetValue(ACHRstat *arg0, int arg1, void *arg2)
     }
 }
 
-// D_002FC418 (0x2FC418): the end of game/gamstat's .rodata now (config/splits_manual.tsv)
+// g_objOidGetterSlot (0x2FC418): the end of game/gamstat's .rodata now (config/splits_manual.tsv)
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC420);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterUid);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC428);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterChrId);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC430);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterSectaId);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC438);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterPos);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC440);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterRot);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC448);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterStat);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC450);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterAreaNo);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC458);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterInuFunc);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC460);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterColPrm);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC468);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterNameEng);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC470);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterNameJpn);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC478);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterIconNo);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC480);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterChrIdHigh);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC488);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterChrIdLow);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC490);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterSmellUidFirst);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC498);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterSmellUidSecond);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4A0);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterSmellUidThird);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4A8);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterSmellRange);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4B0);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterScale);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4B8);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterMenuOffsetPos);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4C0);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterMenuOffsetRot);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4C8);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterNodeName);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4D0);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterMoveType);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4D8);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterOffsetRot);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4E0);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterLp);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4E8);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterMaxLp);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4F0);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterSt);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC4F8);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterDef);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC500);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterAvoid);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC508);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterAgi);
 
-INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FC510);
+INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", s_getterNeckRotRange);
 
 extern "C" void achrAddValue(ACHRstat *arg0, int arg1, int arg2)
 {
@@ -1427,7 +1427,7 @@ extern "C" void objAddWork(ObjStat *arg0, int arg1, int arg2)
 extern "C" void achrSetMotionSpeed(ACHRstat *arg0, float fparg0)
 {
     arg0->m_walkMtnSpeed = fparg0;
-    sceneSetMotionSpeed(D_006E9840.getScene(), arg0->m_chrID, fparg0);
+    sceneSetMotionSpeed(g_magSystem.getScene(), arg0->m_chrID, fparg0);
 }
 
 extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
@@ -1453,7 +1453,7 @@ extern "C" void fchrInitByUid(FCHRstat *arg0, int arg1)
         arg0->m_flg = 0;
         break;
     case 5: {
-        GamUnq200 *p = unqGetRecord(D_007812C0.getUnqMan(), id);
+        GamUnq200 *p = unqGetRecord(g_gamMan.getUnqMan(), id);
         arg0->m_scrBit = 0;
         arg0->m_unk288 = p;
         register void *sub PS2_REG("$5") = p->m_sub80;
@@ -1659,7 +1659,7 @@ extern "C" void fchrSetPos(ObjStat *arg0, float *arg1)
     }
     SctCell *secta = arg0->m_secta;
     if ((secta == 0) || (arg0->m_flg & 0x40)) {
-        objSetSector(arg0, gamFindSector(&D_007812C0, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
+        objSetSector(arg0, gamFindSector(&g_gamMan, pos, secta, (((unsigned int)arg0->m_oid >> 0x17) & 0x1F) == 2));
     }
 }
 
@@ -1670,7 +1670,7 @@ extern "C" void fchrSetRot(ObjStat *arg0, float *arg1)
     arg0->m_rotParam[1] = arg1[1];
     arg0->m_rotParam[2] = arg1[2];
     if (chrID != -1) {
-        D_006E9840.setActorRot(chrID, arg0->m_rotParam);
+        g_magSystem.setActorRot(chrID, arg0->m_rotParam);
     }
 }
 
@@ -1682,11 +1682,11 @@ extern "C" int mapGetName(GamMapObj *arg0, unsigned int arg1, int arg2)
 {
     WrdRoom *info;
 
-    if (gamGetMapNo(&D_007812C0) != -1) {
+    if (gamGetMapNo(&g_gamMan) != -1) {
         if (arg2 == -1) {
-            info = wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
+            info = wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
         } else {
-            info = wrdGetRoom(&D_00298EE0, arg2);
+            info = wrdGetRoom(&g_wrdSrv, arg2);
         }
         if (info != 0) {
             switch (arg1) {
@@ -1710,7 +1710,7 @@ extern "C" float mapGetOriginX(GamMapObj *)
     float var_f0;
     WrdRoom *info;
 
-    info = wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
+    info = wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
     var_f0 = 0.0f;
     if (info != 0) {
         var_f0 = info->m_origin[0];
@@ -1723,7 +1723,7 @@ extern "C" float mapGetOriginZ(GamMapObj *)
     float var_f0;
     WrdRoom *info;
 
-    info = wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
+    info = wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
     var_f0 = 0.0f;
     if (info != 0) {
         var_f0 = info->m_origin[2];
@@ -1737,13 +1737,13 @@ extern "C" void mapConvertPos(GamMapObj *arg0, unsigned int arg1, float *arg2, i
 
     switch (arg1) {
     case 0:
-        wrdWorldToRoom(&D_00298EE0, arg2, (const float *)arg3, gamGetMapNo(&D_007812C0));
+        wrdWorldToRoom(&g_wrdSrv, arg2, (const float *)arg3, gamGetMapNo(&g_gamMan));
         return;
     case 1:
-        wrdRoomToWorld(&D_00298EE0, arg2, gamGetMapNo(&D_007812C0), (const float *)arg3);
+        wrdRoomToWorld(&g_wrdSrv, arg2, gamGetMapNo(&g_gamMan), (const float *)arg3);
         return;
     case 2:
-        info = wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
+        info = wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
         arg2[0] = info->m_origin[0];
         arg2[1] = 0.0f;
         arg2[2] = info->m_origin[2];
@@ -1759,7 +1759,7 @@ static inline void getPcPos_1DBB38(GamMan *g, float *dst) { vu0CopyVector(dst, g
 extern "C" void mapGetPcScreenPos(GamMapObj *arg0, int arg1, float *arg2)
 {
     float pos[4] __attribute__((aligned(16)));
-    getPcPos_1DBB38(&D_007812C0, pos);
+    getPcPos_1DBB38(&g_gamMan, pos);
     mapToScreen(arg0, arg1, pos, arg2);
 }
 
@@ -1769,8 +1769,8 @@ extern "C" void mapWorldToScreen(GamMapObj *arg0, int arg1, const float *arg2, f
     float ofsX = mapGetOriginX(arg0);
     float ofsZ = mapGetOriginZ(arg0);
     vu0CopyVector(v, arg2);
-    v[0] = (D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_W] * -(v[0] + ofsX)) / D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_W] + D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_X];
-    v[2] = (D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_H] * (v[2] + ofsZ)) / D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_D] + D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_Y];
+    v[0] = (g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_W] * -(v[0] + ofsX)) / g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_W] + g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_X];
+    v[2] = (g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_H] * (v[2] + ofsZ)) / g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_D] + g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_Y];
     vu0CopyVector(arg3, v);
 }
 
@@ -1779,8 +1779,8 @@ extern "C" void mapToScreen(GamMapObj *arg0, int arg1, const float *arg2, float 
 {
     float v[4] __attribute__((aligned(16)));
     vu0CopyVector(v, arg2);
-    v[0] = (D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_W] * -v[0]) / D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_W] + D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_X];
-    v[2] = (D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_H] * v[2]) / D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_D] + D_002FC748[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_Y];
+    v[0] = (g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_W] * -v[0]) / g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_W] + g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_X];
+    v[2] = (g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_H] * v[2]) / g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_WORLD_D] + g_mapScaleTable[arg1 * MAPSCALE_NUM + MAPSCALE_MAP_Y];
     vu0CopyVector(arg3, v);
 }
 
@@ -1788,7 +1788,7 @@ extern "C" void mapToScreen(GamMapObj *arg0, int arg1, const float *arg2, float 
 extern "C" void mapReadInfo(GamMapObj *arg0, void *)
 {
     WrdRoom *info =
-        wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
+        wrdGetRoom(&g_wrdSrv, gamGetMapNo(&g_gamMan));
     if (info == 0) {
         arg0->m_floorNo = 0;
         return;
@@ -1802,10 +1802,10 @@ extern "C" void func_001DBD4C(void) {
 
 extern "C" int mapGetPlace(GamMapObj *arg0)
 {
-    if (!D_007812C0.chkSysFlg2(0x40000)) {
+    if (!g_gamMan.chkSysFlg2(0x40000)) {
         return arg0->m_placeNo;
     }
-    return D_007812C0.m_diffPlace;
+    return g_gamMan.m_diffPlace;
 }
 
 static inline bool chkGameFlag(unsigned int flags, unsigned int mask)
@@ -1817,10 +1817,10 @@ extern "C" int mapGetFloor(GamMapObj *arg0)
 {
     int ret;
 
-    if (D_007812C0.chkSysFlg2(0x40000)) {
+    if (g_gamMan.chkSysFlg2(0x40000)) {
         ret = 1;
     } else {
-        unsigned int flags = D_007B2060->m_words[6];
+        unsigned int flags = g_magGameBits->m_words[6];
         if (chkGameFlag(flags, 1)) {
             ret = 1;
         } else if (chkGameFlag(flags, 2)) {
@@ -1846,11 +1846,11 @@ extern "C" int mapGetMarkers(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
     float v0[4] __attribute__((aligned(16)));
     float v1[4] __attribute__((aligned(16)));
 
-    if (!D_007812C0.chkSysFlg2(0x40000)) {
-        int s1 = gamGetPlaceNo(&D_007812C0);
+    if (!g_gamMan.chkSysFlg2(0x40000)) {
+        int s1 = gamGetPlaceNo(&g_gamMan);
         arg2->m_kind = 1;
-        pcPosOf(&D_007812C0, v0);
-        pcRotOf(&D_007812C0, v1);
+        pcPosOf(&g_gamMan, v0);
+        pcRotOf(&g_gamMan, v1);
         mapWorldToScreen(arg0, s1, v0, arg2->m_pos);
         arg2->m_yaw = v1[1];
         arg2++;
@@ -1885,7 +1885,7 @@ extern "C" void unqInit(GamUnqMan *arg0, GamTrgUnqHeader *arg1)
     arg0->m_a9 = (GamUnqC0_B0 *)(base + (off[9] - off0));
 }
 
-extern const float D_002FC748[26] ALIGNED(8) = {
+extern const float g_mapScaleTable[26] ALIGNED(8) = {
 38400,6400,3072,512,24,514,6400,6400,512,512,128,354,6400,6400,512,512,155,185,0,0,0,0,0,0,0,0};
 
 extern "C" GamUnq200 *unqGetRecord(GamUnqMan *arg0, unsigned short arg1)
@@ -3043,7 +3043,7 @@ extern const char trgSourceFile[] ALIGNED(16) = "game/gamtrg.cpp";
 
 extern "C" GamTrgCopy64 *trgCopy(GamTrgMan *arg0, const GamTrgCopy64 *arg1)
 {
-    GamTrgCopy64 *p = (GamTrgCopy64 *)D_006E9800.alloc(0xB0, trgSourceFile, 0x62, 0, 1);
+    GamTrgCopy64 *p = (GamTrgCopy64 *)g_bedMemory.alloc(0xB0, trgSourceFile, 0x62, 0, 1);
     *p = *arg1;
     return p;
 }
@@ -3056,7 +3056,7 @@ extern "C" void trgRegister(GamTrgMan *arg0, GamTrgElem *arg1, int arg2, int arg
         arg1->m_flg |= 0x400000;
     }
     if (arg2 != 0) {
-        arg1->m_id = gamMakeOid(&D_007812C0, 0, 0xD, arg3);
+        arg1->m_id = gamMakeOid(&g_gamMan, 0, 0xD, arg3);
     }
     it = arg0->m_list0.begin();
     last = arg0->m_list0.end();
@@ -3204,7 +3204,7 @@ extern "C" void trgDropActive(GamTrgMan *arg0, int arg1)
 extern "C" int trgFindDropped(GamTrgMan *arg0, float *arg1, unsigned short arg2)
 {
     GamDynPool<ObjStat *> list(8);
-    gamListFchrNear(&D_007812C0, (GamVec3 *)arg1, &list, 5, 0x8000, 0x04000001, 50.0f);
+    gamListFchrNear(&g_gamMan, (GamVec3 *)arg1, &list, 5, 0x8000, 0x04000001, 50.0f);
     if (list.size() != 0) {
         GamDynPool<ObjStat *>::iterator last = list.end();
         int count = 0;
@@ -3242,17 +3242,17 @@ extern "C" void trgActivate(GamTrgMan *arg0, GamTrgElem arg1)
         arg1.m_nextTime = D_007A3DD8 + arg1.m_interval;
     }
     if (arg1.m_flg & 0x82C00) {
-        if (gamExists(&D_007812C0, arg1.m_actorOid) == 0) {
+        if (gamExists(&g_gamMan, arg1.m_actorOid) == 0) {
             return;
         }
-        arg1.m_chr1 = gamGetChrID(&D_007812C0, arg1.m_actorOid);
-        arg1.m_chr2 = gamGetChrID(&D_007812C0, arg1.m_oid2);
+        arg1.m_chr1 = gamGetChrID(&g_gamMan, arg1.m_actorOid);
+        arg1.m_chr2 = gamGetChrID(&g_gamMan, arg1.m_oid2);
     }
     if (arg1.m_flg & 0x5000) {
-        if (gamExists(&D_007812C0, arg1.m_actorOid) == 0) {
+        if (gamExists(&g_gamMan, arg1.m_actorOid) == 0) {
             arg1.m_chr1 = -1;
         } else {
-            arg1.m_chr1 = gamGetChrID(&D_007812C0, arg1.m_actorOid);
+            arg1.m_chr1 = gamGetChrID(&g_gamMan, arg1.m_actorOid);
         }
     }
     if (arg1.m_flg & 0x80002) {
@@ -3400,8 +3400,8 @@ extern "C" bool trgIsInPolygon(GamTrgMan *arg0, const float *arg1, const GamTrgV
 
 extern "C" void pcPlayLastMotion(GamTrgMan *)
 {
-    int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    objPlayMotion(oid, D_007812C0.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);
+    int oid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
+    objPlayMotion(oid, g_gamMan.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);
 }
 
 extern "C" void trgCallAtPc(GamTrgMan *arg0)
@@ -3409,9 +3409,9 @@ extern "C" void trgCallAtPc(GamTrgMan *arg0)
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
     float pos[4];
-    int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
+    int oid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
 
-    gamGetPos(&D_007812C0, oid, pos);
+    gamGetPos(&g_gamMan, oid, pos);
     if (arg0->m_list1.size() != 0) {
         it = arg0->m_list1.begin();
         last = arg0->m_list1.end();
@@ -3420,7 +3420,7 @@ extern "C" void trgCallAtPc(GamTrgMan *arg0)
                 (*it).m_minX <= pos[0] && pos[0] <= (*it).m_maxX &&
                 (*it).m_minZ <= pos[2] && pos[2] <= (*it).m_maxZ &&
                 (*it).m_scrId != 0 && (*it).m_scrFunc != 0) {
-                scrRunNamed(&D_007A4440, (*it).m_scrId, (*it).m_scrFunc, (*it).m_actorOid, 2, 0, (*it).m_id, D_002FD640);
+                scrRunNamed(&g_scrMan, (*it).m_scrId, (*it).m_scrFunc, (*it).m_actorOid, 2, 0, (*it).m_id, D_002FD640);
                 return;
             }
             ++it;
@@ -3433,8 +3433,8 @@ extern "C" void trgMarkAtPc(GamTrgMan *arg0)
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
     float pos[4];
-    int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    gamGetPos(&D_007812C0, oid, pos);
+    int oid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
+    gamGetPos(&g_gamMan, oid, pos);
     if (arg0->m_list1.size() != 0) {
         it = arg0->m_list1.begin();
         last = arg0->m_list1.end();
@@ -3456,15 +3456,15 @@ extern "C" void trgMarkAtPc(GamTrgMan *arg0)
 #endif
 extern "C" int trgCheckButton(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg1, unsigned int *arg2)
 {
-    if (!D_007812C0.chkSysFlg(4)) {
+    if (!g_gamMan.chkSysFlg(4)) {
         return 0;
     }
-    MagSystem *ms = &D_006E9840;
+    MagSystem *ms = &g_magSystem;
     int mode = ms->getPcState();
     if (mode < 5 || mode > 7) {
         return 0;
     }
-    if (taskIsAlive(&D_007A3D80, D_007812C0.m_itemUseTaskID) != 0) {
+    if (taskIsAlive(&g_gamTaskMan, g_gamMan.m_itemUseTaskID) != 0) {
         return 0;
     }
     BedPad *pad = ms->m_pad_ref[0].m_pad;
@@ -3497,7 +3497,7 @@ extern "C" int func_001445D0();
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" void gamHoldPcMotion(GamMan *);
 extern "C" void gamControlOn(GamMan *, int);
-extern float D_002D8F64;
+extern float g_trgHitAngle;
 
 // theAngle brought into -pi..pi.
 static inline float normAngle(float theAngle)
@@ -3560,7 +3560,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
 #endif
             float dx, dy, dz;
             if (flg & 3) {
-                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                if (g_gamMan.chkSysFlg2(0x8000000)) {
                     continue;
                 }
                 unsigned int old = result;
@@ -3586,7 +3586,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 }
             }
             if (flg & 0x100) {
-                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                if (g_gamMan.chkSysFlg2(0x8000000)) {
                     continue;
                 }
                 if ((*it).m_minX <= arg1[0] && arg1[0] <= (*it).m_maxX &&
@@ -3599,14 +3599,14 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 }
             }
             if (flg & 0x1000) {
-                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                if (g_gamMan.chkSysFlg2(0x8000000)) {
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
+                    if (gamExists(&g_gamMan, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
+                    (*it).m_chr1 = gamGetChrID(&g_gamMan, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3631,23 +3631,23 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 result |= 0x1000;
             }
             if (flg & 0x400) {
-                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                if (g_gamMan.chkSysFlg2(0x8000000)) {
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
+                    if (gamExists(&g_gamMan, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
+                    (*it).m_chr1 = gamGetChrID(&g_gamMan, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
                 }
                 if ((*it).m_chr2 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_oid2) == 0) {
+                    if (gamExists(&g_gamMan, (*it).m_oid2) == 0) {
                         continue;
                     }
-                    (*it).m_chr2 = gamGetChrID(&D_007812C0, (*it).m_oid2);
+                    (*it).m_chr2 = gamGetChrID(&g_gamMan, (*it).m_oid2);
                     if ((*it).m_chr2 == -1) {
                         continue;
                     }
@@ -3674,19 +3674,19 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             }
             if (flg & 0x80800) {
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
+                    if (gamExists(&g_gamMan, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
+                    (*it).m_chr1 = gamGetChrID(&g_gamMan, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
                 }
                 if ((*it).m_chr2 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_oid2) == 0) {
+                    if (gamExists(&g_gamMan, (*it).m_oid2) == 0) {
                         continue;
                     }
-                    (*it).m_chr2 = gamGetChrID(&D_007812C0, (*it).m_oid2);
+                    (*it).m_chr2 = gamGetChrID(&g_gamMan, (*it).m_oid2);
                     if ((*it).m_chr2 == -1) {
                         continue;
                     }
@@ -3726,27 +3726,27 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
                     continue;
                 }
-                D_002D8F64 = ang;
+                g_trgHitAngle = ang;
                 result |= 8;
             }
             if (flg & 0x2000) {
-                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                if (g_gamMan.chkSysFlg2(0x8000000)) {
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
+                    if (gamExists(&g_gamMan, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
+                    (*it).m_chr1 = gamGetChrID(&g_gamMan, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
                 }
                 if ((*it).m_chr2 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_oid2) == 0) {
+                    if (gamExists(&g_gamMan, (*it).m_oid2) == 0) {
                         continue;
                     }
-                    (*it).m_chr2 = gamGetChrID(&D_007812C0, (*it).m_oid2);
+                    (*it).m_chr2 = gamGetChrID(&g_gamMan, (*it).m_oid2);
                     if ((*it).m_chr2 == -1) {
                         continue;
                     }
@@ -3758,18 +3758,18 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
                     continue;
                 }
-                D_002D8F64 = ang;
+                g_trgHitAngle = ang;
                 result |= 0x2000;
             }
             if (flg & 0x4000) {
-                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                if (g_gamMan.chkSysFlg2(0x8000000)) {
                     continue;
                 }
                 if ((*it).m_chr1 == -1) {
-                    if (gamExists(&D_007812C0, (*it).m_actorOid) == 0) {
+                    if (gamExists(&g_gamMan, (*it).m_actorOid) == 0) {
                         continue;
                     }
-                    (*it).m_chr1 = gamGetChrID(&D_007812C0, (*it).m_actorOid);
+                    (*it).m_chr1 = gamGetChrID(&g_gamMan, (*it).m_actorOid);
                     if ((*it).m_chr1 == -1) {
                         continue;
                     }
@@ -3780,7 +3780,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
                     continue;
                 }
-                D_002D8F64 = ang;
+                g_trgHitAngle = ang;
                 result |= 0x4000;
             }
             if (flg & 0x10) {
@@ -3809,12 +3809,12 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     int n = list->m_vals[i];
                     if (n < 0) {
                         list = &ftb->m_data.m_flags;
-                        if (scrFlags(&D_007A4440)[(n & 0xFFFF) >> 5] & (1 << (n & 0x1F))) {
+                        if (scrFlags(&g_scrMan)[(n & 0xFFFF) >> 5] & (1 << (n & 0x1F))) {
                             break;
                         }
                     } else {
                         list = &ftb->m_data.m_flags;
-                        if (!(scrFlags(&D_007A4440)[(unsigned int)n >> 5] & (1 << (n & 0x1F)))) {
+                        if (!(scrFlags(&g_scrMan)[(unsigned int)n >> 5] & (1 << (n & 0x1F)))) {
                             break;
                         }
                     }
@@ -3828,39 +3828,39 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 int hi, lo, v;
                 switch ((*it).m_scrOp) {
                 case 0:
-                    if ((*it).m_scrVal != scrVars(&D_007A4440)[(*it).m_scrVar]) {
+                    if ((*it).m_scrVal != scrVars(&g_scrMan)[(*it).m_scrVar]) {
                         continue;
                     }
                     break;
                 case 1:
-                    if ((*it).m_scrVal == scrVars(&D_007A4440)[(*it).m_scrVar]) {
+                    if ((*it).m_scrVal == scrVars(&g_scrMan)[(*it).m_scrVar]) {
                         continue;
                     }
                     break;
                 case 2:
-                    if (!((*it).m_scrVal < scrVars(&D_007A4440)[(*it).m_scrVar])) {
+                    if (!((*it).m_scrVal < scrVars(&g_scrMan)[(*it).m_scrVar])) {
                         continue;
                     }
                     break;
                 case 3:
-                    if (!((*it).m_scrVal > scrVars(&D_007A4440)[(*it).m_scrVar])) {
+                    if (!((*it).m_scrVal > scrVars(&g_scrMan)[(*it).m_scrVar])) {
                         continue;
                     }
                     break;
                 case 4:
-                    if (!((*it).m_scrVal <= scrVars(&D_007A4440)[(*it).m_scrVar])) {
+                    if (!((*it).m_scrVal <= scrVars(&g_scrMan)[(*it).m_scrVar])) {
                         continue;
                     }
                     break;
                 case 5:
-                    if (!((*it).m_scrVal >= scrVars(&D_007A4440)[(*it).m_scrVar])) {
+                    if (!((*it).m_scrVal >= scrVars(&g_scrMan)[(*it).m_scrVar])) {
                         continue;
                     }
                     break;
                 case 6: {
                     lo = (*it).m_scrRange[0];
                     hi = (*it).m_scrRange[1];
-                    v = (int)scrVars(&D_007A4440)[(*it).m_scrVar];
+                    v = (int)scrVars(&g_scrMan)[(*it).m_scrVar];
                     if (v < lo || hi < v) {
                         continue;
                     }
@@ -3869,7 +3869,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 case 7: {
                     lo = (*it).m_scrRange[0];
                     hi = (*it).m_scrRange[1];
-                    v = (int)scrVars(&D_007A4440)[(*it).m_scrVar];
+                    v = (int)scrVars(&g_scrMan)[(*it).m_scrVar];
                     if (v >= lo && hi >= v) {
                         continue;
                     }
@@ -3879,27 +3879,27 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 result |= 0x8000;
             }
             if (flg & 0x10000) {
-                if (!chkScrFlag(D_007B2060->m_words, (*it).m_scrFlag & 0xFFFF)) {
+                if (!chkScrFlag(g_magGameBits->m_words, (*it).m_scrFlag & 0xFFFF)) {
                     continue;
                 }
                 result |= 0x10000;
             }
             if (flg & 0x40) {
-                if (!D_007812C0.chkSysFlg(0x2000)) {
+                if (!g_gamMan.chkSysFlg(0x2000)) {
                     continue;
                 }
                 int uid = (*it).m_uid;
-                if (uid != 0xFFFF && D_007B205C->m_useItemUid != uid) {
+                if (uid != 0xFFFF && g_gamSysWork->m_useItemUid != uid) {
                     continue;
                 }
                 result |= 0x40;
             }
             if (flg & 0x80) {
-                if (!D_007812C0.chkSysFlg2(0x80)) {
+                if (!g_gamMan.chkSysFlg2(0x80)) {
                     continue;
                 }
                 int uid = (*it).m_uid;
-                if (uid != 0xFFFF && D_007B205C->m_evtArg != uid) {
+                if (uid != 0xFFFF && g_gamSysWork->m_evtArg != uid) {
                     continue;
                 }
                 result |= 0x80;
@@ -3912,11 +3912,11 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
 #ifdef ROR_ENHANCE
                 if (!ror_enhance_looking())
 #endif
-                gamRemoveObject(&D_007812C0, oid);
+                gamRemoveObject(&g_gamMan, oid);
                 result |= 0x200;
             }
             if (flg & 0x40000) {
-                if (D_007812C0.chkSysFlg2(0x8000000)) {
+                if (g_gamMan.chkSysFlg2(0x8000000)) {
                     continue;
                 }
                 quad[0] = (const GamTrgVec2 *)&(*it).m_minX;
@@ -3968,7 +3968,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     got |= 0x200000;
                 }
                 if (flg70 & 4) {
-                    if (D_007812C0.chkSysFlg2(0x8000000)) {
+                    if (g_gamMan.chkSysFlg2(0x8000000)) {
                         continue;
                     }
                     if (!((*it).m_y - 200.0f <= arg1[1] && arg1[1] <= (*it).m_y + 200.0f)) {
@@ -3985,7 +3985,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             }
 #ifdef ROR_ENHANCE
             if (ror_enhance_looking()) {
-                if (!((flg & 0x4000000) && D_007812C0.chkSysFlg(0x10000))) {
+                if (!((flg & 0x4000000) && g_gamMan.chkSysFlg(0x10000))) {
                     ror_enhance_answers();
                 }
                 continue;
@@ -3995,12 +3995,12 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 arg0->m_list1.erase(it);
                 (*it).m_flg &= ~0x1000000;
             }
-            if ((flg & 0x4000000) && D_007812C0.chkSysFlg(0x10000)) {
+            if ((flg & 0x4000000) && g_gamMan.chkSysFlg(0x10000)) {
                 continue;
             }
             if (flg & 1) {
-                int rot = *(int *)&D_002D8F64;
-                D_007B205C->m_unk20 = rot;
+                int rot = *(int *)&g_trgHitAngle;
+                g_gamSysWork->m_unk20 = rot;
             }
             arg0->m_prevTrgNode = (int)it.m_node;
             arg0->m_list2.push_back(*it);
@@ -4018,10 +4018,10 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             if (((*act).m_flg & 0x4000000) && count >= 2 && arg0->m_touchedCount != 0) {
                 continue;
             }
-            if (!((*act).m_flg & 0x8000000) && !((*act).m_flg & 0x4000000) && D_007812C0.chkSysFlg(0x8000)) {
+            if (!((*act).m_flg & 0x8000000) && !((*act).m_flg & 0x4000000) && g_gamMan.chkSysFlg(0x8000)) {
                 continue;
             }
-            if (D_007812C0.gamIsMenuOpen() != 0) {
+            if (g_gamMan.gamIsMenuOpen() != 0) {
                 continue;
             }
             if ((*act).m_scrFunc == 0) {
@@ -4037,26 +4037,26 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             }
             if (!((*act).m_flg & bit27)) {
                 trgFlagOp(arg0, 2, (*act).m_id, 0x20000000);
-                gamControlOn(&D_007812C0, 0x8000);
+                gamControlOn(&g_gamMan, 0x8000);
                 done = 1;
 #ifdef ROR_ENHANCE
                 ror_enhance_leave((*act).m_id, (*act).m_scrFunc);
 #endif
             }
             if ((*act).m_flg & 0x40) {
-                D_007812C0.unsetSysFlg2(0x80000);
+                g_gamMan.unsetSysFlg2(0x80000);
             }
             if ((*act).m_flg & 0x280) {
-                gamHoldPcMotion(&D_007812C0);
+                gamHoldPcMotion(&g_gamMan);
             }
             if (!((*act).m_flg & bit26)) {
-                D_007812C0.setSysFlg2(0x400800);
-                int prio = D_007A3D80.m_base.m_stepCount + 0x10;
+                g_gamMan.setSysFlg2(0x400800);
+                int prio = g_gamTaskMan.m_base.m_stepCount + 0x10;
                 TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
                 frameFuncCtor(task, 0x16, 0, 0);
-                taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+                taskAdd(&g_gamTaskMan, 1, prio, 1, 0, task, 0, 0, 1);
             }
-            scrRunNamed(&D_007A4440, (*act).m_scrId, (*act).m_scrFunc, (*act).m_actorOid, 2, 0, (*act).m_id, D_002FD640);
+            scrRunNamed(&g_scrMan, (*act).m_scrId, (*act).m_scrFunc, (*act).m_actorOid, 2, 0, (*act).m_id, D_002FD640);
             arg0->m_touchedCount = count;
         }
     }

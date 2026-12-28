@@ -15,8 +15,8 @@
 #endif
 
 
-// asm .data/.bss: no code refers to the 0x30 bytes of .bss after D_006E93D4, so nothing says which file owns them.
-extern FntDataHdr *D_006E93D4;      // the loaded font of the last texture pack
+// asm .data/.bss: no code refers to the 0x30 bytes of .bss after g_loadedFontHdr, so nothing says which file owns them.
+extern FntDataHdr *g_loadedFontHdr;      // the loaded font of the last texture pack
 extern int D_007A34D4;
 extern "C" {
 void gamHoldNoise(GamMan *, int);
@@ -177,10 +177,10 @@ extern "C" int mnuRpkOpenFont(MnuRpk *arg0, const char *arg1, int arg2)
         BedPfh *pfh = sub->m_pfh;
         FntDataHdr *top = (FntDataHdr *)pfh->getFileTop(n);
         *p = top;
-        D_006E93D4 = top;
+        g_loadedFontHdr = top;
         fntSetFont(&arg0->m_canvas[font], *p);
     } else {
-        *p = D_006E93D4;
+        *p = g_loadedFontHdr;
         fntSetFont(&arg0->m_canvas[font], *p);
     }
     return 0;
@@ -1479,15 +1479,15 @@ extern "C" void mnuRpkEndPacket(MnuRpk *arg0, int arg1)
 
 extern "C" void mnuRestoreNoise(MnuRpk *)
 {
-    if (~D_007812C0.m_noiseSaved != 0) {
-        gamHoldNoise(&D_007812C0, 1);
+    if (~g_gamMan.m_noiseSaved != 0) {
+        gamHoldNoise(&g_gamMan, 1);
     }
 }
 
 extern "C" void mnuSaveNoise(MnuRpk *)
 {
-    if (~D_007812C0.m_noiseSaved == 0) {
-        gamHoldNoise(&D_007812C0, 0);
+    if (~g_gamMan.m_noiseSaved == 0) {
+        gamHoldNoise(&g_gamMan, 0);
     }
 }
 
@@ -1574,7 +1574,7 @@ extern "C" void sprFadeOut(MnuRpk *arg0, int arg1, int arg2)
 {
     int temp_v0;
 
-    sprSetColorFade(arg0, arg1, 3, arg2, D_002999B0, D_00299990);
+    sprSetColorFade(arg0, arg1, 3, arg2, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
     temp_v0 = arg1;
     arg0->m_sprTbl[temp_v0].m_vis10 = 4;
     arg0->m_sprTbl[temp_v0].m_time = arg2;

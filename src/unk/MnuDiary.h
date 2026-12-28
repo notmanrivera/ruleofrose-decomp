@@ -20,7 +20,7 @@ class MagSystem;
 struct BedPad;
 
 struct MnuDiaryInfo {
-    int m_id;                   // +0x00 (-1 terminates D_0029C368)
+    int m_id;                   // +0x00 (-1 terminates s_diaryMetaTable)
     int m_msgBase;              // +0x04
     int m_pageCount;            // +0x08
     char m_prefix[0x24];        // +0x0C

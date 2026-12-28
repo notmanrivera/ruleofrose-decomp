@@ -6,15 +6,15 @@
 extern "C" float atan2f(float, float);
 void vecDirToRot(float *theDir, float *theRot);
 float vecLength(float *v);
-extern const char *D_00298108[];
-extern const char *D_0029812C[];
+extern const char *s_bwnSubMotionNames[];
+extern const char *s_bwnNeckSubMotionNames[];
 struct SctCell;
 void vecTurnY(float *theVec, float theAngle);
 extern "C" float sceneCollideSphere(MagScene *, DogModelHit *, const float *, float);
 extern const char D_002EBB70[];
 extern "C" void bwnUpdateNeck(MagLifeBwn *);
 extern "C" void bwnReturnToFloor(MagLifeBwn *);
-extern int D_002EBB40[];
+extern int s_bwnFootstepSounds[];
 struct MagLifeBwnModeV {
     virtual void vfunc01(MagLifeBwn *);
     virtual void vfunc02(MagLifeBwn *);
@@ -39,8 +39,8 @@ extern "C" void bwnStopNeckMotion(MagLifeBwn *self);
 extern "C" void mimuPrintVec(float *);
 extern "C" int bwnPathAdvance(MagLifeBwn *, int, float);
 struct MagBwnMotions { const char *m[9]; };
-extern const MagBwnMotions D_002EBA18;
-extern const char *D_00297408[];
+extern const MagBwnMotions s_bwnBlendSubMotionTable;
+extern const char *s_bwnSubMotionBones[];
 
 extern "C" void MagLifeBwn__vfunc_16(MagLifeBwn *arg0, int arg1, int arg2, int arg3)
 {
@@ -652,8 +652,8 @@ static inline void scaleVec(DogVector &a, float k)
     a.m_w = 1.0f;
 }
 
-extern const short D_002EB980[4];
-extern const short D_002EB988[4][2];
+extern const short s_bwnTurnableStates[4];
+extern const short s_bwnTurnMotionStates[4][2];
 float vecLength(float *v);
 float vecDot(float *a, float *b);
 void vecNormalize(float *v);
@@ -732,7 +732,7 @@ extern "C" void bwnFollowPath(MagLifeBwn *arg0)
 
     int i;
     for (i = 0; i < 4; i++) {
-        if (D_002EB980[i] == st) {
+        if (s_bwnTurnableStates[i] == st) {
             break;
         }
     }
@@ -779,7 +779,7 @@ extern "C" void bwnFollowPath(MagLifeBwn *arg0)
             } else {
                 return;
             }
-            arg0->changeMotionState(D_002EB988[i][side] + step, -1);
+            arg0->changeMotionState(s_bwnTurnMotionStates[i][side] + step, -1);
         }
     }
 }
@@ -806,9 +806,9 @@ extern "C" int message__10MagLifeBwniiPv(MagLifeBwn *arg0, int arg1, int arg2, v
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EB980);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", s_bwnTurnableStates);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EB988);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", s_bwnTurnMotionStates);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EB998);
 
@@ -826,11 +826,11 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EB9F8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBA08);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBA18);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", s_bwnBlendSubMotionTable);
 
 extern "C" void bwnBlendSubMotion(MagLifeBwn *arg0, int theMotion, float theRatio)
 {
-    MagBwnMotions motions = D_002EBA18;
+    MagBwnMotions motions = s_bwnBlendSubMotionTable;
     DogActor *actor = arg0->m_actor;
     if (actor == 0) {
         return;
@@ -845,7 +845,7 @@ extern "C" void bwnBlendSubMotion(MagLifeBwn *arg0, int theMotion, float theRati
                 arg0->m_actor->setSubMotionBlend(0, theRatio, 0x14);
                 return;
             }
-            arg0->m_actor->playSubMotionByName(0, motions.m[theMotion], D_00297408);
+            arg0->m_actor->playSubMotionByName(0, motions.m[theMotion], s_bwnSubMotionBones);
             arg0->m_actor->setSubMotionBlend(0, theRatio, 0x14);
         }
         else
@@ -857,7 +857,7 @@ extern "C" void bwnBlendSubMotion(MagLifeBwn *arg0, int theMotion, float theRati
                 arg0->m_actor->setSubMotionRatio(0, theRatio);
                 return;
             }
-            arg0->m_actor->playSubMotionByName(0, motions.m[theMotion], D_00297408);
+            arg0->m_actor->playSubMotionByName(0, motions.m[theMotion], s_bwnSubMotionBones);
             arg0->m_actor->setSubMotionBlend(0, theRatio, 0x14);
         }
     } else {
@@ -882,8 +882,8 @@ extern "C" void bwnUpdateNeck(MagLifeBwn *arg0)
         if (sitMode == 1) {
             DogActor *actor = arg0->m_actor;
             int cur = actor->m_motion_now.m_sub[0].m_no;
-            if (cur < 0 || cur != actor->getMotionNoByName(D_0029812C[0])) {
-                arg0->m_actor->playSubMotionByName(0, D_0029812C[0], D_00297408);
+            if (cur < 0 || cur != actor->getMotionNoByName(s_bwnNeckSubMotionNames[0])) {
+                arg0->m_actor->playSubMotionByName(0, s_bwnNeckSubMotionNames[0], s_bwnSubMotionBones);
             }
             return;
         }
@@ -935,8 +935,8 @@ extern "C" void bwnUpdateNeck(MagLifeBwn *arg0)
         actor->getSubMotionRatio(0);
         int idx = arg0->m_subMotionIdx;
         if (idx >= 0) {
-            if (cur != arg0->m_actor->getMotionNoByName(D_00298108[idx])) {
-                arg0->m_actor->playSubMotionByName(0, D_00298108[arg0->m_subMotionIdx], D_00297408);
+            if (cur != arg0->m_actor->getMotionNoByName(s_bwnSubMotionNames[idx])) {
+                arg0->m_actor->playSubMotionByName(0, s_bwnSubMotionNames[arg0->m_subMotionIdx], s_bwnSubMotionBones);
                 arg0->m_actor->setSubMotionBlend(0, arg0->m_subMotionRatio, 0xF);
             } else {
                 arg0->m_actor->setSubMotionRatio(0, arg0->m_subMotionRatio);
@@ -955,7 +955,7 @@ extern "C" void bwnUpdateNeck(MagLifeBwn *arg0)
         }
     } else {
         if (arg0->m_subMotionIdx >= 0) {
-            actor->playSubMotionByName(0, D_00298108[arg0->m_subMotionIdx], D_00297408);
+            actor->playSubMotionByName(0, s_bwnSubMotionNames[arg0->m_subMotionIdx], s_bwnSubMotionBones);
             arg0->m_actor->setSubMotionBlend(0, arg0->m_subMotionRatio, 0xF);
         }
     }
@@ -999,7 +999,7 @@ extern "C" void live__10MagLifeBwn(MagLifeBwn *arg0)
     arg0->m_prevHurtLevel = arg0->m_hurtLevel;
     arg0->m_frame++;
     arg0->m_hurtLevel = bwnGetHurtLevel(arg0);
-    arg0->playFootstep(D_002EBB40);
+    arg0->playFootstep(s_bwnFootstepSounds);
     bwnUpdateNeck(arg0);
     if (arg0->m_mode == 0) {
         bwnSetMode(arg0, 2, 0, 0);
@@ -1224,7 +1224,7 @@ extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *self, DogActor *t
 }
 
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBB40);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", s_bwnFootstepSounds);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBB70);
 

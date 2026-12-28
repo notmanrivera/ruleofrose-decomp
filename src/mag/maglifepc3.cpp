@@ -5,7 +5,7 @@
 #include "sdk/string.h"
 #include "utl/filereader.h"
 
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 
 struct PcWeaponInfo {
     const char *m_motion;
@@ -34,7 +34,7 @@ const char *D_00297148[] = {
 
 // The bones a motion drives when only the upper body plays it: both arms,
 // then the right arm first (mag/maglifepcmove).
-const char *D_00297160[] = {
+const char *g_pcUpperBodyBoneNames[] = {
     "Bip01 Spine",
     "Bip01 Spine1",
     "Bip01 Neck",
@@ -51,7 +51,7 @@ const char *D_00297160[] = {
     "b_fg_r",
     0,
 };
-const char *D_002971A0[] = {
+const char *g_pcBothArmBones[] = {
     "Bip01 R Clavicle",
     "Bip01 R UpperArm",
     "Bip01 R Forearm",
@@ -167,7 +167,7 @@ extern "C" int pcLoadMotionFile(MagLifePC *arg0, int arg1, const char *theFileNa
         return 0;
     }
     int bytes = (size + 2047) / 2048 * 2048;
-    void *p = D_006E9800.alloc(bytes, __FILE__, 0x121, 0, 1);
+    void *p = g_bedMemory.alloc(bytes, __FILE__, 0x121, 0, 1);
     if (!(p != __null)) {
         ror_assert(__FILE__, 0x122, "p != __null");
     }
@@ -182,7 +182,7 @@ extern "C" int pcLoadMotionFile(MagLifePC *arg0, int arg1, const char *theFileNa
     reader.beginRead(&req, 0);
     BedPfh pfh2(p);
     if (arg0->m_actor->attachMotionPack(&pfh2, arg1) <= 0) {
-        D_006E9800.free(p);
+        g_bedMemory.free(p);
         return 0;
     }
     return 1;

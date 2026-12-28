@@ -12,7 +12,7 @@ extern "C" void displayMessageTick(DisplayMessage *self)
     if (temp_v0 != 0) {
         self->m_timer = temp_v1;
         if (temp_v1 == 0) {
-            gamCloseMessage(&D_007812C0);
+            gamCloseMessage(&g_gamMan);
         }
     }
 }
@@ -22,7 +22,7 @@ void DisplayMessage::reset()
     m_curLineIdx = -1;
     m_lineNum = 0;
     m_timer = 0;
-    gamCloseMessage(&D_007812C0);
+    gamCloseMessage(&g_gamMan);
 }
 
 void DisplayMessage::addLine(char *str)
@@ -72,7 +72,7 @@ extern "C" void displayShowMessage(DisplayMessage *self, int idx, int timer)
         idx = -1;
     }
     if (self->m_curLineIdx != idx) {
-        gamCloseMessage(&D_007812C0);
+        gamCloseMessage(&g_gamMan);
         if (idx >= 0 && idx < self->m_lineNum) {
             GamMsgRect rect;
             rect.m_x = 0x20;
@@ -83,8 +83,8 @@ extern "C" void displayShowMessage(DisplayMessage *self, int idx, int timer)
             rect.m_unk14 = 0;
             rect.m_unk18 = 0;
             rect.m_unk1C = 0;
-            gamSetMessageRect(&D_007812C0, &rect);
-            gamShowMessage(&D_007812C0, self->m_lines[idx], 0, 0xB4);
+            gamSetMessageRect(&g_gamMan, &rect);
+            gamShowMessage(&g_gamMan, self->m_lines[idx], 0, 0xB4);
             self->m_timer = timer;
         } else {
             idx = -1;

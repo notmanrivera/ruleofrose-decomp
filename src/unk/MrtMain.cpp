@@ -354,7 +354,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MrtMain", D_002EF770);
 
 static inline int chkMotionEnd(MrtOutAtk *self)
 {
-    int r = gamIsMotionDone(&D_007812C0, self->m_id);
+    int r = gamIsMotionDone(&g_gamMan, self->m_id);
     if (r != 0) {
         self->m_owner->m_actionDone = 1;
     }
@@ -363,7 +363,7 @@ static inline int chkMotionEnd(MrtOutAtk *self)
 
 static inline int chkMoveEnd(MrtOutAtk *self)
 {
-    int r = taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_moveTaskID);
+    int r = taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_moveTaskID);
     int done = 0;
     if (r == 0) {
         done = 1;
@@ -377,7 +377,7 @@ int MrtOutAtk::exec()
     MrtOutAtk *self = this;
     int ret = -1;
     int *moveTaskId = &((ACHRstat *)self->m_objStat)->m_moveTaskID;
-    int chrNo = gamGetChrID(&D_007812C0, self->m_id);
+    int chrNo = gamGetChrID(&g_gamMan, self->m_id);
 
     switch (self->m_step) {
     case 0: {
@@ -385,10 +385,10 @@ int MrtOutAtk::exec()
         if (r != 0) {
             if (r == 1) {
                 if (self->m_targetKind == 0) {
-                    GamMan *gm = &D_007812C0;
+                    GamMan *gm = &g_gamMan;
                     objGetPos(gm->m_pc, self->m_targetPos);
                 } else {
-                    GamMan *gm = &D_007812C0;
+                    GamMan *gm = &g_gamMan;
                     objGetPos(gm->m_dog, self->m_targetPos);
                 }
                 float myPos[4];
@@ -405,8 +405,8 @@ int MrtOutAtk::exec()
                 }
                 void *task = ::operator new(0x80);
                 chrRotCtor(task, self->m_id, 0x10, -1, ang, 32769.0f, 1.0f, 1, 1);
-                taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
-                MagSystem *sys = &D_006E9840;
+                taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
+                MagSystem *sys = &g_magSystem;
                 scenePlayMotion(&sys->m_scene, chrNo, 0xB, 0, 0, self->m_id, 0.016666694f);
                 self->m_step = 1;
             } else {
@@ -416,15 +416,15 @@ int MrtOutAtk::exec()
         break;
     }
     case 1:
-        if (gamIsTurnDone(&D_007812C0, self->m_id) != 0) {
-            MagSystem *sys = &D_006E9840;
+        if (gamIsTurnDone(&g_gamMan, self->m_id) != 0) {
+            MagSystem *sys = &g_magSystem;
             if (sceneGetMotionNo(&sys->m_scene, chrNo) != 0xB) {
-                if (taskIsAlive(&D_007A3D80, *moveTaskId) != 0) {
-                    taskKill(&D_007A3D80, *moveTaskId);
+                if (taskIsAlive(&g_gamTaskMan, *moveTaskId) != 0) {
+                    taskKill(&g_gamTaskMan, *moveTaskId);
                     *moveTaskId = -1;
                 }
                 TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)self->m_targetPos, 7, 1.0f, 0.016666666f);
-                taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, moveTaskId, 0x11);
+                taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)task, 0, moveTaskId, 0x11);
                 self->m_step = 2;
             }
         }
@@ -432,21 +432,21 @@ int MrtOutAtk::exec()
     case 2:
         if (chkMoveEnd(self) == 0) {
             if (self->m_hitPc == 0) {
-                ACHRstat *pc = D_007812C0.getPCPtr();
+                ACHRstat *pc = g_gamMan.getPCPtr();
                 register int pcOid PS2_REG("$5") = pc ? pc->getOID() : 0;
                 int oid = pcOid;
                 if (objIsNear(self->m_id, pcOid, 50.0f) != 0) {
                     self->m_hitPc = 1;
-                    sndPlaySe(&D_007B2580, 0x30);
+                    sndPlaySe(&g_sndMan, 0x30);
                     damageHit(0xB, self->m_id, 0, 0, 0x18, oid, 0);
                 }
             }
             if (self->m_hitDog == 0) {
-                ACHRstat *dog = D_007812C0.getDogPtr();
+                ACHRstat *dog = g_gamMan.getDogPtr();
                 int oid = dog ? dog->getOID() : 0;
                 if (objIsNear(self->m_id, oid, 50.0f) != 0) {
                     self->m_hitDog = 1;
-                    sndPlaySe(&D_007B2580, 0x19);
+                    sndPlaySe(&g_sndMan, 0x19);
                     damageHit(0xB, self->m_id, 0, 0, 0x18, oid, 0);
                 }
             }

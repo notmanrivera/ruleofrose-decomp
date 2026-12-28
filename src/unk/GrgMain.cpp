@@ -12,19 +12,19 @@
 #include "game/gamflags.h"
 #include "unk/001D1BEC.h"
 #include "unk/TskMsgMan.h"
-extern const signed char D_002F08B0[][64];
-extern const float D_002F0430[][8][4];
+extern const signed char s_grgDoorOrderTable[][64];
+extern const float s_grgDoorTargets[][8][4];
 extern "C" int grgIsInArea(GrgMain *);
 extern "C" int func_001544C8(GrgMain *);
 extern "C" int grgCheckLost(GrgMain *);
 extern "C" int grgCheckFound(GrgMain *);
 extern "C" int grgCheckNear(GrgMain *);
 struct GrgOutDisappear;
-extern const float D_002EFC98[][8][4];
+extern const float s_grgSpawnPosRot[][8][4];
 extern "C" int grgAreaIndex(GrgOutDisappear *);
 struct GrgOutWalk;
-extern const float D_002F01D0[][4][4];
-extern const signed char D_002F0410[][3];
+extern const float s_grgPatrolWaypoints[][4][4];
+extern const signed char s_grgAreaDoorLimits[][3];
 extern "C" int grgWalkPickNext(GrgOutWalk *);
 extern "C" int grgWalkToPlace(GrgOutWalk *);
 extern "C" int grgWalkToDoor(GrgOutWalk *);
@@ -106,7 +106,7 @@ extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" float atan2f(float, float);
 
 extern MagScene D_006FBD80;
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 
 static inline int GrgAnimDone(GamMan *world, EmyOut *obj)
 {
@@ -119,7 +119,7 @@ static inline int GrgAnimDone(GamMan *world, EmyOut *obj)
 
 static inline int GrgMoveDone(EmyOut *obj)
 {
-    int r = taskIsAlive(&D_007A3D80, ((ACHRstat *)obj->m_objStat)->m_moveTaskID);
+    int r = taskIsAlive(&g_gamTaskMan, ((ACHRstat *)obj->m_objStat)->m_moveTaskID);
     int done = 0;
     if (r == 0) {
         done = 1;
@@ -289,10 +289,10 @@ void GrgMain::execState()
     EmyVtblEntry *vt;
 
     achrGetValue((ACHRstat *)self->m_objStat, 8, &val);
-    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk150 = val;
+    ((GamSysWork *)g_scrMan.m_varBufA)->m_unk150 = val;
     objGetPos((ObjStat *)self->m_objStat, (float *)pos);
     neg1 = -1;
-    ((GamSysWork *)D_007A4440.m_varBufA)->m_unk154 = neg1;
+    ((GamSysWork *)g_scrMan.m_varBufA)->m_unk154 = neg1;
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
         vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
@@ -348,10 +348,10 @@ extern "C" int grgIsInPcArea(GrgMain *self)
     int a;
     int b;
 
-    if (D_007812C0.getPCPtr() == 0) {
+    if (g_gamMan.getPCPtr() == 0) {
         return 0;
     }
-    gamQuery(&D_007812C0, 5, &a);
+    gamQuery(&g_gamMan, 5, &a);
     achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
@@ -361,7 +361,7 @@ extern "C" int grgIsInArea(GrgMain *self)
     int a;
     int b;
 
-    gamQuery(&D_007812C0, 5, &a);
+    gamQuery(&g_gamMan, 5, &a);
     achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
@@ -380,7 +380,7 @@ extern "C" int grgCheckLost(GrgMain *self)
     if (self->m_isLost != 0) {
         return 0;
     }
-    gamQuery(&D_007812C0, 5, &a);
+    gamQuery(&g_gamMan, 5, &a);
     if (a == 0x81) {
         self->m_isLost = 1;
         return 1;
@@ -388,7 +388,7 @@ extern "C" int grgCheckLost(GrgMain *self)
     if (self->m_doorCount >= 0x10) {
         achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
         if (b != a) {
-            if (getPcState__9MagSystem(&D_006E9840) != 10) {
+            if (getPcState__9MagSystem(&g_magSystem) != 10) {
                 self->m_isLost = 1;
                 return 1;
             }
@@ -410,12 +410,12 @@ extern "C" int grgCheckFound(GrgMain *self)
     if (self->m_searchType == 2 || self->m_searchType == 3) {
         return 0;
     }
-    gamQuery(&D_007812C0, 5, &a);
+    gamQuery(&g_gamMan, 5, &a);
     achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
     if (a == b) {
         if (self->m_searchType == 1) {
             achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
-            obj = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
+            obj = (g_gamMan.getPCPtr() != 0) ? g_gamMan.getPCPtr()->getOID() : 0;
             if (emyIsNearAhead(dist, 3.1415926218032837f, 1, obj, (ACHRstat *)self->m_objStat) != 0) {
                 self->m_isLost = 0;
                 return 1;
@@ -440,9 +440,9 @@ extern "C" int grgCheckNear(GrgMain *self)
         return 0;
     }
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
-    obj0 = (D_007812C0.getPCPtr() != 0) ? D_007812C0.getPCPtr()->getOID() : 0;
+    obj0 = (g_gamMan.getPCPtr() != 0) ? g_gamMan.getPCPtr()->getOID() : 0;
     r0 = emyIsNearAhead(dist, 3.1415926218032837f, 1, obj0, (ACHRstat *)self->m_objStat);
-    obj1 = (D_007812C0.getDogPtr() != 0) ? D_007812C0.getDogPtr()->getOID() : 0;
+    obj1 = (g_gamMan.getDogPtr() != 0) ? g_gamMan.getDogPtr()->getOID() : 0;
     r1 = emyIsNearAhead(dist, 3.1415926218032837f, 1, obj1, (ACHRstat *)self->m_objStat);
     return (r0 != 0) | (r1 != 0);
 }
@@ -467,8 +467,8 @@ extern "C" void grgStart(GrgMain *self)
 void GrgOutCatch::enter()
 {
     GrgOutCatch *self = this;
-    D_007B205C->m_unk14C = 1;
-    gamSetHidden(&D_007812C0, self->m_id, 0);
+    g_gamSysWork->m_unk14C = 1;
+    gamSetHidden(&g_gamMan, self->m_id, 0);
     emyPickTarget(self, 0x64);
     emyOutMoveTo(self, self->m_targetOid, 10.0f);
     self->m_step = 0;
@@ -477,7 +477,7 @@ void GrgOutCatch::enter()
 int GrgOutCatch::exec()
 {
     GrgOutCatch *self = this;
-    ACHRstat *pc = D_007812C0.getPCPtr();
+    ACHRstat *pc = g_gamMan.getPCPtr();
     int ret = -1;
     switch (self->m_step) {
     case 0:
@@ -489,7 +489,7 @@ int GrgOutCatch::exec()
             float pcPos[4];
             objGetPos((ObjStat *)pc, pcPos);
             objGetPos((ObjStat *)self->m_objStat, selfPos);
-            SctCell *sect = gamFindSectorAt(&D_007812C0, selfPos, 0);
+            SctCell *sect = gamFindSectorAt(&g_gamMan, selfPos, 0);
             if (sect == 0) {
                 return 0xA;
             }
@@ -515,7 +515,7 @@ int GrgOutCatch::exec()
         }
         break;
     case 1:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             emyPlayMotion(self, 0xF, 0x100);
             self->m_step = 2;
         }
@@ -523,7 +523,7 @@ int GrgOutCatch::exec()
     case 2:
         break;
     case 3:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             emyOutMoveTo(self, self->m_targetOid, 10.0f);
             self->m_step = 0;
         }
@@ -542,7 +542,7 @@ void GrgOutBitten::enter()
     GrgOutBitten *self = this;
     int rnd;
 
-    D_007B205C->m_unk14C = 1;
+    g_gamSysWork->m_unk14C = 1;
     rnd = utlRandRange(0x3C, 0xB4);
     self->m_unk38 = 1;
     self->m_holdTimer = rnd;
@@ -564,7 +564,7 @@ int GrgOutBitten::exec()
             self->m_step = 1;
             break;
         case 1: {
-            int res = gamIsMotionDone(&D_007812C0, self->m_id);
+            int res = gamIsMotionDone(&g_gamMan, self->m_id);
             if (res != 0) {
                 ret = 9;
             }
@@ -587,10 +587,10 @@ void GrgOutDisappear::enter()
     GrgOutDisappear *self = this;
     int res;
 
-    D_007B205C->m_unk14C = 1;
-    gamSetHidden(&D_007812C0, self->m_id, 1);
+    g_gamSysWork->m_unk14C = 1;
+    gamSetHidden(&g_gamMan, self->m_id, 1);
     self->m_reappearTimer = 0;
-    gamQuery(&D_007812C0, 5, &self->m_areaId);
+    gamQuery(&g_gamMan, 5, &self->m_areaId);
     self->m_spawnIdx = 0;
     res = grgPickDelay(self);
     self->m_step = 0;
@@ -608,7 +608,7 @@ int GrgOutDisappear::exec()
     switch (step) {
     case 0:
         self->m_reappearTimer++;
-        gamQuery(&D_007812C0, 5, area);
+        gamQuery(&g_gamMan, 5, area);
         if (self->m_spawnIdx != step || area[0] != self->m_areaId) {
             self->m_spawnIdx = 0;
             self->m_reappearDelay = grgPickDelay(self);
@@ -617,19 +617,19 @@ int GrgOutDisappear::exec()
             int a = grgAreaIndex(self);
             int idx;
             pos[3] = 0.0f;
-            pos[0] = D_002EFC98[a][(self->m_spawnIdx)][0];
-            pos[1] = D_002EFC98[a][(self->m_spawnIdx)][1];
-            pos[2] = D_002EFC98[a][(self->m_spawnIdx)][2];
+            pos[0] = s_grgSpawnPosRot[a][(self->m_spawnIdx)][0];
+            pos[1] = s_grgSpawnPosRot[a][(self->m_spawnIdx)][1];
+            pos[2] = s_grgSpawnPosRot[a][(self->m_spawnIdx)][2];
             achrSetValue((ACHRstat *)self->m_objStat, 5, pos);
             rot[0] = rot[2] = rot[3] = 0.0f;
-            rot[1] = D_002EFC98[a][0][3];
+            rot[1] = s_grgSpawnPosRot[a][0][3];
             achrSetValue((ACHRstat *)self->m_objStat, 6, rot);
-            gamSetHidden(&D_007812C0, self->m_id, 0);
+            gamSetHidden(&g_gamMan, self->m_id, 0);
             self->m_step = 1;
         }
         break;
     case 1:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             ((GrgMain *)self->m_owner)->m_doorCount++;
             return 9;
         }
@@ -645,7 +645,7 @@ extern "C" int grgAreaIndex(GrgOutDisappear *self)
     GrgAreaInfo info;
     (void)self;
 
-    gamQuery(&D_007812C0, 5, &info);
+    gamQuery(&g_gamMan, 5, &info);
     switch (info.m_id) {
         case 0x88:
             return 3;
@@ -678,9 +678,9 @@ extern "C" int grgPickDelay(GrgOutDisappear *self)
     int area = grgAreaIndex(self);
     int idx = self->m_spawnIdx;
     target[3] = 0.0f;
-    target[0] = D_002EFC98[area][idx][0];
-    target[1] = D_002EFC98[area][idx][1];
-    target[2] = D_002EFC98[area][idx][2];
+    target[0] = s_grgSpawnPosRot[area][idx][0];
+    target[1] = s_grgSpawnPosRot[area][idx][1];
+    target[2] = s_grgSpawnPosRot[area][idx][2];
     objGetPos((ObjStat *)self->m_objStat, pos);
     float dx = target[0] - pos[0];
     float dz = target[2] - pos[2];
@@ -692,14 +692,14 @@ void GrgOutDisappear::exit()
 {
     GrgOutDisappear *self = this;
     emyOutReset(this);
-    gamSetHidden(&D_007812C0, self->m_id, 0);
+    gamSetHidden(&g_gamMan, self->m_id, 0);
 }
 
 void GrgOutEvent::enter()
 {
     GrgOutEvent *self = this;
-    D_007B205C->m_unk14C = 0;
-    gamSetHidden(&D_007812C0, self->m_id, 1);
+    g_gamSysWork->m_unk14C = 0;
+    gamSetHidden(&g_gamMan, self->m_id, 1);
 }
 
 int GrgOutEvent::exec()
@@ -712,7 +712,7 @@ void GrgOutWalk::enter()
     GrgOutWalk *self = this;
     short val;
 
-    D_007B205C->m_unk14C = 1;
+    g_gamSysWork->m_unk14C = 1;
     val = grgWalkAreaIndex(self);
     self->m_placeIdx = 0;
     self->m_areaIdx = val;
@@ -722,7 +722,7 @@ void GrgOutWalk::enter()
 
 INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002EFC80);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002EFC98);
+INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", s_grgSpawnPosRot);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0118);
 
@@ -743,10 +743,10 @@ int GrgOutWalk::exec()
         break;
     case 1:
         if (GrgMoveDone(self) != 0) {
-            fchrGetPos(D_007812C0.getObjStat(self->m_doorOid), target);
+            fchrGetPos(g_gamMan.getObjStat(self->m_doorOid), target);
             objGetPos((ObjStat *)self->m_objStat, pos);
             float yaw = atan2f(target[0] - pos[0], target[2] - pos[2]);
-            rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
+            rot[1] = D_006FBD80.getActor(gamGetChrID(&g_gamMan, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(yaw - rot[1]);
             int dir = (diff < 0.0f) ? 3 : 4;
             objTurnByMotion(self->m_id, dir, 0, 1, (diff < 0.0f) ? -diff : diff, 1.0f, 32769.0f);
@@ -755,8 +755,8 @@ int GrgOutWalk::exec()
         break;
     case 2:
         if (GrgMoveDone(self) != 0) {
-            targetRot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_doorOid))->getCurRotY();
-            rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
+            targetRot[1] = D_006FBD80.getActor(gamGetChrID(&g_gamMan, self->m_doorOid))->getCurRotY();
+            rot[1] = D_006FBD80.getActor(gamGetChrID(&g_gamMan, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(targetRot[1] - rot[1]);
             int anim;
             if (diff > -1.5707963267948966 && diff < 1.5707963267948966) {
@@ -765,20 +765,20 @@ int GrgOutWalk::exec()
                 anim = 0x23;
             }
             emyPlayMotion(self, anim, 0);
-            int chrNo = gamGetChrID(&D_007812C0, self->m_doorOid);
-            scenePlayMotion(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_doorOid, 0.016666694f);
+            int chrNo = gamGetChrID(&g_gamMan, self->m_doorOid);
+            scenePlayMotion(GrgGetScene(&g_magSystem), chrNo, 1, 0, 0, self->m_doorOid, 0.016666694f);
             self->m_step = 3;
         }
         break;
     case 3:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             ret = 3;
-            gamSetHidden(&D_007812C0, self->m_id, 1);
+            gamSetHidden(&g_gamMan, self->m_id, 1);
             self->m_step = 6;
         }
         break;
     case 4:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             if (--self->m_standLoops != 0) {
                 emyPlayMotion(self, utlRandRange(0x2A, 0x2B), 0);
             } else {
@@ -788,7 +788,7 @@ int GrgOutWalk::exec()
         }
         break;
     case 5:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             self->m_step = grgWalkPickNext(self);
         }
         break;
@@ -800,15 +800,15 @@ int GrgOutWalk::exec()
 
 extern "C" int grgWalkPickNext(GrgOutWalk *self)
 {
-    int r = utlRandRange(0, D_002F0410[(unsigned short)self->m_areaIdx][2]);
+    int r = utlRandRange(0, s_grgAreaDoorLimits[(unsigned short)self->m_areaIdx][2]);
     unsigned short idx = (unsigned short)self->m_areaIdx;
-    if (r < D_002F0410[idx][0]) {
+    if (r < s_grgAreaDoorLimits[idx][0]) {
         if (grgWalkToPlace(self) != 0) {
             return 0;
         }
         return grgWalkStand(self);
     }
-    if (r < D_002F0410[idx][1]) {
+    if (r < s_grgAreaDoorLimits[idx][1]) {
         if (grgWalkToDoor(self) != 0) {
             return 1;
         }
@@ -861,10 +861,10 @@ extern "C" int grgWalkToPlace(GrgOutWalk *self)
         r++;
     }
     self->m_placeIdx = r;
-    target[0] = D_002F01D0[(unsigned short)self->m_areaIdx][r][0];
-    target[1] = D_002F01D0[(unsigned short)self->m_areaIdx][r][1];
-    target[2] = D_002F01D0[(unsigned short)self->m_areaIdx][r][2];
-    target[3] = D_002F01D0[(unsigned short)self->m_areaIdx][r][3];
+    target[0] = s_grgPatrolWaypoints[(unsigned short)self->m_areaIdx][r][0];
+    target[1] = s_grgPatrolWaypoints[(unsigned short)self->m_areaIdx][r][1];
+    target[2] = s_grgPatrolWaypoints[(unsigned short)self->m_areaIdx][r][2];
+    target[3] = s_grgPatrolWaypoints[(unsigned short)self->m_areaIdx][r][3];
     objGetPos((ObjStat *)self->m_objStat, pos);
     if (emyHasPath(target, pos) == 0) {
         return 0;
@@ -881,12 +881,12 @@ extern "C" int grgWalkToPlace(GrgOutWalk *self)
     achrSetValue(obj, 0x1101, &c);
     achrSetValue(obj, 0x1103, &d);
     achrSetValue(obj, 0x1104, &e);
-    if (taskIsAlive(&D_007A3D80, *taskId) != 0) {
-        taskKill(&D_007A3D80, *taskId);
+    if (taskIsAlive(&g_gamTaskMan, *taskId) != 0) {
+        taskKill(&g_gamTaskMan, *taskId);
         *taskId = -1;
     }
     TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
+    taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
     return 1;
 }
 
@@ -900,10 +900,10 @@ extern "C" int grgWalkToDoor(GrgOutWalk *self)
     int count;
     int limit;
 
-    gamListFchrNear(&D_007812C0, &pos, &list, 9, 0, 0, 1000.0f);
+    gamListFchrNear(&g_gamMan, &pos, &list, 9, 0, 0, 1000.0f);
     it = list.begin();
     end = list.end();
-    limit = D_002F08B0[(unsigned short)self->m_areaIdx][utlRandRange(0, 0x40)];
+    limit = s_grgDoorOrderTable[(unsigned short)self->m_areaIdx][utlRandRange(0, 0x40)];
     count = 0;
     for (; it != end; it++) {
         if ((*it)->m_oid == 0) {
@@ -918,10 +918,10 @@ extern "C" int grgWalkToDoor(GrgOutWalk *self)
     if (self->m_doorOid == 0) {
         return 0;
     }
-    target[0] = D_002F0430[(unsigned short)self->m_areaIdx][limit][0];
-    target[1] = D_002F0430[(unsigned short)self->m_areaIdx][limit][1];
-    target[2] = D_002F0430[(unsigned short)self->m_areaIdx][limit][2];
-    target[3] = D_002F0430[(unsigned short)self->m_areaIdx][limit][3];
+    target[0] = s_grgDoorTargets[(unsigned short)self->m_areaIdx][limit][0];
+    target[1] = s_grgDoorTargets[(unsigned short)self->m_areaIdx][limit][1];
+    target[2] = s_grgDoorTargets[(unsigned short)self->m_areaIdx][limit][2];
+    target[3] = s_grgDoorTargets[(unsigned short)self->m_areaIdx][limit][3];
 
     ACHRstat *obj = (ACHRstat *)self->m_objStat;
     int *taskId = &obj->m_moveTaskID;
@@ -935,12 +935,12 @@ extern "C" int grgWalkToDoor(GrgOutWalk *self)
     achrSetValue(obj, 0x1101, &c);
     achrSetValue(obj, 0x1103, &d);
     achrSetValue(obj, 0x1104, &e);
-    if (taskIsAlive(&D_007A3D80, *taskId) != 0) {
-        taskKill(&D_007A3D80, *taskId);
+    if (taskIsAlive(&g_gamTaskMan, *taskId) != 0) {
+        taskKill(&g_gamTaskMan, *taskId);
         *taskId = -1;
     }
     TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
+    taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
     return 1;
 }
 
@@ -959,7 +959,7 @@ void GrgOutWalk::exit()
 void GrgOutTest::enter()
 {
     GrgOutTest *self = this;
-    D_007B205C->m_unk14C = 1;
+    g_gamSysWork->m_unk14C = 1;
     self->m_step = 0;
 }
 
@@ -972,19 +972,19 @@ int GrgOutTest::exec()
         self->m_step = 1;
         break;
     case 1:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             emyPlayMotion(self, 0x16, 0);
             self->m_step = 2;
         }
         break;
     case 2:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             emyPlayMotion(self, 0x15, 0);
             self->m_step = 1;
         }
         break;
     case 3:
-        if (GrgAnimDone(&D_007812C0, self)) {
+        if (GrgAnimDone(&g_gamMan, self)) {
             self->m_step = 1;
         }
         break;
@@ -994,10 +994,10 @@ int GrgOutTest::exec()
 
 INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F01C0);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F01D0);
+INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", s_grgPatrolWaypoints);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0410);
+INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", s_grgAreaDoorLimits);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F0430);
+INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", s_grgDoorTargets);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", D_002F08B0);
+INCLUDE_RODATA("asm/nonmatchings/unk/GrgMain", s_grgDoorOrderTable);

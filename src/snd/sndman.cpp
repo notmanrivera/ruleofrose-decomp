@@ -57,7 +57,7 @@ int sndStepStream(SndMan *, SndSlot *);
 
 // The two stream buffers, 0x40000 bytes each once aligned to 64.
 static unsigned char s_streamBuf[2][0x40400];
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 
@@ -106,9 +106,9 @@ extern "C" void sndStep(SndMan *arg0)
 {
     if (arg0->m_started == 1) {
         sndStepSlots(arg0);
-        movieUpdate(&D_007B40C0);
+        movieUpdate(&g_rxMpegPlayer);
         rxSndProc();
-        func_00181494(&D_007B40C0);
+        func_00181494(&g_rxMpegPlayer);
         sndUpdateMasterFade(arg0);
     }
 }
@@ -290,7 +290,7 @@ extern "C" void sndStepSlots(SndMan *arg0)
 extern "C" int sndOpenBankOf(SndMan *arg0, int arg1, int arg2)
 {
     SND_PARAM *v;
-    if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
+    if (gamSndFindSe(getSnd(&g_gamMan), arg1, &v, 1) == 0) {
         return -1;
     }
     return sndOpenBank(arg0, v->m_bank, v, arg2);
@@ -299,7 +299,7 @@ extern "C" int sndOpenBankOf(SndMan *arg0, int arg1, int arg2)
 extern "C" int sndGetBankStateOf(SndMan *arg0, int arg1)
 {
     SND_PARAM *v;
-    if (gamSndFindSe(getSnd(&D_007812C0), arg1, &v, 1) == 0) {
+    if (gamSndFindSe(getSnd(&g_gamMan), arg1, &v, 1) == 0) {
         return -1;
     }
     return sndOpenBankSync(arg0, v->m_bank);
@@ -326,7 +326,7 @@ extern "C" int sndPlaySe(SndMan *arg0, int arg1)
 {
     SND_PARAM *p;
     int id = sndConvertId(arg1);
-    GamSndMan *snd = getSnd(&D_007812C0);
+    GamSndMan *snd = getSnd(&g_gamMan);
     if (gamSndIsReady(snd, id) == 0) {
         return -1;
     }
@@ -527,10 +527,10 @@ extern "C" int sndOpenStreamIn(SndMan *arg0, const char *arg1, int arg2, int arg
             msg.m_fadeMode = arg4;
             msg.m_hnd = slotId;
             msg.m_slotId = slotId;
-            if (taskIsAlive(&D_007A3D80, arg0->m_streamTaskId) == 0) {
+            if (taskIsAlive(&g_gamTaskMan, arg0->m_streamTaskId) == 0) {
                 TskSnd *task = (TskSnd *)operator new(0xC0);
                 tskSndCtor(task, 7, &msg);
-                taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_streamTaskId, 0x11);
+                taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_streamTaskId, 0x11);
             }
             return slotId;
         }

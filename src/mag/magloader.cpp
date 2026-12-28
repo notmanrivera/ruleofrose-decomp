@@ -7,7 +7,7 @@
 
 inline void *operator new(unsigned int, void *p) { return p; }
 
-extern BedMemory D_006E9800;        // the global heap
+extern BedMemory g_bedMemory;        // the global heap
 int fileExists(const char *theName);      // unk/001BE2CC.cpp
 int utlStrCaseEqual(const char *theA, const char *theB);
 
@@ -89,7 +89,7 @@ int MagNameList::createNames(int theNum, const char *theNameBuf, const int *theO
     int ofs[1024];
     m_name_size = measureNames(len, ofs, theNum, theNameBuf);
     m_data_size = getListSize(theNum, m_name_size);
-    m_data = D_006E9800.alloc(m_data_size, -1);
+    m_data = g_bedMemory.alloc(m_data_size, -1);
 
 
 
@@ -223,7 +223,7 @@ void MagNameList::appendNames(int theNum, const char *theNameBuf, const int *the
     int nameSize = measureNames(len, ofs, theNum, theNameBuf);
     int allNames = m_name_size + nameSize;
     int dataSize = getListSize((old + theNum), allNames);
-    int *data = (int *)D_006E9800.alloc(dataSize, -1);
+    int *data = (int *)g_bedMemory.alloc(dataSize, -1);
 
     ASSERT(data);
     int total = old + theNum;
@@ -311,7 +311,7 @@ void MagNameList::clearNames()
 void MagNameList::releaseNames()
 {
     if (m_data) {
-        D_006E9800.free(m_data);
+        g_bedMemory.free(m_data);
     }
     clearNames();
 }
@@ -565,7 +565,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEFB8);
 INCLUDE_RODATA("asm/nonmatchings/mag/magloader", D_002EEFD0);
 int MagCharaLoader::readListFromFiles()
 {
-    extern const char *D_00298D80[];
+    extern const char *s_magCharaPackPaths[];
     MagNameList *list = &m_list;
     list->clearNames();
     char tmp[0x2040];
@@ -578,9 +578,9 @@ int MagCharaLoader::readListFromFiles()
         m_first[i] = first;
         FileReadReq req;
         req.init();
-        if (fileExists(D_00298D80[i])) {
+        if (fileExists(s_magCharaPackPaths[i])) {
             req.init();
-            req.m_name = D_00298D80[i];
+            req.m_name = s_magCharaPackPaths[i];
             req.m_unk08 = 1;
             req.m_buf = tmp + pad;
             req.m_size = 0x2000;
@@ -635,7 +635,7 @@ void *MagCharaLoader::loadCharaPack(int theIndex)
     int offset = list->m_offset[theIndex];
 
     ASSERT(offset > 0);
-    void *pbuf = D_006E9800.alloc(size, 1);
+    void *pbuf = g_bedMemory.alloc(size, 1);
 
     ASSERT(pbuf);
     m_req.m_offset = offset;
@@ -826,7 +826,7 @@ void *MagMapLoader::loadMapUnit(const char *theName)
     int offset = list->m_offset[idx];
 
     ASSERT(offset > 0);
-    void *pbuf = D_006E9800.alloc(size, 1);
+    void *pbuf = g_bedMemory.alloc(size, 1);
 
     ASSERT(pbuf);
     m_req.m_offset = offset;

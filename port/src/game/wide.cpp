@@ -10,7 +10,7 @@ enum { MIDDLE = 0x8000, HALF = 0x1000 };        // of the screen, in GS units
 
 extern "C" int ror_wide()
 {
-    return g_enhance.wide != 0.0f && D_007B40C0.m_playing != 1;
+    return g_enhance.wide != 0.0f && g_rxMpegPlayer.m_playing != 1;
 }
 
 extern "C" void ror_enhance_view(float *minX, float *maxX, float minY, float maxY)

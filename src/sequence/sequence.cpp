@@ -7,7 +7,7 @@ extern MagScene D_006FBD80;
 extern "C" void sctMapSetFlags(SctMap *self, int arg1, int arg2, int arg3);
 extern "C" void sctMapClearFlags(SctMap *self, int arg1, int arg2, int arg3);
 // The sequence folder name ("SEQ"), seqInitDir.
-char D_002D9910[0x40] = { 0 };
+char g_seqDebugName[0x40] = { 0 };
 
 extern "C" int func_0020D624() { return 0; }
 
@@ -617,7 +617,7 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
     case 0x0D:
         switch ((unsigned int)arg1) {
         case 0:
-            sceneSetFocusMode(D_006E9840.getScene(), ((int *)arg2)[0]);
+            sceneSetFocusMode(g_magSystem.getScene(), ((int *)arg2)[0]);
             break;
         case 1:
         {
@@ -633,7 +633,7 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
         case 2:
         {
             SeqFocusFar *arg = (SeqFocusFar *)arg2;
-            sceneMoveFocusDist(D_006E9840.getScene(), arg->m_which, arg->m_far, arg->m_rate, arg->m_frames);
+            sceneMoveFocusDist(g_magSystem.getScene(), arg->m_which, arg->m_far, arg->m_rate, arg->m_frames);
             break;
         }
         default:
@@ -642,7 +642,7 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
         break;
     case 0x15:
     {
-        DogActor *actor = (DogActor *)gamGetActor(&D_007812C0, arg1);
+        DogActor *actor = (DogActor *)gamGetActor(&g_gamMan, arg1);
         switch ((unsigned int)arg2) {
         case 0:
             actor->startBlink();
@@ -664,23 +664,23 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
     case 0x26:
         param.m_kind = 0x15;
         param.m_delay = 0;
-        param.u.m_26.m_actor = gamGetActor(&D_007812C0, ((int *)arg2)[0]);
+        param.u.m_26.m_actor = gamGetActor(&g_gamMan, ((int *)arg2)[0]);
         param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)arg2 + 1);
-        gamAddObjectEffect(&D_007812C0, (void *)arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
+        gamAddObjectEffect(&g_gamMan, (void *)arg1, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
         break;
     case 0x62:
     {
-        int idx = gamGetObjectEffect(&D_007812C0, arg1);
+        int idx = gamGetObjectEffect(&g_gamMan, arg1);
         ((Eff0VCall *)D_006FBD80.getEffMan()->m_ptrs[idx])->setVisible(((int *)arg2)[0] != 0);
         break;
     }
     case 0x63:
         break;
     case 0x64:
-        gamStartGlint(&D_007812C0, arg1, (int)arg2, 0);
+        gamStartGlint(&g_gamMan, arg1, (int)arg2, 0);
         break;
     case 0x65:
-        gamStopGlint(&D_007812C0, arg1);
+        gamStopGlint(&g_gamMan, arg1);
         break;
     default:
     {
@@ -690,7 +690,7 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
             *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)arg2;
             int effId = effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
             if (flag != 0) {
-                gamAddObjectEffect(&D_007812C0, (void *)arg1, effId);
+                gamAddObjectEffect(&g_gamMan, (void *)arg1, effId);
             }
         }
         break;
@@ -703,26 +703,26 @@ extern "C" int vmEffect(unsigned int arg0, int arg1, void *arg2, int arg3, int a
 extern "C" int seqInitDir(int arg0, int arg1)
 {
     if (1) {
-        return snprintf(D_002D9910, 0x40, "SEQ");
+        return snprintf(g_seqDebugName, 0x40, "SEQ");
     } else {
-        snprintf(D_002D9910, 0x40, "seq");
-        snprintf(D_002D9910, 0x40, "SEQ_ENG");
-        snprintf(D_002D9910, 0x40, "SEQ_FRE");
-        snprintf(D_002D9910, 0x40, "SEQ_GER");
-        snprintf(D_002D9910, 0x40, "SEQ_SPA");
-        snprintf(D_002D9910, 0x40, "SEQ_ITA");
-        snprintf(D_002D9910, 0x40, "seq_eng");
-        snprintf(D_002D9910, 0x40, "seq_fre");
-        snprintf(D_002D9910, 0x40, "seq_ger");
-        snprintf(D_002D9910, 0x40, "seq_spa");
-        snprintf(D_002D9910, 0x40, "seq_ita");
+        snprintf(g_seqDebugName, 0x40, "seq");
+        snprintf(g_seqDebugName, 0x40, "SEQ_ENG");
+        snprintf(g_seqDebugName, 0x40, "SEQ_FRE");
+        snprintf(g_seqDebugName, 0x40, "SEQ_GER");
+        snprintf(g_seqDebugName, 0x40, "SEQ_SPA");
+        snprintf(g_seqDebugName, 0x40, "SEQ_ITA");
+        snprintf(g_seqDebugName, 0x40, "seq_eng");
+        snprintf(g_seqDebugName, 0x40, "seq_fre");
+        snprintf(g_seqDebugName, 0x40, "seq_ger");
+        snprintf(g_seqDebugName, 0x40, "seq_spa");
+        snprintf(g_seqDebugName, 0x40, "seq_ita");
         return 0;
     }
 }
 
 extern "C" int seqGetDir()
 {
-    return (int)&D_002D9910;
+    return (int)&g_seqDebugName;
 }
 
 
@@ -763,10 +763,10 @@ extern "C" void scrRestart(ScrMan *arg0)
 #include "sdk/string.h"
 extern char *D_007B4910;
 extern char *D_007B4914;
-extern ScrVmRegs D_007B4920[];
-extern int D_007B4D20;
-extern int D_007B4D30;
-extern ScrBlock780 *D_002D9E08[];
+extern ScrVmRegs g_scrSavedArgs[];
+extern int g_scrStackPool;
+extern int g_scrStackUsed;
+extern ScrBlock780 *g_scrSlotStacks[];
 extern "C" void scrClearVars(ScrMan *);
 extern "C" void scrFreeThreads(ScrMan *);
 
@@ -796,26 +796,26 @@ extern "C" void scrSetup(ScrMan *self)
     self->m_hookPool.clearUsed();
     self->m_savedCtx = 0;
 #line 484
-    self->m_varBufA = (char *)D_006E9800.alloc(0xA00, __FILE__, __LINE__, 0, 1);
-    self->m_varBufB = (char *)D_006E9800.alloc(0xA00, __FILE__, __LINE__, 0, 1);
+    self->m_varBufA = (char *)g_bedMemory.alloc(0xA00, __FILE__, __LINE__, 0, 1);
+    self->m_varBufB = (char *)g_bedMemory.alloc(0xA00, __FILE__, __LINE__, 0, 1);
 #line 489
-    self->m_buf0 = D_006E9800.alloc(0x20000, __FILE__, __LINE__, 0, 1);
-    self->m_buf1 = D_006E9800.alloc(0x18000, __FILE__, __LINE__, 0, 1);
-    self->m_buf2 = D_006E9800.alloc(0x30000, __FILE__, __LINE__, 0, 1);
+    self->m_buf0 = g_bedMemory.alloc(0x20000, __FILE__, __LINE__, 0, 1);
+    self->m_buf1 = g_bedMemory.alloc(0x18000, __FILE__, __LINE__, 0, 1);
+    self->m_buf2 = g_bedMemory.alloc(0x30000, __FILE__, __LINE__, 0, 1);
     self->m_unk0C = 0;
 #line 501
-    D_007B4D20 = (int)D_006E9800.alloc(0x10000, __FILE__, __LINE__, 0, 1);
-    memset(&D_007B4D30, 0, 0x80);
+    g_scrStackPool = (int)g_bedMemory.alloc(0x10000, __FILE__, __LINE__, 0, 1);
+    memset(&g_scrStackUsed, 0, 0x80);
 #line 504
-    D_002D9E08[0] = (ScrBlock780 *)D_006E9800.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
-    D_002D9E08[1] = (ScrBlock780 *)D_006E9800.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
-    D_002D9E08[2] = (ScrBlock780 *)D_006E9800.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
+    g_scrSlotStacks[0] = (ScrBlock780 *)g_bedMemory.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
+    g_scrSlotStacks[1] = (ScrBlock780 *)g_bedMemory.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
+    g_scrSlotStacks[2] = (ScrBlock780 *)g_bedMemory.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
     self->m_slotBase[0] = 0;
     self->m_slotBase[1] = 0;
     self->m_slotBase[2] = 0;
     self->m_padDC14[0] = 0;
     D_007B4910 = self->m_varBufA;
-    D_007B4914 = (char *)((ScrStack *)D_007B4D20 + 8);
+    D_007B4914 = (char *)((ScrStack *)g_scrStackPool + 8);
     memset(self->m_varBufB, 0, 0x800);
     scrClearVars(self);
     float a = 100.0f;
@@ -824,7 +824,7 @@ extern "C" void scrSetup(ScrMan *self)
     ScrSetVar(self, 9, *(int *)&a);
     ScrSetVar(self, 48, *(int *)&b);
     ScrSetVar(self, 48, *(int *)&c);
-    memset(D_007B4920, 0xCCCCCCCC, 0x400);
+    memset(g_scrSavedArgs, 0xCCCCCCCC, 0x400);
     self->m_unkDC00 = 0;
     self->m_unkDC04 = 0;
 }

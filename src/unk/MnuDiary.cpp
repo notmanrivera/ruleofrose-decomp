@@ -18,9 +18,9 @@
 
 struct DiaryRGB { signed char r,g,b; };
 
-static inline GamSysWork *sysWork() { return (GamSysWork *)D_007A4440.m_varBufA; }
-static inline MagGameFlags *scriptFlags() { return (MagGameFlags *)D_007A4440.m_varBufB; }
-static inline GamUnqMan *gamUnq() { return D_007812C0.getUnqMan(); }
+static inline GamSysWork *sysWork() { return (GamSysWork *)g_scrMan.m_varBufA; }
+static inline MagGameFlags *scriptFlags() { return (MagGameFlags *)g_scrMan.m_varBufB; }
+static inline GamUnqMan *gamUnq() { return g_gamMan.getUnqMan(); }
 
 // Unmangled game functions, now declared under their own names.
 extern "C" void mnuBaseAllocSlots(MnuBase *, int, int, int, int, int);
@@ -54,11 +54,11 @@ extern "C" void mnuBasePutNoiseBack(MnuBase *);
 extern "C" int mnuStockFindSlot(MnuStock *, int);
 extern "C" int mnuStockCheckFlag(MnuStock *, int, int);
 extern "C" void mnuStockShowItemText(MnuStock *, GamItem *);
-extern int D_002999B0[], D_002999A0[];
+extern int g_sprClearWhiteRgba[], g_menuOpaqueWhiteRgba[];
 extern "C" char D_002F8228[];
 extern int D_002A42C0;
 extern char *D_002A42E0;
-extern char D_002A42D0[];
+extern char s_stockDescColor[];
 inline void *operator new(unsigned int, void *p) { return p; }
 
 struct UnkHdr_9AB4 {
@@ -92,13 +92,13 @@ struct Obj_9A598 : public Pad_9A598, public Base_9A598 {
     int m_1540;
     ~Obj_9A598() asm("mnuStockDtor");
 };
-extern MnuDiaryInfo D_0029C368[];
-extern MnuFixedVec3 D_002A3150[];
-extern MnuFixedVec3 D_002A3208[];
-extern MnuSpriteTrack D_002A2DA8[];
-extern char D_002A4500[][3];
-extern int D_002A42A8;
-extern int D_002A26B0;
+extern MnuDiaryInfo s_diaryMetaTable[];
+extern MnuFixedVec3 s_stockEquipIconPos[];
+extern MnuFixedVec3 s_stockSlotIconPos[];
+extern MnuSpriteTrack s_stockCountTracks[];
+extern char g_stockGridCountText[][3];
+extern int s_stockCountColor;
+extern int s_stockEmptyTracks;
 extern int D_002A2D80;
 
 namespace MnuDiaryAbi {
@@ -255,11 +255,11 @@ void MnuDiary::init(int arg1)
 {
     MnuDiary *arg0 = this;
     mnuBaseAllocSlots(arg0, arg1, 0x10, 6, 2, 0x13);
-    arg0->m_itemUid = gamLookUpItem(&D_007812C0, 1, arg0->m_diaryId, 0);
-    int v = *(sysWork()->m_var + gamLookUpItem(&D_007812C0, 1, arg0->m_diaryId, 4));
+    arg0->m_itemUid = gamLookUpItem(&g_gamMan, 1, arg0->m_diaryId, 0);
+    int v = *(sysWork()->m_var + gamLookUpItem(&g_gamMan, 1, arg0->m_diaryId, 4));
     arg0->m_flags |= 0x40000;
     arg0->m_pageLimit = v;
-    arg0->m_curPage = *(sysWork()->m_var + gamLookUpItem(&D_007812C0, 1, arg0->m_diaryId, 7)) & ~1;
+    arg0->m_curPage = *(sysWork()->m_var + gamLookUpItem(&g_gamMan, 1, arg0->m_diaryId, 7)) & ~1;
     arg0->m_texPageMap = (int *)mnuHeapAlloc(0x4C);
     memset(arg0->m_texPageMap, -1, 0x4C);
     int pages = (arg0->m_info->m_pageCount / 2) + 1;
@@ -310,7 +310,7 @@ void MnuDiary::term()
 
 extern "C" int diaryFind(MnuDiary *arg0, int arg1)
 {
-    for (arg0->m_info = D_0029C368; arg0->m_info->m_id != -1; arg0->m_info++) {
+    for (arg0->m_info = s_diaryMetaTable; arg0->m_info->m_id != -1; arg0->m_info++) {
         if (arg0->m_info->m_id == arg1) {
             break;
         }
@@ -433,9 +433,9 @@ extern "C" void diaryOpenWindow(MnuDiary *arg0)
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId, 0);
     sceneClearPage((MagScene *)arg0->m_scene, (unsigned int) arg0->m_msgId);
     diaryShowText(arg0, arg0->m_curPage);
-    gamSetIconPos(&D_007812C0, (int) 4, 0xDC, 0x198);
-    gamFadeInIcon(&D_007812C0, (int) 4, 0);
-    gamShowIcon(&D_007812C0, (int) 4, 0, 0);
+    gamSetIconPos(&g_gamMan, (int) 4, 0xDC, 0x198);
+    gamFadeInIcon(&g_gamMan, (int) 4, 0);
+    gamShowIcon(&g_gamMan, (int) 4, 0, 0);
     msgWinOpenAll((MsgWin *)temp_s2);
     temp_v0_3 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_promptWin = temp_v0_3;
@@ -506,8 +506,8 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
     case 3:
         if (diaryRun(self, pad) == 0) {
             requestFadeOut(diaryScene(self), 0xF, 7, 0);
-            sndPlaySe(&D_007B2580, 2);
-            gamShowIcon(&D_007812C0, 4, 0, 0);
+            sndPlaySe(&g_sndMan, 2);
+            gamShowIcon(&g_gamMan, 4, 0, 0);
             sceneHideWindow(diaryScene(self), self->m_promptWin, 1);
             self->m_state = 4;
         }
@@ -518,14 +518,14 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         }
         break;
     case 5:
-        sysWork()->m_useItemUid = gamLookUpItem(&D_007812C0, 1, self->m_diaryId, 2);
+        sysWork()->m_useItemUid = gamLookUpItem(&g_gamMan, 1, self->m_diaryId, 2);
         int item = self->m_itemUid;
         sysWork()->m_ehonPage = item;
         clearBits(&scriptFlags()->m_flags, 0x04000000);
-        if (gamHasEhonCallback(&D_007812C0) != 0) {
+        if (gamHasEhonCallback(&g_gamMan) != 0) {
             setBits(&scriptFlags()->m_flags, 0x02000000);
         }
-        unsigned int no = gamLookUpItem(&D_007812C0, 1, self->m_diaryId, 6);
+        unsigned int no = gamLookUpItem(&g_gamMan, 1, self->m_diaryId, 6);
         unsigned int *words = scriptFlags()->m_words;
         words[no >> 5] &= ~(1 << (no & 0x1F));
         self->restoreCamera();
@@ -546,7 +546,7 @@ extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
     unsigned int temp_a1;
 
     if (arg0->m_flags & 0x40000) {
-        gamShowIcon(&D_007812C0, (int) 4, 1, 0);
+        gamShowIcon(&g_gamMan, (int) 4, 1, 0);
         sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_promptWin, 0);
     }
     temp_v0 = arg0->m_turnTimer;
@@ -578,13 +578,13 @@ extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
                 arg0->m_curPage = (int) (temp_v0_3 + 2);
                 diaryTurn(arg0, ((int) (temp_a1 + (temp_a1 >> 0x1F)) >> 1) - 1, 1);
                 arg0->m_flags = (int) (arg0->m_flags | 0x100002);
-                sndPlaySe(&D_007B2580, 8);
+                sndPlaySe(&g_sndMan, 8);
                 diaryShowText(arg0, -1);
             } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || (arg1->getLeftX() <= -0.75f)) && (diaryCanTurn(arg0, 0) != 0)) {
                 diaryTurn(arg0, ((int) (arg0->m_curPage + 1) / 2) - 1, 0);
                 arg0->m_curPage = (int) (arg0->m_curPage - 2);
                 arg0->m_flags = (int) (arg0->m_flags | 0x80002);
-                sndPlaySe(&D_007B2580, 8);
+                sndPlaySe(&g_sndMan, 8);
                 diaryShowText(arg0, -1);
             }
         }
@@ -1029,7 +1029,7 @@ extern "C" void mnuStockTerm(MnuStock *arg0)
 {
     if (arg0->m_active != 0) {
         mnuRpkTerm(&arg0->m_rpk);
-        MagSystem *sys = &D_006E9840;
+        MagSystem *sys = &g_magSystem;
         MagScene *scene = &sys->m_scene;
         sceneClearPage(scene, (unsigned int)arg0->m_winId);
         sceneCloseWindow(scene, (unsigned int)arg0->m_winId);
@@ -1139,7 +1139,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83D0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83E0);
 
-extern int D_002999B0[], D_002999A0[];
+extern int g_sprClearWhiteRgba[], g_menuOpaqueWhiteRgba[];
 extern MnuRpkEntry D_0029C430[];
 extern "C" void sprTexStartLoad(SprTexture *, MnuRpkEntry *, const char *);
 extern "C" int sprTexStep(SprTexture *);
@@ -1169,7 +1169,7 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
     }
     switch (self->m_state) {
     case 0: {
-        MagSystem *sys = &D_006E9840;
+        MagSystem *sys = &g_magSystem;
         MagScene *scene = stockScene(sys);
         int win = sceneOpenWindow(scene, 0x200, 0xE0, 0, -1);
         self->m_winId = win;
@@ -1177,11 +1177,11 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
         sys->setWindowRect(self->m_winId, 0x90, 0x1A0, 0x8001, 0x200, 0xE0);
         sceneHideWindow(scene, self->m_winId, 0);
         msgWinShowText((MsgWin *)self->m_msgs, self->m_winId, msgGetText(0x1B), 0);
-        if (D_007812C0.m_cursolInitFlgStock != 0) {
+        if (g_gamMan.m_cursolInitFlgStock != 0) {
             for (int i = 0; i < 7; i++) {
                 self->m_cursor[i] = 0;
             }
-            D_007812C0.m_cursolInitFlgStock = 0;
+            g_gamMan.m_cursolInitFlgStock = 0;
         }
         stockLoad(self, 0x1E);
         break;
@@ -1209,29 +1209,29 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
             mnuStockShowRowName(self, self->m_nameSprs[i], i);
             mnuStockShowRowCount(self, self->m_nameSprs[i] + 9, i, i);
         }
-        sprFadeInWithTrack(&self->m_rpk, 0x37, self->m_fadeFrames, 0xA, 0, -1, D_002999B0, D_002999A0);
+        sprFadeInWithTrack(&self->m_rpk, 0x37, self->m_fadeFrames, 0xA, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
         if (mnuStockCanScroll(self, 0) == 0) {
             sprHide(&self->m_rpk, 0x35);
         } else {
-            sprFadeInWithTrack(&self->m_rpk, 0x35, self->m_fadeFrames, 0xA, 0, -1, D_002999B0, D_002999A0);
+            sprFadeInWithTrack(&self->m_rpk, 0x35, self->m_fadeFrames, 0xA, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
         }
         if (mnuStockCanScroll(self, 1) == 0) {
             sprHide(&self->m_rpk, 0x36);
         } else {
-            sprFadeInWithTrack(&self->m_rpk, 0x36, self->m_fadeFrames, 0xA, 0, -1, D_002999B0, D_002999A0);
+            sprFadeInWithTrack(&self->m_rpk, 0x36, self->m_fadeFrames, 0xA, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
         }
         self->m_magSys = MagSystem::m_current_system;
         requestFadeIn(stockScene(self->m_magSys), 0xF, 7, 0);
-        sceneFadeInWindow(stockScene(&D_006E9840), self->m_winId, 0xF, 0, 0x80);
-        gamShowIcon(&D_007812C0, 5, 1, 0);
-        gamShowIcon(&D_007812C0, 4, 1, 0);
-        gamSetIconPos(&D_007812C0, 5, 0x11C, 0x19A);
-        gamSetIconPos(&D_007812C0, 4, 0x194, 0x19A);
-        gamFadeInIcon(&D_007812C0, 5, 0xF);
-        gamFadeInIcon(&D_007812C0, 4, 0xF);
+        sceneFadeInWindow(stockScene(&g_magSystem), self->m_winId, 0xF, 0, 0x80);
+        gamShowIcon(&g_gamMan, 5, 1, 0);
+        gamShowIcon(&g_gamMan, 4, 1, 0);
+        gamSetIconPos(&g_gamMan, 5, 0x11C, 0x19A);
+        gamSetIconPos(&g_gamMan, 4, 0x194, 0x19A);
+        gamFadeInIcon(&g_gamMan, 5, 0xF);
+        gamFadeInIcon(&g_gamMan, 4, 0xF);
         mnuKeepNoiseState(&self->m_rpk);
         mnuSaveNoise(&self->m_rpk);
-        sndPlaySe(&D_007B2580, 5);
+        sndPlaySe(&g_sndMan, 5);
         break;
     }
     case 4: {
@@ -1270,9 +1270,9 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
     case 6: {
         int next = 7;
         requestFadeOut(stockScene(self->m_magSys), 0xF, 7, 0);
-        sceneFadeOutWindow(stockScene(&D_006E9840), self->m_winId, 0xF, 0, 0x80);
-        gamFadeOutIcon(&D_007812C0, 5, 0xF);
-        gamFadeOutIcon(&D_007812C0, 4, 0xF);
+        sceneFadeOutWindow(stockScene(&g_magSystem), self->m_winId, 0xF, 0, 0x80);
+        gamFadeOutIcon(&g_gamMan, 5, 0xF);
+        gamFadeOutIcon(&g_gamMan, 4, 0xF);
         self->m_state = next;
         break;
     }
@@ -1280,13 +1280,13 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
         if (stockSceneReady(self->m_magSys) != 1) {
             break;
         } else {
-            D_007B205C->m_menuEvt = 6;
-            MagScene *scene = stockScene(&D_006E9840);
+            g_gamSysWork->m_menuEvt = 6;
+            MagScene *scene = stockScene(&g_magSystem);
             self->m_rpk.m_active = 0;
             sceneClearPage(scene, self->m_winId);
             sceneCloseWindow(scene, self->m_winId);
-            gamShowIcon(&D_007812C0, 5, 0, 0);
-            gamShowIcon(&D_007812C0, 4, 0, 0);
+            gamShowIcon(&g_gamMan, 5, 0, 0);
+            gamShowIcon(&g_gamMan, 4, 0, 0);
             self->m_state = 8;
             break;
         }
@@ -1295,7 +1295,7 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
     case 8:
     default:
         done = 1;
-        clearBits(&D_007B2060->m_flags, 0x40000000);
+        clearBits(&g_magGameBits->m_flags, 0x40000000);
         mnuPutNoiseStateBack(&self->m_rpk);
         self->m_state = 0;
         self->m_subState = 0;
@@ -1351,7 +1351,7 @@ extern "C" int mnuStockGetTracks(int arg0, int arg1)
     case 0xB3B:
         
     case 0xA00:
-        return (int)&D_002A26B0;
+        return (int)&s_stockEmptyTracks;
     default:
         return (int)&D_002A2D80;
     }
@@ -1403,7 +1403,7 @@ extern "C" int mnuStockCanScroll(MnuStock *self, int dir)
 extern GamUnq200 D_002A4300 __attribute__((aligned(8)));
 extern GamItem D_002A42F0;
 extern char D_002F8470[];
-extern int D_002999B0[], D_002999A0[];
+extern int g_sprClearWhiteRgba[], g_menuOpaqueWhiteRgba[];
 extern "C" int mnuStockGetScrollBarY(int, int, int);
 extern "C" int mnuStockCanScroll(MnuStock *, int) ASM_NOTHROW;
 
@@ -1418,8 +1418,8 @@ extern "C" void mnuStockReadStore(MnuStock *self, int arg1)
 {
     GamList<GamItemStock>::iterator it;
     GamList<GamItemStock>::iterator end;
-    it = D_007812C0.getItemStockPtr()->begin();
-    end = D_007812C0.getItemStockPtr()->end();
+    it = g_gamMan.getItemStockPtr()->begin();
+    end = g_gamMan.getItemStockPtr()->end();
     int uid = 0xA00;
     int count = 1;
     int menu = 1;
@@ -1485,7 +1485,7 @@ extern "C" void mnuStockReadStore(MnuStock *self, int arg1)
             sprFadeOut(rpk, 0x35, 0xA);
         }
     } else if (diaryIsNZ(rpk->m_sprTbl[0x35].m_vis10 ^ 1)) {
-        sprFadeInWithTrack(rpk, 0x35, self->m_fadeFrames, 0xA, 0, -1, D_002999B0, D_002999A0);
+        sprFadeInWithTrack(rpk, 0x35, self->m_fadeFrames, 0xA, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
     }
 
     if (mnuStockCanScroll(self, 1) == 0) {
@@ -1493,7 +1493,7 @@ extern "C" void mnuStockReadStore(MnuStock *self, int arg1)
             sprFadeOut(rpk, 0x36, 0xA);
         }
     } else if (diaryIsNZ(stockSprVis(&self->m_rpk, 0x36) ^ 1)) {
-        sprFadeInWithTrack(rpk, 0x36, self->m_fadeFrames, 0xA, 0, -1, D_002999B0, D_002999A0);
+        sprFadeInWithTrack(rpk, 0x36, self->m_fadeFrames, 0xA, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
     }
 }
 
@@ -1529,7 +1529,7 @@ static inline void stockSprRgba(MnuRpk *rpk, int no, int r, int g, int b, int a)
 
 extern "C" void mnuStockReadBag(MnuStock *self, int idx)
 {
-    GamItemHave *have = D_007812C0.getItemHavePtr();
+    GamItemHave *have = g_gamMan.getItemHavePtr();
     GamItem *end = have->m_end;
     GamItem *it;
     int i;
@@ -1555,24 +1555,24 @@ extern "C" void mnuStockReadBag(MnuStock *self, int idx)
             stockSprIcon(rpk, icon, mnuStockGetIcon(self, item->m_uid));
             stockSprFrame(rpk, icon, 0);
             rpk->setSprVis10(icon, 1);
-            sprSetTracks(rpk, num, D_002A2DA8);
+            sprSetTracks(rpk, num, s_stockCountTracks);
             stockSprIcon(rpk, num, i + 0x61);
             stockSprFrame(rpk, num, 0);
             rpk->setSprVis10(num, 1);
-            rpk->m_sprTbl[num].m_color = &D_002A42A8;
+            rpk->m_sprTbl[num].m_color = &s_stockCountColor;
             stockSprRgba(rpk, num, 0x80, 0x80, 0x80, 0x80);
             if (unqCheckFlag(gamUnq(), item->m_uid, 0x20000) != 0) {
-                char *text = D_002A4500[i];
+                char *text = g_stockGridCountText[i];
                 sprintf(text, "%2d", item->m_num);
                 stockSprText(rpk, i + 0x59, text);
             } else if (item->m_uid != 0xA3E && item->m_uid != 0xA43) {
                 rpk->setSprVis0C(i + 0x59, 0);
                 rpk->setSprVis10(i + 0x59, 0);
-                char *text = D_002A4500[i];
+                char *text = g_stockGridCountText[i];
                 sprintf(text, "  ");
                 stockSprText(rpk, i + 0x59, text);
             } else {
-                char *text = D_002A4500[i];
+                char *text = g_stockGridCountText[i];
                 sprintf(text, "%2d", item->m_num);
                 stockSprText(rpk, i + 0x59, text);
             }
@@ -1585,7 +1585,7 @@ extern "C" void mnuStockReadBag(MnuStock *self, int idx)
             rpk->setSprVis10(icon, 0);
             rpk->setSprVis0C(num, 0);
             rpk->setSprVis10(num, 0);
-            char *text = D_002A4500[i];
+            char *text = g_stockGridCountText[i];
             sprintf(text, "  ");
             stockSprText(rpk, num, text);
         }
@@ -1600,7 +1600,7 @@ static inline void setStockSprite(MnuRpkInitEnt *entry, MnuSpriteTrack *tracks)
     entry->m_unk10 = 0;
     entry->m_frame = 0;
     entry->m_unk20 = 0;
-    if (tracks == (MnuSpriteTrack *)&D_002A26B0) {
+    if (tracks == (MnuSpriteTrack *)&s_stockEmptyTracks) {
         entry->m_tracks = tracks;
         entry->m_vis0C = 0;
         entry->m_vis10 = 0;
@@ -1614,7 +1614,7 @@ static inline void setStockSprite(MnuRpkInitEnt *entry, MnuSpriteTrack *tracks)
 static inline void stockSprColor(MnuRpk *rpk, int no, int *color) { rpk->m_sprTbl[no].m_color = color; }
 static inline void stockSprNum(MnuStock *self, MnuRpk *rpk, int i, int no)
 {
-    char *text = D_002A4500[i];
+    char *text = g_stockGridCountText[i];
     sprintf(text, "%2d", self->m_haveItems[i]->m_num);
     stockSprText(rpk, no, text);
 }
@@ -1643,7 +1643,7 @@ extern "C" void mnuStockInitIcons(MnuStock *self)
         } else {
             entries[0].m_iconId = mnuStockGetIcon(self, self->m_haveItems[i]->m_uid);
         }
-        stockEntPos(&entries[0], D_002A3208[i].x, D_002A3208[i].y, D_002A3208[i].z);
+        stockEntPos(&entries[0], s_stockSlotIconPos[i].x, s_stockSlotIconPos[i].y, s_stockSlotIconPos[i].z);
         setStockSprite(&entries[0], tracks);
         mnuRpkInitSprites(&self->m_rpk, entries);
         if (mnuStockCheckFlag(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
@@ -1656,12 +1656,12 @@ extern "C" void mnuStockInitIcons(MnuStock *self)
         if (self->m_haveItems[i]->m_uid == 0xA00) {
             tracks = (MnuSpriteTrack *)mnuStockGetTracks((int)self, 0xB3B);
         } else {
-            tracks = D_002A2DA8;
+            tracks = s_stockCountTracks;
         }
         entries[1].m_id = -1;
         entries[0].m_id = i + 0x59;
         entries[0].m_iconId = i + 0x61;
-        stockEntPos(&entries[0], D_002A3208[i].x + 0xA0, D_002A3208[i].y + 0xF0, D_002A3208[i].z);
+        stockEntPos(&entries[0], s_stockSlotIconPos[i].x + 0xA0, s_stockSlotIconPos[i].y + 0xF0, s_stockSlotIconPos[i].z);
         setStockSprite(&entries[0], tracks);
         mnuRpkInitSprites(rpk, entries);
         if (mnuStockCheckFlag(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
@@ -1670,7 +1670,7 @@ extern "C" void mnuStockInitIcons(MnuStock *self)
             stockSprRgba(rpk, i + 0x59, 0x80, 0x80, 0x80, 0x80);
         }
 
-        stockSprColor(rpk, i + 0x59, &D_002A42A8);
+        stockSprColor(rpk, i + 0x59, &s_stockCountColor);
         if (unqCheckFlag(gamUnq(), self->m_haveItems[i]->m_uid, 0x20000) != 0) {
             stockSprNum(self, rpk, i, i + 0x59);
         } else if (self->m_haveItems[i]->m_uid == 0xA3E || self->m_haveItems[i]->m_uid == 0xA43) {
@@ -1690,7 +1690,7 @@ extern "C" void mnuStockInitIcons(MnuStock *self)
     } else {
         entries[0].m_iconId = mnuStockGetIcon(self, self->m_stockItems[0]->m_uid);
     }
-    stockEntPos(&entries[0], D_002A3150[0].x, D_002A3150[0].y, D_002A3150[0].z);
+    stockEntPos(&entries[0], s_stockEquipIconPos[0].x, s_stockEquipIconPos[0].y, s_stockEquipIconPos[0].z);
     setStockSprite(&entries[0], tracks);
     MnuRpk *rpk = &self->m_rpk;
     mnuRpkInitSprites(rpk, entries);
@@ -1740,9 +1740,9 @@ extern "C" int mnuStockExchange(MnuStock *arg0, int arg1, int arg2) {
         if (p1510->m_uid != 0xA00) {
             GamItemStock old;
             old.m_item = *p1510;
-            gamStoreEntry(&D_007812C0, old);
+            gamStoreEntry(&g_gamMan, old);
             ret = 1;
-            gamClearItemAt(&D_007812C0, arg1);
+            gamClearItemAt(&g_gamMan, arg1);
         }
     } else {
         GamItemStock item;
@@ -1752,13 +1752,13 @@ extern "C" int mnuStockExchange(MnuStock *arg0, int arg1, int arg2) {
             if (p1110->m_uid != p1510->m_uid) {
                 GamItemStock old;
                 old.m_item = *p1510;
-                gamStoreEntry(&D_007812C0, old);
-                gamClearItemAt(&D_007812C0, arg1);
+                gamStoreEntry(&g_gamMan, old);
+                gamClearItemAt(&g_gamMan, arg1);
             }
         }
         ret = 1;
-        gamTakeFromStore(&D_007812C0, arg0->m_stockItems[arg2]->m_uid, 0);
-        gamSetItemAt(&D_007812C0, arg1, item);
+        gamTakeFromStore(&g_gamMan, arg0->m_stockItems[arg2]->m_uid, 0);
+        gamSetItemAt(&g_gamMan, arg1, item);
     }
     mnuStockReadStore(arg0, arg0->m_cursor[0]);
     mnuStockReadBag(arg0, arg0->m_cursor[2]);
@@ -1782,7 +1782,7 @@ extern "C" int mnuStockFindSlot(MnuStock *self, int uid)
 extern "C" int mnuStockCountItems()
 {
     int offset = offsetof(GamMan, m_itemHave);
-    int address = reinterpret_cast<int>(&D_007812C0) + offset;
+    int address = reinterpret_cast<int>(&g_gamMan) + offset;
     register GamItemHave *have PS2_REG("$2") = reinterpret_cast<GamItemHave *>(address);
     register int count PS2_REG("$6") = 0;
     GamItem *end = have->m_end;
@@ -1804,14 +1804,14 @@ extern "C" void mnuStockRefresh(MnuStock *arg0, int arg1)
         return;
     }
     mnuStockReadBag(arg0, -1);
-    arg0->m_equipIdx = mnuStockFindSlot(arg0, D_007812C0.m_pcEquipItem);
-    arg0->m_findIdx = mnuStockFindSlot(arg0, D_007812C0.m_findTargetItem);
+    arg0->m_equipIdx = mnuStockFindSlot(arg0, g_gamMan.m_pcEquipItem);
+    arg0->m_findIdx = mnuStockFindSlot(arg0, g_gamMan.m_findTargetItem);
     return mnuStockReadStore(arg0, 0);
 }
 
 extern char D_0029C508[];
 extern MnuRpkInitEnt D_002A3298[];
-extern MnuMotionTrack D_002A30C8[];
+extern MnuMotionTrack s_stockRowMotionTracks[];
 extern "C" void mnuStockInitIcons(MnuStock *);
 extern "C" void mnuStockInitSprites(MnuStock *self)
 {
@@ -1865,33 +1865,33 @@ extern "C" void mnuStockInitSprites(MnuStock *self)
     self->m_countSprs[6] = 0x1F;
     self->m_countSprs[7] = 0x20;
     self->m_countSprs[8] = 0x21;
-    sprSetMotionTracks(rpk, 7, D_002A30C8);
-    sprSetMotionTracks(rpk, 8, D_002A30C8);
-    sprSetMotionTracks(rpk, 9, D_002A30C8);
-    sprSetMotionTracks(rpk, 0xA, D_002A30C8);
-    sprSetMotionTracks(rpk, 0xB, D_002A30C8);
-    sprSetMotionTracks(rpk, 0xC, D_002A30C8);
-    sprSetMotionTracks(rpk, 0xD, D_002A30C8);
-    sprSetMotionTracks(rpk, 0xE, D_002A30C8);
-    sprSetMotionTracks(rpk, 0xF, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x19, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x1A, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x1B, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x1C, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x1D, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x1E, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x1F, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x20, D_002A30C8);
-    sprSetMotionTracks(rpk, 0x21, D_002A30C8);
+    sprSetMotionTracks(rpk, 7, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 8, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 9, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0xA, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0xB, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0xC, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0xD, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0xE, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0xF, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x19, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x1A, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x1B, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x1C, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x1D, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x1E, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x1F, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x20, s_stockRowMotionTracks);
+    sprSetMotionTracks(rpk, 0x21, s_stockRowMotionTracks);
     if (self->m_equipIdx != -1) {
         rpk->m_sprTbl[101].m_vis10 = 0;
         stockSprFrame(rpk, 0x65, 0);
-        stockSprXyz(rpk, 0x65, D_002A3208[self->m_equipIdx].x, D_002A3208[self->m_equipIdx].y, D_002A3208[self->m_equipIdx].z);
+        stockSprXyz(rpk, 0x65, s_stockSlotIconPos[self->m_equipIdx].x, s_stockSlotIconPos[self->m_equipIdx].y, s_stockSlotIconPos[self->m_equipIdx].z);
     }
     if (self->m_findIdx != -1) {
         rpk->m_sprTbl[102].m_vis10 = 0;
         stockSprFrame(rpk, 0x66, 0);
-        stockSprXyz(rpk, 0x66, D_002A3208[self->m_findIdx].x, D_002A3208[self->m_findIdx].y, D_002A3208[self->m_findIdx].z);
+        stockSprXyz(rpk, 0x66, s_stockSlotIconPos[self->m_findIdx].x, s_stockSlotIconPos[self->m_findIdx].y, s_stockSlotIconPos[self->m_findIdx].z);
     }
     rpk->m_active = 1;
 }
@@ -2038,7 +2038,7 @@ extern "C" int mnuStockStepSprites(MnuStock *arg0, BedPad *arg1)
     msgWinStepAll((MsgWin *)arg0->m_msgs);
     bool ok = getFadeState(&arg0->m_magSys->m_scene) >= 5;
     if (ok == 1) {
-        int *p = &D_007B2060->m_flags;
+        int *p = &g_magGameBits->m_flags;
         *p |= 0x40000000;
     }
     if (arg0->m_timer < 0x7FFF) {
@@ -2072,9 +2072,9 @@ static inline void stockSprPos(MnuRpk *rpk, int no, const MnuFixedVec3 *pos)
     rpk->m_sprTbl[no].m_basePos[1] = pos->y;
     rpk->m_sprTbl[no].m_basePos[2] = pos->z;
 }
-extern int D_002999C0[];
-extern int D_002A2E18[], D_002A2E28[], D_002A2E38[];
-extern float D_002A31C8[], D_002A31D8[], D_002A31E8[], D_002A31F8[];
+extern int g_sprDimWhiteRgba[];
+extern int D_002A2E18[], s_stockDimWhiteRgba[], s_stockOpaqueWhiteRgba[];
+extern float s_stockSwapOutVel[], s_stockSwapOutAccel[], D_002A31E8[], D_002A31F8[];
 extern char D_002F84C0[];               // "spr/sprman.h"
 extern char D_002F84D0[];               // "m_objWorkIndexNo"
 extern "C" void assertFailed(const char *, int, const char *);
@@ -2123,18 +2123,18 @@ extern "C" int mnuStockRunKinds(MnuStock *self, BedPad *pad)
         stockCursor(self, 3) = 0;
         for (int i = 0; i < 12; i++) {
             if (mnuStockCheckFlag(self, self->m_haveItems[i]->m_uid, 0x1000000) == 1) {
-                sprFadeInWithTrack(&self->m_rpk, i + 0x4D, 0xA, 0x1E, 0, -1, D_002999B0, D_002999C0);
-                sprFadeInWithTrack(&self->m_rpk, i + 0x59, 0xA, 0x1E, 0, -1, D_002999B0, D_002999C0);
+                sprFadeInWithTrack(&self->m_rpk, i + 0x4D, 0xA, 0x1E, 0, -1, g_sprClearWhiteRgba, g_sprDimWhiteRgba);
+                sprFadeInWithTrack(&self->m_rpk, i + 0x59, 0xA, 0x1E, 0, -1, g_sprClearWhiteRgba, g_sprDimWhiteRgba);
             } else {
-                sprFadeInWithTrack(&self->m_rpk, i + 0x4D, 0xA, 0x1E, 0, -1, D_002999B0, D_002999A0);
-                sprFadeInWithTrack(&self->m_rpk, i + 0x59, 0xA, 0x1E, 0, -1, D_002999B0, D_002999A0);
+                sprFadeInWithTrack(&self->m_rpk, i + 0x4D, 0xA, 0x1E, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
+                sprFadeInWithTrack(&self->m_rpk, i + 0x59, 0xA, 0x1E, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
             }
         }
         if (self->m_equipIdx != -1) {
-            sprFadeInWithTrack(&self->m_rpk, 0x65, 0xA, 0x1E, 0, -1, D_002999B0, D_002999A0);
+            sprFadeInWithTrack(&self->m_rpk, 0x65, 0xA, 0x1E, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
         }
         if (self->m_findIdx != -1) {
-            sprFadeInWithTrack(&self->m_rpk, 0x66, 0xA, 0x1E, 0, -1, D_002999B0, D_002999A0);
+            sprFadeInWithTrack(&self->m_rpk, 0x66, 0xA, 0x1E, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);
         }
         changed = 1;
         self->m_subState = 1;
@@ -2160,29 +2160,29 @@ extern "C" int mnuStockRunKinds(MnuStock *self, BedPad *pad)
     if (stockPadOn(pad, 0x10)) {
         changed |= 3;
         if (old > 0) {
-            sndPlaySe(&D_007B2580, 1);
+            sndPlaySe(&g_sndMan, 1);
             stockCursor(self, 0)--;
         } else {
-            sndPlaySe(&D_007B2580, 3);
+            sndPlaySe(&g_sndMan, 3);
         }
     } else if (stockPadOn(pad, 0x40)) {
         changed |= 3;
         if (old < self->m_max[0] - 1) {
-            sndPlaySe(&D_007B2580, 1);
+            sndPlaySe(&g_sndMan, 1);
             stockCursor(self, 0)++;
         } else {
-            sndPlaySe(&D_007B2580, 3);
+            sndPlaySe(&g_sndMan, 3);
         }
     } else if ((stockPadOn(pad, 0x80)) || (stockPadOn(pad, 0x20))) {
-        sndPlaySe(&D_007B2580, 3);
+        sndPlaySe(&g_sndMan, 3);
     } else if ((stockPadHit(pad) >> BEDPAD_BIT_CROSS) & 1) {
         self->m_subState = 0;
         self->m_panel = 1;
         changed |= 4;
-        sndPlaySe(&D_007B2580, 4);
+        sndPlaySe(&g_sndMan, 4);
     } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
         result = 1;
-        sndPlaySe(&D_007B2580, 2);
+        sndPlaySe(&g_sndMan, 2);
     }
 
     if (changed != 0 && (changed & 7) != 0) {
@@ -2266,14 +2266,14 @@ extern "C" void mnuStockShowRowName(MnuStock *arg0, int arg1, int arg2)
 struct MnuNumText {
     char m_text[4];
 };
-extern MnuNumText D_006E9408[];
+extern MnuNumText g_stockRowCountText[];
 
 extern "C" void mnuStockShowRowCount(MnuStock *self, int spr, int buf, int idx)
 {
     if (idx >= self->m_listCount) {
-        D_006E9408[buf].m_text[0] = D_006E9408[buf].m_text[1] = D_006E9408[buf].m_text[2] = ' ';
-        D_006E9408[buf].m_text[3] = 0;
-        stockSprText(&self->m_rpk, spr, D_006E9408[buf].m_text);
+        g_stockRowCountText[buf].m_text[0] = g_stockRowCountText[buf].m_text[1] = g_stockRowCountText[buf].m_text[2] = ' ';
+        g_stockRowCountText[buf].m_text[3] = 0;
+        stockSprText(&self->m_rpk, spr, g_stockRowCountText[buf].m_text);
         return;
     }
     if (idx != 0) {
@@ -2289,31 +2289,31 @@ extern "C" void mnuStockShowRowCount(MnuStock *self, int spr, int buf, int idx)
         int rest = num % 100;
         int tens = rest / 10;
         int ones = num % 10;
-        D_006E9408[buf].m_text[0] = 0;
-        D_006E9408[buf].m_text[1] = 0;
-        D_006E9408[buf].m_text[2] = 0;
-        D_006E9408[buf].m_text[3] = 0;
+        g_stockRowCountText[buf].m_text[0] = 0;
+        g_stockRowCountText[buf].m_text[1] = 0;
+        g_stockRowCountText[buf].m_text[2] = 0;
+        g_stockRowCountText[buf].m_text[3] = 0;
         if (high == 0) { // both arms alike, as in the original
-            D_006E9408[buf].m_text[0] = ' ';
+            g_stockRowCountText[buf].m_text[0] = ' ';
         } else {
-            D_006E9408[buf].m_text[0] = ' ';
+            g_stockRowCountText[buf].m_text[0] = ' ';
         }
         if (tens == 0) {
             if (high == 0) {
-                D_006E9408[buf].m_text[0] = ' ';
+                g_stockRowCountText[buf].m_text[0] = ' ';
                 if (ones == 0) {
-                    D_006E9408[buf].m_text[1] = ' ';
+                    g_stockRowCountText[buf].m_text[1] = ' ';
                 } else {
-                    D_006E9408[buf].m_text[1] = ones + '0';
+                    g_stockRowCountText[buf].m_text[1] = ones + '0';
                 }
             } else {
-                D_006E9408[buf].m_text[0] = '0';
+                g_stockRowCountText[buf].m_text[0] = '0';
             }
         } else {
-            D_006E9408[buf].m_text[0] = tens + '0';
-            D_006E9408[buf].m_text[1] = ones + '0';
+            g_stockRowCountText[buf].m_text[0] = tens + '0';
+            g_stockRowCountText[buf].m_text[1] = ones + '0';
         }
-        stockSprText(&self->m_rpk, spr, D_006E9408[buf].m_text);
+        stockSprText(&self->m_rpk, spr, g_stockRowCountText[buf].m_text);
     }
 }
 
@@ -2365,10 +2365,10 @@ extern "C" void mnuStockShowItemText(MnuStock *self, GamItem *item)
     char buf[256];
     MnuRpk *rpk = &self->m_rpk;
 
-    rpk->m_sprTbl[0x3E].m_color = D_002A42D0;
-    rpk->m_sprTbl[0x3F].m_color = D_002A42D0;
-    rpk->m_sprTbl[0x40].m_color = D_002A42D0;
-    rpk->m_sprTbl[0x42].m_color = D_002A42D0;
+    rpk->m_sprTbl[0x3E].m_color = s_stockDescColor;
+    rpk->m_sprTbl[0x3F].m_color = s_stockDescColor;
+    rpk->m_sprTbl[0x40].m_color = s_stockDescColor;
+    rpk->m_sprTbl[0x42].m_color = s_stockDescColor;
     if (item != 0) {
         if (item->m_uid != 0xA00) {
             unqGetValue(gamUnq(), item->m_uid, 0x25, &text);
@@ -2456,9 +2456,9 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
             stockSprType(&self->m_rpk, self->m_countSprs[i], 0);
         }
         stockSprSave(&self->m_rpk, self->m_nameSprs[stockCursor(self, row)]);
-        sprSetColorFade(&self->m_rpk, self->m_nameSprs[stockCursor(self, row)], 0x100, 0xA, D_002A2E28, D_002A2E38);
+        sprSetColorFade(&self->m_rpk, self->m_nameSprs[stockCursor(self, row)], 0x100, 0xA, s_stockDimWhiteRgba, s_stockOpaqueWhiteRgba);
         stockSprSave(&self->m_rpk, self->m_countSprs[stockCursor(self, row)]);
-        sprSetColorFade(&self->m_rpk, self->m_countSprs[stockCursor(self, row)], 0x100, 0xA, D_002A2E28, D_002A2E38);
+        sprSetColorFade(&self->m_rpk, self->m_countSprs[stockCursor(self, row)], 0x100, 0xA, s_stockDimWhiteRgba, s_stockOpaqueWhiteRgba);
         changed = 1;
         stockSprFrame(&self->m_rpk, 0x22, 1);
         break;
@@ -2474,7 +2474,7 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
         if (stockPadOn(pad, 0x10)) {
             if (stockMax(self, row) < stockMax(self, list)) {
                 if (stockCursor(self, list) > 0) {
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                     changed |= 1;
                     if (stockCursor(self, row) == 0) {
                         mnuStockScrollRows(self, 1);
@@ -2496,20 +2496,20 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                     }
                     sprSetTrackNo(&self->m_rpk, 0x35, 1);
                 } else {
-                    sndPlaySe(&D_007B2580, 3);
+                    sndPlaySe(&g_sndMan, 3);
                 }
             } else if (stockCursor(self, list) > 0) {
-                sndPlaySe(&D_007B2580, 1);
+                sndPlaySe(&g_sndMan, 1);
                 changed |= 1;
                 stockCursor(self, list)--;
                 stockCursor(self, row)--;
             } else {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             }
         } else if (stockPadOn(pad, 0x40)) {
             if (stockMax(self, row) < stockMax(self, list)) {
                 if (stockCursor(self, list) < stockMax(self, list) - 1) {
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                     changed |= 1;
                     stockCursor(self, list)++;
                     if (stockCursor(self, row) < stockMax(self, row) - 1) {
@@ -2522,23 +2522,23 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                     }
                     sprSetTrackNo(&self->m_rpk, 0x36, 1);
                 } else {
-                    sndPlaySe(&D_007B2580, 3);
+                    sndPlaySe(&g_sndMan, 3);
                 }
             } else if (stockCursor(self, list) < stockMax(self, list) - 1) {
-                sndPlaySe(&D_007B2580, 1);
+                sndPlaySe(&g_sndMan, 1);
                 changed |= 1;
                 stockCursor(self, list)++;
                 stockCursor(self, row)++;
             } else {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             }
         } else if (stockPadOn(pad, 0x80)) {
-            sndPlaySe(&D_007B2580, 3);
+            sndPlaySe(&g_sndMan, 3);
         } else if (stockPadOn(pad, 0x20)) {
-            sndPlaySe(&D_007B2580, 3);
+            sndPlaySe(&g_sndMan, 3);
         } else if ((stockPadRepeat(pad) >> BEDPAD_BIT_L1) & 1) {
             if (stockMax(self, row) < stockMax(self, list)) {
-                sndPlaySe(&D_007B2580, 1);
+                sndPlaySe(&g_sndMan, 1);
                 int top;
                 if (stockCursor(self, list) < stockMax(self, row)) {
                     top = stockCursor(self, list) - stockCursor(self, row);
@@ -2576,7 +2576,7 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
         } else if ((stockPadRepeat(pad) >> BEDPAD_BIT_R1) & 1) {
             if (stockMax(self, row) < stockMax(self, list)) {
                 if (stockAt(cursor, list) + (stockMax(self, row) - stockAt(cursor, row)) < stockMax(self, list)) {
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                     int top;
                     if (stockAt(cursor, list) < stockMax(self, row)) {
                         top = stockAt(cursor, list) + (stockMax(self, row) - stockAt(cursor, row));
@@ -2626,14 +2626,14 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                 stockSprType(rpk, self->m_countSprs[stockAt(cursor, row)], 0);
                 stockSprRgba(rpk, self->m_countSprs[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x80);
                 stockSprFrame(rpk, 0x22, 0);
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
             } else {
                 changed |= 2;
                 self->m_swapSpr = stockSpareSprite(rpk);
                 stockSprCopy(rpk, self->m_swapSpr, 0x22);
-                sprSetAccelMove(rpk, self->m_swapSpr, 5, D_002A31C8, D_002A31D8);
+                sprSetAccelMove(rpk, self->m_swapSpr, 5, s_stockSwapOutVel, s_stockSwapOutAccel);
                 stockSprFadeOut(rpk, self->m_swapSpr, 5);
-                sprSetColorFade(rpk, self->m_swapSpr, 2, 5, D_002A2E38, D_002A2E18);
+                sprSetColorFade(rpk, self->m_swapSpr, 2, 5, s_stockOpaqueWhiteRgba, D_002A2E18);
                 stockSprType(rpk, self->m_nameSprs[stockAt(cursor, row)], 0);
                 stockSprRgba(rpk, self->m_nameSprs[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x28);
                 stockSprType(rpk, self->m_countSprs[stockAt(cursor, row)], 0);
@@ -2651,11 +2651,11 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                 self->m_panel = 2;
                 self->m_subState = 0;
                 stockSprFrame(rpk, 0x22, 0);
-                sndPlaySe(&D_007B2580, 4);
+                sndPlaySe(&g_sndMan, 4);
             }
         } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
             MnuRpk *rpk = &self->m_rpk;
-            sndPlaySe(&D_007B2580, 2);
+            sndPlaySe(&g_sndMan, 2);
             self->m_panel = 0;
             self->m_subState = 1;
             stockSprType(rpk, self->m_nameSprs[stockAt(cursor, row)], 0);
@@ -2675,9 +2675,9 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
         }
         MnuRpk *rpk = &self->m_rpk;
         stockSprSave(rpk, self->m_nameSprs[stockCursor(self, row)]);
-        sprSetColorFade(rpk, self->m_nameSprs[stockCursor(self, row)], 0x100, 0xA, D_002A2E38, D_002A2E28);
+        sprSetColorFade(rpk, self->m_nameSprs[stockCursor(self, row)], 0x100, 0xA, s_stockOpaqueWhiteRgba, s_stockDimWhiteRgba);
         stockSprSave(rpk, self->m_countSprs[stockCursor(self, row)]);
-        sprSetColorFade(rpk, self->m_countSprs[stockCursor(self, row)], 0x100, 0xA, D_002A2E38, D_002A2E28);
+        sprSetColorFade(rpk, self->m_countSprs[stockCursor(self, row)], 0x100, 0xA, s_stockOpaqueWhiteRgba, s_stockDimWhiteRgba);
         if (stockCursor(self, row) == 0) {
             mnuStockShowItemText(self, self->m_stockItems[0]);
             sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[stockCursor(self, row)]->m_uid));
@@ -2691,14 +2691,14 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
         rpk->setSprVis0C(0x22, 1);
         rpk->setSprVis10(0x22, 1);
         int *cursor = self->m_cursor;
-        stockSprXyz(rpk, 0x22, D_002A3150[stockAt(cursor, row)].x, D_002A3150[stockAt(cursor, row)].y, D_002A3150[stockAt(cursor, row)].z);
+        stockSprXyz(rpk, 0x22, s_stockEquipIconPos[stockAt(cursor, row)].x, s_stockEquipIconPos[stockAt(cursor, row)].y, s_stockEquipIconPos[stockAt(cursor, row)].z);
         rpk->m_sprTbl[0x37].m_basePos[1] = mnuStockGetScrollBarY((int)self, stockAt(cursor, list), stockMax(self, list)) * 0x10;
         if (mnuStockCanScroll(self, 0) == 0) {
  if (stockIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {sprFadeOut(rpk, 0x35, 0xA);}
- } else if (!stockIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {sprFadeInWithTrack(rpk, 0x35, 0xA, 0xA, 0, -1, D_002999B0, D_002999A0);}
+ } else if (!stockIsNZ(rpk->m_sprTbl[0x35].m_vis10)) {sprFadeInWithTrack(rpk, 0x35, 0xA, 0xA, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);}
         if (mnuStockCanScroll(self, 1) == 0) {
  if (stockIsNZ(stockSprVis(&self->m_rpk, 0x36))) {sprFadeOut(rpk, 0x36, 0xA);}
- } else if (!stockIsNZ(stockSprVis(&self->m_rpk, 0x36))) {sprFadeInWithTrack(rpk, 0x36, 0xA, 0xA, 0, -1, D_002999B0, D_002999A0);}
+ } else if (!stockIsNZ(stockSprVis(&self->m_rpk, 0x36))) {sprFadeInWithTrack(rpk, 0x36, 0xA, 0xA, 0, -1, g_sprClearWhiteRgba, g_menuOpaqueWhiteRgba);}
     }
     return 0;
 }
@@ -2738,7 +2738,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
     case 0:
         self->m_subState = 3;
         self->m_max[2] = 0xC;
-        sprSetColorFade(&self->m_rpk, 0x67, 0x100, 0xA, D_002A2E28, D_002A2E38);
+        sprSetColorFade(&self->m_rpk, 0x67, 0x100, 0xA, s_stockDimWhiteRgba, s_stockOpaqueWhiteRgba);
         changed = 1;
         break;
     case 4:
@@ -2751,17 +2751,17 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
     case 5: {
         MnuRpk *rpk = &self->m_rpk;
         rpk->setSprVis10(self->m_nameSprs[stockCursor(self, row)], 1);
-        sprSetColorFade(rpk, self->m_nameSprs[stockCursor(self, row)], 0x100, 0xA, D_002A2E28, D_002A2E38);
+        sprSetColorFade(rpk, self->m_nameSprs[stockCursor(self, row)], 0x100, 0xA, s_stockDimWhiteRgba, s_stockOpaqueWhiteRgba);
         if (stockCursor(self, row) == 0) {
             mnuStockExchange(self, stockCursor(self, have), 0);
             sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[0]->m_uid));
             rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[0]->m_uid);
-            sprFadeInWithTrack(rpk, 0x22, 1, 0xA, -1, -1, D_002A2E28, D_002A2E38);
+            sprFadeInWithTrack(rpk, 0x22, 1, 0xA, -1, -1, s_stockDimWhiteRgba, s_stockOpaqueWhiteRgba);
         } else {
             mnuStockExchange(self, stockCursor(self, have), stockCursor(self, list));
             sprSetTracks(rpk, 0x22, (MnuSpriteTrack *)mnuStockGetTracks((int)self, self->m_stockItems[stockCursor(self, list)]->m_uid));
             rpk->m_sprTbl[0x22].m_iconId = mnuStockGetIcon(self, self->m_stockItems[stockCursor(self, list)]->m_uid);
-            sprFadeInWithTrack(rpk, 0x22, 1, 0xA, -1, -1, D_002A2E28, D_002A2E38);
+            sprFadeInWithTrack(rpk, 0x22, 1, 0xA, -1, -1, s_stockDimWhiteRgba, s_stockOpaqueWhiteRgba);
         }
         self->m_swapDir = 3;
         self->m_panel = 1;
@@ -2774,7 +2774,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
     int old = stockCursor(self, have);
     if (self->m_subState == 3) {
         if (stockPadOn(pad, 0x10)) {
-            sndPlaySe(&D_007B2580, 1);
+            sndPlaySe(&g_sndMan, 1);
             changed |= 1;
             if (stockCursor(self, have) >= 4) {
                 stockCursor(self, have) -= 4;
@@ -2782,7 +2782,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                 stockCursor(self, have) = self->m_max[2] + stockCursor(self, have) - 4;
             }
         } else if (stockPadOn(pad, 0x40)) {
-            sndPlaySe(&D_007B2580, 1);
+            sndPlaySe(&g_sndMan, 1);
             changed |= 1;
             if (stockCursor(self, have) < self->m_max[2] - 4) {
                 stockCursor(self, have) += 4;
@@ -2790,7 +2790,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                 stockCursor(self, have) -= 8;
             }
         } else if (stockPadOn(pad, 0x80)) {
-            sndPlaySe(&D_007B2580, 1);
+            sndPlaySe(&g_sndMan, 1);
             if ((stockCursor(self, have) & 3) == 0) {
                 if (self->m_swapDir == 3) {
                     MnuRpk *rpk = &self->m_rpk;
@@ -2808,7 +2808,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                 changed |= 1;
             }
         } else if (stockPadOn(pad, 0x20)) {
-            sndPlaySe(&D_007B2580, 1);
+            sndPlaySe(&g_sndMan, 1);
             if (stockCursor(self, have) % 4 == 3) {
                 if (self->m_swapDir == 3) {
                     MnuRpk *rpk = &self->m_rpk;
@@ -2827,9 +2827,9 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
             }
         } else if ((stockPadHit(pad) >> BEDPAD_BIT_CROSS) & 1) {
             if (old == self->m_equipIdx || old == self->m_findIdx) {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             } else if (self->m_stockItems[stockCursor(self, list)]->m_uid == 0xA00 && self->m_haveItems[old]->m_uid == 0xA00) {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             } else if (mnuStockCheckFlag(self, self->m_haveItems[stockAt(cursor, 2)]->m_uid, 0x1000000) != 1) {
                 if (self->m_swapDir == 3) {
                     self->m_panel = 1;
@@ -2842,7 +2842,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                     self->m_swapSpr = stockSpareSprite(rpk);
                     stockSprCopy(rpk, self->m_swapSpr, 0x22);
                     rpk->setSprVis10(0x22, 0);
-                    sprSetAccelMove(rpk, self->m_swapSpr, 5, D_002A31C8, D_002A31D8);
+                    sprSetAccelMove(rpk, self->m_swapSpr, 5, s_stockSwapOutVel, s_stockSwapOutAccel);
                     sprFadeOut(rpk, self->m_swapSpr, 5);
                     self->m_swapSpr = stockSpareSprite(rpk);
                     stockSprCopy(rpk, self->m_swapSpr, stockAt(cursor, 2) + 0x4D);
@@ -2851,27 +2851,27 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
                     sprFadeOut(rpk, self->m_swapSpr, 5);
                     sprFadeOut(rpk, stockAt(cursor, 2) + 0x59, 5);
                     sprFadeOut(rpk, self->m_nameSprs[stockAt(cursor, row)], 2);
-                    sprSetColorFade(rpk, self->m_countSprs[stockAt(cursor, row)], 3, 2, D_002999B0, D_00299990);
+                    sprSetColorFade(rpk, self->m_countSprs[stockAt(cursor, row)], 3, 2, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
                     sprSetTrackNo(rpk, stockAt(cursor, 2) + 0x4D, 0);
                 }
-                sprSetColorFade(&self->m_rpk, 0x67, 3, 0xA, D_002999B0, D_00299990);
-                sndPlaySe(&D_007B2580, 4);
+                sprSetColorFade(&self->m_rpk, 0x67, 3, 0xA, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
+                sndPlaySe(&g_sndMan, 4);
             } else {
-                sndPlaySe(&D_007B2580, 3);
+                sndPlaySe(&g_sndMan, 3);
             }
         } else if ((stockPadHit(pad) >> BEDPAD_BIT_CIRCLE) & 1) {
             if (self->m_swapDir == 3) {
                 result = 1;
-                sndPlaySe(&D_007B2580, 2);
+                sndPlaySe(&g_sndMan, 2);
             } else {
                 MnuRpk *rpk = &self->m_rpk;
                 self->m_swapDir = 3;
                 self->m_panel = 1;
                 self->m_subState = 0;
-                sprSetColorFade(rpk, 0x67, 3, 0xA, D_002999B0, D_00299990);
+                sprSetColorFade(rpk, 0x67, 3, 0xA, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
                 changed |= 2;
                 sprSetTrackNo(rpk, stockCursor(self, have) + 0x4D, 0);
-                sndPlaySe(&D_007B2580, 2);
+                sndPlaySe(&g_sndMan, 2);
             }
         }
     }
@@ -2886,7 +2886,7 @@ extern "C" int mnuStockRunBag(MnuStock *self, BedPad *pad)
         }
         rpk->setSprVis10(0x67, 1);
         stockSprFrame(rpk, 0x67, 1);
-        stockSprPos(rpk, 0x67, &D_002A3208[stockAt(cursor, have)]);
+        stockSprPos(rpk, 0x67, &s_stockSlotIconPos[stockAt(cursor, have)]);
         mnuStockShowItemText(self, self->m_haveItems[stockAt(cursor, have)]);
     }
     return result;

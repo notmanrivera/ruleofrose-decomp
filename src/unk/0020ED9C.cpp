@@ -6,39 +6,39 @@
 #include "unk/0020ED9C.h"
 
 extern const char D_00301710[];
-extern ScrBlock80 D_002D9C08[];
-extern ScrSlotTable D_007B4850[];
-extern ScrVmRegs D_007B4920[];
+extern ScrBlock80 g_scrSlotSavedRegs[];
+extern ScrSlotTable g_scrSlotTables[];
+extern ScrVmRegs g_scrSavedArgs[];
 extern int (*D_002D90F8[])(int, int, int, int, int, int);
-extern int D_002D9950;
+extern int g_scrNextStackSlot;
 extern int (*D_002D9958[64])(unsigned, unsigned, unsigned, unsigned);
 extern int (*D_002D9A58[64])(unsigned, unsigned, unsigned, unsigned);
-extern ScrBlock780 *D_002D9E08[];
+extern ScrBlock780 *g_scrSlotStacks[];
 extern int D_007A3210;
-extern ScrCtxNode *D_007B4640;
-extern ScrCtxNode *D_007B4650;
-extern int D_007B4680;
-extern ScrVmRegs D_007B4700;
+extern ScrCtxNode *g_scrCurCtxNode;
+extern ScrCtxNode *g_scrEndCtxNode;
+extern int g_scrVmFpr;
+extern ScrVmRegs g_scrVmRegs;
 extern int D_007B4770;
 extern int D_007B477C;
-extern int D_007B4780;
-extern int D_007B4790;
-extern int D_007B47A0;
-extern int D_007B47B0;
-extern int D_007B47C0;
-extern int D_007B47D0;
-extern int D_007B47E0;
-extern int D_007B47F0;
-extern int D_007B4800;
-extern int D_007B4810;
+extern int g_scrVmPc;
+extern int g_scrVmHi;
+extern int g_scrVmLo;
+extern int g_scrPendingTarget;
+extern int g_scrDelayBranchTarget;
+extern int g_scrCodeBase;
+extern int g_scrVaddrBase;
+extern int g_scrSymTable;
+extern int g_scrSectAddr;
+extern int g_scrSegBase;
 extern int D_007B4820;
 extern int D_007B4830;
-extern int D_007B4840;
-extern int D_007B4D20;
-extern int D_007B4D30;
-extern int D_007B4DB0;
+extern int g_scrCopCond;
+extern int g_scrStackPool;
+extern int g_scrStackUsed;
+extern int g_scrHookReturnPc;
 extern int D_007B4DC0;
-extern int D_007B4DD0;
+extern int g_scrSlotIndex;
 
 extern "C" void gamRestoreChars(GamMan *);
 extern "C" void gamRestoreObjects(GamMan *);
@@ -83,14 +83,14 @@ extern "C" void scrLoadWorld(ScrMan *arg0, ScrBlock18000 *arg1)
     ScrBlock18000 *dst = (ScrBlock18000 *)arg0->m_buf1;
     *dst = *src;
     scrInitImage(arg0, arg0->m_buf1, 1);
-    scrStartMaster(arg0, 0x44000000, D_007B47D0 - 0xA4);
+    scrStartMaster(arg0, 0x44000000, g_scrCodeBase - 0xA4);
 }
 
 extern "C" void scrLoadGlobal(ScrMan *arg0, void *arg1)
 {
     __builtin_memcpy(arg0->m_buf0, arg1, 0x20000);
     scrInitImage(arg0, arg0->m_buf0, 0);
-    scrStartMaster(arg0, 0x04000000, D_007B47D0 - 0xA4);
+    scrStartMaster(arg0, 0x04000000, g_scrCodeBase - 0xA4);
 }
 
 extern "C" void func_0020EFA4(void) {
@@ -104,7 +104,7 @@ extern "C" void scrLoadArea(ScrMan *arg0, int arg1, ScrBlock30000 *arg2)
     case 2:
         *(ScrBlock30000 *)arg0->m_buf2 = *arg2;
         scrInitImage(arg0, arg0->m_buf2, 2);
-        scrStartMaster(arg0, 0x84000000, D_007B47D0 - 0xA4);
+        scrStartMaster(arg0, 0x84000000, g_scrCodeBase - 0xA4);
         break;
     }
 }
@@ -126,7 +126,7 @@ extern "C" int scrGetArg(ScrMan *arg0)
     if (arg0->m_flags & 0x100) {
         return arg0->m_immCtx.m_arg;
     }
-    return (*(ScrCtxNode **)&D_007B4640)->m_ctx.m_arg;
+    return (*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_arg;
 }
 
 extern "C" int scrGetId(ScrMan *arg0)
@@ -134,7 +134,7 @@ extern "C" int scrGetId(ScrMan *arg0)
     if (arg0->m_flags & 0x100) {
         return arg0->m_immCtx.m_id;
     }
-    return (*(ScrCtxNode **)&D_007B4640)->m_ctx.m_id;
+    return (*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_id;
 }
 
 extern "C" void scrClearVars(ScrMan *arg0)
@@ -194,7 +194,7 @@ extern "C" void scrEndThread(ScrMan *arg0, ScrCtx *arg1)
 {
     int temp_v0 = arg1->m_trgId;
     if (temp_v0 != 0) {
-        GamTrgMan *trg = D_007812C0.getTrgMan();
+        GamTrgMan *trg = g_gamMan.getTrgMan();
         trgFlagOp(trg, 2, temp_v0, 0x02000000);
         if (trgFlagOp(trg, 4, arg1->m_trgId, 0x10) != 0) {
             trgFlagOp(trg, 3, arg1->m_trgId, 0x10000000);
@@ -202,7 +202,7 @@ extern "C" void scrEndThread(ScrMan *arg0, ScrCtx *arg1)
         trgFlagOp(trg, 5, arg1->m_trgId, 0);
     }
     if (arg1->m_flags & 0x40) {
-        gamControlOff(&D_007812C0, 0x8000);
+        gamControlOff(&g_gamMan, 0x8000);
     }
     ScrBlock780 *temp_a0 = arg1->m_savedStack;
     if (temp_a0 != 0) {
@@ -223,8 +223,8 @@ extern "C" void scrRemoveEnded(ScrMan *self)
         unsigned int id = (*it).m_id;
         int kind = id >> 30;
         if (scrFind(self, id, &found.m_node, (*it).m_arg)) {
-            if ((*it).m_id == 0x44000000) gamRestoreChars(&D_007812C0);
-            if ((*it).m_id == 0x84000000) gamRestoreObjects(&D_007812C0);
+            if ((*it).m_id == 0x44000000) gamRestoreChars(&g_gamMan);
+            if ((*it).m_id == 0x84000000) gamRestoreObjects(&g_gamMan);
             switch (kind) {
             case 0: self->m_slot0->erase(found); break;
             case 1: self->m_slot1->erase(found); break;
@@ -247,22 +247,22 @@ extern "C" void scrRunThreads(ScrMan *arg0)
     ScrCtx *var_a0;
     ScrCtx *var_a1;
 
-    scrSelectImage(D_007B4DD0);
-    if ((*(ScrCtxNode **)&D_007B4640) != (*(ScrCtxNode **)((int)&D_007B4650))) {
+    scrSelectImage(g_scrSlotIndex);
+    if ((*(ScrCtxNode **)&g_scrCurCtxNode) != (*(ScrCtxNode **)((int)&g_scrEndCtxNode))) {
         do {
             scrRestoreThread(arg0);
-            int *flags = &(*(ScrCtxNode **)&D_007B4640)->m_ctx.m_flags;
+            int *flags = &(*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_flags;
             temp_v1 = *flags;
             if (temp_v1 & 0x80) {
                 *flags = temp_v1 & ~0x80;
-                scrTakeArgs((*(ScrCtxNode **)&D_007B4640)->m_ctx.m_regSlot);
+                scrTakeArgs((*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_regSlot);
             }
-            temp_v0_2 = vmRun((*(ScrCtxNode **)&D_007B4640)->m_ctx.m_pc);
+            temp_v0_2 = vmRun((*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_pc);
             if (temp_v0_2 != 0) {
-                (*(ScrCtxNode **)&D_007B4640)->m_ctx.m_pc = temp_v0_2;
+                (*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_pc = temp_v0_2;
             } else {
                 temp_a3 = &arg0->m_doneList.m_free;
-                var_a0 = &(*(ScrCtxNode **)&D_007B4640)->m_ctx;
+                var_a0 = &(*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx;
                 temp_a2 = arg0->m_doneList.m_free.m_head.m_prev;
                 temp_v0_3 = temp_a2->m_prev;
                 var_a1 = &temp_a2->m_ctx;
@@ -282,11 +282,11 @@ extern "C" void scrRunThreads(ScrMan *arg0)
                 temp_v1_2->m_head.m_prev = temp_a2;
                 temp_v1_2->m_num = temp_v1_2->m_num + 1;
             }
-            temp_v0 = (*(ScrCtxNode **)&D_007B4640)->m_next;
-            (*(ScrCtxNode **)&D_007B4640) = temp_v0;
-        } while (temp_v0 != (*(ScrCtxNode **)((int)&D_007B4650)));
+            temp_v0 = (*(ScrCtxNode **)&g_scrCurCtxNode)->m_next;
+            (*(ScrCtxNode **)&g_scrCurCtxNode) = temp_v0;
+        } while (temp_v0 != (*(ScrCtxNode **)((int)&g_scrEndCtxNode)));
     }
-    func_002144C4(D_007B4DD0);
+    func_002144C4(g_scrSlotIndex);
 }
 
 static inline void initChain(ScrCtxChain *c)
@@ -348,7 +348,7 @@ extern "C" void scrStep(void *rawArg)
                 case 2: arg0->m_slot2->push_back(*data); break;
                 }
                 int id = (*it).m_trgId;
-                if (id) trgFlagOp(D_007812C0.getTrgMan(), 3, id, 0x02000000);
+                if (id) trgFlagOp(g_gamMan.getTrgMan(), 3, id, 0x02000000);
             }
             if (active->m_used.m_num != 0 && used->m_num != 0) {
                 active->m_free.m_head.m_prev->m_next = used->m_head.m_next;
@@ -363,29 +363,29 @@ extern "C" void scrStep(void *rawArg)
                 used->m_head.m_next = &used->m_head;
             }
         }
-        D_007B4DD0 = 0;
+        g_scrSlotIndex = 0;
         if (arg0->m_slot0->m_used.m_num != 0) {
-            D_007B4640 = arg0->m_slot0->m_used.m_head.m_next;
-            D_007B4650 = &arg0->m_slot0->m_used.m_head;
-            ScrCtxList::iterator temp(D_007B4650);
+            g_scrCurCtxNode = arg0->m_slot0->m_used.m_head.m_next;
+            g_scrEndCtxNode = &arg0->m_slot0->m_used.m_head;
+            ScrCtxList::iterator temp(g_scrEndCtxNode);
             scrRunThreads(arg0);
         }
-        D_007B4DD0 = 1;
+        g_scrSlotIndex = 1;
         if (arg0->m_slot1->m_used.m_num != 0) {
-            D_007B4640 = arg0->m_slot1->m_used.m_head.m_next;
-            D_007B4650 = &arg0->m_slot1->m_used.m_head;
-            ScrCtxList::iterator temp(D_007B4650);
+            g_scrCurCtxNode = arg0->m_slot1->m_used.m_head.m_next;
+            g_scrEndCtxNode = &arg0->m_slot1->m_used.m_head;
+            ScrCtxList::iterator temp(g_scrEndCtxNode);
             scrRunThreads(arg0);
         }
-        D_007B4DD0 = 2;
+        g_scrSlotIndex = 2;
         if (arg0->m_slot2->m_used.m_num != 0) {
-            D_007B4640 = arg0->m_slot2->m_used.m_head.m_next;
-            D_007B4650 = &arg0->m_slot2->m_used.m_head;
-            ScrCtxList::iterator temp(D_007B4650);
+            g_scrCurCtxNode = arg0->m_slot2->m_used.m_head.m_next;
+            g_scrEndCtxNode = &arg0->m_slot2->m_used.m_head;
+            ScrCtxList::iterator temp(g_scrEndCtxNode);
             scrRunThreads(arg0);
         }
-        D_007B4DD0 = 0;
-        gamStepJump(&D_007812C0);
+        g_scrSlotIndex = 0;
+        gamStepJump(&g_gamMan);
     }
 }
 
@@ -395,19 +395,19 @@ extern "C" void vmOpNop(int, int, int, int) {
 extern "C" void vmOpAdd(int arg0, int arg1, int arg2)
 {
     if (arg1 == 0) {
-        ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0];
+        ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0];
         return;
     }
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] + ((int *)&D_007B4700)[arg1];
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0] + ((int *)&g_scrVmRegs)[arg1];
 }
 
 extern "C" void vmOpAddu(int arg0, int arg1, int arg2)
 {
     if (arg1 == 0) {
-        ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0];
+        ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0];
         return;
     }
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] + ((int *)&D_007B4700)[arg1];
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0] + ((int *)&g_scrVmRegs)[arg1];
 }
 
 // unk/0020ED9C, vmOpAddi: m2c's draft
@@ -418,9 +418,9 @@ extern "C" void vmOpAddu(int arg0, int arg1, int arg2)
 extern "C" void vmOpAddi(unsigned int arg0, unsigned int arg1, int arg2)
 {
     if (arg0 == 0) {
-        ((int *)&D_007B4700)[arg1] = (short) arg2;
+        ((int *)&g_scrVmRegs)[arg1] = (short) arg2;
     } else {
-        ((int *)&D_007B4700)[arg1] = ((int *)&D_007B4700)[arg0] + (short) arg2;
+        ((int *)&g_scrVmRegs)[arg1] = ((int *)&g_scrVmRegs)[arg0] + (short) arg2;
     }
 };
 
@@ -432,20 +432,20 @@ extern "C" void vmOpAddi(unsigned int arg0, unsigned int arg1, int arg2)
 extern "C" void vmOpAddiu(unsigned int arg0, unsigned int arg1, int arg2)
 {
     if (arg0 == 0) {
-        ((int *)&D_007B4700)[arg1] = (short) arg2;
+        ((int *)&g_scrVmRegs)[arg1] = (short) arg2;
     } else {
-        ((int *)&D_007B4700)[arg1] = ((int *)&D_007B4700)[arg0] + (short) arg2;
+        ((int *)&g_scrVmRegs)[arg1] = ((int *)&g_scrVmRegs)[arg0] + (short) arg2;
     }
 };
 
 extern "C" void vmOpAnd(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] & ((int *)&D_007B4700)[arg1];
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0] & ((int *)&g_scrVmRegs)[arg1];
 }
 
 extern "C" void vmOpAndi(unsigned int arg0, unsigned int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg1] = ((int *)&D_007B4700)[arg0] & arg2;
+    ((int *)&g_scrVmRegs)[arg1] = ((int *)&g_scrVmRegs)[arg0] & arg2;
 }
 
 extern "C" void vmOpDiv(int arg0, int arg1)
@@ -453,10 +453,10 @@ extern "C" void vmOpDiv(int arg0, int arg1)
     int temp_v0;
     int temp_v1;
 
-    temp_v0 = ((int *)&D_007B4700)[arg0];
-    temp_v1 = ((int *)&D_007B4700)[arg1];
-    (*(int *)&D_007B47A0) = temp_v0 / temp_v1;
-    (*(int *)&D_007B4790) = temp_v0 % temp_v1;
+    temp_v0 = ((int *)&g_scrVmRegs)[arg0];
+    temp_v1 = ((int *)&g_scrVmRegs)[arg1];
+    (*(int *)&g_scrVmLo) = temp_v0 / temp_v1;
+    (*(int *)&g_scrVmHi) = temp_v0 % temp_v1;
 }
 
 extern "C" void vmOpDivu(int arg0, int arg1)
@@ -464,38 +464,38 @@ extern "C" void vmOpDivu(int arg0, int arg1)
     int temp_v0;
     int temp_v1;
 
-    temp_v0 = ((int *)&D_007B4700)[arg0];
-    temp_v1 = ((int *)&D_007B4700)[arg1];
-    (*(int *)&D_007B47A0) = temp_v0 / temp_v1;
-    (*(int *)&D_007B4790) = temp_v0 % temp_v1;
+    temp_v0 = ((int *)&g_scrVmRegs)[arg0];
+    temp_v1 = ((int *)&g_scrVmRegs)[arg1];
+    (*(int *)&g_scrVmLo) = temp_v0 / temp_v1;
+    (*(int *)&g_scrVmHi) = temp_v0 % temp_v1;
 }
 
 extern "C" void vmOpMult(unsigned int arg0, unsigned int arg1)
 {
-    unsigned long long p = (unsigned long long)((unsigned int *)&D_007B4700)[arg0] * ((unsigned int *)&D_007B4700)[arg1];
+    unsigned long long p = (unsigned long long)((unsigned int *)&g_scrVmRegs)[arg0] * ((unsigned int *)&g_scrVmRegs)[arg1];
 
-    (*(int *)&D_007B47A0) = (int)p;
-    (*(int *)&D_007B4790) = (int)(p >> 32);
+    (*(int *)&g_scrVmLo) = (int)p;
+    (*(int *)&g_scrVmHi) = (int)(p >> 32);
 }
 
 extern "C" void vmOpMultu(int arg0, int arg1)
 {
-    long long p = (long long)(unsigned int)((int *)&D_007B4700)[arg0] * (unsigned int)((int *)&D_007B4700)[arg1];
+    long long p = (long long)(unsigned int)((int *)&g_scrVmRegs)[arg0] * (unsigned int)((int *)&g_scrVmRegs)[arg1];
 
-    (*(int *)&D_007B47A0) = (int)p;
-    (*(int *)&D_007B4790) = (int)(p >> 32);
+    (*(int *)&g_scrVmLo) = (int)p;
+    (*(int *)&g_scrVmHi) = (int)(p >> 32);
 }
 
 RESET_AT_STATE;
 
 extern "C" void vmOpNor(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ~(((int *)&D_007B4700)[arg0] | ((int *)&D_007B4700)[arg1]);
+    ((int *)&g_scrVmRegs)[arg2] = ~(((int *)&g_scrVmRegs)[arg0] | ((int *)&g_scrVmRegs)[arg1]);
 }
 
 extern "C" void vmOpOr(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] | ((int *)&D_007B4700)[arg1];
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0] | ((int *)&g_scrVmRegs)[arg1];
 }
 
 // unk/0020ED9C, vmOpOri: m2c's draft
@@ -505,67 +505,67 @@ extern "C" void vmOpOr(int arg0, int arg1, int arg2)
 // ---- function
 extern "C" void vmOpOri(unsigned int arg0, unsigned int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg1] = ((int *)&D_007B4700)[arg0] | arg2;
+    ((int *)&g_scrVmRegs)[arg1] = ((int *)&g_scrVmRegs)[arg0] | arg2;
 };
 
 extern "C" void vmOpSll(int arg0, int arg1, int arg2, int arg3)
 {
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg1] << arg3;
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg1] << arg3;
 }
 
 extern "C" void vmOpSllv(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg1] << SHIFT_COUNT(((int *)&D_007B4700)[arg0]);
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg1] << SHIFT_COUNT(((int *)&g_scrVmRegs)[arg0]);
 }
 
 extern "C" void vmOpSra(int arg0, int arg1, int arg2, int arg3)
 {
-    ((int *)&D_007B4700)[arg2] = (int) ((int *)&D_007B4700)[arg1] >> arg3;
+    ((int *)&g_scrVmRegs)[arg2] = (int) ((int *)&g_scrVmRegs)[arg1] >> arg3;
 }
 
 extern "C" void vmOpSrav(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = (int) ((int *)&D_007B4700)[arg1] >> SHIFT_COUNT(((int *)&D_007B4700)[arg0]);
+    ((int *)&g_scrVmRegs)[arg2] = (int) ((int *)&g_scrVmRegs)[arg1] >> SHIFT_COUNT(((int *)&g_scrVmRegs)[arg0]);
 }
 
 extern "C" void vmOpSrl(int arg0, int arg1, int arg2, int arg3)
 {
-    ((int *)&D_007B4700)[arg2] = (int) ((unsigned int) ((int *)&D_007B4700)[arg1] >> arg3);
+    ((int *)&g_scrVmRegs)[arg2] = (int) ((unsigned int) ((int *)&g_scrVmRegs)[arg1] >> arg3);
 }
 
 extern "C" void vmOpSrlv(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = (int) ((unsigned int) ((int *)&D_007B4700)[arg1] >> SHIFT_COUNT(((int *)&D_007B4700)[arg0]));
+    ((int *)&g_scrVmRegs)[arg2] = (int) ((unsigned int) ((int *)&g_scrVmRegs)[arg1] >> SHIFT_COUNT(((int *)&g_scrVmRegs)[arg0]));
 }
 
 extern "C" void vmOpSub(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] - ((int *)&D_007B4700)[arg1];
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0] - ((int *)&g_scrVmRegs)[arg1];
 }
 
 extern "C" void vmOpSubu(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] - ((int *)&D_007B4700)[arg1];
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0] - ((int *)&g_scrVmRegs)[arg1];
 }
 
 extern "C" void vmOpXor(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ((int *)&D_007B4700)[arg0] ^ ((int *)&D_007B4700)[arg1];
+    ((int *)&g_scrVmRegs)[arg2] = ((int *)&g_scrVmRegs)[arg0] ^ ((int *)&g_scrVmRegs)[arg1];
 }
 
 extern "C" void vmOpXori(unsigned int arg0, unsigned int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg1] = ((int *)&D_007B4700)[arg0] ^ arg2;
+    ((int *)&g_scrVmRegs)[arg1] = ((int *)&g_scrVmRegs)[arg0] ^ arg2;
 }
 
 extern "C" void vmOpLui(int arg0, unsigned int arg1, unsigned int arg2)
 {
     if (arg2 == 0x45 || arg2 == 0x41) {
-        ((int *)&D_007B4700)[arg1] = (*(int *)&D_007B4810);
+        ((int *)&g_scrVmRegs)[arg1] = (*(int *)&g_scrSegBase);
     } else if (arg2 == 0x46 || arg2 == 0x42) {
-        ((int *)&D_007B4700)[arg1] = (*(int *)&D_007B4810) + 0x10000;
+        ((int *)&g_scrVmRegs)[arg1] = (*(int *)&g_scrSegBase) + 0x10000;
     } else {
-        ((int *)&D_007B4700)[arg1] = arg2 << 0x10;
+        ((int *)&g_scrVmRegs)[arg1] = arg2 << 0x10;
     }
 }
 
@@ -576,10 +576,10 @@ extern "C" void vmOpLui(int arg0, unsigned int arg1, unsigned int arg2)
 // ---- function
 extern "C" void vmOpSlt(unsigned int arg0, unsigned int arg1, unsigned int arg2)
 {
-    if (((int *)&D_007B4700)[arg0] < ((int *)&D_007B4700)[arg1]) {
-        ((int *)&D_007B4700)[arg2] = 1;
+    if (((int *)&g_scrVmRegs)[arg0] < ((int *)&g_scrVmRegs)[arg1]) {
+        ((int *)&g_scrVmRegs)[arg2] = 1;
     } else {
-        ((int *)&D_007B4700)[arg2] = 0;
+        ((int *)&g_scrVmRegs)[arg2] = 0;
     }
 };
 
@@ -590,10 +590,10 @@ extern "C" void vmOpSlt(unsigned int arg0, unsigned int arg1, unsigned int arg2)
 // ---- function
 extern "C" void vmOpSlti(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    if (((int *)&D_007B4700)[arg0] < arg2) {
-        ((int *)&D_007B4700)[arg1] = 1;
+    if (((int *)&g_scrVmRegs)[arg0] < arg2) {
+        ((int *)&g_scrVmRegs)[arg1] = 1;
     } else {
-        ((int *)&D_007B4700)[arg1] = 0;
+        ((int *)&g_scrVmRegs)[arg1] = 0;
     }
 };
 
@@ -604,10 +604,10 @@ extern "C" void vmOpSlti(unsigned int arg0, unsigned int arg1, short arg2)
 // ---- function
 extern "C" void vmOpSltu(unsigned int arg0, unsigned int arg1, unsigned int arg2)
 {
-    if (((unsigned int *)&D_007B4700)[arg0] < ((unsigned int *)&D_007B4700)[arg1]) {
-        ((unsigned int *)&D_007B4700)[arg2] = 1;
+    if (((unsigned int *)&g_scrVmRegs)[arg0] < ((unsigned int *)&g_scrVmRegs)[arg1]) {
+        ((unsigned int *)&g_scrVmRegs)[arg2] = 1;
     } else {
-        ((unsigned int *)&D_007B4700)[arg2] = 0;
+        ((unsigned int *)&g_scrVmRegs)[arg2] = 0;
     }
 };
 
@@ -618,44 +618,44 @@ extern "C" void vmOpSltu(unsigned int arg0, unsigned int arg1, unsigned int arg2
 // ---- function
 extern "C" void vmOpSltiu(unsigned int arg0, unsigned int arg1, unsigned int arg2)
 {
-    if (((unsigned int *)&D_007B4700)[arg0] < arg2) {
-        ((unsigned int *)&D_007B4700)[arg1] = 1;
+    if (((unsigned int *)&g_scrVmRegs)[arg0] < arg2) {
+        ((unsigned int *)&g_scrVmRegs)[arg1] = 1;
     } else {
-        ((unsigned int *)&D_007B4700)[arg1] = 0;
+        ((unsigned int *)&g_scrVmRegs)[arg1] = 0;
     }
 };
 
 extern "C" void vmOpBeq(unsigned int arg0, unsigned int arg1, int arg2)
 {
     if (arg0 == 0) {
-        (*(int *)&D_007B47C0) = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
+        (*(int *)&g_scrDelayBranchTarget) = ((short) (arg2 * 4) + ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8164) | 0x80000000;
         return;
     }
-    if (((int *)&D_007B4700)[arg0] == ((int *)&D_007B4700)[arg1]) {
-        (*(int *)&D_007B47C0) = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
+    if (((int *)&g_scrVmRegs)[arg0] == ((int *)&g_scrVmRegs)[arg1]) {
+        (*(int *)&g_scrDelayBranchTarget) = ((short) (arg2 * 4) + ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8164) | 0x80000000;
     }
 }
 
 extern "C" void vmOpBgtz(unsigned int arg0, int arg1, unsigned int arg2)
 {
-    if (((int *)&D_007B4700)[arg0] > 0) {
-        (*(int *)&D_007B47C0) = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
+    if (((int *)&g_scrVmRegs)[arg0] > 0) {
+        (*(int *)&g_scrDelayBranchTarget) = ((short) (arg2 * 4) + ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8164) | 0x80000000;
     }
 }
 
 extern "C" void vmOpBlez(unsigned int arg0, int arg1, unsigned int arg2)
 {
-    if (((int *)&D_007B4700)[arg0] <= 0) {
-        (*(int *)&D_007B47C0) = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
+    if (((int *)&g_scrVmRegs)[arg0] <= 0) {
+        (*(int *)&g_scrDelayBranchTarget) = ((short) (arg2 * 4) + ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8164) | 0x80000000;
     }
 }
 
 extern "C" void vmOpBne(unsigned int arg0, unsigned int arg1, int arg2)
 {
-    int v = ((short) (arg2 * 4) + ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8164) | 0x80000000;
+    int v = ((short) (arg2 * 4) + ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8164) | 0x80000000;
 
-    if (((int *)&D_007B4700)[arg0] != ((int *)&D_007B4700)[arg1]) {
-        (*(int *)&D_007B47C0) = v;
+    if (((int *)&g_scrVmRegs)[arg0] != ((int *)&g_scrVmRegs)[arg1]) {
+        (*(int *)&g_scrDelayBranchTarget) = v;
     }
 }
 
@@ -667,12 +667,12 @@ extern "C" void vmOpRegimm(unsigned int arg0, unsigned int arg1, int arg2)
 {
     switch (arg1) {
     case 0:
-        if (D_007B4700.m_r[arg0] < 0) {
+        if (g_scrVmRegs.m_r[arg0] < 0) {
             goto taken;
         }
         return;
     case 1:
-        if (D_007B4700.m_r[arg0] >= 0) {
+        if (g_scrVmRegs.m_r[arg0] >= 0) {
             goto taken;
         }
         return;
@@ -683,127 +683,127 @@ extern "C" void vmOpRegimm(unsigned int arg0, unsigned int arg1, int arg2)
     return;
 
 taken:
-    register int delta PS2_REG("$3") = D_007B4780;
-    delta -= D_007B47D0;
+    register int delta PS2_REG("$3") = g_scrVmPc;
+    delta -= g_scrCodeBase;
     int result = (short)(arg2 * 4) + delta;
     delta = 0x80000000;
-    D_007B47C0 = (result + 0x8164) | delta;
+    g_scrDelayBranchTarget = (result + 0x8164) | delta;
 }
 
 extern "C" void vmOpJ(int arg0, int arg1, int arg2, int arg3)
 {
-    D_007B47C0 = ((arg3 & 0x03FFFFFF) * 4) | JUMP_TOP(D_007B4780 & 0xF8000000) | 0x80000000;
+    g_scrDelayBranchTarget = ((arg3 & 0x03FFFFFF) * 4) | JUMP_TOP(g_scrVmPc & 0xF8000000) | 0x80000000;
 }
 
 
 extern "C" void vmOpJal(int arg0, int arg1, unsigned int arg2)
 {
-    int v = ((arg2 * 4) & 0x03FFFFFF) | JUMP_TOP((*(int *)&D_007B4780) & 0xF0000000) | 0x80000000;
+    int v = ((arg2 * 4) & 0x03FFFFFF) | JUMP_TOP((*(int *)&g_scrVmPc) & 0xF0000000) | 0x80000000;
 
-    (*(int *)&D_007B477C) = ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8168;
-    (*(int *)&D_007B47C0) = v;
+    (*(int *)&D_007B477C) = ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8168;
+    (*(int *)&g_scrDelayBranchTarget) = v;
 }
 
 extern "C" void vmOpJalr(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = ((*(int *)&D_007B4780) - (*(int *)&D_007B47D0)) + 0x8168;
-    (*(int *)&D_007B47C0) = ((int *)&D_007B4700)[arg0] | 0x80000000;
+    ((int *)&g_scrVmRegs)[arg2] = ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8168;
+    (*(int *)&g_scrDelayBranchTarget) = ((int *)&g_scrVmRegs)[arg0] | 0x80000000;
 }
 
 extern "C" void vmOpJr(int arg0)
 {
-    (*(int *)&D_007B47C0) = ((int *)&D_007B4700)[arg0] | 0x80000000;
+    (*(int *)&g_scrDelayBranchTarget) = ((int *)&g_scrVmRegs)[arg0] | 0x80000000;
 }
 
 extern "C" void vmOpLb(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + ((int) (arg2 << 0x10) >> 0xE));
+    ((int *)&g_scrVmRegs)[arg1] = *(int *)(((int *)&g_scrVmRegs)[arg0] + ((int) (arg2 << 0x10) >> 0xE));
 }
 
 extern "C" void vmOpLwl(unsigned int arg0, unsigned int arg1, short arg2)
 {
     int temp_v1;
 
-    temp_v1 = ((int *)&D_007B4700)[arg0];
-    ((int *)&D_007B4700)[arg1] = (*(int *)(temp_v1 + arg2) << 8) | (temp_v1 & 0xFF);
+    temp_v1 = ((int *)&g_scrVmRegs)[arg0];
+    ((int *)&g_scrVmRegs)[arg1] = (*(int *)(temp_v1 + arg2) << 8) | (temp_v1 & 0xFF);
 }
 
 extern "C" void vmOpLh(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + arg2);
+    ((int *)&g_scrVmRegs)[arg1] = *(int *)(((int *)&g_scrVmRegs)[arg0] + arg2);
 }
 
 extern "C" void vmOpLbu(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + ((int) (arg2 << 0x10) >> 0xE));
+    ((int *)&g_scrVmRegs)[arg1] = *(int *)(((int *)&g_scrVmRegs)[arg0] + ((int) (arg2 << 0x10) >> 0xE));
 }
 
 extern "C" void vmOpLw(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + arg2);
+    ((int *)&g_scrVmRegs)[arg1] = *(int *)(((int *)&g_scrVmRegs)[arg0] + arg2);
 }
 
 extern "C" void vmOpLhu(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + arg2);
+    ((int *)&g_scrVmRegs)[arg1] = *(int *)(((int *)&g_scrVmRegs)[arg0] + arg2);
 }
 
 extern "C" void vmOpLwr(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    ((int *)&D_007B4700)[arg1] = *(int *)(((int *)&D_007B4700)[arg0] + arg2);
+    ((int *)&g_scrVmRegs)[arg1] = *(int *)(((int *)&g_scrVmRegs)[arg0] + arg2);
 }
 
 extern "C" void vmOpSb(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4700)[arg1];
+    *(int *)(((int *)&g_scrVmRegs)[arg0] + arg2) = ((int *)&g_scrVmRegs)[arg1];
 }
 
 extern "C" void vmOpSh(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4700)[arg1];
+    *(int *)(((int *)&g_scrVmRegs)[arg0] + arg2) = ((int *)&g_scrVmRegs)[arg1];
 }
 
 extern "C" void vmOpSwl(unsigned int arg0, unsigned int arg1, short arg2)
 {
     int temp_a0;
 
-    temp_a0 = ((int *)&D_007B4700)[arg0] + arg2;
-    (*(int *)(temp_a0)) = ((unsigned int) ((int *)&D_007B4700)[arg1] >> 8) | ((*(int *)(temp_a0)) & 0xFF000000);
+    temp_a0 = ((int *)&g_scrVmRegs)[arg0] + arg2;
+    (*(int *)(temp_a0)) = ((unsigned int) ((int *)&g_scrVmRegs)[arg1] >> 8) | ((*(int *)(temp_a0)) & 0xFF000000);
 }
 
 extern "C" void vmOpSwr(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    char *p = (char *)(((int *)&D_007B4700)[arg0] + arg2);
+    char *p = (char *)(((int *)&g_scrVmRegs)[arg0] + arg2);
 
     p++;
-    *(int *)p = (((int *)&D_007B4700)[arg1] << 0x18) | (*(int *)p & 0xFFFFFF);
+    *(int *)p = (((int *)&g_scrVmRegs)[arg1] << 0x18) | (*(int *)p & 0xFFFFFF);
 }
 
 RESET_AT_STATE;
 
 extern "C" void vmOpSw(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4700)[arg1];
+    *(int *)(((int *)&g_scrVmRegs)[arg0] + arg2) = ((int *)&g_scrVmRegs)[arg1];
 }
 
 extern "C" void vmOpMfhi(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = (*(int *)&D_007B4790);
+    ((int *)&g_scrVmRegs)[arg2] = (*(int *)&g_scrVmHi);
 }
 
 extern "C" void vmOpMflo(int arg0, int arg1, int arg2)
 {
-    ((int *)&D_007B4700)[arg2] = (*(int *)&D_007B47A0);
+    ((int *)&g_scrVmRegs)[arg2] = (*(int *)&g_scrVmLo);
 }
 
 extern "C" void vmOpMthi(int arg0, int arg1, int arg2)
 {
-    (*(int *)&D_007B4790) = ((int *)&D_007B4700)[arg2];
+    (*(int *)&g_scrVmHi) = ((int *)&g_scrVmRegs)[arg2];
 }
 
 extern "C" void vmOpMtlo(int arg0, int arg1, int arg2)
 {
-    (*(int *)&D_007B47A0) = ((int *)&D_007B4700)[arg2];
+    (*(int *)&g_scrVmLo) = ((int *)&g_scrVmRegs)[arg2];
 }
 
 extern "C" void func_00210C50(void) {
@@ -822,7 +822,7 @@ extern "C" void func_00210C60(void) {
 // ---- function
 extern "C" void vmOpLwc1(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    ((float *)&D_007B4680)[arg1] = *(float *)(((int *)&D_007B4700)[arg0] + arg2);
+    ((float *)&g_scrVmFpr)[arg1] = *(float *)(((int *)&g_scrVmRegs)[arg0] + arg2);
 };
 
 extern "C" void func_00210CA0(void) {
@@ -836,7 +836,7 @@ extern "C" void func_00210CB0(void) {
 
 extern "C" void vmOpSwc1(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    *(int *)(((int *)&D_007B4700)[arg0] + arg2) = ((int *)&D_007B4680)[arg1];
+    *(int *)(((int *)&g_scrVmRegs)[arg0] + arg2) = ((int *)&g_scrVmFpr)[arg1];
 }
 
 extern "C" void func_00210CEC(void) {
@@ -852,7 +852,7 @@ extern "C" void func_00210CF4(void) {
 // ---- function
 extern "C" void func_00210CFC(unsigned int arg0, unsigned int arg1, short arg2)
 {
-    ((float *)&D_007B4680)[arg1] = *(float *)(((int *)&D_007B4700)[arg0] + arg2);
+    ((float *)&g_scrVmFpr)[arg1] = *(float *)(((int *)&g_scrVmRegs)[arg0] + arg2);
 };
 
 extern "C" void func_00210D34(void) {
@@ -876,7 +876,7 @@ extern "C" void vmOpCop1(int arg0, int arg1, int arg2, unsigned int arg3)
         register unsigned int ft PS2_REG("$4") = arg3 >> 14;
         register unsigned int src PS2_REG("$2") = fs & 0x7C;
         register unsigned int dst PS2_REG("$3") = ft & 0x7C;
-        *(int *)((char *)&D_007B4700 + dst) = *(int *)((char *)&D_007B4680 + src);
+        *(int *)((char *)&g_scrVmRegs + dst) = *(int *)((char *)&g_scrVmFpr + src);
         return;
     }
     case 0x44800000U: {
@@ -884,22 +884,22 @@ extern "C" void vmOpCop1(int arg0, int arg1, int arg2, unsigned int arg3)
         register unsigned int fs PS2_REG("$3") = arg3 >> 9;
         register unsigned int src PS2_REG("$2") = ft & 0x7C;
         register unsigned int dst PS2_REG("$3") = fs & 0x7C;
-        *(int *)((char *)&D_007B4680 + dst) = *(int *)((char *)&D_007B4700 + src);
+        *(int *)((char *)&g_scrVmFpr + dst) = *(int *)((char *)&g_scrVmRegs + src);
         break;
     }
     case 0x45000000U:
         if ((arg3 & 0x10000) == 0) {
-            if (D_007B4840 == 0) {
+            if (g_scrCopCond == 0) {
                 goto block_branch;
             }
             return;
-        } else if (D_007B4840 != 0) {
+        } else if (g_scrCopCond != 0) {
 block_branch:
-            D_007B47C0 = ((short)(arg2 * 4) + (D_007B4780 - D_007B47D0) + 0x8164) | 0x80000000;
+            g_scrDelayBranchTarget = ((short)(arg2 * 4) + (g_scrVmPc - g_scrCodeBase) + 0x8164) | 0x80000000;
         }
         break;
     case 0x45800000U:
-        D_007B47C0 = 0x80000000;
+        g_scrDelayBranchTarget = 0x80000000;
         break;
     }
 }
@@ -912,22 +912,22 @@ extern "C" void func_00210EC4(void) {
 
 extern "C" void vmOpAddS(int arg0, int arg1, int arg2)
 {
-    ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg0] + ((float *)&D_007B4680)[arg1];
+    ((float *)&g_scrVmFpr)[arg2] = ((float *)&g_scrVmFpr)[arg0] + ((float *)&g_scrVmFpr)[arg1];
 }
 
 extern "C" void vmOpSubS(int arg0, int arg1, int arg2)
 {
-    ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg0] - ((float *)&D_007B4680)[arg1];
+    ((float *)&g_scrVmFpr)[arg2] = ((float *)&g_scrVmFpr)[arg0] - ((float *)&g_scrVmFpr)[arg1];
 }
 
 extern "C" void vmOpMulS(int arg0, int arg1, int arg2)
 {
-    ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg0] * ((float *)&D_007B4680)[arg1];
+    ((float *)&g_scrVmFpr)[arg2] = ((float *)&g_scrVmFpr)[arg0] * ((float *)&g_scrVmFpr)[arg1];
 }
 
 extern "C" void vmOpDivS(int arg0, int arg1, int arg2)
 {
-    ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg0] / ((float *)&D_007B4680)[arg1];
+    ((float *)&g_scrVmFpr)[arg2] = ((float *)&g_scrVmFpr)[arg0] / ((float *)&g_scrVmFpr)[arg1];
 }
 
 // unk/0020ED9C, func_00210FA4: m2c's draft
@@ -937,7 +937,7 @@ extern "C" void vmOpDivS(int arg0, int arg1, int arg2)
 // ---- function
 extern "C" void func_00210FA4(int arg0, int arg1)
 {
-    D_007B4840 = ((float *)&D_007B4680)[arg0] < ((float *)&D_007B4680)[arg1];
+    g_scrCopCond = ((float *)&g_scrVmFpr)[arg0] < ((float *)&g_scrVmFpr)[arg1];
 };
 
 // unk/0020ED9C, func_00210FE4: m2c's draft
@@ -947,7 +947,7 @@ extern "C" void func_00210FA4(int arg0, int arg1)
 // ---- function
 extern "C" void func_00210FE4(int arg0, int arg1)
 {
-    D_007B4840 = ((float *)&D_007B4680)[arg0] == ((float *)&D_007B4680)[arg1];
+    g_scrCopCond = ((float *)&g_scrVmFpr)[arg0] == ((float *)&g_scrVmFpr)[arg1];
 };
 
 // unk/0020ED9C, func_00211024: m2c's draft
@@ -957,13 +957,13 @@ extern "C" void func_00210FE4(int arg0, int arg1)
 // ---- function
 extern "C" void func_00211024(int arg0, int arg1)
 {
-    D_007B4840 = ((float *)&D_007B4680)[arg0] <= ((float *)&D_007B4680)[arg1];
+    g_scrCopCond = ((float *)&g_scrVmFpr)[arg0] <= ((float *)&g_scrVmFpr)[arg1];
 };
 
 extern "C" void vmOpAbsS(int arg0, int arg1, int arg2)
 {
-    float *dst = &((float *)&D_007B4680)[arg2];
-    double d = ((float *)&D_007B4680)[arg1];
+    float *dst = &((float *)&g_scrVmFpr)[arg2];
+    double d = ((float *)&g_scrVmFpr)[arg1];
     if (d < 0.0) {
         d = -d;
     }
@@ -972,17 +972,17 @@ extern "C" void vmOpAbsS(int arg0, int arg1, int arg2)
 
 extern "C" void vmOpMovS(int arg0, int arg1, int arg2)
 {
-    ((float *)&D_007B4680)[arg2] = ((float *)&D_007B4680)[arg1];
+    ((float *)&g_scrVmFpr)[arg2] = ((float *)&g_scrVmFpr)[arg1];
 }
 
 extern "C" void vmOpNegS(int arg0, int arg1, int arg2)
 {
-    ((float *)&D_007B4680)[arg2] = -((float *)&D_007B4680)[arg1];
+    ((float *)&g_scrVmFpr)[arg2] = -((float *)&g_scrVmFpr)[arg1];
 }
 
 extern "C" void vmOpCvtSW(int arg0, int arg1, int arg2)
 {
-    ((float *)&D_007B4680)[arg2] = (float) ((int *)&D_007B4680)[arg0];
+    ((float *)&g_scrVmFpr)[arg2] = (float) ((int *)&g_scrVmFpr)[arg0];
 }
 
 extern "C" void func_00211158(void) {
@@ -993,7 +993,7 @@ extern "C" void func_00211160(void) {
 
 extern "C" void vmOpCFS()
 {
-    D_007B4840 = 0;
+    g_scrCopCond = 0;
 }
 
 
@@ -1007,7 +1007,7 @@ extern "C" void func_00211174(void) {
 // ---- function
 extern "C" void vmOpCEqS(int arg0, int arg1)
 {
-    D_007B4840 = ((float *)&D_007B4680)[arg0] == ((float *)&D_007B4680)[arg1];
+    g_scrCopCond = ((float *)&g_scrVmFpr)[arg0] == ((float *)&g_scrVmFpr)[arg1];
 };
 
 extern "C" void func_002111BC(void) {
@@ -1027,7 +1027,7 @@ extern "C" void func_002111DC(void) {
 
 extern "C" void vmOpCSfS()
 {
-    D_007B4840 = 0;
+    g_scrCopCond = 0;
 }
 
 
@@ -1047,7 +1047,7 @@ extern "C" void func_00211200(void) {
 // ---- function
 extern "C" void vmOpCLtS(int arg0, int arg1)
 {
-    D_007B4840 = ((float *)&D_007B4680)[arg0] < ((float *)&D_007B4680)[arg1];
+    g_scrCopCond = ((float *)&g_scrVmFpr)[arg0] < ((float *)&g_scrVmFpr)[arg1];
 };
 
 extern "C" void func_00211248(void) {
@@ -1060,7 +1060,7 @@ extern "C" void func_00211248(void) {
 // ---- function
 extern "C" void vmOpCLeS(int arg0, int arg1)
 {
-    D_007B4840 = ((float *)&D_007B4680)[arg0] <= ((float *)&D_007B4680)[arg1];
+    g_scrCopCond = ((float *)&g_scrVmFpr)[arg0] <= ((float *)&g_scrVmFpr)[arg1];
 };
 
 extern "C" void func_00211290(void) {
@@ -1076,8 +1076,8 @@ extern "C" void func_00211298(void) {
 // ---- function
 extern "C" void vmOpTruncWS(int arg0, int arg1, int arg2)
 {
-    int v = (int)((float *)&D_007B4680)[arg1];
-    ((float *)&D_007B4680)[arg2] = *(float *)&v;
+    int v = (int)((float *)&g_scrVmFpr)[arg1];
+    ((float *)&g_scrVmFpr)[arg2] = *(float *)&v;
 };
 
 // unk/0020ED9C, vmOpMmi: m2c's draft
@@ -1087,7 +1087,7 @@ extern "C" void vmOpTruncWS(int arg0, int arg1, int arg2)
 // ---- function
 extern "C" void vmOpMmi(unsigned int arg0, unsigned int arg1, unsigned int arg2, unsigned int arg3)
 {
-    char *base = (char *)&D_007B4700;
+    char *base = (char *)&g_scrVmRegs;
     int x = *(int *)(base + ((arg3 >> 19) & 0x7C));
     int y = *(int *)(base + ((arg3 >> 14) & 0x7C));
     *(int *)(base + ((arg3 >> 9) & 0x7C)) = x * y;
@@ -1095,17 +1095,17 @@ extern "C" void vmOpMmi(unsigned int arg0, unsigned int arg1, unsigned int arg2,
 
 extern "C" int scrWaitSteps(ScrMan *arg0, int arg1)
 {
-    ScrCtx *temp_a0 = &(*(ScrCtxNode **)&D_007B4640)->m_ctx;
+    ScrCtx *temp_a0 = &(*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx;
     int temp_v1 = temp_a0->m_timer;
     if (temp_v1 == -1 || (arg0->m_flags & 0x400)) {
         arg0->m_flags &= ~0x400;
-        (*(ScrCtxNode **)&D_007B4640)->m_ctx.m_timer = arg1;
+        (*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_timer = arg1;
         return 1;
     } else {
         int temp_v0 = temp_v1 - 1;
         temp_a0->m_timer = temp_v0;
         if (temp_v0 == 0) {
-            (*(ScrCtxNode **)&D_007B4640)->m_ctx.m_timer = -1;
+            (*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_timer = -1;
             return 0;
         }
         return 1;
@@ -1114,16 +1114,16 @@ extern "C" int scrWaitSteps(ScrMan *arg0, int arg1)
 
 extern "C" void scrGoto(ScrMan *arg0, int arg1)
 {
-    (*(unsigned int *)&D_007B47B0) = (arg1 + (*(int *)&D_007B47D0)) - arg0->m_slotBase[*(int *)((int)&D_007B4DD0)];
+    (*(unsigned int *)&g_scrPendingTarget) = (arg1 + (*(int *)&g_scrCodeBase)) - arg0->m_slotBase[*(int *)((int)&g_scrSlotIndex)];
 }
 
 extern "C" void scrRunNamed(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5, int arg6, const char *arg7)
 {
     ScrVmRegs backup;
     unsigned int index = arg1 >> 30;
-    int var_a3 = arg2 + D_007B4850[index].m_codeBase - arg0->m_slotBase[index];
+    int var_a3 = arg2 + g_scrSlotTables[index].m_codeBase - arg0->m_slotBase[index];
     if (scrIsRunning(arg0, arg1, arg3) != 0) return;
-    backup = D_007B4700;
+    backup = g_scrVmRegs;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
         var_a3 += 4;
         if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
@@ -1192,14 +1192,14 @@ extern "C" void scrRunNamed(ScrMan *arg0, unsigned int arg1, int arg2, int arg3,
         scrEndThread(arg0, &arg0->m_immCtx);
     }
     arg0->m_flags &= ~0x100;
-    scrSelectImage(D_007B4DD0);
-    D_007B4700 = backup;
+    scrSelectImage(g_scrSlotIndex);
+    g_scrVmRegs = backup;
 }
 
 extern "C" void scrRunNow(ScrMan *arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     unsigned int index = arg1 >> 30;
-    int var_a3 = arg2 + D_007B4850[index].m_codeBase - arg0->m_slotBase[index];
+    int var_a3 = arg2 + g_scrSlotTables[index].m_codeBase - arg0->m_slotBase[index];
     if (scrIsRunning(arg0, arg1, arg3) != 0) return;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
         var_a3 += 4;
@@ -1284,7 +1284,7 @@ extern "C" void scrStartSingle(ScrMan *arg0, unsigned int arg1, int arg2, int ar
 
     unsigned int index = arg1 >> 30;
     register unsigned int base PS2_REG("$7") = arg0->m_slotBase[index];
-    var_a3 = arg2 + D_007B4850[index].m_codeBase - base;
+    var_a3 = arg2 + g_scrSlotTables[index].m_codeBase - base;
     if (scrIsRunning(arg0, arg1, arg3) != 0) return;
     temp_s0 = &arg0->m_queueList.m_free;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) {
@@ -1410,7 +1410,7 @@ extern "C" void scrStart(ScrMan *self, int arg1, int arg2, int arg3, int arg4, i
 {
     ScrCtx stack;
     unsigned int index = (unsigned)arg1 >> 30;
-    int var_a3 = arg2 + D_007B4850[index].m_codeBase - self->m_slotBase[index];
+    int var_a3 = arg2 + g_scrSlotTables[index].m_codeBase - self->m_slotBase[index];
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000 &&
         (var_a3 += 4, (*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) &&
         (var_a3 += 4, (*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000)) {
@@ -1450,7 +1450,7 @@ extern "C" void scrStartRecord(ScrMan *arg0, ScrBindRec *arg1, int arg2, int arg
     ScrCtxChain *temp_s0, *temp_v1;
     ScrCtx *var_a0;
     unsigned int index = arg1->m_slotTag >> 30;
-    int var_a3 = arg1->m_entryOff + D_007B4850[index].m_codeBase - arg0->m_slotBase[index];
+    int var_a3 = arg1->m_entryOff + g_scrSlotTables[index].m_codeBase - arg0->m_slotBase[index];
     int recordArg = arg1->m_id;
     temp_s0 = &arg0->m_queueList.m_free;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000 &&
@@ -1505,7 +1505,7 @@ extern "C" void scrStartTrigger(ScrMan *arg0, unsigned int arg1, int arg2, int a
     ScrCtxChain *temp_s0, *temp_v1;
     ScrCtx *var_a0;
     unsigned int index = arg1 >> 30;
-    int var_a3 = arg3 + D_007B4850[index].m_codeBase - arg0->m_slotBase[index];
+    int var_a3 = arg3 + g_scrSlotTables[index].m_codeBase - arg0->m_slotBase[index];
     temp_s0 = &arg0->m_queueList.m_free;
     if ((*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000 &&
         (var_a3 += 4, (*(int *)var_a3 & 0xFFFF0000) != 0x27BD0000) &&
@@ -1628,13 +1628,13 @@ extern "C" void scrCallHook(ScrMan *self, unsigned int arg1, int arg2, int arg3)
     end = self->m_hookList.end();
     for (; it != end; ++it) {
         if ((*it).a == arg1) {
-            D_007B4DB0 = D_007B4780;
+            g_scrHookReturnPc = g_scrVmPc;
             D_007B4DC0 = 2;
-            backup.state = D_007B4700;
-            backup.buffer = *D_007B4700.m_stackBuf;
+            backup.state = g_scrVmRegs;
+            backup.buffer = *g_scrVmRegs.m_stackBuf;
             scrRunNow(self, arg1, (*it).b, arg2, 2, arg3);
-            D_007B4700 = backup.state;
-            *D_007B4700.m_stackBuf = backup.buffer;
+            g_scrVmRegs = backup.state;
+            *g_scrVmRegs.m_stackBuf = backup.buffer;
             return;
         }
     }
@@ -1722,17 +1722,17 @@ extern "C" void scrUnloadImage(ScrMan *self, int arg1, int)
     case 0:
         clearCtxList(self->m_slot0);
         memset(self->m_buf0, 0, 0x20000);
-        memset(&D_002D9C08[0], 0, 0x80);
+        memset(&g_scrSlotSavedRegs[0], 0, 0x80);
         break;
     case 1:
         clearCtxList(self->m_slot1);
         memset(self->m_buf1, 0, 0x18000);
-        memset(&D_002D9C08[1], 0, 0x80);
+        memset(&g_scrSlotSavedRegs[1], 0, 0x80);
         break;
     case 2:
         clearCtxList(self->m_slot2);
         memset(self->m_buf2, 0, 0x30000);
-        memset(&D_002D9C08[2], 0, 0x80);
+        memset(&g_scrSlotSavedRegs[2], 0, 0x80);
         break;
     }
 }
@@ -1859,37 +1859,37 @@ extern "C" void scrInitImage(ScrMan *self, void *arg1, int arg2)
 {
     ScrBinHdr *hdr = (ScrBinHdr *)arg1;
     char *raw = (char *)arg1;
-    D_007B47D0 = (int)(long)(hdr + 1);
+    g_scrCodeBase = (int)(long)(hdr + 1);
     D_007B4820 = hdr->m_unk20;
     D_007B4830 = hdr->m_unk24;
-    D_007B47E0 = (int)(long)raw + hdr->m_sectOff + hdr->m_sectSize;
-    D_007B4800 = (int)(long)raw + hdr->m_sectOff;
-    D_007B47F0 = D_007B4800 - hdr->m_unk1C + 8;
-    *(char **)(long)(D_007B47E0 - 0x20) = self->m_varBufA;
-    *(char **)(long)(D_007B47E0 - 0x10) = self->m_varBufB;
-    D_007B47D0 = (int)(long)(hdr + 1);
-    D_007B47E0 = hdr->m_vaddrBase;
-    D_007B4800 = (int)(long)raw + hdr->m_sectOff;
-    D_007B47F0 = D_007B4800 + hdr->m_unk1C + 8;
+    g_scrVaddrBase = (int)(long)raw + hdr->m_sectOff + hdr->m_sectSize;
+    g_scrSectAddr = (int)(long)raw + hdr->m_sectOff;
+    g_scrSymTable = g_scrSectAddr - hdr->m_unk1C + 8;
+    *(char **)(long)(g_scrVaddrBase - 0x20) = self->m_varBufA;
+    *(char **)(long)(g_scrVaddrBase - 0x10) = self->m_varBufB;
+    g_scrCodeBase = (int)(long)(hdr + 1);
+    g_scrVaddrBase = hdr->m_vaddrBase;
+    g_scrSectAddr = (int)(long)raw + hdr->m_sectOff;
+    g_scrSymTable = g_scrSectAddr + hdr->m_unk1C + 8;
     D_007B4820 = hdr->m_unk20;
     D_007B4830 = hdr->m_unk24;
     char *tail = raw + hdr->m_tailSize + (hdr->m_sectSize + hdr->m_sectOff);
-    D_007B4700.m_stackBuf = (ScrBlock780 *)(tail + 0x8000);
-    D_007B4700.m_rest[0] = (int)(long)&tail[0x8000 + sizeof(ScrBlock780)];
-    D_002D9C08[arg2] = *(ScrBlock80 *)&D_007B4700;
-    *D_002D9E08[arg2] = *D_007B4700.m_stackBuf;
-    int result = (int)(long)D_007B4700.m_stackBuf - D_007B47E0 + 0x450000;
-    D_007B4700.m_r[1] = result;
-    D_007B4810 = result;
-    D_007B4850[arg2].m_codeBase = D_007B47D0;
-    D_007B4850[arg2].m_vaddrBase = D_007B47E0;
-    D_007B4850[arg2].m_unk08 = D_007B4800;
-    D_007B4850[arg2].m_unk0C = D_007B47F0;
-    D_007B4850[arg2].m_unk10 = D_007B4820;
-    D_007B4850[arg2].m_unk14 = D_007B4830;
-    D_007B4850[arg2].m_stackBuf = (int)(long)D_007B4700.m_stackBuf;
-    D_007B4850[arg2].m_unk24 = D_007B4700.m_rest[0];
-    D_007B4850[arg2].m_segBase = result;
+    g_scrVmRegs.m_stackBuf = (ScrBlock780 *)(tail + 0x8000);
+    g_scrVmRegs.m_rest[0] = (int)(long)&tail[0x8000 + sizeof(ScrBlock780)];
+    g_scrSlotSavedRegs[arg2] = *(ScrBlock80 *)&g_scrVmRegs;
+    *g_scrSlotStacks[arg2] = *g_scrVmRegs.m_stackBuf;
+    int result = (int)(long)g_scrVmRegs.m_stackBuf - g_scrVaddrBase + 0x450000;
+    g_scrVmRegs.m_r[1] = result;
+    g_scrSegBase = result;
+    g_scrSlotTables[arg2].m_codeBase = g_scrCodeBase;
+    g_scrSlotTables[arg2].m_vaddrBase = g_scrVaddrBase;
+    g_scrSlotTables[arg2].m_unk08 = g_scrSectAddr;
+    g_scrSlotTables[arg2].m_unk0C = g_scrSymTable;
+    g_scrSlotTables[arg2].m_unk10 = D_007B4820;
+    g_scrSlotTables[arg2].m_unk14 = D_007B4830;
+    g_scrSlotTables[arg2].m_stackBuf = (int)(long)g_scrVmRegs.m_stackBuf;
+    g_scrSlotTables[arg2].m_unk24 = g_scrVmRegs.m_rest[0];
+    g_scrSlotTables[arg2].m_segBase = result;
 }
 
 extern "C" void func_002142C0(void)
@@ -1910,17 +1910,17 @@ extern "C" void func_002142C0(void)
 
 extern "C" void scrSelectImage(unsigned int arg0)
 {
-    D_007B47D0 = D_007B4850[arg0].m_codeBase;
-    D_007B47E0 = D_007B4850[arg0].m_vaddrBase;
-    D_007B4800 = D_007B4850[arg0].m_unk08;
-    D_007B47F0 = D_007B4850[arg0].m_unk0C;
-    D_007B4820 = D_007B4850[arg0].m_unk10;
-    D_007B4830 = D_007B4850[arg0].m_unk14;
-    D_007B4700.m_stackBuf = (ScrBlock780 *)D_007B4850[arg0].m_stackBuf;
-    D_007B4700.m_rest[0] = D_007B4850[arg0].m_unk24;
-    D_007B4810 = D_007B4850[arg0].m_segBase;
-    *(ScrBlock80 *)&D_007B4700 = D_002D9C08[arg0];
-    D_007B4700.m_rest[2] = 0;
+    g_scrCodeBase = g_scrSlotTables[arg0].m_codeBase;
+    g_scrVaddrBase = g_scrSlotTables[arg0].m_vaddrBase;
+    g_scrSectAddr = g_scrSlotTables[arg0].m_unk08;
+    g_scrSymTable = g_scrSlotTables[arg0].m_unk0C;
+    D_007B4820 = g_scrSlotTables[arg0].m_unk10;
+    D_007B4830 = g_scrSlotTables[arg0].m_unk14;
+    g_scrVmRegs.m_stackBuf = (ScrBlock780 *)g_scrSlotTables[arg0].m_stackBuf;
+    g_scrVmRegs.m_rest[0] = g_scrSlotTables[arg0].m_unk24;
+    g_scrSegBase = g_scrSlotTables[arg0].m_segBase;
+    *(ScrBlock80 *)&g_scrVmRegs = g_scrSlotSavedRegs[arg0];
+    g_scrVmRegs.m_rest[2] = 0;
 }
 
 extern "C" void func_002144C4(unsigned int) {
@@ -1931,7 +1931,7 @@ extern "C" void scrRestoreSaved(ScrMan *arg0)
     ScrCtx *inner = arg0->m_savedCtx;
     if (inner != 0) {
         if (inner->m_flags & 0x200) {
-            *(ScrBlock80 *)&D_007B4700 = inner->m_savedRegs;
+            *(ScrBlock80 *)&g_scrVmRegs = inner->m_savedRegs;
         }
         if (arg0->m_savedCtx->m_savedStack != 0) {
             **(ScrBlock780 **)&D_007B4770 = *arg0->m_savedCtx->m_savedStack;
@@ -1942,27 +1942,27 @@ extern "C" void scrRestoreSaved(ScrMan *arg0)
 
 extern "C" void scrRestoreThread(ScrMan *)
 {
-    ScrCtxNode *obj = *(ScrCtxNode **)&D_007B4640;
+    ScrCtxNode *obj = *(ScrCtxNode **)&g_scrCurCtxNode;
     if (obj->m_ctx.m_flags & 0x200) {
-        *(ScrBlock80 *)&D_007B4700 = obj->m_ctx.m_savedRegs;
+        *(ScrBlock80 *)&g_scrVmRegs = obj->m_ctx.m_savedRegs;
     }
-    if ((*(ScrCtxNode **)&D_007B4640)->m_ctx.m_savedStack != 0) {
-        **(ScrBlock780 **)&D_007B4770 = *(*(ScrCtxNode **)&D_007B4640)->m_ctx.m_savedStack;
+    if ((*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_savedStack != 0) {
+        **(ScrBlock780 **)&D_007B4770 = *(*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_savedStack;
     }
 }
 
 extern "C" void scrSaveThread(ScrMan *arg0)
 {
-    ScrCtx *inner = &(*(ScrCtxNode **)&D_007B4640)->m_ctx;
+    ScrCtx *inner = &(*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx;
     if (arg0->m_flags & 0x100) {
         inner = &arg0->m_immCtx;
     }
-    inner->m_savedRegs = *(ScrBlock80 *)&D_007B4700;
+    inner->m_savedRegs = *(ScrBlock80 *)&g_scrVmRegs;
     inner->m_flags |= 0x200;
     if (inner->m_savedStack == 0) {
         inner->m_savedStack = (ScrBlock780 *)scrAllocStack();
     }
-    *inner->m_savedStack = *D_007B4700.m_stackBuf;
+    *inner->m_savedStack = *g_scrVmRegs.m_stackBuf;
 }
 
 extern "C" int scrAllocStack()
@@ -1971,22 +1971,22 @@ extern "C" int scrAllocStack()
     int temp_v0_2;
     int temp_s1;
 
-    temp_s1 = (*(int *)&D_007B4D20) + ((*(int *)&D_002D9950) << 0xB);
-    ((int *)&D_007B4D30)[(*(int *)&D_002D9950)] = 1;
+    temp_s1 = (*(int *)&g_scrStackPool) + ((*(int *)&g_scrNextStackSlot) << 0xB);
+    ((int *)&g_scrStackUsed)[(*(int *)&g_scrNextStackSlot)] = 1;
     memset((void *)temp_s1, 0, 0x800);
-    temp_v0 = (*(int *)&D_002D9950) + 1;
-    (*(int *)&D_002D9950) = temp_v0;
+    temp_v0 = (*(int *)&g_scrNextStackSlot) + 1;
+    (*(int *)&g_scrNextStackSlot) = temp_v0;
     if (temp_v0 >= 0x20) {
-        (*(int *)&D_002D9950) = 0;
+        (*(int *)&g_scrNextStackSlot) = 0;
     }
-    if (((int *)&D_007B4D30)[(*(int *)&D_002D9950)] != 0) {
+    if (((int *)&g_scrStackUsed)[(*(int *)&g_scrNextStackSlot)] != 0) {
         do {
-            temp_v0_2 = (*(int *)&D_002D9950) + 1;
-            (*(int *)&D_002D9950) = temp_v0_2;
+            temp_v0_2 = (*(int *)&g_scrNextStackSlot) + 1;
+            (*(int *)&g_scrNextStackSlot) = temp_v0_2;
             if (temp_v0_2 >= 0x20) {
-                (*(int *)&D_002D9950) = 0;
+                (*(int *)&g_scrNextStackSlot) = 0;
             }
-        } while (((int *)&D_007B4D30)[(*(int *)&D_002D9950)] != 0);
+        } while (((int *)&g_scrStackUsed)[(*(int *)&g_scrNextStackSlot)] != 0);
     }
     return (int) temp_s1;
 }
@@ -1995,40 +1995,40 @@ extern "C" void scrFreeStack(void *arg0)
 {
     unsigned int temp_a0;
 
-    temp_a0 = (unsigned int) ((int)arg0 - (*(int *)&D_007B4D20)) >> 0xB;
-    (*(int *)&D_002D9950) = (int) temp_a0;
-    ((int *)&D_007B4D30)[temp_a0] = 0;
+    temp_a0 = (unsigned int) ((int)arg0 - (*(int *)&g_scrStackPool)) >> 0xB;
+    (*(int *)&g_scrNextStackSlot) = (int) temp_a0;
+    ((int *)&g_scrStackUsed)[temp_a0] = 0;
 }
 
 extern "C" int scrSaveArgs(void)
 {
     int i;
     for (i = 0; i < 8; i++) {
-        if (D_007B4920[i].m_r[0] == 0xCCCCCCCC) {
+        if (g_scrSavedArgs[i].m_r[0] == 0xCCCCCCCC) {
             break;
         }
     }
-    *(ScrBlock80 *)&D_007B4920[i] = *(ScrBlock80 *)&D_007B4700;
+    *(ScrBlock80 *)&g_scrSavedArgs[i] = *(ScrBlock80 *)&g_scrVmRegs;
     return i;
 }
 
 // Restores $4..$7 from the slot's saved $6..$9 and frees the slot.
 extern "C" void scrTakeArgs(int arg0)
 {
-    D_007B4700.m_r[4] = D_007B4920[arg0].m_r[6];
-    D_007B4700.m_r[5] = D_007B4920[arg0].m_r[7];
-    D_007B4700.m_r[6] = D_007B4920[arg0].m_r[8];
-    D_007B4700.m_r[7] = D_007B4920[arg0].m_r[9];
-    D_007B4920[arg0].m_r[0] = 0xCCCCCCCC;
+    g_scrVmRegs.m_r[4] = g_scrSavedArgs[arg0].m_r[6];
+    g_scrVmRegs.m_r[5] = g_scrSavedArgs[arg0].m_r[7];
+    g_scrVmRegs.m_r[6] = g_scrSavedArgs[arg0].m_r[8];
+    g_scrVmRegs.m_r[7] = g_scrSavedArgs[arg0].m_r[9];
+    g_scrSavedArgs[arg0].m_r[0] = 0xCCCCCCCC;
 }
 
 extern "C" int vmRun(int pcInt)
 {
     int *pc = (int *)(long)pcInt;
-    D_007B47C0 = 0;
-    D_007B47B0 = 0;
+    g_scrDelayBranchTarget = 0;
+    g_scrPendingTarget = 0;
     for (;;) {
-        D_007B4780 = (int)(long)pc;
+        g_scrVmPc = (int)(long)pc;
         register unsigned insn PS2_REG("$8") = *pc;
         if (insn == 0x0C102031) return 0;
         unsigned op = insn >> 26;
@@ -2042,29 +2042,29 @@ extern "C" int vmRun(int pcInt)
                 D_002D9A58[insn & 63](rs, rt, rd, sh);
             }
         } else D_002D9958[op]((insn >> 21) & 31, (insn >> 16) & 31, insn & 65535, insn);
-        if (D_007B47B0) {
-            if ((unsigned)D_007B47B0 <= 0x815F) {
-                int *regs = (int *)&D_007B4700;
-                regs[2] = D_002D90F8[((unsigned)(D_007B47B0 - 0x144) >> 6) & 65535](regs[4], regs[5], regs[6], regs[7], regs[8], regs[9]);
-                D_007B47C0 = 0;
-                D_007B4640->m_ctx.m_state = 1;
+        if (g_scrPendingTarget) {
+            if ((unsigned)g_scrPendingTarget <= 0x815F) {
+                int *regs = (int *)&g_scrVmRegs;
+                regs[2] = D_002D90F8[((unsigned)(g_scrPendingTarget - 0x144) >> 6) & 65535](regs[4], regs[5], regs[6], regs[7], regs[8], regs[9]);
+                g_scrDelayBranchTarget = 0;
+                g_scrCurCtxNode->m_ctx.m_state = 1;
                 if (regs[2] != 0) {
                     if ((unsigned)regs[2] == 0xCCCCCCCC) {
                         regs[31] = 0;
-                        scrSaveThread(&D_007A4440);
+                        scrSaveThread(&g_scrMan);
                         return (int)(long)(pc - 1);
                     } else if ((unsigned)regs[2] == 0xCCCCCCCD) {
                         regs[31] = 0;
-                        scrSaveThread(&D_007A4440);
+                        scrSaveThread(&g_scrMan);
                         return (int)(long)pc;
                     } else if ((unsigned)regs[2] == 0xCCCCCCCE) {
-                        scrSaveThread(&D_007A4440);
-                        return D_007B47B0;
+                        scrSaveThread(&g_scrMan);
+                        return g_scrPendingTarget;
                     } else if ((unsigned)regs[2] == 0xCCCCCCCA) {
-                        D_007B47B0 = 0;
+                        g_scrPendingTarget = 0;
                         return 0;
                     } else if ((unsigned)regs[2] == 0xCCCCCCC9) {
-                        pc = (int *)(long)D_007B4DB0;
+                        pc = (int *)(long)g_scrHookReturnPc;
                         ++pc;
                     } else {
                         ++pc;
@@ -2072,14 +2072,14 @@ extern "C" int vmRun(int pcInt)
                 } else {
                     ++pc;
                 }
-            } else pc = (int *)(long)(D_007B47D0 + D_007B47B0 - 0x8160);
-            D_007B47B0 = 0;
+            } else pc = (int *)(long)(g_scrCodeBase + g_scrPendingTarget - 0x8160);
+            g_scrPendingTarget = 0;
         } else ++pc;
-        if (D_007B47C0) {
-            unsigned next = D_007B47C0 & 0x7FFFFFFF;
-            D_007B47B0 = next;
+        if (g_scrDelayBranchTarget) {
+            unsigned next = g_scrDelayBranchTarget & 0x7FFFFFFF;
+            g_scrPendingTarget = next;
             if (!next) return 0;
-            D_007B47C0 = 0;
+            g_scrDelayBranchTarget = 0;
         }
     }
 }
@@ -2134,10 +2134,10 @@ extern "C" void func_002155A0(void) {
 extern "C" void func_002155A8(int arg0, int arg1)
 {
     if (arg1 == 0xFFFF && arg0 == 1) {
-        D_007B4640 = 0;
+        g_scrCurCtxNode = 0;
     }
     if (arg1 == 0xFFFF && arg0 == 1) {
-        D_007B4650 = 0;
+        g_scrEndCtxNode = 0;
     }
 }
 

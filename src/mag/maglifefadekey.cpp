@@ -18,7 +18,7 @@ extern const char D_002ED200[];
 #include "mw/i3dbuild.h"
 extern void *_vt$18MagLifeFadeKeyHole[];
 extern void *_vt$12MagLifeFader[];
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 struct MagFader : public MagLifeHead {
     int m_time;                     // +0x30
     int m_count;                    // +0x34
@@ -196,7 +196,7 @@ extern "C" int faderLoadTexNo(MagFader *self, DogTexInfo *theTexInfo, int theN)
     ASSERT_S(filelen > 0, D_002ED258);
     int size = (filelen + 0x7FF) / 0x800 * 0x800;
 #line 86
-    void *p = D_006E9800.alloc(size, ASSERT_FILE, 86, 0, 1);
+    void *p = g_bedMemory.alloc(size, ASSERT_FILE, 86, 0, 1);
     ASSERT_S(p != __null, D_002ED268);
     req.m_offset = pfh_head.getFileOffset(theN);
     req.m_size = size;
@@ -205,7 +205,7 @@ extern "C" int faderLoadTexNo(MagFader *self, DogTexInfo *theTexInfo, int theN)
     req.m_seekMode = 0;
     reader.beginRead(&req, 0);
     self->m_tex = theTexInfo->loadTM2(D_002ED278, p, 1, -1);
-    D_006E9800.free(p);
+    g_bedMemory.free(p);
     return 0;
 }
 
@@ -248,7 +248,7 @@ extern "C" int faderLoadTexName(MagFader *self, DogTexInfo *theTexInfo, const ch
     ASSERT_S(filelen > 0, D_002ED258);
     int size = (filelen + 0x7FF) / 0x800 * 0x800;
 #line 144
-    void *p = D_006E9800.alloc(size, ASSERT_FILE, 144, 0, 1);
+    void *p = g_bedMemory.alloc(size, ASSERT_FILE, 144, 0, 1);
     ASSERT_S(p != __null, D_002ED268);
     req.m_offset = pfh_head.getFileOffset(fileno);
     req.m_size = size;
@@ -257,7 +257,7 @@ extern "C" int faderLoadTexName(MagFader *self, DogTexInfo *theTexInfo, const ch
     req.m_seekMode = 0;
     reader.beginRead(&req, 0);
     self->m_tex = theTexInfo->loadTM2(D_002ED278, p, 1, -1);
-    D_006E9800.free(p);
+    g_bedMemory.free(p);
     return 0;
 }
 

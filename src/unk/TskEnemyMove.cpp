@@ -1,8 +1,8 @@
 #include "include_asm.h"
 #include "unk/TskEnemyMove.h"
 
-extern int D_002FF5C0[];
-extern int D_002FF600[];
+extern int g_emyMoveStdSndIds[];
+extern int g_emyMoveAltSndIds[];
 
 void TskEnemyMove::init()
 {
@@ -12,7 +12,7 @@ void TskEnemyMove::term()
 {
     int h = m_sndHandle;
     if (h >= 0) {
-        sndSeStop(&D_007B2580, h);
+        sndSeStop(&g_sndMan, h);
     }
 }
 
@@ -39,7 +39,7 @@ extern "C" void enemyMoveInit(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     arg0->m_paused = 0;
     temp_a1 = arg1->m_oid;
     arg0->m_oid = temp_a1;
-    temp_v0 = D_007812C0.getACHRstat(temp_a1)->m_chrID;
+    temp_v0 = g_gamMan.getACHRstat(temp_a1)->m_chrID;
     arg0->m_work.m_moveState = 0;
     arg0->m_chrID = temp_v0;
     arg0->m_actor = &D_006FE6A0[temp_v0];
@@ -67,16 +67,16 @@ extern "C" void enemyMoveInit(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     arg0->m_work.m_useAltMtn = arg1->m_useAltMtn;
     arg0->m_work.m_pathCount = 0;
     arg0->m_stopAngle = arg1->m_stopAngle;
-    arg0->m_selfRadius = gamGetRadius2(&D_007812C0, arg0->m_oid, 0);
+    arg0->m_selfRadius = gamGetRadius2(&g_gamMan, arg0->m_oid, 0);
     temp_a1_2 = arg0->m_work.m_targetOid;
     if (temp_a1_2 != 0) {
-        var_f2 = gamGetRadius(&D_007812C0, temp_a1_2, 0);
+        var_f2 = gamGetRadius(&g_gamMan, temp_a1_2, 0);
     } else {
         var_f2 = 0.0f;
     }
     arg0->m_stopDist = var_f2;
     arg0->m_stopDist = var_f2 + (arg0->m_selfRadius + arg1->m_stopMargin);
-    arg0->m_sectaId = emyManGetSectaNo(&D_007B2140, arg0->m_oid);
+    arg0->m_sectaId = emyManGetSectaNo(&g_emyManager, arg0->m_oid);
     arg0->m_pausePeriod = arg1->m_pausePeriod;
     arg0->m_repathPeriod = arg1->m_repathPeriod;
     arg0->m_actPeriod = arg1->m_actPeriod;
@@ -99,9 +99,9 @@ int TskEnemyMove::exec(int, int, void *)
         return 0;
     }
     temp_v1 = m_actor;
-    D_006E97D8[0] = temp_v1->m_pos.m_x;
-    D_006E97D8[1] = temp_v1->m_pos.m_y;
-    D_006E97D8[2] = temp_v1->m_pos.m_z;
+    g_enemyMoveStartPos[0] = temp_v1->m_pos.m_x;
+    g_enemyMoveStartPos[1] = temp_v1->m_pos.m_y;
+    g_enemyMoveStartPos[2] = temp_v1->m_pos.m_z;
     gamGetBodyPos(m_oid, stack.v);
     if (enemyMoveStart(this, stack.v) != 0) {
         enemyMoveStep(this, stack.v);
@@ -122,12 +122,12 @@ extern "C" int enemyMoveStart(TskEnemyMove *arg0, float *arg1)
         return 1;
     case 1:
     case 2: {
-        float *cur = D_006E97D8;
+        float *cur = g_enemyMoveStartPos;
         req.m_index = 1;
         sctMapFindCells(D_006FBD80.getSctMap(), cur, startCells, 0, 40.0f, 30.0f);
         req.m_startCells = startCells;
         if (arg0->m_work.m_targetOid != 0) {
-            if (gamExists(&D_007812C0, arg0->m_work.m_targetOid) == 0) {
+            if (gamExists(&g_gamMan, arg0->m_work.m_targetOid) == 0) {
                 *arg0->m_work.m_donePtr = 2;
                 arg0->m_work.m_targetPos[0] = arg0->m_work.m_targetPos[1] = arg0->m_work.m_targetPos[2] = 0.0f;
                 return 0;
@@ -237,7 +237,7 @@ extern "C" void enemyMoveStep(TskEnemyMove *arg0, float *arg1)
         }
         break;
     case 2: {
-        arg0->get_dest_and_start_rot(D_006E97D8, destRot, startRot);
+        arg0->get_dest_and_start_rot(g_enemyMoveStartPos, destRot, startRot);
         float angle = wrap_angle(destRot - startRot);
         if (angle > 0.0f) {
             if (arg0->m_turnDir != 0) {
@@ -373,8 +373,8 @@ extern "C" void enemyMoveWalk(TskEnemyMove *arg0, float *arg1)
             arg0->m_work.m_pathCount = 0;
             turn = 0.0f;
         } else {
-            float dx = arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx][0] - D_006E97D8[0];
-            float dz = arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx][2] - D_006E97D8[2];
+            float dx = arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx][0] - g_enemyMoveStartPos[0];
+            float dz = arg0->m_work.m_pathPts[arg0->m_work.m_pathIdx][2] - g_enemyMoveStartPos[2];
             float dist = sqrtf(dx * dx + dz * dz);
             turn = mag / (dist / arg0->m_work.m_walkSpeed);
             if (turn > arg0->m_stopAngle) {
@@ -426,9 +426,9 @@ extern "C" void enemyMoveMakePath(TskEnemyMove *arg0)
         return;
     }
     next[1] = 0.0f;
-    prev[0] = D_006E97D8[0];
-    prev[1] = D_006E97D8[1];
-    prev[2] = D_006E97D8[2];
+    prev[0] = g_enemyMoveStartPos[0];
+    prev[1] = g_enemyMoveStartPos[1];
+    prev[2] = g_enemyMoveStartPos[2];
     for (int i = 0; i < arg0->m_work.m_cellPath.m_num - 1; i++) {
         if (i + 1 == arg0->m_work.m_cellPath.m_num - 1) {
             next[0] = arg0->m_work.m_targetPos[0];
@@ -469,7 +469,7 @@ extern "C" unsigned int enemyMovePickWalk(TskEnemyMove *arg0, float *arg1)
     float destRot;
     int near = 0;
 
-    arg0->get_dest_and_start_rot(D_006E97D8, destRot, startRot);
+    arg0->get_dest_and_start_rot(g_enemyMoveStartPos, destRot, startRot);
     float diff = destRot - startRot;
     if (diff < -3.14159265358979323846) {
         diff += 2.0 * 3.14159265358979323846;
@@ -537,8 +537,8 @@ extern "C" int enemyMoveLookAhead(TskEnemyMove *arg0, float *arg1, float, float)
   v1[1] = (v2[1] = arg1[1]);
   v1[0] = arg1[0] + (sinf(yaw) * dist);
   v1[2] = arg1[2] + (cosf(yaw) * dist);
-  v2[0] = D_006E97D8[0] + (sinf(yaw) * dist);
-  v2[2] = D_006E97D8[2] + (cosf(yaw) * dist);
+  v2[0] = g_enemyMoveStartPos[0] + (sinf(yaw) * dist);
+  v2[2] = g_enemyMoveStartPos[2] + (cosf(yaw) * dist);
   if (enemyMoveIsBlocked(arg0, v1, v2, arg0->m_work.m_targetOid) != 0)
   {
     enemyMovePickSide(arg0, arg1, yaw);
@@ -547,8 +547,8 @@ extern "C" int enemyMoveLookAhead(TskEnemyMove *arg0, float *arg1, float, float)
   dist = 30.0f;
   v1[0] = arg1[0] + (sinf(yaw) * dist);
   v1[2] = arg1[2] + (cosf(yaw) * dist);
-  v2[0] = D_006E97D8[0] + (sinf(yaw) * dist);
-  v2[2] = D_006E97D8[2] + (cosf(yaw) * dist);
+  v2[0] = g_enemyMoveStartPos[0] + (sinf(yaw) * dist);
+  v2[2] = g_enemyMoveStartPos[2] + (cosf(yaw) * dist);
   if (enemyMoveIsBlocked(arg0, v1, v2, arg0->m_work.m_targetOid) != 0)
   {
     enemyMovePickSide(arg0, arg1, yaw);
@@ -569,8 +569,8 @@ extern "C" int enemyMoveCheckAhead(TskEnemyMove *arg0, float *arg1)
     yaw = arg0->m_actor->getCurRotY();
     v1[0] = arg1[0] + sinf(yaw) * arg0->m_work.m_walkSpeed;
     v1[2] = arg1[2] + cosf(yaw) * arg0->m_work.m_walkSpeed;
-    v2[0] = D_006E97D8[0] + sinf(yaw) * arg0->m_work.m_walkSpeed;
-    v2[2] = D_006E97D8[2] + cosf(yaw) * arg0->m_work.m_walkSpeed;
+    v2[0] = g_enemyMoveStartPos[0] + sinf(yaw) * arg0->m_work.m_walkSpeed;
+    v2[2] = g_enemyMoveStartPos[2] + cosf(yaw) * arg0->m_work.m_walkSpeed;
     var_v0 = enemyMoveIsBlocked(arg0, v1, v2, arg0->m_work.m_targetOid);
     if (var_v0 != 0) {
         enemyMovePickSide(arg0, arg1, yaw);
@@ -586,7 +586,7 @@ extern "C" int enemyMovePlayBump(TskEnemyMove *arg0, float *arg1)
     float yaw;
     int mot;
 
-    if (gamFindHit(&D_007812C0, arg1, arg0->m_oid, 0, 0, info) != 0) {
+    if (gamFindHit(&g_gamMan, arg1, arg0->m_oid, 0, 0, info) != 0) {
         gamGetBodyPos(info[4], pos);
         yaw = atan2f(pos[0] - arg1[0], pos[2] - arg1[2]) - arg0->m_actor->getCurRotY();
         if (yaw < -3.14159265358979323846) {
@@ -631,14 +631,14 @@ extern "C" int enemyMoveTravel(TskEnemyMove *arg0, float angle)
         p->m_x = actor->m_pos.m_x + delta.m_x;
         pos.m_y = actor->m_pos.m_y + delta.m_y;
         pos.m_z = actor->m_pos.m_z + delta.m_z;
-        sctMapFindCells(world, D_006E97D8, ground, 0, 40.0f, 0.0f);
+        sctMapFindCells(world, g_enemyMoveStartPos, ground, 0, 40.0f, 0.0f);
         if (ground[arg0->m_sectaId] != 0) {
             sctMapFindCells(world, &p->m_x, arg0->m_hitTbl, 0, 40.0f, 0.0f);
             if (arg0->m_hitTbl[arg0->m_sectaId] == 0) {
                 return 1;
             }
         }
-        if (gamFindHit(&D_007812C0, &p->m_x, arg0->m_oid, 0, 0, 0) != 0) {
+        if (gamFindHit(&g_gamMan, &p->m_x, arg0->m_oid, 0, 0, 0) != 0) {
             return 2;
         }
         float diff = yaw - angle;
@@ -681,14 +681,14 @@ extern "C" int enemyMoveTravelAround(TskEnemyMove *arg0)
         p->m_x = actor->m_pos.m_x + delta.m_x;
         pos.m_y = actor->m_pos.m_y + delta.m_y;
         pos.m_z = actor->m_pos.m_z + delta.m_z;
-        sctMapFindCells(world, D_006E97D8, ground, 0, 40.0f, 0.0f);
+        sctMapFindCells(world, g_enemyMoveStartPos, ground, 0, 40.0f, 0.0f);
         if (ground[arg0->m_sectaId] != 0) {
             sctMapFindCells(world, &p->m_x, arg0->m_hitTbl, 0, 40.0f, 0.0f);
             if (arg0->m_hitTbl[arg0->m_sectaId] == 0) {
                 return 1;
             }
         }
-        if (gamFindHit(&D_007812C0, &p->m_x, arg0->m_oid, 0, 0, hit) != 0 &&
+        if (gamFindHit(&g_gamMan, &p->m_x, arg0->m_oid, 0, 0, hit) != 0 &&
             (((unsigned int)hit[4] >> 23) & 31) != 2) {
             return 2;
         }
@@ -729,16 +729,16 @@ extern "C" void enemyMovePickSide(TskEnemyMove *arg0, float *arg1, float facing)
         angle = wrap_angle(facing - arg0->m_sideAngle);
         start[0] = arg1[0] + sinf(angle) * arg0->m_sideDist;
         start[2] = arg1[2] + cosf(angle) * arg0->m_sideDist;
-        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_sideDist;
-        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_sideDist;
+        end[0] = g_enemyMoveStartPos[0] + sinf(angle) * arg0->m_sideDist;
+        end[2] = g_enemyMoveStartPos[2] + cosf(angle) * arg0->m_sideDist;
         if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto left;
         }
         angle = wrap_angle(facing + arg0->m_sideAngle);
         start[0] = arg1[0] + sinf(angle) * arg0->m_sideDist;
         start[2] = arg1[2] + cosf(angle) * arg0->m_sideDist;
-        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_sideDist;
-        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_sideDist;
+        end[0] = g_enemyMoveStartPos[0] + sinf(angle) * arg0->m_sideDist;
+        end[2] = g_enemyMoveStartPos[2] + cosf(angle) * arg0->m_sideDist;
         if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto right;
         }
@@ -749,16 +749,16 @@ extern "C" void enemyMovePickSide(TskEnemyMove *arg0, float *arg1, float facing)
         angle = wrap_angle(facing + arg0->m_sideAngle);
         start[0] = arg1[0] + sinf(angle) * arg0->m_sideDist;
         start[2] = arg1[2] + cosf(angle) * arg0->m_sideDist;
-        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_sideDist;
-        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_sideDist;
+        end[0] = g_enemyMoveStartPos[0] + sinf(angle) * arg0->m_sideDist;
+        end[2] = g_enemyMoveStartPos[2] + cosf(angle) * arg0->m_sideDist;
         if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto right;
         }
         angle = wrap_angle(facing - arg0->m_sideAngle);
         start[0] = arg1[0] + sinf(angle) * arg0->m_sideDist;
         start[2] = arg1[2] + cosf(angle) * arg0->m_sideDist;
-        end[0] = D_006E97D8[0] + sinf(angle) * arg0->m_sideDist;
-        end[2] = D_006E97D8[2] + cosf(angle) * arg0->m_sideDist;
+        end[0] = g_enemyMoveStartPos[0] + sinf(angle) * arg0->m_sideDist;
+        end[2] = g_enemyMoveStartPos[2] + cosf(angle) * arg0->m_sideDist;
         if (enemyMoveIsBlocked(arg0, start, end, arg0->m_work.m_targetOid) == 0) {
             goto left;
         }
@@ -783,7 +783,7 @@ extern "C" int enemyMoveIsBlocked(TskEnemyMove *arg0, float *arg1, float *arg2, 
     if (arg0->m_hitTbl[arg0->m_sectaId] == 0) {
         return 1;
     }
-    return gamFindHit(&D_007812C0, arg1, arg0->m_oid, arg3, 0, 0) != 0;
+    return gamFindHit(&g_gamMan, arg1, arg0->m_oid, arg3, 0, 0) != 0;
 }
 
 void TskEnemyMove::pause(bool paused)
@@ -805,9 +805,9 @@ void TskEnemyMove::pause(bool paused)
 void TskEnemyMove::stop()
 {
     m_active = 0;
-    sndSeStop(&D_007B2580, m_sndHandle);
+    sndSeStop(&g_sndMan, m_sndHandle);
     m_sndHandle = -1;
-    emyManSetSlotVal(&D_007B2140, m_oid, 0);
+    emyManSetSlotVal(&g_emyManager, m_oid, 0);
 }
 
 void TskEnemyMove::suspend()
@@ -815,7 +815,7 @@ void TskEnemyMove::suspend()
     DogActor *temp_a0;
 
     m_paused = 1;
-    sndSeStop(&D_007B2580, m_sndHandle);
+    sndSeStop(&g_sndMan, m_sndHandle);
     if (m_active == 0) {
         return;
     }
@@ -841,12 +841,12 @@ void TskEnemyMove::resume()
 extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
 {
     if (arg0->m_sndHandle >= 0) {
-        int r = sndSeGetState(&D_007B2580, arg0->m_sndHandle);
+        int r = sndSeGetState(&g_sndMan, arg0->m_sndHandle);
         if (r != -1) {
             return;
         }
         arg0->m_sndHandle = r;
-        emyManSetSlotVal(&D_007B2140, arg0->m_oid, 0);
+        emyManSetSlotVal(&g_emyManager, arg0->m_oid, 0);
     }
     if (--arg0->m_sndTimer > 0) {
         return;
@@ -855,7 +855,7 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
         return;
     }
     arg0->m_sndTimer = utlRandRange(0x1E, 0x50);
-    if (emyManCountSlotVal(&D_007B2140) >= 4) {
+    if (emyManCountSlotVal(&g_emyManager) >= 4) {
         return;
     }
     switch (arg0->m_sndType) {
@@ -868,28 +868,28 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
         arg0->m_sndHandle = emyPlaySound(arg0->m_oid, 0xC);
         break;
     case 6:
-        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF5C0[utlRandRange(0, 0xF)]);
+        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, g_emyMoveStdSndIds[utlRandRange(0, 0xF)]);
         break;
     case 10:
-        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF600[utlRandRange(0, 3)]);
+        arg0->m_sndHandle = emyPlaySound(arg0->m_oid, g_emyMoveAltSndIds[utlRandRange(0, 3)]);
         break;
     }
-    emyManSetSlotVal(&D_007B2140, arg0->m_oid, 1);
+    emyManSetSlotVal(&g_emyManager, arg0->m_oid, 1);
 }
 
 extern "C" void enemyMoveGetTargetPos(TskEnemyMove *arg0, unsigned int arg1, float *arg2)
 {
     float pos[4];
-    unsigned int pcOid = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0;
+    unsigned int pcOid = g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0;
     if (arg1 != pcOid) {
         gamGetBodyPos(arg1, arg2);
         return;
     }
-    gamGetPos(&D_007812C0, arg1, arg2);
+    gamGetPos(&g_gamMan, arg1, arg2);
     {
         float mtx[4][4];
         const char *nodeName = "Bip01 Spine1";
-        DogActor *actor = &D_006FE6A0[gamGetChrID(&D_007812C0, arg1)];
+        DogActor *actor = &D_006FE6A0[gamGetChrID(&g_gamMan, arg1)];
         actor->vfunc17(mtx, actor->getNodeIndexByName(nodeName));
         pos[0] = mtx[3][0];
         pos[1] = mtx[3][1];
@@ -905,16 +905,16 @@ extern "C" void enemyMoveGetTargetPos(TskEnemyMove *arg0, unsigned int arg1, flo
         dist = 250.0f;
     }
     float speed;
-    switch (D_006E9840.getPcState()) {
+    switch (g_magSystem.getPcState()) {
     case 6:
         speed = 2.575f;
-        if (D_006E9840.getPcHealthStat() == 0) {
+        if (g_magSystem.getPcHealthStat() == 0) {
             speed = 26.0f / 7.0f;
         }
         break;
     case 7:
         speed = 2.575f;
-        if (D_006E9840.getPcHealthStat() == 0) {
+        if (g_magSystem.getPcHealthStat() == 0) {
             speed = 90.0f / 13.0f;
         }
         break;
@@ -944,6 +944,6 @@ extern "C" void enemyMoveGetTargetPos(TskEnemyMove *arg0, unsigned int arg1, flo
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskEnemyMove", D_002FF5B0);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskEnemyMove", D_002FF5C0);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskEnemyMove", g_emyMoveStdSndIds);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/TskEnemyMove", D_002FF600);
+INCLUDE_RODATA("asm/nonmatchings/unk/TskEnemyMove", g_emyMoveAltSndIds);

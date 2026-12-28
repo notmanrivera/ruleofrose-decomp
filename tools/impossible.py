@@ -111,7 +111,7 @@ def inventory():
         name = s.parent.relative_to(ASM).as_posix()
         if name in started and (name, fn) not in pend:
             continue                        # already C
-        if not re.match(r"(func_|[A-Za-z_])", fn) or fn.startswith("D_"):
+        if not re.match(r"(func_|[A-Za-z_])", fn) or fn.startswith(("D_", "g_", "s_")):
             continue
         kinds, n = scan(s)
         if not kinds or n == 0:

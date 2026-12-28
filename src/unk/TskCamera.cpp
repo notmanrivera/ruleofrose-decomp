@@ -30,7 +30,7 @@ int getFreeMem()
 {
     BedMemoryInfo info;
 
-    D_006E9800.getInfo(&info, 0);
+    g_bedMemory.getInfo(&info, 0);
     return info.m_maxFree;
 }
 
@@ -39,7 +39,7 @@ void printFreeMem()
     static const char msg[0x30] = "free mem   max/total/size   = %d/%d \n";
     BedMemoryInfo info;
 
-    D_006E9800.getInfo(&info, 0);
+    g_bedMemory.getInfo(&info, 0);
     dbgPrintf(msg, info.m_maxFree, info.m_totalFree);
 }
 
@@ -115,22 +115,22 @@ extern "C" void cameraShootTwo(TskCamera *, void *arg1)
     unsigned int oid1 = param->m_oid1;
     int flag = param->m_flag;
 
-    gamGetPos(&D_007812C0, oid0, v3);
-    gamGetPos(&D_007812C0, oid1, v4);
+    gamGetPos(&g_gamMan, oid0, v3);
+    gamGetPos(&g_gamMan, oid1, v4);
     sceVu0SubVector(v0, v4, v3);
-    gamGetRot(&D_007812C0, oid0, v7);
+    gamGetRot(&g_gamMan, oid0, v7);
     v7[1] = atan2f(v0[0], v0[2]);
-    gamSetRot(&D_007812C0, oid0, v7);
+    gamSetRot(&g_gamMan, oid0, v7);
     if (flag != 0) {
-        gamGetRot(&D_007812C0, oid1, v7);
+        gamGetRot(&g_gamMan, oid1, v7);
         v7[1] = atan2f(v0[0], v0[2]) + 3.1415918f;
-        gamSetRot(&D_007812C0, oid1, v7);
+        gamSetRot(&g_gamMan, oid1, v7);
     }
     memset(v7, 0, sizeof(v7));
     v7[0] = -0.2f;
-    gamSetCameraMode(&D_007812C0, 1, 0, 0);
-    gamGetPos(&D_007812C0, oid0, v5);
-    gamGetRot(&D_007812C0, oid0, v6);
+    gamSetCameraMode(&g_gamMan, 1, 0, 0);
+    gamGetPos(&g_gamMan, oid0, v5);
+    gamGetRot(&g_gamMan, oid0, v6);
 
     sceVu0FVECTOR v8 = { 30.0f, 0.0f, 0.0f, 1.0f };
     float rotY = v6[1];
@@ -138,7 +138,7 @@ extern "C" void cameraShootTwo(TskCamera *, void *arg1)
     v3[1] = v8[1] + v5[1];
     v3[2] = (-sinf(rotY) * v8[0]) + (cosf(rotY) * v8[2]) + v5[2];
 
-    gamGetPos(&D_007812C0, oid1, v4);
+    gamGetPos(&g_gamMan, oid1, v4);
     v3[1] -= 160.0f;
     v4[1] -= 160.0f;
     sceVu0SubVector(v0, v3, v4);
@@ -153,7 +153,7 @@ extern "C" void cameraShootTwo(TskCamera *, void *arg1)
     hit.m_node = -1;
     DogVector from(v8);
     DogVector to(v1);
-    MagSystem *sys = &D_006E9840;
+    MagSystem *sys = &g_magSystem;
     float r = sceneCollideSegment(&sys->m_scene, &hit, &from, &to, 0);
     if (r >= 0.0f && r <= 1.0f) {
         sceVu0Normalize(v1, v2);
@@ -190,7 +190,7 @@ extern "C" int cameraLookStep(TskCamera *self)
 {
     sceVu0FVECTOR v0;
     sceVu0FVECTOR v1;
-    MagSystem *sys = &D_006E9840;
+    MagSystem *sys = &g_magSystem;
     BedPad *pad = &sys->m_pad[0];
     float dy = pad->getLeftY() * self->m_lookSpeed;
     float dx = pad->getLeftX() * self->m_lookSpeed;

@@ -5,7 +5,7 @@
 #include "sdk/string.h"
 #include "include_asm.h"
 
-extern BedMemory D_006E9800;     // the global heap
+extern BedMemory g_bedMemory;     // the global heap
 
 // unk/00106658.
 struct I3dOwner;
@@ -1049,7 +1049,7 @@ void DogModel::initMatrices()
 {
     if (isAlive() && !m_mat_local) {
         int n = func_0022B370(m_i3r_root);
-        m_mat_local = (float (*)[4][4])D_006E9800.alloc(n * (sizeof(float[4][4]) * 2 + sizeof(int)), -1);
+        m_mat_local = (float (*)[4][4])g_bedMemory.alloc(n * (sizeof(float[4][4]) * 2 + sizeof(int)), -1);
         ASSERT(__null != m_mat_local);
         m_mat_model = m_mat_local + n;
         m_mat_flag = (int *)(m_mat_local + n * 2);
@@ -1063,7 +1063,7 @@ void DogModel::initMatrices()
 void DogModel::freeMatrices()
 {
     if (m_mat_local) {
-        D_006E9800.free(m_mat_local);
+        g_bedMemory.free(m_mat_local);
         m_mat_local = 0;
         m_mat_model = 0;
     }
@@ -1130,7 +1130,7 @@ short *DogModel::makeColliTbl()
     }
     ASSERT(m_colli_tbl == __null);
     int n = func_0022BFD8(m_i3c_root);
-    m_colli_tbl = (short *)D_006E9800.alloc(n * sizeof(short), -1);
+    m_colli_tbl = (short *)g_bedMemory.alloc(n * sizeof(short), -1);
 
 
 
@@ -1573,7 +1573,7 @@ void DogModel::vfunc06(int theForce)
         break;
     case LOAD_PACK: {
         if (m_colli_tbl) {
-            D_006E9800.free(m_colli_tbl);
+            g_bedMemory.free(m_colli_tbl);
             m_colli_tbl = 0;
         }
 
@@ -1593,17 +1593,17 @@ void DogModel::vfunc06(int theForce)
         int *offset = (int *)((BedPfhHeader *)m_pack_file + 1);
         ASSERT(m_tex_info);
         m_tex_info->releasePack((char *)m_pack_file + offset[0]);
-        D_006E9800.free(m_pack_file);
+        g_bedMemory.free(m_pack_file);
         m_pack_file = 0;
         break;
     }
     case LOAD_FILE:
         if (m_colli_tbl) {
-            D_006E9800.free(m_colli_tbl);
+            g_bedMemory.free(m_colli_tbl);
             m_colli_tbl = 0;
         }
         if (m_i3c_root) {
-            D_006E9800.free(m_i3c_root);
+            g_bedMemory.free(m_i3c_root);
             m_i3c_root = 0;
         }
 
@@ -1623,7 +1623,7 @@ void DogModel::vfunc06(int theForce)
 
 
         ASSERT(m_i3r_root);
-        D_006E9800.free(m_i3r_root);
+        g_bedMemory.free(m_i3r_root);
         break;
     case LOAD_COPY:
 
@@ -1634,7 +1634,7 @@ void DogModel::vfunc06(int theForce)
         break;
     case LOAD_DATA:
         if (m_colli_tbl) {
-            D_006E9800.free(m_colli_tbl);
+            g_bedMemory.free(m_colli_tbl);
             m_colli_tbl = 0;
         }
         if (m_pack_file) {
@@ -1665,10 +1665,10 @@ void DogModel::vfunc06(int theForce)
         break;
     }
     if (m_mat_local) {
-        D_006E9800.free(m_mat_local);
+        g_bedMemory.free(m_mat_local);
     }
     if (m_timer) {
-        D_006E9800.free(m_timer);
+        g_bedMemory.free(m_timer);
     }
     init();
 }
@@ -1687,7 +1687,7 @@ float DogModel::getClipRadius()
 void DogModel::createTimer()
 {
     if (!m_timer) {
-        m_timer = (DogModelTimer *)D_006E9800.alloc(sizeof(DogModelTimer), -1);
+        m_timer = (DogModelTimer *)g_bedMemory.alloc(sizeof(DogModelTimer), -1);
         m_timer->m_unk00 = 0;
         m_timer->m_loop = 1;
         m_timer->m_end = 5.0f;

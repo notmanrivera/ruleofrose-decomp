@@ -8,7 +8,7 @@
 #include "sdk/string.h"
 #include "bed/bedmemory.h"
 #include "utl/filereader.h"
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 #include "mw/i3dbuild.h"
 #include "dog/doglightpool.h"
 #include "dog/dogcamera.h"
@@ -16,7 +16,7 @@ extern BedMemory D_006E9800;
 struct EffNameTable {
     const char *names[54];
 };
-extern "C" const EffNameTable D_002F2CD0;
+extern "C" const EffNameTable s_effResPrefixTable;
 
 
 
@@ -47,7 +47,7 @@ extern "C" int effManLoadRes(EffMan *, int, const char *, void *);
 extern "C" int effManReadRes(EffMan *, EffLoadInfo *);
 
 
-extern int D_00298E0C;
+extern int g_effDrawCtx;
 
 
 extern "C" void func_00176A34(void) {
@@ -82,8 +82,8 @@ extern "C" int effManInit(EffMan *self, I3dDraw *theDraw, MagScene *theScene)
     self->m_fogSlot = -1;
     self->m_footSlot = -1;
     self->m_queueCount = 0;
-    D_00298E08 = (MagScene *)self->m_scene;
-    D_00298E0C = (int)theDraw;
+    g_effScene = (MagScene *)self->m_scene;
+    g_effDrawCtx = (int)theDraw;
     effInitRandom();
     effManReadHeader(self);
     effManLoadRes(self, 1, 0, (void *)1);
@@ -106,14 +106,14 @@ extern "C" void effManTerm(EffMan *self)
     effManFreeAllRes(self, 1);
     buf = self->m_effBinBuf;
     if (buf != 0) {
-        D_006E9800.free(buf);
+        g_bedMemory.free(buf);
         self->m_effBinBuf = 0;
     }
     self->m_req.m_buf = 0;
     self->m_req.m_closeOnEnd = 1;
     self->m_reader.beginRead(&self->m_req, 0);
     self->m_scene = 0;
-    D_00298E08 = 0;
+    g_effScene = 0;
 }
 
 
@@ -604,7 +604,7 @@ extern "C" void effManMoveToDying(EffMan *self, int arg1)
 
 extern "C" void effMakeResName(int arg0, char *arg1, const char *arg2)
 {
-    EffNameTable table = D_002F2CD0;
+    EffNameTable table = s_effResPrefixTable;
     const char *s = table.names[arg0];
     int len = strlen(s);
     memcpy(arg1, s, len);
@@ -680,11 +680,11 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2CC0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2CC8);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2CD0);
+INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", s_effResPrefixTable);
 
 extern "C" void effManReadHeader(EffMan *self)
 {
-    self->m_effBinBuf = D_006E9800.alloc(0x800, -1);
+    self->m_effBinBuf = g_bedMemory.alloc(0x800, -1);
     self->m_req.init();
     self->m_req.m_name = "data/eff/eff.bin";
     self->m_req.m_size = 0x800;
@@ -764,7 +764,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
     idx = pfh.getIndex(info->name);
     size = pfh.getFileSize(idx);
 
-    info->entry->m_buf = D_006E9800.alloc(size, -1);
+    info->entry->m_buf = g_bedMemory.alloc(size, -1);
     self->m_req.m_seekMode = 0;
     register int *fileOffsets PS2_REG("$4") = pfh.m_file_offset;
     self->m_req.m_offset = fileOffsets ? fileOffsets[idx] : -1;
@@ -817,7 +817,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
     }
 
     if (info->entry->m_numTm2 > 0) {
-        texInfo->sendToDraw((void *)D_00298E0C);
+        texInfo->sendToDraw((void *)g_effDrawCtx);
     }
 
     for (i = 0; i < info->entry->m_numBin; i++) {

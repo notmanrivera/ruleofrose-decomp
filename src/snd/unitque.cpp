@@ -7,13 +7,13 @@ extern "C" void assertFailed(const char *theFile, int theLine, const char *theEx
 extern "C" MsgQueue *msgQueueMake(int theSize);
 extern "C" void msgQueueFree(MsgQueue *theQue);
 extern "C" void msgQueueReset(MsgQueue *theQue);
-extern int (*D_002DBE8C)(int);                 // malloc (rx/ memory hooks)
-extern void (*D_002DBE98)(int);                // free
+extern int (*g_rxMemAlloc)(int);                 // malloc (rx/ memory hooks)
+extern void (*g_rxMemFree)(int);                // free
 
 // Allocates an empty queue of theSize bytes.
 extern "C" MsgQueue *msgQueueMake(int theSize)
 {
-    int p = D_002DBE8C(theSize + 0x40);
+    int p = g_rxMemAlloc(theSize + 0x40);
     MsgQueue *pQue = (MsgQueue *)p;
     if (p) {
         pQue->m_size = theSize;
@@ -26,7 +26,7 @@ extern "C" MsgQueue *msgQueueMake(int theSize)
 extern "C" void msgQueueFree(MsgQueue *theQue)
 {
     if (theQue) {
-        D_002DBE98((int)theQue);
+        g_rxMemFree((int)theQue);
     }
 }
 

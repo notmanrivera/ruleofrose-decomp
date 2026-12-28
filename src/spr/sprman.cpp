@@ -3,7 +3,7 @@
 #include "bed/bedmemory.h"
 #include "unk/0018BD94.h"
 #include "mcd/mcdman.h"
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern "C" int mnuRpkInit(MnuRpk *self, int theN);
 
 static inline int fileSize(McdMan *self, int i)
@@ -82,7 +82,7 @@ extern "C" int mnuRpkInit(MnuRpk *self, int theN)
     sprTexInit(&self->m_loader);
     self->m_renderCtx[0] = 0;
     self->m_renderCtx[1] = 0;
-    self->m_sprTbl = (MnuSprElem *)D_006E9800.alloc(
+    self->m_sprTbl = (MnuSprElem *)g_bedMemory.alloc(
         self->m_sprCount * sizeof(MnuSprElem), __FILE__, 0x70, 0, 2);
     if (self->m_sprTbl == 0) {
         return 1;

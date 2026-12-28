@@ -6,7 +6,7 @@
 #include "dog/dogactor.h"
 #include "unk/WrdSrv.h"
 
-extern const int D_002EBE10[];
+extern const int s_bwnWaitIdleMsgs[];
 void vecNormalize(float *);
 extern const char D_002EC320[];
 extern const char D_002EC328[];
@@ -262,7 +262,7 @@ extern "C" void live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl(int arg0, MagLif
             MagLifeBwn *bwn = arg1->m_bwn;
             bwn->m_frame = -1;
             bwn->m_no = -1;
-            arg1->m_bwn->message(1, D_002EBE10[r], 0);
+            arg1->m_bwn->message(1, s_bwnWaitIdleMsgs[r], 0);
         }
     }
     if (arg1->m_bwn->m_sitMode == 0 && arg1->m_bwn->getMotionState() == 2) {
@@ -553,7 +553,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBDD8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBDF0);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE10);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", s_bwnWaitIdleMsgs);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE28);
 
@@ -579,7 +579,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         int area = utlGetMapNo();
         DogVector pos;
         DogVector bwnpos(*arg1->m_bwn->getActorPosPtr());
-        wrdRoomToWorld(&D_00298EE0, &pos.m_x, area, &bwnpos.m_x);
+        wrdRoomToWorld(&g_wrdSrv, &pos.m_x, area, &bwnpos.m_x);
         ObjStat *obj = (ObjStat *)bwnFindNearest((int)arg0, (int)&arg1->m_find, area, (int)&pos);
         if (obj == 0) {
             work2 = 0;
@@ -615,7 +615,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             }
         } else {
             WrdRoomPath areapath;
-            if (wrdFindRoomPath(&D_00298EE0, area, objArea, &areapath) == 0) {
+            if (wrdFindRoomPath(&g_wrdSrv, area, objArea, &areapath) == 0) {
                 work2 = 1;
                 work = 0xC;
                 return;
@@ -675,14 +675,14 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBFC0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC000);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EC028);
+INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", s_bwnFindErrMotions);
 
-extern const int D_002EC028[];
+extern const int s_bwnFindErrMotions[];
 extern "C" int bwnFindIsAtDoor(MagLifeBwnCtrlModeFind *, DogVector *);
 extern "C" int bwnFindGoToDoor(MagLifeBwnCtrlModeFind *, MagLifeBwnCtrl *, MagBwnVec4 *, int);
 extern "C" void bwnStopNeckMotion(MagLifeBwn *);
 
-// err (m_unk0C): what went wrong, and the motion D_002EC028 has for it.
+// err (m_unk0C): what went wrong, and the motion s_bwnFindErrMotions has for it.
 enum {
     ERR_CANNOT_FIND_ITEM,
     ERR_END = 7
@@ -824,7 +824,7 @@ extern "C" void live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             MagLifeBwn *bwn = arg1->m_bwn;
             bwn->m_frame = -1;
             bwn->m_no = -1;
-            arg1->m_bwn->message(1, D_002EC028[work2], (void *)1);
+            arg1->m_bwn->message(1, s_bwnFindErrMotions[work2], (void *)1);
             work = 0xD;
         } else if (arg1->m_bwn->m_modeDone != 0 || arg1->m_modeTime > 900 || arg1->m_bwn->getMotionState() == 2) {
             bwnCtrlSetMode(arg1, 1, 0, 0);

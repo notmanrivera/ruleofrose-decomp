@@ -14,24 +14,24 @@ static inline bool isEmyMotionId(const int &id)
 {
     return id < 0xF;
 }
-extern int D_002F16B8[];
-extern int D_002F16C8[];
-extern int D_002F16D0[];
-extern int D_002F16E0[];
-extern int D_002F16F0[];
-extern int D_002F16F8[];
-extern int D_002F1700[];
-extern int D_002F1708[];
-extern int D_002F1710[];
-extern int D_002F1718[];
-extern int D_002F171C[];
-extern int D_002F1720[];
-extern int D_002F1728[];
-extern int D_002F1730[];
-extern int D_002F1738[];
-extern int D_002F1740[];
-extern int D_002F1748[];
-extern int D_002F1750[];
+extern int s_emySoundMotionTwelveTypeOne[];
+extern int s_emySoundMotionTwelveTypeTwo[];
+extern int s_emySoundMotionTwelveTypeThree[];
+extern int s_emySoundMotionTwelveTypeFour[];
+extern int s_emySoundMotionSix[];
+extern int s_emySoundMotionSeven[];
+extern int s_emySoundMotionNineTypeZero[];
+extern int s_emySoundMotionNineTypeTwo[];
+extern int s_emySoundMotionTen[];
+extern int s_emySoundMotionElevenTypeZero[];
+extern int s_emyNonMotionSounds[];
+extern int s_emySoundMotionElevenTypeTwo[];
+extern int s_emySoundMotionThirteenTypeZero[];
+extern int s_emySoundMotionThirteenTypeTwo[];
+extern int s_emySoundMotionEightTypeZero[];
+extern int s_emySoundMotionEightTypeTwo[];
+extern int s_emySoundMotionFourteenTypeZero[];
+extern int s_emySoundMotionFourteenTypeTwo[];
 extern "C" int bwnIsBarking();
 extern "C" void achrSetValue(ACHRstat *, int, void *);   // game/gamtrg.cpp
 extern "C" void gamSetHidden(GamMan *, unsigned int, int);   // unk/001D1BEC.h
@@ -58,7 +58,7 @@ struct EmyEntry24 {
     unsigned char m_data[0x18];
 };
 
-extern EmyEntry24 D_002F18B8[];
+extern EmyEntry24 s_emyMoveParams[];
 extern int _vt$6EmyOut;
 
 extern "C" int utlRandRange(int, int);
@@ -113,13 +113,13 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         rot[0] = rot[2] = rot[3] = 0.0f;
         rot[1] = angle;
         achrSetValue((ACHRstat *)self->m_objStat, 6, rot);
-        gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
-        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
-        gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
+        gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
+        gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
+        gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
         self->m_entryStat = 3;
         self->m_nextState = 0;
-        func_00162B50(&D_007B2140, self->m_groupNo);
+        func_00162B50(&g_emyManager, self->m_groupNo);
         self->m_moveTask->resume();
         self->m_turnTask->resume();
         break;
@@ -129,7 +129,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         objSetPos((ObjStat *)self->m_objStat, pos);
         self->m_sinkTime++;
         if (self->m_sinkTime >= 0x1AU) {
-            gamSetHidden(&D_007812C0, self->m_id, 1);
+            gamSetHidden(&g_gamMan, self->m_id, 1);
             for (i = 0; i < 5; i++) {
                 objPutLimbBack(self->m_id, i);
             }
@@ -140,7 +140,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         }
         break;
     case 0:
-        gamSetHidden(&D_007812C0, self->m_id, 1);
+        gamSetHidden(&g_gamMan, self->m_id, 1);
         break;
     case 3:
     case 5:
@@ -168,8 +168,8 @@ extern "C" void emyGetPos(EmyMain *arg0, float *arg1)
 {
     float sp[4];
     float mat[4][4];
-    float *temp_s3 = (float *)D_007812C0.getACHRstat(arg0->m_id);
-    copyVec_5280(arg1, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_id)]));
+    float *temp_s3 = (float *)g_gamMan.getACHRstat(arg0->m_id);
+    copyVec_5280(arg1, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[gamGetChrID(&g_gamMan, arg0->m_id)]));
     objGetPos((ObjStat *)temp_s3, sp);
     arg1[1] = sp[1];
 }
@@ -203,9 +203,9 @@ extern "C" void emyStopSound(EmyMain *self, int arg1)
     for (int i = 0; i < 4; i++) {
         if (self->m_sndSlots[i].m_sndId == arg1) {
             if (self->m_sndSlots[i].m_sndKind < 3) {
-                gamSndSeMessage((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
+                gamSndSeMessage((GamSndMan *)(getGamSnd(&g_gamMan)), arg1, 8, 0);
             } else {
-                gamSndStreamMessage((GamSndMan *)(getGamSnd(&D_007812C0)), arg1, 8, 0);
+                gamSndStreamMessage((GamSndMan *)(getGamSnd(&g_gamMan)), arg1, 8, 0);
             }
             memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
@@ -218,9 +218,9 @@ extern "C" void emyStopSounds(EmyMain *self)
         int id = self->m_sndSlots[i].m_sndId;
         if (id != 0) {
             if (self->m_sndSlots[i].m_sndKind < 3) {
-                gamSndSeMessage((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
+                gamSndSeMessage((GamSndMan *)(getGamSnd(&g_gamMan)), id, 8, 0);
             } else {
-                gamSndStreamMessage((GamSndMan *)(getGamSnd(&D_007812C0)), id, 8, 0);
+                gamSndStreamMessage((GamSndMan *)(getGamSnd(&g_gamMan)), id, 8, 0);
             }
             memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
@@ -297,7 +297,7 @@ extern "C" int emyCheckStare(EmyMain *self)
 
 extern "C" int emyIsPcState1(EmyMain *self)
 {
-    if (!(getPcState__9MagSystem(&D_006E9840) != 1) || !(func_001442D4() != 0)) {
+    if (!(getPcState__9MagSystem(&g_magSystem) != 1) || !(func_001442D4() != 0)) {
         return 1;
     }
     return 0;
@@ -312,12 +312,12 @@ extern "C" int emyIsPcAimingAhead(EmyMain *self)
     if (bit == 1) {
         return 0;
     }
-    MagSystem *sys = &D_006E9840;
+    MagSystem *sys = &g_magSystem;
     if ((unsigned int)(sys->getPcState() - 6) < 3U) {
         gamGetPcBodyPos(targetPos);
         emyGetPos(self, selfPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
-                     sys->m_scene.m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                     sys->m_scene.m_actor[gamGetChrID(&g_gamMan, (unsigned int)self->m_id)].getCurRotY();
         if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 8.0) {
             return 1;
         }
@@ -327,7 +327,7 @@ extern "C" int emyIsPcAimingAhead(EmyMain *self)
 
 extern "C" int emyIsPcState2(EmyMain *self)
 {
-    if (!(getPcState__9MagSystem(&D_006E9840) != 2) || !(func_001442D4() != 1)) {
+    if (!(getPcState__9MagSystem(&g_magSystem) != 2) || !(func_001442D4() != 1)) {
         return 1;
     }
     return 0;
@@ -342,12 +342,12 @@ extern "C" int emyIsPcState7(EmyMain *self)
     if (bit == 1) {
         return 0;
     }
-    MagSystem *sys = &D_006E9840;
+    MagSystem *sys = &g_magSystem;
     if (sys->getPcState() == 7) {
         emyGetPos(self, selfPos);
         gamGetPcBodyPos(targetPos);
         float diff = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]) -
-                     sys->m_scene.m_actor[gamGetChrID(&D_007812C0, (unsigned int)self->m_id)].getCurRotY();
+                     sys->m_scene.m_actor[gamGetChrID(&g_gamMan, (unsigned int)self->m_id)].getCurRotY();
         if (ABS_F(wrap_angle(diff)) > 0.0) {
             return 1;
         }
@@ -369,9 +369,9 @@ extern "C" int emyIsNearPc(EmyMain *self)
 
 int EmyMain::isPlayerOrDogNear()
 {
-    int pcOid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
+    int pcOid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
     int r1 = emyIsNearAhead(60.0f, 6.2831853f, 0, pcOid, (ACHRstat *)m_objStat);
-    int r2 = emyIsNearAhead(60.0f, 6.2831853f, 0, D_007812C0.m_dog->m_oid, (ACHRstat *)m_objStat);
+    int r2 = emyIsNearAhead(60.0f, 6.2831853f, 0, g_gamMan.m_dog->m_oid, (ACHRstat *)m_objStat);
     return (r1 != 0) | (r2 != 0);
 }
 
@@ -385,7 +385,7 @@ int EmyMain::isHpBelowQuarter()
 
 extern "C" int emyIsPcHeld(EmyMain *self)
 {
-    if (emyManHasGrabber(&D_007B2140, 0) && emyManHasGrabber(&D_007B2140, 0)) {
+    if (emyManHasGrabber(&g_emyManager, 0) && emyManHasGrabber(&g_emyManager, 0)) {
         return 1;
     }
     return 0;
@@ -401,7 +401,7 @@ int EmyMain::isHpBelowHalf()
 
 extern "C" int emyIsPcState4(EmyMain *self)
 {
-    if (!(getPcState__9MagSystem(&D_006E9840) != 4) || !(func_001442D4() != 2)) {
+    if (!(getPcState__9MagSystem(&g_magSystem) != 4) || !(func_001442D4() != 2)) {
         return 1;
     }
     return 0;
@@ -434,7 +434,7 @@ extern "C" void emyMakeWeapon(EmyMain *self)
         achrSetValue((ACHRstat *)self->m_objStat, 0x67, &sp4);
         return;
     }
-    sp4 = gamMakeOid(&D_007812C0, 2, 5U, -1);
+    sp4 = gamMakeOid(&g_gamMan, 2, 5U, -1);
     achrSetValue((ACHRstat *)self->m_objStat, 0x67, &sp4);
     if (sp4 == 0) {
         sp0 = 0;
@@ -442,11 +442,11 @@ extern "C" void emyMakeWeapon(EmyMain *self)
         return;
     }
     achrGetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
-    unqGetValue(D_007812C0.getUnqMan(), sp0, 0xF, &sp2);
+    unqGetValue(g_gamMan.getUnqMan(), sp0, 0xF, &sp2);
     if (sp2 != 0xFFFF) {
-        gamLoadChara(&D_007812C0, sp2, sp4, sp0, 0, -1, 1);
+        gamLoadChara(&g_gamMan, sp2, sp4, sp0, 0, -1, 1);
     } else {
-        gamMakeObject(&D_007812C0, -1, (unsigned int)sp4, sp0, 0, 0);
+        gamMakeObject(&g_gamMan, -1, (unsigned int)sp4, sp0, 0, 0);
     }
     emyHoldItem(self->m_id, (unsigned int)sp4);
 }
@@ -551,7 +551,7 @@ extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
 {
     int over = !isEmyMotionId(arg1);
     if (over) {
-        return D_002F171C[arg1];
+        return s_emyNonMotionSounds[arg1];
     }
 
     int ret = 0;
@@ -576,16 +576,16 @@ extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
             ret = 0x0C00037B;
             break;
         case 1:
-            ret = D_002F16B8[self->m_variant];
+            ret = s_emySoundMotionTwelveTypeOne[self->m_variant];
             break;
         case 2:
-            ret = self->selectByVariant(D_002F16C8);
+            ret = self->selectByVariant(s_emySoundMotionTwelveTypeTwo);
             break;
         case 3:
-            ret = D_002F16D0[self->m_variant];
+            ret = s_emySoundMotionTwelveTypeThree[self->m_variant];
             break;
         case 4:
-            ret = D_002F16E0[self->m_variant];
+            ret = s_emySoundMotionTwelveTypeFour[self->m_variant];
             break;
         case 5:
             ret = 0x0C0204BF;
@@ -593,21 +593,21 @@ extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
         }
         break;
     case 6:
-        ret = self->selectByVariant(D_002F16F0);
+        ret = self->selectByVariant(s_emySoundMotionSix);
         break;
     case 7:
-        ret = self->selectByVariant(D_002F16F8);
+        ret = self->selectByVariant(s_emySoundMotionSeven);
         break;
     case 9:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(D_002F1700);
+            ret = self->selectByVariant(s_emySoundMotionNineTypeZero);
             break;
         case 1:
             ret = 0x0C000394;
             break;
         case 2:
-            ret = self->selectByVariant(D_002F1708);
+            ret = self->selectByVariant(s_emySoundMotionNineTypeTwo);
             break;
         case 4:
             ret = 0x0C010467;
@@ -621,18 +621,18 @@ extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
         }
         break;
     case 10:
-        ret = self->selectByVariant(D_002F1710);
+        ret = self->selectByVariant(s_emySoundMotionTen);
         break;
     case 11:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(D_002F1718);
+            ret = self->selectByVariant(s_emySoundMotionElevenTypeZero);
             break;
         case 1:
             ret = 0x0C000398;
             break;
         case 2:
-            ret = self->selectByVariant(D_002F1720);
+            ret = self->selectByVariant(s_emySoundMotionElevenTypeTwo);
             break;
         case 4:
             ret = 0x0C01046A;
@@ -648,13 +648,13 @@ extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
     case 13:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(D_002F1728);
+            ret = self->selectByVariant(s_emySoundMotionThirteenTypeZero);
             break;
         case 1:
             ret = 0x0C000395;
             break;
         case 2:
-            ret = self->selectByVariant(D_002F1730);
+            ret = self->selectByVariant(s_emySoundMotionThirteenTypeTwo);
             break;
         case 4:
             ret = 0x0C010468;
@@ -670,13 +670,13 @@ extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
     case 8:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(D_002F1738);
+            ret = self->selectByVariant(s_emySoundMotionEightTypeZero);
             break;
         case 1:
             ret = 0x0C000393;
             break;
         case 2:
-            ret = self->selectByVariant(D_002F1740);
+            ret = self->selectByVariant(s_emySoundMotionEightTypeTwo);
             break;
         case 3:
             ret = 0x0C0204C2;
@@ -686,13 +686,13 @@ extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
     case 14:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(D_002F1748);
+            ret = self->selectByVariant(s_emySoundMotionFourteenTypeZero);
             break;
         case 1:
             ret = 0x0C000396;
             break;
         case 2:
-            ret = self->selectByVariant(D_002F1750);
+            ret = self->selectByVariant(s_emySoundMotionFourteenTypeTwo);
             break;
         case 3:
             ret = 0x0C0204C6;
@@ -708,8 +708,8 @@ extern "C" void *emyGetMoveParam(EmyMain *self)
 {
     unsigned short idx;
 
-    unqGetValue((GamUnqMan *)D_007812C0.m_unq, gamGetUid(&D_007812C0, self->m_id), 0x20, &idx);
-    return &D_002F18B8[idx];
+    unqGetValue((GamUnqMan *)g_gamMan.m_unq, gamGetUid(&g_gamMan, self->m_id), 0x20, &idx);
+    return &s_emyMoveParams[idx];
 }
 
 int EmyMain::isFlag30Bit0()
@@ -744,40 +744,40 @@ EmyOut::~EmyOut()
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16A8);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16B8);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionTwelveTypeOne);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16C8);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionTwelveTypeTwo);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16D0);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionTwelveTypeThree);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16E0);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionTwelveTypeFour);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16F0);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionSix);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F16F8);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionSeven);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1700);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionNineTypeZero);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1708);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionNineTypeTwo);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1710);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionTen);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1718);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionElevenTypeZero);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F171C);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emyNonMotionSounds);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1720);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionElevenTypeTwo);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1728);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionThirteenTypeZero);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1730);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionThirteenTypeTwo);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1738);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionEightTypeZero);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1740);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionEightTypeTwo);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1748);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionFourteenTypeZero);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F1750);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emySoundMotionFourteenTypeTwo);
 
-INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", D_002F18B8);
+INCLUDE_RODATA("asm/nonmatchings/unk/EmyOut", s_emyMoveParams);

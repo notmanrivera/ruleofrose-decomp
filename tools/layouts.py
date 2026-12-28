@@ -78,7 +78,7 @@ def functions():
         for line in path.read_text(errors="replace").splitlines():
             m = FUNC.match(line)
             if m:
-                fn = m.group(1) if not m.group(1).startswith(("D_", "jtbl_")) else None
+                fn = m.group(1) if not m.group(1).startswith(("D_", "jtbl_", "g_", "s_")) else None
                 if fn:
                     out.setdefault(fn, [])
                 continue

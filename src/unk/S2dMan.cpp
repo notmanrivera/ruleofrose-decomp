@@ -67,7 +67,7 @@ MnuSpriteKey D_0029BE20[] = {
     { { 0x6 }, { 4, 0, 0, 0, -16, -16 } },
     { { 0x3000000 }, { 0, 0, 0, 0, 0, 0 } },
 };
-MnuSpriteTrack D_0029BEB0[] = {
+MnuSpriteTrack s_loadingManIdleTracks[] = {
     { 0, -1, D_0029BD90 },
     { 0, -1, D_0029BDC8 },
     { -1, -1, 0 },
@@ -81,12 +81,12 @@ MnuSpriteTrack D_0029BED8[] = {
 int D_0029BEF0[4] = { 255, 0, 0, 0 };
 int D_0029BF00[4] = { 255, 0, 0, 128 };
 MnuRpkInitEnt D_0029BF10[] = {
-    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 32752 }, D_0029BEB0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 32752 }, s_loadingManIdleTracks },
     { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 512, 5920, 524288 }, D_0029BED8 },
-    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, D_0029BEB0 },
+    { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, s_loadingManIdleTracks },
 };
 
-int D_0029BFB0[1] = { 1 };
+int s_manSprMap[1] = { 1 };
 
 S2dMan::S2dMan()
 {
@@ -144,7 +144,7 @@ extern "C" int s2dManStep(S2dMan *arg0)
 extern "C" void s2dManDrawFilm(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
 {
     I3dRenderStage *temp_v0;
-    RxMpegPlayer *p = &D_007B40C0;
+    RxMpegPlayer *p = &g_rxMpegPlayer;
 
     if (p->m_playing == 1) {
         temp_v0 = s2dManOpenStage(arg0, arg1, 890.0f);
@@ -305,7 +305,7 @@ void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
     RxMpegPlayer *base;
     char *p;
 
-    base = &D_007B40C0;
+    base = &g_rxMpegPlayer;
     p = (char *)base->m_movieName;
     strcpy(p, arg1);
     movieInit(base);
@@ -314,25 +314,25 @@ void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
 
 extern "C" int s2dIsMovieReady(S2dMan *self)
 {
-    return movieIsReady(&D_007B40C0);
+    return movieIsReady(&g_rxMpegPlayer);
 }
 
 int S2dMan::startMovie()
 {
     scenePushMode8(&m_system->m_scene);
-    return movieStart(&D_007B40C0);
+    return movieStart(&g_rxMpegPlayer);
 }
 
 extern "C" int s2dIsMovieOver(S2dMan *)
 {
-    return movieIsOver(&D_007B40C0);
+    return movieIsOver(&g_rxMpegPlayer);
 }
 
 int S2dMan::closeMovie()
 {
     int temp_v0;
 
-    temp_v0 = movieClose(&D_007B40C0);
+    temp_v0 = movieClose(&g_rxMpegPlayer);
     if (temp_v0 >= 0) {
         scenePopMode(&m_system->m_scene);
     }
@@ -348,7 +348,7 @@ extern "C" int s2dManSetOffset(S2dMan *arg0, int arg1, int arg2, int arg3)
         return 0;
     }
     sub = &arg0->m_rpk;
-    idx = D_0029BFB0[arg1];
+    idx = s_manSprMap[arg1];
     sub->m_sprTbl[idx].m_shiftX = arg2;
     sub->m_sprTbl[idx].m_shiftY = arg3;
     return 1;
@@ -363,7 +363,7 @@ extern "C" int s2dManSetPos(S2dMan *arg0, int arg1, int arg2, int arg3)
         return 0;
     }
     sub = &arg0->m_rpk;
-    idx = D_0029BFB0[arg1];
+    idx = s_manSprMap[arg1];
     sub->m_sprTbl[idx].m_basePos[0] = arg2;
     sub->m_sprTbl[idx].m_basePos[1] = arg3;
     return 1;
@@ -377,7 +377,7 @@ extern "C" int s2dManSetShown(S2dMan *arg0, int arg1, int arg2)
     if (arg1 > 0) {
         return 0;
     }
-    arg0->m_rpk.m_sprTbl[D_0029BFB0[arg1]].m_vis10 = flag;
+    arg0->m_rpk.m_sprTbl[s_manSprMap[arg1]].m_vis10 = flag;
     return 1;
 }
 
@@ -389,7 +389,7 @@ extern "C" int s2dManSetAnimated(S2dMan *arg0, int arg1, int arg2)
     if (arg1 > 0) {
         return 0;
     }
-    arg0->m_rpk.m_sprTbl[D_0029BFB0[arg1]].m_vis0C = flag;
+    arg0->m_rpk.m_sprTbl[s_manSprMap[arg1]].m_vis0C = flag;
     return 1;
 }
 

@@ -1,7 +1,7 @@
 #ifndef GAME_GAMFLAGS_H
 #define GAME_GAMFLAGS_H
 
-// The script's variable block: ScrMan D_007A4440's m_varBufA (+0xDC1C).
+// The script's variable block: ScrMan g_scrMan's m_varBufA (+0xDC1C).
 // The script VM and the messages index it by variable number (m_var);
 // game code reads some variables by name. The VM clears 0x800 bytes of it.
 struct GamSysWork {
@@ -79,7 +79,7 @@ enum {
     GAMVAR_KILLCOUNT = 0x33
 };
 
-extern GamSysWork *D_007B205C;
+extern GamSysWork *g_gamSysWork;
 
 // The script VM clears 0x7FC bytes after the first word of the flag bitmap.
 struct MagGameFlags {
@@ -95,6 +95,6 @@ struct MagGameFlags {
     bool chkFlag(int n) const { return (m_words[n >> 5] & (1 << (n & 31))) != 0; }
 };
 
-extern MagGameFlags *D_007B2060;
+extern MagGameFlags *g_magGameBits;
 
 #endif

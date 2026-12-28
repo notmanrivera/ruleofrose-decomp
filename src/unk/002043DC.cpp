@@ -21,8 +21,8 @@ struct RegDumpEntry {
     int count;          // +0x08
     int pad;            // +0x0C
 };
-extern RegDumpEntry D_002D9000[];
-extern int D_002D90A0;
+extern RegDumpEntry s_crashRegDumpTable[];
+extern int s_sysExceptionDumped;
 extern "C" int printf(const char *, ...);
 extern "C" void func_002155A0(void);
 extern "C" int func_002431C0(void);
@@ -50,7 +50,7 @@ struct SysNowLoadingCtor : public SysNowLoading {
     }
 };
 static inline void setVRate(int r) { MagSystem::m_v_rate = r; }
-extern SysNowLoadingCtor *D_002D8FFC;
+extern SysNowLoadingCtor *g_sysNowLoadingTask;
 void sysInitDevices();
 extern "C" void sysInitGraph();
 extern "C" void gameSetup();
@@ -62,8 +62,8 @@ extern "C" void gamLoadChapter(GamMan *, int);
 extern "C" void nowLoadingEnd(SysNowLoading *);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 void sysTermDevices();
-extern GamTaskMan D_007A3D80;
-extern int D_007B45C0;
+extern GamTaskMan g_gamTaskMan;
+extern int g_emyManagerTaskId;
 
 extern "C" int sysParseArgs(int argc, char **argv)
 {
@@ -103,13 +103,13 @@ extern "C" int sysParseArgs(int argc, char **argv)
             break;
         case 'l':
             if (strcmp(s, "fre") == 0) {
-                D_006E9840.startSequence(1);
+                g_magSystem.startSequence(1);
             } else if (strcmp(s, "ger") == 0) {
-                D_006E9840.startSequence(2);
+                g_magSystem.startSequence(2);
             } else if (strcmp(s, "spa") == 0) {
-                D_006E9840.startSequence(3);
+                g_magSystem.startSequence(3);
             } else if (strcmp(s, "ita") == 0) {
-                D_006E9840.startSequence(4);
+                g_magSystem.startSequence(4);
             }
             mode = 0;
             break;
@@ -118,8 +118,8 @@ extern "C" int sysParseArgs(int argc, char **argv)
     return ret;
 }
 
-extern char D_007B45D0[];
-extern const char *D_002D9E18;
+extern char g_buildVersionBanner[];
+extern const char *g_gameBuildRevStr;
 extern int D_002D8FF8;
 void heapInit();
 void *heapAlloc(int);
@@ -145,10 +145,10 @@ int main(int argc, char **argv)
     int handle;
 
     mode = sysParseArgs(argc, argv);
-    snprintf(D_007B45D0, 0x40, "0.1.%sn.%s.%s", D_002D9E18, "Jul 27 2006", "22:25:45");
+    snprintf(g_buildVersionBanner, 0x40, "0.1.%sn.%s.%s", g_gameBuildRevStr, "Jul 27 2006", "22:25:45");
     // Never taken; the game's .rodata still holds this second version string.
     if (0) {
-        snprintf(D_007B45D0, 0x40, "0.1.%s.%s.%s", D_002D9E18, "Jul 27 2006", "22:25:45");
+        snprintf(g_buildVersionBanner, 0x40, "0.1.%s.%s.%s", g_gameBuildRevStr, "Jul 27 2006", "22:25:45");
     }
     func_00241B20("IOPRP300.IMG");
     rxSysSetBootFileName("cdrom0:");
@@ -161,7 +161,7 @@ int main(int argc, char **argv)
     func_0023FFB0(heapAlloc);
     func_0023FFE0(heapRealloc);
     func_00240010(heapFree);
-    strcpy(getSndName(&D_007B2580), argv[0]);
+    strcpy(getSndName(&g_sndMan), argv[0]);
     rxSysAddExceptionHandler();
     func_00243608(1);
     sysStartGame(mode);
@@ -175,59 +175,59 @@ extern "C" void sysStartGame(int arg0)
     sysInitDevices();
     sysInitGraph();
     gameSetup();
-    D_006E9840.initSceneState();
-    D_002D8FFC = new SysNowLoadingCtor;
-    if (D_002D8FFC != 0) {
-        nowLoadingStart(D_002D8FFC);
-        D_006E9840.setLightSet(1, 1, 1, 1, 1, 1, 0);
-        func_0013C928(&D_006E9840.m_scene);
-        D_006E9840.start();
-        seqInitDir(D_006E9840.m_seqNo, 1);
-        gamLoadCommon(&D_007812C0);
+    g_magSystem.initSceneState();
+    g_sysNowLoadingTask = new SysNowLoadingCtor;
+    if (g_sysNowLoadingTask != 0) {
+        nowLoadingStart(g_sysNowLoadingTask);
+        g_magSystem.setLightSet(1, 1, 1, 1, 1, 1, 0);
+        func_0013C928(&g_magSystem.m_scene);
+        g_magSystem.start();
+        seqInitDir(g_magSystem.m_seqNo, 1);
+        gamLoadCommon(&g_gamMan);
         if (arg0 != -1) {
-            gamLoadChapter(&D_007812C0, arg0);
+            gamLoadChapter(&g_gamMan, arg0);
         }
-        nowLoadingEnd(D_002D8FFC);
-        SysNowLoadingCtor *p = D_002D8FFC;
+        nowLoadingEnd(g_sysNowLoadingTask);
+        SysNowLoadingCtor *p = g_sysNowLoadingTask;
         if (p != 0) {
             nowLoadingEnd(p);
             delete p;
         }
-        D_007812C0.m_cursolInitFlgItem = 1;
-        D_007812C0.m_cursolInitFlgStock = 1;
-        D_002D8FFC = 0;
-        D_006E9840.setDisplay448();
+        g_gamMan.m_cursolInitFlgItem = 1;
+        g_gamMan.m_cursolInitFlgStock = 1;
+        g_sysNowLoadingTask = 0;
+        g_magSystem.setDisplay448();
         setVRate(2);
-        D_006E9840.setDisplay448();
+        g_magSystem.setDisplay448();
     }
 }
 
 void sysTerm()
 {
-    D_006E9840.term();
+    g_magSystem.term();
     sysTermDevices();
 }
 
 
 extern "C" void gameLoop()
 {
-    taskClockStart(getTaskBase(&D_007A3D80));
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)&D_007B2140, 0, &D_007B45C0, 0);
+    taskClockStart(getTaskBase(&g_gamTaskMan));
+    taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)&g_emyManager, 0, &g_emyManagerTaskId, 0);
     *T0_MODE = 0x83;
     for (;;) {
         *T0_COUNT = 0;
 #ifdef ROR_ENHANCE
         if (ror_enhance_photo() || ror_enhance_film()) {
-            update__9MagSystem(&D_006E9840);
+            update__9MagSystem(&g_magSystem);
             continue;
         }
 #endif
-        taskClockStep(getTaskBase(&D_007A3D80));
-        scrStep(&D_007A4440);
-        gamManUpdate(&D_007812C0);
-        taskStep(&D_007A3D80);
-        update__9MagSystem(&D_006E9840);
-        func_001C53D8(&D_007812C0);
+        taskClockStep(getTaskBase(&g_gamTaskMan));
+        scrStep(&g_scrMan);
+        gamManUpdate(&g_gamMan);
+        taskStep(&g_gamTaskMan);
+        update__9MagSystem(&g_magSystem);
+        func_001C53D8(&g_gamMan);
     }
 }
 
@@ -247,7 +247,7 @@ extern "C" void sysInitGraph()
 
 void sysInitDevices()
 {
-    sndInit(&D_007B2580);
+    sndInit(&g_sndMan);
     sceDbcInit();
     scePad2Init(0);
     sceMcInit();
@@ -280,8 +280,8 @@ INCLUDE_RODATA("asm/nonmatchings/unk/002043DC", D_002FF808);
 
 extern "C" void sysPrintException(unsigned int status, unsigned int cause, unsigned int epc, unsigned int badvaddr, unsigned int badpaddr, int *frame)
 {
-    if (D_002D90A0 == 0) {
-        D_002D90A0 = 1;
+    if (s_sysExceptionDumped == 0) {
+        s_sysExceptionDumped = 1;
         func_002155A0();
         sceDevVif0Reset();
         sceDevVu0Reset();
@@ -293,14 +293,14 @@ extern "C" void sysPrintException(unsigned int status, unsigned int cause, unsig
         printf("epc     = %08x  status  = %08x  cause   = %08x\n", epc, status, cause);
         printf("badvadr = %08x  badpadr = %08x\n", badvaddr, badpaddr);
         int i = 0;
-        while (D_002D9000[i].name != 0) {
+        while (s_crashRegDumpTable[i].name != 0) {
             int j = 0;
-            printf("%s", D_002D9000[i].name);
-            if (D_002D9000[i].count > 0) {
+            printf("%s", s_crashRegDumpTable[i].name);
+            if (s_crashRegDumpTable[i].count > 0) {
                 do {
-                    printf(" %08x", frame[(D_002D9000[i].base + j) * 4]);
+                    printf(" %08x", frame[(s_crashRegDumpTable[i].base + j) * 4]);
                     j++;
-                } while (j < D_002D9000[i].count);
+                } while (j < s_crashRegDumpTable[i].count);
             }
             i++;
         }

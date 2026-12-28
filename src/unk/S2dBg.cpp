@@ -29,22 +29,22 @@ int s2dBgSetPictureName(S2dBg *arg0, int arg1, const char *arg2);
 void s2dBgFadeIn(S2dBg *arg0, int arg1, int arg2);
 void s2dBgFadeOut(S2dBg *arg0, int arg1, int arg2);
 }
-extern int D_00299990[];
-extern int D_002999B0[];
+extern int g_sprOpaqueWhiteRgba[];
+extern int g_sprClearWhiteRgba[];
 
 // Names of the pictures, set one by one before the file is read.
-extern char D_0029A180[7][0x40];
+extern char g_bgTexNames[7][0x40];
 
 // Sprite tables of the menu file: picture cells, key frames, tracks and the
 // sprites they make up (mnu/mnucommon.h).
-MnuRpkEntry D_00299C60[] = {
-    { -1, D_0029A180[0], "sgbg00_tcc", 0, 1, 0 },
-    { -1, D_0029A180[1], "sgbg01_tcc", 0, 1, 0 },
-    { -1, D_0029A180[2], "sgbg02_tcc", 0, 1, 0 },
-    { -1, D_0029A180[3], "sgbg03_tcc", 0, 1, 0 },
-    { -1, D_0029A180[4], "sgbg04_tcc", 0, 1, 0 },
-    { -1, D_0029A180[5], "sgbg05_tcc", 0, 1, 0 },
-    { -1, D_0029A180[6], "sgbg06_tcc", 0, 1, 0 },
+MnuRpkEntry g_bgRpkEntries[] = {
+    { -1, g_bgTexNames[0], "sgbg00_tcc", 0, 1, 0 },
+    { -1, g_bgTexNames[1], "sgbg01_tcc", 0, 1, 0 },
+    { -1, g_bgTexNames[2], "sgbg02_tcc", 0, 1, 0 },
+    { -1, g_bgTexNames[3], "sgbg03_tcc", 0, 1, 0 },
+    { -1, g_bgTexNames[4], "sgbg04_tcc", 0, 1, 0 },
+    { -1, g_bgTexNames[5], "sgbg05_tcc", 0, 1, 0 },
+    { -1, g_bgTexNames[6], "sgbg06_tcc", 0, 1, 0 },
     { -1, "", "", 0, 0, 0 },
 };
 
@@ -132,7 +132,7 @@ MnuRpkInitEnt D_00299FE0[] = {
     { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, 0 },
 };
 
-char D_0029A180[7][0x40];
+char g_bgTexNames[7][0x40];
 
 S2dBg::S2dBg()
 {
@@ -295,7 +295,7 @@ extern "C" int s2dBgStepLoad(S2dBg *arg0)
         break;
     case 1:
         for (i = 0; i < 7; i++) {
-            D_00299C60[i].m_id = -1;
+            g_bgRpkEntries[i].m_id = -1;
         }
         arg0->m_loadState = 2U;
         break;
@@ -307,7 +307,7 @@ extern "C" int s2dBgStepLoad(S2dBg *arg0)
         DogTexInfo *val = arg0->m_texInfo;
         SprTexture *sub = (SprTexture *)&arg0->m_rpk.m_loader;
         sub->m_texInfo = val;
-        sprTexStartLoadMode(sub, D_00299C60, "data/mnurpk/s2dgen.rpk", 1);
+        sprTexStartLoadMode(sub, g_bgRpkEntries, "data/mnurpk/s2dgen.rpk", 1);
         arg0->m_loadState = 4U;
         break;
     }
@@ -341,17 +341,17 @@ extern "C" int s2dBgSetPictureName(S2dBg *arg0, int arg1, const char *arg2)
     if (arg1 >= 7) {
         return -1;
     }
-    char *dst = D_0029A180[arg1];
+    char *dst = g_bgTexNames[arg1];
     *dst = 0;
     strcpy(dst, arg2);
-    D_00299C60[arg1].m_id = arg1;
-    D_00299C60[arg1 + 1].m_id = -1;
+    g_bgRpkEntries[arg1].m_id = arg1;
+    g_bgRpkEntries[arg1 + 1].m_id = -1;
     return 0;
 }
 
 extern "C" void s2dBgFadeIn(S2dBg *arg0, int arg1, int arg2)
 {
-    sprFadeInWithTrack(&arg0->m_rpk, arg1, 1, arg2, 0, -1, D_002999B0, D_00299990);
+    sprFadeInWithTrack(&arg0->m_rpk, arg1, 1, arg2, 0, -1, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
 }
 
 extern "C" void s2dBgFadeOut(S2dBg *arg0, int arg1, int arg2)

@@ -10,7 +10,7 @@
 
 extern "C" float sceneCollideSegment(MagScene *self, DogModelHit *theHit, DogVector *theFrom, DogVector *theTo, int theNo);
 extern "C" void sceneTurnBillboards(MagScene *self);
-extern MagSystem D_006E9840;
+extern MagSystem g_magSystem;
 
 static const float PACE = 9.0f;             // units a frame; she is some 160 tall
 static const float FARTHEST = 900.0f;       // from where the camera was
@@ -39,11 +39,11 @@ static void leave(MagScene *scene)
 int ror_enhance_photo()
 {
     const int PLAYING = 1;
-    MagScene *scene = D_006E9840.getScene();
+    MagScene *scene = g_magSystem.getScene();
     const int asked = ror_photo_key();
     if (s_on || !asked || g_enhance.photo == 0.0f) return s_on;
     DogCamera *camera = scene->getCamera();
-    if (scene->m_sub_mode.m_mode != PLAYING || D_007812C0.m_pc == 0 || camera->m_parent != 0) {
+    if (scene->m_sub_mode.m_mode != PLAYING || g_gamMan.m_pc == 0 || camera->m_parent != 0) {
         ror_notice("Not now");
         return 0;
     }

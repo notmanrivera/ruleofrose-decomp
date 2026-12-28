@@ -12,7 +12,7 @@ int sceLseek(int fd, int offset, int whence);
 int sceRead(int fd, void *buf, int nbyte);
 }
 
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern const char D_002FEFF0[];
 extern const char D_002FF008[8];
 
@@ -41,7 +41,7 @@ extern "C" void chunkWriterAdd(NagaChunkWriter *arg0, const int *arg1, const voi
     arg0->m_entries[arg0->m_count].m_id[1] = arg1[1];
     arg0->m_entries[arg0->m_count].m_offset = arg0->m_curOffset;
     arg0->m_entries[arg0->m_count].m_size = arg3;
-    arg0->m_ptrs[arg0->m_count] = D_006E9800.alloc(arg3, D_002FEFF0, 0x4A, 0, 2);
+    arg0->m_ptrs[arg0->m_count] = g_bedMemory.alloc(arg3, D_002FEFF0, 0x4A, 0, 2);
     memcpy(arg0->m_ptrs[arg0->m_count], arg2, arg3);
     arg0->m_count++;
     arg0->m_curOffset += arg3;
@@ -154,7 +154,7 @@ extern "C" void chunkWriterClose(NagaChunkWriter *arg0)
     arg0->m_count++;
     size = ((arg0->m_count * 0x10) + arg0->m_curOffset + 0xF) & ~0xF;
     arg0->m_bufSize = size;
-    arg0->m_buf = D_006E9800.alloc(size, D_002FEFF0, 0xAA, 0, 2);
+    arg0->m_buf = g_bedMemory.alloc(size, D_002FEFF0, 0xAA, 0, 2);
     hdrSize = arg0->m_count * 0x10;
     dst = (NagaChunkEntry *)arg0->m_buf;
     for (i = 0; i < arg0->m_count - 1; i++) {
@@ -233,7 +233,7 @@ extern "C" int chunkLoad(NagaChunkFile *arg0, const char *arg1)
         return 0;
     }
     size = sceLseek(fd, 0, 2);
-    arg0->m_buf = (char *)D_006E9800.alloc(size, D_002FEFF0, 0x10A, 0, 2);
+    arg0->m_buf = (char *)g_bedMemory.alloc(size, D_002FEFF0, 0x10A, 0, 2);
     sceLseek(fd, 0, 0);
     sceRead(fd, arg0->m_buf, size);
     sceClose(fd);

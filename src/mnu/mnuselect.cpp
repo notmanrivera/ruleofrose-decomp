@@ -131,7 +131,7 @@ extern "C" void mnuSelectAllocLines(MnuSub104 *self)
 {
     if (self->m_lines[0] == 0) {
         for (int i = 0; i < 32; i++) {
-            self->m_lines[i] = D_006E9800.alloc(0x20, "mnu/mnuselect.cpp", 0xB5, 0, 2);
+            self->m_lines[i] = g_bedMemory.alloc(0x20, "mnu/mnuselect.cpp", 0xB5, 0, 2);
         }
     }
 }

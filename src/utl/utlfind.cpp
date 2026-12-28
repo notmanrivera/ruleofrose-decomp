@@ -151,7 +151,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
     int sameArea = 0;
     mimuPrintVec(thePos);
     GamList<ObjStat *>::iterator it;
-    GamList<ObjStat *> *list = D_007812C0.getVFchrListPtr();
+    GamList<ObjStat *> *list = g_gamMan.getVFchrListPtr();
     GamList<ObjStat *>::iterator first = list->begin();
     GamList<ObjStat *>::iterator last = list->end();
     ObjStat *result = 0;
@@ -185,7 +185,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
             float *w = wpos;
             w[0] = w[1] = w[2] = 0.0f;
             w[3] = 1.0f;
-            wrdRoomToWorld(&D_00298EE0, w, area, pos);
+            wrdRoomToWorld(&g_wrdSrv, w, area, pos);
             float dx = thePos[0] - wpos[0];
             float dy = thePos[1] - wpos[1];
             float dz = thePos[2] - wpos[2];

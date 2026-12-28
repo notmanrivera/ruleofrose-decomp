@@ -59,7 +59,7 @@ static void tellTrail(MagLifeBwnCtrl *brown, const DogVector &pos)
 {
     const int here = utlGetMapNo();
     float world[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-    wrdRoomToWorld(&D_00298EE0, world, here, &pos.m_x);
+    wrdRoomToWorld(&g_wrdSrv, world, here, &pos.m_x);
     ObjStat *thing = utlFindNearest(&brown->m_find, world, here);
     if (thing == 0)
         return;
@@ -67,7 +67,7 @@ static void tellTrail(MagLifeBwnCtrl *brown, const DogVector &pos)
     WrdRoomPath way;
     if (there == here)
         ror_notice("The trail ends in this room");
-    else if (wrdFindRoomPath(&D_00298EE0, here, there, &way) && way.m_count >= 2)
+    else if (wrdFindRoomPath(&g_wrdSrv, here, there, &way) && way.m_count >= 2)
         say("The trail goes on to %s", way.m_rooms[1]);
 }
 
@@ -240,7 +240,7 @@ void ror_enhance_find(MagScene *scene)
     if (brown->m_no == BROWN_FIND_END && was == BROWN_FIND)
         ror_feat(ROR_FEAT_TRAIL, 0);
     if (g_enhance.dev != 0.0f && brown->m_no != was && was == BROWN_FIND)
-        scePrintf("find: room %d, %s", D_007812C0.m_mapNo, brown->m_no == BROWN_FIND_END ? "Brown has it" : "no more");
+        scePrintf("find: room %d, %s", g_gamMan.m_mapNo, brown->m_no == BROWN_FIND_END ? "Brown has it" : "no more");
     static int why;
     if (g_enhance.dev != 0.0f && brown->m_no == BROWN_FIND && (brown->m_data & ~1) == FIND_GIVES_UP && why != brown->m_param + 1)
         scePrintf("find: stopped at %d, %d (%d)", (int)brown->m_bwn->getActor()->m_pos.m_x, (int)brown->m_bwn->getActor()->m_pos.m_z, brown->m_param);
@@ -253,8 +253,8 @@ void ror_enhance_find(MagScene *scene)
     }
     const DogActor *dog = brown->m_bwn->getActor();
     const DogVector her = scene->m_pc.m_actor->m_pos;
-    if (s_room != D_007812C0.m_mapNo) {
-        s_room = D_007812C0.m_mapNo;
+    if (s_room != g_gamMan.m_mapNo) {
+        s_room = g_gamMan.m_mapNo;
         s_prints = s_steps = s_call = 0;
         s_finding = false;
     }

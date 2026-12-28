@@ -34,7 +34,7 @@ static inline int pfhGetSize(const BedPfh *pfh)
     return pfh->m_top->m_size;
 }
 extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *theBwn);
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern "C" void release__6SctMap(SctMap *self);
 extern "C" void sceneResetForMap(MagScene *self);         // mag/magscene.cpp
 extern "C" void sceneRemoveAllMaps(MagScene *);
@@ -168,8 +168,8 @@ struct CommonTextureNames {
 struct FontTextureNames {
     const char *names[5];
 };
-extern const CommonTextureNames D_002EDCF0;
-extern const FontTextureNames D_002EDD38;
+extern const CommonTextureNames s_sceneCommonTexNames;
+extern const FontTextureNames s_sceneFontTexNames;
 int fileExists(const char *theName);
 extern const char *D_00298B80[];
 extern const char D_002EDC98[];
@@ -214,7 +214,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
     int filelen = pfh_head.getFileSize(i);
     (filelen > 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x138, D_002EDCB0));
     int size = (filelen + 0x7FF) / 0x800 * 0x800;
-    self->m_fnt_data = (FntDataHdr *)D_006E9800.alloc(size, ASSERT_FILE, 0x13B, 0, 1);
+    self->m_fnt_data = (FntDataHdr *)g_bedMemory.alloc(size, ASSERT_FILE, 0x13B, 0, 1);
     (self->m_fnt_data != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x13C, D_002EDCC0));
 
     register int *fileOffsets PS2_REG("$3") = pfh_head.m_file_offset;
@@ -233,7 +233,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
     filelen = pfh_head.getFileSize(0);
     (filelen > 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x14A, D_002EDCB0));
     size = (filelen + 0x7FF) / 0x800 * 0x800;
-    self->m_common_pack = D_006E9800.alloc(size, ASSERT_FILE, 0x14D, 0, 1);
+    self->m_common_pack = g_bedMemory.alloc(size, ASSERT_FILE, 0x14D, 0, 1);
     (self->m_fnt_data != __null ? (void)0 : ror_assert(ASSERT_FILE, 0x14E, D_002EDCC0));
 
     req.m_offset = pfh_head.getFileOffset(0);
@@ -246,14 +246,14 @@ extern "C" int sceneLoadCommon(MagScene *self)
     BedPfh pfh_pack(self->m_common_pack);
     self->m_tex_info.loadPack(&pfh_pack, 0, 0, 0);
 
-    CommonTextureNames commonNames = D_002EDCF0;
+    CommonTextureNames commonNames = s_sceneCommonTexNames;
     for (i = 0; i < 2; i++) {
         self->m_common_tex[i] = self->m_tex_info.find(commonNames.names[i]);
         (self->m_common_tex[i] >= 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x16B, D_002EDCF8));
         self->m_tex_info.setTcc(self->m_common_tex[i], 1);
     }
 
-    FontTextureNames fontNames = D_002EDD38;
+    FontTextureNames fontNames = s_sceneFontTexNames;
     for (i = 0; i < 4; i++) {
         self->m_font_tex[i] = self->m_tex_info.find(fontNames.names[i]);
         (self->m_font_tex[i] >= 0 ? (void)0 : ror_assert(ASSERT_FILE, 0x17D, D_002EDD50));
@@ -279,7 +279,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDCD8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDCE8);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDCF0);
+INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", s_sceneCommonTexNames);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDCF8);
 
@@ -293,7 +293,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD28);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD30);
 
-INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD38);
+INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", s_sceneFontTexNames);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD50);
 
@@ -322,7 +322,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
     if (theCopy) {
         int size = pack.getSize();
 #line 424
-        p = D_006E9800.alloc(size, ASSERT_FILE, __LINE__, 0, 1);
+        p = g_bedMemory.alloc(size, ASSERT_FILE, __LINE__, 0, 1);
         ASSERT(p);
         memcpy(p, (void *)theData, size);
     }
@@ -500,7 +500,7 @@ extern "C" int sceneLoadMapByNo(MagScene *self, I3dDraw *theDraw, int theNo)
     }
     int bytes = (size + 0x7FF) / 0x800 * 0x800;
 #line 739
-    void *p = D_006E9800.alloc(bytes, ASSERT_FILE, __LINE__, 0, 1);
+    void *p = g_bedMemory.alloc(bytes, ASSERT_FILE, __LINE__, 0, 1);
     ASSERT_S(p != __null, D_002EDEA8);
     ASSERT_S((((int)p) % 64) == 0, D_002EDEB8);
     int ofs = pfh1.getFileOffset(theNo);
@@ -538,7 +538,7 @@ extern "C" void sceneRemoveMap(MagScene *self, int theNo)
         self->m_map[theNo].m_path = 0;
         self->m_map[theNo].m_lights = 0;
         if (self->m_map[theNo].m_data) {
-            D_006E9800.free(self->m_map[theNo].m_data);
+            g_bedMemory.free(self->m_map[theNo].m_data);
             self->m_map[theNo].m_data = 0;
         }
         self->m_map[theNo].m_id = -1;
@@ -675,7 +675,7 @@ extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void 
                 return -2;
             }
             if (theA == 0 && thePtr != 0) {
-                D_006E9800.free(thePtr);
+                g_bedMemory.free(thePtr);
             }
             return no;
         }
@@ -762,7 +762,7 @@ extern "C" int loadActorMotion__8MagSceneiii(MagScene *self, int theA, int theB,
     BedPfh pfh(req.m_buf);
     int bytes = (pfhGetSize(&pfh) + 0x7FF) / 0x800 * 0x800;
 #line 1484
-    void *p = D_006E9800.alloc(bytes, ASSERT_FILE, __LINE__, 0, 1);
+    void *p = g_bedMemory.alloc(bytes, ASSERT_FILE, __LINE__, 0, 1);
     ASSERT_S(p != __null, D_002EDEA8);
     ASSERT_S((((int)p) % 64) == 0, D_002EDEB8);
     req.m_buf = p;
@@ -798,7 +798,7 @@ extern "C" int sceneLoadTexFromPack(MagScene *self, const char *thePack, const c
 #line 1557
     ASSERT_S(filelen > 0, D_002EDCB0);
     int size = (filelen + 0x7FF) / 0x800 * 0x800;
-    void *p = D_006E9800.alloc(size, 1);
+    void *p = g_bedMemory.alloc(size, 1);
 #line 1563
     ASSERT_S(p != __null, D_002EDEA8);
     int ofs = pfh_head.getFileOffset(n);
@@ -808,7 +808,7 @@ extern "C" int sceneLoadTexFromPack(MagScene *self, const char *thePack, const c
     req.m_seekMode = 0;
     reader.beginRead(&req, 0);
     int ret = self->m_tex_info.loadTM2(theTexName, p, 1, -1);
-    D_006E9800.free(p);
+    g_bedMemory.free(p);
     return ret;
 }
 

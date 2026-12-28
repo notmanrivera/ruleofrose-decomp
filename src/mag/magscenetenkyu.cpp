@@ -9,7 +9,7 @@
 #include "bed/bedmemory.h"
 #include "mw/i3d.h"
 
-extern BedMemory D_006E9800;        // the global heap
+extern BedMemory g_bedMemory;        // the global heap
 
 
 
@@ -84,11 +84,11 @@ void MagScene::removeTenkyu(int theNo)
                 tex->releaseTex(no);
             }
         }
-        D_006E9800.free(s->m_root);
+        g_bedMemory.free(s->m_root);
         s->m_root = 0;
     }
     if (s->m_mat) {
-        D_006E9800.free(s->m_mat);
+        g_bedMemory.free(s->m_mat);
         s->m_mat = 0;
         s->m_speed = 0;
     }

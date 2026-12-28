@@ -29,7 +29,7 @@ extern "C" void __builtin_delete(void *);
 #endif
 extern "C" float sceneGetMotionSpeed(MagScene *, int);
 #include "game/gamflags.h"
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern const char D_002FE858[];
 extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" int fileGetSize(const char *);
@@ -74,7 +74,7 @@ extern "C" void voicePlay(VoiceManager *self, int id, int vol, int pan, int theT
     self->m_id = id;
     int left = (pan >= 0) ? ((0x3F - pan) * vol) / 64 : vol;
     int right = (pan > 0) ? vol : ((pan + 0x3F) * vol) / 64;
-    gamSndPlayStream(getSnd(&D_007812C0), id, left, right, 0, 1, 0, 1.0f);
+    gamSndPlayStream(getSnd(&g_gamMan), id, left, right, 0, 1, 0, 1.0f);
 }
 
 
@@ -171,7 +171,7 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         r[0] = p->m_rot.m_x;
         r[2] = p->m_rot.m_z;
         r[1] = rotY;
-        D_006E9840.setActorRot(no, r);
+        g_magSystem.setActorRot(no, r);
         p->setBaseRotY(rotY);
         break;
     }
@@ -179,10 +179,10 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         if (theSkip == 0) {
             const char *name = cmd->m_name;
             if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
-                int id = gamSndGetSeId(getSnd(&D_007812C0), name);
+                int id = gamSndGetSeId(getSnd(&g_gamMan), name);
                 sePlayAtActor(&self->m_parent->m_seManager, id, self->m_actorNo, cmd->m_timer);
             } else {
-                int id = gamSndGetSeId(getSnd(&D_007812C0), name);
+                int id = gamSndGetSeId(getSnd(&g_gamMan), name);
                 sePlay(&self->m_parent->m_seManager, id, cmd->m_vol, cmd->m_pan, cmd->m_timer);
             }
         }
@@ -191,16 +191,16 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         if (theSkip == 0) {
             const char *name = cmd->m_name;
             if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
-                int id = gamSndGetStreamId(getSnd(&D_007812C0), name);
+                int id = gamSndGetStreamId(getSnd(&g_gamMan), name);
                 voicePlayAtActor(&self->m_parent->m_voiceManager, id, self->m_actorNo, 0);
             } else {
-                int id = gamSndGetStreamId(getSnd(&D_007812C0), name);
+                int id = gamSndGetStreamId(getSnd(&g_gamMan), name);
                 voicePlay(&self->m_parent->m_voiceManager, id, cmd->m_vol, cmd->m_pan, 0);
             }
         }
         break;
     case 6: {
-        MagScene *scene = D_006E9840.getScene();
+        MagScene *scene = g_magSystem.getScene();
         int state = getFadeState(scene);
         if (state != 3 && state != 5) {
             requestFadeIn(scene, cmd->m_arg[0], 7, 0);
@@ -208,7 +208,7 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         break;
     }
     case 7: {
-        MagScene *scene = D_006E9840.getScene();
+        MagScene *scene = g_magSystem.getScene();
         int state = getFadeState(scene);
         if (state != 4 && state != 6) {
             requestFadeOut(scene, cmd->m_arg[0], 7, 0);
@@ -217,13 +217,13 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
     }
     case 8:
         if (self->m_oid != -1) {
-            gamShowHeld(&D_007812C0, self->m_oid);
+            gamShowHeld(&g_gamMan, self->m_oid);
         }
         setMagSceneActorHide(D_006FBD80, self->m_actorNo, false);
         break;
     case 9:
         if (self->m_oid != -1 && ((self->m_oid >> 23) & 0x1F) == 0) {
-            gamFindGrabbers(&D_007812C0);
+            gamFindGrabbers(&g_gamMan);
         }
         setMagSceneActorHide(D_006FBD80, self->m_actorNo, true);
         break;
@@ -294,7 +294,7 @@ void ScenePlay::term()
     seStopAll(&self->m_seManager);
     printFreeMem();
     for (int i = 0; i < self->m_imd_load_chr_num; i++) {
-        sceneRemoveActor(getMagScene(&D_006E9840), self->m_imd_load_chr_id[i]);
+        sceneRemoveActor(getMagScene(&g_magSystem), self->m_imd_load_chr_id[i]);
     }
     self->m_imd_load_chr_num = 0;
     for (int i = 0; i < self->m_trackNum; i++) {
@@ -324,7 +324,7 @@ extern "C" void scenePlaySetLength(ScenePlay *arg0, int arg1)
 
 extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
 {
-    int stage = D_007B205C->m_sceneStage;
+    int stage = g_gamSysWork->m_sceneStage;
     if (self->m_camBuf != 0) {
         heapFree(self->m_camBuf);
         self->m_camBuf = 0;
@@ -345,7 +345,7 @@ extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
         char *path = self->m_camPath;
         snprintf(path, 0x40, "%sevt/%02d/camera/", path, stage);
         strcpy(path + strlen(path), arg1);
-        self->m_camBuf = D_006E9800.alloc(0x20000, D_002FE858, 0x316, 0, 1);
+        self->m_camBuf = g_bedMemory.alloc(0x20000, D_002FE858, 0x316, 0, 1);
         FileReadReq req;
         req.init();
         req.m_unk08 = 1;
@@ -368,7 +368,7 @@ INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE858);
 
 extern "C" void scenePlayLoadFocus(ScenePlay *self, const char *arg1)
 {
-    int stage = D_007B205C->m_sceneStage;
+    int stage = g_gamSysWork->m_sceneStage;
     if (self->m_focusBuf != 0) {
         heapFree(self->m_focusBuf);
         self->m_focusBuf = 0;
@@ -378,7 +378,7 @@ extern "C" void scenePlayLoadFocus(ScenePlay *self, const char *arg1)
         FileReader reader;
         snprintf(path, 0x40, "data/evt/%02d/focus/%s", stage, arg1);
         int size = fileGetSize(path);
-        self->m_focusBuf = D_006E9800.alloc(size, D_002FE858, 0x354, 0, 1);
+        self->m_focusBuf = g_bedMemory.alloc(size, D_002FE858, 0x354, 0, 1);
         FileReadReq req;
         req.init();
         req.m_unk08 = 1;
@@ -445,15 +445,15 @@ extern "C" int scenePlayStart(const char *theName, int *theOids, int theCamera)
 {
     FileReader reader;
     char path[100];                 // unused, but in the frame
-    ScrMan *scr = &D_007A4440;
-    GamMan *gman = &D_007812C0;
+    ScrMan *scr = &g_scrMan;
+    GamMan *gman = &g_gamMan;
     int frames = 0;
     int isNew = 0;
     gamControlOn(gman, 0x10000);
     gman->unsetSysFlg2(0x80000000);
     scr->m_flags |= 0x400;
     int kinds[2] = { 5, -1 };
-    taskKillTypes(&D_007A3D80, kinds, 2);
+    taskKillTypes(&g_gamTaskMan, kinds, 2);
     BedPfh pack;
     {
         char name[0x20];
@@ -483,7 +483,7 @@ extern "C" int scenePlayStart(const char *theName, int *theOids, int theCamera)
             if (chunkFind(&data, "name")) {
                 name = chunkGetData(&data);
             }
-            if (*theOids == -1 || gamExists(&D_007812C0, *theOids) == 0) {
+            if (*theOids == -1 || gamExists(&g_gamMan, *theOids) == 0) {
                 char low[0x80];
                 int size = 0;
                 int stat = 0;
@@ -491,44 +491,44 @@ extern "C" int scenePlayStart(const char *theName, int *theOids, int theCamera)
                 int extra = extraMotion(kind);
                 if (extra > 0) {
                     size = extra * 0x400 + 0x2400;
-                    stat = gamMakeOid(&D_007812C0, 1, 3, -1);
+                    stat = gamMakeOid(&g_gamMan, 1, 3, -1);
                 } else {
                     switch (kind) {
                     case 0:
-                        stat = gamMakeOid(&D_007812C0, 1, 0, -1);
+                        stat = gamMakeOid(&g_gamMan, 1, 0, -1);
                         size = 0x2000;
                         break;
                     case 1:
-                        stat = gamMakeOid(&D_007812C0, 1, 1, -1);
+                        stat = gamMakeOid(&g_gamMan, 1, 1, -1);
                         size = 0x2400;
                         break;
                     case 2:
-                        stat = gamMakeOid(&D_007812C0, 1, 3, -1);
+                        stat = gamMakeOid(&g_gamMan, 1, 3, -1);
                         break;
                     case 5:
-                        stat = gamMakeOid(&D_007812C0, 1, 2, -1);
+                        stat = gamMakeOid(&g_gamMan, 1, 2, -1);
                         size = 0x1400;
                         break;
                     case 3:
-                        stat = gamMakeOid(&D_007812C0, 2, 5, -1);
+                        stat = gamMakeOid(&g_gamMan, 2, 5, -1);
                         size = 0xC00;
                         break;
                     case 4:
-                        stat = gamMakeOid(&D_007812C0, 2, 4, -1);
+                        stat = gamMakeOid(&g_gamMan, 2, 4, -1);
                         size = 0x800;
                         break;
                     case 6:
-                        stat = gamMakeOid(&D_007812C0, 2, 9, -1);
+                        stat = gamMakeOid(&g_gamMan, 2, 9, -1);
                         size = 0x1800;
                         break;
                     }
                 }
                 strToLower(low, name);
-                actor = loadChara(&D_006E9840, low, size, 0);
-                gamSetClassLight(&D_007812C0, actor, stat);
+                actor = loadChara(&g_magSystem, low, size, 0);
+                gamSetClassLight(&g_gamMan, actor, stat);
                 play->m_imd_load_chr_id[play->m_imd_load_chr_num++] = actor;
             } else {
-                actor = gamGetChrID(&D_007812C0, *theOids);
+                actor = gamGetChrID(&g_gamMan, *theOids);
             }
             setMagSceneActorHide(D_006FBD80, actor, false);
             chunkRewind(&data);
@@ -587,10 +587,10 @@ extern "C" int scenePlayStart(const char *theName, int *theOids, int theCamera)
         if (pack.getNumFile() >= 3) {
             void *focus = pack.getFileTop(2);
             int size = pack.getFileSize(2);
-            sceneStartFocusScript(D_006E9840.getScene(), focus, size);
+            sceneStartFocusScript(g_magSystem.getScene(), focus, size);
         }
     }
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
+    taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&g_gamMan), 0x11);
     chunkDtor(&chunk, 2);
     return frames;
 }
@@ -603,7 +603,7 @@ extern "C" void scenePlayStartCamera(const char *theName)
     {
         char name[0x20];
         scenePlayPackName(name, theName);
-        BedPfh evt((void *)getEvtPack(&D_007812C0));
+        BedPfh evt((void *)getEvtPack(&g_gamMan));
         pack.setTop(evt.getFileTop(evt.getIndex(name)));
     }
     void *top = pack.getFileTop(0);
@@ -617,7 +617,7 @@ extern "C" void scenePlayStartCamera(const char *theName)
     param.m_animPtr = pack.getFileTop(1);
     play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
     scenePlaySetName(play, theName);
-    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
+    taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&g_gamMan), 0x11);
     chunkDtor(&chunk, 2);
 }
 

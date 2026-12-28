@@ -38,9 +38,9 @@ struct HitOut50A8 {
     int m_isSideHit;
     int m_unk1C;
 };
-extern const Tbl2_4370 D_002FC130;
+extern const Tbl2_4370 s_resumeTaskTypes;
 extern MagScene D_006FBD80;
-extern GamTaskMan D_007A3D80;
+extern GamTaskMan g_gamTaskMan;
 extern "C" void gamSndPlayKept(GamSndMan *, int, int, int);
 extern "C" void taskPauseTypes(GamTaskMan *, int *, int);
 struct Vec2_4730 {
@@ -148,10 +148,10 @@ static inline ScrVarBufB *varFlags(ScrMan &theScr)
 // Uses the item the script put in m_useItemUid when the request in m_menuEvt is 3.
 extern "C" void gamAfterMenu(GamMan *self)
 {
-    unsigned short uid = varWork(D_007A4440)->m_useItemUid;
-    int noFlag = !varFlags(D_007A4440)->chkFlag(0x3A);
+    unsigned short uid = varWork(g_scrMan)->m_useItemUid;
+    int noFlag = !varFlags(g_scrMan)->chkFlag(0x3A);
 
-    switch (varWork(D_007A4440)->m_menuEvt) {
+    switch (varWork(g_scrMan)->m_menuEvt) {
     case 0:
     case 1:
     case 2:
@@ -161,7 +161,7 @@ extern "C" void gamAfterMenu(GamMan *self)
             break;
         }
         self->m_sysFlg |= 0x2000;
-        if (!varFlags(D_007A4440)->chkFlag(0x3D)) {
+        if (!varFlags(g_scrMan)->chkFlag(0x3D)) {
             self->setSysFlg2(0x80000);
         }
         switch (uid) {
@@ -171,8 +171,8 @@ extern "C" void gamAfterMenu(GamMan *self)
             if ((gamGetPlaceNo(self) == 0 && uid == 0xAD0) || (gamGetPlaceNo(self) == 1 && uid == 0xAD2) ||
                 (gamGetPlaceNo(self) == 2 && uid == 0xAD1)) {
                 if (gamCanOpenMap(self)) {
-                    D_007812C0.m_sysFlg |= 0x400;
-                    sceneRequestMenu(D_006E9840.getScene(), 0x10001, 0);
+                    g_gamMan.m_sysFlg |= 0x400;
+                    sceneRequestMenu(g_magSystem.getScene(), 0x10001, 0);
                     gamEndItemUse(self, 0);
                     unsigned int flg = self->m_sysFlg2;
                     self->m_itemMenuReq = 1;
@@ -197,10 +197,10 @@ extern "C" void gamAfterMenu(GamMan *self)
         case 0xACC:
         case 0xACD:
         case 0xACE:
-            if (!varFlags(D_007A4440)->chkFlag(0x3D)) {
-                D_007812C0.m_sysFlg |= 0x400;
+            if (!varFlags(g_scrMan)->chkFlag(0x3D)) {
+                g_gamMan.m_sysFlg |= 0x400;
                 int msg = gamLookUpItem(self, 2, uid, 0);
-                sceneRequestMenu(D_006E9840.getScene(), msg, 0);
+                sceneRequestMenu(g_magSystem.getScene(), msg, 0);
                 gamEndItemUse(self, 0);
                 unsigned int flg = self->m_sysFlg2;
                 self->m_itemMenuReq = 2;
@@ -243,31 +243,31 @@ extern "C" void gamAfterMenu(GamMan *self)
 
     unsigned int b = self->m_callBackEhon[0];
     unsigned int a = self->m_callBackEhon[1];
-    if (b != 0 && a != 0 && varWork(D_007A4440)->m_ehonItem == varWork(D_007A4440)->m_ehonPage &&
+    if (b != 0 && a != 0 && varWork(g_scrMan)->m_ehonItem == varWork(g_scrMan)->m_ehonPage &&
         !self->chkSysFlg(0x8000)) {
-        scrStartSingle(&D_007A4440, b, a, 0, 0x40);
-        gamControlOn(&D_007812C0, 0x8000);
+        scrStartSingle(&g_scrMan, b, a, 0, 0x40);
+        gamControlOn(&g_gamMan, 0x8000);
     } else {
         b = self->m_callBackMenu[0];
         a = self->m_callBackMenu[1];
         if (b != 0 && a != 0 && !self->chkSysFlg(0x8000)) {
-            scrStartSingle(&D_007A4440, b, a, 0, 0x40);
-            gamControlOn(&D_007812C0, 0x8000);
+            scrStartSingle(&g_scrMan, b, a, 0, 0x40);
+            gamControlOn(&g_gamMan, 0x8000);
         }
     }
 
     self->m_sysFlg |= 2;
-    if (varWork(D_007A4440)->m_evtKind == 0x13) {
+    if (varWork(g_scrMan)->m_evtKind == 0x13) {
         self->setSysFlg2(0x80);
-        varWork(D_007A4440)->m_evtKind = -1;
+        varWork(g_scrMan)->m_evtKind = -1;
     }
-    varFlags(D_007A4440)->clrFlag(0x3C);
-    varFlags(D_007A4440)->clrFlag(0x3D);
+    varFlags(g_scrMan)->clrFlag(0x3C);
+    varFlags(g_scrMan)->clrFlag(0x3D);
 
-    int prio = D_007A3D80.m_base.m_stepCount + 1;
+    int prio = g_gamTaskMan.m_base.m_stepCount + 1;
     TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
     frameFuncCtor(task, 9, 0, 0);
-    taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+    taskAdd(&g_gamTaskMan, 1, prio, 1, 0, task, 0, 0, 1);
     gamResumeAfterMenu(self, noFlag && !self->chkSysFlg2(0x80000));
     if (self->m_sysFlg & 4) {
         gamControlOn(self, 0x100);
@@ -280,11 +280,11 @@ extern "C" void gamResumeAfterMenu(GamMan *arg0, int arg1)
     if (arg1 != 0) {
         gamSndPlayKept((GamSndMan *)arg0->m_snd, 0, 0, 1);
     }
-    if (D_007812C0.chkSysFlg2(0x100000)) {
-        D_007A4440.m_flags &= ~1;
-        Tbl2_4370 tbl = D_002FC130;
-        taskPauseTypes(&D_007A3D80, &tbl.a, 0);
-        D_007812C0.unsetSysFlg2(0x100000);
+    if (g_gamMan.chkSysFlg2(0x100000)) {
+        g_scrMan.m_flags &= ~1;
+        Tbl2_4370 tbl = s_resumeTaskTypes;
+        taskPauseTypes(&g_gamTaskMan, &tbl.a, 0);
+        g_gamMan.unsetSysFlg2(0x100000);
     }
     if (arg0->m_sysFlg2 & 0x40000000) {
         arg0->m_pcActor->m_motion_now.setMainSpeed(arg0->m_pcMotionSpeed);
@@ -302,7 +302,7 @@ extern "C" int gamHasEhonCallback(GamMan *arg0)
     int b = arg0->m_callBackEhon[1];
     int var_a1 = 0;
 
-    if ((a != 0) && (b != 0) && (D_007B205C->m_ehonItem == D_007B205C->m_ehonPage)) {
+    if ((a != 0) && (b != 0) && (g_gamSysWork->m_ehonItem == g_gamSysWork->m_ehonPage)) {
         int mask = arg0->m_sysFlg & 0x8000;
         var_a1 = (mask == 0);
     }
@@ -315,9 +315,9 @@ extern "C" void gamAfterEvent(GamMan *arg0)
     unsigned int b = arg0->m_callBackSeqEvt[1];
     unsigned int tmp;
 
-    register int st PS2_REG("$3") = ((GamSysWork *)D_007A4440.m_varBufA)->m_evtKind;
+    register int st PS2_REG("$3") = ((GamSysWork *)g_scrMan.m_varBufA)->m_evtKind;
     if (st == 0x13) {
-        unsigned int oid = ((GamSysWork *)D_007A4440.m_varBufA)->m_evtOid;
+        unsigned int oid = ((GamSysWork *)g_scrMan.m_varBufA)->m_evtOid;
         ObjStat *obj = gamGetVFchr(arg0, oid);
         if (obj != 0) {
             fchrGetValue(obj, 0x40, &tmp);
@@ -329,25 +329,25 @@ extern "C" void gamAfterEvent(GamMan *arg0)
             }
 #endif
             if (tmp != 0) {
-                ((unsigned int *)D_007A4440.m_varBufB)[tmp >> 5] |= 1u << (tmp & 0x1F);
+                ((unsigned int *)g_scrMan.m_varBufB)[tmp >> 5] |= 1u << (tmp & 0x1F);
             }
         }
         if (arg0->m_pcChrNo != -1) {
-            char *sys = (char *)&D_006E9840;
+            char *sys = (char *)&g_magSystem;
             arg0->m_pcLastMot = sceneGetMotionNo((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), arg0->m_pcChrNo);
         }
         gamRemoveForGood(arg0, oid);
         arg0->m_sysFlg2 |= 0x100;
     }
 
-    int prio = D_007A3D80.m_base.m_stepCount + 1;
+    int prio = g_gamTaskMan.m_base.m_stepCount + 1;
     TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
     frameFuncCtor(task, 0x11, 0, 0);
-    taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+    taskAdd(&g_gamTaskMan, 1, prio, 1, 0, task, 0, 0, 1);
 
     if (a != 0 && b != 0 && (arg0->m_sysFlg & 0x8000) == 0) {
-        scrStartSingle(&D_007A4440, a, b, 0, 0x40);
-        gamControlOn(&D_007812C0, 0x8000);
+        scrStartSingle(&g_scrMan, a, b, 0, 0x40);
+        gamControlOn(&g_gamMan, 0x8000);
     }
 }
 
@@ -421,10 +421,10 @@ extern "C" void gamFitCorners(GamMan *arg0, unsigned int arg1)
     dx = maxX - minX;
     dy = maxY - minY;
     size = (dy < dx) ? dx : dy;
-    gamGetValue(&D_007812C0, arg1, 0x18, &stack);
+    gamGetValue(&g_gamMan, arg1, 0x18, &stack);
     stack.f4 = 4;
     stack.f10 = size;
-    gamSetValue(&D_007812C0, arg1, 0x18, &stack);
+    gamSetValue(&g_gamMan, arg1, 0x18, &stack);
 }
 
 extern "C" void gamSetRadius(GamMan *arg0, int arg1, float fparg0)
@@ -437,13 +437,13 @@ extern "C" void gamSetRadius(GamMan *arg0, int arg1, float fparg0)
         float f10;
         char pad[0x1C];
     } stack;
-    gamGetValue(&D_007812C0, arg1, 0x18, &stack);
+    gamGetValue(&g_gamMan, arg1, 0x18, &stack);
     stack.f4 = 4;
     stack.f10 = fparg0;
-    gamSetValue(&D_007812C0, arg1, 0x18, &stack);
+    gamSetValue(&g_gamMan, arg1, 0x18, &stack);
 }
 
-INCLUDE_RODATA("asm/nonmatchings/unk/001D3B44", D_002FC130);
+INCLUDE_RODATA("asm/nonmatchings/unk/001D3B44", s_resumeTaskTypes);
 
 extern "C" float gamGetRadius(GamMan *arg0, unsigned int arg1, int *arg2)
 {
@@ -863,7 +863,7 @@ fail:
 extern "C" void func_001D5444(void) {
 }
 
-extern const GamCb225D0 D_002FC1D8;
+extern const GamCb225D0 g_gamStatDefaultCb;
 // GamMan::getACHRstat through its mangled name: a nothrow declaration (as
 // for an asm function) is what makes gamCheckHitAt below match.
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
@@ -883,7 +883,7 @@ extern "C" int gamCheckHitAt(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
         objGetPos(obj, pos);
     }
     arg0->m_statRadius = gamGetRadius(arg0, arg1, 0);
-    arg0->m_statCbRaw = D_002FC1D8;
+    arg0->m_statCbRaw = g_gamStatDefaultCb;
 
     int ret = gamCheckSolids(arg0, secta, arg1, arg2, 0);
     if (ret != 0 && arg2 != 0) {
@@ -893,10 +893,10 @@ extern "C" int gamCheckHitAt(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
                 ACHRstat *chr = (ACHRstat *)getACHRstat__6GamManUi(arg0, oid);
                 arg2->m_oid = arg1;
                 int *slot = &chr->m_avoidTaskID;
-                if (taskIsAlive(&D_007A3D80, *slot) == 0) {
+                if (taskIsAlive(&g_gamTaskMan, *slot) == 0) {
                     void *buf = (void *)new BufC0_544C;
                     avoidMoveCtor(buf, oid, arg2, 8, 0x1E, 0, 0);
-                    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)buf, 0, slot, 0x11);
+                    taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)buf, 0, slot, 0x11);
                 }
             }
         }

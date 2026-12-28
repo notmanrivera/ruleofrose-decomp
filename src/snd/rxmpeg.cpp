@@ -117,63 +117,63 @@ extern "C" int movieIsAtEnd();
 
 typedef void (*DestructorFn)(int);
 typedef int (*RxMpegAudioFree)(int);
-extern RxMpegAudioFree D_00298F78[];            // room left in the stream, by kind
+extern RxMpegAudioFree s_rxAudioFreeFuncs[];            // room left in the stream, by kind
 typedef void (*RxMpegAudioWrite)(int, void *, int, int);
-extern RxMpegAudioWrite D_00298F80[];
+extern RxMpegAudioWrite s_rxAudioWriteFuncs[];
 typedef void (*RxMpegAudioPause)(int, int);
-extern RxMpegAudioPause D_00298F88[];
+extern RxMpegAudioPause s_rxAudioPauseFuncs[];
 typedef void (*RxMpegAudioVolume)(int, int, int);
-extern RxMpegAudioVolume D_00298F90[];
+extern RxMpegAudioVolume s_rxAudioVolumeFuncs[];
 typedef int (*RxMpegAudioOpen)(int, int, void *, int, int, int);
-extern RxMpegAudioOpen D_00298F68[];
+extern RxMpegAudioOpen s_rxAudioOpenFuncs[];
 typedef int (*RxMpegAudioClose)(int);
-extern RxMpegAudioClose D_00298F70[];
+extern RxMpegAudioClose s_rxAudioCloseFuncs[];
 
-extern int D_00298F00;
-extern int D_00298F04;
-extern volatile int D_00298F08;                 // bytes of the movie left; the read thread counts it down
-extern int D_00298F0C;
-extern int D_00298F10;
-extern int D_00298F14;
-extern int D_00298F18;
-extern int D_00298F1C;
+extern int g_movieStrBuf;
+extern int g_movieFd;
+extern volatile int g_movieBytesLeft;                 // bytes of the movie left; the read thread counts it down
+extern int g_movieStreamTotalBytes;
+extern int g_movieVolume;
+extern int g_moviePaused;
+extern int g_movieAtEnd;
+extern int g_movieFrameCounter;
 extern int D_00298F20;
-extern int D_00298F24;
-extern int D_00298F28;
-extern MsgQueue *D_00298F2C;
-extern int D_00298F30;
+extern int g_movieIpuDmaEnabled;
+extern int g_movieDmaSentSize;
+extern MsgQueue *g_movieVideoQueue;
+extern int g_movieDecoderOpen;
 extern int D_00298F34;
-extern int D_00298F38;
-extern int D_00298F3C;
-extern int D_00298F40;
-extern int D_00298F44;
-extern int D_00298F48;
-extern int D_00298F4C;
+extern int g_moviePlaying;
+extern int g_movieHasBuffered;
+extern int g_movieVoBuf;
+extern int g_movieStopThreadReq;
+extern int g_movieStarted;
+extern int g_movieFieldOrder;
 extern int D_00298F50;
-extern int D_00298F54;
-extern int D_00298F58;
-extern int D_00298F5C;
-extern int D_00298F60;
-extern int D_00298F64;
-extern int D_00298FC0[4];
-extern int D_00298FD0;
-extern int D_00298FD4;
-extern int D_00298FD8;
-extern int D_00298FDC;
+extern int g_movieFileRead;
+extern int g_movieWidth;
+extern int g_movieHeight;
+extern int g_movieDecodedCount;
+extern int g_movieDecoding;
+extern int s_rxIpuZeroPadding[4];
+extern int g_movieVCount;
+extern int g_movieDemuxed;
+extern int s_rxDecodeThreadResult;
+extern int s_rxDecodeOnceResult;
 extern int D_00298FE0;
-extern DestructorFn D_002DBE98;                 // free (rx/ memory hooks)
-extern int (*D_002DBE8C)(int);                 // malloc
-extern BedMemory D_006E9800;       // the game heap (unk/001056E8.cpp)
+extern DestructorFn g_rxMemFree;                 // free (rx/ memory hooks)
+extern int (*g_rxMemAlloc)(int);                 // malloc
+extern BedMemory g_bedMemory;       // the game heap (unk/001056E8.cpp)
 static int D_006E9180[32];                    // no code refers to it
-static SceMpeg D_006E9200;
-static IpuDmaEnv D_006E9248;
-static int D_006E926C;
-static int D_006E9270;
-static int D_006E9274;
-static int D_006E9278;
-static int D_006E927C;
-static int D_006E9280;
-static RxMpegAudioStream D_006E9288[1];
+static SceMpeg s_movieMpeg;
+static IpuDmaEnv s_movieIpuDmaEnv;
+static int s_movieTopFieldFirst;
+static int s_movieFieldToggle;
+static int s_movieNewPicReady;
+static int s_movieWriteBufIdx;
+static int s_movieReadBufIdx;
+static int s_movieFreeBufSlots;
+static RxMpegAudioStream s_movieAudioStreams[1];
 static int D_006E92C8[2];                      // no code refers to it; the next file starts at 0x6E92D0
 
 static inline int rxBad(const int &n) { return n >= 0x41; }
@@ -211,7 +211,7 @@ extern "C" int sndOpenBankSync(SndMan *arg0, int n)
     if (rxSndXVabOpenSync(arg0->m_vabHandles[n], 0) == 1) {
         return 0;
     }
-    D_002DBE98(arg0->m_bankBufs[n]);
+    g_rxMemFree(arg0->m_bankBufs[n]);
     arg0->m_bankBufs[n] = 0;
     return 1;
 }
@@ -631,7 +631,7 @@ extern "C" int movieOpenFile(RxMpegPlayer *arg0, int arg1)
         return -1;
     }
 
-    GamMan *obj = &D_007812C0;
+    GamMan *obj = &g_gamMan;
     int *pC4 = &arg0->m_savedSetting;
     gamQuery(obj, 0x10, pC4);
     int val = *pC4;
@@ -655,7 +655,7 @@ extern "C" int movieOpenFile(RxMpegPlayer *arg0, int arg1)
 extern "C" int movieStart(RxMpegPlayer *arg0)
 {
     if (arg0->m_playing == 1) {
-        if (D_007B2060->m_flags & 0x08000000) {
+        if (g_magGameBits->m_flags & 0x08000000) {
             requestFadeIn(&MagSystem::m_current_system->m_scene, 0x1E, 7, 0);
         }
         moviePlayStream();
@@ -673,7 +673,7 @@ extern "C" int movieClose(RxMpegPlayer *arg0)
     arg0->m_playing = 0;
     arg0->m_open = 0;
     movieCloseStream();
-    gamApplySetting(&D_007812C0, 0, arg0->m_savedSetting);
+    gamApplySetting(&g_gamMan, 0, arg0->m_savedSetting);
     arg0->m_width = 0x200;
     arg0->m_height = 0x180;
     return 0;
@@ -718,8 +718,8 @@ extern "C" int movieIsEnding(RxMpegPlayer *arg0)
         // the 4 and the 1 are set a block before their use (locals, or
         // arguments of inline helpers): each lands in a branch delay slot
         int four = 4;
-        if (D_007B2060->m_flags & 0x08000000) {
-            MagSystem *p = &D_006E9840;
+        if (g_magGameBits->m_flags & 0x08000000) {
+            MagSystem *p = &g_magSystem;
             int r = getFadeState(&p->m_scene);
             int one = 1;
             if (r != four && r != 6) {
@@ -744,7 +744,7 @@ extern "C" int movieAudioOpenAdpcm(int arg0, int arg1, void *arg2, int arg3, int
 
 extern "C" void movieAudioInit(int arg0)
 {
-    RxMpegAudioStream *temp_v0 = &D_006E9288[arg0];
+    RxMpegAudioStream *temp_v0 = &s_movieAudioStreams[arg0];
     temp_v0->m_unk00 = arg0;
     temp_v0->m_handle = -1;
     temp_v0->m_volLeft = 0x80;
@@ -756,7 +756,7 @@ extern "C" void movieAudioInit(int arg0)
 
 extern "C" void movieAudioReset(int arg0)
 {
-    RxMpegAudioStream *temp_s0 = &D_006E9288[arg0];
+    RxMpegAudioStream *temp_s0 = &s_movieAudioStreams[arg0];
     msgQueueReset(temp_s0->m_queue);
     temp_s0->m_unk00 = arg0;
     temp_s0->m_handle = -1;
@@ -768,21 +768,21 @@ extern "C" void movieAudioReset(int arg0)
 
 extern "C" void movieAudioOpen(int arg0)
 {
-    RxMpegAudioStream *elem = &D_006E9288[arg0];
+    RxMpegAudioStream *elem = &s_movieAudioStreams[arg0];
     if (elem->m_handle < 0) {
         int idx = elem->m_kind;
         if (idx != -1) {
-            elem->m_handle = D_00298F68[idx](elem->m_header[4] >= 2, elem->m_header[3], 0, 8, 0, 8);
+            elem->m_handle = s_rxAudioOpenFuncs[idx](elem->m_header[4] >= 2, elem->m_header[3], 0, 8, 0, 8);
         }
     }
 }
 
 extern "C" void movieAudioClose(int arg0)
 {
-    RxMpegAudioStream *elem = &D_006E9288[arg0];
+    RxMpegAudioStream *elem = &s_movieAudioStreams[arg0];
     int val = elem->m_handle;
     if (val >= 0) {
-        D_00298F70[elem->m_kind](val);
+        s_rxAudioCloseFuncs[elem->m_kind](val);
         elem->m_handle = -1;
     }
 }
@@ -792,7 +792,7 @@ extern "C" int movieAudioIsOpen(int arg0)
     int var_v1;
     RxMpegAudioStream *temp_a0;
 
-    temp_a0 = &D_006E9288[arg0];
+    temp_a0 = &s_movieAudioStreams[arg0];
     var_v1 = 0;
     if (temp_a0->m_handle >= 0) {
         var_v1 = ~temp_a0->m_kind != 0;
@@ -803,7 +803,7 @@ extern "C" int movieAudioIsOpen(int arg0)
 
 extern "C" void movieAudioMake(int arg0)
 {
-    RxMpegAudioStream *elem = &D_006E9288[arg0];
+    RxMpegAudioStream *elem = &s_movieAudioStreams[arg0];
     elem->m_queue = msgQueueMake(0x20000);
     movieAudioReset(arg0);
 }
@@ -813,7 +813,7 @@ extern "C" void movieAudioFree(int arg0)
     MsgQueue *temp_v0;
     RxMpegAudioStream *temp_s0;
 
-    temp_s0 = &D_006E9288[arg0];
+    temp_s0 = &s_movieAudioStreams[arg0];
     temp_v0 = temp_s0->m_queue;
     if (temp_v0 != 0) {
         msgQueueFree(temp_v0);
@@ -824,7 +824,7 @@ extern "C" void movieAudioFree(int arg0)
 
 extern "C" void movieAudioStep(int arg0)
 {
-    RxMpegAudioStream *elem = &D_006E9288[arg0];
+    RxMpegAudioStream *elem = &s_movieAudioStreams[arg0];
     if (movieAudioIsOpen(arg0) == 0) {
         return;
     }
@@ -838,7 +838,7 @@ extern "C" void movieAudioStep(int arg0)
         if (msgQueueGetUsed(q) < size) {
             break;
         }
-        if (D_00298F78[kind](h) < size) {
+        if (s_rxAudioFreeFuncs[kind](h) < size) {
             break;
         }
         register char *left PS2_REG("$5") = msgQueueGetTop(q);
@@ -846,44 +846,44 @@ extern "C" void movieAudioStep(int arg0)
         if (ch < 2) {
             right = 0;
         }
-        register RxMpegAudioWrite w PS2_REG("$2") = D_00298F80[kind];
+        register RxMpegAudioWrite w PS2_REG("$2") = s_rxAudioWriteFuncs[kind];
         w(h, left, (int)right, size);
         msgQueueSkip(q, size);
     }
-    D_00298F88[kind](h, D_00298F14);
-    D_00298F90[kind](h, elem->m_volLeft, elem->m_volRight);
+    s_rxAudioPauseFuncs[kind](h, g_moviePaused);
+    s_rxAudioVolumeFuncs[kind](h, elem->m_volLeft, elem->m_volRight);
 }
 
 extern "C" void movieBufReset()
 {
-    D_006E9278 = 0;
-    D_006E927C = 0;
-    D_006E9280 = 2;
+    s_movieWriteBufIdx = 0;
+    s_movieReadBufIdx = 0;
+    s_movieFreeBufSlots = 2;
 }
 
 extern "C" void movieBufMake()
 {
-    D_006E9278 = 0;
-    D_006E927C = 0;
-    D_006E9280 = 2;
+    s_movieWriteBufIdx = 0;
+    s_movieReadBufIdx = 0;
+    s_movieFreeBufSlots = 2;
 #line 374
-    D_00298F40 = (int)D_006E9800.alloc(D_00298F58 * D_00298F5C * 8 + 0x40, __FILE__, __LINE__, 0, 2);
+    g_movieVoBuf = (int)g_bedMemory.alloc(g_movieWidth * g_movieHeight * 8 + 0x40, __FILE__, __LINE__, 0, 2);
 #line 376
-    RXMPEG_CHECK(D_00298F40, "voData");
+    RXMPEG_CHECK(g_movieVoBuf, "voData");
 #line 380
-    ASSERT_S(D_00298F40, "voData");
+    ASSERT_S(g_movieVoBuf, "voData");
 }
 
 extern "C" void movieBufFree()
 {
-    heapFree((void *)D_00298F40);
-    D_00298F40 = 0;
+    heapFree((void *)g_movieVoBuf);
+    g_movieVoBuf = 0;
 }
 
 
 extern "C" int movieBufGetWrite()
 {
-    return ((D_00298F40 + 0x3F) & ~0x3F) + (D_006E9278 * (D_00298F5C * D_00298F58) * 4);
+    return ((g_movieVoBuf + 0x3F) & ~0x3F) + (s_movieWriteBufIdx * (g_movieHeight * g_movieWidth) * 4);
 }
 
 
@@ -909,7 +909,7 @@ extern "C" int movieOnVideo(void *arg0, const RxMpegPacket *arg1, MsgQueue *arg2
 
 extern "C" int movieOnAudio(void *arg0, const RxMpegPacket *arg1, int arg2)
 {
-    RxMpegAudioStream *elem = &D_006E9288[arg2];
+    RxMpegAudioStream *elem = &s_movieAudioStreams[arg2];
     int ret = 1;
     int size = arg1->m_size - 4;
     MsgQueue *q = elem->m_queue;
@@ -954,12 +954,12 @@ extern "C" void movieSetIpuDma(int arg0)
 extern "C" int movieOnNoData()
 {
     func_0024A8C8();
-    if (D_00298F24 == 0) {
+    if (g_movieIpuDmaEnabled == 0) {
         return 0;
     }
     int size;
-    MsgQueue *q = D_00298F2C;
-    msgQueueSkip(q, D_00298F28);
+    MsgQueue *q = g_movieVideoQueue;
+    msgQueueSkip(q, g_movieDmaSentSize);
     size = msgQueueGetRun(q) / 0x800 << 11;
 #ifdef TARGET_PC
     // The port's decoder keeps what it is given: one sector at a time.
@@ -972,13 +972,13 @@ extern "C" int movieOnNoData()
         *(volatile int *)EE_REGISTER(0x1000B420) = size >> 4;
         *(volatile int *)EE_REGISTER(0x1000B410) = (int)msgQueueGetTop(q) & 0x0FFFFFFF;
         movieSetIpuDma(0x101);
-    } else if (D_00298F08 < 5) {
+    } else if (g_movieBytesLeft < 5) {
         FlushCache(0);
         *(volatile int *)EE_REGISTER(0x1000B420) = 1;
-        *(volatile int *)EE_REGISTER(0x1000B410) = (int)D_00298FC0 & 0x0FFFFFFF;
+        *(volatile int *)EE_REGISTER(0x1000B410) = (int)s_rxIpuZeroPadding & 0x0FFFFFFF;
         movieSetIpuDma(0x101);
     }
-    D_00298F28 = size;
+    g_movieDmaSentSize = size;
     func_0024A958();
     return 1;
 }
@@ -986,8 +986,8 @@ extern "C" int movieOnNoData()
 extern "C" int movieOnStopDma()
 {
     func_0024A8C8();
-    D_00298F24 = 0;
-    sceIpuStopDMA(&D_006E9248);
+    g_movieIpuDmaEnabled = 0;
+    sceIpuStopDMA(&s_movieIpuDmaEnv);
     func_0024A958();
     return 1;
 }
@@ -996,8 +996,8 @@ extern "C" int movieOnStopDma()
 extern "C" int movieOnRestartDma()
 {
     func_0024A8C8();
-    sceIpuRestartDMA(&D_006E9248);
-    D_00298F24 = 1;
+    sceIpuRestartDMA(&s_movieIpuDmaEnv);
+    g_movieIpuDmaEnabled = 1;
     func_0024A958();
     return 1;
 }
@@ -1011,80 +1011,80 @@ extern "C" void func_0018210C(int arg0)
 
 extern "C" void movieSetVCount(int arg0)
 {
-    D_00298FD0 = arg0;
+    g_movieVCount = arg0;
 }
 
 
 extern "C" int movieGetVCount()
 {
-    return D_00298FD0;
+    return g_movieVCount;
 }
 
 
 extern "C" int movieIsDecoding()
 {
-    return D_00298F64;
+    return g_movieDecoding;
 }
 
 
 extern "C" int movieHasDemuxed()
 {
-    return D_00298FD4;
+    return g_movieDemuxed;
 }
 
 
 extern "C" void movieSetDemuxed(int arg0)
 {
-    D_00298FD4 = arg0;
+    g_movieDemuxed = arg0;
 }
 
 
 extern "C" void movieDecodeThread()
 {
-    while (*(volatile int *)&D_00298F44 == 0) {
-        if (D_00298F38 == 1) {
-            while (D_006E9280 >= 2 && msgQueueGetUsed(D_00298F2C) >= 0x801) {
-                D_00298F64 = 1;
-                int a5 = D_00298F5C * D_00298F58;
-                int a2 = (D_00298F58 / 16) * D_00298F5C;
-                int a3 = (D_006E9278 * a5) * 4;
-                int a1 = ((D_00298F40 + 0x3F) & -0x40) + a3;
-                int ret = sceMpegGetPicture(&D_006E9200, (void *)a1, a2 / 16);
-                D_00298FD8 = ret;
-                D_00298F60++;
+    while (*(volatile int *)&g_movieStopThreadReq == 0) {
+        if (g_moviePlaying == 1) {
+            while (s_movieFreeBufSlots >= 2 && msgQueueGetUsed(g_movieVideoQueue) >= 0x801) {
+                g_movieDecoding = 1;
+                int a5 = g_movieHeight * g_movieWidth;
+                int a2 = (g_movieWidth / 16) * g_movieHeight;
+                int a3 = (s_movieWriteBufIdx * a5) * 4;
+                int a1 = ((g_movieVoBuf + 0x3F) & -0x40) + a3;
+                int ret = sceMpegGetPicture(&s_movieMpeg, (void *)a1, a2 / 16);
+                s_rxDecodeThreadResult = ret;
+                g_movieDecodedCount++;
                 if (ret >= 0) {
                     func_0024A8C8();
-                    D_006E9280--;
-                    int rem = (D_006E9278 + 3) % 2;
-                    D_006E9278 = rem;
+                    s_movieFreeBufSlots--;
+                    int rem = (s_movieWriteBufIdx + 3) % 2;
+                    s_movieWriteBufIdx = rem;
                     func_0024A958();
                 }
             }
-            D_00298F64 = 0;
+            g_movieDecoding = 0;
         }
     }
 }
 
 extern "C" void movieDecodeOnce()
 {
-    if (*(volatile int *)&D_00298F44 == 0 && D_00298F38 == 1) {
-        while (D_006E9280 >= 2 && msgQueueGetUsed(D_00298F2C) >= 0x801) {
-            D_00298F64 = 1;
-            int a5 = D_00298F5C * D_00298F58;
-            int a2 = (D_00298F58 / 16) * D_00298F5C;
-            int a3 = (D_006E9278 * a5) * 4;
-            int a1 = ((D_00298F40 + 0x3F) & -0x40) + a3;
-            int ret = sceMpegGetPicture(&D_006E9200, (void *)a1, a2 / 16);
-            D_00298FDC = ret;
+    if (*(volatile int *)&g_movieStopThreadReq == 0 && g_moviePlaying == 1) {
+        while (s_movieFreeBufSlots >= 2 && msgQueueGetUsed(g_movieVideoQueue) >= 0x801) {
+            g_movieDecoding = 1;
+            int a5 = g_movieHeight * g_movieWidth;
+            int a2 = (g_movieWidth / 16) * g_movieHeight;
+            int a3 = (s_movieWriteBufIdx * a5) * 4;
+            int a1 = ((g_movieVoBuf + 0x3F) & -0x40) + a3;
+            int ret = sceMpegGetPicture(&s_movieMpeg, (void *)a1, a2 / 16);
+            s_rxDecodeOnceResult = ret;
             if (ret >= 0) {
                 func_0024A8C8();
-                D_006E9280--;
-                int rem = (D_006E9278 + 3) % 2;
-                D_006E9278 = rem;
+                s_movieFreeBufSlots--;
+                int rem = (s_movieWriteBufIdx + 3) % 2;
+                s_movieWriteBufIdx = rem;
                 func_0024A958();
             }
         }
-        D_00298F64 = 0;
+        g_movieDecoding = 0;
     }
 }
 
@@ -1096,35 +1096,35 @@ extern "C" int movieIdle()
 
 extern "C" void movieStopThread()
 {
-    *(volatile int *)&D_00298F44 = 1;
+    *(volatile int *)&g_movieStopThreadReq = 1;
     while (func_00249DE0() > 0) {
         func_0024AE60(movieIdle, 0, 0, 0);
         func_0024A508();
     }
-    *(volatile int *)&D_00298F44 = 0;
+    *(volatile int *)&g_movieStopThreadReq = 0;
 }
 
 extern "C" void movieStartThread()
 {
-    *(volatile int *)&D_00298F44 = 0;
+    *(volatile int *)&g_movieStopThreadReq = 0;
     rxThAddBgFunc(movieDecodeThread, 0, 0, 0);
 }
 
 extern "C" void movieSetSize(int arg0, int arg1)
 {
-    D_00298F58 = arg0;
-    D_00298F5C = arg1;
+    g_movieWidth = arg0;
+    g_movieHeight = arg1;
 }
 
 
 extern "C" void movieCloseFile()
 {
-    D_00298F08 = 0;
+    g_movieBytesLeft = 0;
     movieStopThread();
-    if (D_00298F04 >= 0) {
-        rxFileClose(D_00298F04);
-        D_00298F08 = 0;
-        D_00298F04 = -1;
+    if (g_movieFd >= 0) {
+        rxFileClose(g_movieFd);
+        g_movieBytesLeft = 0;
+        g_movieFd = -1;
     }
     movieAudioClose(0);
 }
@@ -1132,89 +1132,89 @@ extern "C" void movieCloseFile()
 
 extern "C" void movieReset()
 {
-    if (D_00298F30 != 0) {
+    if (g_movieDecoderOpen != 0) {
         // set before the first call: it stays in $s0 for both stores
         int one = 1;
         movieCloseFile();
-        D_00298F54 = 0;
-        D_00298F18 = one;
-        D_00298F1C = 0;
-        D_00298F48 = 0;
-        sceMpegReset(&D_006E9200);
+        g_movieFileRead = 0;
+        g_movieAtEnd = one;
+        g_movieFrameCounter = 0;
+        g_movieStarted = 0;
+        sceMpegReset(&s_movieMpeg);
         movieAudioReset(0);
-        msgQueueReset(D_00298F2C);
+        msgQueueReset(g_movieVideoQueue);
         movieSetIpuDma(1);
-        D_00298F24 = one;
-        D_00298F28 = 0;
-        D_006E926C = 0;
-        D_006E9270 = 0;
-        D_006E9274 = 0;
-        D_00298F14 = 0;
-        D_00298F10 = 0x80;
+        g_movieIpuDmaEnabled = one;
+        g_movieDmaSentSize = 0;
+        s_movieTopFieldFirst = 0;
+        s_movieFieldToggle = 0;
+        s_movieNewPicReady = 0;
+        g_moviePaused = 0;
+        g_movieVolume = 0x80;
         movieBufReset();
     }
 }
 
 extern "C" void movieMakeDecoder()
 {
-    int *open = &D_00298F30;
+    int *open = &g_movieDecoderOpen;
     if (*open != 0) {
         return;
     }
     *open = 1;
-    D_00298F54 = 0;
+    g_movieFileRead = 0;
 #line 1149
-    int *p00 = &D_00298F00;
-    *p00 = D_002DBE8C(0x60040);
+    int *p00 = &g_movieStrBuf;
+    *p00 = g_rxMemAlloc(0x60040);
     RXMPEG_CHECK(*p00, "gBuffer");
 #line 1155
     int *p20 = &D_00298F20;
-    *p20 = D_002DBE8C(D_00298F58 * D_00298F5C * 9 / 2 + 0x2840);
+    *p20 = g_rxMemAlloc(g_movieWidth * g_movieHeight * 9 / 2 + 0x2840);
     RXMPEG_CHECK(*p20, "gMpegWork");
     movieBufMake();
     movieAudioMake(0);
-    D_00298F2C = msgQueueMake(0x80000);
-    sceMpegCreate(&D_006E9200, (void *)((D_00298F20 + 0x3F) & ~0x3F), D_00298F58 * D_00298F5C * 9 / 2 + 0x2800);
-    sceMpegSetBuffType(&D_006E9200, 1);
-    sceMpegAddStrCallback(&D_006E9200, 0, 0, movieOnVideo, D_00298F2C);
-    sceMpegAddStrCallback(&D_006E9200, 2, 0, (SceMpegStrCallback)movieOnAudio, 0);
-    sceMpegAddStrCallback(&D_006E9200, 3, 0, (SceMpegStrCallback)movieOnAudio, 0);
-    sceMpegAddCallback(&D_006E9200, 0, movieOnError, 0);
-    sceMpegAddCallback(&D_006E9200, 1, movieOnNoData, 0);
-    sceMpegAddCallback(&D_006E9200, 2, movieOnStopDma, 0);
-    sceMpegAddCallback(&D_006E9200, 3, movieOnRestartDma, 0);
-    D_00298F04 = -1;
+    g_movieVideoQueue = msgQueueMake(0x80000);
+    sceMpegCreate(&s_movieMpeg, (void *)((D_00298F20 + 0x3F) & ~0x3F), g_movieWidth * g_movieHeight * 9 / 2 + 0x2800);
+    sceMpegSetBuffType(&s_movieMpeg, 1);
+    sceMpegAddStrCallback(&s_movieMpeg, 0, 0, movieOnVideo, g_movieVideoQueue);
+    sceMpegAddStrCallback(&s_movieMpeg, 2, 0, (SceMpegStrCallback)movieOnAudio, 0);
+    sceMpegAddStrCallback(&s_movieMpeg, 3, 0, (SceMpegStrCallback)movieOnAudio, 0);
+    sceMpegAddCallback(&s_movieMpeg, 0, movieOnError, 0);
+    sceMpegAddCallback(&s_movieMpeg, 1, movieOnNoData, 0);
+    sceMpegAddCallback(&s_movieMpeg, 2, movieOnStopDma, 0);
+    sceMpegAddCallback(&s_movieMpeg, 3, movieOnRestartDma, 0);
+    g_movieFd = -1;
 }
 
 extern "C" void movieFreeDecoder()
 {
-    int *p30 = (int *)&D_00298F30;
+    int *p30 = (int *)&g_movieDecoderOpen;
     if (*p30 != 0) {
         *p30 = 0;
-        SceMpeg *p_6e9200 = &D_006E9200;
+        SceMpeg *p_6e9200 = &s_movieMpeg;
         sceMpegReset(p_6e9200);
         sceMpegDelete(p_6e9200);
-        MsgQueue **p2c = &D_00298F2C;
+        MsgQueue **p2c = &g_movieVideoQueue;
         msgQueueFree(*p2c);
         *p2c = 0;
         movieAudioFree(0);
         movieBufFree();
         int *p20 = (int *)&D_00298F20;
-        D_002DBE98(*p20);
+        g_rxMemFree(*p20);
         *p20 = 0;
-        int *p00 = (int *)&D_00298F00;
-        D_002DBE98(*p00);
+        int *p00 = (int *)&g_movieStrBuf;
+        g_rxMemFree(*p00);
         *p00 = 0;
     }
 }
 
 extern "C" void movieInitDecoder()
 {
-    D_00298F3C = 0;
-    D_00298F30 = 0;
-    D_00298F10 = 0x80;
-    D_00298F54 = 0;
-    D_00298F2C = 0;
+    g_movieHasBuffered = 0;
+    g_movieDecoderOpen = 0;
+    g_movieVolume = 0x80;
+    g_movieFileRead = 0;
+    g_movieVideoQueue = 0;
     D_00298F34 = 0;
     D_00298F50 = 0;
     sceMpegInit();
@@ -1234,68 +1234,68 @@ extern "C" void movieReadyDecoder()
 extern "C" int movieStartStream(const char *theName)
 {
     char path[0x80];
-    D_00298F54 = 0;
-    D_00298F60 = 0;
+    g_movieFileRead = 0;
+    g_movieDecodedCount = 0;
     utlStrJoin(path, sizeof(path), "movie/", theName);
     int size = fileGetSize(path);
     if (size < 0) {
         return -1;
     }
     utlStrJoin(path, sizeof(path), "movie/", theName);
-    int fd = rxFileOpenStr(path, (void *)((D_00298F00 + 0x3F) & ~0x3F), 0x60000, 0x30000);
-    D_00298F04 = fd;
+    int fd = rxFileOpenStr(path, (void *)((g_movieStrBuf + 0x3F) & ~0x3F), 0x60000, 0x30000);
+    g_movieFd = fd;
     if (fd < 0) {
         return -1;
     }
-    D_00298F08 = size;
-    D_00298F0C = D_00298F08;
+    g_movieBytesLeft = size;
+    g_movieStreamTotalBytes = g_movieBytesLeft;
     rxFilePauseStr(fd, 0);
-    D_00298F18 = 0;
-    D_00298F1C = 0;
-    D_00298F48 = 0;
-    D_00298F38 = 1;
+    g_movieAtEnd = 0;
+    g_movieFrameCounter = 0;
+    g_movieStarted = 0;
+    g_moviePlaying = 1;
     movieStartThread();
-    return D_00298F04;
+    return g_movieFd;
 }
 
 extern "C" int movieIsFileRead()
 {
-    return D_00298F54;
+    return g_movieFileRead;
 }
 
 
 extern "C" int movieOpenStream(const char *theName)
 {
     char path[0x80];
-    D_00298F54 = 0;
-    D_00298F60 = 0;
+    g_movieFileRead = 0;
+    g_movieDecodedCount = 0;
     utlStrJoin(path, sizeof(path), "movie/", theName);
     int size = fileGetSize(path);
     if (size < 0) {
         return -1;
     }
     utlStrJoin(path, sizeof(path), "movie/", theName);
-    int fd = rxFileOpenStr(path, (void *)((D_00298F00 + 0x3F) & ~0x3F), 0x60000, 0x30000);
-    D_00298F04 = fd;
+    int fd = rxFileOpenStr(path, (void *)((g_movieStrBuf + 0x3F) & ~0x3F), 0x60000, 0x30000);
+    g_movieFd = fd;
     if (fd < 0) {
         return -1;
     }
-    D_00298F08 = size;
-    D_00298F18 = 0;
-    D_00298F1C = 0;
-    D_00298F48 = 0;
-    D_00298F0C = D_00298F08;
+    g_movieBytesLeft = size;
+    g_movieAtEnd = 0;
+    g_movieFrameCounter = 0;
+    g_movieStarted = 0;
+    g_movieStreamTotalBytes = g_movieBytesLeft;
     rxFilePauseStr(fd, 0);
-    D_00298F38 = 0;
+    g_moviePlaying = 0;
     movieStartThread();
-    return D_00298F04;
+    return g_movieFd;
 }
 
 extern "C" void moviePlayStream()
 {
-    if (D_00298F04 >= 0) {
-        D_00298F38 = 1;
-        rxFilePauseStr(D_00298F04, 0);
+    if (g_movieFd >= 0) {
+        g_moviePlaying = 1;
+        rxFilePauseStr(g_movieFd, 0);
     }
 }
 
@@ -1304,19 +1304,19 @@ extern "C" void movieCloseStream()
 {
     movieReset();
     movieFreeDecoder();
-    D_00298F3C = 0;
-    D_00298F38 = 0;
+    g_movieHasBuffered = 0;
+    g_moviePlaying = 0;
 }
 
 
 extern "C" int movieGetFrameNo()
 {
-    return D_006E9200.m_frameCount < 0 ? 0 : D_006E9200.m_frameCount;
+    return s_movieMpeg.m_frameCount < 0 ? 0 : s_movieMpeg.m_frameCount;
 }
 
 extern "C" int movieHasBuffered()
 {
-    return D_00298F3C;
+    return g_movieHasBuffered;
 }
 
 
@@ -1334,53 +1334,53 @@ extern "C" void movieDemux()
     int size;
 
     movieSetDemuxed(0);
-    if (D_00298F04 >= 0 && (D_00298F48 != 0 || rxFileGetStrLeft(D_00298F04) > 0x2FFFF)) {
-        D_00298F3C = 1;
-        if (D_00298F38 != 1) {
-            rxFilePauseStr(D_00298F04, 1);
+    if (g_movieFd >= 0 && (g_movieStarted != 0 || rxFileGetStrLeft(g_movieFd) > 0x2FFFF)) {
+        g_movieHasBuffered = 1;
+        if (g_moviePlaying != 1) {
+            rxFilePauseStr(g_movieFd, 1);
             return;
         }
         count = 0;
 loop:
-        size = rxFileGetStrLeft(D_00298F04) < 0x4000 ? rxFileGetStrLeft(D_00298F04) : 0x4000;
-        size = size < rxFileGetStrBufferSize(D_00298F04) - rxFileGetStrPtrOffset(D_00298F04)
+        size = rxFileGetStrLeft(g_movieFd) < 0x4000 ? rxFileGetStrLeft(g_movieFd) : 0x4000;
+        size = size < rxFileGetStrBufferSize(g_movieFd) - rxFileGetStrPtrOffset(g_movieFd)
             ? size
-            : rxFileGetStrBufferSize(D_00298F04) - rxFileGetStrPtrOffset(D_00298F04);
-        size = sceMpegDemuxPss(&D_006E9200, rxFileGetStrPtr(D_00298F04), size);
-        func_00244028(D_00298F04, size);
+            : rxFileGetStrBufferSize(g_movieFd) - rxFileGetStrPtrOffset(g_movieFd);
+        size = sceMpegDemuxPss(&s_movieMpeg, rxFileGetStrPtr(g_movieFd), size);
+        func_00244028(g_movieFd, size);
         if (size > 0) {
             movieSetDemuxed(1);
         }
         count++;
-        D_00298F08 -= size;
+        g_movieBytesLeft -= size;
         if (size > 0) {
             if (count < 2) {
                 goto loop;
             }
         }
-        if (D_00298F48 == 0 && D_006E9280 < 2) {
+        if (g_movieStarted == 0 && s_movieFreeBufSlots < 2) {
             for (count = 0; count < 1; count++) {
                 movieAudioOpen(count);
             }
-            D_00298F48 = 1;
+            g_movieStarted = 1;
         }
-        if (D_00298F38 == 1 && D_00298F48 != 0) {
-            if (D_00298F08 < 0x2800) {
-                D_00298F54 = D_00298F38;
+        if (g_moviePlaying == 1 && g_movieStarted != 0) {
+            if (g_movieBytesLeft < 0x2800) {
+                g_movieFileRead = g_moviePlaying;
             }
-            if (D_006E926C == 0 && D_00298F14 == 0) {
-                D_00298F1C += 1;
-                if (D_006E9280 < 2) {
-                    D_006E9280 += 1;
-                    D_006E927C = nextBuffer(D_006E927C);
-                    D_006E9270 = 0;
-                    D_006E9274 = D_00298F38;
+            if (s_movieTopFieldFirst == 0 && g_moviePaused == 0) {
+                g_movieFrameCounter += 1;
+                if (s_movieFreeBufSlots < 2) {
+                    s_movieFreeBufSlots += 1;
+                    s_movieReadBufIdx = nextBuffer(s_movieReadBufIdx);
+                    s_movieFieldToggle = 0;
+                    s_movieNewPicReady = g_moviePlaying;
                 } else {
-                    D_00298F18 |= D_00298F08 < 5;
+                    g_movieAtEnd |= g_movieBytesLeft < 5;
                 }
             }
-            D_006E926C ^= 1;
-            D_006E9270 ^= 1;
+            s_movieTopFieldFirst ^= 1;
+            s_movieFieldToggle ^= 1;
             for (count = 0; count < 1; count++) {
                 movieAudioStep(count);
             }
@@ -1390,7 +1390,7 @@ loop:
 
 extern "C" int movieHasStarted()
 {
-    return D_00298F48;
+    return g_movieStarted;
 }
 
 
@@ -1398,46 +1398,46 @@ extern "C" int movieTakeNewPicture()
 {
     int temp_v0;
 
-    temp_v0 = D_006E9274;
-    D_006E9274 = 0;
+    temp_v0 = s_movieNewPicReady;
+    s_movieNewPicReady = 0;
     return temp_v0;
 }
 
 
 extern "C" int movieGetFieldNo()
 {
-    return D_006E9270 ^ D_00298F4C ^ 1;
+    return s_movieFieldToggle ^ g_movieFieldOrder ^ 1;
 }
 
 
 extern "C" int movieGetFieldOrder()
 {
-    return D_00298F4C;
+    return g_movieFieldOrder;
 }
 
 
 extern "C" void movieSetFieldOrder(int arg0)
 {
-    D_00298F4C = arg0 != 0;
+    g_movieFieldOrder = arg0 != 0;
 }
 
 
 extern "C" int movieGetWidth()
 {
-    return D_006E9200.m_width;
+    return s_movieMpeg.m_width;
 }
 
 
 extern "C" int movieGetHeight()
 {
-    return D_006E9200.m_height;
+    return s_movieMpeg.m_height;
 }
 
 extern "C" int movieGetPicture()
 {
-    int mod = (*(int *)&D_006E927C + 1) % 2;
-    int size = (*(int *)&D_00298F5C) * (*(int *)&D_00298F58);
-    int base = ((*(int *)&D_00298F40) + 0x3F) & ~0x3F;
+    int mod = (*(int *)&s_movieReadBufIdx + 1) % 2;
+    int size = (*(int *)&g_movieHeight) * (*(int *)&g_movieWidth);
+    int base = ((*(int *)&g_movieVoBuf) + 0x3F) & ~0x3F;
     return base + mod * size * 4;
 }
 
@@ -1479,7 +1479,7 @@ label_zero:
     var_v1 = 0;
 
 label_store:
-    D_00298F10 = var_v1;
+    g_movieVolume = var_v1;
 }
 
 extern "C" int movieAudioGetHandle(int arg0)
@@ -1488,7 +1488,7 @@ extern "C" int movieAudioGetHandle(int arg0)
 
     var_v0 = -1;
     if (arg0 == 0) {
-        var_v0 = D_006E9288[0].m_handle;
+        var_v0 = s_movieAudioStreams[0].m_handle;
     }
     return var_v0;
 }
@@ -1500,7 +1500,7 @@ extern "C" int movieAudioGetKind(int arg0)
 
     var_v0 = -1;
     if (arg0 == 0) {
-        var_v0 = D_006E9288[0].m_kind;
+        var_v0 = s_movieAudioStreams[0].m_kind;
     }
     return var_v0;
 }
@@ -1512,7 +1512,7 @@ extern "C" int movieAudioGetRate(int arg0)
 
     var_v0 = 0;
     if (arg0 == 0) {
-        var_v0 = D_006E9288[0].m_header[3];
+        var_v0 = s_movieAudioStreams[0].m_header[3];
     }
     return var_v0;
 }
@@ -1524,7 +1524,7 @@ extern "C" int movieAudioGetChannels(int arg0)
 
     var_v0 = 0;
     if (arg0 == 0) {
-        var_v0 = D_006E9288[0].m_header[4];
+        var_v0 = s_movieAudioStreams[0].m_header[4];
     }
     return var_v0;
 }
@@ -1532,7 +1532,7 @@ extern "C" int movieAudioGetChannels(int arg0)
 extern "C" void movieAudioSetVolume(int arg0, int arg1, int arg2)
 {
     if (arg0 == 0) {
-        RxMpegAudioStream *p = &D_006E9288[0];
+        RxMpegAudioStream *p = &s_movieAudioStreams[0];
         p->m_volLeft = arg1;
         p->m_volRight = arg2;
     }
@@ -1544,7 +1544,7 @@ extern "C" int movieAudioGetLeft(int arg0)
 
     var_v0 = 0;
     if (arg0 == 0) {
-        var_v0 = D_006E9288[0].m_volLeft;
+        var_v0 = s_movieAudioStreams[0].m_volLeft;
     }
     return var_v0;
 }
@@ -1556,20 +1556,20 @@ extern "C" int movieAudioGetRight(int arg0)
 
     var_v0 = 0;
     if (arg0 == 0) {
-        var_v0 = D_006E9288[0].m_volRight;
+        var_v0 = s_movieAudioStreams[0].m_volRight;
     }
     return var_v0;
 }
 
 extern "C" int movieGetVolume()
 {
-    return D_00298F10;
+    return g_movieVolume;
 }
 
 
 extern "C" int movieGetFile()
 {
-    return D_00298F04;
+    return g_movieFd;
 }
 
 
@@ -1577,44 +1577,44 @@ extern "C" int movieSetPause(int arg0)
 {
     int temp_v0;
 
-    temp_v0 = D_00298F14;
-    D_00298F14 = arg0;
+    temp_v0 = g_moviePaused;
+    g_moviePaused = arg0;
     return temp_v0;
 }
 
 
 extern "C" int movieIsAtEnd()
 {
-    return D_00298F18;
+    return g_movieAtEnd;
 }
 
 // The file's data, in link order.
-int D_00298F00 = 0;
-int D_00298F04 = -1;
-volatile int D_00298F08 = 0;
-int D_00298F0C = 0;
-int D_00298F10 = 0x80;
-int D_00298F14 = 0;
-int D_00298F18 = 1;
-int D_00298F1C = 0;
+int g_movieStrBuf = 0;
+int g_movieFd = -1;
+volatile int g_movieBytesLeft = 0;
+int g_movieStreamTotalBytes = 0;
+int g_movieVolume = 0x80;
+int g_moviePaused = 0;
+int g_movieAtEnd = 1;
+int g_movieFrameCounter = 0;
 int D_00298F20 = 0;
-int D_00298F24 = 1;
-int D_00298F28 = 0;
-MsgQueue *D_00298F2C = 0;
-int D_00298F30 = 0;
+int g_movieIpuDmaEnabled = 1;
+int g_movieDmaSentSize = 0;
+MsgQueue *g_movieVideoQueue = 0;
+int g_movieDecoderOpen = 0;
 int D_00298F34 = 0;
-int D_00298F38 = 0;
-int D_00298F3C = 0;
-int D_00298F40 = 0;
-int D_00298F44 = 0;
-int D_00298F48 = 0;
-int D_00298F4C = 0;
+int g_moviePlaying = 0;
+int g_movieHasBuffered = 0;
+int g_movieVoBuf = 0;
+int g_movieStopThreadReq = 0;
+int g_movieStarted = 0;
+int g_movieFieldOrder = 0;
 int D_00298F50 = 0;
-int D_00298F54 = 0;
-int D_00298F58 = 0x200;
-int D_00298F5C = 0x180;
-int D_00298F60 = 0;
-int D_00298F64 = 0;
+int g_movieFileRead = 0;
+int g_movieWidth = 0x200;
+int g_movieHeight = 0x180;
+int g_movieDecodedCount = 0;
+int g_movieDecoding = 0;
 
 extern "C" {
 int rxSndPcmClose(int);
@@ -1630,17 +1630,17 @@ void rxSndAdpcmSetVolume(int, int, int);
 }
 
 // The audio stream's functions by kind: 0 PCM, 1 ADPCM.
-RxMpegAudioOpen D_00298F68[2] = { movieAudioOpenPcm, movieAudioOpenAdpcm };
-RxMpegAudioClose D_00298F70[2] = { rxSndPcmClose, rxSndAdpcmClose };
-RxMpegAudioFree D_00298F78[2] = { rxSndPcmGetFreeSize, func_0023E240 };
-RxMpegAudioWrite D_00298F80[2] = { rxSndPcmWrite, func_0023EB10 };
-RxMpegAudioPause D_00298F88[2] = { rxSndPcmPause, rxSndAdpcmPause };
-RxMpegAudioVolume D_00298F90[2] = { rxSndPcmSetVolume, rxSndAdpcmSetVolume };
+RxMpegAudioOpen s_rxAudioOpenFuncs[2] = { movieAudioOpenPcm, movieAudioOpenAdpcm };
+RxMpegAudioClose s_rxAudioCloseFuncs[2] = { rxSndPcmClose, rxSndAdpcmClose };
+RxMpegAudioFree s_rxAudioFreeFuncs[2] = { rxSndPcmGetFreeSize, func_0023E240 };
+RxMpegAudioWrite s_rxAudioWriteFuncs[2] = { rxSndPcmWrite, func_0023EB10 };
+RxMpegAudioPause s_rxAudioPauseFuncs[2] = { rxSndPcmPause, rxSndAdpcmPause };
+RxMpegAudioVolume s_rxAudioVolumeFuncs[2] = { rxSndPcmSetVolume, rxSndAdpcmSetVolume };
 
 // Four MPEG sequence end codes (00 00 01 B7), sent to the IPU after the movie.
-int D_00298FC0[4] ALIGNED(64) = { (int)0xB7010000, (int)0xB7010000, (int)0xB7010000, (int)0xB7010000 };
-int D_00298FD0 = 0;
-int D_00298FD4 = 0;
-int D_00298FD8 = 0;
-int D_00298FDC = 0;
+int s_rxIpuZeroPadding[4] ALIGNED(64) = { (int)0xB7010000, (int)0xB7010000, (int)0xB7010000, (int)0xB7010000 };
+int g_movieVCount = 0;
+int g_movieDemuxed = 0;
+int s_rxDecodeThreadResult = 0;
+int s_rxDecodeOnceResult = 0;
 int D_00298FE0 = 0;

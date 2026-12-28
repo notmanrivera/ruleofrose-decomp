@@ -18,9 +18,9 @@ struct SctCellSearchState {
     SctCellQueue m_in;
     SctCellQueue m_out;
 };
-extern const int D_00298E20[8][6];
+extern const int s_wrdEdgeOrderTable[8][6];
 
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 extern void *_vt$6WrdSrv[];
 extern "C" int memcmp(const void *, const void *, unsigned int);
 inline void *operator new(unsigned int, void *p) { return p; }   // as mag/magloader.cpp
@@ -49,7 +49,7 @@ extern "C" int sctLayerSetData(SctLayer *self, SctLayerHeader *hdr, int copy)
     sctLayerFree(self);
     if (copy != 0) {
         int size = sctLayerCalcSize(hdr);
-        void *buf = D_006E9800.alloc(size, -1);
+        void *buf = g_bedMemory.alloc(size, -1);
         memcpy(buf, hdr, size);
         self->m_layer = (SctLayerHeader *)buf;
         self->m_flags |= 2;
@@ -77,7 +77,7 @@ extern "C" void sctLayerFree(SctLayer *self)
 {
     if (self->m_flags & 2) {
         if (self->m_layer != 0) {
-            D_006E9800.free(self->m_layer);
+            g_bedMemory.free(self->m_layer);
         }
     }
     self->m_layer = 0;
@@ -562,7 +562,7 @@ update_node:
                                             other->m_searchFlg |= 0x80000000;
                                             other->m_dist = node->m_dist + node->m_edgeCost[*edges];
                                             other->m_prev = node->m_id;
-                                            other->m_edgeOrder = D_00298E20[*edges];
+                                            other->m_edgeOrder = s_wrdEdgeOrderTable[*edges];
                                         }
                                     }
                                 }
@@ -622,7 +622,7 @@ extern "C" int sctLayerSearchToCell(SctLayer *self, SctCellSearchState *theState
                 next->m_searchFlg |= 0x80000000;
                 next->m_dist = cell->m_dist + cell->m_edgeCost[*edge];
                 next->m_prev = cell->m_id;
-                next->m_edgeOrder = D_00298E20[*edge];
+                next->m_edgeOrder = s_wrdEdgeOrderTable[*edge];
                 if (next->m_flags & 4) {
                     if (best == 0 || cell->m_dist < best->m_dist) {
                         best = cell;
@@ -936,7 +936,7 @@ extern "C" int wrdLoad(WrdSrv *self, int idx)
     pfh.setTop(buf);
     int fileIdx = pfh.getIndex(name);
     int fileSize = pfh.getFileSize(fileIdx);
-    void *data = D_006E9800.alloc(fileSize, -1);
+    void *data = g_bedMemory.alloc(fileSize, -1);
 
     req.init();
     req.m_name = "data/wrd/WRD.BIN";
@@ -950,7 +950,7 @@ extern "C" int wrdLoad(WrdSrv *self, int idx)
     reader.beginRead(&req, 0);
 
     if (wrdSetData(self, (WrdHeader *)data, 1) == 0) {
-        D_006E9800.free(data);
+        g_bedMemory.free(data);
         return 0;
     }
     return 1;
@@ -962,10 +962,10 @@ extern "C" int wrdSetData(WrdSrv *self, WrdHeader *hdr, int copy)
     WrdRoom *room;
 
     wrdFree(self);
-    self->m_states = (WrdRoomState *)D_006E9800.alloc(hdr->m_roomNum * sizeof(WrdRoomState), -1);
+    self->m_states = (WrdRoomState *)g_bedMemory.alloc(hdr->m_roomNum * sizeof(WrdRoomState), -1);
     memset(self->m_states, 0, hdr->m_roomNum * sizeof(WrdRoomState));
     if (copy != 0) {
-        void *buf = D_006E9800.alloc(hdr->m_size, -1);
+        void *buf = g_bedMemory.alloc(hdr->m_size, -1);
         memcpy(buf, hdr, hdr->m_size);
         self->m_data = (WrdHeader *)buf;
         self->m_flags |= 2;
@@ -1021,12 +1021,12 @@ extern "C" int wrdSetData(WrdSrv *self, WrdHeader *hdr, int copy)
 extern "C" void wrdFree(WrdSrv *self)
 {
     if (self->m_states != 0) {
-        D_006E9800.free(self->m_states);
+        g_bedMemory.free(self->m_states);
         self->m_states = 0;
     }
     if (self->m_flags & 2) {
         if (self->m_data != 0) {
-            D_006E9800.free(self->m_data);
+            g_bedMemory.free(self->m_data);
         }
     }
     self->m_data = 0;
@@ -1181,10 +1181,10 @@ extern "C" void func_0017F038(int init, int prio)
 {
     if (prio == 0xFFFF) {
         if (init == 1) {
-            __6WrdSrv(&D_00298EE0);
+            __6WrdSrv(&g_wrdSrv);
         }
         if (init == 0) {
-            D_00298EE0.~WrdSrv();
+            g_wrdSrv.~WrdSrv();
         }
     }
 }

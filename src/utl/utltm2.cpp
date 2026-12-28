@@ -10,9 +10,9 @@
 #include "utl/utltm2.h"
 #include "include_asm.h"
 
-extern int D_00308488;      // tint factors (16.16): red,
-extern int D_0030848C;      // green
-extern int D_00308490;      // and blue
+extern int g_tmTintRedFactor;      // tint factors (16.16): red,
+extern int g_tmTintGreenFactor;      // green
+extern int g_tmTintBlueFactor;      // and blue
 
 extern "C" {
 void tm2TintPixels16(unsigned short *thePixels, int theNum);
@@ -66,9 +66,9 @@ extern "C" Tm2Picture *tm2GetPicture(Tm2Header *h, int theN)
 static inline void tint(int &theR, int &theG, int &theB)
 {
     int grey = theR * 77 + theG * 150 + theB * 29;
-    theR = (D_00308488 * grey) >> 16;
-    theG = (D_0030848C * grey) >> 16;
-    theB = (D_00308490 * grey) >> 16;
+    theR = (g_tmTintRedFactor * grey) >> 16;
+    theG = (g_tmTintGreenFactor * grey) >> 16;
+    theB = (g_tmTintBlueFactor * grey) >> 16;
 #line 147
     ASSERT(theR >= 0 && theR < 256);
     ASSERT(theG >= 0 && theG < 256);
@@ -180,9 +180,9 @@ extern "C" void tm2TintClut8(Tm2Picture *thePic)
 // 0x0010559C: tints the file's first picture (and its palette).
 extern "C" void tm2Tint(Tm2Header *h, int theR, int theG, int theB)
 {
-    D_00308488 = theR;
-    D_0030848C = theG;
-    D_00308490 = theB;
+    g_tmTintRedFactor = theR;
+    g_tmTintGreenFactor = theG;
+    g_tmTintBlueFactor = theB;
     Tm2Picture *p = tm2GetPicture(h, 0);
     switch (p->ImageType) {
     case 1:

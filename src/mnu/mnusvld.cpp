@@ -10,10 +10,10 @@
 #include "snd/sndman.h"
 #include "unk/0020ED9C.h"
 #include "msg/msgman.h"
-extern unsigned int D_002A7470[];
-extern char D_006E94A0[0x80] __attribute__((aligned(8)));
-extern char D_006E9520[0x80] __attribute__((aligned(8)));
-extern char D_006E95A0[0xA0] __attribute__((aligned(8)));
+extern unsigned int s_svldSlotTextColor[];
+extern char g_svldSlotDateText[0x80] __attribute__((aligned(8)));
+extern char g_svldSlotChapterText[0x80] __attribute__((aligned(8)));
+extern char g_svldCorruptMsgBuf[0xA0] __attribute__((aligned(8)));
 struct SndMan;
 struct MnuDlgObj;
 extern "C" int sprSetTrackNo(MnuRpk *, int, int);
@@ -62,7 +62,7 @@ extern const char D_002F9268[];
 extern const char D_002F9278[];
 extern int D_002F9428;
 extern int D_002F9430;
-extern BedMemory D_006E9800;
+extern BedMemory g_bedMemory;
 
 static inline unsigned int padTrigU_F40(int p) { return ((const BedPad *)p)->m_trigger; }
 
@@ -391,7 +391,7 @@ extern "C" void mnuSvldInit(MnuSvld *arg0, int arg1)
     arg0->m_active = 1;
     arg0->m_result = 0;
     if (arg0->m_saveBuf == 0) {
-        arg0->m_saveBuf = D_006E9800.alloc(0x3000, D_002F91E8, 0x86, 0, 2);
+        arg0->m_saveBuf = g_bedMemory.alloc(0x3000, D_002F91E8, 0x86, 0, 2);
         if (arg0->m_saveBuf == 0) {
             assertFailed(D_002F91E8, 0x87, D_002F91F8);
         }
@@ -403,7 +403,7 @@ extern "C" void mnuSvldTerm(MnuSvld *arg0)
 {
     if (arg0->m_active != 0) {
         mnuRpkTerm(&arg0->m_rpk);
-        register MagSystem *sys PS2_REG("$16") = &D_006E9840;
+        register MagSystem *sys PS2_REG("$16") = &g_magSystem;
         mnuSvldClose(arg0);
         MagScene *sc = sys->getScene();
         sceneClearPage(sc, arg0->m_winId);
@@ -492,23 +492,23 @@ extern "C" void mnuSvldShowHelp(MnuSvld *arg0, int show)
 {
     if (show != 0) {
         if (arg0->m_winShown == 0) {
-            register MagSystem *sys PS2_REG("$16") = &D_006E9840;
+            register MagSystem *sys PS2_REG("$16") = &g_magSystem;
             MagScene *sc = sys->getScene();
             sceneHideWindow(sc, arg0->m_winId, 0);
-            gamShowIcon(&D_007812C0, 5, 1, 0);
-            gamShowIcon(&D_007812C0, 4, 1, 0);
+            gamShowIcon(&g_gamMan, 5, 1, 0);
+            gamShowIcon(&g_gamMan, 4, 1, 0);
             sceneFadeInWindow(sc, arg0->m_winId, 0xF, 0, 0x80);
-            gamFadeInIcon(&D_007812C0, 5, 0xF);
-            gamFadeInIcon(&D_007812C0, 4, 0xF);
+            gamFadeInIcon(&g_gamMan, 5, 0xF);
+            gamFadeInIcon(&g_gamMan, 4, 0xF);
             arg0->m_winShown = 1;
         }
     } else {
         if (arg0->m_winShown != 0) {
-            register MagSystem *sys PS2_REG("$4") = &D_006E9840;
+            register MagSystem *sys PS2_REG("$4") = &g_magSystem;
             MagScene *sc = sys->getScene();
             sceneFadeOutWindow(sc, arg0->m_winId, 0xF, 0, 0x80);
-            gamFadeOutIcon(&D_007812C0, 5, 0xF);
-            gamFadeOutIcon(&D_007812C0, 4, 0xF);
+            gamFadeOutIcon(&g_gamMan, 5, 0xF);
+            gamFadeOutIcon(&g_gamMan, 4, 0xF);
             arg0->m_winShown = 0;
         }
     }
@@ -539,7 +539,7 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
     }
     switch (self->m_step) {
     case 0: {
-        MagSystem *sys = &D_006E9840;
+        MagSystem *sys = &g_magSystem;
         self->m_winShown = 0;
         self->m_doneFlag = 0;
         MagScene *scene = sys->getScene();
@@ -597,10 +597,10 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
     case 2:
         self->m_step = 3;
         mnuSvldInitSprites(self);
-        gamShowIcon(&D_007812C0, 5, 0, 0);
-        gamShowIcon(&D_007812C0, 4, 0, 0);
-        gamSetIconPos(&D_007812C0, 5, 0x11C, 0x19A);
-        gamSetIconPos(&D_007812C0, 4, 0x194, 0x19A);
+        gamShowIcon(&g_gamMan, 5, 0, 0);
+        gamShowIcon(&g_gamMan, 4, 0, 0);
+        gamSetIconPos(&g_gamMan, 5, 0x11C, 0x19A);
+        gamSetIconPos(&g_gamMan, 4, 0x194, 0x19A);
         /* fallthrough */
     case 3: {
         mnuSvldShowRows(self);
@@ -611,7 +611,7 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
         MnuRpk *rpk = &self->m_rpk;
         mnuKeepNoiseState(rpk);
         mnuSaveNoise(rpk);
-        sndPlaySe(&D_007B2580, 5);
+        sndPlaySe(&g_sndMan, 5);
         break;
     }
     case 4:
@@ -686,9 +686,9 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
     case 6:
         requestFadeOut(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
         if (self->m_winShown != 0) {
-            sceneFadeOutWindow(D_006E9840.getScene(), self->m_winId, 0xF, 0, 0x80);
-            gamFadeOutIcon(&D_007812C0, 5, 0xF);
-            gamFadeOutIcon(&D_007812C0, 4, 0xF);
+            sceneFadeOutWindow(g_magSystem.getScene(), self->m_winId, 0xF, 0, 0x80);
+            gamFadeOutIcon(&g_gamMan, 5, 0xF);
+            gamFadeOutIcon(&g_gamMan, 4, 0xF);
         }
         self->m_step = 7;
         break;
@@ -706,13 +706,13 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
     default: {
         MnuRpk *rpk = &self->m_rpk;
         if (self->m_isLoad == 1) {
-            reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA)->m_menuEvt = 7;
+            reinterpret_cast<GamSysWork *>(g_scrMan.m_varBufA)->m_menuEvt = 7;
         } else {
-            reinterpret_cast<GamSysWork *>(D_007A4440.m_varBufA)->m_menuEvt = 8;
+            reinterpret_cast<GamSysWork *>(g_scrMan.m_varBufA)->m_menuEvt = 8;
         }
-        register int *p PS2_REG("$3") = &D_007B2060->m_flags;
+        register int *p PS2_REG("$3") = &g_magGameBits->m_flags;
         *p &= ~0x40000000;
-        MagSystem *sys = &D_006E9840;
+        MagSystem *sys = &g_magSystem;
         MagScene *scene = sys->getScene();
         ret = 1;
         mnuPutNoiseStateBack(rpk);
@@ -720,8 +720,8 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
         self->m_subStep = 0;
         sceneClearPage(scene, self->m_winId);
         sceneCloseWindow(scene, self->m_winId);
-        gamShowIcon(&D_007812C0, 5, 0, 0);
-        gamShowIcon(&D_007812C0, 4, 0, 0);
+        gamShowIcon(&g_gamMan, 5, 0, 0);
+        gamShowIcon(&g_gamMan, 4, 0, 0);
         S2dMes *mes = scene->getS2dMes();
         s2dMesRestoreIcon(mes, 0);
         s2dMesRestoreIcon(mes, 2);
@@ -781,7 +781,7 @@ extern "C" int mnuSvldStepSprites(MnuSvld *arg0, const BedPad *)
     mnuRpkStep(&arg0->m_rpk);
     bool ok = getFadeState(((MagSystem *)arg0->m_sys)->getScene()) >= 5;
     if (ok == 1) {
-        int *p = &D_007B2060->m_flags;
+        int *p = &g_magGameBits->m_flags;
         *p |= 0x40000000;
     }
     return 0;
@@ -793,7 +793,7 @@ extern "C" void *mnuSvldMakeData(MnuSvld *arg0)
         assertFailed(D_002F91E8, 0x2C4, D_002F91F8);
     }
     memset(arg0->m_saveBuf, 0, 0x3000);
-    gamMakeSave(&D_007812C0, arg0->m_saveBuf);
+    gamMakeSave(&g_gamMan, arg0->m_saveBuf);
     mnuMcdMakeSums(&arg0->m_mcd, (unsigned char *)arg0->m_saveBuf);
     return arg0->m_saveBuf;
 }
@@ -803,7 +803,7 @@ extern "C" int mnuSvldReadData(MnuSvld *arg0)
     if (arg0->m_saveBuf == 0) {
         assertFailed(D_002F91E8, 0x2D7, D_002F91F8);
     }
-    gamReadSave(&D_007812C0, arg0->m_saveBuf);
+    gamReadSave(&g_gamMan, arg0->m_saveBuf);
     return 1;
 }
 
@@ -842,9 +842,9 @@ extern "C" void mnuSvldMakeFileName(MnuSvld *arg0, int arg1, char *arg2)
 {
     int secs = 0;
     int chapter = 0;
-    gamQuery(&D_007812C0, 4, &chapter);
+    gamQuery(&g_gamMan, 4, &chapter);
     int clearFlg = 1;
-    gamQuery(&D_007812C0, 3, &secs);
+    gamQuery(&g_gamMan, 3, &secs);
     int hrs = secs / 60;
     int mins = secs % 60;
     int ok = (secs < 5999);
@@ -862,12 +862,12 @@ extern "C" void mnuSvldMakeFileName(MnuSvld *arg0, int arg1, char *arg2)
         hrs = (hrs < 0) ? 0 : hrs;
         mins = (mins >= 60) ? 59 : mins;
     }
-    if (D_007B2060->m_words[8] & 0x1000) {
+    if (g_magGameBits->m_words[8] & 0x1000) {
         chapter = 0;
         hrs = 0;
         mins = 0;
     } else {
-        if (D_007B2060->m_sysBits < 0) {
+        if (g_magGameBits->m_sysBits < 0) {
             clearFlg = 1;
         } else {
             clearFlg = 0;
@@ -980,7 +980,7 @@ extern int D_002A7460;
 struct SvldTimeText {
     char m_text[6];
 };
-extern SvldTimeText D_006E9450[];
+extern SvldTimeText g_svldSlotTimeText[];
 static inline void svldSprPalette(MnuRpk *rpk, int no, unsigned int *colors) { rpk->m_sprTbl[no].m_color = colors; }
 static inline void svldSprIcon(MnuRpk *rpk, int no, int icon) { rpk->m_sprTbl[no].m_iconId = icon; }
 static inline void svldSprText(MnuRpk *rpk, int no, char *text)
@@ -1012,26 +1012,26 @@ extern "C" void mnuSvldShowRow(MnuSvld *self, int row, int slot)
             rpk->setSprVis0C(row + 0x1D, 1);
         }
         if (self->m_slots[slot].m_hours < 0) {
-            strcpy(D_006E9450[row].m_text, "--:--");
-            svldSprText(rpk, row + 0x29, D_006E9450[row].m_text);
+            strcpy(g_svldSlotTimeText[row].m_text, "--:--");
+            svldSprText(rpk, row + 0x29, g_svldSlotTimeText[row].m_text);
         } else {
             if (self->m_slots[slot].m_hours >= 100) {
-                D_006E9450[row].m_text[0] = '9';
-                D_006E9450[row].m_text[1] = '9';
+                g_svldSlotTimeText[row].m_text[0] = '9';
+                g_svldSlotTimeText[row].m_text[1] = '9';
             } else {
-                D_006E9450[row].m_text[0] = self->m_slots[slot].m_hours / 10 + '0';
-                D_006E9450[row].m_text[1] = self->m_slots[slot].m_hours % 10 + '0';
+                g_svldSlotTimeText[row].m_text[0] = self->m_slots[slot].m_hours / 10 + '0';
+                g_svldSlotTimeText[row].m_text[1] = self->m_slots[slot].m_hours % 10 + '0';
             }
-            D_006E9450[row].m_text[2] = ':';
+            g_svldSlotTimeText[row].m_text[2] = ':';
             if (self->m_slots[slot].m_minutes >= 60) {
-                D_006E9450[row].m_text[3] = '5';
-                D_006E9450[row].m_text[4] = '9';
+                g_svldSlotTimeText[row].m_text[3] = '5';
+                g_svldSlotTimeText[row].m_text[4] = '9';
             } else {
-                D_006E9450[row].m_text[3] = self->m_slots[slot].m_minutes / 10 + '0';
-                D_006E9450[row].m_text[4] = self->m_slots[slot].m_minutes % 10 + '0';
+                g_svldSlotTimeText[row].m_text[3] = self->m_slots[slot].m_minutes / 10 + '0';
+                g_svldSlotTimeText[row].m_text[4] = self->m_slots[slot].m_minutes % 10 + '0';
             }
-            D_006E9450[row].m_text[5] = 0;
-            svldSprText(rpk, row + 0x29, D_006E9450[row].m_text);
+            g_svldSlotTimeText[row].m_text[5] = 0;
+            svldSprText(rpk, row + 0x29, g_svldSlotTimeText[row].m_text);
         }
     }
 }
@@ -1160,8 +1160,8 @@ extern "C" void mnuSvldScroll(MnuSvld *arg0, int type)
 }
 
 extern "C" void sprSetColorFade(MnuRpk *, int, int, int, int *, int *);
-extern int D_002A60E8[];
-extern int D_002A60D8[];
+extern int s_svldRowBrightWhiteRgba[];
+extern int s_svldRowDimWhiteRgba[];
 // Colours of one sprite.
 static inline void svldSprColor(MnuRpk *rpk, int no, int r, int g, int b, int a)
 {
@@ -1206,10 +1206,10 @@ extern "C" void mnuSvldSetRowLook(MnuSvld *self, int slot, unsigned int mode)
     case 1:
         for (; i < end; i++) {
             MnuRpk *rpk = &self->m_rpk;
-            sprSetColorFade(rpk, i + 0x11, 0x100, 0x1E, D_002A60E8, D_002A60D8);
-            sprSetColorFade(rpk, i + 0x1D, 0x100, 0x1E, D_002A60E8, D_002A60D8);
-            sprSetColorFade(rpk, i + 0x29, 0x100, 0x1E, D_002A60E8, D_002A60D8);
-            sprSetColorFade(rpk, i + 5, 0x100, 0x1E, D_002A60E8, D_002A60D8);
+            sprSetColorFade(rpk, i + 0x11, 0x100, 0x1E, s_svldRowBrightWhiteRgba, s_svldRowDimWhiteRgba);
+            sprSetColorFade(rpk, i + 0x1D, 0x100, 0x1E, s_svldRowBrightWhiteRgba, s_svldRowDimWhiteRgba);
+            sprSetColorFade(rpk, i + 0x29, 0x100, 0x1E, s_svldRowBrightWhiteRgba, s_svldRowDimWhiteRgba);
+            sprSetColorFade(rpk, i + 5, 0x100, 0x1E, s_svldRowBrightWhiteRgba, s_svldRowDimWhiteRgba);
             sprSetTrackNo(rpk, i + 0x11, 1);
             rpk->setSprVis0C(i + 0x11, 1);
         }
@@ -1291,22 +1291,22 @@ extern "C" void mnuSvldShowSlot(MnuSvld *arg0, int index)
     rpk->setSprVis10(0x40, 1);
     rpk->setSprVis10(0x41, 1);
     rpk->setSprVis10(0x43, 1);
-    strcpy(D_006E94A0, " ");
-    strcpy(D_006E9520, " ");
-    strcpy(D_006E95A0, " ");
+    strcpy(g_svldSlotDateText, " ");
+    strcpy(g_svldSlotChapterText, " ");
+    strcpy(g_svldCorruptMsgBuf, " ");
 
     if (arg0->m_slots[index].m_year > 0) {
         int tmp;
-        D_006E94A0[0] = (arg0->m_slots[index].m_month / 10) + '0';
-        D_006E94A0[1] = (arg0->m_slots[index].m_month % 10) + '0';
-        D_006E94A0[2] = '/';
-        D_006E94A0[3] = (arg0->m_slots[index].m_day / 10) + '0';
-        D_006E94A0[4] = (arg0->m_slots[index].m_day % 10) + '0';
-        D_006E94A0[5] = '/';
+        g_svldSlotDateText[0] = (arg0->m_slots[index].m_month / 10) + '0';
+        g_svldSlotDateText[1] = (arg0->m_slots[index].m_month % 10) + '0';
+        g_svldSlotDateText[2] = '/';
+        g_svldSlotDateText[3] = (arg0->m_slots[index].m_day / 10) + '0';
+        g_svldSlotDateText[4] = (arg0->m_slots[index].m_day % 10) + '0';
+        g_svldSlotDateText[5] = '/';
         tmp = arg0->m_slots[index].m_year % 1000;
-        D_006E94A0[6] = (tmp / 10) + '0';
-        D_006E94A0[7] = ((tmp % 10) % 10) + '0';
-        D_006E94A0[8] = '\0';
+        g_svldSlotDateText[6] = (tmp / 10) + '0';
+        g_svldSlotDateText[7] = ((tmp % 10) % 10) + '0';
+        g_svldSlotDateText[8] = '\0';
     }
 
     if (arg0->m_slots[index].m_chapter >= 0) {
@@ -1315,34 +1315,34 @@ extern "C" void mnuSvldShowSlot(MnuSvld *arg0, int index)
             str = msgGetText(arg0->m_slots[index].m_chapter + 0x1C6);
         }
         if (arg0->m_slots[index].m_clearFlg != 0) {
-            mnuSvldPadClearTitle(D_006E9520, (const unsigned char *)str);
+            mnuSvldPadClearTitle(g_svldSlotChapterText, (const unsigned char *)str);
         } else if (str != 0) {
-            strcpy(D_006E9520, str);
+            strcpy(g_svldSlotChapterText, str);
         } else {
-            strcpy(D_006E9520, " ");
+            strcpy(g_svldSlotChapterText, " ");
         }
     }
 
     if (arg0->m_slots[index].m_status == 1) {
-        strcpy(D_006E95A0, "Save data is corrupted.    ");
+        strcpy(g_svldCorruptMsgBuf, "Save data is corrupted.    ");
     }
 
-    rpk->m_sprTbl[0x40].m_color = D_002A7470;
-    rpk->m_sprTbl[0x41].m_color = D_002A7470;
-    rpk->m_sprTbl[0x42].m_color = D_002A7470;
-    rpk->m_sprTbl[0x43].m_color = D_002A7470;
+    rpk->m_sprTbl[0x40].m_color = s_svldSlotTextColor;
+    rpk->m_sprTbl[0x41].m_color = s_svldSlotTextColor;
+    rpk->m_sprTbl[0x42].m_color = s_svldSlotTextColor;
+    rpk->m_sprTbl[0x43].m_color = s_svldSlotTextColor;
 
     if (arg0->m_slots[index].m_status == 1) {
         rpk->m_sprTbl[0x42].m_textX = 0;
         rpk->m_sprTbl[0x42].m_textY = 0;
-        rpk->m_sprTbl[0x42].m_text = D_006E95A0;
+        rpk->m_sprTbl[0x42].m_text = g_svldCorruptMsgBuf;
     } else {
         rpk->m_sprTbl[0x40].m_textX = 0;
         rpk->m_sprTbl[0x40].m_textY = 0;
-        rpk->m_sprTbl[0x40].m_text = D_006E94A0;
+        rpk->m_sprTbl[0x40].m_text = g_svldSlotDateText;
         rpk->m_sprTbl[0x41].m_textX = 0;
         rpk->m_sprTbl[0x41].m_textY = 0;
-        rpk->m_sprTbl[0x41].m_text = D_006E9520;
+        rpk->m_sprTbl[0x41].m_text = g_svldSlotChapterText;
     }
 }
 
@@ -1368,7 +1368,7 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
     }
     if ((padTrigU_F40(arg1) >> 0xD) & 1) {
         var_s2 = 2;
-        sndPlaySe(&D_007B2580, 2);
+        sndPlaySe(&g_sndMan, 2);
     }
     return var_s2;
 }
@@ -1376,7 +1376,7 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
 extern "C" int mnuMcdGetPortState(MnuMcd *, int);
 extern "C" int sprSetMotionTracks(MnuRpk *, int, MnuMotionTrack *);
 extern "C" void mnuSvldShowSlot(MnuSvld *, int);
-extern MnuMotionTrack D_002A6438[];
+extern MnuMotionTrack s_svldRowMotionTracks[];
 extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
 {
     int menu = 1;                       // the slot list's cursor; menu + 1 is its row on screen
@@ -1388,18 +1388,18 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
         self->m_unk2738 = 0;
         self->m_slotChoice = 0;
         MnuRpk *rpk = &self->m_rpk;
-        sprSetMotionTracks(rpk, 1, D_002A6438);
-        sprSetMotionTracks(rpk, 2, D_002A6438);
-        sprSetMotionTracks(rpk, 3, D_002A6438);
-        sprSetMotionTracks(rpk, 4, D_002A6438);
-        sprSetMotionTracks(rpk, 5, D_002A6438);
-        sprSetMotionTracks(rpk, 6, D_002A6438);
-        sprSetMotionTracks(rpk, 7, D_002A6438);
-        sprSetMotionTracks(rpk, 8, D_002A6438);
-        sprSetMotionTracks(rpk, 9, D_002A6438);
-        sprSetMotionTracks(rpk, 10, D_002A6438);
-        sprSetMotionTracks(rpk, 11, D_002A6438);
-        sprSetMotionTracks(rpk, 12, D_002A6438);
+        sprSetMotionTracks(rpk, 1, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 2, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 3, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 4, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 5, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 6, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 7, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 8, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 9, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 10, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 11, s_svldRowMotionTracks);
+        sprSetMotionTracks(rpk, 12, s_svldRowMotionTracks);
         mnuSvldSetRowLook(self, 0xC, 0U);
         dirty = 1;
         mnuSvldSetRowLook(self, self->m_cursor[menu], 1U);
@@ -1541,14 +1541,14 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
                 case 0:
                     if (mnuSvldHasData(self, cursor) == 1) {
                         self->m_slotChoice = 1;
-                        sndPlaySe(&D_007B2580, 4);
+                        sndPlaySe(&g_sndMan, 4);
                     } else {
-                        sndPlaySe(&D_007B2580, 3);
+                        sndPlaySe(&g_sndMan, 3);
                     }
                     break;
                 case 1:
                     self->m_slotChoice = 1;
-                    sndPlaySe(&D_007B2580, 4);
+                    sndPlaySe(&g_sndMan, 4);
                     break;
                 }
             }
@@ -1557,7 +1557,7 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
             if (rpk->m_sprTbl[1].m_mode == 0 && self->m_slotChoice == 0) {
                 if ((pad->m_dpadRepeat & 0x10) && cursor > 0) {
                     dirty |= 1;
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                     self->m_cursor[menu]--;
                     sprSetTrackNo(rpk, 0x3C, 1);
                     rpk->setSprVis0C(0x3C, one);
@@ -1578,7 +1578,7 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
                     }
                 }
                 if ((pad->m_dpadRepeat & 0x40) && self->m_max[1] - 1 > self->m_cursor[menu]) {
-                    sndPlaySe(&D_007B2580, 1);
+                    sndPlaySe(&g_sndMan, 1);
                     self->m_cursor[menu]++;
                     int row2 = menu + 1;
                     dirty |= 1;
@@ -1604,7 +1604,7 @@ extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
         }
         if (((padTrigU_F40((int)pad) >> 13) & 1) && self->m_slotChoice == 0) {
             self->m_slotChoice = 2;
-            sndPlaySe(&D_007B2580, 2);
+            sndPlaySe(&g_sndMan, 2);
         }
         break;
     }
@@ -1710,7 +1710,7 @@ extern "C" int mnuSvldRunSave(MnuSvld *arg0, const BedPad *)
     case 0:
         arg0->m_subStep = 1;
         {
-            unsigned int *p = &D_007B2060->m_words[2];
+            unsigned int *p = &g_magGameBits->m_words[2];
             *p &= 0xFFFEFFFF;
         }
         mnuSvldShowHelp(arg0, 0);
@@ -1772,7 +1772,7 @@ extern "C" int mnuSvldRunSave(MnuSvld *arg0, const BedPad *)
             break;
         case 1:
             {
-                unsigned int *p = &D_007B2060->m_words[2];
+                unsigned int *p = &g_magGameBits->m_words[2];
                 *p |= 0x10000;
             }
             arg0->m_subStep = 0x11;
