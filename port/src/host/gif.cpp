@@ -318,7 +318,7 @@ void gfx_swap(uint64_t dispfb, uint64_t display)
     last = g_vsyncs;
     Job job = g_vif_stage.take();
     job.arg = twice ? &twice : nullptr;
-    const uint64_t shown[3] = {dispfb, display, *(const volatile uint64_t *)(uintptr_t)0x12000020};
+    const uint64_t shown[3] = {dispfb, display, *(const volatile uint64_t *)hardware_at(PS2_GS_REGISTERS + 0x20)};
     job.data.assign((const uint32_t *)shown, (const uint32_t *)shown + 6);
     job.run = [](Job &j) {
         g_smooth.on = j.arg && g_enhance.smooth != 0.0f && g_card_draws && !g_skip_programs && !Stage::inline_jobs;
@@ -749,10 +749,10 @@ static const uint32_t *guest(uint32_t addr)
 {
     addr &= ~15u;
     if (GUEST_MOVED) {
-        // RAM can also lie above 0x80000000: bit 31 alone says scratchpad only
-        // for an address inside it.
-        if (addr >> 28 == 7 || addr - 0x80000000 < 0x4000)
-            return (const uint32_t *)(uintptr_t)(0x70000000 | (addr & 0x3FFF));
+        // RAM can also lie above 0x80000000, and a stack at 0x7.......: only an
+        // address inside the scratchpad is one of it. A pointer to ours is as any.
+        if (addr - PS2_SCRATCHPAD < PS2_SCRATCHPAD_SIZE || addr - 0x80000000 < PS2_SCRATCHPAD_SIZE)
+            return (const uint32_t *)hardware_at(PS2_SCRATCHPAD | (addr & 0x3FFF));
         return addr < 0x1000 ? nullptr : (const uint32_t *)(uintptr_t)guest_whole(addr);
     }
     if ((addr & 0x80000000) || addr >> 28 == 7)
