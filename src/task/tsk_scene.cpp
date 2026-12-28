@@ -50,7 +50,7 @@ static inline ScenePlaySingle *make_single(int arg1, ScenePlayCmd *arg2)
     func_001F764C(p, arg1, arg2);
     return p;
 }
-extern "C" int func_001F7788(ScenePlaySingle *, int);
+extern "C" int sceneSingleRunCmd(ScenePlaySingle *, int);
 static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
 extern void *_vt$9ScenePlay[];
 // Not sdk/stdio.h: with it ee-gcc 2.96 segfaulted compiling ~PLScenePlay
@@ -65,7 +65,7 @@ extern int _vt$15ScenePlaySingle;
 extern "C" char _vt$11PLScenePlay[];
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int func_001F76E0(ScenePlaySingle *self);
-extern "C" void func_001F7C0C(ScenePlaySingle *self);
+extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self);
 
 extern "C" void func_001F7570(VoiceManager *self, int id, int vol, int pan, int theTimer)
 {
@@ -78,7 +78,7 @@ extern "C" void func_001F7570(VoiceManager *self, int id, int vol, int pan, int 
 }
 
 
-extern "C" void func_001F7610(VoiceManager *arg0)
+extern "C" void voiceManagerTick(VoiceManager *arg0)
 {
     int temp_v0;
     int temp_v1;
@@ -119,7 +119,7 @@ extern "C" void dtor_15ScenePlaySingle(ScenePlaySingle *arg0, int arg1)
 extern "C" int func_001F76B0(ScenePlaySingle *self)
 {
     func_001F76E0(self);
-    func_001F7C0C(self);
+    sceneSingleMoveByMotion(self);
     return 0;
 }
 
@@ -139,7 +139,7 @@ extern "C" int func_001F76E0(ScenePlaySingle *self)
         next = 0;
         ScenePlayCmd *cur = &self->m_unk00[self->m_unk10];
         if (self->m_unk0C >= cur->m_unk00) {
-            next = func_001F7788(self, 0);
+            next = sceneSingleRunCmd(self, 0);
         }
     } while (next != 0);
     return self->m_unk04 != 0;
@@ -149,7 +149,7 @@ struct ScenePos {
     float x, y, z, w;
 } __attribute__((aligned(16)));
 
-extern "C" int func_001F7788(ScenePlaySingle *self, int theSkip)
+extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
 {
     ScenePlayCmd *cmd = &self->m_unk00[self->m_unk10];
     DogActor *actor = D_006FBD80.getActor(self->m_unk08);
@@ -241,7 +241,7 @@ extern "C" int func_001F7788(ScenePlaySingle *self, int theSkip)
     return 1;
 }
 
-extern "C" void func_001F7C0C(ScenePlaySingle *self)
+extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self)
 {
     DogActor *actor = D_006FBD80.getActor(self->m_unk08);
     float turn = 0.0f;
@@ -405,9 +405,9 @@ int ScenePlay::exec(int, int, void *)
     if (--self->m_unk34 <= 0) {
         return 1;
     }
-    func_001F6CB8(&self->m_displayMessage);
-    func_001F71B8(&self->m_seManager);
-    func_001F7610(&self->m_voiceManager);
+    displayMessageTick(&self->m_displayMessage);
+    seManagerTick(&self->m_seManager);
+    voiceManagerTick(&self->m_voiceManager);
     return 0;
 }
 

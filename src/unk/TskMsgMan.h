@@ -69,7 +69,7 @@ public:
     int (TskMoveTypeGen::*m_func)();    // +0x7C
     int m_unk84;                        // +0x84
     unsigned char m_pad88[0x8];
-    TskVec4 m_lastPos;                  // +0x90: the last position that passed the hit test (func_001EAB54)
+    TskVec4 m_lastPos;                  // +0x90: the last position that passed the hit test (moveGenStepHit)
     float m_baseSpeed;                  // +0xA0: the set-up's speed, copied to m_speed
     int m_unkA4;                        // +0xA4
     unsigned int m_flg;                 // +0xA8
@@ -133,7 +133,7 @@ public:
     int m_cnt;                          // +0x20: steps left to the current point
     unsigned char m_pad24[0x8];
     float m_speed;                      // +0x2C: distance per step
-    int m_type;                         // +0x30: 0..3 step at m_speed, 4..7 let func_001EE7F0 count the steps; the low two bits pick m_func
+    int m_type;                         // +0x30: 0..3 step at m_speed, 4..7 let mtnStepsForWay count the steps; the low two bits pick m_func
     unsigned char m_pad34[0xC];
     TskVec4 m_pos;                      // +0x40
     TskVec4 m_rot;                      // +0x50

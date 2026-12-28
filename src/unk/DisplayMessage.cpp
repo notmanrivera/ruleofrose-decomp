@@ -376,7 +376,7 @@ void vecMoveByYaw(float *thePos, float theAngle, float theDist)
     thePos[2] = thePos[2] + (cosf(theAngle) * theDist);
 }
 
-extern "C" int func_001F6B8C(float fparg0, float fparg1)
+extern "C" int stepsForTurn(float fparg0, float fparg1)
 {
     int n = (int)(fparg0 / (fparg1 * 0.05232999846339226f));
     if (n < 0.0f) {
@@ -385,7 +385,7 @@ extern "C" int func_001F6B8C(float fparg0, float fparg1)
     return n;
 }
 
-extern "C" int func_001F6BD0(float fparg0, float fparg1)
+extern "C" int stepsForWay(float fparg0, float fparg1)
 {
     int n = (int)(fparg0 / (fparg1 * 0.02778f));
     if (n < 0.0f) {
@@ -394,7 +394,7 @@ extern "C" int func_001F6BD0(float fparg0, float fparg1)
     return n;
 }
 
-extern "C" float func_001F6C14(int arg0, float fparg0)
+extern "C" float speedForSteps(int arg0, float fparg0)
 {
     float var_f0;
 

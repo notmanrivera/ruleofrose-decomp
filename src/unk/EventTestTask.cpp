@@ -442,7 +442,7 @@ extern "C" void func_00217260(EventTestTask *self)
         int pcFlg = D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->checkFlg(0x400) : 0;
         int dogFlg = func_001D1720(&D_007812C0, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0x400);
         int *sp40;
-        func_001C6CCC(&D_007812C0, 0x15, &sp40);
+        gamQuery(&D_007812C0, 0x15, &sp40);
         func_00217DA4(self, 5, 0x11);
         func_00217BEC(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {

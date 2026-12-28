@@ -86,7 +86,7 @@ extern "C" void func_001DE6FC(GamTrgMan *, int, unsigned int);
 extern "C" void func_001F0F9C(unsigned int, float, float);
 extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
 extern "C" void func_001F438C(TskMovie *, const char *);
-extern "C" int func_001F6B8C(float, float);
+extern "C" int stepsForTurn(float, float);
 extern "C" int func_001FBC0C(TskCamera *, int, void *);
 extern "C" int func_0020F140(ScrMan *);
 extern "C" void func_0020F1A8(ScrMan *);
@@ -372,7 +372,7 @@ extern "C" int func_0020544C()
     return 0;
 }
 
-extern "C" int func_00205564()
+extern "C" int vmYield()
 {
     return 0xCCCCCCCD;
 }
@@ -398,7 +398,7 @@ extern int D_007A3564;
 extern int D_007A356C;
 extern int D_007A3578;
 extern int D_007A357C;
-extern "C" int func_00205570(unsigned int arg0, unsigned int arg1, int arg2)
+extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
 {
     int taskID;
 
@@ -581,7 +581,7 @@ extern "C" void func_001F5244(TskAttach *, unsigned int, int, const char *);
 static inline MagFogParam *curFog(MagScene *theScene) { return &theScene->m_fogBlock.m_cur; }
 
 // Script command: the scene's lights and fog (theCmd picks which).
-extern "C" int func_00205B88(unsigned int theCmd, float *theVal, int theVal2, const char *theName, int, int theNo)
+extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const char *theName, int, int theNo)
 {
     switch (theCmd) {
     case 0:
@@ -994,7 +994,7 @@ static inline int *sysTaskID(GamMan *g) { return &g->m_sysTaskID; }
 static inline void setPCPosAMJ(GamMan *g, const float *pos) { vu0CopyVector(g->m_pcPosAMJ, pos); }
 // Script command to the system: change map (1-9, 22), items (10-13, 60-68),
 // the script hooks (50-53), scenes (70-72), vibration (90), the frame effects.
-extern "C" int func_0020694C(unsigned int theCmd, int theArg1, int theArg2, int theArg3)
+extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theArg3)
 {
     int param[16];
     int fade[4];
@@ -1192,7 +1192,7 @@ extern "C" int func_0020694C(unsigned int theCmd, int theArg1, int theArg2, int 
         func_001F8CEC((const char *)theArg1);
         break;
     case 80:
-        func_001C6CCC(&D_007812C0, theArg1, (void *)theArg2);
+        gamQuery(&D_007812C0, theArg1, (void *)theArg2);
         break;
     case 90:
         if ((unsigned int)theArg1 <= 60) D_006E9840.vibrate(theArg1);
@@ -1979,7 +1979,7 @@ extern "C" int func_00208DC4(int arg0, unsigned char *arg1)
     return 0;
 }
 
-extern "C" int func_00208E24(unsigned int arg0, int arg1)
+extern "C" int vmFade(unsigned int arg0, int arg1)
 {
     struct { int sp10; } stack;
     int var_a1;
@@ -3396,7 +3396,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
                     stack.sp8 = 0x800;
                 }
                 func_001CC044((GamMan *)base, -1U, value2, value3, (unsigned short) stack.sp0, (void *)value5);
-                func_001C6CCC((GamMan *)base, (int)5, &stack.spC);
+                gamQuery((GamMan *)base, (int)5, &stack.spC);
                 if (value3 == stack.spC) {
                     func_001CAA14((GamMan *)base, (unsigned short)stack.sp8, value2, value5);
                     func_001D1C80((GamMan *)base, (unsigned int) value2, 3, &stack.sp10);
@@ -3421,7 +3421,7 @@ extern "C" int func_0020A7D0(unsigned int arg0, int arg1, int arg2, int arg3, in
         func_001DC48C((GamUnqMan *)temp_s0, tid, (int)0xB, &stack.spC);
         temp_v0_3 = func_001C6FE0((GamMan *)base20, 0, 5, value3);
         func_001CC044((GamMan *)base20, -1U, temp_v0_3, stack.sp10, tid, (void *)((int) stack.sp4));
-        func_001C6CCC((GamMan *)base20, (int)5, &stack.sp10);
+        gamQuery((GamMan *)base20, (int)5, &stack.sp10);
         if (value2 == stack.sp10) {
             func_001CABD4((GamMan *)base20, (unsigned short)stack.sp14, (void *)(stack.spC), temp_v0_3, stack.sp4);
         }
@@ -3770,7 +3770,7 @@ extern "C" int func_0020B3C0(unsigned int arg0, int arg1, float *arg2, float *ar
         break;
     case 2: {
         float v = *arg2;
-        func_001F0E90(arg1, v, func_001F6B8C(v, *arg3));
+        func_001F0E90(arg1, v, stepsForTurn(v, *arg3));
         break;
     }
     case 3:
@@ -3828,7 +3828,7 @@ static inline float wrapAngle(float theAngle)
 }
 
 // Script command: moves the object theOid (theCmd picks how).
-extern "C" int func_0020B528(unsigned int theCmd, unsigned int theOid, int theArg, unsigned int theSpeed, int theMode)
+extern "C" int vmMoveObj(unsigned int theCmd, unsigned int theOid, int theArg, unsigned int theSpeed, int theMode)
 {
     if (func_001D046C(&D_007812C0, theOid) == 0) {
         return 0;

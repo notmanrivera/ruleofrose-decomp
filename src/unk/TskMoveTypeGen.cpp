@@ -30,21 +30,21 @@
 #include "unk/DisplayMessage.h"
 extern "C" int scePrintf(const char *, ...);
 extern "C" int func_001EAF00(TskMoveTypeGen *);
-extern "C" int func_001EE7F0(unsigned int, unsigned short, float, float, int *, int, float);
+extern "C" int mtnStepsForWay(unsigned int, unsigned short, float, float, int *, int, float);
 extern "C" void func_001F1298(unsigned int, float, int, float);
 extern "C" void func_001EAFB0(TskMoveTypeGen *, float);
 extern "C" void func_001F1670(unsigned int, float, int, float, float, int, int);
 extern "C" float func_001EA5EC(TskMoveTypeGen *);
 extern "C" void func_001ED1D0(TskMoveSectaFindPath *);
-extern "C" float func_001E9CB4(TskMoveTypeGen *);
+extern "C" float moveGenInit(TskMoveTypeGen *);
 extern "C" void func_001F0434(void *, unsigned int, int, int, float, float, float, int, int);
 extern "C" void sceVu0AddVector(float *, float *, const float *);
 extern "C" int rand();
 extern "C" void func_001F11A0(int, float, float, float);
 extern "C" void func_001F0F9C(unsigned int, float, float);
 extern "C" void func_001EC834(TskMovePointPath *);
-extern "C" float func_001F6C14(int, float);
-extern "C" int func_001F6B8C(float, float);
+extern "C" float speedForSteps(int, float);
+extern "C" int stepsForTurn(float, float);
 extern "C" void func_001F6308(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern "C" float func_001333E4(MagScene *, int, int);
@@ -123,7 +123,7 @@ TskMoveTypeGen::TskMoveTypeGen(unsigned int theOid, int theType, int theTarget, 
     m_rot.f[0] = 0.0f;
     m_rot.f[1] = d->func_0010A650();
     m_rot.f[2] = 0.0f;
-    do { func_001EAFB0(this, func_001E9CB4(this)); } while (0);
+    do { func_001EAFB0(this, moveGenInit(this)); } while (0);
 }
 
 TskMoveTypeGen::~TskMoveTypeGen()
@@ -153,7 +153,7 @@ static inline bool isRun(const int &type) { return type >= 8; }
 
 // Sets up the steps for the type: m_targetOid is an object's id (types 3, 4),
 // or the address of a velocity (0), a distance (1, 2) or a place (5, 6, 7).
-extern "C" float func_001E9CB4(TskMoveTypeGen *arg0)
+extern "C" float moveGenInit(TskMoveTypeGen *arg0)
 {
     float dist;
     float angle = 0.0f;
@@ -203,7 +203,7 @@ extern "C" float func_001E9CB4(TskMoveTypeGen *arg0)
         angle = arg0->m_speed < 0.0f ? wrapPi(angle + 3.14159265358979323846) : wrapPi(angle);
         arg0->m_unk84 = 0;
         if (isRun(arg0->m_type)) {
-            arg0->m_cnt = func_001EE7F0(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_cnt = mtnStepsForWay(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
             arg0->m_halfCnt = arg0->m_cnt / 2;
         } else {
             if (arg0->m_speed == 0.0f) arg0->m_speed = 1.0f;
@@ -230,7 +230,7 @@ extern "C" float func_001E9CB4(TskMoveTypeGen *arg0)
         angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         if (isRun(arg0->m_type)) {
             arg0->m_unk84 = 0;
-            arg0->m_cnt = func_001EE7F0(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_cnt = mtnStepsForWay(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
             arg0->m_halfCnt = arg0->m_cnt / 2;
         } else {
             if (arg0->m_speed == 0.0f) arg0->m_speed = 1.0f;
@@ -285,7 +285,7 @@ extern "C" float func_001E9CB4(TskMoveTypeGen *arg0)
         }
         angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         if (isRun(arg0->m_type)) {
-            arg0->m_cnt = func_001EE7F0(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_cnt = mtnStepsForWay(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
             arg0->m_halfCnt = arg0->m_cnt / 2;
         } else {
             arg0->m_cnt = (int)arg0->m_baseSpeed;
@@ -340,7 +340,7 @@ extern "C" float func_001EA5EC(TskMoveTypeGen *arg0)
         angle = arg0->m_speed < 0.0f ? wrapPi(angle + 3.14159265358979323846) : wrapPi(angle);
         arg0->m_unk84 = 0;
         if (isRun(arg0->m_type)) {
-            arg0->m_cnt = func_001EE7F0(arg0->m_oid, arg0->m_chrID, 32769.0f, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_cnt = mtnStepsForWay(arg0->m_oid, arg0->m_chrID, 32769.0f, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
             arg0->m_halfCnt = arg0->m_cnt / 2;
         } else {
             if (arg0->m_speed == 0.0f) arg0->m_speed = 1.0f;
@@ -389,7 +389,7 @@ extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
         p40[2] = d->m_rot.m_z;
     }
     arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->func_0010A650();
-    float f = func_001E9CB4((TskMoveTypeGen *)arg0);
+    float f = moveGenInit((TskMoveTypeGen *)arg0);
     if (arg0->m_type < 8) {
         func_001F0F9C(arg0->m_oid, f, arg0->m_rotSpeed);
     } else {
@@ -399,7 +399,7 @@ extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
 }
 
 
-extern "C" int func_001EAB54(TskMoveTypeGen *arg0)
+extern "C" int moveGenStepHit(TskMoveTypeGen *arg0)
 {
     GamStatOut out;
     float *temp_s1;
@@ -424,7 +424,7 @@ extern "C" int func_001EAB54(TskMoveTypeGen *arg0)
     return func_001EAF00(arg0);
 }
 
-extern "C" int func_001EAC38(TskMoveTypeGen *arg0)
+extern "C" int moveGenStep(TskMoveTypeGen *arg0)
 {
     TskVec4 *pos = &arg0->m_pos;
 
@@ -467,7 +467,7 @@ extern "C" int func_001EACB8(TskMoveTypeGen *arg0)
             p30[2] = d->m_pos.m_z;
         }
         ang = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
-        arg0->m_cnt = func_001EE7F0(
+        arg0->m_cnt = mtnStepsForWay(
             arg0->m_oid,
             (unsigned short)arg0->m_chrID,
             ang,
@@ -946,7 +946,7 @@ extern "C" void func_001EC834(TskMovePointPath *arg0)
         arg0->m_cnt = steps;
         func_001CFE78(&D_007812C0, arg0->m_oid, arg0->m_rot.f);
     } else {
-        arg0->m_cnt = func_001EE7F0(
+        arg0->m_cnt = mtnStepsForWay(
             arg0->m_oid,
             (unsigned short)arg0->m_chrID,
             angle,
@@ -1053,7 +1053,7 @@ extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
             arg0->m_cnt = (int)frames;
             func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
         } else {
-            arg0->m_cnt = func_001EE7F0(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_mtn, arg0->m_mtnSpeed);
+            arg0->m_cnt = mtnStepsForWay(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_mtn, arg0->m_mtnSpeed);
         }
         int actor = arg0->m_oid;
         float speed = arg0->m_rotSpeed;
@@ -1132,7 +1132,7 @@ extern "C" int func_001ECF3C(TskMoveSectaFindPath *arg0)
             p[2] = d->m_pos.m_z;
         }
         ang = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
-        arg0->m_cnt = func_001EE7F0(
+        arg0->m_cnt = mtnStepsForWay(
             arg0->m_oid,
             (unsigned short)arg0->m_chrID,
             ang,
@@ -1200,7 +1200,7 @@ extern "C" void func_001ED1D0(TskMoveSectaFindPath *arg0)
         arg0->m_cnt = (int)(dist / arg0->m_unk230.f[0]);
         func_001F6308(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
     } else {
-        arg0->m_cnt = func_001EE7F0(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_mtn, arg0->m_mtnSpeed);
+        arg0->m_cnt = mtnStepsForWay(arg0->m_oid, (unsigned short)arg0->m_chrID, angle, dist, &arg0->m_unk294, arg0->m_mtn, arg0->m_mtnSpeed);
     }
     float yaw = arg0->m_rot.f[1];
     TURN_TO(arg0, arg0->m_unk298 <= 0, angle, arg0->m_unk2B4, D_002FDDB8)
@@ -1529,7 +1529,7 @@ int TskRotAdj::exec(int, int, void *)
     return 1;
 }
 
-extern "C" int func_001EE7F0(unsigned int arg0, unsigned short arg1, float f0, float f1, int *arg2, int arg3, float f2)
+extern "C" int mtnStepsForWay(unsigned int arg0, unsigned short arg1, float f0, float f1, int *arg2, int arg3, float f2)
 {
     TskVec4 vec;
     float time;
@@ -1554,7 +1554,7 @@ extern "C" int func_001EE7F0(unsigned int arg0, unsigned short arg1, float f0, f
     return (int)(ratio * time * 25.0f);
 }
 
-extern "C" void func_001EE954(unsigned int arg0, unsigned short arg1, int *arg2, int arg3, int arg4, float f0, float f1)
+extern "C" void mtnPlayForSteps(unsigned int arg0, unsigned short arg1, int *arg2, int arg3, int arg4, float f0, float f1)
 {
     float vec[4];
     MagSystem *sys = &D_006E9840;
@@ -1570,7 +1570,7 @@ extern "C" void func_001EE954(unsigned int arg0, unsigned short arg1, int *arg2,
     if (dist <= 0.0f || arg4 == 0) {
         dist = 0.0f;
     } else {
-        dist = func_001F6C14(arg4, f1 / dist);
+        dist = speedForSteps(arg4, f1 / dist);
     }
     if (*arg2 == 0) {
         *arg2 = (int)func_001F59B4(arg0, arg3, -1, 0x100, 0, dist, 32769.0f);
@@ -1634,7 +1634,7 @@ extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
 extern "C" float func_001EF0D8(TskMovePhysic *, float);
 extern "C" float func_001EF100(TskMovePhysic *, float);
 extern "C" void func_001DB7CC(ObjStat *, float *);
-extern "C" int func_001EEC4C(TskMovePhysic *arg0)
+extern "C" int movePhysicStep(TskMovePhysic *arg0)
 {
     TskVec4 step;
     TskVec4 next;
@@ -2245,7 +2245,7 @@ extern "C" void func_001F0F9C(unsigned int arg0, float fparg0, float fparg1)
         if (diff > 3.14159265358979323846) {
             diff -= 2.0 * 3.14159265358979323846;
         }
-        func_001F0E90(arg0, diff, func_001F6B8C(diff, fparg1));
+        func_001F0E90(arg0, diff, stepsForTurn(diff, fparg1));
     }
 }
 
@@ -2279,7 +2279,7 @@ extern "C" void func_001F11A0(int arg0, float fparg0, float fparg1, float fparg2
         if (diff > 3.14159265358979323846) {
             diff -= 2.0 * 3.14159265358979323846;
         }
-        func_001F1298(arg0, diff, func_001F6B8C(diff, fparg2), fparg0);
+        func_001F1298(arg0, diff, stepsForTurn(diff, fparg2), fparg0);
     }
 }
 

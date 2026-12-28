@@ -842,9 +842,9 @@ extern "C" void func_001A6968(MnuSvld *arg0, int arg1, char *arg2)
 {
     int secs = 0;
     int chapter = 0;
-    func_001C6CCC(&D_007812C0, 4, &chapter);
+    gamQuery(&D_007812C0, 4, &chapter);
     int clearFlg = 1;
-    func_001C6CCC(&D_007812C0, 3, &secs);
+    gamQuery(&D_007812C0, 3, &secs);
     int hrs = secs / 60;
     int mins = secs % 60;
     int ok = (secs < 5999);

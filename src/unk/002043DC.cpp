@@ -35,8 +35,8 @@ extern "C" int sceDevVu1Reset(void);
 extern "C" int atoi(const char *);
 extern "C" int rxGsVSync(int);
 extern "C" int sceGsPutDrawEnv(sceGifTag *);
-extern "C" void func_00203EA8(GamTaskBase *);
-extern "C" void func_00204014(GamTaskBase *);
+extern "C" void taskClockStart(GamTaskBase *);
+extern "C" void taskClockStep(GamTaskBase *);
 extern "C" void func_0020F98C(void *);
 extern "C" int func_001E7A20(GamTaskMan *);
 extern "C" void update__9MagSystem(void *);
@@ -137,7 +137,7 @@ extern "C" void func_00240010(void (*)(void *));
 extern "C" void rxSysAddExceptionHandler();
 extern "C" void func_00243608(int);
 extern "C" void func_002046D4(int);
-extern "C" void func_00204864();
+extern "C" void gameLoop();
 void sysTerm();
 int main(int argc, char **argv)
 {
@@ -165,7 +165,7 @@ int main(int argc, char **argv)
     rxSysAddExceptionHandler();
     func_00243608(1);
     func_002046D4(mode);
-    func_00204864();
+    gameLoop();
     sysTerm();
     return 0;
 }
@@ -209,9 +209,9 @@ void sysTerm()
 }
 
 
-extern "C" void func_00204864()
+extern "C" void gameLoop()
 {
-    func_00203EA8(getTaskBase(&D_007A3D80));
+    taskClockStart(getTaskBase(&D_007A3D80));
     func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)&D_007B2140, 0, &D_007B45C0, 0);
     *T0_MODE = 0x83;
     for (;;) {
@@ -222,9 +222,9 @@ extern "C" void func_00204864()
             continue;
         }
 #endif
-        func_00204014(getTaskBase(&D_007A3D80));
+        taskClockStep(getTaskBase(&D_007A3D80));
         func_0020F98C(&D_007A4440);
-        func_001C526C(&D_007812C0);
+        gamManUpdate(&D_007812C0);
         func_001E7A20(&D_007A3D80);
         update__9MagSystem(&D_006E9840);
         func_001C53D8(&D_007812C0);

@@ -448,13 +448,13 @@ changeMode:
                     case 3:
                         D_007B205C->m_unk5C = 0x10004;
                         self->m_mode = 3;
-                        func_001C6CCC(&D_007812C0, 0x10, &volume);
+                        gamQuery(&D_007812C0, 0x10, &volume);
                         func_001C9C1C(&D_007812C0, 0, volume);
                         break;
                     case 4:
                         D_007B205C->m_unk5C = 0x10006;
                         self->m_mode = 4;
-                        func_001C6CCC(&D_007812C0, 0x10, &volume);
+                        gamQuery(&D_007812C0, 0x10, &volume);
                         func_001C9C1C(&D_007812C0, 0, volume);
                         break;
                     case 1:
@@ -555,7 +555,7 @@ close:
         func_0018F0B4(rpk);
         D_007812C0.m_cursolInitFlgItem = 1;
         D_007812C0.m_cursolInitFlgStock = 1;
-        func_001C6CCC(&D_007812C0, 0x10, &volume);
+        gamQuery(&D_007812C0, 0x10, &volume);
         func_001C9C1C(&D_007812C0, 0, volume);
         break;
     }
@@ -2021,7 +2021,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
     }
     switch (self->m_subStep) {
     case 0:
-        func_001C6CCC(&D_007812C0, 0x15, (int *)&self->m_config);
+        gamQuery(&D_007812C0, 0x15, (int *)&self->m_config);
         self->m_unk10D4 = -1;
         self->m_subStep = 1;
         self->m_unk10D0 = 0;
@@ -4544,7 +4544,7 @@ extern "C" void func_001B0784(MnuItem *arg0)
     MnuRpk *rpk = &arg0->m_rpk[0];
     rpk->m_tbl = &D_002ACB10;
     int chapter = 1;
-    func_001C6CCC(&D_007812C0, 4, &chapter);
+    gamQuery(&D_007812C0, 4, &chapter);
     for (int i = 0; D_002B6F40[i].m_id >= 0; i++) {
         if (D_002B6F40[i].m_id == 0x4D) {
             int icon;

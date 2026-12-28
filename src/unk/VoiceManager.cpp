@@ -62,7 +62,7 @@ extern "C" void func_001F70C8(SeManager *self, int arg1, int arg2, int arg3, int
     self->m_count++;
 }
 
-extern "C" void func_001F71B8(SeManager *self)
+extern "C" void seManagerTick(SeManager *self)
 {
     for (int i = 0; i < self->m_count; i++) {
         if (self->m_entries[i].m_timer != 0) {

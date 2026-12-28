@@ -134,13 +134,14 @@ address	name	confidence	their_description
 0x001c46f4	GamMan::noopAreaLoaded	medium	Original empty post-allocation callback
 0x001c47c4	GamMan::loadArea	high	Read area package, bind VM sections, map owner, actor resources
 0x001c4f30	GamMan::noopTransitionKind3	medium	Original empty kind-3 transition target
-0x001c526c	GamMan::updateWorld	medium	World action update: refresh actor pos/rot, run context selection when shared bit 1
+0x001c526c	gamManUpdate	high	GamMan before the tasks: m_vcount + 1, places of Jennifer and Brown, listener, triggers (R33: GamMan::updateWorld) [task 34]
 0x001c574c	isFadeBusy	medium	Predicate over fade state via 131550
 0x001c57a0	GamMan::onExitNotify	medium	Exit-notification handler called by task scheduler
 0x001c5ffc	GamMan::pushCameraSnapshot	medium	Inspection camera stack push (+0x22530 depth, 0x30-byte entries, cap 3)
 0x001c621c	GamMan::popCameraSnapshot	medium	Inspection camera stack pop/restore
 0x001c6c28	GamMan::getMapId	high	Read selected map ID (+0x21F7C)
-0x001c6ccc	GamMan::getSetting	medium	Selector-based read of stored settings (options/flags)
+0x001c6c98	gamGetPlayTime	high	m_playTime + m_vcount / 1800: minutes [task 34]
+0x001c6ccc	gamQuery	high	One of GamMan's values by number (flags, clock, play time, chapter, map...) (R33: GamMan::getSetting) [task 34]
 0x001c7210	GamMan::setCameraKind	medium	Script request 1 selects camera kind 0; 4/5 matching kinds
 0x001c7e40	GamMan::addItem	high	Insert or increment bounded 12-entry ID record (+0x1A6C0)
 0x001c8ca4	GamMan::canAddItem	high	Find compatible stack below 99 or free slot below 12
@@ -171,9 +172,31 @@ address	name	confidence	their_description
 0x001dd5e8	GamMan::registerTrg	high	Register 0xB0-byte descriptor, optionally activate
 0x001de104	GamMan::activateTrg	medium	Copy registered context into active list ordered by priority
 0x001dee78	GamMan::checkTrgWork	high	Evaluate active contexts and dispatch matching script
+0x001e386c	gamSnd3DSetVolume	medium	Volume of a placed sound by its distance and side [task 34]
+0x001e85d0	mtnMoveTravel	high	Travel of a TskMtnMove by its motion [task 34]
+0x001e89c0	mtnMoveTravelHit	medium	The same, stopped by characters and walls [task 34]
+0x001e93ec	mtnMove2Travel	high	Travel of a TskMtnMove2 by its motion [task 34]
+0x001e9614	mtnMove2TravelHit	medium	The same, stopped by characters and walls [task 34]
+0x001e9cb4	moveGenInit	high	Sets up the steps of a TskMoveTypeGen for its type [task 34]
+0x001eab54	moveGenStepHit	high	One step of the walk; stops at characters and walls [task 34]
+0x001eac38	moveGenStep	high	One step of the walk, no tests [task 34]
+0x001ee7f0	mtnStepsForWay	medium	Steps that a motion needs for a way at a speed [task 34]
+0x001ee954	mtnPlayForSteps	medium	Plays a motion at the speed that makes a way last arg4 steps [task 34]
+0x001eec4c	movePhysicStep	high	One step of a thrown or falling thing, m_frame / 30 seconds after its start [task 34]
 0x001f184c	newTaskByKind	medium	Task-kind dispatch through jump table 0x2FE420
+0x001f4918	seqEventGrowCol	high	Touch area of an object grows to full size over m_frameMax steps [task 34]
 0x001f4a24	TskMsgMan::TskMsgMan	high	Init two embedded text controllers and kind-4 message task
 0x001f4f5c	exec__10TskMsgManiiPv (vfunc_04)	high	CmnITask slot 4 is exec (exact linkonce exec__11PLScenePlayiiPv; Duet 2026-12); R33 had update
+0x001f6b8c	stepsForTurn	high	Steps for an angle at 0.05233 radian (3 degrees) times a rate [task 34]
+0x001f6bd0	stepsForWay	high	Steps for a way at 0.02778 (1/36) times a rate [task 34]
+0x001f6c14	speedForSteps	high	Rate that covers a way in arg0 steps, the reverse of stepsForWay [task 34]
+0x001f6cb8	displayMessageTick	high	Counts m_unk88 down, then takes the message away [task 34]
+0x001f71b8	seManagerTick	high	Counts the entries' timers down and ends those at 0 [task 34]
+0x001f7610	voiceManagerTick	high	Counts m_timer down, then stops the voice [task 34]
+0x001f7788	sceneSingleRunCmd	high	Runs one command of a cut scene's actor: motion, place, turn... [task 34]
+0x001f7c0c	sceneSingleMoveByMotion	high	Moves a cut scene's actor by its motion's own travel [task 34]
+0x001f92c8	tskSndFade	high	One step of a sound's volume from one pair to another [task 34]
+0x001f974c	tskSndStopLate	high	Stops a sound after m_maxCnt steps [task 34]
 0x00200700	enemyMoveInit	high	Fills a TskEnemyMove from its TskEnemyMoveParam [task 34]
 0x00202138	enemyMoveCheckAhead	high	Tests the way one step ahead; if blocked, picks a side [task 34]
 0x00202380	enemyMoveTravel	high	Travel of a walking foe by its motion, on the floor map [task 34]
@@ -183,13 +206,24 @@ address	name	confidence	their_description
 0x0020350c	enemyTurnInit	high	Fills a TskEnemyTurn from its TskEnemyTurnParam [task 34]
 0x00203a28	enemyTurnTickVoice	high	Voice of a turning foe every 30 to 80 steps [task 34]
 0x00203b44	enemyTurnAimAhead	medium	Where the target will be a little later: its place plus a lead by its speed [task 34]
-0x00205570	vmWait	medium	Dispatch wait condition; selector 7 checks message task
+0x00203dd0	taskClockInit	high	Clears the task clock and takes the time [task 34]
+0x00203ea8	taskClockStart	high	Runs the task clock again and adds the length of the pause [task 34]
+0x00203efc	taskClockStop	high	Stops the task clock (its flag is the field called m_vtable) [task 34]
+0x00203f38	taskClockRead	high	Adds the time since the last read to the task clock [task 34]
+0x00204014	taskClockStep	high	Step count of the tasks (m_prio) + 1, and the time of the last step [task 34]
+0x002040ac	gamUpdateSysTime	high	m_sysTime in ms from m_vcount at 25 per second [task 34]
+0x00204864	gameLoop	high	The main loop: scripts, clock, tasks, MagSystem; never returns [task 34]
+0x00205564	vmYield	medium	Script native: go on in the next step [task 34]
+0x00205570	vmWait	medium	Script native: waits for steps, a pad, a task and more, by arg0 [task 34]
+0x00205b88	vmLightFog	high	Script native: lights and fog of the scene [task 34]
 0x00206640	vmCamera	high	Selectors stage kind/eye/rotation/lens; restore region camera
+0x0020694c	vmSystem	high	Script native to the system: maps, items, scenes, vibration [task 34]
 0x00208b98	vmAreaTransition	high	Selector 2 requests kind-2 transition with map and placement
-0x00208e24	vmFade	high	Selector 2 fade out, 1 fade in
+0x00208e24	vmFade	high	Script native: fades of the picture [task 34]
 0x002090e0	vmAreaLinkQuery	high	Selectors 12/11 query angle and endpoint metadata for area-link ID
 0x00209d4c	vmActorPosition	high	Selector 1 routes position vector and actor ID to actor owner
 0x0020abfc	vmGroundQuery	high	Selector 1 segment collision, copies contact output
+0x0020b528	vmMoveObj	high	Script native: moves an object [task 34]
 0x0020e400	getAreaPathPrefix	high	Return address of runtime directory-prefix buffer (0x2D9910)
 0x0020e690	initVm	medium	Initialize control-VM queues
 0x0020efac	installAreaScript	medium	Copy fixed 0x30000 span into VM bank then install/start script

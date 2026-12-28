@@ -1209,7 +1209,7 @@ extern "C" int func_001F4910()
 }
 
 
-extern "C" int func_001F4918(TskSeqEvent *arg0)
+extern "C" int seqEventGrowCol(TskSeqEvent *arg0)
 {
     int prev = arg0->m_frameCnt++;
     if (prev < arg0->m_frameMax) {

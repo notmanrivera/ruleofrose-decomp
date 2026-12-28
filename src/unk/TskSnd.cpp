@@ -113,7 +113,7 @@ extern "C" float func_001F9294(TskSnd *self)
     return var_f0;
 }
 
-extern "C" int func_001F92C8(TskSnd *self)
+extern "C" int tskSndFade(TskSnd *self)
 {
     switch (self->m_unk40) {
     case 0x64: {
@@ -208,7 +208,7 @@ extern "C" int func_001F96C0(TskSnd *self)
     return 1;
 }
 
-extern "C" int func_001F974C(TskSnd *self)
+extern "C" int tskSndStopLate(TskSnd *self)
 {
     GamSndMessage msg;
 

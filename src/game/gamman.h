@@ -467,12 +467,12 @@ extern "C" void func_001CB4F0(GamMan *self, int kind, void *data);
 extern "C" void func_001CB460(GamMan *self, int kind, void *data);
 extern "C" int func_001C89E4(GamMan *self);
 extern "C" int func_001C8CA4(GamMan *self, unsigned int theOID, unsigned short theUID);
-extern "C" void func_001C6CCC(GamMan *self, int, void *);
+extern "C" void gamQuery(GamMan *self, int, void *);
 extern "C" void func_001C5F70(GamMan *self, int);
 extern "C" int func_001C97C8(GamMan *self);
 extern "C" int func_001C97F0(GamMan *self);
 extern "C" unsigned short func_001CBEDC(GamMan *self, unsigned int oid);
-extern "C" void func_001C526C(GamMan *self);
+extern "C" void gamManUpdate(GamMan *self);
 extern "C" void func_001C6A40(GamMan *self, unsigned int flags);
 // Sets m_sysFlg2 bit 4, calls func_001C6A40(2), then by theEvent calls
 // func_001C5BF4 with 1 or 2 (nothing for -2..0 and 0x10005..0x10007).

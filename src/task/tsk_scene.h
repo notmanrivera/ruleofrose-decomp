@@ -14,7 +14,7 @@ struct SceneEffParam {
     unsigned char m_pad14[0x6C];
 };
 
-// One command of a character's timeline (func_001F7788 runs it).
+// One command of a character's timeline (sceneSingleRunCmd runs it).
 struct ScenePlayCmd {
     int m_unk00;                // +0x00: the frame it starts at
     int m_unk04;                // +0x04: what it does (1..9); 0 ends the timeline

@@ -198,7 +198,7 @@ static inline float wrapMtnAngle(float a)
     return a;
 }
 
-extern "C" int func_001E85D0(TskMtnMove *self)
+extern "C" int mtnMoveTravel(TskMtnMove *self)
 {
     float sp0;
     MagScene *scene = D_006E9840.getScene();
@@ -230,7 +230,7 @@ ret0:
     return 0;
 }
 
-extern "C" int func_001E89C0(TskMtnMove *self)
+extern "C" int mtnMoveTravelHit(TskMtnMove *self)
 {
     float sp0;
     TskVec4 sp10;
@@ -387,7 +387,7 @@ void TskMtnMove2::pause(bool paused)
     }
 }
 
-extern "C" int func_001E93EC(TskMtnMove2 *self)
+extern "C" int mtnMove2Travel(TskMtnMove2 *self)
 {
     float turn;
     DogVector zero;
@@ -437,7 +437,7 @@ struct GamStatOut;
 extern GamTaskMan D_007A3D80;
 extern "C" int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
 extern "C" int func_001D8B5C(ObjStat *, float *);
-extern "C" int func_001E9614(TskMtnMove2 *self)
+extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
 {
     TskVec4 sp10[2];
     float sp30;

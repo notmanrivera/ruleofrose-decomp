@@ -487,7 +487,7 @@ extern "C" int func_00103484()
 {
     int v = 0;
 
-    func_001C6CCC(&D_007812C0, 0x12, &v);
+    gamQuery(&D_007812C0, 0x12, &v);
     return v != 0;
 }
 
@@ -495,7 +495,7 @@ extern "C" int func_001034B8()
 {
     int v;
 
-    func_001C6CCC(&D_007812C0, 5, &v);
+    gamQuery(&D_007812C0, 5, &v);
     return v;
 }
 

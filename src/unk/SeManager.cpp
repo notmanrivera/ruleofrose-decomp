@@ -2,7 +2,7 @@
 #include "sdk/string.h"
 #include "unk/SeManager.h"
 
-extern "C" void func_001F6CB8(DisplayMessage *self)
+extern "C" void displayMessageTick(DisplayMessage *self)
 {
     int temp_v0;
     int temp_v1;

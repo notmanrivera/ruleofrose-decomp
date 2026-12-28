@@ -205,7 +205,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
         func_0018F0B4(&self->m_rpk);
         D_007812C0.m_cursolInitFlgItem = 1;
         D_007812C0.m_cursolInitFlgStock = 1;
-        func_001C6CCC(&D_007812C0, 0x10, &val);
+        gamQuery(&D_007812C0, 0x10, &val);
         func_001C9C1C(&D_007812C0, 0, val);
         break;
     }

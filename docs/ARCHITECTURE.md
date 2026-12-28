@@ -180,22 +180,22 @@ All of this is in `src/unk/002043DC.cpp`.
 | 1 | `main` (line 134) | reads the command line (step 2), builds the version string with the build date "Jul 27 2006", loads `IOPRP300.IMG`, starts the RX library, sets up the global heap and hands its allocators to the RX library, then runs steps 3 to 5 | [D] (one relocation differs) |
 | 2 | `func_002043DC` (line 56) | command line: `-m N` gives the starting chapter or mode passed to step 3 (default 99), `-l fre`, `ger`, `spa` or `ita` calls `MagSystem::startSequence(1..4)`, `-a` is ignored | [M] |
 | 3 | `func_002046D4` (line 167) | starts the sound driver, `sceDbcInit`, `scePad2Init` and `sceMcInit` (`func_0020499C`, line 236), resets the GS (`func_0020491C`, line 222), runs `func_00204148`, initialises `MagSystem`, shows the loading screen (`SysNowLoading`), sets up the scene (`func_0013C928`), starts `MagSystem`, sets up the script VM (`func_0020E3D8`), initialises `GamMan` (`func_001C1B48`) and, unless the argument is -1, loads that chapter (`func_001C204C`); then removes the loading screen and switches to the 448-line display | [M] |
-| 4 | `func_00204864` (line 206) | the main loop, below; never returns | [M] |
+| 4 | `gameLoop` (line 206) | the main loop, below; never returns | [M] |
 | 5 | `func_0020483C` (line 199) | shutdown: `MagSystem::term`, then `sceMcEnd`, `scePad2End`, `sceDbcEnd` | [M] |
 
 The main loop is matched **[M]** (`src/unk/002043DC.cpp:206-220`; the
 comments are added here):
 
 ```cpp
-func_00203EA8(getTaskBase(&D_007A3D80));        // start the task clock
+taskClockStart(getTaskBase(&D_007A3D80));        // start the task clock
 func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)&D_007B2140, 0, &D_007B45C0, 0);
                                                 // first task: the enemy manager [I]
 *T0_MODE = 0x83;                                // hardware timer 0, used to time the frame
 for (;;) {
     *T0_COUNT = 0;
-    func_00204014(getTaskBase(&D_007A3D80));    // task clock: one frame more
+    taskClockStep(getTaskBase(&D_007A3D80));    // task clock: one frame more
     func_0020F98C(&D_007A4440);                 // run event-script threads
-    func_001C526C(&D_007812C0);                 // GamMan: before the tasks
+    gamManUpdate(&D_007812C0);                 // GamMan: before the tasks
     func_001E7A20(&D_007A3D80);                 // run the tasks that are due
     update__9MagSystem(&D_006E9840);            // pads, scene, sound, draw, vsync
     func_001C53D8(&D_007812C0);                 // GamMan: after the frame (empty)
@@ -213,9 +213,9 @@ sequenceDiagram
     participant Gam as GamMan (game/gamman)
     participant Tasks as GamTaskMan (game/gamsnd)
     participant Sys as MagSystem (mag/magsystem)
-    Main->>Clock: func_00204014, one frame more
+    Main->>Clock: taskClockStep, one frame more
     Main->>VM: func_0020F98C, run global, world and area threads
-    Main->>Gam: func_001C526C, positions, listener, triggers
+    Main->>Gam: gamManUpdate, positions, listener, triggers
     Main->>Tasks: func_001E7A20, exec every due task
     Tasks->>Gam: func_001C57A0, pause and resume handling
     Main->>Sys: MagSystem::update
@@ -255,9 +255,9 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
 ### GamTaskMan, the scheduler
 
 - **Clock.** `GamTaskMan::m_base` (`GamTaskBase`, +0x40) holds a frame
-  counter (the header calls this field `m_prio`); `func_00204014` adds one
+  counter (the header calls this field `m_prio`); `taskClockStep` adds one
   per frame (`src/unk/002039A4.cpp:178-189`). While the clock runs
-  (`func_00203EA8` starts it, `func_00203EFC` stops it) the same call also
+  (`taskClockStart` starts it, `taskClockStop` stops it) the same call also
   updates an elapsed-time value from `GamMan`'s system time
   (`m_sysTime = vcount * 1000 / 25`, line 206); that value is what
   `exec` receives as `time`. **[M]** for the code; [I] that it is used as
@@ -319,7 +319,7 @@ when the whole game pauses (`func_001E7544`, `src/game/gamsnd.cpp:2331`). The cl
 flowchart TD
     Add["func_001E71FC add task<br/>new GamTaskNode, init(), insert"] --> Ready
     Ready["ready list<br/>sorted by next run frame"]
-    Clock["func_00204014<br/>frame counter + 1"] --> Run
+    Clock["taskClockStep<br/>frame counter + 1"] --> Run
     Ready --> Run["func_001E7A20<br/>pop every due node"]
     Run --> Exec["task->exec(id, time, user)"]
     Exec -->|"returns 0, still in its lifetime"| Again["next run frame += interval"]
@@ -682,7 +682,7 @@ items and their stock, the trigger manager (`m_trg`, +0x40), map objects
 `GamSndMan`). The class name and 180 inline method names are original
 (linkonce, `src/game/gamman.h:1-14`). **[M]**
 
-- **Before the tasks** `func_001C526C` (`gamman.cpp:1242`) **[M]**: counts
+- **Before the tasks** `gamManUpdate` (`gamman.cpp:1242`) **[M]**: counts
   the frame (`m_vcount`), sets system flag bit 0 every 25 frames, copies
   the player's and the dog's actor positions into their `ObjStat` objects
   (`func_001D8F04`, `src/game/gamtrg.cpp:404`), moves the sound listener
@@ -715,7 +715,7 @@ flowchart TD
     Gam --> Items["items m_itemHave, m_itemStock"]
     Gam --> Stat["collision and sectors<br/>game/gamstat"]
     Stat --> Sct["SctLayer, WrdSrv<br/>unk/WrdSrv"]
-    Pre["func_001C526C each frame"] --> Obj
+    Pre["gamManUpdate each frame"] --> Obj
     Pre --> SndR
     Pre --> Trg
     Script["script natives"] --> Gam
@@ -1141,7 +1141,7 @@ flowchart TD
 
 ## 20. Where to start
 
-- To follow one frame, read `func_00204864` (`src/unk/002043DC.cpp:206`),
+- To follow one frame, read `gameLoop` (`src/unk/002043DC.cpp:206`),
   then `MagSystem::update` (`src/mag/magsystem.cpp:912`), then
   `MagScene::func_001327DC` (`src/mag/magscene.cpp:722`).
 - To understand a character, start with `src/dog/dogactor.h` and the

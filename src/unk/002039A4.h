@@ -57,11 +57,11 @@ int LoadExecPS2(const char *, int, char **);
 
 void enemyTurnTickVoice(TskEnemyTurn *, const float *);
 void enemyTurnAimAhead(TskEnemyTurn *, int, float *);
-void func_00203DD0(GamTaskBase *);
-void func_00203EA8(GamTaskBase *);
-void func_00203EFC(GamTaskBase *);
-void func_00203F38(GamTaskBase *);
-void func_00204014(GamTaskBase *);
+void taskClockInit(GamTaskBase *);
+void taskClockStart(GamTaskBase *);
+void taskClockStop(GamTaskBase *);
+void taskClockRead(GamTaskBase *);
+void taskClockStep(GamTaskBase *);
 void func_0020406C(GamTaskBase *, unsigned int);
 void func_00204090(GamTaskBase *);
 }

@@ -351,7 +351,7 @@ extern "C" int func_00154408(GrgMain *self)
     if (D_007812C0.getPCPtr() == 0) {
         return 0;
     }
-    func_001C6CCC(&D_007812C0, 5, &a);
+    gamQuery(&D_007812C0, 5, &a);
     func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
@@ -361,7 +361,7 @@ extern "C" int func_00154474(GrgMain *self)
     int a;
     int b;
 
-    func_001C6CCC(&D_007812C0, 5, &a);
+    gamQuery(&D_007812C0, 5, &a);
     func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
     return a == b;
 }
@@ -380,7 +380,7 @@ extern "C" int func_001544D0(GrgMain *self)
     if (self->m_unk234 != 0) {
         return 0;
     }
-    func_001C6CCC(&D_007812C0, 5, &a);
+    gamQuery(&D_007812C0, 5, &a);
     if (a == 0x81) {
         self->m_unk234 = 1;
         return 1;
@@ -410,7 +410,7 @@ extern "C" int func_00154584(GrgMain *self)
     if (self->m_unk238 == 2 || self->m_unk238 == 3) {
         return 0;
     }
-    func_001C6CCC(&D_007812C0, 5, &a);
+    gamQuery(&D_007812C0, 5, &a);
     func_001DA228((ACHRstat *)self->m_objStat, 8, &b);
     if (a == b) {
         if (self->m_unk238 == 1) {
@@ -590,7 +590,7 @@ void GrgOutDisappear::enter()
     D_007B205C->m_unk14C = 1;
     func_001D23F8(&D_007812C0, self->m_id, 1);
     self->m_unk3C = 0;
-    func_001C6CCC(&D_007812C0, 5, &self->m_unk44);
+    gamQuery(&D_007812C0, 5, &self->m_unk44);
     self->m_unk48 = 0;
     res = func_00154E20(self);
     self->m_step = 0;
@@ -608,7 +608,7 @@ int GrgOutDisappear::exec()
     switch (step) {
     case 0:
         self->m_unk3C++;
-        func_001C6CCC(&D_007812C0, 5, area);
+        gamQuery(&D_007812C0, 5, area);
         if (self->m_unk48 != step || area[0] != self->m_unk44) {
             self->m_unk48 = 0;
             self->m_unk40 = func_00154E20(self);
@@ -645,7 +645,7 @@ extern "C" int func_00154D78(GrgOutDisappear *self)
     GrgAreaInfo info;
     (void)self;
 
-    func_001C6CCC(&D_007812C0, 5, &info);
+    gamQuery(&D_007812C0, 5, &info);
     switch (info.m_id) {
         case 0x88:
             return 3;

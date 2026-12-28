@@ -633,7 +633,7 @@ extern "C" int func_0018156C(RxMpegPlayer *arg0, int arg1)
 
     GamMan *obj = &D_007812C0;
     int *pC4 = &arg0->m_unkC4;
-    func_001C6CCC(obj, 0x10, pC4);
+    gamQuery(obj, 0x10, pC4);
     int val = *pC4;
     func_001C9C1C(obj, 0, (5 - val) / 2 + val);
     arg0->m_unk40 = 0;

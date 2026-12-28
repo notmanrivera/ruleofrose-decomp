@@ -760,7 +760,7 @@ extern "C" void func_001E3804(GamSndMan *arg0)
 {
     arg0->m_queue.clearUsed();
 }
-extern "C" void func_001E386C(GamSndMan *self, GamSnd3D *item)
+extern "C" void gamSnd3DSetVolume(GamSndMan *self, GamSnd3D *item)
 {
     int left, right;
     int oldLeft = 0;
@@ -901,7 +901,7 @@ extern "C" void func_001E3C24(GamSndMan *self, EffVec3 *position)
                 }
                 ++it;
             }
-            for(i=0;i<4;i++) if(nearest[i]) func_001E386C(self,nearest[i]);
+            for(i=0;i<4;i++) if(nearest[i]) gamSnd3DSetVolume(self,nearest[i]);
         }
     }
 }

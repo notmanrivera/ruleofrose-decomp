@@ -119,14 +119,14 @@ extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
 
 GamTaskBase::GamTaskBase()
 {
-    func_00203DD0(this);
+    taskClockInit(this);
 }
 
 GamTaskBase::~GamTaskBase()
 {
 }
 
-extern "C" void func_00203DD0(GamTaskBase *arg0)
+extern "C" void taskClockInit(GamTaskBase *arg0)
 {
     unsigned int t;
 
@@ -145,25 +145,25 @@ extern "C" void func_00203DD0(GamTaskBase *arg0)
     arg0->m_unk28 = 0;
 }
 
-extern "C" void func_00203EA8(GamTaskBase *arg0)
+extern "C" void taskClockStart(GamTaskBase *arg0)
 {
     if (arg0->m_vtable == 0) {
-        func_00203F38(arg0);
+        taskClockRead(arg0);
         arg0->m_unk28 += arg0->m_unk0C - arg0->m_unk14;
     }
     arg0->m_vtable = (void *)1;
 }
 
-extern "C" void func_00203EFC(GamTaskBase *arg0)
+extern "C" void taskClockStop(GamTaskBase *arg0)
 {
     if (arg0->m_vtable != 0) {
-        func_00203F38(arg0);
+        taskClockRead(arg0);
         arg0->m_unk14 = arg0->m_unk0C;
     }
     arg0->m_vtable = 0;
 }
 
-extern "C" void func_00203F38(GamTaskBase *arg0)
+extern "C" void taskClockRead(GamTaskBase *arg0)
 {
     unsigned int cur;
     unsigned int prev;
@@ -178,12 +178,12 @@ extern "C" void func_00203F38(GamTaskBase *arg0)
     arg0->m_unk0C += diff;
 }
 
-extern "C" void func_00204014(GamTaskBase *arg0)
+extern "C" void taskClockStep(GamTaskBase *arg0)
 {
     int temp_a0;
 
     arg0->m_prio = arg0->m_prio + 1;
-    func_00203F38(arg0);
+    taskClockRead(arg0);
     if (arg0->m_vtable != 0) {
         temp_a0 = arg0->m_unk20;
         arg0->m_unk1C = temp_a0;
@@ -206,7 +206,7 @@ extern "C" void func_00204090(GamTaskBase *arg0)
     }
 }
 
-extern "C" void func_002040AC()
+extern "C" void gamUpdateSysTime()
 {
     D_007812C0.m_sysTime = (unsigned int)((float)(D_007812C0.m_vcount * 1000) / 25.0f);
 }

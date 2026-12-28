@@ -1464,7 +1464,7 @@ extern "C" void func_001C5240(GamMan *, int theFirst, int theSecond)
     func_00191E58(&scene->m_s2dMes, theFirst, theSecond);
 }
 
-extern "C" void func_001C526C(GamMan *arg0)
+extern "C" void gamManUpdate(GamMan *arg0)
 {
     func_001F688C();
     arg0->m_vcount++;
@@ -2013,7 +2013,7 @@ extern "C" int func_001C6C38(GamMan *self)
     return info->m_unk18[1];
 }
 
-extern "C" int func_001C6C98(GamMan *arg0)
+extern "C" int gamGetPlayTime(GamMan *arg0)
 {
     return arg0->m_playTime + ((unsigned int) (int)arg0->m_vcount / 1800U);
 }
@@ -2022,7 +2022,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB920);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB930);
 
-extern "C" void func_001C6CCC(GamMan *arg0, int arg1, void *arg2)
+extern "C" void gamQuery(GamMan *arg0, int arg1, void *arg2)
 {
     switch (arg1) {
     case 1:
@@ -2035,7 +2035,7 @@ extern "C" void func_001C6CCC(GamMan *arg0, int arg1, void *arg2)
         *(unsigned short *)arg2 = arg0->m_chapter;
         break;
     case 3:
-        *(int *)arg2 = func_001C6C98(arg0);
+        *(int *)arg2 = gamGetPlayTime(arg0);
         break;
     case 5:
         *(int *)arg2 = arg0->m_mapNo;

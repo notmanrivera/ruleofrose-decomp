@@ -238,7 +238,7 @@ extern "C" int func_001D6078(GamMan *arg0, void *theBuf)
     ((GamSaveHeader *)p)->m_magic[7] = 'E';
     ((GamSaveHeader *)p)->m_chapter = arg0->m_chapter;
     ((GamSaveHeader *)p)->m_inuMode = arg0->m_inuMode;
-    ((GamSaveHeader *)p)->m_unk1C = func_001C6C98(arg0);
+    ((GamSaveHeader *)p)->m_unk1C = gamGetPlayTime(arg0);
     ((GamSaveHeader *)p)->m_unk18 = 0x2D10;
     ((GamSaveHeader *)p)->m_pcEquipItem = arg0->m_pcEquipItem;
     ((GamSaveHeader *)p)->m_findTargetItem = arg0->m_findTargetItem;
