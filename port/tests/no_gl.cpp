@@ -1,5 +1,5 @@
 // What gs.cpp and stage.cpp ask of the files that the tests leave out: no graphics
-// card, no pictures of the user's, no report of the stacks.
+// card (but for tests/card.cpp), no pictures of the user's, no report of the stacks.
 #include "host/gsgl.h"
 #include "host/newtex.h"
 #include "host/runtime.h"
@@ -9,6 +9,7 @@ extern "C" int ror_wide(void) { return 0; }
 namespace ror {
 void room_thread(const char *, void *, size_t) {}
 int drawing_threads() { return 2; }
+#ifndef ROR_TEST_CARD
 bool gl_start() { return false; }
 void gl_lost() {}
 void gl_scale(int) {}
@@ -22,6 +23,7 @@ void gl_corners(int, int, int, float, float, float, float) {}
 void gl_read(int, int, int, int, int, uint32_t *, bool) {}
 unsigned gl_show(int, int, int, int, int, int, bool) { return 0; }
 bool GlState::reads_picture() const { return false; }
+#endif
 uint64_t new_name(const std::vector<uint32_t> &, int, int, int &) { return 0; }
 void new_dump(uint64_t, const std::vector<uint32_t> &, int, int) {}
 bool new_wanted() { return false; }

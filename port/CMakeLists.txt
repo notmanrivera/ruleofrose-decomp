@@ -447,6 +447,17 @@ if(TARGET arith-plain)
     target_compile_definitions(arith-plain PRIVATE ROR_PLAIN_SIMD)
 endif()
 
+# `cmake --build DIR --target card && DIR/card`: lists of GS commands drawn by the
+# processor and by the graphics card, and compared (tests/card.cpp).
+set(ROR_CARD_SOURCES tests/card.cpp tests/no_gl.cpp src/host/gs.cpp src/host/gsgl.cpp)
+add_executable(card EXCLUDE_FROM_ALL ${ROR_CARD_SOURCES})
+target_compile_features(card PRIVATE cxx_std_17)
+target_include_directories(card PRIVATE ${ROR_ROOT}/include src src/host tests)
+target_compile_definitions(card PRIVATE TARGET_PC ROR_TEST_CARD)
+target_compile_options(card PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS}
+    ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
+target_link_libraries(card PRIVATE ${ROR_SDL3_TARGET} Threads::Threads m)
+
 # `cmake --build DIR --target guest && DIR/guest`: the pointers in the PS2's data,
 # the bridge and the DMA, with that memory where this build has it (ROR_GUEST_AT)
 # and an ELF made up by the test.
