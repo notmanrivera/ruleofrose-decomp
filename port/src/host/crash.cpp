@@ -2,6 +2,8 @@
 // data holds a PS2 address: guest_code_install puts a jump to our function
 // there, or a breakpoint when we have none, which ends here. The report says
 // which PS2 function that was, the last stubs called and a host backtrace.
+// If the PS2's memory was moved (GUEST_MOVED) there are no jumps: a pointer that
+// was not corrected ends here too, whether the game calls it or reads through it.
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
@@ -52,11 +54,43 @@ static uint32_t g_link;         // the register with the return address, at the 
 #define ROR_PC "EIP"
 #endif
 
+// GUEST_MOVED: the PS2's function that a call wanted, for a program counter at
+// its PS2 address or at its place in our copy of the memory; or 0.
+static uint32_t wanted(uint32_t pc)
+{
+    if (ps2_has(pc))
+        return pc;
+    const uint32_t ps2 = guest_ps2((const void *)(uintptr_t)pc);
+    return GUEST_MOVED && ps2_has(ps2) ? ps2 : 0;
+}
+
+// GUEST_MOVED: what the address of a fault tells.
+static const char *not_ours(uint32_t fault)
+{
+    if (!guest_distance())
+        return "";
+    if (guest_whole(fault) != fault)
+        return " (an address in the PS2's memory without its top four bits: something took it from a DMA tag, "
+               "or i3d.cpp's I3D_UNCACHED is 0)";
+    if (ps2_has(fault))
+        return " (an address of the PS2's: the pointer was not corrected. Is the place it came from in "
+               "port/data/guest_pointers.tsv?)";
+    return "";
+}
+
 static void describe(uint32_t pc, uint32_t fault, uint32_t sp, uint32_t frame, const char *what)
 {
-    char where[160] = "";
+    char where[280] = "";
     uint32_t off;
-    if (ps2_has(pc)) {
+    const uint32_t ps2 = wanted(pc);
+    if (GUEST_MOVED && ps2) {
+        const char *name = guest_symbol(ps2, &off);
+        snprintf(where, sizeof where, " = PS2 code %s+0x%X: %s", name ? name : "?", name ? off : 0,
+                 guest_function(ps2) ? "we have this function; the pointer to it was not corrected (is its place in "
+                                       "port/data/guest_pointers.tsv?)"
+                                     : "a call to a function that we do not have (or a constructor or "
+                                       "destructor, which gen_link.py leaves out)");
+    } else if (ps2) {
         const char *name = guest_symbol(pc, &off);
         snprintf(where, sizeof where, " = PS2 code %s+0x%X: a call through a pointer read from the "
                  "game's data (a GCC 2 vtable or a callback) reached a function still in asm",
@@ -64,9 +98,8 @@ static void describe(uint32_t pc, uint32_t fault, uint32_t sp, uint32_t frame, c
     }
     log("%s at " ROR_PC " %08X%s", what, pc, where);
     if (fault || strstr(what, "signal 11") || strstr(what, "0xC0000005"))
-        log("  address %08X%s", fault,
-            fault < 0x1000 ? " (null pointer: often a guest object that the PS2 fills at start-up, from the ELF or from a global constructor that does not run here; see port/README.md)" : "");
-    if (ps2_has(pc) && sp) {
+        log("  address %08X%s", fault, ps2 ? "" : fault >= 0x1000 ? not_ours(fault) : " (null pointer: often a guest object that the PS2 fills at start-up, from the ELF or from a global constructor that does not run here; see port/README.md)");
+    if (ps2 && sp) {
 #ifdef __arm__
         const uint32_t ret = g_link & ~1u;      // bit 0: it was Thumb code
 #else
@@ -139,23 +172,29 @@ static void on_signal(int sig, siginfo_t *si, void *ctx)
 {
     ucontext_t *uc = (ucontext_t *)ctx;
 #ifdef __arm__
-    const uint32_t pc = (uint32_t)uc->uc_mcontext.arm_pc, sp = (uint32_t)uc->uc_mcontext.arm_sp;
+    const uint32_t pc = (uint32_t)uc->uc_mcontext.arm_pc, sp = (uint32_t)uc->uc_mcontext.arm_sp, frame = 0;
     g_link = (uint32_t)uc->uc_mcontext.arm_lr;
 #else
     uint32_t pc = (uint32_t)uc->uc_mcontext.gregs[REG_EIP];
     uint32_t sp = (uint32_t)uc->uc_mcontext.gregs[REG_ESP];
     if (sig == SIGTRAP && ps2_has(pc))
         pc--;               // past the breakpoint
+    // A call to where nothing is has not touched the caller's frame.
+    const uint32_t frame = guest_distance() && ps2_has(pc) ? (uint32_t)uc->uc_mcontext.gregs[REG_EBP] : 0;
 #endif
     if (sig == SIGUSR1) {
         describe(pc, 0, 0, 0, "the game thread is");
     } else {
         char what[64];
         snprintf(what, sizeof what, "signal %d (%s)", sig, strsignal(sig));
-        if (!ps2_has(pc))
+        if (!wanted(pc))
             log("source line of the fault: addr2line -f -C -e <rorpc> %08X", pc);
-        describe(pc, (uint32_t)(uintptr_t)si->si_addr, sp, 0, what);
+        describe(pc, (uint32_t)(uintptr_t)si->si_addr, sp, frame, what);
     }
+    // The library's backtrace looks at the instruction where the program stopped.
+    // Where the PS2's memory was, nothing can be read: the lines above will do.
+    if (guest_distance() && ps2_has(pc))
+        finish(EXIT_CRASH, "crash");
     // Not log_backtrace(): backtrace_symbols allocates, and the heap may be
     // what is broken.
     void *frames[32];

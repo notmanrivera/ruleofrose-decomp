@@ -65,7 +65,8 @@ static bool map_fixed(uint32_t addr, uint32_t size, std::string &err)
 #ifdef MAP_FIXED_NOREPLACE
     flags |= MAP_FIXED_NOREPLACE;
 #endif
-    // Not executable, except the code guest_code_install writes.
+    // Not executable, except the code guest_code_install writes (never with
+    // ROR_GUEST_MOVED).
     void *p = mmap((void *)(uintptr_t)addr, size, PROT_READ | PROT_WRITE, flags, -1, 0);
     if (p != (void *)(uintptr_t)addr) {
         char buf[256];
@@ -427,6 +428,13 @@ void guest_pointers_install() {}
 // addresses. The MIPS code there is useless here, so it is replaced by
 // breakpoints and, where we have the function, a jump to it. The VU1
 // microcode that follows (.vutext) is data for the game and stays.
+#ifdef ROR_GUEST_MOVED
+// Not here: every pointer to a function of ours has our address by now, and a
+// normal program of a PS Vita gets no memory to write code in. The MIPS code
+// stays as loaded, in memory that is not executable. A call that still goes to
+// an address of the PS2 stops there, and crash.cpp says which function it is.
+bool guest_code_install() { return true; }
+#else
 bool guest_code_install()
 {
     const uint32_t start = PS2_RAM + kHeaders, end = kGuestCodeEnd;
@@ -466,6 +474,7 @@ bool guest_code_install()
     return mprotect(guest_at(start), size, PROT_READ | PROT_WRITE | PROT_EXEC) == 0;
 #endif
 }
+#endif
 
 const char *guest_symbol(uint32_t addr, uint32_t *offset)
 {

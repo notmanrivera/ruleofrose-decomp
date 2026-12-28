@@ -137,7 +137,7 @@ void guest_vtables_install();                 // the ELF's vtables in the PC com
 void guest_member_pointers_install();         // the ELF's pointers to member functions, likewise
 void guest_pointers_install();                // GUEST_MOVED: every other pointer of the ELF's data, after those two
 const void *guest_function(uint32_t ps2);     // ours for the one that starts there, or null
-bool guest_code_install();                    // jumps from PS2 code addresses to the PC functions
+bool guest_code_install();                    // jumps from PS2 code addresses to the PC functions; nothing if GUEST_MOVED
 void ee_init();                               // the bridge for i3d functions still in asm (ee.cpp), before guest_code_install
 const char *guest_symbol(uint32_t addr, uint32_t *offset);  // function containing addr
 
