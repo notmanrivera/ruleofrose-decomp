@@ -38,8 +38,8 @@ extern "C" int sctLayerSearchGroups(SctLayer *self, int startGroup, int endGroup
 extern "C" void sctLayerSearchCells(SctLayer *self, SctCellSearchArg *arg);
 extern "C" SctArea *sctLayerFindArea(SctLayer *self, const char *name);
 extern "C" void __6WrdSrv(WrdSrv *self);
-extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy);
-extern "C" void func_0017E9D0(WrdSrv *self);
+extern "C" int wrdSetData(WrdSrv *self, WrdHeader *hdr, int copy);
+extern "C" void wrdFree(WrdSrv *self);
 extern "C" void func_0017F038(int init, int prio);
 
 extern "C" int sctLayerSetData(SctLayer *self, SctLayerHeader *hdr, int copy)
@@ -904,12 +904,12 @@ extern const SctRayTable c_sctRayTable = {
 WrdSrv::~WrdSrv()
 {
     m_vtbl = _vt$6WrdSrv;
-    func_0017E9D0(this);
+    wrdFree(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3118);
 
-extern "C" int func_0017E5C0(WrdSrv *self, int idx)
+extern "C" int wrdLoad(WrdSrv *self, int idx)
 {
     char buf[0x800];
 
@@ -949,19 +949,19 @@ extern "C" int func_0017E5C0(WrdSrv *self, int idx)
     req.m_unk04 = 0;
     reader.beginRead(&req, 0);
 
-    if (func_0017E798(self, (WrdHeader *)data, 1) == 0) {
+    if (wrdSetData(self, (WrdHeader *)data, 1) == 0) {
         D_006E9800.free(data);
         return 0;
     }
     return 1;
 }
 
-extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy)
+extern "C" int wrdSetData(WrdSrv *self, WrdHeader *hdr, int copy)
 {
     register int i PS2_REG("$7");
     WrdRoom *room;
 
-    func_0017E9D0(self);
+    wrdFree(self);
     self->m_states = (WrdRoomState *)D_006E9800.alloc(hdr->m_roomNum * sizeof(WrdRoomState), -1);
     memset(self->m_states, 0, hdr->m_roomNum * sizeof(WrdRoomState));
     if (copy != 0) {
@@ -1018,7 +1018,7 @@ extern "C" int func_0017E798(WrdSrv *self, WrdHeader *hdr, int copy)
     return 1;
 }
 
-extern "C" void func_0017E9D0(WrdSrv *self)
+extern "C" void wrdFree(WrdSrv *self)
 {
     if (self->m_states != 0) {
         D_006E9800.free(self->m_states);
@@ -1035,7 +1035,7 @@ extern "C" void func_0017E9D0(WrdSrv *self)
     self->m_flags = 0;
 }
 
-extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id)
+extern "C" WrdRoom *wrdGetRoom(WrdSrv *self, int id)
 {
     if (self->m_data == 0) {
         return 0;
@@ -1046,7 +1046,7 @@ extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id)
     return self->m_idTable[id];
 }
 
-extern "C" WrdRoom *func_0017EA84(WrdSrv *self, const char *name)
+extern "C" WrdRoom *wrdFindRoom(WrdSrv *self, const char *name)
 {
     if (self->m_data == 0) {
         return 0;
@@ -1064,43 +1064,43 @@ extern "C" WrdRoom *func_0017EA84(WrdSrv *self, const char *name)
     return 0;
 }
 
-extern "C" void func_0017EB3C(WrdSrv *self, float *out, int roomId, const float *in)
+extern "C" void wrdRoomToWorld(WrdSrv *self, float *out, int roomId, const float *in)
 {
     if (self->m_data != 0) {
-        WrdRoom *room = func_0017EA44(self, roomId);
+        WrdRoom *room = wrdGetRoom(self, roomId);
         out[0] = room->m_origin[0] + in[0];
         out[1] = room->m_origin[1] + in[1];
         out[2] = room->m_origin[2] + in[2];
     }
 }
 
-extern "C" void func_0017EBAC(WrdSrv *self, float *out, const float *in, int roomId)
+extern "C" void wrdWorldToRoom(WrdSrv *self, float *out, const float *in, int roomId)
 {
     if (self->m_data != 0) {
-        WrdRoom *room = func_0017EA44(self, roomId);
+        WrdRoom *room = wrdGetRoom(self, roomId);
         out[0] = in[0] - room->m_origin[0];
         out[1] = in[1] - room->m_origin[1];
         out[2] = in[2] - room->m_origin[2];
     }
 }
 
-extern "C" void func_0017EFF4(WrdSrv *self);   // below: clears every room's path state
+extern "C" void wrdClearMarks(WrdSrv *self);   // below: clears every room's path state
 // The shortest room path from in1 to in2 (a breadth-first walk over the
 // rooms' neighbours), into theOut from in1's end; 0 when there is none.
-extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut)
+extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut)
 {
     int list[2][64];
     int num[2];
     int i;
 
-    if (func_0017EA44(self, theStart) == 0) {
+    if (wrdGetRoom(self, theStart) == 0) {
         return 0;
     }
-    if (func_0017EA44(self, theEnd) == 0) {
+    if (wrdGetRoom(self, theEnd) == 0) {
         return 0;
     }
     if (theStart == theEnd) {
-        theOut->m_rooms[0] = func_0017EA44(self, theEnd);
+        theOut->m_rooms[0] = wrdGetRoom(self, theEnd);
         theOut->m_count = 1;
         return 1;
     }
@@ -1108,18 +1108,18 @@ extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath
     memset(pNum, 0, sizeof(num));
     int cur = 0;
     int limit = self->m_data->m_roomNum + 1;
-    func_0017EFF4(self);
-    WrdRoom *room = func_0017EA44(self, theEnd);
+    wrdClearMarks(self);
+    WrdRoom *room = wrdGetRoom(self, theEnd);
     room->m_state->m_flags |= 1;
     room->m_state->m_dist = 0;
     list[cur][0] = theEnd;
     pNum[cur] = 1;
     while (num[cur] > 0) {
         for (int n = 0; n < num[cur]; n++) {
-            room = func_0017EA44(self, list[cur][n]);
+            room = wrdGetRoom(self, list[cur][n]);
             if (room->m_id != theStart && room->m_state->m_dist < limit) {
                 for (int k = 0; k < room->m_neighborNum; k++) {
-                    WrdRoom *next = func_0017EA44(self, room->m_neighbors[k]);
+                    WrdRoom *next = wrdGetRoom(self, room->m_neighbors[k]);
                     if ((next->m_state->m_flags & 1) == 0 || room->m_state->m_dist + 1 < next->m_state->m_dist) {
                         for (i = 0; i < num[cur]; i++) {
                             if (list[cur][i] == next->m_id) {
@@ -1157,16 +1157,16 @@ extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath
         return 0;
     }
     theOut->m_count = 0;
-    room = func_0017EA44(self, theStart);
+    room = wrdGetRoom(self, theStart);
     while (room->m_id != theEnd) {
         theOut->m_rooms[theOut->m_count++] = room;
-        room = func_0017EA44(self, room->m_state->m_prev);
+        room = wrdGetRoom(self, room->m_state->m_prev);
     }
     theOut->m_rooms[theOut->m_count++] = room;
     return 1;
 }
 
-extern "C" void func_0017EFF4(WrdSrv *self)
+extern "C" void wrdClearMarks(WrdSrv *self)
 {
     WrdRoomState *st = self->m_states;
     int i;

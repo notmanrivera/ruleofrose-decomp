@@ -1684,9 +1684,9 @@ extern "C" int mapGetName(GamMapObj *arg0, unsigned int arg1, int arg2)
 
     if (gamGetMapNo(&D_007812C0) != -1) {
         if (arg2 == -1) {
-            info = func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
+            info = wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
         } else {
-            info = func_0017EA44(&D_00298EE0, arg2);
+            info = wrdGetRoom(&D_00298EE0, arg2);
         }
         if (info != 0) {
             switch (arg1) {
@@ -1710,7 +1710,7 @@ extern "C" float mapGetOriginX(GamMapObj *)
     float var_f0;
     WrdRoom *info;
 
-    info = func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
+    info = wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
     var_f0 = 0.0f;
     if (info != 0) {
         var_f0 = info->m_origin[0];
@@ -1723,7 +1723,7 @@ extern "C" float mapGetOriginZ(GamMapObj *)
     float var_f0;
     WrdRoom *info;
 
-    info = func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
+    info = wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
     var_f0 = 0.0f;
     if (info != 0) {
         var_f0 = info->m_origin[2];
@@ -1737,13 +1737,13 @@ extern "C" void mapConvertPos(GamMapObj *arg0, unsigned int arg1, float *arg2, i
 
     switch (arg1) {
     case 0:
-        func_0017EBAC(&D_00298EE0, arg2, (const float *)arg3, gamGetMapNo(&D_007812C0));
+        wrdWorldToRoom(&D_00298EE0, arg2, (const float *)arg3, gamGetMapNo(&D_007812C0));
         return;
     case 1:
-        func_0017EB3C(&D_00298EE0, arg2, gamGetMapNo(&D_007812C0), (const float *)arg3);
+        wrdRoomToWorld(&D_00298EE0, arg2, gamGetMapNo(&D_007812C0), (const float *)arg3);
         return;
     case 2:
-        info = func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
+        info = wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
         arg2[0] = info->m_origin[0];
         arg2[1] = 0.0f;
         arg2[2] = info->m_origin[2];
@@ -1788,7 +1788,7 @@ extern "C" void mapToScreen(GamMapObj *arg0, int arg1, const float *arg2, float 
 extern "C" void mapReadInfo(GamMapObj *arg0, void *)
 {
     WrdRoom *info =
-        func_0017EA44(&D_00298EE0, gamGetMapNo(&D_007812C0));
+        wrdGetRoom(&D_00298EE0, gamGetMapNo(&D_007812C0));
     if (info == 0) {
         arg0->m_unk1D0 = 0;
         return;

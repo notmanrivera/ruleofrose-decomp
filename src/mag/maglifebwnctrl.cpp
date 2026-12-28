@@ -564,8 +564,8 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE48);
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE60);
 
 extern "C" int func_001034B8();
-extern "C" void func_0017EB3C(WrdSrv *, float *, int, const float *);
-extern "C" int func_0017EC1C(WrdSrv *, int, int, WrdRoomPath *);
+extern "C" void wrdRoomToWorld(WrdSrv *, float *, int, const float *);
+extern "C" int wrdFindRoomPath(WrdSrv *, int, int, WrdRoomPath *);
 extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
 {
     arg1->m_mission = MISSION_FIND;
@@ -579,7 +579,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         int area = func_001034B8();
         DogVector pos;
         DogVector bwnpos(*arg1->m_bwn->getActorPosPtr());
-        func_0017EB3C(&D_00298EE0, &pos.m_x, area, &bwnpos.m_x);
+        wrdRoomToWorld(&D_00298EE0, &pos.m_x, area, &bwnpos.m_x);
         ObjStat *obj = (ObjStat *)func_001267D8((int)arg0, (int)&arg1->m_find, area, (int)&pos);
         if (obj == 0) {
             work2 = 0;
@@ -615,7 +615,7 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
             }
         } else {
             WrdRoomPath areapath;
-            if (func_0017EC1C(&D_00298EE0, area, objArea, &areapath) == 0) {
+            if (wrdFindRoomPath(&D_00298EE0, area, objArea, &areapath) == 0) {
                 work2 = 1;
                 work = 0xC;
                 return;

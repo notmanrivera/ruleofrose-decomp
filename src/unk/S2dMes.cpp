@@ -636,7 +636,7 @@ extern "C" int s2dMesStepRoomName(S2dMes *arg0)
         mes->m_unk40 = 6;
         mes->m_text[0] = 0;
         const char *name = 0;
-        WrdRoom *info = func_0017EA44(&D_00298EE0, mes->m_unk93C);
+        WrdRoom *info = wrdGetRoom(&D_00298EE0, mes->m_unk93C);
         if (info != 0) {
             name = info->m_strings[2];
         }

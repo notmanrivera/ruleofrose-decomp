@@ -680,7 +680,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB418);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB438);
 
-extern "C" int func_0017E5C0(WrdSrv *, int);
+extern "C" int wrdLoad(WrdSrv *, int);
 extern "C" int objSave(ObjStat *, ObjStatSave *);
 extern "C" void scrLoadWorld(ScrMan *, ScrBlock18000 *);
 extern "C" void func_001C46F4(GamMan *, void *);
@@ -693,7 +693,7 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
     GamSndMan *sound = self->getGamSnd();
     gamSndCloseBank(sound, 0xC);
     gamSndCloseBank(sound, 0x1F);
-    func_0017E5C0(&D_00298EE0, chapter);
+    wrdLoad(&D_00298EE0, chapter);
     self->setSysFlg2(0x3800);
     sound->m_mode = 1;
     if (self->m_chapter == 6 && D_007B2060->chkFlag(15)) {
@@ -1266,7 +1266,7 @@ extern "C" void func_001C46F4(GamMan *, void *) {
 
 extern "C" void gamShowMapName(GamMan *arg0)
 {
-    if (func_0017EA44(&D_00298EE0, arg0->m_mapNo) != 0) {
+    if (wrdGetRoom(&D_00298EE0, arg0->m_mapNo) != 0) {
         sprintf(D_006E9640, "%s #f060 \n", mapGetName(static_cast<GamMapObj *>(arg0->getMapObjPtr()), 2, -1));
         GamMsgRect param;
         param.m_x = 0x30;
@@ -2006,7 +2006,7 @@ extern "C" int gamGetPlaceNo(GamMan *self)
     if (self->m_mapNo == -1 || (self->m_sysFlg2 & 0x2000)) {
         return -1;
     }
-    WrdRoom *info = func_0017EA44(&D_00298EE0, self->m_mapNo);
+    WrdRoom *info = wrdGetRoom(&D_00298EE0, self->m_mapNo);
     if (info == 0) {
         return -1;
     }

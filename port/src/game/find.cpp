@@ -14,7 +14,7 @@
 
 extern "C" int func_001034B8();             // the room they are in
 extern "C" void func_0012A56C(MagLifeBwnCtrl *self, int theMode, int theData, int theForce);
-extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
+extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
 extern "C" int scePrintf(const char *format, ...);
 extern "C" float tanf(float);
 extern "C" float fabsf(float);
@@ -59,7 +59,7 @@ static void tellTrail(MagLifeBwnCtrl *brown, const DogVector &pos)
 {
     const int here = func_001034B8();
     float world[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-    func_0017EB3C(&D_00298EE0, world, here, &pos.m_x);
+    wrdRoomToWorld(&D_00298EE0, world, here, &pos.m_x);
     ObjStat *thing = utlFindNearest(&brown->m_find, world, here);
     if (thing == 0)
         return;
@@ -67,7 +67,7 @@ static void tellTrail(MagLifeBwnCtrl *brown, const DogVector &pos)
     WrdRoomPath way;
     if (there == here)
         ror_notice("The trail ends in this room");
-    else if (func_0017EC1C(&D_00298EE0, here, there, &way) && way.m_count >= 2)
+    else if (wrdFindRoomPath(&D_00298EE0, here, there, &way) && way.m_count >= 2)
         say("The trail goes on to %s", way.m_rooms[1]);
 }
 

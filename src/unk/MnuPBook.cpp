@@ -178,7 +178,7 @@ extern "C" void mnuMapLoad(MnuMap *self)
     int height;
     GamMan *game = &D_007812C0;
     GamMapObj *mapObj = (GamMapObj *)game->getMapObjPtr();
-    WrdRoom *room = func_0017EA44(&D_00298EE0, gamGetMapNo(game));
+    WrdRoom *room = wrdGetRoom(&D_00298EE0, gamGetMapNo(game));
 
     self->m_unk124 = self->m_unk128 = 0.0f;
     self->m_animLen = 1;
@@ -970,7 +970,7 @@ extern "C" void mnuMapWorldToPicture(int arg0, float *arg1)
     int map = gamGetPlaceNo(&D_007812C0);
     int mode = mapGetFloor((GamMapObj *)mapObj);
     int id = gamGetMapNo(reinterpret_cast<GamMan *>(&D_007812C0));
-    WrdRoom *obj = func_0017EA44(&D_00298EE0, id);
+    WrdRoom *obj = wrdGetRoom(&D_00298EE0, id);
     if (map != -1) {
         PBookMapCoords *row = &table.row[map];
         if (map == 0 && mode == 3) {

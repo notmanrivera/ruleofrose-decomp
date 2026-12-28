@@ -111,7 +111,7 @@ ObjStat *utlFindFirst(UtlFind *theFind)
 class WrdSrv;
 #include "unk/WrdSrv.h"
 extern "C" {
-// func_0017EB3C (thePos in theArea, in world coordinates) is declared in
+// wrdRoomToWorld (thePos in theArea, in world coordinates) is declared in
 // unk/WrdSrv.h.
 // debug/mimu_debug: formats a vector's four numbers (and prints nothing).
 void func_00215BB4(float *v);
@@ -185,7 +185,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
             float *w = wpos;
             w[0] = w[1] = w[2] = 0.0f;
             w[3] = 1.0f;
-            func_0017EB3C(&D_00298EE0, w, area, pos);
+            wrdRoomToWorld(&D_00298EE0, w, area, pos);
             float dx = thePos[0] - wpos[0];
             float dy = thePos[1] - wpos[1];
             float dz = thePos[2] - wpos[2];

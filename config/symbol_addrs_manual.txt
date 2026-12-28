@@ -4015,3 +4015,13 @@ sctLayerIsLineClear = 0x0017E0A8; // type:func
 sctLayerFindArea = 0x0017E3D8; // type:func
 sctLayerSetFlags = 0x0017E464; // type:func
 sctLayerClearFlags = 0x0017E4D0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): WrdSrv: the rooms of a chapter.
+wrdLoad = 0x0017E5C0; // type:func
+wrdSetData = 0x0017E798; // type:func
+wrdFree = 0x0017E9D0; // type:func
+wrdGetRoom = 0x0017EA44; // type:func
+wrdFindRoom = 0x0017EA84; // type:func
+wrdRoomToWorld = 0x0017EB3C; // type:func
+wrdWorldToRoom = 0x0017EBAC; // type:func
+wrdFindRoomPath = 0x0017EC1C; // type:func
+wrdClearMarks = 0x0017EFF4; // type:func

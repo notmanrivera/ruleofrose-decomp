@@ -1118,7 +1118,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         trgCallAtPc(D_007812C0.getTrgMan());
         break;
     case 34: {
-        if (func_0017EA44(&D_00298EE0, theArg1)) {
+        if (wrdGetRoom(&D_00298EE0, theArg1)) {
             if (!D_007812C0.chkSysFlg2(0x2000)) {
                 if (D_007812C0.chkSysFlg2(0x4000)) {
                     D_007812C0.unsetSysFlg2(0x4000);

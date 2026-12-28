@@ -51,7 +51,7 @@ static bool carries(int uid)
 static void leadsTo(const DOOR_OBJ *door, char *out)
 {
     const int id = door->m_unk2C == D_007812C0.m_mapNo || door->m_unk2C == NO_ROOM ? door->m_unk28 : door->m_unk2C;
-    const WrdRoom *room = func_0017EA44(&D_00298EE0, id);
+    const WrdRoom *room = wrdGetRoom(&D_00298EE0, id);
     int n = 0;
     if (room != 0 && room->m_strings[2] != 0)
         for (const char *c = ror_text(room->m_strings[2]); ror_plain(*c) && n < 40; c++)
@@ -75,7 +75,7 @@ void ror_enhance_map(const MnuMapEntry *page, const float *view, float scale)
     for (int i = 0; i < D_007812C0.m_doorObjHead->m_unk08 && num < MARKS; i++, door++) {
         if (!(door->m_unk04 & DOOR_LEAF) || (door->m_unk28 == NO_ROOM && door->m_unk2C == NO_ROOM))
             continue;
-        const WrdRoom *room = func_0017EA44(&D_00298EE0, door->m_unk28 != NO_ROOM ? door->m_unk28 : door->m_unk2C);
+        const WrdRoom *room = wrdGetRoom(&D_00298EE0, door->m_unk28 != NO_ROOM ? door->m_unk28 : door->m_unk2C);
         if (room == 0 || room->m_unk18[1] != page->m_room || room->m_unk18[0] != page->m_floor)
             continue;
         const bool used = door->m_unk04 & DOOR_USED, locked = door->m_unk04 & DOOR_LOCK;

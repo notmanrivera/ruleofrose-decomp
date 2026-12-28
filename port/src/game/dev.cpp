@@ -22,9 +22,9 @@ extern "C" void gamClearItemAt(GamMan *self, int place);
 extern "C" void gamSetFindTarget(GamMan *self, unsigned short theA);
 extern "C" int gamQueryDoor(GamMan *self, int id, int what, void *a, void *b);
 extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
-extern "C" WrdRoom *func_0017EA44(WrdSrv *, int);
+extern "C" WrdRoom *wrdGetRoom(WrdSrv *, int);
 extern "C" ObjStat *func_00102D54(int uid);
-extern "C" int func_0017EC1C(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
+extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
 extern "C" const char *seqGetDir();
 
 enum { THINGS = 0xA00, CHANGING = 2, SAME_PLACE = (int)0xCCCCCCCD, SEARCH = 512 };
@@ -33,7 +33,7 @@ static bool hasRoom(int id)
 {
     char path[64];
     const int w = D_007812C0.m_chapter;
-    if (id < 0 || id >= SEARCH || func_0017EA44(&D_00298EE0, id) == 0)
+    if (id < 0 || id >= SEARCH || wrdGetRoom(&D_00298EE0, id) == 0)
         return false;
     sprintf(path, "data/%s/W%03d/A%03d/A%03d.ARA", seqGetDir(), w, id, id);
     return ror_file_exists(path) != 0;
@@ -98,7 +98,7 @@ const char *ror_dev_name(int kind, int which)
 {
     if (kind == ROR_DEV_THING)
         return thingName(which);
-    const WrdRoom *room = func_0017EA44(&D_00298EE0, which);
+    const WrdRoom *room = wrdGetRoom(&D_00298EE0, which);
     return room == 0 ? 0 : room->m_strings[2] != 0 ? room->m_strings[2] : room->m_name;
 }
 
@@ -121,8 +121,8 @@ static void tellSmells()
                 continue;
             WrdRoomPath way;
             const int there = utlFindGetArea(thing);
-            const WrdRoom *room = there < 0 ? 0 : func_0017EA44(&D_00298EE0, there);
-            const int rooms = room == 0 ? -1 : there == D_007812C0.m_mapNo ? 1 : func_0017EC1C(&D_00298EE0, D_007812C0.m_mapNo, there, &way) ? way.m_count : 0;
+            const WrdRoom *room = there < 0 ? 0 : wrdGetRoom(&D_00298EE0, there);
+            const int rooms = room == 0 ? -1 : there == D_007812C0.m_mapNo ? 1 : wrdFindRoomPath(&D_00298EE0, D_007812C0.m_mapNo, there, &way) ? way.m_count : 0;
             scePrintf("smell: %s", thingName(uid));
             scePrintf("smell:   -> %s in %d", thingName(find.m_uid[i]) ? thingName(find.m_uid[i]) : "?", there);
             scePrintf("smell:   %s, %d rooms", room && room->m_name ? room->m_name : "nowhere", rooms);

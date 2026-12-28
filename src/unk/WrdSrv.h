@@ -188,12 +188,12 @@ extern "C" void sctMapFindCells(SctMap *self, float *thePos, SctCell **theCells,
 extern "C" float sctLayerGetHeight(float theMargin, SctLayer *theLayer, int theCellId, const float *thePos);
 
 // The room with the given id, or 0 (unk/WrdSrv.cpp).
-extern "C" WrdRoom *func_0017EA44(WrdSrv *self, int id);
+extern "C" WrdRoom *wrdGetRoom(WrdSrv *self, int id);
 
-// theOut = theIn plus room theRoomId's origin (func_0017EB3C), or minus it
-// (func_0017EBAC); nothing when no world is loaded (unk/WrdSrv.cpp).
-extern "C" void func_0017EB3C(WrdSrv *self, float *theOut, int theRoomId, const float *theIn);
-extern "C" void func_0017EBAC(WrdSrv *self, float *theOut, const float *theIn, int theRoomId);
+// theOut = theIn plus room theRoomId's origin (wrdRoomToWorld), or minus it
+// (wrdWorldToRoom); nothing when no world is loaded (unk/WrdSrv.cpp).
+extern "C" void wrdRoomToWorld(WrdSrv *self, float *theOut, int theRoomId, const float *theIn);
+extern "C" void wrdWorldToRoom(WrdSrv *self, float *theOut, const float *theIn, int theRoomId);
 
 // SctLayer's destructor, // written as a function: g++ 2.96 sets the vtable, then deletes with bit 0.
 extern "C" void dtor_8SctLayer(SctLayer *self, int theFlags) asm("_$_8SctLayer");

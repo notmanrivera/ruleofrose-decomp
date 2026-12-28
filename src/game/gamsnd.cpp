@@ -531,7 +531,7 @@ extern "C" void gamSnd3DSetRelative(GamSndMan *, GamSnd3D *item, const TskVec4 *
 extern "C" void gamSndAddSeAt(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = gamGetMapNo(&D_007812C0);
-    WrdRoom *entry = func_0017EA44(&D_00298EE0, scene);
+    WrdRoom *entry = wrdGetRoom(&D_00298EE0, scene);
     if (entry) {
         GamSnd3D item;
         item.scene = scene;
@@ -646,7 +646,7 @@ extern "C" void gamSndRemoveSeOn(GamSndMan *arg0, int arg1) {
 extern "C" void gamSndAddStreamAt(GamSndMan *self, unsigned int id, EffVec3 *position, int scene, int flags)
 {
     if (scene == -1) scene = gamGetMapNo(&D_007812C0);
-    WrdRoom *entry = func_0017EA44(&D_00298EE0, scene);
+    WrdRoom *entry = wrdGetRoom(&D_00298EE0, scene);
     if (entry) {
         GamSnd3D item;
         item.flags = flags | 1;
@@ -841,7 +841,7 @@ extern "C" void gamSndUpdatePlaced(GamSndMan *self, EffVec3 *position)
     if (self->m_unk1870&1) return;
     if ((int)D_007812C0.m_sysFlg2>=0) {
         int scene=gamGetMapNo(&D_007812C0);
-        WrdRoom *obj=func_0017EA44(&D_00298EE0,scene);
+        WrdRoom *obj=wrdGetRoom(&D_00298EE0,scene);
         if (obj) {
             memset(nearest,0,0x10);
             GamList<GamSnd3D>::iterator it, end;

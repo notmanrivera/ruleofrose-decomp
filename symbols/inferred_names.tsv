@@ -556,8 +556,15 @@ address	name	confidence	their_description
 0x0017e3d8	sctLayerFindArea	high	A named area [task 37]
 0x0017e464	sctLayerSetFlags	high	Sets flags on its cells [task 37]
 0x0017e4d0	sctLayerClearFlags	high	Clears them [task 37]
-0x0017e5c0	loadMapMetadata	medium	Non-99 chapter loads a part of data/wrd/WRD.BIN
-0x0017ea44	getMapRecord	high	Bounded map-ID table lookup (owner +4 -> table +8)
+0x0017e5c0	wrdLoad	high	Reads a chapter's rooms from data/wrd/WRD.BIN (R33: loadMapMetadata) [task 37]
+0x0017e798	wrdSetData	high	Takes the data, copied or not, and turns its offsets into pointers [task 37]
+0x0017e9d0	wrdFree	high	Frees the rooms' data and states [task 37]
+0x0017ea44	wrdGetRoom	high	A room by its map number (R33: getMapRecord) [task 37]
+0x0017ea84	wrdFindRoom	high	A room by its name [task 37]
+0x0017eb3c	wrdRoomToWorld	high	A place of a room to the world [task 37]
+0x0017ebac	wrdWorldToRoom	high	And back [task 37]
+0x0017ec1c	wrdFindRoomPath	high	The shortest path from room to room [task 37]
+0x0017eff4	wrdClearMarks	high	Clears the search's marks [task 37]
 0x0017f0d0	sndCtor	high	Constructor: no slot used, no bank open (R33: sndManCtor) [task 37]
 0x0017f13c	sndDtor	high	Destructor [task 37]
 0x0017f164	sndInit	high	Marks it ready and starts the sound system (R33: sndEnable) [task 37]

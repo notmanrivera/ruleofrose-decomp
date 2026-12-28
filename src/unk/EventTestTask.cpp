@@ -232,8 +232,8 @@ extern "C" void func_00216AD0(EventTestTask *self)
                 }
 
                 int area = gamGetMapNo(&D_007812C0);
-                if (func_0017EA44(&D_00298EE0, area) != 0) {
-                    func_0017EB3C(&D_00298EE0, pcPos, area, pcPos);
+                if (wrdGetRoom(&D_00298EE0, area) != 0) {
+                    wrdRoomToWorld(&D_00298EE0, pcPos, area, pcPos);
                     sprintf(buf, "%7.1f %7.1f %7.1f",
                         (double)pcPos[0], (double)pcPos[1], (double)pcPos[2]);
                 } else {
