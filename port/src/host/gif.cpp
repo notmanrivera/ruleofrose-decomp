@@ -177,7 +177,7 @@ static void run_frame(Job &j)
         gs_try();
         run_packets(now.packets, b.mid);
         GsPicture &p = b.picture[b.last ^= 1];
-        p.slot = 4 + b.last;
+        p.slot = g_opt.shots.empty() ? 4 + b.last : -1;     // --screenshots shows it too
         p.dispfb = shown[0];
         p.display = shown[1];
         p.smode2 = shown[2];

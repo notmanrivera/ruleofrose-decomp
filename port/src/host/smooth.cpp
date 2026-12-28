@@ -47,6 +47,33 @@ template <class Each> static void walk(const uint32_t *p, uint32_t qwords, Each 
     }
 }
 
+// A tag's data may go on in the next packets of its path, as the pixels of a
+// texture do: those come without a tag, and are neither tags nor vertices. How
+// many quadwords at the start of each packet are such, and where the rest is.
+struct Part { uint32_t at, qwords; };
+static void parts(const Frame &f, std::vector<Part> &out)
+{
+    uint32_t left[4] = {};
+    out.resize(f.packets.size());
+    for (size_t k = 0; k < out.size(); k++) {
+        const Packet &p = f.packets[k];
+        uint32_t &more = left[p.path & 3];
+        if (p.path == 1)
+            more = 0;                   // XGKICK starts a packet
+        uint32_t n = std::min(more, p.qwords);
+        out[k] = Part{p.at + 4 * n, p.qwords - n};
+        more -= n;
+        while (n < p.qwords) {
+            const uint32_t *t = &f.data[p.at + 4 * n++];
+            const uint32_t loops = t[0] & 0x7FFF, flg = t[1] >> 26 & 3, regs = t[1] >> 28 ? t[1] >> 28 : 16;
+            const uint32_t all = flg == 0 ? loops * regs : flg == 1 ? (loops * regs + 1) / 2 : loops;
+            const uint32_t here = std::min(all, p.qwords - n);
+            n += here;
+            more = all - here;
+        }
+    }
+}
+
 static uint64_t shape(const uint32_t *p, uint32_t qwords)
 {
     uint64_t h = 14695981039346656037ull;
@@ -80,20 +107,55 @@ static bool same_texture(const uint32_t *a, const uint32_t *b, uint32_t qwords)
 
 static int delta(uint32_t a, uint32_t b) { return (int)(b & 0xFFFF) - (int)(a & 0xFFFF); }
 
+// Which vertices some triangle is drawn with: a strip's vertex is in the
+// triangles that it and the next two end, and bit 15 of the last word says that
+// one is not drawn. The others can be anywhere, as what is behind the camera.
+static void drawn(const uint32_t *p, uint32_t qwords, std::vector<uint8_t> &out)
+{
+    out.clear();
+    walk(p, qwords, [&](int reg, uint32_t at) {
+        if (reg == 4 || reg == 5)
+            out.push_back(p[at + 3] >> 15 & 1 ? 0 : 1);
+    });
+    for (size_t k = 0; k < out.size(); k++)
+        out[k] = out[k] || (k + 1 < out.size() && out[k + 1]) || (k + 2 < out.size() && out[k + 2]);
+}
+static std::vector<uint8_t> g_in_a, g_in_b;     // of the packet's two versions
+
+// Whether the packet went from `a` to `b` as one thing: not far, and its
+// vertices much alike. What does not is another part of the same model.
 static bool near(const uint32_t *a, const uint32_t *b, uint32_t qwords)
 {
-    int seen = 0, close = 0;
+    drawn(a, qwords, g_in_a);
+    drawn(b, qwords, g_in_b);
+    if (g_in_a != g_in_b)
+        return false;                           // some of it went behind the camera
+    size_t v = 0;
+    int low[4] = {1 << 20, 1 << 20, 1 << 20, 1 << 20}, high[4] = {-(1 << 20), -(1 << 20), -(1 << 20), -(1 << 20)};
     walk(a, qwords, [&](int reg, uint32_t at) {
-        if ((reg != 4 && reg != 5) || ((a[at + 3] | b[at + 3]) >> 15 & 1))
+        if (reg != 4 && reg != 5)
             return;
-        seen++;
-        close += abs(delta(a[at], b[at])) < kFar && abs(delta(a[at + 1], b[at + 1])) < kFar;
+        if (!g_in_b[v++])
+            return;
+        const int now[4] = {delta(a[at], b[at]), delta(a[at + 1], b[at + 1]), (int)(b[at] & 0xFFFF), (int)(b[at + 1] & 0xFFFF)};
+        for (int k = 0; k < 4; k++) {
+            low[k] = std::min(low[k], now[k]);
+            high[k] = std::max(high[k], now[k]);
+        }
     });
-    return close * 10 >= seen * 9;
+    if (high[0] < low[0])
+        return true;                            // nothing to move
+    const int size = std::max(high[2] - low[2], high[3] - low[3]);
+    for (int k = 0; k < 2; k++)
+        if (low[k] <= -kFar || high[k] >= kFar || high[k] - low[k] > 8 * 16 + size / 4)
+            return false;
+    return true;
 }
 
 static void half(const uint32_t *a, const uint32_t *b, uint32_t *to, uint32_t qwords, bool texture)
 {
+    drawn(b, qwords, g_in_b);                   // and in `a`: see near
+    size_t v = 0;
     walk(b, qwords, [&](int reg, uint32_t at) {
         const uint32_t *p = a + at, *q = b + at;
         uint32_t *o = to + at;
@@ -108,7 +170,7 @@ static void half(const uint32_t *a, const uint32_t *b, uint32_t *to, uint32_t qw
                     o[k] = as_word((as_float(p[k]) + as_float(q[k])) / 2);
             break;
         case 4: case 5:
-            if ((p[3] ^ q[3]) >> 15 & 1 || abs(delta(p[0], q[0])) >= kFar || abs(delta(p[1], q[1])) >= kFar)
+            if (!g_in_b[v++])
                 break;
             for (int k = 0; k < 2; k++)
                 o[k] = (q[k] & 0xFFFF0000) | ((p[k] & 0xFFFF) + (q[k] & 0xFFFF)) / 2;
@@ -179,14 +241,15 @@ private:
 // The shapes of a frame's packets, with their model data and without.
 struct Shapes {
     std::vector<uint64_t> any, own;
+    std::vector<Part> part;
     void of(const Frame &f)
     {
         any.resize(f.packets.size());
         own.resize(f.packets.size());
+        parts(f, part);
         for (size_t k = 0; k < any.size(); k++) {
-            const Packet &p = f.packets[k];
-            any[k] = shape(&f.data[p.at], p.qwords);
-            own[k] = any[k] ^ (p.from + 1) * 0x9E3779B97F4A7C15ull;
+            any[k] = shape(f.data.data() + part[k].at, part[k].qwords);
+            own[k] = any[k] ^ (f.packets[k].from + 1) * 0x9E3779B97F4A7C15ull;
         }
     }
 };
@@ -226,7 +289,7 @@ bool smooth_between(const Frame &was, const Frame &now, std::vector<uint32_t> &m
             if (pair[k] >= 0)
                 continue;
             left = true;
-            const Packet &p = now.packets[k];
+            const Part &p = b.part[k];
             const auto it = known.find(key[k]);
             if (it == known.end())
                 continue;
@@ -237,7 +300,7 @@ bool smooth_between(const Frame &was, const Frame &now, std::vector<uint32_t> &m
                 continue;
             }
             for (uint32_t i = l.next; i < l.old.size() && i < l.next + kAhead; i++)
-                if (same_texture(&was.data[was.packets[l.old[i]].at], &now.data[p.at], p.qwords)) {
+                if (same_texture(was.data.data() + a.part[l.old[i]].at, now.data.data() + p.at, p.qwords)) {
                     pair[k] = (int)l.old[i];
                     exact[k] = used[l.old[i]] = 1;
                     l.next = i + 1;
@@ -248,12 +311,12 @@ bool smooth_between(const Frame &was, const Frame &now, std::vector<uint32_t> &m
             break;
     }
     for (uint32_t k = 0; k < n; k++) {
-        const Packet &p = now.packets[k];
+        const Part &p = b.part[k];
         all += (int)p.qwords;
         if (pair[k] < 0)
             continue;
         found += (int)p.qwords;
-        ok[k] = near(&was.data[was.packets[pair[k]].at], &now.data[p.at], p.qwords);
+        ok[k] = near(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, p.qwords);
         far += ok[k] ? 0 : (int)p.qwords;
     }
     static const bool tell = getenv("ROR_SMOOTH_LOG") != nullptr;
@@ -265,17 +328,19 @@ bool smooth_between(const Frame &was, const Frame &now, std::vector<uint32_t> &m
     mid = now.data;
     for (uint32_t k = 0; k < n; k++)
         if (ok[k]) {
-            const Packet &p = now.packets[k];
-            half(&was.data[was.packets[pair[k]].at], &now.data[p.at], &mid[p.at], p.qwords, exact[k]);
+            const Part &p = b.part[k];
+            half(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, mid.data() + p.at, p.qwords, exact[k]);
         }
     static Places places;
     places.clear(now.data.size() / 12);
     for (int sure = 1; sure >= 0; sure--)
         for (uint32_t k = 0; k < n; k++)
             if ((ok[k] && exact[k]) == (sure == 1)) {
-                const Packet &p = now.packets[k];
-                walk(&now.data[p.at], p.qwords, [&](int reg, uint32_t at) {
-                    if (reg == 4 || reg == 5)
+                const Part &p = b.part[k];
+                drawn(now.data.data() + p.at, p.qwords, g_in_b);
+                size_t v = 0;
+                walk(now.data.data() + p.at, p.qwords, [&](int reg, uint32_t at) {
+                    if ((reg == 4 || reg == 5) && g_in_b[v++])
                         places.weld(reg, &now.data[p.at + at], &mid[p.at + at], ok[k]);
                 });
             }

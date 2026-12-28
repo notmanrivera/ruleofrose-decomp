@@ -1737,9 +1737,16 @@ static void hw_scene_done()
     if (s.frame && s.triangles > 300) {
         hw_flush();
         s.frame->scene = g_hw_pictures + 1;
-        const float slope = s.q1 > s.q0 * 1.5f ? (s.z1 - s.z0) / (s.q1 - s.q0) : 0;
+        // How depth goes with distance: the camera's, so a picture half way
+        // between two takes it from the one before. Its own vertices are
+        // averages, whose depth and q do not agree.
+        static float slope, zero;
+        if (!g_try.on) {
+            slope = s.q1 > s.q0 * 1.5f ? (s.z1 - s.z0) / (s.q1 - s.q0) : 0;
+            zero = s.z0 - slope * s.q0;
+        }
         if (g_enhance.corners != 0.0f && slope > 0 && s.depth->image >= 0 && s.frame->image >= 0)
-            gl_corners(s.frame->image, s.depth->image, s.rows, s.z0 - slope * s.q0, slope, ror_wide() ? 14.0f / 9 : 7.0f / 6, g_enhance.corners);
+            gl_corners(s.frame->image, s.depth->image, s.rows, zero, slope, ror_wide() ? 14.0f / 9 : 7.0f / 6, g_enhance.corners);
     }
     s.frame = nullptr;
     s.triangles = 0;
