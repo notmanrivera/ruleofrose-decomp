@@ -75,77 +75,77 @@ static int s_weaponPack[4] = { 0, 3, 2, 1 };
 extern const float g_healthSpeed[5];
 const float g_healthSpeed[5] = { 1.0f, 1.0f, 1.0f, 0.0f, 0.0f };
 
-extern "C" float pcGetMotionSpeed(MagLifePC *arg0)
+extern "C" float pcGetMotionSpeed(MagLifePC *pc)
 {
-    float temp_f20;
+    float healthSpeed;
 
-    if ((unsigned int) arg0->m_health_stat >= 5U) {
+    if ((unsigned int) pc->m_health_stat >= 5U) {
         ror_assert(__FILE__, 0x69, "0 <= m_health_stat && m_health_stat < HEALTH_END");
     }
-    temp_f20 = g_healthSpeed[(unsigned int) arg0->m_health_stat];
-    return temp_f20 * arg0->m_actor->getMotionFrameSpeed();
+    healthSpeed = g_healthSpeed[(unsigned int) pc->m_health_stat];
+    return healthSpeed * pc->m_actor->getMotionFrameSpeed();
 }
 
-extern "C" int func_0011D790(MagLifePC *arg0, int arg1, int arg2, int arg3, int arg4, float fparg0)
+extern "C" int func_0011D790(MagLifePC *pc, int motionNo, int loopCnt, int blendMotion, int blendFlag, float fparg0)
 {
     ror_assert(__FILE__, 0xBA, "0");
     return -1;
 }
 
-extern "C" int pcPlayMotion(MagLifePC *arg0, const char *theMotion, int arg2, const char *arg3, int arg4, float fparg0)
+extern "C" int pcPlayMotion(MagLifePC *pc, const char *theMotion, int loopCnt, const char *blendMotion, int blendFlag, float fparg0)
 {
     if (theMotion == 0) {
         ror_assert(__FILE__, 0xC5, "theMotion");
     }
-    if (arg0->m_actor == 0) {
+    if (pc->m_actor == 0) {
         ror_assert(__FILE__, 0xC6, "m_actor");
     }
-    int var_v0 = -1;
-    if (theMotion != 0 && arg0->m_actor != 0) {
-        int var_s0;
-        int var_s5 = -1;
-        if (arg0->m_ctrlMode == 2) {
-            char *temp_s3 = &s_jnfcName[5];
-            char *temp_s6 = s_jnfcName;
-            strcpy(temp_s3, theMotion + 3);
-            var_s0 = arg0->m_actor->getMotionIDByFullName(temp_s6);
-            if (var_s0 < 0) {
-                var_s0 = arg0->m_actor->getMotionIDByFullName(theMotion);
-                if (var_s0 < 0) {
-                    var_v0 = var_s0;
+    int changeResult = -1;
+    if (theMotion != 0 && pc->m_actor != 0) {
+        int motionId;
+        int blendId = -1;
+        if (pc->m_ctrlMode == 2) {
+            char *jnfcSub = &s_jnfcName[5];
+            char *jnfcBuf = s_jnfcName;
+            strcpy(jnfcSub, theMotion + 3);
+            motionId = pc->m_actor->getMotionIDByFullName(jnfcBuf);
+            if (motionId < 0) {
+                motionId = pc->m_actor->getMotionIDByFullName(theMotion);
+                if (motionId < 0) {
+                    changeResult = motionId;
                     goto end;
                 }
             }
-            if (arg3 != 0) {
-                strcpy(temp_s3, arg3 + 3);
-                var_s5 = arg0->m_actor->getMotionIDByFullName(temp_s6);
-                if (var_s5 < 0) {
-                    var_s5 = arg0->m_actor->getMotionIDByFullName(arg3);
+            if (blendMotion != 0) {
+                strcpy(jnfcSub, blendMotion + 3);
+                blendId = pc->m_actor->getMotionIDByFullName(jnfcBuf);
+                if (blendId < 0) {
+                    blendId = pc->m_actor->getMotionIDByFullName(blendMotion);
                 }
             }
         } else {
-            var_s0 = arg0->m_actor->getMotionIDByName(theMotion);
-            if (var_s0 < 0) {
-                var_v0 = var_s0;
+            motionId = pc->m_actor->getMotionIDByName(theMotion);
+            if (motionId < 0) {
+                changeResult = motionId;
                 goto end;
             }
-            if (arg3 != 0) {
-                var_s5 = arg0->m_actor->getMotionIDByName(arg3);
+            if (blendMotion != 0) {
+                blendId = pc->m_actor->getMotionIDByName(blendMotion);
             }
         }
-        return arg0->m_actor->changeMotion(var_s0, arg2, fparg0, var_s5, arg4);
+        return pc->m_actor->changeMotion(motionId, loopCnt, fparg0, blendId, blendFlag);
     }
 end:
-    return var_v0;
+    return changeResult;
 }
 
-extern "C" int pcLoadMotionFile(MagLifePC *arg0, int arg1, const char *theFileName, int theIndex)
+extern "C" int pcLoadMotionFile(MagLifePC *pc, int slotIdx, const char *theFileName, int theIndex)
 {
     char work[0x800 + 0x40];
     if (!theFileName) {
         ror_assert(__FILE__, 0xFC, "theFileName");
     }
-    arg0->m_actor->unloadMotions(arg1);
+    pc->m_actor->unloadMotions(slotIdx);
     FileReader reader;
     FileReadReq req;
     req.init();
@@ -167,113 +167,113 @@ extern "C" int pcLoadMotionFile(MagLifePC *arg0, int arg1, const char *theFileNa
         return 0;
     }
     int bytes = (size + 2047) / 2048 * 2048;
-    void *p = g_bedMemory.alloc(bytes, __FILE__, 0x121, 0, 1);
-    if (!(p != __null)) {
+    void *fileBuf = g_bedMemory.alloc(bytes, __FILE__, 0x121, 0, 1);
+    if (!(fileBuf != __null)) {
         ror_assert(__FILE__, 0x122, "p != __null");
     }
-    if (!((((int)p) % 64) == 0)) {
+    if (!((((int)fileBuf) % 64) == 0)) {
         ror_assert(__FILE__, 0x123, "(((int)p)%64)==0");
     }
     req.m_offset = pfh1.getFileOffset(theIndex);
     req.m_seekMode = 0;
-    req.m_buf = p;
+    req.m_buf = fileBuf;
     req.m_size = bytes;
     req.m_closeOnEnd = 1;
     reader.beginRead(&req, 0);
-    BedPfh pfh2(p);
-    if (arg0->m_actor->attachMotionPack(&pfh2, arg1) <= 0) {
-        g_bedMemory.free(p);
+    BedPfh pfh2(fileBuf);
+    if (pc->m_actor->attachMotionPack(&pfh2, slotIdx) <= 0) {
+        g_bedMemory.free(fileBuf);
         return 0;
     }
     return 1;
 }
 
-extern "C" void pcLoadWeaponMotions(MagLifePC *arg0, int arg1, int arg2)
+extern "C" void pcLoadWeaponMotions(MagLifePC *pc, int packNo, int slotNo)
 {
-    int temp_s3 = 3;
-    if (arg2 >= 0) {
-        temp_s3 = arg2;
+    int targetSlot = 3;
+    if (slotNo >= 0) {
+        targetSlot = slotNo;
     }
-    arg0->m_actor->unloadMotions(temp_s3);
-    int var_s2 = 0;
-    if (arg1 < 0) {
-        switch (arg0->m_attack_stat) {
+    pc->m_actor->unloadMotions(targetSlot);
+    int targetPack = 0;
+    if (packNo < 0) {
+        switch (pc->m_attack_stat) {
         case 0:
             return;
         case 1:
-            var_s2 = 0;
+            targetPack = 0;
             break;
         case 2:
-            var_s2 = 3;
+            targetPack = 3;
             break;
         case 3:
-            var_s2 = 2;
+            targetPack = 2;
             break;
         case 4:
-            var_s2 = 1;
+            targetPack = 1;
             break;
         default:
             ror_assert(__FILE__, 0x168, "0");
             break;
         }
     } else {
-        var_s2 = arg1;
+        targetPack = packNo;
     }
-    arg0->m_actor->loadMotionPack("data/ch/pc/pc/MOTIONPK.RPK", var_s2, temp_s3);
+    pc->m_actor->loadMotionPack("data/ch/pc/pc/MOTIONPK.RPK", targetPack, targetSlot);
 }
 
-extern "C" void pcUpdateWeapon(MagLifePC *arg0)
+extern "C" void pcUpdateWeapon(MagLifePC *pc)
 {
-    if (arg0->m_actor != 0) {
-        int wep = pcGetWeaponKind(arg0, pcGetWeaponUid(arg0));
-        arg0->m_weapon = wep;
-        if (arg0->m_actor->getMotionNoByName(D_00298178[wep].m_motion) < 0) {
-            pcLoadWeaponMotions(arg0, s_weaponPack[arg0->m_weapon], -1);
-            pcPlayArmMotion(arg0);
-            if (arg0->m_actor->m_motion_now.getMainMotionNo() <= 0) {
-                pcInitMode(arg0, 1);
+    if (pc->m_actor != 0) {
+        int wep = pcGetWeaponKind(pc, pcGetWeaponUid(pc));
+        pc->m_weapon = wep;
+        if (pc->m_actor->getMotionNoByName(D_00298178[wep].m_motion) < 0) {
+            pcLoadWeaponMotions(pc, s_weaponPack[pc->m_weapon], -1);
+            pcPlayArmMotion(pc);
+            if (pc->m_actor->m_motion_now.getMainMotionNo() <= 0) {
+                pcInitMode(pc, 1);
             }
         }
     }
 }
 
-extern "C" int pcForceMotionNo(MagLifePC *arg0, int theNo, float fparg0)
+extern "C" int pcForceMotionNo(MagLifePC *pc, int theNo, float fparg0)
 {
     if (theNo < 0) {
         ror_assert(__FILE__, 0x1E3, "theNo >= 0");
     }
-    if (arg0->m_forced_motion_no < 0) {
-        func_0011D790(arg0, theNo, 0, -1, -1, fparg0);
-        arg0->m_forced_motion_no = theNo;
+    if (pc->m_forced_motion_no < 0) {
+        func_0011D790(pc, theNo, 0, -1, -1, fparg0);
+        pc->m_forced_motion_no = theNo;
     }
     return -1;
 }
 
-extern "C" int pcForceMotion(MagLifePC *arg0, const char *theMotion, float fparg0)
+extern "C" int pcForceMotion(MagLifePC *pc, const char *theMotion, float fparg0)
 {
-    int temp_s2;
+    int motionNo;
 
     if (theMotion == 0) {
         ror_assert(__FILE__, 0x1F6, "theMotion != __null");
     }
-    temp_s2 = arg0->m_actor->getMotionNoByFullName(theMotion);
-    if (arg0->m_forced_motion_no < 0) {
-        pcPlayMotion(arg0, theMotion, 0, 0, -1, fparg0);
-        arg0->m_forced_motion_no = temp_s2;
+    motionNo = pc->m_actor->getMotionNoByFullName(theMotion);
+    if (pc->m_forced_motion_no < 0) {
+        pcPlayMotion(pc, theMotion, 0, 0, -1, fparg0);
+        pc->m_forced_motion_no = motionNo;
     }
     return -1;
 }
 
-extern "C" int pcIsForcedMotionOver(MagLifePC *arg0)
+extern "C" int pcIsForcedMotionOver(MagLifePC *pc)
 {
-    if (arg0->m_forced_motion_no < 0) {
+    if (pc->m_forced_motion_no < 0) {
         return 1;
     }
-    if (arg0->m_actor == 0) {
+    if (pc->m_actor == 0) {
         ror_assert(__FILE__, 0x20E, "m_actor");
     }
-    if (arg0->m_actor->isMotionRunning() == 0) {
-        arg0->m_forced_motion_no = -1;
+    if (pc->m_actor->isMotionRunning() == 0) {
+        pc->m_forced_motion_no = -1;
         return 1;
     }
     return 0;
