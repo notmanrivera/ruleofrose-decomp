@@ -10768,8 +10768,8 @@ unsigned long long *func_0022A050(unsigned long long *thePacket, const I3rItemEn
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A050);
 #endif
 
-// NON_MATCHING: 73/122 differ, 3 relocs differ, 23 edits
-#ifdef NON_MATCHING
+// Adds the TEST register (alpha test, destination alpha, depth test) that the
+// settings ask for, or nothing when they are the usual ones.
 extern int func_00228C78(unsigned int);
 extern unsigned char D_002DB350[];
 unsigned long long *func_0022A448(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo)
@@ -10870,9 +10870,6 @@ unsigned long long *func_0022A448(unsigned long long *thePacket, const I3rRender
     }
     return thePacket;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A448);
-#endif
 
 unsigned long long *func_0022A638(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo)
 {
