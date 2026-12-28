@@ -267,6 +267,20 @@ set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src
     src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp src/host/gsgxm.cpp
     src/host/newtex.cpp PROPERTIES
     COMPILE_OPTIONS "${ROR_FLOAT_OPTIONS};-O2;-fno-math-errno;-fno-trapping-math")
+# i3d's portable routines are the game's sources, but do the vector unit's
+# arithmetic: the same floats, and optimised in every build. Their data need not
+# be at a multiple of 16 (see ROR_GAME_SSE).
+set(ROR_I3DVU_OPTIONS "-O2;-fno-math-errno;-fno-trapping-math")
+if(ROR_ARM)
+    list(APPEND ROR_I3DVU_OPTIONS -frounding-math)
+else()
+    list(APPEND ROR_I3DVU_OPTIONS -msse2 -mfpmath=sse -mtune=i686 -fno-tree-vectorize)
+    if(WIN32)
+        list(APPEND ROR_I3DVU_OPTIONS -mstackrealign)
+    endif()
+endif()
+set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/i3d/i3dvu.cpp PROPERTIES
+    COMPILE_OPTIONS "${ROR_I3DVU_OPTIONS}")
 option(ROR_VU_CHECK "Compare every vector unit program with the plain interpreter (slow)" OFF)
 if(ROR_VU_CHECK)
     target_compile_definitions(ror_runtime PRIVATE ROR_VU_CHECK)

@@ -1,6 +1,9 @@
 #include "i3dvu.h"
 #include "mw/i3ditem.h"
 #include <math.h>
+#ifndef __arm__
+#include <xmmintrin.h>     // the unit's rounding mode only
+#endif
 #include <string.h>
 
 // Match the bridge's VU registers. Each FMAC product and sum is truncated
@@ -935,4 +938,239 @@ static const I3dKernel ray312A0(0x002312A0, I3dKernel::Memory, 2 * sizeof(I3dVec
 void func_002312A0(I3dVector *out, const I3dMatrix matrix, const float *ray)
 {
     ray312A0.run(out, matrix, ray);
+}
+
+// Skinning. The program keeps its vertices in the scratchpad, and three of them
+// in the unit's registers: a vertex's sum is read before the one two places
+// back is written, so a vertex that comes again too soon loses an addition.
+struct SkinPad {
+    I3dVector positions[128], normals[128], skinnedPositions[128], skinnedNormals[128];
+};
+
+struct SkinInfluence {
+    unsigned int offset;            // of the vertex, in bytes
+    float weight;
+};
+
+struct SkinPart {
+    const SkinInfluence *influences;
+    unsigned short matrix;
+    unsigned char count;            // with two more at the end that only fill the registers
+};
+
+// The host's unit as the PS2's: it truncates, and denormals are zero. An
+// overflow gives the greatest number, so only what comes from memory can be
+// infinite. What runs in it is a function of its own, so that no operation
+// moves out.
+struct SkinFloatMode {
+#ifdef __arm__
+    unsigned int old;
+    SkinFloatMode() : old(__builtin_arm_get_fpscr()) { __builtin_arm_set_fpscr((old & ~0x02C00000u) | 0x01C00000u); }
+    ~SkinFloatMode() { __builtin_arm_set_fpscr(old); }
+#else
+    unsigned int old;
+    SkinFloatMode() : old(_mm_getcsr()) { _mm_setcsr(0xFFC0); }
+    ~SkinFloatMode() { _mm_setcsr(old); }
+#endif
+};
+
+static inline float skinInput(float value)
+{
+    I3dFloat x;
+    x.value = value;
+    if ((x.bits & 0x7F800000u) == 0x7F800000u)
+        x.bits = (x.bits & 0x80000000u) | 0x7F7FFFFFu;
+    return x.value;
+}
+
+static __attribute__((noinline)) void skinPart(SkinPad *pad, const SkinPart &part, const I3dMatrix position,
+                                               const I3dMatrix normal)
+{
+    const SkinInfluence *influence = (const SkinInfluence *)i3dAddress((unsigned int)part.influences);
+    struct Sum {
+        float *position, *normal;
+        I3dVector newPosition, newNormal;
+    } sums[2];
+    I3dMatrix p, n;
+    int count = part.count - 2;
+
+    for (int row = 0; row < 4; ++row)
+        for (int lane = 0; lane < 4; ++lane) {
+            p[row][lane] = skinInput(position[row][lane]);
+            n[row][lane] = skinInput(normal[row][lane]);
+        }
+    for (int i = 0; i < count; ++i, ++influence) {
+        unsigned int vertex = influence->offset / sizeof(I3dVector);
+        float weight = skinInput(influence->weight);
+        const float *in = pad->positions[vertex];
+        float x = skinInput(in[0]) * weight, y = skinInput(in[1]) * weight;
+        float z = skinInput(in[2]) * weight, w = skinInput(in[3]) * weight;
+        in = pad->normals[vertex];
+        float nx = skinInput(in[0]) * weight, ny = skinInput(in[1]) * weight, nz = skinInput(in[2]) * weight;
+        float *toPosition = pad->skinnedPositions[vertex], *toNormal = pad->skinnedNormals[vertex];
+        I3dVector newPosition, newNormal;
+
+        for (int lane = 0; lane < 4; ++lane) {
+            newPosition[lane] = p[0][lane] * x + p[1][lane] * y + p[2][lane] * z + p[3][lane] * w + toPosition[lane];
+            newNormal[lane] = n[0][lane] * nx + n[1][lane] * ny + n[2][lane] * nz + toNormal[lane];
+        }
+        Sum &sum = sums[i & 1];
+        if (i >= 2) {
+            memcpy(sum.position, sum.newPosition, sizeof(I3dVector));
+            memcpy(sum.normal, sum.newNormal, sizeof(I3dVector));
+        }
+        sum.position = toPosition;
+        sum.normal = toNormal;
+        memcpy(sum.newPosition, newPosition, sizeof(I3dVector));
+        memcpy(sum.newNormal, newNormal, sizeof(I3dVector));
+    }
+    for (int i = count < 2 ? 0 : count - 2; i < count; ++i) {
+        memcpy(sums[i & 1].position, sums[i & 1].newPosition, sizeof(I3dVector));
+        memcpy(sums[i & 1].normal, sums[i & 1].newNormal, sizeof(I3dVector));
+    }
+}
+
+extern unsigned int func_00225638(I3dDmaBuffer *theBuffer, unsigned int theAddress);
+
+static unsigned int skinAligned(unsigned int address)
+{
+    return (address + 0x7F) & ~0x7Fu;
+}
+
+static SkinPad *skinPad()
+{
+    return (SkinPad *)i3dAddress(0x70000000);
+}
+
+// Both functions take two buffers and where to put what they compute, unless
+// it was computed before: then it goes back to where it was.
+static void skinOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    const I3dDmaBuffer *buffers[2];
+    unsigned int out = skinAligned(args[2]);
+
+    for (int i = 0; i < 2; ++i) {
+        buffers[i] = (const I3dDmaBuffer *)i3dAddress(args[i]);
+        writes.add(buffers[i], sizeof(I3dDmaBuffer));
+    }
+    unsigned int size = buffers[0]->m_unk08 * sizeof(I3dVector);
+    for (int i = 0; i < 2; ++i) {
+        unsigned int start = buffers[i]->m_unk00;
+        if (buffers[i]->m_unk10 == 0) {
+            start = out;
+            out += buffers[i]->m_unk08 * sizeof(I3dVector);
+        }
+        writes.add(i3dAddress(start), size);
+    }
+    writes.add(skinPad(), sizeof(SkinPad));
+}
+
+static SkinPad *skinBegin(const unsigned int *args)
+{
+    const I3dDmaBuffer &positions = *(const I3dDmaBuffer *)i3dAddress(args[0]);
+    const I3dDmaBuffer &normals = *(const I3dDmaBuffer *)i3dAddress(args[1]);
+    unsigned int size = positions.m_unk08 * sizeof(I3dVector);
+    SkinPad *pad = skinPad();
+
+    memcpy(pad->positions, i3dAddress(positions.m_unk00), size);
+    memset(pad->skinnedPositions, 0, size);
+    memcpy(pad->normals, i3dAddress(normals.m_unk00), size);
+    memset(pad->skinnedNormals, 0, size);
+    return pad;
+}
+
+static unsigned int skinEnd(const unsigned int *args, const SkinPad *pad)
+{
+    I3dDmaBuffer *positions = (I3dDmaBuffer *)i3dAddress(args[0]);
+    I3dDmaBuffer *normals = (I3dDmaBuffer *)i3dAddress(args[1]);
+    unsigned int size = positions->m_unk08 * sizeof(I3dVector);
+    unsigned int end = func_00225638(normals, func_00225638(positions, skinAligned(args[2])));
+
+    memcpy(i3dAddress(positions->m_unk00), pad->skinnedPositions, size);
+    memcpy(i3dAddress(normals->m_unk00), pad->skinnedNormals, size);
+    return skinAligned(end);
+}
+
+static unsigned int skinWithMatrices(const unsigned int *args)
+{
+    const I3rItemEntry *entry = (const I3rItemEntry *)i3dAddress(args[3]);
+    unsigned int count = (args[4] - args[3]) / sizeof(I3rItemEntry);    // the end may be another object's address
+    const I3dMatrix *positions = (const I3dMatrix *)i3dAddress(args[5]);
+    const I3dMatrix *normals = (const I3dMatrix *)i3dAddress(args[6]);
+    SkinPad *pad = skinBegin(args);
+    {
+        SkinFloatMode mode;
+        for (unsigned int i = 0; i < count; ++i) {
+            const SkinPart &part = *(const SkinPart *)i3dAddress(entry[i].m_unk0);
+            skinPart(pad, part, positions[part.matrix], normals[part.matrix]);
+        }
+    }
+    return skinEnd(args, pad);
+}
+
+static void testSkin(unsigned int test);
+static const I3dWideKernel skin25AF0(0x00225AF0, skinWithMatrices, skinOutputs, testSkin);
+
+unsigned int func_00225AF0(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsigned long long *out,
+                           const I3rItemEntry *entry, const I3rItemEntry *end, void *positionMatrices,
+                           void *normalMatrices)
+{
+    unsigned int args[8] = {(unsigned int)positions, (unsigned int)normals, (unsigned int)out, (unsigned int)entry,
+                            (unsigned int)end, (unsigned int)positionMatrices, (unsigned int)normalMatrices, 0};
+    return skin25AF0.run(args);
+}
+
+struct SkinTest {
+    I3dVector out[80] __attribute__((aligned(128)));
+    I3dVector sources[2][32];
+    I3dMatrix matrices[2][3];
+    SkinInfluence influences[2][40];
+    SkinPart parts[2];
+    I3rItemEntry entries[2];
+    I3dDmaBuffer buffers[2];
+    unsigned short indices[3];
+};
+
+// Not on the stack: the program takes the top four bits off its addresses.
+static SkinTest skinData;
+
+static SkinTest &skinTest(unsigned int test)
+{
+    SkinTest &data = skinData;
+    unsigned int seed = test + 1;
+    memset(&data, 0, sizeof data);
+    float *numbers = data.sources[0][0];
+    for (int i = 0; i < 2 * 32 * 4 + 2 * 3 * 16; ++i) {
+        float *to = i < 2 * 32 * 4 ? numbers + i : data.matrices[0][0][0] + (i - 2 * 32 * 4);
+        seed = seed * 1664525u + 1013904223u;
+        *to = (int)(seed >> 16) / 16384.0f - 2.0f;
+        I3dFloat special;
+        special.bits = seed;
+        if (test % 8 == 7 && i % 16 == 3)
+            *to = special.value;    // any number at all, infinities and denormals too
+    }
+    for (int i = 0; i < 2; ++i) {
+        data.buffers[i].m_unk00 = (unsigned int)data.sources[i];
+        data.buffers[i].m_unk04 = data.buffers[i].m_unk08 = 1 + test % 32;
+        data.buffers[i].m_unk10 = test >> (5 + i) & 1;
+        data.parts[i].influences = data.influences[i];
+        data.parts[i].matrix = (test + i) % 3;
+        data.parts[i].count = 3 + (test + 7 * i) % 37;
+        data.entries[i].m_unk0 = (int)&data.parts[i];
+        for (int j = 0; j < 40; ++j) {
+            seed = seed * 1664525u + 1013904223u;
+            data.influences[i][j].offset = (seed >> 16) % data.buffers[0].m_unk08 * sizeof(I3dVector);
+            data.influences[i][j].weight = (seed >> 8 & 0xFF) / 255.0f;
+        }
+    }
+    for (int i = 0; i < 3; ++i)
+        data.indices[i] = (test + 2 * i) % 3;
+    return data;
+}
+
+static void testSkin(unsigned int test)
+{
+    SkinTest &data = skinTest(test);
+    func_00225AF0(&data.buffers[0], &data.buffers[1], (unsigned long long *)&data.out[test & 3], data.entries,
+                  data.entries + 1 + (test & 1), data.matrices[0], data.matrices[1]);
 }
