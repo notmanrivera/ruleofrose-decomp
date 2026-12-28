@@ -23,7 +23,7 @@ typedef struct {
 } sceGsLoadImage __attribute__((aligned(16)));
 
 // EE timer 0 mode register (T0_MODE).
-#define T0_MODE ((volatile unsigned int *)0x10000010)
+#define T0_MODE ((volatile unsigned int *)EE_REGISTER(0x10000010))
 
 // DMA/GIF 128-bit packet element (ours).
 struct SysNowLoadQuad {

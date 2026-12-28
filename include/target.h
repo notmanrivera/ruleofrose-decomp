@@ -126,4 +126,11 @@ extern "C" unsigned char ror_guest_ram[];     // where the PS2's 0x00100000 lies
 #define ADDRESS_INT int
 #endif
 
+// The EE's own fixed places: its registers (timers, DMA, IPU), the GS's and the
+// scratchpad. EE_REGISTER and GS_REGISTER take the PS2's address. Macros
+// again: the PS2's compiler sees the number.
+#define EE_REGISTER(address) address
+#define GS_REGISTER(address) address
+#define SCRATCHPAD 0x70000000
+
 #endif

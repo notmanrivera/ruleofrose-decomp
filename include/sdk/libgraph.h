@@ -177,7 +177,7 @@ typedef struct {
 #define SCE_GS_ZGEQUAL 2
 
 // GS privileged registers.
-#define GS_PMODE ((volatile unsigned long *)0x12000000)
+#define GS_PMODE ((volatile unsigned long *)GS_REGISTER(0x12000000))
 
 extern "C" {
 

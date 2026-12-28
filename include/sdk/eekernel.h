@@ -16,7 +16,7 @@ struct SemaParam {
 };
 
 // The EE timer 0 counter (T0_COUNT).
-#define T0_COUNT ((volatile unsigned int *)0x10000000)
+#define T0_COUNT ((volatile unsigned int *)EE_REGISTER(0x10000000))
 
 // Ends an interrupt handler (the SDK's macro). The PC port calls handlers
 // as plain functions, so there it does nothing.

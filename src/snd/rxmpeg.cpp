@@ -941,9 +941,9 @@ extern "C" int movieOnError()
 extern "C" void movieSetIpuDma(int arg0)
 {
     DIntr();
-    volatile int *f520 = (volatile int *)0x1000F520;
-    volatile int *f590 = (volatile int *)0x1000F590;
-    volatile int *b400 = (volatile int *)0x1000B400;
+    volatile int *f520 = (volatile int *)EE_REGISTER(0x1000F520);
+    volatile int *f590 = (volatile int *)EE_REGISTER(0x1000F590);
+    volatile int *b400 = (volatile int *)EE_REGISTER(0x1000B400);
 
     *f590 = *f520 | 0x10000;
     *b400 = arg0;
@@ -969,13 +969,13 @@ extern "C" int movieOnNoData()
 #endif
     if (size > 0) {
         FlushCache(0);
-        *(volatile int *)0x1000B420 = size >> 4;
-        *(volatile int *)0x1000B410 = (int)msgQueueGetTop(q) & 0x0FFFFFFF;
+        *(volatile int *)EE_REGISTER(0x1000B420) = size >> 4;
+        *(volatile int *)EE_REGISTER(0x1000B410) = (int)msgQueueGetTop(q) & 0x0FFFFFFF;
         movieSetIpuDma(0x101);
     } else if (D_00298F08 < 5) {
         FlushCache(0);
-        *(volatile int *)0x1000B420 = 1;
-        *(volatile int *)0x1000B410 = (int)D_00298FC0 & 0x0FFFFFFF;
+        *(volatile int *)EE_REGISTER(0x1000B420) = 1;
+        *(volatile int *)EE_REGISTER(0x1000B410) = (int)D_00298FC0 & 0x0FFFFFFF;
         movieSetIpuDma(0x101);
     }
     D_00298F28 = size;
