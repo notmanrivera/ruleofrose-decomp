@@ -55,7 +55,7 @@ CFLAGS = "-Os -G0 -fno-exceptions -fno-strict-aliasing -x c++ -I. -I../include -
 # mw/i3d (SCE Japan's i3d library): C, ee-gcc 3.2 -O2 ($t7/$t6 first, every
 # function 8-aligned; checked 2026-11-30, notes/I3D.md).
 FILE_TOOLCHAIN = {
-    "mw/i3d": ("ee-gcc3.2-040921", "-O2 -G0 -x c -I. -I../include -Wa,-I.."),
+    "mw/i3d": ("ee-gcc3.2-030926", "-O2 -G0 -x c -I. -I../include -Wa,-I.."),
 }
 
 
