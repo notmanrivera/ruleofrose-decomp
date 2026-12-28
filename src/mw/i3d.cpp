@@ -1634,33 +1634,23 @@ int func_0021A3E8(I3rRoot *theRoot)
     return 0;
 }
 
-// NON_MATCHING: 2/21 differ, 2 edits
-#ifdef NON_MATCHING
 int func_0021A558(I3rRoot *theRoot)
 {
     I3rItemData *itemData = func_0022B170(&theRoot->m_item);
-    register I3rQuadwordList *list PS2_REG("$15") = (I3rQuadwordList *)(__SIZE_TYPE__)itemData->m_unk0;
-    unsigned int index;
-    unsigned int count = list->m_count;
-    register u_long128 *entries PS2_REG("$15") = list->m_entries;
-    u_long128 *entry = entries;
+    I3rQuadwordList *list = (I3rQuadwordList *)(__SIZE_TYPE__)itemData->m_unk0;
+    u_long128 *entries = list->m_entries;
 #ifdef TARGET_PS2
     const u_long128 zero = 0;
 #else
     const u_long128 zero = {{0, 0, 0, 0}};
 #endif
+    unsigned int index;
 
-    index = 0;
-    if (__builtin_expect(count != 0, 1)) {
-        do {
-            *entry++ = zero;
-        } while (++index < count);
+    for (index = 0; index < list->m_count; ++index) {
+        entries[index] = zero;
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A558);
-#endif
 
 // NON_MATCHING: 19/83 differ, 8 edits
 #ifdef NON_MATCHING
@@ -1770,27 +1760,18 @@ int func_0021A700(const I3rRoot *theRoot, I3dMatrix *theOut)
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A760);
 
-// NON_MATCHING: 4/10 differ, 4 edits
-#ifdef NON_MATCHING
-extern const float D_003024B0[];
+INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_0030241C);
+
 int func_0021A828(I3rRoot *theRoot, I3dVector theCenter, float *theRadius)
 {
     const I3rRootInfo *info = theRoot->m_unk10;
     I3rClipSphere *center = (I3rClipSphere *)theCenter;
-    register float value PS2_REG("$f0");
-    register const float *pointW PS2_REG("$15");
 
-    value = info->m_clipSphere.m_vector[3];
-    *theRadius = value;
+    *theRadius = info->m_clipSphere.m_vector[3];
     center->m_quadword = info->m_clipSphere.m_quadword;
-    pointW = D_003024B0;
-    value = *pointW;
-    center->m_vector[3] = value;
+    center->m_vector[3] = 1.0f;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A828);
-#endif
 
 int func_0021A858(I3rRoot *theRoot, int theIndex, float theAmount)
 {
@@ -2109,9 +2090,15 @@ int func_0021AED8(I3dRenderData *theData, unsigned int theCount, const void *the
     return 0;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_0030241C);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003024B0);
+// Splat's D_003024B0 starts with func_0021A828's literal and its
+// alignment padding; the rest is this read-only table.
+extern const unsigned int D_003024B0_table[36] ALIGNED(8) = {
+    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18,
+    0x8, 0x20, 0x20, 0x20, 0x20, 0x40, 0x40, 0x40,
+    0x40, 0x20, 0x4D0, 0x3B0, 0x80, 0xA0, 0x8, 0x44,
+    0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18, 0x60, 0x400,
+    0x400, 0x18, 0x20, 0x38,
+};
 
 // NON_MATCHING: 5/108 differ, 8 edits
 #ifdef NON_MATCHING
