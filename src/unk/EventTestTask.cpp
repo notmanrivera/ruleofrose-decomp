@@ -32,12 +32,12 @@ extern BedMemory g_bedMemory;
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
 extern int g_dbgFullBrightOn;
-extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0);
+extern "C" void sceneSetFarClip(MagScene *scene, float fparg0);
 extern "C" void dbgStep(EventTestTask *self);
 extern "C" void dbgMenu(EventTestTask *self);
 extern "C" int gamGetMapNo(GamMan *);
 extern "C" int func_00144388();
-static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
+static inline unsigned int padRepeatU(const BedPad *pad) { return pad->m_repeat; }
 
 extern "C" void __13EventTestTask(EventTestTask *self)
 {
@@ -125,12 +125,12 @@ INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301B00);
 
 // NON_MATCHING: 2 edits: the last branch takes its delay slot from the end of the
 // function in the game (some more dead debug code near the last loop)
-static inline void gamGetPcPos(GamMan *gm, float *out) { vu0CopyVector(out, gm->m_pcPos); }
-static inline void gamGetPcRot(GamMan *gm, float *out) { vu0CopyVector(out, gm->m_pcRot); }
+static inline void gamGetPcPos(GamMan *gamMan, float *out) { vu0CopyVector(out, gamMan->m_pcPos); }
+static inline void gamGetPcRot(GamMan *gamMan, float *out) { vu0CopyVector(out, gamMan->m_pcRot); }
 
-static inline DogEntityEx *scGetSoundTransform(MagScene *sc)
+static inline DogEntityEx *scGetSoundTransform(MagScene *scene)
 {
-    return &sc->m_camera;
+    return &scene->m_camera;
 }
 
 static inline void copyEntityPos(float *out, const DogEntity *ent)
@@ -202,13 +202,13 @@ extern "C" void dbgStep(EventTestTask *self)
     if (g_eventTestPageMode >= 2) {
         if (!g_gamMan.chkSysFlg(0x80000000)) {
             {
-                char tmp[0x80];
-                unsigned int vc = g_gamMan.getVCount() % 10000U;
-                sprintf(tmp, "%04d", vc);
-                if ((int)vc % 30 < 15) {
-                    dbgStub((int)vc % 30);
+                char vcountBuf[0x80];
+                unsigned int vcount = g_gamMan.getVCount() % 10000U;
+                sprintf(vcountBuf, "%04d", vcount);
+                if ((int)vcount % 30 < 15) {
+                    dbgStub((int)vcount % 30);
                 } else {
-                    dbgStub(30 - ((int)vc % 30));
+                    dbgStub(30 - ((int)vcount % 30));
                 }
             }
             {
@@ -277,9 +277,9 @@ extern "C" void dbgStep(EventTestTask *self)
                 float camRot[4] __attribute__((aligned(16)));
                 DogEntityEx *cam = scGetSoundTransform(&D_006FBD80);
                 copyEntityRot(camRot, cam);
-                float ry = camRot[1];
-                sinf(ry);
-                cosf(ry);
+                float camYaw = camRot[1];
+                sinf(camYaw);
+                cosf(camYaw);
             }
         }
     }
@@ -290,7 +290,7 @@ extern "C" void dbgStep(EventTestTask *self)
             sprintf(buf, "%5d", g_gamSysWork->m_storyStep);
             sprintf(buf, "%s", D_007B4E48);
             for (int i = 0; i < 0x28; i++) {
-                if (g_dbgEntryTimers[i] != 0) { float a = g_dbgEntryTimers[i]; a /= 30.0f; if (a > 1.0f) a = 1.0f; dbgStub((int)(a * 128.0f)); }
+                if (g_dbgEntryTimers[i] != 0) { float fadeScale = g_dbgEntryTimers[i]; fadeScale /= 30.0f; if (fadeScale > 1.0f) fadeScale = 1.0f; dbgStub((int)(fadeScale * 128.0f)); }
             }
         }
     }
@@ -301,9 +301,9 @@ extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 extern "C" void gamTakeItem(GamMan *, unsigned short, int);
-extern "C" void dbgDrawCursor(EventTestTask *self, int arg1);
-extern "C" void func_00217CAC(EventTestTask *self, int arg1, int arg2, int arg3);
-extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2);
+extern "C" void dbgDrawCursor(EventTestTask *self, int cursorY);
+extern "C" void func_00217CAC(EventTestTask *self, int scrollTop, int pageSize, int totalCount);
+extern "C" int dbgMoveCursor(EventTestTask *self, int itemCount, int pageSize);
 extern int D_007A3210;
 extern int g_dbgSepiaOff;
 extern int D_002DB2F8[];
@@ -311,15 +311,15 @@ extern int D_006FE038;
 // The release build keeps the debug text but not the drawing of it.
 static inline void dbgPrint(const char *) {}
 
-static inline bool chkBit(const unsigned int *w, unsigned int n) { return (w[n >> 5] & (1 << (n & 31))) != 0; }
-static inline void setBit(unsigned int *w, unsigned int n) { w[n >> 5] |= 1 << (n & 31); }
-static inline void clrBit(unsigned int *w, unsigned int n) { w[n >> 5] &= ~(1 << (n & 31)); }
-static inline void flipBit(unsigned int *w, unsigned int n)
+static inline bool chkBit(const unsigned int *words, unsigned int bitIdx) { return (words[bitIdx >> 5] & (1 << (bitIdx & 31))) != 0; }
+static inline void setBit(unsigned int *words, unsigned int bitIdx) { words[bitIdx >> 5] |= 1 << (bitIdx & 31); }
+static inline void clrBit(unsigned int *words, unsigned int bitIdx) { words[bitIdx >> 5] &= ~(1 << (bitIdx & 31)); }
+static inline void flipBit(unsigned int *words, unsigned int bitIdx)
 {
-    if (chkBit(w, n)) clrBit(w, n);
-    else setBit(w, n);
+    if (chkBit(words, bitIdx)) clrBit(words, bitIdx);
+    else setBit(words, bitIdx);
 }
-static inline void setPcPosAMJ(GamMan *g, const float *pos) { vu0CopyVector(g->m_pcPosAMJ, pos); }
+static inline void setPcPosAMJ(GamMan *gamMan, const float *pos) { vu0CopyVector(gamMan->m_pcPosAMJ, pos); }
 extern "C" void dbgMenu(EventTestTask *self)
 {
     MagSystem *sys = &g_magSystem;
@@ -441,8 +441,8 @@ extern "C" void dbgMenu(EventTestTask *self)
     case 6: {
         int pcFlg = g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->checkFlg(0x400) : 0;
         int dogFlg = gamCheckObjFlag(&g_gamMan, g_gamMan.getDogPtr() ? g_gamMan.getDogPtr()->getOID() : 0, 0x400);
-        int *sp40;
-        gamQuery(&g_gamMan, 0x15, &sp40);
+        int *settingPtr;
+        gamQuery(&g_gamMan, 0x15, &settingPtr);
         dbgMoveCursor(self, 5, 0x11);
         dbgDrawCursor(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
@@ -473,7 +473,7 @@ extern "C" void dbgMenu(EventTestTask *self)
                 g_dbgFullBrightOn = 1 - g_dbgFullBrightOn;
                 break;
             case 4:
-                if (sp40[1] != 0) {
+                if (settingPtr[1] != 0) {
                     gamApplySetting(&g_gamMan, 7, 0);
                 } else {
                     gamApplySetting(&g_gamMan, 7, 1);
@@ -573,7 +573,7 @@ extern "C" void dbgMenu(EventTestTask *self)
     }
 }
 
-extern "C" void dbgDrawCursor(EventTestTask *self, int arg1)
+extern "C" void dbgDrawCursor(EventTestTask *self, int cursorY)
 {
     float angle = 0.25f * (float)self->m_frameCount;
 
@@ -586,62 +586,62 @@ extern "C" void dbgDrawCursor(EventTestTask *self, int arg1)
     sinf(angle);
 }
 
-extern "C" void func_00217CAC(EventTestTask *self, int arg1, int arg2, int arg3) {
+extern "C" void func_00217CAC(EventTestTask *self, int scrollTop, int pageSize, int totalCount) {
 }
 
 extern "C" int dbgIsUp(EventTestTask *self)
 {
     MagSystem *sys = &g_magSystem;
-    BedPad *p = &sys->m_pad[1];
-    int var_a0 = 0;
-    unsigned int v;
+    BedPad *pad = &sys->m_pad[1];
+    int pressed = 0;
+    unsigned int trigBits;
 
-    if ((self->m_upHoldFrames >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_UP) & 1)) {
-        var_a0 = 1;
+    if ((self->m_upHoldFrames >= 9) || (trigBits = pad->m_trigger, (trigBits >> BEDPAD_BIT_UP) & 1)) {
+        pressed = 1;
     }
-    return var_a0;
+    return pressed;
 }
 
 extern "C" int dbgIsDown(EventTestTask *self)
 {
     MagSystem *sys = &g_magSystem;
-    BedPad *p = &sys->m_pad[1];
-    int var_a0 = 0;
-    unsigned int v;
+    BedPad *pad = &sys->m_pad[1];
+    int pressed = 0;
+    unsigned int trigBits;
 
-    if ((self->m_downHoldFrames >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_DOWN) & 1)) {
-        var_a0 = 1;
+    if ((self->m_downHoldFrames >= 9) || (trigBits = pad->m_trigger, (trigBits >> BEDPAD_BIT_DOWN) & 1)) {
+        pressed = 1;
     }
-    return var_a0;
+    return pressed;
 }
 
 extern "C" int dbgIsLeft(EventTestTask *self)
 {
     MagSystem *sys = &g_magSystem;
-    BedPad *p = &sys->m_pad[1];
-    int var_a0 = 0;
-    unsigned int v;
+    BedPad *pad = &sys->m_pad[1];
+    int pressed = 0;
+    unsigned int trigBits;
 
-    if ((self->m_leftHoldFrames >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_LEFT) & 1)) {
-        var_a0 = 1;
+    if ((self->m_leftHoldFrames >= 9) || (trigBits = pad->m_trigger, (trigBits >> BEDPAD_BIT_LEFT) & 1)) {
+        pressed = 1;
     }
-    return var_a0;
+    return pressed;
 }
 
 extern "C" int dbgIsRight(EventTestTask *self)
 {
     MagSystem *sys = &g_magSystem;
-    BedPad *p = &sys->m_pad[1];
-    int var_a0 = 0;
-    unsigned int v;
+    BedPad *pad = &sys->m_pad[1];
+    int pressed = 0;
+    unsigned int trigBits;
 
-    if ((self->m_rightHoldFrames >= 9) || (v = p->m_trigger, (v >> BEDPAD_BIT_RIGHT) & 1)) {
-        var_a0 = 1;
+    if ((self->m_rightHoldFrames >= 9) || (trigBits = pad->m_trigger, (trigBits >> BEDPAD_BIT_RIGHT) & 1)) {
+        pressed = 1;
     }
-    return var_a0;
+    return pressed;
 }
 
-extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2)
+extern "C" int dbgMoveCursor(EventTestTask *self, int itemCount, int pageSize)
 {
     int oldVal = self->m_cursor;
     int cur;
@@ -654,22 +654,22 @@ extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2)
     if (dbgIsDown(self) != 0) {
         self->m_cursor++;
     }
-    if (arg2 != 0) {
+    if (pageSize != 0) {
         if (dbgIsLeft(self) != 0) {
-            self->m_cursor -= arg2;
-            self->m_scrollTop -= arg2;
+            self->m_cursor -= pageSize;
+            self->m_scrollTop -= pageSize;
         }
         if (dbgIsRight(self) != 0) {
-            self->m_cursor += arg2;
-            self->m_scrollTop += arg2;
+            self->m_cursor += pageSize;
+            self->m_scrollTop += pageSize;
         }
     }
 
-    int v = self->m_cursor;
+    int cursorPos = self->m_cursor;
     int clamped;
-    if (v >= 0) {
-        int maxVal = arg1 - 1;
-        clamped = v;
+    if (cursorPos >= 0) {
+        int maxVal = itemCount - 1;
+        clamped = cursorPos;
         if (maxVal < clamped) {
             clamped = maxVal;
         }
@@ -678,11 +678,11 @@ extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2)
     }
     self->m_cursor = clamped;
 
-    if (arg2 < arg1) {
-        int val = self->m_scrollTop;
-        if (val >= 0) {
-            int limit = arg1 - arg2;
-            top = val;
+    if (pageSize < itemCount) {
+        int scrollPos = self->m_scrollTop;
+        if (scrollPos >= 0) {
+            int limit = itemCount - pageSize;
+            top = scrollPos;
             if (limit < top) {
                 top = limit;
             }
@@ -698,8 +698,8 @@ extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2)
     changed = (oldVal != cur);
     if (cur < top) {
         self->m_scrollTop = cur;
-    } else if (top + arg2 < cur + 1) {
-        self->m_scrollTop = cur - arg2 + 1;
+    } else if (top + pageSize < cur + 1) {
+        self->m_scrollTop = cur - pageSize + 1;
     }
     return changed;
 }
@@ -762,27 +762,27 @@ extern "C" float vecToYawLength(float *outLen, float x, float y)
     return ang;
 }
 
-extern "C" char *strToUpper(char *arg0)
+extern "C" char *strToUpper(char *str)
 {
     char stack[256];
-    char *src = arg0;
+    char *src = str;
     char *dst = stack;
-    int ch;
+    int curChar;
 
     if (*src != 0) {
         do {
-            ch = (unsigned char)*src++;
-            if ((unsigned int)(ch - 'a') < 26U) {
-                *dst = ch - 0x20;
+            curChar = (unsigned char)*src++;
+            if ((unsigned int)(curChar - 'a') < 26U) {
+                *dst = curChar - 0x20;
             } else {
-                *dst = ch;
+                *dst = curChar;
             }
             dst++;
         } while (*src != 0);
     }
     *dst = 0;
-    strncpy(arg0, stack, 0x100);
-    return arg0;
+    strncpy(str, stack, 0x100);
+    return str;
 }
 
 void strToLower(char *dst, const char *src)
@@ -810,24 +810,24 @@ extern "C" void strCopyMax(char *dst, const char *src, int maxLen)
     }
 }
 
-extern "C" void memCopyBytes(int arg0, int arg1, int arg2)
+extern "C" void memCopyBytes(int dst, int src, int len)
 {
-    int var_a2;
-    int var_a0;
-    int var_a1;
-    unsigned char temp_v0;
+    int remBytes;
+    int dstAddr;
+    int srcAddr;
+    unsigned char byteRead;
 
-    var_a0 = arg0;
-    var_a1 = arg1;
-    var_a2 = arg2;
-    if (var_a2 > 0) {
+    dstAddr = dst;
+    srcAddr = src;
+    remBytes = len;
+    if (remBytes > 0) {
         do {
-            temp_v0 = (*(unsigned char *)(var_a1));
-            var_a1 += 1;
-            var_a2 -= 1;
-            (*(unsigned char *)(var_a0)) = temp_v0;
-            var_a0 += 1;
-        } while (var_a2 != 0);
+            byteRead = (*(unsigned char *)(srcAddr));
+            srcAddr += 1;
+            remBytes -= 1;
+            (*(unsigned char *)(dstAddr)) = byteRead;
+            dstAddr += 1;
+        } while (remBytes != 0);
     }
 }
 
@@ -837,14 +837,14 @@ float fmodf_(float fparg0, float fparg1)
     return fparg0 - fparg1 * (float)(int)(fparg0 / fparg1);
 }
 
-float fmodPi(float f)
+float fmodPi(float angle)
 {
-    return fmodf_(f, 3.14159265f);
+    return fmodf_(angle, 3.14159265f);
 }
 
-void dbgPrintf(const char *arg0, ...)
+void dbgPrintf(const char *fmt, ...)
 {
-    PS2_ONLY(__builtin_next_arg(arg0));
+    PS2_ONLY(__builtin_next_arg(fmt));
 }
 
 extern "C" void func_002184B8(void) {
