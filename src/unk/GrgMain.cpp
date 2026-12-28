@@ -749,7 +749,7 @@ int GrgOutWalk::exec()
             rot[1] = D_006FBD80.getActor(gamGetChrID(&D_007812C0, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(yaw - rot[1]);
             int dir = (diff < 0.0f) ? 3 : 4;
-            func_001F13A8(self->m_id, dir, 0, 1, (diff < 0.0f) ? -diff : diff, 1.0f, 32769.0f);
+            objTurnByMotion(self->m_id, dir, 0, 1, (diff < 0.0f) ? -diff : diff, 1.0f, 32769.0f);
             self->m_step = 2;
         }
         break;

@@ -216,9 +216,9 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/unk/TskMoveTypeGen.cpp	avoidStepAway	m_moveCnt m_time	timer	Same, third kind: free after 10 good steps, 1.25 times faster each time the limit passes	steps	double limit: 9 -> 19 and m_timeLimit, and halve m_vel	sure	arg0->m_moveCnt++ >= 9
 2	src/unk/TskMoveTypeGen.cpp	avoidAimToward	spd	step	Pushes a character away, at most 1/30 unit per step	units per step	halve step: 1/60, and arg4 x 2	sure	spd > (1.0f / 30.0f)
 2	src/unk/TskMoveTypeGen.cpp	avoidAimBack	m_vel	step	Same, split over arg3 steps	units per step	nothing if arg3 is doubled	sure	arg0->m_vel.f[0] = -arg2[0] / temp_f1
-2	src/unk/TskMoveTypeGen.cpp	func_001F0434	m_unk34 m_unk38	step	Scripted turn over arg2 steps	steps, from the disc	double at call: arg2 x 2, the step follows	sure	arg0->m_unk34 = arg0->m_unk30 / (float)arg2
-2	src/unk/TskMoveTypeGen.cpp	func_001F0434	m_mtnSpeed	motion	Scripted turn with a turning motion	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	arg0->m_mtnSpeed = f2 * (1.0f / 60.0f)
-2	src/unk/TskMoveTypeGen.cpp	chrRotStep	m_unk38	timer	Counts the turn down	steps	nothing: follows func_001F0434	sure	arg0->m_unk38-- >= 0
+2	src/unk/TskMoveTypeGen.cpp	chrRotCtor	m_unk34 m_unk38	step	Scripted turn over arg2 steps	steps, from the disc	double at call: arg2 x 2, the step follows	sure	arg0->m_unk34 = arg0->m_unk30 / (float)arg2
+2	src/unk/TskMoveTypeGen.cpp	chrRotCtor	m_mtnSpeed	motion	Scripted turn with a turning motion	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	arg0->m_mtnSpeed = f2 * (1.0f / 60.0f)
+2	src/unk/TskMoveTypeGen.cpp	chrRotStep	m_unk38	timer	Counts the turn down	steps	nothing: follows chrRotCtor	sure	arg0->m_unk38-- >= 0
 2	src/unk/DisplayMessage.cpp	stepsForTurn	0.05232999846339226f	step	Steps needed for a turn at 3 degrees (0.0523 radian) per step	radians per step	halve step: the constant, so the count doubles	sure	(int)(fparg0 / (fparg1 * 0.05232999846339226f))
 2	src/unk/DisplayMessage.cpp	stepsForWay	0.02778f	step	Steps needed for a way at 0.0278 (1/36) per step	units per step	halve step: the constant	sure	(int)(fparg0 / (fparg1 * 0.02778f))
 2	src/unk/DisplayMessage.cpp	speedForSteps	0.02777999872341752f	step	Speed needed for a way in arg0 steps	units per step	nothing if arg0 stays in old steps; else halve the constant	likely	(fparg0 / (float) arg0) / 0.02777999872341752f
@@ -358,7 +358,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/unk/HfmMain.cpp	HfmOutCounter::exec	m_unk38	timer	Counter blow hits in steps 8 to 23, cannot be hit	steps	double limit: 8, 0x17 and 0x1C	sure	HfmInRange(self->m_unk38, 8, 0x17)
 2	src/unk/HfmMain.cpp	hfmWalkPlayMotion	0.016666666f	motion	Motion speed of this foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	v = v * 0.016666666f
 2	src/unk/PigMain.cpp	PigOutTackle__vfunc_03	m_timer	timer	Charge lasts 28 or 42 steps	steps	double limit: 0x1C and 0x2A	sure	--self->m_timer == 0
-2	src/unk/MrtMain.cpp	MrtOutAtk::exec	0x10	timer	Turns to the target over 16 steps	steps	nothing if func_001F0434 doubles arg2	sure	func_001F0434(task, self->m_id, 0x10, -1, ang, 32769.0f, 1.0f, 1, 1)
+2	src/unk/MrtMain.cpp	MrtOutAtk::exec	0x10	timer	Turns to the target over 16 steps	steps	nothing if chrRotCtor doubles arg2	sure	chrRotCtor(task, self->m_id, 0x10, -1, ang, 32769.0f, 1.0f, 1, 1)
 2	src/unk/MrtMain.cpp	MrtOutAtk::exec	7	step	Charges with motion 7 at speed 1.0 through TskMoveTypeGen	steps	nothing: follows the rows of that task	likely	new TskMoveTypeGen(self->m_id, 0xD, (int)self->m_unk40, 7, 1.0f, 0.016666666f)
 2	src/unk/001FD424.cpp	func_001FD424	m_timer m_unk44 m_unk48	timer	Blow of a foe as a task: hits in steps m_unk44 to m_unk48, with no check that it already hit	steps	double limit: m_unk44 and m_unk48; and look at the damage, which is ordered every step of the window	likely	cur >= start && cur <= end
 2	src/unk/001FD424.cpp	func_001FD6BC	m_timer m_unk48	timer	Second blow of this kind	steps	double limit: m_unk44 and m_unk48	likely	arg0->m_timer == arg0->m_unk48

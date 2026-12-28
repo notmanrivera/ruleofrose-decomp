@@ -83,7 +83,7 @@ extern "C" void mapConvertPos(GamMapObj *, unsigned int, float *, int);
 extern "C" void trgStopAll(GamTrgMan *);
 extern "C" void trgRestart(GamTrgMan *);
 extern "C" void trgAddFlag(GamTrgMan *, int, unsigned int);
-extern "C" void func_001F0F9C(unsigned int, float, float);
+extern "C" void objTurnTo(unsigned int, float, float);
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" void taskMovieCtor(TskMovie *, const char *);
 extern "C" int stepsForTurn(float, float);
@@ -3766,27 +3766,27 @@ extern "C" int vmTurnMove(unsigned int arg0, int arg1, float *arg2, float *arg3)
     }
     switch (arg0) {
     case 1:
-        func_001F0E90(arg1, *arg2, 0);
+        objTurnBy(arg1, *arg2, 0);
         break;
     case 2: {
         float v = *arg2;
-        func_001F0E90(arg1, v, stepsForTurn(v, *arg3));
+        objTurnBy(arg1, v, stepsForTurn(v, *arg3));
         break;
     }
     case 3:
-        func_001F0E90(arg1, *arg2, (int)arg3);
+        objTurnBy(arg1, *arg2, (int)arg3);
         break;
     case 4:
-        func_001F0F9C(arg1, *arg2, *arg3);
+        objTurnTo(arg1, *arg2, *arg3);
         break;
     case 5:
-        func_001F10A4(arg1, *arg2, (int)arg3);
+        objTurnToIn(arg1, *arg2, (int)arg3);
         break;
     case 6:
-        func_001F0F9C(arg1, gamGetDistanceXZ(&D_007812C0, arg1, (unsigned int)arg2), *arg3);
+        objTurnTo(arg1, gamGetDistanceXZ(&D_007812C0, arg1, (unsigned int)arg2), *arg3);
         break;
     case 7:
-        func_001F10A4(arg1, gamGetDistanceXZ(&D_007812C0, arg1, (unsigned int)arg2), (int)arg3);
+        objTurnToIn(arg1, gamGetDistanceXZ(&D_007812C0, arg1, (unsigned int)arg2), (int)arg3);
         break;
     case 0:
     default:

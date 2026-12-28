@@ -37,7 +37,7 @@ public:
     int m_unkB8;                        // +0xB8
     int m_unkBC;                        // +0xBC
 
-    TskSnd(unsigned int mode, GamSndMessage *msg) asm("func_001F8FC0");
+    TskSnd(unsigned int mode, GamSndMessage *msg) asm("tskSndCtor");
 
     virtual int get_task_type() { return 0; }
     virtual void init() {}

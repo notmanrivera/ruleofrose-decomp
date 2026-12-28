@@ -501,7 +501,7 @@ int BdsOutStared::exec()
     switch (self->m_step) {
         case 0:
             if (func_0014A9E8(self, &ang, 0.52359876f) == 0) {
-                func_001F13A8(self->m_id, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
+                objTurnByMotion(self->m_id, (ang >= 0.0f) ? 9 : 8, 0, 1, ang, 1.5f, 32769.0f);
                 self->m_step = 1;
             } else {
                 emyPlayMotion(self, 0x17, 0x100);

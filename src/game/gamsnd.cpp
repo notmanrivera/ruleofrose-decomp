@@ -37,7 +37,7 @@ int sndPauseStream(SndMan *, int);
 int sndResumeStream(SndMan *, int);
 int func_001809D8(SndMan *, int, void *, int);
 int func_00180CA8(SndMan *, int);
-void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
+void tskSndCtor(TskSnd *, unsigned int, GamSndMessage *);
 void func_0023A080(int);
 void rxSndReverbSetDepth(int, int);
 }
@@ -883,7 +883,7 @@ extern "C" void gamSndUpdatePlaced(GamSndMan *self, EffVec3 *position)
                                 self->m_adpcmFadeTask=-1;
                             }
                             TskSnd *task=(TskSnd *)operator new(0xC0);
-                            func_001F8FC0(task,1,&msg);
+                            tskSndCtor(task,1,&msg);
                             taskAdd(&D_007A3D80,1,-1,1,0,(CmnITask *)task,0,&self->m_adpcmFadeTask,0x11);
                         } else gamSndStopSe(self,p->id,handle);
                         (*it).handle=-1;
@@ -945,7 +945,7 @@ extern "C" void gamSndFadeOutPlaced(GamSndMan *self)
             msg.m_unk08 = 0;
             msg.m_unk28 = 0;
             TskSnd *task = (TskSnd *)operator new(0xC0);
-            func_001F8FC0(task, 0, &msg);
+            tskSndCtor(task, 0, &msg);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
         }
         ++it;
@@ -1286,7 +1286,7 @@ extern "C" int gamSndPlaySe(GamSndMan *arg0, int arg1, int arg2, int arg3, float
         msg.m_unk10 = arg4;
         int prio = D_007A3D80.m_base.m_stepCount + arg5;
         TskSnd *node = (TskSnd *)operator new(0xC0);
-        func_001F8FC0(node, 5, &msg);
+        tskSndCtor(node, 5, &msg);
         taskAdd(&D_007A3D80, 1, prio, 1, 0, (CmnITask *)node, 0, 0, 1);
         return -1;
     }
@@ -1476,7 +1476,7 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                                 arg0->m_adpcmFadeTask = -1;
                             }
                             TskSnd *tsk = (TskSnd *)operator new(0xC0);
-                            func_001F8FC0(tsk, 1, arg3);
+                            tskSndCtor(tsk, 1, arg3);
                             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, &arg0->m_adpcmFadeTask, 0x11);
                             return arg0->m_adpcmFadeTask;
                         }
@@ -1493,7 +1493,7 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                                 arg0->m_adpcmFadeTask = -1;
                             }
                             TskSnd *tsk = (TskSnd *)operator new(0xC0);
-                            func_001F8FC0(tsk, 1, arg3);
+                            tskSndCtor(tsk, 1, arg3);
                             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, &arg0->m_adpcmFadeTask, 0x11);
                             return arg0->m_adpcmFadeTask;
                         }
@@ -1506,7 +1506,7 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                             arg3->m_unk28 = 1;
                             arg3->m_unk24 = right;
                             TskSnd *tsk = (TskSnd *)operator new(0xC0);
-                            func_001F8FC0(tsk, 1, arg3);
+                            tskSndCtor(tsk, 1, arg3);
                             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
                             return 0;
                         }
@@ -1679,7 +1679,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     }
                     int *fadeTask = &arg0->m_seFadeTask;
                     TskSnd *tsk = (TskSnd *)operator new(0xC0);
-                    func_001F8FC0(tsk, 0, arg3);
+                    tskSndCtor(tsk, 0, arg3);
                     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, fadeTask, 0x11);
                     return *fadeTask;
                 }
@@ -1691,7 +1691,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     arg3->m_unk20 = channelAt(chans, off)->m_left;
                     arg3->m_unk24 = channelAt(chans, off)->m_right;
                     TskSnd *tsk = (TskSnd *)operator new(0xC0);
-                    func_001F8FC0(tsk, 0, arg3);
+                    tskSndCtor(tsk, 0, arg3);
                     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
                     return arg0->m_seFadeTask;
                 }
@@ -1708,7 +1708,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     }
                     int *fadeTask = &arg0->m_unk1714;
                     TskSnd *tsk = (TskSnd *)operator new(0xC0);
-                    func_001F8FC0(tsk, 0, arg3);
+                    tskSndCtor(tsk, 0, arg3);
                     taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, fadeTask, 0x11);
                     return *fadeTask;
                 }
@@ -1847,7 +1847,7 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             arg0->m_mstFade = -1;
         }
         TskSnd *task = (TskSnd *)operator new(0xC0);
-        func_001F8FC0(task, 2, &msg);
+        tskSndCtor(task, 2, &msg);
         taskAdd(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_mstFade, 0x11);
         break;
     }
@@ -1887,7 +1887,7 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             arg0->m_seFadeTask = -1;
         }
         TskSnd *task = (TskSnd *)operator new(0xC0);
-        func_001F8FC0(task, 3, &msg);
+        tskSndCtor(task, 3, &msg);
         taskAdd(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_seFadeTask, 0x11);
         break;
     }
@@ -1927,7 +1927,7 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
             arg0->m_adpcmFadeTask = -1;
         }
         TskSnd *task = (TskSnd *)operator new(0xC0);
-        func_001F8FC0(task, 4, &msg);
+        tskSndCtor(task, 4, &msg);
         taskAdd(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_adpcmFadeTask, 0x11);
         break;
     }

@@ -65,7 +65,7 @@ public:
     unsigned int m_targetOid;           // +0x6C: the object to move to (gamGetPos gives its position)
     int m_mtn;                          // +0x70: the walk motion (ACHRstat property 0x1100; chrPlayMotion)
     float m_mtnSpeed;                   // +0x74: its frame step (property 0x1103 times 1/60)
-    float m_rotSpeed;                   // +0x78: turn rate (property 0x1104; func_001F0F9C)
+    float m_rotSpeed;                   // +0x78: turn rate (property 0x1104; objTurnTo)
     int (TskMoveTypeGen::*m_func)();    // +0x7C
     int m_unk84;                        // +0x84
     unsigned char m_pad88[0x8];
@@ -359,7 +359,7 @@ public:
     unsigned char m_pad60[0x20];
 
     TskChrRot() {}
-    TskChrRot(unsigned int theOid, int theNum, int theMtn, float theAngle, float theYaw, float theMtnSpeed, int theArg, int theUnused) asm("func_001F0434");
+    TskChrRot(unsigned int theOid, int theNum, int theMtn, float theAngle, float theYaw, float theMtnSpeed, int theArg, int theUnused) asm("chrRotCtor");
     virtual int get_task_type() { return 0xE; }
     virtual void init() {}
     virtual int exec(int, int, void *);
@@ -544,8 +544,8 @@ public:
 };
 STATIC_ASSERT(sizeof(TskAttach) == 0x40, TskAttach_size);
 
-extern "C" void func_001F0E90(unsigned int, float, int);
-extern "C" void func_001F10A4(unsigned int, float, int);
+extern "C" void objTurnBy(unsigned int, float, int);
+extern "C" void objTurnToIn(unsigned int, float, int);
 
 // TskMsgMan's constructor: "#C" + theText, a scene window for theRect
 // (shown at once when theShow != 0), m_mode = theMode, m_time = theTime;

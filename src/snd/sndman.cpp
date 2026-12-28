@@ -42,7 +42,7 @@ void func_00237DB0(void);
 int func_001809D8(SndMan *, int, void *, int);
 int func_00180A90(SndMan *, int);
 int gamSndIsReady(GamSndMan *, int);
-void func_001F8FC0(TskSnd *, unsigned int, GamSndMessage *);
+void tskSndCtor(TskSnd *, unsigned int, GamSndMessage *);
 
 void sndUpdateMasterFade(SndMan *);
 void sndClearSlot(SndMan *, SndSlot *);
@@ -529,7 +529,7 @@ extern "C" int sndOpenStreamIn(SndMan *arg0, const char *arg1, int arg2, int arg
             msg.m_unk30 = slotId;
             if (taskIsAlive(&D_007A3D80, arg0->m_unk1B14) == 0) {
                 TskSnd *task = (TskSnd *)operator new(0xC0);
-                func_001F8FC0(task, 7, &msg);
+                tskSndCtor(task, 7, &msg);
                 taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_unk1B14, 0x11);
             }
             return slotId;

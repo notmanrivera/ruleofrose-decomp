@@ -4054,3 +4054,15 @@ avoidAimFar = 0x001EFAB8; // type:func
 avoidAimNear = 0x001EFEB8; // type:func
 avoidAimToward = 0x001F0288; // type:func
 avoidAimBack = 0x001F0358; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): TskChrRot: turning a character.
+chrRotCtor = 0x001F0434; // type:func
+chrRotHasReached = 0x001F0E14; // type:func
+objTurnBy = 0x001F0E90; // type:func
+objTurnTo = 0x001F0F9C; // type:func
+objTurnToIn = 0x001F10A4; // type:func
+objTurnFromTo = 0x001F11A0; // type:func
+objTurnByFrom = 0x001F1298; // type:func
+objTurnByMotion = 0x001F13A8; // type:func
+objTurnByMotions = 0x001F14CC; // type:func
+objTurnToByMotion = 0x001F1670; // type:func
+tskSndCtor = 0x001F8FC0; // type:func

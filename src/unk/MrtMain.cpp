@@ -404,7 +404,7 @@ int MrtOutAtk::exec()
                     ang -= 6.28318530717958647692;
                 }
                 void *task = ::operator new(0x80);
-                func_001F0434(task, self->m_id, 0x10, -1, ang, 32769.0f, 1.0f, 1, 1);
+                chrRotCtor(task, self->m_id, 0x10, -1, ang, 32769.0f, 1.0f, 1, 1);
                 taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
                 MagSystem *sys = &D_006E9840;
                 scenePlayMotion(&sys->m_scene, chrNo, 0xB, 0, 0, self->m_id, 0.016666694f);

@@ -89,7 +89,7 @@ extern "C" void gamEndItemUse(GamMan *, int);
 extern "C" int mnuSelectGetResult(MnuSub104 *);
 extern "C" int mnuSelectStep(MnuSub104 *, int);
 extern "C" void gamCloseMessage(GamMan *);
-extern "C" void func_001F0F9C(unsigned int, float, float);
+extern "C" void objTurnTo(unsigned int, float, float);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" int s2dMesSetFlag2(S2dMes *, int);
 extern "C" int s2dMesFadeOut(S2dMes *, int, int);
@@ -650,7 +650,7 @@ extern "C" int frameFuncDeath(TskFrameFunc *arg0)
                 probe.f[0] = pos.f[0] + sinf(angle) * 140.0f;
                 probe.f[2] = pos.f[2] + cosf(angle) * 140.0f;
                 if (objCanStandAt(pc, probe.f)) {
-                    func_001F0F9C(getPCOid(&D_007812C0), angle, 1.0f);
+                    objTurnTo(getPCOid(&D_007812C0), angle, 1.0f);
                     return 0;
                 }
             }

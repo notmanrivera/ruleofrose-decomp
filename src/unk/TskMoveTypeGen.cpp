@@ -31,17 +31,17 @@
 extern "C" int scePrintf(const char *, ...);
 extern "C" int moveGenAimAgain(TskMoveTypeGen *);
 extern "C" int mtnStepsForWay(unsigned int, unsigned short, float, float, int *, int, float);
-extern "C" void func_001F1298(unsigned int, float, int, float);
+extern "C" void objTurnByFrom(unsigned int, float, int, float);
 extern "C" void moveGenTurn(TskMoveTypeGen *, float);
-extern "C" void func_001F1670(unsigned int, float, int, float, float, int, int);
+extern "C" void objTurnToByMotion(unsigned int, float, int, float, float, int, int);
 extern "C" float moveGenAim(TskMoveTypeGen *);
 extern "C" void moveSectaAim(TskMoveSectaFindPath *);
 extern "C" float moveGenInit(TskMoveTypeGen *);
-extern "C" void func_001F0434(void *, unsigned int, int, int, float, float, float, int, int);
+extern "C" void chrRotCtor(void *, unsigned int, int, int, float, float, float, int, int);
 extern "C" void sceVu0AddVector(float *, float *, const float *);
 extern "C" int rand();
-extern "C" void func_001F11A0(int, float, float, float);
-extern "C" void func_001F0F9C(unsigned int, float, float);
+extern "C" void objTurnFromTo(int, float, float, float);
+extern "C" void objTurnTo(unsigned int, float, float);
 extern "C" void movePathAim(TskMovePointPath *);
 extern "C" float speedForSteps(int, float);
 extern "C" int stepsForTurn(float, float);
@@ -391,9 +391,9 @@ extern "C" int moveGenStart(TskMoveTypeGen *arg0)
     arg0->m_rot.f[1] = (getDogActor(&D_006FBD80, arg0->m_chrID))->getCurRotY();
     float f = moveGenInit((TskMoveTypeGen *)arg0);
     if (arg0->m_type < 8) {
-        func_001F0F9C(arg0->m_oid, f, arg0->m_rotSpeed);
+        objTurnTo(arg0->m_oid, f, arg0->m_rotSpeed);
     } else {
-        func_001F11A0(arg0->m_oid, arg0->m_rot.f[1], f, arg0->m_rotSpeed);
+        objTurnFromTo(arg0->m_oid, arg0->m_rot.f[1], f, arg0->m_rotSpeed);
     }
     return 0;
 }
@@ -482,7 +482,7 @@ extern "C" int moveGenStepByMotion(TskMoveTypeGen *arg0)
             p40[1] = d->m_rot.m_y;
             p40[2] = d->m_rot.m_z;
         }
-        func_001F11A0(arg0->m_oid, arg0->m_rot.f[1], ang, 1.0f);
+        objTurnFromTo(arg0->m_oid, arg0->m_rot.f[1], ang, 1.0f);
         cnt = arg0->m_cnt;
         if (cnt >= 6) {
             arg0->m_halfCnt = cnt / 2;
@@ -561,17 +561,17 @@ fail:
 #define TURN_TO(theSelf, theWalk, theAngle, theRange, theFunc) \
     if (theWalk) { \
         TURN_BY_MOTION(theSelf, theAngle, theRange, theFunc, 32769.0f, 1, 0) \
-        func_001F0F9C(theSelf->m_oid, theAngle, theSelf->m_rotSpeed); \
+        objTurnTo(theSelf->m_oid, theAngle, theSelf->m_rotSpeed); \
     } else { \
         TURN_BY_MOTION(theSelf, theAngle, theRange, theFunc, yaw, 0, 1) \
-        func_001F11A0(theSelf->m_oid, yaw, theAngle, theSelf->m_rotSpeed); \
+        objTurnFromTo(theSelf->m_oid, yaw, theAngle, theSelf->m_rotSpeed); \
     }
 #define TURN_BY_MOTION(theSelf, theAngle, theRange, theFunc, theFrom, theArg4, theArg5) \
         if (theSelf->m_turnMtnNeg != -1 || theSelf->m_turnMtnPos != -1) { \
             float back = wrapPi(yaw + 3.14159265358979323846); \
             if (ABS_F(wrapPi(theAngle - back)) < theRange) { \
-                if (theAngle - yaw < 0.0f) func_001F1670(theSelf->m_oid, theAngle, theSelf->m_turnMtnNeg, theSelf->m_rotSpeed, theFrom, theArg4, theArg5); \
-                else func_001F1670(theSelf->m_oid, theAngle, theSelf->m_turnMtnPos, theSelf->m_rotSpeed, theFrom, theArg4, theArg5); \
+                if (theAngle - yaw < 0.0f) objTurnToByMotion(theSelf->m_oid, theAngle, theSelf->m_turnMtnNeg, theSelf->m_rotSpeed, theFrom, theArg4, theArg5); \
+                else objTurnToByMotion(theSelf->m_oid, theAngle, theSelf->m_turnMtnPos, theSelf->m_rotSpeed, theFrom, theArg4, theArg5); \
                 theSelf->m_cnt = 1; \
                 *(m2c_block8 *)&theSelf->m_func = *(m2c_block8 *)&theFunc; \
                 return; \
@@ -1057,8 +1057,8 @@ extern "C" int moveSectaStart(TskMoveSectaFindPath *arg0)
         }
         int actor = arg0->m_oid;
         float speed = arg0->m_rotSpeed;
-        if (arg0->m_unk298 <= 0) { func_001F0F9C(actor, angle, speed); return 0; }
-        else func_001F11A0(actor, arg0->m_rot.f[1], angle, speed);
+        if (arg0->m_unk298 <= 0) { objTurnTo(actor, angle, speed); return 0; }
+        else objTurnFromTo(actor, arg0->m_rot.f[1], angle, speed);
     }
     return 0;
 }
@@ -1147,7 +1147,7 @@ extern "C" int moveSectaStepByMotion(TskMoveSectaFindPath *arg0)
             p[1] = d->m_rot.m_y;
             p[2] = d->m_rot.m_z;
         }
-        func_001F11A0(arg0->m_oid, arg0->m_rot.f[1], ang, 1.0f);
+        objTurnFromTo(arg0->m_oid, arg0->m_rot.f[1], ang, 1.0f);
         cnt = arg0->m_cnt;
         if (cnt >= 6) {
             arg0->m_halfCnt = cnt / 2;
@@ -2070,7 +2070,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMoveTypeGen", D_002FE130);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMoveTypeGen", D_002FE140);
 
-extern "C" void func_001F0434(void *theTask, unsigned int arg1, int arg2, int arg3, float f0, float f1, float f2, int arg4, int unused) {
+extern "C" void chrRotCtor(void *theTask, unsigned int arg1, int arg2, int arg3, float f0, float f1, float f2, int arg4, int unused) {
     TskChrRot *arg0 = (TskChrRot *)theTask;
     *(void **)arg0 = (void *)&_vt$9TskChrRot;
     arg0->m_oid = arg1;
@@ -2194,7 +2194,7 @@ extern "C" int chrRotCheckDone(TskChrRot *arg0) {
     return 0;
 }
 
-extern "C" int func_001F0E14(TskChrRot *arg0)
+extern "C" int chrRotHasReached(TskChrRot *arg0)
 {
     float temp_f1;
     int var_v0;
@@ -2214,7 +2214,7 @@ block_4:
     return var_v0;
 }
 
-extern "C" void func_001F0E90(unsigned int arg0, float fparg0, int arg1)
+extern "C" void objTurnBy(unsigned int arg0, float fparg0, int arg1)
 {
     int *slot;
     void *task;
@@ -2226,12 +2226,12 @@ extern "C" void func_001F0E90(unsigned int arg0, float fparg0, int arg1)
     }
     if (fparg0 != 0.0f) {
         task = operator new(0x80);
-        func_001F0434(task, arg0, arg1, -1, fparg0, 32769.0f, 1.0f, 1, 1);
+        chrRotCtor(task, arg0, arg1, -1, fparg0, 32769.0f, 1.0f, 1, 1);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
-extern "C" void func_001F0F9C(unsigned int arg0, float fparg0, float fparg1)
+extern "C" void objTurnTo(unsigned int arg0, float fparg0, float fparg1)
 {
     TskVec4 rot;
     float diff;
@@ -2245,11 +2245,11 @@ extern "C" void func_001F0F9C(unsigned int arg0, float fparg0, float fparg1)
         if (diff > 3.14159265358979323846) {
             diff -= 2.0 * 3.14159265358979323846;
         }
-        func_001F0E90(arg0, diff, stepsForTurn(diff, fparg1));
+        objTurnBy(arg0, diff, stepsForTurn(diff, fparg1));
     }
 }
 
-extern "C" void func_001F10A4(unsigned int arg0, float fparg0, int arg1)
+extern "C" void objTurnToIn(unsigned int arg0, float fparg0, int arg1)
 {
     TskVec4 rot;
     float diff;
@@ -2263,11 +2263,11 @@ extern "C" void func_001F10A4(unsigned int arg0, float fparg0, int arg1)
         if (diff > 3.14159265358979323846) {
             diff -= 2.0 * 3.14159265358979323846;
         }
-        func_001F0E90(arg0, diff, arg1);
+        objTurnBy(arg0, diff, arg1);
     }
 }
 
-extern "C" void func_001F11A0(int arg0, float fparg0, float fparg1, float fparg2)
+extern "C" void objTurnFromTo(int arg0, float fparg0, float fparg1, float fparg2)
 {
     float diff;
 
@@ -2279,11 +2279,11 @@ extern "C" void func_001F11A0(int arg0, float fparg0, float fparg1, float fparg2
         if (diff > 3.14159265358979323846) {
             diff -= 2.0 * 3.14159265358979323846;
         }
-        func_001F1298(arg0, diff, stepsForTurn(diff, fparg2), fparg0);
+        objTurnByFrom(arg0, diff, stepsForTurn(diff, fparg2), fparg0);
     }
 }
 
-extern "C" void func_001F1298(unsigned int arg0, float fparg0, int arg1, float fparg1)
+extern "C" void objTurnByFrom(unsigned int arg0, float fparg0, int arg1, float fparg1)
 {
     int *slot;
     void *task;
@@ -2295,12 +2295,12 @@ extern "C" void func_001F1298(unsigned int arg0, float fparg0, int arg1, float f
     }
     if (fparg0 != 0.0f) {
         task = operator new(0x80);
-        func_001F0434(task, arg0, arg1, -1, fparg0, fparg1, 1.0f, 1, 1);
+        chrRotCtor(task, arg0, arg1, -1, fparg0, fparg1, 1.0f, 1, 1);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
-extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1, float fparg2)
+extern "C" void objTurnByMotion(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1, float fparg2)
 {
     int *slot;
     void *task;
@@ -2312,12 +2312,12 @@ extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, int arg3, f
     }
     if (fparg0 != 0.0f) {
         task = operator new(0x80);
-        func_001F0434(task, arg0, 0, arg1, fparg0, fparg2, fparg1, arg2, 1);
+        chrRotCtor(task, arg0, 0, arg1, fparg0, fparg2, fparg1, arg2, 1);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
-extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, float fparg0, float fparg1, float fparg2, int arg3)
+extern "C" void objTurnByMotions(unsigned int arg0, int arg1, int arg2, float fparg0, float fparg1, float fparg2, int arg3)
 {
     int *slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
     void *task;
@@ -2329,17 +2329,17 @@ extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, float fparg
     if (fparg0 != 0.0f) {
         if (fparg0 < 0.0f) {
             task = operator new(0x80);
-            func_001F0434(task, arg0, 0, arg1, fparg0, fparg2, fparg1, arg3, 1);
+            chrRotCtor(task, arg0, 0, arg1, fparg0, fparg2, fparg1, arg3, 1);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
         } else {
             task = operator new(0x80);
-            func_001F0434(task, arg0, 0, arg2, fparg0, fparg2, fparg1, arg3, 1);
+            chrRotCtor(task, arg0, 0, arg2, fparg0, fparg2, fparg1, arg3, 1);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
         }
     }
 }
 
-extern "C" void func_001F1670(unsigned int arg0, float fparg0, int arg1, float fparg1, float fparg2, int arg2, int unused)
+extern "C" void objTurnToByMotion(unsigned int arg0, float fparg0, int arg1, float fparg1, float fparg2, int arg2, int unused)
 {
     TskVec4 rot;
     int *slot;
@@ -2364,7 +2364,7 @@ extern "C" void func_001F1670(unsigned int arg0, float fparg0, int arg1, float f
     }
     if (diff != 0.0f) {
         task = operator new(0x80);
-        func_001F0434(task, arg0, 0, arg1, diff, fparg2, fparg1, arg2, 1);
+        chrRotCtor(task, arg0, 0, arg1, diff, fparg2, fparg1, arg2, 1);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
