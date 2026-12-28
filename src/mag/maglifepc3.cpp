@@ -13,8 +13,8 @@ struct PcWeaponInfo {
 }; // size 0x18
 
 extern "C" void func_0011C2AC(MagLifePC *, int);
-extern "C" int func_0011C520(MagLifePC *self);
-extern "C" int func_0011CB70(MagLifePC *, int);
+extern "C" int pcGetWeaponUid(MagLifePC *self);
+extern "C" int pcGetWeaponKind(MagLifePC *, int);
 extern "C" void func_0011DF7C(MagLifePC *);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" int func_0011D790(MagLifePC *, int, int, int, int, float);
@@ -225,7 +225,7 @@ extern "C" void func_0011DC64(MagLifePC *arg0, int arg1, int arg2)
 extern "C" void func_0011DD40(MagLifePC *arg0)
 {
     if (arg0->m_actor != 0) {
-        int wep = func_0011CB70(arg0, func_0011C520(arg0));
+        int wep = pcGetWeaponKind(arg0, pcGetWeaponUid(arg0));
         arg0->m_weapon = wep;
         if (arg0->m_actor->getMotionNoByName(D_00298178[wep].m_motion) < 0) {
             func_0011DC64(arg0, s_weaponPack[arg0->m_weapon], -1);

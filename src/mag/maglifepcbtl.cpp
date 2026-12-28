@@ -17,11 +17,11 @@ struct PairF {
 
 extern "C" DogVector *getActorPosPtr(MagLifeControlChara *);   // mag/maglife.cpp
 extern "C" float getActorRotY(MagLifeControlChara *);   // mag/maglife.cpp
-extern "C" float func_0011CE5C(MagLifePC *, DogVector *, int, int);
-extern "C" int func_0011D15C(MagLifePC *);
+extern "C" float pcGetTargetPos(MagLifePC *, DogVector *, int, int);
+extern "C" int pcGetBullets(MagLifePC *);
 extern "C" int func_0011D1B0(MagLifePC *, int);
-extern "C" int func_0011D1CC(MagLifePC *, int, int, int);   // mag/maglifepc2.cpp
-extern "C" int func_0011D3D0(MagLifePC *, int, float);
+extern "C" int pcGetAttackSound(MagLifePC *, int, int, int);   // mag/maglifepc2.cpp
+extern "C" int pcPickAttackHeight(MagLifePC *, int, float);
 extern "C" int func_0011D7C0(MagLifePC *, const char *, int, const char *, int, float);
 extern "C" void func_0011DFD0(MagLifePC *);   // mag/maglifepcmove.cpp
 extern "C" float func_0012BC20(MagLifePC *arg0, DogVector *arg1);
@@ -155,7 +155,7 @@ extern "C" float func_0012BC20(MagLifePC *arg0, DogVector *arg1)
     return arg0->m_actor->m_rot.m_y;
 }
 
-extern "C" int func_0011CE50(MagLifePC *);
+extern "C" int pcGetWeaponChrNo(MagLifePC *);
 extern const char *D_00298208[8];
 
 extern "C" float func_0012BC98(MagLifePC *arg0, DogVector *arg1, int arg2, unsigned int theHitNo)
@@ -165,7 +165,7 @@ extern "C" float func_0012BC98(MagLifePC *arg0, DogVector *arg1, int arg2, unsig
     }
 
     int type = arg2 & 0xFFFF;
-    int equipchrid = func_0011CE50(arg0);
+    int equipchrid = pcGetWeaponChrNo(arg0);
     float ret;
     const char *p;
 
@@ -317,7 +317,7 @@ extern "C" const char *func_0012C104(MagLifePC *arg0, unsigned int theWeapon, un
     if (theHeight >= 5U) {
         ror_assert(D_002EC8B0, 0x252, D_002ECAF8);
     }
-    if (theWeapon == 1 && func_0011D15C(arg0) <= 0) {
+    if (theWeapon == 1 && pcGetBullets(arg0) <= 0) {
         return D_002ECB18;
     }
     return D_00298228[theWeapon][theHeight][theCombo];
@@ -417,16 +417,16 @@ extern "C" void func_0012C1FC(MagLifePC *arg0, unsigned int arg1, unsigned int a
     arg0->m_atk_combo = theCombo;
     func_0011D7C0(arg0, func_0012C104(arg0, arg1, arg2, theCombo), 0, 0, -1, 0.01666669361293316f);
     func_0011DFD0(arg0);
-    utlPlaySound(func_0011D1CC(arg0, arg2, theCombo, 0), 0, 0);
+    utlPlaySound(pcGetAttackSound(arg0, arg2, theCombo, 0), 0, 0);
 }
 
 extern "C" void utlClearHitCone(void *);
 extern "C" int utlHitLine(UtlHitLine *);
 extern "C" int utlRandMean(int theMin, int theMax, int theNum);
 extern "C" float utlRandFloat(float a, float b);
-extern "C" void func_0011C974(MagLifePC *, int, int, int);
-extern "C" float func_0011D028(MagLifePC *, int);
-extern "C" void func_0011D178(MagLifePC *);
+extern "C" void pcHitObject(MagLifePC *, int, int, int);
+extern "C" float pcGetAimWeight(MagLifePC *, int);
+extern "C" void pcUseBullet(MagLifePC *);
 extern "C" void func_0012CCAC(MagLifePC *);
 void vecTurnY(float *, float);
 static inline void subVec(DogVector &a, const DogVector &b)
@@ -455,7 +455,7 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
                 int uid = list.m_info[i].m_uid;
                 arg0->m_target_id = id;
                 arg0->m_target_unk = uid;
-                arg0->m_unk1E0 = func_0011CE5C(arg0, &arg0->m_target_position, id, 0);
+                arg0->m_unk1E0 = pcGetTargetPos(arg0, &arg0->m_target_position, id, 0);
             } else {
                 arg0->m_target_id = 0;
                 if (arg0->m_unk1B0 >= 0) {
@@ -483,12 +483,12 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
     }
 
     if (height != 4 && arg0->m_weapon == 1) {
-        if (func_0011D15C(arg0) <= 0) {
+        if (pcGetBullets(arg0) <= 0) {
             utlPlaySound(0x80, 0, 0);
         } else {
             utlPlaySound(0x7F, 0, 0);
             func_0012CCAC(arg0);
-            func_0011D178(arg0);
+            pcUseBullet(arg0);
 
             UtlEnemyList list;
             DogVector *me = getActorPosPtr(arg0);
@@ -529,8 +529,8 @@ extern "C" int func_0012C31C(MagLifePC *arg0, unsigned int theCombo)
                 hit.m_target_pos = &list.m_info[i].m_pos.m_x;
                 if (utlHitLine(&hit) != 0) {
                     hits++;
-                    func_0011C974(arg0, list.m_info[i].m_obj_id, 0, 0);
-                    float rate = func_0011D028(arg0, list.m_info[i].m_obj_id) * ((800.0f - list.m_info[i].m_dist) / 800.0f);
+                    pcHitObject(arg0, list.m_info[i].m_obj_id, 0, 0);
+                    float rate = pcGetAimWeight(arg0, list.m_info[i].m_obj_id) * ((800.0f - list.m_info[i].m_dist) / 800.0f);
                     if (rate <= utlRandFloat(0.0f, 1.0f)) {
                         break;
                     }
@@ -559,7 +559,7 @@ extern "C" int func_0012CA28(MagLifePC *arg0)
     int node = arg0->m_target_id;
     if (node != 0) {
         DogVector vec;
-        func_0011CE5C(arg0, &vec, node, 0);
+        pcGetTargetPos(arg0, &vec, node, 0);
         return func_0012CAA4(arg0, &vec.m_x, arg0->m_target_id);
     }
     register int ret PS2_REG("$3") = arg0->m_unk1B0;
@@ -575,7 +575,7 @@ extern "C" int func_0012CAA4(MagLifePC *arg0, const float *arg1, int arg2)
     if (func_0011D1B0(arg0, arg2) == 0 && dist <= 80.0f) {
         return 4;
     }
-    return func_0011D3D0(arg0, arg2, dist);
+    return pcPickAttackHeight(arg0, arg2, dist);
 }
 
 extern "C" void func_0012CB50(MagLifePC *arg0)

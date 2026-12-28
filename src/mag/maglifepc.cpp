@@ -91,13 +91,13 @@ int func_0011B2C4(MagLifePC *self, BedPad *thePad);
 int func_0011BE30(MagLifePC *self);
 void func_0011C1E8(MagLifePC *self, int theMode, int theA, int theForce);
 void func_0011C2AC(MagLifePC *self, int theA);
-int func_0011C464(MagLifePC *self);
-int func_0011C4C0(MagLifePC *self);
-int func_0011C520(MagLifePC *self);
-int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theNum, float theRange);
-int func_0011CB70(MagLifePC *self, int theA);
-int func_0011CE50(MagLifePC *self);
-int func_0011D044(MagLifePC *self);
+int pcGetHp(MagLifePC *self);
+int pcGetMaxHp(MagLifePC *self);
+int pcGetWeaponUid(MagLifePC *self);
+int pcListItemsAhead(MagLifePC *self, MagPCItemData *theData, int theNum, float theRange);
+int pcGetWeaponKind(MagLifePC *self, int theA);
+int pcGetWeaponChrNo(MagLifePC *self);
+int pcHasBullets(MagLifePC *self);
 void func_0011DD40(MagLifePC *self);
 int func_0011E0AC(MagLifePC *self);
 float func_0011EA04(MagLifePC *self, DogVector *thePos, DogVector *theDelta, DogVector *theOut, float theA, float theB);
@@ -130,8 +130,8 @@ extern "C" int func_0011AB88(MagLifePC *self)
     if (self->m_unk54 == 3) {
         return 4;
     }
-    float life = (float)func_0011C464(self);
-    register float maxLife PS2_REG("$f0") = (float)func_0011C4C0(self);
+    float life = (float)pcGetHp(self);
+    register float maxLife PS2_REG("$f0") = (float)pcGetMaxHp(self);
     float threshold = 0.29999999f;
     life /= maxLife;
     if (life <= threshold) {
@@ -577,7 +577,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc", D_002E9F40);
 extern "C" void func_0011B07C(MagLifePC *self)
 {
     MagPCItemData itemdata[10];
-    if (func_0011C64C(self, itemdata, 10, 50.0f) > 0) {
+    if (pcListItemsAhead(self, itemdata, 10, 50.0f) > 0) {
         if (!(itemdata[0].m_obj_id != 0)) ror_assert(D_002E9F28, 0x429, "itemdata[0].m_obj_id != 0");
         func_0011C1E8(self, 0x13, itemdata[0].m_obj_id, 0);
     }
@@ -645,7 +645,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
 #ifdef ROR_ENHANCE
     ror_keys_screen(ROR_SCREEN_PLAY, 0);
 #endif
-    self->m_weapon = func_0011CB70(self, func_0011C520(self));
+    self->m_weapon = pcGetWeaponKind(self, pcGetWeaponUid(self));
     func_0011AD6C(self, thePad);
     if (self->m_prev_aim_input != self->m_attack_stat) {
         self->m_unkF4 = -1;
@@ -674,7 +674,7 @@ extern "C" void MagLifePC__vfunc_16(MagLifePC *self, BedPad *thePad)
                 m->pad(*self, *thePad);
             }
         } else if (mode < 0xA) {
-            if (((padTriggerI(thePad) >> BEDPAD_BIT_L1) & 1) && func_0011D044(self) != 0) {
+            if (((padTriggerI(thePad) >> BEDPAD_BIT_L1) & 1) && pcHasBullets(self) != 0) {
                 func_0011C1E8(self, 0x14, 0, 0);
                 return;
             }
@@ -943,7 +943,7 @@ extern "C" void reset4MapJump__9MagLifePC(MagLifePC *self)
     self->m_prev_aim_input = 0;
     self->m_prev_move_input = 0;
     self->m_prev_health_stat = 0;
-    unsigned int id = func_0011CE50(self);
+    unsigned int id = pcGetWeaponChrNo(self);
     if (id < 0x80) {
         DogActor *actor = self->m_scene->getActor(id);
         actor->changeMotion(actor->getMotionIDByName("wait2"), 1, 0.016666694f, -1, -1);

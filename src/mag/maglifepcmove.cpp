@@ -12,8 +12,8 @@ extern float D_006646B0;
 extern float D_006646B4;
 extern const char D_002EABA8[];
 extern const char D_002EAC58[];
-extern "C" int func_0011CCD4(MagLifePC *, const u_long128 *, int *);
-extern "C" void func_0011CD20(MagLifePC *, DogVector *, DogVector *, int);
+extern "C" int pcFindHitAt(MagLifePC *, const u_long128 *, int *);
+extern "C" void pcSlideAlongObject(MagLifePC *, DogVector *, DogVector *, int);
 extern "C" float sceneCollideWall(MagScene *, const float *, const float *, int, float, DogModelHit *);
 float vecLength(float *);
 extern DogModelHit D_00664640;
@@ -263,7 +263,7 @@ extern "C" float func_0011E4C4(MagLifePC *self, DogVector *origin, DogVector *mo
     end.m_y += move->m_y;
     end.m_z += move->m_z;
     end.m_w = 1.0f;
-    if (func_0011CCD4(self, (const u_long128 *)&end, 0)) {
+    if (pcFindHitAt(self, (const u_long128 *)&end, 0)) {
         return 1.0f;
     }
     float distance = radius - offset;
@@ -372,9 +372,9 @@ extern "C" float func_0011EA04(MagLifePC *self, DogVector *origin, DogVector *mo
     end.m_y += move->m_y;
     end.m_z += move->m_z;
     end.m_w = 1.0f;
-    if (func_0011CCD4(self, (const u_long128 *)&end, &node)) {
+    if (pcFindHitAt(self, (const u_long128 *)&end, &node)) {
         if (out) {
-            func_0011CD20(self, out, move, node);
+            pcSlideAlongObject(self, out, move, node);
         }
         return 1.0f;
     }

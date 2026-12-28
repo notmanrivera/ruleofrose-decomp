@@ -25,7 +25,7 @@ struct EmyDistTable {
     EmyDistEntry m_entries[10];
 };
 extern const EmyDistTable D_002EA450;
-extern "C" int func_0011C520(MagLifePC *self);
+extern "C" int pcGetWeaponUid(MagLifePC *self);
 extern "C" int gamReload(GamMan *theGamMan, int theA);
 struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
 extern "C" int damageCalcByPlayer(int theA, int theB);
@@ -34,28 +34,28 @@ extern const char D_002EA208[];
 // method of GamMan would reach it: the game adds the offset at run time,
 // where `D_007812C0.m_unq` folds into the symbol's address.
 static inline void *gamSub22220() { GamMan *g = &D_007812C0; return g->m_unq; }
-extern "C" int func_0011CAF8(MagLifePC *self, int theA);
+extern "C" int pcGetAttackType(MagLifePC *self, int theA);
 extern int D_007A34CC;
 extern int D_007A32CC;
 extern "C" int gamGetBullets(GamMan *);
 extern "C" void gamUseBullet(GamMan *);
 extern "C" int gamFindPcHit(GamMan *, const u_long128 *, GamStatOut *);   // game/gamstat.h
 
-extern "C" int func_0011C464(MagLifePC *self)
+extern "C" int pcGetHp(MagLifePC *self)
 {
     int v = 0;
     gamGetPcStat(&D_007812C0, 0x1B, &v);
     return v;
 }
 
-extern "C" void func_0011C494(MagLifePC *self, int theValue)
+extern "C" void pcSetHp(MagLifePC *self, int theValue)
 {
     int v = theValue;
     gamSetPcStat(&D_007812C0, 0x1B, &v);
 }
 
 
-extern "C" int func_0011C4C0(MagLifePC *self)
+extern "C" int pcGetMaxHp(MagLifePC *self)
 {
     int v = 0;
     gamGetPcStat(&D_007812C0, 0x1C, &v);
@@ -63,7 +63,7 @@ extern "C" int func_0011C4C0(MagLifePC *self)
 }
 
 
-extern "C" int func_0011C4F0(MagLifePC *self)
+extern "C" int pcGetSecta(MagLifePC *self)
 {
     int v = 0;
     gamGetPcStat(&D_007812C0, 0, &v);
@@ -71,7 +71,7 @@ extern "C" int func_0011C4F0(MagLifePC *self)
 }
 
 
-extern "C" int func_0011C520(MagLifePC *self)
+extern "C" int pcGetWeaponUid(MagLifePC *self)
 {
     return *(unsigned short *)&D_007A34CC;
 }
@@ -82,13 +82,13 @@ static inline GamList<ACHRstat *> *achrList(GamMan *g = &D_007812C0)
     return g->getAchrListPtr();
 }
 
-extern "C" int func_0011C52C(MagLifePC *self, char *thePos, int theMax)
+extern "C" int pcListCharsInSecta(MagLifePC *self, char *thePos, int theMax)
 {
     int count = 0;
     GamList<ACHRstat *>::iterator it;
     GamList<ACHRstat *>::iterator last;
     GamList<ACHRstat *> *list = achrList();
-    int secta = func_0011C4F0(self);
+    int secta = pcGetSecta(self);
     last = list->end();
     it = list->begin();
     for (; it != last; it.m_node = it.m_node->m_next) {
@@ -201,7 +201,7 @@ static inline void addVec(DogVector *a, DogVector *b)
     a->m_z += b->m_z;
 }
 
-extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax, float theRange)
+extern "C" int pcListItemsAhead(MagLifePC *self, MagPCItemData *theData, int theMax, float theRange)
 {
     if (!(theRange >= 5.0f)) ror_assert(D_002EA208, 0xCC, "theRange >= 5.0f");
     if (!theData) ror_assert(D_002EA208, 0xCD, "theData");
@@ -259,7 +259,7 @@ extern "C" int func_0011C64C(MagLifePC *self, MagPCItemData *theData, int theMax
     return count;
 }
 
-extern "C" void func_0011C974(MagLifePC *self, int theA, int theB, int theC)
+extern "C" void pcHitObject(MagLifePC *self, int theA, int theB, int theC)
 {
     int type = 7;
     DogVector pos;
@@ -268,17 +268,17 @@ extern "C" void func_0011C974(MagLifePC *self, int theA, int theB, int theC)
     pos.m_y = actor->m_pos.m_y;
     pos.m_z = actor->m_pos.m_z;
     if (theC == 0) {
-        int weapon = func_0011C520(self);
+        int weapon = pcGetWeaponUid(self);
         if (weapon < 0 || weapon == 0xA00) {
             theB = 0;
         }
-        type = func_0011CAF8(self, weapon);
+        type = pcGetAttackType(self, weapon);
     }
     int b = damageCalcByPlayer(theA, type);
     damageHit(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, type, theA, theB);
 }
 
-extern "C" void func_0011CA60(MagLifePC *self, int theA)
+extern "C" void pcKickObject(MagLifePC *self, int theA)
 {
     DogVector pos;
     DogActor *actor = self->m_actor;
@@ -289,7 +289,7 @@ extern "C" void func_0011CA60(MagLifePC *self, int theA)
     damageHit(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, 2, theA, 0);
 }
 
-extern "C" int func_0011CAF8(MagLifePC *self, int theId)
+extern "C" int pcGetAttackType(MagLifePC *self, int theId)
 {
     if (theId <= 0) {
         return 2;
@@ -300,14 +300,14 @@ extern "C" int func_0011CAF8(MagLifePC *self, int theId)
     return attack_type;
 }
 
-extern "C" int func_0011CB70(MagLifePC *self, int theA)
+extern "C" int pcGetWeaponKind(MagLifePC *self, int theA)
 {
     int no = self->m_forced_weapon;
     if (no >= 0) {
         return no;
     }
     int r;
-    switch (func_0011CAF8(self, theA)) {
+    switch (pcGetAttackType(self, theA)) {
     case 5:
         r = 3;
         break;
@@ -324,7 +324,7 @@ extern "C" int func_0011CB70(MagLifePC *self, int theA)
     return r;
 }
 
-extern "C" int func_0011CBD0()
+extern "C" int pcCountItems()
 {
     return gamCountItems(&D_007812C0);
 }
@@ -336,7 +336,7 @@ extern "C" int func_0011CBEC()
 }
 
 
-extern "C" int func_0011CBF4(MagLifePC *self, int theA)
+extern "C" int pcCanTakeItem(MagLifePC *self, int theA)
 {
     return gamCanTakeItem(&D_007812C0, theA, 0);
 }
@@ -348,9 +348,9 @@ extern "C" void func_001D4540(GamMan *theGamMan);
 static inline GamSysWork *sysWork() { ScrMan *p = &D_007A4440; return (GamSysWork *)p->m_varBufA; }
 static inline void setSysWork(int theVar, int theVal) { *(sysWork()->m_var + theVar) = theVal; }
 
-extern "C" int func_0011CC14(MagLifePC *self, int theA)
+extern "C" int pcTakeItem(MagLifePC *self, int theA)
 {
-    if (func_0011CBF4(self, theA) == 0) {
+    if (pcCanTakeItem(self, theA) == 0) {
         return -1;
     }
     GamMan *g = &D_007812C0;
@@ -365,7 +365,7 @@ extern "C" int func_0011CC14(MagLifePC *self, int theA)
     return 0;
 }
 
-extern "C" int func_0011CCD4(MagLifePC *self, const u_long128 *thePos, int *theOut)
+extern "C" int pcFindHitAt(MagLifePC *self, const u_long128 *thePos, int *theOut)
 {
     GamStatOut out;
     DogVector pos(*(const DogVector *)thePos);
@@ -381,7 +381,7 @@ void vecNormalize(float *v);
 float vecDot(float *a, float *b);
 float vecLength(float *v);
 
-extern "C" void func_0011CD20(MagLifePC *self, DogVector *theOut, DogVector *theIn, int theA)
+extern "C" void pcSlideAlongObject(MagLifePC *self, DogVector *theOut, DogVector *theIn, int theA)
 {
     DogVector pos = self->m_actor->m_pos;
     DogVector dir;
@@ -407,7 +407,7 @@ extern "C" void func_0011CD20(MagLifePC *self, DogVector *theOut, DogVector *the
     }
 }
 
-extern "C" int func_0011CE50(MagLifePC *self)
+extern "C" int pcGetWeaponChrNo(MagLifePC *self)
 {
     return *(short *)&D_007A32CC;
 }
@@ -429,7 +429,7 @@ static inline int getNodeIndexByName_ce5c(DogActor *self, const char *p)
     return func_0022B3D8(self->m_i3r_root, p);
 }
 
-extern "C" float func_0011CE5C(MagLifePC *self, DogVector *theOut, int theId, int theFlag)
+extern "C" float pcGetTargetPos(MagLifePC *self, DogVector *theOut, int theId, int theFlag)
 {
     int id = (short)gamGetChrID(&D_007812C0, theId);
     if (id < 0 || id >= 0x80) {
@@ -452,13 +452,13 @@ extern "C" float func_0011CE5C(MagLifePC *self, DogVector *theOut, int theId, in
     return r;
 }
 
-extern "C" float func_0011D028(MagLifePC *self, int theId)
+extern "C" float pcGetAimWeight(MagLifePC *self, int theId)
 {
     return emyManGetAimWeight(&D_007B2140, theId);
 }
 
 
-extern "C" int func_0011D044(MagLifePC *)
+extern "C" int pcHasBullets(MagLifePC *)
 {
     return gamFindBullets(&D_007812C0, 0) != 0;
 }
@@ -492,20 +492,20 @@ extern "C" void pcStartReload(MagLifePC *self)
         effSpawn((EffMan *)self->m_scene->m_eff_man, (Eff0Arg *)&param);
     }
     self->m_shellNum = 0;
-    int id = func_0011CE50(self);
+    int id = pcGetWeaponChrNo(self);
     if (id >= 0) {
         DogActor *actor = &self->m_scene->m_actor[id];
         actor->changeMotion(actor->getMotionIDByName("reload"), 0, 0.016666694f, -1, -1);
     }
 }
 
-extern "C" int func_0011D15C(MagLifePC *self)
+extern "C" int pcGetBullets(MagLifePC *self)
 {
     return gamGetBullets(&D_007812C0);
 }
 
 
-extern "C" void func_0011D178(MagLifePC *self)
+extern "C" void pcUseBullet(MagLifePC *self)
 {
     gamUseBullet(&D_007812C0);
     self->m_shellNum++;
@@ -518,7 +518,7 @@ extern "C" int func_0011D1B0(MagLifePC *self, int theId)
 }
 
 
-extern "C" int func_0011D1CC(MagLifePC *self, int theHeight, int theCombo, int theHit)
+extern "C" int pcGetAttackSound(MagLifePC *self, int theHeight, int theCombo, int theHit)
 {
     if (!(theHeight >= 0 && theHeight <= 4)) {
         ror_assert(D_002EA208, 0x2BA, "theHeight >= ATK_HEIGHT_NORMAL && theHeight <= ATK_HEIGHT_STOMP");
@@ -531,7 +531,7 @@ extern "C" int func_0011D1CC(MagLifePC *self, int theHeight, int theCombo, int t
         if (theHeight == 4) {
             return 0x44;
         }
-        int weapon = func_0011C520(self);
+        int weapon = pcGetWeaponUid(self);
         if (weapon == 0 || weapon == 0xA00) {
             return (theHeight == 2) ? 0x44 : 0x42;
         }
@@ -553,12 +553,12 @@ extern "C" int func_0011D1CC(MagLifePC *self, int theHeight, int theCombo, int t
         if (theHeight == 4) {
             return 0x1C;
         }
-        int weapon = func_0011C520(self);
+        int weapon = pcGetWeaponUid(self);
         if (weapon == 0 || weapon == 0xA00) {
             return (theHeight == 2) ? 0x43 : 0x41;
         }
         if (weapon == 0xA3E || weapon == 0xA43) {
-            return (func_0011D15C(self) > 0) ? 0x7F : 0x80;
+            return (pcGetBullets(self) > 0) ? 0x7F : 0x80;
         }
         int i;
         for (i = 0; D_002EA378[i][0] >= 0; i++) {
@@ -600,7 +600,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA440);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA450);
 
-extern "C" int func_0011D3D0(MagLifePC *self, int theId, float theDist)
+extern "C" int pcPickAttackHeight(MagLifePC *self, int theId, float theDist)
 {
     int kind = emyManGetKind(&D_007B2140, theId);
     if (kind < 0) {

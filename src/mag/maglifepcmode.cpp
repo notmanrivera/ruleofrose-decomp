@@ -28,9 +28,9 @@ static inline void clampAbs(float *v, float max)
 }
 extern "C" int func_0012CA28(MagLifePC *arg0);
 extern const int D_002EAD98[];
-extern "C" int func_0011C64C(MagLifePC *, MagPCItemData *, int, float);
-extern "C" int func_0011CBF4(MagLifePC *, int);
-extern "C" int func_0011CC14(MagLifePC *, int);
+extern "C" int pcListItemsAhead(MagLifePC *, MagPCItemData *, int, float);
+extern "C" int pcCanTakeItem(MagLifePC *, int);
+extern "C" int pcTakeItem(MagLifePC *, int);
 extern "C" int func_0013F210(MagScene *, int, const int *, int);
 extern "C" int utlRandRange(int theMin, int theMax);
 extern "C" int func_001034B8();
@@ -40,7 +40,7 @@ extern "C" int func_0011BE30(MagLifePC *);
 extern const int D_002EAD68[];
 extern const int D_002EAD78[];
 extern const int D_002EAD88[];
-extern "C" int func_0011CE50(MagLifePC *);
+extern "C" int pcGetWeaponChrNo(MagLifePC *);
 extern "C" int func_0011B204(MagLifePC *, float, float);
 
 extern "C" void changeMotionState(MagLifePC *, int, short);
@@ -475,7 +475,7 @@ extern "C" float pcAtkTurnStep(MagLifePCModeAtkWait2D *arg0, float fparg0)
     return 0.1f;
 }
 
-extern "C" float func_0011CE5C(MagLifePC *self, DogVector *theOut, int theId, int theFlag);
+extern "C" float pcGetTargetPos(MagLifePC *self, DogVector *theOut, int theId, int theFlag);
 extern "C" float func_0012BEDC(MagLifePC *arg0, float *theYaw, float *thePitch, const DogVector *thePos);
 extern "C" void live__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D *arg0, MagLifePC *arg1)
 {
@@ -487,7 +487,7 @@ extern "C" void live__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D
             DogVector pos;
             float yaw;
             float pitch;
-            func_0011CE5C(arg1, &pos, target, 0);
+            pcGetTargetPos(arg1, &pos, target, 0);
             float turn = pcAtkTurnStep(arg0, func_0012BEDC(arg1, &yaw, &pitch, &pos));
             if (turn == 0.0f) {
                 arg1->m_data = 1;
@@ -556,8 +556,8 @@ extern "C" float func_0012BC98(MagLifePC *, DogVector *, int, unsigned int);
 extern "C" int utlIsEnemyInDamage(int);
 extern "C" void func_00215BB4(float *);
 float vecDist(const float *, const float *);
-extern "C" void func_0011C974(MagLifePC *, int, int, int);
-extern "C" int func_0011D1CC(MagLifePC *, int, int, int);
+extern "C" void pcHitObject(MagLifePC *, int, int, int);
+extern "C" int pcGetAttackSound(MagLifePC *, int, int, int);
 extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking *arg0, MagLifePC *arg1)
 {
     if (arg1->m_actor->isMotionRunning() == 0) {
@@ -620,8 +620,8 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
                     break;
                 }
                 if (vecDist(&eib.m_info[i].m_pos.m_x, &pos[j].m_x) < eib.m_info[i].m_unk2C + rad[j]) {
-                    func_0011C974(arg1, eib.m_info[i].m_obj_id, arg0->m_unk04, 0);
-                    int snd = func_0011D1CC(arg1, (unsigned short)arg0->m_unk0C, arg0->m_unk04, 1);
+                    pcHitObject(arg1, eib.m_info[i].m_obj_id, arg0->m_unk04, 0);
+                    int snd = pcGetAttackSound(arg1, (unsigned short)arg0->m_unk0C, arg0->m_unk04, 1);
                     if (snd > 0) {
                         utlPlaySound(snd, 0, 0);
                     }
@@ -825,10 +825,10 @@ extern "C" void live__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *arg0, Ma
             mot = mot + 1;
             changeMotionState(arg1, mot, -1);
             MagPCItemData itemdata[10];
-            if (func_0011C64C(arg1, itemdata, 10, 50.0f) > 0) {
-                if (func_0011CBF4(arg1, itemdata[0].m_obj_id) != 0) {
+            if (pcListItemsAhead(arg1, itemdata, 10, 50.0f) > 0) {
+                if (pcCanTakeItem(arg1, itemdata[0].m_obj_id) != 0) {
                     utlPlaySound(3, 0, 0);
-                    func_0011CC14(arg1, itemdata[0].m_obj_id);
+                    pcTakeItem(arg1, itemdata[0].m_obj_id);
                     int param[16];
                     param[0] = itemdata[0].m_unk14[0];
                     if (param[0] == 0xA64) {
@@ -1213,7 +1213,7 @@ extern "C" void init__19MagLifePCModeReloadR9MagLifePC(MagLifePCModeReload *arg0
 extern "C" void live__19MagLifePCModeReloadR9MagLifePC(MagLifePCModeReload *arg0, MagLifePC *arg1)
 {
     if (arg1->isMotionEnded() != 0) {
-        int id = func_0011CE50(arg1);
+        int id = pcGetWeaponChrNo(arg1);
         if ((unsigned int)id < MAG_MAX_ACTOR) {
             DogActor *actor = arg1->m_scene->getActor(id);
             actor->changeMotion(actor->getMotionIDByName("wait2"), 1, 0.016666694f, -1, -1);

@@ -158,7 +158,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/mag/maglifepcmode.cpp	live__22MagLifePCModeAttackingR9MagLifePC	minT maxT	motion	A blow hits while the motion is between two times	motion frames	nothing: tested on motion time, twice as often	sure	t is tested against minT and maxT
 2	src/mag/maglifepcmode.cpp	live__22MagLifePCModeAttackingR9MagLifePC	m_unk04	motion	Next blow of a series	per motion	nothing	sure	arg0->m_unk04 < 2
 2	src/mag/maglifepcmode.cpp	pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad	minT	motion	Time from which the next blow can be ordered	part of the motion	nothing	sure	arg1->m_actor->getMotionTimeRatio() >= 0.7f
-2	src/mag/maglifepc2.cpp	func_0011D178	m_shellNum	timer	Counts something handed to the game when Jennifer's state ends	calls	nothing	likely	self->m_shellNum++; called per event, not per step
+2	src/mag/maglifepc2.cpp	pcUseBullet	m_shellNum	timer	Counts something handed to the game when Jennifer's state ends	calls	nothing	likely	self->m_shellNum++; called per event, not per step
 2	src/system/sysnowloading.cpp	vmSystem	theArg1	timer	Script shakes the pad for theArg1 steps, 15 at most by default	steps, from the disc	nothing if MagSystem::vibrate doubles it	sure	D_006E9840.vibrate(theArg1)
 2	src/mag/maglifebwn.cpp	live__10MagLifeBwn	m_unkCAC	timer	How long Brown has been unable to move on; his controller gives up past 30	steps	double limit: at its readers	sure	arg0->m_unkCAC++
 2	src/mag/maglifebwn.cpp	bwnMoveByMotion	1.0f	motion	Brown's travel while he walks	one motion frame per step	new factor: 1.0 -> 0.5	sure	getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, dir, &turn, &absVec)

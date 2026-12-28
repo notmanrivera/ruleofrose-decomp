@@ -311,7 +311,7 @@ struct MagLifePC : public MagLifeControlChara {
     int m_unk1BC;                   // +0x1BC (size 0x04, DOUBTFUL: unreferenced; likely padding to align DogVector at +0x1C0)
     DogVector m_target_position;    // +0x1C0 (size 0x10) - 0x0011C01C: addiu $a2, $fp, 0x1C0; 0x0011C13C..0x0011C148: swc1 (0,0,0,1)
     DogVector m_unk1D0;             // +0x1D0 (size 0x10) - 0x0011C024: addiu $a3, $fp, 0x1D0; 0x0011C14C..0x0011C158: swc1 (0,0,0,1)
-    float m_unk1E0;                 // +0x1E0 (func_0011CE5C: the target's size)
+    float m_unk1E0;                 // +0x1E0 (pcGetTargetPos: the target's size)
     int m_unk1E4[3];                // +0x1E4..+0x1EF
     int m_target_id;                // +0x1F0 (current target ID, maglifepcbtl)
     int m_target_unk;               // +0x1F4 (maglifepcbtl)
@@ -335,7 +335,7 @@ struct MagLifePC : public MagLifeControlChara {
     float m_unk214;                 // +0x214 (size 0x04) - 0x0011B72C: lwc1 $f1, 0x214($s1); 0x0011BBFC: swc1 $f20, 0x214($s0) (init 20.0f)
     float m_unk218;                 // +0x218 (size 0x04) - 0x0011BC24: swc1 $f20, 0x218($s0); 0x0011C174: swc1 $f0, 0x218($fp) (init 0.0f)
 
-    // Returned by func_0011CB70 in vfunc_16; +1 returned by func_0011ACF4 when attacking
+    // Returned by pcGetWeaponKind in vfunc_16; +1 returned by func_0011ACF4 when attacking
     int m_weapon;                   // +0x21C (size 0x04) - 0x0011AD58: lw $v0, 0x21C($a3); 0x0011B364: sw $v0, 0x21C($s0)
 
     // The overrides are still free functions in maglifepc.cpp (live__9MagLifePC,
@@ -369,8 +369,8 @@ struct MagPCItemData {
     DogVector m_pos;                // +0x00 (size 0x10) - 0x0011B0A8..0x0011B0B4: swc1 $f0, 0x0/0x4/0x8($v1); swc1 $f1, 0xC($v1) (1.0f)
     // Exact field name from assert string D_002E9F48: "itemdata[0].m_obj_id != 0"
     int m_obj_id;                   // +0x10 (size 0x04) - 0x0011B0E0: lw $v0, 0x10($sp); 0x0011B104: lw $a2, 0x10($sp)
-    int m_unk14[2];                 // +0x14 (size 0x08: [0] = uid filled by func_0011C64C, read in maglifepcmode; [1] = unk18)
-    short m_chr_id;                 // +0x1C (size 0x02, filled by func_0011C64C from ObjStat::getChrID)
+    int m_unk14[2];                 // +0x14 (size 0x08: [0] = uid filled by pcListItemsAhead, read in maglifepcmode; [1] = unk18)
+    short m_chr_id;                 // +0x1C (size 0x02, filled by pcListItemsAhead from ObjStat::getChrID)
     short m_unk1E;                  // +0x1E (size 0x02)
 };
 

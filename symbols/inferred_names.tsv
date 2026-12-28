@@ -222,10 +222,31 @@ address	name	confidence	their_description
 0x0011ac24	pcReadMoveStick	high	Reads the left stick into MagLifePC; 0 = still, 1 = walk, 2 = run (pushed past 0.97 and not badly hurt) [task 34]
 0x0011b07c	startPickup	high	Collect nearby pickup, request player mode 0x13; radius 50, ten slots
 0x0011be00	pcRecoverStamina	high	m_stamina + 1, kept in 0..1000 [task 34]
-0x0011c64c	collectPickupItems	high	Query placed category-5 items, check height and character ID
-0x0011cbf4	canAcquireItem	high	Delegate acquisition-capacity check to 1C8CA4 with shared state
-0x0011cc14	acquirePickupItem	medium	Add item, publish script fields, remove placed object
+0x0011c464	pcGetHp	high	Value 0x1B of the player [task 37]
+0x0011c494	pcSetHp	high	Value 0x1B of the player [task 37]
+0x0011c4c0	pcGetMaxHp	high	Value 0x1C of the player [task 37]
+0x0011c4f0	pcGetSecta	high	Value 0 of the player: its secta [task 37]
+0x0011c520	pcGetWeaponUid	high	Uid of the thing in the hand; 0xA00 is none [task 37]
+0x0011c52c	pcListCharsInSecta	high	Places of the characters that share its secta [task 37]
+0x0011c64c	pcListItemsAhead	high	Things of the class 5 within reach ahead of the player (R33: collectPickupItems) [task 37]
+0x0011c974	pcHitObject	high	A hit on an object with the damage of the weapon [task 37]
+0x0011ca60	pcKickObject	medium	A hit of the type 2, the one of no weapon [task 37]
+0x0011caf8	pcGetAttackType	high	Value 0x27 of the weapon; 2 with none [task 37]
+0x0011cb70	pcGetWeaponKind	high	Kind 0 to 3 of the weapon by its attack type: hands, gun and two more [task 37]
+0x0011cbd0	pcCountItems	high	gamCountItems [task 37]
+0x0011cbf4	pcCanTakeItem	high	gamCanTakeItem (R33: canAcquireItem) [task 37]
+0x0011cc14	pcTakeItem	high	Adds the thing to the items, tells the scripts and removes it (R33: acquirePickupItem) [task 37]
+0x0011ccd4	pcFindHitAt	high	What the player would touch at a place [task 37]
+0x0011cd20	pcSlideAlongObject	high	Takes from the move what goes toward the object [task 37]
+0x0011ce50	pcGetWeaponChrNo	high	Actor of the thing in the hand [task 37]
+0x0011ce5c	pcGetTargetPos	high	Place to aim at in an enemy, and its radius [task 37]
+0x0011d028	pcGetAimWeight	medium	emyManGetAimWeight [task 37]
+0x0011d044	pcHasBullets	high	Has the player bullets among the items [task 37]
 0x0011d06c	pcStartReload	medium	Drops the spent shells (effect kind 0x27, m_num of them) and plays the gun's "reload" motion [task 34]
+0x0011d15c	pcGetBullets	high	Bullets in the gun [task 37]
+0x0011d178	pcUseBullet	high	Takes one off [task 37]
+0x0011d1cc	pcGetAttackSound	high	Sound of a blow by weapon, height and combo, when it hits or not [task 37]
+0x0011d3d0	pcPickAttackHeight	high	Height of the attack by the kind of enemy and the distance; -1 when out of reach [task 37]
 0x0011ea04	probeForwardCylinder	medium	Prepare forward-position vertical cylinder (radius 25, Y-95)
 0x0011ee00	resolveMotionMove	medium	Resolve clip-derived motion against world queries (+0x210=45, +0x214=20)
 0x0011f9f8	pcQuickTurn	medium	A flick of the stick (change above a limit) starts a turn toward it, seen from the camera [task 34]
