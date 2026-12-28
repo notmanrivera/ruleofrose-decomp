@@ -435,7 +435,7 @@ int MrtOutAtk::exec()
                 ACHRstat *pc = D_007812C0.getPCPtr();
                 register int pcOid PS2_REG("$5") = pc ? pc->getOID() : 0;
                 int oid = pcOid;
-                if (func_001F5350(self->m_id, pcOid, 50.0f) != 0) {
+                if (objIsNear(self->m_id, pcOid, 50.0f) != 0) {
                     self->m_unk38 = 1;
                     sndPlaySe(&D_007B2580, 0x30);
                     func_001FAC60(0xB, self->m_id, 0, 0, 0x18, oid, 0);
@@ -444,7 +444,7 @@ int MrtOutAtk::exec()
             if (self->m_unk3C == 0) {
                 ACHRstat *dog = D_007812C0.getDogPtr();
                 int oid = dog ? dog->getOID() : 0;
-                if (func_001F5350(self->m_id, oid, 50.0f) != 0) {
+                if (objIsNear(self->m_id, oid, 50.0f) != 0) {
                     self->m_unk3C = 1;
                     sndPlaySe(&D_007B2580, 0x19);
                     func_001FAC60(0xB, self->m_id, 0, 0, 0x18, oid, 0);

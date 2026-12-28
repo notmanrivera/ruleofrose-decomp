@@ -780,7 +780,7 @@ parsers, stored as member-function pointers at +0x12C and +0x274 (escape
 codes in the text). **[M]** layout; command meanings **[I]**.
 
 - `TskMsgMan` (`src/unk/TskMsgMan.cpp`) is the task that shows one
-  message: `func_001F50B8` (line 4363) opens a scene window and starts
+  message: `taskMsgSetText` (line 4363) opens a scene window and starts
   the text; its `exec` (`TskMsgMan__vfunc_04`, line 4320) ends the task
   according to `m_mode` **[M]**:
   - 1: after `m_time` frames;
@@ -803,7 +803,7 @@ codes in the text). **[M]** layout; command meanings **[I]**.
 flowchart TD
     Native["script native 6, 7, 9, 200"] --> Task["TskMsgMan task<br/>unk/TskMsgMan"]
     Cut["ScenePlay cutscene"] --> DM["DisplayMessage"]
-    Task --> Open["func_001F50B8<br/>open a scene window"]
+    Task --> Open["taskMsgSetText<br/>open a scene window"]
     Open --> Win["MsgWin<br/>msg/msgman"]
     DM --> Win
     Win --> Cmd["41 command handlers, 41 parsers"]

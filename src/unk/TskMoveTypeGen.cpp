@@ -1628,7 +1628,7 @@ extern "C" int func_001EEC44()
 
 
 
-extern "C" int func_001F5350(unsigned int, unsigned int, float);
+extern "C" int objIsNear(unsigned int, unsigned int, float);
 extern "C" void func_001FAC60(unsigned int, unsigned int, int, void *, int, unsigned int, int);
 extern "C" SctCell *func_001D7F48(GamMan *, float *, int);
 extern "C" float func_001EF0D8(TskMovePhysic *, float);
@@ -1674,10 +1674,10 @@ extern "C" int movePhysicStep(TskMovePhysic *arg0)
     }
     fchrSetPos(arg0->m_obj, arg0->m_pos.f);
     if (arg0->m_flg & 1) {
-        if (func_001F5350(arg0->m_oid, getPCOid(&D_007812C0), 100.0f)) {
+        if (objIsNear(arg0->m_oid, getPCOid(&D_007812C0), 100.0f)) {
             func_001FAC60(4, arg0->m_oid, 0, 0, 0x15, 0, 0);
             arg0->m_flg &= ~1;
-        } else if (func_001F5350(arg0->m_oid, getDogOid(&D_007812C0), 100.0f)) {
+        } else if (objIsNear(arg0->m_oid, getDogOid(&D_007812C0), 100.0f)) {
             func_001FAC60(3, arg0->m_oid, 0, 0, 0x15, 0, 0);
             arg0->m_flg &= ~1;
         }
@@ -1736,7 +1736,7 @@ TskAvoidMove::TskAvoidMove(unsigned int theOid, GamStatOut *theHit, int theSteps
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDFD8;
         return;
     }
-    if (!func_001F5558(m_oid, pos, D_002FDFE0)) objGetPos(m_obj, pos);
+    if (!objGetNodePos(m_oid, pos, D_002FDFE0)) objGetPos(m_obj, pos);
     if (theHit) {
         int kind = oidKind(&theHit->m_oid);
         if (theAvoid && (kind == 1 || kind == 2)) {
@@ -1849,7 +1849,7 @@ extern "C" int func_001EF888(TskAvoidMove *arg0)
     GamStatOut info;
     info.m_oid = 0;
     objGetPos(arg0->m_obj, arg0->m_pos.f);
-    if (func_001F5558(arg0->m_oid, node.f, D_002FDFE0) == 0) {
+    if (objGetNodePos(arg0->m_oid, node.f, D_002FDFE0) == 0) {
         vu0CopyVector(node.f, arg0->m_pos.f);
     }
     sceVu0AddVector(pos.f, node.f, arg0->m_vel.f);
@@ -1923,7 +1923,7 @@ extern "C" void func_001EFAB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2
     arg0->m_avoidOid = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
-    if (!func_001F5558(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
+    if (!objGetNodePos(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
     float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
     float length = dist;
     arg0->m_yaw = angle;
@@ -1976,7 +1976,7 @@ extern "C" void func_001EFEB8(TskAvoidMove *arg0, unsigned int arg1, float *arg2
     arg0->m_avoidOid = arg1;
     func_001D4A3C(&D_007812C0, arg1, 0);
     func_001D4A3C(&D_007812C0, arg0->m_oid, 0);
-    if (!func_001F5558(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
+    if (!objGetNodePos(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
     float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
     float len = dist;
     float r = func_001D4A3C(&D_007812C0, arg1, 0);

@@ -108,7 +108,7 @@ void achrSetValue(ACHRstat *, int, void *);
 
 // Task / motion / attack / damage helpers.
 void func_001EEAEC(void *, unsigned int, void *);
-int func_001F5410(unsigned int, unsigned int, const char *, float);
+int objIsNearNode(unsigned int, unsigned int, const char *, float);
 void taskAddFrameFunc(int, int);
 // func_001FAC60 (the hit event) is declared in emy/emy.h.
 int func_001FBB04(TskEnemyAct *);

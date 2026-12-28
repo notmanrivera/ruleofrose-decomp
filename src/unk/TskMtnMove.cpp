@@ -462,7 +462,7 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
                 objGetPos((ObjStat *)self->m_obj, self->m_vec70.f);
                 self->m_unk40.m_y = 0.0f;
                 self->m_unk40.m_w = 1.0f;
-                if (func_001F5558(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
+                if (objGetNodePos(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
                     objGetPos((ObjStat *)self->m_obj, self->m_vec20.f);
                 }
                 self->m_vec20.f[0] += self->m_unk40.m_x;
@@ -509,7 +509,7 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
                 }
 
                 if (hit != 0) {
-                    if (func_001F5558(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
+                    if (objGetNodePos(self->m_oid, self->m_vec20.f, "Bip01 Spine1") == 0) {
                         objGetPos((ObjStat *)self->m_obj, self->m_vec20.f);
                     }
                     if (func_001D5A0C(&D_007812C0, (const u_long128 *)self->m_vec20.f, self->m_oid, 0, 1, &sp40) != 0

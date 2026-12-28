@@ -85,7 +85,7 @@ extern "C" void trgRestart(GamTrgMan *);
 extern "C" void trgAddFlag(GamTrgMan *, int, unsigned int);
 extern "C" void func_001F0F9C(unsigned int, float, float);
 extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
-extern "C" void func_001F438C(TskMovie *, const char *);
+extern "C" void taskMovieCtor(TskMovie *, const char *);
 extern "C" int stepsForTurn(float, float);
 extern "C" int func_001FBC0C(TskCamera *, int, void *);
 extern "C" int scrGetArg(ScrMan *);
@@ -973,7 +973,7 @@ extern "C" void trgCallAtPc(GamTrgMan *);
 extern "C" void pcPlayLastMotion(GamTrgMan *);
 extern "C" int taskIsAlive(GamTaskMan *, int);
 extern "C" void taskKill(GamTaskMan *, int);
-extern "C" void func_001F4184(TskSysFunc *, int, int, int);
+extern "C" void sysFuncCtor(TskSysFunc *, int, int, int);
 extern "C" int gamStoreItem(GamMan *, unsigned short, int);
 extern "C" void gamFindGunItem(GamMan *, unsigned short, int);
 extern "C" int gamCountItem(GamMan *, unsigned short, int);
@@ -1132,7 +1132,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
             }
         }
         TskSysFunc *task = (TskSysFunc *)operator new(sizeof(TskSysFunc));
-        func_001F4184(task, 1, 0, theArg1);
+        sysFuncCtor(task, 1, 0, theArg1);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, sysTaskID(&D_007812C0), 0x11);
         break;
     }
@@ -4714,7 +4714,7 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
       if (taskIsAlive(&D_007A3D80, *field) == 0)
       {
         temp_v0 = (int)operator new(0x80);
-        func_001F438C((TskMovie *)temp_v0, (const char *)arg1);
+        taskMovieCtor((TskMovie *)temp_v0, (const char *)arg1);
         prio = -1;
         taskAdd(&D_007A3D80, 1, prio, 1, 0, (CmnITask *)temp_v0, 0, field, 0x11);
         return 0xCCCCCCCD;

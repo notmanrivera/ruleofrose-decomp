@@ -36,7 +36,7 @@ extern "C" int func_00144244();
 extern "C" void achrSetValue(ACHRstat *, int, void *);   // game/gamtrg.cpp
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
-extern "C" int func_001F5680(int, unsigned int);
+extern "C" int objPutLimbBack(int, unsigned int);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);   // game/gamman.cpp
 static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
 extern "C" void achrPauseTasks(ACHRstat *, int, int);   // game/gamtrg.cpp
@@ -131,7 +131,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         if (self->m_unk1D2 >= 0x1AU) {
             func_001D23F8(&D_007812C0, self->m_id, 1);
             for (i = 0; i < 5; i++) {
-                func_001F5680(self->m_id, i);
+                objPutLimbBack(self->m_id, i);
             }
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;

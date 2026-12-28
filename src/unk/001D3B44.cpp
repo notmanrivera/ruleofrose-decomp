@@ -548,7 +548,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
 
     switch (work.query.type) {
     case 2:
-        if (func_001F5558(arg1, pos, D_002FC178) == 0) {
+        if (objGetNodePos(arg1, pos, D_002FC178) == 0) {
             if (gamGetPos(arg0, arg1, pos) == 0) {
                 return 0;
             }
@@ -560,7 +560,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
         box[3] = pos[2] + rad;
         break;
     case 3:
-        if (func_001F5558(arg1, pos, D_002FC178) == 0) {
+        if (objGetNodePos(arg1, pos, D_002FC178) == 0) {
             if (gamGetPos(arg0, arg1, pos) == 0) {
                 return 0;
             }
@@ -654,7 +654,7 @@ extern "C" int func_001D4B9C(GamMan *arg0, unsigned int arg1, HitOut50A8 *arg2)
             }
             return 1;
         }
-        if (func_001F5558(arg1, pos, "Bip01 Neck") == 0) {
+        if (objGetNodePos(arg1, pos, "Bip01 Neck") == 0) {
             return 0;
         }
         {
@@ -879,7 +879,7 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
     }
 
     float *pos = arg0->m_unk225B0;
-    if (func_001F5558(arg1, pos, D_002FC178) == 0) {
+    if (objGetNodePos(arg1, pos, D_002FC178) == 0) {
         objGetPos(obj, pos);
     }
     arg0->m_statRadius = func_001D4A3C(arg0, arg1, 0);

@@ -5383,7 +5383,7 @@ extern "C" void gamShowMessage(GamMan *arg0, const char *arg1, int arg2, int arg
         arg0->m_msgTaskID = -1;
     }
     temp_v0 = (TskMsgMan *)__builtin_new(sizeof(TskMsgMan));
-    func_001F4A24(temp_v0, arg1, arg2, &arg0->m_msgRect, 1, arg0->m_msgMode, arg3);
+    taskMsgCtor(temp_v0, arg1, arg2, &arg0->m_msgRect, 1, arg0->m_msgMode, arg3);
     taskAdd((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, temp_v0, 0, (int *)&arg0->m_msgTaskID, 0x11);
 }
 
@@ -5965,7 +5965,7 @@ extern "C" void gamSetQuadCollision(GamMan *arg0, unsigned int arg1, GamColliQua
 // NON_MATCHING: 7/117 differ, 3 edits: the store of m_colScaleDist comes last,
 // as if its value did not die there in ours.
 static inline void getColPrm_D0EFC(ObjStat *o, void *theOut) { *(tagColParam *)theOut = o->m_colPrm; }
-extern "C" void func_001F47F0(TskSeqEvent *, int, int, const TskSeqEvent::Params *);
+extern "C" void seqEventCtor(TskSeqEvent *, int, int, const TskSeqEvent::Params *);
 extern "C" void gamStartCollisionGrow(GamMan *arg0, ACHRstat *arg1, float fparg0, int arg2) {
     GamStatOut sp10;
     int *s2 = &arg1->m_unk3E4;
@@ -5993,7 +5993,7 @@ extern "C" void gamStartCollisionGrow(GamMan *arg0, ACHRstat *arg1, float fparg0
                 }
             } else if (taskIsAlive((GamTaskMan *)&D_007A3D80, *s2) == 0) {
                 TskSeqEvent *obj = static_cast<TskSeqEvent *>(operator new(sizeof(TskSeqEvent)));
-                func_001F47F0(obj, arg1->m_oid, 0, &sp60);
+                seqEventCtor(obj, arg1->m_oid, 0, &sp60);
                 taskAdd(&D_007A3D80, 1, -1, 1, 0, obj, 0, s2, 0x11);
             }
         }

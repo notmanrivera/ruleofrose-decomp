@@ -722,8 +722,8 @@ extern "C" int func_001FF494(TskEnemyAct *arg0)
             if (arg0->m_timer <= arg0->m_unk48) {
                 const char *s = "b_fg_l";
                 if (s != 0) {
-                    if (func_001F5410(arg0->m_oid, arg0->m_targetOid, s, arg0->m_unk40) != 0 ||
-                        func_001F5410(arg0->m_oid, arg0->m_targetOid, "b_fg_r", arg0->m_unk40) != 0) {
+                    if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, s, arg0->m_unk40) != 0 ||
+                        objIsNearNode(arg0->m_oid, arg0->m_targetOid, "b_fg_r", arg0->m_unk40) != 0) {
                         func_001FAC60(0xBU, arg0->m_oid, 0, 0, arg0->m_unk3C, arg0->m_targetOid, 0);
                         arg0->m_step = 4;
                     }
@@ -771,8 +771,8 @@ extern "C" int func_001FF664(TskEnemyAct *arg0)
     case 2:
         if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_unk48) {
-                if (func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
-                    func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
+                if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
+                    objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
                     func_001FAC60(0xBU, arg0->m_oid, 0, 0, arg0->m_unk3C, arg0->m_targetOid, 0);
                 }
             }
@@ -818,8 +818,8 @@ extern "C" int func_001FF830(TskEnemyAct *arg0)
     case 2:
         if (gamIsMotionDone(&D_007812C0, arg0->m_oid) == 0) {
             if (arg0->m_timer <= arg0->m_unk48) {
-                if (func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
-                    func_001F5410(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
+                if (objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero", arg0->m_unk40) != 0 ||
+                    objIsNearNode(arg0->m_oid, arg0->m_targetOid, "p_gero1", arg0->m_unk40) != 0) {
                     func_001FAC60(0xBU, arg0->m_oid, 0, 0, arg0->m_unk3C, arg0->m_targetOid, 0);
                 }
             }

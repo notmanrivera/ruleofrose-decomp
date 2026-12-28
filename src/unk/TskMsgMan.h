@@ -13,7 +13,7 @@
 //   0x00290198-0x002907D4).
 // - Member offsets and types: accesses in those files' asm and
 //   tools/layouts.py. Exact original member names: m_window_no (printf in
-//   func_001F4A24), m_colScaleDist (set_col_scale_dist__11TskSeqEventf),
+//   taskMsgCtor), m_colScaleDist (set_col_scale_dist__11TskSeqEventf),
 //   m_step (ret_step__8TskMovie). Other names are ours.
 // - Pointer members typed by their uses in those two files (task 25):
 //   m_mtnTask (TskMoveTypeRound, TskChrRot) is the TskMtnMove whose m_unk6C
@@ -550,10 +550,10 @@ extern "C" void func_001F10A4(unsigned int, float, int);
 // TskMsgMan's constructor: "#C" + theText, a scene window for theRect
 // (shown at once when theShow != 0), m_mode = theMode, m_time = theTime;
 // theUnused is never read. Returns scePrintf's result.
-extern "C" int func_001F4A24(TskMsgMan *self, const char *theText, int theUnused, GamMsgRect *theRect, int theShow, int theMode, int theTime);
+extern "C" int taskMsgCtor(TskMsgMan *self, const char *theText, int theUnused, GamMsgRect *theRect, int theShow, int theMode, int theTime);
 
 // The position of object theOid's model node theNode (e.g. "Bip01 Spine1")
 // into theOut; 0 when theOid has no actor or the node is not found.
-extern "C" int func_001F5558(unsigned int theOid, float *theOut, const char *theNode);
+extern "C" int objGetNodePos(unsigned int theOid, float *theOut, const char *theNode);
 
 #endif

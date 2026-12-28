@@ -888,7 +888,7 @@ extern "C" int func_0014F23C(ClrOutMove *self, int)
     return 0;
 }
 
-extern "C" int func_001F5350(unsigned int, unsigned int, float);
+extern "C" int objIsNear(unsigned int, unsigned int, float);
 extern "C" int clrFallStep(ClrOutMove *self, int reset)
 {
     int ret = 0;
@@ -942,7 +942,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         if (self->m_hit0 == 0) {
             register unsigned int pcOid PS2_REG("$5") = ((&D_007812C0)->m_pc) ? D_007812C0.getPCPtr()->getOID() : 0;
             unsigned int target = pcOid;
-            if (func_001F5350(self->m_id, pcOid, 60.0f) != 0) {
+            if (objIsNear(self->m_id, pcOid, 60.0f) != 0) {
                 func_001FAC60(0xB, self->m_id, 0, 0, 0x31, target, 0);
                 self->m_hit0 = 1;
                 gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
@@ -950,7 +950,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         }
         if (self->m_hit1 == 0) {
             unsigned int dogOid = D_007A3354 ? D_007A3354->getOID() : 0;
-            if (func_001F5350(self->m_id, dogOid, 60.0f) != 0) {
+            if (objIsNear(self->m_id, dogOid, 60.0f) != 0) {
                 func_001FAC60(0xB, self->m_id, 0, 0, 0x31, dogOid, 0);
                 self->m_hit1 = 1;
             }

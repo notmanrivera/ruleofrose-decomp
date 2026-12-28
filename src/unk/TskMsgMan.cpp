@@ -606,7 +606,7 @@ extern "C" void taskPauseAll(GamTaskMan *, int);
 extern "C" void effManRemoveAll(EffMan *);
 extern "C" void gamEndWorld(GamMan *);
 extern "C" void sceneSetFocusMode(MagScene *, int);
-extern "C" void func_001F438C(TskMovie *, const char *);
+extern "C" void taskMovieCtor(TskMovie *, const char *);
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
@@ -673,7 +673,7 @@ extern "C" int frameFuncDeath(TskFrameFunc *arg0)
             sceneSetFocusMode(scene, 0);
             requestFadeIn(scene, arg0->m_cnt, 7, 0);
             TskMovie *task = (TskMovie *)operator new(sizeof(TskMovie));
-            func_001F438C(task, movie);
+            taskMovieCtor(task, movie);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, arg0->m_param.i, 0x11);
             arg0->m_step = 104;
         }
@@ -994,7 +994,7 @@ extern "C" int genFrameFuncPlaySe(TskGenFrameFunc *arg0)
 }
 
 
-extern "C" void func_001F4184(TskSysFunc *arg0, int arg1, int arg2, int arg3)
+extern "C" void sysFuncCtor(TskSysFunc *arg0, int arg1, int arg2, int arg3)
 {
     *(void **)arg0 = (void *)&_vt$10TskSysFunc;
     arg0->m_step = 0;
@@ -1071,7 +1071,7 @@ extern "C" int func_001F42C4(TskSysFunc *arg0)
     return level;
 }
 
-extern "C" void func_001F438C(TskMovie *arg0, const char *arg1)
+extern "C" void taskMovieCtor(TskMovie *arg0, const char *arg1)
 {
     int off = offsetof(GamMan, m_snd);
     int v = 1;
@@ -1176,7 +1176,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
     return 0;
 }
 
-extern "C" void func_001F47F0(TskSeqEvent *arg0, int arg1, int arg2, const TskSeqEvent::Params *params)
+extern "C" void seqEventCtor(TskSeqEvent *arg0, int arg1, int arg2, const TskSeqEvent::Params *params)
 {
     *(void **)arg0 = (void *)&_vt$11TskSeqEvent;
     arg0->m_type = arg2;
@@ -1233,7 +1233,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMsgMan", D_002FE5E8);
 
 typedef MsgWin MnuMsgWin;
 extern "C" void func_0018330C(MnuMsgWin *);
-extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRect *arg3, int arg4, int arg5, int arg6)
+extern "C" int taskMsgCtor(TskMsgMan *arg0, const char *arg1, int arg2, GamMsgRect *arg3, int arg4, int arg5, int arg6)
 {
     int temp_a1;
     MsgWin *cur;
@@ -1373,7 +1373,7 @@ int TskMsgMan::exec(int, int, void *)
     return 0;
 }
 
-extern "C" void func_001F50B8(TskMsgMan *arg0, const char *arg1, int arg2, int arg3, int arg4)
+extern "C" void taskMsgSetText(TskMsgMan *arg0, const char *arg1, int arg2, int arg3, int arg4)
 {
     MsgWin *sub = arg0->m_sub;
     MagScene *scene;
@@ -1440,7 +1440,7 @@ int TskAttach::exec(int, int, void *)
     return 0;
 }
 
-extern "C" int func_001F5350(unsigned int arg0, unsigned int arg1, float fparg0)
+extern "C" int objIsNear(unsigned int arg0, unsigned int arg1, float fparg0)
 {
     UtlHitLine hit;
     TskVec4 pos1;
@@ -1459,7 +1459,7 @@ extern "C" int func_001F5350(unsigned int arg0, unsigned int arg1, float fparg0)
     return func_0010456C((UtlHitLine *)&hit) != 0;
 }
 
-extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, float fparg0)
+extern "C" int objIsNearNode(unsigned int arg0, unsigned int arg1, int arg2, float fparg0)
 {
     TskVec4 pos0;
     TskVec4 pos1;
@@ -1481,7 +1481,7 @@ extern "C" int func_001F5410(unsigned int arg0, unsigned int arg1, int arg2, flo
     return func_0010456C((UtlHitLine *)&hit) != 0;
 }
 
-extern "C" int func_001F5558(unsigned int arg0, float *arg1, const char *arg2)
+extern "C" int objGetNodePos(unsigned int arg0, float *arg1, const char *arg2)
 {
     DogActor *actor = (DogActor *)gamGetActor(&D_007812C0, arg0);
     if (actor == 0) {
@@ -1505,7 +1505,7 @@ extern "C" int func_001F5558(unsigned int arg0, float *arg1, const char *arg2)
     return 1;
 }
 
-extern "C" int func_001F5680(int arg0, unsigned int arg1) {
+extern "C" int objPutLimbBack(int arg0, unsigned int arg1) {
     ACHRstat *obj = D_007812C0.getACHRstat(arg0);
     int id = obj->m_chrID;
     int node = -1;

@@ -12,7 +12,7 @@ void *operator new(unsigned int);
 void operator delete(void *);
 extern "C" int s2dManStep(S2dMan *);
 extern "C" void requestFadeOut(MagScene *arg0, int arg1, int arg2, int arg3);
-extern "C" void func_001F438C(TskMovie *, const char *);
+extern "C" void taskMovieCtor(TskMovie *, const char *);
 extern "C" int TskMovie__vfunc_04(TskMovie *arg0);
 extern MagSystem D_006E9840;
 
@@ -37,7 +37,7 @@ int ror_enhance_film()
     } else if (s_film == 0) {
         if (--s_dark <= 0) {
             s_film = (TskMovie *)operator new(sizeof(TskMovie));
-            func_001F438C(s_film, s_name);
+            taskMovieCtor(s_film, s_name);
         }
     } else if (TskMovie__vfunc_04(s_film) != 0) {
         s_film->TskMovie::term();
