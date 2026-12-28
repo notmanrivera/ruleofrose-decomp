@@ -27,7 +27,7 @@
 #include "mag/maglifemenupbook.h"
 #include "sdk/string.h"
 
-inline void *operator new(size_t, void *p) { return p; }
+inline void *operator new(size_t, void *place) { return place; }
 struct UtlFind;
 void utlFindClear(UtlFind *theFind);
 extern "C" void termWorld__9MagLifePC(MagLifePC *self);
@@ -37,8 +37,8 @@ struct MagLifePC;
 #include "enhance.h"
 #endif
 extern "C" float func_002337E0(const float *, const float *, const float *, float *);
-void vecNormalize(float *v);
-extern "C" void windowDrawText(MagLifeWindow *w, int a, int b, const char *str, int d);
+void vecNormalize(float *vec);
+extern "C" void windowDrawText(MagLifeWindow *win, int posX, int posY, const char *str, int flags);
 extern const char D_002ED4B8[];
 extern "C" void live__10MagLifeBwn(MagLifeBwn *);
 extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *);
@@ -67,11 +67,11 @@ extern const char D_002ED4A0[];     // "mag/magscene.cpp"
 extern const char D_002ED680[];     // "winNo >= 0 && winNo < MAX_WINDOW"
 extern const char D_002ED6A8[];     // "theN >= 0 && theN < MAX_WINDOW"
 
-extern "C" void windowSetProportional(MagLifeWindow *w, int a);
-extern "C" void windowSetFixedStep(MagLifeWindow *w, int a);
-extern "C" void windowSetPropStep(MagLifeWindow *w, int a);
-extern "C" void windowFadeIn(MagLifeWindow *w, int a, int b, int c);
-extern "C" void windowFadeOut(MagLifeWindow *w, int a, int b, int c);
+extern "C" void windowSetProportional(MagLifeWindow *win, int useProp);
+extern "C" void windowSetFixedStep(MagLifeWindow *win, int fixedStep);
+extern "C" void windowSetPropStep(MagLifeWindow *win, int propStep);
+extern "C" void windowFadeIn(MagLifeWindow *win, int frames, int mode, int flags);
+extern "C" void windowFadeOut(MagLifeWindow *win, int frames, int mode, int flags);
 extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *, DogActor *, int, int);
 extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *theBwn, DogActor *theActor, int theNo, int theType);
 extern "C" void pcUpdateWeapon(MagLifePC *);
@@ -93,24 +93,24 @@ MagLifeTest::MagLifeTest()
     m_turnYaw = 0;
 }
 
-extern "C" void requestFadeIn(MagScene *arg0, int arg1, int arg2, int arg3)
+extern "C" void requestFadeIn(MagScene *scene, int frames, int mask, int colorMode)
 {
     int arr[8];
-    arr[0] = arg3 ? 4 : 0;
+    arr[0] = colorMode ? 4 : 0;
     arr[1] = 2;
-    arr[2] = arg1;
-    arr[5] = arg2;
-    processFadeRequest(arg0, arr);
+    arr[2] = frames;
+    arr[5] = mask;
+    processFadeRequest(scene, arr);
 }
 
-extern "C" void requestFadeOut(MagScene *arg0, int arg1, int arg2, int arg3)
+extern "C" void requestFadeOut(MagScene *scene, int frames, int mask, int colorMode)
 {
     int arr[8];
-    arr[0] = arg3 ? 4 : 0;
+    arr[0] = colorMode ? 4 : 0;
     arr[1] = 6;
-    arr[2] = arg1;
-    arr[5] = arg2;
-    processFadeRequest(arg0, arr);
+    arr[2] = frames;
+    arr[5] = mask;
+    processFadeRequest(scene, arr);
 }
 
 // D_002ED478: the end of mag/maglifetest's .rodata now (config/splits_manual.tsv)
@@ -174,33 +174,33 @@ extern "C" void processFadeRequest(MagScene *self, int *theParam)
             if (req->m_type >= 0) {
                 switch (req->m_type) {
                 case 0: {
-                    MagLifeFader *f = &self->m_color_fader;
-                    f->m_color = 0;
-                    f->m_mask = req->m_mask;
+                    MagLifeFader *fader = &self->m_color_fader;
+                    fader->m_color = 0;
+                    fader->m_mask = req->m_mask;
                     break;
                 }
                 case 4: {
-                    MagLifeFader *f = &self->m_color_fader;
-                    f->m_color = 0xFF;
-                    f->m_mask = req->m_mask;
+                    MagLifeFader *fader = &self->m_color_fader;
+                    fader->m_color = 0xFF;
+                    fader->m_mask = req->m_mask;
                     break;
                 }
                 case 1: {
-                    MagLife *f = &self->m_tex_fader;
-                    faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
-                    f->m_mask = req->m_mask;
+                    MagLife *fader = &self->m_tex_fader;
+                    faderLoadTexNo((MagFader *)fader, &self->m_tex_info, 0);
+                    fader->m_mask = req->m_mask;
                     break;
                 }
                 case 2: {
-                    MagLife *f = &self->m_tex_fader;
-                    faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
-                    f->m_mask = req->m_mask;
+                    MagLife *fader = &self->m_tex_fader;
+                    faderLoadTexNo((MagFader *)fader, &self->m_tex_info, 0);
+                    fader->m_mask = req->m_mask;
                     break;
                 }
                 case 3: {
-                    MagLife *f = &self->m_tex_fader;
-                    faderLoadTexNo((MagFader *)f, &self->m_tex_info, 0);
-                    f->m_mask = req->m_mask;
+                    MagLife *fader = &self->m_tex_fader;
+                    faderLoadTexNo((MagFader *)fader, &self->m_tex_info, 0);
+                    fader->m_mask = req->m_mask;
                     break;
                 }
                 default:
@@ -273,11 +273,11 @@ extern "C" int sceneGetFadeTime(MagScene *self)
 }
 
 
-extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0)
+extern "C" void sceneSetFarClip(MagScene *scene, float fparg0)
 {
-    arg0->m_shadow_view.m_farClip = fparg0;
-    arg0->m_shadow_view.m_dist = arg0->m_view.m_dist;
-    arg0->m_view.m_farClip = fparg0;
+    scene->m_shadow_view.m_farClip = fparg0;
+    scene->m_shadow_view.m_dist = scene->m_view.m_dist;
+    scene->m_view.m_farClip = fparg0;
 }
 
 extern "C" int scenePcIsAttackStance(MagScene *self)
@@ -360,22 +360,22 @@ void MagScene::initContext()
 }
 
 extern "C" int sceneLoadCommon(MagScene *);
-extern "C" Tm2Picture *tm2GetPicture(Tm2Header *h, int theN);
+extern "C" Tm2Picture *tm2GetPicture(Tm2Header *header, int theN);
 
 void MagScene::initCommonResources()
 {
     sceneLoadCommon(this);
     tag_I3dTexInfo_s *texInfo = m_tex_info.m_tex_info;
     for (int i = 0; i < 4; i++) {
-        void *p = ((I3dPicture *)texInfo[m_font_tex[i]].pPicture)->m_pixels;
+        void *pixels = ((I3dPicture *)texInfo[m_font_tex[i]].pPicture)->m_pixels;
 #line 554
-        ASSERT(p);
-        DogTexData *d = &m_tex_info.m_tex_data[m_font_tex[i]];
-        Tm2Picture *pic = tm2GetPicture((Tm2Header *)d->m_data, 0);
+        ASSERT(pixels);
+        DogTexData *texData = &m_tex_info.m_tex_data[m_font_tex[i]];
+        Tm2Picture *pic = tm2GetPicture((Tm2Header *)texData->m_data, 0);
         if (pic->ImageType == 5) {
-            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 8);
+            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)pixels, 0x200, 0x100, 8);
         } else {
-            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 4);
+            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)pixels, 0x200, 0x100, 4);
         }
     }
     m_if_map.m_scene_ptr = this;
@@ -402,22 +402,22 @@ int MagScene::init(I3dDraw *theDraw)
     m_menu_ret = -1;
     m_bwn.m_scene = this;
     ((MagLife *)&m_bwn_ctrl)->m_scene = this;
-    MagLife *s1 = &m_bg;
-    s2dBgOpen((S2dBg *)s1, &m_tex_info);
-    s1->m_mask = 7;
-    m_life_man.add(s1, 0x8000);
+    MagLife *bgLife = &m_bg;
+    s2dBgOpen((S2dBg *)bgLife, &m_tex_info);
+    bgLife->m_mask = 7;
+    m_life_man.add(bgLife, 0x8000);
     MagLifeNoise *noise = &m_noise;
     noise->m_tex = m_common_tex[1];
     m_life_man.add(noise, 0x8004);
-    MagLife *s3 = &m_cineSco;
-    cineScoOpen((S2dCineSco *)s3, &m_tex_info);
-    s3->m_mask = 7;
-    m_life_man.add(s3, 0x8006);
+    MagLife *cineLife = &m_cineSco;
+    cineScoOpen((S2dCineSco *)cineLife, &m_tex_info);
+    cineLife->m_mask = 7;
+    m_life_man.add(cineLife, 0x8006);
     m_life_man.add(&m_color_fader, 0x8008);
-    S2dMes *s4 = &m_s2dMes;
-    s2dMesOpen(s4, &m_tex_info);
-    s4->m_mask = 7;
-    m_life_man.add(s4, 0x800A);
+    S2dMes *mesLife = &m_s2dMes;
+    s2dMesOpen(mesLife, &m_tex_info);
+    mesLife->m_mask = 7;
+    m_life_man.add(mesLife, 0x800A);
     effManInit((EffMan *)m_eff_man, theDraw, this);
     ((S2dMan *)m_s2d_man)->open(theDraw, this);
     BedSubMode *sub = &m_sub_mode;
@@ -458,12 +458,12 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED580);
 
 extern "C" void func_002372D0(float *, const float *);
 void vecDirToRot(float *, float *);
-static inline bool isAliveModel2048(const DogModel *m)
+static inline bool isAliveModel2048(const DogModel *model)
 {
-    if (m->m_i3r_root) {
-        ((I3D_OK == I3rRoot__CheckIdString(m->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
+    if (model->m_i3r_root) {
+        ((I3D_OK == I3rRoot__CheckIdString(model->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
     }
-    return m->m_i3r_root != 0;
+    return model->m_i3r_root != 0;
 }
 
 extern "C" void sceneTurnBillboards(MagScene *self)
@@ -492,12 +492,12 @@ extern "C" void sceneTurnBillboards(MagScene *self)
             if (!model->m_i3r_root) {
                 ror_assert(D_002ED570, 0x129, "m_i3r_root");
             }
-            int n = func_0022B370(model->m_i3r_root);
+            int nodeCount = func_0022B370(model->m_i3r_root);
             int *pflag = model->getNodeFlag();
             float (*pmat)[4][4] = model->getModelMatrix();
 #line 813
             ASSERT(pmat);
-            for (int j = 0; j < n; j++) {
+            for (int j = 0; j < nodeCount; j++) {
                 if (pflag[j] == 1) {
                     float pos[4];
                     func_002372D0(pos, pmat[j][3]);
@@ -528,8 +528,8 @@ extern "C" void sceneLiveBwn(MagScene *self)
         if (self->m_pc.m_actor) {
             DogVector bwnPos = bwn->m_actor->m_pos;
             DogVector pcPos = self->m_pc.m_actor->m_pos;
-            float dy = bwnPos.m_y - pcPos.m_y;
-            if (-250.0f <= dy && dy <= 250.0f) {
+            float deltaY = bwnPos.m_y - pcPos.m_y;
+            if (-250.0f <= deltaY && deltaY <= 250.0f) {
                 self->m_actorFlags[self->m_bwn_actor_no] |= 0x60;
             } else {
                 self->m_actorFlags[self->m_bwn_actor_no] &= ~0x60;
@@ -541,11 +541,11 @@ extern "C" void sceneLiveBwn(MagScene *self)
 
 static inline SctGroup *getSctGroup(SctLayer *layer, int idx)
 {
-    SctGroup *g = 0;
+    SctGroup *grp = 0;
     if (layer->m_layer && layer->m_groups) {
-        g = &layer->m_groups[idx];
+        grp = &layer->m_groups[idx];
     }
-    return g;
+    return grp;
 }
 
 extern "C" void scenePlayFootstep(MagScene *self, int theNo)
@@ -553,23 +553,23 @@ extern "C" void scenePlayFootstep(MagScene *self, int theNo)
 #line 887
     ASSERT_S(self->m_actor_snd[theNo], "m_actor_snd[theNo]");
     DogActor *actor = &self->m_actor[theNo];
-    float f = actor->getMotionFrame();
-    if (f < 0.0f) {
+    float motFrame = actor->getMotionFrame();
+    if (motFrame < 0.0f) {
         return;
     }
-    float spd = actor->getMotionFrameSpeed();
-    if (spd > -0.1f && spd < 0.1f) {
+    float motSpeed = actor->getMotionFrameSpeed();
+    if (motSpeed > -0.1f && motSpeed < 0.1f) {
         return;
     }
-    if (actor->getMotionEvents(-1, f, f + spd) & 1) {
+    if (actor->getMotionEvents(-1, motFrame, motFrame + motSpeed) & 1) {
         DogVector pos = actor->m_pos;
         SctCell *cell;
         sctMapFindCells(&self->m_sctMap, (float *)&pos, &cell, 0, 40.0f, 0.0f);
         int sndid = -1;
         if (cell) {
-            SctGroup *g = getSctGroup(&self->m_sctMap.m_layers[0], cell->m_groupId);
-            if (g) {
-                sndid = g->m_soundId;
+            SctGroup *grp = getSctGroup(&self->m_sctMap.m_layers[0], cell->m_groupId);
+            if (grp) {
+                sndid = grp->m_soundId;
             }
         }
         if (sndid < 0) {
@@ -578,22 +578,22 @@ extern "C" void scenePlayFootstep(MagScene *self, int theNo)
         if (sndid > 0) {
 #line 933
             ASSERT(sndid < 12);
-            int se = self->m_actor_snd[theNo][sndid];
-            if (se >= 0) {
+            int seId = self->m_actor_snd[theNo][sndid];
+            if (seId >= 0) {
                 DogVector sePos = self->m_actor[theNo].m_pos;
-                utlPlaySe(se, (EffVec4 *)&sePos);
+                utlPlaySe(seId, (EffVec4 *)&sePos);
             }
         }
     }
 }
 
 extern "C" void scenePlayFootstep(MagScene *self, int);
-static inline bool isAliveModel2(const DogModel *m)
+static inline bool isAliveModel2(const DogModel *model)
 {
-    if (m->m_i3r_root) {
-        ((I3D_OK == I3rRoot__CheckIdString(m->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
+    if (model->m_i3r_root) {
+        ((I3D_OK == I3rRoot__CheckIdString(model->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
     }
-    return m->m_i3r_root != 0;
+    return model->m_i3r_root != 0;
 }
 extern "C" void sceneUpdateActors(MagScene *self, int theA)
 {
@@ -660,12 +660,12 @@ public:
     virtual int processPad(const BedPad &);
 };
 
-static inline void setEntityPos(DogEntity *e, float x, float y, float z)
+static inline void setEntityPos(DogEntity *entity, float x, float y, float z)
 {
-    e->m_pos.m_x = x;
-    e->m_pos.m_y = y;
-    e->m_pos.m_z = z;
-    e->m_dirty = 1;
+    entity->m_pos.m_x = x;
+    entity->m_pos.m_y = y;
+    entity->m_pos.m_z = z;
+    entity->m_dirty = 1;
 }
 
 // One frame of the scene, by its mode: 0 waits for the player's actor, 1
@@ -703,10 +703,10 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         int i;
         for (i = 0; i < 4; i++) {
             if (m_window[i]) {
-                int w80 = m_window[i]->m_lifeTimer;
-                if (w80 == 0) {
+                int lifeTimer = m_window[i]->m_lifeTimer;
+                if (lifeTimer == 0) {
                     sceneCloseWindow(this, i);
-                } else if (w80 > 0 && (unsigned short)((thePad0->m_press >> BEDPAD_BIT_CROSS) & 1)) {
+                } else if (lifeTimer > 0 && (unsigned short)((thePad0->m_press >> BEDPAD_BIT_CROSS) & 1)) {
                     sceneCloseWindow(this, i);
                 }
             }
@@ -779,12 +779,12 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         if (m_sub_mode.m_menuNo == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
-            int t = getMenuFadeOutFrames(m_sub_mode.m_menuNo);
-            if (t > 0) {
+            int frameCount = getMenuFadeOutFrames(m_sub_mode.m_menuNo);
+            if (frameCount > 0) {
                 int arr[8];
                 arr[0] = 0;
                 arr[1] = 6;
-                arr[2] = t;
+                arr[2] = frameCount;
                 arr[5] = 7;
                 processFadeRequest(this, arr);
                 m_sub_mode.m_step = 1;
@@ -834,12 +834,12 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         if (m_sub_mode.m_menuNo == 0x10007) {
             done = 1;
         } else if (m_sub_mode.m_step <= 0) {
-            int t = getMenuFadeInFrames(m_sub_mode.m_menuNo);
-            if (t > 0) {
+            int frameCount = getMenuFadeInFrames(m_sub_mode.m_menuNo);
+            if (frameCount > 0) {
                 int arr[8];
                 arr[0] = 0;
                 arr[1] = 2;
-                arr[2] = t;
+                arr[2] = frameCount;
                 arr[5] = 7;
                 processFadeRequest(this, arr);
                 m_sub_mode.m_step = 1;
@@ -881,15 +881,15 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         sceneStepFog(this);
         m_life_man.live(1);
         m_pc.live();
-        int t = func_0011AF10(&m_pc);
-        if (t >= 0) {
-            if (t == 0) {
+        int frameCount = func_0011AF10(&m_pc);
+        if (frameCount >= 0) {
+            if (frameCount == 0) {
                 m_camera.setParent(&m_actor[m_pc_actor_no]);
                 m_cam_actor = m_pc_actor_no;
             }
-            float ft = (float)t;
-            setEntityPos(&m_camera, 0.0f, -150.0f - ft * 0.5f, 0.0f);
-            m_camera.setRot(-1.5707963f, 0.0f, (ft * DOG_PI2) / 2400.0f - DOG_PI);
+            float frameFloat = (float)frameCount;
+            setEntityPos(&m_camera, 0.0f, -150.0f - frameFloat * 0.5f, 0.0f);
+            m_camera.setRot(-1.5707963f, 0.0f, (frameFloat * DOG_PI2) / 2400.0f - DOG_PI);
         }
         sceneUpdateCamera(this);
         transform__11DogEntityEx(&m_camera);
@@ -909,14 +909,14 @@ extern "C" int sceneGetActorNo(MagScene *self, DogActor *thePtr)
 
 extern "C" int sceneGetMotionNo(MagScene *self, int theNo)
 {
-    DogMotionBlend *m = &self->m_actor[theNo].m_motion_now;
-    int r;
-    if (m->m_main.m_speed == 0.0f) {
-        r = ~m->getMainMotionNo();
+    DogMotionBlend *blend = &self->m_actor[theNo].m_motion_now;
+    int motNo;
+    if (blend->m_main.m_speed == 0.0f) {
+        motNo = ~blend->getMainMotionNo();
     } else {
-        r = m->getMainMotionNo();
+        motNo = blend->getMainMotionNo();
     }
-    return r;
+    return motNo;
 }
 
 
@@ -941,18 +941,18 @@ extern "C" void sceneChangeMotion(MagScene *self, int theNo, int theID, int theA
 
 extern "C" void scenePlayMotionByName(MagScene *self, int theNo, const char *theName, int theA, int theB, int theC, float theD)
 {
-    int id = self->m_actor[theNo].getMotionNoByFullName(theName);
-    if (id >= 0) {
-        scenePlayMotion(self, theNo, id, theA, theB, theC, theD);
+    int motNo = self->m_actor[theNo].getMotionNoByFullName(theName);
+    if (motNo >= 0) {
+        scenePlayMotion(self, theNo, motNo, theA, theB, theC, theD);
     }
 }
 
 
 extern "C" void sceneChangeMotionByName(MagScene *self, int theNo, const char *theName, int theA, int theB, int theC, float theD)
 {
-    int id = self->m_actor[theNo].getMotionNoByFullName(theName);
-    if (id >= 0) {
-        sceneChangeMotion(self, theNo, id, theA, theB, theC, theD);
+    int motNo = self->m_actor[theNo].getMotionNoByFullName(theName);
+    if (motNo >= 0) {
+        sceneChangeMotion(self, theNo, motNo, theA, theB, theC, theD);
     }
 }
 
@@ -979,20 +979,20 @@ extern "C" float sceneGetMotionSpeed(MagScene *self, int theNo)
 
 
 extern "C" float privateColliSegment(MagScene *, DogModelHit *, const DogVector &, const DogVector &);
-static inline bool isAliveModel3454(const DogModel *m)
+static inline bool isAliveModel3454(const DogModel *model)
 {
-    if (m->m_i3r_root) {
-        ((I3D_OK == I3rRoot__CheckIdString(m->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
+    if (model->m_i3r_root) {
+        ((I3D_OK == I3rRoot__CheckIdString(model->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
     }
-    return m->m_i3r_root != 0;
+    return model->m_i3r_root != 0;
 }
 
 extern "C" float sceneCollideSegment(MagScene *self, DogModelHit *theHit, DogVector *theFrom, DogVector *theTo, int theNo)
 {
     if (theTo->m_y == 0.0f) {
-        float ret = privateColliSegment(self, theHit, *theFrom, *theTo);
-        if (ret >= 0.0f) {
-            return ret;
+        float hitDist = privateColliSegment(self, theHit, *theFrom, *theTo);
+        if (hitDist >= 0.0f) {
+            return hitDist;
         }
     }
     if (theNo >= 0) {
@@ -1007,9 +1007,9 @@ extern "C" float sceneCollideSegment(MagScene *self, DogModelHit *theHit, DogVec
     for (int i = 0; i < 4; i++) {
         if (self->m_map[i].m_id >= 0) {
             if (isAliveModel3454(&self->m_map[i].m_model2)) {
-                float ret = self->m_map[i].m_model2.collide(theHit, &theFrom->m_x, &theTo->m_x);
-                if (ret >= 0.0f) {
-                    return ret;
+                float hitDist = self->m_map[i].m_model2.collide(theHit, &theFrom->m_x, &theTo->m_x);
+                if (hitDist >= 0.0f) {
+                    return hitDist;
                 }
             }
         }
@@ -1018,22 +1018,22 @@ extern "C" float sceneCollideSegment(MagScene *self, DogModelHit *theHit, DogVec
 }
 
 extern "C" float privateColliSphere(MagScene *, DogModelHit *, const float *, float);
-static inline bool modelIsAlive(DogModel *m)
+static inline bool modelIsAlive(DogModel *model)
 {
-    if (m->m_i3r_root) {
-        ((I3D_OK == I3rRoot__CheckIdString(m->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
+    if (model->m_i3r_root) {
+        ((I3D_OK == I3rRoot__CheckIdString(model->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
     }
-    return m->m_i3r_root != 0;
+    return model->m_i3r_root != 0;
 }
 
-extern "C" float sceneCollideSphere(MagScene *self, DogModelHit *arg1, const float *arg2, float fparg0)
+extern "C" float sceneCollideSphere(MagScene *self, DogModelHit *theHit, const float *theCenter, float fparg0)
 {
     if (fparg0 <= 0.0f) {
         return -1.0f;
     }
-    float ret = privateColliSphere(self, arg1, arg2, fparg0);
-    if (ret >= 0.0f) {
-        return ret;
+    float hitDist = privateColliSphere(self, theHit, theCenter, fparg0);
+    if (hitDist >= 0.0f) {
+        return hitDist;
     }
     if (self->m_map[0].m_id < 0) {
         return -1.0f;
@@ -1041,16 +1041,16 @@ extern "C" float sceneCollideSphere(MagScene *self, DogModelHit *arg1, const flo
     if (!modelIsAlive(&self->m_map[0].m_model2)) {
         return -1.0f;
     }
-    return self->m_map[0].m_model2.collideSphere(arg1, arg2, fparg0);
+    return self->m_map[0].m_model2.collideSphere(theHit, theCenter, fparg0);
 }
 
-extern "C" float sceneGetHitY(MagScene *self, DogVector *arg1, DogVector *arg2)
+extern "C" float sceneGetHitY(MagScene *self, DogVector *theFrom, DogVector *theTo)
 {
     DogModelHit hit;
     hit.m_node = -1;
-    float r = sceneCollideSegment(self, &hit, arg1, arg2, 0);
-    if (0.0f <= r && r <= 1.0f) {
-        return arg1->m_y + arg2->m_y * r;
+    float hitDist = sceneCollideSegment(self, &hit, theFrom, theTo, 0);
+    if (0.0f <= hitDist && hitDist <= 1.0f) {
+        return theFrom->m_y + theTo->m_y * hitDist;
     }
     return 100000.0f;
 }
@@ -1062,32 +1062,32 @@ extern "C" float privateColliCylinder(MagScene *self, DogModelHit *theHit, const
     register float theR PS2_REG("$f21") = inR;
 #line 1683
     ASSERT(theH < 0.0f);
-    register float rr PS2_REG("$f22") = theR * theR;
-    float cy = thePos[1] + theH * 0.5f;
+    register float radiusSq PS2_REG("$f22") = theR * theR;
+    float centerY = thePos[1] + theH * 0.5f;
     // Keep the absolute height in f23 without tying the radius input to f22.
-    register float h PS2_REG("$f23") = fabsf(theH);
-    MagPrivateColli *p = self->m_private_colli;
-    for (int i = 0; i < 256; i++, p++) {
-        if (p->m_p1.m_y == p->m_p2.m_y) {
+    register float absH PS2_REG("$f23") = fabsf(theH);
+    MagPrivateColli *colli = self->m_private_colli;
+    for (int i = 0; i < 256; i++, colli++) {
+        if (colli->m_p1.m_y == colli->m_p2.m_y) {
             continue;
         }
-        if (fabsf((p->m_p1.m_y + p->m_p2.m_y) * 0.5f - cy) > (fabsf(p->m_p1.m_y - p->m_p2.m_y) + h) * 0.5f) {
+        if (fabsf((colli->m_p1.m_y + colli->m_p2.m_y) * 0.5f - centerY) > (fabsf(colli->m_p1.m_y - colli->m_p2.m_y) + absH) * 0.5f) {
             continue;
         }
-        DogVector p1 = p->m_p1;
-        p1.m_y = thePos[1];
-        DogVector d = p->m_p2;
-        float *pd = &d.m_x;
-        pd[0] -= p->m_p1.m_x;
-        pd[3] = 1.0f;
-        pd[1] = 0.0f;
-        pd[2] -= p->m_p1.m_z;
-        float t;
-        if (func_002337E0(thePos, &p1.m_x, pd, &t) <= rr) {
+        DogVector segStart = colli->m_p1;
+        segStart.m_y = thePos[1];
+        DogVector segVec = colli->m_p2;
+        float *segPtr = &segVec.m_x;
+        segPtr[0] -= colli->m_p1.m_x;
+        segPtr[3] = 1.0f;
+        segPtr[1] = 0.0f;
+        segPtr[2] -= colli->m_p1.m_z;
+        float segRatio;
+        if (func_002337E0(thePos, &segStart.m_x, segPtr, &segRatio) <= radiusSq) {
             if (theHit) {
-                theHit->m_normal.m_x = -d.m_z;
+                theHit->m_normal.m_x = -segVec.m_z;
                 theHit->m_normal.m_y = 0.0f;
-                theHit->m_normal.m_z = d.m_x;
+                theHit->m_normal.m_z = segVec.m_x;
                 vecNormalize(&theHit->m_normal.m_x);
             }
             return 1.0f;
@@ -1097,37 +1097,37 @@ extern "C" float privateColliCylinder(MagScene *self, DogModelHit *theHit, const
 }
 
 extern "C" float func_00234050(const DogVector *, const DogVector *, const DogVector *, const DogVector *, float *, float *);
-void vecNormalize(float *v);
+void vecNormalize(float *vec);
 extern "C" float fabsf(float);
 extern "C" float privateColliSegment(MagScene *self, DogModelHit *theHit, const DogVector &theP, const DogVector &theD)
 {
 #line 1740
     ASSERT(theD.m_y == 0.0f);
-    MagPrivateColli *p = self->m_private_colli;
-    for (int i = 0; i < 256; i++, p++) {
-        if (p->m_p1.m_y == p->m_p2.m_y) {
+    MagPrivateColli *colli = self->m_private_colli;
+    for (int i = 0; i < 256; i++, colli++) {
+        if (colli->m_p1.m_y == colli->m_p2.m_y) {
             continue;
         }
-        if (fabsf((p->m_p1.m_y + p->m_p2.m_y) * 0.5f - theP.m_y) > fabsf(p->m_p1.m_y - p->m_p2.m_y) * 0.5f) {
+        if (fabsf((colli->m_p1.m_y + colli->m_p2.m_y) * 0.5f - theP.m_y) > fabsf(colli->m_p1.m_y - colli->m_p2.m_y) * 0.5f) {
             continue;
         }
-        DogVector p1 = p->m_p1;
-        p1.m_y = theP.m_y;
-        DogVector d = p->m_p2;
-        float *pd = &d.m_x;
-        pd[0] -= p->m_p1.m_x;
-        pd[3] = 1.0f;
-        pd[1] = 0.0f;
-        pd[2] -= p->m_p1.m_z;
-        float t0, t1;
-        if (func_00234050(&theP, &theD, &p1, &d, &t0, &t1) == 0.0f) {
+        DogVector segStart = colli->m_p1;
+        segStart.m_y = theP.m_y;
+        DogVector segVec = colli->m_p2;
+        float *segPtr = &segVec.m_x;
+        segPtr[0] -= colli->m_p1.m_x;
+        segPtr[3] = 1.0f;
+        segPtr[1] = 0.0f;
+        segPtr[2] -= colli->m_p1.m_z;
+        float hitRatio0, hitRatio1;
+        if (func_00234050(&theP, &theD, &segStart, &segVec, &hitRatio0, &hitRatio1) == 0.0f) {
             if (theHit) {
-                theHit->m_normal.m_x = -d.m_z;
+                theHit->m_normal.m_x = -segVec.m_z;
                 theHit->m_normal.m_y = 0.0f;
-                theHit->m_normal.m_z = d.m_x;
+                theHit->m_normal.m_z = segVec.m_x;
                 vecNormalize(&theHit->m_normal.m_x);
             }
-            return t0;
+            return hitRatio0;
         }
     }
     return -1.0f;
@@ -1138,28 +1138,28 @@ extern "C" float privateColliSphere(MagScene *self, DogModelHit *theHit, const f
 {
 #line 1794
     ASSERT(theR > 0.0f);
-    MagPrivateColli *p = self->m_private_colli;
-    for (int i = 0; i < 256; i++, p++) {
-        if (p->m_p1.m_y == p->m_p2.m_y) {
+    MagPrivateColli *colli = self->m_private_colli;
+    for (int i = 0; i < 256; i++, colli++) {
+        if (colli->m_p1.m_y == colli->m_p2.m_y) {
             continue;
         }
-        if (fabsf((p->m_p1.m_y + p->m_p2.m_y) * 0.5f - thePos[1]) > fabsf(p->m_p1.m_y - p->m_p2.m_y) * 0.5f) {
+        if (fabsf((colli->m_p1.m_y + colli->m_p2.m_y) * 0.5f - thePos[1]) > fabsf(colli->m_p1.m_y - colli->m_p2.m_y) * 0.5f) {
             continue;
         }
-        DogVector p1 = p->m_p1;
-        p1.m_y = thePos[1];
-        DogVector d = p->m_p2;
-        float *pd = &d.m_x;
-        pd[0] -= p->m_p1.m_x;
-        pd[3] = 1.0f;
-        pd[1] = 0.0f;
-        pd[2] -= p->m_p1.m_z;
-        float t;
-        if (sqrtf(func_002337E0(thePos, &p1.m_x, pd, &t)) <= theR) {
+        DogVector segStart = colli->m_p1;
+        segStart.m_y = thePos[1];
+        DogVector segVec = colli->m_p2;
+        float *segPtr = &segVec.m_x;
+        segPtr[0] -= colli->m_p1.m_x;
+        segPtr[3] = 1.0f;
+        segPtr[1] = 0.0f;
+        segPtr[2] -= colli->m_p1.m_z;
+        float segRatio;
+        if (sqrtf(func_002337E0(thePos, &segStart.m_x, segPtr, &segRatio)) <= theR) {
             if (theHit) {
-                theHit->m_normal.m_x = -d.m_z;
+                theHit->m_normal.m_x = -segVec.m_z;
                 theHit->m_normal.m_y = 0.0f;
-                theHit->m_normal.m_z = d.m_x;
+                theHit->m_normal.m_z = segVec.m_x;
                 vecNormalize(&theHit->m_normal.m_x);
             }
             return 1.0f;
@@ -1169,19 +1169,19 @@ extern "C" float privateColliSphere(MagScene *self, DogModelHit *theHit, const f
 }
 
 extern "C" float privateColliCylinder(MagScene *, DogModelHit *, const float *, float, float);
-static inline bool isAliveModel(const DogModel *m)
+static inline bool isAliveModel(const DogModel *model)
 {
-    if (m->m_i3r_root) {
-        ((I3D_OK == I3rRoot__CheckIdString(m->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
+    if (model->m_i3r_root) {
+        ((I3D_OK == I3rRoot__CheckIdString(model->m_i3r_root)) ? (void)0 : ror_assert(D_002ED570, 248, D_002ED580));
     }
-    return m->m_i3r_root != 0;
+    return model->m_i3r_root != 0;
 }
 
 extern "C" float sceneCollideWall(MagScene *self, const float *theFrom, const float *theTo, int theNo, float theRadius, DogModelHit *theHit)
 {
-    float ret = privateColliCylinder(self, theHit, theFrom, theTo[1], theRadius);
-    if (ret >= 0.0f) {
-        return ret;
+    float hitDist = privateColliCylinder(self, theHit, theFrom, theTo[1], theRadius);
+    if (hitDist >= 0.0f) {
+        return hitDist;
     }
     if (theNo >= 0) {
         return self->m_map[theNo].m_model2.collideWall(theFrom, theTo, theRadius, theHit);
@@ -1189,9 +1189,9 @@ extern "C" float sceneCollideWall(MagScene *self, const float *theFrom, const fl
     for (int i = 0; i < 4; i++) {
         if (self->m_map[i].m_id >= 0) {
             if (isAliveModel(&self->m_map[i].m_model2)) {
-                ret = self->m_map[i].m_model2.collideWall(theFrom, theTo, theRadius, theHit);
-                if (ret >= 0.0f) {
-                    return ret;
+                hitDist = self->m_map[i].m_model2.collideWall(theFrom, theTo, theRadius, theHit);
+                if (hitDist >= 0.0f) {
+                    return hitDist;
                 }
             }
         }
@@ -1199,96 +1199,96 @@ extern "C" float sceneCollideWall(MagScene *self, const float *theFrom, const fl
     return -1.0f;
 }
 
-extern "C" int sceneAddStrip(MagScene *self, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" int sceneAddStrip(MagScene *self, int count, int pts, int cols, int mat, int life)
 {
     for (int i = 0; 0x2000 > i; i++) {
         switch (self->m_strip[i].m_sub.m_kind)
         {
             case -1:
-                self->m_strip[i].m_sub.m_mat = arg4;
-                self->m_strip[i].m_sub.m_life = arg5;
-                self->m_strip[i].m_sub.m_count = arg1;
-                self->m_strip[i].m_sub.m_pts = arg2;
+                self->m_strip[i].m_sub.m_mat = mat;
+                self->m_strip[i].m_sub.m_life = life;
+                self->m_strip[i].m_sub.m_count = count;
+                self->m_strip[i].m_sub.m_pts = pts;
                 self->m_strip[i].m_sub.m_kind = 0;
-                self->m_strip[i].m_cols = arg3;
+                self->m_strip[i].m_cols = cols;
                 return i;
         }
     }
     return -1;
 }
 
-extern "C" int sceneAddStripKind1(MagScene *self, int arg1, int arg2, int arg3, int arg4)
+extern "C" int sceneAddStripKind1(MagScene *self, int count, int pts, int cols, int mat)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_kind == -1) {
             self->m_strip[i].m_sub.m_kind = 1;
-            self->m_strip[i].m_sub.m_count = arg1;
-            self->m_strip[i].m_sub.m_pts = arg2;
-            self->m_strip[i].m_sub.m_mat = arg4;
-            self->m_strip[i].m_cols = arg3;
+            self->m_strip[i].m_sub.m_count = count;
+            self->m_strip[i].m_sub.m_pts = pts;
+            self->m_strip[i].m_sub.m_mat = mat;
+            self->m_strip[i].m_cols = cols;
             return i;
         }
     }
     return -1;
 }
 
-extern "C" int sceneAddLineStrip(MagScene *self, int arg1, int arg2, unsigned int arg3, int arg4)
+extern "C" int sceneAddLineStrip(MagScene *self, int count, int pts, unsigned int rgba, int mat)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_kind == -1) {
-            self->m_strip[i].m_sub.m_mat = arg4;
-            self->m_strip[i].m_sub.m_count = arg1;
-            self->m_strip[i].m_sub.m_pts = arg2;
+            self->m_strip[i].m_sub.m_mat = mat;
+            self->m_strip[i].m_sub.m_count = count;
+            self->m_strip[i].m_sub.m_pts = pts;
             self->m_strip[i].m_sub.m_kind = 2;
-            self->m_strip[i].m_r = (float)(arg3 & 0xFF) / 255.0f;
-            self->m_strip[i].m_g = (float)((arg3 >> 8) & 0xFF) / 255.0f;
-            self->m_strip[i].m_b = (float)((arg3 >> 16) & 0xFF) / 255.0f;
-            self->m_strip[i].m_a = (float)((arg3 >> 24) & 0xFF) / 128.0f;
+            self->m_strip[i].m_r = (float)(rgba & 0xFF) / 255.0f;
+            self->m_strip[i].m_g = (float)((rgba >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_b = (float)((rgba >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_a = (float)((rgba >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
     return -1;
 }
 
-extern "C" int sceneAddStripKind3(MagScene *self, int arg1, int arg2, unsigned int arg3)
+extern "C" int sceneAddStripKind3(MagScene *self, int pts, int mat, unsigned int rgba)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_kind == -1) {
-            self->m_strip[i].m_sub.m_mat = arg2;
-            self->m_strip[i].m_sub.m_pts = arg1;
+            self->m_strip[i].m_sub.m_mat = mat;
+            self->m_strip[i].m_sub.m_pts = pts;
             self->m_strip[i].m_sub.m_kind = 3;
-            self->m_strip[i].m_r = (float)(arg3 & 0xFF) / 255.0f;
-            self->m_strip[i].m_g = (float)((arg3 >> 8) & 0xFF) / 255.0f;
-            self->m_strip[i].m_b = (float)((arg3 >> 16) & 0xFF) / 255.0f;
-            self->m_strip[i].m_a = (float)((arg3 >> 24) & 0xFF) / 128.0f;
+            self->m_strip[i].m_r = (float)(rgba & 0xFF) / 255.0f;
+            self->m_strip[i].m_g = (float)((rgba >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_b = (float)((rgba >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_a = (float)((rgba >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
     return -1;
 }
 
-extern "C" int sceneAddStripKind4(MagScene *self, int arg1, unsigned int arg2)
+extern "C" int sceneAddStripKind4(MagScene *self, int pts, unsigned int rgba)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_kind == -1) {
             self->m_strip[i].m_sub.m_kind = 4;
-            self->m_strip[i].m_sub.m_pts = arg1;
-            self->m_strip[i].m_r = (float)(arg2 & 0xFF) / 255.0f;
-            self->m_strip[i].m_g = (float)((arg2 >> 8) & 0xFF) / 255.0f;
-            self->m_strip[i].m_b = (float)((arg2 >> 16) & 0xFF) / 255.0f;
-            self->m_strip[i].m_a = (float)((arg2 >> 24) & 0xFF) / 128.0f;
+            self->m_strip[i].m_sub.m_pts = pts;
+            self->m_strip[i].m_r = (float)(rgba & 0xFF) / 255.0f;
+            self->m_strip[i].m_g = (float)((rgba >> 8) & 0xFF) / 255.0f;
+            self->m_strip[i].m_b = (float)((rgba >> 16) & 0xFF) / 255.0f;
+            self->m_strip[i].m_a = (float)((rgba >> 24) & 0xFF) / 128.0f;
             return i;
         }
     }
     return -1;
 }
 
-extern "C" int sceneAddStripKind5(MagScene *self, int arg1, float fparg0)
+extern "C" int sceneAddStripKind5(MagScene *self, int mat, float fparg0)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_kind == -1) {
             self->m_strip[i].m_sub.m_kind = 5;
-            self->m_strip[i].m_sub.m_mat = arg1;
+            self->m_strip[i].m_sub.m_mat = mat;
             self->m_strip[i].m_r = fparg0;
             return i;
         }
@@ -1296,29 +1296,29 @@ extern "C" int sceneAddStripKind5(MagScene *self, int arg1, float fparg0)
     return -1;
 }
 
-extern "C" int sceneSetStripColor(MagScene *self, int arg1, unsigned int arg2)
+extern "C" int sceneSetStripColor(MagScene *self, int stripIdx, unsigned int rgba)
 {
-    self->m_strip[arg1].m_r = (float)(arg2 & 0xFF) / 255.0f;
-    self->m_strip[arg1].m_g = (float)((arg2 >> 8) & 0xFF) / 255.0f;
-    self->m_strip[arg1].m_b = (float)((arg2 >> 16) & 0xFF) / 255.0f;
-    self->m_strip[arg1].m_a = (float)((arg2 >> 24) & 0xFF) / 128.0f;
+    self->m_strip[stripIdx].m_r = (float)(rgba & 0xFF) / 255.0f;
+    self->m_strip[stripIdx].m_g = (float)((rgba >> 8) & 0xFF) / 255.0f;
+    self->m_strip[stripIdx].m_b = (float)((rgba >> 16) & 0xFF) / 255.0f;
+    self->m_strip[stripIdx].m_a = (float)((rgba >> 24) & 0xFF) / 128.0f;
     return 1;
 }
 
-extern "C" int sceneCopyStrip(MagScene *self, const MagUnk437E0 *arg1)
+extern "C" int sceneCopyStrip(MagScene *self, const MagUnk437E0 *srcStrip)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_kind == -1) {
-            self->m_strip[i] = *arg1;
+            self->m_strip[i] = *srcStrip;
             return i;
         }
     }
     return -1;
 }
 
-extern "C" void sceneClearStrip(MagScene *self, int arg1)
+extern "C" void sceneClearStrip(MagScene *self, int stripIdx)
 {
-    if (arg1 < 0) {
+    if (stripIdx < 0) {
         for (int i = 0; i < 0x2000; i++) {
             self->m_strip[i].m_sub.m_kind = self->m_strip[i].m_sub.m_life = -1;
             self->m_strip[i].m_sub.m_count = 0;
@@ -1326,39 +1326,39 @@ extern "C" void sceneClearStrip(MagScene *self, int arg1)
             self->m_strip[i].m_cols = 0;
         }
     } else {
-        self->m_strip[arg1].m_sub.m_kind = self->m_strip[arg1].m_sub.m_life = -1;
-        self->m_strip[arg1].m_sub.m_count = 0;
-        self->m_strip[arg1].m_sub.m_pts = 0;
-        self->m_strip[arg1].m_cols = 0;
+        self->m_strip[stripIdx].m_sub.m_kind = self->m_strip[stripIdx].m_sub.m_life = -1;
+        self->m_strip[stripIdx].m_sub.m_count = 0;
+        self->m_strip[stripIdx].m_sub.m_pts = 0;
+        self->m_strip[stripIdx].m_cols = 0;
     }
 }
 
 extern "C" int sceneOpenWindow(MagScene *self, int theW, int theH, int theA, int theFlag)
 {
-    int n;
-    for (n = 0; n < 4; n++) {
-        if (!self->m_window[n]) {
+    int winIdx;
+    for (winIdx = 0; winIdx < 4; winIdx++) {
+        if (!self->m_window[winIdx]) {
             break;
         }
     }
-    if (n >= 4) {
+    if (winIdx >= 4) {
         return -1;
     }
-    self->m_window[n] = new MagLifeWindow;
+    self->m_window[winIdx] = new MagLifeWindow;
 #line 2110
-    ASSERT_S(self->m_window[n], "m_window[ n ]");
-    self->m_window[n]->initSize(theW, theH);
-    fntSetFont(&self->m_fnt_man[n].m_canvas, self->m_fnt_data);
-    self->m_window[n]->setFontManager(&self->m_fnt_man[n].m_canvas);
-    self->m_window[n]->m_font_tex = self->m_font_tex[n];
-    self->m_window[n]->m_lifeTimer = theFlag;
+    ASSERT_S(self->m_window[winIdx], "m_window[ n ]");
+    self->m_window[winIdx]->initSize(theW, theH);
+    fntSetFont(&self->m_fnt_man[winIdx].m_canvas, self->m_fnt_data);
+    self->m_window[winIdx]->setFontManager(&self->m_fnt_man[winIdx].m_canvas);
+    self->m_window[winIdx]->m_font_tex = self->m_font_tex[winIdx];
+    self->m_window[winIdx]->m_lifeTimer = theFlag;
     if (theFlag > 0) {
         BedSubMode *sub = &self->m_sub_mode;
         sub->m_mode = 2;
         sub->m_step = -1;
     }
-    self->m_life_man.add(self->m_window[n], 0x800C);
-    return n;
+    self->m_life_man.add(self->m_window[winIdx], 0x800C);
+    return winIdx;
 }
 
 
@@ -1393,8 +1393,8 @@ extern "C" void sceneSetWindowPos(MagScene *self, int winNo, int theX, int theY,
 {
 #line 2179
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
-    MagLifeWindow *w = self->m_window[winNo];
-    if (w) {
+    MagLifeWindow *win = self->m_window[winNo];
+    if (win) {
         register float x PS2_REG("$f3") = (float)theX;
         register float y PS2_REG("$f1") = (float)theY;
         register float z PS2_REG("$f2") = (float)theZ;
@@ -1404,7 +1404,7 @@ extern "C" void sceneSetWindowPos(MagScene *self, int winNo, int theX, int theY,
         pos[0] = x;
         pos[1] = y;
         pos[2] = z;
-        *(u_long128 *)&w->m_pos = *(u_long128 *)pos;
+        *(u_long128 *)&win->m_pos = *(u_long128 *)pos;
     }
 }
 
@@ -1413,20 +1413,20 @@ extern "C" void sceneSetWindowSize(MagScene *self, int winNo, int theW, int theH
 {
 #line 2194
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
-    MagLifeWindow *w = self->m_window[winNo];
-    if (w) {
-        w->m_w = theW;
-        w->m_h = theH;
+    MagLifeWindow *win = self->m_window[winNo];
+    if (win) {
+        win->m_w = theW;
+        win->m_h = theH;
     }
 }
 
 
-extern "C" void sceneGetWindowPosXY(MagScene *self, int winNo, int a, int b)
+extern "C" void sceneGetWindowPosXY(MagScene *self, int winNo, int outX, int outY)
 {
 #line 2205
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        windowGetPosXY(self->m_window[winNo], (int *)a, (int *)b);
+        windowGetPosXY(self->m_window[winNo], (int *)outX, (int *)outY);
     }
 }
 
@@ -1445,10 +1445,10 @@ extern "C" void sceneGetWindowSize(MagScene *self, int theN, int *theW, int *the
 {
 #line 2225
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
-    MagLifeWindow *w = self->m_window[theN];
-    if (w) {
-        *theW = w->m_w;
-        *theH = w->m_h;
+    MagLifeWindow *win = self->m_window[theN];
+    if (win) {
+        *theW = win->m_w;
+        *theH = win->m_h;
     }
 }
 
@@ -1457,12 +1457,12 @@ extern "C" void sceneSetWindowTexRect(MagScene *self, int theN, int theX, int th
 {
 #line 2242
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
-    MagLifeWindow *w = self->m_window[theN];
-    if (w) {
-        w->m_tex_u0 = theX;
-        w->m_tex_v0 = theY;
-        w->m_tex_u1 = theW;
-        w->m_tex_v1 = theH;
+    MagLifeWindow *win = self->m_window[theN];
+    if (win) {
+        win->m_tex_u0 = theX;
+        win->m_tex_v0 = theY;
+        win->m_tex_u1 = theW;
+        win->m_tex_v1 = theH;
     }
 }
 
@@ -1471,12 +1471,12 @@ extern "C" void sceneGetWindowTexRect(MagScene *self, int theN, int *theX, int *
 {
 #line 2252
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
-    MagLifeWindow *w = self->m_window[theN];
-    if (w) {
-        *theX = w->m_tex_u0;
-        *theY = w->m_tex_v0;
-        *theW = w->m_tex_u1;
-        *theH = w->m_tex_v1;
+    MagLifeWindow *win = self->m_window[theN];
+    if (win) {
+        *theX = win->m_tex_u0;
+        *theY = win->m_tex_v0;
+        *theW = win->m_tex_u1;
+        *theH = win->m_tex_v1;
     }
 }
 
@@ -1485,69 +1485,69 @@ extern "C" void sceneGetWindowCharH(MagScene *self, int theN, int *theOut)
 {
 #line 2262
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
-    MagLifeWindow *w = self->m_window[theN];
-    if (w) {
-        *theOut = w->m_ch_h;
+    MagLifeWindow *win = self->m_window[theN];
+    if (win) {
+        *theOut = win->m_ch_h;
     }
 }
 
 
-extern "C" void sceneGetWindowCharMetrics(MagScene *self, int winNo, int a, int b, int c, int d)
+extern "C" void sceneGetWindowCharMetrics(MagScene *self, int winNo, int colIdx, int outW, int outH, int outAdvance)
 {
 #line 2272
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        windowGetCharMetrics(self->m_window[winNo], a, (int *)b, (int *)c, (int *)d);
+        windowGetCharMetrics(self->m_window[winNo], colIdx, (int *)outW, (int *)outH, (int *)outAdvance);
     }
 }
 
 
-extern "C" void sceneSetWindowUseProp(MagScene *self, int winNo, int a)
+extern "C" void sceneSetWindowUseProp(MagScene *self, int winNo, int useProp)
 {
 #line 2282
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        windowSetProportional(self->m_window[winNo], a);
+        windowSetProportional(self->m_window[winNo], useProp);
     }
 }
 
 
-extern "C" void sceneSetWindowFixedStep(MagScene *self, int winNo, int a)
+extern "C" void sceneSetWindowFixedStep(MagScene *self, int winNo, int fixedStep)
 {
 #line 2292
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        windowSetFixedStep(self->m_window[winNo], a);
+        windowSetFixedStep(self->m_window[winNo], fixedStep);
     }
 }
 
 
-extern "C" void sceneSetWindowPropStep(MagScene *self, int winNo, int a)
+extern "C" void sceneSetWindowPropStep(MagScene *self, int winNo, int propStep)
 {
 #line 2302
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     if (self->m_window[winNo]) {
-        windowSetPropStep(self->m_window[winNo], a);
+        windowSetPropStep(self->m_window[winNo], propStep);
     }
 }
 
 
-extern "C" void sceneFadeInWindow(MagScene *self, int theN, int a, int b, int c)
+extern "C" void sceneFadeInWindow(MagScene *self, int theN, int frames, int mode, int flags)
 {
 #line 2318
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
     if (self->m_window[theN]) {
-        windowFadeIn(self->m_window[theN], a, b, c);
+        windowFadeIn(self->m_window[theN], frames, mode, flags);
     }
 }
 
 
-extern "C" void sceneFadeOutWindow(MagScene *self, int theN, int a, int b, int c)
+extern "C" void sceneFadeOutWindow(MagScene *self, int theN, int frames, int mode, int flags)
 {
 #line 2333
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
     if (self->m_window[theN]) {
-        windowFadeOut(self->m_window[theN], a, b, c);
+        windowFadeOut(self->m_window[theN], frames, mode, flags);
     }
 }
 
@@ -1843,17 +1843,17 @@ extern "C" int addPrivateColli(MagPrivateColli *theColli, const float *theP1, co
     ASSERT(theP1);
     ASSERT(theP2);
     ASSERT(theP1[1] != theP2[1]);
-    MagPrivateColli *p = theColli;
-    for (int i = 0; i < 256; i++, p++) {
-        if (p->m_p1.m_y == p->m_p2.m_y) {
-            p->m_p1.m_x = theP1[0];
-            p->m_p1.m_y = theP1[1];
-            p->m_p1.m_z = theP1[2];
-            p->m_p1.m_w = 0.0f;
-            p->m_p2.m_x = theP2[0];
-            p->m_p2.m_y = theP2[1];
-            p->m_p2.m_z = theP2[2];
-            p->m_p2.m_w = 0.0f;
+    MagPrivateColli *colli = theColli;
+    for (int i = 0; i < 256; i++, colli++) {
+        if (colli->m_p1.m_y == colli->m_p2.m_y) {
+            colli->m_p1.m_x = theP1[0];
+            colli->m_p1.m_y = theP1[1];
+            colli->m_p1.m_z = theP1[2];
+            colli->m_p1.m_w = 0.0f;
+            colli->m_p2.m_x = theP2[0];
+            colli->m_p2.m_y = theP2[1];
+            colli->m_p2.m_z = theP2[2];
+            colli->m_p2.m_w = 0.0f;
             return i;
         }
     }
@@ -1867,8 +1867,8 @@ extern "C" void removePrivateColli(MagPrivateColli *theColli, int theID)
 {
 #line 2773
     ASSERT(theID >= 0 && theID < MAX_PRIVATE_COLLI);
-    MagPrivateColli *p = &theColli[theID];
-    p->m_p1.m_y = p->m_p2.m_y = 0.0f;
+    MagPrivateColli *colli = &theColli[theID];
+    colli->m_p1.m_y = colli->m_p2.m_y = 0.0f;
 }
 
 extern "C" void sceneResetForMap(MagScene *self)
