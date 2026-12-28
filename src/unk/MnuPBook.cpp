@@ -31,7 +31,7 @@ extern "C" int func_001D83D0(GamMan *, int, int, int);
 
 extern int D_002F80F0;
 struct PBookPageLabel { char text[3]; };
-extern "C" void func_00197F18(MnuPBook *, int, int);
+extern "C" void pbookTurnPaper(MnuPBook *, int, int);
 #line 43
 static inline int PBookButton(unsigned int buttons, int bit)
 {
@@ -47,7 +47,7 @@ static inline int PBookMapObject(int game)
 {
     return (int)((GamMan *)game)->m_mapObj;
 }
-extern "C" void func_00197E68(MnuPBook *, int, int, int);
+extern "C" void pbookSetPaperTex(MnuPBook *, int, int, int);
 extern "C" int func_001943D8(MnuBase *, int);
 extern "C" void func_00193868(MnuBase *);
 extern "C" void func_00192AC0(MnuBase *);
@@ -1103,7 +1103,7 @@ extern "C" void term__8MnuPBook(MnuPBook *arg0)
     term__7mnuBase(arg0);
 }
 
-extern "C" int func_00196E54(MnuPBook *arg0, int arg1)
+extern "C" int pbookFind(MnuPBook *arg0, int arg1)
 {
     for (arg0->m_info = (MnuPBookInfo *)&D_0029C0F8; arg0->m_info->m_unk00 != -1; arg0->m_info++) {
         if (arg0->m_info->m_unk00 == arg1) {
@@ -1129,7 +1129,7 @@ void MnuPBook::loadEhonTextures()
 static inline int pbookPaperOf(int page) { return (page >= 0) ? (page / 2) : -1; }
 static inline int pbookLeftPage(int paper) { return (paper >= 0) ? (paper * 2) : -1; }
 
-extern "C" void func_00196EFC(MnuPBook *self)
+extern "C" void pbookRequestFiles(MnuPBook *self)
 {
     char buf[0x20];
     int i;
@@ -1188,16 +1188,16 @@ extern "C" void func_00196EFC(MnuPBook *self)
     for (i = 0; i <= split; i++) {
         sprintf(buf, "%s%d_turn_l.i3s", self->m_info->m_prefix, i);
         func_0019397C(self, buf, 0x12, i * 2 + 1);
-        func_0019844C(self, i, 0, 1);
+        pbookLoadPaperTex(self, i, 0, 1);
     }
     for (; i < self->m_pageNum; i++) {
         sprintf(buf, "%s%d_turn_r.i3s", self->m_info->m_prefix, i);
         func_0019397C(self, buf, 0x12, i * 2);
-        func_0019844C(self, i, 1, 0);
+        pbookLoadPaperTex(self, i, 1, 0);
     }
 }
 
-extern "C" void func_0019722C(MnuPBook *self)
+extern "C" void pbookStart(MnuPBook *self)
 {
     char buf[0x20];
     int split = pbookPaperOf(self->m_curPage);
@@ -1226,7 +1226,7 @@ extern "C" void func_0019722C(MnuPBook *self)
     }
 }
 
-extern "C" void func_001973FC(MnuPBook *arg0)
+extern "C" void pbookOpenWindow(MnuPBook *arg0)
 {
     int temp_v0;
     int temp_v0_2;
@@ -1243,10 +1243,10 @@ extern "C" void func_001973FC(MnuPBook *arg0)
         var_s1 = -1;
     }
     for (var_s0 = 0; var_s0 <= var_s1; var_s0++) {
-        func_0019844C(arg0, var_s0, 1, 0);
+        pbookLoadPaperTex(arg0, var_s0, 1, 0);
     }
     for (; var_s0 < arg0->m_pageNum; var_s0++) {
-        func_0019844C(arg0, var_s0, 0, 1);
+        pbookLoadPaperTex(arg0, var_s0, 0, 1);
     }
     for (var_s0 = 0; var_s0 <= var_s1; var_s0++) {
         MnuAnimSlot *row = (MnuAnimSlot *)((var_s0 << 5) + (int)arg0->m_animSlots);
@@ -1269,7 +1269,7 @@ extern "C" void func_001973FC(MnuPBook *arg0)
     sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId, 0);
     sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_msgId);
-    func_001985B0(arg0, (unsigned int)arg0->m_curPage);
+    pbookShowText(arg0, (unsigned int)arg0->m_curPage);
     gamSetIconPos(&D_007812C0, 4, 0xDC, 0x198);
     gamFadeInIcon(&D_007812C0, 4, 0);
     gamShowIcon(&D_007812C0, 4, 0, 0);
@@ -1288,9 +1288,9 @@ extern "C" void func_001973FC(MnuPBook *arg0)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F80F0);
 
-extern "C" void func_00196EFC(MnuPBook *);
-extern "C" void func_0019722C(MnuPBook *);
-extern "C" void func_001973FC(MnuPBook *);
+extern "C" void pbookRequestFiles(MnuPBook *);
+extern "C" void pbookStart(MnuPBook *);
+extern "C" void pbookOpenWindow(MnuPBook *);
 extern "C" void pbookStepPages(MnuPBook *);
 extern "C" int pbookRun(MnuPBook *, BedPad *);
 static inline bool PBookStateReady(int object) { return getFadeState((MagScene *)object) >= 5; }
@@ -1324,7 +1324,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
             arg0->vfunc11();
             sprintf(arg0->m_rpkPath, "data/mnurpk/mnupbook/%s.rpk", arg0->m_info->m_prefix);
             arg0->vfunc10();
-            func_00196EFC(arg0);
+            pbookRequestFiles(arg0);
             arg0->m_flags = arg0->m_flags | 0x20000;
         }
         if ((arg0->m_flags & 0x30000) == 0x30000) {
@@ -1333,7 +1333,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         break;
     case 1:
         if (arg0->m_resUsed == 0) {
-            func_0019722C(arg0);
+            pbookStart(arg0);
             requestFadeIn((MagScene *)arg0->m_scene, 0xF, 7, 0);
             int flags = arg0->m_flags;
             arg0->m_state = 2;
@@ -1347,7 +1347,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
             }
         }
         if (!(arg0->m_flags & 0x10000) && (arg0->m_resUsed == 0)) {
-            func_001973FC(arg0);
+            pbookOpenWindow(arg0);
             arg0->m_flags = arg0->m_flags | 0x10000;
         }
         temp_a0 = arg0->m_flags;
@@ -1408,7 +1408,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
         arg0->m_unk124 = temp_v0;
         if (temp_v0 == 0) {
             arg0->m_flags = arg0->m_flags & 0xFFE7FFFD;
-            func_001985B0(arg0, (unsigned int)arg0->m_curPage);
+            pbookShowText(arg0, (unsigned int)arg0->m_curPage);
             if ((arg0->m_curPage + 1) >= arg0->m_unk120) {
                 arg0->m_flags = arg0->m_flags | 0x40000;
             }
@@ -1423,7 +1423,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
             return 0;
         }
         if (arg0->m_unk124 == 0) {
-            if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || arg1->getLeftX() >= 0.75f) && func_00198318(arg0, 1)) {
+            if ((((arg1->m_press >> 5) & 1 & 0xFFFF) || arg1->getLeftX() >= 0.75f) && pbookCanTurn(arg0, 1)) {
                 temp_v1_3 = arg0->m_curPage + 2;
                 arg0->m_curPage = temp_v1_3;
                 if (temp_v1_3 >= 0) {
@@ -1431,22 +1431,22 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
                 } else {
                     var_a1_2 = -1;
                 }
-                func_00197F18(arg0, var_a1_2, 1);
+                pbookTurnPaper(arg0, var_a1_2, 1);
                 arg0->m_flags |= 0x100002;
                 func_0017F8FC(&D_007B2580, 8);
-                func_001985B0(arg0, -0x63U);
-            } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || arg1->getLeftX() <= -0.75f) && func_00198318(arg0, 0)) {
+                pbookShowText(arg0, -0x63U);
+            } else if ((((arg1->m_press >> 7) & 1 & 0xFFFF) || arg1->getLeftX() <= -0.75f) && pbookCanTurn(arg0, 0)) {
                 temp_v1_2 = (unsigned int)arg0->m_curPage;
                 if ((int)temp_v1_2 >= 0) {
                     var_a1 = (int)temp_v1_2 / 2;
                 } else {
                     var_a1 = -1;
                 }
-                func_00197F18(arg0, var_a1, 0);
+                pbookTurnPaper(arg0, var_a1, 0);
                 arg0->m_curPage -= 2;
                 arg0->m_flags |= 0x80002;
                 func_0017F8FC(&D_007B2580, 8);
-                func_001985B0(arg0, -0x63U);
+                pbookShowText(arg0, -0x63U);
             }
         }
         if (!(arg0->m_flags & 2)) {
@@ -1487,7 +1487,7 @@ extern "C" void pbookStepPages(MnuPBook *arg0)
                 if (p->m_flags & 1) {
                     if (p->m_leftTex != -1) {
                         if (func_001943D8(self, p->m_leftTex) != 0) {
-                            func_00197E68(self, i, p->m_leftTex, 0);
+                            pbookSetPaperTex(self, i, p->m_leftTex, 0);
                             p->m_flags = p->m_flags & ~1;
                         }
                     }
@@ -1495,7 +1495,7 @@ extern "C" void pbookStepPages(MnuPBook *arg0)
                 if (p->m_flags & 2) {
                     if (p->m_rightTex != -1) {
                         if (func_001943D8(self, p->m_rightTex) != 0) {
-                            func_00197E68(self, i, p->m_rightTex, 1);
+                            pbookSetPaperTex(self, i, p->m_rightTex, 1);
                             p->m_flags = p->m_flags & ~2;
                         }
                     }
@@ -1507,7 +1507,7 @@ extern "C" void pbookStepPages(MnuPBook *arg0)
     }
 }
 
-extern "C" void func_00197E68(MnuPBook *arg0, int arg1, int arg2, int arg3)
+extern "C" void pbookSetPaperTex(MnuPBook *arg0, int arg1, int arg2, int arg3)
 {
     PBookHdr **p = (PBookHdr **)func_0022AED8(arg0->m_models[arg1].m_data + 0x10, arg3 != 0);
     PBookItem *item = *(PBookItem **)func_0022AAD0(p, 0);
@@ -1520,7 +1520,7 @@ extern "C" void func_00197E68(MnuPBook *arg0, int arg1, int arg2, int arg3)
     (*p)->unk08++;
 }
 
-extern "C" void func_00197F18(MnuPBook *arg0, int arg1, int arg2)
+extern "C" void pbookTurnPaper(MnuPBook *arg0, int arg1, int arg2)
 {
     int t;
     int v;

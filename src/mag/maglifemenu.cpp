@@ -15,7 +15,7 @@ inline void *operator new(unsigned int, void *p) { return p; }
 #include <new>
 #endif
 #include "mag/maglifemenupbook.h"
-extern "C" int func_00196E54(MnuPBook *, int);
+extern "C" int pbookFind(MnuPBook *, int);
 extern "C" int func_00198B04(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
 // The model id for the menu type m_type (D_00298318, ended by type -1):
@@ -322,7 +322,7 @@ extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, in
     MnuBase *pbook = (MnuBase *)self->m_pbook;
     MnuBase *diary = (MnuBase *)self->m_diary;
     int type = func_0012CF3C((MagLifeMenuBoard3D *)self);
-    if (func_00196E54((MnuPBook *)pbook, type) != 0) {
+    if (pbookFind((MnuPBook *)pbook, type) != 0) {
         self->m_menu = pbook;
     } else if (func_00198B04((MnuDiary *)diary, type) != 0) {
         self->m_menu = diary;

@@ -225,9 +225,9 @@ extern "C" void dtor_6MnuMap(char *, int) asm("_$_6MnuMap");
 
 // MnuPBook's page helpers (unk/MnuDiary.cpp), also called from unk/MnuPBook.cpp.
 extern "C" {
-int func_00198318(MnuPBook *self, int theForward);
-void func_0019844C(MnuPBook *self, int thePage, int theA, int theB);
-void func_001985B0(MnuPBook *self, int thePage);
+int pbookCanTurn(MnuPBook *self, int theForward);
+void pbookLoadPaperTex(MnuPBook *self, int thePage, int theA, int theB);
+void pbookShowText(MnuPBook *self, int thePage);
 }
 
 // MnuBase helpers defined in unk/MnuPBook.cpp.

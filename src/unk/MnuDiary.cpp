@@ -105,13 +105,13 @@ namespace MnuDiaryAbi {
 extern "C" void *_vt$8MnuDiary[];
 }
 
-extern "C" int func_00198420(MnuPBook *, int);
+extern "C" int pbookIsTurning(MnuPBook *, int);
 static inline int pbookPaper(MnuPBook *self)
 {
     return self->m_curPage >= 0 ? self->m_curPage / 2 : -1;
 }
 
-extern "C" int func_00198318(MnuPBook *self, int forward)
+extern "C" int pbookCanTurn(MnuPBook *self, int forward)
 {
     int index;
     MnuBookPage *paper;
@@ -122,7 +122,7 @@ extern "C" int func_00198318(MnuPBook *self, int forward)
         if (index >= self->m_pageNum) {
             return 0;
         }
-        if (func_00198420(self, index) != 0) {
+        if (pbookIsTurning(self, index) != 0) {
             return 0;
         }
         index = page + 2;
@@ -141,7 +141,7 @@ extern "C" int func_00198318(MnuPBook *self, int forward)
         if (index < 0) {
             return 0;
         }
-        if (func_00198420(self, index) != 0) {
+        if (pbookIsTurning(self, index) != 0) {
             return 0;
         }
         index--;
@@ -158,14 +158,14 @@ extern "C" int func_00198318(MnuPBook *self, int forward)
     }
 }
 
-extern "C" int func_00198420(MnuPBook *arg0, int arg1)
+extern "C" int pbookIsTurning(MnuPBook *arg0, int arg1)
 {
     MnuBookPage *p = &arg0->m_pages[arg1];
     return p->m_frame < arg0->m_animSlots[p->m_animIdx].m_len;
 }
 
 
-extern "C" void func_0019844C(MnuPBook *arg0, int arg1, int arg2, int arg3)
+extern "C" void pbookLoadPaperTex(MnuPBook *arg0, int arg1, int arg2, int arg3)
 {
     char buf[32];
     MnuBookPage *e = &arg0->m_pages[arg1];
@@ -192,7 +192,7 @@ extern "C" void func_0019844C(MnuPBook *arg0, int arg1, int arg2, int arg3)
     }
 }
 
-extern "C" void func_001985B0(MnuPBook *arg0, int arg1) {
+extern "C" void pbookShowText(MnuPBook *arg0, int arg1) {
     int idx = (arg1 >= 0) ? (arg1 / 2) : -1;
     MnuBookPage *e = &arg0->m_pages[idx];
     memset(arg0->m_textBuf, 0, 0x200);

@@ -539,7 +539,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 5	src/unk/001A6830.cpp	mnuItemReload	m_unk2468	timer	Bullets are loaded one by one, every 3 steps, with a click	steps	double limit: 3 -> 6	sure	--arg0->m_unk2468 <= 0
 5	src/unk/001B64C4.cpp	mnuItemRunLook	m_fadeTimer	timer	Fade of 10 steps when an item is looked at	steps	double limit: 0xA -> 0x14	sure	self->m_fadeTimer-- <= 0
 5	src/unk/mnuBase.cpp	func_00193A1C	m_len	timer	Length of the page and map motions, worked out for 30 steps a second	steps	double limit: 30.0 -> 60.0; every menu of this family follows	sure	anim->m_len = (int)(func_0022E958((void *)anim->m_unk00) * 30.0f)
-5	src/unk/MnuPBook.cpp	func_0019722C	m_len	timer	Pages of the picture book turn at half speed	steps	nothing: follows func_00193A1C	sure	self->m_animSlots[i * 2].m_len *= 2
+5	src/unk/MnuPBook.cpp	pbookStart	m_len	timer	Pages of the picture book turn at half speed	steps	nothing: follows func_00193A1C	sure	self->m_animSlots[i * 2].m_len *= 2
 5	src/unk/MnuPBook.cpp	pbookStepPages	m_frame m_len	timer	Turns the pages	steps	nothing: follows m_len	sure	p->m_frame++
 5	src/unk/MnuPBook.cpp	pbookRun	m_unk8B8	modulo	Arrow that blinks: 3 pictures, 2 steps each	steps	double limit: 300 -> 600, and >> 1 -> >> 2 in the draw	sure	(int)(((unsigned int)arg0->m_unk8B8 + 1) % 300U)
 5	src/unk/MnuPBook.cpp	mapRun	m_unk140	modulo	Map: count of 12 steps while the map stands still, 0 while it moves (sets when it blinks, by its use in the draw)	steps	double limit: 12 -> 24 and its reader	likely	(arg0->m_unk140 + 1) % 12
