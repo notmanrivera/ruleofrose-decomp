@@ -5,7 +5,7 @@
 
 // The places an enemy tries to step to: angle, distance and step (the first
 // three entries of each), and what a lost part of its body needs. Defined
-// after func_001FEB38, where the game's file has them.
+// after enemyLoseLimb, where the game's file has them.
 extern const float kBackYaw[4];
 extern const float kBackDist[4];
 extern const int kBackStep[4];
@@ -15,7 +15,7 @@ extern const int kFrontStep[4];
 extern const float kDownDir[4];
 extern const unsigned int kPartsUid[3][5];
 
-extern "C" int func_001FD424(TskEnemyAct *arg0)
+extern "C" int attackBody(TskEnemyAct *arg0)
 {
     DogActor *actor = &D_006FE6A0[arg0->m_chrID];
     switch (arg0->m_step) {
@@ -70,7 +70,7 @@ extern "C" int func_001FD424(TskEnemyAct *arg0)
     return 0;
 }
 
-extern "C" int func_001FD6BC(TskEnemyAct *arg0)
+extern "C" int attackWeapon(TskEnemyAct *arg0)
 {
     DogActor *actor = &D_006FE6A0[arg0->m_chrID];
     switch (arg0->m_step) {
@@ -137,7 +137,7 @@ struct TskEnemyThrowParam {
     float m_v[8];
 };
 
-extern "C" int func_001FD9BC(TskEnemyAct *arg0)
+extern "C" int attackThrow(TskEnemyAct *arg0)
 {
     float rot[4];
     float pos[4];
@@ -203,7 +203,7 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
     return 0;
 }
 
-extern "C" int func_001FDDB8(TskEnemyAct *arg0)
+extern "C" int damagePickFallBack(TskEnemyAct *arg0)
 {
     float pos0[4];
     float pos1[4];
@@ -230,7 +230,7 @@ extern "C" int func_001FDDB8(TskEnemyAct *arg0)
     return arg0->m_step;
 }
 
-extern "C" int func_001FDF8C(TskEnemyAct *arg0)
+extern "C" int damagePickFallForward(TskEnemyAct *arg0)
 {
     float pos0[4];
     float pos1[4];
@@ -262,7 +262,7 @@ static inline int chkFlag3EC(const ACHRstat *obj, int mask)
     return (obj->m_damageFlg[0] & mask) ? 1 : 0;
 }
 
-extern "C" int func_001FE160(TskEnemyAct *arg0)
+extern "C" int damageReact0(TskEnemyAct *arg0)
 {
     float rot[4];
 
@@ -284,7 +284,7 @@ block_6:
                 prob = (f & 0x400) ? 40 : 10;
             }
             if (func_0010423C(0, 99) < prob) {
-                arg0->m_step = func_001FDDB8(arg0) - 1;
+                arg0->m_step = damagePickFallBack(arg0) - 1;
             } else {
                 arg0->m_flags |= 8;
             }
@@ -294,7 +294,7 @@ block_6:
             arg0->m_mtnNo = 0x27;
             taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 3), 0);
             if (func_0010423C(0, 99) < 10) {
-                arg0->m_step = func_001FDF8C(arg0) - 1;
+                arg0->m_step = damagePickFallForward(arg0) - 1;
             } else {
                 arg0->m_flags |= 8;
             }
@@ -444,7 +444,7 @@ struct TskEnemyDropParam {
     int m_unk10;
 };
 
-extern "C" void func_001FE87C(ACHRstat *arg0, unsigned int arg1, int arg2, unsigned short arg3, int arg4)
+extern "C" void enemyDropWeapon(ACHRstat *arg0, unsigned int arg1, int arg2, unsigned short arg3, int arg4)
 {
     float mtx[4][4];
     float offset[4];
@@ -521,7 +521,7 @@ static inline int enemyTypeOf(int oid)
 // The enemy loses the part of its body arg2 names (1 head, 2 and 4 arms, 8 and
 // 0x10 legs): blood sprays from there, the part becomes an object of its own
 // and falls.
-extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
+extern "C" void enemyLoseLimb(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
 {
     float pos[4];
     float rot[4];
@@ -556,7 +556,7 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
 
     objGetPos(arg1, pos);
     objGetRot(arg1, rot);
-    func_001FE87C(arg1, arg0->m_oid, chrID, uid, arg0->m_flags);
+    enemyDropWeapon(arg1, arg0->m_oid, chrID, uid, arg0->m_flags);
 
     arg0->m_unk50 = D_006FBD80.getActor(chrID);
     switch (arg2) {
@@ -631,7 +631,7 @@ extern const unsigned int kPartsUid[3][5] = {
     { 0x0BCE, 0x0BD2, 0x0BD0, 0x0BD1, 0x0BCF },
 };
 
-extern "C" void func_001FF25C(TskEnemyAct *arg0)
+extern "C" void enemyBloodAtNode(TskEnemyAct *arg0)
 {
     struct {
         float m[4][4];
@@ -648,7 +648,7 @@ extern "C" void func_001FF25C(TskEnemyAct *arg0)
     arg0->m_unk68[3] = stack.m[2][3];
 }
 
-extern "C" int func_001FF2E0(TskEnemyAct *arg0)
+extern "C" int damageReact1(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
@@ -699,7 +699,7 @@ static inline void getActorRot(const DogActor *a, float *out)
     out[2] = a->m_rot.m_z;
 }
 
-extern "C" int func_001FF494(TskEnemyAct *arg0)
+extern "C" int attackClaw(TskEnemyAct *arg0)
 {
     switch (arg0->m_step) {
     case 0: {
@@ -750,7 +750,7 @@ extern "C" int func_001FF494(TskEnemyAct *arg0)
     return 0;
 }
 
-extern "C" int func_001FF664(TskEnemyAct *arg0)
+extern "C" int attackVomit(TskEnemyAct *arg0)
 {
     switch (arg0->m_step) {
     case 0: {
@@ -797,7 +797,7 @@ extern "C" int func_001FF664(TskEnemyAct *arg0)
     return 0;
 }
 
-extern "C" int func_001FF830(TskEnemyAct *arg0)
+extern "C" int attackVomit2(TskEnemyAct *arg0)
 {
     switch (arg0->m_step) {
     case 0: {
@@ -844,7 +844,7 @@ extern "C" int func_001FF830(TskEnemyAct *arg0)
     return 0;
 }
 
-extern "C" int func_001FF9FC(TskEnemyAct *arg0)
+extern "C" int damageReact9(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
@@ -894,7 +894,7 @@ block_6:
     return 0;
 }
 
-extern "C" int func_001FFBC0(TskEnemyAct *arg0)
+extern "C" int damageReact2(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
@@ -927,7 +927,7 @@ block_6:
     return 0;
 }
 
-extern "C" int func_001FFCE0(TskEnemyAct *arg0)
+extern "C" int attackWeapon2(TskEnemyAct *arg0)
 {
     DogActor *actor = &D_006FE6A0[arg0->m_chrID];
     switch (arg0->m_step) {
@@ -983,7 +983,7 @@ extern "C" int func_001FFCE0(TskEnemyAct *arg0)
     return 0;
 }
 
-extern "C" int func_001FFFC0(TskEnemyAct *arg0)
+extern "C" int damageReact7(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
@@ -1024,7 +1024,7 @@ block_6:
     return 0;
 }
 
-extern "C" int func_0020014C(TskEnemyAct *arg0)
+extern "C" int damageReact8(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
@@ -1065,7 +1065,7 @@ block_6:
     return 0;
 }
 
-extern "C" int func_002002CC(TskEnemyAct *arg0)
+extern "C" int damageReact10(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
@@ -1108,7 +1108,7 @@ block_6:
     return 0;
 }
 
-extern "C" int func_00200444(TskEnemyAct *arg0)
+extern "C" int damageReact5(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
@@ -1151,7 +1151,7 @@ block_6:
     return 0;
 }
 
-extern "C" int func_002005B8(TskEnemyAct *arg0)
+extern "C" int damageReact6(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {

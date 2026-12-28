@@ -56,8 +56,8 @@ public:
     int m_unk4C;                        // +0x4C
     DogActor *m_unk50;                  // +0x50
     union {
-        int m_unk54;                    // +0x54 (node index in func_001FF25C)
-        float m_unk54f;                 // +0x54 (angle in func_001FD9BC)
+        int m_unk54;                    // +0x54 (node index in enemyBloodAtNode)
+        float m_unk54f;                 // +0x54 (angle in attackThrow)
     };
     float m_unk58[4];                   // +0x58..+0x67 ([0] speed in 1FD9BC; matrix row 3 in 1FF25C)
     float m_unk68[4];                   // +0x68..+0x77 (matrix row 2 in 1FF25C)
@@ -114,27 +114,27 @@ void taskAddFrameFunc(int, int);
 int damageFinish(TskEnemyAct *);
 
 // Functions in unk/TskEnemyMove.cpp.
-int func_001FD424(TskEnemyAct *);
-int func_001FD6BC(TskEnemyAct *);
-int func_001FD9BC(TskEnemyAct *);
-int func_001FDDB8(TskEnemyAct *);
-int func_001FDF8C(TskEnemyAct *);
-int func_001FE160(TskEnemyAct *);
-void func_001FE87C(ACHRstat *, unsigned int, int, unsigned short, int);
-void func_001FEB38(TskEnemyAct *, ACHRstat *, int);
-void func_001FF25C(TskEnemyAct *);
-int func_001FF2E0(TskEnemyAct *);
-int func_001FF494(TskEnemyAct *);
-int func_001FF664(TskEnemyAct *);
-int func_001FF830(TskEnemyAct *);
-int func_001FF9FC(TskEnemyAct *);
-int func_001FFBC0(TskEnemyAct *);
-int func_001FFCE0(TskEnemyAct *);
-int func_001FFFC0(TskEnemyAct *);
-int func_0020014C(TskEnemyAct *);
-int func_002002CC(TskEnemyAct *);
-int func_00200444(TskEnemyAct *);
-int func_002005B8(TskEnemyAct *);
+int attackBody(TskEnemyAct *);
+int attackWeapon(TskEnemyAct *);
+int attackThrow(TskEnemyAct *);
+int damagePickFallBack(TskEnemyAct *);
+int damagePickFallForward(TskEnemyAct *);
+int damageReact0(TskEnemyAct *);
+void enemyDropWeapon(ACHRstat *, unsigned int, int, unsigned short, int);
+void enemyLoseLimb(TskEnemyAct *, ACHRstat *, int);
+void enemyBloodAtNode(TskEnemyAct *);
+int damageReact1(TskEnemyAct *);
+int attackClaw(TskEnemyAct *);
+int attackVomit(TskEnemyAct *);
+int attackVomit2(TskEnemyAct *);
+int damageReact9(TskEnemyAct *);
+int damageReact2(TskEnemyAct *);
+int attackWeapon2(TskEnemyAct *);
+int damageReact7(TskEnemyAct *);
+int damageReact8(TskEnemyAct *);
+int damageReact10(TskEnemyAct *);
+int damageReact5(TskEnemyAct *);
+int damageReact6(TskEnemyAct *);
 int func_00200988(TskEnemyMove *, float *);
 int enemyMovePickEvent(TskEnemyMove *);
 void func_00200D18(TskEnemyMove *, float *);

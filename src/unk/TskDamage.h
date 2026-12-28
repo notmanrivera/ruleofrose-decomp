@@ -38,15 +38,15 @@ public:
     virtual ~TskDamage() {}
 
     // m_func by the enemy's type (unk/001FD424.cpp, as TskEnemyAct).
-    int execType0() asm("func_001FE160");
-    int execType1() asm("func_001FF2E0");
-    int execType2() asm("func_001FFBC0");
-    int execType5() asm("func_00200444");
-    int execType6() asm("func_002005B8");
-    int execType7() asm("func_001FFFC0");
-    int execType8() asm("func_0020014C");
-    int execType9() asm("func_001FF9FC");
-    int execType10() asm("func_002002CC");
+    int execType0() asm("damageReact0");
+    int execType1() asm("damageReact1");
+    int execType2() asm("damageReact2");
+    int execType5() asm("damageReact5");
+    int execType6() asm("damageReact6");
+    int execType7() asm("damageReact7");
+    int execType8() asm("damageReact8");
+    int execType9() asm("damageReact9");
+    int execType10() asm("damageReact10");
 };
 
 #ifdef TARGET_PS2
