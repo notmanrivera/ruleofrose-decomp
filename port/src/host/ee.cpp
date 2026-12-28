@@ -369,10 +369,11 @@ static thread_local OutputCopies *copies;
 struct Journal {
     struct Write {
         uint8_t *at;
-        uint32_t size;
+        uint32_t size, pc;
         uint8_t before[16], after[16];
     };
     std::vector<Write> writes;
+    const Cpu *cpu = nullptr;
 
     void keep(uint8_t *at, uint32_t size)
     {
@@ -381,6 +382,7 @@ struct Journal {
         for (; size; at += writes.back().size, size -= writes.back().size) {
             Write w = {};
             w.at = at;
+            w.pc = cpu ? cpu->pc : 0;
             w.size = std::min(size, 16u);
             memcpy(w.before, at, w.size);
             writes.push_back(w);
@@ -875,7 +877,10 @@ static void run(Cpu &c, bool original = false)
                 args[i] = c.r[4+i].w[0];
             if (extended->floatIndex >= 0)
                 args[extended->floatIndex] = c.fw[12];
+            const uint32_t sp = g_sp;
+            g_sp = c.r[29].w[0];        // a check runs the original below its caller's frame
             ret_i(c, extended->run(args));
+            g_sp = sp;
             c.pc = c.r[31].w[0];
             entry = false;
             continue;
@@ -1034,7 +1039,7 @@ void *i3dAddress(unsigned address)
     return mem(address);
 }
 
-static Cpu interpret(unsigned address, const unsigned *args, int count, int floatIndex = -1)
+static Cpu interpret(unsigned address, const unsigned *args, int count, int floatIndex = -1, bool original = true)
 {
     Cpu c = {};
     c.pc = address;
@@ -1044,9 +1049,16 @@ static Cpu interpret(unsigned address, const unsigned *args, int count, int floa
         c.r[4+i].sd[0] = (int32_t)args[i];
     if (floatIndex >= 0)
         c.fw[12] = args[floatIndex];
+    if (journal)
+        journal->cpu = &c;
     FloatMode mode;
-    run(c, true);
+    run(c, original);
     return c;
+}
+
+unsigned int i3dOriginal(unsigned int address, const unsigned int *args)
+{
+    return interpret(address, args, 8, -1, false).r[2].w[0];
 }
 
 unsigned int i3dInterpret(const I3dKernel &kernel, void *out, const void *first, const void *second)
@@ -1073,11 +1085,16 @@ I3dWideKernel::I3dWideKernel(unsigned address, unsigned (*compute)(const unsigne
 }
 
 static void memory_mismatch(const I3dWideKernel &kernel, const unsigned *args, const uint8_t *at, uint32_t expected,
-                            uint32_t actual)
+                            uint32_t actual, uint32_t pc)
 {
     log("EE %08X mismatch on %s case %llu, at %p (PS2 %08X): EE %02X, C++ %02X", kernel.address,
         randomCheck ? "random" : "game", (unsigned long long)checked[(kernel.address - kStart) / 4], at,
         guest_ps2(at), expected, actual);
+    if (pc) {
+        uint32_t offset = 0;
+        const char *name = guest_symbol(pc, &offset);
+        log("  the original writes it at %08X (%s+0x%X)", pc, name ? name : "?", offset);
+    }
     dumpWords("arguments", args, 8 * sizeof(unsigned));
     finish(EXIT_CRASH, "portable i3d mismatch");
 }
@@ -1090,6 +1107,10 @@ static unsigned check_memory(const I3dWideKernel &kernel, const unsigned *args)
     std::vector<uint8_t> after;
     Journal original;
     Vu saved = g_vu0;
+    // The original leaves some lanes that nobody reads as its stack had them.
+    uint8_t *const sp = g_sp ? (uint8_t *)(uintptr_t)g_sp : g_stack + sizeof g_stack;
+    const size_t below = std::min<size_t>(sp - g_stack, 8192);
+    memset(sp - below, 0, below);
     Journal *const outer = journal;
     journal = &original;
     const unsigned expected = interpret(kernel.address, args, 8, kernel.floatIndex).r[2].w[0];
@@ -1108,11 +1129,11 @@ static unsigned check_memory(const I3dWideKernel &kernel, const unsigned *args)
     for (const Journal::Write &w : original.writes)
         for (uint32_t i = 0; i < w.size; i++)
             if (w.at[i] != w.after[i])
-                memory_mismatch(kernel, args, w.at + i, w.after[i], w.at[i]);
+                memory_mismatch(kernel, args, w.at + i, w.after[i], w.at[i], w.pc);
     if (whole && memcmp(ram, after.data(), PS2_RAM_SIZE))
         for (uint32_t i = 0; i < PS2_RAM_SIZE; i++)
             if (ram[i] != after[i])
-                memory_mismatch(kernel, args, ram + i, after[i], ram[i]);
+                memory_mismatch(kernel, args, ram + i, after[i], ram[i], 0);
     count++;
     return actual;
 }
