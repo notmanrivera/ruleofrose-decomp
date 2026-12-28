@@ -18,7 +18,7 @@
 #include "unk/WrdSrv.h"
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
-inline void *operator new(size_t, void *p) { return p; }
+inline void *operator new(size_t, void *place) { return place; }
 
 extern "C" void scenePopMode(MagScene *);
 extern "C" void scenePushMode8(MagScene *);
@@ -136,23 +136,23 @@ void S2dMan::loadRpk()
     } while (sprTexStep(loader) == 0);
 }
 
-extern "C" int s2dManStep(S2dMan *arg0)
+extern "C" int s2dManStep(S2dMan *man)
 {
-    return s2dManStepStates(arg0);
+    return s2dManStepStates(man);
 }
 
-extern "C" void s2dManDrawFilm(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
+extern "C" void s2dManDrawFilm(S2dMan *man, I3dDraw *draw, I3dLightState *light, I3dViewState *view)
 {
-    I3dRenderStage *temp_v0;
-    RxMpegPlayer *p = &g_rxMpegPlayer;
+    I3dRenderStage *stage;
+    RxMpegPlayer *player = &g_rxMpegPlayer;
 
-    if (p->m_playing == 1) {
-        temp_v0 = s2dManOpenStage(arg0, arg1, 890.0f);
-        if (temp_v0 != 0) {
-            func_00223240(temp_v0, arg2);
-            func_00223260(temp_v0, arg3);
-            func_00223398(temp_v0, func_0021B550(func_00223378(temp_v0), 0x47, 0x5000D));
-            movieDraw(p, (int)temp_v0);
+    if (player->m_playing == 1) {
+        stage = s2dManOpenStage(man, draw, 890.0f);
+        if (stage != 0) {
+            func_00223240(stage, light);
+            func_00223260(stage, view);
+            func_00223398(stage, func_0021B550(func_00223378(stage), 0x47, 0x5000D));
+            movieDraw(player, (int)stage);
         }
     }
 }
@@ -160,105 +160,105 @@ extern "C" void s2dManDrawFilm(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2,
 extern "C" void func_001924D8(void) {
 }
 
-extern "C" void s2dManDrawSprites(S2dMan *arg0, I3dDraw *arg1, I3dLightState *arg2, I3dViewState *arg3)
+extern "C" void s2dManDrawSprites(S2dMan *man, I3dDraw *draw, I3dLightState *light, I3dViewState *view)
 {
     MnuRpk *rpk;
-    I3dRenderStage *temp_s0;
-    I3dRenderStage *temp_s1;
+    I3dRenderStage *stageHi;
+    I3dRenderStage *stageLo;
 
-    temp_s1 = s2dManOpenStage(arg0, arg1, 900.0f);
-    temp_s0 = s2dManOpenStage(arg0, arg1, 1000.0f);
-    if ((temp_s1 != 0) && (temp_s0 != 0)) {
-        func_00223240(temp_s1, arg2);
-        func_00223260(temp_s1, arg3);
-        func_00223398(temp_s1, func_0021B550(func_00223378(temp_s1), 0x47, 0x5000D));
-        func_00223240(temp_s0, arg2);
-        func_00223260(temp_s0, arg3);
-        func_00223398(temp_s0, func_0021B550(func_00223378(temp_s0), 0x47, 0x5000D));
-        rpk = &arg0->m_rpk;
-        rpk->m_renderCtx[0] = temp_s1;
-        rpk->m_renderCtx[1] = temp_s0;
+    stageLo = s2dManOpenStage(man, draw, 900.0f);
+    stageHi = s2dManOpenStage(man, draw, 1000.0f);
+    if ((stageLo != 0) && (stageHi != 0)) {
+        func_00223240(stageLo, light);
+        func_00223260(stageLo, view);
+        func_00223398(stageLo, func_0021B550(func_00223378(stageLo), 0x47, 0x5000D));
+        func_00223240(stageHi, light);
+        func_00223260(stageHi, view);
+        func_00223398(stageHi, func_0021B550(func_00223378(stageHi), 0x47, 0x5000D));
+        rpk = &man->m_rpk;
+        rpk->m_renderCtx[0] = stageLo;
+        rpk->m_renderCtx[1] = stageHi;
         mnuRpkDraw(rpk);
     }
 }
 
-extern "C" I3dRenderStage *s2dManOpenStage(S2dMan *arg0, I3dDraw *arg1, float fparg0)
+extern "C" I3dRenderStage *s2dManOpenStage(S2dMan *man, I3dDraw *draw, float fparg0)
 {
     MagScene *scene;
-    I3dRenderStage *temp_s2;
+    I3dRenderStage *stage;
 
-    temp_s2 = func_0021F7E0(arg1, fparg0);
-    scene = arg0->m_scene;
+    stage = func_0021F7E0(draw, fparg0);
+    scene = man->m_scene;
     MagViewParam *projection = &scene->m_view;
-    func_00223260(temp_s2, func_00226C58(arg1, projection, scene->getCamera()->getViewMatrix()));
-    return temp_s2;
+    func_00223260(stage, func_00226C58(draw, projection, scene->getCamera()->getViewMatrix()));
+    return stage;
 }
 
-extern "C" int s2dManStart(S2dMan *arg0)
+extern "C" int s2dManStart(S2dMan *man)
 {
-    if (arg0->m_active == 1) {
+    if (man->m_active == 1) {
         return -1;
     }
-    arg0->m_active = 1;
-    arg0->m_pauseIdle = 0;
-    arg0->m_idleState = 0;
-    arg0->m_unk14 = 2;
-    arg0->m_state = 0;
+    man->m_active = 1;
+    man->m_pauseIdle = 0;
+    man->m_idleState = 0;
+    man->m_unk14 = 2;
+    man->m_state = 0;
     return 0;
 }
 
-extern "C" int s2dManStop(S2dMan *arg0)
+extern "C" int s2dManStop(S2dMan *man)
 {
-    if (arg0->m_active == 0) {
+    if (man->m_active == 0) {
         return -1;
     }
-    arg0->m_active = 0;
+    man->m_active = 0;
     return 0;
 }
 
-extern "C" int s2dManStepStates(S2dMan *arg0)
+extern "C" int s2dManStepStates(S2dMan *man)
 {
-    int temp_v0;
-    int var_s1 = 0;
-    unsigned int temp_v1;
+    int idleResult;
+    int done = 0;
+    unsigned int state;
 
-    if (arg0->m_active == 0) {
+    if (man->m_active == 0) {
         return -1;
     }
-    temp_v1 = arg0->m_state;
-    switch (temp_v1) {
+    state = man->m_state;
+    switch (state) {
     case 0:
-        arg0->m_state = 3U;
+        man->m_state = 3U;
     case 3:
-        arg0->m_state = 4U;
-        s2dManSetup(arg0);
+        man->m_state = 4U;
+        s2dManSetup(man);
         break;
     case 4:
-        if (arg0->m_pauseIdle == 0) {
-            temp_v0 = s2dManStepIdle(arg0);
-            switch (temp_v0) {
+        if (man->m_pauseIdle == 0) {
+            idleResult = s2dManStepIdle(man);
+            switch (idleResult) {
             case 0:
                 break;
             case 1:
-                arg0->m_state = 6U;
+                man->m_state = 6U;
                 break;
             }
         }
-        s2dManStepSprites(arg0);
+        s2dManStepSprites(man);
         break;
     case 6:
-        arg0->m_state = 7U;
+        man->m_state = 7U;
     case 1:
     case 2:
     case 5:
     case 7:
     default:
-        arg0->m_state = 0U;
-        var_s1 = 1;
-        arg0->m_idleState = 0;
+        man->m_state = 0U;
+        done = 1;
+        man->m_idleState = 0;
         break;
     }
-    return var_s1;
+    return done;
 }
 
 extern "C" int func_00192794(S2dMan *)
@@ -266,29 +266,29 @@ extern "C" int func_00192794(S2dMan *)
     return 0;
 }
 
-extern "C" void s2dManSetup(S2dMan *arg0)
+extern "C" void s2dManSetup(S2dMan *man)
 {
-    MnuRpk *rpk = &arg0->m_rpk;
-    arg0->m_system = MagSystem::m_current_system;
+    MnuRpk *rpk = &man->m_rpk;
+    man->m_system = MagSystem::m_current_system;
     rpk->m_tbl = D_0029BD28;
     mnuRpkInitSprites(rpk, D_0029BF10);
     rpk->m_active = 1;
 }
 
-extern "C" int s2dManStepSprites(S2dMan *arg0)
+extern "C" int s2dManStepSprites(S2dMan *man)
 {
-    mnuRpkStep(&arg0->m_rpk);
+    mnuRpkStep(&man->m_rpk);
     return 0;
 }
 
-extern "C" int s2dManStepIdle(S2dMan *arg0)
+extern "C" int s2dManStepIdle(S2dMan *man)
 {
-    int v = arg0->m_idleState;
+    int idleState = man->m_idleState;
 
-    if (v != 3) {
-        if (v < 4) {
-            if (v == 0) {
-                arg0->m_idleState = 3;
+    if (idleState != 3) {
+        if (idleState < 4) {
+            if (idleState == 0) {
+                man->m_idleState = 3;
             }
         }
     }
@@ -300,16 +300,16 @@ void S2dMan::playMovie(const char *thePath)
     return playMovieSized(thePath, 0x200, 0x180);
 }
 
-void S2dMan::playMovieSized(const char *arg1, int arg2, int arg3)
+void S2dMan::playMovieSized(const char *fileName, int width, int height)
 {
     RxMpegPlayer *base;
-    char *p;
+    char *nameBuf;
 
     base = &g_rxMpegPlayer;
-    p = (char *)base->m_movieName;
-    strcpy(p, arg1);
+    nameBuf = (char *)base->m_movieName;
+    strcpy(nameBuf, fileName);
     movieInit(base);
-    return (void)movieOpen(base, p, arg2, arg3);
+    return (void)movieOpen(base, nameBuf, width, height);
 }
 
 extern "C" int s2dIsMovieReady(S2dMan *self)
@@ -330,66 +330,66 @@ extern "C" int s2dIsMovieOver(S2dMan *)
 
 int S2dMan::closeMovie()
 {
-    int temp_v0;
+    int closeResult;
 
-    temp_v0 = movieClose(&g_rxMpegPlayer);
-    if (temp_v0 >= 0) {
+    closeResult = movieClose(&g_rxMpegPlayer);
+    if (closeResult >= 0) {
         scenePopMode(&m_system->m_scene);
     }
-    return temp_v0;
+    return closeResult;
 }
 
-extern "C" int s2dManSetOffset(S2dMan *arg0, int arg1, int arg2, int arg3)
+extern "C" int s2dManSetOffset(S2dMan *man, int iconIdx, int shiftX, int shiftY)
 {
     MnuRpk *sub;
     int idx;
 
-    if (arg1 > 0) {
+    if (iconIdx > 0) {
         return 0;
     }
-    sub = &arg0->m_rpk;
-    idx = s_manSprMap[arg1];
-    sub->m_sprTbl[idx].m_shiftX = arg2;
-    sub->m_sprTbl[idx].m_shiftY = arg3;
+    sub = &man->m_rpk;
+    idx = s_manSprMap[iconIdx];
+    sub->m_sprTbl[idx].m_shiftX = shiftX;
+    sub->m_sprTbl[idx].m_shiftY = shiftY;
     return 1;
 }
 
-extern "C" int s2dManSetPos(S2dMan *arg0, int arg1, int arg2, int arg3)
+extern "C" int s2dManSetPos(S2dMan *man, int iconIdx, int posX, int posY)
 {
     MnuRpk *sub;
     int idx;
 
-    if (arg1 > 0) {
+    if (iconIdx > 0) {
         return 0;
     }
-    sub = &arg0->m_rpk;
-    idx = s_manSprMap[arg1];
-    sub->m_sprTbl[idx].m_basePos[0] = arg2;
-    sub->m_sprTbl[idx].m_basePos[1] = arg3;
+    sub = &man->m_rpk;
+    idx = s_manSprMap[iconIdx];
+    sub->m_sprTbl[idx].m_basePos[0] = posX;
+    sub->m_sprTbl[idx].m_basePos[1] = posY;
     return 1;
 }
 
-extern "C" int s2dManSetShown(S2dMan *arg0, int arg1, int arg2)
+extern "C" int s2dManSetShown(S2dMan *man, int iconIdx, int shown)
 {
     int flag;
 
-    flag = (int) (arg2 == 1);
-    if (arg1 > 0) {
+    flag = (int) (shown == 1);
+    if (iconIdx > 0) {
         return 0;
     }
-    arg0->m_rpk.m_sprTbl[s_manSprMap[arg1]].m_vis10 = flag;
+    man->m_rpk.m_sprTbl[s_manSprMap[iconIdx]].m_vis10 = flag;
     return 1;
 }
 
-extern "C" int s2dManSetAnimated(S2dMan *arg0, int arg1, int arg2)
+extern "C" int s2dManSetAnimated(S2dMan *man, int iconIdx, int animated)
 {
     int flag;
 
-    flag = (int) (arg2 == 1);
-    if (arg1 > 0) {
+    flag = (int) (animated == 1);
+    if (iconIdx > 0) {
         return 0;
     }
-    arg0->m_rpk.m_sprTbl[s_manSprMap[arg1]].m_vis0C = flag;
+    man->m_rpk.m_sprTbl[s_manSprMap[iconIdx]].m_vis0C = flag;
     return 1;
 }
 
