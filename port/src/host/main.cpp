@@ -83,6 +83,8 @@ static const char kUsage[] =
     "  --every N           one screenshot every N vsyncs (default 60)\n"
     "  --draw-last N       draw only the N vsyncs before each screenshot, to play a long\n"
     "                      list of --press faster; an N:more already answered takes none\n"
+    "  --queue MB          less memory for drawing that waits for its thread (4 on a PS\n"
+    "                      Vita; the game waits sooner)\n"
     "  --gs-trace N:FILE   list what the GS draws in the frame that ends at vsync N\n"
     "  --wav FILE          write the sound as a WAV file, also with --headless\n"
     "  --fast              do not hold the game to 60 vsyncs a second\n"
@@ -273,6 +275,8 @@ static void parse_args(int argc, char **argv)
             g_opt.shot_every = std::max(1L, atol(value("--every")));
         } else if (a == "--draw-last") {
             g_opt.draw_last = std::max(0L, atol(value("--draw-last")));
+        } else if (a == "--queue") {
+            g_opt.queue_mb = std::min(64L, std::max(1L, atol(value("--queue"))));
         } else if (a == "--gs-trace") {
             g_opt.gs_trace = value("--gs-trace");
         } else if (a == "--wav") {
@@ -458,6 +462,8 @@ int main(int argc, char **argv)
         finish(EXIT_SETUP, g_setup_error.c_str());
     log("guest memory: 0x%08X-0x%08X reserved%s", (unsigned)(uintptr_t)guest_at(PS2_RAM), (unsigned)(uintptr_t)guest_at(PS2_RAM_END),
         g_opt.elf.empty() && g_opt.iso.empty() && g_opt.disc.empty() ? ", zero (no --elf)" : ", ELF loaded");
+    if (g_opt.queue_mb)
+        gfx_queue((size_t)g_opt.queue_mb << 20);
     gfx_reset();
     ee_init();                    // reads the MIPS code guest_code_install overwrites
     guest_vtables_install();

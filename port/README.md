@@ -152,6 +152,7 @@ build/port/rorpc --headless --frames 120 --timeout 5   # no data: how far init g
 | `--improve LIST`, `--settings FILE` | optional changes to how the game plays, all off by default (see "Improvements") |
 | `--keys NAME` | the keys, `modern` or `classic` (see the controls below) |
 | `--prompts NAME` | the button pictures of the menus: `auto` (what was used last, the default), `keys` or `pad` |
+| `--queue MB` | how much drawing may wait for its thread, and how much of its memory is kept: less memory, and the game waits sooner. 4 on a PS Vita; by default 16, and what is kept has no limit |
 | `--fast` | do not hold the game to 60 vsyncs a second |
 | `--stop-at-first-stub` | exit 5 at the first call of a function without a body |
 | `--quiet-stubs` | no log line per first stub call |

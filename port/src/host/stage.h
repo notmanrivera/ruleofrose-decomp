@@ -31,7 +31,7 @@ class Stage {
 public:
     // An empty job, with the memory of one already done.
     Job take();
-    // Waits while more than kLimit bytes wait in the queue. Without threads
+    // Waits while more than `limit` bytes wait in the queue. Without threads
     // (inline_jobs), does the job at once.
     void post(Job &&job);
     // Until everything posted is done.
@@ -41,21 +41,24 @@ public:
     // The spare jobs stay: dropping them lost some 38 MB at every keep.
     void restart()
     {
-        std::vector<Job> spare = std::move(m_free);
+        std::vector<Job> free = std::move(m_free);
+        const size_t held = m_held;
         new (this) Stage;
-        m_free = std::move(spare);
+        m_free = std::move(free);
+        m_held = held;
     }
     static bool inline_jobs;
+    static size_t limit;        // a frame twice (smooth.cpp) is some 7 MB
+    static size_t spare;        // memory that the jobs already done may keep
 
 private:
-    static const size_t kLimit = 16 << 20;     // a frame twice (smooth.cpp) is some 7 MB
     void loop();
     void done(Job &&job);
     std::mutex m_lock;
     std::condition_variable m_work, m_done;
     std::deque<Job> m_queue;
     std::vector<Job> m_free;
-    size_t m_bytes = 0;
+    size_t m_bytes = 0, m_held = 0;
     std::atomic<int> m_pending{0};
     bool m_started = false, m_sleeps = false;
 };

@@ -62,6 +62,11 @@ struct Options {
     bool assert_abort = false;  // --assert-abort: stop at the first failed ASSERT
     bool allow_bad_elf = false; // --allow-unknown-elf: load an ELF whose SHA-1 differs
     bool fullscreen = false;    // --fullscreen, or F11
+#ifdef __vita__
+    long queue_mb = 4;          // --queue: drawing that may wait
+#else
+    long queue_mb = 0;          // 0: as the port has it
+#endif
     bool folder = false;        // --folder: everything in the current folder; what goes wrong is told on a screen
     bool from_launcher = false; // --play: what goes wrong is told in a window
     std::vector<std::string> game_args;  // after `--`: the game's argv[1...]
@@ -325,6 +330,7 @@ extern volatile long g_vsyncs;       // vsyncs so far
 
 // Drawing (gif.cpp, gs.cpp): everything is drawn inside these calls.
 void gfx_reset();
+void gfx_queue(size_t bytes);                           // before any drawing: so much may wait between two threads, and half stays ready for more
 void gfx_report();
 void dma_chain(int channel, uint32_t tag, bool tte);    // 1 VIF1, 2 GIF
 unsigned gfx_swaps();                                   // how many

@@ -1,3 +1,4 @@
+#include "runtime.h"
 #include "stage.h"
 
 #include <thread>
@@ -5,8 +6,11 @@
 namespace ror {
 
 bool Stage::inline_jobs;
+size_t Stage::limit = 16 << 20, Stage::spare = ~(size_t)0;
 
 static size_t bytes_of(const Job &job) { return 4 * job.data.size() + 64; }
+
+static size_t held_by(const Job &job) { return 4 * job.data.capacity() + sizeof(Packet) * job.packets.capacity(); }
 
 Job Stage::take()
 {
@@ -15,6 +19,7 @@ Job Stage::take()
     if (!m_free.empty()) {
         job = std::move(m_free.back());
         m_free.pop_back();
+        m_held -= held_by(job);
     }
     return job;
 }
@@ -24,8 +29,11 @@ void Stage::done(Job &&job)
     job.data.clear();
     job.packets.clear();
     job.arg = nullptr;
-    if (m_free.size() < 64)
+    const size_t held = held_by(job);
+    if (m_free.size() < 64 && held <= spare && m_held <= spare - held) {
+        m_held += held;
         m_free.push_back(std::move(job));
+    }
 }
 
 void Stage::post(Job &&job)
@@ -41,7 +49,7 @@ void Stage::post(Job &&job)
         m_started = true;
         std::thread([this] { loop(); }).detach();   // until the process ends
     }
-    m_done.wait(hold, [&] { return m_bytes <= kLimit; });
+    m_done.wait(hold, [&] { return m_bytes <= limit; });
     m_bytes += bytes_of(job);
     m_pending++;
     m_queue.push_back(std::move(job));
@@ -73,6 +81,12 @@ void Stage::loop()
         m_pending--;
         m_done.notify_all();
     }
+}
+
+void gfx_queue(size_t bytes)
+{
+    Stage::limit = bytes;
+    Stage::spare = bytes / 2;
 }
 
 }  // namespace ror
