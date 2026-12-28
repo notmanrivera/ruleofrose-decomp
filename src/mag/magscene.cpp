@@ -294,7 +294,7 @@ extern "C" int scenePcMessage(MagScene *self, int theA, int theB)
 
 extern "C" void func_00131690(MagScene *self, int theA, int theB)
 {
-    func_0012C9C0(&self->m_pc, theA, theB);
+    pcDamage(&self->m_pc, theA, theB);
 }
 
 

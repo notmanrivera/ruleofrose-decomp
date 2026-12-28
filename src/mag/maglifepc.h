@@ -378,7 +378,7 @@ extern "C" int func_0011AF04(MagLifePC *self);
 
 extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, void *theData);
 
-extern "C" void func_0012C9C0(MagLifePC *self, int theA, int theB);
+extern "C" void pcDamage(MagLifePC *self, int theA, int theB);
 
 // Switches the PC to mode theMode (mag/maglifepc.cpp).
 extern "C" void func_0011C1E8(MagLifePC *self, int theMode, int theA, int theForce);

@@ -106,7 +106,7 @@ void func_00122C9C(MagLifePCModeRide *theMode, MagLifePC *thePC, int theMsg);
 void bwnCtrlCall(MagLifeBwnCtrl *theCtrl, int theA);
 void bwnCtrlStay(MagLifeBwnCtrl *theCtrl, int theA);
 int bwnCtrlGo(MagLifeBwnCtrl *theCtrl, int theA);
-void func_0012CB50(MagLifePC *self);
+void pcPickTarget(MagLifePC *self);
 void func_0012CE34(MagLifePC *self);
 void func_00215BB4(float *theVec);
 }
@@ -216,7 +216,7 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
         self->m_frame++;
         self->playFootstep(&D_002E9EF8);
         if (self->m_no == 0xB) {
-            func_0012CB50(self);
+            pcPickTarget(self);
         } else {
             MagLifePCMode *mode = self->m_current_mode_ptr;
             if (mode != 0) {

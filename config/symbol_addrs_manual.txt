@@ -4719,3 +4719,15 @@ pcGetBullets = 0x0011D15C; // type:func
 pcUseBullet = 0x0011D178; // type:func
 pcGetAttackSound = 0x0011D1CC; // type:func
 pcPickAttackHeight = 0x0011D3D0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): MagLifePC: the battle.
+pcGetEyePos = 0x0012BC20; // type:func
+pcGetHitPos = 0x0012BC98; // type:func
+pcGetAngleTo = 0x0012BEDC; // type:func
+pcGetAttackFrames = 0x0012C014; // type:func
+pcGetAttackMotion = 0x0012C104; // type:func
+pcPlayAttack = 0x0012C1FC; // type:func
+pcStartAttack = 0x0012C31C; // type:func
+pcDamage = 0x0012C9C0; // type:func
+pcGetAttackHeight = 0x0012CA28; // type:func
+pcGetAttackHeightAt = 0x0012CAA4; // type:func
+pcPickTarget = 0x0012CB50; // type:func

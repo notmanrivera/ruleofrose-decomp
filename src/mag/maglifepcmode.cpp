@@ -26,7 +26,7 @@ static inline void clampAbs(float *v, float max)
         *v = max;
     }
 }
-extern "C" int func_0012CA28(MagLifePC *arg0);
+extern "C" int pcGetAttackHeight(MagLifePC *arg0);
 extern const int D_002EAD98[];
 extern "C" int pcListItemsAhead(MagLifePC *, MagPCItemData *, int, float);
 extern "C" int pcCanTakeItem(MagLifePC *, int);
@@ -52,7 +52,7 @@ extern "C" void pcStartReload(MagLifePC *);
 extern "C" void func_0011DF7C(MagLifePC *);
 extern "C" void func_0011DFD0(MagLifePC *);
 extern "C" void func_0011EE00(MagLifePC *, DogVector *, float, float);   // mag/maglifepcmove.cpp
-extern "C" int func_0012C31C(MagLifePC *, unsigned int);
+extern "C" int pcStartAttack(MagLifePC *, unsigned int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern const char D_002EAD28[];
 extern const char D_002EAD60[];
@@ -437,7 +437,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmode", D_002EAD98);
 extern "C" void init__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D *arg0, MagLifePC *arg1)
 {
     int *last = &arg1->m_last0;
-    int hhh = func_0012CA28(arg1);
+    int hhh = pcGetAttackHeight(arg1);
     if (hhh < 0) {
         arg1->m_target_id = 0;
         hhh = 0;
@@ -476,7 +476,7 @@ extern "C" float pcAtkTurnStep(MagLifePCModeAtkWait2D *arg0, float fparg0)
 }
 
 extern "C" float pcGetTargetPos(MagLifePC *self, DogVector *theOut, int theId, int theFlag);
-extern "C" float func_0012BEDC(MagLifePC *arg0, float *theYaw, float *thePitch, const DogVector *thePos);
+extern "C" float pcGetAngleTo(MagLifePC *arg0, float *theYaw, float *thePitch, const DogVector *thePos);
 extern "C" void live__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D *arg0, MagLifePC *arg1)
 {
     if (arg1->m_data == 0) {
@@ -488,7 +488,7 @@ extern "C" void live__22MagLifePCModeAtkWait2DR9MagLifePC(MagLifePCModeAtkWait2D
             float yaw;
             float pitch;
             pcGetTargetPos(arg1, &pos, target, 0);
-            float turn = pcAtkTurnStep(arg0, func_0012BEDC(arg1, &yaw, &pitch, &pos));
+            float turn = pcAtkTurnStep(arg0, pcGetAngleTo(arg1, &yaw, &pitch, &pos));
             if (turn == 0.0f) {
                 arg1->m_data = 1;
             } else {
@@ -547,12 +547,12 @@ extern "C" void init__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
 {
     arg0->m_unk04 = 0;
     arg0->m_next = 0;
-    arg0->m_unk0C = func_0012C31C(arg1, 0);
+    arg0->m_unk0C = pcStartAttack(arg1, 0);
 }
 
 #include "utl/utlenemy.h"
-extern "C" void func_0012C014(MagLifePC *, float *, float *);
-extern "C" float func_0012BC98(MagLifePC *, DogVector *, int, unsigned int);
+extern "C" void pcGetAttackFrames(MagLifePC *, float *, float *);
+extern "C" float pcGetHitPos(MagLifePC *, DogVector *, int, unsigned int);
 extern "C" int utlIsEnemyInDamage(int);
 extern "C" void func_00215BB4(float *);
 float vecDist(const float *, const float *);
@@ -567,7 +567,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
                 do {
                     arg0->m_unk04++;
                 } while (0);
-                arg0->m_unk0C = func_0012C31C(arg1, arg0->m_unk04);
+                arg0->m_unk0C = pcStartAttack(arg1, arg0->m_unk04);
                 if ((arg0->m_unk0C & 0xFFFF) == 4) {
                     arg0->m_next = 0;
                     arg0->m_unk04 = 1;
@@ -591,7 +591,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
     }
     float minT;
     float maxT;
-    func_0012C014(arg1, &minT, &maxT);
+    pcGetAttackFrames(arg1, &minT, &maxT);
     float t = arg1->m_actor->getMotionFrame();
     if (t < minT || maxT < t) {
         return;
@@ -599,7 +599,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
     DogVector pos[8];
     float rad[8];
     for (int i = 0; i < 8; i++) {
-        rad[i] = func_0012BC98(arg1, &pos[i], arg0->m_unk0C, i);
+        rad[i] = pcGetHitPos(arg1, &pos[i], arg0->m_unk0C, i);
 #ifdef ROR_ENHANCE
         rad[i] *= g_enhance.reach;
 #endif
@@ -649,7 +649,7 @@ extern "C" int pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad(MagLifePCModeAt
     if (g_enhance.cancel != 0.0f && !((arg2->m_press >> BEDPAD_BIT_R1) & 1) && (short)(arg0->m_unk0C >> 16) != 1) {
         float minT;
         float maxT;
-        func_0012C014(arg1, &minT, &maxT);
+        pcGetAttackFrames(arg1, &minT, &maxT);
         if (arg1->m_actor->getMotionFrame() < minT) {
             arg0->m_next = 0;
             arg0->m_unk04 = 0;
