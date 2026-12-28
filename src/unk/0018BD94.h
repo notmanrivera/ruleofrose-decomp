@@ -47,17 +47,17 @@ void sprStepTexFrame(MnuRpk *, MnuSprElem *);
 int sprGetPixels(MnuRpk *, int);
 int sprIsOnScreen(MnuRpk *, int, int, int, int);
 void sprDraw(MnuRpk *, MnuSprElem *, int);
-void func_0018EA9C(MnuRpk *, MnuSprElem *, unsigned char *, int, int);
-int func_0018EB30(MnuRpk *, unsigned char *);
-void func_0018EBA4(MnuRpk *, unsigned char *, unsigned char *, int);
-int func_0018EC58(MnuRpk *, const char *theText);   // the text's width in pixels
-void func_0018ED44(MnuRpk *, MnuSprElem *, unsigned char *, int, int);
-int func_0018EF40(MnuRpk *, int);
-void func_0018EFF0(MnuRpk *, int);
-void func_0018F024(MnuRpk *theRpk = 0);
-void func_0018F060(MnuRpk *theRpk = 0);
-void func_0018F09C(MnuRpk *);
-void func_0018F0B4(MnuRpk *);
+void sprClearTextBox(MnuRpk *, MnuSprElem *, unsigned char *, int, int);
+int textCountLines(MnuRpk *, unsigned char *);
+void textGetLine(MnuRpk *, unsigned char *, unsigned char *, int);
+int mnuRpkGetTextWidth(MnuRpk *, const char *theText);   // the text's width in pixels
+void sprDrawText(MnuRpk *, MnuSprElem *, unsigned char *, int, int);
+int mnuRpkBeginPacket(MnuRpk *, int);
+void mnuRpkEndPacket(MnuRpk *, int);
+void mnuRestoreNoise(MnuRpk *theRpk = 0);
+void mnuSaveNoise(MnuRpk *theRpk = 0);
+void mnuKeepNoiseState(MnuRpk *);
+void mnuPutNoiseStateBack(MnuRpk *);
 void sprSetTrackAndMotion(MnuRpk *, int, int, int);
 void sprFadeInWithTrack(MnuRpk *, int, int, int, int, int, int *, int *);
 void sprFadeIn(MnuRpk *, int, int, int, int *, int *);

@@ -31,7 +31,7 @@ extern "C" int mnuRpkDraw(MnuRpk *arg0)
     if (arg0->m_active == 0) {
         return 0;
     }
-    if (func_0018EF40(arg0, 0) != 0) {
+    if (mnuRpkBeginPacket(arg0, 0) != 0) {
         return 1;
     }
     for (i = 0; i < arg0->m_sprCount; i++) {
@@ -64,7 +64,7 @@ extern "C" int mnuRpkDraw(MnuRpk *arg0)
 #endif
         }
     }
-    func_0018EFF0(arg0, 0);
+    mnuRpkEndPacket(arg0, 0);
     mnuRpkDrawLastPicture(arg0);
     return 0;
 }
@@ -78,7 +78,7 @@ extern "C" void mnuRpkDrawLastPicture(MnuRpk *arg0)
     unsigned long long temp_s0_2;
     int c;
 
-    if ((arg0->m_renderCtx[1] != 0) && (func_0018EF40(arg0, 1) == 0)) {
+    if ((arg0->m_renderCtx[1] != 0) && (mnuRpkBeginPacket(arg0, 1) == 0)) {
         temp_s0 = (MagSystem::m_current_system->m_frame & 1) ? 0 : 0xE00;
         arg0->m_packet = func_0021B550(arg0->m_packet, 0x42, 0x44);
         arg0->m_packet = func_0021B5A0(arg0->m_packet, arg0->m_renderCtx[1]);
@@ -91,7 +91,7 @@ extern "C" void mnuRpkDrawLastPicture(MnuRpk *arg0)
         temp_s0_2 = func_0021C928(0x2008, 0x1C07);
         c = arg0->m_unk4C4;
         arg0->m_packet = func_0021C1A0(arg0->m_packet, temp_s3, temp_s2, temp_s1, temp_s0_2, func_0021C8C8(c, c, c, 0x80, 1.0f));
-        func_0018EFF0(arg0, 1);
+        mnuRpkEndPacket(arg0, 1);
     }
 }
 
@@ -1193,7 +1193,7 @@ extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
                 width = picture->m_width;
                 height = picture->m_height;
                 if (arg1->m_color != 0) {
-                    func_0018EA9C(arg0, arg1, pixels, width, height);
+                    sprClearTextBox(arg0, arg1, pixels, width, height);
                     arg1->m_color = 0;
                     if (arg1->m_text == 0) {
                         func_00219A98(info->pPicture);
@@ -1201,7 +1201,7 @@ extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
                 }
             }
             if (arg1->m_text != 0) {
-                func_0018ED44(arg0, arg1, pixels, width, height);
+                sprDrawText(arg0, arg1, pixels, width, height);
                 func_00219A98(info->pPicture);
                 arg1->m_text = 0;
             }
@@ -1277,7 +1277,7 @@ extern "C" void sprDraw(MnuRpk *arg0, MnuSprElem *arg1, int arg2)
     }
 }
 
-extern "C" void func_0018EA9C(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
+extern "C" void sprClearTextBox(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
 {
     FntCanvas *temp_s3;
     int temp_s0;
@@ -1293,7 +1293,7 @@ extern "C" void func_0018EA9C(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg
     func_001BEF24(temp_s3, temp_s0, temp_s1, temp_v0_2->m_w, temp_v0_2->m_h);
 }
 
-extern "C" int func_0018EB30(MnuRpk *arg0, unsigned char *arg1)
+extern "C" int textCountLines(MnuRpk *arg0, unsigned char *arg1)
 {
     unsigned int c;
     unsigned int off;
@@ -1322,7 +1322,7 @@ extern "C" int func_0018EB30(MnuRpk *arg0, unsigned char *arg1)
     return var_a3 + 1;
 }
 
-extern "C" void func_0018EBA4(MnuRpk *arg0, unsigned char *arg1, unsigned char *arg2, int arg3)
+extern "C" void textGetLine(MnuRpk *arg0, unsigned char *arg1, unsigned char *arg2, int arg3)
 {
     unsigned int c;
     int line = 0;
@@ -1369,7 +1369,7 @@ extern "C" void func_0018EBA4(MnuRpk *arg0, unsigned char *arg1, unsigned char *
     *arg2 = 0;
 }
 
-extern "C" int func_0018EC58(MnuRpk *arg0, const char *theText)
+extern "C" int mnuRpkGetTextWidth(MnuRpk *arg0, const char *theText)
 {
     const unsigned char *arg1 = (const unsigned char *)theText;
     int width = 0;
@@ -1400,7 +1400,7 @@ extern "C" int func_0018EC58(MnuRpk *arg0, const char *theText)
     return width;
 }
 
-extern "C" void func_0018ED44(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
+extern "C" void sprDrawText(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg2, int arg3, int arg4)
 {
     char *text = arg1->m_text;
     int left = (arg1->m_unkB8 >> 4) + arg1->m_unk144;
@@ -1451,7 +1451,7 @@ extern "C" void func_0018ED44(MnuRpk *arg0, MnuSprElem *arg1, unsigned char *arg
     }
 }
 
-extern "C" int func_0018EF40(MnuRpk *arg0, int arg1)
+extern "C" int mnuRpkBeginPacket(MnuRpk *arg0, int arg1)
 {
     Arg223558 q;
     I3dRenderNode *v;
@@ -1470,43 +1470,43 @@ extern "C" int func_0018EF40(MnuRpk *arg0, int arg1)
     return 0;
 }
 
-extern "C" void func_0018EFF0(MnuRpk *arg0, int arg1)
+extern "C" void mnuRpkEndPacket(MnuRpk *arg0, int arg1)
 {
     I3dRenderStage *temp_v0 = (&arg0->m_renderCtx[0])[arg1];
     if (temp_v0 != 0) func_002232F0(temp_v0, arg0->m_packet);
 }
 
 
-extern "C" void func_0018F024(MnuRpk *)
+extern "C" void mnuRestoreNoise(MnuRpk *)
 {
     if (~D_007812C0.m_noiseSaved != 0) {
         func_001D3AC8(&D_007812C0, 1);
     }
 }
 
-extern "C" void func_0018F060(MnuRpk *)
+extern "C" void mnuSaveNoise(MnuRpk *)
 {
     if (~D_007812C0.m_noiseSaved == 0) {
         func_001D3AC8(&D_007812C0, 0);
     }
 }
 
-extern "C" void func_0018F09C(MnuRpk *arg0)
+extern "C" void mnuKeepNoiseState(MnuRpk *arg0)
 {
     arg0->m_unk4C8 = ~D_007A34D4 == 0;
 }
 
 
-extern "C" void func_0018F0B4(MnuRpk *arg0)
+extern "C" void mnuPutNoiseStateBack(MnuRpk *arg0)
 {
     int temp_v1;
 
     temp_v1 = arg0->m_unk4C8;
     switch (temp_v1) {                              
     case 0:
-        return func_0018F060(arg0);
+        return mnuSaveNoise(arg0);
     case 1:
-        return func_0018F024(arg0);
+        return mnuRestoreNoise(arg0);
     }
 }
 

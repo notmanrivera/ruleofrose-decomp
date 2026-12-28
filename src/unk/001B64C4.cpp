@@ -1433,8 +1433,8 @@ extern "C" int func_001BC760()
 }
 
 extern "C" int sprSetTrackNo(MnuRpk *, int, int);
-extern "C" int func_0018EC58(MnuRpk *, const char *theText);
-extern "C" void func_0018EBA4(MnuRpk *, unsigned char *, unsigned char *, int);
+extern "C" int mnuRpkGetTextWidth(MnuRpk *, const char *theText);
+extern "C" void textGetLine(MnuRpk *, unsigned char *, unsigned char *, int);
 extern int D_002B8848;
 extern int D_002B8850;
 extern "C" void func_001BC790(MnuItemView *self, int arg1)
@@ -1459,12 +1459,12 @@ extern "C" void func_001BC790(MnuItemView *self, int arg1)
             if (str == 0) {
                 str = *(char **)&D_002B8848;
             }
-            func_0018EC58(rpk, str);
+            mnuRpkGetTextWidth(rpk, str);
             func_001DC48C(unq, id, 0xC, (int *)&str);
             if (str == 0) {
                 str = *(char **)&D_002B8848;
             }
-            int w = func_0018EC58(rpk, str);
+            int w = mnuRpkGetTextWidth(rpk, str);
             char *value = str;
             rpk->m_sprTbl[0x12].m_unk144 = 0;
             rpk->m_sprTbl[0x12].m_unk148 = 0;
@@ -1508,12 +1508,12 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
             }
-            func_0018EC58(temp_s4, stack.sp0);
+            mnuRpkGetTextWidth(temp_s4, stack.sp0);
             func_001DC48C((GamUnqMan *)temp_s1, temp_s0, 0xC, (int *)&stack);
             if (stack.sp0 == 0) {
                 stack.sp0 = (*(char **)&D_002B8848);
             }
-            func_0018EC58(temp_s4, stack.sp0);
+            mnuRpkGetTextWidth(temp_s4, stack.sp0);
             char *value = stack.sp0;
             temp_s4->m_sprTbl[0x5C].m_unk144 = 0;
             temp_s4->m_sprTbl[0x5C].m_unk148 = 0;
@@ -1525,7 +1525,7 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
                 stack.sp0 = (*(char **)&D_002B8848);
             }
             temp_s1_2 = arg2 * 3;
-            func_0018EBA4(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)&D_002B8920, temp_s1_2);
+            textGetLine(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)&D_002B8920, temp_s1_2);
             temp_s4->m_sprTbl[0x5D].m_unk144 = 0;
             temp_s2 = (char *)&D_002B8920 + 0x40;
             temp_s3 = (char *)&D_002B8920 + 0x80;
@@ -1533,13 +1533,13 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
             temp_s4->m_sprTbl[0x5D].m_text = (char *)&D_002B8920;
             sprSetTrackNo(temp_s4, 0x5D, 0);
             temp_s4->m_sprTbl[0x5D].m_vis0C = 1;
-            func_0018EBA4(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)temp_s2, temp_s1_2 + 1);
+            textGetLine(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)temp_s2, temp_s1_2 + 1);
             temp_s4->m_sprTbl[0x5E].m_unk144 = 0;
             temp_s4->m_sprTbl[0x5E].m_unk148 = 0;
             temp_s4->m_sprTbl[0x5E].m_text = temp_s2;
             sprSetTrackNo(temp_s4, 0x5E, 0);
             temp_s4->m_sprTbl[0x5E].m_vis0C = 1;
-            func_0018EBA4(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)temp_s3, temp_s1_2 + 2);
+            textGetLine(temp_s4, (unsigned char *)stack.sp0, (unsigned char *)temp_s3, temp_s1_2 + 2);
             temp_s4->m_sprTbl[0x5F].m_unk144 = 0;
             temp_s4->m_sprTbl[0x5F].m_unk148 = 0;
             temp_s4->m_sprTbl[0x5F].m_text = temp_s3;
@@ -1617,7 +1617,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
                     text = *(char **)&D_002B8848;
                 }
                 MnuRpk *rpk = &self->m_rpk0;
-                sprSetWidth(rpk, 0x6F, func_0018EC58(rpk, text));
+                sprSetWidth(rpk, 0x6F, mnuRpkGetTextWidth(rpk, text));
                 sprSetText(rpk, 0x6F, text);
                 sprSetTrackNo(rpk, 0x6F, track);
                 rpk->setSprVis0C(0x6F, 1);
@@ -1629,7 +1629,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
                     text = *(char **)&D_002B8848;
                 }
                 MnuRpk *rpk = &self->m_rpk0;
-                sprSetWidth(rpk, 0x70, func_0018EC58(rpk, text));
+                sprSetWidth(rpk, 0x70, mnuRpkGetTextWidth(rpk, text));
                 sprSetText(rpk, 0x70, text);
                 sprSetTrackNo(rpk, 0x70, track);
                 rpk->setSprVis0C(0x70, 1);
@@ -1641,7 +1641,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
                     text = *(char **)&D_002B8848;
                 }
                 MnuRpk *rpk = &self->m_rpk0;
-                sprSetWidth(rpk, 0x71, func_0018EC58(rpk, text));
+                sprSetWidth(rpk, 0x71, mnuRpkGetTextWidth(rpk, text));
                 sprSetText(rpk, 0x71, text);
                 sprSetTrackNo(rpk, 0x71, track);
                 rpk->setSprVis0C(0x71, 1);

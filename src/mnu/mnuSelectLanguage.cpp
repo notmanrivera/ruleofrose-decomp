@@ -17,9 +17,9 @@ int mnuRpkDraw(MnuRpk *theRpk);
 int mnuRpkStep(MnuRpk *theRpk);
 int mnuRpkTerm(MnuRpk *theRpk);
 void mnuRpkInitSprites(MnuRpk *theRpk, MnuRpkInitEnt *theInit);
-void func_0018F060(MnuRpk *theRpk);
-void func_0018F09C(MnuRpk *theRpk);
-void func_0018F0B4(MnuRpk *theRpk);
+void mnuSaveNoise(MnuRpk *theRpk);
+void mnuKeepNoiseState(MnuRpk *theRpk);
+void mnuPutNoiseStateBack(MnuRpk *theRpk);
 int func_001C9C1C(GamMan *theGam, unsigned int theA, int theB);
 void func_001E107C(GamSndMan *theSnd);
 }
@@ -172,8 +172,8 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
     }
     switch (self->m_step) {
     case 0:
-        func_0018F09C(&self->m_rpk);
-        func_0018F060(&self->m_rpk);
+        mnuKeepNoiseState(&self->m_rpk);
+        mnuSaveNoise(&self->m_rpk);
         func_001C9C1C(&D_007812C0, 0, 4);
         func_001E107C((GamSndMan *)D_007812C0.m_snd);
         self->m_step = 1;
@@ -202,7 +202,7 @@ extern "C" int func_001BDE58(MnuSelectLanguage *self, BedPad *thePad)
         self->m_step = 0;
         self->m_mode = 0;
         ret = -1;
-        func_0018F0B4(&self->m_rpk);
+        mnuPutNoiseStateBack(&self->m_rpk);
         D_007812C0.m_cursolInitFlgItem = 1;
         D_007812C0.m_cursolInitFlgStock = 1;
         gamQuery(&D_007812C0, 0x10, &val);

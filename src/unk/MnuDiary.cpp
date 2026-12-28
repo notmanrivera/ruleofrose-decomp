@@ -1229,8 +1229,8 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
         func_001C5168(&D_007812C0, 4, 0x194, 0x19A);
         func_001C51E0(&D_007812C0, 5, 0xF);
         func_001C51E0(&D_007812C0, 4, 0xF);
-        func_0018F09C(&self->m_rpk);
-        func_0018F060(&self->m_rpk);
+        mnuKeepNoiseState(&self->m_rpk);
+        mnuSaveNoise(&self->m_rpk);
         func_0017F8FC(&D_007B2580, 5);
         break;
     }
@@ -1296,7 +1296,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
     default:
         done = 1;
         clearBits(&D_007B2060->m_flags, 0x40000000);
-        func_0018F0B4(&self->m_rpk);
+        mnuPutNoiseStateBack(&self->m_rpk);
         self->m_unk3C = 0;
         self->m_unk44 = 0;
         break;
@@ -2374,42 +2374,42 @@ extern "C" void func_0019E010(MnuStock *self, GamItem *item)
             func_001DC48C(gamUnq(), item->m_uid, 0x25, &text);
             memset(buf, 0, 0x100);
             func_0019DF78(buf, text);
-            func_0018EBA4(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[0], 0);
+            textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[0], 0);
             int one = 1;
-            func_0018EBA4(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[1], 1);
-            func_0018EBA4(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[2], 2);
+            textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[1], 1);
+            textGetLine(rpk, (unsigned char *)buf, (unsigned char *)self->m_rpk.m_textBuf[2], 2);
             func_001DC48C(gamUnq(), item->m_uid, 0x10, &id);
             if (self->m_flg2B == one) {
                 if (id != 0xA00) {
                     text = func_0019DEDC(self, id);
-                    func_0018EBA4(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[3], 0);
+                    textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 } else {
-                    func_0018EBA4(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
+                    textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
                 }
                 func_001DC48C(gamUnq(), item->m_uid, 17, &id);
                 if (id != 0xA00) {
                     text = func_0019DEDC(self, id);
-                    func_0018EBA4(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[4], 0);
+                    textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 } else {
-                    func_0018EBA4(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
+                    textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
                 }
                 func_001DC48C(gamUnq(), item->m_uid, 18, &id);
                 if (id != 0xA00) {
                     text = func_0019DEDC(self, id);
-                    func_0018EBA4(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[5], 0);
+                    textGetLine(&self->m_rpk, (unsigned char *)text, (unsigned char *)self->m_rpk.m_textBuf[5], 0);
                 } else {
-                    func_0018EBA4(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[5], 0);
+                    textGetLine(&self->m_rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[5], 0);
                 }
             } else {
-                func_0018EBA4(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
-                func_0018EBA4(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
-                func_0018EBA4(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[5], 0);
+                textGetLine(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[3], 0);
+                textGetLine(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[4], 0);
+                textGetLine(rpk, (unsigned char *)" ", (unsigned char *)self->m_rpk.m_textBuf[5], 0);
             }
             stockSprText(&self->m_rpk, 0x3E, self->m_rpk.m_textBuf[3]);
             stockSprText(&self->m_rpk, 0x3F, self->m_rpk.m_textBuf[4]);
             stockSprText(&self->m_rpk, 0x40, self->m_rpk.m_textBuf[5]);
             func_001DC48C(gamUnq(), item->m_uid, 0xC, &text);
-            func_0018EC58(&self->m_rpk, text);
+            mnuRpkGetTextWidth(&self->m_rpk, text);
             stockSprText(&self->m_rpk, 0x42, text);
             stockSprFrame(&self->m_rpk, 0x43, 0);
             stockSprFrame(&self->m_rpk, 0x44, 0);

@@ -518,9 +518,9 @@ extern "C" int sceneOpenWindow(MagScene *, int, int, int, int);
 extern "C" int func_00191F98(S2dMes *, int);
 extern "C" int func_00191FF0(S2dMes *, int);
 extern "C" int func_001920C4(S2dMes *, int);
-extern "C" void func_0018F060(MnuRpk *);
-extern "C" void func_0018F09C(MnuRpk *);
-extern "C" void func_0018F0B4(MnuRpk *);
+extern "C" void mnuSaveNoise(MnuRpk *);
+extern "C" void mnuKeepNoiseState(MnuRpk *);
+extern "C" void mnuPutNoiseStateBack(MnuRpk *);
 extern "C" void func_001A134C(MnuMcd *, int);
 extern "C" void func_001A13F0(MnuMcd *);
 extern "C" void func_001A1650(MnuMcd *, int);
@@ -609,8 +609,8 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         self->m_sys = (int)MagSystem::m_current_system;
         requestFadeIn(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
         MnuRpk *rpk = &self->m_rpk;
-        func_0018F09C(rpk);
-        func_0018F060(rpk);
+        mnuKeepNoiseState(rpk);
+        mnuSaveNoise(rpk);
         func_0017F8FC(&D_007B2580, 5);
         break;
     }
@@ -715,7 +715,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         MagSystem *sys = &D_006E9840;
         MagScene *scene = sys->getScene();
         ret = 1;
-        func_0018F0B4(rpk);
+        mnuPutNoiseStateBack(rpk);
         self->m_step = 0;
         self->m_subStep = 0;
         sceneClearPage(scene, self->m_winId);

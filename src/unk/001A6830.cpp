@@ -41,9 +41,9 @@ extern int D_002B6D60[];
 extern int D_002B6D70[];
 extern int D_002B6D90[];
 extern "C" void sprFadeOut(MnuRpk *, int, int);
-extern "C" void func_0018F060(MnuRpk *);
-extern "C" void func_0018F09C(MnuRpk *);
-extern "C" void func_0018F0B4(MnuRpk *);
+extern "C" void mnuSaveNoise(MnuRpk *);
+extern "C" void mnuKeepNoiseState(MnuRpk *);
+extern "C" void mnuPutNoiseStateBack(MnuRpk *);
 extern "C" void func_001ADC0C(MnuBoard *);
 extern "C" int func_001ADC6C(MnuBoard *, const BedPad *);
 extern "C" int func_001ADCD8(MnuBoard *, const BedPad *);
@@ -391,8 +391,8 @@ extern "C" int func_001A92A0(MnuTitle *self, const BedPad *pad)
     switch (self->m_step0) {
     case 0: {
         MnuRpk *rpk = &self->m_rpk;
-        func_0018F09C(rpk);
-        func_0018F060(rpk);
+        mnuKeepNoiseState(rpk);
+        mnuSaveNoise(rpk);
         func_001C9C1C(&D_007812C0, 0, 4);
         func_001E107C(D_007812C0.getGamSnd());
         self->m_cursor[0] = 0;
@@ -552,7 +552,7 @@ close:
             func_0017F5E8(&D_007B2580, 1);
             self->m_streamId = -1;
         }
-        func_0018F0B4(rpk);
+        mnuPutNoiseStateBack(rpk);
         D_007812C0.m_cursolInitFlgItem = 1;
         D_007812C0.m_cursolInitFlgStock = 1;
         gamQuery(&D_007812C0, 0x10, &volume);
@@ -1806,8 +1806,8 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         func_001C5094(&D_007812C0, 4, 1, 0);
         func_001C5168(&D_007812C0, 4, 0x1A8, 0x19A);
         func_001C51E0(&D_007812C0, 4, 0xF);
-        func_0018F09C(rpk);
-        func_0018F060(rpk);
+        mnuKeepNoiseState(rpk);
+        mnuSaveNoise(rpk);
         // fall through
     }
     case 4:
@@ -1844,7 +1844,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         self->m_step0 = 0;
         self->m_subStep = 0;
         result = 1;
-        func_0018F0B4(&self->m_rpk);
+        mnuPutNoiseStateBack(&self->m_rpk);
         break;
     }
     return result;
@@ -2006,7 +2006,7 @@ extern "C" void func_001ABB58(MnuOpt *self)
     sprFadeInWithTrack(&self->m_rpk, cursor[5] + 0x34, 0x32, 0x14, on[4], -1, D_002999B0, D_002999A0);
 }
 
-extern "C" void func_0018F024(MnuRpk *);
+extern "C" void mnuRestoreNoise(MnuRpk *);
 
 extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
 {
@@ -2224,7 +2224,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
         func_0017F8FC(&D_007B2580, 2);
         self->m_unk10C4 = 1;
         self->m_subStep = 4;
-        func_0018F060(&self->m_rpk);
+        mnuSaveNoise(&self->m_rpk);
     }
 
     if (changed == 0 || (changed & 7) == 0) {
@@ -2263,9 +2263,9 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
         }
         int next = changed | 2;
         if (self->m_cursor[0] == 4) {
-            func_0018F024(&self->m_rpk);
+            mnuRestoreNoise(&self->m_rpk);
         } else {
-            func_0018F060(&self->m_rpk);
+            mnuSaveNoise(&self->m_rpk);
         }
         changed = next;
     }
@@ -3035,8 +3035,8 @@ extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
         func_001ADC0C(self);
         self->m_step0 = 4;
         requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_unk164, 7, 0);
-        func_0018F09C(rpk);
-        func_0018F060(rpk);
+        mnuKeepNoiseState(rpk);
+        mnuSaveNoise(rpk);
         break;
     }
     case 4: {
@@ -3090,7 +3090,7 @@ update:
         int *flags = &D_007B2060->m_flags;
         result = 1;
         *flags &= ~0x40000000;
-        func_0018F0B4(&self->m_rpk);
+        mnuPutNoiseStateBack(&self->m_rpk);
         self->m_step0 = 0;
         self->m_subStep = 0;
         break;
@@ -4696,8 +4696,8 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
                 arg0->m_rpk[1].setSprVis10(0, 1);
             }
             MnuRpk *rpk = &arg0->m_rpk[0];
-            func_0018F09C(rpk);
-            func_0018F060(rpk);
+            mnuKeepNoiseState(rpk);
+            mnuSaveNoise(rpk);
             arg0->m_unk2494 = 0;
             arg0->m_unk2490 = 0;
             if (itemFlagOn(35) == 1) {
@@ -4781,7 +4781,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
                 itemFlagClear(62);
                 MnuRpk *rpk = &arg0->m_rpk[0];
                 rpk->m_active = 0;
-                func_0018F0B4(rpk);
+                mnuPutNoiseStateBack(rpk);
                 mnuRpkTerm(&arg0->m_rpk[1]);
                 arg0->m_unk54 = 0;
                 func_001AEF9C(arg0);

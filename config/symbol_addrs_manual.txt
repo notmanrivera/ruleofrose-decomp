@@ -2472,3 +2472,15 @@ sprHide = 0x0018F3E0; // type:func
 sprFadeOut = 0x0018F41C; // type:func
 sprFadeOutColors = 0x0018F4A0; // type:func
 sprFadeOutIfShown = 0x0018F520; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Sprites of the menus: text, packets, noise.
+sprClearTextBox = 0x0018EA9C; // type:func
+textCountLines = 0x0018EB30; // type:func
+textGetLine = 0x0018EBA4; // type:func
+mnuRpkGetTextWidth = 0x0018EC58; // type:func
+sprDrawText = 0x0018ED44; // type:func
+mnuRpkBeginPacket = 0x0018EF40; // type:func
+mnuRpkEndPacket = 0x0018EFF0; // type:func
+mnuRestoreNoise = 0x0018F024; // type:func
+mnuSaveNoise = 0x0018F060; // type:func
+mnuKeepNoiseState = 0x0018F09C; // type:func
+mnuPutNoiseStateBack = 0x0018F0B4; // type:func
