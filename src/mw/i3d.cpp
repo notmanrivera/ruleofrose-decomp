@@ -95,7 +95,6 @@ extern const float D_00302AB8[5];
 extern void func_00236AF0(I3dVector, const I3dVector, const I3dVector);
 extern void func_00236B38(I3dVector, const I3dVector);
 extern void func_00236BD8(I3dMatrix, const I3dMatrix);
-extern const unsigned long long D_00302860;
 extern I3dTextureCacheNode *func_002281C0(I3dTextureCache *, unsigned int, I3dTextureCacheNode *);
 extern int func_00228B50(I3dTextureCache *, I3dTextureCacheNode *);
 extern void func_0021B110(I3dRenderData *);
@@ -121,7 +120,6 @@ extern void func_00237340(I3dMatrix);
 extern void func_00237560(I3dVector, const I3dVector, const I3dVector);
 extern void func_00237640(I3dMatrix, const I3dMatrix, const I3dVector);
 extern void func_00237678(I3dMatrix, const I3dMatrix);
-extern const unsigned long long D_00302888;
 extern void func_002375D8(I3dVector, const I3dVector);
 extern int I3rRoot__CheckIdString(I3rRoot *);
 extern int func_0021A3E8(I3rRoot *);
@@ -130,7 +128,6 @@ extern int func_0021A558(I3rRoot *);
 extern int func_0022C328(I3rItemData *, const void *);
 extern int func_0022C478(I3rItemData *, const void *);
 extern I3dRenderNode *func_00223558(I3dRenderStage *, const I3dRenderNodeParams *);
-extern const unsigned long long D_00302858;
 extern void func_0022F8D0(I3dVector (*)[3], const unsigned short *, const I3mRoot *);
 extern void func_0022F9D8(I3dVector (*)[3], const unsigned short *, const I3mRoot *);
 extern const unsigned short *func_00230380(const I3mNode *, const float *, float);
@@ -2393,38 +2390,28 @@ unsigned long long *func_0021B7C8(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 4, 0x10, 0) + 8;
 }
 
-extern const unsigned long long D_00302850;
-// A sprite with its texture, in one color (the tag at D_00302850 says so).
+// A sprite with its texture, in one color.
 unsigned long long *func_0021B860(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theUv0,
                                   const I3dVector theUv1, const I3dVector theColor)
 {
-    unsigned long long *start = thePacket;
-    volatile unsigned long long *head = thePacket;
-
-    head[3] = 0x53531;
-    head[2] = D_00302850;
-    thePacket += 4;
-    func_0021B790((int *)thePacket, theColor, D_003026B0);
-    func_00237610((int *)(start + 6), theUv0);
-    func_0021B740((int *)(start + 8), theVertex0);
-    func_00237610((int *)(start + 10), theUv1);
-    func_0021B740((int *)(start + 12), theVertex1);
-    return func_0021B4D0(start, 6, 0x10, 0) + 12;
+    thePacket[2] = 0x50AB400000008001ULL;
+    thePacket[3] = 0x53531;
+    func_0021B790((int *)&thePacket[4], theColor, D_003026B0);
+    func_00237610((int *)&thePacket[6], theUv0);
+    func_0021B740((int *)&thePacket[8], theVertex0);
+    func_00237610((int *)&thePacket[10], theUv1);
+    func_0021B740((int *)&thePacket[12], theVertex1);
+    return func_0021B4D0(thePacket, 6, 0x10, 0) + 12;
 }
 
+// A triangle in one color.
 unsigned long long *func_0021B928(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theVertex2,
                                   const I3dVector theColor)
 {
-    register unsigned long long registers PS2_REG("$15") = 0x5551;
-    register const unsigned long long *tagAddress PS2_REG("$14");
-    register unsigned long long tag PS2_REG("$15");
-
-    thePacket[3] = registers;
-    tagAddress = &D_00302858;
-    tag = *tagAddress;
-    thePacket[2] = tag;
+    thePacket[2] = 0x4021C00000008001ULL;
+    thePacket[3] = 0x5551;
     func_0021B790((int *)&thePacket[4], theColor, D_003026C0);
     func_0021B740((int *)&thePacket[6], theVertex0);
     func_0021B740((int *)&thePacket[8], theVertex1);
@@ -2432,19 +2419,14 @@ unsigned long long *func_0021B928(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 5, 0x10, 0) + 10;
 }
 
+// A triangle with its texture, in one color.
 unsigned long long *func_0021B9D0(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theVertex2,
                                   const I3dVector theUv0, const I3dVector theUv1,
                                   const I3dVector theUv2, const I3dVector theColor)
 {
-    register unsigned long long registers PS2_REG("$15") = 0x5353531;
-    register const unsigned long long *tagAddress PS2_REG("$14");
-    register unsigned long long tag PS2_REG("$15");
-
-    thePacket[3] = registers;
-    tagAddress = &D_00302860;
-    tag = *tagAddress;
-    thePacket[2] = tag;
+    thePacket[2] = 0x70A9C00000008001ULL;
+    thePacket[3] = 0x5353531;
     func_0021B790((int *)&thePacket[4], theColor, D_003026B0);
     func_00237610((int *)&thePacket[6], theUv0);
     func_0021B740((int *)&thePacket[8], theVertex0);
@@ -2455,62 +2437,42 @@ unsigned long long *func_0021B9D0(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 8, 0x10, 0) + 16;
 }
 
-extern const unsigned long long D_00302868;
 // A shaded triangle.
 unsigned long long *func_0021BAC8(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theVertex2,
                                   const I3dVector theColor0, const I3dVector theColor1,
                                   const I3dVector theColor2)
 {
-    volatile unsigned long long *packet = thePacket;
-
-    packet[3] = 0x515151;
-    packet[2] = D_00302868;
-    func_0021B790((int *)(thePacket + 4), theColor0, D_003026C0);
-    func_0021B740((int *)(thePacket + 6), theVertex0);
-    func_0021B790((int *)(thePacket + 8), theColor1, D_003026C0);
-    func_0021B740((int *)(thePacket + 10), theVertex1);
-    func_0021B790((int *)(thePacket + 12), theColor2, D_003026C0);
-    func_0021B740((int *)(thePacket + 14), theVertex2);
+    thePacket[2] = 0x6025C00000008001ULL;
+    thePacket[3] = 0x515151;
+    func_0021B790((int *)&thePacket[4], theColor0, D_003026C0);
+    func_0021B740((int *)&thePacket[6], theVertex0);
+    func_0021B790((int *)&thePacket[8], theColor1, D_003026C0);
+    func_0021B740((int *)&thePacket[10], theVertex1);
+    func_0021B790((int *)&thePacket[12], theColor2, D_003026C0);
+    func_0021B740((int *)&thePacket[14], theVertex2);
     return func_0021B4D0(thePacket, 7, 0x10, 0) + 14;
 }
 
-// NON_MATCHING: 2/73 differ, 2 edits
-#ifdef NON_MATCHING
-extern const unsigned long long D_00302870;
-extern const unsigned long long D_00302878;
+// A shaded triangle with its texture.
 unsigned long long *func_0021BBB8(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theVertex2,
                                   const I3dVector theUv0, const I3dVector theUv1, const I3dVector theUv2,
                                   const I3dVector theColor0, const I3dVector theColor1, const I3dVector theColor2)
 {
-    register unsigned long long *packet PS2_REG("$4") = thePacket;
-    const float *scale = D_003026B0;
-    register const float *uv1 PS2_REG("$19") = theUv1;
-    register const unsigned long long *tagAddress PS2_REG("$15");
-    register unsigned long long tag PS2_REG("$14");
-
-    tagAddress = &D_00302870;
-    tag = *tagAddress;
-    packet[2] = tag;
-    tagAddress = &D_00302878;
-    tag = *tagAddress;
-    packet[3] = tag;
-    packet += 4;
-    func_00237610((int *)packet, theUv0);
-    func_0021B790((int *)&thePacket[6], theColor0, scale);
+    thePacket[2] = 0x90ADC00000008001ULL;
+    thePacket[3] = 0x513513513ULL;
+    func_00237610((int *)&thePacket[4], theUv0);
+    func_0021B790((int *)&thePacket[6], theColor0, D_003026B0);
     func_0021B740((int *)&thePacket[8], theVertex0);
-    func_00237610((int *)&thePacket[10], uv1);
-    func_0021B790((int *)&thePacket[12], theColor1, scale);
+    func_00237610((int *)&thePacket[10], theUv1);
+    func_0021B790((int *)&thePacket[12], theColor1, D_003026B0);
     func_0021B740((int *)&thePacket[14], theVertex1);
     func_00237610((int *)&thePacket[16], theUv2);
-    func_0021B790((int *)&thePacket[18], theColor2, scale);
+    func_0021B790((int *)&thePacket[18], theColor2, D_003026B0);
     func_0021B740((int *)&thePacket[20], theVertex2);
     return func_0021B4D0(thePacket, 10, 0x10, 0) + 20;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021BBB8);
-#endif
 
 unsigned long long *func_0021BCE0(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theColor)
@@ -2523,35 +2485,28 @@ unsigned long long *func_0021BCE0(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 4, 0x10, 0) + 8;
 }
 
-extern const unsigned long long D_00302880;
 // A line with its texture, in one color.
 unsigned long long *func_0021BD78(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theUv0,
                                   const I3dVector theUv1, const I3dVector theColor)
 {
-    unsigned long long *start = thePacket;
-    volatile unsigned long long *head = thePacket;
-
-    head[3] = 0x53531;
-    head[2] = D_00302880;
-    thePacket += 4;
-    func_0021B790((int *)thePacket, theColor, D_003026B0);
-    func_00237610((int *)(start + 6), theUv0);
-    func_0021B740((int *)(start + 8), theVertex0);
-    func_00237610((int *)(start + 10), theUv1);
-    func_0021B740((int *)(start + 12), theVertex1);
-    return func_0021B4D0(start, 6, 0x10, 0) + 12;
+    thePacket[2] = 0x50A8C00000008001ULL;
+    thePacket[3] = 0x53531;
+    func_0021B790((int *)&thePacket[4], theColor, D_003026B0);
+    func_00237610((int *)&thePacket[6], theUv0);
+    func_0021B740((int *)&thePacket[8], theVertex0);
+    func_00237610((int *)&thePacket[10], theUv1);
+    func_0021B740((int *)&thePacket[12], theVertex1);
+    return func_0021B4D0(thePacket, 6, 0x10, 0) + 12;
 }
 
+// A shaded line.
 unsigned long long *func_0021BE40(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theColor0,
                                   const I3dVector theColor1)
 {
-    register unsigned long long tag PS2_REG("$15") = 0x5151;
-
-    thePacket[3] = tag;
-    tag = D_00302888;
-    thePacket[2] = tag;
+    thePacket[2] = 0x4024C00000008001ULL;
+    thePacket[3] = 0x5151;
     func_0021B790((int *)&thePacket[4], theColor0, D_003026C0);
     func_0021B740((int *)&thePacket[6], theVertex0);
     func_0021B790((int *)&thePacket[8], theColor1, D_003026C0);
@@ -2559,25 +2514,21 @@ unsigned long long *func_0021BE40(unsigned long long *thePacket, const I3dVector
     return func_0021B4D0(thePacket, 5, 0x10, 0) + 10;
 }
 
-extern const unsigned long long D_00302890;
 // A line with its texture, shaded.
 unsigned long long *func_0021BEF8(unsigned long long *thePacket, const I3dVector theVertex0,
                                   const I3dVector theVertex1, const I3dVector theUv0,
                                   const I3dVector theUv1, const I3dVector theColor0,
                                   const I3dVector theColor1)
 {
-    register unsigned long long *start PS2_REG("$16") = thePacket;
-
+    thePacket[2] = 0x60ACC00000008001ULL;
     thePacket[3] = 0x513513;
-    thePacket[2] = *(const volatile unsigned long long *)&D_00302890;
-    thePacket += 4;
-    func_00237610((int *)thePacket, theUv0);
-    func_0021B790((int *)(start + 6), theColor0, D_003026B0);
-    func_0021B740((int *)(start + 8), theVertex0);
-    func_00237610((int *)(start + 10), theUv1);
-    func_0021B790((int *)(start + 12), theColor1, D_003026B0);
-    func_0021B740((int *)(start + 14), theVertex1);
-    return func_0021B4D0(start, 7, 0x10, 0) + 14;
+    func_00237610((int *)&thePacket[4], theUv0);
+    func_0021B790((int *)&thePacket[6], theColor0, D_003026B0);
+    func_0021B740((int *)&thePacket[8], theVertex0);
+    func_00237610((int *)&thePacket[10], theUv1);
+    func_0021B790((int *)&thePacket[12], theColor1, D_003026B0);
+    func_0021B740((int *)&thePacket[14], theVertex1);
+    return func_0021B4D0(thePacket, 7, 0x10, 0) + 14;
 }
 
 unsigned long long *func_0021BFE8(unsigned long long *thePacket, const I3dVector theVertex,
@@ -2757,7 +2708,6 @@ unsigned long long *func_0021C3B8(unsigned long long *thePacket, unsigned long l
     return func_0021B4D0(thePacket, 5, 0x10, 0) + 10;
 }
 
-extern const unsigned long long D_00302898;
 // A shaded triangle with its texture in texels.
 unsigned long long *func_0021C428(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theVertex2,
@@ -2765,11 +2715,9 @@ unsigned long long *func_0021C428(unsigned long long *thePacket, unsigned long l
                                   unsigned long long theColor2, unsigned long long theUv0,
                                   unsigned long long theUv1, unsigned long long theUv2)
 {
-    volatile unsigned long long *head = thePacket;
-
-    head[2] = 0xA400000000008001ULL;
-    thePacket[3] = D_00302898;
-    head[4] = 0x15B;
+    thePacket[2] = 0xA400000000008001ULL;
+    thePacket[3] = 0x5135135130ULL;
+    thePacket[4] = 0x15B;
     thePacket[5] = theColor0;
     thePacket[6] = theUv0;
     thePacket[7] = theVertex0;
@@ -2783,7 +2731,6 @@ unsigned long long *func_0021C428(unsigned long long *thePacket, unsigned long l
     return thePacket + 12;
 }
 
-extern const unsigned long long D_003028A0;
 // A shaded triangle with its texture in S, T, Q.
 unsigned long long *func_0021C4B0(unsigned long long *thePacket, unsigned long long theVertex0,
                                   unsigned long long theVertex1, unsigned long long theVertex2,
@@ -2791,11 +2738,9 @@ unsigned long long *func_0021C4B0(unsigned long long *thePacket, unsigned long l
                                   unsigned long long theSt2, unsigned long long theColor0,
                                   unsigned long long theColor1, unsigned long long theColor2)
 {
-    volatile unsigned long long *head = thePacket;
-
-    head[2] = 0xA400000000008001ULL;
-    thePacket[3] = D_003028A0;
-    head[4] = 0x5B;
+    thePacket[2] = 0xA400000000008001ULL;
+    thePacket[3] = 0x5125125120ULL;
+    thePacket[4] = 0x5B;
     thePacket[5] = theSt0;
     thePacket[6] = theColor0;
     thePacket[7] = theVertex0;
@@ -3060,27 +3005,9 @@ unsigned long long func_0021C940(int theX, int theY, int theZ)
     return xyz;
 }
 
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302850);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302858);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302860);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302868);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302870);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302878);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302880);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302888);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302890);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302898);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003028A0);
+// The game has eight zero bytes after func_0021C4B0's constant before the
+// table at D_003028B0.
+extern const unsigned int D_003028A8_pad[2] ALIGNED(8) = { 0, 0 };
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003028B0);
 
@@ -3443,6 +3370,25 @@ void *func_0021CFE8(void *thePacket, const I3dMatrix *theMatrix, int theCount,
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021CFE8);
 #endif
 
+// A DMA tag to send (all but the last of a packet), its address and kind, with
+// the two VIF codes after it.
+static __inline__ void addDmaTag(unsigned long long *thePacket, unsigned int theKind,
+                                 unsigned long long theAddress, unsigned int theCount,
+                                 unsigned int theVif0, unsigned int theVif1)
+{
+    thePacket[0] = (theAddress << 32) | theKind | (theCount & 0xFFFF);
+    thePacket[1] = ((unsigned long long)theVif1 << 32) | theVif0;
+}
+
+// Calls the packet at an address (DMA tag "call").
+void *func_0021D2E0(void *thePacket, unsigned long long theAddress)
+{
+    unsigned long long *packet = (unsigned long long *)thePacket;
+
+    addDmaTag(packet, 0x50000000, theAddress, 0, 0x01000101, 0x10000000);
+    return packet + 2;
+}
+
 void func_0021D310(unsigned int theOut[][4], const unsigned char *theFlags, unsigned int theCount)
 {
     int groups = (theCount + 3) >> 2;
@@ -3470,89 +3416,124 @@ void func_0021D310(unsigned int theOut[][4], const unsigned char *theFlags, unsi
     }
 }
 
-// NON_MATCHING: 75/137 differ, 84 edits
+// NON_MATCHING: 14/138 differ, 14 edits
 #ifdef NON_MATCHING
+// The packet that draws a group of vertices left where they are: DMA tags to
+// the matrix, the positions, the colors, the normals and the strip flags, then
+// the setup with or without colors and the tag that starts the VU1 program.
+extern const unsigned short D_003026D0[];
+extern const u_long128 D_00302970[2][4];
 void *func_0021D378(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                     const u_long128 *theColors, const u_long128 *theNormals,
                     const u_long128 *thePositions, const unsigned char *theFlags)
 {
-    extern const unsigned short D_003026D0[];
-    extern const u_long128 D_00302970[2][4];
-    register const I3dMatrix *mat PS2_REG("$16") = theMatrix;
-    register const u_long128 *pos PS2_REG("$17") = thePositions;
-    unsigned long long *q = (unsigned long long *)thePacket;
-    u_long128 *qw = (u_long128 *)thePacket;
-    register unsigned long long count64 PS2_REG("$9");
-    register int vifCount PS2_REG("$12");
-    unsigned long long *ptr30;
-    unsigned long long *ptr40;
-    unsigned long long *ptr50;
-    unsigned short count16;
-    register unsigned int refTag PS2_REG("$11");
-    register unsigned long long matTag PS2_REG("$16");
-    register unsigned long long posTag PS2_REG("$17");
+#define DMA_REF(theAddress) \
+    (((unsigned long long)(int)(__SIZE_TYPE__)(theAddress) << 32) | 0x30000000ULL)
+    register const I3dMatrix *matrix PS2_REG("$16") = theMatrix;
+    register const u_long128 *positions PS2_REG("$17") = thePositions;
+    register unsigned long long matrixTag PS2_REG("$16");
+    register unsigned long long positionTag PS2_REG("$17");
+    register unsigned long long a PS2_REG("$14");
+    register unsigned long long b PS2_REG("$15");
+    register int vifA PS2_REG("$14");
+    register int vifB PS2_REG("$15");
+    register const u_long128 *setup PS2_REG("$15");
+    register unsigned long long masked PS2_REG("$13");
+    unsigned long long *packet = (unsigned long long *)thePacket;
+    unsigned long long *colorTag;
+    unsigned long long *normalTag;
+    unsigned long long *flagTag;
+    unsigned long long count;
+    unsigned long long qwc;
+    int shifted;
 
-    func_0021CFB0(q, theColors != 0);
-    count64 = (unsigned int)theCount;
-    count16 = theCount;
-    vifCount = theCount << 16;
-    refTag = 0x30000000;
-    matTag = ((unsigned long long)(__PTRDIFF_TYPE__)mat << 32) | refTag;
-    matTag |= 4;
-    q[2] = matTag;
-    q[3] = ((unsigned long long)0x36024003 << 33) | count64;
-    posTag = ((unsigned long long)(__PTRDIFF_TYPE__)pos << 32) | refTag;
-    posTag |= (unsigned long long)count16;
-    q[4] = posTag;
-    q[5] = (unsigned long long)(vifCount | 0x6C0001DC) << 32;
+    func_0021CFB0(packet, theColors != 0);
 
-    ptr30 = (unsigned long long *)(qw + 3);
+    count = (unsigned int)theCount;
+    qwc = (unsigned short)theCount;
+    shifted = theCount << 16;
+
+    matrixTag = DMA_REF(matrix);
+    vifA = 0x6C0001DC;
+    vifA = shifted | vifA;
+    positionTag = DMA_REF(positions);
+    packet[3] = (0x6C048006ULL << 32) | count;
+    masked = qwc & 0xFFFF;
+    matrixTag |= 4;
+    packet[2] = matrixTag;
+    positionTag |= masked;
+    packet[4] = positionTag;
+    a = (unsigned long long)vifA << 32;
+    packet[5] = a;
+
+    colorTag = packet + 6;
     if (theColors != 0) {
-        q[6] = ((unsigned long long)(__PTRDIFF_TYPE__)theColors << 32) | refTag |
-               (unsigned long long)count16;
-        ptr40 = (unsigned long long *)(qw + 4);
-        ptr30[1] = ((unsigned long long)(vifCount | 0x6C008028) << 32) | 0x14000001ULL;
+        normalTag = packet + 8;
+        vifB = 0x6C008028;
+        vifB = shifted | vifB;
+        a = DMA_REF(theColors);
+        a |= masked;
+        packet[6] = a;
+        b = (unsigned long long)vifB << 32;
+        b |= 0x14000001ULL;
+        colorTag[1] = b;
     } else {
-        ptr40 = (unsigned long long *)(qw + 4);
-        q[6] = ((unsigned long long)(__PTRDIFF_TYPE__)ptr40 << 32) | 0x20000000ULL;
-        ptr30[1] = 0x14000001ULL;
+        normalTag = packet + 8;
+        packet[6] = ((unsigned long long)(int)(__SIZE_TYPE__)normalTag << 32) | 0x20000000ULL;
+        colorTag[1] = 0x14000001ULL;
     }
 
-    q[8] = ((unsigned long long)(__PTRDIFF_TYPE__)theNormals << 32) | 0x30000000ULL |
-           count16;
-    ptr50 = (unsigned long long *)(qw + 5);
-    ptr40[1] = (unsigned long long)(vifCount | 0x6C00803C) << 32;
+    a = DMA_REF(theNormals);
+    a |= qwc;
+    vifB = 0x6C00803C;
+    packet[8] = a;
+    vifB = shifted | vifB;
+    b = (unsigned long long)vifB << 32;
+    normalTag[1] = b;
 
+    flagTag = packet + 10;
     if (theFlags == 0) {
-        int n = ((unsigned int)theCount + 7) >> 3;
+        unsigned int groups = (unsigned int)(theCount + 7) >> 3;
+        unsigned long long size = (unsigned short)groups;
 
-        q[0x0A] = ((unsigned long long)(__PTRDIFF_TYPE__)D_003026D0 << 32) | 0x30000000ULL |
-                  (unsigned short)n;
-        ptr50[1] = (unsigned long long)((n << 19) | 0x66008050) << 32;
+        b = DMA_REF(D_003026D0);
+        b |= size;
+        packet[10] = b;
+        groups <<= 19;
+        groups |= 0x66008050;
+        a = (unsigned long long)(int)groups << 32;
+        flagTag[1] = a;
     } else {
-        int n = ((unsigned int)theCount + 3) >> 2;
+        unsigned int groups = (unsigned int)(theCount + 3) >> 2;
+        unsigned long long size = (unsigned short)groups;
 
-        q[0x0A] = ((unsigned long long)(__PTRDIFF_TYPE__)theFlags << 32) | 0x30000000ULL |
-                  (unsigned short)n;
-        ptr50[1] = (unsigned long long)((n << 18) | 0x65008050) << 32;
+        a = DMA_REF(theFlags);
+        a |= size;
+        packet[10] = a;
+        groups <<= 18;
+        groups |= 0x65008050;
+        b = (unsigned long long)(int)groups << 32;
+        flagTag[1] = b;
     }
 
-    {
-        register unsigned long long tag60 PS2_REG("$15") =
-            ((unsigned long long)(__PTRDIFF_TYPE__)(theColors != 0 ? D_00302970[1] : D_00302970[0]) << 32) |
-            0x30000004ULL;
-        register unsigned long long tag68 PS2_REG("$13");
-        q[0x0C] = tag60;
-        tag68 = (unsigned long long)0x0320D009 << 15;
-        q[0x0D] = tag68;
-        q[0x0E] = 0x60000000ULL;
-        q[0x0F] = (0x14000001ULL << 32) | count64;
+    setup = D_00302970[0];
+    if (theColors != 0) {
+        setup = D_00302970[1];
     }
-    return thePacket;
+    packet[12] = DMA_REF(setup) | 4;
+    packet[13] = 0x19068048000ULL;
+    packet[14] = 0x60000000ULL;
+    packet[15] = (0x14000001ULL << 32) | count;
+    return packet;
+#undef DMA_REF
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D378);
 #endif
+
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D5A0);
+
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021D8B0);
 
 void *func_0021DB18(void *thePacket, const I3dMatrix *theMatrix, int theCount,
                    const I3dVector *theTexCoords, const I3dVector *theNormals,
