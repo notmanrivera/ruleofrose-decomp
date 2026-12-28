@@ -83,7 +83,9 @@ jobs:
             -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/linux-i686.cmake \
             -DFETCHCONTENT_SOURCE_DIR_SDL3=$PWD/build/port/_deps/sdl3-src
           port/tests/places.sh build/port-moved
-          port/tests/places.sh build/port-moved "program any"
+          # -R: always the same place. With Ubuntu's 16 random bits about half of the
+          # places cross a multiple of 0x10000000, which the port refuses.
+          setarch -R port/tests/places.sh build/port-moved "program any"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

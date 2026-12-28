@@ -1,5 +1,5 @@
 # PS Vita, with vitasdk (https://vitasdk.org; VITASDK says where it is). It
-# compiles; it does not link yet (notes/VITA.md):
+# compiles and links; it cannot start yet (notes/VITA.md):
 #   cmake -S port -B build/port-vita -G Ninja -DROR_SDL3=fetch -DROR_GUEST_AT=program \
 #       -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/vita.cmake
 #   cmake --build build/port-vita --target ror_game ror_runtime
