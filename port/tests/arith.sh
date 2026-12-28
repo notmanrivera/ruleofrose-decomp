@@ -12,11 +12,21 @@ dir=${1:?usage: arith.sh BUILD_DIR [--write]}
 want=$(dirname "$0")/arith.sums
 got=$dir/arith.sums
 bad=0
+# On GitHub also as a note of the run: its log needs an account.
+tell()
+{
+    echo "arith: $1"
+    [ -z "${GITHUB_ACTIONS:-}" ] || echo "::error::arith on $(grep -m1 "model name" /proc/cpuinfo): $1" | tr '\n' ' '
+    echo
+}
 for program in arith arith-plain; do
-    ${ROR_RUN:-} "$dir/$program" --sums >"$got.all" || { echo "arith: $program failed"; exit 1; }
+    ${ROR_RUN:-} "$dir/$program" --sums >"$got.all" 2>"$got.err"
+    code=$?
+    [ $code = 0 ] || { tell "$program failed, exit code $code: $(tail -n 3 "$got.err")"; exit 1; }
     grep -v 'libm\.' "$got.all" >"$got"
     [ "${2:-}" = --write ] && [ $program = arith ] && cp "$got" "$want"
-    diff "$want" "$got" || { echo "arith: $program differs (<: arith.sums, >: here)"; bad=1; }
+    diff "$want" "$got" >"$got.diff" ||
+        { cat "$got.diff"; tell "$program differs (<: arith.sums, >: here): $(head -n 12 "$got.diff")"; bad=1; }
 done
 [ $bad = 0 ] && echo "arith: OK, $(wc -l <"$got") groups"
 exit $bad
