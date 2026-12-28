@@ -23,70 +23,70 @@ static inline MagLifeNoise *getSceneNoiseObj(MagScene *scene) { return &scene->m
 // fifth member of GamMan (game/gamman.h) it made ee-gcc 2.96 compile the
 // matched code in snd/rxmpeg.cpp differently (main 63c098ca). hasACHR,
 // hasFCHR, getACHRstat and getObjStat below are real members.
-extern "C" void detachActor__6GamManUiUi(GamMan *arg0, unsigned int arg1, unsigned int arg2)
+extern "C" void detachActor__6GamManUiUi(GamMan *self, unsigned int childOid, unsigned int parentOid)
 {
-    if (gamExists(arg0, arg1) != 0) {
-        g_magSystem.attachActor(gamGetChrID(&g_gamMan, arg1), -1, 0);
-        if (((arg2 >> 0x1C) & 3) == 1) {
-            arg0->getACHRstat(arg2)->m_attachID = -1;
+    if (gamExists(self, childOid) != 0) {
+        g_magSystem.attachActor(gamGetChrID(&g_gamMan, childOid), -1, 0);
+        if (((parentOid >> 0x1C) & 3) == 1) {
+            self->getACHRstat(parentOid)->m_attachID = -1;
         }
     }
 }
 
-extern "C" int gamGetValue(GamMan *arg0, unsigned int arg1, int arg2, void *arg3)
+extern "C" int gamGetValue(GamMan *self, unsigned int oid, int key, void *outPtr)
 {
-    int var_v0 = gamExists(arg0, arg1);
+    int exists = gamExists(self, oid);
 
-    if (var_v0 != 0) {
-        switch ((arg1 >> 0x1C) & 3) {
+    if (exists != 0) {
+        switch ((oid >> 0x1C) & 3) {
         case 0:
-            fchrGetValue(gamGetVFchr(arg0, arg1), arg2, arg3);
+            fchrGetValue(gamGetVFchr(self, oid), key, outPtr);
             break;
         case 1:
-            achrGetValue(arg0->getACHRstat(arg1), arg2, arg3);
+            achrGetValue(self->getACHRstat(oid), key, outPtr);
             break;
         case 2:
-            fchrGetValue(arg0->getObjStat(arg1), arg2, arg3);
+            fchrGetValue(self->getObjStat(oid), key, outPtr);
             break;
         }
         return 0;
     }
-    return var_v0;
+    return exists;
 }
 
-extern "C" int gamSetValue(GamMan *arg0, unsigned int arg1, int arg2, void *arg3)
+extern "C" int gamSetValue(GamMan *self, unsigned int oid, int key, void *inPtr)
 {
-    if (gamExists(arg0, arg1) == 0) {
+    if (gamExists(self, oid) == 0) {
         return 0;
     }
-    switch ((arg1 >> 0x1C) & 3) {
+    switch ((oid >> 0x1C) & 3) {
     case 0:
-        fchrSetValue((FCHRstat *)gamGetVFchr(arg0, arg1), arg2, arg3);
+        fchrSetValue((FCHRstat *)gamGetVFchr(self, oid), key, inPtr);
         break;
     case 1:
         {
-            ACHRstat *obj = arg0->getACHRstat(arg1);
-            achrSetValue(obj, arg2, arg3);
-            if (arg2 == 0x18 && ((arg1 >> 0x17) & 0x1F) == 2) {
-                gamStartCollisionGrow(arg0, obj, gamGetRadius(arg0, arg1, 0), 0);
+            ACHRstat *obj = self->getACHRstat(oid);
+            achrSetValue(obj, key, inPtr);
+            if (key == 0x18 && ((oid >> 0x17) & 0x1F) == 2) {
+                gamStartCollisionGrow(self, obj, gamGetRadius(self, oid, 0), 0);
             }
         }
         break;
     case 2:
-        fchrSetValue((FCHRstat *)arg0->getObjStat(arg1), arg2, arg3);
+        fchrSetValue((FCHRstat *)self->getObjStat(oid), key, inPtr);
         break;
     }
     return 1;
 }
 
-extern "C" void gamSetScale(GamMan *arg0, unsigned int arg1, float fparg0)
+extern "C" void gamSetScale(GamMan *self, unsigned int oid, float fparg0)
 {
-    gamExists(arg0, arg1);
-    switch ((arg1 >> 0x1C) & 3) {
+    gamExists(self, oid);
+    switch ((oid >> 0x1C) & 3) {
     case 1:
     case 2:
         {
-            DogActor *actor = &D_006FE6A0[gamGetChrID(arg0, arg1)];
+            DogActor *actor = &D_006FE6A0[gamGetChrID(self, oid)];
             actor->m_scale.m_z = fparg0;
             actor->m_scale.m_y = fparg0;
             actor->m_scale.m_x = fparg0;
@@ -96,31 +96,31 @@ extern "C" void gamSetScale(GamMan *arg0, unsigned int arg1, float fparg0)
     }
 }
 
-extern "C" float gamGetGroundHeight(GamMan *arg0, unsigned int arg1)
+extern "C" float gamGetGroundHeight(GamMan *self, unsigned int oid)
 {
-    switch ((arg1 >> 0x1C) & 3) {
+    switch ((oid >> 0x1C) & 3) {
     case 1:
-        return objGetGroundHeight(arg0->getACHRstat(arg1));
+        return objGetGroundHeight(self->getACHRstat(oid));
     case 2:
-        return objGetGroundHeight(arg0->getObjStat(arg1));
+        return objGetGroundHeight(self->getObjStat(oid));
     default:
         return 0.0f;
     }
 }
 
-extern "C" void gamAddValue(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
+extern "C" void gamAddValue(GamMan *self, unsigned int oid, int key, int delta)
 {
-    if (((arg1 >> 0x1C) & 3) == 1) {
-        return achrAddValue(arg0->getACHRstat(arg1), arg2, arg3);
+    if (((oid >> 0x1C) & 3) == 1) {
+        return achrAddValue(self->getACHRstat(oid), key, delta);
     }
 }
 
-extern "C" void gamSetUidFlag(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
+extern "C" void gamSetUidFlag(GamMan *self, unsigned int uidArg, int flagMask, int setFlag)
 {
-    unsigned int uid = arg1 & 0xFFFF;
+    unsigned int uid = uidArg & 0xFFFF;
     int kind = (int)(uid >> 9);
 
-    unqSetFlag(arg0->getUnqMan(), uid, arg2);
+    unqSetFlag(self->getUnqMan(), uid, flagMask);
     switch (kind) {
     case 0:
     case 1:
@@ -129,15 +129,15 @@ extern "C" void gamSetUidFlag(GamMan *arg0, unsigned int arg1, int arg2, int arg
         {
             GamList<ACHRstat *>::iterator it;
             GamList<ACHRstat *>::iterator last;
-            it = arg0->m_achrList.begin();
-            last = arg0->m_achrList.end();
+            it = self->m_achrList.begin();
+            last = self->m_achrList.end();
             while (it != last) {
                 ACHRstat *item = *it;
                 if (item->m_uid == uid) {
-                    if (arg3 != 0) {
-                        item->m_flg |= arg2;
+                    if (setFlag != 0) {
+                        item->m_flg |= flagMask;
                     } else {
-                        item->m_flg &= ~arg2;
+                        item->m_flg &= ~flagMask;
                     }
                 }
                 ++it;
@@ -153,15 +153,15 @@ extern "C" void gamSetUidFlag(GamMan *arg0, unsigned int arg1, int arg2, int arg
         {
             GamList<FCHRstat *>::iterator it;
             GamList<FCHRstat *>::iterator last;
-            it = arg0->m_fchrList.begin();
-            last = arg0->m_fchrList.end();
+            it = self->m_fchrList.begin();
+            last = self->m_fchrList.end();
             while (it != last) {
                 FCHRstat *item = *it;
                 if (item->m_uid == uid) {
-                    if (arg3 != 0) {
-                        item->m_flg |= arg2;
+                    if (setFlag != 0) {
+                        item->m_flg |= flagMask;
                     } else {
-                        item->m_flg &= ~arg2;
+                        item->m_flg &= ~flagMask;
                     }
                 }
                 ++it;
@@ -171,34 +171,34 @@ extern "C" void gamSetUidFlag(GamMan *arg0, unsigned int arg1, int arg2, int arg
     }
 }
 
-extern "C" int gamGetWork(GamMan *arg0, unsigned int arg1, int arg2)
+extern "C" int gamGetWork(GamMan *self, unsigned int oid, int workIdx)
 {
-    if (gamExists(arg0, arg1) == 0) {
+    if (gamExists(self, oid) == 0) {
         return -1;
     }
-    switch ((arg1 >> 0x1C) & 3) {
+    switch ((oid >> 0x1C) & 3) {
     case 0:
-        return objGetWork(gamGetVFchr(arg0, arg1), arg2);
+        return objGetWork(gamGetVFchr(self, oid), workIdx);
     case 1:
-        return objGetWork(arg0->getACHRstat(arg1), arg2);
+        return objGetWork(self->getACHRstat(oid), workIdx);
     case 2:
-        return objGetWork(arg0->getObjStat(arg1), arg2);
+        return objGetWork(self->getObjStat(oid), workIdx);
     }
     return 0;
 }
 
-extern "C" int gamSetWork(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
+extern "C" int gamSetWork(GamMan *self, unsigned int oid, int workIdx, int workVal)
 {
-    if (gamExists(arg0, arg1) != 0) {
-        switch ((arg1 >> 0x1C) & 3) {
+    if (gamExists(self, oid) != 0) {
+        switch ((oid >> 0x1C) & 3) {
         case 0:
-            objSetWork(gamGetVFchr(arg0, arg1), arg2, arg3);
+            objSetWork(gamGetVFchr(self, oid), workIdx, workVal);
             break;
         case 1:
-            objSetWork(arg0->getACHRstat(arg1), arg2, arg3);
+            objSetWork(self->getACHRstat(oid), workIdx, workVal);
             break;
         case 2:
-            objSetWork(arg0->getObjStat(arg1), arg2, arg3);
+            objSetWork(self->getObjStat(oid), workIdx, workVal);
             break;
         }
     }
@@ -207,18 +207,18 @@ extern "C" int gamSetWork(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
 #endif
 }
 
-extern "C" int gamAddWork(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
+extern "C" int gamAddWork(GamMan *self, unsigned int oid, int workIdx, int delta)
 {
-    if (gamExists(arg0, arg1) != 0) {
-        switch ((arg1 >> 0x1C) & 3) {
+    if (gamExists(self, oid) != 0) {
+        switch ((oid >> 0x1C) & 3) {
         case 0:
-            objAddWork(gamGetVFchr(arg0, arg1), arg2, arg3);
+            objAddWork(gamGetVFchr(self, oid), workIdx, delta);
             break;
         case 1:
-            objAddWork(arg0->getACHRstat(arg1), arg2, arg3);
+            objAddWork(self->getACHRstat(oid), workIdx, delta);
             break;
         case 2:
-            objAddWork(arg0->getObjStat(arg1), arg2, arg3);
+            objAddWork(self->getObjStat(oid), workIdx, delta);
             break;
         }
     }
@@ -227,115 +227,115 @@ extern "C" int gamAddWork(GamMan *arg0, unsigned int arg1, int arg2, int arg3)
 #endif
 }
 
-extern "C" void gamSetHidden(GamMan *arg0, unsigned int arg1, int arg2)
+extern "C" void gamSetHidden(GamMan *self, unsigned int oid, int hidden)
 {
-    if (arg2 != 0) {
-        gamSetObjFlag(arg0, arg1, 1);
+    if (hidden != 0) {
+        gamSetObjFlag(self, oid, 1);
         return;
     }
-    gamClearObjFlag(arg0, arg1, 1);
+    gamClearObjFlag(self, oid, 1);
 }
 
-extern "C" void gamSetActorBits(GamMan *arg0, unsigned int arg1, int arg2)
+extern "C" void gamSetActorBits(GamMan *self, unsigned int oid, int bits)
 {
-    int *temp_v0;
+    int *bitsPtr;
 
-    switch ((arg1 >> 0x1C) & 3) {
+    switch ((oid >> 0x1C) & 3) {
     case 1:
     case 2:
-        temp_v0 = &D_00724EA0[gamGetChrID(arg0, arg1)];
-        *temp_v0 = (*temp_v0 & ~0x60) | ((arg2 & 3) << 5);
+        bitsPtr = &D_00724EA0[gamGetChrID(self, oid)];
+        *bitsPtr = (*bitsPtr & ~0x60) | ((bits & 3) << 5);
         break;
     }
 }
 
-extern "C" void gamKeepLights(GamMan *arg0, int arg1)
+extern "C" void gamKeepLights(GamMan *self, int lightMode)
 {
-    switch (arg1) {
+    switch (lightMode) {
     case 0:
         getMagScene(&g_magSystem)->copyLightSet(7, 0);
-        if (arg0->m_sysFlg & 0x04000000) {
+        if (self->m_sysFlg & 0x04000000) {
             getMagScene(&g_magSystem)->copyLightSet(6, 1);
-            arg0->m_sysFlg |= 0x10000000;
+            self->m_sysFlg |= 0x10000000;
         }
-        arg0->m_sysFlg |= 0x08000000;
+        self->m_sysFlg |= 0x08000000;
         break;
     case 1:
-        if (arg0->m_sysFlg & 0x04000000) {
+        if (self->m_sysFlg & 0x04000000) {
             getMagScene(&g_magSystem)->copyLightSet(6, 1);
-            arg0->m_sysFlg |= 0x10000000;
+            self->m_sysFlg |= 0x10000000;
         }
         break;
     case 2:
         getMagScene(&g_magSystem)->copyLightSet(7, 0);
-        arg0->m_sysFlg |= 0x08000000;
+        self->m_sysFlg |= 0x08000000;
         break;
     }
 }
 
-extern "C" void gamRestoreLights(GamMan *arg0, int arg1)
+extern "C" void gamRestoreLights(GamMan *self, int lightMode)
 {
-    switch (arg1) {
+    switch (lightMode) {
     case 0:
-        if (arg0->m_sysFlg & 0x08000000) {
-            getMagScene(&g_magSystem)->copyLightSet(arg1, 7);
+        if (self->m_sysFlg & 0x08000000) {
+            getMagScene(&g_magSystem)->copyLightSet(lightMode, 7);
         }
-        if (arg0->m_sysFlg & 0x10000000) {
+        if (self->m_sysFlg & 0x10000000) {
             return getMagScene(&g_magSystem)->copyLightSet(1, 6);
         }
         return;
     case 1:
-        if (arg0->m_sysFlg & 0x10000000) {
-            return getMagScene(&g_magSystem)->copyLightSet(arg1, 6);
+        if (self->m_sysFlg & 0x10000000) {
+            return getMagScene(&g_magSystem)->copyLightSet(lightMode, 6);
         }
         break;
     case 2:
-        if (arg0->m_sysFlg & 0x08000000) {
+        if (self->m_sysFlg & 0x08000000) {
             getMagScene(&g_magSystem)->copyLightSet(0, 7);
         }
         break;
     }
 }
 
-extern "C" void gamCopyLights(GamMan *arg0, unsigned int arg1, int arg2)
+extern "C" void gamCopyLights(GamMan *self, unsigned int dstIdx, int srcIdx)
 {
-    switch (arg1) {
+    switch (dstIdx) {
     case 0:
-        arg0->m_sysFlg |= 0x02000000;
+        self->m_sysFlg |= 0x02000000;
         break;
     case 1:
-        arg0->m_sysFlg |= 0x04000000;
+        self->m_sysFlg |= 0x04000000;
         break;
     case 6:
-        arg0->m_sysFlg |= 0x08000000;
+        self->m_sysFlg |= 0x08000000;
         break;
     case 7:
-        arg0->m_sysFlg |= 0x10000000;
+        self->m_sysFlg |= 0x10000000;
         break;
     }
-    getMagScene(&g_magSystem)->copyLightSet(arg1, arg2);
+    getMagScene(&g_magSystem)->copyLightSet(dstIdx, srcIdx);
 }
 
-static inline float wrapAngle(float a)
+static inline float wrapAngle(float angle)
 {
-    if (a < -3.14159265358979323846) {
-        a += 6.28318530717958647692;
+    if (angle < -3.14159265358979323846) {
+        angle += 6.28318530717958647692;
     }
-    if (a > 3.14159265358979323846) {
-        a -= 6.28318530717958647692;
+    if (angle > 3.14159265358979323846) {
+        angle -= 6.28318530717958647692;
     }
-    return a;
+    return angle;
 }
 
-extern "C" void gamAddRot(GamMan *arg0, unsigned int arg1, GamVec3 *arg2)
+extern "C" void gamAddRot(GamMan *self, unsigned int oid, GamVec3 *delta)
 {
     GamVec3 rot;
-    float x = arg2->x;
-    float y = arg2->y;
-    float z = arg2->z;
+    float x = delta->x;
+    float y = delta->y;
+    float z = delta->z;
 
-    if (((arg1 >> 0x1C) & 3) == 1) {
-        ACHRstat *obj = arg0->getACHRstat(arg1);
+    if (((oid >> 0x1C) & 3) == 1) {
+        ACHRstat *obj = self->getACHRstat(oid);
         objGetRot(obj, &rot.x);
         rot.x += x;
         rot.y += y;
@@ -347,52 +347,52 @@ extern "C" void gamAddRot(GamMan *arg0, unsigned int arg1, GamVec3 *arg2)
     }
 }
 
-extern "C" void gamAddPos(GamMan *arg0, unsigned int arg1, GamVec3 *arg2)
+extern "C" void gamAddPos(GamMan *self, unsigned int oid, GamVec3 *delta)
 {
     GamVec3 stack;
-    float x = arg2->x;
-    float y = arg2->y;
-    float z = arg2->z;
-    ACHRstat *temp_v0;
+    float x = delta->x;
+    float y = delta->y;
+    float z = delta->z;
+    ACHRstat *obj;
 
-    if (((arg1 >> 0x1C) & 3) == 1) {
-        temp_v0 = arg0->getACHRstat(arg1);
-        objGetPos(temp_v0, &stack.x);
+    if (((oid >> 0x1C) & 3) == 1) {
+        obj = self->getACHRstat(oid);
+        objGetPos(obj, &stack.x);
         stack.x += x;
         stack.y += y;
         stack.z += z;
-        objSetPos(temp_v0, &stack.x);
+        objSetPos(obj, &stack.x);
     }
 }
 
-int GamMan::hasACHR(unsigned int arg1)
+int GamMan::hasACHR(unsigned int oid)
 {
-    unsigned int idx = arg1 & 0x1FF;
+    unsigned int idx = oid & 0x1FF;
     if (idx >= 0x80) {
         return 0;
     }
     return m_achrTbl[idx] != 0;
 }
 
-int GamMan::hasFCHR(unsigned int arg1)
+int GamMan::hasFCHR(unsigned int oid)
 {
-    unsigned int idx = arg1 & 0x1FF;
+    unsigned int idx = oid & 0x1FF;
     if (idx < 1 || idx >= 0x280) {
         return 0;
     }
     return m_fchrTbl[idx] != 0;
 }
 
-extern "C" int gamHasVFchr(GamMan *arg0, int arg1)
+extern "C" int gamHasVFchr(GamMan *self, int oid)
 {
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *>::iterator last;
 
-    it = arg0->m_vfchrList.begin();
-    last = arg0->m_vfchrList.end();
+    it = self->m_vfchrList.begin();
+    last = self->m_vfchrList.end();
 
     while (it != last) {
-        if ((*it)->m_oid == arg1) {
+        if ((*it)->m_oid == oid) {
             return 1;
         }
         ++it;
@@ -400,35 +400,35 @@ extern "C" int gamHasVFchr(GamMan *arg0, int arg1)
     return 0;
 }
 
-ACHRstat *GamMan::getACHRstat(unsigned int arg1)
+ACHRstat *GamMan::getACHRstat(unsigned int oid)
 {
-    return m_achrTbl[arg1 & 0x1FF];
+    return m_achrTbl[oid & 0x1FF];
 }
 
-ObjStat *GamMan::getObjStat(unsigned int arg1)
+ObjStat *GamMan::getObjStat(unsigned int oid)
 {
-    ObjStat *var_v0;
+    ObjStat *objStat;
 
-    if ((((arg1 >> 0x17) & 0x1F) != 5) || (var_v0 = gamGetVFchr(this, arg1), (var_v0 == 0))) {
-        var_v0 = m_fchrTbl[arg1 & 0x1FF];
+    if ((((oid >> 0x17) & 0x1F) != 5) || (objStat = gamGetVFchr(this, oid), (objStat == 0))) {
+        objStat = m_fchrTbl[oid & 0x1FF];
     }
-    return var_v0;
+    return objStat;
 }
 
-extern "C" FCHRstat *gamFindDoor(GamMan *arg0, int arg1)
+extern "C" FCHRstat *gamFindDoor(GamMan *self, int targetId)
 {
-    int val;
+    int doorId;
     GamList<FCHRstat *>::iterator it;
     GamList<FCHRstat *>::iterator last;
 
-    it = arg0->m_fchrList.begin();
-    last = arg0->m_fchrList.end();
+    it = self->m_fchrList.begin();
+    last = self->m_fchrList.end();
 
     while (it != last) {
         unsigned int oid = (*it)->m_oid;
         if (((oid >> 0x17) & 0x1F) == 9) {
-            gamGetValue(arg0, oid, 0x41, &val);
-            if (val == arg1) {
+            gamGetValue(self, oid, 0x41, &doorId);
+            if (doorId == targetId) {
                 return *it;
             }
         }
@@ -437,17 +437,17 @@ extern "C" FCHRstat *gamFindDoor(GamMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" ObjStat *gamGetVFchr(GamMan *arg0, unsigned int arg1)
+extern "C" ObjStat *gamGetVFchr(GamMan *self, unsigned int oid)
 {
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *>::iterator last;
 
-    it = arg0->m_vfchrList.begin();
-    last = arg0->m_vfchrList.end();
+    it = self->m_vfchrList.begin();
+    last = self->m_vfchrList.end();
 
     while (it != last) {
         ObjStat *item = *it;
-        if ((unsigned int)item->m_oid == arg1) {
+        if ((unsigned int)item->m_oid == oid) {
             return item;
         }
         ++it;
@@ -455,18 +455,18 @@ extern "C" ObjStat *gamGetVFchr(GamMan *arg0, unsigned int arg1)
     return 0;
 }
 
-extern "C" int gamHasVFchrValue(GamMan *arg0, int arg1, int arg2)
+extern "C" int gamHasVFchrValue(GamMan *self, int key, int targetVal)
 {
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *>::iterator last;
     int out;
 
-    it = arg0->m_vfchrList.begin();
-    last = arg0->m_vfchrList.end();
+    it = self->m_vfchrList.begin();
+    last = self->m_vfchrList.end();
 
     while (it != last) {
-        fchrGetValue(*it, arg1, &out);
-        if (arg2 == out) {
+        fchrGetValue(*it, key, &out);
+        if (targetVal == out) {
             return 1;
         }
         ++it;
@@ -474,35 +474,35 @@ extern "C" int gamHasVFchrValue(GamMan *arg0, int arg1, int arg2)
     return 0;
 }
 
-extern "C" int gamListAchr(GamMan *arg0, GamList<ACHRstat *> *arg1, int arg2, unsigned int arg3, unsigned int arg4)
+extern "C" int gamListAchr(GamMan *self, GamList<ACHRstat *> *outList, int kindFilter, unsigned int reqFlags, unsigned int exclFlags)
 {
     GamList<ACHRstat *>::iterator it;
     GamList<ACHRstat *>::iterator last;
     int count;
 
-    if (arg1 == 0) {
-        if (arg2 == -1) {
-            return arg0->getAchrListPtr()->size();
+    if (outList == 0) {
+        if (kindFilter == -1) {
+            return self->getAchrListPtr()->size();
         }
-    } else if (arg1->size() != 0) {
-        if (arg1->size() != 0) {
-            arg1->clear();
+    } else if (outList->size() != 0) {
+        if (outList->size() != 0) {
+            outList->clear();
         }
     }
 
     count = 0;
-    it = arg0->getAchrListPtr()->begin();
-    last = arg0->getAchrListPtr()->end();
+    it = self->getAchrListPtr()->begin();
+    last = self->getAchrListPtr()->end();
     while (it != last) {
-        if (arg2 != -1 && arg2 != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
+        if (kindFilter != -1 && kindFilter != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
             ++it;
-        } else if (arg3 != 0 && !(*it)->checkFlg(arg3)) {
+        } else if (reqFlags != 0 && !(*it)->checkFlg(reqFlags)) {
             ++it;
-        } else if (arg4 != 0 && (*it)->checkFlg(arg4)) {
+        } else if (exclFlags != 0 && (*it)->checkFlg(exclFlags)) {
             ++it;
         } else {
-            if (arg1 != 0) {
-                arg1->push_back(*it);
+            if (outList != 0) {
+                outList->push_back(*it);
             }
             count++;
             ++it;
@@ -511,42 +511,42 @@ extern "C" int gamListAchr(GamMan *arg0, GamList<ACHRstat *> *arg1, int arg2, un
     return count;
 }
 
-extern "C" void gamListAchrNear(GamMan *arg0, GamVec3 *arg1, GamList<ACHRstat *> *arg2, int arg3, unsigned int arg4, unsigned int arg5, float arg6)
+extern "C" void gamListAchrNear(GamMan *self, GamVec3 *center, GamList<ACHRstat *> *outList, int kindFilter, unsigned int reqFlags, unsigned int exclFlags, float maxRange)
 {
     GamList<ACHRstat *>::iterator it;
     GamList<ACHRstat *>::iterator last;
     GamVec3 pos;
 
-    if (arg2 != 0 && arg2->size() != 0) {
-        if (arg2->size() != 0) {
-            arg2->clear();
+    if (outList != 0 && outList->size() != 0) {
+        if (outList->size() != 0) {
+            outList->clear();
         }
     }
 
-    it = arg0->getAchrListPtr()->begin();
-    last = arg0->getAchrListPtr()->end();
+    it = self->getAchrListPtr()->begin();
+    last = self->getAchrListPtr()->end();
     while (it != last) {
-        if (arg3 != -1 && arg3 != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
+        if (kindFilter != -1 && kindFilter != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
             ++it;
-        } else if (arg4 != 0 && !(*it)->checkFlg(arg4)) {
+        } else if (reqFlags != 0 && !(*it)->checkFlg(reqFlags)) {
             ++it;
-        } else if (arg5 != 0 && (*it)->checkFlg(arg5)) {
+        } else if (exclFlags != 0 && (*it)->checkFlg(exclFlags)) {
             ++it;
         } else {
             objGetPos(*it, &pos.x);
-            float dx = arg1->x - pos.x;
-            if (dx < 0.0f) {
-                dx = -dx;
+            float deltaX = center->x - pos.x;
+            if (deltaX < 0.0f) {
+                deltaX = -deltaX;
             }
-            float dz = arg1->z - pos.z;
-            if (dz < 0.0f) {
-                dz = -dz;
+            float deltaZ = center->z - pos.z;
+            if (deltaZ < 0.0f) {
+                deltaZ = -deltaZ;
             }
-            if (dx < arg6 && dz < arg6) {
-                float dist = sqrtf(dx * dx + dz * dz);
-                if (dist < arg6) {
+            if (deltaX < maxRange && deltaZ < maxRange) {
+                float dist = sqrtf(deltaX * deltaX + deltaZ * deltaZ);
+                if (dist < maxRange) {
                     (*it)->setTmp(dist);
-                    arg2->push_back(*it);
+                    outList->push_back(*it);
                 }
             }
             ++it;
@@ -554,52 +554,52 @@ extern "C" void gamListAchrNear(GamMan *arg0, GamVec3 *arg1, GamList<ACHRstat *>
     }
 }
 
-extern "C" int gamListFchr(GamMan *arg0, GamList<ObjStat *> *arg1, int arg2, unsigned int arg3, unsigned int arg4)
+extern "C" int gamListFchr(GamMan *self, GamList<ObjStat *> *outList, int kindFilter, unsigned int reqFlags, unsigned int exclFlags)
 {
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *>::iterator last;
     int count;
 
-    if (arg1 == 0 && arg2 == -1 && arg3 == 0) {
-        return arg0->getFchrListPtr()->size();
+    if (outList == 0 && kindFilter == -1 && reqFlags == 0) {
+        return self->getFchrListPtr()->size();
     }
-    if (arg1 != 0 && arg1->size() != 0) {
-        if (arg1->size() != 0) {
-            arg1->clear();
+    if (outList != 0 && outList->size() != 0) {
+        if (outList->size() != 0) {
+            outList->clear();
         }
     }
 
     count = 0;
-    it = ((GamList<ObjStat *> *)arg0->getFchrListPtr())->begin();
-    last = ((GamList<ObjStat *> *)arg0->getFchrListPtr())->end();
+    it = ((GamList<ObjStat *> *)self->getFchrListPtr())->begin();
+    last = ((GamList<ObjStat *> *)self->getFchrListPtr())->end();
     while (it != last) {
-        if (arg2 != -1 && arg2 != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
+        if (kindFilter != -1 && kindFilter != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
             ++it;
-        } else if (arg3 != 0 && !(*it)->checkFlg(arg3)) {
+        } else if (reqFlags != 0 && !(*it)->checkFlg(reqFlags)) {
             ++it;
-        } else if (arg4 != 0 && (*it)->checkFlg(arg4)) {
+        } else if (exclFlags != 0 && (*it)->checkFlg(exclFlags)) {
             ++it;
         } else {
-            if (arg1 != 0) {
-                arg1->push_back(*it);
+            if (outList != 0) {
+                outList->push_back(*it);
             }
             count++;
             ++it;
         }
     }
 
-    it = arg0->getAVFchrListPtr()->begin();
-    last = arg0->getAVFchrListPtr()->end();
+    it = self->getAVFchrListPtr()->begin();
+    last = self->getAVFchrListPtr()->end();
     while (it != last) {
-        if (arg2 != -1 && arg2 != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
+        if (kindFilter != -1 && kindFilter != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
             ++it;
-        } else if (arg3 != 0 && !(*it)->checkFlg(arg3)) {
+        } else if (reqFlags != 0 && !(*it)->checkFlg(reqFlags)) {
             ++it;
-        } else if (arg4 != 0 && (*it)->checkFlg(arg4)) {
+        } else if (exclFlags != 0 && (*it)->checkFlg(exclFlags)) {
             ++it;
         } else {
-            if (arg1 != 0) {
-                arg1->push_back(*it);
+            if (outList != 0) {
+                outList->push_back(*it);
             }
             count++;
             ++it;
@@ -608,77 +608,77 @@ extern "C" int gamListFchr(GamMan *arg0, GamList<ObjStat *> *arg1, int arg2, uns
     return count;
 }
 
-extern "C" void gamSetSysFlg40000(GamMan *arg0)
+extern "C" void gamSetSysFlg40000(GamMan *self)
 {
-    arg0->m_sysFlg |= 0x40000;
+    self->m_sysFlg |= 0x40000;
 }
 
-extern "C" void gamListFchrNear(GamMan *arg0, GamVec3 *arg1, GamList<ObjStat *> *arg2, int arg3, unsigned int arg4, unsigned int arg5, float arg6)
+extern "C" void gamListFchrNear(GamMan *self, GamVec3 *center, GamList<ObjStat *> *outList, int kindFilter, unsigned int reqFlags, unsigned int exclFlags, float maxRange)
 {
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *>::iterator last;
     GamVec3 pos;
 
-    if (arg2->size() != 0) {
-        if (arg2->size() != 0) {
-            arg2->clear();
+    if (outList->size() != 0) {
+        if (outList->size() != 0) {
+            outList->clear();
         }
     }
 
-    it = ((GamList<ObjStat *> *)arg0->getFchrListPtr())->begin();
-    last = ((GamList<ObjStat *> *)arg0->getFchrListPtr())->end();
+    it = ((GamList<ObjStat *> *)self->getFchrListPtr())->begin();
+    last = ((GamList<ObjStat *> *)self->getFchrListPtr())->end();
     while (it != last) {
-        if (arg3 != -1 && arg3 != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
+        if (kindFilter != -1 && kindFilter != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
             ++it;
-        } else if (arg4 != 0 && !(*it)->checkFlg(arg4)) {
+        } else if (reqFlags != 0 && !(*it)->checkFlg(reqFlags)) {
             ++it;
-        } else if (arg5 != 0 && (*it)->checkFlg(arg5)) {
+        } else if (exclFlags != 0 && (*it)->checkFlg(exclFlags)) {
             ++it;
         } else {
             fchrGetPos(*it, &pos.x);
-            float dx = arg1->x - pos.x;
-            if (dx < 0.0f) {
-                dx = -dx;
+            float deltaX = center->x - pos.x;
+            if (deltaX < 0.0f) {
+                deltaX = -deltaX;
             }
-            float dz = arg1->z - pos.z;
-            if (dz < 0.0f) {
-                dz = -dz;
+            float deltaZ = center->z - pos.z;
+            if (deltaZ < 0.0f) {
+                deltaZ = -deltaZ;
             }
-            if (dx < arg6 && dz < arg6) {
-                float dist = sqrtf(dx * dx + dz * dz);
-                if (dist < arg6) {
+            if (deltaX < maxRange && deltaZ < maxRange) {
+                float dist = sqrtf(deltaX * deltaX + deltaZ * deltaZ);
+                if (dist < maxRange) {
                     (*it)->setTmp(dist);
-                    arg2->push_back(*it);
+                    outList->push_back(*it);
                 }
             }
             ++it;
         }
     }
 
-    it = arg0->getAVFchrListPtr()->begin();
-    last = arg0->getAVFchrListPtr()->end();
+    it = self->getAVFchrListPtr()->begin();
+    last = self->getAVFchrListPtr()->end();
     while (it != last) {
-        if (arg3 != -1 && arg3 != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
+        if (kindFilter != -1 && kindFilter != (int)(((unsigned int)(*it)->getOID() >> 23) & 0x1F)) {
             ++it;
-        } else if (arg4 != 0 && !(*it)->checkFlg(arg4)) {
+        } else if (reqFlags != 0 && !(*it)->checkFlg(reqFlags)) {
             ++it;
-        } else if (arg5 != 0 && (*it)->checkFlg(arg5)) {
+        } else if (exclFlags != 0 && (*it)->checkFlg(exclFlags)) {
             ++it;
         } else {
             fchrGetPos(*it, &pos.x);
-            float dx = arg1->x - pos.x;
-            if (dx < 0.0f) {
-                dx = -dx;
+            float deltaX = center->x - pos.x;
+            if (deltaX < 0.0f) {
+                deltaX = -deltaX;
             }
-            float dz = arg1->z - pos.z;
-            if (dz < 0.0f) {
-                dz = -dz;
+            float deltaZ = center->z - pos.z;
+            if (deltaZ < 0.0f) {
+                deltaZ = -deltaZ;
             }
-            if (dx < arg6 && dz < arg6) {
-                float dist = sqrtf(dx * dx + dz * dz);
-                if (dist < arg6) {
+            if (deltaX < maxRange && deltaZ < maxRange) {
+                float dist = sqrtf(deltaX * deltaX + deltaZ * deltaZ);
+                if (dist < maxRange) {
                     (*it)->setTmp(dist);
-                    arg2->push_back(*it);
+                    outList->push_back(*it);
                 }
             }
             ++it;
@@ -686,34 +686,34 @@ extern "C" void gamListFchrNear(GamMan *arg0, GamVec3 *arg1, GamList<ObjStat *> 
     }
 }
 
-extern "C" void func_001D3A14(GamMan *arg0, unsigned int arg1)
+extern "C" void func_001D3A14(GamMan *self, unsigned int oid)
 {
-    func_001D9F08(arg0->getACHRstat(arg1));
+    func_001D9F08(self->getACHRstat(oid));
 }
 
-extern "C" void gamSetNoise(GamMan *arg0, int arg1)
+extern "C" void gamSetNoise(GamMan *self, int level)
 {
-    if (!(arg0->m_sysFlg & 0x40)) {
-        int val = arg0->m_noiseScale;
-        MagLifeNoise *p = getSceneNoiseObj(&D_006FBD80);
-        arg0->m_noiseLevel = arg1;
-        noiseSetLevel(p, (int)(((float)(arg1 * val) / 255.0f) * 2.0f));
+    if (!(self->m_sysFlg & 0x40)) {
+        int noiseScale = self->m_noiseScale;
+        MagLifeNoise *noiseObj = getSceneNoiseObj(&D_006FBD80);
+        self->m_noiseLevel = level;
+        noiseSetLevel(noiseObj, (int)(((float)(level * noiseScale) / 255.0f) * 2.0f));
     }
 }
 
-extern "C" void gamHoldNoise(GamMan *arg0, int arg1)
+extern "C" void gamHoldNoise(GamMan *self, int restoreFlag)
 {
-    int temp_v0;
+    int savedLevel;
 
-    if (arg1 != 0) {
-        temp_v0 = arg0->m_noiseSaved;
-        if (temp_v0 != -1) {
-            gamSetNoise(arg0, temp_v0);
-            arg0->m_noiseSaved = -1;
+    if (restoreFlag != 0) {
+        savedLevel = self->m_noiseSaved;
+        if (savedLevel != -1) {
+            gamSetNoise(self, savedLevel);
+            self->m_noiseSaved = -1;
         }
     } else {
-        arg0->m_noiseSaved = arg0->m_noiseLevel;
-        gamSetNoise(arg0, arg1);
+        self->m_noiseSaved = self->m_noiseLevel;
+        gamSetNoise(self, restoreFlag);
     }
 }
 
