@@ -147,6 +147,10 @@ static bool place_is_good(std::string &err)
         why = "is not a multiple of 0x10000";
     else if (first >> 28 != last >> 28)
         why = "crosses a multiple of 0x10000000";
+#ifdef ROR_GUEST_IN_PROGRAM
+    else if (code >> 28 != (code_end - 1) >> 28)
+        why = "is in a program that crosses a multiple of 0x10000000";
+#endif
     else if (first != PS2_RAM && meet(first, last + 1, PS2_RAM, PS2_RAM_END))
         why = "covers a part of where the PS2 has it";
     else if (first >> 28 != code >> 28 && meet(first & mask, (last & mask) + 1, code & mask, ((code_end - 1) & mask) + 1))

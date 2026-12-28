@@ -112,11 +112,21 @@ inline uint32_t guest_ps2(const void *at) { return (uint32_t)(uintptr_t)at - gue
 // the PS2's views of the RAM there (2 and 3): i3d and the films hand such ones
 // to the DMA. The rest of the address says whether it is in the RAM;
 // guest_reserve makes sure that nothing else of the program could be meant.
+// With the RAM an array of the program, the rest of the program counts too:
+// the DMA also reads our own tables (the films' first data, i3d's).
+#ifdef ROR_GUEST_IN_PROGRAM
+extern "C" char __executable_start[], _end[];   // the linker's: the program
+inline uint32_t whole_first() { return (uint32_t)(uintptr_t)__executable_start; }
+inline uint32_t whole_size() { return (uint32_t)(uintptr_t)_end - whole_first(); }
+#else
+inline uint32_t whole_first() { return PS2_RAM + guest_distance(); }
+inline uint32_t whole_size() { return PS2_RAM_SIZE; }
+#endif
 inline uint32_t guest_whole(uint32_t at)
 {
-    const uint32_t first = PS2_RAM + guest_distance(), view = at >> 28;
+    const uint32_t first = whole_first(), view = at >> 28;
     const uint32_t in = (at & 0x0FFFFFFF) - (first & 0x0FFFFFFF);
-    return (view == 0 || view == 2 || view == 3) && in < PS2_RAM_SIZE ? first + in : at;
+    return (view == 0 || view == 2 || view == 3) && in < whole_size() ? first + in : at;
 }
 bool guest_reserve(std::string &err);         // before anything touches guest data
 bool guest_load_elf(const std::string &path, std::string &err);
