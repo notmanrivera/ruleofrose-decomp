@@ -36,15 +36,15 @@ int s2dMesStart(S2dMes *);
 int s2dMesStop(S2dMes *);
 int s2dMesStep(S2dMes *);
 int func_0019183C(S2dMes *);
-int s2dMesOpen(S2dMes *arg0, DogTexInfo *arg1);
-void s2dMesClose(S2dMes *arg0);
-int s2dMesIsOpen(S2dMes *arg0);
-void s2dMesLoad(S2dMes *arg0);
+int s2dMesOpen(S2dMes *mes, DogTexInfo *texInfo);
+void s2dMesClose(S2dMes *mes);
+int s2dMesIsOpen(S2dMes *mes);
+void s2dMesLoad(S2dMes *mes);
 }
 extern int g_sprOpaqueWhiteRgba[];
 extern int g_sprClearWhiteRgba[];
 
-inline void *operator new(size_t, void *p) { return p; }
+inline void *operator new(size_t, void *place) { return place; }
 
 struct S2dMesBuf : public S2dMes {
     char m_text[0x200];
@@ -444,40 +444,40 @@ S2dMes::~S2dMes()
     }
 }
 
-extern "C" int s2dMesOpen(S2dMes *arg0, DogTexInfo *arg1)
+extern "C" int s2dMesOpen(S2dMes *mes, DogTexInfo *texInfo)
 {
-    mnuRpkInit(&arg0->m_rpk, 0x10);
-    ((SprTexture *)&arg0->m_rpk.m_loader)->m_texInfo = arg1;
-    arg0->m_rpk.m_unk00 = 1;
-    s2dMesStart(arg0);
-    s2dMesLoad(arg0);
-    arg0->m_open = 1;
+    mnuRpkInit(&mes->m_rpk, 0x10);
+    ((SprTexture *)&mes->m_rpk.m_loader)->m_texInfo = texInfo;
+    mes->m_rpk.m_unk00 = 1;
+    s2dMesStart(mes);
+    s2dMesLoad(mes);
+    mes->m_open = 1;
     return 1;
 }
 
-extern "C" void s2dMesClose(S2dMes *arg0)
+extern "C" void s2dMesClose(S2dMes *mes)
 {
-    if (arg0->m_open != 0) {
-        mnuRpkTerm(&arg0->m_rpk);
-        s2dMesStop(arg0);
-        arg0->m_open = 0;
+    if (mes->m_open != 0) {
+        mnuRpkTerm(&mes->m_rpk);
+        s2dMesStop(mes);
+        mes->m_open = 0;
     }
 }
 
-extern "C" int s2dMesIsOpen(S2dMes *arg0)
+extern "C" int s2dMesIsOpen(S2dMes *mes)
 {
-    return arg0->m_open;
+    return mes->m_open;
 }
 
-extern "C" void s2dMesLoad(S2dMes *arg0)
+extern "C" void s2dMesLoad(S2dMes *mes)
 {
-    SprTexture *temp_s0;
+    SprTexture *sprTex;
 
-    temp_s0 = (SprTexture *)&arg0->m_rpk.m_loader;
-    sprTexStartLoad(temp_s0, D_0029A340, "data/mnurpk/s2dman.rpk");
+    sprTex = (SprTexture *)&mes->m_rpk.m_loader;
+    sprTexStartLoad(sprTex, D_0029A340, "data/mnurpk/s2dman.rpk");
     do {
 
-    } while (sprTexStep(temp_s0) == 0);
+    } while (sprTexStep(sprTex) == 0);
 }
 
 void S2dMes::live()
@@ -488,95 +488,95 @@ void S2dMes::live()
 #endif
 }
 
-void S2dMes::render(tag_I3dRenderStage_s *arg1)
+void S2dMes::render(tag_I3dRenderStage_s *stage)
 {
-    if (arg1) {
+    if (stage) {
         MnuRpk *rpk = &this->m_rpk;
-        rpk->m_renderCtx[0] = arg1;
+        rpk->m_renderCtx[0] = stage;
         mnuRpkDraw(rpk);
     }
 }
 
-extern "C" int s2dMesStart(S2dMes *arg0)
+extern "C" int s2dMesStart(S2dMes *mes)
 {
-    if (arg0->m_active == 1) {
+    if (mes->m_active == 1) {
         return -1;
     }
-    arg0->m_active = 1;
-    arg0->m_roomMode = 0;
-    arg0->m_subState = 0;
-    arg0->m_unk44 = 2;
-    arg0->m_state = 0;
+    mes->m_active = 1;
+    mes->m_roomMode = 0;
+    mes->m_subState = 0;
+    mes->m_unk44 = 2;
+    mes->m_state = 0;
     return 0;
 }
 
-extern "C" int s2dMesStop(S2dMes *arg0)
+extern "C" int s2dMesStop(S2dMes *mes)
 {
-    if (arg0->m_active == 0) {
+    if (mes->m_active == 0) {
         return -1;
     }
-    arg0->m_active = 0;
-    arg0->m_roomNo = 0;
+    mes->m_active = 0;
+    mes->m_roomNo = 0;
     return 0;
 }
 
-extern "C" int s2dMesStep(S2dMes *arg0)
+extern "C" int s2dMesStep(S2dMes *mes)
 {
-    int temp_s1;
-    int temp_v0;
-    int temp_v0_2;
-    int var_s2 = 0;
-    unsigned int temp_v1;
+    int roomMode;
+    int idleResult;
+    int roomResult;
+    int done = 0;
+    unsigned int state;
 
-    if (arg0->m_active == 0) {
+    if (mes->m_active == 0) {
         return -1;
     }
-    temp_v1 = arg0->m_state;
-    switch (temp_v1) {
+    state = mes->m_state;
+    switch (state) {
     case 0:
-        arg0->m_state = 3U;
+        mes->m_state = 3U;
     case 3:
-        arg0->m_state = 4U;
-        s2dMesSetup(arg0);
+        mes->m_state = 4U;
+        s2dMesSetup(mes);
         break;
     case 4:
-        temp_s1 = arg0->m_roomMode;
-        switch (temp_s1) {
+        roomMode = mes->m_roomMode;
+        switch (roomMode) {
         case 0:
-            temp_v0 = s2dMesStepIdle(arg0);
-            switch (temp_v0) {
+            idleResult = s2dMesStepIdle(mes);
+            switch (idleResult) {
             case 0:
                 break;
             case 0x1:
-                arg0->m_roomMode = temp_v0;
+                mes->m_roomMode = idleResult;
                 break;
             case 0x3E7:
-                arg0->m_state = 6U;
+                mes->m_state = 6U;
                 break;
             }
             break;
         case 1:
-            temp_v0_2 = s2dMesStepRoomName(arg0);
-            if ((temp_v0_2 != 0) && (temp_v0_2 == temp_s1)) {
-                arg0->m_roomMode = 0;
+            roomResult = s2dMesStepRoomName(mes);
+            if ((roomResult != 0) && (roomResult == roomMode)) {
+                mes->m_roomMode = 0;
             }
             break;
         }
-        s2dMesStepSprites(arg0);
+        s2dMesStepSprites(mes);
         break;
     case 6:
-        arg0->m_state = 7U;
+        mes->m_state = 7U;
     case 1:
     case 2:
     case 5:
     case 7:
     default:
-        arg0->m_state = 0U;
-        var_s2 = 1;
-        arg0->m_subState = 0;
+        mes->m_state = 0U;
+        done = 1;
+        mes->m_subState = 0;
         break;
     }
-    return var_s2;
+    return done;
 }
 
 extern "C" int func_0019183C(S2dMes *)
@@ -584,52 +584,52 @@ extern "C" int func_0019183C(S2dMes *)
     return 0;
 }
 
-extern "C" void s2dMesSetup(S2dMes *arg0)
+extern "C" void s2dMesSetup(S2dMes *mes)
 {
     MnuRpk *rpk;
 
-    rpk = &arg0->m_rpk;
-    arg0->m_system = MagSystem::m_current_system;
+    rpk = &mes->m_rpk;
+    mes->m_system = MagSystem::m_current_system;
     rpk->m_tbl = D_0029A388;
     mnuRpkInitSprites(rpk, D_0029B7F8);
     rpk->m_active = 1;
-    arg0->m_fadeFrames = 0x1E;
+    mes->m_fadeFrames = 0x1E;
 }
 
-extern "C" int s2dMesStepSprites(S2dMes *arg0)
+extern "C" int s2dMesStepSprites(S2dMes *mes)
 {
-    mnuRpkStep(&arg0->m_rpk);
+    mnuRpkStep(&mes->m_rpk);
     return 0;
 }
 
-extern "C" int s2dMesStepIdle(S2dMes *arg0)
+extern "C" int s2dMesStepIdle(S2dMes *mes)
 {
-    int temp_v1;
-    int var_a2;
+    int subState;
+    int done;
 
-    temp_v1 = arg0->m_subState;
-    var_a2 = 0;
-    switch (temp_v1) {
+    subState = mes->m_subState;
+    done = 0;
+    switch (subState) {
     case 0:
-        arg0->m_subState = 6;
-        arg0->m_showReq = 0;
+        mes->m_subState = 6;
+        mes->m_showReq = 0;
     case 6:
-        if (arg0->m_showReq == 1) {
-            arg0->m_subState = 0xE;
+        if (mes->m_showReq == 1) {
+            mes->m_subState = 0xE;
         }
         break;
     case 0xE:
-        arg0->m_subState = 0;
-        var_a2 = 1;
+        mes->m_subState = 0;
+        done = 1;
         break;
     }
-    return var_a2;
+    return done;
 }
 
-extern "C" int s2dMesStepRoomName(S2dMes *arg0)
+extern "C" int s2dMesStepRoomName(S2dMes *self)
 {
-    S2dMesBuf *mes = static_cast<S2dMesBuf *>(arg0);
-    int ret = 0;
+    S2dMesBuf *mes = static_cast<S2dMesBuf *>(self);
+    int finished = 0;
 
     switch (mes->m_subState) {
     case 0: {
@@ -645,8 +645,8 @@ extern "C" int s2dMesStepRoomName(S2dMes *arg0)
         }
         int win = sceneOpenWindow(&mes->m_system->m_scene, 0x200, 0x100, 0, -1);
         mes->m_winId = win;
-        int w = sceneGetTextWidth(&mes->m_system->m_scene, win, mes->m_text);
-        int x = 0x100 - w / 2;
+        int textWidth = sceneGetTextWidth(&mes->m_system->m_scene, win, mes->m_text);
+        int x = 0x100 - textWidth / 2;
         sceneClearPage(&mes->m_system->m_scene, mes->m_winId);
         mes->m_system->setWindowRect(mes->m_winId, x, 0x168, 0xFFFF, 0x200, 0x100);
         sceneHideWindow(&mes->m_system->m_scene, mes->m_winId, 0);
@@ -672,151 +672,151 @@ extern "C" int s2dMesStepRoomName(S2dMes *arg0)
     case 14:
         mes->m_fadeTimer++;
         if (mes->m_fadeTimer > mes->m_fadeFrames) {
-            ret = 1;
+            finished = 1;
             sceneCloseWindow(&mes->m_system->m_scene, mes->m_winId);
             mes->m_subState = 0;
         }
         break;
     }
-    return ret;
+    return finished;
 }
 
-extern "C" int s2dMesSetOffset(S2dMes *arg0, int arg1, int arg2, int arg3)
+extern "C" int s2dMesSetOffset(S2dMes *mes, int iconIdx, int shiftX, int shiftY)
 {
     MnuRpk *sub;
     int idx;
 
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    sub = &arg0->m_rpk;
-    idx = s_mesSprMap[arg1];
-    sub->m_sprTbl[idx].m_shiftX = arg2;
-    sub->m_sprTbl[idx].m_shiftY = arg3;
+    sub = &mes->m_rpk;
+    idx = s_mesSprMap[iconIdx];
+    sub->m_sprTbl[idx].m_shiftX = shiftX;
+    sub->m_sprTbl[idx].m_shiftY = shiftY;
     return 1;
 }
 
-extern "C" int s2dMesSetOffset3(S2dMes *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int s2dMesSetOffset3(S2dMes *mes, int iconIdx, int shiftX, int shiftY, int shiftZ)
 {
     MnuRpk *sub;
     int idx;
 
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    sub = &arg0->m_rpk;
-    idx = s_mesSprMap[arg1];
-    sub->m_sprTbl[idx].m_shiftX = arg2;
-    sub->m_sprTbl[idx].m_shiftY = arg3;
-    sub->m_sprTbl[idx].m_shiftZ = arg4;
+    sub = &mes->m_rpk;
+    idx = s_mesSprMap[iconIdx];
+    sub->m_sprTbl[idx].m_shiftX = shiftX;
+    sub->m_sprTbl[idx].m_shiftY = shiftY;
+    sub->m_sprTbl[idx].m_shiftZ = shiftZ;
     return 1;
 }
 
-extern "C" int s2dMesSetPos(S2dMes *arg0, int arg1, int arg2, int arg3)
+extern "C" int s2dMesSetPos(S2dMes *mes, int iconIdx, int posX, int posY)
 {
     MnuRpk *sub;
     int idx;
 
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    sub = &arg0->m_rpk;
-    idx = s_mesSprMap[arg1];
-    sub->m_sprTbl[idx].m_basePos[0] = arg2;
-    sub->m_sprTbl[idx].m_basePos[1] = arg3;
+    sub = &mes->m_rpk;
+    idx = s_mesSprMap[iconIdx];
+    sub->m_sprTbl[idx].m_basePos[0] = posX;
+    sub->m_sprTbl[idx].m_basePos[1] = posY;
     return 1;
 }
 
-extern "C" int s2dMesSetPos3(S2dMes *arg0, int arg1, int arg2, int arg3, int arg4)
+extern "C" int s2dMesSetPos3(S2dMes *mes, int iconIdx, int posX, int posY, int posZ)
 {
     MnuRpk *sub;
     int idx;
 
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    sub = &arg0->m_rpk;
-    idx = s_mesSprMap[arg1];
-    sub->m_sprTbl[idx].m_basePos[0] = arg2;
-    sub->m_sprTbl[idx].m_basePos[1] = arg3;
-    sub->m_sprTbl[idx].m_basePos[2] = arg4;
+    sub = &mes->m_rpk;
+    idx = s_mesSprMap[iconIdx];
+    sub->m_sprTbl[idx].m_basePos[0] = posX;
+    sub->m_sprTbl[idx].m_basePos[1] = posY;
+    sub->m_sprTbl[idx].m_basePos[2] = posZ;
     return 1;
 }
 
-extern "C" int s2dMesSetShown(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesSetShown(S2dMes *mes, int iconIdx, int shown)
 {
     int flag;
 
-    flag = (int) (arg2 == 1);
-    if (arg1 >= 0xE) {
+    flag = (int) (shown == 1);
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    arg0->m_rpk.m_sprTbl[s_mesSprMap[arg1]].m_vis10 = flag;
+    mes->m_rpk.m_sprTbl[s_mesSprMap[iconIdx]].m_vis10 = flag;
     return 1;
 }
 
-extern "C" int s2dMesSetAnimated(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesSetAnimated(S2dMes *mes, int iconIdx, int animated)
 {
     int flag;
 
-    flag = (int) (arg2 == 1);
-    if (arg1 >= 0xE) {
+    flag = (int) (animated == 1);
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    arg0->m_rpk.m_sprTbl[s_mesSprMap[arg1]].m_vis0C = flag;
+    mes->m_rpk.m_sprTbl[s_mesSprMap[iconIdx]].m_vis0C = flag;
     return 1;
 }
 
-extern "C" int s2dMesSetTrackNo(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesSetTrackNo(S2dMes *mes, int iconIdx, int trackNo)
 {
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    int id = s_mesSprMap[arg1];
-    sprSetTrackNo(&arg0->m_rpk, id, arg2);
+    int id = s_mesSprMap[iconIdx];
+    sprSetTrackNo(&mes->m_rpk, id, trackNo);
     return 1;
 }
 
-extern "C" int s2dMesFadeIn(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesFadeIn(S2dMes *mes, int iconIdx, int fadeFrames)
 {
-    int var_v0;
+    int ok;
 
-    var_v0 = 0;
-    if (arg1 < 0xE) {
-        sprSetColorFade(&arg0->m_rpk, s_mesSprMap[arg1], 1, arg2, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
-        var_v0 = 1;
+    ok = 0;
+    if (iconIdx < 0xE) {
+        sprSetColorFade(&mes->m_rpk, s_mesSprMap[iconIdx], 1, fadeFrames, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
+        ok = 1;
     }
-    return var_v0;
+    return ok;
 }
 
-extern "C" int s2dMesFadeOut(S2dMes *arg0, int arg1, int arg2)
+extern "C" int s2dMesFadeOut(S2dMes *mes, int iconIdx, int fadeFrames)
 {
     MnuRpk *sub;
     int entry;
     int idx;
 
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    sub = &arg0->m_rpk;
-    entry = s_mesSprMap[arg1];
+    sub = &mes->m_rpk;
+    entry = s_mesSprMap[iconIdx];
     idx = entry;
     if (sub->m_sprTbl[idx].m_vis10 != 0) {
-        sprFadeOutIfShown(sub, entry, arg2, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
+        sprFadeOutIfShown(sub, entry, fadeFrames, g_sprClearWhiteRgba, g_sprOpaqueWhiteRgba);
     }
     return 1;
 }
 
-extern "C" int s2dMesResetColor(S2dMes *arg0, int arg1)
+extern "C" int s2dMesResetColor(S2dMes *mes, int iconIdx)
 {
     MnuRpk *sub;
     int idx;
 
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    sub = &arg0->m_rpk;
-    idx = s_mesSprMap[arg1];
+    sub = &mes->m_rpk;
+    idx = s_mesSprMap[iconIdx];
     sub->m_sprTbl[idx].m_rgba[0] = 0x80;
     sub->m_sprTbl[idx].m_rgba[1] = 0x80;
     sub->m_sprTbl[idx].m_rgba[2] = 0x80;
@@ -824,83 +824,83 @@ extern "C" int s2dMesResetColor(S2dMes *arg0, int arg1)
     return 1;
 }
 
-extern "C" int s2dMesSetFlag2(S2dMes *arg0, int arg1)
+extern "C" int s2dMesSetFlag2(S2dMes *mes, int iconIdx)
 {
-    MnuSprElem *p;
+    MnuSprElem *sprElem;
 
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    int offset = s_mesSprMap[arg1] * sizeof(MnuSprElem);
-    p = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(arg0->m_rpk.m_sprTbl));
-    p->m_flags |= 2;
+    int offset = s_mesSprMap[iconIdx] * sizeof(MnuSprElem);
+    sprElem = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(mes->m_rpk.m_sprTbl));
+    sprElem->m_flags |= 2;
     return 1;
 }
 
-extern "C" int s2dMesClearFlag2(S2dMes *arg0, int arg1)
+extern "C" int s2dMesClearFlag2(S2dMes *mes, int iconIdx)
 {
-    MnuSprElem *p;
+    MnuSprElem *sprElem;
 
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    int offset = s_mesSprMap[arg1] * sizeof(MnuSprElem);
-    p = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(arg0->m_rpk.m_sprTbl));
-    p->m_flags &= ~2;
+    int offset = s_mesSprMap[iconIdx] * sizeof(MnuSprElem);
+    sprElem = reinterpret_cast<MnuSprElem *>(offset + reinterpret_cast<int>(mes->m_rpk.m_sprTbl));
+    sprElem->m_flags &= ~2;
     return 1;
 }
 
-extern "C" int s2dMesSaveIcon(S2dMes *arg0, int arg1)
+extern "C" int s2dMesSaveIcon(S2dMes *mes, int iconIdx)
 {
-    int temp_a0;
+    int sprIdx;
     MnuRpk *rpk;
 
-    rpk = &arg0->m_rpk;
-    if (arg1 >= 0xE) {
+    rpk = &mes->m_rpk;
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    temp_a0 = s_mesSprMap[arg1];
-    g_mesSavedFlipFlags[arg1] = rpk->m_sprTbl[temp_a0].m_flags & 2;
-    s_mesIconSavedShiftX[arg1] = rpk->m_sprTbl[temp_a0].m_shiftX;
-    s_mesIconSavedShiftXAlt[arg1] = rpk->m_sprTbl[temp_a0].m_shiftX;
-    s_mesIconSavedPosX[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[0];
-    s_mesIconSavedPosY[arg1] = rpk->m_sprTbl[temp_a0].m_basePos[1];
-    g_mesSavedVis[arg1] = rpk->m_sprTbl[temp_a0].m_vis10;
+    sprIdx = s_mesSprMap[iconIdx];
+    g_mesSavedFlipFlags[iconIdx] = rpk->m_sprTbl[sprIdx].m_flags & 2;
+    s_mesIconSavedShiftX[iconIdx] = rpk->m_sprTbl[sprIdx].m_shiftX;
+    s_mesIconSavedShiftXAlt[iconIdx] = rpk->m_sprTbl[sprIdx].m_shiftX;
+    s_mesIconSavedPosX[iconIdx] = rpk->m_sprTbl[sprIdx].m_basePos[0];
+    s_mesIconSavedPosY[iconIdx] = rpk->m_sprTbl[sprIdx].m_basePos[1];
+    g_mesSavedVis[iconIdx] = rpk->m_sprTbl[sprIdx].m_vis10;
     return 1;
 }
 
 extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
-static inline void sprSetFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags |= flag; }
-static inline void sprClrFlag(MnuRpk *rpk, int no, int flag) { rpk->m_sprTbl[no].m_flags &= ~flag; }
-static inline void sprUnk58(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_shiftX = v; }
-static inline void sprX(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[0] = v; }
-static inline void sprY(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_basePos[1] = v; }
-static inline void sprVis(MnuRpk *rpk, int no, int v) { rpk->m_sprTbl[no].m_vis10 = v; }
-extern "C" int s2dMesRestoreIcon(S2dMes *arg0, int arg1)
+static inline void sprSetFlag(MnuRpk *rpk, int sprIdx, int flag) { rpk->m_sprTbl[sprIdx].m_flags |= flag; }
+static inline void sprClrFlag(MnuRpk *rpk, int sprIdx, int flag) { rpk->m_sprTbl[sprIdx].m_flags &= ~flag; }
+static inline void sprUnk58(MnuRpk *rpk, int sprIdx, int shiftX) { rpk->m_sprTbl[sprIdx].m_shiftX = shiftX; }
+static inline void sprX(MnuRpk *rpk, int sprIdx, int posX) { rpk->m_sprTbl[sprIdx].m_basePos[0] = posX; }
+static inline void sprY(MnuRpk *rpk, int sprIdx, int posY) { rpk->m_sprTbl[sprIdx].m_basePos[1] = posY; }
+static inline void sprVis(MnuRpk *rpk, int sprIdx, int vis) { rpk->m_sprTbl[sprIdx].m_vis10 = vis; }
+extern "C" int s2dMesRestoreIcon(S2dMes *mes, int iconIdx)
 {
-    if (arg1 >= 0xE) {
+    if (iconIdx >= 0xE) {
         return 0;
     }
-    int idx = s_mesSprMap[arg1];
-    if (g_mesSavedFlipFlags[arg1] == 2) {
-        sprSetFlag(&arg0->m_rpk, idx, g_mesSavedFlipFlags[arg1]);
+    int idx = s_mesSprMap[iconIdx];
+    if (g_mesSavedFlipFlags[iconIdx] == 2) {
+        sprSetFlag(&mes->m_rpk, idx, g_mesSavedFlipFlags[iconIdx]);
     } else {
-        sprClrFlag(&arg0->m_rpk, idx, 2);
+        sprClrFlag(&mes->m_rpk, idx, 2);
     }
-    sprUnk58(&arg0->m_rpk, idx, s_mesIconSavedShiftX[arg1]);
-    sprUnk58(&arg0->m_rpk, idx, s_mesIconSavedShiftXAlt[arg1]);
-    sprX(&arg0->m_rpk, idx, s_mesIconSavedPosX[arg1]);
-    sprY(&arg0->m_rpk, idx, s_mesIconSavedPosY[arg1]);
-    sprVis(&arg0->m_rpk, idx, g_mesSavedVis[arg1]);
-    if (g_mesSavedVis[arg1] == 0) {
-        s2dMesSetShown(arg0, arg1, 0);
-        s2dMesSetAnimated(arg0, arg1, 0);
+    sprUnk58(&mes->m_rpk, idx, s_mesIconSavedShiftX[iconIdx]);
+    sprUnk58(&mes->m_rpk, idx, s_mesIconSavedShiftXAlt[iconIdx]);
+    sprX(&mes->m_rpk, idx, s_mesIconSavedPosX[iconIdx]);
+    sprY(&mes->m_rpk, idx, s_mesIconSavedPosY[iconIdx]);
+    sprVis(&mes->m_rpk, idx, g_mesSavedVis[iconIdx]);
+    if (g_mesSavedVis[iconIdx] == 0) {
+        s2dMesSetShown(mes, iconIdx, 0);
+        s2dMesSetAnimated(mes, iconIdx, 0);
         return 1;
     } else {
-        s2dMesResetColor(arg0, arg1);
-        s2dMesSetShown(arg0, arg1, 1);
-        s2dMesSetAnimated(arg0, arg1, 1);
-        s2dMesSetTrackNo(arg0, arg1, 0);
+        s2dMesResetColor(mes, iconIdx);
+        s2dMesSetShown(mes, iconIdx, 1);
+        s2dMesSetAnimated(mes, iconIdx, 1);
+        s2dMesSetTrackNo(mes, iconIdx, 0);
         return 1;
     }
 }
