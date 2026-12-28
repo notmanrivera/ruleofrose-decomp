@@ -503,3 +503,25 @@ void func_00237678(I3dMatrix theOut, const I3dMatrix theIn)
 {
     inverse37678.run(theOut, theIn, 0);
 }
+
+static unsigned int normalizeVector(void *out, const void *first, const void *)
+{
+    const I3dVector &in = *(const I3dVector *)first;
+    float square = vuAdd(vuMul(in[0], in[0]), vuMul(in[1], in[1]));
+    square = vuAdd(square, vuMul(in[2], in[2]));
+    float scale = vuReciprocal(vuRound(sqrt((double)square)));
+    I3dVector result;
+    for (int lane = 0; lane < 3; ++lane)
+        result[lane] = vuMul(in[lane], scale);
+    result[3] = 0.0f;
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel normalize375D8(0x002375D8, I3dKernel::Memory, sizeof(I3dVector),
+                                      sizeof(I3dVector), 0, normalizeVector);
+
+void func_002375D8(I3dVector theOut, const I3dVector theIn)
+{
+    normalize375D8.run(theOut, theIn, 0);
+}
