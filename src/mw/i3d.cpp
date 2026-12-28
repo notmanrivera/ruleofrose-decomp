@@ -7730,8 +7730,8 @@ int func_00224440(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
     return 0;
 }
 
-// NON_MATCHING: 10/65 differ, 3 edits (the address conversion of the else branch)
-#ifdef NON_MATCHING
+// A packet that needs a texture in a slot: when the slot holds another one the
+// chain goes through the upload (m_unk14) first, then to the packet (m_unk18).
 int func_002244F0(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
 {
     I3dPacketCursor *cursor = &theContext->m_unk12150;
@@ -7759,31 +7759,30 @@ int func_002244F0(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
         packet[1] = 0;
         next = packet;
         next += 2;
-        __builtin_memcpy(&address, &call->m_unk18, sizeof(address));
+        address = (unsigned int)(__SIZE_TYPE__)call->m_unk18;
         target = (address << 4) >> 4;
         next[1] = 0;
         link = (unsigned long long)target << 32;
         link |= flag;
         next[0] = link;
-        __builtin_memcpy(&previous, &call->m_unk1C, sizeof(previous));
+        previous = call->m_unk1C;
         func_0021F328((I3dDraw *)theContext, (unsigned int)(__SIZE_TYPE__)(next + 2));
     } else {
-        register int target PS2_REG("$14") = (int)(__SIZE_TYPE__)call->m_unk18;
-        register int shifted PS2_REG("$15");
+        register int target PS2_REG("$14") = (unsigned int)(__SIZE_TYPE__)call->m_unk18;
+        register unsigned int shifted PS2_REG("$15");
         register int physical PS2_REG("$14");
 
         previous[1] = 0;
-        shifted = (int)((unsigned int)target << 4);
-        physical = (int)((unsigned int)shifted >> 4);
+        shifted = target;
+        shifted <<= 4;
+        physical = shifted;
+        physical = (unsigned int)physical >> 4;
         previous[0] = ((unsigned long long)physical << 32) | 0x20000000;
         previous = call->m_unk1C;
     }
     cursor->m_unk04 = previous;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002244F0);
-#endif
 
 // Forgets the texture of a slot, so the next command sends it again.
 int func_002245F8(I3dPacketContext *theContext, I3dPacketCommand *theCommand)
@@ -7871,48 +7870,39 @@ int func_002246C8(I3dPacketContext *theContext, I3dPacketState *theState)
     return 0;
 }
 
-// NON_MATCHING: 39/55 differ, 4 relocs differ, 14 edits
-#ifdef NON_MATCHING
+// Starts the drawing of a frame's packets: writes the first DMA tag, forgets
+// the textures of the slots, adds the packets of the stages and links the end
+// of the chain, which the game's callback writes.
 int func_00224798(I3dDraw *theDraw)
 {
-    I3dPacketContext *context = (I3dPacketContext *)theDraw;
-    I3dPacketCursor *cursor = &context->m_unk12150;
+    I3dPacketCursor *cursor = &((I3dPacketContext *)theDraw)->m_unk12150;
     unsigned int address = func_0021F320(theDraw);
-    unsigned long long *packet;
-    I3dDmaEndTag *end;
-    register unsigned long long *previous PS2_REG("$13");
-    register int physical PS2_REG("$15");
-    I3dDmaEndTag *next;
-    unsigned long long tag;
-    unsigned int count;
-    unsigned int *slot;
+    unsigned int i;
 
     theDraw->m_dmaTag = (void *)(__SIZE_TYPE__)((address << 4) >> 4);
-    packet = func_0021B698((unsigned long long *)(__SIZE_TYPE__)address);
-    cursor->m_unk04 = packet;
-    end = (I3dDmaEndTag *)(packet + 2);
-    func_0021F328(theDraw, (unsigned int)(__SIZE_TYPE__)end);
-
-    count = 0;
-    slot = cursor->m_unk08;
-    do {
-        *slot++ = 0;
-    } while (++count < 4);
-
-    func_002246C8(context, theDraw->m_unkE0);
+    address = (unsigned int)(__SIZE_TYPE__)func_0021B698((unsigned long long *)(__SIZE_TYPE__)address);
+    cursor->m_unk04 = (unsigned long long *)(__SIZE_TYPE__)address;
+    address += 16;
+    func_0021F328(theDraw, address);
+    for (i = 0; i < 4; ++i) {
+        cursor->m_unk08[i] = 0;
+    }
+    func_002246C8((I3dPacketContext *)theDraw, theDraw->m_unkE0);
     address = func_0021F320(theDraw);
-    previous = cursor->m_unk04;
-    physical = (address << 4) >> 4;
-    tag = ((unsigned long long)physical << 32) | 0x20000000;
-    previous[1] = 0;
-    __builtin_memcpy(previous, &tag, sizeof(tag));
-    next = theDraw->m_unk12120((I3dDmaEndTag *)(__SIZE_TYPE__)address, theDraw->m_unk12124);
-    func_0021F328(theDraw, (unsigned int)(__SIZE_TYPE__)next);
+    {
+        unsigned long long *previous = cursor->m_unk04;
+        register int physical PS2_REG("$15");
+        register unsigned long long flag PS2_REG("$14");
+
+        physical = (address << 4) >> 4;
+        previous[1] = 0;
+        flag = 0x20000000;
+        previous[0] = ((unsigned long long)physical << 32) | flag;
+    }
+    func_0021F328(theDraw, (unsigned int)(__SIZE_TYPE__)theDraw->m_unk12120(
+                               (I3dDmaEndTag *)(__SIZE_TYPE__)address, theDraw->m_unk12124));
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224798);
-#endif
 
 void func_00224878(I3dPacketState *theState, unsigned int theSortKey, I3dPacketState *thePacket)
 {

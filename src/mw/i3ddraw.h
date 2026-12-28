@@ -63,8 +63,8 @@ struct I3dDraw {
     I3dTextureCacheNode m_unk911C[0x200];
     I3dTextureCacheNode *m_unk1191C[0x200];
     struct I3dRenderNode *m_unk1211C;
-    I3dDrawEndCallback m_unk12120;
-    void *m_unk12124;
+    union { I3dDrawEndCallback m_unk12120; };
+    union { void *m_unk12124; };
     float m_unk12128;
     int m_unk1212C;
     unsigned int m_unk12130;
