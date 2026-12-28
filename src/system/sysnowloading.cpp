@@ -902,11 +902,11 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         break;
     case 0x5:
         base4 = (int)&D_006FBD80;
-        ((MagScene *)base4)->getCamera()->func_0010FC08(((SnVec3 *)arg1)->m_x);
+        ((MagScene *)base4)->getCamera()->setFovScale(((SnVec3 *)arg1)->m_x);
         break;
     case 0x6:
         base4 = (int)&D_006FBD80;
-        ((SnVec3 *)arg1)->m_x = ((MagScene *)base4)->getCamera()->func_0010FBD4();
+        ((SnVec3 *)arg1)->m_x = ((MagScene *)base4)->getCamera()->getFovScale();
         break;
     case 0x7:
         if (!((*(int *)&D_007A3208) & 0x20000)) {

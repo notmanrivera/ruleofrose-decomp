@@ -35,7 +35,7 @@ extern "C" void func_00140030(MagScene *self, int theNo, BedPfh *thePack, I3dDra
     func_0022B330(info->m_root);
     MagSceneTexInfo *tex = &self->m_tex_info;
     tex->loadPack(&pfh, info->m_root, 1, self->m_unk022CC);
-    tex->func_0011756C(theDraw);
+    tex->sendToDraw(theDraw);
     func_0021A5B0(info->m_root, tex->m_tex_info, tex->m_num_tex);
     if (anim) {
         info->m_num = func_0022B370(info->m_root);

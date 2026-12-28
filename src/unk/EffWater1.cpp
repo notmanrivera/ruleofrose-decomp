@@ -971,7 +971,7 @@ extern "C" int init__9EffWater1P7Eff0Arg(EffWater1 *arg0, EffWater1Arg *arg1)
         memcpy(modelBuf, pfh.getFileTop(0), fileSize);
         func_0022B330((tag_I3rRoot_s *)arg0->m_modelBuf);
         texInfo->loadPack(&pfh, (tag_I3rRoot_s *)arg0->m_modelBuf, 1, 0);
-        texInfo->func_0011756C((void *)D_00298E0C);
+        texInfo->sendToDraw((void *)D_00298E0C);
         func_0021A5B0((tag_I3rRoot_s *)arg0->m_modelBuf, texInfo->m_tex_info, texInfo->m_num_tex);
         D_006E9800.free(packBuf);
         *(m2c_block12 *)&arg0->m_pos = *(m2c_block12 *)&arg1->m_pos;

@@ -817,7 +817,7 @@ extern "C" int func_001782CC(EffMan *selfArg, EffLoadInfo *infoArg)
     }
 
     if (info->entry->m_numTm2 > 0) {
-        texInfo->func_0011756C((void *)D_00298E0C);
+        texInfo->sendToDraw((void *)D_00298E0C);
     }
 
     for (i = 0; i < info->entry->m_numBin; i++) {

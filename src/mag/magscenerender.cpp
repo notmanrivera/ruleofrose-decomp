@@ -70,7 +70,7 @@ extern "C" void func_00139540(MagScene *scene, int theN)
 
 extern "C" void func_00139568(MagScene *scene, const char *theTo, const char *theFrom)
 {
-    scene->m_tex_info.func_001173D4(theTo, theFrom);
+    scene->m_tex_info.replaceTex(theTo, theFrom);
 }
 
 
@@ -798,13 +798,13 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
 {
     DogTexInfo *tex = &m_tex_info;
     if (tex->m_dirty) {
-        tex->func_0011756C(theDraw);
+        tex->sendToDraw(theDraw);
     }
 
     DogCamera *cam = getCamera();
     if (m_drawnFov != cam->m_fov) {
         m_drawnFov = cam->m_fov;
-        float h = tanf(cam->func_0010FAC0() * 0.5f) * -0.5f * m_view.m_dist;
+        float h = tanf(cam->getViewAngle() * 0.5f) * -0.5f * m_view.m_dist;
         float w = h * 0.75f;
         m_shadow_view.m_minX = h;
         m_view.m_minX = h;

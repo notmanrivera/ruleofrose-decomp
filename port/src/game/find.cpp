@@ -203,7 +203,7 @@ static int project(MagScene *scene, RorDot *out, int room)
     static const float kPad[4][3] = {{0.0f, 0.0f, 4.2f}, {-4.6f, 6.0f, 2.1f}, {0.0f, 8.0f, 2.3f}, {4.6f, 6.0f, 2.1f}};    // side, forward, size
     DogCamera *camera = scene->getCamera();
     float (*view)[4] = camera->getViewMatrix();
-    const float half = tanf(camera->func_0010FAC0() * 0.5f) * 0.5f;
+    const float half = tanf(camera->getViewAngle() * 0.5f) * 0.5f;
     const float down = fabsf(view[1][2]);   // how much of the floor's depth it sees
     int num = 0;
     for (int i = s_prints > PRINTS ? s_prints - PRINTS : 0; i < s_prints && num + 4 <= room; i++) {

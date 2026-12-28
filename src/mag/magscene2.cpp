@@ -441,7 +441,7 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
     }
 
     if (theDraw) {
-        self->m_tex_info.func_0011756C(theDraw);
+        self->m_tex_info.sendToDraw(theDraw);
     }
     if (theDraw) {
         func_00140030(self, no, &pack, theDraw);
@@ -695,7 +695,7 @@ extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *
     sm->m_mode = 0;
     sm->m_step = -1;
     if (theDraw) {
-        self->m_tex_info.func_0011756C(theDraw);
+        self->m_tex_info.sendToDraw(theDraw);
     }
     return no;
 }

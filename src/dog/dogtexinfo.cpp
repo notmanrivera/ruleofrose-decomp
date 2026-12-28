@@ -397,7 +397,7 @@ void DogTexInfo::releasePack(void *thePack)
 
 // 0x00116B5C: a texture named theName drawn from theSrc's picture; the
 // existing one if there is.
-int DogTexInfo::func_00116B5C(void *theSrc, const char *theName)
+int DogTexInfo::addPicture(void *theSrc, const char *theName)
 {
     int i;
     int found = 0;
@@ -729,7 +729,7 @@ int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, in
 
 
 // 0x001173D4: texture theTo shows theFrom's picture.
-void DogTexInfo::func_001173D4(const char *theTo, const char *theFrom)
+void DogTexInfo::replaceTex(const char *theTo, const char *theFrom)
 {
     int fn = find(theTo);
     ASSERT(fn >= 0);
@@ -813,7 +813,7 @@ void DogTexInfo::setTcc(int theNo, int theTcc)
 
 
 // 0x0011756C: gives the textures, up to the last with a picture, to p.
-void DogTexInfo::func_0011756C(void *p)
+void DogTexInfo::sendToDraw(void *p)
 {
     ASSERT(p != __null);
     ASSERT(m_tex_info != __null);

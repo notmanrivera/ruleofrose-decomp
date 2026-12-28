@@ -272,9 +272,9 @@ restore__9DogCamera = 0x0010F8CC; // type:func size:0x78
 update__9DogCamera = 0x0010F944; // type:func size:0xFC
 moveTo__9DogCameraRC9DogVectorT1i = 0x0010FA40; // type:func size:0x2C
 getViewMatrix__9DogCamera = 0x0010FA6C; // type:func size:0x54
-func_0010FAC0__9DogCamera = 0x0010FAC0; // type:func size:0x114
-func_0010FBD4__9DogCamera = 0x0010FBD4; // type:func size:0x34
-func_0010FC08__9DogCameraf = 0x0010FC08; // type:func size:0x20
+getViewAngle__9DogCamera = 0x0010FAC0; // type:func size:0x114
+getFovScale__9DogCamera = 0x0010FBD4; // type:func size:0x34
+setFovScale__9DogCameraf = 0x0010FC08; // type:func size:0x20
 getYaw__9DogCamera = 0x0010FC28; // type:func size:0x54
 // sdk/libm: newlib's modff (sf_modf.c: split into integer and fraction
 // parts by masking the mantissa).
@@ -338,21 +338,21 @@ getList__8DogLight = 0x00113F28; // type:func size:0x10C
 // dog/dogmodel.cpp (DogModel and its inline methods' names are original;
 // vfuncNN and the other method names are ours; the two static functions are
 // collision callbacks)
-func_00114034__FP8I3cQueryPvPUsPA3_fPfT4 = 0x00114034; // type:func size:0x194
-func_001141C8__FP8I3cQueryPvPUsPA3_fPfT4 = 0x001141C8; // type:func size:0x244
+segmentContactCallback__FP8I3cQueryPvPUsPA3_fPfT4 = 0x00114034; // type:func size:0x194
+wallContactCallback__FP8I3cQueryPvPUsPA3_fPfT4 = 0x001141C8; // type:func size:0x244
 collide__8DogModelP11DogModelHitPCfT2 = 0x0011440C; // type:func size:0x1B4
 collideSphere__8DogModelP11DogModelHitPCff = 0x001145C0; // type:func size:0x198
 getGroundY__8DogModelPCfT1 = 0x00114758; // type:func size:0x27C
 collideWall__8DogModelPCfT1fP11DogModelHit = 0x001149D4; // type:func size:0x280
 init__8DogModel = 0x00114C54; // type:func size:0xB0
 vfunc05__8DogModelP13tag_I3rRoot_s = 0x00114D04; // type:func size:0x88
-func_00114D8C__8DogModelPUI80 = 0x00114D8C; // type:func size:0xAC
+getAttachedPos__8DogModelPUI80 = 0x00114D8C; // type:func size:0xAC
 vfunc11__8DogModelP9DogVectorT1 = 0x00114E38; // type:func size:0x288
 vfunc12__8DogModelPvN21 = 0x001151F4; // type:func size:0xB4
 vfunc13__8DogModelPv = 0x001152A8; // type:func size:0x74
 setBillboard__8DogModeli = 0x0011531C; // type:func size:0x20
-func_0011533C__8DogModel = 0x0011533C; // type:func size:0x190
-func_001154CC__8DogModel = 0x001154CC; // type:func size:0x40
+initMatrices__8DogModel = 0x0011533C; // type:func size:0x190
+freeMatrices__8DogModel = 0x001154CC; // type:func size:0x40
 setMatFlag__8DogModel = 0x0011550C; // type:func size:0x188
 makeColliTbl__8DogModel = 0x00115694; // type:func size:0xFC
 vfunc15__8DogModelPvN21 = 0x00115790; // type:func size:0x15C
@@ -360,8 +360,8 @@ vfunc14__8DogModelPvP6BedPfhii = 0x001158EC; // type:func size:0x374
 vfunc16__8DogModelP8DogModel = 0x00115C60; // type:func size:0x8C
 vfunc06__8DogModeli = 0x00115CEC; // type:func size:0x34C
 getClipRadius__8DogModel = 0x00116038; // type:func size:0x70
-func_001160A8__8DogModel = 0x001160A8; // type:func size:0x88
-func_00116130__8DogModel = 0x00116130; // type:func size:0x5C
+createTimer__8DogModel = 0x001160A8; // type:func size:0x88
+stepTimer__8DogModel = 0x00116130; // type:func size:0x5C
 setUser__8DogModelPCf = 0x0011618C; // type:func size:0x58
 // dog/dogtexinfo.cpp (DogTexInfo follows the file name; method names are
 // ours)
@@ -375,13 +375,13 @@ release__10DogTexInfo = 0x001164D0; // type:func size:0x148
 releaseTex__10DogTexInfoi = 0x00116618; // type:func size:0x1DC
 releaseModel__10DogTexInfoP8DogModel = 0x001167F4; // type:func size:0x1DC
 releasePack__10DogTexInfoPv = 0x001169D0; // type:func size:0x18C
-func_00116B5C__10DogTexInfoPvPCc = 0x00116B5C; // type:func size:0x1B8
+addPicture__10DogTexInfoPvPCc = 0x00116B5C; // type:func size:0x1B8
 loadTM2__10DogTexInfoPCcPvii = 0x00116D14; // type:func size:0x3A4
 loadPack__10DogTexInfoP6BedPfhP13tag_I3rRoot_sii = 0x001170B8; // type:func size:0x31C
-func_001173D4__10DogTexInfoPCcT1 = 0x001173D4; // type:func size:0xE8
+replaceTex__10DogTexInfoPCcT1 = 0x001173D4; // type:func size:0xE8
 func_001174BC__10DogTexInfo = 0x001174BC; // type:func size:0x8
 setTcc__10DogTexInfoii = 0x001174C4; // type:func size:0xA8
-func_0011756C__10DogTexInfoPv = 0x0011756C; // type:func size:0xE0
+sendToDraw__10DogTexInfoPv = 0x0011756C; // type:func size:0xE0
 func_0011764C__10DogTexInfo = 0x0011764C; // type:func size:0x8
 // mw/i3d (C): named in dog/dogmodel.cpp's asserts
 // (I3D_OK == I3rRoot__CheckIdString( p )).

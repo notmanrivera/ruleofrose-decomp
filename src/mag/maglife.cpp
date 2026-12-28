@@ -682,7 +682,7 @@ void MagLifeBillboard::live()
     actor->m_dirty = 1;
 
     DogVector a;
-    m_actor->func_00114D8C((u_long128 *)&a);
+    m_actor->getAttachedPos((u_long128 *)&a);
     DogVector b;
     b = scene->m_camera.m_pos;
     DogVector c;

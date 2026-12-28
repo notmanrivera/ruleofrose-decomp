@@ -57,7 +57,7 @@ public:
     int m_shadow_light;             // +0x160
     int m_shadow_light_old;         // +0x164
     int m_shadow_count;             // +0x168
-    DogModelTimer *m_timer;         // +0x16C: made by func_001160A8, stepped by func_00116130
+    DogModelTimer *m_timer;         // +0x16C: made by createTimer, stepped by stepTimer
     float m_user[4];                // +0x170: i3dSetUserAll
     float m_user_scale[4];          // +0x180
     float m_user190;                // +0x190
@@ -87,15 +87,15 @@ public:
     float collideSphere(DogModelHit *theHit, const float *thePos, float theRadius);
     float getGroundY(const float *theFrom, const float *theTo);
     float collideWall(const float *theFrom, const float *theTo, float theRadius, DogModelHit *theHit);
-    void func_00114D8C(u_long128 *thePos);
+    void getAttachedPos(u_long128 *thePos);
     void setBillboard(int theMode);
-    void func_0011533C();
-    void func_001154CC();
+    void initMatrices();
+    void freeMatrices();
     void setMatFlag();
     short *makeColliTbl();
     float getClipRadius();
-    void func_001160A8();
-    void func_00116130();
+    void createTimer();
+    void stepTimer();
     void setUser(const float *theUser);
     virtual void transform();
     virtual ~DogModel() { vfunc06(1); }

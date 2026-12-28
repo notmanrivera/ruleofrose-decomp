@@ -40,9 +40,9 @@ public:
     void update();
     void moveTo(const DogVector &thePos, const DogVector &theRot, int theFrames);
     float (*getViewMatrix())[4];
-    float func_0010FAC0();
-    float func_0010FBD4();
-    void func_0010FC08(float theValue);
+    float getViewAngle();
+    float getFovScale();
+    void setFovScale(float theValue);
     float getYaw();
     virtual ~DogCamera() {}
 };

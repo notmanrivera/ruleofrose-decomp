@@ -52,7 +52,7 @@ Menus, texts and films stay as they are.
 
 | Function | What it moves |
 |---|---|
-| `DogActor::vfunc12` | `m_poseCount`, the turn `m_rot_y_aar`, the pose (`blendPosture`, with `m_time` in `func_00116130`), `nextStep()` |
+| `DogActor::vfunc12` | `m_poseCount`, the turn `m_rot_y_aar`, the pose (`blendPosture`, with `m_time` in `stepTimer`), `nextStep()` |
 | `func_00139B4C` | `stepShadowCount()` |
 | `sceneDrawStrips` | life of the strips |
 | `sprStepMove`, `sprStepAnim`, `sprStepColor`, `sprDraw` | sprites of menus and bars: place, picture, colour, show and hide |

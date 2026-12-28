@@ -88,9 +88,19 @@ address	name	confidence	their_description
 0x0010f73c	DogActor::blinkOnce	medium	Starts a blink now, or cuts the wait for the next one [task 37]
 0x0010f7a0	DogActor::stopBlink	medium	Stops after the blink under way [task 37]
 0x0010f808	DogActor::holdEyesClosed	high	Closed eyes, no blinking [task 37]
-0x00114034	segmentContactCallback__FP8I3cQueryPvPUsPA3_fPfT4	medium	Publish segment contact normal and triangle (world conversion)
-0x001141c8	wallContactCallback__FP8I3cQueryPvPUsPA3_fPfT4	medium	Filter wall normals and publish cylinder result
-0x0011533c	DogModel::initMatrices	high	Allocate/init local/hierarchy matrices and node words; +0x12C/+0x130/+0x134, 0x84 bytes/node
+0x0010fac0	DogCamera::getViewAngle	high	The angle the picture is drawn with: m_fov through a curve given in steps of 15 degrees [task 37]
+0x0010fbd4	DogCamera::getFovScale	medium	m_fov as a multiple of the usual one (0.9015 radian) without the zoom option [task 37]
+0x0010fc08	DogCamera::setFovScale	medium	The inverse of getFovScale [task 37]
+0x00114034	segmentContactCallback	high	Collision callback: keeps the nearest contact, in the game's axes (R33: segmentContactCallback__FP8I3cQueryPvPUsPA3_fPfT4) [task 37]
+0x001141c8	wallContactCallback	high	The same for faces within 30 degrees of upright (R33: wallContactCallback__FP8I3cQueryPvPUsPA3_fPfT4) [task 37]
+0x00114d8c	DogModel::getAttachedPos	high	Position in the world: its parent's node, its parent, or its own [task 37]
+0x0011533c	DogModel::initMatrices	high	Allocates the node matrices and flags and fills them from the model [task 37]
+0x001154cc	DogModel::freeMatrices	high	Frees them [task 37]
+0x001160a8	DogModel::createTimer	high	Allocates the model's own timer (a loop of 5, step 0.01) [task 37]
+0x00116130	DogModel::stepTimer	high	One step of that timer, which goes round or stops at its end [task 37]
+0x00116b5c	DogTexInfo::addPicture	high	Enters a texture by name from a picture description (size, format, place in video memory), or finds it [task 37]
+0x001173d4	DogTexInfo::replaceTex	high	Texture theTo shows theFrom's picture from now on [task 37]
+0x0011756c	DogTexInfo::sendToDraw	high	Hands the texture list to i3d's draw and clears m_dirty [task 37]
 0x00117dc8	MagSystem::initSceneState	medium	Init rendering and mode/common-resource state via 117990 / 131840
 0x00117f80	MagSystem::selectResources	medium	Select original resource groups and mode data
 0x00119e1c	adjustGroundHeight	medium	Ground correction: query Y-60..Y+120, clamp -7..7

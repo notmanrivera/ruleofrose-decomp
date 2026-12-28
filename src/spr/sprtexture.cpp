@@ -378,7 +378,7 @@ extern "C" int func_0018FEBC(SprTexture *self)
         break;
     case 10:
         if (self->m_unk418 != 0) {
-            self->m_texInfo->func_0011756C(self->m_unk418);
+            self->m_texInfo->sendToDraw(self->m_unk418);
         }
         result = 1;
         break;

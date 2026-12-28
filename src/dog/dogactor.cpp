@@ -1081,7 +1081,7 @@ void DogActor::release(int theAll)
         ((DogActor *)m_original)->releaseOriginal(theAll);
         freeMotionTable();
         freePosture();
-        func_001154CC();
+        freeMatrices();
     } else {
         if (decRefCount() > 0) {
             m_hide = 1;
@@ -2668,7 +2668,7 @@ int DogActor::initPackage(BedPfh *thePfh, void *theTex, int theMode, int theFlag
 
 
     ASSERT(rrr>=0);
-    func_0011533C();
+    initMatrices();
     if (pfh.getNumFile() >= 2) {
         BedPfh motion(pfh.getFileTop(1));
         attachMotionPack(&motion, -1);
@@ -2764,7 +2764,7 @@ int DogActor::vfunc21(DogActor *theSrc)
     m_original = orig;
     m_id = theSrc->m_id;
     m_i3r_root = orig->m_i3r_root;
-    func_0011533C();
+    initMatrices();
     if (orig->m_motion_data && n > 0) {
         memcpy(m_motion_data, orig->m_motion_data, n * sizeof(DogMotionData));
         allocPosture(0);
@@ -3481,7 +3481,7 @@ int DogActor::blendPosture(int theStep)
     }
     convertLocalToModel((tag_I3dMatrixF4x4_s *)m_mat_model, (tag_I3dMatrixF4x4_s *)m_mat_local);
     if (m_timer) {
-        func_00116130();
+        stepTimer();
     }
     if (theStep) {
         nextStep();

@@ -94,7 +94,7 @@ float (*DogCamera::getViewMatrix())[4]
 // 0x0010FAC0: m_fov through a table in 15-degree steps (0 to 180 degrees
 // becomes 0 to 180, curved). r holds two values, as in the game: one
 // variable for both changes the register allocation.
-float DogCamera::func_0010FAC0()
+float DogCamera::getViewAngle()
 {
     float tbl[13] = {
         0.0f, 28.0f, 57.0f, 82.0f, 99.5f, 114.5f, 128.0f,
@@ -109,13 +109,13 @@ float DogCamera::func_0010FAC0()
 }
 
 // 0x0010FBD4
-float DogCamera::func_0010FBD4()
+float DogCamera::getFovScale()
 {
     return m_fov / m_zoom_ratio / 0.9015264f;
 }
 
-// 0x0010FC08: the inverse of func_0010FBD4.
-void DogCamera::func_0010FC08(float theValue)
+// 0x0010FC08: the inverse of getFovScale.
+void DogCamera::setFovScale(float theValue)
 {
     m_fov = theValue * m_zoom_ratio * 0.9015264f;
 }

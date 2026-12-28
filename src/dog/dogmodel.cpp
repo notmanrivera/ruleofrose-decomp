@@ -59,7 +59,7 @@ static inline void subVec(float *theOut, const float *a, const float *b)
 
 // 0x00114034: collision callback: keeps the nearest hit in the query's
 // DogModelHit, in the game's axes.
-static int func_00114034(I3cQuery *theQuery, void *, unsigned short *theTri, float (*theVert)[4],
+static int segmentContactCallback(I3cQuery *theQuery, void *, unsigned short *theTri, float (*theVert)[4],
                          float *theNormal, float *theHit)
 {
     DogModelHit *hit = (DogModelHit *)theQuery->m_user;
@@ -91,7 +91,7 @@ static int func_00114034(I3cQuery *theQuery, void *, unsigned short *theTri, flo
 
 // 0x001141C8: the same for walls: faces whose normal is within 60 degrees
 // of horizontal.
-static int func_001141C8(I3cQuery *theQuery, void *, unsigned short *theTri, float (*theVert)[4],
+static int wallContactCallback(I3cQuery *theQuery, void *, unsigned short *theTri, float (*theVert)[4],
                          float *theNormal, float *theHit)
 {
     DogModelHit *hit = (DogModelHit *)theQuery->m_user;
@@ -279,7 +279,7 @@ float DogModel::collide(DogModelHit *theHit, const float *theFrom, const float *
 
     ASSERT(m_colli_tbl);
     query.m_colli_tbl = m_colli_tbl;
-    query.m_func = func_00114034;
+    query.m_func = segmentContactCallback;
     query.m_unk20 = 1;
     theHit->m_node = -1;
     theHit->m_pos.m_w = -1.0f;
@@ -368,7 +368,7 @@ float DogModel::collideSphere(DogModelHit *theHit, const float *thePos, float th
 
     ASSERT(m_colli_tbl);
     query.m_colli_tbl = m_colli_tbl;
-    query.m_func = func_00114034;
+    query.m_func = segmentContactCallback;
     query.m_unk20 = 1;
     theHit->m_node = -1;
     theHit->m_pos.m_w = -1.0f;
@@ -453,7 +453,7 @@ float DogModel::getGroundY(const float *theFrom, const float *theTo)
 
     ASSERT(m_colli_tbl);
     query.m_colli_tbl = m_colli_tbl;
-    query.m_func = func_00114034;
+    query.m_func = segmentContactCallback;
     query.m_user = &hit;
     query.m_unk14 = 0;
     int ng = get_nGroup();
@@ -547,7 +547,7 @@ float DogModel::collideWall(const float *theFrom, const float *theTo, float theR
     }
     query.m_colli_tbl = m_colli_tbl;
     query.m_group = -1;
-    query.m_func = func_001141C8;
+    query.m_func = wallContactCallback;
     query.m_unk20 = 1;
     query.m_unk14 = 0;
     query.m_user = theHit;
@@ -688,7 +688,7 @@ void DogModel::vfunc05(tag_I3rRoot_s *theRoot)
 
 // 0x00114D8C: the model's position: on its parent's attach node, its
 // parent's, or its own.
-void DogModel::func_00114D8C(u_long128 *thePos)
+void DogModel::getAttachedPos(u_long128 *thePos)
 {
     DogEntityEx *parent = m_parent;
     if (parent) {
@@ -1045,7 +1045,7 @@ void DogModel::setBillboard(int theMode)
 
 
 // 0x0011533C: the node matrices and flags, from the model's own.
-void DogModel::func_0011533C()
+void DogModel::initMatrices()
 {
     if (isAlive() && !m_mat_local) {
         int n = func_0022B370(m_i3r_root);
@@ -1060,7 +1060,7 @@ void DogModel::func_0011533C()
 }
 
 // 0x001154CC
-void DogModel::func_001154CC()
+void DogModel::freeMatrices()
 {
     if (m_mat_local) {
         D_006E9800.free(m_mat_local);
@@ -1357,9 +1357,9 @@ int DogModel::vfunc15(void *theData, void *theA, void *theB)
         func_0022C1D8(m_i3c_root, 1);
     }
     if (!m_mat_model) {
-        func_0011533C();
+        initMatrices();
     }
-    func_0011533C();
+    initMatrices();
     m_load_flag = LOAD_DATA;
     m_ref_count = 1;
     m_tex_info = (DogTexInfo *)theData;
@@ -1443,7 +1443,7 @@ int DogModel::vfunc14(void *theTex, BedPfh *thePfh, int theA, int theB)
             func_0022B330((tag_I3rRoot_s *)m_unk120);
         }
     }
-    func_0011533C();
+    initMatrices();
     m_load_flag = LOAD_DATA;
     m_ref_count = 1;
     m_tex_info = (DogTexInfo *)theTex;
@@ -1684,7 +1684,7 @@ float DogModel::getClipRadius()
 }
 
 // 0x001160A8
-void DogModel::func_001160A8()
+void DogModel::createTimer()
 {
     if (!m_timer) {
         m_timer = (DogModelTimer *)D_006E9800.alloc(sizeof(DogModelTimer), -1);
@@ -1698,7 +1698,7 @@ void DogModel::func_001160A8()
 }
 
 // 0x00116130
-void DogModel::func_00116130()
+void DogModel::stepTimer()
 {
     if (m_timer) {
         m_timer->m_time += m_timer->m_step;

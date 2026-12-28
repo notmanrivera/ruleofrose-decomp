@@ -30,7 +30,7 @@ public:
     int m_num_tex;                  // +0x04: entries in use, empty ones too
     tag_I3dTexInfo_s *m_tex_info;   // +0x08: m_max_tex of them
     DogTexData *m_tex_data;         // +0x0C: m_max_tex of them
-    int m_dirty;                    // +0x10: changed since func_0011756C
+    int m_dirty;                    // +0x10: changed since sendToDraw
     int m_unk14;                    // +0x14: 255, 220, 152 by default;
     int m_unk18;                    // +0x18: passed to func_0010559C with
     int m_unk1C;                    // +0x1C: each TM2 (loadPack)
@@ -45,13 +45,13 @@ public:
     void releaseTex(int theN);
     void releaseModel(DogModel *theModel);
     void releasePack(void *thePack);
-    int func_00116B5C(void *theSrc, const char *theName);
+    int addPicture(void *theSrc, const char *theName);
     int loadTM2(const char *theTexName, void *theTM2, int theFlags, int theTcc);
     int loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, int theTint);
-    void func_001173D4(const char *theTo, const char *theFrom);
+    void replaceTex(const char *theTo, const char *theFrom);
     void func_001174BC();
     void setTcc(int theNo, int theTcc);
-    void func_0011756C(void *p);
+    void sendToDraw(void *p);
     void func_0011764C();
 };
 

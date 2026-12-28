@@ -348,7 +348,7 @@ void MagScene::func_00131840()
     func_0013F4D0(-1);
     m_life_man.init();
     m_tex_info.create(0x100);
-    m_tex_info.func_00116B5C(D_002ED500, "shadow01");
+    m_tex_info.addPicture(D_002ED500, "shadow01");
     m_fogBlock.m_unk41 = 3;
     m_fogBlock.m_unk40 = 1;
     for (int i = 0; i < 4; i++) {

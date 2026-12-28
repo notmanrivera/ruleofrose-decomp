@@ -194,7 +194,7 @@ extern "C" void func_00140B20(MagScene *arg0, int arg1) {
     }
     if (tex == -1) {
         MagSceneFocusTexName buf = D_002EEB10;
-        int idx = arg0->m_tex_info.func_00116B5C(&buf, "efffocus");
+        int idx = arg0->m_tex_info.addPicture(&buf, "efffocus");
         arg0->m_focus.m_tex = idx;
         if (idx == tex) {
             ror_assert("mag/magscenefocus.cpp", 0x89, "m_focus.m_texindex != -1");
