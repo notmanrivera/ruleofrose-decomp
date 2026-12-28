@@ -739,3 +739,24 @@ void func_00237640(I3dMatrix out, const I3dMatrix matrix, const I3dVector delta)
 {
     translate37640.run(out, matrix, delta);
 }
+
+static unsigned int scaleAxes(void *out, const void *first, const void *second)
+{
+    const I3dMatrix &matrix = *(const I3dMatrix *)first;
+    const I3dVector &scale = *(const I3dVector *)second;
+    I3dMatrix result;
+    for (int row = 0; row < 3; ++row)
+        for (int lane = 0; lane < 4; ++lane)
+            result[row][lane] = vuMul(matrix[row][lane], scale[row]);
+    memcpy(result[3], matrix[3], sizeof(I3dVector));
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel scale37A78(0x00237A78, I3dKernel::Memory, sizeof(I3dMatrix),
+                                   sizeof(I3dMatrix), sizeof(I3dVector), scaleAxes);
+
+void func_00237A78(I3dMatrix out, I3dMatrix matrix, const I3dVector scale)
+{
+    scale37A78.run(out, matrix, scale);
+}
