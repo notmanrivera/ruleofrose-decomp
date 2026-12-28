@@ -71,6 +71,10 @@ jobs:
         run: cmake --build build/port
       - name: Smoke test (headless, no ELF, no disc)
         run: port/tools/smoke.sh build/port/rorpc build/port/rorpc-smoke.log
+      - name: Arithmetic (port/tests/arith.cpp, the same on every processor)
+        run: |
+          cmake --build build/port --target arith arith-plain
+          port/tests/arith.sh build/port
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -114,6 +118,12 @@ jobs:
         run: cmake --build build/port-arm
       - name: Smoke test under qemu-arm (headless, no ELF, no disc)
         run: port/tools/smoke.sh build/port-arm/rorpc build/port-arm/rorpc-smoke.log
+        env:
+          ROR_RUN: qemu-arm -L /usr/arm-linux-gnueabihf
+      - name: Arithmetic, against what x86 gives
+        run: |
+          cmake --build build/port-arm --target arith arith-plain
+          port/tests/arith.sh build/port-arm
         env:
           ROR_RUN: qemu-arm -L /usr/arm-linux-gnueabihf
       - uses: actions/upload-artifact@v4

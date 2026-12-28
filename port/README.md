@@ -502,5 +502,10 @@ usual reasons:
 With `--aapcs`, `call_check.py` tells which of its rows also go wrong on ARM,
 where a missing argument moves the others in fewer cases.
 
+`tests/arith.sh BUILD_DIR` compares the runtime's arithmetic (vector units, the
+bridge's EE, UNPACK, the GS) with `tests/arith.sums`, which every processor must
+give; first `cmake --build BUILD_DIR --target arith arith-plain`. After a change
+that is meant to alter a result, `--write` makes the new sums.
+
 For a wrong picture, `--gs-trace N:FILE` lists what the GS and VIF1 received
 in the two vsyncs before vsync N.
