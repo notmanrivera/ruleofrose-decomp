@@ -178,7 +178,7 @@ static inline void setVec4(float *v, float x, float y, float z, float w) { v[0] 
 
 static inline MagFogParam *sceneFog(MagScene *scene) { return &scene->m_fogBlock.m_cur; }
 static inline void setStep(TskFrameFunc *t, int on) { if (on) t->m_step = 200; else t->m_step = 100; }
-extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, int theArg)
+extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, int theArg)
 {
     *(void **)arg0 = (void *)&_vt$12TskFrameFunc;
     arg0->m_type = theType;
@@ -418,7 +418,7 @@ int TskFrameFunc::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-extern "C" int func_001F27E0(TskFrameFunc *arg0)
+extern "C" int frameFuncKeyHole1In(TskFrameFunc *arg0)
 {
     int arr[8];
     int state = arg0->m_step;
@@ -453,7 +453,7 @@ extern "C" int func_001F27E0(TskFrameFunc *arg0)
 }
 
 
-extern "C" int func_001F2920(TskFrameFunc *arg0)
+extern "C" int frameFuncKeyHole1Out(TskFrameFunc *arg0)
 {
     int arr[8];
     switch (arg0->m_step) {
@@ -489,7 +489,7 @@ extern "C" int func_001F2920(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" int func_001F2A84(TskFrameFunc *arg0)
+extern "C" int frameFuncKeyHole2In(TskFrameFunc *arg0)
 {
     int arr[8];
     switch (arg0->m_step) {
@@ -522,7 +522,7 @@ extern "C" int func_001F2A84(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" int func_001F2BCC(TskFrameFunc *arg0)
+extern "C" int frameFuncKeyHole2Out(TskFrameFunc *arg0)
 {
     int arr[8];
     switch (arg0->m_step) {
@@ -593,7 +593,7 @@ extern "C" int func_001F2D38(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" int func_001F2EC4(TskFrameFunc *arg0)
+extern "C" int frameFuncOpenDoor(TskFrameFunc *arg0)
 {
     if (arg0->m_step == 0x64) {
         return gamIsMotionDone(&D_007812C0, arg0->m_param.u[0]) != 0;
@@ -610,7 +610,7 @@ extern "C" void func_001F438C(TskMovie *, const char *);
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" int func_001F2F0C(TskFrameFunc *arg0)
+extern "C" int frameFuncDeath(TskFrameFunc *arg0)
 {
     TskVec4 pos;
     TskVec4 probe;
@@ -698,7 +698,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" int func_001F34C8(TskFrameFunc *arg0)
+extern "C" int frameFuncPicture(TskFrameFunc *arg0)
 {
     switch (arg0->m_step) {
     case 100:
@@ -745,7 +745,7 @@ extern "C" int func_001F34C8(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" int func_001F370C(TskFrameFunc *arg0)
+extern "C" int frameFuncSelect(TskFrameFunc *arg0)
 {
     if (mnuSelectStep(arg0->m_mnuSub,
                           (int)MagSystem::m_current_system->m_pad) != 0) {
@@ -755,7 +755,7 @@ extern "C" int func_001F370C(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" int func_001F3760()
+extern "C" int frameFuncEndItemUse()
 {
     gamEndItemUse(&D_007812C0, 1);
     return 1;
@@ -840,7 +840,7 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" int func_001F3B3C()
+extern "C" int frameFuncResetPcRot()
 {
     float rotation[4];
     memset(rotation, 0, sizeof(rotation));
@@ -848,7 +848,7 @@ extern "C" int func_001F3B3C()
     return 1;
 }
 
-extern "C" int func_001F3B74(TskFrameFunc *arg0)
+extern "C" int frameFuncScriptJump(TskFrameFunc *arg0)
 {
     int temp_v1;
 
@@ -872,7 +872,7 @@ block_6:
     }
 }
 
-extern "C" int func_001F3C44(TskFrameFunc *arg0)
+extern "C" int frameFuncFadeFog(TskFrameFunc *arg0)
 {
     float stack[8];
     int temp_v1;
@@ -916,7 +916,7 @@ extern "C" int func_001F3D90()
 
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int cineScoHide(S2dCineSco *, int);
-extern "C" int func_001F3D98(TskFrameFunc *arg0)
+extern "C" int frameFuncGetItem(TskFrameFunc *arg0)
 {
     int data[16];
     switch (arg0->m_step) {
@@ -987,7 +987,7 @@ int TskGenFrameFunc::exec(int, int, void *)
     return (arg0->*(arg0->m_func))();
 }
 
-extern "C" int func_001F415C(TskGenFrameFunc *arg0)
+extern "C" int genFrameFuncPlaySe(TskGenFrameFunc *arg0)
 {
     sndPlaySe(&D_007B2580, arg0->m_param);
     return 1;

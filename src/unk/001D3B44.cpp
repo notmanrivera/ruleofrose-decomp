@@ -21,7 +21,7 @@ extern "C" void gamEndItemUse(GamMan *, int);
 extern "C" void func_001D4370(GamMan *, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 extern "C" void scrStartSingle(ScrMan *, unsigned int, int, int, int);
-extern "C" void func_001F184C(TskFrameFunc *, int, void *, int) ASM_NOTHROW;
+extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int) ASM_NOTHROW;
 struct GamSndMan;
 struct GamTaskMan;
 struct Tbl2_4370 {
@@ -266,7 +266,7 @@ extern "C" void func_001D3B44(GamMan *self)
 
     int prio = D_007A3D80.m_base.m_stepCount + 1;
     TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
-    func_001F184C(task, 9, 0, 0);
+    frameFuncCtor(task, 9, 0, 0);
     taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
     func_001D4370(self, noFlag && !self->chkSysFlg2(0x80000));
     if (self->m_sysFlg & 4) {
@@ -342,7 +342,7 @@ extern "C" void func_001D4540(GamMan *arg0)
 
     int prio = D_007A3D80.m_base.m_stepCount + 1;
     TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
-    func_001F184C(task, 0x11, 0, 0);
+    frameFuncCtor(task, 0x11, 0, 0);
     taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
 
     if (a != 0 && b != 0 && (arg0->m_sysFlg & 0x8000) == 0) {

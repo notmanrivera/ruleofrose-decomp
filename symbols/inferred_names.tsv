@@ -1662,7 +1662,21 @@ address	name	confidence	their_description
 0x001eec4c	movePhysicStep	high	One step of a thrown or falling thing, m_frame / 30 seconds after its start [task 34]
 0x001f090c	chrRotStep	high	One step of a TskChrRot: yaw + m_unk34, m_unk38 times [task 34]
 0x001f0b50	chrRotCheckDone	high	Ends the turn when the actor faces the angle within 0.1 radian [task 34]
-0x001f184c	newTaskByKind	medium	Task-kind dispatch through jump table 0x2FE420
+0x001f184c	frameFuncCtor	high	Constructor by type: parameters, first state and the function to run (R33: newTaskByKind) [task 37]
+0x001f27e0	frameFuncKeyHole1In	high	Type 2: fades to black, then opens the keyhole of kind 1 [task 37]
+0x001f2920	frameFuncKeyHole1Out	high	Type 3: closes the keyhole of kind 1, then fades in from black [task 37]
+0x001f2a84	frameFuncKeyHole2In	high	Type 4: fades to black, then opens the keyhole of kind 2 [task 37]
+0x001f2bcc	frameFuncKeyHole2Out	high	Type 5: closes the keyhole of kind 2, then fades in from black [task 37]
+0x001f2ec4	frameFuncOpenDoor	high	Type 7: waits for the end of the motion that opens a door [task 37]
+0x001f2f0c	frameFuncDeath	high	Type 14: falling, black, DEATH_J.PSS or none, then asks for the jump to try again [task 37]
+0x001f34c8	frameFuncPicture	high	Types 15 and 16: shows a picture of S2dBg, or takes it away [task 37]
+0x001f370c	frameFuncSelect	high	Type 8: runs a choice window and keeps its result [task 37]
+0x001f3760	frameFuncEndItemUse	high	Type 9: gamEndItemUse on the next frame [task 37]
+0x001f3b3c	frameFuncResetPcRot	high	Type 10: turns the player to 0 [task 37]
+0x001f3b74	frameFuncScriptJump	high	Type 11: runs a script to its end and asks for a jump [task 37]
+0x001f3c44	frameFuncFadeFog	high	Type 12: mixes the fog from one set of values to another [task 37]
+0x001f3d98	frameFuncGetItem	high	Type 19: the message of an item found, the item menu when the bag is full, then the item [task 37]
+0x001f415c	genFrameFuncPlaySe	high	Plays the sound it was made with [task 37]
 0x001f4918	seqEventGrowCol	high	Touch area of an object grows to full size over m_frameMax steps [task 34]
 0x001f4a24	TskMsgMan::TskMsgMan	high	Init two embedded text controllers and kind-4 message task
 0x001f4f5c	exec__10TskMsgManiiPv (vfunc_04)	high	CmnITask slot 4 is exec (exact linkonce exec__11PLScenePlayiiPv; Duet 2026-12); R33 had update

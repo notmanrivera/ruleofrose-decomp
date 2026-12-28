@@ -49,7 +49,7 @@ extern "C" int func_0010423C(int, int);
 extern "C" int func_0010426C(int, int, int);
 extern "C" int func_00104438(int, int, int, int);
 extern "C" float atan2f(float, float);
-extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
+extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" const int D_002FEEA0[];
 
 TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
@@ -683,7 +683,7 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
         func_00131690(D_006E9840.getScene(), 3, react);
         if (taskIsAlive(&D_007A3D80, *taskID) == 0) {
             TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
-            func_001F184C(task, 0xE, reinterpret_cast<void *>(mode), 0);
+            frameFuncCtor(task, 0xE, reinterpret_cast<void *>(mode), 0);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, taskID, 0x11);
         }
     }

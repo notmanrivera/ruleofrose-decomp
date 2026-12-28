@@ -84,7 +84,7 @@ extern "C" void trgStopAll(GamTrgMan *);
 extern "C" void trgRestart(GamTrgMan *);
 extern "C" void trgAddFlag(GamTrgMan *, int, unsigned int);
 extern "C" void func_001F0F9C(unsigned int, float, float);
-extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
+extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" void func_001F438C(TskMovie *, const char *);
 extern "C" int stepsForTurn(float, float);
 extern "C" int func_001FBC0C(TskCamera *, int, void *);
@@ -526,7 +526,7 @@ extern "C" int vmMessage(int arg0, int arg1, int arg2)
         base = &D_007812C0;
         base->m_sysFlg2 = (int) (base->m_sysFlg2 | 0x80000);
         temp_v0 = (int)operator new(0x80);
-        func_001F184C((TskFrameFunc *)temp_v0, 0x15, 0, 0);
+        frameFuncCtor((TskFrameFunc *)temp_v0, 0x15, 0, 0);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, &base->m_itemUseTaskID, 0x11);
         break;
     case 21:
@@ -769,7 +769,7 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
             sceneFadeFog(D_006E9840.getScene(), &fog, 0);
         } else {
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
-            func_001F184C(task, 0xC, &fog, theVal2);
+            frameFuncCtor(task, 0xC, &fog, theVal2);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         }
         break;
@@ -1091,7 +1091,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         fade[1] = theArg2;
         fade[2] = theArg3;
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
-        func_001F184C(task, 0x13, fade, 0);
+        frameFuncCtor(task, 0x13, fade, 0);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
         break;
     }
@@ -1200,7 +1200,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         break;
     case 101: {
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
-        func_001F184C(task, 7, (void *)theArg1, 0);
+        frameFuncCtor(task, 7, (void *)theArg1, 0);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
         break;
     }
@@ -1221,13 +1221,13 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         break;
     case 300: {
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
-        func_001F184C(task, 0xF, (void *)theArg1, 0x1E);
+        frameFuncCtor(task, 0xF, (void *)theArg1, 0x1E);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
         break;
     }
     case 301: {
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
-        func_001F184C(task, 0x10, 0, 0x1E);
+        frameFuncCtor(task, 0x10, 0, 0x1E);
         taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
         break;
     }
@@ -1707,7 +1707,7 @@ extern "C" int vmDialog(unsigned int arg0, int arg1, int arg2, int arg3, int arg
         params[2] = arg3;
         params[3] = arg4;
         p = (int)operator new(0x80);
-        func_001F184C((TskFrameFunc *)p, 8, (void *)((int)params), 0);
+        frameFuncCtor((TskFrameFunc *)p, 8, (void *)((int)params), 0);
         base11 = (int)&D_007812C0;
         base11 += 0x222AC;
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)p, 0, (int *)base11, 0x11);
@@ -1721,7 +1721,7 @@ extern "C" int vmDialog(unsigned int arg0, int arg1, int arg2, int arg3, int arg
         params[2] = arg3;
         params[3] = arg4;
         p = (int)operator new(0x80);
-        func_001F184C((TskFrameFunc *)p, 8, (void *)((int)params), 0);
+        frameFuncCtor((TskFrameFunc *)p, 8, (void *)((int)params), 0);
         base11 = (int)&D_007812C0;
         base11 += 0x222A4;
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)p, 0, (int *)base11, 0x11);
@@ -1892,7 +1892,7 @@ extern "C" int vmUnload(unsigned int arg0, int arg1)
 
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 
-// The change of area a frame task is asked to make (func_001F184C, kind 11).
+// The change of area a frame task is asked to make (frameFuncCtor, kind 11).
 struct ScrJumpArg {
     int m_area;                         // +0x00
     int m_act;                          // +0x04
@@ -1920,7 +1920,7 @@ extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
             arg.m_unk08 = theArg;
             arg.m_unk0C = 0xCCCCCCCC;
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
-            func_001F184C(task, 0xB, &arg, 0);
+            frameFuncCtor(task, 0xB, &arg, 0);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         } else {
             gamRequestJump(man, 2, theArg, 0, -1, 0xCCCCCCCC);
@@ -1940,7 +1940,7 @@ extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
             arg.m_unk08 = theArg;
             arg.m_unk0C = theArg2;
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
-            func_001F184C(task, 0xB, &arg, 0);
+            frameFuncCtor(task, 0xB, &arg, 0);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         } else {
             gamRequestJump(man, 2, theArg, 0, -1, theArg2);
@@ -2051,7 +2051,7 @@ extern "C" int vmFade(unsigned int arg0, int arg1)
         var_a1 = 5;
 block_21:
         data6 = (int)&stack.sp10;
-        func_001F184C((TskFrameFunc *)var_v0, var_a1, (void *)data6, 0);
+        frameFuncCtor((TskFrameFunc *)var_v0, var_a1, (void *)data6, 0);
         base11 = (int)&D_007812C0;
         base11 += 0x222AC;
         taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)var_v0, 0, (int *)base11, 0x11);

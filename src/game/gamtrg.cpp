@@ -3494,7 +3494,7 @@ struct HfmCmdArg;
 extern "C" int func_00144A40(HfmCmdArg *);
 extern "C" int func_001445C8();
 extern "C" int func_001445D0();
-extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
+extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" void gamHoldPcMotion(GamMan *);
 extern "C" void gamControlOn(GamMan *, int);
 extern float D_002D8F64;
@@ -4053,7 +4053,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 D_007812C0.setSysFlg2(0x400800);
                 int prio = D_007A3D80.m_base.m_stepCount + 0x10;
                 TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
-                func_001F184C(task, 0x16, 0, 0);
+                frameFuncCtor(task, 0x16, 0, 0);
                 taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
             }
             scrRunNamed(&D_007A4440, (*act).m_unk30, (*act).m_unk34, (*act).m_unk44, 2, 0, (*act).m_id, D_002FD640);

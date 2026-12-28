@@ -50,7 +50,7 @@ are checks, not accesses, and never count.
    - an alias: an `extern` giving a game symbol another name, `extern "C"
      int Xiii_func_001E7D7C(int, int) asm("taskIsAlive");` or `extern int
      D_x_v2 asm("D_007812C0");`;
-   - a `(...)` prototype: `extern "C" int func_001F184C(...);` hides the
+   - a `(...)` prototype: `extern "C" int frameFuncCtor(...);` hides the
      real parameters, and a call through it is undefined behaviour on a PC
      (floats are promoted to double). Real variadic functions name a first
      parameter (`int printf(const char *, ...)`) and do not count;

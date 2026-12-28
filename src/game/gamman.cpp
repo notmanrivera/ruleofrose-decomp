@@ -221,7 +221,7 @@ struct GamList16 {
     int size() const { return m_used.m_num; }
     void clear() { m_free.splice(m_used); }
 };
-extern "C" void func_001F184C(TskFrameFunc *, int, void *, int);
+extern "C" void frameFuncCtor(TskFrameFunc *, int, void *, int);
 extern "C" void func_001D5DA0(GamMan *, unsigned int);
 extern "C" void func_001D3588(GamMan *);
 struct Item1A6C0 {
@@ -1706,7 +1706,7 @@ extern "C" void gamEndItemUse(GamMan *arg0, int arg1)
     D_007812C0.unsetSysFlg2(0x80);
     if ((arg0->chkSysFlg2(0x80000)) && (taskIsAlive((GamTaskMan *)&D_007A3D80, arg0->m_itemUseTaskID) == 0)) {
         int temp_v0 = (int)__builtin_new(0x80);
-        func_001F184C(reinterpret_cast<TskFrameFunc *>(temp_v0), 0x15, 0, 0);
+        frameFuncCtor(reinterpret_cast<TskFrameFunc *>(temp_v0), 0x15, 0, 0);
         taskAdd((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, (int *)&arg0->m_itemUseTaskID, 0x11);
     }
 }

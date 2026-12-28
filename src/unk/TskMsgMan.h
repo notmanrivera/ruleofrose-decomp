@@ -387,22 +387,22 @@ public:
     unsigned char m_pad68[0x18];
 
     // What m_func runs for each m_type (15 and 16 share one).
-    int execType2() asm("func_001F27E0");
-    int execType3() asm("func_001F2920");
-    int execType4() asm("func_001F2A84");
-    int execType5() asm("func_001F2BCC");
+    int execType2() asm("frameFuncKeyHole1In");
+    int execType3() asm("frameFuncKeyHole1Out");
+    int execType4() asm("frameFuncKeyHole2In");
+    int execType5() asm("frameFuncKeyHole2Out");
     int execType6() asm("func_001F2D38");
-    int execType7() asm("func_001F2EC4");
-    int execType8() asm("func_001F370C");
-    int execType9() asm("func_001F3760");
-    int execType10() asm("func_001F3B3C");
-    int execType11() asm("func_001F3B74");
-    int execType12() asm("func_001F3C44");
-    int execType14() asm("func_001F2F0C");
-    int execType15() asm("func_001F34C8");
+    int execType7() asm("frameFuncOpenDoor");
+    int execType8() asm("frameFuncSelect");
+    int execType9() asm("frameFuncEndItemUse");
+    int execType10() asm("frameFuncResetPcRot");
+    int execType11() asm("frameFuncScriptJump");
+    int execType12() asm("frameFuncFadeFog");
+    int execType14() asm("frameFuncDeath");
+    int execType15() asm("frameFuncPicture");
     int execType17() asm("func_001F3788");
     int execType18() asm("func_001F3D90");
-    int execType19() asm("func_001F3D98");
+    int execType19() asm("frameFuncGetItem");
     int execType21() asm("func_001F3824");
     int execType22() asm("func_001F37B8");
 
