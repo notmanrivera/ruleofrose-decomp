@@ -259,7 +259,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenecamera", D_002EE768);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenecamera", D_002EE778);
 
-extern "C" void func_0013D240(MagScene *self, float fparg0)
+extern "C" void camPathSettle(MagScene *self, float fparg0)
 {
     if ((unsigned int)(self->m_cam_mode - 3) < 2U && self->m_cam_actor >= 0) {
         if (isAliveModel(&self->m_actor[self->m_cam_actor])) {
@@ -323,7 +323,7 @@ extern "C" int func_0013D5AC__8MagScenePi(MagScene *arg0, int *arg1)
 }
 
 
-extern "C" void func_0013D5E4(MagScene *self)
+extern "C" void camPathSwitch(MagScene *self)
 {
     if ((unsigned int)(self->m_cam_mode - 3) < 2U && self->m_cam_actor >= 0) {
         if (isAliveModel(&self->m_actor[self->m_cam_actor])) {

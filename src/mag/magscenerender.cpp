@@ -493,7 +493,7 @@ extern const float D_002EE190[4];
 extern const char D_002EE1A0[];
 extern const float D_002EE1C0[4];
 extern float D_006646F0[][256][4];
-extern "C" void func_0013AD24(MagScene *scene, I3dRenderStage *arg1)
+extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *arg1)
 {
     int i;
     int found = 0;
@@ -885,7 +885,7 @@ void MagScene::func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     // One variable for every stage below: their asserts name it differently.
     I3dRenderStage *pStage = renderstage[0];
     if (res & 1) {
-        func_0013AD24(this, pStage);
+        sceneDrawStrips(this, pStage);
         func_001406B8(this, theDraw);
         func_0013B20C(this, pStage);
         m_life_man.render(pStage, 0);

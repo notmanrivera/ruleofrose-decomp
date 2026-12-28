@@ -474,7 +474,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA2C0);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA2D0);
 
-extern "C" void func_0011D06C(MagLifePC *self)
+extern "C" void pcStartReload(MagLifePC *self)
 {
     func_001C870C(&D_007812C0, -1);
     if (self->m_unk118 > 0) {

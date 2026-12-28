@@ -13,7 +13,7 @@ void vecTurnY(float *theVec, float theAngle);
 extern "C" float func_00133658(MagScene *, DogModelHit *, const float *, float);
 extern const char D_002EBB70[];
 extern "C" void func_001249B4(MagLifeBwn *);
-extern "C" void func_00125368(MagLifeBwn *);
+extern "C" void bwnReturnToFloor(MagLifeBwn *);
 extern int D_002EBB40[];
 struct MagLifeBwnModeV {
     virtual void vfunc01(MagLifeBwn *);
@@ -21,7 +21,7 @@ struct MagLifeBwnModeV {
     virtual void vfunc03();
     virtual int vfunc04(MagLifeBwn *, int);
 };
-extern "C" void func_0012481C(MagLifeBwn *, int, float);
+extern "C" void bwnBlendSubMotion(MagLifeBwn *, int, float);
 extern "C" int func_00103F38();
 extern "C" int func_00103F08();
 extern "C" void func_00103EDC(int);
@@ -828,7 +828,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBA08);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwn", D_002EBA18);
 
-extern "C" void func_0012481C(MagLifeBwn *arg0, int theMotion, float theRatio)
+extern "C" void bwnBlendSubMotion(MagLifeBwn *arg0, int theMotion, float theRatio)
 {
     MagBwnMotions motions = D_002EBA18;
     DogActor *actor = arg0->m_actor;
@@ -1015,7 +1015,7 @@ extern "C" void live__10MagLifeBwn(MagLifeBwn *arg0)
             arg0->m_unkCAC++;
         }
     }
-    func_00125368(arg0);
+    bwnReturnToFloor(arg0);
 }
 
 extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *arg0)
@@ -1023,7 +1023,7 @@ extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *arg0)
     arg0->MagLifeControlChara::reset4MapJump();
     arg0->message(0, 0, 0);
     arg0->func_0011A130();
-    func_0012481C(arg0, -1, 0.0f);
+    bwnBlendSubMotion(arg0, -1, 0.0f);
     arg0->m_unkCAC = 0;
     arg0->m_unkCD0 = -1;
     int maxHp = func_00103F38() / 5;
@@ -1123,7 +1123,7 @@ extern "C" int func_001252C4(MagLifeBwn *)
     return var_v0;
 }
 
-extern "C" void func_00125368(MagLifeBwn *arg0)
+extern "C" void bwnReturnToFloor(MagLifeBwn *arg0)
 {
     DogVector pos = arg0->m_actor->m_pos;
     if (arg0->m_unkCD0 < 0) {

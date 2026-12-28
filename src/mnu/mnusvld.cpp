@@ -607,7 +607,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         self->m_step = 4;
         self->m_unk24F4 = 1;
         self->m_sys = (int)MagSystem::m_current_system;
-        func_00131184(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
+        requestFadeIn(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
         MnuRpk *rpk = &self->m_rpk;
         func_0018F09C(rpk);
         func_0018F060(rpk);

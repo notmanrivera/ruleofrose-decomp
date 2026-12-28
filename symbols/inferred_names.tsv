@@ -2,6 +2,7 @@
 # from the Rule of Rose native Mac port's routine tables (used with their team's permission),
 # each checked against our asm. tools/ctxcard.py shows them; use one in code only as a
 # placeholder-quality name, never as an original identifier.
+# Rows marked [task 34] were read in our own source for notes/FRAME_STEPS.tsv; (R33: name) is the row they replace.
 address	name	confidence	their_description
 0x0010c568	DogActor::attachMotionPack	high	Attach one of four motion banks, build 0x20-byte clip records
 0x0010cd5c	DogActor::initPackage	high	Mode 2 copies declared package size, retains allocation; model/motion callbacks
@@ -14,18 +15,26 @@ address	name	confidence	their_description
 0x00117dc8	MagSystem::initSceneState	medium	Init rendering and mode/common-resource state via 117990 / 131840
 0x00117f80	MagSystem::selectResources	medium	Select original resource groups and mode data
 0x00119e1c	adjustGroundHeight	medium	Ground correction: query Y-60..Y+120, clamp -7..7
+0x0011ac24	pcReadMoveStick	high	Reads the left stick into MagLifePC; 0 = still, 1 = walk, 2 = run (pushed past 0.97 and not badly hurt) [task 34]
 0x0011b07c	startPickup	high	Collect nearby pickup, request player mode 0x13; radius 50, ten slots
+0x0011be00	pcRecoverStamina	high	m_stamina + 1, kept in 0..1000 [task 34]
 0x0011c64c	collectPickupItems	high	Query placed category-5 items, check height and character ID
 0x0011cbf4	canAcquireItem	high	Delegate acquisition-capacity check to 1C8CA4 with shared state
 0x0011cc14	acquirePickupItem	medium	Add item, publish script fields, remove placed object
+0x0011d06c	pcStartReload	medium	Drops the spent shells (effect kind 0x27, m_num of them) and plays the gun's "reload" motion [task 34]
 0x0011ea04	probeForwardCylinder	medium	Prepare forward-position vertical cylinder (radius 25, Y-95)
 0x0011ee00	resolveMotionMove	medium	Resolve clip-derived motion against world queries (+0x210=45, +0x214=20)
-0x00120668	getRootMotion	medium	Obtain rotate and resolve clip displacement
-0x001207a8	updateRootMotion	medium	Root motion update into movement resolver 120788 -> 11EE00
+0x0011f9f8	pcQuickTurn	medium	A flick of the stick (change above a limit) starts a turn toward it, seen from the camera [task 34]
+0x00120668	pcMoveByMotion	high	Travel of the playing motion for one step, turned by the actor's yaw and added to it (R33: getRootMotion) [task 34]
+0x001207a8	pcModeMoveByMotion	high	The same for a MagLifePCMode, scaled by the health factor (R33: updateRootMotion) [task 34]
+0x00120dec	pcModeTurnToStick	medium	Turns to the stick's yaw, at most 0.2 radian a step (0.14 when badly hurt), then moves by the motion [task 34]
+0x00121604	pcAtkTurnStep	high	-0.1, 0 or 0.1 radian toward an angle; 0 within 0.05 and beyond a quarter turn [task 34]
+0x0012481c	bwnBlendSubMotion	medium	Sets sub motion 0 of Brown to one of a list and blends it to a ratio over 20 steps [task 34]
+0x00125368	bwnReturnToFloor	medium	Looks for the nearest floor cell around Brown, one unit farther each step [task 34]
 0x0012f080	resetFade	medium	Set fade component state 4 and secondary state -1
 0x0012f128	MagLifeFader::render	medium	Fader draw
 0x00130de0	MagLifeNoise::setNoiseLevel	medium	Store scalar at object +0x30
-0x00131184	requestFadeIn	medium	VM fade request: selector 1 fade in (0x131184)
+0x00131184	requestFadeIn	high	Request 2, or 2 with bit 4 set: fade in of the picture over arg1 steps; func_001311BC is its fade out [task 34]
 0x001311bc	requestFadeOut	medium	VM fade request: selector 2 fade out (0x1311bc)
 0x001311f4	processFadeRequest	medium	Fade request lifecycle: clear request selector (+0x43700) to -1 on cancel
 0x00131550	getFadeState	high	Query selected fade component; selector -1 means no fade
@@ -33,13 +42,22 @@ address	name	confidence	their_description
 0x00131a28	MagScene::initCommonResources	medium	mode-common-resources-init
 0x0013262c	MagScene::updateActors	high	Conditional update across 128 slots (stride 0x4D0, flags +0x29120)
 0x001327dc	MagScene::updateNormal	medium	State 1 normal-update branch of the mode (0x6FBD80)
+0x001333c0	sceneSetMotionSpeed	high	Main speed of an actor's motion, given in frames per second (times 1/60) [task 34]
 0x00133454	MagScene::collideSegment	high	World segment query: pick active collision background (+0x29890) and query
 0x00133d10	MagScene::collideWall	high	World cylinder query (negative-Y vertical cylinder with radius)
 0x00138ce8	MagScene::bindActor	medium	Select/reset actor slot, bind existing resource or initialize section
+0x0013ad24	sceneDrawStrips	high	Draws m_strip[0x2000] by kind and counts their life down [task 34]
+0x0013d240	camPathSettle	medium	Puts the camera at its end place on a path: runs the easing up to 1000 times at once [task 34]
+0x0013d5e4	camPathSwitch	medium	L2 or R2: goes to the path's other place or the next path and starts the 30 step slide (mode bit 0x10) [task 34]
 0x0013d8f8	updateCameraPath	high	Update selected path position and evaluate range
 0x0013e190	interpolateCameraPath	high	Interpolate selected point and next point
-0x0013e548	updatePathCamera	medium	State-4 camera path: +0x2AD50 kind, +0x2AD64 record, +0x2AD68 bg
+0x0013e548	sceneUpdateCamera	high	One step of the scene camera by m_cam_mode (R33: updatePathCamera) [task 34]
 0x0013f0c0	canOpenStartMenu	medium	Exclude player states 7, 19, 10 then shared flag gate 1C97C8
+0x00140390	tenkyuInitMotion	medium	Reads the sky model's motion once and works out a turn per step for each node (m_tenkyu.m_speed) [task 34]
+0x0014062c	sceneTurnTenkyu	high	Turns every node of the four maps' skies by m_tenkyu.m_speed [task 34]
+0x00140d40	focusLerpStep	high	One step of a MagSceneFocusLerp: from + (to - from) * count / length [task 34]
+0x0014186c	focusRunScript	high	Counts the wait of the focus script and runs its lines until the next wait [task 34]
+0x00143fd0	sceneStepFog	high	One step of the fog from m_from to m_to over m_frames [task 34]
 0x0017c340	querySurfaces	medium	Visit four descriptors (stride 0x18) and accumulate result records
 0x0017cb50	findNearestCandidate	medium	Search 0x90-byte records, choose nearest accepted (squared distance)
 0x0017cc68	checkCandidateHeight	medium	Compare computed height against query Y with tolerance

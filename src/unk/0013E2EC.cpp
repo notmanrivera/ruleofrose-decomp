@@ -87,7 +87,7 @@ extern "C" void func_0013E2EC(MagScene *self, const DogVector *theDir, const flo
 // path point nearest to it over every path of the loaded maps, 4 and 5 follow
 // the current path (4 moves along it), 6 lets the camera run by itself. Bit
 // 0x10: 30 frames of moving to the place m_unk24/m_unk2C of the path.
-extern "C" void func_0013E548(MagScene *self)
+extern "C" void sceneUpdateCamera(MagScene *self)
 {
     int mode = self->m_cam_mode;
     int mapNo = self->m_cam_map_no;

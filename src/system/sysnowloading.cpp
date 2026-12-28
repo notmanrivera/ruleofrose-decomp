@@ -36,8 +36,8 @@ struct SnVec3 {
 };
 
 extern "C" int func_00131608(MagScene *);
-extern "C" void func_001333C0(MagScene *, int, float);
-extern "C" void func_0013D240(MagScene *, float);
+extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
+extern "C" void camPathSettle(MagScene *, float);
 extern "C" void func_00162AFC(EmyManager *, int, int);
 extern "C" int func_00163B20(EmyManager *, int);
 extern "C" int func_00163B80(EmyManager *, int);
@@ -912,7 +912,7 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         if (!((*(int *)&D_007A3208) & 0x20000)) {
             var_f12 = (float)(unsigned int)arg1;
             base4 = (int)&D_006E9840;
-            func_0013D240(((MagSystem *)base4)->getScene(), var_f12);
+            camPathSettle(((MagSystem *)base4)->getScene(), var_f12);
         }
         break;
     case 0x8:
@@ -967,7 +967,7 @@ extern "C" void func_001E17B4(GamSndMan *, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
 extern "C" void func_001CFB38(GamMan *, int);
 extern "C" void func_001CBDFC(GamMan *, int, GamScriptBlock *);
-extern "C" void func_00131184(MagScene *, int, int, int);
+extern "C" void requestFadeIn(MagScene *, int, int, int);
 extern "C" void func_001C3D38(GamMan *);
 extern "C" void func_001DEAAC(GamTrgMan *);
 extern "C" void func_001DEA40(GamTrgMan *);
@@ -1103,7 +1103,7 @@ extern "C" int func_0020694C(unsigned int theCmd, int theArg1, int theArg2, int 
         break;
     case 8:
     case 22:
-        func_00131184(D_006E9840.getScene(), 0, 7, 0);
+        requestFadeIn(D_006E9840.getScene(), 0, 7, 0);
         func_001357B0(D_006E9840.getScene(), 0x10005, 0);
         break;
     case 25:
@@ -2000,7 +2000,7 @@ extern "C" int func_00208E24(unsigned int arg0, int arg1)
         temp_s1 = ((MagSystem *)base2)->getScene();
         temp_v0 = func_00131550(temp_s1);
         if ((temp_v0 != 3) && (temp_v0 != 5) && (temp_v0 != 0)) {
-            func_00131184(temp_s1, arg1, 7, 0);
+            requestFadeIn(temp_s1, arg1, 7, 0);
             return 1;
         }
         break;
@@ -2664,7 +2664,7 @@ extern "C" int func_002098E0(unsigned int arg0, int arg1, float *arg2)
     case 0:
         break;
     case 1:
-        func_001333C0(scene, obj->m_chrID, *arg2);
+        sceneSetMotionSpeed(scene, obj->m_chrID, *arg2);
         break;
     case 2:
         func_001DB1B8(obj, *arg2);

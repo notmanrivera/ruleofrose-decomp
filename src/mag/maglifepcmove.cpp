@@ -719,7 +719,7 @@ extern "C" void func_0011F884(MagLifePC *arg0, const char *theMotion, float theR
     func_0011EE00(arg0, &move, rot, turn);
 }
 
-extern "C" int func_0011F9F8(MagLifePC *self, BedPad *pad)
+extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
 {
     if (self->m_attack_stat != 0) {
         ror_assert(D_002EA9C0, 0x4D5, "m_attack_stat == ATK_STAT_NONE");
@@ -968,7 +968,7 @@ extern "C" int func_001203A0(MagLifePC *self, BedPad *pad)
     return 1;
 }
 
-extern "C" int func_0011F9F8(MagLifePC *, BedPad *);
+extern "C" int pcQuickTurn(MagLifePC *, BedPad *);
 extern "C" int func_001203A0(MagLifePC *, BedPad *);
 extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
 {
@@ -977,7 +977,7 @@ extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
         if (arg0->m_attack_stat) {
             ret = func_0011FF10(arg0, arg1);
         } else {
-            ret = func_0011F9F8(arg0, arg1);
+            ret = pcQuickTurn(arg0, arg1);
         }
         return ret;
     } if (arg0->m_unkE0 == 0) {
@@ -987,7 +987,7 @@ extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
         ret = func_001203A0(arg0, arg1);
     } else if (arg0->m_attack_stat == 0)
     {
-        ret = func_0011F9F8(arg0, arg1);
+        ret = pcQuickTurn(arg0, arg1);
     }
     else
     {
@@ -996,7 +996,7 @@ extern "C" int func_001205DC(MagLifePC *arg0, BedPad *arg1)
     return ret;
 }
 
-extern "C" void func_00120668(MagLifePC *arg0)
+extern "C" void pcMoveByMotion(MagLifePC *arg0)
 {
     DogVector move;
     float rot = 0.0f;

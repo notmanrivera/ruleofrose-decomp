@@ -66,7 +66,7 @@ extern "C" void func_00143EEC(MagScene *arg0, float *arg1, int arg2)
     func_00143D7C(arg0, &local, arg2);
 }
 
-extern "C" void func_00143FD0(MagScene *arg0)
+extern "C" void sceneStepFog(MagScene *arg0)
 {
     if (arg0->m_fogBlock.m_frame < arg0->m_fogBlock.m_frames) {
         arg0->m_fogBlock.m_frame++;

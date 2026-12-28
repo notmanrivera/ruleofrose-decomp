@@ -22,11 +22,11 @@ static inline float calcAngleSpeed(float ang, float crossY, float dur)
 extern const MagSceneFocusTexName D_002EEB10;
 extern "C" unsigned long long *func_00140990(unsigned long long *, int, int, int, int, int, int, int, int, int);
 extern "C" void func_00140B20(MagScene *, int);
-extern "C" float func_00140D40(MagScene *, MagSceneFocusLerp *);
+extern "C" float focusLerpStep(MagScene *, MagSceneFocusLerp *);
 extern "C" float func_00140E60(MagScene *, MagSceneFocusLerp *, float, float, int);
 extern "C" void func_00140FDC(MagScene *, I3dDraw *, int);
 extern "C" void func_00141184(MagScene *, I3dDraw *, int, float);
-extern "C" void func_0014186C(MagScene *);
+extern "C" void focusRunScript(MagScene *);
 extern "C" int func_001419D8(MagScene *, char *);
 extern "C" char *strlwr(char *);
 extern "C" int strcmp(const char *, const char *);
@@ -34,7 +34,7 @@ extern "C" int atoi(const char *);
 extern "C" double atof(const char *);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
-extern "C" void func_00140390(MagScene *arg0, MagTenkyu *arg1, void *arg2)
+extern "C" void tenkyuInitMotion(MagScene *arg0, MagTenkyu *arg1, void *arg2)
 {
     int size = arg1->m_num * sizeof(tag_I3mPosture_s) + arg1->m_num * sizeof(float[4][4]) * 2 + (arg1->m_num + 1) * sizeof(short);
     void *buf = D_006E9800.alloc(size, -1);
@@ -79,7 +79,7 @@ extern "C" void func_00140390(MagScene *arg0, MagTenkyu *arg1, void *arg2)
     D_006E9800.free(buf);
 }
 
-extern "C" void func_0014062C(MagScene *arg0)
+extern "C" void sceneTurnTenkyu(MagScene *arg0)
 {
     MagSceneMapModels *obj = arg0->m_map;
     for (int i = 0; i < 4; i++, obj++) {
@@ -206,20 +206,20 @@ extern "C" void func_00140B20(MagScene *arg0, int arg1) {
 extern "C" void func_00140C68(MagScene *arg0)
 {
     if (arg0->m_focus.m_lerpStrength.m_unk0C > 0) {
-        arg0->m_focus.m_strength = func_00140D40(arg0, &arg0->m_focus.m_lerpStrength);
+        arg0->m_focus.m_strength = focusLerpStep(arg0, &arg0->m_focus.m_lerpStrength);
     }
     if (arg0->m_focus.m_lerpFar1.m_unk0C > 0) {
-        arg0->m_focus.m_far1 = func_00140D40(arg0, &arg0->m_focus.m_lerpFar1);
+        arg0->m_focus.m_far1 = focusLerpStep(arg0, &arg0->m_focus.m_lerpFar1);
     }
     if (arg0->m_focus.m_lerpFar2.m_unk0C > 0) {
-        arg0->m_focus.m_far2 = func_00140D40(arg0, &arg0->m_focus.m_lerpFar2);
+        arg0->m_focus.m_far2 = focusLerpStep(arg0, &arg0->m_focus.m_lerpFar2);
     }
     if (arg0->m_focus.m_scriptBuf != 0) {
-        func_0014186C(arg0);
+        focusRunScript(arg0);
     }
 }
 
-extern "C" float func_00140D40(MagScene *arg0, MagSceneFocusLerp *arg1)
+extern "C" float focusLerpStep(MagScene *arg0, MagSceneFocusLerp *arg1)
 {
     int count = arg1->m_unk08 + 1;
     int max = arg1->m_unk0C;
@@ -468,7 +468,7 @@ extern "C" void func_001417E4(MagScene *arg0, void *arg1, int arg2)
     }
 }
 
-extern "C" void func_0014186C(MagScene *arg0)
+extern "C" void focusRunScript(MagScene *arg0)
 {
     int n = arg0->m_focus.m_waitCount + 1;
     int max = arg0->m_focus.m_waitMax;

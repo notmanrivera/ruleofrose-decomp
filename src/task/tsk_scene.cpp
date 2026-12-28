@@ -203,7 +203,7 @@ extern "C" int func_001F7788(ScenePlaySingle *self, int theSkip)
         MagScene *scene = D_006E9840.getScene();
         int state = func_00131550(scene);
         if (state != 3 && state != 5) {
-            func_00131184(scene, cmd->m_arg[0], 7, 0);
+            requestFadeIn(scene, cmd->m_arg[0], 7, 0);
         }
         break;
     }

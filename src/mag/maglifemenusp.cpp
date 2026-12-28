@@ -258,7 +258,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
             }
             actor[0]->setHide(true);
             self->setMode(1);
-            func_00131184((MagScene *)self->m_scene, 0x1E, 7, 0);
+            requestFadeIn((MagScene *)self->m_scene, 0x1E, 7, 0);
             break;
         }
         case 1:
@@ -331,7 +331,7 @@ extern "C" void render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s(MagMenuSp1 *
             }
             if (func_00131550((MagScene *)self->m_scene) >= 5) {
                 self->setMode(6);
-                func_00131184((MagScene *)self->m_scene, 0x1E, 7, 0);
+                requestFadeIn((MagScene *)self->m_scene, 0x1E, 7, 0);
             }
             break;
         case 6:
@@ -555,7 +555,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
                 actor[i]->transform();
             }
             self->setMode(1);
-            func_00131184((MagScene *)self->m_scene, 0x1E, 7, 0);
+            requestFadeIn((MagScene *)self->m_scene, 0x1E, 7, 0);
             break;
         }
         case 1:
@@ -673,7 +673,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
             }
             if (func_00131550((MagScene *)self->m_scene) >= 5) {
                 self->setMode(8);
-                func_00131184((MagScene *)self->m_scene, 0x1E, 7, 0);
+                requestFadeIn((MagScene *)self->m_scene, 0x1E, 7, 0);
             }
             break;
         case 8:

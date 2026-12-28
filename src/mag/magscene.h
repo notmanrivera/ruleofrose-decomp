@@ -342,7 +342,7 @@ struct MagSceneFocusLerp {
 };
 
 // MagScene's fog block at +0x2AA90 (func_00131840 sets it up;
-// unk/MagLifeWindowDebug.cpp's func_00143D7C and func_00143FD0 fade it).
+// unk/MagLifeWindowDebug.cpp's func_00143D7C and sceneStepFog fade it).
 struct MagFogBlock {
     unsigned char m_unk00[0x40];    // +0x00
     unsigned char m_unk40;          // +0x40

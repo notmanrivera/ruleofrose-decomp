@@ -9,7 +9,7 @@
 
 extern "C" int strncasecmp(const char *, const char *, unsigned int);
 extern BedMemory D_006E9800;        // the global heap
-extern "C" void func_00140390(MagScene *arg0, MagTenkyu *arg1, void *arg2);
+extern "C" void tenkyuInitMotion(MagScene *arg0, MagTenkyu *arg1, void *arg2);
 
 // Loads "tenkyu.rpk" of thePack into map slot theNo: its model and, when the
 // pack starts with a motion, the node animation.
@@ -41,7 +41,7 @@ extern "C" void func_00140030(MagScene *self, int theNo, BedPfh *thePack, I3dDra
         info->m_num = func_0022B370(info->m_root);
         info->m_mat = (float (*)[4][4])D_006E9800.alloc(info->m_num * 0x44, -1);
         info->m_speed = (float *)(info->m_mat + info->m_num);
-        func_00140390(self, info, anim);
+        tenkyuInitMotion(self, info, anim);
     } else {
         info->m_num = 0;
         info->m_mat = 0;

@@ -486,7 +486,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         if (self->m_resUsed == 0) {
             func_00198CA8(self);
             self->m_flags &= ~0x30000;
-            func_00131184(diaryScene(self), 0xF, 7, 0);
+            requestFadeIn(diaryScene(self), 0xF, 7, 0);
             self->m_state = 2;
         }
         break;
@@ -1221,7 +1221,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
             func_0018F1F4(&self->m_rpk, 0x36, self->m_unk1574, 0xA, 0, -1, D_002999B0, D_002999A0);
         }
         self->m_magSys = MagSystem::m_current_system;
-        func_00131184(stockScene(self->m_magSys), 0xF, 7, 0);
+        requestFadeIn(stockScene(self->m_magSys), 0xF, 7, 0);
         func_00135088(stockScene(&D_006E9840), self->m_unk1580, 0xF, 0, 0x80);
         func_001C5094(&D_007812C0, 5, 1, 0);
         func_001C5094(&D_007812C0, 4, 1, 0);

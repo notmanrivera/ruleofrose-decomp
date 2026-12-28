@@ -9,7 +9,7 @@ class MagScene;
 
 // winNo is a MagLifeWindow index.
 extern "C" {
-void func_00131184(MagScene *self, int theA, int theB, int theC);
+void requestFadeIn(MagScene *self, int theA, int theB, int theC);
 void func_001311BC(MagScene *self, int theA, int theB, int theC);
 int func_00131550(MagScene *self);
 int func_00134730(MagScene *self, int theW, int theH, int theA, int theFlag);

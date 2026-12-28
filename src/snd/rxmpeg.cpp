@@ -656,7 +656,7 @@ extern "C" int func_00181644(RxMpegPlayer *arg0)
 {
     if (arg0->m_unk04 == 1) {
         if (D_007B2060->m_flags & 0x08000000) {
-            func_00131184(&MagSystem::m_current_system->m_scene, 0x1E, 7, 0);
+            requestFadeIn(&MagSystem::m_current_system->m_scene, 0x1E, 7, 0);
         }
         func_00182B7C();
         return 0;

@@ -350,7 +350,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         if (Map05_Xiii_func_001943D8(arg0, 1) != 0) {
             if (Map05_Xiii_func_001943D8(arg0, 0) != 0) {
                 func_00194FA4(arg0);
-                func_00131184((MagScene *)arg0->m_scene, 0xF, 7, 0);
+                requestFadeIn((MagScene *)arg0->m_scene, 0xF, 7, 0);
                 arg0->m_unk134 = 0;
                 func_0017F8FC(&D_007B2580, 5);
                 arg0->m_state = 2;
@@ -1334,7 +1334,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
     case 1:
         if (arg0->m_resUsed == 0) {
             func_0019722C(arg0);
-            func_00131184((MagScene *)arg0->m_scene, 0xF, 7, 0);
+            requestFadeIn((MagScene *)arg0->m_scene, 0xF, 7, 0);
             int flags = arg0->m_flags;
             arg0->m_state = 2;
             arg0->m_flags = flags & 0xFFFCFFFF;

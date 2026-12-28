@@ -49,7 +49,7 @@ extern "C" int func_001ADC6C(MnuBoard *, const BedPad *);
 extern "C" int func_001ADCD8(MnuBoard *, const BedPad *);
 extern "C" int func_001ADDD0(MnuBoard *, const BedPad *);
 
-extern "C" void func_00131184(MagScene *, int, int, int);
+extern "C" void requestFadeIn(MagScene *, int, int, int);
 extern "C" void func_001311BC(MagScene *, int, int, int);
 extern "C" int func_00131550(MagScene *);
 extern "C" void func_0018330C(MnuMsgWin *);
@@ -742,7 +742,7 @@ extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
         rpk->setSprVis10(10, 0);
         rpk->setSprVis10(11, 0);
         self->m_subStep = 1;
-        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         if (D_002A8400 == 1) {
             self->m_subStep = 22;
             rpk->setSprVis10(6, 1);
@@ -773,7 +773,7 @@ extern "C" int func_001A98FC(MnuTitle *self, const BedPad *pad)
         break;
     case 4:
         if (++self->m_unk4DB8 > 60) {
-            func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
             self->m_rpk.setSprVis10(D_002A8408[self->m_unk4DBC], 1);
             self->m_subStep = 5;
             self->m_unk4DB8 = 0;
@@ -989,7 +989,7 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
 
     switch (self->m_subStep) {
     case 0:
-        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         self->m_subStep = 1;
         // fall through
     case 1:
@@ -1088,7 +1088,7 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
         rpk->m_sprTbl[10].m_vis10 = 0;
         rpk->m_sprTbl[11].m_vis10 = 0;
         changed = 1;
-        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         break;
     }
     case 28:
@@ -1277,7 +1277,7 @@ extern "C" int func_001AABB4(MnuTitle *self, const BedPad *pad)
         MnuRpk *rpk = &self->m_rpk;
         rpk->m_sprTbl[6].m_vis10 = 0;
         rpk->m_sprTbl[8].m_vis10 = 0;
-        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         func_001A134C(&self->m_mcd, 0);
         self->m_unk4DB8 = 0;
         self->m_subStep = 1;
@@ -1308,7 +1308,7 @@ extern "C" int func_001AABB4(MnuTitle *self, const BedPad *pad)
             MnuRpk *rpk = &self->m_rpk;
             rpk->m_sprTbl[6].m_vis10 = ready;
             rpk->m_sprTbl[8].m_vis10 = ready;
-            func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
             self->m_subStep = 15;
             break;
         }
@@ -1545,7 +1545,7 @@ extern "C" int func_001AB04C(MnuTitle *self, const BedPad *pad)
         self->m_cursor[5] = 0;
         self->m_cursor[6] = 0;
         self->m_unk4DB8 = 0;
-        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         self->m_subStep = 1;
         // fall through
     case 1: {
@@ -1799,7 +1799,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         MnuRpk *rpk = &self->m_rpk;
         self->m_step0 = 4;
         func_001ABA98(self);
-        func_00131184(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
         register MagSystem *system PS2_REG("$4") = &D_006E9840;
         register MagScene *scene PS2_REG("$4") = &system->m_scene;
         func_00135088(scene, self->m_winId, 0xF, 0, 0x80);
@@ -3034,7 +3034,7 @@ extern "C" int func_001AD96C(MnuBoard *board, const BedPad *input)
         MnuRpk *rpk = &self->m_rpk;
         func_001ADC0C(self);
         self->m_step0 = 4;
-        func_00131184(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_unk164, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_unk164, 7, 0);
         func_0018F09C(rpk);
         func_0018F060(rpk);
         break;
@@ -3194,7 +3194,7 @@ extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
     switch (arg0->m_subStep) {
     case 0:
         arg0->m_subStep = step;
-        func_00131184(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
+        requestFadeIn(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
     case 1:
         arg0->m_subStep = 3;
         break;
@@ -3202,7 +3202,7 @@ extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
         bool ok = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
         if (ok == 1) {
             ret = 1;
-            func_00131184(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
+            requestFadeIn(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
         }
         return ret;
     }
@@ -3581,7 +3581,7 @@ extern "C" int func_001AE6A0(MnuNow *arg0, int arg1)
     case 3:
         arg0->m_step0 = 4;
         func_001AE7F8(arg0);
-        func_00131184(&((MagSystem *)arg0->m_sys)->m_scene, 4, 7, 0);
+        requestFadeIn(&((MagSystem *)arg0->m_sys)->m_scene, 4, 7, 0);
         break;
     case 4:
         if (arg0->m_mode == 0) {
@@ -4718,7 +4718,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
                 arg0->m_unk2498 = 0;
                 break;
             }
-            func_00131184(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
+            requestFadeIn(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
             func_00135088(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
             func_001C51E0(&D_007812C0, 8, 0xF);
             func_001C51E0(&D_007812C0, 4, 0xF);

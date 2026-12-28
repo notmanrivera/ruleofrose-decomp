@@ -218,7 +218,7 @@ struct MagLifePC : public MagLifeControlChara {
     MagLifePCSubMode m_submode_stack[MAX_SUBMODE_STACK]; // +0x90 (size 0x40) - 0x0011BF64: sq $a0, 0x0($v1); 0x0011BCB4: sd $v1, 0x0($v0)
 
     // Range 0..1000, init 1000, tired when <= 300;
-    // decremented by 10 in func_0011BDC0, incremented by 1 in func_0011BE00, queried/set in messages 18..20
+    // decremented by 10 in func_0011BDC0, incremented by 1 in pcRecoverStamina, queried/set in messages 18..20
     int m_stamina;                  // +0xD0 (size 0x04) - 0x0011AC08: lw $v0, 0xD0($s0) (slti 0x12D); 0x0011BF80: sw $v0, 0xD0($fp) (0x3E8)
 
     // Proposed name: m_tired_timer (counts 0..10 in func_0011BDC0 before subtracting 10 from m_stamina)
@@ -231,7 +231,7 @@ struct MagLifePC : public MagLifeControlChara {
     // ATK_STAT_NONE (0) or the attack being aimed (func_0011ACF4: m_weapon + 1 while pad bit 11 is held); asserts name it
     int m_attack_stat;              // +0xDC (size 0x04) - 0x0011ADA8: lw $v1, 0xDC($s1); 0x0011AF04: lw $v0, 0xDC($a0)
 
-    // Proposed name: m_move_input (current result of func_0011AC24: 0 = idle, 1 = walk, 2 = run)
+    // Proposed name: m_move_input (current result of pcReadMoveStick: 0 = idle, 1 = walk, 2 = run)
     int m_unkE0;                    // +0xE0 (size 0x04) - 0x0011AD90: lw $v1, 0xE0($s1); 0x0011ADAC: sw $v0, 0xE0($s1)
 
     // Current result of func_0011AB88: 0 = normal, 1 = tired (stamina <= 300), 2 = HP <= 30%, 3/4 from m_unk54 == 1/3
@@ -316,7 +316,7 @@ struct MagLifePC : public MagLifeControlChara {
     int m_target_id;                // +0x1F0 (current target ID, maglifepcbtl)
     int m_target_unk;               // +0x1F4 (maglifepcbtl)
 
-    // Init 0.1f, range [0.0f, 1.0f), compared with stick magnitude in func_0011AC24
+    // Init 0.1f, range [0.0f, 1.0f), compared with stick magnitude in pcReadMoveStick
     float m_analog_stick_min;       // +0x1F8 (size 0x04) - 0x0011AC64: lwc1 $f1, 0x1F8($s1); 0x0011B9C0: swc1 $f20, 0x1F8($s0)
 
     // Proposed name: m_cos_angle1 (init cosf(5 deg), set to cosf(deg * PI / 180) for deg in (0, 90) in func_0011B964 case 7)

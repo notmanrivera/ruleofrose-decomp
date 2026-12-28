@@ -83,7 +83,7 @@ void func_00102918(int theA, int theB, int theC);
 void func_001029C4(int theA, int theB, int theC, int theD);
 int func_0010346C();
 int func_0011AB88(MagLifePC *self);
-int func_0011AC24(MagLifePC *self, BedPad *thePad);
+int pcReadMoveStick(MagLifePC *self, BedPad *thePad);
 int func_0011ACF4(MagLifePC *self, BedPad *thePad);
 void func_0011AD6C(MagLifePC *self, BedPad *thePad);
 void func_0011AF30(MagLifePC *self, int theType, int theFlag);
@@ -101,7 +101,7 @@ int func_0011D044(MagLifePC *self);
 void func_0011DD40(MagLifePC *self);
 int func_0011E0AC(MagLifePC *self);
 float func_0011EA04(MagLifePC *self, DogVector *thePos, DogVector *theDelta, DogVector *theOut, float theA, float theB);
-void func_00120668(MagLifePC *self);
+void pcMoveByMotion(MagLifePC *self);
 void func_00122C9C(MagLifePCModeRide *theMode, MagLifePC *thePC, int theMsg);
 void func_0012B4A0(MagLifeBwnCtrl *theCtrl, int theA);
 void func_0012B5F8(MagLifeBwnCtrl *theCtrl, int theA);
@@ -141,7 +141,7 @@ extern "C" int func_0011AB88(MagLifePC *self)
 }
 
 
-extern "C" int func_0011AC24(MagLifePC *self, BedPad *thePad)
+extern "C" int pcReadMoveStick(MagLifePC *self, BedPad *thePad)
 {
     int r = 0;
     float s = thePad->getStick(&self->m_unk108, &self->m_unk10C);
@@ -193,7 +193,7 @@ extern "C" void func_0011AD6C(MagLifePC *self, BedPad *thePad)
     self->m_prev_health_stat = self->m_health_stat;
     self->m_health_stat = func_0011AB88(self);
     self->m_prev_move_input = self->m_unkE0;
-    self->m_unkE0 = func_0011AC24(self, thePad);
+    self->m_unkE0 = pcReadMoveStick(self, thePad);
     self->m_prev_aim_input = self->m_attack_stat;
     self->m_attack_stat = func_0011ACF4(self, thePad);
     if (self->m_attack_stat < 0) {
@@ -230,7 +230,7 @@ extern "C" void live__9MagLifePC(MagLifePC *self)
 #endif
         self->m_frames++;
         if (func_0011E0AC(self) == 0) {
-            func_00120668(self);
+            pcMoveByMotion(self);
         }
         self->m_unkF8 = 0;
     }
@@ -911,7 +911,7 @@ extern "C" void func_0011BDC0(MagLifePC *self)
 }
 
 
-extern "C" void func_0011BE00(MagLifePC *self)
+extern "C" void pcRecoverStamina(MagLifePC *self)
 {
     self->m_stamina++;
     if (self->m_stamina > 1000) {

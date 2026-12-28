@@ -625,7 +625,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
     case 1: {
         MnuRpk *rpk = &self->m_rpk2;
         if (func_0018FEBC(&self->m_rpk2.m_loader)) {
-            func_00131184(sysScene(&D_006E9840), 0xA, 7, 0);
+            requestFadeIn(sysScene(&D_006E9840), 0xA, 7, 0);
             func_001C5094(&D_007812C0, 2, 1, 3);
             func_001C5168(&D_007812C0, 2, 0x100, 0x180);
             func_001C51E0(&D_007812C0, 2, 0xA);
@@ -640,7 +640,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
     case 2: {
         self->m_subState = 3;
         GamUnqMan *unq = D_007812C0.getUnqMan();
-        func_00131184(&((MagSystem *)self->m_unk1B5C)->m_scene, D_007B205C->m_unk164, 7, 0);
+        requestFadeIn(&((MagSystem *)self->m_unk1B5C)->m_scene, D_007B205C->m_unk164, 7, 0);
         int item = (unsigned short)func_001B1B34(self, self->m_curSlot);
         func_001DC48C(unq, item, 0x42, &picture);
         func_001DC48C(unq, item, 0x25, &text);
@@ -663,7 +663,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         MnuRpk *rpk = &self->m_rpk2;
         if (self->m_fadeTimer-- <= 0) {
                 func_001C5094(&D_007812C0, 2, 0, 0);
-            func_00131184(sysScene(&D_006E9840), 0xA, 7, 0);
+            requestFadeIn(sysScene(&D_006E9840), 0xA, 7, 0);
             func_00135088(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
             if (!D_007B2060->chkFlag(60) || self->m_unk246C == 1) {
                 func_001C5094(&D_007812C0, 8, 1, 0);

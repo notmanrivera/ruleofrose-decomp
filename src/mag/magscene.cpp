@@ -93,7 +93,7 @@ MagLifeTest::MagLifeTest()
     m_unk84 = 0;
 }
 
-extern "C" void func_00131184(MagScene *arg0, int arg1, int arg2, int arg3)
+extern "C" void requestFadeIn(MagScene *arg0, int arg1, int arg2, int arg3)
 {
     int arr[8];
     arr[0] = arg3 ? 4 : 0;
@@ -639,12 +639,12 @@ extern "C" void func_001327A0(MagScene *self, BedPad *, BedPad *)
 
 #include "bed/bedpad.h"
 extern "C" int func_00192408(S2dMan *);
-extern "C" void func_00143FD0(MagScene *);
+extern "C" void sceneStepFog(MagScene *);
 extern "C" void func_0017772C(EffMan *);
-extern "C" void func_0013E548(MagScene *);
-extern "C" void func_0014062C(MagScene *);
+extern "C" void sceneUpdateCamera(MagScene *);
+extern "C" void sceneTurnTenkyu(MagScene *);
 extern "C" void func_00140C68(MagScene *);
-extern "C" void func_0013D5E4(MagScene *);
+extern "C" void camPathSwitch(MagScene *);
 extern "C" void func_001357B0(MagScene *, int, int);
 extern "C" void func_0013580C(MagScene *, int);
 extern "C" int func_00135B64(MagScene *);
@@ -685,16 +685,16 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
     } else if (mode == 8) {
         func_001327A0(this, thePad0, thePad1);
     } else if (mode == 0) {
-        func_00143FD0(this);
+        sceneStepFog(this);
         func_0017772C((EffMan *)m_eff_man);
         m_life_man.live(2);
         m_pc.live();
         func_0013233C(this);
         func_0013262C(this, 0);
-        func_0013E548(this);
+        sceneUpdateCamera(this);
         transform__11DogEntityEx(&m_camera);
         func_00132048(this);
-        func_0014062C(this);
+        sceneTurnTenkyu(this);
         func_00140C68(this);
         if (m_pc.getActor()) {
             sub->set(1);
@@ -722,7 +722,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         }
         m_life_man.live(1);
     } else if (mode == 1) {
-        func_00143FD0(this);
+        sceneStepFog(this);
         func_0017772C((EffMan *)m_eff_man);
         m_life_man.live(1);
 #line 1102
@@ -745,7 +745,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
 #ifdef ROR_ENHANCE
             if (!ror_enhance_camera_back())
 #endif
-            func_0013D5E4(this);
+            camPathSwitch(this);
         }
         if (m_pc.getActor()) {
             m_pc.vfunc16(thePad0);
@@ -759,7 +759,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         }
         func_0013233C(this);
         func_0013262C(this, 0);
-        func_0013E548(this);
+        sceneUpdateCamera(this);
 #ifdef ROR_ENHANCE
         ror_enhance_camera(this);
 #endif
@@ -768,13 +768,13 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         ror_enhance_find(this);
 #endif
         func_00132048(this);
-        func_0014062C(this);
+        sceneTurnTenkyu(this);
         func_00140C68(this);
     } else if (mode == 3) {
         int done = 0;
-        func_00143FD0(this);
+        sceneStepFog(this);
         m_life_man.live(1);
-        func_0014062C(this);
+        sceneTurnTenkyu(this);
         func_00140C68(this);
         if (m_sub_mode.m_unk08 == 0x10007) {
             done = 1;
@@ -824,12 +824,12 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         }
     } else if (mode == 4) {
         int done = 0;
-        func_00143FD0(this);
+        sceneStepFog(this);
         m_life_man.live(1);
         m_pc.live();
         func_0013233C(this);
         func_0013262C(this, 0);
-        func_0014062C(this);
+        sceneTurnTenkyu(this);
         func_00140C68(this);
         if (m_sub_mode.m_unk08 == 0x10007) {
             done = 1;
@@ -864,10 +864,10 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
             sub->set(1);
         }
     } else if (mode == 5) {
-        func_00143FD0(this);
+        sceneStepFog(this);
         func_0017772C((EffMan *)m_eff_man);
         m_life_man.live(1);
-        func_0014062C(this);
+        sceneTurnTenkyu(this);
         func_00140C68(this);
         m_pc.live();
         func_0013262C(this, 1);
@@ -878,7 +878,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
             func_0013F458(m_sys_msg_window);
         }
     } else if (mode == 6) {
-        func_00143FD0(this);
+        sceneStepFog(this);
         m_life_man.live(1);
         m_pc.live();
         int t = func_0011AF10(&m_pc);
@@ -891,10 +891,10 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
             setEntityPos(&m_camera, 0.0f, -150.0f - ft * 0.5f, 0.0f);
             m_camera.setRot(-1.5707963f, 0.0f, (ft * DOG_PI2) / 2400.0f - DOG_PI);
         }
-        func_0013E548(this);
+        sceneUpdateCamera(this);
         transform__11DogEntityEx(&m_camera);
         func_00132048(this);
-        func_0014062C(this);
+        sceneTurnTenkyu(this);
         func_00140C68(this);
     }
 }
@@ -957,7 +957,7 @@ extern "C" void func_00133324(MagScene *self, int theNo, const char *theName, in
 }
 
 
-extern "C" void func_001333C0(MagScene *self, int theNo, float theSpeed)
+extern "C" void sceneSetMotionSpeed(MagScene *self, int theNo, float theSpeed)
 {
     self->m_actor[theNo].m_motion_now.setMainSpeed(theSpeed * 0.016666694f);
 }

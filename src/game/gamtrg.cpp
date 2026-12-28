@@ -61,7 +61,7 @@ extern "C" void func_002113DC(ScrMan *, unsigned int, int, int, int, int, int, c
 extern "C" int func_001D8D28(ObjStat *, SctCell *);
 #include "game/gamstat.h"
 extern "C" int func_001F6878(unsigned int);
-extern "C" void func_001333C0(MagScene *, int, float);
+extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" void func_001E7414(GamTaskMan *, int, int);
 extern "C" int func_001C6C28(GamMan *);
 extern "C" void func_001D9044(ObjStat *, int, void *);
@@ -1427,7 +1427,7 @@ extern "C" void func_001DB19C(ObjStat *arg0, int arg1, int arg2)
 extern "C" void func_001DB1B8(ACHRstat *arg0, float fparg0)
 {
     arg0->m_walkMtnSpeed = fparg0;
-    func_001333C0(D_006E9840.getScene(), arg0->m_chrID, fparg0);
+    sceneSetMotionSpeed(D_006E9840.getScene(), arg0->m_chrID, fparg0);
 }
 
 extern "C" void func_001DB1F0(FCHRstat *arg0, int arg1)

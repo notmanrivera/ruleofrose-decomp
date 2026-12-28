@@ -297,7 +297,7 @@ extern "C" int func_00144820(HfmCmdArg *arg0)
 extern "C" int func_00144924(HfmCmdArg *arg0)
 {
 
-    func_00131184(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
+    requestFadeIn(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
     return 0;
 }
 

@@ -436,7 +436,7 @@ extern "C" int func_001F27E0(TskFrameFunc *arg0)
             return 0;
         } else {
             MagScene *p = D_006E9840.getScene();
-            func_00131184(p, 0, 7, 0);
+            requestFadeIn(p, 0, 7, 0);
             int t = arg0->m_param.i[0] / 2;
             arr[0] = 1;
             arr[2] = t;
@@ -479,7 +479,7 @@ extern "C" int func_001F2920(TskFrameFunc *arg0)
             arr[1] = 0;
             arr[2] = 0;
             func_001311F4(p, (int *)arr);
-            func_00131184(p, arg0->m_cnt, 7, 0);
+            requestFadeIn(p, arg0->m_cnt, 7, 0);
             arg0->m_step = 0x63;
         }
         break;
@@ -506,7 +506,7 @@ extern "C" int func_001F2A84(TskFrameFunc *arg0)
             return 0;
         } else {
             MagScene *p = D_006E9840.getScene();
-            func_00131184(p, 0, 7, 0);
+            requestFadeIn(p, 0, 7, 0);
             int t = arg0->m_param.i[0] / 2;
             arr[0] = 2;
             arr[1] = 2;
@@ -548,7 +548,7 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
             arr[1] = 0;
             arr[2] = 0;
             func_001311F4(scene, arr);
-            func_00131184(scene, arg0->m_cnt, 7, 0);
+            requestFadeIn(scene, arg0->m_cnt, 7, 0);
             arg0->m_step = 0x63;
         }
         break;
@@ -563,7 +563,7 @@ extern "C" int func_001F2D38(TskFrameFunc *arg0)
 {
     switch (arg0->m_step) {
     case 100:
-        func_00131184(D_006E9840.getScene(), 0xA, 7, 0);
+        requestFadeIn(D_006E9840.getScene(), 0xA, 7, 0);
         func_001CFA5C(&D_007812C0, 0xD, -1, -1, -1, -1);
         if (func_001CF9D4(&D_007812C0) == 0) return 0;
         ++arg0->m_step;
@@ -577,7 +577,7 @@ extern "C" int func_001F2D38(TskFrameFunc *arg0)
         func_001C6A40(&D_007812C0, 0x8000);
         return 1;
     case 200:
-        func_00131184(D_006E9840.getScene(), 0xA, 7, 0);
+        requestFadeIn(D_006E9840.getScene(), 0xA, 7, 0);
         func_001CFA5C(&D_007812C0, 0xE, -1, -1, -1, -1);
         if (func_001CF9D4(&D_007812C0) == 0) return 0;
         ++arg0->m_step;
@@ -671,7 +671,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
             arg0->m_cnt = 0x28;
             MagScene *scene = D_006E9840.getScene();
             func_00140B20(scene, 0);
-            func_00131184(scene, arg0->m_cnt, 7, 0);
+            requestFadeIn(scene, arg0->m_cnt, 7, 0);
             TskMovie *task = (TskMovie *)operator new(sizeof(TskMovie));
             func_001F438C(task, movie);
             func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, arg0->m_param.i, 0x11);
@@ -1129,7 +1129,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         break;
     case 102:
         if(arg0->m_cnt-- <= 0) {
-            func_00131184((MagScene *)((int)&D_006E9840 + sceneOff), 10, 7, 0);
+            requestFadeIn((MagScene *)((int)&D_006E9840 + sceneOff), 10, 7, 0);
             arg0->m_step = 103;
         }
         break;
@@ -1157,7 +1157,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         if(arg0->m_cnt++ >= 31) {
             int *flags = &D_007B2060->m_flags;
             // __builtin_expect: the game branches with bltz here, not bltzl.
-            if(__builtin_expect(*flags >= 0, 0)) func_00131184((MagScene *)((int)&D_006E9840 + sceneOff), 30, 7, 0);
+            if(__builtin_expect(*flags >= 0, 0)) requestFadeIn((MagScene *)((int)&D_006E9840 + sceneOff), 30, 7, 0);
             else *flags &= 0x7FFFFFFF;
             ((S2dMan *)((int)&D_006FBD80 + movieOff))->closeMovie();
             int rate = 2;

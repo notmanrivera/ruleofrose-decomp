@@ -480,7 +480,7 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             actor->transform();
             p[1] = -1;
             p[0] = 1;
-            func_00131184((MagScene *)self->m_unk30, 0x1E, 7, 0);
+            requestFadeIn((MagScene *)self->m_unk30, 0x1E, 7, 0);
             break;
         }
         case 1:
@@ -501,7 +501,7 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
                 register int step PS2_REG("$3") = -1;
                 p[1] = step;
                 p[0] = mode;
-                func_00131184((MagScene *)self->m_unk30, 0x1E, 7, 0);
+                requestFadeIn((MagScene *)self->m_unk30, 0x1E, 7, 0);
             }
             break;
         }

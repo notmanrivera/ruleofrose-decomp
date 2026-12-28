@@ -14,7 +14,7 @@ extern "C" int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned
 extern "C" int func_001D8B5C(ObjStat *, float *);
 inline void *operator new(unsigned int, void *p) { return p; }
 extern "C" int func_001330F4(MagScene *, int);
-extern "C" void func_001333C0(MagScene *, int, float);
+extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" float func_001333E4(MagScene *, int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern int (TskMtnMove::* const D_002FD940)();
@@ -79,7 +79,7 @@ extern "C" void func_001E7F28(TskMtnMove *self, int arg1, int arg2, int arg3, in
     MagScene *scene2 = D_006E9840.getScene();
     float spd = fparg0 / 0.016666666f;
     self->m_unk7C = spd;
-    func_001333C0(scene2, self->m_chrID, spd);
+    sceneSetMotionSpeed(scene2, self->m_chrID, spd);
     self->m_unk74 = func_001333E4(scene2, self->m_chrID, self->m_unk10) * 120.0f;
     int chrID = self->m_chrID;
     DogActor *actor = &scene2->m_actor[chrID];
@@ -324,7 +324,7 @@ extern "C" void func_001E8FC4(TskMtnMove2 *self, int arg1, int arg2, int arg3, i
 
     float spd = fparg0 / 0.016666666f;
     self->m_unk6C = spd;
-    func_001333C0(scene, self->m_chrID, spd);
+    sceneSetMotionSpeed(scene, self->m_chrID, spd);
     self->m_unk64 = func_001333E4(scene, self->m_chrID, self->m_unk10) * 120.0f;
     self->m_unk5C = scene->m_actor[self->m_chrID].m_base_rot.m_y;
 

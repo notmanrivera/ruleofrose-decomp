@@ -48,11 +48,11 @@ void func_0013C928(MagScene *);   // does nothing
 void func_0013C930(MagScene *);
 void func_0013CA10(MagScene *);
 void func_0013CAF0__8MagSceneiiPi(MagScene *, int, int, int *);
-void func_0013D240(MagScene *, float);
+void camPathSettle(MagScene *, float);
 float func_0013D4D0(MagScene *);
 void func_0013D52C(MagScene *, float);
 int func_0013D5AC__8MagScenePi(MagScene *, int *);
-void func_0013D5E4(MagScene *);
+void camPathSwitch(MagScene *);
 float func_0013D8F8(MagScene *, MagCamPathData *, const DogVector *, int);
 int func_0013DFE0(MagScene *, MagCamPathData *, const DogVector *, float);
 void func_0013E190(MagScene *, const DogVector *, int, float, int);
