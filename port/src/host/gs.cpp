@@ -18,6 +18,7 @@
 #include <condition_variable>
 #include <mutex>
 #include <thread>
+#include <unordered_map>
 
 namespace ror {
 
@@ -1413,6 +1414,7 @@ static std::vector<HwNew> g_hw_new;
 static int g_hw_scale;                      // 0: the processor draws
 static std::vector<Hw> g_hw;
 static std::vector<HwTexture> g_hw_textures;
+static std::unordered_map<uint64_t, size_t> g_hw_where;      // each key's place in it
 static std::vector<GlVertex> g_hw_batch;
 static GlState g_hw_state;
 static Draw g_hw_draw;
@@ -1665,7 +1667,8 @@ static const HwTexture &hw_texture(Texture &t)
     const Range r = block_range(t.psm, t.bp[0], t.bw[0], 0, 0, (uint32_t)w, (uint32_t)h);
     hw_read(r);
     uint64_t key = hw_content(r);
-    const uint32_t what[] = {(uint32_t)t.psm | (uint32_t)t.tw << 8 | (uint32_t)t.th << 16, t.bw[0], t.ta0 | t.ta1 << 8 | (uint32_t)t.aem << 16, t.bp[0]};
+    // Not where it is: the game loads the same one in another place each time.
+    const uint32_t what[] = {(uint32_t)t.psm | (uint32_t)t.tw << 8 | (uint32_t)t.th << 16, t.bw[0], t.ta0 | t.ta1 << 8 | (uint32_t)t.aem << 16, t.bp[0] - r.lo};
     key = hash(key, what, sizeof what);
     if (indexed) {
         expand_palette(t, g_hw_palette);
@@ -1677,13 +1680,14 @@ static const HwTexture &hw_texture(Texture &t)
         key = hash(key, letters, sizeof letters);
     if (g_enhance.textures != 0.0f)
         key ^= 0x9E3779B97F4A7C15ull;
-    for (HwTexture &x : g_hw_textures)
-        if (x.key == key) {
-            x.used = g_hw_pictures;
-            if (x.coming)
-                hw_restored(x, w, h);
-            return x;
-        }
+    const auto known = g_hw_where.find(key);
+    if (known != g_hw_where.end()) {
+        HwTexture &x = g_hw_textures[known->second];
+        x.used = g_hw_pictures;
+        if (x.coming)
+            hw_restored(x, w, h);
+        return x;
+    }
     static std::vector<uint32_t> pixels;
     pixels.resize((size_t)w * h);
     for (int y = 0; y < h; y++)
@@ -1692,6 +1696,7 @@ static const HwTexture &hw_texture(Texture &t)
     static std::vector<uint32_t> larger;
     const bool scaled = letters[0] != 0.0f && g_hw_scale > 1 && indexed && sharp_text(pixels, w, h, g_hw_scale, letters[1], larger);
     const int image = scaled ? gl_texture(w * g_hw_scale, h * g_hw_scale, larger.data()) : gl_texture(w, h, pixels.data());
+    g_hw_where[key] = g_hw_textures.size();
     g_hw_textures.push_back(HwTexture{key, image, g_hw_pictures, scaled});
     size_t clear = 0;
     for (const uint32_t p : pixels)
@@ -1712,6 +1717,7 @@ static void hw_forget()
 {
     g_hw.clear();
     g_hw_textures.clear();
+    g_hw_where.clear();
     g_hw_new.clear();
     g_hw_batch.clear();
     g_hw_frame = g_hw_depth = nullptr;
@@ -2010,8 +2016,11 @@ static void hw_turn()
             if (g_hw_pictures - g_hw_textures[k].used > 300) {
                 if (!g_hw_textures[k].times)
                     gl_free(g_hw_textures[k].image);
+                g_hw_where.erase(g_hw_textures[k].key);
                 g_hw_textures[k] = g_hw_textures.back();
                 g_hw_textures.pop_back();
+                if (k < g_hw_textures.size())
+                    g_hw_where[g_hw_textures[k].key] = k;
                 g_state_changed = true;
             } else {
                 k++;

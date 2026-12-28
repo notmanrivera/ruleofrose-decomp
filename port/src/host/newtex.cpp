@@ -134,7 +134,7 @@ NewState new_take(uint64_t name, int w, int h, int alpha, std::vector<uint32_t> 
     SDL_Surface *s;
     {
         std::unique_lock<std::mutex> lock(g_mutex);
-        if (g_opt.headless)                 // tests: the same pictures each time
+        if (g_opt.headless && !getenv("ROR_TEXTURES_LATE"))     // tests: the same pictures each time
             g_done.wait(lock, [&] { return g_read.count(name) != 0 || !g_pending.count(name); });
         const auto at = g_read.find(name);
         if (at == g_read.end())
