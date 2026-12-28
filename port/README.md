@@ -450,6 +450,9 @@ program there, much as a Vita has it). Then:
 - addresses without their top four bits, which i3d puts in its DMA tags, get
   them back where a tag is followed (`guest_whole`);
 - the bridge corrects the addresses in its MIPS code as it makes them;
+- no jumps are written in the PS2's code, and that memory is not executable. A
+  call that still goes to an address of the PS2 stops, and the report says which
+  function it wanted, whether the port has it, and who called;
 - the game's stack goes above `0x80000000` if the RAM does.
 
 Code of the port that has an address of the PS2 goes through `guest_at`, and

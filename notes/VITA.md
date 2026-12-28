@@ -44,7 +44,7 @@ old ones:
 | Registers and scratchpad: `T0_*`, `GS_*`, the IPU in `rxmpeg.cpp`, 0x70000000 in `i3d.cpp` | point the few macros at arrays of ours |
 
 Built since: `-DROR_GUEST_AT` (port/README.md, "Guest memory") does the first,
-second, third, fifth, sixth and seventh rows on Linux, for i686 and ARM. The registers
+second, third, fifth, sixth and seventh rows on Linux, for i686 and ARM, and with it no code is written. The registers
 and the scratchpad are left.
 
 **Recommendation: correct the pointers.** The other way, linking the program so
