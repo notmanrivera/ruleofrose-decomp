@@ -205,7 +205,7 @@ extern "C" void func_00148CB4(HfmOutRide *);
 extern "C" float emyOutGetTargetAngle(EmyOut *);
 // (emyPlayStandMotion comes from unk/00166AD0.h.)
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
-extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
+extern "C" void *objPlayMotionRate(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 
 static inline int HfmAnimDone(EmyOut *self, GamMan *world)
 {
@@ -1298,7 +1298,7 @@ extern "C" void hfmWalkPlayMotion(HfmOutWalk2 *self, int anim)
     } else {
         v = 0.016666666f;
     }
-    func_001F603C(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
+    objPlayMotionRate(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
 }
 
 void HfmOutWalk2::exit()

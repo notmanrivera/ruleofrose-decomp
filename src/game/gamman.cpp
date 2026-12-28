@@ -78,7 +78,7 @@ extern const char D_002FB438[];
 extern "C" void gamSndOpenBankByName(GamSndMan *, char *, void *, int);
 extern "C" void gamFindGunItem(GamMan *, unsigned short, int);
 extern "C" void gamClearItems(GamMan *);
-extern "C" unsigned int func_001F6578(unsigned short, float *, float *);   // unk/DisplayMessage.h
+extern "C" unsigned int gamMakeByUid(unsigned short, float *, float *);   // unk/DisplayMessage.h
 extern "C" int gamGetItemNum(GamMan *, unsigned short);
 extern "C" void gamLoadItemSe(GamMan *, unsigned short, int);
 struct GamColliQuad {
@@ -162,7 +162,7 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *p)
     if (!p) ror_assert((const char *)D_002FBB78, 0x131, (const char *)D_002FBB98);
     return func_0022B3D8(theActor->m_i3r_root, p);
 }
-extern "C" void func_001F688C();
+extern "C" void objClearPushed();
 extern "C" void objUpdatePos(ObjStat *, float *);
 static inline GamItem *itemAt_8AE8(GamItem *base, int off)
 {
@@ -1466,7 +1466,7 @@ extern "C" void gamFadeOutIcon(GamMan *, int theFirst, int theSecond)
 
 extern "C" void gamManUpdate(GamMan *arg0)
 {
-    func_001F688C();
+    objClearPushed();
     arg0->m_vcount++;
     arg0->m_sysFlg &= ~0x40001;
     if ((arg0->m_vcount % 25) == 0) {
@@ -1978,7 +1978,7 @@ extern "C" void gamControlOff(GamMan *self, unsigned int flags)
         func_00144334(0);
         if (self->m_dog != 0) {
             if (D_006FE6A0[self->m_dogChrNo].isMotionRunning() == 0) {
-                func_001F5E48(self->m_dogOid, 1, -1, 0x100, 0.016666666f, 32769.0f);
+                objPlayMotionMove(self->m_dogOid, 1, -1, 0x100, 0.016666666f, 32769.0f);
             }
             gamSetDog((GamMan *)self, -1);
         }
@@ -2466,7 +2466,7 @@ extern "C" void gamEquipItem(GamMan *arg0, unsigned short arg1)
             arg0->m_pcEquipItemChrID = neg1;
         }
     } else {
-        arg0->m_pcEquipItemOID = func_001F6578(arg1, pos, pos);
+        arg0->m_pcEquipItemOID = gamMakeByUid(arg1, pos, pos);
         int chrID = gamGetChrID(&D_007812C0, arg0->m_pcEquipItemOID);
         int pcChrNo = arg0->m_pcChrNo;
         MagScene *scene = &D_006FBD80;

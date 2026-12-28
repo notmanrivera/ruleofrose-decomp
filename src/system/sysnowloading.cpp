@@ -2536,7 +2536,7 @@ extern "C" int func_00209520()
 extern "C" void scenePlayMotion(MagScene *, int, int, int, int, int, float);
 extern "C" void sceneChangeMotionByName(MagScene *, int, const char *, int, int, int, float);
 extern "C" float sceneGetMotionLength(MagScene *, int, int);
-extern "C" void func_001F61EC(unsigned int);
+extern "C" void objStopMotion(unsigned int);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" int vmMotion(unsigned int arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
 {
@@ -2551,13 +2551,13 @@ extern "C" int vmMotion(unsigned int arg0, unsigned int arg1, int arg2, int arg3
         int flags = (arg5 << 7) & 0x100;
         switch (arg0) {
         case 2:
-            func_001F61EC(arg1);
+            objStopMotion(arg1);
             scenePlayMotion(D_006E9840.getScene(), temp_s1, arg2, mode, flags, 0, 0.016666695f);
             break;
         case 4:
             if (((arg1 >> 0x1C) & 3) == 1) {
                 gamGetCurRotY(&D_007812C0, arg1, &stack);
-                func_001F59B4(arg1, arg2, mode, flags, 0, *weight, stack);
+                objPlayMotionTurned(arg1, arg2, mode, flags, 0, *weight, stack);
             } else {
                 goto block_16;
             }
@@ -2568,15 +2568,15 @@ extern "C" int vmMotion(unsigned int arg0, unsigned int arg1, int arg2, int arg3
         case 6:
             if (((arg1 >> 0x1C) & 3) == 1) {
                 gamGetCurRotY(&D_007812C0, arg1, &stack);
-                func_001F59B4(arg1, 0, mode, flags, (const char *)arg2, *weight, stack);
+                objPlayMotionTurned(arg1, 0, mode, flags, (const char *)arg2, *weight, stack);
             } else {
-                func_001F61EC(arg1);
+                objStopMotion(arg1);
                 sceneChangeMotionByName(D_006E9840.getScene(), temp_s1, (const char *)arg2, mode, flags, arg1, *weight);
             }
             break;
         case 7:
             gamGetCurRotY(&D_007812C0, arg1, &stack);
-            func_001F5D90(arg1, (const char *)arg2, mode, flags, *weight, stack);
+            objPlayMotionByName(arg1, (const char *)arg2, mode, flags, *weight, stack);
             break;
         case 8: {
             int ret = 0;
@@ -2589,7 +2589,7 @@ extern "C" int vmMotion(unsigned int arg0, unsigned int arg1, int arg2, int arg3
         case 9:
             if (((arg1 >> 0x1C) & 3) == 1) {
                 gamGetCurRotY(&D_007812C0, arg1, &stack);
-                func_001F5BDC(arg1, arg2, mode, flags, 0, *weight, stack);
+                objPlayMotion(arg1, arg2, mode, flags, 0, *weight, stack);
             } else {
                 goto block_16;
             }
@@ -2601,7 +2601,7 @@ block_16:
         case 1:
         case 10:
         case 12:
-            func_001F61EC(arg1);
+            objStopMotion(arg1);
             scenePlayMotion(D_006E9840.getScene(), temp_s1, arg2, 0, flags, 0, 0.016666695f);
             break;
         case 30:

@@ -290,7 +290,7 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
         gamSetPcRot(&D_007812C0, rot.f);
         gamSetObjFlag(&D_007812C0, getPCOid(&D_007812C0), 0x80);
         chrPlayMotion(gamGetChrID(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
-        func_001F5BDC(arg0->m_param.i[0], arg0->m_param.i[1], 0, 0, 0, 1.0f / 60.0f, rot.f[1]);
+        objPlayMotion(arg0->m_param.i[0], arg0->m_param.i[1], 0, 0, 0, 1.0f / 60.0f, rot.f[1]);
         eye.f[1] = pos.f[1];
         gamSetPcPos(&D_007812C0, eye.f);
         arg0->m_step = 100;
@@ -632,7 +632,7 @@ extern "C" int frameFuncDeath(TskFrameFunc *arg0)
         if (pc == 0 || arg0->m_param.i[2] == 0xB) break;
         vu0CopyVector(rot.f, D_007812C0.m_pcRot);
         vu0CopyVector(pos.f, D_007812C0.m_pcPos);
-        func_001F5BDC(getPCOid(&D_007812C0), 0x2C, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(getPCOid(&D_007812C0), 0x2C, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
         float angle = rot.f[1];
         int i;
         probe.f[1] = pos.f[1];
@@ -804,7 +804,7 @@ extern "C" int func_001F3824(TskFrameFunc *arg0)
             return 1;
         }
             gamControlOff(&D_007812C0, 0x100000);
-            func_001F5BDC(getPCOid(&D_007812C0), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
+            objPlayMotion(getPCOid(&D_007812C0), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f);
             int prm[16];
             memset(prm, 0, sizeof(prm));
             if (D_007812C0.chkSysFlg2(0x40000)) arg0->m_param.i[2] = D_006E9840.getScene()->openSystemMessage(0x16, prm, 1);

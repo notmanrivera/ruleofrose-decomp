@@ -16,7 +16,7 @@
 struct EmyOutView;
 extern const int D_002EF898[];
 extern const int D_002EF8B0[];
-extern "C" void func_001F627C(unsigned int, int, int, int, float, float, const char *);
+extern "C" void objPlayMotionPlain(unsigned int, int, int, int, float, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern int D_00298DD0;
 
@@ -618,7 +618,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
         objGetPos((ObjStat *)self->m_objStat, self->m_pos);
         self->m_timer += 1.0f;
         if (((int)self->m_timer & 3) == 0) {
-            func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+            objPlayMotionPlain(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
         }
         if ((int)self->m_timer % 20 == 0) {
             gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010596, 0, 0, 0);
@@ -637,7 +637,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
         break;
     case 2:
         if ((int)self->m_timer % 3 == 0) {
-            func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+            objPlayMotionPlain(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
         }
         if ((int)self->m_timer >= 121) {
             self->m_step = 3;
@@ -917,7 +917,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         self->m_timer = 0.0f;
         self->m_hit0 = 0;
         self->m_hit1 = 0;
-        func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+        objPlayMotionPlain(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
         break;
     }
     case 1: {
@@ -927,7 +927,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         self->m_pos[1] = self->m_basePos[1] + a * a + t + 1.0f;
         self->m_timer += 1.0f;
         if ((int)self->m_timer % 3 == 0) {
-            func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+            objPlayMotionPlain(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
         }
         if ((int)self->m_timer % 10 == 0) {
             gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F010597, 0, 0, 0);

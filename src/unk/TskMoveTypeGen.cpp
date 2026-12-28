@@ -52,7 +52,7 @@ extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" int objCanStandAt(ObjStat *, float *);
 extern "C" void objPutOnGround(ObjStat *, float *);
 extern "C" float func_00217F10(float, float);
-extern "C" void func_001F61EC(unsigned int);
+extern "C" void objStopMotion(unsigned int);
 extern "C" const char D_002FDBF0[];
 extern "C" float func_002180E4(float *outLen, float x, float y);
 extern DogActor D_006FE6A0[];
@@ -168,7 +168,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         angle = func_00217F10(arg0->m_vel.f[0], arg0->m_vel.f[2]);
         arg0->m_cnt = (unsigned int)arg0->m_baseSpeed;
         if (isRun(arg0->m_type)) {
-            arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, angle);
+            arg0->m_unk84 = (int)objPlayMotionTurned(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, angle);
             arg0->m_halfCnt = 0;
         } else {
             chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
@@ -185,7 +185,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
         if (isRun(arg0->m_type)) {
             arg0->m_unk84 = 0;
-            arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
+            arg0->m_unk84 = (int)objPlayMotionTurned(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
             arg0->m_halfCnt = 0;
         } else {
             chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
@@ -269,7 +269,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         arg0->m_vel.f[1] = 0.0f;
         arg0->m_vel.f[2] = cosf(angle) * arg0->m_speed;
         if (isRun(arg0->m_type)) {
-            arg0->m_unk84 = (int)func_001F59B4(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
+            arg0->m_unk84 = (int)objPlayMotionTurned(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
             arg0->m_halfCnt = 0;
         } else {
             chrPlayMotion(arg0->m_chrID, arg0->m_mtn, 0, 0x100, arg0->m_oid, arg0->m_mtnSpeed, 0);
@@ -537,7 +537,7 @@ extern "C" int moveGenAimAgain(TskMoveTypeGen *arg0)
     return 0;
 
 fail:
-    func_001F61EC(arg0->m_oid);
+    objStopMotion(arg0->m_oid);
     return 1;
 }
 
@@ -623,14 +623,14 @@ TskMoveTypeRound::TskMoveTypeRound(int theOid, int theMode, int theTarget, int t
         m_targetChrID = gamGetChrID(&D_007812C0, theTarget);
         GET_ACTOR_VEC(m_targetPos, m_targetChrID, m_pos);
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCC8;
-        m_mtnTask = (TskMtnMove *)func_001F59B4(theOid, theMtn, -1, 0x100, 0, theMtnSpeed, 32769.0f);
+        m_mtnTask = (TskMtnMove *)objPlayMotionTurned(theOid, theMtn, -1, 0x100, 0, theMtnSpeed, 32769.0f);
         break;
     case 3:
         m_targetPos.f[0] = ((TskVec4 *)theTarget)->f[0];
         m_targetPos.f[1] = ((TskVec4 *)theTarget)->f[1];
         m_targetPos.f[2] = ((TskVec4 *)theTarget)->f[2];
         *(m2c_block8 *)&m_func = *(m2c_block8 *)&D_002FDCC0;
-        m_mtnTask = (TskMtnMove *)func_001F59B4(theOid, theMtn, -1, 0x100, 0, theMtnSpeed, 32769.0f);
+        m_mtnTask = (TskMtnMove *)objPlayMotionTurned(theOid, theMtn, -1, 0x100, 0, theMtnSpeed, 32769.0f);
         break;
     }
 }
@@ -878,7 +878,7 @@ int TskMovePointPath::exec(int, int, void *)
         return 0;
     }
     if ((arg0->*(arg0->m_func))() != 0) {
-        func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
+        objPlayMotionTurned(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_mtnSpeed, 32769.0f);
         return 1;
     }
     movePathAim((TskMovePointPath *)arg0);
@@ -957,7 +957,7 @@ extern "C" void movePathAim(TskMovePointPath *arg0)
     }
 }
 
-extern "C" int func_001F6878(unsigned int);
+extern "C" int oidIsCharacter(unsigned int);
 extern "C" int gamGetSectorIdIn(GamMan *, unsigned int, int);
 extern "C" int gamFindPath(GamMan *, int, int, int, SctCellPath *);
 extern int D_002FDDA0;
@@ -980,7 +980,7 @@ TskMoveSectaFindPath::TskMoveSectaFindPath(unsigned int theOid, int theSecta, in
     achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1102, (void *)&m_turnMtnNeg);
     achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1105, (void *)&m_unk2B4);
     achrGetValue(static_cast<ACHRstat *>(m_obj), 0x1104, (void *)&m_rotSpeed);
-    temp_v0_2 = func_001F6878(m_oid);
+    temp_v0_2 = oidIsCharacter(m_oid);
     if (temp_v0_2 != 0) {
         m_unk224 = gamGetSectorIdIn(&D_007812C0, m_oid, temp_v0_2);
     } else {
@@ -998,7 +998,7 @@ TskMoveSectaFindPath::TskMoveSectaFindPath(unsigned int theOid, int theSecta, in
     if ((theTurn > 0) && (!(temp_f1 > 0.0001f) || !(temp_f1 < 1.0f))) {
         m_mtnSpeed = (1.0f / 60.0f);
     }
-    gamFindPath(&D_007812C0, func_001F6878(theOid), m_unk224, m_unk228, (SctCellPath *)m_waypoints);
+    gamFindPath(&D_007812C0, oidIsCharacter(theOid), m_unk224, m_unk228, (SctCellPath *)m_waypoints);
     if (m_waypointNum > 0) {
         moveSectaAim(this);
     } else {
@@ -1246,10 +1246,10 @@ TskMoveSecta::TskMoveSecta(int theOid, int theType, int theNum, int theTarget, f
     case 5:
     case 10:
     case 11: {
-        int secta = gamGetSectorIdIn(&D_007812C0, m_unk18, func_001F6878(m_oid));
+        int secta = gamGetSectorIdIn(&D_007812C0, m_unk18, oidIsCharacter(m_oid));
         if (secta == -1) {
             m_unk0C |= 4;
-        } else if (gamGetSectorIdIn(&D_007812C0, m_oid, func_001F6878(m_oid)) == secta) {
+        } else if (gamGetSectorIdIn(&D_007812C0, m_oid, oidIsCharacter(m_oid)) == secta) {
             if (isMove) {
                 TskMoveTypeGen *task = new TskMoveTypeGen(m_oid, 3, m_unk18, 0, 1.0f, 1.0f / 60.0f);
                 taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
@@ -1307,7 +1307,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
             TskMoveSectaFindPath *task = new TskMoveSectaFindPath(arg0->m_oid, *(int *)(arg0->m_unk1C += 4), &arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         } else {
-            func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
+            objPlayMotionTurned(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
             return 1;
         }
         break;
@@ -1331,7 +1331,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
             TskMoveSectaFindPath *task = new TskMoveSectaFindPath(arg0->m_oid, ((int *)arg0->m_unk18)[rand() % arg0->m_unk38], &arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
             taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         } else {
-            func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
+            objPlayMotionTurned(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
             return 1;
         }
         break;
@@ -1348,22 +1348,22 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
     case 10:
     case 11:
         if (arg0->m_unk0C & 4) {
-            func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
+            objPlayMotionTurned(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
             arg0->m_unk0C = (arg0->m_unk0C & ~4) | 8;
             arg0->m_unk3C = arg0->m_unk38 = 60;
         } else {
             int isMove = arg0->m_type < 6;
             int isTurn = !isMove;
-            int secta = gamGetSectorIdIn(&D_007812C0, arg0->m_unk18, func_001F6878(arg0->m_oid));
+            int secta = gamGetSectorIdIn(&D_007812C0, arg0->m_unk18, oidIsCharacter(arg0->m_oid));
             if (secta == -1) {
-            func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
+            objPlayMotionTurned(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
             arg0->m_unk0C = (arg0->m_unk0C & ~4) | 8;
             arg0->m_unk3C = arg0->m_unk38 = 60;
             } else {
             GamTaskMan *man = &D_007A3D80;
             if (taskIsAlive(man, *arg0->m_taskSlot)) taskKill(man, *arg0->m_taskSlot);
-            if (gamGetSectorIdIn(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
-                if (gamGetSectorIdIn(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
+            if (gamGetSectorIdIn(&D_007812C0, arg0->m_oid, oidIsCharacter(arg0->m_oid)) == secta) {
+                if (gamGetSectorIdIn(&D_007812C0, arg0->m_oid, oidIsCharacter(arg0->m_oid)) == secta) {
                     if (arg0->m_type < 6) {
                     TskMoveTypeGen *task = new TskMoveTypeGen(arg0->m_oid, 3, arg0->m_unk18, arg0->m_unk40, 1.0f, arg0->m_unk44);
                     taskAdd(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
@@ -1539,7 +1539,7 @@ extern "C" int mtnStepsForWay(unsigned int arg0, unsigned short arg1, float f0, 
     MagSystem *sys;
 
     if (*arg2 == 0) {
-        *arg2 = (int)func_001F59B4(arg0, arg3, -1, 0x100, 0, f2, f0);
+        *arg2 = (int)objPlayMotionTurned(arg0, arg3, -1, 0x100, 0, f2, f0);
     }
     sys = &D_006E9840;
     time = sceneGetMotionLength(&sys->m_scene, arg1, arg3);
@@ -1573,7 +1573,7 @@ extern "C" void mtnPlayForSteps(unsigned int arg0, unsigned short arg1, int *arg
         dist = speedForSteps(arg4, f1 / dist);
     }
     if (*arg2 == 0) {
-        *arg2 = (int)func_001F59B4(arg0, arg3, -1, 0x100, 0, dist, 32769.0f);
+        *arg2 = (int)objPlayMotionTurned(arg0, arg3, -1, 0x100, 0, dist, 32769.0f);
     }
 }
 
@@ -2119,7 +2119,7 @@ extern "C" void chrRotCtor(void *theTask, unsigned int arg1, int arg2, int arg3,
         do {
             rot = arg0->m_rot.f[1];
         } while (0);
-        arg0->m_mtnTask = (TskMtnMove *)func_001F5BDC(arg1, mtn, flag, 0x100, 0, speed, rot);
+        arg0->m_mtnTask = (TskMtnMove *)objPlayMotion(arg1, mtn, flag, 0x100, 0, speed, rot);
         *(m2c_block8 *)&arg0->m_func = *(m2c_block8 *)&D_002FE130;
     } else {
         if (arg2 <= 0) {
@@ -2178,7 +2178,7 @@ static inline float wrap0B50(float a) { if(a < -3.14159265358979323846) a += 6.2
 extern "C" int chrRotCheckDone(TskChrRot *arg0) {
     float yaw = arg0->m_actor->getCurRotY();
     if(ABS_F(wrap0B50(yaw - arg0->m_unk30)) <= 0.1f) {
-        if(arg0->m_unk40) func_001F5BDC(arg0->m_oid, 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
+        if(arg0->m_unk40) objPlayMotion(arg0->m_oid, 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
         int *slot = &arg0->m_achr->m_mtnTaskID;
         if(taskIsAlive(&D_007A3D80, *slot)) {
             taskKill(&D_007A3D80, *slot);

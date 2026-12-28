@@ -21,7 +21,7 @@ extern "C" int attackBody(TskEnemyAct *arg0)
     switch (arg0->m_step) {
     case 0:
         emyPlaySound(arg0->m_oid, 0xB);
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
         arg0->m_step = 1;
         arg0->m_timer = 0;
         break;
@@ -76,7 +76,7 @@ extern "C" int attackWeapon(TskEnemyAct *arg0)
     switch (arg0->m_step) {
     case 0:
         emyPlaySound(arg0->m_oid, 0xB);
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
         arg0->m_step++;
         arg0->m_timer = 0;
         break;
@@ -149,7 +149,7 @@ extern "C" int attackThrow(TskEnemyAct *arg0)
     switch (arg0->m_step) {
     case 0:
         emyPlaySound(arg0->m_oid, 0xB);
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
         arg0->m_step++;
         arg0->m_timer = 0;
         break;
@@ -429,7 +429,7 @@ block_6:
         } else {
             rot[1] = 32769.0f;
         }
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, rot[1]);
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, rot[1]);
         arg0->m_flags &= ~4;
     }
     arg0->m_timer++;
@@ -612,7 +612,7 @@ extern "C" void enemyLoseLimb(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
         pos[0] = mtx[3][0] + offset[0];
         pos[1] = mtx[3][1] + offset[1];
         pos[2] = mtx[3][2] + offset[2];
-        unsigned int partOid = func_001F6578(uid, pos, rot);
+        unsigned int partOid = gamMakeByUid(uid, pos, rot);
         TskEnemyDropParam dropParam = { 1.0f, -10.0f, 1.0f, 0, 0 };
         taskAdd(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(partOid, &dropParam), 0, 0, 1);
     }
@@ -685,7 +685,7 @@ block_6:
             break;
         }
         arg0->m_step++;
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
         arg0->m_flags &= ~4;
     }
     arg0->m_timer++;
@@ -707,7 +707,7 @@ extern "C" int attackClaw(TskEnemyAct *arg0)
         unsigned int a0 = arg0->m_oid;
         int a1 = arg0->m_mtnNo;
         getActorRot(&D_006FE6A0[arg0->m_chrID], rot);
-        func_001F5BDC(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
+        objPlayMotion(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
         arg0->m_timer = 0;
         arg0->m_step = 1;
         break;
@@ -758,7 +758,7 @@ extern "C" int attackVomit(TskEnemyAct *arg0)
         unsigned int a0 = arg0->m_oid;
         int a1 = arg0->m_mtnNo;
         getActorRot(&D_006FE6A0[arg0->m_chrID], rot);
-        func_001F5BDC(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
+        objPlayMotion(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
         arg0->m_timer = 0;
         arg0->m_step = 1;
         break;
@@ -805,7 +805,7 @@ extern "C" int attackVomit2(TskEnemyAct *arg0)
         unsigned int a0 = arg0->m_oid;
         int a1 = arg0->m_mtnNo;
         getActorRot(&D_006FE6A0[arg0->m_chrID], rot);
-        func_001F5BDC(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
+        objPlayMotion(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
         arg0->m_timer = 0;
         arg0->m_step = 1;
         break;
@@ -887,7 +887,7 @@ block_6:
             break;
         }
         arg0->m_step++;
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
         arg0->m_flags &= ~4;
     }
     arg0->m_timer++;
@@ -920,7 +920,7 @@ block_6:
             break;
         }
         arg0->m_step++;
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
         arg0->m_flags &= ~4;
     }
     arg0->m_timer++;
@@ -933,7 +933,7 @@ extern "C" int attackWeapon2(TskEnemyAct *arg0)
     switch (arg0->m_step) {
     case 0:
         emyPlaySound(arg0->m_oid, 0x13);
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->getCurRotY());
         arg0->m_step++;
         arg0->m_timer = 0;
         break;
@@ -1017,7 +1017,7 @@ block_6:
             break;
         }
         arg0->m_step++;
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
         arg0->m_flags &= ~4;
     }
     arg0->m_timer++;
@@ -1058,7 +1058,7 @@ block_6:
             break;
         }
         arg0->m_step++;
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
         arg0->m_flags &= ~4;
     }
     arg0->m_timer++;
@@ -1101,7 +1101,7 @@ block_6:
             break;
         }
         arg0->m_step++;
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
         arg0->m_flags &= ~4;
     }
     arg0->m_timer++;
@@ -1144,7 +1144,7 @@ block_6:
             break;
         }
         arg0->m_step++;
-        func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
         arg0->m_flags &= ~4;
     }
     arg0->m_timer++;
@@ -1163,7 +1163,7 @@ extern "C" int damageReact6(TskEnemyAct *arg0)
 block_4:
         arg0->m_mtnNo = 0x19;
         arg0->m_flags = arg0->m_flags | 8;
-        func_001F5BDC(arg0->m_oid, 0x19, 1, 0, 0, 1.0f / 60.0f, 32769.0f);
+        objPlayMotion(arg0->m_oid, 0x19, 1, 0, 0, 1.0f / 60.0f, 32769.0f);
         arg0->m_flags = arg0->m_flags & ~4;
     }
     arg0->m_timer = arg0->m_timer + 1;

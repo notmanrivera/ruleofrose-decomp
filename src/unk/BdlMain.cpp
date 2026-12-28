@@ -55,7 +55,7 @@ extern "C" int func_0014B910(BdlMain *);
 extern "C" void func_0014BE48(BdlOutWalk *, int);
 extern "C" void func_0014BED0(BdlOutWalk *, int);
 extern "C" int func_0014C0A4(BdlOutStared *, float *, float);
-extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
+extern "C" void *objPlayMotionRate(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float atan2f(float, float);
 
 
@@ -415,7 +415,7 @@ extern "C" void func_0014BE48(BdlOutWalk *self, int anim)
     } else {
         v = 0.016666666f;
     }
-    func_001F603C(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
+    objPlayMotionRate(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
 }
 
 void BdlOutWalk::exit()

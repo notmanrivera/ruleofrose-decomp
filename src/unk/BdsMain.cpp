@@ -96,7 +96,7 @@ extern "C" void func_0014A700(BdsOutWalk *, int);
 extern "C" void bdsWalkPlayMotion(BdsOutWalk *, int);
 extern "C" void func_0014A814(BdsOutWalk *, int);
 extern "C" int func_0014A9E8(BdsOutStared *, float *, float);
-extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
+extern "C" void *objPlayMotionRate(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float atan2f(float, float);
 
 static inline unsigned int BdsInRange(int n, int lo, int hi)
@@ -467,7 +467,7 @@ extern "C" void bdsWalkPlayMotion(BdsOutWalk *self, int anim)
     } else {
         v = 0.016666666f;
     }
-    func_001F603C(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
+    objPlayMotionRate(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
 }
 
 void BdsOutWalk::exit()

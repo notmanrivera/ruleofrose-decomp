@@ -22,7 +22,7 @@ extern "C" void achrSetValue(ACHRstat *, int, void *);
 #include "unk/001D1BEC.h"
 // The system's scene, through MagSystem (the game adds 0x12540 to the system).
 static inline MagScene *sysScene() { MagSystem *sys = &D_006E9840; return &sys->m_scene; }
-extern "C" void *func_001F603C(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
+extern "C" void *objPlayMotionRate(int, int, int, int, float, float, int);   // unk/DisplayMessage.cpp
 extern "C" float sinf(float);
 extern "C" float cosf(float);
 extern char D_002F19E0[],D_002F19F0[],D_002F1A00[],D_002F1A10[];
@@ -472,10 +472,10 @@ extern "C" void emyPlayMotion(EmyOut *theOut, int arg1, int arg2)
     }
     if (taskIsAlive(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
-        func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
+        objPlayMotionRate(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
         return;
     }
-    func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, 32769.0f, 1);
+    objPlayMotionRate(arg0->m_oid, arg1, -1, arg2, rate, 32769.0f, 1);
 }
 
 extern "C" void emyOutPlayMotionRate(EmyOut *theOut, int arg1, int arg2, float fparg0)
@@ -489,9 +489,9 @@ extern "C" void emyOutPlayMotionRate(EmyOut *theOut, int arg1, int arg2, float f
         float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
         int handle = arg0->m_oid;
         yaw[1] = angle;
-        func_001F603C(handle, arg1, -1, arg2, fparg0, angle, 1);
+        objPlayMotionRate(handle, arg1, -1, arg2, fparg0, angle, 1);
     } else {
-        func_001F603C(arg0->m_oid, arg1, -1, arg2, fparg0, 32769.0f, 1);
+        objPlayMotionRate(arg0->m_oid, arg1, -1, arg2, fparg0, 32769.0f, 1);
     }
 }
 
@@ -516,7 +516,7 @@ extern "C" void emyPlayStandMotion(EmyOut *theOut)
     } else {
         var_f12 = 0.016666666f;
     }
-    func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
+    objPlayMotionRate(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
 extern "C" void emyOutStandByLegs(EmyOut *theOut)
@@ -540,7 +540,7 @@ extern "C" void emyOutStandByLegs(EmyOut *theOut)
     } else {
         var_f12 = 0.016666666f;
     }
-    func_001F603C(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
+    objPlayMotionRate(arg0->m_oid, var_a1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
 extern "C" void emyOutWalkByLegs(EmyOut *theOut)
@@ -563,7 +563,7 @@ call:
     } else {
         var_f12 = 0.016666666f;
     }
-    func_001F603C(arg0->m_oid, var_a1, -1, 0, var_f12, 32769.0f, 1);
+    objPlayMotionRate(arg0->m_oid, var_a1, -1, 0, var_f12, 32769.0f, 1);
 }
 
 extern "C" void emyOutHoldPose(EmyOut *theOut)
@@ -674,8 +674,8 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
         float angle=getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0,self->m_oid)]);
         int handle=self->m_oid;
         bSetYaw(yaw,angle);
-        func_001F603C(handle,motion,-1,flags,rate,angle,1);
-    } else func_001F603C(self->m_oid,motion,-1,flags,rate,32769.0f,1);
+        objPlayMotionRate(handle,motion,-1,flags,rate,angle,1);
+    } else objPlayMotionRate(self->m_oid,motion,-1,flags,rate,32769.0f,1);
     achrGetValue(self->m_achr,0x67,&sp10);
     if ((func_001CBEDC_int(&D_007812C0,sp10)^0xa2e)==0) {
         switch(motion) {
@@ -744,7 +744,7 @@ play:
     } else {
         var_f12 = 0.016666666f;
     }
-    func_001F603C(arg0->m_oid, var_s1, -1, 0x100, var_f12, 32769.0f, 1);
+    objPlayMotionRate(arg0->m_oid, var_s1, -1, 0x100, var_f12, 32769.0f, 1);
 }
 
 extern "C" void emyOutPlay(EmyOut *theOut, int theMotion, int theFlag)

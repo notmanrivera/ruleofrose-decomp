@@ -18,7 +18,7 @@ static inline void *init_mtn1(void *p, int idx, int a1, int a2, int a3, int a0, 
     mtnMoveInit(p, idx, a1, a2, a3, a0, f0, f1);
     return p;
 }
-extern "C" void *func_001F59B4(int arg0, int arg1, int arg2, int arg3, const char *arg4, float fparg0, float fparg1)
+extern "C" void *objPlayMotionTurned(int arg0, int arg1, int arg2, int arg3, const char *arg4, float fparg0, float fparg1)
 {
     void *ret;
     if (((arg0 >> 0x1C) & 3) == 1) {
@@ -56,9 +56,9 @@ static inline void *init_mtn2(void *p, int idx, int a1, int a2, int a3, unsigned
     mtnMove2Init(p, idx, a1, a2, a3, a0, f0);
     return p;
 }
-// Callers pass a yaw as a seventh argument, as for func_001F59B4; this
+// Callers pass a yaw as a seventh argument, as for objPlayMotionTurned; this
 // variant starts the move task (size 0x100) and never reads it.
-extern "C" void *func_001F5BDC(int arg0, int arg1, int arg2, int arg3, const char *arg4, float fparg0, float fparg1)
+extern "C" void *objPlayMotion(int arg0, int arg1, int arg2, int arg3, const char *arg4, float fparg0, float fparg1)
 {
     void *ret;
     if (((arg0 >> 0x1C) & 3) == 1) {
@@ -83,7 +83,7 @@ extern "C" void *func_001F5BDC(int arg0, int arg1, int arg2, int arg3, const cha
     return ret;
 }
 
-extern "C" int func_001F5D90(int arg0, const char *arg1, int arg2, int arg3, float fparg0, float fparg1)
+extern "C" int objPlayMotionByName(int arg0, const char *arg1, int arg2, int arg3, float fparg0, float fparg1)
 {
     int temp_v0;
     int temp_v0_2;
@@ -91,12 +91,12 @@ extern "C" int func_001F5D90(int arg0, const char *arg1, int arg2, int arg3, flo
     temp_v0 = gamGetChrID(&D_007812C0, (unsigned int)arg0);
     if (temp_v0 != -1) {
         temp_v0_2 = D_006FE6A0[temp_v0].getMotionIDByName(arg1);
-        func_001F5E48(arg0, (temp_v0_2 >= 0) ? temp_v0_2 : 0, arg2, arg3, fparg0, fparg1);
+        objPlayMotionMove(arg0, (temp_v0_2 >= 0) ? temp_v0_2 : 0, arg2, arg3, fparg0, fparg1);
     }
     return 0;
 }
 
-extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1)
+extern "C" void *objPlayMotionMove(int arg0, int arg1, int arg2, int arg3, float fparg0, float fparg1)
 {
     int no = gamGetChrID(&D_007812C0, (unsigned int)arg0);
     if (((arg0 >> 0x1C) & 3) == 1) {
@@ -126,7 +126,7 @@ extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fpa
 
 // Starts motion arg1 on the character arg0 names and returns its task. The
 // callers also pass a second float and an int, which it does not read.
-extern "C" void *func_001F603C(int arg0, int arg1, int arg2, int arg3, float fparg0, float theUnused, int theUnused2)
+extern "C" void *objPlayMotionRate(int arg0, int arg1, int arg2, int arg3, float fparg0, float theUnused, int theUnused2)
 {
     int temp_fp = (arg0 >> 0x1C) & 3;
     if (temp_fp == 1) {
@@ -148,7 +148,7 @@ extern "C" void *func_001F603C(int arg0, int arg1, int arg2, int arg3, float fpa
     return 0;
 }
 
-extern "C" void func_001F616C(unsigned int arg0, float fparg0)
+extern "C" void objSetMotionYaw(unsigned int arg0, float fparg0)
 {
     if (((arg0 >> 0x1C) & 3) == 1) {
         ACHRstat *obj = D_007812C0.getACHRstat(arg0);
@@ -161,7 +161,7 @@ extern "C" void func_001F616C(unsigned int arg0, float fparg0)
     }
 }
 
-extern "C" void func_001F61EC(unsigned int arg0)
+extern "C" void objStopMotion(unsigned int arg0)
 {
     if (gamExists(&D_007812C0, arg0) != 0 && ((arg0 >> 0x1C) & 3) == 1) {
         ACHRstat *obj = D_007812C0.getACHRstat(arg0);
@@ -173,7 +173,7 @@ extern "C" void func_001F61EC(unsigned int arg0)
     }
 }
 
-extern "C" void func_001F627C(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float unused, const char *arg4)
+extern "C" void objPlayMotionPlain(unsigned int arg0, int arg1, int arg2, int arg3, float fparg0, float unused, const char *arg4)
 {
     chrPlayMotion(gamGetChrID(&D_007812C0, arg0), arg1, arg2, arg3, arg0, fparg0, arg4);
 }
@@ -230,7 +230,7 @@ extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned i
 extern "C" void func_001F6570(void) {
 }
 
-extern "C" unsigned int func_001F6578(unsigned short arg0, float *thePos, float *theRot)
+extern "C" unsigned int gamMakeByUid(unsigned short arg0, float *thePos, float *theRot)
 {
     unsigned short sp0;
     const char *sp4;
@@ -255,7 +255,7 @@ extern "C" unsigned int func_001F6578(unsigned short arg0, float *thePos, float 
     return ret;
 }
 
-extern "C" int func_001F6694(unsigned short arg0, int arg1, float *thePos, float *theRot)
+extern "C" int gamMakeByClass(unsigned short arg0, int arg1, float *thePos, float *theRot)
 {
     int type = -1;
     int model;
@@ -292,7 +292,7 @@ extern "C" int func_001F6694(unsigned short arg0, int arg1, float *thePos, float
     return r;
 }
 
-extern "C" int func_001F67A0(float *thePos, float *theRot, short arg2, float fparg0)
+extern "C" int gamMakePlace(float *thePos, float *theRot, short arg2, float fparg0)
 {
     int r = gamMakeOid(&D_007812C0, 2, 6, -1);
     gamMakeObject(&D_007812C0, -1, r, 0xFFFF, 0, 0);
@@ -307,18 +307,18 @@ extern "C" int func_001F67A0(float *thePos, float *theRot, short arg2, float fpa
     return r;
 }
 
-extern "C" int func_001F6878(unsigned int arg0)
+extern "C" int oidIsCharacter(unsigned int arg0)
 {
     return ((arg0 >> 0x17) & 0x1F) == 2;
 }
 
-extern "C" void func_001F688C()
+extern "C" void objClearPushed()
 {
     memset(D_002D8F70, 0, 0x20);
     D_002D8F68 = 0;
 }
 
-extern "C" void func_001F68BC(unsigned int arg0, unsigned int arg1)
+extern "C" void objPushAside(unsigned int arg0, unsigned int arg1)
 {
     float dir[4] __attribute__((aligned(16)));
     float pos0[4] __attribute__((aligned(16)));

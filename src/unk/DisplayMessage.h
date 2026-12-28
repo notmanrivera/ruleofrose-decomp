@@ -47,11 +47,11 @@ void mtnMove2Init(void *, int, int, int, int, unsigned int, float);
 // scene's model instead): motion number theMtn, or the motion named
 // theName when it is not null. theSpeed is the frame step; theYaw sets the
 // actor's yaw first, 32769.0f keeps the current one.
-void *func_001F59B4(int theOid, int theMtn, int theA, int theB, const char *theName, float theSpeed, float theYaw);
-// As func_001F59B4 with the move task; theYaw is not read.
-void *func_001F5BDC(int theOid, int theMtn, int theA, int theB, const char *theName, float theSpeed, float theYaw);
-int func_001F5D90(int theOid, const char *theName, int theA, int theB, float theSpeed, float theYaw);
-void *func_001F5E48(int theOid, int theMtn, int theA, int theB, float theSpeed, float theYaw);
+void *objPlayMotionTurned(int theOid, int theMtn, int theA, int theB, const char *theName, float theSpeed, float theYaw);
+// As objPlayMotionTurned with the move task; theYaw is not read.
+void *objPlayMotion(int theOid, int theMtn, int theA, int theB, const char *theName, float theSpeed, float theYaw);
+int objPlayMotionByName(int theOid, const char *theName, int theA, int theB, float theSpeed, float theYaw);
+void *objPlayMotionMove(int theOid, int theMtn, int theA, int theB, float theSpeed, float theYaw);
 void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 // DisplayMessage::DisplayMessage() (name: Duet 2026-12): stores the vtable
 // at +0x8C itself, so it stays a function under the ctor's mangled name
@@ -64,6 +64,6 @@ void __14DisplayMessage(DisplayMessage *);
 void vecMoveByYaw(float *thePos, float theAngle, float theDist);
 
 // Puts the object theUid names in the world at thePos facing theRot (either may be null) and returns its object id.
-extern "C" unsigned int func_001F6578(unsigned short theUid, float *thePos, float *theRot);
+extern "C" unsigned int gamMakeByUid(unsigned short theUid, float *thePos, float *theRot);
 
 #endif

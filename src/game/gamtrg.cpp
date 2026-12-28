@@ -60,14 +60,14 @@ extern "C" void trgStopAll(GamTrgMan *);
 extern "C" void scrRunNamed(ScrMan *, unsigned int, int, int, int, int, int, const char *);
 extern "C" int objSetSector(ObjStat *, SctCell *);
 #include "game/gamstat.h"
-extern "C" int func_001F6878(unsigned int);
+extern "C" int oidIsCharacter(unsigned int);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" void taskPause(GamTaskMan *, int, int);
 extern "C" int gamGetMapNo(GamMan *);
 extern "C" void objGetValue(ObjStat *, int, void *);
 extern "C" void objSetValue(ObjStat *, int, void *);
 extern "C" void mapToScreen(GamMapObj *, int, const float *, float *);
-extern "C" void *func_001F5BDC(int, int, int, int, const char *, float, float);
+extern "C" void *objPlayMotion(int, int, int, int, const char *, float, float);
 extern "C" void sceneRemoveActor(MagScene *, int);
 extern "C" void gamStopGlint(GamMan *, int);
 
@@ -303,7 +303,7 @@ extern "C" float objGetGroundHeight(ObjStat *arg0)
     SctCell *var_s2 = 0;
 
     if (arg0->m_secta == 0) {
-        int r = func_001F6878((unsigned int)arg0->m_oid);
+        int r = oidIsCharacter((unsigned int)arg0->m_oid);
         gamUseSectorLayer(&D_007812C0, r);
         var_s2 = gamFindSectorAt(&D_007812C0, arg0->m_posParam, 0);
         gamUseSectorLayer(&D_007812C0, 0);
@@ -3401,7 +3401,7 @@ extern "C" bool trgIsInPolygon(GamTrgMan *arg0, const float *arg1, const GamTrgV
 extern "C" void pcPlayLastMotion(GamTrgMan *)
 {
     int oid = D_007812C0.m_pc ? D_007812C0.m_pc->m_oid : 0;
-    func_001F5BDC(oid, D_007812C0.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);
+    objPlayMotion(oid, D_007812C0.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);
 }
 
 extern "C" void trgCallAtPc(GamTrgMan *arg0)
