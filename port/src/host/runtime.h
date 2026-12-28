@@ -225,6 +225,7 @@ void gfx_report();
 void dma_chain(int channel, uint32_t tag, bool tte);    // 1 VIF1, 2 GIF
 unsigned gfx_swaps();                                   // how many
 void gfx_swap(uint64_t dispfb, uint64_t display);       // a new frame, to be shown there
+void gfx_skip_drawing(bool skip);                        // from here on, no primitives and no VU1 programs
 void gif_send(const void *data, uint32_t qwords);       // straight to the GIF (path 3)
 struct GsPicture;
 // These see all that was sent before them.

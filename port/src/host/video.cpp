@@ -621,9 +621,9 @@ void video_frame(const char *who)
         finish(EXIT_FRAMES, "--frames reached");
     wait_for_more();
     if (g_opt.draw_last)
-        g_skip_drawing = !draws_now();
+        gfx_skip_drawing(!draws_now());
     else    // a picture takes the game some vsyncs, and uses the one before
-        g_skip_drawing = g_hurry && (g_vsyncs + 5) % HURRY_SHOWS >= 5;
+        gfx_skip_drawing(g_hurry && (g_vsyncs + 5) % HURRY_SHOWS >= 5);
 }
 
 uint16_t pad_buttons()

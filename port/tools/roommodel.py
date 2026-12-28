@@ -201,14 +201,19 @@ class Model:
         lost = {struct.unpack_from("<I", self.d, o)[0] for o in [*self._walk(group), box] if not self.d[o + 7] & 0x80}
         new = self._node(2, 0, nodes), self._box(t[..., :3].reshape(-1, 3))
         self.d[group:group + 16], self.d[box:box + 16] = new
-        # Nodes with 0x80 in their type use another's data, which only its owner
-        # prepares: what the old mesh owned goes to the next who uses it.
+        self._pass_on(lost)
+        self._room_for_packets()
+
+    def _pass_on(self, lost):
+        """Nodes with 0x80 in their type use another's data, which only its owner
+        prepares: what a mesh that is gone owned goes to the next who uses it, unless
+        it still has an owner. With two, the game would prepare it twice and hang."""
+        lost = lost - {struct.unpack_from("<I", self.d, o)[0] for o in self._walk(B) if not self.d[o + 7] & 0x80}
         for o in self._walk(B):
             data, = struct.unpack_from("<I", self.d, o)
             if data in lost and self.d[o + 7] & 0x80:
                 self.d[o + 7] &= 0x7F
                 lost.remove(data)
-        self._room_for_packets()
 
     def _walk(self, o):
         yield o
@@ -232,6 +237,9 @@ class Model:
             struct.pack_into("<2I", self.d, p, at - p, need)
 
     def done(self):
+        owners = {o: struct.unpack_from("<I", self.d, o)[0] for o in self._walk(B) if not self.d[o + 7] & 0x80}
+        data = [x for x in owners.values() if x]
+        assert len(data) == len(set(data)), "data with two owners"
         return bytes(self.d) + bytes(-len(self.d) % 16)
 
 

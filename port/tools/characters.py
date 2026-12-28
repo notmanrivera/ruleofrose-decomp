@@ -181,12 +181,7 @@ class Character(Model):
         struct.pack_into("<I", part, 8, self._add(inner) - B)
         self.d[group:group + 16] = self._node(2, 0, [bytes(part)])
         # What the parts that are gone owned.
-        kept = {struct.unpack_from("<I", self.d, o)[0] for o in self._walk(B) if not self.d[o + 7] & 0x80}
-        for o in self._walk(B):
-            data, = struct.unpack_from("<I", self.d, o)
-            if data and data in lost - kept and self.d[o + 7] & 0x80:
-                self.d[o + 7] &= 0x7F
-                kept.add(data)
+        self._pass_on(lost)
         # The other meshes keep one triangle without area.
         for i, _, sub in list(self.parts()):
             if alone and i != mesh:

@@ -207,6 +207,8 @@ static void send_frame()
     g_gs_stage.post(std::move(job));
 }
 
+static bool g_skip_programs;            // gfx_skip_drawing, for VU1's thread
+
 void gfx_swap(uint64_t dispfb, uint64_t display)
 {
     g_swaps++;
@@ -220,7 +222,7 @@ void gfx_swap(uint64_t dispfb, uint64_t display)
     const uint64_t shown[3] = {dispfb, display, *(const volatile uint64_t *)(uintptr_t)0x12000020};
     job.data.assign((const uint32_t *)shown, (const uint32_t *)shown + 6);
     job.run = [](Job &j) {
-        g_smooth.on = j.arg && g_enhance.smooth != 0.0f && g_card_draws && !g_skip_drawing && !Stage::inline_jobs;
+        g_smooth.on = j.arg && g_enhance.smooth != 0.0f && g_card_draws && !g_skip_programs && !Stage::inline_jobs;
         memcpy(g_smooth.shown, j.data.data(), sizeof g_smooth.shown);
         g_smooth.now.data.clear();
         g_smooth.now.packets.clear();
@@ -238,6 +240,24 @@ void gfx_swap(uint64_t dispfb, uint64_t display)
 }
 
 unsigned gfx_swaps() { return g_swaps; }
+
+void gfx_skip_drawing(bool skip)
+{
+    static bool now;
+    if (skip == now)
+        return;
+    now = skip;
+    Job job = g_vif_stage.take();
+    job.arg = skip ? &now : nullptr;
+    job.run = [](Job &j) {
+        g_skip_programs = j.arg != nullptr;
+        Job then = g_gs_stage.take();
+        then.arg = j.arg;
+        then.run = [](Job &k) { g_skip_drawing = k.arg != nullptr; };
+        g_gs_stage.post(std::move(then));
+    };
+    g_vif_stage.post(std::move(job));
+}
 
 // A place in the batch for a packet.
 static uint32_t *packet(int path, uint32_t qwords)
@@ -401,7 +421,7 @@ static void run_vu1(uint32_t pc)
     g_vu1.itop = (uint16_t)g_vif.itops;
     g_vif.tops = g_vif.dbf ? g_vif.base : (g_vif.base + g_vif.offset) & 0x3FF;
     g_vif.dbf = !g_vif.dbf;
-    if (g_skip_drawing)
+    if (g_skip_programs)
         return;
     g_programs++;
     bool ok;

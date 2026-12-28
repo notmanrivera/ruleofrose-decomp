@@ -1383,7 +1383,7 @@ static bool clashes(const std::vector<Target> &v, const Target &t)
     return false;
 }
 
-std::atomic<bool> g_skip_drawing{false};
+bool g_skip_drawing;
 
 // ------------------------------------------------------------ the graphics card
 // With `--improve resolution=N` the primitives go to gsgl.cpp instead of the

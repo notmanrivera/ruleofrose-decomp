@@ -45,8 +45,8 @@ void gs_untry();
 void gs_settle();                                       // draws all that waits
 void gs_restart_threads();                              // see gfx_restart_threads
 uint64_t gs_pixels_drawn();
-// No primitives and no VU1 programs while set; transfers go on (--draw-last).
-extern std::atomic<bool> g_skip_drawing;
+// No primitives while set; transfers go on. Of the GS's thread: see gfx_skip_drawing.
+extern bool g_skip_drawing;
 // Lists every primitive and transfer in `out`, one per line, while it is set.
 void gs_trace(FILE *out);
 extern FILE *g_trace;                    // it (gif.cpp adds the VIF1 codes)
