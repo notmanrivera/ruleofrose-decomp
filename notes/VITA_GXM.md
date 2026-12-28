@@ -79,14 +79,18 @@ stops the console. So not now: a scene ends, the target is copied, and the copy 
 | | Plain | With fog and alpha test |
 |---|---|---|
 | No texture | 20 | 43 |
-| Texture, the chip's filter | 46 | 68 |
-| Texture, one texel | 52 | 74 |
-| Texture, the GS's filter | 126 | 148 |
-| The same, reading the picture | 152 | 178 |
+| **Texture, the chip's filter** (`gs_fast.cg`: the usual one) | **22** | **38** |
+| Texture, one texel | 51 | 73 |
+| Texture, the GS's filter | 125 | 147 |
+| The same, reading the picture | 151 | 177 |
+
+`gs_fast.cg` has no whole numbers: a texture times a colour, fog, test and blending as parts of one, and at the end half a step less for each time that the GS
+rounds down. That is on the average right, and 1 to 3 of 255 off here and there.
 
 VitaGX measured, on a Vita, 18 frames a second for a scene of 960 x 544 where every lit pixel took some 150 instructions. By that
-chapter 4's 480,000 pixels a frame would take some 45 ms with the exact filter and 20 with the chip's (G). Hence the fast one by default.
-Without fog, without a depth or alpha that matters, shorter ones can follow once a console says where the time goes.
+chapter 4's 480,000 pixels a frame would take some 45 ms with the exact filter and 10 with the chip's (G). Hence the fast one by default.
+**Next, if a console says that pixels are the limit:** the perspective is a division in the shader, and a texture read whose place is worked out there cannot
+start early. vcg cannot ask the chip for the division; when it can, that is two instructions less and a read that is ready when the shader starts.
 
 ## 4. Memory
 
@@ -115,9 +119,11 @@ What the software GS keeps (8 MB) stays, for transfers go there.
 GXM draws between "begin" and "end" of a scene, on one target. Then every tile is loaded, drawn and stored once. A new target, a target
 used as a texture, a copy, and a read by the processor each end the scene.
 VitaGX: 24 tiny scenes and the screen took 17 to 20 ms. **So the number of scenes a picture is what to count**, and the line of
-each minute will say it: scenes, and why each ended.
-In the game: the frame; the shadows, up to ten, each a target and then the ground; the focus, up to three passes; the window. Perhaps 15 to 30 (G). Shadows first and
-then the ground ten times would save ten, but the order is the game's.
+each minute says it: scenes, and why each ended.
+
+Counted in the game on a PC with `--improve card` (2026-12-28, averages of 600 vsyncs): the airship 6.0 a picture, 289 draws and 25,700 vertices; chapter 4
+6.0, 410 to 459 and 33,600 to 40,600; the stairs 8.0, 511 and 45,600. Half of them because the picture is read (OpenGL reads it for `Cd - Cs * F`, the chip does not). No `gl_load` and no
+`gl_store` in any of the three; about one new texture. So few scenes are not the problem: pixels are.
 
 `gl_load` and `gl_store`: the memory is one, so the chip's picture is only copied, after waiting for the chip.
 The wait is the cost: it makes the two work in turns. A film, which is a picture from the processor each frame, needs one load and no store.
@@ -152,13 +158,13 @@ by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's
 |---|---|---|---|
 | Triangles, sprites, lines, masks, scissor, depth | 0 to 318 | the same | 0 to 319 |
 | One texel, functions, wrapping | 3270 to 7383 | the same | 3269 to 7383 |
-| Filter over noise | 32022 | 42589 | 32025 |
-| Fog, alpha test | 4107, 5419 | 4198, 6444 | 4109, 5418 |
-| Blending: glass, glow, dark | 1501, 670, 4034 | 2230, 717, 9418 | 2631, 788, 2309 |
-| Factors over 128 | 8373 | 11611 | 8884 |
+| Filter over noise | 32022 | 41343 | 32025 |
+| Fog, alpha test | 4107, 5419 | 4312, 6246 | 4109, 5418 |
+| Blending: glass, glow, dark | 1501, 670, 4034 | 3413, 869, 4745 | 2631, 788, 2309 |
+| Factors over 128 | 8373 | 14137 | 8884 |
 | The picture's alpha, its tests | 502, 121 | 670, 121 | 504, 121 |
-| Small targets and back | 9520 | 35321 | 15775 |
-| A room, with everything | 7949 | 14323 | 8342 |
+| Small targets and back | 9520 | 25841 | 15775 |
+| A room, with everything | 7949 | 11162 | 8342 |
 | **The same wall twice, cut otherwise** | **6137** | 6137 | 109 |
 
 Nearly all of it is one texel beside the other where a texture is small, and edges. **The last line is the one real difference**: the GS
@@ -167,6 +173,24 @@ depth (shadows, lights) gets half a step more, and is right (`laid-on`: 108). A 
 cut to whole steps too (G).
 
 This says that the arithmetic is right **if the chip does what Vita3K does**. It says nothing about speed, about waiting, or about chapter 7.
+
+## 9. What `messages.txt` says
+
+With `--folder`, as on a Vita, each minute has these beside `pulse:` (`card_report` in `start.cpp`; on a PC too, without the third and the fourth):
+
+```
+card: 1800 pictures; in each 300 draws in 320 passes, 40000 vertices, 480 thousand pixels; 0.50 new textures of 2 thousand texels in all; 0.00 loads, 0.00 stores, 0.00 reads
+card: 6.00 scenes, 3.00 another target, 2.00 reading the picture, 1.00 the end; draws that read the picture (A B C D), 2.00 with 1001
+card: 12.0 million instructions for the pixels in each
+card: ms in each: orders 4.0, textures and loads 0.1, stores and reads 0.0, of these 0.0 waiting; the window waited 0.0; the chip ended 9.0 after its last order; memory 39 of 92 MB
+```
+
+(Made-up numbers.) **How to read them.** "The chip ended 9.0 after its last order" is measured every 64th picture. Near 0: the processor is what is slow. Several ms: the chip is, and dividing
+the third line's number by that time says how many instructions a second it does. "Orders" is what our own code takes on the thread that draws. The pixels are the triangles' areas, once
+for each pass: those hidden behind others count, though the chip may skip them.
+
+If GXM does not start, or a first small picture does not come out of it as it went in, `messages.txt` says so (`graphics chip: ...; the processor goes on drawing`) and the software GS
+draws, as with `card` off. If it stops answering later, nobody waits more than five seconds for it: the picture stays wrong, and the program goes on.
 
 ## Read, and under which licence
 

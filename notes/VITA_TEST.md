@@ -178,4 +178,5 @@ If the screen stays still for more than five minutes, or the console says that a
 on the screen, and send `card.txt` as it is, for it is written line by line. If the console does not answer, hold its power button until it turns off.
 
 **If the last line of `card.txt` says "all: right"**, the game itself can try the chip: put `--improve card` in `options.txt`, or
-"Lighter drawing" in the options, and start it again.
+"Lighter drawing" in the options, and start it again. Play for three minutes at least, then send `messages.txt`: its lines that begin with `card:` say how fast
+the chip is and what slows it.
