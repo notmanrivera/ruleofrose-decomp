@@ -576,20 +576,26 @@ typedef struct I3dRenderNode {
     unsigned int m_unk34;
 } I3dRenderNode;
 
+typedef union I3dPacketOffset {
+    unsigned int m_word;
+} I3dPacketOffset;
+
+/* The packets of an item, kept to be drawn again. The fields in a union are
+   read again after every store, as the game does. */
 typedef struct I3dRenderBatch {
     unsigned int m_hash;
     struct I3dRenderBatch *m_next;
     struct I3dRenderBatch *m_prev;
-    I3dRenderNode *m_node;
+    union { I3dRenderNode *m_node; };
     I3dPacketState *m_packetState;
     unsigned int m_unk14;
     unsigned int m_count;
-    unsigned int *m_packetOffsets;
+    I3dPacketOffset *m_packetOffsets; /* Where the packet of each entry starts. */
     unsigned int m_startOffset;
-    struct I3dLightState *m_light;
-    struct I3dViewState *m_view;
-    struct I3dFogState *m_fog;
-    I3rItem *m_item;
+    union { struct I3dLightState *m_light; };
+    union { struct I3dViewState *m_view; };
+    union { struct I3dFogState *m_fog; };
+    union { I3rItem *m_item; };
     unsigned int m_unk34;
 } I3dRenderBatch;
 
@@ -733,7 +739,7 @@ typedef struct tag_I3dRenderStage_s {
     unsigned int m_unk10;
     struct I3dRenderNode *m_nodes[256]; /* Hash table, by the parameters' hash (func_00223558). */
     unsigned int m_unk414[256];
-    I3dDraw *m_draw;
+    union { I3dDraw *m_draw; }; /* In a union: read after every store before it. */
     I3dPacketState *m_unk818;
     I3dPacketState *m_unk81C;
     I3dPacketState *m_unk820;

@@ -8741,133 +8741,70 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303420);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00225FD8);
 
-// NON_MATCHING: 60/84 differ, 1 reloc differs, 29 edits
+// NON_MATCHING: 1 edit: a nop that aligns the branch of the later unpacks; gcc aligns only what it takes for frequent
 #ifdef NON_MATCHING
-typedef union I3dVifCode {
-    unsigned int m_word;
-    struct {
-        unsigned short m_immediate;
-        unsigned char m_count;
-        unsigned char m_command;
-    } m_fields;
-} I3dVifCode;
-
+// Moves the data a VIF packet unpacks to theDestination in VU1's memory, and
+// marks it for the double buffer if theFlag. Only the first unpack is given
+// the address itself; the others keep theirs, relative to it.
 int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, unsigned char theFlag)
 {
-    register I3dVifCode *start PS2_REG("$13") = (I3dVifCode *)(__SIZE_TYPE__)theBuffer->m_unk00;
-    register I3dVifCode *cursor PS2_REG("$11");
-    register I3dVifCode *end PS2_REG("$4");
-    register unsigned int writePayload PS2_REG("$9");
-    register unsigned int firstUnpack PS2_REG("$8");
-    register int more PS2_REG("$10");
-    register unsigned int word PS2_REG("$12");
-    register unsigned int command PS2_REG("$13");
-    register unsigned int maskedCommand PS2_REG("$14");
-    register unsigned int quadwords PS2_REG("$15");
-    register unsigned int patched PS2_REG("$15");
-    register unsigned int payloadBytes PS2_REG("$15");
-    register unsigned int mask PS2_REG("$15");
+    if (theBuffer->m_unk00 != 0 && theBuffer->m_unk0C != 0 && theBuffer->m_unk0C == 1) {
+        unsigned int *cursor = (unsigned int *)(__SIZE_TYPE__)theBuffer->m_unk00;
+        unsigned int *end = cursor + theBuffer->m_unk04 * 4;
+        unsigned int payload = 1;
+        int first = 1;
 
-    if (start == 0 || theBuffer->m_unk0C == 0 || theBuffer->m_unk0C != 1) {
-        goto done;
+        while (cursor < end) {
+            unsigned int word = *cursor;
+            unsigned int command = word >> 24;
+
+            if ((command & 0x60) == 0x60) {
+                if (first) {
+                    first = 0;
+                    *cursor = (word & 0xFFFF4000U) | theDestination;
+                } else {
+                    *cursor = (word & 0xFFFF7FFFU) + theDestination;
+                }
+                if (theFlag) {
+                    *cursor |= 0x8000;
+                }
+                if (!payload) {
+                    ++cursor;
+                } else {
+                    unsigned int format = ((const unsigned char *)cursor)[3];
+                    unsigned int count = ((const unsigned char *)cursor)[2];
+
+                    switch (format & 0xF) {
+                    case 12:
+                        cursor += count * 4 + 1;
+                        break;
+                    case 4:
+                        cursor += count * 2 + 1;
+                        break;
+                    case 0:
+                    case 5:
+                        cursor += count + 1;
+                        break;
+                    case 8:
+                        cursor += count * 3 + 1;
+                        break;
+                    }
+                }
+            } else if (command == 1) {
+                payload = word & 0xFF;
+                ++cursor;
+            } else if (word == 0x20000000) {
+                cursor += 2;
+            } else if (word == 0x30000000) {
+                cursor += 5;
+            } else {
+                if (word == 0) {
+                    ++cursor;
+                }
+            }
+        }
     }
-    quadwords = theBuffer->m_unk04;
-    cursor = start;
-    writePayload = 1;
-    end = start + quadwords * 4;
-    more = start < end;
-    firstUnpack = 1;
-    if (more == 0) {
-        goto done;
-    }
-    do {
-        word = cursor->m_word;
-        command = word >> 24;
-        maskedCommand = command & 0x60;
-        if (__builtin_expect(maskedCommand != 0x60, 0)) {
-            goto otherCommand;
-        }
-
-        if (firstUnpack == 0) {
-            goto laterUnpack;
-        }
-        firstUnpack = 0;
-        mask = 0xFFFF4000U;
-        patched = (word & mask) | theDestination;
-
-    writeUnpack:
-        cursor->m_word = patched;
-        if (theFlag != 0) {
-            patched = cursor->m_word;
-            patched |= 0x8000;
-            cursor->m_word = patched;
-        }
-
-        if (writePayload != 0) {
-            goto unpackPayload;
-        }
-        ++cursor;
-
-    advance:
-        more = cursor < end;
-    next:
-        ;
-    } while (more);
-
-done:
     return 0;
-
-unpackPayload:
-    {
-        register unsigned int format PS2_REG("$14") = cursor->m_fields.m_command;
-        register unsigned int count PS2_REG("$12");
-
-        format &= 0xF;
-        count = cursor->m_fields.m_count;
-
-        switch (format) {
-        case 12:
-            payloadBytes = count * 16;
-            break;
-        case 4:
-            payloadBytes = count * 8;
-            break;
-        case 0:
-        case 5:
-            payloadBytes = count * 4;
-            break;
-        case 8:
-            payloadBytes = count * 12;
-            break;
-        default:
-            goto next;
-        }
-        cursor = (I3dVifCode *)((unsigned char *)cursor + payloadBytes);
-        ++cursor;
-        goto advance;
-    }
-
-laterUnpack:
-    mask = 0xFFFF7FFFU;
-    patched = (word & mask) + theDestination;
-    goto writeUnpack;
-
-otherCommand:
-    if (command == 1) {
-        ++cursor;
-        writePayload = word & 0xFF;
-        goto advance;
-    }
-    if (word == 0x20000000) {
-        cursor += 2;
-        goto advance;
-    }
-    if (word == 0x30000000) {
-        cursor += 5;
-        goto advance;
-    }
-    cursor = word == 0 ? cursor + 1 : cursor;
-    goto advance;
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00226060);
@@ -10447,8 +10384,6 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303600);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_0030366C);
 
-// NON_MATCHING: 25/137 differ, 18 edits
-#ifdef NON_MATCHING
 extern unsigned long long *func_002291C8(unsigned long long *, const I3dViewState *,
                                          const I3dFogState *);
 extern unsigned long long *func_00229380(unsigned long long *, I3dRenderStage *, const I3rItemEntry *,
@@ -10459,58 +10394,51 @@ extern unsigned long long *func_00229B70(unsigned long long *, const I3rItemEntr
                                          const I3dViewState *, unsigned char *);
 extern unsigned long long *func_0022A050(unsigned long long *, const I3rItemEntry *, const I3dFogState *,
                                          const I3rRenderItemAdjustment *, int, unsigned char, float);
-extern const unsigned long long D_003037C0[2];
+// Two words for VU1's memory, then the VIF code that starts the program at 1
+// (MSCAL).
+extern const unsigned long long D_003037C0[2] = {0x0A, 0x14000001};
+// Builds the packets that draw an item: the view and the fog once, then for
+// each entry its texture, its material, its lights and its vertices.
 void func_00228CE8(I3dRenderBatch *theBatch, I3dRenderStage *theStage,
                    const I3rRenderItemAdjustment *theAdjustment)
 {
-    unsigned char flag;
-    unsigned int i = 0;
     I3dDraw *draw = theStage->m_draw;
     const I3dViewState *view = theBatch->m_view;
     const I3dFogState *fog = theBatch->m_fog;
-    I3rItem *item = theBatch->m_item;
-    unsigned int texIndex = 0;
     const I3dLightState *light = theBatch->m_light;
-    unsigned int startAddr = func_0021F320(draw);
-    unsigned long long *packet;
+    I3rItem *item = theBatch->m_item;
+    unsigned int i;
+    unsigned int texIndex = 0;
     unsigned int count;
+    unsigned long long *packet = (unsigned long long *)(__SIZE_TYPE__)func_0021F320(draw);
 
-    theBatch->m_startOffset = (startAddr << 4) >> 4;
-    packet = func_002291C8((unsigned long long *)(__SIZE_TYPE__)startAddr, view, fog);
+    theBatch->m_startOffset = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
+    packet = func_002291C8(packet, view, fog);
     count = I3D_U24(item->m_data->m_unk4);
-    if (count != 0) {
-        do {
-            const I3rItemEntry *entry = &item->m_data->m_entries[i];
-            const I3rRenderItemEntryData *renderData = entry->m_renderData;
-            int hasTexture = 0;
-            int isNotFirst;
+    for (i = 0; i < count; ++i) {
+        const I3rItemEntry *entry = &item->m_data->m_entries[i];
+        const I3rRenderItemEntryData *renderData = entry->m_renderData;
+        unsigned char flag = 0;
+        int hasTexture = 0;
 
-            flag = 0;
-            theBatch->m_packetOffsets[i] = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
-            if (renderData->m_unk1C >= 0) {
-                unsigned long long *texTag;
-
-                hasTexture = 1;
-                texTag = func_0021B260(theBatch->m_node, texIndex++);
-                packet = func_0021B490(packet, 6, 0x30, (unsigned int)(__SIZE_TYPE__)texTag,
-                                       0x01000101, 0x6C068001);
-                packet = func_0021B490(packet, 0, 0x10, 0, 0x64018000, 0x11);
-                packet = func_0021B490(packet, 1, 0x30, (unsigned int)(__SIZE_TYPE__)D_003037C0,
-                                       6, 0x60028007);
-            }
-            isNotFirst = i != 0;
-            ++i;
-            packet = func_00229380(packet, theStage, entry, fog, light, hasTexture, isNotFirst);
-            packet = func_00229678(packet, renderData, view, light);
-            packet = func_00229B70(packet, entry, view, &flag);
-            packet = func_0022A050(packet, entry, fog, theAdjustment, hasTexture, flag, 0.0f);
-        } while (i < count);
+        theBatch->m_packetOffsets[i].m_word = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
+        if (renderData->m_unk1C >= 0) {
+            packet = func_0021B490(packet, 6, 0x30,
+                                   (unsigned int)(__SIZE_TYPE__)func_0021B260(theBatch->m_node, texIndex),
+                                   0x01000101, 0x6C068001);
+            ++texIndex;
+            packet = func_0021B490(packet, 0, 0x10, 0, 0x64018000, 0x11);
+            packet = func_0021B490(packet, 1, 0x30, (unsigned int)(__SIZE_TYPE__)D_003037C0, 6,
+                                   0x60028007);
+            hasTexture = 1;
+        }
+        packet = func_00229380(packet, theStage, entry, fog, light, hasTexture, i != 0);
+        packet = func_00229678(packet, renderData, view, light);
+        packet = func_00229B70(packet, entry, view, &flag);
+        packet = func_0022A050(packet, entry, fog, theAdjustment, hasTexture, flag, 0.0f);
     }
     func_0021F328(draw, (unsigned int)(__SIZE_TYPE__)packet);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00228CE8);
-#endif
 
 void func_00228F10(I3dRenderNode *theNode, I3dRenderNode *theAnchor)
 {
@@ -10621,7 +10549,7 @@ I3dRenderCacheEntry *func_00228F50(I3dRenderStage *theStage, const I3rItemEntry 
     batch->m_unk14 = info->m_unk0A != 0;
     count = I3D_U24(theItem->m_itemData->m_unk4);
     batch->m_count = count;
-    batch->m_packetOffsets = (unsigned int *)func_0021F280(draw, (count * 4 + 0xF) >> 4);
+    batch->m_packetOffsets = (I3dPacketOffset *)func_0021F280(draw, (count * 4 + 0xF) >> 4);
     {
         register struct I3dLightState *light PS2_REG("$13") = theStage->m_unk82C;
         register struct I3dFogState *fog PS2_REG("$14") = theStage->m_unk830;
