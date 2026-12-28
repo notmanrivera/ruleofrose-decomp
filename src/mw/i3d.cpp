@@ -4072,14 +4072,29 @@ int func_0021ED10(I3dDraw *theDraw, int theX, unsigned int theY)
     return 0;
 }
 
-// NON_MATCHING: 150/158 differ, 4 relocs differ, 133 edits
-#ifdef NON_MATCHING
-extern const unsigned long long D_00302B70;
 typedef struct I3dPacketCursor16 {
     void *p;
     int m_pad[3];
 } I3dPacketCursor16;
 
+// Packet memory is written in program order, so it is volatile for the game's
+// compiler (a volatile quadword does not compile as C++ on a PC, nor is it needed).
+#ifdef TARGET_PS2
+#define PACKET_ORDER volatile
+#else
+#define PACKET_ORDER
+#endif
+
+// Stores a value of the given type where the packet's pointer is, and moves the pointer past it.
+#define PUT_PACKET(TYPE, thePointer, theValue) \
+    do { \
+        *(PACKET_ORDER TYPE *)(thePointer) = (theValue); \
+        (thePointer) = (unsigned long long *)((TYPE *)(thePointer) + 1); \
+    } while (0)
+
+// NON_MATCHING: 150/158 differ, 4 relocs differ, 133 edits
+#ifdef NON_MATCHING
+extern const unsigned long long D_00302B70;
 static __inline__ unsigned long long *beginDmaCnt(I3dPacketCursor16 *c)
 {
     unsigned long long *dma = (unsigned long long *)c->p;
@@ -4249,55 +4264,49 @@ unsigned long long *func_0021F098(unsigned long long *thePacket)
     return next;
 }
 
-// NON_MATCHING: 32/50 differ, 2 relocs differ, 19 edits
-#ifdef NON_MATCHING
-extern const unsigned char D_002912B0[];
-extern const unsigned char D_002947FF[];
 extern const u_long128 D_00302B80;
 extern const u_long128 D_00302B90;
+extern const unsigned char D_002912B0[];
+extern const unsigned char D_002947FF[];
+// Writes the start of a packet: a DMA "ref" to the VU1 programs (D_002912B0 to
+// D_002947FF), then the VIF's column (STCOL) and row (STROW) registers.
 unsigned long long *func_0021F0D8(unsigned long long *thePacket)
 {
-    register unsigned int *word PS2_REG("$4") = (unsigned int *)thePacket;
-    register const unsigned char *start PS2_REG("$14") = D_002912B0;
-    const unsigned char *end = D_002947FF;
-    register unsigned long long *tag PS2_REG("$13");
-    register unsigned int count PS2_REG("$15");
-    register unsigned int tagType PS2_REG("$13") = 0x30000000;
-    register unsigned long long dma PS2_REG("$14");
-    register unsigned int command PS2_REG("$15");
-    register u_long128 payload PS2_REG("$15");
+    I3dPacketCursor16 packet;
+    unsigned long long *dma;
 
-    ((unsigned long long *)word)[1] = 0;
-    count = (unsigned int)((__SIZE_TYPE__)end - (__SIZE_TYPE__)start) >> 4;
-    dma = (unsigned long long)(__PTRDIFF_TYPE__)start << 32;
-    dma |= (unsigned long long)count;
-    dma |= tagType;
-    ((unsigned long long *)word)[0] = dma;
-    word += sizeof(u_long128) / sizeof(*word);
-    tag = (unsigned long long *)word;
-    word += 2;
-    *word++ = 0;
-    command = 0x31000000;
-    *word++ = command;
-    payload = D_00302B80;
-    *(u_long128 *)word = payload;
-    word += sizeof(u_long128) / sizeof(*word);
-    *word++ = 0;
-    *word++ = 0;
-    *word++ = 0;
-    command = 0x30000000;
-    *word++ = command;
-    payload = D_00302B90;
-    *(u_long128 *)word = payload;
-    word += sizeof(u_long128) / sizeof(*word);
-    count = ((unsigned int)((__SIZE_TYPE__)word - (__SIZE_TYPE__)tag) - sizeof(u_long128)) >> 4;
-    dma = (unsigned long long)count;
-    *tag = dma | 0x10000000;
-    return (unsigned long long *)word;
+    {
+        PACKET_ORDER unsigned long long *words = thePacket;
+        register unsigned int programs PS2_REG("$14") = (unsigned int)(__SIZE_TYPE__)D_002912B0;
+        unsigned int type = 0x30000000;
+        unsigned int count = ((unsigned int)(__SIZE_TYPE__)D_002947FF - programs) >> 4;
+        unsigned long long tag = (unsigned long long)(int)programs << 32;
+
+        words[1] = 0;
+        tag |= count;
+        tag |= type;
+        words[0] = tag;
+    }
+    thePacket += 2;
+    dma = thePacket;
+    thePacket += 1;
+    PUT_PACKET(unsigned int, thePacket, 0);
+    PUT_PACKET(unsigned int, thePacket, 0x31000000);
+    PUT_PACKET(u_long128, thePacket, *(const PACKET_ORDER u_long128 *)&D_00302B80);
+    PUT_PACKET(unsigned int, thePacket, 0);
+    PUT_PACKET(unsigned int, thePacket, 0);
+    PUT_PACKET(unsigned int, thePacket, 0);
+    PUT_PACKET(unsigned int, thePacket, 0x30000000);
+    PUT_PACKET(u_long128, thePacket, *(const PACKET_ORDER u_long128 *)&D_00302B90);
+    {
+        unsigned long long tag = ((unsigned int)(__SIZE_TYPE__)thePacket - (unsigned int)(__SIZE_TYPE__)dma - 16) >> 4;
+
+        tag |= 0x10000000;
+        *dma = tag;
+    }
+    packet.p = thePacket;
+    return (unsigned long long *)packet.p;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F0D8);
-#endif
 
 int func_0021F1A8(int theType)
 {
@@ -4328,24 +4337,22 @@ void *func_0021F1F8(I3dDraw *theDraw)
     return theDraw->m_dmaTag;
 }
 
-// NON_MATCHING: 2/10 differ, 2 edits
-#ifdef NON_MATCHING
+// Bytes used past the start of the draw's buffer, never negative.
 int func_0021F200(const I3dDraw *theDraw)
 {
-    register unsigned int end PS2_REG("$2") = (unsigned int)(__SIZE_TYPE__)theDraw->m_unkF8;
-    register unsigned int start PS2_REG("$15") = theDraw->m_unkF4;
-    unsigned int shiftedEnd = end << 4;
-    register unsigned int endAddress PS2_REG("$2") = shiftedEnd >> 4;
-    register int remaining PS2_REG("$2") = (int)endAddress - (int)((start << 4) >> 4);
+    unsigned int end = (unsigned int)(__SIZE_TYPE__)theDraw->m_unkF8;
+    unsigned int start;
+    int used;
 
-    if (remaining < 0) {
-        remaining = 0;
+    end = (end << 4) >> 4;
+    start = theDraw->m_unkF4;
+    start = (start << 4) >> 4;
+    used = end - start;
+    if (used < 0) {
+        used = 0;
     }
-    return remaining;
+    return used;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F200);
-#endif
 
 int func_0021F228(const I3dDraw *theDraw, unsigned int theAddress)
 {
@@ -4361,21 +4368,19 @@ int func_0021F228(const I3dDraw *theDraw, unsigned int theAddress)
     return remaining;
 }
 
-// NON_MATCHING: 2/11 differ, 2 edits
-#ifdef NON_MATCHING
+// Bytes left before the start address, zero once the buffer has reached it.
 int func_0021F250(const I3dDraw *theDraw)
 {
-    register unsigned int end PS2_REG("$2") = (unsigned int)(__SIZE_TYPE__)theDraw->m_unkF8;
-    register unsigned int start PS2_REG("$15") = theDraw->m_unkF4;
-    register int shiftedEnd PS2_REG("$14") = (int)(end << 4);
-    register int endAddress PS2_REG("$2") = (int)((unsigned int)shiftedEnd >> 4);
-    register int remaining PS2_REG("$2") = endAddress - (int)((start << 4) >> 4);
+    unsigned int end = (unsigned int)(__SIZE_TYPE__)theDraw->m_unkF8;
+    unsigned int start;
+    int used;
 
-    return remaining < 0 ? -remaining : 0;
+    end = (end << 4) >> 4;
+    start = theDraw->m_unkF4;
+    start = (start << 4) >> 4;
+    used = end - start;
+    return used < 0 ? -used : 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021F250);
-#endif
 
 void *func_0021F280(I3dDraw *theDraw, unsigned int theCount)
 {
