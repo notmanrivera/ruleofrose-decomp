@@ -339,7 +339,7 @@ int MagScene::openSystemMessage(int theType, const int *theParam, int theA)
 {
     char buf[0x400];
     MagMsgReq req;
-    register const char *text PS2_REG("$17") = func_001832E8(theType);
+    register const char *text PS2_REG("$17") = msgGetText(theType);
     if (theParam) {
         for (int i = 0; i < 16; i++) {
             req.m_param[i] = theParam[i];
@@ -351,7 +351,7 @@ int MagScene::openSystemMessage(int theType, const int *theParam, int theA)
     register char *msg PS2_REG("$17");
     {
         MagMsgWork work[2];
-        work[0].func_00184128(&req);
+        work[0].msgExpand(&req);
         buf[0x3FF] = 0;
         msg = buf;
     }

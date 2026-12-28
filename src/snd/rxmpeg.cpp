@@ -23,9 +23,9 @@ struct IpuDmaEnv {
 #include "mw/i3dbuild.h"
 
 extern "C" int func_001819F4(int arg0);
-extern "C" int func_001831A8(MsgQueue *);
-extern "C" char *func_001832A4(MsgQueue *);
-extern "C" void func_001832B8(MsgQueue *, int);
+extern "C" int msgQueueGetRun(MsgQueue *);
+extern "C" char *msgQueueGetTop(MsgQueue *);
+extern "C" void msgQueueSkip(MsgQueue *, int);
 extern "C" void func_002155F4(const char *theFile, int theLine, const char *theExpr);
 extern "C" int fileGetSize(const char *theName);
 extern "C" int func_00182F58();
@@ -48,9 +48,9 @@ extern "C" int EIntr();
 extern "C" MsgQueue *func_001830FC(int);
 extern "C" void func_0018316C(MsgQueue *);
 extern "C" void func_00183194(MsgQueue *);
-extern "C" int func_001831C4(MsgQueue *);
-extern "C" int func_001831CC(MsgQueue *);
-extern "C" void func_001831F8(MsgQueue *, const char *, int);
+extern "C" int msgQueueGetUsed(MsgQueue *);
+extern "C" int msgQueueGetFree(MsgQueue *);
+extern "C" void msgQueuePut(MsgQueue *, const char *, int);
 extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" int func_00249DE0();
 extern "C" void func_00244028(int, int);
@@ -835,20 +835,20 @@ extern "C" void func_00181AB4(int arg0)
     int ch = elem->m_unk18[4];
     for (;;) {
         int size = len * ch;
-        if (func_001831C4(q) < size) {
+        if (msgQueueGetUsed(q) < size) {
             break;
         }
         if (D_00298F78[kind](h) < size) {
             break;
         }
-        register char *left PS2_REG("$5") = func_001832A4(q);
+        register char *left PS2_REG("$5") = msgQueueGetTop(q);
         char *right = left + len;
         if (ch < 2) {
             right = 0;
         }
         register RxMpegAudioWrite w PS2_REG("$2") = D_00298F80[kind];
         w(h, left, (int)right, size);
-        func_001832B8(q, size);
+        msgQueueSkip(q, size);
     }
     D_00298F88[kind](h, D_00298F14);
     D_00298F90[kind](h, elem->m_unk0C, elem->m_unk10);
@@ -897,10 +897,10 @@ extern "C" int func_00181D54(void *arg0, const RxMpegPacket *arg1, MsgQueue *arg
     temp_s1 = arg1->m_size;
     temp_s2 = arg1->m_data;
     func_0024A8C8();
-    if (func_001831CC(arg2) < temp_s1) {
+    if (msgQueueGetFree(arg2) < temp_s1) {
         var_s3 = 0;
     } else {
-        func_001831F8(arg2, temp_s2, temp_s1);
+        msgQueuePut(arg2, temp_s2, temp_s1);
     }
     func_0024A958();
     return var_s3;
@@ -923,10 +923,10 @@ extern "C" int func_00181DD4(void *arg0, const RxMpegPacket *arg1, int arg2)
         q->m_unk0C = 1;
     }
     func_0024A8C8();
-    if (func_001831CC(q) < size) {
+    if (msgQueueGetFree(q) < size) {
         ret = 0;
     } else {
-        func_001831F8(q, data, size);
+        msgQueuePut(q, data, size);
     }
     func_0024A958();
     return ret;
@@ -959,8 +959,8 @@ extern "C" int func_00181F5C()
     }
     int size;
     MsgQueue *q = D_00298F2C;
-    func_001832B8(q, D_00298F28);
-    size = func_001831A8(q) / 0x800 << 11;
+    msgQueueSkip(q, D_00298F28);
+    size = msgQueueGetRun(q) / 0x800 << 11;
 #ifdef TARGET_PC
     // The port's decoder keeps what it is given: one sector at a time.
     size = size > 0x800 ? 0x800 : size;
@@ -970,7 +970,7 @@ extern "C" int func_00181F5C()
     if (size > 0) {
         FlushCache(0);
         *(volatile int *)0x1000B420 = size >> 4;
-        *(volatile int *)0x1000B410 = (int)func_001832A4(q) & 0x0FFFFFFF;
+        *(volatile int *)0x1000B410 = (int)msgQueueGetTop(q) & 0x0FFFFFFF;
         func_00181EF4(0x101);
     } else if (D_00298F08 < 5) {
         FlushCache(0);
@@ -1043,7 +1043,7 @@ extern "C" void func_00182154()
 {
     while (*(volatile int *)&D_00298F44 == 0) {
         if (D_00298F38 == 1) {
-            while (D_006E9280 >= 2 && func_001831C4(D_00298F2C) >= 0x801) {
+            while (D_006E9280 >= 2 && msgQueueGetUsed(D_00298F2C) >= 0x801) {
                 D_00298F64 = 1;
                 int a5 = D_00298F5C * D_00298F58;
                 int a2 = (D_00298F58 / 16) * D_00298F5C;
@@ -1068,7 +1068,7 @@ extern "C" void func_00182154()
 extern "C" void func_001822C4()
 {
     if (*(volatile int *)&D_00298F44 == 0 && D_00298F38 == 1) {
-        while (D_006E9280 >= 2 && func_001831C4(D_00298F2C) >= 0x801) {
+        while (D_006E9280 >= 2 && msgQueueGetUsed(D_00298F2C) >= 0x801) {
             D_00298F64 = 1;
             int a5 = D_00298F5C * D_00298F58;
             int a2 = (D_00298F58 / 16) * D_00298F5C;

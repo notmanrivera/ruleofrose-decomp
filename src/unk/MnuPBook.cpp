@@ -152,7 +152,7 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
         arg0->m_unk144 = -1;
     }
     mnuBasePutNoiseBack(reinterpret_cast<MnuBase *>(arg0));
-    func_00187464((MsgWin *)arg0->m_msgWin);
+    msgWinCloseAll((MsgWin *)arg0->m_msgWin);
     term__7mnuBase(arg0);
 }
 
@@ -375,7 +375,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
     case 3:
         if (arg0->m_unk13C == 0) {
             sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 0);
-            func_0018741C((MsgWin *)arg0->m_msgWin);
+            msgWinOpenAll((MsgWin *)arg0->m_msgWin);
             mnuMapShowIcons(arg0, 1);
             int flags = arg0->m_flags & ~2;
             arg0->m_state = 4;
@@ -482,7 +482,7 @@ extern "C" int mapRun(MnuMap *arg0, BedPad *arg1)
 #ifdef ROR_ENHANCE
     ror_keys_screen(ROR_SCREEN_MAP, arg0->m_flags & 0x10000);
 #endif
-    func_001874AC((MsgWin *)arg0->m_msgWin);
+    msgWinStepAll((MsgWin *)arg0->m_msgWin);
     flags = arg0->m_flags;
     if (!(flags & 2)) {
         trig = arg1->m_trigger;
@@ -748,8 +748,8 @@ extern "C" void mnuMapShowIcons(MnuMap *arg0, int arg1)
         sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148);
         sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk148, 0);
         temp_s0 = arg0->m_unk148;
-        int texture = (int)func_001832E8(0x18U);
-        func_001874F4((MsgWin *)ctrl, temp_s0, (const char *)texture, 0);
+        int texture = (int)msgGetText(0x18U);
+        msgWinShowText((MsgWin *)ctrl, temp_s0, (const char *)texture, 0);
         return;
     }
     gamShowIcon(&D_007812C0, 7, 0, 0);
@@ -1094,7 +1094,7 @@ extern "C" void term__8MnuPBook(MnuPBook *arg0)
         sceneCloseWindow((MagScene *)arg0->m_scene, temp_a1);
         arg0->m_msgId = -1;
     }
-    func_00187464((MsgWin *)arg0->m_msgWin);
+    msgWinCloseAll((MsgWin *)arg0->m_msgWin);
     arg0->m_info = 0;
     arg0->m_unk114 = -1;
     arg0->m_unk118 = -1;
@@ -1260,7 +1260,7 @@ extern "C" void pbookOpenWindow(MnuPBook *arg0)
     temp_v1_6 = arg0->m_textBuf;
     temp_s1 = (int)arg0->m_msgWin;
     *(PBookPageLabel *)temp_v1_6 = *(PBookPageLabel *)&D_002F80F0;
-    func_0018741C((MsgWin *)temp_s1);
+    msgWinOpenAll((MsgWin *)temp_s1);
     temp_v0 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
     arg0->m_msgId = temp_v0;
     sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int)temp_v0, 0, 0x20, 0x7FFF);
@@ -1273,7 +1273,7 @@ extern "C" void pbookOpenWindow(MnuPBook *arg0)
     gamSetIconPos(&D_007812C0, 4, 0xDC, 0x198);
     gamFadeInIcon(&D_007812C0, 4, 0);
     gamShowIcon(&D_007812C0, 4, 0, 0);
-    func_0018741C((MsgWin *)temp_s1);
+    msgWinOpenAll((MsgWin *)temp_s1);
     temp_v0_2 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk134 = temp_v0_2;
     sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int)temp_v0_2, 0xF6, 0x19A, 0x7FFF);
@@ -1282,8 +1282,8 @@ extern "C" void pbookOpenWindow(MnuPBook *arg0)
     sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 0);
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);
     sceneClearPage((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134);
-    int texture = (int)func_001832E8(0x1AU);
-    func_001874F4((MsgWin *)temp_s1, arg0->m_unk134, (const char *)texture, 0);
+    int texture = (int)msgGetText(0x1AU);
+    msgWinShowText((MsgWin *)temp_s1, arg0->m_unk134, (const char *)texture, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F80F0);
@@ -1414,7 +1414,7 @@ extern "C" int pbookRun(MnuPBook *arg0, BedPad *arg1)
             }
         }
     }
-    func_001874AC((MsgWin *)arg0->m_msgWin);
+    msgWinStepAll((MsgWin *)arg0->m_msgWin);
     temp_v1 = arg0->m_flags;
     if (!(temp_v1 & 2)) {
         if (PBookButton(arg1->m_trigger, 13) && (temp_v1 & 0x40000)) {

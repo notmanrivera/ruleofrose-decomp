@@ -206,7 +206,7 @@ extern "C" void mnuDlgSetMessage(MnuDlg *arg0, MagMsgReq *arg1, char *arg2, int 
         arg0->m_arg6 = arg6;
         arg0->m_result = -1;
         arg0->m_active = 1;
-        ((MsgWin *)arg0->m_msgWin)->func_00184128(arg1);
+        ((MsgWin *)arg0->m_msgWin)->msgExpand(arg1);
         arg0->m_max[0] = 1;
         strcpy(arg0->m_titleLines[0], arg1->m_buf);
         splitLines(arg2, &arg0->m_max[1], arg0->m_bodyLines);
@@ -260,8 +260,8 @@ extern "C" int mnuDlgRunChoice(void *rawArg0, int rawArg1)
             sceneSetPageBgColor(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 0);
             sceneClearPage(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
             for (int i = 0; i < arg0->m_max[0]; i++) {
-                func_001874F4((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
-                func_001874AC((MsgWin *)arg0->m_msgWin);
+                msgWinShowText((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
+                msgWinStepAll((MsgWin *)arg0->m_msgWin);
             }
             arg0->m_cursor[0] = 0;
             dirty = 1;
@@ -314,8 +314,8 @@ extern "C" int mnuDlgRunChoice(void *rawArg0, int rawArg1)
             arg0->m_pad7EC[0] = 0;
             sceneClearPage(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);
             for (int i = 0; i < arg0->m_max[0]; i++) {
-                func_001874F4((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
-                func_001874AC((MsgWin *)arg0->m_msgWin);
+                msgWinShowText((MnuMsgWin *)arg0->m_msgWin, arg0->m_winId, arg0->m_titleLines[i], 0);
+                msgWinStepAll((MsgWin *)arg0->m_msgWin);
             }
             int x = 0;
             for (int i = 0; i < arg0->m_max[menu]; i++) {
@@ -408,7 +408,7 @@ extern "C" void mnuSvldTerm(MnuSvld *arg0)
         MagScene *sc = sys->getScene();
         sceneClearPage(sc, arg0->m_winId);
         sceneCloseWindow(sc, arg0->m_winId);
-        func_00187464(arg0->m_msgWin);
+        msgWinCloseAll(arg0->m_msgWin);
         heapFree(arg0->m_saveBuf);
         arg0->m_saveBuf = 0;
         arg0->m_active = 0;
@@ -465,7 +465,7 @@ extern "C" int mnuSvldOpen(MnuSvld *arg0)
   arg0->m_cursor[2] = 0;
   arg0->m_unk1470 = 6;
   arg0->m_unk24E4 = 3;
-  func_0018741C(arg0->m_msgWin);
+  msgWinOpenAll(arg0->m_msgWin);
   return 0;
 }
 
@@ -548,7 +548,7 @@ extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
         sceneClearPage(scene, self->m_winId);
         sys->setWindowRect(self->m_winId, 0x88, 0x1A0, 0x8001, 0x200, 0xE0);
         sceneHideWindow(scene, self->m_winId, 1);
-        func_001874F4(self->m_msgWin, self->m_winId, func_001832E8(0x19), 0);
+        msgWinShowText(self->m_msgWin, self->m_winId, msgGetText(0x19), 0);
         mnuSvldClearSlots(self);
         s2dMesSaveIcon(mes, 0);
         s2dMesSaveIcon(mes, 2);
@@ -777,7 +777,7 @@ extern "C" void mnuSvldInitSprites(MnuSvld *arg0)
 
 extern "C" int mnuSvldStepSprites(MnuSvld *arg0, const BedPad *)
 {
-    func_001874AC(arg0->m_msgWin);
+    msgWinStepAll(arg0->m_msgWin);
     mnuRpkStep(&arg0->m_rpk);
     bool ok = getFadeState(((MagSystem *)arg0->m_sys)->getScene()) >= 5;
     if (ok == 1) {
@@ -1312,7 +1312,7 @@ extern "C" void mnuSvldShowSlot(MnuSvld *arg0, int index)
     if (arg0->m_slots[index].m_chapter >= 0) {
         const char *str = 0;
         if ((unsigned int)arg0->m_slots[index].m_chapter < 0xD) {
-            str = func_001832E8(arg0->m_slots[index].m_chapter + 0x1C6);
+            str = msgGetText(arg0->m_slots[index].m_chapter + 0x1C6);
         }
         if (arg0->m_slots[index].m_clearFlg != 0) {
             mnuSvldPadClearTitle(D_006E9520, (const unsigned char *)str);

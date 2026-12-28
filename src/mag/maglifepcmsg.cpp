@@ -16,11 +16,11 @@ extern "C" char *func_0012CE3C(MagLifePC *, char *theBuffer, int theMax, int the
     ASSERT(theBuffer);
     ASSERT(theMax >= 64);
     req.m_param[0] = theParam;
-    req.m_source = func_001832E8(0x11);
+    req.m_source = msgGetText(0x11);
     req.m_buf = theBuffer;
     req.m_size = theMax;
     MsgWinPair wins;
-    wins.m_win[0].func_00184128(&req);
+    wins.m_win[0].msgExpand(&req);
     theBuffer[theMax - 1] = 0;
     return theBuffer;
 }

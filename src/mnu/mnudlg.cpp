@@ -423,7 +423,7 @@ extern "C" int mnuMcdClose(MnuMcd *arg0)
     }
     mcdFreeIcons(&arg0->m_card);
     mcdTerm(&arg0->m_card);
-    func_00187464(arg0->m_msgWin);
+    msgWinCloseAll(arg0->m_msgWin);
     arg0->m_open = 0;
     arg0->m_active = 0;
     return 0;
@@ -589,7 +589,7 @@ extern "C" int mnuMcdRun(MnuMcd *arg0, BedPad *arg1)
         sceneClearPage(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
         ((MagSystem *)arg0->m_sys)->setWindowRect(arg0->m_winId1, 0x3C, 0x82, 0x7FFF, 0x200, 0x100);
         sceneHideWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1, 1);
-        func_0018741C(arg0->m_msgWin);
+        msgWinOpenAll(arg0->m_msgWin);
         break;
     case 1:
         mcdLoadIcon(&arg0->m_card, 0);
@@ -685,7 +685,7 @@ extern "C" int mnuMcdRun(MnuMcd *arg0, BedPad *arg1)
             mcdFreeIcons(&arg0->m_card);
             mcdTerm(&arg0->m_card);
             arg0->m_step = 7;
-            func_00187464(arg0->m_msgWin);
+            msgWinCloseAll(arg0->m_msgWin);
         }
         break;
     case 3:
@@ -2537,7 +2537,7 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
     if (arg0->m_statusFlags & 2) {
         sceneHideWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0, 1);
         sceneHideWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1, 1);
-        func_00187464(arg0->m_msgWin);
+        msgWinCloseAll(arg0->m_msgWin);
         arg0->m_busy = 0;
     } else {
         sceneHideWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0, 0);
@@ -2549,7 +2549,7 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
         arg0->m_statusFlags &= ~4;
         sceneClearPage(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
         sceneClearPage(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
-        func_00187464(arg0->m_msgWin);
+        msgWinCloseAll(arg0->m_msgWin);
     }
 
     if (arg0->m_statusFlags & 8) {
@@ -2559,76 +2559,76 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
     if (arg0->m_statusFlags & 0x10) {
         arg0->m_statusFlags &= ~0x10;
         if (msgWinGetState(arg0->m_msgWin, arg0->m_winId0) != 0) {
-            func_00187464(arg0->m_msgWin);
+            msgWinCloseAll(arg0->m_msgWin);
         }
-        func_0018741C(arg0->m_msgWin);
+        msgWinOpenAll(arg0->m_msgWin);
         switch (arg0->m_slotState) {
         case 1:
         case 2:
         case 3:
             switch (arg0->m_unk13B8) {
             case 0:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x1D), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x1D), 0);
                 break;
             case 1:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x1E), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x1E), 0);
                 break;
             case 2:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x1F), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x1F), 0);
                 break;
             }
             break;
         case 4:
         case 5:
         case 6:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x20), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x20), 0);
             break;
         case 7:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x21), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x21), 0);
             break;
         case 8:
         case 9:
         case 10:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x23), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x23), 0);
             break;
         case 11:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x24), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x24), 0);
             break;
         case 12:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x25), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x25), 0);
             break;
         case 13:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x26), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x26), 0);
             break;
         case 14:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x27), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x27), 0);
             break;
         case 15:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x28), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x28), 0);
             break;
         case 16:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x29), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x29), 0);
             break;
         case 17:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2A), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x2A), 0);
             break;
         case 21:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2B), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x2B), 0);
             break;
         case 22:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2C), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x2C), 0);
             break;
         case 18:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2D), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x2D), 0);
             break;
         case 19:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2E), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x2E), 0);
             break;
         case 20:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x2F), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x2F), 0);
             break;
         case 23:
-            func_001874F4(arg0->m_msgWin, arg0->m_winId0, func_001832E8(0x22), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId0, msgGetText(0x22), 0);
             break;
         }
     }
@@ -2636,9 +2636,9 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
     if (arg0->m_statusFlags & 0x20) {
         arg0->m_statusFlags &= ~0x20;
         if (msgWinGetState(arg0->m_msgWin, arg0->m_winId1) != 0) {
-            func_00187464(arg0->m_msgWin);
+            msgWinCloseAll(arg0->m_msgWin);
         }
-        func_0018741C(arg0->m_msgWin);
+        msgWinOpenAll(arg0->m_msgWin);
         switch (arg0->m_slotState) {
         case 1:
         case 2:
@@ -2652,34 +2652,34 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
         case 23:
             switch (arg0->m_subState) {
             case 0:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x30), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x30), 0);
                 break;
             case 1:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x31), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x31), 0);
                 break;
             case 2:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x32), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x32), 0);
                 break;
             case 3:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x33), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x33), 0);
                 break;
             case 4:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x34), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x34), 0);
                 break;
             case 5:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x35), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x35), 0);
                 break;
             case 6:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x36), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x36), 0);
                 break;
             case 7:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x37), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x37), 0);
                 break;
             case 8:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x38), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x38), 0);
                 break;
             case 9:
-                func_001874F4(arg0->m_msgWin, arg0->m_winId1, func_001832E8(0x39), 0);
+                msgWinShowText(arg0->m_msgWin, arg0->m_winId1, msgGetText(0x39), 0);
                 break;
             }
             break;
@@ -2693,7 +2693,7 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
 
     if (msgWinGetState(arg0->m_msgWin, arg0->m_winId0) != 0 ||
         msgWinGetState(arg0->m_msgWin, arg0->m_winId1) != 0) {
-        func_001874AC(arg0->m_msgWin);
+        msgWinStepAll(arg0->m_msgWin);
     }
 }
 
@@ -2725,7 +2725,7 @@ extern "C" int mnuDlgOpen(MnuDlgObj *arg0)
     arg0->m_mode = 0;
     arg0->m_subStep = 0;
     mnuDlgAllocText((MnuDlg *)arg0);
-    func_0018741C(arg0->m_msgWin);
+    msgWinOpenAll(arg0->m_msgWin);
     return 0;
 }
 
@@ -2735,7 +2735,7 @@ extern "C" int mnuDlgClose(MnuDlgObj *arg0)
         return -1;
     }
     mnuDlgFreeText((MnuDlg *)arg0);
-    func_00187464(arg0->m_msgWin);
+    msgWinCloseAll(arg0->m_msgWin);
     if (arg0->m_winId >= 0) {
         sceneHideWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
         sceneCloseWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId);

@@ -18,7 +18,7 @@
 #include "enhance.h"
 #endif
 
-extern "C" const char *func_001832E8(unsigned int);
+extern "C" const char *msgGetText(unsigned int);
 extern "C" void mnuOptInitSprites(MnuOpt *);
 extern "C" int mnuOptStepSprites(MnuOpt *, const BedPad *);
 extern "C" void mnuOptShow(MnuOpt *);
@@ -1683,7 +1683,7 @@ extern "C" void mnuOptTerm(MnuOpt *arg0)
         MagScene *scene = &sys->m_scene;
         sceneClearPage(scene, arg0->m_winId);
         sceneCloseWindow(scene, arg0->m_winId);
-        func_00187464((MsgWin *)&arg0->m_msgWin[0]);
+        msgWinCloseAll((MsgWin *)&arg0->m_msgWin[0]);
         mnuOptClose((MnuOpt *)arg0);
         arg0->m_active = 0;
     }
@@ -1726,7 +1726,7 @@ extern "C" int mnuOptOpen(MnuOpt *arg0)
     arg0->m_step0 = 0;
     arg0->m_mode = 0;
     arg0->m_subStep = 0;
-    func_0018741C((MsgWin *)&arg0->m_msgWin[0]);
+    msgWinOpenAll((MsgWin *)&arg0->m_msgWin[0]);
     return 0;
 }
 
@@ -1781,8 +1781,8 @@ extern "C" int mnuOptRun(MnuOpt *self, const BedPad *pad)
         sceneClearPage(scene, window);
         system->setWindowRect(self->m_winId, 0xC0, 0x1A0, 0x8001, 0x200, 0xE0);
         sceneHideWindow(scene, self->m_winId, 0);
-        const char *text = func_001832E8(0x1C);
-        func_001874F4(&self->m_msgWin[0], self->m_winId, text, 0);
+        const char *text = msgGetText(0x1C);
+        msgWinShowText(&self->m_msgWin[0], self->m_winId, text, 0);
         self->m_step0 = 1;
         // fall through
     }
@@ -1886,7 +1886,7 @@ extern "C" void mnuOptInitSprites(MnuOpt *arg0)
 extern "C" int mnuOptStepSprites(MnuOpt *arg0, const BedPad *)
 {
     mnuRpkStep((MnuRpk *)&arg0->m_rpk);
-    func_001874AC((MsgWin *)&arg0->m_msgWin[0]);
+    msgWinStepAll((MsgWin *)&arg0->m_msgWin[0]);
     return 0;
 }
 
@@ -3792,7 +3792,7 @@ extern "C" void mnuItemTerm(MnuItem *arg0)
         MagScene *scene = &sys->m_scene;
         sceneClearPage(scene, arg0->m_winId);
         sceneCloseWindow(scene, arg0->m_winId);
-        func_00187464((MsgWin *)&arg0->m_msgWin[0]);
+        msgWinCloseAll((MsgWin *)&arg0->m_msgWin[0]);
         mnuItemClose((MnuItem *)arg0);
         arg0->m_active = 0;
     }
@@ -3878,7 +3878,7 @@ extern "C" int mnuItemOpen(MnuItem *arg0)
     arg0->m_unk2470 = 0;
     arg0->m_unk2474 = 0;
     arg0->m_unk2420 = 0;
-    func_0018741C((MsgWin *)&arg0->m_msgWin[0]);
+    msgWinOpenAll((MsgWin *)&arg0->m_msgWin[0]);
     return 0;
 }
 
@@ -4637,7 +4637,7 @@ extern "C" int mnuItemRun(MnuItem *arg0, BedPad *arg1)
             } else {
                 sceneHideWindow(scene, arg0->m_winId, 0);
             }
-            func_001874F4(arg0->m_msgWin, arg0->m_winId, func_001832E8(0x17), 0);
+            msgWinShowText(arg0->m_msgWin, arg0->m_winId, msgGetText(0x17), 0);
             arg0->m_unk26FC = -1;
             if (D_007812C0.m_cursolInitFlgItem != 0) {
                 for (int i = 0; i < 10; i++) {
@@ -5003,7 +5003,7 @@ extern "C" int mnuItemStepSprites(MnuItem *arg0, const BedPad *arg1)
     }
 
     mnuRpkStep(&arg0->m_rpk[0]);
-    func_001874AC(arg0->m_msgWin);
+    msgWinStepAll(arg0->m_msgWin);
     return 0;
 }
 

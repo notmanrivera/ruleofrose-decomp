@@ -23,42 +23,42 @@ extern "C" int s2dMesFadeOut(S2dMes *, int, int);
 extern "C" int s2dMesResetColor(S2dMes *, int);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" long long strtol(const char *, int, int);
-extern "C" int func_00183BB8(MsgWin *);
+extern "C" int msgWinOpen(MsgWin *);
 extern "C" int msgWinRun(MsgWin *);
-extern "C" int func_00184F2C(MsgWin *, const char *);
-extern "C" int func_001850FC(MsgWin *, const char *);
-extern "C" void func_00185594(MsgWin *, int);
+extern "C" int msgGetLineWidth(MsgWin *, const char *);
+extern "C" int msgCountLines(MsgWin *, const char *);
+extern "C" void msgShowInlineIcon(MsgWin *, int);
 extern "C" int atoi(const char *);
 
-extern "C" int func_001831A8(MsgQueue *arg0);
-extern "C" int func_001831C4(MsgQueue *self);
-extern "C" int func_001831CC(MsgQueue *self);
-extern "C" void func_001831F8(MsgQueue *self, const char *src, int len);
-extern "C" char *func_001832A4(MsgQueue *self);
-extern "C" void func_001832B8(MsgQueue *self, int theN);
-extern "C" int func_00183B74(MsgWin *arg0);
-extern "C" int func_00183C4C(MsgWin *self);
-extern "C" int func_00184008(MsgWin *arg0);
-extern "C" char *func_00184048(MsgWin *arg0, int arg1);
-extern "C" int func_001844C4(MsgWin *arg0, const char *arg1, const char *arg2);
-extern "C" int func_0018454C(MsgWin *self, const char *theStr);
-extern "C" int func_00184578(MsgWin *self, const char *theStr, int *theOut);
-extern "C" int func_00184600(MsgWin *self, const char *theStr, int *theOut);
-extern "C" int func_00184698(MsgWin *self, const char *theStr, char *theOut);
-extern "C" int func_00184710(MsgWin *arg0, char *arg1);
-extern "C" char *func_001847BC(MsgWin *arg0, int theId) ASM_NOTHROW;
+extern "C" int msgQueueGetRun(MsgQueue *arg0);
+extern "C" int msgQueueGetUsed(MsgQueue *self);
+extern "C" int msgQueueGetFree(MsgQueue *self);
+extern "C" void msgQueuePut(MsgQueue *self, const char *src, int len);
+extern "C" char *msgQueueGetTop(MsgQueue *self);
+extern "C" void msgQueueSkip(MsgQueue *self, int theN);
+extern "C" int msgWinClear(MsgWin *arg0);
+extern "C" int msgWinClose(MsgWin *self);
+extern "C" int msgWinStep(MsgWin *arg0);
+extern "C" char *msgGetItemName(MsgWin *arg0, int arg1);
+extern "C" int msgStartsWith(MsgWin *arg0, const char *arg1, const char *arg2);
+extern "C" int msgCountDigits(MsgWin *self, const char *theStr);
+extern "C" int msgReadNumber(MsgWin *self, const char *theStr, int *theOut);
+extern "C" int msgReadHex(MsgWin *self, const char *theStr, int *theOut);
+extern "C" int msgReadDigits(MsgWin *self, const char *theStr, char *theOut);
+extern "C" int msgFindCommand(MsgWin *arg0, char *arg1);
+extern "C" char *msgGetCommandText(MsgWin *arg0, int theId) ASM_NOTHROW;
 extern "C" int func_00186DF4(MsgWin *self, const char *arg1, int *arg2, int arg3);
-extern "C" int func_00184820(MsgWin *arg0, signed char arg1);
-extern "C" int func_00184874(MsgWin *arg0, signed char arg1);
-extern "C" void func_00185268(MsgWin *self, int arg1);
-extern "C" void func_00185348(MsgWin *self);
-extern "C" void func_001853CC(MsgWin *arg0, int arg1);
-extern "C" void func_001854AC(MsgWin *self);
-extern "C" void func_00185670(MsgWin *self);
+extern "C" int msgIsSingleByte(MsgWin *arg0, signed char arg1);
+extern "C" int msgIsLeadByte(MsgWin *arg0, signed char arg1);
+extern "C" void msgShowKeyIcon(MsgWin *self, int arg1);
+extern "C" void msgPlaceKeyIcon(MsgWin *self);
+extern "C" void msgShowNextIcon(MsgWin *arg0, int arg1);
+extern "C" void msgPlaceNextIcon(MsgWin *self);
+extern "C" void msgPlaceInlineIcon(MsgWin *self);
 extern "C" void func_001856F4(MsgWin *self, int theA);
-extern "C" void func_00185704(MsgWin *self);
-extern "C" int func_00185760(MsgWin *arg0);
-extern "C" int func_001857C8(MsgWin *arg0, int arg1, int arg2, unsigned int arg3);
+extern "C" void msgApplySteps(MsgWin *self);
+extern "C" int msgGetLineX(MsgWin *arg0);
+extern "C" int msgGetTopY(MsgWin *arg0, int arg1, int arg2, unsigned int arg3);
 extern "C" int func_001857FC();
 extern "C" int func_00185804();
 extern "C" int func_0018580C(MsgWin *arg0);
@@ -222,7 +222,7 @@ extern MsgWin::Parser D_002F71B8;
 struct SndMan;
 extern "C" int sndGetStreamState(SndMan *, int);
 extern "C" void sceneScrollPage(MagScene *, int, int);
-extern "C" void func_001848C4(MsgWin *, const char *, int *);
+extern "C" void msgDrawChar(MsgWin *, const char *, int *);
 extern "C" void func_001856FC(MsgWin *);
 extern "C" void func_002155F4(const char *file, int line, const char *expr);
 extern const char D_002F71C0[], D_002F71D0[];
@@ -250,7 +250,7 @@ extern const char *D_00298FE8[];
 
 
 
-extern "C" int func_001831A8(MsgQueue *arg0)
+extern "C" int msgQueueGetRun(MsgQueue *arg0)
 {
     int used = arg0->m_used;
     int space = arg0->m_size - arg0->m_pos;
@@ -258,19 +258,19 @@ extern "C" int func_001831A8(MsgQueue *arg0)
 }
 
 
-extern "C" int func_001831C4(MsgQueue *self)
+extern "C" int msgQueueGetUsed(MsgQueue *self)
 {
     return self->m_used;
 }
 
 
-extern "C" int func_001831CC(MsgQueue *self)
+extern "C" int msgQueueGetFree(MsgQueue *self)
 {
-    return self->m_size - func_001831C4(self);
+    return self->m_size - msgQueueGetUsed(self);
 }
 
 
-extern "C" void func_001831F8(MsgQueue *self, const char *src, int len)
+extern "C" void msgQueuePut(MsgQueue *self, const char *src, int len)
 {
     while (len > 0) {
         int chunk = self->m_size - self->m_wpos;
@@ -288,20 +288,20 @@ extern "C" void func_001831F8(MsgQueue *self, const char *src, int len)
     }
 }
 
-extern "C" char *func_001832A4(MsgQueue *self)
+extern "C" char *msgQueueGetTop(MsgQueue *self)
 {
     return self->m_buf + self->m_pos;
 }
 
 
-extern "C" void func_001832B8(MsgQueue *self, int theN)
+extern "C" void msgQueueSkip(MsgQueue *self, int theN)
 {
     self->m_used -= theN;
     self->m_pos = (self->m_pos + theN) % self->m_size;
 }
 
 
-extern "C" const char *func_001832E8(unsigned int theN)
+extern "C" const char *msgGetText(unsigned int theN)
 {
     const char *p = 0;
     if (theN < 468) {
@@ -400,15 +400,15 @@ MsgWin::MsgWin()
     this->m_parsers[39] = D_002F71B8;
     this->m_commands[40] = D_002F6F40;
     this->m_parsers[40] = D_002F6F48;
-    func_00183B74(this);
+    msgWinClear(this);
 }
 
 MsgWin::~MsgWin()
 {
-    func_00183C4C(this);
+    msgWinClose(this);
 }
 
-extern "C" int func_00183B74(MsgWin *arg0)
+extern "C" int msgWinClear(MsgWin *arg0)
 {
     arg0->m_unk2C = 1;
     arg0->m_w = 0x9C;
@@ -424,7 +424,7 @@ extern "C" int func_00183B74(MsgWin *arg0)
     return 0;
 }
 
-extern "C" int func_00183BB8(MsgWin *arg0)
+extern "C" int msgWinOpen(MsgWin *arg0)
 {
     if (arg0->m_open == 1) {
         return -1;
@@ -455,16 +455,16 @@ extern "C" int func_00183BB8(MsgWin *arg0)
     return 0;
 }
 
-extern "C" int func_00183C4C(MsgWin *self)
+extern "C" int msgWinClose(MsgWin *self)
 {
     if (self->m_open == 0) {
         return -1;
     }
 
     self->m_no = -1;
-    func_00185268(self, 0);
-    func_001853CC(self, 0);
-    func_00185594(self, 0);
+    msgShowKeyIcon(self, 0);
+    msgShowNextIcon(self, 0);
+    msgShowInlineIcon(self, 0);
     func_001856F4(self, 0);
     self->m_system = 0;
     self->m_open = 0;
@@ -475,9 +475,9 @@ extern "C" int func_00183C4C(MsgWin *self)
     return 0;
 }
 
-extern "C" char *func_00183CE0(char *, const char *);
+extern "C" char *msgUtf8ToLatin1(char *, const char *);
 // UTF-8 to Latin-1: two-byte sequences become one byte, anything else is dropped.
-extern "C" char *func_00183CE0(char *theOut, const char *theText)
+extern "C" char *msgUtf8ToLatin1(char *theOut, const char *theText)
 {
     char work[16];
     int len = strlen(theText);
@@ -518,7 +518,7 @@ extern "C" void func_002155F4(const char *, int, const char *);
 extern char D_006E92D0[];
 extern const char D_002F71C0[];
 extern const char D_002F71D0[];
-extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
+extern "C" void msgWinSetText(MsgWin *arg0, int arg1, char *arg2, int arg3)
 {
 #ifdef ROR_ENHANCE
     arg2 = (char *)ror_text(arg2);
@@ -527,7 +527,7 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
     if ((D_002F73E4 ^ 3) != 0) {
         arg0->m_str = arg2;
     } else {
-        func_00183CE0(D_006E92D0, arg2);
+        msgUtf8ToLatin1(D_006E92D0, arg2);
         arg0->m_str = D_006E92D0;
     }
     if (arg0->m_str == 0) {
@@ -539,7 +539,7 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
     sceneSetWindowUseProp(&arg0->m_system->m_scene, arg0->m_no, 1);
     arg0->m_unk88 = 0;
     arg0->m_unk8C = 2;
-    func_00185704(arg0);
+    msgApplySteps(arg0);
     arg0->m_waitCount = 0;
     arg0->m_id = -1;
     arg0->m_waitLen = 0;
@@ -588,7 +588,7 @@ extern "C" void func_00183DB0(MsgWin *arg0, int arg1, char *arg2, int arg3)
     arg0->m_unk90 = 0;
 }
 
-extern "C" int func_00184008(MsgWin *arg0)
+extern "C" int msgWinStep(MsgWin *arg0)
 {
     if (arg0->m_open == 0) {
         return -1;
@@ -599,7 +599,7 @@ extern "C" int func_00184008(MsgWin *arg0)
     return 0;
 }
 
-extern "C" char *func_00184048(MsgWin *arg0, int arg1)
+extern "C" char *msgGetItemName(MsgWin *arg0, int arg1)
 {
     void *unq = uniqueObjects(&D_007812C0);
     int v = 0;
@@ -610,15 +610,15 @@ extern "C" char *func_00184048(MsgWin *arg0, int arg1)
     return (char *)v;
 }
 
-extern "C" char *func_00184098(MsgWin *self, char *text)
+extern "C" char *msgReadItemName(MsgWin *self, char *text)
 {
     int v;
-    unsigned int cmd = func_00184710(self, text);
+    unsigned int cmd = msgFindCommand(self, text);
     if (cmd != 0x29) {
-        int len = strlen(func_001847BC(self, cmd));
+        int len = strlen(msgGetCommandText(self, cmd));
         if (cmd == 0x19) {
-            func_00184578(self, text + len, &v);
-            return func_00184048(self, v);
+            msgReadNumber(self, text + len, &v);
+            return msgGetItemName(self, v);
         }
     }
     return 0;
@@ -1276,7 +1276,7 @@ INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F71F0);
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F7200);
 
-extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
+extern "C" int msgExpand(MsgWin *arg0, MagMsgReq *arg1)
 {
     int i = 0;
     int o = 0;
@@ -1288,9 +1288,9 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
 
     memset(arg1->m_buf, 0, arg1->m_size);
     for (;;) {
-        int c = func_00184710(arg0, (char *)arg1->m_source + i);
+        int c = msgFindCommand(arg0, (char *)arg1->m_source + i);
         if (c != 0x29) {
-            len = strlen(func_001847BC(arg0, c));
+            len = strlen(msgGetCommandText(arg0, c));
             switch (c) {
             case 0x19: {
                 char *s;
@@ -1298,13 +1298,13 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
                 i += len;
                 if (arg1->m_source[i] == 'g') {
                     i++;
-                    n = func_00184578(arg0, arg1->m_source + i, &v);
+                    n = msgReadNumber(arg0, arg1->m_source + i, &v);
                     if (n <= 0) {
                         return i + 1;
                     }
                     v = *(D_007B205C->m_var + v);
                 } else {
-                    n = func_00184578(arg0, arg1->m_source + i, &v);
+                    n = msgReadNumber(arg0, arg1->m_source + i, &v);
                 }
                 if (n <= 0) {
                     return i + 1;
@@ -1313,7 +1313,7 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
                     return i + 1;
                 }
                 i += n;
-                s = func_00184048(arg0, arg1->m_param[v]);
+                s = msgGetItemName(arg0, arg1->m_param[v]);
 #ifdef ROR_ENHANCE
                 s = (char *)ror_text(s);
 #endif
@@ -1341,13 +1341,13 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
                 i += len;
                 if (arg1->m_source[i] == 'g') {
                     i++;
-                    n = func_00184578(arg0, arg1->m_source + i, &v);
+                    n = msgReadNumber(arg0, arg1->m_source + i, &v);
                     if (n <= 0) {
                         return i + 1;
                     }
                     v = *(D_007B205C->m_var + v);
                 } else {
-                    n = func_00184578(arg0, arg1->m_source + i, &v);
+                    n = msgReadNumber(arg0, arg1->m_source + i, &v);
                 }
                 if (n <= 0) {
                     return i + 1;
@@ -1399,7 +1399,7 @@ extern "C" int func_00184128(MsgWin *arg0, MagMsgReq *arg1)
     return 0;
 }
 
-extern "C" int func_001844C4(MsgWin *arg0, const char *arg1, const char *arg2)
+extern "C" int msgStartsWith(MsgWin *arg0, const char *arg1, const char *arg2)
 {
     int len = strlen(arg1);
     if (len == 0) {
@@ -1413,7 +1413,7 @@ extern "C" int func_001844C4(MsgWin *arg0, const char *arg1, const char *arg2)
     return 0;
 }
 
-extern "C" int func_0018454C(MsgWin *self, const char *theStr)
+extern "C" int msgCountDigits(MsgWin *self, const char *theStr)
 {
     const unsigned char *p = (const unsigned char *)theStr;
     int n = 0;
@@ -1426,11 +1426,11 @@ loop:
 }
 
 
-extern "C" int func_00184578(MsgWin *self, const char *theStr, int *theOut)
+extern "C" int msgReadNumber(MsgWin *self, const char *theStr, int *theOut)
 {
     char buf[16];
     memset(buf, 0, sizeof(buf));
-    int n = func_0018454C(self, theStr);
+    int n = msgCountDigits(self, theStr);
     if (n == 0) return 0;
     {
         memcpy(buf, theStr, n < 16 ? n : 15);
@@ -1440,11 +1440,11 @@ extern "C" int func_00184578(MsgWin *self, const char *theStr, int *theOut)
 }
 
 
-extern "C" int func_00184600(MsgWin *self, const char *theStr, int *theOut)
+extern "C" int msgReadHex(MsgWin *self, const char *theStr, int *theOut)
 {
     char buf[16];
     memset(buf, 0, sizeof(buf));
-    int n = func_0018454C(self, theStr);
+    int n = msgCountDigits(self, theStr);
     if (n == 0) return 0;
     {
         memcpy(buf, theStr, n < 16 ? n : 15);
@@ -1454,12 +1454,12 @@ extern "C" int func_00184600(MsgWin *self, const char *theStr, int *theOut)
 }
 
 
-extern "C" int func_00184698(MsgWin *self, const char *theStr, char *theOut)
+extern "C" int msgReadDigits(MsgWin *self, const char *theStr, char *theOut)
 {
     int n;
 
     memset(theOut, 0, 16);
-    n = func_0018454C(self, theStr);
+    n = msgCountDigits(self, theStr);
     if (!n) {
         return n;
     }
@@ -1468,14 +1468,14 @@ extern "C" int func_00184698(MsgWin *self, const char *theStr, char *theOut)
 }
 
 
-extern "C" int func_00184710(MsgWin *arg0, char *arg1)
+extern "C" int msgFindCommand(MsgWin *arg0, char *arg1)
 {
     if (*arg1 == 0x1A) {
         *arg1 = 0;
     }
     int i = 0;
     while (D_00299738[i].id != 0x29) {
-        if (func_001844C4(arg0, D_00299738[i].name, arg1) == 0) {
+        if (msgStartsWith(arg0, D_00299738[i].name, arg1) == 0) {
             return D_00299738[i].id;
         }
         i++;
@@ -1483,7 +1483,7 @@ extern "C" int func_00184710(MsgWin *arg0, char *arg1)
     return 0x29;
 }
 
-extern "C" char *func_001847BC(MsgWin *arg0, int theId)
+extern "C" char *msgGetCommandText(MsgWin *arg0, int theId)
 {
     int i = 0;
 
@@ -1496,7 +1496,7 @@ extern "C" char *func_001847BC(MsgWin *arg0, int theId)
     return D_00299738[i].name;
 }
 
-extern "C" int func_00184820(MsgWin *arg0, signed char arg1)
+extern "C" int msgIsSingleByte(MsgWin *arg0, signed char arg1)
 {
     int temp_a1 = arg1 & 0xFF;
     unsigned int temp_v1 = temp_a1 - 0x20;
@@ -1523,7 +1523,7 @@ block_5:
 static inline int isWide(signed char ch) { unsigned int c = (unsigned char)ch; if ((D_002F73E4 ^ 3) != 0) { if (c - 0x80 < 0x20U) return 1; if (c - 0xE0 < 0xBU) return 1; } return 0; }
 static inline unsigned int uch(signed char c) { return (unsigned char)c; }
 // Is this byte the first of a two-byte (Shift-JIS) character? Not in language 3.
-extern "C" int func_00184874(MsgWin *arg0, signed char arg1)
+extern "C" int msgIsLeadByte(MsgWin *arg0, signed char arg1)
 {
     int ch = arg1;
     int isLead;
@@ -1548,14 +1548,14 @@ extern "C" int func_00184874(MsgWin *arg0, signed char arg1)
 
 extern const char D_002F72B8[];
 extern const char D_002F72C0[];
-extern "C" void func_001848C4(MsgWin *self, const char *str, int *outLen)
+extern "C" void msgDrawChar(MsgWin *self, const char *str, int *outLen)
 {
     char buf[3];
     memset(buf, 0, sizeof(buf));
-    if (func_00184820(self, str[0]) == 1) {
+    if (msgIsSingleByte(self, str[0]) == 1) {
         buf[0] = str[0];
         *outLen += 1;
-    } else if (func_00184874(self, str[0]) == 1) {
+    } else if (msgIsLeadByte(self, str[0]) == 1) {
         buf[0] = str[0];
         buf[1] = str[1];
         *outLen += 2;
@@ -1615,9 +1615,9 @@ extern "C" int msgWinRun(MsgWin *self)
         func_001856FC(self);
         self->m_unk2C = 1;
     }
-    func_00185348(self);
-    func_001854AC(self);
-    func_00185670(self);
+    msgPlaceKeyIcon(self);
+    msgPlaceNextIcon(self);
+    msgPlaceInlineIcon(self);
     if (self->m_isWaiting == 1) {
         self->m_waitCount--;
         if (self->m_waitCount > 0) {
@@ -1628,8 +1628,8 @@ extern "C" int msgWinRun(MsgWin *self)
     if (self->m_unkC0 == 1) {
         if ((padTriggerU(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1) {
             self->m_unkC0 = 0;
-            func_00185268(self, 0);
-            func_001853CC(self, 0);
+            msgShowKeyIcon(self, 0);
+            msgShowNextIcon(self, 0);
         }
         return 0;
     }
@@ -1649,9 +1649,9 @@ extern "C" int msgWinRun(MsgWin *self)
     }
     while (cont) {
         if (self->m_str104 == 0) {
-            int cmd = func_00184710(self, self->m_str + self->m_pos);
+            int cmd = msgFindCommand(self, self->m_str + self->m_pos);
             if (cmd != 0x29) {
-                self->m_pos += strlen(func_001847BC(self, cmd));
+                self->m_pos += strlen(msgGetCommandText(self, cmd));
                 switch (cmd) {
                 case 0:
                 case 38:
@@ -1666,9 +1666,9 @@ extern "C" int msgWinRun(MsgWin *self)
                     }
                     break;
                 }
-                func_00185348(self);
-                func_001854AC(self);
-                func_00185670(self);
+                msgPlaceKeyIcon(self);
+                msgPlaceNextIcon(self);
+                msgPlaceInlineIcon(self);
             } else {
                 if (self->m_unkA8 == 1 && ((padTriggerI(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1)) {
                     self->m_unkA4 = 1;
@@ -1680,10 +1680,10 @@ extern "C" int msgWinRun(MsgWin *self)
                     }
                     self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0;
                 }
-                func_001848C4(self, self->m_str + self->m_pos, &self->m_pos);
-                func_00185348(self);
-                func_001854AC(self);
-                func_00185670(self);
+                msgDrawChar(self, self->m_str + self->m_pos, &self->m_pos);
+                msgPlaceKeyIcon(self);
+                msgPlaceNextIcon(self);
+                msgPlaceInlineIcon(self);
             }
         } else {
             if (self->m_unkA8 == 1 && ((padTriggerI(pad->m_pad) >> BEDPAD_BIT_CROSS) & 1)) {
@@ -1696,20 +1696,20 @@ extern "C" int msgWinRun(MsgWin *self)
                 }
                 self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0;
             }
-            func_001848C4(self, self->m_str104 + self->m_unkFC, &self->m_unkFC);
+            msgDrawChar(self, self->m_str104 + self->m_unkFC, &self->m_unkFC);
             if (self->m_str104[self->m_unkFC] == 0) {
                 self->m_str104 = 0;
                 self->m_unkFC = 0;
             }
-            func_00185348(self);
-            func_001854AC(self);
-            func_00185670(self);
+            msgPlaceKeyIcon(self);
+            msgPlaceNextIcon(self);
+            msgPlaceInlineIcon(self);
         }
     }
     return 0;
 }
 
-extern "C" int func_00184F2C(MsgWin *self, const char *theStr)
+extern "C" int msgGetLineWidth(MsgWin *self, const char *theStr)
 {
     const char *str = 0;
     int len = 0;
@@ -1720,9 +1720,9 @@ extern "C" int func_00184F2C(MsgWin *self, const char *theStr)
     str = theStr;
     do {
         if (self->m_str108 == 0) {
-            int cmd = func_00184710(self, (char *)str);
+            int cmd = msgFindCommand(self, (char *)str);
             if (cmd != 0x29) {
-                str += strlen(func_001847BC(self, cmd));
+                str += strlen(msgGetCommandText(self, cmd));
                 switch (cmd) {
                 case 0:
                 case 1:
@@ -1765,7 +1765,7 @@ INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F72B8);
 
 INCLUDE_RODATA("asm/nonmatchings/msg/msgman", D_002F72C0);
 
-extern "C" int func_001850FC(MsgWin *self, const char *str)
+extern "C" int msgCountLines(MsgWin *self, const char *str)
 {
     int len = 0;
     int lines = 0;
@@ -1774,9 +1774,9 @@ extern "C" int func_001850FC(MsgWin *self, const char *str)
 
     do {
         if (self->m_str108 == 0) {
-            unsigned int cmd = func_00184710(self, (char *)str);
+            unsigned int cmd = msgFindCommand(self, (char *)str);
             if (cmd != 0x29) {
-                str += strlen(func_001847BC(self, cmd));
+                str += strlen(msgGetCommandText(self, cmd));
                 switch (cmd) {
                 case 0:
                 case 2:
@@ -1804,7 +1804,7 @@ extern "C" int func_001850FC(MsgWin *self, const char *str)
     return lines;
 }
 
-extern "C" void func_00185268(MsgWin *self, int arg1)
+extern "C" void msgShowKeyIcon(MsgWin *self, int arg1)
 {
     if (arg1 == 1) {
         self->m_unkC8 = arg1;
@@ -1825,7 +1825,7 @@ extern "C" void func_00185268(MsgWin *self, int arg1)
     }
 }
 
-extern "C" void func_00185348(MsgWin *self)
+extern "C" void msgPlaceKeyIcon(MsgWin *self)
 {
     if (self->m_unkC8 == 1) {
         S2dMes *s2d = messageSprites(&D_006FBD80);
@@ -1835,7 +1835,7 @@ extern "C" void func_00185348(MsgWin *self)
     }
 }
 
-extern "C" void func_001853CC(MsgWin *arg0, int arg1)
+extern "C" void msgShowNextIcon(MsgWin *arg0, int arg1)
 {
     MsgWin *self = arg0;
     if (arg1 == 1) {
@@ -1857,7 +1857,7 @@ extern "C" void func_001853CC(MsgWin *arg0, int arg1)
     }
 }
 
-extern "C" void func_001854AC(MsgWin *self)
+extern "C" void msgPlaceNextIcon(MsgWin *self)
 {
     if (self->m_unkD0 == 1) {
         if (self->m_unkC4 == 2) {
@@ -1875,7 +1875,7 @@ extern "C" void func_001854AC(MsgWin *self)
     }
 }
 
-extern "C" void func_00185594(MsgWin *self, int arg1)
+extern "C" void msgShowInlineIcon(MsgWin *self, int arg1)
 {
     if (arg1 == 1) {
         // Inferred: an empty statement of this shape (a compiled-out macro). Its loop
@@ -1898,7 +1898,7 @@ extern "C" void func_00185594(MsgWin *self, int arg1)
     }
 }
 
-extern "C" void func_00185670(MsgWin *self)
+extern "C" void msgPlaceInlineIcon(MsgWin *self)
 {
     if (self->m_unkD8 == 1) {
         S2dMes *s2d = messageSprites(&D_006FBD80);
@@ -1917,7 +1917,7 @@ extern "C" void func_001856F4(MsgWin *self, int theA)
 extern "C" void func_001856FC(MsgWin *arg0) {
 }
 
-extern "C" void func_00185704(MsgWin *self)
+extern "C" void msgApplySteps(MsgWin *self)
 {
     if (self->m_system) {
         sceneSetWindowFixedStep(&self->m_system->m_scene, self->m_no, self->m_unk88);
@@ -1926,23 +1926,23 @@ extern "C" void func_00185704(MsgWin *self)
 }
 
 
-extern "C" int func_00185760(MsgWin *arg0)
+extern "C" int msgGetLineX(MsgWin *arg0)
 {
     int temp_a1;
     int var_v0 = 0;
 
-    func_00185704(arg0);
+    msgApplySteps(arg0);
     temp_a1 = arg0->m_unk34;
     if (temp_a1 != 0) {
         if (temp_a1 == 1) {
             var_v0 = ((arg0->m_unk78 - arg0->m_unk70) >> 1) -
-                     (func_00184F2C(arg0, arg0->m_str + arg0->m_pos) >> 1);
+                     (msgGetLineWidth(arg0, arg0->m_str + arg0->m_pos) >> 1);
         }
     }
     return var_v0;
 }
 
-extern "C" int func_001857C8(MsgWin *arg0, int arg1, int arg2, unsigned int arg3)
+extern "C" int msgGetTopY(MsgWin *arg0, int arg1, int arg2, unsigned int arg3)
 {
     int temp_v1;
 
@@ -1964,7 +1964,7 @@ extern "C" int func_00185804()
 
 extern "C" int func_0018580C(MsgWin *arg0)
 {
-    arg0->m_unk38 = func_00185760(arg0);
+    arg0->m_unk38 = msgGetLineX(arg0);
     arg0->m_unk3C = (int) (arg0->m_unk3C + arg0->m_pitch);
     return 0;
 }
@@ -1985,15 +1985,15 @@ extern "C" int func_00185850(MsgWin *arg0)
     if (arg0->m_unk2C == 1) {
         sceneClearPage(&arg0->m_system->m_scene, arg0->m_no);
     }
-    arg0->m_unk38 = func_00185760(arg0);
+    arg0->m_unk38 = msgGetLineX(arg0);
     arg0->m_unk3C = 0;
     arg0->m_unkB4 = 0;
     arg0->m_unkA4 = 0;
     arg0->m_unkA8 = 0;
     if (arg0->m_flg == 1) {
-        temp_v0 = func_001850FC(arg0, arg0->m_str + arg0->m_pos);
+        temp_v0 = msgCountLines(arg0, arg0->m_str + arg0->m_pos);
         arg0->m_unk80 = temp_v0;
-        temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
+        temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
         arg0->m_y = temp_a3;
         sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
     } else {
@@ -2013,7 +2013,7 @@ extern "C" int func_00185954()
 extern "C" int func_0018595C(MsgWin *arg0)
 {
     int v;
-    int n = func_00184578(arg0, arg0->m_str + arg0->m_pos, &v);
+    int n = msgReadNumber(arg0, arg0->m_str + arg0->m_pos, &v);
     int c;
 
     arg0->m_pos += n;
@@ -2034,7 +2034,7 @@ extern "C" int func_0018595C(MsgWin *arg0)
 extern "C" int func_001859CC(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen = func_00184578(self, theStr, &v);
+    *theLen = msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2042,7 +2042,7 @@ extern "C" int func_001859CC(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_001859FC(MsgWin *arg0)
 {
     int v;
-    int n = func_00184578(arg0, arg0->m_str + arg0->m_pos, &v);
+    int n = msgReadNumber(arg0, arg0->m_str + arg0->m_pos, &v);
     int c;
 
     arg0->m_pos += n;
@@ -2065,7 +2065,7 @@ extern "C" int func_001859FC(MsgWin *arg0)
 extern "C" int func_00185A74(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen = func_00184578(self, theStr, &v);
+    *theLen = msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2075,14 +2075,14 @@ extern "C" int func_00185AA4(MsgWin *self)
     int v;
     if (self->m_str[self->m_pos] == 'g') {
         self->m_pos++;
-        int n = func_00184578(self, self->m_str + self->m_pos, &v);
+        int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
         self->m_pos += n;
         if (n <= 0) {
             return 0;
         }
         v = *(D_007B205C->m_var + v);
     } else {
-        int n = func_00184600(self, self->m_str + self->m_pos, &v);
+        int n = msgReadHex(self, self->m_str + self->m_pos, &v);
         self->m_pos += n;
         if (n <= 0) {
             return 0;
@@ -2099,9 +2099,9 @@ extern "C" int func_00185B58(MsgWin *arg0, unsigned char *arg1, int *arg2)
     if (*arg1 == 0x67) {
         int n = 1;
         *arg2 = n;
-        *arg2 += func_00184578(arg0, (const char *)(arg1 + n), &v);
+        *arg2 += msgReadNumber(arg0, (const char *)(arg1 + n), &v);
     } else {
-        *arg2 = func_00184600(arg0, (const char *)arg1, &v);
+        *arg2 = msgReadHex(arg0, (const char *)arg1, &v);
     }
     return 0;
 }
@@ -2109,7 +2109,7 @@ extern "C" int func_00185B58(MsgWin *arg0, unsigned char *arg1, int *arg2)
 extern "C" int func_00185BBC(MsgWin *arg0)
 {
     arg0->m_unk34 = 1;
-    arg0->m_unk38 = func_00185760(arg0);
+    arg0->m_unk38 = msgGetLineX(arg0);
     func_001856FC(arg0);
     return 0;
 }
@@ -2128,9 +2128,9 @@ extern "C" int func_00185C04(MsgWin *arg0)
     int temp_v0;
 
     arg0->m_flg = 1;
-    temp_v0 = func_001850FC(arg0, arg0->m_str + arg0->m_pos);
+    temp_v0 = msgCountLines(arg0, arg0->m_str + arg0->m_pos);
     arg0->m_unk80 = temp_v0;
-    temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
+    temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0, arg0->m_unk6C);
     arg0->m_y = temp_a3;
     sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
     return 0;
@@ -2164,7 +2164,7 @@ extern "C" int func_00185CDC(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00185CE8(MsgWin *arg0)
 {
     arg0->m_unk34 = 0;
-    arg0->m_unk38 = func_00185760(arg0);
+    arg0->m_unk38 = msgGetLineX(arg0);
     func_001856FC(arg0);
     return 0;
 }
@@ -2182,20 +2182,20 @@ extern "C" int func_00185D2C(MsgWin *self)
     int v;
     if (self->m_str[self->m_pos] == 'g') {
         self->m_pos++;
-        int n = func_00184578(self, self->m_str + self->m_pos, &v);
+        int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
         self->m_pos += n;
         if (n <= 0) {
             return 0;
         }
         v = *(D_007B205C->m_var + v);
     } else {
-        int n = func_00184578(self, self->m_str + self->m_pos, &v);
+        int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
         self->m_pos += n;
         if (n <= 0) {
             return 0;
         }
     }
-    char *s = func_00184048(self, v);
+    char *s = msgGetItemName(self, v);
     self->m_unkFC = 0;
     self->m_str104 = s;
     return 0;
@@ -2207,20 +2207,20 @@ extern "C" int func_00185DEC(MsgWin *self, const unsigned char *theStr, int *the
     int n;
     if (*theStr == 'g') {
         *theLen = 1;
-        n = func_00184578(self, (const char *)(theStr + *theLen), &v);
+        n = msgReadNumber(self, (const char *)(theStr + *theLen), &v);
         *theLen += n;
         if (n <= 0) {
             return 0;
         }
         v = *(D_007B205C->m_var + v);
     } else {
-        n = func_00184578(self, (const char *)theStr, &v);
+        n = msgReadNumber(self, (const char *)theStr, &v);
         *theLen = n;
         if (n <= 0) {
             return 0;
         }
     }
-    char *s = func_00184048(self, v);
+    char *s = msgGetItemName(self, v);
     self->m_unk100 = 0;
     self->m_str108 = s;
     return 0;
@@ -2230,7 +2230,7 @@ extern "C" int func_00185EA4(MsgWin *self)
 {
     char buf[32];
     memset(self->m_str104, 0, 0x20);
-    int n = func_00184698(self, self->m_str + self->m_pos, buf);
+    int n = msgReadDigits(self, self->m_str + self->m_pos, buf);
     if (n < 0) {
         return 0;
     }
@@ -2247,7 +2247,7 @@ extern "C" int func_00185EA4(MsgWin *self)
 extern "C" int func_00185F68(MsgWin *self, const char *theStr, int *theLen)
 {
     char buf[32];
-    int n = func_00184698(self, theStr, buf);
+    int n = msgReadDigits(self, theStr, buf);
     if (n < 0) {
         return 0;
     }
@@ -2264,7 +2264,7 @@ extern "C" int func_00185F68(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int msgCmdWait(MsgWin *arg0)
 {
     int v;
-    int n = func_00184578(arg0, arg0->m_str + arg0->m_pos, &v);
+    int n = msgReadNumber(arg0, arg0->m_str + arg0->m_pos, &v);
     int c;
 
     arg0->m_pos += n;
@@ -2285,7 +2285,7 @@ extern "C" int msgCmdWait(MsgWin *arg0)
 extern "C" int func_00186088(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2299,7 +2299,7 @@ extern "C" int func_001860C0(MsgWin *arg0)
     int temp_v0;
     int temp_v0_3;
 
-    temp_v0 = func_00184578(arg0, arg0->m_str + arg0->m_pos, &value);
+    temp_v0 = msgReadNumber(arg0, arg0->m_str + arg0->m_pos, &value);
     temp_a2 = arg0->m_pos + temp_v0;
     arg0->m_pos = temp_a2;
     if (temp_v0 > 0) {
@@ -2312,9 +2312,9 @@ extern "C" int func_001860C0(MsgWin *arg0)
         } else {
             arg0->m_pitch = 0x26;
             arg0->m_flg = 1;
-            temp_v0_3 = func_001850FC(arg0, arg0->m_str + temp_a2);
+            temp_v0_3 = msgCountLines(arg0, arg0->m_str + temp_a2);
             arg0->m_unk80 = temp_v0_3;
-            temp_a3 = arg0->m_top + func_001857C8(arg0, arg0->m_pitch, temp_v0_3, arg0->m_unk6C);
+            temp_a3 = arg0->m_top + msgGetTopY(arg0, arg0->m_pitch, temp_v0_3, arg0->m_unk6C);
             arg0->m_y = temp_a3;
             sceneSetWindowPos(&arg0->m_system->m_scene, arg0->m_no, arg0->m_x, temp_a3, arg0->m_z);
         }
@@ -2328,7 +2328,7 @@ extern "C" int func_001860C0(MsgWin *arg0)
 extern "C" int func_001861CC(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2336,7 +2336,7 @@ extern "C" int func_001861CC(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186204(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n > 0) {
         self->m_unk38 = v;
@@ -2348,7 +2348,7 @@ extern "C" int func_00186204(MsgWin *self)
 extern "C" int func_00186258(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2356,7 +2356,7 @@ extern "C" int func_00186258(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186290(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n > 0) {
         self->m_unk3C = v;
@@ -2368,7 +2368,7 @@ extern "C" int func_00186290(MsgWin *self)
 extern "C" int func_001862E4(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2377,7 +2377,7 @@ extern "C" int func_0018631C(MsgWin *self)
 {
     int result = 0;
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return result;
@@ -2388,9 +2388,9 @@ extern "C" int func_0018631C(MsgWin *self)
         self->m_x = v;
         sceneSetWindowPos(&self->m_system->m_scene, self->m_no, v, self->m_y, self->m_z);
         func_001856FC(self);
-        func_001854AC(self);
-        func_00185348(self);
-        func_00185670(self);
+        msgPlaceNextIcon(self);
+        msgPlaceKeyIcon(self);
+        msgPlaceInlineIcon(self);
         return result;
     }
 }
@@ -2398,7 +2398,7 @@ extern "C" int func_0018631C(MsgWin *self)
 extern "C" int func_001863BC(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2406,7 +2406,7 @@ extern "C" int func_001863BC(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_001863F4(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     int result = 0;
     if (n > 0) {
@@ -2414,9 +2414,9 @@ extern "C" int func_001863F4(MsgWin *self)
         self->m_y = v;
         sceneSetWindowPos(&self->m_system->m_scene, self->m_no, self->m_x, v, self->m_z);
         func_001856FC(self);
-        func_001854AC(self);
-        func_00185348(self);
-        func_00185670(self);
+        msgPlaceNextIcon(self);
+        msgPlaceKeyIcon(self);
+        msgPlaceInlineIcon(self);
         return result;
     }
     return result;
@@ -2425,7 +2425,7 @@ extern "C" int func_001863F4(MsgWin *self)
 extern "C" int func_00186494(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2433,7 +2433,7 @@ extern "C" int func_00186494(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_001864CC(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
 
     self->m_pos += n;
     if (n <= 0) {
@@ -2448,7 +2448,7 @@ extern "C" int func_001864CC(MsgWin *self)
 extern "C" int func_00186540(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2456,7 +2456,7 @@ extern "C" int func_00186540(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186578(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
 
     self->m_pos += n;
     if (n <= 0) {
@@ -2471,7 +2471,7 @@ extern "C" int func_00186578(MsgWin *self)
 extern "C" int func_001865EC(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2479,7 +2479,7 @@ extern "C" int func_001865EC(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186624(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
@@ -2496,7 +2496,7 @@ extern "C" int func_00186624(MsgWin *self)
 extern "C" int func_00186714(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2504,7 +2504,7 @@ extern "C" int func_00186714(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int msgCmdFadeOut(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
@@ -2521,7 +2521,7 @@ extern "C" int msgCmdFadeOut(MsgWin *self)
 extern "C" int func_00186804(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2529,7 +2529,7 @@ extern "C" int func_00186804(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_0018683C(MsgWin *self)
 {
     int v;
-    self->m_pos += func_00184578(self, self->m_str + self->m_pos, &v);
+    self->m_pos += msgReadNumber(self, self->m_str + self->m_pos, &v);
     return 0;
 }
 
@@ -2537,7 +2537,7 @@ extern "C" int func_0018683C(MsgWin *self)
 extern "C" int func_00186880(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2545,7 +2545,7 @@ extern "C" int func_00186880(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int msgCmdFadeBar(MsgWin *arg0)
 {
     int v;
-    int n = func_00184578(arg0, arg0->m_str + arg0->m_pos, &v);
+    int n = msgReadNumber(arg0, arg0->m_str + arg0->m_pos, &v);
 
     arg0->m_pos += n;
     if (n <= 0) {
@@ -2559,7 +2559,7 @@ extern "C" int msgCmdFadeBar(MsgWin *arg0)
 extern "C" int func_00186928(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2567,7 +2567,7 @@ extern "C" int func_00186928(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int msgCmdVoice(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
@@ -2583,7 +2583,7 @@ extern "C" int msgCmdVoice(MsgWin *self)
 extern "C" int func_00186A04(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2591,7 +2591,7 @@ extern "C" int func_00186A04(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186A3C(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
@@ -2607,7 +2607,7 @@ extern "C" int func_00186A3C(MsgWin *self)
 extern "C" int func_00186AB4(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2615,7 +2615,7 @@ extern "C" int func_00186AB4(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186AEC(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
 
     self->m_pos += n;
     if (n > 0) {
@@ -2628,7 +2628,7 @@ extern "C" int func_00186AEC(MsgWin *self)
 extern "C" int func_00186B44(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    int n = func_00184578(self, theStr, &v);
+    int n = msgReadNumber(self, theStr, &v);
     *theLen += n;
     return n > 0;
 }
@@ -2637,16 +2637,16 @@ extern "C" int func_00186B44(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186B80(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
     }
     self->m_pitch = v;
     if (self->m_flg == 1) {
-        int a = func_001850FC(self, self->m_str + self->m_pos);
+        int a = msgCountLines(self, self->m_str + self->m_pos);
         self->m_unk80 = a;
-        int y = self->m_top + func_001857C8(self, self->m_pitch, a, (unsigned int)self->m_unk6C);
+        int y = self->m_top + msgGetTopY(self, self->m_pitch, a, (unsigned int)self->m_unk6C);
         self->m_y = y;
         sceneSetWindowPos(&self->m_system->m_scene, (unsigned int)self->m_no, self->m_x, y, self->m_z);
     }
@@ -2656,7 +2656,7 @@ extern "C" int func_00186B80(MsgWin *self)
 extern "C" int func_00186C38(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen += func_00184578(self, theStr, &v);
+    *theLen += msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2664,7 +2664,7 @@ extern "C" int func_00186C38(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186C70(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     return n > 0;
 }
@@ -2673,7 +2673,7 @@ extern "C" int func_00186C70(MsgWin *self)
 extern "C" int func_00186CB8(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    int n = func_00184578(self, theStr, &v);
+    int n = msgReadNumber(self, theStr, &v);
     *theLen += n;
     return n > 0;
 }
@@ -2695,7 +2695,7 @@ extern "C" int func_00186D0C()
 extern "C" int func_00186D14(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
@@ -2703,11 +2703,11 @@ extern "C" int func_00186D14(MsgWin *self)
     self->m_unkC0 = 1;
     self->m_unkCC = v;
     if (v == 0) {
-        func_00185268(self, 0);
+        msgShowKeyIcon(self, 0);
     } else {
-        func_00185268(self, 1);
+        msgShowKeyIcon(self, 1);
     }
-    func_001853CC(self, 0);
+    msgShowNextIcon(self, 0);
     if (self->m_unkC4 == 1) {
         self->m_unk38 = self->m_w - self->m_step;
     }
@@ -2717,7 +2717,7 @@ extern "C" int func_00186D14(MsgWin *self)
 extern "C" int func_00186DC4(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen = func_00184578(self, theStr, &v);
+    *theLen = msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2726,9 +2726,9 @@ extern "C" int func_00186DF4(MsgWin *self, const char *arg1, int *arg2, int arg3
 {
     int v = 3;
     int y = arg3 * 20 + 0x11C;
-    *arg2 = func_00184578(self, arg1, &v);
+    *arg2 = msgReadNumber(self, arg1, &v);
     self->m_unkC4 = 0;
-    func_00185268(self, 0);
+    msgShowKeyIcon(self, 0);
     self->m_unkD0 = 0;
     S2dMes *s2d = messageSprites(&D_006FBD80);
     s2dMesSetOffset(s2d, 2, 0, 0);
@@ -2745,16 +2745,16 @@ extern "C" int func_00186DF4(MsgWin *self, const char *arg1, int *arg2, int arg3
 extern "C" int func_00186EF4(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
     }
     self->m_unkD4 = v;
     if (v == 0) {
-        func_001853CC(self, 0);
+        msgShowNextIcon(self, 0);
     } else {
-        func_001853CC(self, 1);
+        msgShowNextIcon(self, 1);
     }
     if (self->m_unkC4 == 1) {
         self->m_unk38 = self->m_w - self->m_step;
@@ -2765,7 +2765,7 @@ extern "C" int func_00186EF4(MsgWin *self)
 extern "C" int func_00186F90(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen = func_00184578(self, theStr, &v);
+    *theLen = msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2773,7 +2773,7 @@ extern "C" int func_00186F90(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_00186FC0(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
@@ -2781,9 +2781,9 @@ extern "C" int func_00186FC0(MsgWin *self)
     self->m_unkC0 = 1;
     self->m_unkD4 = v;
     if (v == 0) {
-        func_001853CC(self, 0);
+        msgShowNextIcon(self, 0);
     } else {
-        func_001853CC(self, 1);
+        msgShowNextIcon(self, 1);
     }
     self->m_unkC4 = 2;
     return 1;
@@ -2792,7 +2792,7 @@ extern "C" int func_00186FC0(MsgWin *self)
 extern "C" int func_0018704C(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen = func_00184578(self, theStr, &v);
+    *theLen = msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2800,16 +2800,16 @@ extern "C" int func_0018704C(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int func_0018707C(MsgWin *self)
 {
     int v;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
     }
     self->m_unkDC = v;
     if (v == 0) {
-        func_00185594(self, 0);
+        msgShowInlineIcon(self, 0);
     } else {
-        func_00185594(self, 1);
+        msgShowInlineIcon(self, 1);
     }
     self->m_unk48 = self->m_unk38;
     self->m_unk4C = self->m_unk3C;
@@ -2820,7 +2820,7 @@ extern "C" int func_0018707C(MsgWin *self)
 extern "C" int func_00187114(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen = func_00184578(self, theStr, &v);
+    *theLen = msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2828,7 +2828,7 @@ extern "C" int func_00187114(MsgWin *self, const char *theStr, int *theLen)
 extern "C" int msgCmdScroll(MsgWin *self)
 {
     int value;
-    int n = func_00184578(self, self->m_str + self->m_pos, &value);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &value);
     self->m_pos += n;
     if (n <= 0) {
         return 0;
@@ -2861,7 +2861,7 @@ extern "C" int msgCmdScroll(MsgWin *self)
 extern "C" int func_00187220(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    *theLen = func_00184578(self, theStr, &v);
+    *theLen = msgReadNumber(self, theStr, &v);
     return 0;
 }
 
@@ -2898,7 +2898,7 @@ extern "C" int func_001872D4(MsgWin *self)
 {
     int v;
     char *buf = self->m_buf10C;
-    int n = func_00184578(self, self->m_str + self->m_pos, &v);
+    int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
     self->m_pos += n;
     if (n < 0) {
         return 0;
@@ -2913,7 +2913,7 @@ extern "C" int func_001872D4(MsgWin *self)
 extern "C" int func_00187368(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
-    int n = func_00184578(self, theStr, &v);
+    int n = msgReadNumber(self, theStr, &v);
     *theLen += n;
     if (n < 0) {
         return 0;
@@ -2950,43 +2950,43 @@ extern "C" int func_00187414()
 
 
 // Update both message windows.
-extern "C" int func_0018741C(MsgWin *windows)
+extern "C" int msgWinOpenAll(MsgWin *windows)
 {
     MsgWin *p = windows;
     // The original keeps the two-window loop counter in s1.
     register int i PS2_REG("$17") = 1;
     for (; i >= 0; i--) {
-        func_00183BB8(p);
+        msgWinOpen(p);
         p++;
     }
     return 0;
 }
 
-extern "C" int func_00187464(MsgWin *windows)
+extern "C" int msgWinCloseAll(MsgWin *windows)
 {
     MsgWin *p = windows;
     // The original keeps the two-window loop counter in s1.
     register int i PS2_REG("$17") = 1;
     for (; i >= 0; i--) {
-        func_00183C4C(p);
+        msgWinClose(p);
         p++;
     }
     return 0;
 }
 
-extern "C" int func_001874AC(MsgWin *windows)
+extern "C" int msgWinStepAll(MsgWin *windows)
 {
     MsgWin *p = windows;
     // The original keeps the two-window loop counter in s1.
     register int i PS2_REG("$17") = 1;
     for (; i >= 0; i--) {
-        func_00184008(p);
+        msgWinStep(p);
         p++;
     }
     return 0;
 }
 
-extern "C" void func_001874F4(MsgWin *windows, int id, const char *text, int theFlag)
+extern "C" void msgWinShowText(MsgWin *windows, int id, const char *text, int theFlag)
 {
     if (id >= 0) {
         int slot = 0x378;
@@ -2999,7 +2999,7 @@ extern "C" void func_001874F4(MsgWin *windows, int id, const char *text, int the
                 break;
             }
         }
-        if (slot != 0x378) func_00183DB0(&((MsgWinPair *)windows)->m_win[slot], id, (char *)text, theFlag);
+        if (slot != 0x378) msgWinSetText(&((MsgWinPair *)windows)->m_win[slot], id, (char *)text, theFlag);
     }
 }
 

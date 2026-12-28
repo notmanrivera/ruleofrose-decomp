@@ -888,7 +888,7 @@ extern "C" void mnuItemReadExtraLines(MnuItemView *self)
                 self->m_selItems[n++] = i;
                 self->m_selItems[n] = -1;
                 char *lines = (char *)self->m_selLines;
-                const char *s = func_001832E8(func_001D83D0(&D_007812C0, 0x63, i, 5));
+                const char *s = msgGetText(func_001D83D0(&D_007812C0, 0x63, i, 5));
                 strcpy(lines + strlen(lines), s);
             }
         }

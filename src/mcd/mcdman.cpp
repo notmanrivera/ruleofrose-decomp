@@ -22,9 +22,9 @@ extern const char D_002F78F8[];
 
 
 extern "C" {
-void func_00185268(MsgWin *, int);
-void func_001853CC(MsgWin *, int);
-void func_00185594(MsgWin *, int);
+void msgShowKeyIcon(MsgWin *, int);
+void msgShowNextIcon(MsgWin *, int);
+void msgShowInlineIcon(MsgWin *, int);
 void func_001856F4(MsgWin *, int);
 int fileGetSize(const char *);
 }
@@ -58,9 +58,9 @@ extern "C" void msgWinRelease(MsgWin *arg0, int arg1)
         var_s1 = 1;
         do {
             if (arg1 == var_s0->m_no) {
-                func_00185268(var_s0, 0);
-                func_001853CC(var_s0, 0);
-                func_00185594(var_s0, 0);
+                msgShowKeyIcon(var_s0, 0);
+                msgShowNextIcon(var_s0, 0);
+                msgShowInlineIcon(var_s0, 0);
                 func_001856F4(var_s0, 0);
                 var_s0->m_no = -1;
                 var_s0->m_unk04 = 1;
@@ -89,7 +89,7 @@ extern "C" void msgWinToggleHold(MsgWin *arg0, int arg1)
     }
 }
 
-extern "C" void func_001876E8(MsgWin *arg0, int arg1, int arg2)
+extern "C" void msgWinSetPace(MsgWin *arg0, int arg1, int arg2)
 {
     int var_v1;
     MsgWin *var_a0;

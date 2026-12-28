@@ -198,18 +198,18 @@ extern "C" void pbookShowText(MnuPBook *arg0, int arg1) {
     memset(arg0->m_textBuf, 0, 0x200);
     __builtin_memcpy(arg0->m_textBuf, "#r#L#T#f00#w001#F20", 20);
     if (arg1 >= 0 && !(e->m_flags & 0x28)) {
-        char *s1 = (char *)func_001832E8(arg0->m_info->m_msgBase + arg1);
+        char *s1 = (char *)msgGetText(arg0->m_info->m_msgBase + arg1);
         char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
         memcpy(dst, s1, strlen(s1));
     }
     arg1++;
     e++;
     if (arg1 >= 0 && !(e->m_flags & 0x14)) {
-        char *s2 = (char *)func_001832E8(arg0->m_info->m_msgBase + arg1);
+        char *s2 = (char *)msgGetText(arg0->m_info->m_msgBase + arg1);
         char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
         memcpy(dst, s2, strlen(s2));
     }
-    func_001874F4((MsgWin *)arg0->m_msgWin, arg0->m_msgId, arg0->m_textBuf, 0);
+    msgWinShowText((MsgWin *)arg0->m_msgWin, arg0->m_msgId, arg0->m_textBuf, 0);
 }
 
 MnuDiary::MnuDiary()
@@ -300,7 +300,7 @@ void MnuDiary::term()
         sceneCloseWindow((MagScene *)arg0->m_scene, arg0->m_msgId);
         arg0->m_msgId = -1;
     }
-    func_00187464((MsgWin *)arg0->m_msgs);
+    msgWinCloseAll((MsgWin *)arg0->m_msgs);
     arg0->m_info = 0;
     arg0->m_diaryId = -1;
     arg0->m_unk118 = -1;
@@ -422,7 +422,7 @@ extern "C" void diaryOpenWindow(MnuDiary *arg0)
     temp_s2 = (int)arg0->m_msgs;
     temp_v0 = (int)arg0->m_textBuf;
     *(DiaryRGB *)temp_v0 = *(DiaryRGB *)&D_002F8228;
-    func_0018741C((MsgWin *)temp_s2);
+    msgWinOpenAll((MsgWin *)temp_s2);
     temp_v0_2 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x200, 0x100, 0, -1);
     arg0->m_msgId = temp_v0_2;
     sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int) temp_v0_2, 0, 0x20, 0x7FFF);
@@ -436,7 +436,7 @@ extern "C" void diaryOpenWindow(MnuDiary *arg0)
     gamSetIconPos(&D_007812C0, (int) 4, 0xDC, 0x198);
     gamFadeInIcon(&D_007812C0, (int) 4, 0);
     gamShowIcon(&D_007812C0, (int) 4, 0, 0);
-    func_0018741C((MsgWin *)temp_s2);
+    msgWinOpenAll((MsgWin *)temp_s2);
     temp_v0_3 = sceneOpenWindow((MagScene *)arg0->m_scene, 0x40, 0x20, 0, -1);
     arg0->m_unk130 = temp_v0_3;
     sceneSetWindowPos((MagScene *)arg0->m_scene, (unsigned int) temp_v0_3, 0xF6, 0x19A, 0x7FFF);
@@ -445,8 +445,8 @@ extern "C" void diaryOpenWindow(MnuDiary *arg0)
     sceneSetPageBgColor((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130, 0);
     sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130, 1);
     sceneClearPage((MagScene *)arg0->m_scene, (unsigned int) arg0->m_unk130);
-    int texture = (int)func_001832E8(0x1AU);
-    func_001874F4((MsgWin *)temp_s2, arg0->m_unk130, (const char *)texture, 0);
+    int texture = (int)msgGetText(0x1AU);
+    msgWinShowText((MsgWin *)temp_s2, arg0->m_unk130, (const char *)texture, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F8228);
@@ -562,7 +562,7 @@ extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1)
             }
         }
     }
-    func_001874AC((MsgWin *)arg0->m_msgs);
+    msgWinStepAll((MsgWin *)arg0->m_msgs);
     temp_v1 = arg0->m_flags;
     if (temp_v1 & 2) goto tick;
     {
@@ -966,20 +966,20 @@ extern "C" void diaryShowText(MnuDiary *arg0, int arg1)
     memset(arg0->m_textBuf, 0, 0x4C8);
     __builtin_memcpy(arg0->m_textBuf, "#r#L#T#[50#]50#f00#w001#F20", 28);
     if (arg1 >= -1) {
-        char *s1 = (char *)func_001832E8(arg0->m_info->m_msgBase + arg1 - 1);
+        char *s1 = (char *)msgGetText(arg0->m_info->m_msgBase + arg1 - 1);
         if (s1 != 0 && strcmp(s1, D_002F8228) != 0) {
             strlen(s1);
             char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
             memcpy(dst, s1, strlen(s1));
         }
-        char *s2 = (char *)func_001832E8(arg0->m_info->m_msgBase + arg1);
+        char *s2 = (char *)msgGetText(arg0->m_info->m_msgBase + arg1);
         if (s2 != 0) {
             strlen(s2);
             char *dst = arg0->m_textBuf + strlen(arg0->m_textBuf);
             memcpy(dst, s2, strlen(s2));
         }
     }
-    func_001874F4((MsgWin *)arg0->m_msgs, arg0->m_msgId, arg0->m_textBuf, 0);
+    msgWinShowText((MsgWin *)arg0->m_msgs, arg0->m_msgId, arg0->m_textBuf, 0);
 }
 
 extern "C" void mnuStockCtor(MnuStock *arg0)
@@ -1033,7 +1033,7 @@ extern "C" void mnuStockTerm(MnuStock *arg0)
         MagScene *scene = &sys->m_scene;
         sceneClearPage(scene, (unsigned int)arg0->m_unk1580);
         sceneCloseWindow(scene, (unsigned int)arg0->m_unk1580);
-        func_00187464((MsgWin *)arg0->m_msgs);
+        msgWinCloseAll((MsgWin *)arg0->m_msgs);
         mnuStockClose(arg0);
         arg0->m_active = 0;
     }
@@ -1077,7 +1077,7 @@ extern "C" int mnuStockOpen(MnuStock *arg0)
     arg0->m_unk44 = 0;
     arg0->m_equipIdx = -1;
     arg0->m_findIdx = -1;
-    func_0018741C((MsgWin *)arg0->m_msgs);
+    msgWinOpenAll((MsgWin *)arg0->m_msgs);
     return 0;
 }
 
@@ -1176,7 +1176,7 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
         sceneClearPage(scene, win);
         sys->setWindowRect(self->m_unk1580, 0x90, 0x1A0, 0x8001, 0x200, 0xE0);
         sceneHideWindow(scene, self->m_unk1580, 0);
-        func_001874F4((MsgWin *)self->m_msgs, self->m_unk1580, func_001832E8(0x1B), 0);
+        msgWinShowText((MsgWin *)self->m_msgs, self->m_unk1580, msgGetText(0x1B), 0);
         if (D_007812C0.m_cursolInitFlgStock != 0) {
             for (int i = 0; i < 7; i++) {
                 self->m_cursor[i] = 0;
@@ -2035,7 +2035,7 @@ extern "C" int mnuStockStepSprites(MnuStock *arg0, BedPad *arg1)
 {
     (void)arg1;
     mnuRpkStep(&arg0->m_rpk);
-    func_001874AC((MsgWin *)arg0->m_msgs);
+    msgWinStepAll((MsgWin *)arg0->m_msgs);
     bool ok = getFadeState(&arg0->m_magSys->m_scene) >= 5;
     if (ok == 1) {
         int *p = &D_007B2060->m_flags;

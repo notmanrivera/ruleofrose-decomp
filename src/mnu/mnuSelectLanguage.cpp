@@ -102,7 +102,7 @@ extern "C" void selectLanguageOpenWindow(MnuSelectLanguage *self)
     if (self->m_scene == 0) {
         ror_assert(D_002FB330, 0xA0, D_002FB350);
     }
-    func_0018741C(&self->m_msgWin[0]);
+    msgWinOpenAll(&self->m_msgWin[0]);
     win = sceneOpenWindow(self->m_scene, 0x200, 0x100, 0, -1);
     self->m_unk1084 = win;
     sceneClearPage(self->m_scene, (unsigned int)win);
@@ -124,7 +124,7 @@ extern "C" void selectLanguageCloseWindow(MnuSelectLanguage *self)
         sceneCloseWindow(self->m_scene, (unsigned int)self->m_unk1084);
         self->m_unk1084 = -1;
     }
-    func_00187464(&self->m_msgWin[0]);
+    msgWinCloseAll(&self->m_msgWin[0]);
 }
 
 extern "C" void selectLanguageShowText(MnuSelectLanguage *self)
@@ -135,11 +135,11 @@ extern "C" void selectLanguageShowText(MnuSelectLanguage *self)
         ror_assert(D_002FB330, 0xCC, D_002FB350);
     }
     if (msgWinGetState(msgWin, self->m_unk1084) != 0) {
-        func_00187464(msgWin);
+        msgWinCloseAll(msgWin);
     }
-    func_0018741C(msgWin);
-    func_001874F4(msgWin, self->m_unk1084, D_002B8C90[self->m_unk107C], 0);
-    func_001874AC(msgWin);
+    msgWinOpenAll(msgWin);
+    msgWinShowText(msgWin, self->m_unk1084, D_002B8C90[self->m_unk107C], 0);
+    msgWinStepAll(msgWin);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnuSelectLanguage", D_002FB1A0);

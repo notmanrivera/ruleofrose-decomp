@@ -965,7 +965,7 @@ flowchart TD
   two message windows, and keeps 12 save slots. `MagLifeMenuSave` and
   `MagLifeMenuLoad` forward to it (`src/mag/maglifemenu.cpp:212-246`).
 - The first functions of `mcd/mcdman.cpp` (`msgWinGetState` at line 33 to
-  `func_001876E8` at line 93) take a `MsgWin`, and `TskMsgMan` uses
+  `msgWinSetPace` at line 93) take a `MsgWin`, and `TskMsgMan` uses
   `msgWinGetState` to ask whether a window's text has finished
   ([section 12](#12-message-windows)); `McdMan` itself starts at
   0x187724 (`mcdman.h:1`). So these belong to `msg/msgman` and the split

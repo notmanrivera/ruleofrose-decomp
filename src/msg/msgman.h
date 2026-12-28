@@ -42,7 +42,7 @@ struct MsgWin {
     int m_unk78; // +0x078
     int m_unk7C; // +0x07C
     int m_unk80; // +0x080
-    int m_flg; // +0x084: 1 = place the window at m_top plus the height of the text (func_001857C8)
+    int m_flg; // +0x084: 1 = place the window at m_top plus the height of the text (msgGetTopY)
     int m_unk88; // +0x088
     int m_unk8C; // +0x08C
     int m_unk90; // +0x090
@@ -81,7 +81,7 @@ struct MsgWin {
     Parser m_parsers[41];              // +0x274
     MsgWin() asm("func_0018330C");
     ~MsgWin() asm("func_00183B24");
-    int func_00184128(MagMsgReq *) asm("func_00184128");
+    int msgExpand(MagMsgReq *) asm("msgExpand");
 };
 struct MsgQueue {
     int m_wpos;                        // +0x00
@@ -92,7 +92,7 @@ struct MsgQueue {
     char m_unk14[0x2C];                // +0x14
     char m_buf[1];                     // +0x40: variable-sized queue storage
 };
-// Text substitution request consumed by func_00184128.
+// Text substitution request consumed by msgExpand.
 struct MagMsgReq {
     int m_param[16];                   // +0x00
     const char *m_source;                     // +0x40
@@ -107,30 +107,30 @@ STATIC_ASSERT(sizeof(MsgWin::Command) == 8, MsgWin_Command_size);
 STATIC_ASSERT(sizeof(MsgWin::Parser) == 8, MsgWin_Parser_size);
 STATIC_ASSERT(sizeof(MsgWin) == 0x3BC, MsgWin_size);
 
-// The two windows a menu holds (func_001874F4 looks for a free one).
+// The two windows a menu holds (msgWinShowText looks for a free one).
 struct MsgWinPair {
     MsgWin m_win[2];
 };
 STATIC_ASSERT(sizeof(MsgWinPair) == 0x778, MsgWinPair_size);
-extern "C" const char *func_001832E8(unsigned int);
+extern "C" const char *msgGetText(unsigned int);
 
 // Shows theText in the first free window of theWins[2] as window theWinNo,
 // unless one already is (msg/msgman.cpp). Every matched caller passes the
 // fourth argument.
-extern "C" void func_001874F4(MsgWin *theWins, int theWinNo, const char *theText, int theFlag);
+extern "C" void msgWinShowText(MsgWin *theWins, int theWinNo, const char *theText, int theFlag);
 
-// The two message windows of theWins[2] (msg/msgman.cpp): func_0018741C calls
-// func_00183BB8 on each, func_00187464 func_00183C4C.
-extern "C" int func_0018741C(MsgWin *theWins);
-extern "C" int func_00187464(MsgWin *theWins);
+// The two message windows of theWins[2] (msg/msgman.cpp): msgWinOpenAll calls
+// msgWinOpen on each, msgWinCloseAll msgWinClose.
+extern "C" int msgWinOpenAll(MsgWin *theWins);
+extern "C" int msgWinCloseAll(MsgWin *theWins);
 
 // Of the two windows theWins[2], the one numbered theWinNo (mcd/mcdman.cpp):
 // bit 0 set when its m_unk04 is 0, bit 1 when its m_unk20 is 1; 0 when
 // neither window has that number or theWinNo < 0.
 extern "C" int msgWinGetState(MsgWin *theWins, int theWinNo);
 
-// Calls func_00184008 on both message windows of theWins[2] (msg/msgman.cpp).
-extern "C" int func_001874AC(MsgWin *theWins);
+// Calls msgWinStep on both message windows of theWins[2] (msg/msgman.cpp).
+extern "C" int msgWinStepAll(MsgWin *theWins);
 
 // MsgWin's destructor (~MsgWin above) by its C name, for the array delete loops.
 extern "C" void func_00183B24(MsgWin *self, int theFlags);

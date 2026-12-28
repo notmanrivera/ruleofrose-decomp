@@ -1273,8 +1273,8 @@ extern "C" int func_001F4A24(TskMsgMan *arg0, const char *arg1, int arg2, GamMsg
         sceneSetPageBgColor(scene, arg0->m_window_no, 1);
     }
     sceneClearPage(D_006E9840.getScene(), arg0->m_window_no);
-    func_0018741C(arg0->m_sub);
-    func_001874F4(arg0->m_sub, arg0->m_window_no, arg0->m_msgPtr, arg3->m_unk14);
+    msgWinOpenAll(arg0->m_sub);
+    msgWinShowText(arg0->m_sub, arg0->m_window_no, arg0->m_msgPtr, arg3->m_unk14);
     scePrintf("TskMsgMan::TskMsgMan \n");
     scePrintf("m_window_no : %d %s \n", arg0->m_window_no, (int)arg0->m_msgPtr);
     return scePrintf("======= ======= ======= ======= ======= ======= ======= ======= ======= \n");
@@ -1309,7 +1309,7 @@ void TskMsgMan::term()
     TskMsgMan *arg0 = this;
     MagSystem *sys = &D_006E9840;
 
-    func_00187464(arg0->m_sub);
+    msgWinCloseAll(arg0->m_sub);
     MagScene *scene = &sys->m_scene;
     sceneHideWindow(scene, (unsigned int)arg0->m_window_no, 1);
     sceneClearPage(scene, (unsigned int)arg0->m_window_no);
@@ -1369,7 +1369,7 @@ int TskMsgMan::exec(int, int, void *)
         msgWinRelease(arg0->m_sub, arg0->m_window_no);
         return 1;
     }
-    func_001874AC(arg0->m_sub);
+    msgWinStepAll(arg0->m_sub);
     return 0;
 }
 
@@ -1382,7 +1382,7 @@ extern "C" void func_001F50B8(TskMsgMan *arg0, const char *arg1, int arg2, int a
     strncpy(arg0->m_text, arg1, 0x200);
     arg0->m_msgPtr = arg1;
     arg0->m_unk208 = arg2;
-    func_00187464(sub);
+    msgWinCloseAll(sub);
     scene = D_006E9840.getScene();
     sceneHideWindow(scene, (unsigned int)arg0->m_window_no, 1);
     sceneClearPage(scene, (unsigned int)arg0->m_window_no);
@@ -1400,8 +1400,8 @@ extern "C" void func_001F50B8(TskMsgMan *arg0, const char *arg1, int arg2, int a
         sceneSetPageBgColor(scene, (unsigned int)arg0->m_window_no, 1);
     }
     sceneClearPage(D_006E9840.getScene(), (unsigned int)arg0->m_window_no);
-    func_0018741C(sub);
-    func_001874F4((MsgWin *)sub, 0, arg0->m_msgPtr, arg0->m_rect.m_unk14);
+    msgWinOpenAll(sub);
+    msgWinShowText((MsgWin *)sub, 0, arg0->m_msgPtr, arg0->m_rect.m_unk14);
 }
 
 struct TskAttachCtor {
