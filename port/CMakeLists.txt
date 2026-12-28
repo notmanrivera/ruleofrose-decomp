@@ -205,6 +205,11 @@ set_source_files_properties(${ROR_ROOT}/src/unk/002043DC.cpp PROPERTIES
     COMPILE_DEFINITIONS main=ror_game_main)
 
 # ---------------------------------------------------------------- the runtime
+# What draws with the graphics card (host/gsgl.h).
+set(ROR_CARD gsgl.cpp)
+if(VITA)
+    set(ROR_CARD gsgxm.cpp)
+endif()
 add_library(ror_runtime OBJECT
     src/host/crash.cpp
     src/host/ee.cpp
@@ -212,7 +217,7 @@ add_library(ror_runtime OBJECT
     src/host/input.cpp
     src/host/gif.cpp
     src/host/gs.cpp
-    src/host/gsgl.cpp
+    src/host/${ROR_CARD}
     ${CMAKE_CURRENT_SOURCE_DIR}/src/host/smooth.cpp
     src/host/room.cpp
     src/host/stage.cpp
@@ -259,7 +264,7 @@ if(ROR_ARM)
     set(ROR_FLOAT_OPTIONS "-frounding-math")
 endif()
 set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
-    src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp
+    src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp src/host/gsgxm.cpp
     src/host/newtex.cpp PROPERTIES
     COMPILE_OPTIONS "${ROR_FLOAT_OPTIONS};-O2;-fno-math-errno;-fno-trapping-math")
 option(ROR_VU_CHECK "Compare every vector unit program with the plain interpreter (slow)" OFF)
@@ -448,8 +453,9 @@ if(TARGET arith-plain)
 endif()
 
 # `cmake --build DIR --target card && DIR/card`: lists of GS commands drawn by the
-# processor and by the graphics card, and compared (tests/card.cpp).
-set(ROR_CARD_SOURCES tests/card.cpp tests/no_gl.cpp src/host/gs.cpp src/host/gsgl.cpp)
+# processor and by the graphics card, and compared (tests/card.cpp). On a Vita
+# the target is rorcard.vpk, a package to install: it needs no disc.
+set(ROR_CARD_SOURCES tests/card.cpp tests/no_gl.cpp src/host/gs.cpp src/host/${ROR_CARD})
 add_executable(card EXCLUDE_FROM_ALL ${ROR_CARD_SOURCES})
 target_compile_features(card PRIVATE cxx_std_17)
 target_include_directories(card PRIVATE ${ROR_ROOT}/include src src/host tests)
@@ -457,6 +463,12 @@ target_compile_definitions(card PRIVATE TARGET_PC ROR_TEST_CARD)
 target_compile_options(card PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS}
     ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
 target_link_libraries(card PRIVATE ${ROR_SDL3_TARGET} Threads::Threads m)
+if(VITA)
+    target_link_libraries(card PRIVATE -Wl,--whole-archive pthread -Wl,--no-whole-archive)
+    vita_create_self(card.bin card)
+    vita_create_vpk(rorcard.vpk RORP00002 card.bin VERSION 01.00 NAME "Rule of Rose (port): drawing test"
+        FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
+endif()
 
 # `cmake --build DIR --target guest && DIR/guest`: the pointers in the PS2's data,
 # the bridge and the DMA, with that memory where this build has it (ROR_GUEST_AT)

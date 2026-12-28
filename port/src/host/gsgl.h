@@ -1,5 +1,6 @@
 // The GS's drawing done by the graphics card, for `--improve resolution=N`
-// (N times the original picture each way). This half knows OpenGL 3.3 and
+// (N times the original picture each way). This half knows OpenGL 3.3 (gsgl.cpp)
+// or a PS Vita's graphics chip (gsgxm.cpp), and
 // nothing of the GS's memory; gs.cpp decides what goes in which target and
 // texture, and draws by itself what this cannot.
 #ifndef ROR_GSGL_H
@@ -66,6 +67,20 @@ void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scen
 unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene);
 // In the window's own context: what it draws next waits until that is drawn.
 void gl_wait_shown(int slot);
+
+// On a PS Vita (gsgxm.cpp) a slot is a whole screen, and this puts it on the display.
+bool gl_present(int slot);
+uint32_t *gl_slot_pixels(int slot);             // 960 x 544, slow to read
+
+// What was asked of the card since the last time, for start.cpp's line of each minute.
+enum { GL_END_TARGET, GL_END_DEPTH, GL_END_TEXTURE, GL_END_COPY, GL_END_LOAD, GL_END_STORE, GL_END_READ, GL_END_SHOW, GL_END_ROOM, GL_ENDS };
+struct GlCounts {
+    unsigned pictures = 0, draws = 0, passes = 0, vertices = 0;
+    unsigned textures = 0, texels = 0, copies = 0, loads = 0, stores = 0, reads = 0;
+    unsigned scenes = 0, ended[GL_ENDS] = {};   // and why each ended
+    unsigned waited = 0;                        // for the card, in microseconds
+};
+GlCounts gl_counts();                           // on the thread that draws
 
 }  // namespace ror
 

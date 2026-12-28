@@ -1,0 +1,1204 @@
+// gsgl.h for a PS Vita, with the system's own library for its graphics chip (GXM)
+// and the shaders in gxm/. How and why: notes/VITA_GXM.md. (G): a guess that no
+// console has confirmed.
+//
+// The chip draws in scenes: one target from "begin" to "end", kept open here
+// while the draws go to the same one. Memory is one for the two processors, so
+// nothing is sent; what costs is waiting, and each scene more.
+#include "gsgl.h"
+#include "enhance.h"
+#include "runtime.h"
+
+#include <psp2/display.h>
+#include <psp2/gxm.h>
+#include <psp2/kernel/sysmem.h>
+#include <psp2/kernel/threadmgr.h>
+#include <psp2/power.h>
+
+#include <math.h>
+#include <string.h>
+
+#include <algorithm>
+#include <atomic>
+#include <deque>
+#include <map>
+#include <unordered_map>
+
+#include "gxm/shaders.h"
+
+extern "C" int ror_wide(void);
+
+namespace ror {
+
+namespace {
+
+enum { SCREEN_W = 960, SCREEN_H = 544, SLOTS = 6 };
+
+bool failed(const char *what, int code)
+{
+    if (code >= 0)
+        return false;
+    static std::map<std::string, int> told;         // each once: they come sixty times a second
+    if (told[what]++ == 0)
+        log("graphics chip: %s: %08X", what, (unsigned)code);
+    return true;
+}
+void once(const char *what)
+{
+    static std::map<std::string, int> told;
+    if (told[what]++ == 0)
+        log("graphics chip: %s", what);
+}
+
+// ------------------------------------------------------------ what the chip has finished
+
+SceGxmContext *g_context;
+volatile unsigned *g_done;                  // the last scene the chip has finished
+unsigned g_scene = 0;                       // the last one ended; the open one is the next
+
+bool finished(unsigned scene) { return (int)(*g_done - scene) >= 0; }
+void wait_for(unsigned scene)
+{
+    // sceGxmNotificationWait waits for one exact number, and a later scene may write its own first.
+    while (!finished(scene))
+        sceKernelDelayThread(50);
+}
+
+// ------------------------------------------------------------ memory
+
+// Memory the chip can reach, in blocks: its own first, then the console's. What is
+// given back is used again only when the last scene that could read it is done.
+struct Block {
+    char *base;
+    unsigned size;
+    std::map<unsigned, unsigned> room;      // from, how much
+};
+std::vector<Block> g_blocks;
+struct Going { void *p; unsigned scene; };
+std::deque<Going> g_going;
+std::unordered_map<void *, unsigned> g_sizes;
+unsigned g_used;
+
+bool new_block(unsigned type, unsigned size)
+{
+    const SceUID id = sceKernelAllocMemBlock("graphics", (SceKernelMemBlockType)type, size, nullptr);
+    void *base = nullptr;
+    if (id < 0 || sceKernelGetMemBlockBase(id, &base) < 0)
+        return false;
+    if (failed("mapping memory", sceGxmMapMemory(base, size, SCE_GXM_MEMORY_ATTRIB_RW))) {
+        sceKernelFreeMemBlock(id);
+        return false;
+    }
+    g_blocks.push_back(Block{(char *)base, size, {{0, size}}});
+    return true;
+}
+void give_back(void *p)
+{
+    const unsigned size = g_sizes[p];
+    g_sizes.erase(p);
+    g_used -= size;
+    for (Block &b : g_blocks) {
+        if ((char *)p < b.base || (char *)p >= b.base + b.size)
+            continue;
+        unsigned at = (unsigned)((char *)p - b.base), n = size;
+        auto next = b.room.lower_bound(at);
+        if (next != b.room.end() && next->first == at + n) {
+            n += next->second;
+            next = b.room.erase(next);
+        }
+        if (next != b.room.begin()) {
+            auto before = std::prev(next);
+            if (before->first + before->second == at) {
+                before->second += n;
+                return;
+            }
+        }
+        b.room[at] = n;
+        return;
+    }
+}
+void *take_now(unsigned size, unsigned align)
+{
+    for (Block &b : g_blocks)
+        for (auto r = b.room.begin(); r != b.room.end(); ++r) {
+            const unsigned from = r->first, all = r->second, at = (from + align - 1) & ~(align - 1);
+            if (at - from + size > all)
+                continue;
+            b.room.erase(r);
+            if (at > from)
+                b.room[from] = at - from;
+            if (all > at - from + size)
+                b.room[at + size] = all - (at - from + size);
+            g_sizes[b.base + at] = size;
+            g_used += size;
+            return b.base + at;
+        }
+    return nullptr;
+}
+void end_scene(int why);
+void collect(bool all)
+{
+    while (!g_going.empty() && (all || finished(g_going.front().scene))) {
+        wait_for(g_going.front().scene);
+        give_back(g_going.front().p);
+        g_going.pop_front();
+    }
+}
+enum { MORE = 8 << 20, MORE_BLOCKS = 4 };
+void *take(unsigned size, unsigned align = SCE_GXM_TEXTURE_ALIGNMENT)
+{
+    size = (size + 63) & ~63u;
+    collect(false);
+    void *p = take_now(size, align);
+    static int more;
+    if (!p && more < MORE_BLOCKS && size <= MORE) {
+        more++;
+        if (new_block(SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE, MORE)) {
+            log("graphics chip: its own memory is full, 8 MB more from the console's");
+            p = take_now(size, align);
+        }
+    }
+    if (!p) {
+        end_scene(GL_END_ROOM);
+        collect(true);
+        p = take_now(size, align);
+    }
+    if (!p)
+        once("no memory left: something will not be drawn");
+    return p;
+}
+void leave(void *p)
+{
+    if (p)
+        g_going.push_back(Going{p, g_scene + 1});       // the open scene may use it
+}
+
+// ------------------------------------------------------------ images
+
+struct Image {
+    void *data = nullptr;
+    int w = 0, h = 0;                       // in the GS's pixels for a target
+    int stride = 0;                         // pixels in a row of memory
+    bool depth = false, target = false, swizzled = false;
+    unsigned drawn = 0;                     // the last scene that drew in it
+    int with = -1;                          // the depth last used with this colour
+};
+std::vector<Image> g_images;
+int g_scale = 1;
+
+void texture_of(const Image &i, SceGxmTexture &t, bool filter, bool repeat_u, bool repeat_v)
+{
+    const int n = i.target ? g_scale : 1;
+    if (i.swizzled)
+        failed("a texture", sceGxmTextureInitSwizzled(&t, i.data, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, (unsigned)i.w, (unsigned)i.h, 0));
+    else
+        failed("a texture", sceGxmTextureInitLinear(&t, i.data, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, (unsigned)(i.w * n), (unsigned)(i.h * n), 0));
+    const SceGxmTextureFilter f = filter ? SCE_GXM_TEXTURE_FILTER_LINEAR : SCE_GXM_TEXTURE_FILTER_POINT;
+    sceGxmTextureSetMinFilter(&t, f);
+    sceGxmTextureSetMagFilter(&t, f);
+    t.generic.min_filter = t.generic.mag_filter = (uint32_t)f;      // one of the two calls may not take (G)
+    sceGxmTextureSetUAddrMode(&t, repeat_u ? SCE_GXM_TEXTURE_ADDR_REPEAT : SCE_GXM_TEXTURE_ADDR_CLAMP);
+    sceGxmTextureSetVAddrMode(&t, repeat_v ? SCE_GXM_TEXTURE_ADDR_REPEAT : SCE_GXM_TEXTURE_ADDR_CLAMP);
+}
+
+int keep(const Image &i)
+{
+    for (size_t k = 0; k < g_images.size(); k++)
+        if (!g_images[k].data) {
+            g_images[k] = i;
+            return (int)k;
+        }
+    g_images.push_back(i);
+    return (int)g_images.size() - 1;
+}
+
+// ------------------------------------------------------------ scenes
+
+SceGxmRenderTarget *render_target(int w, int h)
+{
+    static std::map<std::pair<int, int>, SceGxmRenderTarget *> made;
+    SceGxmRenderTarget *&t = made[{w, h}];
+    if (!t) {
+        SceGxmRenderTargetParams p = {};
+        p.width = (uint16_t)w;
+        p.height = (uint16_t)h;
+        p.scenesPerFrame = 8;               // the most it takes
+        p.multisampleMode = SCE_GXM_MULTISAMPLE_NONE;
+        p.driverMemBlock = -1;                    // the library finds it memory
+        if (failed("a render target", sceGxmCreateRenderTarget(&p, &t)))
+            t = nullptr;
+    }
+    return t;
+}
+
+// Three pictures' vertices, one after the other and round again.
+enum { RING = 6 << 20 };
+char *g_ring;
+uint64_t g_ring_in, g_ring_out;             // bytes ever put in, and free again
+struct Mark { unsigned scene; uint64_t to; };
+std::deque<Mark> g_marks;
+
+struct {
+    bool open = false;
+    void *colour = nullptr;
+    int depth = -1, w = 0, h = 0;           // in the target's own pixels
+} g_now;
+GlCounts g_counts;
+
+bool begin_scene(void *colour, int stride, int w, int h, int depth)
+{
+    SceGxmColorSurface surface;
+    if (failed("a colour surface", sceGxmColorSurfaceInit(&surface, SCE_GXM_COLOR_FORMAT_U8U8U8U8_ABGR, SCE_GXM_COLOR_SURFACE_LINEAR,
+                                                          SCE_GXM_COLOR_SURFACE_SCALE_NONE, SCE_GXM_OUTPUT_REGISTER_SIZE_32BIT,
+                                                          (unsigned)w, (unsigned)h, (unsigned)stride, colour)))
+        return false;
+    SceGxmDepthStencilSurface z;
+    if (depth >= 0) {
+        const Image &d = g_images[(size_t)depth];
+        if (failed("a depth surface", sceGxmDepthStencilSurfaceInit(&z, SCE_GXM_DEPTH_STENCIL_FORMAT_DF32, SCE_GXM_DEPTH_STENCIL_SURFACE_LINEAR,
+                                                                    (unsigned)d.stride, d.data, nullptr)))
+            return false;
+        sceGxmDepthStencilSurfaceSetForceLoadMode(&z, SCE_GXM_DEPTH_STENCIL_FORCE_LOAD_ENABLED);
+        sceGxmDepthStencilSurfaceSetForceStoreMode(&z, SCE_GXM_DEPTH_STENCIL_FORCE_STORE_ENABLED);
+    }
+    SceGxmRenderTarget *const t = render_target(w, h);
+    if (!t || failed("beginning a scene", sceGxmBeginScene(g_context, 0, t, nullptr, nullptr, nullptr, &surface, depth >= 0 ? &z : nullptr)))
+        return false;
+    g_now.open = true;
+    g_now.colour = colour;
+    g_now.depth = depth;
+    g_now.w = w;
+    g_now.h = h;
+    return true;
+}
+void end_scene(int why)
+{
+    if (!g_now.open)
+        return;
+    g_now.open = false;
+    const SceGxmNotification told = {g_done, ++g_scene};
+    failed("ending a scene", sceGxmEndScene(g_context, nullptr, &told));
+    g_marks.push_back(Mark{g_scene, g_ring_in});
+    g_counts.scenes++;
+    g_counts.ended[why]++;
+}
+void wait_all(int why)
+{
+    end_scene(why);
+    const SceUInt64 from = sceKernelGetSystemTimeWide();
+    wait_for(g_scene);
+    g_counts.waited += (unsigned)(sceKernelGetSystemTimeWide() - from);
+}
+
+// Room for vertices of the open scene, or none if it has to end first.
+void *vertices(unsigned bytes)
+{
+    bytes = (bytes + 15) & ~15u;
+    uint64_t at = g_ring_in;
+    if (at % RING + bytes > RING)
+        at += RING - at % RING;
+    while (at + bytes > g_ring_out + RING) {
+        if (g_marks.empty())
+            return nullptr;
+        wait_for(g_marks.front().scene);
+        g_ring_out = g_marks.front().to;
+        g_marks.pop_front();
+    }
+    g_ring_in = at + bytes;
+    return g_ring + at % RING;
+}
+
+// ------------------------------------------------------------ programs
+
+SceGxmShaderPatcher *g_patcher;
+uint16_t *g_indices;                        // 0, 1, 2 ...
+enum { MOST = 65535 };                      // vertices in one call, whole triangles
+
+struct Vertices {
+    SceGxmVertexProgram *program = nullptr;
+    const SceGxmProgramParameter *view = nullptr, *depth = nullptr;
+} g_vertex, g_vertex_show;
+
+const char *const kUniforms[] = {"uSize", "uPeriod", "uLimits", "uAdd", "uColour", "uAlpha", "uKeep", "uLod",
+                                 "uFog", "uTest", "uOwn", "uBlendS", "uBlendF", "uDest", "uLook", "uFrom"};
+enum { U_SIZE, U_PERIOD, U_LIMITS, U_ADD, U_COLOUR, U_ALPHA, U_KEEP, U_LOD, U_FOG, U_TEST, U_OWN, U_BLENDS, U_BLENDF, U_DEST, U_LOOK, U_FROM, UNIFORMS };
+struct Numbers { float of[UNIFORMS][4]; };
+
+struct Pixel {                              // a fragment shader
+    const SceGxmProgram *code = nullptr;
+    SceGxmShaderPatcherId id = nullptr;
+    const SceGxmProgramParameter *at[UNIFORMS];
+    int texture = -1, picture = -1;         // which of the chip's units each is read from
+    std::vector<std::pair<uint32_t, SceGxmFragmentProgram *>> with;     // each way of blending
+};
+Pixel g_pixels[3][2][2][5], g_show[2];
+
+bool ready(Pixel &p, const uint32_t *words)
+{
+    p.code = (const SceGxmProgram *)words;
+    if (failed("a shader", sceGxmProgramCheck(p.code)) || failed("a shader's place", sceGxmShaderPatcherRegisterProgram(g_patcher, p.code, &p.id)))
+        return false;
+    for (int k = 0; k < UNIFORMS; k++)
+        p.at[k] = sceGxmProgramFindParameterByName(p.code, kUniforms[k]);
+    if (const SceGxmProgramParameter *const t = sceGxmProgramFindParameterByName(p.code, "uTexture"))
+        p.texture = (int)sceGxmProgramParameterGetResourceIndex(t);
+    if (const SceGxmProgramParameter *const t = sceGxmProgramFindParameterByName(p.code, "uPicture"))
+        p.picture = (int)sceGxmProgramParameterGetResourceIndex(t);
+    return true;
+}
+SceGxmFragmentProgram *blended(Pixel &p, SceGxmBlendInfo how, const uint32_t *vertex)
+{
+    uint32_t key;
+    static_assert(sizeof how == sizeof key, "SceGxmBlendInfo");
+    memcpy(&key, &how, sizeof key);
+    for (const auto &w : p.with)
+        if (w.first == key)
+            return w.second;
+    const bool all = how.colorMask == SCE_GXM_COLOR_MASK_ALL && how.colorFunc == SCE_GXM_BLEND_FUNC_NONE && how.alphaFunc == SCE_GXM_BLEND_FUNC_NONE;
+    SceGxmFragmentProgram *made = nullptr;
+    failed("a shader with its blending", sceGxmShaderPatcherCreateFragmentProgram(g_patcher, p.id, SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4,
+        SCE_GXM_MULTISAMPLE_NONE, all ? nullptr : &how, (const SceGxmProgram *)vertex, &made));
+    p.with.push_back({key, made});
+    return made;
+}
+
+bool vertex_program(Vertices &v, const uint32_t *words, const SceGxmVertexAttribute *attributes, const char *const *names, int count, int stride)
+{
+    const SceGxmProgram *const code = (const SceGxmProgram *)words;
+    SceGxmShaderPatcherId id;
+    if (failed("the vertex shader", sceGxmProgramCheck(code)) || failed("its place", sceGxmShaderPatcherRegisterProgram(g_patcher, code, &id)))
+        return false;
+    SceGxmVertexAttribute a[4];
+    for (int k = 0; k < count; k++) {
+        const SceGxmProgramParameter *const p = sceGxmProgramFindParameterByName(code, names[k]);
+        if (!p) {
+            log("graphics chip: the vertex shader has no %s", names[k]);
+            return false;
+        }
+        a[k] = attributes[k];
+        a[k].regIndex = (uint16_t)sceGxmProgramParameterGetResourceIndex(p);
+    }
+    const SceGxmVertexStream stream = {(uint16_t)stride, SCE_GXM_INDEX_SOURCE_INDEX_16BIT};
+    v.view = sceGxmProgramFindParameterByName(code, "uView");
+    v.depth = sceGxmProgramFindParameterByName(code, "uDepth");
+    return !failed("the vertex program", sceGxmShaderPatcherCreateVertexProgram(g_patcher, id, a, (unsigned)count, &stream, 1, &v.program));
+}
+
+void *plain_memory(unsigned size)           // the console's own, for the chip's lists
+{
+    const SceUID id = sceKernelAllocMemBlock("graphics lists", SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE, (size + 0xFFF) & ~0xFFFu, nullptr);
+    void *base = nullptr;
+    if (failed("memory for its lists", id) || failed("that memory's place", sceKernelGetMemBlockBase(id, &base)))
+        return nullptr;
+    return base;
+}
+void *lists(unsigned size)
+{
+    void *const p = plain_memory(size);
+    return p && !failed("mapping its lists", sceGxmMapMemory(p, (size + 0xFFF) & ~0xFFFu, SCE_GXM_MEMORY_ATTRIB_RW)) ? p : nullptr;
+}
+
+bool start_chip()
+{
+    SceGxmInitializeParams first = {};
+    first.displayQueueMaxPendingCount = 0;              // the window shows our slots itself: gl_present
+    first.parameterBufferSize = SCE_GXM_DEFAULT_PARAMETER_BUFFER_SIZE;
+    if (failed("starting it", sceGxmInitialize(&first)))
+        return false;
+    g_done = sceGxmGetNotificationRegion();
+    *g_done = 0;
+
+    enum { USSE = SCE_GXM_DEFAULT_FRAGMENT_USSE_RING_BUFFER_SIZE, PATCH = 256 << 10 };
+    static char host[8 << 10] __attribute__((aligned(16)));
+    SceGxmContextParams c = {};
+    c.hostMem = host;
+    c.hostMemSize = sizeof host;
+    c.vdmRingBufferMem = lists(c.vdmRingBufferMemSize = SCE_GXM_DEFAULT_VDM_RING_BUFFER_SIZE);
+    c.vertexRingBufferMem = lists(c.vertexRingBufferMemSize = SCE_GXM_DEFAULT_VERTEX_RING_BUFFER_SIZE);
+    c.fragmentRingBufferMem = lists(c.fragmentRingBufferMemSize = SCE_GXM_DEFAULT_FRAGMENT_RING_BUFFER_SIZE);
+    c.fragmentUsseRingBufferMem = plain_memory(c.fragmentUsseRingBufferMemSize = USSE);
+    if (!c.vdmRingBufferMem || !c.vertexRingBufferMem || !c.fragmentRingBufferMem || !c.fragmentUsseRingBufferMem
+        || failed("mapping its lists of code", sceGxmMapFragmentUsseMemory(c.fragmentUsseRingBufferMem, USSE, &c.fragmentUsseRingBufferOffset))
+        || failed("its context", sceGxmCreateContext(&c, &g_context)))
+        return false;
+
+    SceGxmShaderPatcherParams p = {};
+    p.hostAllocCallback = [](void *, SceSize size) { return malloc(size); };
+    p.hostFreeCallback = [](void *, void *mem) { free(mem); };
+    p.bufferMem = lists(p.bufferMemSize = PATCH);
+    p.vertexUsseMem = plain_memory(p.vertexUsseMemSize = PATCH);
+    p.fragmentUsseMem = plain_memory(p.fragmentUsseMemSize = PATCH);
+    if (!p.bufferMem || !p.vertexUsseMem || !p.fragmentUsseMem
+        || failed("mapping code", sceGxmMapVertexUsseMemory(p.vertexUsseMem, PATCH, &p.vertexUsseOffset))
+        || failed("mapping code", sceGxmMapFragmentUsseMemory(p.fragmentUsseMem, PATCH, &p.fragmentUsseOffset))
+        || failed("its patcher", sceGxmShaderPatcherCreate(&p, &g_patcher)))
+        return false;
+
+    static const SceGxmVertexAttribute corners[] = {
+        {0, 0, SCE_GXM_ATTRIBUTE_FORMAT_F32, 3, 0}, {0, 12, SCE_GXM_ATTRIBUTE_FORMAT_F32, 3, 0},
+        {0, 24, SCE_GXM_ATTRIBUTE_FORMAT_F32, 4, 0}, {0, 40, SCE_GXM_ATTRIBUTE_FORMAT_F32, 1, 0}};
+    static const char *const names[] = {"position", "stq", "color", "fog"};
+    static const SceGxmVertexAttribute flat[] = {{0, 0, SCE_GXM_ATTRIBUTE_FORMAT_F32, 2, 0}, {0, 8, SCE_GXM_ATTRIBUTE_FORMAT_F32, 2, 0}};
+    static const char *const flat_names[] = {"position", "place"};
+    static_assert(sizeof(GlVertex) == 44, "the vertex shader's");
+    if (!vertex_program(g_vertex, k_gs_v, corners, names, 4, sizeof(GlVertex)) || !vertex_program(g_vertex_show, k_show_v, flat, flat_names, 2, 16)
+        || !g_vertex.view || !g_vertex.depth || !ready(g_show[0], k_show_f0) || !ready(g_show[1], k_show_f1))
+        return false;
+
+    // The chip's own memory: all but a little, which others of the system's may want.
+    SceKernelFreeMemorySizeInfo room = {};
+    room.size = sizeof room;
+    sceKernelGetFreeMemorySize(&room);
+    unsigned size = (unsigned)room.size_cdram > 4u << 20 ? ((unsigned)room.size_cdram - (4u << 20)) & ~0x3FFFFu : 0;
+    size = std::min(size, 96u << 20);
+    while (size >= 8u << 20 && !new_block(SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW, size))
+        size -= 4u << 20;
+    g_ring = (char *)lists(RING);
+    g_indices = (uint16_t *)lists(MOST * 2);
+    if (g_blocks.empty() || !g_ring || !g_indices)
+        return false;
+    for (unsigned k = 0; k < MOST; k++)
+        g_indices[k] = (uint16_t)k;
+    // The most there is, as start.cpp asks for the processor's.
+    scePowerSetBusClockFrequency(222);
+    scePowerSetGpuClockFrequency(222);
+    scePowerSetGpuXbarClockFrequency(166);
+    log("drawing with the console's graphics chip at %d MHz, %u MB of its own memory", scePowerGetGpuClockFrequency(), size >> 20);
+    return true;
+}
+
+// ------------------------------------------------------------ plain copies
+
+struct Flat { float x, y, s, t; };          // x and y from -1 to 1, up
+
+// `from` over a rectangle of the open scene's target.
+void paste(const Image &from, bool filter, const Flat &a, const Flat &b, const Numbers *look)
+{
+    Pixel &p = g_show[look != nullptr];
+    SceGxmBlendInfo all = {};
+    all.colorMask = SCE_GXM_COLOR_MASK_ALL;
+    SceGxmFragmentProgram *const program = blended(p, all, k_show_v);
+    Flat *const v = (Flat *)vertices(6 * sizeof(Flat));
+    if (!v || !program)
+        return;
+    const Flat four[4] = {a, {b.x, a.y, b.s, a.t}, {a.x, b.y, a.s, b.t}, b};
+    static const int order[6] = {0, 1, 2, 1, 3, 2};
+    for (int k = 0; k < 6; k++)
+        v[k] = four[order[k]];
+    sceGxmSetVertexProgram(g_context, g_vertex_show.program);
+    sceGxmSetFragmentProgram(g_context, program);
+    sceGxmSetFrontDepthFunc(g_context, SCE_GXM_DEPTH_FUNC_ALWAYS);
+    sceGxmSetFrontDepthWriteEnable(g_context, SCE_GXM_DEPTH_WRITE_DISABLED);
+    sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_NONE, 0, 0, 0, 0);
+    sceGxmSetCullMode(g_context, SCE_GXM_CULL_NONE);
+    const float w = (float)g_now.w / 2, h = (float)g_now.h / 2;
+    sceGxmSetViewport(g_context, w, w, h, h, 0, 1);
+    SceGxmTexture t;
+    texture_of(from, t, filter, false, false);
+    sceGxmSetFragmentTexture(g_context, (unsigned)p.picture, &t);
+    if (look) {
+        void *u = nullptr;
+        if (failed("room for a shader's numbers", sceGxmReserveFragmentDefaultUniformBuffer(g_context, &u)))
+            return;
+        for (int k = 0; k < UNIFORMS; k++)
+            if (p.at[k])
+                sceGxmSetUniformDataF(u, p.at[k], 0, 4, look->of[k]);
+    }
+    sceGxmSetVertexStream(g_context, 0, v);
+    failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, g_indices, 6));
+}
+
+// What a draw reads of its own target: a copy, made again only when something
+// was drawn since where the draw will be.
+struct {
+    Image image;
+    int of = -1;
+    float x0, y0, x1, y1;                   // drawn since, in the GS's pixels
+} g_copy;
+
+void copy_target(int target, float x0, float y0, float x1, float y1)
+{
+    const Image t = g_images[(size_t)target];
+    auto &c = g_copy;
+    if (c.of == target && (c.x0 >= x1 || c.x1 <= x0 || c.y0 >= y1 || c.y1 <= y0))
+        return;
+    end_scene(GL_END_COPY);
+    if (c.image.w != t.w || c.image.h != t.h) {
+        leave(c.image.data);
+        c.image = t;
+        c.image.data = take((unsigned)(t.stride * t.h * g_scale * 4));
+        if (!c.image.data) {
+            c.image = Image();
+            return;
+        }
+    }
+    if (!begin_scene(c.image.data, c.image.stride, t.w * g_scale, t.h * g_scale, -1))
+        return;
+    paste(t, false, {-1, -1, 0, 0}, {1, 1, 1, 1}, nullptr);
+    end_scene(GL_END_COPY);
+    g_counts.copies++;
+    c.of = target;
+    c.x0 = c.y0 = 1e9f;
+    c.x1 = c.y1 = -1e9f;
+}
+
+// ------------------------------------------------------------ one draw
+
+// Rows and columns outside the scissor cut off: the chip's own scissor goes by tiles of 32.
+struct Box { float x0, y0, x1, y1; };
+
+GlVertex between(const GlVertex &a, const GlVertex &b, float f)
+{
+    GlVertex r;
+    const float *p = &a.x, *q = &b.x;
+    float *o = &r.x;
+    for (int k = 0; k < 11; k++)
+        o[k] = p[k] + (q[k] - p[k]) * f;
+    return r;
+}
+void cut(const GlVertex *t, const Box &box, std::vector<GlVertex> &out)
+{
+    GlVertex a[10], b[10];
+    int n = 3;
+    std::copy(t, t + 3, a);
+    for (int side = 0; side < 4 && n; side++) {
+        const float limit = side == 0 ? box.x0 : side == 1 ? box.x1 : side == 2 ? box.y0 : box.y1, sign = side & 1 ? -1.0f : 1.0f;
+        const auto in = [&](const GlVertex &v) { return ((side < 2 ? v.x : v.y) - limit) * sign; };
+        int m = 0;
+        for (int k = 0; k < n; k++) {
+            const GlVertex &p = a[k], &q = a[(k + 1) % n];
+            const float dp = in(p), dq = in(q);
+            if (dp >= 0)
+                b[m++] = p;
+            if ((dp >= 0) != (dq >= 0)) {
+                b[m] = between(p, q, dp / (dp - dq));
+                (side < 2 ? b[m].x : b[m].y) = limit;
+                m++;
+            }
+        }
+        std::copy(b, b + m, a);
+        n = m;
+    }
+    for (int k = 2; k < n; k++) {
+        out.push_back(a[0]);
+        out.push_back(a[k - 1]);
+        out.push_back(a[k]);
+    }
+}
+
+struct Axis { float period, turns, lo, hi, add; bool chip, repeats; };
+
+// How one coordinate wraps, as the shader works it out. `chip`: its own filter can do it.
+Axis wrapping(int mode, int size, int lo, int hi, bool whole)
+{
+    switch (mode) {
+    case 0:
+        return {(float)size, 1.0f / (float)size, 0, (float)(size - 1), 0, whole, true};
+    case 1:
+        return {0, 0, 0, (float)(size - 1), 0, true, false};
+    case 2:
+        return {0, 0, (float)std::min(lo, size - 1), (float)std::min(hi, size - 1), 0, true, false};
+    }
+    if (lo & (lo + 1) || (lo & hi))
+        once("a repeated region that is not a power of two: drawn nearly");
+    return {(float)(lo + 1), 1.0f / (float)(lo + 1), 0, (float)lo, (float)hi, false, false};
+}
+
+void set(float to[4], float a, float b, float c, float d)
+{
+    to[0] = a;
+    to[1] = b;
+    to[2] = c;
+    to[3] = d;
+}
+
+struct Pass {                               // of a draw's one to four
+    int out, kill;
+    SceGxmBlendInfo blend;
+    SceGxmDepthFunc func;
+    bool z;
+};
+
+}  // namespace
+
+bool GlState::reads_picture() const
+{
+    if (date)
+        return true;
+    if (!abe)
+        return false;
+    if (pabe || (c == 1 && !dest24))
+        return true;
+    const int on = (a == 0) - (b == 0), od = (a == 1) - (b == 1);
+    if (c == 2 && fix > 128 && (od || on < 0))
+        return true;
+    // The chip adds two products, or takes ours from the picture's.
+    return (od > 0 && d == 1) || (od < 0 && d != 1) || (on < 0 && od < 0);
+}
+
+GlCounts gl_counts()
+{
+    const GlCounts now = g_counts;
+    g_counts = GlCounts();
+    return now;
+}
+
+static std::atomic<bool> g_prepared{false};
+void gl_prepare() { g_prepared = true; }    // the display is everyone's; the chip belongs to the thread that draws
+
+static bool g_started, g_works;
+void gl_lost()
+{
+    g_started = true;
+    g_works = false;
+}
+bool gl_start()
+{
+    if (g_started)
+        return g_works;
+    if (!g_prepared)
+        return false;
+    g_started = true;
+    g_works = start_chip();
+    if (!g_works)
+        log("the processor goes on drawing");
+    return g_works;
+}
+
+static void drop(Image &i)
+{
+    leave(i.data);
+    i = Image();
+}
+static void forget_copy()
+{
+    drop(g_copy.image);
+    g_copy.of = -1;
+}
+
+void gl_scale(int n)
+{
+    end_scene(GL_END_TARGET);
+    for (Image &i : g_images)
+        if (i.data)
+            drop(i);
+    g_images.clear();
+    forget_copy();
+    g_scale = n;
+}
+
+int gl_target(int w, int h, bool depth)
+{
+    Image i;
+    i.w = w;
+    i.h = h;
+    i.depth = depth;
+    i.target = true;
+    i.stride = (w * g_scale + 31) & ~31;
+    const unsigned size = (unsigned)(i.stride * ((h * g_scale + 31) & ~31) * 4);
+    i.data = take(size, 256);
+    // Rows the game never draws are read by its last pass (row -1 is 511).
+    if (i.data)
+        memset(i.data, 0, size);
+    return keep(i);
+}
+
+// The order of the texels in memory in which the chip finds neighbours fastest:
+// the bits of y and x in turns, y first.
+static void swizzle(uint32_t *to, const uint32_t *from, int w, int h)
+{
+    const int side = std::min(w, h);
+    static uint32_t spread[1024];
+    if (!spread[1])
+        for (uint32_t k = 0; k < 1024; k++)
+            for (int b = 0; b < 10; b++)
+                spread[k] |= (k >> b & 1) << (2 * b);
+    static std::vector<uint32_t> squares;   // worked out here: `to` is slow memory, best written in order
+    squares.resize((size_t)w * h);
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            const int square = w > h ? x / side : y / side;
+            squares[(size_t)(square * side * side) + (spread[y % side] | spread[x % side] << 1)] = from[(size_t)y * w + x];
+        }
+    memcpy(to, squares.data(), squares.size() * 4);
+}
+
+int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
+{
+    Image i;
+    i.w = w;
+    i.h = h;
+    i.swizzled = w >= 8 && h >= 8 && w <= 1024 && h <= 1024 && !(w & (w - 1)) && !(h & (h - 1));
+    i.stride = i.swizzled ? w : (w + 7) & ~7;
+    i.data = take((unsigned)(i.stride * h * 4));
+    if (!i.data)
+        return keep(i);
+    if (i.swizzled)
+        swizzle((uint32_t *)i.data, pixels, w, h);
+    else
+        for (int y = 0; y < h; y++)
+            memcpy((uint32_t *)i.data + (size_t)y * i.stride, pixels + (size_t)y * w, (size_t)w * 4);
+    g_counts.textures++;
+    g_counts.texels += (unsigned)(w * h);
+    return keep(i);
+}
+
+void gl_free(int image) { drop(g_images[(size_t)image]); }
+
+void gl_load(int target, int w, int h, const void *pixels)
+{
+    const uint32_t *const from = (const uint32_t *)pixels;
+    Image &t = g_images[(size_t)target];
+    g_counts.loads++;
+    if (!t.data)
+        return;
+    if (!t.depth) {
+        // Drawn, not written: then nobody waits for what the chip still has to do with it.
+        const int kept = gl_texture(w, h, from, false);
+        g_counts.textures--;
+        Image &small = g_images[(size_t)kept], &to = g_images[(size_t)target];
+        end_scene(GL_END_LOAD);
+        if (small.data && begin_scene(to.data, to.stride, to.w * g_scale, to.h * g_scale, -1)) {
+            paste(small, false, {-1, -1, 0, 0}, {(float)w * 2 / (float)to.w - 1, (float)h * 2 / (float)to.h - 1, 1, 1}, nullptr);
+            to.drawn = g_scene + 1;
+            end_scene(GL_END_LOAD);
+        }
+        drop(small);
+        if (g_copy.of == target)
+            g_copy.of = -1;
+        return;
+    }
+    wait_all(GL_END_LOAD);
+    for (int y = 0; y < h * g_scale; y++) {
+        uint32_t *const row = (uint32_t *)t.data + (size_t)y * t.stride;
+        if (g_scale == 1)
+            memcpy(row, from + (size_t)y * w, (size_t)w * 4);
+        else
+            for (int x = 0; x < w * g_scale; x++)
+                row[x] = from[(size_t)(y / g_scale) * w + x / g_scale];
+    }
+}
+
+void gl_store(int target, int w, int h, void *pixels)
+{
+    const Image &t = g_images[(size_t)target];
+    uint32_t *const to = (uint32_t *)pixels;
+    g_counts.stores++;
+    wait_all(GL_END_STORE);
+    if (!t.data)
+        return;
+    for (int y = 0; y < h; y++) {
+        const uint32_t *const row = (const uint32_t *)t.data + (size_t)y * g_scale * t.stride;
+        if (g_scale == 1)
+            memcpy(to + (size_t)y * w, row, (size_t)w * 4);
+        else
+            for (int x = 0; x < w; x++)
+                to[(size_t)y * w + x] = row[x * g_scale];
+    }
+}
+
+void gl_corners(int, int, int, float, float, float, float) { once("--improve corners is not done here"); }
+
+void gl_draw(const GlState &s, const std::vector<GlVertex> &all)
+{
+    if (all.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
+        return;
+    g_counts.draws++;
+    g_counts.vertices += (unsigned)all.size();
+    Image &target = g_images[(size_t)s.target];
+    const Image *const depth = s.depth >= 0 ? &g_images[(size_t)s.depth] : nullptr;
+    if (!target.data || (depth && !depth->data) || (s.texture >= 0 && !g_images[(size_t)s.texture].data))
+        return;
+
+    // ---- where: the scissor
+    const int w = depth ? std::min(target.w, depth->w) : target.w, h = depth ? std::min(target.h, depth->h) : target.h;
+    const int sx1 = std::min(s.x1, w - 1), sy1 = std::min(s.y1, h - 1);
+    if (s.x0 > sx1 || s.y0 > sy1)
+        return;
+    const float shift = 0.47f / (float)g_scale;         // OpenGL's: a pixel covers its corner itself, see kVertex there
+    const Box box = {(float)s.x0 - shift, (float)s.y0 - shift, (float)(sx1 + 1) - shift, (float)(sy1 + 1) - shift};
+    const auto on_tiles = [](int from, int to, int size) { return from % 32 == 0 && ((to + 1) % 32 == 0 || to + 1 >= size); };
+    const bool tiles = on_tiles(s.x0 * g_scale, (sx1 + 1) * g_scale - 1, w * g_scale) && on_tiles(s.y0 * g_scale, (sy1 + 1) * g_scale - 1, h * g_scale);
+    float bx0 = 1e9f, by0 = 1e9f, bx1 = -1e9f, by1 = -1e9f;
+    for (const GlVertex &v : all) {
+        bx0 = std::min(bx0, v.x);
+        bx1 = std::max(bx1, v.x);
+        by0 = std::min(by0, v.y);
+        by1 = std::max(by1, v.y);
+    }
+    const bool inside = bx0 >= box.x0 && by0 >= box.y0 && bx1 <= box.x1 && by1 <= box.y1;
+    const std::vector<GlVertex> *v = &all;
+    if (!inside && !tiles) {
+        static std::vector<GlVertex> some;
+        some.clear();
+        for (size_t k = 0; k + 2 < all.size(); k += 3)
+            cut(&all[k], box, some);
+        v = &some;
+    }
+    bx0 = std::max(bx0, box.x0);
+    by0 = std::max(by0, box.y0);
+    bx1 = std::min(bx1, box.x1);
+    by1 = std::min(by1, box.y1);
+    if (v->empty() || bx0 > bx1 || by0 > by1)
+        return;
+
+    // ---- what the texture is
+    const bool read = s.reads_picture(), own = s.texture == s.target;
+    Numbers n;
+    memset(&n, 0, sizeof n);
+    int tex = 0;
+    bool repeat_u = false, repeat_v = false;
+    SceGxmTexture texture = {}, picture = {};
+    if (own)                                // it reads anywhere
+        copy_target(s.target, 0, 0, (float)target.w, (float)target.h);
+    else if (read)
+        copy_target(s.target, bx0, by0, bx1 + 1, by1 + 1);
+    if ((read || own) && !g_copy.image.data)
+        return;
+    if (s.texture >= 0) {
+        const Image &t = own ? g_copy.image : g_images[(size_t)s.texture];
+        if (!t.data)
+            return;
+        const int tw = 1 << s.tw, th = 1 << s.th;
+        const float wide = (float)(t.target ? t.w : tw), high = (float)(t.target ? t.h : th);
+        const Axis u = wrapping(s.wms, tw, s.minu, s.maxu, wide == (float)tw && !t.target), r = wrapping(s.wmt, th, s.minv, s.maxv, high == (float)th && !t.target);
+        bool linear = s.mag_linear, both = false;
+        if (s.mag_linear != s.min_linear) {
+            if (!s.lcm)
+                both = true;
+            else if (s.k > 0)
+                linear = s.min_linear;
+        }
+        const bool clear = s.alpha24 >= 0 && s.aem;
+        tex = both || clear ? 4 : !linear ? 2 : g_enhance.card < 2 && u.chip && r.chip ? 1 : 3;
+        if (s.times)
+            tex = 1;
+        set(n.of[U_SIZE], s.fst ? 1.0f : (float)tw, s.fst ? 1.0f : (float)th, 1 / wide, 1 / high);
+        set(n.of[U_PERIOD], u.turns, r.turns, u.period, r.period);
+        set(n.of[U_LIMITS], u.lo, r.lo, u.hi, r.hi);
+        set(n.of[U_ADD], u.add, r.add, 0, 0);
+        if (tex == 1) {
+            repeat_u = u.repeats;
+            repeat_v = r.repeats;
+            if (u.repeats)
+                n.of[U_LIMITS][0] = -1e6f, n.of[U_LIMITS][2] = 1e6f;
+            if (r.repeats)
+                n.of[U_LIMITS][1] = -1e6f, n.of[U_LIMITS][3] = 1e6f;
+        }
+        if (s.alpha24 >= 0)
+            set(n.of[U_KEEP], 0, (float)s.alpha24, clear ? 0.5f : 0, 0);
+        else
+            set(n.of[U_KEEP], 1, 0, 0, 0);
+        set(n.of[U_LOD], s.k, s.lcm ? 0 : s.l, both ? s.min_linear : linear, both ? s.mag_linear : linear);
+        const bool times = s.tfx != 1, plus = s.tfx >= 2;
+        set(n.of[U_COLOUR], times, times ? 0 : 128, plus, 0);
+        if (!s.tcc)
+            set(n.of[U_ALPHA], 0, 0, 1, 0);
+        else
+            set(n.of[U_ALPHA], s.tfx == 0, s.tfx == 0 ? 0 : 128, s.tfx == 2, 0);
+        texture_of(t, texture, tex == 1, repeat_u, repeat_v);
+        // Drawn in this very scene: the chip has it in no memory yet.
+        if (!own && t.drawn == g_scene + 1)
+            end_scene(GL_END_TEXTURE);
+    }
+    n.of[U_ALPHA][3] = s.fba ? 128 : 0;
+    for (int k = 0; k < 3; k++)
+        n.of[U_FOG][k] = (float)(s.fogcol >> 8 * k & 255);
+
+    // ---- how it is blended
+    const auto blend = [](int mask, int func, int src, int dst) {
+        SceGxmBlendInfo b = {};
+        b.colorMask = (uint8_t)mask;
+        b.colorFunc = (uint8_t)func;
+        b.colorSrc = (uint8_t)src;
+        b.colorDst = (uint8_t)dst;
+        b.alphaFunc = (uint8_t)(func == SCE_GXM_BLEND_FUNC_NONE ? SCE_GXM_BLEND_FUNC_NONE : SCE_GXM_BLEND_FUNC_ADD);
+        b.alphaSrc = SCE_GXM_BLEND_FACTOR_ONE;
+        b.alphaDst = SCE_GXM_BLEND_FACTOR_ZERO;
+        return b;
+    };
+    int out = 0, func = SCE_GXM_BLEND_FUNC_NONE, src = SCE_GXM_BLEND_FACTOR_ONE, dst = SCE_GXM_BLEND_FACTOR_ZERO;
+    set(n.of[U_OWN], 0, 1, 0, 1);
+    const int on = (s.a == 0) - (s.b == 0), od = (s.a == 1) - (s.b == 1);
+    if (read) {
+        out = 2;
+        if (s.abe) {
+            set(n.of[U_BLENDS], (float)on, s.d == 0, (float)od, s.d == 1);
+            set(n.of[U_BLENDF], s.c == 0, s.c == 1, s.c == 2 ? (float)s.fix : 0, s.pabe);
+        } else {
+            set(n.of[U_BLENDS], 0, 1, 0, 0);
+        }
+        set(n.of[U_DEST], s.dest24 ? 0 : 1, s.dest24 ? 128 : 0, s.date && !s.dest24 ? (s.datm ? 1.0f : -1.0f) : 0, 0);
+        texture_of(g_copy.image, picture, false, false, false);
+    } else if (s.abe) {
+        const float fixed = s.c == 1 ? 1.0f : (float)s.fix / 128, by_alpha = s.c == 0 ? 1.0f / 128 : 0, by_number = s.c == 0 ? 0 : fixed;
+        float x = (float)on * by_alpha, y = (float)on * by_number + (s.d == 0);
+        if (od || s.d == 1) {
+            func = SCE_GXM_BLEND_FUNC_ADD;
+            if (od) {
+                out = 1;
+                dst = od > 0 ? SCE_GXM_BLEND_FACTOR_SRC_ALPHA : SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
+                n.of[U_OWN][2] = by_alpha;
+                n.of[U_OWN][3] = by_number;
+                n.of[U_ADD][2] = 0.5f;      // two products rounded in place of one
+            } else {
+                dst = SCE_GXM_BLEND_FACTOR_ONE;
+            }
+            if (on < 0 && s.d != 0) {
+                func = SCE_GXM_BLEND_FUNC_REVERSE_SUBTRACT;
+                x = -x;
+                y = -y;
+                if (!od)
+                    n.of[U_ADD][2] = 0.9999f;       // the GS rounds the difference down
+            }
+        }
+        n.of[U_OWN][0] = x;
+        n.of[U_OWN][1] = y;
+    }
+
+    // ---- the alpha test
+    float lo = -1, hi = 256;
+    bool in = true;
+    switch (s.atst) {
+    case 2: hi = (float)(s.aref - 1); break;
+    case 3: hi = (float)s.aref; break;
+    case 4: lo = hi = (float)s.aref; break;
+    case 5: lo = (float)s.aref; break;
+    case 6: lo = (float)(s.aref + 1); break;
+    case 7: lo = hi = (float)s.aref; in = false; break;
+    }
+
+    // ---- the draws: what passes the test, then what fails it with less to write;
+    // and each again for its alpha, when the first put a factor there
+    const int rgb_mask = (s.write_rgb[0] ? SCE_GXM_COLOR_MASK_R : 0) | (s.write_rgb[1] ? SCE_GXM_COLOR_MASK_G : 0) | (s.write_rgb[2] ? SCE_GXM_COLOR_MASK_B : 0);
+    const SceGxmDepthFunc test = !depth || s.ztst == 1 ? SCE_GXM_DEPTH_FUNC_ALWAYS : s.ztst == 2 ? SCE_GXM_DEPTH_FUNC_GREATER_EQUAL : SCE_GXM_DEPTH_FUNC_GREATER;
+    Pass passes[4];
+    int count = 0, half[4];
+    for (int other = 0; other < 2; other++) {
+        int mask = rgb_mask;
+        bool a = s.write_a, z = s.zwrite && depth;
+        if (other) {
+            if (s.atst == 1 || s.afail == 0)
+                break;
+            if (s.afail == 1) z = false;
+            if (s.afail == 2) mask = 0, a = false;
+            if (s.afail == 3) a = z = false;
+        } else if (s.atst == 0) {
+            continue;
+        }
+        const int kill = s.atst > 1 || (s.date && !s.dest24);
+        const bool twice = out == 1 && a && mask;
+        if (!mask && !a && !z)
+            continue;
+        if (out == 1 && !mask) {            // only its alpha, or its depth
+            passes[count] = {0, kill, blend(a ? SCE_GXM_COLOR_MASK_A : SCE_GXM_COLOR_MASK_NONE, SCE_GXM_BLEND_FUNC_NONE, 0, 0), test, z};
+            half[count++] = other;
+            continue;
+        }
+        passes[count] = {out, kill, blend(mask | (a && !twice ? SCE_GXM_COLOR_MASK_A : 0), func, src, dst), test, z};
+        half[count++] = other;
+        if (twice) {
+            passes[count] = {0, kill, blend(SCE_GXM_COLOR_MASK_A, SCE_GXM_BLEND_FUNC_NONE, 0, 0), z ? SCE_GXM_DEPTH_FUNC_EQUAL : test, false};
+            half[count++] = other;
+        }
+    }
+
+    // ---- to the chip
+    const float view[4] = {2.0f / (float)target.w, 2.0f / (float)target.h, 2 * shift / (float)target.w - 1, 2 * shift / (float)target.h - 1};
+    // The GS compares whole steps, the chip what lies between them too. What is laid on
+    // something and writes no depth (a shadow, a light) must not lose to a part of a step.
+    const float step = 1.0f / (s.zmax + 1), steps[2] = {step, s.ztst == 2 && !s.zwrite ? step / 2 : 0};
+    for (size_t from = 0; from < v->size(); from += MOST) {
+        const unsigned some = (unsigned)std::min(v->size() - from, (size_t)MOST), bytes = some * (unsigned)sizeof(GlVertex);
+        void *mine = nullptr;
+        for (int go = 0; go < 2 && !mine; go++) {
+            if (g_now.open && (g_now.colour != target.data || (depth && g_now.depth != s.depth)))
+                end_scene(g_now.colour == target.data ? GL_END_DEPTH : GL_END_TARGET);
+            if (!g_now.open) {
+                // The depth it had last, though this draw needs none: the next may.
+                int z = s.depth;
+                if (z < 0 && target.with >= 0 && (size_t)target.with < g_images.size()) {
+                    const Image &d = g_images[(size_t)target.with];
+                    if (d.data && d.depth && d.w >= target.w && d.h >= target.h)
+                        z = target.with;
+                }
+                const int zw = z >= 0 ? std::min(target.w, g_images[(size_t)z].w) : target.w, zh = z >= 0 ? std::min(target.h, g_images[(size_t)z].h) : target.h;
+                if (!begin_scene(target.data, target.stride, zw * g_scale, zh * g_scale, z))
+                    return;
+                target.with = z;
+            }
+            mine = vertices(bytes);
+            if (!mine)
+                end_scene(GL_END_ROOM);
+        }
+        if (!mine) {
+            once("no room for vertices");
+            return;
+        }
+        memcpy(mine, v->data() + from, bytes);
+        target.drawn = g_scene + 1;
+        sceGxmSetVertexProgram(g_context, g_vertex.program);
+        sceGxmSetVertexStream(g_context, 0, mine);
+        sceGxmSetCullMode(g_context, SCE_GXM_CULL_NONE);
+        const float vw = (float)(target.w * g_scale) / 2, vh = (float)(target.h * g_scale) / 2;
+        sceGxmSetViewport(g_context, vw, vw, vh, vh, 0, 1);
+        if (inside)
+            sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_NONE, 0, 0, 0, 0);
+        else
+            sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_OUTSIDE, (unsigned)(s.x0 * g_scale), (unsigned)(s.y0 * g_scale),
+                                (unsigned)((sx1 + 1) * g_scale - 1), (unsigned)((sy1 + 1) * g_scale - 1));
+        for (int k = 0; k < count; k++) {
+            const Pass &p = passes[k];
+            Pixel &shader = g_pixels[p.out][s.fge][p.kill][tex];
+            if (!shader.code && !ready(shader, kPixel[p.out][s.fge][p.kill][tex]))
+                return;
+            SceGxmFragmentProgram *const program = blended(shader, p.blend, k_gs_v);
+            if (!program)
+                return;
+            // Inside the range passes; or outside; or, for the test's other half, the other way round.
+            if (s.atst > 1)
+                set(n.of[U_TEST], lo, hi, in == !half[k] ? 1.0f : -1.0f, in == !half[k] ? -0.5f : 0.5f);
+            else
+                set(n.of[U_TEST], -1, 256, 1, -0.5f);
+            Numbers used = n;
+            if (p.out == 0 && out == 1) {   // the alpha alone
+                set(used.of[U_OWN], 0, 1, 0, 1);
+                used.of[U_ADD][2] = 0;
+            }
+            sceGxmSetFragmentProgram(g_context, program);
+            if (shader.texture >= 0)
+                sceGxmSetFragmentTexture(g_context, (unsigned)shader.texture, &texture);
+            if (shader.picture >= 0)
+                sceGxmSetFragmentTexture(g_context, (unsigned)shader.picture, &picture);
+            sceGxmSetFrontDepthFunc(g_context, p.func);
+            sceGxmSetFrontDepthWriteEnable(g_context, p.z ? SCE_GXM_DEPTH_WRITE_ENABLED : SCE_GXM_DEPTH_WRITE_DISABLED);
+            void *vu = nullptr, *fu = nullptr;
+            if (failed("room for a shader's numbers", sceGxmReserveVertexDefaultUniformBuffer(g_context, &vu)))
+                return;
+            sceGxmSetUniformDataF(vu, g_vertex.view, 0, 4, view);
+            sceGxmSetUniformDataF(vu, g_vertex.depth, 0, 2, steps);
+            if (sceGxmProgramGetDefaultUniformBufferSize(shader.code)) {
+                if (failed("room for a shader's numbers", sceGxmReserveFragmentDefaultUniformBuffer(g_context, &fu)))
+                    return;
+                for (int u = 0; u < UNIFORMS; u++)
+                    if (shader.at[u])
+                        sceGxmSetUniformDataF(fu, shader.at[u], 0, 4, used.of[u]);
+            }
+            failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, g_indices, some));
+            g_counts.passes++;
+        }
+    }
+    if (g_copy.of == s.target) {
+        g_copy.x0 = std::min(g_copy.x0, bx0);
+        g_copy.y0 = std::min(g_copy.y0, by0);
+        g_copy.x1 = std::max(g_copy.x1, bx1 + 1);
+        g_copy.y1 = std::max(g_copy.y1, by1 + 1);
+    }
+}
+
+// ------------------------------------------------------------ the finished picture
+
+static Numbers look(bool scene, float bright)
+{
+    Numbers n;
+    memset(&n, 0, sizeof n);
+    set(n.of[U_LOOK], 1 / bright, scene ? g_enhance.vignette : 0, scene ? g_enhance.colour : 0, 0);
+    set(n.of[U_FROM], 1, 1, 0, 0);
+    return n;
+}
+
+void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene)
+{
+    Image t = g_images[(size_t)target];
+    g_counts.reads++;
+    end_scene(GL_END_READ);
+    if (!t.data)
+        return;
+    void *seen = nullptr;
+    const float tw = (float)(t.w * g_scale), th = (float)(t.h * g_scale);
+    if (scene && (seen = take((unsigned)(((w + 31) & ~31) * h * 4))) && begin_scene(seen, (w + 31) & ~31, w, h, -1)) {
+        Numbers n = look(true, 1);
+        set(n.of[U_FROM], tw / (float)w, th / (float)h, (float)-x / (float)w, (float)-y / (float)h);
+        paste(t, false, {-1, -1, (float)x / tw, (float)y / th}, {1, 1, (float)(x + w) / tw, (float)(y + h) / th}, &n);
+        end_scene(GL_END_READ);
+        t.data = seen;
+        t.stride = (w + 31) & ~31;
+        x = y = 0;
+    }
+    wait_all(GL_END_READ);
+    for (int k = 0; k < h; k++)
+        memcpy(pixels + (size_t)k * w, (const uint32_t *)t.data + (size_t)(y + k) * t.stride + x, (size_t)w * 4);
+    leave(seen);
+}
+
+// The slots are whole screens: the window puts one on the display as it is.
+static struct { void *data; std::atomic<unsigned> scene; } g_slots[SLOTS];
+static std::atomic<int> g_left{-1};         // the slot last taken off the display, and at which of its pictures
+static std::atomic<int> g_left_at{0};
+
+unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
+{
+    const Image t = g_images[(size_t)target];
+    auto &to = g_slots[slot];
+    end_scene(GL_END_SHOW);
+    if (!to.data && (to.data = take(SCREEN_W * SCREEN_H * 4, 256 << 10)))
+        memset(to.data, 0, SCREEN_W * SCREEN_H * 4);
+    if (!to.data || !t.data)
+        return 0;
+    if (g_left == slot && g_left_at == (int)sceDisplayGetVcount())
+        sceDisplayWaitVblankStart();        // still seen until then
+    if (!begin_scene(to.data, SCREEN_W, SCREEN_W, SCREEN_H, -1))
+        return 0;
+    static uint32_t nothing[8 * 8];
+    static Image black;
+    if (!black.data && (black.data = take(sizeof nothing))) {
+        memcpy(black.data, nothing, sizeof nothing);
+        black.w = black.h = black.stride = 8;
+    }
+    if (black.data)
+        paste(black, false, {-1, -1, 0, 0}, {1, 1, 1, 1}, nullptr);
+    const float across = ror_wide() ? 16.0f / 3.0f : 4.0f, each = std::min(SCREEN_W / across, SCREEN_H / 3.0f);
+    const float rw = across * each / SCREEN_W, rh = 3 * each / SCREEN_H;
+    const float tw = (float)(t.w * g_scale), th = (float)(t.h * g_scale);
+    Numbers n = look(scene, g_enhance.bright);
+    set(n.of[U_FROM], tw / (float)w, th / (float)h, (float)-x / (float)w, (float)-y / (float)h);
+    const bool plain = g_enhance.bright == 1 && !(scene && (g_enhance.vignette != 0 || g_enhance.colour != 0));
+    // Half a texel in: the filter must not reach what lies outside.
+    paste(t, true, {-rw, -rh, ((float)x + 0.5f) / tw, ((float)y + 0.5f) / th},
+          {rw, rh, ((float)(x + w) - 0.5f) / tw, ((float)(y + h) - 0.5f) / th}, plain ? nullptr : &n);
+    end_scene(GL_END_SHOW);
+    to.scene = g_scene;
+    g_counts.pictures++;
+    return (unsigned)slot + 1;
+}
+
+void gl_wait_shown(int slot)
+{
+    if (g_slots[slot].data)
+        wait_for(g_slots[slot].scene);
+}
+
+bool gl_present(int slot)
+{
+    static int before = -1;
+    if (!g_slots[slot].data)
+        return false;
+    SceDisplayFrameBuf f = {};
+    f.size = sizeof f;
+    f.base = g_slots[slot].data;
+    f.pitch = SCREEN_W;
+    f.pixelformat = SCE_DISPLAY_PIXELFORMAT_A8B8G8R8;
+    f.width = SCREEN_W;
+    f.height = SCREEN_H;
+    const bool done = sceDisplaySetFrameBuf(&f, SCE_DISPLAY_SETBUF_NEXTFRAME) >= 0;
+    if (before != slot) {
+        g_left_at = (int)sceDisplayGetVcount();
+        g_left = before;
+        before = slot;
+    }
+    return done;
+}
+
+uint32_t *gl_slot_pixels(int slot) { return (uint32_t *)g_slots[slot].data; }
+
+}  // namespace ror
