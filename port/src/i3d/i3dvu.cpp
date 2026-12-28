@@ -495,3 +495,11 @@ static void testDirection(unsigned int test)
     collisionInputs(test, a, b, extent);
     func_00234B38(a, b, extent);
 }
+
+static const I3dKernel inverse37678(0x00237678, I3dKernel::Memory, sizeof(I3dMatrix),
+                                    sizeof(I3dMatrix), 0, inverseAffine);
+
+void func_00237678(I3dMatrix theOut, const I3dMatrix theIn)
+{
+    inverse37678.run(theOut, theIn, 0);
+}
