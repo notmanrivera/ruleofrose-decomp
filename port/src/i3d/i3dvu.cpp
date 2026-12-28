@@ -525,3 +525,7 @@ void func_002375D8(I3dVector theOut, const I3dVector theIn)
 {
     normalize375D8.run(theOut, theIn, 0);
 }
+
+// The draft in mw/i3d.cpp already supplies the direct call.
+static const I3dKernel normalize36B38(0x00236B38, I3dKernel::Memory, sizeof(I3dVector),
+                                      sizeof(I3dVector), 0, normalizeVector);
