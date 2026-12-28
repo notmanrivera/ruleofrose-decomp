@@ -28,7 +28,7 @@ extern const EmyDistTable D_002EA450;
 extern "C" int func_0011C520(MagLifePC *self);
 extern "C" int gamReload(GamMan *theGamMan, int theA);
 struct EffKind27Param { int m_kind; int m_unk04; int m_unk08; int m_unk0C; float m_pos[3]; float m_rot[3]; int m_num; int m_pad[21]; };
-extern "C" int func_001FB5D4(int theA, int theB);
+extern "C" int damageCalcByPlayer(int theA, int theB);
 extern const char D_002EA208[];
 // The object at +0x22220 of the game manager. Through a pointer, as an inline
 // method of GamMan would reach it: the game adds the offset at run time,
@@ -274,8 +274,8 @@ extern "C" void func_0011C974(MagLifePC *self, int theA, int theB, int theC)
         }
         type = func_0011CAF8(self, weapon);
     }
-    int b = func_001FB5D4(theA, type);
-    func_001FAC60(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, type, theA, theB);
+    int b = damageCalcByPlayer(theA, type);
+    damageHit(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, type, theA, theB);
 }
 
 extern "C" void func_0011CA60(MagLifePC *self, int theA)
@@ -285,8 +285,8 @@ extern "C" void func_0011CA60(MagLifePC *self, int theA)
     pos.m_x = actor->m_pos.m_x;
     pos.m_y = actor->m_pos.m_y;
     pos.m_z = actor->m_pos.m_z;
-    int b = func_001FB5D4(theA, 2);
-    func_001FAC60(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, 2, theA, 0);
+    int b = damageCalcByPlayer(theA, 2);
+    damageHit(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, 2, theA, 0);
 }
 
 extern "C" int func_0011CAF8(MagLifePC *self, int theId)

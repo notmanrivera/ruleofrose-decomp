@@ -28,7 +28,7 @@ public:
     unsigned short m_unk48;             // +0x48: the enemy's life (parameter 0x1B)
     unsigned short m_unk4A;             // +0x4A: func_00163D90's (its full life?)
     unsigned short m_unk4C;             // +0x4C: the constructor's theArg3
-    unsigned char m_pad4E[0x80 - 0x4E]; // +0x4E..+0x7F (func_001FA5BC news 0x80 bytes)
+    unsigned char m_pad4E[0x80 - 0x4E]; // +0x4E..+0x7F (damageStart news 0x80 bytes)
 
     TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3);
     virtual int get_task_type() { return 0x12; }

@@ -856,7 +856,7 @@ static inline void pigHit(PigOutTackle *self, unsigned int target, int *flag)
     if (func_00169F94(self->m_id, 1, target, 50.0f)) {
         *flag = 1;
         func_001694CC(self, 0);
-        func_001FAC60(0xB, self->m_id, 0, 0, 0x18, target, 0);
+        damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
     }
 }
 class TskEnemyMove;
@@ -915,7 +915,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                     if (func_00169F94(self->m_id, 1, target, 50.0f)) {
                         self->m_unk38 = 1;
                         func_001694CC(self, 0);
-                        func_001FAC60(0xB, self->m_id, 0, 0, 0x18, target, 0);
+                        damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
                     }
                 }
             }
@@ -928,7 +928,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
                     if (func_00169F94(self->m_id, 1, target, 50.0f)) {
                         self->m_unk3C = 1;
                         func_001694CC(self, 0);
-                        func_001FAC60(0xB, self->m_id, 0, 0, 0x18, target, 0);
+                        damageHit(0xB, self->m_id, 0, 0, 0x18, target, 0);
                     }
                 }
             }

@@ -877,7 +877,7 @@ extern "C" void func_001570FC(FshOutAtk *self)
         if (func_00157230(self, 0, target2) != 0) {
             self->m_unk54 = self->m_unk54 + 1;
             self->m_voiceHandle = func_001694CC(self, 0);
-            func_001FAC60(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
+            damageHit(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
         }
     }
     if ((func_001442A4() == 0) && (self->m_unk58 < 2)) {
@@ -888,7 +888,7 @@ extern "C" void func_001570FC(FshOutAtk *self)
         if (func_00157230(self, 1, target2) != 0) {
             self->m_unk58 = self->m_unk58 + 1;
             self->m_voiceHandle = func_001694CC(self, 0);
-            func_001FAC60(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
+            damageHit(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
         }
     }
 }

@@ -2072,7 +2072,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                         self->m_hitCount = self->m_maxHits;
                         dmg = 0x11;
                     }
-                    func_001FAC60(0xB, self->m_id, 0, 0, dmg, self->m_targetOid, 0);
+                    damageHit(0xB, self->m_id, 0, 0, dmg, self->m_targetOid, 0);
                 }
             }
             if (self->m_unk80 == 0 &&
@@ -2082,7 +2082,7 @@ extern "C" int func_0015F8AC(DwfOutAtkNear *self)
                 if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 12.0f) != 0) {
                     func_001694CC(self, 5);
                     self->m_unk80 = 1;
-                    func_001FAC60(0xB, self->m_id, 0, 0, 0xD, self->m_targetOid, 0);
+                    damageHit(0xB, self->m_id, 0, 0, 0xD, self->m_targetOid, 0);
                 }
             }
         }
@@ -2266,7 +2266,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
     case 2:
         if (func_0010423C(0, 99) < 4) {
             func_001694CC(self, 5);
-            func_001FAC60(0xB, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
+            damageHit(0xB, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
             self->m_step = 3;
         }
         if (D_006E9840.getPcState() == 3) {

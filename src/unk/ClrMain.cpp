@@ -539,10 +539,10 @@ extern "C" int clrStepDmgList(ClrMain *self)
     }
 
     if (ret & 1) {
-        func_001FAC60(0xB, self->m_id, 0, 0, 0x32, pcOid, 0);
+        damageHit(0xB, self->m_id, 0, 0, 0x32, pcOid, 0);
     }
     if (ret & 2) {
-        func_001FAC60(0xB, self->m_id, 0, 0, 0x32, dogOid, 0);
+        damageHit(0xB, self->m_id, 0, 0, 0x32, dogOid, 0);
     }
     return ret;
 }
@@ -943,7 +943,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
             register unsigned int pcOid PS2_REG("$5") = ((&D_007812C0)->m_pc) ? D_007812C0.getPCPtr()->getOID() : 0;
             unsigned int target = pcOid;
             if (objIsNear(self->m_id, pcOid, 60.0f) != 0) {
-                func_001FAC60(0xB, self->m_id, 0, 0, 0x31, target, 0);
+                damageHit(0xB, self->m_id, 0, 0, 0x31, target, 0);
                 self->m_hit0 = 1;
                 gamSndPlaySeAt(D_007812C0.getGamSnd(), 0x1F0105AC, 0, 0, 0);
             }
@@ -951,7 +951,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         if (self->m_hit1 == 0) {
             unsigned int dogOid = D_007A3354 ? D_007A3354->getOID() : 0;
             if (objIsNear(self->m_id, dogOid, 60.0f) != 0) {
-                func_001FAC60(0xB, self->m_id, 0, 0, 0x31, dogOid, 0);
+                damageHit(0xB, self->m_id, 0, 0, 0x31, dogOid, 0);
                 self->m_hit1 = 1;
             }
         }
@@ -1126,14 +1126,14 @@ int ClrOutAtk::exec()
                 if (func_00150804(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
                     self->m_unk190 = 1;
                     func_001694CC(self, 7);
-                    func_001FAC60(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
+                    damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
                 }
             }
             if (self->m_unk194 == 0) {
                 if (func_00150804(self, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0) != 0) {
                     self->m_unk190 = 1;
                     func_001694CC(self, 7);
-                    func_001FAC60(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
+                    damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
                 }
             }
         }

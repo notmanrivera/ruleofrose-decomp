@@ -438,7 +438,7 @@ int MrtOutAtk::exec()
                 if (objIsNear(self->m_id, pcOid, 50.0f) != 0) {
                     self->m_unk38 = 1;
                     sndPlaySe(&D_007B2580, 0x30);
-                    func_001FAC60(0xB, self->m_id, 0, 0, 0x18, oid, 0);
+                    damageHit(0xB, self->m_id, 0, 0, 0x18, oid, 0);
                 }
             }
             if (self->m_unk3C == 0) {
@@ -447,7 +447,7 @@ int MrtOutAtk::exec()
                 if (objIsNear(self->m_id, oid, 50.0f) != 0) {
                     self->m_unk3C = 1;
                     sndPlaySe(&D_007B2580, 0x19);
-                    func_001FAC60(0xB, self->m_id, 0, 0, 0x18, oid, 0);
+                    damageHit(0xB, self->m_id, 0, 0, 0x18, oid, 0);
                 }
             }
         } else {

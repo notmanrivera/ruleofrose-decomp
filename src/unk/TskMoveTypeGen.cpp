@@ -1629,7 +1629,7 @@ extern "C" int func_001EEC44()
 
 
 extern "C" int objIsNear(unsigned int, unsigned int, float);
-extern "C" void func_001FAC60(unsigned int, unsigned int, int, void *, int, unsigned int, int);
+extern "C" void damageHit(unsigned int, unsigned int, int, void *, int, unsigned int, int);
 extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
 extern "C" float movePhysicHeightAt(TskMovePhysic *, float);
 extern "C" float movePhysicSpeedAt(TskMovePhysic *, float);
@@ -1675,10 +1675,10 @@ extern "C" int movePhysicStep(TskMovePhysic *arg0)
     fchrSetPos(arg0->m_obj, arg0->m_pos.f);
     if (arg0->m_flg & 1) {
         if (objIsNear(arg0->m_oid, getPCOid(&D_007812C0), 100.0f)) {
-            func_001FAC60(4, arg0->m_oid, 0, 0, 0x15, 0, 0);
+            damageHit(4, arg0->m_oid, 0, 0, 0x15, 0, 0);
             arg0->m_flg &= ~1;
         } else if (objIsNear(arg0->m_oid, getDogOid(&D_007812C0), 100.0f)) {
-            func_001FAC60(3, arg0->m_oid, 0, 0, 0x15, 0, 0);
+            damageHit(3, arg0->m_oid, 0, 0, 0x15, 0, 0);
             arg0->m_flg &= ~1;
         }
     }

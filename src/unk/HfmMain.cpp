@@ -1049,7 +1049,7 @@ int HfmOutSlap::exec()
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, self->m_unk58) != 0) {
                     int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, dmg, pcOid, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, dmg, pcOid, 0);
                 }
             }
             if (self->m_unk60 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
@@ -1058,7 +1058,7 @@ int HfmOutSlap::exec()
                 if (func_00169F94((unsigned int)self->m_id, 1, dogOid, self->m_unk58) != 0) {
                     int dmg = (self->m_unk3C == 0) ? ((self->m_unk38 == 0) ? 0x26 : 0x27) : 0x28;
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, dmg, dogOid, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, dmg, dogOid, 0);
                 }
             }
         }
@@ -1506,7 +1506,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 unsigned int targetPc = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 90.0f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x26, targetPc, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x26, targetPc, 0);
                 }
             }
             if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
@@ -1515,7 +1515,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 unsigned int targetDog = dogOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, dogOid, 90.0f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x26, targetDog, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x26, targetDog, 0);
                 }
             }
         }
@@ -1563,7 +1563,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 unsigned int targetPc = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 85.0f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x27, targetPc, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x27, targetPc, 0);
                 }
             }
             if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
@@ -1571,7 +1571,7 @@ extern "C" int func_00146D88(HfmOutRide *self)
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 85.0f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x27, targetDog, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x27, targetDog, 0);
                 }
             }
         }
@@ -1637,7 +1637,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                 unsigned int targetPc = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 105.0f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x28, targetPc, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x28, targetPc, 0);
                 }
             }
             if (self->m_unk80 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
@@ -1645,7 +1645,7 @@ extern "C" int hfmRideJump(HfmOutRide *self)
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 105.0f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x28, targetDog, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x28, targetDog, 0);
                 }
             }
         }
@@ -1908,7 +1908,7 @@ extern "C" void hfmRideHoldHit(HfmOutRide *self)
     self->m_unk48 = frame;
     if (frame == self->m_unk4C) {
         func_001694CC(self, 0x10);
-        func_001FAC60(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_targetOid, 0);
+        damageHit(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_targetOid, 0);
         self->m_unk48 = 0;
         left = self->m_unk70 - 1;
         self->m_unk70 = left;
@@ -2006,7 +2006,7 @@ extern "C" void hfmRideSqueeze(HfmOutRide *self)
         }
     } else if (self->m_unk6C <= 0) {
         self->stopVoice();
-        func_001FAC60(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_targetOid, 0);
+        damageHit(0xB, self->m_id, 0, 0, 0x2B, (unsigned int)self->m_targetOid, 0);
         func_001680A0_v0(self, (self->m_unk60 == 0) ? 0x24 : 0x25, 0x100);
         hfmRidePickHold(self);
     }
@@ -2206,9 +2206,9 @@ extern "C" void func_00148BD0(HfmOutRide *self)
         func_00180EA8(&D_007B2580, self->m_voiceHandle);
         func_001694CC(self, 0x10);
         if (self->m_unk60 == 0) {
-            func_001FAC60(0xBU, self->m_id, 0, 0, 0x29, (unsigned int)self->m_targetOid, 0);
+            damageHit(0xBU, self->m_id, 0, 0, 0x29, (unsigned int)self->m_targetOid, 0);
         } else {
-            func_001FAC60(0xBU, self->m_id, 0, 0, 0x2A, (unsigned int)self->m_targetOid, 0);
+            damageHit(0xBU, self->m_id, 0, 0, 0x2A, (unsigned int)self->m_targetOid, 0);
         }
         self->m_unk68 = func_0010423C(0x14, 0x28);
     }
@@ -2352,7 +2352,7 @@ int HfmOutBitten::exec()
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if (--self->m_unk38 == 0) {
-            func_001FAC60(0xBU, self->m_id, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
+            damageHit(0xBU, self->m_id, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
             func_00144308(0);
             self->m_step = 2;
         }
@@ -2406,7 +2406,7 @@ int HfmOutCounter::exec()
                 unsigned int targetPc = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 1, pcOid, 126.4999924f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x2C, targetPc, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x2C, targetPc, 0);
                 }
             }
             if (self->m_unk40 == 0 && getBwnState__9MagSystem(&D_006E9840) != 0xA && getBwnState__9MagSystem(&D_006E9840) != 0xD) {
@@ -2414,7 +2414,7 @@ int HfmOutCounter::exec()
                 unsigned int targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 1, targetDog, 126.4999924f) != 0) {
                     func_001694CC(self, 0x10);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x2C, targetDog, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x2C, targetDog, 0);
                 }
             }
         }

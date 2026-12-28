@@ -581,7 +581,7 @@ int ror_enhance_brown_biting(int foe)
 {
     enum { ATTACK = 0xB, LIGHT = 1 };
     if (++s_bite == BITE_HURTS)
-        func_001FAC60(ATTACK, D_007812C0.m_dog->getOID(), (int)g_enhance.brown, 0, 0, foe, LIGHT);
+        damageHit(ATTACK, D_007812C0.m_dog->getOID(), (int)g_enhance.brown, 0, 0, foe, LIGHT);
     if (s_bite < BITE_ENDS)
         return 0;
     s_biteNext = D_007812C0.m_vcount + BITE_REST;

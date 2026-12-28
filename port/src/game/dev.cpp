@@ -183,10 +183,10 @@ void ror_enhance_dev(EmyManager *foes)
         case ROR_DEV_FOES:
             for (int i = 0; i < 0x40; i++)
                 if (foes->m_emy[i] != 0 && foes->m_emy[i]->m_active != 0)
-                    func_001FAC60(ATTACK, her, value != 0 ? value : HARD, 0, 0, foes->m_emy[i]->m_id, LIGHT);
+                    damageHit(ATTACK, her, value != 0 ? value : HARD, 0, 0, foes->m_emy[i]->m_id, LIGHT);
             break;
         case ROR_DEV_HURT:
-            func_001FAC60(ATTACK, her, value, 0, KNOCK, her, 0);
+            damageHit(ATTACK, her, value, 0, KNOCK, her, 0);
             break;
         case ROR_DEV_HEALTH:
             D_007812C0.m_pc->m_lp = ((GamUnqA0 *)D_007812C0.m_pc->m_unk424)->m_stat.m_maxLp;

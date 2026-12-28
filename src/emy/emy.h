@@ -308,7 +308,7 @@ extern "C" void objTurnByMotion(unsigned int theOid, int theA, int theB, int the
 // unk/TskDamage.cpp: a hit event of kind theKind (0xB: an attack, sorted by
 // theTarget's object type) from theOwner on theTarget, theA and theB its
 // values; thePos is not read.
-extern "C" void func_001FAC60(unsigned int theKind, unsigned int theOwner, int theA, void *thePos, int theB, unsigned int theTarget, int theC);
+extern "C" void damageHit(unsigned int theKind, unsigned int theOwner, int theA, void *thePos, int theB, unsigned int theTarget, int theC);
 
 // EmyMain helpers defined in unk/EmyOut.cpp. The enemy controllers' vtables
 // point at one-line wrappers that pass their own object straight through.

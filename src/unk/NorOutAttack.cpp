@@ -71,7 +71,7 @@ static inline void NorHitSlash(NorOutAttack *self, unsigned int target)
     if (func_0016A1DC((unsigned int)self->m_id, 4, target, 55.0f) != 0) {
         self->m_unk60 = 1;
         func_001694CC(self, 0x51);
-        func_001FAC60(0xBU, self->m_id, 0, 0, 0x23, target, 0);
+        damageHit(0xBU, self->m_id, 0, 0, 0x23, target, 0);
     }
 }
 
@@ -82,7 +82,7 @@ static inline void NorHitBite(NorOutAttack *self, unsigned int target)
         NorInc(&owner->m_unk23C);
         func_001694CC(self, 0x50);
         self->m_unk60 = 1;
-        func_001FAC60(0xBU, self->m_id, 0, 0, 0x21, target, 0);
+        damageHit(0xBU, self->m_id, 0, 0, 0x21, target, 0);
     }
 }
 
@@ -283,7 +283,7 @@ extern "C" int norSlashStep(NorOutAttack *self)
                         if (func_0016A1DC((unsigned int)self->m_id, 4, targetDog, 55.0f) != 0) {
                             self->m_unk64 = 1;
                             func_001694CC(self, 0x51);
-                            func_001FAC60(0xBU, self->m_id, 0, 0, 0x23, targetDog, 0);
+                            damageHit(0xBU, self->m_id, 0, 0, 0x23, targetDog, 0);
                         }
                     }
                 }
@@ -441,7 +441,7 @@ extern "C" int norWalkToBite(NorOutAttack *self)
                     if (func_0016A1DC((unsigned int)self->m_id, 2, targetDog, 20.0f) != 0) {
                         func_001694CC(self, 0x50);
                         self->m_unk64 = 1;
-                        func_001FAC60(0xBU, self->m_id, 0, 0, 0x21, targetDog, 0);
+                        damageHit(0xBU, self->m_id, 0, 0, 0x21, targetDog, 0);
                     }
                 }
             }
@@ -670,7 +670,7 @@ extern "C" void norBite(NorOutAttack *self)
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (++self->m_unk48 == 3) {
         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
-        func_001FAC60(0xBU, self->m_id, 0, 0, 0x22, (unsigned int)self->m_targetOid, 0);
+        damageHit(0xBU, self->m_id, 0, 0, 0x22, (unsigned int)self->m_targetOid, 0);
         self->m_unk48 = 0;
         if (--self->m_unk5C == 0) {
             self->m_step = 2;
@@ -812,11 +812,11 @@ int NorOutBitten::exec()
                 if (func_00169F94((unsigned int)self->m_id, 3, targetPc, 40.0f) != 0) {
                     self->m_unk40 = 1;
                     func_001694CC(self, 0x51);
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
                 }
             }
             if (++self->m_unk38 == 0x17) {
-                func_001FAC60(0xBU, self->m_id, 0, 0, 0x25, D_007A3354->m_oid, 0);
+                damageHit(0xBU, self->m_id, 0, 0, 0x25, D_007A3354->m_oid, 0);
                 func_00144308(0);
             }
             if (NorAnimDone(&D_007812C0, self)) {
@@ -1068,7 +1068,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                         NorInc(&((NorMain *)self->m_owner)->m_unk23C);
                         func_001694CC(self, 0x50);
                         self->m_unk3C = 1;
-                        func_001FAC60(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
+                        damageHit(0xBU, self->m_id, 0, 0, 0x24, targetPc, 0);
                     }
                 }
                 NorMain *norOwner = (NorMain *)self->m_owner;
@@ -1077,7 +1077,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                     if (func_00169F94((unsigned int)self->m_id, 4, targetDog, 65.0f) != 0) {
                         func_001694CC(self, 0x50);
                         self->m_unk40 = 1;
-                        func_001FAC60(0xBU, self->m_id, 0, 0, 0x24, targetDog, 0);
+                        damageHit(0xBU, self->m_id, 0, 0, 0x24, targetDog, 0);
                     }
                 }
             }

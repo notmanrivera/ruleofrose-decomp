@@ -110,8 +110,8 @@ void achrSetValue(ACHRstat *, int, void *);
 void movePhysicCtor(void *, unsigned int, void *);
 int objIsNearNode(unsigned int, unsigned int, const char *, float);
 void taskAddFrameFunc(int, int);
-// func_001FAC60 (the hit event) is declared in emy/emy.h.
-int func_001FBB04(TskEnemyAct *);
+// damageHit (the hit event) is declared in emy/emy.h.
+int damageFinish(TskEnemyAct *);
 
 // Functions in unk/TskEnemyMove.cpp.
 int func_001FD424(TskEnemyAct *);

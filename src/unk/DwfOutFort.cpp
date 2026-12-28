@@ -147,7 +147,7 @@ int DwfOutFort::exec()
     case 3:
         if (func_0010423C(0, 0x63) < 4) {
             func_001694CC(self, 5);
-            func_001FAC60(0xBU, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
+            damageHit(0xBU, self->m_id, 0, 0, 0xF, self->m_targetOid, 0);
             self->m_step = 4;
         }
         if (D_006E9840.getPcState() == 3 && ++self->m_unk48 > D_002F1160[self->m_unk38]) {

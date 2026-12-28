@@ -1666,14 +1666,14 @@ suspend__12TskEnemyMove = 0x00202F60; // type:func
 // resume__12TskEnemyMove: m_paused = 0, restores the motion speed m_work.m_mtnSpeed; EmyMain::pause(0)
 resume__12TskEnemyMove = 0x00202FBC; // type:func
 // unk/TskAttack.cpp, TskAttack (an enemy attack run as a GamTaskMan task, type 0x11).
-// __9TskAttackiPv: stores _vt$9TskAttack, clears the PTMF at +0x04, m_oid, then func_001F98C0(this, oid, param)
+// __9TskAttackiPv: stores _vt$9TskAttack, clears the PTMF at +0x04, m_oid, then attackInit(this, oid, param)
 __9TskAttackiPv = 0x001F985C; // type:func
 // tickTimer__9TskAttack: return m_timer-- < 1
 tickTimer__9TskAttack = 0x001F9D74; // type:func
 // create__9TskAttackiPv: news a TskAttack(oid, param) and registers it with GamTaskMan (type 0x11); DwfMain, DwfOutAtkFar
 create__9TskAttackiPv = 0x001F9D90; // type:func
 // unk/TskDamage.cpp, TskDamage (an enemy's damage reaction run as a GamTaskMan task, type 0x12).
-// __9TskDamageiPvPii: stores _vt$9TskDamage, then func_001F9E58(this, args); func_001FA5BC news 0x80 bytes for it
+// __9TskDamageiPvPii: stores _vt$9TskDamage, then damageCtor(this, args); damageStart news 0x80 bytes for it
 __9TskDamageiPvPii = 0x001F9E38; // type:func
 // unk/TskMsgMan.cpp, TskGenFrameFunc.
 // __15TskGenFrameFunciPvi: stores param at +0x10 and _vt$15TskGenFrameFunc; mode 1 loads the PTMF at +0x08 from D_002FE588; TskSnd news one
@@ -4066,3 +4066,16 @@ objTurnByMotion = 0x001F13A8; // type:func
 objTurnByMotions = 0x001F14CC; // type:func
 objTurnToByMotion = 0x001F1670; // type:func
 tskSndCtor = 0x001F8FC0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): TskDamage: what a hit does.
+damageCtor = 0x001F9E58; // type:func
+damageStart = 0x001FA5BC; // type:func
+damagePickByMotion = 0x001FA768; // type:func
+damageKill = 0x001FA9C4; // type:func
+damageLoseLimb = 0x001FAA70; // type:func
+damageHit = 0x001FAC60; // type:func
+damageHitDog = 0x001FAE14; // type:func
+damageHitPlayer = 0x001FB084; // type:func
+damageCalcByPlayer = 0x001FB5D4; // type:func
+damageCalc = 0x001FB624; // type:func
+damageFinish = 0x001FBB04; // type:func
+attackInit = 0x001F98C0; // type:func

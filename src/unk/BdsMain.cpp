@@ -651,7 +651,7 @@ int BdsOutAtk::exec()
                 unsigned int target = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_unk3C = 1;
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
                     func_001694CC(self, 1);
                 }
             }
@@ -660,7 +660,7 @@ int BdsOutAtk::exec()
                 unsigned int target = dogOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
                     self->m_unk40 = 1;
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x1D, target, 0);
                     func_001694CC(self, 1);
                 }
             }
@@ -679,7 +679,7 @@ int BdsOutAtk::exec()
                 unsigned int target = pcOid;
                 if (func_00169F94((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_unk3C = 1;
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
                     func_001694CC(self, 1);
                 }
             }
@@ -687,7 +687,7 @@ int BdsOutAtk::exec()
                 unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
                 if (func_00169F94((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
                     self->m_unk40 = 1;
-                    func_001FAC60(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
+                    damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
                     func_001694CC(self, 1);
                 }
             }

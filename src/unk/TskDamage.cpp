@@ -17,8 +17,8 @@
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" void func_001FAE14(unsigned int, int);
-extern "C" void func_001FB084(unsigned int, int);
+extern "C" void damageHitDog(unsigned int, int);
+extern "C" void damageHitPlayer(unsigned int, int);
 
 struct TskDamageEffParam {
     int m_kind;                         // +0x00
@@ -40,8 +40,8 @@ static inline void *getEffMan(MagScene *s)
     return s->m_eff_man;
 }
 
-extern "C" void func_001F9E58(TskDamage *, int, void *, int *, int);
-extern "C" int func_001FB624(int, int, int);
+extern "C" void damageCtor(TskDamage *, int, void *, int *, int);
+extern "C" int damageCalc(int, int, int);
 extern GamTaskMan D_007A3D80;
 extern "C" void func_0014426C(int, int);
 extern "C" float func_00217F10(float, float);
@@ -54,19 +54,19 @@ extern "C" const int D_002FEEA0[];
 
 TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
 {
-    func_001F9E58(this, theOid, theArg1, theArg2, theArg3);
+    damageCtor(this, theOid, theArg1, theArg2, theArg3);
 }
 
 int emyPlaySound(unsigned int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" void achrGetValue(ACHRstat *, int, void *);
 extern "C" int sceneGetMotionNo(MagScene *, int);
-extern "C" int func_001FA768(TskDamage *task, unsigned int kind, int *part);
-extern "C" void func_001FA9C4(TskDamage *self);
+extern "C" int damagePickByMotion(TskDamage *task, unsigned int kind, int *part);
+extern "C" void damageKill(TskDamage *self);
 // Sets a damage task up: theOid is hit by theArg1 (an oid) with theArg2
 // (power, weapon, enemy type). Takes the life, picks the reaction by the
 // enemy's type and plays its cry.
-extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *theArg2, int theArg3)
+extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theArg2, int theArg3)
 {
     self->m_unk4C = theArg3;
     self->m_oid = theOid;
@@ -110,7 +110,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
     } else {
         func_00163C24(&D_007B2140, self->m_oid);
     }
-    self->m_damage = func_001FA768(self, theArg2[2], &part);
+    self->m_damage = damagePickByMotion(self, theArg2[2], &part);
     if (self->m_damage == 0) {
         if (self->m_unk40 == 2) {
             func_00163624(&D_007B2140, self->m_oid, 4);
@@ -125,7 +125,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
             self->m_unk48 -= self->m_power;
             func_001D1D5C(&D_007812C0, (unsigned int)self->m_oid, 0x1B, &self->m_unk48);
         } else {
-            func_001FA9C4(self);
+            damageKill(self);
         }
     }
     func_00163624(&D_007B2140, self->m_oid, 1);
@@ -260,7 +260,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
     emyPlaySound(self->m_oid, snd);
 }
 
-extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
+extern "C" void damageStart(int arg0, void *arg1, int *arg2, int arg3)
 {
     ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
     if (!(obj->m_flg & 0x400)) {
@@ -289,7 +289,7 @@ extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
     }
 }
 
-extern "C" int func_001FA768(TskDamage *task, unsigned int kind, int *part)
+extern "C" int damagePickByMotion(TskDamage *task, unsigned int kind, int *part)
 {
     register TskDamage *self PS2_REG("$7") = task;
     register int power PS2_REG("$16") = 0;
@@ -391,7 +391,7 @@ done:
 
 extern "C" void achrStop(ACHRstat *, int);
 extern "C" void scrKillByArg(ScrMan *, int);
-extern "C" void func_001FA9C4(TskDamage *self)
+extern "C" void damageKill(TskDamage *self)
 {
     self->m_obj->m_flg |= 0x400;
     self->m_obj->m_flg |= 0x2000;
@@ -407,7 +407,7 @@ extern "C" void func_001FA9C4(TskDamage *self)
 }
 
 extern "C" int func_0010423C(int, int);
-extern "C" int func_001FAA70(TskDamage *self)
+extern "C" int damageLoseLimb(TskDamage *self)
 {
     unsigned int arr[8];
     int count = 0;
@@ -455,7 +455,7 @@ int TskDamage::exec(int, int, void *)
     return (this->*m_func)();
 }
 
-extern "C" void func_001FAC60(unsigned int arg0, unsigned int arg1, int arg2, void *arg3, int arg4, unsigned int arg5, int arg6)
+extern "C" void damageHit(unsigned int arg0, unsigned int arg1, int arg2, void *arg3, int arg4, unsigned int arg5, int arg6)
 {
     float pos[4];
     int val;
@@ -528,13 +528,13 @@ extern "C" void func_001FAC60(unsigned int arg0, unsigned int arg1, int arg2, vo
         gamGetPos(&D_007812C0, arg5, pos);
         sp20[0] = arg2;
         sp20[1] = arg4;
-        func_001FA5BC((int)arg5, (void *)arg1, sp20, arg6);
+        damageStart((int)arg5, (void *)arg1, sp20, arg6);
         return;
     case 3:
-        func_001FAE14(arg1, arg4);
+        damageHitDog(arg1, arg4);
         return;
     case 4:
-        func_001FB084(arg1, arg4);
+        damageHitPlayer(arg1, arg4);
         break;
     }
 }
@@ -560,7 +560,7 @@ static inline bool isFlgOn(unsigned int flg, unsigned int bits)
 
 // Damage to the dog: subtracts it from the dog's HP (unless flag 0x400 makes
 // it invulnerable) and plays the hit sound for its share of the maximum HP.
-extern "C" void func_001FAE14(unsigned int attacker, int hit)
+extern "C" void damageHitDog(unsigned int attacker, int hit)
 {
     unsigned short maxHp;
     unsigned short hp;
@@ -574,7 +574,7 @@ extern "C" void func_001FAE14(unsigned int attacker, int hit)
     }
     ACHRstat *dog = game->m_dog;
     unsigned int oid = dog->getOID();
-    int damage = func_001FB624(attacker, oid, hit);
+    int damage = damageCalc(attacker, oid, hit);
     func_001D1C80(game, oid, 0x1C, &maxHp);
     func_001D1C80(game, oid, 0x1B, &hp);
     DogActor *actor = D_006E9840.m_scene.getActor(gamGetChrID(game, attacker));
@@ -617,7 +617,7 @@ extern "C" void func_001FAE14(unsigned int attacker, int hit)
     }
 }
 
-extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
+extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
 {
     unsigned short hp;
     float yaw;
@@ -628,7 +628,7 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
 #ifdef ROR_ENHANCE
     if (ror_enhance_mercy()) return;
 #endif
-    int damage = func_001FB624(theAttacker, pc->getOID(), theHit);
+    int damage = damageCalc(theAttacker, pc->getOID(), theHit);
 #ifdef ROR_ENHANCE
     damage = ror_enhance_hurt(damage);
 #endif
@@ -689,15 +689,15 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
     }
 }
 
-extern "C" int func_001FB5D4(int arg0, int arg1)
+extern "C" int damageCalcByPlayer(int arg0, int arg1)
 {
     int info[4];
 
     gamGetPcStat(&D_007812C0, 1, info);
-    return func_001FB624(info[0], arg0, arg1);
+    return damageCalc(info[0], arg0, arg1);
 }
 
-extern "C" int func_001FB624(int attacker, int target, int hit)
+extern "C" int damageCalc(int attacker, int target, int hit)
 {
     struct {
         unsigned short targetUid;
@@ -890,7 +890,7 @@ calculate:
     return damage < 0 ? 0 : damage;
 }
 
-extern "C" int func_001FBB04(TskDamage *self)
+extern "C" int damageFinish(TskDamage *self)
 {
     if (self->m_flags & 8) {
         ACHRstat *temp_v1 = self->m_obj;

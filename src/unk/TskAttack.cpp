@@ -18,13 +18,13 @@ extern TskAttackFunc D_002FEAA8;
 extern TskAttackFunc D_002FEAB0;
 extern TskAttackFunc D_002FEAB8;
 
-extern "C" void func_001F98C0(TskAttack *, int, int);
+extern "C" void attackInit(TskAttack *, int, int);
 
 TskAttack::TskAttack(int theOid, void *theParam)
 {
     memset(&m_func, 0, 8);
     m_oid = theOid;
-    func_001F98C0(this, theOid, (int)theParam);
+    attackInit(this, theOid, (int)theParam);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskAttack", D_002FEA90);
@@ -39,7 +39,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskAttack", D_002FEAB0);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskAttack", D_002FEAB8);
 
-extern "C" void func_001F98C0(TskAttack *arg0, int arg1, int arg2)
+extern "C" void attackInit(TskAttack *arg0, int arg1, int arg2)
 {
     TskAttackParam *param = (TskAttackParam *)arg2;
     float rot[4];
