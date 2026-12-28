@@ -1208,7 +1208,7 @@ extern "C" int EffLight3__vfunc_05(EffLight3 *self)
     return 1;
 }
 
-// Lights of type `group` in light set 1 (the set that func_0013FE64's mask 2
+// Lights of type `group` in light set 1 (the set that addLight's mask 2
 // adds to): record each one's index and a newly allocated light ID.
 extern "C" void light3CopyLights(EffLight3 *self, int group)
 {
@@ -1218,7 +1218,7 @@ extern "C" void light3CopyLights(EffLight3 *self, int group)
     for (int i = 0; i < 16; i++) {
         if (mask & (1 << i)) {
             self->m_entries[group][cnt][0] = i;
-            self->m_entries[group][cnt][1] = D_00298E08->func_0013FE64(group, 2);
+            self->m_entries[group][cnt][1] = D_00298E08->addLight(group, 2);
             cnt++;
         }
     }

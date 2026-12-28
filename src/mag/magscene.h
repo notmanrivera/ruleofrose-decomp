@@ -102,7 +102,7 @@ struct MagSceneMapModels {
     int m_unk4F4;                   // +0x4F4
     int m_path_num;                 // +0x4F8
     MagCamPathData **m_path;        // +0x4FC
-    int *m_lights;                  // +0x500: the pack's "_l.bin" (func_0013F658 reads it)
+    int *m_lights;                  // +0x500: the pack's "_l.bin" (loadLights reads it)
     MagTenkyu m_tenkyu;             // +0x504
     unsigned char m_unk514[0xC];
 };
@@ -597,10 +597,10 @@ public:
     void loadPcMotion(int theA, int theB, int theC);
     void loadActorMotion(int theA, int theB, int theC);
     void render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame);
-    MagLifeWindow *func_00143114(int theLevel) asm("func_00143114");
-    void func_0014313C(const BedPad &thePad0, const BedPad &thePad1) asm("func_0014313C");
-    int func_0014324C(int theLevel) asm("func_0014324C");
-    void func_00143430(int theLevel) asm("func_00143430");
+    MagLifeWindow *getDebugWindow(int theLevel) asm("getDebugWindow");
+    void updateDebugWindows(const BedPad &thePad0, const BedPad &thePad1) asm("updateDebugWindows");
+    int openDebugWindow(int theLevel) asm("openDebugWindow");
+    void closeDebugWindow(int theLevel) asm("closeDebugWindow");
     void renderPostProcess();
     void func_0013C2EC(const DogVector &thePos, const DogVector &theDir);
     void setOptions(char *theText) asm("setOptions");
@@ -620,16 +620,16 @@ public:
     int isWindowOpen(int theWindowNo);
     void func_0013F458(int theNo) asm("func_0013F458");
     void func_0013F49C(int theNo) asm("func_0013F49C");
-    void func_0013F4D0(int theNo) asm("func_0013F4D0");
-    void func_0013F528(int *theNum, int theNo);
-    void func_0013F658(int *theData) asm("func_0013F658");
-    void func_0013F8E4() asm("func_0013F8E4");
-    void func_0013FB3C(int theD, int theS) asm("func_0013FB3C");
-    void func_0013FBE4(int theLight, int theNo) asm("func_0013FBE4");
-    void func_0013F980(int theType, int theNo, int theMode, float *theColor, int theA);
-    void func_0013FA50(int theType, int theNo, int theMode, float *theColor, int theA);
-    int func_0013FE64(int theType, int theMask);
-    void func_0013FF00(int theNo);
+    void clearLightSet(int theNo) asm("clearLightSet");
+    void setLightSet(int *theNum, int theNo);
+    void loadLights(int *theData) asm("loadLights");
+    void makeAmbientSet() asm("makeAmbientSet");
+    void copyLightSet(int theD, int theS) asm("copyLightSet");
+    void setShadowLight(int theLight, int theNo) asm("setShadowLight");
+    void setLightParam(int theType, int theNo, int theMode, float *theColor, int theA);
+    void getLightParam(int theType, int theNo, int theMode, float *theColor, int theA);
+    int addLight(int theType, int theMask);
+    void removeTenkyu(int theNo);
 };
 STATIC_ASSERT(sizeof(MagScene) == 0x85500, MagScene_size);
 

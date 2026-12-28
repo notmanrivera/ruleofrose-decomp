@@ -11,7 +11,7 @@
 #include "dog/dogcamera.h"
 #include "dog/doglightpool.h"
 
-extern "C" int func_0013FE64__8MagSceneii(int, int, int);
+extern "C" int addLight__8MagSceneii(int, int, int);
 int effRand();                        // unk/Eff0.cpp
 
 struct Steam2Param {
@@ -155,7 +155,7 @@ extern "C" int init__15EffMuzzleFlash1P7Eff0Arg(EffMuzzleFlash1 *arg0, EffMuzzle
     *(int *)&arg0->m_smoke.m_offsetY = 0;
     arg0->m_flash.m_angle = ((float)(rnd * 17) * 3.14159265f) / 180.0f;
     arg0->m_smoke.m_angle = ((float)(rnd * 20) * 3.14159265f) / 180.0f;
-    int id = func_0013FE64__8MagSceneii((int)D_00298E08, 2, 3);
+    int id = addLight__8MagSceneii((int)D_00298E08, 2, 3);
     arg0->m_lightId = id;
     DogLightPoint *pt = effGetPoint(D_00298E08->m_light_pool, id);
     *(MfVec *)pt->m_pos = *(MfVec *)&arg0->m_pos;

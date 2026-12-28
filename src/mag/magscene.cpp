@@ -345,7 +345,7 @@ void MagScene::initContext()
     m_fogBlock.m_base = m_fogBlock.m_from = m_fogBlock.m_to = m_fogBlock.m_cur;
     m_fogBlock.m_frames = 0;
     m_fogBlock.m_frame = 0;
-    func_0013F4D0(-1);
+    clearLightSet(-1);
     m_life_man.init();
     m_tex_info.create(0x100);
     m_tex_info.addPicture(D_002ED500, "shadow01");
@@ -396,7 +396,7 @@ int MagScene::init(I3dDraw *theDraw)
     m_drawnFov = -1.0f;
     m_shadow_view.m_unk18 = D_002ED538.m_unk18 * m_opt_shadow_offset;
     m_shadow_view.m_unk1C = D_002ED538.m_unk1C * m_opt_shadow_offset;
-    func_0013F4D0(-1);
+    clearLightSet(-1);
     m_pc.m_scene = this;
     m_menu_no = -1;
     m_menu_ret = -1;
@@ -681,7 +681,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
     BedSubMode *sub = &m_sub_mode;
     int mode = sub->m_mode;
     if (mode == 9) {
-        func_0014313C(*thePad0, *thePad1);
+        updateDebugWindows(*thePad0, *thePad1);
     } else if (mode == 8) {
         sceneUpdateMode8(this, thePad0, thePad1);
     } else if (mode == 0) {

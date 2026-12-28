@@ -5,7 +5,7 @@
 
 #line 12
 
-MagLifeWindow *MagScene::func_00143114(int theLevel)
+MagLifeWindow *MagScene::getDebugWindow(int theLevel)
 {
     int n = m_dbg_window[theLevel];
     if (n < 0) {
@@ -20,7 +20,7 @@ MagLifeWindow *MagScene::func_00143114(int theLevel)
 
 
 
-void MagScene::func_0014313C(const BedPad &thePad0, const BedPad &thePad1)
+void MagScene::updateDebugWindows(const BedPad &thePad0, const BedPad &thePad1)
 {
     for (int i = 3; i >= 0; i--) {
         if (m_dbg_window[i] >= 0) {
@@ -34,7 +34,7 @@ void MagScene::func_0014313C(const BedPad &thePad0, const BedPad &thePad1)
 }
 
 
-int MagScene::func_0014324C(int theLevel)
+int MagScene::openDebugWindow(int theLevel)
 {
     ASSERT(m_dbg_window[theLevel] < 0);
     int n;
@@ -79,7 +79,7 @@ int MagScene::func_0014324C(int theLevel)
 
 
 
-void MagScene::func_00143430(int theLevel)
+void MagScene::closeDebugWindow(int theLevel)
 {
     ASSERT(m_dbg_window[theLevel] >= 0);
     sceneCloseWindow(this, m_dbg_window[theLevel]);

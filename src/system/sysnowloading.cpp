@@ -365,9 +365,9 @@ extern "C" int func_0020544C()
     memcpy(c0, D_002FF8F0, sizeof(c0));
     memcpy(c1, D_002FF900, sizeof(c1));
     D_006E9840.setLightSet(1, 1, 1, 1, 1, 1, 0);
-    scene->func_0013F980(0, 0, 2, c0, 0);
-    scene->func_0013F980(1, 0, 1, c1, 0);
-    scene->func_0013F980(1, 0, 2, c0, 0);
+    scene->setLightParam(0, 0, 2, c0, 0);
+    scene->setLightParam(1, 0, 1, c1, 0);
+    scene->setLightParam(1, 0, 2, c0, 0);
     func_001D2724(&D_007812C0, 1, 0);
     return 0;
 }
@@ -587,142 +587,142 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
     case 0:
         break;
     case 1:
-        D_006E9840.getScene()->func_0013F980(0, 0, 2, theVal, 0);
+        D_006E9840.getScene()->setLightParam(0, 0, 2, theVal, 0);
         break;
     case 10:
-        D_006E9840.getScene()->func_0013F980(1, theNo, 1, theVal, 0);
+        D_006E9840.getScene()->setLightParam(1, theNo, 1, theVal, 0);
         break;
     case 11:
-        D_006E9840.getScene()->func_0013F980(1, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->setLightParam(1, theNo, 2, theVal, 0);
         break;
     case 20:
-        D_006E9840.getScene()->func_0013F980(2, theNo, 0, theVal, 0);
+        D_006E9840.getScene()->setLightParam(2, theNo, 0, theVal, 0);
         break;
     case 21:
-        D_006E9840.getScene()->func_0013F980(2, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->setLightParam(2, theNo, 2, theVal, 0);
         break;
     case 30:
-        D_006E9840.getScene()->func_0013F980(3, theNo, 1, theVal, 0);
+        D_006E9840.getScene()->setLightParam(3, theNo, 1, theVal, 0);
         break;
     case 31:
-        D_006E9840.getScene()->func_0013F980(3, theNo, 0, theVal, 0);
+        D_006E9840.getScene()->setLightParam(3, theNo, 0, theVal, 0);
         break;
     case 32:
-        D_006E9840.getScene()->func_0013F980(3, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->setLightParam(3, theNo, 2, theVal, 0);
         break;
     case 33:
-        D_006E9840.getScene()->func_0013F980(3, theNo, 5, theVal, 0);
+        D_006E9840.getScene()->setLightParam(3, theNo, 5, theVal, 0);
         break;
     case 40:
-        D_006E9840.getScene()->func_0013F980(4, theNo, 1, theVal, 0);
+        D_006E9840.getScene()->setLightParam(4, theNo, 1, theVal, 0);
         break;
     case 41:
-        D_006E9840.getScene()->func_0013F980(4, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->setLightParam(4, theNo, 2, theVal, 0);
         break;
     case 42:
-        D_006E9840.getScene()->func_0013F980(4, theNo, 3, theVal, 0);
+        D_006E9840.getScene()->setLightParam(4, theNo, 3, theVal, 0);
         break;
     case 50:
-        D_006E9840.getScene()->func_0013F980(5, theNo, 0, theVal, 0);
+        D_006E9840.getScene()->setLightParam(5, theNo, 0, theVal, 0);
         break;
     case 51:
-        D_006E9840.getScene()->func_0013F980(5, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->setLightParam(5, theNo, 2, theVal, 0);
         break;
     case 52:
-        D_006E9840.getScene()->func_0013F980(5, theNo, 4, theVal, 0);
+        D_006E9840.getScene()->setLightParam(5, theNo, 4, theVal, 0);
         break;
     case 70:
-        D_006E9840.getScene()->func_0013F980(0, 0, 2, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(0, 0, 2, theVal, theVal2);
         break;
     case 71:
-        D_006E9840.getScene()->func_0013F980(1, theNo, 1, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(1, theNo, 1, theVal, theVal2);
         break;
     case 72:
-        D_006E9840.getScene()->func_0013F980(1, theNo, 2, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(1, theNo, 2, theVal, theVal2);
         break;
     case 73:
-        D_006E9840.getScene()->func_0013F980(2, theNo, 0, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(2, theNo, 0, theVal, theVal2);
         break;
     case 74:
-        D_006E9840.getScene()->func_0013F980(2, theNo, 2, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(2, theNo, 2, theVal, theVal2);
         break;
     case 75:
-        D_006E9840.getScene()->func_0013F980(3, theNo, 1, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(3, theNo, 1, theVal, theVal2);
         break;
     case 76:
-        D_006E9840.getScene()->func_0013F980(3, theNo, 0, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(3, theNo, 0, theVal, theVal2);
         break;
     case 77:
-        D_006E9840.getScene()->func_0013F980(3, theNo, 2, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(3, theNo, 2, theVal, theVal2);
         break;
     case 78:
-        D_006E9840.getScene()->func_0013F980(3, theNo, 5, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(3, theNo, 5, theVal, theVal2);
         break;
     case 79:
-        D_006E9840.getScene()->func_0013F980(4, theNo, 1, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(4, theNo, 1, theVal, theVal2);
         break;
     case 80:
-        D_006E9840.getScene()->func_0013F980(4, theNo, 2, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(4, theNo, 2, theVal, theVal2);
         break;
     case 81:
-        D_006E9840.getScene()->func_0013F980(4, theNo, 3, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(4, theNo, 3, theVal, theVal2);
         break;
     case 82:
-        D_006E9840.getScene()->func_0013F980(5, theNo, 0, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(5, theNo, 0, theVal, theVal2);
         break;
     case 83:
-        D_006E9840.getScene()->func_0013F980(5, theNo, 2, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(5, theNo, 2, theVal, theVal2);
         break;
     case 84:
-        D_006E9840.getScene()->func_0013F980(5, theNo, 4, theVal, theVal2);
+        D_006E9840.getScene()->setLightParam(5, theNo, 4, theVal, theVal2);
         break;
     case 100:
-        D_006E9840.getScene()->func_0013FA50(0, 0, 2, theVal, 0);
+        D_006E9840.getScene()->getLightParam(0, 0, 2, theVal, 0);
         break;
     case 110:
-        D_006E9840.getScene()->func_0013FA50(1, theNo, 1, theVal, 0);
+        D_006E9840.getScene()->getLightParam(1, theNo, 1, theVal, 0);
         break;
     case 111:
-        D_006E9840.getScene()->func_0013FA50(1, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->getLightParam(1, theNo, 2, theVal, 0);
         break;
     case 120:
-        D_006E9840.getScene()->func_0013FA50(2, theNo, 0, theVal, 0);
+        D_006E9840.getScene()->getLightParam(2, theNo, 0, theVal, 0);
         break;
     case 121:
-        D_006E9840.getScene()->func_0013FA50(2, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->getLightParam(2, theNo, 2, theVal, 0);
         break;
     case 130:
-        D_006E9840.getScene()->func_0013FA50(3, theNo, 1, theVal, 0);
+        D_006E9840.getScene()->getLightParam(3, theNo, 1, theVal, 0);
         break;
     case 131:
-        D_006E9840.getScene()->func_0013FA50(3, theNo, 0, theVal, 0);
+        D_006E9840.getScene()->getLightParam(3, theNo, 0, theVal, 0);
         break;
     case 132:
-        D_006E9840.getScene()->func_0013FA50(3, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->getLightParam(3, theNo, 2, theVal, 0);
         break;
     case 133:
-        D_006E9840.getScene()->func_0013FA50(3, theNo, 5, theVal, 0);
+        D_006E9840.getScene()->getLightParam(3, theNo, 5, theVal, 0);
         break;
     case 140:
-        D_006E9840.getScene()->func_0013FA50(4, theNo, 1, theVal, 0);
+        D_006E9840.getScene()->getLightParam(4, theNo, 1, theVal, 0);
         break;
     case 141:
-        D_006E9840.getScene()->func_0013FA50(4, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->getLightParam(4, theNo, 2, theVal, 0);
         break;
     case 142:
-        D_006E9840.getScene()->func_0013FA50(4, theNo, 3, theVal, 0);
+        D_006E9840.getScene()->getLightParam(4, theNo, 3, theVal, 0);
         break;
     case 150:
-        D_006E9840.getScene()->func_0013FA50(5, theNo, 0, theVal, 0);
+        D_006E9840.getScene()->getLightParam(5, theNo, 0, theVal, 0);
         break;
     case 151:
-        D_006E9840.getScene()->func_0013FA50(5, theNo, 2, theVal, 0);
+        D_006E9840.getScene()->getLightParam(5, theNo, 2, theVal, 0);
         break;
     case 152:
-        D_006E9840.getScene()->func_0013FA50(5, theNo, 4, theVal, 0);
+        D_006E9840.getScene()->getLightParam(5, theNo, 4, theVal, 0);
         break;
     case 160:
-        D_006E9840.getScene()->func_0013FA50(0, 0, 2, theVal, theVal2);
+        D_006E9840.getScene()->getLightParam(0, 0, 2, theVal, theVal2);
         break;
     case 300:
         D_006E9840.setActorLight(func_001CBE38(&D_007812C0, (unsigned int)theVal), theVal2);

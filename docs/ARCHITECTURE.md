@@ -395,7 +395,7 @@ read from the draft; the names in brackets are ours **[I]**:
 | 6 (camera move) | lives with mask 1, the player, then the listener is moved around the player's actor | |
 | 7 (menu open) | lives with mask 1, flagged actors, the open menu's `processPad(pad0)` (slot 12, [section 13](#13-menus)) | |
 | 8 | lives with mask 4 and the listener transform (`sceneUpdateMode8`, line 680, matched); pushed by `scenePushMode8` (line 664) | pops back |
-| 9 (debug) | the debug scene (`func_0014313C`, `mag/magscenedebug`) | |
+| 9 (debug) | the debug scene (`updateDebugWindows`, `mag/magscenedebug`) | |
 
 `sceneUpdateActors` (`src/mag/magscene.cpp:645`) updates the actors: for each
 of the 128 slots that holds a loaded model it runs

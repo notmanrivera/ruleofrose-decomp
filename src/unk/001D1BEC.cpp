@@ -253,21 +253,21 @@ extern "C" void func_001D2494(GamMan *arg0, int arg1)
 {
     switch (arg1) {
     case 0:
-        getMagScene(&D_006E9840)->func_0013FB3C(7, 0);
+        getMagScene(&D_006E9840)->copyLightSet(7, 0);
         if (arg0->m_sysFlg & 0x04000000) {
-            getMagScene(&D_006E9840)->func_0013FB3C(6, 1);
+            getMagScene(&D_006E9840)->copyLightSet(6, 1);
             arg0->m_sysFlg |= 0x10000000;
         }
         arg0->m_sysFlg |= 0x08000000;
         break;
     case 1:
         if (arg0->m_sysFlg & 0x04000000) {
-            getMagScene(&D_006E9840)->func_0013FB3C(6, 1);
+            getMagScene(&D_006E9840)->copyLightSet(6, 1);
             arg0->m_sysFlg |= 0x10000000;
         }
         break;
     case 2:
-        getMagScene(&D_006E9840)->func_0013FB3C(7, 0);
+        getMagScene(&D_006E9840)->copyLightSet(7, 0);
         arg0->m_sysFlg |= 0x08000000;
         break;
     }
@@ -278,20 +278,20 @@ extern "C" void func_001D25E4(GamMan *arg0, int arg1)
     switch (arg1) {
     case 0:
         if (arg0->m_sysFlg & 0x08000000) {
-            getMagScene(&D_006E9840)->func_0013FB3C(arg1, 7);
+            getMagScene(&D_006E9840)->copyLightSet(arg1, 7);
         }
         if (arg0->m_sysFlg & 0x10000000) {
-            return getMagScene(&D_006E9840)->func_0013FB3C(1, 6);
+            return getMagScene(&D_006E9840)->copyLightSet(1, 6);
         }
         return;
     case 1:
         if (arg0->m_sysFlg & 0x10000000) {
-            return getMagScene(&D_006E9840)->func_0013FB3C(arg1, 6);
+            return getMagScene(&D_006E9840)->copyLightSet(arg1, 6);
         }
         break;
     case 2:
         if (arg0->m_sysFlg & 0x08000000) {
-            getMagScene(&D_006E9840)->func_0013FB3C(0, 7);
+            getMagScene(&D_006E9840)->copyLightSet(0, 7);
         }
         break;
     }
@@ -313,7 +313,7 @@ extern "C" void func_001D2724(GamMan *arg0, unsigned int arg1, int arg2)
         arg0->m_sysFlg |= 0x10000000;
         break;
     }
-    getMagScene(&D_006E9840)->func_0013FB3C(arg1, arg2);
+    getMagScene(&D_006E9840)->copyLightSet(arg1, arg2);
 }
 
 static inline float wrapAngle(float a)

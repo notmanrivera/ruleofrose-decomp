@@ -22,7 +22,7 @@ extern BedMemory D_006E9800;        // the global heap
 
 // 0x0013FE64: gives every light set in theMask the light theType (a new one
 // from the pool at +0x2050); returns its id, or < 0.
-int MagScene::func_0013FE64(int theType, int theMask)
+int MagScene::addLight(int theType, int theMask)
 {
     DogLightPool *pool = m_light_pool;
     int id = pool->allocID(theType);
@@ -39,7 +39,7 @@ int MagScene::func_0013FE64(int theType, int theMask)
 }
 
 // 0x0013FF00: frees slot theNo: its model and the textures it used.
-void MagScene::func_0013FF00(int theNo)
+void MagScene::removeTenkyu(int theNo)
 {
     MagTenkyu *s = &m_map[theNo].m_tenkyu;
     if (s->m_root) {

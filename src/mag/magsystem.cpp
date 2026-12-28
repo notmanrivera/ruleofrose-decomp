@@ -681,7 +681,7 @@ void MagSystem::setLightSet(int theA, int theB, int theC, int, int, int, int the
 {
     int param[6];
     param[0] = theA; param[1] = theB; param[2] = theC; param[3] = 0; param[4] = 0; param[5] = 0;
-    m_scene.func_0013F528(param, theG);
+    m_scene.setLightSet(param, theG);
 }
 
 
@@ -710,18 +710,18 @@ void MagSystem::setLightSet(int theA, int theB, int theC, int, int, int, int the
 // 0x00117FC4
 void MagSystem::addLight(unsigned int theType, int theA, float *theColor0, float *theColor1)
 {
-    int no = m_scene.func_0013FE64(theType, theA);
+    int no = m_scene.addLight(theType, theA);
     if (no < 0) {
         return;
     }
-    m_scene.func_0013F980(theType, no, 2, theColor0, -1);
+    m_scene.setLightParam(theType, no, 2, theColor0, -1);
     switch (theType) {
     case 0:
         break;
     case 1:
-        return m_scene.func_0013F980(1, no, 1, theColor1, -1);
+        return m_scene.setLightParam(1, no, 1, theColor1, -1);
     case 2:
-        return m_scene.func_0013F980(2, no, 0, theColor1, -1);
+        return m_scene.setLightParam(2, no, 0, theColor1, -1);
     default:
         ASSERT(0);
         break;
@@ -1240,7 +1240,7 @@ void MagSystem::setLightParam(int theType, int theNo, int theMode, float r, floa
     c[1] = g;
     c[2] = b;
     c[3] = a;
-    m_scene.func_0013F980(theType, theNo, theMode, c, -1);
+    m_scene.setLightParam(theType, theNo, theMode, c, -1);
 }
 
 // 0x001188E4
@@ -1248,7 +1248,7 @@ void MagSystem::getLightParam(int theType, int theNo, int theMode, float *r, flo
                               float *a)
 {
     float c[4];
-    m_scene.func_0013FA50(theType, theNo, theMode, c, -1);
+    m_scene.getLightParam(theType, theNo, theMode, c, -1);
     *r = c[0];
     *g = c[1];
     *b = c[2];

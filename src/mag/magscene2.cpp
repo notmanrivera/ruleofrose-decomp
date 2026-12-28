@@ -306,7 +306,7 @@ extern "C" void func_00215BB4(float *);
 extern "C" void sceneSetFarClip(MagScene *, float);
 extern "C" void sceneFadeFog(MagScene *, MagFogParam *, int);
 extern "C" int func_0017C1F4(SctMap *, SctMapHeader *, int);
-extern "C" void func_00140030(MagScene *, int, BedPfh *, I3dDraw *);
+extern "C" void sceneLoadTenkyu(MagScene *, int, BedPfh *, I3dDraw *);
 void utlStrCopy(char *, int, const char *);
 void utlStrJoin(char *, int, const char *, const char *);
 extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, int theNo, int theData, int theCopy)
@@ -444,7 +444,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
         self->m_tex_info.sendToDraw(theDraw);
     }
     if (theDraw) {
-        func_00140030(self, no, &pack, theDraw);
+        sceneLoadTenkyu(self, no, &pack, theDraw);
     }
 
     i = pack.getIndex("sector.sec");
@@ -460,9 +460,9 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
     func_00215BB4(center);
     map->m_data = theCopy ? p : 0;
     if (map->m_lights) {
-        self->func_0013F658(map->m_lights);
+        self->loadLights(map->m_lights);
     }
-    self->func_0013F8E4();
+    self->makeAmbientSet();
     sceneResetForMap(self);
     // FILLER, ours, not the game's: it has no effect. The order of the last
     // func_0021A828 call's arguments shows that the original used &radius
@@ -542,7 +542,7 @@ extern "C" void sceneRemoveMap(MagScene *self, int theNo)
             self->m_map[theNo].m_data = 0;
         }
         self->m_map[theNo].m_unk4F0 = -1;
-        self->func_0013FF00(theNo);
+        self->removeTenkyu(theNo);
         release__6SctMap(&self->m_sctMap);
     }
 }

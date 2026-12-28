@@ -179,7 +179,7 @@ extern "C" float func_001044B8(float, float);
 extern "C" int addLight__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
 extern "C" void func_0012A7CC(MagLifeBwnCtrl *);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
-extern "C" int func_0013F528__8MagScenePii(void *, int *, int);
+extern "C" int setLightSet__8MagScenePii(void *, int *, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00145760(HfmMain *);
 extern "C" int func_00145788(HfmMain *);
@@ -321,7 +321,7 @@ extern "C" int func_0014499C(HfmCmdArg *arg0)
     arr[3] = 0;
     arr[4] = 0;
     arr[5] = 0;
-    func_0013F528__8MagScenePii(D_006E9840.getScene(), arr, arg0->m_arg1);
+    setLightSet__8MagScenePii(D_006E9840.getScene(), arr, arg0->m_arg1);
     return 0;
 }
 

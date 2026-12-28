@@ -1436,7 +1436,7 @@ int TskAttach::exec(int, int, void *)
     struct { char pad0[48]; int sp30; } stack;
 
     D_006E9840.getActorNodeMatrix(arg0->m_chrID, (tag_I3dMatrixF4x4_s *)&stack, arg0->m_nodeName);
-    D_006E9840.m_scene.func_0013F980(2, arg0->m_attachID, 0, (float *)&stack.sp30, 0);
+    D_006E9840.m_scene.setLightParam(2, arg0->m_attachID, 0, (float *)&stack.sp30, 0);
     return 0;
 }
 

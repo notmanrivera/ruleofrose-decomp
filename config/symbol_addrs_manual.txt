@@ -420,10 +420,10 @@ renderPostProcess__8MagScene = 0x0013C29C; // type:func
 func_0013C2EC__8MagSceneRC9DogVectorT1 = 0x0013C2EC; // type:func
 setCameraMode__8MagSceneiiPi = 0x0013CAF0; // type:func
 getCameraMode__8MagScenePi = 0x0013D5AC; // type:func
-func_0013F528__8MagScenePii = 0x0013F528; // type:func
-func_0013F980__8MagSceneiiiPfi = 0x0013F980; // type:func
-func_0013FA50__8MagSceneiiiPfi = 0x0013FA50; // type:func
-func_0013FE64__8MagSceneii = 0x0013FE64; // type:func
+setLightSet__8MagScenePii = 0x0013F528; // type:func
+setLightParam__8MagSceneiiiPfi = 0x0013F980; // type:func
+getLightParam__8MagSceneiiiPfi = 0x0013FA50; // type:func
+addLight__8MagSceneii = 0x0013FE64; // type:func
 // mag/maglifepcmove.cpp: a MagLifePC method (MagSystem calls it on the
 // scene's player, +0x2ADC0 of MagScene, whose termWorld__9MagLifePC
 // mag/magscene2 calls on the same address).
@@ -530,7 +530,7 @@ motFindName__FiPCc = 0x0021641C; // type:func size:0x80
 motGetName2__FiPciii = 0x0021649C; // type:func size:0xFC
 motFunc5__Fv = 0x00216598; // type:func size:0x28
 motGetName3__FiPciii = 0x002165C0; // type:func size:0xD0
-func_0013FF00__8MagScenei = 0x0013FF00; // type:func size:0x130
+removeTenkyu__8MagScenei = 0x0013FF00; // type:func size:0x130
 // game/gamman: a switch whose cases each end in a return, so splat took every
 // case for a function, and named them from the jump table as labels, which
 // the old assembler rejects in an INCLUDE_ASM (.end without .ent). The last
@@ -2659,3 +2659,14 @@ sceneFindCameraPathPoint = 0x0013DFE0; // type:func
 sceneInterpolateCameraPath = 0x0013E190; // type:func
 sceneAimCamera = 0x0013E2EC; // type:func
 camCodeToAngles = 0x0013E4C0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Lights, sky and debug windows of the scene.
+clearLightSet = 0x0013F4D0; // type:func
+loadLights = 0x0013F658; // type:func
+makeAmbientSet = 0x0013F8E4; // type:func
+copyLightSet = 0x0013FB3C; // type:func
+setShadowLight = 0x0013FBE4; // type:func
+sceneLoadTenkyu = 0x00140030; // type:func
+getDebugWindow = 0x00143114; // type:func
+updateDebugWindows = 0x0014313C; // type:func
+openDebugWindow = 0x0014324C; // type:func
+closeDebugWindow = 0x00143430; // type:func

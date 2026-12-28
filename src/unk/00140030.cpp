@@ -13,7 +13,7 @@ extern "C" void tenkyuInitMotion(MagScene *arg0, MagTenkyu *arg1, void *arg2);
 
 // Loads "tenkyu.rpk" of thePack into map slot theNo: its model and, when the
 // pack starts with a motion, the node animation.
-extern "C" void func_00140030(MagScene *self, int theNo, BedPfh *thePack, I3dDraw *theDraw)
+extern "C" void sceneLoadTenkyu(MagScene *self, int theNo, BedPfh *thePack, I3dDraw *theDraw)
 {
     int i = thePack->getIndex("tenkyu.rpk");
     if (i == -1) {

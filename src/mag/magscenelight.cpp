@@ -54,7 +54,7 @@ void MagScene::func_0013F49C(int theNo)
 
 
 
-void MagScene::func_0013F4D0(int theNo)
+void MagScene::clearLightSet(int theNo)
 {
     ASSERT(theNo < (8));
     ((DogLightPool *)m_light_pool)->clearSet(theNo);
@@ -85,7 +85,7 @@ void MagScene::func_0013F4D0(int theNo)
 
 
 
-void MagScene::func_0013F528(int *theNum, int theNo)
+void MagScene::setLightSet(int *theNum, int theNo)
 {
     ASSERT(theNo < (8));
 
@@ -93,13 +93,13 @@ void MagScene::func_0013F528(int *theNum, int theNo)
     ((DogLightPool *)m_light_pool)->setSet(theNo, theNum);
     if (theNo == 0) {
         if (theNum[2] > 0) {
-            return func_0013FBE4(2, 0);
+            return setShadowLight(2, 0);
         } else if (theNum[3] > 0) {
-            return func_0013FBE4(3, 0);
+            return setShadowLight(3, 0);
         } else if (theNum[5] > 0) {
-            return func_0013FBE4(5, 0);
+            return setShadowLight(5, 0);
         } else if (theNum[1] > 0) {
-            func_0013FBE4(1, 0);
+            setShadowLight(1, 0);
         }
     }
 }
@@ -129,7 +129,7 @@ void MagScene::func_0013F528(int *theNum, int theNo)
 
 
 
-void MagScene::func_0013F658(int *theData)
+void MagScene::loadLights(int *theData)
 {
     ASSERT(theData);
     DogLightPool *pool = (DogLightPool *)m_light_pool;
@@ -149,7 +149,7 @@ void MagScene::func_0013F658(int *theData)
     color[3] = 1.0f;
     p += 4;
     func_00215BB4(color);
-    func_0013F980(0, id, 2, color, -1);
+    setLightParam(0, id, 2, color, -1);
     if (numDirect > 0) {
         int id1 = pool->allocID(1);
         pool->setID(1, 1, id1);
@@ -158,10 +158,10 @@ void MagScene::func_0013F658(int *theData)
         color[2] = p[2];
         color[3] = 0.0f;
         func_00215BB4(color);
-        func_0013F980(1, id1, 2, color, -1);
-        func_0013F980(1, id1, 1, (float *)(theData + 11), -1);
+        setLightParam(1, id1, 2, color, -1);
+        setLightParam(1, id1, 1, (float *)(theData + 11), -1);
         if (shadow == 0) {
-            func_0013FBE4(1, id1);
+            setShadowLight(1, id1);
         }
         p += 8;
         shadow--;
@@ -175,23 +175,23 @@ void MagScene::func_0013F658(int *theData)
         color[2] = p[2] * f;
         color[3] = 0.0f;
         func_00215BB4(color);
-        func_0013F980(2, id2, 2, color, -1);
-        func_0013F980(2, id2, 0, p + 3, -1);
+        setLightParam(2, id2, 2, color, -1);
+        setLightParam(2, id2, 0, p + 3, -1);
         if (shadow == 0) {
-            func_0013FBE4(2, id2);
+            setShadowLight(2, id2);
         }
         shadow--;
         p += 8;
     }
 }
 
-void MagScene::func_0013F8E4()
+void MagScene::makeAmbientSet()
 {
     DogLightPool *pool = (DogLightPool *)m_light_pool;
     float ambient[] = { 0.75f, 0.75f, 0.75f, 1.0f };
     int id = pool->allocID(0);
     pool->setID(6, 0, id);
-    func_0013F980(0, id, 2, ambient, -1);
+    setLightParam(0, id, 2, ambient, -1);
 }
 
 
@@ -276,7 +276,7 @@ void MagScene::func_0013F8E4()
 
 
 
-void MagScene::func_0013F980(int theType, int theID, int theMode, float *theColor, int theNo)
+void MagScene::setLightParam(int theType, int theID, int theMode, float *theColor, int theNo)
 {
     DogLightPool *pool = (DogLightPool *)m_light_pool;
     ASSERT(theNo < (8));
@@ -298,7 +298,7 @@ void MagScene::func_0013F980(int theType, int theID, int theMode, float *theColo
 
 
 
-void MagScene::func_0013FA50(int theType, int theID, int theMode, float *theA, int theNo)
+void MagScene::getLightParam(int theType, int theID, int theMode, float *theA, int theNo)
 {
     DogLightPool *pool = (DogLightPool *)m_light_pool;
     ASSERT(theNo < (8));
@@ -321,7 +321,7 @@ void MagScene::func_0013FA50(int theType, int theID, int theMode, float *theA, i
 
 
 
-void MagScene::func_0013FB3C(int theD, int theS)
+void MagScene::copyLightSet(int theD, int theS)
 {
     ASSERT(theD >=0 && theD < (8));
     ASSERT(theS >=0 && theS < (8));
@@ -348,7 +348,7 @@ static const float ShadowAmbient[4] __attribute__((aligned(16))) = { 0.0f, 0.0f,
 
 
 
-void MagScene::func_0013FBE4(int theLight, int theNo)
+void MagScene::setShadowLight(int theLight, int theNo)
 {
     ASSERT(theLight >= 0 && theLight < MAG_MAX_LIGHT_TYPE);
     ASSERT(theNo >= 0);
