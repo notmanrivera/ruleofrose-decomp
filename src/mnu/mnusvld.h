@@ -7,7 +7,7 @@
 //   size 0x8EC), and MnuMsgWin[2] (+0x1D68, ctor func_0018330C, dtor func_00183B24).
 // - 12 save slot metadata entries of stride 0x2C at +0x2508..+0x2717.
 // - Source filename string D_002F91E8 ("mnu/mnusvld.cpp") used in BedMemory::alloc
-//   and assertion checks in func_001A5AF4, func_001A6764, func_001A67D8.
+//   and assertion checks in mnuSvldInit, mnuSvldMakeData, mnuSvldReadData.
 #ifndef MNU_MNUSVLD_H
 #define MNU_MNUSVLD_H
 
@@ -99,8 +99,8 @@ struct MnuSvld : public MnuSvldBase1, public MnuSvldBase2 {
     int m_result;                       // +0x2754
     unsigned char m_pad2758[0x28];      // +0x2758..0x277F
 
-    MnuSvld() asm("func_001A59B8");
-    ~MnuSvld() asm("func_001A5A34");
+    MnuSvld() asm("mnuSvldCtor");
+    ~MnuSvld() asm("mnuSvldDtor");
 
     inline int getResult() { return m_result; }
 }; // size 0x2780

@@ -18,20 +18,20 @@ struct SndMan;
 struct MnuDlgObj;
 extern "C" int sprSetTrackNo(MnuRpk *, int, int);
 extern "C" void mnuMcdSetLoadArgs(MnuMcd *, const char *, int, void *, int, void *);
-extern "C" void func_001A7498(MnuSvld *, int, unsigned int) ASM_NOTHROW;
-extern "C" void func_001A6968(MnuSvld *, int, char *);
-extern "C" void func_001A6AB8(MnuSvld *, int, char *);
+extern "C" void mnuSvldSetRowLook(MnuSvld *, int, unsigned int) ASM_NOTHROW;
+extern "C" void mnuSvldMakeFileName(MnuSvld *, int, char *);
+extern "C" void mnuSvldFindSlotFile(MnuSvld *, int, char *);
 extern "C" int mnuMcdRequestCommand(MnuMcd *, int);
 extern "C" int sprSetMotionNo(MnuRpk *, int, int);
-extern "C" void func_001A5BF4(MnuSvld *);
-extern "C" void func_001A5C80(MnuSvld *);
-extern "C" int func_001A5D04(MnuSvld *);
-extern "C" int func_001A5D74(MnuSvld *);
-extern "C" int func_001A65F0(MnuSvld *);
-extern "C" void func_001A6BF8(MnuSvld *);
-extern "C" void func_001A6C90(MnuSvld *, int, int);
-extern "C" void func_001A6FE8(MnuSvld *);
-extern "C" void func_001A7088(MnuSvld *) ASM_NOTHROW;
+extern "C" void mnuSvldTerm(MnuSvld *);
+extern "C" void mnuSvldLoadPack(MnuSvld *);
+extern "C" int mnuSvldOpen(MnuSvld *);
+extern "C" int mnuSvldClose(MnuSvld *);
+extern "C" int mnuSvldResetCursors(MnuSvld *);
+extern "C" void mnuSvldClearSlots(MnuSvld *);
+extern "C" void mnuSvldShowRow(MnuSvld *, int, int);
+extern "C" void mnuSvldShowRows(MnuSvld *);
+extern "C" void mnuSvldReadSlots(MnuSvld *) ASM_NOTHROW;
 extern "C" void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
 extern "C" void mnuDlgFreeLines(MnuDlgObj *, char **, int);
 extern "C" void mnuDlgAllocLines(MnuDlgObj *, char **, int, int);
@@ -43,7 +43,7 @@ extern "C" int mnuRpkStep(MnuRpk *);
 extern "C" int mnuRpkTerm(MnuRpk *);
 extern "C" int mnuRpkOpenFont(MnuRpk *, const char *, int);
 extern "C" void mnuMcdMakeSums(MnuMcd *, unsigned char *);
-extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad);
+extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad);
 extern "C" void gamFadeOutIcon(GamMan *, int, int);
 extern "C" int func_001D6078(GamMan *, void *);
 extern "C" int func_001D68A0(GamMan *, void *);
@@ -343,7 +343,7 @@ MnuSvld::MnuSvld()
 {
     m_open = 0;
     m_isLoad = 1;
-    func_001A65F0(this);
+    mnuSvldResetCursors(this);
     m_active = 0;
     m_saveBuf = 0;
 }
@@ -351,7 +351,7 @@ MnuSvld::MnuSvld()
 MnuSvld::~MnuSvld()
 {
     if (m_active == 1) {
-        func_001A5BF4(this);
+        mnuSvldTerm(this);
     }
 }
 
@@ -377,14 +377,14 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F91C0);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F91D0);
 
-extern "C" void func_001A5AF4(MnuSvld *arg0, int arg1)
+extern "C" void mnuSvldInit(MnuSvld *arg0, int arg1)
 {
     MnuRpk *rpk = &arg0->m_rpk;
     mnuRpkInit(rpk, 0x49);
     rpk->setUnk8E8(1);
     arg0->m_rpk.m_loader.m_texInfo = (DogTexInfo *)arg1;
-    func_001A5D04(arg0);
-    func_001A5C80(arg0);
+    mnuSvldOpen(arg0);
+    mnuSvldLoadPack(arg0);
     rpk->setUnk8E8(1);
     mnuRpkOpenFont(rpk, "fnt16US.bin", 0);
     mnuRpkOpenFont(rpk, "fnt16US.bin", 1);
@@ -399,12 +399,12 @@ extern "C" void func_001A5AF4(MnuSvld *arg0, int arg1)
     }
 }
 
-extern "C" void func_001A5BF4(MnuSvld *arg0)
+extern "C" void mnuSvldTerm(MnuSvld *arg0)
 {
     if (arg0->m_active != 0) {
         mnuRpkTerm(&arg0->m_rpk);
         register MagSystem *sys PS2_REG("$16") = &D_006E9840;
-        func_001A5D74(arg0);
+        mnuSvldClose(arg0);
         MagScene *sc = sys->getScene();
         sceneClearPage(sc, arg0->m_winId);
         sceneCloseWindow(sc, arg0->m_winId);
@@ -415,7 +415,7 @@ extern "C" void func_001A5BF4(MnuSvld *arg0)
     }
 }
 
-extern "C" int func_001A5C78(MnuSvld *arg0)
+extern "C" int mnuSvldIsActive(MnuSvld *arg0)
 {
     return arg0->m_active;
 }
@@ -424,19 +424,19 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F91E8);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F91F8);
 
-extern "C" void func_001A5C80(MnuSvld *arg0)
+extern "C" void mnuSvldLoadPack(MnuSvld *arg0)
 {
     sprTexStartLoad(&arg0->m_rpk.m_loader, (MnuRpkEntry *)&D_002A4530, "data/mnurpk/mnusvld.rpk");
     do {
     } while (sprTexStep(&arg0->m_rpk.m_loader) == 0);
 }
 
-extern "C" int func_001A5CC4(MnuSvld *self, const BedPad *pad)
+extern "C" int mnuSvldStep(MnuSvld *self, const BedPad *pad)
 {
-    return func_001A5ED0(self, pad);
+    return mnuSvldRun(self, pad);
 }
 
-extern "C" void func_001A5CD8(MnuSvld *arg0, int arg1)
+extern "C" void mnuSvldDraw(MnuSvld *arg0, int arg1)
 {
     MnuRpk *rpk = &arg0->m_rpk;
     arg0->m_renderCtx = arg1;
@@ -446,7 +446,7 @@ extern "C" void func_001A5CD8(MnuSvld *arg0, int arg1)
     }
 }
 
-extern "C" int func_001A5D04(MnuSvld *arg0)
+extern "C" int mnuSvldOpen(MnuSvld *arg0)
 {
   if (arg0->m_open == 1)
   {
@@ -469,7 +469,7 @@ extern "C" int func_001A5D04(MnuSvld *arg0)
   return 0;
 }
 
-extern "C" int func_001A5D74(MnuSvld *arg0)
+extern "C" int mnuSvldClose(MnuSvld *arg0)
 {
     if (arg0->m_open == 0) {
         return -1;
@@ -488,7 +488,7 @@ extern "C" int func_001A5D98()
     return 0;
 }
 
-extern "C" void func_001A5DA0(MnuSvld *arg0, int show)
+extern "C" void mnuSvldShowHelp(MnuSvld *arg0, int show)
 {
     if (show != 0) {
         if (arg0->m_winShown == 0) {
@@ -524,13 +524,13 @@ extern "C" void mnuPutNoiseStateBack(MnuRpk *);
 extern "C" void mnuMcdInit(MnuMcd *, int);
 extern "C" void mnuMcdTerm(MnuMcd *);
 extern "C" void mnuMcdSetTextKind(MnuMcd *, int);
-extern "C" void func_001A665C(MnuSvld *);
-extern "C" int func_001A66F0(MnuSvld *, const BedPad *);
-extern "C" int func_001A8000(MnuSvld *, const BedPad *);
-extern "C" int func_001A8730(MnuSvld *, const BedPad *);
-extern "C" int func_001A891C(MnuSvld *, const BedPad *);
-extern "C" int func_001A8B7C(MnuSvld *, const BedPad *);
-extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
+extern "C" void mnuSvldInitSprites(MnuSvld *);
+extern "C" int mnuSvldStepSprites(MnuSvld *, const BedPad *);
+extern "C" int mnuSvldRunList(MnuSvld *, const BedPad *);
+extern "C" int mnuSvldRunCheck(MnuSvld *, const BedPad *);
+extern "C" int mnuSvldRunSave(MnuSvld *, const BedPad *);
+extern "C" int mnuSvldRunLoad(MnuSvld *, const BedPad *);
+extern "C" int mnuSvldRun(MnuSvld *self, const BedPad *pad)
 {
     int ret = 0;
 
@@ -549,7 +549,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         sys->setWindowRect(self->m_winId, 0x88, 0x1A0, 0x8001, 0x200, 0xE0);
         sceneHideWindow(scene, self->m_winId, 1);
         func_001874F4(self->m_msgWin, self->m_winId, func_001832E8(0x19), 0);
-        func_001A6BF8(self);
+        mnuSvldClearSlots(self);
         s2dMesSaveIcon(mes, 0);
         s2dMesSaveIcon(mes, 2);
         s2dMesSaveIcon(mes, 1);
@@ -579,7 +579,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         s2dMesClearFlag2(mes, 12);
         s2dMesClearFlag2(mes, 13);
         self->m_step = 1;
-        func_001A6FE8(self);
+        mnuSvldShowRows(self);
         /* fallthrough */
     }
     case 1:
@@ -596,14 +596,14 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         /* fallthrough */
     case 2:
         self->m_step = 3;
-        func_001A665C(self);
+        mnuSvldInitSprites(self);
         gamShowIcon(&D_007812C0, 5, 0, 0);
         gamShowIcon(&D_007812C0, 4, 0, 0);
         gamSetIconPos(&D_007812C0, 5, 0x11C, 0x19A);
         gamSetIconPos(&D_007812C0, 4, 0x194, 0x19A);
         /* fallthrough */
     case 3: {
-        func_001A6FE8(self);
+        mnuSvldShowRows(self);
         self->m_step = 4;
         self->m_unk24F4 = 1;
         self->m_sys = (int)MagSystem::m_current_system;
@@ -617,7 +617,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
     case 4:
         switch (self->m_mode) {
         case 0: {
-            int res = func_001A8000(self, pad);
+            int res = mnuSvldRunList(self, pad);
             switch (res) {
             case 0:
                 break;
@@ -637,7 +637,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
             break;
         }
         case 1: {
-            int res = func_001A8730(self, pad);
+            int res = mnuSvldRunCheck(self, pad);
             switch (res) {
             case 0:
             case 1:
@@ -649,7 +649,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
             break;
         }
         case 2: {
-            int res = func_001A891C(self, pad);
+            int res = mnuSvldRunSave(self, pad);
             switch (res) {
             case 0:
                 break;
@@ -663,7 +663,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
             break;
         }
         case 3: {
-            int res = func_001A8B7C(self, pad);
+            int res = mnuSvldRunLoad(self, pad);
             switch (res) {
             case 0:
                 break;
@@ -681,7 +681,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
             break;
         }
         mnuMcdStep(&self->m_mcd, pad);
-        func_001A66F0(self, pad);
+        mnuSvldStepSprites(self, pad);
         break;
     case 6:
         requestFadeOut(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
@@ -743,14 +743,14 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
     return ret;
 }
 
-extern "C" int func_001A65F0(MnuSvld *arg0)
+extern "C" int mnuSvldResetCursors(MnuSvld *arg0)
 {
     int i;
 
     for (i = 0; i < 9; i++) {
         arg0->m_cursor[i] = 0;
     }
-    func_001A6BF8(arg0);
+    mnuSvldClearSlots(arg0);
     arg0->m_max[1] = 0xC;
     arg0->m_max[2] = 5;
     arg0->m_max[8] = 0x24;
@@ -758,7 +758,7 @@ extern "C" int func_001A65F0(MnuSvld *arg0)
     return 0;
 }
 
-extern "C" void func_001A665C(MnuSvld *arg0)
+extern "C" void mnuSvldInitSprites(MnuSvld *arg0)
 {
     MnuRpk *rpk = &arg0->m_rpk;
     arg0->m_sys = _9MagSystem$m_current_system;
@@ -775,7 +775,7 @@ extern "C" void func_001A665C(MnuSvld *arg0)
     rpk->setUnk04(1);
 }
 
-extern "C" int func_001A66F0(MnuSvld *arg0, const BedPad *)
+extern "C" int mnuSvldStepSprites(MnuSvld *arg0, const BedPad *)
 {
     func_001874AC(arg0->m_msgWin);
     mnuRpkStep(&arg0->m_rpk);
@@ -787,7 +787,7 @@ extern "C" int func_001A66F0(MnuSvld *arg0, const BedPad *)
     return 0;
 }
 
-extern "C" void *func_001A6764(MnuSvld *arg0)
+extern "C" void *mnuSvldMakeData(MnuSvld *arg0)
 {
     if (arg0->m_saveBuf == 0) {
         func_002155F4(D_002F91E8, 0x2C4, D_002F91F8);
@@ -798,7 +798,7 @@ extern "C" void *func_001A6764(MnuSvld *arg0)
     return arg0->m_saveBuf;
 }
 
-extern "C" int func_001A67D8(MnuSvld *arg0)
+extern "C" int mnuSvldReadData(MnuSvld *arg0)
 {
     if (arg0->m_saveBuf == 0) {
         func_002155F4(D_002F91E8, 0x2D7, D_002F91F8);
@@ -807,12 +807,12 @@ extern "C" int func_001A67D8(MnuSvld *arg0)
     return 1;
 }
 
-extern "C" int func_001A6830(MnuSvld *arg0, int arg1)
+extern "C" int mnuSvldHasData(MnuSvld *arg0, int arg1)
 {
     return (unsigned int)(~arg0->m_slots[arg1].m_status) >> 31;
 }
 
-extern "C" void func_001A6858(MnuSvld *arg0, int arg1, char *arg2)
+extern "C" void mnuSvldGetSlotPath(MnuSvld *arg0, int arg1, char *arg2)
 {
     sprintf(
         arg2, D_002F9248, D_002F9268, D_002F9278,
@@ -825,7 +825,7 @@ extern "C" void func_001A6858(MnuSvld *arg0, int arg1, char *arg2)
     );
 }
 
-extern "C" void func_001A68E0(MnuSvld *arg0, int arg1, char *arg2)
+extern "C" void mnuSvldGetSlotPath2(MnuSvld *arg0, int arg1, char *arg2)
 {
     sprintf(
         arg2, D_002F9248, D_002F9268, D_002F9278,
@@ -838,7 +838,7 @@ extern "C" void func_001A68E0(MnuSvld *arg0, int arg1, char *arg2)
     );
 }
 
-extern "C" void func_001A6968(MnuSvld *arg0, int arg1, char *arg2)
+extern "C" void mnuSvldMakeFileName(MnuSvld *arg0, int arg1, char *arg2)
 {
     int secs = 0;
     int chapter = 0;
@@ -882,7 +882,7 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9268);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9278);
 
-extern "C" void func_001A6AB8(MnuSvld *arg0, int arg1, char *arg2)
+extern "C" void mnuSvldFindSlotFile(MnuSvld *arg0, int arg1, char *arg2)
 {
     int d1 = arg1 / 10;
     int d0 = arg1 % 10;
@@ -904,7 +904,7 @@ extern "C" void func_001A6AB8(MnuSvld *arg0, int arg1, char *arg2)
     }
 }
 
-extern "C" void func_001A6BF8(MnuSvld *arg0)
+extern "C" void mnuSvldClearSlots(MnuSvld *arg0)
 {
     for (int i = 0; i < 12; i++) {
         arg0->m_slots[i].m_status = -1;
@@ -990,7 +990,7 @@ static inline void svldSprText(MnuRpk *rpk, int no, char *text)
     rpk->m_sprTbl[no].m_text = text;
 }
 
-extern "C" void func_001A6C90(MnuSvld *self, int row, int slot)
+extern "C" void mnuSvldShowRow(MnuSvld *self, int row, int slot)
 {
     MnuRpk *rpk = &self->m_rpk;
     svldSprPalette(rpk, row + 0x29, (unsigned int *)&D_002A7460);
@@ -1036,16 +1036,16 @@ extern "C" void func_001A6C90(MnuSvld *self, int row, int slot)
     }
 }
 
-extern "C" void func_001A6FE8(MnuSvld *arg0)
+extern "C" void mnuSvldShowRows(MnuSvld *arg0)
 {
     int i;
 
     for (i = 0; i < arg0->m_max[1]; i++) {
-        func_001A6C90(arg0, i, i);
+        mnuSvldShowRow(arg0, i, i);
     }
 }
 
-extern "C" int func_001A7040(unsigned char arg0)
+extern "C" int mnuSvldFromBcd(unsigned char arg0)
 {
     unsigned int temp_v0;
 
@@ -1053,7 +1053,7 @@ extern "C" int func_001A7040(unsigned char arg0)
     return ((temp_v0 >> 4) * 0xA) + (temp_v0 & 0xF);
 }
 
-extern "C" int func_001A7060(int arg0)
+extern "C" int mnuSvldToBcd(int arg0)
 {
     return ((arg0 / 10) * 0x10) + (arg0 % 10);
 }
@@ -1068,13 +1068,13 @@ static inline unsigned char svldSec(const McdMan *card, int idx) { if (idx >= ca
 struct SvldClock { unsigned char stat, second, minute, hour, pad, day, month, year; };
 extern "C" int atoi(const char *);
 extern "C" void sceScfGetLocalTimefromRTC(SvldClock *);
-extern "C" void func_001A7088(MnuSvld *arg0)
+extern "C" void mnuSvldReadSlots(MnuSvld *arg0)
 {
     int menu = 1;
     int values[5];
     char digits[3];
     SvldClock rtc;
-    func_001A6BF8(arg0);
+    mnuSvldClearSlots(arg0);
     if (mnuMcdGetFileNum(&arg0->m_mcd) > 0) {
         for (int i = 0; i < mnuMcdGetFileNum(&arg0->m_mcd); i++) {
             const char *name = ((const MnuMcd &)arg0->m_mcd).m_card.getName(i);
@@ -1104,19 +1104,19 @@ extern "C" void func_001A7088(MnuSvld *arg0)
                         arg0->m_slots[values[0]].m_hours = values[3];
                         arg0->m_slots[values[0]].m_minutes = values[4];
                         int y = svldYear(&arg0->m_mcd.m_card, i);
-                        rtc.year = func_001A7060(y < 2000 ? y : y - 2000);
-                        rtc.month = func_001A7060(svldMonth(&arg0->m_mcd.m_card, i));
-                        rtc.day = func_001A7060(svldDay(&arg0->m_mcd.m_card, i));
-                        rtc.hour = func_001A7060(svldHour(&arg0->m_mcd.m_card, i));
-                        rtc.minute = func_001A7060(svldMin(&arg0->m_mcd.m_card, i));
-                        rtc.second = func_001A7060(svldSec(&arg0->m_mcd.m_card, i));
+                        rtc.year = mnuSvldToBcd(y < 2000 ? y : y - 2000);
+                        rtc.month = mnuSvldToBcd(svldMonth(&arg0->m_mcd.m_card, i));
+                        rtc.day = mnuSvldToBcd(svldDay(&arg0->m_mcd.m_card, i));
+                        rtc.hour = mnuSvldToBcd(svldHour(&arg0->m_mcd.m_card, i));
+                        rtc.minute = mnuSvldToBcd(svldMin(&arg0->m_mcd.m_card, i));
+                        rtc.second = mnuSvldToBcd(svldSec(&arg0->m_mcd.m_card, i));
                         sceScfGetLocalTimefromRTC(&rtc);
-                        int year = func_001A7040(rtc.year);
-                        int month = func_001A7040(rtc.month);
-                        int day = func_001A7040(rtc.day);
-                        int hour = func_001A7040(rtc.hour);
-                        int min = func_001A7040(rtc.minute);
-                        int sec = func_001A7040(rtc.second);
+                        int year = mnuSvldFromBcd(rtc.year);
+                        int month = mnuSvldFromBcd(rtc.month);
+                        int day = mnuSvldFromBcd(rtc.day);
+                        int hour = mnuSvldFromBcd(rtc.hour);
+                        int min = mnuSvldFromBcd(rtc.minute);
+                        int sec = mnuSvldFromBcd(rtc.second);
                         arg0->m_slots[values[0]].m_year = year;
                         arg0->m_slots[values[0]].m_month = month;
                         arg0->m_slots[values[0]].m_day = day;
@@ -1130,7 +1130,7 @@ extern "C" void func_001A7088(MnuSvld *arg0)
     }
 }
 
-extern "C" void func_001A7418(MnuSvld *arg0, int type)
+extern "C" void mnuSvldScroll(MnuSvld *arg0, int type)
 {
   MnuRpk *rpk0;
   int one;
@@ -1177,7 +1177,7 @@ static inline void svldSprType(MnuRpk *rpk, int no, int type)
     rpk->m_sprTbl[no].m_type = type;
 }
 
-extern "C" void func_001A7498(MnuSvld *self, int slot, unsigned int mode)
+extern "C" void mnuSvldSetRowLook(MnuSvld *self, int slot, unsigned int mode)
 {
     int i = 0;
     int end;
@@ -1230,7 +1230,7 @@ extern "C" void func_001A7498(MnuSvld *self, int slot, unsigned int mode)
         }
         break;
     case 3: {
-        func_001A7498(self, 0xC, 0U);
+        mnuSvldSetRowLook(self, 0xC, 0U);
         MnuRpk *rpk = &self->m_rpk;
         svldSprColor(rpk, 0x3A, 0x10, 0x10, 0x10, 0x80);
         svldSprColor(rpk, 0x3B, 0x10, 0x10, 0x10, 0x80);
@@ -1261,7 +1261,7 @@ extern "C" void func_001A7498(MnuSvld *self, int slot, unsigned int mode)
     }
 }
 
-extern "C" void *func_001A7B90(void *arg0, const unsigned char *arg1)
+extern "C" void *mnuSvldPadClearTitle(void *arg0, const unsigned char *arg1)
 {
     char buf[64];
     int count = 0;
@@ -1283,7 +1283,7 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9428);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9430);
 
-extern "C" void func_001A7C54(MnuSvld *arg0, int index)
+extern "C" void mnuSvldShowSlot(MnuSvld *arg0, int index)
 {
     MnuRpk *rpk = &arg0->m_rpk;
 
@@ -1315,7 +1315,7 @@ extern "C" void func_001A7C54(MnuSvld *arg0, int index)
             str = func_001832E8(arg0->m_slots[index].m_chapter + 0x1C6);
         }
         if (arg0->m_slots[index].m_clearFlg != 0) {
-            func_001A7B90(D_006E9520, (const unsigned char *)str);
+            mnuSvldPadClearTitle(D_006E9520, (const unsigned char *)str);
         } else if (str != 0) {
             strcpy(D_006E9520, str);
         } else {
@@ -1356,8 +1356,8 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
     case 0:
         arg0->m_cursor[0] = 0;
         arg0->m_subStep = 0xD;
-        func_001A6BF8(arg0);
-        func_001A6FE8(arg0);
+        mnuSvldClearSlots(arg0);
+        mnuSvldShowRows(arg0);
         break;
     case 17:
         arg0->m_subStep = 0;
@@ -1375,9 +1375,9 @@ extern "C" int func_001A7F40(MnuSvld *arg0, int arg1)
 
 extern "C" int mnuMcdGetPortState(MnuMcd *, int);
 extern "C" int sprSetMotionTracks(MnuRpk *, int, MnuMotionTrack *);
-extern "C" void func_001A7C54(MnuSvld *, int);
+extern "C" void mnuSvldShowSlot(MnuSvld *, int);
 extern MnuMotionTrack D_002A6438[];
-extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
+extern "C" int mnuSvldRunList(MnuSvld *self, const BedPad *pad)
 {
     int menu = 1;                       // the slot list's cursor; menu + 1 is its row on screen
     unsigned int dirty = 0;
@@ -1400,24 +1400,24 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
         sprSetMotionTracks(rpk, 10, D_002A6438);
         sprSetMotionTracks(rpk, 11, D_002A6438);
         sprSetMotionTracks(rpk, 12, D_002A6438);
-        func_001A7498(self, 0xC, 0U);
+        mnuSvldSetRowLook(self, 0xC, 0U);
         dirty = 1;
-        func_001A7498(self, self->m_cursor[menu], 1U);
+        mnuSvldSetRowLook(self, self->m_cursor[menu], 1U);
         self->m_subStep = 0xD;
         break;
     }
     case 12:
         self->m_unk273C = 0;
         self->m_subStep = 0xD;
-        func_001A6FE8(self);
-        func_001A7498(self, 0xC, 3U);
-        func_001A7498(self, self->m_cursor[menu], 0U);
+        mnuSvldShowRows(self);
+        mnuSvldSetRowLook(self, 0xC, 3U);
+        mnuSvldSetRowLook(self, self->m_cursor[menu], 0U);
         /* fallthrough */
     case 13:
         switch (self->m_unk273C) {
         case 0:
             if (mnuMcdRequestCommand(&self->m_mcd, 4) == 1) {
-                func_001A7498(self, 0xC, 4U);
+                mnuSvldSetRowLook(self, 0xC, 4U);
                 self->m_unk2738 = 0;
                 self->m_subStep = 0xE;
             }
@@ -1539,7 +1539,7 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
             if (self->m_unk273C == 0) {
                 switch (self->m_isLoad) {
                 case 0:
-                    if (func_001A6830(self, cursor) == 1) {
+                    if (mnuSvldHasData(self, cursor) == 1) {
                         self->m_unk273C = 1;
                         func_0017F8FC(&D_007B2580, 4);
                     } else {
@@ -1562,17 +1562,17 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
                     sprSetTrackNo(rpk, 0x3C, 1);
                     rpk->setSprVis0C(0x3C, one);
                     if (*row > 0) {
-                        func_001A7498(self, cursor, 0U);
+                        mnuSvldSetRowLook(self, cursor, 0U);
                         (*row)--;
-                        func_001A7498(self, self->m_cursor[menu], 1U);
+                        mnuSvldSetRowLook(self, self->m_cursor[menu], 1U);
                         sprSetTrackNo(rpk, 0x35, 1);
                         rpk->setSprVis0C(0x35, one);
                         MnuSprElem *spr = &rpk->m_sprTbl[0x35];
                         spr->m_basePos[1] -= 0x180;
                     } else {
-                        func_001A7498(self, cursor, 0U);
-                        func_001A7418(self, 1);
-                        func_001A7498(self, self->m_cursor[menu], 1U);
+                        mnuSvldSetRowLook(self, cursor, 0U);
+                        mnuSvldScroll(self, 1);
+                        mnuSvldSetRowLook(self, self->m_cursor[menu], 1U);
                         sprSetTrackNo(rpk, 0x35, 1);
                         rpk->setSprVis0C(0x35, one);
                     }
@@ -1585,17 +1585,17 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
                     sprSetTrackNo(rpk, 0x3D, 1);
                     rpk->setSprVis0C(0x3D, 1);
                     if (self->m_cursor[row2] < self->m_max[2] - 1) {
-                        func_001A7498(self, cursor, 0U);
+                        mnuSvldSetRowLook(self, cursor, 0U);
                         self->m_cursor[row2]++;
-                        func_001A7498(self, self->m_cursor[menu], 1U);
+                        mnuSvldSetRowLook(self, self->m_cursor[menu], 1U);
                         sprSetTrackNo(rpk, 0x35, 1);
                         rpk->setSprVis0C(0x35, 1);
                         MnuSprElem *spr = &rpk->m_sprTbl[0x35];
                         spr->m_basePos[1] += 0x180;
                     } else {
-                        func_001A7498(self, cursor, 0U);
-                        func_001A7418(self, 0);
-                        func_001A7498(self, self->m_cursor[menu], 1U);
+                        mnuSvldSetRowLook(self, cursor, 0U);
+                        mnuSvldScroll(self, 0);
+                        mnuSvldSetRowLook(self, self->m_cursor[menu], 1U);
                         sprSetTrackNo(rpk, 0x35, 1);
                         rpk->setSprVis0C(0x35, 1);
                     }
@@ -1620,12 +1620,12 @@ extern "C" int func_001A8000(MnuSvld *self, const BedPad *pad)
         } else {
             self->m_rpk.setSprVis10(0x3D, 1);
         }
-        func_001A7C54(self, self->m_cursor[menu]);
+        mnuSvldShowSlot(self, self->m_cursor[menu]);
     }
     return ret;
 }
 
-extern "C" int func_001A8730(MnuSvld *arg0, const BedPad *)
+extern "C" int mnuSvldRunCheck(MnuSvld *arg0, const BedPad *)
 {
     int ret = 0;
 
@@ -1634,8 +1634,8 @@ extern "C" int func_001A8730(MnuSvld *arg0, const BedPad *)
         arg0->m_subStep = 1;
         arg0->m_rpk.setSprVis10(0x3C, 0);
         arg0->m_rpk.setSprVis10(0x3D, 0);
-        func_001A7498(arg0, 0xC, 3U);
-        func_001A5DA0(arg0, 0);
+        mnuSvldSetRowLook(arg0, 0xC, 3U);
+        mnuSvldShowHelp(arg0, 0);
         /* fallthrough */
     case 1:
         switch (arg0->m_isLoad) {
@@ -1659,16 +1659,16 @@ extern "C" int func_001A8730(MnuSvld *arg0, const BedPad *)
         arg0->m_mcdRes = res;
         switch (res) {
         case 0:
-            func_001A6BF8(arg0);
-            func_001A6FE8(arg0);
+            mnuSvldClearSlots(arg0);
+            mnuSvldShowRows(arg0);
             break;
         case 1:
             if (arg0->m_result != 1) {
-                func_001A5DA0(arg0, 1);
+                mnuSvldShowHelp(arg0, 1);
             }
             arg0->m_doneFlag = 1;
-            func_001A7088(arg0);
-            func_001A6FE8(arg0);
+            mnuSvldReadSlots(arg0);
+            mnuSvldShowRows(arg0);
             arg0->m_mode = 0;
             arg0->m_subStep = 0;
             break;
@@ -1683,7 +1683,7 @@ extern "C" int func_001A8730(MnuSvld *arg0, const BedPad *)
         break;
     case 17:
         ret = 1;
-        func_001A7498(arg0, 0xC, 4U);
+        mnuSvldSetRowLook(arg0, 0xC, 4U);
         arg0->m_mode = 0;
         arg0->m_subStep = 0xD;
         break;
@@ -1699,7 +1699,7 @@ extern "C" int func_001A8730(MnuSvld *arg0, const BedPad *)
     return ret;
 }
 
-extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
+extern "C" int mnuSvldRunSave(MnuSvld *arg0, const BedPad *)
 {
     char buf1[64];
     char buf2[64];
@@ -1713,7 +1713,7 @@ extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
             unsigned int *p = &D_007B2060->m_words[2];
             *p &= 0xFFFEFFFF;
         }
-        func_001A5DA0(arg0, 0);
+        mnuSvldShowHelp(arg0, 0);
         break;
     case 1:
         {
@@ -1722,17 +1722,17 @@ extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
             rpk->setSprVis0C(0x45, 1);
             rpk->setSprVis10(0x45, 1);
             int *index = &arg0->m_cursor[1];
-            func_001A6AB8(arg0, *index, buf1);
-            func_001A6968(arg0, *index, buf2);
-            func_001A6764(arg0);
+            mnuSvldFindSlotFile(arg0, *index, buf1);
+            mnuSvldMakeFileName(arg0, *index, buf2);
+            mnuSvldMakeData(arg0);
             mnuMcdSetSaveArgs(&arg0->m_mcd, buf2, buf1, 0x3000, arg0->m_saveBuf, 0x3000, arg0->m_saveBuf);
-            func_001A7498(arg0, 0xC, 3U);
+            mnuSvldSetRowLook(arg0, 0xC, 3U);
             arg0->m_subStep = 0xD;
         }
         break;
     case 2:
         if (mnuMcdRequestCommand(&arg0->m_mcd, 4) == 1) {
-            func_001A7498(arg0, 0xC, 4U);
+            mnuSvldSetRowLook(arg0, 0xC, 4U);
             arg0->m_subStep = 3;
         }
         break;
@@ -1799,7 +1799,7 @@ extern "C" int func_001A891C(MnuSvld *arg0, const BedPad *)
     return ret;
 }
 
-extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
+extern "C" int mnuSvldRunLoad(MnuSvld *arg0, const BedPad *)
 {
     int ret = 0;
     switch (arg0->m_subStep) {
@@ -1809,11 +1809,11 @@ extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
         arg0->m_rpk.setSprVis0C(0x45, 1);
         arg0->m_rpk.setSprVis10(0x45, 1);
         arg0->m_subStep = 1;
-        func_001A68E0(arg0, arg0->m_cursor[1], buf);
+        mnuSvldGetSlotPath2(arg0, arg0->m_cursor[1], buf);
         memset(arg0->m_saveBuf, 0, 0x3000);
         mnuMcdSetLoadArgs(&arg0->m_mcd, buf, 0x3000, arg0->m_saveBuf, 0x3000, arg0->m_saveBuf);
-        func_001A7498(arg0, 0xC, 3U);
-        func_001A5DA0(arg0, 0);
+        mnuSvldSetRowLook(arg0, 0xC, 3U);
+        mnuSvldShowHelp(arg0, 0);
         /* fallthrough */
     }
     case 1:
@@ -1832,7 +1832,7 @@ extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
             break;
         case 1:
             arg0->m_doneFlag = 1;
-            func_001A67D8(arg0);
+            mnuSvldReadData(arg0);
             arg0->m_result = 1;
             /* fallthrough */
         case 2:
@@ -1848,7 +1848,7 @@ extern "C" int func_001A8B7C(MnuSvld *arg0, const BedPad *)
     }
     case 0x11:
         if (arg0->m_result != 1) {
-            func_001A5DA0(arg0, 1);
+            mnuSvldShowHelp(arg0, 1);
         }
         sprSetTrackNo(&arg0->m_rpk, 0x45, 0);
         ret = 0x3E7;

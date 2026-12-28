@@ -67,11 +67,11 @@ extern "C" int sprTexLoadTexture(SprTexture *, int);
 extern "C" int sprTexStep(SprTexture *);
 extern "C" int mnuSelectCtor(MnuSub104 *);
 extern "C" void mnuSelectDtor(MnuSub104 *, int);
-extern "C" void func_001A59B8(MnuSvld *);
-extern "C" void func_001A5A34(MnuSvld *, int);
-extern "C" void func_001A5AF4(MnuSvld *, int);
-extern "C" void func_001A5BF4(MnuSvld *);
-extern "C" int func_001A5CC4(MnuSvld *, const BedPad *);
+extern "C" void mnuSvldCtor(MnuSvld *);
+extern "C" void mnuSvldDtor(MnuSvld *, int);
+extern "C" void mnuSvldInit(MnuSvld *, int);
+extern "C" void mnuSvldTerm(MnuSvld *);
+extern "C" int mnuSvldStep(MnuSvld *, const BedPad *);
 extern "C" void mnuTitleTerm(MnuTitle *);
 extern "C" int mnuTitleOpen(MnuTitle *);
 extern "C" int mnuTitleClose(MnuTitle *);
@@ -242,7 +242,7 @@ extern "C" void mnuTitleClear(MnuTitle *arg0)
     MnuSvld *svld = &arg0->m_svld;
 
     mnuMcdCtor(&arg0->m_mcd);
-    func_001A59B8((MnuSvld *)svld);
+    mnuSvldCtor((MnuSvld *)svld);
     svld->m_isLoad = 0;
     mnuOptClear((MnuOpt *)&arg0->m_opt);
     mnuSelectCtor((MnuSub104 *)&arg0->m_sub4C68);
@@ -262,7 +262,7 @@ extern "C" void mnuTitleDtor(MnuTitle *arg0, int arg1)
     func_0018BC18((MnuRpk *)&arg0->m_rpk, 2);
     mnuSelectDtor((MnuSub104 *)&arg0->m_sub4C68, 2);
     func_001AB4E0((MnuOpt *)&arg0->m_opt, 2);
-    func_001A5A34((MnuSvld *)&arg0->m_svld, 2);
+    mnuSvldDtor((MnuSvld *)&arg0->m_svld, 2);
     mnuMcdDtor(&arg0->m_mcd, 2);
     if (arg1 & 1) {
         return operator delete(arg0);
@@ -563,14 +563,14 @@ close:
     return result;
 }
 
-extern "C" void func_001A5CD8(MnuSvld *, int);
+extern "C" void mnuSvldDraw(MnuSvld *, int);
 extern "C" void mnuOptDraw(MnuOpt *, int);
 // Hands the render context to the screen that is open.
 static inline void setModeContext(MnuTitle *theTitle, int theCtx)
 {
     switch (theTitle->m_mode) {
     case 3:
-        func_001A5CD8(&theTitle->m_svld, theCtx);
+        mnuSvldDraw(&theTitle->m_svld, theCtx);
         break;
     case 4:
         mnuOptDraw(&theTitle->m_opt, theCtx);
@@ -1368,16 +1368,16 @@ extern "C" int mnuTitleRunLoad(MnuTitle *arg0, const BedPad *pad)
     case 0:
         self->m_cursor[3] = 0;
         self->m_unk4DB8 = 0;
-        func_001A5AF4((MnuSvld *)&self->m_svld, self->m_param);
+        mnuSvldInit((MnuSvld *)&self->m_svld, self->m_param);
         self->m_subStep = 1;
     case 1:
         self->m_subStep = 0xF;
         break;
     case 0xF: {
         MnuSvld *p = &self->m_svld;
-        if (func_001A5CC4((MnuSvld *)p, (const BedPad *)pad) != 0) {
+        if (mnuSvldStep((MnuSvld *)p, (const BedPad *)pad) != 0) {
             ret = (p->m_result == 0) ? 1 : 2;
-            func_001A5BF4((MnuSvld *)p);
+            mnuSvldTerm((MnuSvld *)p);
             self->m_subStep = 0;
         }
         break;
