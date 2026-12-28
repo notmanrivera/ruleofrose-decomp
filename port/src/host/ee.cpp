@@ -22,7 +22,7 @@
 #include "runtime.h"
 #include "stub_runtime.h"
 #include "vu.h"
-#include "../../../src/mw/i3dvu.h"
+#include "i3d/i3dvu.h"
 
 #include <math.h>
 #include <stdio.h>

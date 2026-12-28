@@ -140,6 +140,7 @@ file(GLOB_RECURSE ROR_GAME_SOURCES CONFIGURE_DEPENDS ${ROR_ROOT}/src/*.cpp)
 list(FILTER ROR_GAME_SOURCES EXCLUDE REGEX "/src/sdk/")
 # What the PS2 compiler generated and src/ leaves to the ELF.
 list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/i3d/i3dvu.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/enhance.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/map.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/game/goal.cpp

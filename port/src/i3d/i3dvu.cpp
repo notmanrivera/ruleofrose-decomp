@@ -1,0 +1,206 @@
+#include "i3dvu.h"
+#include "mw/i3ditem.h"
+#include <math.h>
+#include <string.h>
+
+// Match the bridge's VU registers. Each FMAC product and sum is truncated
+// separately. A double holds a full product without depending on the host's
+// rounding mode or on whether it supports fused multiply-add.
+union I3dFloat {
+    float value;
+    unsigned int bits;
+};
+
+static float vuInput(float value)
+{
+    I3dFloat x;
+    x.value = value;
+    unsigned int exponent = x.bits & 0x7F800000u;
+    if (!exponent)
+        x.bits &= 0x80000000u;
+    if (exponent == 0x7F800000u)
+        x.bits = (x.bits & 0x80000000u) | 0x7F7FFFFFu;
+    return x.value;
+}
+
+static float vuRound(double value)
+{
+    I3dFloat x;
+    x.value = (float)value;
+    if (fabs((double)x.value) > fabs(value))
+        --x.bits;
+    if ((x.bits & 0x7F800000u) == 0)
+        x.bits &= 0x80000000u;
+    return x.value;
+}
+
+static float vuMul(float a, float b)
+{
+    return vuRound((double)vuInput(a) * vuInput(b));
+}
+
+static float vuAdd(float a, float b)
+{
+    a = vuInput(a);
+    b = vuInput(b);
+    double sum = (double)a + b;
+    // A tiny opposite-sign operand can disappear even in double precision.
+    if ((sum == a && b != 0 && (a < 0) != (b < 0)) ||
+        (sum == b && a != 0 && (a < 0) != (b < 0))) {
+        I3dFloat x;
+        x.value = (float)sum;
+        --x.bits;
+        return vuInput(x.value);
+    }
+    return vuRound(sum);
+}
+
+static float vuDot(const I3dMatrix matrix, const I3dVector vector, int lane)
+{
+    float sum = vuMul(matrix[0][lane], vector[0]);
+    for (int row = 1; row < 4; ++row)
+        sum = vuAdd(sum, vuMul(matrix[row][lane], vector[row]));
+    return sum;
+}
+
+static unsigned int vuProduct(void *out, const void *first, const void *second)
+{
+    const I3dMatrix &a = *(const I3dMatrix *)first;
+    const I3dMatrix &b = *(const I3dMatrix *)second;
+    I3dMatrix result;
+    for (int row = 0; row < 4; ++row)
+        for (int lane = 0; lane < 4; ++lane)
+            result[row][lane] = vuDot(a, b[row], lane);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+// The two VU programs transform the box, then test opposite corners
+// against the six homogeneous clip planes. Keep their FMAC order.
+static unsigned int clipBox(const I3dMatrix projection, const I3dMatrix box, bool all)
+{
+    I3dMatrix transformed;
+    vuProduct(transformed, projection, box);
+    unsigned int planes = all ? 0x3F : 0;
+    for (int corner = 0; corner < 8; ++corner) {
+        I3dVector point;
+        for (int lane = 0; lane < 4; ++lane) {
+            float value = transformed[3][lane];
+            for (int axis = 2; axis >= 0; --axis) {
+                float offset = transformed[axis][lane];
+                value = vuAdd(value, corner & (1 << axis) ? offset : -offset);
+            }
+            point[lane] = value;
+        }
+        unsigned int flags = 0;
+        float limit = fabsf(point[3]);
+        for (int axis = 0; axis < 3; ++axis) {
+            if (point[axis] > limit)
+                flags |= 1u << (axis * 2);
+            if (point[axis] < -limit)
+                flags |= 2u << (axis * 2);
+        }
+        if (all)
+            planes &= flags;
+        else
+            planes |= flags;
+    }
+    return planes;
+}
+
+static unsigned int classifyBox(void *, const void *first, const void *second)
+{
+    const I3dViewState &view = *(const I3dViewState *)first;
+    const I3dMatrix &box = *(const I3dMatrix *)second;
+    if (clipBox(view.m_unk260, box, true))
+        return 0;
+    return clipBox(view.m_unk1A0, box, false) ? 2 : 1;
+}
+
+static const I3dKernel classify268B0(0x002268B0, I3dKernel::Integer, 0,
+                                     sizeof(I3dViewState), sizeof(I3dMatrix), classifyBox);
+
+int func_002268B0(I3dViewState *theView, I3dMatrix theMatrix)
+{
+    return classify268B0.run(0, theView, theMatrix);
+}
+static unsigned int viewDepth(void *, const void *first, const void *second)
+{
+    const I3dViewState &view = *(const I3dViewState *)first;
+    const I3dVector &position = *(const I3dVector *)second;
+    I3dFloat result;
+    result.value = vuAdd(0.0f, vuDot(view.m_unk360, position, 2));
+    return result.bits;
+}
+
+static const I3dKernel depth26C18(0x00226C18, I3dKernel::Float, 0,
+                                  sizeof(I3dViewState), sizeof(I3dVector), viewDepth);
+
+float func_00226C18(const I3dViewState *theView, const I3dVector thePosition)
+{
+    I3dFloat result;
+    result.bits = depth26C18.run(0, theView, thePosition);
+    return result.value;
+}
+
+static float vuReciprocal(float value)
+{
+    I3dFloat x;
+    x.value = vuInput(value);
+    if (x.value == 0.0f) {
+        x.bits |= 0x7F7FFFFFu;
+        return x.value;
+    }
+    return vuRound(1.0 / x.value);
+}
+
+static void vuCross(I3dVector out, const I3dVector a, const I3dVector b)
+{
+    for (int lane = 0; lane < 3; ++lane) {
+        int y = (lane + 1) % 3;
+        int z = (lane + 2) % 3;
+        out[lane] = vuAdd(vuMul(a[y], b[z]), -vuMul(b[y], a[z]));
+    }
+}
+
+static unsigned int inverseAffine(void *out, const void *first, const void *)
+{
+    const I3dMatrix &in = *(const I3dMatrix *)first;
+    I3dMatrix cofactors, result;
+    vuCross(cofactors[2], in[0], in[1]);
+    vuCross(cofactors[0], in[1], in[2]);
+    vuCross(cofactors[1], in[2], in[0]);
+    float determinant = vuAdd(vuMul(cofactors[2][0], in[2][0]), vuMul(cofactors[2][1], in[2][1]));
+    determinant = vuAdd(determinant, vuMul(cofactors[2][2], in[2][2]));
+    float scale = vuAdd(0.0f, vuReciprocal(determinant));
+    for (int row = 0; row < 3; ++row) {
+        for (int lane = 0; lane < 3; ++lane)
+            result[row][lane] = vuMul(scale, cofactors[lane][row]);
+        result[row][3] = 0.0f;
+    }
+    for (int lane = 0; lane < 3; ++lane) {
+        float sum = vuMul(result[0][lane], vuAdd(0.0f, -in[3][0]));
+        for (int row = 1; row < 3; ++row)
+            sum = vuAdd(sum, vuMul(result[row][lane], vuAdd(0.0f, -in[3][row])));
+        result[3][lane] = sum;
+    }
+    result[3][3] = 1.0f;
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel inverse36BD8(0x00236BD8, I3dKernel::Memory, sizeof(I3dMatrix),
+                                    sizeof(I3dMatrix), 0, inverseAffine);
+
+void func_00236BD8(I3dMatrix theOut, const I3dMatrix theIn)
+{
+    inverse36BD8.run(theOut, theIn, 0);
+}
+
+static const I3dKernel product36D30(0x00236D30, I3dKernel::Memory, sizeof(I3dMatrix),
+                                    sizeof(I3dMatrix), sizeof(I3dMatrix), vuProduct);
+
+int func_00236D30(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
+{
+    return product36D30.run(theOut, theLeft, theRight);
+}

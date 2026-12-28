@@ -1,5 +1,5 @@
-#ifndef MW_I3DVU_H
-#define MW_I3DVU_H
+#ifndef ROR_I3DVU_H
+#define ROR_I3DVU_H
 
 // The bridge can call a portable routine from interpreted code as well as
 // from the game's C++. Sizes describe the live inputs for differential tests.
