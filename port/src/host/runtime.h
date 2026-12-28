@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <initializer_list>
 #include <string>
 #include <utility>
 #include <vector>
@@ -149,20 +150,29 @@ inline uint32_t guest_ps2(const void *at) { return (uint32_t)(uintptr_t)at - gue
 // to the DMA. The rest of the address says whether it is in the RAM;
 // guest_reserve makes sure that nothing else of the program could be meant.
 // With the RAM an array of the program, the rest of the program counts too:
-// the DMA also reads our own tables (the films' first data, i3d's).
+// the DMA also reads our own tables (the films' first data, i3d's). On Linux the
+// program is one block; a PS Vita puts its code and its data apart.
+struct Block {
+    uint32_t first, size;
+};
 #ifdef ROR_GUEST_IN_PROGRAM
-extern "C" char __executable_start[], _end[];   // the linker's: the program
-inline uint32_t whole_first() { return (uint32_t)(uintptr_t)__executable_start; }
-inline uint32_t whole_size() { return (uint32_t)(uintptr_t)_end - whole_first(); }
-#else
-inline uint32_t whole_first() { return PS2_RAM + guest_distance(); }
-inline uint32_t whole_size() { return PS2_RAM_SIZE; }
+extern Block g_own_blocks[2];      // guest_reserve asks the system; the second may be empty
 #endif
 inline uint32_t guest_whole(uint32_t at)
 {
-    const uint32_t first = whole_first(), view = at >> 28;
-    const uint32_t in = (at & 0x0FFFFFFF) - (first & 0x0FFFFFFF);
-    return (view == 0 || view == 2 || view == 3) && in < whole_size() ? first + in : at;
+    const uint32_t view = at >> 28;
+    if (view != 0 && view != 2 && view != 3)
+        return at;
+#ifdef ROR_GUEST_IN_PROGRAM
+    for (const Block &b : g_own_blocks) {
+#else
+    for (const Block b : {Block{PS2_RAM + guest_distance(), PS2_RAM_SIZE}}) {
+#endif
+        const uint32_t in = (at & 0x0FFFFFFF) - (b.first & 0x0FFFFFFF);
+        if (in < b.size)
+            return b.first + in;
+    }
+    return at;
 }
 bool guest_reserve(std::string &err);         // before anything touches guest data
 bool guest_load_elf(const std::string &path, std::string &err);

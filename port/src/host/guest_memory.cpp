@@ -28,6 +28,7 @@
 #ifndef ROR_GUEST_IN_PROGRAM
 #error "A Vita gives no memory at an address of our choice: -DROR_GUEST_AT=program"
 #endif
+#include <psp2/kernel/modulemgr.h>
 #else
 #include <errno.h>
 #include <sys/mman.h>
@@ -160,30 +161,59 @@ extern "C" char __executable_start[], _end[];      // the linker's: the program
 // Whether two ranges have an address in common.
 static bool meet(uint32_t a, uint32_t a_end, uint32_t b, uint32_t b_end) { return a < b_end && b < a_end; }
 
+// Where the program lies: its code (with what is constant) and its data, or both in one.
+static void program_blocks(Block at[2])
+{
+    const uint32_t first = (uint32_t)(uintptr_t)__executable_start, end = (uint32_t)(uintptr_t)_end;
+    at[0] = {first, end - first};
+    at[1] = {0, 0};
+#ifdef __vita__
+    SceKernelModuleInfo info = {};
+    info.size = sizeof info;
+    const SceUID self = sceKernelGetModuleIdByAddr((void *)&program_blocks);
+    if (self >= 0 && sceKernelGetModuleInfo(self, &info) >= 0 && info.segments[0].memsz && info.segments[1].memsz)
+        for (int k = 0; k < 2; k++)
+            at[k] = {(uint32_t)(uintptr_t)info.segments[k].vaddr, info.segments[k].memsz};
+    else
+        log("the system does not say where the program is (%08X): taken as one block", (unsigned)self);
+#endif
+}
+#ifdef ROR_GUEST_IN_PROGRAM
+Block g_own_blocks[2];
+#endif
+
 // What guest_whole and the pointers' correction count on.
 static bool place_is_good(std::string &err)
 {
     const uint32_t first = (uint32_t)(uintptr_t)ror_guest_ram, last = first + PS2_RAM_SIZE - 1;
-    const uint32_t code = (uint32_t)(uintptr_t)__executable_start, code_end = (uint32_t)(uintptr_t)_end;
+    Block program[2];
+    program_blocks(program);
     const uint32_t mask = 0x0FFFFFFF;
-    char b[200];
+    char b[240];
     const char *why = nullptr;
     if (first & 0xFFF)
         why = "is not a multiple of 0x1000";
     else if (first >> 28 != last >> 28)
         why = "crosses a multiple of 0x10000000";
-#ifdef ROR_GUEST_IN_PROGRAM
-    else if (code >> 28 != (code_end - 1) >> 28)
-        why = "is in a program that crosses a multiple of 0x10000000";
-#endif
     else if (first != PS2_RAM && meet(first, last + 1, PS2_RAM, PS2_RAM_END))
         why = "covers a part of where the PS2 has it";
-    else if (first >> 28 != code >> 28 && meet(first & mask, (last & mask) + 1, code & mask, ((code_end - 1) & mask) + 1))
-        why = "has the low 28 bits of the program's own addresses";
+    for (const Block &p : program) {
+        if (why || !p.size)
+            continue;
+#ifdef ROR_GUEST_IN_PROGRAM
+        if (p.first >> 28 != (p.first + p.size - 1) >> 28)
+            why = "is in a program that crosses a multiple of 0x10000000";
+#endif
+        if (first >> 28 != p.first >> 28 && meet(first & mask, (last & mask) + 1, p.first & mask, ((p.first + p.size - 1) & mask) + 1))
+            why = "has the low 28 bits of the program's own addresses";
+    }
+#ifdef ROR_GUEST_IN_PROGRAM
+    memcpy(g_own_blocks, program, sizeof program);
+#endif
     if (!why)
         return true;
-    snprintf(b, sizeof b, "0x%08X-0x%08X %s (the program is at 0x%08X-0x%08X; see ROR_GUEST_AT)", first, last, why,
-             code, code_end);
+    snprintf(b, sizeof b, "0x%08X-0x%08X %s (the program is at 0x%08X-0x%08X and 0x%08X-0x%08X; see ROR_GUEST_AT)", first, last, why,
+             program[0].first, program[0].first + program[0].size, program[1].first, program[1].first + program[1].size);
     err = b;
     return false;
 }

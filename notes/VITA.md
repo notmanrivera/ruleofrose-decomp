@@ -49,13 +49,12 @@ Built since: `-DROR_GUEST_AT` (port/README.md, "Guest memory") does the first,
 second, third, fifth, sixth, seventh and last rows on Linux, for i686 and ARM, and with it no code is written.
 The registers and the scratchpad are arrays of the program (`hardware_at`, `runtime.h`).
 
-**On a Vita the code and the data may be two blocks**, each where the system puts
-it (G). `ROR_GUEST_AT=program` takes the program for one piece inside one block of
-0x10000000: the DMA is also given tables of ours without their top four bits, and gets
-them back from where the program lies. `guest_whole` counts from `__executable_start`, in
-the code's block, to `_end`, in the data's. If the two have other top bits,
-`place_is_good` says so at start; if something of the system's lies between them, that is
-counted too. Then `guest_whole` has to count the data's block alone.
+**On a Vita the code and the data are two blocks**, each where the system puts
+it. The DMA is also given tables of ours without their top four bits, and gets them back
+from where the program lies. `guest_reserve` asks the system for both places
+(`sceKernelGetModuleInfo`), and `guest_whole` looks in each, so what lies between them, or
+another top digit for one of them, does no harm. On Linux the program is one block. If one of the two
+crosses a multiple of 0x10000000 the program says so and stops; near 0x81000000 it cannot.
 
 **Recommendation: correct the pointers.** The other way, linking the program so
 that its own data lies at the PS2's addresses, is what the Windows build does

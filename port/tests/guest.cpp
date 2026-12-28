@@ -416,6 +416,19 @@ static void ask_model()
     ask("DMA: a whole address of the memory", num(gif_guest(block[0])), block[0]);
     ask("DMA: its uncached views", num(gif_guest((block[0] & low) | 0x20000000)) == block[0]
         && num(gif_guest((block[0] & low) | 0x30000000)) == block[0]);
+#ifdef ROR_GUEST_IN_PROGRAM
+    // As on a PS Vita: the code and the data in two blocks, with other things between
+    // them and other top bits.
+    const Block real[2] = {g_own_blocks[0], g_own_blocks[1]};
+    g_own_blocks[0] = {0x81000000, 0x00640000};
+    g_own_blocks[1] = {0x92000000, 0x02800000};
+    ask("two blocks: the code's", guest_whole(0x01000010), 0x81000010);
+    ask("two blocks: the data's, by a view of the PS2's", guest_whole(0x327FFFFC), 0x927FFFFC);
+    ask("two blocks: between them", guest_whole(0x01640000), 0x01640000);
+    ask("two blocks: after them", guest_whole(0x04800000), 0x04800000);
+    g_own_blocks[0] = real[0];
+    g_own_blocks[1] = real[1];
+#endif
 }
 
 // What a run says that gets where it must not: the case runs in a copy of the
