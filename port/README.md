@@ -89,6 +89,20 @@ after a change to the flags: the game copies 16 bytes to places that are not a m
 `-DROR_GAME_OPT=-O2` one function keeps such a value on the stack. (Still to the nearest
 float, on every system: the PS2's own unit rounds towards zero.)
 
+`-DROR_GAME_ZERO=ON` (with `ROR_GAME_SSE`, off by default) rounds the game's floats towards zero, and takes
+denormals for zero, as the PS2 does. Everything else keeps its rounding: `tools/zero_calls.py` puts a few
+instructions between the game and each function outside it (C library, SDL, runtime), and `GameFloat`
+(`host/runtime.h`) goes around the runtime's calls into the game. The log says so if a vsync finds the wrong
+mode on either side. What still differs from a PS2:
+
+- 72 of the game's functions add, subtract, multiply or divide in `double`, most to keep an angle within a turn. The PS2 does
+  that in software, to the nearest; here it goes towards zero, for it is the same unit.
+- A division by zero gives infinity, on the PS2 the largest float. (An overflow gives the largest float in both.)
+- `sinf` and the rest of the C library's are this system's, to the nearest. The PS2's are newlib's, on its own unit. `sqrtf` is
+  one instruction there and rounds as the game does.
+- The PS2's multiplier is said to be one bit low now and then, even towards zero (a guess: not checked).
+- A crash report does not see past those instructions: it names fewer callers.
+
 MSVC is not supported: the game's sources name the functions still in
 assembly with GCC's `__asm__("label")`, which MSVC does not have. clang
 (`-target i686-pc-windows-gnu`) should work like MinGW but was not tried.

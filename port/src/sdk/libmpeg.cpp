@@ -100,8 +100,10 @@ void write_rgb(const Mpeg2::Frame &f, uint32_t *out)
 
 void ror::background_work()
 {
-    if (g_background)
+    if (g_background) {
+        GameFloat game;
         g_background();
+    }
 }
 
 extern "C" {

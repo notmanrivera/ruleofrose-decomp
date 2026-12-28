@@ -345,6 +345,23 @@ void sound_init();                  // sound (sdk/rxsnd.cpp): opens the sound ca
 void sound_report();
 void sound_work();                   // mixes one vsync
 void background_work();              // the game's background functions, once per vsync (libmpeg.cpp)
+// Around a call from the runtime into the game's code: with -DROR_GAME_ZERO=ON its floats round
+// towards zero, and denormals are zero. The other way is tools/zero_calls.py's.
+struct GameFloat {
+#ifdef ROR_GAME_ZERO
+    GameFloat()
+    {
+        const unsigned csr = 0xFFC0;
+        const uint16_t x87 = 0x0F7F;
+        __asm__ __volatile__("stmxcsr %0\n fnstcw %1\n ldmxcsr %2\n fldcw %3" : "=m"(m_csr), "=m"(m_x87) : "m"(csr), "m"(x87));
+    }
+    ~GameFloat() { __asm__ __volatile__("ldmxcsr %0\n fldcw %1" : : "m"(m_csr), "m"(m_x87)); }
+    unsigned m_csr;
+    uint16_t m_x87;
+#else
+    GameFloat() {}
+#endif
+};
 void vsync(const char *who);         // video_frame and the game's vsync handler (libgraph.cpp)
 void pad_sticks(uint8_t out[4]);     // right x, right y, left x, left y
 void video_shutdown();

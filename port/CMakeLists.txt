@@ -184,6 +184,15 @@ option(ROR_GAME_SSE "x86: the game's floats in SSE, rounded after each operation
 if(ROR_GAME_SSE AND NOT ROR_ARM)
     target_compile_options(ror_game PRIVATE -msse2 -mfpmath=sse -mtune=i686 -fno-tree-vectorize)
 endif()
+# With it, towards zero and with denormals as zero, as the PS2's own unit does
+# (tools/zero_calls.py; README.md says what it leaves out).
+option(ROR_GAME_ZERO "x86, with ROR_GAME_SSE: the game's floats round towards zero" OFF)
+if(ROR_GAME_ZERO)
+    if(ROR_ARM OR NOT ROR_GAME_SSE)
+        message(FATAL_ERROR "ROR_GAME_ZERO is for x86 and needs ROR_GAME_SSE=ON")
+    endif()
+    list(APPEND ROR_MOVED_DEFINITIONS ROR_GAME_ZERO)
+endif()
 set(ROR_GAME_OPT "" CACHE STRING "Flags after the others for the game's own code, such as -O1")
 target_compile_options(ror_game PRIVATE ${ROR_GAME_OPT})
 # To tell whether a fault comes from a draft of i3d that does not match yet.
@@ -335,9 +344,23 @@ add_custom_command(OUTPUT ${ROR_GEN_OUTPUTS}
     COMMENT "gen_link.py: stubs and guest symbols for what the C code does not define"
     VERBATIM)
 
-set_source_files_properties(${ROR_GEN}/game.o PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+set(ROR_GAME_LINKED ${ROR_GEN}/game.o)
+if(ROR_GAME_ZERO)
+    set(ROR_GAME_LINKED ${ROR_GEN}/game_zero.o)
+    set(ROR_ZERO_UNDERSCORE)
+    if(WIN32)
+        set(ROR_ZERO_UNDERSCORE --leading-underscore)
+    endif()
+    add_custom_command(OUTPUT ${ROR_GEN}/game_zero.o ${ROR_GEN}/zero_calls.c
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/zero_calls.py ${ROR_GEN}/game.o ${ROR_GEN}
+            --objdump ${ROR_OBJDUMP} ${ROR_ZERO_UNDERSCORE}
+        COMMAND ${ROR_OBJCOPY} --redefine-syms=${ROR_GEN}/zero_calls.syms ${ROR_GEN}/game.o ${ROR_GEN}/game_zero.o
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/zero_calls.py ${ROR_GEN}/game.o ${ROR_GEN}/ror_stubs.c ${ROR_GEN}/ror_guest.ld VERBATIM)
+    list(APPEND ROR_GEN_SOURCES ${ROR_GEN}/zero_calls.c)
+endif()
+set_source_files_properties(${ROR_GAME_LINKED} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
 add_executable(rorpc
-    ${ROR_GEN}/game.o $<TARGET_OBJECTS:ror_runtime>
+    ${ROR_GAME_LINKED} $<TARGET_OBJECTS:ror_runtime>
     ${ROR_GEN_SOURCES})
 set_source_files_properties(${ROR_GEN_SOURCES}
     PROPERTIES COMPILE_OPTIONS "-w;-fno-stack-protector;${ROR_ARM_OPTIONS};$<$<BOOL:${WIN32}>:-mabi=sysv>")

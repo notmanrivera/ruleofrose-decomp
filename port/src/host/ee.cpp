@@ -304,8 +304,11 @@ static void call_host(Cpu &c, uint32_t target, uint32_t from)
 #endif
     const uint32_t sp = g_sp;
     g_sp = c.r[29].w[0];
-    ret_i(c, ((Fn)fn)(c.r[4].w[0], c.r[5].w[0], c.r[6].w[0], c.r[7].w[0], c.r[8].w[0], c.r[9].w[0],
-                      c.r[10].w[0], c.r[11].w[0]));
+    {
+        GameFloat game;
+        ret_i(c, ((Fn)fn)(c.r[4].w[0], c.r[5].w[0], c.r[6].w[0], c.r[7].w[0], c.r[8].w[0], c.r[9].w[0],
+                          c.r[10].w[0], c.r[11].w[0]));
+    }
     g_sp = sp;
 #ifdef __arm__
     __builtin_arm_set_fpscr(old);

@@ -406,13 +406,20 @@ static void run_game()
     enhance_playing();
     log("running the game's global constructors");
     start_step(STEP_CONSTRUCTORS);
-    func_002159F0();
-    func_002155D4();
-    func_0020439C();
-    func_0017F090();
+    {
+        GameFloat game;
+        func_002159F0();
+        func_002155D4();
+        func_0020439C();
+        func_0017F090();
+    }
     log("calling the game's main");
     start_step(STEP_MAIN);
-    int r = ror_game_main(g_game_argc, g_game_argv);
+    int r;
+    {
+        GameFloat game;
+        r = ror_game_main(g_game_argc, g_game_argv);
+    }
     char why[64];
     snprintf(why, sizeof why, "the game's main returned %d", r);
     finish(EXIT_GAME_RETURNED, why);
