@@ -19,43 +19,43 @@ extern "C" char _vt$20MagLifeBwnModeRotate[];
 extern char D_00297418[];
 
 
-void MagLifeBwn::setSitMode(int arg1)
+void MagLifeBwn::setSitMode(int sitMode)
 {
-    if (m_sitMode != arg1) {
-        m_sitMode = arg1;
+    if (m_sitMode != sitMode) {
+        m_sitMode = sitMode;
         m_isDirty = 1;
     }
 }
 
-void MagLifeBwn::setTargetPos(MagBwnVec4 *arg1)
+void MagLifeBwn::setTargetPos(MagBwnVec4 *targetPos)
 {
-    if ((m_targetPos.x != arg1->x) || (m_targetPos.y != arg1->y) || (m_targetPos.z != arg1->z)) {
-        *(u_long128 *)&m_targetPos = *(u_long128 *)arg1;
+    if ((m_targetPos.x != targetPos->x) || (m_targetPos.y != targetPos->y) || (m_targetPos.z != targetPos->z)) {
+        *(u_long128 *)&m_targetPos = *(u_long128 *)targetPos;
         m_isDirty = 1;
     }
 }
 
-extern "C" void bwnClearMode(MagLifeBwn *arg0)
+extern "C" void bwnClearMode(MagLifeBwn *bwn)
 {
-    arg0->m_mode = 0;
-    arg0->m_frame = -1;
-    arg0->m_no = -1;
+    bwn->m_mode = 0;
+    bwn->m_frame = -1;
+    bwn->m_no = -1;
 }
 
-extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
+extern "C" void __10MagLifeBwn(MagLifeBwn *bwn)
 {
-    arg0->construct();
-    SET_VTABLE(arg0, 0x14, &_vt$10MagLifeBwn);
+    bwn->construct();
+    SET_VTABLE(bwn, 0x14, &_vt$10MagLifeBwn);
 #ifdef TARGET_PS2
-    *(u_long128 *)&arg0->m_nextMode[0] = 0;
+    *(u_long128 *)&bwn->m_nextMode[0] = 0;
 #else
     static const u_long128 zero128 = {{0, 0, 0, 0}};
-    *(u_long128 *)&arg0->m_nextMode[0] = zero128;
+    *(u_long128 *)&bwn->m_nextMode[0] = zero128;
 #endif
-    MagBwnVec4 *v0 = &arg0->m_targetPos;
-    v0->x = v0->y = v0->z = 0.0f;
-    v0->w = 1.0f;
-    MagBwnVec4 *arr = (MagBwnVec4 *)arg0->m_pathPoints;
+    MagBwnVec4 *targetVec = &bwn->m_targetPos;
+    targetVec->x = targetVec->y = targetVec->z = 0.0f;
+    targetVec->w = 1.0f;
+    MagBwnVec4 *arr = (MagBwnVec4 *)bwn->m_pathPoints;
     int i = 0x7E;
     do {
         i--;
@@ -63,32 +63,32 @@ extern "C" void __10MagLifeBwn(MagLifeBwn *arg0)
         arr->w = 1.0f;
         arr++;
     } while (i != -1);
-    arg0->m_subMotionIdx = -1;
-    arg0->m_subMotionRatio = 0.0f;
-    arg0->m_modeNull.m_vtbl = _vt$18MagLifeBwnModeNull;
-    arg0->m_modeOne.m_vtbl = _vt$17MagLifeBwnModeOne;
-    arg0->m_modeWait.m_vtbl = _vt$18MagLifeBwnModeWait;
-    arg0->m_modeSit.m_vtbl = _vt$17MagLifeBwnModeSit;
-    arg0->m_modeFuse.m_vtbl = _vt$18MagLifeBwnModeFuse;
-    arg0->m_modeMove.m_vtbl = _vt$18MagLifeBwnModeMove;
-    arg0->m_modePath.m_vtbl = _vt$18MagLifeBwnModePath;
-    arg0->m_modeTurn.m_vtbl = _vt$18MagLifeBwnModeTurn;
-    arg0->m_modeWall.m_vtbl = _vt$18MagLifeBwnModeWall;
-    arg0->m_modeRotate.m_vtbl = _vt$20MagLifeBwnModeRotate;
-    arg0->m_hurtLevel = 0;
-    arg0->m_prevHurtLevel = 0;
-    arg0->m_recoverStep = 0;
-    arg0->m_isDirty = 0;
-    arg0->m_paused = 0;
-    arg0->m_mode = 0;
-    return arg0->setMotionStateTable((MagLifeMotionState *)D_00297418);
+    bwn->m_subMotionIdx = -1;
+    bwn->m_subMotionRatio = 0.0f;
+    bwn->m_modeNull.m_vtbl = _vt$18MagLifeBwnModeNull;
+    bwn->m_modeOne.m_vtbl = _vt$17MagLifeBwnModeOne;
+    bwn->m_modeWait.m_vtbl = _vt$18MagLifeBwnModeWait;
+    bwn->m_modeSit.m_vtbl = _vt$17MagLifeBwnModeSit;
+    bwn->m_modeFuse.m_vtbl = _vt$18MagLifeBwnModeFuse;
+    bwn->m_modeMove.m_vtbl = _vt$18MagLifeBwnModeMove;
+    bwn->m_modePath.m_vtbl = _vt$18MagLifeBwnModePath;
+    bwn->m_modeTurn.m_vtbl = _vt$18MagLifeBwnModeTurn;
+    bwn->m_modeWall.m_vtbl = _vt$18MagLifeBwnModeWall;
+    bwn->m_modeRotate.m_vtbl = _vt$20MagLifeBwnModeRotate;
+    bwn->m_hurtLevel = 0;
+    bwn->m_prevHurtLevel = 0;
+    bwn->m_recoverStep = 0;
+    bwn->m_isDirty = 0;
+    bwn->m_paused = 0;
+    bwn->m_mode = 0;
+    return bwn->setMotionStateTable((MagLifeMotionState *)D_00297418);
 }
 
-extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *arg0, MagLifeBwn *arg1)
+extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *modeObj, MagLifeBwn *bwn)
 {
-    bwnMoveByMotion(arg1);
-    if (arg1->isMotionEnded() != 0) {
-        bwnSetMode(arg1, 0, 0, 0);
+    bwnMoveByMotion(bwn);
+    if (bwn->isMotionEnded() != 0) {
+        bwnSetMode(bwn, 0, 0, 0);
     }
     return 0;
 }
@@ -96,124 +96,124 @@ extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *arg0, MagLife
 extern "C" void init__18MagLifeBwnModeNullR10MagLifeBwn(void) {
 }
 
-extern "C" void init__18MagLifeBwnModeWaitR10MagLifeBwn(MagLifeBwnModeWait *arg0, MagLifeBwn *arg1)
+extern "C" void init__18MagLifeBwnModeWaitR10MagLifeBwn(MagLifeBwnModeWait *modeObj, MagLifeBwn *bwn)
 {
-    int temp_v0;
-    int var_a1;
+    int sctFlag;
+    int motState;
 
-    temp_v0 = arg1->checkStepAhead(0, 0.0f);
-    arg1->m_sctFlag = temp_v0;
-    var_a1 = 0x25;
-    if (arg1->m_last0 != 9) {
-        var_a1 = 0x6A;
-        if (temp_v0 != 2) {
-            var_a1 = (temp_v0 == 3) ? 0x6C : 2;
+    sctFlag = bwn->checkStepAhead(0, 0.0f);
+    bwn->m_sctFlag = sctFlag;
+    motState = 0x25;
+    if (bwn->m_last0 != 9) {
+        motState = 0x6A;
+        if (sctFlag != 2) {
+            motState = (sctFlag == 3) ? 0x6C : 2;
         }
     }
-    arg1->changeMotionState(var_a1, -1);
-    arg0->m_unk04 = 0;
-    arg0->m_unk08 = 0;
-    bwnUpdateLimp(arg1);
+    bwn->changeMotionState(motState, -1);
+    modeObj->m_unk04 = 0;
+    modeObj->m_unk08 = 0;
+    bwnUpdateLimp(bwn);
 }
 
-extern "C" void init__17MagLifeBwnModeSitR10MagLifeBwn(MagLifeBwnModeSit *arg0, MagLifeBwn *arg1)
+extern "C" void init__17MagLifeBwnModeSitR10MagLifeBwn(MagLifeBwnModeSit *modeObj, MagLifeBwn *bwn)
 {
-    if ((unsigned int) (arg1->m_sctFlag - 2) < 2U) {
-        bwnSetMode(arg1, 2, 0, 0);
+    if ((unsigned int) (bwn->m_sctFlag - 2) < 2U) {
+        bwnSetMode(bwn, 2, 0, 0);
         return;
     }
-    arg1->setSitMode(0);
-    bwnStopLimp(arg1);
-    arg1->changeMotionState((arg1->m_last0 == 4) ? 0xF : 7, -1);
+    bwn->setSitMode(0);
+    bwnStopLimp(bwn);
+    bwn->changeMotionState((bwn->m_last0 == 4) ? 0xF : 7, -1);
 }
 
-extern "C" int term__17MagLifeBwnModeSitR10MagLifeBwni(MagLifeBwnModeSit *arg0, MagLifeBwn *arg1, int arg2)
+extern "C" int term__17MagLifeBwnModeSitR10MagLifeBwni(MagLifeBwnModeSit *modeObj, MagLifeBwn *bwn, int waitEnd)
 {
-    int var_v0;
+    int ended;
 
-    if (arg2 == 0) {
-        if (arg1->m_nextMode[0] == 4) {
+    if (waitEnd == 0) {
+        if (bwn->m_nextMode[0] == 4) {
             return 1;
         }
-        if (arg1->getMotionState() == 8) {
-            arg1->changeMotionState(9, -1);
+        if (bwn->getMotionState() == 8) {
+            bwn->changeMotionState(9, -1);
             return 0;
         }
         return 1;
     }
-    bwnMoveByMotion(arg1);
-    var_v0 = arg1->isMotionEnded() != 0;
-    return var_v0;
+    bwnMoveByMotion(bwn);
+    ended = bwn->isMotionEnded() != 0;
+    return ended;
 }
 
-extern "C" void init__18MagLifeBwnModeFuseR10MagLifeBwn(MagLifeBwnModeFuse *arg0, MagLifeBwn *arg1)
+extern "C" void init__18MagLifeBwnModeFuseR10MagLifeBwn(MagLifeBwnModeFuse *modeObj, MagLifeBwn *bwn)
 {
-    if ((unsigned int) (arg1->m_sctFlag - 2) < 2U) {
-        bwnSetMode(arg1, 2, 0, 0);
+    if ((unsigned int) (bwn->m_sctFlag - 2) < 2U) {
+        bwnSetMode(bwn, 2, 0, 0);
         return;
     }
-    arg1->setSitMode(0);
-    bwnStopLimp(arg1);
-    arg1->changeMotionState((arg1->m_last0 == 3) ? 0x10 : 0xC, -1);
+    bwn->setSitMode(0);
+    bwnStopLimp(bwn);
+    bwn->changeMotionState((bwn->m_last0 == 3) ? 0x10 : 0xC, -1);
 }
 
-extern "C" int term__18MagLifeBwnModeFuseR10MagLifeBwni(MagLifeBwnModeFuse *arg0, MagLifeBwn *arg1, int arg2)
+extern "C" int term__18MagLifeBwnModeFuseR10MagLifeBwni(MagLifeBwnModeFuse *modeObj, MagLifeBwn *bwn, int waitEnd)
 {
-    int var_v0;
+    int ended;
 
-    if (arg2 == 0) {
-        if (arg1->m_nextMode[0] == 3) {
+    if (waitEnd == 0) {
+        if (bwn->m_nextMode[0] == 3) {
             return 1;
         }
-        if (arg1->getMotionState() == 0xD) {
-            arg1->changeMotionState(0xE, -1);
+        if (bwn->getMotionState() == 0xD) {
+            bwn->changeMotionState(0xE, -1);
             return 0;
         }
         return 1;
     }
-    bwnMoveByMotion(arg1);
-    var_v0 = arg1->isMotionEnded() != 0;
-    return var_v0;
+    bwnMoveByMotion(bwn);
+    ended = bwn->isMotionEnded() != 0;
+    return ended;
 }
 
-extern "C" void init__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0, MagLifeBwn *arg1)
+extern "C" void init__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *modeObj, MagLifeBwn *bwn)
 {
-    int idx = arg1->m_data;
-    if (arg1->m_hurtLevel >= 3) {
+    int idx = bwn->m_data;
+    if (bwn->m_hurtLevel >= 3) {
         idx = 1;
     }
     int table[4] = { 0x57, 0x4E, 0x60, 0x45 };
-    int motion = table[idx] + arg1->m_param;
-    arg0->m_motion = motion;
-    arg1->changeMotionState(motion, -1);
-    bwnUpdateLimp(arg1);
-    arg0->m_state = 0;
+    int motion = table[idx] + bwn->m_param;
+    modeObj->m_motion = motion;
+    bwn->changeMotionState(motion, -1);
+    bwnUpdateLimp(bwn);
+    modeObj->m_state = 0;
 }
 
-extern "C" int live__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *arg0, MagLifeBwn *arg1)
+extern "C" int live__18MagLifeBwnModeMoveR10MagLifeBwn(MagLifeBwnModeMove *modeObj, MagLifeBwn *bwn)
 {
-    int temp_v0;
-    int temp_v0_2;
+    int sctFlag;
+    int modeState;
 
-    temp_v0 = arg1->checkStepAhead(0, 75.0f);
-    arg1->m_sctFlag = temp_v0;
-    temp_v0_2 = arg0->m_state;
-    if (temp_v0_2 < 0x2000) {
-        if (temp_v0_2 >= 0x1000) {
-            if (temp_v0 == 0) {
-                arg1->changeMotionState(arg0->m_motion, -1);
-                arg0->m_state = 0;
+    sctFlag = bwn->checkStepAhead(0, 75.0f);
+    bwn->m_sctFlag = sctFlag;
+    modeState = modeObj->m_state;
+    if (modeState < 0x2000) {
+        if (modeState >= 0x1000) {
+            if (sctFlag == 0) {
+                bwn->changeMotionState(modeObj->m_motion, -1);
+                modeObj->m_state = 0;
             }
         } else {
-            if (temp_v0 == 3) {
-                arg1->changeMotionState(0x6B, -1);
-                arg0->m_state = 0x1000;
-            } else if (temp_v0 == 2) {
-                arg1->changeMotionState(0x69, -1);
-                arg0->m_state = 0x1000;
+            if (sctFlag == 3) {
+                bwn->changeMotionState(0x6B, -1);
+                modeObj->m_state = 0x1000;
+            } else if (sctFlag == 2) {
+                bwn->changeMotionState(0x69, -1);
+                modeObj->m_state = 0x1000;
             }
         }
     }
-    bwnMoveByMotion(arg1);
+    bwnMoveByMotion(bwn);
     return 1;
 }
