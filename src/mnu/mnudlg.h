@@ -3,12 +3,12 @@
 // and MnuDlgObj (0x1A4BD8..0x1A4E87, continues in mnu/mnusvld.cpp).
 //
 // Evidence:
-// - Source filename literal "mnu/mnudlg.cpp" in func_001A4DB8 (BedMemory::alloc).
+// - Source filename literal "mnu/mnudlg.cpp" in mnuDlgAllocLines (BedMemory::alloc).
 // - MnuMcd embeds a card sub-object at +0x00C0 (ctor func_00187724, dtor
 //   func_00187738, size 0xAC0; dir count at +0x90, 0x40-byte entries at +0x1C0)
 //   and two MnuMsgWin at +0x0B80..+0x12F7 (ctor func_0018330C, dtor func_00183B24).
-// - MnuDlgObj embeds two MnuMsgWin at +0x0054..+0x07CB and calls func_001A4F60
-//   / func_001A4D38 from its ctor/dtor (func_001A4BD8 / func_001A4C34).
+// - MnuDlgObj embeds two MnuMsgWin at +0x0054..+0x07CB and calls mnuDlgClear
+//   / mnuDlgClose from its ctor/dtor (mnuDlgCtor / mnuDlgDtor).
 #ifndef MNU_MNUDLG_H
 #define MNU_MNUDLG_H
 
@@ -108,8 +108,8 @@ struct MnuDlgObj : public MnuDlgObjBase1, public MnuDlgObjBase2 {
     char *m_titleLines[16];             // +0x7F4..0x833
     char *m_bodyLines[16];              // +0x834..0x873
 
-    MnuDlgObj() asm("func_001A4BD8");
-    ~MnuDlgObj() asm("func_001A4C34");
+    MnuDlgObj() asm("mnuDlgCtor");
+    ~MnuDlgObj() asm("mnuDlgDtor");
 }; // size 0x874
 
 typedef char MnuMcd_size_check[sizeof(MnuMcd) == 0x1400 ? 1 : -1];

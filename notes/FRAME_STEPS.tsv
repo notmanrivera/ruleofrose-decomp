@@ -555,7 +555,7 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 5	src/mnu/mnudlg.cpp	mnuMcdRunSave	m_unk68	timer	Memory card text stays at least 60 steps	steps	double limit: 0x3C -> 0x78	sure	arg0->m_unk68 = 0x3C
 5	src/mnu/mnudlg.cpp	mnuMcdRunLoad	m_unk68	timer	Same	steps	double limit: 0x3C -> 0x78	sure	arg0->m_unk68-- <= 0
 5	src/mnu/mnudlg.cpp	mnuMcdStepTexts	m_unk64	timer	Memory card: a count that goes round every 49 steps	steps	double limit: 0x31 -> 0x62	likely	arg0->m_unk64 >= 0x31
-5	src/mnu/mnusvld.cpp	func_001A5584	m_pad7EC	modulo	Save menu: chosen slot blinks every 8 steps	steps	double limit: & 7 -> & 15 and 4 -> 8	sure	(arg0->m_pad7EC[0] & 7) == 4
+5	src/mnu/mnusvld.cpp	mnuDlgRunChoice	m_pad7EC	modulo	Save menu: chosen slot blinks every 8 steps	steps	double limit: & 7 -> & 15 and 4 -> 8	sure	(arg0->m_pad7EC[0] & 7) == 4
 5	src/mnu/mnuSelectLanguage.cpp	selectLanguageRun	m_unk107C	pad	Chosen language	places	nothing	sure	self->m_unk107C++; the menu number, not a step count
 5	src/mag/maglifemenusp.cpp	processPad__18MagLifeMenuSpecialRC6BedPad	m_unk64	pad	Test menu: numbers change with each repeat of the pad	repeats	nothing: follows BedPad's repeat	likely	self->m_unk64[self->m_unk54] += 0x1000
 5	src/mag/maglifemenusp.cpp	render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s	m_unk58	step	Test menu: values run to the chosen ones while drawn	per draw	halve step	likely	self->m_unk58[i] += 0x100

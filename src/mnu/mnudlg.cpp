@@ -47,7 +47,7 @@ extern "C" void mnuMcdSetPort(MnuMcd *, int);
 extern "C" int mnuMcdRequestOp(MnuMcd *, int, int);
 extern "C" int mnuMcdIsOpDone(MnuMcd *);
 extern "C" int mnuMcdResetCursors(MnuMcd *);
-extern "C" int func_001A4D38(MnuDlgObj *);
+extern "C" int mnuDlgClose(MnuDlgObj *);
 
 static inline bool checkPortValid(const int &port)
 {
@@ -2700,20 +2700,20 @@ extern "C" void mnuMcdStepTexts(MnuMcd *arg0)
 MnuDlgObj::MnuDlgObj()
 {
     m_open = 0;
-    func_001A4F60((MnuDlg *)this);
+    mnuDlgClear((MnuDlg *)this);
 }
 
 MnuDlgObj::~MnuDlgObj()
 {
-    func_001A4D38(this);
+    mnuDlgClose(this);
 }
 
-extern "C" int func_001A4CC8(MnuDlgObj *self, int theArg)
+extern "C" int mnuDlgStep(MnuDlgObj *self, int theArg)
 {
-    return func_001A4E88((MnuDlg *)self, theArg);
+    return mnuDlgRun((MnuDlg *)self, theArg);
 }
 
-extern "C" int func_001A4CDC(MnuDlgObj *arg0)
+extern "C" int mnuDlgOpen(MnuDlgObj *arg0)
 {
     if (arg0->m_open == 1) {
         return -1;
@@ -2724,17 +2724,17 @@ extern "C" int func_001A4CDC(MnuDlgObj *arg0)
     arg0->m_step = 0;
     arg0->m_mode = 0;
     arg0->m_subStep = 0;
-    func_001A4FF0((MnuDlg *)arg0);
+    mnuDlgAllocText((MnuDlg *)arg0);
     func_0018741C(arg0->m_msgWin);
     return 0;
 }
 
-extern "C" int func_001A4D38(MnuDlgObj *arg0)
+extern "C" int mnuDlgClose(MnuDlgObj *arg0)
 {
     if (arg0->m_open == 0) {
         return -1;
     }
-    func_001A5034((MnuDlg *)arg0);
+    mnuDlgFreeText((MnuDlg *)arg0);
     func_00187464(arg0->m_msgWin);
     if (arg0->m_winId >= 0) {
         sceneHideWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId, 1);
@@ -2747,7 +2747,7 @@ extern "C" int func_001A4D38(MnuDlgObj *arg0)
 // Keep the allocation source string on the 16-byte boundary after the ten-entry switch table.
 extern const char dlgSourceFile[] __attribute__((aligned(16))) = "mnu/mnudlg.cpp";
 
-extern "C" void func_001A4DB8(MnuDlgObj *arg0, char **lines, int count, int size)
+extern "C" void mnuDlgAllocLines(MnuDlgObj *arg0, char **lines, int count, int size)
 {
     (void)arg0;
     if (count > 0) {
@@ -2763,7 +2763,7 @@ extern "C" void func_001A4DB8(MnuDlgObj *arg0, char **lines, int count, int size
     }
 }
 
-extern "C" void func_001A4E34(MnuDlgObj *arg0, char **lines, int count)
+extern "C" void mnuDlgFreeLines(MnuDlgObj *arg0, char **lines, int count)
 {
     (void)arg0;
     if (count > 0) {

@@ -108,11 +108,11 @@ struct MnuSvld : public MnuSvldBase1, public MnuSvldBase2 {
 typedef char MnuSvld_size_check[sizeof(MnuSvld) == 0x2780 ? 1 : -1];
 
 // MnuDlg's reset and its two line-table helpers (mnu/mnusvld.cpp).
-extern "C" int func_001A4F60(MnuDlg *self);
-extern "C" void func_001A4FF0(MnuDlg *self);
-extern "C" void func_001A5034(MnuDlg *self);
+extern "C" int mnuDlgClear(MnuDlg *self);
+extern "C" void mnuDlgAllocText(MnuDlg *self);
+extern "C" void mnuDlgFreeText(MnuDlg *self);
 
 // MnuDlg's per-frame step (mnu/mnusvld.cpp); -1 when it is not open.
-extern "C" int func_001A4E88(MnuDlg *self, int theArg);
+extern "C" int mnuDlgRun(MnuDlg *self, int theArg);
 
 #endif

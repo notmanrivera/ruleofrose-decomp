@@ -33,9 +33,9 @@ extern "C" void func_001A6C90(MnuSvld *, int, int);
 extern "C" void func_001A6FE8(MnuSvld *);
 extern "C" void func_001A7088(MnuSvld *) ASM_NOTHROW;
 extern "C" void mnuRpkInitSprites(MnuRpk *, MnuRpkInitEnt *);
-extern "C" void func_001A4E34(MnuDlgObj *, char **, int);
-extern "C" void func_001A4DB8(MnuDlgObj *, char **, int, int);
-extern "C" int func_001A5584(void *, int);
+extern "C" void mnuDlgFreeLines(MnuDlgObj *, char **, int);
+extern "C" void mnuDlgAllocLines(MnuDlgObj *, char **, int, int);
+extern "C" int mnuDlgRunChoice(void *, int);
 extern "C" int func_001A557C(void *, int);
 extern "C" int mnuRpkInit(MnuRpk *, int);
 extern "C" int mnuRpkDraw(MnuRpk *);
@@ -66,8 +66,8 @@ extern BedMemory D_006E9800;
 
 static inline unsigned int padTrigU_F40(int p) { return ((const BedPad *)p)->m_trigger; }
 
-// func_001A4E88 .. func_001A4FF0 were game/mnudlg's: config/splits_manual.tsv
-extern "C" int func_001A4E88(MnuDlg *arg0, int arg1)
+// mnuDlgRun .. mnuDlgAllocText were game/mnudlg's: config/splits_manual.tsv
+extern "C" int mnuDlgRun(MnuDlg *arg0, int arg1)
 {
     int ret = 0;
 
@@ -83,7 +83,7 @@ extern "C" int func_001A4E88(MnuDlg *arg0, int arg1)
         break;
     case 2:
         if (arg0->m_mode == 0) {
-            int r = func_001A5584(arg0, arg1);
+            int r = mnuDlgRunChoice(arg0, arg1);
             if (r == 0) {
             } else if (r == 1) {
                 arg0->m_step = 4;
@@ -102,7 +102,7 @@ extern "C" int func_001A4E88(MnuDlg *arg0, int arg1)
     return ret;
 }
 
-extern "C" int func_001A4F60(MnuDlg *arg0)
+extern "C" int mnuDlgClear(MnuDlg *arg0)
 {
     int i;
 
@@ -123,16 +123,16 @@ extern "C" int func_001A4F60(MnuDlg *arg0)
     return 0;
 }
 
-extern "C" void func_001A4FF0(MnuDlg *arg0)
+extern "C" void mnuDlgAllocText(MnuDlg *arg0)
 {
-    func_001A4DB8((MnuDlgObj *)arg0, arg0->m_titleLines, 0x10, 0x100);
-    func_001A4DB8((MnuDlgObj *)arg0, arg0->m_bodyLines, 0x10, 0x100);
+    mnuDlgAllocLines((MnuDlgObj *)arg0, arg0->m_titleLines, 0x10, 0x100);
+    mnuDlgAllocLines((MnuDlgObj *)arg0, arg0->m_bodyLines, 0x10, 0x100);
 }
 
-extern "C" void func_001A5034(MnuDlg *arg0)
+extern "C" void mnuDlgFreeText(MnuDlg *arg0)
 {
-    func_001A4E34((MnuDlgObj *)arg0, arg0->m_titleLines, 0x10);
-    func_001A4E34((MnuDlgObj *)arg0, arg0->m_bodyLines, 0x10);
+    mnuDlgFreeLines((MnuDlgObj *)arg0, arg0->m_titleLines, 0x10);
+    mnuDlgFreeLines((MnuDlgObj *)arg0, arg0->m_bodyLines, 0x10);
 }
 
 extern "C" char *strncpy(char *, const char *, unsigned int);
@@ -176,7 +176,7 @@ static inline void splitLines(char *p, int *count, char **slots)
     *count = n;
 }
 
-extern "C" void func_001A5070(MnuDlg *arg0, char *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
+extern "C" void mnuDlgSetTexts(MnuDlg *arg0, char *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
 {
     int one = 1;
     if (arg0->m_open != 0 && arg0->m_active != one) {
@@ -196,7 +196,7 @@ static inline void putLine(char **lines, int no, const char *str, int len)
     strncpy(lines[no], str, len);
     lines[no][len] = 0;
 }
-extern "C" void func_001A5368(MnuDlg *arg0, MagMsgReq *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
+extern "C" void mnuDlgSetMessage(MnuDlg *arg0, MagMsgReq *arg1, char *arg2, int arg3, int arg4, int arg5, int arg6)
 {
     int one = 1;
     if (arg0->m_open != 0 && arg0->m_active != one) {
@@ -213,7 +213,7 @@ extern "C" void func_001A5368(MnuDlg *arg0, MagMsgReq *arg1, char *arg2, int arg
     }
 }
 
-extern "C" int func_001A5540(MnuDlg *arg0)
+extern "C" int mnuDlgGetResult(MnuDlg *arg0)
 {
     if (arg0->m_open == 0) {
         return -2;
@@ -221,7 +221,7 @@ extern "C" int func_001A5540(MnuDlg *arg0)
     return arg0->m_result;
 }
 
-extern "C" void func_001A5558(MnuDlg *arg0)
+extern "C" void mnuDlgEnd(MnuDlg *arg0)
 {
     if (arg0->m_open != 0 && arg0->m_active == 1) {
         arg0->m_subStep = 4;
@@ -239,7 +239,7 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F9120);
 
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
-extern "C" int func_001A5584(void *rawArg0, int rawArg1)
+extern "C" int mnuDlgRunChoice(void *rawArg0, int rawArg1)
 {
     MnuDlg *arg0 = (MnuDlg *)rawArg0;
     const BedPad *arg1 = (const BedPad *)rawArg1;
