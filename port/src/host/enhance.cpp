@@ -43,6 +43,7 @@ constexpr EnhanceEntry kEnhance[] = {
     {"grain", &RorEnhance::grain, 1, 1, 0, 1, 0.25f, "Film grain", "the noise over the picture; 0 takes it away"},
     {"resolution", &RorEnhance::resolution, 1, 2, 1, 4, 1, "Sharper picture", "drawn by the graphics card, so many times the original size"},
     {"card", &RorEnhance::card, 0, 1, 0, 1, 1, "Lighter drawing", "the graphics card draws the original size too: for slow processors"},
+    {"glows", &RorEnhance::glows, 0, 1, 0, 1, 0, "Whole glows", "the glow of a candle no longer cuts the one behind it"},
     {"letters", &RorEnhance::letters, 0, 1, 0, 1, 1, "Smooth letters", "texts without squares; needs the sharper picture"},
     {"shade", &RorEnhance::shade, 0, 0.5f, 0, 1, 0.25f, "Shade behind texts", "darkens behind the words; needs the smooth letters"},
     {"hide", &RorEnhance::hide, 0, 1, 0, 99, 1, "Hidden things move", "food, coins, films and the like trade places: each number, another way"},

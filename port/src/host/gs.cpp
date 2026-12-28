@@ -531,6 +531,10 @@ static void setup(Draw &d)
     d.pabe = field(g.pabe, 0, 1);
     d.fba = field(c.fba, 0, 1);
     d.fogcol = (uint32_t)g.fogcol & 0xFFFFFF;
+    // The game's glows write depth over their whole square, and those behind are cut
+    // (notes/ORIGINAL_BUGS.md): with `--improve glows` what only adds light writes none.
+    if (g_enhance.glows != 0.0f && d.abe && d.a == 0 && d.b == 2 && d.d == 1 && d.ztst >= 2)
+        d.zwrite = false;
     d.x0 = field(c.scissor, 0, 11);
     d.x1 = field(c.scissor, 16, 11);
     d.y0 = field(c.scissor, 32, 11);

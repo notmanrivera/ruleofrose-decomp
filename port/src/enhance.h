@@ -10,6 +10,7 @@ struct RorEnhance {
     float grain;        // of the film grain over the picture, 1 = the game's
     float resolution;   // times the original picture each way, 1 = the game's
     float card;         // 1: the graphics card draws the original size too
+    float glows;        // 1: a light's glow does not cut the one behind it
     float letters;      // 1: the texts at the size of the picture, not as squares
     float shade;        // behind the texts, 0-1
     float captions;     // 1: sounds that tell something, in words

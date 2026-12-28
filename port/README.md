@@ -232,6 +232,7 @@ folder, which the game reads by itself (not with `--headless`).
 | `look=remaster` | | `original` | sets those three |
 | `find` | 1 | 0 | Brown leaves prints while he searches; a line says which room the trail goes on to, or why he gives up; he tries again when he is only stuck, and always comes when called |
 | `marks` | 1 | 0 | the map marks the doors she knows of: open, locked, with their key in her hands, not tried in this chapter; the one nearest the middle says it in words |
+| `glows` | 1 | 0 | the glow of a candle or lamp no longer cuts, along a straight line, the glow behind it (a fault of the game) |
 | `letters` | 1 | 0 | the texts drawn at the size of the picture, with smooth edges; it needs `resolution` 2 or more |
 | `shade` | 0.5 | 0 | with `letters`: darkens the picture behind the words, 0 to 1 |
 | `hide` | 1 | 0 | the things to find that the story does not need (food, coins, films, records, things to trade) lie in each other's places, another way with each number up to 99. It holds from the next chapter or loaded game on; `all` leaves it alone |
