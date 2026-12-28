@@ -372,7 +372,7 @@ extern "C" void func_count__7EmyMain(EmyMain *self) { self->m_funcCount++; }
 MENU(MagLifeMenuMcd, MnuMcd, func_001A13F0, func_001A140C)
 MENU(MagLifeMenuNow, MnuNow, mnuNowTerm, mnuNowIsActive)
 MENU(MagLifeMenuOpt, MnuOpt, mnuOptTerm, mnuOptIsActive)
-MENU(MagLifeMenuItem, MnuItem, func_001AEBC8, func_001AEC48)
+MENU(MagLifeMenuItem, MnuItem, mnuItemTerm, mnuItemIsActive)
 MENU(MagLifeMenuLoad, MnuSvld, func_001A5BF4, func_001A5C78)
 MENU(MagLifeMenuSave, MnuSvld, func_001A5BF4, func_001A5C78)
 MENU(MagLifeMenuMovie, MnuMovie, mnuMovieTerm, mnuMovieIsActive)

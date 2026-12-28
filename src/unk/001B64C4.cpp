@@ -16,9 +16,9 @@ extern int D_002B8870;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 extern "C" void sprSetTrackAndMotion(MnuRpk *, int, int, int);
-extern "C" int func_001B070C(MnuItemView *, int, int);
+extern "C" int mnuItemCheckFlag(MnuItemView *, int, int);
 struct MnuItem;
-extern "C" void func_001AF5E0(MnuItem *) ASM_NOTHROW;
+extern "C" void mnuItemInitSlots(MnuItem *) ASM_NOTHROW;
 extern "C" void sprFadeOut(MnuRpk *, int, int);
 extern "C" int sprSetTrackNo(MnuRpk *, int, int);
 extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
@@ -112,14 +112,14 @@ extern "C" int func_001B64C4(MnuItemView *arg0, const BedPad *arg1) {
         indexPtr = &arg0->m_curSlot;
         temp_a1_2 = *indexPtr;
         if (arg0->m_slotPtrs[temp_a1_2]->m_item.m_uid != 0xA00) {
-            if (func_001B070C(arg0, temp_a1_2, 0x01000000) != 1) {
+            if (mnuItemCheckFlag(arg0, temp_a1_2, 0x01000000) != 1) {
                 GamItemStock item;
                 item = *arg0->m_slotPtrs[*indexPtr];
                 gamStoreEntry(&D_007812C0, item);
             }
             gamClearItemAt(&D_007812C0, *indexPtr);
         }
-        func_001AF5E0((MnuItem *)arg0);
+        mnuItemInitSlots((MnuItem *)arg0);
 block_35:
         arg0->m_subState = 0xCU;
         break;
@@ -560,9 +560,9 @@ extern "C" int func_001B69D0(MnuItemView *self, int mode)
 #endif
 }
 
-extern "C" void func_001AEE8C(MnuItem *);
+extern "C" void mnuItemLoadTextures(MnuItem *);
 extern "C" const char *mnuBoardGetFile(int);
-extern "C" int func_001B1B34(MnuItemView *, int) ASM_NOTHROW;
+extern "C" int mnuItemGetUid(MnuItemView *, int) ASM_NOTHROW;
 extern "C" int mnuRpkInit(MnuRpk *, int);
 extern "C" int mnuRpkStep(MnuRpk *);
 extern "C" int mnuRpkTerm(MnuRpk *);
@@ -598,14 +598,14 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
     switch (self->m_subState) {
     case 0: {
         SprTexture *loader = &self->m_rpk2.m_loader;
-        func_001AEE8C((MnuItem *)self);
+        mnuItemLoadTextures((MnuItem *)self);
         mnuRpkInit(&self->m_rpk2, 3);
         loader->m_texInfo = (DogTexInfo *)self->m_unk23E0;
         MnuRpk *rpk = &self->m_rpk0;
         rpk->m_sprTbl[0x6F].m_vis10 = 4;
         rpk->m_sprTbl[0x70].m_vis10 = 4;
         rpk->m_sprTbl[0x71].m_vis10 = 4;
-        int item = (unsigned short)func_001B1B34(self, self->m_curSlot);
+        int item = (unsigned short)mnuItemGetUid(self, self->m_curSlot);
         unqGetValue(D_007812C0.getUnqMan(), item, 0x42, &picture);
         if (picture == 0) {
             picture = 0x40000;
@@ -641,7 +641,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         self->m_subState = 3;
         GamUnqMan *unq = D_007812C0.getUnqMan();
         requestFadeIn(&((MagSystem *)self->m_unk1B5C)->m_scene, D_007B205C->m_unk164, 7, 0);
-        int item = (unsigned short)func_001B1B34(self, self->m_curSlot);
+        int item = (unsigned short)mnuItemGetUid(self, self->m_curSlot);
         unqGetValue(unq, item, 0x42, &picture);
         unqGetValue(unq, item, 0x25, &text);
         gamShowMessage(&D_007812C0, text, 0, 0xB4);
@@ -687,7 +687,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
     return 0;
 }
 
-extern "C" int func_001B1B34(MnuItemView *, int) ASM_NOTHROW;
+extern "C" int mnuItemGetUid(MnuItemView *, int) ASM_NOTHROW;
 extern "C" void func_001BCC08(MnuItemView *, int, int);
 extern "C" void func_001BC790(MnuItemView *, int);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
@@ -784,7 +784,7 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
             sprShow(rpk, 0x4F, 1);
             sprSetXyz(rpk, 0x4F, D_002B6E88[self->m_equipIdx + 2].x, D_002B6E88[self->m_equipIdx + 2].y, D_002B6E88[self->m_equipIdx + 2].z);
             self->m_equipIdx = -1;
-        } else if (func_001B1B34(self, self->m_cursor[menu]) != 0xA00) {
+        } else if (mnuItemGetUid(self, self->m_cursor[menu]) != 0xA00) {
             func_0017F8FC(&D_007B2580, 3);
         }
     }
@@ -821,7 +821,7 @@ extern "C" int func_001BA8E4(MnuItemView *self, const BedPad *pad)
         }
     }
     if ((unsigned short)((pad->m_trigger >> 14) & 1)) {
-        if (func_001B1B34(self, self->m_cursor[menu]) != 0xA00) {
+        if (mnuItemGetUid(self, self->m_cursor[menu]) != 0xA00) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 0);
             rpk->setSprVis0C(self->m_cursor[menu] + 0x30, 1);
@@ -1111,7 +1111,7 @@ extern "C" int func_001BB4F0(MnuItemView *self, const BedPad *pad)
         }
     }
     if ((unsigned short)((pad->m_trigger >> 14) & 1)) {
-        if (func_001B1B34(self, self->m_cursor[menu]) != 0xA00) {
+        if (mnuItemGetUid(self, self->m_cursor[menu]) != 0xA00) {
             MnuRpk *rpk = &self->m_rpk0;
             sprSetTrackNo(rpk, self->m_cursor[menu] + 0x30, 0);
             rpk->setSprVis0C(self->m_cursor[menu] + 0x30, 1);
@@ -1163,7 +1163,7 @@ extern "C" int func_001BBCFC(MnuItemView *self, const BedPad *pad)
     case 1: {
         self->m_unk24 = 4;
         self->m_subState = 6;
-        if (func_001B1B34(self, self->m_curSlot) == 0xA00) {
+        if (mnuItemGetUid(self, self->m_curSlot) == 0xA00) {
             self->m_subState = 0xC;
             break;
         }
@@ -1381,7 +1381,7 @@ block_35:
             arg0->m_subState = 1;
             arg0->m_state = prev;
         } else {
-            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = func_001B1B34(arg0, arg0->m_curSlot);
+            ((GamSysWork *)D_007A4440.m_varBufA)->m_unk44 = mnuItemGetUid(arg0, arg0->m_curSlot);
             ((GamSysWork *)D_007A4440.m_varBufA)->m_unk54 = 3;
             ((GamSysWork *)D_007A4440.m_varBufA)->m_unk58 = 1;
             var_s4 = 1;
@@ -1446,7 +1446,7 @@ extern "C" void func_001BC790(MnuItemView *self, int arg1)
     rpk->m_sprTbl[0x12].m_color = &D_002B8850;
     if (arg1 >= 0) {
         if (arg1 < 12) {
-            item = func_001B1B34(self, arg1);
+            item = mnuItemGetUid(self, arg1);
         } else if (arg1 == 12) {
             item = self->m_item12;
         } else if (arg1 == 13) {
@@ -1498,7 +1498,7 @@ extern "C" void func_001BC8F8(MnuItemView *arg0, int arg1, int arg2)
     temp_s4->m_sprTbl[0x5E].m_color = &D_002B8850;
     temp_s4->m_sprTbl[0x5F].m_color = &D_002B8850;
     if (arg1 >= 0) {
-        if (arg1 < 12) var_a2=func_001B1B34(arg0,arg1);
+        if (arg1 < 12) var_a2=mnuItemGetUid(arg0,arg1);
         else if (arg1==12) var_a2=arg0->m_item12;
         else if (arg1==13) var_a2=arg0->m_item13;
         if (var_a2 != 0xA00) {
@@ -1601,7 +1601,7 @@ extern "C" void func_001BCC08(MnuItemView *self, int slot, int mode)
     rpk->m_sprTbl[0x71].m_color = &D_002B8860;
     if (self->m_unk2418 != 0 && slot >= 0) {
         if (slot < 12) {
-            item = func_001B1B34(self, slot);
+            item = mnuItemGetUid(self, slot);
         } else if (slot == 12) {
             item = self->m_item12;
         } else if (slot == 13) {
@@ -1658,7 +1658,7 @@ extern "C" void func_001BD028(MnuItemView *self, int slot)
 
     if (self->m_unk2418 != 0) {
         if ((unsigned int)slot < 12) {
-            int uid = func_001B1B34(self, slot);
+            int uid = mnuItemGetUid(self, slot);
             if (uid != 0xA00) {
                 short v;
                 GamUnqMan *unq = D_007812C0.getUnqMan();

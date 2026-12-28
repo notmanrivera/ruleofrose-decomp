@@ -66,9 +66,9 @@ extern "C" void mnuMovieDraw(MnuMovie *, int);
 extern "C" void mnuNowInit(MnuNow *, int);
 extern "C" int mnuNowStep(MnuNow *, int);
 extern "C" void mnuNowDraw(MnuNow *, int);
-extern "C" void func_001AEACC(MnuItem *, int);
-extern "C" void func_001AED08(MnuItem *, int);
-extern "C" int func_001B099C(MnuItem *, BedPad *);
+extern "C" void mnuItemInit(MnuItem *, int);
+extern "C" void mnuItemDraw(MnuItem *, int);
+extern "C" int mnuItemRun(MnuItem *, BedPad *);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifemenu", D_002ECE90);
 
@@ -117,19 +117,19 @@ extern "C" void init__15MagLifeMenuItemP10DogTexInfo(MagLifeMenuItem *self, int 
 {
     MnuItem *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    func_001AEACC(menu, arg1);
+    mnuItemInit(menu, arg1);
 }
 
 
 extern "C" int processPad__15MagLifeMenuItemRC6BedPad(MagLifeMenuItem *self, BedPad *pad)
 {
-    return func_001B099C(self->getMenu(), pad);
+    return mnuItemRun(self->getMenu(), pad);
 }
 
 
 extern "C" void render__15MagLifeMenuItemP20tag_I3dRenderStage_s(MagLifeMenuItem *self, int arg1)
 {
-    func_001AED08(self->getMenu(), arg1);
+    mnuItemDraw(self->getMenu(), arg1);
 }
 
 

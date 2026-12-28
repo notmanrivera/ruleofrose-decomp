@@ -2003,7 +2003,7 @@ inline MagScenePBookStorage::~MagScenePBookStorage()
 }
 
 extern "C" void sceneInitFocus(MagScene *);
-extern "C" void func_001AE954(MnuItem *);
+extern "C" void mnuItemClear(MnuItem *);
 extern "C" void __6MnuMap(MnuMap *);
 extern "C" void func_0019A52C(MnuStock *);
 extern "C" void func_001A59B8(MnuSvld *);
@@ -2026,7 +2026,7 @@ extern "C" void func_0012BA80(MagLifeBwnCtrl *);
 
 inline MagLifeMenuItem::MagLifeMenuItem()
 {
-    func_001AE954(getMenu());
+    mnuItemClear(getMenu());
 }
 
 inline MagLifeMenuMap::MagLifeMenuMap()
