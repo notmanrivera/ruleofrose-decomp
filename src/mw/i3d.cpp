@@ -1245,14 +1245,14 @@ int func_00219C70(I3dClut *theClut)
 }
 
 unsigned long long *func_00219C88(const struct I3dPicture *thePicture, unsigned long long *thePacket,
-                                  unsigned long long theDestination)
+                                  int theDestination)
 {
     unsigned int level;
 
     for (level = 0; level < thePicture->m_unk120; ++level) {
         const I3dPictureLevel *image = &thePicture->m_levels[level];
 
-        thePacket = func_00218FA8(thePacket, (theDestination << 32) + image->m_bitbltbuf,
+        thePacket = func_00218FA8(thePacket, ((unsigned long long)theDestination << 32) + image->m_bitbltbuf,
                                   0, image->m_trxreg, image->m_pixels, image->m_qwordCount);
     }
     return thePacket;
@@ -4092,144 +4092,109 @@ typedef struct I3dPacketCursor16 {
         (thePointer) = (unsigned long long *)((TYPE *)(thePointer) + 1); \
     } while (0)
 
-// NON_MATCHING: 150/158 differ, 4 relocs differ, 133 edits
+// NON_MATCHING: 2/166 differ: the frame's 'addiu sp' and 'sw' go one place before 'lui 0x1000'; the first packet's end needs a scheduling barrier (the one-pass loop) that raises them.
 #ifdef NON_MATCHING
-extern const unsigned long long D_00302B70;
-static __inline__ unsigned long long *beginDmaCnt(I3dPacketCursor16 *c)
-{
-    unsigned long long *dma = (unsigned long long *)c->p;
-    c->p = (unsigned char *)c->p + 8;
-    return dma;
-}
-
-static __inline__ void emitVifWord(I3dPacketCursor16 *c, unsigned int theWord)
-{
-    *(unsigned int *)c->p = theWord;
-    c->p = (unsigned char *)c->p + 4;
-}
-
-static __inline__ void endDmaCnt(unsigned long long *theDma, I3dPacketCursor16 *c)
-{
-    unsigned int count = (unsigned int)((unsigned char *)c->p - (unsigned char *)theDma - 16) >> 4;
-    *theDma = (unsigned long long)count | 0x10000000ULL;
-}
-
-static __inline__ unsigned int *beginVifDirect(I3dPacketCursor16 *c)
-{
-    unsigned int *direct = (unsigned int *)c->p;
-    c->p = (unsigned char *)c->p + 4;
-    return direct;
-}
-
-static __inline__ void endVifDirect(unsigned int *theDirect, I3dPacketCursor16 *c)
-{
-    int count = (int)((unsigned char *)c->p - (unsigned char *)theDirect - 4) >> 4;
-    *theDirect = count | 0x50000000;
-}
-
-static __inline__ unsigned long long *beginGifTag(I3dPacketCursor16 *c)
-{
-    unsigned long long *gif = (unsigned long long *)c->p;
-    c->p = (unsigned char *)c->p + 16;
-    return gif;
-}
-
-static __inline__ void emitGifData(I3dPacketCursor16 *c, unsigned long long theData, unsigned long long theReg)
-{
-    unsigned long long *q = (unsigned long long *)c->p;
-    q[1] = theReg;
-    q[0] = theData;
-    c->p = (unsigned char *)c->p + 16;
-}
-
-static __inline__ void endGifTag(unsigned long long *theGif, I3dPacketCursor16 *c, unsigned int theRegs)
-{
-    unsigned int loops = (unsigned int)((unsigned char *)c->p - (unsigned char *)theGif - 16) >> 4;
-    theGif[1] = 0xE;
-    theGif[0] = ((long long)(int)(loops / theRegs) | (1ULL << 60)) | 0x8000;
-}
-
+extern unsigned long long D_00302B70;
 unsigned long long *func_0021ED90(I3dDraw *theDraw, unsigned long long *thePacket)
 {
     I3dPacketCursor16 packet;
-    unsigned long long *dma;
-    I3dTextureCacheNode *sentinel0 = &theDraw->m_unk00.m_sentinel;
-    I3dTextureCacheNode *node;
+    I3dTextureCache *cache0 = &theDraw->m_unk00;
     I3dTextureCache *cache1;
-    I3dTextureCacheNode *sentinel1;
-    unsigned int *direct;
-    unsigned long long *gif;
-
-    packet.p = thePacket;
-    dma = beginDmaCnt(&packet);
-    emitVifWord(&packet, 0x11000000);
-    emitVifWord(&packet, 0);
-    endDmaCnt(dma, &packet);
-
-    node = theDraw->m_unk00.m_sentinel.m_links[5].m_next;
-    if (node != sentinel0) {
-        do {
-            packet.p = func_00219D40(node->m_unk40->m_unk00,
-                                     (unsigned long long *)packet.p,
-                                     node->m_unk3C << 5, node->m_unk34 << 5);
-            node = node->m_links[5].m_next;
-        } while (node != sentinel0);
-    }
-
-    node = theDraw->m_unk00.m_sentinel.m_links[4].m_next;
-    if (node != sentinel0) {
-        do {
-            packet.p = func_00219C88((const struct I3dPicture *)node->m_unk40->m_unk00,
-                                     (unsigned long long *)packet.p,
-                                     (int)(node->m_unk34 << 5));
-            node = node->m_links[4].m_next;
-        } while (node != sentinel0);
-    }
-
-    cache1 = &theDraw->m_unk70;
-    sentinel1 = &cache1->m_sentinel;
-
-    node = cache1->m_sentinel.m_links[5].m_next;
-    if (node != sentinel1) {
-        do {
-            packet.p = func_00219D68((I3dClut *)node->m_unk40->m_unk00, packet.p,
-                                     node->m_unk3C * 4, node->m_unk34 * 4);
-            node = node->m_links[5].m_next;
-        } while (node != sentinel1);
-    }
-
-    node = cache1->m_sentinel.m_links[4].m_next;
-    if (node != sentinel1) {
-        do {
-            packet.p = func_00219D10((I3dClut *)node->m_unk40->m_unk00, packet.p,
-                                     node->m_unk34 * 4);
-            node = node->m_links[4].m_next;
-        } while (node != sentinel1);
-    }
-
+    I3dTextureCacheNode *last0 = &cache0->m_sentinel;
+    I3dTextureCacheNode *last1;
+    //K
     {
-        unsigned int regs = 1;
+        unsigned long long *dma = thePacket;
+        unsigned long long tag;
 
-        dma = beginDmaCnt(&packet);
-        emitVifWord(&packet, 0);
-        direct = beginVifDirect(&packet);
-        gif = beginGifTag(&packet);
-        emitGifData(&packet, 0, 0x3F);
-        endGifTag(gif, &packet, regs);
-        endVifDirect(direct, &packet);
-        endDmaCnt(dma, &packet);
-
-        dma = beginDmaCnt(&packet);
-        emitVifWord(&packet, 0);
-        direct = beginVifDirect(&packet);
-        gif = beginGifTag(&packet);
-        emitGifData(&packet, D_00302B70, 6);
-        endGifTag(gif, &packet, regs);
-        endVifDirect(direct, &packet);
-        endDmaCnt(dma, &packet);
+        thePacket += 1;
+        PUT_PACKET(unsigned int, thePacket, 0x11000000);
+        PUT_PACKET(unsigned int, thePacket, 0);
+        tag = ((unsigned int)thePacket - (unsigned int)dma - 16) >> 4;
+        tag |= 0x10000000;
+        *dma = tag;
+        for (;;) {
+            packet.p = thePacket;
+            break;
+        }
     }
-
-    return (unsigned long long *)packet.p;
+    {
+        I3dTextureCacheNode *node;
+        for (node = (I3dTextureCacheNode *)((I3dPointerWord *)&cache0->m_sentinel.m_links[5].m_next)->m_pointer; node != last0; node = node->m_links[5].m_next) {
+            unsigned int to = node->m_unk34; unsigned int from = node->m_unk3C;
+            I3dTextureResource *r = node->m_unk40->m_unk00; packet.p = func_00219D40(r, (unsigned long long *)packet.p, from << 5, to << 5);
+        }
+    }
+    {
+        I3dTextureCacheNode *node;
+        for (node = cache0->m_sentinel.m_links[4].m_next; node != last0; node = node->m_links[4].m_next) {
+            int to = node->m_unk34; const struct I3dPicture *r = (const struct I3dPicture *)node->m_unk40->m_unk00; packet.p = func_00219C88(r, (unsigned long long *)packet.p, to << 5);
+        }
+    }
+    cache1 = &theDraw->m_unk70;
+    last1 = &cache1->m_sentinel;
+    {
+        I3dTextureCacheNode *node;
+        for (node = cache1->m_sentinel.m_links[5].m_next; node != last1; node = node->m_links[5].m_next) {
+            int to = node->m_unk34; int from = node->m_unk3C; I3dClut *r = (I3dClut *)node->m_unk40->m_unk00; packet.p = func_00219D68(r, packet.p, from << 2, to << 2);
+        }
+    }
+    {
+        I3dTextureCacheNode *node;
+        for (node = cache1->m_sentinel.m_links[4].m_next; node != last1; node = node->m_links[4].m_next) {
+            packet.p = func_00219D10((I3dClut *)node->m_unk40->m_unk00, packet.p, node->m_unk34 << 2);
+        }
+    }
+    {
+        unsigned long long *p = (unsigned long long *)packet.p;
+        const unsigned long long one = 1ULL << 60;
+        unsigned int regs = 1;
+        {
+            PACKET_ORDER unsigned long long *dma = p;
+            PACKET_ORDER unsigned int *direct;
+            unsigned long long *gif;
+            unsigned int count; register unsigned int less PS2_REG("$13"); unsigned int loops;
+            unsigned long long tag;
+            unsigned long long word;
+            p += 1;
+            PUT_PACKET(unsigned int, p, 0);
+            direct = (unsigned int *)p;
+            p = (unsigned long long *)((unsigned int *)p + 1);
+            gif = p;
+            p += 2;
+            ((PACKET_ORDER unsigned long long *)p)[1] = 0x3F;
+            ((PACKET_ORDER unsigned long long *)p)[0] = 0;
+            p += 2;
+            count = (unsigned int)p - (unsigned int)gif; less = count - 16; count = less >> 4; loops = count / regs;
+            { const unsigned long long regsWord = 0xE; __builtin_memcpy(&gif[1], &regsWord, 8); }
+            word = (long long)(int)loops; word |= one; word |= 0x8000; ((PACKET_ORDER unsigned long long *)gif)[0] = word;
+            { int a = (unsigned int)p - (unsigned int)direct; int b = a - 4; b >>= 4; b |= 0x50000000; *direct = b; }
+            tag = ((unsigned int)p - (unsigned int)dma - 16) >> 4; tag |= 0x10000000; *dma = tag;
+        }
+        {
+            PACKET_ORDER unsigned long long *dma = p;
+            PACKET_ORDER unsigned int *direct;
+            unsigned long long *gif;
+            register unsigned int count PS2_REG("$14"); unsigned int less; unsigned int loops;
+            unsigned long long tag;
+            unsigned long long word;
+            p += 1;
+            PUT_PACKET(unsigned int, p, 0);
+            direct = (unsigned int *)p;
+            p = (unsigned long long *)((unsigned int *)p + 1);
+            gif = p;
+            p += 2;
+            ((PACKET_ORDER unsigned long long *)p)[0] = D_00302B70;
+            ((PACKET_ORDER unsigned long long *)p)[1] = 6;
+            p += 2;
+            count = (unsigned int)p - (unsigned int)gif; less = count - 16; count = less >> 4; loops = count / regs;
+            { const unsigned long long regsWord = 0xE; __builtin_memcpy(&gif[1], &regsWord, 8); }
+            word = (long long)(int)loops; word |= one; word |= 0x8000; ((PACKET_ORDER unsigned long long *)gif)[0] = word;
+            { int a = (unsigned int)p - (unsigned int)direct; int b = a - 4; b >>= 4; b |= 0x50000000; *direct = b; }
+            tag = ((unsigned int)p - (unsigned int)dma - 16) >> 4; tag |= 0x10000000; *dma = tag;
+        }
+        return p;
+    }
 }
 #else
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021ED90);
