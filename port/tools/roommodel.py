@@ -23,6 +23,7 @@ class Model:
     def __init__(self, data):
         self.d = bytearray(data)
         assert self.d[:7] == b"I3D_BIN"
+        self.spare = None
 
     def node(self, o):
         a, tn, c, e = struct.unpack_from("<4I", self.d, o)
@@ -149,6 +150,9 @@ class Model:
 
     def fill(self, sub, t):
         """The same for any 0x4D node. Columns 11... of t: the weight of each bone."""
+        if self.spare is None:
+            need, have, _ = self._packets()
+            self.spare = max(0, have - need)
         group, _, box = self.kids(sub)
         old = self.kids(self.kids(group)[0])[0]
         self.unnamed = struct.unpack_from("<I", self.d, group + 12)[0]
@@ -194,13 +198,19 @@ class Model:
         for k in self.kids(o):
             yield from self._walk(k)
 
-    def _room_for_packets(self):
-        """The space where the game writes the DMA packet that draws it all."""
+    def _packets(self):
+        """Quadwords of the DMA packet that draws it all, as we count them and as
+        the model has them, and where it says so. A quarter of the rooms have some
+        more than we count (up to 44): they need them."""
         kinds = [self.node(o)[1] & 0x7F for o in self._walk(self.kids(B)[2])]
         batches, strips = kinds.count(0x56), kinds.count(0x47)
-        need = 4 * batches + 8 * strips
         p = self.node(self.kids(B)[6])[0]
-        _, have = struct.unpack_from("<2I", self.d, p)
+        return 4 * batches + 8 * strips, struct.unpack_from("<2I", self.d, p)[1], p
+
+    def _room_for_packets(self):
+        """The space where the game writes that packet."""
+        need, have, p = self._packets()
+        need += self.spare
         if need > have:
             at = self._add(bytes(16 * need), 64)
             struct.pack_into("<2I", self.d, p, at - p, need)
