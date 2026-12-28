@@ -36,7 +36,7 @@ extern "C" int bwnGoNextMode(MagLifeBwn *self, int theA);
 extern "C" void bwnClearMode(MagLifeBwn *self);
 extern "C" void stepMotionState(MagLifeBwn *self);
 extern "C" void bwnStopNeckMotion(MagLifeBwn *self);
-extern "C" void func_00215BB4(float *);
+extern "C" void mimuPrintVec(float *);
 extern "C" int bwnPathAdvance(MagLifeBwn *, int, float);
 struct MagBwnMotions { const char *m[9]; };
 extern const MagBwnMotions D_002EBA18;
@@ -372,7 +372,7 @@ static inline int sctSearchPath(SctMap *map, SctPathReq *req)
 }
 extern "C" int bwnMakePath(MagLifeBwn *self, MagBwnVec4 *arg1)
 {
-    func_00215BB4(&arg1->x);
+    mimuPrintVec(&arg1->x);
     if (self->m_no == 6) {
         bwnClearMode(self);
     }
@@ -579,7 +579,7 @@ extern "C" int bwnMoveByMotion(MagLifeBwn *arg0)
     } else {
         DogVector zero;
         arg0->m_actor->moveBy(zero, moveY, turn);
-        func_00215BB4(&dir.m_x);
+        mimuPrintVec(&dir.m_x);
         arg0->m_unkCC4 = -3;
     }
     return arg0->m_unkCC4;
@@ -737,7 +737,7 @@ extern "C" void bwnFollowPath(MagLifeBwn *arg0)
         }
     }
     if (i < 4) {
-        func_00215BB4(&pos.m_x);
+        mimuPrintVec(&pos.m_x);
     int fromIdx = (cur >> 16) & 0xFFFF;
     int fromFrac = cur & 0xFFFF;
     DogVector from;
@@ -746,7 +746,7 @@ extern "C" void bwnFollowPath(MagLifeBwn *arg0)
     } else {
         from = *(DogVector *)arg0->m_pathPoints[fromIdx];
     }
-        func_00215BB4(&from.m_x);
+        mimuPrintVec(&from.m_x);
         subVec(from, pos);
     int toIdx = (arg0->m_unkCA8 >> 16) & 0xFFFF;
     register int toFrac PS2_REG("$5") = arg0->m_unkCA8 & 0xFFFF;
@@ -756,7 +756,7 @@ extern "C" void bwnFollowPath(MagLifeBwn *arg0)
     } else {
         to = *(DogVector *)arg0->m_pathPoints[toIdx];
     }
-        func_00215BB4(&to.m_x);
+        mimuPrintVec(&to.m_x);
         subVec(to, pos);
         DogVector diff = to;
         subVec(diff, from);

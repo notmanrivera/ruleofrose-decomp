@@ -304,7 +304,7 @@ extern "C" int sceGsSyncPath(int, unsigned short);
 extern "C" void objUpdateSector(ObjStat *);
 extern "C" void objFindSector(ObjStat *);
 extern "C" int achrIsMoveDone(ACHRstat *);
-extern "C" float func_00217F10(float, float);
+extern "C" float vecToYaw(float, float);
 extern const char D_002FB330[];
 extern const char D_002FB350[];
 extern int D_006FE04C;
@@ -5449,7 +5449,7 @@ extern "C" float gamGetDistanceXZ(GamMan *arg0, unsigned int arg1, unsigned int 
     }
     gamGetPos(arg0, arg1, (float *)&v1);
     gamGetPos(arg0, arg2, (float *)&v2);
-    return func_00217F10(v2.x - v1.x, v2.z - v1.z);
+    return vecToYaw(v2.x - v1.x, v2.z - v1.z);
 }
 
 extern "C" int gamSetPos(GamMan *arg0, unsigned int arg1, float *arg2)

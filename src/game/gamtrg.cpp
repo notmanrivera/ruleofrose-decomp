@@ -3489,7 +3489,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamtrg", D_002FD640);
 
 #include "ror.h"
 #include "sdk/math.h"
-extern "C" float func_00217F10(float, float);
+extern "C" float vecToYaw(float, float);
 struct HfmCmdArg;
 extern "C" int cmdGetBwnFound(HfmCmdArg *);
 extern "C" int func_001445C8();
@@ -3753,7 +3753,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 }
                 getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
                 getActorPos(D_006FBD80.getActor((*it).m_chr2), pos2);
-                float ang = func_00217F10(pos2[0] - pos1[0], pos2[2] - pos1[2]);
+                float ang = vecToYaw(pos2[0] - pos1[0], pos2[2] - pos1[2]);
                 float range = (*it).m_rotRange;
                 if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
                     continue;
@@ -3775,7 +3775,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                     }
                 }
                 getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
-                float ang = func_00217F10(pos1[0] - arg1[0], pos1[2] - arg1[2]);
+                float ang = vecToYaw(pos1[0] - arg1[0], pos1[2] - arg1[2]);
                 float range = (*it).m_rotRange;
                 if (!(normAngle(ang - arg2[1]) < 0.0f ? -normAngle(ang - arg2[1]) < range : normAngle(ang - arg2[1]) < range)) {
                     continue;

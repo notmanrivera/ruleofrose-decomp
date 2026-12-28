@@ -7,17 +7,17 @@ extern "C" int scePrintf(const char *, ...);
 extern MagScene D_006FBD80;
 static inline MagScene *getScene() { return &D_006FBD80; }
 
-extern "C" int func_00216690(int, int theCharaID)
+extern "C" int dbgGetNumNode(int, int theCharaID)
 {
     return getScene()->m_if_chara.ifGetNumNode(theCharaID);
 }
 
-extern "C" const char *func_002166B8(int, int theCharaID, int theNodeNo)
+extern "C" const char *dbgGetNodeName(int, int theCharaID, int theNodeNo)
 {
     return getScene()->m_if_chara.ifGetNodeName(theCharaID, theNodeNo);
 }
 
-extern "C" void func_002166E0(const char *file, int line, const char *expr)
+extern "C" void assertFailed2(const char *file, int line, const char *expr)
 {
     scePrintf("Assertion Failed: %s(%d)   %s\n", file, line, expr);
     for (;;) {

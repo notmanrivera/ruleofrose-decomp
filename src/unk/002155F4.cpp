@@ -47,7 +47,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/002155F4", D_00301850);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002155F4", D_00301868);
 
-extern "C" void func_002155F4(const char *file, int line, const char *expr)
+extern "C" void assertFailed(const char *file, int line, const char *expr)
 {
     scePrintf("Assertion Failed: %s(%d)   %s\n", file, line, expr);
     for (;;) {
@@ -55,7 +55,7 @@ extern "C" void func_002155F4(const char *file, int line, const char *expr)
 }
 
 // The assertion handler ends at 00215634; the following entry is a debug menu.
-extern "C" void func_00215634()
+extern "C" void dbgCardMenu()
 {
     BedPad localPad;
     int changed = 0;

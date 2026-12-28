@@ -4,7 +4,7 @@
 
 #define MAG_MAX_LIGHT_TYPE 6
 
-extern "C" void func_00215BB4(float *theColor);
+extern "C" void mimuPrintVec(float *theColor);
 
 
 
@@ -148,7 +148,7 @@ void MagScene::loadLights(int *theData)
     color[2] = p[2];
     color[3] = 1.0f;
     p += 4;
-    func_00215BB4(color);
+    mimuPrintVec(color);
     setLightParam(0, id, 2, color, -1);
     if (numDirect > 0) {
         int id1 = pool->allocID(1);
@@ -157,7 +157,7 @@ void MagScene::loadLights(int *theData)
         color[1] = p[1];
         color[2] = p[2];
         color[3] = 0.0f;
-        func_00215BB4(color);
+        mimuPrintVec(color);
         setLightParam(1, id1, 2, color, -1);
         setLightParam(1, id1, 1, (float *)(theData + 11), -1);
         if (shadow == 0) {
@@ -174,7 +174,7 @@ void MagScene::loadLights(int *theData)
         color[1] = p[1] * f;
         color[2] = p[2] * f;
         color[3] = 0.0f;
-        func_00215BB4(color);
+        mimuPrintVec(color);
         setLightParam(2, id2, 2, color, -1);
         setLightParam(2, id2, 0, p + 3, -1);
         if (shadow == 0) {

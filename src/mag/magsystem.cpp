@@ -41,7 +41,7 @@ extern "C" void movieSetVCount(int theCount);
 extern "C" void rxThVSync(int);
 extern "C" void rxGsVSync(int);
 extern "C" void seqInitDir(int theNo, int theA);
-extern "C" void func_00215B5C(float x, float y, float z);
+extern "C" void mimuPrint3(float x, float y, float z);
 
 // .data and .bss, still in asm.
 extern const char *D_002961A8[];            // the chapter packs
@@ -1722,7 +1722,7 @@ void MagSystem::addChara(int theA, int theB, int theChapter)
 void MagSystem::setActorPos(int theNo, float x, float y, float z)
 {
     if (theNo == m_unk97A68) {
-        func_00215B5C(x, y, z);
+        mimuPrint3(x, y, z);
     }
     DogActor *p = &m_scene.m_actor[theNo];
     p->m_pos.m_x = x;

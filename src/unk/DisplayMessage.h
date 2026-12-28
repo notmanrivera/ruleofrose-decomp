@@ -35,7 +35,7 @@ extern int _vt$14DisplayMessage;
 extern "C" {
 
 int rand(void);
-float func_00217F10(float, float);
+float vecToYaw(float, float);
 
 void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 void gamMakeObject(GamMan *, int, int, int, int, int);

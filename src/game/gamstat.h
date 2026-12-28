@@ -103,7 +103,7 @@ int scrSaveVarsA(ScrMan *, void *);
 int scrSaveVarsB(ScrMan *, void *);
 int scrLoadVarsA(ScrMan *, void *);
 int scrLoadVarsB(ScrMan *, void *);
-void func_0021838C(char *, const char *, int);
+void strCopyMax(char *, const char *, int);
 
 // Functions defined in game/gamstat.cpp.
 int gamIsTouching(GamMan *, unsigned int);

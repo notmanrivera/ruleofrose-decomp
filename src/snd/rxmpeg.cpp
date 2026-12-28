@@ -26,7 +26,7 @@ extern "C" int movieAudioIsOpen(int arg0);
 extern "C" int msgQueueGetRun(MsgQueue *);
 extern "C" char *msgQueueGetTop(MsgQueue *);
 extern "C" void msgQueueSkip(MsgQueue *, int);
-extern "C" void func_002155F4(const char *theFile, int theLine, const char *theExpr);
+extern "C" void assertFailed(const char *theFile, int theLine, const char *theExpr);
 extern "C" int fileGetSize(const char *theName);
 extern "C" int movieGetHeight();
 extern "C" int movieGetPicture();
@@ -42,7 +42,7 @@ extern "C" int sceMpegSetBuffType(SceMpeg *, int);
 extern "C" int sceMpegAddStrCallback(SceMpeg *, int, int, SceMpegStrCallback, MsgQueue *);
 extern "C" int sceMpegAddCallback(SceMpeg *, int, SceMpegCallback, int);
 // Warns with the file, line and expression when e is 0, and goes on.
-#define RXMPEG_CHECK(e, str) ((e) ? (void)0 : func_002155F4(__FILE__, __LINE__, str))
+#define RXMPEG_CHECK(e, str) ((e) ? (void)0 : assertFailed(__FILE__, __LINE__, str))
 extern "C" int DIntr();
 extern "C" int EIntr();
 extern "C" MsgQueue *func_001830FC(int);

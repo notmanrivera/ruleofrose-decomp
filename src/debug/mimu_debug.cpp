@@ -3,7 +3,7 @@
 #include "ror.h"
 #include "sdk/string.h"
 
-// A float split into decimal parts (func_00215C74).
+// A float split into decimal parts (mimuSplitFloat).
 struct MimuFloat {
     int m_type;                 // +0x00: 0 positive, 1 negative, 2 overflow, 3 underflow
     int m_int;                  // +0x04: integer part
@@ -12,56 +12,56 @@ struct MimuFloat {
     short m_digit;              // +0x0E: decimal digits worth keeping
 };
 
-extern "C" void func_00215C74(MimuFloat *theOut, float theVal);
-extern "C" char *func_00215E1C(char *theValStr, float theVal, int theDigit);
+extern "C" void mimuSplitFloat(MimuFloat *theOut, float theVal);
+extern "C" char *mimuFloatToStr(char *theValStr, float theVal, int theDigit);
 
-extern "C" void func_00215AE8(float x, float y, float z, float w)
+extern "C" void mimuPrint4(float x, float y, float z, float w)
 {
     char strX[0x100];
     char strY[0x100];
     char strZ[0x100];
     char strW[0x100];
-    func_00215E1C(strX, x, 3);
-    func_00215E1C(strY, y, 3);
-    func_00215E1C(strZ, z, 3);
-    func_00215E1C(strW, w, 3);
+    mimuFloatToStr(strX, x, 3);
+    mimuFloatToStr(strY, y, 3);
+    mimuFloatToStr(strZ, z, 3);
+    mimuFloatToStr(strW, w, 3);
 }
 
-extern "C" void func_00215B5C(float x, float y, float z)
+extern "C" void mimuPrint3(float x, float y, float z)
 {
     char strX[0x100];
     char strY[0x100];
     char strZ[0x100];
-    func_00215E1C(strX, x, 3);
-    func_00215E1C(strY, y, 3);
-    func_00215E1C(strZ, z, 3);
+    mimuFloatToStr(strX, x, 3);
+    mimuFloatToStr(strY, y, 3);
+    mimuFloatToStr(strZ, z, 3);
 }
 
-extern "C" void func_00215BB4(float *theVec)
+extern "C" void mimuPrintVec(float *theVec)
 {
     char x[0x100];
     char y[0x100];
     char z[0x100];
     char w[0x100];
-    func_00215E1C(x, theVec[0], 3);
-    func_00215E1C(y, theVec[1], 3);
-    func_00215E1C(z, theVec[2], 3);
-    func_00215E1C(w, theVec[3], 3);
+    mimuFloatToStr(x, theVec[0], 3);
+    mimuFloatToStr(y, theVec[1], 3);
+    mimuFloatToStr(z, theVec[2], 3);
+    mimuFloatToStr(w, theVec[3], 3);
 }
 
-extern "C" void func_00215C14(float *theVec)
+extern "C" void mimuPrintQuat(float *theVec)
 {
     char x[0x100];
     char y[0x100];
     char z[0x100];
     char w[0x100];
-    func_00215E1C(x, theVec[0], 3);
-    func_00215E1C(y, theVec[1], 3);
-    func_00215E1C(z, theVec[2], 3);
-    func_00215E1C(w, theVec[3], 3);
+    mimuFloatToStr(x, theVec[0], 3);
+    mimuFloatToStr(y, theVec[1], 3);
+    mimuFloatToStr(z, theVec[2], 3);
+    mimuFloatToStr(w, theVec[3], 3);
 }
 
-extern "C" void func_00215C74(MimuFloat *theOut, float theVal)
+extern "C" void mimuSplitFloat(MimuFloat *theOut, float theVal)
 {
     int mant = *(int *)&theVal;
     int exp = (mant >> 23) & 0xFF;
@@ -114,12 +114,12 @@ extern "C" void func_00215C74(MimuFloat *theOut, float theVal)
 }
 
 // Writes theVal with three decimals into theValStr and returns it.
-extern "C" char *func_00215E1C(char *theValStr, float theVal, int theDigit)
+extern "C" char *mimuFloatToStr(char *theValStr, float theVal, int theDigit)
 {
 #line 262
     ASSERT(theValStr);
     MimuFloat val;
-    func_00215C74(&val, theVal);
+    mimuSplitFloat(&val, theVal);
     if (val.m_type == 3) {
         strcpy(theValStr, "--UNDERFLOW--");
         return theValStr;

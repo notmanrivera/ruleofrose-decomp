@@ -340,7 +340,7 @@ extern "C" void objPushAside(unsigned int arg0, unsigned int arg1)
     ACHRstat *obj = D_007812C0.getACHRstat(arg1);
     gamGetPos(&D_007812C0, arg0, pos0);
     objGetPos(obj, pos1);
-    float ang = func_00217F10(pos1[0] - pos0[0], pos1[2] - pos0[2]);
+    float ang = vecToYaw(pos1[0] - pos0[0], pos1[2] - pos0[2]);
     dir[0] = sinf(ang);
     dir[1] = 0.0f;
     float c = cosf(ang);

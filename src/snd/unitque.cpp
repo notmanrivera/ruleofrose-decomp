@@ -3,7 +3,7 @@
 #include "ror.h"
 #include "msg/msgman.h"
 
-extern "C" void func_002155F4(const char *theFile, int theLine, const char *theExpr);
+extern "C" void assertFailed(const char *theFile, int theLine, const char *theExpr);
 extern "C" MsgQueue *func_001830FC(int theSize);
 extern "C" void func_0018316C(MsgQueue *theQue);
 extern "C" void func_00183194(MsgQueue *theQue);
@@ -19,7 +19,7 @@ extern "C" MsgQueue *func_001830FC(int theSize)
         pQue->m_size = theSize;
         func_00183194(pQue);
     }
-    pQue ? (void)0 : func_002155F4(__FILE__, 27, "pQue");
+    pQue ? (void)0 : assertFailed(__FILE__, 27, "pQue");
     return pQue;
 }
 

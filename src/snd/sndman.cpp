@@ -11,7 +11,7 @@ struct TskSnd;
 
 extern "C" {
 int atoi(const char *);
-void func_002155F4(const char *, int, const char *);
+void assertFailed(const char *, int, const char *);
 void rxSndSetMasterVolume(int, int);
 void rxSndSeStop(int, int);
 void rxSndProc(void);
@@ -704,7 +704,7 @@ extern "C" int sndStopStream(SndMan *arg0, int arg1)
 
 // D_002F3148: the end of unk/WrdSrv's .rodata now (config/splits_manual.tsv)
 
-#define SND_ASSERT(cond, line, expr) ((cond) ? (void)0 : func_002155F4("snd/sndman.cpp", (line), (expr)))
+#define SND_ASSERT(cond, line, expr) ((cond) ? (void)0 : assertFailed("snd/sndman.cpp", (line), (expr)))
 #define SND_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define SND_MAX(a, b) ((a) > (b) ? (a) : (b))
 struct SndLoopParam {

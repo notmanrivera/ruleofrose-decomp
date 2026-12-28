@@ -166,10 +166,10 @@ TskBGLoadArea::TskBGLoadArea(const char *theName, int arg2, int arg3)
     vfunc_07(theName, arg2, arg3);
 }
 
-extern "C" void func_0021838C(char *, const char *, int);
+extern "C" void strCopyMax(char *, const char *, int);
 void TskBGLoadArea::vfunc_07(const char *theName, int arg2, int arg3)
 {
-    func_0021838C(m_fileName, theName, 0x100);
+    strCopyMax(m_fileName, theName, 0x100);
     m_step = 0;
     m_outBuf = (void **)arg2;
     bgLoadCtor(this, m_fileName, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);

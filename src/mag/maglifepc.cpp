@@ -108,7 +108,7 @@ void bwnCtrlStay(MagLifeBwnCtrl *theCtrl, int theA);
 int bwnCtrlGo(MagLifeBwnCtrl *theCtrl, int theA);
 void pcPickTarget(MagLifePC *self);
 void func_0012CE34(MagLifePC *self);
-void func_00215BB4(float *theVec);
+void mimuPrintVec(float *theVec);
 }
 
 extern "C" void pcResumeMode(MagLifePC *self)
@@ -774,10 +774,10 @@ extern "C" int message__9MagLifePCiiPv(MagLifePC *self, int theMsg, int theArg, 
             int r;
             if (pcCheckMove(self, &pos, &delta, &out, self->m_unk210 + self->m_unk214, self->m_unk214) < 0.0f) {
                 setEntityPos(self->m_actor, p);
-                func_00215BB4(p);
+                mimuPrintVec(p);
                 r = 1;
             } else {
-                func_00215BB4(p);
+                mimuPrintVec(p);
                 r = 0;
             }
             float rotY = p[3];

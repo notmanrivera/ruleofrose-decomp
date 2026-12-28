@@ -9,7 +9,7 @@ extern int _vt$18MagLifeWindowDebug;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int bwnCtrlIsBarking(MagLifePC *self);
-extern "C" void func_00215BB4(float *theVec);
+extern "C" void mimuPrintVec(float *theVec);
 extern MagScene D_006FBD80;
 
 // The scene's BWN controller, which every debug hook below forwards to.
@@ -148,13 +148,13 @@ extern "C" int func_00144388()
 
 extern "C" void bwnSetPos(float *arg0)
 {
-    func_00215BB4(arg0);
+    mimuPrintVec(arg0);
     bwnCtrlSetPos(getBwnCtrl(), (MagBwnVec4 *)arg0);
 }
 
 extern "C" void bwnSetRot(float *arg0)
 {
-    func_00215BB4(arg0);
+    mimuPrintVec(arg0);
     bwnCtrlSetRot(getBwnCtrl(), (MagBwnVec4 *)arg0);
 }
 

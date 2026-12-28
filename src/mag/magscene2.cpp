@@ -302,7 +302,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD50);
 // lights ("_l.bin") and "sector.sec". theCopy: keep a copy of theData.
 #include "mag/magmapparam.h"
 #include "mag/magscenecamera.h"
-extern "C" void func_00215BB4(float *);
+extern "C" void mimuPrintVec(float *);
 extern "C" void sceneSetFarClip(MagScene *, float);
 extern "C" void sceneFadeFog(MagScene *, MagFogParam *, int);
 extern "C" int sctMapSetData(SctMap *, SctMapHeader *, int);
@@ -351,7 +351,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
         float center[4];
         float radius;
         map->m_model0.copyClipSphere(center, &radius);
-        func_00215BB4(center);
+        mimuPrintVec(center);
     }
     if (models.getNumFile() >= 3) {
         if (map->m_model1.DogModel::vfunc15(&self->m_tex_info, models.getFileTop(2), 0) != 0) {
@@ -367,7 +367,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
         float center[4];
         float radius;
         map->m_model1.copyClipSphere(center, &radius);
-        func_00215BB4(center);
+        mimuPrintVec(center);
     }
     self->m_map[no].m_unk4F0 = theNo;
 
@@ -457,7 +457,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
     float radius;
     float *r = &radius;
     map->m_model2.copyClipSphere(center, r);
-    func_00215BB4(center);
+    mimuPrintVec(center);
     map->m_data = theCopy ? p : 0;
     if (map->m_lights) {
         self->loadLights(map->m_lights);

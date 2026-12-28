@@ -554,7 +554,7 @@ extern "C" void init__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
 extern "C" void pcGetAttackFrames(MagLifePC *, float *, float *);
 extern "C" float pcGetHitPos(MagLifePC *, DogVector *, int, unsigned int);
 extern "C" int utlIsEnemyInDamage(int);
-extern "C" void func_00215BB4(float *);
+extern "C" void mimuPrintVec(float *);
 float vecDist(const float *, const float *);
 extern "C" void pcHitObject(MagLifePC *, int, int, int);
 extern "C" int pcGetAttackSound(MagLifePC *, int, int, int);
@@ -614,7 +614,7 @@ extern "C" void live__22MagLifePCModeAttackingR9MagLifePC(MagLifePCModeAttacking
             if (utlIsEnemyInDamage(eib.m_info[i].m_obj_id) != 0) {
                 continue;
             }
-            func_00215BB4(&eib.m_info[i].m_pos.m_x);
+            mimuPrintVec(&eib.m_info[i].m_pos.m_x);
             for (int j = 0; j < 8; j++) {
                 if (rad[j] <= 0.0f) {
                     break;

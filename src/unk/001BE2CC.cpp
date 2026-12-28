@@ -68,7 +68,7 @@ extern "C" void gamDropMap(GamMan *, int);
 extern "C" void gamDropArea(GamMan *, int, int);
 extern "C" int rxFileSeek(int, int, int);
 void operator delete(void *);
-extern "C" float func_00217F10(float, float);
+extern "C" float vecToYaw(float, float);
 extern const char D_002FB330[];
 extern const char D_002FB350[];
 extern int D_006FE04C;

@@ -114,7 +114,7 @@ extern "C" {
 // wrdRoomToWorld (thePos in theArea, in world coordinates) is declared in
 // unk/WrdSrv.h.
 // debug/mimu_debug: formats a vector's four numbers (and prints nothing).
-void func_00215BB4(float *v);
+void mimuPrintVec(float *v);
 }
 
 
@@ -149,7 +149,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
         return utlFindFirst(theFind);
     }
     int sameArea = 0;
-    func_00215BB4(thePos);
+    mimuPrintVec(thePos);
     GamList<ObjStat *>::iterator it;
     GamList<ObjStat *> *list = D_007812C0.getVFchrListPtr();
     GamList<ObjStat *>::iterator first = list->begin();
@@ -191,7 +191,7 @@ ObjStat *utlFindNearest(UtlFind *theFind, float *thePos, int theArea)
             float dz = thePos[2] - wpos[2];
             float smell = sqrtf(dx * dx + dy * dy * 100.0f + dz * dz) / 100.0f;
             smell = range / smell;
-            func_00215BB4(wpos);
+            mimuPrintVec(wpos);
             if (smell >= 1.0f) {
                 if (theFind->m_unk14 == 0 && utlCheckUidFlag2(uid)) {
                     smell /= 10.0f;

@@ -224,7 +224,7 @@ extern "C" int sndGetStreamState(SndMan *, int);
 extern "C" void sceneScrollPage(MagScene *, int, int);
 extern "C" void msgDrawChar(MsgWin *, const char *, int *);
 extern "C" void func_001856FC(MsgWin *);
-extern "C" void func_002155F4(const char *file, int line, const char *expr);
+extern "C" void assertFailed(const char *file, int line, const char *expr);
 extern const char D_002F71C0[], D_002F71D0[];
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 static inline int padTriggerI(const BedPad *p) { return p->m_trigger; }
@@ -514,7 +514,7 @@ extern "C" void sceneGetWindowPos(MagScene *, int, int *, int *, int *);
 extern "C" void sceneGetWindowSize(MagScene *, int, int *, int *);
 extern "C" void sceneGetWindowTexRect(MagScene *, int, int *, int *, int *, int *);
 extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
-extern "C" void func_002155F4(const char *, int, const char *);
+extern "C" void assertFailed(const char *, int, const char *);
 extern char D_006E92D0[];
 extern const char D_002F71C0[];
 extern const char D_002F71D0[];
@@ -531,7 +531,7 @@ extern "C" void msgWinSetText(MsgWin *arg0, int arg1, char *arg2, int arg3)
         arg0->m_str = D_006E92D0;
     }
     if (arg0->m_str == 0) {
-        func_002155F4(D_002F71C0, 0x1FD, D_002F71D0);
+        assertFailed(D_002F71C0, 0x1FD, D_002F71D0);
     }
     arg0->m_pos = 0;
     arg0->m_unk14 = 1;
@@ -1602,7 +1602,7 @@ extern "C" int msgWinRun(MsgWin *self)
         return 0;
     }
     if (self->m_str == 0) {
-        func_002155F4(D_002F71C0, 0x4B9, D_002F71D0);
+        assertFailed(D_002F71C0, 0x4B9, D_002F71D0);
     }
     MagSystemPad *pad = &self->m_system->m_pad_ref[0];
     if (self->m_unk20 == 1) {

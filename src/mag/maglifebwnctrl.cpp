@@ -1141,7 +1141,7 @@ extern "C" int utlGetHfmHold(int);
 extern "C" int utlIsEnemyState7(int);
 extern "C" int utlIsEnemyState4(int);
 extern "C" int utlGetUid(int);
-extern "C" void func_00215BB4(float *);
+extern "C" void mimuPrintVec(float *);
 
 enum {
     MODE_START, MODE_ROTATING, MODE_BARK, MODE_BARKING, MODE_MOVE, MODE_MOVING,
@@ -1409,8 +1409,8 @@ extern "C" void live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
     case MODE_ROTATING2: {
         DogVector dir;
         utlGetPos(&dir, arg0->m_unk24);
-        func_00215BB4(&dir.m_x);
-        func_00215BB4(&arg1->m_targetPos.x);
+        mimuPrintVec(&dir.m_x);
+        mimuPrintVec(&arg1->m_targetPos.x);
         subVec(dir, *(DogVector *)&arg1->m_targetPos);
         vecLength(&dir.m_x);
         if (arg1->m_bwn->m_unkCC0 != 0) {

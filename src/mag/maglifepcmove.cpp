@@ -49,7 +49,7 @@ extern int D_00297304;
 extern int D_00297308;
 extern "C" float pcCheckMove(MagLifePC *, DogVector *, DogVector *, DogVector *, float, float);
 extern "C" float pcSlideBetweenWalls(MagLifePC *, DogVector *, DogVector *, DogVector *, float, float);
-extern "C" void func_00215BB4(float *);
+extern "C" void mimuPrintVec(float *);
 void vecNormalize(float *) ASM_NOTHROW;
 float vecDot(float *, float *);
 void vecDirToRot(float *, float *);
@@ -459,7 +459,7 @@ extern "C" void pcMoveBy(MagLifePC *self, DogVector *move, float rot, float turn
         if (pcCheckMove(self, &origin, move, &adjusted, self->m_unk210, self->m_unk214) < 0.0f) {
             self->m_actor->moveBy(*move, rot, turn);
         } else {
-            func_00215BB4(&adjusted.m_x);
+            mimuPrintVec(&adjusted.m_x);
             DogVector current(self->m_actor->m_pos);
             if (pcCheckMove(self, &current, &adjusted, 0, self->m_unk210, self->m_unk214) < 0.0f) {
                 self->m_actor->moveBy(adjusted, rot, turn);

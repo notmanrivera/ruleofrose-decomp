@@ -372,7 +372,7 @@ extern "C" void bwnCtrlMoveTo(MagLifeBwnCtrl *, const float *);
 extern "C" void bwnCtrlStopAtRot(MagLifeBwnCtrl *, float);
 extern "C" void bwnCtrlTurnTo(MagLifeBwnCtrl *, float);
 extern "C" int func_0012AB10(MagLifeBwnCtrl *);
-extern "C" void func_00215BB4(float *);
+extern "C" void mimuPrintVec(float *);
 static inline int menuRet(MagScene *s) { return s->m_menu_ret; }
 extern "C" int cmdExec(HfmCmdArg *arg0)
 {
@@ -394,7 +394,7 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
     case 0x14: {
         MagBwnVec4 v;
         float *p;
-        func_00215BB4((float *)arg0->m_arg1);
+        mimuPrintVec((float *)arg0->m_arg1);
         p = (float *)arg0->m_arg1;
         v.x = p[0];
         v.y = p[1];
@@ -406,7 +406,7 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
     case 0x15: {
         MagBwnVec4 v;
         float *p;
-        func_00215BB4((float *)arg0->m_arg1);
+        mimuPrintVec((float *)arg0->m_arg1);
         p = (float *)arg0->m_arg1;
         v.x = p[0];
         v.y = p[1];
@@ -420,7 +420,7 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
     case 0x1E:
         break;
     case 0x1F:
-        func_00215BB4((float *)arg0->m_arg1);
+        mimuPrintVec((float *)arg0->m_arg1);
         bwnCtrlMoveTo(ctrl, (const float *)arg0->m_arg1);
         break;
     case 0x21:

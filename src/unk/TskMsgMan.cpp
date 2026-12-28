@@ -156,7 +156,7 @@ extern int D_0073E91C;
 extern GamTaskMan D_007A3D80;
 
 extern "C" int printf(const char *, ...);
-extern "C" void func_0021838C(char *, const char *, int);
+extern "C" void strCopyMax(char *, const char *, int);
 extern "C" int mnuSelectCtor(MnuSub104 *);
 extern "C" int mnuSelectOpen(MnuSub104 *);
 extern "C" void gamSetPcPos(GamMan *, float *);
@@ -354,7 +354,7 @@ extern "C" void frameFuncCtor(TskFrameFunc *arg0, int theType, void *theParam, i
         arg0->m_step = 100;
         arg0->m_param.i[9] = theArg;
         arg0->m_param.i[8] = 0;
-        func_0021838C((char *)arg0->m_param.i, (const char *)theParam, 0x100);
+        strCopyMax((char *)arg0->m_param.i, (const char *)theParam, 0x100);
         arg0->m_func = &TskFrameFunc::execType15;
         break;
     case 16:

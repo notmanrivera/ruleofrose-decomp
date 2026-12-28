@@ -51,10 +51,10 @@ extern "C" float sceneGetMotionLength(MagScene *, int, int);
 extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" int objCanStandAt(ObjStat *, float *);
 extern "C" void objPutOnGround(ObjStat *, float *);
-extern "C" float func_00217F10(float, float);
+extern "C" float vecToYaw(float, float);
 extern "C" void objStopMotion(unsigned int);
 extern "C" const char D_002FDBF0[];
-extern "C" float func_002180E4(float *outLen, float x, float y);
+extern "C" float vecToYawLength(float *outLen, float x, float y);
 extern DogActor D_006FE6A0[];
 extern int D_002FDFB0;
 static inline DogActor *getDogActor(MagScene *scene, int idx)
@@ -165,7 +165,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         arg0->m_vel.f[0] = vel[0];
         arg0->m_vel.f[1] = vel[1];
         arg0->m_vel.f[2] = vel[2];
-        angle = func_00217F10(arg0->m_vel.f[0], arg0->m_vel.f[2]);
+        angle = vecToYaw(arg0->m_vel.f[0], arg0->m_vel.f[2]);
         arg0->m_cnt = (unsigned int)arg0->m_baseSpeed;
         if (isRun(arg0->m_type)) {
             arg0->m_unk84 = (int)objPlayMotionTurned(arg0->m_oid, arg0->m_mtn, -1, 0x100, 0, arg0->m_mtnSpeed, angle);
@@ -199,7 +199,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         arg0->m_curTargetOid = arg0->m_targetOid;
         arg0->m_speed = arg0->m_baseSpeed;
         gamGetPos(&D_007812C0, arg0->m_targetOid, arg0->m_targetPos.f);
-        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        angle = vecToYawLength(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         angle = arg0->m_speed < 0.0f ? wrapPi(angle + 3.14159265358979323846) : wrapPi(angle);
         arg0->m_unk84 = 0;
         if (isRun(arg0->m_type)) {
@@ -227,7 +227,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         arg0->m_targetPos.f[2] = to[2];
         arg0->m_targetPos.f[3] = to[3];
         }
-        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        angle = vecToYawLength(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         if (isRun(arg0->m_type)) {
             arg0->m_unk84 = 0;
             arg0->m_cnt = mtnStepsForWay(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
@@ -250,7 +250,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         arg0->m_targetPos.f[2] = to[2];
         arg0->m_targetPos.f[3] = to[3];
         }
-        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        angle = vecToYawLength(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         if (arg0->m_speed == 0.0f) arg0->m_speed = 1.0f;
         arg0->m_cnt = (int)(dist / arg0->m_speed);
         angle = wrapPi(angle);
@@ -283,7 +283,7 @@ extern "C" float moveGenInit(TskMoveTypeGen *arg0)
         arg0->m_targetPos.f[2] = to[2];
         arg0->m_targetPos.f[3] = to[3];
         }
-        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        angle = vecToYawLength(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         if (isRun(arg0->m_type)) {
             arg0->m_cnt = mtnStepsForWay(arg0->m_oid, arg0->m_chrID, angle, dist, &arg0->m_unk84, arg0->m_mtn, arg0->m_mtnSpeed);
             arg0->m_halfCnt = arg0->m_cnt / 2;
@@ -336,7 +336,7 @@ extern "C" float moveGenAim(TskMoveTypeGen *arg0)
         arg0->m_curTargetOid = arg0->m_targetOid;
         arg0->m_speed = arg0->m_baseSpeed;
         gamGetPos(&D_007812C0, arg0->m_targetOid, arg0->m_targetPos.f);
-        angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - pos[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        angle = vecToYawLength(&dist, arg0->m_targetPos.f[0] - pos[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         angle = arg0->m_speed < 0.0f ? wrapPi(angle + 3.14159265358979323846) : wrapPi(angle);
         arg0->m_unk84 = 0;
         if (isRun(arg0->m_type)) {
@@ -466,7 +466,7 @@ extern "C" int moveGenStepByMotion(TskMoveTypeGen *arg0)
             p30[1] = d->m_pos.m_y;
             p30[2] = d->m_pos.m_z;
         }
-        ang = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        ang = vecToYawLength(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         arg0->m_cnt = mtnStepsForWay(
             arg0->m_oid,
             (unsigned short)arg0->m_chrID,
@@ -684,7 +684,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/TskMoveTypeGen", D_002FDCC8);
 
 extern "C" void moveRoundStep(TskMoveTypeRound *arg0) {
     float dist;
-    float angle = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+    float angle = vecToYawLength(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
     float x, z;
     if (dist < arg0->m_radius - 10.0f) {
         x = sinf(angle) * arg0->m_speed;
@@ -725,7 +725,7 @@ extern "C" void moveRoundAim(TskMoveTypeRound *arg0) {
     pos[0] = target->m_pos.m_x;
     pos[1] = target->m_pos.m_y;
     pos[2] = target->m_pos.m_z;
-    float angle = func_002180E4(&dist, pos[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+    float angle = vecToYawLength(&dist, pos[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
     float x, z;
     float c;
     if (dist < arg0->m_radius - 10.0f) {
@@ -751,7 +751,7 @@ extern "C" void moveRoundAim(TskMoveTypeRound *arg0) {
     if(angle < -3.14159265358979323846) angle += 6.28318530717958647692;
     if(angle > 3.14159265358979323846) angle -= 6.28318530717958647692;
     if((x != 0.0f || z != 0.0f) && !(arg0->m_flg & 4)) {
-        angle = func_00217F10(arg0->m_targetPos.f[0] - px, arg0->m_targetPos.f[2] - pz);
+        angle = vecToYaw(arg0->m_targetPos.f[0] - px, arg0->m_targetPos.f[2] - pz);
         arg0->m_flg |= 4;
     } else {
         if ((D_007A3220 % 180) == 0) arg0->m_flg &= ~4;
@@ -772,7 +772,7 @@ extern "C" void moveRoundStepActor(TskMoveTypeRound *arg0) {
     pos[0] = actor->m_pos.m_x;
     pos[1] = actor->m_pos.m_y;
     pos[2] = actor->m_pos.m_z;
-    float angle = func_002180E4(&dist, pos[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+    float angle = vecToYawLength(&dist, pos[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
     float x, z;
     if (dist < arg0->m_radius - 10.0f) {
         x = -sinf(angle) * arg0->m_speed;
@@ -789,7 +789,7 @@ extern "C" void moveRoundStepActor(TskMoveTypeRound *arg0) {
     arg0->m_rot.f[1] = angle;
     arg0->m_pos.f[0] += sinf(angle) * arg0->m_speed + x;
     arg0->m_pos.f[2] += cosf(angle) * arg0->m_speed + z;
-    if(x != 0.0f && z != 0.0f) arg0->m_rot.f[1] = func_00217F10(arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+    if(x != 0.0f && z != 0.0f) arg0->m_rot.f[1] = vecToYaw(arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/TskMoveTypeGen", D_002FDD60);
@@ -934,7 +934,7 @@ extern "C" void movePathAim(TskMovePointPath *arg0)
 
     gamGetPos(&D_007812C0, arg0->m_oid, (float *)pos);
     p = arg0->m_points;
-    angle = func_002180E4(&dist, p[0] - pos->f[0], p[1] - arg0->m_pos.f[2]);
+    angle = vecToYawLength(&dist, p[0] - pos->f[0], p[1] - arg0->m_pos.f[2]);
     if (arg0->m_type < 4) {
         float s = sinf(angle);
         arg0->m_vel.f[1] = 0.0f;
@@ -1039,7 +1039,7 @@ extern "C" int moveSectaStart(TskMoveSectaFindPath *arg0)
         arg0->m_rot.f[2] = 0.0f;
         TskPathWaypoint **list = arg0->m_waypoints;
         TskPathWaypoint *target = list[arg0->m_waypointIdx];
-        angle = func_002180E4(&dist, target->m_x - pos[0], target->m_z - arg0->m_pos.f[2]);
+        angle = vecToYawLength(&dist, target->m_x - pos[0], target->m_z - arg0->m_pos.f[2]);
         if (arg0->m_unk298 <= 0) {
             float speed0 = arg0->m_unk230.f[0];
             float zero = 0.0f;
@@ -1131,7 +1131,7 @@ extern "C" int moveSectaStepByMotion(TskMoveSectaFindPath *arg0)
             p[1] = d->m_pos.m_y;
             p[2] = d->m_pos.m_z;
         }
-        ang = func_002180E4(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
+        ang = vecToYawLength(&dist, arg0->m_targetPos.f[0] - arg0->m_pos.f[0], arg0->m_targetPos.f[2] - arg0->m_pos.f[2]);
         arg0->m_cnt = mtnStepsForWay(
             arg0->m_oid,
             (unsigned short)arg0->m_chrID,
@@ -1191,7 +1191,7 @@ extern "C" void moveSectaAim(TskMoveSectaFindPath *arg0)
     arg0->m_rot.f[2] = 0.0f;
     TskPathWaypoint **list = arg0->m_waypoints;
     TskPathWaypoint *target = list[arg0->m_waypointIdx];
-    angle = func_002180E4(&dist, target->m_x - arg0->m_pos.f[0], target->m_z - arg0->m_pos.f[2]);
+    angle = vecToYawLength(&dist, target->m_x - arg0->m_pos.f[0], target->m_z - arg0->m_pos.f[2]);
     if (arg0->m_unk298 <= 0) {
         if (arg0->m_unk230.f[0] == 0.0f) arg0->m_unk230.f[0] = 1.0f;
         arg0->m_vel.f[0] = sinf(angle) * arg0->m_unk230.f[0];
@@ -1924,7 +1924,7 @@ extern "C" void avoidAimFar(TskAvoidMove *arg0, unsigned int arg1, float *arg2, 
     gamGetRadius(&D_007812C0, arg1, 0);
     gamGetRadius(&D_007812C0, arg0->m_oid, 0);
     if (!objGetNodePos(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
-    float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
+    float angle = vecToYawLength(&dist, arg2[0] - point[0], arg2[2] - point[2]);
     float length = dist;
     arg0->m_yaw = angle;
     arg0->m_speed = length / (float)arg3 * 0.5f;
@@ -1977,7 +1977,7 @@ extern "C" void avoidAimNear(TskAvoidMove *arg0, unsigned int arg1, float *arg2,
     gamGetRadius(&D_007812C0, arg1, 0);
     gamGetRadius(&D_007812C0, arg0->m_oid, 0);
     if (!objGetNodePos(arg1, point, D_002FDFE0)) gamGetPos(&D_007812C0, arg1, point);
-    float angle = func_002180E4(&dist, arg2[0] - point[0], arg2[2] - point[2]);
+    float angle = vecToYawLength(&dist, arg2[0] - point[0], arg2[2] - point[2]);
     float len = dist;
     float r = gamGetRadius(&D_007812C0, arg1, 0);
     point[0] = arg2[0] + sinf(angle) * r;
@@ -2029,7 +2029,7 @@ extern "C" void avoidAimToward(TskAvoidMove *arg0, int arg1, float *arg2, float 
     float spd;
 
     arg0->m_moveCnt = 0;
-    ang = func_002180E4(&dist, arg3[0] - arg2[0], arg3[2] - arg2[2]);
+    ang = vecToYawLength(&dist, arg3[0] - arg2[0], arg3[2] - arg2[2]);
     spd = (dist * 1.5f) / (float) arg4;
     if (spd > (1.0f / 30.0f)) {
         spd = 1.0f / 30.0f;

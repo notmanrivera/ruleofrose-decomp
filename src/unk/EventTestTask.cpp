@@ -33,8 +33,8 @@ extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
 extern int D_002DB2B8;
 extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0);
-extern "C" void func_00216AD0(EventTestTask *self);
-extern "C" void func_00217260(EventTestTask *self);
+extern "C" void dbgStep(EventTestTask *self);
+extern "C" void dbgMenu(EventTestTask *self);
 extern "C" int gamGetMapNo(GamMan *);
 extern "C" int func_00144388();
 static inline unsigned int padRepeatU(const BedPad *p) { return p->m_repeat; }
@@ -117,7 +117,7 @@ int EventTestTask::exec(int, int, void *)
         scene->m_unk2AA84 = 0;
         sceneSetFarClip(scene, 10000.0f);
     }
-    func_00216AD0(self);
+    dbgStep(self);
     return 0;
 }
 
@@ -149,7 +149,7 @@ static inline void copyEntityRot(float *out, const DogEntity *ent)
 
 static inline void dbgStub(int) {}
 
-extern "C" void func_00216AD0(EventTestTask *self)
+extern "C" void dbgStep(EventTestTask *self)
 {
     char buf[0x40];
 
@@ -191,7 +191,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
     }
 
     if (D_002DB2A4 == 3) {
-        func_00217260(self);
+        dbgMenu(self);
         return;
     }
 
@@ -301,9 +301,9 @@ extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int gamApplySetting(GamMan *, unsigned int, int);
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 extern "C" void gamTakeItem(GamMan *, unsigned short, int);
-extern "C" void func_00217BEC(EventTestTask *self, int arg1);
+extern "C" void dbgDrawCursor(EventTestTask *self, int arg1);
 extern "C" void func_00217CAC(EventTestTask *self, int arg1, int arg2, int arg3);
-extern "C" int func_00217DA4(EventTestTask *self, int arg1, int arg2);
+extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2);
 extern int D_007A3210;
 extern int D_002DB2B4;
 extern int D_002DB2F8[];
@@ -320,15 +320,15 @@ static inline void flipBit(unsigned int *w, unsigned int n)
     else setBit(w, n);
 }
 static inline void setPcPosAMJ(GamMan *g, const float *pos) { vu0CopyVector(g->m_pcPosAMJ, pos); }
-extern "C" void func_00217260(EventTestTask *self)
+extern "C" void dbgMenu(EventTestTask *self)
 {
     MagSystem *sys = &D_006E9840;
     BedPad *pad1 = &sys->m_pad[1];
 
     switch (self->m_unk10) {
     case 0:
-        func_00217DA4(self, 8, 10);
-        func_00217BEC(self, 0x50);
+        dbgMoveCursor(self, 8, 10);
+        dbgDrawCursor(self, 0x50);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             char buf[0x40];
             switch (self->m_unk14) {
@@ -397,12 +397,12 @@ extern "C" void func_00217260(EventTestTask *self)
         }
         break;
     case 1: {
-        func_00217DA4(self, self->m_unk08->m_count, 0x11);
+        dbgMoveCursor(self, self->m_unk08->m_count, 0x11);
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
             sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
-        func_00217BEC(self, 0x3C);
+        dbgDrawCursor(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             flipBit(D_007B2060->m_words, self->m_unk0C[self->m_unk14].m_id);
@@ -417,12 +417,12 @@ extern "C" void func_00217260(EventTestTask *self)
         break;
     }
     case 2: {
-        func_00217DA4(self, self->m_unk08->m_count, 0x11);
+        dbgMoveCursor(self, self->m_unk08->m_count, 0x11);
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
             sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
-        func_00217BEC(self, 0x3C);
+        dbgDrawCursor(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             char buf[0x40];
@@ -443,8 +443,8 @@ extern "C" void func_00217260(EventTestTask *self)
         int dogFlg = gamCheckObjFlag(&D_007812C0, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0x400);
         int *sp40;
         gamQuery(&D_007812C0, 0x15, &sp40);
-        func_00217DA4(self, 5, 0x11);
-        func_00217BEC(self, 0x3C);
+        dbgMoveCursor(self, 5, 0x11);
+        dbgDrawCursor(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             switch (self->m_unk14) {
             case 0:
@@ -489,7 +489,7 @@ extern "C" void func_00217260(EventTestTask *self)
         break;
     }
     case 4:
-        func_00217DA4(self, 0xD, 0x11);
+        dbgMoveCursor(self, 0xD, 0x11);
         dbgPrint("Title");
         dbgPrint("Chapter 1");
         dbgPrint("Chapter 2");
@@ -503,7 +503,7 @@ extern "C" void func_00217260(EventTestTask *self)
         dbgPrint("Chapter 10");
         dbgPrint("Chapter 11");
         dbgPrint("Chapter 12");
-        func_00217BEC(self, 0x3C);
+        dbgDrawCursor(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             gamRequestJump(&D_007812C0, 1, -1, -1, D_002DB2F8[self->m_unk14], (int)0xCCCCCCCC);
             D_002DB2A4 = 0;
@@ -515,13 +515,13 @@ extern "C" void func_00217260(EventTestTask *self)
         }
         break;
     case 5: {
-        func_00217DA4(self, self->m_unk08->m_count, 0x11);
+        dbgMoveCursor(self, self->m_unk08->m_count, 0x11);
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
             gamHasItem(&D_007812C0, (unsigned short)self->m_unk0C[i + self->m_unk18].m_id, 0);
             sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
-        func_00217BEC(self, 0x3C);
+        dbgDrawCursor(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             unsigned short itemId = (unsigned short)self->m_unk0C[self->m_unk14].m_id;
@@ -541,12 +541,12 @@ extern "C" void func_00217260(EventTestTask *self)
         break;
     }
     case 3: {
-        func_00217DA4(self, self->m_unk08->m_count, 0x11);
+        dbgMoveCursor(self, self->m_unk08->m_count, 0x11);
         for (int i = 0; (i + self->m_unk18) < self->m_unk08->m_count && i < 0x11; i++) {
             char buf[0x40];
             sprintf(buf, "%05d", self->m_unk0C[i + self->m_unk18].m_id);
         }
-        func_00217BEC(self, 0x3C);
+        dbgDrawCursor(self, 0x3C);
         func_00217CAC(self, self->m_unk18, 0x11, self->m_unk08->m_count);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
             float pos[4] __attribute__((aligned(16)));
@@ -573,7 +573,7 @@ extern "C" void func_00217260(EventTestTask *self)
     }
 }
 
-extern "C" void func_00217BEC(EventTestTask *self, int arg1)
+extern "C" void dbgDrawCursor(EventTestTask *self, int arg1)
 {
     float angle = 0.25f * (float)self->m_unk04;
 
@@ -589,7 +589,7 @@ extern "C" void func_00217BEC(EventTestTask *self, int arg1)
 extern "C" void func_00217CAC(EventTestTask *self, int arg1, int arg2, int arg3) {
 }
 
-extern "C" int func_00217CB4(EventTestTask *self)
+extern "C" int dbgIsUp(EventTestTask *self)
 {
     MagSystem *sys = &D_006E9840;
     BedPad *p = &sys->m_pad[1];
@@ -602,7 +602,7 @@ extern "C" int func_00217CB4(EventTestTask *self)
     return var_a0;
 }
 
-extern "C" int func_00217CF0(EventTestTask *self)
+extern "C" int dbgIsDown(EventTestTask *self)
 {
     MagSystem *sys = &D_006E9840;
     BedPad *p = &sys->m_pad[1];
@@ -615,7 +615,7 @@ extern "C" int func_00217CF0(EventTestTask *self)
     return var_a0;
 }
 
-extern "C" int func_00217D2C(EventTestTask *self)
+extern "C" int dbgIsLeft(EventTestTask *self)
 {
     MagSystem *sys = &D_006E9840;
     BedPad *p = &sys->m_pad[1];
@@ -628,7 +628,7 @@ extern "C" int func_00217D2C(EventTestTask *self)
     return var_a0;
 }
 
-extern "C" int func_00217D68(EventTestTask *self)
+extern "C" int dbgIsRight(EventTestTask *self)
 {
     MagSystem *sys = &D_006E9840;
     BedPad *p = &sys->m_pad[1];
@@ -641,25 +641,25 @@ extern "C" int func_00217D68(EventTestTask *self)
     return var_a0;
 }
 
-extern "C" int func_00217DA4(EventTestTask *self, int arg1, int arg2)
+extern "C" int dbgMoveCursor(EventTestTask *self, int arg1, int arg2)
 {
     int oldVal = self->m_unk14;
     int cur;
     int top;
     int changed;
 
-    if (func_00217CB4(self) != 0) {
+    if (dbgIsUp(self) != 0) {
         self->m_unk14--;
     }
-    if (func_00217CF0(self) != 0) {
+    if (dbgIsDown(self) != 0) {
         self->m_unk14++;
     }
     if (arg2 != 0) {
-        if (func_00217D2C(self) != 0) {
+        if (dbgIsLeft(self) != 0) {
             self->m_unk14 -= arg2;
             self->m_unk18 -= arg2;
         }
-        if (func_00217D68(self) != 0) {
+        if (dbgIsRight(self) != 0) {
             self->m_unk14 += arg2;
             self->m_unk18 += arg2;
         }
@@ -706,7 +706,7 @@ extern "C" int func_00217DA4(EventTestTask *self, int arg1, int arg2)
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EventTestTask", D_00301DE8);
 
-extern "C" float func_00217F10(float x, float y)
+extern "C" float vecToYaw(float x, float y)
 {
     float len = sqrtf(x * x + y * y);
     if (len == 0.0f) {
@@ -733,7 +733,7 @@ extern "C" float func_00217F10(float x, float y)
     return ang;
 }
 
-extern "C" float func_002180E4(float *outLen, float x, float y)
+extern "C" float vecToYawLength(float *outLen, float x, float y)
 {
     float len = sqrtf(x * x + y * y);
     *outLen = len;
@@ -762,7 +762,7 @@ extern "C" float func_002180E4(float *outLen, float x, float y)
     return ang;
 }
 
-extern "C" char *func_002182C4(char *arg0)
+extern "C" char *strToUpper(char *arg0)
 {
     char stack[256];
     char *src = arg0;
@@ -795,7 +795,7 @@ void strToLower(char *dst, const char *src)
     *dst = '\0';
 }
 
-extern "C" void func_0021838C(char *dst, const char *src, int maxLen)
+extern "C" void strCopyMax(char *dst, const char *src, int maxLen)
 {
     int i = 0;
 
@@ -810,7 +810,7 @@ extern "C" void func_0021838C(char *dst, const char *src, int maxLen)
     }
 }
 
-extern "C" void func_002183F8(int arg0, int arg1, int arg2)
+extern "C" void memCopyBytes(int arg0, int arg1, int arg2)
 {
     int var_a2;
     int var_a0;

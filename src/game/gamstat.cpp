@@ -242,7 +242,7 @@ extern "C" int gamMakeSave(GamMan *arg0, void *theBuf)
     ((GamSaveHeader *)p)->m_unk18 = 0x2D10;
     ((GamSaveHeader *)p)->m_pcEquipItem = arg0->m_pcEquipItem;
     ((GamSaveHeader *)p)->m_findTargetItem = arg0->m_findTargetItem;
-    func_0021838C(((GamSaveHeader *)p)->m_ver, D_002D9E18, 8);
+    strCopyMax(((GamSaveHeader *)p)->m_ver, D_002D9E18, 8);
     ((GamSaveHeader *)p)->m_unk28 = 0x10;
 
     if (arg0->m_sysFlg2 & 0x20000000) {

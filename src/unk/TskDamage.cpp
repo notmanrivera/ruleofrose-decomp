@@ -44,7 +44,7 @@ extern "C" void damageCtor(TskDamage *, int, void *, int *, int);
 extern "C" int damageCalc(int, int, int);
 extern GamTaskMan D_007A3D80;
 extern "C" void bwnDamage(int, int);
-extern "C" float func_00217F10(float, float);
+extern "C" float vecToYaw(float, float);
 extern "C" int utlRandRange(int, int);
 extern "C" int utlRandMean(int, int, int);
 extern "C" int utlRandAround(int, int, int, int);
@@ -581,7 +581,7 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     getActorRot(rot, actor);
     getActorPos(pos, actor);
     gamGetPos(game, oid, dogPos);
-    func_00217F10(dogPos[0] - pos[0], dogPos[2] - pos[2]);
+    vecToYaw(dogPos[0] - pos[0], dogPos[2] - pos[2]);
     int percent = damage * 100 / maxHp;
     int effect;
     if (percent > 50) {

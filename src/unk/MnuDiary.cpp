@@ -2077,7 +2077,7 @@ extern int D_002A2E18[], D_002A2E28[], D_002A2E38[];
 extern float D_002A31C8[], D_002A31D8[], D_002A31E8[], D_002A31F8[];
 extern char D_002F84C0[];               // "spr/sprman.h"
 extern char D_002F84D0[];               // "m_objWorkIndexNo"
-extern "C" void func_002155F4(const char *, int, const char *);
+extern "C" void assertFailed(const char *, int, const char *);
 
 // Keeps a sprite's colour in m_unk48, the start of its flashing.
 static inline void stockSprSave(MnuRpk *rpk, int no)
@@ -2098,7 +2098,7 @@ static inline int stockSpareSprite(MnuRpk *rpk)
 {
     int no = rpk->m_unk4C0;
     if (rpk->m_unk4B8 < 0 && no == 0) {
-        func_002155F4(D_002F84C0, 0x3DA, D_002F84D0);
+        assertFailed(D_002F84C0, 0x3DA, D_002F84D0);
     }
     if (rpk->m_unk4BC <= rpk->m_unk4C0) {
         rpk->m_unk4C0 = rpk->m_unk4B8;
