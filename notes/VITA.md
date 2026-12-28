@@ -172,3 +172,19 @@ What VU1's program computes is in [VU1.md](VU1.md). The largest risk is speed, a
 - Whether a script compares an address of its own as a signed number (`slt`,
   `bltz`), which changes from 0x80000000 on. The game's C++ was read for that: it
   compares none, but rounds sixteen with a signed division (`ADDRESS_INT`).
+
+## The game itself, moved (2026-12-28)
+
+Whole games of 4200 frames, one picture every 60, against today's PC build:
+
+| Where the memory is | Pictures equal |
+|---|---|
+| 0x00100000, 0x81230000, in a program at 0x81000000, in a program anywhere (i686) | 70 of 70 each |
+| in a program at 0x81000000, on ARM (qemu) | the same picture but for a few pixels (next paragraph) |
+
+**The pixels that ARM changes are the PC's doing.** The PC's game code uses the x87, which rounds
+`a * b + c * d` once; the PS2 and ARM round each step. A PC build with
+`-DROR_GAME_OPT="-msse2;-mfpmath=sse"` gives ARM's pictures exactly (64 of 64 compared), and differs from
+today's PC in the same ones. That build needs one thing more before anyone can use it: the
+library copies 16 bytes at places that are not multiples of 16 (`func_002372F0`), which SSE's `movaps`
+refuses. The trial changed those instructions in the finished program.
