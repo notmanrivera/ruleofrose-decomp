@@ -8,48 +8,48 @@
 
 
 extern "C" {
-int sceLseek(int fd, int offset, int whence);
-int sceRead(int fd, void *buf, int nbyte);
+int sceLseek(int fileDesc, int offset, int whence);
+int sceRead(int fileDesc, void *buf, int nbyte);
 }
 
 extern BedMemory g_bedMemory;
 extern const char D_002FEFF0[];
 extern const char D_002FF008[8];
 
-extern "C" void chunkWriterInit(NagaChunkWriter *arg0)
+extern "C" void chunkWriterInit(NagaChunkWriter *writer)
 {
-    arg0->m_count = 0;
-    arg0->m_curOffset = 0;
-    arg0->m_buf = 0;
-    arg0->m_bufSize = 0;
+    writer->m_count = 0;
+    writer->m_curOffset = 0;
+    writer->m_buf = 0;
+    writer->m_bufSize = 0;
 }
 
-extern "C" void chunkWriterDtor(NagaChunkWriter *arg0, int arg1)
+extern "C" void chunkWriterDtor(NagaChunkWriter *writer, int delFlag)
 {
-    void *buf = arg0->m_buf;
+    void *buf = writer->m_buf;
     if (buf != 0) {
         heapFree(buf);
     }
-    if (arg1 & 1) {
-        return operator delete(arg0);
+    if (delFlag & 1) {
+        return operator delete(writer);
     }
 }
 
-extern "C" void chunkWriterAdd(NagaChunkWriter *arg0, const int *arg1, const void *arg2, int arg3)
+extern "C" void chunkWriterAdd(NagaChunkWriter *writer, const int *chunkId, const void *srcData, int chunkSize)
 {
-    arg0->m_entries[arg0->m_count].m_id[0] = arg1[0];
-    arg0->m_entries[arg0->m_count].m_id[1] = arg1[1];
-    arg0->m_entries[arg0->m_count].m_offset = arg0->m_curOffset;
-    arg0->m_entries[arg0->m_count].m_size = arg3;
-    arg0->m_ptrs[arg0->m_count] = g_bedMemory.alloc(arg3, D_002FEFF0, 0x4A, 0, 2);
-    memcpy(arg0->m_ptrs[arg0->m_count], arg2, arg3);
-    arg0->m_count++;
-    arg0->m_curOffset += arg3;
+    writer->m_entries[writer->m_count].m_id[0] = chunkId[0];
+    writer->m_entries[writer->m_count].m_id[1] = chunkId[1];
+    writer->m_entries[writer->m_count].m_offset = writer->m_curOffset;
+    writer->m_entries[writer->m_count].m_size = chunkSize;
+    writer->m_ptrs[writer->m_count] = g_bedMemory.alloc(chunkSize, D_002FEFF0, 0x4A, 0, 2);
+    memcpy(writer->m_ptrs[writer->m_count], srcData, chunkSize);
+    writer->m_count++;
+    writer->m_curOffset += chunkSize;
 }
 
-extern "C" void chunkWriterAddId(NagaChunkWriter *arg0, const int *arg1, const void *arg2, int arg3)
+extern "C" void chunkWriterAddId(NagaChunkWriter *writer, const int *chunkId, const void *srcData, int chunkSize)
 {
-    chunkWriterAdd(arg0, arg1, arg2, arg3);
+    chunkWriterAdd(writer, chunkId, srcData, chunkSize);
 }
 
 static inline void setChunkTag(char *dst, const char *src)
@@ -58,112 +58,112 @@ static inline void setChunkTag(char *dst, const char *src)
     strncpy(dst, src, 8);
 }
 
-extern "C" void chunkWriterAddName(NagaChunkWriter *arg0, const char *arg1, const void *arg2, int arg3)
+extern "C" void chunkWriterAddName(NagaChunkWriter *writer, const char *chunkName, const void *srcData, int chunkSize)
 {
     char stack[8];
-    setChunkTag(stack, arg1);
-    chunkWriterAdd(arg0, (const int *)stack, arg2, arg3);
+    setChunkTag(stack, chunkName);
+    chunkWriterAdd(writer, (const int *)stack, srcData, chunkSize);
 }
 
-extern "C" void chunkWriterAddInt(NagaChunkWriter *arg0, const char *arg1, int arg2)
+extern "C" void chunkWriterAddInt(NagaChunkWriter *writer, const char *chunkName, int intNum)
 {
     int buf[4];
-    int v;
+    int curOffset;
 
-    v = arg0->m_curOffset;
-    buf[0] = arg2;
-    v = (v + 3) & ~3;
-    arg0->m_curOffset = v;
-    chunkWriterAddName(arg0, arg1, buf, 4);
+    curOffset = writer->m_curOffset;
+    buf[0] = intNum;
+    curOffset = (curOffset + 3) & ~3;
+    writer->m_curOffset = curOffset;
+    chunkWriterAddName(writer, chunkName, buf, 4);
 }
 
-extern "C" void chunkWriterAddFloat(NagaChunkWriter *arg0, const char *arg1, float f0)
+extern "C" void chunkWriterAddFloat(NagaChunkWriter *writer, const char *chunkName, float floatNum)
 {
     float buf[4];
-    int v;
+    int curOffset;
 
-    v = arg0->m_curOffset;
-    buf[0] = f0;
-    v = (v + 3) & ~3;
-    arg0->m_curOffset = v;
-    chunkWriterAddName(arg0, arg1, buf, 4);
+    curOffset = writer->m_curOffset;
+    buf[0] = floatNum;
+    curOffset = (curOffset + 3) & ~3;
+    writer->m_curOffset = curOffset;
+    chunkWriterAddName(writer, chunkName, buf, 4);
 }
 
-extern "C" void chunkWriterAddString(NagaChunkWriter *arg0, const char *arg1, const char *arg2)
+extern "C" void chunkWriterAddString(NagaChunkWriter *writer, const char *chunkName, const char *strPtr)
 {
-    chunkWriterAddName(arg0, arg1, arg2, strlen(arg2) + 1);
+    chunkWriterAddName(writer, chunkName, strPtr, strlen(strPtr) + 1);
 }
 
-extern "C" void chunkWriterAddFile(NagaChunkWriter *arg0, const char *arg1, NagaChunkWriter *arg2)
+extern "C" void chunkWriterAddFile(NagaChunkWriter *writer, const char *chunkName, NagaChunkWriter *srcWriter)
 {
-    arg0->m_curOffset = (arg0->m_curOffset + 3) & ~3;
-    chunkWriterAddName(arg0, arg1, arg2->m_buf, arg2->m_bufSize);
+    writer->m_curOffset = (writer->m_curOffset + 3) & ~3;
+    chunkWriterAddName(writer, chunkName, srcWriter->m_buf, srcWriter->m_bufSize);
 }
 
-extern "C" void chunkWriterAddIntId(NagaChunkWriter *arg0, const int *arg1, int arg2)
+extern "C" void chunkWriterAddIntId(NagaChunkWriter *writer, const int *chunkId, int intNum)
 {
     int buf[4];
-    int v;
+    int curOffset;
 
-    v = arg0->m_curOffset;
-    buf[0] = arg2;
-    v = (v + 3) & ~3;
-    arg0->m_curOffset = v;
-    chunkWriterAddId(arg0, arg1, buf, 4);
+    curOffset = writer->m_curOffset;
+    buf[0] = intNum;
+    curOffset = (curOffset + 3) & ~3;
+    writer->m_curOffset = curOffset;
+    chunkWriterAddId(writer, chunkId, buf, 4);
 }
 
-extern "C" void chunkWriterAddFloatId(NagaChunkWriter *arg0, const int *arg1, float f0)
+extern "C" void chunkWriterAddFloatId(NagaChunkWriter *writer, const int *chunkId, float floatNum)
 {
     float buf[4];
-    int v;
+    int curOffset;
 
-    v = arg0->m_curOffset;
-    buf[0] = f0;
-    v = (v + 3) & ~3;
-    arg0->m_curOffset = v;
-    chunkWriterAddId(arg0, arg1, buf, 4);
+    curOffset = writer->m_curOffset;
+    buf[0] = floatNum;
+    curOffset = (curOffset + 3) & ~3;
+    writer->m_curOffset = curOffset;
+    chunkWriterAddId(writer, chunkId, buf, 4);
 }
 
-extern "C" void chunkWriterAddStringId(NagaChunkWriter *arg0, const int *arg1, const char *arg2)
+extern "C" void chunkWriterAddStringId(NagaChunkWriter *writer, const int *chunkId, const char *strPtr)
 {
-    chunkWriterAddId(arg0, arg1, arg2, strlen(arg2) + 1);
+    chunkWriterAddId(writer, chunkId, strPtr, strlen(strPtr) + 1);
 }
 
-extern "C" void chunkWriterAddFileId(NagaChunkWriter *arg0, const int *arg1, NagaChunkWriter *arg2)
+extern "C" void chunkWriterAddFileId(NagaChunkWriter *writer, const int *chunkId, NagaChunkWriter *srcWriter)
 {
-    arg0->m_curOffset = (arg0->m_curOffset + 3) & ~3;
-    chunkWriterAddId(arg0, arg1, arg2->m_buf, arg2->m_bufSize);
+    writer->m_curOffset = (writer->m_curOffset + 3) & ~3;
+    chunkWriterAddId(writer, chunkId, srcWriter->m_buf, srcWriter->m_bufSize);
 }
 
-extern "C" void chunkWriterAlign(NagaChunkWriter *arg0, int arg1)
+extern "C" void chunkWriterAlign(NagaChunkWriter *writer, int alignSize)
 {
-    int mask = arg1 - 1;
-    arg0->m_curOffset = (arg0->m_curOffset + mask) & ~mask;
+    int mask = alignSize - 1;
+    writer->m_curOffset = (writer->m_curOffset + mask) & ~mask;
 }
 
-extern "C" void chunkWriterClose(NagaChunkWriter *arg0)
+extern "C" void chunkWriterClose(NagaChunkWriter *writer)
 {
     int hdrSize;
     int size;
     NagaChunkEntry *dst;
     int i;
 
-    if (arg0->m_buf != 0) {
+    if (writer->m_buf != 0) {
         return;
     }
-    arg0->m_count++;
-    size = ((arg0->m_count * 0x10) + arg0->m_curOffset + 0xF) & ~0xF;
-    arg0->m_bufSize = size;
-    arg0->m_buf = g_bedMemory.alloc(size, D_002FEFF0, 0xAA, 0, 2);
-    hdrSize = arg0->m_count * 0x10;
-    dst = (NagaChunkEntry *)arg0->m_buf;
-    for (i = 0; i < arg0->m_count - 1; i++) {
-        dst->m_id[0] = arg0->m_entries[i].m_id[0];
-        dst->m_id[1] = arg0->m_entries[i].m_id[1];
-        dst->m_offset = arg0->m_entries[i].m_offset + hdrSize;
-        dst->m_size = arg0->m_entries[i].m_size;
-        memcpy((char *)arg0->m_buf + dst->m_offset, arg0->m_ptrs[i], dst->m_size);
-        heapFree(arg0->m_ptrs[i]);
+    writer->m_count++;
+    size = ((writer->m_count * 0x10) + writer->m_curOffset + 0xF) & ~0xF;
+    writer->m_bufSize = size;
+    writer->m_buf = g_bedMemory.alloc(size, D_002FEFF0, 0xAA, 0, 2);
+    hdrSize = writer->m_count * 0x10;
+    dst = (NagaChunkEntry *)writer->m_buf;
+    for (i = 0; i < writer->m_count - 1; i++) {
+        dst->m_id[0] = writer->m_entries[i].m_id[0];
+        dst->m_id[1] = writer->m_entries[i].m_id[1];
+        dst->m_offset = writer->m_entries[i].m_offset + hdrSize;
+        dst->m_size = writer->m_entries[i].m_size;
+        memcpy((char *)writer->m_buf + dst->m_offset, writer->m_ptrs[i], dst->m_size);
+        heapFree(writer->m_ptrs[i]);
         dst++;
     }
     dst->m_size = 0;
@@ -172,82 +172,82 @@ extern "C" void chunkWriterClose(NagaChunkWriter *arg0)
     dst->m_id[0] = 0;
 }
 
-extern "C" int chunkWriterSave(NagaChunkWriter *arg0, const char *arg1)
+extern "C" int chunkWriterSave(NagaChunkWriter *writer, const char *fileName)
 {
     char buf[64];
-    int fd;
+    int fileDesc;
 
-    if (arg0->m_buf == 0) {
+    if (writer->m_buf == 0) {
         return 0;
     }
-    sprintf(buf, D_002FF008, arg1);
-    fd = sceOpen(buf, SCE_WRONLY | SCE_CREAT | SCE_TRUNC);
-    if (fd < 0) {
+    sprintf(buf, D_002FF008, fileName);
+    fileDesc = sceOpen(buf, SCE_WRONLY | SCE_CREAT | SCE_TRUNC);
+    if (fileDesc < 0) {
         return 0;
     }
-    sceWrite(fd, arg0->m_buf, (arg0->m_bufSize + 0xF) & ~0xF);
-    sceClose(fd);
+    sceWrite(fileDesc, writer->m_buf, (writer->m_bufSize + 0xF) & ~0xF);
+    sceClose(fileDesc);
     return 1;
 }
 
-extern "C" void chunkInit(NagaChunkFile *arg0)
+extern "C" void chunkInit(NagaChunkFile *chunkFile)
 {
-    arg0->m_buf = 0;
-    arg0->m_no = 0;
-    arg0->m_end = 0;
-    arg0->m_own = 0;
+    chunkFile->m_buf = 0;
+    chunkFile->m_no = 0;
+    chunkFile->m_end = 0;
+    chunkFile->m_own = 0;
 }
 
-extern "C" void chunkOpen(NagaChunkFile *arg0, void *arg1)
+extern "C" void chunkOpen(NagaChunkFile *chunkFile, void *chunkBuf)
 {
-    arg0->m_buf = (char *)arg1;
-    arg0->m_no = 0;
-    arg0->m_end = 0;
-    arg0->m_own = 0;
-    return chunkRewind(arg0);
+    chunkFile->m_buf = (char *)chunkBuf;
+    chunkFile->m_no = 0;
+    chunkFile->m_end = 0;
+    chunkFile->m_own = 0;
+    return chunkRewind(chunkFile);
 }
 
-extern "C" void chunkDtor(NagaChunkFile *arg0, int arg1)
+extern "C" void chunkDtor(NagaChunkFile *chunkFile, int delFlag)
 {
-    void *buf = arg0->m_buf;
-    if (buf != 0 && arg0->m_own != 0) {
+    void *buf = chunkFile->m_buf;
+    if (buf != 0 && chunkFile->m_own != 0) {
         heapFree(buf);
     }
-    if (arg1 & 1) {
-        return operator delete(arg0);
+    if (delFlag & 1) {
+        return operator delete(chunkFile);
     }
 }
 
-extern "C" int chunkLoad(NagaChunkFile *arg0, const char *arg1)
+extern "C" int chunkLoad(NagaChunkFile *chunkFile, const char *fileName)
 {
     char buf[64];
-    int fd;
+    int fileDesc;
     int size;
 
-    if (arg0->m_buf != 0) {
+    if (chunkFile->m_buf != 0) {
         return 0;
     }
-    sprintf(buf, D_002FF008, arg1);
-    fd = sceOpen(buf, 1);
-    if (fd < 0) {
+    sprintf(buf, D_002FF008, fileName);
+    fileDesc = sceOpen(buf, 1);
+    if (fileDesc < 0) {
         return 0;
     }
-    size = sceLseek(fd, 0, 2);
-    arg0->m_buf = (char *)g_bedMemory.alloc(size, D_002FEFF0, 0x10A, 0, 2);
-    sceLseek(fd, 0, 0);
-    sceRead(fd, arg0->m_buf, size);
-    sceClose(fd);
-    arg0->m_own = 1;
-    chunkRewind(arg0);
+    size = sceLseek(fileDesc, 0, 2);
+    chunkFile->m_buf = (char *)g_bedMemory.alloc(size, D_002FEFF0, 0x10A, 0, 2);
+    sceLseek(fileDesc, 0, 0);
+    sceRead(fileDesc, chunkFile->m_buf, size);
+    sceClose(fileDesc);
+    chunkFile->m_own = 1;
+    chunkRewind(chunkFile);
     return 1;
 }
 
-extern "C" void chunkRewind(NagaChunkFile *arg0)
+extern "C" void chunkRewind(NagaChunkFile *chunkFile)
 {
-    arg0->m_end = 0;
-    arg0->m_no = -1;
-    if (((NagaChunkEntry *)arg0->m_buf)->m_id[0] == 0) {
-        arg0->m_end = 1;
+    chunkFile->m_end = 0;
+    chunkFile->m_no = -1;
+    if (((NagaChunkEntry *)chunkFile->m_buf)->m_id[0] == 0) {
+        chunkFile->m_end = 1;
     }
 }
 
