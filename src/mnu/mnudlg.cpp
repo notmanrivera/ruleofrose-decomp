@@ -421,8 +421,8 @@ extern "C" int mnuMcdClose(MnuMcd *arg0)
         sceneCloseWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
         arg0->m_winId1 = -1;
     }
-    func_00187C30(&arg0->m_card);
-    func_001879C4(&arg0->m_card);
+    mcdFreeIcons(&arg0->m_card);
+    mcdTerm(&arg0->m_card);
     func_00187464(arg0->m_msgWin);
     arg0->m_open = 0;
     arg0->m_active = 0;
@@ -579,7 +579,7 @@ extern "C" int mnuMcdRun(MnuMcd *arg0, BedPad *arg1)
     switch (arg0->m_step) {
     case 0:
         arg0->m_step = 1;
-        func_00187788(&arg0->m_card);
+        mcdInit(&arg0->m_card);
         arg0->m_pad38[1] = 0;
         arg0->m_winId0 = sceneOpenWindow(&((MagSystem *)arg0->m_sys)->m_scene, 0x200, 0x100, 0, -1);
         sceneClearPage(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId0);
@@ -592,7 +592,7 @@ extern "C" int mnuMcdRun(MnuMcd *arg0, BedPad *arg1)
         func_0018741C(arg0->m_msgWin);
         break;
     case 1:
-        func_00187B10(&arg0->m_card, 0);
+        mcdLoadIcon(&arg0->m_card, 0);
         arg0->m_step = 4;
         break;
     case 4: {
@@ -682,8 +682,8 @@ extern "C" int mnuMcdRun(MnuMcd *arg0, BedPad *arg1)
             arg0->m_winId0 = -1;
             sceneCloseWindow(&((MagSystem *)arg0->m_sys)->m_scene, arg0->m_winId1);
             arg0->m_winId1 = -1;
-            func_00187C30(&arg0->m_card);
-            func_001879C4(&arg0->m_card);
+            mcdFreeIcons(&arg0->m_card);
+            mcdTerm(&arg0->m_card);
             arg0->m_step = 7;
             func_00187464(arg0->m_msgWin);
         }
@@ -713,7 +713,7 @@ extern "C" int mnuMcdStepParts(MnuMcd *arg0, BedPad *arg1)
 {
     (void)arg1;
     mnuMcdStepOp(arg0);
-    func_00187C4C(&arg0->m_card);
+    mcdStep(&arg0->m_card);
     mnuMcdStepTexts(arg0);
     return 0;
 }
@@ -800,14 +800,14 @@ extern "C" int mnuMcdStepOp(MnuMcd *arg0)
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
         mnuMcdSetPortState(arg0, arg0->m_port, 0);
-        if ((arg0->m_cardStart = func_00187E08(card, 0)) != 1) {
+        if ((arg0->m_cardStart = mcdStart(card, 0)) != 1) {
             break;
         }
         arg0->m_unk8C = 2;
     }
     case 2: {
         McdMan *card = &arg0->m_card;
-        arg0->m_cardStatus = func_00187E00(card);
+        arg0->m_cardStatus = mcdGetStatus(card);
         if (arg0->m_cardStatus == 1) {
             break;
         }
@@ -842,21 +842,21 @@ extern "C" int mnuMcdStepOp(MnuMcd *arg0)
         card->m_port = arg0->m_port;
         mnuMcdSetPortState(arg0, arg0->m_port, 0);
         card->setPath("/BASLUS-21448/*");
-        if ((arg0->m_cardStart = func_00187E08(card, 0x12)) != 1) {
+        if ((arg0->m_cardStart = mcdStart(card, 0x12)) != 1) {
             break;
         }
         arg0->m_unk8C = 5;
     }
     case 5: {
         McdMan *card = &arg0->m_card;
-        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        switch (arg0->m_cardStatus = mcdGetStatus(card)) {
         case 1:
             break;
         case 2:
             arg0->m_unk8C = 0;
             switch (card->m_err) {
             case 1:
-                if (func_0018B874(card) != 0) {
+                if (mcdHasIconSys(card) != 0) {
                     mnuMcdSetPortState(arg0, arg0->m_port, 5);
                 } else {
                     mnuMcdSetPortState(arg0, arg0->m_port, 7);
@@ -906,14 +906,14 @@ extern "C" int mnuMcdStepOp(MnuMcd *arg0)
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
         mnuMcdSetPortState(arg0, arg0->m_port, 0);
-        if ((arg0->m_cardStart = func_00187E08(card, 0x11)) != 1) {
+        if ((arg0->m_cardStart = mcdStart(card, 0x11)) != 1) {
             break;
         }
         arg0->m_unk8C = 7;
     }
     case 7: {
         McdMan *card = &arg0->m_card;
-        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        switch (arg0->m_cardStatus = mcdGetStatus(card)) {
         case 1:
             break;
         case 2:
@@ -966,14 +966,14 @@ extern "C" int mnuMcdStepOp(MnuMcd *arg0)
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
         mnuMcdSetPortState(arg0, arg0->m_port, 0);
-        if ((arg0->m_cardStart = func_00187E08(card, 0x13)) != 1) {
+        if ((arg0->m_cardStart = mcdStart(card, 0x13)) != 1) {
             break;
         }
         arg0->m_unk8C = 9;
     }
     case 9: {
         McdMan *card = &arg0->m_card;
-        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        switch (arg0->m_cardStatus = mcdGetStatus(card)) {
         case 1:
             break;
         case 2:
@@ -1026,14 +1026,14 @@ extern "C" int mnuMcdStepOp(MnuMcd *arg0)
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
         mnuMcdSetPortState(arg0, arg0->m_port, 0);
-        if ((arg0->m_cardStart = func_00187E08(card, 0x14)) != 1) {
+        if ((arg0->m_cardStart = mcdStart(card, 0x14)) != 1) {
             break;
         }
         arg0->m_unk8C = 11;
     }
     case 11: {
         McdMan *card = &arg0->m_card;
-        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        switch (arg0->m_cardStatus = mcdGetStatus(card)) {
         case 1:
             break;
         case 2:
@@ -1086,7 +1086,7 @@ extern "C" int mnuMcdStepOp(MnuMcd *arg0)
         McdMan *card = &arg0->m_card;
         card->m_port = arg0->m_port;
         mnuMcdSetPortState(arg0, arg0->m_port, 0);
-        if ((arg0->m_cardStart = func_00187E08(card, 8)) != 1) {
+        if ((arg0->m_cardStart = mcdStart(card, 8)) != 1) {
             break;
         }
         arg0->m_unk8C = 13;
@@ -1094,7 +1094,7 @@ extern "C" int mnuMcdStepOp(MnuMcd *arg0)
     }
     case 13: {
         McdMan *card = &arg0->m_card;
-        switch (arg0->m_cardStatus = func_00187E00(card)) {
+        switch (arg0->m_cardStatus = mcdGetStatus(card)) {
         case 1:
             break;
         case 2:
@@ -2254,7 +2254,7 @@ extern "C" int mnuMcdRunSave(MnuMcd *arg0, BedPad *arg1)
         }
         break;
     case 0x1D:
-        if (func_0018B9B8(&arg0->m_card, arg0->m_fileName[0] != 0 ? &arg0->m_fileName[14] : 0) != 0) {
+        if (mcdHasFile(&arg0->m_card, arg0->m_fileName[0] != 0 ? &arg0->m_fileName[14] : 0) != 0) {
             arg0->m_subStep = 0x20;
         } else {
             arg0->m_subStep = 0x1E;

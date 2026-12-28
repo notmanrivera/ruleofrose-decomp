@@ -2,7 +2,7 @@
 //
 // Evidence:
 // - Source filename literal "mcd/mcdman.cpp" (D_002F7728) in BedMemory::alloc.
-// - Embedded in MnuMcd at +0x00C0 (ctor func_00187724, dtor func_00187738, size 0xAC0).
+// - Embedded in MnuMcd at +0x00C0 (ctor mcdCtor, dtor mcdDtor, size 0xAC0).
 // - Layout recovered from accesses in mcd/mcdman.cpp and asm/mcd/mcdman.s:
 //   sceMcTblGetDir[19] at +0x1C0 (maxent=0x13 in sceMcGetDir), ERR_* string table
 //   at +0x680 (indices 1..21), icon RPK buffer at +0x6E0, sceMcIconSys (0x3C4) at +0x6E8.
@@ -61,8 +61,8 @@ struct McdMan {
     int m_chunkKb;                  // +0xAAC: chunk size in KB for dummy write
     unsigned char m_padAB0[0x10];   // +0xAB0..+0xABF
 
-    McdMan() asm("func_00187724");
-    ~McdMan() asm("func_00187738");
+    McdMan() asm("mcdCtor");
+    ~McdMan() asm("mcdDtor");
 
     inline char *getName(int idx) {
         char *ret = 0;
@@ -106,46 +106,46 @@ struct McdMan {
 STATIC_ASSERT(sizeof(McdMan) == 0xAC0, McdMan_size);
 
 extern "C" {
-void func_00187788(McdMan *);
-void func_001879C4(McdMan *);
-int func_001879E0(McdMan *);
-int func_00187A28(McdMan *);
-int func_00187B10(McdMan *, int);
-void func_00187C30(McdMan *);
-void func_00187C4C(McdMan *);
-int func_00187E00(McdMan *);
-int func_00187E08(McdMan *, int);
+void mcdInit(McdMan *);
+void mcdTerm(McdMan *);
+int mcdFreeIconFile(McdMan *);
+int mcdReadIconFile(McdMan *);
+int mcdLoadIcon(McdMan *, int);
+void mcdFreeIcons(McdMan *);
+void mcdStep(McdMan *);
+int mcdGetStatus(McdMan *);
+int mcdStart(McdMan *, int);
 void func_00187E3C(void);
-int func_00187E44(McdMan *);
-int func_001880CC(McdMan *);
-int func_001881C0(McdMan *);
-int func_001883C0(McdMan *);
-int func_001885D4(McdMan *);
-int func_001887C0(const McdMan *, int, const char *, char *);
-int func_0018894C(McdMan *);
-int func_00188BFC(McdMan *);
-int func_00188CD4(McdMan *);
-int func_00188EC0(McdMan *);
-int func_00189068(McdMan *);
-int func_001892B0(McdMan *);
-int func_001894D4(McdMan *);
-int func_00189718(McdMan *);
-int func_0018993C(McdMan *);
-int func_00189B7C(McdMan *);
-int func_00189D94(McdMan *);
-int func_00189F58(McdMan *);
-void func_0018A17C(McdMan *);
-void func_0018A3F4(McdMan *, int, char *);
-void func_0018A4D4(McdMan *);
-int func_0018A50C(McdMan *);
-int func_0018AD0C(McdMan *);
-int func_0018ADE0(McdMan *);
-int func_0018B12C(McdMan *);
-int func_0018B2BC(McdMan *);
-int func_0018B874(const McdMan *);
-int func_0018B918(const McdMan *, const char *, const char *);
-int func_0018B9B8(const McdMan *, const char *);
-int func_0018BA68(const McdMan *, const char *, int);
+int mcdGetInfo(McdMan *);
+int mcdGetSlotMax(McdMan *);
+int mcdGetEntSpace(McdMan *);
+int mcdChdir(McdMan *);
+int mcdClose(McdMan *);
+int mcdFindByPattern(const McdMan *, int, const char *, char *);
+int mcdDeleteFiles(McdMan *);
+int mcdDelete(McdMan *);
+int mcdFlush(McdMan *);
+int mcdFormat(McdMan *);
+int mcdGetDir(McdMan *);
+int mcdMkdir(McdMan *);
+int mcdOpen(McdMan *);
+int mcdRead(McdMan *);
+int mcdRename(McdMan *);
+int mcdSeek(McdMan *);
+int mcdUnformat(McdMan *);
+int mcdWrite(McdMan *);
+void mcdMakeIconSys(McdMan *);
+void mcdMakeSlotPath(McdMan *, int, char *);
+void mcdFreeTmpBuf(McdMan *);
+int mcdMakeSaveDir(McdMan *);
+int mcdReadDir(McdMan *);
+int mcdSaveFile(McdMan *);
+int mcdLoadFile(McdMan *);
+int mcdFillCard(McdMan *);
+int mcdHasIconSys(const McdMan *);
+int mcdMatchName(const McdMan *, const char *, const char *);
+int mcdHasFile(const McdMan *, const char *);
+int mcdCheckFile(const McdMan *, const char *, int);
 }
 
 #endif

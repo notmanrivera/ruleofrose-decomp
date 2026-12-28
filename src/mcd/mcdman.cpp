@@ -112,12 +112,12 @@ extern "C" void func_001876E8(MsgWin *arg0, int arg1, int arg2)
 
 McdMan::McdMan()
 {
-    func_00187788(this);
+    mcdInit(this);
 }
 
 McdMan::~McdMan()
 {
-    func_001879C4(this);
+    mcdTerm(this);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F73F0);
@@ -166,7 +166,7 @@ INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F7588);
 
 INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F75A0);
 
-extern "C" void func_00187788(McdMan *arg0)
+extern "C" void mcdInit(McdMan *arg0)
 {
     arg0->m_err = 1;
     arg0->m_cmd = 0;
@@ -228,12 +228,12 @@ extern "C" void func_00187788(McdMan *arg0)
     arg0->m_iconSize[0] = 0;
 }
 
-extern "C" void func_001879C4(McdMan *arg0)
+extern "C" void mcdTerm(McdMan *arg0)
 {
-    func_00187C30(arg0);
+    mcdFreeIcons(arg0);
 }
 
-extern "C" int func_001879E0(McdMan *arg0)
+extern "C" int mcdFreeIconFile(McdMan *arg0)
 {
     void *temp_v0;
 
@@ -248,7 +248,7 @@ extern "C" int func_001879E0(McdMan *arg0)
     return 0;
 }
 
-extern "C" int func_00187A28(McdMan *arg0)
+extern "C" int mcdReadIconFile(McdMan *arg0)
 {
     FileReader reader;
     void *buf = arg0->m_pfhBuf;
@@ -279,11 +279,11 @@ extern "C" int func_00187A28(McdMan *arg0)
 
 INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F7728);
 
-extern "C" int func_00187B10(McdMan *arg0, int arg1)
+extern "C" int mcdLoadIcon(McdMan *arg0, int arg1)
 {
     BedPfh pfh;
     if (arg0->m_pfhBuf == 0) {
-        func_00187A28(arg0);
+        mcdReadIconFile(arg0);
     }
     pfh.setTop(arg0->m_pfhBuf);
     int idx = pfh.getIndex(D_002998D0[arg1]);
@@ -294,144 +294,144 @@ extern "C" int func_00187B10(McdMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" void func_00187C30(McdMan *arg0)
+extern "C" void mcdFreeIcons(McdMan *arg0)
 {
-    func_001879E0(arg0);
+    mcdFreeIconFile(arg0);
 }
 
-extern "C" void func_00187C4C(McdMan *arg0)
+extern "C" void mcdStep(McdMan *arg0)
 {
     switch (arg0->m_cmd) {
     case 0:
         break;
     case 1:
-        if (func_00187E44(arg0) == 1) {
+        if (mcdGetInfo(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 2:
-        if (func_001880CC(arg0) == 1) {
+        if (mcdGetSlotMax(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 3:
-        if (func_001881C0(arg0) == 1) {
+        if (mcdGetEntSpace(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 4:
-        if (func_001883C0(arg0) == 1) {
+        if (mcdChdir(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 5:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 6:
-        if (func_0018894C(arg0) == 1) {
+        if (mcdDeleteFiles(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 7:
-        if (func_00188BFC(arg0) == 1) {
+        if (mcdDelete(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 8:
-        if (func_00188CD4(arg0) == 1) {
+        if (mcdFlush(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 9:
-        if (func_00188EC0(arg0) == 1) {
+        if (mcdFormat(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 10:
-        if (func_00189068(arg0) == 1) {
+        if (mcdGetDir(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 11:
-        if (func_001892B0(arg0) == 1) {
+        if (mcdMkdir(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 12:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 13:
-        if (func_00189718(arg0) == 1) {
+        if (mcdRead(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 14:
-        if (func_0018993C(arg0) == 1) {
+        if (mcdRename(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 15:
-        if (func_00189B7C(arg0) == 1) {
+        if (mcdSeek(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 16:
-        if (func_00189D94(arg0) == 1) {
+        if (mcdUnformat(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 17:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 18:
-        if (func_0018A50C(arg0) == 1) {
+        if (mcdMakeSaveDir(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 19:
-        if (func_0018AD0C(arg0) == 1) {
+        if (mcdReadDir(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 20:
-        if (func_0018ADE0(arg0) == 1) {
+        if (mcdSaveFile(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 21:
-        if (func_0018B12C(arg0) == 1) {
+        if (mcdLoadFile(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
         break;
     case 22:
-        if (func_0018B2BC(arg0) == 1) {
+        if (mcdFillCard(arg0) == 1) {
             arg0->m_cmd = 0;
             arg0->m_step = 0;
         }
@@ -439,12 +439,12 @@ extern "C" void func_00187C4C(McdMan *arg0)
     }
 }
 
-extern "C" int func_00187E00(McdMan *arg0)
+extern "C" int mcdGetStatus(McdMan *arg0)
 {
     return arg0->m_status;
 }
 
-extern "C" int func_00187E08(McdMan *arg0, int arg1)
+extern "C" int mcdStart(McdMan *arg0, int arg1)
 {
     int *p = &arg0->m_cmdTbl[arg1];
     int var_a1 = 1;
@@ -462,7 +462,7 @@ extern "C" int func_00187E08(McdMan *arg0, int arg1)
 extern "C" void func_00187E3C(void) {
 }
 
-extern "C" int func_00187E44(McdMan *arg0)
+extern "C" int mcdGetInfo(McdMan *arg0)
 {
     int temp_a0;
     int temp_a2;
@@ -577,7 +577,7 @@ extern "C" int func_00187E44(McdMan *arg0)
     return arg0->m_status == one ? var_s3 : one;
 }
 
-extern "C" int func_001880CC(McdMan *arg0)
+extern "C" int mcdGetSlotMax(McdMan *arg0)
 {
     int temp_a0;
     int temp_v1;
@@ -620,7 +620,7 @@ extern "C" int func_001880CC(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s2 : 1;
 }
 
-extern "C" int func_001881C0(McdMan *arg0)
+extern "C" int mcdGetEntSpace(McdMan *arg0)
 {
     int done = 0;
     switch (arg0->m_step) {
@@ -696,7 +696,7 @@ extern "C" int func_001881C0(McdMan *arg0)
     return arg0->m_status == 1 ? done : 1;
 }
 
-extern "C" int func_001883C0(McdMan *arg0)
+extern "C" int mcdChdir(McdMan *arg0)
 {
     int done = 0;
     switch (arg0->m_step) {
@@ -773,7 +773,7 @@ extern "C" int func_001883C0(McdMan *arg0)
     return arg0->m_status == 1 ? done : 1;
 }
 
-extern "C" int func_001885D4(McdMan *arg0)
+extern "C" int mcdClose(McdMan *arg0)
 {
     int done = 0;
     switch (arg0->m_step) {
@@ -847,7 +847,7 @@ extern "C" int func_001885D4(McdMan *arg0)
     return arg0->m_status == 1 ? done : 1;
 }
 
-extern "C" int func_001887C0(const McdMan *arg0, int arg1, const char *arg2, char *arg3)
+extern "C" int mcdFindByPattern(const McdMan *arg0, int arg1, const char *arg2, char *arg3)
 {
     char buf[64];
     if (arg1 >= arg0->m_dirCount) {
@@ -880,7 +880,7 @@ extern "C" int func_001887C0(const McdMan *arg0, int arg1, const char *arg2, cha
     return arg1 + 1;
 }
 
-extern "C" int func_0018894C(McdMan *arg0)
+extern "C" int mcdDeleteFiles(McdMan *arg0)
 {
     int temp_a0_2;
     int temp_a1;
@@ -904,7 +904,7 @@ extern "C" int func_0018894C(McdMan *arg0)
         if (temp_a1 == -1) {
             strcpy(arg0->m_workName, arg0->m_path);
         } else {
-            temp_v0 = func_001887C0(arg0, temp_a1, arg0->m_path, arg0->m_workName);
+            temp_v0 = mcdFindByPattern(arg0, temp_a1, arg0->m_path, arg0->m_workName);
             arg0->m_delIdx = temp_v0;
             if (temp_v0 < 0) {
                 arg0->m_status = 2;
@@ -984,7 +984,7 @@ extern "C" int func_0018894C(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s2 : 1;
 }
 
-extern "C" int func_00188BFC(McdMan *arg0)
+extern "C" int mcdDelete(McdMan *arg0)
 {
     int temp_a0;
     int temp_v1;
@@ -1017,7 +1017,7 @@ extern "C" int func_00188BFC(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s2 : 1;
 }
 
-extern "C" int func_00188CD4(McdMan *arg0)
+extern "C" int mcdFlush(McdMan *arg0)
 {
     int done = 0;
     switch (arg0->m_step) {
@@ -1091,7 +1091,7 @@ extern "C" int func_00188CD4(McdMan *arg0)
     return arg0->m_status == 1 ? done : 1;
 }
 
-extern "C" int func_00188EC0(McdMan *arg0)
+extern "C" int mcdFormat(McdMan *arg0)
 {
     int temp_a0;
     int var_s3;
@@ -1153,7 +1153,7 @@ extern "C" int func_00188EC0(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s3 : 1;
 }
 
-extern "C" int func_00189068(McdMan *arg0)
+extern "C" int mcdGetDir(McdMan *arg0)
 {
     int temp_a0;
     int temp_v0;
@@ -1234,7 +1234,7 @@ extern "C" int func_00189068(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s3 : 1;
 }
 
-extern "C" int func_001892B0(McdMan *arg0)
+extern "C" int mcdMkdir(McdMan *arg0)
 {
     int temp_a0;
     int temp_v0;
@@ -1320,7 +1320,7 @@ extern "C" int func_001892B0(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s3 : 1;
 }
 
-extern "C" int func_001894D4(McdMan *arg0)
+extern "C" int mcdOpen(McdMan *arg0)
 {
     int temp_a0;
     int temp_v0;
@@ -1410,7 +1410,7 @@ extern "C" int func_001894D4(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s3 : 1;
 }
 
-extern "C" int func_00189718(McdMan *arg0)
+extern "C" int mcdRead(McdMan *arg0)
 {
     int temp_a0;
     int temp_v0;
@@ -1497,7 +1497,7 @@ extern "C" int func_00189718(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s3 : 1;
 }
 
-extern "C" int func_0018993C(McdMan *arg0)
+extern "C" int mcdRename(McdMan *arg0)
 {
     int temp_a0;
     int temp_v0;
@@ -1595,7 +1595,7 @@ extern "C" int func_0018993C(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s3 : 1;
 }
 
-extern "C" int func_00189B7C(McdMan *arg0)
+extern "C" int mcdSeek(McdMan *arg0)
 {
     int temp_a0;
     int temp_v0;
@@ -1680,7 +1680,7 @@ extern "C" int func_00189B7C(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s3 : 1;
 }
 
-extern "C" int func_00189D94(McdMan *arg0)
+extern "C" int mcdUnformat(McdMan *arg0)
 {
     int temp_a0;
     int var_s3;
@@ -1745,7 +1745,7 @@ extern "C" int func_00189D94(McdMan *arg0)
     return (arg0->m_status == 1) ? var_s3 : 1;
 }
 
-extern "C" int func_00189F58(McdMan *arg0)
+extern "C" int mcdWrite(McdMan *arg0)
 {
     int temp_a0;
     int temp_v0;
@@ -1836,7 +1836,7 @@ extern const char D_002F7450[] ALIGNED(8);
 extern const char D_002F7868[] ALIGNED(8);
 extern float D_00299940[4] ALIGNED(8);
 
-extern "C" void func_0018A17C(McdMan *arg0)
+extern "C" void mcdMakeIconSys(McdMan *arg0)
 {
     int colors[4][4] ALIGNED(8) = {
         { 0x80, 0, 0, 0 },
@@ -1876,7 +1876,7 @@ static inline char *mcd_strcat(char *dst, const char *src)
     return strcpy(dst + strlen(dst), src);
 }
 
-extern "C" void func_0018A3F4(McdMan *arg0, int arg1, char *arg2)
+extern "C" void mcdMakeSlotPath(McdMan *arg0, int arg1, char *arg2)
 {
     char buf[3];
     buf[0] = (arg1 / 10) + '0';
@@ -1889,7 +1889,7 @@ extern "C" void func_0018A3F4(McdMan *arg0, int arg1, char *arg2)
     mcd_strcat(arg2, D_002F78A0);
 }
 
-extern "C" void func_0018A4D4(McdMan *arg0)
+extern "C" void mcdFreeTmpBuf(McdMan *arg0)
 {
     void *temp_v0;
 
@@ -1917,7 +1917,7 @@ static inline void mcd_setPath(McdMan *m, const char *name)
     }
 }
 
-extern "C" int func_0018A50C(McdMan *arg0)
+extern "C" int mcdMakeSaveDir(McdMan *arg0)
 {
     int done = 0;
 
@@ -1928,7 +1928,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         arg0->m_subStep = 1;
         mcd_setPath(arg0, D_002F7888);
     case 1:
-        if (func_001892B0(arg0) == 1) {
+        if (mcdMkdir(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -1955,7 +1955,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         arg0->m_subStep = 10;
         arg0->m_step = 0;
         mcd_setPath(arg0, D_002998C0[arg0->m_loopIdx]);
-        switch (func_0018BA68(arg0, D_002998D0[arg0->m_loopIdx], D_002998E0[arg0->m_loopIdx])) {
+        switch (mcdCheckFile(arg0, D_002998D0[arg0->m_loopIdx], D_002998E0[arg0->m_loopIdx])) {
         case 0:
             arg0->m_openMode = 0x203;
             break;
@@ -1968,7 +1968,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         }
         break;
     case 10:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -1987,7 +1987,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         arg0->m_buf = arg0->m_iconTop[arg0->m_loopIdx];
         break;
     case 30:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2001,7 +2001,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         }
         break;
     case 40:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2026,9 +2026,9 @@ extern "C" int func_0018A50C(McdMan *arg0)
         arg0->m_subStep = 70;
         arg0->m_status = 1;
         arg0->m_step = 0;
-        func_0018A17C(arg0);
+        mcdMakeIconSys(arg0);
         mcd_setPath(arg0, "/BASLUS-21448/icon.sys");
-        switch (func_0018BA68(arg0, D_002F78C8, 0x3C4)) {
+        switch (mcdCheckFile(arg0, D_002F78C8, 0x3C4)) {
         case 0:
             arg0->m_openMode = 0x203;
             break;
@@ -2041,7 +2041,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         }
         break;
     case 70:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 80;
@@ -2060,7 +2060,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         arg0->m_buf = &arg0->m_iconSys;
         break;
     case 90:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2074,7 +2074,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         }
         break;
     case 100:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2092,7 +2092,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         arg0->m_status = 1;
         arg0->m_step = 0;
         mcd_setPath(arg0, D_002F78D8);
-        switch (func_0018BA68(arg0, D_002F78F8, 0x3000)) {
+        switch (mcdCheckFile(arg0, D_002F78F8, 0x3000)) {
         case 0:
             arg0->m_openMode = 0x203;
             break;
@@ -2105,7 +2105,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         }
         break;
     case 120:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 130;
@@ -2131,7 +2131,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         }
         break;
     case 140:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 150;
@@ -2140,13 +2140,13 @@ extern "C" int func_0018A50C(McdMan *arg0)
                 break;
             case 3:
                 done = 1;
-                func_0018A4D4(arg0);
+                mcdFreeTmpBuf(arg0);
                 break;
             }
         }
         break;
     case 150:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2155,7 +2155,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
                 break;
             case 3:
                 done = 1;
-                func_0018A4D4(arg0);
+                mcdFreeTmpBuf(arg0);
                 break;
             }
         }
@@ -2167,8 +2167,8 @@ extern "C" int func_0018A50C(McdMan *arg0)
         arg0->m_step = 0;
         arg0->m_status = 1;
         arg0->m_subStep = 220;
-        func_0018A3F4(arg0, arg0->m_loopIdx, arg0->m_path);
-        switch (func_0018BA68(arg0, D_002998F0[arg0->m_loopIdx], 0x3000)) {
+        mcdMakeSlotPath(arg0, arg0->m_loopIdx, arg0->m_path);
+        switch (mcdCheckFile(arg0, D_002998F0[arg0->m_loopIdx], 0x3000)) {
         case 0:
             arg0->m_openMode = 0x203;
             break;
@@ -2181,7 +2181,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         }
         break;
     case 220:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2190,7 +2190,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
                 break;
             case 3:
                 done = 1;
-                func_0018A4D4(arg0);
+                mcdFreeTmpBuf(arg0);
                 break;
             }
         }
@@ -2200,7 +2200,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         arg0->m_bufSize = 0x3000;
         arg0->m_buf = arg0->m_tmpBuf;
     case 240:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2209,13 +2209,13 @@ extern "C" int func_0018A50C(McdMan *arg0)
                 break;
             case 3:
                 done = 1;
-                func_0018A4D4(arg0);
+                mcdFreeTmpBuf(arg0);
                 break;
             }
         }
         break;
     case 250:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 260;
@@ -2224,7 +2224,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
                 break;
             case 3:
                 done = 1;
-                func_0018A4D4(arg0);
+                mcdFreeTmpBuf(arg0);
                 break;
             }
         }
@@ -2234,7 +2234,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
         if (arg0->m_loopIdx < 12) {
             arg0->m_subStep = 210;
         } else {
-            func_0018A4D4(arg0);
+            mcdFreeTmpBuf(arg0);
             arg0->m_subStep = 60;
         }
         break;
@@ -2246,7 +2246,7 @@ extern "C" int func_0018A50C(McdMan *arg0)
     return done;
 }
 
-extern "C" int func_0018AD0C(McdMan *arg0)
+extern "C" int mcdReadDir(McdMan *arg0)
 {
     int ret = 0;
 
@@ -2256,7 +2256,7 @@ extern "C" int func_0018AD0C(McdMan *arg0)
         arg0->m_status = 1;
         arg0->m_subStep = 1;
     case 1:
-        if (func_00189068(arg0) == 1) {
+        if (mcdGetDir(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2277,7 +2277,7 @@ extern "C" int func_0018AD0C(McdMan *arg0)
     return ret;
 }
 
-extern "C" int func_0018ADE0(McdMan *arg0)
+extern "C" int mcdSaveFile(McdMan *arg0)
 {
     int done = 0;
 
@@ -2299,7 +2299,7 @@ extern "C" int func_0018ADE0(McdMan *arg0)
         else arg0->m_subStep = 10;
         break;
     case 10:
-        if (func_0018993C(arg0) == 1) {
+        if (mcdRename(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 60;
@@ -2329,7 +2329,7 @@ extern "C" int func_0018ADE0(McdMan *arg0)
         break;
     }
     case 70:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 80;
@@ -2352,7 +2352,7 @@ extern "C" int func_0018ADE0(McdMan *arg0)
     case 80:
         arg0->m_subStep = 90;
     case 90:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2366,7 +2366,7 @@ extern "C" int func_0018ADE0(McdMan *arg0)
         }
         break;
     case 100:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2389,7 +2389,7 @@ extern "C" int func_0018ADE0(McdMan *arg0)
         }
         break;
     case 102:
-        if (func_0018993C(arg0) == 1) {
+        if (mcdRename(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2416,7 +2416,7 @@ extern "C" int func_0018ADE0(McdMan *arg0)
     return done;
 }
 
-extern "C" int func_0018B12C(McdMan *arg0)
+extern "C" int mcdLoadFile(McdMan *arg0)
 {
     int ret = 0;
 
@@ -2432,7 +2432,7 @@ extern "C" int func_0018B12C(McdMan *arg0)
         arg0->m_openMode = 1;
         break;
     case 0x46:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2448,7 +2448,7 @@ extern "C" int func_0018B12C(McdMan *arg0)
     case 0x50:
         arg0->m_subStep = 0x5A;
     case 0x5A:
-        if (func_00189718(arg0) == 1) {
+        if (mcdRead(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2462,7 +2462,7 @@ extern "C" int func_0018B12C(McdMan *arg0)
         }
         break;
     case 0x64:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2492,7 +2492,7 @@ INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F78F8);
 extern const char *D_00299928[];
 extern const char *D_00299938;
 
-extern "C" int func_0018B2BC(McdMan *arg0)
+extern "C" int mcdFillCard(McdMan *arg0)
 {
     int done = 0;
 
@@ -2503,7 +2503,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         arg0->m_subStep = 1;
         mcd_setPath(arg0, "/FEBDUMMY");
     case 1:
-        if (func_001892B0(arg0) == 1) {
+        if (mcdMkdir(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2533,7 +2533,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         arg0->m_openMode = 0x203;
         break;
     case 10:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 20;
@@ -2552,7 +2552,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         arg0->m_buf = arg0->m_iconTop[arg0->m_loopIdx];
         break;
     case 30:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2566,7 +2566,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         }
         break;
     case 40:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 50;
@@ -2591,12 +2591,12 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         arg0->m_subStep = 70;
         arg0->m_status = 1;
         arg0->m_step = 0;
-        func_0018A17C(arg0);
+        mcdMakeIconSys(arg0);
         mcd_setPath(arg0, "/FEBDUMMY/icon.sys");
         arg0->m_openMode = 0x203;
         break;
     case 70:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2615,7 +2615,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         arg0->m_buf = &arg0->m_iconSys;
         break;
     case 90:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2629,7 +2629,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         }
         break;
     case 100:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2646,7 +2646,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         arg0->m_subStep = 120;
         break;
     case 120:
-        if (func_00187E44(arg0) == 1) {
+        if (mcdGetInfo(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2668,7 +2668,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         arg0->m_subStep = 140;
         break;
     case 140:
-        if (func_001894D4(arg0) == 1) {
+        if (mcdOpen(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 150;
@@ -2697,7 +2697,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         arg0->m_bufSize = arg0->m_chunkKb << 10;
     }
     case 152:
-        if (func_00189F58(arg0) == 1) {
+        if (mcdWrite(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_status = 1;
@@ -2719,7 +2719,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
         }
         break;
     case 160:
-        if (func_001885D4(arg0) == 1) {
+        if (mcdClose(arg0) == 1) {
             switch (arg0->m_status) {
             case 2:
                 arg0->m_subStep = 161;
@@ -2743,7 +2743,7 @@ extern "C" int func_0018B2BC(McdMan *arg0)
     return done;
 }
 
-extern "C" int func_0018B874(const McdMan *arg0)
+extern "C" int mcdHasIconSys(const McdMan *arg0)
 {
     for (int i = 0; i < arg0->m_dirCount; i++) {
         if (strcmp(arg0->getName(i), D_002F78C8) == 0 && arg0->getSize(i) == 0x3C4) {
@@ -2753,7 +2753,7 @@ extern "C" int func_0018B874(const McdMan *arg0)
     return 0;
 }
 
-extern "C" int func_0018B918(const McdMan *arg0, const char *s1, const char *s2)
+extern "C" int mcdMatchName(const McdMan *arg0, const char *s1, const char *s2)
 {
     int i = 0;
 
@@ -2776,20 +2776,20 @@ fail:
     return -1;
 }
 
-extern "C" int func_0018B9B8(const McdMan *arg0, const char *arg1)
+extern "C" int mcdHasFile(const McdMan *arg0, const char *arg1)
 {
     for (int i = 0; i < arg0->m_dirCount; i++) {
-        if (func_0018B918(arg0, arg0->getName(i), arg1) == 0) {
+        if (mcdMatchName(arg0, arg0->getName(i), arg1) == 0) {
             return strstr(arg0->getName(i), D_002F78A0) == 0;
         }
     }
     return 0;
 }
 
-extern "C" int func_0018BA68(const McdMan *arg0, const char *arg1, int arg2)
+extern "C" int mcdCheckFile(const McdMan *arg0, const char *arg1, int arg2)
 {
     for (int i = 0; i < arg0->m_dirCount; i++) {
-        if (func_0018B918(arg0, arg0->getName(i), arg1) == 0) {
+        if (mcdMatchName(arg0, arg0->getName(i), arg1) == 0) {
             return (arg0->getSize(i) == arg2) ? 1 : 2;
         }
     }

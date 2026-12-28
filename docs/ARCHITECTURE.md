@@ -954,7 +954,7 @@ flowchart TD
   state machine around Sony's `libmc`: 22 commands, a busy, ok or error
   status, port and slot, directory listing (19 entries), file open, read,
   write, seek and delete with retries, the `icon.sys` data and an icon
-  pack (layout in `src/mcd/mcdman.h:1-96`). `func_00187788` (line 172, a
+  pack (layout in `src/mcd/mcdman.h:1-96`). `mcdInit` (line 172, a
   **[D]** draft) initialises it, including the table of 21 error names
   `ERR_NoErr` to `ERR_ChangedCard` (lines 208-228).
 - **`MnuMcd`** (`src/mnu/mnudlg.h`, `src/mnu/mnudlg.cpp`) embeds `McdMan` at
