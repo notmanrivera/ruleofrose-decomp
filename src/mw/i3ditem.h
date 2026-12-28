@@ -102,7 +102,9 @@ typedef struct I3rItemData {             /* 0x10 */
         int m_unk0;                     /* +0x00 */
         const I3rRenderItemBounds *m_bounds;
     };
-    unsigned int m_unk4;            /* +0x04: low 24 bits: entries */
+    union {
+        unsigned int m_unk4;        /* +0x04: low 24 bits: entries; read through a union, the library orders it with every store */
+    };
     I3rItemEntry *m_entries;        /* +0x08 */
     int m_unkC;                     /* +0x0C */
 } I3rItemData;
@@ -633,7 +635,10 @@ typedef struct I3dRenderItemContext {
     I3dMatrix m_unk00;
     I3dMatrix m_unk40;
     u_long128 m_unk80;
-    unsigned int m_unk90;
+    union {
+        unsigned int m_unk90;
+        int m_address;  // the packet with the textures; DMA tags call it
+    };
     union {
         I3dVector *m_unk94;  // the model's world matrix
         I3dPointerWord m_worldMatrix;
@@ -653,11 +658,20 @@ typedef struct I3dRenderItemContext {
 
 typedef struct I3dRenderCacheEntry {
     unsigned char m_pad00[0x10];
-    I3dPacketState *m_unk10;
+    union {
+        I3dPacketState *m_unk10;  // the list its packets go to
+        unsigned int m_unk10Word;
+    };
     unsigned int m_unk14;
     unsigned int m_unk18;
-    unsigned int *m_unk1C;
-    const I3rItemEntry *m_unk20;
+    union {
+        unsigned int *m_unk1C;
+        unsigned int m_unk1CWord;
+    };
+    union {
+        const I3rItemEntry *m_unk20;
+        unsigned int m_unk20Word;
+    };
 } I3dRenderCacheEntry;
 
 typedef struct I3dLightState I3dLightState;
