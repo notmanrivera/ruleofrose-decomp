@@ -6808,38 +6808,21 @@ I3dRenderStage *func_00223768(I3dRenderStage *theStage, float theDepth)
     return stage;
 }
 
-// NON_MATCHING: 2/28 differ, 2 edits: the sort key ends in $14, not $13
-#ifdef NON_MATCHING
+// Adds an end mark to a stage, sorted at theDepth: a command without a node.
+// The bits of the depth are flipped so that they compare as an unsigned int.
 int func_00223808(I3dRenderStage *theStage, float theDepth)
 {
-    union {
-        float value;
-        int bits;
-    } depth;
-    register I3dRenderStage *stage PS2_REG("$16") = theStage;
-    I3dPacketCommand *command;
-    I3dPacketCommand *tail;
-    register unsigned int key PS2_REG("$13");
-    register unsigned int mask PS2_REG("$14");
-    int bits;
+    I3dPacketCommand *command = (I3dPacketCommand *)func_0021F280(theStage->m_draw, 1);
+    unsigned int key = *(const int *)&theDepth;
 
-    depth.value = theDepth;
-    bits = depth.bits;
-    command = (I3dPacketCommand *)func_0021F280(stage->m_draw, 1);
-    key = bits;
-    mask = ((int)key >> 31) | 0x80000000U;
-    key ^= mask;
-    tail = stage->m_tail;
+    key ^= ((int)key >> 31) | 0x80000000U;
     command->m_unk08 = 0;
-    tail->m_next = command;
+    theStage->m_tail->m_next = command;
     command->m_sortKey = key;
-    stage->m_tail = command;
-    ++stage->m_unk10;
+    theStage->m_tail = command;
+    ++theStage->m_unk10;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00223808);
-#endif
 
 int func_00223878(I3dRenderStage *theStage, I3dDraw *theDraw)
 {
