@@ -15,7 +15,9 @@ typedef struct I3dTextureCacheLink {
 
 struct I3dTextureCacheNode {
     I3dTextureCacheLink m_links[6];
-    unsigned int m_unk30;
+    union {
+        unsigned int m_unk30; /* flags; read through a union, the library orders them with every store */
+    };
     unsigned int m_unk34;
     unsigned int m_unk38;
     unsigned int m_unk3C;

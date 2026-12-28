@@ -10306,51 +10306,33 @@ int func_002289E0(I3dTextureCache *theCache)
     return 0;
 }
 
-// NON_MATCHING: 7/57 differ, 7 edits
-#ifdef NON_MATCHING
+// Empties a texture cache and gives it its nodes and its list of them.
 int func_002289F8(I3dTextureCache *theCache, I3dTextureCacheNode *theNodes,
                   unsigned int theCount, I3dTextureCacheNode **theEntries)
 {
-    I3dTextureCacheNode *sentinel;
+    I3dTextureCacheNode *sentinel = &theCache->m_sentinel;
     unsigned int index;
-    unsigned int sentinelFlags;
 
     theCache->m_unk00 = 0;
-    sentinel = &theCache->m_sentinel;
     theCache->m_unk04 = 0;
     theCache->m_unk08 = 0;
-    __builtin_memset(&theCache->m_unk0C, 0, sizeof(theCache->m_unk0C));
-    index = 0;
+    theCache->m_unk0C = 0;
     theCache->m_unk10 = theNodes;
     theCache->m_unk14 = theCount;
     func_00227BC0(sentinel);
-
-    sentinelFlags = sentinel->m_unk30 | 0x01000000;
-    __builtin_memcpy(&sentinel->m_unk30, &sentinelFlags, sizeof(sentinelFlags));
-    __builtin_memcpy(&theCache->m_unk5C, &theEntries, sizeof(theEntries));
+    sentinel->m_unk30 |= 0x01000000;
+    theCache->m_unk5C = theEntries;
     theCache->m_unk60 = theCount;
     theCache->m_unk64 = 0;
     theCache->m_unk68 = 0;
     theCache->m_unk6C = 0;
-    if (theCount != 0) {
-        unsigned int count = theCache->m_unk60;
-        I3dTextureCacheNode *node = theNodes;
-        I3dTextureCacheNode **entry = theCache->m_unk5C;
-
-        do {
-            ++index;
-            func_00227BC0(node);
-            *entry = node;
-            ++entry;
-            ++node;
-        } while (index < count);
+    for (index = 0; index < theCount; ++index) {
+        func_00227BC0(&theNodes[index]);
+        theEntries[index] = &theNodes[index];
     }
     func_00228920(theCache);
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002289F8);
-#endif
 
 int func_00228AE0(I3dTextureCache *theCache)
 {
