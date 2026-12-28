@@ -1,0 +1,6 @@
+// The finished picture, a rectangle of the screen.
+void main(float2 position, float2 place, out float4 oPosition : POSITION, out float2 oPlace : TEXCOORD0)
+{
+    oPosition = float4(position, 0.0, 1.0);
+    oPlace = place;
+}
