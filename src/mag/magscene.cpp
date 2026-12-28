@@ -282,7 +282,7 @@ extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0)
 
 extern "C" int func_0013164C(MagScene *self)
 {
-    return func_0011AF04(&self->m_pc);
+    return pcIsAttackStance(&self->m_pc);
 }
 
 

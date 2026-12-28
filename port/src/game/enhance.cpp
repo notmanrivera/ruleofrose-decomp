@@ -15,9 +15,9 @@
 
 extern "C" float atan2f(float, float);
 extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
-extern "C" float func_0011B128(MagLifePC *self);
-extern "C" void func_0011BDC0(MagLifePC *self);
-extern "C" void func_0011C1E8(MagLifePC *self, int theMode, int theA, int theForce);
+extern "C" float pcGetStickYaw(MagLifePC *self);
+extern "C" void pcTickStamina(MagLifePC *self);
+extern "C" void pcSetMode(MagLifePC *self, int theMode, int theA, int theForce);
 extern "C" float func_0011D720(MagLifePC *self);
 extern "C" void func_0011EE00(MagLifePC *self, DogVector *move, float rot, float turn);
 extern "C" void func_0011F884(MagLifePC *self, const char *theMotion, float theRotY, float theDt);
@@ -473,11 +473,11 @@ int ror_enhance_dodge(MagLifePC *pc, BedPad *pad)
         if (!ror_dodge_key() && !button)
             return 0;
         // where the stick points, or away from what she faces
-        pc->m_unk114 = 9999.0f;         // makes func_0011B128 read the stick again
-        s_dodgeYaw = turnOf(pc->m_unk104 > 0.0f ? func_0011B128(pc) : pc->m_actor->m_rot.m_y + DOG_PI);
+        pc->m_unk114 = 9999.0f;         // makes pcGetStickYaw read the stick again
+        s_dodgeYaw = turnOf(pc->m_unk104 > 0.0f ? pcGetStickYaw(pc) : pc->m_actor->m_rot.m_y + DOG_PI);
         s_dodge = DODGE_LENGTH;
         for (int i = 0; i < 30; i++)    // 30 ticks of running: about 20 of her 1000
-            func_0011BDC0(pc);
+            pcTickStamina(pc);
     }
     const int way = (int)((turnOf(s_dodgeYaw - pc->m_actor->m_rot.m_y) + DOG_PI2) * 4.0f / DOG_PI + 0.5f) & 7;
     // D_002973B0 is indexed as func_0011FF10 does: eighths of a turn from her front
@@ -488,7 +488,7 @@ int ror_enhance_dodge(MagLifePC *pc, BedPad *pad)
     func_0011EE00(pc, &move, 0.0f, 0.0f);
     if (--s_dodge == 0) {
         s_dodge = -DODGE_REST;
-        func_0011C1E8(pc, pc->m_attack_stat != 0 ? MODE_READY : MODE_WAIT, 0, 1);
+        pcSetMode(pc, pc->m_attack_stat != 0 ? MODE_READY : MODE_WAIT, 0, 1);
     }
     return 1;
 }

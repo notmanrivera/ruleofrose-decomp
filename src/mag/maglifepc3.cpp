@@ -12,7 +12,7 @@ struct PcWeaponInfo {
     int m_unk04[5];
 }; // size 0x18
 
-extern "C" void func_0011C2AC(MagLifePC *, int);
+extern "C" void pcInitMode(MagLifePC *, int);
 extern "C" int pcGetWeaponUid(MagLifePC *self);
 extern "C" int pcGetWeaponKind(MagLifePC *, int);
 extern "C" void func_0011DF7C(MagLifePC *);
@@ -231,7 +231,7 @@ extern "C" void func_0011DD40(MagLifePC *arg0)
             func_0011DC64(arg0, s_weaponPack[arg0->m_weapon], -1);
             func_0011DF7C(arg0);
             if (arg0->m_actor->m_motion_now.getMainMotionNo() <= 0) {
-                func_0011C2AC(arg0, 1);
+                pcInitMode(arg0, 1);
             }
         }
     }

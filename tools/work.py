@@ -2,10 +2,10 @@
 """Work on one function: a scratch file, and its diff with the game on every save.
 
     tools/.venv/bin/python tools/match.py --server start        # once: 1.5 s compiles
-    tools/.venv/bin/python tools/work.py mag/maglifepc func_0011B2C4          # start, or check
-    tools/.venv/bin/python tools/work.py mag/maglifepc func_0011B2C4 --watch  # check on every save
-    tools/.venv/bin/python tools/work.py mag/maglifepc func_0011B2C4 --done   # into src/ if it matches
-    tools/.venv/bin/python tools/work.py mag/maglifepc func_0011B2C4 --keep   # giving up: best try into src/
+    tools/.venv/bin/python tools/work.py mag/maglifepc pcModePad          # start, or check
+    tools/.venv/bin/python tools/work.py mag/maglifepc pcModePad --watch  # check on every save
+    tools/.venv/bin/python tools/work.py mag/maglifepc pcModePad --done   # into src/ if it matches
+    tools/.venv/bin/python tools/work.py mag/maglifepc pcModePad --keep   # giving up: best try into src/
 
 The first call writes build/work/<file>/<function>.cpp: m2c's draft as a
 comment, and under it a first version of the function (auto_m2c's mechanical

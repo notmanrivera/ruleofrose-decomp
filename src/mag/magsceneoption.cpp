@@ -152,7 +152,7 @@ void MagScene::setOptions(char *theText)
         case 12:
         case 13:
         case 14:
-            m_pc.func_0011B964(sOption[j].m_id, v);
+            m_pc.pcSetParam(sOption[j].m_id, v);
             break;
         }
     }

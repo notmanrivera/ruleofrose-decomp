@@ -549,7 +549,7 @@ extern "C" int pcStartAttack(MagLifePC *arg0, unsigned int theCombo)
 extern "C" void pcDamage(MagLifePC *arg0, int arg1, int arg2)
 {
     if ((arg0->m_actor != 0) && ((arg0->m_no != 0xE) || (arg0->m_data >= 8))) {
-        func_0011C1E8(arg0, 0xE, (unsigned int) arg1, 1);
+        pcSetMode(arg0, 0xE, (unsigned int) arg1, 1);
         arg0->m_unk0C = arg2;
     }
 }
@@ -605,5 +605,5 @@ extern "C" void pcPickTarget(MagLifePC *arg0)
     } else {
         arg0->m_target_id = 0;
     }
-    func_0011C1E8(arg0, 5, 0, 0);
+    pcSetMode(arg0, 5, 0, 0);
 }

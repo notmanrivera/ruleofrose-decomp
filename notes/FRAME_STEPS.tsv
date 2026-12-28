@@ -137,10 +137,10 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/mag/maglifepc.cpp	live__9MagLifePC	m_shadow_fade	step	Jennifer's shadow comes back after a hide, 0.05 per step	part per step	halve step: 0.025	sure	scene->m_shadow_fade += 0.05f
 2	src/mag/maglifepc.cpp	live__9MagLifePC	m_frame	timer	Step count of the current state	steps	double limit: at its readers	sure	self->m_frame++
 2	src/mag/maglifepc.cpp	live__9MagLifePC	m_frames	timer	Step count since the last act; also holds back dog commands by starting at -100	steps	double limit: at its readers, and -100 -> -200	likely	self->m_frames++
-2	src/mag/maglifepc.cpp	func_0011BDC0	m_unkD4 m_stamina	timer	Running tires Jennifer: 10 points every 11 steps	steps	double limit: 10 -> 21	sure	self->m_unkD4 > 10
+2	src/mag/maglifepc.cpp	pcTickStamina	m_unkD4 m_stamina	timer	Running tires Jennifer: 10 points every 11 steps	steps	double limit: 10 -> 21	sure	self->m_unkD4 > 10
 2	src/mag/maglifepc.cpp	pcRecoverStamina	m_stamina	step	Rest gives one point of stamina per step	points per step	every second step	sure	self->m_stamina++
 2	src/mag/maglifepc.cpp	pcReadMoveStick	D_00297140	timer	Keeps the step number of something	steps	unknown	unknown	D_00297140 = D_006E9840.m_frame; the reader was not found
-2	src/mag/maglifepc.cpp	func_0011B128	m_unk114 m_stick_change_min	pad	A flick of the stick starts a turn	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_stick_change_min
+2	src/mag/maglifepc.cpp	pcGetStickYaw	m_unk114 m_stick_change_min	pad	A flick of the stick starts a turn	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_stick_change_min
 2	src/mag/maglifepcmove.cpp	pcMoveByMotion	1.0f	motion	Travel that belongs to a motion	one motion frame per step	new factor: 1.0 -> 0.5	sure	getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &abs)
 2	src/mag/maglifepcmove.cpp	func_0011F4A8	theDt	motion	Travel of walk and run with a turn	motion frames per step	new factor: theDt x 0.5 in the travel, not in the speed it hands on	sure	getAuxMove(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs)
 2	src/mag/maglifepcmove.cpp	func_0011F4A8	0.19999999f	step	Fastest turn while walking, 0.2 radian per step	radians per step	halve step: 0.1	sure	if (ry < -0.19999999f)
