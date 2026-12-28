@@ -2111,28 +2111,28 @@ int func_0021B100(void *theOut, const void *theIn)
     return 0;
 }
 
-// NON_MATCHING: 14/14 differ, 4 edits
-#ifdef NON_MATCHING
+// Clears what a draw call keeps of its data.
 void func_0021B110(I3dRenderData *theData)
 {
-    register u_long128 zero PS2_REG("$0") = {0};
+    volatile I3dRenderData *data = theData;
 
-    theData->m_unk00 = zero;
-    theData->m_unk38 = 0;
-    theData->m_unk10 = 0;
-    theData->m_unk14 = 0;
-    theData->m_unk18 = 0;
-    theData->m_unk1C = 0;
-    theData->m_unk20 = 0;
-    theData->m_unk24 = 0;
-    theData->m_unk28 = 0;
-    theData->m_unk2C = 0;
-    theData->m_unk34 = 0;
-    theData->m_unk30 = 0;
-}
+#ifdef TARGET_PS2
+    data->m_unk00 = i3dZeroQuadword;
 #else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021B110);
+    theData->m_unk00 = u_long128();
 #endif
+    data->m_unk38 = 0;
+    data->m_unk10 = 0;
+    data->m_unk14 = 0;
+    data->m_unk18 = 0;
+    data->m_unk1C = 0;
+    data->m_unk20 = 0;
+    data->m_unk24 = 0;
+    data->m_unk28 = 0;
+    data->m_unk2C = 0;
+    data->m_unk30 = 0;
+    data->m_unk34 = 0;
+}
 
 I3dRenderData *func_0021B148(I3dDraw *theDraw, const I3dRenderData *theLights)
 {
@@ -2218,67 +2218,72 @@ void func_0021B300(I3dRenderNodeParams *theParams)
     theParams->m_unk14 = 0;
 }
 
-// NON_MATCHING: 7/92 differ, 5 edits
+// NON_MATCHING: 2/92 differ, 2 edits: the copy of the draw into $a0 comes one store early
 #ifdef NON_MATCHING
 int func_0021B320(I3dRenderNode *theNode, I3dRenderStage *theStage,
                   const I3dRenderNodeParams *theParams, unsigned int theKey)
 {
-    I3dDraw *draw = theStage->m_draw;
-    I3dRenderNode *node = theNode;
+    volatile I3dRenderStage *stage = theStage;
+    volatile I3dRenderNode *node = theNode;
+    const volatile I3dRenderNodeParams *params = theParams;
+    I3dDraw *draw = stage->m_draw;
     I3dPacketState *state;
-    unsigned long long **slots = 0;
-    unsigned int *keys = 0;
-    unsigned int zero = 0;
     unsigned int count;
+    unsigned int keyCount;
     float depth;
+    unsigned int copy0C;
+    unsigned int copy10;
+    unsigned int copy14;
     unsigned int mode;
     unsigned int arg2;
     unsigned int arg3;
 
-    do {
-        __builtin_memcpy(&theNode->m_unk0, &theKey, sizeof(theKey));
-        __builtin_memcpy(&node->m_next, &node, sizeof(node));
-        __builtin_memcpy(&node->m_prev, &node, sizeof(node));
-    } while (0);
-    mode = theParams->m_unk0C;
-    arg3 = theParams->m_unk14;
-    arg2 = theParams->m_unk10;
-    state = func_0021F850(draw, mode, arg2, arg3);
-    __builtin_memcpy(&node->m_unk0C, &state, sizeof(state));
-    __builtin_memcpy(&node->m_unk18, &theStage, sizeof(theStage));
-    __builtin_memcpy(&node->m_unk10, &slots, sizeof(slots));
-    __builtin_memcpy(&node->m_unk1C, &zero, sizeof(zero));
-    __builtin_memcpy(&node->m_unk24, &keys, sizeof(keys));
-    count = theParams->m_unk08;
-    depth = theParams->m_unk00;
-    __builtin_memcpy(&node->m_unk28, &count, sizeof(count));
+    node->m_unk0 = theKey;
+    node->m_next = theNode;
+    node->m_prev = theNode;
     __builtin_memcpy(&mode, &theParams->m_unk0C, sizeof(mode));
     __builtin_memcpy(&arg2, &theParams->m_unk10, sizeof(arg2));
     __builtin_memcpy(&arg3, &theParams->m_unk14, sizeof(arg3));
+    state = func_0021F850(draw, mode, arg2, arg3);
+    node->m_unk0C = state;
+    node->m_unk18 = theStage;
+    node->m_unk10 = 0;
+    node->m_unk1C = 0;
+    node->m_unk24 = 0;
+    keyCount = params->m_unk08;
+    depth = params->m_unk00;
+    node->m_unk28 = keyCount;
+    copy0C = params->m_unk0C;
+    copy10 = params->m_unk10;
+    copy14 = params->m_unk14;
     node->m_unk20 = depth;
-    node->m_unk2C = mode;
-    node->m_unk30 = arg2;
-    node->m_unk34 = arg3;
+    node->m_unk2C = copy0C;
+    node->m_unk30 = copy10;
+    node->m_unk34 = copy14;
 
-    if (theParams->m_unk08 != 0) {
+    count = params->m_unk08;
+    if (count != 0) {
         unsigned int index = 0;
+        unsigned int *keys = (unsigned int *)func_0021F280(draw, (count * sizeof(*keys) + 15) >> 4);
+        unsigned long long **slots
+            = (unsigned long long **)func_0021F280(draw, (params->m_unk08 * sizeof(*slots) + 15) >> 4);
+        unsigned int *offsets;
 
-        keys = (unsigned int *)func_0021F280(draw, (theParams->m_unk08 * sizeof(*keys) + 15) >> 4);
-        slots = (unsigned long long **)func_0021F280(draw, (theParams->m_unk08 * sizeof(*slots) + 15) >> 4);
-        __builtin_memcpy(&node->m_unk10, &slots, sizeof(slots));
-        node->m_unk14 = (unsigned int *)func_0021F280(draw, (theParams->m_unk08 * sizeof(*node->m_unk14) + 15) >> 4);
+        node->m_unk10 = slots;
+        offsets = (unsigned int *)func_0021F280(draw, (params->m_unk08 * sizeof(*offsets) + 15) >> 4);
+        node->m_unk14 = offsets;
         node->m_unk24 = keys;
 
-        if (theParams->m_unk08 != 0) {
+        if (params->m_unk08 != 0) {
             do {
                 unsigned int current = index++;
                 unsigned long long *packet;
 
                 keys[current] = theParams->m_unk04[current];
                 packet = (unsigned long long *)func_0021F280(draw, 6);
-                __builtin_memcpy(&node->m_unk10[current], &packet, sizeof(packet));
-                node->m_unk14[current] = 0;
-            } while (index < theParams->m_unk08);
+                ((unsigned long long *volatile *)node->m_unk10)[current] = packet;
+                ((volatile unsigned int *)node->m_unk14)[current] = 0;
+            } while (index < params->m_unk08);
         }
     }
     return 0;
@@ -3069,39 +3074,30 @@ unsigned long long *func_0021C868(unsigned long long *thePacket, unsigned long l
     return func_0021B4D0(packet, 3, 0x10, 0) + 6;
 }
 
-// NON_MATCHING: 4/14 differ, 4 edits
-#ifdef NON_MATCHING
+// The RGBAQ register: a byte per channel, and Q's bits in the high word.
 unsigned long long func_0021C8C8(int theRed, int theGreen, int theBlue, int theAlpha, float theQ)
 {
-    union {
-        float value;
-        int bits;
-    } q;
-    int qBits;
     register unsigned long long green PS2_REG("$5") = theGreen;
     register unsigned long long blue PS2_REG("$6") = theBlue;
     register unsigned long long alpha PS2_REG("$7");
     register unsigned long long packed PS2_REG("$2");
-    unsigned long long greenBlue;
-    unsigned long long alphaBits;
+    unsigned long long result;
+    unsigned long long high;
+    int bits;
 
-    q.value = theQ;
-    qBits = q.bits;
+    __builtin_memcpy(&bits, &theQ, sizeof(bits));
     green <<= 8;
-    packed = qBits;
+    packed = bits;
     blue <<= 16;
     packed <<= 32;
-    greenBlue = blue | green;
-    packed = (unsigned long long)theRed | packed;
+    blue |= green;
+    result = theRed | packed;
+    result |= blue;
     alpha = theAlpha;
-    packed |= greenBlue;
     alpha <<= 24;
-    alphaBits = alpha;
-    return packed | alphaBits;
+    high = alpha;
+    return result | high;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021C8C8);
-#endif
 
 unsigned long long func_0021C900(float low, float high)
 {
