@@ -2123,6 +2123,8 @@ func_0021F4D8 = 0x0021F4D8; // type:func size:0x1C8
 // mw/i3d: functions that splat left inside the one before them; their address
 // is taken (callbacks and collision tests) or, for func_00232120, eight
 // functions call it. Each starts after the previous one's jr $ra.
+func_00224050 = 0x00224050; // type:func size:0x290
+func_002242E0 = 0x002242E0; // type:func size:0x8
 func_002244F0 = 0x002244F0; // type:func size:0x104
 func_002245F8 = 0x002245F8; // type:func size:0x24
 func_00231528 = 0x00231528; // type:func size:0x41C

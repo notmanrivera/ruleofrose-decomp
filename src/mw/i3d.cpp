@@ -7616,6 +7616,12 @@ I3dPacketList *func_00224050(I3dPacketList *theList, int theMode)
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224050);
 #endif
 
+// The first entry of D_003031F0: the packets stay in the order they came in.
+I3dPacketList *func_002242E0(I3dPacketList *theList, int theMode, int theUnk, unsigned int theCount)
+{
+    return theList;
+}
+
 I3dPacketList *func_002242E8(I3dPacketList *theList, int theMode, int theUnk, unsigned int theCount)
 {
     return func_00224368(theList, theMode, theUnk, theCount);
