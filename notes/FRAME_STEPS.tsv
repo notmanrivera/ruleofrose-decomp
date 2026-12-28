@@ -1,0 +1,563 @@
+# Every place in the game's own code whose result depends on how many steps
+# the game makes per second. Read against main 4055ce4f; src/sdk and src/mw are
+# left out. One step = 2 vsyncs today (30 a second), 1 vsync at 60.
+#
+# area        0 frame loop, clocks and pad; 1 dialogue, subtitles, cut scenes
+#             and voices; 2 Jennifer, Brown, foes and hits; 3 camera; 4 effects;
+#             5 menus. Rows are in that order.
+# member      member, variable or number in the function that carries it
+# kind        timer (counter or timer), step (fixed step per frame), easing,
+#             motion (animation speed or travel), chance (per frame), modulo
+#             (test on a frame number), pad (repeat, hold, flick), wait (task
+#             scripts and texts), sync (sound, film, scene files, step rate)
+# unit_now    steps, unless it says draws, vsyncs, frames of a file or real time;
+#             "from the disc": the number comes from game data, so it has to be
+#             changed where the code reads it
+# at_60       begins with one of: halve step, double limit, new factor, every
+#             second step, double at call, nothing, unknown
+# confidence  sure: the count and its unit were read in the source. What the
+#             player sees of it is often inferred from names, sounds and order.
+#             likely: one link is inferred. unknown: do not act on it.
+#
+# Motion rows assume one change for all motions: m_speedRatio = 0.5 in the
+# DogMotionBlend constructor. m_speed itself then keeps its old value, so the
+# places that turn m_speed (or "one frame") into travel or events have rows of
+# their own and must be scaled; places that only hand on 1/60 need nothing. If
+# each 1/60 is halved instead, those verdicts swap: scale nothing, halve all.
+# A count has a place that sets it and a place that reads it. Each count is to be
+# changed once: a row that says "nothing if ..." is covered by the row it names.
+# Do not double both.
+# "Cannot be hit" in the foes' rows is read from flag 0x400 and thinking being
+# off; it is an inference.
+# m_vcount counts steps in spite of its name.
+area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
+0	src/mag/magsystem.cpp	vsyncHandler	m_v_rate	sync	The loop is released once every m_v_rate vsyncs, so the whole game steps at 60/m_v_rate	vsyncs	halve step: m_v_rate 2 -> 1; the 60 fps patch nops this compare (0x0011768C)	sure	the handler counts vsyncs and signals the loop at m_v_rate
+0	src/mag/magsystem.cpp	MagSystem::update	m_vibrate_time	timer	How long the pad keeps vibrating after a hit	steps	double limit: m_vibrate_time in MagSystem::vibrate, one place for all callers	sure	m_vibrate_time goes down one per update
+0	src/mag/magsystem.cpp	MagSystem::update	m_frame	modulo	Step counter; only its low bit is used here, to pick the buffer of the film and packet	steps	nothing: the buffers still have to alternate every step	sure	m_frame & 1 is passed to the film and packet code
+0	src/unk/002043DC.cpp	func_00204864	func_0020F98C	wait	Runs the script machine once per step; every wait in the scripts on the disc is counted by it	steps	every second step: call the script machine on even steps only and keep pad triggers until it has seen them (see func_00205570), or double each native wait	likely	calls func_0020F98C, func_001C526C and func_001E7A20 once per loop
+0	src/unk/002043DC.cpp	func_002046D4	setVRate	sync	Sets the step rate when the game starts	vsyncs	halve step: 2 -> 1	sure	setVRate(2)
+0	src/unk/002043DC.cpp	func_00204864	func_001C526C	timer	Play clock: one count per step	steps	every second step: keeps every reader of m_vcount right with one change	likely	func_001C526C adds one to m_vcount per loop
+0	src/unk/002043DC.cpp	func_00204864	func_001E7A20	timer	Runs all tasks once per step	steps	nothing: the tasks have their own rows	sure	task manager exec
+0	src/game/gamman.cpp	func_001C526C	m_vcount	timer	Play clock; also turns system flag bit 0 on every 25 counts	steps (named v, but counts steps)	every second step	sure	m_vcount goes up one per call and is tested with 25
+0	src/game/gamman.cpp	func_001C6C98	m_vcount	timer	Play time shown and saved: 1800 counts per minute at 30 steps	steps	nothing if func_001C526C runs every second step; else 1800 -> 3600 and the save keeps minutes	sure	1800
+0	src/game/gamman.cpp	func_001C6CCC	m_vcount	timer	Gives the clock to scripts (query 2)	steps	nothing if func_001C526C runs every second step	likely	returns m_vcount for one of its queries
+0	src/unk/002039A4.cpp	func_00203DD0	m_vcount m_sysTime	timer	Clock in ms for tasks that wait in time; uses 25 per second, so on NTSC it runs 1.2 times too fast already	ms at 25 counts per second	nothing if func_001C526C runs every second step; keep the 25, it is the original speed	sure	(float)(D_007812C0.m_vcount * 1000) / 25.0f
+0	src/unk/002039A4.cpp	func_002040AC	m_vcount m_sysTime	timer	Same clock, refreshed after a pause	ms at 25 counts per second	nothing if func_001C526C runs every second step	sure	(float)(D_007812C0.m_vcount * 1000) / 25.0f
+0	src/unk/002039A4.cpp	func_00203EA8	m_unk28	timer	Adds the length of a pause to a task's end time	ms of m_sysTime	nothing: difference of two clock values	likely	arg0->m_unk28 += arg0->m_unk0C - arg0->m_unk14
+0	src/unk/002039A4.cpp	func_00204014	m_prio	timer	Tasks waiting in the queue gain one priority per step, so the order of two waiting tasks can change	steps	every second step	unknown	arg0->m_prio + 1; no reader that shows on screen was found
+0	src/bed/bedpad.cpp	BedPad::update	m_repeatDelay m_repeatInterval	pad	Hold a button in a menu: first repeat after 15 steps, then every 10	steps	double limit: 30 and 20	sure	m_hold is compared with m_repeatDelay and m_repeatInterval
+0	src/bed/bedpad.cpp	BedPad::updateStick	m_dpadHold m_repeatDelay m_repeatInterval	pad	Same repeat for the stick used as a cross	steps	double limit: covered by the two values above	sure	(m_dpadHold - m_repeatDelay) % m_repeatInterval == 0
+0	src/bed/bedpad.cpp	BedPad::updateStick	m_dirFrame	pad	Shaking the stick to get free: a turn of the stick counts if it comes within 15 steps of the last	steps	double limit: 16 -> 32 and 15 -> 30	sure	m_frame - m_dirFrame >= 16
+0	src/bed/bedpad.cpp	BedPad::calcChange	m_lastX m_lastMag	pad	How far the stick moved since the last step; it is half as much at 60, so flicks and quick turns are missed	stick travel since the last change of 0.001 or more	new factor: about a quarter of the old limits for a turn and half for a push, or compare over two steps	likely	return (1.0f - dot) * 0.5f + d; m_unk20C is the limit in the readers
+1	src/system/sysnowloading.cpp	func_00205564	local	wait	Script yield: the script goes on in the next step (2,714 uses on the disc)	1 step	nothing if the script machine runs every second step; else wait two steps	sure	native 3 returns the yield code
+1	src/system/sysnowloading.cpp	func_00205570	arg2	wait	Script wait of N steps; the timing of nearly every scripted scene hangs on it (6,493 uses on the disc)	steps, from the disc	nothing if the script machine runs every second step; else double at the call of func_00211318	sure	native 4 hands its number to func_00211318
+1	src/system/sysnowloading.cpp	func_00205570	0x11	wait	Fixed wait of 17 steps inside the same native (case 6)	steps	double at call, unless the script machine runs every second step	sure	func_00211318(&D_007A4440, 0x11U)
+1	src/system/sysnowloading.cpp	func_00205570	m_trigger	pad	Scripts read the pad trigger here; a trigger lives one step, so a machine that runs every second step misses half the presses	one step	every second step: keep triggers set until the script machine has run once	likely	reads the pad press and trigger words
+1	src/system/sysnowloading.cpp	func_0020D428	local	wait	One case of native 253 waits 5 steps	steps	nothing if the script machine runs every second step; else 5 -> 10	likely	constant wait in case 2
+1	src/system/sysnowloading.cpp	func_00205B88	theVal2	timer	Script changes the fog over theVal2 steps (case 403)	steps, from the disc	nothing if func_001F3C44 doubles its length	sure	passes theVal2 to TskFrameFunc type 0xC
+1	src/system/sysnowloading.cpp	func_00208E24	arg1	timer	Script fades the picture in and out over arg1 steps	steps, from the disc	nothing if func_00131184 and func_001311BC double their count	sure	hands arg1 to func_00131184 and func_001311BC
+1	src/system/sysnowloading.cpp	func_0020B528	theSpeed	step	Scripted walk of a character: speed per step in units	units per step, from the disc	nothing if TskMoveTypeGen scales the speed it is given	sure	new TskMoveTypeGen with (float)theSpeed
+1	src/unk/0020ED9C.cpp	func_00211318	m_timer	wait	The wait counter of a script; every timed native ends here	steps	nothing if the script machine runs every second step; else double what is stored	sure	m_timer is set here and goes down one per call
+1	src/mag/magscene.cpp	func_00131184	local	timer	Starts a fade in of the whole picture over N steps; N comes from about every scene, menu and the title	steps	double at call: one doubling inside this function covers all callers	sure	its number becomes the count of the fader
+1	src/mag/magscene.cpp	func_001311BC	local	timer	Starts a fade out over N steps, same as above	steps	double at call: one doubling inside this function covers all callers	sure	its number becomes the count of the fader
+1	src/msg/msgman.cpp	func_00184A94	m_unk98	wait	Pause inside a subtitle or dialogue text	steps, from the text on the disc	nothing if func_00186018 doubles it	sure	self->m_unk98--
+1	src/msg/msgman.cpp	func_00184A94	m_unkAC	wait	Steps between two letters when a text types itself	steps, from the text on the disc	double limit: use 2 x m_unkB0 or m_unkBC when it reloads	sure	self->m_unkAC = (self->m_unkB4 == 1) ? self->m_unkBC : self->m_unkB0
+1	src/msg/msgman.cpp	func_00184A94	m_unkF8 m_unkE4	timer	Lines of a long text scroll up over m_unkE4 steps	steps, from the text on the disc	nothing if func_00187144 doubles it	sure	self->m_unkF8 < self->m_unkE4
+1	src/msg/msgman.cpp	func_00186018	m_unk98	wait	Reads the length of a pause from the text	steps, from the disc	double at call	sure	arg0->m_unk98 = c
+1	src/msg/msgman.cpp	func_00187144	m_unkE4 m_unkEC	timer	Reads the length of a text scroll from the text	steps, from the disc	double at call: frames x 2 before the division, step follows by itself	sure	step = (float)dist / (float)frames
+1	src/msg/msgman.cpp	func_0018674C	local	timer	Fades text and its bars out over v steps	steps, from the disc	nothing if the window fade (func_0012FE68, func_0012FEF8) and the sprites (func_0018BD94) are converted; else double at call	sure	func_00191E58(sub, 0, v)
+1	src/msg/msgman.cpp	func_001868B8	local	timer	Fades the dark bar of a text over v steps	steps, from the disc	nothing if the sprites (func_0018BD94) are converted; else double at call	sure	func_00191E58(s2d, 3, v)
+1	src/msg/msgman.cpp	func_00186960	m_id	sync	Starts a voice from a text; the voice then plays in real time, so a text at double speed runs ahead of it	real time	nothing	sure	calls func_001E5250; the player is not driven by steps
+1	src/unk/TskMsgMan.cpp	TskMsgMan::exec	m_cnt m_time	timer	How long a message stays when it closes by itself	steps	double limit: m_time	sure	arg0->m_time < tmp
+1	src/unk/TskMsgMan.cpp	TskMsgMan::exec	m_cnt	timer	Cross cannot close a message in its first 11 steps	steps	double limit: 0xB -> 0x16	sure	arg0->m_cnt >= 0xB
+1	src/unk/TskMsgMan.cpp	func_001F27E0	m_cnt	timer	Timed fade for scripts (one of four alike)	steps, from the disc	double limit: the count and the half or quarter taken of it	likely	counts its parameter down in steps
+1	src/unk/TskMsgMan.cpp	func_001F2920	m_cnt	timer	Timed fade for scripts (second of four alike)	steps, from the disc	double limit	likely	counts its parameter down in steps
+1	src/unk/TskMsgMan.cpp	func_001F2A84	m_cnt	timer	Timed fade for scripts (third of four alike)	steps, from the disc	double limit	likely	counts its parameter down in steps
+1	src/unk/TskMsgMan.cpp	func_001F2BCC	m_cnt	timer	Timed fade for scripts (fourth of four alike)	steps, from the disc	double limit	likely	counts its parameter down in steps
+1	src/unk/TskMsgMan.cpp	func_001F2D38	0xA	timer	Fade in of 10 steps before a menu opened by a script	steps	nothing if func_00131184 and func_001311BC double their count	sure	func_00131184(D_006E9840.getScene(), 0xA, 7, 0)
+1	src/unk/TskMsgMan.cpp	func_001F2F0C	m_cnt 0x78	timer	Game over: waits, voice and fades after Jennifer dies	steps	double limit: 0x78, 0x77, 0x28 and 0x3C	sure	literals compared with the step count
+1	src/unk/TskMsgMan.cpp	func_001F2F0C	0x1E	motion	Blend of 30 steps into the death motion 0x2C	steps	nothing if func_0010BF00 doubles it or DogActor::nextStep runs every second step	likely	func_001F5BDC(getPCOid(&D_007812C0), 0x2C, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f); that 0x1E is the blend length is inferred
+1	src/unk/TskMsgMan.cpp	func_001F34C8	m_cnt	timer	Shows a picture for a number of steps	steps, from the disc	double limit	likely	m_cnt is loaded from a parameter and counts down
+1	src/unk/TskMsgMan.cpp	func_001F3824	0x1E	motion	Blend of 30 steps back to the standing motion	steps	nothing if func_0010BF00 doubles it or DogActor::nextStep runs every second step	likely	func_001F5BDC(getPCOid(&D_007812C0), 1, 0x1E, 0, 0, 1.0f / 60.0f, 32769.0f)
+1	src/unk/TskMsgMan.cpp	func_001F3C44	m_cnt	timer	Changes the fog of a scene over a number of steps	steps, from the disc	double limit	sure	weight is m_cnt over the parameter
+1	src/unk/TskMsgMan.cpp	func_001F42C4	m_cnt m_waitCnt	timer	Steps between the parts of leaving a map (0x1E, 0x1B and 0xF)	steps	double limit	likely	arg0->m_cnt = arg0->m_waitCnt
+1	src/unk/TskMsgMan.cpp	func_001F4918	m_frameCnt m_frameMax	timer	The touch area of an object grows to full size over m_frameMax steps	steps, from the disc	double limit: m_frameMax	sure	(float)arg0->m_frameCnt / (float)arg0->m_frameMax
+1	src/unk/TskMsgMan.cpp	func_001F438C	m_v_rate	sync	While a film plays the game already steps 60 times a second	vsyncs	nothing: already 1	sure	sets the rate to 1 for the film
+1	src/unk/TskMsgMan.cpp	TskMovie::term	m_v_rate	sync	Film cut short: puts the step rate back to 2	vsyncs	halve step: 2 -> 1	sure	int v = 2
+1	src/unk/TskMsgMan.cpp	TskMovie__vfunc_04	m_v_rate	sync	End of a film: puts the step rate back to 2	vsyncs	halve step: 2 -> 1, or the game falls back to 30 after the first film	sure	int rate = 2
+1	src/unk/TskMsgMan.cpp	TskMovie__vfunc_04	m_cnt	timer	Steps before the fade in (2) and after the end of a film (31)	steps, 60 a second here	nothing: runs while the rate is 1	sure	arg0->m_cnt++ >= 31
+1	src/unk/TskMsgMan.cpp	TskMovie__vfunc_04	30	timer	Fade in of 30 steps after a film; it starts at rate 1 and the rate goes back to 2 at once	steps	nothing if func_00131184 and func_001311BC double their count; it is the one fade here that runs after the rate went back	likely	func_00131184((MagScene *)((int)&D_006E9840 + sceneOff), 30, 7, 0)
+1	src/unk/TskMsgMan.cpp	TskMovie__vfunc_04	m_masterLeft	sync	Sound fades of 20 and 10 steps around a film	steps	unknown: the first runs at 60 a second already, the second mostly at 30	unknown	func_001E6734(p, 13, 0, 0, 20, -1)
+1	src/task/tsk_scene.cpp	func_001F76E0	m_unk0C	sync	Cut scene: each command (motion, voice, sound, text) waits for its frame number from the scene file	steps, from the disc	every second step: count up on even steps, or compare with twice the frame	sure	m_unk0C goes up one per step and is compared with the command's frame
+1	src/task/tsk_scene.cpp	func_001F7788	m_speed	motion	Cut scene motion: speed set by the scene file, in frames per second over 60	motion length per step	nothing if DogMotionBlend's ratio is 0.5; the 60 fps patch changes 60 to 120 here (0x001F7834)	sure	divides cmd->m_speed by 60.0f
+1	src/task/tsk_scene.cpp	func_001F7788	0.016666694f	motion	Cut scene motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5; the patch halves it here (0x001F7818)	sure	actor->func_0010B1B0(cmd->m_motNo, 1, 0.016666694f, -1, -1)
+1	src/task/tsk_scene.cpp	func_001F7788	m_timer	timer	Stops a sound effect of a cut scene after m_timer steps	steps, from the disc	double at call	likely	func_001F70C8(&self->m_unk18->m_seManager, id, cmd->m_vol, cmd->m_pan, cmd->m_timer)
+1	src/task/tsk_scene.cpp	func_001F7788	m_arg[0]	timer	Fades ordered by a cut scene (commands 6 and 7)	steps, from the disc	nothing if func_00131184 and func_001311BC double their count	sure	passes cmd->m_arg[0] on
+1	src/task/tsk_scene.cpp	func_001F7788	m_interp	motion	Blend between two motions of a cut scene	steps, from the disc	nothing if func_0010BF00 doubles it or DogActor::nextStep runs every second step	sure	actor->func_0010BF00(cmd->m_interp)
+1	src/task/tsk_scene.cpp	func_001F7C0C	func_00133440	motion	Moves an actor by the motion's own travel in a cut scene	motion frames per step	new factor: multiply the step by the motion ratio, or actors walk twice as far as their feet show	sure	t + 2.0f * (func_00133440(&D_006FBD80, self->m_unk08) * 60.0f); func_00133440 gives m_speed without m_speedRatio
+1	src/task/tsk_scene.cpp	func_001F7610	m_timer	timer	Stops a voice after m_timer steps; every caller read passes 0	steps	nothing	likely	temp_v1 = temp_v0 - 1
+1	src/task/tsk_scene.cpp	ScenePlay::exec	m_unk34	timer	Steps left before a cut scene ends	steps	double limit: where m_unk34 is set	sure	--self->m_unk34 <= 0
+1	src/unk/VoiceManager.cpp	func_001F71B8	m_timer	timer	Ends sound effects of a cut scene	steps, from the disc	double limit: where m_timer is set	sure	--self->m_entries[i].m_timer == 0
+1	src/unk/SeManager.cpp	func_001F6CB8	m_unk88	timer	Steps until a name or message on screen is taken away	steps	double limit: where m_unk88 is set	sure	temp_v1 = temp_v0 - 1
+1	src/unk/EffBreath2Prim.cpp	liveExec__14EffCameraAnim1	m_frame	sync	Cut scene camera: takes the next key of the camera file each step	one key per step, from the disc	every second step; a half key between two is the place to gain smoothness, but not across a cut	sure	temp_v0 = arg0->m_frame + 1
+1	src/mag/magscenefocus.cpp	func_0014186C	m_waitCount	sync	Runs the focus commands of a cut scene at their frame	steps, from the disc	every second step	sure	arg0->m_focus.m_waitCount + 1
+1	src/mag/magscenefocus.cpp	func_00140D40	m_unk08	timer	Focus slides from one distance to the next	steps, from the disc	double limit: the length it is divided by	sure	int count = arg1->m_unk08 + 1
+1	src/unk/TskSnd.cpp	func_001F92C8	m_cnt	timer	Fades the volume of a sound or voice	steps	double limit: m_maxCnt	sure	self->m_cnt++
+1	src/unk/TskSnd.cpp	func_001F974C	m_cnt m_maxCnt	timer	Stops a sound after m_maxCnt steps	steps	double limit: m_maxCnt	sure	self->m_cnt++ >= self->m_maxCnt
+1	src/unk/TskSnd.cpp	func_001F97C8	arg1	timer	Starts a sound arg1 steps later	steps	double at call; all three calls read pass 0	sure	D_007A3D80.m_base.m_prio + arg1
+1	src/snd/sndman.cpp	func_0017F3B8	m_unk1AFC	timer	Fades all sound out or in	steps	nothing if func_0017F264 and func_0017F308 double their count	sure	arg0->m_unk1AFC = t - 1
+1	src/snd/sndman.cpp	func_0017F264	arg1	timer	Starts the fade in of all sound over arg1 steps	steps	double at call, except the title calls made while the rate is already 1	sure	arg0->m_unk1B00 = arg1
+1	src/snd/sndman.cpp	func_0017F308	arg1	timer	Starts the fade out of all sound over arg1 steps	steps	double at call, except the title calls made while the rate is already 1	sure	arg0->m_unk1B00 = arg1
+1	src/game/gamsnd.cpp	func_001E386C	m_left m_right	easing	Volume of a placed sound jumps in parts when it changes by 33 or more	fraction per step	unknown: the kept volume settles over the steps, twice as fast at 60; a new factor needs a listen	unknown	left = (int)((left + oldLeft) * 0.75f)
+1	src/unk/S2dMes.cpp	func_00191938	m_unk940 m_unk94C	timer	Name of a place or speaker is held until its fade has ended	steps	double limit: m_unk94C	likely	mes->m_unk940 > mes->m_unk94C
+1	src/unk/S2dBg.cpp	S2dBg::live	m_frame	timer	Frame count of a full screen picture	steps	nothing	unknown	this->m_frame + 1; no reader with a visible use was found
+2	src/dog/dogmotionblend.cpp	DogMotionBlend::DogMotionBlend	m_speedRatio	motion	The one factor on every motion of every character, cut scenes included	motion length per step, 1/60 a step = 2 seconds	halve step: 1.0 -> 0.5. This is the "one place" the rows below count on; the 60 fps patch did the same here (0x00108588)	sure	m_speedRatio = 1.0f; nothing in the tree writes it later
+2	src/dog/dogmotionblend.cpp	DogMotionBlend::update	m_speedRatio	motion	Moves the motions on by one step	motion length per step	nothing: takes the ratio	sure	float step = m_main.m_speed * m_speedRatio
+2	src/dog/dogmotionblend.cpp	DogMotionBlend::updateOnce	m_speedRatio	motion	Same, for a motion that plays once	motion length per step	nothing: takes the ratio	sure	float step = m_main.m_speed * m_speedRatio
+2	src/dog/dogmotionblend.cpp	DogMotionBlend::update	m_blendCount	timer	Mixes a second motion (head, arm, dog's look) in or out over m_blendTime steps	steps	double limit: m_blendTime in DogActor::func_0010BAC4, one place for all callers	sure	m_blendCount goes up one per step
+2	src/dog/dogmotionblend.cpp	DogMotionBlend::updateOnce	m_blendCount	timer	Same, for a motion that plays once	steps	double limit: covered by m_blendTime	sure	m_blendCount goes up one per step
+2	src/dog/dogmotionblend.cpp	DogMotionBlend::getNodeWeight	m_blendCount m_blendTime	timer	Weight of the second motion	steps	nothing: follows m_blendTime	sure	(float)(m_sub[i].m_blendCount + 1) / (float)m_sub[i].m_blendTime
+2	src/dog/dogactor.cpp	DogActor::func_0010BF00	m_interpolation	motion	Length of the blend from one motion to the next, for every character	steps	double at call: one doubling here covers all callers, if nextStep keeps running each step	sure	m_interpolation = theFrame
+2	src/dog/dogactor.cpp	DogActor::nextStep	m_step	timer	Counts the steps of that blend; runs from the draw code	steps, counted in draw	every second step; or keep it and double m_interpolation, but then the weight table of the motion links needs a value half way	likely	getSubMode()->m_step++; called by vfunc12, the draw of an actor
+2	src/dog/dogactor.cpp	DogActor::vfunc12	m_unk460 m_unk45C	timer	Skips pose updates of far or slow actors	steps, counted in draw	double limit: m_unk45C, only to keep the look	likely	m_unk460 is counted against m_unk45C in the draw code
+2	src/dog/dogactor.cpp	DogActor::vfunc12	m_rot_y_aar	step	Turn left over from a motion is added to the actor while it is drawn	radians per step	unknown: right if the motion ratio is 0.5, but it changes state in the draw	unknown	state changed in draw code; matters for a port that draws twice per step
+2	src/dog/dogactor.cpp	DogActor::func_0010DA4C	m_step	motion	Place in the motion, in frames of 60 per length	motion frames	nothing	sure	time x 60, or minus the blend step
+2	src/dog/dogactor.cpp	DogActor::func_0010DA80	local	motion	Place in the motion, in frames of 120 per length	motion frames	nothing	likely	time x 120
+2	src/dog/dogactor.cpp	DogActor::func_0010DAD8	m_speed	motion	Speed of the motion as frames per step (1.0 = normal)	frames per step	nothing here: its value is also written back as a new speed, so put the ratio at the readers that turn it into travel	likely	m_motion_now.m_main.m_speed / 0.016666694f; no m_speedRatio in it
+2	src/dog/dogactor.cpp	DogActor::func_0010BCC8	local	motion	Tells which events (footstep, sound) lie between two motion times	motion frames	nothing: the callers give the width	sure	takes a from and a to
+2	src/dog/dogactor.cpp	DogActor::func_0010BE1C	local	motion	Same, over the current step	one motion frame per step	new factor: t + 1.0 -> t + 0.5; no caller was found in the tree	sure	func_0010BCC8(-1, t, t + 1.0f)
+2	src/dog/dogactor.cpp	DogActor::func_0010D388	local	chance	Idle fidgets by chance p in 1000	per motion end	nothing: rolled once per motion command, not per step	likely	func_0010423C(0, 1000) >= p
+2	src/unk/0010F3A4.cpp	DogActor::func_0010F480	m_unk490	timer	Eye blink: one picture of the eye per step, then 60 to 90 steps of wait	steps	double limit: run it every second step	sure	m_unk490 goes up one per step; wait from func_0010423C(60, 90)
+2	src/dog/dogmodel.cpp	DogModel::func_00116130	m_time m_step	step	Moves a texture or shape track of a model on by 0.01	track time per step, run from the draw	halve step: m_step 0.01 -> 0.005	likely	m_time grows by m_step
+2	src/mag/magscene.cpp	func_001333C0	0.016666694f	motion	Sets the speed of one actor's motion	motion length per step	nothing if DogMotionBlend's ratio is 0.5; the patch halves it here (0x001333C0)	sure	setMainSpeed(theSpeed * 0.016666694f)
+2	src/mag/maglife.cpp	MagLifeControlChara::func_0011A320	0.016666694f m_speed	motion	Starts the motion of a state for Jennifer and Brown	motion length per step	nothing if DogMotionBlend's ratio is 0.5; the patch halves it here (0x0011A3D8)	sure	float speed = 0.016666694f
+2	src/mag/maglife.cpp	MagLifeControlChara::func_0011A738	local	motion	Footsteps: sounds whose event lies in this step	one motion frame per step	new factor: f + 1.0 -> f + 0.5, or each step of the foot sounds twice	sure	func_0010BCC8(-1, f, f + 1.0f)
+2	src/mag/maglife.cpp	MagLifeControlChara::func_0011A738	m_frame	modulo	Changes between two footstep sounds every 13 steps	steps	double limit: 13 -> 26	sure	(m_frame / 13) & 1
+2	src/mag/maglifepc3.cpp	func_0011D720	g_healthSpeed	motion	Factor on Jennifer's walk and run by health (1, 1, 1, 0, 0)	factor on the motion speed	nothing if travel is scaled at func_00109348; the old patch put 0.5 in these three (0x002EA740, 744, 748)	sure	the table sits at 0x2EA740, right before the file name string at 0x2EA758
+2	src/mag/maglifepc.cpp	live__9MagLifePC	m_shadow_fade	step	Jennifer's shadow comes back after a hide, 0.05 per step	part per step	halve step: 0.025	sure	scene->m_shadow_fade += 0.05f
+2	src/mag/maglifepc.cpp	live__9MagLifePC	m_frame	timer	Step count of the current state	steps	double limit: at its readers	sure	self->m_frame++
+2	src/mag/maglifepc.cpp	live__9MagLifePC	m_frames	timer	Step count since the last act; also holds back dog commands by starting at -100	steps	double limit: at its readers, and -100 -> -200	likely	self->m_frames++
+2	src/mag/maglifepc.cpp	func_0011BDC0	m_unkD4 m_stamina	timer	Running tires Jennifer: 10 points every 11 steps	steps	double limit: 10 -> 21	sure	self->m_unkD4 > 10
+2	src/mag/maglifepc.cpp	func_0011BE00	m_stamina	step	Rest gives one point of stamina per step	points per step	every second step	sure	self->m_stamina++
+2	src/mag/maglifepc.cpp	func_0011AC24	D_00297140	timer	Keeps the step number of something	steps	unknown	unknown	D_00297140 = D_006E9840.m_frame; the reader was not found
+2	src/mag/maglifepc.cpp	func_0011B128	m_unk114 m_unk20C	pad	A flick of the stick starts a turn	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_unk20C
+2	src/mag/maglifepcmove.cpp	func_00120668	1.0f	motion	Travel that belongs to a motion	one motion frame per step	new factor: 1.0 -> 0.5	sure	func_00109348(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &abs)
+2	src/mag/maglifepcmove.cpp	func_0011F4A8	theDt	motion	Travel of walk and run with a turn	motion frames per step	new factor: theDt x 0.5 in the travel, not in the speed it hands on	sure	func_00109348(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs)
+2	src/mag/maglifepcmove.cpp	func_0011F4A8	0.19999999f	step	Fastest turn while walking, 0.2 radian per step	radians per step	halve step: 0.1	sure	if (ry < -0.19999999f)
+2	src/mag/maglifepcmove.cpp	func_0011F884	theDt	motion	Travel of a side step or walk backwards	motion frames per step	new factor: theDt x 0.5 in the travel	sure	func_00109348(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs)
+2	src/mag/maglifepcmove.cpp	func_0011F0B4	dt	motion	Speed of walk and run by how far the stick is pushed	motion speed	nothing if DogMotionBlend's ratio is 0.5	likely	func_0011D7C0(self, motion, 5, 0, -1, dt * 0.01666669361293316f)
+2	src/mag/maglifepcmove.cpp	func_0011F9F8	m_unk114 m_unk20C	pad	Quick turn on a flick of the stick	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_unk20C
+2	src/mag/maglifepcmove.cpp	func_0011FF10	m_unk114 m_unk20C	pad	Same, in the second way of steering	stick change per step	new factor: follow BedPad::calcChange	likely	self->m_unk114 > self->m_unk20C
+2	src/mag/maglifepcmode.cpp	func_001207A8	dt	motion	Travel of attacks and other acts	motion frames per step	new factor: dt x 0.5 in the travel	sure	t + dt, doubled, goes to func_00109348
+2	src/mag/maglifepcmode.cpp	func_00120DEC	0.2f 0.14f	step	Fastest turn while standing, slower when tired	radians per step	halve step: 0.1 and 0.07	sure	float max = 0.2f
+2	src/mag/maglifepcmode.cpp	func_00121604	0.1f 0.05f	step	Turn of 0.1 radian per step toward the foe before a blow; stops within 0.05	radians per step	halve step: 0.05 and 0.025	sure	return 0.1f
+2	src/mag/maglifepcmode.cpp	live__16MagLifePCModeHugR9MagLifePC	0.05f	step	Turn toward Brown for a hug	radians per step	halve step: 0.025	sure	diff = 0.05f
+2	src/mag/maglifepcmode.cpp	func_00120A54	m_frames	modulo	Long idle motion every 5400 steps (3 minutes)	steps	double limit: 10800	sure	(arg1->m_frames + 1) % 5400 == 0
+2	src/mag/maglifepcmode.cpp	init__19MagLifePCModeDamageR9MagLifePC	6	timer	Pad shakes 6 steps when hit	steps	nothing if MagSystem::vibrate doubles it	sure	D_006E9840.vibrate(6)
+2	src/mag/maglifepcmode.cpp	pad__17MagLifePCModeHoldR9MagLifePCRC6BedPad	m_dirCount	pad	Sixteen quick turns of the stick break a hold	turns	nothing: counts turns; the time window is in BedPad::updateStick	sure	arg2->m_dirCount >= 0x10
+2	src/mag/maglifepcmode.cpp	live__22MagLifePCModeAttackingR9MagLifePC	minT maxT	motion	A blow hits while the motion is between two times	motion frames	nothing: tested on motion time, twice as often	sure	t is tested against minT and maxT
+2	src/mag/maglifepcmode.cpp	live__22MagLifePCModeAttackingR9MagLifePC	m_unk04	motion	Next blow of a series	per motion	nothing	sure	arg0->m_unk04 < 2
+2	src/mag/maglifepcmode.cpp	pad__22MagLifePCModeAttackingR9MagLifePCRC6BedPad	minT	motion	Time from which the next blow can be ordered	part of the motion	nothing	sure	arg1->m_actor->func_0010DA18() >= 0.7f
+2	src/mag/maglifepc2.cpp	func_0011D178	m_unk118	timer	Counts something handed to the game when Jennifer's state ends	calls	nothing	likely	self->m_unk118++; called per event, not per step
+2	src/system/sysnowloading.cpp	func_0020694C	theArg1	timer	Script shakes the pad for theArg1 steps, 15 at most by default	steps, from the disc	nothing if MagSystem::vibrate doubles it	sure	D_006E9840.vibrate(theArg1)
+2	src/mag/maglifebwn.cpp	live__10MagLifeBwn	m_unkCAC	timer	How long Brown has been unable to move on; his controller gives up past 30	steps	double limit: at its readers	sure	arg0->m_unkCAC++
+2	src/mag/maglifebwn.cpp	func_00123BB8	1.0f	motion	Brown's travel while he walks	one motion frame per step	new factor: 1.0 -> 0.5	sure	func_00109348(t * 2.0f, (t + 1.0f) * 2.0f, dir, &turn, &absVec)
+2	src/mag/maglifebwn.cpp	func_00124150	1.0f	motion	Brown's travel, tested against walls first	one motion frame per step	new factor: 1.0 -> 0.5	sure	func_00109348(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &absVec)
+2	src/mag/maglifebwn.cpp	func_0012481C	0x14	timer	Blend of 20 steps into or out of the sitting pose	steps	nothing if func_0010BAC4 doubles it	likely	func_0010BAC4(0, theRatio, 0x14)
+2	src/mag/maglifebwn.cpp	func_001249B4	0xF	timer	Blend of 15 steps to look at something	steps	nothing if func_0010BAC4 doubles it	likely	func_0010BAC4(0, arg0->m_unkCE0, 0xF)
+2	src/mag/maglifebwn.cpp	func_001249B4	0.1f	step	The look at something fades by 0.1 per step	weight per step	halve step: 0.05	sure	r -= 0.1f
+2	src/mag/maglifebwn.cpp	func_00125368	m_unkCD0	step	Pushes Brown back onto the floor map, one unit per step for up to 100 steps	units per step, steps	halve step: 0.5 per step and 100 -> 200; or run it every second step	sure	lo >= 100 and pOfs->set(1.0f, 0.0f, 0.0f)
+2	src/mag/maglifebwnctrl.cpp	live__14MagLifeBwnCtrl	m_unk84	timer	Step count since Brown began what he does	steps	double limit: at its readers, or count every second step	sure	arg0->m_unk84++
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl	m_unk84 30	modulo	Waiting Brown looks for foes once a second	steps	double limit: 30 -> 60	sure	(arg1->m_unk84 % 30) == 0
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl	m_unk84 300	modulo	Waiting Brown may sit, scratch and so on every 10 seconds	steps	double limit: 300 -> 600	sure	(arg1->m_unk84 % 300) == 0
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl	m_unk84 0x709 0xE11	timer	Waiting Brown sits after 60 seconds and lies down after 120	steps	double limit: 1801 -> 3601 and 3601 -> 7201	sure	arg1->m_unk84 >= 0xE11
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeWaitR14MagLifeBwnCtrl	func_0010423C	chance	Which idle act he picks	per pick	nothing: rolled once per 300 steps	sure	func_0010423C(0, 0xA)
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	m_unkCAC	timer	Brown gives up a search when he is stuck for more than 30 steps	steps	double limit: 30 -> 60	sure	arg1->m_bwn->m_unkCAC > 30
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	m_unk84	timer	Brown gives up a search after 30 or 60 seconds	steps	double limit: 900 -> 1800 and 1800 -> 3600	sure	arg1->m_unk84 > 1800
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	yaw	step	Slides Brown to the middle of a door, at most 1 unit per step	units per step	halve step: 0.5, also in the test that ends it	sure	yaw != 1.0f && yaw != -1.0f
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl	t	motion	Sniff or scratch sounds at frames 0 and 10 of a motion, in windows one frame wide	motion frames	new factor: windows of 0.5, or the sound plays twice	sure	t >= 10.0f && t < 11.0f
+2	src/mag/maglifebwnctrl.cpp	live__25MagLifeBwnCtrlModeFindEndR14MagLifeBwnCtrl	t	motion	Same at frames 10, 25 and 42 (barks at a found thing)	motion frames	new factor: windows of 0.5	sure	t >= 42.0f && t < 43.0f
+2	src/mag/maglifebwnctrl.cpp	clampRot	r	step	Brown turns at most 1 degree per step while he bites	radians per step	halve step: DOG_PI / 360	sure	DOG_PI / 180.0f
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl	m_unk84 20	modulo	Barks or growls every 20 steps	steps	double limit: 20 -> 40	sure	arg1->m_unk84 % 20 == 0
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl	m_unk84 300	modulo	Looks again for a foe every 300 steps	steps	double limit: 300 -> 600; the test is for "not a multiple", so it holds nearly always	likely	arg1->m_unk84 % 300 != 0
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl	dist	step	Closes in on the foe he bites, at most 1 unit per step	units per step	halve step: 0.5	sure	dist = 1.0f
+2	src/mag/maglifebwnctrl.cpp	live__22MagLifeBwnCtrlModeBarkR14MagLifeBwnCtrl	func_0010423C	chance	One chance in eleven for a longer bark	per motion end	nothing	likely	func_0010423C(0, 10) == 0
+2	src/mag/maglifebwnctrl.cpp	live__21MagLifeBwnCtrlModeHugR14MagLifeBwnCtrl	d	step	Brown walks to Jennifer's side for a hug, at most 1 unit per step	units per step	halve step: 0.5	sure	d = 1.0f
+2	src/unk/TskMtnMove.cpp	func_001E7F28	m_unk7C	motion	Scripted motion: keeps its speed as motion frames per step	frames per step	new factor: multiply m_unk7C by the motion ratio, only for the travel	sure	float spd = fparg0 / 0.016666666f
+2	src/unk/TskMtnMove.cpp	func_001E85D0	m_unk7C	motion	Travel of a character that plays a scripted or foe motion	motion frames per step	nothing if m_unk7C is scaled; else x 0.5 here	sure	time + self->m_unk7C * 2.0f
+2	src/unk/TskMtnMove.cpp	func_001E89C0	m_unk7C	motion	Same, stops at other characters and walls	motion frames per step	nothing if m_unk7C is scaled; else x 0.5 here	sure	time + self->m_unk7C * 2.0f
+2	src/unk/TskMtnMove.cpp	func_001E8FC4	m_unk6C	motion	Same as func_001E7F28 for the second kind of task	frames per step	new factor: multiply m_unk6C by the motion ratio, only for the travel	sure	float spd = fparg0 / 0.016666666f
+2	src/unk/TskMtnMove.cpp	func_001E93EC	m_unk6C	motion	Travel, second kind of task	motion frames per step	nothing if m_unk6C is scaled	sure	time + self->m_unk6C * 2.0f
+2	src/unk/TskMtnMove.cpp	func_001E9614	m_unk6C	motion	Travel, second kind of task, with walls	motion frames per step	nothing if m_unk6C is scaled	sure	time + self->m_unk6C * 2.0f
+2	src/unk/TskMtnMove.cpp	func_001E9614	8	timer	Starts a step aside of 8 steps, 16 at most, when the way is blocked	steps	nothing if TskAvoidMove doubles its counts	likely	new TskAvoidMove(self->m_oid, &sp40, 8, 0x10, 0, 0)
+2	src/unk/TskMoveTypeGen.cpp	TskMoveTypeGen::TskMoveTypeGen	m_mtnSpeed	motion	Motion speed of a scripted walk	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	m_mtnSpeed *= (1.0f / 60.0f)
+2	src/unk/TskMoveTypeGen.cpp	func_001E9CB4	m_speed	step	Scripted walk: units per step along a line	units per step, from the disc	halve step: m_speed x 0.5 once, before m_cnt is worked out from it	sure	arg0->m_cnt = (int)(dist / arg0->m_speed)
+2	src/unk/TskMoveTypeGen.cpp	func_001E9CB4	m_baseSpeed	timer	In some kinds of walk the same number is the number of steps to take	steps, from the disc	double limit: m_cnt from m_baseSpeed x 2 in those kinds	sure	arg0->m_cnt = (unsigned int)arg0->m_baseSpeed
+2	src/unk/TskMoveTypeGen.cpp	func_001E9CB4	m_unkA4	timer	Fixed number of steps between two looks at a moving target	steps	double limit	likely	arg0->m_cnt = arg0->m_fixedCnt = arg0->m_unkA4
+2	src/unk/TskMoveTypeGen.cpp	func_001EA5EC	m_cnt	step	Same, when the walk aims again	units per step	nothing if m_speed is halved	sure	arg0->m_cnt = (int)(dist / arg0->m_speed)
+2	src/unk/TskMoveTypeGen.cpp	func_001EAB54	m_cnt	timer	Steps left of a walk, with walls	steps	nothing: follows from m_cnt above	sure	arg0->m_cnt--
+2	src/unk/TskMoveTypeGen.cpp	func_001EAC38	m_cnt	timer	Steps left of a walk, without walls	steps	nothing: follows from m_cnt above	sure	arg0->m_cnt - 1
+2	src/unk/TskMoveTypeGen.cpp	func_001EACB8	m_cnt m_halfCnt	timer	Walk carried by its motion: aims again half way	steps	nothing: follows from func_001EE7F0	sure	arg0->m_cnt < arg0->m_halfCnt
+2	src/unk/TskMoveTypeGen.cpp	func_001EE7F0	ratio	timer	Works out how many steps a motion needs for a distance	steps	double limit: the result x 2 if the motion ratio is set in one place; nothing if f2 itself is halved	sure	(int)(ratio * time * 25.0f)
+2	src/unk/TskMoveTypeGen.cpp	func_001EE954	arg4	motion	Motion speed that makes a walk last arg4 steps	steps	double limit: arg4 x 2, or leave it and let the ratio act	likely	func_001F6C14(arg4, f1 / dist)
+2	src/unk/TskMoveTypeGen.cpp	func_001EC834	m_speed	step	Walk along a path of points	units per step, from the disc	halve step	sure	int steps = (int)(dist / arg0->m_speed)
+2	src/unk/TskMoveTypeGen.cpp	func_001ED1D0	m_unk230	step	Walk through sectors found by the path search	units per step, from the disc	halve step	sure	arg0->m_cnt = (int)(dist / arg0->m_unk230.f[0])
+2	src/unk/TskMoveTypeGen.cpp	TskMoveSecta__vfunc_04	m_unk3C	timer	Counts the sectors walked, and 60 as a round number of them	sectors	nothing	likely	arg0->m_unk3C-- <= 0; one per walk, not per step
+2	src/unk/TskMoveTypeGen.cpp	TskMoveTypeRound__vfunc_04	getVCount	modulo	A character that circles a target may turn round again once in 60 steps	steps	nothing if m_vcount counts every second step; but then the test holds for two steps in a row	likely	D_007812C0.getVCount() % 60 == 0
+2	src/unk/TskMoveTypeGen.cpp	func_001EBDE8	m_speed	step	Circles a target: in or out by m_speed per step	units per step	halve step	sure	x = -sinf(angle) * arg0->m_speed
+2	src/unk/TskMoveTypeGen.cpp	func_001EBDE8	D_007A3220	modulo	Looks straight at the target again once in 180 steps	steps	nothing if m_vcount counts every second step	likely	(D_007A3220 % 180) == 0; the symbol is m_vcount
+2	src/unk/TskMoveTypeGen.cpp	TskMoveAdj::exec	m_cnt m_interpolation	timer	Lowers a character while a motion blends in	steps	nothing: m_cnt and m_interpolation must grow together	likely	(float)steps / (float)val
+2	src/unk/TskMoveTypeGen.cpp	TskRotAdj::exec	m_frameLeft	timer	Turns a character over a number of steps	steps, from the disc	double limit: m_frameNum and m_frameLeft in func_001EE4A8, the step follows	sure	arg0->m_frameLeft-- >= 0
+2	src/unk/TskMoveTypeGen.cpp	func_001EE4A8	m_turnStep	step	Turn per step for the above	radians per step	nothing: divides by the doubled count	sure	arg0->m_turnStep = (float)(fparg0 / (float)arg2)
+2	src/unk/TskMoveTypeGen.cpp	func_001EEC4C	m_frame	timer	A thrown or falling thing: seconds of flight	steps / 30	double limit: 30.0 -> 60.0	sure	(float)arg0->m_frame / 30.0f
+2	src/unk/TskMoveTypeGen.cpp	func_001EEC4C	0.5f	step	Same: the travel of this step is the path from time - 0.5 to time, half a second each step	seconds	new factor: 0.5 -> 0.25 to keep the landing point	likely	func_001EF0D8(arg0, time) - func_001EF0D8(arg0, time - 0.5f); the 16.0 floor on the length needs 8.0
+2	src/unk/TskMoveTypeGen.cpp	func_001EF498	m_step m_time	timer	Step aside for another character: length and time limit	steps	double limit: m_stepNum and m_timeLimit, and halve m_speed	sure	arg0->m_time++ > arg0->m_timeLimit
+2	src/unk/TskMoveTypeGen.cpp	func_001EF888	m_step m_time	timer	Same, second kind	steps	double limit: m_stepNum and m_timeLimit, and halve m_vel	sure	arg0->m_time++ > arg0->m_timeLimit
+2	src/unk/TskMoveTypeGen.cpp	func_001EF9CC	m_moveCnt m_time	timer	Same, third kind: free after 10 good steps, 1.25 times faster each time the limit passes	steps	double limit: 9 -> 19 and m_timeLimit, and halve m_vel	sure	arg0->m_moveCnt++ >= 9
+2	src/unk/TskMoveTypeGen.cpp	func_001F0288	spd	step	Pushes a character away, at most 1/30 unit per step	units per step	halve step: 1/60, and arg4 x 2	sure	spd > (1.0f / 30.0f)
+2	src/unk/TskMoveTypeGen.cpp	func_001F0358	m_vel	step	Same, split over arg3 steps	units per step	nothing if arg3 is doubled	sure	arg0->m_vel.f[0] = -arg2[0] / temp_f1
+2	src/unk/TskMoveTypeGen.cpp	func_001F0434	m_unk34 m_unk38	step	Scripted turn over arg2 steps	steps, from the disc	double at call: arg2 x 2, the step follows	sure	arg0->m_unk34 = arg0->m_unk30 / (float)arg2
+2	src/unk/TskMoveTypeGen.cpp	func_001F0434	m_mtnSpeed	motion	Scripted turn with a turning motion	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	arg0->m_mtnSpeed = f2 * (1.0f / 60.0f)
+2	src/unk/TskMoveTypeGen.cpp	func_001F090C	m_unk38	timer	Counts the turn down	steps	nothing: follows func_001F0434	sure	arg0->m_unk38-- >= 0
+2	src/unk/DisplayMessage.cpp	func_001F6B8C	0.05232999846339226f	step	Steps needed for a turn at 3 degrees (0.0523 radian) per step	radians per step	halve step: the constant, so the count doubles	sure	(int)(fparg0 / (fparg1 * 0.05232999846339226f))
+2	src/unk/DisplayMessage.cpp	func_001F6BD0	0.02778f	step	Steps needed for a way at 0.0278 (1/36) per step	units per step	halve step: the constant	sure	(int)(fparg0 / (fparg1 * 0.02778f))
+2	src/unk/DisplayMessage.cpp	func_001F6C14	0.02777999872341752f	step	Speed needed for a way in arg0 steps	units per step	nothing if arg0 stays in old steps; else halve the constant	likely	(fparg0 / (float) arg0) / 0.02777999872341752f
+2	src/unk/TskEnemyMove.cpp	func_00200700	m_mtnSpeed	motion	Motion speed of a walking foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	arg1->m_speedScale * 0.016666694078594446f
+2	src/unk/TskEnemyMove.cpp	func_00200700	m_sndTimer	timer	First breath or step sound of a walking foe after 15 to 30 steps	steps	double limit	sure	func_0010423C(0xF, 0x1E)
+2	src/unk/TskEnemyMove.cpp	func_00200BC4	m_unkA9C m_unkAAC m_unkAA4	timer	Random times at which a walking foe stops, looks for the way again or swerves	steps	double limit: the results of set_random	sure	--arg0->m_unkA9C < 0
+2	src/unk/TskEnemyMove.cpp	func_00202138	m_walkSpeed	step	Tests if the way is free one step ahead	units per step	halve step	likely	sinf(yaw) * arg0->m_work.m_walkSpeed
+2	src/unk/TskEnemyMove.cpp	func_00202380	m_speed	motion	Travel of a walking foe	motion frames per step	new factor: the speed x the motion ratio	sure	actor->m_motion_now.m_main.m_speed / 0.016666694f
+2	src/unk/TskEnemyMove.cpp	func_00202638	m_speed	motion	Travel of a foe that walks round something	motion frames per step	new factor: the speed x the motion ratio	sure	actor->m_motion_now.m_main.m_speed / 0.016666694f
+2	src/unk/TskEnemyMove.cpp	func_00202900	func_0010423C	chance	Goes left or right round something	per swerve	nothing	sure	func_0010423C(0, 99) < 50
+2	src/unk/TskEnemyMove.cpp	func_00202FE4	m_sndTimer	timer	Voice of a walking foe every 30 to 80 steps	steps	double limit	sure	func_0010423C(0x1E, 0x50)
+2	src/unk/TskEnemyTurn.cpp	func_0020350C	m_mtnSpeed	motion	Motion speed of a turning foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	arg1->m_speed * 0.016666694078594446f
+2	src/unk/TskEnemyTurn.cpp	func_0020350C	m_sndTimer	timer	First sound of a turning foe	steps	double limit	sure	func_0010423C(0xF, 0x1E)
+2	src/unk/TskEnemyTurn.cpp	func_00203684	m_stopAngle	step	A turning foe is done when it faces the target within an angle	radians	nothing: smaller steps cannot jump over it	sure	absF(diff) < self->m_stopAngle
+2	src/unk/002039A4.cpp	func_00203A28	m_sndTimer	timer	Voice of a turning foe every 30 to 80 steps	steps	double limit	sure	self->m_sndTimer = func_0010423C(0x1E, 0x50)
+2	src/unk/002039A4.cpp	func_00203B44	speed	step	Aims at where the target will be 3 steps (0.1 second) later, by fixed speeds of 2.5 to 6.9 units per step	units	nothing: the lead is a distance	likely	speed * 3.0f
+2	src/emy/emy_main.cpp	func_0016278C	m_unk1D0	timer	Steps before the next foe of a group comes, a random half to one and a half of the group's delay	steps, from the disc	double limit: the result of func_0010423C	sure	func_0010423C(half, delay + half)
+2	src/emy/emy_main.cpp	func_0016278C	m_unk2C	timer	Blood pool of 90 steps where a foe rises again	steps	nothing if the effect doubles it (liveExec__13EffBloodStay1, m_unkBC)	likely	register int duration PS2_REG("$6") = 0x5A
+2	src/unk/EmyOut.cpp	func_00165074	m_unk1D0	timer	Waits for the turn to come in	steps	nothing if func_0016278C doubles it	sure	self->m_unk1D0--
+2	src/unk/EmyOut.cpp	func_00165074	m_unk1D2	timer	A foe that comes back sinks or rises for 26 steps	steps	double limit: 0x1A -> 0x34	sure	self->m_unk1D2 >= 0x1AU
+2	src/unk/EmyOut.cpp	func_00165074	0.5f	step	Same, 0.5 unit per step	units per step	halve step: 0.25	sure	pos[1] += 0.5f
+2	src/unk/EmyOut.cpp	func_00165794	m_stareCooldown	timer	A foe that was stared at reacts again only after 60 to 120 steps	steps	double limit	sure	self->m_stareCooldown = func_0010423C(0x3C, 0x78)
+2	src/unk/EmyOut.cpp	func_00165794	m_stareDelay	timer	Being looked at counts only after 0 to 20 steps of it	steps	double limit	sure	self->m_stareDelay = func_0010423C(0, 0x14)
+2	src/unk/EmyOut.cpp	func_00166534	m_flag400Timer	timer	Keeps object flag 0x400 (cannot be hit, by its use in the attacks) on for some steps	steps	double limit: where it is set to 6	likely	self->m_flag400Timer - 1
+2	src/unk/EmyOut.cpp	__6EmyOutiPvP7EmyMain	m_voiceWait	timer	First voice after 8 to 24 steps	steps	double limit	sure	self->m_voiceWait = func_0010423C(8, 0x18)
+2	src/unk/001693A4.cpp	func_001693EC	m_voiceWait	timer	Random wait between two voices of a foe; every state gives its own range	steps	double limit: the result of func_0010423C, one place for all callers	sure	arg0->m_voiceWait = func_0010423C(arg1, arg2)
+2	src/unk/001693A4.cpp	EmyOut::stopVoice	m_voiceWait	timer	Wait after a voice was cut	steps	double limit	sure	m_voiceWait = func_0010423C(8, 0x18)
+2	src/unk/00166AD0.cpp	func_00166DA4	rate	chance	Picks Jennifer or Brown as target	per state	nothing: rolled when a state starts	likely	func_0010423C(0, 0x63) >= rate
+2	src/unk/00166AD0.cpp	func_001680A0	0.016666666f	motion	Plays a motion of a foe at the foe's own speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	rate = temp_f12 * 0.016666666f
+2	src/unk/00166AD0.cpp	func_001682B0	0.016666666f	motion	Same for the standing motion	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	var_f12 = temp_f12 * 0.016666666f
+2	src/unk/00166AD0.cpp	func_0016834C	0.016666666f	motion	Same for a second standing motion	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	var_f12 = temp_f12 * 0.016666666f
+2	src/unk/00166AD0.cpp	func_001683E8	0.016666666f	motion	Same, third kind	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	var_f12 = temp_f12 * 0.016666666f
+2	src/unk/00166AD0.cpp	func_001685C0	0.016666666f	motion	Plays a motion of a small foe and of the thing it holds	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	rate=v*0.016666666f
+2	src/unk/00166AD0.cpp	func_00168844	0.016666666f	motion	Same for the standing motion of a small foe that holds something	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	var_f12 = temp_f12 * 0.016666666f
+2	src/unk/NorMain.cpp	think__7NorMain	m_unk238	chance	A foe that was hit may answer; the chance grows with each hit	per hit	nothing: the flags are cleared each step, so it rolls once per hit	likely	func_0010423C(0, 0x63) < table[self->m_unk238]
+2	src/unk/NorMain.cpp	think__7NorMain	m_unk248	timer	Bitten foe shakes Brown off after 30 to 60 steps	steps	double limit	sure	self->m_unk248 = func_0010423C(0x1E, 0x3C)
+2	src/unk/NorMain.cpp	func_0015122C	m_funcCount	timer	Foe grows angry (changes its attacks) after 3601 of its thinks	steps, if it is counted once per step	double limit: 0xE11 -> 0x1C21	likely	self->m_funcCount >= 0xE11; the place that adds to m_funcCount was not found
+2	src/unk/NorMain.cpp	func_0015122C	m_flag400Timer	timer	Cannot be hit for 6 steps when it turns angry	steps	double limit: 6 -> 12	likely	self->m_flag400Timer = 6
+2	src/unk/NorMain.cpp	func_001513EC	m_funcCount	modulo	After 1000 thinks the foe is in another mood for 200 of every 700	steps, if it is counted once per step	double limit: 2000, 1400 and 400	likely	(t % 700) < 200
+2	src/unk/NorMain.cpp	func_00151424	m_unk244 m_unk240	timer	General wait of this foe	steps	double limit: m_unk240 in func_0015143C	sure	self->m_unk240 < v
+2	src/unk/NorMain.cpp	func_00151448	m_unk248	timer	Counts the time until Brown is shaken off	steps	nothing: follows m_unk248	sure	self->m_unk248 - 1
+2	src/unk/NorMain.cpp	NorMain__vfunc_07	m_funcCount	timer	Same limit of 3601 for the look of the foe	steps, if it is counted once per step	double limit: 0xE11 -> 0x1C21	likely	self->m_funcCount >= 0xE11
+2	src/unk/NorOutAttack.cpp	func_001515C4	m_unk254	timer	Picks the next blow of a series from a table	blows	nothing: goes up when asked, not per step	likely	++self->m_unk254 == D_002EFA60[self->m_unk250]
+2	src/unk/NorOutAttack.cpp	func_001519B8	m_unk48	timer	Slash: cannot be hit in steps 15 to 55, hits in steps 20 to 50	steps	double limit: all four numbers	sure	NorInRange(self->m_unk48, 20, 50)
+2	src/unk/NorOutAttack.cpp	func_00151F1C	m_unk78	timer	Rests 45 to 60 steps after it is thrown off	steps	double limit	sure	self->m_unk78 = func_0010423C(0x2D, 0x3C)
+2	src/unk/NorOutAttack.cpp	func_00151F1C	m_flag400Timer	timer	Cannot be hit for 6 steps after that	steps	double limit: 6 -> 12	likely	self->m_owner->m_flag400Timer = 6
+2	src/unk/NorOutAttack.cpp	func_001520CC	m_unk3C m_unk38	timer	Longest walk toward the target before a bite	steps	double limit: m_unk38	sure	(unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38
+2	src/unk/NorOutAttack.cpp	func_001520CC	m_unk48	timer	Bite: cannot be hit from step 15 to 30, hits in steps 19 to 25	steps	double limit: 0xF, 19, 25, 0x19 and 0x1E	sure	NorInRange(self->m_unk48, 19, 25)
+2	src/unk/NorOutAttack.cpp	func_00152748	m_unk48	timer	Grab: cannot be hit from step 11, takes hold in steps 21 to 25	steps	double limit: 11, 0x15 and 0x19	sure	NorInRange(self->m_unk48, 0x15, 0x19)
+2	src/unk/NorOutAttack.cpp	func_00152B24	m_unk58	timer	Holds Jennifer 5 to 18 steps before the first bite	steps	double limit	sure	self->m_unk58 = func_0010423C(5, 0x12)
+2	src/unk/NorOutAttack.cpp	func_00152BB4	m_unk58	timer	Counts that time	steps	nothing: follows m_unk58	sure	--self->m_unk58 <= 0
+2	src/unk/NorOutAttack.cpp	func_00152BB4	m_unk5C	timer	One to three bites in a row	bites	nothing	sure	self->m_unk5C = func_0010423C(1, 3)
+2	src/unk/NorOutAttack.cpp	func_00152C60	m_unk48	timer	A bite hurts on its third step	steps	double limit: 3 -> 6	sure	++self->m_unk48 == 3
+2	src/unk/NorOutAttack.cpp	func_00152E90	m_unk54	timer	Jennifer struggles 81 steps before the hold breaks	steps	double limit: 0x51 -> 0xA2	sure	++self->m_unk54 >= 0x51
+2	src/unk/NorOutAttack.cpp	func_00152E90	m_unk58	timer	Same wait of 5 to 18 steps as in func_00152B24	steps	double limit	sure	self->m_unk58 = func_0010423C(5, 0x12)
+2	src/unk/NorOutAttack.cpp	NorOutBitten::exec	m_unk3C	timer	Shakes Brown off: cannot be hit before step 48, hits Jennifer in steps 29 to 43	steps	double limit: 0x30, 0x1D and 0x2B	sure	NorInRange(self->m_unk3C, 0x1D, 0x2B)
+2	src/unk/NorOutAttack.cpp	NorOutBitten::exec	m_unk38	timer	Brown is hurt and lets go on step 23	steps	double limit: 0x17 -> 0x2E	sure	++self->m_unk38 == 0x17
+2	src/unk/NorOutAttack.cpp	NorOutWalk::enter	m_unk44	timer	Random time of 1000 to 2000 steps; only counted down in exec	steps	double limit	unknown	timer = func_0010423C(0x3E8, 0x7D0); no test of it was found
+2	src/unk/NorOutAttack.cpp	NorOutWalk::exec	m_unk48	timer	Stands 20 to 50 steps between two walks	steps	double limit	sure	waitTimer = func_0010423C(0x14, 0x32)
+2	src/unk/NorOutAttack.cpp	NorOutCounter__vfunc_03	m_unk38	timer	Counter blow: hits in steps 17 to 38; m_unk38 goes up twice in some steps	steps	double limit: 17, 38 and 0x26, and look at the test for exactly 0x26	likely	NorInRange(self->m_unk38, 17, 38)
+2	src/unk/BdlMain.cpp	BdlOutWalk::exec	m_unk38	timer	Stands 30 steps between two walks	steps	double limit: 0x1E -> 0x3C	sure	self->m_unk38 >= 0x1E
+2	src/unk/BdlMain.cpp	BdlOutStared::exec	m_unk38	timer	Stays 60 steps after it is no longer stared at	steps	double limit: 0x3C -> 0x78	sure	++self->m_unk38 >= 0x3C
+2	src/unk/BdlMain.cpp	func_0014BE48	0.016666666f	motion	Motion speed of this foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	v = v * 0.016666666f
+2	src/unk/BdlOutAtk.cpp	BdlOutAtk::exec	m_unk38	timer	One peck hits in steps 12 to 16; three pecks in 12-16, 32-35 and 53-56	steps	double limit: all of them, and 0x10 and 0x38 where the step ends	sure	BdlInRange(self->m_unk38, 0x35, 0x38)
+2	src/unk/BdsMain.cpp	BdsOutWalk::exec	m_unk38	timer	Stands 30 steps between two walks	steps	double limit: 0x1E -> 0x3C	sure	self->m_unk38 >= 0x1E
+2	src/unk/BdsMain.cpp	BdsOutStared::exec	m_unk38	timer	Stays 60 steps after it is no longer stared at	steps	double limit: 0x3C -> 0x78	sure	++self->m_unk38 >= 0x3C
+2	src/unk/BdsMain.cpp	BdsOutAtk::exec	m_unk38	timer	Same pecks as BdlOutAtk	steps	double limit: all of them, and 0x10 and 0x38	sure	BdsInRange(self->m_unk38, 0x35, 0x38)
+2	src/unk/BdsMain.cpp	func_0014A78C	0.016666666f	motion	Motion speed of this foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	v = v * 0.016666666f
+2	src/unk/ClrMain.cpp	ClrMain__vfunc_05	m_unk24C	timer	Counts hits taken in one state; more hits, better chance that it flees	hits	nothing	likely	self->m_unk24C++; only on a flag that is cleared each step
+2	src/unk/ClrMain.cpp	func_0014E4D4	m_delay m_duration	timer	Places on the floor that hurt: start later and last for a time	steps	double limit: m_delay and m_duration in func_0014E3D0	sure	self->m_dmgList[i].m_delay--
+2	src/unk/ClrMain.cpp	func_0014E850	m_timer	timer	Goes up into the ceiling: splash every 4 steps, sound every 20, away for 121 steps with a splash every 3	steps	double limit: & 3, 20, 3 and 121	sure	(int)self->m_timer % 20 == 0
+2	src/unk/ClrMain.cpp	func_0014E850	4.0f	step	Same, 4 units per step	units per step	halve step: 2.0	sure	self->m_pos[1] -= 4.0f
+2	src/unk/ClrMain.cpp	func_0014ED10	2.0f	step	Goes up when it dies, 2 units per step	units per step	halve step: 1.0	sure	self->m_pos[1] -= 2.0f
+2	src/unk/ClrMain.cpp	ClrOutMove::exec	m_waitTimer	timer	Stays above 60 to 150 steps, with a warning voice 10 steps before the end	steps	double limit: the random range, and 10 -> 20	sure	self->m_waitTimer = func_0010423C(0x3C, 0x96)
+2	src/unk/ClrMain.cpp	ClrOutMove::exec	m_timer	timer	Falls 10 steps after the first drops	steps	double limit: 10.0 -> 20.0	sure	self->m_timer = 10.0f
+2	src/unk/ClrMain.cpp	func_0014F360	m_timer	step	Falls on Jennifer: height is (0.8 t)^2 + t + 1 with t in steps; splash every 3 steps, sound every 10	steps	halve step: t grows by 0.5, and the two rests are taken from a whole number of old steps	sure	self->m_pos[1] = self->m_basePos[1] + a * a + t + 1.0f
+2	src/unk/ClrMain.cpp	func_0014F72C	m_unk08 m_dur	timer	Warning drops: start after 20 steps, last 100	steps	nothing if func_0014E3D0 doubles its delay and duration, and the effects theirs (exec__4Eff0 and their own rows)	sure	param1.m_dur = 0x64
+2	src/unk/ClrMain.cpp	ClrOutAtk::exec	m_unk178 m_unk17C	timer	Spray: starts after 10 steps, lasts 120 or 300	steps	double limit: 0xA, 0x78 and 0x12C in func_0014FEBC	sure	self->m_unk17C--
+2	src/unk/ClrMain.cpp	ClrOutAtk::exec	m_yawSpeed	step	Turns by a fixed angle per step while it strikes round	radians per step	halve step	sure	rot[1] + self->m_yawSpeed
+2	src/unk/ClrMain.cpp	ClrOutAtk::exec	m_unk18C	timer	Blow round itself hits in steps 11 to 28	steps	double limit: 11 and 28	sure	ClrInFrame(self->m_unk18C, 11, 28)
+2	src/unk/ClrMain.cpp	func_0014FEBC	prob	chance	Flees or strikes again	per attack	nothing	sure	func_0010423C(0, 99) < prob
+2	src/unk/ClrMain.cpp	func_00150290	m_unk08 m_dur	timer	Spray on the floor that hurts: delay and length	steps	nothing if func_0014E3D0 doubles its delay and duration, and the effects theirs (exec__4Eff0 and their own rows)	likely	func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f)
+2	src/unk/DwfMain.cpp	DwfOutWalk::exec	m_timer	timer	Small foe stands 20 steps, or sits 60, then rolls what to do; on a no it rolls again after 10 or 60	steps	double limit: 20 -> 40, 10 -> 20, 60 -> 120	sure	self->m_timer >= 60
+2	src/unk/DwfMain.cpp	DwfOutWalk::exec	func_0010423C	chance	What it does then	per wait	nothing: rolled when the wait ends	sure	func_0010423C(0, 99) < 30
+2	src/unk/DwfMain.cpp	func_0015F8AC	m_unk64	timer	Blows in a row: each hits in steps 5 to 15	steps	double limit: 5 and 15, twice	sure	DwfInRange(self->m_unk64, 5, 15)
+2	src/unk/DwfMain.cpp	func_0015F8AC	m_hitCount m_unk4C m_unk40	timer	How many blows and tries in a row	blows	nothing	sure	self->m_hitCount >= self->m_maxHits
+2	src/unk/DwfMain.cpp	func_0015FF54	m_unk50	timer	Jump at Jennifer: takes hold in steps 17 to 23	steps	double limit: 17 and 23	sure	self->m_unk50 >= 17 && self->m_unk50 <= 23
+2	src/unk/DwfMain.cpp	func_0015FF54	func_0010423C	chance	While it hangs on her, 4 in 100 per step to hurt her	per step	new factor: 4 in 100 -> about 2 in 100 (exactly 2.02), or she is hurt twice as often	sure	func_0010423C(0, 99) < 4
+2	src/unk/DwfMain.cpp	func_0015FF54	m_unk5C	timer	Steps of struggle to throw it off, by kind of foe	steps	double limit: the table D_002F1020	sure	self->m_unk5C > D_002F1020[self->m_type]
+2	src/unk/DwfOutAtkFar.cpp	DwfOutStared__vfunc_03	m_unk38 m_unk3A	timer	Small foe stays still when stared at, and a tenth of that time after	steps	double limit: m_unk3A	sure	(unsigned short)self->m_unk38 > (unsigned int)self->m_unk3A / 10U
+2	src/unk/DwfOutAtkFar.cpp	func_00160E44	m_unk38	timer	Laughs on step 17 of its motion	steps	double limit: 0x11 -> 0x22	sure	++self->m_unk38 == 0x11
+2	src/unk/DwfOutAtkFar.cpp	DwfOutAtkFar__vfunc_02	m_unk38	timer	Random time of 90 to 150 steps	steps	double limit	unknown	self->m_unk38 = func_0010423C(0x5A, 0x96); no step count against it was found
+2	src/unk/DwfOutFort.cpp	DwfOutFort::exec	m_unk3C	timer	Jump at Jennifer: takes hold in steps 17 to 23	steps	double limit: 0x11 and 0x17	sure	self->m_unk3C >= 0x11 && self->m_unk3C <= 0x17
+2	src/unk/DwfOutFort.cpp	DwfOutFort::exec	func_0010423C	chance	While it hangs on her, 4 in 100 per step to hurt her	per step	new factor: 4 in 100 -> about 2 in 100 (exactly 2.02)	sure	func_0010423C(0, 0x63) < 4
+2	src/unk/DwfOutFort.cpp	DwfOutFort::exec	m_unk48	timer	Steps of struggle to throw it off, by kind of foe	steps	double limit: the table D_002F1160	sure	++self->m_unk48 > D_002F1160[self->m_unk38]
+2	src/unk/DwfOutFort.cpp	DwfOutIrritate::exec	m_unk40	timer	How often it plays its angry motion	motions	nothing	sure	--self->m_unk40 != 0
+2	src/unk/DwfOutFort.cpp	DwfOutDead__vfunc_02	m_unk3C	timer	A dead small foe gets up after 250 to 7500 steps	steps	double limit	sure	self->m_unk3C = func_001042EC(0xFA, 0x1D4C, 4)
+2	src/unk/DwfOutFort.cpp	DwfOutDead__vfunc_03	m_unk3C	timer	Counts that time	steps	nothing: follows m_unk3C	sure	self->m_unk3C-- == 1
+2	src/unk/FshMain.cpp	FshOutAtk::exec	m_unk3C m_unk38	timer	Swims and dives for random times of 30 to 150 steps between attacks	steps	double limit: every value given to m_unk38	sure	self->m_unk38 = func_0010423C(0x1E, 0x96)
+2	src/unk/FshMain.cpp	FshOutAtk::enter	m_unk38	timer	First of these times, 50 to 80 steps	steps	double limit	sure	self->m_unk38 = func_0010423C(0x32, 0x50)
+2	src/unk/FshMain.cpp	FshOutWalk__vfunc_03	m_unk38	timer	Stands 20 steps, then rolls; on a no again after 10	steps	double limit: 0x14 -> 0x28 and 10 -> 20	sure	count >= 0x14
+2	src/unk/FshMain.cpp	FshOutStared::exec	m_unk38	timer	Stays still when stared at for m_unk3A or 101 steps	steps	double limit: m_unk3A, and 0x65 -> 0xCA	sure	n >= 0x65
+2	src/unk/FshMain.cpp	FshOutDead::exec	m_unk38	timer	A dead one gets up after 250 to 7500 steps	steps	double limit: where enter sets it	sure	--self->m_unk38 == 0
+2	src/unk/FshMain.cpp	FshOutDead::enter	m_unk38	timer	Picks that time	steps	double limit	sure	self->m_unk38 = func_001042EC(0xFA, 0x1D4C, 4)
+2	src/unk/GrgMain.cpp	GrgOutBitten::enter	m_unk3C	timer	Shakes Brown off after 60 to 180 steps	steps	double limit	sure	rnd = func_0010423C(0x3C, 0xB4)
+2	src/unk/GrgMain.cpp	GrgOutBitten::exec	m_unk3C	timer	Counts that time	steps	nothing: follows m_unk3C	sure	--self->m_unk3C != 0
+2	src/unk/GrgMain.cpp	GrgOutDisappear::exec	m_unk3C m_unk40	timer	Time away before it comes back in another place	steps	double limit: the result of func_00154E20	sure	self->m_unk3C > self->m_unk40
+2	src/unk/GrgMain.cpp	GrgOutWalk::exec	m_unk39	timer	How often it repeats a motion	motions	nothing	sure	--self->m_unk39 != 0
+2	src/unk/HfmMain.cpp	think__7HfmMain	m_unk234	timer	Shakes Brown off after 60 to 120 steps	steps	double limit	sure	self->m_unk234 = func_0010423C(0x3C, 0x78)
+2	src/unk/HfmMain.cpp	think__7HfmMain	m_unk22A	chance	A foe that was hit may answer; the chance grows with each hit	per hit	nothing: the flag holds one step	likely	func_0010423C(0, 0x63) < tbl[self->m_unk22A]
+2	src/unk/HfmMain.cpp	HfmMain::tickWait	m_waitCnt m_waitLen	timer	Time Jennifer needs to break the hold	steps	double limit: m_waitLen in setWait	sure	m_waitLen < v
+2	src/unk/HfmMain.cpp	HfmMain::setWait	m_waitLen	timer	Sets that time, 40 steps in one place	steps	double at call: one doubling here covers all callers	sure	m_waitLen = theN
+2	src/unk/HfmMain.cpp	func_00145814	m_unk234	timer	Counts the time until Brown is shaken off	steps	nothing: follows m_unk234	sure	self->m_unk234 - 1
+2	src/unk/HfmMain.cpp	func_0014582C	m_unk234	timer	Takes something off that time	steps	double at call	likely	self->m_unk234 - delta
+2	src/unk/HfmMain.cpp	HfmOutWalk::exec	m_stepTimer	timer	Stands 30 steps between two walks	steps	double limit: 0x1E -> 0x3C	sure	step >= 0x1E
+2	src/unk/HfmMain.cpp	HfmOutWalk2::exec	m_unk38	timer	Same in the second walk	steps	double limit: 0x1E -> 0x3C	likely	self->m_unk38 + 1
+2	src/unk/HfmMain.cpp	HfmOutSlap::exec	m_unk44	timer	Slaps at once if the last slap was 46 steps ago, else jumps	steps	double limit: 0x2E -> 0x5C, and 0x2D in enter	sure	(unsigned int)self->m_unk44 >= 0x2EU
+2	src/unk/HfmMain.cpp	HfmOutSlap::exec	m_unk48 m_unk4C m_unk50 m_unk54	timer	Slaps hit in steps 14-17, 8-11 or 75-78, sound at 70, cannot be hit from 13 or 58	steps	double limit: thresh and the four members	sure	HfmInRange(self->m_unk48, self->m_unk4C, self->m_unk50)
+2	src/unk/HfmMain.cpp	func_00146AE4	m_unk38	timer	Longest walk before the next attack, 10 to 150 steps, more often short	steps	double limit	sure	timer = func_00104394(0xA, 0x96, 3)
+2	src/unk/HfmMain.cpp	func_00146BF0	m_unk38	timer	Same	steps	double limit	sure	timer = func_00104394(0xA, 0x96, 3)
+2	src/unk/HfmMain.cpp	func_00146D88	m_unk3C	timer	Counts that walk	steps	nothing: follows m_unk38	sure	(unsigned int)self->m_unk3C >= (unsigned int)self->m_unk38
+2	src/unk/HfmMain.cpp	func_00146D88	m_unk48	timer	Slaps in this fight: hit in steps 14-17 and 8-11	steps	double limit: these, thresh, 0x11 and 0xB	sure	HfmInRange(self->m_unk48, 0xE, 0x11)
+2	src/unk/HfmMain.cpp	func_001473E4	m_unk48 m_unk54	timer	Jump: sound at 70, cannot be hit from 66 to 89, hits in 75-78	steps	double limit: 0x46, 0x42, 0x4B, 0x4E and 0x59	sure	HfmInRange(self->m_unk48, 0x4B, 0x4E)
+2	src/unk/HfmMain.cpp	func_00147A28	m_unk48	timer	Grab: cannot be hit from step 7, takes hold in 27-32	steps	double limit: 7, 0x1B and 0x20	sure	HfmInRange(self->m_unk48, 0x1B, 0x20)
+2	src/unk/HfmMain.cpp	func_00147F00	m_unk68	timer	Holds her 20, 45 or 75 steps before the next series	steps	double limit: the three values in func_00148450	sure	self->m_unk68 - 1
+2	src/unk/HfmMain.cpp	func_00148060	m_unk48 m_unk4C	timer	A blow of the series hurts on step 12	steps	double limit: m_unk4C 0xC -> 0x18	sure	frame == self->m_unk4C
+2	src/unk/HfmMain.cpp	func_001480E0	m_unk4C	timer	Sets that step again	steps	double limit: 0xC -> 0x18	sure	self->m_unk4C = 0xC
+2	src/unk/HfmMain.cpp	func_001481B8	m_unk48	timer	Sound of a fall on step 41	steps	double limit: 0x29 -> 0x52	sure	frame >= 0x29
+2	src/unk/HfmMain.cpp	func_0014827C	m_unk48	timer	Same	steps	double limit: 0x29 -> 0x52	sure	frame >= 0x29
+2	src/unk/HfmMain.cpp	func_0014837C	m_unk6C	timer	Squeezes for 20 to 40 steps, then hurts	steps	double limit	sure	self->m_unk6C - 1
+2	src/unk/HfmMain.cpp	func_00148450	m_unk68 m_unk6C	timer	Picks these times	steps	double limit: 0x14, 0x2D, 0x4B and the random range	sure	self->m_unk68 = 0x4B
+2	src/unk/HfmMain.cpp	func_00148620	m_unk48	timer	Grab from the ceiling side: cannot be hit from step 7, takes hold in 15-19	steps	double limit: 7, 0xF and 0x13	sure	HfmInRange(self->m_unk48, 0xF, 0x13)
+2	src/unk/HfmMain.cpp	func_00148620	m_unk68	timer	First blow after 20 to 40 steps	steps	double limit	sure	self->m_unk68 = func_0010423C(0x14, 0x28)
+2	src/unk/HfmMain.cpp	func_00148AF0	m_unk68	timer	Counts to the next blow	steps	nothing: follows m_unk68	sure	self->m_unk68 - 1
+2	src/unk/HfmMain.cpp	func_00148BD0	m_unk48	timer	The blow hurts on step 18	steps	double limit: 0x12 -> 0x24	sure	frame == 0x12
+2	src/unk/HfmMain.cpp	HfmOutBitten::exec	m_unk38	timer	Brown is hurt and lets go on step 25	steps	double limit: 0x19 -> 0x32	sure	self->m_unk38 = 0x19
+2	src/unk/HfmMain.cpp	HfmOutCounter::exec	m_unk38	timer	Counter blow hits in steps 8 to 23, cannot be hit	steps	double limit: 8, 0x17 and 0x1C	sure	HfmInRange(self->m_unk38, 8, 0x17)
+2	src/unk/HfmMain.cpp	func_00146944	0.016666666f	motion	Motion speed of this foe	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	v = v * 0.016666666f
+2	src/unk/PigMain.cpp	PigOutTackle__vfunc_03	m_timer	timer	Charge lasts 28 or 42 steps	steps	double limit: 0x1C and 0x2A	sure	--self->m_timer == 0
+2	src/unk/MrtMain.cpp	MrtOutAtk::exec	0x10	timer	Turns to the target over 16 steps	steps	nothing if func_001F0434 doubles arg2	sure	func_001F0434(task, self->m_id, 0x10, -1, ang, 32769.0f, 1.0f, 1, 1)
+2	src/unk/MrtMain.cpp	MrtOutAtk::exec	7	step	Charges with motion 7 at speed 1.0 through TskMoveTypeGen	steps	nothing: follows the rows of that task	likely	new TskMoveTypeGen(self->m_id, 0xD, (int)self->m_unk40, 7, 1.0f, 0.016666666f)
+2	src/unk/001FD424.cpp	func_001FD424	m_timer m_unk44 m_unk48	timer	Blow of a foe as a task: hits in steps m_unk44 to m_unk48, with no check that it already hit	steps	double limit: m_unk44 and m_unk48; and look at the damage, which is ordered every step of the window	likely	cur >= start && cur <= end
+2	src/unk/001FD424.cpp	func_001FD6BC	m_timer m_unk48	timer	Second blow of this kind	steps	double limit: m_unk44 and m_unk48	likely	arg0->m_timer == arg0->m_unk48
+2	src/unk/001FD424.cpp	func_001FD9BC	m_timer m_unk44	timer	Throws what it holds on step m_unk44	steps	double limit: m_unk44	sure	arg0->m_timer >= arg0->m_unk44
+2	src/unk/001FD424.cpp	func_001FD424	30	timer	Ends on step 30 in a state that no code enters	steps	double limit: 30 -> 60	likely	arg0->m_timer == 30
+2	src/unk/001FD424.cpp	func_001FF494	m_timer m_unk44 m_unk48	timer	Attack in three parts by step numbers	steps	double limit: m_unk44, m_unk48 and 0x1E	likely	arg0->m_timer == 0x1E
+2	src/unk/001FD424.cpp	func_001FF664	m_timer m_unk44 m_unk48	timer	Same, second kind	steps	double limit: m_unk44, m_unk48 and 0x1E	likely	arg0->m_timer == 0x1E
+2	src/unk/001FD424.cpp	func_001FF830	m_timer m_unk44 m_unk48	timer	Same, third kind	steps	double limit: m_unk44, m_unk48 and 0x1E	likely	arg0->m_timer == 0x1E
+2	src/unk/001FD424.cpp	func_001FFCE0	m_timer m_unk48	timer	Same, fourth kind	steps	double limit: m_unk44 and m_unk48	likely	arg0->m_timer == arg0->m_unk48
+2	src/unk/001FD424.cpp	func_001FE160	m_timer	timer	Stagger of a small foe	steps	nothing: m_timer is only counted	likely	arg0->m_timer++; parts end with their motions
+2	src/unk/TskAttack.cpp	func_001F98C0	m_unk44 m_unk48	timer	Steps in which each of the attacks hits (0x18-0x2B, 0x23-0x37, 0x23-0x86, and more)	steps	double limit: every pair in this function	sure	arg0->m_unk48 = 0x86
+2	src/unk/TskAttack.cpp	TskAttack::tickTimer	m_timer	timer	General wait of an attack task	steps	double limit: where m_timer is set	likely	m_timer-- < 1; no caller was found
+2	src/dog/dogactor.cpp	DogActor::func_0010D1D0	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_0010B1B0(theID, 0, 0.016666694f, -1, -1);
+2	src/dog/dogactor.cpp	DogActor::func_0010D388	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_0010B1B0(m_motion_flag[1], 1, 0.016666694f, -1, -1);
+2	src/game/gamman.cpp	func_001C4610	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001331F4(scene, no, 1, 0, 0, 0, 0.016666694f);
+2	src/game/gamman.cpp	func_001C6A40	0.016666666f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5E48(self->m_dogOid, 1, -1, 0x100, 0.016666666f, 32769.0f);
+2	src/game/gamman.cpp	func_001C7A4C	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	register float duration PS2_REG("$f12") = 0.016666694f;
+2	src/game/gamman.cpp	func_001CAA14	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001331F4(scene, no, 1, 0, 0, 0, 0.016666694f);
+2	src/game/gamman.cpp	func_001CABD4	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001331F4(scene, no, 1, 0, 0, 0, 0.016666694f);
+2	src/game/gamtrg.cpp	func_001DEA40	0.016666666f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(oid, D_007812C0.m_pcLastMot, -1, 0, 0, 0.016666666f, 32769.0f);
+2	src/mag/maglifebwn.cpp	func_001258A4	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	arg0->m_actor->func_0010B1B0(arg0->m_actor->func_0010AA5C(D_002EB208), 0, 0.016666694f, -1, -1);
+2	src/mag/maglifebwn.cpp	func_00125980	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	self->m_actor->m_motion_now.setMainSpeed(0.016666694f);
+2	src/mag/maglifemenusp.cpp	render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	actor[0]->func_0010AF18(0, 0, 0.016666694f, -1, -1);
+2	src/mag/maglifemenusp.cpp	render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	actor[0]->func_0010AF18(1, 0, 0.016666694f, -1, -1);
+2	src/mag/maglifepc.cpp	reset4MapJump__9MagLifePC	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	actor->func_0010B1B0(actor->func_0010AA5C("wait2"), 1, 0.016666694f, -1, -1);
+2	src/mag/maglifepc2.cpp	func_0011D06C	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	actor->func_0010B1B0(actor->func_0010AA5C("reload"), 0, 0.016666694f, -1, -1);
+2	src/mag/maglifepcbtl.cpp	func_0012C1FC	0.01666669361293316f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_0011D7C0(arg0, func_0012C104(arg0, arg1, arg2, theCombo), 0, 0, -1, 0.01666669361293316f);
+2	src/mag/maglifepcmode.cpp	live__19MagLifePCModeReloadR9MagLifePC	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	actor->func_0010B1B0(actor->func_0010AA5C("wait2"), 1, 0.016666694f, -1, -1);
+2	src/mag/maglifepcmove.cpp	func_001203A0	0.01666669361293316f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_0011D7C0(self, D_002973D0[(py - (ay + 1) / 2) & 3], 5, 0, -1, 0.01666669361293316f);
+2	src/mag/maglifetest.cpp	live__11MagLifeTest	0.016666694f	motion	Starts or restarts a motion at the normal speed (4 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	self->m_actor->func_0010B1B0(0xAC, 0, 0.016666694f, -1, -1);
+2	src/system/sysnowloading.cpp	func_00209528	0.016666695f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_00133144(D_006E9840.getScene(), temp_s1, arg2, mode, flags, 0, 0.016666695f);
+2	src/system/sysnowloading.cpp	func_0020B528	0.016666666f	motion	Starts or restarts a motion at the normal speed (11 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind, theArg, 2, (float)theSpeed, 0.016666666f);
+2	src/system/sysnowloading.cpp	func_0020BD08	0.016666666f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	step = 0.016666666f;
+2	src/unk/00166AD0.cpp	func_001677D0	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_00133144(sysScene(),sound,4,0,0x100,sp4,0.016666694f);
+2	src/unk/00166AD0.cpp	func_0016913C	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_00133144(&D_006FBD80, childIdx, 1, 0, 0x100, sp4, 0.016666694f);
+2	src/unk/001693A4.cpp	func_00169810	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_00133144(&D_006FBD80, idx1, 2, 0, 0, arg1, 0.016666694f);
+2	src/unk/001FD424.cpp	func_001FD424	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
+2	src/unk/001FD424.cpp	func_001FD6BC	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
+2	src/unk/001FD424.cpp	func_001FD9BC	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
+2	src/unk/001FD424.cpp	func_001FE160	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, rot[1]);
+2	src/unk/001FD424.cpp	func_001FF2E0	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/001FD424.cpp	func_001FF494	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
+2	src/unk/001FD424.cpp	func_001FF664	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
+2	src/unk/001FD424.cpp	func_001FF830	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(a0, a1, -1, 0, 0, 1.0f / 60.0f, rot[1]);
+2	src/unk/001FD424.cpp	func_001FF9FC	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/001FD424.cpp	func_001FFBC0	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/001FD424.cpp	func_001FFCE0	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, actor->func_0010A650());
+2	src/unk/001FD424.cpp	func_001FFFC0	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/001FD424.cpp	func_0020014C	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/001FD424.cpp	func_002002CC	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/001FD424.cpp	func_00200444	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, arg0->m_mtnNo, -1, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/001FD424.cpp	func_002005B8	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F5BDC(arg0->m_oid, 0x19, 1, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/ClrMain.cpp	func_0014E850	0.016666666f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+2	src/unk/ClrMain.cpp	func_0014F360	0.016666666f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F627C(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
+2	src/unk/DisplayMessage.cpp	func_001F6308	0.016666666f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	fparg0 = 0.016666666f;
+2	src/unk/GrgMain.cpp	GrgOutWalk::exec	0.016666694f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_00133144(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_unk3C, 0.016666694f);
+2	src/unk/GrgMain.cpp	func_00155648	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
+2	src/unk/GrgMain.cpp	func_0015582C	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
+2	src/unk/MrtMain.cpp	MrtOutAtk::exec	0.016666694f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_00133144(&sys->m_scene, chrNo, 0xB, 0, 0, self->m_id, 0.016666694f);
+2	src/unk/TskAttack.cpp	func_001F98C0	0.016666694f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_00133144((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 9, 0, 0, arg0->m_unk50, 0.016666694f);
+2	src/unk/TskMoveTypeGen.cpp	TskMoveSecta::TskMoveSecta	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	TskMoveTypeGen *task = new TskMoveTypeGen(m_oid, 3, m_unk18, 0, 1.0f, 1.0f / 60.0f);
+2	src/unk/TskMoveTypeGen.cpp	TskMoveSectaFindPath::TskMoveSectaFindPath	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	temp_f1 = m_mtnSpeed * (1.0f / 60.0f);
+2	src/unk/TskMoveTypeGen.cpp	TskMoveSecta__vfunc_04	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed (4 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
+2	src/unk/TskMoveTypeGen.cpp	func_001EE7F0	0.016666666f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	speed = dist * (f2 / 0.016666666f);
+2	src/unk/TskMoveTypeGen.cpp	func_001F0B50	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	if(arg0->m_unk40) func_001F5BDC(arg0->m_oid, 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
+2	src/unk/TskMsgMan.cpp	func_001F184C	1.0f / 60.0f	motion	Starts or restarts a motion at the normal speed (2 places)	motion length per step	nothing if DogMotionBlend's ratio is 0.5	likely	func_001F6308(func_001CBE38(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
+2	src/unk/TskMtnMove.cpp	TskMtnMove::pause	m_speed	motion	Freezes a motion in a pause and gives it its old speed back, or 1/60 if none was kept	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	m_actor->m_motion_now.m_main.m_speed = sp0
+2	src/unk/TskMtnMove.cpp	TskMtnMove2::pause	m_speed	motion	Freezes a motion in a pause and gives it its old speed back, or 1/60 if none was kept	motion length per step	nothing if DogMotionBlend's ratio is 0.5	sure	m_actor->m_motion_now.m_main.m_speed = sp0
+3	src/mag/magscenecamera.cpp	func_0013D8F8	0.099999996f	easing	The camera on its rail closes a tenth of the way to Jennifer each step	part of the way per step	new factor: 0.1 -> 0.0513 (1 - square root of 0.9); half (0.05) would be a little slow	sure	step *= 0.099999996f
+3	src/mag/magscenecamera.cpp	func_0013D240	m_unk20	easing	Runs that easing many times at once when a map starts	loops	nothing: a loop, not steps; but see that the count still brings the camera home with the new factor	likely	loop in one call
+3	src/mag/magscenecamera.cpp	func_0013D5E4	m_unk03	step	Changes to another rail and starts the slide to it	per change	nothing	likely	(ppath->m_unk03 + 1) & 1
+3	src/unk/0013E2EC.cpp	func_0013E548	m_unk2AD54	timer	Slide of 30 steps from one rail to the next	steps	double limit: 30 -> 60 and 30.0 -> 60.0	sure	(float)self->m_unk2AD54 / 30.0f
+3	src/mag/magscene.cpp	MagScene::func_001327DC	ft	step	Camera of scene mode 6 sinks 0.5 unit per step and turns once in 2400 steps	steps	halve step: use half the step count for ft	sure	-150.0f - ft * 0.5f
+3	src/unk/TskCamera.cpp	func_001FC210	m_unk10	step	First person look: stick turns the view by m_unk10 per step	radians per step	halve step	sure	pad->getLeftY() * self->m_unk10
+3	src/unk/TskCamera.cpp	func_001FC210	m_vec70	easing	Hand shake of that view: a random push each step that dies by 0.9	part per step	new factor: 0.9 -> 0.949, and the push 0.01 -> about 0.007 to keep its size	sure	sceVu0ScaleVectorXYZ(self->m_vec70.f, self->m_vec70.f, 0.9f)
+3	src/unk/TskCamera.cpp	func_001FC210	m_vec80	easing	Smooths that shake, 0.85 kept and 0.1 new	part per step	new factor: 0.85 -> 0.922 and 0.1 -> about 0.052	sure	sceVu0ScaleVectorXYZ(v0, self->m_vec80.f, 0.85f)
+3	src/unk/TskCamera.cpp	func_001FC210	m_unk54	easing	View follows the stick, 0.9 kept and 0.1 new	part per step	new factor: 0.9 -> 0.949 and 0.1 -> 0.0513	sure	sceVu0ScaleVectorXYZ(v0, &self->m_unk54[3], 0.9f)
+4	src/unk/Eff0.cpp	exec__4Eff0	m_delay	timer	Every effect: steps before it starts	steps	double limit: m_delay once where an effect is made (func_00176CC8)	sure	temp_v0 = self->m_delay
+4	src/unk/Eff0.cpp	exec__4Eff0	m_timer	timer	Every effect: steps before it is told to end	steps	double limit	sure	--self->m_timer <= 0
+4	src/unk/Eff0.cpp	exec__4Eff0	liveExec	step	Runs the step of every effect. Calling it every second step keeps all rows of this file and the next ones right at once, but the effects then stay at 30	steps	every second step: cheap first version for all effects	likely	((Eff0VCall *)self)->liveExec()
+4	src/unk/Eff0.cpp	liveExec__6EffBg1	m_curFrame	timer	Moving pictures in the background, 60 frames per second of their file, so they run at half speed today	frames / 60, one per step	every second step: keep today's speed	sure	self->m_curFrame++
+4	src/unk/Eff0.cpp	liveExec__6EffBg1	m_du m_dv	step	Textures that slide	part per step, file value / 60	halve step: / 120	sure	c->m_du / 60.0f
+4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray1	m_timer24	timer	Blood drops fade from step 9	steps	double limit: 9 -> 18	sure	arg0->m_timer24 >= 9
+4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray1	m_alpha m_fade m_fadeAcc	step	Same: fade that grows each step	per step	halve step: fade / 2 and its growth / 4	sure	(unsigned short)p->m_fade + p->m_fadeAcc
+4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray1	m_pos m_grav m_rot	step	Drops fly, fall and turn	units per step	halve step: way and turn / 2, m_grav / 2	sure	p->m_vel.y += p->m_grav
+4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray1	m_speed	easing	Drops slow down by 0.975 per step	part per step	new factor: 0.9874	sure	p->m_speed *= 0.975f
+4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray2	m_age m_unk24	timer	Blood jet: drops fade from step 17, a new drop every second step until m_unk28	steps	double limit: 17 -> 34, & 1 -> & 3, m_unk28 x 2	sure	p->m_age >= 17
+4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray2	m_alpha m_fade m_fadeAcc	step	Same fade as above	per step	halve step: fade / 2 and its growth / 4	sure	(unsigned short)p->m_fade + p->m_fadeAcc
+4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray2	m_pos m_grav m_rot	step	Drops fly, fall and turn	units per step	halve step: way, turn and m_grav / 2	sure	p->m_vel.y += p->m_grav
+4	src/unk/Eff0.cpp	liveExec__14EffBloodSpray2	m_speed	easing	Drops slow down by 0.95 per step	part per step	new factor: 0.9747	sure	p->m_speed *= 0.95f
+4	src/unk/Eff0.cpp	func_0016BEDC	speed	easing	Start speed of each new drop, 0.95 smaller by its place in the round	per drop	nothing: a loop over the place, not steps	sure	speed *= 0.95f
+4	src/unk/Eff0.cpp	liveExec__13EffBloodStay1	m_age m_unkBC	timer	Blood pool: grows 121 steps, stays until m_unkBC	steps	double limit: 121 and m_unkBC, and the 120 in its draw	sure	step >= 121
+4	src/unk/Eff0.cpp	liveExec__13EffBloodStay1	m_alpha	step	Same: fades by 0.01 per step	per step	halve step: 0.005	sure	arg0->m_alpha -= 0.01f
+4	src/unk/Eff0.cpp	liveExec__13EffBloodStay2	m_4C8	step	Blood trail: a new piece by distance walked	distance	nothing: goes by distance, not by steps	sure	obj->m_4BC <= len
+4	src/unk/Eff0.cpp	liveExec__17EffBloodStay3Prim	m_age	timer	Blood drop on the floor lasts 165 steps	steps	double limit: 0xA5 -> 0x14A, and the fade in its draw	sure	temp_v0 < 0xA5
+4	src/unk/Eff0.cpp	liveExec__10EffBreath1	m_unk70	timer	Cold breath every 70 steps	steps	double limit: 70 -> 140 and 0x37 -> 0x6E	sure	(arg0->m_unk70 + 1) % 70
+4	src/unk/Eff0.cpp	liveExec__10EffBreath1	m_unk188 m_unk184	step	Same: comes in by 0.06 and goes by 0.015 per step	per step	halve step: 0.03 and 0.0075	sure	arg0->m_unk188 = -0.015f
+4	src/unk/Eff0.cpp	liveExec__10EffBreath1	m_unk190 m_unk18C	step	Same: the cloud grows faster and faster	per step	halve step: the growth m_unk190 by 0.015 / 4 per step, or run it every second step	sure	arg0->m_unk18C += g
+4	src/unk/Eff0.cpp	func_0016E438	m_unk180	timer	Same: remembers the mouth's place of the last 8 steps to draw the cloud	steps	every second step, or the cloud is half as long	sure	(index + 1) % 8
+4	src/unk/Eff0.cpp	liveExec__15EffBreath1Space	m_unk250	timer	Looks which actors need breath, 8 of them each step	steps	nothing: a round every 16 steps; only the start is up to a quarter second sooner	sure	++arg0->m_unk250 & 0xF
+4	src/unk/EffBreath2Prim.cpp	liveExec__10EffBreath2	m_unk48	modulo	Spit or spray: makes a puff in 5 of every 8 steps, until m_unk4C	steps	double limit: test every second step, m_unk4C x 2	sure	(0xDA >> (frame & 7)) & 1
+4	src/unk/EffBreath2Prim.cpp	EffBreath2Prim__vfunc_05	m_vel m_pos	step	A puff flies and falls	units per step	halve step: way / 2 and fall / 2	sure	arg0->m_vel.y += arg0->m_unk58 * 0.5f
+4	src/unk/EffBreath2Prim.cpp	EffBreath2Prim__vfunc_05	drag	easing	Same: air slows it	part per step	new factor: square root of drag	sure	1.0f - arg0->m_unk58 * 0.025f
+4	src/unk/EffBreath2Prim.cpp	EffBreath2Prim__vfunc_05	m_size	step	Same: grows 2.5 per step	units per step	halve step: 1.25	sure	arg0->m_size += 2.5f
+4	src/unk/EffBreath2Prim.cpp	liveExec__16EffBreath2Ground	m_age m_life	timer	Its stain on the floor	steps	double limit: m_life and the 0xF	sure	++arg0->m_age >= arg0->m_life
+4	src/unk/EffFire1.cpp	liveExec__8EffDust2	m_prims	timer	Keeps 12 grains of dust in the air	count	nothing	sure	loop over 12
+4	src/unk/EffFire1.cpp	liveExec__12EffDust2Prim	m_age	timer	A grain lasts 150 steps; its draw fades it in parts of 30	steps	double limit: 0x96 -> 0x12C, and 30 -> 60 in the draw	sure	temp_v0 < 0x96
+4	src/unk/EffFire1.cpp	liveExec__12EffDust2Prim	m_pos	step	A grain rises 0.025 per step	units per step	halve step	sure	arg0->m_pos.y + -0.024999998975545168f
+4	src/unk/EffFire1.cpp	liveExec__8EffFire1	m_intensity	step	Flicker of a flame: down 0.25 per step, up 0.75 by a pattern	per step	every second step	sure	arg0->m_intensity + -0.25f
+4	src/unk/EffFire1.cpp	liveExec__8EffFire1	m_tick	modulo	Same: reads the pattern, one place every second step	steps	every second step	sure	((*(volatile unsigned int *)&arg0->m_tick) >> 1) % 96U
+4	src/unk/EffFire1.cpp	liveExec__8EffFire2	m_tick	timer	Picture number of a second flame, used in its draw	steps	every second step	sure	arg0->m_tick + 1
+4	src/unk/EffFire1.cpp	liveExec__7EffFog1	m_tick	modulo	Fog bank: a round of 540 steps, faded in the draw in parts of 60	steps	double limit: 540 -> 1080, 45 -> 90 and 60 -> 120	sure	(arg0->m_tick + 1) % 540
+4	src/unk/EffFire1.cpp	EffFog1__vfunc_08	m_pos m_unk64	step	Same: drifts by m_unk64 each time it is drawn	units per draw	halve step: m_unk64 / 2; it moves in the draw, so it also runs on when only drawing goes on	sure	arg0->m_pos.x += mat.m[0][0] * arg0->m_unk64
+4	src/unk/EffFire1.cpp	EffFog2__vfunc_05	m_tick	modulo	Mist: a new puff every 30 steps	steps	double limit: 30 -> 60	sure	arg0->m_tick % 30 == 0
+4	src/unk/EffFire1.cpp	EffFog2Prim__vfunc_05	m_tick m_life m_moveFrames	timer	One puff: rises over m_moveFrames, lasts m_life	steps	double limit: both, set in EffFog2Prim__vfunc_02	sure	++arg0->m_tick >= arg0->m_life
+4	src/unk/EffFire1.cpp	EffFog2Prim__vfunc_05	m_speed m_from	step	Same: drifts on by m_speed per step	units per step	halve step: m_speed / 2	sure	func_00237360(&d.x, &d.x, arg0->m_speed)
+4	src/unk/EffFire1.cpp	EffFog2Prim__vfunc_08	m_tick	timer	Same: turns, fades over 30 steps and flickers in parts of 20 in its draw	steps	double limit: 30, 80 and 20 x 2, and 0.0052 / 2	sure	arg0->m_tick / 30.0f
+4	src/unk/EffFire1.cpp	liveExec__7EffFog3	m_tick m_interval	timer	Tries to start a weak or strong fog every 30 or 180 steps	steps	double limit: 0x1E and 0xB4; its delay of 0x96 is covered by exec__4Eff0	sure	(temp_v0 % arg0->m_interval) == 0
+4	src/unk/EffLight2.cpp	func_00173380	m_frame	timer	Footprint of light fades over 20 steps	steps	double limit: -0.05 -> -0.025	sure	(float)frame * -0.049999997951090336f
+4	src/unk/EffLight2.cpp	liveExec__12EffFoot2Prim	m_frame	timer	Wet or bloody footprint lasts 180 steps, fades from 165	steps	double limit: 0xB4 and 0xA5, and the fade in its draw	sure	frame < 0xB4
+4	src/unk/EffLight2.cpp	liveExec__11EffGeneric1	m_curFrame	timer	Effects made of a model and its motion (many): 60 frames per second of their file, so they play at half speed today	frames / 60, one per step	every second step: keep today's speed; the half frames can be drawn from the same motion	sure	self->m_curFrame++
+4	src/unk/EffLight2.cpp	liveExec__11EffGeneric1	m_du m_dv	step	Same: textures that slide	file value / 60 per step	halve step: / 120	sure	c->m_du / 60.0f
+4	src/unk/EffLight2.cpp	liveExec__9EffLight1	m_frame	modulo	Lamp flickers every 3 steps in its draw	steps	every second step	sure	self->m_frame++
+4	src/unk/EffLight2.cpp	liveExec__9EffLight2	m_frame	modulo	Lamp flickers every 4 steps in its draw	steps	every second step	sure	self->m_frame++
+4	src/unk/EffLight2.cpp	EffLight3__vfunc_05	m_unk388 m_unk38C	timer	Lightning every 90 to 210 steps	steps	double limit: 0x78, 0x5A, and 0x10 and & 3 inside	sure	++self->m_unk388 >= self->m_unk38C
+4	src/unk/EffLight2.cpp	EffLight3__vfunc_05	m_unk378 m_unk37C	timer	Flash dies over 5 steps, its glow over 30	steps	double limit: 5 -> 10 and 0x1E, 30.0 -> 60	sure	self->m_unk378 / 5.0f
+4	src/unk/EffLight2.cpp	EffLight3__vfunc_02	m_unk38C	timer	First lightning after up to 120 steps	steps	double limit	sure	self->m_unk388 + (effRand() * 0x78) / 255
+4	src/unk/EffLight2.cpp	liveExec__12EffFindItem1	m_phase	modulo	Glint of a thing that can be taken, a round of 45 steps	steps	double limit: 45 -> 90 (fits in its byte), and its draw	sure	(int)(self->m_phase + 1) % 45
+4	src/unk/EffWater1.cpp	liveExec__15EffMuzzleFlash1	m_smoke	step	Smoke of a shot rises 2.25 and turns 1.5 degrees per step	per step	halve step	sure	arg0->m_smoke.m_offsetY -= 2.25f
+4	src/unk/EffWater1.cpp	func_00178C54	m_alpha m_alphaVel	step	Flash and smoke fade faster and faster	per step	halve step: speed / 2 and its growth / 4	sure	(short)(arg2 + temp)
+4	src/unk/EffWater1.cpp	func_00178C54	m_size	step	Flash and smoke grow by 20 or 2.5 per step	units per step	halve step	sure	arg1->m_size + fparg0
+4	src/unk/EffWater1.cpp	liveExec__10EffReload1	m_frame	timer	Loading the gun: motion of its parts at 60 frames per second of the file, half speed today	frames / 60, one per step	double limit: / 60 -> / 120, also in its draw	sure	(float)temp_v0 / 60.0f
+4	src/unk/EffWater1.cpp	EffSteam1__vfunc_05	m_timer24 m_period m_minTime	timer	Steam from a pipe: a puff every 3 steps while it blows	steps	double limit: m_period and m_minTime x 2, 3 -> 6	sure	(arg0->m_timer24 + 1) % arg0->m_period
+4	src/unk/EffWater1.cpp	liveExec__13EffSteam1Prim	m_alphaVel	step	One puff comes and goes	per step	halve step: 0.07 -> 0.035 and the start value	sure	arg0->m_fadeSpeed * -0.06999999471008778f
+4	src/unk/EffWater1.cpp	liveExec__13EffSteam1Prim	m_vel	easing	Same: air slows it by 0.95 per step	part per step	new factor: 0.9747, and way / 2	sure	func_00237360((float *)temp_s1, (float *)temp_s1, 0.95f)
+4	src/unk/EffWater1.cpp	liveExec__13EffSteam1Prim	m_size	step	Same: grows 4.5 per step	units per step	halve step: 2.25	sure	arg0->m_size + 4.5f
+4	src/unk/EffWater1.cpp	liveExec__9EffSteam2	m_wait	timer	Slow steam: a puff every 180 to 210 steps (-0x4C in a byte)	steps, one byte	every second step: the doubled count does not fit in the byte	sure	arg0->m_wait = (effRand() * 0x1E) / 255 - 0x4C
+4	src/unk/EffWater1.cpp	liveExec__13EffSteam2Prim	m_age	timer	One puff lasts 150 steps	steps, one byte	every second step: 300 does not fit in the byte	sure	(unsigned int)(temp_v1 & 0xFF) >= 0x96U
+4	src/unk/EffWater1.cpp	liveExec__13EffSteam2Prim	m_pos	step	Same: rises	units per step	halve step: / 30 -> / 60	sure	(arg0->m_scale * -0.09999999590218067f) / 30.0f
+4	src/unk/EffWater1.cpp	liveExec__9EffCloud1	m_tick m_moveDur m_totalDur	timer	Smoke bank drifts for m_moveDur steps, starts again after m_totalDur	steps	double limit: both, and the 60 of its draw	sure	temp_a1 < arg0->m_moveDur
+4	src/unk/EffWater1.cpp	liveExec__9EffCloud1	m_vel	step	Same: drift	units per step	halve step	sure	arg0->m_pos.x += arg0->m_vel.x
+4	src/unk/EffWater1.cpp	liveExec__9EffWater1	m_scrollU m_scrollV	step	Water surface flows; written for 30 steps a second	part per step, value / 30	halve step: / 60	sure	arg0->m_scrollU / 30.0f
+4	src/unk/EffWater1.cpp	liveExec__9EffWater3	m_speedY	step	Drops of rain or a leak fall	units per step	halve step	sure	var_s0->y += arg0->m_speedY
+4	src/unk/EffWater1.cpp	liveExec__9EffWater3	0.5f	step	Same: rings rise 0.5 per step	units per step	halve step: 0.25	sure	var_s0->y += -0.5f
+4	src/mag/magscenefocus.cpp	func_00140390	m_speed	step	Sky turns: angle per step worked out for 30 steps a second	radians per step	halve step: in calcAngleSpeed or here	sure	calcAngleSpeed(acosf(func_00237580(v0, v1)), cross[1], dur); dur doubled by dur += dur
+4	src/mag/magscenefocus.cpp	func_0014062C	m_speed	step	Turns the sky by that angle	radians per step	nothing: follows func_00140390	sure	obj->m_tenkyu.m_speed[j]
+4	src/unk/MagLifeWindowDebug.cpp	func_00143FD0	m_frame m_frames	timer	Fog of a scene goes from one setting to another	steps, from the disc	double limit: m_frames where it is set	sure	(float)arg0->m_fogBlock.m_frame / (float)arg0->m_fogBlock.m_frames
+4	src/mag/maglifefadekey.cpp	live__12MagLifeFader	m_time m_count	timer	Fade of the whole picture	steps	nothing if func_00131184 and func_001311BC double their count	sure	++self->m_time < self->m_count
+4	src/mag/maglifewindow.cpp	live__18MagLifeFadeKeyHole	m_time m_count	timer	Keyhole that opens or closes on the picture	steps	double limit: m_count where it is set	sure	++self->m_time > self->m_count
+4	src/mag/magscenerender.cpp	func_0013AD24	m_unk08	timer	Debug or effect strips live for m_unk08 draws	draws	double limit: where it is set	likely	--scene->m_strip[i].m_sub.m_unk08 <= 0; counted in the draw
+4	src/mag/magscenerender.cpp	func_00139B4C	m_shadow_count	timer	Shadow goes over from one lamp to the next in 60 draws: 30 out, 30 in	draws	double limit: 30 -> 60 and 60 -> 120	sure	(float)(30 - count) / 30.0f; stepShadowCount counts in the draw
+5	src/unk/0018BD94.cpp	func_0018BD94	func_0018D1E8	step	Sprite sheets of all menus, dialogue bars, name plates and the title move while they are DRAWN: this draw function steps each sprite	draws	every second step: one test here keeps all sprite rows below right; for smooth menus use those rows instead	sure	calls func_0018D1E8, func_0018D640, func_0018DAFC and func_0018E05C from the draw
+5	src/unk/0018BD94.cpp	func_0018D1E8	m_frames m_velocity m_acceleration	step	A sprite slides to its place	1/16 pixels per draw	halve step: m_frames x 2, m_velocity / 2, m_acceleration / 4, cap 8.0 -> 4.0	sure	arg1->m_velocity[0] > 8.0
+5	src/unk/0018BD94.cpp	func_0018CA98	t	step	Works out the push a sprite needs to cover a way in t steps	steps	double at call	sure	(t * t + t) * 0.5f
+5	src/unk/0018BD94.cpp	func_0018CC54	temp_f1	step	Even slide of a sprite over a number of steps	steps	double at call	sure	(float)((arg4->x >> 4) - (arg3->x >> 4)) / temp_f1
+5	src/unk/0018BD94.cpp	func_0018CEEC	arg2	step	Same, with plain numbers	steps	double at call	sure	(arg4[0] - arg3[0]) / (float)arg2
+5	src/unk/0018BD94.cpp	func_0018D640	m_frame	timer	A sprite's pictures change after m_frame draws	draws, from the sheet	double limit: when m_frame is loaded	sure	arg1->m_frame--
+5	src/unk/0018BD94.cpp	func_0018DAFC	m_colorFrames	timer	A sprite fades from one colour to another	draws	double limit: m_colorFrames where it is set	sure	arg1->m_colorFrames--
+5	src/unk/0018BD94.cpp	func_0018E05C	m_time	timer	A sprite shows or hides for m_time draws	draws, from the sheet	double limit: when m_time is loaded	sure	arg1->m_time--
+5	src/unk/0018BD94.cpp	func_0018BEF8	m_frame	modulo	Picks one of two buffers	steps	nothing: has to alternate every step	sure	(MagSystem::m_current_system->m_frame & 1) ? 0 : 0xE00
+5	src/mag/maglifewindow.cpp	live__13MagLifeWindow	m_unk80	timer	Text window stays m_unk80 steps	steps	double limit: where m_unk80 is set	sure	self->m_unk80--
+5	src/mag/maglifewindow.cpp	render__13MagLifeWindowP20tag_I3dRenderStage_s	m_fade_alpha m_fade_step m_fade_time	step	Text window fades while it is DRAWN	per draw, draws	halve step: m_fade_step / 2 and m_fade_time x 2, both set in func_0012FE68 and func_0012FEF8	sure	self->m_fade_alpha += self->m_fade_step
+5	src/unk/001A6830.cpp	func_001A98FC	m_unk4DB8	timer	Title: logos wait 60 steps each, then stay for a table of times	steps	double limit: 60 -> 120 and the table D_002A8418	sure	self->m_unk4DB8 >= D_002A8418[self->m_unk4DBC]
+5	src/unk/001A6830.cpp	func_001A98FC	m_unk4DB8 1800	timer	Title goes back to the film after 60 seconds	steps	double limit: 1800 -> 3600	sure	++self->m_unk4DB8 > 1800
+5	src/unk/001A6830.cpp	func_001A98FC	m_unk4DB8 7	timer	Wait of 8 steps for the fade out	steps	double limit: 7 -> 15	sure	++self->m_unk4DB8 > 7
+5	src/unk/001A6830.cpp	func_001A98FC	m_unk4DB8 20	sync	End of the title film: 60 or 20 steps of fading	steps, 60 a second here	nothing: the film runs at rate 1	sure	++self->m_unk4DB8 > 20 in state 21, beside a test that the film has ended
+5	src/unk/001A6830.cpp	func_001A98FC	func_0017F308	sync	Sound fades of 60 and 20 steps that go with it	steps, 60 a second here	nothing	sure	func_0017F308(&D_007B2580, 60)
+5	src/unk/001A6830.cpp	func_001A98FC	titleRate	sync	Puts the step rate back to 2 after the title film	vsyncs	halve step: 2 -> 1	sure	titleRate(2)
+5	src/unk/001A6830.cpp	func_001AA248	m_unk4DB8	timer	Waits of 8 and 31 steps for fades in the start menu	steps	double limit: 8 -> 16 and 31 -> 62	sure	++self->m_unk4DB8 >= 31
+5	src/unk/001A6830.cpp	func_001AA7D0	m_unk4DB8	timer	Wait of 16 steps for a fade	steps	double limit: 16 -> 32	sure	++self->m_unk4DB8 >= 16
+5	src/unk/001A6830.cpp	func_001AABB4	m_v_rate	sync	A film played from a menu: rate 1 and back	vsyncs	halve step: the way back, 2 -> 1	sure	int rate = 2
+5	src/unk/001A6830.cpp	func_001AB04C	titleRate	sync	Film chosen from a list of the title: rate 1 and back	vsyncs	halve step: the way back, 2 -> 1	sure	titleRate(2)
+5	src/unk/001A6830.cpp	func_001AE330	m_v_rate	sync	Film gallery: rate 1 and back	vsyncs	halve step: the way back, 2 -> 1	sure	int v = 2
+5	src/unk/001A6830.cpp	func_001AC5B0	m_config	pad	Option bars move one place each repeat of the pad	repeats	nothing: follows BedPad's repeat	likely	self->m_config[7]++
+5	src/unk/001A6830.cpp	func_001B113C	m_shown	step	Bars of health and so on in the item menu run by 1 point per step to their new value	points per step	every second step	sure	arg0->m_shown[i]++
+5	src/unk/001A6830.cpp	func_001B113C	m_unk2464	timer	Item menu: opens over 60 steps (any key skips it), and its first help text comes on step 150	steps	double limit: 0x3B, 0x3C, 0x96 and 0x4650; or count every second step, but then the two tests for an exact number hold twice	sure	arg0->m_unk2464 == 0x96 && arg0->m_unk2494 == 0
+5	src/unk/001A6830.cpp	func_001AC5B0	m_frames	timer	Options: wait of 71 steps at the start	steps	double limit: 70 -> 141	sure	frames++ <= 70
+5	src/unk/001A6830.cpp	func_001B5C20	m_unk2468	timer	Bullets are loaded one by one, every 3 steps, with a click	steps	double limit: 3 -> 6	sure	--arg0->m_unk2468 <= 0
+5	src/unk/001B64C4.cpp	func_001BA3A0	m_fadeTimer	timer	Fade of 10 steps when an item is looked at	steps	double limit: 0xA -> 0x14	sure	self->m_fadeTimer-- <= 0
+5	src/unk/mnuBase.cpp	func_00193A1C	m_len	timer	Length of the page and map motions, worked out for 30 steps a second	steps	double limit: 30.0 -> 60.0; every menu of this family follows	sure	anim->m_len = (int)(func_0022E958((void *)anim->m_unk00) * 30.0f)
+5	src/unk/MnuPBook.cpp	func_0019722C	m_len	timer	Pages of the picture book turn at half speed	steps	nothing: follows func_00193A1C	sure	self->m_animSlots[i * 2].m_len *= 2
+5	src/unk/MnuPBook.cpp	func_00197D28	m_frame m_len	timer	Turns the pages	steps	nothing: follows m_len	sure	p->m_frame++
+5	src/unk/MnuPBook.cpp	func_00197A74	m_unk8B8	modulo	Arrow that blinks: 3 pictures, 2 steps each	steps	double limit: 300 -> 600, and >> 1 -> >> 2 in the draw	sure	(int)(((unsigned int)arg0->m_unk8B8 + 1) % 300U)
+5	src/unk/MnuPBook.cpp	func_00195430	m_unk140	modulo	Map: count of 12 steps while the map stands still, 0 while it moves (sets when it blinks, by its use in the draw)	steps	double limit: 12 -> 24 and its reader	likely	(arg0->m_unk140 + 1) % 12
+5	src/unk/MnuPBook.cpp	func_00195430	16.0f	step	Map: stick or cross moves the map 16 units per step	units per step	halve step: 8.0	sure	arg1->getLeftX() * 16.0f
+5	src/unk/MnuPBook.cpp	exec__6MnuMapP6BedPad	m_animFrame m_animLen	timer	Map: counts the zoom	steps	nothing: follows m_animLen	sure	temp_v1 = arg0->m_animFrame
+5	src/unk/MnuPBook.cpp	func_00195430	m_animLen m_animFrame	timer	Map: zoom of 18 steps	steps	double limit: 0x12 -> 0x24	sure	arg0->m_animLen = 0x12
+5	src/unk/MnuPBook.cpp	func_00196790	m_animFrame m_animLen	timer	Same: soft start and end of the zoom	part of its length	nothing: follows m_animLen	sure	((float)arg0->m_animFrame * 180.0f) / (float)arg0->m_animLen
+5	src/unk/MnuDiary.cpp	func_00199714	m_frame m_len	timer	Turns the pages of the diary	steps	nothing: follows func_00193A1C	sure	pg->m_frame = ++frame
+5	src/unk/MnuDiary.cpp	func_0019946C	m_unk8B4	modulo	Arrow that blinks, as in the picture book	steps	double limit: 300 -> 600, and >> 1 -> >> 2 in the draw	sure	(arg0->m_unk8B4 + 1) % 300U
+5	src/unk/MnuDiary.cpp	func_0019CEAC	m_timer	timer	Storage box: a change on step 10	steps	double limit: 0xA -> 0x14	sure	arg0->m_timer == 0xA
+5	src/unk/MnuDiary.cpp	func_0019FBC8	m_unk1578	timer	Storage box: wait of 10 steps	steps	double limit: 0xA -> 0x14	sure	self->m_unk1578 = 0xA
+5	src/mnu/mnudlg.cpp	func_001A0BE4	D_002A4524	modulo	Yes or no box: steps since the cursor moved	steps	nothing: the tree sets and counts it but never tests it	likely	D_002A4524++
+5	src/mnu/mnudlg.cpp	func_001A3C4C	m_unk68	timer	Memory card text stays at least 60 steps	steps	double limit: 0x3C -> 0x78	sure	arg0->m_unk68 = 0x3C
+5	src/mnu/mnudlg.cpp	func_001A44FC	m_unk68	timer	Same	steps	double limit: 0x3C -> 0x78	sure	arg0->m_unk68-- <= 0
+5	src/mnu/mnudlg.cpp	func_001A47F0	m_unk64	timer	Memory card: a count that goes round every 49 steps	steps	double limit: 0x31 -> 0x62	likely	arg0->m_unk64 >= 0x31
+5	src/mnu/mnusvld.cpp	func_001A5584	m_pad7EC	modulo	Save menu: chosen slot blinks every 8 steps	steps	double limit: & 7 -> & 15 and 4 -> 8	sure	(arg0->m_pad7EC[0] & 7) == 4
+5	src/mnu/mnuSelectLanguage.cpp	func_001BE110	m_unk107C	pad	Chosen language	places	nothing	sure	self->m_unk107C++; the menu number, not a step count
+5	src/mag/maglifemenusp.cpp	processPad__18MagLifeMenuSpecialRC6BedPad	m_unk64	pad	Test menu: numbers change with each repeat of the pad	repeats	nothing: follows BedPad's repeat	likely	self->m_unk64[self->m_unk54] += 0x1000
+5	src/mag/maglifemenusp.cpp	render__18MagLifeMenuSpecialP20tag_I3dRenderStage_s	m_unk58	step	Test menu: values run to the chosen ones while drawn	per draw	halve step	likely	self->m_unk58[i] += 0x100
+5	src/mag/maglifemenusp.cpp	render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s	m_unk54	step	Same in the second test menu	per draw	halve step	likely	self->m_unk54[i] += 0x100
+5	src/unk/EventTestTask.cpp	EventTestTask::exec	m_unk1C	timer	Test task of the makers	steps	nothing: not part of play	likely	self->m_unk1C++
