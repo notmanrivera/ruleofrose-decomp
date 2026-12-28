@@ -418,7 +418,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         return 0;
     case 3:
         func_001D1C80(&D_007812C0, arg1, 0x19, &taskID);
-        return (func_001E7D7C(&D_007A3D80, taskID) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&D_007A3D80, taskID) == 0) ? 0 : 0xCCCCCCCC;
     case 4:
         return (scrIsRunning(&D_007A4440, arg1, 0) == 0) ? 0 : 0xCCCCCCCC;
     case 5:
@@ -437,7 +437,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
     case 7:
         return (gamIsMessageOpen(&D_007812C0) == 0) ? 0 : 0xCCCCCCCC;
     case 8:
-        return (func_001E7D7C(&D_007A3D80, D_007A356C) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&D_007A3D80, D_007A356C) == 0) ? 0 : 0xCCCCCCCC;
     case 9: {
         BedPad *pad = D_00781280;
         int bit = 1;
@@ -449,9 +449,9 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         return ((pad->m_trigger & mask) == mask) ? 0 : 0xCCCCCCCC;
     }
     case 10:
-        return (func_001E7D7C(&D_007A3D80, D_007A3564) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&D_007A3D80, D_007A3564) == 0) ? 0 : 0xCCCCCCCC;
     case 11:
-        return (func_001E7D7C(&D_007A3D80, D_007A3574) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&D_007A3D80, D_007A3574) == 0) ? 0 : 0xCCCCCCCC;
     case 12:
         if (gamExists(&D_007812C0, arg1) != 0) {
             if (D_007812C0.getACHRstat(arg1)->m_rotTaskID == -1) {
@@ -461,9 +461,9 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
         }
         return 0;
     case 13:
-        return (func_001E7D7C(&D_007A3D80, D_007A3578) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&D_007A3D80, D_007A3578) == 0) ? 0 : 0xCCCCCCCC;
     case 14:
-        return (func_001E7D7C(&D_007A3D80, D_007A357C) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&D_007A3D80, D_007A357C) == 0) ? 0 : 0xCCCCCCCC;
     case 15:
         return (D_006E9840.getScene()->isWindowOpen(D_007A353C) == 0) ? 0 : 0xCCCCCCCC;
     case 16:
@@ -527,10 +527,10 @@ extern "C" int vmMessage(int arg0, int arg1, int arg2)
         base->m_sysFlg2 = (int) (base->m_sysFlg2 | 0x80000);
         temp_v0 = (int)operator new(0x80);
         func_001F184C((TskFrameFunc *)temp_v0, 0x15, 0, 0);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, &base->m_itemUseTaskID, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, &base->m_itemUseTaskID, 0x11);
         break;
     case 21:
-        return (func_001E7D7C(&D_007A3D80, (*(int *)&D_007A3580)) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&D_007A3D80, (*(int *)&D_007A3580)) == 0) ? 0 : 0xCCCCCCCC;
     }
     return 0;
 }
@@ -770,7 +770,7 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
         } else {
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
             func_001F184C(task, 0xC, &fog, theVal2);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         }
         break;
     }
@@ -791,7 +791,7 @@ extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const
     case 60: {
         TskAttach *task = (TskAttach *)operator new(sizeof(TskAttach));
         func_001F5244(task, (unsigned int)theVal, theVal2, theName);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         break;
     }
     case 200:
@@ -938,13 +938,13 @@ extern "C" int func_00206640(unsigned int arg0, int arg1, int arg2)
         func_001FBC0C((TskCamera *)temp_v0_4, arg2, (void *)arg1);
         base11 = (int)&D_007812C0;
         base11 += offsetof(GamMan, m_camTaskID);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_4, 0, (int *)base11, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0_4, 0, (int *)base11, 0x11);
         break;
     case 0x33:
         temp_v0 = (int)&D_007812C0;
         field = &((GamMan *)temp_v0)->m_camTaskID;
-        if (func_001E7D7C(&D_007A3D80, *field) != 0) {
-            func_001E7724(&D_007A3D80, *field);
+        if (taskIsAlive(&D_007A3D80, *field) != 0) {
+            taskKill(&D_007A3D80, *field);
             *field = -1;
         }
         break;
@@ -971,8 +971,8 @@ extern "C" void requestFadeIn(MagScene *, int, int, int);
 extern "C" void gamPlacePlayer(GamMan *);
 extern "C" void trgCallAtPc(GamTrgMan *);
 extern "C" void pcPlayLastMotion(GamTrgMan *);
-extern "C" int func_001E7D7C(GamTaskMan *, int);
-extern "C" void func_001E7724(GamTaskMan *, int);
+extern "C" int taskIsAlive(GamTaskMan *, int);
+extern "C" void taskKill(GamTaskMan *, int);
 extern "C" void func_001F4184(TskSysFunc *, int, int, int);
 extern "C" int gamStoreItem(GamMan *, unsigned short, int);
 extern "C" void gamFindGunItem(GamMan *, unsigned short, int);
@@ -1092,7 +1092,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         fade[2] = theArg3;
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
         func_001F184C(task, 0x13, fade, 0);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
         break;
     }
     case 20:
@@ -1124,8 +1124,8 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
                     D_007812C0.unsetSysFlg2(0x4000);
                 } else {
                     int *taskID = sysTaskID(&D_007812C0);
-                    if (func_001E7D7C(&D_007A3D80, *taskID)) {
-                        func_001E7724(&D_007A3D80, *taskID);
+                    if (taskIsAlive(&D_007A3D80, *taskID)) {
+                        taskKill(&D_007A3D80, *taskID);
                         *taskID = -1;
                     }
                 }
@@ -1133,7 +1133,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         }
         TskSysFunc *task = (TskSysFunc *)operator new(sizeof(TskSysFunc));
         func_001F4184(task, 1, 0, theArg1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, sysTaskID(&D_007812C0), 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, sysTaskID(&D_007812C0), 0x11);
         break;
     }
     case 41:
@@ -1201,7 +1201,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
     case 101: {
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
         func_001F184C(task, 7, (void *)theArg1, 0);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
         break;
     }
     case 102:
@@ -1222,13 +1222,13 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
     case 300: {
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
         func_001F184C(task, 0xF, (void *)theArg1, 0x1E);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
         break;
     }
     case 301: {
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
         func_001F184C(task, 0x10, 0, 0x1E);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, seqEvtTaskID(&D_007812C0), 0x11);
         break;
     }
     case 32:
@@ -1237,8 +1237,8 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         break;
     case 999: {
         int *taskID = seqEvtTaskID(&D_007812C0);
-        if (func_001E7D7C(&D_007A3D80, *taskID)) {
-            func_001E7724(&D_007A3D80, *taskID);
+        if (taskIsAlive(&D_007A3D80, *taskID)) {
+            taskKill(&D_007A3D80, *taskID);
             *taskID = -1;
         }
         break;
@@ -1710,7 +1710,7 @@ extern "C" int vmDialog(unsigned int arg0, int arg1, int arg2, int arg3, int arg
         func_001F184C((TskFrameFunc *)p, 8, (void *)((int)params), 0);
         base11 = (int)&D_007812C0;
         base11 += 0x222AC;
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)p, 0, (int *)base11, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)p, 0, (int *)base11, 0x11);
         break;
     }
     case 2: {
@@ -1724,7 +1724,7 @@ extern "C" int vmDialog(unsigned int arg0, int arg1, int arg2, int arg3, int arg
         func_001F184C((TskFrameFunc *)p, 8, (void *)((int)params), 0);
         base11 = (int)&D_007812C0;
         base11 += 0x222A4;
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)p, 0, (int *)base11, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)p, 0, (int *)base11, 0x11);
         break;
     }
     case 0:
@@ -1842,7 +1842,7 @@ extern "C" int vmLoad(unsigned int arg0, unsigned int arg1, unsigned int arg2, u
         break;
     case 100: {
         GamMan *man = &D_007812C0;
-        if (func_001E7D7C(&D_007A3D80, man->m_bgLoadTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, man->m_bgLoadTaskID) == 0) {
             func_001CD7C0(man, arg1);
         }
         break;
@@ -1908,7 +1908,7 @@ extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
     case 0:
         break;
     case 1: {
-        if (D_007812C0.chkSysFlg(0x800) && func_001E7D7C(&D_007A3D80, D_007812C0.m_bgLoadTaskID) != 0) {
+        if (D_007812C0.chkSysFlg(0x800) && taskIsAlive(&D_007A3D80, D_007812C0.m_bgLoadTaskID) != 0) {
             return 0xCCCCCCCC;
         }
         GamMan *man = &D_007812C0;
@@ -1921,14 +1921,14 @@ extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
             arg.m_unk0C = 0xCCCCCCCC;
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
             func_001F184C(task, 0xB, &arg, 0);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         } else {
             gamRequestJump(man, 2, theArg, 0, -1, 0xCCCCCCCC);
         }
         break;
     }
     case 2: {
-        if (D_007812C0.chkSysFlg(0x800) && func_001E7D7C(&D_007A3D80, D_007812C0.m_bgLoadTaskID) != 0) {
+        if (D_007812C0.chkSysFlg(0x800) && taskIsAlive(&D_007A3D80, D_007812C0.m_bgLoadTaskID) != 0) {
             return 0xCCCCCCCC;
         }
         GamMan *man = &D_007812C0;
@@ -1941,7 +1941,7 @@ extern "C" int func_00208B98(unsigned int theCmd, int theArg, int theArg2)
             arg.m_unk0C = theArg2;
             TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
             func_001F184C(task, 0xB, &arg, 0);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         } else {
             gamRequestJump(man, 2, theArg, 0, -1, theArg2);
         }
@@ -2054,7 +2054,7 @@ block_21:
         func_001F184C((TskFrameFunc *)var_v0, var_a1, (void *)data6, 0);
         base11 = (int)&D_007812C0;
         base11 += 0x222AC;
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)var_v0, 0, (int *)base11, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)var_v0, 0, (int *)base11, 0x11);
         break;
     case 0: default: break;
     }
@@ -3809,8 +3809,8 @@ static inline GamSysWork *scrWork(ScrMan *theMan)
 // Ends the task in theSlot, if it runs.
 static inline void killTask(int *theSlot)
 {
-    if (func_001E7D7C(&D_007A3D80, *theSlot) != 0) {
-        func_001E7724(&D_007A3D80, *theSlot);
+    if (taskIsAlive(&D_007A3D80, *theSlot) != 0) {
+        taskKill(&D_007A3D80, *theSlot);
         *theSlot = -1;
     }
 }
@@ -3858,67 +3858,67 @@ extern "C" int vmMoveObj(unsigned int theCmd, unsigned int theOid, int theArg, u
     case 10: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind, theArg, 2, (float)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 11: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 1, theArg, 2, (float)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 12: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 5, theArg, 2, *(float *)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 13: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 3, theArg, 2, *(float *)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 14: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 4, theArg, 2, *(float *)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 20: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 2, theArg, 0, (float)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 21: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 1, theArg, 0, (float)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 22: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 6, theArg, 0, (float)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 23: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 5, theArg, 0, *(float *)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 24: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 3, theArg, 0, *(float *)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 25: {
         killTask(slot);
         TskMoveTypeGen *task = new TskMoveTypeGen(theOid, kind + 4, theArg, theMode, *(float *)theSpeed, 0.016666666f);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     }
@@ -3999,91 +3999,91 @@ extern "C" int vmWalkObj(unsigned int theCmd, unsigned int theOid, int theNum, i
         type = kind * 2;
         killTask(slot);
         TskMoveTypeRound *task = new TskMoveTypeRound(theOid, type, theNum, turn, *(float *)&theArg, *(float *)&theArg2, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 11: {
         type = kind * 2 + 1;
         killTask(slot);
         TskMoveTypeRound *task = new TskMoveTypeRound(theOid, type, theNum, turn, *(float *)&theArg, *(float *)&theArg2, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 20: {
         type = kind * 4;
         killTask(slot);
         TskMovePointPath *task = new TskMovePointPath(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 21: {
         type = kind * 4 + 1;
         killTask(slot);
         TskMovePointPath *task = new TskMovePointPath(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 22: {
         type = kind * 4 + 2;
         killTask(slot);
         TskMovePointPath *task = new TskMovePointPath(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 23: {
         type = kind * 4 + 3;
         killTask(slot);
         TskMovePointPath *task = new TskMovePointPath(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 30: {
         type = kind;
         killTask(slot);
         TskMoveSectaFindPath *task = new TskMoveSectaFindPath(theOid, theNum, 0, turn, type, 0x7F, *(float *)&theArg2, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 40: {
         type = kind * 6;
         killTask(slot);
         TskMoveSecta *task = new TskMoveSecta(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 41: {
         type = kind * 6 + 1;
         killTask(slot);
         TskMoveSecta *task = new TskMoveSecta(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 42: {
         type = kind * 6 + 2;
         killTask(slot);
         TskMoveSecta *task = new TskMoveSecta(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 43: {
         type = kind * 6 + 3;
         killTask(slot);
         TskMoveSecta *task = new TskMoveSecta(theOid, type, theNum, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 50: {
         type = kind * 6 + 4;
         killTask(slot);
         TskMoveSecta *task = new TskMoveSecta(theOid, type, 0, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 51: {
         type = kind * 6 + 5;
         killTask(slot);
         TskMoveSecta *task = new TskMoveSecta(theOid, type, theLast, theArg, *(float *)&theArg2, turn, step);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, slot, 0x11);
         break;
     }
     case 800:
@@ -4442,7 +4442,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         gamSndCommand(D_007812C0.getGamSnd(), 0x1E, theArg, 0x40, 0, -1);
         break;
     case 10:
-        if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
             gamSndPlaySeAt(D_007812C0.getGamSnd(), theArg, 1, 0, 0);
         }
         break;
@@ -4453,17 +4453,17 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         break;
     }
     case 12:
-        if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
             gamSndPlaySeAt(D_007812C0.getGamSnd(), theArg, 0, (EffVec4 *)theArg2, 0);
         }
         break;
     case 13:
-        if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
             gamSndPlaySeAt(D_007812C0.getGamSnd(), theArg, 1, 0, 0);
         }
         break;
     case 14:
-        if (func_001E7D7C(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, D_007812C0.m_movieTaskID) == 0) {
             gamSndPlaySe(D_007812C0.getGamSnd(), theArg, theArg2, theArg3, *(float *)&theArg4, theArg5, 0, 0);
         }
         break;
@@ -4533,7 +4533,7 @@ extern "C" int vmSound(unsigned int theCmd, int theArg, int theArg2, int theArg3
         req.m_unk00 = theArg;
         req.m_unk14 = theArg2;
         TskSnd *task = new TskSnd(6, &req);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
         break;
     }
     case 31:
@@ -4707,16 +4707,16 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
   {
     case 1:
       base = (int) (field2 = (int *)&D_007812C0);
-      if (func_001E7D7C(&D_007A3D80, ((GamMan *)base)->m_movieTaskID) == 0)
+      if (taskIsAlive(&D_007A3D80, ((GamMan *)base)->m_movieTaskID) == 0)
     {
       field = &((GamMan *)base)->m_movieTaskID;
       func_0017F5E8(&D_007B2580, 1);
-      if (func_001E7D7C(&D_007A3D80, *field) == 0)
+      if (taskIsAlive(&D_007A3D80, *field) == 0)
       {
         temp_v0 = (int)operator new(0x80);
         func_001F438C((TskMovie *)temp_v0, (const char *)arg1);
         prio = -1;
-        func_001E71FC(&D_007A3D80, 1, prio, 1, 0, (CmnITask *)temp_v0, 0, field, 0x11);
+        taskAdd(&D_007A3D80, 1, prio, 1, 0, (CmnITask *)temp_v0, 0, field, 0x11);
         return 0xCCCCCCCD;
       }
     }
@@ -4725,9 +4725,9 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
     case 2:
       base = (int) (&D_007812C0);
       field2 = &((GamMan *)base)->m_movieTaskID;
-      if (func_001E7D7C(&D_007A3D80, *field2) != 0)
+      if (taskIsAlive(&D_007A3D80, *field2) != 0)
     {
-      func_001E7724(&D_007A3D80, *field2);
+      taskKill(&D_007A3D80, *field2);
     }
       temp_v0 = scrWaitSteps(&D_007A4440, 5U);
       if (temp_v0 == 0)
@@ -4737,13 +4737,13 @@ extern "C" int vmMovie(unsigned int arg0, int arg1)
       return 0xCCCCCCCC;
 
     case 3:
-      return func_001E7D7C(&D_007A3D80, *((int *) (&D_007A3574)));
+      return taskIsAlive(&D_007A3D80, *((int *) (&D_007A3574)));
 
     case 4:
       temp_s0 = *((int *) (&D_007A3574));
-      if (func_001E7D7C(&D_007A3D80, temp_s0) == 0)
+      if (taskIsAlive(&D_007A3D80, temp_s0) == 0)
     {
-      return ((*((int *) (((char *) func_001E79C0(&D_007A3D80, temp_s0)) + 8))) >= 0x65) ? (0) : (0xCCCCCCCC);
+      return ((*((int *) (((char *) taskFind(&D_007A3D80, temp_s0)) + 8))) >= 0x65) ? (0) : (0xCCCCCCCC);
     }
       break;
 

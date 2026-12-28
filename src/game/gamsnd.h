@@ -226,18 +226,18 @@ void gamSndCommand(GamSndMan *, int, int, int, int, int);
 void gamSndCalcVolumes(int, void *, SND_PARAM *, int *, int *, float);
 void gamSndRemoveStreamAt(GamSndMan *, int, int);
 void gamSndRemoveSeAt(GamSndMan *, unsigned int, int);
-void func_001E7184(GamTaskMan *, GamTaskNode *);
-int func_001E71FC(GamTaskMan *, int, int, int, int, CmnITask *, void *, int *, int);
-void func_001E7340(GamTaskMan *, GamTaskNode *, int);
-void func_001E7698(GamTaskMan *, GamTaskNode *);
-int func_001E76B8(GamTaskMan *, int);
-void func_001E7724(GamTaskMan *, int);
-CmnITask *func_001E79C0(GamTaskMan *, int);
-void func_001E7C7C(GamTaskMan *, GamTaskNode *);
-void func_001E7D08(GamTaskMan *, GamTaskNode *);
-int func_001E7D7C(GamTaskMan *, int);
-void func_001E7DE8(GamTaskMan *, int);
-void func_001E7E50(GamTaskMan *, int);
+void taskInsert(GamTaskMan *, GamTaskNode *);
+int taskAdd(GamTaskMan *, int, int, int, int, CmnITask *, void *, int *, int);
+void taskCallPause(GamTaskMan *, GamTaskNode *, int);
+void taskForgetNode(GamTaskMan *, GamTaskNode *);
+int taskKillNow(GamTaskMan *, int);
+void taskKill(GamTaskMan *, int);
+CmnITask *taskFind(GamTaskMan *, int);
+void taskDelete(GamTaskMan *, GamTaskNode *);
+void taskEnd(GamTaskMan *, GamTaskNode *);
+int taskIsAlive(GamTaskMan *, int);
+void taskForgetId(GamTaskMan *, int);
+void taskNoteId(GamTaskMan *, int);
 }
 
 extern "C" void gamSndStep3D(GamSndMan *self, EffVec3 *thePos);
@@ -245,6 +245,6 @@ extern "C" void gamSndStep3D(GamSndMan *self, EffVec3 *thePos);
 struct GamTrgElem;
 extern "C" int trgListHas(GamList<GamTrgElem> *theList, int theIndex);
 
-extern "C" void func_001E7910(GamTaskMan *self, int *theTypes, int theCount);
+extern "C" void taskKillTypes(GamTaskMan *self, int *theTypes, int theCount);
 
 #endif

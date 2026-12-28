@@ -144,8 +144,8 @@ struct Tbl4_C58C0 {
 extern const Tbl4_C58C0 D_002FB920;
 extern int D_007B45C0;
 extern "C" void achrPauseTasks(ACHRstat *, int, int);
-extern "C" void func_001E747C(GamTaskMan *, int *, int);
-extern "C" void func_001E7414(GamTaskMan *, int, int);
+extern "C" void taskPauseTypes(GamTaskMan *, int *, int);
+extern "C" void taskPause(GamTaskMan *, int, int);
 static inline int &flg3F4_C5A5C(ACHRstat *p) { return p->m_damageFlg[2]; }
 static inline bool chk3F4_C5A5C(ACHRstat *p, unsigned int f) { return (flg3F4_C5A5C(p) & f) != 0; }
 extern char D_002FBB78[];
@@ -172,8 +172,8 @@ extern "C" void gamPauseTasks(GamMan *, int) throw();
 extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" void objForgetSector(ObjStat *);
-extern "C" void func_001E7544(GamTaskMan *, int);
-extern "C" void func_001E7618(GamTaskMan *);
+extern "C" void taskPauseAll(GamTaskMan *, int);
+extern "C" void taskKillAll(GamTaskMan *);
 extern "C" void func_001635E0(EmyManager *);
 extern "C" void gamSndLeaveMap(GamSndMan *);
 extern "C" void gamForgetSectors(GamMan *);
@@ -189,7 +189,7 @@ extern "C" void gamResetWorld(GamMan *);
 extern "C" void trgInit(GamTrgMan *);
 extern "C" void gamSndInit(GamSndMan *);
 extern "C" void gamHideAll(GamMan *, int);
-extern "C" void func_001E77B4(GamTaskMan *, int);
+extern "C" void taskKillType(GamTaskMan *, int);
 struct GamList16 {
     struct Node {
         Node *m_prev;
@@ -1591,7 +1591,7 @@ extern "C" void gamStepPause(GamMan *arg0)
 {
     if (arg0->chkSysFlg2(0xC)) {
         if (arg0->chkSysFlg2(4)) {
-            func_001E7544(&D_007A3D80, 1);
+            taskPauseAll(&D_007A3D80, 1);
             func_001C58B8((GamMan *)arg0, 1);
             gamFreezeEnemies(arg0, 1);
             func_00144334(0);
@@ -1599,7 +1599,7 @@ extern "C" void gamStepPause(GamMan *arg0)
         } else {
             if (gamIsFading(arg0) == 0 || arg0->chkSysFlg2(0x10)) {
                 arg0->m_sysFlg2 &= ~0x10;
-                func_001E7544(&D_007A3D80, 0);
+                taskPauseAll(&D_007A3D80, 0);
                 gamFreezeEnemies(arg0, 0);
                 func_001C58B8((GamMan *)arg0, 0);
                 func_001D3B44(arg0);
@@ -1634,8 +1634,8 @@ extern "C" int gamFreezeEnemies(GamMan *self, int arg1)
     }
 
     Tbl4_C58C0 tbl = D_002FB920;
-    func_001E747C(&D_007A3D80, (int *)&tbl, arg1);
-    func_001E7414(&D_007A3D80, D_007B45C0, arg1);
+    taskPauseTypes(&D_007A3D80, (int *)&tbl, arg1);
+    taskPause(&D_007A3D80, D_007B45C0, arg1);
     if (arg1 == 1) {
         self->setSysFlg2(0x10000);
     } else {
@@ -1684,7 +1684,7 @@ extern "C" void gamPauseTasks(GamMan *self, int mode) throw()
     gamSndFadeOutKept(self->getGamSnd(), 0);
     self->m_sysFlg2 &= ~(8);
     GamPausedTaskTypes types = D_002FB930;
-    func_001E747C(&D_007A3D80, types.m_types, 1);
+    taskPauseTypes(&D_007A3D80, types.m_types, 1);
     self->setSysFlg2(0x100000);
     switch (mode) {
     case 1:
@@ -1704,10 +1704,10 @@ extern "C" void gamEndItemUse(GamMan *arg0, int arg1)
     D_007B205C->m_evtKind = -1;
     gamControlOff((GamMan *)&D_007812C0, 0x2000);
     D_007812C0.unsetSysFlg2(0x80);
-    if ((arg0->chkSysFlg2(0x80000)) && (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_itemUseTaskID) == 0)) {
+    if ((arg0->chkSysFlg2(0x80000)) && (taskIsAlive((GamTaskMan *)&D_007A3D80, arg0->m_itemUseTaskID) == 0)) {
         int temp_v0 = (int)__builtin_new(0x80);
         func_001F184C(reinterpret_cast<TskFrameFunc *>(temp_v0), 0x15, 0, 0);
-        func_001E71FC((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, (int *)&arg0->m_itemUseTaskID, 0x11);
+        taskAdd((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, (CmnITask *)temp_v0, 0, (int *)&arg0->m_itemUseTaskID, 0x11);
     }
 }
 
@@ -4087,9 +4087,9 @@ extern "C" void gamEndWorld(GamMan *arg0)
     gamResetWorld(arg0);
     gamHideAll(arg0, 1);
     gamDropObjects(arg0);
-    func_001E77B4(&D_007A3D80, 0x13);
-    func_001E77B4(&D_007A3D80, 0x14);
-    func_001E77B4(&D_007A3D80, 5);
+    taskKillType(&D_007A3D80, 0x13);
+    taskKillType(&D_007A3D80, 0x14);
+    taskKillType(&D_007A3D80, 5);
     GamList16 *list = (GamList16 *)arg0->m_statList;
     if (list->size() != 0) {
         list->clear();
@@ -4632,7 +4632,7 @@ extern "C" void gamRequestJump(GamMan *arg0, int arg1, int arg2, int arg3, int a
                 arg0->m_unk21F80 = -1;
                 break;
             }
-            func_001E7544(&D_007A3D80, 1);
+            taskPauseAll(&D_007A3D80, 1);
 #ifdef ROR_ENHANCE
             ror_enhance_jump();
 #endif
@@ -4678,7 +4678,7 @@ extern "C" void gamStepJump(GamMan *self)
             gamDoJump(self);
             self->unsetSysFlg2(2);
         } else if (flg & 1) {
-            if (func_001E7D7C((GamTaskMan *)&D_007A3D80, self->m_bgLoadTaskID) != 0) {
+            if (taskIsAlive((GamTaskMan *)&D_007A3D80, self->m_bgLoadTaskID) != 0) {
                 self->unsetSysFlg2(1);
             }
         }
@@ -4781,7 +4781,7 @@ extern "C" void gamDoJump(GamMan *self)
         sysWork()->m_unk08 = self->m_unk21F80;
     }
     gamControlOn(self, 2);
-    func_001E7544(&D_007A3D80, 0);
+    taskPauseAll(&D_007A3D80, 0);
 #ifdef ROR_ENHANCE
     ror_enhance_arrive();
 #endif
@@ -4948,7 +4948,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
 
     switch (mode) {
     case 2:
-        func_001E7618(&D_007A3D80);
+        taskKillAll(&D_007A3D80);
         if (self->m_sysFlg2 & 0x10000000) {
             gamSetPc(self, 0x50000001);
             gamSetDog(self, 0x50800002);
@@ -4977,7 +4977,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
         break;
     case 0:
     case 1:
-        func_001E7618(&D_007A3D80);
+        taskKillAll(&D_007A3D80);
         func_001635E0(&D_007B2140);
         self->m_callBackMenu[1] = 0;
         self->m_callBackMenu[0] = 0;
@@ -5278,7 +5278,7 @@ extern "C" void gamDropEnemies(GamMan *self)
     extern const int D_002FBFD0[];
     Tbl3 tbl = *(const Tbl3 *)D_002FBFD0;
 
-    func_001E7910(&D_007A3D80, (int  *)&tbl, 2);
+    taskKillTypes(&D_007A3D80, (int  *)&tbl, 2);
 
     it = self->m_achrList.begin();
     last = self->m_achrList.end();
@@ -5378,19 +5378,19 @@ extern "C" void gamShowMessage(GamMan *arg0, const char *arg1, int arg2, int arg
 {
     TskMsgMan *temp_v0;
 
-    if (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID) != 0) {
-        func_001E7724((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID);
+    if (taskIsAlive((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID) != 0) {
+        taskKill((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID);
         arg0->m_msgTaskID = -1;
     }
     temp_v0 = (TskMsgMan *)__builtin_new(sizeof(TskMsgMan));
     func_001F4A24(temp_v0, arg1, arg2, &arg0->m_msgRect, 1, arg0->m_msgMode, arg3);
-    func_001E71FC((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, temp_v0, 0, (int *)&arg0->m_msgTaskID, 0x11);
+    taskAdd((GamTaskMan *)&D_007A3D80, 1, -1, 1, 0, temp_v0, 0, (int *)&arg0->m_msgTaskID, 0x11);
 }
 
 extern "C" void gamCloseMessage(GamMan *arg0)
 {
-    if (func_001E7D7C((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID) != 0) {
-        func_001E7724((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID);
+    if (taskIsAlive((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID) != 0) {
+        taskKill((GamTaskMan *)&D_007A3D80, arg0->m_msgTaskID);
         arg0->m_msgTaskID = -1;
     }
     arg0->m_msgMode = 0;
@@ -5402,7 +5402,7 @@ extern "C" int gamIsMessageOpen(GamMan *self)
     register int var_s1 PS2_REG("$17") = 0;
     int temp_v0;
 
-    if (func_001E7D7C(&D_007A3D80, self_reg->m_msgTaskID) == 0) {
+    if (taskIsAlive(&D_007A3D80, self_reg->m_msgTaskID) == 0) {
         temp_v0 = self_reg->m_sysMsgHND;
         if (temp_v0 != -1) {
             if (D_006E9840.getScene()->isWindowOpen(temp_v0) != 0) {
@@ -5976,7 +5976,7 @@ extern "C" void gamStartCollisionGrow(GamMan *arg0, ACHRstat *arg1, float fparg0
         tagColParam::Quad *q = &sp30;
         int flag = 0;
         bool other = q->m_type != 2;
-        if (other || func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) != 0) {
+        if (other || taskIsAlive((GamTaskMan *)&D_007A3D80, *s2) != 0) {
             flag = 1;
         }
         if (flag == 0) {
@@ -5987,14 +5987,14 @@ extern "C" void gamStartCollisionGrow(GamMan *arg0, ACHRstat *arg1, float fparg0
             sp60.m_colScaleDist = fparg0;
             sp60.m_col = *(tagColParam *)&sp30;
             arg1->m_colPrm = *(tagColParam *)&sp30;
-            if (func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) != 0) {
+            if (taskIsAlive((GamTaskMan *)&D_007A3D80, *s2) != 0) {
                 if (arg2 == 0) {
-                    static_cast<TskSeqEvent *>(func_001E79C0(&D_007A3D80, *s2))->set_col_scale_dist(fparg0);
+                    static_cast<TskSeqEvent *>(taskFind(&D_007A3D80, *s2))->set_col_scale_dist(fparg0);
                 }
-            } else if (func_001E7D7C((GamTaskMan *)&D_007A3D80, *s2) == 0) {
+            } else if (taskIsAlive((GamTaskMan *)&D_007A3D80, *s2) == 0) {
                 TskSeqEvent *obj = static_cast<TskSeqEvent *>(operator new(sizeof(TskSeqEvent)));
                 func_001F47F0(obj, arg1->m_oid, 0, &sp60);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, obj, 0, s2, 0x11);
+                taskAdd(&D_007A3D80, 1, -1, 1, 0, obj, 0, s2, 0x11);
             }
         }
     }
@@ -6098,7 +6098,7 @@ extern "C" int gamClearObjFlag(GamMan *self, unsigned int oid, int flags)
         if (flags & 0x40) {
             func_001D5DA0(self, oid);
             actor->setFlg(0x10000080);
-            func_001E7724(&D_007A3D80, actor->m_unk3E8);
+            taskKill(&D_007A3D80, actor->m_unk3E8);
         }
         if (flags & 0x10000000) {
             objUpdateSector((ObjStat *)actor);

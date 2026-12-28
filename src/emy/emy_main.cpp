@@ -1175,11 +1175,11 @@ EmyMain::~EmyMain()
             ((void (*)(char *, int))entry->m_pfn)((char *)out + entry->m_delta, 3);
         }
     }
-    if (func_001E7D7C(&D_007A3D80, m_unk1F4) != 0) {
-        func_001E7724(&D_007A3D80, m_unk1F4);
+    if (taskIsAlive(&D_007A3D80, m_unk1F4) != 0) {
+        taskKill(&D_007A3D80, m_unk1F4);
     }
-    if (func_001E7D7C(&D_007A3D80, m_unk1FC) != 0) {
-        func_001E7724(&D_007A3D80, m_unk1FC);
+    if (taskIsAlive(&D_007A3D80, m_unk1FC) != 0) {
+        taskKill(&D_007A3D80, m_unk1FC);
     }
 }
 
@@ -1459,9 +1459,9 @@ extern "C" int func_00164508(EmyMain *self, const NorInitParam *theParam)
     self->m_motSpeed = func_001044B8(speed * 0.9f, speed * 1.1f);
     heapFree(param);
     self->m_moveTask = new TskEnemyMove;
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, self->m_moveTask, 0, &self->m_unk1F4, 0x11);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_moveTask, 0, &self->m_unk1F4, 0x11);
     self->m_turnTask = new TskEnemyTurn;
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, self->m_turnTask, 0, &self->m_unk1FC, 0x11);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, self->m_turnTask, 0, &self->m_unk1FC, 0x11);
     return 0;
 }
 

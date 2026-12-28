@@ -602,7 +602,7 @@ extern "C" int func_001F2EC4(TskFrameFunc *arg0)
     return 0;
 }
 
-extern "C" void func_001E7544(GamTaskMan *, int);
+extern "C" void taskPauseAll(GamTaskMan *, int);
 extern "C" void effManRemoveAll(EffMan *);
 extern "C" void gamEndWorld(GamMan *);
 extern "C" void sceneSetFocusMode(MagScene *, int);
@@ -659,7 +659,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
     }
     case 102:
         if (arg0->m_cnt-- <= 0) {
-            func_001E7544(&D_007A3D80, 1);
+            taskPauseAll(&D_007A3D80, 1);
             effManRemoveAll(D_006FBD80.getEffMan());
             gamEndWorld(&D_007812C0);
             arg0->m_cnt = 0;
@@ -674,12 +674,12 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
             requestFadeIn(scene, arg0->m_cnt, 7, 0);
             TskMovie *task = (TskMovie *)operator new(sizeof(TskMovie));
             func_001F438C(task, movie);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, arg0->m_param.i, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, arg0->m_param.i, 0x11);
             arg0->m_step = 104;
         }
         break;
     case 104:
-        if (func_001E7D7C(&D_007A3D80, arg0->m_param.i[0])) return 0;
+        if (taskIsAlive(&D_007A3D80, arg0->m_param.i[0])) return 0;
         arg0->m_cnt = 0x3C;
         requestFadeOut(D_006E9840.getScene(), 0x3C, 7, 0);
         arg0->m_step = 105;

@@ -318,14 +318,14 @@ extern "C" float moveGenAim(TskMoveTypeGen *arg0)
     pos[1] = actor->m_pos.m_y;
     pos[2] = actor->m_pos.m_z;
     int task = static_cast<ACHRstat *>(arg0->m_obj)->m_mtnTaskID;
-    if (!func_001E7D7C(&D_007A3D80, task)) {
+    if (!taskIsAlive(&D_007A3D80, task)) {
         actor = getDogActor(&D_006FBD80, arg0->m_chrID);
         float *rot = arg0->m_rot.f;
         rot[0] = actor->m_rot.m_x;
         rot[1] = actor->m_rot.m_y;
         rot[2] = actor->m_rot.m_z;
     } else {
-        arg0->m_rot.f[1] = static_cast<TskMtnMove *>(func_001E79C0(&D_007A3D80, task))->m_unk6C;
+        arg0->m_rot.f[1] = static_cast<TskMtnMove *>(taskFind(&D_007A3D80, task))->m_unk6C;
     }
     vu0CopyVector(arg0->m_lastPos.f, pos);
     switch (arg0->m_type) {
@@ -367,7 +367,7 @@ extern "C" float moveGenAim(TskMoveTypeGen *arg0)
 
 extern "C" int func_001EAA38(TskMoveTypeGen *arg0)
 {
-    if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0 ||
+    if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0 ||
         arg0->m_cnt == 1) {
         objGetRot(arg0->m_obj, arg0->m_rot.f);
         arg0->m_cnt = 2;
@@ -406,7 +406,7 @@ extern "C" int moveGenStepHit(TskMoveTypeGen *arg0)
 
     temp_s1 = arg0->m_pos.f;
     if ((arg0->m_flg & 1) != 0) {
-        if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
+        if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
             return 0;
         }
     }
@@ -429,7 +429,7 @@ extern "C" int moveGenStep(TskMoveTypeGen *arg0)
     TskVec4 *pos = &arg0->m_pos;
 
     if ((arg0->m_flg & 1) != 0) {
-        if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
+        if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
             return 0;
         }
     }
@@ -447,12 +447,12 @@ extern "C" int moveGenStepByMotion(TskMoveTypeGen *arg0)
 
     if (arg0->m_flg & 1) {
         if (arg0->m_flg & 2) {
-            if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) == 0) {
+            if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) == 0) {
                 int a = arg0->m_unk84;
                 arg0->m_flg &= ~2;
                 ((TskMtnMove *)a)->m_flags &= ~1;
             }
-        } else if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
+        } else if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
             int b = arg0->m_unk84;
             arg0->m_flg |= 2;
             ((TskMtnMove *)b)->m_flags |= 1;
@@ -1026,7 +1026,7 @@ void TskMoveSectaFindPath::term()
 extern "C" int func_001ECBE0(TskMoveSectaFindPath *arg0)
 {
     float dist, angle;
-    if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0 || (unsigned int)arg0->m_cnt == 1) {
+    if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0 || (unsigned int)arg0->m_cnt == 1) {
         objGetRot(arg0->m_obj, arg0->m_rot.f);
         arg0->m_cnt = 2;
     } else {
@@ -1070,7 +1070,7 @@ extern "C" int func_001ECDD4(TskMoveSectaFindPath *arg0)
     TskVec4 *pos = &arg0->m_pos;
 
     if ((arg0->m_unk2A8 & 1) != 0) {
-        if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
+        if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
             return 0;
         }
     }
@@ -1094,7 +1094,7 @@ extern "C" int func_001ECEBC(TskMoveSectaFindPath *arg0)
     TskVec4 *pos = &arg0->m_pos;
 
     if ((arg0->m_unk2A8 & 1) != 0) {
-        if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
+        if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
             return 0;
         }
     }
@@ -1112,12 +1112,12 @@ extern "C" int func_001ECF3C(TskMoveSectaFindPath *arg0)
 
     if (arg0->m_unk2A8 & 1) {
         if (arg0->m_unk2A8 & 2) {
-            if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) == 0) {
+            if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) == 0) {
                 int a = arg0->m_unk294;
                 arg0->m_unk2A8 &= ~2;
                 ((TskMtnMove *)a)->m_flags &= ~1;
             }
-        } else if (func_001E7D7C(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
+        } else if (taskIsAlive(&D_007A3D80, static_cast<ACHRstat *>(arg0->m_obj)->m_rotTaskID) != 0) {
             int b = arg0->m_unk294;
             arg0->m_unk2A8 |= 2;
             ((TskMtnMove *)b)->m_flags |= 1;
@@ -1230,7 +1230,7 @@ TskMoveSecta::TskMoveSecta(int theOid, int theType, int theNum, int theTarget, f
     case 7: {
         m_unk1C = m_unk18;
         TskMoveSectaFindPath *task = new TskMoveSectaFindPath(m_oid, *(int *)m_unk18, &m_unk0C, m_unk40, isTurn, 0x20, m_unk2C, m_unk44);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
         break;
     }
     case 2:
@@ -1239,7 +1239,7 @@ TskMoveSecta::TskMoveSecta(int theOid, int theType, int theNum, int theTarget, f
     case 9: {
         m_unk1C = m_unk18;
         TskMoveSectaFindPath *task = new TskMoveSectaFindPath(m_oid, ((int *)m_unk18)[rand() % m_unk38], &m_unk0C, m_unk40, isTurn, 0x20, m_unk2C, m_unk44);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
         break;
     }
     case 4:
@@ -1252,14 +1252,14 @@ TskMoveSecta::TskMoveSecta(int theOid, int theType, int theNum, int theTarget, f
         } else if (func_001D7B08(&D_007812C0, m_oid, func_001F6878(m_oid)) == secta) {
             if (isMove) {
                 TskMoveTypeGen *task = new TskMoveTypeGen(m_oid, 3, m_unk18, 0, 1.0f, 1.0f / 60.0f);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
+                taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
             } else {
                 TskMoveTypeGen *task = new TskMoveTypeGen(m_oid, 11, m_unk18, 0, 1.0f, 1.0f / 60.0f);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
+                taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
             }
         } else {
             TskMoveSectaFindPath *task = new TskMoveSectaFindPath(m_oid, secta, &m_unk0C, m_unk40, isTurn, 0x20, m_unk2C, m_unk44);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, m_taskSlot, 0x11);
         }
         if (theType == 5 || theType == 11) {
             if (m_unk38 < 10) {
@@ -1279,8 +1279,8 @@ TskMoveSecta::~TskMoveSecta()
 void TskMoveSecta::term()
 {
     TskMoveSecta *arg0 = this;
-    if (func_001E7D7C(&D_007A3D80, *arg0->m_taskSlot) != 0) {
-        func_001E7724(&D_007A3D80, *arg0->m_taskSlot);
+    if (taskIsAlive(&D_007A3D80, *arg0->m_taskSlot) != 0) {
+        taskKill(&D_007A3D80, *arg0->m_taskSlot);
     }
 }
 
@@ -1292,7 +1292,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
     if (arg0->m_unk0C != 0) {
     if (arg0->m_unk0C & 8) {
         if (arg0->m_unk3C-- <= 0) {
-            if (func_001E7D7C(&D_007A3D80, *arg0->m_taskSlot)) func_001E7724(&D_007A3D80, *arg0->m_taskSlot);
+            if (taskIsAlive(&D_007A3D80, *arg0->m_taskSlot)) taskKill(&D_007A3D80, *arg0->m_taskSlot);
         arg0->m_unk3C = arg0->m_unk38;
         arg0->m_unk0C = (arg0->m_unk0C & ~8) | 2;
         }
@@ -1305,7 +1305,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
         if (--arg0->m_unk3C > 0) {
             arg0->m_unk0C = 0;
             TskMoveSectaFindPath *task = new TskMoveSectaFindPath(arg0->m_oid, *(int *)(arg0->m_unk1C += 4), &arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         } else {
             func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
             return 1;
@@ -1321,7 +1321,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
         }
         arg0->m_unk0C = 0;
             TskMoveSectaFindPath *task = new TskMoveSectaFindPath(arg0->m_oid, *(int *)arg0->m_unk1C, &arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         break;
     }
     case 2:
@@ -1329,7 +1329,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
         if (--arg0->m_unk3C > 0) {
             arg0->m_unk0C = 0;
             TskMoveSectaFindPath *task = new TskMoveSectaFindPath(arg0->m_oid, ((int *)arg0->m_unk18)[rand() % arg0->m_unk38], &arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         } else {
             func_001F59B4(arg0->m_oid, 1, -1, 0x100, 0, arg0->m_unk44 * (1.0f / 60.0f), 32769.0f);
             return 1;
@@ -1340,7 +1340,7 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
         if (--arg0->m_unk3C <= 0) arg0->m_unk3C = arg0->m_unk38;
         arg0->m_unk0C = 0;
             TskMoveSectaFindPath *task = new TskMoveSectaFindPath(arg0->m_oid, ((int *)arg0->m_unk18)[rand() % arg0->m_unk38], &arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
         break;
     }
     case 4:
@@ -1361,23 +1361,23 @@ extern "C" int TskMoveSecta__vfunc_04(TskMoveSecta *arg0)
             arg0->m_unk3C = arg0->m_unk38 = 60;
             } else {
             GamTaskMan *man = &D_007A3D80;
-            if (func_001E7D7C(man, *arg0->m_taskSlot)) func_001E7724(man, *arg0->m_taskSlot);
+            if (taskIsAlive(man, *arg0->m_taskSlot)) taskKill(man, *arg0->m_taskSlot);
             if (func_001D7B08(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
                 if (func_001D7B08(&D_007812C0, arg0->m_oid, func_001F6878(arg0->m_oid)) == secta) {
                     if (arg0->m_type < 6) {
                     TskMoveTypeGen *task = new TskMoveTypeGen(arg0->m_oid, 3, arg0->m_unk18, arg0->m_unk40, 1.0f, arg0->m_unk44);
-                    func_001E71FC(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
+                    taskAdd(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
                     } else {
                     TskMoveTypeGen *task = new TskMoveTypeGen(arg0->m_oid, 11, arg0->m_unk18, arg0->m_unk40, 1.0f, arg0->m_unk44);
-                    func_001E71FC(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
+                    taskAdd(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
                     }
                 } else {
                     TskMoveSectaFindPath *task = new TskMoveSectaFindPath(arg0->m_oid, secta, &arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
-                    func_001E71FC(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
+                    taskAdd(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
                 }
             } else {
             TskMoveSectaFindPath *task = new TskMoveSectaFindPath(arg0->m_oid, secta, &arg0->m_unk0C, arg0->m_unk40, isTurn, 0x20, arg0->m_unk2C, arg0->m_unk44);
-            func_001E71FC(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
+            taskAdd(man, 1, -1, 1, 0, reinterpret_cast<CmnITask *>(task), 0, arg0->m_taskSlot, 0x11);
             }
             arg0->m_unk0C = 0;
             }
@@ -2157,8 +2157,8 @@ extern "C" int chrRotStep(TskChrRot *arg0) {
         arg0->m_rot.f[1] = angle;
         gamSetRot(&D_007812C0, arg0->m_oid, arg0->m_rot.f);
         int *id = &arg0->m_achr->m_mtnTaskID;
-        if (func_001E7D7C(&D_007A3D80, *id)) {
-        arg0->m_mtnTask = (TskMtnMove *)func_001E79C0(&D_007A3D80, *id);
+        if (taskIsAlive(&D_007A3D80, *id)) {
+        arg0->m_mtnTask = (TskMtnMove *)taskFind(&D_007A3D80, *id);
         if (arg0->m_rot.f[1] < -3.14159265358979323846 || arg0->m_rot.f[1] > 3.14159265358979323846) {
             float a = arg0->m_rot.f[1];
             if (a < -3.14159265358979323846) a += 6.28318530717958647692;
@@ -2180,8 +2180,8 @@ extern "C" int chrRotCheckDone(TskChrRot *arg0) {
     if(ABS_F(wrap0B50(yaw - arg0->m_unk30)) <= 0.1f) {
         if(arg0->m_unk40) func_001F5BDC(arg0->m_oid, 1, 0, 0, 0, 1.0f / 60.0f, 32769.0f);
         int *slot = &arg0->m_achr->m_mtnTaskID;
-        if(func_001E7D7C(&D_007A3D80, *slot)) {
-            func_001E7724(&D_007A3D80, *slot);
+        if(taskIsAlive(&D_007A3D80, *slot)) {
+            taskKill(&D_007A3D80, *slot);
             *slot = -1;
         }
         arg0->m_rot.f[1] = yaw;
@@ -2220,14 +2220,14 @@ extern "C" void func_001F0E90(unsigned int arg0, float fparg0, int arg1)
     void *task;
 
     slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
-    if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
-        func_001E7724(&D_007A3D80, *slot);
+    if (taskIsAlive(&D_007A3D80, *slot) != 0) {
+        taskKill(&D_007A3D80, *slot);
         *slot = -1;
     }
     if (fparg0 != 0.0f) {
         task = operator new(0x80);
         func_001F0434(task, arg0, arg1, -1, fparg0, 32769.0f, 1.0f, 1, 1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
@@ -2289,14 +2289,14 @@ extern "C" void func_001F1298(unsigned int arg0, float fparg0, int arg1, float f
     void *task;
 
     slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
-    if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
-        func_001E7724(&D_007A3D80, *slot);
+    if (taskIsAlive(&D_007A3D80, *slot) != 0) {
+        taskKill(&D_007A3D80, *slot);
         *slot = -1;
     }
     if (fparg0 != 0.0f) {
         task = operator new(0x80);
         func_001F0434(task, arg0, arg1, -1, fparg0, fparg1, 1.0f, 1, 1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
@@ -2306,14 +2306,14 @@ extern "C" void func_001F13A8(unsigned int arg0, int arg1, int arg2, int arg3, f
     void *task;
 
     slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
-    if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
-        func_001E7724(&D_007A3D80, *slot);
+    if (taskIsAlive(&D_007A3D80, *slot) != 0) {
+        taskKill(&D_007A3D80, *slot);
         *slot = -1;
     }
     if (fparg0 != 0.0f) {
         task = operator new(0x80);
         func_001F0434(task, arg0, 0, arg1, fparg0, fparg2, fparg1, arg2, 1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 
@@ -2322,19 +2322,19 @@ extern "C" void func_001F14CC(unsigned int arg0, int arg1, int arg2, float fparg
     int *slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
     void *task;
 
-    if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
-        func_001E7724(&D_007A3D80, *slot);
+    if (taskIsAlive(&D_007A3D80, *slot) != 0) {
+        taskKill(&D_007A3D80, *slot);
         *slot = -1;
     }
     if (fparg0 != 0.0f) {
         if (fparg0 < 0.0f) {
             task = operator new(0x80);
             func_001F0434(task, arg0, 0, arg1, fparg0, fparg2, fparg1, arg3, 1);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
         } else {
             task = operator new(0x80);
             func_001F0434(task, arg0, 0, arg2, fparg0, fparg2, fparg1, arg3, 1);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
         }
     }
 }
@@ -2347,8 +2347,8 @@ extern "C" void func_001F1670(unsigned int arg0, float fparg0, int arg1, float f
     void *task;
 
     slot = &D_007812C0.getACHRstat(arg0)->m_rotTaskID;
-    if (func_001E7D7C(&D_007A3D80, *slot) != 0) {
-        func_001E7724(&D_007A3D80, *slot);
+    if (taskIsAlive(&D_007A3D80, *slot) != 0) {
+        taskKill(&D_007A3D80, *slot);
         *slot = -1;
     }
     if (fparg2 >= 32769.0f) {
@@ -2365,7 +2365,7 @@ extern "C" void func_001F1670(unsigned int arg0, float fparg0, int arg1, float f
     if (diff != 0.0f) {
         task = operator new(0x80);
         func_001F0434(task, arg0, 0, arg1, diff, fparg2, fparg1, arg2, 1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, slot, 0x11);
     }
 }
 

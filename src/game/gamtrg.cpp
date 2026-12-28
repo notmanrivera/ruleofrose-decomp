@@ -62,7 +62,7 @@ extern "C" int objSetSector(ObjStat *, SctCell *);
 #include "game/gamstat.h"
 extern "C" int func_001F6878(unsigned int);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
-extern "C" void func_001E7414(GamTaskMan *, int, int);
+extern "C" void taskPause(GamTaskMan *, int, int);
 extern "C" int gamGetMapNo(GamMan *);
 extern "C" void objGetValue(ObjStat *, int, void *);
 extern "C" void objSetValue(ObjStat *, int, void *);
@@ -696,11 +696,11 @@ extern "C" void achrInitGetters(ACHRstat *arg0)
 extern "C" void achrRemove(ACHRstat *arg0)
 {
     objRemoveActor(arg0);
-    if (func_001E7D7C(&D_007A3D80, arg0->m_unk3E8) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_unk3E8);
+    if (taskIsAlive(&D_007A3D80, arg0->m_unk3E8) != 0) {
+        taskKill(&D_007A3D80, arg0->m_unk3E8);
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_unk3E4) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_unk3E4);
+    if (taskIsAlive(&D_007A3D80, arg0->m_unk3E4) != 0) {
+        taskKill(&D_007A3D80, arg0->m_unk3E4);
     }
 }
 
@@ -719,7 +719,7 @@ extern "C" void achrStop(ACHRstat *arg0, int arg1)
 
 extern "C" int achrIsMoveDone(ACHRstat *arg0)
 {
-    if (func_001E7D7C(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
+    if (taskIsAlive(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
         return ((TskMtnMove *)arg0->m_unk3D0)->isMotionDone();
     }
     return 0;
@@ -757,17 +757,17 @@ extern "C" void func_001DA074(ACHRstat *theStat) {
 
 extern "C" void achrEndTasks(ACHRstat *arg0)
 {
-    if (func_001E7D7C(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_mtnTaskID);
+    if (taskIsAlive(&D_007A3D80, arg0->m_mtnTaskID) != 0) {
+        taskKill(&D_007A3D80, arg0->m_mtnTaskID);
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_moveTaskID) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_moveTaskID);
+    if (taskIsAlive(&D_007A3D80, arg0->m_moveTaskID) != 0) {
+        taskKill(&D_007A3D80, arg0->m_moveTaskID);
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_actionTaskID) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_actionTaskID);
+    if (taskIsAlive(&D_007A3D80, arg0->m_actionTaskID) != 0) {
+        taskKill(&D_007A3D80, arg0->m_actionTaskID);
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_rotTaskID) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_rotTaskID);
+    if (taskIsAlive(&D_007A3D80, arg0->m_rotTaskID) != 0) {
+        taskKill(&D_007A3D80, arg0->m_rotTaskID);
     }
     arg0->m_mtnTaskID = -1;
     arg0->m_moveTaskID = -1;
@@ -778,20 +778,20 @@ extern "C" void achrEndTasks(ACHRstat *arg0)
 extern "C" void achrPauseTasks(ACHRstat *arg0, int arg1, int arg2)
 {
     if (arg2 != 0) {
-        func_001E7414(&D_007A3D80, arg0->m_mtnTaskID, arg1);
+        taskPause(&D_007A3D80, arg0->m_mtnTaskID, arg1);
     }
-    func_001E7414(&D_007A3D80, arg0->m_moveTaskID, arg1);
-    func_001E7414(&D_007A3D80, arg0->m_actionTaskID, arg1);
-    func_001E7414(&D_007A3D80, arg0->m_rotTaskID, arg1);
+    taskPause(&D_007A3D80, arg0->m_moveTaskID, arg1);
+    taskPause(&D_007A3D80, arg0->m_actionTaskID, arg1);
+    taskPause(&D_007A3D80, arg0->m_rotTaskID, arg1);
 }
 
 extern "C" void achrEndMoveTasks(ACHRstat *arg0)
 {
-    if (func_001E7D7C(&D_007A3D80, arg0->m_moveTaskID) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_moveTaskID);
+    if (taskIsAlive(&D_007A3D80, arg0->m_moveTaskID) != 0) {
+        taskKill(&D_007A3D80, arg0->m_moveTaskID);
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_actionTaskID) != 0) {
-        func_001E7724(&D_007A3D80, arg0->m_actionTaskID);
+    if (taskIsAlive(&D_007A3D80, arg0->m_actionTaskID) != 0) {
+        taskKill(&D_007A3D80, arg0->m_actionTaskID);
     }
     arg0->m_moveTaskID = -1;
     arg0->m_actionTaskID = -1;
@@ -3464,7 +3464,7 @@ extern "C" int trgCheckButton(GamTrgMan *arg0, GamList<GamTrgElem>::iterator arg
     if (mode < 5 || mode > 7) {
         return 0;
     }
-    if (func_001E7D7C(&D_007A3D80, D_007812C0.m_itemUseTaskID) != 0) {
+    if (taskIsAlive(&D_007A3D80, D_007812C0.m_itemUseTaskID) != 0) {
         return 0;
     }
     BedPad *pad = ms->m_pad_ref[0].m_pad;
@@ -4054,7 +4054,7 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
                 int prio = D_007A3D80.m_base.m_stepCount + 0x10;
                 TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
                 func_001F184C(task, 0x16, 0, 0);
-                func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+                taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
             }
             scrRunNamed(&D_007A4440, (*act).m_unk30, (*act).m_unk34, (*act).m_unk44, 2, 0, (*act).m_id, D_002FD640);
             arg0->m_unk18B5C = count;

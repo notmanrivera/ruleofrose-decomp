@@ -53,9 +53,9 @@ extern "C" int func_001D56F4(GamMan *arg0, const u_long128 *arg1, GamStatOut *ar
             arg2->m_oid = arg0->m_pcOid;
             if (chr != 0) {
                 int *slot = &chr->m_unk3E8;
-                if (func_001E7D7C(&D_007A3D80, *slot) == 0) {
+                if (taskIsAlive(&D_007A3D80, *slot) == 0) {
                     TskAvoidMove *obj = new TskAvoidMove(oid, arg2, 8, 0x1E, 0, 0);
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, obj, 0, slot, 0x11);
+                    taskAdd(&D_007A3D80, 1, -1, 1, 0, obj, 0, slot, 0x11);
                 }
             }
             break;
@@ -142,9 +142,9 @@ extern "C" int func_001D5A0C(GamMan *arg0, const u_long128 *arg1, unsigned int a
                 ACHRstat *chr = arg0->getACHRstat(oid);
                 arg5->m_oid = arg2;
                 int *slot = &chr->m_unk3E8;
-                if (func_001E7D7C(&D_007A3D80, *slot) == 0) {
+                if (taskIsAlive(&D_007A3D80, *slot) == 0) {
                     TskAvoidMove *obj = new TskAvoidMove(oid, arg5, 8, 0x1E, 0, 0);
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, obj, 0, slot, 0x11);
+                    taskAdd(&D_007A3D80, 1, -1, 1, 0, obj, 0, slot, 0x11);
                 }
             }
         }

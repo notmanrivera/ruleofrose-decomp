@@ -367,7 +367,7 @@ extern "C" int func_00167A64(EmyOut *theOut, float *arg1, float *arg2)
 {
     EmyOutView *arg0 = (EmyOutView *)theOut;
     float origin[4], pos[4], mat[16];
-    if (!func_001E7D7C(&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
+    if (!taskIsAlive(&D_007A3D80,arg0->m_achr->m_moveTaskID) ||
         !gamExists(&D_007812C0,arg0->m_targetOid)) {
         achrEndTasks(arg0->m_achr);
         return 2;
@@ -470,7 +470,7 @@ extern "C" void emyPlayMotion(EmyOut *theOut, int arg1, int arg2)
     } else {
         rate = 0.016666666f;
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
+    if (taskIsAlive(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
         func_001F603C(arg0->m_oid, arg1, -1, arg2, rate, angle, 1);
         return;
@@ -485,7 +485,7 @@ extern "C" void func_001681C8(EmyOut *theOut, int arg1, int arg2, float fparg0)
     if (arg2 == 0) {
         arg0->m_owner->m_unk2C = 0;
     }
-    if (func_001E7D7C(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
+    if (taskIsAlive(&D_007A3D80, arg0->m_achr->m_mtnTaskID) == 0) {
         float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0, arg0->m_oid)]);
         int handle = arg0->m_oid;
         yaw[1] = angle;
@@ -670,7 +670,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
     float v = self->m_owner->m_motSpeed;
     if (v != 0.0f) rate=v*0.016666666f;
     else rate=0.016666666f;
-    if (func_001E7D7C(&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
+    if (taskIsAlive(&D_007A3D80,self->m_achr->m_mtnTaskID) == 0) {
         float angle=getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&D_007812C0,self->m_oid)]);
         int handle=self->m_oid;
         bSetYaw(yaw,angle);

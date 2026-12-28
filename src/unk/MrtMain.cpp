@@ -363,7 +363,7 @@ static inline int chkMotionEnd(MrtOutAtk *self)
 
 static inline int chkMoveEnd(MrtOutAtk *self)
 {
-    int r = func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_moveTaskID);
+    int r = taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_moveTaskID);
     int done = 0;
     if (r == 0) {
         done = 1;
@@ -405,7 +405,7 @@ int MrtOutAtk::exec()
                 }
                 void *task = ::operator new(0x80);
                 func_001F0434(task, self->m_id, 0x10, -1, ang, 32769.0f, 1.0f, 1, 1);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
+                taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
                 MagSystem *sys = &D_006E9840;
                 scenePlayMotion(&sys->m_scene, chrNo, 0xB, 0, 0, self->m_id, 0.016666694f);
                 self->m_step = 1;
@@ -419,12 +419,12 @@ int MrtOutAtk::exec()
         if (gamIsTurnDone(&D_007812C0, self->m_id) != 0) {
             MagSystem *sys = &D_006E9840;
             if (sceneGetMotionNo(&sys->m_scene, chrNo) != 0xB) {
-                if (func_001E7D7C(&D_007A3D80, *moveTaskId) != 0) {
-                    func_001E7724(&D_007A3D80, *moveTaskId);
+                if (taskIsAlive(&D_007A3D80, *moveTaskId) != 0) {
+                    taskKill(&D_007A3D80, *moveTaskId);
                     *moveTaskId = -1;
                 }
                 TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)self->m_unk40, 7, 1.0f, 0.016666666f);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, moveTaskId, 0x11);
+                taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, moveTaskId, 0x11);
                 self->m_step = 2;
             }
         }

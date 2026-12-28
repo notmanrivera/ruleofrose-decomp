@@ -72,7 +72,7 @@ int DwfOutAtkFar::exec()
         }
         break;
     case 1:
-        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             int val;
             achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
             gamClearObjFlag(&D_007812C0, (unsigned int)val, 0x04000000);
@@ -328,7 +328,7 @@ extern "C" void func_00160E44(DwfOutWin *self)
         DwfWinClearFlags(self);
         {
             int taskId = ((ACHRstat *)self->m_objStat)->m_actionTaskID;
-            if (func_001E7D7C(&D_007A3D80, taskId) == 0) {
+            if (taskIsAlive(&D_007A3D80, taskId) == 0) {
             achrGetValue((ACHRstat *)self->m_objStat, 0x67, &val);
             gamClearObjFlag(&D_007812C0, (unsigned int)val, 0x04000000);
             s = 0xA00;

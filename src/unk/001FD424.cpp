@@ -182,7 +182,7 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
             sceneChangeMotion(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
             CmnITask *task = (CmnITask *)operator new(0x80);
             func_001EEAEC(task, arg0->m_unk4C, &motion);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);
             arg0->m_step = 20;
         }
         break;
@@ -486,7 +486,7 @@ extern "C" void func_001FE87C(ACHRstat *arg0, unsigned int arg1, int arg2, unsig
             D_006E9840.attachActor(gamGetChrID(&D_007812C0, itemOid), -1, 0);
             static const TskEnemyDropParam initParam = { 2.0f, -15.0f, 2.0f, 0, 0 };
             dropParam = initParam;
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(itemOid, &dropParam), 0, 0, 1);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(itemOid, &dropParam), 0, 0, 1);
             uid = 0xA00;
             achrSetValue(arg0, 0x66, &uid);
             itemOid = 0;
@@ -614,7 +614,7 @@ extern "C" void func_001FEB38(TskEnemyAct *arg0, ACHRstat *arg1, int arg2)
         pos[2] = mtx[3][2] + offset[2];
         unsigned int partOid = func_001F6578(uid, pos, rot);
         TskEnemyDropParam dropParam = { 1.0f, -10.0f, 1.0f, 0, 0 };
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(partOid, &dropParam), 0, 0, 1);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, new TskMovePhysic(partOid, &dropParam), 0, 0, 1);
     }
 }
 

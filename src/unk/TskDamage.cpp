@@ -267,12 +267,12 @@ extern "C" void func_001FA5BC(int arg0, void *arg1, int *arg2, int arg3)
         int *slot = &obj->m_actionTaskID;
         func_00163E10(&D_007B2140, arg0, 1);
         GamTaskMan *taskMan = &D_007A3D80;
-        if (func_001E7D7C(taskMan, *slot) != 0) {
-            func_001E7724(taskMan, *slot);
+        if (taskIsAlive(taskMan, *slot) != 0) {
+            taskKill(taskMan, *slot);
             *slot = -1;
         }
         TskDamage *task = new TskDamage(arg0, arg1, arg2, arg3);
-        func_001E71FC(taskMan, 1, -1, 1, 0, task, 0, slot, 0x11);
+        taskAdd(taskMan, 1, -1, 1, 0, task, 0, slot, 0x11);
         float pos[4];
         TskDamageEffParam param;
         objGetPos(obj, pos);
@@ -681,10 +681,10 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
         int *taskID = &D_007812C0.m_seqEvtTaskID;
         int mode = D_006E9840.getPcState();
         func_00131690(D_006E9840.getScene(), 3, react);
-        if (func_001E7D7C(&D_007A3D80, *taskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, *taskID) == 0) {
             TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
             func_001F184C(task, 0xE, reinterpret_cast<void *>(mode), 0);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, taskID, 0x11);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, task, 0, taskID, 0x11);
         }
     }
 }

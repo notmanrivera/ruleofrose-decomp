@@ -163,7 +163,7 @@ int DwfOutFort::exec()
         }
         break;
     case 4:
-        if (func_001E7D7C(&D_007A3D80, stat->m_actionTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, stat->m_actionTaskID) == 0) {
             func_001687BC(self, D_002F1158[self->m_unk40], 0x100);
             self->m_step = 3;
         }

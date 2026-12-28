@@ -1880,7 +1880,7 @@ extern "C" int func_0015F37C(DwfOutAtkNear *self)
         }
         break;
     case 1:
-        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(1);
             int r = func_0010423C(0, 99);
             if (self->m_hitCount <= 0 && r < 60) {
@@ -2289,7 +2289,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
         }
         break;
     case 3:
-        if (func_001E7D7C(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
+        if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             func_001687BC(self, D_002F1040[self->m_grabSide], 0x100);
             self->m_step = 2;
         }

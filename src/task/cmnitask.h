@@ -5,7 +5,7 @@
 //   asm/data/vtbl/_vt_*Tsk*.data.s. CmnITask has 5 virtual slots (1..5):
 //   get_task_type (get_task_type__8CmnITask), pause (pause__8CmnITaskb),
 //   init, exec (exec__11PLScenePlayiiPv), term. CmnITask has no virtual
-//   destructor (TskTest has only 6 vtable slots [0..5] and func_001E7C7C
+//   destructor (TskTest has only 6 vtable slots [0..5] and taskDelete
 //   calls __builtin_delete directly); most subclasses add virtual ~Class()
 //   at slot 6.
 // - Inline methods: linkonce copies in asm/inline/ (0x0028A694, 0x00290508).

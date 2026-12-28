@@ -236,8 +236,8 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                             int status = gamSndIsStreamOn(self, id, channel->m_hnd);
                             if (status != 5 && status != -1) {
                                 self->m_bgmSlots[self->m_currentBgm].m_unk0C = channelAt(entries, offset)->m_strId;
-                                if (func_001E7D7C(&D_007A3D80, self->m_adpcmFadeTask)) {
-                                    TskSnd *task = (TskSnd *)func_001E79C0(&D_007A3D80, self->m_adpcmFadeTask);
+                                if (taskIsAlive(&D_007A3D80, self->m_adpcmFadeTask)) {
+                                    TskSnd *task = (TskSnd *)taskFind(&D_007A3D80, self->m_adpcmFadeTask);
                                     func_001F9658(task, &self->m_bgmSlots[self->m_currentBgm].m_unk10, &self->m_bgmSlots[self->m_currentBgm].m_unk14);
                                 } else {
                                     self->m_bgmSlots[self->m_currentBgm].m_unk10 = channelAt(entries, offset)->m_left;
@@ -261,8 +261,8 @@ extern "C" void gamSndKeepPlaying(GamSndMan *self, int mode)
                             int index = self->m_currentBgm;
                             if (self->m_bgmSlots[index].m_unk00 == 0) {
                                 self->m_bgmSlots[index].m_unk00 = id;
-                                if (func_001E7D7C(&D_007A3D80, self->m_seFadeTask)) {
-                                    TskSnd *task = (TskSnd *)func_001E79C0(&D_007A3D80, self->m_seFadeTask);
+                                if (taskIsAlive(&D_007A3D80, self->m_seFadeTask)) {
+                                    TskSnd *task = (TskSnd *)taskFind(&D_007A3D80, self->m_seFadeTask);
                                     func_001F9658(task, &self->m_bgmSlots[self->m_currentBgm].m_unk04, &self->m_bgmSlots[self->m_currentBgm].m_unk08);
                                 } else {
                                     self->m_bgmSlots[self->m_currentBgm].m_unk04 = channelAt(entries, offset)->m_left;
@@ -485,9 +485,9 @@ extern "C" void gamSndClear(GamSndMan *self)
         channelAt(entries, i * sizeof(GamSndChannel))->m_left = 0;
         channelAt(entries, i * sizeof(GamSndChannel))->m_right = 0;
     }
-    if (func_001E7D7C(&D_007A3D80, self->m_mstFade)) func_001E7724(&D_007A3D80, self->m_mstFade);
-    if (func_001E7D7C(&D_007A3D80, self->m_seFadeTask)) func_001E7724(&D_007A3D80, self->m_seFadeTask);
-    if (func_001E7D7C(&D_007A3D80, self->m_adpcmFadeTask)) func_001E7724(&D_007A3D80, self->m_adpcmFadeTask);
+    if (taskIsAlive(&D_007A3D80, self->m_mstFade)) taskKill(&D_007A3D80, self->m_mstFade);
+    if (taskIsAlive(&D_007A3D80, self->m_seFadeTask)) taskKill(&D_007A3D80, self->m_seFadeTask);
+    if (taskIsAlive(&D_007A3D80, self->m_adpcmFadeTask)) taskKill(&D_007A3D80, self->m_adpcmFadeTask);
     self->m_mstFade = -1;
     self->m_seFadeTask = -1;
     self->m_adpcmFadeTask = -1;
@@ -878,13 +878,13 @@ extern "C" void gamSndUpdatePlaced(GamSndMan *self, EffVec3 *position)
                             msg.m_unk0C=handle;
                             GamSndChannel *entry=&self->m_channels.m_begin[handle];
                             msg.m_unk20=entry->m_left; msg.m_unk24=entry->m_right; msg.m_unk04=0; msg.m_unk08=0; msg.m_unk14=10;
-                            if(func_001E7D7C(&D_007A3D80,self->m_adpcmFadeTask)) {
-                                func_001E7724(&D_007A3D80,self->m_adpcmFadeTask);
+                            if(taskIsAlive(&D_007A3D80,self->m_adpcmFadeTask)) {
+                                taskKill(&D_007A3D80,self->m_adpcmFadeTask);
                                 self->m_adpcmFadeTask=-1;
                             }
                             TskSnd *task=(TskSnd *)operator new(0xC0);
                             func_001F8FC0(task,1,&msg);
-                            func_001E71FC(&D_007A3D80,1,-1,1,0,(CmnITask *)task,0,&self->m_adpcmFadeTask,0x11);
+                            taskAdd(&D_007A3D80,1,-1,1,0,(CmnITask *)task,0,&self->m_adpcmFadeTask,0x11);
                         } else gamSndStopSe(self,p->id,handle);
                         (*it).handle=-1;
                     }
@@ -946,7 +946,7 @@ extern "C" void gamSndFadeOutPlaced(GamSndMan *self)
             msg.m_unk28 = 0;
             TskSnd *task = (TskSnd *)operator new(0xC0);
             func_001F8FC0(task, 0, &msg);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
         }
         ++it;
     }
@@ -1287,7 +1287,7 @@ extern "C" int gamSndPlaySe(GamSndMan *arg0, int arg1, int arg2, int arg3, float
         int prio = D_007A3D80.m_base.m_stepCount + arg5;
         TskSnd *node = (TskSnd *)operator new(0xC0);
         func_001F8FC0(node, 5, &msg);
-        func_001E71FC(&D_007A3D80, 1, prio, 1, 0, (CmnITask *)node, 0, 0, 1);
+        taskAdd(&D_007A3D80, 1, prio, 1, 0, (CmnITask *)node, 0, 0, 1);
         return -1;
     }
     if (soundDisabled(&D_007A320C, 1)) {
@@ -1471,13 +1471,13 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                             int right = channelAt(channels, i * sizeof(GamSndChannel))->m_right;
                             arg3->m_unk28 = 0;
                             arg3->m_unk24 = right;
-                            if (func_001E7D7C(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
-                                func_001E7724(&D_007A3D80, arg0->m_adpcmFadeTask);
+                            if (taskIsAlive(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
+                                taskKill(&D_007A3D80, arg0->m_adpcmFadeTask);
                                 arg0->m_adpcmFadeTask = -1;
                             }
                             TskSnd *tsk = (TskSnd *)operator new(0xC0);
                             func_001F8FC0(tsk, 1, arg3);
-                            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, &arg0->m_adpcmFadeTask, 0x11);
+                            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, &arg0->m_adpcmFadeTask, 0x11);
                             return arg0->m_adpcmFadeTask;
                         }
                         case 27:
@@ -1488,13 +1488,13 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                             int right = channelAt(channels, i * sizeof(GamSndChannel))->m_right;
                             arg3->m_unk28 = 1;
                             arg3->m_unk24 = right;
-                            if (func_001E7D7C(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
-                                func_001E7724(&D_007A3D80, arg0->m_adpcmFadeTask);
+                            if (taskIsAlive(&D_007A3D80, arg0->m_adpcmFadeTask) != 0) {
+                                taskKill(&D_007A3D80, arg0->m_adpcmFadeTask);
                                 arg0->m_adpcmFadeTask = -1;
                             }
                             TskSnd *tsk = (TskSnd *)operator new(0xC0);
                             func_001F8FC0(tsk, 1, arg3);
-                            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, &arg0->m_adpcmFadeTask, 0x11);
+                            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, &arg0->m_adpcmFadeTask, 0x11);
                             return arg0->m_adpcmFadeTask;
                         }
                         case 21:
@@ -1507,7 +1507,7 @@ extern "C" int gamSndStreamMessage(GamSndMan *arg0, unsigned int arg1, int arg2,
                             arg3->m_unk24 = right;
                             TskSnd *tsk = (TskSnd *)operator new(0xC0);
                             func_001F8FC0(tsk, 1, arg3);
-                            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
+                            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
                             return 0;
                         }
                         case 22:
@@ -1673,14 +1673,14 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     arg3->m_unk0C = channelAt(chans, off)->m_hnd;
                     arg3->m_unk20 = channelAt(chans, off)->m_left;
                     arg3->m_unk24 = channelAt(chans, off)->m_right;
-                    if (func_001E7D7C(&D_007A3D80, arg0->m_seFadeTask) != 0) {
-                        func_001E7724(&D_007A3D80, arg0->m_seFadeTask);
+                    if (taskIsAlive(&D_007A3D80, arg0->m_seFadeTask) != 0) {
+                        taskKill(&D_007A3D80, arg0->m_seFadeTask);
                         arg0->m_seFadeTask = -1;
                     }
                     int *fadeTask = &arg0->m_seFadeTask;
                     TskSnd *tsk = (TskSnd *)operator new(0xC0);
                     func_001F8FC0(tsk, 0, arg3);
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, fadeTask, 0x11);
+                    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, fadeTask, 0x11);
                     return *fadeTask;
                 }
                 case 21:
@@ -1692,7 +1692,7 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     arg3->m_unk24 = channelAt(chans, off)->m_right;
                     TskSnd *tsk = (TskSnd *)operator new(0xC0);
                     func_001F8FC0(tsk, 0, arg3);
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
+                    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, 0, 1);
                     return arg0->m_seFadeTask;
                 }
                 case 20:
@@ -1702,14 +1702,14 @@ extern "C" int gamSndSeMessage(GamSndMan *arg0, unsigned int arg1, int arg2, Gam
                     arg3->m_unk0C = channelAt(chans, off)->m_hnd;
                     arg3->m_unk20 = channelAt(chans, off)->m_left;
                     arg3->m_unk24 = channelAt(chans, off)->m_right;
-                    if (func_001E7D7C(&D_007A3D80, arg0->m_unk1714) != 0) {
-                        func_001E7724(&D_007A3D80, arg0->m_unk1714);
+                    if (taskIsAlive(&D_007A3D80, arg0->m_unk1714) != 0) {
+                        taskKill(&D_007A3D80, arg0->m_unk1714);
                         arg0->m_unk1714 = -1;
                     }
                     int *fadeTask = &arg0->m_unk1714;
                     TskSnd *tsk = (TskSnd *)operator new(0xC0);
                     func_001F8FC0(tsk, 0, arg3);
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, fadeTask, 0x11);
+                    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)tsk, 0, fadeTask, 0x11);
                     return *fadeTask;
                 }
                 case 4:
@@ -1842,13 +1842,13 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         msg.m_unk04 = arg2;
         msg.m_unk08 = arg3;
         msg.m_unk14 = arg4;
-        if (func_001E7D7C(man, arg0->m_mstFade) != 0) {
-            func_001E7724(man, arg0->m_mstFade);
+        if (taskIsAlive(man, arg0->m_mstFade) != 0) {
+            taskKill(man, arg0->m_mstFade);
             arg0->m_mstFade = -1;
         }
         TskSnd *task = (TskSnd *)operator new(0xC0);
         func_001F8FC0(task, 2, &msg);
-        func_001E71FC(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_mstFade, 0x11);
+        taskAdd(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_mstFade, 0x11);
         break;
     }
     case 14: {
@@ -1882,13 +1882,13 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         msg.m_unk04 = arg2;
         msg.m_unk08 = arg3;
         msg.m_unk14 = arg4;
-        if (func_001E7D7C(man, arg0->m_seFadeTask) != 0) {
-            func_001E7724(man, arg0->m_seFadeTask);
+        if (taskIsAlive(man, arg0->m_seFadeTask) != 0) {
+            taskKill(man, arg0->m_seFadeTask);
             arg0->m_seFadeTask = -1;
         }
         TskSnd *task = (TskSnd *)operator new(0xC0);
         func_001F8FC0(task, 3, &msg);
-        func_001E71FC(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_seFadeTask, 0x11);
+        taskAdd(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_seFadeTask, 0x11);
         break;
     }
     case 15: {
@@ -1922,13 +1922,13 @@ extern "C" void gamSndCommand(GamSndMan *arg0, int arg1, int arg2, int arg3, int
         msg.m_unk04 = arg2;
         msg.m_unk08 = arg3;
         msg.m_unk14 = arg4;
-        if (func_001E7D7C(man, arg0->m_adpcmFadeTask) != 0) {
-            func_001E7724(man, arg0->m_adpcmFadeTask);
+        if (taskIsAlive(man, arg0->m_adpcmFadeTask) != 0) {
+            taskKill(man, arg0->m_adpcmFadeTask);
             arg0->m_adpcmFadeTask = -1;
         }
         TskSnd *task = (TskSnd *)operator new(0xC0);
         func_001F8FC0(task, 4, &msg);
-        func_001E71FC(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_adpcmFadeTask, 0x11);
+        taskAdd(man, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_adpcmFadeTask, 0x11);
         break;
     }
     case 16:
@@ -2059,17 +2059,17 @@ GamTaskMan::~GamTaskMan()
     while (p != 0) {
         GamTaskNode *cur = p;
         p = p->next;
-        func_001E7C7C(this, cur);
+        taskDelete(this, cur);
     }
     p = head0;
     while (p != 0) {
         GamTaskNode *cur = p;
         p = p->next;
-        func_001E7C7C(this, cur);
+        taskDelete(this, cur);
     }
 }
 
-extern "C" void func_001E7184(GamTaskMan *arg0, GamTaskNode *arg1)
+extern "C" void taskInsert(GamTaskMan *arg0, GamTaskNode *arg1)
 {
     GamTaskNode *cur = arg0->head0;
     if (cur == 0) {
@@ -2102,7 +2102,7 @@ extern "C" void func_001E7184(GamTaskMan *arg0, GamTaskNode *arg1)
 extern "C" void func_001E71F4(void) {
 }
 
-extern "C" int func_001E71FC(GamTaskMan *arg0, int arg1, int arg2, int arg3, int arg4, CmnITask *arg5, void *arg6, int *arg7, int arg8)
+extern "C" int taskAdd(GamTaskMan *arg0, int arg1, int arg2, int arg3, int arg4, CmnITask *arg5, void *arg6, int *arg7, int arg8)
 {
     if (arg2 == -1) {
         arg2 = arg0->m_base.m_stepCount;
@@ -2120,7 +2120,7 @@ extern "C" int func_001E71FC(GamTaskMan *arg0, int arg1, int arg2, int arg3, int
         node->m_unk10 = arg7;
         *arg7 = node->id;
     }
-    func_001E7E50(arg0, node->id);
+    taskNoteId(arg0, node->id);
     node->m_unk18 = arg6;
     node->m_unk20 = arg5->get_task_type();
     node->m_unk28 = arg3;
@@ -2132,11 +2132,11 @@ extern "C" int func_001E71FC(GamTaskMan *arg0, int arg1, int arg2, int arg3, int
     }
     node->prio = arg2;
     arg5->init();
-    func_001E7184(arg0, node);
+    taskInsert(arg0, node);
     return 1;
 }
 
-extern "C" void func_001E7340(GamTaskMan *arg0, GamTaskNode *arg1, int arg2)
+extern "C" void taskCallPause(GamTaskMan *arg0, GamTaskNode *arg1, int arg2)
 {
     int id = arg1->obj->get_task_type();
     if ((id == 0x10 || id == 5 || id == 0x13 || id == 0x14) && arg1->state != arg2) {
@@ -2148,13 +2148,13 @@ extern "C" void func_001E7340(GamTaskMan *arg0, GamTaskNode *arg1, int arg2)
     }
 }
 
-extern "C" void func_001E7414(GamTaskMan *arg0, int arg1, int arg2)
+extern "C" void taskPause(GamTaskMan *arg0, int arg1, int arg2)
 {
     if (arg1 != -1) {
         GamTaskNode *p = arg0->head0;
         while (p != 0) {
             if (p->id == arg1) {
-                func_001E7340(arg0, p, arg2);
+                taskCallPause(arg0, p, arg2);
                 p->state = arg2;
                 break;
             }
@@ -2163,30 +2163,30 @@ extern "C" void func_001E7414(GamTaskMan *arg0, int arg1, int arg2)
     }
 }
 
-extern "C" void func_001E747C(GamTaskMan *arg0, int *arg1, int arg2)
+extern "C" void taskPauseTypes(GamTaskMan *arg0, int *arg1, int arg2)
 {
     for (GamTaskNode *node = arg0->head0; node != 0; node = node->next) {
         for (int *p = arg1; *p != -1; p++) {
             if (node->obj->get_task_type() == *p && node->state != 2) {
-                func_001E7340(arg0, node, arg2);
+                taskCallPause(arg0, node, arg2);
                 node->state = arg2;
             }
         }
     }
 }
 
-extern "C" void func_001E7544(GamTaskMan *arg0, int arg1)
+extern "C" void taskPauseAll(GamTaskMan *arg0, int arg1)
 {
     for (GamTaskNode *node = arg0->head0; node != 0; node = node->next) {
         int id = node->obj->get_task_type();
         if ((node->obj == 0 || (id != 1 && id != 0x12 && id != 2 && id != 7 && id != 0xF && id != 0x17 && id != 0x11 && id != 5)) && node->state != 2) {
-            func_001E7340(arg0, node, arg1);
+            taskCallPause(arg0, node, arg1);
             node->state = arg1;
         }
     }
 }
 
-extern "C" void func_001E7618(GamTaskMan *arg0)
+extern "C" void taskKillAll(GamTaskMan *arg0)
 {
     for (GamTaskNode *node = arg0->head0; node != 0; node = node->next) {
         int id = node->obj->get_task_type();
@@ -2196,21 +2196,21 @@ extern "C" void func_001E7618(GamTaskMan *arg0)
     }
 }
 
-extern "C" void func_001E7698(GamTaskMan *arg0, GamTaskNode *arg1)
+extern "C" void taskForgetNode(GamTaskMan *arg0, GamTaskNode *arg1)
 {
     if (arg1 != 0) {
-        func_001E7DE8(arg0, arg1->id);
+        taskForgetId(arg0, arg1->id);
     }
 }
 
-extern "C" int func_001E76B8(GamTaskMan *arg0, int arg1)
+extern "C" int taskKillNow(GamTaskMan *arg0, int arg1)
 {
     GamTaskNode *p = arg0->head0;
     int ret = 0;
     while (p != 0) {
         if (p->id == arg1 && p->state != 2) {
             p->state = 2;
-            func_001E7698(arg0, p);
+            taskForgetNode(arg0, p);
             ret = 1;
             break;
         }
@@ -2219,9 +2219,9 @@ extern "C" int func_001E76B8(GamTaskMan *arg0, int arg1)
     return ret;
 }
 
-extern "C" void func_001E7724(GamTaskMan *arg0, int arg1)
+extern "C" void taskKill(GamTaskMan *arg0, int arg1)
 {
-    if (arg1 != -1 && func_001E76B8(arg0, arg1) == 0) {
+    if (arg1 != -1 && taskKillNow(arg0, arg1) == 0) {
         for (int *p = arg0->arr; p != arg0->end; p++) {
             if (*p == arg1) {
                 return;
@@ -2232,23 +2232,23 @@ extern "C" void func_001E7724(GamTaskMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001E77B4(GamTaskMan *arg0, int arg1)
+extern "C" void taskKillType(GamTaskMan *arg0, int arg1)
 {
     GamTaskNode *p = arg0->head0;
     while (p != 0) {
         if (p->state != 2) {
             CmnITask *obj = p->obj;
             if (obj != 0 && arg1 == obj->get_task_type()) {
-                func_001E7D08(arg0, p);
+                taskEnd(arg0, p);
                 p->state = 2;
-                func_001E7698(arg0, p);
+                taskForgetNode(arg0, p);
             }
         }
         p = p->next;
     }
 }
 
-extern "C" void func_001E785C(GamTaskMan *arg0)
+extern "C" void taskKillNoted(GamTaskMan *arg0)
 {
     GamTaskNode *node = arg0->head0;
     while (node != 0 && arg0->end != arg0->arr) {
@@ -2256,7 +2256,7 @@ extern "C" void func_001E785C(GamTaskMan *arg0)
         if (node->state != 2) {
             do {
                 if (node->id == *p) {
-                    func_001E7D08(arg0, node);
+                    taskEnd(arg0, node);
                     node->state = 2;
                     if (--arg0->end == arg0->arr) {
                         return;
@@ -2272,23 +2272,23 @@ extern "C" void func_001E785C(GamTaskMan *arg0)
 extern "C" void func_001E7908(void) {
 }
 
-// Stops (func_001E7724) every task whose type is in arg1, a list ended by
+// Stops (taskKill) every task whose type is in arg1, a list ended by
 // -1. Its caller also passes the list's length, which it does not use.
-extern "C" void func_001E7910(GamTaskMan *arg0, int *arg1, int theCount)
+extern "C" void taskKillTypes(GamTaskMan *arg0, int *arg1, int theCount)
 {
     GamTaskNode *node = arg0->head0;
     while (node != 0) {
         GamTaskNode *next = node->next;
         for (int *p = arg1; *p != -1; p++) {
             if (node->obj->get_task_type() == *p) {
-                func_001E7724(arg0, node->id);
+                taskKill(arg0, node->id);
             }
         }
         node = next;
     }
 }
 
-extern "C" CmnITask *func_001E79C0(GamTaskMan *arg0, int arg1)
+extern "C" CmnITask *taskFind(GamTaskMan *arg0, int arg1)
 {
     GamTaskNode *n = arg0->head4;
 
@@ -2310,7 +2310,7 @@ extern "C" CmnITask *func_001E79C0(GamTaskMan *arg0, int arg1)
 
 extern "C" void func_00204090(GamTaskBase *);
 extern "C" void gamStepPause(GamMan *);
-extern "C" int func_001E7A20(GamTaskMan *self)
+extern "C" int taskStep(GamTaskMan *self)
 {
     GamTaskBase *base = &self->m_base;
     GamTaskNode *retired = 0;
@@ -2336,7 +2336,7 @@ extern "C" int func_001E7A20(GamTaskMan *self)
             current->m_unk30 = current->prio;
             current->prio += current->m_unk28;
             if (result == 0 && (current->m_unk2C == 0 || current->prio <= (unsigned int)current->m_unk2C)) {
-                func_001E7184(self, current);
+                taskInsert(self, current);
             } else {
                 retired = current;
             }
@@ -2345,15 +2345,15 @@ extern "C" int func_001E7A20(GamTaskMan *self)
         } else {
             current->m_unk30 = current->prio;
             current->prio += current->m_unk28;
-            func_001E7184(self, current);
+            taskInsert(self, current);
         }
         self->popReady(&current);
         if (retired != 0) {
-            func_001E7C7C(self, retired);
+            taskDelete(self, retired);
             retired = 0;
         }
     }
-    if (self->end != self->arr) func_001E785C(self);
+    if (self->end != self->arr) taskKillNoted(self);
     GamTaskNode *node = self->head0;
     int count = 0;
     GamTaskNode *previous = 0;
@@ -2364,7 +2364,7 @@ extern "C" int func_001E7A20(GamTaskMan *self)
             if (old == self->head0) self->head0 = node;
             else if (previous == node) node->next = 0;
             else previous->next = node;
-            func_001E7C7C(self, old);
+            taskDelete(self, old);
         } else {
             previous = node;
             self->m_history[count++] = node->id;
@@ -2376,9 +2376,9 @@ extern "C" int func_001E7A20(GamTaskMan *self)
     return 0;
 }
 
-extern "C" void func_001E7C7C(GamTaskMan *arg0, GamTaskNode *arg1)
+extern "C" void taskDelete(GamTaskMan *arg0, GamTaskNode *arg1)
 {
-    func_001E7698(arg0, arg1);
+    taskForgetNode(arg0, arg1);
     if (arg1->obj != 0) {
         arg1->obj->term();
         if (arg1->flags & 1) {
@@ -2391,9 +2391,9 @@ extern "C" void func_001E7C7C(GamTaskMan *arg0, GamTaskNode *arg1)
     operator delete(arg1);
 }
 
-extern "C" void func_001E7D08(GamTaskMan *arg0, GamTaskNode *arg1)
+extern "C" void taskEnd(GamTaskMan *arg0, GamTaskNode *arg1)
 {
-    func_001E7698(arg0, arg1);
+    taskForgetNode(arg0, arg1);
     if (arg1->obj != 0) {
         arg1->obj->term();
         if (arg1->flags & 1) {
@@ -2404,7 +2404,7 @@ extern "C" void func_001E7D08(GamTaskMan *arg0, GamTaskNode *arg1)
     }
 }
 
-extern "C" int func_001E7D7C(GamTaskMan *arg0, int arg1)
+extern "C" int taskIsAlive(GamTaskMan *arg0, int arg1)
 {
     if (arg1 == -1) {
         return 0;
@@ -2417,7 +2417,7 @@ extern "C" int func_001E7D7C(GamTaskMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" void func_001E7DE8(GamTaskMan *arg0, int arg1)
+extern "C" void taskForgetId(GamTaskMan *arg0, int arg1)
 {
     if (arg1 == -1) {
         return;
@@ -2429,7 +2429,7 @@ extern "C" void func_001E7DE8(GamTaskMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001E7E50(GamTaskMan *arg0, int arg1)
+extern "C" void taskNoteId(GamTaskMan *arg0, int arg1)
 {
     if (arg1 == -1) {
         return;

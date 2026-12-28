@@ -119,7 +119,7 @@ static inline int GrgAnimDone(GamMan *world, EmyOut *obj)
 
 static inline int GrgMoveDone(EmyOut *obj)
 {
-    int r = func_001E7D7C(&D_007A3D80, ((ACHRstat *)obj->m_objStat)->m_moveTaskID);
+    int r = taskIsAlive(&D_007A3D80, ((ACHRstat *)obj->m_objStat)->m_moveTaskID);
     int done = 0;
     if (r == 0) {
         done = 1;
@@ -881,12 +881,12 @@ extern "C" int func_00155648(GrgOutWalk *self)
     achrSetValue(obj, 0x1101, &c);
     achrSetValue(obj, 0x1103, &d);
     achrSetValue(obj, 0x1104, &e);
-    if (func_001E7D7C(&D_007A3D80, *taskId) != 0) {
-        func_001E7724(&D_007A3D80, *taskId);
+    if (taskIsAlive(&D_007A3D80, *taskId) != 0) {
+        taskKill(&D_007A3D80, *taskId);
         *taskId = -1;
     }
     TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
     return 1;
 }
 
@@ -935,12 +935,12 @@ extern "C" int func_0015582C(GrgOutWalk *self)
     achrSetValue(obj, 0x1101, &c);
     achrSetValue(obj, 0x1103, &d);
     achrSetValue(obj, 0x1104, &e);
-    if (func_001E7D7C(&D_007A3D80, *taskId) != 0) {
-        func_001E7724(&D_007A3D80, *taskId);
+    if (taskIsAlive(&D_007A3D80, *taskId) != 0) {
+        taskKill(&D_007A3D80, *taskId);
         *taskId = -1;
     }
     TskMoveTypeGen *task = new TskMoveTypeGen(self->m_id, 0xD, (int)target, 0, 1.0f, 1.0f / 60.0f);
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, taskId, 0x11);
     return 1;
 }
 

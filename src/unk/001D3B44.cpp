@@ -42,7 +42,7 @@ extern const Tbl2_4370 D_002FC130;
 extern MagScene D_006FBD80;
 extern GamTaskMan D_007A3D80;
 extern "C" void gamSndPlayKept(GamSndMan *, int, int, int);
-extern "C" void func_001E747C(GamTaskMan *, int *, int);
+extern "C" void taskPauseTypes(GamTaskMan *, int *, int);
 struct Vec2_4730 {
     float x;
     float y;
@@ -267,7 +267,7 @@ extern "C" void func_001D3B44(GamMan *self)
     int prio = D_007A3D80.m_base.m_stepCount + 1;
     TskFrameFunc *task = static_cast<TskFrameFunc *>(::operator new(sizeof(TskFrameFunc)));
     func_001F184C(task, 9, 0, 0);
-    func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+    taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
     func_001D4370(self, noFlag && !self->chkSysFlg2(0x80000));
     if (self->m_sysFlg & 4) {
         gamControlOn(self, 0x100);
@@ -283,7 +283,7 @@ extern "C" void func_001D4370(GamMan *arg0, int arg1)
     if (D_007812C0.chkSysFlg2(0x100000)) {
         D_007A4440.m_flags &= ~1;
         Tbl2_4370 tbl = D_002FC130;
-        func_001E747C(&D_007A3D80, &tbl.a, 0);
+        taskPauseTypes(&D_007A3D80, &tbl.a, 0);
         D_007812C0.unsetSysFlg2(0x100000);
     }
     if (arg0->m_sysFlg2 & 0x40000000) {
@@ -343,7 +343,7 @@ extern "C" void func_001D4540(GamMan *arg0)
     int prio = D_007A3D80.m_base.m_stepCount + 1;
     TskFrameFunc *task = (TskFrameFunc *)::operator new(sizeof(TskFrameFunc));
     func_001F184C(task, 0x11, 0, 0);
-    func_001E71FC(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
+    taskAdd(&D_007A3D80, 1, prio, 1, 0, task, 0, 0, 1);
 
     if (a != 0 && b != 0 && (arg0->m_sysFlg & 0x8000) == 0) {
         scrStartSingle(&D_007A4440, a, b, 0, 0x40);
@@ -868,7 +868,7 @@ extern const GamCb225D0 D_002FC1D8;
 // for an asm function) is what makes func_001D544C below match.
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int func_001D7C20(GamMan *, void *, unsigned int, GamStatOut *, unsigned int);   // game/gamstat.h
-extern "C" int func_001E7D7C(GamTaskMan *, int);
+extern "C" int taskIsAlive(GamTaskMan *, int);
 extern "C" void func_001EF184(void *, unsigned int, GamStatOut *, int, int, int, int);
 extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, int arg3)
 {
@@ -893,10 +893,10 @@ extern "C" int func_001D544C(GamMan *arg0, unsigned int arg1, GamStatOut *arg2, 
                 ACHRstat *chr = (ACHRstat *)getACHRstat__6GamManUi(arg0, oid);
                 arg2->m_oid = arg1;
                 int *slot = &chr->m_unk3E8;
-                if (func_001E7D7C(&D_007A3D80, *slot) == 0) {
+                if (taskIsAlive(&D_007A3D80, *slot) == 0) {
                     void *buf = (void *)new BufC0_544C;
                     func_001EF184(buf, oid, arg2, 8, 0x1E, 0, 0);
-                    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)buf, 0, slot, 0x11);
+                    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)buf, 0, slot, 0x11);
                 }
             }
         }

@@ -188,7 +188,7 @@ comments are added here):
 
 ```cpp
 taskClockStart(getTaskBase(&D_007A3D80));        // start the task clock
-func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)&D_007B2140, 0, &D_007B45C0, 0);
+taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)&D_007B2140, 0, &D_007B45C0, 0);
                                                 // first task: the enemy manager [I]
 *T0_MODE = 0x83;                                // hardware timer 0, used to time the frame
 for (;;) {
@@ -196,7 +196,7 @@ for (;;) {
     taskClockStep(getTaskBase(&D_007A3D80));    // task clock: one frame more
     scrStep(&D_007A4440);                 // run event-script threads
     gamManUpdate(&D_007812C0);                 // GamMan: before the tasks
-    func_001E7A20(&D_007A3D80);                 // run the tasks that are due
+    taskStep(&D_007A3D80);                 // run the tasks that are due
     update__9MagSystem(&D_006E9840);            // pads, scene, sound, draw, vsync
     func_001C53D8(&D_007812C0);                 // GamMan: after the frame (empty)
 }
@@ -216,7 +216,7 @@ sequenceDiagram
     Main->>Clock: taskClockStep, one frame more
     Main->>VM: scrStep, run global, world and area threads
     Main->>Gam: gamManUpdate, positions, listener, triggers
-    Main->>Tasks: func_001E7A20, exec every due task
+    Main->>Tasks: taskStep, exec every due task
     Tasks->>Gam: gamStepPause, pause and resume handling
     Main->>Sys: MagSystem::update
     Sys->>Sys: pads, scene update, sound, draw, vsync, send packet
@@ -243,10 +243,10 @@ subclasses add one at slot 6.
 |---|---|---|---|
 | 1 | `get_task_type()` | small integer kind, stored in the task node | [M] `get_task_type__8CmnITask` |
 | 2 | `pause(bool)` | stop or resume; the base does nothing | [M] `pause__8CmnITaskb` |
-| 3 | `init()` | called once when the task is added | [M] name from `EmyManager::init` (linkonce); [M] call in `func_001E71FC` |
-| 4 | `exec(int id, int time, void *user)` | one frame of work; nonzero return ends the task | [M] name `exec__11PLScenePlayiiPv`; [D] call in `func_001E7A20` |
+| 3 | `init()` | called once when the task is added | [M] name from `EmyManager::init` (linkonce); [M] call in `taskAdd` |
+| 4 | `exec(int id, int time, void *user)` | one frame of work; nonzero return ends the task | [M] name `exec__11PLScenePlayiiPv`; [D] call in `taskStep` |
 | 5 | `term()` | called when the task is removed | [M] name from `EmyManager::term` (linkonce) |
-| 6 | `~Class()` | destructor, in subclasses | [M] (`TskTest` has 6 slots, `func_001E7C7C` deletes directly) |
+| 6 | `~Class()` | destructor, in subclasses | [M] (`TskTest` has 6 slots, `taskDelete` deletes directly) |
 
 Because the slot meaning is the same for every `CmnITask` subclass, a
 placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
@@ -262,16 +262,16 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
   (`m_sysTime = vcount * 1000 / 25`, line 206); that value is what
   `exec` receives as `time`. **[M]** for the code; [I] that it is used as
   a time base.
-- **Adding.** `func_001E71FC(man, ?, start, interval, lifetime, task,
+- **Adding.** `taskAdd(man, ?, start, interval, lifetime, task,
   user, &id, flags)` (`src/game/gamsnd.cpp:2258`) allocates a 0x40-byte
   `GamTaskNode`, gives it a new id, stores the task type, sets the next
   run frame (`start`, or now if -1), the interval and the last frame
   (`start + lifetime - 1`, or 0 for no limit), calls `init()`, and inserts
-  the node into a list sorted by next run frame (`func_001E7184`, line
+  the node into a list sorted by next run frame (`taskInsert`, line
   2225). A node is due when its next run frame is not after the frame
   counter (`popReady`, `src/game/gamsnd.h:133-140`). Flag bit 0 means
   "delete the object when the task is removed". **[M]**
-- **Running.** `func_001E7A20` (line 2471) pops every due node. A running
+- **Running.** `taskStep` (line 2471) pops every due node. A running
   node (state 0) gets `exec(id, time, user)` and is then retired (nonzero
   return, or past its last frame) or moved on by its interval and
   re-inserted; a paused node (state 1) is only moved on; a node marked for
@@ -279,17 +279,17 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
   left in the list, records the ids of the live tasks in `m_history`, and
   runs `GamMan`'s pause handler (`gamStepPause`). **[D]** (line 2467:
   "139/140 differ", 96 edits from matching)
-- **Other operations** **[M]**: remove (`func_001E7C7C`, line 2519: `term()`,
-  then delete if flag bit 0), find by id (`func_001E79C0`, line 2447), is
-  alive (`func_001E7D7C`, line 2547, looks in `m_history`), kill by id
-  (`func_001E76B8`, line 2364), kill by type (`func_001E77B4`, line 2393), pause or
-  resume by id (`func_001E7414`, line 2304), by a list of types
-  (`func_001E747C`) or all but a fixed set of types (`func_001E7544`). The
+- **Other operations** **[M]**: remove (`taskDelete`, line 2519: `term()`,
+  then delete if flag bit 0), find by id (`taskFind`, line 2447), is
+  alive (`taskIsAlive`, line 2547, looks in `m_history`), kill by id
+  (`taskKillNow`, line 2364), kill by type (`taskKillType`, line 2393), pause or
+  resume by id (`taskPause`, line 2304), by a list of types
+  (`taskPauseTypes`) or all but a fixed set of types (`taskPauseAll`). The
   node state is 0 running, 1 paused, 2 to be removed; only tasks of type
-  0x10, 5, 0x13 and 0x14 are told through `pause()` (`func_001E7340`,
+  0x10, 5, 0x13 and 0x14 are told through `pause()` (`taskCallPause`,
   line 2292).
 - **Pausing the game.** `gamStepPause` (`src/game/gamman.cpp:1355`)
-  pauses or resumes all tasks (`func_001E7544`) when `GamMan`'s system
+  pauses or resumes all tasks (`taskPauseAll`) when `GamMan`'s system
   flags ask for it. **[M]**
 
 ### Task classes
@@ -313,20 +313,20 @@ placeholder `Foo__vfunc_04` on any task class is that class's `exec`.
 The type numbers above are what `get_task_type()` returns (inline bodies
 in `src/unk/TskMsgMan.h` and `src/game/gamsnd.h`); a blank means we did
 not find one. Types 1, 2, 5, 7, 0xF, 0x11, 0x12 and 0x17 are left running
-when the whole game pauses (`func_001E7544`, `src/game/gamsnd.cpp:2331`). The class names are original (RTTI, `notes/class_hierarchy.txt`).
+when the whole game pauses (`taskPauseAll`, `src/game/gamsnd.cpp:2331`). The class names are original (RTTI, `notes/class_hierarchy.txt`).
 
 ```mermaid
 flowchart TD
-    Add["func_001E71FC add task<br/>new GamTaskNode, init(), insert"] --> Ready
+    Add["taskAdd add task<br/>new GamTaskNode, init(), insert"] --> Ready
     Ready["ready list<br/>sorted by next run frame"]
     Clock["taskClockStep<br/>frame counter + 1"] --> Run
-    Ready --> Run["func_001E7A20<br/>pop every due node"]
+    Ready --> Run["taskStep<br/>pop every due node"]
     Run --> Exec["task->exec(id, time, user)"]
     Exec -->|"returns 0, still in its lifetime"| Again["next run frame += interval"]
     Paused["paused node, state 1"] --> Again
     Again --> Ready
-    Exec -->|"returns nonzero, or lifetime over"| Remove["func_001E7C7C<br/>term(), delete if flag bit 0"]
-    Kill["kill by id or type<br/>func_001E76B8, func_001E77B4"] -->|"state 2"| Remove
+    Exec -->|"returns nonzero, or lifetime over"| Remove["taskDelete<br/>term(), delete if flag bit 0"]
+    Kill["kill by id or type<br/>taskKillNow, taskKillType"] -->|"state 2"| Remove
     Run --> Pause["GamMan gamStepPause<br/>pause or resume all tasks"]
 ```
 
@@ -1133,7 +1133,7 @@ flowchart TD
   ([section 15](#15-memory-card)).
 - `main` (`src/unk/002043DC.cpp:134`) is a draft with one relocation that
   differs; `MagScene::update` and `GamTaskMan`'s runner
-  `func_001E7A20` are drafts too, so the frame described in sections 3 to
+  `taskStep` are drafts too, so the frame described in sections 3 to
   5 rests partly on drafts.
 - The meaning of most script natives' sub-commands
   (`notes/research/R32-sequence-vm.md`, section 7).

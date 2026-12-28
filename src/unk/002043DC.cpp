@@ -38,7 +38,7 @@ extern "C" int sceGsPutDrawEnv(sceGifTag *);
 extern "C" void taskClockStart(GamTaskBase *);
 extern "C" void taskClockStep(GamTaskBase *);
 extern "C" void scrStep(void *);
-extern "C" int func_001E7A20(GamTaskMan *);
+extern "C" int taskStep(GamTaskMan *);
 extern "C" void update__9MagSystem(void *);
 static inline GamTaskBase *getTaskBase(GamTaskMan *t) { return &t->m_base; }
 struct SysNowLoadingCtor : public SysNowLoading {
@@ -212,7 +212,7 @@ void sysTerm()
 extern "C" void gameLoop()
 {
     taskClockStart(getTaskBase(&D_007A3D80));
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)&D_007B2140, 0, &D_007B45C0, 0);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)&D_007B2140, 0, &D_007B45C0, 0);
     *T0_MODE = 0x83;
     for (;;) {
         *T0_COUNT = 0;
@@ -225,7 +225,7 @@ extern "C" void gameLoop()
         taskClockStep(getTaskBase(&D_007A3D80));
         scrStep(&D_007A4440);
         gamManUpdate(&D_007812C0);
-        func_001E7A20(&D_007A3D80);
+        taskStep(&D_007A3D80);
         update__9MagSystem(&D_006E9840);
         func_001C53D8(&D_007812C0);
     }

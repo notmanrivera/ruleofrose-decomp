@@ -453,7 +453,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
     gman->unsetSysFlg2(0x80000000);
     scr->m_flags |= 0x400;
     int kinds[2] = { 5, -1 };
-    func_001E7910(&D_007A3D80, kinds, 2);
+    taskKillTypes(&D_007A3D80, kinds, 2);
     BedPfh pack;
     {
         char name[0x20];
@@ -590,7 +590,7 @@ extern "C" int func_001F83F4(const char *theName, int *theOids, int theCamera)
             sceneStartFocusScript(D_006E9840.getScene(), focus, size);
         }
     }
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
     func_001FCAAC(&chunk, 2);
     return frames;
 }
@@ -617,7 +617,7 @@ extern "C" void func_001F8CEC(const char *theName)
     param.m_unk10 = pack.getFileTop(1);
     play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
     func_001F836C(play, theName);
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&D_007812C0), 0x11);
     func_001FCAAC(&chunk, 2);
 }
 

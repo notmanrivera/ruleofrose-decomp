@@ -48,7 +48,7 @@ are checks, not accesses, and never count.
    Matches that overlap count once: one site, one debt.
 2. Bad declarations (CLAUDE.md, "one declaration per symbol"):
    - an alias: an `extern` giving a game symbol another name, `extern "C"
-     int Xiii_func_001E7D7C(int, int) asm("func_001E7D7C");` or `extern int
+     int Xiii_func_001E7D7C(int, int) asm("taskIsAlive");` or `extern int
      D_x_v2 asm("D_007812C0");`;
    - a `(...)` prototype: `extern "C" int func_001F184C(...);` hides the
      real parameters, and a call through it is undefined behaviour on a PC
@@ -64,7 +64,7 @@ are checks, not accesses, and never count.
      `throw()` are ignored, and so are `static` symbols (each file's own);
      aliases and `(...)` prototypes are counted above.
    Declare the symbol under its own name with its real types
-   (`extern "C" int func_001E7D7C(MnuStock *, int);`), once, ideally in the
+   (`extern "C" int taskIsAlive(MnuStock *, int);`), once, ideally in the
    owning file's header: two declarations that disagree then fail to
    compile instead of hiding a wrong type. Library functions come from their
    headers (<sdk/string.h> for memset).

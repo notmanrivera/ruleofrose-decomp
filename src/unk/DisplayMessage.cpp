@@ -28,7 +28,7 @@ extern "C" void *func_001F59B4(int arg0, int arg1, int arg2, int arg3, const cha
         if (arg4 != 0) {
             arg1 = D_006FE6A0[idx].getMotionNoByFullName(arg4);
         }
-        if (func_001E7D7C(&D_007A3D80, *p) != 0) {
+        if (taskIsAlive(&D_007A3D80, *p) != 0) {
             if (fparg1 >= 32769.0f) {
                 fparg1 = D_006FE6A0[idx].getCurRotY();
                 float rot[4];
@@ -38,16 +38,16 @@ extern "C" void *func_001F59B4(int arg0, int arg1, int arg2, int arg3, const cha
                 rot[3] = 0.0f;
                 D_006E9840.setActorRot(idx, rot);
             }
-            func_001E7724(&D_007A3D80, *p);
+            taskKill(&D_007A3D80, *p);
             *p = -1;
         }
         obj->m_unk13C = arg1;
         ret = init_mtn1(::operator new(0xC0), idx, arg1, arg2, arg3, arg0, fparg0, fparg1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
         return ret;
     }
     ret = init_mtn1(::operator new(0xC0), -1, arg1, arg2, arg3, arg0, fparg0, 32769.0f);
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, 0, 1);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, 0, 1);
     return ret;
 }
 
@@ -68,18 +68,18 @@ extern "C" void *func_001F5BDC(int arg0, int arg1, int arg2, int arg3, const cha
         if (arg4 != 0) {
             arg1 = D_006FE6A0[idx].getMotionNoByFullName(arg4);
         }
-        if (func_001E7D7C(&D_007A3D80, *p) != 0) {
-            func_001E7724(&D_007A3D80, *p);
+        if (taskIsAlive(&D_007A3D80, *p) != 0) {
+            taskKill(&D_007A3D80, *p);
             *p = -1;
         }
         obj->m_unk13C = arg1;
         ret = init_mtn2(::operator new(0x100), idx, arg1, arg2, arg3, (unsigned int)arg0, fparg0);
         register GamTaskMan *tm PS2_REG("$4") = &D_007A3D80;
-        func_001E71FC(tm, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
+        taskAdd(tm, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
         return ret;
     }
     ret = init_mtn2(::operator new(0x100), -1, arg1, arg2, arg3, (unsigned int)arg0, fparg0);
-    func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, 0, 1);
+    taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, 0, 1);
     return ret;
 }
 
@@ -102,7 +102,7 @@ extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fpa
     if (((arg0 >> 0x1C) & 3) == 1) {
         ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
         int *p = &obj->m_mtnTaskID;
-        if (func_001E7D7C(&D_007A3D80, *p) != 0) {
+        if (taskIsAlive(&D_007A3D80, *p) != 0) {
             if (fparg1 >= 32769.0f) {
                 fparg1 = D_006FE6A0[no].getCurRotY();
                 float rot[4];
@@ -110,13 +110,13 @@ extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fpa
                 rot[1] = fparg1;
                 D_006E9840.setActorRot(no, rot);
             }
-            func_001E7724(&D_007A3D80, *p);
+            taskKill(&D_007A3D80, *p);
             *p = -1;
         }
         obj->m_unk13C = arg1;
         void *ret = ::operator new(0xC0);
         mtnMoveInit(ret, no, arg1, arg2, arg3, arg0, fparg0, fparg1);
-        func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
+        taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, 0x11);
         return ret;
     }
     int off = offsetof(MagSystem, m_scene);
@@ -135,12 +135,12 @@ extern "C" void *func_001F603C(int arg0, int arg1, int arg2, int arg3, float fpa
             int *p = &obj->m_mtnTaskID;
             obj->m_unk13C = arg1;
             int tmp = obj->m_chrID;
-            if (func_001E7D7C(&D_007A3D80, *p) != 0) {
-                func_001E7724(&D_007A3D80, *p);
+            if (taskIsAlive(&D_007A3D80, *p) != 0) {
+                taskKill(&D_007A3D80, *p);
             }
             void *ret = ::operator new(0x100);
             mtnMove2Init(ret, tmp, arg1, arg2, arg3, (unsigned int)arg0, fparg0);
-            func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, temp_fp);
+            taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)ret, 0, p, temp_fp);
             return ret;
         }
         return obj;
@@ -154,8 +154,8 @@ extern "C" void func_001F616C(unsigned int arg0, float fparg0)
         ACHRstat *obj = D_007812C0.getACHRstat(arg0);
         if (obj != 0) {
             int *p = &obj->m_mtnTaskID;
-            if (func_001E7D7C(&D_007A3D80, *p) != 0) {
-                ((TskMtnMove *)func_001E79C0(&D_007A3D80, *p))->m_unk6C = fparg0;
+            if (taskIsAlive(&D_007A3D80, *p) != 0) {
+                ((TskMtnMove *)taskFind(&D_007A3D80, *p))->m_unk6C = fparg0;
             }
         }
     }
@@ -166,8 +166,8 @@ extern "C" void func_001F61EC(unsigned int arg0)
     if (gamExists(&D_007812C0, arg0) != 0 && ((arg0 >> 0x1C) & 3) == 1) {
         ACHRstat *obj = D_007812C0.getACHRstat(arg0);
         int *p = &obj->m_mtnTaskID;
-        if (func_001E7D7C(&D_007A3D80, *p) != 0) {
-            func_001E7724(&D_007A3D80, *p);
+        if (taskIsAlive(&D_007A3D80, *p) != 0) {
+            taskKill(&D_007A3D80, *p);
             *p = -1;
         }
     }
@@ -200,16 +200,16 @@ extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned i
         rot[1] = actor->m_rot.m_y;
         rot[2] = actor->m_rot.m_z;
         sceneChangeMotion(&D_006FBD80, arg0, arg1, arg2, arg3, arg4, fparg0);
-        if (func_001E7D7C(&D_007A3D80, *p) != 0) {
-            float ry = ((TskMtnMove *)func_001E79C0(&D_007A3D80, *p))->m_unk6C;
+        if (taskIsAlive(&D_007A3D80, *p) != 0) {
+            float ry = ((TskMtnMove *)taskFind(&D_007A3D80, *p))->m_unk6C;
             rot[0] = 0.0f;
             rot[1] = ry;
             rot[2] = 0.0f;
             rot[3] = 0.0f;
         }
         sys->setActorRot(arg0, rot);
-        if (func_001E7D7C(&D_007A3D80, *p) != 0) {
-            func_001E7724(&D_007A3D80, *p);
+        if (taskIsAlive(&D_007A3D80, *p) != 0) {
+            taskKill(&D_007A3D80, *p);
             *p = -1;
         }
         obj->m_unk13C = arg1;

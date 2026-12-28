@@ -57,7 +57,7 @@ int cmpU16(unsigned short *, unsigned short *);
 extern "C" void gamAddObjectEffect(GamMan *, void *, int);
 extern "C" int s2dMesSetShown(S2dMes *, int, int);
 extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
-extern "C" int func_001E7D7C(GamTaskMan *, int);
+extern "C" int taskIsAlive(GamTaskMan *, int);
 extern "C" int isWindowOpen__8MagScenei(void *, int);
 extern int D_002B8870;
 extern "C" int s2dMesSetOffset(S2dMes *, int, int, int);

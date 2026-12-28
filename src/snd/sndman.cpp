@@ -527,10 +527,10 @@ extern "C" int func_0017FD58(SndMan *arg0, const char *arg1, int arg2, int arg3,
             msg.m_unk28 = arg4;
             msg.m_unk0C = slotId;
             msg.m_unk30 = slotId;
-            if (func_001E7D7C(&D_007A3D80, arg0->m_unk1B14) == 0) {
+            if (taskIsAlive(&D_007A3D80, arg0->m_unk1B14) == 0) {
                 TskSnd *task = (TskSnd *)operator new(0xC0);
                 func_001F8FC0(task, 7, &msg);
-                func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_unk1B14, 0x11);
+                taskAdd(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, &arg0->m_unk1B14, 0x11);
             }
             return slotId;
         }
