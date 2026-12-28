@@ -2302,3 +2302,5 @@ scrWaitSteps = 0x00211318; // type:func
 // directly and nothing falls into it from func_002190C8.
 func_002190C8 = 0x002190C8; // type:func size:0x200
 func_002192C8 = 0x002192C8; // type:func size:0x124
+func_00219AB0 = 0x00219AB0; // type:func size:0x138
+func_00219BE8 = 0x00219BE8; // type:func size:0x88

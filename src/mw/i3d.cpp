@@ -1242,37 +1242,42 @@ int func_00219A98(struct I3dPicture *thePicture)
     return func_00227C60(&thePicture->m_resource);
 }
 
-// NON_MATCHING: 61/78 differ, 2 relocs differ, 25 edits
+// NON_MATCHING: 2/77 differ, 2 edits: one srl is scheduled two places early
 #ifdef NON_MATCHING
 extern unsigned char *func_00224FF0(struct Tm2Picture *);
 extern const unsigned long long D_00302378;
-extern const unsigned long long D_00302380;
 int func_00219AB0(I3dClut *theClut, struct Tm2Header *theFile, unsigned int theIndex,
                   unsigned char theFlag)
 {
     struct Tm2Picture *picture;
-    int result;
+    register int imageType PS2_REG("$12");
+    int type;
     int clutType;
-    unsigned char imageType;
+    int result;
 
     func_00219C70(theClut);
     picture = func_00224E70(theFile, theIndex);
     result = 0xB;
-    clutType = (int)picture->ClutType & 0x1F;
+    type = picture->ClutType;
+    clutType = type & 0x1F;
     imageType = picture->ImageType;
     if (clutType != 0) {
-        int format;
+        volatile I3dClut *clut = theClut;
+        register unsigned int size PS2_REG("$16");
+        register unsigned long long tag PS2_REG("$14");
+        unsigned long long formatBits;
+        // The pixel format of the palette, as the GS numbers them.
+        unsigned short format;
         int savedFormat;
         int psm;
-        int colors;
-        int bpp;
-        unsigned int size;
-        long long formatBits;
 
         if (clutType == 1) {
-            format = (theFlag != 0) ? 0xA : 2;
+            format = theFlag ? 0xA : 2;
         } else {
-            format = (clutType == 2);
+            register signed char direct PS2_REG("$15");
+
+            direct = clutType == 2;
+            format = direct;
         }
         if (format == 1) {
             psm = 0;
@@ -1287,41 +1292,55 @@ int func_00219AB0(I3dClut *theClut, struct Tm2Header *theFile, unsigned int theI
         } else if (imageType == 5) {
             theClut->m_unk28 = (picture->ClutColors + 255) >> 8;
         }
-        colors = picture->ClutColors;
-        theClut->m_unk2C = colors;
+        size = picture->ClutColors;
+        theClut->m_unk2C = size;
         theClut->m_unk34 = (int)(__SIZE_TYPE__)func_00224FF0(picture);
-        bpp = func_00218DB8(psm);
-        size = colors * bpp;
-        theClut->m_unk14 = 0;
-        formatBits = (long long)psm << 51;
+        size *= func_00218DB8(psm);
+        clut->m_unk14 = 0;
+        formatBits = (unsigned long long)psm << 51;
         theClut->m_resource.m_unk00 = &theClut->m_resource;
         theClut->m_unk20 = formatBits;
-        theClut->m_unk18 = formatBits | D_00302378;
+        tag = D_00302378;
+        formatBits |= tag;
+        clut->m_unk18 = formatBits;
         theClut->m_unk10 = 2;
-        theClut->m_resource.m_unk04 = (size + 0x1FFF) >> 13;
-        result = 0;
+        size += 0x1FFF;
+        size >>= 13;
+        theClut->m_resource.m_unk04 = size;
+        for (;;) {
+            result = 0;
+            break;
+        }
     }
     return result;
 }
+#else
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00219AB0);
+#endif
 
+extern const unsigned long long D_00302380;
+// Sets up the palette of a picture that the game makes itself.
 int func_00219BE8(I3dClut *theClut, const I3dClutDesc *theDesc)
 {
+    const volatile I3dClutDesc *desc = theDesc;
+    register unsigned short count PS2_REG("$15");
+    unsigned long long tag;
+
     func_00219C70(theClut);
-    theClut->m_unk28 = theDesc->m_unk00;
+    count = desc->m_unk00;
+    tag = D_00302380;
+    theClut->m_unk28 = count;
     theClut->m_resource.m_unk04 = 0;
     theClut->m_resource.m_unk00 = &theClut->m_resource;
     theClut->m_unk2C = 0;
     theClut->m_unk34 = 0;
     theClut->m_unk30 = 0;
-    theClut->m_unk18 = ((unsigned long long)theDesc->m_unk04 << 51) | D_00302380;
-    theClut->m_unk14 = 1;
+    theClut->m_unk18 = ((unsigned long long)theDesc->m_unk04 << 51) | tag;
     theClut->m_unk20 = (unsigned long long)theDesc->m_unk04 << 51;
     theClut->m_unk10 = 2;
+    theClut->m_unk14 = 1;
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00219AB0);
-#endif
 
 int func_00219C70(I3dClut *theClut)
 {

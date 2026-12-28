@@ -359,14 +359,14 @@ typedef struct I3cTraverseContext {
 
 typedef struct I3dClut {
     I3dTextureResource m_resource;
-    unsigned int m_unk10;
-    unsigned int m_unk14;
-    unsigned long long m_unk18;
-    unsigned long long m_unk20;
-    int m_unk28;
-    int m_unk2C;
-    int m_unk30;
-    int m_unk34;
+    union { unsigned int m_unk10; };
+    union { unsigned int m_unk14; };
+    union { unsigned long long m_unk18; };
+    union { unsigned long long m_unk20; };
+    union { int m_unk28; };
+    union { int m_unk2C; };
+    union { int m_unk30; };
+    union { int m_unk34; };
 } I3dClut;
 
 typedef struct I3dClutDesc {

@@ -6,8 +6,8 @@
 typedef struct I3dTextureCacheNode I3dTextureCacheNode;
 
 typedef struct I3dTextureResource {
-    struct I3dTextureResource *m_unk00;
-    unsigned int m_unk04;
+    union { struct I3dTextureResource *m_unk00; };
+    union { unsigned int m_unk04; };
     I3dTextureCacheNode *m_cacheNode;
     unsigned int m_unk0C;
 } I3dTextureResource;
