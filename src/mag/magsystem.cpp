@@ -1277,7 +1277,7 @@ void MagSystem::drawWindowText(int theA, int theB, int theC, int theD, int theE)
 // 0x001189E4
 int MagSystem::addMap(int theA, int theB, int theC)
 {
-    return m_scene.func_001377F0(&m_draw, theA, theB, theC);
+    return m_scene.addMap(&m_draw, theA, theB, theC);
 }
 
 
@@ -1578,13 +1578,13 @@ void MagSystem::moveActorBy(int theNo, const DogVector &theMove, float theRot, f
 // 0x00118ED8
 void MagSystem::loadPcMotion(int theA, int theB, int theC)
 {
-    return m_scene.func_001390D4(theA, theC, theB);
+    return m_scene.loadPcMotion(theA, theC, theB);
 }
 
 // 0x00118F04
 void MagSystem::loadActorMotion(int theA, int theB, int theC)
 {
-    return m_scene.func_0013910C(theA, theC, theB);
+    return m_scene.loadActorMotion(theA, theC, theB);
 }
 
 // 0x00118F30
@@ -1697,7 +1697,7 @@ int MagSystem::loadModel(int theA, int theChapter)
     if (theChapter >= 0) {
         pack = D_002961A8[theChapter];
     }
-    int r = m_scene.func_00138ED0(&m_draw, theA, pack);
+    int r = m_scene.addCharaByID(&m_draw, theA, pack);
     int type = theA & 0xFF00;
     if (r >= 0) {
         if (type == 0x2000 || type == 0x2400) {
@@ -1715,7 +1715,7 @@ void MagSystem::addChara(int theA, int theB, int theChapter)
     if (theChapter >= 0) {
         pack = D_002961A8[theChapter];
     }
-    return (void)m_scene.func_00138BC4(&m_draw, theA, theB, pack);
+    return (void)m_scene.addCharaByName(&m_draw, theA, theB, pack);
 }
 
 // 0x00119234

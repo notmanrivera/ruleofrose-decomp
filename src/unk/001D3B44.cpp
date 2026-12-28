@@ -16,7 +16,7 @@ extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
 extern "C" int sceneGetMotionNo(MagScene *, int) ASM_NOTHROW;
 extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
 extern "C" void func_001C65E8(GamMan *, int);
-extern "C" void func_001357B0(MagScene *, int, int);
+extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void func_001C5D08(GamMan *, int);
 extern "C" void func_001D4370(GamMan *, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
@@ -172,7 +172,7 @@ extern "C" void func_001D3B44(GamMan *self)
                 (func_001C6C38(self) == 2 && uid == 0xAD1)) {
                 if (func_001C97F0(self)) {
                     D_007812C0.m_sysFlg |= 0x400;
-                    func_001357B0(D_006E9840.getScene(), 0x10001, 0);
+                    sceneRequestMenu(D_006E9840.getScene(), 0x10001, 0);
                     func_001C5D08(self, 0);
                     unsigned int flg = self->m_sysFlg2;
                     self->m_unk22A84 = 1;
@@ -200,7 +200,7 @@ extern "C" void func_001D3B44(GamMan *self)
             if (!varFlags(D_007A4440)->chkFlag(0x3D)) {
                 D_007812C0.m_sysFlg |= 0x400;
                 int msg = func_001D83D0(self, 2, uid, 0);
-                func_001357B0(D_006E9840.getScene(), msg, 0);
+                sceneRequestMenu(D_006E9840.getScene(), msg, 0);
                 func_001C5D08(self, 0);
                 unsigned int flg = self->m_sysFlg2;
                 self->m_unk22A84 = 2;

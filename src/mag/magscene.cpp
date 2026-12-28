@@ -44,7 +44,7 @@ extern "C" void live__10MagLifeBwn(MagLifeBwn *);
 extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *);
 extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern BedMemory D_006E9800;
-extern "C" void func_00138804(MagScene *);
+extern "C" void sceneRemoveAllMaps(MagScene *);
 void pbookHeapDestroy();                 // unk/MnuPBook.cpp
 class MagScene;
 extern "C" void processFadeRequest(MagScene *, int *);
@@ -359,12 +359,12 @@ void MagScene::initContext()
     }
 }
 
-extern "C" int func_00137330(MagScene *);
+extern "C" int sceneLoadCommon(MagScene *);
 extern "C" Tm2Picture *func_00104E64(Tm2Header *h, int theN);
 
 void MagScene::initCommonResources()
 {
-    func_00137330(this);
+    sceneLoadCommon(this);
     tag_I3dTexInfo_s *texInfo = m_tex_info.m_tex_info;
     for (int i = 0; i < 4; i++) {
         void *p = ((I3dPicture *)texInfo[m_font_tex[i]].pPicture)->m_pixels;
@@ -443,7 +443,7 @@ extern "C" void sceneTerm(MagScene *self)
     for (int i = 0; i < MAG_MAX_ACTOR; i++) {
         self->m_actor[i].release(0);
     }
-    func_00138804(self);
+    sceneRemoveAllMaps(self);
     self->m_tex_info.release();
     self->m_life_man.remove(&self->m_color_fader);
     self->m_life_man.term();
@@ -645,10 +645,10 @@ extern "C" void sceneUpdateCamera(MagScene *);
 extern "C" void sceneTurnTenkyu(MagScene *);
 extern "C" void func_00140C68(MagScene *);
 extern "C" void camPathSwitch(MagScene *);
-extern "C" void func_001357B0(MagScene *, int, int);
-extern "C" void func_0013580C(MagScene *, int);
-extern "C" int func_00135B64(MagScene *);
-extern "C" void func_00135B78(MagScene *);
+extern "C" void sceneRequestMenu(MagScene *, int, int);
+extern "C" void sceneOpenMenu(MagScene *, int);
+extern "C" int sceneIsMenuRunning(MagScene *);
+extern "C" void sceneCloseMenu(MagScene *);
 extern "C" int func_0011AF10(MagLifePC *);
 extern "C" void MagLifeBwnCtrl__vfunc_09(void *, BedPad *);
 
@@ -731,13 +731,13 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         if ((repeat >> BEDPAD_BIT_START) & 1) {
             if (func_0013F0C0()) {
                 func_0013F1E4();
-                func_001357B0(this, 0x10000, 0);
+                sceneRequestMenu(this, 0x10000, 0);
                 return;
             }
         } else if ((repeat >> BEDPAD_BIT_SELECT) & 1) {
             if (func_0013F114()) {
                 func_0013F1E4();
-                func_001357B0(this, 0x10001, 0);
+                sceneRequestMenu(this, 0x10001, 0);
             }
         }
         unsigned int trigger = thePad0->m_trigger;
@@ -798,7 +798,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
             }
         }
         if (done) {
-            func_0013580C(this, m_sub_mode.m_unk08);
+            sceneOpenMenu(this, m_sub_mode.m_unk08);
             sub->set(7);
         }
     } else if (mode == 7) {
@@ -808,8 +808,8 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         ASSERT_S(m_pMenuBase, "m_pMenuBase");
         if (m_pMenuBase) {
             m_menu_ret = ((MagLifeMenuPad *)m_pMenuBase)->processPad(*thePad0);
-            if (!func_00135B64(this)) {
-                func_00135B78(this);
+            if (!sceneIsMenuRunning(this)) {
+                sceneCloseMenu(this);
                 if (m_menu_no != 0x10007) {
                     int arr[8];
                     arr[0] = 0;
@@ -1660,7 +1660,7 @@ extern "C" void sceneSetPageFont(MagScene *self, int winNo)
 }
 
 
-extern "C" void func_001357B0(MagScene *self, int theA, int theB)
+extern "C" void sceneRequestMenu(MagScene *self, int theA, int theB)
 {
     BedSubMode *sub = &self->m_sub_mode;
     sub->m_mode = 3;
@@ -1698,7 +1698,7 @@ struct MagMenuSp2 : public MagLifeMenuEx {
     MagMenuSp2() asm("__19MagLifeMenuSpecial2");
 };
 
-extern "C" void func_0013580C(MagScene *self, int theNo)
+extern "C" void sceneOpenMenu(MagScene *self, int theNo)
 {
     switch (theNo) {
     case 0x10000:
@@ -1777,13 +1777,13 @@ extern "C" void func_0013580C(MagScene *self, int theNo)
     self->m_menu_ret = 0;
 }
 
-extern "C" int func_00135B64(MagScene *self)
+extern "C" int sceneIsMenuRunning(MagScene *self)
 {
     return self->m_menu_ret == 0;
 }
 
 
-extern "C" void func_00135B78(MagScene *self)
+extern "C" void sceneCloseMenu(MagScene *self)
 {
     if (self->m_pMenuBase) {
         int kind = self->m_menu_no;
@@ -1802,12 +1802,12 @@ extern "C" void func_00135B78(MagScene *self)
         sub->m_mode = 4;
         if (kind == 0x10010) {
             self->func_0013F1E4();
-            func_001357B0(self, 0x10005, 0);
+            sceneRequestMenu(self, 0x10005, 0);
         }
     }
 }
 
-extern "C" void func_00135CAC(MagScene *self, const char *theTexName)
+extern "C" void sceneOpenKeyHole(MagScene *self, const char *theTexName)
 {
 #line 2711
     ASSERT(theTexName);
@@ -1821,7 +1821,7 @@ extern "C" void func_00135CAC(MagScene *self, const char *theTexName)
 }
 
 
-extern "C" void func_00135D58(MagScene *self, float theMagnify, int theA)
+extern "C" void sceneSetKeyHoleZoom(MagScene *self, float theMagnify, int theA)
 {
 #line 2725
     ASSERT(theMagnify > 0.0f);
@@ -1829,7 +1829,7 @@ extern "C" void func_00135D58(MagScene *self, float theMagnify, int theA)
 }
 
 
-extern "C" void func_00135DCC(MagScene *self)
+extern "C" void sceneCloseKeyHole(MagScene *self)
 {
     MagLife *fader = &self->m_tex_fader;
     self->m_life_man.remove(fader);
@@ -2212,5 +2212,5 @@ MagScene::MagScene()
 MagScene::~MagScene()
 {
     func_0013F49C(-1);
-    func_00138804(this);
+    sceneRemoveAllMaps(this);
 }

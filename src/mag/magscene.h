@@ -474,7 +474,7 @@ public:
     void *m_common_pack;            // +0x02914: the common texture pack they come from
     unsigned char m_unk02918[8];    // +0x02918..+0x0291F
     DogActor m_actor[MAG_MAX_ACTOR]; // +0x02920
-    int m_unk29120[0x80];           // +0x29120: per model (func_00138ED0's result)
+    int m_unk29120[0x80];           // +0x29120: per model (addCharaByID's result)
     int *m_actor_snd[0x80];         // +0x29320: each actor's sound table (an assert names it)
     MagSceneTexInfo m_tex_info;     // +0x29520
     MagSceneMapModels m_map[4];     // +0x29540..+0x2A9BF
@@ -522,7 +522,7 @@ public:
     int m_menu_param;               // +0x2BE54
     int m_menu_ret;                 // +0x2BE58
     MagLifeMenu *m_pMenuBase;       // +0x2BE5C
-    MagSceneMenuStorage m_menu_buf; // +0x2BE60: the menus func_0013580C points m_pMenuBase at
+    MagSceneMenuStorage m_menu_buf; // +0x2BE60: the menus sceneOpenMenu points m_pMenuBase at
     MagLifeFader m_color_fader;     // +0x41850
     MagLifeFadeKeyHole m_tex_fader; // +0x41890
     unsigned char m_unk418E8[8];    // +0x418E8
@@ -591,11 +591,11 @@ public:
     void termWorld();
     // Builds a model from the loaded pack theData as number theNo (9999: the
     // next free one; mag/magscene2.cpp) and returns its number.
-    int func_001377F0(I3dDraw *theDraw, int theNo, int theData, int theCopy);
-    int func_00138BC4(I3dDraw *theDraw, int theA, int theB, const char *thePack);
-    int func_00138ED0(I3dDraw *theDraw, int theA, const char *thePack);
-    void func_001390D4(int theA, int theB, int theC);
-    void func_0013910C(int theA, int theB, int theC);
+    int addMap(I3dDraw *theDraw, int theNo, int theData, int theCopy);
+    int addCharaByName(I3dDraw *theDraw, int theA, int theB, const char *thePack);
+    int addCharaByID(I3dDraw *theDraw, int theA, const char *thePack);
+    void loadPcMotion(int theA, int theB, int theC);
+    void loadActorMotion(int theA, int theB, int theC);
     void func_0013BCC0(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame);
     MagLifeWindow *func_00143114(int theLevel) asm("func_00143114");
     void func_0014313C(const BedPad &thePad0, const BedPad &thePad1) asm("func_0014313C");

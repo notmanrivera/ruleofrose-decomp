@@ -297,7 +297,7 @@ extern "C" void func_00216AD0(EventTestTask *self)
 }
 
 extern void *nagaLoadFile(const char *theName);
-extern "C" void func_001357B0(MagScene *, int, int);
+extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void func_001CD044(GamMan *, int, int, int, int, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
@@ -386,7 +386,7 @@ extern "C" void func_00217260(EventTestTask *self)
             }
             case 6: {
                 MagSystem *sys2 = &D_006E9840;
-                func_001357B0(&sys2->m_scene, 0x10003, 0);
+                sceneRequestMenu(&sys2->m_scene, 0x10003, 0);
                 D_002DB2A4 = 0;
                 break;
             }

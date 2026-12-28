@@ -19,9 +19,9 @@ extern "C" int func_00196E54(MnuPBook *, int);
 extern "C" int func_00198B04(MnuDiary *, int);
 struct MagLifeMenuBoard3D;
 // The model id for the menu type m_type (D_00298318, ended by type -1):
-// the pbook / diary page test and MagScene::func_00138ED0 take it.
+// the pbook / diary page test and MagScene::addCharaByID take it.
 extern "C" int func_0012CF3C(MagLifeMenuBoard3D *) ASM_NOTHROW;
-extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
+extern "C" int addCharaByID__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" void func_0013C930(MagScene *);
 struct MagLifeMenuBoard3D : public MagLifeHead {
     void *m_unk30;                      // +0x30
@@ -39,7 +39,7 @@ extern void *_vt$18MagLifeMenuBoard3D[];
 #ifndef TARGET_PS2
 extern void *_vt$8MagLife0[];
 #endif
-extern "C" void func_00139010(MagScene *theScene, int theN);
+extern "C" void sceneRemoveActor(MagScene *theScene, int theN);
 extern "C" void func_0013CA10(MagScene *theScene);
 extern const char D_002ECE90[];
 extern const char D_002ECEB8[];
@@ -405,7 +405,7 @@ extern "C" void init__18MagLifeMenuBoard3DP10DogTexInfo(MagLifeMenuBoard3D *self
     if (self->m_unk30 == 0) {
         ror_assert(D_002ECE90, 0x2E4, D_002ECEB8);
     }
-    self->m_unk50 = func_00138ED0__8MagSceneP7I3dDrawiPCc(self->m_unk30, 0, func_0012CF3C(self), 0);
+    self->m_unk50 = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_unk30, 0, func_0012CF3C(self), 0);
     func_0013C930((MagScene *)self->m_unk30);
     int *p = &self->m_unk40;
     p[0] = 0;
@@ -418,7 +418,7 @@ extern "C" void term__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
         if (self->m_unk30 == 0) {
             ror_assert(D_002ECE90, 0x300, D_002ECEB8);
         }
-        func_00139010((MagScene *)self->m_unk30, self->m_unk50);
+        sceneRemoveActor((MagScene *)self->m_unk30, self->m_unk50);
         func_0013CA10((MagScene *)self->m_unk30);
         self->m_unk50 = -1;
     }

@@ -178,7 +178,7 @@ extern "C" int func_00104394(int, int, int);
 extern "C" float func_001044B8(float, float);
 extern "C" int addLight__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
 extern "C" void func_0012A7CC(MagLifeBwnCtrl *);
-extern "C" void func_001357B0(MagScene *, int, int);
+extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int func_0013F528__8MagScenePii(void *, int *, int);
 extern "C" int func_001442DC(int);
 extern "C" int func_00145760(HfmMain *);
@@ -260,12 +260,12 @@ extern "C" int func_001446B8(HfmCmdArg *arg0)
     }
     for (i = 0; i < 26; i += 2) {
         if (tbl[i] == arg0->m_arg1) {
-            func_001357B0(D_006E9840.getScene(), tbl[i + 1], arg0->m_arg2);
+            sceneRequestMenu(D_006E9840.getScene(), tbl[i + 1], arg0->m_arg2);
             return 0;
         }
     }
     {
-        func_001357B0(D_006E9840.getScene(), 0x1000B, arg0->m_arg2);
+        sceneRequestMenu(D_006E9840.getScene(), 0x1000B, arg0->m_arg2);
     }
     return 0;
 }

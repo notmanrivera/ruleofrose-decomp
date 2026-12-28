@@ -388,7 +388,7 @@ read from the draft; the names in brackets are ours **[I]**:
 | Mode | Runs | Leaves to |
 |---|---|---|
 | 0 (start-up) | effects (`func_0017772C`), lives with mask 2, the player (`m_pc.live()`), actors, camera and listener transform | 1, as soon as the player has an actor |
-| 1 (normal play) | effects, lives with mask 1, Start or Select open a menu (`func_001357B0` with 0x10000 or 0x10001, lines 779 and 785), L2 or R2, the player's pad (`m_pc.vfunc16(pad0)`), the player, the dog's pad (`MagLifeBwnCtrl__vfunc_09(pad1)`), actors, transform | 6 |
+| 1 (normal play) | effects, lives with mask 1, Start or Select open a menu (`sceneRequestMenu` with 0x10000 or 0x10001, lines 779 and 785), L2 or R2, the player's pad (`m_pc.vfunc16(pad0)`), the player, the dog's pad (`MagLifeBwnCtrl__vfunc_09(pad1)`), actors, transform | 6 |
 | 2 (message windows) | closes each of the 4 windows when its text is done or on Cross, lives with mask 1 | 1, when no window is left |
 | 3, 4 (opening a menu) | lives with mask 1; 4 also the player and actors | 7 (from 3), 1 (from 4) |
 | 5 (system message) | effects, lives with mask 1, the player, flagged actors; Circle or Cross closes the window | |

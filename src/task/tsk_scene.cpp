@@ -40,7 +40,7 @@ extern "C" int func_001BE768(const char *);
 #endif
 extern MagScene D_006FBD80;
 void printFreeMem();                    // unk/TskCamera.cpp
-extern "C" void func_00139010(MagScene *, int);
+extern "C" void sceneRemoveActor(MagScene *, int);
 static inline MagScene *getMagScene(MagSystem *s) { return &s->m_scene; }
 static inline void *getEffMan(MagScene *s) { return s->m_eff_man; }
 extern "C" void func_001F764C(ScenePlaySingle *, int, ScenePlayCmd *);
@@ -294,7 +294,7 @@ void ScenePlay::term()
     func_001F723C(&self->m_seManager);
     printFreeMem();
     for (int i = 0; i < self->m_imd_load_chr_num; i++) {
-        func_00139010(getMagScene(&D_006E9840), self->m_imd_load_chr_id[i]);
+        sceneRemoveActor(getMagScene(&D_006E9840), self->m_imd_load_chr_id[i]);
     }
     self->m_imd_load_chr_num = 0;
     for (int i = 0; i < self->m_unk30; i++) {
@@ -435,7 +435,7 @@ static inline int *seqEvtTaskID(GamMan *g) { return &g->m_seqEvtTaskID; }
 
 static inline int loadChara(MagSystem *theSys, const char *theName, int theSize, const char *thePack)
 {
-    return theSys->m_scene.func_00138BC4(&theSys->m_draw, (int)theName, theSize, thePack);
+    return theSys->m_scene.addCharaByName(&theSys->m_draw, (int)theName, theSize, thePack);
 }
 // Characters 8 and up need a bigger motion buffer, one step per number.
 static inline int extraMotion(int theKind) { return theKind < 8 ? 0 : theKind - 7; }

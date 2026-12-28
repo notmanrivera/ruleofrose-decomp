@@ -914,7 +914,7 @@ extern "C" int func_001F3D90()
 }
 
 
-extern "C" void func_001357B0(MagScene *, int, int);
+extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int func_00190E98(S2dCineSco *, int);
 extern "C" int func_001F3D98(TskFrameFunc *arg0)
 {
@@ -946,7 +946,7 @@ extern "C" int func_001F3D98(TskFrameFunc *arg0)
         if (D_006E9840.getScene()->isWindowOpen(arg0->m_param.i[2]) == 0) {
             func_00190E98(&D_006E9840.getScene()->m_cineSco, 0);
             reinterpret_cast<ScrVarBufB *>(D_007A4440.m_varBufB)->setFlag(0x3C);
-            func_001357B0(D_006E9840.getScene(), 0x10000, 0);
+            sceneRequestMenu(D_006E9840.getScene(), 0x10000, 0);
             D_007A4440.m_flags |= 1;
             arg0->m_step = 202;
         }

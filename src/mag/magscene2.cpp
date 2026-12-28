@@ -37,13 +37,13 @@ extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *theBwn);
 extern BedMemory D_006E9800;
 extern "C" void release__6SctMap(SctMap *self);
 extern "C" void sceneResetForMap(MagScene *self);         // mag/magscene.cpp
-extern "C" void func_00138804(MagScene *);
-extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
-extern "C" int func_001388E8(MagScene *self, int theID);
-extern "C" int func_0013884C(MagScene *self);
-extern "C" int func_00138AC8(MagScene *self, int theActorNo);
+extern "C" void sceneRemoveAllMaps(MagScene *);
+extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
+extern "C" int sceneFindActorByID(MagScene *self, int theID);
+extern "C" int sceneFindFreeActor(MagScene *self);
+extern "C" int sceneCopyActor(MagScene *self, int theActorNo);
 
-extern "C" void func_001386D4(MagScene *self, int theNo);
+extern "C" void sceneRemoveMap(MagScene *self, int theNo);
 extern "C" void termWorld__9MagLifePC(MagLifePC *self);
 extern "C" int sceGsSyncPath(int theMode, unsigned short theTimeout);
 struct UtlFind;
@@ -60,13 +60,13 @@ static inline bool actorAlive(DogModel *theModel)
     return theModel->m_i3r_root != 0;
 }
 
-extern "C" int func_00137300(MagScene *self)
+extern "C" int sceneLoadCharaList(MagScene *self)
 {
     return self->m_chara_loader.func_001425DC();
 }
 
 
-extern "C" int func_00137318(MagScene *self)
+extern "C" int sceneLoadMapList(MagScene *self)
 {
     return self->m_map_loader.func_00142ED8();
 }
@@ -178,7 +178,7 @@ extern const char D_002EDCF8[];
 extern const char D_002EDD50[];
 extern const char D_002EDC70[];
 extern const char D_002EDCB0[];
-extern "C" int func_00137330(MagScene *self)
+extern "C" int sceneLoadCommon(MagScene *self)
 {
     char tmp[0x840];
     FileReader reader;
@@ -260,8 +260,8 @@ extern "C" int func_00137330(MagScene *self)
         self->m_tex_info.setTcc(self->m_font_tex[i], 1);
     }
 
-    func_00137318(self);
-    func_00137300(self);
+    sceneLoadMapList(self);
+    sceneLoadCharaList(self);
     return 0;
 }
 
@@ -309,7 +309,7 @@ extern "C" int func_0017C1F4(SctMap *, SctMapHeader *, int);
 extern "C" void func_00140030(MagScene *, int, BedPfh *, I3dDraw *);
 void utlStrCopy(char *, int, const char *);
 void utlStrJoin(char *, int, const char *, const char *);
-extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, int theNo, int theData, int theCopy)
+extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, int theNo, int theData, int theCopy)
 {
     int i;
     for (i = 0; i < 4; i++) {
@@ -473,7 +473,7 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
     return no;
 }
 
-extern "C" int func_0013836C(MagScene *self, I3dDraw *theDraw, int theNo)
+extern "C" int sceneLoadMapByNo(MagScene *self, I3dDraw *theDraw, int theNo)
 {
 #line 705
     ASSERT(theNo >= 0);
@@ -510,23 +510,23 @@ extern "C" int func_0013836C(MagScene *self, I3dDraw *theDraw, int theNo)
     req.m_unk20 = 1;
     req.m_unk14 = 0;
     reader.func_001BE524(&req, 0);
-    return self->func_001377F0(theDraw, theNo, (int)p, 0);
+    return self->addMap(theDraw, theNo, (int)p, 0);
 }
 
-extern "C" int func_00138610(MagScene *self, I3dDraw *theDraw, const char *theName)
+extern "C" int sceneLoadMapByName(MagScene *self, I3dDraw *theDraw, const char *theName)
 {
 #line 763
     ASSERT_S(theName, D_002EDED0);
     void *p = self->m_map_loader.func_00142FD0(theName);
 #line 768
     ASSERT_S(p, D_002EDD80);
-    int no = self->func_001377F0(theDraw, 9999, (int)p, 0);
+    int no = self->addMap(theDraw, 9999, (int)p, 0);
     self->m_map[no].m_data = p;
     return no;
 }
 
 
-extern "C" void func_001386D4(MagScene *self, int theNo)
+extern "C" void sceneRemoveMap(MagScene *self, int theNo)
 {
     if (self->m_map[theNo].m_unk4F0 >= 0) {
         sceGsSyncPath(0, 0);
@@ -548,15 +548,15 @@ extern "C" void func_001386D4(MagScene *self, int theNo)
 }
 
 
-extern "C" void func_00138804(MagScene *self)
+extern "C" void sceneRemoveAllMaps(MagScene *self)
 {
     for (int i = 0; i < 4; i++) {
-        func_001386D4(self, i);
+        sceneRemoveMap(self, i);
     }
 }
 
 
-extern "C" int func_0013884C(MagScene *self)
+extern "C" int sceneFindFreeActor(MagScene *self)
 {
     int i;
     for (i = 0; i < 128 && actorAlive(&self->m_actor[i]); i++) {
@@ -565,7 +565,7 @@ extern "C" int func_0013884C(MagScene *self)
 }
 
 
-extern "C" int func_001388E8(MagScene *self, int theID)
+extern "C" int sceneFindActorByID(MagScene *self, int theID)
 {
     if (theID < 0) {
 #line 867
@@ -581,7 +581,7 @@ extern "C" int func_001388E8(MagScene *self, int theID)
 }
 
 
-extern "C" int func_001389C4(MagScene *self, const char *theName)
+extern "C" int sceneFindActorByName(MagScene *self, const char *theName)
 {
     if (!theName) {
 #line 891
@@ -597,13 +597,13 @@ extern "C" int func_001389C4(MagScene *self, const char *theName)
 }
 
 
-extern "C" int func_00138AA8(MagScene *self, int theID)
+extern "C" int charaIDGetNo(MagScene *self, int theID)
 {
     return theID % 1024 & 0x3FF;
 }
 
 
-extern "C" int func_00138AB0(MagScene *self, int theID)
+extern "C" int charaIDGetCategory(MagScene *self, int theID)
 {
     return theID / 1024;
 }
@@ -619,14 +619,14 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDED8);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDF08);
 
-extern "C" int func_00138AC8(MagScene *self, int theActorNo)
+extern "C" int sceneCopyActor(MagScene *self, int theActorNo)
 {
     if (!(theActorNo >= 0 && theActorNo < 128)) {
 #line 965
         ASSERT(theActorNo >= 0 && theActorNo < 128);
         return -300;
     }
-    int no = func_0013884C(self);
+    int no = sceneFindFreeActor(self);
     if (no < 0) {
         return -100;
     }
@@ -638,13 +638,13 @@ extern "C" int func_00138AC8(MagScene *self, int theActorNo)
 }
 
 
-int MagScene::func_00138BC4(I3dDraw *theDraw, int theCharaName, int theB, const char *thePack)
+int MagScene::addCharaByName(I3dDraw *theDraw, int theCharaName, int theB, const char *thePack)
 {
 #line 993
     ASSERT(theCharaName);
-    int no = func_001389C4(this, (const char *)theCharaName);
+    int no = sceneFindActorByName(this, (const char *)theCharaName);
     if (no >= 0) {
-        return func_00138AC8(this, no);
+        return sceneCopyActor(this, no);
     }
     MagCharaLoader *loader = &m_chara_loader;
     no = loader->m_list.func_00142500((const char *)theCharaName);
@@ -653,14 +653,14 @@ int MagScene::func_00138BC4(I3dDraw *theDraw, int theCharaName, int theB, const 
     void *p = loader->func_00142B18(no);
 #line 1021
     ASSERT_S(p, D_002EDD80);
-    return func_00138CE8(this, theDraw, loader->func_00142DAC(no), p, 0);
+    return sceneBindActor(this, theDraw, loader->func_00142DAC(no), p, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDF50);
 
-extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA)
+extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA)
 {
-    int no = func_0013884C(self);
+    int no = sceneFindFreeActor(self);
     if (no < 0) {
         return -1;
     }
@@ -669,7 +669,7 @@ extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *
     self->m_unk29120[no] = 0;
     self->m_actor_snd[no] = 0;
     if (theID >= 0) {
-        int src = func_001388E8(self, theID);
+        int src = sceneFindActorByID(self, theID);
         if (src >= 0) {
             if (actor->vfunc21(&self->m_actor[src]) != 0) {
                 return -2;
@@ -700,16 +700,16 @@ extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *
     return no;
 }
 
-int MagScene::func_00138ED0(I3dDraw *theDraw, int theID, const char *thePack)
+int MagScene::addCharaByID(I3dDraw *theDraw, int theID, const char *thePack)
 {
     if (theID < 0) {
 #line 1281
         ASSERT_S(theID >= 0, D_002EDF08);
         return -999;
     }
-    int no = func_001388E8(this, theID);
+    int no = sceneFindActorByID(this, theID);
     if (no >= 0) {
-        return func_00138AC8(this, no);
+        return sceneCopyActor(this, no);
     }
     MagCharaLoader *loader = &m_chara_loader;
     no = loader->func_00142C88(theID);
@@ -718,11 +718,11 @@ int MagScene::func_00138ED0(I3dDraw *theDraw, int theID, const char *thePack)
     void *p = loader->func_00142B18(no);
 #line 1304
     ASSERT_S(p, D_002EDD80);
-    return func_00138CE8(this, theDraw, theID, p, 0);
+    return sceneBindActor(this, theDraw, theID, p, 0);
 }
 
 
-extern "C" void func_00139010(MagScene *self, int theN)
+extern "C" void sceneRemoveActor(MagScene *self, int theN)
 {
     sceGsSyncPath(0, 0);
 #line 1383
@@ -736,13 +736,13 @@ extern "C" void func_00139010(MagScene *self, int theN)
 }
 
 
-extern "C" int func_001390D4__8MagSceneiii(MagScene *self, int theActor, int theLevel, int theIndex)
+extern "C" int loadPcMotion__8MagSceneiii(MagScene *self, int theActor, int theLevel, int theIndex)
 {
     return self->m_actor[theActor].loadMotionPack("data/ch/pc/pc/MOTIONPK.RPK", theIndex, theLevel);
 }
 
 
-extern "C" int func_0013910C__8MagSceneiii(MagScene *self, int theA, int theB, int theC)
+extern "C" int loadActorMotion__8MagSceneiii(MagScene *self, int theA, int theB, int theC)
 {
     if (!theC) {
         return -1;
@@ -777,7 +777,7 @@ extern "C" int func_0013910C__8MagSceneiii(MagScene *self, int theA, int theB, i
 
 extern const char D_002EDC70[];
 extern const char D_002EDCB0[];
-extern "C" int func_00139308(MagScene *self, const char *thePack, const char *theTexName)
+extern "C" int sceneLoadTexFromPack(MagScene *self, const char *thePack, const char *theTexName)
 {
     char tmp[0x840];
     memset(tmp, 0, sizeof(tmp));

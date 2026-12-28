@@ -36,7 +36,7 @@ struct Tbl5_v09 {
     int m_a[5];
 };
 extern const Tbl5_v09 D_002ED090;
-extern "C" int func_00138ED0__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
+extern "C" int addCharaByID__8MagSceneP7I3dDrawiPCc(void *, void *, int, const char *);
 extern "C" int func_0010423C(int, int);
 extern "C" void func_0013C930(MagScene *);   // mag/magscenecamera.h
 struct MagMenuSp2 : public MagLifeHead {
@@ -78,7 +78,7 @@ struct MagMenuSp {
     int m_unk34[3];
     int m_chara[5];                 // +0x40
 };
-extern "C" void func_00139010(MagScene *theScene, int theN);   // mag/magscene2.cpp
+extern "C" void sceneRemoveActor(MagScene *theScene, int theN);   // mag/magscene2.cpp
 extern "C" void func_0013CA10(MagScene *theScene);   // mag/magscenecamera.h
 
 extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
@@ -89,7 +89,7 @@ extern "C" void init__18MagLifeMenuSpecialP10DogTexInfo(MagMenuSp1 *self)
     ASSERT_S(self->m_scene, D_002ED088);
     Tbl5_v09 tbl = D_002ED090;
     for (i = 0; i < 5; i++) {
-        int id = func_00138ED0__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl.m_a[i], 0);
+        int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl.m_a[i], 0);
         self->m_chara[i] = id;
         ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
     }
@@ -105,7 +105,7 @@ extern "C" void term__18MagLifeMenuSpecial(MagMenuSp *self)
         ASSERT_S(self->m_scene, D_002ED088);
         int *p = self->m_chara;
         for (int i = 0; i < 5; i++) {
-            func_00139010((MagScene *)self->m_scene, *p);
+            sceneRemoveActor((MagScene *)self->m_scene, *p);
             *p = -1;
             p++;
         }
@@ -390,14 +390,14 @@ extern "C" void init__19MagLifeMenuSpecial2P10DogTexInfo(MagMenuSp2 *self)
     Tbl4s_v09 tbl0 = D_002ED0F0;
     Tbl3s_v09 tbl1 = D_002ED0F8;
     {
-        int id = func_00138ED0__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl0.m_a[self->m_unk34], 0);
+        int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, tbl0.m_a[self->m_unk34], 0);
         self->m_chara[0] = id;
         ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
     }
     short *q = tbl1.m_a;
     int *p = &self->m_chara[1];
     for (i = 0; i < 3; i++) {
-        int id = func_00138ED0__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, *q++, 0);
+        int id = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, *q++, 0);
         *p++ = id;
         ((MagScene *)self->m_scene)->m_unk29120[id] |= 8;
     }
@@ -414,7 +414,7 @@ extern "C" void term__19MagLifeMenuSpecial2(MagMenuSp *self)
         int *p;
         int i;
         for (i = 3, p = &self->m_chara[3]; i >= 0; i--) {
-            func_00139010((MagScene *)self->m_scene, *p);
+            sceneRemoveActor((MagScene *)self->m_scene, *p);
             *p = -1;
             p--;
         }

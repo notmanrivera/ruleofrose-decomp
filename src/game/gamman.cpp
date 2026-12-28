@@ -42,7 +42,7 @@
 #include "enhance.h"
 #endif
 struct SndMan;
-extern "C" void func_00135B78(MagScene *);
+extern "C" void sceneCloseMenu(MagScene *);
 extern "C" void func_001E1FA4(GamSndMan *);
 extern "C" void func_001DDC80(GamTrgMan *);
 extern "C" void func_001DDAA8(GamTrgMan *);
@@ -132,7 +132,7 @@ static inline DogActor *getSystemActor(MagSystem *theSystem, int n)
 {
     return &theSystem->m_scene.m_actor[n];
 }
-extern "C" int func_00138BC4__8MagSceneP7I3dDrawiiPCc(void *, void *, const char *, int, const char *);
+extern "C" int addCharaByName__8MagSceneP7I3dDrawiiPCc(void *, void *, const char *, int, const char *);
 extern "C" void func_0020F0C8(ScrMan *, int);
 extern "C" void func_0020F1FC(ScrMan *);
 extern "C" void func_001DD7BC(GamTrgMan *, int);
@@ -1283,7 +1283,7 @@ extern "C" void func_001C46FC(GamMan *arg0)
 
 extern "C" void func_00172678();
 extern "C" int func_0020E400();
-extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
+extern "C" int sceneBindActor(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
 extern "C" void func_001CD954(GamMan *arg0);
 extern "C" void func_001C766C(GamMan *arg0);
 extern "C" void func_001C76CC(GamMan *arg0);
@@ -1376,7 +1376,7 @@ extern "C" void func_001C47C4(GamMan *self)
     while (idx != 0) {
         void *p = pfh.getFileTop(cnt);
         MagSystem *system = &D_006E9840;
-        int actor = func_00138CE8(system->getScene(), &system->m_draw, tbl[idx - 1], p, 1);
+        int actor = sceneBindActor(system->getScene(), &system->m_draw, tbl[idx - 1], p, 1);
         elem.m_kind = 1;
         elem.m_id = tbl[idx - 1];
         elem.m_actor = actor;
@@ -3748,7 +3748,7 @@ extern "C" unsigned int func_001CA72C(GamMan *self, unsigned short arg1, const c
     const char *pack = func_001CA604(self, arg1 >> 10);
     MagSystem *sys = &D_006E9840;
     MagScene *scene = sys->getScene();
-    int no = func_00138BC4__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
+    int no = addCharaByName__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
     func_001CA598(self, no, oid);
     func_001CC250(&D_007812C0, no, oid, arg5, arg6, arg7);
     unsigned int tmp = arg1;
@@ -3811,7 +3811,7 @@ extern "C" void func_001CABD4(GamMan *self, unsigned short arg1, void *arg2, uns
     const char *pack = func_001CA604(self, arg1 >> 10);
     MagSystem *sys = &D_006E9840;
     MagScene *scene = sys->getScene();
-    no = func_00138BC4__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
+    no = addCharaByName__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
     func_001CA598(self, no, arg3);
     unsigned int tmp = arg1;
     func_001DB520((FCHRstat *)stat, 0x1000, (void *)&tmp);
@@ -3864,7 +3864,7 @@ extern "C" int func_001CAD88(GamMan *arg0, int arg1, int arg2, int arg3, int arg
                 const char *pack = func_001CA604(arg0, temp_s5 >> 10);
                 MagSystem *sys = &D_006E9840;
                 MagScene *scene = sys->getScene();
-                stack.sp0 = func_00138BC4__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
+                stack.sp0 = addCharaByName__8MagSceneP7I3dDrawiiPCc(scene, &sys->m_draw, (const char *)arg2, -1, pack);
                 func_001D932C((ObjStat *)var_s3, 0x1004, (void *)arg2);
                 goto block_20;
             }
@@ -3900,7 +3900,7 @@ extern "C" int func_001CAF78(GamMan *arg0, unsigned short arg1, int arg2)
     return sp4;
 }
 
-extern "C" void func_001386D4(MagScene *, int);
+extern "C" void sceneRemoveMap(MagScene *, int);
 // dropMap: frees every loaded map pack, then the buffer they were kept in.
 extern "C" void func_001CB01C(GamMan *self, int unused)
 {
@@ -3913,7 +3913,7 @@ extern "C" void func_001CB01C(GamMan *self, int unused)
     last = list->end();
     while (it != last) {
         MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
-        func_001386D4(&system->m_scene, (*it).m_unk04[1]);
+        sceneRemoveMap(&system->m_scene, (*it).m_unk04[1]);
         it = self->m_unk1D240.erase(it);
         dropped = 1;
     }
@@ -4858,7 +4858,7 @@ extern "C" void func_001CDBF0(GamMan *self)
     self->m_mapNo = -1;
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
     MagScene *scene = &system->m_scene;
-    func_00135B78(scene);
+    sceneCloseMenu(scene);
 
     GamList<GamStatElem> *stats = self->m_statList;
     if (stats->size() != 0) {

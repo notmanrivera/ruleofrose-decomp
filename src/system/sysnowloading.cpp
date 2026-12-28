@@ -962,7 +962,7 @@ extern "C" int func_00206944()
 struct GamScriptBlock;
 extern "C" void func_001C5BF4(GamMan *, int);
 extern "C" void func_001C98B8(GamMan *);
-extern "C" void func_001357B0(MagScene *, int, int);
+extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" void func_001E17B4(GamSndMan *, int);
 extern "C" void func_001C82F8(GamMan *, unsigned short, int);
 extern "C" void func_001CFB38(GamMan *, int);
@@ -981,9 +981,9 @@ extern "C" void func_001C7A4C(GamMan *, unsigned short);
 extern "C" int func_001F83F4(const char *, int *, int);
 extern "C" void func_001F8CEC(const char *);
 extern "C" void func_001CD404(GamMan *);
-extern "C" void func_00135CAC(MagScene *, const char *);
-extern "C" void func_00135D58(MagScene *, float, int);
-extern "C" void func_00135DCC(MagScene *);
+extern "C" void sceneOpenKeyHole(MagScene *, const char *);
+extern "C" void sceneSetKeyHoleZoom(MagScene *, float, int);
+extern "C" void sceneCloseKeyHole(MagScene *);
 extern int D_00727BD0;
 extern int D_007A3624;
 extern int D_007B2048[];
@@ -1007,7 +1007,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         func_001C6A40(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         func_001C5BF4(&D_007812C0, 1);
-        func_001357B0(D_006E9840.getScene(), 0x10000, 0);
+        sceneRequestMenu(D_006E9840.getScene(), 0x10000, 0);
         break;
     case 2:
         if (D_007812C0.func_001D1A48()) return 0;
@@ -1015,33 +1015,33 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         D_007812C0.m_sysFlg |= 0x400;
         func_001C98B8(&D_007812C0);
         func_001C5BF4(&D_007812C0, 2);
-        func_001357B0(D_006E9840.getScene(), 0x10001, 0);
+        sceneRequestMenu(D_006E9840.getScene(), 0x10001, 0);
         break;
     case 3:
         if (D_007812C0.func_001D1A48()) return 0;
         func_001C6A40(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         func_001C5BF4(&D_007812C0, 1);
-        func_001357B0(D_006E9840.getScene(), 0x10003, 0);
+        sceneRequestMenu(D_006E9840.getScene(), 0x10003, 0);
         break;
     case 4:
         if (D_007812C0.func_001D1A48()) return 0;
         func_001C6A40(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
-        func_001357B0(D_006E9840.getScene(), 0x10004, 0);
+        sceneRequestMenu(D_006E9840.getScene(), 0x10004, 0);
         break;
     case 5:
         if (D_007812C0.func_001D1A48()) return 0;
         func_001C6A40(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         func_001C5BF4(&D_007812C0, 1);
-        func_001357B0(D_006E9840.getScene(), 0x10002, 0);
+        sceneRequestMenu(D_006E9840.getScene(), 0x10002, 0);
         break;
     case 6:
         if (D_007812C0.func_001D1A48()) return 0;
         func_001C6A40(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
-        func_001357B0(D_006E9840.getScene(), 0x10006, 0);
+        sceneRequestMenu(D_006E9840.getScene(), 0x10006, 0);
         break;
     case 7:
         if (!(theArg1 > 0x20000 && theArg1 < 0x800000)) return 0;
@@ -1049,13 +1049,13 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         func_001C6A40(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
         func_001E17B4(D_007812C0.getGamSnd(), 0);
-        func_001357B0(D_006E9840.getScene(), theArg1, 0);
+        sceneRequestMenu(D_006E9840.getScene(), theArg1, 0);
         break;
     case 9:
         if (D_007812C0.func_001D1A48()) return 0;
         func_001C6A40(&D_007812C0, 0x100000);
         D_007812C0.m_sysFlg |= 0x400;
-        func_001357B0(D_006E9840.getScene(), theArg1, 0);
+        sceneRequestMenu(D_006E9840.getScene(), theArg1, 0);
         break;
     case 10:
         func_001C7E40(&D_007812C0, (unsigned short)theArg1, 0);
@@ -1104,7 +1104,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
     case 8:
     case 22:
         requestFadeIn(D_006E9840.getScene(), 0, 7, 0);
-        func_001357B0(D_006E9840.getScene(), 0x10005, 0);
+        sceneRequestMenu(D_006E9840.getScene(), 0x10005, 0);
         break;
     case 25:
         return func_001C8A28(&D_007812C0, (unsigned short)theArg1, 1);
@@ -1211,13 +1211,13 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         setPCPosAMJ(&D_007812C0, (const float *)theArg1);
         break;
     case 200:
-        func_00135CAC(D_006E9840.getScene(), (const char *)theArg1);
+        sceneOpenKeyHole(D_006E9840.getScene(), (const char *)theArg1);
         break;
     case 201:
-        func_00135D58(D_006E9840.getScene(), *(float *)theArg1, theArg2);
+        sceneSetKeyHoleZoom(D_006E9840.getScene(), *(float *)theArg1, theArg2);
         break;
     case 202:
-        func_00135DCC(D_006E9840.getScene());
+        sceneCloseKeyHole(D_006E9840.getScene());
         break;
     case 300: {
         TskFrameFunc *task = (TskFrameFunc *)operator new(sizeof(TskFrameFunc));
