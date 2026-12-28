@@ -26,21 +26,21 @@ inline void *operator new(size_t, void *p) { return p; }
 
 void vecRotateZ(UtlVector *theOut, const UtlVector *theIn, float theAngle);
 float vecLength3(const float *v);
-extern "C" void func_001937C0(MnuBase *arg0, float *arg1, float *arg2);
+extern "C" void mnuBaseScreenToPlane(MnuBase *arg0, float *arg1, float *arg2);
 
 int i3dCallLocked(void *, void *, void *, void *, void *);
-extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
+extern "C" void mnuBaseDrawModelMatrix(MnuBase *, int, float (*)[4], int, int, int);
 extern "C" void sceneSetFarClip(MagScene *, float);
 extern "C" void gamPopCamera(GamMan *);
 extern "C" void gamPushCamera(GamMan *);
 extern "C" void func_001D3AC8(GamMan *, int);
-extern "C" int func_001943D8(MnuBase *, int);
-extern "C" void func_00194370(MnuBase *, int);
-extern "C" void func_00194280(MnuBase *, int);
-extern "C" void func_00193F98(MnuBase *, int);
-extern "C" void func_001946E4();
+extern "C" int mnuBaseHasTexture(MnuBase *, int);
+extern "C" void mnuBaseFreeTexture(MnuBase *, int);
+extern "C" void mnuBaseFreeAnim(MnuBase *, int);
+extern "C" void mnuBaseFreeModel(MnuBase *, int);
+extern "C" void mnuHeapJoin();
 
-extern "C" void func_00192AC0(MnuBase *arg0)
+extern "C" void mnuBaseCtor(MnuBase *arg0)
 {
     SET_VTABLE(arg0, 0x10C, _vt$7mnuBase);
     new (&arg0->m_fileReader) FileReader;
@@ -73,7 +73,7 @@ extern "C" void dtor_7mnuBase(MnuBase *arg0, int arg1)
     }
 }
 
-extern "C" void func_00192BA4(MnuBase *arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
+extern "C" void mnuBaseAllocSlots(MnuBase *arg0, int arg1, int arg2, int arg3, int arg4, int arg5)
 {
     char *temp_s0_2;
     int temp_s3;
@@ -89,10 +89,10 @@ extern "C" void func_00192BA4(MnuBase *arg0, int arg1, int arg2, int arg3, int a
     int var_a1;
     arg0->m_texInfo = (DogTexInfo *)arg1;
     temp_s3 = arg3 * sizeof(MnuModelSlot);
-    func_001946E4();
+    mnuHeapJoin();
     register int sz2 PS2_REG("$2") = arg4 * sizeof(MnuAnimSlot) + arg5 * sizeof(MnuTexSlot);
     temp_s0 = arg2 * sizeof(MnuResSlot);
-    temp_v0 = func_00194588(sz2 + (temp_s0 + temp_s3));
+    temp_v0 = mnuHeapAlloc(sz2 + (temp_s0 + temp_s3));
     arg0->m_resNum = arg2;
     temp_s0_2 = temp_v0 + temp_s0;
     arg0->m_resSlots = reinterpret_cast<MnuResSlot *>(temp_v0);
@@ -146,28 +146,28 @@ extern "C" void term__7mnuBase(MnuBase *arg0)
 
     if (arg0->m_models != 0) {
         for (int i = 0; i < arg0->m_modelNum; i++) {
-            func_00193F98(arg0, i);
+            mnuBaseFreeModel(arg0, i);
         }
         arg0->m_models = 0;
         arg0->m_modelNum = 0;
     }
     if (arg0->m_animSlots != 0) {
         for (int i = 0; i < arg0->m_animSlotNum; i++) {
-            func_00194280(arg0, i);
+            mnuBaseFreeAnim(arg0, i);
         }
         arg0->m_animSlots = 0;
         arg0->m_animSlotNum = 0;
     }
     if (arg0->m_texSlots != 0) {
         for (int i = 0; i < arg0->m_texSlotNum; i++) {
-            func_00194370(arg0, i);
+            mnuBaseFreeTexture(arg0, i);
         }
         arg0->m_texSlots = 0;
         arg0->m_texSlotNum = 0;
     }
     temp_a0 = arg0->m_resSlots;
     if (temp_a0 != 0) {
-        func_00194688(reinterpret_cast<char *>(temp_a0));
+        mnuHeapFree(reinterpret_cast<char *>(temp_a0));
         arg0->m_resSlots = 0;
     }
     arg0->m_resNum = 0;
@@ -179,7 +179,7 @@ extern "C" void term__7mnuBase(MnuBase *arg0)
     arg0->m_unk10 = -1;
 }
 
-extern "C" void func_00192E94(MnuBase *arg0, float fparg0, float fparg1)
+extern "C" void mnuBaseSetCamera(MnuBase *arg0, float fparg0, float fparg1)
 {
     MagScene *scene;
     DogCamera *cam;
@@ -205,7 +205,7 @@ void MnuBase::restoreCamera()
     gamPopCamera(&D_007812C0);
 }
 
-extern "C" void func_00192F68(MnuBase *arg0, I3dRenderStage *arg1)
+extern "C" void mnuBaseBeginDraw(MnuBase *arg0, I3dRenderStage *arg1)
 {
     struct Mat64 { long long q[8]; };
     union {
@@ -257,7 +257,7 @@ extern "C" void func_00192F68(MnuBase *arg0, I3dRenderStage *arg1)
     arg0->m_pkt = func_0021E5A0(temp_v0_5, arg1, 1);
 }
 
-extern "C" void func_001930F8(MnuBase *arg0, I3dRenderStage *arg1)
+extern "C" void mnuBaseEndDraw(MnuBase *arg0, I3dRenderStage *arg1)
 {
     func_002232F0(arg1, func_0021E688(arg0->m_pkt));
     arg0->m_pkt = 0;
@@ -280,7 +280,7 @@ extern "C" void mnuBase__vfunc_07(MnuBase *arg0, I3dRenderStage *arg1)
     if (arg0->m_texSlotNum > 0) {
         int *dst = arr;
         do {
-            if (func_001943D8(arg0, i) != 0) {
+            if (mnuBaseHasTexture(arg0, i) != 0) {
                 MnuTexSlot *p = (MnuTexSlot *)(i * sizeof(MnuTexSlot) + reinterpret_cast<int>(arg0->m_texSlots));
                 *dst++ = p->m_texId;
                 p->m_unk0C = count++;
@@ -299,12 +299,12 @@ extern "C" void mnuBase__vfunc_07(MnuBase *arg0, I3dRenderStage *arg1)
     func_00223228(arg1, v);
 }
 
-extern "C" void func_00193210(MnuBase *arg0, int arg1)
+extern "C" void mnuBaseSetTexture(MnuBase *arg0, int arg1)
 {
     arg0->m_pkt = func_0021B4F8(arg0->m_pkt, func_0021B260(arg0->m_unkAC, arg0->m_texSlots[arg1].m_unk0C));
 }
 
-extern "C" void func_00193258(MnuBase *arg0, float x, float y, const MnuQuad *arg1)
+extern "C" void mnuBaseDrawQuad(MnuBase *arg0, float x, float y, const MnuQuad *arg1)
 {
     float mat[4][4];
     UtlVector vec;
@@ -346,7 +346,7 @@ extern "C" void func_00193258(MnuBase *arg0, float x, float y, const MnuQuad *ar
 
         pos.x = x + vec.x;
         pos.y = y + vec.y;
-        func_001937C0(arg0, &pos.x, &pos.x);
+        mnuBaseScreenToPlane(arg0, &pos.x, &pos.x);
 
         func_00237848(mat, mat, arg1->m_rot);
         mat[3][0] = pos.x;
@@ -366,7 +366,7 @@ extern "C" void func_00193258(MnuBase *arg0, float x, float y, const MnuQuad *ar
     }
 }
 
-extern "C" void func_001935C4(MnuBase *arg0, int arg1, const float *arg2, const float *arg3, const float *arg4, int arg5, int arg6, int arg7)
+extern "C" void mnuBaseDrawModel(MnuBase *arg0, int arg1, const float *arg2, const float *arg3, const float *arg4, int arg5, int arg6, int arg7)
 {
     union Mat {
         float m[4][4];
@@ -382,10 +382,10 @@ extern "C" void func_001935C4(MnuBase *arg0, int arg1, const float *arg2, const 
     long long b = reinterpret_cast<const long long *>(arg2)[1];
     mat.s.p[0] = a;
     mat.s.p[1] = b;
-    func_0019368C(arg0, arg1, mat.m, arg5, arg6, arg7);
+    mnuBaseDrawModelMatrix(arg0, arg1, mat.m, arg5, arg6, arg7);
 }
 
-extern "C" void func_0019368C(MnuBase *arg0, int arg1, float (*arg2)[4], int arg3, int arg4, int arg5)
+extern "C" void mnuBaseDrawModelMatrix(MnuBase *arg0, int arg1, float (*arg2)[4], int arg3, int arg4, int arg5)
 {
     int temp_s1;
     int temp_s2;
@@ -408,13 +408,13 @@ extern "C" void func_0019368C(MnuBase *arg0, int arg1, float (*arg2)[4], int arg
     i3dCallLocked(reinterpret_cast<void *>(arg1), temp_s3->m_data, reinterpret_cast<void *>(temp_s3->m_unk0C), arg2, 0);
 }
 
-extern "C" void func_001937C0(MnuBase *arg0, float *arg1, float *arg2)
+extern "C" void mnuBaseScreenToPlane(MnuBase *arg0, float *arg1, float *arg2)
 {
     arg1[0] = arg0->m_projW * (arg2[0] - 256.0f) * 0.001953125f;
     arg1[1] = (arg0->m_projH * (arg2[1] - 224.0f)) / 448.0f;
 }
 
-extern "C" void func_0019381C(MnuBase *arg0)
+extern "C" void mnuBaseHoldNoise(MnuBase *arg0)
 {
     GamMan *manager = &D_007812C0;
     if (~manager->m_noiseSaved == 0) {
@@ -423,7 +423,7 @@ extern "C" void func_0019381C(MnuBase *arg0)
     }
 }
 
-extern "C" void func_00193868(MnuBase *arg0)
+extern "C" void mnuBasePutNoiseBack(MnuBase *arg0)
 {
     int temp_v1;
 
@@ -439,7 +439,7 @@ extern "C" void openRpk__7mnuBase(MnuBase *arg0)
     FileReadReq *temp_s1;
 
     temp_s1 = &arg0->m_fileReq;
-    arg0->m_readBuf = func_00194588(0x1000);
+    arg0->m_readBuf = mnuHeapAlloc(0x1000);
     temp_s1->init();
     arg0->m_fileReq.m_name = arg0->m_rpkPath;
     arg0->m_fileReq.m_size = 0x1000;
@@ -460,7 +460,7 @@ extern "C" void closeRpk__7mnuBase(MnuBase *arg0)
         arg0->m_fileReq.m_buf = 0;
         arg0->m_fileReq.m_unk20 = 1;
         arg0->m_fileReader.beginRead(&arg0->m_fileReq, 0);
-        func_00194688(static_cast<char *>(arg0->m_readBuf));
+        mnuHeapFree(static_cast<char *>(arg0->m_readBuf));
         arg0->m_readBuf = 0;
     }
 }
@@ -471,7 +471,7 @@ extern "C" void *memmove(void *, const void *, size_t);
 struct PBookHeap;
 extern PBookHeap *D_0029BFB4;
 
-extern "C" void func_0019397C(MnuBase *arg0, char *arg1, int arg2, int arg3)
+extern "C" void mnuBaseRequestFile(MnuBase *arg0, char *arg1, int arg2, int arg3)
 {
     MnuResSlot *p;
     int i;
@@ -496,8 +496,8 @@ extern "C" void func_0019397C(MnuBase *arg0, char *arg1, int arg2, int arg3)
     arg0->m_resUsed = arg0->m_resUsed + 1;
 }
 
-extern "C" void func_00193E20(MnuBase *, int);
-extern "C" void func_00193A1C(MnuBase *arg0)
+extern "C" void mnuBaseClearRequest(MnuBase *, int);
+extern "C" void mnuBaseStepLoading(MnuBase *arg0)
 {
     MnuResSlot *slot;
 
@@ -508,7 +508,7 @@ extern "C" void func_00193A1C(MnuBase *arg0)
                 return;
             }
             if (arg0->m_flags & 8) {
-                func_00193E20(arg0, 0);
+                mnuBaseClearRequest(arg0, 0);
                 arg0->m_flags &= ~8;
             } else {
                 switch (slot->m_type & 0xFU) {
@@ -540,7 +540,7 @@ extern "C" void func_00193A1C(MnuBase *arg0)
                 }
             }
             slot->m_unk00 = 0;
-            func_00193E20(arg0, 0);
+            mnuBaseClearRequest(arg0, 0);
             memmove(arg0->m_resSlots, arg0->m_resSlots + 1, (arg0->m_resUsed - 1) * sizeof(MnuResSlot));
             arg0->m_resUsed--;
             arg0->m_flags &= ~4;
@@ -553,7 +553,7 @@ extern "C" void func_00193A1C(MnuBase *arg0)
         pfh.setTop(arg0->m_readBuf);
         int idx = pfh.getIndex(slot->m_name);
         slot->m_unk04 = pfh.getFileSize(idx);
-        slot->m_unk00 = (int)func_00194588(slot->m_unk04);
+        slot->m_unk00 = (int)mnuHeapAlloc(slot->m_unk04);
         arg0->m_fileReq.m_unk14 = 0;
         arg0->m_fileReq.m_offset = pfh.getFileOffset(idx);
         arg0->m_fileReq.m_size = slot->m_unk04;
@@ -569,7 +569,7 @@ extern "C" void func_00193A1C(MnuBase *arg0)
     }
 }
 
-extern "C" void func_00193D1C(MnuBase *arg0, int arg1, int arg2)
+extern "C" void mnuBaseCancelRequest(MnuBase *arg0, int arg1, int arg2)
 {
     register MnuResSlot *p PS2_REG("$3");
     register int count PS2_REG("$4");
@@ -592,7 +592,7 @@ extern "C" void func_00193D1C(MnuBase *arg0, int arg1, int arg2)
     do {
         if ((p->m_type & 0xF) == arg1) {
             if (p->m_slotIdx == arg2) {
-                func_00193E20(arg0, i);
+                mnuBaseClearRequest(arg0, i);
                 p = &arg0->m_resSlots[i];
                 memmove(p, p + 1, (arg0->m_resUsed - i) * 0x30 - 0x30);
                 arg0->m_resUsed = arg0->m_resUsed - 1;
@@ -607,7 +607,7 @@ extern "C" void func_00193D1C(MnuBase *arg0, int arg1, int arg2)
     } while (true);
 }
 
-extern "C" void func_00193DFC(MnuBase *arg0)
+extern "C" void mnuBaseCancelAll(MnuBase *arg0)
 {
     if (arg0->m_resUsed > 0) {
         arg0->m_resUsed = 1;
@@ -615,7 +615,7 @@ extern "C" void func_00193DFC(MnuBase *arg0)
     }
 }
 
-extern "C" void func_00193E20(MnuBase *arg0, int arg1)
+extern "C" void mnuBaseClearRequest(MnuBase *arg0, int arg1)
 {
     MnuResSlot *temp_s0;
     int temp_v0;
@@ -623,7 +623,7 @@ extern "C" void func_00193E20(MnuBase *arg0, int arg1)
     temp_s0 = &arg0->m_resSlots[arg1];
     temp_v0 = temp_s0->m_unk00;
     if (temp_v0 != 0) {
-        func_00194688((char *)temp_v0);
+        mnuHeapFree((char *)temp_v0);
         temp_s0->m_unk00 = 0;
     }
     temp_s0->m_unk04 = 0;
@@ -632,7 +632,7 @@ extern "C" void func_00193E20(MnuBase *arg0, int arg1)
     temp_s0->m_slotIdx = -1;
 }
 
-extern "C" int func_00193E7C(MnuBase *arg0, int arg1, int *arg2)
+extern "C" int mnuBaseReadFile(MnuBase *arg0, int arg1, int *arg2)
 {
     if (arg0->m_readBuf == 0) {
         return 0;
@@ -645,7 +645,7 @@ extern "C" int func_00193E7C(MnuBase *arg0, int arg1, int *arg2)
     pfh.setTop(arg0->m_readBuf);
     int idx = pfh.getIndex((const char *)arg1);
     int size = pfh.getFileSize(idx);
-    int result = (int)func_00194588(size);
+    int result = (int)mnuHeapAlloc(size);
     arg0->m_fileReq.m_unk14 = 0;
     arg0->m_fileReq.m_offset = pfh.getFileOffset(idx);
     arg0->m_fileReq.m_size = size;
@@ -657,14 +657,14 @@ extern "C" int func_00193E7C(MnuBase *arg0, int arg1, int *arg2)
     return result;
 }
 
-extern "C" void func_00193F74(int arg0, int arg1)
+extern "C" void mnuBaseFree(int arg0, int arg1)
 {
     if (arg1 != 0) {
-        func_00194688((char *)arg1);
+        mnuHeapFree((char *)arg1);
     }
 }
 
-extern "C" void func_00193F98(MnuBase *arg0, int arg1)
+extern "C" void mnuBaseFreeModel(MnuBase *arg0, int arg1)
 {
     MnuModelSlot *temp_s0;
     char *temp_v0;
@@ -672,13 +672,13 @@ extern "C" void func_00193F98(MnuBase *arg0, int arg1)
     temp_s0 = (MnuModelSlot *)((arg1 << 5) + (int)arg0->m_models);
     temp_v0 = temp_s0->m_data;
     if (temp_v0 != 0) {
-        func_00193F74((int)arg0, (int)temp_v0);
-        func_00194688((char *)temp_s0->m_unk04);
+        mnuBaseFree((int)arg0, (int)temp_v0);
+        mnuHeapFree((char *)temp_s0->m_unk04);
         memset((void *)temp_s0, 0, 0x20);
     }
 }
 
-extern "C" void func_00193FEC(MnuBase *arg0, int arg1, int arg2)
+extern "C" void mnuBaseBindAnim(MnuBase *arg0, int arg1, int arg2)
 {
     register int temp_a1 PS2_REG("$5");
     register int temp_a2 PS2_REG("$6");
@@ -711,7 +711,7 @@ extern "C" void func_00193FEC(MnuBase *arg0, int arg1, int arg2)
     }
 }
 
-extern "C" int func_001940A4(MnuBase *arg0, int arg1, int arg2)
+extern "C" int mnuBaseFindFreeModel(MnuBase *arg0, int arg1, int arg2)
 {
     MnuResSlot *p;
     int i;
@@ -744,7 +744,7 @@ extern "C" int func_001940A4(MnuBase *arg0, int arg1, int arg2)
     return -1;
 }
 
-extern "C" int func_00194148(MnuBase *arg0, int arg1, int arg2)
+extern "C" int mnuBaseCopyModel(MnuBase *arg0, int arg1, int arg2)
 {
     MnuModelSlot *src;
     MnuModelSlot *dst;
@@ -752,13 +752,13 @@ extern "C" int func_00194148(MnuBase *arg0, int arg1, int arg2)
     if (arg0->m_models[arg2].m_data == 0) {
         return 0;
     }
-    if (func_001940A4(arg0, arg1, arg1) != arg1) {
+    if (mnuBaseFindFreeModel(arg0, arg1, arg1) != arg1) {
         return 0;
     }
     src = &arg0->m_models[arg2];
     dst = &arg0->m_models[arg1];
     func_0022B350((tag_I3rRoot_s *)src->m_data);
-    dst->m_data = (char *)func_00194588(src->m_size);
+    dst->m_data = (char *)mnuHeapAlloc(src->m_size);
     memcpy(dst->m_data, src->m_data, (unsigned int)src->m_size);
     func_0022B330((tag_I3rRoot_s *)dst->m_data);
     dst->m_size = src->m_size;
@@ -771,7 +771,7 @@ extern "C" int func_00194148(MnuBase *arg0, int arg1, int arg2)
     return 1;
 }
 
-extern "C" void func_00194280(MnuBase *arg0, int arg1)
+extern "C" void mnuBaseFreeAnim(MnuBase *arg0, int arg1)
 {
     MnuAnimSlot *temp_s0;
     int temp_v0;
@@ -779,12 +779,12 @@ extern "C" void func_00194280(MnuBase *arg0, int arg1)
     temp_s0 = (MnuAnimSlot *)((arg1 * 0x10) + (int)arg0->m_animSlots);
     temp_v0 = temp_s0->m_unk00;
     if (temp_v0 != 0) {
-        func_00193F74((int)arg0, temp_v0);
+        mnuBaseFree((int)arg0, temp_v0);
         memset((void *)temp_s0, 0, 0x10);
     }
 }
 
-extern "C" int func_001942CC(MnuBase *arg0, int arg1, int arg2)
+extern "C" int mnuBaseFindFreeAnim(MnuBase *arg0, int arg1, int arg2)
 {
     MnuResSlot *p;
     int i;
@@ -817,21 +817,21 @@ extern "C" int func_001942CC(MnuBase *arg0, int arg1, int arg2)
     return -1;
 }
 
-extern "C" void func_00194370(MnuBase *arg0, int arg1)
+extern "C" void mnuBaseFreeTexture(MnuBase *arg0, int arg1)
 {
     MnuTexSlot *temp_s0;
 
-    if (func_001943D8(arg0, arg1) != 0) {
+    if (mnuBaseHasTexture(arg0, arg1) != 0) {
         temp_s0 = &arg0->m_texSlots[arg1];
         arg0->m_texInfo->releaseTex(temp_s0->m_texId);
-        func_00193F74((int)arg0, temp_s0->m_unk00);
+        mnuBaseFree((int)arg0, temp_s0->m_unk00);
         temp_s0->m_unk00 = 0;
         temp_s0->m_unk04 = 0;
         temp_s0->m_texId = -1;
     }
 }
 
-extern "C" int func_001943D8(MnuBase *arg0, int arg1)
+extern "C" int mnuBaseHasTexture(MnuBase *arg0, int arg1)
 {
     int var_a0;
     MnuTexSlot *temp_v1;
@@ -844,7 +844,7 @@ extern "C" int func_001943D8(MnuBase *arg0, int arg1)
     return var_a0;
 }
 
-extern "C" int func_00194404(MnuBase *arg0, int arg1, int arg2)
+extern "C" int mnuBaseFindFreeTexture(MnuBase *arg0, int arg1, int arg2)
 {
     register MnuBase *self PS2_REG("$17");
     register int limit PS2_REG("$18");
@@ -860,7 +860,7 @@ extern "C" int func_00194404(MnuBase *arg0, int arg1, int arg2)
         limit = self->m_texSlotNum;
     }
     while (idx < limit) {
-        if (func_001943D8(self, idx) == 0) {
+        if (mnuBaseHasTexture(self, idx) == 0) {
             count = self->m_resUsed;
             i = 0;
             p = self->m_resSlots;
@@ -914,7 +914,7 @@ void pbookHeapDestroy()
     }
 }
 
-extern "C" char *func_00194588(unsigned int size)
+extern "C" char *mnuHeapAlloc(unsigned int size)
 {
     PBookHeapEnt *p;
     PBookHeapEnt *best;
@@ -961,7 +961,7 @@ extern "C" char *func_00194588(unsigned int size)
     return p->top;
 }
 
-extern "C" void func_00194688(char *arg0)
+extern "C" void mnuHeapFree(char *arg0)
 {
     PBookHeapEnt *p = D_0029BFB4->entries;
     for (int i = 0; i < 0x80; i++, p++) {
@@ -972,7 +972,7 @@ extern "C" void func_00194688(char *arg0)
     }
 }
 
-extern "C" void func_001946E4()
+extern "C" void mnuHeapJoin()
 {
     PBookHeapEnt *p;
     PBookHeapEnt *q;

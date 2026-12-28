@@ -1764,7 +1764,7 @@ findFreeEntry__6EffMan = 0x001781D0; // type:func
 pbookHeapCreate__Fv = 0x001944D0; // type:func
 // pbookHeapDestroy__Fv: frees D_0029BFB4 and clears it; MagScene's term calls it
 pbookHeapDestroy__Fv = 0x00194548; // type:func
-// loadEhonTextures__8MnuPBook: sets flag 2 and requests the "ehonbg" and "ehontex01_tcc" textures (func_0019397C); MnuPBook__vfunc_02 calls it last
+// loadEhonTextures__8MnuPBook: sets flag 2 and requests the "ehonbg" and "ehontex01_tcc" textures (mnuBaseRequestFile); MnuPBook__vfunc_02 calls it last
 loadEhonTextures__8MnuPBook = 0x00196EA4; // type:func
 // unk/mnuBase.cpp, S2dMan (class moved to unk/S2dMan.h; real C++ constructor, destructor and methods).
 // __6S2dMan: MnuRpk ctor on +0x18, m_active = 0, func_00192794, m_open = 0
@@ -3484,3 +3484,35 @@ mnuStockRunList = 0x0019E474; // type:func
 mnuStockSnapRow = 0x0019FADC; // type:func
 mnuStockCheckFlag = 0x0019FB88; // type:func
 mnuStockRunBag = 0x0019FBC8; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): MnuBase: what the 3D menus share.
+mnuBaseCtor = 0x00192AC0; // type:func
+mnuBaseAllocSlots = 0x00192BA4; // type:func
+mnuBaseSetCamera = 0x00192E94; // type:func
+mnuBaseBeginDraw = 0x00192F68; // type:func
+mnuBaseEndDraw = 0x001930F8; // type:func
+mnuBaseSetTexture = 0x00193210; // type:func
+mnuBaseDrawQuad = 0x00193258; // type:func
+mnuBaseDrawModel = 0x001935C4; // type:func
+mnuBaseDrawModelMatrix = 0x0019368C; // type:func
+mnuBaseScreenToPlane = 0x001937C0; // type:func
+mnuBaseHoldNoise = 0x0019381C; // type:func
+mnuBasePutNoiseBack = 0x00193868; // type:func
+mnuBaseRequestFile = 0x0019397C; // type:func
+mnuBaseStepLoading = 0x00193A1C; // type:func
+mnuBaseCancelRequest = 0x00193D1C; // type:func
+mnuBaseCancelAll = 0x00193DFC; // type:func
+mnuBaseClearRequest = 0x00193E20; // type:func
+mnuBaseReadFile = 0x00193E7C; // type:func
+mnuBaseFree = 0x00193F74; // type:func
+mnuBaseFreeModel = 0x00193F98; // type:func
+mnuBaseBindAnim = 0x00193FEC; // type:func
+mnuBaseFindFreeModel = 0x001940A4; // type:func
+mnuBaseCopyModel = 0x00194148; // type:func
+mnuBaseFreeAnim = 0x00194280; // type:func
+mnuBaseFindFreeAnim = 0x001942CC; // type:func
+mnuBaseFreeTexture = 0x00194370; // type:func
+mnuBaseHasTexture = 0x001943D8; // type:func
+mnuBaseFindFreeTexture = 0x00194404; // type:func
+mnuHeapAlloc = 0x00194588; // type:func
+mnuHeapFree = 0x00194688; // type:func
+mnuHeapJoin = 0x001946E4; // type:func

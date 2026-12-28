@@ -24,9 +24,9 @@
 #else
 #define SHOWN(text) text
 #endif
-extern "C" void func_00192E94(MnuBase *, float, float);
-extern "C" void func_0019381C(MnuBase *);
-extern "C" void func_00192BA4(MnuBase *, int, int, int, int, int);
+extern "C" void mnuBaseSetCamera(MnuBase *, float, float);
+extern "C" void mnuBaseHoldNoise(MnuBase *);
+extern "C" void mnuBaseAllocSlots(MnuBase *, int, int, int, int, int);
 extern "C" int func_001D83D0(GamMan *, int, int, int);
 
 extern int D_002F80F0;
@@ -48,9 +48,9 @@ static inline int PBookMapObject(int game)
     return (int)((GamMan *)game)->m_mapObj;
 }
 extern "C" void pbookSetPaperTex(MnuPBook *, int, int, int);
-extern "C" int func_001943D8(MnuBase *, int);
-extern "C" void func_00193868(MnuBase *);
-extern "C" void func_00192AC0(MnuBase *);
+extern "C" int mnuBaseHasTexture(MnuBase *, int);
+extern "C" void mnuBasePutNoiseBack(MnuBase *);
+extern "C" void mnuBaseCtor(MnuBase *);
 extern "C" void func_0018330C(MnuMsgWin *);
 #ifdef TARGET_PC
 extern int _vt$6MnuMap;
@@ -76,14 +76,14 @@ struct PBookElem20 {
     int pad[7];
 };
 extern "C" void mnuMapGetViewSize(MnuMap *, float *);
-extern "C" void func_00193FEC(MnuBase *, int, int);
+extern "C" void mnuBaseBindAnim(MnuBase *, int, int);
 extern "C" void mnuMapLoad(MnuMap *);
 struct MnuTexCtx {
     int m_unk00;
     int m_unk04;
     int m_unk08;
 };
-extern "C" void func_00193F74(int, int);
+extern "C" void mnuBaseFree(int, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 struct PBookHeap;
 extern PBookHeap *D_0029BFB4;
@@ -95,7 +95,7 @@ extern "C" void __6MnuMap(MnuMap *arg0)
     register MnuMap *self PS2_REG("$16") = arg0;
     register char *p PS2_REG("$17") = (char *)self->m_msgWin;
     int i = 1;
-    func_00192AC0(self);
+    mnuBaseCtor(self);
     SET_VTABLE(self, 0x10C, &_vt$6MnuMap);
     do {
         func_0018330C((MnuMsgWin *)p);
@@ -136,7 +136,7 @@ extern "C" void dtor_6MnuMap(char *arg0, int arg1)
 
 extern "C" void init__6MnuMapi(MnuMap *arg0, int arg1)
 {
-    func_00192BA4((MnuPBook *)arg0, arg1, 0x1B, 0, 0, 0x1A);
+    mnuBaseAllocSlots((MnuPBook *)arg0, arg1, 0x1B, 0, 0, 0x1A);
     arg0->m_state = 0;
     arg0->vfunc10();
     mnuMapLoad((MnuMap *)arg0);
@@ -151,7 +151,7 @@ extern "C" void term__6MnuMap(MnuMap *arg0)
         sceneCloseWindow((MagScene *)arg0->m_scene, temp_v0);
         arg0->m_unk144 = -1;
     }
-    func_00193868(reinterpret_cast<MnuBase *>(arg0));
+    mnuBasePutNoiseBack(reinterpret_cast<MnuBase *>(arg0));
     func_00187464((MsgWin *)arg0->m_msgWin);
     term__7mnuBase(arg0);
 }
@@ -265,26 +265,26 @@ extern "C" void mnuMapLoad(MnuMap *self)
         sceneHideWindow((MagScene *)self->m_scene, self->m_unk144, 1);
         ((MagScene *)self->m_scene)->drawWindowText(self->m_unk144, 0, 0, (int)text, 0);
     }
-    func_0019397C(self, "map01_tcc.tm2", 4, 0);
-    func_0019397C(self, "map_bg_tcc.tm2", 4, 1);
+    mnuBaseRequestFile(self, "map01_tcc.tm2", 4, 0);
+    mnuBaseRequestFile(self, "map_bg_tcc.tm2", 4, 1);
     mnuMapStepTiles(self);
 }
 
 extern "C" void mnuMapStart(MnuMap *arg0) throw()
 {
-    func_00192E94(arg0, 256.0f, 1.57079616189003f);
-    func_0019381C(arg0);
+    mnuBaseSetCamera(arg0, 256.0f, 1.57079616189003f);
+    mnuBaseHoldNoise(arg0);
 }
 
-extern "C" void func_00193A1C(MnuBase *);
-extern "C" void func_00193DFC(MnuBase *);
+extern "C" void mnuBaseStepLoading(MnuBase *);
+extern "C" void mnuBaseCancelAll(MnuBase *);
 extern "C" void mnuMapStart(MnuMap *) throw();
-// func_001943D8 again by an asm label: called by its own name (defined above),
+// mnuBaseHasTexture again by an asm label: called by its own name (defined above),
 // the first test below compiles to beq where the game has beql.
-extern "C" int Map05_Xiii_func_001943D8(MnuMap *, int) asm("func_001943D8");
+extern "C" int Map05_Xiii_func_001943D8(MnuMap *, int) asm("mnuBaseHasTexture");
 extern "C" int mnuMapStepTiles(MnuMap *);
 extern "C" int mnuMapIsHereShown(MnuMap *);
-extern "C" void func_00194370(MnuBase *, int);
+extern "C" void mnuBaseFreeTexture(MnuBase *, int);
 extern "C" int mapRun(MnuMap *, BedPad *);
 extern "C" void mnuMapClampView(MnuMap *, float *);
 extern "C" void mnuMapShowIcons(MnuMap *, int);
@@ -337,7 +337,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
             arg0->m_unk13C = 0;
         }
     }
-    func_00193A1C(arg0);
+    mnuBaseStepLoading(arg0);
     temp_v1_5 = (unsigned int)arg0->m_state;
     arg0->m_unk10 = (int)temp_v1_5;
     switch (temp_v1_5) {
@@ -397,7 +397,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         }
         break;
     case 6:
-        func_00193DFC(arg0);
+        mnuBaseCancelAll(arg0);
         sceneHideWindow((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
         arg0->m_unk13C = -1;
         arg0->m_state = 7;
@@ -422,7 +422,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
                     var_s1 = 0;
                     if (arg0->m_unk110->m_tileCount > 0) {
                         do {
-                            func_00194370(arg0, var_s1 + 2);
+                            mnuBaseFreeTexture(arg0, var_s1 + 2);
                             var_s1 += 1;
                         } while (var_s1 < arg0->m_unk110->m_tileCount);
                     }
@@ -686,13 +686,13 @@ extern "C" int mnuMapStepTiles(MnuMap *arg0)
     limit = count - 3;
     i = 0;
     while (i < limit) {
-        func_00194370(arg0, i + 2);
+        mnuBaseFreeTexture(arg0, i + 2);
         i++;
     }
     limit = count + 6;
     i = count + 9;
     while (i < arg0->m_unk110->m_tileCount) {
-        func_00194370(arg0, i + 2);
+        mnuBaseFreeTexture(arg0, i + 2);
         i++;
     }
     int first = count - 2;
@@ -703,9 +703,9 @@ extern "C" int mnuMapStepTiles(MnuMap *arg0)
     // a copy: with limit itself the compiler moves limit + 2 out of the loop
     int end = limit;
     while (i < end + 2 && i < arg0->m_unk110->m_tileCount) {
-        if (func_001943D8(arg0, i + 2) == 0) {
+        if (mnuBaseHasTexture(arg0, i + 2) == 0) {
             sprintf(sp, "%s_%02d.tm2\0\0\0\0", arg0->m_unk110->m_texPrefix, i + 1);
-            func_0019397C(arg0, (char *)sp, 4, i + 2);
+            mnuBaseRequestFile(arg0, (char *)sp, 4, i + 2);
         }
         i++;
     }
@@ -766,10 +766,10 @@ extern "C" void mnuMapShowIcons(MnuMap *arg0, int arg1)
     }
 }
 
-extern "C" void func_00192F68(MnuBase *, I3dRenderStage *);
-extern "C" void func_001930F8(MnuBase *, I3dRenderStage *);
-extern "C" void func_00193210(MnuBase *, int);
-extern "C" void func_00193258(MnuBase *, float, float, const MnuQuad *);
+extern "C" void mnuBaseBeginDraw(MnuBase *, I3dRenderStage *);
+extern "C" void mnuBaseEndDraw(MnuBase *, I3dRenderStage *);
+extern "C" void mnuBaseSetTexture(MnuBase *, int);
+extern "C" void mnuBaseDrawQuad(MnuBase *, float, float, const MnuQuad *);
 extern "C" float mapZoomRatio(MnuMap *);
 extern "C" float mnuMapGetEase(MnuMap *);
 extern "C" int mnuMapIsHereShown(MnuMap *);
@@ -798,7 +798,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             view[0] = self->m_unk11C;
             view[1] = self->m_unk120;
         }
-        func_00192F68(self, stage);
+        mnuBaseBeginDraw(self, stage);
         self->m_pkt = func_0021B550(self->m_pkt, 0x42, 0x44);
         if (self->m_unk138 > 0) {
             q.m_x = 0.0f;
@@ -815,14 +815,14 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_color[2] = 1.0f;
             q.m_color[3] = self->m_unk138 / 15.0f;
             for (int i = 0; i < self->m_unk110->m_tileCount; i++) {
-                if (func_001943D8(self, i + 2) != 0) {
-                    func_00193210(self, i + 2);
-                    func_00193258(self, (i * 128.0f - view[0]) * scale + 64.0f, -view[1] * scale + 112.0f, &q);
+                if (mnuBaseHasTexture(self, i + 2) != 0) {
+                    mnuBaseSetTexture(self, i + 2);
+                    mnuBaseDrawQuad(self, (i * 128.0f - view[0]) * scale + 64.0f, -view[1] * scale + 112.0f, &q);
                 }
             }
         }
         if (self->m_unk138 == 15 && mnuMapIsHereShown(self) != 0) {
-            func_00193210(self, 0);
+            mnuBaseSetTexture(self, 0);
             q.m_x = scale * 16.0f;
             q.m_y = scale * 12.0f;
             q.m_w = scale * 32.0f;
@@ -836,7 +836,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_color[1] = 1.0f;
             q.m_color[2] = 1.0f;
             q.m_color[3] = 1.0f;
-            func_00193258(self, (self->m_unk8CC - view[0]) * scale + 64.0f, (self->m_unk8D0 - view[1]) * scale + 112.0f, &q);
+            mnuBaseDrawQuad(self, (self->m_unk8CC - view[0]) * scale + 64.0f, (self->m_unk8D0 - view[1]) * scale + 112.0f, &q);
             if (D_007B2060->chkFlag(34)) {
                 q.m_x = scale * 16.0f;
                 q.m_y = scale * 16.0f;
@@ -845,7 +845,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
                 q.m_uv[1] = 0.46875f;
                 q.m_uv[2] = 0.3125f;
                 q.m_uv[3] = 0.59375f;
-                func_00193258(self, (self->m_unk8D8 - view[0]) * scale + 64.0f, (self->m_unk8DC - view[1]) * scale + 112.0f, &q);
+                mnuBaseDrawQuad(self, (self->m_unk8D8 - view[0]) * scale + 64.0f, (self->m_unk8DC - view[1]) * scale + 112.0f, &q);
             }
         }
 #ifdef ROR_ENHANCE
@@ -853,7 +853,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             ror_enhance_map(self->m_unk110, view, scale);
         if (self->m_unk138 == 15) ror_enhance_goal();
 #endif
-        func_00193210(self, 1);
+        mnuBaseSetTexture(self, 1);
         q.m_w = 513.0f;
         q.m_h = 449.0f;
         q.m_x = 256.5f;
@@ -867,8 +867,8 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
         q.m_color[1] = 1.0f;
         q.m_color[2] = 1.0f;
         q.m_color[3] = 1.0f;
-        func_00193258(self, 256.5f, 224.5f, &q);
-        func_00193210(self, 0);
+        mnuBaseDrawQuad(self, 256.5f, 224.5f, &q);
+        mnuBaseSetTexture(self, 0);
         if (!(self->m_flags & 0x01000000)) {
             q.m_x = 0.0f;
             q.m_y = 0.0f;
@@ -878,14 +878,14 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_uv[2] = (128.0f + q.m_w) / 512.0f;
             q.m_uv[1] = self->m_unk110->m_room * 40.0f / 256.0f;
             q.m_uv[3] = (self->m_unk110->m_room + 1) * 40.0f / 256.0f;
-            func_00193258(self, 24.0f, 24.0f, &q);
+            mnuBaseDrawQuad(self, 24.0f, 24.0f, &q);
             q.m_w = 128.0f;
             q.m_h = 20.0f;
             q.m_uv[0] = 0.0f;
             q.m_uv[2] = (q.m_uv[0] + q.m_w) / 512.0f;
             q.m_uv[1] = self->m_unk110->m_unk1C * 20.0f / 256.0f;
             q.m_uv[3] = (self->m_unk110->m_unk1C + 1) * 20.0f / 256.0f;
-            func_00193258(self, 80.0f, 78.0f, &q);
+            mnuBaseDrawQuad(self, 80.0f, 78.0f, &q);
         }
         q.m_x = 0.0f;
         q.m_y = 0.0f;
@@ -895,10 +895,10 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
         q.m_uv[1] = 152.0f / 256.0f;
         q.m_uv[2] = (128.0f + q.m_w) / 512.0f;
         q.m_uv[3] = (152.0f + q.m_h) / 256.0f;
-        func_00193258(self, 72.0f, 80.0f, &q);
+        mnuBaseDrawQuad(self, 72.0f, 80.0f, &q);
         q.m_uv[0] = 136.0f / 512.0f;
         q.m_uv[2] = (136.0f + q.m_w) / 512.0f;
-        func_00193258(self, 208.0f, 80.0f, &q);
+        mnuBaseDrawQuad(self, 208.0f, 80.0f, &q);
         if (self->m_unk134 >= 0) {
             q.m_w = self->m_unk134 * 144.0f / 18.0f;
             q.m_h = 12.0f;
@@ -906,7 +906,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_uv[1] = 196.0f / 256.0f;
             q.m_uv[2] = (q.m_w + q.m_uv[0]) / 512.0f;
             q.m_uv[3] = (196.0f + q.m_h) / 256.0f;
-            func_00193258(self, 190.0f, 392.0f, &q);
+            mnuBaseDrawQuad(self, 190.0f, 392.0f, &q);
         }
         if (self->m_unk134 >= 0) {
             q.m_w = self->m_unk134 * 448.0f / 18.0f;
@@ -915,10 +915,10 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_uv[1] = 232.0f / 256.0f;
             q.m_uv[2] = (q.m_w + q.m_uv[0]) / 512.0f;
             q.m_uv[3] = (232.0f + q.m_h) / 256.0f;
-            func_00193258(self, 32.0f, 106.0f, &q);
+            mnuBaseDrawQuad(self, 32.0f, 106.0f, &q);
             q.m_uv[1] = 244.0f / 256.0f;
             q.m_uv[3] = (244.0f + q.m_h) / 256.0f;
-            func_00193258(self, 32.0f, 362.0f, &q);
+            mnuBaseDrawQuad(self, 32.0f, 362.0f, &q);
             q.m_w = self->m_unk134 * 304.0f / 18.0f;
             q.m_h = 12.0f;
             q.m_rot = 1.57079625f;
@@ -926,12 +926,12 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             q.m_uv[1] = 208.0f / 256.0f;
             q.m_uv[2] = (q.m_w + q.m_uv[0]) / 512.0f;
             q.m_uv[3] = (208.0f + q.m_h) / 256.0f;
-            func_00193258(self, 454.0f, 88.0f, &q);
+            mnuBaseDrawQuad(self, 454.0f, 88.0f, &q);
             q.m_uv[1] = 220.0f / 256.0f;
             q.m_uv[3] = (220.0f + q.m_h) / 256.0f;
-            func_00193258(self, 70.0f, 88.0f, &q);
+            mnuBaseDrawQuad(self, 70.0f, 88.0f, &q);
         }
-        func_001930F8(self, stage);
+        mnuBaseEndDraw(self, stage);
     }
 }
 
@@ -1043,7 +1043,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuPBook", D_002F8048);
 
 extern "C" void init__8MnuPBooki(MnuPBook *self, int arg1)
 {
-    func_00192BA4(self, arg1, 0x40, 0x20, 0x40, 0x22);
+    mnuBaseAllocSlots(self, arg1, 0x40, 0x20, 0x40, 0x22);
     self->m_unk118 = func_001D83D0(&D_007812C0, 1, self->m_unk114, 0);
     self->m_unk11C = *(((GamSysWork *)D_007A4440.m_varBufA)->m_var + func_001D83D0(&D_007812C0, 1, self->m_unk114, 4));
     unsigned int bit = func_001D83D0(&D_007812C0, 1, self->m_unk114, 6);
@@ -1059,7 +1059,7 @@ extern "C" void init__8MnuPBooki(MnuPBook *self, int arg1)
     self->m_unk8B8 = 0;
     self->m_unk124 = 0;
     self->m_state = 0;
-    self->m_textBuf = func_00194588(0x200);
+    self->m_textBuf = mnuHeapAlloc(0x200);
     __builtin_memcpy(self->m_rpkPath, "data/mnurpk/mnupbook/mnupbook.rpk", 34);
     self->vfunc10();
     self->loadEhonTextures();
@@ -1074,16 +1074,16 @@ extern "C" void term__8MnuPBook(MnuPBook *arg0)
 
     temp_v0 = arg0->m_textBuf;
     if (temp_v0 != 0) {
-        func_00194688(temp_v0);
+        mnuHeapFree(temp_v0);
         arg0->m_textBuf = 0;
     }
     temp_a0 = arg0->m_pages;
     if (temp_a0 != 0) {
-        func_00194688((char *)temp_a0);
+        mnuHeapFree((char *)temp_a0);
         arg0->m_pages = 0;
     }
     arg0->m_pageNum = 0;
-    func_00193868(reinterpret_cast<MnuBase *>(arg0));
+    mnuBasePutNoiseBack(reinterpret_cast<MnuBase *>(arg0));
     temp_v0_2 = arg0->m_unk134;
     if (temp_v0_2 != -1) {
         sceneCloseWindow((MagScene *)arg0->m_scene, temp_v0_2);
@@ -1120,8 +1120,8 @@ extern "C" int pbookFind(MnuPBook *arg0, int arg1)
 void MnuPBook::loadEhonTextures()
 {
     m_flags = m_flags | 2;
-    func_0019397C(this, (char *)"ehonbg", 4, 1);
-    func_0019397C(this, (char *)"ehontex01_tcc", 4, 0);
+    mnuBaseRequestFile(this, (char *)"ehonbg", 4, 1);
+    mnuBaseRequestFile(this, (char *)"ehontex01_tcc", 4, 0);
 }
 
 // NON_MATCHING: 23/204 differ, 28 edits
@@ -1136,7 +1136,7 @@ extern "C" void pbookRequestFiles(MnuPBook *self)
     MnuBookPage *p;
 
     self->m_pageNum = (self->m_info->m_pageCount + 1) / 2;
-    self->m_pages = (MnuBookPage *)func_00194588(self->m_pageNum * sizeof(MnuBookPage));
+    self->m_pages = (MnuBookPage *)mnuHeapAlloc(self->m_pageNum * sizeof(MnuBookPage));
     int split = pbookPaperOf(self->m_curPage);
     p = self->m_pages;
     for (i = 0; i <= split; i++, p++) {
@@ -1179,20 +1179,20 @@ extern "C" void pbookRequestFiles(MnuPBook *self)
     if (self->m_curPage + 1 >= self->m_unk120) {
         self->m_flags |= 0x40000;
     }
-    func_0019397C(self, "pb_pagedmy00_tcc", 0x14, 0x20);
-    func_0019397C(self, "pb_pagedmy01_tcc", 0x14, 0x21);
+    mnuBaseRequestFile(self, "pb_pagedmy00_tcc", 0x14, 0x20);
+    mnuBaseRequestFile(self, "pb_pagedmy01_tcc", 0x14, 0x21);
     for (i = 0; i < self->m_pageNum; i++) {
         sprintf(buf, "%s%d_base.i3s", self->m_info->m_prefix, i);
-        func_0019397C(self, buf, 0x11, i);
+        mnuBaseRequestFile(self, buf, 0x11, i);
     }
     for (i = 0; i <= split; i++) {
         sprintf(buf, "%s%d_turn_l.i3s", self->m_info->m_prefix, i);
-        func_0019397C(self, buf, 0x12, i * 2 + 1);
+        mnuBaseRequestFile(self, buf, 0x12, i * 2 + 1);
         pbookLoadPaperTex(self, i, 0, 1);
     }
     for (; i < self->m_pageNum; i++) {
         sprintf(buf, "%s%d_turn_r.i3s", self->m_info->m_prefix, i);
-        func_0019397C(self, buf, 0x12, i * 2);
+        mnuBaseRequestFile(self, buf, 0x12, i * 2);
         pbookLoadPaperTex(self, i, 1, 0);
     }
 }
@@ -1204,8 +1204,8 @@ extern "C" void pbookStart(MnuPBook *self)
     int i;
     MnuBookPage *p;
 
-    func_00192E94(self, 512.0f, 0.785398080945015f);
-    func_0019381C(self);
+    mnuBaseSetCamera(self, 512.0f, 0.785398080945015f);
+    mnuBaseHoldNoise(self);
     for (i = 0; i <= split; i++) {
         self->m_animSlots[i * 2 + 1].m_len *= 2;
     }
@@ -1214,15 +1214,15 @@ extern "C" void pbookStart(MnuPBook *self)
     }
     for (i = 0, p = self->m_pages; i < self->m_pageNum; i++, p++) {
         p->m_frame = self->m_animSlots[p->m_animIdx].m_len;
-        func_00193FEC(self, i, p->m_animIdx);
+        mnuBaseBindAnim(self, i, p->m_animIdx);
     }
     for (i = 0; i <= split; i++) {
         sprintf(buf, "%s%d_turn_r.i3s", self->m_info->m_prefix, i);
-        func_0019397C(self, buf, 2, i * 2);
+        mnuBaseRequestFile(self, buf, 2, i * 2);
     }
     for (; i < self->m_pageNum; i++) {
         sprintf(buf, "%s%d_turn_l.i3s", self->m_info->m_prefix, i);
-        func_0019397C(self, buf, 2, i * 2 + 1);
+        mnuBaseRequestFile(self, buf, 2, i * 2 + 1);
     }
 }
 
@@ -1309,7 +1309,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
     unsigned int temp_v1;
 
     var_s2 = 0;
-    func_00193A1C(arg0);
+    mnuBaseStepLoading(arg0);
     pbookStepPages(arg0);
     temp_v1 = (unsigned int)arg0->m_state;
     arg0->m_unk10 = (int)temp_v1;
@@ -1486,7 +1486,7 @@ extern "C" void pbookStepPages(MnuPBook *arg0)
             do {
                 if (p->m_flags & 1) {
                     if (p->m_leftTex != -1) {
-                        if (func_001943D8(self, p->m_leftTex) != 0) {
+                        if (mnuBaseHasTexture(self, p->m_leftTex) != 0) {
                             pbookSetPaperTex(self, i, p->m_leftTex, 0);
                             p->m_flags = p->m_flags & ~1;
                         }
@@ -1494,7 +1494,7 @@ extern "C" void pbookStepPages(MnuPBook *arg0)
                 }
                 if (p->m_flags & 2) {
                     if (p->m_rightTex != -1) {
-                        if (func_001943D8(self, p->m_rightTex) != 0) {
+                        if (mnuBaseHasTexture(self, p->m_rightTex) != 0) {
                             pbookSetPaperTex(self, i, p->m_rightTex, 1);
                             p->m_flags = p->m_flags & ~2;
                         }
@@ -1533,26 +1533,26 @@ extern "C" void pbookTurnPaper(MnuPBook *arg0, int arg1, int arg2)
         t = v + 1;
     base->m_frame = 0;
     base->m_animIdx = t;
-    func_00193FEC(arg0, arg1, t);
+    mnuBaseBindAnim(arg0, arg1, t);
     arg0->m_unk124 = 0xA;
 }
 
 // NON_MATCHING: 12/200 differ, 7 edits: the scheduler still puts the sp18
 // store before sp20, and var_s0 = 0 lands in the delay slot of the
-// func_001930F8 call instead of the func_0021B550 call.
-extern "C" void func_00192F68(MnuBase *, I3dRenderStage *);
-extern "C" void func_001930F8(MnuBase *, I3dRenderStage *);
-extern "C" void func_00193210(MnuBase *, int);
-extern "C" void func_00193258(MnuBase *, float, float, const MnuQuad *);
-extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
+// mnuBaseEndDraw call instead of the func_0021B550 call.
+extern "C" void mnuBaseBeginDraw(MnuBase *, I3dRenderStage *);
+extern "C" void mnuBaseEndDraw(MnuBase *, I3dRenderStage *);
+extern "C" void mnuBaseSetTexture(MnuBase *, int);
+extern "C" void mnuBaseDrawQuad(MnuBase *, float, float, const MnuQuad *);
+extern "C" void mnuBaseDrawModelMatrix(MnuBase *, int, float (*)[4], int, int, int);
 extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
 {
     if ((unsigned int)(arg0->m_unk10 - 2) < 3U) {
         MnuQuad q;
         int i;
 
-        func_00192F68(arg0, (I3dRenderStage *)arg1);
-        func_00193210(arg0, 1);
+        mnuBaseBeginDraw(arg0, (I3dRenderStage *)arg1);
+        mnuBaseSetTexture(arg0, 1);
         q.m_x = 0.0f;
         q.m_y = 0.0f;
         q.m_rot = 0.0f;
@@ -1562,8 +1562,8 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
         q.m_h = 448.0f;
         q.m_uv[3] = 0.875f;
         q.m_color[0] = q.m_color[1] = q.m_color[2] = q.m_color[3] = q.m_uv[2] = 1.0f;
-        func_00193258(arg0, 0.0f, 0.0f, &q);
-        func_00193210(arg0, 0);
+        mnuBaseDrawQuad(arg0, 0.0f, 0.0f, &q);
+        mnuBaseSetTexture(arg0, 0);
         if (arg0->m_curPage - 1 >= 0) {
             if (arg0->m_flags & 0x80000) {
                 i = ((unsigned int)arg0->m_unk8B8 >> 1) % 3U;
@@ -1577,7 +1577,7 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
             q.m_uv[1] = v / 128.0f;
             q.m_uv[2] = 0.21875f;
             q.m_uv[3] = (v + 16.0f) / 128.0f;
-            func_00193258(arg0, 100.0f, 412.0f, &q);
+            mnuBaseDrawQuad(arg0, 100.0f, 412.0f, &q);
         }
         if (arg0->m_curPage + 2 < arg0->m_info->m_pageCount) {
             if (arg0->m_flags & 0x100000) {
@@ -1592,10 +1592,10 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
             q.m_uv[1] = v / 128.0f;
             q.m_uv[2] = 0.21875f;
             q.m_uv[3] = (v + 16.0f) / 128.0f;
-            func_00193258(arg0, 384.0f, 412.0f, &q);
+            mnuBaseDrawQuad(arg0, 384.0f, 412.0f, &q);
         }
         arg0->m_pkt = func_0021B550(arg0->m_pkt, 0x47, 0x503FDULL);
-        func_001930F8(arg0, (I3dRenderStage *)arg1);
+        mnuBaseEndDraw(arg0, (I3dRenderStage *)arg1);
         UtlVector rot = { -1.0471975f, 3.1415925f, 0.0f, 0.0f };
         float mat[4][4];
         func_00237340(mat);
@@ -1605,7 +1605,7 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *arg0, int arg1)
         mat[3][2] = 220.0f;
         MnuBookPage *page = arg0->m_pages;
         for (i = 0; i < arg0->m_pageNum; i++, page++) {
-            func_0019368C(arg0, arg1, mat, i, page->m_animIdx, page->m_frame);
+            mnuBaseDrawModelMatrix(arg0, arg1, mat, i, page->m_animIdx, page->m_frame);
         }
     }
 }

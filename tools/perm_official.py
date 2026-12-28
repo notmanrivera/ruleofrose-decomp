@@ -4,7 +4,7 @@ build/decomp-permuter, not in git) on NON_MATCHING attempts, inside the
 ror-build image: the real ee-gcc 2.96, mips objdump and fix_hi16.
 
     (in a worker's worktree, not the main checkout)
-    tools/.venv/Scripts/python.exe tools/perm_official.py unk/MnuPBook func_00193D1C --minutes 10
+    tools/.venv/Scripts/python.exe tools/perm_official.py unk/MnuPBook mnuBaseCancelRequest --minutes 10
     tools/.venv/Scripts/python.exe tools/perm_official.py --queue --minutes 10 --max-off 12   # all, closest first
     tools/.venv/Scripts/python.exe tools/perm_official.py --list                              # what would run
 

@@ -20,7 +20,7 @@ class MagScene;
 class DogTexInfo;
 class MagSystem;
 
-extern "C" char *func_00194588(unsigned int theSize);      // from the menu heap
+extern "C" char *mnuHeapAlloc(unsigned int theSize);      // from the menu heap
 
 
 struct MnuResSlot {
@@ -43,7 +43,7 @@ struct MnuModelSlot {
     // One buffer for a model of n nodes: 0x30 + 0x40 + 0x40 bytes a node, then
     // a list of n + 1 shorts (88 shorts and one more for each node).
     inline void allocBuffers(int n) {
-        char *p = (char *)func_00194588((n * 88 + n + 1) * 2);
+        char *p = (char *)mnuHeapAlloc((n * 88 + n + 1) * 2);
         int size30 = n * 0x30;
         int size40 = n * 0x40;
         char *p1 = p + size30;
@@ -147,7 +147,7 @@ struct MnuBase {
     virtual void vfunc09();             // slot 9 (getFlags)
     virtual void vfunc10();             // slot 10 (openRpk)
     virtual void vfunc11();             // slot 11 (closeRpk)
-    MnuBase() asm("func_00192AC0");
+    MnuBase() asm("mnuBaseCtor");
     void restoreCamera();               // 0x00192F3C
 }; // size 0x110
 
@@ -232,10 +232,10 @@ void pbookShowText(MnuPBook *self, int thePage);
 
 // MnuBase helpers defined in unk/MnuPBook.cpp.
 extern "C" {
-void func_0019397C(MnuBase *self, char *theName, int theA, int theB);
-int func_00194148(MnuBase *self, int theDst, int theSrc); // copies a model slot
-int func_00194404(MnuBase *self, int theA, int theB);
-void func_00194688(char *thePtr);                // back to the menu heap
+void mnuBaseRequestFile(MnuBase *self, char *theName, int theA, int theB);
+int mnuBaseCopyModel(MnuBase *self, int theDst, int theSrc); // copies a model slot
+int mnuBaseFindFreeTexture(MnuBase *self, int theA, int theB);
+void mnuHeapFree(char *thePtr);                // back to the menu heap
 }
 
 #endif
