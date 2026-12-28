@@ -217,8 +217,8 @@ extern int func_00236D30(I3dMatrix, I3dMatrix, I3dMatrix);
 extern void func_00236980(I3dVector, const I3dVector);
 extern int func_00235128(const I3dVector, const I3dVector, const I3dVector, float *, float *);
 extern void func_00227A98(I3dTextureCacheNode *, int);
-extern unsigned long long *func_0021B490(unsigned long long *, unsigned long long, unsigned int,
-                                         unsigned int, unsigned int, unsigned long long);
+extern unsigned long long *func_0021B490(unsigned long long *, unsigned short, unsigned int,
+                                         unsigned int, unsigned int, unsigned int);
 void func_002372F0(I3dMatrix, const I3dMatrix);
 extern void func_0021D310(unsigned int [][4], const unsigned char *, unsigned int);
 extern int func_00227C90(I3dTextureResource *);
@@ -2115,31 +2115,20 @@ int func_0021B320(I3dRenderNode *theNode, I3dRenderStage *theStage,
     return 0;
 }
 
-unsigned long long *func_0021B490(unsigned long long *thePacket, unsigned long long theCount,
+unsigned long long *func_0021B490(unsigned long long *thePacket, unsigned short theCount,
                                   unsigned int theTag, unsigned int theAddress,
-                                  unsigned int theVif0, unsigned long long theVif1)
+                                  unsigned int theVif0, unsigned int theVif1)
 {
-    unsigned long long tag = theTag << 24;
-    register unsigned long long address PS2_REG("$7") = (unsigned long long)(int)theAddress << 32;
-    unsigned long long vif0 = theVif0;
-    unsigned long long count = theCount & 0xFFFFULL;
-    register unsigned long long vif1 PS2_REG("$9") = theVif1 << 32;
-
-    address |= tag;
-    address |= count;
-    vif1 |= vif0;
-    thePacket[0] = address;
-    thePacket[1] = vif1;
+    thePacket[0] = ((unsigned long long)theAddress << 32) | (theTag << 24) | theCount;
+    thePacket[1] = ((unsigned long long)theVif1 << 32) | theVif0;
     return thePacket + 2;
 }
 
-unsigned long long *func_0021B4D0(unsigned long long *thePacket, unsigned long long theCount,
-                                  unsigned int theTag, const unsigned long long *theNextPacket)
+unsigned long long *func_0021B4D0(unsigned long long *thePacket, unsigned short theCount,
+                                  unsigned char theTag, const unsigned long long *theNextPacket)
 {
-    unsigned long long count = theCount & 0xFFFFULL;
-
-    return func_0021B490(thePacket, count, theTag & 0xFF,
-                         (unsigned int)(__SIZE_TYPE__)theNextPacket, 0x11000000, count | 0x50000000);
+    return func_0021B490(thePacket, theCount, theTag,
+                         (unsigned int)(__SIZE_TYPE__)theNextPacket, 0x11000000, theCount | 0x50000000);
 }
 
 unsigned long long *func_0021B4F8(unsigned long long *thePacket, const unsigned long long *theNextPacket)
@@ -5461,8 +5450,8 @@ static inline unsigned long long *addCallTag(unsigned long long *packet, unsigne
     I3dGsWord *words = (I3dGsWord *)packet;
     unsigned long long address = (unsigned long long)theAddress << 32;
 
-    words[1].m_value = 0;
     words[0].m_value = address | theCall;
+    words[1].m_value = 0;
     return packet + 2;
 }
 
@@ -5514,13 +5503,6 @@ extern void func_00236A08(I3dVector theOut, const I3dMatrix theMat, const I3dVec
 extern unsigned long long *func_00223A68(I3dPacketState *theState, unsigned int theKey);
 extern int func_00223AA8(I3dPacketState *theState, unsigned char *thePacketEnd);
 extern const unsigned int D_00302C40[][12];
-
-static inline unsigned long long *addPartCalls(unsigned long long *thePacket, const signed char *theIndices,
-                                               const unsigned int *theAddresses,
-                                               const unsigned int *theIndexedAddresses, unsigned int theCount)
-{
-    return func_00221080(thePacket, theIndices, theAddresses, theIndexedAddresses, theCount);
-}
 
 // Draws the entries of an item, up to 16 at a time: leaves out those that the
 // view does not see, blends their positions, normals, texture coordinates and
@@ -5852,7 +5834,7 @@ void func_002210F0(const I3rItemEntry *theItem, I3dPacketState *thePacket,
             for (current = parts; current != part; ++current) {
                 packet = addCallTag(packet, current->m_vertexPacket, 0x50000000ULL);
                 packet = addDrawWords(packet, *color, current->m_flag != 0, current->m_mode);
-                packet = addPartCalls(packet, (const signed char *)(__SIZE_TYPE__)theLinkValue, theIndices,
+                packet = func_00221080(packet, (const signed char *)(__SIZE_TYPE__)theLinkValue, theIndices,
                                        (const unsigned int *)(__SIZE_TYPE__)current->m_addresses, theCount);
             }
             func_00223AA8(thePacket, (unsigned char *)packet);
@@ -5878,8 +5860,8 @@ static inline unsigned long long *addCallTag2(unsigned long long *packet, unsign
     I3dGsWord *words = (I3dGsWord *)packet;
     unsigned long long address = (unsigned long long)theAddress << 32;
 
-    words[1].m_value = 0;
     words[0].m_value = address | theCall;
+    words[1].m_value = 0;
     return packet + 2;
 }
 extern int func_00223BE0(I3dPacketState *, unsigned long long *);
@@ -6370,109 +6352,25 @@ void func_00222AA0(I3rItem *theItem, I3dPacketState *thePacket, unsigned int the
                    const signed char *theIndices, unsigned int theCount,
                    I3dRenderStage *theStage, I3dRenderItemContext *theContext)
 {
-    I3rItemEntry *entry;
-    const I3rItemEntry *end;
-    const I3dVector *ctxVec;
-    const I3dVector *ctxMat;
-    register I3rItem *item PS2_REG("$16");
-    long long address;
-    I3dViewState *view;
-    const unsigned long long zero = 0;
-
-    address = theAddress;
-    item = theItem;
-    theItem = 0;
-    {
-        I3rItem *first = item;
-
-        entry = func_0022A7D0(first);
-        theItem = first;
-    }
-    ctxVec = (const I3dVector *)&theContext->m_unk80;
-    ctxMat = (const I3dVector *)&theContext->m_unk40;
-    end = func_0022A7E0(theItem);
-    __builtin_memcpy(&view, &theStage->m_unk834, sizeof(view));
+    const I3rItemEntry *entry = func_0022A7D0(theItem);
+    const I3rItemEntry *end = func_0022A7E0(theItem);
+    I3dViewState *view = (I3dViewState *)((const I3dPointerWord *)&theStage->m_unk834)->m_pointer;
+    const I3dVector *color = (const I3dVector *)&theContext->m_unk80;
+    const I3dVector *matrix = (const I3dVector *)&theContext->m_unk40;
 
     do {
-        I3dVector pos;
-        float depth;
-        int bits;
+        I3dVector position;
         unsigned long long *packet;
         const I3rRenderItemLink *link;
-        unsigned long long linkTag;
-        unsigned long long addressTag;
-        unsigned char mode;
-        unsigned int *words;
-        unsigned long long *cur;
-        unsigned int command;
-        const unsigned int *indexedAddresses;
-        unsigned int i;
 
-        func_00236A08(pos, ctxMat, entry->m_itemData[3].m_bounds->m_unk30);
-        depth = func_00226C18(view, pos);
-        bits = *(int *)&depth;
-        addressTag = (address << 32) | 0x50000000LL;
-        packet = func_00223B88(thePacket, bits ^ ((bits >> 31) | 0x80000000U), 0, theSize);
-        __builtin_memcpy(&packet[0], &addressTag, sizeof(addressTag));
-        __builtin_memcpy(&packet[1], &zero, sizeof(zero));
-        packet += 2;
+        func_00236A08(position, matrix, entry->m_itemData[3].m_bounds->m_unk30);
+        packet = func_00223B88(thePacket, depthKey(func_00226C18(view, position)), 0, theSize);
+        packet = addCallTag(packet, theAddress, 0x50000000ULL);
         link = entry->m_renderLink;
-        linkTag = ((unsigned long long)link->m_unk04 << 32) | 0x50000000ULL;
-        __builtin_memcpy(&packet[1], &zero, sizeof(zero));
-        packet[0] = linkTag;
-        mode = link->m_unk09;
-        packet += 2;
-        words = (unsigned int *)func_0021B490(packet, 4, 0x10, 0, 0x01000101, 0x6C038000);
-        command = 0x190;
-        __builtin_memcpy(&words[0], &command, sizeof(command));
-        command = 0x3F4;
-        __builtin_memcpy(&words[1], &command, sizeof(command));
-        command = 0x3F2;
-        __builtin_memcpy(&words[2], &command, sizeof(command));
-        func_00236980((float *)&words[4], *ctxVec);
-        words[11] = mode;
-        words[8] = 0;
-        words[9] = 0;
-        words[10] = 0;
-        words[14] = 0;
-        words[12] = 0x60028003;
-        words[15] = 0x14000001;
-        words[13] = 0x15;
-        cur = (unsigned long long *)(words + 16);
-        i = 0;
-        indexedAddresses = (const unsigned int *)(__SIZE_TYPE__)link->m_unk00;
-        if (theCount != 0) {
-            const unsigned int *addr = theAddresses;
-
-            do {
-                int index = theIndices[i];
-
-                ++i;
-                if (index != -1) {
-                    register unsigned long long tag PS2_REG("$15") = *addr;
-                    register const unsigned int *indexedAddress PS2_REG("$14") =
-                        (const unsigned int *)((__SIZE_TYPE__)index * sizeof(*indexedAddresses) +
-                                              (__SIZE_TYPE__)indexedAddresses);
-                    unsigned long long dmaTag;
-
-                    tag <<= 32;
-                    __builtin_memcpy(&cur[1], &zero, sizeof(zero));
-                    tag |= 0x50000000ULL;
-                    dmaTag = tag;
-                    __builtin_memcpy(&cur[0], &dmaTag, sizeof(dmaTag));
-                    cur += 2;
-                    tag = *indexedAddress;
-                    tag <<= 32;
-                    __builtin_memcpy(&cur[1], &zero, sizeof(zero));
-                    tag |= 0x50000000ULL;
-                    dmaTag = tag;
-                    __builtin_memcpy(&cur[0], &dmaTag, sizeof(dmaTag));
-                    cur += 2;
-                }
-                ++addr;
-            } while (i < theCount);
-        }
-        packet = cur;
+        packet = addCallTag(packet, link->m_unk04, 0x50000000ULL);
+        packet = addDrawWords(packet, *color, 0, link->m_unk09);
+        packet = addCalls(packet, theIndices, theAddresses,
+                          (const unsigned int *)(__SIZE_TYPE__)link->m_unk00, theCount);
         func_00223BE0(thePacket, packet);
     } while (++entry != end);
 }
@@ -10926,22 +10824,9 @@ unsigned long long *func_0022A050(unsigned long long *thePacket, const I3rItemEn
         }
     }
 
-    {
-        unsigned long long total;
-        long long unpack;
-
-        qwc = (int)((const unsigned char *)thePacket - (const unsigned char *)start) >> 4;
-        count = qwc - 1;
-        total = (unsigned short)qwc;
-        if (count != 0) {
-            long long size = count << 16;
-
-            unpack = size | 0x6C0001CA;
-        } else {
-            unpack = 0;
-        }
-        func_0021B490(start, total, 0x60, 0, 0x01000101, unpack);
-    }
+    qwc = (int)((const unsigned char *)thePacket - (const unsigned char *)start) >> 4;
+    count = qwc - 1;
+    func_0021B490(start, qwc, 0x60, 0, 0x01000101, count != 0 ? (count << 16) | 0x6C0001CA : 0);
 
     tagFlags = 0x40224000;
     if (mode != 3) {

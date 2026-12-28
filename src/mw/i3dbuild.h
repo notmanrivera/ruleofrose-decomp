@@ -31,12 +31,12 @@ extern "C" {
 unsigned long long *func_0021B260(I3dRenderNode *theNode, unsigned int theIndex);
 // A DMA tag for theCount quadwords with tag theTag, then the VIF codes that
 // pass them on to the GIF.
-unsigned long long *func_0021B4D0(unsigned long long *thePacket, I3dArg64 theCount, unsigned int theTag,
+unsigned long long *func_0021B4D0(unsigned long long *thePacket, unsigned short theCount, unsigned char theTag,
                                   const unsigned long long *theNextPacket);
 // A DMA tag (theCount quadwords, tag theTag, address theAddress) and two VIF
 // codes.
-unsigned long long *func_0021B490(unsigned long long *thePacket, I3dArg64 theCount, unsigned int theTag,
-                                  unsigned int theAddress, unsigned int theVif0, I3dArg64 theVif1);
+unsigned long long *func_0021B490(unsigned long long *thePacket, unsigned short theCount, unsigned int theTag,
+                                  unsigned int theAddress, unsigned int theVif0, unsigned int theVif1);
 unsigned long long *func_0021B4F8(unsigned long long *thePacket, const unsigned long long *theNextPacket);
 // theRegister is a GS register number.
 unsigned long long *func_0021B550(unsigned long long *thePacket, I3dArg64 theRegister, unsigned long long theValue);
