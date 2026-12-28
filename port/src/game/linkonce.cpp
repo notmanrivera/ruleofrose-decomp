@@ -370,7 +370,7 @@ extern "C" void func_count__7EmyMain(EmyMain *self) { self->m_funcCount++; }
     void life::term() { termFunc(getMenu()); } \
     int life::isInit() { return isInitFunc(getMenu()); }
 MENU(MagLifeMenuMcd, MnuMcd, func_001A13F0, func_001A140C)
-MENU(MagLifeMenuNow, MnuNow, func_001AE574, func_001AE5B4)
+MENU(MagLifeMenuNow, MnuNow, mnuNowTerm, mnuNowIsActive)
 MENU(MagLifeMenuOpt, MnuOpt, mnuOptTerm, mnuOptIsActive)
 MENU(MagLifeMenuItem, MnuItem, func_001AEBC8, func_001AEC48)
 MENU(MagLifeMenuLoad, MnuSvld, func_001A5BF4, func_001A5C78)
