@@ -15,6 +15,10 @@
 // - $ra, `jal` and the tables of switches stay as they are: the program counter
 //   is always the PS2's. A pointer to one of our functions that the library
 //   also has (it starts in [kStart, kEnd)) runs here, as it does unmoved.
+// Registers and scratchpad have places of ours too (hardware_at). Here their
+// addresses stay the PS2's, because `lui 0x7000` alone may as well be a number,
+// the last tag of a chain: mem() goes from one to the other, and so does arg_p.
+// Pointers to ours that come from the C++ work next to them.
 #include "runtime.h"
 #include "stub_runtime.h"
 #include "vu.h"
@@ -87,8 +91,8 @@ void ee_init()
                 g_ours.push_back({(uint32_t)(uintptr_t)ror_guest_functions[i].host, ror_guest_functions[i].addr});
         std::sort(g_ours.begin(), g_ours.end());
     }
-    g_vu0.micro = (uint8_t *)(uintptr_t)0x11000000;
-    g_vu0.mem = (uint8_t *)(uintptr_t)0x11004000;
+    g_vu0.micro = hardware_at(PS2_VU_MEMORY);
+    g_vu0.mem = hardware_at(PS2_VU_MEMORY + 0x4000);
     g_vu0.micro_mask = 511;
     g_vu0.mem_mask = 255;
     g_vu0.reset();
@@ -132,7 +136,7 @@ void ee_report()
 // ------------------------------------------------------------ calls to the PC
 
 static float arg_f(const Cpu &c, int i) { return c.f[12 + i]; }
-template <class T> static T arg_p(const Cpu &c, int i) { return (T)(uintptr_t)c.r[4 + i].w[0]; }
+template <class T> static T arg_p(const Cpu &c, int i) { return (T)hardware_at(c.r[4 + i].w[0]); }
 static void ret_i(Cpu &c, int32_t v) { c.r[2].sd[0] = v; }
 
 // printf's arguments are 64-bit registers here and 4 or 8 bytes on the PC.
@@ -254,7 +258,7 @@ static inline uint8_t *mem(uint32_t a)
 {
     if (GUEST_MOVED) {
         a = guest_whole(a);
-        return ps2_has(a) ? guest_at(a) : (uint8_t *)(uintptr_t)a;
+        return ps2_has(a) ? guest_at(a) : hardware_at(a);
     }
     return (uint8_t *)(uintptr_t)(uncached(a) ? a & 0x0FFFFFFF : a);
 }
@@ -299,12 +303,12 @@ template <class T> static inline void store(uint32_t a, T v) { memcpy(mem(a), &v
 // channel's control register starts one; here it also ends it.
 static void scratchpad_dma(uint32_t channel)
 {
-    volatile uint32_t *reg = (volatile uint32_t *)(uintptr_t)channel;
+    volatile uint32_t *reg = (volatile uint32_t *)hardware_at(channel);
     if (!(reg[0] & 0x100))
         return;
     uint32_t to = reg[4], n = reg[8] & 0xFFFF, spr = reg[32];
     for (; n; n--, to += 16, spr += 16) {
-        void *pad = (void *)(uintptr_t)(0x70000000 | (spr & 0x3FF0));
+        void *pad = hardware_at(PS2_SCRATCHPAD | (spr & 0x3FF0));
         if (channel == 0x1000D000)
             memcpy(mem(to), pad, 16);
         else
@@ -636,8 +640,8 @@ static bool step(Cpu &c, uint32_t code)
     case 0x29: store(at, t.h[0]); return true;
     case 0x2B:
         store(at, t.w[0]);
-        if (at == 0x1000D000 || at == 0x1000D400)
-            scratchpad_dma(at);
+        if (const uint32_t reg = ee_register(at); reg == 0x1000D000 || reg == 0x1000D400)
+            scratchpad_dma(reg);
         return true;
     case 0x1A: um = load<uint64_t>(at & ~7u);           // ldl
         {

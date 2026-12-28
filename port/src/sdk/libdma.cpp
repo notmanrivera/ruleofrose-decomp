@@ -1,5 +1,5 @@
 // libdma: the game sends GIF/VIF packets by DMA. gif.cpp takes a whole
-// transfer at once, inside sceDmaSend. sceDmaGetChan returns the channel's registers in the mapped register page,
+// transfer at once, inside sceDmaSend. sceDmaGetChan returns the channel's registers where the port has them,
 // so code that reads or writes them directly keeps working.
 #include "../host/runtime.h"
 #include "../host/stub_runtime.h"
@@ -17,7 +17,7 @@ void *sceDmaGetChan(int id)
                                         0x1000D000, 0x1000D400};
     if (id < 0 || id >= 10)
         return 0;
-    return (void *)(uintptr_t)base[id];
+    return hardware_at(base[id]);
 }
 
 int sceDmaReset(int)
@@ -29,7 +29,7 @@ int sceDmaReset(int)
 void sceDmaSend(void *channel, void *tag)
 {
     ROR_SDK("libdma");
-    const unsigned int regs = (unsigned int)(uintptr_t)channel;
+    const unsigned int regs = ee_register((unsigned int)(uintptr_t)channel);
     const bool tte = *(const volatile unsigned int *)channel >> 6 & 1;
     if (regs == 0x10009000 || regs == 0x1000A000)
         dma_chain(regs == 0x10009000 ? 1 : 2, (unsigned int)(uintptr_t)tag, tte);

@@ -124,7 +124,7 @@ int sceGsPutDrawEnv(void *tag)
 
 static void put_disp(const sceGsDispEnv *d)
 {
-    volatile u_long64 *gs = (volatile u_long64 *)(uintptr_t)0x12000000;
+    volatile u_long64 *gs = (volatile u_long64 *)hardware_at(PS2_GS_REGISTERS);
     const u_long64 *v = (const u_long64 *)d;
     gs[0x00 / 8] = v[0];        // PMODE
     gs[0x20 / 8] = v[1];        // SMODE2

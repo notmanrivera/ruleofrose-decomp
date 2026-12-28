@@ -133,7 +133,7 @@ static uint8_t axis(SDL_GamepadAxis a)
 // False when no circuit is on.
 static bool shown(GsPicture &p)
 {
-    auto reg = [](uint32_t offset) { return *(const volatile uint64_t *)(uintptr_t)(0x12000000 + offset); };
+    auto reg = [](uint32_t offset) { return *(const volatile uint64_t *)hardware_at(PS2_GS_REGISTERS + offset); };
     const uint64_t pmode = reg(0x00);
     p.dispfb = reg(pmode & 2 ? 0x90 : 0x70);
     p.display = reg(pmode & 2 ? 0xA0 : 0x80);

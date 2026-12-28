@@ -106,6 +106,16 @@ constexpr bool GUEST_MOVED = false;
 constexpr uint32_t guest_distance() { return 0; }
 #endif
 constexpr bool ps2_has(uint32_t ps2) { return ps2 - PS2_RAM < PS2_RAM_SIZE; }
+// The PS2's other fixed places: the registers of the EE and the GS, the memories
+// of the vector units, the scratchpad. hardware_at gives the place where the port
+// has one of them, for an address of the PS2, and any other address as it is.
+// ee_register goes back, for the EE's.
+constexpr uint32_t PS2_EE_REGISTERS = 0x10000000, PS2_EE_REGISTERS_SIZE = 0x10000;
+constexpr uint32_t PS2_VU_MEMORY = 0x11000000, PS2_VU_MEMORY_SIZE = 0x10000;
+constexpr uint32_t PS2_GS_REGISTERS = 0x12000000, PS2_GS_REGISTERS_SIZE = 0x2000;
+constexpr uint32_t PS2_SCRATCHPAD = 0x70000000, PS2_SCRATCHPAD_SIZE = 0x4000;
+inline uint8_t *hardware_at(uint32_t ps2) { return (uint8_t *)(uintptr_t)ps2; }
+constexpr uint32_t ee_register(uint32_t at) { return at; }
 inline uint8_t *guest_at(uint32_t ps2) { return (uint8_t *)(uintptr_t)(ps2 + guest_distance()); }
 inline uint32_t guest_ps2(const void *at) { return (uint32_t)(uintptr_t)at - guest_distance(); }
 // A pointer that may have lost its top four bits, or have the number of one of

@@ -42,7 +42,7 @@ Mpeg2 g_decoder;
 std::vector<uint8_t> g_pack;            // read from the file, not yet handed on
 void (*g_background)();
 
-volatile uint32_t &ipu_dma(uint32_t reg) { return *reinterpret_cast<volatile uint32_t *>(0x1000B400u + reg); }
+volatile uint32_t &ipu_dma(uint32_t reg) { return *reinterpret_cast<volatile uint32_t *>(hardware_at(0x1000B400u + reg)); }
 
 // Hands on the first packet of g_pack. Returns its size, 0 if it is not
 // whole yet, -1 if its stream has no room.
