@@ -4556,143 +4556,165 @@ void func_0021FB30(I3dRenderNodeParams *theParams)
     theParams->m_unk14 = 0;
 }
 
-// NON_MATCHING: 50/198 differ, 3 relocs differ, 56 edits
-#ifdef NON_MATCHING
-extern void func_00225460(I3dDmaBuffer *theBuffer, const I3dDmaBufferRef *theRef);
+INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302C40);
+
+extern void func_00225460(I3dDmaBuffer *theBuf, const I3dDmaBufferRef *theRef);
 extern int func_00226060(const I3dDmaBuffer *theBuffer, unsigned int theDestination, unsigned char theFlag);
-extern unsigned long long *func_002261B8(const I3dDmaBuffer *theBuffer, unsigned long long *thePacket, unsigned int theDestination, unsigned char theFlag);
+extern unsigned long long *func_002261B8(const I3dDmaBuffer *theBuf, unsigned long long *thePacket, unsigned int theDest, unsigned char theFlag);
 extern const unsigned int D_00302C40[][12];
-extern I3dVifQuadword D_00303030;
-typedef struct I3rDmaSubEntryInfo {
-    unsigned int m_unk00;
-    unsigned char m_unk04;
-    unsigned char m_unk05;
-} I3rDmaSubEntryInfo;
-typedef struct I3rDmaGroupHeader {
-    unsigned int *m_unk00;
-    unsigned int m_unk04;
-} I3rDmaGroupHeader;
+
+// Takes the data of a strip (texture coordinates or colours), if it has any.
+static inline void loadStripBuffer(I3dDmaBuffer *theBuf, const I3rItemData *theData, unsigned int theDest)
+{
+    if (I3D_U24(theData->m_unk4) != 0) {
+        const I3dDmaBufferRef *ref = (const I3dDmaBufferRef *)theData->m_entries;
+
+        func_00225460(theBuf, ref);
+        if (ref->m_unk04 >= 0) {
+            func_00226060(theBuf, theDest, 1);
+        }
+    } else {
+        theBuf->m_unk00 = 0;
+    }
+}
+
+// Builds in memory the packets that draw an item which is not animated: for
+// each entry, one with its vertices (positions and normals) and one for each
+// group of strips; leaves their addresses in the entry's link. Returns the end
+// of what it wrote.
 u_long128 *func_0021FB50(const I3rItemEntry *theItem, u_long128 *thePacket)
 {
-    I3dDmaBuffer buf0;
-    I3dDmaBuffer buf1;
-    I3dDmaBuffer buf2;
-    register I3dDmaBuffer *buf2Ptr PS2_REG("$21") = &buf2;
-    register unsigned long long *packet PS2_REG("$18") = (unsigned long long *)thePacket;
-    I3rItemData *outerList = theItem->m_itemData;
-    I3rItemEntry *outerEntry = outerList->m_entries;
-    I3rItemEntry *outerEnd = outerEntry + I3D_U24(outerList->m_unk4);
+    I3dDmaBuffer positions; /* then, the texture coordinates of a strip */
+    I3dDmaBuffer normals;
+    I3dDmaBuffer colors;
+    unsigned long long *out = (unsigned long long *)thePacket;
+    unsigned long long *next;
+    const I3rItemData *entries = theItem->m_itemData;
+    const I3rItemEntry *entry = entries->m_entries;
+    const I3rItemEntry *end = entry + I3D_U24(entries->m_unk4);
 
     do {
-        register I3rDmaGroupHeader *header PS2_REG("$17") = (I3rDmaGroupHeader *)outerEntry->m_unk0;
-        register const I3dDmaBufferRef *ref0 PS2_REG("$16") = (const I3dDmaBufferRef *)outerEntry->m_itemData[4].m_entries;
-        I3rItemData *data2;
-        unsigned int aligned;
-        register unsigned long long vifDirect PS2_REG("$22");
-        register unsigned int *midOffsets PS2_REG("$23");
-        I3rItemData *midData;
-        register I3rItemEntry *midEntry PS2_REG("$20");
-        I3rItemEntry *midEnd;
+        I3rRenderItemLink *link = entry->m_renderLink;
+        I3dAddressWord *addresses;
+        unsigned long long *packet;
+        const I3rItemData *groups;
+        register const I3rItemEntry *group PS2_REG("$20");
+        const I3rItemEntry *groupEnd;
 
-        func_00225460(&buf0, ref0);
-        if (ref0->m_unk04 >= 0) {
-            func_00226060(&buf0, 0x1DC, 0);
-        }
+        {
+            const I3dDmaBufferRef *ref = (const I3dDmaBufferRef *)entry->m_itemData[4].m_entries;
 
-        data2 = &outerEntry->m_itemData[2];
-        if (I3D_U24(data2->m_unk4) != 0) {
-            register const I3dDmaBufferRef *ref1 PS2_REG("$16") = (const I3dDmaBufferRef *)data2->m_entries;
-            func_00225460(&buf1, ref1);
-            if (ref1->m_unk04 >= 0) {
-                func_00226060(&buf1, 0x22C, 0);
+            func_00225460(&positions, ref);
+            if (ref->m_unk04 >= 0) {
+                func_00226060(&positions, 0x1DC, 0);
             }
-        } else {
-            buf1.m_unk00 = 0;
         }
+        {
+            const I3rItemData *data = &entry->m_itemData[2];
 
-        aligned = ((unsigned int)(__SIZE_TYPE__)packet + 0xFU) & ~0xFU;
-        header->m_unk04 = (aligned << 4) >> 4;
-        vifDirect = 0x30000000ULL;
-        packet = func_002261B8(&buf1,
-                               func_002261B8(&buf0, (unsigned long long *)(__SIZE_TYPE__)aligned, 0x1DC, 0),
-                               0x22C, 0);
-        packet[1] = 0;
-        packet[0] = 0x60000000ULL;
+            if (I3D_U24(data->m_unk4) != 0) {
+                const I3dDmaBufferRef *ref = (const I3dDmaBufferRef *)data->m_entries;
+
+                func_00225460(&normals, ref);
+                if (ref->m_unk04 >= 0) {
+                    func_00226060(&normals, 0x22C, 0);
+                }
+            } else {
+                normals.m_unk00 = 0;
+            }
+        }
+        {
+            unsigned int aligned = ((unsigned int)(__SIZE_TYPE__)out + 0xF) & ~0xF;
+
+            link->m_unk04 = (aligned << 4) >> 4;
+            packet = func_002261B8(&positions, (unsigned long long *)(__SIZE_TYPE__)aligned, 0x1DC, 0);
+            packet = func_002261B8(&normals, packet, 0x22C, 0);
+        }
+        {
+            I3dGsWord *words = (I3dGsWord *)packet;
+
+            words[1].m_value = 0;
+            words[0].m_value = 0x60000000ULL;
+        }
         packet += 2;
+        out = packet;
 
-        midOffsets = header->m_unk00;
-        midData = outerEntry->m_itemData;
-        midEntry = midData->m_entries;
-        midEnd = midEntry + I3D_U24(midData->m_unk4);
-
+        addresses = (I3dAddressWord *)(__SIZE_TYPE__)link->m_unk00;
+        groups = entry->m_itemData;
+        group = groups->m_entries;
+        groupEnd = group + I3D_U24(groups->m_unk4);
         do {
-            unsigned int aligned2 = ((unsigned int)(__SIZE_TYPE__)packet + 0xFU) & ~0xFU;
-            unsigned long long *out = (unsigned long long *)(__SIZE_TYPE__)aligned2;
-            I3rItemData *subData;
-            register I3rItemEntry *subEntry PS2_REG("$18");
-            register I3rItemEntry *subEnd PS2_REG("$19");
+            const I3rItemEntry *strip;
+            const I3rItemEntry *stripEnd;
+            unsigned long long *packet;
 
-            *midOffsets = (aligned2 << 4) >> 4;
-            subData = midEntry->m_itemData;
-            subEntry = subData->m_entries;
-            subEnd = subEntry + I3D_U24(subData->m_unk4);
-
+            packet = (unsigned long long *)(__SIZE_TYPE__)(((unsigned int)(__SIZE_TYPE__)out + 0xF) & ~0xF);
+            addresses->m_word = ((unsigned int)(__SIZE_TYPE__)packet << 4) >> 4;
+            strip = group->m_itemData->m_entries;
+            stripEnd = strip + I3D_U24(group->m_itemData->m_unk4);
             do {
-                I3rItemData *subList0 = &subEntry->m_itemData[0];
-                I3rItemData *subList1;
-                register const I3rDmaSubEntryInfo *info PS2_REG("$16");
-                u_long64 q0;
-                u_long64 q1;
+                const I3dStripInfo *info;
+                int count;
+                I3dGsWord *words;
 
-                if (I3D_U24(subList0->m_unk4) != 0) {
-                    register const I3dDmaBufferRef *subRef0 PS2_REG("$16") = (const I3dDmaBufferRef *)subList0->m_entries;
-                    func_00225460(&buf0, subRef0);
-                    if (subRef0->m_unk04 >= 0) {
-                        func_00226060(&buf0, 0x17, 1);
-                    }
-                } else {
-                    buf0.m_unk00 = 0;
+                loadStripBuffer(&positions, &strip->m_itemData[0], 0x17);
+                loadStripBuffer(&colors, &strip->m_itemData[1], 0x2B);
+                info = (const I3dStripInfo *)(__SIZE_TYPE__)strip->m_unk0;
+                count = info->m_count;
+                words = (I3dGsWord *)packet;
+                {
+                    unsigned long long tag;
+                    unsigned long long codes;
+
+                    codes = (unsigned int)((count << 18) | 0x65008003);
+                    tag = (unsigned long long)info->m_packet << 32;
+                    tag |= 0x30000000ULL;
+                    codes <<= 32;
+                    tag |= count;
+                    codes |= 0x01000101;
+                    words[0].m_value = tag;
+                    words[1].m_value = codes;
                 }
+                packet += 2;
+                packet = func_002261B8(&positions, packet, 0x17, 1);
+                packet = func_002261B8(&colors, packet, 0x2B, 1);
+                words = (I3dGsWord *)packet;
+                {
+                    unsigned long long tag =
+                        ((unsigned long long)(unsigned int)(__SIZE_TYPE__)&D_00302C40[info->m_kind] << 32) |
+                        0x30000000ULL;
 
-                subList1 = &subEntry->m_itemData[1];
-                if (I3D_U24(subList1->m_unk4) != 0) {
-                    register const I3dDmaBufferRef *subRef1 PS2_REG("$16") = (const I3dDmaBufferRef *)subList1->m_entries;
-                    func_00225460(buf2Ptr, subRef1);
-                    if (subRef1->m_unk04 >= 0) {
-                        func_00226060(buf2Ptr, 0x2B, 1);
-                    }
-                } else {
-                    buf2.m_unk00 = 0;
+                    tag |= 3;
+                    words[0].m_value = tag;
                 }
+                words[1].m_value = 0x6C02800001000101ULL;
+                packet += 2;
+                ++strip;
+            } while (strip != stripEnd);
+            {
+                I3dGsWord *words = (I3dGsWord *)packet;
 
-                info = (const I3rDmaSubEntryInfo *)subEntry->m_unk0;
-                q1 = ((u_long64)((info->m_unk04 << 18) | 0x65008003) << 32) | 0x01000101;
-                q0 = ((u_long64)info->m_unk00 << 32) | vifDirect | info->m_unk04;
-                ++subEntry;
-                out[0] = q0;
-                out[1] = q1;
-                out = func_002261B8(buf2Ptr, func_002261B8(&buf0, out + 2, 0x17, 1), 0x2B, 1);
-                out[1] = D_00303030.m_dwords[0];
-                out[0] = ((unsigned long long)(unsigned int)(__SIZE_TYPE__)&D_00302C40[info->m_unk05] << 32) |
-                         vifDirect | 3;
-                out += 2;
-            } while (subEntry != subEnd);
-
-            out[1] = 0;
-            out[0] = 0x60000000ULL;
-            packet = out + 2;
-            ++midEntry;
-            ++midOffsets;
-        } while (midEntry != midEnd);
-
-        ++outerEntry;
-    } while (outerEntry != outerEnd);
-
-    return (u_long128 *)packet;
+                words[1].m_value = 0;
+                words[0].m_value = 0x60000000ULL;
+            }
+            next = packet + 2;
+            out = next;
+            ++group;
+            ++addresses;
+        } while (group != groupEnd);
+        ++entry;
+    } while (entry != end);
+    return (u_long128 *)next;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021FB50);
-#endif
+
+// Splat's D_00303030 starts with the code word of func_0021FB50's strips; the
+// rest is the library's read-only table.
+extern const unsigned int D_00303038_table[36] ALIGNED(8) = {
+    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18, 0x8, 0x20,
+    0x20, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x4D0, 0x3B0,
+    0x80, 0xA0, 0x8, 0x44, 0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18,
+    0x60, 0x400, 0x400, 0x18, 0x20, 0x38
+};
 
 extern int func_002268B0(I3dViewState *, I3dMatrix);
 extern int func_00220098(I3dRenderStage *, const I3rItem *, int, I3dRenderItemContext *);
@@ -5289,10 +5311,6 @@ unsigned long long *func_00221080(unsigned long long *thePacket, const signed ch
 {
     return addCalls(thePacket, theIndices, theAddresses, theIndexedAddresses, theCount);
 }
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302C40);
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303030);
 
 extern void func_00225460(I3dDmaBuffer *theBuf, const I3dDmaBufferRef *theRef);
 extern I3dVector *func_00225498(I3dDmaBuffer *theBuf, I3dVector *theOut, const I3rDmaBufferItem *theItems, unsigned int theCount, const I3dAnimationWeight *theWeights, unsigned int theWeightCount, unsigned int theFlags, float theTime);
