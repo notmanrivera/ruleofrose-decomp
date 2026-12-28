@@ -330,7 +330,7 @@ struct OutputCopies : I3dWrites {
     std::vector<Region> regions;
     bool original = true;
 
-    void add(const void *address, unsigned int size) override
+    I3D_METHOD void add(const void *address, unsigned int size) override
     {
         if (!size)
             return;

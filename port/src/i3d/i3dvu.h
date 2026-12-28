@@ -1,6 +1,15 @@
 #ifndef ROR_I3DVU_H
 #define ROR_I3DVU_H
 
+// On Windows the game's code takes `this` on the stack (-mabi=sysv in
+// port/CMakeLists.txt) and the runtime takes it in a register. These methods are
+// called from one and defined in the other, so they say which.
+#if defined(_WIN32) && defined(__i386__)
+#define I3D_METHOD __attribute__((cdecl))
+#else
+#define I3D_METHOD
+#endif
+
 // The bridge can call a portable routine from interpreted code as well as
 // from the game's C++. Sizes describe the live inputs for differential tests.
 struct I3dKernel {
@@ -11,9 +20,9 @@ struct I3dKernel {
     unsigned int outputSize, firstSize, secondSize;
     Compute compute;
 
-    I3dKernel(unsigned int address, Result result, unsigned int outputSize,
+    I3D_METHOD I3dKernel(unsigned int address, Result result, unsigned int outputSize,
               unsigned int firstSize, unsigned int secondSize, Compute compute);
-    unsigned int run(void *out, const void *first, const void *second) const;
+    I3D_METHOD unsigned int run(void *out, const void *first, const void *second) const;
 };
 
 extern bool i3dChecking;
@@ -42,7 +51,7 @@ inline unsigned int I3dKernel::run(void *out, const void *first, const void *sec
 // Routines with several outputs describe their write set before either
 // implementation runs. Addresses here are the words passed in EE registers.
 struct I3dWrites {
-    virtual void add(const void *address, unsigned int size) = 0;
+    I3D_METHOD virtual void add(const void *address, unsigned int size) = 0;
 };
 
 struct I3dWideKernel {
@@ -51,9 +60,9 @@ struct I3dWideKernel {
     void (*outputs)(const unsigned int *, I3dWrites &);
     void (*randomCase)(unsigned int);
     int floatIndex;
-    I3dWideKernel(unsigned int, unsigned int (*)(const unsigned int *),
+    I3D_METHOD I3dWideKernel(unsigned int, unsigned int (*)(const unsigned int *),
                   void (*)(const unsigned int *, I3dWrites &), void (*)(unsigned int), int = -1);
-    unsigned int run(const unsigned int *) const;
+    I3D_METHOD unsigned int run(const unsigned int *) const;
 };
 
 void *i3dAddress(unsigned int address);
