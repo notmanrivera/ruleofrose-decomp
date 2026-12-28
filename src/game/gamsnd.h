@@ -42,7 +42,17 @@ struct GamSndChannel {
     int m_strId;                       // +0x14: stream id (s%06d.str)
     int m_hnd;                         // +0x18: voice handle
     int m_unk1C, m_unk20, m_unk24;     // +0x1C
+#ifdef TARGET_PS2
     GamSndChannel() { m_strId = -1; m_hnd = -1; }
+#else
+    // The original leaves the rest as the stack had it, and func_001E6570 copies
+    // that over every channel when a room is left: its next sound then faded from
+    // whatever volume was there. On the PS2 that was out of range, so 0.
+    GamSndChannel()
+        : flags(0), m_left(0), m_right(0), m_seId(0), m_unk10(0), m_strId(-1), m_hnd(-1), m_unk1C(0), m_unk20(0), m_unk24(0)
+    {
+    }
+#endif
     bool isFree() const { return (flags & 1) == 0; }
 };
 struct GamSndChannels {
