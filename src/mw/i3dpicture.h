@@ -13,12 +13,12 @@ typedef struct I3dTextureResource {
 } I3dTextureResource;
 
 typedef struct I3dPictureLevel {
-    unsigned long long m_bitbltbuf;
-    unsigned long long m_trxreg;
-    void *m_pixels;
-    int m_qwordCount;
-    int m_unk18;
-    int m_unk1C;
+    union { unsigned long long m_bitbltbuf; };
+    union { unsigned long long m_trxreg; };
+    union { void *m_pixels; };
+    union { int m_qwordCount; };
+    union { int m_unk18; };
+    union { int m_unk1C; };
 } I3dPictureLevel;
 
 typedef struct I3dPictureDesc {
@@ -46,10 +46,10 @@ struct I3dPicture {
 #else
     I3dTextureResource m_resource;
 #endif
-    unsigned int m_unk10;
-    unsigned int m_unk14;
-    unsigned long long m_tex0;      // +0x18: GS TEX0 register
-    unsigned long long m_tex1;      // +0x20: GS TEX1 register
+    union { unsigned int m_unk10; };
+    union { unsigned int m_unk14; };
+    union { unsigned long long m_tex0; };   // +0x18: GS TEX0 register
+    union { unsigned long long m_tex1; };   // +0x20: GS TEX1 register
 #if defined(__cplusplus) && !defined(TARGET_PC)
     unsigned char m_pad28[0x28];
     void *m_pixels;                 // +0x50: the picture's pixel data (asserted non-null in MagScene::func_00131A28)
@@ -58,9 +58,9 @@ struct I3dPicture {
     int m_height;                   // +0x128
     unsigned char m_pad12C[4];
 #else
-    unsigned long long m_unk28;
-    unsigned long long m_unk30;
-    unsigned long long m_unk38;
+    union { unsigned long long m_unk28; };
+    union { unsigned long long m_unk30; };
+    union { unsigned long long m_unk38; };
     union {
         I3dPictureLevel m_levels[7];
         struct {
@@ -68,9 +68,9 @@ struct I3dPicture {
             void *m_pixels;
         };
     };
-    unsigned int m_unk120;
-    int m_width;                    // in pixels
-    int m_height;
+    union { unsigned int m_unk120; };
+    union { int m_width; };         // in pixels
+    union { int m_height; };
     unsigned char m_pad12C[4];
 #endif
 }; // size 0x130
