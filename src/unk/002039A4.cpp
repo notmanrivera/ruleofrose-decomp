@@ -37,11 +37,11 @@ void TskEnemyTurn::resume()
 extern "C" void enemyTurnTickVoice(TskEnemyTurn *self, const float *pos)
 {
     if (self->m_sndHandle >= 0) {
-        int h = sndSeGetState(&g_sndMan, self->m_sndHandle);
-        if (h != -1) {
+        int sndHandle = sndSeGetState(&g_sndMan, self->m_sndHandle);
+        if (sndHandle != -1) {
             return;
         }
-        self->m_sndHandle = h;
+        self->m_sndHandle = sndHandle;
     }
     if (--self->m_sndTimer > 0) {
         return;
@@ -88,30 +88,30 @@ extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
         outPos[0] = pos[0];
         outPos[2] = pos[2];
     }
-    float speed;
+    float moveSpeed;
     switch (g_magSystem.getPcState()) {
     case 6:
         if (g_magSystem.getPcHealthStat() != 0) {
-            speed = 2.575f;
+            moveSpeed = 2.575f;
         } else {
-            speed = 26.0f / 7.0f;
+            moveSpeed = 26.0f / 7.0f;
         }
         break;
     case 7:
         if (g_magSystem.getPcHealthStat() != 0) {
-            speed = 2.575f;
+            moveSpeed = 2.575f;
         } else {
-            speed = 90.0f / 13.0f;
+            moveSpeed = 90.0f / 13.0f;
         }
         break;
     case 8:
-        speed = 2.5f;
+        moveSpeed = 2.5f;
         break;
     default:
-        speed = 0.0f;
+        moveSpeed = 0.0f;
         break;
     }
-    float lead = speed * 3.0f;
+    float lead = moveSpeed * 3.0f;
     float yaw = self->m_actor->getCurRotY();
     outPos[0] += sinf(yaw) * lead;
     outPos[2] += cosf(yaw) * lead;
@@ -126,83 +126,83 @@ GamTaskBase::~GamTaskBase()
 {
 }
 
-extern "C" void taskClockInit(GamTaskBase *arg0)
+extern "C" void taskClockInit(GamTaskBase *clock)
 {
-    unsigned int t;
+    unsigned int sysTime;
 
-    arg0->m_running = 0;
+    clock->m_running = 0;
     g_gamMan.m_sysTime = (unsigned int)((float)(g_gamMan.m_vcount * 1000) / 25.0f);
-    t = g_gamMan.m_sysTime;
-    arg0->m_now = t;
-    arg0->m_prev = t;
-    arg0->m_unk10 = t;
-    arg0->m_total = 0;
-    arg0->m_stopTotal = 0;
-    arg0->m_stepCount = 0;
-    arg0->m_unk1C = 0;
-    arg0->m_elapsedMs = 0;
-    arg0->m_stepTime = 0;
-    arg0->m_pausedTotal = 0;
+    sysTime = g_gamMan.m_sysTime;
+    clock->m_now = sysTime;
+    clock->m_prev = sysTime;
+    clock->m_unk10 = sysTime;
+    clock->m_total = 0;
+    clock->m_stopTotal = 0;
+    clock->m_stepCount = 0;
+    clock->m_unk1C = 0;
+    clock->m_elapsedMs = 0;
+    clock->m_stepTime = 0;
+    clock->m_pausedTotal = 0;
 }
 
-extern "C" void taskClockStart(GamTaskBase *arg0)
+extern "C" void taskClockStart(GamTaskBase *clock)
 {
-    if (arg0->m_running == 0) {
-        taskClockRead(arg0);
-        arg0->m_pausedTotal += arg0->m_total - arg0->m_stopTotal;
+    if (clock->m_running == 0) {
+        taskClockRead(clock);
+        clock->m_pausedTotal += clock->m_total - clock->m_stopTotal;
     }
-    arg0->m_running = (void *)1;
+    clock->m_running = (void *)1;
 }
 
-extern "C" void taskClockStop(GamTaskBase *arg0)
+extern "C" void taskClockStop(GamTaskBase *clock)
 {
-    if (arg0->m_running != 0) {
-        taskClockRead(arg0);
-        arg0->m_stopTotal = arg0->m_total;
+    if (clock->m_running != 0) {
+        taskClockRead(clock);
+        clock->m_stopTotal = clock->m_total;
     }
-    arg0->m_running = 0;
+    clock->m_running = 0;
 }
 
-extern "C" void taskClockRead(GamTaskBase *arg0)
+extern "C" void taskClockRead(GamTaskBase *clock)
 {
     unsigned int cur;
     unsigned int prev;
     unsigned int diff;
 
-    arg0->m_prev = arg0->m_now;
+    clock->m_prev = clock->m_now;
     g_gamMan.getSysTime();
     cur = g_gamMan.m_sysTime;
-    prev = (unsigned int)arg0->m_prev;
+    prev = (unsigned int)clock->m_prev;
     diff = (cur < prev) ? (prev - cur) : (cur - prev);
-    arg0->m_now = cur;
-    arg0->m_total += diff;
+    clock->m_now = cur;
+    clock->m_total += diff;
 }
 
-extern "C" void taskClockStep(GamTaskBase *arg0)
+extern "C" void taskClockStep(GamTaskBase *clock)
 {
-    int temp_a0;
+    int prevElapsed;
 
-    arg0->m_stepCount = arg0->m_stepCount + 1;
-    taskClockRead(arg0);
-    if (arg0->m_running != 0) {
-        temp_a0 = arg0->m_elapsedMs;
-        arg0->m_unk1C = temp_a0;
-        arg0->m_elapsedMs = arg0->m_total - arg0->m_pausedTotal;
-        arg0->m_stepTime = temp_a0;
+    clock->m_stepCount = clock->m_stepCount + 1;
+    taskClockRead(clock);
+    if (clock->m_running != 0) {
+        prevElapsed = clock->m_elapsedMs;
+        clock->m_unk1C = prevElapsed;
+        clock->m_elapsedMs = clock->m_total - clock->m_pausedTotal;
+        clock->m_stepTime = prevElapsed;
     }
 }
 
-extern "C" void taskSetNo(GamTaskBase *arg0, unsigned int arg1)
+extern "C" void taskSetNo(GamTaskBase *clock, unsigned int stepTime)
 {
-    if ((arg0->m_running != 0) && (arg1 >= (unsigned int)arg0->m_stepTime)) {
-        arg0->m_stepTime = arg1;
+    if ((clock->m_running != 0) && (stepTime >= (unsigned int)clock->m_stepTime)) {
+        clock->m_stepTime = stepTime;
     }
 }
 
-extern "C" void func_00204090(GamTaskBase *arg0)
+extern "C" void func_00204090(GamTaskBase *clock)
 {
-    if (arg0->m_running != 0) {
-        arg0->m_stepTime = arg0->m_elapsedMs;
+    if (clock->m_running != 0) {
+        clock->m_stepTime = clock->m_elapsedMs;
     }
 }
 
@@ -232,38 +232,38 @@ INCLUDE_RODATA("asm/nonmatchings/unk/002039A4", s_emyTurnAltSndIds);
 extern "C" void gameReloadElf()
 {
     char path[256];
-    int fd;
+    int fileDesc;
 
     sprintf(path, "host0:main.ee.elf");
     do {
-        fd = sceOpen(path, 1);
-    } while (fd < 0);
-    sceClose(fd);
+        fileDesc = sceOpen(path, 1);
+    } while (fileDesc < 0);
+    sceClose(fileDesc);
     rxGsVSync(0);
     LoadExecPS2(path, 0, 0);
 }
 
 extern "C" void _$_9MagSystem(MagSystem *, int);
 
-extern "C" void func_002041F8(int arg0, int arg1)
+extern "C" void func_002041F8(int initMode, int targetId)
 {
-    if (arg1 == 0xFFFF && arg0 == 1) __9BedMemory(&g_bedMemory);
-    if (arg1 == 0xFFFF && arg0 == 1) __9MagSystem(&g_magSystem);
-    if (arg1 == 0xFFFF && arg0 == 1) __6GamMan(&g_gamMan);
-    if (arg1 == 0xFFFF && arg0 == 1) taskManCtor(&g_gamTaskMan);
-    if (arg1 == 0xFFFF && arg0 == 1) scrManInit(&g_scrMan);
-    if (arg1 == 0xFFFF && arg0 == 1) __10EmyManager(&g_emyManager);
-    if (arg1 == 0xFFFF && arg0 == 1) sndCtor(&g_sndMan);
-    if (arg1 == 0xFFFF && arg0 == 1) movieCtor(&g_rxMpegPlayer);
+    if (targetId == 0xFFFF && initMode == 1) __9BedMemory(&g_bedMemory);
+    if (targetId == 0xFFFF && initMode == 1) __9MagSystem(&g_magSystem);
+    if (targetId == 0xFFFF && initMode == 1) __6GamMan(&g_gamMan);
+    if (targetId == 0xFFFF && initMode == 1) taskManCtor(&g_gamTaskMan);
+    if (targetId == 0xFFFF && initMode == 1) scrManInit(&g_scrMan);
+    if (targetId == 0xFFFF && initMode == 1) __10EmyManager(&g_emyManager);
+    if (targetId == 0xFFFF && initMode == 1) sndCtor(&g_sndMan);
+    if (targetId == 0xFFFF && initMode == 1) movieCtor(&g_rxMpegPlayer);
 
-    if (arg1 == 0xFFFF && arg0 == 0) movieDtor(&g_rxMpegPlayer, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) sndDtor(&g_sndMan, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) dtor_10EmyManager(&g_emyManager, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) scrManDtor(&g_scrMan, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) taskManDtor(&g_gamTaskMan, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) _$_6GamMan(&g_gamMan, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) _$_9MagSystem(&g_magSystem, 2);
-    if (arg1 == 0xFFFF && arg0 == 0) destroy__9BedMemory(&g_bedMemory);
+    if (targetId == 0xFFFF && initMode == 0) movieDtor(&g_rxMpegPlayer, 2);
+    if (targetId == 0xFFFF && initMode == 0) sndDtor(&g_sndMan, 2);
+    if (targetId == 0xFFFF && initMode == 0) dtor_10EmyManager(&g_emyManager, 2);
+    if (targetId == 0xFFFF && initMode == 0) scrManDtor(&g_scrMan, 2);
+    if (targetId == 0xFFFF && initMode == 0) taskManDtor(&g_gamTaskMan, 2);
+    if (targetId == 0xFFFF && initMode == 0) _$_6GamMan(&g_gamMan, 2);
+    if (targetId == 0xFFFF && initMode == 0) _$_9MagSystem(&g_magSystem, 2);
+    if (targetId == 0xFFFF && initMode == 0) destroy__9BedMemory(&g_bedMemory);
 }
 
 extern "C" void func_0020439C()
