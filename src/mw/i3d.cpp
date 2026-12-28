@@ -3134,16 +3134,15 @@ unsigned long long func_0021C928(unsigned long long low, int high)
     return packed;
 }
 
-unsigned long long func_0021C940(unsigned long long low, int middle, unsigned long long high)
+// A vertex as the GS takes it (XYZ2): 16 bits of x, 16 of y, 32 of z.
+unsigned long long func_0021C940(int theX, int theY, int theZ)
 {
-    register unsigned long long lowBits PS2_REG("$4") = low;
-    register unsigned long long packed PS2_REG("$5") = (unsigned long long)middle;
-    unsigned long long highBits = high << 32;
+    register unsigned long long z PS2_REG("$6") = (unsigned long long)theZ << 32;
+    unsigned long long x = theX;
+    register unsigned long long xyz PS2_REG("$5") = (unsigned long long)theY;
 
-    packed <<= 16;
-    packed = lowBits | packed;
-    packed |= highBits;
-    return packed;
+    xyz = (x | (xyz << 16)) | z;
+    return xyz;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302850);
@@ -3718,15 +3717,14 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DB90);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DD10);
 
-// NON_MATCHING: 9/147 differ, 11 edits
-#ifdef NON_MATCHING
-extern unsigned long long func_0021C8C8(int theRed, int theGreen, int theBlue, int theAlpha, float theQ);
 extern I3dMatrix *func_00226370(I3dViewState *theView);
 extern I3dMatrix *func_00226380(I3dViewState *theView);
 extern I3dMatrix *func_00226390(I3dViewState *theView);
 extern void func_00236A08(I3dVector theOut, const I3dMatrix theMatrix, const I3dVector theIn);
-extern int func_0021DB90(I3dVector *theFirst, I3dVector *theSecond, int theInterpolateFirst, int theInterpolateSecond);
 extern void func_00236FD0(int theOut[4], const I3dMatrix theMatrix, const I3dVector theVertex, int theMode);
+
+// Draws a line through thePoints, but not the segments that theFlags hides:
+// each is clipped and put on the screen by the CPU.
 unsigned long long *func_0021E1D8(unsigned long long *thePacket, I3dRenderStage *theStage,
                                   const I3dMatrix *theMatrix, int theCount,
                                   const I3dVector theColor, const I3dVector *thePoints,
@@ -3737,17 +3735,13 @@ unsigned long long *func_0021E1D8(unsigned long long *thePacket, I3dRenderStage 
     I3dVector p1[3] ALIGNED(16);
     int screen0[4];
     int screen1[4];
-    const I3dVector *points;
     unsigned long long colorTag;
     I3dViewState *view;
     I3dMatrix *mat0;
     I3dMatrix *mat1;
     I3dMatrix *mat2;
-    I3dMatrix *src;
-    int limit;
     int i;
 
-    points = thePoints;
     colorTag = func_0021C8C8((int)(theColor[0] * 255.0f), (int)(theColor[1] * 255.0f),
                              (int)(theColor[2] * 255.0f), (int)(theColor[3] * 128.0f), 1.0f);
     view = func_00223290(theStage);
@@ -3760,47 +3754,27 @@ unsigned long long *func_0021E1D8(unsigned long long *thePacket, I3dRenderStage 
     } else {
         func_00236D30(matrix, *mat1, *mat0);
     }
-    limit = theCount - 1;
-    i = 0;
-    if (limit > 0) {
-        const I3dVector *point = points;
-
-        do {
-            register const I3dVector *next PS2_REG("$6");
-            const unsigned char *flag;
-
-            func_00236A08(p0[0], matrix, *point);
-            next = point + 1;
-            point = next;
-            func_00236A08(p1[0], matrix, *next);
-            flag = theFlags + i;
-            ++i;
-            if (theFlags == 0 || flag[1] == 0) {
-                if (!(p0[0][3] < 0.0f) || !(p1[0][3] < 0.0f)) {
-                    if (func_0021DB90(p0, p1, 0, 0) != 0) {
-                        unsigned long long v0;
-                        unsigned long long v1;
-                        int y0, z0, y1, z1;
-
-                        func_00236FD0(screen0, *mat2, p0[0], 0);
-                        func_00236FD0(screen1, *mat2, p1[0], 0);
-                        y0 = screen0[1];
-                        z0 = screen0[2];
-                        v0 = func_0021C940(screen0[0], y0, z0);
-                        y1 = screen1[1];
-                        z1 = screen1[2];
-                        v1 = func_0021C940(screen1[0], y1, z1);
-                        thePacket = func_0021C538(thePacket, v0, v1, colorTag);
-                    }
-                }
+    for (i = 0; i < theCount - 1; ++i) {
+        func_00236A08(p0[0], matrix, thePoints[i]);
+        func_00236A08(p1[0], matrix, thePoints[i + 1]);
+        if (theFlags == 0 || theFlags[i + 1] == 0) {
+            if (p0[0][3] < 0.0f && p1[0][3] < 0.0f) {
+                continue;
             }
-        } while (i < limit);
+            if (func_0021DB90(p0, p1, 0, 0)) {
+                unsigned long long v0;
+                unsigned long long v1;
+
+                func_00236FD0(screen0, *mat2, p0[0], 0);
+                func_00236FD0(screen1, *mat2, p1[0], 0);
+                v0 = func_0021C940(screen0[0], screen0[1], screen0[2]);
+                v1 = func_0021C940(screen1[0], screen1[1], screen1[2]);
+                thePacket = func_0021C538(thePacket, v0, v1, colorTag);
+            }
+        }
     }
     return thePacket;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021E1D8);
-#endif
 
 unsigned long long *func_0021E428(unsigned long long *thePacket, const I3dMatrix theMatrix)
 {
