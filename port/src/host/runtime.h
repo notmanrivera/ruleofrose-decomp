@@ -168,6 +168,7 @@ bool guest_load_elf(const std::string &path, std::string &err);
 bool guest_load_disc(std::string &err);       // the same, from --iso or --disc
 const char *game_sha1();                      // of the executable it takes
 bool guest_is_reserved();
+void guest_check_scratchpad();                // GUEST_MOVED: logs once if something wrote past its end; at each vsync
 void guest_vtables_install();                 // the ELF's vtables in the PC compiler's layout (before guest_code_install)
 void guest_member_pointers_install();         // the ELF's pointers to member functions, likewise
 void guest_pointers_install();                // GUEST_MOVED: every other pointer of the ELF's data, after those two

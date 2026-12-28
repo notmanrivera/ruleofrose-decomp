@@ -343,6 +343,19 @@ static void ask_hardware()
     ask("registers: the game's place is the runtime's", num(count) == num(hardware_at(0x10000000))
         && num((void *)GS_REGISTER(0x12000000)) == num(hardware_at(0x12000000)) && num(pad) == num(hardware_at(0x70000000)));
     ask("registers: there where the PS2 has them, or not", num(count) == 0x10000000 && num(pad) == 0x70000000, !GUEST_MOVED);
+    if (GUEST_MOVED) {
+        const std::string before = g_log;
+        pad[0x4000 / 4 - 1] = 1;
+        guest_check_scratchpad();
+        ask("scratchpad: its last word is not past its end", g_log == before);
+        pad[0x4000 / 4 + 2] = 5;
+        guest_check_scratchpad();
+        const std::string after = g_log;
+        ask("scratchpad: a write past its end is told", after.find("00000005 at 70004008") != std::string::npos);
+        guest_check_scratchpad();
+        ask("... once", g_log == after);
+        pad[0x4000 / 4 + 2] = 0;
+    }
     *count = 1234;
     ask("bridge: a register", bridge(LIB_REGISTERS, 0x83) == 1234 && *mode == 0x83);
     pad[4] = 7;

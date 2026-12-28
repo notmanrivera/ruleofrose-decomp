@@ -245,6 +245,7 @@ void ror::vsync(const char *who)
     video_frame(who);
     if (g_vsync_callback)
         g_vsync_callback(0);
+    guest_check_scratchpad();
     background_work();
     sound_work();
 }

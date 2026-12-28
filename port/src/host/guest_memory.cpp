@@ -50,8 +50,10 @@ static const Region kRegions[] = {
     {PS2_SCRATCHPAD, PS2_SCRATCHPAD_SIZE, "scratchpad"},
 };
 #ifdef ROR_GUEST_MOVED
+// What follows the scratchpad stays zero (guest_check_scratchpad).
+static const uint32_t kPastPad = 0x1000;
 extern "C" {
-alignas(0x1000) uint8_t ror_scratchpad[PS2_SCRATCHPAD_SIZE];
+alignas(0x1000) uint8_t ror_scratchpad[PS2_SCRATCHPAD_SIZE + kPastPad];
 alignas(0x1000) uint8_t ror_ee_registers[PS2_EE_REGISTERS_SIZE];
 alignas(0x1000) uint8_t ror_vu_memory[PS2_VU_MEMORY_SIZE];
 alignas(0x1000) uint8_t ror_gs_registers[PS2_GS_REGISTERS_SIZE];
@@ -229,6 +231,27 @@ bool guest_reserve(std::string &err)
 }
 
 bool guest_is_reserved() { return g_reserved; }
+
+// Where the PS2 has the scratchpad nothing follows it, and writing too far stops
+// the program. After our array lies something else of the program's, so
+// there it would go unseen.
+void guest_check_scratchpad()
+{
+#ifdef ROR_GUEST_MOVED
+    static bool told;
+    if (told)
+        return;
+    const uint32_t *past = (const uint32_t *)(ror_scratchpad + PS2_SCRATCHPAD_SIZE);
+    for (uint32_t i = 0; i < kPastPad / 4; i++) {
+        if (past[i]) {
+            told = true;
+            log("scratchpad: something wrote past its end, %08X at %08X (told once)", past[i],
+                PS2_SCRATCHPAD + PS2_SCRATCHPAD_SIZE + 4 * i);
+            return;
+        }
+    }
+#endif
+}
 
 static uint32_t rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
