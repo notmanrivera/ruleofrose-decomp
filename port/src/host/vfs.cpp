@@ -5,6 +5,7 @@
 // development host, for logs and dumps) is ./ror-host0/. Nothing is read
 // from the repository.
 #include "enhance.h"
+#include "disc_file.h"
 #include "runtime.h"
 
 #include <stdio.h>
@@ -27,19 +28,6 @@ int64_t file_tell(FILE *f)
     return _ftelli64(f);
 #else
     return ftello(f);
-#endif
-}
-
-bool file_seek(FILE *f, int64_t o)
-{
-#ifdef _WIN32
-    return _fseeki64(f, o, SEEK_SET) == 0;
-#else
-#ifdef __vita__
-    if ((off_t)o != o)
-        return false;       // 32 bits there, and the disc has more than 2 GB (notes/VITA.md)
-#endif
-    return fseeko(f, (off_t)o, SEEK_SET) == 0;
 #endif
 }
 
@@ -77,14 +65,13 @@ struct IsoEntry {
 
 class Iso {
 public:
-    FILE *f = nullptr;
+    DiscFile file;
     IsoEntry root{};
     uint64_t size = 0;
 
     bool open(const std::string &path, std::string &err)
     {
-        f = fopen(path.c_str(), "rb");
-        if (!f) {
+        if (!file.open(path)) {
             err = "cannot open " + path;
             return false;
         }
@@ -100,7 +87,7 @@ public:
 
     bool read(uint32_t lba, uint32_t off, void *buf, uint32_t size)
     {
-        return file_seek(f, (int64_t)lba * 2048 + off) && fread(buf, 1, size, f) == size;
+        return file.read((int64_t)lba * 2048 + off, buf, size);
     }
 
     static IsoEntry record(const uint8_t *r)
@@ -248,12 +235,7 @@ static bool whole(Iso &iso, const std::string &path, std::vector<uint8_t> &out)
     return iso.read(e.lba, 0, out.data(), e.size);
 }
 VfsDisc::VfsDisc() : m_iso(new Iso) {}
-VfsDisc::~VfsDisc()
-{
-    if (((Iso *)m_iso)->f)
-        fclose(((Iso *)m_iso)->f);
-    delete (Iso *)m_iso;
-}
+VfsDisc::~VfsDisc() { delete (Iso *)m_iso; }
 bool VfsDisc::open(const std::string &path, std::string &err) { return ((Iso *)m_iso)->open(path, err); }
 uint64_t VfsDisc::size() { return ((Iso *)m_iso)->size; }
 bool VfsDisc::whole(const std::string &path, std::vector<uint8_t> &out) { return ror::whole(*(Iso *)m_iso, path, out); }
@@ -422,7 +404,7 @@ int vfs_read(int fd, void *buf, int size)
     if (h.is_iso) {
         const int n = (int)std::min<int64_t>(size, std::max<int64_t>(h.size() - h.pos, 0));
         const int disc = (int)std::min<int64_t>(n, std::max<int64_t>((int64_t)h.iso.size - h.pos, 0));
-        if (disc && !(file_seek(g_iso.f, (int64_t)h.iso.lba * 2048 + h.pos) && fread(buf, 1, disc, g_iso.f) == (size_t)disc))
+        if (disc && !g_iso.file.read((int64_t)h.iso.lba * 2048 + h.pos, buf, disc))
             return -1;
         if (n > disc && h.added && !read_added(*h.added, h.pos, (uint8_t *)buf, n))
             return -1;

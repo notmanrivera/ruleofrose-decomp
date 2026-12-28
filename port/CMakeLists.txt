@@ -429,3 +429,16 @@ if(NOT WIN32)
     endif()
     target_link_libraries(guest PRIVATE Threads::Threads m)
 endif()
+
+# `cmake --build DIR --target disc disc-sce`, then DIR/disc and DIR/disc-sce: the
+# disc's image past 2 and 4 GB; the second with the calls of a PS Vita.
+if(NOT WIN32)
+    foreach(ROR_TEST disc disc-sce)
+        add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/disc.cpp src/host/vfs.cpp)
+        target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
+        target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host)
+        target_compile_definitions(${ROR_TEST} PRIVATE TARGET_PC _FILE_OFFSET_BITS=64)
+        target_compile_options(${ROR_TEST} PRIVATE -Wall -Wextra ${ROR_ARM_OPTIONS})
+    endforeach()
+    target_compile_definitions(disc-sce PRIVATE ROR_TEST_SCE_IO)
+endif()
