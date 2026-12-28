@@ -1513,3 +1513,111 @@ unsigned long long *func_00229380(unsigned long long *thePacket, I3dRenderStage 
                             (unsigned int)theSecond, 0};
     return (unsigned long long *)material29380.run(args);
 }
+
+extern void func_00220CF8(I3dRenderStage *theStage, const I3rItemEntry *theItem, const I3rItemEntry *theEnd,
+                          int theMode, int theFlags, I3dRenderItemContext *theContext);
+extern void func_00220B58(I3dRenderStage *theStage, const I3rItemEntry *theItem, const I3rItemEntry *theEnd,
+                          int theMode, int theFlags, I3dRenderItemContext *theContext);
+extern void func_00236CE8(I3dMatrix theOut, const I3dMatrix theIn);
+
+// The bones of an item: which matrix each one takes.
+struct BoneIndices {
+    const unsigned short *indices;
+    unsigned short pad04;
+    unsigned short count;
+};
+
+struct ItemGroup {
+    const unsigned short *bone;
+    unsigned char pad04;
+    unsigned char flags;        // 8: it hangs from one bone
+};
+
+// The world matrix of what comes next, its inverse, and its directions at
+// length one, by rows and by columns.
+static void addItemMatrices(I3dDraw *draw, I3dRenderItemContext *context, const I3dMatrix world)
+{
+    unsigned int start = (func_0021F320(draw) + 15) & ~15u;
+    I3dMatrix directions;
+
+    context->m_unk90 = (start << 4) >> 4;       // for a DMA tag
+    unsigned int *words = (unsigned int *)func_0021B490((unsigned long long *)start, 0x11, 0x60, 0, 0x01000101,
+                                                        0x6C108000);
+    words[0] = 0x190;
+    words[1] = 0x3E1;
+    words[2] = 0x3D2;
+    for (int row = 0; row < 3; ++row)
+        normalizeVector(directions[row], world[row], 0);
+    memset(directions[3], 0, sizeof directions[3]);
+    memcpy(words + 4, world, sizeof(I3dMatrix));
+    inverseAffine(words + 20, world, 0);
+    memcpy(words + 36, directions, 3 * sizeof(I3dVector));
+    func_00236CE8((I3dVector *)(words + 48), directions);
+    words[64] = 0x14000008;
+    words[65] = words[66] = words[67] = 0;
+    func_0021F328(draw, (unsigned int)(words + 68));
+}
+
+static unsigned int drawItem(const unsigned int *args)
+{
+    I3dRenderStage *stage = (I3dRenderStage *)args[0];
+    const I3rItem &item = *(const I3rItem *)args[1];
+    int mode = args[2];
+    I3dRenderItemContext *context = (I3dRenderItemContext *)args[3];
+    unsigned int binds = (unsigned int)item.m_info;
+
+    context->m_unkA4 = binds;
+    if (mode == 2) {
+        unsigned int bounds[8] = {(unsigned int)stage->m_unk834, context->m_unkA0, binds,
+                                  (unsigned int)context->m_unk94, (unsigned int)context->m_unk98, 0, 0, 0};
+        mode = bounds26920.run(bounds);
+        if (mode == 0)
+            return 0;
+    }
+
+    const BoneIndices &bones = *(const BoneIndices *)context->m_unkA0;
+    context->m_unk248 = (void *)0x70002000;     // the scratchpad's; skinning looks for them there
+    context->m_unk24C = (void *)0x70003000;
+    context->m_unk250 = bones.count <= 0x40;
+    if (bones.count <= 0x40) {
+        unsigned int matrices[8] = {0x70002000, 0x70003000, (unsigned int)context->m_unk98,
+                                    *(const unsigned int *)binds, (unsigned int)bones.indices, bones.count, 0, 0};
+        matrices25EC8.run(matrices);
+    }
+
+    const I3rItemEntry *entry = item.m_data->m_entries;
+    const I3rItemEntry *end = entry + I3D_U24(item.m_data->m_unk4);
+    do {
+        const ItemGroup &group = *(const ItemGroup *)entry->m_unk0;
+        bool oneBone = (group.flags & 8) != 0;
+        const I3dMatrix &world = *(const I3dMatrix *)context->m_unk94;
+
+        if (oneBone)
+            vuProduct(context->m_unk40, world, context->m_unk98[bones.indices[*group.bone]]);
+        addItemMatrices(stage->m_draw, context, oneBone ? context->m_unk40 : world);
+
+        const I3rItemData &parts = *entry->m_itemData;
+        const I3rItemEntry *partsEnd = parts.m_entries + I3D_U24(parts.m_unk4);
+        // Both are in C, but the PC may round a depth differently. A check is of
+        // this function only, so there they are the original's.
+        if (i3dChecking) {
+            unsigned int words[8] = {(unsigned int)stage, (unsigned int)parts.m_entries, (unsigned int)partsEnd,
+                                     (unsigned int)mode, group.flags, (unsigned int)context, 0, 0};
+            i3dOriginal(oneBone ? 0x00220CF8 : 0x00220B58, words);
+        } else if (oneBone) {
+            func_00220CF8(stage, parts.m_entries, partsEnd, mode, group.flags, context);
+        } else {
+            func_00220B58(stage, parts.m_entries, partsEnd, mode, group.flags, context);
+        }
+    } while (++entry != end);
+    return mode;
+}
+
+static const I3dWideKernel item20290(0x00220290, drawItem, 0, 0, -1, I3dWideKernel::AnyMemory);
+
+int func_00220290(I3dRenderStage *theStage, const I3rItem *theItem, int theMode, I3dRenderItemContext *theContext)
+{
+    unsigned int args[8] = {(unsigned int)theStage, (unsigned int)theItem, (unsigned int)theMode,
+                            (unsigned int)theContext, 0, 0, 0, 0};
+    return item20290.run(args);
+}

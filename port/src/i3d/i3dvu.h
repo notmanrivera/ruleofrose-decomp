@@ -28,6 +28,9 @@ struct I3dKernel {
 extern bool i3dChecking;
 extern bool i3dInterpreting;
 unsigned int i3dInterpret(const I3dKernel &, void *, const void *, const void *);
+// The original code of a function of mw/i3d, with eight arguments. The portable
+// routines that it calls run, and are checked, as ever.
+unsigned int i3dOriginal(unsigned int address, const unsigned int *args);
 unsigned int i3dVerify(const I3dKernel &, void *, const void *, const void *);
 void i3dRegister(const I3dKernel &);
 
