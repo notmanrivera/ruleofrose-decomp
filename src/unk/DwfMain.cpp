@@ -116,10 +116,10 @@ extern "C" int func_0015F744(DwfOutAtkNear *);
 extern "C" int func_0015F8AC(DwfOutAtkNear *);
 extern "C" int func_0015FEE8(DwfOutAtkNear *);
 extern "C" int func_0015FF54(DwfOutAtkNear *);
-extern "C" int func_001636E4(EmyManager *, int);
-extern "C" int func_001637CC(EmyManager *, int);
-extern "C" void func_00163700(EmyManager *, int, int);
-extern "C" void func_00163720(EmyManager *, int);
+extern "C" int emyManHasChosen(EmyManager *, int);
+extern "C" int emyManIsItemTaken(EmyManager *, int);
+extern "C" void emyManSetChosen(EmyManager *, int, int);
+extern "C" void emyManClearChosen(EmyManager *, int);
 extern "C" float func_00167E38(EmyOut *);
 extern "C" void objSetRot(ObjStat *, float *);
 extern const int D_002F1020[];
@@ -1172,7 +1172,7 @@ extern "C" int func_0015DAA8(ObjStat *obj)
         if (oid == 0 || gamCheckObjFlag(&D_007812C0, oid, 1)) {
             continue;
         }
-        if (func_001637CC(&D_007B2140, oid) != 0) {
+        if (emyManIsItemTaken(&D_007B2140, oid) != 0) {
             continue;
         }
 
@@ -1228,7 +1228,7 @@ extern "C" int func_0015DD74(ACHRstat *stat)
     end = list.end();
     for (; it != end; it++) {
         lookup.oid = (*it)->getOID();
-        if (lookup.oid == 0 || func_001637CC(&D_007B2140, lookup.oid) != 0) {
+        if (lookup.oid == 0 || emyManIsItemTaken(&D_007B2140, lookup.oid) != 0) {
             continue;
         }
         int uid = (*it)->getUID();
@@ -1814,7 +1814,7 @@ void DwfOutAtkNear::enter()
         return;
     }
 
-    if (!(func_001636E4(&D_007B2140, 0) != 0 && func_001636E4(&D_007B2140, 0) != 0) &&
+    if (!(emyManHasChosen(&D_007B2140, 0) != 0 && emyManHasChosen(&D_007B2140, 0) != 0) &&
         self->m_targetKind == 0 &&
         ((func_0010423C(0, 99) < 50 && (((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 0x800000)) ||
          DwfHasFlags2Bit0((ACHRstat *)self->m_objStat))) {
@@ -2233,12 +2233,12 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
                     } else {
                         break;
                     }
-                    if (func_001636E4(&D_007B2140, self->m_grabSide)) break;
+                    if (emyManHasChosen(&D_007B2140, self->m_grabSide)) break;
                     self->m_owner->setThinkEnable(0);
                     gamClearObjFlag(&D_007812C0, self->m_id, 0x40);
                     gamSetObjFlag(&D_007812C0, self->m_id, 0x10000000);
                     gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-                    func_00163700(&D_007B2140, self->m_grabSide, self->m_id);
+                    emyManSetChosen(&D_007B2140, self->m_grabSide, self->m_id);
                     self->m_owner->m_unk150 = 1;
                     float pos[4];
                     float rot[4];
@@ -2275,7 +2275,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
                 self->m_unk5C = 0;
                 scenePcMessage(D_006E9840.getScene(), 1, 0);
                 D_006E9840.attachActor(no, -1, 0);
-                func_00163720(&D_007B2140, self->m_grabSide);
+                emyManClearChosen(&D_007B2140, self->m_grabSide);
                 self->m_owner->m_unk150 = 0;
                 func_00168EA0(self, &self->m_grabNode, &self->m_grabSide);
                 gamSetObjFlag(&D_007812C0, self->m_id, 0x4000000);

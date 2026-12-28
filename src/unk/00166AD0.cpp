@@ -781,7 +781,7 @@ extern "C" void func_001689E8(EmyOut *theOut)
     temp_v0_2 = temp_v0->m_unk1C8;
     if (temp_v0_2 != 0) {
         temp_s0[1] = 5;
-        temp_s0[3] = func_00162B14(&D_007B2140, temp_v0_2);
+        temp_s0[3] = emyManTakeGroupNo(&D_007B2140, temp_v0_2);
     }
 }
 

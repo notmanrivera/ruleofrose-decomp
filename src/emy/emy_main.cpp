@@ -36,9 +36,9 @@ extern int _vt$10EmyManager;
 
 extern "C" int func_00154734(EmyMain *);
 extern "C" void emyUpdateGroups(EmyManager *);
-extern "C" void func_001629C0(EmyManager *);
-extern "C" unsigned int func_00162C88(EmyManager *, int, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int, int, int);
-extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
+extern "C" void emyManStep(EmyManager *);
+extern "C" unsigned int emyManAdd(EmyManager *, int, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int, int, int);
+extern "C" EmyMain *emyManFind(EmyManager *self, int id);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 
@@ -49,20 +49,20 @@ extern "C" void achrSetValue(ACHRstat *, int, void *);
 class MagSystem;
 extern MagSystem D_006E9840;
 
-extern "C" void func_00162698(EmyManager *self);
-extern "C" void func_00163570(EmyManager *self);
+extern "C" void emyManClear(EmyManager *self);
+extern "C" void emyManRemoveAll(EmyManager *self);
 
 extern "C" void __10EmyManager(EmyManager *self)
 {
     self->m_vtbl = &_vt$10EmyManager;
-    func_00162698(self);
+    emyManClear(self);
     return (void)memset(self->m_unk104, 0x64, sizeof(self->m_unk104));
 }
 
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" void func_00162698(EmyManager *self)
+extern "C" void emyManClear(EmyManager *self)
 {
     memset(self->m_emy, 0, sizeof(self->m_emy));
     memset(self->m_slotVal, 0, sizeof(self->m_slotVal));
@@ -79,7 +79,7 @@ extern "C" void func_00162698(EmyManager *self)
 extern "C" void dtor_10EmyManager(EmyManager *self, int flags)
 {
     self->m_vtbl = &_vt$10EmyManager;
-    func_00163570(self);
+    emyManRemoveAll(self);
     if (flags & 1) {
         return __builtin_delete(self);
     }
@@ -93,7 +93,7 @@ extern "C" int exec__10EmyManageriiPv(EmyManager *self, int, int, void *)
     ror_enhance_fallen(self);
 #endif
     emyUpdateGroups(self);
-    func_001629C0(self);
+    emyManStep(self);
     return 0;
 }
 
@@ -178,7 +178,7 @@ extern "C" void emyUpdateGroups(EmyManager *self)
     }
 }
 
-extern "C" void func_001629C0(EmyManager *self)
+extern "C" void emyManStep(EmyManager *self)
 {
     for (int i = 0; i < 0x40; i++) {
         EmyMain *e = self->m_emy[i];
@@ -213,12 +213,12 @@ extern "C" void func_001629C0(EmyManager *self)
     }
 }
 
-extern "C" void func_00162AFC(EmyManager *self, int idx, int val)
+extern "C" void emyManSetGroupState(EmyManager *self, int idx, int val)
 {
     self->m_groups[idx].m_unk24 = val;
 }
 
-extern "C" int func_00162B14(EmyManager *self, int idx)
+extern "C" int emyManTakeGroupNo(EmyManager *self, int idx)
 {
     int old = self->m_groups[idx].m_unk38;
     self->m_groups[idx].m_unk38 = old + 1;
@@ -231,7 +231,7 @@ extern "C" void func_00162B50(EmyManager *self, int idx)
     self->m_groups[idx].m_unk28 = 0;
 }
 
-extern "C" void func_00162B68(EmyManager *self, int idx, int arg2, int arg3, int arg4, int arg5, const float *pos, float arg7)
+extern "C" void emyManSetGroup(EmyManager *self, int idx, int arg2, int arg3, int arg4, int arg5, const float *pos, float arg7)
 {
     if (idx < 9 && arg2 < 0x11 && arg4 < 0x11) {
         self->m_groups[idx].m_unk24 = 1;
@@ -250,14 +250,14 @@ extern "C" void func_00162B68(EmyManager *self, int idx, int arg2, int arg3, int
     }
 }
 
-extern "C" unsigned int func_00162C2C(EmyManager *a0, int a1, unsigned short a2, ACHRstat *a3, unsigned int a4, int a5, const float *a6, unsigned int a7, int a8)
+extern "C" unsigned int emyManAddNew(EmyManager *a0, int a1, unsigned short a2, ACHRstat *a3, unsigned int a4, int a5, const float *a6, unsigned int a7, int a8)
 {
-    return func_00162C88(a0, a1, a2, a3, a4, a5, a6, a7, a8, 1, 0);
+    return emyManAdd(a0, a1, a2, a3, a4, a5, a6, a7, a8, 1, 0);
 }
 
-extern "C" unsigned int func_00162C5C(EmyManager *a0, int a1, unsigned short a2, ACHRstat *a3, unsigned int a4, int a5, const float *a6, unsigned int a7, int a8)
+extern "C" unsigned int emyManAddAs(EmyManager *a0, int a1, unsigned short a2, ACHRstat *a3, unsigned int a4, int a5, const float *a6, unsigned int a7, int a8)
 {
-    return func_00162C88(a0, a1, a2, a3, a4, a5, a6, a7, 0, 0, a8);
+    return emyManAdd(a0, a1, a2, a3, a4, a5, a6, a7, 0, 0, a8);
 }
 
 #include "unk/DwfMain.h"
@@ -271,9 +271,9 @@ extern "C" unsigned int func_00162C5C(EmyManager *a0, int a1, unsigned short a2,
 #include "unk/ClrMain.h"
 #include "unk/GrgMain.h"
 #include "unk/NorMain.h"
-extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param);
-extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6);
-extern "C" int func_00164508(EmyMain *self, const NorInitParam *param);
+extern "C" int emyMakeBrain(EmyMain *self, int arg1, const EmyBrainParam *param);
+extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6);
+extern "C" int emySetParam(EmyMain *self, const NorInitParam *param);
 extern "C" void func_001452FC(HfmMain *self);
 extern "C" void func_001D2428(GamMan *arg0, unsigned int arg1, int arg2);
 extern int D_002F12A0[];
@@ -306,7 +306,7 @@ extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1);
 static inline DwfMain *newDwfMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     DwfMain *self = (DwfMain *)::operator new(sizeof(DwfMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7DwfMain;
     func_0015C304(self);
     return self;
@@ -315,7 +315,7 @@ static inline DwfMain *newDwfMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline PigMain *newPigMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     PigMain *self = (PigMain *)::operator new(sizeof(PigMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7PigMain;
     func_0015A17C(self);
     return self;
@@ -324,7 +324,7 @@ static inline PigMain *newPigMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline GotMain *newGotMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     GotMain *self = (GotMain *)::operator new(sizeof(GotMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7GotMain;
     func_001583D4(self);
     return self;
@@ -333,7 +333,7 @@ static inline GotMain *newGotMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline FshMain *newFshMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     FshMain *self = (FshMain *)::operator new(sizeof(FshMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7FshMain;
     func_00156620(self);
     return self;
@@ -342,7 +342,7 @@ static inline FshMain *newFshMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline BdsMain *newBdsMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     BdsMain *self = (BdsMain *)::operator new(sizeof(BdsMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7BdsMain;
     func_00149D18(self);
     return self;
@@ -351,7 +351,7 @@ static inline BdsMain *newBdsMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline BdlMain *newBdlMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     BdlMain *self = (BdlMain *)::operator new(sizeof(BdlMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7BdlMain;
     func_0014B3BC(self);
     return self;
@@ -360,7 +360,7 @@ static inline BdlMain *newBdlMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline HfmMain *newHfmMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     HfmMain *self = (HfmMain *)::operator new(sizeof(HfmMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7HfmMain;
     func_00145020(self);
     return self;
@@ -369,7 +369,7 @@ static inline HfmMain *newHfmMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline MrtMain *newMrtMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     MrtMain *self = (MrtMain *)::operator new(sizeof(MrtMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7MrtMain;
     func_0014CDE4(self);
     return self;
@@ -378,7 +378,7 @@ static inline MrtMain *newMrtMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline ClrMain *newClrMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     ClrMain *self = (ClrMain *)::operator new(sizeof(ClrMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7ClrMain;
     ClrMain__vfunc_07(self);
     return self;
@@ -387,7 +387,7 @@ static inline ClrMain *newClrMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline GrgMain *newGrgMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     GrgMain *self = (GrgMain *)::operator new(sizeof(GrgMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7GrgMain;
     func_00153E40(self);
     return self;
@@ -396,7 +396,7 @@ static inline GrgMain *newGrgMain(int id, int chrNo, ACHRstat *stat, const NorIn
 static inline NorMain *newNorMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
     NorMain *self = (NorMain *)::operator new(sizeof(NorMain));
-    func_00164118(self, id, chrNo, stat, (int)param, table, pos);
+    emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7NorMain;
     func_00150B24(self, param);
     return self;
@@ -407,7 +407,7 @@ static inline void EmySetActorSnd(int no, int *table)
     D_006E9840.m_scene.m_actor_snd[no] = table;
 }
 
-extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short chrNo, ACHRstat *stat, unsigned int paramP, int table, const float *pos, unsigned int oid, int group, int makeOid, int appear)
+extern "C" unsigned int emyManAdd(EmyManager *self, int kind, unsigned short chrNo, ACHRstat *stat, unsigned int paramP, int table, const float *pos, unsigned int oid, int group, int makeOid, int appear)
 {
     const NorInitParam *param = (const NorInitParam *)paramP;
     unsigned short appearNo = appear;
@@ -455,84 +455,84 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
     case 0: {
         self->m_emy[no] = newDwfMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
         if (makeOid != 0) {
-            func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+            emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
         } else {
             self->m_emy[no]->m_curState = 4;
             achrSetValue(stat, 0x5E, &appearNo);
-            func_00164364(self->m_emy[no], 4, (const EmyBrainParam *)table);
+            emyMakeBrain(self->m_emy[no], 4, (const EmyBrainParam *)table);
         }
-        func_00164508(self->m_emy[no], param);
+        emySetParam(self->m_emy[no], param);
         func_0016621C(self->m_emy[no]);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 1: {
         self->m_emy[no] = newPigMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         func_0016621C(self->m_emy[no]);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12D0);
         break;
     }
     case 2: {
         self->m_emy[no] = newGotMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         func_0016621C(self->m_emy[no]);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 3: {
         self->m_emy[no] = newFshMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 4: {
         self->m_emy[no] = newBdsMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 5: {
         self->m_emy[no] = newBdlMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F12A0);
         break;
     }
     case 6: {
         self->m_emy[no] = newHfmMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         func_001452FC((HfmMain *)self->m_emy[no]);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F1300);
         break;
     }
     case 7: {
         self->m_emy[no] = newMrtMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         break;
     }
     case 8: {
         self->m_emy[no] = newClrMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         break;
     }
     case 9: {
         self->m_emy[no] = newGrgMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         break;
     }
     case 10: {
         self->m_emy[no] = newNorMain(oid, chrNo, stat, param, (const _tagEnemyTransition *)table, (int)pos);
-        func_00164364(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
-        func_00164508(self->m_emy[no], param);
+        emyMakeBrain(self->m_emy[no], param->m_brainNo, (const EmyBrainParam *)table);
+        emySetParam(self->m_emy[no], param);
         EmySetActorSnd(gamGetChrID(&D_007812C0, oid), D_002F1330);
         break;
     }
@@ -552,7 +552,7 @@ extern "C" unsigned int func_00162C88(EmyManager *self, int kind, unsigned short
     return oid;
 }
 
-extern "C" void func_001634D4(EmyManager *self, int id)
+extern "C" void emyManRemove(EmyManager *self, int id)
 {
     int i;
     EmyMain *e;
@@ -571,7 +571,7 @@ extern "C" void func_001634D4(EmyManager *self, int id)
     self->m_slotVal[i] = 0;
 }
 
-extern "C" void func_00163570(EmyManager *self)
+extern "C" void emyManRemoveAll(EmyManager *self)
 {
     for (int i = 0; i < 0x40; i++) {
         EmyMain *e = self->m_emy[i];
@@ -580,10 +580,10 @@ extern "C" void func_00163570(EmyManager *self)
             ((void (*)(char *, int))entry->m_pfn)((char *)e + entry->m_delta, 3);
         }
     }
-    func_00162698(self);
+    emyManClear(self);
 }
 
-extern "C" void func_001635E0(EmyManager *self)
+extern "C" void emyManResetGroups(EmyManager *self)
 {
     self->m_flag134 = 0;
     self->m_flag135 = 0;
@@ -593,32 +593,32 @@ extern "C" void func_001635E0(EmyManager *self)
     self->m_unk144 = 0;
 }
 
-extern "C" void func_00163624(EmyManager *self, int id, int arg2)
+extern "C" void emyManSetFlags30(EmyManager *self, int id, int arg2)
 {
     (void)self;
     (void)id;
-    EmyMain *e = func_001636A4(self, id);
+    EmyMain *e = emyManFind(self, id);
     if (e != 0) {
         func_001661DC(e, arg2);
     }
 }
 
-extern "C" void func_0016365C(EmyManager *self, int idx, int val)
+extern "C" void emyManSetLimit(EmyManager *self, int idx, int val)
 {
     self->m_unk104[idx] = val;
 }
 
-extern "C" void func_0016366C(EmyManager *self, int id, int arg2)
+extern "C" void emyManSetActive(EmyManager *self, int id, int arg2)
 {
     (void)self;
     (void)id;
-    EmyMain *e = func_001636A4(self, id);
+    EmyMain *e = emyManFind(self, id);
     if (e != 0) {
         func_00166378(e, arg2);
     }
 }
 
-extern "C" EmyMain *func_001636A4(EmyManager *self, int id)
+extern "C" EmyMain *emyManFind(EmyManager *self, int id)
 {
     for (int i = 0; i < 0x40; i++) {
         EmyMain *e = self->m_emy[i];
@@ -629,7 +629,7 @@ extern "C" EmyMain *func_001636A4(EmyManager *self, int id)
     return 0;
 }
 
-extern "C" int func_001636E4(EmyManager *self, int idx)
+extern "C" int emyManHasChosen(EmyManager *self, int idx)
 {
     if (idx == 0) {
         return self->m_flag134 != 0;
@@ -637,7 +637,7 @@ extern "C" int func_001636E4(EmyManager *self, int idx)
     return self->m_flag135 != 0;
 }
 
-extern "C" void func_00163700(EmyManager *self, int idx, int val)
+extern "C" void emyManSetChosen(EmyManager *self, int idx, int val)
 {
     if (idx == 0) {
         self->m_emyOid1 = val;
@@ -648,7 +648,7 @@ extern "C" void func_00163700(EmyManager *self, int idx, int val)
     self->m_flag135 = 1;
 }
 
-extern "C" void func_00163720(EmyManager *self, int idx)
+extern "C" void emyManClearChosen(EmyManager *self, int idx)
 {
     if (idx == 0) {
         self->m_flag134 = 0;
@@ -661,7 +661,7 @@ extern "C" void func_00163720(EmyManager *self, int idx)
 
 extern "C" int func_0016373C(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -670,7 +670,7 @@ extern "C" int func_0016373C(EmyManager *self, int id)
 
 extern "C" int func_00163770(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -679,14 +679,14 @@ extern "C" int func_00163770(EmyManager *self, int id)
 
 extern "C" int func_001637A4(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         return p->m_unk0C;
     }
     return 0;
 }
 
-extern "C" int func_001637CC(EmyManager *self, int arg1)
+extern "C" int emyManIsItemTaken(EmyManager *self, int arg1)
 {
     for (int i = 0; i < 0x40; i++) {
         EmyMain *p = self->m_emy[i];
@@ -746,9 +746,9 @@ extern "C" int func_001637CC(EmyManager *self, int arg1)
 
 extern float D_002F1360[];
 
-extern "C" float func_001638FC(EmyManager *self, int id)
+extern "C" float emyManGetBodyRadius(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         goto fail;
     }
@@ -764,9 +764,9 @@ fail:
 
 extern float D_002F1390[];
 
-extern "C" float func_00163958(EmyManager *self, int id)
+extern "C" float emyManGetAimRadius(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         goto fail;
     }
@@ -782,9 +782,9 @@ fail:
 
 extern float D_002F13C0[];
 
-extern "C" float func_001639B4(EmyManager *self, int id)
+extern "C" float emyManGetAimWeight(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         goto fail;
     }
@@ -798,9 +798,9 @@ fail:
     return 0.0f;
 }
 
-extern "C" int func_00163A10(EmyManager *self, int id)
+extern "C" int emyManIsInDamage(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -808,30 +808,30 @@ extern "C" int func_00163A10(EmyManager *self, int id)
     return v != 0;
 }
 
-extern "C" void func_00163A44(EmyManager *self, int id)
+extern "C" void emyManClearFlag400(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         ACHRstat *st = (ACHRstat *)p->m_objStat;
         st->m_flg &= ~0x400;
     }
 }
 
-extern "C" int func_00163A78(EmyManager *self)
+extern "C" int emyManHasAnyChosen(EmyManager *self)
 {
     return (self->m_flag134 | self->m_flag135) != 0;
 }
 
 extern "C" int func_00163A8C(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
     return p->m_unk150 != 0;
 }
 
-extern "C" void func_00163AB8(EmyManager *self, int *arg1, int *arg2)
+extern "C" void emyManGetChosen(EmyManager *self, int *arg1, int *arg2)
 {
     *arg1 = self->m_emyOid1;
     *arg2 = self->m_emyOid2;
@@ -841,7 +841,7 @@ extern "C" void func_00163ACC(EmyManager *self, int id, int val)
 {
     (void)self;
     (void)id;
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         p->m_unk10 = val;
     }
@@ -849,16 +849,16 @@ extern "C" void func_00163ACC(EmyManager *self, int id, int val)
 
 extern "C" int func_00163AF8(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         return p->m_unk14;
     }
     return 0;
 }
 
-extern "C" int func_00163B20(EmyManager *self, int id)
+extern "C" int emyManGetState(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         return p->m_curState;
     }
@@ -869,7 +869,7 @@ extern "C" int func_00163B48(EmyManager *self, int id, int val)
 {
     (void)self;
     (void)id;
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         ((HfmMain *)p)->m_unk238 = val;
         return 1;
@@ -879,7 +879,7 @@ extern "C" int func_00163B48(EmyManager *self, int id, int val)
 
 extern "C" int func_00163B80(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         return func_00154734(p);
     }
@@ -888,15 +888,15 @@ extern "C" int func_00163B80(EmyManager *self, int id)
 
 extern "C" void func_00163BB8(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         func_00154748((GrgMain *)p);
     }
 }
 
-extern "C" int func_00163BE4(EmyManager *self, unsigned int id)
+extern "C" int emyManGetKind(EmyManager *self, unsigned int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -906,7 +906,7 @@ extern "C" int func_00163BE4(EmyManager *self, unsigned int id)
 
 extern "C" void func_00163C24(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         p->m_unk18 = 1;
     }
@@ -914,15 +914,15 @@ extern "C" void func_00163C24(EmyManager *self, int id)
 
 extern "C" void func_00163C50(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         p->m_unk18 = 0;
     }
 }
 
-extern "C" int func_00163C74(EmyManager *self, int id, unsigned int arg2)
+extern "C" int emyManGetPainSound(EmyManager *self, int id, unsigned int arg2)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -953,9 +953,9 @@ extern "C" int func_00163C74(EmyManager *self, int id, unsigned int arg2)
     }
 }
 
-extern "C" int func_00163D90(EmyManager *self, int id)
+extern "C" int emyManGetMaxHp(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         return p->m_maxHp;
     }
@@ -964,9 +964,9 @@ extern "C" int func_00163D90(EmyManager *self, int id)
 
 extern int D_002F1470[];
 
-extern "C" int func_00163DB8(EmyManager *self, int id)
+extern "C" int emyManGetSectaNo(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -976,46 +976,46 @@ extern "C" int func_00163DB8(EmyManager *self, int id)
     return tbl[r];
 }
 
-extern "C" void func_00163E10(EmyManager *self, int id, int arg2)
+extern "C" void emyManPause(EmyManager *self, int id, int arg2)
 {
     (void)self;
     (void)id;
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         p->pause(arg2);
     }
 }
 
-extern "C" void func_00163E48(EmyManager *self, int id)
+extern "C" void emyManStopMove(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         p->m_moveTask->stop();
     }
 }
 
-extern "C" void func_00163E74(EmyManager *self, int id)
+extern "C" void emyManStartFlag400(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         p->m_flag400Timer = 6;
     }
 }
 
-extern "C" int func_00163EA0(EmyManager *self, int id, int arg2)
+extern "C" int emyManGetSound(EmyManager *self, int id, int arg2)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         return func_001665B8(p, arg2);
     }
     return 0;
 }
 
-extern "C" void func_00163EE4(EmyManager *self, int id, int arg2)
+extern "C" void emyManCutHoldTimer(EmyManager *self, int id, int arg2)
 {
     (void)self;
     (void)id;
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         hfmCutHoldTimer((HfmMain *)p, arg2);
     }
@@ -1023,7 +1023,7 @@ extern "C" void func_00163EE4(EmyManager *self, int id, int arg2)
 
 extern "C" int func_00163F1C(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         return ((HfmMain *)p)->m_unk238;
     }
@@ -1032,7 +1032,7 @@ extern "C" int func_00163F1C(EmyManager *self, int id)
 
 extern "C" int func_00163F44(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -1046,7 +1046,7 @@ extern "C" int func_00163F44(EmyManager *self, int id)
 
 extern "C" int func_00163F9C(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -1060,7 +1060,7 @@ extern "C" int func_00163F9C(EmyManager *self, int id)
 
 extern "C" int func_00163FF4(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
@@ -1072,24 +1072,24 @@ extern "C" int func_00163FF4(EmyManager *self, int id)
     return ((ClrMain *)p)->m_unk248;
 }
 
-extern "C" void func_0016404C(EmyManager *self, int id)
+extern "C" void emyManDropWeapon(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p != 0) {
         func_00166518(p);
     }
 }
 
-extern "C" int func_00164078(EmyManager *self, int id)
+extern "C" int emyManIsFlag30Bit0(EmyManager *self, int id)
 {
-    EmyMain *p = func_001636A4(self, id);
+    EmyMain *p = emyManFind(self, id);
     if (p == 0) {
         return 0;
     }
     return p->isFlag30Bit0();
 }
 
-extern "C" void func_001640AC(EmyManager *self, int id, int val)
+extern "C" void emyManSetSlotVal(EmyManager *self, int id, int val)
 {
     for (int i = 0; i < 0x40; i++) {
         EmyMain *e = self->m_emy[i];
@@ -1100,7 +1100,7 @@ extern "C" void func_001640AC(EmyManager *self, int id, int val)
     }
 }
 
-extern "C" int func_001640E8(EmyManager *self)
+extern "C" int emyManCountSlotVal(EmyManager *self)
 {
     int count = 0;
     int off = 0x300;
@@ -1114,7 +1114,7 @@ extern "C" int func_001640E8(EmyManager *self)
     return count;
 }
 
-extern "C" void *func_00164118(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6)
+extern "C" void *emyMainCtor(EmyMain *self, int id, int arg2, void *objStat, int arg4, const _tagEnemyTransition *arg5, int arg6)
 {
     (void)arg2;
     (void)arg4;
@@ -1183,7 +1183,7 @@ EmyMain::~EmyMain()
     }
 }
 
-extern "C" int func_00164364(EmyMain *self, int arg1, const EmyBrainParam *param)
+extern "C" int emyMakeBrain(EmyMain *self, int arg1, const EmyBrainParam *param)
 {
     int r = 0;
     self->m_brain = new EmyBrain(arg1);
@@ -1253,7 +1253,7 @@ static inline void EmySetDamageFlagHigh(ACHRstat *stat, unsigned int flag)
     *word |= flag & 0xFFFFFF;
 }
 
-extern "C" int func_00164508(EmyMain *self, const NorInitParam *theParam)
+extern "C" int emySetParam(EmyMain *self, const NorInitParam *theParam)
 {
     unsigned short hp;
     unsigned short range;

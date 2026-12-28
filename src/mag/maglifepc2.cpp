@@ -445,16 +445,16 @@ extern "C" float func_0011CE5C(MagLifePC *self, DogVector *theOut, int theId, in
     actor->vfunc18(*theOut, n);
     float r;
     if (theFlag) {
-        r = func_001638FC(&D_007B2140, theId);
+        r = emyManGetBodyRadius(&D_007B2140, theId);
     } else {
-        r = func_00163958(&D_007B2140, theId);
+        r = emyManGetAimRadius(&D_007B2140, theId);
     }
     return r;
 }
 
 extern "C" float func_0011D028(MagLifePC *self, int theId)
 {
-    return func_001639B4(&D_007B2140, theId);
+    return emyManGetAimWeight(&D_007B2140, theId);
 }
 
 
@@ -602,7 +602,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepc2", D_002EA450);
 
 extern "C" int func_0011D3D0(MagLifePC *self, int theId, float theDist)
 {
-    int kind = func_00163BE4(&D_007B2140, theId);
+    int kind = emyManGetKind(&D_007B2140, theId);
     if (kind < 0) {
         return -1;
     }

@@ -88,7 +88,7 @@ the class name is in the game (RTTI, a mangled name or an assert),
 | `D_007812C0` | `GamMan` (original) | game state: player, map, flags, items, triggers, sound requests | `src/game/gamman.h` | [M] |
 | `D_007A3D80` | `GamTaskMan` (ours) | the task scheduler | `src/game/gamsnd.h:125` | [M] |
 | `D_007A4440` | `ScrMan` (ours) | the event-script virtual machine | `src/unk/0020ED9C.h:214` | [M] |
-| `D_007B2140` | `EmyManager` (original) | the enemy manager, the first task the main loop starts | `src/unk/002043DC.cpp:52` (as `int`) | [I]: `GamMan` passes it to `func_00162B68` and `func_001634D4`, which take an `EmyManager *` (`src/game/gamman.cpp:3956, 4115`; `src/emy/emy_main.cpp:180, 213`), and 0x430 bytes fit before `SndMan` |
+| `D_007B2140` | `EmyManager` (original) | the enemy manager, the first task the main loop starts | `src/unk/002043DC.cpp:52` (as `int`) | [I]: `GamMan` passes it to `emyManSetGroup` and `emyManRemove`, which take an `EmyManager *` (`src/game/gamman.cpp:3956, 4115`; `src/emy/emy_main.cpp:180, 213`), and 0x430 bytes fit before `SndMan` |
 | `D_007B2580` | `SndMan` (ours) | low-level sound driver state | `src/snd/sndman.h` | [M] |
 | `D_007B40C0` | `RxMpegPlayer` (ours) | movie and stream player | `src/snd/rxmpeg.h` | [M] |
 
@@ -574,7 +574,7 @@ decides which state transitions are allowed. **[M]** layout from
 `src/emy/emy.h`.
 
 **EmyManager::exec** (`EmyManager__vfunc_04`, `src/emy/emy_main.cpp:113`)
-**[M]**: a group pass (`emyUpdateGroups`, assembly), then `func_001629C0`
+**[M]**: a group pass (`emyUpdateGroups`, assembly), then `emyManStep`
 (line 122): for each of the 64 enemy slots, group handling, then, if the
 enemy is active, slots 4, 5 and 6 of its `EmyMain` vtable, in that order.
 

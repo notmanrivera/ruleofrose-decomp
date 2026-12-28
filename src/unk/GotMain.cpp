@@ -26,7 +26,7 @@ extern int _vt$14DwfOutIrritate;
 extern int _vt$11GotOutParts;
 extern int _vt$10GotOutTest;
 
-extern "C" int func_001637CC(EmyManager *, int);
+extern "C" int emyManIsItemTaken(EmyManager *, int);
 
 extern "C" int func_0010423C(int, int);
 extern "C" int func_00158EB4(GotMain *);
@@ -661,7 +661,7 @@ extern "C" int func_00159800(ACHRstat *arg0)
         if (oid == 0) {
             continue;
         }
-        if (func_001637CC(&D_007B2140, oid) != 0) {
+        if (emyManIsItemTaken(&D_007B2140, oid) != 0) {
             continue;
         }
         if (gamGetUid(&D_007812C0, oid) == 0xA2E) {
@@ -724,7 +724,7 @@ extern "C" int func_00159AF8(ACHRstat *stat)
     end = list.end();
     for (; it != end; it++) {
         lookup.oid = (*it)->getOID();
-        if (lookup.oid == 0 || func_001637CC(&D_007B2140, lookup.oid) != 0) {
+        if (lookup.oid == 0 || emyManIsItemTaken(&D_007B2140, lookup.oid) != 0) {
             continue;
         }
         int uid = (*it)->getUID();

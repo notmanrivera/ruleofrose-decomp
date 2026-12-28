@@ -36,7 +36,7 @@ struct EffFog3Res {
 
 extern Fog3Entry *D_00298E18;   // the fog table entry in use (EffFog3)
 #include "unk/TskEnemyMove.h"
-extern "C" int func_00163B20(EmyManager *, int);
+extern "C" int emyManGetState(EmyManager *, int);
 
 struct EffSpawnParam {
     int unk00;
@@ -777,22 +777,22 @@ extern "C" int emyIsAnyAlive()
     for (GamList<ACHRstat *>::iterator it = list->begin(); it != last; ++it) {
         int oid = (*it)->getOID();
         if (((unsigned int)oid >> 23 & 0x1F) == 2) {
-            switch (func_00163BE4(&D_007B2140, oid)) {
+            switch (emyManGetKind(&D_007B2140, oid)) {
             case 0:
             case 1:
             case 2:
             case 3:
-                if (func_00163B20(&D_007B2140, oid) == 4) {
+                if (emyManGetState(&D_007B2140, oid) == 4) {
                     break;
                 }
                 goto found;
             case 4:
-                if (func_00163B20(&D_007B2140, oid) == 6) {
+                if (emyManGetState(&D_007B2140, oid) == 6) {
                     break;
                 }
                 goto found;
             case 5:
-                if (func_00163B20(&D_007B2140, oid) == 6) {
+                if (emyManGetState(&D_007B2140, oid) == 6) {
                     break;
                 }
             default:
@@ -817,30 +817,30 @@ extern "C" int emyAreAllDead()
     for (GamList<ACHRstat *>::iterator it = list->begin(); it != last; ++it) {
         int oid = (*it)->getOID();
         if (((unsigned int)oid >> 23 & 0x1F) == 2) {
-            switch (func_00163BE4(&D_007B2140, oid)) {
+            switch (emyManGetKind(&D_007B2140, oid)) {
             case 0:
-                if (func_00163B20(&D_007B2140, oid) != 4) {
+                if (emyManGetState(&D_007B2140, oid) != 4) {
                     return 0;
                 }
                 break;
             case 1:
-                if (func_00163B20(&D_007B2140, oid) != 4) {
+                if (emyManGetState(&D_007B2140, oid) != 4) {
                     return 0;
                 }
                 break;
             case 2:
-                if (func_00163B20(&D_007B2140, oid) != 4) {
+                if (emyManGetState(&D_007B2140, oid) != 4) {
                     return 0;
                 }
                 break;
             case 3:
-                if (func_00163B20(&D_007B2140, oid) != 4) {
+                if (emyManGetState(&D_007B2140, oid) != 4) {
                     return 0;
                 }
                 break;
             case 4:
             case 5:
-                if (func_00163B20(&D_007B2140, oid) != 6) {
+                if (emyManGetState(&D_007B2140, oid) != 6) {
                     return 0;
                 }
                 break;

@@ -248,7 +248,7 @@ extern "C" int func_00102ADC(int theOID)
 {
 #line 575
     ASSERT_S(theOID != 0, D_002E57A8);
-    return func_00163A10(&D_007B2140, theOID);
+    return emyManIsInDamage(&D_007B2140, theOID);
 }
 
 
@@ -515,9 +515,9 @@ extern "C" float func_00103510(void *theOut, int theId, int theFlag)
         ASSERT_S(n >= 0, D_002E5800);
         actor->vfunc18(*(DogVector *)theOut, n);
         if (theFlag) {
-            r = func_001638FC(&D_007B2140, theId);
+            r = emyManGetBodyRadius(&D_007B2140, theId);
         } else {
-            r = func_00163958(&D_007B2140, theId);
+            r = emyManGetAimRadius(&D_007B2140, theId);
         }
     }
     return r;
@@ -612,9 +612,9 @@ extern "C" int func_0010376C(UtlEnemyInfoBuf *theOut, const DogVector *thePos, f
                     if (theMode == 0) {
                         theOut->m_info[count].m_unk2C = 0.0f;
                     } else if (theMode == 1) {
-                        theOut->m_info[count].m_unk2C = func_001638FC(&D_007B2140, oid);
+                        theOut->m_info[count].m_unk2C = emyManGetBodyRadius(&D_007B2140, oid);
                     } else {
-                        theOut->m_info[count].m_unk2C = func_00163958(&D_007B2140, oid);
+                        theOut->m_info[count].m_unk2C = emyManGetAimRadius(&D_007B2140, oid);
                     }
                 }
                 theOut->m_info[count].m_dist = vecDistYaw__FPCfPfT0(&thePos->m_x, &theOut->m_info[count].m_ang, &theOut->m_info[count].m_pos.m_x);
@@ -668,7 +668,7 @@ extern "C" int func_00103A90(UtlEnemyInfoBuf *theOut, int theFlg)
                     } else {
                         theOut->m_info[count].m_pos = actor->m_pos;
                     }
-                    theOut->m_info[count].m_unk2C = func_001638FC(&D_007B2140, oid);
+                    theOut->m_info[count].m_unk2C = emyManGetBodyRadius(&D_007B2140, oid);
                 }
                 count++;
                 if (count >= UtlEnemyInfoBuf::MAX_INFO) {

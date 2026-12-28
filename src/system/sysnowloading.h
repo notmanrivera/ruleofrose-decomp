@@ -43,7 +43,7 @@ struct SysNowLoadTex64K {
 // words on to gamMakeEnemyGroup (game/gamman.cpp), which makes that many ACHRstats.
 struct SysNowLoadSpawnArgs {
     int m_unk00;                        // +0x00: gamMakeEnemyGroup's last argument
-    int m_args[5];                      // +0x04: gamMakeEnemyGroup's arg3..arg7 (func_00162B68's)
+    int m_args[5];                      // +0x04: gamMakeEnemyGroup's arg3..arg7 (emyManSetGroup's)
     int m_unk18;                        // +0x18: gamMakeEnemyGroup's arg9
     int m_unk1C;                        // +0x1C: gamMakeEnemyGroup's float argument, as an int
 };

@@ -277,7 +277,7 @@ block_6:
         switch (arg0->m_step) {
         case 0: {
             arg0->m_mtnNo = 0x27;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 3), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 3), 0);
             int prob = 80;
             int f = arg0->m_obj->m_damageFlg[0];
             if (!(f & 0x800)) {
@@ -292,7 +292,7 @@ block_6:
         }
         case 10:
             arg0->m_mtnNo = 0x27;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 3), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 3), 0);
             if (func_0010423C(0, 99) < 10) {
                 arg0->m_step = damagePickFallForward(arg0) - 1;
             } else {
@@ -317,11 +317,11 @@ block_6:
             break;
         case 20:
             arg0->m_mtnNo = 0x29;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 5), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 5), 0);
             break;
         case 21:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
-                func_0016404C(&D_007B2140, arg0->m_oid);
+                emyManDropWeapon(&D_007B2140, arg0->m_oid);
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
             arg0->m_obj->m_flg &= ~0x400;
@@ -338,11 +338,11 @@ block_6:
             break;
         case 30:
             arg0->m_mtnNo = 0x2F;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 5), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 5), 0);
             break;
         case 31:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
-                func_0016404C(&D_007B2140, arg0->m_oid);
+                emyManDropWeapon(&D_007B2140, arg0->m_oid);
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
             arg0->m_obj->m_flg &= ~0x400;
@@ -359,11 +359,11 @@ block_6:
             break;
         case 60:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
-                func_0016404C(&D_007B2140, arg0->m_oid);
+                emyManDropWeapon(&D_007B2140, arg0->m_oid);
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
             arg0->m_mtnNo = 0x2E;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 4), 0);
             break;
         case 61:
             func_00163ACC(&D_007B2140, arg0->m_oid, 0);
@@ -372,11 +372,11 @@ block_6:
             break;
         case 70:
             if (chkFlag3EC(arg0->m_obj, 0x400000) && func_0010423C(0, 99) < 50) {
-                func_0016404C(&D_007B2140, arg0->m_oid);
+                emyManDropWeapon(&D_007B2140, arg0->m_oid);
             }
             func_00163ACC(&D_007B2140, arg0->m_oid, 1);
             arg0->m_mtnNo = 0x28;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 4), 0);
             break;
         case 71:
             func_00163ACC(&D_007B2140, arg0->m_oid, 0);
@@ -386,12 +386,12 @@ block_6:
         case 80:
             arg0->m_mtnNo = 0x2E;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 4), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 4), 0);
             break;
         case 10000:
         case 10010:
             arg0->m_mtnNo = 0x27;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         case 10001:
             arg0->m_mtnNo = 0x29;
@@ -404,23 +404,23 @@ block_6:
         case 10020:
             arg0->m_mtnNo = 0x29;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         case 10030:
             arg0->m_mtnNo = 0x2F;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         case 10060:
         case 10080:
             arg0->m_mtnNo = 0x2E;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         case 10070:
             arg0->m_mtnNo = 0x28;
             arg0->m_flags |= 8;
-            taskAddFrameFunc(func_00163C74(&D_007B2140, arg0->m_oid, 6), 0);
+            taskAddFrameFunc(emyManGetPainSound(&D_007B2140, arg0->m_oid, 6), 0);
             break;
         }
         arg0->m_step++;
@@ -465,7 +465,7 @@ extern "C" void enemyDropWeapon(ACHRstat *arg0, unsigned int arg1, int arg2, uns
         if (arg4 & 0x100) {
             drop = 1;
         }
-        if (func_00163BE4(&D_007B2140, arg1) == 2) {
+        if (emyManGetKind(&D_007B2140, arg1) == 2) {
             uid = gamGetUid(&D_007812C0, itemOid);
             if (uid == 0xA2E && (arg3 == 0xBC3 || arg3 == 0xBC1)) {
                 drop = 1;
@@ -507,7 +507,7 @@ struct TskEnemyBloodStayParam : public EffBloodStay2Arg {
 
 static inline int enemyTypeOf(int oid)
 {
-    switch (func_00163BE4(&D_007B2140, oid)) {
+    switch (emyManGetKind(&D_007B2140, oid)) {
     case 0:
         return 0;
     case 1:
@@ -987,7 +987,7 @@ extern "C" int damageReact7(TskEnemyAct *arg0)
 {
     if (gamIsMotionDone(&D_007812C0, arg0->m_oid) != 0) {
         if (damageFinish(arg0) != 0) {
-            func_00163EE4(&D_007B2140, arg0->m_oid, func_0010423C(8, 0x10));
+            emyManCutHoldTimer(&D_007B2140, arg0->m_oid, func_0010423C(8, 0x10));
             return 1;
         }
         goto block_6;

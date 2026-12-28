@@ -43,7 +43,7 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *p)
 extern const char *D_00298DE8[];
 extern "C" void fchrSetValue(FCHRstat *, int, void *);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
-extern "C" EmyMain *func_001636A4(EmyManager *, int);
+extern "C" EmyMain *emyManFind(EmyManager *, int);
 extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
 extern "C" int gamGetPathLength(GamMan *, int, int, int, int, int, int);   // game/gamstat.h
 extern "C" void valueTableDtor(GamTrg0 *, int);
@@ -218,7 +218,7 @@ extern "C" int emyHoldItem(unsigned int arg0, unsigned int arg1)
             attachActor__9MagSystemiii(&D_006E9840, idx1, idx0, node);
             gamSetObjFlag(&D_007812C0, arg1, 0x04000000);
             scenePlayMotion(&D_006FBD80, idx1, 2, 0, 0, arg1, 0.016666694f);
-            EmyMain *emy = func_001636A4(&D_007B2140, arg0);
+            EmyMain *emy = emyManFind(&D_007B2140, arg0);
             if (gamGetUid(&D_007812C0, arg1) == 0xA2E) {
                 emy->m_stateModes[0] = 0xA;
                 emy->m_stateModes[2] = 0xB;

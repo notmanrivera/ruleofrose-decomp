@@ -25,7 +25,7 @@ extern const char *D_002973B0[8];       // the steps with a weapon ready, by dir
 extern const float D_002EACC0[8];       // and the way each one goes
 extern "C" int gamIsMessageOpen(GamMan *self);
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
-extern "C" EmyMain *func_001636A4(EmyManager *self, int id);
+extern "C" EmyMain *emyManFind(EmyManager *self, int id);
 
 extern "C" void achrGetValue(ACHRstat *self, int kind, void *out);
 extern "C" void achrSetValue(ACHRstat *self, int kind, void *value);
@@ -166,7 +166,7 @@ void ror_enhance_fallen(EmyManager *self)
         ror_enhance_dev(self);
     ror_enhance_saves();
     for (int i = 0; i < s_goneNum; i++) {
-        EmyMain *foe = func_001636A4(self, s_gone[i]);
+        EmyMain *foe = emyManFind(self, s_gone[i]);
         if (foe != 0)
             hideFoe(foe);
     }
@@ -621,10 +621,10 @@ int ror_enhance_damage(int target, int damage)
     damage = scaled(damage, g_enhance.strike);
     if (g_enhance.boss == 1.0f)
         return damage;
-    EmyMain *p = func_001636A4(&D_007B2140, target);
+    EmyMain *p = emyManFind(&D_007B2140, target);
     if (p == 0)
         return damage;
-    // EmyMain::GetType, as func_001639B4 calls it
+    // EmyMain::GetType, as emyManGetAimWeight calls it
     EmyVtblEntry *entry = (EmyVtblEntry *)p->m_vtbl + 3;
     switch (((int (*)(char *))entry->m_pfn)((char *)p + entry->m_delta)) {
     case 2:     // the Goat Sisters

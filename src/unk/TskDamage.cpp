@@ -79,7 +79,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     self->m_power = theArg2[0];
     self->m_unk24 = sceneGetMotionNo(D_006E9840.getScene(), self->m_chrID);
     achrGetValue(self->m_obj, 0x1B, &self->m_unk48);
-    self->m_unk4A = func_00163D90(&D_007B2140, self->m_oid);
+    self->m_unk4A = emyManGetMaxHp(&D_007B2140, self->m_oid);
     int rate = self->m_unk48 * 100 / self->m_unk4A;
     if (D_007B205C->m_unk5CC != 0) theArg3 = 0;
     switch (theArg3) {
@@ -113,10 +113,10 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     self->m_damage = damagePickByMotion(self, theArg2[2], &part);
     if (self->m_damage == 0) {
         if (self->m_unk40 == 2) {
-            func_00163624(&D_007B2140, self->m_oid, 4);
+            emyManSetFlags30(&D_007B2140, self->m_oid, 4);
             self->m_damage = part ? 10 : 0;
         } else {
-            func_00163624(&D_007B2140, self->m_oid, 8);
+            emyManSetFlags30(&D_007B2140, self->m_oid, 8);
             self->m_damage = part ? 30 : 20;
         }
     }
@@ -128,9 +128,9 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
             damageKill(self);
         }
     }
-    func_00163624(&D_007B2140, self->m_oid, 1);
+    emyManSetFlags30(&D_007B2140, self->m_oid, 1);
     if (theArg2[1] == 6) {
-        func_00163624(&D_007B2140, self->m_oid, 0x10);
+        emyManSetFlags30(&D_007B2140, self->m_oid, 0x10);
     }
     self->m_unk28 = self->m_unk24;
     self->m_flags |= 4;
@@ -265,7 +265,7 @@ extern "C" void damageStart(int arg0, void *arg1, int *arg2, int arg3)
     ACHRstat *obj = D_007812C0.getACHRstat((unsigned int)arg0);
     if (!(obj->m_flg & 0x400)) {
         int *slot = &obj->m_actionTaskID;
-        func_00163E10(&D_007B2140, arg0, 1);
+        emyManPause(&D_007B2140, arg0, 1);
         GamTaskMan *taskMan = &D_007A3D80;
         if (taskIsAlive(taskMan, *slot) != 0) {
             taskKill(taskMan, *slot);
@@ -398,7 +398,7 @@ extern "C" void damageKill(TskDamage *self)
     achrStop(self->m_obj, 0);
     achrEndTasks(self->m_obj);
     scrKillByArg(&D_007A4440, self->m_oid);
-    func_00163624(&D_007B2140, self->m_oid, 2);
+    emyManSetFlags30(&D_007B2140, self->m_oid, 2);
     int d = self->m_damage;
     self->m_unk48 = 0;
     self->m_flags |= 0x100;
@@ -897,11 +897,11 @@ extern "C" int damageFinish(TskDamage *self)
         temp_v1->m_flg &= ~0x200;
         int temp_v1_2 = self->m_oid;
         if (self->m_damage < 0x2710) {
-            func_00163E10(&D_007B2140, temp_v1_2, 0);
-            func_00163E74(&D_007B2140, self->m_oid);
+            emyManPause(&D_007B2140, temp_v1_2, 0);
+            emyManStartFlag400(&D_007B2140, self->m_oid);
             return 1;
         }
-        func_00163E48(&D_007B2140, temp_v1_2);
+        emyManStopMove(&D_007B2140, temp_v1_2);
         achrEndTasks(self->m_obj);
         return 1;
     }

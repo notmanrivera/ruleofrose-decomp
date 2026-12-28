@@ -106,7 +106,7 @@ extern int D_00308050;
 extern I3dRenderNode *D_008282A0[];
 extern unsigned char D_00828378[256];   // effRand's shuffled byte table
 extern float D_002F1ED0;
-extern "C" int func_00163EA0(EmyManager *, int, int);
+extern "C" int emyManGetSound(EmyManager *, int, int);
 extern "C" unsigned long long *bloodStay1DrawSpot(EffBloodStay1 *, void *);
 
 int emyPlaySound(unsigned int arg0, int arg1)
@@ -115,7 +115,7 @@ int emyPlaySound(unsigned int arg0, int arg1)
     int id;
 
     func_0016A594(arg0, pos);
-    id = func_00163EA0(&D_007B2140, arg0, arg1);
+    id = emyManGetSound(&D_007B2140, arg0, arg1);
     return gamSndPlaySeAt(D_007812C0.getGamSnd(), id, 0, (EffVec4 *)pos, 0);
 }
 

@@ -10,7 +10,7 @@
 #include "unk/00166AD0.h"
 
 extern int D_007A3208;
-extern "C" int func_001637CC(EmyManager *, int);
+extern "C" int emyManIsItemTaken(EmyManager *, int);
 extern "C" int func_0010423C(int, int);
 
 struct PigOutParts : EmyOut {
@@ -689,7 +689,7 @@ extern "C" int func_0015B5EC(ObjStat *obj)
         if (oid == 0 || gamCheckObjFlag(&D_007812C0, oid, 1)) {
             continue;
         }
-        if (func_001637CC(&D_007B2140, oid) != 0) {
+        if (emyManIsItemTaken(&D_007B2140, oid) != 0) {
             continue;
         }
 
@@ -745,7 +745,7 @@ extern "C" int func_0015B8B8(ACHRstat *stat)
     end = list.end();
     for (; it != end; it++) {
         lookup.oid = (*it)->getOID();
-        if (lookup.oid == 0 || func_001637CC(&D_007B2140, lookup.oid) != 0) {
+        if (lookup.oid == 0 || emyManIsItemTaken(&D_007B2140, lookup.oid) != 0) {
             continue;
         }
         int uid = (*it)->getUID();

@@ -72,7 +72,7 @@ public:
     int m_sndTimer;                     // +0xABC
     int m_sndType;                      // +0xAC0
     int m_paused;                       // +0xAC4
-    int m_unkAC8[2];                    // +0xAC8: func_00164508 news 0xAD0 bytes
+    int m_unkAC8[2];                    // +0xAC8: emySetParam news 0xAD0 bytes
 
     TskEnemyMove();
     virtual int get_task_type() { return 0x14; }

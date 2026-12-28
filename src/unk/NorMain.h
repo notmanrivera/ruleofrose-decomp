@@ -3,15 +3,15 @@
 
 #include "emy/emy.h"
 
-// The 0x60-byte enemy parameters func_00162C88 passes on (GamMan::m_emyParam).
+// The 0x60-byte enemy parameters emyManAdd passes on (GamMan::m_emyParam).
 struct NorInitParam {
     unsigned char m_pad00[0x10];
     int m_brainNo;                      // +0x10: createBrain's first argument
     unsigned short m_unk14;             // +0x14
     unsigned char m_unk16;
     unsigned char m_unk17;              // +0x17: sets the stat's flag 0x800
-    unsigned char m_dmgFlg[0x1F];       // +0x18..+0x36: the damage flags that start set (func_00164508)
-    int m_unk38;                        // +0x38: stat properties 0x5B and 0x5C, and so on (func_00164508)
+    unsigned char m_dmgFlg[0x1F];       // +0x18..+0x36: the damage flags that start set (emySetParam)
+    int m_unk38;                        // +0x38: stat properties 0x5B and 0x5C, and so on (emySetParam)
     int m_unk3C;                        // +0x3C
     int m_unk40;                        // +0x40
     int m_unk44;                        // +0x44

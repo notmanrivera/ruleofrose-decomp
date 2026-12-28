@@ -10,7 +10,7 @@ struct BdsMain : EmyMain {
     unsigned char m_unk205;             // +0x205
     unsigned char m_pad206[2];          // +0x206..+0x207
     int m_condFlags[6];                 // +0x208..+0x21F (set per state from the state table)
-    int m_unk220[2];                    // +0x220: func_00162C88 news 0x228 bytes
+    int m_unk220[2];                    // +0x220: emyManAdd news 0x228 bytes
 
     ~BdsMain();
     void updateState();

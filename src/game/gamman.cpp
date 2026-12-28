@@ -174,7 +174,7 @@ extern "C" int func_001D1C80(GamMan *, unsigned int, int, void *);
 extern "C" void objForgetSector(ObjStat *);
 extern "C" void taskPauseAll(GamTaskMan *, int);
 extern "C" void taskKillAll(GamTaskMan *);
-extern "C" void func_001635E0(EmyManager *);
+extern "C" void emyManResetGroups(EmyManager *);
 extern "C" void gamSndLeaveMap(GamSndMan *);
 extern "C" void gamForgetSectors(GamMan *);
 extern "C" int gamIsFading(GamMan *self) throw();
@@ -257,7 +257,7 @@ struct DstEntry1F84 {
 };
 extern "C" int func_001D2B10(GamMan *, int);
 extern "C" void achrStop(ACHRstat *, int);
-extern "C" void func_001634D4(EmyManager *, int);
+extern "C" void emyManRemove(EmyManager *, int);
 extern "C" int gamGetCameraPathNum(GamMan *);
 extern "C" void setCameraMode__9MagSystemiiPi(void *, int, int, int *);
 extern "C" void sceneSetCameraPathPos(MagScene *, float);
@@ -1957,7 +1957,7 @@ extern "C" void gamShowHeld(GamMan *self, unsigned int theOID)
 
 extern "C" void gamFindGrabbers(GamMan *arg0)
 {
-    func_00163AB8(&D_007B2140, &arg0->m_emyOid1, &arg0->m_emyOid2);
+    emyManGetChosen(&D_007B2140, &arg0->m_emyOid1, &arg0->m_emyOid2);
 }
 
 extern "C" void gamControlOff(GamMan *self, unsigned int flags)
@@ -4412,7 +4412,7 @@ extern "C" void gamMakeObject(GamMan *arg0, int arg1, int arg2, int arg3, int ar
         arg0->m_achrList.push_back(chr);
         if ((((unsigned int)arg2 >> 23) & 0x1F) == 2) {
             unqGetValue((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
-            func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_emyBlocks[arg5], (const float *)arg4, arg2, 0);
+            emyManAddNew(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_emyBlocks[arg5], (const float *)arg4, arg2, 0);
             if (arg4 != 0) {
                 gamSetPos(arg0, arg2, (float *)arg4);
             }
@@ -4438,14 +4438,14 @@ extern "C" void gamMakeEnemyGroup(GamMan *arg0, unsigned short arg1, int arg2, i
     unsigned short uid = arg10 & 0xFFFF;
 
     unqGetValue((GamUnqMan *)arg0->m_unq, uid, 0x72, &sp18);
-    func_00162B68(&D_007B2140, arg3, arg4, arg5, arg6, arg7, arg11, fparg0);
+    emyManSetGroup(&D_007B2140, arg3, arg4, arg5, arg6, arg7, arg11, fparg0);
     if (arg6 > 0) {
         int i = arg6;
         do {
             unqGetValue((GamUnqMan *)(gamSub22220()), uid, 0xF, (int *)&sp10);
             int chrID = gamLoadChara(arg0, sp10, 0U, uid, (int)arg11, arg12, 0);
             chr = new ACHRstat(0, 0, chrID, uid);
-            unsigned int oid = func_00162C2C(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_emyBlocks[arg12], arg11, 0U, arg3);
+            unsigned int oid = emyManAddNew(&D_007B2140, (unsigned short)sp18, uid, chr, arg0->m_emyParam, arg0->m_emyBlocks[arg12], arg11, 0U, arg3);
             if (arg11 != 0) {
                 gamSetPos(arg0, oid, (float *)arg11);
             }
@@ -4569,7 +4569,7 @@ extern "C" void gamRemoveObject(GamMan *self, int theOID)
                 ACHRstat *chr = *it;
                 unsigned int oid = chr->getOID();
                 if (((oid >> 23) & 0x1F) == 2) {
-                    func_001634D4(&D_007B2140, oid);
+                    emyManRemove(&D_007B2140, oid);
                 }
                 objRemoveActor(chr);
                 self->m_achrTbl[oid & 0x1FF] = 0;
@@ -4961,7 +4961,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
             setPlayer__9MagSystemii(system, -1, 0);
             self->m_sysFlg2 &= ~0x200000;
         }
-        func_001635E0(&D_007B2140);
+        emyManResetGroups(&D_007B2140);
         if ((int)(self->m_callBackEhon[0] >> 30) >= 2) {
             self->m_callBackEhon[1] = 0;
             self->m_callBackEhon[0] = 0;
@@ -4978,7 +4978,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
     case 0:
     case 1:
         taskKillAll(&D_007A3D80);
-        func_001635E0(&D_007B2140);
+        emyManResetGroups(&D_007B2140);
         self->m_callBackMenu[1] = 0;
         self->m_callBackMenu[0] = 0;
         self->m_callBackSeqEvt[1] = 0;
@@ -5055,7 +5055,7 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
         ACHRstat *stat = *actor;
         unsigned int statOid = stat->getOID();
         if (((statOid >> 23) & 0x1F) == 2) {
-            func_001634D4(&D_007B2140, statOid);
+            emyManRemove(&D_007B2140, statOid);
         }
         objRemoveActor(stat);
         self->m_achrTbl[statOid & 0x1FF] = 0;
@@ -5241,7 +5241,7 @@ extern "C" void gamDropObjects(GamMan *self)
         ACHRstat *stat = *actor;
         unsigned int statOid = stat->getOID();
         if (((statOid >> 23) & 0x1F) == 2) {
-            func_001634D4(&D_007B2140, statOid);
+            emyManRemove(&D_007B2140, statOid);
         }
         objRemoveActor(stat);
         self->m_achrTbl[statOid & 0x1FF] = 0;
@@ -5291,7 +5291,7 @@ extern "C" void gamDropEnemies(GamMan *self)
             ACHRstat *chr = *it;
             int oid = chr->getOID();
             if ((((unsigned int)oid >> 23) & 0x1F) == kind) {
-                func_001634D4(&D_007B2140, oid);
+                emyManRemove(&D_007B2140, oid);
             }
             objRemoveActor(chr);
             self->m_achrTbl[oid & 0x1FF] = 0;

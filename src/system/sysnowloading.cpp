@@ -38,11 +38,11 @@ struct SnVec3 {
 extern "C" int sceneGetFadeTime(MagScene *);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" void camPathSettle(MagScene *, float);
-extern "C" void func_00162AFC(EmyManager *, int, int);
-extern "C" int func_00163B20(EmyManager *, int);
+extern "C" void emyManSetGroupState(EmyManager *, int, int);
+extern "C" int emyManGetState(EmyManager *, int);
 extern "C" int func_00163B80(EmyManager *, int);
 extern "C" void func_00163BB8(EmyManager *, int);
-extern "C" int func_00164078(EmyManager *, int);
+extern "C" int emyManIsFlag30Bit0(EmyManager *, int);
 extern "C" int func_00182BE8();
 extern "C" int cineScoShow(S2dCineSco *, int);
 extern "C" int cineScoHide(S2dCineSco *, int);
@@ -4097,10 +4097,10 @@ extern "C" int vmEnemy(unsigned int arg0, int arg1, int arg2)
 {
     switch (arg0) {
     case 10:
-        func_0016366C(&D_007B2140, arg1, arg2 != 0);
+        emyManSetActive(&D_007B2140, arg1, arg2 != 0);
         break;
     case 20:
-        return func_00163B20(&D_007B2140, arg1);
+        return emyManGetState(&D_007B2140, arg1);
     case 21:
         func_00163B48(&D_007B2140, arg1, arg2);
         break;
@@ -4113,10 +4113,10 @@ extern "C" int vmEnemy(unsigned int arg0, int arg1, int arg2)
         D_007B2294[arg1].m_anim = arg2;
         break;
     case 30:
-        func_00162AFC(&D_007B2140, arg1, arg2 != 0);
+        emyManSetGroupState(&D_007B2140, arg1, arg2 != 0);
         break;
     case 40:
-        return func_00164078(&D_007B2140, arg1) != 0;
+        return emyManIsFlag30Bit0(&D_007B2140, arg1) != 0;
     case 50:
         gamHideEnemies(&D_007812C0, arg1 != 0);
         break;

@@ -87,10 +87,10 @@ float atan2f(float x, float z);
 void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 
 // EmyManager / enemy helpers.
-int func_00163BE4(EmyManager *, unsigned int);
-int func_00163C74(EmyManager *, unsigned int, int);
-void func_001640AC(EmyManager *, unsigned int, int);
-int func_001640E8(EmyManager *);
+int emyManGetKind(EmyManager *, unsigned int);
+int emyManGetPainSound(EmyManager *, unsigned int, int);
+void emyManSetSlotVal(EmyManager *, unsigned int, int);
+int emyManCountSlotVal(EmyManager *);
 
 // SctMap / SctLayer navigation.
 int sctLayerSearchPath(SctLayer *, SctPathReq *);

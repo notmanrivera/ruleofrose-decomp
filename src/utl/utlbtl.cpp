@@ -22,7 +22,7 @@ extern const char D_002E75F8[];     // "utl/utlbtl.cpp"
 
 // Still in other (asm) files.
 extern "C" {
-int func_00163B20(EmyManager *obj, int a);
+int emyManGetState(EmyManager *obj, int a);
 // The game's callers leave out the last argument, a float: on the PS2 it is
 // what $f12 holds, their own float argument.
 #ifdef TARGET_PS2
@@ -87,13 +87,13 @@ extern "C" int func_00103F88(int a)
 // 0x00103FAC
 extern "C" int func_00103FAC(int a)
 {
-    return func_00163B20(&D_007B2140, a) == 7;
+    return emyManGetState(&D_007B2140, a) == 7;
 }
 
 // 0x00103FD8
 extern "C" int func_00103FD8(int a)
 {
-    return func_00163B20(&D_007B2140, a) == 4;
+    return emyManGetState(&D_007B2140, a) == 4;
 }
 
 // The player's object ID, or 0 (an inline method of GamMan in the game).

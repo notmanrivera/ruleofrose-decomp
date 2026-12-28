@@ -76,7 +76,7 @@ extern "C" void enemyMoveInit(TskEnemyMove *arg0, TskEnemyMoveParam *arg1)
     }
     arg0->m_stopDist = var_f2;
     arg0->m_stopDist = var_f2 + (arg0->m_selfRadius + arg1->m_stopMargin);
-    arg0->m_sectaId = func_00163DB8(&D_007B2140, arg0->m_oid);
+    arg0->m_sectaId = emyManGetSectaNo(&D_007B2140, arg0->m_oid);
     arg0->m_unkA98 = arg1->m_unk44;
     arg0->m_unkAA0 = arg1->m_unk48;
     arg0->m_unkAA8 = arg1->m_unk4C;
@@ -807,7 +807,7 @@ void TskEnemyMove::stop()
     m_active = 0;
     func_00180EA8(&D_007B2580, m_sndHandle);
     m_sndHandle = -1;
-    func_001640AC(&D_007B2140, m_oid, 0);
+    emyManSetSlotVal(&D_007B2140, m_oid, 0);
 }
 
 void TskEnemyMove::suspend()
@@ -846,7 +846,7 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
             return;
         }
         arg0->m_sndHandle = r;
-        func_001640AC(&D_007B2140, arg0->m_oid, 0);
+        emyManSetSlotVal(&D_007B2140, arg0->m_oid, 0);
     }
     if (--arg0->m_sndTimer > 0) {
         return;
@@ -855,7 +855,7 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
         return;
     }
     arg0->m_sndTimer = func_0010423C(0x1E, 0x50);
-    if (func_001640E8(&D_007B2140) >= 4) {
+    if (emyManCountSlotVal(&D_007B2140) >= 4) {
         return;
     }
     switch (arg0->m_sndType) {
@@ -874,7 +874,7 @@ extern "C" void enemyMoveTickVoice(TskEnemyMove *arg0, float *arg1)
         arg0->m_sndHandle = emyPlaySound(arg0->m_oid, D_002FF600[func_0010423C(0, 3)]);
         break;
     }
-    func_001640AC(&D_007B2140, arg0->m_oid, 1);
+    emyManSetSlotVal(&D_007B2140, arg0->m_oid, 1);
 }
 
 extern "C" void func_0020313C(TskEnemyMove *arg0, unsigned int arg1, float *arg2)

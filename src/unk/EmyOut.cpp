@@ -9,7 +9,7 @@
 #include "unk/TskEnemyTurn.h"
 #include "unk/00166AD0.h"
 #include "game/gamsnd.h"
-extern "C" int func_001636E4(EmyManager *, int);
+extern "C" int emyManHasChosen(EmyManager *, int);
 static inline bool isEmyMotionId(const int &id)
 {
     return id < 0xF;
@@ -385,7 +385,7 @@ int EmyMain::isHpBelowQuarter()
 
 extern "C" int func_00166128(EmyMain *self)
 {
-    if (func_001636E4(&D_007B2140, 0) && func_001636E4(&D_007B2140, 0)) {
+    if (emyManHasChosen(&D_007B2140, 0) && emyManHasChosen(&D_007B2140, 0)) {
         return 1;
     }
     return 0;

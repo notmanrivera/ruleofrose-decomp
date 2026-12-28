@@ -7,12 +7,12 @@
 //     GotMain, GrgMain, HfmMain [8], MrtMain, NorMain [8], PigMain.
 //   * EmyOut [5] -> ~85 *Out* enemy state classes.
 //   * CmnITask [7] -> EmyManager.
-// - Layouts confirmed from emy/emy_main.cpp (func_00164118 EmyMain ctor,
-//   __10EmyManager/func_00162698 EmyManager ctor/reset), unk/EmyOut.cpp
+// - Layouts confirmed from emy/emy_main.cpp (emyMainCtor EmyMain ctor,
+//   __10EmyManager/emyManClear EmyManager ctor/reset), unk/EmyOut.cpp
 //   (__6EmyOutiPvP7EmyMain EmyOut ctor, _$_6EmyOut dtor), unk/NorMain.cpp, and
 //   tools/layouts.py.
 // - Confirmed R22 open question: offsets +0x00..+0x48 are direct EmyMain
-//   fields initialized in func_00164118 (the ACHRstat/ObjStat pointer is
+//   fields initialized in emyMainCtor (the ACHRstat/ObjStat pointer is
 //   stored at EmyMain +0x20, EmyBrain at +0x1C, active EmyOut at +0x44).
 #ifndef EMY_EMY_H
 #define EMY_EMY_H
@@ -55,7 +55,7 @@ struct EmyVtblEntry {
 };
 
 // Enemy state brain pointed to by EmyMain::m_brain (+0x1C): one transition
-// node per state row. EmyMain::createBrain (func_00164364) news 0xA8 bytes
+// node per state row. EmyMain::createBrain (emyMakeBrain) news 0xA8 bytes
 // and constructs it with the initial state; the EmyMain dtor deletes it.
 // Method names: Duet 2026-12 (unk/001693A4.cpp).
 struct EmyBrain {
@@ -377,8 +377,8 @@ struct EmyManager {
     unsigned char m_flag134;            // +0x134
     unsigned char m_flag135;            // +0x135
     unsigned char m_pad136[2];          // +0x136..+0x137
-    int m_emyOid1;                      // +0x138: the two object ids func_00163700 sets
-    int m_emyOid2;                      // +0x13C: (flags m_flag134 / 135); func_00163AB8 copies them to GamMan
+    int m_emyOid1;                      // +0x138: the two object ids emyManSetChosen sets
+    int m_emyOid2;                      // +0x13C: (flags m_flag134 / 135); emyManGetChosen copies them to GamMan
     int m_unk140;                       // +0x140
     int m_unk144;                       // +0x144
     EmyGroup m_groups[8];               // +0x148..+0x327 (0x1E0 bytes)
@@ -389,40 +389,40 @@ STATIC_ASSERT(sizeof(EmyManager) == 0x430, EmyManager_size);
 extern "C" void dtor_10EmyManager(EmyManager *self, int theFlags) asm("_$_10EmyManager");
 
 // EmyManager's per-enemy accessors (emy/emy_main.cpp): each looks enemy id up
-// with func_001636A4 and does nothing (or returns 0) when it is not there.
+// with emyManFind and does nothing (or returns 0) when it is not there.
 extern "C" {
-void func_00163624(EmyManager *self, int id, int arg2);
-void func_0016366C(EmyManager *self, int id, int arg2);
+void emyManSetFlags30(EmyManager *self, int id, int arg2);
+void emyManSetActive(EmyManager *self, int id, int arg2);
 int func_0016373C(EmyManager *self, int id);
 int func_00163770(EmyManager *self, int id);
 int func_001637A4(EmyManager *self, int id);
-float func_001638FC(EmyManager *self, int id);
-float func_00163958(EmyManager *self, int id);
-float func_001639B4(EmyManager *self, int id);
-int func_00163A10(EmyManager *self, int id);
-void func_00163A44(EmyManager *self, int id);
+float emyManGetBodyRadius(EmyManager *self, int id);
+float emyManGetAimRadius(EmyManager *self, int id);
+float emyManGetAimWeight(EmyManager *self, int id);
+int emyManIsInDamage(EmyManager *self, int id);
+void emyManClearFlag400(EmyManager *self, int id);
 int func_00163A8C(EmyManager *self, int id);
 void func_00163ACC(EmyManager *self, int id, int val);
 int func_00163AF8(EmyManager *self, int id);
 int func_00163B48(EmyManager *self, int id, int val);
 void func_00163C24(EmyManager *self, int id);
 void func_00163C50(EmyManager *self, int id);
-int func_00163D90(EmyManager *self, int id);
-int func_00163DB8(EmyManager *self, int id);
-void func_00163E10(EmyManager *self, int id, int arg2);
-void func_00163E48(EmyManager *self, int id);
-void func_00163E74(EmyManager *self, int id);
-void func_00163EE4(EmyManager *self, int id, int arg2);
+int emyManGetMaxHp(EmyManager *self, int id);
+int emyManGetSectaNo(EmyManager *self, int id);
+void emyManPause(EmyManager *self, int id, int arg2);
+void emyManStopMove(EmyManager *self, int id);
+void emyManStartFlag400(EmyManager *self, int id);
+void emyManCutHoldTimer(EmyManager *self, int id, int arg2);
 int func_00163F1C(EmyManager *self, int id);
 int func_00163F44(EmyManager *self, int id);
 int func_00163F9C(EmyManager *self, int id);
 int func_00163FF4(EmyManager *self, int id);
-void func_0016404C(EmyManager *self, int id);
+void emyManDropWeapon(EmyManager *self, int id);
 }
 
-extern "C" void func_00163624(EmyManager *self, int id, int arg2);
+extern "C" void emyManSetFlags30(EmyManager *self, int id, int arg2);
 
-extern "C" void func_0016366C(EmyManager *self, int id, int arg2);
+extern "C" void emyManSetActive(EmyManager *self, int id, int arg2);
 
 extern "C" int func_0016373C(EmyManager *self, int id);
 
@@ -430,15 +430,15 @@ extern "C" int func_00163770(EmyManager *self, int id);
 
 extern "C" int func_001637A4(EmyManager *self, int id);
 
-extern "C" float func_001638FC(EmyManager *self, int id);
+extern "C" float emyManGetBodyRadius(EmyManager *self, int id);
 
-extern "C" float func_00163958(EmyManager *self, int id);
+extern "C" float emyManGetAimRadius(EmyManager *self, int id);
 
-extern "C" float func_001639B4(EmyManager *self, int id);
+extern "C" float emyManGetAimWeight(EmyManager *self, int id);
 
-extern "C" int func_00163A10(EmyManager *self, int id);
+extern "C" int emyManIsInDamage(EmyManager *self, int id);
 
-extern "C" void func_00163A44(EmyManager *self, int id);
+extern "C" void emyManClearFlag400(EmyManager *self, int id);
 
 extern "C" int func_00163A8C(EmyManager *self, int id);
 
@@ -452,17 +452,17 @@ extern "C" void func_00163C24(EmyManager *self, int id);
 
 extern "C" void func_00163C50(EmyManager *self, int id);
 
-extern "C" int func_00163D90(EmyManager *self, int id);
+extern "C" int emyManGetMaxHp(EmyManager *self, int id);
 
-extern "C" int func_00163DB8(EmyManager *self, int id);
+extern "C" int emyManGetSectaNo(EmyManager *self, int id);
 
-extern "C" void func_00163E10(EmyManager *self, int id, int arg2);
+extern "C" void emyManPause(EmyManager *self, int id, int arg2);
 
-extern "C" void func_00163E48(EmyManager *self, int id);
+extern "C" void emyManStopMove(EmyManager *self, int id);
 
-extern "C" void func_00163E74(EmyManager *self, int id);
+extern "C" void emyManStartFlag400(EmyManager *self, int id);
 
-extern "C" void func_00163EE4(EmyManager *self, int id, int arg2);
+extern "C" void emyManCutHoldTimer(EmyManager *self, int id, int arg2);
 
 extern "C" int func_00163F1C(EmyManager *self, int id);
 
@@ -472,11 +472,11 @@ extern "C" int func_00163F9C(EmyManager *self, int id);
 
 extern "C" int func_00163FF4(EmyManager *self, int id);
 
-extern "C" void func_0016404C(EmyManager *self, int id);
+extern "C" void emyManDropWeapon(EmyManager *self, int id);
 
 // Adds one to group theGroup's m_unk38 and takes one from its m_unk30;
 // returns m_unk38's old value (emy/emy_main.cpp).
-extern "C" int func_00162B14(EmyManager *self, int theGroup);
+extern "C" int emyManTakeGroupNo(EmyManager *self, int theGroup);
 
 // Enemy-specific calls EmyManager makes on an enemy it looked up by id
 // (emy/emy_main.cpp): HfmMain's +0x234 counter minus theDelta, floored at 0
