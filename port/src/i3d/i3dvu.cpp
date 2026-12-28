@@ -280,3 +280,87 @@ static void testBounds(unsigned int test)
                             (unsigned int)&world, (unsigned int)bones, 0, 0, 0};
     bounds26920.run(args);
 }
+
+// The quantized animation tables follow the common I3mRoot prefix.
+struct QuantizedRoot {
+    I3mRoot root;
+    unsigned int reserved;
+    I3dVector translationScale, translationBase, scaleScale, scaleBase;
+};
+
+struct PackedVector {
+    short lanes[4];
+};
+
+static void decodeKey(I3dVector out, const QuantizedRoot &root, unsigned short index,
+                      bool packed, const I3dVector scale, const I3dVector base)
+{
+    if (!packed) {
+        const I3dVector *table = (const I3dVector *)i3dAddress(root.root.m_unk20);
+        memcpy(out, table[index], sizeof(I3dVector));
+        return;
+    }
+    const PackedVector *table = (const PackedVector *)i3dAddress(root.root.m_unk28);
+    for (int lane = 0; lane < 4; ++lane) {
+        float value = table[index].lanes[lane] * (1.0f / 32768.0f);
+        out[lane] = scale ? vuAdd(vuAdd(base[lane], 0.0f), vuMul(value, scale[lane])) : value;
+    }
+}
+
+static void keyOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    writes.add(i3dAddress(args[0]), 6 * sizeof(I3dVector));
+}
+
+static unsigned int decodePair(const unsigned int *args)
+{
+    I3dVector (*out)[3] = (I3dVector (*)[3])i3dAddress(args[0]);
+    const unsigned short *key = (const unsigned short *)i3dAddress(args[1]);
+    const QuantizedRoot &root = *(const QuantizedRoot *)i3dAddress(args[2]);
+    unsigned int flags = root.root.m_unk10;
+    for (int i = 0; i < 2; ++i, key += root.root.m_unk12) {
+        decodeKey(out[i][0], root, key[2], flags & 8, root.translationScale, root.translationBase);
+        decodeKey(out[i][1], root, key[3], flags & 1, 0, 0);
+        if (flags & 2) {
+            for (int lane = 0; lane < 4; ++lane)
+                out[i][2][lane] = 1.0f;
+        } else {
+            decodeKey(out[i][2], root, key[4], flags & 16, root.scaleScale, root.scaleBase);
+        }
+    }
+    return 0;
+}
+
+static void testKeys(unsigned int test);
+static const I3dWideKernel keys2F9D8(0x0022F9D8, decodePair, keyOutputs, testKeys);
+
+void func_0022F9D8(I3dVector (*out)[3], const unsigned short *key, const I3mRoot *root)
+{
+    unsigned int args[8] = {(unsigned int)out, (unsigned int)key, (unsigned int)root, 0, 0, 0, 0, 0};
+    keys2F9D8.run(args);
+}
+
+static void testKeys(unsigned int test)
+{
+    QuantizedRoot root = {};
+    I3dVector table[8], out[2][3];
+    PackedVector packed[8];
+    unsigned short key[10] = {0, 0, 1, 3, 5, 0, 0, 2, 4, 6};
+    root.root.m_unk10 = test & 31;
+    root.root.m_unk12 = 5;
+    root.root.m_unk20 = (unsigned int)table;
+    root.root.m_unk28 = (unsigned int)packed;
+    unsigned int seed = test + 1;
+    for (int i = 0; i < 8; ++i)
+        for (int lane = 0; lane < 4; ++lane) {
+            seed = seed * 1664525u + 1013904223u;
+            packed[i].lanes[lane] = (short)seed;
+            table[i][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+        }
+    memcpy(root.translationScale, table[0], sizeof(I3dVector));
+    memcpy(root.translationBase, table[1], sizeof(I3dVector));
+    memcpy(root.scaleScale, table[2], sizeof(I3dVector));
+    memcpy(root.scaleBase, table[3], sizeof(I3dVector));
+    memset(out, 0, sizeof out);
+    func_0022F9D8(out, key, &root.root);
+}
