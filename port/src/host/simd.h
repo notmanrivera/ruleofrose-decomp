@@ -1,7 +1,7 @@
 // Four values at a time. On x86 this is the compiler's own SSE4.1 header; on
 // any other processor, the same operations under the same names, only those
 // that vu.cpp and gs.cpp use, written with GCC's vector types and giving the
-// same bits.
+// same bits (tests/arith.cpp, which can have them on x86 too: ROR_PLAIN_SIMD).
 //
 // On ARM the compiler does the whole numbers with NEON and the floats one by
 // one with the VFP, and that is on purpose: NEON's floats always round to the
@@ -239,6 +239,11 @@ ROR_SIMD __m128i _mm_shufflehi_epi16(__m128i v, unsigned how)
                                (uint16_t)(4 + (how >> 4 & 3)), (uint16_t)(4 + (how >> 6 & 3))};
     return (__m128i)__builtin_shuffle(ROR_AS(U8, v), from);
 }
+
+#if defined(__i386__) || defined(__x86_64__)     // ROR_PLAIN_SIMD: FloatMode still sets SSE
+ROR_SIMD unsigned _mm_getcsr() { unsigned v; __asm__ __volatile__("stmxcsr %0" : "=m"(v)); return v; }
+ROR_SIMD void _mm_setcsr(unsigned v) { __asm__ __volatile__("ldmxcsr %0" : : "m"(v)); }
+#endif
 
 #undef ROR_AS
 #undef ROR_SIMD

@@ -317,3 +317,26 @@ else()
     endif()
     target_link_libraries(rorpc PRIVATE m)
 endif()
+
+# ---------------------------------------------------------------- tests
+# `cmake --build DIR --target arith arith-plain`, then tests/arith.sh DIR: the
+# runtime's arithmetic, printed, to compare between processors. arith-plain has
+# host/simd.h's own operations where there is SSE too.
+find_package(Threads REQUIRED)
+set(ROR_TESTS arith)
+if(NOT WIN32)       # <windows.h> brings the compiler's SSE header along
+    list(APPEND ROR_TESTS arith-plain)
+endif()
+foreach(ROR_TEST ${ROR_TESTS})
+    add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp
+        src/host/vu.cpp src/host/gs.cpp src/host/stage.cpp)
+    target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
+    target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host)
+    target_compile_definitions(${ROR_TEST} PRIVATE TARGET_PC ROR_VU_CHECK)
+    target_compile_options(${ROR_TEST} PRIVATE -Wall -Wextra -Wno-unused-parameter ${ROR_ARM_OPTIONS}
+        ${ROR_FLOAT_OPTIONS} -O2 -fno-math-errno -fno-trapping-math)
+    target_link_libraries(${ROR_TEST} PRIVATE Threads::Threads m)
+endforeach()
+if(TARGET arith-plain)
+    target_compile_definitions(arith-plain PRIVATE ROR_PLAIN_SIMD)
+endif()
