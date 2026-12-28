@@ -250,6 +250,9 @@ static void format(const Cpu &c, int first, const char *fmt, char *out, size_t s
     out[n] = 0;
 }
 
+static void keep_writes(void *at, uint32_t size);     // for a check with AnyMemory
+static bool keeping_writes();
+
 static bool call_library(Cpu &c, uint32_t target)
 {
     char text[1024];
@@ -258,10 +261,10 @@ static bool call_library(Cpu &c, uint32_t target)
     case 0x0026C7E0: c.f[0] = cosf(arg_f(c, 0)); return true;
     case 0x0026CAD0: c.f[0] = acosf(arg_f(c, 0)); return true;
     case 0x002792C8: ret_i(c, memcmp(arg_p<void *>(c, 0), arg_p<void *>(c, 1), c.r[6].w[0])); return true;
-    case 0x0027935C: memcpy(arg_p<void *>(c, 0), arg_p<void *>(c, 1), c.r[6].w[0]); c.r[2] = c.r[4]; return true;
-    case 0x00279510: memset(arg_p<void *>(c, 0), c.r[5].sw[0], c.r[6].w[0]); c.r[2] = c.r[4]; return true;
+    case 0x0027935C: keep_writes(arg_p<void *>(c, 0), c.r[6].w[0]); memcpy(arg_p<void *>(c, 0), arg_p<void *>(c, 1), c.r[6].w[0]); c.r[2] = c.r[4]; return true;
+    case 0x00279510: keep_writes(arg_p<void *>(c, 0), c.r[6].w[0]); memset(arg_p<void *>(c, 0), c.r[5].sw[0], c.r[6].w[0]); c.r[2] = c.r[4]; return true;
     case 0x0027A100: ret_i(c, strcmp(arg_p<char *>(c, 0), arg_p<char *>(c, 1))); return true;
-    case 0x0027A244: strcpy(arg_p<char *>(c, 0), arg_p<char *>(c, 1)); c.r[2] = c.r[4]; return true;
+    case 0x0027A244: keep_writes(arg_p<void *>(c, 0), strlen(arg_p<char *>(c, 1)) + 1); strcpy(arg_p<char *>(c, 0), arg_p<char *>(c, 1)); c.r[2] = c.r[4]; return true;
     case 0x0027A358: ret_i(c, (int32_t)strlen(arg_p<char *>(c, 0))); return true;
     case 0x00278458:                                    // fflush
     case 0x0025DB60: ret_i(c, 0); return true;          // FlushCache
@@ -285,6 +288,10 @@ static void call_host(Cpu &c, uint32_t target, uint32_t from)
 {
     if (call_library(c, target))
         return;
+    if (keeping_writes()) {
+        log("bridge: %08X calls %08X inside a check that keeps its writes", from, target);
+        finish(EXIT_CRASH, "the bridge cannot check a call that leaves the library");
+    }
     void *fn = nullptr;
     if (!ps2_has(target)) {
         fn = (void *)(uintptr_t)target;
@@ -358,6 +365,43 @@ struct OutputCopies : I3dWrites {
 };
 static thread_local OutputCopies *copies;
 
+// What an interpreted call wrote and what was there before (I3dWideKernel::AnyMemory).
+struct Journal {
+    struct Write {
+        uint8_t *at;
+        uint32_t size;
+        uint8_t before[16], after[16];
+    };
+    std::vector<Write> writes;
+
+    void keep(uint8_t *at, uint32_t size)
+    {
+        if (at - g_stack >= 0 && at - g_stack < (ptrdiff_t)sizeof g_stack)
+            return;
+        for (; size; at += writes.back().size, size -= writes.back().size) {
+            Write w = {};
+            w.at = at;
+            w.size = std::min(size, 16u);
+            memcpy(w.before, at, w.size);
+            writes.push_back(w);
+        }
+    }
+    void undo()
+    {
+        for (Write &w : writes)
+            memcpy(w.after, w.at, w.size);
+        for (size_t i = writes.size(); i--;)
+            memcpy(writes[i].at, writes[i].before, writes[i].size);
+    }
+};
+static thread_local Journal *journal;
+static void keep_writes(void *at, uint32_t size)
+{
+    if (journal)
+        journal->keep((uint8_t *)at, size);
+}
+static bool keeping_writes() { return journal; }
+
 static inline uint8_t *mem(uint32_t a)
 {
     uint8_t *p;
@@ -403,7 +447,13 @@ template <class T> static inline T load(uint32_t a)
     memcpy(&v, mem(a), sizeof v);
     return v;
 }
-template <class T> static inline void store(uint32_t a, T v) { memcpy(mem(a), &v, sizeof v); }
+template <class T> static inline void store(uint32_t a, T v)
+{
+    uint8_t *const at = mem(a);
+    if (journal)
+        journal->keep(at, sizeof v);
+    memcpy(at, &v, sizeof v);
+}
 
 // The skinning functions move vertices in and out of the scratchpad with
 // these two channels: 0x1000D000 from it, 0x1000D400 to it. Writing the
@@ -426,6 +476,8 @@ static void scratchpad_dma(uint32_t channel)
     uint32_t to = reg[4], n = reg[8] & 0xFFFF, spr = scratchpad_offset(reg[32]);
     for (; n; n--, to += 16, spr += 16) {
         void *pad = mem(PS2_SCRATCHPAD | (spr & 0x3FF0));
+        if (journal)
+            journal->keep(channel == 0x1000D000 ? mem(to) : (uint8_t *)pad, 16);
         if (channel == 0x1000D000)
             memcpy(mem(to), pad, 16);
         else
@@ -1013,10 +1065,56 @@ unsigned int i3dInterpret(const I3dKernel &kernel, void *out, const void *first,
 
 I3dWideKernel::I3dWideKernel(unsigned address, unsigned (*compute)(const unsigned *),
                              void (*outputs)(const unsigned *, I3dWrites &), void (*randomCase)(unsigned),
-                             int floatIndex)
-    : address(address), compute(compute), outputs(outputs), randomCase(randomCase), floatIndex(floatIndex)
+                             int floatIndex, unsigned flags)
+    : address(address), compute(compute), outputs(outputs), randomCase(randomCase), floatIndex(floatIndex),
+      flags(flags)
 {
     wide[(address - kStart) / 4] = this;
+}
+
+static void memory_mismatch(const I3dWideKernel &kernel, const unsigned *args, const uint8_t *at, uint32_t expected,
+                            uint32_t actual)
+{
+    log("EE %08X mismatch on %s case %llu, at %p (PS2 %08X): EE %02X, C++ %02X", kernel.address,
+        randomCheck ? "random" : "game", (unsigned long long)checked[(kernel.address - kStart) / 4], at,
+        guest_ps2(at), expected, actual);
+    dumpWords("arguments", args, 8 * sizeof(unsigned));
+    finish(EXIT_CRASH, "portable i3d mismatch");
+}
+
+static unsigned check_memory(const I3dWideKernel &kernel, const unsigned *args)
+{
+    uint64_t &count = checked[(kernel.address - kStart) / 4];
+    const bool whole = count % 256 == 0;
+    uint8_t *const ram = (uint8_t *)guest_at(PS2_RAM);
+    std::vector<uint8_t> after;
+    Journal original;
+    Vu saved = g_vu0;
+    Journal *const outer = journal;
+    journal = &original;
+    const unsigned expected = interpret(kernel.address, args, 8, kernel.floatIndex).r[2].w[0];
+    journal = outer;
+    g_vu0 = saved;
+    if (whole)
+        after.assign(ram, ram + PS2_RAM_SIZE);
+    original.undo();
+    const unsigned actual = kernel.compute(args);
+    if (expected != actual) {
+        log("EE %08X mismatch on game case %llu, return EE %08X C++ %08X", kernel.address, (unsigned long long)count,
+            expected, actual);
+        dumpWords("arguments", args, 8 * sizeof(unsigned));
+        finish(EXIT_CRASH, "portable i3d mismatch");
+    }
+    for (const Journal::Write &w : original.writes)
+        for (uint32_t i = 0; i < w.size; i++)
+            if (w.at[i] != w.after[i])
+                memory_mismatch(kernel, args, w.at + i, w.after[i], w.at[i]);
+    if (whole && memcmp(ram, after.data(), PS2_RAM_SIZE))
+        for (uint32_t i = 0; i < PS2_RAM_SIZE; i++)
+            if (ram[i] != after[i])
+                memory_mismatch(kernel, args, ram + i, after[i], ram[i]);
+    count++;
+    return actual;
 }
 
 unsigned I3dWideKernel::run(const unsigned *args) const
@@ -1025,6 +1123,8 @@ unsigned I3dWideKernel::run(const unsigned *args) const
         return interpret(address, args, 8, floatIndex).r[2].w[0];
     if (!i3dChecking)
         return compute(args);
+    if (flags & AnyMemory)
+        return check_memory(*this, args);
 
     OutputCopies writes;
     if (outputs)
@@ -1037,7 +1137,11 @@ unsigned I3dWideKernel::run(const unsigned *args) const
     unsigned actual = compute(args);
     copies = nullptr;
     uint64_t &count = checked[(address - kStart) / 4];
-    if (!outputs && expected != actual) {
+    // The random cases' data are the program's, not in the PS2's RAM: there the
+    // bridge leaves the bits of the uncached view, 0x30000000, in a pointer.
+    if (randomCheck && expected == (actual | 0x30000000))
+        expected = actual;
+    if ((!outputs || flags & Returns) && expected != actual) {
         log("EE %08X mismatch on %s case %llu, return EE %08X C++ %08X",
             address, randomCheck ? "random" : "game", (unsigned long long)count, expected, actual);
         dumpWords("arguments", args, 8 * sizeof(unsigned));

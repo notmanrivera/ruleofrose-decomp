@@ -1109,7 +1109,8 @@ static unsigned int skinWithMatrices(const unsigned int *args)
 }
 
 static void testSkin(unsigned int test);
-static const I3dWideKernel skin25AF0(0x00225AF0, skinWithMatrices, skinOutputs, testSkin);
+static const I3dWideKernel skin25AF0(0x00225AF0, skinWithMatrices, skinOutputs, testSkin, -1,
+                                       I3dWideKernel::Returns);
 
 unsigned int func_00225AF0(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsigned long long *out,
                            const I3rItemEntry *entry, const I3rItemEntry *end, void *positionMatrices,
@@ -1221,7 +1222,8 @@ static unsigned int skinWithBones(const unsigned int *args)
 }
 
 static void testSkinBones(unsigned int test);
-static const I3dWideKernel skin25670(0x00225670, skinWithBones, skinOutputs, testSkinBones);
+static const I3dWideKernel skin25670(0x00225670, skinWithBones, skinOutputs, testSkinBones, -1,
+                                       I3dWideKernel::Returns);
 
 unsigned int func_00225670(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsigned long long *out,
                            const I3rItemEntry *entry, const I3rItemEntry *end, I3dMatrix *bones,

@@ -54,14 +54,19 @@ struct I3dWrites {
     I3D_METHOD virtual void add(const void *address, unsigned int size) = 0;
 };
 
+// A routine that calls others of the game has no list of outputs: checking it
+// with AnyMemory keeps every place that the original writes, undoes it, and
+// compares them all after ours; now and then it compares the whole RAM too.
 struct I3dWideKernel {
+    enum { Returns = 1, AnyMemory = 2 };    // Returns: the result counts, besides the outputs
     unsigned int address;
     unsigned int (*compute)(const unsigned int *);
     void (*outputs)(const unsigned int *, I3dWrites &);
     void (*randomCase)(unsigned int);
     int floatIndex;
+    unsigned int flags;
     I3D_METHOD I3dWideKernel(unsigned int, unsigned int (*)(const unsigned int *),
-                  void (*)(const unsigned int *, I3dWrites &), void (*)(unsigned int), int = -1);
+                  void (*)(const unsigned int *, I3dWrites &), void (*)(unsigned int), int = -1, unsigned int = 0);
     I3D_METHOD unsigned int run(const unsigned int *) const;
 };
 
