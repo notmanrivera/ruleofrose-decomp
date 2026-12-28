@@ -12,7 +12,7 @@ class GamSndMan;
 
 extern "C" {
 int mnuRpkInit(MnuRpk *theRpk, int theN);
-void func_0018BC18(MnuRpk *theRpk, int theFlags);
+void mnuRpkDtor(MnuRpk *theRpk, int theFlags);
 int mnuRpkDraw(MnuRpk *theRpk);
 int mnuRpkStep(MnuRpk *theRpk);
 int mnuRpkTerm(MnuRpk *theRpk);
@@ -56,7 +56,7 @@ extern "C" void selectLanguageDtor(MnuSelectLanguage *self, int flags)
     MnuMsgWin *start = &self->m_msgWin[0];
 
     register int two PS2_REG("$5") = 2;
-    func_0018BC18(&self->m_rpk, two);
+    mnuRpkDtor(&self->m_rpk, two);
 
     if (start != 0) {
         if (start != p) {

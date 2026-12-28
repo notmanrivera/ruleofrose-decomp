@@ -1,7 +1,7 @@
 // mnu/mnucommon.h: Shared menu UI helper components embedded across mnu/* and unk/Mnu*:
 //   MnuRpkEntry (0x018): RPK table entry
 //   MnuSprElem  (0x154): Sprite/text element in MnuRpk::m_sprTbl
-//   MnuRpk      (0x8EC): RPK/sprite manager (ctor mnuRpkClear, dtor func_0018BC18)
+//   MnuRpk      (0x8EC): RPK/sprite manager (ctor mnuRpkClear, dtor mnuRpkDtor)
 //   MnuMsgWin   (0x3BC): Message window (ctor msgWinCtor, dtor msgWinDtor)
 //   MnuSub104   (0x104): Selection sub-menu (ctor mnuSelectCtor, dtor mnuSelectDtor,
 //                        implemented in mnu/mnuselect.cpp and mnu/mnudlg.cpp)
@@ -151,7 +151,7 @@ struct MnuRpk {
     int m_unk8E8;                       // +0x8E8
 
     MnuRpk() asm("mnuRpkClear");
-    ~MnuRpk() asm("func_0018BC18");
+    ~MnuRpk() asm("mnuRpkDtor");
 
     inline void setUnk04(int v) { m_active = v; }
     inline void setUnk8E8(int v) { m_unk8E8 = v; }

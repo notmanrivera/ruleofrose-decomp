@@ -33,7 +33,7 @@ extern "C" int pcCanTakeItem(MagLifePC *, int);
 extern "C" int pcTakeItem(MagLifePC *, int);
 extern "C" int func_0013F210(MagScene *, int, const int *, int);
 extern "C" int utlRandRange(int theMin, int theMax);
-extern "C" int func_001034B8();
+extern "C" int utlGetMapNo();
 extern "C" float pcGetMotionSpeed(MagLifePC *);
 void vecTurnY(float *, float);
 extern "C" int pcIsBlending(MagLifePC *);
@@ -182,7 +182,7 @@ extern "C" void pcWaitPickMotion(MagLifePCModeWait *arg0, MagLifePC *arg1)
             }
             DogVector pos;
             arg1->getPosOfActor(&pos);
-            if (func_001034B8() == 0x35 && pos.m_x >= 1000.0f) {
+            if (utlGetMapNo() == 0x35 && pos.m_x >= 1000.0f) {
                 changeMotionState(arg1, 0xA3, -1);
                 return;
             }

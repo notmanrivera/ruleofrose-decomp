@@ -136,8 +136,8 @@ struct GamTaskBase {
     int m_unk1C, m_unk20, m_unk24;
     int m_pausedTotal;
     unsigned char m_unk2C[0x18];
-    GamTaskBase() asm("func_00203D94");
-    ~GamTaskBase() asm("func_00203DA8");
+    GamTaskBase() asm("taskClockCtor");
+    ~GamTaskBase() asm("taskClockDtor");
 };
 struct GamTaskMan {
     GamTaskNode *head0, *head4;

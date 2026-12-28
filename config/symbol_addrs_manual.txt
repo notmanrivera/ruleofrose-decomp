@@ -4933,3 +4933,17 @@ emyAddLocalOffset = 0x00161E74; // type:func
 dwfIrritatePickMove = 0x00161F28; // type:func
 // Names of ours, task 37 (evidence: symbols/inferred_names.tsv): What the script asks Brown.
 bwnCtrlIsDone = 0x0012AB10; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): Destructors of four menus, the task clock's two and small readers.
+mnuRpkDtor = 0x0018BC18; // type:func
+mnuOptDtor = 0x001AB4E0; // type:func
+mnuBoardDtor = 0x001AD72C; // type:func
+mnuItemDtor = 0x001AE9F4; // type:func
+taskClockCtor = 0x00203D94; // type:func
+taskClockDtor = 0x00203DA8; // type:func
+utlGetMapNo = 0x001034B8; // type:func
+bwnFindIsTarget = 0x001267C0; // type:func
+bwnFindNearest = 0x001267D8; // type:func
+msgCmdSkipNumber = 0x0018683C; // type:func
+msgLenSkipNumber = 0x00186880; // type:func
+msgCmdHasNumber = 0x00186C70; // type:func
+msgLenHasNumber = 0x00186CB8; // type:func

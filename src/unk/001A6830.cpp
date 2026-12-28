@@ -54,7 +54,7 @@ extern "C" void requestFadeOut(MagScene *, int, int, int);
 extern "C" int getFadeState(MagScene *);
 extern "C" void msgWinCtor(MnuMsgWin *);
 extern "C" void mnuRpkClear(MnuRpk *);
-extern "C" void func_0018BC18(MnuRpk *, int);
+extern "C" void mnuRpkDtor(MnuRpk *, int);
 extern "C" int mnuRpkInit(MnuRpk *, int);
 extern "C" int mnuRpkDraw(MnuRpk *);
 extern "C" int mnuRpkStep(MnuRpk *);
@@ -77,7 +77,7 @@ extern "C" int mnuTitleOpen(MnuTitle *);
 extern "C" int mnuTitleClose(MnuTitle *);
 extern "C" int mnuTitleResetCursors(MnuTitle *);
 extern "C" void mnuOptClear(MnuOpt *);
-extern "C" void func_001AB4E0(MnuOpt *, int);
+extern "C" void mnuOptDtor(MnuOpt *, int);
 extern "C" void mnuOptInit(MnuOpt *, int);
 extern "C" void mnuOptTerm(MnuOpt *);
 extern "C" int mnuOptStep(MnuOpt *, const BedPad *);
@@ -180,7 +180,7 @@ struct Base2_AE9F4 {
 struct ObjAE9F4 : public Base1_AE9F4, public Base2_AE9F4 {
     unsigned char m_pad23E0[0xA0];
     int m_2480;
-    ~ObjAE9F4() asm("func_001AE9F4");
+    ~ObjAE9F4() asm("mnuItemDtor");
 };
 extern int D_002F9428;
 extern int D_002F9430;
@@ -197,13 +197,13 @@ struct ObjAB4E0 : public PadAB4E0, public BaseAB4E0 {
     MnuRpk m_spr;
     unsigned char m_pad10BC[0x10];
     int m_10CC;
-    ~ObjAB4E0() asm("func_001AB4E0");
+    ~ObjAB4E0() asm("mnuOptDtor");
 };
 struct ObjAD72C {
     MnuMsgWin m_msg[2];
     unsigned char m_pad778[0x93C];
     int m_10B4;
-    ~ObjAD72C() asm("func_001AD72C");
+    ~ObjAD72C() asm("mnuBoardDtor");
 };
 extern int D_007A3210;
 extern int D_007A3294;
@@ -259,9 +259,9 @@ extern "C" void mnuTitleDtor(MnuTitle *arg0, int arg1)
     if (arg0->m_active == 1) {
         mnuTitleTerm((MnuTitle *)arg0);
     }
-    func_0018BC18((MnuRpk *)&arg0->m_rpk, 2);
+    mnuRpkDtor((MnuRpk *)&arg0->m_rpk, 2);
     mnuSelectDtor((MnuSub104 *)&arg0->m_sub4C68, 2);
-    func_001AB4E0((MnuOpt *)&arg0->m_opt, 2);
+    mnuOptDtor((MnuOpt *)&arg0->m_opt, 2);
     mnuSvldDtor((MnuSvld *)&arg0->m_svld, 2);
     mnuMcdDtor(&arg0->m_mcd, 2);
     if (arg1 & 1) {
@@ -2446,7 +2446,7 @@ ObjAD72C::~ObjAD72C()
     if (m_10B4 == 1) {
         mnuBoardTerm((MnuBoard *)this);
     }
-    func_0018BC18((MnuRpk *)(&((MnuBoard *)this)->m_rpk), 2);
+    mnuRpkDtor((MnuRpk *)(&((MnuBoard *)this)->m_rpk), 2);
 }
 
 extern "C" const char *mnuBoardGetFile(int arg0)
@@ -3238,7 +3238,7 @@ extern "C" void mnuMovieDtor(MnuMovie *arg0, int arg1)
     if (arg0->m_active == 1) {
         mnuMovieTerm((MnuMovie *)arg0);
     }
-    func_0018BC18((MnuRpk *)&arg0->m_rpk, 2);
+    mnuRpkDtor((MnuRpk *)&arg0->m_rpk, 2);
     if (arg1 & 1) {
         return operator delete(arg0);
     }
@@ -3465,7 +3465,7 @@ extern "C" void mnuNowDtor(MnuNow *arg0, int arg1)
     if (arg0->m_active == 1) {
         mnuNowTerm((MnuNow *)arg0);
     }
-    func_0018BC18((MnuRpk *)&arg0->m_rpk, 2);
+    mnuRpkDtor((MnuRpk *)&arg0->m_rpk, 2);
     if (arg1 & 1) {
         return operator delete(arg0);
     }

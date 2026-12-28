@@ -8,8 +8,8 @@
 //   get_dest_and_start_rot) come from symbols/ghidra_symbols.tsv and
 //   src/unk/TskEnemyTurn.cpp; m_actor (+0x10) is DogActor * (m_motion_now at
 //   +0x1E4, m_main.m_speed at +0x1E8, getNodeIndexByName from dog/dogmodel.h).
-// - GamTaskBase is defined in game/gamsnd.h (ctor func_00203D94, dtor
-//   func_00203DA8).
+// - GamTaskBase is defined in game/gamsnd.h (ctor taskClockCtor, dtor
+//   taskClockDtor).
 #ifndef UNK_002039A4_H
 #define UNK_002039A4_H
 

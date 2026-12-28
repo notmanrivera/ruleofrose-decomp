@@ -12,7 +12,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 
-extern "C" int func_001034B8();             // the room they are in
+extern "C" int utlGetMapNo();             // the room they are in
 extern "C" void bwnCtrlSetMode(MagLifeBwnCtrl *self, int theMode, int theData, int theForce);
 extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
 extern "C" int scePrintf(const char *format, ...);
@@ -57,7 +57,7 @@ static void say(const char *what, const WrdRoom *room)
 // The next room of the way to what he looks for.
 static void tellTrail(MagLifeBwnCtrl *brown, const DogVector &pos)
 {
-    const int here = func_001034B8();
+    const int here = utlGetMapNo();
     float world[4] = {0.0f, 0.0f, 0.0f, 1.0f};
     wrdRoomToWorld(&D_00298EE0, world, here, &pos.m_x);
     ObjStat *thing = utlFindNearest(&brown->m_find, world, here);

@@ -78,7 +78,7 @@ struct Msg_9A598 {
 };
 struct Spr_9A598 {
     unsigned char m_unk[0xD70];
-    ~Spr_9A598() asm("func_0018BC18");
+    ~Spr_9A598() asm("mnuRpkDtor");
 };
 struct Pad_9A598 {
     unsigned char m_pad[0x58];

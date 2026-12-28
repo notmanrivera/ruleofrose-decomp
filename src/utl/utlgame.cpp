@@ -491,7 +491,7 @@ extern "C" int func_00103484()
     return v != 0;
 }
 
-extern "C" int func_001034B8()
+extern "C" int utlGetMapNo()
 {
     int v;
 

@@ -1907,16 +1907,16 @@ extern "C" void _$_8MnuPBook(MnuPBook *, int);
 extern void *_vt$16MagLifeMenuPBook[];
 
 extern "C" void selectLanguageDtor(MnuSelectLanguage *, int);
-extern "C" void func_001AD72C(MnuBoard *, int);
+extern "C" void mnuBoardDtor(MnuBoard *, int);
 extern "C" void mnuNowDtor(MnuNow *, int);
 extern "C" void mnuMcdDtor(MnuMcd *, int);
 extern "C" void mnuMovieDtor(MnuMovie *, int);
-extern "C" void func_001AB4E0(MnuOpt *, int);
+extern "C" void mnuOptDtor(MnuOpt *, int);
 extern "C" void mnuTitleDtor(MnuTitle *, int);
 extern "C" void mnuSvldDtor(MnuSvld *, int);
 extern "C" void mnuStockDtor(MnuStock *, int);
 extern "C" void _$_6MnuMap(MnuMap *, int);
-extern "C" void func_001AE9F4(MnuItem *, int);
+extern "C" void mnuItemDtor(MnuItem *, int);
 
 inline MagLifeMenuSelLang::~MagLifeMenuSelLang()
 {
@@ -1925,7 +1925,7 @@ inline MagLifeMenuSelLang::~MagLifeMenuSelLang()
 
 inline MagLifeMenuBoard2D::~MagLifeMenuBoard2D()
 {
-    func_001AD72C(getMenu(), 2);
+    mnuBoardDtor(getMenu(), 2);
 }
 
 inline MagLifeMenuNow::~MagLifeMenuNow()
@@ -1945,7 +1945,7 @@ inline MagLifeMenuMovie::~MagLifeMenuMovie()
 
 inline MagLifeMenuOpt::~MagLifeMenuOpt()
 {
-    func_001AB4E0(getMenu(), 2);
+    mnuOptDtor(getMenu(), 2);
 }
 
 inline MagLifeMenuTitle::~MagLifeMenuTitle()
@@ -1975,7 +1975,7 @@ inline MagLifeMenuMap::~MagLifeMenuMap()
 
 inline MagLifeMenuItem::~MagLifeMenuItem()
 {
-    func_001AE9F4(getMenu(), 2);
+    mnuItemDtor(getMenu(), 2);
 }
 
 inline MagSceneLightPoolStorage::~MagSceneLightPoolStorage()

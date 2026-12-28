@@ -100,8 +100,8 @@ extern "C" int msgCmdFadeIn(MsgWin *self);
 extern "C" int msgLenFadeIn(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdFadeOut(MsgWin *self);
 extern "C" int msgLenFadeOut(MsgWin *self, const char *theStr, int *theLen);
-extern "C" int func_0018683C(MsgWin *self);
-extern "C" int func_00186880(MsgWin *self, const char *theStr, int *theLen);
+extern "C" int msgCmdSkipNumber(MsgWin *self);
+extern "C" int msgLenSkipNumber(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdFadeBar(MsgWin *arg0);
 extern "C" int msgLenFadeBar(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdVoice(MsgWin *self);
@@ -112,8 +112,8 @@ extern "C" int msgCmdSpaceWidth(MsgWin *self);
 extern "C" int msgLenSpaceWidth(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdLineHeight(MsgWin *self);
 extern "C" int msgLenLineHeight(MsgWin *self, const char *theStr, int *theLen);
-extern "C" int func_00186C70(MsgWin *self);
-extern "C" int func_00186CB8(MsgWin *self, const char *theStr, int *theLen);
+extern "C" int msgCmdHasNumber(MsgWin *self);
+extern "C" int msgLenHasNumber(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdHold(MsgWin *self);
 extern "C" int func_00186D0C();
 extern "C" int msgCmdWaitKey(MsgWin *self);
@@ -2526,7 +2526,7 @@ extern "C" int msgLenFadeOut(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-extern "C" int func_0018683C(MsgWin *self)
+extern "C" int msgCmdSkipNumber(MsgWin *self)
 {
     int v;
     self->m_pos += msgReadNumber(self, self->m_str + self->m_pos, &v);
@@ -2534,7 +2534,7 @@ extern "C" int func_0018683C(MsgWin *self)
 }
 
 
-extern "C" int func_00186880(MsgWin *self, const char *theStr, int *theLen)
+extern "C" int msgLenSkipNumber(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
     *theLen += msgReadNumber(self, theStr, &v);
@@ -2661,7 +2661,7 @@ extern "C" int msgLenLineHeight(MsgWin *self, const char *theStr, int *theLen)
 }
 
 
-extern "C" int func_00186C70(MsgWin *self)
+extern "C" int msgCmdHasNumber(MsgWin *self)
 {
     int v;
     int n = msgReadNumber(self, self->m_str + self->m_pos, &v);
@@ -2670,7 +2670,7 @@ extern "C" int func_00186C70(MsgWin *self)
 }
 
 
-extern "C" int func_00186CB8(MsgWin *self, const char *theStr, int *theLen)
+extern "C" int msgLenHasNumber(MsgWin *self, const char *theStr, int *theLen)
 {
     int v;
     int n = msgReadNumber(self, theStr, &v);

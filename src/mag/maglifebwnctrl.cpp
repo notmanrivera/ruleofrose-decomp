@@ -55,12 +55,12 @@ extern const char D_002EBE28[];
 extern const char D_002EBE40[];
 
 // Find callbacks: they hand on the registers they get, in another order.
-extern "C" unsigned long long func_001267C0(int arg0, int arg1, int arg2)
+extern "C" unsigned long long bwnFindIsTarget(int arg0, int arg1, int arg2)
 {
     return utlFindIsTarget((UtlFind *)arg2, arg1);
 }
 
-extern "C" int func_001267D8(int arg0, int arg1, int arg2, int arg3)
+extern "C" int bwnFindNearest(int arg0, int arg1, int arg2, int arg3)
 {
     return (int)utlFindNearest((UtlFind *)arg1, (float *)arg3, arg2);
 }
@@ -563,7 +563,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE48);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifebwnctrl", D_002EBE60);
 
-extern "C" int func_001034B8();
+extern "C" int utlGetMapNo();
 extern "C" void wrdRoomToWorld(WrdSrv *, float *, int, const float *);
 extern "C" int wrdFindRoomPath(WrdSrv *, int, int, WrdRoomPath *);
 extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlModeFind *arg0, MagLifeBwnCtrl *arg1)
@@ -576,11 +576,11 @@ extern "C" void init__22MagLifeBwnCtrlModeFindR14MagLifeBwnCtrl(MagLifeBwnCtrlMo
         arg1->m_done = 0;
         arg1->m_foundOid = 0;
         arg1->m_foundUid = -1;
-        int area = func_001034B8();
+        int area = utlGetMapNo();
         DogVector pos;
         DogVector bwnpos(*arg1->m_bwn->getActorPosPtr());
         wrdRoomToWorld(&D_00298EE0, &pos.m_x, area, &bwnpos.m_x);
-        ObjStat *obj = (ObjStat *)func_001267D8((int)arg0, (int)&arg1->m_find, area, (int)&pos);
+        ObjStat *obj = (ObjStat *)bwnFindNearest((int)arg0, (int)&arg1->m_find, area, (int)&pos);
         if (obj == 0) {
             work2 = 0;
             work = 0xC;
