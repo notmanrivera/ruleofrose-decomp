@@ -95,7 +95,7 @@ extern "C" void __18MagLifeWindowDebug(int arg0)
     SET_VTABLE(arg0, 0x14, &_vt$18MagLifeWindowDebug);
 }
 
-extern "C" int func_00144244()
+extern "C" int bwnIsBarking()
 {
     return bwnCtrlIsBarking((MagLifePC *)getBwnCtrl());
 }
@@ -103,12 +103,12 @@ extern "C" int func_00144244()
 // bwnCtrlDamage takes two arguments, but this hook passes its own second one
 // on as a third ($a2), which the game's code does; hence the alias.
 extern "C" void func_0012A6A8_3(MagLifeBwnCtrl *, int, int) asm("bwnCtrlDamage");
-extern "C" void func_0014426C(int arg0, int arg1)
+extern "C" void bwnDamage(int arg0, int arg1)
 {
     func_0012A6A8_3(getBwnCtrl(), arg0, arg1);
 }
 
-extern "C" int func_001442A4()
+extern "C" int bwnIsInDamage()
 {
     return bwnCtrlIsInDamage(getBwnCtrl());
 }
@@ -122,17 +122,17 @@ extern "C" int func_001442D4()
 }
 
 
-extern "C" int func_001442DC(int arg0)
+extern "C" int bwnIsBiting(int arg0)
 {
     return bwnCtrlIsBiting(getBwnCtrl(), arg0);
 }
 
-extern "C" void func_00144308(int arg0)
+extern "C" void bwnUnbite(int arg0)
 {
     return bwnCtrlUnbite(getBwnCtrl(), arg0);
 }
 
-extern "C" void func_00144334(int arg0)
+extern "C" void bwnSetAuto(int arg0)
 {
     if (arg0 != 0) {
         return bwnCtrlSetLevel(getBwnCtrl(), 0);
@@ -146,19 +146,19 @@ extern "C" int func_00144388()
 }
 
 
-extern "C" void func_00144398(float *arg0)
+extern "C" void bwnSetPos(float *arg0)
 {
     func_00215BB4(arg0);
     bwnCtrlSetPos(getBwnCtrl(), (MagBwnVec4 *)arg0);
 }
 
-extern "C" void func_001443D8(float *arg0)
+extern "C" void bwnSetRot(float *arg0)
 {
     func_00215BB4(arg0);
     bwnCtrlSetRot(getBwnCtrl(), (MagBwnVec4 *)arg0);
 }
 
-extern "C" void func_00144418(float *arg0)
+extern "C" void bwnGetPos(float *arg0)
 {
     MagBwnVec4 stack;
     float zero;
@@ -180,7 +180,7 @@ extern "C" void func_00144418(float *arg0)
     }
 }
 
-extern "C" void func_0014448C(float *arg0)
+extern "C" void bwnGetRot(float *arg0)
 {
     MagBwnVec4 stack;
     float zero;
@@ -202,7 +202,7 @@ extern "C" void func_0014448C(float *arg0)
     }
 }
 
-extern "C" void func_00144500(int arg0)
+extern "C" void bwnSetFind(int arg0)
 {
     bwnCtrlSetFind(getBwnCtrl(), arg0, 0, 0);
 }
@@ -220,7 +220,7 @@ extern "C" float func_0014456C()
     return 10.0f;
 }
 
-extern "C" void func_0014457C(int arg0)
+extern "C" void bwnSetScripted(int arg0)
 {
     MagLifeBwnCtrl *addr = getBwnCtrl();
 

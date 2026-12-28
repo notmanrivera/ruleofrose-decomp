@@ -132,8 +132,8 @@ void *operator new(unsigned int size);
 
 extern "C" int utlRandRange(int, int);
 extern "C" float utlRandFloat(float, float);
-extern "C" int func_001442A4(void);
-extern "C" int func_00144244(void);
+extern "C" int bwnIsInDamage(void);
+extern "C" int bwnIsBarking(void);
 extern "C" void fshAtkHitBoth(FshOutAtk *self);
 extern "C" int fshAtkReaches(FshOutAtk *, int, void *);
 
@@ -880,7 +880,7 @@ extern "C" void fshAtkHitBoth(FshOutAtk *self)
             damageHit(0xBU, self->m_id, 0, 0, 0x17, (unsigned int)target2, 0);
         }
     }
-    if ((func_001442A4() == 0) && (self->m_unk58 < 2)) {
+    if ((bwnIsInDamage() == 0) && (self->m_unk58 < 2)) {
         target2 = 0;
         if (D_007A3354 != 0) {
             target2 = (void *)D_007A3354->m_oid;
@@ -1155,7 +1155,7 @@ int FshOutStared::exec()
         break;
     case 1:
         emyTickVoice(self, 8, 0x18, 9);
-        if (func_00144244() == 0) {
+        if (bwnIsBarking() == 0) {
             if (self->m_unk3C == 0) {
                 self->m_unk3C = state;
                 self->m_unk38 = 0;

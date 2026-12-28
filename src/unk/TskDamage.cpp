@@ -43,7 +43,7 @@ static inline void *getEffMan(MagScene *s)
 extern "C" void damageCtor(TskDamage *, int, void *, int *, int);
 extern "C" int damageCalc(int, int, int);
 extern GamTaskMan D_007A3D80;
-extern "C" void func_0014426C(int, int);
+extern "C" void bwnDamage(int, int);
 extern "C" float func_00217F10(float, float);
 extern "C" int utlRandRange(int, int);
 extern "C" int utlRandMean(int, int, int);
@@ -603,10 +603,10 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
         switch (effect) {
         case 0:
         case 1:
-            func_0014426C(1, damage);
+            bwnDamage(1, damage);
             break;
         case 2:
-            func_0014426C(0, damage);
+            bwnDamage(0, damage);
             break;
         }
     } else {

@@ -61,7 +61,7 @@ static inline float wrap_angle(float a)
     return a;
 }
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
-extern "C" int func_001442DC(int);
+extern "C" int bwnIsBiting(int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 extern "C" void emyOutReset(EmyOut *theOut)
@@ -575,7 +575,7 @@ extern "C" void emyOutHoldPose(EmyOut *theOut)
 
     if (arg0->m_unk18 == 0) {
         if (!(arg0->m_achr->m_flg & 0x400)) {
-            temp_v0 = func_001442DC(arg0->m_oid);
+            temp_v0 = bwnIsBiting(arg0->m_oid);
             var_a1 = 9;
             if ((temp_v0 != 1) && ((temp_v0 >= 2) || (var_a1 = 8, (temp_v0 != 0)))) {
                 var_a1 = 0xA;

@@ -459,7 +459,7 @@ enum {
 extern const float D_002FC748[26];
 
 // A marker on the map menu's map: mapGetMarkers fills two, kind 1 from the
-// player's position and yaw, kind 2 from func_00144418 / func_0014448C;
+// player's position and yaw, kind 2 from bwnGetPos / bwnGetRot;
 // MnuMap reads them (unk/MnuPBook.cpp).
 struct GamMapMarker {
     int m_unk00;                        // +0x00

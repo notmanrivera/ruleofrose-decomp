@@ -35,7 +35,7 @@ extern int _vt$10HfmOutTest;
 struct HfmOutBitten;
 extern "C" int hfmTickHoldTimer(HfmMain *self);
 struct HfmOutRide;
-extern "C" int func_001442DC(int id);
+extern "C" int bwnIsBiting(int id);
 // This file's matched code needs an int-returning emyPlayMotion (a void one
 // drops a nop in HfmOutCounter::enter); unk/00166AD0.h declares it void.
 extern "C" int func_001680A0_v0(EmyOut *out, int mtn, int flg) asm("emyPlayMotion");
@@ -180,7 +180,7 @@ extern "C" int addLight__9MagSystemUiiPfT3(void *, unsigned int, int, int, int);
 extern "C" void bwnCtrlStopFind(MagLifeBwnCtrl *);
 extern "C" void sceneRequestMenu(MagScene *, int, int);
 extern "C" int setLightSet__8MagScenePii(void *, int *, int);
-extern "C" int func_001442DC(int);
+extern "C" int bwnIsBiting(int);
 extern "C" int hfmCheckPcState4(HfmMain *);
 extern "C" int hfmCheckNear(HfmMain *);
 extern "C" void hfmWalkPickPlace(HfmOutWalk *, float *);
@@ -632,7 +632,7 @@ extern "C" void think__7HfmMain(HfmMain *self)
     int seen;
 
     if ((self->m_thinkEnable != 0) && (next = self->m_nextState, (next == -1))) {
-        if ((self->m_condFlags[1] != 0) && (func_001442DC(self->m_id) != next)) {
+        if ((self->m_condFlags[1] != 0) && (bwnIsBiting(self->m_id) != next)) {
             self->m_nextState = 1;
             self->m_holdTimer = utlRandRange(0x3C, 0x78);
             return;
@@ -1704,8 +1704,8 @@ extern "C" int hfmRideHold(HfmOutRide *self)
     unsigned int state = self->m_step;
 
     if (state == 4 || state == 9 || state == 10) {
-        if (func_001442DC(self->m_id) != -1) {
-            func_00144308(1);
+        if (bwnIsBiting(self->m_id) != -1) {
+            bwnUnbite(1);
             hfmRideThrownOff(self);
             return -1;
         }
@@ -2171,8 +2171,8 @@ extern "C" void hfmRideHangWait(HfmOutRide *self)
     int sysState;
     int timer;
 
-    if (func_001442DC(self->m_id) != -1) {
-        func_00144308(1);
+    if (bwnIsBiting(self->m_id) != -1) {
+        bwnUnbite(1);
         return hfmRideHangOff(self);
     }
     hfmRideFollowPc(self, 15.0f);
@@ -2331,8 +2331,8 @@ int HfmOutBitten::exec()
 {
     HfmOutBitten *self = this;
     int ret = -1;
-    if (func_001442DC(self->m_id) == -1 && self->m_step == 0) {
-        func_00144308(1);
+    if (bwnIsBiting(self->m_id) == -1 && self->m_step == 0) {
+        bwnUnbite(1);
         return 7;
     }
     switch (self->m_step) {
@@ -2353,7 +2353,7 @@ int HfmOutBitten::exec()
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         if (--self->m_unk38 == 0) {
             damageHit(0xBU, self->m_id, 0, 0, 0x2D, (unsigned int)D_007812C0.m_dog->m_oid, 0);
-            func_00144308(0);
+            bwnUnbite(0);
             self->m_step = 2;
         }
         break;

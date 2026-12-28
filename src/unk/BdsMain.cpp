@@ -86,7 +86,7 @@ extern int _vt$7BdsMain;
 extern "C" int utlRandRange(int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int getPcState__9MagSystem(void *);
-extern "C" int func_00144244(void);
+extern "C" int bwnIsBarking(void);
 extern "C" int bdsIsInPcArea(BdsMain *);
 extern "C" int func_0014A230(BdsMain *);
 extern "C" int bdsCheckPcState4(BdsMain *);
@@ -509,7 +509,7 @@ int BdsOutStared::exec()
             }
             break;
         case 1:
-            if (func_00144244() == 0) {
+            if (bwnIsBarking() == 0) {
                 return 6;
             }
             if (self->m_moveResult != 0) {
@@ -518,7 +518,7 @@ int BdsOutStared::exec()
             }
             break;
         case 2:
-            if (func_00144244() != 0) {
+            if (bwnIsBarking() != 0) {
                 return -1;
             }
             self->m_unk38 = 0;
@@ -526,7 +526,7 @@ int BdsOutStared::exec()
             break;
         case 3:
             emyTickVoice(self, 8, 0x18, 9);
-            if (func_00144244() == 0) {
+            if (bwnIsBarking() == 0) {
                 self->m_step = 0;
                 break;
             }

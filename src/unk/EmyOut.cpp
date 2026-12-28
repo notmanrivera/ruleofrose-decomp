@@ -32,7 +32,7 @@ extern int D_002F1738[];
 extern int D_002F1740[];
 extern int D_002F1748[];
 extern int D_002F1750[];
-extern "C" int func_00144244();
+extern "C" int bwnIsBarking();
 extern "C" void achrSetValue(ACHRstat *, int, void *);   // game/gamtrg.cpp
 extern "C" void func_001D23F8(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
@@ -277,7 +277,7 @@ extern "C" int emyCheckStare(EmyMain *self)
         self->m_stareCooldown--;
         return 0;
     }
-    if (func_00144244() != 0) {
+    if (bwnIsBarking() != 0) {
         gamGetDogBodyPos(targetPos);
         emyGetPos(self, selfPos);
         self->m_stareDelay--;

@@ -1515,7 +1515,7 @@ extern "C" void gamSetDogMode(GamMan *self, int mode)
         word = reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
         *word |= secondFlag;
         gamControlOn(self, 0x100);
-        func_00144334(1);
+        bwnSetAuto(1);
         return;
     }
     case 2: {
@@ -1533,7 +1533,7 @@ extern "C" void gamSetDogMode(GamMan *self, int mode)
         word = reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
         *word &= ~4;
         self->m_findTargetItem = 0xA00;
-        func_00144334(0);
+        bwnSetAuto(0);
         return;
     }
     case 3: {
@@ -1551,7 +1551,7 @@ extern "C" void gamSetDogMode(GamMan *self, int mode)
         *word |= 2;
         word = reinterpret_cast<unsigned int *>(script->m_varBufB + wordOffset);
         *word |= secondFlag;
-        func_00144334(0);
+        bwnSetAuto(0);
         return;
     }
     case 4: {
@@ -1567,7 +1567,7 @@ extern "C" void gamSetDogMode(GamMan *self, int mode)
         *word |= 2;
         word = reinterpret_cast<unsigned int *>(script->m_varBufB + mode);
         *word |= mode;
-        func_00144334(0);
+        bwnSetAuto(0);
         return;
     }
     default:
@@ -1594,7 +1594,7 @@ extern "C" void gamStepPause(GamMan *arg0)
             taskPauseAll(&D_007A3D80, 1);
             func_001C58B8((GamMan *)arg0, 1);
             gamFreezeEnemies(arg0, 1);
-            func_00144334(0);
+            bwnSetAuto(0);
             arg0->m_sysFlg2 &= ~4;
         } else {
             if (gamIsFading(arg0) == 0 || arg0->chkSysFlg2(0x10)) {
@@ -1922,7 +1922,7 @@ extern "C" void gamControlOn(GamMan *arg0, int arg1)
     }
     if (arg1 & 0x100104) {
         if (arg0->m_inuMode == 1 && !arg0->chkSysFlg2(0x2000)) {
-            func_00144334(1);
+            bwnSetAuto(1);
             if (arg0->m_dog != 0 && arg0->m_dogChrNo != -1) {
                 setBwnActor__9MagSystemii(&D_006E9840, arg0->m_dogChrNo, 0);
                 achrStop((ACHRstat *)arg0->m_dog, 1);
@@ -1932,7 +1932,7 @@ extern "C" void gamControlOn(GamMan *arg0, int arg1)
         }
     }
     if (arg1 & 0x80000) {
-        func_0014457C(1);
+        bwnSetScripted(1);
     }
     arg0->m_sysFlg |= arg1;
 }
@@ -1975,7 +1975,7 @@ extern "C" void gamControlOff(GamMan *self, unsigned int flags)
         }
     }
     if (flags & 0x100104) {
-        func_00144334(0);
+        bwnSetAuto(0);
         if (self->m_dog != 0) {
             if (D_006FE6A0[self->m_dogChrNo].isMotionRunning() == 0) {
                 objPlayMotionMove(self->m_dogOid, 1, -1, 0x100, 0.016666666f, 32769.0f);
@@ -1984,7 +1984,7 @@ extern "C" void gamControlOff(GamMan *self, unsigned int flags)
         }
     }
     if (flags & 0x80000) {
-        func_0014457C(0);
+        bwnSetScripted(0);
     }
     if (flags & 0x200000) {
         ObjStat *dog = self->m_dog;
@@ -3269,9 +3269,9 @@ extern "C" void gamSetFindTarget(GamMan *self, unsigned short theA)
 {
     self->m_findTargetItem = theA;
     if (theA == 0xA00) {
-        return func_00144500(0);
+        return bwnSetFind(0);
     }
-    func_00144500(theA);
+    bwnSetFind(theA);
 }
 
 extern "C" int gamIsMenuAllowed(GamMan *arg0)
@@ -3972,7 +3972,7 @@ extern "C" void gamSetDog(GamMan *arg0, int arg1)
     int temp_v0;
 
     if (arg1 == -1) {
-        func_00144334(0);
+        bwnSetAuto(0);
         return;
     }
     arg0->m_dogOid = arg1;
@@ -4685,8 +4685,8 @@ extern "C" void gamStepJump(GamMan *self)
     }
 }
 
-extern "C" void func_00144398(float *);
-extern "C" void func_001443D8(float *);
+extern "C" void bwnSetPos(float *);
+extern "C" void bwnSetRot(float *);
 extern "C" void gamPlaceDogByPc(GamMan *self)
 {
     float offset[4] __attribute__((aligned(16)));
@@ -4707,9 +4707,9 @@ extern "C" void gamPlaceDogByPc(GamMan *self)
     objSetPos(self->m_dog, self->m_dogPos);
     objSetRot((ObjStat *)self->m_dog, rot);
     copyVec4(vec, self->m_dogPos);
-    func_00144398(vec);
+    bwnSetPos(vec);
     copyVec4(vec, rot);
-    func_001443D8(vec);
+    bwnSetRot(vec);
 }
 
 extern "C" float mapGetOriginX(GamMapObj *);

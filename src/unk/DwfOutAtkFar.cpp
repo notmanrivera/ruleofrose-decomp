@@ -164,7 +164,7 @@ void DwfOutStared::enter()
 
 extern const int D_002F1070[];
 static inline int stIsA2E(int oid) { return gamGetUid(&D_007812C0, oid) == 0xA2E; }
-extern "C" int func_00144244(void);
+extern "C" int bwnIsBarking(void);
 extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
 {
     int ret = -1;
@@ -199,7 +199,7 @@ extern "C" int DwfOutStared__vfunc_03(DwfOutStared *self)
         break;
     case 1:
         emyTickVoice(self, 8, 0x18, 9);
-        if (func_00144244() == 0) {
+        if (bwnIsBarking() == 0) {
             if (self->m_unk44 == 0) {
                 self->m_unk44 = 1;
                 self->m_unk38 = 0;

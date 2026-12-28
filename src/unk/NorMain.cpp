@@ -4,7 +4,7 @@
 #include "game/gamtrg.h"
 #include "game/gamstat.h"
 extern "C" int utlRandRange(int, int);
-extern "C" int func_001442DC(int);
+extern "C" int bwnIsBiting(int);
 extern "C" int norCheckHpQuarter(NorMain *);
 extern "C" int norCheckAnger(NorMain *);
 extern "C" int func_0015130C(NorMain *);
@@ -156,7 +156,7 @@ extern "C" void think__7NorMain(NorMain *self)
                 return;
             }
         }
-        if (self->m_unk204[2] != 0 && func_001442DC(self->m_id) != -1) {
+        if (self->m_unk204[2] != 0 && bwnIsBiting(self->m_id) != -1) {
             self->m_holdTimer = utlRandRange(0x1E, 0x3C);
             self->m_nextState = 2;
         }

@@ -15,20 +15,20 @@ extern "C" void sceneFadeFog(MagScene *theScene, MagFogParam *theFog, int theFra
 extern "C" void sceneAddFog(MagScene *theScene, float *theDelta, int theFrames);
 
 // bwnCtrlUnbite
-extern "C" void func_00144308(int theArg);
+extern "C" void bwnUnbite(int theArg);
 
 // bwnCtrlSetLevel with level 0 (theOn) or 2
-extern "C" void func_00144334(int theOn);
+extern "C" void bwnSetAuto(int theOn);
 
 // bwnCtrlSetLevel with level 1 (theOn) or 0
-extern "C" void func_0014457C(int theOn);
+extern "C" void bwnSetScripted(int theOn);
 
 // bwnCtrlSetFind(theArg, 0, 0)
-extern "C" void func_00144500(int theArg);
+extern "C" void bwnSetFind(int theArg);
 
 // bwnCtrlGetPos and bwnCtrlGetRot: the x, y, z they give (from 0, 0, 0, 1)
-extern "C" void func_00144418(float *theOut);
+extern "C" void bwnGetPos(float *theOut);
 
-extern "C" void func_0014448C(float *theOut);
+extern "C" void bwnGetRot(float *theOut);
 
 #endif

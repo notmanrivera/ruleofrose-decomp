@@ -25,7 +25,7 @@ extern "C" float utlRandFloat(float, float);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int getBwnState__9MagSystem(void *);
-extern "C" int func_001442DC(int);
+extern "C" int bwnIsBiting(int);
 extern "C" void norAtkPick(NorOutAttack *);
 extern "C" void norAtkPickSlash(NorOutAttack *);
 extern "C" int norSlashStep(NorOutAttack *);
@@ -509,8 +509,8 @@ extern "C" int norHold(NorOutAttack *self)
 
     st = (unsigned int)self->m_step;
     if (st == 3 || st == 8) {
-        if (func_001442DC(self->m_id) != minusOne) {
-            func_00144308(1);
+        if (bwnIsBiting(self->m_id) != minusOne) {
+            bwnUnbite(1);
             norHoldLetGo(self);
             return -1;
         }
@@ -775,8 +775,8 @@ int NorOutBitten::exec()
     int ret = -1;
     unsigned int targetPc;
 
-    if (func_001442DC(self->m_id) == -1 && self->m_step == 0) {
-        func_00144308(1);
+    if (bwnIsBiting(self->m_id) == -1 && self->m_step == 0) {
+        bwnUnbite(1);
         return 8;
     }
     switch (self->m_step) {
@@ -817,7 +817,7 @@ int NorOutBitten::exec()
             }
             if (++self->m_unk38 == 0x17) {
                 damageHit(0xBU, self->m_id, 0, 0, 0x25, D_007A3354->m_oid, 0);
-                func_00144308(0);
+                bwnUnbite(0);
             }
             if (NorAnimDone(&D_007812C0, self)) {
                 ret = 8;

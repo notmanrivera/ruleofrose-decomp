@@ -4658,3 +4658,16 @@ bwnFindGoToDoor = 0x00128854; // type:func
 bwnBarkFindEnemy = 0x00128E6C; // type:func
 bwnBarkIsBiting = 0x00129F50; // type:func
 bwnBarkUnbite = 0x00129F78; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): What the game asks of the dog.
+bwnIsBarking = 0x00144244; // type:func
+bwnDamage = 0x0014426C; // type:func
+bwnIsInDamage = 0x001442A4; // type:func
+bwnIsBiting = 0x001442DC; // type:func
+bwnUnbite = 0x00144308; // type:func
+bwnSetAuto = 0x00144334; // type:func
+bwnSetPos = 0x00144398; // type:func
+bwnSetRot = 0x001443D8; // type:func
+bwnGetPos = 0x00144418; // type:func
+bwnGetRot = 0x0014448C; // type:func
+bwnSetFind = 0x00144500; // type:func
+bwnSetScripted = 0x0014457C; // type:func

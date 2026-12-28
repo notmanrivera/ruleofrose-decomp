@@ -1855,8 +1855,8 @@ extern "C" int mapGetMarkers(GamMapObj *arg0, int arg1, GamMapMarker *arg2)
         arg2->m_yaw = v1[1];
         arg2++;
         arg2->m_kind = 2;
-        func_00144418(v0);
-        func_0014448C(v1);
+        bwnGetPos(v0);
+        bwnGetRot(v1);
         mapWorldToScreen(arg0, s1, v0, arg2->m_pos);
         arg2->m_yaw = v1[1];
         ret = 2;
