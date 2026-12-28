@@ -257,8 +257,8 @@ area	file	function	member	kind	effect	unit_now	at_60	confidence	evidence
 2	src/unk/NorMain.cpp	think__7NorMain	m_holdTimer	timer	Bitten foe shakes Brown off after 30 to 60 steps	steps	double limit	sure	self->m_holdTimer = utlRandRange(0x1E, 0x3C)
 2	src/unk/NorMain.cpp	norCheckAnger	m_funcCount	timer	Foe grows angry (changes its attacks) after 3601 of its thinks	steps, if it is counted once per step	double limit: 0xE11 -> 0x1C21	likely	self->m_funcCount >= 0xE11; the place that adds to m_funcCount was not found
 2	src/unk/NorMain.cpp	norCheckAnger	m_flag400Timer	timer	Cannot be hit for 6 steps when it turns angry	steps	double limit: 6 -> 12	likely	self->m_flag400Timer = 6
-2	src/unk/NorMain.cpp	func_001513EC	m_funcCount	modulo	After 1000 thinks the foe is in another mood for 200 of every 700	steps, if it is counted once per step	double limit: 2000, 1400 and 400	likely	(t % 700) < 200
-2	src/unk/NorMain.cpp	norTickWait	m_waitCount m_waitLen	timer	General wait of this foe	steps	double limit: m_waitLen in func_0015143C	sure	self->m_waitLen < v
+2	src/unk/NorMain.cpp	norCheckCoax	m_funcCount	modulo	After 1000 thinks the foe is in another mood for 200 of every 700	steps, if it is counted once per step	double limit: 2000, 1400 and 400	likely	(t % 700) < 200
+2	src/unk/NorMain.cpp	norTickWait	m_waitCount m_waitLen	timer	General wait of this foe	steps	double limit: m_waitLen in norSetWait	sure	self->m_waitLen < v
 2	src/unk/NorMain.cpp	norTickHoldTimer	m_holdTimer	timer	Counts the time until Brown is shaken off	steps	nothing: follows m_holdTimer	sure	self->m_holdTimer - 1
 2	src/unk/NorMain.cpp	NorMain__vfunc_07	m_funcCount	timer	Same limit of 3601 for the look of the foe	steps, if it is counted once per step	double limit: 0xE11 -> 0x1C21	likely	self->m_funcCount >= 0xE11
 2	src/unk/NorOutAttack.cpp	norNextBlow	m_unk254	timer	Picks the next blow of a series from a table	blows	nothing: goes up when asked, not per step	likely	++self->m_unk254 == D_002EFA60[self->m_unk250]

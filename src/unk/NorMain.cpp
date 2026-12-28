@@ -5,11 +5,11 @@
 #include "game/gamstat.h"
 extern "C" int utlRandRange(int, int);
 extern "C" int func_001442DC(int);
-extern "C" int func_00151218(NorMain *);
+extern "C" int norCheckHpQuarter(NorMain *);
 extern "C" int norCheckAnger(NorMain *);
 extern "C" int func_0015130C(NorMain *);
-extern "C" int func_00151314(NorMain *);
-extern "C" int func_00151328(NorMain *);
+extern "C" int norCheckPcState4(NorMain *);
+extern "C" int norCheckNear(NorMain *);
 
 extern int _vt$7NorMain;
 extern int _vt$12NorOutAttack;
@@ -27,7 +27,7 @@ void *operator new(unsigned int size);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" int func_0022B3D8(void *, const char *);
 
-extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
+extern "C" void norMainInit(NorMain *self, const NorInitParam *arg1)
 {
     register int c7 PS2_REG("$3") = 7;
     register int c17 PS2_REG("$8") = 0x17;
@@ -138,13 +138,13 @@ extern "C" void think__7NorMain(NorMain *self)
             self->m_nextState = 5;
             return;
         }
-        if (self->m_unk220 != 0 && func_00151314(self) != 0) {
+        if (self->m_unk220 != 0 && norCheckPcState4(self) != 0) {
             self->m_nextState = 7;
         }
         if (self->m_unk21C != 0 && func_0015130C(self) != 0) {
             self->m_nextState = 6;
         }
-        if (self->m_unk204[4] != 0 && func_00151218(self) != 0) {
+        if (self->m_unk204[4] != 0 && norCheckHpQuarter(self) != 0) {
             self->m_nextState = 4;
         }
         if (self->m_unk204[3] != 0 && (self->m_flags30 & 0x11) == 1) {
@@ -160,7 +160,7 @@ extern "C" void think__7NorMain(NorMain *self)
             self->m_holdTimer = utlRandRange(0x1E, 0x3C);
             self->m_nextState = 2;
         }
-        int seen = func_00151328(self);
+        int seen = norCheckNear(self);
         if (self->m_unk22C != 0) {
             self->m_unk22C = seen;
             if (self->m_unk22C == 0 && self->m_unk204[1] != 0) {
@@ -249,7 +249,7 @@ int NorMain::enterState()
     return 0;
 }
 
-extern "C" int func_00151218(NorMain *self)
+extern "C" int norCheckHpQuarter(NorMain *self)
 {
     return self->isHpBelowQuarter();
 }
@@ -284,12 +284,12 @@ extern "C" int func_0015130C(NorMain *)
     return 0;
 }
 
-extern "C" int func_00151314(NorMain *self)
+extern "C" int norCheckPcState4(NorMain *self)
 {
     return emyIsPcState4(self);
 }
 
-extern "C" int func_00151328(NorMain *self)
+extern "C" int norCheckNear(NorMain *self)
 {
     float dist;
     int oid;
@@ -312,7 +312,7 @@ extern "C" int func_00151328(NorMain *self)
     return (r1 != 0) | (r2 != 0);
 }
 
-extern "C" int func_001513EC(NorMain *self)
+extern "C" int norCheckCoax(NorMain *self)
 {
     int t = self->m_funcCount - 1000;
     if (t < 0) {
@@ -331,7 +331,7 @@ extern "C" int norTickWait(NorMain *self)
     return self->m_waitLen < v;
 }
 
-extern "C" void func_0015143C(NorMain *self, int val)
+extern "C" void norSetWait(NorMain *self, int val)
 {
     self->m_waitLen = val;
     self->m_waitCount = 0;

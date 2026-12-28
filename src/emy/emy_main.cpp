@@ -301,7 +301,7 @@ extern "C" void ClrMain__vfunc_07(ClrMain *self);
 extern int _vt$7GrgMain;
 extern "C" void grgMainInit(GrgMain *self);
 extern int _vt$7NorMain;
-extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1);
+extern "C" void norMainInit(NorMain *self, const NorInitParam *arg1);
 
 static inline DwfMain *newDwfMain(int id, int chrNo, ACHRstat *stat, const NorInitParam *param, const _tagEnemyTransition *table, int pos)
 {
@@ -398,7 +398,7 @@ static inline NorMain *newNorMain(int id, int chrNo, ACHRstat *stat, const NorIn
     NorMain *self = (NorMain *)::operator new(sizeof(NorMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7NorMain;
-    func_00150B24(self, param);
+    norMainInit(self, param);
     return self;
 }
 

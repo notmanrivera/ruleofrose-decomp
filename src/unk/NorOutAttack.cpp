@@ -26,24 +26,24 @@ extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" int getBwnState__9MagSystem(void *);
 extern "C" int func_001442DC(int);
-extern "C" void func_001517E0(NorOutAttack *);
-extern "C" void func_0015195C(NorOutAttack *);
+extern "C" void norAtkPick(NorOutAttack *);
+extern "C" void norAtkPickSlash(NorOutAttack *);
 extern "C" int norSlashStep(NorOutAttack *);
 // norThrownOff compiles as in the game only with emyOutGetPos declared
 // to return int (one load-delay nop more); emy/emy.h has it as defined, void.
 
 extern "C" int norThrownOff(NorOutAttack *);
 extern "C" int norWalkToBite(NorOutAttack *);
-extern "C" void func_0015246C(NorOutAttack *);
-extern "C" int func_00152544(NorOutAttack *);
+extern "C" void norHoldLetGo(NorOutAttack *);
+extern "C" int norHold(NorOutAttack *);
 extern "C" void norHoldStart(NorOutAttack *);
 extern "C" void norHoldTick(NorOutAttack *);
 extern "C" void norBite(NorOutAttack *);
-extern "C" void func_00152CFC(NorOutAttack *);
-extern "C" void func_00152DA4(NorOutAttack *);
-extern "C" void func_00152E40(NorOutAttack *);
+extern "C" void norHoldNext(NorOutAttack *);
+extern "C" void norHoldFallEnd(NorOutAttack *);
+extern "C" void norHoldEnd(NorOutAttack *);
 extern "C" void norStruggle(NorOutAttack *);
-extern "C" void func_00152F3C(NorOutAttack *);
+extern "C" void norHoldFollowPc(NorOutAttack *);
 extern "C" int func_001536CC(void);
 extern "C" float emyOutGetTargetAngle(EmyOut *);
 extern "C" float gamGetGroundYAt(GamMan *, float *);
@@ -109,7 +109,7 @@ void NorOutAttack::enter()
     NorOutAttack *self = this;
     emyPickTarget(self, 0x64);
     self->m_owner->m_unk150 = 0;
-    func_001517E0(self);
+    norAtkPick(self);
 }
 
 int NorOutAttack::exec()
@@ -128,7 +128,7 @@ block_11:
             ret = res;
             break;
         case 1:
-            res = func_00152544(self);
+            res = norHold(self);
             goto block_11;
         case 2:
             res = norSlashStep(self);
@@ -153,7 +153,7 @@ void NorOutAttack::exit()
     gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
 }
 
-extern "C" void func_001517E0(NorOutAttack *self)
+extern "C" void norAtkPick(NorOutAttack *self)
 {
     float dist;
     self->m_unk3C = 0;
@@ -207,7 +207,7 @@ extern "C" void func_001517E0(NorOutAttack *self)
     emyOutMoveTo(self, self->m_targetOid, dist);
 }
 
-extern "C" void func_0015195C(NorOutAttack *self)
+extern "C" void norAtkPickSlash(NorOutAttack *self)
 {
     int rnd;
 
@@ -316,7 +316,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFAB8);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFAD8);
 
-extern "C" int func_00151D4C(NorOutAttack *self, unsigned int target)
+extern "C" int norAtkReaches(NorOutAttack *self, unsigned int target)
 {
     float pos1[4];
     float pos2[4];
@@ -375,7 +375,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
             self->m_owner->m_flag400Timer = 6;
             D_007B205C->m_unk650 = 0;
-            func_001517E0(self);
+            norAtkPick(self);
         }
         break;
     }
@@ -464,14 +464,14 @@ extern "C" int norWalkToBite(NorOutAttack *self)
                 self->m_owner->setThinkEnable(1);
                 gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
                 self->m_unk48 = 0;
-                func_001517E0(self);
+                norAtkPick(self);
             }
             break;
     }
     return -1;
 }
 
-extern "C" void func_0015246C(NorOutAttack *self)
+extern "C" void norHoldLetGo(NorOutAttack *self)
 {
     int off = offsetof(MagSystem, m_scene);
     self->stopVoice();
@@ -495,7 +495,7 @@ extern "C" void func_0015246C(NorOutAttack *self)
 INCLUDE_RODATA("asm/nonmatchings/unk/NorOutAttack", D_002EFB28);
 
 extern "C" void norGrab(NorOutAttack *);
-extern "C" int func_00152544(NorOutAttack *self)
+extern "C" int norHold(NorOutAttack *self)
 {
     struct {
         char pad0[16];
@@ -511,7 +511,7 @@ extern "C" int func_00152544(NorOutAttack *self)
     if (st == 3 || st == 8) {
         if (func_001442DC(self->m_id) != minusOne) {
             func_00144308(1);
-            func_0015246C(self);
+            norHoldLetGo(self);
             return -1;
         }
     }
@@ -525,7 +525,7 @@ extern "C" int func_00152544(NorOutAttack *self)
                     char * tmp = (char *)&D_006FBD80;
                     sctMapFindCells((SctMap *)(tmp + 0x8542C), (float *)&stack, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
                     if (!stack.sp14) {
-                        func_0015195C(self);
+                        norAtkPickSlash(self);
                     } else {
                         emyOutPlaySound(self, 0x54);
                         emyOutPlaySound(self, 0x61);
@@ -559,13 +559,13 @@ extern "C" int func_00152544(NorOutAttack *self)
             norBite(self);
             return -1;
         case 5:
-            func_00152CFC(self);
+            norHoldNext(self);
             return -1;
         case 6:
-            func_00152DA4(self);
+            norHoldFallEnd(self);
             return -1;
         case 7:
-            func_00152E40(self);
+            norHoldEnd(self);
             return -1;
     }
     return -1;
@@ -637,14 +637,14 @@ extern "C" void norGrab(NorOutAttack *self)
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
         self->m_owner->setThinkEnable(1);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        func_001517E0(self);
+        norAtkPick(self);
     }
 }
 
 extern "C" void norHoldStart(NorOutAttack *self)
 {
     if (!NorAnimDone(&D_007812C0, self)) {
-        return func_00152F3C(self);
+        return norHoldFollowPc(self);
     }
     emyPlayMotion(self, (self->m_unk50 == 0) ? 0x24 : 0x25, 0x100);
     self->m_step = 3;
@@ -653,7 +653,7 @@ extern "C" void norHoldStart(NorOutAttack *self)
 
 extern "C" void norHoldTick(NorOutAttack *self)
 {
-    func_00152F3C(self);
+    norHoldFollowPc(self);
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (--self->m_unk58 <= 0) {
         self->m_unk5C = utlRandRange(1, 3);
@@ -680,7 +680,7 @@ extern "C" void norBite(NorOutAttack *self)
     }
 }
 
-extern "C" void func_00152CFC(NorOutAttack *self)
+extern "C" void norHoldNext(NorOutAttack *self)
 {
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (NorAnimDone(&D_007812C0, self)) {
@@ -694,21 +694,21 @@ extern "C" void func_00152CFC(NorOutAttack *self)
     }
 }
 
-extern "C" void func_00152DA4(NorOutAttack *self)
+extern "C" void norHoldFallEnd(NorOutAttack *self)
 {
     if (NorAnimDone(&D_007812C0, self)) {
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x04000000);
         gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x40);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x10000000);
         gamClearObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-        func_001517E0(self);
+        norAtkPick(self);
     }
 }
 
-extern "C" void func_00152E40(NorOutAttack *self)
+extern "C" void norHoldEnd(NorOutAttack *self)
 {
     if (NorAnimDone(&D_007812C0, self)) {
-        func_001517E0(self);
+        norAtkPick(self);
     }
 }
 
@@ -717,7 +717,7 @@ extern "C" void norStruggle(NorOutAttack *self)
     emyTickVoice(self, 0xC, 0x1E, 0x58);
     if (getPcState__9MagSystem(&D_006E9840) == 3) {
         if (++self->m_unk54 >= 0x51) {
-            return func_0015246C(self);
+            return norHoldLetGo(self);
         }
     } else {
         emyPlayMotion(self, (self->m_unk50 == 0) ? 0x24 : 0x25, 0x100);
@@ -730,7 +730,7 @@ extern "C" void func_00152F34(void)
 {
 }
 
-extern "C" void func_00152F3C(NorOutAttack *self)
+extern "C" void norHoldFollowPc(NorOutAttack *self)
 {
     struct {
         float vec[4];
@@ -1117,7 +1117,7 @@ int NorOutCoax::exec()
     NorOutCoax *self = this;
     self->m_owner->setThinkEnable(0);
     gamSetObjFlag(&D_007812C0, (unsigned int)self->m_id, 0x400);
-    if (func_001513EC((NorMain *)self->m_owner) == 0 && self->m_step != 2) {
+    if (norCheckCoax((NorMain *)self->m_owner) == 0 && self->m_step != 2) {
         emyPlayMotion(self, 0x14, 0);
         self->m_step = 2;
     }

@@ -53,10 +53,10 @@ struct NorMain : public EmyMain {
 };
 STATIC_ASSERT(sizeof(NorMain) == 0x258, NorMain_size);
 
-// NorOutAttack's tests on its NorMain (unk/NorMain.cpp): func_001513EC is 1
+// NorOutAttack's tests on its NorMain (unk/NorMain.cpp): norCheckCoax is 1
 // for 200 of every 700 ticks of m_funcCount past 1000; norTickHoldTimer counts
 // m_holdTimer down and is 1 while it stays >= 0.
-extern "C" int func_001513EC(NorMain *self);
+extern "C" int norCheckCoax(NorMain *self);
 extern "C" int norTickHoldTimer(NorMain *self);
 
 #endif // UNK_NORMAIN_H
