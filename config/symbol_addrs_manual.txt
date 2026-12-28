@@ -2937,3 +2937,15 @@ gamChangeModel = 0x001CAD88; // type:func
 gamReplaceModel = 0x001CAF78; // type:func
 gamDropMap = 0x001CB01C; // type:func
 gamClearMapFlags = 0x001CB1C0; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamMan: Jennifer, Brown and the third character.
+gamSetPc = 0x001CB24C; // type:func
+gamSetDog = 0x001CB384; // type:func
+gamSetMurder = 0x001CB424; // type:func
+gamGetPcStat = 0x001CB460; // type:func
+gamGetDogStat = 0x001CB490; // type:func
+gamGetMurderStat = 0x001CB4C0; // type:func
+gamSetPcStat = 0x001CB4F0; // type:func
+gamSetPcPos = 0x001CB520; // type:func
+gamSetPcRot = 0x001CB57C; // type:func
+gamSetDogStat = 0x001CB5D8; // type:func
+gamSetMurderStat = 0x001CB608; // type:func

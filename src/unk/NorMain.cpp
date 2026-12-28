@@ -110,7 +110,7 @@ extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1)
     self->m_isAngry = 0;
     self->m_unk238 = 0;
     self->m_unk23C = 0;
-    func_001CB460(&D_007812C0, 0x1C, &self->m_unk234);
+    gamGetPcStat(&D_007812C0, 0x1C, &self->m_unk234);
     self->m_funcCount = 0;
     self->m_callback = D_002EFA00;
     self->m_unk236 = p->m_unk14;
@@ -259,7 +259,7 @@ extern "C" int norCheckAnger(NorMain *self)
     unsigned short sp0;
     int ret = 0;
 
-    func_001CB460(&D_007812C0, 0x1B, &sp0);
+    gamGetPcStat(&D_007812C0, 0x1B, &sp0);
     if (self->m_isAngry != 0) {
         return 0;
     }
@@ -349,7 +349,7 @@ extern "C" int NorMain__vfunc_07(NorMain *self)
     int flag;
     unsigned short sp0;
 
-    func_001CB460(&D_007812C0, 0x1B, &sp0);
+    gamGetPcStat(&D_007812C0, 0x1B, &sp0);
     flag = false;
     if ((int)sp0 < ((self->m_unk234 * 3) >> 2))
     {

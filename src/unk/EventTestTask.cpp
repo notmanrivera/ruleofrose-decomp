@@ -266,11 +266,11 @@ extern "C" void func_00216AD0(EventTestTask *self)
             {
                 unsigned short maxVal;
                 unsigned short curVal;
-                func_001CB460(&D_007812C0, 0x1B, &curVal);
-                func_001CB460(&D_007812C0, 0x1C, &maxVal);
+                gamGetPcStat(&D_007812C0, 0x1B, &curVal);
+                gamGetPcStat(&D_007812C0, 0x1C, &maxVal);
                 sprintf(buf, "%d", curVal);
-                func_001CB490(&D_007812C0, 0x1B, &curVal);
-                func_001CB490(&D_007812C0, 0x1C, &maxVal);
+                gamGetDogStat(&D_007812C0, 0x1B, &curVal);
+                gamGetDogStat(&D_007812C0, 0x1C, &maxVal);
                 sprintf(buf, "%d", curVal);
             }
             {

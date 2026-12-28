@@ -3917,13 +3917,13 @@ extern "C" void func_001AF024(MnuItem *arg0)
 {
     unsigned short max;
     unsigned short cur;
-    func_001CB460(&D_007812C0, 0x1B, &cur);
-    func_001CB460(&D_007812C0, 0x1C, &max);
+    gamGetPcStat(&D_007812C0, 0x1B, &cur);
+    gamGetPcStat(&D_007812C0, 0x1C, &max);
     int v = (int)(100.0f / ((float)max / (float)cur));
     arg0->m_value[0] = v;
     arg0->m_shown[0] = v;
-    func_001CB490(&D_007812C0, 0x1B, &cur);
-    func_001CB490(&D_007812C0, 0x1C, &max);
+    gamGetDogStat(&D_007812C0, 0x1B, &cur);
+    gamGetDogStat(&D_007812C0, 0x1C, &max);
     int v2 = (int)(100.0f / ((float)max / (float)cur));
     arg0->m_value[1] = v2;
     arg0->m_shown[1] = v2;
@@ -6435,8 +6435,8 @@ extern "C" int mnuItemReload(MnuItem *arg0)
                     unsigned short max;
                     unsigned short cur;
                     unsigned short pct;
-                    func_001CB460(&D_007812C0, 0x1B, &cur);
-                    func_001CB460(&D_007812C0, 0x1C, &max);
+                    gamGetPcStat(&D_007812C0, 0x1B, &cur);
+                    gamGetPcStat(&D_007812C0, 0x1C, &max);
                     if (cur == max) {
                         func_0017F8FC(&D_007B2580, 3);
                     } else {
@@ -6449,7 +6449,7 @@ extern "C" int mnuItemReload(MnuItem *arg0)
                         if (cur > max) {
                             cur = max;
                         }
-                        func_001CB4F0(&D_007812C0, 0x1B, &cur);
+                        gamSetPcStat(&D_007812C0, 0x1B, &cur);
                         arg0->m_value[0] = (int)(100.0f / ((float)max / (float)cur));
                         MnuRpk *rpk = &arg0->m_rpk[0];
                         sprSetTrackNo(rpk, 0x10, 4);
@@ -6479,8 +6479,8 @@ extern "C" int mnuItemReload(MnuItem *arg0)
                     unsigned short max;
                     unsigned short cur;
                     unsigned short pct;
-                    func_001CB490(&D_007812C0, 0x1B, &cur);
-                    func_001CB490(&D_007812C0, 0x1C, &max);
+                    gamGetDogStat(&D_007812C0, 0x1B, &cur);
+                    gamGetDogStat(&D_007812C0, 0x1C, &max);
                     if (cur == max) {
                         func_0017F8FC(&D_007B2580, 3);
                     } else {
@@ -6493,7 +6493,7 @@ extern "C" int mnuItemReload(MnuItem *arg0)
                         if (cur > max) {
                             cur = max;
                         }
-                        func_001CB5D8(&D_007812C0, 0x1B, &cur);
+                        gamSetDogStat(&D_007812C0, 0x1B, &cur);
                         arg0->m_value[1] = (int)(100.0f / ((float)max / (float)cur));
                         MnuRpk *rpk = &arg0->m_rpk[0];
                         sprSetTrackNo(rpk, 0xF, 5);

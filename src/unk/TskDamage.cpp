@@ -632,7 +632,7 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
 #ifdef ROR_ENHANCE
     damage = ror_enhance_hurt(damage);
 #endif
-    func_001CB460(&D_007812C0, 0x1B, &hp);
+    gamGetPcStat(&D_007812C0, 0x1B, &hp);
     DogActor *actor = &D_006E9840.getScene()->m_actor[func_001CBE38(&D_007812C0, theAttacker)];
     from.f[0] = actor->m_pos.m_x;
     from.f[1] = actor->m_pos.m_y;
@@ -644,7 +644,7 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
     if (hp > damage) {
         if (!pc->checkFlg(0x400)) {
             hp -= damage;
-            func_001CB4F0(&D_007812C0, 0x1B, &hp);
+            gamSetPcStat(&D_007812C0, 0x1B, &hp);
         }
         int kind = D_002FEEA0[theHit];
         switch (kind) {
@@ -676,7 +676,7 @@ extern "C" void func_001FB084(unsigned int theAttacker, int theHit)
     } else {
         if (!pc->checkFlg(0x400)) {
             hp = 0;
-            func_001CB4F0(&D_007812C0, 0x1B, &hp);
+            gamSetPcStat(&D_007812C0, 0x1B, &hp);
         }
         int *taskID = &D_007812C0.m_seqEvtTaskID;
         int mode = D_006E9840.getPcState();
@@ -693,7 +693,7 @@ extern "C" int func_001FB5D4(int arg0, int arg1)
 {
     int info[4];
 
-    func_001CB460(&D_007812C0, 1, info);
+    gamGetPcStat(&D_007812C0, 1, info);
     return func_001FB624(info[0], arg0, arg1);
 }
 
@@ -714,7 +714,7 @@ extern "C" int func_001FB624(int attacker, int target, int hit)
 
     unsigned int kind = (static_cast<unsigned int>(attacker) >> 23) & 0x1F;
     if (kind == 0) {
-        func_001CB460(game, 0x1D, &values.power);
+        gamGetPcStat(game, 0x1D, &values.power);
         values.weaponUid = game->getPcEquipItem();
         if (values.weaponUid != 0xA00 && hit != 7) {
             goto weaponStats;

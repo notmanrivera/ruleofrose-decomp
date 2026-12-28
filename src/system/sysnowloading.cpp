@@ -62,9 +62,9 @@ extern "C" int gamQueryDoor(GamMan *, int, int, void *, void *);
 extern "C" void gamShowPlacedObject(GamMan *, unsigned short, unsigned int, int);
 extern "C" void gamShowPlacedByName(GamMan *, unsigned short, void *, unsigned int, int);
 extern "C" void gamDropMap(GamMan *, int);
-extern "C" void func_001CB24C(GamMan *, int);
-extern "C" void func_001CB384(GamMan *, int);
-extern "C" void func_001CB424(GamMan *, int);
+extern "C" void gamSetPc(GamMan *, int);
+extern "C" void gamSetDog(GamMan *, int);
+extern "C" void gamSetMurder(GamMan *, int);
 extern "C" void func_001CC044(GamMan *, int, unsigned int, int, unsigned short, void *);
 extern "C" void func_001CC250(GamMan *, int, int, int, int, int);
 extern "C" void func_001CC970(GamMan *, int);
@@ -1544,14 +1544,14 @@ extern "C" int func_0020810C(unsigned int arg0, unsigned int arg1, int arg2)
         }
         break;
     case 4:
-        func_001CB384(&D_007812C0, stack.sp0);
+        gamSetDog(&D_007812C0, stack.sp0);
         break;
     case 5:
-        func_001CB424(&D_007812C0, stack.sp0);
+        gamSetMurder(&D_007812C0, stack.sp0);
         break;
     case 3:
     case 6:
-        func_001CB24C(&D_007812C0, stack.sp0);
+        gamSetPc(&D_007812C0, stack.sp0);
         break;
     case 7:
         temp_v1 = ((stack.sp0 >> 5) * sizeof(D_007B2060->m_words[0])) + (int)D_007B2060->m_words;

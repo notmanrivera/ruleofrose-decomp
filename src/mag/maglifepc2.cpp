@@ -44,21 +44,21 @@ extern "C" int func_001D56F4(GamMan *, const u_long128 *, GamStatOut *);   // ga
 extern "C" int func_0011C464(MagLifePC *self)
 {
     int v = 0;
-    func_001CB460(&D_007812C0, 0x1B, &v);
+    gamGetPcStat(&D_007812C0, 0x1B, &v);
     return v;
 }
 
 extern "C" void func_0011C494(MagLifePC *self, int theValue)
 {
     int v = theValue;
-    func_001CB4F0(&D_007812C0, 0x1B, &v);
+    gamSetPcStat(&D_007812C0, 0x1B, &v);
 }
 
 
 extern "C" int func_0011C4C0(MagLifePC *self)
 {
     int v = 0;
-    func_001CB460(&D_007812C0, 0x1C, &v);
+    gamGetPcStat(&D_007812C0, 0x1C, &v);
     return v;
 }
 
@@ -66,7 +66,7 @@ extern "C" int func_0011C4C0(MagLifePC *self)
 extern "C" int func_0011C4F0(MagLifePC *self)
 {
     int v = 0;
-    func_001CB460(&D_007812C0, 0, &v);
+    gamGetPcStat(&D_007812C0, 0, &v);
     return v;
 }
 

@@ -236,7 +236,7 @@ public:
     int m_inuMode;                                  // +0x21FD4: getInuMode
     int m_unk21FD8;                                 // +0x21FD8
     int m_pcChrNo;                                  // +0x21FDC: getPcChrNo
-    DogActor *m_pcActor;                            // +0x21FE0: actor selected in func_001CB24C
+    DogActor *m_pcActor;                            // +0x21FE0: actor selected in gamSetPc
     int m_pcLastMot;                                // +0x21FE4: get_pc_last_mot, set_pc_last_mot
     int m_dogChrNo;                                 // +0x21FE8: getDogChrNo
     int m_murderChrNo;                              // +0x21FEC: getMurderChrNo
@@ -463,8 +463,8 @@ extern "C" void func_001CA0D4(GamMan *self, int, int);     // empty in the game
 extern "C" void gamLoadMap(GamMan *self, const char *theName, int, int);
 extern "C" void func_001CC560(GamMan *self, unsigned short, int, int, int, int, int, int, float, int, int, const float *, int);
 extern "C" void func_001CD7C0(GamMan *self, int);          // empty in the game
-extern "C" void func_001CB4F0(GamMan *self, int kind, void *data);
-extern "C" void func_001CB460(GamMan *self, int kind, void *data);
+extern "C" void gamSetPcStat(GamMan *self, int kind, void *data);
+extern "C" void gamGetPcStat(GamMan *self, int kind, void *data);
 extern "C" int gamCountItems(GamMan *self);
 extern "C" int gamCanTakeItem(GamMan *self, unsigned int theOID, unsigned short theUID);
 extern "C" void gamQuery(GamMan *self, int, void *);
@@ -480,7 +480,7 @@ extern "C" void gamPause(GamMan *self, int theEvent);
 // Opens system message theA (m_sysMsgHND); every caller also passes four
 // -1s, which it does not read.
 extern "C" void gamOpenSystemMessage(GamMan *self, int theA, int theB, int theC, int theD, int theE);
-extern "C" void func_001CB490(GamMan *self, int kind, void *data);
+extern "C" void gamGetDogStat(GamMan *self, int kind, void *data);
 // Puts *item in slot index of the items in hand.
 extern "C" void gamSetItemAt(GamMan *self, int index, GamItemStock item);
 extern "C" void gamClearItemAt(GamMan *self, int);
@@ -488,7 +488,7 @@ extern "C" void gamClearItemAt(GamMan *self, int);
 // allows, up to 99); 1 when the stock is full.
 extern "C" int gamStoreEntry(GamMan *self, GamItemStock theItem);
 extern "C" int gamTakeFromStore(GamMan *self, unsigned short theUID, int theOne);
-extern "C" void func_001CB5D8(GamMan *self, int kind, void *data);
+extern "C" void gamSetDogStat(GamMan *self, int kind, void *data);
 
 // 1 when the picture-book (ehon) callback is registered, GamSysWork's
 // m_unk190 and m_unk194 agree and m_sysFlg's 0x8000 is clear (unk/001D3B44.cpp).

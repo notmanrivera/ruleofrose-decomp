@@ -78,7 +78,7 @@ static inline void s2dBgFinishWait(S2dBg *p)
 }
 extern "C" int func_0010456C(UtlHitLine *);
 extern "C" void processFadeRequest(MagScene *, int *);
-extern "C" void func_001CB57C(GamMan *, float *);
+extern "C" void gamSetPcRot(GamMan *, float *);
 extern "C" void gamControlOn(GamMan *, int);
 extern "C" int func_001A074C(MnuSub104 *);
 extern "C" void func_001A0684(MnuSub104 *, int);
@@ -159,7 +159,7 @@ extern "C" int printf(const char *, ...);
 extern "C" void func_0021838C(char *, const char *, int);
 extern "C" int func_001A066C(MnuSub104 *);
 extern "C" int func_001A06E8(MnuSub104 *);
-extern "C" void func_001CB520(GamMan *, float *);
+extern "C" void gamSetPcPos(GamMan *, float *);
 extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 
 // The four parameters of type 8's menu, and of the door camera of type 7.
@@ -287,12 +287,12 @@ extern "C" void func_001F184C(TskFrameFunc *arg0, int theType, void *theParam, i
         rot.f[1] = ang;
         rot.f[3] = rot.f[0] = rot.f[2] = 0.0f;
         arg0->m_param.i[0] = getPCOid(&D_007812C0);
-        func_001CB57C(&D_007812C0, rot.f);
+        gamSetPcRot(&D_007812C0, rot.f);
         func_001D10D0(&D_007812C0, getPCOid(&D_007812C0), 0x80);
         chrPlayMotion(func_001CBE38(&D_007812C0, oid), 2, oid, 0, 0, 1.0f / 60.0f, 0);
         func_001F5BDC(arg0->m_param.i[0], arg0->m_param.i[1], 0, 0, 0, 1.0f / 60.0f, rot.f[1]);
         eye.f[1] = pos.f[1];
-        func_001CB520(&D_007812C0, eye.f);
+        gamSetPcPos(&D_007812C0, eye.f);
         arg0->m_step = 100;
         arg0->m_cnt = 0;
         arg0->m_func = &TskFrameFunc::execType7;
@@ -844,7 +844,7 @@ extern "C" int func_001F3B3C()
 {
     float rotation[4];
     memset(rotation, 0, sizeof(rotation));
-    func_001CB57C(&D_007812C0, rotation);
+    gamSetPcRot(&D_007812C0, rotation);
     return 1;
 }
 

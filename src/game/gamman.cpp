@@ -53,8 +53,8 @@ extern "C" void gamPlaceDogByPc(GamMan *);
 extern "C" void func_001CBB80(GamMan *, int);
 extern "C" void gamDropAllObjects(GamMan *);
 extern "C" int func_001CBAFC(GamMan *, int);
-extern "C" void func_001CB24C(GamMan *, int);
-extern "C" void func_001CB384(GamMan *, int);
+extern "C" void gamSetPc(GamMan *, int);
+extern "C" void gamSetDog(GamMan *, int);
 extern "C" void func_001D8A8C(ObjStat *, float *);
 extern "C" void func_001DB898(ObjStat *, float *);
 extern "C" void func_001D95C4(ObjStat *, int);
@@ -1016,8 +1016,8 @@ extern "C" void gamLoadAreaFromPack(GamMan *arg0, void *arg1)
     func_001DBCF0((GamMapObj *)arg0->m_mapObj, pfh.getFileTop(cnt + 2));
 }
 
-extern "C" void func_001CB520(GamMan *, float *);
-extern "C" void func_001CB57C(GamMan *, float *);
+extern "C" void gamSetPcPos(GamMan *, float *);
+extern "C" void gamSetPcRot(GamMan *, float *);
 
 // Map entry positions. An area of -1 ends the table.
 struct GamMapEntryPoint {
@@ -1083,8 +1083,8 @@ extern "C" void gamPlacePlayer(GamMan *self)
         rotation[1] = self->m_pcPosSave[3];
         rotation[2] = 0.0f;
         rotation[3] = 0.0f;
-        func_001CB520(self, self->m_pcPosSave);
-        func_001CB57C(self, angles);
+        gamSetPcPos(self, self->m_pcPosSave);
+        gamSetPcRot(self, angles);
 
         rotation[1] = self->m_dogPosSave[3];
         rotation[0] = 0.0f;
@@ -1138,8 +1138,8 @@ extern "C" void gamPlacePlayer(GamMan *self)
     }
 
 place_player:
-    func_001CB520(placeSubject, placePosition);
-    func_001CB57C(self, angles);
+    gamSetPcPos(placeSubject, placePosition);
+    gamSetPcRot(self, angles);
     gamPlaceDogByPc(self);
 
 placed:
@@ -1971,7 +1971,7 @@ extern "C" void gamControlOff(GamMan *self, unsigned int flags)
         gamFreezeEnemies(self, 1);
         func_001C58B8((GamMan *)self, 1);
         if (self->m_pc != 0) {
-            func_001CB24C((GamMan *)self, -1);
+            gamSetPc((GamMan *)self, -1);
         }
     }
     if (flags & 0x100104) {
@@ -1980,7 +1980,7 @@ extern "C" void gamControlOff(GamMan *self, unsigned int flags)
             if (D_006FE6A0[self->m_dogChrNo].isMotionRunning() == 0) {
                 func_001F5E48(self->m_dogOid, 1, -1, 0x100, 0.016666666f, 32769.0f);
             }
-            func_001CB384((GamMan *)self, -1);
+            gamSetDog((GamMan *)self, -1);
         }
     }
     if (flags & 0x80000) {
@@ -2452,7 +2452,7 @@ extern "C" void gamEquipItem(GamMan *arg0, unsigned short arg1)
         arg0->m_sysFlg2 |= 0x200000;
     }
     arg0->m_pcEquipItem = arg1;
-    func_001CB4F0(arg0, 0x32, &arg1);
+    gamSetPcStat(arg0, 0x32, &arg1);
     float pos[4];
     memset((void *)pos, 0, sizeof(pos));
     register int neg1 PS2_REG("$17") = -1;
@@ -3940,7 +3940,7 @@ extern "C" int gamClearMapFlags(GamMan *arg0)
     return 0;
 }
 
-extern "C" void func_001CB24C(GamMan *arg0, int arg1)
+extern "C" void gamSetPc(GamMan *arg0, int arg1)
 {
     int temp_v0_2;
     ACHRstat *pc;
@@ -3966,7 +3966,7 @@ extern "C" void func_001CB24C(GamMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001CB384(GamMan *arg0, int arg1)
+extern "C" void gamSetDog(GamMan *arg0, int arg1)
 {
     int temp_a1;
     int temp_v0;
@@ -3986,13 +3986,13 @@ extern "C" void func_001CB384(GamMan *arg0, int arg1)
     }
 }
 
-extern "C" void func_001CB424(GamMan *arg0, int arg1)
+extern "C" void gamSetMurder(GamMan *arg0, int arg1)
 {
     arg0->m_unk21FD8 = arg1;
     arg0->m_murder = arg0->getACHRstat(arg1);
 }
 
-extern "C" void func_001CB460(GamMan *arg0, int kind, void *data)
+extern "C" void gamGetPcStat(GamMan *arg0, int kind, void *data)
 {
     int temp_v0;
 
@@ -4002,7 +4002,7 @@ extern "C" void func_001CB460(GamMan *arg0, int kind, void *data)
     }
 }
 
-extern "C" void func_001CB490(GamMan *arg0, int kind, void *data)
+extern "C" void gamGetDogStat(GamMan *arg0, int kind, void *data)
 {
     int temp_v0;
 
@@ -4012,7 +4012,7 @@ extern "C" void func_001CB490(GamMan *arg0, int kind, void *data)
     }
 }
 
-extern "C" void func_001CB4C0(GamMan *arg0, int kind, void *data)
+extern "C" void gamGetMurderStat(GamMan *arg0, int kind, void *data)
 {
     int temp_v0;
 
@@ -4022,7 +4022,7 @@ extern "C" void func_001CB4C0(GamMan *arg0, int kind, void *data)
     }
 }
 
-extern "C" void func_001CB4F0(GamMan *arg0, int kind, void *data)
+extern "C" void gamSetPcStat(GamMan *arg0, int kind, void *data)
 {
     int temp_v0;
 
@@ -4032,7 +4032,7 @@ extern "C" void func_001CB4F0(GamMan *arg0, int kind, void *data)
     }
 }
 
-extern "C" void func_001CB520(GamMan *self, float *position)
+extern "C" void gamSetPcPos(GamMan *self, float *position)
 {
     ACHRstat *actor = self->m_pc;
     if (actor != 0) {
@@ -4045,7 +4045,7 @@ extern "C" void func_001CB520(GamMan *self, float *position)
     }
 }
 
-extern "C" void func_001CB57C(GamMan *self, float *rotation)
+extern "C" void gamSetPcRot(GamMan *self, float *rotation)
 {
     ACHRstat *actor = self->m_pc;
     if (actor != 0) {
@@ -4058,7 +4058,7 @@ extern "C" void func_001CB57C(GamMan *self, float *rotation)
     }
 }
 
-extern "C" void func_001CB5D8(GamMan *arg0, int kind, void *data)
+extern "C" void gamSetDogStat(GamMan *arg0, int kind, void *data)
 {
     int temp_v0;
 
@@ -4068,7 +4068,7 @@ extern "C" void func_001CB5D8(GamMan *arg0, int kind, void *data)
     }
 }
 
-extern "C" void func_001CB608(GamMan *arg0, int kind, void *data)
+extern "C" void gamSetMurderStat(GamMan *arg0, int kind, void *data)
 {
     int temp_v0;
 
@@ -4803,8 +4803,8 @@ extern "C" void gamDressPlayers(GamMan *arg0)
         arg0->m_pcCostume2 = 0x2400;
     }
     gamReplaceModel(arg0, (unsigned short)arg0->m_pcCostume2, 0x50800002);
-    func_001CB24C((GamMan *)arg0, 0x50000001);
-    func_001CB384((GamMan *)arg0, 0x50800002);
+    gamSetPc((GamMan *)arg0, 0x50000001);
+    gamSetDog((GamMan *)arg0, 0x50800002);
     func_001D1410((GamMan *)arg0, 0x50000001U, 1);
     if (reinterpret_cast<int *>(D_007A4440.m_varBufB)[1] & 4) {
         func_001D1410((GamMan *)arg0, 0x50800002U, 1);
@@ -4867,8 +4867,8 @@ extern "C" void gamDropWorld(GamMan *self)
     gamSetCameraMode(&D_007812C0, 1, 0, 0);
     self->m_unk22530 = 0;
     reinterpret_cast<MagSystem *>(&D_006E9840)->termWorld();
-    func_001CB24C(self, -1);
-    func_001CB384(self, -1);
+    gamSetPc(self, -1);
+    gamSetDog(self, -1);
 
     DOOR_OBJ *door = self->m_doorObj;
     for (int i = 0; i < self->m_doorObjHead->m_unk08; ++i, ++door) {
@@ -4950,8 +4950,8 @@ extern "C" void gamDropArea(GamMan *self, int mode, int keepObjects)
     case 2:
         func_001E7618(&D_007A3D80);
         if (self->m_sysFlg2 & 0x10000000) {
-            func_001CB24C(self, 0x50000001);
-            func_001CB384(self, 0x50800002);
+            gamSetPc(self, 0x50000001);
+            gamSetDog(self, 0x50800002);
         }
         if ((self->m_sysFlg2 & 0x200000) && self->m_pcChrNo != -1) {
             MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);

@@ -49,14 +49,14 @@ extern unsigned int D_00308484;     // the random number state
 extern "C" void func_00103EDC(int theValue)
 {
     int v = theValue;
-    func_001CB5D8(&D_007812C0, 0x1B, &v);
+    gamSetDogStat(&D_007812C0, 0x1B, &v);
 }
 
 // 0x00103F08
 extern "C" int func_00103F08()
 {
     int v = 0;
-    func_001CB490(&D_007812C0, 0x1B, &v);
+    gamGetDogStat(&D_007812C0, 0x1B, &v);
     return v;
 }
 
@@ -64,7 +64,7 @@ extern "C" int func_00103F08()
 extern "C" int func_00103F38()
 {
     int v = 0;
-    func_001CB490(&D_007812C0, 0x1C, &v);
+    gamGetDogStat(&D_007812C0, 0x1C, &v);
     return v;
 }
 
