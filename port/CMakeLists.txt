@@ -357,6 +357,19 @@ if(WIN32)
         -Wl,--stack,0x800000 -static -static-libgcc -static-libstdc++)
 elseif(VITA)
     target_link_libraries(rorpc PRIVATE pthread m)
+    # rorpc.vpk, the package to install: the program as the system wants it, its
+    # name and an icon of our own. Nothing of the game's is in it; the player puts
+    # a disc's image in ux0:data/ruleofrose (notes/VITA_TEST.md). "Safe" (no
+    # UNSAFE below) is enough for that folder. No MEMSIZE and no ATTRIBUTE2 in
+    # param.sfo: the usual 256 MB will do (notes/VITA.md, section 1).
+    include($ENV{VITASDK}/share/vita.cmake)
+    set(ROR_VITA_ID "RORP00001" CACHE STRING "The package's title id: four letters and five digits")
+    add_custom_command(OUTPUT ${ROR_GEN}/icon0.png
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/vita_icon.py ${ROR_GEN}/icon0.png
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/vita_icon.py VERBATIM)
+    vita_create_self(eboot.bin rorpc)
+    vita_create_vpk(rorpc.vpk ${ROR_VITA_ID} eboot.bin VERSION 01.00 NAME "Rule of Rose (port)"
+        FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
 else()
     # -rdynamic: names in the crash report's backtrace.
     target_link_options(rorpc PRIVATE -rdynamic)

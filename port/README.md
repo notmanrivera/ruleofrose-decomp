@@ -67,6 +67,19 @@ more: it has not been run with the game's data nor on a real ARM machine. On
 Ubuntu `g++-arm-linux-gnueabihf` and `g++-multilib` exclude each other, so it
 needs a machine or a container of its own, not `docker/port`.
 
+**PS Vita**, with [vitasdk](https://vitasdk.org) (tried with the release and the
+checksum that `.github/workflows/checks.yml` names; its one package is unpacked at
+`/usr/local/vitasdk`, or where `VITASDK` says):
+
+```sh
+cmake -S port -B build/port-vita -G Ninja -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/vita.cmake
+cmake --build build/port-vita          # rorpc.vpk, some 3 MB
+```
+
+`rorpc.vpk` installs as "Rule of Rose (port)", title id `RORP00001`
+(`-DROR_VITA_ID`). It holds the program and an icon of our own, nothing of the
+game's. `notes/VITA_TEST.md` says how to try it.
+
 `-DROR_GAME_SSE=ON` (x86, off by default) rounds the game's floats after each
 operation, as the PS2 and ARM do; the x87 that is used otherwise keeps more bits in between.
 The pictures change a little and are then ARM's. Run `port/tools/aligned_moves.py BUILD_DIR`

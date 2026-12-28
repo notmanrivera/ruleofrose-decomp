@@ -26,6 +26,8 @@ A Vita program has 256 MB of main memory (365 if its package asks) and 112 for
 graphics (vita-rust's book, and a comment in SDL). **Size is no problem**, even
 with the larger models. The default heap and stacks are: 128 MB and 4 KB for
 the main thread (same book), 64 KB for SDL's threads. Set all three.
+So the package asks for nothing: no `ATTRIBUTE2` in `param.sfo` (which gives 29, 77 or 109 MB
+more and takes them from what runs beside the program, G) and no memory budget in the program's file.
 
 **Addresses are the problem.** The code reads 914 names at fixed PS2 addresses,
 and the port writes jumps at those of the PS2's functions. A Vita program cannot

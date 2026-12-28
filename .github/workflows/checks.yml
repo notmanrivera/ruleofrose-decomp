@@ -147,3 +147,31 @@ jobs:
             build/port-arm/gen/missing.tsv
             build/port-arm/rorpc-smoke.log
           if-no-files-found: ignore
+
+  # The PS Vita's package (port/README.md): compiled and packed, not run. vitasdk is
+  # one package of a release of its own, named and checked here, not the newest.
+  port-vita:
+    runs-on: ubuntu-latest
+    env:
+      VITASDK: /usr/local/vitasdk
+      RELEASE: sdk-snapshot-20261226.1046.1
+      PACKAGE: vitasdk-core-0.20261226.337-1-x86_64-linux-gnu.pkg.tar.xz
+      SHA256: 3cb0460673832fa51e39f9782595c60e4fd0170c9d75008c7a442e59e789dabe
+    steps:
+      - uses: actions/checkout@v4
+      - name: vitasdk
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends cmake ninja-build
+          curl -fsSL -o vitasdk.tar.xz "https://github.com/vitasdk/autobuilds/releases/download/$RELEASE/$PACKAGE"
+          echo "$SHA256  vitasdk.tar.xz" | sha256sum -c
+          sudo mkdir -p "$VITASDK"
+          sudo tar -xf vitasdk.tar.xz -C "$VITASDK"
+      - name: Configure
+        run: cmake -S port -B build/port-vita -G Ninja -DCMAKE_TOOLCHAIN_FILE=$PWD/port/cmake/vita.cmake
+      - name: Build rorpc.vpk
+        run: cmake --build build/port-vita
+      - uses: actions/upload-artifact@v4
+        with:
+          name: port-vita
+          path: build/port-vita/rorpc.vpk
