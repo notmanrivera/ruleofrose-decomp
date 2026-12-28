@@ -15,6 +15,7 @@
 #include "stage.h"
 #include "vu.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
@@ -163,8 +164,43 @@ static struct {                 // the GS stage's
 } g_between;
 static std::atomic<unsigned> g_swaps;
 
+// With ROR_PACE in the environment: how long the frames take, by hundreds, and
+// each part of the work.
+enum { T_VIF, T_BETWEEN, T_HALF, T_PICTURE, T_WHOLE, T_SHOWN, TIMES };
+static std::atomic<int64_t> g_times[TIMES];
+struct Timed {
+    int part;
+    std::chrono::steady_clock::time_point from = std::chrono::steady_clock::now();
+    explicit Timed(int p) : part(p) {}
+    ~Timed() { g_times[part] += (std::chrono::steady_clock::now() - from).count(); }
+};
+static void pace()
+{
+    static const bool tell = getenv("ROR_PACE") != nullptr;
+    if (!tell)
+        return;
+    using Clock = std::chrono::steady_clock;
+    static Clock::time_point first = Clock::now(), last = first;
+    static double worst;
+    static int n;
+    const Clock::time_point now = Clock::now();
+    worst = std::max(worst, std::chrono::duration<double, std::milli>(now - last).count());
+    last = now;
+    if (++n % 100)
+        return;
+    log("pace: vsync %ld, %.1f ms a frame, %.0f the longest", (long)g_vsyncs, std::chrono::duration<double, std::milli>(now - first).count() / 100, worst);
+    double t[TIMES];
+    for (int k = 0; k < TIMES; k++)
+        t[k] = (double)g_times[k].exchange(0) * 1e3 * Clock::period::num / Clock::period::den / 100;
+    log("pace: VU1 %.1f; pairing %.1f, half way %.1f, its picture %.1f, as it is %.1f, pictures %.1f", t[T_VIF], t[T_BETWEEN], t[T_HALF],
+        t[T_PICTURE], t[T_WHOLE], t[T_SHOWN]);
+    first = now;
+    worst = 0;
+}
+
 static void run_frame(Job &j)
 {
+    pace();
     auto &b = g_between;
     uint64_t shown[3];
     memcpy(shown, &j.data[j.data.size() - 6], sizeof shown);
@@ -173,11 +209,20 @@ static void run_frame(Job &j)
     now.data.swap(j.data);
     now.packets.swap(j.packets);
     gs_untry();                         // what came before the chain runs again with it
-    if (!b.was.packets.empty() && smooth_between(b.was, now, b.mid)) {
+    bool moved = false;
+    if (!b.was.packets.empty()) {
+        const Timed time(T_BETWEEN);
+        moved = smooth_between(b.was, now, b.mid);
+    }
+    if (moved) {
         gs_try();
-        run_packets(now.packets, b.mid);
+        {
+            const Timed time(T_HALF);
+            run_packets(now.packets, b.mid);
+        }
+        const Timed time(T_PICTURE);
         GsPicture &p = b.picture[b.last ^= 1];
-        p.slot = g_opt.shots.empty() ? 4 + b.last : -1;     // --screenshots shows it too
+        p.slot = g_opt.shots.empty() || getenv("ROR_PACE") ? 4 + b.last : -1;     // --screenshots shows it too
         p.dispfb = shown[0];
         p.display = shown[1];
         p.smode2 = shown[2];
@@ -185,7 +230,10 @@ static void run_frame(Job &j)
         b.valid = true;
         gs_untry();
     }
-    run_packets(now.packets, now.data);
+    {
+        const Timed time(T_WHOLE);
+        run_packets(now.packets, now.data);
+    }
     b.drawn = true;
     std::swap(b.was, now);
     j.data.swap(now.data);              // its memory serves again
@@ -294,6 +342,7 @@ void gfx_restart_threads()
 {
     g_vif_stage.restart();
     g_gs_stage.restart();
+    smooth_restart_threads();
     gs_restart_threads();
 }
 
@@ -345,6 +394,7 @@ void gfx_picture_later(GsPicture &out, bool between)
         Job then = g_gs_stage.take();
         then.arg = j.arg;
         then.run = [](Job &k) {
+            const Timed time(T_SHOWN);
             GsPicture &p = *(GsPicture *)k.arg;
             const GsPicture &half = g_between.picture[g_between.last];
             if (p.between && g_between.valid && (p.slot >= 0 || !half.card)) {
@@ -701,7 +751,10 @@ void dma_chain(int channel, uint32_t tag, bool tte)
     if (channel == 1) {
         job.run = [](Job &j) {
             g_smooth.whole = g_smooth.on;
-            vif1(j.data, j.packets);
+            {
+                const Timed time(T_VIF);
+                vif1(j.data, j.packets);
+            }
             if (g_smooth.whole)
                 send_frame();
             else

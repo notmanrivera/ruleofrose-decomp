@@ -10,12 +10,48 @@
 #include <string.h>
 
 #include <algorithm>
+#include <atomic>
+#include <functional>
 #include <unordered_map>
 
 namespace ror {
 
 enum { kFar = 128 * 16 };           // in the GS's sixteenths of a pixel, for half of the game's 1/30 s twice
 enum { kAhead = 24 };               // packets of the same shape to look through
+
+// `each(k)` for every k below n, by this thread and some helpers at once.
+static Stage g_helpers[3];
+static void share(uint32_t n, const std::function<void(uint32_t)> &each)
+{
+    enum { kBlock = 32 };
+    struct Work {
+        std::atomic<uint32_t> next{0};
+        uint32_t n;
+        const std::function<void(uint32_t)> *each;
+        void run()
+        {
+            for (uint32_t at; (at = next.fetch_add(kBlock)) < n;)
+                for (uint32_t k = at; k < std::min(n, at + kBlock); k++)
+                    (*each)(k);
+        }
+    } work;
+    work.n = n;
+    work.each = &each;
+    for (Stage &s : g_helpers) {
+        Job job = s.take();
+        job.arg = &work;
+        job.run = [](Job &j) { ((Work *)j.arg)->run(); };
+        s.post(std::move(job));
+    }
+    work.run();
+    for (Stage &s : g_helpers)
+        s.wait();
+}
+void smooth_restart_threads()
+{
+    for (Stage &s : g_helpers)
+        s.restart();
+}
 
 static float as_float(uint32_t v)
 {
@@ -120,7 +156,7 @@ static void drawn(const uint32_t *p, uint32_t qwords, std::vector<uint8_t> &out)
     for (size_t k = 0; k < out.size(); k++)
         out[k] = out[k] || (k + 1 < out.size() && out[k + 1]) || (k + 2 < out.size() && out[k + 2]);
 }
-static std::vector<uint8_t> g_in_a, g_in_b;     // of the packet's two versions
+static thread_local std::vector<uint8_t> g_in_a, g_in_b;    // of the packet's two versions
 
 // Whether the packet went from `a` to `b` as one thing: not far, and its
 // vertices much alike. What does not is another part of the same model.
@@ -247,10 +283,10 @@ struct Shapes {
         any.resize(f.packets.size());
         own.resize(f.packets.size());
         parts(f, part);
-        for (size_t k = 0; k < any.size(); k++) {
+        share((uint32_t)any.size(), [&](uint32_t k) {
             any[k] = shape(f.data.data() + part[k].at, part[k].qwords);
             own[k] = any[k] ^ (f.packets[k].from + 1) * 0x9E3779B97F4A7C15ull;
-        }
+        });
     }
 };
 
@@ -310,13 +346,16 @@ bool smooth_between(const Frame &was, const Frame &now, std::vector<uint32_t> &m
         if (!left)
             break;
     }
+    share(n, [&](uint32_t k) {
+        const Part &p = b.part[k];
+        ok[k] = pair[k] >= 0 && near(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, p.qwords);
+    });
     for (uint32_t k = 0; k < n; k++) {
         const Part &p = b.part[k];
         all += (int)p.qwords;
         if (pair[k] < 0)
             continue;
         found += (int)p.qwords;
-        ok[k] = near(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, p.qwords);
         far += ok[k] ? 0 : (int)p.qwords;
     }
     static const bool tell = getenv("ROR_SMOOTH_LOG") != nullptr;
@@ -326,11 +365,12 @@ bool smooth_between(const Frame &was, const Frame &now, std::vector<uint32_t> &m
     if (found * 2 < all || far * 4 > found)
         return false;
     mid = now.data;
-    for (uint32_t k = 0; k < n; k++)
+    share(n, [&](uint32_t k) {
         if (ok[k]) {
             const Part &p = b.part[k];
             half(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, mid.data() + p.at, p.qwords, exact[k]);
         }
+    });
     static Places places;
     places.clear(now.data.size() / 12);
     for (int sure = 1; sure >= 0; sure--)

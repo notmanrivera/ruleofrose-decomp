@@ -5,6 +5,7 @@
 
 #include <SDL3/SDL.h>
 
+#include <algorithm>
 #include <condition_variable>
 #include <deque>
 #include <mutex>
@@ -21,7 +22,6 @@ std::condition_variable g_more, g_done;
 std::deque<uint64_t> g_asked;
 Uint64 g_took;
 int g_num;
-enum { READERS = 3 };
 std::unordered_map<uint64_t, SDL_Surface *> g_read;     // null: not a picture
 
 std::string path_of(const std::string &dir, uint64_t name)
@@ -76,7 +76,7 @@ bool find_files()
         }
         log("textures: %d in %s", (int)g_files.size(), g_opt.textures.c_str());
         if (!g_files.empty())
-            for (int k = 0; k < READERS; k++)
+            for (int k = 0; k < std::clamp(SDL_GetNumLogicalCPUCores() / 2, 2, 6); k++)
                 std::thread(reader).detach();
     }
     return !g_files.empty();

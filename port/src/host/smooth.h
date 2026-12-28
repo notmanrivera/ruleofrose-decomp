@@ -15,6 +15,7 @@ struct Frame {                      // all that the game sent for a picture
 // Makes `mid`, `now`'s data half way back to `was`. False when nothing moved, or
 // when the two have too little in common (a cut to another camera).
 bool smooth_between(const Frame &was, const Frame &now, std::vector<uint32_t> &mid);
+void smooth_restart_threads();      // see gfx_restart_threads
 
 }  // namespace ror
 

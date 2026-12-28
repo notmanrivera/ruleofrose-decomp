@@ -1652,6 +1652,20 @@ static void hw_restored(HwTexture &x, int w, int h)
                 n.used = g_hw_pictures;
         return;
     }
+    // Many come at once in a new room: some for each picture, or it is late.
+    static uint32_t picture;
+    static std::chrono::nanoseconds spent;
+    if (picture != g_hw_pictures) {
+        picture = g_hw_pictures;
+        spent = {};
+    }
+    if (spent > std::chrono::milliseconds(4) && (!g_opt.headless || getenv("ROR_TEXTURES_LATE")))
+        return;
+    const auto start = std::chrono::steady_clock::now();
+    struct Count {
+        std::chrono::steady_clock::time_point from;
+        ~Count() { spent += std::chrono::steady_clock::now() - from; }
+    } count{start};
     static std::vector<uint32_t> pixels;
     int times = 0;
     const NewState now = new_take(x.coming, w, h, x.alpha, pixels, times);
