@@ -217,7 +217,7 @@ extern "C" int emyHoldItem(unsigned int arg0, unsigned int arg1)
             int node = getActorNodeIndex(actor0, bone);
             attachActor__9MagSystemiii(&D_006E9840, idx1, idx0, node);
             func_001D10D0(&D_007812C0, arg1, 0x04000000);
-            func_00133144(&D_006FBD80, idx1, 2, 0, 0, arg1, 0.016666694f);
+            scenePlayMotion(&D_006FBD80, idx1, 2, 0, 0, arg1, 0.016666694f);
             EmyMain *emy = func_001636A4(&D_007B2140, arg0);
             if (func_001CBEDC(&D_007812C0, arg1) == 0xA2E) {
                 emy->m_stateModes[0] = 0xA;

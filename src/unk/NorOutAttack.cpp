@@ -477,9 +477,9 @@ extern "C" void func_0015246C(NorOutAttack *self)
     self->stopVoice();
     self->m_owner->m_unk150 = 0;
     if (self->m_unk50 == 0) {
-        func_0013166C((MagScene *)((int)&D_006E9840 + off), 6, 0);
+        scenePcMessage((MagScene *)((int)&D_006E9840 + off), 6, 0);
     } else {
-        func_0013166C((MagScene *)((int)&D_006E9840 + off), 9, 0);
+        scenePcMessage((MagScene *)((int)&D_006E9840 + off), 9, 0);
     }
     func_001694CC(self, 0x5B);
     if (((NorMain *)self->m_owner)->m_unk218 == 0) {
@@ -590,7 +590,7 @@ extern "C" void norGrab(NorOutAttack *self)
             return;
         }
         MagScene *scene = (MagScene *)(D_006E9840.getScene());
-        if ((bool)func_0013166C(scene, 0x16, 0)) {
+        if ((bool)scenePcMessage(scene, 0x16, 0)) {
             return;
         }
         if (D_007812C0.chkSysFlg(0x2000)) {
@@ -612,7 +612,7 @@ extern "C" void norGrab(NorOutAttack *self)
             ((NorMain *)self->m_owner)->m_unk24C = side;
             if (self->m_unk50 == 0) {
                 self->m_owner->m_unk150 = 3;
-                func_0013166C(scene, 2, 0);
+                scenePcMessage(scene, 2, 0);
                 anim = 0x28;
                 func_00167D88(self, self->m_unk68, 60.0f);
                 float yaw = (float)((double)self->m_unk74 - 3.14159265358979323846);
@@ -621,7 +621,7 @@ extern "C" void norGrab(NorOutAttack *self)
                 self->m_unk74 = yaw;
             } else {
                 self->m_owner->m_unk150 = 4;
-                func_0013166C(scene, 7, 0);
+                scenePcMessage(scene, 7, 0);
                 anim = 0x29;
                 func_00167D88(self, self->m_unk68, 60.0f);
             }
@@ -744,9 +744,9 @@ extern "C" void func_00152F3C(NorOutAttack *self)
     stack.vec[3] = self->m_unk74;
     base = (int)&D_006E9840;
     s1 = (int)&((MagSystem *)base)->m_scene;
-    if (func_0013166C((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
+    if (scenePcMessage((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
         func_00167D88(self, stack.vec, -30.0f);
-        if (func_0013166C((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
+        if (scenePcMessage((MagScene *)s1, 0x15, (int)stack.vec) == 0) {
             func_00166C8C(self, stack.vec);
             func_0017C340((SctMap *)(base + 0x9796C), stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {

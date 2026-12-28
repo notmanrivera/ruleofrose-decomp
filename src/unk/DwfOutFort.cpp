@@ -101,7 +101,7 @@ int DwfOutFort::exec()
                 if (func_00169BAC(D_002F1148[self->m_unk38], 0.5235987901687622f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat) == 0) {
                     break;
                 }
-                if (func_0013166C(D_006E9840.getScene(), 0x16, 0) != 0) {
+                if (scenePcMessage(D_006E9840.getScene(), 0x16, 0) != 0) {
                     break;
                 }
                 if (D_007812C0.chkSysFlg(0x2000) || !D_007812C0.chkSysFlg(4)) {
@@ -131,7 +131,7 @@ int DwfOutFort::exec()
                 func_001D89C4((ObjStat *)self->m_objStat, pos);
                 func_001D8A8C((ObjStat *)self->m_objStat, rot);
                 D_006E9840.attachActor(actor, target, self->m_unk44);
-                func_0013166C(D_006E9840.getScene(), 0, 0);
+                scenePcMessage(D_006E9840.getScene(), 0, 0);
                 func_001687BC(self, D_002F1158[self->m_unk40], 0x100);
                 self->m_step = 3;
             }
@@ -152,7 +152,7 @@ int DwfOutFort::exec()
         }
         if (D_006E9840.getPcState() == 3 && ++self->m_unk48 > D_002F1160[self->m_unk38]) {
             self->m_unk48 = 0;
-            func_0013166C(D_006E9840.getScene(), 1, 0);
+            scenePcMessage(D_006E9840.getScene(), 1, 0);
             D_006E9840.attachActor(actor, -1, 0);
             func_00163720(&D_007B2140, self->m_unk40);
             self->m_owner->m_unk150 = 0;

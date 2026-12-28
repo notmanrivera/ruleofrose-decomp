@@ -42,7 +42,7 @@ float vecLength(float *v);
 
 extern "C" {
 
-float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
+float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 void func_0013C664(MagScene *, MagCamWork &, MagCamPathData *);
 void func_0013C928(MagScene *);   // does nothing
 void func_0013C930(MagScene *);

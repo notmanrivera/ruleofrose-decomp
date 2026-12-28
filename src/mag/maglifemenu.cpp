@@ -484,7 +484,7 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             break;
         }
         case 1:
-            if (func_00131550((MagScene *)self->m_unk30) >= 5) {
+            if (getFadeState((MagScene *)self->m_unk30) >= 5) {
                 register int mode PS2_REG("$2") = 2;
                 register int step PS2_REG("$3") = -1;
                 p[1] = step;
@@ -493,10 +493,10 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             break;
         case 3:
             if (self->m_unk44 <= 0) {
-                func_001311BC((MagScene *)self->m_unk30, 0x1E, 7, 0);
+                requestFadeOut((MagScene *)self->m_unk30, 0x1E, 7, 0);
                 self->m_unk44 = 1;
             }
-            if (func_00131550((MagScene *)self->m_unk30) >= 5) {
+            if (getFadeState((MagScene *)self->m_unk30) >= 5) {
                 register int mode PS2_REG("$2") = 4;
                 register int step PS2_REG("$3") = -1;
                 p[1] = step;

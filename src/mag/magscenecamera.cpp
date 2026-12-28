@@ -537,7 +537,7 @@ extern "C" float func_0013D8F8(MagScene *self, MagCamPathData *thePath, const Do
         }
         DogModelHit hit;
         hit.m_node = -1;
-        float r = func_00133454(self, &hit, &camPos, (DogVector *)thePos, -1);
+        float r = sceneCollideSegment(self, &hit, &camPos, (DogVector *)thePos, -1);
         if (r >= 0.0f && r <= 1.0f) {
             score -= -1000000.0f;
         }

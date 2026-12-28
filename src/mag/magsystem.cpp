@@ -322,7 +322,7 @@ void MagSystem::setDisplay384()
 void MagSystem::initSceneState()
 {
     init();
-    m_scene.func_00131840();
+    m_scene.initContext();
 }
 
 // 0x00117DFC
@@ -582,7 +582,7 @@ void MagSystem::func_00117DFC()
 // 0x00117E18: starts the scene and the vsync semaphore.
 void MagSystem::start()
 {
-    m_scene.func_00131A28();
+    m_scene.initCommonResources();
     SemaParam param;
     param.maxCount = 0x7FFFFFFF;
     param.initCount = 0;
@@ -591,7 +591,7 @@ void MagSystem::start()
     ASSERT(m_v_sema >= 0);
     sceGsSyncVCallback(vsyncHandler);
     D_006E9800.check(0);
-    m_scene.func_00131B90(&m_draw);
+    m_scene.init(&m_draw);
 }
 
 // 0x00117EC0
@@ -774,7 +774,7 @@ void MagSystem::setPlayer(int theNo, int theType)
         type = 0;
         break;
     }
-    m_scene.func_001316B8(theNo, type);
+    m_scene.setPcActor(theNo, type);
     m_vibrate = func_00103484();
 }
 
@@ -782,7 +782,7 @@ void MagSystem::setPlayer(int theNo, int theType)
 void MagSystem::setBwnActor(int theA, int theB)
 {
     m_unk97A64 = theA;
-    m_scene.func_00131790(theA, theB);
+    m_scene.setBwnActor(theA, theB);
 }
 
 // 0x0011828C: a frame without the scene.
@@ -928,7 +928,7 @@ void MagSystem::update()
     m_pad[0].update();
     m_pad[1].update();
     func_00181204(&D_007B40C0, m_frame & 1);
-    m_scene.func_001327DC(&m_pad[0], &m_pad[1]);
+    m_scene.update(&m_pad[0], &m_pad[1]);
     func_0017F200(&D_007B2580);
     beginDraw();
     m_scene.func_0013BCC0(&m_draw, &m_db, m_frame);
@@ -1916,7 +1916,7 @@ void MagSystem::setActorRot(int theNo, const float *theRot)
 // 0x0011948C
 void MagSystem::termWorld()
 {
-    m_scene.func_0013604C();
+    m_scene.termWorld();
 }
 
 // The chapter packs D_002961A8 (.data, still asm) points to; a file-scope

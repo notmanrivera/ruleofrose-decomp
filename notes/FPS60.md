@@ -23,7 +23,7 @@ such test.
 
 ## B: one step, two pictures
 
-`MagSystem::update` runs the logic (`func_001327DC`) and then the draw
+`MagSystem::update` runs the logic (`update`) and then the draw
 (`func_0013BCC0`). After the draw, hold its packet, draw once more with the
 *half* data, show the half for one vsync and the full picture for the next.
 The full picture comes 1/60 s later than today.

@@ -42,12 +42,12 @@ extern "C" void func_00130258(MagLifeWindow *w, int a, int b, const char *str, i
 extern const char D_002ED4B8[];
 extern "C" void live__10MagLifeBwn(MagLifeBwn *);
 extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *);
-extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
+extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern BedMemory D_006E9800;
 extern "C" void func_00138804(MagScene *);
 void pbookHeapDestroy();                 // unk/MnuPBook.cpp
 class MagScene;
-extern "C" void func_001311F4(MagScene *, int *);
+extern "C" void processFadeRequest(MagScene *, int *);
 struct MagLifeTest : public MagLifeHead {
     unsigned char m_unk30[0x50];
     int m_unk80;
@@ -75,11 +75,11 @@ extern "C" void func_0012FEF8(MagLifeWindow *w, int a, int b, int c);
 extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *, DogActor *, int, int);
 extern "C" void setActor__10MagLifeBwnP8DogActorii(MagLifeBwn *theBwn, DogActor *theActor, int theNo, int theType);
 extern "C" void func_0011DD40(MagLifePC *);
-extern "C" void func_00132430(MagScene *self, int theNo);
+extern "C" void scenePlayFootstep(MagScene *self, int theNo);
 extern "C" void transform__11DogEntityEx(void *theCamera);
 extern const char D_002ED570[];
 extern const char D_002ED580[];
-extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
+extern "C" void sceneChangeMotion(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
 extern "C" void func_0013F07C(MagScene *self, int theA);
 // func_00219A98 (mw/i3d.h) takes just the picture; the alias updatePicture
 // that stood here was this file's own name for it.
@@ -100,17 +100,17 @@ extern "C" void requestFadeIn(MagScene *arg0, int arg1, int arg2, int arg3)
     arr[1] = 2;
     arr[2] = arg1;
     arr[5] = arg2;
-    func_001311F4(arg0, arr);
+    processFadeRequest(arg0, arr);
 }
 
-extern "C" void func_001311BC(MagScene *arg0, int arg1, int arg2, int arg3)
+extern "C" void requestFadeOut(MagScene *arg0, int arg1, int arg2, int arg3)
 {
     int arr[8];
     arr[0] = arg3 ? 4 : 0;
     arr[1] = 6;
     arr[2] = arg1;
     arr[5] = arg2;
-    func_001311F4(arg0, arr);
+    processFadeRequest(arg0, arr);
 }
 
 // D_002ED478: the end of mag/maglifetest's .rodata now (config/splits_manual.tsv)
@@ -129,20 +129,20 @@ struct MagFadeReq24 {
     int m_unk14;
 };
 
-extern "C" void func_001311F4(MagScene *self, int *theParam)
+extern "C" void processFadeRequest(MagScene *self, int *theParam)
 {
     MagFadeReq24 *req = (MagFadeReq24 *)theParam;
     int curType = self->m_fade_type;
     switch (req->m_cmd) {
     case 2:
     case 3:
-        if (func_00131550(self) == 3) {
+        if (getFadeState(self) == 3) {
             return;
         }
         break;
     case 6:
     case 7:
-        if (func_00131550(self) == 4) {
+        if (getFadeState(self) == 4) {
             return;
         }
         break;
@@ -234,7 +234,7 @@ extern "C" void func_001311F4(MagScene *self, int *theParam)
     }
 }
 
-extern "C" int func_00131550(MagScene *self)
+extern "C" int getFadeState(MagScene *self)
 {
     int mode;
     switch (self->m_fade_type) {
@@ -267,13 +267,13 @@ extern "C" int func_00131550(MagScene *self)
     return 0;
 }
 
-extern "C" int func_00131608(MagScene *self)
+extern "C" int sceneGetFadeTime(MagScene *self)
 {
     return self->m_color_fader.m_time;
 }
 
 
-extern "C" void func_00131618(MagScene *arg0, float fparg0)
+extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0)
 {
     arg0->m_shadow_view.m_unk04 = fparg0;
     arg0->m_shadow_view.m_dist = arg0->m_view.m_dist;
@@ -286,7 +286,7 @@ extern "C" int func_0013164C(MagScene *self)
 }
 
 
-extern "C" int func_0013166C(MagScene *self, int theA, int theB)
+extern "C" int scenePcMessage(MagScene *self, int theA, int theB)
 {
     return message__9MagLifePCiiPv(&self->m_pc, theA, theB, 0);
 }
@@ -298,7 +298,7 @@ extern "C" void func_00131690(MagScene *self, int theA, int theB)
 }
 
 
-void MagScene::func_001316B8(int theNo, int theType)
+void MagScene::setPcActor(int theNo, int theType)
 {
     BedSubMode *sub = &m_sub_mode;
     m_pc_actor_no = theNo;
@@ -317,7 +317,7 @@ void MagScene::func_001316B8(int theNo, int theType)
 }
 
 
-void MagScene::func_00131790(int theNo, int theType)
+void MagScene::setBwnActor(int theNo, int theType)
 {
     m_bwn_actor_no = theNo;
     if (theNo >= 0) {
@@ -339,7 +339,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED500);
 extern "C" void func_0021A120(void *);
 extern unsigned int D_002ED500[];
 
-void MagScene::func_00131840()
+void MagScene::initContext()
 {
     func_0021A120(&m_fogBlock.m_cur);
     m_fogBlock.m_base = m_fogBlock.m_from = m_fogBlock.m_to = m_fogBlock.m_cur;
@@ -362,7 +362,7 @@ void MagScene::func_00131840()
 extern "C" int func_00137330(MagScene *);
 extern "C" Tm2Picture *func_00104E64(Tm2Header *h, int theN);
 
-void MagScene::func_00131A28()
+void MagScene::initCommonResources()
 {
     func_00137330(this);
     tag_I3dTexInfo_s *texInfo = m_tex_info.m_tex_info;
@@ -389,7 +389,7 @@ extern const MagViewParam D_002ED538;
 extern "C" int func_00191588(S2dMes *, DogTexInfo *);
 void pbookHeapCreate();                  // unk/MnuPBook.cpp
 
-int MagScene::func_00131B90(I3dDraw *theDraw)
+int MagScene::init(I3dDraw *theDraw)
 {
     m_view = D_002ED538;
     m_shadow_view = D_002ED538;
@@ -432,7 +432,7 @@ int MagScene::func_00131B90(I3dDraw *theDraw)
 void func_00131F6C(void) {
 }
 
-extern "C" void func_00131F74(MagScene *self)
+extern "C" void sceneTerm(MagScene *self)
 {
     func_00176C50((EffMan *)self->m_eff_man);
     ((S2dMan *)self->m_s2d_man)->close();
@@ -466,7 +466,7 @@ static inline bool isAliveModel2048(const DogModel *m)
     return m->m_i3r_root != 0;
 }
 
-extern "C" void func_00132048(MagScene *self)
+extern "C" void sceneTurnBillboards(MagScene *self)
 {
     for (int i = 0; i < 4; i++) {
         DogModel *model = &self->getMap(i)->m_model0;
@@ -519,7 +519,7 @@ extern "C" void func_00132048(MagScene *self)
     }
 }
 
-extern "C" void func_0013233C(MagScene *self)
+extern "C" void sceneLiveBwn(MagScene *self)
 {
     MagLifeBwn *bwn = &self->m_bwn;
     if (bwn->m_actor) {
@@ -548,7 +548,7 @@ static inline SctGroup *getSctGroup(SctLayer *layer, int idx)
     return g;
 }
 
-extern "C" void func_00132430(MagScene *self, int theNo)
+extern "C" void scenePlayFootstep(MagScene *self, int theNo)
 {
 #line 887
     ASSERT_S(self->m_actor_snd[theNo], "m_actor_snd[theNo]");
@@ -587,7 +587,7 @@ extern "C" void func_00132430(MagScene *self, int theNo)
     }
 }
 
-extern "C" void func_00132430(MagScene *self, int);
+extern "C" void scenePlayFootstep(MagScene *self, int);
 static inline bool isAliveModel2(const DogModel *m)
 {
     if (m->m_i3r_root) {
@@ -595,7 +595,7 @@ static inline bool isAliveModel2(const DogModel *m)
     }
     return m->m_i3r_root != 0;
 }
-extern "C" void func_0013262C(MagScene *self, int theA)
+extern "C" void sceneUpdateActors(MagScene *self, int theA)
 {
     for (int i = 0; i < 128; i++) {
         if (isAliveModel2(&self->m_actor[i])) {
@@ -603,7 +603,7 @@ extern "C" void func_0013262C(MagScene *self, int theA)
                 if (!(self->m_unk29120[i] & 8)) {
                     self->m_actor[i].updateMotion();
                     if (self->m_actor_snd[i]) {
-                        func_00132430(self, i);
+                        scenePlayFootstep(self, i);
                     }
                 }
             } else if (self->m_unk29120[i] & 8) {
@@ -614,7 +614,7 @@ extern "C" void func_0013262C(MagScene *self, int theA)
 }
 
 
-extern "C" void func_00132744(MagScene *self)
+extern "C" void scenePushMode8(MagScene *self)
 {
     BedSubMode *sub = &self->m_sub_mode;
     int mode = 8;
@@ -624,13 +624,13 @@ extern "C" void func_00132744(MagScene *self)
 }
 
 
-extern "C" void func_00132784(MagScene *self)
+extern "C" void scenePopMode(MagScene *self)
 {
     self->m_sub_mode.pop();
 }
 
 
-extern "C" void func_001327A0(MagScene *self, BedPad *, BedPad *)
+extern "C" void sceneUpdateMode8(MagScene *self, BedPad *, BedPad *)
 {
     self->m_life_man.live(4);
     transform__11DogEntityEx(&self->m_camera);
@@ -672,7 +672,7 @@ static inline void setEntityPos(DogEntity *e, float x, float y, float z)
 // plays, 2 waits until no window is open, 3 opens a menu (7 runs it, 4 closes
 // it), 5 waits for the system message, 6 follows func_0011AF10's count with
 // the camera above the player, 9 is magscenedebug's mode.
-void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
+void MagScene::update(BedPad *thePad0, BedPad *thePad1)
 {
 #ifdef ROR_ENHANCE
     if (ror_enhance_photo_frame(this) || ror_enhance_film_frame(this)) return;
@@ -683,17 +683,17 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
     if (mode == 9) {
         func_0014313C(*thePad0, *thePad1);
     } else if (mode == 8) {
-        func_001327A0(this, thePad0, thePad1);
+        sceneUpdateMode8(this, thePad0, thePad1);
     } else if (mode == 0) {
         sceneStepFog(this);
         func_0017772C((EffMan *)m_eff_man);
         m_life_man.live(2);
         m_pc.live();
-        func_0013233C(this);
-        func_0013262C(this, 0);
+        sceneLiveBwn(this);
+        sceneUpdateActors(this, 0);
         sceneUpdateCamera(this);
         transform__11DogEntityEx(&m_camera);
-        func_00132048(this);
+        sceneTurnBillboards(this);
         sceneTurnTenkyu(this);
         func_00140C68(this);
         if (m_pc.getActor()) {
@@ -757,8 +757,8 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         if (m_bwn.m_actor) {
             MagLifeBwnCtrl__vfunc_09(&m_bwn_ctrl, thePad1);
         }
-        func_0013233C(this);
-        func_0013262C(this, 0);
+        sceneLiveBwn(this);
+        sceneUpdateActors(this, 0);
         sceneUpdateCamera(this);
 #ifdef ROR_ENHANCE
         ror_enhance_camera(this);
@@ -767,7 +767,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
 #ifdef ROR_ENHANCE
         ror_enhance_find(this);
 #endif
-        func_00132048(this);
+        sceneTurnBillboards(this);
         sceneTurnTenkyu(this);
         func_00140C68(this);
     } else if (mode == 3) {
@@ -786,14 +786,14 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
                 arr[1] = 6;
                 arr[2] = t;
                 arr[5] = 7;
-                func_001311F4(this, arr);
+                processFadeRequest(this, arr);
                 m_sub_mode.m_step = 1;
             } else {
                 done = 1;
             }
         }
         if (!done) {
-            if (func_00131550(this) >= 5) {
+            if (getFadeState(this) >= 5) {
                 done = 1;
             }
         }
@@ -803,7 +803,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         }
     } else if (mode == 7) {
         m_life_man.live(1);
-        func_0013262C(this, 1);
+        sceneUpdateActors(this, 1);
 #line 1350
         ASSERT_S(m_pMenuBase, "m_pMenuBase");
         if (m_pMenuBase) {
@@ -815,7 +815,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
                     arr[0] = 0;
                     arr[1] = 1;
                     arr[5] = 7;
-                    func_001311F4(this, arr);
+                    processFadeRequest(this, arr);
                 }
                 if (m_menu_no == 0x1000B) {
                     func_0013F130();
@@ -827,8 +827,8 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         sceneStepFog(this);
         m_life_man.live(1);
         m_pc.live();
-        func_0013233C(this);
-        func_0013262C(this, 0);
+        sceneLiveBwn(this);
+        sceneUpdateActors(this, 0);
         sceneTurnTenkyu(this);
         func_00140C68(this);
         if (m_sub_mode.m_unk08 == 0x10007) {
@@ -841,7 +841,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
                 arr[1] = 2;
                 arr[2] = t;
                 arr[5] = 7;
-                func_001311F4(this, arr);
+                processFadeRequest(this, arr);
                 m_sub_mode.m_step = 1;
             } else {
                 done = 1;
@@ -851,12 +851,12 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
             }
         }
         if (!done) {
-            if (func_00131550(this) >= 5) {
+            if (getFadeState(this) >= 5) {
                 int arr[8];
                 arr[0] = 0;
                 arr[1] = 0;
                 arr[5] = 7;
-                func_001311F4(this, arr);
+                processFadeRequest(this, arr);
                 done = 1;
             }
         }
@@ -870,7 +870,7 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         sceneTurnTenkyu(this);
         func_00140C68(this);
         m_pc.live();
-        func_0013262C(this, 1);
+        sceneUpdateActors(this, 1);
 #line 1445
         ASSERT_S(m_sys_msg_window >= 0, "m_sys_msg_window >= 0");
         unsigned int repeat = thePad0->m_repeat;
@@ -893,13 +893,13 @@ void MagScene::func_001327DC(BedPad *thePad0, BedPad *thePad1)
         }
         sceneUpdateCamera(this);
         transform__11DogEntityEx(&m_camera);
-        func_00132048(this);
+        sceneTurnBillboards(this);
         sceneTurnTenkyu(this);
         func_00140C68(this);
     }
 }
 
-extern "C" int func_00133090(MagScene *self, DogActor *thePtr)
+extern "C" int sceneGetActorNo(MagScene *self, DogActor *thePtr)
 {
 #line 1495
     ASSERT(thePtr);
@@ -907,7 +907,7 @@ extern "C" int func_00133090(MagScene *self, DogActor *thePtr)
 }
 
 
-extern "C" int func_001330F4(MagScene *self, int theNo)
+extern "C" int sceneGetMotionNo(MagScene *self, int theNo)
 {
     DogMotionBlend *m = &self->m_actor[theNo].m_motion_now;
     int r;
@@ -920,7 +920,7 @@ extern "C" int func_001330F4(MagScene *self, int theNo)
 }
 
 
-extern "C" void func_00133144(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD)
+extern "C" void scenePlayMotion(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD)
 {
     if (theA >= 0) {
         self->m_actor[theNo].setInterpolation(theA);
@@ -931,7 +931,7 @@ extern "C" void func_00133144(MagScene *self, int theNo, int theID, int theA, in
     actor->m_motion_flag[1] = theB & 0xFF;
 }
 
-extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD)
+extern "C" void sceneChangeMotion(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD)
 {
     if (theA >= 0) {
         self->m_actor[theNo].setInterpolation(theA);
@@ -939,20 +939,20 @@ extern "C" void func_001331F4(MagScene *self, int theNo, int theID, int theA, in
     self->m_actor[theNo].changeMotion(theID, theB >> 8, theD, theB & 0xFF, -1);
 }
 
-extern "C" void func_00133288(MagScene *self, int theNo, const char *theName, int theA, int theB, int theC, float theD)
+extern "C" void scenePlayMotionByName(MagScene *self, int theNo, const char *theName, int theA, int theB, int theC, float theD)
 {
     int id = self->m_actor[theNo].getMotionNoByFullName(theName);
     if (id >= 0) {
-        func_00133144(self, theNo, id, theA, theB, theC, theD);
+        scenePlayMotion(self, theNo, id, theA, theB, theC, theD);
     }
 }
 
 
-extern "C" void func_00133324(MagScene *self, int theNo, const char *theName, int theA, int theB, int theC, float theD)
+extern "C" void sceneChangeMotionByName(MagScene *self, int theNo, const char *theName, int theA, int theB, int theC, float theD)
 {
     int id = self->m_actor[theNo].getMotionNoByFullName(theName);
     if (id >= 0) {
-        func_001331F4(self, theNo, id, theA, theB, theC, theD);
+        sceneChangeMotion(self, theNo, id, theA, theB, theC, theD);
     }
 }
 
@@ -963,7 +963,7 @@ extern "C" void sceneSetMotionSpeed(MagScene *self, int theNo, float theSpeed)
 }
 
 
-extern "C" float func_001333E4(MagScene *self, int theNo, int theID)
+extern "C" float sceneGetMotionLength(MagScene *self, int theNo, int theID)
 {
     if (theID < 0) {
         theID = self->m_actor[theNo].m_motion_now.getMainMotionNo();
@@ -972,13 +972,13 @@ extern "C" float func_001333E4(MagScene *self, int theNo, int theID)
 }
 
 
-extern "C" float func_00133440(MagScene *self, int theNo)
+extern "C" float sceneGetMotionSpeed(MagScene *self, int theNo)
 {
     return self->m_actor[theNo].m_motion_now.m_main.m_speed;
 }
 
 
-extern "C" float func_00133A0C(MagScene *, DogModelHit *, const DogVector &, const DogVector &);
+extern "C" float privateColliSegment(MagScene *, DogModelHit *, const DogVector &, const DogVector &);
 static inline bool isAliveModel3454(const DogModel *m)
 {
     if (m->m_i3r_root) {
@@ -987,10 +987,10 @@ static inline bool isAliveModel3454(const DogModel *m)
     return m->m_i3r_root != 0;
 }
 
-extern "C" float func_00133454(MagScene *self, DogModelHit *theHit, DogVector *theFrom, DogVector *theTo, int theNo)
+extern "C" float sceneCollideSegment(MagScene *self, DogModelHit *theHit, DogVector *theFrom, DogVector *theTo, int theNo)
 {
     if (theTo->m_y == 0.0f) {
-        float ret = func_00133A0C(self, theHit, *theFrom, *theTo);
+        float ret = privateColliSegment(self, theHit, *theFrom, *theTo);
         if (ret >= 0.0f) {
             return ret;
         }
@@ -1017,7 +1017,7 @@ extern "C" float func_00133454(MagScene *self, DogModelHit *theHit, DogVector *t
     return -1.0f;
 }
 
-extern "C" float func_00133B80(MagScene *, DogModelHit *, const float *, float);
+extern "C" float privateColliSphere(MagScene *, DogModelHit *, const float *, float);
 static inline bool modelIsAlive(DogModel *m)
 {
     if (m->m_i3r_root) {
@@ -1026,12 +1026,12 @@ static inline bool modelIsAlive(DogModel *m)
     return m->m_i3r_root != 0;
 }
 
-extern "C" float func_00133658(MagScene *self, DogModelHit *arg1, const float *arg2, float fparg0)
+extern "C" float sceneCollideSphere(MagScene *self, DogModelHit *arg1, const float *arg2, float fparg0)
 {
     if (fparg0 <= 0.0f) {
         return -1.0f;
     }
-    float ret = func_00133B80(self, arg1, arg2, fparg0);
+    float ret = privateColliSphere(self, arg1, arg2, fparg0);
     if (ret >= 0.0f) {
         return ret;
     }
@@ -1044,11 +1044,11 @@ extern "C" float func_00133658(MagScene *self, DogModelHit *arg1, const float *a
     return self->m_map[0].m_model2.collideSphere(arg1, arg2, fparg0);
 }
 
-extern "C" float func_0013377C(MagScene *self, DogVector *arg1, DogVector *arg2)
+extern "C" float sceneGetHitY(MagScene *self, DogVector *arg1, DogVector *arg2)
 {
     DogModelHit hit;
     hit.m_node = -1;
-    float r = func_00133454(self, &hit, arg1, arg2, 0);
+    float r = sceneCollideSegment(self, &hit, arg1, arg2, 0);
     if (0.0f <= r && r <= 1.0f) {
         return arg1->m_y + arg2->m_y * r;
     }
@@ -1056,7 +1056,7 @@ extern "C" float func_0013377C(MagScene *self, DogVector *arg1, DogVector *arg2)
 }
 
 extern "C" float fabsf(float);
-extern "C" float func_0013386C(MagScene *self, DogModelHit *theHit, const float *thePos, float theH, float inR)
+extern "C" float privateColliCylinder(MagScene *self, DogModelHit *theHit, const float *thePos, float theH, float inR)
 {
     // Preserve the radius input in f21; f22/f23 hold the two loop invariants.
     register float theR PS2_REG("$f21") = inR;
@@ -1099,7 +1099,7 @@ extern "C" float func_0013386C(MagScene *self, DogModelHit *theHit, const float 
 extern "C" float func_00234050(const DogVector *, const DogVector *, const DogVector *, const DogVector *, float *, float *);
 void vecNormalize(float *v);
 extern "C" float fabsf(float);
-extern "C" float func_00133A0C(MagScene *self, DogModelHit *theHit, const DogVector &theP, const DogVector &theD)
+extern "C" float privateColliSegment(MagScene *self, DogModelHit *theHit, const DogVector &theP, const DogVector &theD)
 {
 #line 1740
     ASSERT(theD.m_y == 0.0f);
@@ -1134,7 +1134,7 @@ extern "C" float func_00133A0C(MagScene *self, DogModelHit *theHit, const DogVec
 }
 
 extern "C" float fabsf(float);
-extern "C" float func_00133B80(MagScene *self, DogModelHit *theHit, const float *thePos, float theR)
+extern "C" float privateColliSphere(MagScene *self, DogModelHit *theHit, const float *thePos, float theR)
 {
 #line 1794
     ASSERT(theR > 0.0f);
@@ -1168,7 +1168,7 @@ extern "C" float func_00133B80(MagScene *self, DogModelHit *theHit, const float 
     return -1.0f;
 }
 
-extern "C" float func_0013386C(MagScene *, DogModelHit *, const float *, float, float);
+extern "C" float privateColliCylinder(MagScene *, DogModelHit *, const float *, float, float);
 static inline bool isAliveModel(const DogModel *m)
 {
     if (m->m_i3r_root) {
@@ -1177,9 +1177,9 @@ static inline bool isAliveModel(const DogModel *m)
     return m->m_i3r_root != 0;
 }
 
-extern "C" float func_00133D10(MagScene *self, const float *theFrom, const float *theTo, int theNo, float theRadius, DogModelHit *theHit)
+extern "C" float sceneCollideWall(MagScene *self, const float *theFrom, const float *theTo, int theNo, float theRadius, DogModelHit *theHit)
 {
-    float ret = func_0013386C(self, theHit, theFrom, theTo[1], theRadius);
+    float ret = privateColliCylinder(self, theHit, theFrom, theTo[1], theRadius);
     if (ret >= 0.0f) {
         return ret;
     }
@@ -1837,7 +1837,7 @@ extern "C" void func_00135DCC(MagScene *self)
 }
 
 
-extern "C" int func_00135E20(MagPrivateColli *theColli, const float *theP1, const float *theP2)
+extern "C" int addPrivateColli(MagPrivateColli *theColli, const float *theP1, const float *theP2)
 {
 #line 2740
     ASSERT(theP1);
@@ -1863,7 +1863,7 @@ extern "C" int func_00135E20(MagPrivateColli *theColli, const float *theP1, cons
 }
 
 #define MAX_PRIVATE_COLLI 256
-extern "C" void func_00135F44(MagPrivateColli *theColli, int theID)
+extern "C" void removePrivateColli(MagPrivateColli *theColli, int theID)
 {
 #line 2773
     ASSERT(theID >= 0 && theID < MAX_PRIVATE_COLLI);
@@ -1871,7 +1871,7 @@ extern "C" void func_00135F44(MagPrivateColli *theColli, int theID)
     p->m_p1.m_y = p->m_p2.m_y = 0.0f;
 }
 
-extern "C" void func_00135FA4(MagScene *self)
+extern "C" void sceneResetForMap(MagScene *self)
 {
     for (int i = 0; i < 256; i++) {
         self->m_private_colli[i].m_p1.m_y = self->m_private_colli[i].m_p2.m_y = 0.0f;
@@ -1884,7 +1884,7 @@ extern "C" void func_00135FA4(MagScene *self)
     func_0012AB18(self->getBwnCtrl());
 }
 
-void MagScene::func_0013604C()
+void MagScene::termWorld()
 {
     MagLifeBwnCtrl *ctrl = getBwnCtrl();
     ctrl->setMission(MISSION_NONE);

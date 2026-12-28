@@ -50,8 +50,8 @@ extern "C" int func_001ADCD8(MnuBoard *, const BedPad *);
 extern "C" int func_001ADDD0(MnuBoard *, const BedPad *);
 
 extern "C" void requestFadeIn(MagScene *, int, int, int);
-extern "C" void func_001311BC(MagScene *, int, int, int);
-extern "C" int func_00131550(MagScene *);
+extern "C" void requestFadeOut(MagScene *, int, int, int);
+extern "C" int getFadeState(MagScene *);
 extern "C" void func_0018330C(MnuMsgWin *);
 extern "C" void func_0018BB8C(MnuRpk *);
 extern "C" void func_0018BC18(MnuRpk *, int);
@@ -782,13 +782,13 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
     case 5:
         self->m_unk4DB8++;
         if (self->m_unk4DB8 >= D_002A8418[self->m_unk4DBC]) {
-            func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
             self->m_unk4DB8 = 0;
             self->m_subStep = 6;
         }
         break;
     case 6: {
-        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        int ready = getFadeState(&((MagSystem *)self->m_sys)->m_scene) >= 5;
         if (ready == 1) {
             self->m_rpk.setSprVis10(D_002A8408[self->m_unk4DBC], 0);
             self->m_unk4DB8 = 0;
@@ -803,7 +803,7 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
         break;
     }
     case 7: {
-        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        int ready = getFadeState(&((MagSystem *)self->m_sys)->m_scene) >= 5;
         if (ready == 1) {
             MnuRpk *rpk = &self->m_rpk;
             rpk->setSprVis10(6, 0);
@@ -942,7 +942,7 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
             self->m_unk4DB8 = 0;
             self->m_subStep = 24;
             sndStartFadeOut(&D_007B2580, 7);
-            func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         } else if ((padTriggerU(pad) >> 3) & 1) {
             MnuRpk *rpk = &self->m_rpk;
             self->m_subStep = 28;
@@ -1013,7 +1013,7 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
         if ((*idleFrames)++ >= 0x708) {
             self->m_unk4DB8 = 0;
             sndStartFadeOut(&D_007B2580, 7);
-            func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
             self->m_subStep = 18;
             break;
         }
@@ -1093,10 +1093,10 @@ extern "C" int func_001AA248(MnuTitle *self, const BedPad *pad)
     }
     case 28:
         self->m_subStep = 29;
-        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         break;
     case 29: {
-        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        int ready = getFadeState(&((MagSystem *)self->m_sys)->m_scene) >= 5;
         if (ready == 1) {
             if (self->m_cursor[menu] == ready) {
                 if (self->m_streamId >= 0) {
@@ -1221,10 +1221,10 @@ extern "C" int func_001AA7D0(MnuTitle *self, const BedPad *pad)
     }
     case 28:
         self->m_subStep = 29;
-        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         break;
     case 29: {
-        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        int ready = getFadeState(&((MagSystem *)self->m_sys)->m_scene) >= 5;
         if (ready == 1) {
             result = 1;
             self->m_rpk.m_sprTbl[7].m_vis10 = 0;
@@ -1300,10 +1300,10 @@ extern "C" int func_001AABB4(MnuTitle *self, const BedPad *pad)
         func_001A13F0(&self->m_mcd);
         self->m_subStep = 4;
         self->m_unk4DBC = 0;
-        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+        requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
         return 0;
     case 4: {
-        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        int ready = getFadeState(&((MagSystem *)self->m_sys)->m_scene) >= 5;
         if (ready == 1) {
             MnuRpk *rpk = &self->m_rpk;
             rpk->m_sprTbl[6].m_vis10 = ready;
@@ -1339,13 +1339,13 @@ extern "C" int func_001AABB4(MnuTitle *self, const BedPad *pad)
             self->m_subStep = 28;
             func_0018C4D8(&self->m_rpk, 8, 2);
             func_0017F8FC(&D_007B2580, 4);
-            func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
+            requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
             self->m_unk4DB8 = 0;
         }
         break;
     }
     case 28: {
-        bool ready = !(func_00131550(&((MagSystem *)self->m_sys)->m_scene) < 5);
+        bool ready = !(getFadeState(&((MagSystem *)self->m_sys)->m_scene) < 5);
         if (ready == true) {
             self->m_unk56EC = ready;
             result = 1;
@@ -1818,7 +1818,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         break;
     case 6: {
         register int next PS2_REG("$16") = 7;
-        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
+        requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 0xF, 7, 0);
         register MagSystem *system PS2_REG("$4") = &D_006E9840;
         func_0013511C(&system->m_scene, self->m_winId, 0xF, 0, 0x80);
         func_001C5240(&D_007812C0, 4, 0xF);
@@ -1826,7 +1826,7 @@ extern "C" int func_001AB720(MnuOpt *self, const BedPad *pad)
         // fall through
     }
     case 7: {
-        int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+        int ready = getFadeState(&((MagSystem *)self->m_sys)->m_scene) >= 5;
         if (ready == 1) {
             register MagSystem *system PS2_REG("$16") = &D_006E9840;
             MagScene *scene = &system->m_scene;
@@ -2050,7 +2050,7 @@ extern "C" int func_001AC5B0(MnuOpt *self, const BedPad *pad)
         if (self->m_unk10C4 == 1) {
             result = 1;
         } else {
-            int ready = func_00131550(&((MagSystem *)self->m_sys)->m_scene) >= 5;
+            int ready = getFadeState(&((MagSystem *)self->m_sys)->m_scene) >= 5;
             if (ready == 1) {
                 result = self->m_unk10C4;
             }
@@ -3072,12 +3072,12 @@ update:
     }
     case 6: {
         register int next PS2_REG("$16") = 7;
-        func_001311BC(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_unk168, next, 0);
+        requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, D_007B205C->m_unk168, next, 0);
         self->m_step0 = next;
         break;
     }
     case 7: {
-        bool ready = !(func_00131550(&((MagSystem *)self->m_sys)->m_scene) < 5);
+        bool ready = !(getFadeState(&((MagSystem *)self->m_sys)->m_scene) < 5);
         if (ready == true) {
             self->m_rpk.m_active = 0;
             self->m_step0 = 8;
@@ -3124,7 +3124,7 @@ extern "C" int func_001ADC6C(MnuBoard *arg0, const BedPad *)
     bool ok;
 
     func_0018C068((MnuRpk *)&arg0->m_rpk);
-    ok = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
+    ok = !(getFadeState(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
     if (ok == 1) {
         p = &D_007B2060->m_flags;
         *p = *p | 0x40000000;
@@ -3153,13 +3153,13 @@ extern "C" int func_001ADCD8(MnuBoard *arg0, const BedPad *)
         break;
     case 4: {
         if (arg0->m_unk1098) {
-            int ready = func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) >= 5;
+            int ready = getFadeState(&((MagSystem *)arg0->m_sys)->m_scene) >= 5;
             if (ready == 1) {
                 arg0->m_subStep = 0;
                 ret = arg0->m_unk1098;
             }
         } else {
-            int ready = func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) >= 5;
+            int ready = getFadeState(&((MagSystem *)arg0->m_sys)->m_scene) >= 5;
             if (ready == 1) {
                 arg0->m_subStep = 0;
                 ret = arg0->m_unk1098;
@@ -3199,7 +3199,7 @@ extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
         arg0->m_subStep = 3;
         break;
     case 4: {
-        bool ok = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
+        bool ok = !(getFadeState(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
         if (ok == 1) {
             ret = 1;
             requestFadeIn(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
@@ -3212,7 +3212,7 @@ extern "C" int func_001ADDD0(MnuBoard *arg0, const BedPad *arg1)
     }
     if ((padTriggerU(arg1) >> BEDPAD_BIT_CIRCLE) & 1) {
         step = 4;
-        func_001311BC(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
+        requestFadeOut(&((MagSystem *)arg0->m_sys)->m_scene, 0xF, 7, 0);
         arg0->m_subStep = step;
     }
     return 0;
@@ -3596,12 +3596,12 @@ extern "C" int func_001AE6A0(MnuNow *arg0, int arg1)
         break;
     case 6: {
         int step = 7;
-        func_001311BC(&((MagSystem *)arg0->m_sys)->m_scene, 4, 7, 0);
+        requestFadeOut(&((MagSystem *)arg0->m_sys)->m_scene, 4, 7, 0);
         arg0->m_step0 = step;
     }
     case 7:
     default: {
-        bool ok = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
+        bool ok = !(getFadeState(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
         if (ok == 1) {
             arg0->m_step0 = 0;
             ret = 1;
@@ -3650,10 +3650,10 @@ extern "C" int func_001AE868(MnuNow *arg0, const BedPad *arg1)
     case 3:
         break;
     case 4:
-        func_001311BC(&((MagSystem *)arg0->m_sys)->m_scene, 3, 7, 0);
+        requestFadeOut(&((MagSystem *)arg0->m_sys)->m_scene, 3, 7, 0);
         arg0->m_subStep = 5;
     case 5: {
-        bool ready = !(func_00131550(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
+        bool ready = !(getFadeState(&((MagSystem *)arg0->m_sys)->m_scene) < 5);
         if (ready == 1) {
             ((MagSystem *)arg0->m_sys)->setDisplay448();
             ret = arg0->m_unk908;
@@ -4754,7 +4754,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
         func_001B113C(arg0, arg1);
         break;
     case 6:
-        func_001311BC(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
+        requestFadeOut(&((MagSystem *)arg0->m_unk1B5C)->m_scene, 0xF, 7, 0);
         func_0013511C(D_006E9840.getScene(), arg0->m_winId, 0xF, 0, 0x80);
         {
         int next = 7;
@@ -4767,7 +4767,7 @@ extern "C" int func_001B099C(MnuItem *arg0, BedPad *arg1)
     case 7:
     default:
         {
-            int ready = func_00131550(&((MagSystem *)arg0->m_unk1B5C)->m_scene) >= 5;
+            int ready = getFadeState(&((MagSystem *)arg0->m_unk1B5C)->m_scene) >= 5;
             if (ready == 1) {
                 func_00135594(D_006E9840.getScene(), arg0->m_winId);
                 func_001348B0(D_006E9840.getScene(), arg0->m_winId);
@@ -4838,7 +4838,7 @@ extern int D_002B6E68[2][4];
 
 extern "C" int func_001B113C(MnuItem *arg0, const BedPad *arg1)
 {
-    int ready = func_00131550(&((MagSystem *)arg0->m_unk1B5C)->m_scene) >= 5;
+    int ready = getFadeState(&((MagSystem *)arg0->m_unk1B5C)->m_scene) >= 5;
     if (ready == 1) {
         int *flags = &D_007B2060->m_flags;
         *flags |= 0x40000000;

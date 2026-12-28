@@ -10,7 +10,7 @@ extern const char *D_00298108[];
 extern const char *D_0029812C[];
 struct SctCell;
 void vecTurnY(float *theVec, float theAngle);
-extern "C" float func_00133658(MagScene *, DogModelHit *, const float *, float);
+extern "C" float sceneCollideSphere(MagScene *, DogModelHit *, const float *, float);
 extern const char D_002EBB70[];
 extern "C" void func_001249B4(MagLifeBwn *);
 extern "C" void bwnReturnToFloor(MagLifeBwn *);
@@ -479,7 +479,7 @@ extern "C" int func_0012391C(MagLifeBwn *arg0, DogVector *arg1, const DogVector 
     ((theSize > 0.0f) ? (void)0 : ror_assert(D_002EB870, 0x204, "theSize > 0.0f"));
 
     DogModelHit hit;
-    if (func_00133658(arg0->m_scene, &hit, &pos.m_x, theSize) <= 0.0f) {
+    if (sceneCollideSphere(arg0->m_scene, &hit, &pos.m_x, theSize) <= 0.0f) {
         return 1;
     }
     if (hit.m_normal.m_y >= -0.1f && hit.m_normal.m_y < 0.1f) {

@@ -67,7 +67,7 @@ extern "C" int func_001C9920(GamMan *, int, int, void *, void *);
 extern "C" int func_001C9C1C(GamMan *, unsigned int, int);
 extern "C" void setPlayer__9MagSystemii(void *, int, int);
 extern "C" int setBwnActor__9MagSystemii(void *, int, int);
-extern "C" int func_00135E20(MagPrivateColli *, const float *, const float *);
+extern "C" int addPrivateColli(MagPrivateColli *, const float *, const float *);
 extern "C" void func_001D932C(ObjStat *, int, void *);
 extern "C" void func_001D5BC8(GamMan *, int, unsigned int);
 extern "C" void func_001CA38C(GamMan *, unsigned short, char *, int);
@@ -262,7 +262,7 @@ extern "C" int func_001C7494(GamMan *);
 extern "C" void setCameraMode__9MagSystemiiPi(void *, int, int, int *);
 extern "C" void func_0013D52C(MagScene *, float);
 extern "C" void func_001DB7CC(ObjStat *, float *);
-extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
+extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" void GamSndMan__vfunc_01(void *, int);
 extern "C" void func_001DD3EC(GamTrgMan *, int);
 extern "C" void func_001E4540(GamSndMan *, char *, int);
@@ -1248,7 +1248,7 @@ extern "C" void func_001C4610(GamMan *arg0)
         ObjStat *actor = *it;
         MagScene *scene = D_006E9840.getScene();
         int no = actor->getChrID();
-        func_001331F4(scene, no, 1, 0, 0, 0, 0.016666694f);
+        sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
         ++it;
     }
 }
@@ -1578,7 +1578,7 @@ extern "C" void func_001C541C(GamMan *self, int mode)
 extern "C" int func_001C574C(GamMan *self) throw()
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&D_006E9840);
-    int mode = func_00131550(&system->m_scene);
+    int mode = getFadeState(&system->m_scene);
     if (mode != 0 && mode != 5) {
         if (mode != 2 && mode != 5) {
             return 1;
@@ -2480,7 +2480,7 @@ extern "C" void func_001C7A4C(GamMan *arg0, unsigned short arg1)
         int node = func_0022B3D8(root, p);
         register int equipNo PS2_REG("$5") = arg0->m_pcEquipItemChrID;
         register float duration PS2_REG("$f12") = 0.016666694f;
-        func_001331F4(scene, equipNo, 2, 0, 0, 0, duration);
+        sceneChangeMotion(scene, equipNo, 2, 0, 0, 0, duration);
         sys->attachActor(arg0->m_pcEquipItemChrID, arg0->m_pcChrNo, node);
         if (arg0->m_pcEquipItem == 0xA3E || arg0->m_pcEquipItem == 0xA43) {
             arg0->m_equipNum = func_001C8508(arg0, arg0->m_pcEquipItem);
@@ -3789,7 +3789,7 @@ extern "C" void func_001CAA14(GamMan *self, unsigned short arg1, unsigned int ar
     func_001DB520((FCHRstat *)stat, 3, (void *)&no);
     func_001DB520((FCHRstat *)stat, 0x1000, (void *)&tmp);
     func_001DB7CC(stat, (float *)arg3);
-    func_001331F4(scene, no, 1, 0, 0, 0, 0.016666694f);
+    sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
     if (func_001C96C8(self, arg2) != 0) {
         func_001CB8E4(self, arg2, 0x32, 0);
     }
@@ -3818,7 +3818,7 @@ extern "C" void func_001CABD4(GamMan *self, unsigned short arg1, void *arg2, uns
     func_001DB520((FCHRstat *)stat, 0x1004, (void *)arg2);
     func_001DB520((FCHRstat *)stat, 3, (void *)&no);
     func_001DB7CC(stat, (float *)arg4);
-    func_001331F4(scene, no, 1, 0, 0, 0, 0.016666694f);
+    sceneChangeMotion(scene, no, 1, 0, 0, 0, 0.016666694f);
     if (func_001C96C8(self, arg3) != 0) {
         func_001CB8E4(self, arg3, 0x32, 0);
     }
@@ -4117,14 +4117,14 @@ extern "C" void func_001CB74C(GamMan *self, int theKey, int theOn)
         pair.m_val = -1;
         self->m_unk20B00.push_back(pair);
         if (theKey == (int)0x85FFFE01) {
-            func_0013166C(D_006E9840.getScene(), 14, 0);
+            scenePcMessage(D_006E9840.getScene(), 14, 0);
         }
     } else {
         while (it != last) {
             if ((*it).m_key == theKey) {
                 func_001CBB80((GamMan *)self, theKey);
                 if (theKey == (int)0x85FFFE01) {
-                    func_0013166C(D_006E9840.getScene(), 15, 0);
+                    scenePcMessage(D_006E9840.getScene(), 15, 0);
                 }
                 return;
             }
@@ -4515,7 +4515,7 @@ extern "C" void func_001CC970(GamMan *self, int theOID)
     }
 }
 
-extern "C" void func_00135F44(MagPrivateColli *, int);
+extern "C" void removePrivateColli(MagPrivateColli *, int);
 extern "C" void func_001E2C40(GamSndMan *, int);
 extern "C" void func_001E3698(GamSndMan *, int);
 
@@ -4531,13 +4531,13 @@ extern "C" void func_001CCC30(GamMan *self, int theOID)
     col.m_type = -1;
     func_001D1C80(self, theOID, 0x18, &col);
     if (col.m_type == 5) {
-        func_00135F44(D_006E9840.getScene()->m_private_colli, col.m_edge[0]);
+        removePrivateColli(D_006E9840.getScene()->m_private_colli, col.m_edge[0]);
     } else if (col.m_type == 6) {
         MagPrivateColli *colli = D_006E9840.getScene()->m_private_colli;
-        func_00135F44(colli, col.m_edge[0]);
-        func_00135F44(colli, col.m_edge[1]);
-        func_00135F44(colli, col.m_edge[2]);
-        func_00135F44(colli, col.m_edge[3]);
+        removePrivateColli(colli, col.m_edge[0]);
+        removePrivateColli(colli, col.m_edge[1]);
+        removePrivateColli(colli, col.m_edge[2]);
+        removePrivateColli(colli, col.m_edge[3]);
     }
 
     switch (((unsigned int)theOID >> 28) & 3) {
@@ -5784,7 +5784,7 @@ extern "C" void func_001D080C(GamMan *arg0, unsigned int arg1, int arg2)
         stack[0] = 5;
         stack[1] = 0;
         MagScene *scene = D_006E9840.getScene();
-        stack[6] = func_00135E20(scene->m_private_colli, (const float *)arg2, (const float *)pos2);
+        stack[6] = addPrivateColli(scene->m_private_colli, (const float *)arg2, (const float *)pos2);
         func_001D932C((ObjStat *)actor, 0x18, (void *)stack);
     }
 }
@@ -5836,7 +5836,7 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
         p2[0] = corners[1][0];
         p2[1] = bottom - 1.0f;
         p2[2] = corners[1][1];
-        col.m_edge[0] = func_00135E20(colli, p1, p2);
+        col.m_edge[0] = addPrivateColli(colli, p1, p2);
 
         p1[0] = corners[1][0];
         p1[2] = corners[1][1];
@@ -5844,7 +5844,7 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
         p2[1] = box[1] - box[4] - 1.0f;
         p2[2] = corners[2][1];
         p1[1] = box[1];
-        col.m_edge[1] = func_00135E20(colli, p1, p2);
+        col.m_edge[1] = addPrivateColli(colli, p1, p2);
 
         p1[0] = corners[2][0];
         p1[1] = box[1];
@@ -5852,7 +5852,7 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
         p2[0] = corners[3][0];
         p2[1] = box[1] - box[4] - 1.0f;
         p2[2] = corners[3][1];
-        col.m_edge[2] = func_00135E20(colli, p1, p2);
+        col.m_edge[2] = addPrivateColli(colli, p1, p2);
 
         p1[0] = corners[3][0];
         p1[1] = box[1];
@@ -5860,7 +5860,7 @@ extern "C" void func_001D091C(GamMan *self, unsigned int oid, float *box)
         p1[2] = corners[3][1];
         p2[0] = corners[0][0];
         p2[2] = corners[0][1];
-        col.m_edge[3] = func_00135E20(colli, p1, p2);
+        col.m_edge[3] = addPrivateColli(colli, p1, p2);
 
         func_001D932C(object, 0x1003, corners);
         func_001D89C4(object, box);
@@ -5926,7 +5926,7 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
         p2[0] = x1;
         p2[1] = arg2->m_y - arg2->m_h;
         p2[2] = z1;
-        col.m_id[0] = func_00135E20(colli, (const float *)p1, (const float *)p2);
+        col.m_id[0] = addPrivateColli(colli, (const float *)p1, (const float *)p2);
 
         p1[0] = pts[1][0];
         p1[1] = arg2->m_y;
@@ -5934,7 +5934,7 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
         p2[0] = pts[2][0];
         p2[1] = arg2->m_y - arg2->m_h;
         p2[2] = pts[2][1];
-        col.m_id[1] = func_00135E20(colli, (const float *)p1, (const float *)p2);
+        col.m_id[1] = addPrivateColli(colli, (const float *)p1, (const float *)p2);
 
         p1[0] = pts[2][0];
         p1[1] = arg2->m_y;
@@ -5942,7 +5942,7 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
         p2[0] = pts[3][0];
         p2[1] = arg2->m_y - arg2->m_h;
         p2[2] = pts[3][1];
-        col.m_id[2] = func_00135E20(colli, (const float *)p1, (const float *)p2);
+        col.m_id[2] = addPrivateColli(colli, (const float *)p1, (const float *)p2);
 
         p1[0] = pts[3][0];
         p1[1] = arg2->m_y;
@@ -5950,7 +5950,7 @@ extern "C" void func_001D0C64(GamMan *arg0, unsigned int arg1, GamColliQuad *arg
         p2[0] = pts[0][0];
         p2[1] = arg2->m_y - arg2->m_h;
         p2[2] = pts[0][1];
-        col.m_id[3] = func_00135E20(colli, (const float *)p1, (const float *)p2);
+        col.m_id[3] = addPrivateColli(colli, (const float *)p1, (const float *)p2);
 
         func_001D932C((ObjStat *)actor, 0x1003, (void *)pts);
         p1[0] = pts[0][0];

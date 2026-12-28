@@ -144,16 +144,46 @@ address	name	confidence	their_description
 0x0012f128	MagLifeFader::render	medium	Fader draw
 0x00130de0	MagLifeNoise::setNoiseLevel	medium	Store scalar at object +0x30
 0x00131184	requestFadeIn	high	Request 2, or 2 with bit 4 set: fade in of the picture over arg1 steps; func_001311BC is its fade out [task 34]
-0x001311bc	requestFadeOut	medium	VM fade request: selector 2 fade out (0x1311bc)
-0x001311f4	processFadeRequest	medium	Fade request lifecycle: clear request selector (+0x43700) to -1 on cancel
-0x00131550	getFadeState	high	Query selected fade component; selector -1 means no fade
-0x00131840	MagScene::initContext	medium	mode-context-init
-0x00131a28	MagScene::initCommonResources	medium	mode-common-resources-init
-0x0013262c	MagScene::updateActors	high	Conditional update across 128 slots (stride 0x4D0, flags +0x29120)
-0x001327dc	MagScene::updateNormal	medium	State 1 normal-update branch of the mode (0x6FBD80)
+0x001311bc	requestFadeOut	high	Fade request 6: fade out over some frames; requestFadeIn is its twin [task 37]
+0x001311f4	processFadeRequest	high	Applies a fade request to the colour or the keyhole fader; 0 ends the fade [task 37]
+0x00131550	getFadeState	high	0 none, 2 held, 3 fading in, 4 fading out, 5 faded in, 6 faded out [task 37]
+0x00131608	sceneGetFadeTime	high	Frames since the colour fade started [task 37]
+0x00131618	sceneSetFarClip	medium	m_unk04 of both views; the sky is drawn with 100000 there and maps give m_viewDist [task 37]
+0x0013166c	scenePcMessage	high	MagLifePC::message [task 37]
+0x001316b8	MagScene::setPcActor	high	Gives the player an actor and its shadow, mode 1; or takes it, mode 0 [task 37]
+0x00131790	MagScene::setBwnActor	high	The same for Brown and its controller [task 37]
+0x00131840	MagScene::initContext	high	Fog, lights, life manager, texture list, shadow01 and empty map slots [task 37]
+0x00131a28	MagScene::initCommonResources	high	Loads the common pack and gives the four window pages their pictures [task 37]
+0x00131b90	MagScene::init	high	Start: views, player, Brown, background, noise, bars, fader, message sprites, effects, 2D [task 37]
+0x00131f74	sceneTerm	high	Its end: effects, 2D, font, actors, maps, textures, lives [task 37]
+0x00132048	sceneTurnBillboards	high	Turns the map nodes flagged 1 or 2 to the camera, whole or around y [task 37]
+0x0013233c	sceneLiveBwn	high	Brown's and its controller's step; no shadow when 250 above or below the player [task 37]
+0x00132430	scenePlayFootstep	high	When the motion's event says so, the step sound of the floor under an actor [task 37]
+0x0013262c	sceneUpdateActors	high	DogActor::updateMotion of the 128 actors, with or without flag 8 (R33: MagScene::updateActors) [task 37]
+0x00132744	scenePushMode8	high	Sub mode 8, only lives of mask 4 and the camera, while S2dMan opens a film [task 37]
+0x00132784	scenePopMode	high	Back to the sub mode before it [task 37]
+0x001327a0	sceneUpdateMode8	high	One step of that mode [task 37]
+0x001327dc	MagScene::update	high	One step of the scene, by its sub mode (R33: MagScene::updateNormal) [task 37]
+0x00133090	sceneGetActorNo	high	Index of an actor in m_actor [task 37]
+0x001330f4	sceneGetMotionNo	high	An actor's main motion, its complement when stopped [task 37]
+0x00133144	scenePlayMotion	high	DogActor::playMotion of an actor, with a blend length [task 37]
+0x001331f4	sceneChangeMotion	high	DogActor::changeMotion of an actor [task 37]
+0x00133288	scenePlayMotionByName	high	scenePlayMotion with a motion's name [task 37]
+0x00133324	sceneChangeMotionByName	high	sceneChangeMotion with a motion's name [task 37]
 0x001333c0	sceneSetMotionSpeed	high	Main speed of an actor's motion, given in frames per second (times 1/60) [task 34]
-0x00133454	MagScene::collideSegment	high	World segment query: pick active collision background (+0x29890) and query
-0x00133d10	MagScene::collideWall	high	World cylinder query (negative-Y vertical cylinder with radius)
+0x001333e4	sceneGetMotionLength	high	Length of an actor's motion, the one playing when below 0 [task 37]
+0x00133440	sceneGetMotionSpeed	high	Speed of an actor's main motion [task 37]
+0x00133454	sceneCollideSegment	high	Where a segment first meets the maps or the private walls, 0 to 1; -1 none (R33: MagScene::collideSegment) [task 37]
+0x00133658	sceneCollideSphere	high	Whether a sphere touches map 0 or a private wall [task 37]
+0x0013377c	sceneGetHitY	high	Height where a segment meets map 0, 100000 when it does not [task 37]
+0x0013386c	privateColliCylinder	high	Private walls against an upright cylinder [task 37]
+0x00133a0c	privateColliSegment	high	Private walls against a level segment [task 37]
+0x00133b80	privateColliSphere	high	Private walls against a sphere [task 37]
+0x00133d10	sceneCollideWall	high	Private walls, then the maps' walls, against an upright cylinder (R33: MagScene::collideWall) [task 37]
+0x00135e20	addPrivateColli	high	Enters a wall between two points in a free place [task 37]
+0x00135f44	removePrivateColli	high	Empties one of the 256 places [task 37]
+0x00135fa4	sceneResetForMap	high	New map: private walls, actors, player and Brown [task 37]
+0x0013604c	MagScene::termWorld	high	Ends Brown's mission and the player's world [task 37]
 0x00138ce8	MagScene::bindActor	medium	Select/reset actor slot, bind existing resource or initialize section
 0x0013ad24	sceneDrawStrips	high	Draws m_strip[0x2000] by kind and counts their life down [task 34]
 0x0013d240	camPathSettle	medium	Puts the camera at its end place on a path: runs the easing up to 1000 times at once [task 34]

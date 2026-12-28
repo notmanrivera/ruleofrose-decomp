@@ -14,7 +14,7 @@ extern const char D_002EABA8[];
 extern const char D_002EAC58[];
 extern "C" int func_0011CCD4(MagLifePC *, const u_long128 *, int *);
 extern "C" void func_0011CD20(MagLifePC *, DogVector *, DogVector *, int);
-extern "C" float func_00133D10(MagScene *, const float *, const float *, int, float, DogModelHit *);
+extern "C" float sceneCollideWall(MagScene *, const float *, const float *, int, float, DogModelHit *);
 float vecLength(float *);
 extern DogModelHit D_00664640;
 extern int D_00297340;
@@ -37,7 +37,7 @@ struct MagPCMoveMotions {
     const char *m_unk1C;
 };
 extern const MagPCMoveMotions D_00297240[];
-extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
+extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" int func_00133F68(MagScene *, int, int, unsigned int, int);
 extern "C" int func_00133E94(MagScene *, int, int, int, int, int);
 void vecCross(float *, float *, float *);
@@ -149,7 +149,7 @@ extern "C" float func_0011E0D8(MagLifePC *self, DogVector *out, const DogVector 
     }
     DogModelHit *hit = &D_00664590;
     hit->m_node = -1;
-    float distance = func_00133454(self->m_scene, hit, &pos, &ray, -1);
+    float distance = sceneCollideSegment(self->m_scene, hit, &pos, &ray, -1);
     if (distance >= 0.0f) {
         DogVector normalVec(hit->m_normal);
         DogVector *normal = &normalVec;
@@ -315,8 +315,8 @@ extern "C" float func_0011E4C4(MagLifePC *self, DogVector *origin, DogVector *mo
     if (!self->m_scene) {
         ror_assert(D_002EA9C0, 0x123, D_002EA9E8);
     }
-    float leftDist = func_00133454(self->m_scene, &leftHit, leftPosPtr, &ray, -1);
-    float rightDist = func_00133454(self->m_scene, &rightHit, rightPosPtr, &ray, -1);
+    float leftDist = sceneCollideSegment(self->m_scene, &leftHit, leftPosPtr, &ray, -1);
+    float rightDist = sceneCollideSegment(self->m_scene, &rightHit, rightPosPtr, &ray, -1);
 
     int hit = 0;
     if (leftDist >= 0.0f && leftDist <= 1.0f) {
@@ -411,7 +411,7 @@ extern "C" float func_0011EA04(MagLifePC *self, DogVector *origin, DogVector *mo
         ror_assert(D_002EA9C0, 0x1AC, D_002EA9E8);
     }
     DogModelHit *hit = &D_00664640;
-    float result = func_00133D10(self->m_scene, &posPtr->m_x, &down.m_x, -1, distance, hit);
+    float result = sceneCollideWall(self->m_scene, &posPtr->m_x, &down.m_x, -1, distance, hit);
     if (out && result >= 0.0f) {
         DogVector normalVec(hit->m_normal);
         DogVector *normal = &normalVec;

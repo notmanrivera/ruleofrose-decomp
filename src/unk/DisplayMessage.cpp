@@ -120,7 +120,7 @@ extern "C" void *func_001F5E48(int arg0, int arg1, int arg2, int arg3, float fpa
         return ret;
     }
     int off = offsetof(MagSystem, m_scene);
-    func_001331F4((MagScene *)((char *)&D_006E9840 + off), no, arg1, arg2, arg3, arg0, fparg0);
+    sceneChangeMotion((MagScene *)((char *)&D_006E9840 + off), no, arg1, arg2, arg3, arg0, fparg0);
     return 0;
 }
 
@@ -199,7 +199,7 @@ extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned i
         rot[0] = actor->m_rot.m_x;
         rot[1] = actor->m_rot.m_y;
         rot[2] = actor->m_rot.m_z;
-        func_001331F4(&D_006FBD80, arg0, arg1, arg2, arg3, arg4, fparg0);
+        sceneChangeMotion(&D_006FBD80, arg0, arg1, arg2, arg3, arg4, fparg0);
         if (func_001E7D7C(&D_007A3D80, *p) != 0) {
             float ry = ((TskMtnMove *)func_001E79C0(&D_007A3D80, *p))->m_unk6C;
             rot[0] = 0.0f;
@@ -219,7 +219,7 @@ extern "C" void chrPlayMotion(int arg0, int arg1, int arg2, int arg3, unsigned i
         rot[0] = actor->m_rot.m_x;
         rot[1] = actor->m_rot.m_y;
         rot[2] = actor->m_rot.m_z;
-        func_001331F4(&D_006FBD80, arg0, arg1, (arg2 != 0) ? arg2 : 1, arg3, arg4, fparg0);
+        sceneChangeMotion(&D_006FBD80, arg0, arg1, (arg2 != 0) ? arg2 : 1, arg3, arg4, fparg0);
         rot[0] = 0.0f;
         rot[2] = 0.0f;
         rot[3] = 0.0f;

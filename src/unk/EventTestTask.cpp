@@ -32,7 +32,7 @@ extern BedMemory D_006E9800;
 extern MagScene D_006FBD80;
 extern DogActor D_006FE6A0[];
 extern int D_002DB2B8;
-extern "C" void func_00131618(MagScene *arg0, float fparg0);
+extern "C" void sceneSetFarClip(MagScene *arg0, float fparg0);
 extern "C" void func_00216AD0(EventTestTask *self);
 extern "C" void func_00217260(EventTestTask *self);
 extern "C" int func_001C6C28(GamMan *);
@@ -115,7 +115,7 @@ int EventTestTask::exec(int, int, void *)
         MagScene *scene = &sys2->m_scene;
         sys2->setLightParam(0, 0, 2, 0.99f, 0.99f, 0.99f, 1.0f);
         scene->m_unk2AA84 = 0;
-        func_00131618(scene, 10000.0f);
+        sceneSetFarClip(scene, 10000.0f);
     }
     func_00216AD0(self);
     return 0;

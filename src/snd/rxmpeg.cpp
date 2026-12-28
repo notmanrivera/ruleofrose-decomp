@@ -720,11 +720,11 @@ extern "C" int func_00181780(RxMpegPlayer *arg0)
         int four = 4;
         if (D_007B2060->m_flags & 0x08000000) {
             MagSystem *p = &D_006E9840;
-            int r = func_00131550(&p->m_scene);
+            int r = getFadeState(&p->m_scene);
             int one = 1;
             if (r != four && r != 6) {
                 arg0->m_unk34 = one;
-                func_001311BC(&MagSystem::m_current_system->m_scene, 0x1E, 7, 0);
+                requestFadeOut(&MagSystem::m_current_system->m_scene, 0x1E, 7, 0);
             }
         }
     }

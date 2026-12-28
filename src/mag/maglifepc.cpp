@@ -888,7 +888,7 @@ extern "C" void setActor__9MagLifePCP8DogActorii(MagLifePC *self, DogActor *theA
     self->m_unk54 = theB;
     self->m_prev_move_input = -1;
     self->m_health_stat = func_0011AB88(self);
-    if (func_00131550(self->m_scene) != 5) {
+    if (getFadeState(self->m_scene) != 5) {
         self->m_zeroLink = 1;
     } else {
         self->m_zeroLink = 0;

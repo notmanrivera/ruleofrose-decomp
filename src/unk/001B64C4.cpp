@@ -616,7 +616,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         func_0018F808(loader, D_002B8598, "data/mnurpk/mnuboard.rpk", next);
         self->m_subState = next;
         func_001CF95C(&D_007812C0);
-        func_001311BC(sysScene(&D_006E9840), 0xA, 7, 0);
+        requestFadeOut(sysScene(&D_006E9840), 0xA, 7, 0);
         func_0013511C(sysScene(&D_006E9840), self->m_texHandle, 0xA, 0, 0x80);
         func_001C5240(&D_007812C0, 8, 0xA);
         func_001C5240(&D_007812C0, 4, 0xA);
@@ -651,7 +651,7 @@ extern "C" int func_001BA3A0(MnuItemView *self, const BedPad *pad)
         if (padButton(pad, 13) || padButton(pad, 14)) {
             self->m_subState = 12;
             self->m_rpk2.m_sprTbl[0].m_vis10 = 4;
-            func_001311BC(sysScene(&D_006E9840), 0xA, 7, 0);
+            requestFadeOut(sysScene(&D_006E9840), 0xA, 7, 0);
             int time = 0xA;
             func_001C5240(&D_007812C0, 2, time);
             func_001CF95C(&D_007812C0);

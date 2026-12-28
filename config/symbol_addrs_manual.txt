@@ -401,15 +401,15 @@ FlushCache = 0x0025DB60; // type:func
 // The constructor and destructor are the ones MagSystem's run on m_scene.
 __8MagScene = 0x001360A0; // type:func
 _$_8MagScene = 0x00136D14; // type:func
-func_001316B8__8MagSceneii = 0x001316B8; // type:func
-func_00131790__8MagSceneii = 0x00131790; // type:func
-func_00131840__8MagScene = 0x00131840; // type:func
-func_00131A28__8MagScene = 0x00131A28; // type:func
-func_00131B90__8MagSceneP7I3dDraw = 0x00131B90; // type:func
-func_001327DC__8MagSceneP6BedPadT1 = 0x001327DC; // type:func
+setPcActor__8MagSceneii = 0x001316B8; // type:func
+setBwnActor__8MagSceneii = 0x00131790; // type:func
+initContext__8MagScene = 0x00131840; // type:func
+initCommonResources__8MagScene = 0x00131A28; // type:func
+init__8MagSceneP7I3dDraw = 0x00131B90; // type:func
+update__8MagSceneP6BedPadT1 = 0x001327DC; // type:func
 func_00134944__8MagSceneiPi = 0x00134944; // type:func
 func_00135234__8MagSceneiiiii = 0x00135234; // type:func
-func_0013604C__8MagScene = 0x0013604C; // type:func
+termWorld__8MagScene = 0x0013604C; // type:func
 func_001377F0__8MagSceneP7I3dDrawiii = 0x001377F0; // type:func
 func_00138BC4__8MagSceneP7I3dDrawiiPCc = 0x00138BC4; // type:func
 func_00138ED0__8MagSceneP7I3dDrawiPCc = 0x00138ED0; // type:func
@@ -574,7 +574,7 @@ __throw_type_match = 0x00272A78; // type:func size:0x38
 __cp_exception_info = 0x00276B68; // type:func size:0x28
 uncaught_exception__Fv = 0x002770F8; // type:func size:0x38
 
-// mag/magscene: the strings after func_00135F44's assert expression belong
+// mag/magscene: the strings after removePrivateColli's assert expression belong
 // to inline methods emitted later (MagLifeBwnCtrl's mission assert, DogEntity's
 // RTTI name); a label of their own lets the C++ function replace the asm.
 D_002ED7B0 = 0x002ED7B0; // type:u8 size:0x50
@@ -1783,12 +1783,12 @@ loadRpk__6S2dMan = 0x001923C4; // type:func
 playMovie__6S2dManPCc = 0x00192834; // type:func
 // playMovieSized__6S2dManPCcii: copies the path into RxMpegPlayer D_007B40C0's buffer and opens the movie (func_0018154C)
 playMovieSized__6S2dManPCcii = 0x00192850; // type:func
-// startMovie__6S2dMan: pauses the scene (func_00132744) and starts the movie (func_00181644)
+// startMovie__6S2dMan: pauses the scene (scenePushMode8) and starts the movie (func_00181644)
 startMovie__6S2dMan = 0x001928D4; // type:func
 // closeMovie__6S2dMan: closes the movie (func_001816B0) and resumes the scene when that succeeds
 closeMovie__6S2dMan = 0x00192920; // type:func
 // unk/mnuBase.cpp, MnuBase (kept as an extern "C" function under the method's mangled name: a member declaration changes func_00191F98).
-// restoreCamera__7MnuBase: puts the scene's camera fov back to m_savedFov (+0x108, func_00131618) and pops GamMan's camera snapshot (func_001C621C); MnuPBook and MnuDiary call it before closing
+// restoreCamera__7MnuBase: puts the scene's camera fov back to m_savedFov (+0x108, sceneSetFarClip) and pops GamMan's camera snapshot (func_001C621C); MnuPBook and MnuDiary call it before closing
 restoreCamera__7MnuBase = 0x00192F3C; // type:func
 // unk/001BE2CC.cpp, FntCanvas (clear stays an extern "C" function under its mangled name: as a fifth member in utl/fntcanvas.h it changes TskMtnMove::isMotionDone).
 // clear__9FntCanvas: memset(m_buf, m_bgColor, m_bufSize), 0 when there is no buffer; MagScene clears its window pages with it
@@ -2304,3 +2304,36 @@ func_002190C8 = 0x002190C8; // type:func size:0x200
 func_002192C8 = 0x002192C8; // type:func size:0x124
 func_00219AB0 = 0x00219AB0; // type:func size:0x138
 func_00219BE8 = 0x00219BE8; // type:func size:0x88
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): MagScene: set-up, step and collision.
+sceneGetFadeTime = 0x00131608; // type:func
+requestFadeOut = 0x001311BC; // type:func
+processFadeRequest = 0x001311F4; // type:func
+getFadeState = 0x00131550; // type:func
+sceneSetFarClip = 0x00131618; // type:func
+scenePcMessage = 0x0013166C; // type:func
+sceneTerm = 0x00131F74; // type:func
+sceneTurnBillboards = 0x00132048; // type:func
+sceneLiveBwn = 0x0013233C; // type:func
+scenePlayFootstep = 0x00132430; // type:func
+sceneUpdateActors = 0x0013262C; // type:func
+scenePushMode8 = 0x00132744; // type:func
+scenePopMode = 0x00132784; // type:func
+sceneUpdateMode8 = 0x001327A0; // type:func
+sceneGetActorNo = 0x00133090; // type:func
+sceneGetMotionNo = 0x001330F4; // type:func
+scenePlayMotion = 0x00133144; // type:func
+sceneChangeMotion = 0x001331F4; // type:func
+scenePlayMotionByName = 0x00133288; // type:func
+sceneChangeMotionByName = 0x00133324; // type:func
+sceneGetMotionLength = 0x001333E4; // type:func
+sceneGetMotionSpeed = 0x00133440; // type:func
+sceneCollideSegment = 0x00133454; // type:func
+sceneCollideSphere = 0x00133658; // type:func
+sceneGetHitY = 0x0013377C; // type:func
+privateColliCylinder = 0x0013386C; // type:func
+privateColliSegment = 0x00133A0C; // type:func
+privateColliSphere = 0x00133B80; // type:func
+sceneCollideWall = 0x00133D10; // type:func
+addPrivateColli = 0x00135E20; // type:func
+removePrivateColli = 0x00135F44; // type:func
+sceneResetForMap = 0x00135FA4; // type:func

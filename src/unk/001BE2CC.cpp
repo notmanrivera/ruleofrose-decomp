@@ -45,7 +45,7 @@ extern "C" int func_001DB8E8(GamMapObj *, unsigned int, int);
 extern char D_006E9640[];
 extern "C" int func_001D2B10(GamMan *, int);
 extern "C" void func_001DB7CC(ObjStat *, float *);
-extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
+extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 #ifdef TARGET_PC
 extern int _vt$6GamMan;
 #endif

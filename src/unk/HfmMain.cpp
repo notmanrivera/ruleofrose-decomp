@@ -304,7 +304,7 @@ extern "C" int func_00144924(HfmCmdArg *arg0)
 extern "C" int func_00144960(HfmCmdArg *arg0)
 {
 
-    func_001311BC(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
+    requestFadeOut(D_006E9840.getScene(), arg0->m_arg1, 7, 1);
     return 0;
 }
 
@@ -362,7 +362,7 @@ extern "C" int func_00144A78(void)
 extern "C" int func_00144AA8(void)
 {
 
-    func_0013166C(D_006E9840.getScene(), 0x14, 0);
+    scenePcMessage(D_006E9840.getScene(), 0x14, 0);
     return 0;
 }
 
@@ -1369,7 +1369,7 @@ extern "C" void func_00146AE4(HfmOutRide *self)
     self->m_unk58 = 0;
     self->m_unk5C = func_0010423C(0x3C, 0x5A);
     r = func_0010423C(0, 0x63);
-    if (func_0013166C(D_006E9840.getScene(), 0x16, 0) != 0) {
+    if (scenePcMessage(D_006E9840.getScene(), 0x16, 0) != 0) {
         t0 = 0xA;
         t1 = 0x4B;
     } else {
@@ -1434,9 +1434,9 @@ extern "C" void func_00146C8C(HfmOutRide *self, float dist)
     func_00167D88(self, stack.vec, dist);
     sys = &D_006E9840;
     scene = sys->getScene();
-    if (func_0013166C(scene, 0x15, (int)stack.vec) == 0) {
+    if (scenePcMessage(scene, 0x15, (int)stack.vec) == 0) {
         func_00167D88(self, stack.vec, 30.0f);
-        if (func_0013166C(scene, 0x15, (int)stack.vec) == 0) {
+        if (scenePcMessage(scene, 0x15, (int)stack.vec) == 0) {
             func_00166C8C(self, stack.vec);
             func_0017C340(&sys->getScene()->m_sctMap, stack.vec, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
             if (stack.sp14 != 0) {
@@ -1679,9 +1679,9 @@ extern "C" void func_00147760(HfmOutRide *self)
     self->stopVoice();
     self->m_owner->m_unk150 = 0;
     if (self->m_unk60 == 0) {
-        func_0013166C(D_006E9840.getScene(), 6, 0);
+        scenePcMessage(D_006E9840.getScene(), 6, 0);
     } else {
-        func_0013166C(D_006E9840.getScene(), 9, 0);
+        scenePcMessage(D_006E9840.getScene(), 9, 0);
     }
     func_001680A0_v0(self, 0x2F, 0);
     ((HfmMain *)self->m_owner)->m_unk238 = 1;
@@ -1784,7 +1784,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
             return;
         }
         MagScene *scene = (MagScene *)(D_006E9840.getScene());
-        if ((bool)func_0013166C(scene, 0x16, 0)) {
+        if ((bool)scenePcMessage(scene, 0x16, 0)) {
             return;
         }
         if (D_007812C0.chkSysFlg(0x2000)) {
@@ -1808,7 +1808,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                 ((HfmMain *)self->m_owner)->m_unk23C = side;
                 if (self->m_unk60 == 0) {
                     self->m_owner->m_unk150 = 3;
-                    func_0013166C(scene, 2, 0);
+                    scenePcMessage(scene, 2, 0);
                     anim = 0x1D;
                     func_00167D88(self, self->m_unk88, 45.0f);
                     float yaw = (float)((double)self->m_unk94 - 3.14159265358979323846);
@@ -1821,7 +1821,7 @@ extern "C" void hfmRideGrab(HfmOutRide *self)
                     self->m_unk94 = yaw;
                 } else {
                     self->m_owner->m_unk150 = 4;
-                    func_0013166C(scene, 7, 0);
+                    scenePcMessage(scene, 7, 0);
                     anim = 0x1E;
                     func_00167D88(self, self->m_unk88, 60.0f);
                 }
@@ -2097,7 +2097,7 @@ extern "C" void func_00148620(HfmOutRide *self)
         if ((float)HfmInRange(self->m_unk48, 0xF, 0x13) != 0.0f &&
             func_00169BAC(90.4999924f, 0.78539814f, 1, self->m_targetOid, (ACHRstat *)self->m_objStat) != 0) {
             MagScene *scene = (MagScene *)(D_006E9840.getScene());
-            if (!(bool)func_0013166C(scene, 0x16, 0) && !D_007812C0.chkSysFlg(0x2000)) {
+            if (!(bool)scenePcMessage(scene, 0x16, 0) && !D_007812C0.chkSysFlg(0x2000)) {
                 if (D_007812C0.chkSysFlg(4)) {
                     self->m_owner->setThinkEnable(0);
                     ((HfmMain *)self->m_owner)->setWait(0x28);
@@ -2124,9 +2124,9 @@ extern "C" void func_00148620(HfmOutRide *self)
                             yaw = (float)((double)yaw - 6.28318530717958647692);
                         }
                         self->m_unk94 = yaw;
-                        func_0013166C(scene, 0xA, 0);
+                        scenePcMessage(scene, 0xA, 0);
                     } else {
-                        func_0013166C(scene, 0xC, 0);
+                        scenePcMessage(scene, 0xC, 0);
                     }
                     func_00146C8C(self, 15.0f);
                     func_001680A0_v0(self, 0x1A, 0x100);
@@ -2151,9 +2151,9 @@ extern "C" void func_00148A00(HfmOutRide *self)
 
     self->m_owner->m_unk150 = 0;
     if (self->m_unk60 == 0) {
-        func_0013166C(D_006E9840.getScene(), 0xB, 0);
+        scenePcMessage(D_006E9840.getScene(), 0xB, 0);
     } else {
-        func_0013166C(D_006E9840.getScene(), 0xD, 0);
+        scenePcMessage(D_006E9840.getScene(), 0xD, 0);
     }
     func_001680A0_v0(self, 0x19, 0);
     func_001694CC(self, 0x37);

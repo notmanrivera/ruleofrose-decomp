@@ -341,7 +341,7 @@ struct MagSceneFocusLerp {
     int m_len;                      // +0x0C: duration (0 = inactive)
 };
 
-// MagScene's fog block at +0x2AA90 (func_00131840 sets it up;
+// MagScene's fog block at +0x2AA90 (initContext sets it up;
 // unk/MagLifeWindowDebug.cpp's func_00143D7C and sceneStepFog fade it).
 struct MagFogBlock {
     unsigned char m_unk00[0x40];    // +0x00
@@ -580,15 +580,15 @@ public:
     MagLifeBwnCtrl *getBwnCtrl() { return (MagLifeBwnCtrl *)&m_bwn_ctrl; }
     MagSceneMapModels *getMap(int n) { return &m_map[n]; }
     void setModelFlag(int n, int f) { m_unk29120[n] |= f; }
-    void func_00131840();
-    void func_00131A28();
-    int func_00131B90(I3dDraw *theDraw);
-    void func_001316B8(int theNo, int theType);
-    void func_00131790(int theA, int theB);
-    void func_001327DC(BedPad *thePad0, BedPad *thePad1);
+    void initContext();
+    void initCommonResources();
+    int init(I3dDraw *theDraw);
+    void setPcActor(int theNo, int theType);
+    void setBwnActor(int theA, int theB);
+    void update(BedPad *thePad0, BedPad *thePad1);
     void func_00134944(int theA, int *theParam);
     void func_00135234(int theA, int theB, int theC, int theD, int theE);
-    void func_0013604C();
+    void termWorld();
     // Builds a model from the loaded pack theData as number theNo (9999: the
     // next free one; mag/magscene2.cpp) and returns its number.
     int func_001377F0(I3dDraw *theDraw, int theNo, int theData, int theCopy);
@@ -634,6 +634,6 @@ public:
 STATIC_ASSERT(sizeof(MagScene) == 0x85500, MagScene_size);
 
 // Defined in mag/magscene.cpp.
-extern "C" void func_00133144(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
+extern "C" void scenePlayMotion(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
 
 #endif

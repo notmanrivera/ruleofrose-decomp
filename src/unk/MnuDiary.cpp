@@ -455,7 +455,7 @@ extern "C" void func_00193A1C(MnuBase *);
 extern "C" void diaryStepPages(MnuDiary *self);
 extern "C" int diaryRun(MnuDiary *arg0, BedPad *arg1);
 static inline MagScene *diaryScene(MnuDiary *self) { return (MagScene *)self->m_scene; }
-static inline bool diarySceneReady(MnuDiary *self) { return func_00131550(diaryScene(self)) >= 5; }
+static inline bool diarySceneReady(MnuDiary *self) { return getFadeState(diaryScene(self)) >= 5; }
 static inline void clearBits(int *flags, int bits) { *flags &= ~bits; }
 static inline void setBits(int *flags, int bits) { *flags |= bits; }
 extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
@@ -505,7 +505,7 @@ extern "C" int MnuDiary__vfunc_05(MnuDiary *self, BedPad *pad)
         break;
     case 3:
         if (diaryRun(self, pad) == 0) {
-            func_001311BC(diaryScene(self), 0xF, 7, 0);
+            requestFadeOut(diaryScene(self), 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, 4, 0, 0);
             func_001351B0(diaryScene(self), self->m_unk130, 1);
@@ -1153,7 +1153,7 @@ extern "C" int func_0019E474(MnuStock *, BedPad *);
 extern "C" int func_0019FBC8(MnuStock *, BedPad *);
 extern "C" int func_0019CEAC(MnuStock *, BedPad *);
 static inline MagScene *stockScene(MagSystem *sys) { return &sys->m_scene; }
-static inline bool stockSceneReady(MagSystem *sys) { return func_00131550(&sys->m_scene) >= 5; }
+static inline bool stockSceneReady(MagSystem *sys) { return getFadeState(&sys->m_scene) >= 5; }
 static inline void stockLoad(MnuStock *self, int frames)
 {
     self->m_unk3C = 1;
@@ -1269,7 +1269,7 @@ extern "C" int func_0019A824(MnuStock *self, BedPad *pad)
     }
     case 6: {
         int next = 7;
-        func_001311BC(stockScene(self->m_magSys), 0xF, 7, 0);
+        requestFadeOut(stockScene(self->m_magSys), 0xF, 7, 0);
         func_0013511C(stockScene(&D_006E9840), self->m_unk1580, 0xF, 0, 0x80);
         func_001C5240(&D_007812C0, 5, 0xF);
         func_001C5240(&D_007812C0, 4, 0xF);
@@ -2036,7 +2036,7 @@ extern "C" int func_0019CEAC(MnuStock *arg0, BedPad *arg1)
     (void)arg1;
     func_0018C068(&arg0->m_rpk);
     func_001874AC((MsgWin *)arg0->m_msgs);
-    bool ok = func_00131550(&arg0->m_magSys->m_scene) >= 5;
+    bool ok = getFadeState(&arg0->m_magSys->m_scene) >= 5;
     if (ok == 1) {
         int *p = &D_007B2060->m_flags;
         *p |= 0x40000000;

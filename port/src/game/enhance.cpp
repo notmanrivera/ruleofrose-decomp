@@ -14,7 +14,7 @@
 #include <string.h>
 
 extern "C" float atan2f(float, float);
-extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
+extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" float func_0011B128(MagLifePC *self);
 extern "C" void func_0011BDC0(MagLifePC *self);
 extern "C" void func_0011C1E8(MagLifePC *self, int theMode, int theA, int theForce);
@@ -260,7 +260,7 @@ void ror_enhance_camera(MagScene *scene)
     DogVector way(sinf(s_yaw) * cosf(s_pitch) * s_far, -sinf(s_pitch) * s_far, cosf(s_yaw) * cosf(s_pitch) * s_far, 1.0f);
     DogModelHit hit;
     hit.m_node = -1;
-    float wall = func_00133454(scene, &hit, &head, &way, -1);
+    float wall = sceneCollideSegment(scene, &hit, &head, &way, -1);
     float distance = wall >= 0.0f && wall <= 1.0f ? limited(wall * s_far - 25.0f, CAMERA_LEAST, s_far) : s_far;
     s_near = distance < s_near ? distance : s_near + (distance - s_near) * 0.15f;     // in at once, out gently
     float part = s_near / s_far;

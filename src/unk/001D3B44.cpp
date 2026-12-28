@@ -13,7 +13,7 @@
 #include "unk/001D1BEC.h"
 #include "mag/magscene.h"
 extern "C" ObjStat *func_001D2D00(GamMan *, unsigned int) ASM_NOTHROW;
-extern "C" int func_001330F4(MagScene *, int) ASM_NOTHROW;
+extern "C" int sceneGetMotionNo(MagScene *, int) ASM_NOTHROW;
 extern "C" void func_001C7D04(GamMan *, int) ASM_NOTHROW;
 extern "C" void func_001C65E8(GamMan *, int);
 extern "C" void func_001357B0(MagScene *, int, int);
@@ -334,7 +334,7 @@ extern "C" void func_001D4540(GamMan *arg0)
         }
         if (arg0->m_pcChrNo != -1) {
             char *sys = (char *)&D_006E9840;
-            arg0->m_pcLastMot = func_001330F4((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), arg0->m_pcChrNo);
+            arg0->m_pcLastMot = sceneGetMotionNo((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), arg0->m_pcChrNo);
         }
         func_001C7D04(arg0, oid);
         arg0->m_sysFlg2 |= 0x100;

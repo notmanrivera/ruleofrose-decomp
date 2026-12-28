@@ -179,7 +179,7 @@ extern "C" int func_001FD9BC(TskEnemyAct *arg0)
             temp.m_v[1] = vy;
             motion = temp;
             func_001CFE78(&D_007812C0, arg0->m_unk4C, rot);
-            func_001331F4(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
+            sceneChangeMotion(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
             CmnITask *task = (CmnITask *)operator new(0x80);
             func_001EEAEC(task, arg0->m_unk4C, &motion);
             func_001E71FC(&D_007A3D80, 1, -1, 1, 0, task, 0, 0, 1);

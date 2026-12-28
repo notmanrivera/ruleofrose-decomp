@@ -335,7 +335,7 @@ extern "C" int func_001677D0(EmyOut *theOut, int *arg1, int *arg2)
             if ((func_001CBEDC_int(&D_007812C0,sp0) ^ 0xa2e) == 0) {
                 func_001DA228(arg0->m_achr,0x67,&sp4);
                 int sound = func_001CBE38(&D_007812C0,sp4);
-                func_00133144(sysScene(),sound,4,0,0x100,sp4,0.016666694f);
+                scenePlayMotion(sysScene(),sound,4,0,0x100,sp4,0.016666694f);
             }
         } else result = arg0->m_owner->m_mot[2];
         *out1 = arg0->m_owner->m_mot[11];
@@ -699,7 +699,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int arg1, int arg2)
         }
         func_001DA228(self->m_achr,0x67,&sp14);
         int id=func_001CBE38(&D_007812C0,sp14);
-        func_00133144(sysScene(),id,mode,0,0x100,sp14,0.016666694f);
+        scenePlayMotion(sysScene(),id,mode,0,0x100,sp14,0.016666694f);
     }
 }
 
@@ -732,7 +732,7 @@ extern "C" void emyPlayStandWithItem(EmyOut *theOut)
         var_s1 = 0xA;
         func_001DA228(arg0->m_achr, 0x67, &sp4);
         int id = func_001CBE38(&D_007812C0, sp4);
-        func_00133144(sysScene(), id, 3, 0, 0x100, sp4, 0.016666694f);
+        scenePlayMotion(sysScene(), id, 3, 0, 0x100, sp4, 0.016666694f);
     } else {
         var_s1 = arg0->m_owner->m_mot[0];
     }
@@ -915,7 +915,7 @@ extern "C" void func_0016913C(EmyOut *rawArg0)
         func_001D1410(&D_007812C0, sp4, 0x04000000);
         int childIdx = func_001CBE38(&D_007812C0, sp4) & 0xFFFF;
         D_006E9840.attachActor(childIdx, -1, 0);
-        func_00133144(&D_006FBD80, childIdx, 1, 0, 0x100, sp4, 0.016666694f);
+        scenePlayMotion(&D_006FBD80, childIdx, 1, 0, 0x100, sp4, 0.016666694f);
         offset[0] = 0.0f;
         offset[1] = 0.0f;
         offset[2] = 0.0f;

@@ -154,7 +154,7 @@ extern "C" void func_001FBD2C(TskCamera *, void *arg1)
     DogVector from(v8);
     DogVector to(v1);
     MagSystem *sys = &D_006E9840;
-    float r = func_00133454(&sys->m_scene, &hit, &from, &to, 0);
+    float r = sceneCollideSegment(&sys->m_scene, &hit, &from, &to, 0);
     if (r >= 0.0f && r <= 1.0f) {
         sceVu0Normalize(v1, v2);
         sceVu0ScaleVector(v1, v1, 15.0f);

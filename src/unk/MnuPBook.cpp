@@ -288,7 +288,7 @@ extern "C" void func_00194370(MnuBase *, int);
 extern "C" int mapRun(MnuMap *, BedPad *);
 extern "C" void func_0019586C(MnuMap *, float *);
 extern "C" void func_00195B78(MnuMap *, int);
-static inline bool Map05Ready(int object) { return func_00131550((MagScene *)object) >= 5; }
+static inline bool Map05Ready(int object) { return getFadeState((MagScene *)object) >= 5; }
 extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
 {
     float baseX;
@@ -384,7 +384,7 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *arg0, BedPad *arg1)
         break;
     case 4:
         if (mapRun(arg0, arg1) == 0) {
-            func_001311BC((MagScene *)arg0->m_scene, 0xF, 7, 0);
+            requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk144, 1);
             func_00195B78(arg0, 0);
@@ -1293,7 +1293,7 @@ extern "C" void func_0019722C(MnuPBook *);
 extern "C" void func_001973FC(MnuPBook *);
 extern "C" void pbookStepPages(MnuPBook *);
 extern "C" int pbookRun(MnuPBook *, BedPad *);
-static inline bool PBookStateReady(int object) { return func_00131550((MagScene *)object) >= 5; }
+static inline bool PBookStateReady(int object) { return getFadeState((MagScene *)object) >= 5; }
 static inline GamSysWork *PBookStateObject1(ScrMan *game) { return (GamSysWork *)game->m_varBufA; }
 static inline unsigned int *PBookStateObject2(ScrMan *game) { return ((MagGameFlags *)game->m_varBufB)->m_words; }
 static inline void PBookStateSetPage(GamSysWork *object, int value) { object->m_unk194 = value; }
@@ -1358,7 +1358,7 @@ extern "C" int exec__8MnuPBookP6BedPad(MnuPBook *arg0, BedPad *arg1)
         break;
     case 3:
         if (pbookRun(arg0, arg1) == 0) {
-            func_001311BC((MagScene *)arg0->m_scene, 0xF, 7, 0);
+            requestFadeOut((MagScene *)arg0->m_scene, 0xF, 7, 0);
             func_0017F8FC(&D_007B2580, 2);
             func_001C5094(&D_007812C0, 4, 0, 0);
             func_001351B0((MagScene *)arg0->m_scene, (unsigned int)arg0->m_unk134, 1);

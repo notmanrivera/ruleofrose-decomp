@@ -47,8 +47,8 @@ extern "C" float speedForSteps(int, float);
 extern "C" int stepsForTurn(float, float);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
-extern "C" float func_001333E4(MagScene *, int, int);
-extern "C" void func_001331F4(MagScene *, int, int, int, int, int, float);
+extern "C" float sceneGetMotionLength(MagScene *, int, int);
+extern "C" void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 extern "C" int func_001D8B5C(ObjStat *, float *);
 extern "C" void func_001D8B9C(ObjStat *, float *);
 extern "C" float func_00217F10(float, float);
@@ -1542,7 +1542,7 @@ extern "C" int mtnStepsForWay(unsigned int arg0, unsigned short arg1, float f0, 
         *arg2 = (int)func_001F59B4(arg0, arg3, -1, 0x100, 0, f2, f0);
     }
     sys = &D_006E9840;
-    time = func_001333E4(&sys->m_scene, arg1, arg3);
+    time = sceneGetMotionLength(&sys->m_scene, arg1, arg3);
     sys->getActorAuxMove(arg1, 0.0f, time * 50.0f, *(DogVector *)&vec, &f0, 0);
     dist = sqrtf(vec.f[0] * vec.f[0] + vec.f[2] * vec.f[2]);
     speed = dist * (f2 / 0.016666666f);
@@ -1563,8 +1563,8 @@ extern "C" void mtnPlayForSteps(unsigned int arg0, unsigned short arg1, int *arg
     float dist;
     float ratio;
 
-    time = func_001333E4(scene, arg1, arg3);
-    func_001331F4(scene, arg1, arg3, 0, 0x100, 0, 0.016666694f);
+    time = sceneGetMotionLength(scene, arg1, arg3);
+    sceneChangeMotion(scene, arg1, arg3, 0, 0x100, 0, 0.016666694f);
     sys->getActorAuxMove(arg1, 0.0f, time * 50.0f, *(DogVector *)vec, &f0, 0);
     dist = sqrtf(vec[0] * vec[0] + vec[2] * vec[2]);
     if (dist <= 0.0f || arg4 == 0) {

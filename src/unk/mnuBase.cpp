@@ -30,7 +30,7 @@ extern "C" void func_001937C0(MnuBase *arg0, float *arg1, float *arg2);
 
 int i3dCallLocked(void *, void *, void *, void *, void *);
 extern "C" void func_0019368C(MnuBase *, int, float (*)[4], int, int, int);
-extern "C" void func_00131618(MagScene *, float);
+extern "C" void sceneSetFarClip(MagScene *, float);
 extern "C" void func_001C621C(GamMan *);
 extern "C" void func_001C5FFC(GamMan *);
 extern "C" void func_001D3AC8(GamMan *, int);
@@ -195,13 +195,13 @@ extern "C" void func_00192E94(MnuBase *arg0, float fparg0, float fparg1)
     cam->m_fov = fparg1;
     scene = reinterpret_cast<MagScene *>(arg0->m_scene);
     arg0->m_savedFov = scene->m_view.m_unk04;
-    func_00131618(scene, fparg0);
+    sceneSetFarClip(scene, fparg0);
 }
 
 // Name: Duet 2026-12.
 void MnuBase::restoreCamera()
 {
-    func_00131618(reinterpret_cast<MagScene *>(m_scene), m_savedFov);
+    sceneSetFarClip(reinterpret_cast<MagScene *>(m_scene), m_savedFov);
     func_001C621C(&D_007812C0);
 }
 

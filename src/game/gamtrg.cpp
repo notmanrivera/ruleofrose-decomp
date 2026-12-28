@@ -725,17 +725,17 @@ extern "C" int func_001D9F40(ACHRstat *arg0)
     return 0;
 }
 
-extern "C" float func_00133440(MagScene *, int);
+extern "C" float sceneGetMotionSpeed(MagScene *, int);
 extern "C" int func_001D9F84(ACHRstat *arg0)
 {
     int temp_s2 = D_006FBD80.getActor(arg0->m_chrID)->isMotionRunning() == 0;
     if (arg0->m_flg & 0x100) {
-        if (func_00133440(&D_006FBD80, arg0->m_chrID) < 0.0f) {
-            if (func_00133440(&D_006FBD80, arg0->m_chrID) >= -0.0000001f) {
+        if (sceneGetMotionSpeed(&D_006FBD80, arg0->m_chrID) < 0.0f) {
+            if (sceneGetMotionSpeed(&D_006FBD80, arg0->m_chrID) >= -0.0000001f) {
                 goto ret0;
             }
         } else {
-            if (func_00133440(&D_006FBD80, arg0->m_chrID) <= 0.0000001f) {
+            if (sceneGetMotionSpeed(&D_006FBD80, arg0->m_chrID) <= 0.0000001f) {
             ret0:
                 return 0;
             }

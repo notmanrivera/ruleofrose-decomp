@@ -14,7 +14,7 @@ extern const char D_002E9598[];     // "mag/maglife.cpp"
 extern const char D_002E95E8[];     // "m_actor"
 extern const char D_002E95F0[];     // "theState >= 0"
 
-extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *,
+extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *,
                                DogVector *, int);
 void vecDirToRot(float *, float *);
 void vecNormalize(float *);
@@ -137,7 +137,7 @@ extern "C" float func_00119E1C(MagLifeControlChara *self)
     DogModelHit hit;
     hit.m_node = -1;
 
-    float r = func_00133454(self->m_scene, &hit, &v, &a, -1);
+    float r = sceneCollideSegment(self->m_scene, &hit, &v, &a, -1);
     float ret = 0.0f;
     if (0.0f <= r && r <= 1.0f)
         ret = (r - 0.5f) * 60.0f;

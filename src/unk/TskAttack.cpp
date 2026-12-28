@@ -105,7 +105,7 @@ extern "C" void func_001F98C0(TskAttack *arg0, int arg1, int arg2)
         arg0->m_unk50 = param->m_unk14;
         int chrId = func_001CBE38(&D_007812C0, arg0->m_unk50);
         char *sys = (char *)&D_006E9840;
-        func_00133144((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 9, 0, 0, arg0->m_unk50, 0.016666694f);
+        scenePlayMotion((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 9, 0, 0, arg0->m_unk50, 0.016666694f);
         arg0->m_func = D_002FEAA8;
         break;
     }
@@ -116,7 +116,7 @@ extern "C" void func_001F98C0(TskAttack *arg0, int arg1, int arg2)
         arg0->m_unk50 = param->m_unk14;
         int chrId = func_001CBE38(&D_007812C0, arg0->m_unk50);
         char *sys = (char *)&D_006E9840;
-        func_00133144((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 10, 0, 0, arg0->m_unk50, 0.016666694f);
+        scenePlayMotion((MagScene *)(sys + (int)offsetof(MagSystem, m_scene)), chrId, 10, 0, 0, arg0->m_unk50, 0.016666694f);
         arg0->m_func = D_002FEAA8;
         break;
     }

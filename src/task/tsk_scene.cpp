@@ -27,7 +27,7 @@
 extern "C" void *__builtin_new(size_t);
 extern "C" void __builtin_delete(void *);
 #endif
-extern "C" float func_00133440(MagScene *, int);
+extern "C" float sceneGetMotionSpeed(MagScene *, int);
 #include "game/gamflags.h"
 extern BedMemory D_006E9800;
 extern const char D_002FE858[];
@@ -201,7 +201,7 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         break;
     case 6: {
         MagScene *scene = D_006E9840.getScene();
-        int state = func_00131550(scene);
+        int state = getFadeState(scene);
         if (state != 3 && state != 5) {
             requestFadeIn(scene, cmd->m_arg[0], 7, 0);
         }
@@ -209,9 +209,9 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
     }
     case 7: {
         MagScene *scene = D_006E9840.getScene();
-        int state = func_00131550(scene);
+        int state = getFadeState(scene);
         if (state != 4 && state != 6) {
-            func_001311BC(scene, cmd->m_arg[0], 7, 0);
+            requestFadeOut(scene, cmd->m_arg[0], 7, 0);
         }
         break;
     }
@@ -249,7 +249,7 @@ extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self)
     move.m_y = move.m_z = 0.0f;
     DogVector abs;
     float t = actor->getMotionFrame120();
-    actor->getAuxMove(t, t + 2.0f * (func_00133440(&D_006FBD80, self->m_unk08) * 60.0f), move, &turn, &abs);
+    actor->getAuxMove(t, t + 2.0f * (sceneGetMotionSpeed(&D_006FBD80, self->m_unk08) * 60.0f), move, &turn, &abs);
     float ry = actor->m_base_rot.m_y;
     move.m_y = 0.0f;
     move.m_w = 1.0f;

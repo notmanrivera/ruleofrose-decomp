@@ -346,7 +346,7 @@ table and stops with the i3d package version if they differ
 1. stop the vibration when its time runs out; update both pads;
 2. `func_00181204`: tells the movie player (`snd/rxmpeg`) which field
    is being shown (`m_frame & 1`, line 922);
-3. `m_scene.func_001327DC(pad0, pad1)`: **scene update** (below);
+3. `m_scene.update(pad0, pad1)`: **scene update** (below);
 4. `func_0017F200`: the sound driver's frame (`snd/sndman`), which also
    runs the movie player;
 5. `beginDraw()` (line 940, starts an i3d draw with `func_0021F6A0`);
@@ -376,12 +376,12 @@ the 3D world. Main members **[M]** (offsets from the header):
 | `m_eff_man` | +0x837E0 | `EffMan`, the effect manager ([section 9](#9-effects-eff0-and-effman)) |
 | `m_sctMap` | +0x8542C | sector map (`unk/SctLayer`, `unk/WrdSrv`) |
 
-`MagScene::func_00131B90` (`src/mag/magscene.cpp:437`) sets the scene up:
+`MagScene::init` (`src/mag/magscene.cpp:437`) sets the scene up:
 it adds the scene's built-in lives to the life manager with priorities
 0x8000, 0x8004, 0x8006, 0x8008 and 0x800A (lines 453-465) and initialises
 `EffMan` (line 466). **[M]**
 
-**Scene update** `MagScene::func_001327DC` (`src/mag/magscene.cpp:722`,
+**Scene update** `MagScene::update` (`src/mag/magscene.cpp:722`,
 a **[D]** draft) switches on the current sub-mode. What each mode runs is
 read from the draft; the names in brackets are ours **[I]**:
 
@@ -394,10 +394,10 @@ read from the draft; the names in brackets are ours **[I]**:
 | 5 (system message) | effects, lives with mask 1, the player, flagged actors; Circle or Cross closes the window | |
 | 6 (camera move) | lives with mask 1, the player, then the listener is moved around the player's actor | |
 | 7 (menu open) | lives with mask 1, flagged actors, the open menu's `processPad(pad0)` (slot 12, [section 13](#13-menus)) | |
-| 8 | lives with mask 4 and the listener transform (`func_001327A0`, line 680, matched); pushed by `func_00132744` (line 664) | pops back |
+| 8 | lives with mask 4 and the listener transform (`sceneUpdateMode8`, line 680, matched); pushed by `scenePushMode8` (line 664) | pops back |
 | 9 (debug) | the debug scene (`func_0014313C`, `mag/magscenedebug`) | |
 
-`func_0013262C` (`src/mag/magscene.cpp:645`) updates the actors: for each
+`sceneUpdateActors` (`src/mag/magscene.cpp:645`) updates the actors: for each
 of the 128 slots that holds a loaded model it runs
 `DogActor::updateMotion` (motion commands, blending, eyes). With argument
 0 it skips actors whose scene flag has bit 3 (8); with argument 1 it runs
@@ -407,11 +407,11 @@ only those. **[M]**
 flowchart TD
     Update["MagSystem::update<br/>mag/magsystem.cpp:912"] --> Pads["BedPad::update x2"]
     Update --> Movie["RxMpegPlayer field<br/>snd/rxmpeg"]
-    Update --> SceneUpd["MagScene::func_001327DC<br/>scene update, by sub-mode"]
+    Update --> SceneUpd["MagScene::update<br/>scene update, by sub-mode"]
     SceneUpd --> EffExec["EffMan exec<br/>func_0017772C"]
     SceneUpd --> LifeLive["MagLifeManager::live(mask)"]
     SceneUpd --> PC["MagLifePC::live"]
-    SceneUpd --> Actors["func_0013262C<br/>DogActor::updateMotion x128"]
+    SceneUpd --> Actors["sceneUpdateActors<br/>DogActor::updateMotion x128"]
     Update --> SndFrame["SndMan frame<br/>func_0017F200"]
     Update --> Draw["beginDraw, i3d"]
     Draw --> SceneDraw["MagScene::func_0013BCC0<br/>scene render, asm"]
@@ -1132,7 +1132,7 @@ flowchart TD
   (open in `APPLY_NAMES.md`), and between `msg/msgman` and `mcd/mcdman`
   ([section 15](#15-memory-card)).
 - `main` (`src/unk/002043DC.cpp:134`) is a draft with one relocation that
-  differs; `MagScene::func_001327DC` and `GamTaskMan`'s runner
+  differs; `MagScene::update` and `GamTaskMan`'s runner
   `func_001E7A20` are drafts too, so the frame described in sections 3 to
   5 rests partly on drafts.
 - The meaning of most script natives' sub-commands
@@ -1143,7 +1143,7 @@ flowchart TD
 
 - To follow one frame, read `gameLoop` (`src/unk/002043DC.cpp:206`),
   then `MagSystem::update` (`src/mag/magsystem.cpp:912`), then
-  `MagScene::func_001327DC` (`src/mag/magscene.cpp:722`).
+  `MagScene::update` (`src/mag/magscene.cpp:722`).
 - To understand a character, start with `src/dog/dogactor.h` and the
   `MagLifeControlChara` slots in `src/mag/maglife.h`.
 - To understand game logic, read a task's `exec` (search for `__vfunc_04`

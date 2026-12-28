@@ -34,8 +34,8 @@ extern MagScene D_006FBD80;
 extern int D_006FE04C;
 
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
-static inline int isSceneFadeEnd(MagScene *scene) { return func_00131550(scene) >= 5; }
-static inline void fadeOutScene(MagSystem *sys, int a, int b, int c) { func_001311BC(&sys->m_scene, a, b, c); }
+static inline int isSceneFadeEnd(MagScene *scene) { return getFadeState(scene) >= 5; }
+static inline void fadeOutScene(MagSystem *sys, int a, int b, int c) { requestFadeOut(&sys->m_scene, a, b, c); }
 
 MnuSelectLanguage::MnuSelectLanguage()
 {

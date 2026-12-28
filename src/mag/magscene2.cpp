@@ -36,7 +36,7 @@ static inline int pfhGetSize(const BedPfh *pfh)
 extern "C" void reset4MapJump__10MagLifeBwn(MagLifeBwn *theBwn);
 extern BedMemory D_006E9800;
 extern "C" void release__6SctMap(SctMap *self);
-extern "C" void func_00135FA4(MagScene *self);         // mag/magscene.cpp
+extern "C" void sceneResetForMap(MagScene *self);         // mag/magscene.cpp
 extern "C" void func_00138804(MagScene *);
 extern "C" int func_00138CE8(MagScene *self, I3dDraw *theDraw, int theID, void *thePtr, int theA);
 extern "C" int func_001388E8(MagScene *self, int theID);
@@ -303,7 +303,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene2", D_002EDD50);
 #include "mag/magmapparam.h"
 #include "mag/magscenecamera.h"
 extern "C" void func_00215BB4(float *);
-extern "C" void func_00131618(MagScene *, float);
+extern "C" void sceneSetFarClip(MagScene *, float);
 extern "C" void func_00143D7C(MagScene *, MagFogParam *, int);
 extern "C" int func_0017C1F4(SctMap *, SctMapHeader *, int);
 extern "C" void func_00140030(MagScene *, int, BedPfh *, I3dDraw *);
@@ -397,7 +397,7 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
     if (i >= 0) {
         MagMapParam *param = (MagMapParam *)pfh.getFileTop(i);
         if (param->m_viewDist > 0 && param->m_viewDist <= 0xFFFF) {
-            func_00131618(self, (float)param->m_viewDist);
+            sceneSetFarClip(self, (float)param->m_viewDist);
             self->m_fogBlock.m_base.m_color[0] = (float)param->m_fogColor[0] / 255.0f;
             self->m_fogBlock.m_base.m_color[1] = (float)param->m_fogColor[1] / 255.0f;
             self->m_fogBlock.m_base.m_color[2] = (float)param->m_fogColor[2] / 255.0f;
@@ -463,7 +463,7 @@ extern "C" int func_001377F0__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *the
         self->func_0013F658(map->m_lights);
     }
     self->func_0013F8E4();
-    func_00135FA4(self);
+    sceneResetForMap(self);
     // FILLER, ours, not the game's: it has no effect. The order of the last
     // func_0021A828 call's arguments shows that the original used &radius
     // again after it, in something that left no code; this stands in for that
@@ -731,7 +731,7 @@ extern "C" void func_00139010(MagScene *self, int theN)
     self->m_unk29120[theN] = 0;
     self->m_actor_snd[theN] = 0;
     if (theN == self->m_pc_actor_no) {
-        self->func_001316B8(-1, 0);
+        self->setPcActor(-1, 0);
     }
 }
 

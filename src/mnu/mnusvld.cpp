@@ -684,7 +684,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         func_001A66F0(self, pad);
         break;
     case 6:
-        func_001311BC(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
+        requestFadeOut(((MagSystem *)self->m_sys)->getScene(), 0xF, 7, 0);
         if (self->m_winShown != 0) {
             func_0013511C(D_006E9840.getScene(), self->m_winId, 0xF, 0, 0x80);
             func_001C5240(&D_007812C0, 5, 0xF);
@@ -693,7 +693,7 @@ extern "C" int func_001A5ED0(MnuSvld *self, const BedPad *pad)
         self->m_step = 7;
         break;
     case 7: {
-        bool ok = func_00131550(((MagSystem *)self->m_sys)->getScene()) >= 5;
+        bool ok = getFadeState(((MagSystem *)self->m_sys)->getScene()) >= 5;
         if (ok == 1) {
             self->m_rpk.setUnk04(0);
             func_001A13F0(&self->m_mcd);
@@ -779,7 +779,7 @@ extern "C" int func_001A66F0(MnuSvld *arg0, const BedPad *)
 {
     func_001874AC(arg0->m_msgWin);
     func_0018C068(&arg0->m_rpk);
-    bool ok = func_00131550(((MagSystem *)arg0->m_sys)->getScene()) >= 5;
+    bool ok = getFadeState(((MagSystem *)arg0->m_sys)->getScene()) >= 5;
     if (ok == 1) {
         int *p = &D_007B2060->m_flags;
         *p |= 0x40000000;

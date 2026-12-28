@@ -20,8 +20,8 @@
 #include "mw/i3dbuild.h"
 inline void *operator new(size_t, void *p) { return p; }
 
-extern "C" void func_00132784(MagScene *);
-extern "C" void func_00132744(MagScene *);
+extern "C" void scenePopMode(MagScene *);
+extern "C" void scenePushMode8(MagScene *);
 extern "C" int func_00192794(S2dMan *);
 extern "C" int func_0018BCC0(MnuRpk *, int);
 extern "C" int func_0019280C(S2dMan *);
@@ -319,7 +319,7 @@ extern "C" int func_001928B8(S2dMan *self)
 
 int S2dMan::startMovie()
 {
-    func_00132744(&m_system->m_scene);
+    scenePushMode8(&m_system->m_scene);
     return func_00181644(&D_007B40C0);
 }
 
@@ -334,7 +334,7 @@ int S2dMan::closeMovie()
 
     temp_v0 = func_001816B0(&D_007B40C0);
     if (temp_v0 >= 0) {
-        func_00132784(&m_system->m_scene);
+        scenePopMode(&m_system->m_scene);
     }
     return temp_v0;
 }

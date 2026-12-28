@@ -407,7 +407,7 @@ int MrtOutAtk::exec()
                 func_001F0434(task, self->m_id, 0x10, -1, ang, 32769.0f, 1.0f, 1, 1);
                 func_001E71FC(&D_007A3D80, 1, -1, 1, 0, (CmnITask *)task, 0, 0, 1);
                 MagSystem *sys = &D_006E9840;
-                func_00133144(&sys->m_scene, chrNo, 0xB, 0, 0, self->m_id, 0.016666694f);
+                scenePlayMotion(&sys->m_scene, chrNo, 0xB, 0, 0, self->m_id, 0.016666694f);
                 self->m_step = 1;
             } else {
                 return 0;
@@ -418,7 +418,7 @@ int MrtOutAtk::exec()
     case 1:
         if (func_001D19F8(&D_007812C0, self->m_id) != 0) {
             MagSystem *sys = &D_006E9840;
-            if (func_001330F4(&sys->m_scene, chrNo) != 0xB) {
+            if (sceneGetMotionNo(&sys->m_scene, chrNo) != 0xB) {
                 if (func_001E7D7C(&D_007A3D80, *moveTaskId) != 0) {
                     func_001E7724(&D_007A3D80, *moveTaskId);
                     *moveTaskId = -1;

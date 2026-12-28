@@ -35,7 +35,7 @@ struct SnVec3 {
     float m_z;
 };
 
-extern "C" int func_00131608(MagScene *);
+extern "C" int sceneGetFadeTime(MagScene *);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" void camPathSettle(MagScene *, float);
 extern "C" void func_00162AFC(EmyManager *, int, int);
@@ -386,7 +386,7 @@ INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF8F0);
 
 INCLUDE_RODATA("asm/nonmatchings/system/sysnowloading", D_002FF900);
 
-extern "C" int func_001330F4(MagScene *, int);
+extern "C" int sceneGetMotionNo(MagScene *, int);
 extern "C" int func_001CB1C0(GamMan *);
 extern "C" int func_001CF9D4(GamMan *);
 extern "C" int func_00213D00(ScrMan *, unsigned int, int);
@@ -413,7 +413,7 @@ extern "C" int vmWait(unsigned int arg0, unsigned int arg1, int arg2)
     case 2:
         if (func_001D046C(&D_007812C0, arg1) != 0) {
             int id = func_001CBE38(&D_007812C0, arg1);
-            return ((func_001330F4(D_006E9840.getScene(), id) ^ arg2) != 0) ? 0 : 0xCCCCCCCC;
+            return ((sceneGetMotionNo(D_006E9840.getScene(), id) ^ arg2) != 0) ? 0 : 0xCCCCCCCC;
         }
         return 0;
     case 3:
@@ -1141,7 +1141,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         break;
     case 42: {
         int mot = D_007812C0.m_pcLastMot;
-        if (mot == func_001330F4(D_006E9840.getScene(), D_007812C0.getPcChrNo())) return 0xCCCCCCCC;
+        if (mot == sceneGetMotionNo(D_006E9840.getScene(), D_007812C0.getPcChrNo())) return 0xCCCCCCCC;
         func_001C65E8(&D_007812C0, 4);
         break;
     }
@@ -1998,7 +1998,7 @@ extern "C" int vmFade(unsigned int arg0, int arg1)
     case 1:
         base2 = (int)&D_006E9840;
         temp_s1 = ((MagSystem *)base2)->getScene();
-        temp_v0 = func_00131550(temp_s1);
+        temp_v0 = getFadeState(temp_s1);
         if ((temp_v0 != 3) && (temp_v0 != 5) && (temp_v0 != 0)) {
             requestFadeIn(temp_s1, arg1, 7, 0);
             return 1;
@@ -2007,18 +2007,18 @@ extern "C" int vmFade(unsigned int arg0, int arg1)
     case 2:
         base2 = (int)&D_006E9840;
         temp_s1_2 = ((MagSystem *)base2)->getScene();
-        temp_v0_2 = func_00131550(temp_s1_2);
+        temp_v0_2 = getFadeState(temp_s1_2);
         if ((temp_v0_2 != 4) && (temp_v0_2 != 6)) {
-            func_001311BC(temp_s1_2, arg1, 7, 0);
+            requestFadeOut(temp_s1_2, arg1, 7, 0);
             return 1;
         }
         break;
     case 3:
         base4 = (int)&D_006E9840;
-        return func_00131608(((MagSystem *)base4)->getScene()) - 1;
+        return sceneGetFadeTime(((MagSystem *)base4)->getScene()) - 1;
     case 4:
         base4 = (int)&D_006E9840;
-        return (unsigned int) (func_00131550(((MagSystem *)base4)->getScene()) - 3) < 2U;
+        return (unsigned int) (getFadeState(((MagSystem *)base4)->getScene()) - 3) < 2U;
     case 5:
         func_001D3A38(&D_007812C0, (int)((float)(unsigned int)arg1 * 0.5f));
         break;
@@ -2533,9 +2533,9 @@ extern "C" int func_00209520()
 }
 
 
-extern "C" void func_00133144(MagScene *, int, int, int, int, int, float);
-extern "C" void func_00133324(MagScene *, int, const char *, int, int, int, float);
-extern "C" float func_001333E4(MagScene *, int, int);
+extern "C" void scenePlayMotion(MagScene *, int, int, int, int, int, float);
+extern "C" void sceneChangeMotionByName(MagScene *, int, const char *, int, int, int, float);
+extern "C" float sceneGetMotionLength(MagScene *, int, int);
 extern "C" void func_001F61EC(unsigned int);
 extern "C" void chrPlayMotion(int, int, int, int, unsigned int, float, const char *);
 extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int arg3, int arg4, int arg5)
@@ -2552,7 +2552,7 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
         switch (arg0) {
         case 2:
             func_001F61EC(arg1);
-            func_00133144(D_006E9840.getScene(), temp_s1, arg2, mode, flags, 0, 0.016666695f);
+            scenePlayMotion(D_006E9840.getScene(), temp_s1, arg2, mode, flags, 0, 0.016666695f);
             break;
         case 4:
             if (((arg1 >> 0x1C) & 3) == 1) {
@@ -2571,7 +2571,7 @@ extern "C" int func_00209528(unsigned int arg0, unsigned int arg1, int arg2, int
                 func_001F59B4(arg1, 0, mode, flags, (const char *)arg2, *weight, stack);
             } else {
                 func_001F61EC(arg1);
-                func_00133324(D_006E9840.getScene(), temp_s1, (const char *)arg2, mode, flags, arg1, *weight);
+                sceneChangeMotionByName(D_006E9840.getScene(), temp_s1, (const char *)arg2, mode, flags, arg1, *weight);
             }
             break;
         case 7:
@@ -2602,15 +2602,15 @@ block_16:
         case 10:
         case 12:
             func_001F61EC(arg1);
-            func_00133144(D_006E9840.getScene(), temp_s1, arg2, 0, flags, 0, 0.016666695f);
+            scenePlayMotion(D_006E9840.getScene(), temp_s1, arg2, 0, flags, 0, 0.016666695f);
             break;
         case 30:
-            return func_001330F4(D_006E9840.getScene(), temp_s1);
+            return sceneGetMotionNo(D_006E9840.getScene(), temp_s1);
         case 31:
             *(float *)arg2 = D_006FE6A0[temp_s1].getMotionTime();
             break;
         case 32:
-            *(float *)arg2 = func_001333E4(D_006E9840.getScene(), temp_s1, -1);
+            *(float *)arg2 = sceneGetMotionLength(D_006E9840.getScene(), temp_s1, -1);
             break;
         case 0:
         default:

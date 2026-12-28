@@ -370,7 +370,7 @@ extern "C" void func_0013A464(MagScene *scene, I3dDraw *arg1, int arg2, int arg3
     }
 }
 
-extern "C" float func_00133454(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
+extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
 extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
                                const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
 extern I3dVector D_00298D00[4];
@@ -408,7 +408,7 @@ extern "C" void func_0013A57C(MagScene *scene, I3dRenderStage *stage)
                 DogVector ray(0.0f, 1.0f, 0.0f, 1.0f);
                 DogModelHit hit;
                 hit.m_node = -1;
-                float dist = func_00133454(scene, &hit, &pos, &ray, -1);
+                float dist = sceneCollideSegment(scene, &hit, &pos, &ray, -1);
                 if (dist >= 0.0f) {
                     pos.m_y += dist;
                 } else {

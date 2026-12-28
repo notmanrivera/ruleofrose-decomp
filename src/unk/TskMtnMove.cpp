@@ -13,9 +13,9 @@ struct GamStatOut;
 extern "C" int func_001D5A0C(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
 extern "C" int func_001D8B5C(ObjStat *, float *);
 inline void *operator new(unsigned int, void *p) { return p; }
-extern "C" int func_001330F4(MagScene *, int);
+extern "C" int sceneGetMotionNo(MagScene *, int);
 extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
-extern "C" float func_001333E4(MagScene *, int, int);
+extern "C" float sceneGetMotionLength(MagScene *, int, int);
 extern "C" float func_001D4A3C(GamMan *, unsigned int, int *);
 extern int (TskMtnMove::* const D_002FD940)();
 extern int (TskMtnMove::* const D_002FD948)();
@@ -24,7 +24,7 @@ extern int (TskMtnMove2::* const D_002FDA60)();
 extern int (TskMtnMove2::* const D_002FDA68)();
 extern int (TskMtnMove2::* const D_002FDA70)();
 
-extern "C" float func_00133440(MagScene *, int);
+extern "C" float sceneGetMotionSpeed(MagScene *, int);
 extern "C" void func_001DA740(ACHRstat *, int, void *);
 
 
@@ -67,7 +67,7 @@ extern "C" void mtnMoveInit(TskMtnMove *self, int arg1, int arg2, int arg3, int 
 
     int kind = (arg5 >> 23) & 0x1F;
     MagScene *scene = D_006E9840.getScene();
-    if (self->m_unk10 != func_001330F4(scene, arg1)) {
+    if (self->m_unk10 != sceneGetMotionNo(scene, arg1)) {
         DogActor *act = &scene->m_actor[self->m_chrID];
         if (kind != 2) {
             act->changeMotion(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, (arg3 != -1) ? arg3 : 0);
@@ -80,7 +80,7 @@ extern "C" void mtnMoveInit(TskMtnMove *self, int arg1, int arg2, int arg3, int 
     float spd = fparg0 / 0.016666666f;
     self->m_unk7C = spd;
     sceneSetMotionSpeed(scene2, self->m_chrID, spd);
-    self->m_unk74 = func_001333E4(scene2, self->m_chrID, self->m_unk10) * 120.0f;
+    self->m_unk74 = sceneGetMotionLength(scene2, self->m_chrID, self->m_unk10) * 120.0f;
     int chrID = self->m_chrID;
     DogActor *actor = &scene2->m_actor[chrID];
     self->m_unk6C = actor->m_base_rot.m_y;
@@ -160,7 +160,7 @@ void TskMtnMove::pause(bool paused)
         return;
     }
     if (paused) {
-        sp0 = func_00133440(D_006E9840.getScene(), m_chrID);
+        sp0 = sceneGetMotionSpeed(D_006E9840.getScene(), m_chrID);
         if (!(m_flags & 2)) {
             if (m_actor != 0) {
                 m_actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
@@ -202,7 +202,7 @@ extern "C" int mtnMoveTravel(TskMtnMove *self)
 {
     float sp0;
     MagScene *scene = D_006E9840.getScene();
-    float spd = func_00133440(scene, self->m_chrID);
+    float spd = sceneGetMotionSpeed(scene, self->m_chrID);
     float time = scene->m_actor[self->m_chrID].getMotionFrame120();
 
     if (time < 0.0f || (self->m_flags & 2) || spd <= 0.0000001f || !(time < self->m_unk74)) {
@@ -238,7 +238,7 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
 
     memset(&sp10, 0, sizeof(sp10));
     float time = scene->m_actor[self->m_chrID].getMotionFrame120();
-    float spd = func_00133440(scene, self->m_chrID);
+    float spd = sceneGetMotionSpeed(scene, self->m_chrID);
 
     if (time < 0.001f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
         self->m_unk6C = self->m_actor->getCurRotY();
@@ -317,7 +317,7 @@ extern "C" void mtnMove2Init(TskMtnMove2 *self, int arg1, int arg2, int arg3, in
     }
 
     MagScene *scene = D_006E9840.getScene();
-    if (self->m_unk10 != func_001330F4(scene, self->m_chrID)) {
+    if (self->m_unk10 != sceneGetMotionNo(scene, self->m_chrID)) {
         self->m_actor->changeMotion(self->m_unk10, arg4 >> 8, fparg0, arg4 & 0xFF, arg3);
         self->m_flags |= 4;
     }
@@ -325,7 +325,7 @@ extern "C" void mtnMove2Init(TskMtnMove2 *self, int arg1, int arg2, int arg3, in
     float spd = fparg0 / 0.016666666f;
     self->m_unk6C = spd;
     sceneSetMotionSpeed(scene, self->m_chrID, spd);
-    self->m_unk64 = func_001333E4(scene, self->m_chrID, self->m_unk10) * 120.0f;
+    self->m_unk64 = sceneGetMotionLength(scene, self->m_chrID, self->m_unk10) * 120.0f;
     self->m_unk5C = scene->m_actor[self->m_chrID].m_base_rot.m_y;
 
     ACHRstat *obj = (ACHRstat *)self->m_obj;
@@ -360,7 +360,7 @@ void TskMtnMove2::pause(bool paused)
         return;
     }
     if (paused) {
-        sp0 = func_00133440(D_006E9840.getScene(), m_chrID);
+        sp0 = sceneGetMotionSpeed(D_006E9840.getScene(), m_chrID);
         if (!(m_flags & 2)) {
             if (m_actor != 0) {
                 m_actor->m_motion_now.m_main.m_speed = 9.999999583953922e-08f;
@@ -395,7 +395,7 @@ extern "C" int mtnMove2Travel(TskMtnMove2 *self)
     zero.m_z = 0.0f;
 
     MagScene *scene = D_006E9840.getScene();
-    float spd = func_00133440(scene, self->m_chrID);
+    float spd = sceneGetMotionSpeed(scene, self->m_chrID);
     float time = scene->m_actor[self->m_chrID].getMotionFrame120();
 
     if (time < 0.0f || (self->m_flags & 2) || (spd < 0.0f ? spd >= -0.0000001f : spd <= 0.0000001f)) {
@@ -449,7 +449,7 @@ extern "C" int mtnMove2TravelHit(TskMtnMove2 *self)
     MagScene *scene = D_006E9840.getScene();
     sp60.m_y = 0.0f;
     sp60.m_z = 0.0f;
-    float spd = func_00133440(scene, self->m_chrID);
+    float spd = sceneGetMotionSpeed(scene, self->m_chrID);
     float time = scene->m_actor[self->m_chrID].getMotionFrame120();
     sp30 = 0.0f;
 

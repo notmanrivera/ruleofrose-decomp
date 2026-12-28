@@ -8,7 +8,7 @@ which offset of `this`, as a struct to start a header from.
 
 A class's methods are the functions whose name says the class: mangled
 methods (getNodeIndexByName__8DogActorPCc), placeholders that keep it
-(func_00131790__8MagSceneii, TskSnd__vfunc_04), constructors (__7ObjStat...)
+(setBwnActor__8MagSceneii, TskSnd__vfunc_04), constructors (__7ObjStat...)
 and destructors (_$_7ObjStat). In each, `this` is $a0 on entry and every
 register a plain copy of it goes to (daddu/addu/or $x, $a0, $zero); a copy
 dies when its register is written again (calls clobber $a0-$t9, $v0/$v1).

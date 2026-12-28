@@ -766,7 +766,7 @@ int GrgOutWalk::exec()
             }
             emyPlayMotion(self, anim, 0);
             int chrNo = func_001CBE38(&D_007812C0, self->m_unk3C);
-            func_00133144(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_unk3C, 0.016666694f);
+            scenePlayMotion(GrgGetScene(&D_006E9840), chrNo, 1, 0, 0, self->m_unk3C, 0.016666694f);
             self->m_step = 3;
         }
         break;

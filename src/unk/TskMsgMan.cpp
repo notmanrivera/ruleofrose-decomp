@@ -77,7 +77,7 @@ static inline void s2dBgFinishWait(S2dBg *p)
     }
 }
 extern "C" int func_0010456C(UtlHitLine *);
-extern "C" void func_001311F4(MagScene *, int *);
+extern "C" void processFadeRequest(MagScene *, int *);
 extern "C" void func_001CB57C(GamMan *, float *);
 extern "C" void func_001C65E8(GamMan *, int);
 extern "C" int func_001A074C(MnuSub104 *);
@@ -427,7 +427,7 @@ extern "C" int func_001F27E0(TskFrameFunc *arg0)
     {
         int t = arg0->m_param.i[0] / 2;
         arg0->m_cnt = t;
-        func_001311BC(D_006E9840.getScene(), t, 7, 0);
+        requestFadeOut(D_006E9840.getScene(), t, 7, 0);
         arg0->m_step++;
         break;
     }
@@ -442,7 +442,7 @@ extern "C" int func_001F27E0(TskFrameFunc *arg0)
             arr[2] = t;
             arr[1] = 2;
             arg0->m_cnt = t;
-            func_001311F4(p, (int *)arr);
+            processFadeRequest(p, (int *)arr);
             arg0->m_step = 0x63;
         }
         break;
@@ -464,7 +464,7 @@ extern "C" int func_001F2920(TskFrameFunc *arg0)
         arr[0] = 1;
         arr[1] = 6;
         MagScene *p = D_006E9840.getScene();
-        func_001311F4(p, (int *)arr);
+        processFadeRequest(p, (int *)arr);
         arg0->m_step++;
         arg0->m_cnt = arg0->m_param.i[0] / 2;
         break;
@@ -478,7 +478,7 @@ extern "C" int func_001F2920(TskFrameFunc *arg0)
             arr[0] = 1;
             arr[1] = 0;
             arr[2] = 0;
-            func_001311F4(p, (int *)arr);
+            processFadeRequest(p, (int *)arr);
             requestFadeIn(p, arg0->m_cnt, 7, 0);
             arg0->m_step = 0x63;
         }
@@ -497,7 +497,7 @@ extern "C" int func_001F2A84(TskFrameFunc *arg0)
     {
         int t = arg0->m_param.i[0] / 2;
         arg0->m_cnt = t;
-        func_001311BC(D_006E9840.getScene(), t, 7, 0);
+        requestFadeOut(D_006E9840.getScene(), t, 7, 0);
         arg0->m_step++;
         break;
     }
@@ -512,7 +512,7 @@ extern "C" int func_001F2A84(TskFrameFunc *arg0)
             arr[1] = 2;
             arg0->m_cnt = t;
             arr[2] = t;
-            func_001311F4(p, (int *)arr);
+            processFadeRequest(p, (int *)arr);
             arg0->m_step = 0x63;
         }
         break;
@@ -533,7 +533,7 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
         arr[1] = 6;
         arr[2] = t;
         MagScene *scene = D_006E9840.getScene();
-        func_001311F4(scene, arr);
+        processFadeRequest(scene, arr);
         arg0->m_step++;
         arg0->m_cnt = arg0->m_param.i[0] / 2;
         break;
@@ -547,7 +547,7 @@ extern "C" int func_001F2BCC(TskFrameFunc *arg0)
             arr[0] = 2;
             arr[1] = 0;
             arr[2] = 0;
-            func_001311F4(scene, arr);
+            processFadeRequest(scene, arr);
             requestFadeIn(scene, arg0->m_cnt, 7, 0);
             arg0->m_step = 0x63;
         }
@@ -622,7 +622,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
     case 100:
         func_001C6A40(&D_007812C0, 0x100000);
         arg0->m_cnt = 1;
-        func_001311BC(D_006E9840.getScene(), 0x78, 7, 0);
+        requestFadeOut(D_006E9840.getScene(), 0x78, 7, 0);
         arg0->m_step = 101;
         break;
     case 101: {
@@ -681,7 +681,7 @@ extern "C" int func_001F2F0C(TskFrameFunc *arg0)
     case 104:
         if (func_001E7D7C(&D_007A3D80, arg0->m_param.i[0])) return 0;
         arg0->m_cnt = 0x3C;
-        func_001311BC(D_006E9840.getScene(), 0x3C, 7, 0);
+        requestFadeOut(D_006E9840.getScene(), 0x3C, 7, 0);
         arg0->m_step = 105;
         break;
     case 105:
@@ -1137,7 +1137,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *arg0) {
         int one = 1;
         BedPad **pad = (BedPad **)((char *)&D_006E9840 + padOff);
         if(!(~(*pad)->m_press & 8)) {
-            func_001311BC((MagScene *)((int)&D_006E9840 + sceneOff), 0, 7, 0);
+            requestFadeOut((MagScene *)((int)&D_006E9840 + sceneOff), 0, 7, 0);
             arg0->m_step = 104;
         } else if(func_00181780(&D_007B40C0) == one) {
             arg0->m_step = 104;

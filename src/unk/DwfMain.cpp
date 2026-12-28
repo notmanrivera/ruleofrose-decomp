@@ -2219,7 +2219,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
         if (!DwfAnimDone(&D_007812C0, self)) {
             if (self->m_unk50 >= 17 && self->m_unk50 <= 23) {
                 if (func_00169BAC(D_002F1030[self->m_type], 0.6283185482025146f, 0, self->m_targetOid, (ACHRstat *)self->m_objStat)) {
-                    if (func_0013166C(D_006E9840.getScene(), 0x16, 0)) break;
+                    if (scenePcMessage(D_006E9840.getScene(), 0x16, 0)) break;
                     if (D_007812C0.m_sysFlg & 0x2000) break;
                     if (!(D_007812C0.m_sysFlg & 4)) break;
                     int target = func_001CBE38(&D_007812C0, self->m_targetOid);
@@ -2247,7 +2247,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
                     func_001D89C4((ObjStat *)self->m_objStat, pos);
                     func_001D8A8C((ObjStat *)self->m_objStat, rot);
                     D_006E9840.attachActor(no, target, self->m_grabNode);
-                    func_0013166C(D_006E9840.getScene(), 0, 0);
+                    scenePcMessage(D_006E9840.getScene(), 0, 0);
                     func_001687BC(self, D_002F1040[self->m_grabSide], 0x100);
                     self->m_step = 2;
                 }
@@ -2273,7 +2273,7 @@ extern "C" int func_0015FF54(DwfOutAtkNear *self)
             self->m_unk5C++;
             if (self->m_unk5C > D_002F1020[self->m_type]) {
                 self->m_unk5C = 0;
-                func_0013166C(D_006E9840.getScene(), 1, 0);
+                scenePcMessage(D_006E9840.getScene(), 1, 0);
                 D_006E9840.attachActor(no, -1, 0);
                 func_00163720(&D_007B2140, self->m_grabSide);
                 self->m_owner->m_unk150 = 0;

@@ -84,7 +84,7 @@ float func_001044B8(float minVal, float maxVal);
 float atan2f(float x, float z);
 
 // MagScene / Effect helpers.
-void func_001331F4(MagScene *, int, int, int, int, int, float);
+void sceneChangeMotion(MagScene *, int, int, int, int, int, float);
 
 // EmyManager / enemy helpers.
 int func_00163BE4(EmyManager *, unsigned int);

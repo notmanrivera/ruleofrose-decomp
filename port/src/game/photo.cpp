@@ -8,8 +8,8 @@
 #include "mag/magsystem.h"
 #include "sdk/math.h"
 
-extern "C" float func_00133454(MagScene *self, DogModelHit *theHit, DogVector *theFrom, DogVector *theTo, int theNo);
-extern "C" void func_00132048(MagScene *self);
+extern "C" float sceneCollideSegment(MagScene *self, DogModelHit *theHit, DogVector *theFrom, DogVector *theTo, int theNo);
+extern "C" void sceneTurnBillboards(MagScene *self);
 extern MagSystem D_006E9840;
 
 static const float PACE = 9.0f;             // units a frame; she is some 160 tall
@@ -32,7 +32,7 @@ static void leave(MagScene *scene)
     camera->m_fov = s_was.fov;
     camera->m_dirty = 1;
     camera->transform();
-    func_00132048(scene);
+    sceneTurnBillboards(scene);
     s_on = false;
 }
 
@@ -94,7 +94,7 @@ int ror_enhance_photo_frame(MagScene *scene)
         DogVector reach(way.m_x * look, way.m_y * look, way.m_z * look, 1.0f);
         DogModelHit hit;
         hit.m_node = -1;
-        const float wall = func_00133454(scene, &hit, &s_at, &reach, -1);
+        const float wall = sceneCollideSegment(scene, &hit, &s_at, &reach, -1);
         const DogVector next(s_at.m_x + way.m_x, s_at.m_y + way.m_y, s_at.m_z + way.m_z, 1.0f);
         const float x = next.m_x - s_was.pos.m_x, y = next.m_y - s_was.pos.m_y, z = next.m_z - s_was.pos.m_z;
         if (!(wall >= 0.0f && wall <= 1.0f) && x * x + y * y + z * z < FARTHEST * FARTHEST) s_at = next;
@@ -104,6 +104,6 @@ int ror_enhance_photo_frame(MagScene *scene)
     camera->m_pos.m_z = s_at.m_z;
     camera->m_dirty = 1;
     camera->transform();
-    func_00132048(scene);       // the flat trees and lights turn to it
+    sceneTurnBillboards(scene);       // the flat trees and lights turn to it
     return 1;
 }

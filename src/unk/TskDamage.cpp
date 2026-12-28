@@ -60,7 +60,7 @@ TskDamage::TskDamage(int theOid, void *theArg1, int *theArg2, int theArg3)
 int emyPlaySound(unsigned int, int);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" void func_001DA228(ACHRstat *, int, void *);
-extern "C" int func_001330F4(MagScene *, int);
+extern "C" int sceneGetMotionNo(MagScene *, int);
 extern "C" int func_001FA768(TskDamage *task, unsigned int kind, int *part);
 extern "C" void func_001FA9C4(TskDamage *self);
 // Sets a damage task up: theOid is hit by theArg1 (an oid) with theArg2
@@ -77,7 +77,7 @@ extern "C" void func_001F9E58(TskDamage *self, int theOid, void *theArg1, int *t
     self->m_obj = D_007812C0.getACHRstat((unsigned int)theOid);
     self->m_chrID = self->m_obj->m_chrID;
     self->m_power = theArg2[0];
-    self->m_unk24 = func_001330F4(D_006E9840.getScene(), self->m_chrID);
+    self->m_unk24 = sceneGetMotionNo(D_006E9840.getScene(), self->m_chrID);
     func_001DA228(self->m_obj, 0x1B, &self->m_unk48);
     self->m_unk4A = func_00163D90(&D_007B2140, self->m_oid);
     int rate = self->m_unk48 * 100 / self->m_unk4A;
