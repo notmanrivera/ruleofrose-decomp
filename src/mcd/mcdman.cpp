@@ -29,17 +29,17 @@ void func_001856F4(MsgWin *, int);
 int fileGetSize(const char *);
 }
 
-extern "C" int msgWinGetState(MsgWin *arg0, int arg1)
+extern "C" int msgWinGetState(MsgWin *wins, int winId)
 {
     int i;
 
-    if (arg1 < 0) {
+    if (winId < 0) {
         return 0;
     }
     for (i = 0; i < 2; i++) {
-        if (arg1 == arg0[i].m_no) {
-            int res = (arg0[i].m_idle == 0);
-            if (arg0[i].m_held == 1) {
+        if (winId == wins[i].m_no) {
+            int res = (wins[i].m_idle == 0);
+            if (wins[i].m_held == 1) {
                 res |= 2;
             }
             return res;
@@ -48,65 +48,65 @@ extern "C" int msgWinGetState(MsgWin *arg0, int arg1)
     return 0;
 }
 
-extern "C" void msgWinRelease(MsgWin *arg0, int arg1)
+extern "C" void msgWinRelease(MsgWin *wins, int winId)
 {
-    int var_s1;
-    MsgWin *var_s0;
+    int rem;
+    MsgWin *win;
 
-    if (arg1 >= 0) {
-        var_s0 = arg0;
-        var_s1 = 1;
+    if (winId >= 0) {
+        win = wins;
+        rem = 1;
         do {
-            if (arg1 == var_s0->m_no) {
-                msgShowKeyIcon(var_s0, 0);
-                msgShowNextIcon(var_s0, 0);
-                msgShowInlineIcon(var_s0, 0);
-                func_001856F4(var_s0, 0);
-                var_s0->m_no = -1;
-                var_s0->m_idle = 1;
+            if (winId == win->m_no) {
+                msgShowKeyIcon(win, 0);
+                msgShowNextIcon(win, 0);
+                msgShowInlineIcon(win, 0);
+                func_001856F4(win, 0);
+                win->m_no = -1;
+                win->m_idle = 1;
             }
-            var_s1 -= 1;
-            var_s0++;
-        } while (var_s1 >= 0);
+            rem -= 1;
+            win++;
+        } while (rem >= 0);
     }
 }
 
-extern "C" void msgWinToggleHold(MsgWin *arg0, int arg1)
+extern "C" void msgWinToggleHold(MsgWin *wins, int winId)
 {
-    int var_v1;
-    MsgWin *var_a0;
+    int rem;
+    MsgWin *win;
 
-    var_a0 = arg0;
-    if (arg1 >= 0) {
-        var_v1 = 1;
+    win = wins;
+    if (winId >= 0) {
+        rem = 1;
         do {
-            var_v1 -= 1;
-            if (arg1 == var_a0->m_no) {
-                var_a0->m_held = (int)(var_a0->m_held != 1);
+            rem -= 1;
+            if (winId == win->m_no) {
+                win->m_held = (int)(win->m_held != 1);
             }
-            var_a0++;
-        } while (var_v1 >= 0);
+            win++;
+        } while (rem >= 0);
     }
 }
 
-extern "C" void msgWinSetPace(MsgWin *arg0, int arg1, int arg2)
+extern "C" void msgWinSetPace(MsgWin *wins, int winId, int pace)
 {
-    int var_v1;
-    MsgWin *var_a0;
+    int rem;
+    MsgWin *win;
 
-    var_a0 = arg0;
-    if (arg1 >= 0) {
-        var_v1 = 1;
+    win = wins;
+    if (winId >= 0) {
+        rem = 1;
         do {
-            var_v1 -= 1;
-            if (arg1 == var_a0->m_no) {
-                var_a0->m_fastPaceLen = arg2;
-                var_a0->m_unkB8 = arg2;
-                var_a0->m_fastPace = 1;
-                var_a0->m_paceCount = 1;
+            rem -= 1;
+            if (winId == win->m_no) {
+                win->m_fastPaceLen = pace;
+                win->m_unkB8 = pace;
+                win->m_fastPace = 1;
+                win->m_paceCount = 1;
             }
-            var_a0++;
-        } while (var_v1 >= 0);
+            win++;
+        } while (rem >= 0);
     }
 }
 
@@ -166,106 +166,106 @@ INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F7588);
 
 INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F75A0);
 
-extern "C" void mcdInit(McdMan *arg0)
+extern "C" void mcdInit(McdMan *self)
 {
-    arg0->m_err = 1;
-    arg0->m_cmd = 0;
-    arg0->m_status = 0;
-    arg0->m_syncMode = 1;
-    arg0->m_port = 0;
-    arg0->m_slot = 0;
-    arg0->m_type = 0;
-    arg0->m_free = 0;
-    arg0->m_format = 0;
-    arg0->m_dirMode = 0;
-    arg0->m_path[0] = 0;
-    arg0->m_path2[0] = 0;
-    arg0->m_cmdTbl[0] = 1;
-    arg0->m_cmdTbl[1] = 2;
-    arg0->m_cmdTbl[2] = 3;
-    arg0->m_cmdTbl[3] = 4;
-    arg0->m_cmdTbl[4] = 5;
-    arg0->m_cmdTbl[5] = 6;
-    arg0->m_cmdTbl[6] = 7;
-    arg0->m_cmdTbl[7] = 8;
-    arg0->m_cmdTbl[8] = 9;
-    arg0->m_cmdTbl[9] = 10;
-    arg0->m_cmdTbl[10] = 11;
-    arg0->m_cmdTbl[11] = 12;
-    arg0->m_cmdTbl[12] = 13;
-    arg0->m_cmdTbl[13] = 14;
-    arg0->m_cmdTbl[14] = 15;
-    arg0->m_cmdTbl[15] = 16;
-    arg0->m_cmdTbl[16] = 17;
-    arg0->m_cmdTbl[17] = 18;
-    arg0->m_cmdTbl[18] = 19;
-    arg0->m_cmdTbl[19] = 20;
-    arg0->m_cmdTbl[20] = 21;
-    arg0->m_cmdTbl[21] = 22;
-    arg0->m_errStr[1] = "ERR_NoErr";
-    arg0->m_errStr[2] = "ERR_CmdErr";
-    arg0->m_errStr[3] = "ERR_Capacity";
-    arg0->m_errStr[4] = "ERR_NoInit";
-    arg0->m_errStr[5] = "ERR_NotPathName";
-    arg0->m_errStr[6] = "ERR_Semapho";
-    arg0->m_errStr[7] = "ERR_NoFormat";
-    arg0->m_errStr[8] = "ERR_DeniedPermit";
-    arg0->m_errStr[9] = "ERR_NoMemoryCard";
-    arg0->m_errStr[10] = "ERR_NoFunction";
-    arg0->m_errStr[11] = "ERR_NotFd";
-    arg0->m_errStr[12] = "ERR_NotFileName";
-    arg0->m_errStr[13] = "ERR_NotOpen";
-    arg0->m_errStr[14] = "ERR_NotMemCardAccess";
-    arg0->m_errStr[15] = "ERR_NotEmpty";
-    arg0->m_errStr[16] = "ERR_FullDevice";
-    arg0->m_errStr[17] = "ERR_ExistEntry";
-    arg0->m_errStr[18] = "ERR_UpLimitHandle";
-    arg0->m_errStr[19] = "ERR_NotRead";
-    arg0->m_errStr[20] = "ERR_FailReplace";
-    arg0->m_errStr[21] = "ERR_ChangedCard";
-    arg0->m_pfhBuf = 0;
-    arg0->m_iconTop[0] = 0;
-    arg0->m_iconSize[0] = 0;
+    self->m_err = 1;
+    self->m_cmd = 0;
+    self->m_status = 0;
+    self->m_syncMode = 1;
+    self->m_port = 0;
+    self->m_slot = 0;
+    self->m_type = 0;
+    self->m_free = 0;
+    self->m_format = 0;
+    self->m_dirMode = 0;
+    self->m_path[0] = 0;
+    self->m_path2[0] = 0;
+    self->m_cmdTbl[0] = 1;
+    self->m_cmdTbl[1] = 2;
+    self->m_cmdTbl[2] = 3;
+    self->m_cmdTbl[3] = 4;
+    self->m_cmdTbl[4] = 5;
+    self->m_cmdTbl[5] = 6;
+    self->m_cmdTbl[6] = 7;
+    self->m_cmdTbl[7] = 8;
+    self->m_cmdTbl[8] = 9;
+    self->m_cmdTbl[9] = 10;
+    self->m_cmdTbl[10] = 11;
+    self->m_cmdTbl[11] = 12;
+    self->m_cmdTbl[12] = 13;
+    self->m_cmdTbl[13] = 14;
+    self->m_cmdTbl[14] = 15;
+    self->m_cmdTbl[15] = 16;
+    self->m_cmdTbl[16] = 17;
+    self->m_cmdTbl[17] = 18;
+    self->m_cmdTbl[18] = 19;
+    self->m_cmdTbl[19] = 20;
+    self->m_cmdTbl[20] = 21;
+    self->m_cmdTbl[21] = 22;
+    self->m_errStr[1] = "ERR_NoErr";
+    self->m_errStr[2] = "ERR_CmdErr";
+    self->m_errStr[3] = "ERR_Capacity";
+    self->m_errStr[4] = "ERR_NoInit";
+    self->m_errStr[5] = "ERR_NotPathName";
+    self->m_errStr[6] = "ERR_Semapho";
+    self->m_errStr[7] = "ERR_NoFormat";
+    self->m_errStr[8] = "ERR_DeniedPermit";
+    self->m_errStr[9] = "ERR_NoMemoryCard";
+    self->m_errStr[10] = "ERR_NoFunction";
+    self->m_errStr[11] = "ERR_NotFd";
+    self->m_errStr[12] = "ERR_NotFileName";
+    self->m_errStr[13] = "ERR_NotOpen";
+    self->m_errStr[14] = "ERR_NotMemCardAccess";
+    self->m_errStr[15] = "ERR_NotEmpty";
+    self->m_errStr[16] = "ERR_FullDevice";
+    self->m_errStr[17] = "ERR_ExistEntry";
+    self->m_errStr[18] = "ERR_UpLimitHandle";
+    self->m_errStr[19] = "ERR_NotRead";
+    self->m_errStr[20] = "ERR_FailReplace";
+    self->m_errStr[21] = "ERR_ChangedCard";
+    self->m_pfhBuf = 0;
+    self->m_iconTop[0] = 0;
+    self->m_iconSize[0] = 0;
 }
 
-extern "C" void mcdTerm(McdMan *arg0)
+extern "C" void mcdTerm(McdMan *self)
 {
-    mcdFreeIcons(arg0);
+    mcdFreeIcons(self);
 }
 
-extern "C" int mcdFreeIconFile(McdMan *arg0)
+extern "C" int mcdFreeIconFile(McdMan *self)
 {
-    void *temp_v0;
+    void *buf;
 
-    temp_v0 = arg0->m_pfhBuf;
-    if (temp_v0 != 0) {
-        heapFree(temp_v0);
-        arg0->m_pfhBuf = 0;
-        arg0->m_pfhSize = 0;
-        arg0->m_iconTop[0] = 0;
-        arg0->m_iconSize[0] = 0;
+    buf = self->m_pfhBuf;
+    if (buf != 0) {
+        heapFree(buf);
+        self->m_pfhBuf = 0;
+        self->m_pfhSize = 0;
+        self->m_iconTop[0] = 0;
+        self->m_iconSize[0] = 0;
     }
     return 0;
 }
 
-extern "C" int mcdReadIconFile(McdMan *arg0)
+extern "C" int mcdReadIconFile(McdMan *self)
 {
     FileReader reader;
-    void *buf = arg0->m_pfhBuf;
+    void *buf = self->m_pfhBuf;
 
     if (buf != 0) {
         heapFree(buf);
-        arg0->m_pfhBuf = 0;
-        arg0->m_pfhSize = 0;
+        self->m_pfhBuf = 0;
+        self->m_pfhSize = 0;
     }
-    arg0->m_pfhSize = fileGetSize(s_mcdIconPackPath);
+    self->m_pfhSize = fileGetSize(s_mcdIconPackPath);
     int attr = 2;
-    arg0->m_pfhBuf = g_bedMemory.alloc(arg0->m_pfhSize, D_002F7728, 0x119, 0, attr);
+    self->m_pfhBuf = g_bedMemory.alloc(self->m_pfhSize, D_002F7728, 0x119, 0, attr);
     FileReadReq req;
     req.init();
     const char *name = s_mcdIconPackPath;
-    int rsize = arg0->m_pfhSize;
-    void *rbuf = arg0->m_pfhBuf;
+    int rsize = self->m_pfhSize;
+    void *rbuf = self->m_pfhBuf;
     req.m_name = name;
     req.m_size = rsize;
     req.m_buf = rbuf;
@@ -279,412 +279,412 @@ extern "C" int mcdReadIconFile(McdMan *arg0)
 
 INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F7728);
 
-extern "C" int mcdLoadIcon(McdMan *arg0, int arg1)
+extern "C" int mcdLoadIcon(McdMan *self, int iconIdx)
 {
     BedPfh pfh;
-    if (arg0->m_pfhBuf == 0) {
-        mcdReadIconFile(arg0);
+    if (self->m_pfhBuf == 0) {
+        mcdReadIconFile(self);
     }
-    pfh.setTop(arg0->m_pfhBuf);
-    int idx = pfh.getIndex(s_mcdIconFileNames[arg1]);
+    pfh.setTop(self->m_pfhBuf);
+    int idx = pfh.getIndex(s_mcdIconFileNames[iconIdx]);
     if (idx >= 0) {
-        arg0->m_iconTop[arg1] = pfh.getFileTop(idx);
-        arg0->m_iconSize[arg1] = pfh.getFileSize(idx);
+        self->m_iconTop[iconIdx] = pfh.getFileTop(idx);
+        self->m_iconSize[iconIdx] = pfh.getFileSize(idx);
     }
     return 0;
 }
 
-extern "C" void mcdFreeIcons(McdMan *arg0)
+extern "C" void mcdFreeIcons(McdMan *self)
 {
-    mcdFreeIconFile(arg0);
+    mcdFreeIconFile(self);
 }
 
-extern "C" void mcdStep(McdMan *arg0)
+extern "C" void mcdStep(McdMan *self)
 {
-    switch (arg0->m_cmd) {
+    switch (self->m_cmd) {
     case 0:
         break;
     case 1:
-        if (mcdGetInfo(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdGetInfo(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 2:
-        if (mcdGetSlotMax(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdGetSlotMax(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 3:
-        if (mcdGetEntSpace(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdGetEntSpace(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 4:
-        if (mcdChdir(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdChdir(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 5:
-        if (mcdClose(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdClose(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 6:
-        if (mcdDeleteFiles(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdDeleteFiles(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 7:
-        if (mcdDelete(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdDelete(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 8:
-        if (mcdFlush(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdFlush(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 9:
-        if (mcdFormat(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdFormat(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 10:
-        if (mcdGetDir(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdGetDir(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 11:
-        if (mcdMkdir(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdMkdir(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 12:
-        if (mcdOpen(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdOpen(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 13:
-        if (mcdRead(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdRead(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 14:
-        if (mcdRename(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdRename(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 15:
-        if (mcdSeek(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdSeek(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 16:
-        if (mcdUnformat(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdUnformat(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 17:
-        if (mcdWrite(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdWrite(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 18:
-        if (mcdMakeSaveDir(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdMakeSaveDir(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 19:
-        if (mcdReadDir(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdReadDir(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 20:
-        if (mcdSaveFile(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdSaveFile(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 21:
-        if (mcdLoadFile(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdLoadFile(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     case 22:
-        if (mcdFillCard(arg0) == 1) {
-            arg0->m_cmd = 0;
-            arg0->m_step = 0;
+        if (mcdFillCard(self) == 1) {
+            self->m_cmd = 0;
+            self->m_step = 0;
         }
         break;
     }
 }
 
-extern "C" int mcdGetStatus(McdMan *arg0)
+extern "C" int mcdGetStatus(McdMan *self)
 {
-    return arg0->m_status;
+    return self->m_status;
 }
 
-extern "C" int mcdStart(McdMan *arg0, int arg1)
+extern "C" int mcdStart(McdMan *self, int cmdIdx)
 {
-    int *p = &arg0->m_cmdTbl[arg1];
-    int var_a1 = 1;
+    int *cmdPtr = &self->m_cmdTbl[cmdIdx];
+    int status = 1;
 
-    if (arg0->m_cmd == 0) {
-        arg0->m_cmd = *p;
-        arg0->m_status = 1;
-        arg0->m_subStep = 0;
+    if (self->m_cmd == 0) {
+        self->m_cmd = *cmdPtr;
+        self->m_status = 1;
+        self->m_subStep = 0;
     } else {
-        var_a1 = 6;
+        status = 6;
     }
-    return var_a1;
+    return status;
 }
 
 extern "C" void func_00187E3C(void) {
 }
 
-extern "C" int mcdGetInfo(McdMan *arg0)
+extern "C" int mcdGetInfo(McdMan *self)
 {
-    int temp_a0;
-    int temp_a2;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int var_s3;
+    int mcRet;
+    int syncRes;
+    int sync;
+    int step;
+    int cardType;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s3 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcGetInfo(arg0->m_port, arg0->m_slot, &arg0->m_type, &arg0->m_free, &arg0->m_format);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_step = 5;
+        mcRet = sceMcGetInfo(self->m_port, self->m_slot, &self->m_type, &self->m_free, &self->m_format);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
-        case -210: arg0->m_err = 5; break;
-        case -200: arg0->m_err = 2; break;
-        case -100: arg0->m_err = 4; break;
-        default: arg0->m_err = 2; break;
+        case -210: self->m_err = 5; break;
+        case -200: self->m_err = 2; break;
+        case -100: self->m_err = 4; break;
+        default: self->m_err = 2; break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     case 4:
-        temp_v0 = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult);
-        switch (temp_v0) {
+        sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult);
+        switch (sync) {
         case 0:
             break;
         case 1:
-            temp_a2 = arg0->m_syncResult;
-            switch (temp_a2) {
+            syncRes = self->m_syncResult;
+            switch (syncRes) {
             case 0:
-                if (arg0->m_format == 0) {
-                    if (arg0->m_retry < 8) {
-                        arg0->m_step = 3;
+                if (self->m_format == 0) {
+                    if (self->m_retry < 8) {
+                        self->m_step = 3;
                     } else {
-                        arg0->m_status = 2;
-                        arg0->m_step = 5;
-                        arg0->m_err = 7;
-                        arg0->m_dirCount = 0;
+                        self->m_status = 2;
+                        self->m_step = 5;
+                        self->m_err = 7;
+                        self->m_dirCount = 0;
                     }
                 } else {
-                    arg0->m_status = 2;
-                    arg0->m_step = 5;
-                    arg0->m_err = temp_v0;
+                    self->m_status = 2;
+                    self->m_step = 5;
+                    self->m_err = sync;
                 }
                 break;
             case -1:
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_err = 21;
-                arg0->m_dirCount = 0;
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_err = 21;
+                self->m_dirCount = 0;
                 break;
             case -2:
-                if (arg0->m_retry < 8) {
-                    arg0->m_step = 3;
+                if (self->m_retry < 8) {
+                    self->m_step = 3;
                 } else {
-                    arg0->m_status = 2;
-                    arg0->m_step = 5;
-                    arg0->m_err = 7;
-                    arg0->m_dirCount = 0;
+                    self->m_status = 2;
+                    self->m_step = 5;
+                    self->m_err = 7;
+                    self->m_dirCount = 0;
                 }
                 break;
             case -5:
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_err = 8;
-                arg0->m_dirCount = 0;
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_err = 8;
+                self->m_dirCount = 0;
                 break;
             default:
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_err = 14;
-                arg0->m_dirCount = 0;
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_err = 14;
+                self->m_dirCount = 0;
                 break;
             }
-            temp_v1_2 = arg0->m_type;
-            switch (temp_v1_2) {
+            cardType = self->m_type;
+            switch (cardType) {
             case 0:
             case 2:
                 break;
             case 1:
-                arg0->m_err = 0xE;
+                self->m_err = 0xE;
                 break;
             case 3:
-                arg0->m_err = 0xE;
+                self->m_err = 0xE;
                 break;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_step = 5;
-            arg0->m_err = 0xA;
-            arg0->m_dirCount = 0;
+            self->m_status = 3;
+            self->m_step = 5;
+            self->m_err = 0xA;
+            self->m_dirCount = 0;
             break;
         }
         break;
     }
     int one = 1;
-    return arg0->m_status == one ? var_s3 : one;
+    return self->m_status == one ? done : one;
 }
 
-extern "C" int mcdGetSlotMax(McdMan *arg0)
+extern "C" int mcdGetSlotMax(McdMan *self)
 {
-    int temp_a0;
-    int temp_v1;
-    int var_s2;
+    int mcRet;
+    int step;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s2 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcGetSlotMax(arg0->m_port);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        if (temp_a0 >= 0) {
-            arg0->m_err = 1;
-            arg0->m_status = 2;
-            arg0->m_slotMax = temp_a0;
-            arg0->m_step = 5;
+        self->m_step = 5;
+        mcRet = sceMcGetSlotMax(self->m_port);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        if (mcRet >= 0) {
+            self->m_err = 1;
+            self->m_status = 2;
+            self->m_slotMax = mcRet;
+            self->m_step = 5;
         } else {
-            if (temp_a0 == -100) {
-                arg0->m_step = 5;
-                arg0->m_err = 4;
-            } else if (temp_a0 == -200) {
-                arg0->m_step = 5;
-                arg0->m_err = 6;
+            if (mcRet == -100) {
+                self->m_step = 5;
+                self->m_err = 4;
+            } else if (mcRet == -200) {
+                self->m_step = 5;
+                self->m_err = 6;
             } else {
-                arg0->m_step = 5;
-                arg0->m_err = 2;
+                self->m_step = 5;
+                self->m_err = 2;
             }
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 5:
-        var_s2 = 1;
+        done = 1;
         break;
     }
-    return (arg0->m_status == 1) ? var_s2 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdGetEntSpace(McdMan *arg0)
+extern "C" int mcdGetEntSpace(McdMan *self)
 {
     int done = 0;
-    switch (arg0->m_step) {
+    switch (self->m_step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3: {
-        arg0->m_step = 5;
-        int result = sceMcGetEntSpace(arg0->m_port, arg0->m_slot, arg0->m_path);
-        arg0->m_status = 3;
-        arg0->m_mcRet = result;
+        self->m_step = 5;
+        int result = sceMcGetEntSpace(self->m_port, self->m_slot, self->m_path);
+        self->m_status = 3;
+        self->m_mcRet = result;
         switch (result) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -210:
-            arg0->m_err = 5;
+            self->m_err = 5;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry += 1;
+        self->m_retry += 1;
         break;
     }
     case 4: {
-        int *out = &arg0->m_syncResult;
-        int sync = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, out);
+        int *out = &self->m_syncResult;
+        int sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, out);
         switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
+            self->m_status = 3;
             if (*out >= 0) {
-                arg0->m_entSpace = *out;
-                arg0->m_status = 2;
-                arg0->m_step = 5;
+                self->m_entSpace = *out;
+                self->m_status = 2;
+                self->m_step = 5;
             } else if (*out == -2) {
-                arg0->m_err = 7;
-                if (arg0->m_retry < 8) {
-                    arg0->m_step = 3;
-                    arg0->m_status = 1;
-                    arg0->m_err = 1;
+                self->m_err = 7;
+                if (self->m_retry < 8) {
+                    self->m_step = 3;
+                    self->m_status = 1;
+                    self->m_err = 1;
                 } else {
-                    arg0->m_err = 7;
+                    self->m_err = 7;
                 }
             } else if (*out == -5) {
-                arg0->m_err = 8;
+                self->m_err = 8;
             } else if (*out <= -10) {
-                arg0->m_err = 9;
+                self->m_err = 9;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 10;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 10;
+            self->m_step = 5;
             break;
         }
         break;
@@ -693,75 +693,75 @@ extern "C" int mcdGetEntSpace(McdMan *arg0)
         done = 1;
         break;
     }
-    return arg0->m_status == 1 ? done : 1;
+    return self->m_status == 1 ? done : 1;
 }
 
-extern "C" int mcdChdir(McdMan *arg0)
+extern "C" int mcdChdir(McdMan *self)
 {
     int done = 0;
-    switch (arg0->m_step) {
+    switch (self->m_step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3: {
-        arg0->m_step = 5;
-        int result = sceMcChdir(arg0->m_port, arg0->m_slot, arg0->m_path, arg0->m_path2);
-        arg0->m_status = 3;
-        arg0->m_mcRet = result;
+        self->m_step = 5;
+        int result = sceMcChdir(self->m_port, self->m_slot, self->m_path, self->m_path2);
+        self->m_status = 3;
+        self->m_mcRet = result;
         switch (result) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -210:
-            arg0->m_err = 5;
+            self->m_err = 5;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry += 1;
+        self->m_retry += 1;
         break;
     }
     case 4: {
-        int *out = &arg0->m_syncResult;
-        int sync = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, out);
+        int *out = &self->m_syncResult;
+        int sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, out);
         switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
+            self->m_status = 3;
             if (*out == 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
+                self->m_status = 2;
+                self->m_step = 5;
             } else if (*out == -2) {
-                arg0->m_err = 7;
-                if (arg0->m_retry < 8) {
-                    arg0->m_step = 3;
-                    arg0->m_status = 1;
-                    arg0->m_err = 1;
+                self->m_err = 7;
+                if (self->m_retry < 8) {
+                    self->m_step = 3;
+                    self->m_status = 1;
+                    self->m_err = 1;
                 } else {
-                    arg0->m_err = 7;
+                    self->m_err = 7;
                 }
             } else if (*out == -4) {
-                arg0->m_err = 5;
+                self->m_err = 5;
             } else if (*out == -5) {
-                arg0->m_err = 8;
+                self->m_err = 8;
             } else if (*out <= -10) {
-                arg0->m_err = 9;
+                self->m_err = 9;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 10;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 10;
+            self->m_step = 5;
             break;
         }
         break;
@@ -770,72 +770,72 @@ extern "C" int mcdChdir(McdMan *arg0)
         done = 1;
         break;
     }
-    return arg0->m_status == 1 ? done : 1;
+    return self->m_status == 1 ? done : 1;
 }
 
-extern "C" int mcdClose(McdMan *arg0)
+extern "C" int mcdClose(McdMan *self)
 {
     int done = 0;
-    switch (arg0->m_step) {
+    switch (self->m_step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3: {
-        arg0->m_step = 5;
-        int result = sceMcClose(arg0->m_fd);
-        arg0->m_status = 3;
-        arg0->m_mcRet = result;
+        self->m_step = 5;
+        int result = sceMcClose(self->m_fd);
+        self->m_status = 3;
+        self->m_mcRet = result;
         switch (result) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry += 1;
+        self->m_retry += 1;
         break;
     }
     case 4: {
-        int *out = &arg0->m_syncResult;
-        int sync = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, out);
+        int *out = &self->m_syncResult;
+        int sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, out);
         switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
+            self->m_status = 3;
             if (*out == 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
+                self->m_status = 2;
+                self->m_step = 5;
             } else if (*out == -2) {
-                arg0->m_err = 7;
-                if (arg0->m_retry < 8) {
-                    arg0->m_step = 3;
-                    arg0->m_status = 1;
-                    arg0->m_err = 1;
+                self->m_err = 7;
+                if (self->m_retry < 8) {
+                    self->m_step = 3;
+                    self->m_status = 1;
+                    self->m_err = 1;
                 } else {
-                    arg0->m_err = 7;
+                    self->m_err = 7;
                 }
             } else if (*out == -4) {
-                arg0->m_err = 11;
+                self->m_err = 11;
             } else if (*out == -5) {
-                arg0->m_err = 8;
+                self->m_err = 8;
             } else if (*out <= -10) {
-                arg0->m_err = 9;
+                self->m_err = 9;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 10;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 10;
+            self->m_step = 5;
             break;
         }
         break;
@@ -844,242 +844,242 @@ extern "C" int mcdClose(McdMan *arg0)
         done = 1;
         break;
     }
-    return arg0->m_status == 1 ? done : 1;
+    return self->m_status == 1 ? done : 1;
 }
 
-extern "C" int mcdFindByPattern(const McdMan *arg0, int arg1, const char *arg2, char *arg3)
+extern "C" int mcdFindByPattern(const McdMan *self, int startIdx, const char *pattern, char *outPath)
 {
     char buf[64];
-    if (arg1 >= arg0->m_dirCount) {
+    if (startIdx >= self->m_dirCount) {
         return -1;
     }
-    const char *slash = strrchr(arg2, '/');
+    const char *slash = strrchr(pattern, '/');
     if (slash != 0) {
         strcpy(buf, slash + 1);
     } else {
-        strcpy(buf, arg2);
+        strcpy(buf, pattern);
     }
     char *star = strchr(buf, '*');
     if (star == 0) {
         return -1;
     }
     *star = '\0';
-    for (int i = arg1; i < arg0->m_dirCount; i++) {
-        if (strstr(arg0->getName(i), buf) != 0) {
-            arg1 = i;
+    for (int i = startIdx; i < self->m_dirCount; i++) {
+        if (strstr(self->getName(i), buf) != 0) {
+            startIdx = i;
             if (slash != 0) {
-                strcpy(buf, arg2);
-                strcpy(strrchr(buf, '/') + 1, arg0->getName(arg1));
-                strcpy(arg3, buf);
+                strcpy(buf, pattern);
+                strcpy(strrchr(buf, '/') + 1, self->getName(startIdx));
+                strcpy(outPath, buf);
             } else {
-                strcpy(arg3, arg0->getName(arg1));
+                strcpy(outPath, self->getName(startIdx));
             }
             break;
         }
     }
-    return arg1 + 1;
+    return startIdx + 1;
 }
 
-extern "C" int mcdDeleteFiles(McdMan *arg0)
+extern "C" int mcdDeleteFiles(McdMan *self)
 {
-    int temp_a0_2;
-    int temp_a1;
+    int mcRet;
+    int delIdx;
     int temp_a2_2;
-    int temp_v0;
+    int nextIdx;
     int temp_v0_2;
-    int var_s2;
-    unsigned int temp_v1;
+    int done;
+    unsigned int curStep;
 
-    temp_v1 = arg0->m_step;
-    var_s2 = 0;
-    switch (temp_v1) {
+    curStep = self->m_step;
+    done = 0;
+    switch (curStep) {
     case 0:
-        arg0->m_step = 1;
-        arg0->m_delIdx = -1;
-        if ((strchr(arg0->m_path, '*') != 0) && (arg0->m_dirCount > 0)) {
-            arg0->m_delIdx = 0;
+        self->m_step = 1;
+        self->m_delIdx = -1;
+        if ((strchr(self->m_path, '*') != 0) && (self->m_dirCount > 0)) {
+            self->m_delIdx = 0;
         }
     case 1:
-        temp_a1 = arg0->m_delIdx;
-        if (temp_a1 == -1) {
-            strcpy(arg0->m_workName, arg0->m_path);
+        delIdx = self->m_delIdx;
+        if (delIdx == -1) {
+            strcpy(self->m_workName, self->m_path);
         } else {
-            temp_v0 = mcdFindByPattern(arg0, temp_a1, arg0->m_path, arg0->m_workName);
-            arg0->m_delIdx = temp_v0;
-            if (temp_v0 < 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_syncResult = 0;
+            nextIdx = mcdFindByPattern(self, delIdx, self->m_path, self->m_workName);
+            self->m_delIdx = nextIdx;
+            if (nextIdx < 0) {
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_syncResult = 0;
                 break;
             }
         }
-        arg0->m_retry = 0;
-        arg0->m_step = 3;
+        self->m_retry = 0;
+        self->m_step = 3;
     case 3:
-        arg0->m_step = 5;
-        temp_a0_2 = sceMcDelete(arg0->m_port, arg0->m_slot, arg0->m_workName);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0_2;
-        switch (temp_a0_2) {
+        self->m_step = 5;
+        mcRet = sceMcDelete(self->m_port, self->m_slot, self->m_workName);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
-        case -210: arg0->m_err = 5; break;
-        case -200: arg0->m_err = 2; break;
-        case -100: arg0->m_err = 4; break;
-        default: arg0->m_err = 2; break;
+        case -210: self->m_err = 5; break;
+        case -200: self->m_err = 2; break;
+        case -100: self->m_err = 4; break;
+        default: self->m_err = 2; break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 4: {
-        switch (sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult)) {
+        switch (sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult)) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            if (arg0->m_syncResult == 0) {
+            self->m_status = 3;
+            if (self->m_syncResult == 0) {
                 // Keep 5 in $a1 so local alloc leaves $a0 free for sync in global alloc.
                 register int step PS2_REG("$5") = 5;
-                arg0->m_step = step;
-                if (arg0->m_delIdx != -1) {
-                    arg0->m_status = 1;
+                self->m_step = step;
+                if (self->m_delIdx != -1) {
+                    self->m_status = 1;
                 } else {
-                    arg0->m_status = 2;
+                    self->m_status = 2;
                 }
-            } else if (arg0->m_syncResult == -2) {
-                arg0->m_err = 7;
-                if (arg0->m_retry < 8) {
-                    arg0->m_step = 3;
-                    arg0->m_status = 1;
-                    arg0->m_err = 1;
+            } else if (self->m_syncResult == -2) {
+                self->m_err = 7;
+                if (self->m_retry < 8) {
+                    self->m_step = 3;
+                    self->m_status = 1;
+                    self->m_err = 1;
                 } else {
-                    arg0->m_err = 7;
+                    self->m_err = 7;
                 }
-            } else if (arg0->m_syncResult == -5) {
-                arg0->m_err = 8;
-            } else if (arg0->m_syncResult == -4) {
-                arg0->m_err = 12;
-            } else if (arg0->m_syncResult <= -10) {
-                arg0->m_err = 9;
+            } else if (self->m_syncResult == -5) {
+                self->m_err = 8;
+            } else if (self->m_syncResult == -4) {
+                self->m_err = 12;
+            } else if (self->m_syncResult <= -10) {
+                self->m_err = 9;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     }
     case 5:
-        if (arg0->m_delIdx == -1) {
-            var_s2 = 1;
+        if (self->m_delIdx == -1) {
+            done = 1;
         } else {
-            arg0->m_step = 1;
+            self->m_step = 1;
         }
         break;
     }
-    return (arg0->m_status == 1) ? var_s2 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdDelete(McdMan *arg0)
+extern "C" int mcdDelete(McdMan *self)
 {
-    int temp_a0;
-    int temp_v1;
-    int var_s2;
+    int mcRet;
+    int step;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s2 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcDelete(arg0->m_port, arg0->m_slot, arg0->m_path);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        if (temp_a0 == 1) {
-            arg0->m_err = temp_a0;
-            arg0->m_status = 2;
-            arg0->m_step = 5;
+        self->m_step = 5;
+        mcRet = sceMcDelete(self->m_port, self->m_slot, self->m_path);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        if (mcRet == 1) {
+            self->m_err = mcRet;
+            self->m_status = 2;
+            self->m_step = 5;
         } else {
-            arg0->m_err = 2;
+            self->m_err = 2;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 5:
-        var_s2 = 1;
+        done = 1;
         break;
     }
-    return (arg0->m_status == 1) ? var_s2 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdFlush(McdMan *arg0)
+extern "C" int mcdFlush(McdMan *self)
 {
     int done = 0;
-    switch (arg0->m_step) {
+    switch (self->m_step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3: {
-        arg0->m_step = 5;
-        int result = sceMcFlush(arg0->m_fd);
-        arg0->m_status = 3;
-        arg0->m_mcRet = result;
+        self->m_step = 5;
+        int result = sceMcFlush(self->m_fd);
+        self->m_status = 3;
+        self->m_mcRet = result;
         switch (result) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry += 1;
+        self->m_retry += 1;
         break;
     }
     case 4: {
-        int *out = &arg0->m_syncResult;
-        int sync = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, out);
+        int *out = &self->m_syncResult;
+        int sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, out);
         switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
+            self->m_status = 3;
             if (*out == 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
+                self->m_status = 2;
+                self->m_step = 5;
             } else if (*out == -2) {
-                arg0->m_err = 7;
-                if (arg0->m_retry < 8) {
-                    arg0->m_step = 3;
-                    arg0->m_status = 1;
-                    arg0->m_err = 1;
+                self->m_err = 7;
+                if (self->m_retry < 8) {
+                    self->m_step = 3;
+                    self->m_status = 1;
+                    self->m_err = 1;
                 } else {
-                    arg0->m_err = 7;
+                    self->m_err = 7;
                 }
             } else if (*out == -4) {
-                arg0->m_err = 13;
+                self->m_err = 13;
             } else if (*out == -5) {
-                arg0->m_err = 14;
+                self->m_err = 14;
             } else if (*out <= -10) {
-                arg0->m_err = 9;
+                self->m_err = 9;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 10;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 10;
+            self->m_step = 5;
             break;
         }
         break;
@@ -1088,755 +1088,755 @@ extern "C" int mcdFlush(McdMan *arg0)
         done = 1;
         break;
     }
-    return arg0->m_status == 1 ? done : 1;
+    return self->m_status == 1 ? done : 1;
 }
 
-extern "C" int mcdFormat(McdMan *arg0)
+extern "C" int mcdFormat(McdMan *self)
 {
-    int temp_a0;
-    int var_s3;
+    int mcRet;
+    int done;
 
-    var_s3 = 0;
-    switch (arg0->m_step) {
+    done = 0;
+    switch (self->m_step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcFormat(arg0->m_port, arg0->m_slot);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_step = 5;
+        mcRet = sceMcFormat(self->m_port, self->m_slot);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 4:
-        switch (sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult)) {
+        switch (sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult)) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            if (arg0->m_syncResult == 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-            } else if (arg0->m_syncResult == -5) {
-                arg0->m_err = 0xE;
-            } else if (arg0->m_syncResult <= -10) {
-                arg0->m_err = 9;
+            self->m_status = 3;
+            if (self->m_syncResult == 0) {
+                self->m_status = 2;
+                self->m_step = 5;
+            } else if (self->m_syncResult == -5) {
+                self->m_err = 0xE;
+            } else if (self->m_syncResult <= -10) {
+                self->m_err = 9;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdGetDir(McdMan *arg0)
+extern "C" int mcdGetDir(McdMan *self)
 {
-    int temp_a0;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int var_s3;
+    int mcRet;
+    int sync;
+    int step;
+    int syncRes;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s3 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_dirCount = 0;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_dirCount = 0;
+        self->m_retry = 0;
     case 3:
-        arg0->m_dirCount = 0;
-        arg0->m_step = 5;
-        temp_a0 = sceMcGetDir(arg0->m_port, arg0->m_slot, arg0->m_path, arg0->m_dirMode, 0x13, arg0->m_dir);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_dirCount = 0;
+        self->m_step = 5;
+        mcRet = sceMcGetDir(self->m_port, self->m_slot, self->m_path, self->m_dirMode, 0x13, self->m_dir);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
-        case -210: arg0->m_err = 5; break;
-        case -200: arg0->m_err = 2; break;
-        case -100: arg0->m_err = 4; break;
-        default: arg0->m_err = 2; break;
+        case -210: self->m_err = 5; break;
+        case -200: self->m_err = 2; break;
+        case -100: self->m_err = 4; break;
+        default: self->m_err = 2; break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 4:
-        temp_v0 = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult);
-        switch (temp_v0) {
+        sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult);
+        switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            temp_v1_2 = arg0->m_syncResult;
-            if (temp_v1_2 == 0) {
-                arg0->m_err = 5;
-            } else if (temp_v1_2 > 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_dirCount = arg0->m_syncResult;
-            } else if (temp_v1_2 == -2) {
-                arg0->m_err = 7;
-                if (arg0->m_retry < 8) {
-                    arg0->m_step = 3;
-                    arg0->m_status = 1;
-                    arg0->m_err = 1;
+            self->m_status = 3;
+            syncRes = self->m_syncResult;
+            if (syncRes == 0) {
+                self->m_err = 5;
+            } else if (syncRes > 0) {
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_dirCount = self->m_syncResult;
+            } else if (syncRes == -2) {
+                self->m_err = 7;
+                if (self->m_retry < 8) {
+                    self->m_step = 3;
+                    self->m_status = 1;
+                    self->m_err = 1;
                 } else {
-                    arg0->m_err = 7;
+                    self->m_err = 7;
                 }
-            } else if (temp_v1_2 == -4) {
-                arg0->m_err = 5;
-            } else if (temp_v1_2 == -5) {
-                arg0->m_err = 8;
-            } else if (temp_v1_2 == -6) {
-                arg0->m_err = 15;
-            } else if (temp_v1_2 <= -10) {
-                arg0->m_err = 9;
+            } else if (syncRes == -4) {
+                self->m_err = 5;
+            } else if (syncRes == -5) {
+                self->m_err = 8;
+            } else if (syncRes == -6) {
+                self->m_err = 15;
+            } else if (syncRes <= -10) {
+                self->m_err = 9;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdMkdir(McdMan *arg0)
+extern "C" int mcdMkdir(McdMan *self)
 {
-    int temp_a0;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int var_s3;
+    int mcRet;
+    int sync;
+    int step;
+    int syncRes;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s3 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcMkdir(arg0->m_port, arg0->m_slot, arg0->m_path);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_step = 5;
+        mcRet = sceMcMkdir(self->m_port, self->m_slot, self->m_path);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         case -210:
-            arg0->m_err = 5;
+            self->m_err = 5;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 4:
-        temp_v0 = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult);
-        switch (temp_v0) {
+        sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult);
+        switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            temp_v1_2 = arg0->m_syncResult;
-            if (temp_v1_2 == 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
+            self->m_status = 3;
+            syncRes = self->m_syncResult;
+            if (syncRes == 0) {
+                self->m_status = 2;
+                self->m_step = 5;
             } else {
-                if (temp_v1_2 == -2) {
-                    arg0->m_err = 7;
-                    if (arg0->m_retry < 8) {
-                        arg0->m_step = 3;
-                        arg0->m_status = 1;
-                        arg0->m_err = 1;
+                if (syncRes == -2) {
+                    self->m_err = 7;
+                    if (self->m_retry < 8) {
+                        self->m_step = 3;
+                        self->m_status = 1;
+                        self->m_err = 1;
                     } else {
-                        arg0->m_err = 7;
+                        self->m_err = 7;
                     }
-                } else if (temp_v1_2 == -3) {
-                    arg0->m_err = 16;
-                } else if (temp_v1_2 == -4) {
-                    arg0->m_err = 17;
-                } else if (temp_v1_2 == -5) {
-                    arg0->m_err = 8;
-                } else if (temp_v1_2 <= -10) {
-                    arg0->m_err = 9;
+                } else if (syncRes == -3) {
+                    self->m_err = 16;
+                } else if (syncRes == -4) {
+                    self->m_err = 17;
+                } else if (syncRes == -5) {
+                    self->m_err = 8;
+                } else if (syncRes <= -10) {
+                    self->m_err = 9;
                 }
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdOpen(McdMan *arg0)
+extern "C" int mcdOpen(McdMan *self)
 {
-    int temp_a0;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int var_s3;
+    int mcRet;
+    int sync;
+    int step;
+    int syncRes;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s3 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcOpen(arg0->m_port, arg0->m_slot, arg0->m_path, arg0->m_openMode);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_step = 5;
+        mcRet = sceMcOpen(self->m_port, self->m_slot, self->m_path, self->m_openMode);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -210:
-            arg0->m_err = 5;
+            self->m_err = 5;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     case 4:
-        temp_v0 = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult);
-        switch (temp_v0) {
+        sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult);
+        switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            temp_v1_2 = arg0->m_syncResult;
-            if (temp_v1_2 >= 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_fd = arg0->m_syncResult;
+            self->m_status = 3;
+            syncRes = self->m_syncResult;
+            if (syncRes >= 0) {
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_fd = self->m_syncResult;
             } else {
-                if (temp_v1_2 == -2) {
-                    register int retry PS2_REG("$2") = arg0->m_retry;
-                    arg0->m_err = 7;
+                if (syncRes == -2) {
+                    register int retry PS2_REG("$2") = self->m_retry;
+                    self->m_err = 7;
                     if (retry < 8) {
-                        arg0->m_step = 3;
-                        arg0->m_status = 1;
-                        arg0->m_err = 1;
+                        self->m_step = 3;
+                        self->m_status = 1;
+                        self->m_err = 1;
                     } else {
                         __asm__("" ::: "memory");
                     }
-                } else if (temp_v1_2 == -3) {
-                    arg0->m_err = 16;
-                } else if (temp_v1_2 == -4) {
-                    arg0->m_err = 5;
-                } else if (temp_v1_2 == -5) {
-                    arg0->m_err = 8;
-                } else if (temp_v1_2 == -7) {
-                    arg0->m_err = 18;
-                } else if (temp_v1_2 <= -10) {
-                    arg0->m_err = 9;
+                } else if (syncRes == -3) {
+                    self->m_err = 16;
+                } else if (syncRes == -4) {
+                    self->m_err = 5;
+                } else if (syncRes == -5) {
+                    self->m_err = 8;
+                } else if (syncRes == -7) {
+                    self->m_err = 18;
+                } else if (syncRes <= -10) {
+                    self->m_err = 9;
                 }
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdRead(McdMan *arg0)
+extern "C" int mcdRead(McdMan *self)
 {
-    int temp_a0;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int var_s3;
+    int mcRet;
+    int sync;
+    int step;
+    int syncRes;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s3 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcRead(arg0->m_fd, arg0->m_buf, arg0->m_bufSize);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_step = 5;
+        mcRet = sceMcRead(self->m_fd, self->m_buf, self->m_bufSize);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     case 4:
-        temp_v0 = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult);
-        switch (temp_v0) {
+        sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult);
+        switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            temp_v1_2 = arg0->m_syncResult;
-            if (temp_v1_2 >= 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_ioSize = arg0->m_syncResult;
+            self->m_status = 3;
+            syncRes = self->m_syncResult;
+            if (syncRes >= 0) {
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_ioSize = self->m_syncResult;
             } else {
-                if (temp_v1_2 == -2) {
-                    register int retry PS2_REG("$2") = arg0->m_retry;
-                    arg0->m_err = 7;
+                if (syncRes == -2) {
+                    register int retry PS2_REG("$2") = self->m_retry;
+                    self->m_err = 7;
                     if (retry < 8) {
-                        arg0->m_step = 3;
-                        arg0->m_status = 1;
-                        arg0->m_err = 1;
+                        self->m_step = 3;
+                        self->m_status = 1;
+                        self->m_err = 1;
                     } else {
                         __asm__("" ::: "memory");
                     }
-                } else if (temp_v1_2 == -3) {
-                    arg0->m_err = 19;
-                } else if (temp_v1_2 == -4) {
-                    arg0->m_err = 13;
-                } else if (temp_v1_2 == -5) {
-                    arg0->m_err = 8;
-                } else if (temp_v1_2 == -7) {
-                    arg0->m_err = 18;
-                } else if (temp_v1_2 <= -10) {
-                    arg0->m_err = 9;
+                } else if (syncRes == -3) {
+                    self->m_err = 19;
+                } else if (syncRes == -4) {
+                    self->m_err = 13;
+                } else if (syncRes == -5) {
+                    self->m_err = 8;
+                } else if (syncRes == -7) {
+                    self->m_err = 18;
+                } else if (syncRes <= -10) {
+                    self->m_err = 9;
                 }
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdRename(McdMan *arg0)
+extern "C" int mcdRename(McdMan *self)
 {
-    int temp_a0;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int var_s3;
+    int mcRet;
+    int sync;
+    int step;
+    int syncRes;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s3 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3: {
-        arg0->m_step = 5;
-        const char *name = arg0->m_path2;
-        const char *oldName = arg0->m_path;
+        self->m_step = 5;
+        const char *name = self->m_path2;
+        const char *oldName = self->m_path;
         const char *part = strrchr(name, '/');
         if (part) {
-            strcpy(arg0->m_workName, part + 1);
+            strcpy(self->m_workName, part + 1);
         } else {
-            strcpy(arg0->m_workName, name);
+            strcpy(self->m_workName, name);
         }
-        temp_a0 = sceMcRename(arg0->m_port, arg0->m_slot, oldName, arg0->m_workName);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        mcRet = sceMcRename(self->m_port, self->m_slot, oldName, self->m_workName);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -210:
-            arg0->m_err = 5;
+            self->m_err = 5;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     }
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     case 4:
-        temp_v0 = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult);
-        switch (temp_v0) {
+        sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult);
+        switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            temp_v1_2 = arg0->m_syncResult;
-            if (temp_v1_2 == 0) {
+            self->m_status = 3;
+            syncRes = self->m_syncResult;
+            if (syncRes == 0) {
                 register int ready PS2_REG("$2") = 2;
                 register int finished PS2_REG("$3") = 5;
-                arg0->m_status = ready;
+                self->m_status = ready;
                 __asm__("" : : "r"(ready), "r"(finished) : "memory");
-                arg0->m_step = finished;
+                self->m_step = finished;
             } else {
-                if (temp_v1_2 == -2) {
-                    register int retry PS2_REG("$2") = arg0->m_retry;
+                if (syncRes == -2) {
+                    register int retry PS2_REG("$2") = self->m_retry;
                     register int error PS2_REG("$4") = 7;
-                    arg0->m_err = error;
+                    self->m_err = error;
                     if (retry < 8) {
-                        arg0->m_step = 3;
-                        arg0->m_status = 1;
-                        arg0->m_err = 1;
+                        self->m_step = 3;
+                        self->m_status = 1;
+                        self->m_err = 1;
                     } else {
                         __asm__("" ::: "memory");
                     }
-                } else if (temp_v1_2 == -4) {
-                    arg0->m_err = 12;
-                } else if (temp_v1_2 == -5) {
-                    arg0->m_err = 14;
-                } else if (temp_v1_2 <= -10) {
-                    arg0->m_err = 9;
+                } else if (syncRes == -4) {
+                    self->m_err = 12;
+                } else if (syncRes == -5) {
+                    self->m_err = 14;
+                } else if (syncRes <= -10) {
+                    self->m_err = 9;
                 }
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdSeek(McdMan *arg0)
+extern "C" int mcdSeek(McdMan *self)
 {
-    int temp_a0;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int var_s3;
+    int mcRet;
+    int sync;
+    int step;
+    int syncRes;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s3 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcSeek(arg0->m_fd, arg0->m_seekOffset, arg0->m_seekOrigin);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_step = 5;
+        mcRet = sceMcSeek(self->m_fd, self->m_seekOffset, self->m_seekOrigin);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         case -210:
-            arg0->m_err = 5;
+            self->m_err = 5;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 4:
-        temp_v0 = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult);
-        switch (temp_v0) {
+        sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult);
+        switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            temp_v1_2 = arg0->m_syncResult;
-            if (temp_v1_2 >= 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_seekPos = arg0->m_syncResult;
+            self->m_status = 3;
+            syncRes = self->m_syncResult;
+            if (syncRes >= 0) {
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_seekPos = self->m_syncResult;
             } else {
-                if (temp_v1_2 == -2) {
-                    arg0->m_err = 7;
-                    if (arg0->m_retry < 8) {
-                        arg0->m_step = 3;
-                        arg0->m_status = 1;
-                        arg0->m_err = 1;
+                if (syncRes == -2) {
+                    self->m_err = 7;
+                    if (self->m_retry < 8) {
+                        self->m_step = 3;
+                        self->m_status = 1;
+                        self->m_err = 1;
                     } else {
-                        arg0->m_err = 7;
+                        self->m_err = 7;
                     }
-                } else if (temp_v1_2 == -4) {
-                    arg0->m_err = 13;
-                } else if (temp_v1_2 == -5) {
-                    arg0->m_err = 14;
-                } else if (temp_v1_2 <= -10) {
-                    arg0->m_err = 9;
+                } else if (syncRes == -4) {
+                    self->m_err = 13;
+                } else if (syncRes == -5) {
+                    self->m_err = 14;
+                } else if (syncRes <= -10) {
+                    self->m_err = 9;
                 }
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdUnformat(McdMan *arg0)
+extern "C" int mcdUnformat(McdMan *self)
 {
-    int temp_a0;
-    int var_s3;
+    int mcRet;
+    int done;
 
-    var_s3 = 0;
-    switch (arg0->m_step) {
+    done = 0;
+    switch (self->m_step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcUnformat(arg0->m_port, arg0->m_slot);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_step = 5;
+        mcRet = sceMcUnformat(self->m_port, self->m_slot);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         case -210:
-            arg0->m_err = 5;
+            self->m_err = 5;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 4:
-        switch (sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult)) {
+        switch (sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult)) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            if (arg0->m_syncResult == 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-            } else if (arg0->m_syncResult == -5) {
-                arg0->m_err = 0xE;
-            } else if (arg0->m_syncResult <= -10) {
-                arg0->m_err = 9;
+            self->m_status = 3;
+            if (self->m_syncResult == 0) {
+                self->m_status = 2;
+                self->m_step = 5;
+            } else if (self->m_syncResult == -5) {
+                self->m_err = 0xE;
+            } else if (self->m_syncResult <= -10) {
+                self->m_err = 9;
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
-extern "C" int mcdWrite(McdMan *arg0)
+extern "C" int mcdWrite(McdMan *self)
 {
-    int temp_a0;
-    int temp_v0;
-    int temp_v1;
-    int temp_v1_2;
-    int var_s3;
+    int mcRet;
+    int sync;
+    int step;
+    int syncRes;
+    int done;
 
-    temp_v1 = arg0->m_step;
-    var_s3 = 0;
-    switch (temp_v1) {
+    step = self->m_step;
+    done = 0;
+    switch (step) {
     case 0:
-        arg0->m_step = 3;
-        arg0->m_retry = 0;
+        self->m_step = 3;
+        self->m_retry = 0;
     case 3:
-        arg0->m_step = 5;
-        temp_a0 = sceMcWrite(arg0->m_fd, arg0->m_buf, arg0->m_bufSize);
-        arg0->m_status = 3;
-        arg0->m_mcRet = temp_a0;
-        switch (temp_a0) {
+        self->m_step = 5;
+        mcRet = sceMcWrite(self->m_fd, self->m_buf, self->m_bufSize);
+        self->m_status = 3;
+        self->m_mcRet = mcRet;
+        switch (mcRet) {
         case 0:
-            arg0->m_step = 4;
-            arg0->m_status = 1;
-            arg0->m_err = 1;
+            self->m_step = 4;
+            self->m_status = 1;
+            self->m_err = 1;
             break;
         case -100:
-            arg0->m_err = 4;
+            self->m_err = 4;
             break;
         case -200:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         default:
-            arg0->m_err = 2;
+            self->m_err = 2;
             break;
         }
-        arg0->m_retry = arg0->m_retry + 1;
+        self->m_retry = self->m_retry + 1;
         break;
     case 5:
-        var_s3 = 1;
+        done = 1;
         break;
     case 4:
-        temp_v0 = sceMcSync(arg0->m_syncMode, &arg0->m_syncCmd, &arg0->m_syncResult);
-        switch (temp_v0) {
+        sync = sceMcSync(self->m_syncMode, &self->m_syncCmd, &self->m_syncResult);
+        switch (sync) {
         case 0:
             break;
         case 1:
-            arg0->m_status = 3;
-            temp_v1_2 = arg0->m_syncResult;
-            if (temp_v1_2 >= 0) {
-                arg0->m_status = 2;
-                arg0->m_step = 5;
-                arg0->m_ioSize = arg0->m_syncResult;
+            self->m_status = 3;
+            syncRes = self->m_syncResult;
+            if (syncRes >= 0) {
+                self->m_status = 2;
+                self->m_step = 5;
+                self->m_ioSize = self->m_syncResult;
             } else {
-                if (temp_v1_2 == -2) {
-                    register int retry PS2_REG("$2") = arg0->m_retry;
-                    arg0->m_err = 7;
+                if (syncRes == -2) {
+                    register int retry PS2_REG("$2") = self->m_retry;
+                    self->m_err = 7;
                     if (retry < 8) {
-                        arg0->m_step = 3;
-                        arg0->m_status = 1;
-                        arg0->m_err = 1;
+                        self->m_step = 3;
+                        self->m_status = 1;
+                        self->m_err = 1;
                     } else {
                         __asm__("" ::: "memory");
                     }
-                } else if (temp_v1_2 == -3) {
-                    arg0->m_err = 19;
-                } else if (temp_v1_2 == -4) {
-                    arg0->m_err = 13;
-                } else if (temp_v1_2 == -5) {
-                    arg0->m_err = 8;
-                } else if (temp_v1_2 == -8) {
-                    arg0->m_err = 20;
-                } else if (temp_v1_2 <= -10) {
-                    arg0->m_err = 9;
+                } else if (syncRes == -3) {
+                    self->m_err = 19;
+                } else if (syncRes == -4) {
+                    self->m_err = 13;
+                } else if (syncRes == -5) {
+                    self->m_err = 8;
+                } else if (syncRes == -8) {
+                    self->m_err = 20;
+                } else if (syncRes <= -10) {
+                    self->m_err = 9;
                 }
             }
             break;
         case -1:
-            arg0->m_status = 3;
-            arg0->m_err = 0xA;
-            arg0->m_step = 5;
+            self->m_status = 3;
+            self->m_err = 0xA;
+            self->m_step = 5;
             break;
         }
         break;
     }
-    return (arg0->m_status == 1) ? var_s3 : 1;
+    return (self->m_status == 1) ? done : 1;
 }
 
 extern const char D_002F7450[] ALIGNED(8);
 extern const char D_002F7868[] ALIGNED(8);
 extern float D_00299940[4] ALIGNED(8);
 
-extern "C" void mcdMakeIconSys(McdMan *arg0)
+extern "C" void mcdMakeIconSys(McdMan *self)
 {
     int colors[4][4] ALIGNED(8) = {
         { 0x80, 0, 0, 0 },
@@ -1855,18 +1855,18 @@ extern "C" void mcdMakeIconSys(McdMan *arg0)
         { 0.14f, 0.14f, 0.38f, 0.0f },
     };
 
-    memset(&arg0->m_iconSys, 0, sizeof(sceMcIconSys));
-    strcpy((char *)arg0->m_iconSys.Head, "PS2D");
-    memcpy(arg0->m_iconSys.TitleName, D_002F7868, 25);
-    arg0->m_iconSys.OffsLF = 0x20;
-    arg0->m_iconSys.TransRate = 0x60;
-    memcpy(arg0->m_iconSys.BgColor, colors, sizeof(colors));
-    memcpy(arg0->m_iconSys.LightDir, lightDir, sizeof(lightDir));
-    memcpy(arg0->m_iconSys.LightColor, lightCol, sizeof(lightCol));
-    memcpy(arg0->m_iconSys.Ambient, D_00299940, sizeof(arg0->m_iconSys.Ambient));
-    memcpy(arg0->m_iconSys.FnameView, D_002F7450, 11);
-    memcpy(arg0->m_iconSys.FnameCopy, D_002F7450, 11);
-    memcpy(arg0->m_iconSys.FnameDel, D_002F7450, 11);
+    memset(&self->m_iconSys, 0, sizeof(sceMcIconSys));
+    strcpy((char *)self->m_iconSys.Head, "PS2D");
+    memcpy(self->m_iconSys.TitleName, D_002F7868, 25);
+    self->m_iconSys.OffsLF = 0x20;
+    self->m_iconSys.TransRate = 0x60;
+    memcpy(self->m_iconSys.BgColor, colors, sizeof(colors));
+    memcpy(self->m_iconSys.LightDir, lightDir, sizeof(lightDir));
+    memcpy(self->m_iconSys.LightColor, lightCol, sizeof(lightCol));
+    memcpy(self->m_iconSys.Ambient, D_00299940, sizeof(self->m_iconSys.Ambient));
+    memcpy(self->m_iconSys.FnameView, D_002F7450, 11);
+    memcpy(self->m_iconSys.FnameCopy, D_002F7450, 11);
+    memcpy(self->m_iconSys.FnameDel, D_002F7450, 11);
 }
 
 extern const char D_002F7888[];
@@ -1876,27 +1876,27 @@ static inline char *mcd_strcat(char *dst, const char *src)
     return strcpy(dst + strlen(dst), src);
 }
 
-extern "C" void mcdMakeSlotPath(McdMan *arg0, int arg1, char *arg2)
+extern "C" void mcdMakeSlotPath(McdMan *self, int slotIdx, char *outPath)
 {
     char buf[3];
-    buf[0] = (arg1 / 10) + '0';
-    buf[1] = (arg1 % 10) + '0';
+    buf[0] = (slotIdx / 10) + '0';
+    buf[1] = (slotIdx % 10) + '0';
     buf[2] = '\0';
-    arg2[0] = '\0';
-    memcpy(arg2, D_002F7888, 14);
-    mcd_strcat(arg2, D_002F7898);
-    mcd_strcat(arg2, buf);
-    mcd_strcat(arg2, D_002F78A0);
+    outPath[0] = '\0';
+    memcpy(outPath, D_002F7888, 14);
+    mcd_strcat(outPath, D_002F7898);
+    mcd_strcat(outPath, buf);
+    mcd_strcat(outPath, D_002F78A0);
 }
 
-extern "C" void mcdFreeTmpBuf(McdMan *arg0)
+extern "C" void mcdFreeTmpBuf(McdMan *self)
 {
-    void *temp_v0;
+    void *buf;
 
-    temp_v0 = arg0->m_tmpBuf;
-    if (temp_v0 != 0) {
-        heapFree(temp_v0);
-        arg0->m_tmpBuf = 0;
+    buf = self->m_tmpBuf;
+    if (buf != 0) {
+        heapFree(buf);
+        self->m_tmpBuf = 0;
     }
 }
 
@@ -1908,72 +1908,72 @@ INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F7898);
 
 INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F78A0);
 
-static inline void mcd_setPath(McdMan *m, const char *name)
+static inline void mcd_setPath(McdMan *self, const char *name)
 {
     if (!name) {
-        m->m_path[0] = 0;
+        self->m_path[0] = 0;
     } else {
-        strcpy(m->m_path, name);
+        strcpy(self->m_path, name);
     }
 }
 
-extern "C" int mcdMakeSaveDir(McdMan *arg0)
+extern "C" int mcdMakeSaveDir(McdMan *self)
 {
     int done = 0;
 
-    switch (arg0->m_subStep) {
+    switch (self->m_subStep) {
     case 0:
-        arg0->m_step = 0;
-        arg0->m_status = 1;
-        arg0->m_subStep = 1;
-        mcd_setPath(arg0, D_002F7888);
+        self->m_step = 0;
+        self->m_status = 1;
+        self->m_subStep = 1;
+        mcd_setPath(self, D_002F7888);
     case 1:
-        if (mcdMkdir(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdMkdir(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 4;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 4;
+                self->m_step = 0;
                 break;
             case 3:
-                if (arg0->m_err != 17) {
+                if (self->m_err != 17) {
                     done = 1;
                 } else {
-                    arg0->m_subStep = 4;
-                    arg0->m_step = 0;
-                    arg0->m_status = 1;
-                    arg0->m_err = 1;
+                    self->m_subStep = 4;
+                    self->m_step = 0;
+                    self->m_status = 1;
+                    self->m_err = 1;
                 }
                 break;
             }
         }
         break;
     case 4:
-        arg0->m_loopIdx = 0;
+        self->m_loopIdx = 0;
     case 5:
-        arg0->m_status = 1;
-        arg0->m_subStep = 10;
-        arg0->m_step = 0;
-        mcd_setPath(arg0, D_002998C0[arg0->m_loopIdx]);
-        switch (mcdCheckFile(arg0, s_mcdIconFileNames[arg0->m_loopIdx], D_002998E0[arg0->m_loopIdx])) {
+        self->m_status = 1;
+        self->m_subStep = 10;
+        self->m_step = 0;
+        mcd_setPath(self, D_002998C0[self->m_loopIdx]);
+        switch (mcdCheckFile(self, s_mcdIconFileNames[self->m_loopIdx], D_002998E0[self->m_loopIdx])) {
         case 0:
-            arg0->m_openMode = 0x203;
+            self->m_openMode = 0x203;
             break;
         case 1:
-            arg0->m_subStep = 50;
+            self->m_subStep = 50;
             break;
         case 2:
-            arg0->m_openMode = 3;
+            self->m_openMode = 3;
             break;
         }
         break;
     case 10:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 20;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 20;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -1982,17 +1982,17 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         }
         break;
     case 20:
-        arg0->m_subStep = 30;
-        arg0->m_bufSize = arg0->m_iconSize[arg0->m_loopIdx];
-        arg0->m_buf = arg0->m_iconTop[arg0->m_loopIdx];
+        self->m_subStep = 30;
+        self->m_bufSize = self->m_iconSize[self->m_loopIdx];
+        self->m_buf = self->m_iconTop[self->m_loopIdx];
         break;
     case 30:
-        if (mcdWrite(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdWrite(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 40;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 40;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2001,12 +2001,12 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         }
         break;
     case 40:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 50;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 50;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2015,38 +2015,38 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         }
         break;
     case 50:
-        arg0->m_loopIdx++;
-        if (arg0->m_loopIdx > 0) {
-            arg0->m_subStep = 110;
+        self->m_loopIdx++;
+        if (self->m_loopIdx > 0) {
+            self->m_subStep = 110;
         } else {
-            arg0->m_subStep = 5;
+            self->m_subStep = 5;
         }
         break;
     case 60:
-        arg0->m_subStep = 70;
-        arg0->m_status = 1;
-        arg0->m_step = 0;
-        mcdMakeIconSys(arg0);
-        mcd_setPath(arg0, "/BASLUS-21448/icon.sys");
-        switch (mcdCheckFile(arg0, D_002F78C8, 0x3C4)) {
+        self->m_subStep = 70;
+        self->m_status = 1;
+        self->m_step = 0;
+        mcdMakeIconSys(self);
+        mcd_setPath(self, "/BASLUS-21448/icon.sys");
+        switch (mcdCheckFile(self, D_002F78C8, 0x3C4)) {
         case 0:
-            arg0->m_openMode = 0x203;
+            self->m_openMode = 0x203;
             break;
         case 1:
-            arg0->m_subStep = 999;
+            self->m_subStep = 999;
             break;
         case 2:
-            arg0->m_openMode = 3;
+            self->m_openMode = 3;
             break;
         }
         break;
     case 70:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 80;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 80;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2055,17 +2055,17 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         }
         break;
     case 80:
-        arg0->m_subStep = 90;
-        arg0->m_bufSize = 0x3C4;
-        arg0->m_buf = &arg0->m_iconSys;
+        self->m_subStep = 90;
+        self->m_bufSize = 0x3C4;
+        self->m_buf = &self->m_iconSys;
         break;
     case 90:
-        if (mcdWrite(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdWrite(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 100;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 100;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2074,12 +2074,12 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         }
         break;
     case 100:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 999;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 999;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2088,29 +2088,29 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         }
         break;
     case 110:
-        arg0->m_subStep = 120;
-        arg0->m_status = 1;
-        arg0->m_step = 0;
-        mcd_setPath(arg0, D_002F78D8);
-        switch (mcdCheckFile(arg0, D_002F78F8, 0x3000)) {
+        self->m_subStep = 120;
+        self->m_status = 1;
+        self->m_step = 0;
+        mcd_setPath(self, D_002F78D8);
+        switch (mcdCheckFile(self, D_002F78F8, 0x3000)) {
         case 0:
-            arg0->m_openMode = 0x203;
+            self->m_openMode = 0x203;
             break;
         case 1:
-            arg0->m_subStep = 200;
+            self->m_subStep = 200;
             break;
         case 2:
-            arg0->m_openMode = 3;
+            self->m_openMode = 3;
             break;
         }
         break;
     case 120:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 130;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 130;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2119,149 +2119,149 @@ extern "C" int mcdMakeSaveDir(McdMan *arg0)
         }
         break;
     case 130:
-        arg0->m_subStep = 140;
-        arg0->m_tmpBuf = g_bedMemory.alloc(0x3000, D_002F7728, 0xADC, 0, 2);
-        if (arg0->m_tmpBuf == 0) {
+        self->m_subStep = 140;
+        self->m_tmpBuf = g_bedMemory.alloc(0x3000, D_002F7728, 0xADC, 0, 2);
+        if (self->m_tmpBuf == 0) {
             done = 1;
-            arg0->m_subStep = 999;
+            self->m_subStep = 999;
         } else {
-            memset(arg0->m_tmpBuf, 0, 0x3000);
-            arg0->m_bufSize = 0x3000;
-            arg0->m_buf = arg0->m_tmpBuf;
+            memset(self->m_tmpBuf, 0, 0x3000);
+            self->m_bufSize = 0x3000;
+            self->m_buf = self->m_tmpBuf;
         }
         break;
     case 140:
-        if (mcdWrite(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdWrite(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 150;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 150;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
-                mcdFreeTmpBuf(arg0);
+                mcdFreeTmpBuf(self);
                 break;
             }
         }
         break;
     case 150:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 200;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 200;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
-                mcdFreeTmpBuf(arg0);
+                mcdFreeTmpBuf(self);
                 break;
             }
         }
         break;
     case 200:
-        arg0->m_subStep = 210;
-        arg0->m_loopIdx = 0;
+        self->m_subStep = 210;
+        self->m_loopIdx = 0;
     case 210:
-        arg0->m_step = 0;
-        arg0->m_status = 1;
-        arg0->m_subStep = 220;
-        mcdMakeSlotPath(arg0, arg0->m_loopIdx, arg0->m_path);
-        switch (mcdCheckFile(arg0, D_002998F0[arg0->m_loopIdx], 0x3000)) {
+        self->m_step = 0;
+        self->m_status = 1;
+        self->m_subStep = 220;
+        mcdMakeSlotPath(self, self->m_loopIdx, self->m_path);
+        switch (mcdCheckFile(self, D_002998F0[self->m_loopIdx], 0x3000)) {
         case 0:
-            arg0->m_openMode = 0x203;
+            self->m_openMode = 0x203;
             break;
         case 1:
-            arg0->m_subStep = 260;
+            self->m_subStep = 260;
             break;
         case 2:
-            arg0->m_openMode = 3;
+            self->m_openMode = 3;
             break;
         }
         break;
     case 220:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 230;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 230;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
-                mcdFreeTmpBuf(arg0);
+                mcdFreeTmpBuf(self);
                 break;
             }
         }
         break;
     case 230:
-        arg0->m_subStep = 240;
-        arg0->m_bufSize = 0x3000;
-        arg0->m_buf = arg0->m_tmpBuf;
+        self->m_subStep = 240;
+        self->m_bufSize = 0x3000;
+        self->m_buf = self->m_tmpBuf;
     case 240:
-        if (mcdWrite(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdWrite(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 250;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 250;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
-                mcdFreeTmpBuf(arg0);
+                mcdFreeTmpBuf(self);
                 break;
             }
         }
         break;
     case 250:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 260;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 260;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
-                mcdFreeTmpBuf(arg0);
+                mcdFreeTmpBuf(self);
                 break;
             }
         }
         break;
     case 260:
-        arg0->m_loopIdx++;
-        if (arg0->m_loopIdx < 12) {
-            arg0->m_subStep = 210;
+        self->m_loopIdx++;
+        if (self->m_loopIdx < 12) {
+            self->m_subStep = 210;
         } else {
-            mcdFreeTmpBuf(arg0);
-            arg0->m_subStep = 60;
+            mcdFreeTmpBuf(self);
+            self->m_subStep = 60;
         }
         break;
     case 999:
         done = 1;
-        arg0->m_status = 2;
+        self->m_status = 2;
         break;
     }
     return done;
 }
 
-extern "C" int mcdReadDir(McdMan *arg0)
+extern "C" int mcdReadDir(McdMan *self)
 {
     int ret = 0;
 
-    switch (arg0->m_subStep) {
+    switch (self->m_subStep) {
     case 0:
-        arg0->m_step = 0;
-        arg0->m_status = 1;
-        arg0->m_subStep = 1;
+        self->m_step = 0;
+        self->m_status = 1;
+        self->m_subStep = 1;
     case 1:
-        if (mcdGetDir(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdGetDir(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 0x6E;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 0x6E;
+                self->m_step = 0;
                 break;
             case 3:
                 ret = 1;
@@ -2270,47 +2270,47 @@ extern "C" int mcdReadDir(McdMan *arg0)
         }
         break;
     case 0x6E:
-        arg0->m_status = 2;
+        self->m_status = 2;
         ret = 1;
         break;
     }
     return ret;
 }
 
-extern "C" int mcdSaveFile(McdMan *arg0)
+extern "C" int mcdSaveFile(McdMan *self)
 {
     int done = 0;
 
-    switch (arg0->m_subStep) {
+    switch (self->m_subStep) {
     case 0:
-        arg0->m_status = 1;
-        arg0->m_openRetry = 0;
-        arg0->m_step = 0;
-        arg0->m_dtPtr = 0;
-        if (arg0->m_path2[0]) {
-            char *p = strstr(arg0->m_path2, D_002F7898);
-            arg0->m_dtPtr = p;
-            if (p) {
-                arg0->m_dtPtr = p + 5;
-                p[5] = '1';
+        self->m_status = 1;
+        self->m_openRetry = 0;
+        self->m_step = 0;
+        self->m_dtPtr = 0;
+        if (self->m_path2[0]) {
+            char *dtPos = strstr(self->m_path2, D_002F7898);
+            self->m_dtPtr = dtPos;
+            if (dtPos) {
+                self->m_dtPtr = dtPos + 5;
+                dtPos[5] = '1';
             }
         }
-        if (!arg0->m_path[0]) arg0->m_subStep = 60;
-        else arg0->m_subStep = 10;
+        if (!self->m_path[0]) self->m_subStep = 60;
+        else self->m_subStep = 10;
         break;
     case 10:
-        if (mcdRename(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdRename(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 60;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 60;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
-                if (arg0->m_err == 12) {
-                    arg0->m_status = 1;
-                    arg0->m_subStep = 60;
-                    arg0->m_step = 0;
+                if (self->m_err == 12) {
+                    self->m_status = 1;
+                    self->m_subStep = 60;
+                    self->m_step = 0;
                 } else {
                     done = 1;
                 }
@@ -2319,45 +2319,45 @@ extern "C" int mcdSaveFile(McdMan *arg0)
         }
         break;
     case 60: {
-        const char *name = arg0->m_path2;
-        arg0->m_subStep = 70;
-        arg0->m_status = 1;
-        arg0->m_step = 0;
-        if (!name) arg0->m_path[0] = 0;
-        else strcpy(arg0->m_path, name);
-        arg0->m_openMode = 3;
+        const char *name = self->m_path2;
+        self->m_subStep = 70;
+        self->m_status = 1;
+        self->m_step = 0;
+        if (!name) self->m_path[0] = 0;
+        else strcpy(self->m_path, name);
+        self->m_openMode = 3;
         break;
     }
     case 70:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 80;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 80;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
-                if (arg0->m_err == 5 && arg0->m_openRetry == 0) {
-                    arg0->m_step = 0;
-                    arg0->m_openMode = 0x203;
-                    arg0->m_status = 1;
+                if (self->m_err == 5 && self->m_openRetry == 0) {
+                    self->m_step = 0;
+                    self->m_openMode = 0x203;
+                    self->m_status = 1;
                     done = 0;
                 }
-                arg0->m_openRetry++;
+                self->m_openRetry++;
                 break;
             }
         }
         break;
     case 80:
-        arg0->m_subStep = 90;
+        self->m_subStep = 90;
     case 90:
-        if (mcdWrite(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdWrite(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 100;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 100;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2366,12 +2366,12 @@ extern "C" int mcdSaveFile(McdMan *arg0)
         }
         break;
     case 100:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 101;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 101;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2380,27 +2380,27 @@ extern "C" int mcdSaveFile(McdMan *arg0)
         }
         break;
     case 101:
-        if (arg0->m_dtPtr == 0) {
-            arg0->m_subStep = 110;
+        if (self->m_dtPtr == 0) {
+            self->m_subStep = 110;
         } else {
-            arg0->m_subStep = 102;
-            strcpy(arg0->m_path, arg0->m_path2);
-            *arg0->m_dtPtr = '0';
+            self->m_subStep = 102;
+            strcpy(self->m_path, self->m_path2);
+            *self->m_dtPtr = '0';
         }
         break;
     case 102:
-        if (mcdRename(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdRename(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 110;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 110;
+                self->m_step = 0;
                 break;
             case 3:
-                if (arg0->m_err == 12) {
-                    arg0->m_status = 1;
-                    arg0->m_subStep = 110;
-                    arg0->m_step = 0;
+                if (self->m_err == 12) {
+                    self->m_status = 1;
+                    self->m_subStep = 110;
+                    self->m_step = 0;
                 } else {
                     done = 1;
                 }
@@ -2410,34 +2410,34 @@ extern "C" int mcdSaveFile(McdMan *arg0)
         break;
     case 110:
         done = 1;
-        arg0->m_status = 2;
+        self->m_status = 2;
         break;
     }
     return done;
 }
 
-extern "C" int mcdLoadFile(McdMan *arg0)
+extern "C" int mcdLoadFile(McdMan *self)
 {
     int ret = 0;
 
-    switch (arg0->m_subStep) {
+    switch (self->m_subStep) {
     case 0:
-        arg0->m_step = 0;
-        arg0->m_status = 1;
-        arg0->m_subStep = 0x3C;
+        self->m_step = 0;
+        self->m_status = 1;
+        self->m_subStep = 0x3C;
     case 0x3C:
-        arg0->m_step = 0;
-        arg0->m_status = 1;
-        arg0->m_subStep = 0x46;
-        arg0->m_openMode = 1;
+        self->m_step = 0;
+        self->m_status = 1;
+        self->m_subStep = 0x46;
+        self->m_openMode = 1;
         break;
     case 0x46:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 0x50;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 0x50;
+                self->m_step = 0;
                 break;
             case 3:
                 ret = 1;
@@ -2446,14 +2446,14 @@ extern "C" int mcdLoadFile(McdMan *arg0)
         }
         break;
     case 0x50:
-        arg0->m_subStep = 0x5A;
+        self->m_subStep = 0x5A;
     case 0x5A:
-        if (mcdRead(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdRead(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 0x64;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 0x64;
+                self->m_step = 0;
                 break;
             case 3:
                 ret = 1;
@@ -2462,12 +2462,12 @@ extern "C" int mcdLoadFile(McdMan *arg0)
         }
         break;
     case 0x64:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 0x6E;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 0x6E;
+                self->m_step = 0;
                 break;
             case 3:
                 ret = 1;
@@ -2476,7 +2476,7 @@ extern "C" int mcdLoadFile(McdMan *arg0)
         }
         break;
     case 0x6E:
-        arg0->m_status = 2;
+        self->m_status = 2;
         ret = 1;
         break;
     }
@@ -2492,53 +2492,53 @@ INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F78F8);
 extern const char *D_00299928[];
 extern const char *D_00299938;
 
-extern "C" int mcdFillCard(McdMan *arg0)
+extern "C" int mcdFillCard(McdMan *self)
 {
     int done = 0;
 
-    switch (arg0->m_subStep) {
+    switch (self->m_subStep) {
     case 0:
-        arg0->m_step = 0;
-        arg0->m_status = 1;
-        arg0->m_subStep = 1;
-        mcd_setPath(arg0, "/FEBDUMMY");
+        self->m_step = 0;
+        self->m_status = 1;
+        self->m_subStep = 1;
+        mcd_setPath(self, "/FEBDUMMY");
     case 1:
-        if (mcdMkdir(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdMkdir(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 4;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 4;
+                self->m_step = 0;
                 break;
             case 3:
-                if (arg0->m_err != 17) {
+                if (self->m_err != 17) {
                     done = 1;
                 } else {
-                    arg0->m_subStep = 4;
-                    arg0->m_step = 0;
-                    arg0->m_status = 1;
-                    arg0->m_err = 1;
+                    self->m_subStep = 4;
+                    self->m_step = 0;
+                    self->m_status = 1;
+                    self->m_err = 1;
                 }
                 break;
             }
         }
         break;
     case 4:
-        arg0->m_loopIdx = 0;
+        self->m_loopIdx = 0;
     case 5:
-        arg0->m_status = 1;
-        arg0->m_subStep = 10;
-        arg0->m_step = 0;
-        mcd_setPath(arg0, D_00299928[arg0->m_loopIdx]);
-        arg0->m_openMode = 0x203;
+        self->m_status = 1;
+        self->m_subStep = 10;
+        self->m_step = 0;
+        mcd_setPath(self, D_00299928[self->m_loopIdx]);
+        self->m_openMode = 0x203;
         break;
     case 10:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 20;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 20;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2547,17 +2547,17 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 20:
-        arg0->m_subStep = 30;
-        arg0->m_bufSize = arg0->m_iconSize[arg0->m_loopIdx];
-        arg0->m_buf = arg0->m_iconTop[arg0->m_loopIdx];
+        self->m_subStep = 30;
+        self->m_bufSize = self->m_iconSize[self->m_loopIdx];
+        self->m_buf = self->m_iconTop[self->m_loopIdx];
         break;
     case 30:
-        if (mcdWrite(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdWrite(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 40;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 40;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2566,12 +2566,12 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 40:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 50;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 50;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2580,28 +2580,28 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 50:
-        arg0->m_loopIdx++;
-        if (arg0->m_loopIdx > 0) {
-            arg0->m_subStep = 60;
+        self->m_loopIdx++;
+        if (self->m_loopIdx > 0) {
+            self->m_subStep = 60;
         } else {
-            arg0->m_subStep = 5;
+            self->m_subStep = 5;
         }
         break;
     case 60:
-        arg0->m_subStep = 70;
-        arg0->m_status = 1;
-        arg0->m_step = 0;
-        mcdMakeIconSys(arg0);
-        mcd_setPath(arg0, "/FEBDUMMY/icon.sys");
-        arg0->m_openMode = 0x203;
+        self->m_subStep = 70;
+        self->m_status = 1;
+        self->m_step = 0;
+        mcdMakeIconSys(self);
+        mcd_setPath(self, "/FEBDUMMY/icon.sys");
+        self->m_openMode = 0x203;
         break;
     case 70:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 80;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 80;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2610,17 +2610,17 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 80:
-        arg0->m_subStep = 90;
-        arg0->m_bufSize = 0x3C4;
-        arg0->m_buf = &arg0->m_iconSys;
+        self->m_subStep = 90;
+        self->m_bufSize = 0x3C4;
+        self->m_buf = &self->m_iconSys;
         break;
     case 90:
-        if (mcdWrite(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdWrite(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 100;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 100;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2629,12 +2629,12 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 100:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 110;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 110;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2643,15 +2643,15 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 110:
-        arg0->m_subStep = 120;
+        self->m_subStep = 120;
         break;
     case 120:
-        if (mcdGetInfo(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdGetInfo(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 130;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 130;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2660,20 +2660,20 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 130:
-        if (arg0->m_free < 2) {
-            arg0->m_subStep = 161;
+        if (self->m_free < 2) {
+            self->m_subStep = 161;
         }
-        mcd_setPath(arg0, D_00299938);
-        arg0->m_openMode = 0x203;
-        arg0->m_subStep = 140;
+        mcd_setPath(self, D_00299938);
+        self->m_openMode = 0x203;
+        self->m_subStep = 140;
         break;
     case 140:
-        if (mcdOpen(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdOpen(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 150;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 150;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2682,27 +2682,27 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 150:
-        arg0->m_subStep = 151;
-        arg0->m_loopIdx = 1;
+        self->m_subStep = 151;
+        self->m_loopIdx = 1;
         break;
     case 151: {
-        int n = arg0->m_free - arg0->m_loopIdx;
-        arg0->m_subStep = 152;
-        if (n >= 100) {
-            arg0->m_chunkKb = 100;
+        int remKb = self->m_free - self->m_loopIdx;
+        self->m_subStep = 152;
+        if (remKb >= 100) {
+            self->m_chunkKb = 100;
         } else {
-            arg0->m_chunkKb = n;
+            self->m_chunkKb = remKb;
         }
-        arg0->m_buf = &arg0->m_iconSys;
-        arg0->m_bufSize = arg0->m_chunkKb << 10;
+        self->m_buf = &self->m_iconSys;
+        self->m_bufSize = self->m_chunkKb << 10;
     }
     case 152:
-        if (mcdWrite(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdWrite(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_status = 1;
-                arg0->m_subStep = 153;
-                arg0->m_step = 0;
+                self->m_status = 1;
+                self->m_subStep = 153;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2711,20 +2711,20 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 153:
-        arg0->m_loopIdx += arg0->m_chunkKb;
-        if (arg0->m_loopIdx < arg0->m_free) {
-            arg0->m_subStep = 151;
+        self->m_loopIdx += self->m_chunkKb;
+        if (self->m_loopIdx < self->m_free) {
+            self->m_subStep = 151;
         } else {
-            arg0->m_subStep = 160;
+            self->m_subStep = 160;
         }
         break;
     case 160:
-        if (mcdClose(arg0) == 1) {
-            switch (arg0->m_status) {
+        if (mcdClose(self) == 1) {
+            switch (self->m_status) {
             case 2:
-                arg0->m_subStep = 161;
-                arg0->m_status = 1;
-                arg0->m_step = 0;
+                self->m_subStep = 161;
+                self->m_status = 1;
+                self->m_step = 0;
                 break;
             case 3:
                 done = 1;
@@ -2733,27 +2733,27 @@ extern "C" int mcdFillCard(McdMan *arg0)
         }
         break;
     case 161:
-        arg0->m_subStep = 999;
+        self->m_subStep = 999;
         break;
     case 999:
         done = 1;
-        arg0->m_status = 2;
+        self->m_status = 2;
         break;
     }
     return done;
 }
 
-extern "C" int mcdHasIconSys(const McdMan *arg0)
+extern "C" int mcdHasIconSys(const McdMan *self)
 {
-    for (int i = 0; i < arg0->m_dirCount; i++) {
-        if (strcmp(arg0->getName(i), D_002F78C8) == 0 && arg0->getSize(i) == 0x3C4) {
+    for (int i = 0; i < self->m_dirCount; i++) {
+        if (strcmp(self->getName(i), D_002F78C8) == 0 && self->getSize(i) == 0x3C4) {
             return 1;
         }
     }
     return 0;
 }
 
-extern "C" int mcdMatchName(const McdMan *arg0, const char *s1, const char *s2)
+extern "C" int mcdMatchName(const McdMan *self, const char *s1, const char *s2)
 {
     int i = 0;
 
@@ -2776,21 +2776,21 @@ fail:
     return -1;
 }
 
-extern "C" int mcdHasFile(const McdMan *arg0, const char *arg1)
+extern "C" int mcdHasFile(const McdMan *self, const char *pattern)
 {
-    for (int i = 0; i < arg0->m_dirCount; i++) {
-        if (mcdMatchName(arg0, arg0->getName(i), arg1) == 0) {
-            return strstr(arg0->getName(i), D_002F78A0) == 0;
+    for (int i = 0; i < self->m_dirCount; i++) {
+        if (mcdMatchName(self, self->getName(i), pattern) == 0) {
+            return strstr(self->getName(i), D_002F78A0) == 0;
         }
     }
     return 0;
 }
 
-extern "C" int mcdCheckFile(const McdMan *arg0, const char *arg1, int arg2)
+extern "C" int mcdCheckFile(const McdMan *self, const char *pattern, int expectedSize)
 {
-    for (int i = 0; i < arg0->m_dirCount; i++) {
-        if (mcdMatchName(arg0, arg0->getName(i), arg1) == 0) {
-            return (arg0->getSize(i) == arg2) ? 1 : 2;
+    for (int i = 0; i < self->m_dirCount; i++) {
+        if (mcdMatchName(self, self->getName(i), pattern) == 0) {
+            return (self->getSize(i) == expectedSize) ? 1 : 2;
         }
     }
     return 0;
