@@ -66,8 +66,10 @@ extern const I3dVector D_00302A30[3];
    the rest is one too (the cached view), elsewhere only if it is put back. */
 #ifdef ROR_GUEST_MOVED
 #define I3D_SAME_VIEW I3D_UNCACHED
+#define I3D_WHOLE(address) ((address) |= I3D_UNCACHED)
 #else
 #define I3D_SAME_VIEW 0U
+#define I3D_WHOLE(address) ((void)0)
 #endif
 extern int func_00228650(I3dTextureCache *, I3dTextureResource **, unsigned int);
 extern int func_0022ABC8(I3rItem *);
@@ -4252,7 +4254,7 @@ unsigned int func_0021F2C0(I3dDraw *theDraw)
     unsigned int start = func_0021F320(theDraw);
     unsigned int aligned = (start + 0x7FU) & ~0x7FU;
 
-    return (aligned << 4) >> 4;
+    return ((aligned << 4) >> 4) | I3D_SAME_VIEW;
 }
 
 int func_0021F2F0(I3dDraw *theDraw, unsigned int theAddress)
@@ -6986,6 +6988,7 @@ unsigned long long *func_002239D0(I3dPacketState *theState, unsigned int theSort
     start &= ~0x7FU;
     start <<= 4;
     start >>= 4;
+    I3D_WHOLE(start);
     entry->m_unk08 = start;
     ++theState->m_unk24;
     return (unsigned long long *)(__SIZE_TYPE__)start;
@@ -7082,6 +7085,7 @@ unsigned int func_00223AD8(I3dPacketState *theState, unsigned int theSortKey,
     command->m_callback = callback;
     address <<= 4;
     address >>= 4;
+    I3D_WHOLE(address);
     dmaAddress = (const void *)(__SIZE_TYPE__)address;
     __builtin_memcpy(&entry->m_unk18, &dmaAddress, sizeof(dmaAddress));
     __builtin_memcpy(&command->m_unk08, &empty, sizeof(empty));
@@ -7190,6 +7194,7 @@ unsigned int func_00223C10(I3dPacketState *theState, unsigned int theSortKey, un
     address <<= 4;
     callback = func_00224620;
     address >>= 4;
+    I3D_WHOLE(address);
     command->m_callback = callback;
     dmaAddress = (const void *)(__SIZE_TYPE__)address;
     __builtin_memcpy(&entry->m_unk14, &dmaAddress, sizeof(dmaAddress));
