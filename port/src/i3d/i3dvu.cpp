@@ -364,3 +364,59 @@ static void testKeys(unsigned int test)
     memset(out, 0, sizeof out);
     func_0022F9D8(out, key, &root.root);
 }
+
+static void modelOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    const I3rRoot &root = *(const I3rRoot *)i3dAddress(args[0]);
+    writes.add(i3dAddress(args[1]), I3D_U24(root.m_unk18[3].m_unk4) * sizeof(I3dMatrix));
+}
+
+static unsigned int modelMatrices(const unsigned int *args)
+{
+    const I3rRoot &root = *(const I3rRoot *)i3dAddress(args[0]);
+    const I3rItemData &nodes = root.m_unk18[3];
+    I3dMatrix *model = (I3dMatrix *)i3dAddress(args[1]);
+    const I3dMatrix *local = (const I3dMatrix *)i3dAddress(args[2]);
+    for (unsigned int i = 0; i < I3D_U24(nodes.m_unk4); ++i) {
+        const short *parent = (const short *)i3dAddress(nodes.m_entries[i].m_unk0);
+        if (*parent < 0)
+            memcpy(model[i], local[i], sizeof(I3dMatrix));
+        else
+            vuProduct(model[i], model[*parent], local[i]);
+    }
+    return 0;
+}
+
+static void testModel(unsigned int test);
+static const I3dWideKernel model1A760(0x0021A760, modelMatrices, modelOutputs, testModel);
+
+extern "C" void func_0021A760(void *root, const void *model, const void *local)
+{
+    unsigned int args[8] = {(unsigned int)root, (unsigned int)model, (unsigned int)local, 0, 0, 0, 0, 0};
+    model1A760.run(args);
+}
+
+static void testModel(unsigned int test)
+{
+    I3rRoot root = {};
+    I3rItemData lists[4] = {};
+    I3rItemEntry entries[8] = {};
+    short parents[8];
+    I3dMatrix model[8], local[8];
+    root.m_unk18 = lists;
+    lists[3].m_unk4 = (test % 9) | 0xA0000000u;
+    lists[3].m_entries = entries;
+    unsigned int seed = test + 1;
+    for (int i = 0; i < 8; ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        parents[i] = (int)(seed % (i + 1)) - 1;
+        entries[i].m_unk0 = (int)&parents[i];
+        for (int row = 0; row < 4; ++row)
+            for (int lane = 0; lane < 4; ++lane) {
+                seed = seed * 1664525u + 1013904223u;
+                local[i][row][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+            }
+    }
+    memset(model, 0, sizeof model);
+    func_0021A760(&root, test & 1 ? local : model, local);
+}
