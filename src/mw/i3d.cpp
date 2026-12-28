@@ -3685,7 +3685,6 @@ unsigned long long *func_0021E520(unsigned long long *thePacket, I3dRenderStage 
 }
 
 extern unsigned long long func_00223288(I3dRenderStage *);
-extern const unsigned long long D_00302A20;
 // The head of a model's packet: the stage's matrices and fog, then the VU's
 // GIF tag (its primitive says whether there are texture and fog) and scale.
 unsigned long long *func_0021E5A0(unsigned long long *thePacket, I3dRenderStage *theStage,
@@ -3699,11 +3698,15 @@ unsigned long long *func_0021E5A0(unsigned long long *thePacket, I3dRenderStage 
         thePacket = func_0021B5D0(thePacket, theStage);
     }
     thePacket = func_0021B490(thePacket, 2, 0x10, 0, 0x01000101, 0x6C0203F4);
-    thePacket[0] = (((textured << 4) | (fog << 5) | 0x4D) << 47) | D_00302A20;
+    thePacket[0] = (((textured << 4) | (fog << 5) | 0x4D) << 47) | 0x4000400000008000ULL;
     thePacket[1] = 0x512A;
     *(u_long128 *)(thePacket + 2) = *(const u_long128 *)(textured ? &D_003026B0 : &D_003026C0);
     return thePacket + 4;
 }
+
+// The game has eight zero bytes after func_0021E5A0's constant before the
+// table at D_00302A30.
+extern const unsigned int D_00302A28_pad[2] ALIGNED(8) = { 0, 0 };
 
 unsigned long long *func_0021E688(unsigned long long *thePacket)
 {
@@ -3731,8 +3734,6 @@ unsigned long long *func_0021E690(unsigned long long *thePacket,
     data[2].m_words[3] = 0;
     return thePacket + 6;
 }
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302A20);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302A30);
 
@@ -3910,19 +3911,32 @@ int func_0021ED10(I3dDraw *theDraw, int theX, unsigned int theY)
     return 0;
 }
 
-// NON_MATCHING: 2/166 differ: the frame's 'addiu sp' and 'sw' go one place before 'lui 0x1000'; the first packet's end needs a scheduling barrier (the one-pass loop) that raises them.
-#ifdef NON_MATCHING
-extern unsigned long long D_00302B70;
+// Splat's D_00302AD0 starts with func_0021E9F8's 1.0f literal and its
+// alignment padding; the rest is this read-only table.
+extern const unsigned int D_00302AD0_table[38] ALIGNED(8) = {
+    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18, 0x8, 0x20,
+    0x20, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x4D0, 0x3B0,
+    0x80, 0xA0, 0x8, 0x44, 0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18,
+    0x60, 0x400, 0x400, 0x18, 0x20, 0x38, 0x0, 0x0
+};
+
+// Sends the textures and the palettes a draw needs to video memory: first those
+// that move inside it, then those that come from the picture's data. Then the
+// packet that waits for the transfer and sets the GS up again.
 unsigned long long *func_0021ED90(I3dDraw *theDraw, unsigned long long *thePacket)
 {
     I3dPacketCursor16 packet;
-    I3dTextureCache *cache0 = &theDraw->m_unk00;
-    I3dTextureCache *cache1;
-    I3dTextureCacheNode *last0 = &cache0->m_sentinel;
-    I3dTextureCacheNode *last1;
-    //K
+    I3dTextureCache *textures = &theDraw->m_unk00;
+    I3dTextureCache *palettes;
+    I3dTextureCacheNode *lastTexture = &textures->m_sentinel;
+    I3dTextureCacheNode *lastPalette;
+    I3dTextureCacheNode *moved;
+    I3dTextureCacheNode *sent;
+    I3dTextureCacheNode *movedPalette;
+    I3dTextureCacheNode *sentPalette;
+
     {
-        unsigned long long *dma = thePacket;
+        register unsigned long long *dma PS2_REG("$13") = thePacket;
         unsigned long long tag;
 
         thePacket += 1;
@@ -3931,92 +3945,131 @@ unsigned long long *func_0021ED90(I3dDraw *theDraw, unsigned long long *thePacke
         tag = ((unsigned int)thePacket - (unsigned int)dma - 16) >> 4;
         tag |= 0x10000000;
         *dma = tag;
-        for (;;) {
-            packet.p = thePacket;
-            break;
-        }
+        ((I3dPointerWord *)&packet.p)->m_pointer = thePacket;
     }
-    {
-        I3dTextureCacheNode *node;
-        for (node = (I3dTextureCacheNode *)((I3dPointerWord *)&cache0->m_sentinel.m_links[5].m_next)->m_pointer; node != last0; node = node->m_links[5].m_next) {
-            unsigned int to = node->m_unk34; unsigned int from = node->m_unk3C;
-            I3dTextureResource *r = node->m_unk40->m_unk00; packet.p = func_00219D40(r, (unsigned long long *)packet.p, from << 5, to << 5);
-        }
+
+    for (moved = (I3dTextureCacheNode *)((I3dPointerWord *)&textures->m_sentinel.m_links[5].m_next)->m_pointer; moved != lastTexture;
+         moved = moved->m_links[5].m_next) {
+        unsigned int destination = moved->m_unk34;
+        unsigned int source = moved->m_unk3C;
+        I3dTextureResource *resource = moved->m_unk40->m_unk00;
+
+        packet.p = func_00219D40(resource, (unsigned long long *)packet.p, source << 5,
+                                 destination << 5);
     }
-    {
-        I3dTextureCacheNode *node;
-        for (node = cache0->m_sentinel.m_links[4].m_next; node != last0; node = node->m_links[4].m_next) {
-            int to = node->m_unk34; const struct I3dPicture *r = (const struct I3dPicture *)node->m_unk40->m_unk00; packet.p = func_00219C88(r, (unsigned long long *)packet.p, to << 5);
-        }
+    for (sent = textures->m_sentinel.m_links[4].m_next; sent != lastTexture;
+         sent = sent->m_links[4].m_next) {
+        int destination = sent->m_unk34;
+        const struct I3dPicture *picture = (const struct I3dPicture *)sent->m_unk40->m_unk00;
+
+        packet.p = func_00219C88(picture, (unsigned long long *)packet.p, destination << 5);
     }
-    cache1 = &theDraw->m_unk70;
-    last1 = &cache1->m_sentinel;
-    {
-        I3dTextureCacheNode *node;
-        for (node = cache1->m_sentinel.m_links[5].m_next; node != last1; node = node->m_links[5].m_next) {
-            int to = node->m_unk34; int from = node->m_unk3C; I3dClut *r = (I3dClut *)node->m_unk40->m_unk00; packet.p = func_00219D68(r, packet.p, from << 2, to << 2);
-        }
+
+    palettes = &theDraw->m_unk70;
+    lastPalette = &palettes->m_sentinel;
+    for (movedPalette = palettes->m_sentinel.m_links[5].m_next; movedPalette != lastPalette;
+         movedPalette = movedPalette->m_links[5].m_next) {
+        int destination = movedPalette->m_unk34;
+        int source = movedPalette->m_unk3C;
+        I3dClut *clut = (I3dClut *)movedPalette->m_unk40->m_unk00;
+
+        packet.p = func_00219D68(clut, packet.p, source << 2, destination << 2);
     }
-    {
-        I3dTextureCacheNode *node;
-        for (node = cache1->m_sentinel.m_links[4].m_next; node != last1; node = node->m_links[4].m_next) {
-            packet.p = func_00219D10((I3dClut *)node->m_unk40->m_unk00, packet.p, node->m_unk34 << 2);
-        }
+    for (sentPalette = palettes->m_sentinel.m_links[4].m_next; sentPalette != lastPalette;
+         sentPalette = sentPalette->m_links[4].m_next) {
+        packet.p = func_00219D10((I3dClut *)sentPalette->m_unk40->m_unk00, packet.p, sentPalette->m_unk34 << 2);
     }
+
     {
         unsigned long long *p = (unsigned long long *)packet.p;
         const unsigned long long one = 1ULL << 60;
         unsigned int regs = 1;
+
         {
             PACKET_ORDER unsigned long long *dma = p;
             PACKET_ORDER unsigned int *direct;
             unsigned long long *gif;
-            unsigned int count; register unsigned int less PS2_REG("$13"); unsigned int loops;
+            unsigned int count;
+            register unsigned int less PS2_REG("$13");
+            unsigned int loops;
             unsigned long long tag;
             unsigned long long word;
+            PACKET_ORDER unsigned long long *data;
+            int bytes;
+            int code;
+
             p += 1;
             PUT_PACKET(unsigned int, p, 0);
             direct = (unsigned int *)p;
             p = (unsigned long long *)((unsigned int *)p + 1);
             gif = p;
             p += 2;
-            ((PACKET_ORDER unsigned long long *)p)[1] = 0x3F;
-            ((PACKET_ORDER unsigned long long *)p)[0] = 0;
+            data = p;
+            data[1] = 0x3F;
+            data[0] = 0;
             p += 2;
-            count = (unsigned int)p - (unsigned int)gif; less = count - 16; count = less >> 4; loops = count / regs;
+            count = (unsigned int)p - (unsigned int)gif;
+            less = count - 16;
+            count = less >> 4;
+            loops = count / regs;
             { const unsigned long long regsWord = 0xE; __builtin_memcpy(&gif[1], &regsWord, 8); }
-            word = (long long)(int)loops; word |= one; word |= 0x8000; ((PACKET_ORDER unsigned long long *)gif)[0] = word;
-            { int a = (unsigned int)p - (unsigned int)direct; int b = a - 4; b >>= 4; b |= 0x50000000; *direct = b; }
-            tag = ((unsigned int)p - (unsigned int)dma - 16) >> 4; tag |= 0x10000000; *dma = tag;
+            word = (long long)(int)loops;
+            word |= one;
+            word |= 0x8000;
+            ((PACKET_ORDER unsigned long long *)gif)[0] = word;
+            bytes = (unsigned int)p - (unsigned int)direct;
+            code = bytes - 4;
+            code >>= 4;
+            code |= 0x50000000;
+            *direct = code;
+            tag = ((unsigned int)p - (unsigned int)dma - 16) >> 4;
+            tag |= 0x10000000;
+            *dma = tag;
         }
         {
             PACKET_ORDER unsigned long long *dma = p;
             PACKET_ORDER unsigned int *direct;
             unsigned long long *gif;
-            register unsigned int count PS2_REG("$14"); unsigned int less; unsigned int loops;
+            register unsigned int count PS2_REG("$14");
+            unsigned int less;
+            unsigned int loops;
             unsigned long long tag;
             unsigned long long word;
+            PACKET_ORDER unsigned long long *data;
+            int bytes;
+            int code;
+
             p += 1;
             PUT_PACKET(unsigned int, p, 0);
             direct = (unsigned int *)p;
             p = (unsigned long long *)((unsigned int *)p + 1);
             gif = p;
             p += 2;
-            ((PACKET_ORDER unsigned long long *)p)[0] = D_00302B70;
-            ((PACKET_ORDER unsigned long long *)p)[1] = 6;
+            data = p;
+            data[0] = 0x4000000445304000ULL;
+            data[1] = 6;
             p += 2;
-            count = (unsigned int)p - (unsigned int)gif; less = count - 16; count = less >> 4; loops = count / regs;
+            count = (unsigned int)p - (unsigned int)gif;
+            less = count - 16;
+            count = less >> 4;
+            loops = count / regs;
             { const unsigned long long regsWord = 0xE; __builtin_memcpy(&gif[1], &regsWord, 8); }
-            word = (long long)(int)loops; word |= one; word |= 0x8000; ((PACKET_ORDER unsigned long long *)gif)[0] = word;
-            { int a = (unsigned int)p - (unsigned int)direct; int b = a - 4; b >>= 4; b |= 0x50000000; *direct = b; }
-            tag = ((unsigned int)p - (unsigned int)dma - 16) >> 4; tag |= 0x10000000; *dma = tag;
+            word = (long long)(int)loops;
+            word |= one;
+            word |= 0x8000;
+            ((PACKET_ORDER unsigned long long *)gif)[0] = word;
+            bytes = (unsigned int)p - (unsigned int)direct;
+            code = bytes - 4;
+            code >>= 4;
+            code |= 0x50000000;
+            *direct = code;
+            tag = ((unsigned int)p - (unsigned int)dma - 16) >> 4;
+            tag |= 0x10000000;
+            *dma = tag;
         }
         return p;
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021ED90);
-#endif
 
 int func_0021F028(I3dDraw *theDraw)
 {
@@ -4406,16 +4459,9 @@ I3dRenderStage *func_0021F7E0(I3dDraw *theDraw, float theDepth)
     return stage;
 }
 
-// Splat's D_00302AD0 starts with func_0021E9F8's 1.0f literal and its
-// alignment padding; the rest is this read-only table.
-extern const unsigned int D_00302AD0_table[38] ALIGNED(8) = {
-    0x20, 0x130, 0x130, 0x1E, 0x38, 0x38, 0x6, 0x18, 0x8, 0x20,
-    0x20, 0x20, 0x20, 0x40, 0x40, 0x40, 0x40, 0x20, 0x4D0, 0x3B0,
-    0x80, 0xA0, 0x8, 0x44, 0x18, 0x20, 0x12168, 0x12168, 0x10, 0x18,
-    0x60, 0x400, 0x400, 0x18, 0x20, 0x38, 0x0, 0x0
-};
-
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302B70);
+// The game has eight zero bytes after func_0021ED90's constant before the
+// table at D_00302B80.
+extern const unsigned int D_00302B78_pad[2] ALIGNED(8) = { 0, 0 };
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00302B80);
 
