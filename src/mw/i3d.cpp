@@ -10808,9 +10808,10 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303800);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003038D0);
 
-// NON_MATCHING: 105/255 differ, 6 relocs differ, 74 edits
-#ifdef NON_MATCHING
 extern void func_00236A80(I3dVector, const I3dVector, const I3dVector);
+
+// Writes the values an item gives the VU program (blending, color, texture
+// matrix) and the GIF tag of its vertices.
 unsigned long long *func_0022A050(unsigned long long *thePacket, const I3rItemEntry *theEntry,
                                   const I3dFogState *theFog,
                                   const I3rRenderItemAdjustment *theAdjustment,
@@ -10818,32 +10819,35 @@ unsigned long long *func_0022A050(unsigned long long *thePacket, const I3rItemEn
 {
     const I3rRenderItemInfo *info = (const I3rRenderItemInfo *)theEntry->m_renderData;
     unsigned int mode = info->m_unk30;
-    unsigned long long *cursor = thePacket + 2;
+    unsigned long long *start = thePacket;
     I3rItemData *itemData;
     I3rItemData *secondData;
     I3dVector vec0;
     I3dVector vec1;
     int qwc;
     int count;
-    long long vif1;
     unsigned int tagFlags;
 
+    thePacket += 2;
+
+    // How the item is drawn, for the VU program: nothing, or one word or two.
     switch (mode) {
     case 0:
         break;
     case 1:
-        cursor[0] = 0xBF80000000000168ULL;
+        thePacket[0] = 0xBF80000000000168ULL;
         goto advance;
     case 2:
-        cursor[0] = 0x3F80000000000168ULL;
+        thePacket[0] = 0x3F80000000000168ULL;
         goto advance;
     case 3:
-        ((unsigned int *)cursor)[0] = 0x690;
+        ((I3dVifQuadword *)thePacket)->m_words[0] = 0x690;
     advance:
-        cursor += 2;
+        thePacket += 2;
         break;
     }
 
+    // Its color: a factor and an addend, animated or those of the adjustment.
     itemData = theEntry->m_itemData;
     if (itemData[0].m_unk0 != 0) {
         func_002251F0((const I3dAnimatedValue *)itemData[0].m_entries + 1, vec0, theTime);
@@ -10853,17 +10857,18 @@ unsigned long long *func_0022A050(unsigned long long *thePacket, const I3rItemEn
             func_00236A80(vec1, vec1, theAdjustment->m_unk10);
             func_00236A38(vec1, vec1, theAdjustment->m_unk00);
         }
-        ((unsigned int *)cursor)[0] = 0xB6;
-        *(u_long128 *)(cursor + 2) = *(u_long128 *)vec0;
-        *(u_long128 *)(cursor + 4) = *(u_long128 *)vec1;
-        cursor += 6;
+        ((I3dVifQuadword *)thePacket)->m_words[0] = 0xB6;
+        *(u_long128 *)(thePacket + 2) = *(const u_long128 *)vec0;
+        *(u_long128 *)(thePacket + 4) = *(const u_long128 *)vec1;
+        thePacket += 6;
     } else if (theAdjustment != 0 && theAdjustment->m_unk24 != 0) {
-        ((unsigned int *)cursor)[0] = 0xB6;
-        *(u_long128 *)(cursor + 2) = *(const u_long128 *)theAdjustment->m_unk10;
-        *(u_long128 *)(cursor + 4) = *(const u_long128 *)theAdjustment->m_unk00;
-        cursor += 6;
+        ((I3dVifQuadword *)thePacket)->m_words[0] = 0xB6;
+        *(u_long128 *)(thePacket + 2) = *(const u_long128 *)theAdjustment->m_unk10;
+        *(u_long128 *)(thePacket + 4) = *(const u_long128 *)theAdjustment->m_unk00;
+        thePacket += 6;
     }
 
+    // Its texture matrix: animated angle, scale and offset, around the center.
     secondData = &theEntry->m_itemData[1];
     if (secondData->m_unk0 != 0) {
         I3dVector vec2;
@@ -10925,51 +10930,58 @@ unsigned long long *func_0022A050(unsigned long long *thePacket, const I3rItemEn
         func_00236D30(outMat, outMat, trans);
 
         {
-            u_long128 row0 = *(u_long128 *)outMat[0];
-            u_long128 *dst = (u_long128 *)(cursor + 2);
-            u_long128 row2;
-            u_long128 row3;
-            u_long128 row1;
+            I3dVifQuadword *rows = (I3dVifQuadword *)(thePacket + 2);
+            const I3dVifQuadword *source = (const I3dVifQuadword *)outMat;
 
-            ((unsigned int *)cursor)[0] = 0x389;
-            *(u_long128 *)(cursor + 2) = row0;
-            row2 = *(u_long128 *)outMat[2];
-            cursor += 10;
-            row3 = *(u_long128 *)outMat[3];
-            row1 = *(u_long128 *)outMat[1];
-            dst[3] = row3;
-            dst[1] = row1;
-            dst[2] = row2;
+            ((I3dVifQuadword *)thePacket)->m_words[0] = 0x389;
+            rows[0] = source[0];
+            rows[1] = source[1];
+            rows[2] = source[2];
+            rows[3] = source[3];
+            thePacket += 10;
         }
     }
 
-    qwc = (int)((const unsigned char *)cursor - (const unsigned char *)thePacket) >> 4;
-    count = qwc - 1;
-    if (count != 0) {
-        vif1 = (count << 16) | 0x6C0001CA;
-    } else {
-        vif1 = 0;
-    }
-    func_0021B490(thePacket, qwc & 0xFFFFULL, 0x60, 0, 0x01000101, vif1);
+    {
+        unsigned long long total;
+        long long unpack;
 
-    tagFlags = (mode == 3) ? 0x40224000 : 0x40264000;
+        qwc = (int)((const unsigned char *)thePacket - (const unsigned char *)start) >> 4;
+        count = qwc - 1;
+        total = (unsigned short)qwc;
+        if (count != 0) {
+            long long size = count << 16;
+
+            unpack = size | 0x6C0001CA;
+        } else {
+            unpack = 0;
+        }
+        func_0021B490(start, total, 0x60, 0, 0x01000101, unpack);
+    }
+
+    tagFlags = 0x40224000;
+    if (mode != 3) {
+        tagFlags = 0x40264000;
+    }
     if (theHasTexture != 0) {
         tagFlags |= 0x80000;
     }
     if (theFog != 0) {
         tagFlags |= 0x100000;
     }
+    // A block left with break: the game's compiler moves nothing past it.
+    for (;;) {
+        I3dVifQuadword *tag = (I3dVifQuadword *)thePacket;
 
-    ((unsigned int *)cursor)[0] = (count + 0x1CA) | 0x60030000;
-    ((unsigned int *)cursor)[1] = (theFlag != 0) ? 0x3DE : 0x3DC;
-    ((unsigned int *)cursor)[2] = tagFlags;
-    ((unsigned int *)cursor)[3] = 0;
-    cursor += 2;
-    return cursor;
+        tag->m_words[0] = (count + 0x1CA) | 0x60030000;
+        tag->m_words[1] = (theFlag != 0) ? 0x3DE : 0x3DC;
+        tag->m_words[2] = tagFlags;
+        tag->m_words[3] = 0;
+        thePacket += 2;
+        break;
+    }
+    return thePacket;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022A050);
-#endif
 
 // Adds the TEST register (alpha test, destination alpha, depth test) that the
 // settings ask for, or nothing when they are the usual ones.
