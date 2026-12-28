@@ -46,6 +46,8 @@ bool video_init(std::string &err)
         if (!gs_wants_card())          // else the real one, all hidden: it has OpenGL
 #endif
             SDL_SetHint(SDL_HINT_VIDEO_DRIVER, gs_wants_card() ? "offscreen" : "dummy");
+    if (g_opt.touch_buttons)
+        SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");      // else a finger is the mouse's left button too
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_EVENTS)) {
         err = std::string("SDL_Init: ") + SDL_GetError();
         return false;
@@ -571,6 +573,8 @@ void video_frame(const char *who)
                     input_tap(bits);
                 else if (g_renderer)
                     run_options();
+            } else if (g_renderer && e.type == SDL_EVENT_FINGER_DOWN && (touch_buttons() & 0x0006) == 0x0006) {
+                run_options();          // L3 and R3, as on a pad
             }
             break;
         default:
@@ -673,7 +677,7 @@ void video_frame(const char *who)
 
 uint16_t pad_buttons()
 {
-    uint16_t bits = g_buttons | gamepad_bits();
+    uint16_t bits = g_buttons | gamepad_bits() | touch_buttons();
     for (const auto &p : g_opt.presses)
         if (g_vsyncs >= p.from && g_vsyncs < p.to && (!p.every || (g_vsyncs - p.from) % p.every < 6))
             bits |= (uint16_t)p.bit;

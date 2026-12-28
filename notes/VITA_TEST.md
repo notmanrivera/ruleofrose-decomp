@@ -57,6 +57,18 @@ If you get to 2, **it works**: that is what this try was for. Take a photo of th
 **How long to wait.** Give it **ten minutes** before you decide that it has stopped. The console stays awake by itself.
 To leave, press the **PS** button and close the bubble's page. Nothing on the console can be harmed by closing it.
 
+## The buttons
+
+As on the PS2. The Vita lacks four of them, and they are places to touch:
+
+| | On the screen, in a corner | On the panel behind |
+|---|---|---|
+| **L2**, **R2** (the camera) | above, left and right | upper half, left and right |
+| **L3**, **R3** (not used unless you turn on improvements) | below, left and right | lower half, left and right |
+
+Hold the finger there as you would hold the button. If the camera changes by itself, a finger is resting on the panel behind:
+put `--touch-buttons front` in `options.txt` (see below), and only the screen has them.
+
 ## If something else happens
 
 | What you see | What it means | What to do |
@@ -84,13 +96,14 @@ To leave, press the **PS** button and close the bubble's page. Nothing on the co
 `messages.txt` holds nothing of yours: the names of the `.iso` files in that folder, what the program did, and when
 it was built.
 
-## Two more tries, if you feel like it
+## More tries, if you feel like it
 
 Make a text file called **`options.txt`** in `ruleofrose`, with one of these in it. Send `messages.txt` after each.
 
 | In `options.txt` | When |
 |---|---|
 | `--no-gl` | The steps go by and then the screen stays black. It shows the picture another way, even slower |
+| `--touch-buttons front` | The camera changes by itself |
 | `--draw-threads 1` | It breaks after the first pictures. It uses less of the console at once |
 
 Delete `options.txt` afterwards.

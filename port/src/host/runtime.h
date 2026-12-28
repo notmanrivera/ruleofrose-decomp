@@ -68,6 +68,11 @@ struct Options {
     long queue_mb = 0;          // 0: as the port has it
 #endif
     int draw_threads = 0;       // --draw-threads: of the software GS; 0: by the machine
+#ifdef __vita__
+    int touch_buttons = 3;      // --touch-buttons: TOUCH_FRONT | TOUCH_BACK, the panels that give L2, R2, L3 and R3
+#else
+    int touch_buttons = 0;
+#endif
     bool folder = false;        // --folder: everything in the current folder; what goes wrong is told on a screen
     bool from_launcher = false; // --play: what goes wrong is told in a window
     std::vector<std::string> game_args;  // after `--`: the game's argv[1...]
@@ -262,6 +267,8 @@ bool film_ask();
 bool film_running();
 uint32_t input_finger(const SDL_Event &e);   // of a touch screen: the buttons its slide or tap stands for; FINGER_MENU
 const uint32_t FINGER_MENU = 1u << 31;
+enum { TOUCH_FRONT = 1, TOUCH_BACK = 2 };
+uint16_t touch_buttons();                    // held now on the touch panels (--touch-buttons)
 void input_tap(uint32_t bits);   // presses them for a moment, after those before
 bool input_photo();              // the photo mode is on
 std::string input_photo_help();  // its keys, or empty

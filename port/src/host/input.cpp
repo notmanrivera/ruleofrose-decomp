@@ -10,6 +10,8 @@
 #include <math.h>
 #include <string.h>
 
+#include <algorithm>
+
 namespace ror {
 
 namespace {
@@ -264,6 +266,54 @@ void keys_help(FILE *f)
         fprintf(f, "    %-10s %-24s %-10s %s\n", a.name, a.modern, a.classic, a.text);
 }
 
+// The buttons that a PS Vita lacks, on its two touch panels (--touch-buttons): a finger holds one
+// while it stays, where it came down. In front only the corners, which hold no more than the thumbs
+// need; behind, each quarter, as the panel is not seen. L2 and R2 are above, for the hands that hold
+// it rest below, where L3 and R3 do nothing in the original game.
+struct Finger {
+    SDL_TouchID panel;
+    SDL_FingerID id;
+    uint16_t bit;
+};
+static std::vector<Finger> g_fingers_down;
+
+static uint16_t touch_button(float x, float y, bool front)
+{
+    const float across = front ? 0.25f : 0.5f, up = front ? 0.35f : 0.5f;
+    if ((x >= across && x < 1 - across) || (y >= up && y < 1 - up))
+        return 0;
+    return y < up ? x < across ? 0x0100 : 0x0200 : x < across ? 0x0002 : 0x0004;
+}
+
+// True: the finger is on a panel that is for these buttons.
+static bool touch_press(const SDL_TouchFingerEvent &f)
+{
+    const bool front = SDL_GetTouchDeviceType(f.touchID) == SDL_TOUCH_DEVICE_DIRECT;
+    if (!(g_opt.touch_buttons & (front ? TOUCH_FRONT : TOUCH_BACK)) || (front && g_enhance.fingers != 0.0f))
+        return false;
+    const auto at = std::find_if(g_fingers_down.begin(), g_fingers_down.end(), [&f](const Finger &d) { return d.panel == f.touchID && d.id == f.fingerID; });
+    if (f.type == SDL_EVENT_FINGER_DOWN && at == g_fingers_down.end()) {
+        const uint16_t bit = touch_button(f.x, f.y, front);
+        g_fingers_down.push_back({f.touchID, f.fingerID, bit});
+        static uint16_t told[2];
+        if (bit && !(told[front] & bit)) {
+            told[front] |= bit;
+            log("%s panel touched at %.2f, %.2f: %s", front ? "front" : "back", f.x, f.y, bit == 0x0100 ? "L2" : bit == 0x0200 ? "R2" : bit == 0x0002 ? "L3" : "R3");
+        }
+    } else if (f.type != SDL_EVENT_FINGER_DOWN && f.type != SDL_EVENT_FINGER_MOTION && at != g_fingers_down.end()) {
+        g_fingers_down.erase(at);
+    }
+    return true;
+}
+
+uint16_t touch_buttons()
+{
+    uint16_t bits = 0;
+    for (const Finger &f : g_fingers_down)
+        bits |= f.bit;
+    return bits;
+}
+
 // Slides go step by step, as the pad's directions do; taps confirm (on the
 // map they zoom), two fingers cancel and three open the options. On the map a
 // slide drags it, and where the camera is free it turns it.
@@ -274,7 +324,7 @@ uint32_t input_finger(const SDL_Event &e)
     static float x, y;
     static Uint64 since;
     const float kStep = 0.08f, kStill = 0.02f;
-    if (g_enhance.fingers == 0.0f)
+    if (e.type < SDL_EVENT_FINGER_DOWN || e.type > SDL_EVENT_FINGER_CANCELED || touch_press(e.tfinger) || g_enhance.fingers == 0.0f)
         return 0;
     switch (e.type) {
     case SDL_EVENT_FINGER_DOWN:
@@ -380,6 +430,7 @@ void input_event(const SDL_Event &e)
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:       // no key stays down behind another window
         memset(g_down, 0, sizeof g_down);
+        g_fingers_down.clear();
         break;
     default:
         break;

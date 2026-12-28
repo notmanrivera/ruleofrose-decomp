@@ -85,6 +85,7 @@ static const char kUsage[] =
     "                      list of --press faster; an N:more already answered takes none\n"
     "  --queue MB          less memory for drawing that waits for its thread (4 on a PS\n"
     "                      Vita; the game waits sooner)\n"
+    "  --touch-buttons W   L2, R2, L3 and R3 on touch panels: front, back, both or off\n"
     "  --draw-threads N    how many threads draw the pixels (default: by the machine)\n"
     "  --gs-trace N:FILE   list what the GS draws in the frame that ends at vsync N\n"
     "  --wav FILE          write the sound as a WAV file, also with --headless\n"
@@ -278,6 +279,11 @@ static void parse_args(int argc, char **argv)
             g_opt.draw_last = std::max(0L, atol(value("--draw-last")));
         } else if (a == "--queue") {
             g_opt.queue_mb = std::min(64L, std::max(1L, atol(value("--queue"))));
+        } else if (a == "--touch-buttons") {
+            const std::string v = value("--touch-buttons");
+            if (v != "front" && v != "back" && v != "both" && v != "off")
+                g_arg_error = "--touch-buttons: front, back, both or off";
+            g_opt.touch_buttons = v == "front" ? TOUCH_FRONT : v == "back" ? TOUCH_BACK : v == "both" ? TOUCH_FRONT | TOUCH_BACK : 0;
         } else if (a == "--draw-threads") {
             g_opt.draw_threads = std::min(8, std::max(1, atoi(value("--draw-threads"))));
         } else if (a == "--gs-trace") {
