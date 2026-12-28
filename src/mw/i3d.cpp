@@ -1652,84 +1652,45 @@ int func_0021A558(I3rRoot *theRoot)
     return 0;
 }
 
-// NON_MATCHING: 19/83 differ, 8 edits
-#ifdef NON_MATCHING
+// Gives every item of a model the index of its texture in theTex, by name; -1
+// if it has no texture or the list does not have it.
 int func_0021A5B0(I3rRoot *theRoot, const struct tag_I3dTexInfo_s *theTex, int theNum)
 {
     const I3rItemData *rootData = &theRoot->m_itemData;
-    const I3rItemData *groups = (const I3rItemData *)rootData->m_entries;
-    unsigned int groupCount;
+    unsigned int groupCount = I3D_U24(((const I3rItemData *)rootData->m_entries)->m_unk4);
     unsigned int textureCount = theNum;
-    unsigned int groupIndex = 0;
-    const I3rItemEntry *group;
-    register const I3rItemEntry *entry PS2_REG("$15");
-    const I3rItemData *list;
-    unsigned int entryCount;
-    unsigned int entryIndex;
-    I3rRenderItemEntryData *data;
-    const char *name;
-    register unsigned int assigned PS2_REG("$21");
-    unsigned int textureIndex;
+    unsigned int groupIndex;
 
-    groupCount = I3D_U24(groups->m_unk4);
-    if (groupCount == 0) {
-        goto done;
-    }
-nextGroup:
-    group = &groups->m_entries[groupIndex];
-    list = (const I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
-    entryCount = I3D_U24(list->m_unk4);
-    entryIndex = 0;
-    if (entryCount == 0) {
-        goto nextGroupIndex;
-    }
-nextEntry:
-    entry = list->m_entries;
-    entry += entryIndex;
-    data = entry->m_renderData;
-    name = data->m_textureName;
-    assigned = -1;
-    if (*(const unsigned char *)name != 0) {
-        textureIndex = 0;
-        if (textureCount != 0) {
-            const struct tag_I3dTexInfo_s *texture = theTex;
+    for (groupIndex = 0; groupIndex < groupCount; ++groupIndex) {
+        const I3rItemEntry *group =
+            &((const I3rItemData *)rootData->m_entries)->m_entries[groupIndex];
+        unsigned int entryCount =
+            I3D_U24(((const I3rItemData *)(__SIZE_TYPE__)group->m_unk8)->m_unk4);
+        unsigned int entryIndex;
 
-            do {
-                const char *textureName = texture++->pszTexName;
-                if (textureName != 0 && __builtin_strcmp(name, textureName) == 0) {
-                    goto found;
+        for (entryIndex = 0; entryIndex < entryCount; ++entryIndex) {
+            const I3rItemEntry *entry =
+                &((const I3rItemData *)(__SIZE_TYPE__)group->m_unk8)->m_entries[entryIndex];
+            I3rRenderItemEntryData *data = entry->m_renderData;
+            const char *name = data->m_textureName;
+            unsigned int assigned = -1;
+
+            if (*(const unsigned char *)name != 0) {
+                unsigned int textureIndex;
+
+                for (textureIndex = 0; textureIndex < textureCount; ++textureIndex) {
+                    if (theTex[textureIndex].pszTexName != 0 &&
+                        __builtin_strcmp(name, theTex[textureIndex].pszTexName) == 0) {
+                        assigned = textureIndex;
+                        break;
+                    }
                 }
-            } while (++textureIndex < textureCount);
+            }
+            data->m_unk1C = assigned;
         }
     }
-storeIndex:
-    ++entryIndex;
-    data->m_unk1C = assigned;
-    if (__builtin_expect(entryIndex < entryCount, 0)) {
-        goto reloadList;
-    }
-nextGroupIndex:
-    if (__builtin_expect(++groupIndex < groupCount, 0)) {
-        goto reloadGroups;
-    }
-done:
     return 0;
-
-reloadGroups:
-    groups = (const I3rItemData *)rootData->m_entries;
-    goto nextGroup;
-
-reloadList:
-    list = (const I3rItemData *)(__SIZE_TYPE__)group->m_unk8;
-    goto nextEntry;
-
-found:
-    assigned = textureIndex;
-    goto storeIndex;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021A5B0);
-#endif
 
 int func_0021A700(const I3rRoot *theRoot, I3dMatrix *theOut)
 {
@@ -3721,68 +3682,58 @@ void *func_0021DB40(void *thePacket, const I3dMatrix *theMatrix, int theCount,
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0021DB60);
 
-// NON_MATCHING: 15/95 differ, 1 reloc differs, 17 edits
+// NON_MATCHING: 12 edits: registers match; the test of which end is outside is laid out differently
 #ifdef NON_MATCHING
 extern unsigned int func_0021DB60(const I3dVector, const I3dVector);
 extern void func_00236A98(I3dVector, const I3dVector, const I3dVector, float);
+// Clips a line to the six planes of the view, moving the end that is outside
+// (and, if asked, its other vectors) to the plane. 0: nothing is left.
 int func_0021DB90(I3dVector *theFirst, I3dVector *theSecond, int theInterpolateFirst,
                   int theInterpolateSecond)
 {
-    register I3dVector *first PS2_REG("$19") = theFirst;
-    register I3dVector *second PS2_REG("$18") = theSecond;
-    register int interpolateFirst PS2_REG("$23") = theInterpolateFirst;
-    register int interpolateSecond PS2_REG("$22") = theInterpolateSecond;
-    register int plane PS2_REG("$20") = 5;
-    register unsigned int firstBit PS2_REG("$30") = 0x40U;
+    int plane;
 
-    do {
+    for (plane = 5; plane >= 0; --plane) {
         float scale = 1.0f;
-        register int axis PS2_REG("$21");
+        int axis;
+        I3dVector *out;
         unsigned int mask;
         unsigned int flags;
-        register unsigned int secondOutside PS2_REG("$14");
-        register I3dVector *out PS2_REG("$17");
-        unsigned int firstMask;
-        register unsigned int firstOutside PS2_REG("$15");
+        unsigned int firstOutside;
+        unsigned int secondOutside;
 
         if (!(plane & 1)) {
             scale = -1.0f;
         }
         axis = plane / 2;
-        out = second;
+        out = theSecond;
         mask = 1U << plane;
-        flags = func_0021DB60(first[0], second[0]);
-        firstMask = firstBit << plane;
+        flags = func_0021DB60(theFirst[0], theSecond[0]);
         secondOutside = flags & mask;
-        firstOutside = flags & firstMask;
+        firstOutside = flags & (0x40U << plane);
+        if (firstOutside && secondOutside) {
+            return 0;
+        }
         if (!secondOutside) {
             out = 0;
         }
         if (firstOutside) {
-            if (secondOutside) {
-                return 0;
-            }
-            out = first;
+            out = theFirst;
         }
         if (out != 0) {
-            register float firstW PS2_REG("$f3") = first[0][3] * scale;
-            register float secondW PS2_REG("$f2") = second[0][3] * scale;
-            register __SIZE_TYPE__ offset PS2_REG("$15") = axis * sizeof(float);
-            const float *firstAxis = (const float *)(offset + (__SIZE_TYPE__)first[0]);
-            const float *secondAxis = (const float *)(offset + (__SIZE_TYPE__)second[0]);
-            register float firstDistance PS2_REG("$f1") = *firstAxis + firstW;
-            register float secondDistance PS2_REG("$f0") = *secondAxis + secondW;
-            float weight = __builtin_fabsf(firstDistance / (secondDistance - firstDistance));
+            float first = theFirst[0][axis] + theFirst[0][3] * scale;
+            float second = theSecond[0][axis] + theSecond[0][3] * scale;
+            float weight = __builtin_fabsf(first / (second - first));
 
-            func_00236A98(out[0], second[0], first[0], weight);
-            if (interpolateFirst) {
-                func_00236A98(out[1], second[1], first[1], weight);
+            func_00236A98(out[0], theSecond[0], theFirst[0], weight);
+            if (theInterpolateFirst) {
+                func_00236A98(out[1], theSecond[1], theFirst[1], weight);
             }
-            if (interpolateSecond) {
-                func_00236A98(out[2], second[2], first[2], weight);
+            if (theInterpolateSecond) {
+                func_00236A98(out[2], theSecond[2], theFirst[2], weight);
             }
         }
-    } while (--plane >= 0);
+    }
     return 1;
 }
 #else
@@ -12258,44 +12209,33 @@ void func_0022BA50(I3cTreeNode *theNode, unsigned int theBase)
     }
 }
 
-// NON_MATCHING: 4/45 differ, 4 edits
-#ifdef NON_MATCHING
+// Turns the offsets of a collision tree back from addresses, children first.
 void func_0022BAE8(I3cTreeNode *theNode, unsigned int theBase)
 {
-    register I3cTreeNode *node PS2_REG("$19") = theNode;
-    register unsigned int base PS2_REG("$20") = theBase;
-    register int count PS2_REG("$17") = theNode->m_countAndFlags;
-    register unsigned int offset PS2_REG("$4");
+    int count = theNode->m_countAndFlags;
+    unsigned int offset;
 
     if (count != 0 && !(count & 0x8000)) {
-        register unsigned int dataAddress PS2_REG("$4") = theNode->m_dataOffset;
-        I3cTreeNode *child = (I3cTreeNode *)(__SIZE_TYPE__)dataAddress;
-        register int index PS2_REG("$18") = 0;
+        I3cTreeNode *child = (I3cTreeNode *)(__SIZE_TYPE__)theNode->m_dataOffset;
+        int index;
 
-        while (index < count) {
-            func_0022BAE8(child, base);
-            ++index;
-            ++child;
+        for (index = 0; index < count; ++index) {
+            func_0022BAE8(&child[index], theBase);
         }
     }
+    offset = theNode->m_dataOffset;
+    if (offset >= theBase) {
+        int delta = -(int)theBase;
 
-    offset = node->m_dataOffset;
-    if (offset >= base) {
-        register unsigned int adjustment PS2_REG("$5") = -base;
-        register unsigned int relative PS2_REG("$15");
-        if (offset == (unsigned int)-1) {
-            node->m_dataOffset = 0;
+        if (offset == 0xFFFFFFFFU) {
+            theNode->m_dataOffset = 0;
             offset = 0;
         }
         if (offset != 0) {
-            relative = offset + adjustment;
-            node->m_dataOffset = relative;
+            theNode->m_dataOffset = offset + delta;
         }
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_0022BAE8);
-#endif
 
 int func_0022BBA0(I3cRoot *theRoot)
 {
