@@ -7490,131 +7490,146 @@ I3dPacketList *func_00223E20(I3dPacketList *theList, int theMode)
     return (I3dPacketList *)head;
 }
 
-// NON_MATCHING: 152/159 differ, 37 edits
-#ifdef NON_MATCHING
+/* An entry of the table a packet list is sorted in, on the scratchpad. */
+typedef struct I3dPacketSortEntry {
+    union { unsigned int m_sortKey; };
+    union { I3dPacketCommand *m_command; };
+} I3dPacketSortEntry;
+
+// Sorts a list of packets by their keys, ascending (1) or descending (2), with
+// a bubble sort that goes up and down; any other mode keeps the order.
 I3dPacketList *func_00224050(I3dPacketList *theList, int theMode)
 {
-    typedef struct I3dPacketSortEntry {
-        unsigned int m_sortKey;
-        I3dPacketCommand *m_command;
-    } I3dPacketSortEntry;
-
-    I3dPacketCommand *cmd;
+    I3dPacketCommand *command = (I3dPacketCommand *)theList;
     I3dPacketSortEntry *entries;
     I3dPacketSortEntry *low;
     I3dPacketSortEntry *high;
-    I3dPacketSortEntry *p;
-    I3dPacketSortEntry *prev;
-    I3dPacketSortEntry *lastSwap;
-    I3dPacketSortEntry tmp;
-    I3dPacketList *result;
+    I3dPacketSortEntry *last; /* The last entry that a pass exchanged. */
+    I3dPacketCommand *first;
     int count;
     int i;
 
-    cmd = (I3dPacketCommand *)theList;
-    if (cmd->m_next == 0) {
+    if (command->m_next == 0) {
         return theList;
     }
-
     entries = (I3dPacketSortEntry *)0x70000000;
-    count = 0;
-    while (cmd != 0) {
-        entries[count].m_sortKey = cmd->m_sortKey;
-        entries[count].m_command = cmd;
-        count++;
-        cmd = cmd->m_next;
-    }
+    {
+        int n = 0;
 
+        while (command != 0) {
+            entries[n].m_sortKey = command->m_sortKey;
+            entries[n].m_command = command;
+            ++n;
+            command = command->m_next;
+        }
+        count = n;
+    }
     low = entries;
     high = &entries[count - 1];
-
     switch (theMode) {
-        case 1:
-            do {
-                p = low;
-                lastSwap = 0;
-                if (low < high) {
-                    do {
-                        if (p[0].m_sortKey > p[1].m_sortKey) {
-                            tmp = p[0];
-                            p[0] = p[1];
-                            p[1] = tmp;
-                            lastSwap = p;
-                        }
-                        p++;
-                    } while (p < high);
-                }
-                high = lastSwap;
-                if (high == 0) {
-                    break;
-                }
-                p = high;
-                lastSwap = 0;
-                if (low < high) {
-                    do {
-                        prev = p - 1;
-                        if (p[0].m_sortKey < p[-1].m_sortKey) {
-                            tmp = *p;
-                            *p = *prev;
-                            *prev = tmp;
-                            lastSwap = p;
-                        }
-                        p = prev;
-                    } while (low < p);
-                }
-                low = lastSwap;
-            } while (low != 0);
-            break;
+    case 1: {
+        I3dPacketSortEntry *entry;
 
-        case 2:
-            do {
-                p = low;
-                lastSwap = 0;
-                if (low < high) {
-                    do {
-                        if (p[0].m_sortKey < p[1].m_sortKey) {
-                            tmp = p[0];
-                            p[0] = p[1];
-                            p[1] = tmp;
-                            lastSwap = p;
-                        }
-                        p++;
-                    } while (p < high);
-                }
-                high = lastSwap;
-                if (high == 0) {
-                    break;
-                }
-                p = high;
-                lastSwap = 0;
-                if (low < high) {
-                    do {
-                        prev = p - 1;
-                        if (p[0].m_sortKey > p[-1].m_sortKey) {
-                            tmp = *p;
-                            *p = *prev;
-                            *prev = tmp;
-                            lastSwap = p;
-                        }
-                        p = prev;
-                    } while (low < p);
-                }
-                low = lastSwap;
-            } while (low != 0);
-            break;
+        for (;;) {
+            last = 0;
+            entry = low;
+            if (entry < high) {
+                do {
+                    if (entry[0].m_sortKey > entry[1].m_sortKey) {
+                        I3dPacketSortEntry saved = entry[0];
+
+                        entry[0] = entry[1];
+                        entry[1] = saved;
+                        last = entry;
+                    }
+                    ++entry;
+                } while (entry < high);
+            }
+            high = last;
+            if (high == 0) {
+                break;
+            }
+            last = 0;
+            entry = high;
+            if (low < entry) {
+                do {
+                    I3dPacketSortEntry *previous = entry - 1;
+
+                    if (entry->m_sortKey < previous->m_sortKey) {
+                        I3dPacketSortEntry saved = *entry;
+
+                        *entry = *previous;
+                        *previous = saved;
+                        last = entry;
+                    }
+                    entry = previous;
+                } while (low < entry);
+            }
+            low = last;
+            if (low == 0) {
+                break;
+            }
+        }
+        break;
     }
+    case 2: {
+        I3dPacketSortEntry *entry;
 
-    result = (I3dPacketList *)entries[0].m_command;
-    for (i = 0; i <= count - 2; i++) {
+        for (;;) {
+            last = 0;
+            entry = low;
+            if (entry < high) {
+                do {
+                    if (entry[0].m_sortKey < entry[1].m_sortKey) {
+                        I3dPacketSortEntry saved = entry[0];
+
+                        entry[0] = entry[1];
+                        entry[1] = saved;
+                        last = entry;
+                    }
+                    ++entry;
+                } while (entry < high);
+            }
+            high = last;
+            if (high == 0) {
+                break;
+            }
+            last = 0;
+            entry = high;
+            if (low < entry) {
+                do {
+                    I3dPacketSortEntry *previous = entry - 1;
+
+                    if (entry->m_sortKey > previous->m_sortKey) {
+                        I3dPacketSortEntry saved = *entry;
+
+                        *entry = *previous;
+                        *previous = saved;
+                        last = entry;
+                    }
+                    entry = previous;
+                } while (low < entry);
+            }
+            low = last;
+            if (low == 0) {
+                break;
+            }
+        }
+        break;
+    }
+    }
+    first = entries[0].m_command;
+    for (i = 0; i <= count - 2; ++i) {
         entries[i].m_command->m_next = entries[i + 1].m_command;
     }
     entries[count - 1].m_command->m_next = 0;
-
-    return result;
+    return (I3dPacketList *)first;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00224050);
-#endif
+
+I3dPacketList *func_002242E0(I3dPacketList *theList)
+{
+    return theList;
+}
 
 // The first entry of D_003031F0: the packets stay in the order they came in.
 I3dPacketList *func_002242E0(I3dPacketList *theList, int theMode, int theUnk, unsigned int theCount)
