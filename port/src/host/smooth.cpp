@@ -86,7 +86,7 @@ template <class Each> static void walk(const uint32_t *p, uint32_t qwords, Each 
 // A tag's data may go on in the next packets of its path, as the pixels of a
 // texture do: those come without a tag, and are neither tags nor vertices. How
 // many quadwords at the start of each packet are such, and where the rest is.
-struct Part { uint32_t at, qwords; };
+typedef Frame::Part Part;
 static void parts(const Frame &f, std::vector<Part> &out)
 {
     uint32_t left[4] = {};
@@ -231,7 +231,10 @@ public:
         size_t size = 1024;
         while (size < vertices * 2)
             size *= 2;
-        m_slots.assign(size, Slot());
+        if (m_slots.size() != size || ++m_turn == 0) {
+            m_slots.assign(size, Slot());
+            m_turn = 1;
+        }
     }
     // `to` becomes where the vertex at `now` was put before, if it was; else,
     // with `keep`, it is remembered.
@@ -240,12 +243,12 @@ public:
         const Slot key = place(reg, now);
         for (size_t k = (key.xy * 0x9E3779B1u ^ key.z * 0x85EBCA77u) >> 7;; k++) {
             Slot &s = m_slots[k & (m_slots.size() - 1)];
-            if (!s.used) {
+            if (s.turn != m_turn) {
                 if (!keep)
                     return;
                 const Slot moved = place(reg, to);
                 s = key;
-                s.used = true;
+                s.turn = m_turn;
                 s.to_xy = moved.xy;
                 s.to_z = moved.z;
                 return;
@@ -262,7 +265,7 @@ public:
 private:
     struct Slot {
         uint32_t xy = 0, z = 0, to_xy = 0, to_z = 0;
-        bool used = false;
+        uint32_t turn = 0;          // used, when it is m_turn
     };
     static Slot place(int reg, const uint32_t *v)
     {
@@ -272,37 +275,36 @@ private:
         return s;
     }
     std::vector<Slot> m_slots;
+    uint32_t m_turn = 0;
 };
 
-// The shapes of a frame's packets, with their model data and without.
-struct Shapes {
-    std::vector<uint64_t> any, own;
-    std::vector<Part> part;
-    void of(const Frame &f)
-    {
-        any.resize(f.packets.size());
-        own.resize(f.packets.size());
-        parts(f, part);
-        share((uint32_t)any.size(), [&](uint32_t k) {
-            any[k] = shape(f.data.data() + part[k].at, part[k].qwords);
-            own[k] = any[k] ^ (f.packets[k].from + 1) * 0x9E3779B97F4A7C15ull;
-        });
-    }
-};
+static void shapes(Frame &f)
+{
+    if (f.shaped)
+        return;
+    f.shaped = true;
+    f.any.resize(f.packets.size());
+    f.own.resize(f.packets.size());
+    parts(f, f.part);
+    share((uint32_t)f.any.size(), [&](uint32_t k) {
+        f.any[k] = shape(f.data.data() + f.part[k].at, f.part[k].qwords);
+        f.own[k] = f.any[k] ^ (f.packets[k].from + 1) * 0x9E3779B97F4A7C15ull;
+    });
+}
 
-bool smooth_between(const Frame &was, const Frame &now, std::vector<uint32_t> &mid)
+bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
 {
     struct List {                               // the packets of `was` of one shape
         std::vector<uint32_t> old;
         uint32_t next = 0, wanted = 0;
     };
     static std::unordered_map<uint64_t, List> known;
-    static Shapes a, b;
+    const Frame &a = was, &b = now;
     static std::vector<int> pair;               // of each packet: one of `was`
     static std::vector<uint8_t> used, exact, ok;    // exact: by its texture
     const uint32_t n = (uint32_t)now.packets.size();
-    a.of(was);
-    b.of(now);
+    shapes(was);
+    shapes(now);
     pair.assign(n, -1);
     exact.assign(n, 0);
     ok.assign(n, 0);

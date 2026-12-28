@@ -2288,17 +2288,31 @@ template <int PSM> static void put_rows(const uint8_t *data, uint32_t n)    // n
         const uint32_t y = (y0 + g.ty) & 2047, end = i + std::min(n - i, std::max(w, g.tx + 1) - g.tx);
         const uint32_t row = bp + (y >> down) * (PSM == PSMCT32 ? bw : bw >> 1) * 32;
         const uint16_t *at = PSM == PSMCT32 ? g_page32[y & 31] : PSM == PSMT8 ? g_page8[y & 63] : g_page4[y & 127];
-        for (uint32_t x = x0 + g.tx; i < end; i++, x++, g.tx++) {
-            const uint32_t page = row + ((x & 2047) >> across) * 32, k = at[x & ((1u << across) - 1)];
+        // Nothing of `g` in the loop: a byte written could be any of it, and
+        // the compiler would read it again for every pixel.
+        const uint32_t many = end - i, pixels = (1u << across) - 1;
+        const uint8_t *from = PSM == PSMCT32 ? data + 4 * i : data + i;
+        uint32_t x = x0 + g.tx;
+        for (uint32_t k = 0; k < many;) {               // a page's part of the row at a time
+            const uint32_t page = row + ((x & 2047) >> across) * 32, part = std::min(many - k, pixels + 1 - (x & pixels));
+            const uint16_t *to = at + (x & pixels);
             if (PSM == PSMCT32) {
-                memcpy(&g_mem[(page * 64 + k) & (kWords - 1)], data + 4 * i, 4);
+                for (uint32_t c = 0; c < part; c++)
+                    memcpy(&g_mem[(page * 64 + to[c]) & (kWords - 1)], from + 4 * (k + c), 4);
             } else if (PSM == PSMT8) {
-                byte[(page * 256 + k) & (4 * kWords - 1)] = data[i];
+                for (uint32_t c = 0; c < part; c++)
+                    byte[(page * 256 + to[c]) & (4 * kWords - 1)] = from[k + c];
             } else {
-                const uint32_t a = (page * 512 + k) & (8 * kWords - 1), v = data[i >> 1] >> 4 * (i & 1) & 15;
-                byte[a >> 1] = (uint8_t)(a & 1 ? (byte[a >> 1] & 0x0F) | v << 4 : (byte[a >> 1] & 0xF0) | v);
+                for (uint32_t c = 0; c < part; c++) {
+                    const uint32_t n4 = i + k + c, a = (page * 512 + to[c]) & (8 * kWords - 1), v = data[n4 >> 1] >> 4 * (n4 & 1) & 15;
+                    byte[a >> 1] = (uint8_t)(a & 1 ? (byte[a >> 1] & 0x0F) | v << 4 : (byte[a >> 1] & 0xF0) | v);
+                }
             }
+            k += part;
+            x += part;
         }
+        i = end;
+        g.tx += many;
         if (g.tx >= w) {
             g.tx = 0;
             g.ty++;

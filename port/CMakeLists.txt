@@ -177,7 +177,8 @@ if(WIN32)
 endif()
 # The PS2's float arithmetic needs SSE (its rounding mode, no x87 precision).
 set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
-    src/host/vu.cpp src/host/chalk.cpp PROPERTIES
+    src/host/vu.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp
+    src/host/newtex.cpp PROPERTIES
     COMPILE_OPTIONS "-msse4.1;-mfpmath=sse;-O2;-fno-math-errno;-fno-trapping-math")
 option(ROR_VU_CHECK "Compare every vector unit program with the plain interpreter (slow)" OFF)
 if(ROR_VU_CHECK)

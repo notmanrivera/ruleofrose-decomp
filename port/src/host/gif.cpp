@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <chrono>
 #include <thread>
+#include <memory>
 #include <vector>
 
 namespace ror {
@@ -125,7 +126,7 @@ static void gif(int path, const uint8_t *base, uint32_t qwords)
     }
 }
 
-static Stage g_vif_stage, g_gs_stage;
+static Stage g_vif_stage, g_pair_stage, g_gs_stage;
 static Job g_batch;                 // packets for the GS stage, of the VIF stage
 
 static void run_packets(const std::vector<Packet> &packets, const std::vector<uint32_t> &data)
@@ -148,7 +149,44 @@ static void send_batch()
 // With `--improve smooth` a frame is kept until it is all there, then drawn
 // twice in the same place: half way (its picture goes to g_between), and as
 // it is. The game shows it only at the next swap, and the vsync before that
-// can show the first.
+// can show the first. What is half way is worked out by a thread of its own,
+// while the GS stage still draws the frame before.
+struct Drawing {
+    Frame now;
+    std::vector<uint32_t> mid;
+    uint64_t shown[3];
+    bool moved, paired;         // `mid` is worth drawing; it is known whether
+};
+typedef std::shared_ptr<Drawing> DrawingRef;
+static struct {
+    enum { MOST = 4 };          // one is the last frame, for the next to be compared with
+    std::mutex lock;
+    std::condition_variable change;
+    std::vector<Drawing *> spare;
+    int made = 0;
+    // Waits while all are in use: the GS is that far behind.
+    DrawingRef take()
+    {
+        std::unique_lock<std::mutex> hold(lock);
+        if (spare.empty() && made < MOST) {
+            made++;
+            spare.push_back(new Drawing);
+        }
+        change.wait(hold, [&] { return !spare.empty(); });
+        Drawing *d = spare.back();
+        spare.pop_back();
+        d->moved = d->paired = d->now.shaped = false;
+        return DrawingRef(d, [this](Drawing *back) {
+            std::lock_guard<std::mutex> hold(lock);
+            spare.push_back(back);
+            change.notify_all();
+        });
+    }
+} g_drawings;
+static struct {                 // the pairing stage's
+    DrawingRef was;
+    bool drawn;                 // since the last swap
+} g_pairs;
 static struct {                 // the VIF stage's
     bool on, whole;             // since the last swap; the packets go to `now` alone
     uint64_t shown[3];          // where: DISPFB, DISPLAY, SMODE2
@@ -156,9 +194,7 @@ static struct {                 // the VIF stage's
     uint32_t from;
 } g_smooth;
 static struct {                 // the GS stage's
-    Frame was;
-    std::vector<uint32_t> mid;
-    bool drawn, valid;          // since the last swap: a frame, and one half way
+    bool valid;                 // since the last swap: a frame half way
     int last;
     GsPicture picture[2];       // the window may still show the other
 } g_between;
@@ -198,27 +234,39 @@ static void pace()
     worst = 0;
 }
 
+static void pair_frame(Job &j)
+{
+    const DrawingRef d = *(DrawingRef *)j.arg;
+    delete (DrawingRef *)j.arg;
+    if (g_pairs.was) {
+        const Timed time(T_BETWEEN);
+        d->moved = smooth_between(g_pairs.was->now, d->now, d->mid);
+    }
+    g_pairs.was = d;
+    g_pairs.drawn = true;
+    std::lock_guard<std::mutex> hold(g_drawings.lock);
+    d->paired = true;
+    g_drawings.change.notify_all();
+}
+
 static void run_frame(Job &j)
 {
     pace();
     auto &b = g_between;
-    uint64_t shown[3];
-    memcpy(shown, &j.data[j.data.size() - 6], sizeof shown);
-    j.data.resize(j.data.size() - 6);
-    Frame now;
-    now.data.swap(j.data);
-    now.packets.swap(j.packets);
+    const DrawingRef d = *(DrawingRef *)j.arg;
+    delete (DrawingRef *)j.arg;
+    const Frame &now = d->now;
+    const uint64_t *shown = d->shown;
     gs_untry();                         // what came before the chain runs again with it
-    bool moved = false;
-    if (!b.was.packets.empty()) {
-        const Timed time(T_BETWEEN);
-        moved = smooth_between(b.was, now, b.mid);
+    {
+        std::unique_lock<std::mutex> hold(g_drawings.lock);
+        g_drawings.change.wait(hold, [&] { return d->paired; });
     }
-    if (moved) {
+    if (d->moved) {
         gs_try();
         {
             const Timed time(T_HALF);
-            run_packets(now.packets, b.mid);
+            run_packets(now.packets, d->mid);
         }
         const Timed time(T_PICTURE);
         GsPicture &p = b.picture[b.last ^= 1];
@@ -234,10 +282,6 @@ static void run_frame(Job &j)
         const Timed time(T_WHOLE);
         run_packets(now.packets, now.data);
     }
-    b.drawn = true;
-    std::swap(b.was, now);
-    j.data.swap(now.data);              // its memory serves again
-    j.packets.swap(now.packets);
 }
 
 static void send_frame()
@@ -246,11 +290,18 @@ static void send_frame()
     Frame &now = g_smooth.now;
     if (now.packets.empty())
         return;
-    const uint32_t *shown = (const uint32_t *)g_smooth.shown;
-    now.data.insert(now.data.end(), shown, shown + 6);
+    const DrawingRef d = g_drawings.take();
+    d->now.data.swap(now.data);
+    d->now.packets.swap(now.packets);
+    now.data.clear();
+    now.packets.clear();
+    memcpy(d->shown, g_smooth.shown, sizeof d->shown);
+    Job pair = g_pair_stage.take();
+    pair.arg = new DrawingRef(d);
+    pair.run = pair_frame;
+    g_pair_stage.post(std::move(pair));
     Job job = g_gs_stage.take();
-    job.data.swap(now.data);
-    job.packets.swap(now.packets);
+    job.arg = new DrawingRef(d);
     job.run = run_frame;
     g_gs_stage.post(std::move(job));
 }
@@ -274,12 +325,17 @@ void gfx_swap(uint64_t dispfb, uint64_t display)
         memcpy(g_smooth.shown, j.data.data(), sizeof g_smooth.shown);
         g_smooth.now.data.clear();
         g_smooth.now.packets.clear();
+        Job pair = g_pair_stage.take();
+        pair.run = [](Job &) {
+            if (!g_pairs.drawn)
+                g_pairs.was.reset();
+            g_pairs.drawn = false;
+        };
+        g_pair_stage.post(std::move(pair));
         Job then = g_gs_stage.take();
         then.arg = g_smooth.on ? &g_smooth : nullptr;
         then.run = [](Job &j) {
-            if (!g_between.drawn)
-                g_between.was = Frame();
-            g_between.drawn = g_between.valid = false;
+            g_between.valid = false;
             gs_try(j.arg != nullptr);
         };
         g_gs_stage.post(std::move(then));
@@ -329,6 +385,7 @@ static uint32_t *packet(int path, uint32_t qwords)
 static void wait_all()
 {
     g_vif_stage.wait();
+    g_pair_stage.wait();
     g_gs_stage.wait();
 }
 
@@ -341,6 +398,7 @@ void gfx_settle()
 void gfx_restart_threads()
 {
     g_vif_stage.restart();
+    g_pair_stage.restart();
     g_gs_stage.restart();
     smooth_restart_threads();
     gs_restart_threads();
