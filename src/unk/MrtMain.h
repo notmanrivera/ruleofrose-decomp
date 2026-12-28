@@ -76,12 +76,12 @@ int sceneGetMotionNo(MagScene *, int);
 
 bool func_0014D308(MrtMain *);
 int func_0014D320(MrtMain *);
-int func_0014D328(MrtMain *);
-int func_0014D33C(MrtMain *);
-int func_0014D350(MrtMain *);
-int func_0014D384(MrtMain *);
-int func_0014D51C(EmyOut *);
-int func_0014D598(EmyOut *);
+int mrtCheckPcState1(MrtMain *);
+int mrtCheckPcAiming(MrtMain *);
+int mrtCheckPcState7(MrtMain *);
+int mrtCheckNear(MrtMain *);
+int mrtSerchCheckReach(EmyOut *);
+int mrtSerchCheckReach2(EmyOut *);
 
 
 

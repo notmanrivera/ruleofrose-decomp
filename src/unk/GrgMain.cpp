@@ -14,21 +14,21 @@
 #include "unk/TskMsgMan.h"
 extern const signed char D_002F08B0[][64];
 extern const float D_002F0430[][8][4];
-extern "C" int func_00154474(GrgMain *);
+extern "C" int grgIsInArea(GrgMain *);
 extern "C" int func_001544C8(GrgMain *);
-extern "C" int func_001544D0(GrgMain *);
-extern "C" int func_00154584(GrgMain *);
-extern "C" int func_00154668(GrgMain *);
+extern "C" int grgCheckLost(GrgMain *);
+extern "C" int grgCheckFound(GrgMain *);
+extern "C" int grgCheckNear(GrgMain *);
 struct GrgOutDisappear;
 extern const float D_002EFC98[][8][4];
-extern "C" int func_00154D78(GrgOutDisappear *);
+extern "C" int grgAreaIndex(GrgOutDisappear *);
 struct GrgOutWalk;
 extern const float D_002F01D0[][4][4];
 extern const signed char D_002F0410[][3];
-extern "C" int func_00155498(GrgOutWalk *);
-extern "C" int func_00155648(GrgOutWalk *);
-extern "C" int func_0015582C(GrgOutWalk *);
-extern "C" int func_00155BB4(GrgOutWalk *);
+extern "C" int grgWalkPickNext(GrgOutWalk *);
+extern "C" int grgWalkToPlace(GrgOutWalk *);
+extern "C" int grgWalkToDoor(GrgOutWalk *);
+extern "C" int grgWalkStand(GrgOutWalk *);
 
 struct GrgAreaInfo {
     int m_id;
@@ -99,9 +99,9 @@ extern int _vt$10GrgOutTest;
 extern "C" int utlRandRange(int, int);
 extern "C" int getPcState__9MagSystem(void *);
 extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
-extern "C" int func_00154408(GrgMain *);
-extern "C" int func_00154E20(GrgOutDisappear *);
-extern "C" short func_0015558C(GrgOutWalk *);
+extern "C" int grgIsInPcArea(GrgMain *);
+extern "C" int grgPickDelay(GrgOutDisappear *);
+extern "C" short grgWalkAreaIndex(GrgOutWalk *);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" float atan2f(float, float);
 
@@ -144,7 +144,7 @@ static inline float GrgWrapAngle(float a)
     return a;
 }
 
-extern "C" void func_00153E40(GrgMain *self)
+extern "C" void grgMainInit(GrgMain *self)
 {
     int val = -1;
     EmyOut *out;
@@ -228,7 +228,7 @@ extern "C" void think__7GrgMain(GrgMain *self)
     if (self->m_condFlags[7] != 0 && func_001544C8(self) != 0) {
         self->m_nextState = 7;
     }
-    int r = func_00154668(self);
+    int r = grgCheckNear(self);
     if (self->m_unk236 != 0) {
         self->m_unk236 = r;
         if (self->m_unk236 == 0 && self->m_condFlags[6] != 0) {
@@ -240,7 +240,7 @@ extern "C" void think__7GrgMain(GrgMain *self)
             self->m_nextState = 5;
         }
     }
-    if (func_00154474(self) == 0) {
+    if (grgIsInArea(self) == 0) {
         if (self->m_unk235 != 0 && self->m_condFlags[4] != 0) {
             self->m_unk235 = 0;
             self->m_nextState = 4;
@@ -248,10 +248,10 @@ extern "C" void think__7GrgMain(GrgMain *self)
     } else if (self->m_unk235 == 0) {
         self->m_unk235 = 1;
     }
-    if (self->m_condFlags[1] != 0 && func_001544D0(self) != 0) {
+    if (self->m_condFlags[1] != 0 && grgCheckLost(self) != 0) {
         self->m_nextState = 1;
     }
-    if (self->m_condFlags[0] != 0 && func_00154584(self) != 0) {
+    if (self->m_condFlags[0] != 0 && grgCheckFound(self) != 0) {
         ((ACHRstat *)self->m_objStat)->m_flg &= ~0x10000000;
         ((ACHRstat *)self->m_objStat)->m_flg &= ~0x80;
         self->m_nextState = 0;
@@ -343,7 +343,7 @@ int GrgMain::enterState()
     return 0;
 }
 
-extern "C" int func_00154408(GrgMain *self)
+extern "C" int grgIsInPcArea(GrgMain *self)
 {
     int a;
     int b;
@@ -356,7 +356,7 @@ extern "C" int func_00154408(GrgMain *self)
     return a == b;
 }
 
-extern "C" int func_00154474(GrgMain *self)
+extern "C" int grgIsInArea(GrgMain *self)
 {
     int a;
     int b;
@@ -372,7 +372,7 @@ extern "C" int func_001544C8(GrgMain *self)
     return 0;
 }
 
-extern "C" int func_001544D0(GrgMain *self)
+extern "C" int grgCheckLost(GrgMain *self)
 {
     int a;
     int b;
@@ -397,7 +397,7 @@ extern "C" int func_001544D0(GrgMain *self)
     return 0;
 }
 
-extern "C" int func_00154584(GrgMain *self)
+extern "C" int grgCheckFound(GrgMain *self)
 {
     int a;
     int b;
@@ -428,7 +428,7 @@ extern "C" int func_00154584(GrgMain *self)
     return 0;
 }
 
-extern "C" int func_00154668(GrgMain *self)
+extern "C" int grgCheckNear(GrgMain *self)
 {
     float dist;
     unsigned int obj0;
@@ -436,7 +436,7 @@ extern "C" int func_00154668(GrgMain *self)
     int r0;
     int r1;
 
-    if (func_00154408(self) == 0) {
+    if (grgIsInPcArea(self) == 0) {
         return 0;
     }
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
@@ -447,12 +447,12 @@ extern "C" int func_00154668(GrgMain *self)
     return (r0 != 0) | (r1 != 0);
 }
 
-extern "C" int func_00154734(EmyMain *self)
+extern "C" int grgIsNear(EmyMain *self)
 {
-    return func_00154668((GrgMain *)self);
+    return grgCheckNear((GrgMain *)self);
 }
 
-extern "C" void func_00154748(GrgMain *self)
+extern "C" void grgStart(GrgMain *self)
 {
     ACHRstat *stat0;
     ACHRstat *stat1;
@@ -592,7 +592,7 @@ void GrgOutDisappear::enter()
     self->m_unk3C = 0;
     gamQuery(&D_007812C0, 5, &self->m_unk44);
     self->m_unk48 = 0;
-    res = func_00154E20(self);
+    res = grgPickDelay(self);
     self->m_step = 0;
     self->m_unk40 = res;
 }
@@ -611,10 +611,10 @@ int GrgOutDisappear::exec()
         gamQuery(&D_007812C0, 5, area);
         if (self->m_unk48 != step || area[0] != self->m_unk44) {
             self->m_unk48 = 0;
-            self->m_unk40 = func_00154E20(self);
+            self->m_unk40 = grgPickDelay(self);
         }
         if (self->m_unk3C > self->m_unk40) {
-            int a = func_00154D78(self);
+            int a = grgAreaIndex(self);
             int idx;
             pos[3] = 0.0f;
             pos[0] = D_002EFC98[a][(self->m_unk48)][0];
@@ -640,7 +640,7 @@ int GrgOutDisappear::exec()
 
 // D_002EFBC8..D_002EFC48: the end of unk/NorOutAttack's .rodata now (config/splits_manual.tsv)
 
-extern "C" int func_00154D78(GrgOutDisappear *self)
+extern "C" int grgAreaIndex(GrgOutDisappear *self)
 {
     GrgAreaInfo info;
     (void)self;
@@ -671,11 +671,11 @@ extern "C" int func_00154D78(GrgOutDisappear *self)
     }
 }
 
-extern "C" int func_00154E20(GrgOutDisappear *self)
+extern "C" int grgPickDelay(GrgOutDisappear *self)
 {
     float target[4];
     float pos[4];
-    int area = func_00154D78(self);
+    int area = grgAreaIndex(self);
     int idx = self->m_unk48;
     target[3] = 0.0f;
     target[0] = D_002EFC98[area][idx][0];
@@ -713,10 +713,10 @@ void GrgOutWalk::enter()
     short val;
 
     D_007B205C->m_unk14C = 1;
-    val = func_0015558C(self);
+    val = grgWalkAreaIndex(self);
     self->m_unk38 = 0;
     self->m_unk3A = val;
-    func_00155648(self);
+    grgWalkToPlace(self);
     self->m_step = 0;
 }
 
@@ -738,7 +738,7 @@ int GrgOutWalk::exec()
     switch (self->m_step) {
     case 0:
         if (GrgMoveDone(self) != 0) {
-            self->m_step = func_00155498(self);
+            self->m_step = grgWalkPickNext(self);
         }
         break;
     case 1:
@@ -789,7 +789,7 @@ int GrgOutWalk::exec()
         break;
     case 5:
         if (GrgAnimDone(&D_007812C0, self)) {
-            self->m_step = func_00155498(self);
+            self->m_step = grgWalkPickNext(self);
         }
         break;
     case 6:
@@ -798,29 +798,29 @@ int GrgOutWalk::exec()
     return ret;
 }
 
-extern "C" int func_00155498(GrgOutWalk *self)
+extern "C" int grgWalkPickNext(GrgOutWalk *self)
 {
     int r = utlRandRange(0, D_002F0410[(unsigned short)self->m_unk3A][2]);
     unsigned short idx = (unsigned short)self->m_unk3A;
     if (r < D_002F0410[idx][0]) {
-        if (func_00155648(self) != 0) {
+        if (grgWalkToPlace(self) != 0) {
             return 0;
         }
-        return func_00155BB4(self);
+        return grgWalkStand(self);
     }
     if (r < D_002F0410[idx][1]) {
-        if (func_0015582C(self) != 0) {
+        if (grgWalkToDoor(self) != 0) {
             return 1;
         }
-        if (func_00155648(self) != 0) {
+        if (grgWalkToPlace(self) != 0) {
             return 0;
         }
-        return func_00155BB4(self);
+        return grgWalkStand(self);
     }
-    return func_00155BB4(self);
+    return grgWalkStand(self);
 }
 
-extern "C" short func_0015558C(GrgOutWalk *self)
+extern "C" short grgWalkAreaIndex(GrgOutWalk *self)
 {
     int id;
     float pos[4];
@@ -852,7 +852,7 @@ extern "C" short func_0015558C(GrgOutWalk *self)
     }
 }
 
-extern "C" int func_00155648(GrgOutWalk *self)
+extern "C" int grgWalkToPlace(GrgOutWalk *self)
 {
     float target[4];
     float pos[4];
@@ -890,7 +890,7 @@ extern "C" int func_00155648(GrgOutWalk *self)
     return 1;
 }
 
-extern "C" int func_0015582C(GrgOutWalk *self)
+extern "C" int grgWalkToDoor(GrgOutWalk *self)
 {
     float target[4];
     GamVec3 pos;
@@ -944,7 +944,7 @@ extern "C" int func_0015582C(GrgOutWalk *self)
     return 1;
 }
 
-extern "C" int func_00155BB4(GrgOutWalk *self)
+extern "C" int grgWalkStand(GrgOutWalk *self)
 {
     self->m_unk39 = utlRandRange(2, 6);
     emyPlayMotion(self, 0x28, 0);

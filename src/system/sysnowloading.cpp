@@ -40,8 +40,8 @@ extern "C" void sceneSetMotionSpeed(MagScene *, int, float);
 extern "C" void camPathSettle(MagScene *, float);
 extern "C" void emyManSetGroupState(EmyManager *, int, int);
 extern "C" int emyManGetState(EmyManager *, int);
-extern "C" int func_00163B80(EmyManager *, int);
-extern "C" void func_00163BB8(EmyManager *, int);
+extern "C" int emyManIsGrgNear(EmyManager *, int);
+extern "C" void emyManStartGrg(EmyManager *, int);
 extern "C" int emyManIsFlag30Bit0(EmyManager *, int);
 extern "C" int movieGetFrameNo();
 extern "C" int cineScoShow(S2dCineSco *, int);
@@ -4105,9 +4105,9 @@ extern "C" int vmEnemy(unsigned int arg0, int arg1, int arg2)
         func_00163B48(&D_007B2140, arg1, arg2);
         break;
     case 22:
-        return func_00163B80(&D_007B2140, arg1);
+        return emyManIsGrgNear(&D_007B2140, arg1);
     case 23:
-        func_00163BB8(&D_007B2140, arg1);
+        emyManStartGrg(&D_007B2140, arg1);
         break;
     case 24:
         D_007B2294[arg1].m_anim = arg2;

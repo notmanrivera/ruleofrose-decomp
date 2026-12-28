@@ -485,6 +485,6 @@ extern "C" int emyManTakeGroupNo(EmyManager *self, int theGroup);
 struct HfmMain;
 struct GrgMain;
 extern "C" void hfmCutHoldTimer(HfmMain *self, int theDelta);
-extern "C" void func_00154748(GrgMain *self);
+extern "C" void grgStart(GrgMain *self);
 
 #endif // EMY_EMY_H

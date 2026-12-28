@@ -152,26 +152,26 @@ extern "C" float utlRandFloat(float, float);
 extern "C" float getCurRotY__8DogActor(void *);
 extern "C" int clrStepDmgList(ClrMain *);
 extern "C" int clrUpStep(ClrOutUp *, int);
-extern "C" int func_0014FEBC(ClrOutAtk *, int);
-extern "C" void func_00150290(ClrOutAtk *);
-extern "C" int func_00150804(ClrOutAtk *, unsigned int);
+extern "C" int clrAtkPick(ClrOutAtk *, int);
+extern "C" void clrAtkTrail(ClrOutAtk *);
+extern "C" int clrAtkReaches(ClrOutAtk *, unsigned int);
 extern "C" int func_00150A1C(ClrOutAtk *, int);
 extern "C" void objSetRot(ObjStat *, float *);   // game/gamtrg.cpp
 extern "C" float atan2f(float, float);
 
-extern "C" int func_0014E2EC(ClrMain *self);
-extern "C" int func_0014E300(ClrMain *self);
-extern "C" int func_0014E314(ClrMain *self);
-extern "C" int func_0014E328(ClrMain *self);
-extern "C" int func_0014E33C(ClrMain *self);
-extern "C" int func_0014E350(ClrMain *self);
+extern "C" int clrCheckPcState1(ClrMain *self);
+extern "C" int clrCheckPcState1b(ClrMain *self);
+extern "C" int clrCheckPcAiming(ClrMain *self);
+extern "C" int clrCheckPcAimingB(ClrMain *self);
+extern "C" int clrCheckPcState7(ClrMain *self);
+extern "C" int clrCheckPcState7b(ClrMain *self);
 extern "C" int func_0014E364(void);
 extern "C" int func_0014E36C(ClrMain *self);
 extern "C" int func_0014E374(ClrMain *self);
 extern "C" int func_0014E37C(ClrMain *self);
 extern "C" int func_0014E384(ClrMain *self);
-extern "C" int func_0014E38C(ClrMain *self);
-extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration, int kind, float radius);
+extern "C" int clrCheckAhead(ClrMain *self);
+extern "C" int clrAddDmg(ClrMain *self, float *pos, int delay, int duration, int kind, float radius);
 extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset);
 
 extern "C" void ClrMain__vfunc_07(ClrMain *self)
@@ -262,7 +262,7 @@ extern "C" void think__7ClrMain(ClrMain *self)
         if ((self->m_condFlags[9] != 0) && (func_0014E384(self) != 0)) {
             self->m_nextState = 9;
         }
-        temp_v1 = func_0014E38C(self);
+        temp_v1 = clrCheckAhead(self);
         if (self->m_unk204 != 0) {
             temp_v0 = (unsigned char)(self->m_unk204 = temp_v1);
             if (temp_v0 == 0) {
@@ -270,23 +270,23 @@ extern "C" void think__7ClrMain(ClrMain *self)
                     self->m_nextState = 2;
                 }
             } else {
-                if ((self->m_condFlags[3] != 0) && (func_0014E2EC(self) != 0)) {
+                if ((self->m_condFlags[3] != 0) && (clrCheckPcState1(self) != 0)) {
                     self->m_nextState = 3;
                 }
-                if ((self->m_condFlags[4] != 0) && (func_0014E300(self) != 0)) {
+                if ((self->m_condFlags[4] != 0) && (clrCheckPcState1b(self) != 0)) {
                     self->m_nextState = 4;
                 }
-                if ((self->m_condFlags[5] != 0) && (func_0014E314(self) != 0)) {
+                if ((self->m_condFlags[5] != 0) && (clrCheckPcAiming(self) != 0)) {
                     self->m_nextState = 5;
                 }
-                if ((self->m_condFlags[6] != 0) && (func_0014E328(self) != 0)) {
+                if ((self->m_condFlags[6] != 0) && (clrCheckPcAimingB(self) != 0)) {
                     self->m_nextState = 6;
                 }
-                if ((self->m_condFlags[7] != 0) && (func_0014E33C(self) != 0)) {
+                if ((self->m_condFlags[7] != 0) && (clrCheckPcState7(self) != 0)) {
                     self->m_nextState = 7;
                 }
                 if (self->m_condFlags[8] != 0) {
-                    if (func_0014E350(self) != 0) {
+                    if (clrCheckPcState7b(self) != 0) {
                         self->m_nextState = 8;
                     }
                 }
@@ -392,32 +392,32 @@ int ClrMain::enterState()
     return 0;
 }
 
-extern "C" int func_0014E2EC(ClrMain *self)
+extern "C" int clrCheckPcState1(ClrMain *self)
 {
     return emyIsPcState1(self);
 }
 
-extern "C" int func_0014E300(ClrMain *self)
+extern "C" int clrCheckPcState1b(ClrMain *self)
 {
     return emyIsPcState1(self);
 }
 
-extern "C" int func_0014E314(ClrMain *self)
+extern "C" int clrCheckPcAiming(ClrMain *self)
 {
     return emyIsPcAimingAhead(self);
 }
 
-extern "C" int func_0014E328(ClrMain *self)
+extern "C" int clrCheckPcAimingB(ClrMain *self)
 {
     return emyIsPcAimingAhead(self);
 }
 
-extern "C" int func_0014E33C(ClrMain *self)
+extern "C" int clrCheckPcState7(ClrMain *self)
 {
     return emyIsPcState7(self);
 }
 
-extern "C" int func_0014E350(ClrMain *self)
+extern "C" int clrCheckPcState7b(ClrMain *self)
 {
     return emyIsPcState7(self);
 }
@@ -451,7 +451,7 @@ extern "C" int func_0014E384(ClrMain *self)
     return 0;
 }
 
-extern "C" int func_0014E38C(ClrMain *self)
+extern "C" int clrCheckAhead(ClrMain *self)
 {
     int var_a1;
 
@@ -462,7 +462,7 @@ extern "C" int func_0014E38C(ClrMain *self)
     return emyIsNearAhead(0.0f, 2.356194317340851f, 1, var_a1, (ACHRstat *)self->m_objStat);
 }
 
-extern "C" int func_0014E3D0(ClrMain *self, float *pos, int delay, int duration, int kind, float radius)
+extern "C" int clrAddDmg(ClrMain *self, float *pos, int delay, int duration, int kind, float radius)
 {
     int ret = -1;
     int pass;
@@ -768,9 +768,9 @@ void ClrOutMove::enter()
 
 INCLUDE_RODATA("asm/nonmatchings/unk/ClrMain", D_002EF828);
 
-extern "C" int func_0014F23C(ClrOutMove *, int);
+extern "C" int clrMoveTurnToPc(ClrOutMove *, int);
 extern "C" int clrFallStep(ClrOutMove *, int);
-extern "C" void func_0014F72C(ClrOutMove *);
+extern "C" void clrFallSplash(ClrOutMove *);
 
 int ClrOutMove::exec()
 {
@@ -807,7 +807,7 @@ int ClrOutMove::exec()
         objSetPos((ObjStat *)self->m_objStat, self->m_pos);
         self->m_rot[1] = 0.0f;
         objSetRot((ObjStat *)self->m_objStat, self->m_rot);
-        func_0014F23C(self, 1);
+        clrMoveTurnToPc(self, 1);
         self->m_waitTimer = utlRandRange(0x3C, 0x96);
         ((ClrMain *)self->m_owner)->m_phase = 1;
         break;
@@ -823,7 +823,7 @@ int ClrOutMove::exec()
         if (self->m_waitTimer < 0) {
             ((ClrMain *)self->m_owner)->m_phase = 2;
             self->m_timer = 10.0f;
-            func_0014F72C(self);
+            clrFallSplash(self);
         }
         break;
     case 2:
@@ -865,7 +865,7 @@ void ClrOutMove::exit()
     emyOutReset(this);
 }
 
-extern "C" int func_0014F23C(ClrOutMove *self, int)
+extern "C" int clrMoveTurnToPc(ClrOutMove *self, int)
 {
     float targetPos[4];
     float selfPos[4];
@@ -972,7 +972,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
     return ret;
 }
 
-extern "C" void func_0014F72C(ClrOutMove *self)
+extern "C" void clrFallSplash(ClrOutMove *self)
 {
     ClrEffParamA param0;
     ClrEffParamC param1;
@@ -1013,14 +1013,14 @@ extern "C" void func_0014F72C(ClrOutMove *self)
     param1.m_dur = 0x64;
     effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param1);
 
-    func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 1, 25.0f);
+    clrAddDmg((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 1, 25.0f);
 }
 
 void ClrOutAtk::enter()
 {
     ClrOutAtk *self = this;
     emyPickTarget(self, 0x64);
-    func_0014FEBC(self, 1);
+    clrAtkPick(self, 1);
     self->m_owner->setThinkEnable(1);
     gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
     self->m_unk184 = -1;
@@ -1051,7 +1051,7 @@ int ClrOutAtk::exec()
         if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-            ret = func_0014FEBC(self, 0);
+            ret = clrAtkPick(self, 0);
         }
         break;
     case 2:
@@ -1066,12 +1066,12 @@ int ClrOutAtk::exec()
         if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-            ret = func_0014FEBC(self, 0);
+            ret = clrAtkPick(self, 0);
         }
         if (self->m_owner->m_flags30 & 1) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-            ret = func_0014FEBC(self, 0);
+            ret = clrAtkPick(self, 0);
             self->m_unk184 = self->m_unk180;
         }
         break;
@@ -1087,10 +1087,10 @@ int ClrOutAtk::exec()
         if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
-            ret = func_0014FEBC(self, 0);
+            ret = clrAtkPick(self, 0);
         } else {
             self->m_unk178++;
-            func_00150290(self);
+            clrAtkTrail(self);
         }
         break;
     case 4:
@@ -1099,9 +1099,9 @@ int ClrOutAtk::exec()
             gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         }
         if (taskIsAlive(&D_007A3D80, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
-            ret = func_0014FEBC(self, 0);
+            ret = clrAtkPick(self, 0);
         } else if (ClrAnimDone(&D_007812C0, self)) {
-            ret = func_0014FEBC(self, 0);
+            ret = clrAtkPick(self, 0);
         }
         break;
     case 5: {
@@ -1123,14 +1123,14 @@ int ClrOutAtk::exec()
         gamSetObjFlag(&D_007812C0, self->m_id, 0x400);
         if (ClrInFrame(self->m_unk18C, 11, 28) != 0.0f) {
             if (self->m_unk190 == 0) {
-                if (func_00150804(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
+                if (clrAtkReaches(self, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0) != 0) {
                     self->m_unk190 = 1;
                     emyOutPlaySound(self, 7);
                     damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getPCPtr() ? D_007812C0.getPCPtr()->getOID() : 0, 0);
                 }
             }
             if (self->m_unk194 == 0) {
-                if (func_00150804(self, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0) != 0) {
+                if (clrAtkReaches(self, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0) != 0) {
                     self->m_unk190 = 1;
                     emyOutPlaySound(self, 7);
                     damageHit(0xB, self->m_id, 0, 0, 0x33, D_007812C0.getDogPtr() ? D_007812C0.getDogPtr()->getOID() : 0, 0);
@@ -1143,7 +1143,7 @@ int ClrOutAtk::exec()
             gamSetObjFlag(&D_007812C0, self->m_id, 0x40);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x10000000);
             gamClearObjFlag(&D_007812C0, self->m_id, 0x400);
-            ret = func_0014FEBC(self, 0);
+            ret = clrAtkPick(self, 0);
         }
         break;
     }
@@ -1155,9 +1155,9 @@ int ClrOutAtk::exec()
 }
 
 #include "unk/TskAttack.h"
-extern "C" int func_001506A0(ClrOutAtk *);
+extern "C" int clrAtkGetPcSide(ClrOutAtk *);
 
-extern "C" int func_0014FEBC(ClrOutAtk *self, int flag)
+extern "C" int clrAtkPick(ClrOutAtk *self, int flag)
 {
     TskAttackParam param;
     int prob;
@@ -1196,7 +1196,7 @@ select_atk:
     }
     if (self->m_owner->m_unk14 != 0) {
         if (utlRandRange(0, 99) < 80) {
-            int dir = func_001506A0(self);
+            int dir = clrAtkGetPcSide(self);
             if (dir == 2) {
                 atk = 4;
             } else if (dir == 1) {
@@ -1281,7 +1281,7 @@ select_atk:
     return -1;
 }
 
-extern "C" void func_00150290(ClrOutAtk *self)
+extern "C" void clrAtkTrail(ClrOutAtk *self)
 {
     float mat0[4][4];
     float mat1[4][4];
@@ -1353,12 +1353,12 @@ extern "C" void func_00150290(ClrOutAtk *self)
             param1.m_unk1C = 100.0f;
             param1.m_dur = 0xC8;
             effSpawn((&D_006FBD80)->getEffMan(), (Eff0Arg *)&param1);
-            func_0014E3D0((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f);
+            clrAddDmg((ClrMain *)self->m_owner, param1.m_pos, param1.m_unk08, param1.m_dur, 0, 80.0f);
         }
     }
 }
 
-extern "C" int func_001506A0(ClrOutAtk *self)
+extern "C" int clrAtkGetPcSide(ClrOutAtk *self)
 {
     float selfPos[4];
     float targetPos[4];
@@ -1399,7 +1399,7 @@ static inline void ClrGetBonePos(unsigned int id, const char *name, float *out)
     out[2] = mat[3][2];
 }
 
-extern "C" int func_00150804(ClrOutAtk *self, unsigned int target)
+extern "C" int clrAtkReaches(ClrOutAtk *self, unsigned int target)
 {
     float pos1[4];
     float pos2[4];

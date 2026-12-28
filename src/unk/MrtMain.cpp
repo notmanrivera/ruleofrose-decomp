@@ -3,7 +3,7 @@
 #include "unk/00166AD0.h"
 #include "unk/TskMsgMan.h"
 
-extern "C" void func_0014CDE4(MrtMain *self)
+extern "C" void mrtMainInit(MrtMain *self)
 {
     self->m_stateModes[0] = 1;
     self->m_stateModes[1] = 1;
@@ -59,17 +59,17 @@ extern "C" void think__7MrtMain(MrtMain *self)
         }
     }
     if (self->m_stateActive[5] != 0) {
-        if (func_0014D328(self) != 0) {
+        if (mrtCheckPcState1(self) != 0) {
             self->m_nextState = 5;
         }
     }
     if (self->m_stateActive[6] != 0) {
-        if (func_0014D33C(self) != 0) {
+        if (mrtCheckPcAiming(self) != 0) {
             self->m_nextState = 6;
         }
     }
     if (self->m_stateActive[7] != 0) {
-        if (func_0014D350(self) != 0) {
+        if (mrtCheckPcState7(self) != 0) {
             self->m_nextState = 7;
         }
     }
@@ -83,7 +83,7 @@ extern "C" void think__7MrtMain(MrtMain *self)
         return;
     }
 
-    int see = func_0014D384(self);
+    int see = mrtCheckNear(self);
     if (self->m_unk204 != 0) {
         if ((unsigned char)(self->m_unk204 = see) == 0) {
             if (self->m_stateActive[4] != 0) {
@@ -97,17 +97,17 @@ extern "C" void think__7MrtMain(MrtMain *self)
             }
         }
         if (self->m_stateActive[5] != 0) {
-            if (func_0014D328(self) != 0) {
+            if (mrtCheckPcState1(self) != 0) {
                 self->m_nextState = 5;
             }
         }
         if (self->m_stateActive[6] != 0) {
-            if (func_0014D33C(self) != 0) {
+            if (mrtCheckPcAiming(self) != 0) {
                 self->m_nextState = 6;
             }
         }
         if (self->m_stateActive[7] != 0) {
-            if (func_0014D350(self) != 0) {
+            if (mrtCheckPcState7(self) != 0) {
                 self->m_nextState = 7;
             }
         }
@@ -206,17 +206,17 @@ extern "C" int func_0014D320(MrtMain *)
     return 0;
 }
 
-extern "C" int func_0014D328(MrtMain *self)
+extern "C" int mrtCheckPcState1(MrtMain *self)
 {
     return emyIsPcState1(self);
 }
 
-extern "C" int func_0014D33C(MrtMain *self)
+extern "C" int mrtCheckPcAiming(MrtMain *self)
 {
     return emyIsPcAimingAhead(self);
 }
 
-extern "C" int func_0014D350(MrtMain *self)
+extern "C" int mrtCheckPcState7(MrtMain *self)
 {
     return emyIsPcState7(self);
 }
@@ -241,7 +241,7 @@ extern "C" int func_0014D37C()
     return 0;
 }
 
-extern "C" int func_0014D384(MrtMain *self)
+extern "C" int mrtCheckNear(MrtMain *self)
 {
     int target = 0;
     if (D_007A3350 != 0) {
@@ -289,10 +289,10 @@ int MrtOutSerch::exec()
     int ret = -1;
     switch (self->m_owner->m_curState) {
     case 2:
-        ret = func_0014D51C(self);
+        ret = mrtSerchCheckReach(self);
         break;
     case 3:
-        ret = func_0014D598(self);
+        ret = mrtSerchCheckReach2(self);
         break;
     }
     return ret;
@@ -304,7 +304,7 @@ void MrtOutSerch::exit()
     emyOutReset(self);
 }
 
-extern "C" int func_0014D51C(EmyOut *self)
+extern "C" int mrtSerchCheckReach(EmyOut *self)
 {
     int ret = -1;
     switch (emyOutCheckReach(self, self->m_targetOid, 0, 100.0f, 3.1415926218032837f)) {
@@ -320,7 +320,7 @@ extern "C" int func_0014D51C(EmyOut *self)
     return ret;
 }
 
-extern "C" int func_0014D598(EmyOut *self)
+extern "C" int mrtSerchCheckReach2(EmyOut *self)
 {
     int ret = -1;
     switch (emyOutCheckReach(self, self->m_targetOid, 0, 100.0f, 3.1415926218032837f)) {

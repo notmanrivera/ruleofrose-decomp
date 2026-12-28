@@ -34,7 +34,7 @@ extern EmyMemFn D_002F14B0;
 extern int _vt$7EmyMain;
 extern int _vt$10EmyManager;
 
-extern "C" int func_00154734(EmyMain *);
+extern "C" int grgIsNear(EmyMain *);
 extern "C" void emyUpdateGroups(EmyManager *);
 extern "C" void emyManStep(EmyManager *);
 extern "C" unsigned int emyManAdd(EmyManager *, int, unsigned short, ACHRstat *, unsigned int, int, const float *, unsigned int, int, int, int);
@@ -295,11 +295,11 @@ extern "C" void bdlMainInit(BdlMain *self);
 extern int _vt$7HfmMain;
 extern "C" void func_00145020(HfmMain *self);
 extern int _vt$7MrtMain;
-extern "C" void func_0014CDE4(MrtMain *self);
+extern "C" void mrtMainInit(MrtMain *self);
 extern int _vt$7ClrMain;
 extern "C" void ClrMain__vfunc_07(ClrMain *self);
 extern int _vt$7GrgMain;
-extern "C" void func_00153E40(GrgMain *self);
+extern "C" void grgMainInit(GrgMain *self);
 extern int _vt$7NorMain;
 extern "C" void func_00150B24(NorMain *self, const NorInitParam *arg1);
 
@@ -371,7 +371,7 @@ static inline MrtMain *newMrtMain(int id, int chrNo, ACHRstat *stat, const NorIn
     MrtMain *self = (MrtMain *)::operator new(sizeof(MrtMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7MrtMain;
-    func_0014CDE4(self);
+    mrtMainInit(self);
     return self;
 }
 
@@ -389,7 +389,7 @@ static inline GrgMain *newGrgMain(int id, int chrNo, ACHRstat *stat, const NorIn
     GrgMain *self = (GrgMain *)::operator new(sizeof(GrgMain));
     emyMainCtor(self, id, chrNo, stat, (int)param, table, pos);
     self->m_vtbl = &_vt$7GrgMain;
-    func_00153E40(self);
+    grgMainInit(self);
     return self;
 }
 
@@ -877,20 +877,20 @@ extern "C" int func_00163B48(EmyManager *self, int id, int val)
     return 0;
 }
 
-extern "C" int func_00163B80(EmyManager *self, int id)
+extern "C" int emyManIsGrgNear(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        return func_00154734(p);
+        return grgIsNear(p);
     }
     return 1;
 }
 
-extern "C" void func_00163BB8(EmyManager *self, int id)
+extern "C" void emyManStartGrg(EmyManager *self, int id)
 {
     EmyMain *p = emyManFind(self, id);
     if (p != 0) {
-        func_00154748((GrgMain *)p);
+        grgStart((GrgMain *)p);
     }
 }
 
