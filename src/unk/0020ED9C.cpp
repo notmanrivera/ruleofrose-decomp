@@ -195,11 +195,11 @@ extern "C" void scrEndThread(ScrMan *arg0, ScrCtx *arg1)
     int temp_v0 = arg1->m_trgId;
     if (temp_v0 != 0) {
         GamTrgMan *trg = D_007812C0.getTrgMan();
-        func_001E0C2C(trg, 2, temp_v0, 0x02000000);
-        if (func_001E0C2C(trg, 4, arg1->m_trgId, 0x10) != 0) {
-            func_001E0C2C(trg, 3, arg1->m_trgId, 0x10000000);
+        trgFlagOp(trg, 2, temp_v0, 0x02000000);
+        if (trgFlagOp(trg, 4, arg1->m_trgId, 0x10) != 0) {
+            trgFlagOp(trg, 3, arg1->m_trgId, 0x10000000);
         }
-        func_001E0C2C(trg, 5, arg1->m_trgId, 0);
+        trgFlagOp(trg, 5, arg1->m_trgId, 0);
     }
     if (arg1->m_flags & 0x40) {
         gamControlOff(&D_007812C0, 0x8000);
@@ -348,7 +348,7 @@ extern "C" void scrStep(void *rawArg)
                 case 2: arg0->m_slot2->push_back(*data); break;
                 }
                 int id = (*it).m_trgId;
-                if (id) func_001E0C2C(D_007812C0.getTrgMan(), 3, id, 0x02000000);
+                if (id) trgFlagOp(D_007812C0.getTrgMan(), 3, id, 0x02000000);
             }
             if (active->m_used.m_num != 0 && used->m_num != 0) {
                 active->m_free.m_head.m_prev->m_next = used->m_head.m_next;

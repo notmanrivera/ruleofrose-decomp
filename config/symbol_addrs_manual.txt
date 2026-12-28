@@ -3686,3 +3686,7 @@ selectLanguageOpen = 0x001BE048; // type:func
 selectLanguageClose = 0x001BE084; // type:func
 selectLanguageResetCursor = 0x001BE0C0; // type:func
 selectLanguageInitSprites = 0x001BE0CC; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): GamTrgMan: triggers asked from the scripts.
+trgIsInList2 = 0x001E0BB0; // type:func
+trgFlagOp = 0x001E0C2C; // type:func
+trgListHas = 0x001E0D70; // type:func

@@ -51,7 +51,7 @@ static inline void copySoundParam(void *dst, const void *src) { memcpy(dst, src,
 static inline DogEntityEx *soundCamera(MagScene *scene) { return &scene->m_camera; }
 static inline GamMapObj *soundMap(GamMan *game) { return (GamMapObj *)game->m_mapObj; }
 static inline bool soundDisabled(const unsigned int *flags, unsigned int mask) { return (*flags & mask) != 0; }
-extern "C" int func_001E0BB0(GamTrgMan *arg0, int arg1)
+extern "C" int trgIsInList2(GamTrgMan *arg0, int arg1)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;
@@ -66,7 +66,7 @@ extern "C" int func_001E0BB0(GamTrgMan *arg0, int arg1)
     return 0;
 }
 
-extern "C" int func_001E0C2C(GamTrgMan *arg0, int arg1, int arg2, unsigned int arg3)
+extern "C" int trgFlagOp(GamTrgMan *arg0, int arg1, int arg2, unsigned int arg3)
 {
     GamPool<GamTrgElem, 0x100> *base = &arg0->m_list1;
     int count = base->m_used.m_num;
@@ -106,7 +106,7 @@ extern "C" int func_001E0C2C(GamTrgMan *arg0, int arg1, int arg2, unsigned int a
     return arg2 == 0;
 }
 
-extern "C" int func_001E0D70(GamList<GamTrgElem> *arg0, int arg1)
+extern "C" int trgListHas(GamList<GamTrgElem> *arg0, int arg1)
 {
     GamList<GamTrgElem>::iterator it;
     GamList<GamTrgElem>::iterator last;

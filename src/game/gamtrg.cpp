@@ -3443,7 +3443,7 @@ extern "C" void trgMarkAtPc(GamTrgMan *arg0)
                 (*it).m_minX <= pos[0] && pos[0] <= (*it).m_maxX &&
                 (*it).m_minZ <= pos[2] && pos[2] <= (*it).m_maxZ &&
                 (*it).m_unk30 != 0 && (*it).m_unk34 != 0) {
-                func_001E0C2C(arg0, 2, (*it).m_id, 0x10000000);
+                trgFlagOp(arg0, 2, (*it).m_id, 0x10000000);
                 return;
             }
             ++it;
@@ -4030,13 +4030,13 @@ extern "C" void trgStep(GamTrgMan *arg0, float *arg1, float *arg2)
             unsigned int bit26 = 0x4000000;
             unsigned int bit27 = 0x8000000;
             if ((*act).m_flg & 0x40901) {
-                func_001E0C2C(arg0, 2, (*act).m_id, 0x10000000);
+                trgFlagOp(arg0, 2, (*act).m_id, 0x10000000);
             }
             if ((*act).m_flg & 0x80002) {
-                func_001E0C2C(arg0, 2, (*act).m_id, 0x800000);
+                trgFlagOp(arg0, 2, (*act).m_id, 0x800000);
             }
             if (!((*act).m_flg & bit27)) {
-                func_001E0C2C(arg0, 2, (*act).m_id, 0x20000000);
+                trgFlagOp(arg0, 2, (*act).m_id, 0x20000000);
                 gamControlOn(&D_007812C0, 0x8000);
                 done = 1;
 #ifdef ROR_ENHANCE

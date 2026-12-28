@@ -593,7 +593,7 @@ public:
 // game/gamsnd.cpp: on the trigger theId (0: every trigger) of the first
 // list, theOp 1 sets the flags to theFlags, 2 adds them, 3 clears them,
 // 4 tests them, 5 takes flag 0x20000000 back (and tells GamMan 0x8000).
-extern "C" int func_001E0C2C(GamTrgMan *self, int theOp, int theId, unsigned int theFlags);
+extern "C" int trgFlagOp(GamTrgMan *self, int theOp, int theId, unsigned int theFlags);
 // game/gamtrg.cpp: adds trigger theElem to the active list unless its id is
 // there already; with theNewId it first gets a new object id of stat
 // theStat (-1: the current one; gamMakeOid).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fix the .rodata alignment that keeps a matching function's object from
 matching (regalloc_triage kind "fn_match"), the way game/gamsnd
-func_001E0C2C and unk/EffLight2 light3SetMaterials were fixed by hand.
+trgFlagOp and unk/EffLight2 light3SetMaterials were fixed by hand.
 
     (in a worktree of its own: it runs configure.py there)
     tools/.venv/Scripts/python.exe tools/rodata_align_fix.py unk/00166AD0 emyPlayMotionWithItem

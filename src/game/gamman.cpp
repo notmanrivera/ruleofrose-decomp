@@ -2193,7 +2193,7 @@ extern "C" int gamMakeOid(GamMan *arg0, int arg1, int arg2, int arg3)
                 unsigned int val = ((stat & 3) << 30) | ((arg2 & 0x1F) << 23);
                 val |= ((arg0->m_mapNo & 0x7F) << 16);
                 ret = val | arg0->m_nextNo[3];
-                while (func_001E0D70((GamList<GamTrgElem>  *)arg0->m_trg, ret) != 0) {
+                while (trgListHas((GamList<GamTrgElem>  *)arg0->m_trg, ret) != 0) {
                     ret--;
                 }
                 arg0->m_nextNo[3] = (ret & 0x2FF) - 1;
