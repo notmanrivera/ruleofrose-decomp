@@ -370,9 +370,6 @@ void func_00218638(const unsigned char *theSource, unsigned int *theDestination)
     }
 }
 
-// NON_MATCHING: 228/370 differ: the size register; the game keeps the width's mask (& 0x7FF)
-#ifdef NON_MATCHING
-extern void func_00218638(const unsigned char *theSource, unsigned int *theDestination);
 extern void func_00219FB8(const unsigned char *theSource, unsigned int *theDestination);
 // Rearranges the levels of a 4-bit or 8-bit picture whose size is a multiple
 // of a video memory page, so that they are sent as 32-bit pixels (faster), and
@@ -401,8 +398,8 @@ int func_00218778(struct I3dPicture *thePicture)
     for (level = 0; level < count; ++level) {
         unsigned long long size = thePicture->m_levels[level].m_trxreg;
         unsigned int newWidth = 0;
-        int converted = 0;
         unsigned int rows = 0;
+        int converted = 0;
         unsigned int *pixels = (unsigned int *)thePicture->m_levels[level].m_pixels;
         int format = (int)((thePicture->m_levels[level].m_bitbltbuf >> 24) & 0x3F);
         unsigned int width = (int)(size & 0xFFF);
@@ -411,14 +408,16 @@ int func_00218778(struct I3dPicture *thePicture)
         switch (format) {
         case 0x14:
             if ((width & 0x7F) == 0 && (height & 0x7F) == 0) {
-                unsigned int blocksY = height >> 7;
-                unsigned int blocksX = width >> 7;
+                unsigned int blocksY;
+                unsigned int blocksX;
                 unsigned int row;
                 unsigned int blockX;
                 unsigned int blockY;
 
-                rows = height >> 2;
                 newWidth = width >> 1;
+                rows = height >> 2;
+                blocksX = width >> 7;
+                blocksY = height >> 7;
                 // 4-bit texels: a row holds four lines.
                 for (row = 0; row < rows; ++row) {
                     {
@@ -472,14 +471,16 @@ int func_00218778(struct I3dPicture *thePicture)
             break;
         case 0x13:
             if ((width & 0x7F) == 0 && (height & 0x3F) == 0) {
-                unsigned int blocksY = height >> 6;
-                unsigned int blocksX = width >> 7;
+                unsigned int blocksY;
+                unsigned int blocksX;
                 unsigned int row;
                 unsigned int blockX;
                 unsigned int blockY;
 
-                rows = height >> 1;
                 newWidth = width >> 1;
+                rows = height >> 1;
+                blocksX = width >> 7;
+                blocksY = height >> 6;
                 // 8-bit texels: a row holds two lines.
                 for (row = 0; row < rows; ++row) {
                     {
@@ -534,21 +535,20 @@ int func_00218778(struct I3dPicture *thePicture)
         }
 
         if (converted) {
+            // The base addresses stay; the widths are in 64-pixel units.
             unsigned long long bitbltbuf = thePicture->m_levels[level].m_bitbltbuf;
-            unsigned long long dbw = (newWidth + 0x3F) >> 6;
-            unsigned long long high = (bitbltbuf & (0x3FFFULL << 32)) | (dbw << 16);
-            unsigned long long low = (bitbltbuf & 0x3FFFULL) | (dbw << 48);
+            unsigned long long bufferWidth = (newWidth + 0x3F) >> 6;
+            unsigned long long value = (bitbltbuf & 0x3FFFULL) | (bufferWidth << 48);
+            long long heightBits;
 
-            thePicture->m_levels[level].m_bitbltbuf = low | high;
-            thePicture->m_levels[level].m_trxreg =
-                (newWidth & 0x7FF) | ((long long)(int)rows << 32);
+            value |= (bitbltbuf & (0x3FFFULL << 32)) | (bufferWidth << 16);
+            thePicture->m_levels[level].m_bitbltbuf = value;
+            heightBits = (long long)(int)rows << 32;
+            thePicture->m_levels[level].m_trxreg = (newWidth & 0x7FF) | heightBits;
         }
     }
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00218778);
-#endif
 
 // NON_MATCHING: 14/15 differ, 22 edits
 #ifdef NON_MATCHING
