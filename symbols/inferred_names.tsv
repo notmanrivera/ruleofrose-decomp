@@ -796,6 +796,16 @@ address	name	confidence	their_description
 0x0018173c	movieIsOver	high	1 when the movie is over, -1 when the player is off [task 37]
 0x0018176c	movieIsReady	high	Is there enough of the file read to start [task 37]
 0x00181780	movieIsEnding	high	Is the file almost all read; then asks for the fade out [task 37]
+0x0018182c	movieAudioOpenPcm	high	Row 0 of the table of openers: rxSndPcmOpen [task 37]
+0x00181848	movieAudioOpenAdpcm	high	Row 1: rxSndAdpcmOpen [task 37]
+0x0018185c	movieAudioInit	high	First values of a sound stream of the movie [task 37]
+0x001818b4	movieAudioReset	high	The same with its queue emptied [task 37]
+0x00181920	movieAudioOpen	high	Opens the stream of its kind when it is not open [task 37]
+0x00181998	movieAudioClose	high	Closes it [task 37]
+0x001819f4	movieAudioIsOpen	high	Has it a handle and a kind [task 37]
+0x00181a24	movieAudioMake	high	Makes its queue of 0x20000 bytes [task 37]
+0x00181a70	movieAudioFree	high	Frees its queue [task 37]
+0x00181ab4	movieAudioStep	high	Writes what fits from the queue, then pause and volume [task 37]
 0x001828c4	movieInitDecoder	medium	Native decoder lifecycle: init
 0x00182a6c	movieOpenStream	medium	Native decoder lifecycle: open file
 0x00182c08	movieDemux	medium	Native decoder lifecycle: feed stream

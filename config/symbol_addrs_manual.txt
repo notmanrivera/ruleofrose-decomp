@@ -4334,3 +4334,14 @@ movieTogglePause = 0x00181714; // type:func
 movieIsOver = 0x0018173C; // type:func
 movieIsReady = 0x0018176C; // type:func
 movieIsEnding = 0x00181780; // type:func
+// Names of ours, task 37 (evidence: symbols/inferred_names.tsv): rxmpeg: the sound of a movie.
+movieAudioOpenPcm = 0x0018182C; // type:func
+movieAudioOpenAdpcm = 0x00181848; // type:func
+movieAudioInit = 0x0018185C; // type:func
+movieAudioReset = 0x001818B4; // type:func
+movieAudioOpen = 0x00181920; // type:func
+movieAudioClose = 0x00181998; // type:func
+movieAudioIsOpen = 0x001819F4; // type:func
+movieAudioMake = 0x00181A24; // type:func
+movieAudioFree = 0x00181A70; // type:func
+movieAudioStep = 0x00181AB4; // type:func

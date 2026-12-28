@@ -22,7 +22,7 @@ struct IpuDmaEnv {
 
 #include "mw/i3dbuild.h"
 
-extern "C" int func_001819F4(int arg0);
+extern "C" int movieAudioIsOpen(int arg0);
 extern "C" int msgQueueGetRun(MsgQueue *);
 extern "C" char *msgQueueGetTop(MsgQueue *);
 extern "C" void msgQueueSkip(MsgQueue *, int);
@@ -86,11 +86,11 @@ extern "C" int sceMpegReset(SceMpeg *);
 extern "C" int movieStartFile(RxMpegPlayer *, const char *);
 extern "C" int movieOpenFile(RxMpegPlayer *, int);
 extern "C" int movieIsOver(RxMpegPlayer *);
-extern "C" void func_0018185C(int arg0);
-extern "C" void func_001818B4(int arg0);
-extern "C" void func_00181998(int arg0);
-extern "C" void func_00181A70(int arg0);
-extern "C" void func_00181AB4(int arg0);
+extern "C" void movieAudioInit(int arg0);
+extern "C" void movieAudioReset(int arg0);
+extern "C" void movieAudioClose(int arg0);
+extern "C" void movieAudioFree(int arg0);
+extern "C" void movieAudioStep(int arg0);
 extern "C" void func_00181CE4();
 extern "C" void func_0018210C(int arg0);
 extern "C" void func_00182154();
@@ -731,18 +731,18 @@ extern "C" int movieIsEnding(RxMpegPlayer *arg0)
     return func_00182A60();
 }
 
-extern "C" int func_0018182C(int arg0, int arg1, void *arg2, int arg3, int, int)
+extern "C" int movieAudioOpenPcm(int arg0, int arg1, void *arg2, int arg3, int, int)
 {
     return rxSndPcmOpen(arg0, arg2, arg3);
 }
 
-extern "C" int func_00181848(int arg0, int arg1, void *arg2, int arg3, int arg4, int arg5)
+extern "C" int movieAudioOpenAdpcm(int arg0, int arg1, void *arg2, int arg3, int arg4, int arg5)
 {
     return rxSndAdpcmOpen(arg0, arg1, arg2, arg3, arg4, arg5);
 }
 
 
-extern "C" void func_0018185C(int arg0)
+extern "C" void movieAudioInit(int arg0)
 {
     RxMpegAudioStream *temp_v0 = &D_006E9288[arg0];
     temp_v0->m_unk00 = arg0;
@@ -754,7 +754,7 @@ extern "C" void func_0018185C(int arg0)
     memset(temp_v0->m_unk18, 0, 0x20);
 }
 
-extern "C" void func_001818B4(int arg0)
+extern "C" void movieAudioReset(int arg0)
 {
     RxMpegAudioStream *temp_s0 = &D_006E9288[arg0];
     func_00183194(temp_s0->m_unk14);
@@ -766,7 +766,7 @@ extern "C" void func_001818B4(int arg0)
     memset(temp_s0->m_unk18, 0, 0x20);
 }
 
-extern "C" void func_00181920(int arg0)
+extern "C" void movieAudioOpen(int arg0)
 {
     RxMpegAudioStream *elem = &D_006E9288[arg0];
     if (elem->m_unk08 < 0) {
@@ -777,7 +777,7 @@ extern "C" void func_00181920(int arg0)
     }
 }
 
-extern "C" void func_00181998(int arg0)
+extern "C" void movieAudioClose(int arg0)
 {
     RxMpegAudioStream *elem = &D_006E9288[arg0];
     int val = elem->m_unk08;
@@ -787,7 +787,7 @@ extern "C" void func_00181998(int arg0)
     }
 }
 
-extern "C" int func_001819F4(int arg0)
+extern "C" int movieAudioIsOpen(int arg0)
 {
     int var_v1;
     RxMpegAudioStream *temp_a0;
@@ -801,14 +801,14 @@ extern "C" int func_001819F4(int arg0)
 }
 
 
-extern "C" void func_00181A24(int arg0)
+extern "C" void movieAudioMake(int arg0)
 {
     RxMpegAudioStream *elem = &D_006E9288[arg0];
     elem->m_unk14 = func_001830FC(0x20000);
-    func_001818B4(arg0);
+    movieAudioReset(arg0);
 }
 
-extern "C" void func_00181A70(int arg0)
+extern "C" void movieAudioFree(int arg0)
 {
     MsgQueue *temp_v0;
     RxMpegAudioStream *temp_s0;
@@ -822,10 +822,10 @@ extern "C" void func_00181A70(int arg0)
 }
 
 
-extern "C" void func_00181AB4(int arg0)
+extern "C" void movieAudioStep(int arg0)
 {
     RxMpegAudioStream *elem = &D_006E9288[arg0];
-    if (func_001819F4(arg0) == 0) {
+    if (movieAudioIsOpen(arg0) == 0) {
         return;
     }
     int len = elem->m_unk18[5];
@@ -1126,7 +1126,7 @@ extern "C" void func_001824C8()
         D_00298F08 = 0;
         D_00298F04 = -1;
     }
-    func_00181998(0);
+    movieAudioClose(0);
 }
 
 
@@ -1141,7 +1141,7 @@ extern "C" void func_0018252C()
         D_00298F1C = 0;
         D_00298F48 = 0;
         sceMpegReset(&D_006E9200);
-        func_001818B4(0);
+        movieAudioReset(0);
         func_00183194(D_00298F2C);
         func_00181EF4(1);
         D_00298F24 = one;
@@ -1172,7 +1172,7 @@ extern "C" void func_001825E4()
     *p20 = D_002DBE8C(D_00298F58 * D_00298F5C * 9 / 2 + 0x2840);
     RXMPEG_CHECK(*p20, "gMpegWork");
     func_00181C14();
-    func_00181A24(0);
+    movieAudioMake(0);
     D_00298F2C = func_001830FC(0x80000);
     sceMpegCreate(&D_006E9200, (void *)((D_00298F20 + 0x3F) & ~0x3F), D_00298F58 * D_00298F5C * 9 / 2 + 0x2800);
     sceMpegSetBuffType(&D_006E9200, 1);
@@ -1197,7 +1197,7 @@ extern "C" void func_00182818()
         MsgQueue **p2c = &D_00298F2C;
         func_0018316C(*p2c);
         *p2c = 0;
-        func_00181A70(0);
+        movieAudioFree(0);
         func_00181CE4();
         int *p20 = (int *)&D_00298F20;
         D_002DBE98(*p20);
@@ -1218,7 +1218,7 @@ extern "C" void func_001828C4()
     D_00298F34 = 0;
     D_00298F50 = 0;
     sceMpegInit();
-    func_0018185C(0);
+    movieAudioInit(0);
 }
 
 extern "C" void func_00182920(void) {
@@ -1360,7 +1360,7 @@ loop:
         }
         if (D_00298F48 == 0 && D_006E9280 < 2) {
             for (count = 0; count < 1; count++) {
-                func_00181920(count);
+                movieAudioOpen(count);
             }
             D_00298F48 = 1;
         }
@@ -1382,7 +1382,7 @@ loop:
             D_006E926C ^= 1;
             D_006E9270 ^= 1;
             for (count = 0; count < 1; count++) {
-                func_00181AB4(count);
+                movieAudioStep(count);
             }
         }
     }
@@ -1630,7 +1630,7 @@ void rxSndAdpcmSetVolume(int, int, int);
 }
 
 // The audio stream's functions by kind: 0 PCM, 1 ADPCM.
-RxMpegAudioOpen D_00298F68[2] = { func_0018182C, func_00181848 };
+RxMpegAudioOpen D_00298F68[2] = { movieAudioOpenPcm, movieAudioOpenAdpcm };
 RxMpegAudioClose D_00298F70[2] = { rxSndPcmClose, rxSndAdpcmClose };
 RxMpegAudioFree D_00298F78[2] = { rxSndPcmGetFreeSize, func_0023E240 };
 RxMpegAudioWrite D_00298F80[2] = { rxSndPcmWrite, func_0023EB10 };
