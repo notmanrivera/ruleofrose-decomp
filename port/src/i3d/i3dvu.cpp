@@ -420,3 +420,51 @@ static void testModel(unsigned int test)
     memset(model, 0, sizeof model);
     func_0021A760(&root, test & 1 ? local : model, local);
 }
+
+static unsigned int crossTest(const unsigned int *args)
+{
+    const I3dVector &a = *(const I3dVector *)i3dAddress(args[0]);
+    const I3dVector &b = *(const I3dVector *)i3dAddress(args[1]);
+    const I3dVector &extent = *(const I3dVector *)i3dAddress(args[2]);
+    I3dVector cross;
+    vuCross(cross, b, a);
+    for (int lane = 0; lane < 3; ++lane) {
+        int y = (lane + 1) % 3;
+        int z = (lane + 2) % 3;
+        float bound = vuAdd(vuMul(extent[y], fabsf(b[z])), vuMul(extent[z], fabsf(b[y])));
+        I3dFloat difference;
+        difference.value = vuAdd(bound, -fabsf(cross[lane]));
+        if (difference.bits & 0x80000000u)
+            return 0;
+    }
+    return (unsigned int)-2;
+}
+
+static void testCross(unsigned int test);
+static const I3dWideKernel cross34AE8(0x00234AE8, crossTest, 0, testCross);
+
+int func_00234AE8(const float *a, const float *b, const float *extent)
+{
+    unsigned int args[8] = {(unsigned int)a, (unsigned int)b, (unsigned int)extent, 0, 0, 0, 0, 0};
+    return cross34AE8.run(args);
+}
+
+static void collisionInputs(unsigned int test, I3dVector a, I3dVector b, I3dVector extent)
+{
+    unsigned int seed = test + 1;
+    for (int lane = 0; lane < 4; ++lane) {
+        seed = seed * 1664525u + 1013904223u;
+        a[lane] = (int)(seed >> 16) / 16384.0f - 2.0f;
+        seed = seed * 1664525u + 1013904223u;
+        b[lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+        seed = seed * 1664525u + 1013904223u;
+        extent[lane] = (seed >> 16) / 65536.0f;
+    }
+}
+
+static void testCross(unsigned int test)
+{
+    I3dVector a, b, extent;
+    collisionInputs(test, a, b, extent);
+    func_00234AE8(a, b, extent);
+}
