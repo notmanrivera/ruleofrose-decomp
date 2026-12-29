@@ -2329,3 +2329,21 @@ void func_00237600(int out[4], const I3dVector in)
 {
     integer37600.run(out, in, 0);
 }
+
+static unsigned int toFixed(void *out, const void *first, const void *)
+{
+    const I3dVector &in = *(const I3dVector *)first;
+    int result[4];
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = fixedComponent(in[lane], 16.0f);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel fixed37610(0x00237610, I3dKernel::Memory, sizeof(I3dVector),
+                                    sizeof(I3dVector), 0, toFixed);
+
+void func_00237610(int out[4], const I3dVector in)
+{
+    fixed37610.run(out, in, 0);
+}
