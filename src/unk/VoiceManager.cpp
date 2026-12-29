@@ -3,7 +3,7 @@
 #include "game/gamsnd.h"
 #include "unk/SeManager.h"
 #include "unk/VoiceManager.h"
-static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
+static inline void *getGamSnd(GamMan *gamMan) { return gamMan->m_snd; }
 extern "C" void seStop(SeManager *self, int theIdx);
 extern int _vt$12VoiceManager;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -16,23 +16,23 @@ extern const char D_002FE7E0[];
 extern const char D_002FE7F0[];
 extern const char D_002FE800[];
 
-static inline int getNodeIndexByName_F6F4C(DogActor *actor, const char *p)
+static inline int getNodeIndexByName_F6F4C(DogActor *actor, const char *nodeName)
 {
     if (!actor->m_i3r_root) ror_assert(D_002FE7E0, 0x131, D_002FE7F0);
-    if (!p) ror_assert(D_002FE7E0, 0x131, D_002FE800);
-    return func_0022B3D8(actor->m_i3r_root, p);
+    if (!nodeName) ror_assert(D_002FE7E0, 0x131, D_002FE800);
+    return func_0022B3D8(actor->m_i3r_root, nodeName);
 }
 
-extern "C" void sePlayAtActor(SeManager *self, int arg1, int arg2, int arg3)
+extern "C" void sePlayAtActor(SeManager *self, int seId, int actorNo, int timer)
 {
     register int one PS2_REG("$9") = 1;
     float mat[4][4];
     float *pos;
-    DogActor *actor = &D_006FE6A0[arg2];
+    DogActor *actor = &D_006FE6A0[actorNo];
 
-    self->m_entries[self->m_count].m_id = arg1;
-    self->m_entries[self->m_count].m_actorNo = arg2;
-    self->m_entries[self->m_count].m_timer = arg3;
+    self->m_entries[self->m_count].m_id = seId;
+    self->m_entries[self->m_count].m_actorNo = actorNo;
+    self->m_entries[self->m_count].m_timer = timer;
     *(int *)g_gamMan.m_snd = one;
     unsigned int node = getNodeIndexByName_F6F4C(actor, D_002FE7D8);
     if (node < 100) {
@@ -44,21 +44,21 @@ extern "C" void sePlayAtActor(SeManager *self, int arg1, int arg2, int arg3)
         g_seActorFallbackPos[2] = actor->m_pos.m_z;
         pos = g_seActorFallbackPos;
     }
-    gamSndPlaySeAt((GamSndMan *)(getGamSnd(&g_gamMan)), arg1, 0, (EffVec4 *)pos, 0);
+    gamSndPlaySeAt((GamSndMan *)(getGamSnd(&g_gamMan)), seId, 0, (EffVec4 *)pos, 0);
     self->m_count++;
 }
 
-extern "C" void sePlay(SeManager *self, int arg1, int arg2, int arg3, int arg4)
+extern "C" void sePlay(SeManager *self, int seId, int vol, int pan, int timer)
 {
     int left;
     int right;
 
-    self->m_entries[self->m_count].m_id = arg1;
+    self->m_entries[self->m_count].m_id = seId;
     self->m_entries[self->m_count].m_actorNo = 0;
-    self->m_entries[self->m_count].m_timer = arg4;
-    left = (arg3 >= 0) ? ((0x3F - arg3) * arg2) / 64 : arg2;
-    right = (arg3 <= 0) ? ((arg3 + 0x3F) * arg2) / 64 : arg2;
-    gamSndPlaySe((GamSndMan *)(getGamSnd(&g_gamMan)), arg1, left, right, 1.0f, 0, 0, 0);
+    self->m_entries[self->m_count].m_timer = timer;
+    left = (pan >= 0) ? ((0x3F - pan) * vol) / 64 : vol;
+    right = (pan <= 0) ? ((pan + 0x3F) * vol) / 64 : vol;
+    gamSndPlaySe((GamSndMan *)(getGamSnd(&g_gamMan)), seId, left, right, 1.0f, 0, 0, 0);
     self->m_count++;
 }
 
@@ -75,8 +75,8 @@ extern "C" void seManagerTick(SeManager *self)
 
 extern "C" void seStopAll(SeManager *self)
 {
-    int n = self->m_count;
-    for (int i = 0; i < n; i++) {
+    int entryCount = self->m_count;
+    for (int i = 0; i < entryCount; i++) {
         seStop(self, 0);
     }
 }
@@ -92,11 +92,11 @@ extern "C" void seStop(SeManager *self, int idx)
     }
 }
 
-extern "C" void seStopOf(SeManager *self, int arg1, int arg2)
+extern "C" void seStopOf(SeManager *self, int seId, int actorNo)
 {
     for (int i = 0; i < self->m_count; i++) {
-        if (self->m_entries[self->m_count].m_actorNo == arg2 &&
-            self->m_entries[self->m_count].m_id == arg1) {
+        if (self->m_entries[self->m_count].m_actorNo == actorNo &&
+            self->m_entries[self->m_count].m_id == seId) {
             seStop(self, i--);
         }
     }
@@ -124,23 +124,23 @@ extern const char D_002FE7D8[];
 extern const char D_002FE7E0[];
 extern const char D_002FE7F0[];
 extern const char D_002FE800[];
-static inline int getNodeIndexByName_S(DogActor *actor, const char *p)
+static inline int getNodeIndexByName_S(DogActor *actor, const char *nodeName)
 {
     if (!actor->m_i3r_root) ror_assert(D_002FE7E0, 0x131, D_002FE7F0);
-    if (!p) ror_assert(D_002FE7E0, 0x131, D_002FE800);
-    return func_0022B3D8(actor->m_i3r_root, p);
+    if (!nodeName) ror_assert(D_002FE7E0, 0x131, D_002FE800);
+    return func_0022B3D8(actor->m_i3r_root, nodeName);
 }
 
-extern "C" void voicePlayAtActor(VoiceManager *self, int arg1, int arg2, int arg3)
+extern "C" void voicePlayAtActor(VoiceManager *self, int streamId, int actorNo, int timer)
 {
     register int one PS2_REG("$8") = 1;
-    self->m_actorId = arg2;
+    self->m_actorId = actorNo;
     float mat[4][4];
     float *pos;
 
-    DogActor *actor = &D_006FE6A0[arg2];
-    self->m_timer = arg3;
-    self->m_id = arg1;
+    DogActor *actor = &D_006FE6A0[actorNo];
+    self->m_timer = timer;
+    self->m_id = streamId;
     *(int *)g_gamMan.m_snd = one;
     unsigned int node = getNodeIndexByName_S(actor, D_002FE7D8);
     if (100 > node) {
@@ -152,7 +152,7 @@ extern "C" void voicePlayAtActor(VoiceManager *self, int arg1, int arg2, int arg
         g_seActorFallbackPos[2] = actor->m_pos.m_z;
         pos = g_seActorFallbackPos;
     }
-    gamSndPlayStreamAt((GamSndMan *)(getGamSnd(&g_gamMan)), arg1, -1, (EffVec4 *)pos, 0, 0);
+    gamSndPlayStreamAt((GamSndMan *)(getGamSnd(&g_gamMan)), streamId, -1, (EffVec4 *)pos, 0, 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/VoiceManager", D_002FE7D8);
