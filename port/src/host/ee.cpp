@@ -1105,6 +1105,13 @@ void *i3dAddress(unsigned address)
     return mem(address);
 }
 
+unsigned i3dClipPair(unsigned flags)
+{
+    // Two VCLIP instructions leave the previous pair in the high 12 bits.
+    g_vu0.clip = (g_vu0.clip << 12 | flags) & 0xFFFFFF;
+    return g_vu0.clip;
+}
+
 void *i3dStackFrame(unsigned size)
 {
     uint8_t *sp = g_sp ? (uint8_t *)(uintptr_t)g_sp : g_stack + sizeof g_stack;

@@ -2615,3 +2615,33 @@ static void testForwardSwept(unsigned int test)
     sweptInputs(test, sphere, axis, extent);
     func_00234C30(sphere, axis, extent);
 }
+
+static unsigned int clipPoint(const I3dVector point)
+{
+    float limit = fabsf(vuInput(point[3]));
+    unsigned int flags = 0;
+    for (int axis = 0; axis < 3; ++axis) {
+        float x = vuInput(point[axis]);
+        if (x > limit)
+            flags |= 1u << (2 * axis);
+        if (x < -limit)
+            flags |= 2u << (2 * axis);
+    }
+    return flags;
+}
+
+extern unsigned int i3dClipPair(unsigned int flags);
+
+static unsigned int clipSegment(void *, const void *first, const void *second)
+{
+    unsigned int flags = clipPoint((const float *)first) << 6 | clipPoint((const float *)second);
+    return i3dClipPair(flags);
+}
+
+static const I3dKernel clip1DB60(0x0021DB60, I3dKernel::Integer, 0,
+                                sizeof(I3dVector), sizeof(I3dVector), clipSegment);
+
+unsigned int func_0021DB60(const I3dVector a, const I3dVector b)
+{
+    return clip1DB60.run(0, a, b);
+}
