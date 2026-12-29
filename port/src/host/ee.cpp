@@ -44,6 +44,8 @@ int sceGsSyncPath(int, unsigned short);
 bool i3dChecking;
 bool i3dInterpreting;
 
+extern "C" float ror_acosf(float x);
+
 namespace ror {
 
 // mw/i3d: what runs here instead of in its C++ once the bridge is entered.
@@ -290,7 +292,7 @@ static bool call_library(Cpu &c, uint32_t target)
     switch (target) {
     case 0x0026C970: c.f[0] = sinf(arg_f(c, 0)); return true;
     case 0x0026C7E0: c.f[0] = cosf(arg_f(c, 0)); return true;
-    case 0x0026CAD0: c.f[0] = acosf(arg_f(c, 0)); return true;
+    case 0x0026CAD0: c.f[0] = ror_acosf(arg_f(c, 0)); return true;     // the PS2's own (src/sdk/ps2math.c)
     case 0x002792C8: ret_i(c, memcmp(arg_p<void *>(c, 0), arg_p<void *>(c, 1), c.r[6].w[0])); return true;
     case 0x0027935C: keep_writes(arg_p<void *>(c, 0), c.r[6].w[0]); memcpy(arg_p<void *>(c, 0), arg_p<void *>(c, 1), c.r[6].w[0]); c.r[2] = c.r[4]; return true;
     case 0x00279510: keep_writes(arg_p<void *>(c, 0), c.r[6].w[0]); memset(arg_p<void *>(c, 0), c.r[5].sw[0], c.r[6].w[0]); c.r[2] = c.r[4]; return true;
