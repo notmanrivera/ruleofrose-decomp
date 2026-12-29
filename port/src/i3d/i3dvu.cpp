@@ -2586,3 +2586,32 @@ static void testSwept(unsigned int test)
     sweptInputs(test, sphere, axis, extent);
     func_00234CE8(sphere, axis, extent);
 }
+
+static unsigned int forwardSweptBounds(const unsigned int *args)
+{
+    const I3dVector &sphere = *(const I3dVector *)i3dAddress(args[0]);
+    const I3dVector &axis = *(const I3dVector *)i3dAddress(args[1]);
+    const I3dVector &extent = *(const I3dVector *)i3dAddress(args[2]);
+    for (int lane = 0; lane < 3; ++lane) {
+        float offset = vuAdd(fabsf(sphere[lane]), -extent[lane]);
+        if (vuInput(sphere[3]) < offset && vuMul(sphere[lane], axis[lane]) >= 0.0f)
+            return 0;
+    }
+    return sweptBounds(args);
+}
+
+static void testForwardSwept(unsigned int test);
+static const I3dWideKernel forward34C30(0x00234C30, forwardSweptBounds, 0, testForwardSwept);
+
+int func_00234C30(const float *sphere, const float *axis, const float *extent)
+{
+    unsigned int args[8] = {(unsigned int)sphere, (unsigned int)axis, (unsigned int)extent};
+    return forward34C30.run(args);
+}
+
+static void testForwardSwept(unsigned int test)
+{
+    I3dVector sphere, axis, extent;
+    sweptInputs(test, sphere, axis, extent);
+    func_00234C30(sphere, axis, extent);
+}
