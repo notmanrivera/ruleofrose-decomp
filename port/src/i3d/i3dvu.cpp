@@ -2238,15 +2238,24 @@ static void transferScratchpad(int id, I3dVector &data)
     i3dScratchpadTransfer((unsigned int)channel);
 }
 
+static unsigned int initVu(const unsigned int *)
+{
+    func_00237178();
+    return 0;
+}
+
+static const I3dWideKernel init37178(0x00237178, initVu, 0, 0, -1, I3dWideKernel::AnyMemory);
+
 static unsigned int startVu(const unsigned int *)
 {
     StartupFrame &frame = *(StartupFrame *)i3dStackFrame(sizeof(StartupFrame));
-    func_00237178();
+    unsigned int args[8] = {};
+    init37178.run(args);
     unsigned int &control = *(unsigned int *)i3dAddress(0x1000E000);
     unsigned int &status = *(unsigned int *)i3dAddress(0x1000E010);
     unsigned int &priority = *(unsigned int *)i3dAddress(0x1000E020);
     control |= 2;
-    unsigned int args[8] = {(unsigned int)frame.vif1};
+    args[0] = (unsigned int)frame.vif1;
     sendPrograms(SCE_DMA_VIF1, frame.vif1, (unsigned long long *)vif1Packet.run(args));
     args[0] = (unsigned int)frame.vif0;
     sendPrograms(0, frame.vif0, (unsigned long long *)vif0Packet.run(args));
