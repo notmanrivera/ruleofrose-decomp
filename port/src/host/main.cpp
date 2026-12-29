@@ -88,8 +88,9 @@ static const char kUsage[] =
     "                      Vita; the game waits sooner)\n"
     "  --touch-buttons W   L2, R2, L3 and R3 on touch panels: front, back, both or off\n"
     "  --draw-threads N    how many threads draw the pixels (default: by the machine)\n"
-    "  --sample            the game's functions that take the most time, every minute (PS\n"
-    "                      Vita; elsewhere in a build with -DROR_CALLS=ON)\n"
+    "  --sample[=THREADS]  the functions that take the most time, every minute: of the\n"
+    "                      game, or of game,vu1,gs,films or all (PS Vita; elsewhere the\n"
+    "                      game's alone, in a build with -DROR_CALLS=ON)\n"
     "  --gs-trace N:FILE   list what the GS draws in the frame that ends at vsync N\n"
     "  --wav FILE          write the sound as a WAV file, also with --headless\n"
     "  --fast              do not hold the game to 60 vsyncs a second\n"
@@ -290,7 +291,15 @@ static void parse_args(int argc, char **argv)
         } else if (a == "--draw-threads") {
             g_opt.draw_threads = std::min(8, std::max(1, atoi(value("--draw-threads"))));
         } else if (a == "--sample") {
-            g_opt.sample = true;
+            g_opt.sample = "game";
+        } else if (a.compare(0, 9, "--sample=") == 0) {
+            g_opt.sample = a.substr(9);
+            for (size_t at = 0; at <= g_opt.sample.size();) {
+                const std::string one = g_opt.sample.substr(at, g_opt.sample.find(',', at) - at);
+                if (one != "game" && one != "vu1" && one != "gs" && one != "films" && one != "all")
+                    g_arg_error = "--sample=: game, vu1, gs and films, with commas, or all";
+                at += one.size() + 1;
+            }
         } else if (a == "--gs-trace") {
             g_opt.gs_trace = value("--gs-trace");
         } else if (a == "--wav") {

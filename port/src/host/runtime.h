@@ -67,7 +67,7 @@ struct Options {
 #else
     long queue_mb = 0;          // 0: as the port has it
 #endif
-    bool sample = false;        // --sample: which of the game's functions take the time (sampler.cpp)
+    std::string sample;         // --sample: of which threads to say what functions take the time (sampler.cpp)
     int draw_threads = 0;       // --draw-threads: of the software GS; 0: by the machine
 #ifdef __vita__
     int touch_buttons = 3;      // --touch-buttons: TOUCH_FRONT | TOUCH_BACK, the panels that give L2, R2, L3 and R3

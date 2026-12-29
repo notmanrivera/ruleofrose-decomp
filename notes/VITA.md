@@ -187,14 +187,21 @@ else than what came, the log says so and the film goes on without the thread, fr
 By llvm-mca's Cortex-A9 a made-up picture of 512 x 448 at 5 Mbit/s costs 8.8 million cycles to decode, 56 before, and 1.6 for the colours, 4.9 before (G: no waiting for memory).
 Vita3K is no measure for it: there the transform with NEON takes four times as long as float by float.
 
-### Where the game's own code spends its time
+### Where the time goes, by functions
+
+`--sample=vu1,gs` in `options.txt` does the same for the threads that draw, in turns (`game`, `films` and `all` are there too; `--sample` alone is the game's). Only looks at a
+thread that has work count. Their functions are long and full of others, so there are lines with places, too: addresses of 32 bytes each and their share.
+`port/tools/sampled_lines.py arm-vita-eabi-addr2line build/port-vita/rorpc messages.txt` turns them into functions, the inlined ones for themselves, and lines of the source. It needs the
+`rorpc` of the same build.
+
+### The game's thread
 
 `--sample` in `options.txt` (off unless asked for; `port/src/host/sampler.cpp`). Every 0.7 to 1.3 ms a thread of its own stops the game's, asks
 for its registers and lets it go on; if the game was at its own code just then, the function counts. Beside the pulse:
 
 ```
-sampler: 45000 looks, 24000 of them at the game's own code, 20.0 ms a vsync, in 300 functions; a look took 20 us; 0 failed
-sampler:  12.0%   2.40 ms  someFunction  (90% called by another)
+sampler: game: 45000 looks, 24000 of them at the game's own code, 20.0 ms a vsync, in 300 functions; a look took 20 us; 0 failed
+sampler: game:  12.0%   2.40 ms  someFunction  (90% called by another)
 ```
 
 (Made-up numbers.) Up to 30 such lines. The percentages are of the game's own code; the ms are for each vsync. "Called by" is there while a function has not called another: that of
@@ -203,8 +210,7 @@ a small one, `memcpy` say, is right. The names come from `functions.txt` in the 
 
 **How.** `sceKernelSuspendThreadForVM`, `sceKernelGetThreadContextForVM` and `sceKernelResumeThreadForVM`: vitasdk has the names, no header.
 They work on a thread made with the attribute 0x04000000, so with `--sample` the window, the sound and the game run on such a thread and `main` waits for it.
-Known: they work so in Vita3K, whose authors compare it with a console. Not known (G): whether a console gives them to a "safe" package; another project says that its console
-refused them without a plug-in (CapUnlocker). Then a line says `the system does not let it look at the game's thread: ` with the error, and the game goes on as without `--sample`.
+They work so on a console, with this package as it is (2026-12-29: a look took 31 to 34 us, none failed). If one refuses, a line says `the system does not let it look at the game's thread: ` with the error, and the game goes on as without `--sample`.
 
 **The other way**, which needs nothing of the system: build with `-DROR_CALLS=ON` and use `--sample` as before. Each function of the game says when it begins and when it ends, and the
 sampler reads which is the last that began. It is slower, small functions that are called often look larger than they are, and what a function takes in the C library or in the

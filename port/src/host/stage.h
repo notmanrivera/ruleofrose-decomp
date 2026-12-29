@@ -101,6 +101,9 @@ struct Job {
     void *arg = nullptr;
 };
 
+// Starts the thread of a stage that is sampled (sampler.cpp); false: as usual.
+inline bool (*g_stage_thread)(int thread, void (*run)(void *), void *arg);
+
 class Stage {
 public:
     // Which of SpentThread it is, and what its jobs are (spent.h); -1: not counted.

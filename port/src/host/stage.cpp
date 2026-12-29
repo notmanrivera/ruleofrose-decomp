@@ -51,7 +51,9 @@ void Stage::post(Job &&job)
     std::unique_lock<std::mutex> hold(m_lock);
     if (!m_started) {
         m_started = true;
-        std::thread([this] { loop(); }).detach();   // until the process ends
+        // Until the process ends.
+        if (!g_stage_thread || !g_stage_thread(m_thread, [](void *me) { ((Stage *)me)->loop(); }, this))
+            std::thread([this] { loop(); }).detach();
     }
     if (m_bytes > limit) {
         const Spend time(SPENT_WAIT);
