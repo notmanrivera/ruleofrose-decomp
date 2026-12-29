@@ -68,36 +68,36 @@ extern const char *g_pcBothArmBones[];
 extern int D_00297220[];
 extern const char *s_pcRightHandBones[];
 
-extern "C" void pcPlayArmMotion(MagLifePC *arg0)
+extern "C" void pcPlayArmMotion(MagLifePC *pc)
 {
-    int id = D_00297220[arg0->m_attack_stat];
+    int motionId = D_00297220[pc->m_attack_stat];
     const char **tbl;
-    if (arg0->m_attack_stat == 4) {
+    if (pc->m_attack_stat == 4) {
         tbl = g_pcBothArmBones;
     } else {
         tbl = g_pcUpperBodyBoneNames;
     }
-    arg0->m_actor->playSubMotionByID(0, id, tbl);
+    pc->m_actor->playSubMotionByID(0, motionId, tbl);
 }
 
-extern "C" void pcStopArmMotion(MagLifePC *arg0)
+extern "C" void pcStopArmMotion(MagLifePC *pc)
 {
-    arg0->m_actor->playSubMotionByID(0, -1, 0);
+    pc->m_actor->playSubMotionByID(0, -1, 0);
 }
 
-extern "C" void pcPlayHandMotion(MagLifePC *arg0, int arg1)
+extern "C" void pcPlayHandMotion(MagLifePC *pc, int clearHand)
 {
-    int wep = arg0->m_weapon;
+    int wep = pc->m_weapon;
     if (wep == 3) {
-        return (void)arg0->m_actor->playSubMotionByID(0, 0xA5, g_pcBothArmBones);
+        return (void)pc->m_actor->playSubMotionByID(0, 0xA5, g_pcBothArmBones);
     }
     if (wep == 0) {
-        return (void)arg0->m_actor->playSubMotionByID(0, -1, s_pcRightHandBones);
+        return (void)pc->m_actor->playSubMotionByID(0, -1, s_pcRightHandBones);
     }
-    if (arg1 == 0) {
-        return (void)arg0->m_actor->playSubMotionByID(0, 0x19, s_pcRightHandBones);
+    if (clearHand == 0) {
+        return (void)pc->m_actor->playSubMotionByID(0, 0x19, s_pcRightHandBones);
     }
-    arg0->m_actor->playSubMotionByID(0, -1, s_pcRightHandBones);
+    pc->m_actor->playSubMotionByID(0, -1, s_pcRightHandBones);
 }
 
 int MagLifePC::func_0011E080()
@@ -112,14 +112,14 @@ int MagLifePC::func_0011E080()
     }
 }
 
-extern "C" int pcIsModeMoving(MagLifePC *arg0)
+extern "C" int pcIsModeMoving(MagLifePC *pc)
 {
-    int temp_a0 = arg0->m_no;
-    int var_v1 = 0;
-    if (((unsigned int) (temp_a0 - 1) < 0xAU) || (temp_a0 == 0xE)) {
-        var_v1 = 1;
+    int modeNo = pc->m_no;
+    int isMoving = 0;
+    if (((unsigned int) (modeNo - 1) < 0xAU) || (modeNo == 0xE)) {
+        isMoving = 1;
     }
-    return var_v1;
+    return isMoving;
 }
 
 extern "C" float pcSlideAlongWall(MagLifePC *self, DogVector *out, const DogVector *move, float radius)
@@ -411,8 +411,8 @@ extern "C" float pcCheckMove(MagLifePC *self, DogVector *origin, DogVector *move
         ror_assert(D_002EA9C0, 0x1AC, D_002EA9E8);
     }
     DogModelHit *hit = &g_pcWallSlideHit;
-    float result = sceneCollideWall(self->m_scene, &posPtr->m_x, &down.m_x, -1, distance, hit);
-    if (out && result >= 0.0f) {
+    float collideDist = sceneCollideWall(self->m_scene, &posPtr->m_x, &down.m_x, -1, distance, hit);
+    if (out && collideDist >= 0.0f) {
         DogVector normalVec(hit->m_normal);
         DogVector *normal = &normalVec;
         if (vecDot(&normal->m_x, &rayPtr->m_x) < 0.0f) {
@@ -438,7 +438,7 @@ extern "C" float pcCheckMove(MagLifePC *self, DogVector *origin, DogVector *move
         s_pcWallCollideDbgAdded = 1;
         sceneAddStrip(self->m_scene, 3, (int)g_pcWallSlideHit.m_tri, (int)D_00297350, 0, -1);
     }
-    return result;
+    return collideDist;
 }
 
 extern "C" void pcMoveBy(MagLifePC *self, DogVector *move, float rot, float turn)
@@ -479,9 +479,9 @@ extern "C" void pcMoveBy(MagLifePC *self, DogVector *move, float rot, float turn
                     canMove = true;
                 }
                 if (canMove) {
-                    float result = pcCheckMove(self, &current, &adjusted, 0, self->m_move_radius, self->m_wall_offset);
+                    float checkDist = pcCheckMove(self, &current, &adjusted, 0, self->m_move_radius, self->m_wall_offset);
                     register DogActor *adjustedActor PS2_REG("$3") = self->m_actor;
-                    if (result < 0.0f) {
+                    if (checkDist < 0.0f) {
                         adjustedActor->moveBy(adjusted, rot, turn);
                     } else {
                         DogVector stopped;
@@ -575,9 +575,9 @@ extern "C" int pcTankMove(MagLifePC *self, BedPad *pad)
     DogVector abs;
     float animTurn;
     if (actor->getBlendStep() < 0) {
-        float t = self->m_actor->getMotionFrame120();
-        if (t >= 0.0f) {
-            self->m_actor->getAuxMove(t, t + 2.0f * dt, move, &animTurn, &abs);
+        float mtnFrame = self->m_actor->getMotionFrame120();
+        if (mtnFrame >= 0.0f) {
+            self->m_actor->getAuxMove(mtnFrame, mtnFrame + 2.0f * dt, move, &animTurn, &abs);
             rot = abs.m_y;
         }
     }
@@ -618,10 +618,10 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAA48);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", D_002EAA58);
 
-extern "C" void pcWalkToward(MagLifePC *pc, const char *theTurnMotion, const char *theMotion,
+extern "C" void pcWalkToward(MagLifePC *pcArg, const char *theTurnMotion, const char *theMotion,
                                 const char *theOtherMotion, float theRotY, float thePlyY, float theDt)
 {
-    register MagLifePC *self PS2_REG("$17") = pc;
+    register MagLifePC *self PS2_REG("$17") = pcArg;
     const char *motion = theOtherMotion;
     if (!((-DOG_PI <= theRotY) && (theRotY < DOG_PI))) {
         ror_assert(D_002EA9C0, 0x418, "(-DOG_PI <= theRotY) && (theRotY < DOG_PI)");
@@ -630,44 +630,44 @@ extern "C" void pcWalkToward(MagLifePC *pc, const char *theTurnMotion, const cha
         ror_assert(D_002EA9C0, 0x419, "(-DOG_PI <= thePlyY) && (thePlyY < DOG_PI)");
     }
 
-    float ry = theRotY - thePlyY;
+    float deltaYaw = theRotY - thePlyY;
     int usePlyY = 0;
-    if (ry < -DOG_PI) {
-        ry += DOG_PI2;
+    if (deltaYaw < -DOG_PI) {
+        deltaYaw += DOG_PI2;
     }
-    if (ry >= DOG_PI) {
-        ry -= DOG_PI2;
+    if (deltaYaw >= DOG_PI) {
+        deltaYaw -= DOG_PI2;
     }
-    if (!((-DOG_PI <= ry) && (ry < DOG_PI))) {
+    if (!((-DOG_PI <= deltaYaw) && (deltaYaw < DOG_PI))) {
         ror_assert(D_002EA9C0, 0x422, "(-DOG_PI <= ry) && (ry < DOG_PI)");
     }
 
-    if (-3.1384511f < ry && ry < 3.1384511f) {
-        if (ry > 0.19999999f) {
-            ry = 0.19999999f;
+    if (-3.1384511f < deltaYaw && deltaYaw < 3.1384511f) {
+        if (deltaYaw > 0.19999999f) {
+            deltaYaw = 0.19999999f;
         }
-        if (ry < -0.19999999f) {
-            ry = -0.19999999f;
+        if (deltaYaw < -0.19999999f) {
+            deltaYaw = -0.19999999f;
         }
-        self->m_actor->addRotY(ry);
+        self->m_actor->addRotY(deltaYaw);
         motion = theTurnMotion;
-        self->m_actor->addBaseRotY(ry);
+        self->m_actor->addBaseRotY(deltaYaw);
     } else {
         usePlyY = 1;
     }
 
     if (func_0011F4A0(self, self->m_actor->getMotionNo()) == 0) {
-        int result;
+        int playResult;
         if (motion != 0) {
             if (usePlyY) {
-                result = pcPlayMotion(self, motion, 2, theMotion, -1, theDt * 0.01666669361293316f);
+                playResult = pcPlayMotion(self, motion, 2, theMotion, -1, theDt * 0.01666669361293316f);
             } else {
-                result = pcPlayMotion(self, motion, 6, theMotion, -1, theDt * 0.01666669361293316f);
+                playResult = pcPlayMotion(self, motion, 6, theMotion, -1, theDt * 0.01666669361293316f);
             }
         } else {
-            result = pcPlayMotion(self, theMotion, 5, 0, -1, theDt * 0.01666669361293316f);
+            playResult = pcPlayMotion(self, theMotion, 5, 0, -1, theDt * 0.01666669361293316f);
         }
-        if (result >= 0) {
+        if (playResult >= 0) {
             pcPlayArmMotion(self);
         }
     }
@@ -678,9 +678,9 @@ extern "C" void pcWalkToward(MagLifePC *pc, const char *theTurnMotion, const cha
     float turn = rot;
     DogVector abs;
     if (actor->getBlendStep() < 0) {
-        float t = self->m_actor->getMotionFrame();
-        if (t >= 0.0f) {
-            self->m_actor->getAuxMove(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs);
+        float mtnFrame = self->m_actor->getMotionFrame();
+        if (mtnFrame >= 0.0f) {
+            self->m_actor->getAuxMove(mtnFrame * 2.0f, (mtnFrame + theDt) * 2.0f, move, &turn, &abs);
             rot = abs.m_y;
         }
     }
@@ -694,29 +694,29 @@ extern "C" void pcWalkToward(MagLifePC *pc, const char *theTurnMotion, const cha
     pcMoveBy(self, &move, rot, turn);
 }
 
-extern "C" void pcStrafe(MagLifePC *arg0, const char *theMotion, float theRotY, float theDt)
+extern "C" void pcStrafe(MagLifePC *pc, const char *theMotion, float theRotY, float theDt)
 {
     if (!((theRotY >= -DOG_PI) && (theRotY < DOG_PI))) {
         ror_assert(D_002EA9C0, 0x48C, "(theRotY >= -DOG_PI) && (theRotY < DOG_PI)");
     }
-    if (pcPlayMotion(arg0, theMotion, 0x45, 0, 5, theDt * 0.01666669361293316f) >= 0) {
-        pcPlayArmMotion(arg0);
+    if (pcPlayMotion(pc, theMotion, 0x45, 0, 5, theDt * 0.01666669361293316f) >= 0) {
+        pcPlayArmMotion(pc);
     }
     DogVector move;
     float rot = 0.0f;
     float turn = rot;
     DogVector abs;
-    if (arg0->m_actor->getBlendStep() < 0) {
-        float t = arg0->m_actor->getMotionFrame();
-        if (t >= 0.0f) {
-            arg0->m_actor->getAuxMove(t * 2.0f, (t + theDt) * 2.0f, move, &turn, &abs);
+    if (pc->m_actor->getBlendStep() < 0) {
+        float mtnFrame = pc->m_actor->getMotionFrame();
+        if (mtnFrame >= 0.0f) {
+            pc->m_actor->getAuxMove(mtnFrame * 2.0f, (mtnFrame + theDt) * 2.0f, move, &turn, &abs);
             rot = abs.m_y;
         }
     }
     move.m_y = 0.0f;
     move.m_w = 1.0f;
     vecTurnY(&move.m_x, theRotY);
-    pcMoveBy(arg0, &move, rot, turn);
+    pcMoveBy(pc, &move, rot, turn);
 }
 
 extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
@@ -798,21 +798,21 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
         if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
             ror_assert(D_002EA9C0, 0x55D, D_002EAB88);
         }
-        int py = (int)(yyy * 8.0f / DOG_PI);
-        if (!(py >= 0 && py < 8 * 2)) {
+        int targetOctant = (int)(yyy * 8.0f / DOG_PI);
+        if (!(targetOctant >= 0 && targetOctant < 8 * 2)) {
             ror_assert(D_002EA9C0, 0x560, D_002EABA8);
         }
-        py = ((py + 1) / 2) & 7;
+        targetOctant = ((targetOctant + 1) / 2) & 7;
         yyy = self->m_actor->m_rot.m_y + DOG_PI;
         if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
             ror_assert(D_002EA9C0, 0x565, D_002EAB88);
         }
-        int ay = (int)(yyy * 8.0f / DOG_PI);
-        if (!(ay >= 0 && ay < 8 * 2)) {
+        int actorOctant = (int)(yyy * 8.0f / DOG_PI);
+        if (!(actorOctant >= 0 && actorOctant < 8 * 2)) {
             ror_assert(D_002EA9C0, 0x568, D_002EABC0);
         }
-        ay = ((ay + 1) / 2) & 7;
-        int index = (py - ay) & 7;
+        actorOctant = ((actorOctant + 1) / 2) & 7;
+        int index = (targetOctant - actorOctant) & 7;
         const char *motion = D_00297388[index];
         float ppp = g_pcMoveTargetYaw - s_pcWalkOctantAngles[index];
         if (ppp < -DOG_PI) {
@@ -889,31 +889,31 @@ extern "C" int pcAimMove(MagLifePC *self, const BedPad *pad)
 
     float dt = pcGetMotionSpeed(self);
     int moveState = self->m_move_input;
-    register int result PS2_REG("$2") = 0;
+    register int moved PS2_REG("$2") = 0;
     if (moveState != 0) {
         float yyy = g_pcStrafeTargetYaw + DOG_PI;
         if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
             ror_assert(D_002EA9C0, 0x707, D_002EAB88);
         }
-        int py = (int)(yyy * 8.0f / DOG_PI);
-        if (!(py >= 0 && py < 8 * 2)) {
+        int targetOctant = (int)(yyy * 8.0f / DOG_PI);
+        if (!(targetOctant >= 0 && targetOctant < 8 * 2)) {
             ror_assert(D_002EA9C0, 0x70A, D_002EABA8);
         }
-        py = ((py + 1) / 2) & 7;
-        float tmpry = self->m_actor->m_rot.m_y;
-        if (!(-DOG_PI <= tmpry && tmpry < DOG_PI)) {
+        targetOctant = ((targetOctant + 1) / 2) & 7;
+        float actorYaw = self->m_actor->m_rot.m_y;
+        if (!(-DOG_PI <= actorYaw && actorYaw < DOG_PI)) {
             ror_assert(D_002EA9C0, 0x70F, "-DOG_PI <= tmpry && tmpry < DOG_PI");
         }
         yyy = self->m_actor->m_rot.m_y + DOG_PI;
         if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
             ror_assert(D_002EA9C0, 0x711, D_002EAB88);
         }
-        int ay = (int)(yyy * 8.0f / DOG_PI);
-        if (!(ay >= 0 && ay < 8 * 2)) {
+        int actorOctant = (int)(yyy * 8.0f / DOG_PI);
+        if (!(actorOctant >= 0 && actorOctant < 8 * 2)) {
             ror_assert(D_002EA9C0, 0x714, D_002EABC0);
         }
-        ay = ((ay + 1) / 2) & 7;
-        int index = (py - ay) & 7;
+        actorOctant = ((actorOctant + 1) / 2) & 7;
+        int index = (targetOctant - actorOctant) & 7;
         const char *motion = D_002973B0[index];
         g_pcStrafeYaw = g_pcStrafeTargetYaw - s_pcStrafeOctantAngles[index];
         if (g_pcStrafeYaw < -DOG_PI) {
@@ -927,9 +927,9 @@ extern "C" int pcAimMove(MagLifePC *self, const BedPad *pad)
         }
         D_006646B0 = dt;
         pcStrafe(self, motion, g_pcStrafeYaw, dt);
-        result = 1;
+        moved = 1;
     }
-    return result;
+    return moved;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcmove", s_pcStrafeOctantAngles);
@@ -950,70 +950,70 @@ extern "C" int pcHeldMove(MagLifePC *self, BedPad *pad)
     if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
         ror_assert(D_002EA9C0, 0x756, D_002EAB88);
     }
-    int py = (int)(yyy * 4.0f / DOG_PI);
-    if (!(py >= 0 && py < 4 * 2)) {
+    int targetQuad = (int)(yyy * 4.0f / DOG_PI);
+    if (!(targetQuad >= 0 && targetQuad < 4 * 2)) {
         ror_assert(D_002EA9C0, 0x759, "py >= 0 && py < (4)*2");
     }
-    py = ((py + 1) / 2) & 3;
+    targetQuad = ((targetQuad + 1) / 2) & 3;
 
     yyy = self->m_actor->m_rot.m_y + DOG_PI;
     if (!(yyy >= 0.0f && yyy < DOG_PI2)) {
         ror_assert(D_002EA9C0, 0x75E, D_002EAB88);
     }
-    int ay = (int)(yyy * 8.0f / DOG_PI);
-    if (!(ay >= 0 && ay < 8 * 2)) {
+    int actorOctant = (int)(yyy * 8.0f / DOG_PI);
+    if (!(actorOctant >= 0 && actorOctant < 8 * 2)) {
         ror_assert(D_002EA9C0, 0x761, D_002EABC0);
     }
-    pcPlayMotion(self, D_002973D0[(py - (ay + 1) / 2) & 3], 5, 0, -1, 0.01666669361293316f);
+    pcPlayMotion(self, D_002973D0[(targetQuad - (actorOctant + 1) / 2) & 3], 5, 0, -1, 0.01666669361293316f);
     return 1;
 }
 
 extern "C" int pcQuickTurn(MagLifePC *, BedPad *);
 extern "C" int pcHeldMove(MagLifePC *, BedPad *);
-extern "C" int pcMove(MagLifePC *arg0, BedPad *arg1)
+extern "C" int pcMove(MagLifePC *pc, BedPad *pad)
 {
-    int ret;
-    if (arg0->m_forced_motion_no >= 0) {
-        if (arg0->m_attack_stat) {
-            ret = pcAimMove(arg0, arg1);
+    int moved;
+    if (pc->m_forced_motion_no >= 0) {
+        if (pc->m_attack_stat) {
+            moved = pcAimMove(pc, pad);
         } else {
-            ret = pcQuickTurn(arg0, arg1);
+            moved = pcQuickTurn(pc, pad);
         }
-        return ret;
-    } if (arg0->m_move_input == 0) {
-        ret = 0;
-        return ret;
-    } else if ((unsigned int)(arg0->m_health_stat - 3) < 2U) {
-        ret = pcHeldMove(arg0, arg1);
-    } else if (arg0->m_attack_stat == 0)
+        return moved;
+    } if (pc->m_move_input == 0) {
+        moved = 0;
+        return moved;
+    } else if ((unsigned int)(pc->m_health_stat - 3) < 2U) {
+        moved = pcHeldMove(pc, pad);
+    } else if (pc->m_attack_stat == 0)
     {
-        ret = pcQuickTurn(arg0, arg1);
+        moved = pcQuickTurn(pc, pad);
     }
     else
     {
-        ret = pcAimMove(arg0, arg1);
+        moved = pcAimMove(pc, pad);
     }
-    return ret;
+    return moved;
 }
 
-extern "C" void pcMoveByMotion(MagLifePC *arg0)
+extern "C" void pcMoveByMotion(MagLifePC *pc)
 {
     DogVector move;
     float rot = 0.0f;
     float turn = rot;
-    if (arg0->m_actor->getBlendStep() < 0) {
-        float t = arg0->m_actor->getMotionFrame();
-        if (t >= 0.0f) {
+    if (pc->m_actor->getBlendStep() < 0) {
+        float mtnFrame = pc->m_actor->getMotionFrame();
+        if (mtnFrame >= 0.0f) {
             DogVector abs;
-            arg0->m_actor->getAuxMove(t * 2.0f, (t + 1.0f) * 2.0f, move, &turn, &abs);
+            pc->m_actor->getAuxMove(mtnFrame * 2.0f, (mtnFrame + 1.0f) * 2.0f, move, &turn, &abs);
             rot = abs.m_y;
         }
         move.m_w = 1.0f;
-        float vry = arg0->m_actor->m_base_rot.m_y;
+        float vry = pc->m_actor->m_base_rot.m_y;
         if (!((vry >= -DOG_PI) && (vry < DOG_PI))) {
             ror_assert(D_002EA9C0, 0x7EB, D_002EAA58);
         }
         vecTurnY(&move.m_x, vry);
-        arg0->m_actor->moveBy(move, rot, turn);
+        pc->m_actor->moveBy(move, rot, turn);
     }
 }
