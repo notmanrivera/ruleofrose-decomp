@@ -234,6 +234,7 @@ struct Corner {
     uint32_t at, st;                            // where it is in the data, and its texture's point
     int reg;
     bool drawn;
+    uint32_t from;                              // its packet's
 };
 template <class Each> static void corners(const uint32_t *p, uint32_t qwords, Each each)
 {
@@ -246,7 +247,7 @@ template <class Each> static void corners(const uint32_t *p, uint32_t qwords, Ea
         } else if (reg == 4 || reg == 5) {
             const float q = have ? as_float(p[st + 2]) : 0;
             Corner c = {0, 0, (int)(p[at] & 0xFFFF), (int)(p[at + 1] & 0xFFFF), reg == 4 ? p[at + 2] >> 4 & 0xFFFFFF : p[at + 2],
-                        at, st, reg, q > 0};
+                        at, st, reg, q > 0, 0};
             if (q > 0) {
                 c.s = as_float(p[st]) / q;
                 c.t = as_float(p[st + 1]) / q;
@@ -285,10 +286,10 @@ public:
             if (it == m_old.end())
                 continue;
             for (const Corner &o : it->second) {
-                if (fabsf(o.s - c.s) > kSame || fabsf(o.t - c.t) > kSame || o.reg != c.reg)
+                if (fabsf(o.s - c.s) > kSame || fabsf(o.t - c.t) > kSame || o.reg != c.reg || o.from != c.from)
                     continue;
                 const int d = std::max(abs(o.x - c.x), abs(o.y - c.y));
-                if (best && o.x == best->x && o.y == best->y)
+                if (best && o.x == best->x && o.y == best->y && o.z == best->z)
                     continue;                   // the same place: another triangle's, or another pass
                 if (d < first) {
                     second = best ? first : second;
@@ -476,7 +477,8 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
             });
     if (cut)
         for (const Part &p : a.part)
-            corners(was.data.data() + p.at, p.qwords, [&](const Corner &c) {
+            corners(was.data.data() + p.at, p.qwords, [&](Corner c) {
+                c.from = was.packets[&p - a.part.data()].from;
                 if (c.drawn)
                     points.had(c);
             });
@@ -489,7 +491,9 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
         all.clear();
         int known = 0, dx = 0, dy = 0;
         int64_t dz = 0;
-        corners(now.data.data() + p.at, p.qwords, [&](const Corner &c) {
+        int low[4] = {1 << 20, 1 << 20, 1 << 20, 1 << 20}, high[4] = {-(1 << 20), -(1 << 20), -(1 << 20), -(1 << 20)};
+        corners(now.data.data() + p.at, p.qwords, [&](Corner c) {
+            c.from = now.packets[k].from;
             const Corner *o = c.drawn ? points.was(c) : nullptr;
             all.push_back({c, o});
             if (o) {
@@ -497,9 +501,19 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
                 dx += o->x - c.x;
                 dy += o->y - c.y;
                 dz += (int64_t)o->z - c.z;
+                const int all4[4] = {o->x - c.x, o->y - c.y, c.x, c.y};
+                for (int j = 0; j < 4; j++) {
+                    low[j] = std::min(low[j], all4[j]);
+                    high[j] = std::max(high[j], all4[j]);
+                }
             }
         });
         if (known < 2 || known * 5 < (int)all.size() * 2)
+            return;
+        // As one thing, or they are corners of others that look the same: the next
+        // plank of a fence.
+        const int size = std::max(high[2] - low[2], high[3] - low[3]);
+        if (high[0] - low[0] > 2 * 16 + size / 16 || high[1] - low[1] > 2 * 16 + size / 16)
             return;
         for (const auto &v : all) {
             const Corner &c = v.first;
