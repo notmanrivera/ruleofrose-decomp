@@ -12,7 +12,7 @@ extern "C" {
 unsigned long long utlFindAny(float *theOut, int *theList, int theNum);
 ObjStat *utlFindVFchr(int uid);                // the object with this UID, or 0
 int utlGetItemSmells(int *uid, int max, int key);
-int utlCheckUidFlag2(unsigned short uid);       // fills uid with the objects for key
+int utlCheckUidFlag2(int uid);                  // flag 2 for the low 16 bits of the UID
 // Plays sound theN: at thePos when given, else faded in over theFade frames
 // when theFade > 0, else plainly (returns nothing useful).
 int utlPlaySound(int theN, int theFade, EffVec4 *thePos);
