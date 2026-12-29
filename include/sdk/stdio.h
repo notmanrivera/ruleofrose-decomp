@@ -23,6 +23,7 @@ extern "C" {
 #endif
 
 int printf(const char *, ...);
+int scePrintf(const char *, ...);
 int sprintf(char *, const char *, ...);
 int snprintf(char *, unsigned int, const char *, ...);
 int vsprintf(char *, const char *, va_list);
@@ -34,6 +35,8 @@ int fflush(FILE *);
 #else
 #include <stdarg.h>
 #include <stdio.h>
+
+extern "C" int scePrintf(const char *, ...);
 #endif
 
 #endif

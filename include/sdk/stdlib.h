@@ -10,6 +10,8 @@ extern "C" {
 
 void *malloc(size_t size);
 void free(void *ptr);
+int atoi(const char *s);
+void exit(int status);
 
 #ifdef __cplusplus
 }
