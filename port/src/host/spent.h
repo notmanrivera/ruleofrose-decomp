@@ -45,7 +45,7 @@ enum SpentPart {
     SPENT_PIXELS,           // the software GS's threads, drawing
     SPENT_PARTS
 };
-enum SpentThread { SPENT_T_GAME, SPENT_T_VU, SPENT_T_BETWEEN, SPENT_T_GS, SPENT_T_PIXELS, SPENT_THREADS = SPENT_T_PIXELS + 16 };
+enum SpentThread { SPENT_T_GAME, SPENT_T_VU, SPENT_T_BETWEEN, SPENT_T_GS, SPENT_T_FILM, SPENT_T_PIXELS, SPENT_THREADS = SPENT_T_PIXELS + 16 };
 
 inline uint32_t spent_now()                 // microseconds
 {

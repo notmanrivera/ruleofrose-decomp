@@ -1,0 +1,202 @@
+#include "film.h"
+
+#include "runtime.h"
+#include "spent.h"
+#include "stage.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+namespace ror {
+
+Film g_film;
+
+// The game feeds whole sectors of what comes (movieOnNoData), and at the end codes of its own: what is
+// left of a sector then never gets here.
+enum { SECTOR = 2048 };
+
+static bool wanted()
+{
+    const char *const said = getenv("ROR_FILMS_AHEAD");     // 1 on a PC: to try it
+#ifdef __vita__
+    return !said || *said != '0';
+#else
+    return said && *said != '0';
+#endif
+}
+
+Film::Film() : m_thread(wanted()), m_ahead(m_thread), m_stage(*new Stage(SPENT_T_FILM, SPENT_FILM)) {}
+void Film::settle() { m_stage.wait(); }
+void Film::restart_thread() { m_stage.restart(); }
+
+void Film::reset()
+{
+    if (m_thread) {
+        m_stop = true;
+        m_stage.wait();
+        m_stop = false;
+    }
+    m_decoder.reset();
+    m_read = m_came = m_fed = m_seen = 0;
+    m_width = m_height = 0;
+    m_given.clear();
+    m_queue.clear();
+    m_fed_of_it = m_given_of_it = 0;
+    m_ready.clear();
+    m_spare.clear();
+    m_ahead = m_thread;
+}
+
+void Film::go_on()
+{
+    Job job = m_stage.take();
+    job.arg = this;
+    job.run = [](Job &j) { static_cast<Film *>(j.arg)->work(); };
+    m_stage.post(std::move(job));
+}
+
+// The first `size` bytes of the queue that the decoder does not have. With m_lock.
+void Film::give(size_t size)
+{
+    const uint8_t *const from = m_queue.data() + m_given_of_it;
+    m_given.insert(m_given.end(), from, from + size);
+    m_given_of_it += size;
+}
+
+void Film::coming(const uint8_t *data, size_t size)
+{
+    if (!m_ahead)
+        return;
+    {
+        std::lock_guard<std::mutex> hold(m_lock);
+        if (m_fed_of_it > 1 << 16) {
+            m_queue.erase(m_queue.begin(), m_queue.begin() + (long)m_fed_of_it);
+            m_given_of_it -= m_fed_of_it;
+            m_fed_of_it = 0;
+        }
+        m_queue.insert(m_queue.end(), data, data + size);
+        const uint64_t before = m_came / SECTOR;
+        m_came += size;
+        if (m_came / SECTOR == before)
+            return;
+        give((size_t)(m_queue.size() - m_given_of_it - m_came % SECTOR));
+    }
+    go_on();
+}
+
+void Film::feed(const uint8_t *data, size_t size)
+{
+    if (m_ahead) {
+        {
+            std::lock_guard<std::mutex> hold(m_lock);
+            if (m_queue.size() - m_fed_of_it >= size && !memcmp(m_queue.data() + m_fed_of_it, data, size)) {
+                m_fed_of_it += size;
+                m_fed += size;
+                if (m_fed_of_it <= m_given_of_it)
+                    return;
+                give(m_fed_of_it - m_given_of_it);
+            } else if (m_fed_of_it == m_given_of_it) {      // the end codes: something in between
+                m_given.insert(m_given.end(), data, data + size);
+                m_fed += size;
+            } else {
+                m_ahead = false;
+            }
+        }
+        if (m_ahead) {
+            go_on();
+            return;
+        }
+        // The decoder is past this place. It does not happen; if it does, the film goes on at its next whole picture.
+        log("movie: the game feeds the decoder something else than what came");
+        reset();
+        m_ahead = false;
+    }
+    m_decoder.feed(data, size);
+}
+
+// On the thread: until there are pictures enough, or no more data.
+void Film::work()
+{
+    std::vector<uint8_t> more;
+    for (;;) {
+        Ready r;
+        {
+            std::lock_guard<std::mutex> hold(m_lock);
+            if (m_stop || m_ready.size() >= AHEAD || (!m_ready.empty() && !m_ready.back().picture))
+                return;
+            more.clear();
+            more.swap(m_given);
+            if (!m_spare.empty()) {
+                r.pixels = std::move(m_spare.back());
+                m_spare.pop_back();
+            }
+        }
+        if (!more.empty())
+            m_decoder.feed(more.data(), more.size());
+        m_read += more.size();
+        const Mpeg2::Frame *const f = m_decoder.next();
+        r.picture = f != nullptr;
+        r.need = m_decoder.needed();
+        r.width = m_decoder.width();
+        r.height = m_decoder.height();
+        if (f) {
+            const Spend time(SPENT_RGB);
+            r.pixels.resize((size_t)((r.width + 15) / 16) * (size_t)((r.height + 15) / 16) * 256);
+            m_decoder.rgb(*f, r.pixels.data());
+        }
+        std::lock_guard<std::mutex> hold(m_lock);
+        const bool dry = !f && !m_decoder.error();
+        if (dry) {
+            m_spare.push_back(std::move(r.pixels));
+            m_seen = m_read;
+        } else {
+            m_ready.push_back(std::move(r));
+        }
+        m_news.notify_all();
+        if (dry && m_given.empty())
+            return;
+    }
+}
+
+Film::Answer Film::next(uint32_t *out, int most)
+{
+    if (!m_ahead) {
+        const Mpeg2::Frame *const f = m_decoder.next();
+        if (!f)
+            return m_decoder.error() ? FAILED : NOTHING;
+        m_width = m_decoder.width();
+        m_height = m_decoder.height();
+        if (((m_width + 15) / 16) * ((m_height + 15) / 16) > most)
+            return TOO_LARGE;
+        const Spend time(SPENT_RGB);
+        m_decoder.rgb(*f, out);
+        return PICTURE;
+    }
+    Ready r;
+    {
+        std::unique_lock<std::mutex> hold(m_lock);
+        if (m_ready.empty() && m_seen < m_fed) {
+            const Spend time(SPENT_WAIT);
+            m_news.wait(hold, [&] { return !m_ready.empty() || m_seen >= m_fed; });
+        }
+        if (m_ready.empty() || m_ready.front().need > m_fed)
+            return NOTHING;
+        if (!m_ready.front().picture)
+            return FAILED;
+        r = std::move(m_ready.front());
+        m_ready.pop_front();
+    }
+    m_width = r.width;
+    m_height = r.height;
+    const bool fits = ((r.width + 15) / 16) * ((r.height + 15) / 16) <= most;
+    if (fits)
+        memcpy(out, r.pixels.data(), r.pixels.size() * 4);
+    {
+        std::lock_guard<std::mutex> hold(m_lock);
+        m_spare.push_back(std::move(r.pixels));
+    }
+    go_on();
+    return fits ? PICTURE : TOO_LARGE;
+}
+
+}  // namespace ror

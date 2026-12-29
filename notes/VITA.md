@@ -177,6 +177,16 @@ Nothing was run on a Vita; in Vita3K the package plays the films of the start.
 | `host/video.cpp` | done: the window is 960 x 544, for SDL believes any size it is asked for; SDL's own gxm renderer shows the software GS's picture. If it does not start, or with `--no-gl`, SDL's software renderer draws in memory and `start.cpp` puts that on the screen: SDL's own window for that renderer is switched off in its sources on a Vita |
 | `host/room.cpp` | done: the heap, the stacks and how many threads draw (section 1) |
 
+### Films
+
+`host/mpeg2.cpp` decodes, `host/film.cpp` does it on a thread of its own, up to three pictures ahead: always on a Vita, on a PC with `ROR_FILMS_AHEAD=1` in the environment. The game feeds the
+decoder 2 KB at a time when it asks for a picture, too late to be ahead. So the thread takes the same data where the demuxer gives it to the game's queue of 512 KB, and a picture is
+handed out only when the game has fed all that the decoder needs for it. The game gets the answers that it would get without the thread, in the same order. If it ever feeds something
+else than what came, the log says so and the film goes on without the thread, from its next whole picture.
+
+By llvm-mca's Cortex-A9 a made-up picture of 512 x 448 at 5 Mbit/s costs 8.8 million cycles to decode, 56 before, and 1.6 for the colours, 4.9 before (G: no waiting for memory).
+Vita3K is no measure for it: there the transform with NEON takes four times as long as float by float.
+
 ## 4. Order of the work
 
 The tests need no Vita.

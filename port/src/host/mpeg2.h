@@ -22,6 +22,8 @@ public:
     // Decodes up to the next picture in display order. Null: it needs more
     // data (or, after a sequence end, there is nothing left).
     const Frame *next();
+    // How much of what was fed since the reset next() had to see for its last picture, or to find its error.
+    uint64_t needed() const { return m_needed; }
     int width() const { return m_width; }    // 0 before the first sequence header
     int height() const { return m_height; }
     int strideY() const { return m_mbw * 16; }
@@ -53,6 +55,7 @@ private:
 
     std::vector<uint8_t> m_buf, m_unit;     // the unit being read, with zeros after it
     size_t m_pos = 0;           // of the next start code in m_buf
+    uint64_t m_gone = 0, m_needed = 0;      // bytes that were in m_buf before
     size_t m_bit = 0, m_end = 0;    // where in it, in bits; its size, in bytes
     int m_width = 0, m_height = 0, m_mbw = 0, m_mbh = 0;
     uint8_t m_intra[64], m_inter[64];

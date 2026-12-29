@@ -194,6 +194,7 @@ void Mpeg2::feed(const uint8_t *data, size_t size)
 {
     if (m_pos > 1 << 16) {
         m_buf.erase(m_buf.begin(), m_buf.begin() + m_pos);
+        m_gone += m_pos;
         m_pos = 0;
     }
     m_buf.insert(m_buf.end(), data, data + size);
@@ -236,6 +237,7 @@ const Mpeg2::Frame *Mpeg2::next()
             end = at + 4;
         else if (!startCode(at + 4, end))
             break;
+        m_needed = m_gone + end + (code == 0xB7 ? 0 : 4);
         // A picture ends at the first unit that is not one of its slices.
         const bool of_picture = (code >= 0x01 && code <= 0xAF) || code == 0xB5 || code == 0xB2;
         if (m_open && !of_picture) {

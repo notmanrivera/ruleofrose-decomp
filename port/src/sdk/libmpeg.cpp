@@ -1,11 +1,11 @@
-// libmpeg over the port's own decoder (host/mpeg2.cpp). The game's callbacks
+// libmpeg over the port's own decoder (host/film.cpp). The game's callbacks
 // stay in charge of the data, as on the PS2: the demuxer hands them the
 // packets, and when the decoder runs dry the "no data" callback starts an IPU
 // transfer (movieOnNoData), whose address and size are read back here.
 //
 // On the PS2 the pictures are decoded by a background thread, movieDecodeThread.
 // Here background_work() runs its body, movieDecodeOnce, once per vsync.
-#include "../host/mpeg2.h"
+#include "../host/film.h"
 #include "../enhance.h"
 #include "../host/runtime.h"
 #include "../host/spent.h"
@@ -39,7 +39,6 @@ enum { CALLBACK_NO_DATA = 1, CALLBACKS = 8 };
 
 struct { StreamCallback fn; void *arg; } g_stream[STREAMS];
 struct { Callback fn; void *arg; } g_callback[CALLBACKS];
-Mpeg2 g_decoder;
 std::vector<uint8_t> g_pack;            // read from the file, not yet handed on
 void (*g_background)();
 
@@ -76,15 +75,10 @@ int demux_one(void *mp)
         Packet packet = {0, 0, p + head, whole - head};
         if (!g_stream[type].fn(mp, &packet, g_stream[type].arg))
             return -1;
+        if (type == STREAM_VIDEO)
+            g_film.coming(packet.data, (size_t)packet.size);
     }
     return whole;
-}
-
-// The decoder's picture, as the IPU leaves it.
-void write_rgb(const Mpeg2::Frame &f, uint32_t *out)
-{
-    const Spend time(SPENT_RGB);
-    g_decoder.rgb(f, out);
 }
 
 }  // namespace
@@ -111,7 +105,7 @@ int sceMpegCreate(SceMpeg *mp, void *, int)
     memset(g_stream, 0, sizeof(g_stream));
     memset(g_callback, 0, sizeof(g_callback));
     mp->width = mp->height = mp->frame_count = 0;
-    g_decoder.reset();
+    g_film.reset();
     g_pack.clear();
     return 0;
 }
@@ -120,7 +114,7 @@ int sceMpegReset(SceMpeg *mp)
 {
     ROR_SDK("libmpeg");
     mp->width = mp->height = mp->frame_count = 0;
-    g_decoder.reset();
+    g_film.reset();
     g_pack.clear();
     return 0;
 }
@@ -177,23 +171,24 @@ int sceMpegGetPicture(SceMpeg *mp, void *theOut, int theMaxBlocks)
 {
     ROR_SDK("libmpeg");
     for (;;) {
-        if (const Mpeg2::Frame *f = g_decoder.next()) {
-            const int blocks = ((g_decoder.width() + 15) / 16) * ((g_decoder.height() + 15) / 16);
-            if (blocks > theMaxBlocks)
-                return -1;
-            write_rgb(*f, static_cast<uint32_t *>(theOut));
-            mp->width = g_decoder.width();
-            mp->height = g_decoder.height();
+        switch (g_film.next(static_cast<uint32_t *>(theOut), theMaxBlocks)) {
+        case Film::PICTURE:
+            mp->width = g_film.width();
+            mp->height = g_film.height();
             mp->frame_count++;
             ror_scene_running();
             return 0;
-        }
-        if (g_decoder.error()) {
+        case Film::TOO_LARGE:
+            return -1;
+        case Film::FAILED: {
             static bool said;
             if (!said)
-                log("movie: the decoder does not do this: %s", g_decoder.error());
+                log("movie: the decoder does not do this: %s", g_film.error());
             said = true;
             return -1;
+        }
+        case Film::NOTHING:
+            break;
         }
         ipu_dma(0x00) = 0;
         ipu_dma(0x20) = 0;
@@ -201,14 +196,12 @@ int sceMpegGetPicture(SceMpeg *mp, void *theOut, int theMaxBlocks)
             !g_callback[CALLBACK_NO_DATA].fn(mp, nullptr, g_callback[CALLBACK_NO_DATA].arg) || !ipu_dma(0x20))
             return -1;
         const uint32_t size = ipu_dma(0x20) * 16;
-        g_decoder.feed(reinterpret_cast<const uint8_t *>(guest_whole(ipu_dma(0x10))), size);
+        g_film.feed(reinterpret_cast<const uint8_t *>(guest_whole(ipu_dma(0x10))), size);
         ipu_dma(0x00) = 0;
         ipu_dma(0x20) = 0;
         if (size == 16) {       // the end codes: the last picture comes out, or nothing
-            const Mpeg2::Frame *f = g_decoder.next();
-            if (!f)
+            if (g_film.next(static_cast<uint32_t *>(theOut), theMaxBlocks) != Film::PICTURE)
                 return -1;
-            write_rgb(*f, static_cast<uint32_t *>(theOut));
             return 0;
         }
     }

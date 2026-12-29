@@ -3,6 +3,7 @@
 // the way there was. A kept game is a process that waits: keep forks, and the
 // copy plays on. So a keep lasts as long as the run and does not outlive a
 // new build, whose addresses are others; the memory card is not put back.
+#include "film.h"
 #include "runtime.h"
 
 #include <stdio.h>
@@ -116,6 +117,7 @@ void keep_here()
     if (g_kept == g_vsyncs)
         return;
     gfx_settle();
+    g_film.settle();
     fflush(nullptr);
     const std::vector<OpenFile> files = open_files();
     const bool outer = g_kept >= 0;
@@ -133,6 +135,7 @@ void keep_here()
                 _exit(EXIT_SETUP);
             own_files(files);
             gfx_restart_threads();
+            g_film.restart_thread();
             g_kept = g_vsyncs;
             g_paused = false;
             watchdog_start();

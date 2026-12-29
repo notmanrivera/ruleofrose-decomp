@@ -274,6 +274,7 @@ add_library(ror_runtime OBJECT
     src/host/video.cpp
     src/host/vu.cpp
     src/host/vu1.cpp
+    src/host/film.cpp
     src/host/mpeg2.cpp
     src/sdk/kernel.cpp
     src/sdk/libcdvd.cpp
@@ -305,7 +306,7 @@ if(ROR_ARM)
     # stack, one at a time, and a Cortex-A9 waits when it reads them back as one.
     set(ROR_FLOAT_OPTIONS "-frounding-math;-fno-tree-slp-vectorize")
 endif()
-set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
+set_source_files_properties(src/host/ee.cpp src/host/film.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
     src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp src/host/gsgxm.cpp
     src/host/newtex.cpp PROPERTIES
     COMPILE_OPTIONS "${ROR_FLOAT_OPTIONS};-O2;-fno-math-errno;-fno-trapping-math")
