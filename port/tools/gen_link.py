@@ -127,6 +127,17 @@ def load_symbol_tables():
     return out
 
 
+def free_address(dem, table):
+    """The PS2 address of a C++ definition whose mangled name the game's table
+    does not have, by its plain name: the one its callers in C give it, be it
+    func_XXXXXXXX or a real name. Without it they would get a stub."""
+    m = re.search(r"\bfunc_([0-9A-F]{8})\(", dem)
+    if m:
+        return int(m.group(1), 16)
+    addr, kind = table.get(dem.split("(")[0], (None, None))
+    return addr if kind == "func" else None
+
+
 def load_splits():
     """Sorted [(text_start, file)] from config/splits.tsv."""
     rows = []
@@ -713,8 +724,7 @@ def main():
             label = labels.get(structor_key(dem) or "")
             addr = hit[1] if hit else guest(label)[0] if label else None
             if addr is None:
-                m = re.search(r"\bfunc_([0-9A-F]{8})\(", dem)
-                addr = int(m.group(1), 16) if m else None
+                addr = free_address(dem, table)
         else:
             addr, kind = guest(logical(raw))
             addr = addr if kind == "func" else None

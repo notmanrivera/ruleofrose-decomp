@@ -49,6 +49,9 @@ def aapcs_places(sig):
     return out
 
 
+TABLE = g.load_symbol_tables()
+
+
 def read(some, defs, decls, dies=None):
     """The definitions and declarations of one object, or `some` of them."""
     dies = dies or some
@@ -71,7 +74,7 @@ def read(some, defs, decls, dies=None):
             # C++ names carry their types, but gen_link.py joins a free
             # function defined as C++ to callers that declare it extern "C".
             plain = [g.attr_str(x["attrs"].get("DW_AT_name", "")) for x in (d, spec) if x]
-            name = next((p for p in plain if p.startswith("func_")), None)
+            name = next((p for p in plain if p.startswith("func_") or TABLE.get(p, (0, ""))[1] == "func"), None)
             if "DW_AT_low_pc" not in at:
                 continue
         if not name:

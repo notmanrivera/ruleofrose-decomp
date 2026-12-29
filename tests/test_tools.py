@@ -2677,6 +2677,19 @@ def _gen_link():
 
 
 @case
+def gen_link_joins_named_cpp_functions():
+    # i3d's functions are C++ and their callers in C: once named, 188 of them
+    # became stubs because only func_XXXXXXXX was recognized (2026-12-28)
+    g = _gen_link()
+    table = {"i3dNegateVector": (0x236A68, "func"), "D_x": (0x300000, "data")}
+    assert g.free_address("i3dNegateVector(float*, float const*)", table) == 0x236A68
+    assert g.free_address("func_00236A68(float*, float const*)", {}) == 0x236A68
+    assert g.free_address("Cls::func_00236A68()", {}) == 0x236A68
+    assert g.free_address("Cls::i3dNegateVector()", table) is None
+    assert g.free_address("D_x(int)", table) is None and g.free_address("other()", table) is None
+
+
+@case
 def gen_link_structor_wrappers():
     # GCC 2 has one destructor, with flags; Itanium's three pass them
     g = _gen_link()
