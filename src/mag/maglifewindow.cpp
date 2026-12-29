@@ -99,17 +99,17 @@ extern "C" void live__18MagLifeFadeKeyHole(MagLifeFadeKeyHole *self)
 
 extern "C" void render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s(MagLifeFadeKeyHole *self, tag_I3dRenderStage_s *theStage)
 {
-    int b = 0x80;
-    int g = 0x80;
-    int r = 0x80;
+    int blue = 0x80;
+    int green = 0x80;
+    int red = 0x80;
     int alpha = 0;
 
     switch (self->m_no) {
     case 2:
         if (self->m_count > 0 && self->m_time <= self->m_count) {
-            int v = (self->m_time * 0x80) / self->m_count;
+            int luma = (self->m_time * 0x80) / self->m_count;
             alpha = 0x80;
-            g = r = b = v;
+            green = red = blue = luma;
         }
         break;
     case 3:
@@ -124,28 +124,28 @@ extern "C" void render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s(MagLifeFadeK
         break;
     case 7:
         if (self->m_count > 0 && self->m_time <= self->m_count) {
-            int v = ((self->m_count - self->m_time) * 0x80) / self->m_count;
+            int luma = ((self->m_count - self->m_time) * 0x80) / self->m_count;
             alpha = 0x80;
-            g = r = b = v;
+            green = red = blue = luma;
         }
         break;
     case 1:
     case 8:
-        r = 0;
-        g = 0;
-        b = 0;
+        red = 0;
+        green = 0;
+        blue = 0;
         alpha = 0x80;
         break;
     }
 
-    Arg223558 q;
-    q.unk00 = 1.0f;
-    q.unk04 = &self->m_tex;
-    q.unk08 = 1;
-    q.unk0C = 0;
-    q.unk10 = 0;
-    q.unk14 = 0;
-    I3dRenderNode *tex = func_00223558(theStage, &q);
+    Arg223558 renderArg;
+    renderArg.unk00 = 1.0f;
+    renderArg.unk04 = &self->m_tex;
+    renderArg.unk08 = 1;
+    renderArg.unk0C = 0;
+    renderArg.unk10 = 0;
+    renderArg.unk14 = 0;
+    I3dRenderNode *tex = func_00223558(theStage, &renderArg);
     func_00223228(theStage, tex);
     unsigned long long *pkt = func_00223298(theStage, 0.0f);
     pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
@@ -158,12 +158,12 @@ extern "C" void render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s(MagLifeFadeK
     pkt = func_0021B550(pkt, 0x47, 0x51003ULL);
     pkt = func_0021B550(pkt, 0x3B, (unsigned long long)alpha | ((unsigned long long)0x8000 << 24));
     pkt = func_0021B550(pkt, 0x42, 0x44ULL);
-    unsigned long long v0 = func_0021C940(0x7000, 0x7200, 0x7FFF0);
-    unsigned long long v1 = func_0021C940(0x9000, 0x8E00, 0x7FFF0);
-    unsigned long long uv0 = func_0021C928((offX - half + 0x100) << 4, (0x120 - ROR_TALL) << 4);
-    unsigned long long uv1 = func_0021C928((half + offX + 0x100) << 4, (ROR_TALL + 0xE0) << 4);
-    unsigned long long rgba = func_0021C8C8(r, g, b, 0x80, 1.0f);
-    func_002232F0(theStage, func_0021C1A0(pkt, v0, v1, uv0, uv1, rgba));
+    unsigned long long pos0 = func_0021C940(0x7000, 0x7200, 0x7FFF0);
+    unsigned long long pos1 = func_0021C940(0x9000, 0x8E00, 0x7FFF0);
+    unsigned long long texUv0 = func_0021C928((offX - half + 0x100) << 4, (0x120 - ROR_TALL) << 4);
+    unsigned long long texUv1 = func_0021C928((half + offX + 0x100) << 4, (ROR_TALL + 0xE0) << 4);
+    unsigned long long rgba = func_0021C8C8(red, green, blue, 0x80, 1.0f);
+    func_002232F0(theStage, func_0021C1A0(pkt, pos0, pos1, texUv0, texUv1, rgba));
 }
 
 extern "C" void keyHoleZoom(MagLifeFadeKeyHole *self, float theMagnify, int theCount)
@@ -180,35 +180,35 @@ extern "C" void keyHoleZoom(MagLifeFadeKeyHole *self, float theMagnify, int theC
 }
 
 
-extern "C" void windowGetCharMetrics(MagLifeWindow *self, int ch, int *b, int *c, int *d)
+extern "C" void windowGetCharMetrics(MagLifeWindow *self, int ch, int *outOffsetX, int *outWidth, int *outAdvance)
 {
 #line 43
     ASSERT_S(self->m_fntman, FNTMAN);
-    fntGetCharMetrics(self->m_fntman, ch, b, c, d);
+    fntGetCharMetrics(self->m_fntman, ch, outOffsetX, outWidth, outAdvance);
 }
 
 
-extern "C" void windowSetProportional(MagLifeWindow *self, int a)
+extern "C" void windowSetProportional(MagLifeWindow *self, int enabled)
 {
 #line 49
     ASSERT_S(self->m_fntman, FNTMAN);
-    self->m_fntman->m_useProp = a != 0;
+    self->m_fntman->m_useProp = enabled != 0;
 }
 
 
-extern "C" void windowSetFixedStep(MagLifeWindow *self, int a)
+extern "C" void windowSetFixedStep(MagLifeWindow *self, int step)
 {
 #line 55
     ASSERT_S(self->m_fntman, FNTMAN);
-    self->m_fntman->m_fixedStep = a;
+    self->m_fntman->m_fixedStep = step;
 }
 
 
-extern "C" void windowSetPropStep(MagLifeWindow *self, int a)
+extern "C" void windowSetPropStep(MagLifeWindow *self, int step)
 {
 #line 61
     ASSERT_S(self->m_fntman, FNTMAN);
-    self->m_fntman->m_propStep = a;
+    self->m_fntman->m_propStep = step;
 }
 
 
@@ -226,71 +226,71 @@ void MagLifeWindow::initSize(int theW, int theH)
 }
 
 
-extern "C" void windowFadeIn(MagLifeWindow *self, int a1, int a2, int a3)
+extern "C" void windowFadeIn(MagLifeWindow *self, int duration, int startAlpha, int endAlpha)
 {
-    if (0 == a1 || a1 < 0) {
-        a1 = 1;
+    if (0 == duration || duration < 0) {
+        duration = 1;
     }
-    if (0 > a2) {
-        a2 = self->m_alpha;
+    if (0 > startAlpha) {
+        startAlpha = self->m_alpha;
     }
-    if (((bool)(a3 <= 0))) {
-        a3 = 1;
+    if (((bool)(endAlpha <= 0))) {
+        endAlpha = 1;
     }
-    if (a2 < 0) {
-        a2 = 0;
+    if (startAlpha < 0) {
+        startAlpha = 0;
     }
-    if (a3 > 0x80) {
-        a3 = 0x80;
+    if (endAlpha > 0x80) {
+        endAlpha = 0x80;
     }
-    if (a2 >= 0x80) {
-        a2 = 0x7F;
+    if (startAlpha >= 0x80) {
+        startAlpha = 0x7F;
     }
-    self->m_fade_time = a1;
-    if (a3 <= a2) {
-        a3 = a2 + 1;
+    self->m_fade_time = duration;
+    if (endAlpha <= startAlpha) {
+        endAlpha = startAlpha + 1;
     }
 
-    float f1 = (float)a2;
-    float f2 = (float)a3;
-    self->m_fade_alpha = f1;
-    self->m_fade_max = f2;
-    self->m_fade_min = f1;
-    self->m_fade_step = (f2 - f1) / ((float)a1);
+    float minAlpha = (float)startAlpha;
+    float maxAlpha = (float)endAlpha;
+    self->m_fade_alpha = minAlpha;
+    self->m_fade_max = maxAlpha;
+    self->m_fade_min = minAlpha;
+    self->m_fade_step = (maxAlpha - minAlpha) / ((float)duration);
 }
 
-extern "C" void windowFadeOut(MagLifeWindow *self, int a1, int a2, int a3)
+extern "C" void windowFadeOut(MagLifeWindow *self, int duration, int minAlpha, int startAlpha)
 {
-    bool durationPositive = a1 > 0;
-    if (a2 < 0) {
-        a2 = 0;
+    bool durationPositive = duration > 0;
+    if (minAlpha < 0) {
+        minAlpha = 0;
     }
     if (!durationPositive) {
-        a1 = 1;
+        duration = 1;
     }
-    if (a3 < 0) {
-        a3 = self->m_alpha;
+    if (startAlpha < 0) {
+        startAlpha = self->m_alpha;
     }
-    if (a3 <= 0) {
-        a3 = 1;
+    if (startAlpha <= 0) {
+        startAlpha = 1;
     }
-    if (a2 >= 0x80) {
-        a2 = 0x7F;
+    if (minAlpha >= 0x80) {
+        minAlpha = 0x7F;
     }
-    if (a3 > 0x80) {
-        a3 = 0x80;
+    if (startAlpha > 0x80) {
+        startAlpha = 0x80;
     }
-    if (a2 >= a3) {
-        a3 = a2 + 1;
+    if (minAlpha >= startAlpha) {
+        startAlpha = minAlpha + 1;
     }
 
-    float f1 = (float)a2;
-    float f0 = (float)a3;
-    self->m_fade_time = a1;
-    self->m_fade_min = f1;
-    self->m_fade_alpha = f0;
-    self->m_fade_max = f0;
-    self->m_fade_step = (f1 - f0) / (float)a1;
+    float minAlphaF = (float)minAlpha;
+    float maxAlphaF = (float)startAlpha;
+    self->m_fade_time = duration;
+    self->m_fade_min = minAlphaF;
+    self->m_fade_alpha = maxAlphaF;
+    self->m_fade_max = maxAlphaF;
+    self->m_fade_step = (minAlphaF - maxAlphaF) / (float)duration;
 }
 
 extern "C" void live__13MagLifeWindow(MagLifeWindow *self)
@@ -307,20 +307,20 @@ extern "C" void render__13MagLifeWindowP20tag_I3dRenderStage_s(MagLifeWindow *se
         return;
     }
 
-    int x = (int)self->m_pos.m_x;
-    int y = (int)self->m_pos.m_y;
-    int z = (int)self->m_pos.m_z;
+    int posX = (int)self->m_pos.m_x;
+    int posY = (int)self->m_pos.m_y;
+    int posZ = (int)self->m_pos.m_z;
 
     if (self->m_fade_time >= 0) {
         if (self->m_fade_time == 0) {
-            float v;
+            float targetAlpha;
             if (self->m_fade_step <= 0.0f) {
-                v = self->m_fade_min;
+                targetAlpha = self->m_fade_min;
             } else {
-                v = self->m_fade_max;
+                targetAlpha = self->m_fade_max;
             }
-            self->m_alpha = (int)v;
-            self->m_fade_alpha = v;
+            self->m_alpha = (int)targetAlpha;
+            self->m_fade_alpha = targetAlpha;
             self->m_fade_step = 0.0f;
         } else {
             self->m_fade_alpha += self->m_fade_step;
@@ -335,31 +335,31 @@ extern "C" void render__13MagLifeWindowP20tag_I3dRenderStage_s(MagLifeWindow *se
         self->m_fade_time--;
     }
 
-    Arg223558 q;
-    q.unk00 = 60000.0f;
-    q.unk04 = &self->m_font_tex;
-    q.unk08 = 1;
-    q.unk0C = 0;
-    q.unk10 = 0;
-    q.unk14 = 0;
-    I3dRenderNode *tex = func_00223558(theStage, &q);
+    Arg223558 renderArg;
+    renderArg.unk00 = 60000.0f;
+    renderArg.unk04 = &self->m_font_tex;
+    renderArg.unk08 = 1;
+    renderArg.unk0C = 0;
+    renderArg.unk10 = 0;
+    renderArg.unk14 = 0;
+    I3dRenderNode *tex = func_00223558(theStage, &renderArg);
     func_00223228(theStage, tex);
     unsigned long long *pkt = func_00223298(theStage, 950.0f);
     pkt = func_0021B550(pkt, 0x3B, 0x8000ULL);
     pkt = func_0021B550(pkt, 0x47, 0x31003ULL);
     pkt = func_0021B550(pkt, 0x42, 0x44ULL);
     pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
-    int iz = z << 4;
-    unsigned long long v0 = func_0021C940((x + 0x700) << 4, (y + 0x720) << 4, iz);
-    unsigned long long v1 = func_0021C940((x + self->m_w + 0x700) << 4, (y + self->m_h + 0x720) << 4, iz);
+    int depthZ = posZ << 4;
+    unsigned long long pos0 = func_0021C940((posX + 0x700) << 4, (posY + 0x720) << 4, depthZ);
+    unsigned long long pos1 = func_0021C940((posX + self->m_w + 0x700) << 4, (posY + self->m_h + 0x720) << 4, depthZ);
 #ifdef ROR_ENHANCE
-    v0 = func_0021C940(ror_wide_x((x + 0x700) << 4), (y + 0x720) << 4, iz);
-    v1 = func_0021C940(ror_wide_x((x + self->m_w + 0x700) << 4), (y + self->m_h + 0x720) << 4, iz);
+    pos0 = func_0021C940(ror_wide_x((posX + 0x700) << 4), (posY + 0x720) << 4, depthZ);
+    pos1 = func_0021C940(ror_wide_x((posX + self->m_w + 0x700) << 4), (posY + self->m_h + 0x720) << 4, depthZ);
 #endif
-    unsigned long long uv0 = func_0021C928(self->m_tex_u0 << 4, self->m_tex_v0 << 4);
-    unsigned long long uv1 = func_0021C928(self->m_tex_u1 << 4, self->m_tex_v1 << 4);
+    unsigned long long texUv0 = func_0021C928(self->m_tex_u0 << 4, self->m_tex_v0 << 4);
+    unsigned long long texUv1 = func_0021C928(self->m_tex_u1 << 4, self->m_tex_v1 << 4);
     unsigned long long rgba = func_0021C8C8(self->m_red, self->m_green, self->m_blue, self->m_alpha, 1.0f);
-    func_002232F0(theStage, func_0021C1A0(pkt, v0, v1, uv0, uv1, rgba));
+    func_002232F0(theStage, func_0021C1A0(pkt, pos0, pos1, texUv0, texUv1, rgba));
 }
 
 extern "C" void windowGetPosXY(MagLifeWindow *self, int *theX, int *theY)
@@ -381,7 +381,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/maglifewindow", D_002ED328);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifewindow", D_002ED340);
 
-extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const char *theStr, int arg4)
+extern "C" void windowDrawText(MagLifeWindow *self, int startX, int startY, const char *theStr, int colorIdx)
 {
 #line 319
     ASSERT_S(self->m_fntman, FNTMAN);
@@ -394,38 +394,38 @@ extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const ch
 #line 323
     ASSERT_S(self->m_buf_h > 0, "m_buf_h > 0");
 
-    const char *p = theStr;
-    fntSetTextColor(self->m_fntman, arg4 * 4);
+    const char *cursor = theStr;
+    fntSetTextColor(self->m_fntman, colorIdx * 4);
 
     int lineOff[10];
-    int ox, w, sp38;
+    int charOffX, charW, charAdvance;
     int ch;
-    int center = (*p == 0x11);
+    int center = (*cursor == 0x11);
     for (int i = 9; i >= 0; i--) {
         lineOff[i] = 0;
     }
 
     if (center) {
-        int c = (unsigned char)*p;
-        if (*p != '\0') {
-            int *lp = lineOff;
+        int byteCh = (unsigned char)*cursor;
+        if (*cursor != '\0') {
+            int *linePtr = lineOff;
             for (;;) {
-                ch = c;
-                p++;
+                ch = byteCh;
+                cursor++;
                 if (((unsigned int)(ch - 0x81) < 0x1FU) || ((unsigned int)(ch - 0xE0) < 0x1DU)) {
-                    ch = (ch << 8) | (unsigned char)*p;
-                    p++;
+                    ch = (ch << 8) | (unsigned char)*cursor;
+                    cursor++;
                 }
-                fntGetCharMetrics(self->m_fntman, ch, &ox, &w, &sp38);
-                c = ox + w;
+                fntGetCharMetrics(self->m_fntman, ch, &charOffX, &charW, &charAdvance);
+                byteCh = charOffX + charW;
                 if (ch == '\n') {
-                    lp++;
+                    linePtr++;
                 } else if (ch != 0x11) {
-                    *lp += c;
+                    *linePtr += byteCh;
                 }
-                char t = *p;
-                c = (unsigned char)*p;
-                if (t == '\0') {
+                char nextByte = *cursor;
+                byteCh = (unsigned char)*cursor;
+                if (nextByte == '\0') {
                     break;
                 }
             }
@@ -438,95 +438,95 @@ extern "C" void windowDrawText(MagLifeWindow *self, int arg1, int arg2, const ch
         }
     }
 
-    p = theStr;
-    int y = arg2;
-    int x = arg1 + lineOff[0];
-    int c = (unsigned char)*p;
-    if (*p != '\0') {
-        int *lp = lineOff;
+    cursor = theStr;
+    int drawY = startY;
+    int drawX = startX + lineOff[0];
+    int byteCh = (unsigned char)*cursor;
+    if (*cursor != '\0') {
+        int *linePtr = lineOff;
         for (;;) {
-            char b = c;
-            ch = b & 0xFF;
-            p++;
+            char chByte = byteCh;
+            ch = chByte & 0xFF;
+            cursor++;
             if (((unsigned int)(ch - 0x81) < 0x1FU) || ((unsigned int)(ch - 0xE0) < 0x1DU)) {
-                ch = (ch << 8) | (unsigned char)*p;
-                p++;
+                ch = (ch << 8) | (unsigned char)*cursor;
+                cursor++;
             }
-            fntGetCharMetrics(self->m_fntman, ch, &ox, &w, &sp38);
-            int oxVal = ox;
+            fntGetCharMetrics(self->m_fntman, ch, &charOffX, &charW, &charAdvance);
+            int oxVal = charOffX;
             if (ch == '\n') {
-                lp++;
-                y += self->m_ch_h;
-                x = arg1 + *lp;
+                linePtr++;
+                drawY += self->m_ch_h;
+                drawX = startX + *linePtr;
             } else if (ch == 0x11) {
             } else if (ch >= 0x20) {
-                if (self->m_buf_w < x + w + sp38) {
-                    lp++;
-                    x = *lp;
-                    y += self->m_ch_h;
+                if (self->m_buf_w < drawX + charW + charAdvance) {
+                    linePtr++;
+                    drawX = *linePtr;
+                    drawY += self->m_ch_h;
                 }
 #line 462
                 ASSERT_S(self->m_buf_h > 0, "m_buf_h > 0");
-                if (self->m_buf_h < y + self->m_ch_h) {
-                    fntScroll(self->m_fntman, y + self->m_ch_h - self->m_buf_h);
-                    y -= self->m_ch_h;
-                    if (y < 0) {
-                        y = 0;
+                if (self->m_buf_h < drawY + self->m_ch_h) {
+                    fntScroll(self->m_fntman, drawY + self->m_ch_h - self->m_buf_h);
+                    drawY -= self->m_ch_h;
+                    if (drawY < 0) {
+                        drawY = 0;
                     }
                 }
-                fntDrawGlyph(self->m_fntman, x - oxVal, y, ch);
-                x = x + w + sp38;
+                fntDrawGlyph(self->m_fntman, drawX - oxVal, drawY, ch);
+                drawX = drawX + charW + charAdvance;
             }
-            char t = *p;
-            c = (unsigned char)*p;
-            if (t == '\0') {
+            char nextByte = *cursor;
+            byteCh = (unsigned char)*cursor;
+            if (nextByte == '\0') {
                 break;
             }
         }
     }
-    self->m_cursorX = x;
-    self->m_cursorY = y;
+    self->m_cursorX = drawX;
+    self->m_cursorY = drawY;
 }
 
-extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int arg2)
+extern "C" void windowAddText(MagLifeWindow *self, const char *theStr, int colorIdx)
 {
 #line 503
     ASSERT_S(self->m_fntman, FNTMAN);
-    const char *p = theStr;
-    fntSetTextColor(self->m_fntman, arg2 * 4);
-    int x = self->m_cursorX;
-    int y = self->m_cursorY;
-    while (*p != '\0') {
-        int w = 0;
-        char c = *p;
-        int ch = c;
-        p++;
+    const char *cursor = theStr;
+    fntSetTextColor(self->m_fntman, colorIdx * 4);
+    int drawX = self->m_cursorX;
+    int drawY = self->m_cursorY;
+    while (*cursor != '\0') {
+        int charW = 0;
+        char chByte = *cursor;
+        int ch = chByte;
+        cursor++;
         if (((unsigned int)(ch - 0x81) < 0x1FU) || ((unsigned int)(ch - 0xE0) < 0x1DU)) {
-            w = self->m_ch_w;
-            ch = ((ch & 0xFF) << 8) | (unsigned char)*p;
-            p++;
+            charW = self->m_ch_w;
+            ch = ((ch & 0xFF) << 8) | (unsigned char)*cursor;
+            cursor++;
         } else if (ch == '\n') {
-            x = 0;
-            y += self->m_ch_h;
+            drawX = 0;
+            drawY += self->m_ch_h;
         } else if (ch != '\r') {
-            w = self->m_ch_w / 2;
+            charW = self->m_ch_w / 2;
         }
-        if (self->m_buf_w < x + w) {
-            x = 0;
-            y += self->m_ch_h;
+        if (self->m_buf_w < drawX + charW) {
+            drawX = 0;
+            drawY += self->m_ch_h;
         }
-        if (self->m_buf_h < y + self->m_ch_h) {
-            int dy = self->m_buf_h - (y + self->m_ch_h);
-            y += dy;
-            fntScroll(self->m_fntman, dy);
+        if (self->m_buf_h < drawY + self->m_ch_h) {
+            int scrollDy = self->m_buf_h - (drawY + self->m_ch_h);
+            drawY += scrollDy;
+            fntScroll(self->m_fntman, scrollDy);
         }
         if (ch >= 0x20) {
-            fntDrawGlyph(self->m_fntman, x, y, ch);
-            x += w;
+            fntDrawGlyph(self->m_fntman, drawX, drawY, ch);
+            drawX += charW;
         }
     }
-    self->m_cursorX = x;
-    self->m_cursorY = y;
+    self->m_cursorX = drawX;
+    self->m_cursorY = drawY;
 }
 
 void MagLifeWindow::setFontManager(FntCanvas *thefontManager)
