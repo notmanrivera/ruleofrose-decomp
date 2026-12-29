@@ -18,7 +18,7 @@ extern int (TskSnd::* const s_sndTaskNoopFunc)(int, int);
 extern GamTaskMan g_gamTaskMan;
 struct SndMan;
 extern "C" int sndGetStreamState(SndMan *, int);
-static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
+static inline GamSndMan *getSnd(GamMan *gamMan) { return (GamSndMan *)gamMan->m_snd; }
 
 extern "C" void func_001F8FB8(void) {
 }
@@ -91,38 +91,38 @@ int TskSnd::exec(int, int, void *)
 
 void TskSnd::term()
 {
-    int temp_a2;
+    int targetVol;
     int off = 0x18E00;
 
     if (m_mode == 2) {
-        temp_a2 = m_val84;
-        gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0xD, temp_a2, temp_a2, 0, -1);
+        targetVol = m_val84;
+        gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0xD, targetVol, targetVol, 0, -1);
     }
 }
 
 extern "C" float sndFadeGetRatio(TskSnd *self)
 {
-    float var_f0;
-    int temp_v0;
+    float fadeRatio;
+    int maxCnt;
 
-    temp_v0 = self->m_maxCnt;
-    var_f0 = 0.0f;
-    if (temp_v0 > 0) {
-        var_f0 = (float) self->m_cnt / (float) temp_v0;
+    maxCnt = self->m_maxCnt;
+    fadeRatio = 0.0f;
+    if (maxCnt > 0) {
+        fadeRatio = (float) self->m_cnt / (float) maxCnt;
     }
-    return var_f0;
+    return fadeRatio;
 }
 
 extern "C" int tskSndFade(TskSnd *self)
 {
     switch (self->m_state) {
     case 0x64: {
-        float t = sndFadeGetRatio(self);
-        float inv = 1.0f - t;
+        float ratio = sndFadeGetRatio(self);
+        float inv = 1.0f - ratio;
         self->m_cnt++;
-        int v1 = (int)((float)self->m_val84 * t + (float)self->m_startL * inv);
-        int v2 = (int)((float)self->m_val88 * t + (float)self->m_startR * inv);
-        return (self->*(self->m_func2C))(v1, v2);
+        int volLeft = (int)((float)self->m_val84 * ratio + (float)self->m_startL * inv);
+        int volRight = (int)((float)self->m_val88 * ratio + (float)self->m_startR * inv);
+        return (self->*(self->m_func2C))(volLeft, volRight);
     }
     case 0x65:
         return 1;
@@ -131,20 +131,20 @@ extern "C" int tskSndFade(TskSnd *self)
     }
 }
 
-extern "C" int sndFadeSe(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeSe(TskSnd *self, int volLeft, int volRight)
 {
-    if (arg1 == 0 && arg2 == 0) {
+    if (volLeft == 0 && volRight == 0) {
         gamSndSeMessage(getSnd(&g_gamMan), self->m_id, 1, 0);
     }
-    if (gamSndSetSeVolume(getSnd(&g_gamMan), self->m_id, self->m_hnd, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
+    if (gamSndSetSeVolume(getSnd(&g_gamMan), self->m_id, self->m_hnd, volLeft, volRight) != 0 && self->m_cnt <= self->m_maxCnt) {
         return 0;
     }
     return 1;
 }
 
-extern "C" int sndFadeStream(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeStream(TskSnd *self, int volLeft, int volRight)
 {
-    if (arg1 == 0 && arg2 == 0) {
+    if (volLeft == 0 && volRight == 0) {
         if (self->m_fadeMode != 0) {
             gamSndStreamMessage(getSnd(&g_gamMan), self->m_id, 0x17, 0);
         } else {
@@ -152,40 +152,40 @@ extern "C" int sndFadeStream(TskSnd *self, int arg1, int arg2)
         }
         return 1;
     }
-    if (gamSndSetStreamVolume(getSnd(&g_gamMan), self->m_id, self->m_hnd, arg1, arg2) != 0 && self->m_cnt <= self->m_maxCnt) {
+    if (gamSndSetStreamVolume(getSnd(&g_gamMan), self->m_id, self->m_hnd, volLeft, volRight) != 0 && self->m_cnt <= self->m_maxCnt) {
         return 0;
     }
     return 1;
 }
 
-extern "C" int sndFadeMaster(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeMaster(TskSnd *self, int volLeft, int volRight)
 {
     int off = 0x18E00;
 
-    gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0xD, arg1, arg2, 0, -1);
+    gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0xD, volLeft, volRight, 0, -1);
     return self->m_cnt > self->m_maxCnt;
 }
 
-extern "C" int sndFadeSeMaster(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeSeMaster(TskSnd *self, int volLeft, int volRight)
 {
     int off = 0x18E00;
 
-    gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0xE, arg1, arg2, 0, -1);
+    gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0xE, volLeft, volRight, 0, -1);
     return self->m_cnt > self->m_maxCnt;
 }
 
-extern "C" int sndFadeStreamMaster(TskSnd *self, int arg1, int arg2)
+extern "C" int sndFadeStreamMaster(TskSnd *self, int volLeft, int volRight)
 {
     int off = 0x18E00;
 
-    gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0xF, arg1, arg2, 0, -1);
+    gamSndCommand((GamSndMan *)((int)&g_gamMan + off), 0xF, volLeft, volRight, 0, -1);
     return self->m_cnt > self->m_maxCnt;
 }
 
-extern "C" int sndFadeGetTarget(TskSnd *self, int *arg1, int *arg2)
+extern "C" int sndFadeGetTarget(TskSnd *self, int *outLeft, int *outRight)
 {
-    *arg1 = self->m_val84;
-    *arg2 = self->m_val88;
+    *outLeft = self->m_val84;
+    *outRight = self->m_val88;
     return 0;
 }
 
@@ -227,10 +227,10 @@ extern "C" int func_001F97C0()
     return 1;
 }
 
-extern "C" void taskAddFrameFunc(int arg0, int arg1)
+extern "C" void taskAddFrameFunc(int funcPtr, int prioOffset)
 {
-    int prio = g_gamTaskMan.m_base.m_stepCount + arg1;
-    CmnITask *task = new TskGenFrameFunc(1, (void *)arg0, 0);
+    int prio = g_gamTaskMan.m_base.m_stepCount + prioOffset;
+    CmnITask *task = new TskGenFrameFunc(1, (void *)funcPtr, 0);
     taskAdd(&g_gamTaskMan, 1, prio, 1, 0, task, 0, 0, 1);
 }
 
