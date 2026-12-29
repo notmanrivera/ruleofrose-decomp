@@ -372,22 +372,18 @@ void gfx_skip_drawing(bool skip)
     g_vif_stage.post(std::move(job));
 }
 
-// A place in the batch for a packet.
-static uint32_t *packet(int path, uint32_t qwords)
+// A packet into the batch, in two parts where VU1's memory starts over.
+static void packet(int path, const void *data, uint32_t qwords, const void *rest = nullptr, uint32_t more = 0)
 {
-    if (g_smooth.whole) {
-        std::vector<uint32_t> &data = g_smooth.now.data;
-        const uint32_t at = (uint32_t)data.size();
-        g_smooth.now.packets.push_back(Packet{path, at, qwords, g_smooth.from});
-        data.resize(at + 4 * qwords);
-        return data.data() + at;
-    }
-    if (g_batch.data.size() > 0x10000 || (Stage::inline_jobs && !g_batch.packets.empty()))
+    if (!g_smooth.whole && (g_batch.data.size() > 0x10000 || (Stage::inline_jobs && !g_batch.packets.empty())))
         send_batch();
-    const uint32_t at = (uint32_t)g_batch.data.size();
-    g_batch.packets.push_back(Packet{path, at, qwords});
-    g_batch.data.resize(at + 4 * qwords);
-    return g_batch.data.data() + at;
+    std::vector<uint32_t> &to = g_smooth.whole ? g_smooth.now.data : g_batch.data;
+    (g_smooth.whole ? g_smooth.now.packets : g_batch.packets)
+        .push_back(Packet{path, (uint32_t)to.size(), qwords + more, g_smooth.whole ? g_smooth.from : 0});
+    const uint32_t *const p = (const uint32_t *)data, *const q = (const uint32_t *)rest;
+    to.insert(to.end(), p, p + 4 * qwords);
+    if (more)
+        to.insert(to.end(), q, q + 4 * more);
 }
 
 // The same for a picture's: it stays where it is.
@@ -423,21 +419,32 @@ void gfx_restart_threads()
     gs_restart_threads();
 }
 
-void gif_send(const void *data, uint32_t qwords)
+// What `job` has as its data, for the GIF.
+static void gif_send(Job &&job)
 {
-    Job job = g_vif_stage.take();
-    job.data.assign((const uint32_t *)data, (const uint32_t *)data + 4 * qwords);
+    job.packets.clear();
     job.run = [](Job &j) {
         const uint32_t n = (uint32_t)(j.data.size() / 4);
-        memcpy(packet(3, n), j.data.data(), 16 * n);
         if (g_smooth.on) {          // the frame's too: the clearing of its buffer
             Frame &f = g_smooth.now;
             f.packets.push_back(Packet{3, (uint32_t)f.data.size(), n});
             f.data.insert(f.data.end(), j.data.begin(), j.data.end());
         }
         send_batch();
+        // As it is: a film's picture is a megabyte.
+        Job then = g_gs_stage.take();
+        then.data.swap(j.data);
+        then.packets.push_back(Packet{3, 0, n});
+        then.run = [](Job &k) { run_packets(k.packets, k.data, k.pictures); };
+        g_gs_stage.post(std::move(then));
     };
     g_vif_stage.post(std::move(job));
+}
+void gif_send(const void *data, uint32_t qwords)
+{
+    Job job = g_vif_stage.take();
+    job.data.assign((const uint32_t *)data, (const uint32_t *)data + 4 * qwords);
+    gif_send(std::move(job));
 }
 
 void gfx_read_image(void *out, uint32_t size)
@@ -537,9 +544,7 @@ static void kick(Vu &, uint32_t quadword)
     }
     n = std::min(n, all);
     const uint32_t from = quadword % all, part = std::min(n, all - from);
-    uint32_t *to = packet(1, n);
-    memcpy(to, g_vu1_mem + 16 * from, 16 * part);
-    memcpy(to + 4 * part, g_vu1_mem, 16 * (n - part));
+    packet(1, g_vu1_mem + 16 * from, part, g_vu1_mem, n - part);
 }
 
 static void run_vu1(uint32_t pc)
@@ -751,7 +756,7 @@ static void vif1(const std::vector<uint32_t> &data, const std::vector<Packet> &r
                 break;
             }
             const uint32_t n = std::min(4 * (imm ? imm : 65536), left);
-            memcpy(packet(2, n / 4), w, n / 4 * 16);
+            packet(2, w, n / 4);
             w += n;
             break;
         }
@@ -807,6 +812,10 @@ void dma_chain(int channel, uint32_t tag, bool tte)
 {
     Job job = g_vif_stage.take();
     std::vector<uint32_t> &data = job.data;
+    // As large as the last one from the start: or it grows by doubling, and copies itself each time.
+    static size_t usual[3];
+    if (data.capacity() < usual[channel])
+        data.reserve(usual[channel] + usual[channel] / 8);
     uint32_t stack[2];
     int depth = 0;
     for (int n = 0; n < 1000000; n++) {
@@ -869,6 +878,7 @@ void dma_chain(int channel, uint32_t tag, bool tte)
             break;
         tag = next;
     }
+    usual[channel] = data.size();
     if (channel == 1) {
         job.run = [](Job &j) {
             g_smooth.whole = g_smooth.on;
@@ -883,7 +893,8 @@ void dma_chain(int channel, uint32_t tag, bool tte)
         };
         g_vif_stage.post(std::move(job));
     } else {
-        gif_send(data.data(), (uint32_t)(data.size() / 4));
+        data.resize(data.size() / 4 * 4);
+        gif_send(std::move(job));
     }
 }
 
