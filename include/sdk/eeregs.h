@@ -1,0 +1,100 @@
+// The EE's memory-mapped registers that Sony's libraries (src/sdk) write.
+// PS2 only: the port has its own version of each library.
+#ifndef SDK_EEREGS_H
+#define SDK_EEREGS_H
+
+#include "target.h"
+
+#define EE_REG32(address) ((volatile unsigned int *)EE_REGISTER(address))
+#define EE_REG64(address) ((volatile unsigned long *)EE_REGISTER(address))
+
+// The DMA controller.
+#define D_CTRL EE_REG32(0x1000E000)
+#define D_STAT EE_REG32(0x1000E010)
+#define D_PCR EE_REG32(0x1000E020)
+#define D_SQWC EE_REG32(0x1000E030)
+#define D_RBSR EE_REG32(0x1000E040)
+#define D_RBOR EE_REG32(0x1000E050)
+#define D_STADR EE_REG32(0x1000E060)
+#define D_ENABLER EE_REG32(0x1000F520)
+#define D_ENABLEW EE_REG32(0x1000F590)
+
+#define D1_CHCR EE_REG32(0x10009000)
+#define D1_MADR EE_REG32(0x10009010)
+#define D1_QWC EE_REG32(0x10009020)
+#define D1_TADR EE_REG32(0x10009030)
+#define D2_CHCR EE_REG32(0x1000A000)
+#define D2_MADR EE_REG32(0x1000A010)
+#define D2_QWC EE_REG32(0x1000A020)
+#define D2_TADR EE_REG32(0x1000A030)
+#define CHCR_STR 0x100
+
+// Gives a channel a pointer as the DMA controller wants it: the scratchpad is bit 31.
+#define SET_DMA_ADDRESS(madr, p) \
+    if (((unsigned int)(p) & 0x70000000) == 0x70000000) { \
+        *(madr) = ((unsigned int)(p) & 0x0FFFFFFF) | 0x80000000; \
+    } else { \
+        *(madr) = (unsigned int)(p) & 0x0FFFFFFF; \
+    }
+
+#define GIF_CTRL EE_REG32(0x10003000)
+#define GIF_STAT EE_REG32(0x10003020)
+#define VIF1_STAT EE_REG32(0x10003C00)
+#define VIF1_FBRST EE_REG32(0x10003C10)
+#define VIF1_FIFO ((volatile u_long128 *)EE_REGISTER(0x10005000))
+#define VIF1_ERR EE_REG32(0x10003C20)
+#define VIF0_FIFO ((volatile u_long128 *)EE_REGISTER(0x10004000))
+#define VIF0_STAT EE_REG32(0x10003800)
+#define VIF0_FBRST EE_REG32(0x10003810)
+#define VIF0_ERR EE_REG32(0x10003820)
+#define VIF0_MARK EE_REG32(0x10003830)
+#define VIF0_CYCLE EE_REG32(0x10003840)
+#define VIF0_MODE EE_REG32(0x10003850)
+#define VIF0_NUM EE_REG32(0x10003860)
+#define VIF0_MASK EE_REG32(0x10003870)
+#define VIF0_CODE EE_REG32(0x10003880)
+#define VIF0_ITOPS EE_REG32(0x10003890)
+#define VIF0_ITOP EE_REG32(0x100038D0)
+#define VIF0_R0 EE_REG32(0x10003900)
+#define VIF0_R1 EE_REG32(0x10003910)
+#define VIF0_R2 EE_REG32(0x10003920)
+#define VIF0_R3 EE_REG32(0x10003930)
+#define VIF0_C0 EE_REG32(0x10003940)
+#define VIF0_C1 EE_REG32(0x10003950)
+#define VIF0_C2 EE_REG32(0x10003960)
+#define VIF0_C3 EE_REG32(0x10003970)
+#define VIF1_MARK EE_REG32(0x10003C30)
+#define VIF1_CYCLE EE_REG32(0x10003C40)
+#define VIF1_MODE EE_REG32(0x10003C50)
+#define VIF1_NUM EE_REG32(0x10003C60)
+#define VIF1_MASK EE_REG32(0x10003C70)
+#define VIF1_CODE EE_REG32(0x10003C80)
+#define VIF1_ITOPS EE_REG32(0x10003C90)
+#define VIF1_BASE EE_REG32(0x10003CA0)
+#define VIF1_OFST EE_REG32(0x10003CB0)
+#define VIF1_TOPS EE_REG32(0x10003CC0)
+#define VIF1_ITOP EE_REG32(0x10003CD0)
+#define VIF1_TOP EE_REG32(0x10003CE0)
+#define VIF1_R0 EE_REG32(0x10003D00)
+#define VIF1_R1 EE_REG32(0x10003D10)
+#define VIF1_R2 EE_REG32(0x10003D20)
+#define VIF1_R3 EE_REG32(0x10003D30)
+#define VIF1_C0 EE_REG32(0x10003D40)
+#define VIF1_C1 EE_REG32(0x10003D50)
+#define VIF1_C2 EE_REG32(0x10003D60)
+#define VIF1_C3 EE_REG32(0x10003D70)
+
+// The GS's privileged registers.
+#define GS_REG64(address) ((volatile unsigned long *)GS_REGISTER(address))
+#define GS_PMODE_REG GS_REG64(0x12000000)
+#define GS_SMODE2 GS_REG64(0x12000020)
+#define GS_DISPFB1 GS_REG64(0x12000070)
+#define GS_DISPLAY1 GS_REG64(0x12000080)
+#define GS_DISPFB2 GS_REG64(0x12000090)
+#define GS_DISPLAY2 GS_REG64(0x120000A0)
+#define GS_EXTDATA GS_REG64(0x120000C0)
+#define GS_BGCOLOR GS_REG64(0x120000E0)
+#define GS_CSR_REG GS_REG64(0x12001000)
+#define GS_BUSDIR GS_REG64(0x12001040)
+
+#endif

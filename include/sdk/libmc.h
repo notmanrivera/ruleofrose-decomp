@@ -4,9 +4,13 @@
 #ifndef SDK_LIBMC_H
 #define SDK_LIBMC_H
 
+#ifdef __cplusplus
 #include "ror.h"
 
 extern "C" {
+#else
+#include "target.h"
+#endif
 
 typedef struct {
     unsigned char Resv2;
@@ -69,7 +73,12 @@ int sceMcGetEntSpace(int port, int slot, const char *path);
 int sceMcRename(int port, int slot, const char *org, const char *newname);
 int sceMcGetSlotMax(int port);
 int sceMcSync(int mode, int *cmd, int *result);
+int sceMcChangeThreadPriority(int priority);
+int sceMcSetFileInfo(int port, int slot, const char *name, const sceMcTblGetDir *info, unsigned int valid);
+int sceMcUdCheckNewCard(void);
 
+#ifdef __cplusplus
 }
+#endif
 
 #endif

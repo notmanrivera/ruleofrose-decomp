@@ -31,6 +31,14 @@ typedef struct {
 } sceCdRMode;
 
 typedef struct {
+    unsigned int lsn;               // +0x00
+    unsigned int size;              // +0x04
+    char name[16];                  // +0x08
+    unsigned char date[8];          // +0x18
+    unsigned int flag;              // +0x20
+} sceCdlFILE;                       // 0x24
+
+typedef struct {
     unsigned char stat;             // +0x00
     unsigned char second;           // +0x01: all in BCD
     unsigned char minute;           // +0x02
@@ -55,6 +63,12 @@ int sceCdMmode(int media);
 int sceCdRead(unsigned int lsn, unsigned int sectors, void *buffer, sceCdRMode *mode);
 int sceCdReadClock(sceCdCLOCK *clock);
 int sceCdReadDvdDualInfo(int *on_dual, unsigned int *layer1_start);
+int sceCdLayerSearchFile(sceCdlFILE *file, const char *name, int layer);
+int sceCdSearchFile(sceCdlFILE *file, const char *name);
+void (*sceCdCallback(void (*callback)(int)))(int);
+void (*sceCdPOffCallback(void (*callback)(void *), void *arg))(void *);
+int sceCdInitEeCB(int priority, void *stack, int stack_size);
+int sceCdChgSys(int media);
 int sceCdTrayReq(int request, unsigned int *traycount);
 
 #ifdef __cplusplus

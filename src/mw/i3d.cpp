@@ -2932,7 +2932,8 @@ INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003029F0);
 
 INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_003029F8);
 
-// NON_MATCHING: 328/391 differ, 7 relocs differ, 267 edits
+// NON_MATCHING: 330/403 differ. By hand in part: its two copy loops hold `pref`, and
+// ee-gcc 3.2 drops __builtin_prefetch, so the original had inline assembly there.
 #ifdef NON_MATCHING
 extern void i3dCopyColorQuad(I3dVector theOut, const I3dVector theIn);
 extern void i3dCopyMatrixQuads(I3dMatrix theOut, const I3dMatrix theIn);

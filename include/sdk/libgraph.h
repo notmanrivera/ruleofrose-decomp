@@ -163,13 +163,36 @@ STATIC_ASSERT(sizeof(sceGsDBuff) == 0x230, sceGsDBuff_size);
 
 // The packet sceGsSetDefStoreImage builds (0x70 bytes).
 typedef struct {
-    unsigned char m_unk[0x70];
+    unsigned int vifcode[4];
+    sceGifTag giftag;
+    u_long64 bitbltbuf;
+    long64 bitbltbufaddr;
+    u_long64 trxpos;
+    long64 trxposaddr;
+    u_long64 trxreg;
+    long64 trxregaddr;
+    u_long64 finish;
+    long64 finishaddr;
+    u_long64 trxdir;
+    long64 trxdiraddr;
 } sceGsStoreImage __attribute__((aligned(16)));
 
 // The packet sceGsSetDefLoadImage builds (0x60 bytes).
 typedef struct {
-    unsigned char m_unk[0x60];
+    sceGifTag giftag0;
+    u_long64 bitbltbuf;
+    long64 bitbltbufaddr;
+    u_long64 trxpos;
+    long64 trxposaddr;
+    u_long64 trxreg;
+    long64 trxregaddr;
+    u_long64 trxdir;
+    long64 trxdiraddr;
+    sceGifTag giftag1;
 } sceGsLoadImage __attribute__((aligned(16)));
+
+STATIC_ASSERT(sizeof(sceGsStoreImage) == 0x70, sceGsStoreImage_size);
+STATIC_ASSERT(sizeof(sceGsLoadImage) == 0x60, sceGsLoadImage_size);
 
 // Arguments of sceGsResetGraph / sceGsSetDefDBuff.
 #define SCE_GS_NOINTERLACE 0
@@ -190,7 +213,10 @@ typedef struct {
     short m_interlace;              // +0x00: 1: interlaced
     short m_outMode;                // +0x02
     short m_ffMode;                 // +0x04: 1: frame, 0: field
-} sceGsGParam;
+    short m_version;                // +0x06: the GS's revision (CSR)
+    int (*m_callback)(int);         // +0x08: sceGsSyncVCallback's
+    int m_handler;                  // +0x0C: and its interrupt handler
+} sceGsGParam __attribute__((aligned(8)));
 
 #ifdef __cplusplus
 extern "C" {
@@ -204,7 +230,17 @@ int sceGsSwapDBuff(sceGsDBuff *db, int id);
 int sceGsSyncPath(int mode, unsigned short timeout);
 sceGsGParam *sceGsGetGParam(void);
 int VSync(void);
-int sceGsSyncVCallback(int (*func)(int));
+long64 VSync2(void);
+void SetGsCrt(short interlace, short mode, short frame); // system calls
+int GsGetIMR(void);
+int GsPutIMR(int mask);
+int (*sceGsSyncVCallback(int (*func)(int)))(int);
+int sceGsSyncV(int mode);
+short sceGszbufaddr(short psm, short w, short h);
+int sceGsPutDrawEnv(sceGifTag *giftag);
+int sceGsSetDefDrawEnv(sceGsDrawEnv1 *draw, short psm, short w, short h, short ztest, short zpsm);
+int sceGsSetDefClear(sceGsClear *clear, short ztest, short x, short y, short w, short h, unsigned char r,
+                     unsigned char g, unsigned char b, unsigned char a, unsigned int z);
 int sceGsSetDefStoreImage(sceGsStoreImage *sp, short sbp, short sbw, short spsm, short x,
                           short y, short w, short h);
 int sceGsExecStoreImage(sceGsStoreImage *sp, void *dstaddr);

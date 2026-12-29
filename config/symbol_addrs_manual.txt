@@ -566,9 +566,9 @@ main = 0x002045A8; // type:func size:0x12C
 
 // R30 (RozuRecomp leads, each checked against the disassembly; see notes/research/R30-rozu-names.md).
 // sceCdInitEeCB: creates the thread named "SceCdCallbackThread" (entry func_0024B598), ThreadParam prio/stack/size from a0/a1/a2.
-sceCdInitEeCB = 0x0024B668; // type:func size:0xA0
+sceCdInitEeCB = 0x0024B668; // type:func size:0x9C
 // sceCdSearchFile: sceCdLayerSearchFile(fp, name, 0).
-sceCdSearchFile = 0x0024BD98; // type:func size:0x20
+sceCdSearchFile = 0x0024BD98; // type:func size:0x1C
 // sceMpegSetDecodeMode: stores a1..a3 in priv+0xA8/0xAC/0xB0, read back by sceMpegGetDecodeMode (0x24F920).
 sceMpegSetDecodeMode = 0x0024F908; // type:func size:0x18
 // sceMpegSetDefaultPtsGap / ResetDefaultPtsGap: priv+0x8C flag and the 64-bit gap at +0x90 (zeroed by sceMpegCreate).
@@ -717,9 +717,9 @@ sceneSingleExec = 0x001F76B0; // type:func size:0x30
 // coddog near twins (tools/coddog_donors.py, 2026-12-07), checked instruction by
 // instruction with only relocated fields masked: Arc the Lad: End of Darkness's
 // NTGUI.ELF names sprintf (sdk/libc, called as sprintf(buf, "%s/%s%d%d", ...)
-// by the game) and its KW_MOVIE.DLL names _sceMpegAlalcAlloc (sdk/libmpeg/alalc).
+// by the game) and its KW_MOVIE.DLL names _alalcAlloc (sdk/libmpeg/alalc).
 sprintf = 0x00279C98; // type:func size:0x90
-_sceMpegAlalcAlloc = 0x0024FD50; // type:func size:0x6C
+_alalcAlloc = 0x0024FD50; // type:func size:0x6C
 
 // name: Duet 2026-12 (slot 5 of CmnITask)
 term__9TskAttack = 0x001F9CE8; // type:func size:0x8
@@ -2155,7 +2155,7 @@ i3dTestTriangleShapeModeZero = 0x00231E70; // type:func size:0x1C
 i3dTraverseBvhNode = 0x00231ED0; // type:func size:0x24C
 i3cQueryQueryShape = 0x00232120; // type:func size:0x398
 func_002325D0 = 0x002325D0; // type:func size:0x618
-func_00232BE8 = 0x00232BE8; // type:func size:0x608
+func_00232BE8 = 0x00232BE8; // type:func size:0x5E0
 func_00234390 = 0x00234390; // type:func size:0x568
 func_002348F8 = 0x002348F8; // type:func size:0x158
 // mag/maglifefadekey: MagLifeFader's live() (vtable slot 1, as MagLife declares it).
@@ -6464,3 +6464,112 @@ i3dGetUnitMatrixConstPtr = 0x00237C58; // type:func
 i3dPrintf = 0x00237C68; // type:func
 i3dFlushDataCache = 0x00237CC8; // type:func
 i3dChangeSoundThread = 0x00237CE8; // type:func
+// mw/i3d: functions that nothing calls, each after its neighbour's return (splat joined them; 2026-12-29)
+func_002307C0 = 0x002307C0; // type:func
+i3dLerpQuatShortest = 0x002308F0; // type:func
+i3dSquadQuat = 0x00230C10; // type:func
+i3dVuSquadQuat = 0x00230CF8; // type:func
+func_00231098 = 0x00231098; // type:func
+func_002331C8 = 0x002331C8; // type:func
+i3dDistanceSqLineLine = 0x002338C8; // type:func
+i3dDistanceSqLineRay = 0x00233A58; // type:func
+i3dDistanceSqRayRay = 0x00233DE8; // type:func
+
+// System calls 0x70 and 0x71 (GsGetIMR, GsPutIMR), next to the named iGsPutIMR
+// (0x0025DC30): sceGsResetGraph and sceGsExecStoreImage mask the GS's interrupts with them.
+GsGetIMR = 0x0025DC00; // type:func size:0x10
+GsPutIMR = 0x0025DC20; // type:func size:0x10
+
+// libcdvd's state (src/sdk/libcdvd/cdvd000, 005, 036), named for what the code does with it.
+g_cdDebug = 0x002DC2D0; // size:0x4
+g_cdCallbackThread = 0x002DC2D4; // size:0x4
+g_cdLastScmd = 0x002DC2D8; // size:0x4
+g_cdLastNcmd = 0x002DC2DC; // size:0x4
+g_cdCallbackSema = 0x002DC2E0; // size:0x4
+g_cdInitBusy = 0x002DC2E4; // size:0x4
+g_cdNcmdSema = 0x002DC2E8; // size:0x4
+g_cdScmdSema = 0x002DC2EC; // size:0x4
+g_cdReadySema = 0x002DC2F0; // size:0x4
+g_cdCallbackBusy = 0x002DC2F4; // size:0x4
+g_cdReadFlags = 0x002DC2F8; // size:0x4
+g_cdNcmdBound = 0x002DC2FC; // size:0x4
+g_cdReadyOld = 0x002DC300; // size:0x4
+g_cdInited = 0x002DC304; // size:0x4
+g_cdPowerOffSet = 0x002DC308; // size:0x4
+g_cdSearchBound = 0x002DC30C; // size:0x4
+g_cdReadyBound = 0x002DC310; // size:0x4
+g_cdScmdBound = 0x002DC314; // size:0x4
+g_cdInitBound = 0x002DC318; // size:0x4
+g_cdInitCount = 0x002DC31C; // size:0x4
+g_cdCallbackCode = 0x002DC320; // size:0x4
+g_cdCallbackLast = 0x002DC324; // size:0x4
+g_cdNcmdResult = 0x002DC340; // size:0x80
+g_cdReadArgs = 0x002DC3C0; // size:0x1000
+g_cdReadEnds = 0x002DD3C0; // size:0x90
+g_cdReadPosition = 0x002DD480; // size:0x10
+g_cdNcmdClient = 0x002DD490; // size:0x28
+g_cdScmdResult = 0x002DD4C0; // size:0x440
+g_cdScmdArgs = 0x002DD900; // size:0x440
+g_cdReadyResult = 0x002DDD40; // size:0x100
+g_cdScmdClient = 0x002DDE40; // size:0x28
+g_cdMmodeCommand = 0x002DDE68; // size:0x4
+g_cdMmodeSendSize = 0x002DDE6C; // size:0x4
+g_cdMmodeReceiveSize = 0x002DDE70; // size:0x4
+s_callback = 0x00818680; // size:0x4
+s_callbackGp = 0x00818684; // size:0x4
+s_powerOff = 0x00818688; // size:0x4
+s_powerOffGp = 0x0081868C; // size:0x4
+s_powerOffArg = 0x00818690; // size:0x4
+s_callbackExit = 0x00818694; // size:0x4
+s_callbackParam = 0x00818698; // size:0x30
+s_searchPacket = 0x00818700; // size:0x12C
+s_searchResult = 0x00818840; // size:0x40
+s_searchClient = 0x00818880; // size:0x28
+s_initClient = 0x008188A8; // size:0x28
+s_readyClient = 0x008188D0; // size:0x28
+s_initMode = 0x00818900; // size:0x4
+s_readyMode = 0x00818910; // size:0x4
+
+// libdev, next to sceDevVif0PutErr and sceDevVif1PutErr: each returns the register that those write.
+sceDevVif0GetErr = 0x0025CE80; // type:func size:0x10
+sceDevVif1GetErr = 0x0025D1B0; // type:func size:0x10
+
+// System call 0x6F, the second block of settings that libscf reads after GetOsdConfigParam.
+GetOsdConfigParam2 = 0x0025DBF0; // type:func size:0x10
+// libkernl/cache: the range version of FlushCache, calling _sceSDC with the ends masked to lines.
+SyncDCache = 0x00280C30; // type:func
+
+// libmc's and libscf's state, for the functions that are still asm.
+s_mcCommand = 0x002DDE88; // size:0x4
+s_mcSema = 0x002DDE8C; // size:0x4
+s_mcClient = 0x00818940; // size:0x28
+s_mcParam = 0x008189C0; // size:0x30
+s_mcResult = 0x00819F00; // size:0x40
+s_scfConfig = 0x002DF918; // size:0x8
+
+// libdbc: the names in the messages that the functions print, and its state. dbcPrintf takes a
+// format and arguments and does nothing.
+sceDbcInitSocket = 0x0026A7F0; // type:func size:0xAC
+sceDbcResetSocket = 0x0026A8A0; // type:func size:0xAC
+sceDbcGetDeviceStatus = 0x0026A950; // type:func size:0xAC
+sceDbcSRData = 0x0026AAC0; // type:func size:0x18C
+sceDbcSendData = 0x0026AC50; // type:func size:0x130
+sceDbcSendData3 = 0x0026AF30; // type:func size:0x158
+dbcPrintf = 0x0026B1B0; // type:func size:0x28
+s_dbcStarted = 0x002DF8C0; // size:0x4
+s_dbcClient = 0x00821E40; // size:0x50
+s_dbcPacket = 0x00821F40; // size:0xC0
+s_dbcSema = 0x00824300; // size:0x4
+// libmpeg: static functions that symbols/ has no name for; the names follow their file and use.
+_alalcInit = 0x0024FD18; // type:func
+_alalcMark = 0x0024FD30; // type:func
+_alalcFree = 0x0024FD40; // type:func
+_alalcRest = 0x0024FDC0; // type:func
+_sceMpegDefStopDMA = 0x0024FDD8; // type:func
+_sceMpegDefRestartDMA = 0x0024FE00; // type:func
+// The kernel's calls 18 and 19 (four arguments: with the handler's own data), and their switches.
+AddDmacHandler2 = 0x0025D600; // type:func
+RemoveDmacHandler = 0x0025D610; // type:func
+DisableDmac = 0x0025E210; // type:func
+EnableDmac = 0x0025E278; // type:func
+flushBuf = 0x00258BA0; // type:func

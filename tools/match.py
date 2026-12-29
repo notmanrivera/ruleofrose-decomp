@@ -512,6 +512,15 @@ def disasm(word, pc):
     return rabbitizer.Instruction(word, vram=pc, category=rabbitizer.InstrCategory.R5900).disassemble()
 
 
+def link_fill(size, start, end, rest):
+    """The next object starts at a multiple of up to 64 (newlib's .text at -O2
+    is aligned to 8, libkernl's to 64), so this one can end short of it: the
+    linker fills the gap with zeros. True if `rest`, the game's bytes from the
+    object's end to `end`, are only that; build/ok decides."""
+    gap = end - start - size
+    return 0 < gap < min(64, end & -end) and not any(rest)
+
+
 def compare(name, source=None, extra="", diff=False, sync=True, compiler=None):
     """(whether the whole object matches, the report's lines) for one file.
     Raises CompileError with the compiler's output. Safe to call from
@@ -561,7 +570,7 @@ def compare(name, source=None, extra="", diff=False, sync=True, compiler=None):
         bss_size = bss["sh_size"] if bss is not None else 0
         if ".bss" in rng:
             lo, hi = rng[".bss"]
-            bss_ok = hi is not None and 0 <= (hi - lo) - bss_size < 16
+            bss_ok = hi is not None and (0 <= (hi - lo) - bss_size < 16 or link_fill(bss_size, lo, hi, b""))
             if not bss_ok:
                 moved.add(".bss")
 
@@ -657,10 +666,7 @@ def compare(name, source=None, extra="", diff=False, sync=True, compiler=None):
             ok = False
             emit(f"  .text: {len(gaps)} bytes outside functions differ (first at 0x{start + gaps[0]:08X})")
         end = rng[".text"][1]
-        # An object whose .text is aligned to 8 (newlib's, at -O2) can end 4
-        # bytes short: the linker fills up to the next object.
-        pad = -len(data) % text.header["sh_addralign"]
-        filled = end is not None and pad and len(data) + pad == end - start and not any(rom[end - pad - BASE:end - BASE])
+        filled = end is not None and link_fill(len(data), start, end, rom[start + len(data) - BASE:end - BASE])
         if end is not None and len(data) != end - start and not filled:
             ok = False
             emit(f"  .text size 0x{len(data):X}, original file spans 0x{end - start:X}")

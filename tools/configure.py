@@ -71,11 +71,12 @@ NEWLIB_FLAGS = ("-O2 -g -G0 -fno-builtin -D_FLT_LARGEST_EXPONENT_IS_NORMAL -D_FL
                 f"-I{NEWLIB}/gcc -I{NEWLIB}/libc/include -I{NEWLIB}/libm/common -Wa,-I..")
 
 
-# Sony EE SDK libraries (libvib, libscf, libpad2, libdma, libgraph):
-# C, -O2 -G0, ee-gcc 2.9-991111-01-dtls13010 (16-byte stack saves, short-loop
-# nops, no -g; checked 2026-12-23 on functions across all five libraries).
+# Sony's EE SDK libraries: C, -O2 -G0, ee-gcc 2.9-991111-01-dtls13010
+# (16-byte stack saves, short-loop nops, no -g). The evidence for each library
+# is in notes/SDK_LIBS.md.
 SCE_SDK_COMPILER = "ee-gcc2.9-991111-01-dtls13010"
-SCE_SDK_DIRS = ("sdk/libvib", "sdk/libscf/", "sdk/libpad2", "sdk/libdma/", "sdk/libgraph/")
+SCE_SDK_DIRS = ("sdk/libvib", "sdk/libscf/", "sdk/libpad2", "sdk/libdma/", "sdk/libgraph/",
+                "sdk/libcdvd/", "sdk/libmc/", "sdk/libdev/", "sdk/libipu/", "sdk/libdbc", "sdk/libmpeg/")
 SCE_SDK_FLAGS = "-O2 -G0 -x c -I. -I../include -Wa,-I.."
 
 
@@ -151,7 +152,7 @@ ASFLAGS = "-EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -Iinclude"
 # Section alignment for assembled objects, like the original objects': code
 # files may start at any word (ee-gcc 2.96 aligns .text to 4). A data chunk
 # (.rodata/.data/.bss of one file) gets the largest power of two dividing its
-# start address, up to 8, so it re-aligns correctly after a compiled
+# start address, up to 64, so it re-aligns correctly after a compiled
 # object's unpadded end. Padding between two asm chunks already lives in the
 # earlier chunk's bytes. .sbss is a single asm file at 0x308000; 8 matches
 # the 8-byte type_info objects (__ti*) it holds, which C++ objects declare
@@ -163,7 +164,7 @@ ASM_ALIGN = {".text": 4, ".rodata": 4, ".data": 4, ".bss": 4, ".sbss": 8, ".ctor
 
 
 def chunk_align(addr):
-    return min(8, addr & -addr) if addr else 8
+    return min(64, addr & -addr) if addr else 8
 
 
 def sh(cmd):

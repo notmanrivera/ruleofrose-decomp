@@ -2754,6 +2754,19 @@ def vtable_check_names():
 
 
 @case
+def match_accepts_the_linkers_fill():
+    # 2026-12-29: an object before one aligned to 16 or 64 (libmpeg/error,
+    # libdev) read NOT MATCHING while build/ok was green
+    import match
+    assert match.link_fill(0x210, 0x253F98, 0x2541B0, bytes(8))
+    assert match.link_fill(0x718, 0x25CD90, 0x25D4C0, bytes(0x18))
+    assert not match.link_fill(0x210, 0x253F98, 0x2541B0, b"\1" + bytes(7)), "code is left out"
+    assert not match.link_fill(0x210, 0x253F98, 0x2541A8, b""), "no gap"
+    assert not match.link_fill(0x208, 0x253F98, 0x2541B0, bytes(16)), "a gap as long as the alignment"
+    assert not match.link_fill(0x220, 0x253F98, 0x2541B0, b""), "too long"
+
+
+@case
 def virtual_check_views():
     # the views' slots and argument kinds come from the `virtual` lines of src/
     _gen_link()

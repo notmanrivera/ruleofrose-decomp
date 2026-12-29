@@ -51,18 +51,25 @@ BSS = (0x00308100, 0x00828E94)
 # (sndTakeStreamSlot), so its .bss is s_buf[2][0x40400] at 0x668980, which ends at
 # 0x6E9180, 0x80 before rxmpeg's first symbol.
 # rx/ (found decompiling it, notes/RX.md): filehost's one buffer is gPrefix[256],
-# and so is filehdd's; rxgsvs has two words, and what follows is libcdvd's.
+# and so is filehdd's; rxgsvs has two words, and what follows is libcdvd's
+# (aligned to 64: from 0x818680).
 MANUAL_BSS = {0x0017F0D0: 0x00668980, 0x001809D8: 0x006E9180,
-              0x00246840: 0x007DFB50, 0x00248018: 0x007F1DC0, 0x0024B490: 0x00818648}
+              0x00246840: 0x007DFB50, 0x00248018: 0x007F1DC0, 0x0024B490: 0x00818680}
 # The same for .data. The 0x20 bytes at 0x298EE0 are the WrdSrv object that
 # unk/WrdSrv constructs (wrdSrvInitTerm), so rxmpeg's .data starts after them.
 # rx/: rxdebug's font ends at 0x2DC1B0, where a word that eight files read is
 # (rxFileDebug's, so rxfile's), and its first word is after the four memory
 # hooks that rxsys sets (0x2DBE8C..0x2DBE98); rxthsync has the four words that it sets, and
 # rxgsvs's last one is at 0x2DC290.
+# Sony's libraries (sdk/): the .data of the first object of each starts with its
+# version string ("PsIIlibdma  3000", 16 characters without a NUL).
 MANUAL_DATA = {0x001809D8: 0x00298F00, 0x00242AA8: 0x002DBEA0, 0x002433E8: 0x002DC1B0,
                0x00246318: 0x002DC1B4, 0x0024AFE8: 0x002DC274, 0x0024B1F8: 0x002DC284,
-               0x0024B490: 0x002DC298}
+               0x0024B490: 0x002DC2C0, 0x0024CF78: 0x002DD4C0,
+               0x0024D220: 0x002DDE78, 0x0024EA58: 0x002DDE98, 0x00258F78: 0x002DE080,
+               0x0025AE10: 0x002DE0D0, 0x0025B658: 0x002DE110, 0x00269CD8: 0x002DF830,
+               0x00269F88: 0x002DF8B0, 0x0026B1D8: 0x002DF8C8, 0x0026BA90: 0x002DF8F8,
+               0x0026BC00: 0x002DF908}
 
 
 def load_map():
