@@ -2364,3 +2364,22 @@ float func_00230610(const I3dVector a, const I3dVector b)
     result.bits = dot30610.run(0, a, b);
     return result.value;
 }
+
+static unsigned int normalizeQuaternion(void *out, const void *first, const void *)
+{
+    const I3dVector &in = *(const I3dVector *)first;
+    float scale = vuReciprocal(vuRound(sqrt((double)rotationDot(in, in))));
+    I3dVector result;
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = vuMul(in[lane], scale);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel normalize30660(0x00230660, I3dKernel::Memory, sizeof(I3dVector),
+                                     sizeof(I3dVector), 0, normalizeQuaternion);
+
+void func_00230660(I3dVector out, const I3dVector in)
+{
+    normalize30660.run(out, in, 0);
+}
