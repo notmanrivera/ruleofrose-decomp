@@ -8,6 +8,7 @@
 // on nothing but the C library, SDL's software renderer and, on a Vita, the
 // system's own calls for the display and the pad.
 #include "gsgl.h"
+#include "gsgl_chip.h"
 #include "runtime.h"
 #include "spent.h"
 
@@ -526,10 +527,36 @@ static void card_report()
     }
     if (!most.empty())
         log("card: thousands of pixels in each%s", most.c_str());
+    // What the chip works at: its programs with the most instructions, and why not a shorter one (gsgl_chip.h).
+    struct { unsigned look, pixels, work; } programs[GlCounts::PROGRAMS];
+    for (int k = 0; k < GlCounts::PROGRAMS; k++)
+        programs[k] = {now.programs[k].look, now.programs[k].pixels - was.programs[k].pixels, now.programs[k].work - was.programs[k].work};
+    std::sort(programs, programs + GlCounts::PROGRAMS, [](const auto &a, const auto &b) { return a.work > b.work; });
+    most.clear();
+    for (int k = 0; k < 10 && programs[k].work; k++) {
+        static const char *const kFamily[] = {"short", "quick", "usual"}, *const kTexture[] = {"", "", ", nearest", ", wraps by itself", ", two filters or clear"};
+        static const char *const kNot[CHIP_WHYS] = {"reads the picture", "FBA", "TFX", "no alpha of its own", "a region", "another test", "AFAIL", "colours alone", "nearest", "two filters",
+                                                    "wraps by itself", "clear where black"};
+        const unsigned l = programs[k].look, family = l >> 1 & 3, last = l >> 7 & 7, why = l >> 11;
+        snprintf(part, sizeof part, "; %.1f for %.0f:", (double)programs[k].work / pictures / 1000, (double)programs[k].pixels / pictures / 100);
+        most += part;
+        most += std::string(l ? " " : " others") + (l ? kFamily[family] : "");
+        most += !l || family < 2 ? "" : last ? kTexture[last] : ", no texture";
+        most += l >> 5 & 1 ? ", fog" : "";
+        most += l >> 6 & 1 ? ", alpha test" : "";
+        most += l >> 10 & 1 ? ", for the alpha" : "";
+        std::string not_short;
+        for (int w = 0; w < CHIP_WHYS; w++)
+            if (why >> w & 1)
+                not_short += (not_short.empty() ? "" : ", ") + std::string(kNot[w]);
+        most += not_short.empty() ? "" : " (" + not_short + ")";
+    }
+    if (!most.empty())
+        log("card: %.1f million instructions for the pixels in each%s; of these, and for how many thousand pixels%s", each(&GlCounts::work) / 1000,
+            now.memory_most ? "" : " on a PS Vita, without the alpha's own passes", most.c_str());
     if (now.memory_most) {
         const unsigned lates = now.lates - was.lates;
         const auto ms = [&](unsigned GlCounts::*what) { return each(what) / 1000; };
-        log("card: %.1f million instructions for the pixels in each", each(&GlCounts::work) / 1000);
         log("card: ms in each: orders %.1f, textures and loads %.1f, stores and reads %.1f, of these %.1f waiting; the window waited %.1f; the chip ended %.1f after "
             "its last order; memory %u of %u MB", ms(&GlCounts::drawing), ms(&GlCounts::loading), ms(&GlCounts::storing), ms(&GlCounts::waited), ms(&GlCounts::shown),
             lates ? (double)(now.late - was.late) / lates / 1000 : 0.0, now.memory >> 10, now.memory_most >> 10);
@@ -621,9 +648,10 @@ static void spent_report(long vsyncs)
 
 // Every so often a line that says that the game goes on, how fast, and with how much
 // memory: a slow console and one that hangs look the same on the screen.
+// With --folder; else ROR_PULSE=1 in the environment asks for it.
 void start_pulse()
 {
-    if (!g_opt.folder)
+    if (!g_opt.folder && !getenv("ROR_PULSE"))
         return;
     std::thread([] {
         const auto began = std::chrono::steady_clock::now();

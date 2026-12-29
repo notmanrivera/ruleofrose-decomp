@@ -2325,7 +2325,7 @@ static const uint32_t k_gs_lean1112[] = {    // 25 instructions
     0x676F4675, 0x654C7500, 0x747361, 0x6E774F75, 0x64417500, 0x54750064, 0x75747865, 0x6572,
 };
 
-// [what goes out][fog][alpha test][texture], see gs_f.cg; and how many instructions each takes.
+// [what goes out][fog][alpha test][texture], see gs_f.cg.
 static const uint32_t *const kPixel[3][2][2][5] = {
     {{{k_gs_f0000, k_gs_f0001, k_gs_f0002, k_gs_f0003, k_gs_f0004},
     {k_gs_f0010, k_gs_f0011, k_gs_f0012, k_gs_f0013, k_gs_f0014}},
@@ -2340,32 +2340,12 @@ static const uint32_t *const kPixel[3][2][2][5] = {
     {{k_gs_f2100, k_gs_f2101, k_gs_f2102, k_gs_f2103, k_gs_f2104},
     {k_gs_f2110, k_gs_f2111, k_gs_f2112, k_gs_f2113, k_gs_f2114}}},
 };
-static const uint8_t kPixelSteps[3][2][2][5] = {
-    {{{20, 45, 51, 126, 156},
-    {34, 61, 67, 142, 172}},
-    {{29, 54, 60, 135, 165},
-    {43, 67, 73, 148, 178}}},
-    {{{13, 39, 45, 120, 150},
-    {28, 53, 59, 137, 167}},
-    {{22, 48, 54, 129, 159},
-    {38, 62, 68, 143, 173}}},
-    {{{42, 68, 74, 152, 182},
-    {59, 85, 91, 169, 199}},
-    {{53, 77, 83, 161, 191},
-    {70, 94, 100, 178, 208}}},
-};
 // [what goes out][fog][alpha test], see gs_fast.cg.
 static const uint32_t *const kFast[2][2][2] = {
     {{k_gs_fast000, k_gs_fast001},
     {k_gs_fast010, k_gs_fast011}},
     {{k_gs_fast100, k_gs_fast101},
     {k_gs_fast110, k_gs_fast111}},
-};
-static const uint8_t kFastSteps[2][2][2] = {
-    {{22, 35},
-    {25, 38}},
-    {{22, 36},
-    {25, 39}},
 };
 // [what goes out][fog][alpha test][texture], see gs_lean.cg.
 static const uint32_t *const kLean[2][2][2][3] = {
@@ -2377,14 +2357,4 @@ static const uint32_t *const kLean[2][2][2][3] = {
     {k_gs_lean1010, k_gs_lean1011, k_gs_lean1012}},
     {{k_gs_lean1100, k_gs_lean1101, k_gs_lean1102},
     {k_gs_lean1110, k_gs_lean1111, k_gs_lean1112}}},
-};
-static const uint8_t kLeanSteps[2][2][2][3] = {
-    {{{5, 9, 6},
-    {14, 19, 16}},
-    {{9, 14, 11},
-    {18, 24, 21}}},
-    {{{9, 14, 11},
-    {19, 25, 22}},
-    {{12, 17, 14},
-    {22, 28, 25}}},
 };

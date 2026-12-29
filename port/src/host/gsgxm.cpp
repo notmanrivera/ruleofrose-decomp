@@ -7,6 +7,7 @@
 // nothing is sent; what costs is waiting, and each scene more.
 #include "gsgl.h"
 #include "gsgl_alpha.h"
+#include "gsgl_chip.h"
 #include "enhance.h"
 #include "runtime.h"
 #include "spent.h"
@@ -655,24 +656,6 @@ void hold_depths(const GlVertex *t, float most, GlVertices &out)
     }
 }
 
-struct Axis { float period, turns, lo, hi, add; bool chip, repeats; };
-
-// How one coordinate wraps, as the shader works it out. `chip`: its own filter can do it.
-Axis wrapping(int mode, int size, int lo, int hi, bool whole)
-{
-    switch (mode) {
-    case 0:
-        return {(float)size, 1.0f / (float)size, 0, (float)(size - 1), 0, whole, true};
-    case 1:
-        return {0, 0, 0, (float)(size - 1), 0, true, false};
-    case 2:
-        return {0, 0, (float)std::min(lo, size - 1), (float)std::min(hi, size - 1), 0, true, false};
-    }
-    if (lo & (lo + 1) || (lo & hi))
-        once("a repeated region that is not a power of two: drawn nearly");
-    return {(float)(lo + 1), 1.0f / (float)(lo + 1), 0, (float)lo, (float)hi, false, false};
-}
-
 // Is a texture laid so that s (or t: axis 1) is a whole 16th of a texel at every pixel, as where a
 // picture goes over another pixel by pixel? What the chip makes of a whole number may be a little
 // less, and then the texel is the one before. Half a step more settles it, and changes nothing that is
@@ -725,6 +708,7 @@ struct Order {
     float lo, hi;
     bool in;
     Numbers n;
+    ChipLook chip;
     bool lean, ahead, mixes;                // gs_lean.cg does it; its s and t divided before; with uOwn and uAdd
     float place[4], steps[2], view[4];
     SceGxmTexture look;
@@ -1045,30 +1029,24 @@ void gl_draw(const GlState &s, const GlVertices &given)
     o.look = {};
     Numbers &n = o.n;
     memset(&n, 0, sizeof n);
-    int tex = 0;
     float (&place)[4] = o.place, wide = 1, high = 1;
     place[0] = place[1] = 0;
     place[2] = place[3] = 1;
-    bool region = false;                    // it keeps to a part of the texture, which the chip does not by itself
+    const Image *const from = s.texture >= 0 ? &g_images[(size_t)s.texture] : nullptr;  // its own copy is as large
+    if (from) {
+        wide = (float)(from->target ? from->w : 1 << s.tw);
+        high = (float)(from->target ? from->h : 1 << s.th);
+    }
+    const ChipLook chip = chip_look(s, all, wide, high, from && from->target, g_enhance.card >= 2);
+    const int tex = chip.tex, out = chip.out;
     bool repeat_u = false, repeat_v = false;
-    if (s.texture >= 0) {
-        const Image &t = g_images[(size_t)s.texture];       // its own copy is as large
+    if (from) {
+        const Image &t = *from;
         const int tw = 1 << s.tw, th = 1 << s.th;
-        wide = (float)(t.target ? t.w : tw);
-        high = (float)(t.target ? t.h : th);
-        const Axis u = wrapping(s.wms, tw, s.minu, s.maxu, wide == (float)tw && !t.target), r = wrapping(s.wmt, th, s.minv, s.maxv, high == (float)th && !t.target);
-        bool linear = s.mag_linear, both = false;
-        if (s.mag_linear != s.min_linear) {
-            if (!s.lcm)
-                both = true;
-            else if (s.k > 0)
-                linear = s.min_linear;
-        }
-        const bool clear = s.alpha24 >= 0 && s.aem;
-        region = (!u.repeats && (u.lo > 0 || u.hi < wide - 1)) || (!r.repeats && (r.lo > 0 || r.hi < high - 1));
-        tex = both || clear ? 4 : !linear ? 2 : g_enhance.card < 2 && u.chip && r.chip ? 1 : 3;
-        if (s.times)
-            tex = 1;
+        const ChipAxis &u = chip.u, &r = chip.v;
+        const bool both = chip.both, linear = chip.linear, clear = chip.clear;
+        if (u.odd || r.odd)
+            once("a repeated region that is not a power of two: drawn nearly");
         place[0] = s.fst ? 1.0f : (float)tw;
         place[1] = s.fst ? 1.0f : (float)th;
         set(n.of[U_SIZE], 0, 0, 1 / wide, 1 / high);
@@ -1116,12 +1094,11 @@ void gl_draw(const GlState &s, const GlVertices &given)
         b.alphaDst = SCE_GXM_BLEND_FACTOR_ZERO;
         return b;
     };
-    int out = 0, func = SCE_GXM_BLEND_FUNC_NONE, src = SCE_GXM_BLEND_FACTOR_ONE, dst = SCE_GXM_BLEND_FACTOR_ZERO;
+    int func = SCE_GXM_BLEND_FUNC_NONE, src = SCE_GXM_BLEND_FACTOR_ONE, dst = SCE_GXM_BLEND_FACTOR_ZERO;
     set(n.of[U_OWN], 0, 1, 0, 1);
     const int on = (s.a == 0) - (s.b == 0), od = (s.a == 1) - (s.b == 1);
     float part = 0;                         // of a step, lost by the blending
     if (read) {
-        out = 2;
         if (s.abe) {
             set(n.of[U_BLENDS], (float)on, s.d == 0, (float)od, s.d == 1);
             set(n.of[U_BLENDF], s.c == 0, s.c == 1, s.c == 2 ? (float)s.fix : 0, s.pabe);
@@ -1135,7 +1112,6 @@ void gl_draw(const GlState &s, const GlVertices &given)
         if (od || s.d == 1) {
             func = SCE_GXM_BLEND_FUNC_ADD;
             if (od) {
-                out = 1;
                 dst = od > 0 ? SCE_GXM_BLEND_FACTOR_SRC_ALPHA : SCE_GXM_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
                 n.of[U_OWN][2] = by_alpha;
                 n.of[U_OWN][3] = by_number;
@@ -1172,14 +1148,7 @@ void gl_draw(const GlState &s, const GlVertices &given)
     }
 
     // ---- the short shader's numbers: the same, as parts of one
-    const bool fast = tex == 1 && out < 2 && !s.fba;
-    // The shortest: a test that is only "not less than", and nothing out of the ordinary.
-    // Without a texture only one colour that covers all, for the GS rounds those between corners down.
-    const auto one_colour = [&] {
-        return std::all_of(all.begin(), all.end(), [&](const GlVertex &c) { return !memcmp(c.c, all[0].c, sizeof c.c); });
-    };
-    const bool lean = out < 2 && !s.fba && ((tex == 0 && !s.abe && !s.fge && one_colour()) || (fast && s.tfx == 0 && s.tcc && s.alpha24 < 0 && !region))
-        && (s.atst == 1 || ((s.atst == 5 || s.atst == 6) && s.afail == 0));
+    const bool fast = chip.fast, lean = chip.lean;
     if (fast) {
         place[0] /= wide;
         place[1] /= high;
@@ -1206,15 +1175,14 @@ void gl_draw(const GlState &s, const GlVertices &given)
         const float end = !s.abe ? 0 : n.of[U_ADD][2] > 0.9f ? 0.5f : out == 1 ? -part : -0.5f;
         set(n.of[U_ADD], tex ? -(1 + 1.5f * (float)product + (float)s.fge) / 2 / 255 : 0, end / 255, 0, 0);
     }
+    o.chip = chip;
     o.lean = lean;
     o.ahead = false;
     o.mixes = s.abe;
     if (lean) {
         if (tex) {
             place[2] = 1.0f / 128;
-            o.ahead = true;
-            for (size_t k = 0; k + 2 < v->size() && o.ahead; k += 3)
-                o.ahead = (*v)[k].q == (*v)[k + 1].q && (*v)[k].q == (*v)[k + 2].q && (*v)[k].q > 0;
+            o.ahead = chip_ahead(*v);
         }
         if (out == 0)
             n.of[U_OWN][2] = 1, n.of[U_OWN][3] = 0;
@@ -1416,7 +1384,7 @@ void issue(const Order &o)
         failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, g_indices, o.some));
         g_counts.passes++;
         g_counts.pixels += o.area;
-        g_counts.work += o.area * (o.lean ? kLeanSteps[mixes][o.fge][p.kill][reads] : o.fast ? kFastSteps[p.out][o.fge][p.kill] : kPixelSteps[p.out][o.fge][p.kill][o.tex]) / 100;
+        chip_count(g_counts, o.chip, o.lean ? mixes : p.out, o.fge, p.kill, reads, alone, o.area);
     }
     if (g_copy.of == o.target) {
         g_copy.x0 = std::min(g_copy.x0, o.x0);

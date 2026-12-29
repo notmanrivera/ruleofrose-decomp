@@ -246,7 +246,7 @@ With `--folder`, as on a Vita, each minute has these beside `pulse:` (`card_repo
 card: 1800 pictures drawn, shown 3600 times; in each drawn one 300 draws in 320 passes, 40000 vertices, 480 thousand pixels; 0.50 new textures of 2 thousand texels in all; 0.00 loads, 0.00 stores, 0.00 reads
 card: 6.00 scenes, 3.00 another target, 2.00 reading the picture, 1.00 the end; draws that read the picture (A B C D), 2.00 with 1001
 card: 250 passes in each are for the alpha alone, 240 of them for nothing: left out
-card: 12.0 million instructions for the pixels in each
+card: 12.0 million instructions for the pixels in each; of these, and for how many thousand pixels; 7.0 for 250: short, fog, alpha test; 3.0 for 45: usual, fog (FBA); 2.0 for 80: quick (a region)
 card: ms in each: orders 4.0, textures and loads 0.1, stores and reads 0.0, of these 0.0 waiting; the window waited 0.0; the chip ended 9.0 after its last order; memory 39 of 92 MB
 ```
 
@@ -266,6 +266,9 @@ in one vsync of seven and counted for all (there may be thousands of calls), so 
 
 The last line is how much there was: what is copied out of the DMA's chains; the textures that they refer to, which are read each time but copied only when they are new
 (`host/picture.h`); how much of them went into the GS's memory after all, because something read there; and what the game moved in that memory to make room.
+
+The line of instructions (`gsgl_chip.h`) says at what the chip works: its programs with the most of them, whose family is `short` (`gs_lean.cg`), `quick` (`gs_fast.cg`) or `usual` (`gs_f.cg`), and in
+brackets every reason why it is not a shorter one. A PC with `card=1` says what a Vita would take, but for the passes for the alpha alone. All these lines come with `--folder`, or with `ROR_PULSE=1` in the environment.
 
 (Made-up numbers.) **How to read them.** All the numbers are for a picture that was drawn; the game shows most of them for two vsyncs. "The chip ended 9.0 after its last order" is measured every 64th picture. Near 0: the processor is what is slow. Several ms: the chip is, and dividing
 the fourth line's number by that time says how many instructions a second it does. "Orders" is what our own code takes on the thread that draws. The pixels are the triangles' areas, once

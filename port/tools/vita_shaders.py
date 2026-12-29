@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Compiles the shaders for a PS Vita (port/src/host/gxm/*.cg) into gxm/shaders.h.
+"""Compiles the shaders for a PS Vita (port/src/host/gxm/*.cg) into gxm/shaders.h,
+and how long each is into gxm/steps.h.
 
     port/tools/vita_shaders.py VCG            make them again
     port/tools/vita_shaders.py VCG --check    only compare with what is there
@@ -10,7 +11,7 @@ source at the commit below:
 
     cmake -S VitaGX/tools/vcg -B build-vcg && cmake --build build-vcg --target vcg
 
-No build of the port needs it: shaders.h is kept in the repository. The shaders
+No build of the port needs it: both are kept in the repository. The shaders
 are ours; nothing of VitaGX's is in the result but the code its compiler makes.
 Each is also run by vcg's evaluator on a PC against its own source, with
 numbers of the GS's sizes (TRY in gs_f.cg). What the chip does is another matter: tests/card.cpp.
@@ -114,26 +115,30 @@ def main():
             out.append("};")
             names.append(name)
             print("%-9s %4d instructions, %5d bytes, %s" % (name, steps, len(data), told.split(": ", 1)[1]))
-    out += ["", "// [what goes out][fog][alpha test][texture], see gs_f.cg; and how many instructions each takes."]
+    # The PC's build counts with these too (gsgl_chip.h), and needs none of the programs.
+    each = out[:3] + ["// How many instructions each program in shaders.h takes.", ""]
+    out += ["", "// [what goes out][fog][alpha test][texture], see gs_f.cg."]
     out += table("uint32_t *const kPixel", "k_%s", [n for n in names if n.startswith("gs_f") and n[4].isdigit()], (3, 2, 2, 5))
-    out += table("uint8_t kPixelSteps", "%(steps)d", [n for n in names if n.startswith("gs_f") and n[4].isdigit()], (3, 2, 2, 5), count)
+    each += table("uint8_t kPixelSteps", "%(steps)d", [n for n in names if n.startswith("gs_f") and n[4].isdigit()], (3, 2, 2, 5), count)
     out += ["// [what goes out][fog][alpha test], see gs_fast.cg."]
     out += table("uint32_t *const kFast", "k_%s", [n for n in names if n.startswith("gs_fast")], (2, 2, 2))
-    out += table("uint8_t kFastSteps", "%(steps)d", [n for n in names if n.startswith("gs_fast")], (2, 2, 2), count)
+    each += table("uint8_t kFastSteps", "%(steps)d", [n for n in names if n.startswith("gs_fast")], (2, 2, 2), count)
     out += ["// [what goes out][fog][alpha test][texture], see gs_lean.cg."]
     out += table("uint32_t *const kLean", "k_%s", [n for n in names if n.startswith("gs_lean")], (2, 2, 2, 3))
-    out += table("uint8_t kLeanSteps", "%(steps)d", [n for n in names if n.startswith("gs_lean")], (2, 2, 2, 3), count)
-    out += [""]
-    text = "\n".join(out)
-    path = os.path.join(HERE, "shaders.h")
-    if sys.argv[2:]:
+    each += table("uint8_t kLeanSteps", "%(steps)d", [n for n in names if n.startswith("gs_lean")], (2, 2, 2, 3), count)
+    for name, lines in ("shaders.h", out), ("steps.h", each):
+        text = "\n".join(lines + [""])
+        path = os.path.join(HERE, name)
+        if not sys.argv[2:]:
+            with open(path, "w") as f:
+                f.write(text)
+            continue
         with open(path) as f:
             if f.read() != text:
-                sys.exit("shaders.h is not what these sources and this vcg give")
-        print("shaders.h: the same")
+                sys.exit("%s is not what these sources and this vcg give" % name)
+        print("%s: the same" % name)
+    if sys.argv[2:]:
         return
-    with open(path, "w") as f:
-        f.write(text)
     print("%d programs, %d bytes" % (len(names), code))
 
 

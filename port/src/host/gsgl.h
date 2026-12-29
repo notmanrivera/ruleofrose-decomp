@@ -106,13 +106,16 @@ struct GlCounts {
     unsigned pixels = 0;                        // in tens: the triangles' areas, once for each pass
     unsigned read_by[GL_READS] = {};            // draws that read the picture, by why
     unsigned alphas = 0, spared = 0;            // passes a PS Vita's chip needs for nothing but alpha, and those of them that nobody would read
+    unsigned work = 0;                          // instructions for all those pixels on that chip, in thousands
     // The rest on a Vita only, times in microseconds.
     unsigned drawing = 0, loading = 0, storing = 0;     // the processor's own, in gl_draw; gl_texture and gl_load; gl_store and gl_read
-    unsigned work = 0;                          // instructions for all those pixels, in thousands
     unsigned waited = 0;                        // by the thread that draws, of those
     unsigned shown = 0;                         // by the window, for a picture to be finished
     unsigned late = 0, lates = 0;               // from the last order of a picture to its end, now and then
     unsigned memory = 0, memory_most = 0;       // KB taken, and all there is
+    // The passes by the program of the chip's that draws them (gsgl_chip.h), and what a Vita would take in OpenGL.
+    enum { PROGRAMS = 64 };
+    struct Program { unsigned look = 0, passes = 0, pixels = 0, work = 0; } programs[PROGRAMS];    // as kinds; work in thousands of instructions
     void show()
     {
         shows++;

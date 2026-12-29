@@ -2,6 +2,7 @@
 // the same whole numbers, so that at the original size the two agree.
 #include "gsgl.h"
 #include "gsgl_alpha.h"
+#include "gsgl_chip.h"
 #include "enhance.h"
 #include "runtime.h"
 #include "spent.h"
@@ -882,6 +883,17 @@ void gl_draw(const GlState &s, const GlVertices &v)
     g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h, gl_bounds(v)), s.texture, s.depth});
     const unsigned area = gl_area(v, s);
     gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
+    {
+        // What a Vita's chip would take, but for the passes for the alpha alone.
+        const Image *const from = s.texture >= 0 ? &g_images[(size_t)s.texture] : nullptr;
+        const ChipLook chip = chip_look(s, v, (float)(from && from->target ? from->w : 1 << s.tw), (float)(from && from->target ? from->h : 1 << s.th), from && from->target, false);
+        const int out = chip.lean ? s.abe : chip.out, reads = !chip.lean || !chip.tex ? 0 : chip_ahead(v) ? 2 : 1;
+        const bool test = s.atst > 1 || (s.date && !s.dest24);
+        if (s.atst != 0)
+            chip_count(g_counts, chip, out, s.fge, test, reads, false, area);
+        if (s.atst != 1 && s.afail)
+            chip_count(g_counts, chip, out, s.fge, test, reads, false, area);
+    }
     if (g_scene.target != s.target)
         scene_ends(GL_END_TARGET);
     else if (s.depth >= 0 && g_scene.depth != s.depth)
