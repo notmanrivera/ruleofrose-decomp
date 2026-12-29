@@ -6,10 +6,10 @@
 extern BedMemory g_bedMemory;
 extern "C" int mnuRpkInit(MnuRpk *self, int theN);
 
-static inline int fileSize(McdMan *self, int i)
+static inline int fileSize(McdMan *self, int slot)
 {
-    if (i < self->m_dirCount) {
-        return self->m_dir[i].FileSizeByte;
+    if (slot < self->m_dirCount) {
+        return self->m_dir[slot].FileSizeByte;
     }
     return 0;
 }
@@ -30,40 +30,40 @@ extern "C" int mcdHasRoomForSave(McdMan *self)
 
 
 extern "C" void fntCanvasInit(FntCanvas *);     // FntCanvas's constructor body (unk/001BE2CC.cpp)
-extern "C" void mnuRpkClear(MnuRpk *arg0)
+extern "C" void mnuRpkClear(MnuRpk *self)
 {
-    int var_s2;
-    FntCanvas *var_a0;
-    FntCanvas *var_s1;
+    int remain;
+    FntCanvas *curCanvas;
+    FntCanvas *canvas;
 
-    var_s2 = 0;
-    var_s1 = arg0->m_canvas;
-    sprTexCtor(&arg0->m_loader);
-    var_a0 = var_s1;
+    remain = 0;
+    canvas = self->m_canvas;
+    sprTexCtor(&self->m_loader);
+    curCanvas = canvas;
     do {
-        fntCanvasInit(var_a0);
-        var_s1 += 1;
-        var_s2 -= 1;
-        var_a0 = var_s1;
-    } while (var_s2 != -1);
-    arg0->m_fadeLuma = 0x80;
-    arg0->m_unk00 = 0;
-    arg0->m_sprTbl = 0;
-    arg0->m_tbl = 0;
-    arg0->m_active = 0;
-    arg0->m_font = 0;
-    arg0->m_noiseState = 0;
-    arg0->m_unk4CC = 0;
-    arg0->m_packetByCtx[0] = 0;
-    arg0->m_packetByCtx[1] = 0;
-    arg0->m_useOwnFont = 0;
+        fntCanvasInit(curCanvas);
+        canvas += 1;
+        remain -= 1;
+        curCanvas = canvas;
+    } while (remain != -1);
+    self->m_fadeLuma = 0x80;
+    self->m_unk00 = 0;
+    self->m_sprTbl = 0;
+    self->m_tbl = 0;
+    self->m_active = 0;
+    self->m_font = 0;
+    self->m_noiseState = 0;
+    self->m_unk4CC = 0;
+    self->m_packetByCtx[0] = 0;
+    self->m_packetByCtx[1] = 0;
+    self->m_useOwnFont = 0;
 }
 
 MnuRpk::~MnuRpk()
 {
-    FntDataHdr **p = &m_font;
-    if (*p != 0) {
-        *p = 0;
+    FntDataHdr **fontPtr = &m_font;
+    if (*fontPtr != 0) {
+        *fontPtr = 0;
     }
     m_packetByCtx[0] = 0;
     m_packetByCtx[1] = 0;
