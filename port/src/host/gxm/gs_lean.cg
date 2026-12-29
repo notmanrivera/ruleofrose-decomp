@@ -1,29 +1,36 @@
 // gs_fast.cg for what the game draws most, with nothing left in it that such a draw does not
-// use: the texture times the colour, with the texture's own alpha, no region of it, FBA off,
-// and what is under it either covered (OUT 0) or mixed in by a factor of ours (OUT 1).
+// use: the texture times the colour, FBA off, and what is under it either covered (OUT 0)
+// or mixed in by a factor of ours (OUT 1).
 // TEX 0: none; 1: s and t divided here; 2: by gs_v.cg, so the chip can read the texture
-// before the shader starts. FOG as there. KILL: what has less alpha than uLeast goes. The colour comes with its
-// factor in it (uPlace in gs_v.cg).
+// before the shader starts; 3 and 4: the same two, and kept to a region of it. FOG: the colour
+// is held at 1, and times the fog's part; the rest of the fog comes from the corners (vAdd).
+// KILL 1: what has less alpha than uLeast goes; 2: what has not, for the other half of such a test.
+// The colour comes with its factor in it (uPlace and uMore in gs_v.cg).
 #if TEX
 uniform sampler2D uTexture;
 #endif
+#if OUT == 0 && !FOG
 uniform half4 uBias;            // added to the finished colour
-#if FOG
-uniform half4 uFog;
 #endif
 #if KILL
 uniform half4 uLeast;
+#endif
+#if TEX >= 3
+uniform float4 uLimits;         // the first and the last place
 #endif
 #if OUT == 1
 uniform half4 uOwn;             // as there
 uniform half4 uAdd;
 #endif
 half4 main(half4 vColor : TEXCOORD0
-#if TEX == 2
+#if TEX == 2 || TEX == 4
            , float2 vPlace : TEXCOORD2
 #endif
-#if TEX == 1 || FOG
+#if TEX == 1 || TEX == 3 || FOG
            , float4 vStq : TEXCOORD1
+#endif
+#if FOG
+           , float3 vAdd : TEXCOORD3    // the fog's colour times its part, and uAdd.x or uBias
 #endif
            ) : COLOR
 {
@@ -31,23 +38,30 @@ half4 main(half4 vColor : TEXCOORD0
     half4 c = tex2D(uTexture, vStq.xy / vStq.z) * vColor;
 #elif TEX == 2
     half4 c = tex2D(uTexture, vPlace) * vColor;
+#elif TEX == 3
+    half4 c = tex2D(uTexture, clamp(vStq.xy / vStq.z, uLimits.xy, uLimits.zw)) * vColor;
+#elif TEX == 4
+    half4 c = tex2D(uTexture, clamp(vPlace, uLimits.xy, uLimits.zw)) * vColor;
 #else
     half4 c = vColor;
 #endif
-#if KILL
+#if KILL == 1
     if (c.a < uLeast.x)
+        discard;
+#elif KILL == 2
+    if (c.a >= uLeast.x)
         discard;
 #endif
 #if FOG
-    c.rgb = lerp(uFog.rgb, min(c.rgb, 1.0h), half(vStq.w));
+    c.rgb = min(c.rgb, 1.0h) * vStq.w + vAdd;
+#elif OUT == 1
+    c.rgb = min(c.rgb, 1.0h) + uAdd.x;
 #endif
 #if OUT == 1
-#if !FOG
-    c.rgb = min(c.rgb, 1.0h);
-#endif
     c.a = min(c.a, 1.0h);
-    c.rgb = (c.rgb + uAdd.x) * (c.a * uOwn.x + uOwn.y) + uAdd.y;
-    return half4(c.rgb, c.a * uOwn.z + uOwn.w);
+    return half4(c.rgb * (c.a * uOwn.x + uOwn.y) + uAdd.y, c.a * uOwn.z + uOwn.w);
+#elif FOG
+    return c;
 #else
     return c + uBias;
 #endif

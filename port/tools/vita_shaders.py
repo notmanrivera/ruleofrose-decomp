@@ -28,8 +28,8 @@ SEEDS = "4000"
 
 
 def programs():
-    yield "gs_v", "gs_v.cg", {"AHEAD": 0}
-    yield "gs_v_ahead", "gs_v.cg", {"AHEAD": 1}
+    for fog, ahead in itertools.product(range(2), repeat=2):
+        yield "gs_v%d%d" % (fog, ahead), "gs_v.cg", {"FOG": fog, "AHEAD": ahead}
     yield "show_v", "show_v.cg", {}
     for look in range(2):
         yield "show_f%d" % look, "show_f.cg", {"LOOK": look}
@@ -37,7 +37,7 @@ def programs():
         yield "gs_f%d%d%d%d" % (out, fog, kill, tex), "gs_f.cg", {"OUT": out, "FOG": fog, "KILL": kill, "TEX": tex}
     for out, fog, kill in itertools.product(range(2), repeat=3):
         yield "gs_fast%d%d%d" % (out, fog, kill), "gs_fast.cg", {"OUT": out, "FOG": fog, "KILL": kill}
-    for out, fog, kill, tex in itertools.product(range(2), range(2), range(2), range(3)):
+    for out, fog, kill, tex in itertools.product(range(2), range(2), range(3), range(5)):
         yield "gs_lean%d%d%d%d" % (out, fog, kill, tex), "gs_lean.cg", {"OUT": out, "FOG": fog, "KILL": kill, "TEX": tex}
 
 
@@ -75,10 +75,10 @@ def table(what, cell, names, sizes, count=None):
     for k in range(0, len(names), row):
         opens = closes = ""
         size = row
-        for n in reversed(sizes[1:]):
+        for n in range(len(sizes) - 1, 0, -1):
             opens += "{" if k % size == 0 else ""
             closes += "}" if (k + row) % size == 0 else ""
-            size *= sizes[len(sizes) - 1 - len(opens)] if len(opens) < len(sizes) else 1
+            size *= sizes[n - 1]
         cells = ", ".join(cell % ({"steps": count[n]} if count else n) for n in names[k:k + row])
         lines.append("    %s%s%s," % (opens, cells, closes))
     return lines + ["};"]
@@ -124,8 +124,8 @@ def main():
     out += table("uint32_t *const kFast", "k_%s", [n for n in names if n.startswith("gs_fast")], (2, 2, 2))
     each += table("uint8_t kFastSteps", "%(steps)d", [n for n in names if n.startswith("gs_fast")], (2, 2, 2), count)
     out += ["// [what goes out][fog][alpha test][texture], see gs_lean.cg."]
-    out += table("uint32_t *const kLean", "k_%s", [n for n in names if n.startswith("gs_lean")], (2, 2, 2, 3))
-    each += table("uint8_t kLeanSteps", "%(steps)d", [n for n in names if n.startswith("gs_lean")], (2, 2, 2, 3), count)
+    out += table("uint32_t *const kLean", "k_%s", [n for n in names if n.startswith("gs_lean")], (2, 2, 3, 5))
+    each += table("uint8_t kLeanSteps", "%(steps)d", [n for n in names if n.startswith("gs_lean")], (2, 2, 3, 5), count)
     for name, lines in ("shaders.h", out), ("steps.h", each):
         text = "\n".join(lines + [""])
         path = os.path.join(HERE, name)

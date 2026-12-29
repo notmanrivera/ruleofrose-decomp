@@ -959,14 +959,14 @@ void gl_vertices(const GlVertices &all)
 void gl_draw(const GlState &given, size_t first, size_t many)
 {
     GlState s = given;
-    bool faint;
-    const bool any = gl_less(s, g_corners_here->data() + first, many, s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, faint);
+    GlLess less;
+    const bool any = gl_less(s, g_corners_here->data() + first, many, s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, less);
     static GlVertices v;
     unsigned area = 0;
     if (g_gl_looked_at) {
         v.assign(g_corners_here->begin() + (ptrdiff_t)first, g_corners_here->begin() + (ptrdiff_t)(first + many));
         area = gl_area(v, s);
-        gl_count_test(g_counts, given, s, any, faint, area);
+        gl_count_test(g_counts, given, s, any, less, area);
     }
     if (!any)
         return;
@@ -992,13 +992,13 @@ void gl_draw(const GlState &given, size_t first, size_t many)
         gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
         // What a Vita's chip would take, but for the passes for the alpha alone.
         const Image *const from = s.texture >= 0 ? &g_images[(size_t)s.texture] : nullptr;
-        const ChipLook chip = chip_look(s, v, (float)(from && from->target ? from->w : 1 << s.tw), (float)(from && from->target ? from->h : 1 << s.th), from && from->target, false);
-        const int out = chip.lean ? s.abe : chip.out, reads = !chip.lean || !chip.tex ? 0 : chip_ahead(v) ? 2 : 1;
+        const ChipLook chip = chip_look(s, v, (float)(from && from->target ? from->w : 1 << s.tw), (float)(from && from->target ? from->h : 1 << s.th), true, false, less.over);
+        const int out = chip.lean ? s.abe && !chip.given : chip.out, reads = chip.lean ? chip_reads(chip, chip_ahead(v)) : 0;
         const bool test = s.atst > 1 || (s.date && !s.dest24);
         if (s.atst != 0)
-            chip_count(g_counts, chip, out, s.fge, test, reads, false, area);
-        if (s.atst != 1 && s.afail && !faint)
-            chip_count(g_counts, chip, out, s.fge, test, reads, false, area);
+            chip_count(g_counts, chip, out, s.fge, chip.lean ? chip_kill(s.atst, false) : test, reads, false, area);
+        if (s.atst != 1 && s.afail && !less.faint)
+            chip_count(g_counts, chip, out, s.fge, chip.lean ? chip_kill(s.atst, true) : test, reads, false, area);
     }
     if (g_scene.target != s.target)
         scene_ends(GL_END_TARGET);

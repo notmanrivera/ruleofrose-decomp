@@ -551,12 +551,12 @@ static void card_report()
     most.clear();
     for (int k = 0; k < 10 && programs[k].work; k++) {
         static const char *const kFamily[] = {"short", "quick", "usual"}, *const kTexture[] = {"", "", ", nearest", ", wraps by itself", ", two filters or clear"};
-        static const char *const kNot[CHIP_WHYS] = {"reads the picture", "FBA", "TFX", "no alpha of its own", "a region", "another test", "AFAIL", "colours alone", "nearest", "two filters",
-                                                    "wraps by itself", "clear where black"};
+        static const char *const kNot[CHIP_WHYS] = {"reads the picture", "FBA", "TFX", "another test", "colours alone", "nearest", "two filters", "wraps by itself", "clear where black"};
         const unsigned l = programs[k].look, family = l >> 1 & 3, last = l >> 7 & 7, why = l >> 11;
         snprintf(part, sizeof part, "; %.1f for %.0f:", (double)programs[k].work / pictures / 1000, (double)programs[k].pixels / pictures / 100);
         most += part;
         most += std::string(l ? " " : " others") + (l ? kFamily[family] : "");
+        most += l && family == 0 && last >= 3 ? ", a region" : "";
         most += !l || family < 2 ? "" : last ? kTexture[last] : ", no texture";
         most += l >> 5 & 1 ? ", fog" : "";
         most += l >> 6 & 1 ? ", alpha test" : "";

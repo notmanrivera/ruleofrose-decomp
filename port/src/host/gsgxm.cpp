@@ -198,18 +198,21 @@ struct Image {
 };
 std::vector<Image> g_images;
 int g_scale = 1;
+bool g_repeats;                             // the chip repeats a picture that it has drawn: first_try
 
-void texture_of(const Image &i, SceGxmTexture &t, bool filter, bool repeat_u, bool repeat_v)
+// `opaque`: read as if its alpha were 1.
+void texture_of(const Image &i, SceGxmTexture &t, bool filter, bool repeat_u, bool repeat_v, bool opaque = false)
 {
+    const SceGxmTextureFormat colours = opaque ? SCE_GXM_TEXTURE_FORMAT_X8U8U8U8_1BGR : SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR;
     const int n = i.target ? g_scale : 1;
     if (i.at) {
-        failed("a texture", (i.swizzled ? sceGxmTextureInitSwizzled : sceGxmTextureInitLinear)(&t, (char *)i.data + i.at, SCE_GXM_TEXTURE_FORMAT_P8_ABGR,
+        failed("a texture", (i.swizzled ? sceGxmTextureInitSwizzled : sceGxmTextureInitLinear)(&t, (char *)i.data + i.at, opaque ? SCE_GXM_TEXTURE_FORMAT_P8_1BGR : SCE_GXM_TEXTURE_FORMAT_P8_ABGR,
                                                                                             (unsigned)i.w, (unsigned)i.h, 0));
         sceGxmTextureSetPalette(&t, i.data);
     } else if (i.swizzled)
-        failed("a texture", sceGxmTextureInitSwizzled(&t, i.data, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, (unsigned)i.w, (unsigned)i.h, 0));
+        failed("a texture", sceGxmTextureInitSwizzled(&t, i.data, colours, (unsigned)i.w, (unsigned)i.h, 0));
     else
-        failed("a texture", sceGxmTextureInitLinear(&t, i.data, SCE_GXM_TEXTURE_FORMAT_U8U8U8U8_ABGR, (unsigned)(i.w * n), (unsigned)(i.h * n), 0));
+        failed("a texture", sceGxmTextureInitLinear(&t, i.data, colours, (unsigned)(i.w * n), (unsigned)(i.h * n), 0));
     const SceGxmTextureFilter f = filter ? SCE_GXM_TEXTURE_FILTER_LINEAR : SCE_GXM_TEXTURE_FILTER_POINT;
     sceGxmTextureSetMinFilter(&t, f);
     sceGxmTextureSetMagFilter(&t, f);
@@ -343,8 +346,8 @@ enum { MOST = 65535 };                      // vertices in one call, whole trian
 
 struct Vertices {
     SceGxmVertexProgram *program = nullptr;
-    const SceGxmProgramParameter *view = nullptr, *depth = nullptr, *place = nullptr;
-} g_vertex, g_vertex_ahead, g_vertex_show;
+    const SceGxmProgramParameter *view = nullptr, *depth = nullptr, *place = nullptr, *more = nullptr, *fogged = nullptr;
+} g_vertex[2][2], g_vertex_show;               // [the fog][s and t divided there], see gs_v.cg
 
 const char *const kUniforms[] = {"uSize", "uPeriod", "uLimits", "uAdd", "uColour", "uAlpha", "uKeep", "uLod",
                                  "uFog", "uTest", "uOwn", "uBlendS", "uBlendF", "uDest", "uLook", "uFrom",
@@ -359,7 +362,8 @@ struct Pixel {                              // a fragment shader
     int texture = -1, picture = -1;         // which of the chip's units each is read from
     std::vector<std::pair<uint32_t, SceGxmFragmentProgram *>> with;     // each way of blending
 };
-Pixel g_pixels[3][2][2][5], g_fast[2][2][2], g_lean[2][2][2][3], g_show[2];
+const uint32_t *const kVertex[2][2] = {{k_gs_v00, k_gs_v01}, {k_gs_v10, k_gs_v11}};
+Pixel g_pixels[3][2][2][5], g_fast[2][2][2], g_lean[2][2][3][5], g_show[2];
 
 bool ready(Pixel &p, const uint32_t *words)
 {
@@ -410,6 +414,8 @@ bool vertex_program(Vertices &v, const uint32_t *words, const SceGxmVertexAttrib
     v.view = sceGxmProgramFindParameterByName(code, "uView");
     v.depth = sceGxmProgramFindParameterByName(code, "uDepth");
     v.place = sceGxmProgramFindParameterByName(code, "uPlace");
+    v.more = sceGxmProgramFindParameterByName(code, "uMore");
+    v.fogged = sceGxmProgramFindParameterByName(code, "uFogged");
     return !failed("the vertex program", sceGxmShaderPatcherCreateVertexProgram(g_patcher, id, a, (unsigned)count, &stream, 1, &v.program));
 }
 
@@ -470,9 +476,13 @@ bool start_chip()
     static const SceGxmVertexAttribute flat[] = {{0, 0, SCE_GXM_ATTRIBUTE_FORMAT_F32, 2, 0}, {0, 8, SCE_GXM_ATTRIBUTE_FORMAT_F32, 2, 0}};
     static const char *const flat_names[] = {"position", "place"};
     static_assert(sizeof(GlVertex) == 44, "the vertex shader's");
-    if (!vertex_program(g_vertex, k_gs_v, corners, names, 4, sizeof(GlVertex)) || !vertex_program(g_vertex_ahead, k_gs_v_ahead, corners, names, 4, sizeof(GlVertex))
-        || !vertex_program(g_vertex_show, k_show_v, flat, flat_names, 2, 16)
-        || !g_vertex.view || !g_vertex.depth || !g_vertex.place || !g_vertex_ahead.view || !g_vertex_ahead.depth || !g_vertex_ahead.place || !ready(g_show[0], k_show_f0) || !ready(g_show[1], k_show_f1))
+    for (int fog = 0; fog < 2; fog++)
+        for (int ahead = 0; ahead < 2; ahead++) {
+            Vertices &v = g_vertex[fog][ahead];
+            if (!vertex_program(v, kVertex[fog][ahead], corners, names, 4, sizeof(GlVertex)) || !v.view || !v.depth || !v.place || !v.more || (fog && !v.fogged))
+                return false;
+        }
+    if (!vertex_program(g_vertex_show, k_show_v, flat, flat_names, 2, 16) || !ready(g_show[0], k_show_f0) || !ready(g_show[1], k_show_f1))
         return false;
 
     g_blocks.reserve(1 + MORE_BLOCKS);      // gl_counts looks at them from another thread
@@ -503,7 +513,7 @@ bool start_chip()
 struct Flat { float x, y, s, t; };          // x and y from -1 to 1, up
 
 // `from` over a rectangle of the open scene's target.
-void paste(const Image &from, bool filter, const Flat &a, const Flat &b, const Numbers *look)
+void paste(const Image &from, bool filter, const Flat &a, const Flat &b, const Numbers *look, bool repeat = false)
 {
     Pixel &p = g_show[look != nullptr];
     SceGxmBlendInfo all = {};
@@ -525,7 +535,7 @@ void paste(const Image &from, bool filter, const Flat &a, const Flat &b, const N
     const float w = (float)g_now.w / 2, h = (float)g_now.h / 2;
     sceGxmSetViewport(g_context, w, w, h, h, 0, 1);
     SceGxmTexture t;
-    texture_of(from, t, filter, false, false);
+    texture_of(from, t, filter, repeat, repeat);
     sceGxmSetFragmentTexture(g_context, (unsigned)p.picture, &t);
     if (look) {
         void *u = nullptr;
@@ -682,14 +692,15 @@ struct Order {
     unsigned clip[4];
     int out, tex;
     bool fast, fge;
-    bool repeat_u, repeat_v;
+    bool repeat_u, repeat_v, opaque;
     int tested;                             // GlState::atst
     float lo, hi;
     bool in;
     Numbers n;
     ChipLook chip;
     bool lean, ahead, mixes;                // gs_lean.cg does it; its s and t divided before; with uOwn and uAdd
-    float place[4], steps[2], view[4];
+    float place[4], more[4], steps[2], view[4];
+    float only[3];                          // for a pass for the alpha alone: more[2], uBias's last and uLeast
     SceGxmTexture look;
     Pass passes[4];
     int half[4], count;
@@ -743,6 +754,18 @@ static bool first_try()
             end_scene(GL_END_READ);
             wait_for(g_scene);
             right = !g_stuck && memcmp(to.data, colours, size) == 0;
+        }
+        // The same from its middle on: does it go on at the other side? A picture that was drawn lies in rows, as this one
+        // does, and nobody says that the chip repeats such a one.
+        if (right && begin_scene(to.data, N, N, N, -1)) {
+            paste(from, false, {-1, -1, 0.5f, 0.5f}, {1, 1, 1.5f, 1.5f}, nullptr, true);
+            end_scene(GL_END_READ);
+            wait_for(g_scene);
+            g_repeats = !g_stuck;
+            for (int k = 0; k < N * N && g_repeats; k++)
+                g_repeats = ((const uint32_t *)to.data)[k] == colours[((k / N + N / 2) % N) * N + (k + N / 2) % N];
+            if (!g_repeats)
+                log("graphics chip: it does not repeat a picture that lies in rows; the shader does");
         }
     }
     if (!right)
@@ -954,10 +977,10 @@ void gl_draw(const GlState &state, const GlVertices &given)
         return;
     const Took time(g_counts.drawing);
     GlState s = state;
-    bool faint;
-    const bool any = gl_less(s, given.data(), given.size(), s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, faint);
+    GlLess less;
+    const bool any = gl_less(s, given.data(), given.size(), s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, less);
     const unsigned area = gl_area(given, s);
-    gl_count_test(g_counts, state, s, any, faint, area);
+    gl_count_test(g_counts, state, s, any, less, area);
     if (!any)
         return;
     static GlVertices held;
@@ -1023,9 +1046,12 @@ void gl_draw(const GlState &state, const GlVertices &given)
         wide = (float)(from->target ? from->w : 1 << s.tw);
         high = (float)(from->target ? from->h : 1 << s.th);
     }
-    const ChipLook chip = chip_look(s, all, wide, high, from && from->target, g_enhance.card >= 2);
+    const ChipLook chip = chip_look(s, all, wide, high, !from || !from->target || g_repeats, g_enhance.card >= 2, less.over);
     const int tex = chip.tex, out = chip.out;
     bool repeat_u = false, repeat_v = false;
+    const bool opaque = s.texture >= 0 && (!s.tcc || s.alpha24 >= 0);       // the texture's alpha is not looked at
+    float (&more)[4] = o.more;
+    set(more, 0, 0, 0, 0);
     if (from) {
         const Image &t = *from;
         const int tw = 1 << s.tw, th = 1 << s.th;
@@ -1048,8 +1074,12 @@ void gl_draw(const GlState &state, const GlVertices &given)
                 n.of[U_LIMITS][1] = -1e6f, n.of[U_LIMITS][3] = 1e6f;
         }
         for (int axis = 0; axis < 2; axis++)
-            if (tex > 1)
+            if (tex > 1 || !linear)
                 n.of[U_SIZE][axis] = chip_on_steps(all.data(), all.size(), axis, s.fst ? 1.0f : (float)(axis ? th : tw)) ? 1.0f / 32 : 1.0f / 512;
+        if (tex == 1 && !linear) {              // the chip takes the texel: the same bit more
+            more[0] = n.of[U_SIZE][0];
+            more[1] = n.of[U_SIZE][1];
+        }
         if (s.alpha24 >= 0)
             set(n.of[U_KEEP], 0, (float)s.alpha24, clear ? 0.5f : 0, 0);
         else
@@ -1062,7 +1092,7 @@ void gl_draw(const GlState &state, const GlVertices &given)
         else
             set(n.of[U_ALPHA], s.tfx == 0, s.tfx == 0 ? 0 : 128, s.tfx == 2, 0);
         if (!own)
-            texture_of(t, o.look, tex == 1, repeat_u, repeat_v);
+            texture_of(t, o.look, tex == 1 && linear, repeat_u, repeat_v, chip.lean && opaque);
     }
     n.of[U_ALPHA][3] = s.fba ? 128 : 0;
     for (int k = 0; k < 3; k++)
@@ -1135,9 +1165,21 @@ void gl_draw(const GlState &state, const GlVertices &given)
 
     // ---- the short shader's numbers: the same, as parts of one
     const bool fast = chip.fast, lean = chip.lean;
+    if (chip.flat) {                        // one colour: worked out here, as gs_f.cg does
+        float c[4];
+        for (int k = 0; k < 4; k++)
+            c[k] = floorf(std::min(255.0f, std::max(0.0f, all[0].c[k] + 0.01f)));
+        const float *const own = n.of[U_OWN], f = c[3] * own[0] + own[1];
+        for (int k = 0; k < 3; k++)
+            n.of[U_BIAS][k] = floorf(c[k] * f + n.of[U_ADD][2]) / 255;
+        n.of[U_BIAS][3] = out == 1 ? c[3] * own[2] + own[3] : c[3] / 255;
+        o.only[1] = c[3] / 255;
+    }
     if (fast) {
         place[0] /= wide;
         place[1] /= high;
+        more[0] /= wide;
+        more[1] /= high;
     }
     if (fast || lean) {
         place[2] = place[3] = 1.0f / 255;
@@ -1155,25 +1197,57 @@ void gl_draw(const GlState &state, const GlVertices &given)
         // Half a step for each time the GS rounds down and this does not: after its
         // filter, the corners' colours (some of them), the product, the fog; and after the blending.
         // A sprite with 128 for its colour is the texture itself: no product to round.
-        bool product = s.tfx != 1;
-        if (all.size() <= 6)
-            product &= std::any_of(all.begin(), all.end(), [](const GlVertex &c) { return c.c[0] != 128 || c.c[1] != 128 || c.c[2] != 128; });
+        // Of one colour and one texel each, the product alone is: just less than half a step, and it is the GS's to the bit.
+        const bool one = std::all_of(all.begin(), all.end(), [&](const GlVertex &c) { return !memcmp(c.c, all[0].c, 3 * sizeof(float)); });
+        float lost = (float)chip.linear + (float)s.fge;
+        if (s.tfx != 1 && !(one && all[0].c[0] == 128 && all[0].c[1] == 128 && all[0].c[2] == 128))
+            lost += one ? lost == 0 ? 0.875f : 1.0f : 1.5f;
         const float end = !s.abe ? 0 : n.of[U_ADD][2] > 0.9f ? 0.5f : out == 1 ? -part : -0.5f;
-        set(n.of[U_ADD], tex ? -(1 + 1.5f * (float)product + (float)s.fge) / 2 / 255 : 0, end / 255, 0, 0);
+        set(n.of[U_ADD], tex ? -lost / 2 / 255 : 0, end / 255, 0, 0);
     }
     o.chip = chip;
     o.lean = lean;
     o.ahead = false;
     o.mixes = s.abe;
-    if (lean) {
-        if (tex) {
-            place[2] = 1.0f / 128;
-            o.ahead = chip_ahead(*v);
-        }
+    more[2] = place[2];
+    if (chip.flat) {
+        place[2] = more[2] = o.only[0] = 0;
+    } else if (lean) {
+        o.ahead = chip_ahead(*v);
+        place[2] = 1.0f / 128;
+        more[2] = !s.tcc ? 1.0f / 255 : s.alpha24 >= 0 ? (float)s.alpha24 / (128 * 255) : 1.0f / 128;
+        o.only[0] = more[2];
+        o.only[1] = 0;
         if (out == 0)
             n.of[U_OWN][2] = 1, n.of[U_OWN][3] = 0;
-        set(n.of[U_BIAS], n.of[U_ADD][0], n.of[U_ADD][0], n.of[U_ADD][0], 0);
-        set(n.of[U_LEAST], (lo - 0.06f) / 255, 0, 0, 0);
+        float bias = n.of[U_ADD][0], alpha = 0;
+        float whole = 255;                  // the alpha that is 1 in the program
+        if (chip.given && s.c == 0) {       // the chip mixes by the program's alpha, in which 1 is 128 of the GS's
+            more[2] *= 255.0f / 128;
+            whole = 128;
+            // What the mixing loses, put in before it: known if all corners have one alpha, and the texture one or none of its own.
+            if (all[0].c[3] > 0)
+                bias += n.of[U_ADD][1] * 128 / std::min(128.0f, all[0].c[3]);
+            // Else it is half a step for most, and nothing for an alpha of 0: so much that it is right in the middle.
+            if (less.glass)
+                bias -= 0.75f / 255;
+            src = SCE_GXM_BLEND_FACTOR_SRC_ALPHA;
+        } else if (chip.given) {            // the factor goes into the corners' colours, and the picture's into the sum
+            const float f = n.of[U_OWN][1];
+            place[2] *= f;
+            for (int k = 0; k < 3; k++)
+                n.of[U_FOG][k] *= f;
+            bias = bias * f + n.of[U_ADD][1];
+            if (out == 1) {
+                more[2] = 0;
+                alpha = n.of[U_OWN][3];
+            }
+        }
+        set(n.of[U_BIAS], bias, bias, bias, alpha);
+        n.of[U_FOG][3] = bias;
+        const float edge = (float)(s.aref + (s.atst == 3 || s.atst == 6)) - 0.06f;
+        set(n.of[U_LEAST], edge / whole, 0, 0, 0);
+        o.only[2] = edge / 255;
     }
 
     // ---- the draws: what passes the test, then what fails it with less to write;
@@ -1195,11 +1269,11 @@ void gl_draw(const GlState &state, const GlVertices &given)
         } else if (s.atst == 0) {
             continue;
         }
-        const int kill = s.atst > 1 || (s.date && !s.dest24);
+        const int kill = lean ? chip_kill(s.atst, other) : s.atst > 1 || (s.date && !s.dest24);
         const bool twice = out == 1 && a && mask;
         if (!mask && !a && !z)
             continue;
-        if ((out == 1 && !mask) || (other && faint)) {      // only its alpha, or its depth
+        if ((out == 1 && !mask) || (other && less.faint)) {      // only its alpha, or its depth
             passes[count] = {0, kill, blend(a ? SCE_GXM_COLOR_MASK_A : SCE_GXM_COLOR_MASK_NONE, SCE_GXM_BLEND_FUNC_NONE, 0, 0), test, z};
             half[count++] = other;
             continue;
@@ -1231,6 +1305,7 @@ void gl_draw(const GlState &state, const GlVertices &given)
     o.fge = s.fge;
     o.repeat_u = repeat_u;
     o.repeat_v = repeat_v;
+    o.opaque = lean && opaque;
     o.tested = s.atst;
     o.lo = lo;
     o.hi = hi;
@@ -1284,7 +1359,7 @@ void issue(const Order &o)
     if ((o.read || o.own) && !g_copy.image.data)
         return;
     if (o.own)
-        texture_of(g_copy.image, texture, o.tex == 1, o.repeat_u, o.repeat_v);
+        texture_of(g_copy.image, texture, o.tex == 1 && o.chip.linear, o.repeat_u, o.repeat_v, o.opaque);
     // Drawn in this very scene: the chip has it in no memory yet.
     else if (o.texture >= 0 && g_images[(size_t)o.texture].drawn == g_scene + 1)
         end_scene(GL_END_TEXTURE);
@@ -1306,7 +1381,8 @@ void issue(const Order &o)
         target.with = z;
     }
     target.drawn = g_scene + 1;
-    const Vertices &corners = o.ahead ? g_vertex_ahead : g_vertex;
+    const Vertices &corners = g_vertex[o.lean && o.fge][o.ahead];
+    const float only[4] = {o.more[0], o.more[1], o.only[0], 0};
     sceGxmSetVertexProgram(g_context, corners.program);
     sceGxmSetVertexStream(g_context, 0, o.vertices);
     sceGxmSetCullMode(g_context, SCE_GXM_CULL_NONE);
@@ -1327,11 +1403,11 @@ void issue(const Order &o)
             }
         }
         const bool in = o.in == !o.half[k];
-        const int mixes = p.out == 1 || (o.mixes && !alone), reads = o.tex == 0 ? 0 : o.ahead ? 2 : 1;
-        Pixel &shader = o.lean ? g_lean[mixes][o.fge][p.kill][reads] : o.fast ? g_fast[p.out][o.fge][p.kill] : g_pixels[p.out][o.fge][p.kill][o.tex];
-        if (!shader.code && !ready(shader, o.lean ? kLean[mixes][o.fge][p.kill][reads] : o.fast ? kFast[p.out][o.fge][p.kill] : kPixel[p.out][o.fge][p.kill][o.tex]))
+        const int mixes = !o.chip.given && (p.out == 1 || (o.mixes && !alone)), reads = o.lean ? chip_reads(o.chip, o.ahead) : 0;
+        Pixel &shader = o.lean ? g_lean[mixes][o.fge][p.kill][reads] : o.fast ? g_fast[p.out][o.fge][p.kill != 0] : g_pixels[p.out][o.fge][p.kill != 0][o.tex];
+        if (!shader.code && !ready(shader, o.lean ? kLean[mixes][o.fge][p.kill][reads] : o.fast ? kFast[p.out][o.fge][p.kill != 0] : kPixel[p.out][o.fge][p.kill != 0][o.tex]))
             return;
-        SceGxmFragmentProgram *const program = blended(shader, p.blend, o.ahead ? k_gs_v_ahead : k_gs_v);
+        SceGxmFragmentProgram *const program = blended(shader, p.blend, kVertex[o.lean && o.fge][o.ahead]);
         if (!program)
             return;
         Numbers used = o.n;
@@ -1345,7 +1421,8 @@ void issue(const Order &o)
         if (alone) {
             set(used.of[U_OWN], 0, 1, 0, 1);
             set(used.of[U_ADD], o.fast ? 0 : used.of[U_ADD][0], o.fast ? 0 : used.of[U_ADD][1], 0, 0);
-            set(used.of[U_BIAS], 0, 0, 0, 0);
+            set(used.of[U_BIAS], 0, 0, 0, o.only[1]);
+            set(used.of[U_LEAST], o.only[2], 0, 0, 0);
         }
         sceGxmSetFragmentProgram(g_context, program);
         if (shader.texture >= 0)
@@ -1360,6 +1437,9 @@ void issue(const Order &o)
         sceGxmSetUniformDataF(vu, corners.view, 0, 4, o.view);
         sceGxmSetUniformDataF(vu, corners.depth, 0, 2, o.steps);
         sceGxmSetUniformDataF(vu, corners.place, 0, 4, o.place);
+        if (corners.fogged)
+            sceGxmSetUniformDataF(vu, corners.fogged, 0, 4, used.of[U_FOG]);
+        sceGxmSetUniformDataF(vu, corners.more, 0, 4, alone && o.lean ? only : o.more);
         if (sceGxmProgramGetDefaultUniformBufferSize(shader.code)) {
             if (failed("room for a shader's numbers", sceGxmReserveFragmentDefaultUniformBuffer(g_context, &fu)))
                 return;

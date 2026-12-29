@@ -224,10 +224,12 @@ public:
 // Takes out of a draw what can make no difference in it, so that it is the same picture with less to do:
 // an alpha test that all of it passes, or nothing; a second half that writes the same, or that nobody sees;
 // blending that only covers. False: it draws nothing. `faint`: what fails the test changes no colour, for it is
-// blended with an alpha of 0; its alpha still counts.
-inline bool gl_less(GlState &s, const GlVertex *v, size_t many, const AlphaSet *texture, bool &faint)
+// blended with an alpha of 0; its alpha still counts. `over`: it may be blended with an alpha of more than one.
+// `glass`: the texture has alphas well between none and one.
+struct GlLess { bool faint = false, over = true, glass = false; };
+inline bool gl_less(GlState &s, const GlVertex *v, size_t many, const AlphaSet *texture, GlLess &less)
 {
-    faint = false;
+    less = {};
     if (g_alpha_without & GL_ALPHA_LESS)
         return true;
     const bool deep = s.depth >= 0;
@@ -255,7 +257,7 @@ inline bool gl_less(GlState &s, const GlVertex *v, size_t many, const AlphaSet *
             s.atst = 1;
         else if (s.afail != 2 && keeps && s.c == 0 && !alphas.passes(s, true, 1)) {
             if (s.write_a && s.afail == 1)
-                faint = true;
+                less.faint = true;
             else
                 s.afail = 0;
         }
@@ -267,15 +269,17 @@ inline bool gl_less(GlState &s, const GlVertex *v, size_t many, const AlphaSet *
         s.abe = false;
     if (!rgb())
         s.fge = s.abe = s.pabe = false;
+    less.over = s.abe && s.c == 0 && alphas.any(129, 255);
+    less.glass = s.tcc && s.alpha24 < 0 && texture && texture->any(16, 112);
     return rgb() || s.write_a || s.zwrite;
 }
 
 // What gl_less made of a test: `was` before it, `s` after, `any` its answer.
-inline void gl_count_test(GlCounts &c, const GlState &was, const GlState &s, bool any, bool faint, unsigned area)
+inline void gl_count_test(GlCounts &c, const GlState &was, const GlState &s, bool any, const GlLess &less, unsigned area)
 {
     if (was.atst == 1)
         return;
-    const int what = !any ? GlCounts::TEST_DRAWS_NOTHING : s.atst == 1 ? GlCounts::TEST_GONE : was.afail && (faint || !s.afail) ? GlCounts::TEST_NOBODY_SEES : GlCounts::TEST_STAYS;
+    const int what = !any ? GlCounts::TEST_DRAWS_NOTHING : s.atst == 1 ? GlCounts::TEST_GONE : was.afail && (less.faint || !s.afail) ? GlCounts::TEST_NOBODY_SEES : GlCounts::TEST_STAYS;
     c.tests[was.afail & 3][what].draws++;
     c.tests[was.afail & 3][what].pixels += area;
 }

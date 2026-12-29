@@ -4,14 +4,22 @@ void main(float3 position, float3 stq, float4 color, float fog,
           uniform float4 uView,         // times, plus: from the GS's pixels to -1..1
           uniform float2 uDepth,        // times, plus: from the GS's depths to 0..1
           uniform float4 uPlace,        // times s, t: texels, or 0..1 for gs_fast.cg; times the colour; times fog
+          uniform float4 uMore,         // plus s, t: so much of a texel, that a whole number stays whole; times the colour's alpha
+#if FOG
+          uniform float4 uFogged,       // the fog's colour; what the colour has more besides
+          out float3 oAdd : TEXCOORD3,
+#endif
           out float4 oPosition : POSITION, out float4 oColor : TEXCOORD0, out float4 oStq : TEXCOORD1, out float2 oPlace : TEXCOORD2)
 {
     float2 at = position.xy * uView.xy + uView.zw;
     oPosition = float4(at, position.z * uDepth.x + uDepth.y, 1.0);
-    oColor = color * uPlace.z;
-    oStq = float4(stq.xy * uPlace.xy, stq.z, fog * uPlace.w);
+    oColor = float4(color.rgb * uPlace.z, color.a * uMore.z);
+    oStq = float4(stq.xy * uPlace.xy + stq.z * uMore.xy, stq.z, fog * uPlace.w);
+#if FOG
+    oAdd = uFogged.rgb * (1.0 - fog * uPlace.w) + uFogged.w;     // for gs_lean.cg
+#endif
 #if AHEAD
-    oPlace = stq.xy * uPlace.xy / stq.z;            // for gs_lean.cg: triangles with one q alone
+    oPlace = stq.xy * uPlace.xy / stq.z + uMore.xy;            // for gs_lean.cg: triangles with one q alone
 #else
     oPlace = float2(at.x * 0.5 + 0.5, at.y * 0.5 + 0.5);
 #endif
