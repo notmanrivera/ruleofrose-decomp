@@ -2293,3 +2293,11 @@ void func_00237438(I3dVector out, const I3dVector a, const I3dVector b)
 {
     multiply37438.run(out, a, b);
 }
+
+static const I3dKernel multiply37450(0x00237450, I3dKernel::Memory, sizeof(I3dVector),
+                                    sizeof(I3dVector), sizeof(I3dVector), multiplyVector);
+
+void func_00237450(I3dVector out, const I3dVector a, const I3dVector b)
+{
+    multiply37450.run(out, a, b);
+}
