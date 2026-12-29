@@ -94,7 +94,7 @@ extern "C" int gamSetupDogProbe(GamMan *self, float *probeVec, float fparg0)
         *dst2 = copyVec2;
     } while (0);
     register int hitFound PS2_REG("$2");
-    register const GamCb225D0 *source PS2_REG("$7");
+    register const GamStatCallback *source PS2_REG("$7");
     {
         register float statRad PS2_REG("$f1");
         register float probeRad PS2_REG("$f0");
@@ -321,7 +321,7 @@ extern "C" int gamMakeSave(GamMan *self, void *theBuf)
     {
         GamList<ObjStat *>::iterator vit;
         GamList<ObjStat *>::iterator vend;
-        GamSaveVFchr1 vfchr1;
+        GamSaveCreatedFchr vfchr1;
         vit = self->m_vfchrList.begin();
         vend = self->m_vfchrList.end();
         cnt = 0;
@@ -349,7 +349,7 @@ extern "C" int gamMakeSave(GamMan *self, void *theBuf)
     {
         GamList<ObjStat *>::iterator vit;
         GamList<ObjStat *>::iterator vend;
-        GamSaveVFchr2 vfchr2;
+        GamSaveFieldFchr vfchr2;
         vit = self->m_vfchrList.begin();
         vend = self->m_vfchrList.end();
         while (vit != vend) {
@@ -373,7 +373,7 @@ extern "C" int gamMakeSave(GamMan *self, void *theBuf)
     memcpy(cursor, bgm, sizeof(GamSndBgm));
     cursor += sizeof(GamSndBgm);
 
-    GamUnq200 *unq = unqGetRecord((GamUnqMan *)self->m_unq, 0xA00);
+    GamUnqItem *unq = unqGetRecord((GamUnqMan *)self->m_unq, 0xA00);
     for (cnt = 0; cnt < 0x1C7; cnt++, unq++) {
         *cursor++ = (unsigned char)(unq->m_flg & 0xD5);
     }
@@ -522,7 +522,7 @@ extern "C" int gamReadSave(GamMan *self, void *inBuf)
         }
         base = cursor;
         for (i = 0; i < vfMax; i++) {
-            GamSaveVFchr1 *vfchrEntry = (GamSaveVFchr1 *)cursor;
+            GamSaveCreatedFchr *vfchrEntry = (GamSaveCreatedFchr *)cursor;
             if (vfchrEntry->m_oid == 0) {
                 break;
             }
@@ -555,9 +555,9 @@ extern "C" int gamReadSave(GamMan *self, void *inBuf)
             if (unqCheckFlag((GamUnqMan *)self->m_unq, vfchrEntry->m_uid, 0x200000) != 0) {
                 obj->setFlg(1);
             }
-            cursor += sizeof(GamSaveVFchr1);
+            cursor += sizeof(GamSaveCreatedFchr);
         }
-        cursor = base + vfMax * sizeof(GamSaveVFchr1);
+        cursor = base + vfMax * sizeof(GamSaveCreatedFchr);
     }
 
     memcpy(self->m_savedObjs, cursor, 0xC00);
@@ -581,7 +581,7 @@ extern "C" int gamReadSave(GamMan *self, void *inBuf)
         memset(self->m_removed, 0, 0x5A4);
         self->m_playTime = 0;
         self->m_sysFlg2 &= ~0x40;
-        GamUnq200 *unq = unqGetRecord((GamUnqMan *)self->m_unq, 0xA00);
+        GamUnqItem *unq = unqGetRecord((GamUnqMan *)self->m_unq, 0xA00);
         for (i = 0; i < 0x1C7; i++) {
             unq->m_flg &= ~0xD5;
             cursor++;
@@ -589,7 +589,7 @@ extern "C" int gamReadSave(GamMan *self, void *inBuf)
         }
         cursor += 0x39;
     } else {
-        GamUnq200 *unq = unqGetRecord((GamUnqMan *)self->m_unq, 0xA00);
+        GamUnqItem *unq = unqGetRecord((GamUnqMan *)self->m_unq, 0xA00);
         for (i = 0; i < 0x1C7; i++) {
             unq->m_flg &= ~0xD5;
             unq->m_flg |= *cursor++;
@@ -927,7 +927,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC3E8);
 
 INCLUDE_RODATA("asm/nonmatchings/game/gamstat", D_002FC3F8);
 
-extern "C" void valueTableAlloc(GamTrg0 *self, int defaultVal, int count)
+extern "C" void valueTableAlloc(GamValueTable *self, int defaultVal, int count)
 {
     int size = count * 2;
     self->m_keys = (unsigned short *)g_bedMemory.alloc(size, "game/gamstat.cpp", 0x1F, 0, 2);

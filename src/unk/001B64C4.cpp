@@ -897,11 +897,11 @@ extern "C" void mnuItemReadExtraLines(MnuItemView *self)
 #line 427
 
 extern "C" void sprFadeOutColors(MnuRpk *, int, int, int *, int *);
-extern "C" int mnuSelectStep(MnuSub104 *, int);
-extern "C" int mnuSelectOpen(MnuSub104 *);
-extern "C" int mnuSelectClose(MnuSub104 *);
-extern "C" int mnuSelectGetResult(MnuSub104 *);
-extern "C" void mnuSelectEnd(MnuSub104 *);
+extern "C" int mnuSelectStep(MnuSelect *, int);
+extern "C" int mnuSelectOpen(MnuSelect *);
+extern "C" int mnuSelectClose(MnuSelect *);
+extern "C" int mnuSelectGetResult(MnuSelect *);
+extern "C" void mnuSelectEnd(MnuSelect *);
 extern "C" void mnuItemReadExtraLines(MnuItemView *);
 extern int g_sprClearBlackRgba[];
 extern int g_sprDimBlackRgba[];
@@ -914,12 +914,12 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
     case 0: {
         self->m_subState = 1;
         self->m_selRes = -1;
-        MnuSub104 *sel = &self->m_select;
+        MnuSelect *sel = &self->m_select;
         mnuSelectOpen(sel);
         mnuItemReadExtraLines(self);
         int buttons = 0;
         for (int i = 0;; i++) {
-            const MnuItemViewBase2 &items = *self;
+            const MnuItemViewBody &items = *self;
             if (items.m_selItems[i] == -1) {
                 break;
             }
@@ -948,7 +948,7 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         self->m_subState = 6;
         break;
     case 6: {
-        MnuSub104 *sel = &self->m_select;
+        MnuSelect *sel = &self->m_select;
         mnuSelectStep(sel, pad);
         int selResult = mnuSelectGetResult(sel);
         self->m_selRes = selResult;
@@ -962,7 +962,7 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
         break;
     }
     case 12: {
-        const MnuItemViewBase2 &view = *self;
+        const MnuItemViewBody &view = *self;
         int selResult = self->m_selRes;
         if (selResult >= 0) {
             ((GamSysWork *)g_scrMan.m_varBufA)->m_useItemUid = gamLookUpItem(&g_gamMan, 0x63, view.m_selItems[selResult], 2);
@@ -974,7 +974,7 @@ extern "C" int mnuItemRunExtra(MnuItemView *self, int pad)
             self->m_subState = 1;
             self->m_state = prev;
         }
-        MnuSub104 *sel = &self->m_select;
+        MnuSelect *sel = &self->m_select;
         MnuRpk *rpk = &self->m_rpk0;
         mnuSelectEnd(sel);
         mnuSelectStep(sel, pad);
@@ -1232,13 +1232,13 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
     }
     }
     if (pad->m_dpadRepeat & 0x10) {
-        const MnuItemViewBase2 &view = *self;
+        const MnuItemViewBody &view = *self;
         if (self->m_optCursor > 0) {
             sprSetTrackNo(&self->m_rpk0, view.m_optSpr[self->m_optCursor], 0);
         }
     }
     if (pad->m_dpadRepeat & 0x40) {
-        const MnuItemViewBase2 &view = *self;
+        const MnuItemViewBody &view = *self;
         if (view.m_optSpr[self->m_optCursor + 1] != -1) {
             sprSetTrackNo(&self->m_rpk0, view.m_optSpr[self->m_optCursor], 0);
         }
@@ -1279,7 +1279,7 @@ extern "C" int mnuItemRunGiftAction(MnuItemView *self, const BedPad *pad)
         if (changed & 1) {
             MnuRpk *rpk = &self->m_rpk0;
             const int *cur = &self->m_optCursor;
-            const MnuItemViewBase2 &view = *self;
+            const MnuItemViewBody &view = *self;
             sprSetTrackNo(rpk, view.m_optSpr[*cur], 3);
             rpk->setSprVis0C(view.m_optSpr[*cur], 1);
 #ifdef ROR_ENHANCE

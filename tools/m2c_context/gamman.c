@@ -51,8 +51,8 @@ struct GamItemHave {
     u8 m_pad0C[0x34];
     struct GamItem m_buf[12];
 };
-struct GamElem1D240 { s32 m_flg; s32 m_unk04[3]; };
-struct GamElem1F880 { s32 m_unk00[3]; };
+struct GamMapSlot { s32 m_flg; s32 m_unk04[3]; };
+struct GamMapActor { s32 m_unk00[3]; };
 struct GamPair { s32 m_key; s32 m_val; };
 struct GamElem22540 { f32 m_val; u8 m_unk04[28]; };
 struct GamMsgRect { s32 m_x; s32 m_y; s32 m_w; s32 m_h; s32 m_unk10; s32 m_unk14; s32 m_unk18; s32 m_unk1C; };
@@ -77,7 +77,7 @@ struct GamPool_ItemStock {
 struct GamNode_1D240 {
     struct GamNode_1D240 *m_prev;
     struct GamNode_1D240 *m_next;
-    struct GamElem1D240 m_data;
+    struct GamMapSlot m_data;
 };
 struct GamChain_1D240 {
     struct GamNode_1D240 m_head;
@@ -124,7 +124,7 @@ struct GamPool_Ptr180 {
 struct GamNode_1F880 {
     struct GamNode_1F880 *m_prev;
     struct GamNode_1F880 *m_next;
-    struct GamElem1F880 m_data;
+    struct GamMapActor m_data;
 };
 struct GamChain_1F880 {
     struct GamNode_1F880 m_head;

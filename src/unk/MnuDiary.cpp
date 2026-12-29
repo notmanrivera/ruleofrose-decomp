@@ -1400,7 +1400,7 @@ extern "C" int mnuStockCanScroll(MnuStock *self, int dir)
     return 0;
 }
 
-extern GamUnq200 s_stockItemChangeUnq __attribute__((aligned(8)));
+extern GamUnqItem s_stockItemChangeUnq __attribute__((aligned(8)));
 extern GamItem s_stockItemChangeSlot;
 extern char D_002F8470[];
 extern int g_sprClearWhiteRgba[], g_menuOpaqueWhiteRgba[];
@@ -1426,7 +1426,7 @@ extern "C" void mnuStockReadStore(MnuStock *self, int category)
     int scroll = 3;
 
     GamItem *item = &s_stockItemChangeSlot;
-    typedef GamUnq200 GamUnq200A8 __attribute__((aligned(8)));
+    typedef GamUnqItem GamUnq200A8 __attribute__((aligned(8)));
     GamUnq200A8 *unq = (GamUnq200A8 *)&s_stockItemChangeUnq;
     strcpy(unq->m_common.m_nameEng, "Item Change");
     strcpy(unq->m_common.m_nameJpn, "----------------");
@@ -1442,7 +1442,7 @@ extern "C" void mnuStockReadStore(MnuStock *self, int category)
             *out = 0;
             if (category != 0) {
                 if (category >= 0) {
-                    if (category < 7 && category == ((GamUnq200 *)(*it).m_item.m_unq)->m_itemAttrs[2]) {
+                    if (category < 7 && category == ((GamUnqItem *)(*it).m_item.m_unq)->m_itemAttrs[2]) {
                         *out = &(*it).m_item;
                         out++;
                         count++;

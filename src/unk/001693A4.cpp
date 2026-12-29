@@ -44,11 +44,11 @@ extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 extern "C" EmyMain *emyManFind(EmyManager *, int);
 extern "C" SctCell *gamFindSectorAt(GamMan *, float *, int);
 extern "C" int gamGetPathLength(GamMan *, int, int, int, int, int, int);   // game/gamstat.h
-extern "C" void valueTableDtor(GamTrg0 *, int);
+extern "C" void valueTableDtor(GamValueTable *, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int utlRandRange(int theMin, int theMax);
 extern "C" int sndSeGetState(SndMan *, int);
-extern "C" int valueTableGet(GamTrg0 *, int);
+extern "C" int valueTableGet(GamValueTable *, int);
 
 extern int D_002F1DF0[];
 extern "C" int func_001693A4(EmyOut *view)
@@ -122,7 +122,7 @@ EmyBrain::~EmyBrain()
 {
     for (int i = 0; i < 0x28; i++) {
         if (m_nodes[i] != 0) {
-            valueTableDtor((GamTrg0 *)m_nodes[i], 3);
+            valueTableDtor((GamValueTable *)m_nodes[i], 3);
         }
     }
 }
@@ -144,7 +144,7 @@ void EmyBrain::removeNode(int theRow)
     int nodes = (int)m_nodes;
     void **nodeSlot = (void **)nodes + theRow;
     if (*nodeSlot != 0)
-        valueTableDtor((GamTrg0 *)*nodeSlot, 3);
+        valueTableDtor((GamValueTable *)*nodeSlot, 3);
     *nodeSlot = 0;
     m_count -= 1;
 }
@@ -161,7 +161,7 @@ extern "C" int brainTake(EmyBrain *brain, int key)
         brain->m_state = 0;
         return nodePtr;
     }
-    nodePtr = valueTableGet((GamTrg0 *)nodePtr, key);
+    nodePtr = valueTableGet((GamValueTable *)nodePtr, key);
     if (nodePtr != 0)
         brain->m_state = nodePtr;
     return nodePtr;
@@ -177,7 +177,7 @@ extern "C" int brainPeek(EmyBrain *brain, int key)
         brain->m_state = 0;
         return nodePtr;
     }
-    return valueTableGet((GamTrg0 *)nodePtr, key);
+    return valueTableGet((GamValueTable *)nodePtr, key);
 }
 
 extern "C" int emyHasPath(const float *fromPos, const float *toPos)

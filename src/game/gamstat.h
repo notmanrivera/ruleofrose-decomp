@@ -1,5 +1,5 @@
 // game/gamstat.h: Game status / collision / sector-query methods of GamMan
-// (0x001D5610..0x001D84C7) and GamTrg0 constructor (valueTableAlloc).
+// (0x001D5610..0x001D84C7) and GamValueTable constructor (valueTableAlloc).
 //
 // Evidence:
 // - Every function in game/gamstat.cpp except valueTableAlloc operates on
@@ -7,7 +7,7 @@
 //   SctMap/SctLayer/SctCell/SctCellPath (unk/WrdSrv.h inside MagScene
 //   g_magSystem.m_scene), GamTaskMan (g_gamTaskMan, game/gamsnd.h), and TskAvoidMove
 //   (unk/TskMsgMan.h).
-// - valueTableAlloc initializes GamTrg0 (game/gamtrg.h) via BedMemory::alloc
+// - valueTableAlloc initializes GamValueTable (game/gamtrg.h) via BedMemory::alloc
 //   with source path "game/gamstat.cpp" lines 0x1F and 0x21.
 // - RTTI strings D_002FC3D8..D_002FC3F8 name 8ACHRstat, 8FCHRstat, 6GamMan.
 #ifndef GAME_GAMSTAT_H
@@ -55,7 +55,7 @@ struct GamSaveDoor {
     unsigned short m_state;         // +0x04
 };
 
-struct GamSaveVFchr1 {
+struct GamSaveCreatedFchr {
     unsigned int m_oid;             // +0x00
     unsigned short m_uid;           // +0x04
     unsigned short m_flg;           // +0x06
@@ -64,7 +64,7 @@ struct GamSaveVFchr1 {
     float m_pos[4];                 // +0x10
 } ALIGNED(8);
 
-struct GamSaveVFchr2 {
+struct GamSaveFieldFchr {
     int m_oid;                      // +0x00
     int m_flg;                      // +0x04
 } ALIGNED(8);
@@ -76,8 +76,8 @@ extern GamTaskMan g_gamTaskMan;
 extern SctMap g_gamSctMap;
 extern int g_gamCheckSolidsCount;
 extern const char *g_gameBuildRevStr;
-extern const GamCb225D0 g_gamStatDefaultCb;
-extern const GamCb225D0 g_gamHitObjectSideCb;
+extern const GamStatCallback g_gamStatDefaultCb;
+extern const GamStatCallback g_gamHitObjectSideCb;
 extern const int g_gamStatLookup[][8];
 
 extern "C" {
@@ -95,7 +95,7 @@ void objUpdateSector(ObjStat *);
 int objSave(ObjStat *, ObjStatSave *);
 int objLoad(ObjStat *, const ObjStatSave *);
 void fchrSetValue(FCHRstat *, int, void *);
-GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
+GamUnqItem *unqGetRecord(GamUnqMan *, unsigned short);
 int unqCheckFlag(GamUnqMan *, unsigned short, unsigned int);
 void scrClearVars(ScrMan *);
 int scrSaveVarsA(ScrMan *, void *);
@@ -131,7 +131,7 @@ int gamFindPath(GamMan *, int, int, int, SctCellPath *);
 int gamGetSectorFlags(GamMan *, int);
 void gamSetSectorLayer(GamMan *, int);
 int gamLookUpItem(GamMan *, int, int, int);
-void valueTableAlloc(GamTrg0 *, int, int);
+void valueTableAlloc(GamValueTable *, int, int);
 
 } // extern "C"
 

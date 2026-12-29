@@ -107,7 +107,7 @@ extern ACHRstat::GetterSlot s_getterAvoid;
 extern ACHRstat::GetterSlot s_getterAgi;
 extern ACHRstat::GetterSlot s_getterNeckRotRange;
 
-extern "C" void valueTableDtor(GamTrg0 *self, int flags)
+extern "C" void valueTableDtor(GamValueTable *self, int flags)
 {
     heapFree(self->m_keys);
     heapFree(self->m_vals);
@@ -116,7 +116,7 @@ extern "C" void valueTableDtor(GamTrg0 *self, int flags)
     }
 }
 
-extern "C" void valueTableAdd(GamTrg0 *self, unsigned short key, unsigned short entryVal)
+extern "C" void valueTableAdd(GamValueTable *self, unsigned short key, unsigned short entryVal)
 {
     unsigned int i;
 
@@ -131,7 +131,7 @@ extern "C" void valueTableAdd(GamTrg0 *self, unsigned short key, unsigned short 
     }
 }
 
-extern "C" void valueTableRemove(GamTrg0 *self, int entryVal)
+extern "C" void valueTableRemove(GamValueTable *self, int entryVal)
 {
     unsigned int i;
 
@@ -153,7 +153,7 @@ extern "C" void valueTableRemove(GamTrg0 *self, int entryVal)
     }
 }
 
-extern "C" int valueTableGet(GamTrg0 *self, int key)
+extern "C" int valueTableGet(GamValueTable *self, int key)
 {
     unsigned int i;
     int ret = self->m_defaultVal;
@@ -599,13 +599,13 @@ extern "C" void achrInitByUid(ACHRstat *self, int uid)
 
     switch (id >> 9) {
     case 0: {
-        GamUnqA0 *unqRec = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
+        GamUnqChara *unqRec = (GamUnqChara *)unqGetRecord(g_gamMan.getUnqMan(), id);
         self->m_unqRecord = &unqRec->m_common;
         if (unqRec != 0) {
             self->m_unqInfo = &unqRec->m_common;
             self->m_unqStat = &unqRec->m_stat;
         }
-        GamUnqA0 *rec = (GamUnqA0 *)self->m_unqRecord;
+        GamUnqChara *rec = (GamUnqChara *)self->m_unqRecord;
         self->m_unk430 = 0x80;
         self->m_unk42E = 0x80;
         unsigned short maxLp = rec->m_stat.m_maxLp;
@@ -616,13 +616,13 @@ extern "C" void achrInitByUid(ACHRstat *self, int uid)
         break;
     }
     case 2: {
-        GamUnqA0 *unqRec = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
+        GamUnqChara *unqRec = (GamUnqChara *)unqGetRecord(g_gamMan.getUnqMan(), id);
         self->m_unqRecord = &unqRec->m_common;
         if (unqRec != 0) {
             self->m_unqInfo = &unqRec->m_common;
             self->m_unqStat = &unqRec->m_stat;
         }
-        GamUnqA0 *rec = (GamUnqA0 *)self->m_unqRecord;
+        GamUnqChara *rec = (GamUnqChara *)self->m_unqRecord;
         self->m_lp = rec->m_stat.m_maxLp;
         self->m_flg = rec->m_flg;
         self->m_weaponUid = 0xA00;
@@ -631,13 +631,13 @@ extern "C" void achrInitByUid(ACHRstat *self, int uid)
     }
     case 1:
     case 3: {
-        GamUnqA0 *unqRec = (GamUnqA0 *)unqGetRecord(g_gamMan.getUnqMan(), id);
+        GamUnqChara *unqRec = (GamUnqChara *)unqGetRecord(g_gamMan.getUnqMan(), id);
         self->m_unqRecord = &unqRec->m_common;
         if (unqRec != 0) {
             self->m_unqInfo = &unqRec->m_common;
             self->m_unqStat = &unqRec->m_stat;
         }
-        GamUnqA0 *rec = (GamUnqA0 *)self->m_unqRecord;
+        GamUnqChara *rec = (GamUnqChara *)self->m_unqRecord;
         self->m_lp = rec->m_stat.m_maxLp;
         self->m_flg = rec->m_flg;
         break;
@@ -1320,34 +1320,34 @@ extern "C" void achrAddValue(ACHRstat *self, int key, int src)
         self->m_unk434 += *(unsigned short *)src;
         break;
     case 0x4F:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[0] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[0] += *(unsigned short *)src;
         break;
     case 0x50:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[1] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[1] += *(unsigned short *)src;
         break;
     case 0x51:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[2] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[2] += *(unsigned short *)src;
         break;
     case 0x52:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[3] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[3] += *(unsigned short *)src;
         break;
     case 0x53:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[4] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[4] += *(unsigned short *)src;
         break;
     case 0x54:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[5] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[5] += *(unsigned short *)src;
         break;
     case 0x55:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[6] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[6] += *(unsigned short *)src;
         break;
     case 0x56:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[7] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[7] += *(unsigned short *)src;
         break;
     case 0x57:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[8] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[8] += *(unsigned short *)src;
         break;
     case 0x58:
-        ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[9] += *(unsigned short *)src;
+        ((GamUnqEnemy *)self->m_unqRecord)->m_emyAttrs[9] += *(unsigned short *)src;
         break;
     case 0x5A:
         self->m_voiceKind += *(unsigned short *)src;
@@ -1450,7 +1450,7 @@ extern "C" void fchrInitByUid(FCHRstat *self, int uid)
         self->m_flg = 0;
         break;
     case 5: {
-        GamUnq200 *rec = unqGetRecord(g_gamMan.getUnqMan(), id);
+        GamUnqItem *rec = unqGetRecord(g_gamMan.getUnqMan(), id);
         self->m_scrBit = 0;
         self->m_unk288 = rec;
         register void *sub PS2_REG("$5") = rec->m_sub80;
@@ -1518,7 +1518,7 @@ extern "C" void fchrGetValue(ObjStat *obj, int key, void *out)
         *(int *)out = fchr->m_scrBit;
         break;
     case 0x43:
-        *(FCHRstatParam16 *)out = fchr->m_placedPos;
+        *(FCHRstatParam *)out = fchr->m_placedPos;
         break;
     case 0x32:
         *(unsigned short *)out = fchr->m_unk28C_u16;
@@ -1870,45 +1870,45 @@ extern "C" void unqInit(GamUnqMan *self, GamTrgUnqHeader *hdr)
     int *off = hdr->m_off;
     char *base = hdr->m_tables;
     int off0 = hdr->m_off[0];
-    self->m_a0 = (GamUnqA0 *)base;
-    self->m_a1 = (GamUnqA0 *)(base + (off[1] - off0));
-    self->m_a2 = (GamUnqC0_90 *)(base + (off[2] - off0));
-    self->m_a3 = (GamUnqE0 *)(base + (off[3] - off0));
-    self->m_a4 = (GamUnqC0_B0 *)(base + (off[4] - off0));
-    self->m_a5 = (GamUnq200 *)(base + (off[5] - off0));
-    self->m_a6 = (GamUnqC0_B0 *)(base + (off[6] - off0));
-    self->m_a7 = (GamUnqC0_B0 *)(base + (off[7] - off0));
-    self->m_a8 = (GamUnqC0_B0 *)(base + (off[8] - off0));
-    self->m_a9 = (GamUnqC0_B0 *)(base + (off[9] - off0));
+    self->m_a0 = (GamUnqChara *)base;
+    self->m_a1 = (GamUnqChara *)(base + (off[1] - off0));
+    self->m_a2 = (GamUnqEnemy *)(base + (off[2] - off0));
+    self->m_a3 = (GamUnqActorEx *)(base + (off[3] - off0));
+    self->m_a4 = (GamUnqFieldObj *)(base + (off[4] - off0));
+    self->m_a5 = (GamUnqItem *)(base + (off[5] - off0));
+    self->m_a6 = (GamUnqFieldObj *)(base + (off[6] - off0));
+    self->m_a7 = (GamUnqFieldObj *)(base + (off[7] - off0));
+    self->m_a8 = (GamUnqFieldObj *)(base + (off[8] - off0));
+    self->m_a9 = (GamUnqFieldObj *)(base + (off[9] - off0));
 }
 
 extern const float g_mapScaleTable[26] ALIGNED(8) = {
 38400,6400,3072,512,24,514,6400,6400,512,512,128,354,6400,6400,512,512,155,185,0,0,0,0,0,0,0,0};
 
-extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid)
+extern "C" GamUnqItem *unqGetRecord(GamUnqMan *self, unsigned short uid)
 {
     int idx = uid & 0x1FF;
     switch (uid >> 9) {
     case 0:
-        return (GamUnq200 *)&self->m_a0[idx];
+        return (GamUnqItem *)&self->m_a0[idx];
     case 1:
-        return (GamUnq200 *)&self->m_a1[idx];
+        return (GamUnqItem *)&self->m_a1[idx];
     case 2:
-        return (GamUnq200 *)&self->m_a2[idx];
+        return (GamUnqItem *)&self->m_a2[idx];
     case 3:
-        return (GamUnq200 *)&self->m_a3[idx];
+        return (GamUnqItem *)&self->m_a3[idx];
     case 4:
-        return (GamUnq200 *)&self->m_a4[idx];
+        return (GamUnqItem *)&self->m_a4[idx];
     case 5:
-        return (GamUnq200 *)&self->m_a5[idx];
+        return (GamUnqItem *)&self->m_a5[idx];
     case 6:
-        return (GamUnq200 *)&self->m_a6[idx];
+        return (GamUnqItem *)&self->m_a6[idx];
     case 7:
-        return (GamUnq200 *)&self->m_a7[idx];
+        return (GamUnqItem *)&self->m_a7[idx];
     case 8:
-        return (GamUnq200 *)&self->m_a8[idx];
+        return (GamUnqItem *)&self->m_a8[idx];
     case 9:
-        return (GamUnq200 *)&self->m_a9[idx];
+        return (GamUnqItem *)&self->m_a9[idx];
     default:
         return 0;
     }
@@ -1920,7 +1920,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
 
     switch (uid >> 9) {
     case 0: {
-        GamUnqA0 *rec = &self->m_a0[idx];
+        GamUnqChara *rec = &self->m_a0[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -1935,7 +1935,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 1: {
-        GamUnqA0 *rec = &self->m_a1[idx];
+        GamUnqChara *rec = &self->m_a1[idx];
         switch (key) {
         case 0x1C:
             rec->m_stat.m_maxLp = *(unsigned short *)src;
@@ -1953,7 +1953,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 2: {
-        GamUnqC0_90 *rec = &self->m_a2[idx];
+        GamUnqEnemy *rec = &self->m_a2[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -2007,7 +2007,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 3: {
-        GamUnqE0 *rec = &self->m_a3[idx];
+        GamUnqActorEx *rec = &self->m_a3[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -2028,7 +2028,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 4: {
-        GamUnqC0_B0 *rec = &self->m_a4[idx];
+        GamUnqFieldObj *rec = &self->m_a4[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -2049,7 +2049,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 5: {
-        GamUnq200 *rec = &self->m_a5[idx];
+        GamUnqItem *rec = &self->m_a5[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -2076,7 +2076,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 6: {
-        GamUnqC0_B0 *rec = &self->m_a6[idx];
+        GamUnqFieldObj *rec = &self->m_a6[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -2097,7 +2097,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 7: {
-        GamUnqC0_B0 *rec = &self->m_a7[idx];
+        GamUnqFieldObj *rec = &self->m_a7[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -2118,7 +2118,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 8: {
-        GamUnqC0_B0 *rec = &self->m_a8[idx];
+        GamUnqFieldObj *rec = &self->m_a8[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -2142,7 +2142,7 @@ extern "C" void unqSetValue(GamUnqMan *self, unsigned short uid, int key, void *
         break;
     }
     case 9: {
-        GamUnqC0_B0 *rec = &self->m_a9[idx];
+        GamUnqFieldObj *rec = &self->m_a9[idx];
         switch (key) {
         case 0x10:
             *(unsigned short *)src = rec->m_common.m_smellUid1;
@@ -2172,7 +2172,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
 
     switch (uid >> 9) {
     case 0: {
-        GamUnqA0 *rec = &theMan->m_a0[idx];
+        GamUnqChara *rec = &theMan->m_a0[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2232,7 +2232,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
         break;
     }
     case 1: {
-        GamUnqA0 *rec = &theMan->m_a1[idx];
+        GamUnqChara *rec = &theMan->m_a1[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2292,7 +2292,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
         break;
     }
     case 2: {
-        GamUnqC0_90 *rec = &theMan->m_a2[idx];
+        GamUnqEnemy *rec = &theMan->m_a2[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2391,7 +2391,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
         break;
     }
     case 3: {
-        GamUnqE0 *rec = &theMan->m_a3[idx];
+        GamUnqActorEx *rec = &theMan->m_a3[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2463,7 +2463,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
         break;
     }
     case 4: {
-        GamUnqC0_B0 *rec = &theMan->m_a4[idx];
+        GamUnqFieldObj *rec = &theMan->m_a4[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2524,7 +2524,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
     }
     case 5: {
         if (theMan->m_a5 == 0) return;
-        GamUnq200 *rec = &theMan->m_a5[idx];
+        GamUnqItem *rec = &theMan->m_a5[idx];
         if (rec == 0) return;
         switch (theKind) {
         case 0x2:
@@ -2639,7 +2639,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
         break;
     }
     case 6: {
-        GamUnqC0_B0 *rec = &theMan->m_a6[idx];
+        GamUnqFieldObj *rec = &theMan->m_a6[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2699,7 +2699,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
         break;
     }
     case 7: {
-        GamUnqC0_B0 *rec = &theMan->m_a7[idx];
+        GamUnqFieldObj *rec = &theMan->m_a7[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2759,7 +2759,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
         break;
     }
     case 8: {
-        GamUnqC0_B0 *rec = &theMan->m_a8[idx];
+        GamUnqFieldObj *rec = &theMan->m_a8[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2822,7 +2822,7 @@ extern "C" void unqGetValue(GamUnqMan *theMan, int theUid, int theKind, void *th
         break;
     }
     case 9: {
-        GamUnqC0_B0 *rec = &theMan->m_a9[idx];
+        GamUnqFieldObj *rec = &theMan->m_a9[idx];
         switch (theKind) {
         case 0x2:
             *(unsigned short *)theValue = rec->m_common.m_unk40;
@@ -2900,16 +2900,16 @@ extern "C" void unqSetFlag(GamUnqMan *self, unsigned short uid, unsigned int fla
     int idx = uid & 0x1FF;
 
     switch (uid >> 9) {
-    case 0: { GamUnqA0 *rec = self->m_a0; rec += idx; rec->m_flg |= flag; return; }
-    case 1: { GamUnqA0 *rec = self->m_a1; rec += idx; rec->m_flg |= flag; return; }
-    case 2: { GamUnqC0_90 *rec = self->m_a2; rec += idx; rec->m_flg |= flag; return; }
-    case 3: { GamUnqE0 *rec = self->m_a3; rec += idx; rec->m_flg |= flag; return; }
-    case 4: { GamUnqC0_B0 *rec = self->m_a4; rec += idx; rec->m_flg |= flag; return; }
-    case 5: { GamUnq200 *rec = self->m_a5; rec += idx; rec->m_flg |= flag; return; }
-    case 6: { GamUnqC0_B0 *rec = self->m_a6; rec += idx; rec->m_flg |= flag; return; }
-    case 7: { GamUnqC0_B0 *rec = self->m_a7; rec += idx; rec->m_flg |= flag; return; }
-    case 8: { GamUnqC0_B0 *rec = self->m_a8; rec += idx; rec->m_flg |= flag; return; }
-    case 9: { GamUnqC0_B0 *rec = self->m_a9; rec += idx; rec->m_flg |= flag; return; }
+    case 0: { GamUnqChara *rec = self->m_a0; rec += idx; rec->m_flg |= flag; return; }
+    case 1: { GamUnqChara *rec = self->m_a1; rec += idx; rec->m_flg |= flag; return; }
+    case 2: { GamUnqEnemy *rec = self->m_a2; rec += idx; rec->m_flg |= flag; return; }
+    case 3: { GamUnqActorEx *rec = self->m_a3; rec += idx; rec->m_flg |= flag; return; }
+    case 4: { GamUnqFieldObj *rec = self->m_a4; rec += idx; rec->m_flg |= flag; return; }
+    case 5: { GamUnqItem *rec = self->m_a5; rec += idx; rec->m_flg |= flag; return; }
+    case 6: { GamUnqFieldObj *rec = self->m_a6; rec += idx; rec->m_flg |= flag; return; }
+    case 7: { GamUnqFieldObj *rec = self->m_a7; rec += idx; rec->m_flg |= flag; return; }
+    case 8: { GamUnqFieldObj *rec = self->m_a8; rec += idx; rec->m_flg |= flag; return; }
+    case 9: { GamUnqFieldObj *rec = self->m_a9; rec += idx; rec->m_flg |= flag; return; }
     }
 }
 
@@ -2918,16 +2918,16 @@ extern "C" void unqClearFlag(GamUnqMan *self, unsigned short uid, unsigned int f
     int idx = uid & 0x1FF;
 
     switch (uid >> 9) {
-    case 0: { GamUnqA0 *rec = self->m_a0; rec += idx; rec->m_flg &= ~flag; return; }
-    case 1: { GamUnqA0 *rec = self->m_a1; rec += idx; rec->m_flg &= ~flag; return; }
-    case 2: { GamUnqC0_90 *rec = self->m_a2; rec += idx; rec->m_flg &= ~flag; return; }
-    case 3: { GamUnqE0 *rec = self->m_a3; rec += idx; rec->m_flg &= ~flag; return; }
-    case 4: { GamUnqC0_B0 *rec = self->m_a4; rec += idx; rec->m_flg &= ~flag; return; }
-    case 5: { GamUnq200 *rec = self->m_a5; rec += idx; rec->m_flg &= ~flag; return; }
-    case 6: { GamUnqC0_B0 *rec = self->m_a6; rec += idx; rec->m_flg &= ~flag; return; }
-    case 7: { GamUnqC0_B0 *rec = self->m_a7; rec += idx; rec->m_flg &= ~flag; return; }
-    case 8: { GamUnqC0_B0 *rec = self->m_a8; rec += idx; rec->m_flg &= ~flag; return; }
-    case 9: { GamUnqC0_B0 *rec = self->m_a9; rec += idx; rec->m_flg &= ~flag; return; }
+    case 0: { GamUnqChara *rec = self->m_a0; rec += idx; rec->m_flg &= ~flag; return; }
+    case 1: { GamUnqChara *rec = self->m_a1; rec += idx; rec->m_flg &= ~flag; return; }
+    case 2: { GamUnqEnemy *rec = self->m_a2; rec += idx; rec->m_flg &= ~flag; return; }
+    case 3: { GamUnqActorEx *rec = self->m_a3; rec += idx; rec->m_flg &= ~flag; return; }
+    case 4: { GamUnqFieldObj *rec = self->m_a4; rec += idx; rec->m_flg &= ~flag; return; }
+    case 5: { GamUnqItem *rec = self->m_a5; rec += idx; rec->m_flg &= ~flag; return; }
+    case 6: { GamUnqFieldObj *rec = self->m_a6; rec += idx; rec->m_flg &= ~flag; return; }
+    case 7: { GamUnqFieldObj *rec = self->m_a7; rec += idx; rec->m_flg &= ~flag; return; }
+    case 8: { GamUnqFieldObj *rec = self->m_a8; rec += idx; rec->m_flg &= ~flag; return; }
+    case 9: { GamUnqFieldObj *rec = self->m_a9; rec += idx; rec->m_flg &= ~flag; return; }
     }
 }
 
@@ -2936,16 +2936,16 @@ extern "C" unsigned int unqGetFlags(GamUnqMan *self, unsigned short uid)
     int idx = uid & 0x1FF;
 
     switch (uid >> 9) {
-    case 0: { GamUnqA0 *rec = self->m_a0; rec += idx; return rec->m_flg; }
-    case 1: { GamUnqA0 *rec = self->m_a1; rec += idx; return rec->m_flg; }
-    case 2: { GamUnqC0_90 *rec = self->m_a2; rec += idx; return rec->m_flg; }
-    case 3: { GamUnqE0 *rec = self->m_a3; rec += idx; return rec->m_flg; }
-    case 4: { GamUnqC0_B0 *rec = self->m_a4; rec += idx; return rec->m_flg; }
-    case 5: { GamUnq200 *rec = self->m_a5; rec += idx; return rec->m_flg; }
-    case 6: { GamUnqC0_B0 *rec = self->m_a6; rec += idx; return rec->m_flg; }
-    case 7: { GamUnqC0_B0 *rec = self->m_a7; rec += idx; return rec->m_flg; }
-    case 8: { GamUnqC0_B0 *rec = self->m_a8; rec += idx; return rec->m_flg; }
-    case 9: { GamUnqC0_B0 *rec = self->m_a9; rec += idx; return rec->m_flg; }
+    case 0: { GamUnqChara *rec = self->m_a0; rec += idx; return rec->m_flg; }
+    case 1: { GamUnqChara *rec = self->m_a1; rec += idx; return rec->m_flg; }
+    case 2: { GamUnqEnemy *rec = self->m_a2; rec += idx; return rec->m_flg; }
+    case 3: { GamUnqActorEx *rec = self->m_a3; rec += idx; return rec->m_flg; }
+    case 4: { GamUnqFieldObj *rec = self->m_a4; rec += idx; return rec->m_flg; }
+    case 5: { GamUnqItem *rec = self->m_a5; rec += idx; return rec->m_flg; }
+    case 6: { GamUnqFieldObj *rec = self->m_a6; rec += idx; return rec->m_flg; }
+    case 7: { GamUnqFieldObj *rec = self->m_a7; rec += idx; return rec->m_flg; }
+    case 8: { GamUnqFieldObj *rec = self->m_a8; rec += idx; return rec->m_flg; }
+    case 9: { GamUnqFieldObj *rec = self->m_a9; rec += idx; return rec->m_flg; }
     }
     return 0;
 }
@@ -2955,16 +2955,16 @@ extern "C" int unqCheckFlag(GamUnqMan *self, unsigned short uid, unsigned int fl
     int idx = uid & 0x1FF;
 
     switch (uid >> 9) {
-    case 0: { GamUnqA0 *rec = self->m_a0; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 1: { GamUnqA0 *rec = self->m_a1; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 2: { GamUnqC0_90 *rec = self->m_a2; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 3: { GamUnqE0 *rec = self->m_a3; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 4: { GamUnqC0_B0 *rec = self->m_a4; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 5: { GamUnq200 *rec = self->m_a5; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 6: { GamUnqC0_B0 *rec = self->m_a6; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 7: { GamUnqC0_B0 *rec = self->m_a7; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 8: { GamUnqC0_B0 *rec = self->m_a8; rec += idx; return (rec->m_flg & flag) != 0; }
-    case 9: { GamUnqC0_B0 *rec = self->m_a9; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 0: { GamUnqChara *rec = self->m_a0; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 1: { GamUnqChara *rec = self->m_a1; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 2: { GamUnqEnemy *rec = self->m_a2; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 3: { GamUnqActorEx *rec = self->m_a3; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 4: { GamUnqFieldObj *rec = self->m_a4; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 5: { GamUnqItem *rec = self->m_a5; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 6: { GamUnqFieldObj *rec = self->m_a6; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 7: { GamUnqFieldObj *rec = self->m_a7; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 8: { GamUnqFieldObj *rec = self->m_a8; rec += idx; return (rec->m_flg & flag) != 0; }
+    case 9: { GamUnqFieldObj *rec = self->m_a9; rec += idx; return (rec->m_flg & flag) != 0; }
     }
     return 0;
 }
@@ -2974,7 +2974,7 @@ extern "C" void unqSetFlag94(GamUnqMan *self, unsigned short uid, int arg2, int 
     unsigned int hi = uid >> 9;
     unsigned int idx = uid & 0x1FF;
     if (hi == 2) {
-        GamUnqC0_90 *rec = self->m_a2;
+        GamUnqEnemy *rec = self->m_a2;
         rec += idx;
         rec->m_flg94 |= flag;
     }
@@ -2985,7 +2985,7 @@ extern "C" void unqClearFlag94(GamUnqMan *self, unsigned short uid, int arg2, in
     unsigned int hi = uid >> 9;
     unsigned int idx = uid & 0x1FF;
     if (hi == 2) {
-        GamUnqC0_90 *rec = self->m_a2;
+        GamUnqEnemy *rec = self->m_a2;
         rec += idx;
         rec->m_flg94 &= ~flag;
     }
@@ -2999,7 +2999,7 @@ extern "C" int unqCheckFlag94(GamUnqMan *self, unsigned short uid, int arg2, int
     hi = uid >> 9;
     idx = uid & 0x1FF;
     if (hi == 2) {
-        GamUnqC0_90 *rec = self->m_a2 + idx;
+        GamUnqEnemy *rec = self->m_a2 + idx;
         return (rec->m_flg94 & flag) != 0;
     }
     return 0;

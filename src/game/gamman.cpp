@@ -235,7 +235,7 @@ struct Item1A6C0 {
 };
 extern "C" void gamEquipItem(GamMan *, unsigned short) ASM_NOTHROW;
 extern "C" void gamSetFindTarget(GamMan *, unsigned short);
-extern "C" GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
+extern "C" GamUnqItem *unqGetRecord(GamUnqMan *, unsigned short);
 inline Item1A6C0::Item1A6C0(void *sub, unsigned short id)
 {
     m_unq = (int)unqGetRecord((GamUnqMan *)sub, id);
@@ -343,7 +343,7 @@ extern "C" void gamInit(GamMan *self)
     DOOR_OBJ_HEAD *door = static_cast<DOOR_OBJ_HEAD *>(memory->alloc(0x5020, file, 0x156, 0, 1));
     self->m_doorObjHead = door;
     self->m_doorObj = reinterpret_cast<DOOR_OBJ *>(door + 1);
-    self->m_savedDoors = static_cast<GamElem18BC0 *>(memory->alloc(0x600, file, 0x159, 0, 1));
+    self->m_savedDoors = static_cast<GamSavedDoor *>(memory->alloc(0x600, file, 0x159, 0, 1));
     self->m_savedObjs = static_cast<GamPair *>(memory->alloc(0xC00, file, 0x15B, 0, 1));
     self->m_removed = static_cast<int *>(memory->alloc(0x5A4, file, 0x15E, 0, 1));
     self->m_evtPack = reinterpret_cast<int>(memory->alloc(0xA0000, file, 0x15F, 0, 1));
@@ -677,7 +677,7 @@ INCLUDE_RODATA("asm/nonmatchings/game/gamman", D_002FB438);
 
 extern "C" int wrdLoad(WrdSrv *, int);
 extern "C" int objSave(ObjStat *, ObjStatSave *);
-extern "C" void scrLoadWorld(ScrMan *, ScrBlock18000 *);
+extern "C" void scrLoadWorld(ScrMan *, ScrWorldBuf *);
 extern "C" void func_001C46F4(GamMan *, void *);
 extern "C" void gamLoadChapterAudio(GamMan *, int);
 
@@ -746,7 +746,7 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
         reader.beginRead(&request, 0);
 
         BedPfh pfh2(request.m_buf);
-        scrLoadWorld(&g_scrMan, static_cast<ScrBlock18000 *>(pfh2.getFileTop(0)));
+        scrLoadWorld(&g_scrMan, static_cast<ScrWorldBuf *>(pfh2.getFileTop(0)));
         const DOOR_OBJ_HEAD *doors = static_cast<const DOOR_OBJ_HEAD *>(pfh2.getFileTop(1));
         int count = doors->m_doorCount;
         if (doors->m_version == 1) {
@@ -1006,7 +1006,7 @@ extern "C" void gamLoadAreaFromPack(GamMan *self, void *pack)
     cnt = 1;
     pfh.getFileTop(cnt);
     cnt = (unsigned short)(num - idx - 6) + idx + 2;
-    scrLoadArea(&g_scrMan, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
+    scrLoadArea(&g_scrMan, 2, (ScrAreaBuf *)(pfh.getFileTop(cnt)));
     pfh.getFileTop(cnt + 1);
     mapReadInfo((GamMapObj *)self->m_mapObj, pfh.getFileTop(cnt + 2));
 }
@@ -1149,7 +1149,7 @@ extern "C" void gamRestoreChars(GamMan *self)
         if (self->m_dog != 0) {
             objLoad(self->m_dog, (const ObjStatSave *)self->m_dogSave);
         }
-        GamElem18BC0 *p = self->m_savedDoors;
+        GamSavedDoor *p = self->m_savedDoors;
         while (p->m_oid != 0) {
             unsigned int doorVal = p->m_doorBits;
             gamQueryDoor(self, p->m_oid, 0x11, &doorVal, 0);
@@ -1318,7 +1318,7 @@ extern "C" void gamLoadArea(GamMan *self)
     func_001C1A88(self);
     FileReadReq request;
     char path[0x40];
-    GamElem1F880 elem;
+    GamMapActor elem;
     snprintf(path, sizeof(path), "data/%s/W%03d/A%03d/A%03d.ARA", (const char *)seqGetDir(), self->m_chapter, self->m_mapNo, self->m_mapNo);
     char storage[0x1840];
     int cnt = 0x40 - reinterpret_cast<ADDRESS_INT>(storage) % 0x40;
@@ -1364,7 +1364,7 @@ extern "C" void gamLoadArea(GamMan *self)
     cnt = 1;
     pfh.getFileTop(cnt);
     cnt = (unsigned short)(num - idx - 6) + idx + 2;
-    scrLoadArea(&g_scrMan, 2, (ScrBlock30000 *)(pfh.getFileTop(cnt)));
+    scrLoadArea(&g_scrMan, 2, (ScrAreaBuf *)(pfh.getFileTop(cnt)));
     pfh.getFileTop(cnt + 1);
     mapReadInfo((GamMapObj *)self->m_mapObj, pfh.getFileTop(cnt + 2));
     cnt--;
@@ -2653,7 +2653,7 @@ addItem:
 extern "C" void gamSetItemAt(GamMan *self, int index, GamItemStock item)
 {
     int i = 0;
-    if (((const GamUnq200 *)item.m_item.m_unq)->m_flg & 0x20000) {
+    if (((const GamUnqItem *)item.m_item.m_unq)->m_flg & 0x20000) {
         GamItemHave *have = &self->m_itemHave;
         GamItem *cur = have->m_begin;
         GamItem *end = have->m_end;
@@ -3159,7 +3159,7 @@ extern "C" int gamStoreEntry(GamMan *self, GamItemStock theItem)
     GamPool<GamItemStock, 0x14E> *list = self->getItemStockPtr();
 
     if ((unsigned int)list->size() < 0x14E) {
-        const GamUnq200 *record = reinterpret_cast<const GamUnq200 *>(theItem.m_item.m_unq);
+        const GamUnqItem *record = reinterpret_cast<const GamUnqItem *>(theItem.m_item.m_unq);
         if (record->m_flg & 0x20000) {
             it = list->begin();
             last = list->end();
@@ -3499,9 +3499,9 @@ extern "C" int gamApplySetting(GamMan *self, unsigned int mode, int value)
 
 extern "C" void gamShowMapOf(GamMan *self, int theStat)
 {
-    GamList<GamElem1D240>::iterator it;
-    GamList<GamElem1D240>::iterator last;
-    GamList<GamElem1D240> *list = &self->m_maps;
+    GamList<GamMapSlot>::iterator it;
+    GamList<GamMapSlot>::iterator last;
+    GamList<GamMapSlot> *list = &self->m_maps;
 
     it = list->begin();
     last = list->end();
@@ -3533,9 +3533,9 @@ extern "C" void gamShowMapOf(GamMan *self, int theStat)
 
 extern "C" void gamShowCurMap(GamMan *self)
 {
-    GamList<GamElem1D240>::iterator it;
-    GamList<GamElem1D240>::iterator last;
-    GamList<GamElem1D240> *list = &self->m_maps;
+    GamList<GamMapSlot>::iterator it;
+    GamList<GamMapSlot>::iterator last;
+    GamList<GamMapSlot> *list = &self->m_maps;
 
     it = list->begin();
     last = list->end();
@@ -3569,9 +3569,9 @@ extern "C" void func_001CA0D4(GamMan *, int, int) {
 
 extern "C" void gamLoadMap(GamMan *self, const char *mapName, int mapId, int stat)
 {
-    GamElem1D240 elem;
-    GamList<GamElem1D240>::iterator it;
-    GamList<GamElem1D240>::iterator last;
+    GamMapSlot elem;
+    GamList<GamMapSlot>::iterator it;
+    GamList<GamMapSlot>::iterator last;
     DBG_PRINTF("loadMap name in. %d \n", mapId);
     it = self->m_maps.begin();
     last = self->m_maps.end();
@@ -3622,9 +3622,9 @@ extern "C" void gamLoadMap(GamMan *self, const char *mapName, int mapId, int sta
 
 extern "C" void gamLoadMapPack(GamMan *self, unsigned short id, char *data, int status)
 {
-    GamElem1D240 elem;
-    GamList<GamElem1D240>::iterator it;
-    GamList<GamElem1D240>::iterator last;
+    GamMapSlot elem;
+    GamList<GamMapSlot>::iterator it;
+    GamList<GamMapSlot>::iterator last;
     DBG_PRINTF("loadMapPack(%d,%x,%d) \n", id, data, status);
 
     it = self->m_maps.begin();
@@ -3897,9 +3897,9 @@ extern "C" void sceneRemoveMap(MagScene *, int);
 // dropMap: frees every loaded map pack, then the buffer they were kept in.
 extern "C" void gamDropMap(GamMan *self, int unused)
 {
-    GamList<GamElem1D240>::iterator it;
-    GamList<GamElem1D240>::iterator last;
-    GamList<GamElem1D240> *list = &self->m_maps;
+    GamList<GamMapSlot>::iterator it;
+    GamList<GamMapSlot>::iterator last;
+    GamList<GamMapSlot> *list = &self->m_maps;
     int dropped = 0;
 
     it = list->begin();
@@ -3919,9 +3919,9 @@ extern "C" void gamDropMap(GamMan *self, int unused)
 
 extern "C" int gamClearMapFlags(GamMan *self)
 {
-    GamList<GamElem1D240>::iterator it;
-    GamList<GamElem1D240>::iterator last;
-    GamList<GamElem1D240> *list = &self->m_maps;
+    GamList<GamMapSlot>::iterator it;
+    GamList<GamMapSlot>::iterator last;
+    GamList<GamMapSlot> *list = &self->m_maps;
     it = list->begin();
     last = list->end();
     while (it != last) {

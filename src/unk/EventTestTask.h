@@ -1,5 +1,5 @@
 // unk/EventTestTask.h: EventTestTask (inherits CmnITask, vtable
-// _vt$13EventTestTask at +0x00) and EventEntry64.
+// _vt$13EventTestTask at +0x00) and DbgEventSlot.
 //
 // Evidence:
 // - Vtable _vt$13EventTestTask (0x002E50C0) and linkonce symbols
@@ -13,10 +13,10 @@
 #include "ror.h"
 #include "task/cmnitask.h"
 
-struct EventEntry64 {
+struct DbgEventSlot {
     unsigned char unk00[0x40];
 };
-STATIC_ASSERT(sizeof(EventEntry64) == 0x40, EventEntry64_size);
+STATIC_ASSERT(sizeof(DbgEventSlot) == 0x40, EventEntry64_size);
 
 struct DbgBinHeader {
     int m_unk00;

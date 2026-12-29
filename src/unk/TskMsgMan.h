@@ -19,7 +19,7 @@
 //   m_mtnTask (TskMoveTypeRound, TskChrRot) is the TskMtnMove whose m_unk6C
 //   they set, m_taskSlot (TskMoveSecta) points at ACHRstat::m_actionTaskID,
 //   TskChrRot::m_achr's m_mtnTaskID gives m_mtnTask, TskFrameFunc::m_mnuSub
-//   is the MnuSub104 its type-8 step drives.
+//   is the MnuSelect its type-8 step drives.
 // - Object sizes: __builtin_new call sites across asm/ (all multiples of 0x40).
 #ifndef UNK_TSKMSGMAN_H
 #define UNK_TSKMSGMAN_H
@@ -32,7 +32,7 @@
 class TskMtnMove;
 class DogActor;
 class ACHRstat;
-struct MnuSub104;
+struct MnuSelect;
 
 #ifdef TARGET_PS2
 #pragma interface
@@ -375,7 +375,7 @@ public:
     int (TskFrameFunc::*m_func)();      // +0x08
     int m_step;                         // +0x10
     int m_cnt;                          // +0x14
-    MnuSub104 *m_mnuSub;                // +0x18: type 8 only; term() closes it
+    MnuSelect *m_mnuSub;                // +0x18: type 8 only; term() closes it
     unsigned char m_pad1C[0x4];
     union {
         int i[17];

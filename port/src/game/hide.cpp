@@ -6,7 +6,7 @@
 #include "game/gamman.h"
 #include "game/gamtrg.h"
 
-extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
+extern "C" GamUnqItem *unqGetRecord(GamUnqMan *self, unsigned short uid);
 extern "C" ObjStat *gamGetVFchr(GamMan *self, unsigned int oid);
 extern "C" void fchrSetValue(FCHRstat *self, int kind, void *value);
 extern "C" void fchrSetPos(ObjStat *self, float *pos);

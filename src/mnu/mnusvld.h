@@ -53,7 +53,7 @@ struct MnuSvldSlot {
     int m_sec;                          // +0x28
 }; // size 0x2C
 
-struct MnuSvldBase1 {
+struct MnuSvldBody {
     MnuMcd m_mcd;                       // +0x0000..0x13FF
     int m_open;                         // +0x1400
     int m_cursor[9];                    // +0x1404..0x1427
@@ -66,15 +66,15 @@ struct MnuSvldBase1 {
     MnuRpk m_rpk;                       // +0x1474..0x1D5F
     int m_sys;                          // +0x1D60
     int m_renderCtx;                    // +0x1D64
-    inline ~MnuSvldBase1() {}
+    inline ~MnuSvldBody() {}
 }; // size 0x1D68
 
-struct MnuSvldBase2 {
+struct MnuSvldMsgWins {
     MnuMsgWin m_msgWin[2];              // +0x0000..0x0777 (at +0x1D68 in MnuSvld)
-    inline ~MnuSvldBase2() {}
+    inline ~MnuSvldMsgWins() {}
 }; // size 0x778
 
-struct MnuSvld : public MnuSvldBase1, public MnuSvldBase2 {
+struct MnuSvld : public MnuSvldBody, public MnuSvldMsgWins {
     int m_mcdRes;                       // +0x24E0
     int m_unk24E4;                      // +0x24E4
     int m_isLoad;                       // +0x24E8

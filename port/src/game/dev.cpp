@@ -21,7 +21,7 @@ extern "C" void gamPlacePlayer(GamMan *self);
 extern "C" void gamClearItemAt(GamMan *self, int place);
 extern "C" void gamSetFindTarget(GamMan *self, unsigned short theA);
 extern "C" int gamQueryDoor(GamMan *self, int id, int what, void *a, void *b);
-extern "C" GamUnq200 *unqGetRecord(GamUnqMan *self, unsigned short uid);
+extern "C" GamUnqItem *unqGetRecord(GamUnqMan *self, unsigned short uid);
 extern "C" WrdRoom *wrdGetRoom(WrdSrv *, int);
 extern "C" ObjStat *utlFindVFchr(int uid);
 extern "C" int wrdFindRoomPath(WrdSrv *self, int theStart, int theEnd, WrdRoomPath *theOut);
@@ -69,7 +69,7 @@ static void arrive()
 static const char *thingName(int uid)
 {
     const GamUnqMan *man = g_gamMan.getUnqMan();
-    const int num = man->m_a5 == 0 ? 0 : ((char *)man->m_a6 - (char *)man->m_a5) / (int)sizeof(GamUnq200);
+    const int num = man->m_a5 == 0 ? 0 : ((char *)man->m_a6 - (char *)man->m_a5) / (int)sizeof(GamUnqItem);
     if (uid <= THINGS || uid >= THINGS + num)
         return 0;
     const char *name = unqGetRecord(g_gamMan.getUnqMan(), uid)->m_common.m_nameEng;
@@ -189,7 +189,7 @@ void ror_enhance_dev(EmyManager *foes)
             damageHit(ATTACK, her, value, 0, KNOCK, her, 0);
             break;
         case ROR_DEV_HEALTH:
-            g_gamMan.m_pc->m_lp = ((GamUnqA0 *)g_gamMan.m_pc->m_unqRecord)->m_stat.m_maxLp;
+            g_gamMan.m_pc->m_lp = ((GamUnqChara *)g_gamMan.m_pc->m_unqRecord)->m_stat.m_maxLp;
             break;
         case ROR_DEV_CHAPTER:
             gamRequestJump(&g_gamMan, 1, -1, -1, value, SAME_PLACE);

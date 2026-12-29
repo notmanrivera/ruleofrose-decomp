@@ -24,7 +24,7 @@ extern const unsigned char s_dbgEmptyByte[];
 extern unsigned char D_007B4E08[];
 extern unsigned char D_007B4E28[];
 extern char D_007B4E48[];
-extern EventEntry64 g_dbgEventEntries[0x28];
+extern DbgEventSlot g_dbgEventEntries[0x28];
 extern int g_dbgEntryTimers[0x28];
 extern int g_dbgEntryAlpha[0x28];
 extern BedMemory g_bedMemory;

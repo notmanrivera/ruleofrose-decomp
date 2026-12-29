@@ -1,4 +1,4 @@
-// mnu/mnudlg.h: MnuSub104 (0x1A0950..0x1A1243, sizeof 0x104),
+// mnu/mnudlg.h: MnuSelect (0x1A0950..0x1A1243, sizeof 0x104),
 // MnuMcd (0x1A1244..0x1A4BD7, memory card manager, sizeof 0x1400),
 // and MnuDlgObj (0x1A4BD8..0x1A4E87, continues in mnu/mnusvld.cpp).
 //
@@ -20,7 +20,7 @@ class BedPad;
 typedef sceMcTblGetDir MnuMcdDirEnt;
 typedef McdMan MnuMcdCard;
 
-struct MnuMcdBase1 {
+struct MnuMcdBody {
     int m_open;                         // +0x0000
     int m_active;                       // +0x0004
     int m_cursor[7];                    // +0x0008..0x0023
@@ -44,15 +44,15 @@ struct MnuMcdBase1 {
     int m_reqOp;                        // +0x0090
     unsigned char m_pad94[0x2C];        // +0x0094..0x00BF
     MnuMcdCard m_card;                  // +0x00C0..0x0B7F
-    inline ~MnuMcdBase1() {}
+    inline ~MnuMcdBody() {}
 }; // size 0x0B80
 
-struct MnuMcdBase2 {
+struct MnuMcdMsgWins {
     MnuMsgWin m_msgWin[2];           // +0x0000..0x0777 (at +0x0B80 in MnuMcd)
-    inline ~MnuMcdBase2() {}
+    inline ~MnuMcdMsgWins() {}
 }; // size 0x0778
 
-struct MnuMcd : public MnuMcdBase1, public MnuMcdBase2 {
+struct MnuMcd : public MnuMcdBody, public MnuMcdMsgWins {
     int m_cardStatus;                   // +0x12F8: McdMan status last read
     int m_cardStart;                    // +0x12FC: what the last McdMan command returned
     int m_winId0;                       // +0x1300
@@ -80,22 +80,22 @@ struct MnuMcd : public MnuMcdBase1, public MnuMcdBase2 {
 extern "C" void mnuMcdCtor(MnuMcd *self);
 extern "C" void mnuMcdDtor(MnuMcd *self, int theFlags);
 
-struct MnuDlgObjBase1 {
+struct MnuDlgObjBody {
     int m_open;                         // +0x000
     unsigned char m_pad04[0x38];        // +0x004..0x03B
     int m_step;                         // +0x03C
     int m_mode;                         // +0x040
     int m_subStep;                      // +0x044
     int m_pad48[3];                     // +0x048..0x053
-    inline ~MnuDlgObjBase1() {}
+    inline ~MnuDlgObjBody() {}
 }; // size 0x054
 
-struct MnuDlgObjBase2 {
+struct MnuDlgObjMsgWins {
     MnuMsgWin m_msgWin[2];           // +0x000..0x777 (at +0x054 in MnuDlgObj)
-    inline ~MnuDlgObjBase2() {}
+    inline ~MnuDlgObjMsgWins() {}
 }; // size 0x778
 
-struct MnuDlgObj : public MnuDlgObjBase1, public MnuDlgObjBase2 {
+struct MnuDlgObj : public MnuDlgObjBody, public MnuDlgObjMsgWins {
     int m_sys;                          // +0x7CC
     int m_winId;                        // +0x7D0
     int m_result;                       // +0x7D4

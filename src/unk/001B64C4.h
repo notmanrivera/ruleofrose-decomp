@@ -9,14 +9,14 @@
 
 struct GamItemStock;
 
-struct MnuItemViewBase1 {
+struct MnuItemViewOpen {
     int m_open;                        // +0x0000
 }; // size 0x4
 
 // The view proper, 4 bytes into MnuItemView: mnuItemRunExtra reads m_selItems
 // through this base (this + 4). Offsets are from the base: add 4 for the
 // offset in MnuItemView.
-struct MnuItemViewBase2 {
+struct MnuItemViewBody {
     union {
         int m_cursor[10];               // +0x0000..+0x0027: the cursor of each list
         struct {
@@ -39,7 +39,7 @@ struct MnuItemViewBase2 {
     MnuRpk m_rpk2;                      // +0x126C..+0x1B57
     int m_sys;                      // +0x1B58
     int m_unk1B60;                      // +0x1B5C
-    MnuSub104 m_select;                 // +0x1B60..+0x1C63
+    MnuSelect m_select;                 // +0x1B60..+0x1C63
     unsigned char m_pad1C68[0x778];     // +0x1C64..+0x23DB
     int m_param;                      // +0x23DC
     int m_pad23E4[13];                  // +0x23E0..+0x2413
@@ -67,7 +67,7 @@ struct MnuItemViewBase2 {
     inline int nextOptSpr(int idx) { return m_optSpr[idx + 1]; }
 }; // size 0x2704
 
-struct MnuItemView : public MnuItemViewBase1, public MnuItemViewBase2 {
+struct MnuItemView : public MnuItemViewOpen, public MnuItemViewBody {
 }; // size 0x2708
 
 STATIC_ASSERT(sizeof(MnuItemView) == 0x2708, MnuItemView_size);

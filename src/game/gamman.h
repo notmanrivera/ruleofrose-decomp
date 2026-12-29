@@ -69,20 +69,20 @@ struct GamItemStock {
 } __attribute__((aligned(16)));
 
 // m_savedDoors's element, 6 bytes (gamRestoreChars).
-struct GamElem18BC0 {
+struct GamSavedDoor {
     short m_oid;
     unsigned short m_doorBits;
     unsigned short m_state;
 };
 
 // m_maps's element, 16 bytes; gamClearMapFlags clears bit 0 of the first word.
-struct GamElem1D240 {
+struct GamMapSlot {
     int m_flg;                  // +0x00
     int m_unk04[3];
 };
 
 // m_mapActors's element, 12 bytes.
-struct GamElem1F880 {
+struct GamMapActor {
     short m_kind;               // +0x00: 1
     unsigned short m_id;        // +0x02: the model's number in the area's pack
     int m_actor;                // +0x04: its MagScene actor
@@ -109,7 +109,7 @@ struct GamMsgRect {
 };
 
 // m_camStack's element, 0x30 bytes (gamPushCamera, gamPopCamera).
-struct GamElem22470 {
+struct GamSavedCamera {
     int m_mode;                // +0x00
     int m_arg;                // +0x04
     int m_path;                // +0x08
@@ -146,7 +146,7 @@ struct GamStatOut {
 
 // m_statCbRaw: the 8-byte pointer to member m_statCb that gamCheckSolids calls,
 // copied as two words (ldl/ldr aligned to 4).
-struct GamCb225D0 {
+struct GamStatCallback {
     int m_w0;
     int m_w1;
 };
@@ -167,7 +167,7 @@ public:
     int m_startMode;                                    // +0x00004
     unsigned char m_pad00008[ROR_VPTR_PAD(0x38)];    // never used; the PC vptr is in it (target.h)
     unsigned char m_trg[0x18B80];                   // +0x00040: trigger manager (game/gamtrg.cpp: ctor trgManInit, dtor trgManDtor; create_trg..regist_ftb pass this+0x40); real size unknown (game/gamtrg.cpp reads this+0x18B40..0x18B5C)
-    GamElem18BC0 *m_savedDoors;                       // +0x18BC0
+    GamSavedDoor *m_savedDoors;                       // +0x18BC0
     GamPair *m_savedObjs;                            // +0x18BC4
     unsigned char m_pad18BC8[0x4];
     DOOR_OBJ_HEAD *m_doorObjHead;                   // +0x18BCC: getDoorObj
@@ -183,7 +183,7 @@ public:
     int m_equipNum;                                 // +0x1D200: m_num of the item m_equipItemP points to (gamFindGunItem)
     GamItem *m_equipItemP;                          // +0x1D204: an item of m_itemHave picked by uid (gamFindGunItem), or 0
     unsigned char m_pad1D208[0x38];
-    GamPool<GamElem1D240, 4> m_maps;            // +0x1D240: ctor; gamLoadMapPack, gamDropMap, gamClearMapFlags
+    GamPool<GamMapSlot, 4> m_maps;            // +0x1D240: ctor; gamLoadMapPack, gamDropMap, gamClearMapFlags
     unsigned int m_mapModelNo;                      // +0x1D300: index into MagScene::m_map, asserted < MAX_MAP_MODEL
     unsigned char m_pad1D304[0x3C];
     GamPool<ACHRstat *, 0x80> m_achrList;           // +0x1D340: getAchrListPtr
@@ -195,7 +195,7 @@ public:
     FCHRstat *m_placed;                           // +0x1F248: backing storage for m_placedOids's slots
     int m_placedOids[0x180];                          // +0x1F24C: gamFreePlaced fills it with one value
     unsigned char m_pad1F84C[0x34];
-    GamPool<GamElem1F880, 0x80> m_mapActors;         // +0x1F880: ctor; gamLoadArea
+    GamPool<GamMapActor, 0x80> m_mapActors;         // +0x1F880: ctor; gamLoadArea
     GamPool<GamPair, 0x80> m_unk202C0;              // +0x202C0: ctor; gamResetWorld (8-byte elements, layout unknown)
     GamPool<GamPair, 0x80> m_objEffects;              // +0x20B00: key/value pairs: gamGetObjectEffect, gamStopGlint, gamDropEffects
     ACHRstat *m_achrTbl[0x80];                      // +0x21340: set_achr: [oid & 0x1FF]
@@ -294,7 +294,7 @@ public:
     unsigned int m_sysTime;                         // +0x22368
     char m_unk2236C[4][0x40];                       // +0x2236C: four strings: gamResetWorld clears the first byte of each
     GamList<GamStatElem> *m_statList;               // +0x2246C
-    GamElem22470 m_camStack[3];                     // +0x22470..+0x224FF
+    GamSavedCamera m_camStack[3];                     // +0x22470..+0x224FF
     unsigned char m_pad22500[0x30];
     int m_camDepth;                                 // +0x22530
     unsigned char m_pad22534[0xC];
@@ -305,7 +305,7 @@ public:
     float m_probePos[4];                            // +0x225B0
     float m_probePosAlt[4];                            // +0x225C0
     union {
-        GamCb225D0 m_statCbRaw;                     // +0x225D0
+        GamStatCallback m_statCbRaw;                     // +0x225D0
         int (GamMan::*m_statCb)(unsigned int, void *);
     };
     int m_msgMode;                                  // +0x225D8: chgMsgMode (MSG_MODE)

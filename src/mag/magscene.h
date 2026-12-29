@@ -56,7 +56,7 @@ struct TxtToken {
     };
 };
 int txtParse(TxtToken *theToken, int theMax, char *theText);
-struct MagUnk437E0Sub {
+struct MagStripMesh {
     int m_pts;                    // +0x00
     int m_mat;                    // +0x04
     int m_life;                    // +0x08
@@ -64,7 +64,7 @@ struct MagUnk437E0Sub {
     short m_kind;                  // +0x0E
 }; // size 0x10
 
-struct MagUnk437E0 {
+struct MagStrip {
     union {
         float m_r;              // +0x00
         int m_cols;
@@ -72,7 +72,7 @@ struct MagUnk437E0 {
     float m_g;                  // +0x04
     float m_b;                  // +0x08
     float m_a;                  // +0x0C
-    MagUnk437E0Sub m_sub;           // +0x10..+0x1F
+    MagStripMesh m_sub;           // +0x10..+0x1F
 } ALIGNED(8); // size 0x20
 
 struct MagPrivateColli {
@@ -539,7 +539,7 @@ public:
     int m_sys_msg_window;           // +0x43718 (an assert names it)
     TxtToken m_option_bucket[16];   // +0x4371C
     unsigned char m_unk437DC[4];
-    MagUnk437E0 m_strip[0x2000];    // +0x437E0 (an assert names it)
+    MagStrip m_strip[0x2000];    // +0x437E0 (an assert names it)
     MagSceneEffManStorage m_eff_man; // +0x837E0
     MagSceneS2dManStorage m_s2d_man; // +0x84AA8
     int m_bwn_actor_no;             // +0x853B4

@@ -346,7 +346,7 @@ extern "C" void emyTickFlag400(EmyMain *theMain);
 extern "C" int emyGetSoundNo(EmyMain *theMain, int);
 extern "C" void *emyGetMoveParam(EmyMain *theMain);
 
-struct EmyOut3C : public EmyOut {
+struct EmyOutItemView : public EmyOut {
     int m_itemOid;                        // +0x38
     int m_targetId;                        // +0x3C
 };

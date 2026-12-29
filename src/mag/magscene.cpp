@@ -1304,7 +1304,7 @@ extern "C" int sceneSetStripColor(MagScene *self, int stripIdx, unsigned int rgb
     return 1;
 }
 
-extern "C" int sceneCopyStrip(MagScene *self, const MagUnk437E0 *srcStrip)
+extern "C" int sceneCopyStrip(MagScene *self, const MagStrip *srcStrip)
 {
     for (int i = 0; i < 0x2000; i++) {
         if (self->m_strip[i].m_sub.m_kind == -1) {

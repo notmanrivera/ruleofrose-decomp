@@ -22,7 +22,7 @@
 #include "enhance.h"
 #endif
 class EffMan;
-class GamUnq200;
+class GamUnqItem;
 class GamUnqMan;
 class MnuSelectLanguage;
 class MnuRpk;
@@ -38,7 +38,7 @@ extern int s_daysPerMonth[];
 extern "C" void gamSetSysFlg40000(GamMan *);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern "C" void gamSetFindTarget(GamMan *, unsigned short);
-extern "C" GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
+extern "C" GamUnqItem *unqGetRecord(GamUnqMan *, unsigned short);
 extern "C" int selectLanguageClose(MnuSelectLanguage *);
 extern "C" void selectLanguageTerm(MnuSelectLanguage *);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);

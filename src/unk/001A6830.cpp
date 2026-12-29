@@ -65,8 +65,8 @@ extern "C" int sprTexFreeEntryData(SprTexture *, int);
 extern "C" int sprTexUnloadTexture(SprTexture *, int);
 extern "C" int sprTexLoadTexture(SprTexture *, int);
 extern "C" int sprTexStep(SprTexture *);
-extern "C" int mnuSelectCtor(MnuSub104 *);
-extern "C" void mnuSelectDtor(MnuSub104 *, int);
+extern "C" int mnuSelectCtor(MnuSelect *);
+extern "C" void mnuSelectDtor(MnuSelect *, int);
 extern "C" void mnuSvldCtor(MnuSvld *);
 extern "C" void mnuSvldDtor(MnuSvld *, int);
 extern "C" void mnuSvldInit(MnuSvld *, int);
@@ -239,7 +239,7 @@ extern "C" void mnuTitleClear(MnuTitle *self)
     mnuSvldCtor((MnuSvld *)svld);
     svld->m_isLoad = 0;
     mnuOptClear((MnuOpt *)&self->m_opt);
-    mnuSelectCtor((MnuSub104 *)&self->m_sub4C68);
+    mnuSelectCtor((MnuSelect *)&self->m_sub4C68);
     mnuRpkClear((MnuRpk *)&self->m_rpk);
     self->m_open = 0;
     mnuTitleResetCursors((MnuTitle *)self);
@@ -254,7 +254,7 @@ extern "C" void mnuTitleDtor(MnuTitle *self, int flags)
         mnuTitleTerm((MnuTitle *)self);
     }
     mnuRpkDtor((MnuRpk *)&self->m_rpk, 2);
-    mnuSelectDtor((MnuSub104 *)&self->m_sub4C68, 2);
+    mnuSelectDtor((MnuSelect *)&self->m_sub4C68, 2);
     mnuOptDtor((MnuOpt *)&self->m_opt, 2);
     mnuSvldDtor((MnuSvld *)&self->m_svld, 2);
     mnuMcdDtor(&self->m_mcd, 2);
@@ -1524,11 +1524,11 @@ struct MnuMoviePage {
 };
 
 extern MnuMoviePage s_titleMoviePages[];
-extern "C" int mnuSelectStep(MnuSub104 *, int);
-extern "C" int mnuSelectOpen(MnuSub104 *);
-extern "C" int mnuSelectClose(MnuSub104 *);
-extern "C" int mnuSelectGetResult(MnuSub104 *);
-extern "C" void mnuSelectEnd(MnuSub104 *);
+extern "C" int mnuSelectStep(MnuSelect *, int);
+extern "C" int mnuSelectOpen(MnuSelect *);
+extern "C" int mnuSelectClose(MnuSelect *);
+extern "C" int mnuSelectGetResult(MnuSelect *);
+extern "C" void mnuSelectEnd(MnuSelect *);
 
 extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
 {
@@ -1543,7 +1543,7 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
         self->m_subStep = 1;
         // fall through
     case 1: {
-        MnuSub104 *list = &self->m_sub4C68;
+        MnuSelect *list = &self->m_sub4C68;
         mnuSelectOpen(list);
         int mask = 0;
         for (int i = 0; i < s_titleMoviePages[self->m_cursor[page]].m_count; i++) {
@@ -1559,7 +1559,7 @@ extern "C" int mnuTitleRunMovies(MnuTitle *self, const BedPad *pad)
         break;
     }
     case 15: {
-        MnuSub104 *list = &self->m_sub4C68;
+        MnuSelect *list = &self->m_sub4C68;
         int &sel = self->m_cursor[6];
         mnuSelectStep(list, (int)pad);
         sel = mnuSelectGetResult(list);
@@ -3671,7 +3671,7 @@ extern "C" void mnuItemClear(MnuItem *self)
     win = self->m_msgWin;
     mnuRpkClear((MnuRpk *)&self->m_rpk[1]);
     mnuRpkClear((MnuRpk *)&self->m_rpk[2]);
-    mnuSelectCtor((MnuSub104 *)&self->m_sub1B64);
+    mnuSelectCtor((MnuSelect *)&self->m_sub1B64);
     do {
         MnuMsgWin *cur = win;
         win += 1;
@@ -4502,7 +4502,7 @@ extern "C" void mnuItemDimOthers(MnuItem *self, int mask)
         if (ent->m_uid != 0xA00) {
             if (mask == 0x10008) {
                 itemSprRgba(&self->m_rpk[0], i + 0x30, 0x80, 0x80, 0x80, 0x80);
-            } else if (mask & ((GamUnqC0_B0 *)ent->m_unq)->m_flg) {
+            } else if (mask & ((GamUnqFieldObj *)ent->m_unq)->m_flg) {
                 itemSprRgba(&self->m_rpk[0], i + 0x30, 0x80, 0x80, 0x80, 0x80);
             } else {
                 itemSprRgba(&self->m_rpk[0], i + 0x30, 0x80, 0x80, 0x80, 0x28);
@@ -5909,7 +5909,7 @@ extern "C" int mnuItemRunRemove(MnuItem *self, const BedPad *pad)
 static inline int itemDogReady(const MnuItem *it, int slot)
 {
     int ok = 1;
-    if (((GamUnqC0_B0 *)it->m_slots[slot]->m_unq)->m_itemAttrs[2] == 3) {
+    if (((GamUnqFieldObj *)it->m_slots[slot]->m_unq)->m_itemAttrs[2] == 3) {
         ok = g_gamMan.m_inuMode == 1;
     }
     return ok;
@@ -5965,7 +5965,7 @@ extern "C" int mnuItemRunAction(MnuItem *self, const BedPad *pad)
                     if (self->m_equipIdx != self->m_cursor[item]) {
                         g_itemSelColorPtr = g_sprOpaqueWhiteRgba;
                     }
-                    if (((GamUnqC0_B0 *)self->m_slots[self->m_cursor[item]]->m_unq)->m_itemAttrs[2] == 3) {
+                    if (((GamUnqFieldObj *)self->m_slots[self->m_cursor[item]]->m_unq)->m_itemAttrs[2] == 3) {
                         if (g_gamMan.m_inuMode != 1) {
                             g_itemSelColorPtr = g_sprDimWhiteRgba;
                         }
@@ -6424,7 +6424,7 @@ extern "C" int mnuItemReload(MnuItem *self)
                 self->m_subState = 7;
             }
         } else {
-            if (((GamUnqC0_B0 *)self->m_slots[self->m_cursor[menu]]->m_unq)->m_itemAttrs[2] == 1) {
+            if (((GamUnqFieldObj *)self->m_slots[self->m_cursor[menu]]->m_unq)->m_itemAttrs[2] == 1) {
                 {
                     unsigned short max;
                     unsigned short cur;
@@ -6468,7 +6468,7 @@ extern "C" int mnuItemReload(MnuItem *self)
                     }
                     self->m_subState = 12;
                 }
-            } else if (((GamUnqC0_B0 *)self->m_slots[self->m_cursor[menu]]->m_unq)->m_itemAttrs[2] == 3) {
+            } else if (((GamUnqFieldObj *)self->m_slots[self->m_cursor[menu]]->m_unq)->m_itemAttrs[2] == 3) {
                 {
                     unsigned short max;
                     unsigned short cur;

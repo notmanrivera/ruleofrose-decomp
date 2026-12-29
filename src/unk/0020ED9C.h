@@ -6,11 +6,11 @@
 #include "target.h"
 #include "game/gamlist.h"
 
-struct ScrBlock80 {
+struct ScrSavedRegs {
     unsigned char b[0x80];
 }; // size 0x80
 
-struct ScrBlock780 {
+struct ScrSlotStack {
     unsigned char b[0x780];
 }; // size 0x780
 
@@ -31,8 +31,8 @@ struct ScrCtx {
     int m_trgId;                        // +0x20
     int m_state;                        // +0x24
     int m_arg;                          // +0x28
-    ScrBlock80 m_savedRegs;             // +0x2C..+0xAB
-    ScrBlock780 *m_savedStack;          // +0xAC
+    ScrSavedRegs m_savedRegs;             // +0x2C..+0xAB
+    ScrSlotStack *m_savedStack;          // +0xAC
 }; // size 0xB0
 
 struct ScrCtxNode {
@@ -295,7 +295,7 @@ struct ScrBinHdr {
 // 32 MIPS VM registers (g_scrVmRegs, 0x80 bytes; slot 28 holds the stack buffer).
 struct ScrVmRegs {
     int m_r[28];                        // +0x00..+0x6F
-    ScrBlock780 *m_stackBuf;            // +0x70
+    ScrSlotStack *m_stackBuf;            // +0x70
     int m_rest[3];                      // +0x74..+0x7F
 } ALIGNED(8); // size 0x80
 
@@ -315,40 +315,40 @@ struct ScrSlotTable {
     int m_unk2C;                        // +0x2C
 }; // size 0x30
 
-struct ScrBlock40 {
+struct ScrLangVars {
     unsigned char b[0x40];
 }; // size 0x40
 
-struct ScrBlock40W {
+struct ScrLangVarsWords {
     int data[16];
 }; // size 0x40 (4-byte aligned)
 
-struct ScrBlock360 {
+struct ScrVarSaveBHead {
     unsigned char b[0x360];
 }; // size 0x360
 
-struct ScrBlock544 {
+struct ScrVarSaveABlock {
     unsigned char b[0x544];
 }; // size 0x544
 
 struct ScrVarBufA {
     unsigned char m_pad00[0x504];       // +0x000..+0x503
-    ScrBlock40 m_lang[13];              // +0x504..+0x843
+    ScrLangVars m_lang[13];              // +0x504..+0x843
 };
 
 struct ScrVarSaveA {
     unsigned char m_pad00[0x504];       // +0x000..+0x503
-    ScrBlock40 m_part;                  // +0x504..+0x543
+    ScrLangVars m_part;                  // +0x504..+0x543
 }; // size 0x544
 
 struct ScrVarSaveAW {
     int m_head[0x141];                  // +0x000..+0x503
-    ScrBlock40W m_part;                 // +0x504..+0x543
+    ScrLangVarsWords m_part;                 // +0x504..+0x543
 }; // size 0x544 (4-byte aligned)
 
 struct ScrVarBufAW {
     int m_head[0x141];                  // +0x000..+0x503
-    ScrBlock40W m_lang[13];             // +0x504..+0x843
+    ScrLangVarsWords m_lang[13];             // +0x504..+0x843
 };
 
 struct ScrVarBufB {
@@ -364,16 +364,16 @@ struct ScrVarBufB {
 };
 
 struct ScrVarSaveB {
-    ScrBlock360 m_head;                 // +0x000..+0x35F
-    ScrBlock40 m_part;                  // +0x360..+0x39F
+    ScrVarSaveBHead m_head;                 // +0x000..+0x35F
+    ScrLangVars m_part;                  // +0x360..+0x39F
     unsigned char m_tail[0x60];         // +0x3A0..+0x3FF
 }; // size 0x400
 
-struct ScrBlock18000 {
+struct ScrWorldBuf {
     char b[0x18000];
 };
 
-struct ScrBlock30000 {
+struct ScrAreaBuf {
     char b[0x30000];
 };
 
@@ -388,7 +388,7 @@ STATIC_ASSERT(sizeof(ScrVarSaveA) == 0x544, ScrVarSaveA_size);
 STATIC_ASSERT(sizeof(ScrVarSaveAW) == 0x544, ScrVarSaveAW_size);
 STATIC_ASSERT(sizeof(ScrVarSaveB) == 0x400, ScrVarSaveB_size);
 
-extern "C" void scrLoadArea(ScrMan *self, int arg1, ScrBlock30000 *arg2);
+extern "C" void scrLoadArea(ScrMan *self, int arg1, ScrAreaBuf *arg2);
 // ScrMan teardown (sequence/sequence.cpp, unk/0020ED9C.cpp): scrRestart
 // runs scrFreeThreads then scrSetup; scrManDtor frees the ScrMan when
 // bit 0 of theFlags is set.

@@ -696,33 +696,33 @@ extern "C" int emyManIsItemTaken(EmyManager *self, int itemOid)
             switch (emyKind) {
             case 0:
                 if (enemy->m_curState == 0xB) {
-                    if (((EmyOut3C *)enemy->m_curOut)->m_targetId == itemOid) {
+                    if (((EmyOutItemView *)enemy->m_curOut)->m_targetId == itemOid) {
                         return 1;
                     }
                 } else if (enemy->m_curState == 0xC) {
-                    if (((EmyOut3C *)enemy->m_curOut)->m_itemOid == itemOid) {
+                    if (((EmyOutItemView *)enemy->m_curOut)->m_itemOid == itemOid) {
                         return 1;
                     }
                 }
                 break;
             case 1:
                 if (enemy->m_curState == 0xB) {
-                    if (((EmyOut3C *)enemy->m_curOut)->m_targetId == itemOid) {
+                    if (((EmyOutItemView *)enemy->m_curOut)->m_targetId == itemOid) {
                         return 1;
                     }
                 } else if (enemy->m_curState == 0xC) {
-                    if (((EmyOut3C *)enemy->m_curOut)->m_itemOid == itemOid) {
+                    if (((EmyOutItemView *)enemy->m_curOut)->m_itemOid == itemOid) {
                         return 1;
                     }
                 }
                 break;
             case 2:
                 if (enemy->m_curState == 0xB) {
-                    if (((EmyOut3C *)enemy->m_curOut)->m_targetId == itemOid) {
+                    if (((EmyOutItemView *)enemy->m_curOut)->m_targetId == itemOid) {
                         return 1;
                     }
                 } else if (enemy->m_curState == 0xC) {
-                    if (((EmyOut3C *)enemy->m_curOut)->m_itemOid == itemOid) {
+                    if (((EmyOutItemView *)enemy->m_curOut)->m_itemOid == itemOid) {
                         return 1;
                     }
                 }
@@ -1212,7 +1212,7 @@ extern "C" int emyMakeBrain(EmyMain *self, int brainNo, const EmyBrainParam *par
                 } while (col < cols);
             }
             if (count != 0) {
-                GamTrg0 *node = (GamTrg0 *)__builtin_new(0x20);
+                GamValueTable *node = (GamValueTable *)__builtin_new(0x20);
                 valueTableAlloc(node, row, count);
                 if (count > 0) {
                     int rem = count;

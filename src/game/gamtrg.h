@@ -8,7 +8,7 @@
 // - Exact object sizes come from __builtin_new in game/gamman.s:
 //   ObjStat 0x280, FCHRstat 0x2C0, ACHRstat 0x480 (64-byte aligned because
 //   ObjStat embeds GamPool<int, 8> at +0x40, whose m_nodes[8] is 64-aligned).
-// - GamTrg0, GamMapObj, GamUnqMan, GamTrgElem, GamTrgFtb, GamTrgMan are our
+// - GamValueTable, GamMapObj, GamUnqMan, GamTrgElem, GamTrgFtb, GamTrgMan are our
 //   names for the structs whose methods live in game/gamtrg.cpp and sit inside
 //   GamMan (+0x00040 m_trg, +0x18C00 m_mapObj, +0x22220 m_unq).
 #ifndef GAME_GAMTRG_H
@@ -72,14 +72,14 @@ struct ACHRUnqStat {
 
 // Five GamUnqMan record layouts (strides 0xA0, 0xC0, 0xE0, 0xC0, 0x200).
 // Types 0..3 keep flags at +0x90; types 4..9 keep flags at +0xB0.
-struct GamUnqA0 {
+struct GamUnqChara {
     GamUnqCommon m_common;          // +0x00
     ACHRUnqStat m_stat;             // +0x80
     unsigned int m_flg;             // +0x90
     unsigned char m_unk94[0x0C];
 };
 
-struct GamUnqC0_90 {
+struct GamUnqEnemy {
     GamUnqCommon m_common;          // +0x00
     ACHRUnqStat m_stat;             // +0x80
     unsigned int m_flg;             // +0x90
@@ -87,7 +87,7 @@ struct GamUnqC0_90 {
     unsigned short m_emyAttrs[0x14];
 };
 
-struct GamUnqE0 {
+struct GamUnqActorEx {
     GamUnqCommon m_common;          // +0x00
     ACHRUnqStat m_stat;             // +0x80
     unsigned int m_flg;             // +0x90
@@ -96,14 +96,14 @@ struct GamUnqE0 {
     unsigned short m_unkD4[6];      // +0xD4
 };
 
-struct GamUnqC0_B0 {
+struct GamUnqFieldObj {
     GamUnqCommon m_common;          // +0x00
     unsigned short m_sub80[0x18];   // +0x80
     unsigned int m_flg;             // +0xB0
     unsigned short m_itemAttrs[0x06];
 };
 
-struct GamUnq200 {
+struct GamUnqItem {
     GamUnqCommon m_common;          // +0x00
     unsigned short m_sub80[0x18];   // +0x80: FCHRstat::m_unk284 points here
     unsigned int m_flg;             // +0xB0
@@ -126,7 +126,7 @@ struct GamUnq200 {
 
 // Small lookup table helper (ctor valueTableAlloc in game/gamstat.cpp; methods
 // valueTableDtor-0x001D8778 in game/gamtrg.cpp; 0x20 bytes in emy/emy_main.cpp).
-struct GamTrg0 {
+struct GamValueTable {
     unsigned int m_count;           // +0x00
     unsigned short *m_keys;         // +0x04
     unsigned short *m_vals;         // +0x08
@@ -382,15 +382,15 @@ inline ACHRstat::ACHRstat(int theStat, int theOID, int theChrID, unsigned short 
 
 // A field object / item / prop. sizeof 0x2C0 (from __builtin_new in game/gamman.s).
 // 16 bytes that FCHRstat's parameter 0x43 copies with ldl/ldr (aligned to 1).
-struct FCHRstatParam16 {
+struct FCHRstatParam {
     long64 m_data[2];
 } __attribute__((packed));
 
 class FCHRstat : public ObjStat {
 public:
-    GamUnq200 *m_unq;                   // +0x280: GamUnqMan entry pointer
+    GamUnqItem *m_unq;                   // +0x280: GamUnqMan entry pointer
     void *m_unk284;                     // +0x284: points to m_unq->m_sub80
-    GamUnq200 *m_unk288;                // +0x288
+    GamUnqItem *m_unk288;                // +0x288
     // +0x28C..+0x2A3: values func_001DB408 reads and fchrSetValue writes
     // by parameter number, each in its own type.
     union {
@@ -410,7 +410,7 @@ public:
             int m_unk294;               // +0x294: params 0x34, 0x38, 0x3F
             int m_unk298;               // +0x298: params 0x35, 0x3A
         };
-        FCHRstatParam16 m_placedPos;    // +0x294: param 0x43 (16 bytes)
+        FCHRstatParam m_placedPos;    // +0x294: param 0x43 (16 bytes)
     };
     unsigned char m_pad2A4[0x1C];       // -> 0x2C0
 
@@ -475,16 +475,16 @@ struct GamTrgUnqHeader {
 // Unique-object table manager at GamMan + 0x22220 (size 0x5C).
 // Methods: unqInit..func_001DD1E0.
 struct GamUnqMan {
-    GamUnqA0 *m_a0;                     // +0x00: stride 0xA0, flg +0x90
-    GamUnqA0 *m_a1;                     // +0x04: stride 0xA0, flg +0x90
-    GamUnqC0_90 *m_a2;                  // +0x08: stride 0xC0, flg +0x90, flg94 +0x94
-    GamUnqE0 *m_a3;                     // +0x0C: stride 0xE0, flg +0x90
-    GamUnqC0_B0 *m_a4;                  // +0x10: stride 0xC0, flg +0xB0
-    GamUnq200 *m_a5;                    // +0x14: stride 0x200, flg +0xB0
-    GamUnqC0_B0 *m_a6;                  // +0x18: stride 0xC0, flg +0xB0
-    GamUnqC0_B0 *m_a7;                  // +0x1C: stride 0xC0, flg +0xB0
-    GamUnqC0_B0 *m_a8;                  // +0x20: stride 0xC0, flg +0xB0
-    GamUnqC0_B0 *m_a9;                  // +0x24: stride 0xC0, flg +0xB0
+    GamUnqChara *m_a0;                     // +0x00: stride 0xA0, flg +0x90
+    GamUnqChara *m_a1;                     // +0x04: stride 0xA0, flg +0x90
+    GamUnqEnemy *m_a2;                  // +0x08: stride 0xC0, flg +0x90, flg94 +0x94
+    GamUnqActorEx *m_a3;                     // +0x0C: stride 0xE0, flg +0x90
+    GamUnqFieldObj *m_a4;                  // +0x10: stride 0xC0, flg +0xB0
+    GamUnqItem *m_a5;                    // +0x14: stride 0x200, flg +0xB0
+    GamUnqFieldObj *m_a6;                  // +0x18: stride 0xC0, flg +0xB0
+    GamUnqFieldObj *m_a7;                  // +0x1C: stride 0xC0, flg +0xB0
+    GamUnqFieldObj *m_a8;                  // +0x20: stride 0xC0, flg +0xB0
+    GamUnqFieldObj *m_a9;                  // +0x24: stride 0xC0, flg +0xB0
     unsigned char m_unk28[0x30];
     GamTrgUnqHeader *m_raw;             // +0x58: the raw unq data (unqInit)
 };
@@ -613,8 +613,8 @@ extern "C" void objGetRot(ObjStat *obj, float *rot);
 
 extern "C" void objSetPos(ObjStat *self, float *thePos);
 
-// GamTrg0's add (game/gamtrg.cpp): theKey and theVal into the first free slot.
-extern "C" void valueTableAdd(GamTrg0 *self, unsigned short theKey, unsigned short theVal);
+// GamValueTable's add (game/gamtrg.cpp): theKey and theVal into the first free slot.
+extern "C" void valueTableAdd(GamValueTable *self, unsigned short theKey, unsigned short theVal);
 
 // Whether the unique object theUid has any of theFlags set (game/gamtrg.cpp).
 // game/gamstat.h declares it too, for gamstat.cpp.

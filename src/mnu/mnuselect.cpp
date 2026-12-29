@@ -4,20 +4,20 @@
 #include "bed/bedmemory.h"
 #include "game/gamstat.h"
 
-extern "C" int mnuSelectClose(MnuSub104 *self);
-extern "C" int mnuSelectRun(MnuSub104 *self, int padArg);
-extern "C" int mnuSelectClear(MnuSub104 *self);
-extern "C" void mnuSelectAllocLines(MnuSub104 *self);
-extern "C" void mnuSelectFreeLines(MnuSub104 *self);
+extern "C" int mnuSelectClose(MnuSelect *self);
+extern "C" int mnuSelectRun(MnuSelect *self, int padArg);
+extern "C" int mnuSelectClear(MnuSelect *self);
+extern "C" void mnuSelectAllocLines(MnuSelect *self);
+extern "C" void mnuSelectFreeLines(MnuSelect *self);
 
-extern "C" int mnuSelectCtor(MnuSub104 *self)
+extern "C" int mnuSelectCtor(MnuSelect *self)
 {
     self->m_open = 0;
     return mnuSelectClear(self);
 }
 
 
-extern "C" void mnuSelectDtor(MnuSub104 *self, int flags)
+extern "C" void mnuSelectDtor(MnuSelect *self, int flags)
 {
     mnuSelectClose(self);
     if (flags & 1) {
@@ -26,13 +26,13 @@ extern "C" void mnuSelectDtor(MnuSub104 *self, int flags)
 }
 
 
-extern "C" int mnuSelectStep(MnuSub104 *self, int padArg)
+extern "C" int mnuSelectStep(MnuSelect *self, int padArg)
 {
     return mnuSelectRun(self, padArg);
 }
 
 
-extern "C" int mnuSelectOpen(MnuSub104 *self)
+extern "C" int mnuSelectOpen(MnuSelect *self)
 {
     if (self->m_open == 1) {
         return -1;
@@ -60,7 +60,7 @@ extern "C" int mnuSelectOpen(MnuSub104 *self)
 }
 
 
-extern "C" int mnuSelectClose(MnuSub104 *self)
+extern "C" int mnuSelectClose(MnuSelect *self)
 {
     if (self->m_open == 0) {
         return -1;
@@ -71,7 +71,7 @@ extern "C" int mnuSelectClose(MnuSub104 *self)
 }
 
 
-extern "C" int mnuSelectRun(MnuSub104 *self, int padArg)
+extern "C" int mnuSelectRun(MnuSelect *self, int padArg)
 {
     int stepResult = 0;
     if (self->m_open == 0) {
@@ -108,7 +108,7 @@ extern "C" int mnuSelectRun(MnuSub104 *self, int padArg)
 }
 
 
-extern "C" int mnuSelectClear(MnuSub104 *self)
+extern "C" int mnuSelectClear(MnuSelect *self)
 {
     for (int i = 0; i < 7; i++) {
         self->m_cursor[i] = 0;
@@ -127,7 +127,7 @@ extern "C" int mnuSelectClear(MnuSub104 *self)
 }
 
 
-extern "C" void mnuSelectAllocLines(MnuSub104 *self)
+extern "C" void mnuSelectAllocLines(MnuSelect *self)
 {
     if (self->m_lines[0] == 0) {
         for (int i = 0; i < 32; i++) {

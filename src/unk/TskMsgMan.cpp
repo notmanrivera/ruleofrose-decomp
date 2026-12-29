@@ -80,14 +80,14 @@ extern "C" int utlHitLine(UtlHitLine *);
 extern "C" void processFadeRequest(MagScene *, int *);
 extern "C" void gamSetPcRot(GamMan *, float *);
 extern "C" void gamControlOn(GamMan *, int);
-extern "C" int mnuSelectClose(MnuSub104 *);
-extern "C" void mnuSelectDtor(MnuSub104 *, int);
+extern "C" int mnuSelectClose(MnuSelect *);
+extern "C" void mnuSelectDtor(MnuSelect *, int);
 extern "C" void scrStartSingle(ScrMan *, unsigned int, int, int, int);
 extern "C" int scrIsRunning(ScrMan *, unsigned int, int);
 extern "C" void gamRequestJump(GamMan *, int, int, int, int, int);
 extern "C" void gamEndItemUse(GamMan *, int);
-extern "C" int mnuSelectGetResult(MnuSub104 *);
-extern "C" int mnuSelectStep(MnuSub104 *, int);
+extern "C" int mnuSelectGetResult(MnuSelect *);
+extern "C" int mnuSelectStep(MnuSelect *, int);
 extern "C" void gamCloseMessage(GamMan *);
 extern "C" void objTurnTo(unsigned int, float, float);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
@@ -155,8 +155,8 @@ extern GamTaskMan g_gamTaskMan;
 
 extern "C" int printf(const char *, ...);
 extern "C" void strCopyMax(char *, const char *, int);
-extern "C" int mnuSelectCtor(MnuSub104 *);
-extern "C" int mnuSelectOpen(MnuSub104 *);
+extern "C" int mnuSelectCtor(MnuSelect *);
+extern "C" int mnuSelectOpen(MnuSelect *);
 extern "C" void gamSetPcPos(GamMan *, float *);
 extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 
@@ -302,11 +302,11 @@ extern "C" void frameFuncCtor(TskFrameFunc *self, int theType, void *theParam, i
         int winX = prm[2];
         int winY = prm[3];
         int winZ = 0x8001;
-        MnuSub104 *sub = (MnuSub104 *)operator new(sizeof(MnuSub104));
+        MnuSelect *sub = (MnuSelect *)operator new(sizeof(MnuSelect));
         mnuSelectCtor(sub);
         self->m_mnuSub = sub;
         mnuSelectOpen(sub);
-        MnuSub104 *menu = self->m_mnuSub;
+        MnuSelect *menu = self->m_mnuSub;
         menu->m_winX = winX;
         menu->m_winY = winY;
         menu->m_winZ = winZ;
@@ -393,8 +393,8 @@ TskFrameFunc::~TskFrameFunc()
 void TskFrameFunc::term()
 {
     TskFrameFunc *self = this;
-    MnuSub104 *sub;
-    MnuSub104 *subPtr;
+    MnuSelect *sub;
+    MnuSelect *subPtr;
 
     if (self->m_type == 8) {
         sub = self->m_mnuSub;

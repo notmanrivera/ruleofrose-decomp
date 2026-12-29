@@ -2192,7 +2192,7 @@ address	name	confidence	their_description
 0x001d83c0	gamSetSectorLayer	high	Sets the layer in use [task 37]
 0x001d83d0	gamLookUpItem	high	Finds a row of the items' table by one column and gives another [task 37]
 0x001d84c8	valueTableAlloc	high	Makes a table's keys and values and its default [task 37]
-0x001d859c	valueTableDtor	high	GamTrg0's destructor: frees its two arrays [task 37]
+0x001d859c	valueTableDtor	high	GamValueTable's destructor: frees its two arrays [task 37]
 0x001d85f8	valueTableAdd	high	Puts a key and a value in the table's first free place [task 37]
 0x001d8674	valueTableRemove	high	Takes a value out of the table and moves the later ones up [task 37]
 0x001d8778	valueTableGet	high	The value of a key, the default one when the key is not there [task 37]

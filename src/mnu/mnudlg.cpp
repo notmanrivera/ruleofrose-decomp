@@ -57,7 +57,7 @@ static inline bool checkPortValid(const int &port)
 static inline unsigned int padTriggerU(const BedPad *pad) { return pad->m_trigger; }
 static inline unsigned int padRepeatU(const BedPad *pad) { return pad->m_repeat; }
 
-extern "C" void mnuSelectFreeLines(MnuSub104 *self)
+extern "C" void mnuSelectFreeLines(MnuSelect *self)
 {
     if (self->m_lines[0] != 0) {
         for (int i = 0; i < 32; i++) {
@@ -67,7 +67,7 @@ extern "C" void mnuSelectFreeLines(MnuSub104 *self)
     }
 }
 
-extern "C" void mnuSelectSetText(MnuSub104 *self, const char *text, int flags)
+extern "C" void mnuSelectSetText(MnuSelect *self, const char *text, int flags)
 {
     int col = 0;
 
@@ -95,7 +95,7 @@ extern "C" void mnuSelectSetText(MnuSub104 *self, const char *text, int flags)
     text = ror_text(text);
 #endif
     for (;;) {
-        MnuSub104Menu &menu = *self;
+        MnuSelectBody &menu = *self;
         if (*text == 0) {
             break;
         }
@@ -134,7 +134,7 @@ done:
     self->m_max[0] = count;
 }
 
-extern "C" int mnuSelectGetResult(MnuSub104 *self)
+extern "C" int mnuSelectGetResult(MnuSelect *self)
 {
     if (self->m_open == 0) {
         return -2;
@@ -142,14 +142,14 @@ extern "C" int mnuSelectGetResult(MnuSub104 *self)
     return self->m_result;
 }
 
-extern "C" void mnuSelectEnd(MnuSub104 *self)
+extern "C" void mnuSelectEnd(MnuSelect *self)
 {
     if (self->m_open != 0 && self->m_active == 1) {
         self->m_subStep = 4;
     }
 }
 
-extern "C" int func_001A0BDC(MnuSub104 *self, int theArg)
+extern "C" int func_001A0BDC(MnuSelect *self, int theArg)
 {
     return 0;
 }
@@ -165,7 +165,7 @@ extern "C" int s2dMesResetColor(S2dMes *, int);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
 
-extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad)
+extern "C" int mnuSelectRunChoice(MnuSelect *self, const BedPad *thePad)
 {
     int done = 0;
     int menu = 0;
@@ -299,7 +299,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad)
                     color = 8;
                     show = 1;
                     if ((self->m_lineMask >> i) & 1) {
-                        MnuSub104Menu &lines = *self;
+                        MnuSelectBody &lines = *self;
                         if (optIdx == lines.m_cursor[menu]) {
                             show = g_dlgCursorLit != 0;
                             color = 0;
@@ -319,7 +319,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad)
                     color = 8;
                     show = 1;
                     if ((self->m_lineMask >> i) & 1) {
-                        MnuSub104Menu &lines = *self;
+                        MnuSelectBody &lines = *self;
                         if (i == lines.m_cursor[menu]) {
                             show = g_dlgCursorLit != 0;
                             color = 0;

@@ -766,7 +766,7 @@ extern char *g_scrStackBasePtr;
 extern ScrVmRegs g_scrSavedArgs[];
 extern int g_scrStackPool;
 extern int g_scrStackUsed;
-extern ScrBlock780 *g_scrSlotStacks[];
+extern ScrSlotStack *g_scrSlotStacks[];
 extern "C" void scrClearVars(ScrMan *);
 extern "C" void scrFreeThreads(ScrMan *);
 
@@ -807,9 +807,9 @@ extern "C" void scrSetup(ScrMan *self)
     g_scrStackPool = (int)g_bedMemory.alloc(0x10000, __FILE__, __LINE__, 0, 1);
     memset(&g_scrStackUsed, 0, 0x80);
 #line 504
-    g_scrSlotStacks[0] = (ScrBlock780 *)g_bedMemory.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
-    g_scrSlotStacks[1] = (ScrBlock780 *)g_bedMemory.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
-    g_scrSlotStacks[2] = (ScrBlock780 *)g_bedMemory.alloc(sizeof(ScrBlock780), __FILE__, __LINE__, 0, 1);
+    g_scrSlotStacks[0] = (ScrSlotStack *)g_bedMemory.alloc(sizeof(ScrSlotStack), __FILE__, __LINE__, 0, 1);
+    g_scrSlotStacks[1] = (ScrSlotStack *)g_bedMemory.alloc(sizeof(ScrSlotStack), __FILE__, __LINE__, 0, 1);
+    g_scrSlotStacks[2] = (ScrSlotStack *)g_bedMemory.alloc(sizeof(ScrSlotStack), __FILE__, __LINE__, 0, 1);
     self->m_slotBase[0] = 0;
     self->m_slotBase[1] = 0;
     self->m_slotBase[2] = 0;

@@ -49,7 +49,7 @@ struct MnuTitle {
     MnuMcd m_mcd;                       // +0x0000..0x13FF
     MnuSvld m_svld;                     // +0x1400..0x3B7F
     MnuOpt m_opt;                       // +0x3B80..0x4C67
-    MnuSub104 m_sub4C68;                // +0x4C68..0x4D6B
+    MnuSelect m_sub4C68;                // +0x4C68..0x4D6B
     int m_open;                         // +0x4D6C
     int m_cursor[9];                    // +0x4D70..0x4D93
     int m_max[9];                       // +0x4D94..0x4DB7
@@ -141,7 +141,7 @@ struct MnuItem {
     MnuRpk m_rpk[3];                    // +0x0098..0x1B5B (0x98, 0x984, 0x1270)
     int m_sys;                      // +0x1B5C
     int m_scene;                        // +0x1B60
-    MnuSub104 m_sub1B64;                // +0x1B64..0x1C67
+    MnuSelect m_sub1B64;                // +0x1B64..0x1C67
     MnuMsgWin m_msgWin[2];              // +0x1C68..0x23DF
     int m_param;                        // +0x23E0
     int m_shown[2];                     // +0x23E4: the two gauges, in %: what is drawn,

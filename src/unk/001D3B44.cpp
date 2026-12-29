@@ -862,7 +862,7 @@ fail:
 extern "C" void func_001D5444(void) {
 }
 
-extern const GamCb225D0 g_gamStatDefaultCb;
+extern const GamStatCallback g_gamStatDefaultCb;
 // GamMan::getACHRstat through its mangled name: a nothrow declaration (as
 // for an asm function) is what makes gamCheckHitAt below match.
 extern "C" ObjStat *getACHRstat__6GamManUi(GamMan *, unsigned int) ASM_NOTHROW;

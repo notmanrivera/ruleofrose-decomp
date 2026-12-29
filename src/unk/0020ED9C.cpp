@@ -6,14 +6,14 @@
 #include "unk/0020ED9C.h"
 
 extern const char D_00301710[];
-extern ScrBlock80 g_scrSlotSavedRegs[];
+extern ScrSavedRegs g_scrSlotSavedRegs[];
 extern ScrSlotTable g_scrSlotTables[];
 extern ScrVmRegs g_scrSavedArgs[];
 extern int (*g_scrSyscallTable[])(int, int, int, int, int, int);
 extern int g_scrNextStackSlot;
 extern int (*g_scrOpcodeTable[64])(unsigned, unsigned, unsigned, unsigned);
 extern int (*g_scrSpecialOpTable[64])(unsigned, unsigned, unsigned, unsigned);
-extern ScrBlock780 *g_scrSlotStacks[];
+extern ScrSlotStack *g_scrSlotStacks[];
 extern ScrCtxNode *g_scrCurCtxNode;
 extern ScrCtxNode *g_scrEndCtxNode;
 extern int g_scrVmFpr;
@@ -74,10 +74,10 @@ extern "C" void scrResetThreadNodes(int, int);
 extern "C" void func_0020ED9C(void) {
 }
 
-extern "C" void scrLoadWorld(ScrMan *self, ScrBlock18000 *block)
+extern "C" void scrLoadWorld(ScrMan *self, ScrWorldBuf *block)
 {
-    ScrBlock18000 *src = block;
-    ScrBlock18000 *dst = (ScrBlock18000 *)self->m_buf1;
+    ScrWorldBuf *src = block;
+    ScrWorldBuf *dst = (ScrWorldBuf *)self->m_buf1;
     *dst = *src;
     scrInitImage(self, self->m_buf1, 1);
     scrStartMaster(self, 0x44000000, g_scrCodeBase - 0xA4);
@@ -93,13 +93,13 @@ extern "C" void scrLoadGlobal(ScrMan *self, void *block)
 extern "C" void func_0020EFA4(void) {
 }
 
-extern "C" void scrLoadArea(ScrMan *self, int slot, ScrBlock30000 *block)
+extern "C" void scrLoadArea(ScrMan *self, int slot, ScrAreaBuf *block)
 {
     switch (slot) {
     case 1:
         break;
     case 2:
-        *(ScrBlock30000 *)self->m_buf2 = *block;
+        *(ScrAreaBuf *)self->m_buf2 = *block;
         scrInitImage(self, self->m_buf2, 2);
         scrStartMaster(self, 0x84000000, g_scrCodeBase - 0xA4);
         break;
@@ -201,7 +201,7 @@ extern "C" void scrEndThread(ScrMan *self, ScrCtx *ctx)
     if (ctx->m_flags & 0x40) {
         gamControlOff(&g_gamMan, 0x8000);
     }
-    ScrBlock780 *savedStack = ctx->m_savedStack;
+    ScrSlotStack *savedStack = ctx->m_savedStack;
     if (savedStack != 0) {
         scrFreeStack(savedStack);
         ctx->m_savedStack = 0;
@@ -1618,7 +1618,7 @@ extern "C" void scrCallHook(ScrMan *self, unsigned int scrId, int argVal, int sa
     ScrHookList::iterator end;
     struct {
         ScrVmRegs state;
-        ScrBlock780 buffer;
+        ScrSlotStack buffer;
         char unused[0x1680];
     } backup;
     it = self->m_hookList.begin();
@@ -1871,9 +1871,9 @@ extern "C" void scrInitImage(ScrMan *self, void *imgBuf, int slot)
     D_007B4820 = hdr->m_unk20;
     D_007B4830 = hdr->m_unk24;
     char *tail = raw + hdr->m_tailSize + (hdr->m_sectSize + hdr->m_sectOff);
-    g_scrVmRegs.m_stackBuf = (ScrBlock780 *)(tail + 0x8000);
-    g_scrVmRegs.m_rest[0] = (int)(long)&tail[0x8000 + sizeof(ScrBlock780)];
-    g_scrSlotSavedRegs[slot] = *(ScrBlock80 *)&g_scrVmRegs;
+    g_scrVmRegs.m_stackBuf = (ScrSlotStack *)(tail + 0x8000);
+    g_scrVmRegs.m_rest[0] = (int)(long)&tail[0x8000 + sizeof(ScrSlotStack)];
+    g_scrSlotSavedRegs[slot] = *(ScrSavedRegs *)&g_scrVmRegs;
     *g_scrSlotStacks[slot] = *g_scrVmRegs.m_stackBuf;
     int result = (int)(long)g_scrVmRegs.m_stackBuf - g_scrVaddrBase + 0x450000;
     g_scrVmRegs.m_r[1] = result;
@@ -1913,10 +1913,10 @@ extern "C" void scrSelectImage(unsigned int slot)
     g_scrSymTable = g_scrSlotTables[slot].m_symTable;
     D_007B4820 = g_scrSlotTables[slot].m_unk10;
     D_007B4830 = g_scrSlotTables[slot].m_unk14;
-    g_scrVmRegs.m_stackBuf = (ScrBlock780 *)g_scrSlotTables[slot].m_stackBuf;
+    g_scrVmRegs.m_stackBuf = (ScrSlotStack *)g_scrSlotTables[slot].m_stackBuf;
     g_scrVmRegs.m_rest[0] = g_scrSlotTables[slot].m_unk24;
     g_scrSegBase = g_scrSlotTables[slot].m_segBase;
-    *(ScrBlock80 *)&g_scrVmRegs = g_scrSlotSavedRegs[slot];
+    *(ScrSavedRegs *)&g_scrVmRegs = g_scrSlotSavedRegs[slot];
     g_scrVmRegs.m_rest[2] = 0;
 }
 
@@ -1928,7 +1928,7 @@ extern "C" void scrRestoreSaved(ScrMan *self)
     ScrCtx *inner = self->m_savedCtx;
     if (inner != 0) {
         if (inner->m_flags & 0x200) {
-            *(ScrBlock80 *)&g_scrVmRegs = inner->m_savedRegs;
+            *(ScrSavedRegs *)&g_scrVmRegs = inner->m_savedRegs;
         }
         if (self->m_savedCtx->m_savedStack != 0) {
             *g_scrVmRegs.m_stackBuf = *self->m_savedCtx->m_savedStack;
@@ -1941,7 +1941,7 @@ extern "C" void scrRestoreThread(ScrMan *)
 {
     ScrCtxNode *obj = *(ScrCtxNode **)&g_scrCurCtxNode;
     if (obj->m_ctx.m_flags & 0x200) {
-        *(ScrBlock80 *)&g_scrVmRegs = obj->m_ctx.m_savedRegs;
+        *(ScrSavedRegs *)&g_scrVmRegs = obj->m_ctx.m_savedRegs;
     }
     if ((*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_savedStack != 0) {
         *g_scrVmRegs.m_stackBuf = *(*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_savedStack;
@@ -1954,10 +1954,10 @@ extern "C" void scrSaveThread(ScrMan *self)
     if (self->m_flags & 0x100) {
         inner = &self->m_immCtx;
     }
-    inner->m_savedRegs = *(ScrBlock80 *)&g_scrVmRegs;
+    inner->m_savedRegs = *(ScrSavedRegs *)&g_scrVmRegs;
     inner->m_flags |= 0x200;
     if (inner->m_savedStack == 0) {
-        inner->m_savedStack = (ScrBlock780 *)scrAllocStack();
+        inner->m_savedStack = (ScrSlotStack *)scrAllocStack();
     }
     *inner->m_savedStack = *g_scrVmRegs.m_stackBuf;
 }
@@ -2005,7 +2005,7 @@ extern "C" int scrSaveArgs(void)
             break;
         }
     }
-    *(ScrBlock80 *)&g_scrSavedArgs[i] = *(ScrBlock80 *)&g_scrVmRegs;
+    *(ScrSavedRegs *)&g_scrSavedArgs[i] = *(ScrSavedRegs *)&g_scrVmRegs;
     return i;
 }
 
@@ -2081,14 +2081,14 @@ extern "C" int vmRun(int pcInt)
     }
 }
 
-extern "C" int scrSaveVarsA(ScrMan *self, ScrBlock544 *outSave)
+extern "C" int scrSaveVarsA(ScrMan *self, ScrVarSaveABlock *outSave)
 {
     ScrVarBufAW *source = (ScrVarBufAW *)self->m_varBufA;
     int lang = g_gamMan.m_chapter;
     if ((unsigned)(lang - 1) >= 13) lang = 9;
     ScrVarSaveAW block = *(ScrVarSaveAW *)source;
     block.m_part = source->m_lang[lang - 1];
-    *outSave = *(ScrBlock544 *)&block;
+    *outSave = *(ScrVarSaveABlock *)&block;
     return 0x544;
 }
 
@@ -2098,7 +2098,7 @@ extern "C" int scrSaveVarsB(ScrMan *self, ScrVarSaveB *outSave)
     int lang = g_gamMan.m_chapter;
     if ((unsigned)(lang - 1) >= 13) lang = 9;
     ScrVarSaveB block = *(ScrVarSaveB *)source;
-    *(ScrBlock40W *)&block.m_part = *(ScrBlock40W *)(((lang * 0x200 + 0x1900) >> 3) + (long)source->m_bytes);
+    *(ScrLangVarsWords *)&block.m_part = *(ScrLangVarsWords *)(((lang * 0x200 + 0x1900) >> 3) + (long)source->m_bytes);
     *outSave = block;
     return 0x400;
 }
@@ -2109,7 +2109,7 @@ extern "C" int scrLoadVarsA(ScrMan *self, ScrVarSaveA *save)
     if (lang < 1 || lang > 13) {
         lang = 9;
     }
-    *(ScrBlock544 *)self->m_varBufA = *(ScrBlock544 *)save;
+    *(ScrVarSaveABlock *)self->m_varBufA = *(ScrVarSaveABlock *)save;
     ((ScrVarBufA *)self->m_varBufA)->m_lang[lang - 1] = save->m_part;
     return 0x544;
 }
@@ -2120,8 +2120,8 @@ extern "C" int scrLoadVarsB(ScrMan *self, ScrVarSaveB *save)
     if (lang < 1 || lang > 13) {
         lang = 9;
     }
-    *(ScrBlock360 *)self->m_varBufB = save->m_head;
-    *(ScrBlock40 *)((((lang - 1) * 512 + 0x1B00) >> 3) + (long)((ScrVarBufB *)self->m_varBufB)->m_bytes) = save->m_part;
+    *(ScrVarSaveBHead *)self->m_varBufB = save->m_head;
+    *(ScrLangVars *)((((lang - 1) * 512 + 0x1B00) >> 3) + (long)((ScrVarBufB *)self->m_varBufB)->m_bytes) = save->m_part;
     return 0x400;
 }
 

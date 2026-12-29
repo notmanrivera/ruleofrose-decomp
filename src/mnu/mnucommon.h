@@ -3,7 +3,7 @@
 //   MnuSprElem  (0x154): Sprite/text element in MnuRpk::m_sprTbl
 //   MnuRpk      (0x8EC): RPK/sprite manager (ctor mnuRpkClear, dtor mnuRpkDtor)
 //   MnuMsgWin   (0x3BC): Message window (ctor msgWinCtor, dtor msgWinDtor)
-//   MnuSub104   (0x104): Selection sub-menu (ctor mnuSelectCtor, dtor mnuSelectDtor,
+//   MnuSelect   (0x104): Selection sub-menu (ctor mnuSelectCtor, dtor mnuSelectDtor,
 //                        implemented in mnu/mnuselect.cpp and mnu/mnudlg.cpp)
 #ifndef MNU_MNUCOMMON_H
 #define MNU_MNUCOMMON_H
@@ -169,13 +169,13 @@ struct MnuRpk {
 
 typedef MsgWin MnuMsgWin; // shared message-window type, size 0x3BC
 
-struct MnuSub104Base {
+struct MnuSelectBase {
     int m_open;                         // +0x000
 }; // size 0x004
 
 // Selection sub-menu (ctor mnuSelectCtor, dtor mnuSelectDtor, size 0x104)
-// Offsets are this struct's own: 4 more inside MnuSub104, after m_open.
-struct MnuSub104Menu {
+// Offsets are this struct's own: 4 more inside MnuSelect, after m_open.
+struct MnuSelectBody {
     int m_cursor[7];                    // +0x000
     int m_max[3];                       // +0x01C
     int m_pad2C[4];                     // +0x028
@@ -200,19 +200,19 @@ struct MnuSub104Menu {
     const char *getLine(int theNo) const { return (const char *)m_lines[theNo]; }
 }; // size 0x100
 
-struct MnuSub104 : public MnuSub104Base, public MnuSub104Menu {
+struct MnuSelect : public MnuSelectBase, public MnuSelectBody {
 }; // size 0x104
 
 // Opens the selection menu on a text whose lines "#0#0" separates
 // (mnu/mnudlg.cpp).
-extern "C" void mnuSelectSetText(MnuSub104 *self, const char *theText, int theFlags);
+extern "C" void mnuSelectSetText(MnuSelect *self, const char *theText, int theFlags);
 
 // The selection menu's empty step hook (mnu/mnudlg.cpp): always 0.
-extern "C" int func_001A0BDC(MnuSub104 *self, int theArg);
+extern "C" int func_001A0BDC(MnuSelect *self, int theArg);
 
 // One step of the selection menu: 1 on the step that closes it.
 class BedPad;
-extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad);
+extern "C" int mnuSelectRunChoice(MnuSelect *self, const BedPad *thePad);
 
 typedef char MnuRpkEntry_size_check[sizeof(MnuRpkEntry) == 0x18 ? 1 : -1];
 typedef char MnuSprElem_size_check[sizeof(MnuSprElem) == 0x154 ? 1 : -1];
@@ -221,6 +221,6 @@ typedef char MnuMotionKey_size_check[sizeof(MnuMotionKey) == 0x20 ? 1 : -1];
 typedef char MnuRpkInitEnt_size_check[sizeof(MnuRpkInitEnt) == 0x34 ? 1 : -1];
 typedef char MnuRpk_size_check[sizeof(MnuRpk) == 0x8EC ? 1 : -1];
 typedef char MnuMsgWin_size_check[sizeof(MnuMsgWin) == 0x3BC ? 1 : -1];
-typedef char MnuSub104_size_check[sizeof(MnuSub104) == 0x104 ? 1 : -1];
+typedef char MnuSub104_size_check[sizeof(MnuSelect) == 0x104 ? 1 : -1];
 
 #endif
