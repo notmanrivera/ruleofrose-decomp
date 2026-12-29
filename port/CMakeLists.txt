@@ -555,7 +555,8 @@ if(NOT WIN32)
     endif()
     file(CONFIGURE OUTPUT ${ROR_GEN}/guest_test.ld CONTENT "${ROR_TEST_LD}")
     add_executable(guest EXCLUDE_FROM_ALL tests/guest.cpp tests/guest_gif.cpp tests/no_gl.cpp
-        src/host/guest_memory.cpp src/host/crash.cpp src/host/ee.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp src/host/sha1.cpp)
+        src/host/guest_memory.cpp src/host/crash.cpp src/host/ee.cpp src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp src/host/sha1.cpp
+        $<TARGET_OBJECTS:ror_ps2_math>)
     target_compile_features(guest PRIVATE cxx_std_17)
     target_include_directories(guest PRIVATE ${ROR_ROOT}/include src src/host)
     target_compile_definitions(guest PRIVATE TARGET_PC ${ROR_MOVED_DEFINITIONS})
