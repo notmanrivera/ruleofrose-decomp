@@ -347,6 +347,14 @@ void sound_init();                  // sound (sdk/rxsnd.cpp): opens the sound ca
 void sound_report();
 void sound_work();                   // mixes one vsync
 void background_work();              // the game's background functions, once per vsync (libmpeg.cpp)
+// First thing in a thread that calculates as the GS does. A PS Vita starts its threads with
+// denormals flushed to zero, and every other system without.
+inline void plain_floats()
+{
+#ifdef __arm__
+    __builtin_arm_set_fpscr(0);
+#endif
+}
 // Around a call from the runtime into the game's code: with -DROR_GAME_ZERO=ON its floats round
 // towards zero, and denormals are zero. The other way is tools/zero_calls.py's.
 struct GameFloat {

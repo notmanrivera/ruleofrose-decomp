@@ -1269,6 +1269,7 @@ static uint64_t draw_rows(const Queue &q, Rows rows)
 static void worker(int index, int count)
 {
     room_thread("pixels");
+    plain_floats();
     spent_begin(SPENT_T_PIXELS + index, SPENT_IDLE);
     Workers &w = workers();
     unsigned seen = 0;

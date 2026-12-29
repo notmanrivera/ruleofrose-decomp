@@ -74,6 +74,7 @@ void Stage::wait()
 void Stage::loop()
 {
     room_thread("stage");
+    plain_floats();
     spent_begin(m_thread, SPENT_IDLE);
     std::unique_lock<std::mutex> hold(m_lock);
     for (;;) {

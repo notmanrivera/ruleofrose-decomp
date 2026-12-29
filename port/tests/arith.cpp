@@ -729,8 +729,8 @@ static void draws(const char *name, const Look &look, int count)
 static void test_gs()
 {
 #ifdef __vita__
-    // Vita3K starts every thread with denormals flushed, and the draws of any bits at all
-    // have some. (The program's threads keep what the system gives them: the game has none.)
+    // A Vita starts every thread with denormals flushed, and the draws of any bits at all
+    // have some. The threads that draw see to it themselves.
     __builtin_arm_set_fpscr(0);
 #endif
     static const struct { const char *name; Look look; } kinds[] = {
