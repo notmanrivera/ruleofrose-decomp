@@ -20,6 +20,7 @@
 #include "unk/WrdSrv.h"
 
 struct SctCell;
+class BedPad;
 
 struct MagBwnVec4 {
     float x, y, z, w;
@@ -195,7 +196,7 @@ public:
     MagLifeBwnCtrlModeHug m_modeHug;         // +0x120..+0x127
     MagLifeBwnCtrlModeWound m_modeWound;     // +0x128..+0x12B
 
-    virtual void vfunc09() asm("MagLifeBwnCtrl__vfunc_09");
+    virtual void vfunc09(BedPad *) asm("MagLifeBwnCtrl__vfunc_09");
 
     // Inline in the game's mag/maglifebwnctrl.h; its assert always holds, but
     // the strings stay in the files that use it. The line is not known.

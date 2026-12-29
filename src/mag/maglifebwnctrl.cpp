@@ -1741,7 +1741,7 @@ extern "C" void live__14MagLifeBwnCtrl(MagLifeBwnCtrl *self)
     }
 }
 
-extern "C" void MagLifeBwnCtrl__vfunc_09(void) {
+extern "C" void MagLifeBwnCtrl__vfunc_09(MagLifeBwnCtrl *, BedPad *) {
 }
 
 extern "C" void bwnCtrlDamage(MagLifeBwnCtrl *self, int dmgType, int)

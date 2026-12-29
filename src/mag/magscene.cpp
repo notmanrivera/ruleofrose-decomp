@@ -650,7 +650,6 @@ extern "C" void sceneOpenMenu(MagScene *, int);
 extern "C" int sceneIsMenuRunning(MagScene *);
 extern "C" void sceneCloseMenu(MagScene *);
 extern "C" int func_0011AF10(MagLifePC *);
-extern "C" void MagLifeBwnCtrl__vfunc_09(void *, BedPad *);
 
 class MagLifeMenuPad : public MagLife {
 public:
@@ -755,7 +754,7 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         }
         m_pc.live();
         if (m_bwn.m_actor) {
-            MagLifeBwnCtrl__vfunc_09(&m_bwn_ctrl, thePad1);
+            getBwnCtrl()->MagLifeBwnCtrl::vfunc09(thePad1);
         }
         sceneLiveBwn(this);
         sceneUpdateActors(this, 0);
