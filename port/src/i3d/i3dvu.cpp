@@ -2383,3 +2383,20 @@ void func_00230660(I3dVector out, const I3dVector in)
 {
     normalize30660.run(out, in, 0);
 }
+
+static unsigned int vectorLength(void *, const void *first, const void *)
+{
+    const I3dVector &in = *(const I3dVector *)first;
+    I3dFloat result;
+    result.value = vuRound(sqrt((double)dotXYZ(in, in)));
+    return result.bits;
+}
+
+static const I3dKernel length375A8(0x002375A8, I3dKernel::Float, 0, sizeof(I3dVector), 0, vectorLength);
+
+float func_002375A8(const I3dVector in)
+{
+    I3dFloat result;
+    result.bits = length375A8.run(0, in, 0);
+    return result.value;
+}
