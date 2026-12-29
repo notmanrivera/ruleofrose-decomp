@@ -1,5 +1,6 @@
 #include "i3dvu.h"
 #include "mw/i3ditem.h"
+#include "dog/dogmotionblend.h"
 #include <math.h>
 #ifndef __arm__
 #include <xmmintrin.h>     // the unit's rounding mode only
@@ -1786,4 +1787,70 @@ static void testPose(unsigned int test)
     }
     int flags = test % 3 | ((test / 3) % 3 << 4) | ((test / 9) % 3 << 8);
     func_0022FD58(keys, &root.root, &out, flags, (test % 257) / 256.0f);
+}
+
+static void postureOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    const unsigned short *assign = (const unsigned short *)i3dAddress(args[2]);
+    I3dMatrix *local = (I3dMatrix *)i3dAddress(args[1]);
+    for (unsigned int i = 1; i <= assign[0]; ++i)
+        if (assign[i] != 0xFFFF)
+            writes.add(&local[assign[i]], sizeof(I3dMatrix));
+}
+
+static unsigned int postureMatrices(const unsigned int *args)
+{
+    const I3mPosture *poses = (const I3mPosture *)i3dAddress(args[0]);
+    const unsigned short *assign = (const unsigned short *)i3dAddress(args[2]);
+    // The w lanes are set once, then scaled along with each basis row.
+    float w[3] = {0, 0, 0};
+    for (unsigned int i = 0; i < assign[0]; ++i) {
+        if (assign[i+1] == 0xFFFF)
+            continue;
+        I3dVector pose[3];
+        memcpy(pose, poses[i].m_elems, sizeof pose);
+        const I3dVector &q = pose[1];
+        float x = vuAdd(q[0], q[0]), y = vuAdd(q[1], q[1]), z = vuAdd(q[2], q[2]);
+        float xx = vuMul(x, q[0]), yy = vuMul(y, q[1]), zz = vuMul(z, q[2]);
+        float xy = vuMul(y, q[0]), xz = vuMul(z, q[0]), yz = vuMul(z, q[1]);
+        float wx = vuMul(x, q[3]), wy = vuMul(y, q[3]), wz = vuMul(z, q[3]);
+        I3dMatrix matrix = {
+            {vuAdd(vuAdd(1.0f, -zz), -yy), vuAdd(xy, wz), vuAdd(xz, -wy), 0},
+            {vuAdd(vuAdd(0.0f, xy), -wz), vuAdd(0.0f, vuAdd(vuAdd(1.0f, -zz), -xx)), vuAdd(yz, wx), 0},
+            {vuAdd(vuAdd(0.0f, xz), wy), vuAdd(vuAdd(0.0f, yz), -wx), vuAdd(vuAdd(1.0f, -xx), -yy), 0}
+        };
+        for (int row = 0; row < 3; ++row) {
+            matrix[row][3] = w[row];
+            for (int lane = 0; lane < 4; ++lane)
+                matrix[row][lane] = vuMul(matrix[row][lane], pose[2][row]);
+            w[row] = matrix[row][3];
+        }
+        memcpy(matrix[3], pose[0], sizeof(I3dVector));
+        void *out = i3dAddress(args[1] + assign[i+1] * sizeof(I3dMatrix));
+        memcpy(out, matrix, sizeof matrix);
+    }
+    return 0;
+}
+
+static void testPosture(unsigned int test);
+static const I3dWideKernel posture2F7A0(0x0022F7A0, postureMatrices, postureOutputs, testPosture);
+
+extern "C" void func_0022F7A0(I3mPosture *poses, void *local, short *assign)
+{
+    unsigned int args[8] = {(unsigned int)poses, (unsigned int)local, (unsigned int)assign, 0, 0, 0, 0, 0};
+    posture2F7A0.run(args);
+}
+
+static void testPosture(unsigned int test)
+{
+    I3mPosture poses[4];
+    I3dMatrix local[4] = {};
+    short assign[5] = {(short)(test % 5), 2, -1, 3, 0};
+    unsigned int seed = test + 1;
+    for (int i = 0; i < 4; ++i)
+        for (int lane = 0; lane < 12; ++lane) {
+            seed = seed * 1664525u + 1013904223u;
+            poses[i].m_elems[lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+        }
+    func_0022F7A0(poses, local, assign);
 }
