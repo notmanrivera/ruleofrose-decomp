@@ -35,9 +35,9 @@ struct TskDamageEffParam {
     unsigned char m_pad2C[0x54];        // +0x2C..+0x7F
 };
 
-static inline void *getEffMan(MagScene *s)
+static inline void *getEffMan(MagScene *scene)
 {
-    return s->m_eff_man;
+    return scene->m_eff_man;
 }
 
 extern "C" void damageCtor(TskDamage *, int, void *, int *, int);
@@ -191,15 +191,15 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
         if (self->m_flags & 0x100) {
             snd = 0x29;
         } else {
-            int r = utlRandRange(0, 100);
+            int randNum = utlRandRange(0, 100);
             switch (theArg2[1]) {
             case 3:
             case 4:
             case 7:
-                snd = r < 50 ? 0x2E : 0x2F;
+                snd = randNum < 50 ? 0x2E : 0x2F;
                 break;
             case 5:
-                snd = r < 50 ? 0x30 : 0x31;
+                snd = randNum < 50 ? 0x30 : 0x31;
                 break;
             case 6:
                 snd = 0x23;
@@ -260,18 +260,18 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     emyPlaySound(self->m_oid, snd);
 }
 
-extern "C" void damageStart(int arg0, void *arg1, int *arg2, int arg3)
+extern "C" void damageStart(int targetOid, void *attackerOid, int *damageArgs, int hitTier)
 {
-    ACHRstat *obj = g_gamMan.getACHRstat((unsigned int)arg0);
+    ACHRstat *obj = g_gamMan.getACHRstat((unsigned int)targetOid);
     if (!(obj->m_flg & 0x400)) {
         int *slot = &obj->m_actionTaskID;
-        emyManPause(&g_emyManager, arg0, 1);
+        emyManPause(&g_emyManager, targetOid, 1);
         GamTaskMan *taskMan = &g_gamTaskMan;
         if (taskIsAlive(taskMan, *slot) != 0) {
             taskKill(taskMan, *slot);
             *slot = -1;
         }
-        TskDamage *task = new TskDamage(arg0, arg1, arg2, arg3);
+        TskDamage *task = new TskDamage(targetOid, attackerOid, damageArgs, hitTier);
         taskAdd(taskMan, 1, -1, 1, 0, task, 0, slot, 0x11);
         float pos[4];
         TskDamageEffParam param;
@@ -284,7 +284,7 @@ extern "C" void damageStart(int arg0, void *arg1, int *arg2, int arg3)
         param.m_delay = 0;
         param.m_dirX = 0;
         param.m_dirZ = 0;
-        param.m_scale = (arg3 == 2) ? 1.75f : 1.0f;
+        param.m_scale = (hitTier == 2) ? 1.75f : 1.0f;
         effSpawn((EffMan *)(getEffMan(&D_006FBD80)), (Eff0Arg *)&param);
     }
 }
@@ -399,10 +399,10 @@ extern "C" void damageKill(TskDamage *self)
     achrEndTasks(self->m_obj);
     scrKillByArg(&g_scrMan, self->m_oid);
     emyManSetFlags30(&g_emyManager, self->m_oid, 2);
-    int d = self->m_damage;
+    int baseDamage = self->m_damage;
     self->m_hp = 0;
     self->m_flags |= 0x100;
-    self->m_damage = d + 10000;
+    self->m_damage = baseDamage + 10000;
     gamSetValue(&g_gamMan, (unsigned int)self->m_oid, 0x1B, &self->m_hp);
 }
 
@@ -432,11 +432,11 @@ extern "C" int damageLoseLimb(TskDamage *self)
     if (count == 0) {
         return 0;
     }
-    unsigned int val = arr[utlRandRange(0, count - 1)];
-    self->m_unk44 = val;
-    self->m_obj->m_damageFlg[val >> 24] |= (val & mask);
-    unsigned int f = self->m_obj->m_damageFlg[0];
-    if ((f & 7) == 7 || (f & 0x1E) == 0x1E || (f & 0x19) == 0x19) {
+    unsigned int limbMask = arr[utlRandRange(0, count - 1)];
+    self->m_unk44 = limbMask;
+    self->m_obj->m_damageFlg[limbMask >> 24] |= (limbMask & mask);
+    unsigned int dmgBits = self->m_obj->m_damageFlg[0];
+    if ((dmgBits & 7) == 7 || (dmgBits & 0x1E) == 0x1E || (dmgBits & 0x19) == 0x19) {
         return 1;
     }
     return 0;
@@ -455,52 +455,52 @@ int TskDamage::exec(int, int, void *)
     return (this->*m_func)();
 }
 
-extern "C" void damageHit(unsigned int arg0, unsigned int arg1, int arg2, void *arg3, int arg4, unsigned int arg5, int arg6)
+extern "C" void damageHit(unsigned int hitKind, unsigned int attackerOid, int power, void *unusedArg, int atkType, unsigned int targetOid, int hitTier)
 {
     float pos[4];
-    int val;
-    int sp20[3];
+    int emyCategory;
+    int dmgParams[3];
 
-    if (arg0 == 0xB) {
-        switch ((arg5 >> 23) & 0x1F) {
+    if (hitKind == 0xB) {
+        switch ((targetOid >> 23) & 0x1F) {
         case 0:
-            arg0 = 4;
+            hitKind = 4;
             break;
         case 1:
-            arg0 = 3;
+            hitKind = 3;
             break;
         case 2:
-            unqGetValue((GamUnqMan *)g_gamMan.m_unq, gamGetUid(&g_gamMan, arg5), 0x72, &val);
-            arg0 = 0;
-            switch ((unsigned short)val) {
+            unqGetValue((GamUnqMan *)g_gamMan.m_unq, gamGetUid(&g_gamMan, targetOid), 0x72, &emyCategory);
+            hitKind = 0;
+            switch ((unsigned short)emyCategory) {
             case 3:
-                arg0 = 1;
+                hitKind = 1;
                 break;
             case 4:
-                arg0 = 5;
+                hitKind = 5;
                 break;
             case 5:
-                arg0 = 6;
+                hitKind = 6;
                 break;
             case 6:
-                arg0 = 7;
+                hitKind = 7;
                 break;
             case 7:
-                arg0 = 8;
+                hitKind = 8;
                 break;
             case 8:
-                arg0 = 9;
+                hitKind = 9;
                 break;
             case 9:
-                arg0 = 2;
+                hitKind = 2;
                 break;
             case 10:
-                arg0 = 0xA;
+                hitKind = 0xA;
                 break;
             case 0:
             case 1:
             case 2:
-                arg0 = 0;
+                hitKind = 0;
                 break;
             }
             break;
@@ -514,8 +514,8 @@ extern "C" void damageHit(unsigned int arg0, unsigned int arg1, int arg2, void *
             break;
         }
     }
-    sp20[2] = arg0;
-    switch (arg0) {
+    dmgParams[2] = hitKind;
+    switch (hitKind) {
     case 0:
     case 1:
     case 2:
@@ -525,16 +525,16 @@ extern "C" void damageHit(unsigned int arg0, unsigned int arg1, int arg2, void *
     case 8:
     case 9:
     case 10:
-        gamGetPos(&g_gamMan, arg5, pos);
-        sp20[0] = arg2;
-        sp20[1] = arg4;
-        damageStart((int)arg5, (void *)arg1, sp20, arg6);
+        gamGetPos(&g_gamMan, targetOid, pos);
+        dmgParams[0] = power;
+        dmgParams[1] = atkType;
+        damageStart((int)targetOid, (void *)attackerOid, dmgParams, hitTier);
         return;
     case 3:
-        damageHitDog(arg1, arg4);
+        damageHitDog(attackerOid, atkType);
         return;
     case 4:
-        damageHitPlayer(arg1, arg4);
+        damageHitPlayer(attackerOid, atkType);
         break;
     }
 }
@@ -563,7 +563,7 @@ static inline bool isFlgOn(unsigned int flg, unsigned int bits)
 extern "C" void damageHitDog(unsigned int attacker, int hit)
 {
     unsigned short maxHp;
-    unsigned short hp;
+    unsigned short dogHp;
     float pos[4] __attribute__((aligned(16)));
     float dogPos[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
@@ -576,7 +576,7 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
     unsigned int oid = dog->getOID();
     int damage = damageCalc(attacker, oid, hit);
     gamGetValue(game, oid, 0x1C, &maxHp);
-    gamGetValue(game, oid, 0x1B, &hp);
+    gamGetValue(game, oid, 0x1B, &dogHp);
     DogActor *actor = g_magSystem.m_scene.getActor(gamGetChrID(game, attacker));
     getActorRot(rot, actor);
     getActorPos(pos, actor);
@@ -595,10 +595,10 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
         effect = -1;
     }
     unsigned int flg = dog->getFlg();
-    if (damage < hp) {
+    if (damage < dogHp) {
         if (!isFlgOn(flg, 0x400)) {
-            hp -= damage;
-            gamSetValue(&g_gamMan, oid, 0x1B, &hp);
+            dogHp -= damage;
+            gamSetValue(&g_gamMan, oid, 0x1B, &dogHp);
         }
         switch (effect) {
         case 0:
@@ -611,40 +611,40 @@ extern "C" void damageHitDog(unsigned int attacker, int hit)
         }
     } else {
         if (!isFlgOn(flg, 0x400)) {
-            hp = 0;
-            gamSetValue(&g_gamMan, oid, 0x1B, &hp);
+            dogHp = 0;
+            gamSetValue(&g_gamMan, oid, 0x1B, &dogHp);
         }
     }
 }
 
 extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
 {
-    unsigned short hp;
+    unsigned short pcHp;
     float yaw;
     TskVec4 from;
-    TskVec4 to;
-    ACHRstat *pc = g_gamMan.getPCPtr();
+    TskVec4 pcPos;
+    ACHRstat *pcStat = g_gamMan.getPCPtr();
     if (g_magSystem.getPcState() == 9) return;
 #ifdef ROR_ENHANCE
     if (ror_enhance_mercy()) return;
 #endif
-    int damage = damageCalc(theAttacker, pc->getOID(), theHit);
+    int damage = damageCalc(theAttacker, pcStat->getOID(), theHit);
 #ifdef ROR_ENHANCE
     damage = ror_enhance_hurt(damage);
 #endif
-    gamGetPcStat(&g_gamMan, 0x1B, &hp);
+    gamGetPcStat(&g_gamMan, 0x1B, &pcHp);
     DogActor *actor = &g_magSystem.getScene()->m_actor[gamGetChrID(&g_gamMan, theAttacker)];
     from.f[0] = actor->m_pos.m_x;
     from.f[1] = actor->m_pos.m_y;
     from.f[2] = actor->m_pos.m_z;
-    vu0CopyVector(to.f, g_gamMan.m_pcPos);
-    float dir = atan2f(from.f[0] - to.f[0], from.f[2] - to.f[2]);
+    vu0CopyVector(pcPos.f, g_gamMan.m_pcPos);
+    float dir = atan2f(from.f[0] - pcPos.f[0], from.f[2] - pcPos.f[2]);
     gamGetCurRotY(&g_gamMan, getPCOid(&g_gamMan), &yaw);
-    int react = !pc->checkFlg(0x800);
-    if (hp > damage) {
-        if (!pc->checkFlg(0x400)) {
-            hp -= damage;
-            gamSetPcStat(&g_gamMan, 0x1B, &hp);
+    int react = !pcStat->checkFlg(0x800);
+    if (pcHp > damage) {
+        if (!pcStat->checkFlg(0x400)) {
+            pcHp -= damage;
+            gamSetPcStat(&g_gamMan, 0x1B, &pcHp);
         }
         int kind = s_damageHitReactKinds[theHit];
         switch (kind) {
@@ -674,9 +674,9 @@ extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
             break;
         }
     } else {
-        if (!pc->checkFlg(0x400)) {
-            hp = 0;
-            gamSetPcStat(&g_gamMan, 0x1B, &hp);
+        if (!pcStat->checkFlg(0x400)) {
+            pcHp = 0;
+            gamSetPcStat(&g_gamMan, 0x1B, &pcHp);
         }
         int *taskID = &g_gamMan.m_seqEvtTaskID;
         int mode = g_magSystem.getPcState();
@@ -689,12 +689,12 @@ extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
     }
 }
 
-extern "C" int damageCalcByPlayer(int arg0, int arg1)
+extern "C" int damageCalcByPlayer(int targetOid, int hitKind)
 {
     int info[4];
 
     gamGetPcStat(&g_gamMan, 1, info);
-    return damageCalc(info[0], arg0, arg1);
+    return damageCalc(info[0], targetOid, hitKind);
 }
 
 extern "C" int damageCalc(int attacker, int target, int hit)
@@ -707,49 +707,49 @@ extern "C" int damageCalc(int attacker, int target, int hit)
         int bonus;
         float multiplier;
         unsigned short weaponUid;
-    } values;
+    } calcVars;
     GamMan *game = &g_gamMan;
-    gamGetValue(game, target, 2, &values.targetUid);
-    gamGetValue(game, attacker, 2, &values.attackerUid);
+    gamGetValue(game, target, 2, &calcVars.targetUid);
+    gamGetValue(game, attacker, 2, &calcVars.attackerUid);
 
     unsigned int kind = (static_cast<unsigned int>(attacker) >> 23) & 0x1F;
     if (kind == 0) {
-        gamGetPcStat(game, 0x1D, &values.power);
-        values.weaponUid = game->getPcEquipItem();
-        if (values.weaponUid != 0xA00 && hit != 7) {
+        gamGetPcStat(game, 0x1D, &calcVars.power);
+        calcVars.weaponUid = game->getPcEquipItem();
+        if (calcVars.weaponUid != 0xA00 && hit != 7) {
             goto weaponStats;
         }
         goto unarmed;
     } else if (kind == 2) {
-        gamGetValue(game, attacker, 0x1D, &values.power);
-        gamGetValue(game, attacker, 0x66, &values.weaponUid);
-        if (values.weaponUid == 0xA00 || values.weaponUid == 0) {
+        gamGetValue(game, attacker, 0x1D, &calcVars.power);
+        gamGetValue(game, attacker, 0x66, &calcVars.weaponUid);
+        if (calcVars.weaponUid == 0xA00 || calcVars.weaponUid == 0) {
             goto unarmed;
         }
 weaponStats:
         {
             void *unq = game->m_unq;
-            unqGetValue((GamUnqMan *)unq, values.weaponUid, 0x2A, &values.bonus);
-            unqGetValue((GamUnqMan *)unq, values.weaponUid, 0x2B, &values.multiplier);
+            unqGetValue((GamUnqMan *)unq, calcVars.weaponUid, 0x2A, &calcVars.bonus);
+            unqGetValue((GamUnqMan *)unq, calcVars.weaponUid, 0x2B, &calcVars.multiplier);
         }
         goto calculate;
     } else if (kind == 5) {
-        gamGetValue(game, attacker, 2, &values.weaponUid);
+        gamGetValue(game, attacker, 2, &calcVars.weaponUid);
         void *unq = game->m_unq;
-        unqGetValue((GamUnqMan *)unq, values.weaponUid, 0x2A, &values.bonus);
-        unqGetValue((GamUnqMan *)unq, values.weaponUid, 0x2B, &values.multiplier);
+        unqGetValue((GamUnqMan *)unq, calcVars.weaponUid, 0x2A, &calcVars.bonus);
+        unqGetValue((GamUnqMan *)unq, calcVars.weaponUid, 0x2B, &calcVars.multiplier);
         int factor = utlRandRange(70, 100);
-        return static_cast<int>(values.multiplier * factor / 100.0f) * values.bonus;
+        return static_cast<int>(calcVars.multiplier * factor / 100.0f) * calcVars.bonus;
     } else {
-        gamGetValue(game, attacker, 0x1D, &values.power);
+        gamGetValue(game, attacker, 0x1D, &calcVars.power);
     }
 unarmed:
-    values.bonus = 0;
-    values.multiplier = 1.0f;
+    calcVars.bonus = 0;
+    calcVars.multiplier = 1.0f;
 
 calculate:
-    unqGetValue(g_gamMan.getUnqMan(), values.targetUid, 0x1E, &values.defense);
-    float defense = values.defense * static_cast<float>(utlRandRange(90, 110)) / 100.0f;
+    unqGetValue(g_gamMan.getUnqMan(), calcVars.targetUid, 0x1E, &calcVars.defense);
+    float defense = calcVars.defense * static_cast<float>(utlRandRange(90, 110)) / 100.0f;
     float factor;
     switch (hit) {
     case 1:
@@ -881,8 +881,8 @@ calculate:
         factor = 100.0f;
         break;
     }
-    int damage = static_cast<int>(values.power * factor / 100.0f * values.multiplier);
-    damage += values.bonus;
+    int damage = static_cast<int>(calcVars.power * factor / 100.0f * calcVars.multiplier);
+    damage += calcVars.bonus;
     damage -= static_cast<int>(defense);
 #ifdef ROR_ENHANCE
     if (kind == 0) damage = ror_enhance_damage(target, damage);
@@ -893,15 +893,15 @@ calculate:
 extern "C" int damageFinish(TskDamage *self)
 {
     if (self->m_flags & 8) {
-        ACHRstat *temp_v1 = self->m_obj;
-        temp_v1->m_flg &= ~0x200;
-        int temp_v1_2 = self->m_oid;
+        ACHRstat *objStat = self->m_obj;
+        objStat->m_flg &= ~0x200;
+        int targetOid = self->m_oid;
         if (self->m_damage < 0x2710) {
-            emyManPause(&g_emyManager, temp_v1_2, 0);
+            emyManPause(&g_emyManager, targetOid, 0);
             emyManStartFlag400(&g_emyManager, self->m_oid);
             return 1;
         }
-        emyManStopMove(&g_emyManager, temp_v1_2);
+        emyManStopMove(&g_emyManager, targetOid);
         achrEndTasks(self->m_obj);
         return 1;
     }
