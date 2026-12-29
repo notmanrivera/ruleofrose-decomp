@@ -12,10 +12,20 @@
 #include <condition_variable>
 #include <deque>
 #include <mutex>
+#include <memory>
 #include <new>
+#include <utility>
 #include <vector>
 
 namespace ror {
+
+// Words that are not cleared before they are written.
+template <class T> struct Uncleared : std::allocator<T> {
+    template <class U> struct rebind { typedef Uncleared<U> other; };
+    template <class U> void construct(U *) {}
+    template <class U, class... A> void construct(U *p, A &&...a) { ::new ((void *)p) U(std::forward<A>(a)...); }
+};
+typedef std::vector<uint32_t, Uncleared<uint32_t>> Words;
 
 struct Packet {             // GIF data inside a job's
     int path;
@@ -25,7 +35,7 @@ struct Packet {             // GIF data inside a job's
 };
 struct Job {
     void (*run)(Job &) = nullptr;
-    std::vector<uint32_t> data;
+    Words data;
     std::vector<Packet> packets;
     std::vector<PictureRef> pictures;
     size_t more = 0;            // bytes that it alone keeps, beside its data

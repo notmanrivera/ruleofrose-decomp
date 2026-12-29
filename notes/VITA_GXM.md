@@ -265,7 +265,7 @@ time: game, 58.8 ms each vsync: showing the picture 41.8, the game's own code 10
 time: VU1, 58.8 ms each vsync: nothing to do 57.0, VIF1 and VU1 1.0
 time: GS, 58.8 ms each vsync: nothing to do 29.3, GS memory to and from the card's 14.8, waiting for the chip 9.6, ...
 time: a processor's ms each vsync: game 57.1, VU1 1.0, GS 19.9; 300 calls of i3d; 200 looks at the clock, 0.03 ms
-time: sent each vsync: 600 KB copied; 50.0 pictures of 1500 KB by reference, 0.10 of 2.0 KB new; put into the GS's memory 4 KB, moved in it 300
+time: sent each vsync: 600 KB copied, in 3000 pieces; 50.0 pictures of 1500 KB by reference, 0.10 of 2.0 KB new; put into the GS's memory 4 KB, moved in it 300
 ```
 
 One for each thread that works, all for each **vsync** (not for each picture, as below); the threads run side by side, so each line adds up to the vsync's whole time and the slowest thread is the one without "waiting" and "nothing to do".

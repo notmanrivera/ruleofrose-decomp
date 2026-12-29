@@ -350,6 +350,96 @@ static void sums()
     g_wrong += same != 0;
 }
 
+// A chain of every kind of tag, with pieces of all sizes from all over: what is read of it, against a walk
+// that takes one piece after the other. Data and tags may lie one over the other; no picture is among them.
+static void walks(uint32_t seed, int chains)
+{
+    enum { WORDS = 1 << 18, PLACE = 1024 };     // each tag has a place of its own, with room for data and tags after it
+    alignas(16) static uint32_t memory[WORDS];
+    Random r(seed);
+    for (uint32_t &w : memory)
+        w = r.bits();
+    const auto address = [](uint32_t at) { return (uint32_t)(uintptr_t)(memory + at); };
+    int wrong = 0;
+    size_t words = 0, refs = 0, tags = 0;
+    Job job;
+    for (int c = 0; c < chains; c++) {
+        uint32_t place[WORDS / PLACE], used = 1;
+        const uint32_t all = 1 + r.below(WORDS / PLACE);
+        for (uint32_t k = 0; k < WORDS / PLACE; k++)
+            place[k] = k * PLACE;
+        for (uint32_t k = 0; k < all; k++)
+            std::swap(place[k], place[k + r.below(WORDS / PLACE - k)]);
+        const bool tte = r.below(4) != 0;
+        // The chain, and what should be read, as it is made.
+        std::vector<uint32_t> want, back;
+        struct Ref { size_t at; uint32_t qwords, from; };
+        std::vector<Ref> want_refs;
+        struct Piece { uint32_t from, words; bool ref; };
+        std::vector<Piece> pieces;
+        for (uint32_t at = place[0];;) {
+            uint32_t *const t = memory + at;
+            uint32_t qwc = r.below(5) == 0 ? 0 : r.below(4) ? 1 + r.below(12) : 1 + r.below(100);
+            const bool full = at % PLACE + 4 * 102 > PLACE - 4 * 102;       // go on elsewhere
+            uint32_t id = 1 + r.below(6);
+            if (full)
+                id = used < all ? 2 : 7;
+            else if (used == all && r.below(8) == 0)
+                id = r.below(3) ? 7 : 0;
+            if ((id == 2 && used == all) || (id == 5 && (used == all || back.size() == 2)) || (id == 6 && back.empty() && used < all))
+                id = 1;
+            if (id == 0 || id == 3 || id == 4)
+                qwc = r.below(3) ? qwc : 1 + r.below(2000);
+            const uint32_t far = 4 * r.below(WORDS / 4 - 2048), next = used < all ? place[used] : 0;
+            const bool elsewhere = id == 0 || id == 3 || id == 4;
+            t[0] = id << 28 | qwc;
+            t[1] = elsewhere ? address(far) : id == 2 || id == 5 ? address(next) : r.bits();
+            t[2] = 0;
+            t[3] = qwc != 1 && r.below(2) ? 0x50000000 | qwc : r.bits();    // as before a picture; but 1 begins one
+            tags++;
+            if (tte)
+                pieces.push_back(Piece{at + 2, 2, false});
+            if (qwc)
+                pieces.push_back(Piece{elsewhere ? far : at + 4, 4 * qwc, id == 3 || id == 4});
+            const uint32_t after = elsewhere ? at + 4 : at + 4 + 4 * qwc;
+            if (id == 0 || id == 7 || (id == 6 && back.empty()))
+                break;
+            if (id == 6) {
+                at = back.back();
+                back.pop_back();
+            } else if (id == 2 || id == 5) {
+                if (id == 5)
+                    back.push_back(after);
+                at = next;
+                used++;
+            } else {
+                at = after;
+            }
+        }
+        for (const Piece &p : pieces) {
+            if (p.ref)
+                want_refs.push_back(Ref{want.size(), p.words / 4, address(p.from)});
+            want.insert(want.end(), memory + p.from, memory + p.from + p.words);
+        }
+        job.data.clear();
+        job.packets.clear();
+        job.pictures.clear();
+        read_chain(job, r.below(2) ? 1 : 2, address(place[0]), tte);
+        words += want.size();
+        refs += want_refs.size();
+        bool same = job.data.size() == want.size() && std::equal(want.begin(), want.end(), job.data.begin()) && job.packets.size() == want_refs.size() && job.pictures.empty();
+        for (size_t k = 0; same && k < want_refs.size(); k++) {
+            const Packet &p = job.packets[k];
+            same = p.at == want_refs[k].at && p.qwords == want_refs[k].qwords && p.from == want_refs[k].from && p.picture < 0;
+        }
+        wrong += !same;
+        if (c % 50 == 49)
+            job = Job();                        // from nothing, too
+    }
+    printf("%s  chains: %d of %d read otherwise (%zu tags, %zu words, %zu pieces by reference)\n", wrong ? "WRONG" : "ok   ", wrong, chains, tags, words, refs);
+    g_wrong += wrong != 0;
+}
+
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -359,6 +449,7 @@ int main(int argc, char **argv)
     if (mmap((void *)(uintptr_t)PS2_GS_REGISTERS, PS2_GS_REGISTERS_SIZE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED)
         return 2;
     sums();
+    walks(seed, 1000);
     for (const bool smooth : {false, true})
         for (uint32_t s = seed; s < seed + 4; s++) {
             const Seen a = play(false, frames, s * 100, smooth), b = play(true, frames, s * 100, smooth);

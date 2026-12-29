@@ -33,6 +33,7 @@ enum SpentPart {
     SPENT_SOUND,
     SPENT_DISC,
     SPENT_SEND,             // a copy of what the game sends to the GS
+    SPENT_LOOK,             // whether the pictures it sends are those it sent before
     SPENT_WINDOW,           // its keys and pads, and the rest of a vsync
     SPENT_SHOW,             // putting a picture in it, with what is drawn over it
     SPENT_SCREEN,           // for the next vsync, of the game or of the display
@@ -104,7 +105,7 @@ inline bool g_spent_i3d_now;
 
 // How much was there to do, since the start. Sizes in quadwords (16 bytes).
 enum SentPart {
-    SENT_COPIED,            // of the DMA's chains
+    SENT_COPIED, SENT_PIECES,           // of the DMA's chains, and in how many pieces
     SENT_PICTURES, SENT_TEXELS,         // by reference (picture.h), and how much
     SENT_NEW, SENT_NEW_TEXELS,          // of those, not seen before
     SENT_PUT,               // blocks of 256 bytes of them that did go into the GS's memory

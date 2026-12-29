@@ -566,7 +566,7 @@ static void shapes(Frame &f)
     });
 }
 
-bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
+bool smooth_between(Frame &was, Frame &now, Words &mid)
 {
     struct List {                               // the packets of `was` of one shape
         std::vector<uint32_t> old;

@@ -602,7 +602,7 @@ static void spent_report(long vsyncs)
         now.sent[p] = g_sent[p];
     const auto each = [&](uint64_t a, uint64_t b) { return a > b ? (double)(a - b) / 1000 / (double)vsyncs : 0.0; };
     static const char *const kPart[SPENT_PARTS] = {"nothing to do", "waiting for another thread", "waiting for the chip", "the game's own code", "i3d and its interpreter",
-        "decoding films", "their colours", "sound", "disc", "copying what goes to the GS", "the window's events and pads", "showing the picture", "waiting for a vsync", "paused", "VIF1 and VU1", "GIF and GS",
+        "decoding films", "their colours", "sound", "disc", "copying what goes to the GS", "looking at the pictures in it", "the window's events and pads", "showing the picture", "waiting for a vsync", "paused", "VIF1 and VU1", "GIF and GS",
         "the game's pictures into GS memory", "GS memory to and from the card's", "orders to the card", "drawing pixels"};
     std::string processor;
     char part[96];
@@ -652,8 +652,8 @@ static void spent_report(long vsyncs)
         double n[SENT_PARTS];
         for (int p = 0; p < SENT_PARTS; p++)
             n[p] = (double)(uint32_t)(now.sent[p] - was.sent[p]) / (double)vsyncs;
-        log("time: sent each vsync: %.0f KB copied; %.1f pictures of %.0f KB by reference, %.2f of %.1f KB new; put into the GS's memory %.0f KB, moved in it %.0f",
-            n[SENT_COPIED] / 64, n[SENT_PICTURES], n[SENT_TEXELS] / 64, n[SENT_NEW], n[SENT_NEW_TEXELS] / 64, n[SENT_PUT] / 4, n[SENT_MOVED] / 4);
+        log("time: sent each vsync: %.0f KB copied, in %.0f pieces; %.1f pictures of %.0f KB by reference, %.2f of %.1f KB new; put into the GS's memory %.0f KB, moved in it %.0f",
+            n[SENT_COPIED] / 64, n[SENT_PIECES], n[SENT_PICTURES], n[SENT_TEXELS] / 64, n[SENT_NEW], n[SENT_NEW_TEXELS] / 64, n[SENT_PUT] / 4, n[SENT_MOVED] / 4);
         log("time: VU1 each vsync: %.0f programs, %.0f quadwords unpacked, %.0f vertices, %.0f lit; %.0f corners of strips, %.0f of them near the view's edge, %.0f triangles cut; "
             "%.0f corners the slower way, %.1f routines interpreted",
             n[SENT_PROGRAMS], n[SENT_UNPACKED], n[SENT_PLACED], n[SENT_LIT], n[SENT_CORNERS], n[SENT_CORNERS_NEAR], n[SENT_CUT], n[SENT_CORNERS_SLOW],

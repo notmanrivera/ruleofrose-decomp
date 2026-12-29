@@ -145,7 +145,7 @@ static void gif(int path, const uint8_t *base, uint32_t qwords, const PictureRef
 static Stage g_vif_stage(SPENT_T_VU, SPENT_VU), g_pair_stage(SPENT_T_BETWEEN, SPENT_GS), g_gs_stage(SPENT_T_GS, SPENT_GS);
 static Job g_batch;                 // packets for the GS stage, of the VIF stage
 
-static void run_packets(const std::vector<Packet> &packets, const std::vector<uint32_t> &data, const std::vector<PictureRef> &pictures)
+static void run_packets(const std::vector<Packet> &packets, const Words &data, const std::vector<PictureRef> &pictures)
 {
     for (const Packet &p : packets) {
         if (p.path == 1)
@@ -174,7 +174,7 @@ static void send_batch()
 // while the GS stage still draws the frame before.
 struct Drawing {
     Frame now;
-    std::vector<uint32_t> mid;
+    Words mid;
     uint64_t shown[3];
     bool moved, paired;         // `mid` is worth drawing; it is known whether
 };
@@ -395,7 +395,7 @@ static void packet(int path, const void *data, uint32_t qwords, const void *rest
 {
     if (!g_smooth.whole && (g_batch.data.size() > 0x10000 || (Stage::inline_jobs && !g_batch.packets.empty())))
         send_batch();
-    std::vector<uint32_t> &to = g_smooth.whole ? g_smooth.now.data : g_batch.data;
+    Words &to = g_smooth.whole ? g_smooth.now.data : g_batch.data;
     (g_smooth.whole ? g_smooth.now.packets : g_batch.packets)
         .push_back(Packet{path, (uint32_t)to.size(), qwords + more, g_smooth.whole ? g_smooth.from : 0});
     const uint32_t *const p = (const uint32_t *)data, *const q = (const uint32_t *)rest;
@@ -756,7 +756,7 @@ static void unpack(uint32_t code, const uint8_t *p, const uint8_t *end)
     }
 }
 
-static void vif1(const std::vector<uint32_t> &data, const std::vector<Packet> &refs, const std::vector<PictureRef> &pictures)
+static void vif1(const Words &data, const std::vector<Packet> &refs, const std::vector<PictureRef> &pictures)
 {
     size_t ref = 0;
     const uint32_t *w = data.data(), *end = w + data.size();
@@ -856,29 +856,112 @@ static const uint32_t *guest(uint32_t addr)
 
 // Whether the next `qwords` of a chain on VIF1's channel are the pixels of a transfer
 // and nothing else, as i3dWriteImageTransfer sends them: DIRECT with a tag for an image
-// of that size, and DIRECT again, whose data they are.
-static bool sends_image(const std::vector<uint32_t> &data, uint32_t qwords)
+// of that size, and DIRECT again, whose data they are. `n` words are there.
+static bool sends_image(const uint32_t *end, size_t n, uint32_t qwords)
 {
     enum { SMALL = 32 };                    // below that a copy is as quick
-    const size_t n = data.size();
     if (qwords < SMALL || qwords > 0x7FFF || n < 8)
         return false;
-    const uint32_t *w = data.data() + n - 7;
+    const uint32_t *w = end - 7;
     return w[0] == 0x50000001 && (w[1] & 0x7FFF) == qwords && (w[2] >> 26 & 3) == 2 && !w[5] && w[6] == (0x50000000 | qwords);
 }
 
 static Pictures g_pictures;                 // of the game's thread
 
-// A source chain on VIF1's channel (1) or the GIF's (2), from its first tag.
-void dma_chain(int channel, uint32_t tag, bool tte)
+// The pieces of a chain, one after the other. They lie all over the memory, some hundreds of bytes each, and a Cortex-A9
+// fetches nothing by itself: one at a time, nearly every line was waited for. So each is asked for when the walk comes
+// to it, and copied a few pieces later.
+class Pieces {
+public:
+    // `room`: words that it will probably be.
+    Pieces(Words &data, size_t room) : m_data(data)
+    {
+        data.resize(std::max(room, data.capacity()));
+    }
+    size_t size() const { return m_size; }
+    const uint32_t *end()                   // all that is there so far
+    {
+        settle();
+        return m_data.data() + m_size;
+    }
+    void add(uint32_t a, uint32_t b)
+    {
+        uint32_t *const to = place(2);
+        to[0] = a;
+        to[1] = b;
+    }
+    void add(const uint32_t *from, uint32_t words)
+    {
+        if (m_in - m_out == MOST)
+            copy_one();
+        uint32_t *const to = place(words);
+        for (uint32_t k = 0; k < std::min<uint32_t>(words, FAR); k += LINE)
+            __builtin_prefetch(from + k);
+        m_piece[m_in++ % MOST] = Piece{from, to, words};
+    }
+    // The next tag has been asked for: something to do until it is there.
+    void meanwhile()
+    {
+        if (m_in - m_out > KEPT)
+            copy_one();
+    }
+    void finish()
+    {
+        settle();
+        m_data.resize(m_size);
+    }
+
+private:
+    enum { MOST = 8, KEPT = 3, LINE = 8, FAR = 64 };        // words of a line of the cache; so far ahead
+    struct Piece { const uint32_t *from; uint32_t *to; uint32_t words; };
+    void settle()
+    {
+        while (m_in != m_out)
+            copy_one();
+    }
+    void copy_one()
+    {
+        const Piece &p = m_piece[m_out++ % MOST];
+#ifdef __ARM_NEON
+        const uint32_t *from = p.from;
+        uint32_t *to = p.to, left = p.words;                // whole quadwords
+        for (; left >= LINE; left -= LINE, from += LINE, to += LINE) {
+            if (left > FAR)
+                __builtin_prefetch(from + FAR);
+            __builtin_prefetch(to + FAR / 2, 1);            // the next pieces go there, too
+            const uint32x4_t a = vld1q_u32(from), b = vld1q_u32(from + 4);
+            vst1q_u32(to, a);
+            vst1q_u32(to + 4, b);
+        }
+        if (left)
+            vst1q_u32(to, vld1q_u32(from));
+#else
+        memcpy(p.to, p.from, 4 * (size_t)p.words);
+#endif
+    }
+    uint32_t *place(uint32_t words)
+    {
+        if (m_size + words > m_data.size()) {
+            settle();                       // it moves
+            m_data.resize(std::max(m_size + words, m_data.size() * 2));
+        }
+        uint32_t *const to = m_data.data() + m_size;
+        m_size += words;
+        return to;
+    }
+    Words &m_data;
+    size_t m_size = 0;
+    Piece m_piece[MOST];
+    unsigned m_in = 0, m_out = 0;
+};
+
+// A source chain on VIF1's channel (1) or the GIF's (2), from its first tag: all that it sends, into `job`.
+static void read_chain(Job &job, int channel, uint32_t tag, bool tte)
 {
-    Job job = g_vif_stage.take();
-    std::vector<uint32_t> &data = job.data;
     // As large as the last one from the start: or it grows by doubling, and copies itself each time.
     static size_t usual[3];
-    if (data.capacity() < usual[channel])
-        data.reserve(usual[channel] + usual[channel] / 8);
-    uint32_t stack[2];
+    Pieces pieces(job.data, usual[channel] + usual[channel] / 8 + 64);
+    uint32_t stack[2], count = 0;
     int depth = 0;
     for (int n = 0; n < 1000000; n++) {
         const uint32_t *t = guest(tag);
@@ -915,16 +998,18 @@ void dma_chain(int channel, uint32_t tag, bool tte)
         case 7: last = true; break;                                     // end
         }
         if (tte)
-            data.insert(data.end(), t + 2, t + 4);
+            pieces.add(t[2], t[3]);
         if (qwc) {
             const uint32_t *p = guest(from);
             if (!p) {
                 log("DMA %d: %u quadwords at %08X are not in memory (tag %u at %08X)", channel, qwc, from, n, tag);
                 break;
             }
-            if (id == 3 && channel == 1 && tte && sends_image(data, qwc)) {
+            // Its own tag has the end of what sends_image looks for: only then is it worth to have all before it.
+            if (id == 3 && channel == 1 && tte && !t[2] && t[3] == (0x50000000 | qwc) && sends_image(pieces.end(), pieces.size(), qwc)) {
+                const Spend time(SPENT_LOOK);
                 bool made;
-                job.packets.push_back(Packet{0, (uint32_t)data.size(), qwc, from, (int32_t)job.pictures.size()});
+                job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from, (int32_t)job.pictures.size()});
                 job.pictures.push_back(g_pictures.of(p, qwc, 4 * Stage::limit, made));
                 job.more += made ? 16 * qwc : 0;
                 sent(SENT_PICTURES, 1);
@@ -937,15 +1022,28 @@ void dma_chain(int channel, uint32_t tag, bool tte)
                 continue;
             }
             if (id == 3 || id == 4)
-                job.packets.push_back(Packet{0, (uint32_t)data.size(), qwc, from});
-            data.insert(data.end(), p, p + 4 * qwc);
+                job.packets.push_back(Packet{0, (uint32_t)pieces.size(), qwc, from});
+            pieces.add(p, 4 * qwc);
+            count++;
         }
         if (last)
             break;
         tag = next;
+#ifdef __arm__
+        __builtin_prefetch(guest(tag));
+        pieces.meanwhile();
+#endif
     }
-    usual[channel] = data.size();
-    sent(SENT_COPIED, (uint32_t)data.size() / 4);
+    pieces.finish();
+    usual[channel] = job.data.size();
+    sent(SENT_COPIED, (uint32_t)job.data.size() / 4);
+    sent(SENT_PIECES, count);
+}
+
+void dma_chain(int channel, uint32_t tag, bool tte)
+{
+    Job job = g_vif_stage.take();
+    read_chain(job, channel, tag, tte);
     if (channel == 1) {
         job.run = [](Job &j) {
             g_smooth.whole = g_smooth.on;
@@ -960,7 +1058,7 @@ void dma_chain(int channel, uint32_t tag, bool tte)
         };
         g_vif_stage.post(std::move(job));
     } else {
-        data.resize(data.size() / 4 * 4);
+        job.data.resize(job.data.size() / 4 * 4);
         gif_send(std::move(job));
     }
 }

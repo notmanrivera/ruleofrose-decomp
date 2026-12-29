@@ -6,7 +6,7 @@
 
 namespace ror {
 volatile long g_vsyncs;
-bool smooth_between(Frame &, Frame &, std::vector<uint32_t> &) { return false; }
+bool smooth_between(Frame &, Frame &, Words &) { return false; }
 void smooth_restart_threads() {}
 }
 
