@@ -1910,3 +1910,8 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-24 15:17	Triborg	6b0b98ff53	mw/i3d	func_00236968	6	6	141	99	0	0	0	2.5 min, stale 140
 2026-12-24 15:18	Triborg	6b0b98ff53	mw/i3d	func_00236960	3	3	6	5	0	0	0	2.5 min, stale 140
 2026-12-24 15:20	Triborg	6b0b98ff53	mw/i3d	func_00218D40	22	6	133	155	0	0	0	2.5 min, stale 140
+2026-12-29 14:46	Triborg	d34882f861	mw/i3d	i3rItemEntryDrawBoneBatchSorted	6	6	1501	1277	0	0	0	600.0 min, stale 0
+2026-12-29 15:33	Triborg	d34882f861	rx/rxthsys	rxThDeleteThread	1	1	1503	2799	0	0	0	600.0 min, stale 0
+2026-12-29 16:45	Triborg	d34882f861	sdk/libgraph/graph018	sceGsExecStoreImage	47	26	1501	4338	0	0	0	600.0 min, stale 0
+2026-12-29 16:46	Triborg	d34882f861	mw/i3d	i3dEqualMatrixQuadwords	9	9	4	5	0	0	0	600.0 min, stale 0
+2026-12-29 16:49	Triborg	d34882f861	sdk/libmpeg/mpc	_getRef0	3	3	1501	196	0	0	0	600.0 min, stale 0
