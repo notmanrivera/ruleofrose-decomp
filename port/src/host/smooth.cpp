@@ -22,21 +22,21 @@ enum { kAhead = 24 };               // packets of the same shape to look through
 
 // `each(k)` for every k below n, by this thread and some helpers at once.
 static Stage g_helpers[3];
-static void share(uint32_t n, const std::function<void(uint32_t)> &each)
+static void share(uint32_t n, const std::function<void(uint32_t)> &each, uint32_t block = 32)
 {
-    enum { kBlock = 32 };
     struct Work {
         std::atomic<uint32_t> next{0};
-        uint32_t n;
+        uint32_t n, block;
         const std::function<void(uint32_t)> *each;
         void run()
         {
-            for (uint32_t at; (at = next.fetch_add(kBlock)) < n;)
-                for (uint32_t k = at; k < std::min(n, at + kBlock); k++)
+            for (uint32_t at; (at = next.fetch_add(block)) < n;)
+                for (uint32_t k = at; k < std::min(n, at + block); k++)
                     (*each)(k);
         }
     } work;
     work.n = n;
+    work.block = block;
     work.each = &each;
     for (Stage &s : g_helpers) {
         Job job = s.take();
@@ -163,13 +163,19 @@ static thread_local std::vector<uint8_t> g_in_a, g_in_b;    // of the packet's t
 // vertices much alike. What does not is another part of the same model. `sure`: it
 // is the same one by its texture, and a triangle more or less that is drawn, as
 // the game hides those that turn away, does not matter.
-static bool near(const uint32_t *a, const uint32_t *b, uint32_t qwords, bool sure)
+// Where a packet is and how far it went.
+struct Way {
+    int x, y, dx, dy;                           // of its middle
+    bool any, same;                             // something is drawn; the same triangles in both
+};
+static bool near(const uint32_t *a, const uint32_t *b, uint32_t qwords, bool sure, Way &way)
 {
     drawn(a, qwords, g_in_a);
     drawn(b, qwords, g_in_b);
     if (!sure && g_in_a != g_in_b)
         return false;                           // some of it went behind the camera
     size_t v = 0;
+    int64_t sum[4] = {}, count = 0;
     int low[4] = {1 << 20, 1 << 20, 1 << 20, 1 << 20}, high[4] = {-(1 << 20), -(1 << 20), -(1 << 20), -(1 << 20)};
     walk(a, qwords, [&](int reg, uint32_t at) {
         if (reg != 4 && reg != 5)
@@ -180,10 +186,14 @@ static bool near(const uint32_t *a, const uint32_t *b, uint32_t qwords, bool sur
         for (int k = 0; k < 4; k++) {
             low[k] = std::min(low[k], now[k]);
             high[k] = std::max(high[k], now[k]);
+            sum[k] += now[k];
         }
+        count++;
     });
-    if (high[0] < low[0])
+    way = Way{0, 0, 0, 0, false, true};
+    if (!count)
         return true;                            // nothing to move
+    way = Way{(int)(sum[2] / count), (int)(sum[3] / count), (int)(sum[0] / count), (int)(sum[1] / count), true, g_in_a == g_in_b};
     const int size = std::max(high[2] - low[2], high[3] - low[3]);
     for (int k = 0; k < 2; k++)
         if (low[k] <= -kFar || high[k] >= kFar || high[k] - low[k] > 8 * 16 + size / 4)
@@ -191,28 +201,6 @@ static bool near(const uint32_t *a, const uint32_t *b, uint32_t qwords, bool sur
     return true;
 }
 
-// Where a packet is and how far it went, from what near() has left in g_in_a and g_in_b.
-struct Way {
-    int x, y, dx, dy;                           // of its middle
-    bool any, same;                             // something is drawn; the same triangles in both
-};
-static Way went(const uint32_t *a, const uint32_t *b, uint32_t qwords)
-{
-    size_t v = 0;
-    int64_t sum[4] = {}, count = 0;
-    walk(b, qwords, [&](int reg, uint32_t at) {
-        if ((reg != 4 && reg != 5) || !g_in_b[v++])
-            return;
-        sum[0] += b[at] & 0xFFFF;
-        sum[1] += b[at + 1] & 0xFFFF;
-        sum[2] += delta(a[at], b[at]);
-        sum[3] += delta(a[at + 1], b[at + 1]);
-        count++;
-    });
-    if (!count)
-        return Way{0, 0, 0, 0, false, true};
-    return Way{(int)(sum[0] / count), (int)(sum[1] / count), (int)(sum[2] / count), (int)(sum[3] / count), true, g_in_a == g_in_b};
-}
 // How the things of each part of the picture went: from the least to the most.
 class Around {
 public:
@@ -250,6 +238,71 @@ private:
     Cell m_cells[kWide * kHigh];
 };
 
+// Its middle, and whether all of it is drawn: then how far another is from it is
+// known without a look at the vertices.
+struct Middle {
+    int x, y;
+    bool whole;
+    int size;                       // the longer side of what is drawn of it
+    int at[6];                      // where three of its vertices are, kHidden when not drawn
+    float st[6];                    // three points of its texture, to tell most of the others from it at once
+};
+enum { kHidden = 1 << 24 };
+static bool can_look(const Middle &a, const Middle &b)
+{
+    for (int k = 0; k < 6; k += 2)              // what is hidden is not a number, and tells nothing
+        if (!(fabsf(a.st[k] - b.st[k]) >= 0.004f || fabsf(a.st[k + 1] - b.st[k + 1]) >= 0.004f))
+            return true;
+    return false;
+}
+static Middle middle(const uint32_t *p, uint32_t qwords)
+{
+    static thread_local std::vector<uint8_t> in;
+    drawn(p, qwords, in);
+    size_t v = 0;
+    int64_t x = 0, y = 0;
+    bool whole = true;
+    Middle m = {};
+    size_t st = 0;
+    int low[2] = {1 << 20, 1 << 20}, high[2] = {-(1 << 20), -(1 << 20)};
+    std::fill(m.at, m.at + 6, (int)kHidden);
+    walk(p, qwords, [&](int reg, uint32_t at) {
+        if (reg == 2) {
+            const float q = as_float(p[at + 2]);
+            for (size_t k = 0; k < 3; k++)
+                if (st == in.size() * k / 3) {
+                    m.st[2 * k] = q > 0 ? as_float(p[at]) / q : NAN;
+                    m.st[2 * k + 1] = q > 0 ? as_float(p[at + 1]) / q : NAN;
+                }
+            st++;
+        }
+        if (reg != 4 && reg != 5)
+            return;
+        const int px = (int)(p[at] & 0xFFFF), py = (int)(p[at + 1] & 0xFFFF);
+        if (in[v]) {
+            for (size_t k = 0; k < 3; k++)
+                if (v == in.size() * k / 3) {
+                    m.at[2 * k] = px;
+                    m.at[2 * k + 1] = py;
+                }
+            low[0] = std::min(low[0], px);
+            low[1] = std::min(low[1], py);
+            high[0] = std::max(high[0], px);
+            high[1] = std::max(high[1], py);
+        }
+        whole = whole && in[v];
+        v++;
+        x += px;
+        y += py;
+    });
+    if (v) {
+        m.x = (int)(x / (int64_t)v);
+        m.y = (int)(y / (int64_t)v);
+        m.whole = whole;
+        m.size = std::max(std::max(high[0] - low[0], high[1] - low[1]), 0);
+    }
+    return m;
+}
 // How most of the things of each part of the picture went.
 class Most {
 public:
@@ -265,10 +318,26 @@ public:
         if (w.any)
             m_cells[cell(w)].push_back({w.dx, w.dy});
     }
+    void ready()                // before more than one thread asks
+    {
+        for (int at = 0; at < kWide * kHigh; at++)
+            known(at);
+    }
     // How far from that it went; -1 when there is too little to tell.
     int off(const Way &w)
     {
-        const int at = cell(w);
+        const Known &k = known(cell(w));
+        if (!k.enough || !w.any)
+            return -1;
+        const int d = std::max(abs(w.dx - k.x), abs(w.dy - k.y)), most = std::max(abs(k.x), abs(k.y));
+        return std::max(d - most / 2, 0);       // what is nearer goes faster
+    }
+
+private:
+    enum { kSize = 32, kWide = 512 / kSize, kHigh = 448 / kSize };
+    struct Known { bool asked, enough; int x, y; };
+    const Known &known(int at)
+    {
         Known &k = m_known[at];
         if (!k.asked) {
             k = Known{true, false, 0, 0};
@@ -285,15 +354,8 @@ public:
                 k = Known{true, true, x[x.size() / 2], y[y.size() / 2]};
             }
         }
-        if (!k.enough || !w.any)
-            return -1;
-        const int d = std::max(abs(w.dx - k.x), abs(w.dy - k.y)), most = std::max(abs(k.x), abs(k.y));
-        return std::max(d - most / 2, 0);       // what is nearer goes faster
+        return k;
     }
-
-private:
-    enum { kSize = 32, kWide = 512 / kSize, kHigh = 448 / kSize };
-    struct Known { bool asked, enough; int x, y; };
     static int cell(const Way &w)
     {
         return std::min(std::max((w.y / 16 - 0x720) / kSize, 0), kHigh - 1) * kWide +
@@ -379,6 +441,7 @@ public:
         for (int k = 0; k < 4; k++)
             m_wanted[slot(cell(c.s + (k & 1 ? kSame : -kSame)), cell(c.t + (k & 2 ? kSame : -kSame)))] = 1;
     }
+    bool wanted(const Corner &c) const { return m_wanted[slot(cell(c.s), cell(c.t))]; }
     void had(const Corner &c)
     {
         const uint32_t k = slot(cell(c.s), cell(c.t));
@@ -400,6 +463,9 @@ public:
                 continue;
             for (const Corner &o : it->second) {
                 if (fabsf(o.s - c.s) > kSame || fabsf(o.t - c.t) > kSame || o.reg != c.reg || o.from != c.from)
+                    continue;
+                // At another depth it is another leaf, however near it looks.
+                if (std::max(o.z, c.z) - std::min(o.z, c.z) > c.z / 5 + 2)
                     continue;
                 const int d = std::max(abs(o.x - c.x), abs(o.y - c.y));
                 if (best && o.x == best->x && o.y == best->y && o.z == best->z)
@@ -557,9 +623,7 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
     share(n, [&](uint32_t k) {
         const Part &p = b.part[k];
         const uint32_t *old = pair[k] >= 0 ? was.data.data() + a.part[pair[k]].at : nullptr;
-        ok[k] = old && near(old, now.data.data() + p.at, p.qwords, exact[k]);
-        if (ok[k])
-            way[k] = went(old, now.data.data() + p.at, p.qwords);
+        ok[k] = old && near(old, now.data.data() + p.at, p.qwords, exact[k], way[k]);
     });
     // Plants of one kind look the same: when one comes into view or leaves it, all
     // that follow can be paired with the one beside. Those that did not go as most
@@ -589,36 +653,74 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
     };
     static std::vector<uint8_t> twins;
     twins.assign(n, 0);
-    for (uint32_t k : odd) {
-        for (uint32_t i : known[b.any[k]].old)
-            if ((int)i != pair[k] && looks(i, k)) {
-                twins[k] = 1;
-                used[pair[k]] = 0;
-                break;
-            }
-    }
-    for (uint32_t k : odd) {
-        if (!twins[k])
-            continue;
+    static std::vector<Middle> where;           // of those of `was` that can be asked for
+    static std::vector<uint32_t> asked;
+    where.resize(was.packets.size());
+    asked.clear();
+    for (const auto &l : known)
+        asked.insert(asked.end(), l.second.old.begin(), l.second.old.end());
+    share((uint32_t)asked.size(), [&](uint32_t i) {
+        const Part &p = a.part[asked[i]];
+        where[asked[i]] = middle(was.data.data() + p.at, p.qwords);
+    });
+    most.ready();
+    struct Fit { uint32_t old; int off; Way way; };
+    static std::vector<std::vector<Fit>> fits;
+    if (fits.size() < odd.size())
+        fits.resize(odd.size());
+    share((uint32_t)odd.size(), [&](uint32_t o) {
+        const uint32_t k = odd[o];
+        fits[o].clear();
+        const std::vector<uint32_t> &old = known.find(b.any[k])->second.old;
+        // The nearest in the list first: there the twins are.
+        const size_t mine = (size_t)(std::lower_bound(old.begin(), old.end(), (uint32_t)pair[k]) - old.begin());
         const Part &p = b.part[k];
-        int best = -1, least = kOff + 1;
-        Way its = {};
-        for (uint32_t i : known[b.any[k]].old) {
-            const uint32_t *old = was.data.data() + a.part[i].at, *to = now.data.data() + p.at;
-            if (used[i] || !looks(i, k) || !near(old, to, p.qwords, true))
-                continue;
-            const Way w = went(old, to, p.qwords);
-            const int d = most.off(w);
-            if (d >= 0 && d < least) {
-                best = (int)i;
-                least = d;
-                its = w;
-            }
+        const uint32_t *const to = now.data.data() + p.at;
+        const Middle here = middle(to, p.qwords);
+        for (size_t i = 1; i < old.size() && !twins[k]; i++) {
+            const uint32_t other = old[(mine + i) % old.size()];
+            twins[k] = can_look(where[other], here) && looks(other, k);
         }
-        if (best >= 0) {
-            pair[k] = best;
-            used[best] = 1;
-            way[k] = its;
+        if (!twins[k])
+            return;
+        Way its;
+        near(to, to, p.qwords, true, its);      // for its place alone
+        for (uint32_t i : old) {
+            const Middle &m = where[i];
+            if (here.whole && m.whole) {
+                const int d = most.off(Way{here.x, here.y, here.x - m.x, here.y - m.y, true, true});
+                if (d < 0 || d > kOff + 2)
+                    continue;
+            }
+            Way w;
+            // No vertex goes further from how all go than near() lets them.
+            const int most_off = kOff + 2 + 8 * 16 + here.size / 4;
+            bool can = true;
+            for (int c = 0; c < 6 && can; c += 2)
+                if (here.at[c] != kHidden && m.at[c] != kHidden) {
+                    const int d = most.off(Way{its.x, its.y, here.at[c] - m.at[c], here.at[c + 1] - m.at[c + 1], true, true});
+                    can = d >= 0 && d <= most_off;
+                }
+            if (!can || !can_look(m, here) || !looks(i, k) || !near(was.data.data() + a.part[i].at, to, p.qwords, true, w))
+                continue;
+            const int d = most.off(w);
+            if (d >= 0 && d <= kOff)
+                fits[o].push_back(Fit{i, d, w});
+        }
+    }, 4);
+    for (uint32_t k : odd)
+        if (twins[k])
+            used[pair[k]] = 0;
+    for (uint32_t o = 0; o < odd.size(); o++) {
+        const uint32_t k = odd[o];
+        const Fit *best = nullptr;
+        for (const Fit &f : fits[o])
+            if (!used[f.old] && (!best || f.off < best->off))
+                best = &f;
+        if (best) {
+            pair[k] = (int)best->old;
+            used[best->old] = 1;
+            way[k] = best->way;
             ok[k] = 1;
             twins[k] = 0;
         }
@@ -664,33 +766,48 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
             half(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, mid.data() + p.at, p.qwords, exact[k]);
         }
     });
+    // Only what the edge can have cut goes by its corners: in the middle there are
+    // more that look alike, as the leaves of a bush.
     static Points points;
     points.clear();
+    static std::vector<uint8_t> edge;
+    edge.assign(n, 0);
+    share(n, [&](uint32_t k) {
+        if (!ok[k])
+            corners(now.data.data() + b.part[k].at, b.part[k].qwords, [&](const Corner &c) {
+                edge[k] |= c.x <= 0x700 * 16 || c.x >= 0x900 * 16 || c.y <= 0x720 * 16 || c.y >= 0x8E0 * 16;
+            });
+    });
     bool cut = false;
     for (uint32_t k = 0; k < n; k++)
-        if (!ok[k])
+        if (!ok[k] && edge[k])
             corners(now.data.data() + b.part[k].at, b.part[k].qwords, [&](const Corner &c) {
                 if (c.drawn) {
                     points.want(c);
                     cut = true;
                 }
             });
-    if (cut)
-        for (const Part &p : a.part)
-            corners(was.data.data() + p.at, p.qwords, [&](Corner c) {
-                c.from = was.packets[&p - a.part.data()].from;
+    static std::vector<uint8_t> has;
+    has.assign(was.packets.size(), 0);
+    share(cut ? (uint32_t)has.size() : 0, [&](uint32_t k) {
+        corners(was.data.data() + a.part[k].at, a.part[k].qwords, [&](const Corner &c) { has[k] |= c.drawn && points.wanted(c); });
+    });
+    for (uint32_t k = 0; k < has.size(); k++)
+        if (has[k])
+            corners(was.data.data() + a.part[k].at, a.part[k].qwords, [&](Corner c) {
+                c.from = was.packets[k].from;
                 if (c.drawn)
                     points.had(c);
             });
     int followed = 0;
     share(cut ? n : 0, [&](uint32_t k) {
-        if (ok[k])
+        if (ok[k] || !edge[k])
             return;
         const Part &p = b.part[k];
         static thread_local std::vector<std::pair<Corner, const Corner *>> all;
         all.clear();
         int known = 0, dx = 0, dy = 0;
-        int64_t dz = 0;
+        int64_t dz = 0, deep = 0;
         int low[4] = {1 << 20, 1 << 20, 1 << 20, 1 << 20}, high[4] = {-(1 << 20), -(1 << 20), -(1 << 20), -(1 << 20)};
         corners(now.data.data() + p.at, p.qwords, [&](Corner c) {
             c.from = now.packets[k].from;
@@ -701,6 +818,7 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
                 dx += o->x - c.x;
                 dy += o->y - c.y;
                 dz += (int64_t)o->z - c.z;
+                deep += c.z;
                 const int all4[4] = {o->x - c.x, o->y - c.y, c.x, c.y};
                 for (int j = 0; j < 4; j++) {
                     low[j] = std::min(low[j], all4[j]);
@@ -709,15 +827,6 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
             }
         });
         if (known < 2 || known * 5 < (int)all.size() * 2)
-            return;
-        // Only what the edge can have cut: in the middle there are more that look
-        // alike, as the leaves of a bush.
-        bool edge = false;
-        for (const auto &v : all) {
-            const bool out = v.first.x <= 0x700 * 16 || v.first.x >= 0x900 * 16 || v.first.y <= 0x720 * 16 || v.first.y >= 0x8E0 * 16;
-            edge = edge || out;
-        }
-        if (!edge)
             return;
         Way its = {0, 0, -dx / known, -dy / known, true, false};
         for (const auto &v : all) {
@@ -735,8 +844,11 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
             const Corner &c = v.first;
             const Corner *o = v.second;
             uint32_t *to = mid.data() + p.at + c.at;
-            const int x = c.x + (o ? o->x - c.x : dx / known) / 2, y = c.y + (o ? o->y - c.y : dy / known) / 2;
-            const int64_t z = (int64_t)c.z + (o ? (int64_t)o->z - c.z : dz / known) / 2, most = c.reg == 4 ? 0xFFFFFF : 0xFFFFFFFFll;
+            // A packet has leaves of several depths: one that is not known goes as far
+            // as the others would at its own.
+            const double at = deep > 0 ? std::min((double)c.z / (double)deep, 4.0 / known) : 1.0 / known;
+            const int x = c.x + (o ? o->x - c.x : (int)(dx * at)) / 2, y = c.y + (o ? o->y - c.y : (int)(dy * at)) / 2;
+            const int64_t z = (int64_t)c.z + (o ? (int64_t)o->z - c.z : (int64_t)((double)dz * at)) / 2, most = c.reg == 4 ? 0xFFFFFF : 0xFFFFFFFFll;
             to[0] = (to[0] & 0xFFFF0000) | (uint32_t)std::min(std::max(x, 0), 0xFFFF);
             to[1] = (to[1] & 0xFFFF0000) | (uint32_t)std::min(std::max(y, 0), 0xFFFF);
             const uint32_t depth = (uint32_t)std::min(std::max(z, (int64_t)0), most);
@@ -754,9 +866,11 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
     }
     static Places places;
     places.clear(now.data.size() / 12);
-    for (int sure = 1; sure >= 0; sure--)
+    // Those left where they are last: they have corners in common with those that
+    // moved, whatever their order, and a gap would open between them.
+    for (int sure = 2; sure >= 0; sure--)
         for (uint32_t k = 0; k < n; k++)
-            if ((ok[k] && exact[k]) == (sure == 1)) {
+            if ((ok[k] ? exact[k] ? 2 : 1 : 0) == sure) {
                 const Part &p = b.part[k];
                 drawn(now.data.data() + p.at, p.qwords, g_in_b);
                 size_t v = 0;
