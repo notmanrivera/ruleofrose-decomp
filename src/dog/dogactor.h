@@ -357,7 +357,7 @@ public:
 
 
 
-    float getMaxTime0(int no) const { ASSERT(no>=0 && no < m_max_motion); ASSERT(m_motion_data[no].m_i3m_root); return func_0022E958(m_motion_data[no].m_i3m_root); }
+    float getMaxTime0(int no) const { ASSERT(no>=0 && no < m_max_motion); ASSERT(m_motion_data[no].m_i3m_root); return i3mRootGetMotionFrameCount(m_motion_data[no].m_i3m_root); }
 
 
 
@@ -365,13 +365,13 @@ public:
 
 
 
-    int unpack(int n) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); return func_0022B518(m_motion_data[n].m_i3m_root); }
-    int get_nNode(int n) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); return func_0022B6F8(m_motion_data[n].m_i3m_root); }
-    const char *getNodeName(int n, int i) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); ASSERT(0<=i); return func_0022B730(m_motion_data[n].m_i3m_root, i); }
+    int unpack(int n) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); return i3mRootUnpackMotion(m_motion_data[n].m_i3m_root); }
+    int get_nNode(int n) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); return i3mRootGetMotionNodeCount(m_motion_data[n].m_i3m_root); }
+    const char *getNodeName(int n, int i) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); ASSERT(0<=i); return i3mRootGetMotionNodeName(m_motion_data[n].m_i3m_root, i); }
 
-    int i3mGetNodeIndexByName(int n, const char *p) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); ASSERT(p); return func_0022B790(m_motion_data[n].m_i3m_root, p); }
+    int i3mGetNodeIndexByName(int n, const char *p) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); ASSERT(p); return i3mRootFindMotionNodeByName(m_motion_data[n].m_i3m_root, p); }
 
-    void getMotion(int n, I3mPosture *p, float t, I3M_INTER i) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); ASSERT(p); ASSERT(t>=0); func_0022E960(m_motion_data[n].m_i3m_root, p, i, t); }
+    void getMotion(int n, I3mPosture *p, float t, I3M_INTER i) { ASSERT(n>=0 & n<m_max_motion); ASSERT(m_motion_data); ASSERT(m_motion_data[n].m_i3m_root); ASSERT(p); ASSERT(t>=0); i3mRootSamplePosture(m_motion_data[n].m_i3m_root, p, i, t); }
 
     void getBlendMotion(int m1, I3mPosture *p, float t1, int m2, float t2, float r, I3M_INTER i) {
         ASSERT(m_motion_data);
@@ -381,7 +381,7 @@ public:
         ASSERT(t1>=0.0f);
         ASSERT(t2>=0.0f);
         ASSERT(r >= 0.0f && r <= 1.0f);
-        func_0022EAB0(m_motion_data[m1].m_i3m_root, p, m_motion_data[m2].m_i3m_root, i, t1, t2, r);
+        i3dBlendPostures(m_motion_data[m1].m_i3m_root, p, m_motion_data[m2].m_i3m_root, i, t1, t2, r);
     }
 };
 STATIC_ASSERT(sizeof(DogActor) == 0x4D0, DogActor_size);

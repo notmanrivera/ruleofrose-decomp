@@ -126,7 +126,7 @@ static unsigned int classifyBox(void *, const void *first, const void *second)
 static const I3dKernel classify268B0(0x002268B0, I3dKernel::Integer, 0,
                                      sizeof(I3dViewState), sizeof(I3dMatrix), classifyBox);
 
-int func_002268B0(I3dViewState *theView, I3dMatrix theMatrix)
+int i3dViewStateClassifyBox(I3dViewState *theView, I3dMatrix theMatrix)
 {
     return classify268B0.run(0, theView, theMatrix);
 }
@@ -142,7 +142,7 @@ static unsigned int viewDepth(void *, const void *first, const void *second)
 static const I3dKernel depth26C18(0x00226C18, I3dKernel::Float, 0,
                                   sizeof(I3dViewState), sizeof(I3dVector), viewDepth);
 
-float func_00226C18(const I3dViewState *theView, const I3dVector thePosition)
+float i3dViewStateComputeDepth(const I3dViewState *theView, const I3dVector thePosition)
 {
     I3dFloat result;
     result.bits = depth26C18.run(0, theView, thePosition);
@@ -198,7 +198,7 @@ static unsigned int inverseAffine(void *out, const void *first, const void *)
 static const I3dKernel inverse36BD8(0x00236BD8, I3dKernel::Memory, sizeof(I3dMatrix),
                                     sizeof(I3dMatrix), 0, inverseAffine);
 
-void func_00236BD8(I3dMatrix theOut, const I3dMatrix theIn)
+void i3dInvertAffineMatrix(I3dMatrix theOut, const I3dMatrix theIn)
 {
     inverse36BD8.run(theOut, theIn, 0);
 }
@@ -206,7 +206,7 @@ void func_00236BD8(I3dMatrix theOut, const I3dMatrix theIn)
 static const I3dKernel product36D30(0x00236D30, I3dKernel::Memory, sizeof(I3dMatrix),
                                     sizeof(I3dMatrix), sizeof(I3dMatrix), vuProduct);
 
-int func_00236D30(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
+int i3dMultiplyMatrix(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
 {
     return product36D30.run(theOut, theLeft, theRight);
 }
@@ -340,7 +340,7 @@ static unsigned int decodePair(const unsigned int *args)
 static void testKeys(unsigned int test);
 static const I3dWideKernel keys2F9D8(0x0022F9D8, decodePair, keyOutputs, testKeys);
 
-void func_0022F9D8(I3dVector (*out)[3], const unsigned short *key, const I3mRoot *root)
+void i3dDecodeKeyframePair(I3dVector (*out)[3], const unsigned short *key, const I3mRoot *root)
 {
     unsigned int args[8] = {(unsigned int)out, (unsigned int)key, (unsigned int)root, 0, 0, 0, 0, 0};
     keys2F9D8.run(args);
@@ -368,7 +368,7 @@ static void testKeys(unsigned int test)
     memcpy(root.scaleScale, table[2], sizeof(I3dVector));
     memcpy(root.scaleBase, table[3], sizeof(I3dVector));
     memset(out, 0, sizeof out);
-    func_0022F9D8(out, key, &root.root);
+    i3dDecodeKeyframePair(out, key, &root.root);
 }
 
 static void modelOutputs(const unsigned int *args, I3dWrites &writes)
@@ -396,7 +396,7 @@ static unsigned int modelMatrices(const unsigned int *args)
 static void testModel(unsigned int test);
 static const I3dWideKernel model1A760(0x0021A760, modelMatrices, modelOutputs, testModel);
 
-extern "C" void func_0021A760(void *root, const void *model, const void *local)
+extern "C" void i3rRootComposeModelMatrices(void *root, const void *model, const void *local)
 {
     unsigned int args[8] = {(unsigned int)root, (unsigned int)model, (unsigned int)local, 0, 0, 0, 0, 0};
     model1A760.run(args);
@@ -424,7 +424,7 @@ static void testModel(unsigned int test)
             }
     }
     memset(model, 0, sizeof model);
-    func_0021A760(&root, test & 1 ? local : model, local);
+    i3rRootComposeModelMatrices(&root, test & 1 ? local : model, local);
 }
 
 static unsigned int crossTest(const unsigned int *args)
@@ -449,7 +449,7 @@ static unsigned int crossTest(const unsigned int *args)
 static void testCross(unsigned int test);
 static const I3dWideKernel cross34AE8(0x00234AE8, crossTest, 0, testCross);
 
-int func_00234AE8(const float *a, const float *b, const float *extent)
+int i3dTestBoxEdgeCrossAxes(const float *a, const float *b, const float *extent)
 {
     unsigned int args[8] = {(unsigned int)a, (unsigned int)b, (unsigned int)extent, 0, 0, 0, 0, 0};
     return cross34AE8.run(args);
@@ -472,7 +472,7 @@ static void testCross(unsigned int test)
 {
     I3dVector a, b, extent;
     collisionInputs(test, a, b, extent);
-    func_00234AE8(a, b, extent);
+    i3dTestBoxEdgeCrossAxes(a, b, extent);
 }
 
 static unsigned int directionTest(const unsigned int *args)
@@ -489,7 +489,7 @@ static unsigned int directionTest(const unsigned int *args)
 static void testDirection(unsigned int test);
 static const I3dWideKernel direction34B38(0x00234B38, directionTest, 0, testDirection);
 
-int func_00234B38(const float *a, const float *b, const float *extent)
+int i3dTestBoxDirectionAxes(const float *a, const float *b, const float *extent)
 {
     unsigned int args[8] = {(unsigned int)a, (unsigned int)b, (unsigned int)extent, 0, 0, 0, 0, 0};
     return direction34B38.run(args);
@@ -499,13 +499,13 @@ static void testDirection(unsigned int test)
 {
     I3dVector a, b, extent;
     collisionInputs(test, a, b, extent);
-    func_00234B38(a, b, extent);
+    i3dTestBoxDirectionAxes(a, b, extent);
 }
 
 static const I3dKernel inverse37678(0x00237678, I3dKernel::Memory, sizeof(I3dMatrix),
                                     sizeof(I3dMatrix), 0, inverseAffine);
 
-void func_00237678(I3dMatrix theOut, const I3dMatrix theIn)
+void i3dVuInvertAffineMatrix(I3dMatrix theOut, const I3dMatrix theIn)
 {
     inverse37678.run(theOut, theIn, 0);
 }
@@ -527,7 +527,7 @@ static unsigned int normalizeVector(void *out, const void *first, const void *)
 static const I3dKernel normalize375D8(0x002375D8, I3dKernel::Memory, sizeof(I3dVector),
                                       sizeof(I3dVector), 0, normalizeVector);
 
-void func_002375D8(I3dVector theOut, const I3dVector theIn)
+void i3dVuNormalizeVector(I3dVector theOut, const I3dVector theIn)
 {
     normalize375D8.run(theOut, theIn, 0);
 }
@@ -539,7 +539,7 @@ static const I3dKernel normalize36B38(0x00236B38, I3dKernel::Memory, sizeof(I3dV
 static const I3dKernel product377D0(0x002377D0, I3dKernel::Memory, sizeof(I3dMatrix),
                                     sizeof(I3dMatrix), sizeof(I3dMatrix), vuProduct);
 
-void func_002377D0(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
+void i3dVuMultiplyMatrix(I3dMatrix theOut, I3dMatrix theLeft, I3dMatrix theRight)
 {
     product377D0.run(theOut, theLeft, theRight);
 }
@@ -555,7 +555,7 @@ static unsigned int identity(void *out, const void *, const void *)
 
 static const I3dKernel identity37340(0x00237340, I3dKernel::Memory, sizeof(I3dMatrix), 0, 0, identity);
 
-void func_00237340(I3dMatrix theMatrix)
+void i3dVuIdentityMatrix(I3dMatrix theMatrix)
 {
     identity37340.run(theMatrix, 0, 0);
 }
@@ -628,7 +628,7 @@ static unsigned int centerOfVertices(const unsigned int *args)
 static void testCenter(unsigned int test);
 static const I3dWideKernel center25FD8(0x00225FD8, centerOfVertices, centerOutputs, testCenter);
 
-void func_00225FD8(I3dDmaBuffer *buffer, I3dVector out)
+void i3dComputeVertexCenter(I3dDmaBuffer *buffer, I3dVector out)
 {
     unsigned int args[8] = {(unsigned int)buffer, (unsigned int)out, 0, 0, 0, 0, 0, 0};
     center25FD8.run(args);
@@ -646,7 +646,7 @@ static void testCenter(unsigned int test)
             seed = 1664525u * seed + 1013904223u;
             vertices[i][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
         }
-    func_00225FD8(&buffer, out);
+    i3dComputeVertexCenter(&buffer, out);
 }
 
 static void singleKeyOutputs(const unsigned int *args, I3dWrites &writes)
@@ -674,7 +674,7 @@ static unsigned int singleKey(const unsigned int *args)
 static void testSingle(unsigned int test);
 static const I3dWideKernel single2F8D0(0x0022F8D0, singleKey, singleKeyOutputs, testSingle);
 
-void func_0022F8D0(I3dVector (*out)[3], const unsigned short *key, const I3mRoot *root)
+void i3dDecodeSingleKeyframe(I3dVector (*out)[3], const unsigned short *key, const I3mRoot *root)
 {
     unsigned int args[8] = {(unsigned int)out, (unsigned int)key, (unsigned int)root, 0, 0, 0, 0, 0};
     single2F8D0.run(args);
@@ -700,7 +700,7 @@ static void testSingle(unsigned int test)
     memcpy(root.translationBase, table[1], sizeof(I3dVector));
     memcpy(root.scaleScale, table[2], sizeof(I3dVector));
     memcpy(root.scaleBase, table[3], sizeof(I3dVector));
-    func_0022F8D0(&out, key, &root.root);
+    i3dDecodeSingleKeyframe(&out, key, &root.root);
 }
 
 static unsigned int transformVector(void *out, const void *first, const void *second)
@@ -721,7 +721,7 @@ static const I3dKernel transform36A08(0x00236A08, I3dKernel::Memory, sizeof(I3dV
 static const I3dKernel transform373A8(0x002373A8, I3dKernel::Memory, sizeof(I3dVector),
                                        sizeof(I3dMatrix), sizeof(I3dVector), transformVector);
 
-void func_002373A8(I3dVector out, const I3dMatrix matrix, const I3dVector in)
+void i3dVuTransformVector(I3dVector out, const I3dMatrix matrix, const I3dVector in)
 {
     transform373A8.run(out, matrix, in);
 }
@@ -741,7 +741,7 @@ static unsigned int translateMatrix(void *out, const void *first, const void *se
 static const I3dKernel translate37640(0x00237640, I3dKernel::Memory, sizeof(I3dMatrix),
                                        sizeof(I3dMatrix), sizeof(I3dVector), translateMatrix);
 
-void func_00237640(I3dMatrix out, const I3dMatrix matrix, const I3dVector delta)
+void i3dVuTranslateMatrix(I3dMatrix out, const I3dMatrix matrix, const I3dVector delta)
 {
     translate37640.run(out, matrix, delta);
 }
@@ -762,7 +762,7 @@ static unsigned int scaleAxes(void *out, const void *first, const void *second)
 static const I3dKernel scale37A78(0x00237A78, I3dKernel::Memory, sizeof(I3dMatrix),
                                    sizeof(I3dMatrix), sizeof(I3dVector), scaleAxes);
 
-void func_00237A78(I3dMatrix out, I3dMatrix matrix, const I3dVector scale)
+void i3dVuScaleMatrixAxes(I3dMatrix out, I3dMatrix matrix, const I3dVector scale)
 {
     scale37A78.run(out, matrix, scale);
 }
@@ -782,7 +782,7 @@ static unsigned int scaleAll(void *out, const void *first, const void *second)
 static const I3dKernel scale37A40(0x00237A40, I3dKernel::Memory, sizeof(I3dMatrix),
                                    sizeof(I3dMatrix), sizeof(I3dVector), scaleAll);
 
-void func_00237A40(I3dMatrix out, I3dMatrix matrix, const I3dVector scale)
+void i3dVuScaleMatrixAll(I3dMatrix out, I3dMatrix matrix, const I3dVector scale)
 {
     scale37A40.run(out, matrix, scale);
 }
@@ -801,7 +801,7 @@ static unsigned int subtractVector(void *out, const void *first, const void *sec
 static const I3dKernel subtract37408(0x00237408, I3dKernel::Memory, sizeof(I3dVector),
                                       sizeof(I3dVector), sizeof(I3dVector), subtractVector);
 
-void func_00237408(I3dVector out, const I3dVector a, const I3dVector b)
+void i3dVuSubtractVector(I3dVector out, const I3dVector a, const I3dVector b)
 {
     subtract37408.run(out, a, b);
 }
@@ -818,7 +818,7 @@ static unsigned int crossVector(void *out, const void *first, const void *second
 static const I3dKernel cross37560(0x00237560, I3dKernel::Memory, sizeof(I3dVector),
                                    sizeof(I3dVector), sizeof(I3dVector), crossVector);
 
-void func_00237560(I3dVector out, const I3dVector a, const I3dVector b)
+void i3dVuCrossVector(I3dVector out, const I3dVector a, const I3dVector b)
 {
     cross37560.run(out, a, b);
 }
@@ -834,7 +834,7 @@ static unsigned int dot3(void *, const void *first, const void *second)
 
 static const I3dKernel dot37580(0x00237580, I3dKernel::Float, 0, sizeof(I3dVector), sizeof(I3dVector), dot3);
 
-float func_00237580(const I3dVector a, const I3dVector b)
+float i3dVecDot(const I3dVector a, const I3dVector b)
 {
     I3dFloat result;
     result.bits = dot37580.run(0, a, b);
@@ -855,7 +855,7 @@ static unsigned int addVector(void *out, const void *first, const void *second)
 static const I3dKernel add373D8(0x002373D8, I3dKernel::Memory, sizeof(I3dVector),
                                 sizeof(I3dVector), sizeof(I3dVector), addVector);
 
-void func_002373D8(I3dVector out, const I3dVector a, const I3dVector b)
+void i3dVuAddVector(I3dVector out, const I3dVector a, const I3dVector b)
 {
     add373D8.run(out, a, b);
 }
@@ -873,7 +873,7 @@ static unsigned int negateVector(void *out, const void *first, const void *)
 static const I3dKernel negate37468(0x00237468, I3dKernel::Memory, sizeof(I3dVector),
                                     sizeof(I3dVector), 0, negateVector);
 
-void func_00237468(I3dVector out, const I3dVector in)
+void i3dVuNegateVector(I3dVector out, const I3dVector in)
 {
     negate37468.run(out, in, 0);
 }
@@ -898,7 +898,7 @@ static unsigned int scaleVector(const unsigned int *args)
 static void testScale(unsigned int test);
 static const I3dWideKernel scale37360(0x00237360, scaleVector, scaleOutputs, testScale, 2);
 
-void func_00237360(I3dVector out, const I3dVector in, float factor)
+void i3dVuScaleVector(I3dVector out, const I3dVector in, float factor)
 {
     I3dFloat value;
     value.value = factor;
@@ -914,7 +914,7 @@ static void testScale(unsigned int test)
         seed = 1664525u * seed + 1013904223u;
         in[lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
     }
-    func_00237360(test & 1 ? in : out, in, (int)(test % 65) - 32.0f);
+    i3dVuScaleVector(test & 1 ? in : out, in, (int)(test % 65) - 32.0f);
 }
 
 static unsigned int transformRay(void *out, const void *first, const void *second)
@@ -938,7 +938,7 @@ static unsigned int transformRay(void *out, const void *first, const void *secon
 static const I3dKernel ray312A0(0x002312A0, I3dKernel::Memory, 2 * sizeof(I3dVector),
                                  sizeof(I3dMatrix), 2 * sizeof(I3dVector), transformRay);
 
-void func_002312A0(I3dVector *out, const I3dMatrix matrix, const float *ray)
+void i3dTransformRay(I3dVector *out, const I3dMatrix matrix, const float *ray)
 {
     ray312A0.run(out, matrix, ray);
 }
@@ -1033,7 +1033,7 @@ static __attribute__((noinline)) void skinPart(SkinPad *pad, const SkinPart &par
     }
 }
 
-extern unsigned int func_00225638(I3dDmaBuffer *theBuffer, unsigned int theAddress);
+extern unsigned int i3dDmaBufferBindVertexScratch(I3dDmaBuffer *theBuffer, unsigned int theAddress);
 
 static unsigned int skinAligned(unsigned int address)
 {
@@ -1087,7 +1087,7 @@ static unsigned int skinEnd(const unsigned int *args, const SkinPad *pad)
     I3dDmaBuffer *positions = (I3dDmaBuffer *)i3dAddress(args[0]);
     I3dDmaBuffer *normals = (I3dDmaBuffer *)i3dAddress(args[1]);
     unsigned int size = positions->m_unk08 * sizeof(I3dVector);
-    unsigned int end = func_00225638(normals, func_00225638(positions, skinAligned(args[2])));
+    unsigned int end = i3dDmaBufferBindVertexScratch(normals, i3dDmaBufferBindVertexScratch(positions, skinAligned(args[2])));
 
     memcpy(i3dAddress(positions->m_unk00), pad->skinnedPositions, size);
     memcpy(i3dAddress(normals->m_unk00), pad->skinnedNormals, size);
@@ -1115,7 +1115,7 @@ static void testSkin(unsigned int test);
 static const I3dWideKernel skin25AF0(0x00225AF0, skinWithMatrices, skinOutputs, testSkin, -1,
                                        I3dWideKernel::Returns);
 
-unsigned int func_00225AF0(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsigned long long *out,
+unsigned int i3dSkinWithMatrices(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsigned long long *out,
                            const I3rItemEntry *entry, const I3rItemEntry *end, void *positionMatrices,
                            void *normalMatrices)
 {
@@ -1175,7 +1175,7 @@ static SkinTest &skinTest(unsigned int test)
 static void testSkin(unsigned int test)
 {
     SkinTest &data = skinTest(test);
-    func_00225AF0(&data.buffers[0], &data.buffers[1], (unsigned long long *)&data.out[test & 3], data.entries,
+    i3dSkinWithMatrices(&data.buffers[0], &data.buffers[1], (unsigned long long *)&data.out[test & 3], data.entries,
                   data.entries + 1 + (test & 1), data.matrices[0], data.matrices[1]);
 }
 
@@ -1228,7 +1228,7 @@ static void testSkinBones(unsigned int test);
 static const I3dWideKernel skin25670(0x00225670, skinWithBones, skinOutputs, testSkinBones, -1,
                                        I3dWideKernel::Returns);
 
-unsigned int func_00225670(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsigned long long *out,
+unsigned int i3dSkinWithBones(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsigned long long *out,
                            const I3rItemEntry *entry, const I3rItemEntry *end, I3dMatrix *bones,
                            unsigned int binds, unsigned int indices)
 {
@@ -1240,16 +1240,16 @@ unsigned int func_00225670(I3dDmaBuffer *positions, I3dDmaBuffer *normals, unsig
 static void testSkinBones(unsigned int test)
 {
     SkinTest &data = skinTest(test);
-    func_00225670(&data.buffers[0], &data.buffers[1], (unsigned long long *)&data.out[test & 3], data.entries,
+    i3dSkinWithBones(&data.buffers[0], &data.buffers[1], (unsigned long long *)&data.out[test & 3], data.entries,
                   data.entries + 1 + (test & 1), data.matrices[0], (unsigned int)data.matrices[1],
                   (unsigned int)data.indices);
 }
 
 // The routines from here on build packets with the game's own functions, so
 // they are checked by what they leave in memory (AnyMemory).
-extern void *func_0021F280(I3dDraw *theDraw, unsigned int theCount);
-extern unsigned int func_0021F320(I3dDraw *theDraw);
-extern int func_0021F328(I3dDraw *theDraw, unsigned int theAddress);
+extern void *i3dDrawAllocTailQuadwords(I3dDraw *theDraw, unsigned int theCount);
+extern unsigned int i3dDrawGetWriteCursor(I3dDraw *theDraw);
+extern int i3dDrawSetWriteCursor(I3dDraw *theDraw, unsigned int theAddress);
 extern unsigned int *func_0021A270(unsigned int *thePacket, const u_long128 *theFog);
 
 // The unit of the main processor: a division by zero gives the greatest number.
@@ -1275,7 +1275,7 @@ static unsigned int makeFog(const unsigned int *args)
 {
     I3dDraw *draw = (I3dDraw *)args[0];
     const FogSettings &settings = *(const FogSettings *)args[1];
-    I3dFogState *fog = (I3dFogState *)func_0021F280(draw, 2);
+    I3dFogState *fog = (I3dFogState *)i3dDrawAllocTailQuadwords(draw, 2);
     I3dFloat color;
 
     color.bits = 0;
@@ -1296,15 +1296,15 @@ static unsigned int makeFog(const unsigned int *args)
     fog->m_unk00[2] = vuAdd(base, -slope);
     fog->m_unk00[3] = vuMul(settings.nearest, slope);
 
-    unsigned int packet = func_0021F320(draw);
+    unsigned int packet = i3dDrawGetWriteCursor(draw);
     fog->m_packet = (packet << 4) >> 4;     // for a DMA tag
-    func_0021F328(draw, (unsigned int)func_0021A270((unsigned int *)packet, (const u_long128 *)fog));
+    i3dDrawSetWriteCursor(draw, (unsigned int)func_0021A270((unsigned int *)packet, (const u_long128 *)fog));
     return (unsigned int)fog;
 }
 
 static const I3dWideKernel fog1A158(0x0021A158, makeFog, 0, 0, -1, I3dWideKernel::AnyMemory);
 
-extern "C" I3dFogState *func_0021A158(I3dDraw *theDraw, const void *theFog)
+extern "C" I3dFogState *i3dBuildFogState(I3dDraw *theDraw, const void *theFog)
 {
     unsigned int args[8] = {(unsigned int)theDraw, (unsigned int)theFog, 0, 0, 0, 0, 0, 0};
     return (I3dFogState *)fog1A158.run(args);
@@ -1391,7 +1391,7 @@ static unsigned int textureMaps(const unsigned int *args)
 
 static const I3dWideKernel maps29B70(0x00229B70, textureMaps, 0, 0, -1, I3dWideKernel::AnyMemory);
 
-unsigned long long *func_00229B70(unsigned long long *thePacket, const I3rItemEntry *theEntry,
+unsigned long long *i3dWriteTextureMapsPacket(unsigned long long *thePacket, const I3rItemEntry *theEntry,
                                   const I3dViewState *theView, unsigned char *theUsed)
 {
     unsigned int args[8] = {(unsigned int)thePacket, (unsigned int)theEntry, (unsigned int)theView,
@@ -1399,9 +1399,9 @@ unsigned long long *func_00229B70(unsigned long long *thePacket, const I3rItemEn
     return (unsigned long long *)maps29B70.run(args);
 }
 
-extern unsigned long long *func_0022A448(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo);
-extern unsigned long long *func_0022A638(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo);
-extern unsigned long long *func_0021B490(unsigned long long *thePacket, unsigned short theCount, unsigned int theTag,
+extern unsigned long long *i3dWriteGsTestRegister(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo);
+extern unsigned long long *i3dWriteGsAlphaRegister(unsigned long long *thePacket, const I3rRenderItemInfo *theInfo);
+extern unsigned long long *i3dPackDmaVifTag(unsigned long long *thePacket, unsigned short theCount, unsigned int theTag,
                                          unsigned int theAddress, unsigned int theVif0, unsigned int theVif1);
 
 // What an entry sets of the material: its description as this function reads it.
@@ -1447,7 +1447,7 @@ static unsigned int materialPacket(const unsigned int *args)
     unsigned long long *packet;
 
     ((unsigned int *)start)[4] = 0x11;
-    packet = func_0022A638(func_0022A448(registers, info), info);
+    packet = i3dWriteGsAlphaRegister(i3dWriteGsTestRegister(registers, info), info);
 
     const I3rItemData &extra = entry.m_itemData[2];
     if (extra.m_unk0 != 0) {
@@ -1501,13 +1501,13 @@ static unsigned int materialPacket(const unsigned int *args)
     words[1] = 0xA;
     words[2] = 0;
     words[3] = 0x14000001;
-    func_0021B490(start, size, 0x10, 0, 0x01000101, (size - 1) << 16 | 0x6C008000);
+    i3dPackDmaVifTag(start, size, 0x10, 0, 0x01000101, (size - 1) << 16 | 0x6C008000);
     return (unsigned int)(packet + 2);
 }
 
 static const I3dWideKernel material29380(0x00229380, materialPacket, 0, 0, -1, I3dWideKernel::AnyMemory);
 
-unsigned long long *func_00229380(unsigned long long *thePacket, I3dRenderStage *theStage,
+unsigned long long *i3dWriteMaterialPacket(unsigned long long *thePacket, I3dRenderStage *theStage,
                                   const I3rItemEntry *theEntry, const I3dFogState *theFog,
                                   const I3dLightState *theLight, int theTexture, int theSecond)
 {
@@ -1517,11 +1517,11 @@ unsigned long long *func_00229380(unsigned long long *thePacket, I3dRenderStage 
     return (unsigned long long *)material29380.run(args);
 }
 
-extern void func_00220CF8(I3dRenderStage *theStage, const I3rItemEntry *theItem, const I3rItemEntry *theEnd,
+extern void i3dRenderStageDrawSkinnedSorted(I3dRenderStage *theStage, const I3rItemEntry *theItem, const I3rItemEntry *theEnd,
                           int theMode, int theFlags, I3dRenderItemContext *theContext);
-extern void func_00220B58(I3dRenderStage *theStage, const I3rItemEntry *theItem, const I3rItemEntry *theEnd,
+extern void i3dRenderStageDrawSkinnedUnsorted(I3dRenderStage *theStage, const I3rItemEntry *theItem, const I3rItemEntry *theEnd,
                           int theMode, int theFlags, I3dRenderItemContext *theContext);
-extern void func_00236CE8(I3dMatrix theOut, const I3dMatrix theIn);
+extern void i3dTransposeMatrix(I3dMatrix theOut, const I3dMatrix theIn);
 
 // The bones of an item: which matrix each one takes.
 struct BoneIndices {
@@ -1540,11 +1540,11 @@ struct ItemGroup {
 // length one, by rows and by columns.
 static void addItemMatrices(I3dDraw *draw, I3dRenderItemContext *context, const I3dMatrix world)
 {
-    unsigned int start = (func_0021F320(draw) + 15) & ~15u;
+    unsigned int start = (i3dDrawGetWriteCursor(draw) + 15) & ~15u;
     I3dMatrix directions;
 
     context->m_unk90 = (start << 4) >> 4;       // for a DMA tag
-    unsigned int *words = (unsigned int *)func_0021B490((unsigned long long *)start, 0x11, 0x60, 0, 0x01000101,
+    unsigned int *words = (unsigned int *)i3dPackDmaVifTag((unsigned long long *)start, 0x11, 0x60, 0, 0x01000101,
                                                         0x6C108000);
     words[0] = 0x190;
     words[1] = 0x3E1;
@@ -1555,10 +1555,10 @@ static void addItemMatrices(I3dDraw *draw, I3dRenderItemContext *context, const 
     memcpy(words + 4, world, sizeof(I3dMatrix));
     inverseAffine(words + 20, world, 0);
     memcpy(words + 36, directions, 3 * sizeof(I3dVector));
-    func_00236CE8((I3dVector *)(words + 48), directions);
+    i3dTransposeMatrix((I3dVector *)(words + 48), directions);
     words[64] = 0x14000008;
     words[65] = words[66] = words[67] = 0;
-    func_0021F328(draw, (unsigned int)(words + 68));
+    i3dDrawSetWriteCursor(draw, (unsigned int)(words + 68));
 }
 
 static unsigned int drawItem(const unsigned int *args)
@@ -1608,9 +1608,9 @@ static unsigned int drawItem(const unsigned int *args)
                                      (unsigned int)mode, group.flags, (unsigned int)context, 0, 0};
             i3dOriginal(oneBone ? 0x00220CF8 : 0x00220B58, words);
         } else if (oneBone) {
-            func_00220CF8(stage, parts.m_entries, partsEnd, mode, group.flags, context);
+            i3dRenderStageDrawSkinnedSorted(stage, parts.m_entries, partsEnd, mode, group.flags, context);
         } else {
-            func_00220B58(stage, parts.m_entries, partsEnd, mode, group.flags, context);
+            i3dRenderStageDrawSkinnedUnsorted(stage, parts.m_entries, partsEnd, mode, group.flags, context);
         }
     } while (++entry != end);
     return mode;
@@ -1618,7 +1618,7 @@ static unsigned int drawItem(const unsigned int *args)
 
 static const I3dWideKernel item20290(0x00220290, drawItem, 0, 0, -1, I3dWideKernel::AnyMemory);
 
-int func_00220290(I3dRenderStage *theStage, const I3rItem *theItem, int theMode, I3dRenderItemContext *theContext)
+int i3dRenderStageDrawItemImmediate(I3dRenderStage *theStage, const I3rItem *theItem, int theMode, I3dRenderItemContext *theContext)
 {
     unsigned int args[8] = {(unsigned int)theStage, (unsigned int)theItem, (unsigned int)theMode,
                             (unsigned int)theContext, 0, 0, 0, 0};
@@ -2157,13 +2157,13 @@ extern void i3dSendPacket(void *channel, void *packet);
 extern void i3dScratchpadTransfer(unsigned int channel);
 extern unsigned int i3dCheckStartup(const I3dWideKernel &, const unsigned int *);
 extern void func_00237178();
-extern int func_00237CC8();
-extern unsigned long long *func_0021F0D8(unsigned long long *);
+extern int i3dFlushDataCache();
+extern unsigned long long *i3dWriteVuStartupTag(unsigned long long *);
 
 static unsigned int buildVif1(const unsigned int *args)
 {
     unsigned long long *packet = (unsigned long long *)i3dAddress(args[0]);
-    unsigned long long *end = func_0021F0D8(packet);
+    unsigned long long *end = i3dWriteVuStartupTag(packet);
     return args[0] + (end - packet) * sizeof(*packet);
 }
 
@@ -2201,7 +2201,7 @@ struct StartupFrame {
 
 static unsigned int flushCache(const unsigned int *)
 {
-    return func_00237CC8();
+    return i3dFlushDataCache();
 }
 
 static const I3dWideKernel flush37CC8(0x00237CC8, flushCache, 0, 0);
@@ -2269,7 +2269,7 @@ static unsigned int startVu(const unsigned int *)
 static const I3dWideKernel startup21EB28(0x0021EB28, startVu, 0, 0, -1,
                                        I3dWideKernel::AnyMemory, i3dCheckStartup);
 
-int func_0021EB28()
+int i3dIsInitialized()
 {
     unsigned int args[8] = {};
     return startup21EB28.run(args);

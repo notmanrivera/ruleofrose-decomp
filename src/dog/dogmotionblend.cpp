@@ -9,9 +9,9 @@
 
 // Still asm (mw/i3d).
 extern "C" {
-float func_0022E958(void *theRoot);        // the motion's length in frames
-int func_0022B6F8(void *theRoot);           // its number of nodes
-void func_0022E960(void *theRoot, tag_I3mPosture_s *theOut, int theFlags, float theTime);   // as mw/i3d.h
+float i3mRootGetMotionFrameCount(void *theRoot);        // the motion's length in frames
+int i3mRootGetMotionNodeCount(void *theRoot);           // its number of nodes
+void i3mRootSamplePosture(void *theRoot, tag_I3mPosture_s *theOut, int theFlags, float theTime);   // as mw/i3d.h
 void func_0022F610(tag_I3mPosture_s *theOut, tag_I3mPosture_s *a, tag_I3mPosture_s *b, float theRatio);
 }
 
@@ -82,7 +82,7 @@ float DogMotionBlend::getTimeRatio()
     if (m_main.m_no >= 0) {
         ASSERT(m_main.m_no >= 0 && m_main.m_no < m_max_motion);
         ASSERT(m_motion[m_main.m_no].m_i3m_root);
-        float mf = func_0022E958(m_motion[m_main.m_no].m_i3m_root);
+        float mf = i3mRootGetMotionFrameCount(m_motion[m_main.m_no].m_i3m_root);
 
         ASSERT(mf >= 0.0f);
         if (m_main.m_time <= 0.0f) {
@@ -115,7 +115,7 @@ float DogMotionBlend::setTimeRatio(float theRatio)
 
         ASSERT(m_main.m_no >= 0 && m_main.m_no < m_max_motion);
         ASSERT(m_motion[m_main.m_no].m_i3m_root);
-        float mf = func_0022E958(m_motion[m_main.m_no].m_i3m_root);
+        float mf = i3mRootGetMotionFrameCount(m_motion[m_main.m_no].m_i3m_root);
 
         ASSERT(mf >= 0.0f);
         m_main.m_time = mf * theRatio;
@@ -138,7 +138,7 @@ float DogMotionBlend::getSubTimeRatio(int theNo)
     if (m_sub[theNo].m_no >= 0) {
         ASSERT(m_sub[theNo].m_no >= 0 && m_sub[theNo].m_no < m_max_motion);
         ASSERT(m_motion[m_sub[theNo].m_no].m_i3m_root);
-        float mf = func_0022E958(m_motion[m_sub[theNo].m_no].m_i3m_root);
+        float mf = i3mRootGetMotionFrameCount(m_motion[m_sub[theNo].m_no].m_i3m_root);
 
         ASSERT(mf >= 0.0f);
         if (m_sub[theNo].m_time <= 0.0f) {
@@ -237,7 +237,7 @@ int DogMotionBlend::update()
 
         ASSERT(m_main.m_no >= 0 && m_main.m_no < m_max_motion);
         ASSERT(m_motion[m_main.m_no].m_i3m_root);
-        float mf = func_0022E958(m_motion[m_main.m_no].m_i3m_root);
+        float mf = i3mRootGetMotionFrameCount(m_motion[m_main.m_no].m_i3m_root);
 
         ASSERT(mf >= 0.0f);
         float step = m_main.m_speed * m_speedRatio;
@@ -297,7 +297,7 @@ int DogMotionBlend::update()
 
         ASSERT(m_sub[i].m_no >= 0 && m_sub[i].m_no < m_max_motion);
         ASSERT(m_motion[m_sub[i].m_no].m_i3m_root);
-        float mf = func_0022E958(m_motion[m_sub[i].m_no].m_i3m_root);
+        float mf = i3mRootGetMotionFrameCount(m_motion[m_sub[i].m_no].m_i3m_root);
 
         ASSERT(mf >= 0.0f);
         if (m_sub[i].m_state == 0) {
@@ -393,7 +393,7 @@ int DogMotionBlend::updateOnce()
 
         ASSERT(m_main.m_no >= 0 && m_main.m_no < m_max_motion);
         ASSERT(m_motion[m_main.m_no].m_i3m_root);
-        float mf = func_0022E958(m_motion[m_main.m_no].m_i3m_root);
+        float mf = i3mRootGetMotionFrameCount(m_motion[m_main.m_no].m_i3m_root);
 
         ASSERT(mf >= 0.0f);
         if (mf == 0.0f) {
@@ -442,7 +442,7 @@ int DogMotionBlend::updateOnce()
 
         ASSERT(m_sub[i].m_no >= 0 && m_sub[i].m_no < m_max_motion);
         ASSERT(m_motion[m_sub[i].m_no].m_i3m_root);
-        float mf = func_0022E958(m_motion[m_sub[i].m_no].m_i3m_root);
+        float mf = i3mRootGetMotionFrameCount(m_motion[m_sub[i].m_no].m_i3m_root);
 
         ASSERT(mf >= 0.0f);
         if (m_sub[i].m_state == 0) {
@@ -526,11 +526,11 @@ int DogMotionBlend::getPosture(I3mPosture *thePosture)
 
 
         ASSERT((m_main.m_no >= 0) && (m_main.m_no < m_max_motion));
-        int maxnode = func_0022B6F8(m_motion[m_main.m_no].m_i3m_root);
+        int maxnode = i3mRootGetMotionNodeCount(m_motion[m_main.m_no].m_i3m_root);
 
 
         ASSERT(maxnode <= (((int)(sizeof(int)*8))*4));
-        func_0022E960(m_motion[m_main.m_no].m_i3m_root, thePosture, 0x111, m_main.m_time);
+        i3mRootSamplePosture(m_motion[m_main.m_no].m_i3m_root, thePosture, 0x111, m_main.m_time);
         for (int i = 0; i < 4; i++) {
             int no = m_sub[i].m_no;
             if (no < 0) {
@@ -555,7 +555,7 @@ int DogMotionBlend::getPosture(I3mPosture *thePosture)
 
             ASSERT(no >= 0 && no < m_max_motion);
             ASSERT(m_motion[no].m_i3m_root);
-            func_0022E960(m_motion[no].m_i3m_root, posture, 0x111, m_sub[i].m_time);
+            i3mRootSamplePosture(m_motion[no].m_i3m_root, posture, 0x111, m_sub[i].m_time);
             int bits = 0;
             for (int n = 0; n < maxnode; n++) {
                 if ((n & 0x1F) == 0) {

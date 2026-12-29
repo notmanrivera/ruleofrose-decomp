@@ -25,7 +25,7 @@ extern DogActor D_006FE6A0[];
 
 void *operator new(unsigned int size);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
-extern "C" int func_0022B3D8(void *, const char *);
+extern "C" int i3rRootGetNodeIndexByName(void *, const char *);
 
 extern "C" void norMainInit(NorMain *self, const NorInitParam *initParam)
 {

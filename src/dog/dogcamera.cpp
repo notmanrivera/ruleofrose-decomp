@@ -87,7 +87,7 @@ void DogCamera::moveTo(const DogVector &thePos, const DogVector &theRot, int the
 float (*DogCamera::getViewMatrix())[4]
 {
     transform();
-    func_00237678(m_view, m_mat);
+    i3dVuInvertAffineMatrix(m_view, m_mat);
     return m_view;
 }
 

@@ -535,14 +535,14 @@ extern "C" void movieDraw(RxMpegPlayer *self, I3dRenderStage *theStage)
     int image = movieGetPicture();
     movieIsOver(self);
     self->m_picture = image;
-    unsigned long long *pkt = func_00223378(theStage);
+    unsigned long long *pkt = i3dRenderStageOpenStagePacket(theStage);
     int colCount = width / 16;
     int rows = height / 16;
     int qwc = rows << 6;
-    pkt = func_0021B550(pkt, 0x50, ((long64)(base + yOfs) << 32) | ((long64)(width / 64) << 48));
-    pkt = func_0021B550(pkt, 0x52, ((long64)height << 32) | 0x10);
+    pkt = i3dPackGsRegWrite(pkt, 0x50, ((long64)(base + yOfs) << 32) | ((long64)(width / 64) << 48));
+    pkt = i3dPackGsRegWrite(pkt, 0x52, ((long64)height << 32) | 0x10);
     for (int i = 0; i < colCount; i++) {
-        pkt = func_0021B4D0(pkt, 4, 0x10, 0);
+        pkt = i3dPackDmaDirectGif(pkt, 4, 0x10, 0);
         pkt[0] = 0x1000000000008002ULL;
         pkt[1] = 0xE;
         pkt[2] = (long64)(i * 16) << 32;
@@ -550,10 +550,10 @@ extern "C" void movieDraw(RxMpegPlayer *self, I3dRenderStage *theStage)
         pkt[4] = 0;
         pkt[5] = 0x53;
         pkt[6] = (qwc | 0x8000) | 0x0800000000000000ULL;
-        pkt = func_0021B490(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
+        pkt = i3dPackDmaVifTag(pkt + 8, qwc & 0xFFFF, 0x30, image, 0, qwc | 0x50000000);
         image += rows << 10;
     }
-    func_00223398(theStage, pkt);
+    i3dRenderStageCloseStagePacket(theStage, pkt);
 }
 
 extern "C" void func_00181494(RxMpegPlayer *self) {

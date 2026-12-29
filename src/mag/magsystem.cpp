@@ -256,12 +256,12 @@ void MagSystem::init()
         0x12168, 0x10, 0x18, 0x60, 0x400, 0x400, 0x18, 0x20, 0x38
     };
     for (unsigned int i = 0; i < sizeof(size) / sizeof(size[0]); i++) {
-        if (size[i] != func_0021F1A8(i)) {
+        if (size[i] != i3dGetStructSize(i)) {
             // "Package version i3d_package_version 050121-stable-050826:
             // fatal error. A debug build or a library from another build
             // is linked into the release application. Fix the libraries
             // you link."
-            func_00237C68("\245\321\245\303\245\261\241\274\245\270\245\320\241\274\245\270\245\347\245\363"
+            i3dPrintf("\245\321\245\303\245\261\241\274\245\270\245\320\241\274\245\270\245\347\245\363"
                           " i3d_package_version 050121-stable-050826 : "
                           "\303\327\314\277\305\252\245\250\245\351\241\274\n"
                           "\245\352\245\352\241\274\245\271\310\307\244\316\245\242\245\327\245\352\245\261"
@@ -276,19 +276,19 @@ void MagSystem::init()
             }
         }
     }
-    if (!func_0021EB28()) {
+    if (!i3dIsInitialized()) {
 #ifdef TARGET_PS2
         m_packet = g_sysDrawPacketBuf;
-        func_0021F900(&m_draw, g_sysDrawPacketBuf, 0x35C000, 2);
+        i3dDrawInitDraw(&m_draw, g_sysDrawPacketBuf, 0x35C000, 2);
         m_info.m_packet_size = 0x1AE000;
 #else
         int packets = 0x35C000;
         m_packet = ror_packets(g_sysDrawPacketBuf, &packets);
-        func_0021F900(&m_draw, m_packet, packets, 2);
+        i3dDrawInitDraw(&m_draw, m_packet, packets, 2);
         m_info.m_packet_size = packets / 2;
 #endif
 #line 283
-        func_0021ED10(&m_draw, 0x158, 0xA8);
+        i3dDrawSetVramPartition(&m_draw, 0x158, 0xA8);
     }
 }
 
@@ -667,7 +667,7 @@ void MagSystem::term()
         g_bedMemory.free(m_packet);
         m_packet = 0;
     }
-    func_0021F8C8(&m_draw);
+    i3dDrawResetTextureCaches(&m_draw);
     for (int i = 0; i < 2; i++) {
         m_pad[i].close();
     }
@@ -934,7 +934,7 @@ void MagSystem::update()
     m_scene.render(&m_draw, &m_db, m_frame);
     m_scene.renderPostProcess();
     m_info.m_update_time = *T0_COUNT - start;
-    int r = func_0021F200(&m_draw);
+    int r = i3dDrawGetRemainingBytes(&m_draw);
     ASSERT(r != 0);
     endFrame();
     waitVSync();
@@ -947,7 +947,7 @@ void MagSystem::update()
 // 0x00118440
 void MagSystem::beginDraw()
 {
-    func_0021F6A0(&m_draw);
+    i3dDrawBeginFrame(&m_draw);
 }
 
 
@@ -1162,14 +1162,14 @@ void MagSystem::endFrame()
     // Scheduler barrier: without it, &m_draw is computed before the $ra
     // save; the game saves $ra first.
     asm volatile("" ::: "memory");
-    m_info.m_packet_used = func_0021F200(&m_draw);
-    m_info.m_trash_overrun = func_0021F250(&m_draw);
+    m_info.m_packet_used = i3dDrawGetRemainingBytes(&m_draw);
+    m_info.m_trash_overrun = i3dDrawGetOverrunBytes(&m_draw);
     ASSERT(m_info.m_trash_overrun == 0);
     BedMemoryInfo info;
     g_bedMemory.getInfo(&info, 0);
     m_info.m_max_free = info.m_maxFree;
     m_info.m_total_free = info.m_totalFree;
-    func_0021F760(&m_draw);
+    i3dDrawFinishFrame(&m_draw);
     if (m_store_image) {
         m_store_image = 0;
         sceGsSyncPath(0, 0);
@@ -1180,7 +1180,7 @@ void MagSystem::endFrame()
 // 0x001186F0
 void MagSystem::getPacketSize()
 {
-    int used = func_0021F200(&m_draw);
+    int used = i3dDrawGetRemainingBytes(&m_draw);
     int size = 0x1AE000;
     int rate = used / size;
 }
@@ -1223,7 +1223,7 @@ void MagSystem::waitVSync()
 void MagSystem::sendPacket()
 {
     sceGsSyncPath(0, 0);
-    sceDmaSend(m_dma, func_0021F1F8(&m_draw));
+    sceDmaSend(m_dma, i3dDrawGetDmaHead(&m_draw));
 }
 
 // 0x00118880

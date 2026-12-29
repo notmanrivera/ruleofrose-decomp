@@ -76,7 +76,7 @@ static int segmentContactCallback(I3cQuery *theQuery, void *, unsigned short *th
     }
     const char *name = 0;
     if (theQuery->m_group >= 0) {
-        name = func_0022C018(theQuery->m_root, theQuery->m_group);
+        name = i3cRootGetColliGroupName(theQuery->m_root, theQuery->m_group);
     }
     if (name) {
         for (int i = 0; i < 0x1C; i++) {
@@ -115,7 +115,7 @@ static int wallContactCallback(I3cQuery *theQuery, void *, unsigned short *theTr
         }
         const char *name = 0;
         if (theQuery->m_group >= 0) {
-            name = func_0022C018(theQuery->m_root, theQuery->m_group);
+            name = i3cRootGetColliGroupName(theQuery->m_root, theQuery->m_group);
         }
         if (name) {
             for (int i = 0; i < 0x1C; i++) {
@@ -271,7 +271,7 @@ float DogModel::collide(DogModelHit *theHit, const float *theFrom, const float *
     seg[7] = 0.0f;
     ASSERT(m_i3c_root);
     query.m_root = m_i3c_root;
-    int nNode = func_0022BFD8(m_i3c_root);
+    int nNode = i3cRootGetColliNodeCount(m_i3c_root);
     ASSERT(nNode >= 0);
 
     ASSERT(m_mat_model);
@@ -294,9 +294,9 @@ float DogModel::collide(DogModelHit *theHit, const float *theFrom, const float *
 
     ASSERT(nNode <= 64);
     for (int i = 0; i < nNode; i++) {
-        func_00237340(mat[i]);
+        i3dVuIdentityMatrix(mat[i]);
     }
-    func_00232508(&query, seg, mat);
+    i3cQueryQuerySegmentShape(&query, seg, mat);
     if (theHit->m_node < -1) {
         return -1.0f;
     }
@@ -360,7 +360,7 @@ float DogModel::collideSphere(DogModelHit *theHit, const float *thePos, float th
     sphere[3] = theRadius;
     ASSERT(m_i3c_root);
     query.m_root = m_i3c_root;
-    int nNode = func_0022BFD8(m_i3c_root);
+    int nNode = i3cRootGetColliNodeCount(m_i3c_root);
     ASSERT(nNode >= 0);
 
     ASSERT(m_mat_model);
@@ -380,9 +380,9 @@ float DogModel::collideSphere(DogModelHit *theHit, const float *thePos, float th
 
     ASSERT(nNode <= 64);
     for (int i = 0; i < nNode; i++) {
-        func_00237340(mat[i]);
+        i3dVuIdentityMatrix(mat[i]);
     }
-    func_002324B8(&query, sphere, mat);
+    i3cQueryQuerySphereShape(&query, sphere, mat);
     if (theHit->m_node < -1) {
         return -1.0f;
     }
@@ -445,7 +445,7 @@ float DogModel::getGroundY(const float *theFrom, const float *theTo)
     seg[7] = 0.0f;
     ASSERT(m_i3c_root);
     query.m_root = m_i3c_root;
-    int nNode = func_0022BFD8(m_i3c_root);
+    int nNode = i3cRootGetColliNodeCount(m_i3c_root);
     ASSERT(nNode >= 0);
 
     ASSERT(m_mat_model);
@@ -467,11 +467,11 @@ float DogModel::getGroundY(const float *theFrom, const float *theTo)
 
     ASSERT(nNode <= 64);
     for (int i = 0; i < nNode; i++) {
-        func_00237340(mat[i]);
+        i3dVuIdentityMatrix(mat[i]);
     }
     for (int g = -1; g < ng; g++) {
         query.m_group = g;
-        func_00232508(&query, seg, mat);
+        i3cQueryQuerySegmentShape(&query, seg, mat);
     }
     if (hit.m_node >= -1) {
         return hit.m_pos.m_y;
@@ -535,7 +535,7 @@ float DogModel::collideWall(const float *theFrom, const float *theTo, float theR
     seg[7] = 0.0f;
     ASSERT(m_i3c_root);
     query.m_root = m_i3c_root;
-    int nNode = func_0022BFD8(m_i3c_root);
+    int nNode = i3cRootGetColliNodeCount(m_i3c_root);
     ASSERT(nNode >= 0);
 
     ASSERT(m_mat_model);
@@ -561,9 +561,9 @@ float DogModel::collideWall(const float *theFrom, const float *theTo, float theR
 
     ASSERT(nNode <= 64);
     for (int i = 0; i < nNode; i++) {
-        func_00237340(mat[i]);
+        i3dVuIdentityMatrix(mat[i]);
     }
-    func_002325A8(&query, seg, mat);
+    i3cQueryCollideCapsule(&query, seg, mat);
     if (theHit->m_node < -1) {
         return -1.0f;
     }
@@ -696,7 +696,7 @@ void DogModel::getAttachedPos(u_long128 *thePos)
             float (*mat)[4][4] = ((DogModel *)parent)->getModelMatrix();
             float m[4][4];
             parent->transform();
-            func_002377D0(m, parent->m_mat, mat[m_attach_node]);
+            i3dVuMultiplyMatrix(m, parent->m_mat, mat[m_attach_node]);
             *thePos = *(u_long128 *)m[3];
         } else {
             parent->transform();
@@ -759,17 +759,17 @@ int DogModel::vfunc11(DogVector *theDir, DogVector *thePos)
 
             vecDirToRot(&d.m_x, &r.m_x);
             if (tilt) {
-                func_00237340(m_mat);
-                func_00237818(m_mat, m_mat, r.m_x);
+                i3dVuIdentityMatrix(m_mat);
+                i3dVuRotateX(m_mat, m_mat, r.m_x);
                 FUNC_00237830_T12(m_mat, r.m_y);
-                func_00237640(m_mat, m_mat, &m_pos.m_x);
-                func_00237640(m_mat, m_mat, &m_offsetPos.m_x);
+                i3dVuTranslateMatrix(m_mat, m_mat, &m_pos.m_x);
+                i3dVuTranslateMatrix(m_mat, m_mat, &m_offsetPos.m_x);
                 return 1;
             } else {
-                func_00237340(m_mat);
+                i3dVuIdentityMatrix(m_mat);
                 FUNC_00237830_T12(m_mat, r.m_y);
-                func_00237640(m_mat, m_mat, &m_pos.m_x);
-                func_00237640(m_mat, m_mat, &m_offsetPos.m_x);
+                i3dVuTranslateMatrix(m_mat, m_mat, &m_pos.m_x);
+                i3dVuTranslateMatrix(m_mat, m_mat, &m_offsetPos.m_x);
                 return 1;
             }
         }
@@ -786,14 +786,14 @@ int DogModel::vfunc11(DogVector *theDir, DogVector *thePos)
             y += DOG_PI2;
         }
         if (tilt) {
-            func_00237340(m_mat);
-            func_00237818(m_mat, m_mat, theDir->m_x);
+            i3dVuIdentityMatrix(m_mat);
+            i3dVuRotateX(m_mat, m_mat, theDir->m_x);
             FUNC_00237830_T3(m_mat, y);
-            func_00237640(m_mat, m_mat, &m_pos.m_x);
-            func_00237640(m_mat, m_mat, &m_offsetPos.m_x);
+            i3dVuTranslateMatrix(m_mat, m_mat, &m_pos.m_x);
+            i3dVuTranslateMatrix(m_mat, m_mat, &m_offsetPos.m_x);
             return 1;
         } else {
-            func_00237340(m_mat);
+            i3dVuIdentityMatrix(m_mat);
             FUNC_00237830_T4(m_mat, y);
             func_00237640_t4(m_mat, m_mat, &m_pos.m_x);
             func_00237640_t4(m_mat, m_mat, &m_offsetPos.m_x);
@@ -820,19 +820,19 @@ void DogModel::transform()
             m[2][1] = -1.0f;
             m[3][3] = 1.0f;
             if (changed) {
-                func_002377D0(m_local, m_local, m);
+                i3dVuMultiplyMatrix(m_local, m_local, m);
             }
-            func_002377D0(m_mat, ((DogModel *)m_parent)->m_mat_model[m_attach_node], m_local);
+            i3dVuMultiplyMatrix(m_mat, ((DogModel *)m_parent)->m_mat_model[m_attach_node], m_local);
             p = m_parent;
             p->transform();
-            func_002377D0(m_mat, p->m_mat, m_mat);
+            i3dVuMultiplyMatrix(m_mat, p->m_mat, m_mat);
             return;
         }
         p->transform();
-        func_002377D0(m_mat, p->m_mat, m_local);
+        i3dVuMultiplyMatrix(m_mat, p->m_mat, m_local);
         return;
     }
-    func_002372F0(m_mat, m_local);
+    i3dCopyMatrixRowsCopy(m_mat, m_local);
 }
 
 
@@ -920,7 +920,7 @@ void DogModel::vfunc12(void *theRenderStage, void *a, void *b)
 void DogModel::vfunc13(void *theRenderStage)
 {
     float m[4][4];
-    func_00237340(m);
+    i3dVuIdentityMatrix(m);
     ASSERT(I3D_OK == I3rRoot__CheckIdString( m_i3r_root ));
     i3dCallLocked(theRenderStage, m_i3r_root, 0, m, 0);
 }
@@ -1048,7 +1048,7 @@ void DogModel::setBillboard(int theMode)
 void DogModel::initMatrices()
 {
     if (isAlive() && !m_mat_local) {
-        int n = func_0022B370(m_i3r_root);
+        int n = i3rRootGetRootNodeCount(m_i3r_root);
         m_mat_local = (float (*)[4][4])g_bedMemory.alloc(n * (sizeof(float[4][4]) * 2 + sizeof(int)), -1);
         ASSERT(__null != m_mat_local);
         m_mat_model = m_mat_local + n;
@@ -1129,7 +1129,7 @@ short *DogModel::makeColliTbl()
         return 0;
     }
     ASSERT(m_colli_tbl == __null);
-    int n = func_0022BFD8(m_i3c_root);
+    int n = i3cRootGetColliNodeCount(m_i3c_root);
     m_colli_tbl = (short *)g_bedMemory.alloc(n * sizeof(short), -1);
 
 
@@ -1138,7 +1138,7 @@ short *DogModel::makeColliTbl()
 
     ASSERT(m_colli_tbl);
     for (int i = 0; i < n; i++) {
-        int node = func_0022B3D8(m_i3r_root, func_0022BFE0(m_i3c_root, i));
+        int node = i3rRootGetNodeIndexByName(m_i3r_root, i3cRootGetColliNodeName(m_i3c_root, i));
         // The entry's address is summed as an integer, index first.
         short *t = (short *)(i * sizeof(short) + (unsigned int)m_colli_tbl);
         if (node >= 0) {
@@ -1340,7 +1340,7 @@ int DogModel::vfunc15(void *theData, void *theA, void *theB)
     }
     m_i3c_root = theB;
     if (theB) {
-        if (func_0022BBA0(theB) != 0) {
+        if (i3cRootUnpack(theB) != 0) {
 
 
 
@@ -1354,7 +1354,7 @@ int DogModel::vfunc15(void *theData, void *theA, void *theB)
             return -1;
         }
         makeColliTbl();
-        func_0022C1D8(m_i3c_root, 1);
+        i3cRootSetColliEnabled(m_i3c_root, 1);
     }
     if (!m_mat_model) {
         initMatrices();
@@ -1440,7 +1440,7 @@ int DogModel::vfunc14(void *theTex, BedPfh *thePfh, int theA, int theB)
     if (thePfh->getNumFile() >= 3 && thePfh->getFileSize(2) > 0) {
         m_draw_root = thePfh->getFileTop(2);
         if (m_draw_root) {
-            func_0022B330((tag_I3rRoot_s *)m_draw_root);
+            i3rRootUnpackRoot((tag_I3rRoot_s *)m_draw_root);
         }
     }
     initMatrices();

@@ -19,7 +19,7 @@ struct SctCell;
 extern "C" float gamGetRadius(GamMan *, unsigned int, int *);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" int gamGetChrID(GamMan *, unsigned int oid) throw(); // nothrow here: see ASM_NOTHROW in ror.h
-extern "C" int func_0022B3D8(void *, const char *) throw();
+extern "C" int i3rRootGetNodeIndexByName(void *, const char *) throw();
 extern char D_002F1E10[];
 extern char D_002F1E20[];
 extern char D_002F1E30[];
@@ -38,7 +38,7 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *nodeName)
 {
     if (!theActor->m_i3r_root) ror_assert(D_002F1E10, 0x131, D_002F1E20);
     if (!nodeName) ror_assert(D_002F1E10, 0x131, D_002F1E30);
-    return func_0022B3D8(theActor->m_i3r_root, nodeName);
+    return i3rRootGetNodeIndexByName(theActor->m_i3r_root, nodeName);
 }
 extern const char *s_emyWeaponHitNodes[];
 extern "C" void fchrSetValue(FCHRstat *, int, void *);

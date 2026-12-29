@@ -43,9 +43,9 @@ void MagScene::removeTenkyu(int theNo)
 {
     MagTenkyu *s = &m_map[theNo].m_tenkyu;
     if (s->m_root) {
-        int n = func_0022B428(s->m_root);
+        int n = i3rRootGetRootTexCount(s->m_root);
         for (int i = 0; i < n; i++) {
-            const char *psz = func_0022B438(s->m_root, i);
+            const char *psz = i3rRootGetRootTexName(s->m_root, i);
 
 
 

@@ -3289,15 +3289,15 @@ extern "C" void mnuMovieDraw(MnuMovie *self, int renderStage)
         if (player->m_playing == 1) {
             movieDraw(player, (I3dRenderStage *)renderStage);
         }
-        pkt = func_0021B550(func_002233E8((I3dRenderStage *)renderStage), 0x42, 0x44);
-        pos0 = func_0021C940(0x7000, 0x7200, 0x80000);
-        pos1 = func_0021C940(0x9000, 0x7600, 0x80000);
-        rgba = func_0021C8C8(0, 0, 0, 0x80, 1.0f);
-        pkt = func_0021C140(pkt, pos0, pos1, rgba);
-        pos0 = func_0021C940(0x7000, 0x8A00, 0x80000);
-        pos1 = func_0021C940(0x9000, 0x8E00, 0x80000);
-        rgba = func_0021C8C8(0, 0, 0, 0x80, 1.0f);
-        func_00223408((I3dRenderStage *)renderStage, func_0021C140(pkt, pos0, pos1, rgba));
+        pkt = i3dPackGsRegWrite(i3dRenderStageOpenFrontPacket((I3dRenderStage *)renderStage), 0x42, 0x44);
+        pos0 = i3dPackXyzWord(0x7000, 0x7200, 0x80000);
+        pos1 = i3dPackXyzWord(0x9000, 0x7600, 0x80000);
+        rgba = i3dPackRgbaqWord(0, 0, 0, 0x80, 1.0f);
+        pkt = i3dPackSpriteFlatRaw(pkt, pos0, pos1, rgba);
+        pos0 = i3dPackXyzWord(0x7000, 0x8A00, 0x80000);
+        pos1 = i3dPackXyzWord(0x9000, 0x8E00, 0x80000);
+        rgba = i3dPackRgbaqWord(0, 0, 0, 0x80, 1.0f);
+        i3dRenderStageCloseFrontPacket((I3dRenderStage *)renderStage, i3dPackSpriteFlatRaw(pkt, pos0, pos1, rgba));
     }
 }
 

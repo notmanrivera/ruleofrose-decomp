@@ -465,7 +465,7 @@ extern "C" int addMap__8MagSceneP7I3dDrawiii(MagScene *self, I3dDraw *theDraw, i
     self->makeAmbientSet();
     sceneResetForMap(self);
     // FILLER, ours, not the game's: it has no effect. The order of the last
-    // func_0021A828 call's arguments shows that the original used &radius
+    // i3rRootGetClipSphere call's arguments shows that the original used &radius
     // again after it, in something that left no code; this stands in for that
     // unknown statement so that the bytes match (accepted by the project's
     // owner, 2026-12-24). Replace it if the real one is ever found.

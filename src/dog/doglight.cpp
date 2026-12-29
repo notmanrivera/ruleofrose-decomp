@@ -9,7 +9,7 @@ extern BedMemory g_bedMemory;     // the global heap
 // 0x00112B08: no lights, every type on.
 void DogLight::init()
 {
-    func_0021AC80(&m_list);
+    i3dRenderDataClearLights(&m_list);
     // In do { } while (0), maybe a macro in the original: its loop notes
     // keep the scheduler from moving the stores below ahead of these.
     do {

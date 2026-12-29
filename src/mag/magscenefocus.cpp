@@ -47,34 +47,34 @@ extern "C" void tenkyuInitMotion(MagScene *scene, MagTenkyu *tenkyu, void *motDa
 
     int i;
     for (i = 0; i < tenkyu->m_num; i++) {
-        const char *name = func_0022B730(motData, (unsigned short)i);
+        const char *name = i3mRootGetMotionNodeName(motData, (unsigned short)i);
         if (!name) {
             assign[i + 1] = -1;
         } else {
-            int idx = func_0022B3D8(tenkyu->m_root, name);
+            int idx = i3rRootGetNodeIndexByName(tenkyu->m_root, name);
             assign[i + 1] = (idx >= 0) ? (short)idx : (short)-1;
         }
     }
 
-    func_0021A700(tenkyu->m_root, localMat);
-    func_0022E960(motData, posture, 0x111, 0.0f);
+    i3rRootCopyLocalMatrices(tenkyu->m_root, localMat);
+    i3mRootSamplePosture(motData, posture, 0x111, 0.0f);
     func_0022F7A0(posture, localMat, assign);
-    func_0021A760(tenkyu->m_root, tenkyu->m_mat, localMat);
+    i3rRootComposeModelMatrices(tenkyu->m_root, tenkyu->m_mat, localMat);
 
-    float dur = func_0022E958(motData);
+    float dur = i3mRootGetMotionFrameCount(motData);
     dur += dur;
-    func_0022E960(motData, posture, 0x111, dur);
+    i3mRootSamplePosture(motData, posture, 0x111, dur);
     func_0022F7A0(posture, localMat, assign);
-    func_0021A760(tenkyu->m_root, modelMat, localMat);
+    i3rRootComposeModelMatrices(tenkyu->m_root, modelMat, localMat);
 
     for (i = 0; i < tenkyu->m_num; i++) {
         float startUp[4];
         float endUp[4];
         float cross[4];
-        func_002375D8(startUp, tenkyu->m_mat[i][1]);
-        func_002375D8(endUp, modelMat[i][1]);
-        func_00237560(cross, startUp, endUp);
-        tenkyu->m_speed[i] = calcAngleSpeed(acosf(func_00237580(startUp, endUp)), cross[1], dur);
+        i3dVuNormalizeVector(startUp, tenkyu->m_mat[i][1]);
+        i3dVuNormalizeVector(endUp, modelMat[i][1]);
+        i3dVuCrossVector(cross, startUp, endUp);
+        tenkyu->m_speed[i] = calcAngleSpeed(acosf(i3dVecDot(startUp, endUp)), cross[1], dur);
     }
     g_bedMemory.free(buf);
 }
@@ -84,7 +84,7 @@ extern "C" void sceneTurnTenkyu(MagScene *scene)
     MagSceneMapModels *obj = scene->m_map;
     for (int i = 0; i < 4; i++, obj++) {
         for (int j = 0; j < obj->m_tenkyu.m_num; j++) {
-            func_00237830(obj->m_tenkyu.m_mat[j], obj->m_tenkyu.m_mat[j], obj->m_tenkyu.m_speed[j]);
+            i3dVuRotateY(obj->m_tenkyu.m_mat[j], obj->m_tenkyu.m_mat[j], obj->m_tenkyu.m_speed[j]);
         }
     }
 }
@@ -102,27 +102,27 @@ extern "C" void sceneDrawTenkyu(MagScene *scene, I3dDraw *draw)
         return;
     }
 
-    I3dRenderStage *stage = func_0021F7E0(draw, 490.0f);
+    I3dRenderStage *stage = i3dDrawCreateStage(draw, 490.0f);
     I3dLightList light;
     memset(&light, 0, sizeof(light));
     light.m_ambient.m_color[2] = light.m_ambient.m_color[1] = light.m_ambient.m_color[0] = 1.0f;
-    func_00223240(stage, func_0021B148(draw, &light));
+    i3dRenderStageSetLightState(stage, i3dDrawCreateLightState(draw, &light));
 
     MagViewParam view = scene->m_view;
     view.m_farClip = 100000.0f;
     view.m_scrZNear = view.m_scrZFar = 0.0f;
     DogCamera *cam = &scene->m_camera;
-    func_00223260(stage, func_00226C58(draw, &view, cam->getViewMatrix()));
+    i3dRenderStageSetViewState(stage, i3dDrawBuildPerspectiveView(draw, &view, cam->getViewMatrix()));
 
-    unsigned long long *pkt = func_00223378(stage);
-    pkt = func_0021B550(pkt, 0x42, 0x44ULL);
-    pkt = func_0021B550(pkt, 0x4A, 0ULL);
-    pkt = func_0021B550(pkt, 0x08, 0ULL);
-    pkt = func_0021B550(pkt, 0x47, 0x13001ULL);
-    func_00223398(stage, pkt);
+    unsigned long long *pkt = i3dRenderStageOpenStagePacket(stage);
+    pkt = i3dPackGsRegWrite(pkt, 0x42, 0x44ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x4A, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x08, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x13001ULL);
+    i3dRenderStageCloseStagePacket(stage, pkt);
 
     float mat[4][4];
-    func_00237340(mat);
+    i3dVuIdentityMatrix(mat);
     float *dst = mat[3];
     // Pin to $f0 so the three component copies stay serialized like the game's
     // lwc1/swc1 pairs and sched2 fills the last load delay slot with mat[3][1] = 0.
@@ -152,7 +152,7 @@ extern "C" unsigned long long *packTexturedQuad(unsigned long long *packet, int 
     register int regPosX0 PS2_REG("$22") = posX0;
     register int regTexU1 PS2_REG("$23") = texU1;
     register long long regPosXY1 PS2_REG("$21") = posX1;
-    MagSceneFocusGif *gifPkt = (MagSceneFocusGif *)func_0021B4D0(packet, 4, 0x10, 0);
+    MagSceneFocusGif *gifPkt = (MagSceneFocusGif *)i3dPackDmaDirectGif(packet, 4, 0x10, 0);
     long long posY1Hi = (long long)posY1 << 16;
     gifPkt->m_prim = ((long long)regTexReg << 6) | 0x116;
     gifPkt->m_v0 = (long long)texU0 | ((long long)texV0 << 16);
@@ -290,22 +290,22 @@ extern "C" void sceneDrawFocus(MagScene *scene, I3dDraw *draw, int flags)
 
 extern "C" void focusCopyPicture(MagScene *scene, I3dDraw *draw, int fbFlags)
 {
-    I3dRenderStage *stage = func_0021F7E0(draw, scene->m_focus.m_zbias + 860.0f);
+    I3dRenderStage *stage = i3dDrawCreateStage(draw, scene->m_focus.m_zbias + 860.0f);
     scene->m_focus.m_zbias += 0.01f;
-    unsigned long long *pkt = func_00223298(stage, 0.0f);
-    pkt = func_0021B550(pkt, 0x4C, 0x40138ULL);
-    pkt = func_0021B550(pkt, 0x18, 0ULL);
-    pkt = func_0021B550(pkt, 6, (((unsigned int)(fbFlags << 13) >> 8) | 0x24020000U) | ((unsigned long long)0x9000 << 18));
-    pkt = func_0021B550(pkt, 0x3F, 0ULL);
-    pkt = func_0021B550(pkt, 8, 5ULL);
-    pkt = func_0021B550(pkt, 0x4A, 1ULL);
-    pkt = func_0021B550(pkt, 1, 0x80808080ULL);
-    pkt = func_0021B550(pkt, 0x14, 0x60ULL);
-    pkt = func_0021B550(pkt, 0x47, 0x31001ULL);
-    pkt = func_0021B550(pkt, 0x42, 0ULL);
+    unsigned long long *pkt = i3dRenderStageOpenSortedColorPacket(stage, 0.0f);
+    pkt = i3dPackGsRegWrite(pkt, 0x4C, 0x40138ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x18, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 6, (((unsigned int)(fbFlags << 13) >> 8) | 0x24020000U) | ((unsigned long long)0x9000 << 18));
+    pkt = i3dPackGsRegWrite(pkt, 0x3F, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 8, 5ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x4A, 1ULL);
+    pkt = i3dPackGsRegWrite(pkt, 1, 0x80808080ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x14, 0x60ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x31001ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x42, 0ULL);
     pkt = packTexturedQuad(pkt, 1, 0, 0, 0x2000, 0x1C00, 0, 0, 0x1000, 0x1000);
-    pkt = func_0021B550(pkt, 0x4A, 0ULL);
-    func_002232F0(stage, pkt);
+    pkt = i3dPackGsRegWrite(pkt, 0x4A, 0ULL);
+    i3dRenderStageCloseColorPacket(stage, pkt);
 }
 
 #include "mw/i3dpacket.h"
@@ -319,14 +319,14 @@ extern "C" void focusDrawPicture(MagScene *scene, I3dDraw *draw, int gsFlags, fl
 {
     __PTRDIFF_TYPE__ cam = (__PTRDIFF_TYPE__)scene->getCamera();     // held as a number: the matrix copy stays in order
     void *viewParam = &scene->m_view;
-    I3dRenderStage *stage = func_0021F7E0(draw, scene->m_focus.m_zbias + 860.0f);
+    I3dRenderStage *stage = i3dDrawCreateStage(draw, scene->m_focus.m_zbias + 860.0f);
     scene->m_focus.m_zbias += 0.01f;
 
-    I3dViewState *view = func_00226C58(draw, viewParam, ((DogCamera *)cam)->getViewMatrix());
+    I3dViewState *view = i3dDrawBuildPerspectiveView(draw, viewParam, ((DogCamera *)cam)->getViewMatrix());
     if (!view) {
         ror_assert("mag/magscenefocus.cpp", 0x1F0, "view");
     }
-    func_00223260(stage, view);
+    i3dRenderStageSetViewState(stage, view);
 
     {
         I3dLightList light;
@@ -335,11 +335,11 @@ extern "C" void focusDrawPicture(MagScene *scene, I3dDraw *draw, int gsFlags, fl
         light.m_ambient.m_color[1] = 1.0f;
         light.m_ambient.m_color[2] = 1.0f;
         light.m_ambient.m_color[3] = 1.0f;
-        I3dLightState *lstate = func_0021B148(draw, &light);
+        I3dLightState *lstate = i3dDrawCreateLightState(draw, &light);
         if (!lstate) {
             ror_assert("mag/magscenefocus.cpp", 0x1FF, "light");
         }
-        func_00223240(stage, lstate);
+        i3dRenderStageSetLightState(stage, lstate);
     }
 
     int texId;
@@ -354,23 +354,23 @@ extern "C" void focusDrawPicture(MagScene *scene, I3dDraw *draw, int gsFlags, fl
         nodeArgs.unk0C = 0;
         nodeArgs.unk10 = 0;
         nodeArgs.unk14 = 0;
-        node = func_00223558(stage, &nodeArgs);
+        node = i3dRenderStageReserveRenderNode(stage, &nodeArgs);
     }
-    func_00223228(stage, node);
+    i3dRenderStageSetRenderNode(stage, node);
 
-    unsigned long long *pkt = func_00223298(stage, 1.0f);
-    pkt = func_0021B550(pkt, 0x4C, (unsigned int)(gsFlags | 0x80000));
-    pkt = func_0021B550(pkt, 0x18, 0x720000007000ULL);
-    pkt = func_0021B550(pkt, 0x3F, 0ULL);
-    pkt = func_0021B550(pkt, 0x08, 5ULL);
-    pkt = func_0021B550(pkt, 0x47, 0x5000DULL);
-    pkt = func_0021B550(pkt, 0x42, 0x44ULL);
-    pkt = func_0021B5A0(pkt, stage);
-    pkt = func_0021B4F8(pkt, func_0021B260(node, 0));
-    pkt = func_0021E5A0(pkt, stage, 1);
+    unsigned long long *pkt = i3dRenderStageOpenSortedColorPacket(stage, 1.0f);
+    pkt = i3dPackGsRegWrite(pkt, 0x4C, (unsigned int)(gsFlags | 0x80000));
+    pkt = i3dPackGsRegWrite(pkt, 0x18, 0x720000007000ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x3F, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x08, 5ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x5000DULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x42, 0x44ULL);
+    pkt = i3dPackViewDmaCall(pkt, stage);
+    pkt = i3dPackDmaRefGif(pkt, i3dRenderNodeGetPacketSlot(node, 0));
+    pkt = i3dEmitStageStateUnpack(pkt, stage, 1);
 
     MagSceneFocusVec4 uvRect = { 0.0f, 0.0f, 1.0f, 1.0f };
-    pkt = func_0021E488(pkt, &uvRect.x);
+    pkt = i3dWriteVuVectorUnpack(pkt, &uvRect.x);
 
     ((DogCamera *)cam)->transform();
 
@@ -378,18 +378,18 @@ extern "C" void focusDrawPicture(MagScene *scene, I3dDraw *draw, int gsFlags, fl
     MagSceneFocusMat mat = *(const MagSceneFocusMat *)((DogCamera *)cam)->m_mat;
     MagSceneFocusVec4 scale = { 1.0f, 1.0f, 1.0f, 1.0f };
     MagSceneFocusVec4 color = { 1.0f, 1.0f, 1.0f, scene->m_focus.m_strength };
-    func_00237360(pos, mat.m[2], fparg0);
-    func_002373D8(pos, pos, mat.m[3]);
+    i3dVuScaleVector(pos, mat.m[2], fparg0);
+    i3dVuAddVector(pos, pos, mat.m[3]);
     pos[3] = 1.0f;
 
     scale.x = ((scene->m_view.m_maxX - scene->m_view.m_minX) * fparg0) / scene->m_view.m_dist;
     scale.y = ((scene->m_view.m_maxY - scene->m_view.m_minY) * fparg0) / scene->m_view.m_dist;
 
-    func_00237A40(mat.m, mat.m, &scale.x);
-    pkt = func_0021E428(pkt, mat.m);
-    pkt = func_0021E690(pkt, (const u_long128 *)pos, (const u_long128 *)&color);
-    pkt = func_0021E688(pkt);
-    func_002232F0(stage, pkt);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &scale.x);
+    pkt = i3dWriteVuMatrixUnpack(pkt, mat.m);
+    pkt = i3dWriteVuTwoVectors(pkt, (const u_long128 *)pos, (const u_long128 *)&color);
+    pkt = i3dKeepPacketCursor(pkt);
+    i3dRenderStageCloseColorPacket(stage, pkt);
 }
 
 extern "C" int strFindStr(const char *haystack, const char *needle)

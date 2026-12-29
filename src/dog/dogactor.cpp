@@ -2829,7 +2829,7 @@ float DogActor::getMotionLength(int theID)
 
     ASSERT(n>=0 && n < m_max_motion);
     ASSERT(m_motion_data[n].m_i3m_root);
-    return func_0022E958(m_motion_data[n].m_i3m_root);
+    return i3mRootGetMotionFrameCount(m_motion_data[n].m_i3m_root);
 }
 
 // 0x0010D1D0: plays the motion with id theID. Flag 1: not if it already
@@ -3384,11 +3384,11 @@ int DogActor::blendPosture(int theStep)
         float *rot = m_posture[m_control_node].m_elems + 4;
         DogVector q;
         if (m_control_node_flg == 0) {
-            func_00231198((float *)&q, (float *)&m_control_rot);
-            func_00230470(rot, (float *)&q, rot);
+            i3dEulerToQuat((float *)&q, (float *)&m_control_rot);
+            i3dMultiplyQuat(rot, (float *)&q, rot);
             func_00230660(rot, rot);
         } else {
-            func_00231198(rot, (float *)&m_control_rot);
+            i3dEulerToQuat(rot, (float *)&m_control_rot);
             func_00230660(rot, rot);
         }
     }
@@ -4064,7 +4064,7 @@ void DogActor::setControlRot(const DogVector &theV)
 void DogActor::vfunc17(float (*theOut)[4], int theNode)
 {
     ASSERT(m_mat_model);
-    func_002377D0(theOut, m_mat, m_mat_model[theNode]);
+    i3dVuMultiplyMatrix(theOut, m_mat, m_mat_model[theNode]);
 }
 
 
@@ -4089,7 +4089,7 @@ void DogActor::vfunc18(DogVector &theOut, int theNode)
 {
     ASSERT(m_mat_model);
     float m[4][4];
-    func_002377D0(m, m_mat, m_mat_model[theNode]);
+    i3dVuMultiplyMatrix(m, m_mat, m_mat_model[theNode]);
     theOut = *(DogVector *)m[3];
 }
 

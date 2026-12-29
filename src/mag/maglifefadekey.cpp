@@ -150,11 +150,11 @@ extern "C" void render__12MagLifeFaderP20tag_I3dRenderStage_s(MagFader *self, I3
         return;
     }
 
-    unsigned long long *pkt = func_0021B550(func_00223298(renderStage, 0.0f), 0x42, 0x44);
-    unsigned long long p0 = func_0021C940(0x7000, 0x7200, 0x80000);
-    unsigned long long p1 = func_0021C940(0x9000, 0x8E00, 0x80000);
+    unsigned long long *pkt = i3dPackGsRegWrite(i3dRenderStageOpenSortedColorPacket(renderStage, 0.0f), 0x42, 0x44);
+    unsigned long long p0 = i3dPackXyzWord(0x7000, 0x7200, 0x80000);
+    unsigned long long p1 = i3dPackXyzWord(0x9000, 0x8E00, 0x80000);
     int c = self->m_color;
-    func_002232F0(renderStage, func_0021C140(pkt, p0, p1, func_0021C8C8(c, c, c, alpha, 1.0f)));
+    i3dRenderStageCloseColorPacket(renderStage, i3dPackSpriteFlatRaw(pkt, p0, p1, i3dPackRgbaqWord(c, c, c, alpha, 1.0f)));
 }
 
 extern "C" void __18MagLifeFadeKeyHole(MagFadeKeyHole *self)

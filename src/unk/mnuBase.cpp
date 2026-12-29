@@ -239,27 +239,27 @@ extern "C" void mnuBaseBeginDraw(MnuBase *self, I3dRenderStage *stage)
         self->m_projW = self->m_projW * 0.75f;
     }
 #endif
-    func_00237340(mat.m);
+    i3dVuIdentityMatrix(mat.m);
     long long camPosLo = reinterpret_cast<const Mat64 *>(self->m_camMat)->q[6];
     long long camPosHi = reinterpret_cast<const Mat64 *>(self->m_camMat)->q[7];
     mat.s.r3.p[0] = camPosLo;
     mat.s.r3.p[1] = camPosHi;
     float farClip = projection->m_farClip;
     mat.s.r3.f[2] += farClip;
-    func_002377D0(self->m_camMat, mat.m, self->m_camMat);
+    i3dVuMultiplyMatrix(self->m_camMat, mat.m, self->m_camMat);
     self->vfunc07((int)stage);
-    pktStart = func_00223298(stage, 0.0f);
+    pktStart = i3dRenderStageOpenSortedColorPacket(stage, 0.0f);
     self->m_pkt = pktStart;
-    pktStage = func_0021B5A0(pktStart, stage);
+    pktStage = i3dPackViewDmaCall(pktStart, stage);
     self->m_pkt = pktStage;
-    pktHdr = func_0021B550(pktStage, 0x47, 0x5000D);
+    pktHdr = i3dPackGsRegWrite(pktStage, 0x47, 0x5000D);
     self->m_pkt = pktHdr;
-    self->m_pkt = func_0021E5A0(pktHdr, stage, 1);
+    self->m_pkt = i3dEmitStageStateUnpack(pktHdr, stage, 1);
 }
 
 extern "C" void mnuBaseEndDraw(MnuBase *self, I3dRenderStage *stage)
 {
-    func_002232F0(stage, func_0021E688(self->m_pkt));
+    i3dRenderStageCloseColorPacket(stage, i3dKeepPacketCursor(self->m_pkt));
     self->m_pkt = 0;
     self->m_renderNode = 0;
 }
@@ -294,14 +294,14 @@ extern "C" void mnuBase__vfunc_07(MnuBase *self, I3dRenderStage *stage)
     drawArg.unk0C = 0;
     drawArg.unk10 = 0;
     drawArg.unk14 = 0;
-    I3dRenderNode *renderNode = func_00223558(stage, (const Arg223558 *)&drawArg);
+    I3dRenderNode *renderNode = i3dRenderStageReserveRenderNode(stage, (const Arg223558 *)&drawArg);
     self->m_renderNode = renderNode;
-    func_00223228(stage, renderNode);
+    i3dRenderStageSetRenderNode(stage, renderNode);
 }
 
 extern "C" void mnuBaseSetTexture(MnuBase *self, int texIdx)
 {
-    self->m_pkt = func_0021B4F8(self->m_pkt, func_0021B260(self->m_renderNode, self->m_texSlots[texIdx].m_texSlot));
+    self->m_pkt = i3dPackDmaRefGif(self->m_pkt, i3dRenderNodeGetPacketSlot(self->m_renderNode, self->m_texSlots[texIdx].m_texSlot));
 }
 
 extern "C" void mnuBaseDrawQuad(MnuBase *self, float x, float y, const MnuQuad *quad)
@@ -314,19 +314,19 @@ extern "C" void mnuBaseDrawQuad(MnuBase *self, float x, float y, const MnuQuad *
     UtlVector vecU;
     UtlVector vecV;
 
-    func_00237340(mat);
+    i3dVuIdentityMatrix(mat);
 
     if (quad->m_rot == 0.0f) {
         mat[3][0] = self->m_projW * (((x - quad->m_x) + (quad->m_w * 0.5f)) - 256.0f) / 512.0f;
         mat[3][1] = (self->m_projH * (((y - quad->m_y) + (quad->m_h * 0.5f)) - 224.0f)) / 448.0f;
-        func_002377D0(mat, mat, self->m_camMat);
+        i3dVuMultiplyMatrix(mat, mat, self->m_camMat);
         vec.x = self->m_projW * quad->m_w / 512.0f;
         vec.y = (self->m_projH * quad->m_h) / 448.0f;
         vec.z = 1.0f;
-        func_00237A78(mat, mat, &vec.x);
-        self->m_pkt = func_0021E488(self->m_pkt, quad->m_uv);
-        self->m_pkt = func_0021E428(self->m_pkt, mat);
-        self->m_pkt = func_0021E690(self->m_pkt, (const u_long128 *)mat[3], (const u_long128 *)quad->m_color);
+        i3dVuScaleMatrixAxes(mat, mat, &vec.x);
+        self->m_pkt = i3dWriteVuVectorUnpack(self->m_pkt, quad->m_uv);
+        self->m_pkt = i3dWriteVuMatrixUnpack(self->m_pkt, mat);
+        self->m_pkt = i3dWriteVuTwoVectors(self->m_pkt, (const u_long128 *)mat[3], (const u_long128 *)quad->m_color);
     } else {
         vec.x = quad->m_w;
         vec.y = 0.0f;
@@ -348,10 +348,10 @@ extern "C" void mnuBaseDrawQuad(MnuBase *self, float x, float y, const MnuQuad *
         pos.y = y + vec.y;
         mnuBaseScreenToPlane(self, &pos.x, &pos.x);
 
-        func_00237848(mat, mat, quad->m_rot);
+        i3dVuRotateZ(mat, mat, quad->m_rot);
         mat[3][0] = pos.x;
         mat[3][1] = pos.y;
-        func_002377D0(mat, mat, self->m_camMat);
+        i3dVuMultiplyMatrix(mat, mat, self->m_camMat);
 
         vec.x = vecU.x;
         vec.y = vecU.y;
@@ -359,10 +359,10 @@ extern "C" void mnuBaseDrawQuad(MnuBase *self, float x, float y, const MnuQuad *
         vec.x = vecV.x;
         vec.y = vecV.y;
         scale.y = vecLength3(&vec.x);
-        func_00237A78(mat, mat, &scale.x);
-        self->m_pkt = func_0021E488(self->m_pkt, quad->m_uv);
-        self->m_pkt = func_0021E428(self->m_pkt, mat);
-        self->m_pkt = func_0021E690(self->m_pkt, (const u_long128 *)mat[3], (const u_long128 *)quad->m_color);
+        i3dVuScaleMatrixAxes(mat, mat, &scale.x);
+        self->m_pkt = i3dWriteVuVectorUnpack(self->m_pkt, quad->m_uv);
+        self->m_pkt = i3dWriteVuMatrixUnpack(self->m_pkt, mat);
+        self->m_pkt = i3dWriteVuTwoVectors(self->m_pkt, (const u_long128 *)mat[3], (const u_long128 *)quad->m_color);
     }
 }
 
@@ -375,9 +375,9 @@ extern "C" void mnuBaseDrawModel(MnuBase *self, int stage, const float *pos, con
             long long p[2];
         } s;
     } mat;
-    func_00237340(mat.m);
-    func_002378B0(mat.m, mat.m, rot);
-    func_00237A40(mat.m, mat.m, scale);
+    i3dVuIdentityMatrix(mat.m);
+    i3dVuRotateZxy(mat.m, mat.m, rot);
+    i3dVuScaleMatrixAll(mat.m, mat.m, scale);
     long long posLo = reinterpret_cast<const long long *>(pos)[0];
     long long posHi = reinterpret_cast<const long long *>(pos)[1];
     mat.s.p[0] = posLo;
@@ -400,10 +400,10 @@ extern "C" void mnuBaseDrawModelMatrix(MnuBase *self, int stage, float (*mat)[4]
     posture = model->m_posture;
     anim = &self->m_animSlots[animIdx];
     animBuf = anim->m_buf;
-    func_0022E960(reinterpret_cast<void *>(animBuf), reinterpret_cast<tag_I3mPosture_s *>(posture), 0x111, (func_0022E958(reinterpret_cast<void *>(animBuf)) * (float)frame) / (float)anim->m_len);
+    i3mRootSamplePosture(reinterpret_cast<void *>(animBuf), reinterpret_cast<tag_I3mPosture_s *>(posture), 0x111, (i3mRootGetMotionFrameCount(reinterpret_cast<void *>(animBuf)) * (float)frame) / (float)anim->m_len);
     func_0022F7A0(reinterpret_cast<tag_I3mPosture_s *>(model->m_posture),
                    reinterpret_cast<void *>(model->m_localMat), reinterpret_cast<short *>(model->m_nodeTbl));
-    func_0021A760(model->m_data, reinterpret_cast<const void *>(model->m_worldMat),
+    i3rRootComposeModelMatrices(model->m_data, reinterpret_cast<const void *>(model->m_worldMat),
                   reinterpret_cast<const void *>(model->m_localMat));
     i3dCallLocked(reinterpret_cast<void *>(stage), model->m_data, reinterpret_cast<void *>(model->m_worldMat), mat, 0);
 }
@@ -515,19 +515,19 @@ extern "C" void mnuBaseStepLoading(MnuBase *self)
                 case 1: {
                     MnuModelSlot *model = &self->m_models[slot->m_slotIdx];
                     model->m_data = (char *)slot->m_buf;
-                    func_0022B330((tag_I3rRoot_s *)model->m_data);
+                    i3rRootUnpackRoot((tag_I3rRoot_s *)model->m_data);
                     model->m_size = slot->m_size;
-                    int nodeCount = func_0022B370((tag_I3rRoot_s *)model->m_data);
+                    int nodeCount = i3rRootGetRootNodeCount((tag_I3rRoot_s *)model->m_data);
                     model->allocBuffers(nodeCount);
-                    func_0021A5B0((tag_I3rRoot_s *)model->m_data, self->m_texInfo->m_tex_info, self->m_texInfo->m_num_tex);
-                    func_0021A700((tag_I3rRoot_s *)model->m_data, (void *)model->m_localMat);
+                    i3rRootAssignTextures((tag_I3rRoot_s *)model->m_data, self->m_texInfo->m_tex_info, self->m_texInfo->m_num_tex);
+                    i3rRootCopyLocalMatrices((tag_I3rRoot_s *)model->m_data, (void *)model->m_localMat);
                     break;
                 }
                 case 2: {
                     MnuAnimSlot *anim = &self->m_animSlots[slot->m_slotIdx];
                     anim->m_buf = slot->m_buf;
-                    func_0022B518((void *)anim->m_buf);
-                    anim->m_len = (int)(func_0022E958((void *)anim->m_buf) * 30.0f);
+                    i3mRootUnpackMotion((void *)anim->m_buf);
+                    anim->m_len = (int)(i3mRootGetMotionFrameCount((void *)anim->m_buf) * 30.0f);
                     break;
                 }
                 case 4: {
@@ -693,13 +693,13 @@ extern "C" void mnuBaseBindAnim(MnuBase *self, int modelIdx, int animIdx)
     animOff = animIdx << 4;
     anim = (MnuAnimSlot *)((char *)self->m_animSlots + animOff);
     model = (MnuModelSlot *)((char *)self->m_models + modelOff);
-    nodeCount = func_0022B6F8((void *)anim->m_buf);
+    nodeCount = i3mRootGetMotionNodeCount((void *)anim->m_buf);
     *(short *)model->m_nodeTbl = nodeCount;
     if (nodeCount > 0) {
         do {
             short *out;
-            nodeIdx = func_0022B3D8(model->m_data,
-                                      func_0022B730((void *)anim->m_buf, animNode));
+            nodeIdx = i3rRootGetNodeIndexByName(model->m_data,
+                                      i3mRootGetMotionNodeName((void *)anim->m_buf, animNode));
             out = (short *)(animNode * 2 + model->m_nodeTbl + 2);
             animNode++;
             if (nodeIdx >= 0) {
@@ -757,17 +757,17 @@ extern "C" int mnuBaseCopyModel(MnuBase *self, int dstIdx, int srcIdx)
     }
     src = &self->m_models[srcIdx];
     dst = &self->m_models[dstIdx];
-    func_0022B350((tag_I3rRoot_s *)src->m_data);
+    i3rRootPackRoot((tag_I3rRoot_s *)src->m_data);
     dst->m_data = (char *)mnuHeapAlloc(src->m_size);
     memcpy(dst->m_data, src->m_data, (unsigned int)src->m_size);
-    func_0022B330((tag_I3rRoot_s *)dst->m_data);
+    i3rRootUnpackRoot((tag_I3rRoot_s *)dst->m_data);
     dst->m_size = src->m_size;
-    int nodeCount = func_0022B370((tag_I3rRoot_s *)dst->m_data);
+    int nodeCount = i3rRootGetRootNodeCount((tag_I3rRoot_s *)dst->m_data);
     dst->allocBuffers(nodeCount);
 
-    func_0021A5B0((tag_I3rRoot_s *)dst->m_data, self->m_texInfo->m_tex_info, self->m_texInfo->m_num_tex);
-    func_0021A700((tag_I3rRoot_s *)dst->m_data, (void *)dst->m_localMat);
-    func_0022B330((tag_I3rRoot_s *)src->m_data);
+    i3rRootAssignTextures((tag_I3rRoot_s *)dst->m_data, self->m_texInfo->m_tex_info, self->m_texInfo->m_num_tex);
+    i3rRootCopyLocalMatrices((tag_I3rRoot_s *)dst->m_data, (void *)dst->m_localMat);
+    i3rRootUnpackRoot((tag_I3rRoot_s *)src->m_data);
     return 1;
 }
 

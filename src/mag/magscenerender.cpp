@@ -11,7 +11,7 @@
 #endif
 extern "C" void sceneRenderActorToTex(MagScene *, I3dDraw *, DogActor *, DogEntity *);
 extern "C" void sceneRenderShadowTex(MagScene *, int, I3dDraw *, DogActor *, float (*)[4]);
-extern "C" int func_0021A8E0(tag_I3rRoot_s *);
+extern "C" int i3rRootTickAnimationStates(tag_I3rRoot_s *);
 extern "C" void sceneDrawShadow(MagScene *, int, int, I3dDraw *, int, int, I3dViewState *);
 // Draws theActor (its topmost parent) mirrored in the plane m_mirrorAxis (0: x,
 // 1: z, 2: y, the floor) at m_mirrorPos, when it and the camera are on the same
@@ -20,8 +20,8 @@ extern "C" void sceneDrawMirrored(MagScene *, DogActor *, void *);
 extern "C" void sceneDrawMaps(MagScene *, I3dRenderStage *);
 float vecDist(const float *, const float *);
 #include "dog/doglightpool.h"
-extern "C" void func_002372D0(float *, const float *);
-extern "C" void func_00237BA0(float (*)[4], const float *, const float *, const float *);
+extern "C" void i3dCopyPointQuad(float *, const float *);
+extern "C" void i3dVuBuildCameraMatrix(float (*)[4], const float *, const float *, const float *);
 extern const float s_scenePortraitAmbient[4];
 extern const float s_scenePortraitCamUp[4];
 extern const char D_002EDFD0[];
@@ -78,10 +78,10 @@ extern "C" void stageSetFrameEnv(I3dRenderStage *stage, int frameBuf, int fieldI
 {
     unsigned long long *pkt;
 
-    pkt = func_0021B490(func_00223378(stage), 1, 0x10, 0, 0x11000000, 0x50000001);
+    pkt = i3dPackDmaVifTag(i3dRenderStageOpenStagePacket(stage), 1, 0x10, 0, 0x11000000, 0x50000001);
     pkt[0] = ((unsigned long long)0x10000000 << 0x20) | 0x8008;
     pkt[1] = 0xE;
-    func_00223398(stage, func_0021B490(pkt + 2, 8, 0x30, (fieldIdx & 1) ? (frameBuf + 0x150) : (frameBuf + 0x60), 0, 0x50000008));
+    i3dRenderStageCloseStagePacket(stage, i3dPackDmaVifTag(pkt + 2, 8, 0x30, (fieldIdx & 1) ? (frameBuf + 0x150) : (frameBuf + 0x60), 0, 0x50000008));
 }
 
 extern "C" int sceneGetDrawFlags(MagScene *scene)
@@ -103,31 +103,31 @@ extern "C" void sceneRenderActorToTex(MagScene *scene, I3dDraw *theDraw, DogActo
     float eyeLocal[4];
     float radius;
 
-    func_0021AC80(&light);
-    func_002372D0(light.m_ambient.m_color, s_scenePortraitAmbient);
-    I3dRenderStage *renderStage = func_0021F7E0(theDraw, 1000.0f);
+    i3dRenderDataClearLights(&light);
+    i3dCopyPointQuad(light.m_ambient.m_color, s_scenePortraitAmbient);
+    I3dRenderStage *renderStage = i3dDrawCreateStage(theDraw, 1000.0f);
     ((renderStage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0xAE, D_002EDFE8));
 
-    unsigned long long *pkt = func_00223378(renderStage);
-    pkt = func_0021B550(pkt, 0x4C, 0x40118ULL);
-    pkt = func_0021B550(pkt, 0x4E, 0x3A000200ULL);
-    pkt = func_0021B550(pkt, 0x18, 0ULL);
-    pkt = func_0021B550(pkt, 0x47, 0x5000DULL);
-    pkt = func_0021B550(pkt, 0x42, 0ULL);
-    unsigned long long rectMin = func_0021C940(0, 0, 0);
-    unsigned long long rectMax = func_0021C940(0x1000, 0x1000, 0);
-    unsigned long long clearRgba = func_0021C8C8(0, 0, 0, 0x80, 1.0f);
-    func_00223398(renderStage, func_0021C140(pkt, rectMin, rectMax, clearRgba));
+    unsigned long long *pkt = i3dRenderStageOpenStagePacket(renderStage);
+    pkt = i3dPackGsRegWrite(pkt, 0x4C, 0x40118ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x4E, 0x3A000200ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x18, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x5000DULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x42, 0ULL);
+    unsigned long long rectMin = i3dPackXyzWord(0, 0, 0);
+    unsigned long long rectMax = i3dPackXyzWord(0x1000, 0x1000, 0);
+    unsigned long long clearRgba = i3dPackRgbaqWord(0, 0, 0, 0x80, 1.0f);
+    i3dRenderStageCloseStagePacket(renderStage, i3dPackSpriteFlatRaw(pkt, rectMin, rectMax, clearRgba));
 
-    func_0021A828(actor->m_i3r_root, centerPos, &radius);
+    i3rRootGetClipSphere(actor->m_i3r_root, centerPos, &radius);
     float dist = radius * 4.0f;
     eyeLocal[0] = 0.0f;
     eyeLocal[1] = 0.0f;
     eyeLocal[2] = -dist;
     eyeLocal[3] = 1.0f;
-    func_002372D0(eyePos, eyeLocal);
-    func_00237408(lookDir, centerPos, eyePos);
-    func_00237BA0(mat, eyePos, lookDir, s_scenePortraitCamUp);
+    i3dCopyPointQuad(eyePos, eyeLocal);
+    i3dVuSubtractVector(lookDir, centerPos, eyePos);
+    i3dVuBuildCameraMatrix(mat, eyePos, lookDir, s_scenePortraitCamUp);
 
     float sinHalfFov = radius / dist;
     float tanHalfFov = sinHalfFov / sqrtf(1.0f - sinHalfFov * sinHalfFov);
@@ -140,33 +140,33 @@ extern "C" void sceneRenderActorToTex(MagScene *scene, I3dDraw *theDraw, DogActo
     quadView->m_x1 = negExtent;
     quadView->m_x0 = negExtent;
 
-    func_00223240(renderStage, func_0021B148(theDraw, &light));
-    func_00223260(renderStage, func_00226C58(theDraw, quadView, mat));
+    i3dRenderStageSetLightState(renderStage, i3dDrawCreateLightState(theDraw, &light));
+    i3dRenderStageSetViewState(renderStage, i3dDrawBuildPerspectiveView(theDraw, quadView, mat));
     actor->vfunc19((void *)renderStage, 1, theEntity);
 }
 
 extern "C" void sceneRenderMapToTex(MagScene *scene, I3dDraw *theDraw, I3dLightState *lightState, const float *eyePos, const float *eyeRot)
 {
-    I3dRenderStage *renderStage = func_0021F7E0(theDraw, 1000.0f);
+    I3dRenderStage *renderStage = i3dDrawCreateStage(theDraw, 1000.0f);
     ((renderStage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x127, D_002EDFE8));
-    unsigned long long *pkt = func_00223378(renderStage);
-    pkt = func_0021B550(pkt, 0x4C, 0x200ULL);
-    pkt = func_0021B550(pkt, 0x4E, 0x3A000200ULL);
-    pkt = func_0021B550(pkt, 0x18, 0ULL);
-    pkt = func_0021B550(pkt, 0x47, 0x30000ULL);
-    pkt = func_0021B550(pkt, 0x42, 0ULL);
-    unsigned long long rectMin = func_0021C940(0, 0, 0);
-    unsigned long long rectMax = func_0021C940(0, 0, 0);
-    unsigned long long clearRgba = func_0021C8C8(0, 0, 0, 0x80, 1.0f);
-    func_00223398(renderStage, func_0021B550(func_0021C140(pkt, rectMin, rectMax, clearRgba), 0x47, 0x70000ULL));
-    func_00223240(renderStage, lightState);
+    unsigned long long *pkt = i3dRenderStageOpenStagePacket(renderStage);
+    pkt = i3dPackGsRegWrite(pkt, 0x4C, 0x200ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x4E, 0x3A000200ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x18, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x30000ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x42, 0ULL);
+    unsigned long long rectMin = i3dPackXyzWord(0, 0, 0);
+    unsigned long long rectMax = i3dPackXyzWord(0, 0, 0);
+    unsigned long long clearRgba = i3dPackRgbaqWord(0, 0, 0, 0x80, 1.0f);
+    i3dRenderStageCloseStagePacket(renderStage, i3dPackGsRegWrite(i3dPackSpriteFlatRaw(pkt, rectMin, rectMax, clearRgba), 0x47, 0x70000ULL));
+    i3dRenderStageSetLightState(renderStage, lightState);
     float mat[4][4];
-    func_00237340(mat);
-    func_00237848(mat, mat, eyeRot[2]);
-    func_00237818(mat, mat, eyeRot[0]);
-    func_00237830(mat, mat, eyeRot[1]);
-    func_00237640(mat, mat, eyePos);
-    func_00237678(mat, mat);
+    i3dVuIdentityMatrix(mat);
+    i3dVuRotateZ(mat, mat, eyeRot[2]);
+    i3dVuRotateX(mat, mat, eyeRot[0]);
+    i3dVuRotateY(mat, mat, eyeRot[1]);
+    i3dVuTranslateMatrix(mat, mat, eyePos);
+    i3dVuInvertAffineMatrix(mat, mat);
     MagSceneQuad298C78 *quadView = &D_00298C78;
     float quadSpan = quadView->m_w;
     float half = 0.5f;
@@ -176,7 +176,7 @@ extern "C" void sceneRenderMapToTex(MagScene *scene, I3dDraw *theDraw, I3dLightS
     quadView->m_y0 = halfSpan;
     quadView->m_x1 = negSpan;
     quadView->m_x0 = negSpan;
-    func_00223260(renderStage, func_00226C58(theDraw, quadView, mat));
+    i3dRenderStageSetViewState(renderStage, i3dDrawBuildPerspectiveView(theDraw, quadView, mat));
     sceneDrawMaps(scene, renderStage);
 }
 
@@ -194,9 +194,9 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", D_002EE020);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscenerender", s_sceneShadowAmbient);
 
-extern "C" void func_002373A8(void *, void *, void *);
-extern "C" void func_00237468(float *, const float *);
-extern "C" unsigned long long *func_0021C538(unsigned long long *thePacket, unsigned long long theVertex0,
+extern "C" void i3dVuTransformVector(void *, void *, void *);
+extern "C" void i3dVuNegateVector(float *, const float *);
+extern "C" unsigned long long *i3dWriteFlatLinePacket(unsigned long long *thePacket, unsigned long long theVertex0,
                                              unsigned long long theVertex1, unsigned long long theColor);
 extern "C" void *memset(void *, int, unsigned int);
 extern const float s_sceneShadowAmbient[4];
@@ -224,58 +224,58 @@ extern "C" void sceneRenderShadowTex(MagScene *scene, int theCount, I3dDraw *the
     float radius;
 
     ((theCount >= 0 && theCount < 10) ? (void)0 : ror_assert(D_002EDFD0, 0x1D2, D_002EE020));
-    func_0021AC80(&light);
-    func_002372E0(light.m_ambient.m_color, s_sceneShadowAmbient);
-    I3dRenderStage *renderStage = func_0021F7E0(theDraw, (float)theCount * 10.0f + 700.0f);
+    i3dRenderDataClearLights(&light);
+    i3dCopyColorQuad(light.m_ambient.m_color, s_sceneShadowAmbient);
+    I3dRenderStage *renderStage = i3dDrawCreateStage(theDraw, (float)theCount * 10.0f + 700.0f);
     ((renderStage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x1F2, D_002EDFE8));
 
-    unsigned long long *pkt = func_00223378(renderStage);
-    pkt = func_0021B550(pkt, 0x4C, 0x40118ULL);
-    pkt = func_0021B550(pkt, 0x18, 0ULL);
-    pkt = func_0021B550(pkt, 0x47, 0x31001ULL);
-    pkt = func_0021B550(pkt, 0x42, 0ULL);
-    unsigned long long primP0 = func_0021C940(0, 0, 0);
-    unsigned long long primP1 = func_0021C940(0x1000, 0x1000, 0);
-    unsigned long long primColor = func_0021C8C8(0, 0, 0, 0, 1.0f);
-    pkt = func_0021C140(pkt, primP0, primP1, primColor);
-    pkt = func_0021B550(pkt, 0x4A, 1ULL);
-    func_00223398(renderStage, pkt);
+    unsigned long long *pkt = i3dRenderStageOpenStagePacket(renderStage);
+    pkt = i3dPackGsRegWrite(pkt, 0x4C, 0x40118ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x18, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x31001ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x42, 0ULL);
+    unsigned long long primP0 = i3dPackXyzWord(0, 0, 0);
+    unsigned long long primP1 = i3dPackXyzWord(0x1000, 0x1000, 0);
+    unsigned long long primColor = i3dPackRgbaqWord(0, 0, 0, 0, 1.0f);
+    pkt = i3dPackSpriteFlatRaw(pkt, primP0, primP1, primColor);
+    pkt = i3dPackGsRegWrite(pkt, 0x4A, 1ULL);
+    i3dRenderStageCloseStagePacket(renderStage, pkt);
 
-    pkt = func_002233E8(renderStage);
-    pkt = func_0021B550(pkt, 0x4A, 0ULL);
-    pkt = func_0021B550(pkt, 0x47, 0x31001ULL);
-    primP0 = func_0021C940(0, 0, 0);
-    primP1 = func_0021C940(0, 0xFF0, 0);
-    primColor = func_0021C8C8(0, 0, 0, 0, 1.0f);
-    pkt = func_0021C538(pkt, primP0, primP1, primColor);
-    primP0 = func_0021C940(0, 0xFF0, 0);
-    primP1 = func_0021C940(0xFF0, 0xFF0, 0);
-    primColor = func_0021C8C8(0, 0, 0, 0, 1.0f);
-    pkt = func_0021C538(pkt, primP0, primP1, primColor);
-    primP0 = func_0021C940(0xFF0, 0xFF0, 0);
-    primP1 = func_0021C940(0xFF0, 0, 0);
-    primColor = func_0021C8C8(0, 0, 0, 0, 1.0f);
-    pkt = func_0021C538(pkt, primP0, primP1, primColor);
-    primP0 = func_0021C940(0xFF0, 0, 0);
-    primP1 = func_0021C940(0, 0, 0);
-    primColor = func_0021C8C8(0, 0, 0, 0, 1.0f);
-    pkt = func_0021C538(pkt, primP0, primP1, primColor);
-    func_00223408(renderStage, pkt);
+    pkt = i3dRenderStageOpenFrontPacket(renderStage);
+    pkt = i3dPackGsRegWrite(pkt, 0x4A, 0ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x31001ULL);
+    primP0 = i3dPackXyzWord(0, 0, 0);
+    primP1 = i3dPackXyzWord(0, 0xFF0, 0);
+    primColor = i3dPackRgbaqWord(0, 0, 0, 0, 1.0f);
+    pkt = i3dWriteFlatLinePacket(pkt, primP0, primP1, primColor);
+    primP0 = i3dPackXyzWord(0, 0xFF0, 0);
+    primP1 = i3dPackXyzWord(0xFF0, 0xFF0, 0);
+    primColor = i3dPackRgbaqWord(0, 0, 0, 0, 1.0f);
+    pkt = i3dWriteFlatLinePacket(pkt, primP0, primP1, primColor);
+    primP0 = i3dPackXyzWord(0xFF0, 0xFF0, 0);
+    primP1 = i3dPackXyzWord(0xFF0, 0, 0);
+    primColor = i3dPackRgbaqWord(0, 0, 0, 0, 1.0f);
+    pkt = i3dWriteFlatLinePacket(pkt, primP0, primP1, primColor);
+    primP0 = i3dPackXyzWord(0xFF0, 0, 0);
+    primP1 = i3dPackXyzWord(0, 0, 0);
+    primColor = i3dPackRgbaqWord(0, 0, 0, 0, 1.0f);
+    pkt = i3dWriteFlatLinePacket(pkt, primP0, primP1, primColor);
+    i3dRenderStageCloseFrontPacket(renderStage, pkt);
 
     if (scene->m_shadow_type >= 0) {
         float dist;
         float fade = 1.0f;
-        func_0021A828(actor->m_i3r_root, center, &radius);
+        i3rRootGetClipSphere(actor->m_i3r_root, center, &radius);
         if (scene->m_shadow_type == 1) {
-            func_00237468(dir, ((DogLightDirect *)scene->m_shadow_light)->m_dir);
+            i3dVuNegateVector(dir, ((DogLightDirect *)scene->m_shadow_light)->m_dir);
             actor->transform();
-            func_002373A8(worldCenter, actor->m_mat, center);
-            func_00237408(target, worldCenter, &actor->m_offsetPos.m_x);
+            i3dVuTransformVector(worldCenter, actor->m_mat, center);
+            i3dVuSubtractVector(target, worldCenter, &actor->m_offsetPos.m_x);
             target[3] = 1.0f;
             dist = radius * 10.0f;
             float ofs[4];
-            func_00237360(ofs, dir, dist);
-            func_00237408(eye, target, ofs);
+            i3dVuScaleVector(ofs, dir, dist);
+            i3dVuSubtractVector(eye, target, ofs);
         } else {
             int lightIdx;
             int count = actor->stepShadowCount();
@@ -307,22 +307,22 @@ extern "C" void sceneRenderShadowTex(MagScene *scene, int theCount, I3dDraw *the
             if (lightIdx < 0) return;
             const DogLightPoint *plight = ((DogLightPool *)scene->m_light_pool)->getPoint(lightIdx);
             ((plight) ? (void)0 : ror_assert(D_002EDFD0, 0x447, "plight"));
-            func_002372D0(eye, plight->m_pos);
+            i3dCopyPointQuad(eye, plight->m_pos);
             actor->transform();
-            func_002373A8(worldCenter, actor->m_mat, center);
-            func_00237408(target, worldCenter, &actor->m_offsetPos.m_x);
+            i3dVuTransformVector(worldCenter, actor->m_mat, center);
+            i3dVuSubtractVector(target, worldCenter, &actor->m_offsetPos.m_x);
             target[3] = 1.0f;
-            func_00237408(dir, target, eye);
-            dist = sqrtf(func_00237580(dir, dir));
+            i3dVuSubtractVector(dir, target, eye);
+            dist = sqrtf(i3dVecDot(dir, dir));
             if (dist < radius * 3.0f) {
                 float ofs[4];
-                func_00237360(ofs, dir, radius * 3.0f / dist);
-                func_00237408(eye, target, ofs);
+                i3dVuScaleVector(ofs, dir, radius * 3.0f / dist);
+                i3dVuSubtractVector(eye, target, ofs);
                 if (eye[1] > 0.0f) eye[1] = 0.0f;
                 dist = radius * 3.0f;
             }
         }
-        func_00237BA0(mat, eye, dir, D_00298CF0);
+        i3dVuBuildCameraMatrix(mat, eye, dir, D_00298CF0);
         float sinHalfFov = radius / dist;
         float tanHalfFov = sinHalfFov / sqrtf(1.0f - sinHalfFov * sinHalfFov);
         MagSceneQuad298C78 *quadView = &D_00298CB0;
@@ -334,19 +334,19 @@ extern "C" void sceneRenderShadowTex(MagScene *scene, int theCount, I3dDraw *the
         }
         quadView->m_x0 = quadView->m_x1 = -tanHalfFov * quadDist;
         quadView->m_y0 = quadView->m_y1 = tanHalfFov * quadDist;
-        func_00223240(renderStage, func_0021B148(theDraw, &light));
-        func_00223260(renderStage, func_00226C58(theDraw, quadView, mat));
+        i3dRenderStageSetLightState(renderStage, i3dDrawCreateLightState(theDraw, &light));
+        i3dRenderStageSetViewState(renderStage, i3dDrawBuildPerspectiveView(theDraw, quadView, mat));
         actor->vfunc20(renderStage);
-        func_002377D0(theOut, proj.m_m, mat);
+        i3dVuMultiplyMatrix(theOut, proj.m_m, mat);
         if (scene->m_shadow_type == 1) {
             ShadowVec col = { 0.0f, 0.0f, 0.0f, scene->m_opt_shadow_blackness * scene->m_shadowAlpha };
-            func_002372D0(scene->m_shadow_as_direct.m_dir, ((DogLightDirect *)scene->m_shadow_light)->m_dir);
-            func_002372E0(scene->m_shadow_as_direct.m_color, &col.m_x);
+            i3dCopyPointQuad(scene->m_shadow_as_direct.m_dir, ((DogLightDirect *)scene->m_shadow_light)->m_dir);
+            i3dCopyColorQuad(scene->m_shadow_as_direct.m_color, &col.m_x);
         } else {
             ShadowVec col = { 0.0f, 0.0f, 0.0f, 1000000.0f / dist * scene->m_opt_shadow_blackness * fade * scene->m_shadowAlpha };
-            func_002372D0(scene->m_shadow_as_spot.m_pos, eye);
-            func_002372D0(scene->m_shadow_as_spot.m_dir, dir);
-            func_002372E0(scene->m_shadow_as_spot.m_color, &col.m_x);
+            i3dCopyPointQuad(scene->m_shadow_as_spot.m_pos, eye);
+            i3dCopyPointQuad(scene->m_shadow_as_spot.m_dir, dir);
+            i3dCopyColorQuad(scene->m_shadow_as_spot.m_color, &col.m_x);
             if (tanHalfFov > 0.7f) tanHalfFov = 0.7f;
             scene->m_shadow_as_spot.m_angle[1] = tanHalfFov;
             float innerAngle = tanHalfFov - 0.1f;
@@ -363,7 +363,7 @@ extern "C" void sceneDrawActorPicture(MagScene *scene, I3dDraw *theDraw, int fra
     if (scene->m_picActorNo >= 0) {
         if (isAliveModel2EE(scene->getActor(scene->m_picActorNo))) {
             sceneRenderActorToTex(scene, theDraw, scene->getActor(scene->m_picActorNo), 0);
-            I3dRenderStage *renderstage = func_0021F7E0(theDraw, 1000.0f);
+            I3dRenderStage *renderstage = i3dDrawCreateStage(theDraw, 1000.0f);
             ((0 != renderstage) ? (void)0 : ror_assert(D_002EDFD0, 0x4BB, "__null != renderstage"));
             stageSetFrameEnv(renderstage, frameBuf, fieldIdx);
         }
@@ -371,7 +371,7 @@ extern "C" void sceneDrawActorPicture(MagScene *scene, I3dDraw *theDraw, int fra
 }
 
 extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, DogVector *, int);
-extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
+extern "C" void *i3dBuildTexColorStripPacket(void *, const EffMat4 *, int, const EffVec4A8 *,
                                const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
 extern I3dVector g_blobShadowQuad[4];
 extern I3dVector D_00298D40[4];
@@ -380,16 +380,16 @@ static inline int nodeIndexForShadow(const DogModel *model, const char *nodeName
 {
     ((model->m_i3r_root) ? (void)0 : ror_assert(D_002EE000, 0x131, "m_i3r_root"));
     ((nodeName) ? (void)0 : ror_assert(D_002EE000, 0x131, "p"));
-    return func_0022B3D8(model->m_i3r_root, nodeName);
+    return i3rRootGetNodeIndexByName(model->m_i3r_root, nodeName);
 }
 
 extern "C" void sceneDrawBlobShadows(MagScene *scene, I3dRenderStage *stage)
 {
     Arg223558 nodeArgs = { 1.0f, &scene->m_common_tex[0], 1, 0, 0, 0 };
-    I3dRenderNode *tex = func_00223558(stage, &nodeArgs);
-    func_00223228(stage, tex);
-    unsigned long long *pkt = func_0021B550(func_00223298(stage, 0.0f), 0x42, 0x44ULL);
-    pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
+    I3dRenderNode *tex = i3dRenderStageReserveRenderNode(stage, &nodeArgs);
+    i3dRenderStageSetRenderNode(stage, tex);
+    unsigned long long *pkt = i3dPackGsRegWrite(i3dRenderStageOpenSortedColorPacket(stage, 0.0f), 0x42, 0x44ULL);
+    pkt = i3dPackDmaRefGif(pkt, i3dRenderNodeGetPacketSlot(tex, 0));
     int *flg = scene->m_actorFlags;
     for (int i = 0; i < 128; i++, flg++) {
         if (isAliveModel2EE(scene->getActor(i))) {
@@ -427,14 +427,14 @@ extern "C" void sceneDrawBlobShadows(MagScene *scene, I3dRenderStage *stage)
                 g_blobShadowQuad[2][0] = minus;
                 g_blobShadowQuad[0][0] = minus;
                 I3dMatrix mat;
-                func_00237340(mat);
-                func_00237640(mat, mat, &pos.m_x);
-                pkt = (unsigned long long *)func_0021DB18(pkt, (const EffMat4 *)&mat, 4, (const EffVec4A8 *)D_00298D40,
+                i3dVuIdentityMatrix(mat);
+                i3dVuTranslateMatrix(mat, mat, &pos.m_x);
+                pkt = (unsigned long long *)i3dBuildTexColorStripPacket(pkt, (const EffMat4 *)&mat, 4, (const EffVec4A8 *)D_00298D40,
                                                      0, (const EffVec4A8 *)g_blobShadowQuad, 0);
             }
         }
     }
-    func_002232F0(stage, pkt);
+    i3dRenderStageCloseColorPacket(stage, pkt);
 }
 
 extern "C" void sceneDrawShadows(MagScene *scene, I3dDraw *theDraw, int frameBuf, int fieldIdx)
@@ -452,7 +452,7 @@ extern "C" void sceneDrawShadows(MagScene *scene, I3dDraw *theDraw, int frameBuf
                     scene->m_shadow_view.m_scrZFar = scene->m_opt_shadow_offset;
                     scene->m_shadow_view.m_scrZNear = scene->m_opt_shadow_offset * 65530.0f;
                 }
-                I3dViewState *viewState = func_00226C58(theDraw, &scene->m_shadow_view, scene->getCamera()->getViewMatrix());
+                I3dViewState *viewState = i3dDrawBuildPerspectiveView(theDraw, &scene->m_shadow_view, scene->getCamera()->getViewMatrix());
                 ((viewState != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x587, "vs != __null"));
                 sceneDrawShadow(scene, i, count++, theDraw, frameBuf, fieldIdx, viewState);
             }
@@ -466,15 +466,15 @@ extern "C" void sceneDrawShadow(MagScene *scene, int theChara, int theCount, I3d
     ((theCount >= 0 && theCount < 10) ? (void)0 : ror_assert(D_002EDFD0, 0x593, D_002EE020));
     if (theChara >= 0) {
         sceneRenderShadowTex(scene, theCount, theDraw, scene->getActor(theChara), (float (*)[4])&scene->m_fogBlock);
-        I3dRenderStage *renderstage = func_0021F7E0(theDraw, (float)theCount * 10.0f + 705.0f);
+        I3dRenderStage *renderstage = i3dDrawCreateStage(theDraw, (float)theCount * 10.0f + 705.0f);
         ((renderstage != 0) ? (void)0 : ror_assert(D_002EDFD0, 0x5A2, "renderstage != __null"));
         stageSetFrameEnv(renderstage, frameBuf, fieldIdx);
-        func_00223240(renderstage, func_0021B148(theDraw, (I3dLightList *)scene->m_shadow));
-        func_00223260(renderstage, viewState);
+        i3dRenderStageSetLightState(renderstage, i3dDrawCreateLightState(theDraw, (I3dLightList *)scene->m_shadow));
+        i3dRenderStageSetViewState(renderstage, viewState);
         DogModel *model = &((MagSceneLayerView *)scene)->m_layers[0].m_model[1];
         for (int i = 3; i >= 0; i--, model = (DogModel *)((char *)model + sizeof(MagSceneLayerEntry))) {
             if (isAliveModel2EE(model)) {
-                int checkResult = func_0021A8E0(model->m_i3r_root);
+                int checkResult = i3rRootTickAnimationStates(model->m_i3r_root);
                 ((checkResult == I3D_OK) ? (void)0 : ror_assert(D_002EDFD0, 0x5FA, "r == I3D_OK"));
                 model->DogModel::vfunc13((void *)renderstage);
             }
@@ -484,11 +484,11 @@ extern "C" void sceneDrawShadow(MagScene *scene, int theChara, int theCount, I3d
 
 #include "mag/magscenecamera.h"
 extern "C" void *func_0021DD10(void *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector *, const I3dVector *, const I3dVector *, const unsigned char *);
-extern "C" unsigned long long *func_0021E1D8(unsigned long long *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector, const I3dVector *, const unsigned char *);
+extern "C" unsigned long long *i3dEmitClippedLineList(unsigned long long *, I3dRenderStage *, const I3dMatrix *, int, const I3dVector, const I3dVector *, const unsigned char *);
 extern "C" void sceneClearStrip(MagScene *, int);
-extern "C" int func_002230E8(I3dRenderStage *, const I3dMatrix, const I3dVector, const I3dVector, const I3dVector);
-extern "C" int func_00222F88(I3dRenderStage *, const I3dVector, const I3dVector, const I3dVector);
-extern "C" int func_00223050(I3dRenderStage *, const I3dMatrix, const I3dVector, float);
+extern "C" int i3dRenderStageDrawDebugBox(I3dRenderStage *, const I3dMatrix, const I3dVector, const I3dVector, const I3dVector);
+extern "C" int i3dRenderStageDrawDebugLine(I3dRenderStage *, const I3dVector, const I3dVector, const I3dVector);
+extern "C" int i3dRenderStageDrawDebugSphere(I3dRenderStage *, const I3dMatrix, const I3dVector, float);
 extern const float s_stripDefaultRgba[4];
 extern const char D_002EE1A0[];
 extern const float s_scenePathLineColor[4];
@@ -505,14 +505,14 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *stage)
     }
     if (found > 0) {
         float mat[4][4];
-        func_00237340(mat);
-        func_00223228(stage, func_00223270(stage));
-        void *pkt = func_00223298(stage, 0.0f);
+        i3dVuIdentityMatrix(mat);
+        i3dRenderStageSetRenderNode(stage, i3dRenderStageGetOwnRenderNode(stage));
+        void *pkt = i3dRenderStageOpenSortedColorPacket(stage, 0.0f);
         for (i = 0; i < 0x2000; i++) {
             switch (scene->m_strip[i].m_sub.m_kind) {
             case 0:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x62A, "m_strip[i].m_count > 0"));
-                pkt = func_0021DB18(pkt, (const EffMat4 *)&mat, scene->m_strip[i].m_sub.m_count, 0,
+                pkt = i3dBuildTexColorStripPacket(pkt, (const EffMat4 *)&mat, scene->m_strip[i].m_sub.m_count, 0,
                                    (const EffVec4A8 *)scene->m_strip[i].m_cols,
                                    (const EffVec4A8 *)scene->m_strip[i].m_sub.m_pts, 0);
                 break;
@@ -522,7 +522,7 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *stage)
                 break;
             case 2:
                 ((scene->m_strip[i].m_sub.m_count > 0) ? (void)0 : ror_assert(D_002EDFD0, 0x642, "m_strip[i].m_count > 0"));
-                pkt = func_0021E1D8((unsigned long long *)pkt, stage, &mat, scene->m_strip[i].m_sub.m_count, &scene->m_strip[i].m_r, (const I3dVector *)scene->m_strip[i].m_sub.m_pts, 0);
+                pkt = i3dEmitClippedLineList((unsigned long long *)pkt, stage, &mat, scene->m_strip[i].m_sub.m_count, &scene->m_strip[i].m_r, (const I3dVector *)scene->m_strip[i].m_sub.m_pts, 0);
                 break;
             }
             if (scene->m_strip[i].m_sub.m_life > 0) {
@@ -531,26 +531,26 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *stage)
                 }
             }
         }
-        func_002232F0(stage, (unsigned long long *)pkt);
+        i3dRenderStageCloseColorPacket(stage, (unsigned long long *)pkt);
         for (i = 0; i < 0x2000; i++) {
             switch (scene->m_strip[i].m_sub.m_kind) {
             case 3:
-                func_002230E8(stage, (const float (*)[4])scene->m_strip[i].m_sub.m_mat, s_stripDefaultRgba, (const float *)scene->m_strip[i].m_sub.m_pts, &scene->m_strip[i].m_r);
+                i3dRenderStageDrawDebugBox(stage, (const float (*)[4])scene->m_strip[i].m_sub.m_mat, s_stripDefaultRgba, (const float *)scene->m_strip[i].m_sub.m_pts, &scene->m_strip[i].m_r);
                 break;
             case 4: {
                 float (*lineVerts)[4] = (float (*)[4])scene->m_strip[i].m_sub.m_pts;
-                func_00222F88(stage, lineVerts[0], lineVerts[1], &scene->m_strip[i].m_r);
+                i3dRenderStageDrawDebugLine(stage, lineVerts[0], lineVerts[1], &scene->m_strip[i].m_r);
                 break;
             }
             case 5:
-                func_00223050(stage, (const float (*)[4])scene->m_strip[i].m_sub.m_mat, s_stripDefaultRgba, scene->m_strip[i].m_r);
+                i3dRenderStageDrawDebugSphere(stage, (const float (*)[4])scene->m_strip[i].m_sub.m_mat, s_stripDefaultRgba, scene->m_strip[i].m_r);
                 break;
             }
         }
     }
     if (scene->m_dbgCamMode != 0) {
-        func_00223228(stage, func_00223270(stage));
-        void *pkt = func_00223298(stage, 0.0f);
+        i3dRenderStageSetRenderNode(stage, i3dRenderStageGetOwnRenderNode(stage));
+        void *pkt = i3dRenderStageOpenSortedColorPacket(stage, 0.0f);
         for (i = 0; i < 4; i++) {
             MagSceneMapModels *mapModels = scene->getMap(i);
             if (mapModels->m_id >= 0 && mapModels->m_pathBuf != 0) {
@@ -565,12 +565,12 @@ extern "C" void sceneDrawStrips(MagScene *scene, I3dRenderStage *stage)
                                 g_dbgCamPathVerts[k][j][3] = 1.0f;
                             }
                         }
-                        pkt = func_0021E1D8((unsigned long long *)pkt, stage, 0, mapModels->m_path[k]->m_pos_num, s_scenePathLineColor, g_dbgCamPathVerts[k], 0);
+                        pkt = i3dEmitClippedLineList((unsigned long long *)pkt, stage, 0, mapModels->m_path[k]->m_pos_num, s_scenePathLineColor, g_dbgCamPathVerts[k], 0);
                     }
                 }
             }
         }
-        func_002232F0(stage, (unsigned long long *)pkt);
+        i3dRenderStageCloseColorPacket(stage, (unsigned long long *)pkt);
         if (scene->m_dbgCamMode == 1) {
             scene->m_dbgCamMode = 2;
         }
@@ -821,14 +821,14 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
 #endif
 
     void *pParam = &m_view;
-    I3dViewState *pViewStatus = func_00226C58(theDraw, pParam, cam->getViewMatrix());
+    I3dViewState *pViewStatus = i3dDrawBuildPerspectiveView(theDraw, pParam, cam->getViewMatrix());
     if (!pViewStatus) {
         ror_assert(D_002EDFD0, 0x8C9, "pViewStatus != __null");
     }
 
     I3dFogState *pFogStatus = 0;
     if (m_fogOn) {
-        pFogStatus = func_0021A158(theDraw, &m_fogBlock.m_cur);
+        pFogStatus = i3dBuildFogState(theDraw, &m_fogBlock.m_cur);
         if (!pFogStatus) {
             ror_assert(D_002EDFD0, 0x8D1, "pFogStatus != __null");
         }
@@ -845,22 +845,22 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         if (!lightstatus[i]) {
             ror_assert(D_002EDFD0, 0x8EA, "lightstatus[i] != __null");
         }
-        renderstage[i] = func_0021F7E0(theDraw, 500.0f);
+        renderstage[i] = i3dDrawCreateStage(theDraw, 500.0f);
         if (!renderstage[i]) {
             ror_assert(D_002EDFD0, 0x8EE, "renderstage[i] != __null");
         }
-        func_00223240(renderstage[i], lightstatus[i]);
-        func_00223260(renderstage[i], pViewStatus);
+        i3dRenderStageSetLightState(renderstage[i], lightstatus[i]);
+        i3dRenderStageSetViewState(renderstage[i], pViewStatus);
         if (pFogStatus) {
-            func_00223250(renderstage[i], pFogStatus);
+            i3dRenderStageSetFogState(renderstage[i], pFogStatus);
         }
-        func_00223398(
+        i3dRenderStageCloseStagePacket(
             renderstage[i],
-            func_0021B550(
-                func_0021B550(
-                    func_0021B550(
-                        func_0021B550(
-                            func_0021B550(func_00223378(renderstage[i]), 0x4A, 0),
+            i3dPackGsRegWrite(
+                i3dPackGsRegWrite(
+                    i3dPackGsRegWrite(
+                        i3dPackGsRegWrite(
+                            i3dPackGsRegWrite(i3dRenderStageOpenStagePacket(renderstage[i]), 0x4A, 0),
                             0x42, 0),
                         0x47, 0x5001D),
                     0x3B, (unsigned long long)0x8000 << 24),
@@ -891,18 +891,18 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
         m_life_man.render(pStage, 0);
         m_life_man.render(pStage, 0x4000);
         if (m_renderFlags & 2) {
-            pStage = func_0021F7E0(theDraw, 800.0f);
+            pStage = i3dDrawCreateStage(theDraw, 800.0f);
             if (!pLightStatus) {
                 ror_assert(D_002EDFD0, 0x9A3, "pLightStatus != __null");
             }
-            func_00223240(pStage, pLightStatus);
+            i3dRenderStageSetLightState(pStage, pLightStatus);
             if (pFogStatus) {
-                func_00223250(pStage, pFogStatus);
+                i3dRenderStageSetFogState(pStage, pFogStatus);
             }
             if (!pViewStatus) {
                 ror_assert(D_002EDFD0, 0x9AC, "pViewStatus != __null");
             }
-            func_00223260(pStage, pViewStatus);
+            i3dRenderStageSetViewState(pStage, pViewStatus);
             sceneDrawBlobShadows(this, pStage);
         }
         if (m_picActorNo >= 0) {
@@ -914,13 +914,13 @@ void MagScene::render(I3dDraw *theDraw, sceGsDBuff *theDb, int theFrame)
     }
 
     s2dManDrawFilm((S2dMan *)m_s2d_man, theDraw, pLightStatus, pViewStatus);
-    pStage = func_0021F7E0(theDraw, 900.0f);
+    pStage = i3dDrawCreateStage(theDraw, 900.0f);
     if (!pStage) {
         ror_assert(D_002EDFD0, 0x9E2, "pRenderStage");
     } else {
-        func_00223240(pStage, lightstatus[6]);
-        func_00223260(pStage, pViewStatus);
-        func_00223398(pStage, func_0021B550(func_00223378(pStage), 0x47, 0x5000D));
+        i3dRenderStageSetLightState(pStage, lightstatus[6]);
+        i3dRenderStageSetViewState(pStage, pViewStatus);
+        i3dRenderStageCloseStagePacket(pStage, i3dPackGsRegWrite(i3dRenderStageOpenStagePacket(pStage), 0x47, 0x5000D));
         m_life_man.render(pStage, 0x8000);
     }
     sceneDrawFocus(this, theDraw, theFrame);

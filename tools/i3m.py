@@ -5,9 +5,9 @@
     tools/.venv/Scripts/python.exe tools/i3m.py <pack.rpk> --dump NAME   # tracks and keys of the members matching NAME
 
 Each statement of the format note is an assertion here (Anim.__init__ and
-Anim.pose). The engine side is src/mw/i3d.cpp: func_0022B518 (offsets to
-pointers), func_00230380 (key search), func_00230160 (blend weight) and
-func_0022F8D0 (one key to translation / rotation / scale).
+Anim.pose). The engine side is src/mw/i3d.cpp: i3mRootUnpackMotion (offsets to
+pointers), i3mNodeFindKeyframeAtTime (key search), i3dSampleKeyframeAtTime (blend weight) and
+i3dDecodeSingleKeyframe (one key to translation / rotation / scale).
 """
 import argparse
 import math
@@ -27,8 +27,8 @@ class Anim:
         (self.version, self.size, self.flags, self.stride, self.count, self.relative, self.length,
          nodes, self.floats_at, self.times_at, self.packed_at, zero) = struct.unpack_from("<IIHHHHfIIIII", d, 8)
         self.d = d
-        assert self.version == 0x20001, "version (func_0022B500)"
-        assert self.relative == 1, "offsets still relative (func_0022B518 sets it to 0)"
+        assert self.version == 0x20001, "version (i3mRootCheckVersion)"
+        assert self.relative == 1, "offsets still relative (i3mRootUnpackMotion sets it to 0)"
         assert self.size <= len(d), "size"
         assert zero == 0
         assert self.flags == 0x1F and self.stride == 4
@@ -56,7 +56,7 @@ class Anim:
         return [v / 32768.0 for v in struct.unpack_from("<4h", self.d, self.packed_at + 8 * i)]
 
     def pose(self, key):
-        """func_0022F8D0 with flags 0x1F: (translation, rotation quaternion, scale)."""
+        """i3dDecodeSingleKeyframe with flags 0x1F: (translation, rotation quaternion, scale)."""
         s, c = self.vec[0], self.vec[1]                       # +0x30 scale, +0x40 centre
         t = [c[j] + v * s[j] for j, v in enumerate(self.packed(key[2]))]
         q = self.packed(key[3])

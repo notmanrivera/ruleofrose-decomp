@@ -145,25 +145,25 @@ extern "C" void render__18MagLifeFadeKeyHoleP20tag_I3dRenderStage_s(MagLifeFadeK
     renderArg.unk0C = 0;
     renderArg.unk10 = 0;
     renderArg.unk14 = 0;
-    I3dRenderNode *tex = func_00223558(theStage, &renderArg);
-    func_00223228(theStage, tex);
-    unsigned long long *pkt = func_00223298(theStage, 0.0f);
-    pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
+    I3dRenderNode *tex = i3dRenderStageReserveRenderNode(theStage, &renderArg);
+    i3dRenderStageSetRenderNode(theStage, tex);
+    unsigned long long *pkt = i3dRenderStageOpenSortedColorPacket(theStage, 0.0f);
+    pkt = i3dPackDmaRefGif(pkt, i3dRenderNodeGetPacketSlot(tex, 0));
     int half = (int)(256.0f / self->m_ratio0);
 #ifdef ROR_ENHANCE
     const int tall = half;
     half = ror_wide() ? half * 4 / 3 : half;        // the hole stays round
 #endif
     int offX = (int)((float)(256 - half) * self->m_panX);
-    pkt = func_0021B550(pkt, 0x47, 0x51003ULL);
-    pkt = func_0021B550(pkt, 0x3B, (unsigned long long)alpha | ((unsigned long long)0x8000 << 24));
-    pkt = func_0021B550(pkt, 0x42, 0x44ULL);
-    unsigned long long pos0 = func_0021C940(0x7000, 0x7200, 0x7FFF0);
-    unsigned long long pos1 = func_0021C940(0x9000, 0x8E00, 0x7FFF0);
-    unsigned long long texUv0 = func_0021C928((offX - half + 0x100) << 4, (0x120 - ROR_TALL) << 4);
-    unsigned long long texUv1 = func_0021C928((half + offX + 0x100) << 4, (ROR_TALL + 0xE0) << 4);
-    unsigned long long rgba = func_0021C8C8(red, green, blue, 0x80, 1.0f);
-    func_002232F0(theStage, func_0021C1A0(pkt, pos0, pos1, texUv0, texUv1, rgba));
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x51003ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x3B, (unsigned long long)alpha | ((unsigned long long)0x8000 << 24));
+    pkt = i3dPackGsRegWrite(pkt, 0x42, 0x44ULL);
+    unsigned long long pos0 = i3dPackXyzWord(0x7000, 0x7200, 0x7FFF0);
+    unsigned long long pos1 = i3dPackXyzWord(0x9000, 0x8E00, 0x7FFF0);
+    unsigned long long texUv0 = i3dPackUvWord((offX - half + 0x100) << 4, (0x120 - ROR_TALL) << 4);
+    unsigned long long texUv1 = i3dPackUvWord((half + offX + 0x100) << 4, (ROR_TALL + 0xE0) << 4);
+    unsigned long long rgba = i3dPackRgbaqWord(red, green, blue, 0x80, 1.0f);
+    i3dRenderStageCloseColorPacket(theStage, i3dPackSpriteUvRaw(pkt, pos0, pos1, texUv0, texUv1, rgba));
 }
 
 extern "C" void keyHoleZoom(MagLifeFadeKeyHole *self, float theMagnify, int theCount)
@@ -342,24 +342,24 @@ extern "C" void render__13MagLifeWindowP20tag_I3dRenderStage_s(MagLifeWindow *se
     renderArg.unk0C = 0;
     renderArg.unk10 = 0;
     renderArg.unk14 = 0;
-    I3dRenderNode *tex = func_00223558(theStage, &renderArg);
-    func_00223228(theStage, tex);
-    unsigned long long *pkt = func_00223298(theStage, 950.0f);
-    pkt = func_0021B550(pkt, 0x3B, 0x8000ULL);
-    pkt = func_0021B550(pkt, 0x47, 0x31003ULL);
-    pkt = func_0021B550(pkt, 0x42, 0x44ULL);
-    pkt = func_0021B4F8(pkt, func_0021B260(tex, 0));
+    I3dRenderNode *tex = i3dRenderStageReserveRenderNode(theStage, &renderArg);
+    i3dRenderStageSetRenderNode(theStage, tex);
+    unsigned long long *pkt = i3dRenderStageOpenSortedColorPacket(theStage, 950.0f);
+    pkt = i3dPackGsRegWrite(pkt, 0x3B, 0x8000ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x47, 0x31003ULL);
+    pkt = i3dPackGsRegWrite(pkt, 0x42, 0x44ULL);
+    pkt = i3dPackDmaRefGif(pkt, i3dRenderNodeGetPacketSlot(tex, 0));
     int depthZ = posZ << 4;
-    unsigned long long pos0 = func_0021C940((posX + 0x700) << 4, (posY + 0x720) << 4, depthZ);
-    unsigned long long pos1 = func_0021C940((posX + self->m_w + 0x700) << 4, (posY + self->m_h + 0x720) << 4, depthZ);
+    unsigned long long pos0 = i3dPackXyzWord((posX + 0x700) << 4, (posY + 0x720) << 4, depthZ);
+    unsigned long long pos1 = i3dPackXyzWord((posX + self->m_w + 0x700) << 4, (posY + self->m_h + 0x720) << 4, depthZ);
 #ifdef ROR_ENHANCE
-    pos0 = func_0021C940(ror_wide_x((posX + 0x700) << 4), (posY + 0x720) << 4, depthZ);
-    pos1 = func_0021C940(ror_wide_x((posX + self->m_w + 0x700) << 4), (posY + self->m_h + 0x720) << 4, depthZ);
+    pos0 = i3dPackXyzWord(ror_wide_x((posX + 0x700) << 4), (posY + 0x720) << 4, depthZ);
+    pos1 = i3dPackXyzWord(ror_wide_x((posX + self->m_w + 0x700) << 4), (posY + self->m_h + 0x720) << 4, depthZ);
 #endif
-    unsigned long long texUv0 = func_0021C928(self->m_tex_u0 << 4, self->m_tex_v0 << 4);
-    unsigned long long texUv1 = func_0021C928(self->m_tex_u1 << 4, self->m_tex_v1 << 4);
-    unsigned long long rgba = func_0021C8C8(self->m_red, self->m_green, self->m_blue, self->m_alpha, 1.0f);
-    func_002232F0(theStage, func_0021C1A0(pkt, pos0, pos1, texUv0, texUv1, rgba));
+    unsigned long long texUv0 = i3dPackUvWord(self->m_tex_u0 << 4, self->m_tex_v0 << 4);
+    unsigned long long texUv1 = i3dPackUvWord(self->m_tex_u1 << 4, self->m_tex_v1 << 4);
+    unsigned long long rgba = i3dPackRgbaqWord(self->m_red, self->m_green, self->m_blue, self->m_alpha, 1.0f);
+    i3dRenderStageCloseColorPacket(theStage, i3dPackSpriteUvRaw(pkt, pos0, pos1, texUv0, texUv1, rgba));
 }
 
 extern "C" void windowGetPosXY(MagLifeWindow *self, int *theX, int *theY)

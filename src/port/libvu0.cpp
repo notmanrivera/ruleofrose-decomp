@@ -60,8 +60,8 @@
 //     |x|, division by zero) as described in the holyland decomp's pull
 //     request #34.
 //   - The matched C in src/mw/i3d.cpp that calls this library in the same
-//     order: func_002379F0 and its siblings (RotMatrix: Z, then Y, then X)
-//     and func_00237BA0 (CameraMatrix's sequence).
+//     order: i3dVuRotateYzx and its siblings (RotMatrix: Z, then Y, then X)
+//     and i3dVuBuildCameraMatrix (CameraMatrix's sequence).
 // tests/test_libvu0.cpp checks each routine against known vectors.
 
 #include "target.h"

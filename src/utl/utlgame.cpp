@@ -33,7 +33,7 @@ static inline void wrapAngle_2DC0(float *theAng)
 }
 #include "dog/dogactor.h"
 extern DogActor D_006FE6A0[];    // unk/001D1BEC.h (whose mag/ chain moves utlGetBodyPos)
-extern "C" int func_0022B3D8(void *theRoot, const char *theName);
+extern "C" int i3rRootGetNodeIndexByName(void *theRoot, const char *theName);
 extern const char D_002E57C8[];
 extern const char D_002E57D8[];
 extern const char D_002E57E8[];
@@ -45,7 +45,7 @@ static inline int getNodeIndexByName_3510(DogActor *self, const char *nodeName)
 {
     if (!self->m_i3r_root) ror_assert(D_002E57D8, 0x131, D_002E57E8);
     if (!nodeName) ror_assert(D_002E57D8, 0x131, D_002E57F8);
-    return func_0022B3D8(self->m_i3r_root, nodeName);
+    return i3rRootGetNodeIndexByName(self->m_i3r_root, nodeName);
 }
 extern const char D_002E5808[];
 extern const char D_002E5830[];
@@ -570,7 +570,7 @@ static inline int nodeIndexByName_376C(DogActor *self, const char *nodeName)
 {
     if (!self->m_i3r_root) ror_assert(D_002E57D8, 0x131, D_002E57E8);
     if (!nodeName) ror_assert(D_002E57D8, 0x131, D_002E57F8);
-    return func_0022B3D8(self->m_i3r_root, nodeName);
+    return i3rRootGetNodeIndexByName(self->m_i3r_root, nodeName);
 }
 
 extern "C" int utlListEnemiesNear(UtlEnemyInfoBuf *theOut, const DogVector *thePos, float theAng,

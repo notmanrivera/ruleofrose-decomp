@@ -1990,12 +1990,12 @@ extern "C" float gamSndGetEarVolume(GamSndPan *pan)
     float mat[4][4];
     char vec[0x10];
 
-    func_00237340(mat);
-    func_00237830(mat, mat, pan->m_angle);
-    func_002378B0(mat, mat, (const float *)pan->m_direction);
-    func_00237408((float *)vec, (const float *)pan->m_source, (const float *)pan->m_position);
-    func_002375D8((float *)vec, (const float *)vec);
-    return ((func_00237580(mat[2], (const float *)vec) + 1.0f) * 0.5f * 0.7f) + 0.3f;
+    i3dVuIdentityMatrix(mat);
+    i3dVuRotateY(mat, mat, pan->m_angle);
+    i3dVuRotateZxy(mat, mat, (const float *)pan->m_direction);
+    i3dVuSubtractVector((float *)vec, (const float *)pan->m_source, (const float *)pan->m_position);
+    i3dVuNormalizeVector((float *)vec, (const float *)vec);
+    return ((i3dVecDot(mat[2], (const float *)vec) + 1.0f) * 0.5f * 0.7f) + 0.3f;
 }
 
 extern "C" void gamSndCalcVolumes(int mode, void *src, SND_PARAM *info, int *left, int *right, float)
@@ -2026,7 +2026,7 @@ extern "C" void gamSndCalcVolumes(int mode, void *src, SND_PARAM *info, int *lef
         vu0CopyVector(delta.f, game->m_pcRot);
         memcpy(&dir, &delta, sizeof(EffVec3));
     }
-    func_00237408((float *)&delta, (const float *)source, (const float *)&pos);
+    i3dVuSubtractVector((float *)&delta, (const float *)source, (const float *)&pos);
     float distance = sqrtf(delta.f[0]*delta.f[0] + delta.f[1]*delta.f[1] + delta.f[2]*delta.f[2]);
     float volume;
     if (nearDist <= distance) {

@@ -422,7 +422,7 @@ struct I3dDraw;
 // The scene's actors (the characters, the dog...).
 #define MAG_MAX_ACTOR 128
 
-// A view func_00226C58 builds a frame's view state from (names ours; the
+// A view i3dDrawBuildPerspectiveView builds a frame's view state from (names ours; the
 // four bounds as mw/i3ditem.h's I3dViewBounds names them). MagScene keeps
 // one for the scene and one for the shadow pass, both copied from
 // s_magSceneDefaultView at start.

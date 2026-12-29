@@ -799,7 +799,7 @@ extern "C" void MnuMap__vfunc_06(MnuMap *self, I3dRenderStage *stage)
             view[1] = self->m_viewY;
         }
         mnuBaseBeginDraw(self, stage);
-        self->m_pkt = func_0021B550(self->m_pkt, 0x42, 0x44);
+        self->m_pkt = i3dPackGsRegWrite(self->m_pkt, 0x42, 0x44);
         if (self->m_fadeFrame > 0) {
             quad.m_x = 0.0f;
             quad.m_y = 0.0f;
@@ -1509,8 +1509,8 @@ extern "C" void pbookStepPages(MnuPBook *book)
 
 extern "C" void pbookSetPaperTex(MnuPBook *self, int paperIdx, int texIdx, int isRight)
 {
-    PBookHdr **hdrPtr = (PBookHdr **)func_0022AED8(self->m_models[paperIdx].m_data + 0x10, isRight != 0);
-    PBookItem *item = *(PBookItem **)func_0022AAD0(hdrPtr, 0);
+    PBookHdr **hdrPtr = (PBookHdr **)i3rItemGetRootMaterialAt(self->m_models[paperIdx].m_data + 0x10, isRight != 0);
+    PBookItem *item = *(PBookItem **)i3rItemGetMaterialTexEntry(hdrPtr, 0);
     MnuTexSlot *base = self->m_texSlots;
     if (texIdx == -1) {
         item->m_texIdx = (isRight ? (base + 0x21) : (base + 0x20))->m_texId;
@@ -1539,7 +1539,7 @@ extern "C" void pbookTurnPaper(MnuPBook *self, int paperIdx, int forward)
 
 // NON_MATCHING: 12/200 differ, 7 edits: the scheduler still puts the sp18
 // store before sp20, and var_s0 = 0 lands in the delay slot of the
-// mnuBaseEndDraw call instead of the func_0021B550 call.
+// mnuBaseEndDraw call instead of the i3dPackGsRegWrite call.
 extern "C" void mnuBaseBeginDraw(MnuBase *, I3dRenderStage *);
 extern "C" void mnuBaseEndDraw(MnuBase *, I3dRenderStage *);
 extern "C" void mnuBaseSetTexture(MnuBase *, int);
@@ -1594,12 +1594,12 @@ extern "C" void MnuPBook__vfunc_06(MnuPBook *self, int stage)
             quad.m_uv[3] = (texY + 16.0f) / 128.0f;
             mnuBaseDrawQuad(self, 384.0f, 412.0f, &quad);
         }
-        self->m_pkt = func_0021B550(self->m_pkt, 0x47, 0x503FDULL);
+        self->m_pkt = i3dPackGsRegWrite(self->m_pkt, 0x47, 0x503FDULL);
         mnuBaseEndDraw(self, (I3dRenderStage *)stage);
         UtlVector rot = { -1.0471975f, 3.1415925f, 0.0f, 0.0f };
         float mat[4][4];
-        func_00237340(mat);
-        func_002378B0(mat, mat, &rot.x);
+        i3dVuIdentityMatrix(mat);
+        i3dVuRotateZxy(mat, mat, &rot.x);
         mat[3][0] = 25.0f;
         mat[3][1] = 8.0f;
         mat[3][2] = 220.0f;
@@ -1635,8 +1635,8 @@ extern "C" void MnuPBook__vfunc_07(MnuPBook *self, I3dRenderStage *stage)
     drawArg[3] = 0;
     drawArg[4] = 0;
     drawArg[5] = 0;
-    renderNode = func_00223558(stage, (const Arg223558 *)drawArg);
+    renderNode = i3dRenderStageReserveRenderNode(stage, (const Arg223558 *)drawArg);
     self->m_renderNode = renderNode;
-    func_00223228(stage, renderNode);
+    i3dRenderStageSetRenderNode(stage, renderNode);
 }
 

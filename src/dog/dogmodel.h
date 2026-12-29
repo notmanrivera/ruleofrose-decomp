@@ -264,7 +264,7 @@ public:
     {
         ASSERT(m_i3r_root);
         ASSERT(t);
-        return func_0021A5B0(m_i3r_root, t->m_tex_info, t->m_num_tex);
+        return i3rRootAssignTextures(m_i3r_root, t->m_tex_info, t->m_num_tex);
     }
 
 
@@ -293,28 +293,28 @@ public:
 
 
 
-    int unpack() { ASSERT(m_i3r_root); return func_0022B330(m_i3r_root); }
-    int get_nNode() { ASSERT(m_i3r_root); return func_0022B370(m_i3r_root); }
-    int get_nTex() { ASSERT(m_i3r_root); return func_0022B428(m_i3r_root); }
-    const char *getTexName(int i) { ASSERT(m_i3r_root); ASSERT(i>=0); return func_0022B438(m_i3r_root, i); }
-    int assignTex(const tag_I3dTexInfo_s *p, int n) { ASSERT(m_i3r_root); ASSERT(p); ASSERT(n>0); return func_0021A5B0(m_i3r_root, p, n); }
+    int unpack() { ASSERT(m_i3r_root); return i3rRootUnpackRoot(m_i3r_root); }
+    int get_nNode() { ASSERT(m_i3r_root); return i3rRootGetRootNodeCount(m_i3r_root); }
+    int get_nTex() { ASSERT(m_i3r_root); return i3rRootGetRootTexCount(m_i3r_root); }
+    const char *getTexName(int i) { ASSERT(m_i3r_root); ASSERT(i>=0); return i3rRootGetRootTexName(m_i3r_root, i); }
+    int assignTex(const tag_I3dTexInfo_s *p, int n) { ASSERT(m_i3r_root); ASSERT(p); ASSERT(n>0); return i3rRootAssignTextures(m_i3r_root, p, n); }
 
 
-    void copyLocalBasicTransform(tag_I3dMatrixF4x4_s *m) { ASSERT(m_i3r_root); func_0021A700(m_i3r_root, m); }
+    void copyLocalBasicTransform(tag_I3dMatrixF4x4_s *m) { ASSERT(m_i3r_root); i3rRootCopyLocalMatrices(m_i3r_root, m); }
 
-    int getNodeIndexByName(const char *p) { ASSERT(m_i3r_root); ASSERT(p); return func_0022B3D8(m_i3r_root, p); }
+    int getNodeIndexByName(const char *p) { ASSERT(m_i3r_root); ASSERT(p); return i3rRootGetNodeIndexByName(m_i3r_root, p); }
 
-    void convertLocalToModel(float (*a)[4][4], const float (*c)[4][4]) { ASSERT(m_i3r_root); ASSERT(a); ASSERT(c); func_0021A760(m_i3r_root, a, c); }
-    void convertLocalToModel(tag_I3dMatrixF4x4_s *a, const tag_I3dMatrixF4x4_s *c) { ASSERT(m_i3r_root); ASSERT(a); ASSERT(c); func_0021A760(m_i3r_root, a, c); }
+    void convertLocalToModel(float (*a)[4][4], const float (*c)[4][4]) { ASSERT(m_i3r_root); ASSERT(a); ASSERT(c); i3rRootComposeModelMatrices(m_i3r_root, a, c); }
+    void convertLocalToModel(tag_I3dMatrixF4x4_s *a, const tag_I3dMatrixF4x4_s *c) { ASSERT(m_i3r_root); ASSERT(a); ASSERT(c); i3rRootComposeModelMatrices(m_i3r_root, a, c); }
 
-    const char *getNodeName(int i) { ASSERT(m_i3r_root); ASSERT(i>=0); return func_0022B388(m_i3r_root, i); }
-    void copyClipSphere(float *c, float *r) { ASSERT(c); ASSERT(r); func_0021A828(m_i3r_root, c, r); }
+    const char *getNodeName(int i) { ASSERT(m_i3r_root); ASSERT(i>=0); return i3rRootGetRootNodeNameById(m_i3r_root, i); }
+    void copyClipSphere(float *c, float *r) { ASSERT(c); ASSERT(r); i3rRootGetClipSphere(m_i3r_root, c, r); }
 
-    int setMapEntity(tag_I3rStqMapEntity_s *p) { ASSERT(m_i3r_root); ASSERT(p); return func_0021A938(m_i3r_root, p); }
+    int setMapEntity(tag_I3rStqMapEntity_s *p) { ASSERT(m_i3r_root); ASSERT(p); return i3rRootBindStqMapEntity(m_i3r_root, p); }
 
 
 
-    int get_nGroup() const { ASSERT(m_i3c_root); return func_0022C010(m_i3c_root); }
+    int get_nGroup() const { ASSERT(m_i3c_root); return i3cRootGetColliGroupCount(m_i3c_root); }
 
 };
 STATIC_ASSERT(sizeof(DogModel) == 0x1A0, DogModel_size);

@@ -18,12 +18,12 @@ extern "C" int utlRandRange(int theMin, int theMax);
 void DogActor::initEyes()
 {
     void *list = (char *)m_i3r_root + 0x10;
-    int num = func_0022AEC0(list);
+    int num = i3rItemGetRootMaterialCount(list);
     for (int i = 0; i < num; i++) {
-        if (strstr(func_0022AF08(list, i), "eye")) {
-            m_eye_mat = func_0022AED8(list, i);
+        if (strstr(i3dGetMaterialName(list, i), "eye")) {
+            m_eye_mat = i3rItemGetRootMaterialAt(list, i);
             if (m_eye_mat) {
-                m_eye_tex = func_0022AAD0(m_eye_mat, 0);
+                m_eye_tex = i3rItemGetMaterialTexEntry(m_eye_mat, 0);
             }
             break;
         }
@@ -81,12 +81,12 @@ void DogActor::setEyeFrame(int theFrame)
     m_eye_mat = 0;
     m_eye_tex = 0;
     void *list = (char *)m_i3r_root + 0x10;
-    int num = func_0022AEC0(list);
+    int num = i3rItemGetRootMaterialCount(list);
     for (int i = 0; i < num; i++) {
-        if (strstr(func_0022AF08(list, i), "eye")) {
-            m_eye_mat = func_0022AED8(list, i);
+        if (strstr(i3dGetMaterialName(list, i), "eye")) {
+            m_eye_mat = i3rItemGetRootMaterialAt(list, i);
             if (m_eye_mat) {
-                m_eye_tex = func_0022AAD0(m_eye_mat, 0);
+                m_eye_tex = i3rItemGetMaterialTexEntry(m_eye_mat, 0);
             }
             break;
         }
@@ -94,7 +94,7 @@ void DogActor::setEyeFrame(int theFrame)
     if (m_eye_mat && m_eye_tex) {
         float v[] = {0.0f, 0.3203125f, 0.6484375f};
         m_eye_rect[1] = v[theFrame];
-        func_0021AB30(m_eye_tex, m_eye_rect);
+        i3rItemSetTextureRect(m_eye_tex, m_eye_rect);
         ((unsigned short *)*(void **)m_eye_mat)[4]++;
     }
     m_eye_frame = theFrame;

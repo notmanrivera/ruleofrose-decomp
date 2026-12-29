@@ -352,14 +352,14 @@ void MagScene::setShadowLight(int theLight, int theNo)
 {
     ASSERT(theLight >= 0 && theLight < MAG_MAX_LIGHT_TYPE);
     ASSERT(theNo >= 0);
-    func_0021AC80((I3dLightList *)m_shadow);
+    i3dRenderDataClearLights((I3dLightList *)m_shadow);
 
 
 
 
 
     ASSERT((((int)(&ShadowAmbient)) & 0x0f) == 0);
-    func_002372E0((float *)m_shadow, (const float *)&ShadowAmbient);
+    i3dCopyColorQuad((float *)m_shadow, (const float *)&ShadowAmbient);
     m_shadow_type = theLight;
     switch (theLight) {
     case 2: {

@@ -116,7 +116,7 @@ def compile_cmd(name, src, out, extra="", compiler=None):
     compiler and assembler, as the game was: ee-gcc 3.2's assembler pads EE
     short loops with nops (the game's bytes have them; 2.96's assembler
     refuses those loops) and pads the end of .text to 8 (the game's nop after
-    func_00237CE8). Its INCLUDE_ASM pieces are raw words
+    i3dChangeSoundThread). Its INCLUDE_ASM pieces are raw words
     (-DINCLUDE_ASM_WORDS, tools/asm_words.py), which that assembler cannot
     change: as instructions it padded them (12.5 KB, measured 2026-12-01).
     The words carry the game's final bytes, so the object differs from one

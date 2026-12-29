@@ -426,7 +426,7 @@ static inline int getNodeIndexByName_ce5c(DogActor *self, const char *p)
 {
     if (!self->m_i3r_root) ror_assert(D_002EA298, 0x131, D_002EA2A8);
     if (!p) ror_assert(D_002EA298, 0x131, D_002EA2B8);
-    return func_0022B3D8(self->m_i3r_root, p);
+    return i3rRootGetNodeIndexByName(self->m_i3r_root, p);
 }
 
 extern "C" float pcGetTargetPos(MagLifePC *self, DogVector *theOut, int theId, int theFlag)

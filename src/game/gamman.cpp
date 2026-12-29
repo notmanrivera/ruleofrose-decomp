@@ -151,7 +151,7 @@ static inline bool chk3F4_C5A5C(ACHRstat *stat, unsigned int flag) { return (flg
 extern char D_002FBB78[];
 extern char D_002FBB88[];
 extern char D_002FBB98[];
-extern "C" int func_0022B3D8(void *, const char *);
+extern "C" int i3rRootGetNodeIndexByName(void *, const char *);
 extern "C" int scePrintf(const char *, ...);
 extern "C" void attachActor__9MagSystemiii(void *, int, int, int);
 // DogModel::getNodeIndexByName (dog/dogmodel.h) as the game inlined it here,
@@ -160,7 +160,7 @@ static inline int getActorNodeIndex(DogActor *theActor, const char *nodeName)
 {
     if (!theActor->m_i3r_root) ror_assert((const char *)D_002FBB78, 0x131, (const char *)D_002FBB88);
     if (!nodeName) ror_assert((const char *)D_002FBB78, 0x131, (const char *)D_002FBB98);
-    return func_0022B3D8(theActor->m_i3r_root, nodeName);
+    return i3rRootGetNodeIndexByName(theActor->m_i3r_root, nodeName);
 }
 extern "C" void objClearPushed();
 extern "C" void objUpdatePos(ObjStat *, float *);
@@ -2475,7 +2475,7 @@ extern "C" void gamEquipItem(GamMan *self, unsigned short uid)
         if (!nodeName) ror_assert(D_002FBB78, 0x131, D_002FBB98);
         tag_I3rRoot_s *root = actor->m_i3r_root;
         MagSystem *sys = &g_magSystem;
-        int node = func_0022B3D8(root, nodeName);
+        int node = i3rRootGetNodeIndexByName(root, nodeName);
         register int equipNo PS2_REG("$5") = self->m_pcEquipItemChrID;
         register float duration PS2_REG("$f12") = 0.016666694f;
         sceneChangeMotion(scene, equipNo, 2, 0, 0, 0, duration);

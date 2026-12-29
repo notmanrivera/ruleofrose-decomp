@@ -165,10 +165,10 @@ void DogTexInfo::release()
             for (int i = 0; i < m_num_tex; i++) {
                 if (m_tex_info[i].pszTexName) {
                     if (m_tex_info[i].pPicture) {
-                        func_00219E98(m_tex_info[i].pPicture);
+                        i3dPictureFreeResource(m_tex_info[i].pPicture);
                     }
                     if (m_tex_info[i].pUnk08) {
-                        func_00219EF8(m_tex_info[i].pUnk08);
+                        i3dClutFreeResource(m_tex_info[i].pUnk08);
                     }
                 }
             }
@@ -253,10 +253,10 @@ void DogTexInfo::releaseTex(int theN)
             ASSERT(p);
             if (--p->m_ref <= 0) {
                 if (m_tex_info[theN].pPicture) {
-                    func_00219E98(m_tex_info[theN].pPicture);
+                    i3dPictureFreeResource(m_tex_info[theN].pPicture);
                 }
                 if (m_tex_info[theN].pUnk08) {
-                    func_00219EF8(m_tex_info[theN].pUnk08);
+                    i3dClutFreeResource(m_tex_info[theN].pUnk08);
                 }
                 m_tex_info[theN].pszTexName = "";
                 m_tex_info[theN].pPicture = 0;
@@ -422,14 +422,14 @@ int DogTexInfo::addPicture(void *theSrc, const char *theName)
         ASSERT(m_num_tex <= m_max_tex);
     }
     void *pic = &m_tex_data[place].m_picture;
-    int result = func_00219E58(pic);
+    int result = i3dPictureZeroFields(pic);
 
 
 
 
 
     ASSERT(result == I3D_OK);
-    func_002197C8(pic, theSrc);
+    i3dPictureInitFromDesc(pic, theSrc);
     m_tex_info[place].pPicture = pic;
     m_tex_info[place].pszTexName = theName;
     m_tex_info[place].pUnk08 = 0;
@@ -456,8 +456,8 @@ int DogTexInfo::addPicture(void *theSrc, const char *theName)
 // 0x00116D14: loads theTM2 as texture theTexName (shared unless theFlags
 // & 2; copied if theFlags). theTcc < 0: from the name. Returns its
 // number, or -1 (full), -2 (no memory), 3 (bad TM2).
-// The bool `ok` leaves the branch after func_00219AB0 unpredicted, so
-// it is filled from its target (beql); `if (func_00219AB0(...) != 0)` is
+// The bool `ok` leaves the branch after i3dClutLoadTm2 unpredicted, so
+// it is filled from its target (beql); `if (i3dClutLoadTm2(...) != 0)` is
 // predicted not taken (beqz).
 int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int theTcc)
 {
@@ -519,7 +519,7 @@ int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int 
     m_tex_data[place].m_ref = 1;
     utlStrCopy(m_tex_data[place].m_name, sizeof(m_tex_data[place].m_name), theTexName);
     void *pic = &m_tex_data[place].m_picture;
-    int result = func_00219E58(pic);
+    int result = i3dPictureZeroFields(pic);
 
 
 
@@ -542,13 +542,13 @@ int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int 
 
 
     ASSERT(result == I3D_OK);
-    if (func_002193F0(pic, data, 0, 0) != 0) {
+    if (i3dLoadPicture(pic, data, 0, 0) != 0) {
         return 3;
     }
-    func_00219D80(pic, theTcc < 0 ? utlIsTcc(theTexName) : theTcc & 1);
-    func_00219DA8(pic, 0);
+    i3dPictureSetTexAlpha(pic, theTcc < 0 ? utlIsTcc(theTexName) : theTcc & 1);
+    i3dPictureSetTexFunc(pic, 0);
     void *clut = m_tex_data[place].m_clut;
-    result = func_00219EB8(clut);
+    result = i3dClutZeroFields(clut);
 
 
 
@@ -568,9 +568,9 @@ int DogTexInfo::loadTM2(const char *theTexName, void *theTM2, int theFlags, int 
 
 
     ASSERT(result == I3D_OK);
-    bool ok = func_00219AB0(clut, data, 0, 0) == I3D_OK;
+    bool ok = i3dClutLoadTm2(clut, data, 0, 0) == I3D_OK;
     if (!ok) {
-        func_00219EF8(clut);
+        i3dClutFreeResource(clut);
         clut = 0;
     }
     m_tex_info[place].pszTexName = m_tex_data[place].m_name;
@@ -658,10 +658,10 @@ int DogTexInfo::loadPack(BedPfh *thePfh, tag_I3rRoot_s *theI3r, int theFlags, in
 
 
         ASSERT(I3D_OK == I3rRoot__CheckIdString( theI3r ));
-        int ntex = func_0022B428(theI3r);
+        int ntex = i3rRootGetRootTexCount(theI3r);
         ASSERT(ntex >= 0);
         for (int t = 0; t < ntex; t++) {
-            name = func_0022B438(theI3r, t);
+            name = i3rRootGetRootTexName(theI3r, t);
             for (i = 0; i < numtex; i++) {
                 if (strcmp(names[i], name) == 0) {
                     break;
@@ -739,7 +739,7 @@ void DogTexInfo::replaceTex(const char *theTo, const char *theFrom)
     m_tex_info[fn].pPicture = m_tex_info[en].pPicture;
     m_tex_info[fn].pUnk08 = m_tex_info[en].pUnk08;
     m_tex_info[fn].nUnk0C = m_tex_info[en].nUnk0C;
-    func_00219A98(m_tex_info[fn].pPicture);
+    i3dPictureReleaseResource(m_tex_info[fn].pPicture);
     m_dirty = 1;
 }
 
@@ -767,7 +767,7 @@ void DogTexInfo::setTcc(int theNo, int theTcc)
 {
     ASSERT(theNo >= 0 && theNo < m_max_tex);
     ASSERT(m_tex_info[theNo].pPicture);
-    func_00219D80(m_tex_info[theNo].pPicture, theTcc);
+    i3dPictureSetTexAlpha(m_tex_info[theNo].pPicture, theTcc);
 }
 
 
@@ -826,7 +826,7 @@ void DogTexInfo::sendToDraw(void *p)
     }
     m_dirty = 0;
     m_num_tex = n + 1;
-    return func_0021F1E8(p, m_tex_info, n + 1);
+    return i3dDrawSetTexTable(p, m_tex_info, n + 1);
 }
 
 // 0x0011764C

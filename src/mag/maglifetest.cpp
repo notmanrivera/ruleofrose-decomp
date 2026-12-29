@@ -63,11 +63,11 @@ MagLifeWindow::MagLifeWindow()
 extern "C" unsigned long long *noiseDrawQuad(MagLifeNoise *self, unsigned long long *prim, NoiseDrawParam *param, int texW, int texH, int alpha, int flag)
 {
     if (flag != 0) {
-        prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x64);
+        prim = i3dPackGsRegWrite(prim, 0x42, ((unsigned long long)alpha << 32) | 0x64);
     } else {
-        prim = func_0021B550(prim, 0x42, ((unsigned long long)alpha << 32) | 0x61);
+        prim = i3dPackGsRegWrite(prim, 0x42, ((unsigned long long)alpha << 32) | 0x61);
     }
-    prim = func_0021B4D0(prim, 4, 0x10, 0);
+    prim = i3dPackDmaDirectGif(prim, 4, 0x10, 0);
     int texU0 = rand() % texW;
     int texV0 = rand() % texH;
     float randScale = (float)rand() / 2147483520.0f;
@@ -100,9 +100,9 @@ extern "C" unsigned long long *noiseDraw(MagLifeNoise *self, unsigned long long 
         return prim;
     }
 
-    prim = func_0021B550(prim, 8, 0);
-    prim = func_0021B550(prim, 1, 0x3F202020);
-    prim = func_0021B550(prim, 0x47, 0x31001);
+    prim = i3dPackGsRegWrite(prim, 8, 0);
+    prim = i3dPackGsRegWrite(prim, 1, 0x3F202020);
+    prim = i3dPackGsRegWrite(prim, 0x47, 0x31001);
 
     prim = noiseDrawQuad(self, prim, param, 0x190, 0x190, clamp0((param->m_level + 3) / 4), 1);
     prim = noiseDrawQuad(self, prim, param, 0x258, 0x258, clamp0((param->m_level + 2) / 4), 0);
@@ -137,10 +137,10 @@ extern "C" void MagLifeNoise__vfunc_06(MagLifeNoise *self, I3dRenderStage *theSt
         param.unk08 = 0;
         param.unk0C = 0;
         Arg223558 renderArg = { 1.0f, &self->m_tex, 1, 0, 0, 0 };
-        I3dRenderNode *tex = func_00223558(theStage, &renderArg);
-        func_00223228(theStage, tex);
-        unsigned long long *ctx = func_00223298(theStage, 895.0f);
-        func_002232F0(theStage, noiseDraw(self, func_0021B4F8(ctx, func_0021B260(tex, 0)), &param));
+        I3dRenderNode *tex = i3dRenderStageReserveRenderNode(theStage, &renderArg);
+        i3dRenderStageSetRenderNode(theStage, tex);
+        unsigned long long *ctx = i3dRenderStageOpenSortedColorPacket(theStage, 895.0f);
+        i3dRenderStageCloseColorPacket(theStage, noiseDraw(self, i3dPackDmaRefGif(ctx, i3dRenderNodeGetPacketSlot(tex, 0)), &param));
     }
 }
 

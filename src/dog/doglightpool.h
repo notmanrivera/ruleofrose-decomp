@@ -52,7 +52,7 @@ struct DogLightSpot {               // 0x40
 } __attribute__((aligned(8)));
 struct DogLightHemi;               // both defined below the getters
 struct DogLightDist;
-// The light list i3d draws with (func_0021AC80 clears it).
+// The light list i3d draws with (i3dRenderDataClearLights clears it).
 struct I3dLightList {               // 0x40
     DogLightAmbient m_ambient;      // +0x00
     int m_num_direct;               // +0x10
@@ -70,10 +70,10 @@ struct I3dLightList {               // 0x40
 };
 struct I3dLightState;
 extern "C" {
-void func_0021AC80(I3dLightList *theList);                     // clears it
-I3dLightState *func_0021B148(void *theTarget, I3dLightList *theList);  // theTarget's light state for it
-void func_002372D0(float *theOut, const float *theIn);         // copies x, y, z (w = 1)
-void func_002372E0(float *theOut, const float *theIn);         // copies a vector
+void i3dRenderDataClearLights(I3dLightList *theList);                     // clears it
+I3dLightState *i3dDrawCreateLightState(void *theTarget, I3dLightList *theList);  // theTarget's light state for it
+void i3dCopyPointQuad(float *theOut, const float *theIn);         // copies x, y, z (w = 1)
+void i3dCopyColorQuad(float *theOut, const float *theIn);         // copies a vector
 }
 
 class DogLightSet {

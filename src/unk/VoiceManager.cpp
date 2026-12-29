@@ -20,7 +20,7 @@ static inline int getNodeIndexByName_F6F4C(DogActor *actor, const char *nodeName
 {
     if (!actor->m_i3r_root) ror_assert(D_002FE7E0, 0x131, D_002FE7F0);
     if (!nodeName) ror_assert(D_002FE7E0, 0x131, D_002FE800);
-    return func_0022B3D8(actor->m_i3r_root, nodeName);
+    return i3rRootGetNodeIndexByName(actor->m_i3r_root, nodeName);
 }
 
 extern "C" void sePlayAtActor(SeManager *self, int seId, int actorNo, int timer)
@@ -128,7 +128,7 @@ static inline int getNodeIndexByName_S(DogActor *actor, const char *nodeName)
 {
     if (!actor->m_i3r_root) ror_assert(D_002FE7E0, 0x131, D_002FE7F0);
     if (!nodeName) ror_assert(D_002FE7E0, 0x131, D_002FE800);
-    return func_0022B3D8(actor->m_i3r_root, nodeName);
+    return i3rRootGetNodeIndexByName(actor->m_i3r_root, nodeName);
 }
 
 extern "C" void voicePlayAtActor(VoiceManager *self, int streamId, int actorNo, int timer)

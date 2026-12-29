@@ -20,7 +20,7 @@ static inline void effCamSetPos(DogCamera *cam, float x, float y, float z)
     cam->m_dirty = 1;
 }
 
-extern "C" void func_002373A8(void *, void *, void *);
+extern "C" void i3dVuTransformVector(void *, void *, void *);
 
 struct Param_f55c { float *sp10; float sp14; float sp18; float sp1C; int sp20; int sp24; unsigned long long *sp28; };
 
@@ -82,10 +82,10 @@ extern "C" int liveExec__10EffBreath2(EffBreath2 *self)
         dirVec.z = src[2];
         dirVec.w = 0.0f;
         dir = dirVec;
-        func_00237340(mat);
-        func_00237818(mat, mat, rotX);
-        func_00237848((float (*)[4])mat[0], (float (*)[4])mat[0], rotY);
-        func_002373A8(&dirVec, mat, &dir);
+        i3dVuIdentityMatrix(mat);
+        i3dVuRotateX(mat, mat, rotX);
+        i3dVuRotateZ((float (*)[4])mat[0], (float (*)[4])mat[0], rotY);
+        i3dVuTransformVector(&dirVec, mat, &dir);
         param.m_kind = 0xB;
         param.m_delay = 0;
         param.m_speed = self->m_speed;
@@ -132,7 +132,7 @@ static inline void effBreath2Damp(EffBreath2Prim *prim, float damp)
 }
 extern "C" int EffBreath2Prim__vfunc_05(EffBreath2Prim *self)
 {
-    func_002373D8(&self->m_pos.x, &self->m_pos.x, &self->m_vel.x);
+    i3dVuAddVector(&self->m_pos.x, &self->m_pos.x, &self->m_vel.x);
     if (self->m_pos.y > 0.0f) {
         return 0;
     }
@@ -153,8 +153,8 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *self, EffRenderParam *r
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
     color = *(EffVec4A8 *)&self->m_color;
-    packet = func_0021B550(func_0021B5A0(packet, render->m_curStage), 0x42, 0x44);
-    packet = func_0021B4F8(packet, func_0021B260(node, 0));
+    packet = i3dPackGsRegWrite(i3dPackViewDmaCall(packet, render->m_curStage), 0x42, 0x44);
+    packet = i3dPackDmaRefGif(packet, i3dRenderNodeGetPacketSlot(node, 0));
     {
         EffVec4A8 vecTmp;
         vecTmp.x = (float)self->m_uvHalf * 0.5f;
@@ -163,7 +163,7 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *self, EffRenderParam *r
         vecTmp.w = 1.0f;
         vec = vecTmp;
     }
-    packet = func_0021E488(func_0021E5A0(packet, render->m_curStage, 1), &vec.x);
+    packet = i3dWriteVuVectorUnpack(i3dEmitStageStateUnpack(packet, render->m_curStage, 1), &vec.x);
     {
         EffVec4A8 vecTmp;
         vecTmp.x = self->m_size;
@@ -172,10 +172,10 @@ extern "C" void EffBreath2Prim__vfunc_08(EffBreath2Prim *self, EffRenderParam *r
         vecTmp.w = 1.0f;
         vec = vecTmp;
     }
-    func_00237A40(mat.m, mat.m, &vec.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &vec.x);
     effApplyAmbient(&color.x);
     effApplyFog((EffVec3 *)&color, self->m_zDepth);
-    func_0021E688(func_0021E690(func_0021E428(packet, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&color));
+    i3dKeepPacketCursor(i3dWriteVuTwoVectors(i3dWriteVuMatrixUnpack(packet, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&color));
 }
 
 extern "C" void updateZDepth__14EffBreath2Prim(EffBreath2Prim *self)
@@ -234,11 +234,11 @@ extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPa
     unsigned long long *cmdOut;
 
     partIdx = 0;
-    cmd0 = func_0021B550(func_0021B5A0(packet, render->m_curStage), 0x42, 0x44);
-    cmdOut = func_0021B550(func_0021B4F8(cmd0, func_0021B260(node, 1)), 0x47, 0x51001);
+    cmd0 = i3dPackGsRegWrite(i3dPackViewDmaCall(packet, render->m_curStage), 0x42, 0x44);
+    cmdOut = i3dPackGsRegWrite(i3dPackDmaRefGif(cmd0, i3dRenderNodeGetPacketSlot(node, 1)), 0x47, 0x51001);
     I3dRenderStage *texture = render->m_curStage;
     *(Bg8Pair *)&stack.sp0 = *(const Bg8Pair *)&g_breathTexUv;
-    cmdOut = func_0021E488(func_0021E5A0(cmdOut, texture, 1), (const float *)&stack);
+    cmdOut = i3dWriteVuVectorUnpack(i3dEmitStageStateUnpack(cmdOut, texture, 1), (const float *)&stack);
     stack.sp24 = render;
     stack.sp10 = self->m_parts;
     stack.sp28 = cmdOut;
@@ -256,7 +256,7 @@ extern "C" void renderMain__16EffBreath2GroundPQ24Eff011RENDERPARAMPC20tag_I3dPa
         partIdx += 1;
         stack.sp10 += 1;
     } while (partIdx < 4);
-    func_0021B550(func_0021E688(stack.sp28), 0x47, 0x5000D);
+    i3dPackGsRegWrite(i3dKeepPacketCursor(stack.sp28), 0x47, 0x5000D);
 }
 
 extern "C" unsigned long long *breath2DrawGround(EffBreath2Ground *self, Param_f55c *drawParam)
@@ -268,16 +268,16 @@ extern "C" unsigned long long *breath2DrawGround(EffBreath2Ground *self, Param_f
     float growRaw;
     float fadeAlpha;
 
-    func_00237340(mat);
+    i3dVuIdentityMatrix(mat);
     growRaw = (float)self->m_age * 0.5f;
     scale = g_breathBaseScale;
     growScale = (growRaw > 1.0f) ? 1.0f : growRaw;
     float quadScale = self->m_scale * drawParam->sp18 * growScale;
     scale.y = quadScale;
     scale.x = quadScale;
-    func_00237A40(mat, mat, &scale.x);
-    func_00237818(mat, mat, -1.5707962f);
-    func_00237830(mat, mat, drawParam->sp10[2]);
+    i3dVuScaleMatrixAll(mat, mat, &scale.x);
+    i3dVuRotateX(mat, mat, -1.5707962f);
+    i3dVuRotateY(mat, mat, drawParam->sp10[2]);
     float *pos = drawParam->sp10;
     mat[3][0] = self->m_x + pos[0];
     mat[3][1] = self->m_y;
@@ -293,9 +293,9 @@ extern "C" unsigned long long *breath2DrawGround(EffBreath2Ground *self, Param_f
     color.w *= fadeAlpha * drawParam->sp1C;
     effApplyAmbient(&color.x);
     effApplyFog((EffVec3 *)&color, drawParam->sp14);
-    unsigned long long *pkt = func_0021E428(drawParam->sp28, mat);
+    unsigned long long *pkt = i3dWriteVuMatrixUnpack(drawParam->sp28, mat);
     drawParam->sp28 = pkt;
-    return func_0021E690(pkt, (const u_long128 *)mat[3], (const u_long128 *)&color);
+    return i3dWriteVuTwoVectors(pkt, (const u_long128 *)mat[3], (const u_long128 *)&color);
 }
 
 extern "C" int init__14EffCameraAnim1P7Eff0Arg(EffCameraAnim1 *self, EffCameraAnim1Arg *initArg)
@@ -440,12 +440,12 @@ extern "C" void effMakeUpright(float *mat)
         fwd[0] = 0.0f;
         mat[10] = 1.0f;
     } else {
-        func_002375D8(fwd, fwd);
+        i3dVuNormalizeVector(fwd, fwd);
     }
     mat[4] = 0.0f;
     mat[5] = 1.0f;
     mat[6] = 0.0f;
-    func_00237560(mat, mat + 4, fwd);
+    i3dVuCrossVector(mat, mat + 4, fwd);
     func_00237390(mat, mat, rightLen);
     func_00237390(fwd, fwd, fwdLen);
 }
@@ -453,9 +453,9 @@ extern "C" void effMakeUpright(float *mat)
 extern "C" void effMatRotateZ(float (*theMat)[4], float theRot)
 {
     float mat[4][4];
-    func_00237340(mat);
-    func_00237848(mat, mat, theRot);
-    func_002377D0(theMat, theMat, mat);
+    i3dVuIdentityMatrix(mat);
+    i3dVuRotateZ(mat, mat, theRot);
+    i3dVuMultiplyMatrix(theMat, theMat, mat);
 }
 
 extern "C" void effMatFromDir(Mat4_fda0 *outMat, const EffVec4A8 *dirVec)
@@ -472,8 +472,8 @@ extern "C" void effMatFromDir(Mat4_fda0 *outMat, const EffVec4A8 *dirVec)
     } else {
         stack[1] = 1.0f;
     }
-    func_00237560(&outMat->x.x, stack, (float *)&dirVec->x);
-    func_00237560(&outMat->y.x, (float *)&dirVec->x, &outMat->x.x);
+    i3dVuCrossVector(&outMat->x.x, stack, (float *)&dirVec->x);
+    i3dVuCrossVector(&outMat->y.x, (float *)&dirVec->x, &outMat->x.x);
     outMat->z = *dirVec;
     outMat->w.x = outMat->w.y = outMat->w.z = 0.0f;
     outMat->w.w = 1.0f;
@@ -495,17 +495,17 @@ extern "C" float effGetCameraDepth(DogEntityEx *theCamera, const void *thePos)
     float delta[4];
 
     theCamera->transform();
-    func_00237408(delta, (const float *)thePos, theCamera->m_mat[3]);
-    return func_00237580(theCamera->m_mat[2], delta);
+    i3dVuSubtractVector(delta, (const float *)thePos, theCamera->m_mat[3]);
+    return i3dVecDot(theCamera->m_mat[2], delta);
 }
 
 extern "C" void effMoveToward(float *theOut, const float *theFrom, const float *theTo, float theDist)
 {
     float delta[4];
-    func_00237408(delta, theTo, theFrom);
-    func_002375D8(delta, delta);
-    func_00237360(delta, delta, theDist);
-    func_002373D8(theOut, delta, theFrom);
+    i3dVuSubtractVector(delta, theTo, theFrom);
+    i3dVuNormalizeVector(delta, delta);
+    i3dVuScaleVector(delta, delta, theDist);
+    i3dVuAddVector(theOut, delta, theFrom);
 }
 
 extern "C" short *effMakeNodeTable(void *modelRoot, void *boneList)
@@ -517,7 +517,7 @@ extern "C" short *effMakeNodeTable(void *modelRoot, void *boneList)
     int boneIdx;
 
     boneIdx = 0;
-    boneCount = func_0022B6F8(boneList);
+    boneCount = i3mRootGetMotionNodeCount(boneList);
     table = (short *)g_bedMemory.alloc((boneCount * 2) + 2, -1);
     *table = boneCount;
     if (boneCount > 0) {
@@ -525,7 +525,7 @@ extern "C" short *effMakeNodeTable(void *modelRoot, void *boneList)
         do {
             int idxU16 = boneIdx & 0xFFFF;
             boneIdx += 1;
-            nodeIdx = func_0022B3D8(modelRoot, func_0022B730(boneList, idxU16));
+            nodeIdx = i3rRootGetNodeIndexByName(modelRoot, i3mRootGetMotionNodeName(boneList, idxU16));
             if (nodeIdx >= 0) {
                 *outPtr = nodeIdx;
             } else {
@@ -539,13 +539,13 @@ extern "C" short *effMakeNodeTable(void *modelRoot, void *boneList)
 
 extern "C" void *effFindMaterial(void *matRoot, const char *matName, int *outIdx)
 {
-    int matCount = func_0022AEC0(matRoot);
+    int matCount = i3rItemGetRootMaterialCount(matRoot);
     for (int i = 0; i < matCount; i++) {
-        if (strstr(func_0022AF08(matRoot, i), matName)) {
+        if (strstr(i3dGetMaterialName(matRoot, i), matName)) {
             if (outIdx) {
                 *outIdx = i;
             }
-            return func_0022AED8(matRoot, i);
+            return i3rItemGetRootMaterialAt(matRoot, i);
         }
     }
     return 0;

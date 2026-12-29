@@ -131,9 +131,9 @@ void DogLightSet::set(int theType, const void *theLight, unsigned int theMask)
 // direct, point and spot counts past the end of m_num.
 void DogLightSet::setup()
 {
-    func_0021AC80(&m_list);
+    i3dRenderDataClearLights(&m_list);
     if (m_num[DOG_LIGHT_AMBIENT] > 0) {
-        func_002372E0(m_list.m_ambient.m_color, m_ambient[0].m_color);
+        i3dCopyColorQuad(m_list.m_ambient.m_color, m_ambient[0].m_color);
     }
     if (m_num[8] > 0) {
         m_list.m_num_direct = m_num[8];
@@ -156,7 +156,7 @@ void DogLightSet::setup()
 // 0x00110614
 void DogLightSet::clear()
 {
-    func_0021AC80(&m_list);
+    i3dRenderDataClearLights(&m_list);
     for (int i = 0; i < DOG_MAX_LIGHT_TYPE; i++) {
         m_num[i] = 0;
     }
@@ -1456,14 +1456,14 @@ I3dLightState *DogLightPool::apply(void *theTarget, int theSet, float theScale, 
     DogLightDirect direct[8];
     DogLightPoint point[16];
 
-    func_0021AC80(&list);
+    i3dRenderDataClearLights(&list);
     if (m_set[theSet][DOG_LIGHT_AMBIENT]) {
         unsigned int bit = 1;
         for (int i = 0; i < 8; i++, bit <<= 1) {
             if (m_set[theSet][DOG_LIGHT_AMBIENT] & bit) {
                 const float *c = getAmbient(i)->m_color;
                 if (theScale == 1.0f) {
-                    func_002372E0(list.m_ambient.m_color, c);
+                    i3dCopyColorQuad(list.m_ambient.m_color, c);
                 } else {
                     list.m_ambient.m_color[0] = c[0] * theScale;
                     list.m_ambient.m_color[1] = c[1] * theScale;
@@ -1483,8 +1483,8 @@ I3dLightState *DogLightPool::apply(void *theTarget, int theSet, float theScale, 
         for (int i = 0; i < 8; i++) {
             if (m_set[theSet][DOG_LIGHT_DIRECT] & bit) {
                 const DogLightDirect *l = getDirect(i);
-                func_002372D0(direct[n].m_dir, l->m_dir);
-                func_002372E0(direct[n].m_color, l->m_color);
+                i3dCopyPointQuad(direct[n].m_dir, l->m_dir);
+                i3dCopyColorQuad(direct[n].m_color, l->m_color);
                 if (theGray) {
                     dogLightGray(direct[n].m_color);
                 }
@@ -1501,8 +1501,8 @@ I3dLightState *DogLightPool::apply(void *theTarget, int theSet, float theScale, 
         for (int i = 0; i < 16; i++) {
             if (m_set[theSet][DOG_LIGHT_POINT] & bit) {
                 const DogLightPoint *l = getPoint(i);
-                func_002372D0(point[n].m_pos, l->m_pos);
-                func_002372E0(point[n].m_color, l->m_color);
+                i3dCopyPointQuad(point[n].m_pos, l->m_pos);
+                i3dCopyColorQuad(point[n].m_color, l->m_color);
                 if (theGray) {
                     dogLightGray(point[n].m_color);
                 }
@@ -1513,7 +1513,7 @@ I3dLightState *DogLightPool::apply(void *theTarget, int theSet, float theScale, 
         list.m_num_point = n;
         list.m_point = point;
     }
-    return func_0021B148(theTarget, &list);
+    return i3dDrawCreateLightState(theTarget, &list);
 }
 
 // 0x001129CC: the point light of set theSet nearest to thePos, or -1.

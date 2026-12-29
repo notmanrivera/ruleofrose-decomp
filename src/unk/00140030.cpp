@@ -26,19 +26,19 @@ extern "C" void sceneLoadTenkyu(MagScene *self, int theNo, BedPfh *thePack, I3dD
     if (strncasecmp((const char *)pfh.getFileTop(0), "I3D_I3M", 7) == 0) {
         anim = pfh.getFileTop(0);
         packIdx = 1;
-        func_0022B518(anim);
+        i3mRootUnpackMotion(anim);
     }
     int size = pfh.getFileSize(packIdx);
     void *rootBuf = g_bedMemory.alloc(size, -1);
     info->m_root = (tag_I3rRoot_s *)rootBuf;
     memcpy(rootBuf, pfh.getFileTop(packIdx), size);
-    func_0022B330(info->m_root);
+    i3rRootUnpackRoot(info->m_root);
     MagSceneTexInfo *tex = &self->m_tex_info;
     tex->loadPack(&pfh, info->m_root, 1, self->m_sepiaOn);
     tex->sendToDraw(theDraw);
-    func_0021A5B0(info->m_root, tex->m_tex_info, tex->m_num_tex);
+    i3rRootAssignTextures(info->m_root, tex->m_tex_info, tex->m_num_tex);
     if (anim) {
-        info->m_num = func_0022B370(info->m_root);
+        info->m_num = i3rRootGetRootNodeCount(info->m_root);
         info->m_mat = (float (*)[4][4])g_bedMemory.alloc(info->m_num * 0x44, -1);
         info->m_speed = (float *)(info->m_mat + info->m_num);
         tenkyuInitMotion(self, info, anim);

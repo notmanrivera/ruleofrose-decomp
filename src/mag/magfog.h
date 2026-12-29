@@ -6,7 +6,7 @@
 #include "target.h"
 
 // One fog setting, copied by doublewords: a colour (r, g, b, a) and four
-// distances. func_0021A158 draws with it; Eff0's effApplyFog reads
+// distances. i3dBuildFogState draws with it; Eff0's effApplyFog reads
 // m_near and m_far.
 union MagFogParam {
     long64 m_w[4];

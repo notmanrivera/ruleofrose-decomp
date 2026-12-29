@@ -222,5 +222,5 @@ void ror_enhance_buttons(S2dMes *self)
     memcpy(pixels, keys != 0 ? s_sheet[keys - 1] : s_game, sizeof s_game);
     s_keys = keys;
     memcpy(s_shown, pixels, sizeof s_shown);
-    func_00219A98(picture);
+    i3dPictureReleaseResource(picture);
 }

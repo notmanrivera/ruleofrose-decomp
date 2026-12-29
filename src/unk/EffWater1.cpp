@@ -206,10 +206,10 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
     unsigned long long *outPkt;
     unsigned long long *basePkt;
 
-    basePkt = func_0021B5A0(pkt, renderParam->m_curStage);
+    basePkt = i3dPackViewDmaCall(pkt, renderParam->m_curStage);
     I3dRenderStage *stage = renderParam->m_curStage;
     vec = s_effMuzzleUvRect;
-    outPkt = func_0021E488(func_0021E5A0(basePkt, stage, 1), (const float *)&vec);
+    outPkt = i3dWriteVuVectorUnpack(i3dEmitStageStateUnpack(basePkt, stage, 1), (const float *)&vec);
     vec = self->m_pos;
     baseDepth = effGetCameraDepth(&g_effScene->m_camera, &vec);
     vec.y += self->m_smoke.m_offsetY;
@@ -221,7 +221,7 @@ extern "C" void renderMain__15EffMuzzleFlash1PQ24Eff011RENDERPARAMPC20tag_I3dPac
         outPkt = muzzleDrawFlash(self, renderParam, node, outPkt);
         outPkt = muzzleDrawSmoke(self, renderParam, node, outPkt);
     }
-    func_0021E688(outPkt);
+    i3dKeepPacketCursor(outPkt);
 }
 
 extern "C" unsigned long long *muzzleDrawSmoke(EffMuzzleFlash1 *self, EffRenderParam *arg1, I3dRenderNode *node, unsigned long long *pkt)
@@ -271,16 +271,16 @@ extern "C" void muzzleDrawLayer(EffMuzzleFlash1 *self, EffMfDrawArg *drawArg)
     EffVec4A8 scale = { layer->m_size, layer->m_size, 1.0f, 1.0f };
     EffVec4A8 color = { 1.0f, 1.0f, 1.0f, (float)layer->m_alpha * (1.0f / 32768.0f) };
     effMatRotateZ(mat.m, layer->m_angle);
-    func_00237A40(mat.m, mat.m, &scale.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &scale.x);
 
     *(EffVec4A8 *)mat.m[3] = self->m_pos;
     mat.m[3][0] += mat.m[2][0] * drawArg->m_depth;
     mat.m[3][1] += mat.m[2][1] * drawArg->m_depth + drawArg->m_layer->m_offsetY;
     mat.m[3][2] += mat.m[2][2] * drawArg->m_depth;
 
-    drawArg->m_pkt = func_0021E690(
-        func_0021E428(
-            func_0021B4F8(ctx, func_0021B260(drawArg->m_node, drawArg->m_nodeNo)),
+    drawArg->m_pkt = i3dWriteVuTwoVectors(
+        i3dWriteVuMatrixUnpack(
+            i3dPackDmaRefGif(ctx, i3dRenderNodeGetPacketSlot(drawArg->m_node, drawArg->m_nodeNo)),
             mat.m),
         (const u_long128 *)mat.m[3],
         (const u_long128 *)&color);
@@ -344,16 +344,16 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *self, EffReload1Arg *args
     self->m_model = model;
     res = (EffResEntry *)args->m_parent;
     self->m_motion = res->m_res[res->m_binCount + bulletCount - 1];
-    func_0021A5B0((tag_I3rRoot_s *)model, texInfo->m_tex_info, texInfo->m_num_tex);
+    i3rRootAssignTextures((tag_I3rRoot_s *)model, texInfo->m_tex_info, texInfo->m_num_tex);
     self->m_nodeMap = effMakeNodeTable((void *)self->m_model, (void *)self->m_motion);
-    nodeCount = func_0022B370((tag_I3rRoot_s *)self->m_model);
+    nodeCount = i3rRootGetRootNodeCount((tag_I3rRoot_s *)self->m_model);
     animBuf = (char *)g_bedMemory.alloc(nodeCount * 0xB0, -1);
     posturePtr = (int)(animBuf + (nodeCount * 0x30));
     self->m_buf = animBuf;
     self->m_posture = posturePtr;
     self->m_matrix = posturePtr + (nodeCount << 6);
-    func_0021A700((tag_I3rRoot_s *)self->m_model, (void *)posturePtr);
-    func_00237340((float (*)[4])mat);
+    i3rRootCopyLocalMatrices((tag_I3rRoot_s *)self->m_model, (void *)posturePtr);
+    i3dVuIdentityMatrix((float (*)[4])mat);
     float rotX = args->m_rotX;
     float rotY = args->m_rotY;
     float rotZ = args->m_rotZ;
@@ -361,7 +361,7 @@ extern "C" int init__10EffReload1P7Eff0Arg(EffReload1 *self, EffReload1Arg *args
     stack.x = rotX;
     stack.z = rotZ;
     stack.w = 0;
-    func_002378B0((float (*)[4])mat, (float (*)[4])mat, &stack.x);
+    i3dVuRotateZxy((float (*)[4])mat, (float (*)[4])mat, &stack.x);
     self->m_mat.m[3][0] = args->m_posX;
     self->m_mat.m[3][1] = args->m_posY;
     self->m_mat.m[3][2] = args->m_posZ;
@@ -376,7 +376,7 @@ extern "C" int liveExec__10EffReload1(EffReload1 *self)
     if (self->m_model != 0) {
         nextFrame = self->m_frame + 1;
         self->m_frame = nextFrame;
-        if (((float)nextFrame / 60.0f) < func_0022E958((void *)self->m_motion)) {
+        if (((float)nextFrame / 60.0f) < i3mRootGetMotionFrameCount((void *)self->m_motion)) {
             return 1;
         }
     }
@@ -386,9 +386,9 @@ extern "C" int liveExec__10EffReload1(EffReload1 *self)
 extern "C" void renderPreMain__10EffReload1PQ24Eff011RENDERPARAM(EffReload1 *self, EffRenderParam *renderParam)
 {
     if (self->m_model != 0) {
-        func_0022E960((void *)self->m_motion, (tag_I3mPosture_s *)self->m_buf, 0x111, (float)self->m_frame / 60.0f);
+        i3mRootSamplePosture((void *)self->m_motion, (tag_I3mPosture_s *)self->m_buf, 0x111, (float)self->m_frame / 60.0f);
         func_0022F7A0((tag_I3mPosture_s *)self->m_buf, (void *)self->m_posture, (short *)self->m_nodeMap);
-        func_0021A760((void *)self->m_model, (const void *)self->m_matrix, (const void *)self->m_posture);
+        i3rRootComposeModelMatrices((void *)self->m_model, (const void *)self->m_matrix, (const void *)self->m_posture);
         i3dCallLocked((void *)renderParam->m_curStage, (void *)self->m_model, (void *)self->m_matrix, &self->m_mat, 0);
     }
 }
@@ -422,8 +422,8 @@ extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *self, EffSteam1Arg *args)
         tmpVec.x = rotX;
         tmpVec.y = rotY;
         *(long long *)&rotVec.x = *(long long *)&tmpVec.x;
-        func_00237340((float (*)[4])mat);
-        func_002378B0((float (*)[4])mat, (float (*)[4])mat, &rotVec.x);
+        i3dVuIdentityMatrix((float (*)[4])mat);
+        i3dVuRotateZxy((float (*)[4])mat, (float (*)[4])mat, &rotVec.x);
         *(m2c_block12 *)self->m_mat.m[3] = *(m2c_block12 *)&args->m_pos;
         *(m2c_block16 *)&self->m_color = *(m2c_block16 *)&args->m_color;
         return 1;
@@ -434,7 +434,7 @@ extern "C" int init__9EffSteam1P7Eff0Arg(EffSteam1 *self, EffSteam1Arg *args)
 #include "mag/magscene.h"
 struct SteamV4yz { int x; float y; float z; int w; } __attribute__((aligned(8)));
 struct EffSteam1Param : EffSteam1PrimArg { int m_pad[17]; };
-extern "C" void func_00237900(float (*)[4], float (*)[4], const float *);
+extern "C" void i3dVuRotateXyz(float (*)[4], float (*)[4], const float *);
 
 extern "C" int EffSteam1__vfunc_05(EffSteam1 *self)
 {
@@ -460,9 +460,9 @@ extern "C" int EffSteam1__vfunc_05(EffSteam1 *self)
                 randVec.z = (((((float)rndZ * 360.0f) / 255.0f) - 180.0f) * 3.1415926f) / 180.0f;
                 *(long long *)&rotVec.z = *(long long *)&randVec.z;
             }
-            func_00237340(mat.m);
-            func_00237900(mat.m, mat.m, (const float *)&rotVec);
-            func_002377D0(mat.m, self->m_mat.m, mat.m);
+            i3dVuIdentityMatrix(mat.m);
+            i3dVuRotateXyz(mat.m, mat.m, (const float *)&rotVec);
+            i3dVuMultiplyMatrix(mat.m, self->m_mat.m, mat.m);
 
             param.m_kind = 0x2A;
             param.m_posPtr = (EffVec4 *)self->m_mat.m[3];
@@ -529,9 +529,9 @@ extern "C" int liveExec__13EffSteam1Prim(EffSteam1Prim *self)
             self->m_alpha = 1.0f;
             self->m_alphaVel = self->m_fadeSpeed * -0.06999999471008778f;
         }
-        func_00237360((float *)vel, (float *)vel, 0.95f);
+        i3dVuScaleVector((float *)vel, (float *)vel, 0.95f);
         pos = &self->m_pos;
-        func_002373D8((float *)pos, (float *)pos, (float *)vel);
+        i3dVuAddVector((float *)pos, (float *)pos, (float *)vel);
         self->m_size = self->m_size + 4.5f;
         alive = 1;
     }
@@ -547,11 +547,11 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *self, EffRenderParam *ren
 {
     EffVec4A8 vec;
     EffMat4 mat;
-    unsigned long long *pktBuf = func_0021B5A0(func_0021B550_i32(pkt, 0x42, 0x44), renderParam->m_curStage);
-    pktBuf = func_0021B4F8(pktBuf, func_0021B260(node, 0));
+    unsigned long long *pktBuf = i3dPackViewDmaCall(func_0021B550_i32(pkt, 0x42, 0x44), renderParam->m_curStage);
+    pktBuf = i3dPackDmaRefGif(pktBuf, i3dRenderNodeGetPacketSlot(node, 0));
     I3dRenderStage *stage = renderParam->m_curStage;
     vec = s_waterUnitZVec;
-    unsigned long long *outPkt = func_0021E488(func_0021E5A0(pktBuf, stage, 1), &vec.x);
+    unsigned long long *outPkt = i3dWriteVuVectorUnpack(i3dEmitStageStateUnpack(pktBuf, stage, 1), &vec.x);
     DogCamera *cam = g_effScene->getCamera();
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
@@ -564,9 +564,9 @@ extern "C" void EffSteam1Prim__vfunc_08(EffSteam1Prim *self, EffRenderParam *ren
         alpha
     };
     vec.x = vec.y = self->m_size * self->m_scale;
-    func_00237A40(mat.m, mat.m, &vec.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &vec.x);
     effApplyAmbient(&color.x);
-    func_0021E688(func_0021E690(func_0021E428(outPkt, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&color));
+    i3dKeepPacketCursor(i3dWriteVuTwoVectors(i3dWriteVuMatrixUnpack(outPkt, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&color));
 }
 
 extern "C" void updateZDepth__13EffSteam1Prim(EffSteam1Prim *self)
@@ -593,9 +593,9 @@ extern "C" int liveExec__9EffSteam2(EffSteam2 *self)
     if (self->m_wait == 0) {
         param.m_kind = 0x2C;
         param.m_delay = 0;
-        func_00237340((float (*)[4])mat);
+        i3dVuIdentityMatrix((float (*)[4])mat);
         mat[12] = (self->m_scale * (float)effRand()) / 510.0f;
-        func_00237830((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.2831853f) / 255.0f) - 3.14159265f);
+        i3dVuRotateY((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.2831853f) / 255.0f) - 3.14159265f);
         float x = self->m_pos.x + mat[12];
         float scale = self->m_scale;
         float y = self->m_pos.y + mat[13] + (-scale * 0.5f);
@@ -658,7 +658,7 @@ extern const EffSteamAlphaTable s_effSteamAlphaTable;
 extern const EffSteamQuad s_effSteamQuadPositions;
 extern const EffSteamQuad s_effSteamQuadUvs;
 void effApplyAmbient(float *);
-extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
+extern "C" void *i3dBuildTexColorStripPacket(void *, const EffMat4 *, int, const EffVec4A8 *,
                                const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
 
 extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffSteam2Prim *self, EffRenderParam *renderParam, I3dRenderNode *node, unsigned long long *pkt)
@@ -671,8 +671,8 @@ extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacke
     EffSteamQuad positions;
     EffSteamQuad texCoords;
 
-    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(pkt, 0x42, 0x44), renderParam->m_curStage);
-    packet = func_0021B4F8(packet, func_0021B260(node, 0));
+    unsigned long long *packet = i3dPackViewDmaCall(func_0021B550_i32(pkt, 0x42, 0x44), renderParam->m_curStage);
+    packet = i3dPackDmaRefGif(packet, i3dRenderNodeGetPacketSlot(node, 0));
     DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     *(long long *)&mat.m[0][0] = *(long long *)&cam->m_mat[0][0];
@@ -691,7 +691,7 @@ extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacke
     *(long long *)&vec.z = scaleHigh;
     *(long long *)&vec.x = scaleLow;
     effMatRotateZ(mat.m, ((float)self->m_age + self->m_alpha * 100.0f) * 0.005235987f);
-    func_00237A40(mat.m, mat.m, &vec.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &vec.x);
 
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&self->m_pos;
     colors = s_effSteamQuadColors;
@@ -727,7 +727,7 @@ extern "C" void renderMain__13EffSteam2PrimPQ24Eff011RENDERPARAMPC20tag_I3dPacke
     }
     positions = s_effSteamQuadPositions;
     texCoords = s_effSteamQuadUvs;
-    func_0021DB18((void *)packet, &mat, 4, texCoords.m_vertices, colors.m_vertices,
+    i3dBuildTexColorStripPacket((void *)packet, &mat, 4, texCoords.m_vertices, colors.m_vertices,
                   positions.m_vertices, 0);
 }
 
@@ -745,11 +745,11 @@ extern "C" int init__9EffCloud1P7Eff0Arg(EffCloud1 *self, EffCloud1Arg *args)
         *(m2c_block12 *)&self->m_origin = *(m2c_block12 *)&args->m_origin;
         *(m2c_block16 *)&self->m_color = *(m2c_block16 *)&args->m_color;
         self->m_radius = args->m_radius;
-        func_00237340((float (*)[4])mat);
+        i3dVuIdentityMatrix((float (*)[4])mat);
         float speed = args->m_speed;
         float rot = args->m_rotY;
         mat[10] = speed;
-        func_00237830((float (*)[4])mat, (float (*)[4])mat, rot);
+        i3dVuRotateY((float (*)[4])mat, (float (*)[4])mat, rot);
         *(m2c_block12 *)&self->m_vel = *(m2c_block12 *)(mat + 8);
         cloud1SetRandomPos(self);
         self->m_posW = 1.0f;
@@ -768,10 +768,10 @@ extern "C" void cloud1SetRandomPos(EffCloud1 *self)
 {
     float mat[16];
 
-    func_00237340((float (*)[4])mat);
+    i3dVuIdentityMatrix((float (*)[4])mat);
     mat[12] = (self->m_radius * (float)effRand()) / 510.0f;
-    func_00237818((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.283185124397278f) / 255.0f) - 3.141592562198639f);
-    func_00237830((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.283185124397278f) / 255.0f) - 3.141592562198639f);
+    i3dVuRotateX((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.283185124397278f) / 255.0f) - 3.141592562198639f);
+    i3dVuRotateY((float (*)[4])mat, (float (*)[4])mat, (((float)effRand() * 6.283185124397278f) / 255.0f) - 3.141592562198639f);
     register float x PS2_REG("$f3") = self->m_origin.x;
     register float offX PS2_REG("$f0") = mat[12];
     register float offY PS2_REG("$f4") = mat[13];
@@ -840,11 +840,11 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *self, EffRenderPar
     }
     EffVec4A8 vec;
     EffMat4 mat;
-    pkt = func_0021B5A0(func_0021B550_i32(pkt, 0x42, 0x44), renderParam->m_curStage);
-    pkt = func_0021B4F8(pkt, func_0021B260(node, 0));
+    pkt = i3dPackViewDmaCall(func_0021B550_i32(pkt, 0x42, 0x44), renderParam->m_curStage);
+    pkt = i3dPackDmaRefGif(pkt, i3dRenderNodeGetPacketSlot(node, 0));
     I3dRenderStage *stage = renderParam->m_curStage;
     vec = s_waterUnitZVec;
-    pkt = func_0021E488(func_0021E5A0(pkt, stage, 1), &vec.x);
+    pkt = i3dWriteVuVectorUnpack(i3dEmitStageStateUnpack(pkt, stage, 1), &vec.x);
     DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     mat = *(EffMat4 *)cam->m_mat;
@@ -852,7 +852,7 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *self, EffRenderPar
     EffVec4A8 scale = { radius, radius, 1.0f, 1.0f };
     vec = scale;
     effMatRotateZ(mat.m, effWrapAngle((float)(self->m_tick + self->m_seed) * 0.0034906578f));
-    func_00237A40(mat.m, mat.m, &vec.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &vec.x);
     float alpha = color.w;
     if (self->m_moveDur - 60 < self->m_tick) {
         alpha *= (float)(self->m_moveDur - self->m_tick) / 60.0f;
@@ -860,7 +860,7 @@ extern "C" unsigned long long *EffCloud1__vfunc_08(EffCloud1 *self, EffRenderPar
         alpha *= (float)self->m_tick / 60.0f;
     }
     color.w = alpha;
-    return func_0021E688(func_0021E690(func_0021E428(pkt, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&color));
+    return i3dKeepPacketCursor(i3dWriteVuTwoVectors(i3dWriteVuMatrixUnpack(pkt, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&color));
 }
 
 extern "C" void updateZDepth__9EffCloud1(EffCloud1 *self)
@@ -969,10 +969,10 @@ extern "C" int init__9EffWater1P7Eff0Arg(EffWater1 *self, EffWater1Arg *args)
         void *modelBuf = g_bedMemory.alloc(fileSize, -1);
         self->m_modelBuf = modelBuf;
         memcpy(modelBuf, pfh.getFileTop(0), fileSize);
-        func_0022B330((tag_I3rRoot_s *)self->m_modelBuf);
+        i3rRootUnpackRoot((tag_I3rRoot_s *)self->m_modelBuf);
         texInfo->loadPack(&pfh, (tag_I3rRoot_s *)self->m_modelBuf, 1, 0);
         texInfo->sendToDraw((void *)g_effDrawCtx);
-        func_0021A5B0((tag_I3rRoot_s *)self->m_modelBuf, texInfo->m_tex_info, texInfo->m_num_tex);
+        i3rRootAssignTextures((tag_I3rRoot_s *)self->m_modelBuf, texInfo->m_tex_info, texInfo->m_num_tex);
         g_bedMemory.free(packBuf);
         *(m2c_block12 *)&self->m_pos = *(m2c_block12 *)&args->m_pos;
         self->m_pos.w = 1.0f;
@@ -998,7 +998,7 @@ extern "C" int liveExec__9EffWater1(EffWater1 *self)
     float uvVal;
 
     itemData = ((EffGenericI3rRoot *)self->m_modelBuf)->m_itemData;
-    texCount = func_0022AEC0(itemData);
+    texCount = i3rItemGetRootMaterialCount(itemData);
     float deltaU = self->m_scrollU / 30.0f;
     uvVal = self->m_uvU + deltaU;
     self->m_uvU = uvVal;
@@ -1013,8 +1013,8 @@ extern "C" int liveExec__9EffWater1(EffWater1 *self)
     i = 0;
     if (texCount > 0) {
         do {
-            texWrap = (EffTexWrap **)func_0022AED8(itemData, i++);
-            func_0021AB30(func_0022AAD0(texWrap, 0), &self->m_uvU);
+            texWrap = (EffTexWrap **)i3rItemGetRootMaterialAt(itemData, i++);
+            i3rItemSetTextureRect(i3rItemGetMaterialTexEntry(texWrap, 0), &self->m_uvU);
             (*texWrap)->unk08 = (*texWrap)->unk08 + 1;
         } while (i < texCount);
     }
@@ -1068,9 +1068,9 @@ extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *self, 
         };
 
         void *model = ((EffGenericI3rRoot *)self->m_modelBuf)->m_itemData;
-        int nodeCount = func_0022B0D0(model);
+        int nodeCount = i3rItemGetModelNodeCount(model);
         for (int i = 0; i < nodeCount; i++) {
-            *func_0022AC08(func_0022B0E8(model, i)) = (int)&user;
+            *i3rItemGetNodeUserData(i3rItemGetModelNodeAt(model, i)) = (int)&user;
         }
 
         EffVec4A8 scale;
@@ -1084,9 +1084,9 @@ extern "C" void renderPreMain__9EffWater1PQ24Eff011RENDERPARAM(EffWater1 *self, 
         }
 
         WaterMat4 mat;
-        func_00237340((float (*)[4])&mat);
-        func_00237830((float (*)[4])&mat, (float (*)[4])&mat, self->m_rotY);
-        func_00237A40((float (*)[4])&mat, (float (*)[4])&mat, &scale.x);
+        i3dVuIdentityMatrix((float (*)[4])&mat);
+        i3dVuRotateY((float (*)[4])&mat, (float (*)[4])&mat, self->m_rotY);
+        i3dVuScaleMatrixAll((float (*)[4])&mat, (float (*)[4])&mat, &scale.x);
         mat.row[3] = self->m_pos;
         i3dCallLocked((void *)renderParam->m_curStage, (void *)self->m_modelBuf, 0, &mat, 0);
     }
@@ -1302,9 +1302,9 @@ extern "C" unsigned long long *renderMain__9EffWater3PQ24Eff011RENDERPARAMPC20ta
     EffWater3Entry *entry;
 
     entryIdx = 0;
-    outPkt = func_0021B5A0(func_0021B550_i32(pkt, 0x42, 0x44), renderParam->m_curStage);
-    outPkt = func_0021E5A0(func_0021B4F8(outPkt, func_0021B260(node, 0)), renderParam->m_curStage, 1);
-    view = func_00223290(renderParam->m_curStage);
+    outPkt = i3dPackViewDmaCall(func_0021B550_i32(pkt, 0x42, 0x44), renderParam->m_curStage);
+    outPkt = i3dEmitStageStateUnpack(i3dPackDmaRefGif(outPkt, i3dRenderNodeGetPacketSlot(node, 0)), renderParam->m_curStage, 1);
+    view = i3dRenderStageGetViewState(renderParam->m_curStage);
     entry = self->m_entries;
     if (self->m_count > 0) {
         do {
@@ -1315,5 +1315,5 @@ extern "C" unsigned long long *renderMain__9EffWater3PQ24Eff011RENDERPARAMPC20ta
             entryIdx += 1;
         } while (entryIdx < self->m_count);
     }
-    return func_0021E688(outPkt);
+    return i3dKeepPacketCursor(outPkt);
 }

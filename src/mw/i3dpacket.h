@@ -1,4 +1,4 @@
-// Parameters used to reserve a render-stage packet (func_00223558).
+// Parameters used to reserve a render-stage packet (i3dRenderStageReserveRenderNode).
 #ifndef MW_I3DPACKET_H
 #define MW_I3DPACKET_H
 

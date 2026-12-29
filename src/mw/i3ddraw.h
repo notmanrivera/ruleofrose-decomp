@@ -39,7 +39,7 @@ typedef struct I3dTextureCache {
     unsigned int m_unk6C;
 } I3dTextureCache;
 
-/* Drawing context kept by MagSystem. func_0021F1A8 reports its size. */
+/* Drawing context kept by MagSystem. i3dGetStructSize reports its size. */
 struct I3dDraw {
     I3dTextureCache m_unk00;
     I3dTextureCache m_unk70;

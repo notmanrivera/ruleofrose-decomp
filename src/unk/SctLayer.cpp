@@ -7,7 +7,7 @@
 #include "mw/i3d.h"
 #include "mw/i3dbuild.h"
 int effRand();                        // unk/Eff0.cpp
-extern "C" void func_00237340(float (*)[4]);
+extern "C" void i3dVuIdentityMatrix(float (*)[4]);
 struct Vec4_17BA54 { float v[4]; } ALIGNED(8);
 extern "C" SctCell *sctLayerFindCellNear(SctLayer *, const float *, SctCell *, float, float);   // unk/WrdSrv.cpp
 extern "C" void sctLayerClearFlags(SctLayer *, const char *, int);   // unk/WrdSrv.cpp
@@ -90,22 +90,22 @@ extern "C" int effWater3IsCellSeen(const SctCell *cell, const float *bounds, I3d
 {
     Vec4_17BA54 scale = { { 1.0f, 1.0f, 1.0f, 1.0f } };
     float mat[4][4];
-    func_00237340(mat);
+    i3dVuIdentityMatrix(mat);
     scale.v[0] = (bounds[2] - bounds[0]) * 0.5f;
     scale.v[1] = (cell->m_yX - cell->m_y0) * 0.5f;
     scale.v[2] = (bounds[3] - bounds[1]) * 0.5f;
-    func_00237A40(mat, mat, scale.v);
+    i3dVuScaleMatrixAll(mat, mat, scale.v);
     mat[3][0] = bounds[0] + scale.v[0];
     mat[3][1] = cell->m_y0 + scale.v[1];
     mat[3][2] = bounds[1] + scale.v[2];
-    return (unsigned int)(func_002268B0(viewState, mat) - 1) < 2;
+    return (unsigned int)(i3dViewStateClassifyBox(viewState, mat) - 1) < 2;
 }
 
 extern "C" const EffVec4A8 s_effRainDropUvBounds;
 
 void effApplyAmbient(float *);        // unk/Eff0.cpp
 extern "C" void effMakeUpright(float *);
-extern "C" void func_00237818(float (*)[4], float (*)[4], float);
+extern "C" void i3dVuRotateX(float (*)[4], float (*)[4], float);
 
 extern "C" unsigned long long *effWater3DrawCell(EffWater3 *eff, unsigned long long *pkt, EffWater3Entry *entry)
 {
@@ -119,7 +119,7 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *eff, unsigned long l
     effMakeUpright((float *)&mat);
 
     EffVec4A8 scale = { eff->m_dropWidth, eff->m_dropHeight, 1.0f, 1.0f };
-    func_00237A40(mat.m, mat.m, &scale.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &scale.x);
 
     EffVec4A8 uvBounds = s_effRainDropUvBounds;
     int idx = -1;
@@ -135,9 +135,9 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *eff, unsigned long l
                 if ((idx & 0x1F) == 0) {
                     uvBounds.x = 0.5f;
                     uvBounds.z = 1.0f;
-                    pkt = func_0021E488(pkt, &uvBounds.x);
+                    pkt = i3dWriteVuVectorUnpack(pkt, &uvBounds.x);
                 }
-                pkt = func_0021E690(func_0021E428(pkt, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
+                pkt = i3dWriteVuTwoVectors(i3dWriteVuMatrixUnpack(pkt, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                 mat.m[3][0] += drop->w;
             }
             mat.m[3][0] -= entry->m_header.z - entry->m_header.x;
@@ -151,20 +151,20 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *eff, unsigned long l
         uvBounds.y = 0.0f;
         uvBounds.z = 1.0f;
         uvBounds.w = 0.125f;
-        pkt = func_0021E488(pkt, &uvBounds.x);
+        pkt = i3dWriteVuVectorUnpack(pkt, &uvBounds.x);
 
         drop = entry->m_ripples;
         for (i = 3; i >= 0; i--, drop++) {
-            func_00237340(mat.m);
-            func_00237818(mat.m, mat.m, 1.57079615f);
+            i3dVuIdentityMatrix(mat.m);
+            i3dVuRotateX(mat.m, mat.m, 1.57079615f);
             scale.x = scale.y = (eff->m_rippleSize * drop->y) / -3.0f;
-            func_00237A40(mat.m, mat.m, &scale.x);
+            i3dVuScaleMatrixAll(mat.m, mat.m, &scale.x);
             mat.m[3][0] = drop->x + entry->m_header.x;
             mat.m[3][1] = drop->y + eff->m_maxY;
             mat.m[3][2] = drop->z + entry->m_header.y;
             while (mat.m[3][2] < entry->m_header.w) {
                 while (mat.m[3][0] < entry->m_header.z) {
-                    pkt = func_0021E690(func_0021E428(pkt, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
+                    pkt = i3dWriteVuTwoVectors(i3dWriteVuMatrixUnpack(pkt, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                     mat.m[3][0] += drop->w;
                 }
                 mat.m[3][0] -= entry->m_header.z - entry->m_header.x;
@@ -179,20 +179,20 @@ extern "C" unsigned long long *effWater3DrawCell(EffWater3 *eff, unsigned long l
         uvBounds.y = 0.125f;
         uvBounds.z = 1.0f;
         uvBounds.w = 0.25f;
-        pkt = func_0021E488(pkt, &uvBounds.x);
+        pkt = i3dWriteVuVectorUnpack(pkt, &uvBounds.x);
 
         drop = entry->m_ripples;
         for (i = 3; i >= 0; i--, drop++) {
             scale.x = scale.y = (eff->m_splashScale * eff->m_rippleSize * drop->y) / -3.0f;
             DogEntityEx *cam2 = &g_effScene->m_camera;
             cam2->transform();
-            func_00237A40(mat.m, cam2->m_mat, &scale.x);
+            i3dVuScaleMatrixAll(mat.m, cam2->m_mat, &scale.x);
             mat.m[3][0] = drop->x + entry->m_header.x;
             mat.m[3][1] = drop->y + eff->m_maxY - 1.0f;
             mat.m[3][2] = drop->z + entry->m_header.y;
             while (mat.m[3][2] < entry->m_header.w) {
                 while (mat.m[3][0] < entry->m_header.z) {
-                    pkt = func_0021E690(func_0021E428(pkt, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
+                    pkt = i3dWriteVuTwoVectors(i3dWriteVuMatrixUnpack(pkt, mat.m), (const u_long128 *)mat.m[3], (const u_long128 *)&color.x);
                     mat.m[3][0] += drop->w;
                 }
                 mat.m[3][0] -= entry->m_header.z - entry->m_header.x;

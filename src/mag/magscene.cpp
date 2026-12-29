@@ -36,7 +36,7 @@ struct MagLifePC;
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern "C" float func_002337E0(const float *, const float *, const float *, float *);
+extern "C" float i3dDistSqPointSegment(const float *, const float *, const float *, float *);
 void vecNormalize(float *vec);
 extern "C" void windowDrawText(MagLifeWindow *win, int posX, int posY, const char *str, int flags);
 extern const char D_002ED4B8[];
@@ -81,7 +81,7 @@ extern const char D_002ED570[];
 extern const char D_002ED580[];
 extern "C" void sceneChangeMotion(MagScene *self, int theNo, int theID, int theA, int theB, int theC, float theD);
 extern "C" void pauseGame(MagScene *self, int theA);
-// func_00219A98 (mw/i3d.h) takes just the picture; the alias updatePicture
+// i3dPictureReleaseResource (mw/i3d.h) takes just the picture; the alias updatePicture
 // that stood here was this file's own name for it.
 
 
@@ -336,12 +336,12 @@ void MagScene::setBwnActor(int theNo, int theType)
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene", s_sceneShadowTmHeader);
 
-extern "C" void func_0021A120(void *);
+extern "C" void i3dFogStateZeroFog(void *);
 extern unsigned int s_sceneShadowTmHeader[];
 
 void MagScene::initContext()
 {
-    func_0021A120(&m_fogBlock.m_cur);
+    i3dFogStateZeroFog(&m_fogBlock.m_cur);
     m_fogBlock.m_base = m_fogBlock.m_from = m_fogBlock.m_to = m_fogBlock.m_cur;
     m_fogBlock.m_frames = 0;
     m_fogBlock.m_frame = 0;
@@ -456,7 +456,7 @@ INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED570);
 
 INCLUDE_RODATA("asm/nonmatchings/mag/magscene", D_002ED580);
 
-extern "C" void func_002372D0(float *, const float *);
+extern "C" void i3dCopyPointQuad(float *, const float *);
 void vecDirToRot(float *, float *);
 static inline bool isAliveModel2048(const DogModel *model)
 {
@@ -492,7 +492,7 @@ extern "C" void sceneTurnBillboards(MagScene *self)
             if (!model->m_i3r_root) {
                 ror_assert(D_002ED570, 0x129, "m_i3r_root");
             }
-            int nodeCount = func_0022B370(model->m_i3r_root);
+            int nodeCount = i3rRootGetRootNodeCount(model->m_i3r_root);
             int *pflag = model->getNodeFlag();
             float (*pmat)[4][4] = model->getModelMatrix();
 #line 813
@@ -500,19 +500,19 @@ extern "C" void sceneTurnBillboards(MagScene *self)
             for (int j = 0; j < nodeCount; j++) {
                 if (pflag[j] == 1) {
                     float pos[4];
-                    func_002372D0(pos, pmat[j][3]);
-                    func_00237340(pmat[j]);
-                    func_00237848(pmat[j], pmat[j], DOG_PI);
-                    func_00237818(pmat[j], pmat[j], rot.m_x);
-                    func_00237830(pmat[j], pmat[j], rot.m_y);
-                    func_00237640(pmat[j], pmat[j], pos);
+                    i3dCopyPointQuad(pos, pmat[j][3]);
+                    i3dVuIdentityMatrix(pmat[j]);
+                    i3dVuRotateZ(pmat[j], pmat[j], DOG_PI);
+                    i3dVuRotateX(pmat[j], pmat[j], rot.m_x);
+                    i3dVuRotateY(pmat[j], pmat[j], rot.m_y);
+                    i3dVuTranslateMatrix(pmat[j], pmat[j], pos);
                 } else if (pflag[j] == 2) {
                     float pos[4];
-                    func_002372D0(pos, pmat[j][3]);
-                    func_00237340(pmat[j]);
-                    func_00237848(pmat[j], pmat[j], DOG_PI);
-                    func_00237830(pmat[j], pmat[j], rot.m_y);
-                    func_00237640(pmat[j], pmat[j], pos);
+                    i3dCopyPointQuad(pos, pmat[j][3]);
+                    i3dVuIdentityMatrix(pmat[j]);
+                    i3dVuRotateZ(pmat[j], pmat[j], DOG_PI);
+                    i3dVuRotateY(pmat[j], pmat[j], rot.m_y);
+                    i3dVuTranslateMatrix(pmat[j], pmat[j], pos);
                 }
             }
         }
@@ -1083,7 +1083,7 @@ extern "C" float privateColliCylinder(MagScene *self, DogModelHit *theHit, const
         segPtr[1] = 0.0f;
         segPtr[2] -= colli->m_p1.m_z;
         float segRatio;
-        if (func_002337E0(thePos, &segStart.m_x, segPtr, &segRatio) <= radiusSq) {
+        if (i3dDistSqPointSegment(thePos, &segStart.m_x, segPtr, &segRatio) <= radiusSq) {
             if (theHit) {
                 theHit->m_normal.m_x = -segVec.m_z;
                 theHit->m_normal.m_y = 0.0f;
@@ -1096,7 +1096,7 @@ extern "C" float privateColliCylinder(MagScene *self, DogModelHit *theHit, const
     return -1.0f;
 }
 
-extern "C" float func_00234050(const DogVector *, const DogVector *, const DogVector *, const DogVector *, float *, float *);
+extern "C" float i3dDistSqSegmentSegment(const DogVector *, const DogVector *, const DogVector *, const DogVector *, float *, float *);
 void vecNormalize(float *vec);
 extern "C" float fabsf(float);
 extern "C" float privateColliSegment(MagScene *self, DogModelHit *theHit, const DogVector &theP, const DogVector &theD)
@@ -1120,7 +1120,7 @@ extern "C" float privateColliSegment(MagScene *self, DogModelHit *theHit, const 
         segPtr[1] = 0.0f;
         segPtr[2] -= colli->m_p1.m_z;
         float hitRatio0, hitRatio1;
-        if (func_00234050(&theP, &theD, &segStart, &segVec, &hitRatio0, &hitRatio1) == 0.0f) {
+        if (i3dDistSqSegmentSegment(&theP, &theD, &segStart, &segVec, &hitRatio0, &hitRatio1) == 0.0f) {
             if (theHit) {
                 theHit->m_normal.m_x = -segVec.m_z;
                 theHit->m_normal.m_y = 0.0f;
@@ -1155,7 +1155,7 @@ extern "C" float privateColliSphere(MagScene *self, DogModelHit *theHit, const f
         segPtr[1] = 0.0f;
         segPtr[2] -= colli->m_p1.m_z;
         float segRatio;
-        if (sqrtf(func_002337E0(thePos, &segStart.m_x, segPtr, &segRatio)) <= theR) {
+        if (sqrtf(i3dDistSqPointSegment(thePos, &segStart.m_x, segPtr, &segRatio)) <= theR) {
             if (theHit) {
                 theHit->m_normal.m_x = -segVec.m_z;
                 theHit->m_normal.m_y = 0.0f;
@@ -1578,7 +1578,7 @@ void MagScene::drawWindowText(int winNo, int theB, int theC, int str, int theE)
 #line 2381
         ASSERT(pti);
         ASSERT(pti->pPicture);
-        func_00219A98(pti->pPicture);
+        i3dPictureReleaseResource(pti->pPicture);
     }
 }
 
@@ -1589,7 +1589,7 @@ extern "C" void sceneAddWindowText(MagScene *self, int winNo, int theA, int theB
     if (self->m_window[winNo]) {
         windowAddText(self->m_window[winNo], (const char *)theA, theB);
         tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
-        func_00219A98(tab[self->m_font_tex[winNo]].pPicture);
+        i3dPictureReleaseResource(tab[self->m_font_tex[winNo]].pPicture);
     }
 }
 
@@ -1629,7 +1629,7 @@ extern "C" void sceneClearPage(MagScene *self, int winNo)
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     clear__9FntCanvas(&self->m_fnt_man[winNo].m_canvas);
     tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
-    func_00219A98(tab[self->m_font_tex[winNo]].pPicture);
+    i3dPictureReleaseResource(tab[self->m_font_tex[winNo]].pPicture);
 }
 
 
@@ -1638,7 +1638,7 @@ extern "C" void sceneSendPage(MagScene *self, int winNo)
 #line 2469
     ASSERT_S(winNo >= 0 && winNo < MAX_WINDOW, D_002ED680);
     tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
-    func_00219A98(tab[self->m_font_tex[winNo]].pPicture);
+    i3dPictureReleaseResource(tab[self->m_font_tex[winNo]].pPicture);
 }
 
 
@@ -1648,7 +1648,7 @@ extern "C" void sceneScrollPage(MagScene *self, int theN, int theA)
     ASSERT_S(theN >= 0 && theN < MAX_WINDOW, D_002ED6A8);
     fntScroll(&self->m_fnt_man[theN].m_canvas, theA);
     tag_I3dTexInfo_s *tab = self->m_tex_info.m_tex_info;
-    func_00219A98(tab[self->m_font_tex[theN]].pPicture);
+    i3dPictureReleaseResource(tab[self->m_font_tex[theN]].pPicture);
 }
 
 

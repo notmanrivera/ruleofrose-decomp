@@ -75,7 +75,7 @@ int gSndIdTable[][3] = {
 
 // Still asm (mw/i3d, and the interrupt switch in mw/sound).
 extern "C" {
-int func_0021FE68(void *a, void *b, void *c, void *d, void *e);
+int i3dRenderStageDrawRoot(void *a, void *b, void *c, void *d, void *e);
 void func_0024A8C8();
 void func_0024A958();
 }
@@ -125,7 +125,7 @@ int sndConvertId(int theId)
 int i3dCallLocked(void *a, void *b, void *c, void *d, void *e)
 {
     func_0024A8C8();
-    int ret = func_0021FE68(a, b, c, d, e);
+    int ret = i3dRenderStageDrawRoot(a, b, c, d, e);
     func_0024A958();
     return ret;
 }
@@ -137,11 +137,11 @@ int i3dSetUserAll(I3dOwner *theOwner, int theValue)
     if (!model) {
         return 1;
     }
-    int n = func_0022B0D0(model);
+    int n = i3rItemGetModelNodeCount(model);
     for (int i = 0; i < n; i++) {
-        void *node = func_0022B0E8(model, i);
+        void *node = i3rItemGetModelNodeAt(model, i);
         if (node) {
-            int *user = func_0022AC08(node);
+            int *user = i3rItemGetNodeUserData(node);
             if (user) {
                 *user = theValue;
             }
@@ -157,11 +157,11 @@ int i3dSetUser(I3dOwner *theOwner, int theValue, int theNo)
     if (!model) {
         return 1;
     }
-    void *node = func_0022B0E8(model, theNo);
+    void *node = i3rItemGetModelNodeAt(model, theNo);
     if (!node) {
         return 1;
     }
-    int *user = func_0022AC08(node);
+    int *user = i3rItemGetNodeUserData(node);
     if (!user) {
         return 1;
     }
@@ -176,11 +176,11 @@ int i3dGetUser(I3dOwner *theOwner, int theNo)
     if (!model) {
         return 0;
     }
-    void *node = func_0022B0E8(model, theNo);
+    void *node = i3rItemGetModelNodeAt(model, theNo);
     if (!node) {
         return 0;
     }
-    int *user = func_0022AC08(node);
+    int *user = i3rItemGetNodeUserData(node);
     if (user) {
         return *user;
     }

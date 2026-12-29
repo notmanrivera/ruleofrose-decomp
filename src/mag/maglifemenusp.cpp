@@ -566,7 +566,7 @@ extern "C" void render__19MagLifeMenuSpecial2P20tag_I3dRenderStage_s(MagMenuSp2 
         case 2: {
             float center[4];
             float radius;
-            func_0021A828(((MagScene *)self->m_scene)->getActor(self->m_chara[0])->m_i3r_root, center, &radius);
+            i3rRootGetClipSphere(((MagScene *)self->m_scene)->getActor(self->m_chara[0])->m_i3r_root, center, &radius);
             int frame = self->m_frame;
             if (frame < 0) {
                 frame = 0;

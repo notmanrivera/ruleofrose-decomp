@@ -4,7 +4,7 @@
 #include "rx/rxth.h"
 #include "rx/sndlocal.h"
 
-int func_00237CE8(int theThread);
+int i3dChangeSoundThread(int theThread);
 
 void func_00237D00(const char *theName)
 {
@@ -18,13 +18,13 @@ void func_00237D00(const char *theName)
 void rxSndInit(void)
 {
     rxSndSysInit();
-    rxThAddCallback((RXThChangeFunc)func_00237CE8);
+    rxThAddCallback((RXThChangeFunc)i3dChangeSoundThread);
     func_00238500(func_00237D00);
 }
 
 void rxSndTerm(void)
 {
-    rxThRemoveCallback((RXThChangeFunc)func_00237CE8);
+    rxThRemoveCallback((RXThChangeFunc)i3dChangeSoundThread);
     rxSndSysTerm();
 }
 

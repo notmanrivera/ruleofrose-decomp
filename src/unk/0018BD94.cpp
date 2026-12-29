@@ -80,17 +80,17 @@ extern "C" void mnuRpkDrawLastPicture(MnuRpk *self)
 
     if ((self->m_renderCtx[1] != 0) && (mnuRpkBeginPacket(self, 1) == 0)) {
         fbAddr = (MagSystem::m_current_system->m_frame & 1) ? 0 : 0xE00;
-        self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
-        self->m_packet = func_0021B5A0(self->m_packet, self->m_renderCtx[1]);
-        self->m_packet = func_0021B550(self->m_packet, 6, (0x24020000 | fbAddr) | ((unsigned long long)0x9000 << 18));
-        self->m_packet = func_0021B550(self->m_packet, 0x14, 0x60);
-        self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
-        pos0 = func_0021C940(0x7000, 0x7200, 0x80000);
-        pos1 = func_0021C940(0x9000, 0x8E00, 0x80000);
-        uv0 = func_0021C928(8, 7);
-        uv1 = func_0021C928(0x2008, 0x1C07);
+        self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x42, 0x44);
+        self->m_packet = i3dPackViewDmaCall(self->m_packet, self->m_renderCtx[1]);
+        self->m_packet = i3dPackGsRegWrite(self->m_packet, 6, (0x24020000 | fbAddr) | ((unsigned long long)0x9000 << 18));
+        self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x14, 0x60);
+        self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x42, 0x44);
+        pos0 = i3dPackXyzWord(0x7000, 0x7200, 0x80000);
+        pos1 = i3dPackXyzWord(0x9000, 0x8E00, 0x80000);
+        uv0 = i3dPackUvWord(8, 7);
+        uv1 = i3dPackUvWord(0x2008, 0x1C07);
         luma = self->m_fadeLuma;
-        self->m_packet = func_0021C1A0(self->m_packet, pos0, pos1, uv0, uv1, func_0021C8C8(luma, luma, luma, 0x80, 1.0f));
+        self->m_packet = i3dPackSpriteUvRaw(self->m_packet, pos0, pos1, uv0, uv1, i3dPackRgbaqWord(luma, luma, luma, 0x80, 1.0f));
         mnuRpkEndPacket(self, 1);
     }
 }
@@ -1129,22 +1129,22 @@ extern "C" void sprDraw(MnuRpk *self, MnuSprElem *spr, int ctxIdx)
                               spr->m_offsetPos[1] + spr->m_drawH) != 1) {
                 return;
             }
-            self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
-            self->m_packet = func_0021B550(self->m_packet, 0x47, 0x31001);
-            self->m_packet = func_0021B5A0(self->m_packet, self->m_renderCtx[ctxIdx]);
-            unsigned long long xyz0 = func_0021C940(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
+            self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x42, 0x44);
+            self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x47, 0x31001);
+            self->m_packet = i3dPackViewDmaCall(self->m_packet, self->m_renderCtx[ctxIdx]);
+            unsigned long long xyz0 = i3dPackXyzWord(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
                                                     spr->m_offsetPos[2]);
-            unsigned long long xyz1 = func_0021C940(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
+            unsigned long long xyz1 = i3dPackXyzWord(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
                                                     spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
 #ifdef ROR_ENHANCE
             {
                 const int left = spr->m_offsetPos[0] + 0x7000, right = left + spr->m_drawW;
-                xyz0 = func_0021C940(ror_wide_box(left, left, right), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
-                xyz1 = func_0021C940(ror_wide_box(right, left, right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
+                xyz0 = i3dPackXyzWord(ror_wide_box(left, left, right), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
+                xyz1 = i3dPackXyzWord(ror_wide_box(right, left, right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
             }
 #endif
-            unsigned long long color = func_0021C8C8(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
-            self->m_packet = func_0021C140(self->m_packet, xyz0, xyz1, color);
+            unsigned long long color = i3dPackRgbaqWord(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
+            self->m_packet = i3dPackSpriteFlatRaw(self->m_packet, xyz0, xyz1, color);
             return;
         }
         case -99: {
@@ -1152,27 +1152,27 @@ extern "C" void sprDraw(MnuRpk *self, MnuSprElem *spr, int ctxIdx)
                               spr->m_offsetPos[1] + spr->m_drawH) != 1) {
                 return;
             }
-            self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
-            self->m_packet = func_0021B5A0(self->m_packet, self->m_renderCtx[ctxIdx]);
-            self->m_packet = func_0021B550(self->m_packet, 6, (spr->m_u << 4) |
+            self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x42, 0x44);
+            self->m_packet = i3dPackViewDmaCall(self->m_packet, self->m_renderCtx[ctxIdx]);
+            self->m_packet = i3dPackGsRegWrite(self->m_packet, 6, (spr->m_u << 4) |
                                            ((unsigned long long)((spr->m_texW >> 4) / 64) << 14) |
                                            ((unsigned long long)0xEE00 << 17));
-            self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
-            unsigned long long xyz0 = func_0021C940(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
+            self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x42, 0x44);
+            unsigned long long xyz0 = i3dPackXyzWord(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
                                                     spr->m_offsetPos[2]);
-            unsigned long long xyz1 = func_0021C940(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
+            unsigned long long xyz1 = i3dPackXyzWord(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
                                                     spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
 #ifdef ROR_ENHANCE
             {
                 const int left = spr->m_offsetPos[0] + 0x7000, right = left + spr->m_drawW;
-                xyz0 = func_0021C940(ror_wide_box(left, left, right), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
-                xyz1 = func_0021C940(ror_wide_box(right, left, right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
+                xyz0 = i3dPackXyzWord(ror_wide_box(left, left, right), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
+                xyz1 = i3dPackXyzWord(ror_wide_box(right, left, right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
             }
 #endif
-            unsigned long long uv0 = func_0021C928(0, 0);
-            unsigned long long uv1 = func_0021C928(spr->m_texW, spr->m_texH);
-            unsigned long long color = func_0021C8C8(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
-            self->m_packet = func_0021C1A0(self->m_packet, xyz0, xyz1, uv0, uv1, color);
+            unsigned long long uv0 = i3dPackUvWord(0, 0);
+            unsigned long long uv1 = i3dPackUvWord(spr->m_texW, spr->m_texH);
+            unsigned long long color = i3dPackRgbaqWord(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
+            self->m_packet = i3dPackSpriteUvRaw(self->m_packet, xyz0, xyz1, uv0, uv1, color);
             return;
         }
         default: {
@@ -1186,7 +1186,7 @@ extern "C" void sprDraw(MnuRpk *self, MnuSprElem *spr, int ctxIdx)
                 return;
             }
             info->nUnk0C = spr->m_texAnimVal;
-            unsigned long long *next = func_0021B260(self->m_packetByCtx[0], index);
+            unsigned long long *next = i3dRenderNodeGetPacketSlot(self->m_packetByCtx[0], index);
             if (spr->m_text != 0 || spr->m_color != 0) {
                 I3dPicture *picture = (I3dPicture *)info->pPicture;
                 pixels = (unsigned char *)picture->m_pixels;
@@ -1196,21 +1196,21 @@ extern "C" void sprDraw(MnuRpk *self, MnuSprElem *spr, int ctxIdx)
                     sprClearTextBox(self, spr, pixels, width, height);
                     spr->m_color = 0;
                     if (spr->m_text == 0) {
-                        func_00219A98(info->pPicture);
+                        i3dPictureReleaseResource(info->pPicture);
                     }
                 }
             }
             if (spr->m_text != 0) {
                 sprDrawText(self, spr, pixels, width, height);
-                func_00219A98(info->pPicture);
+                i3dPictureReleaseResource(info->pPicture);
                 spr->m_text = 0;
             }
             if (spr->m_vis10 == 5) {
                 return;
             }
-            self->m_packet = func_0021B550(self->m_packet, 0x3B, 0x8000);
-            self->m_packet = func_0021B550(self->m_packet, 0x42, 0x44);
-            self->m_packet = func_0021B4F8(self->m_packet, next);
+            self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x3B, 0x8000);
+            self->m_packet = i3dPackGsRegWrite(self->m_packet, 0x42, 0x44);
+            self->m_packet = i3dPackDmaRefGif(self->m_packet, next);
             int u0 = spr->m_u;
             int v0 = spr->m_v;
             int left = u0;
@@ -1227,21 +1227,21 @@ extern "C" void sprDraw(MnuRpk *self, MnuSprElem *spr, int ctxIdx)
                     v1 = top;
                 }
             }
-            unsigned long long xyz0 = func_0021C940(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
+            unsigned long long xyz0 = i3dPackXyzWord(spr->m_offsetPos[0] + 0x7000, spr->m_offsetPos[1] + 0x7200,
                                                     spr->m_offsetPos[2]);
-            unsigned long long xyz1 = func_0021C940(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
+            unsigned long long xyz1 = i3dPackXyzWord(spr->m_offsetPos[0] + spr->m_drawW + 0x7000,
                                                     spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
 #ifdef ROR_ENHANCE
             {
                 const int left = spr->m_offsetPos[0] + 0x7000, right = left + spr->m_drawW;
-                xyz0 = func_0021C940(ror_wide_x(left), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
-                xyz1 = func_0021C940(ror_wide_x(right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
+                xyz0 = i3dPackXyzWord(ror_wide_x(left), spr->m_offsetPos[1] + 0x7200, spr->m_offsetPos[2]);
+                xyz1 = i3dPackXyzWord(ror_wide_x(right), spr->m_offsetPos[1] + spr->m_drawH + 0x7200, spr->m_offsetPos[2]);
             }
 #endif
-            unsigned long long uv0 = func_0021C928(u0, v0);
-            unsigned long long uv1 = func_0021C928(u1, v1);
-            unsigned long long color = func_0021C8C8(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
-            self->m_packet = func_0021C1A0(self->m_packet, xyz0, xyz1, uv0, uv1, color);
+            unsigned long long uv0 = i3dPackUvWord(u0, v0);
+            unsigned long long uv1 = i3dPackUvWord(u1, v1);
+            unsigned long long color = i3dPackRgbaqWord(spr->m_rgba[0], spr->m_rgba[1], spr->m_rgba[2], spr->m_rgba[3], 1.0f);
+            self->m_packet = i3dPackSpriteUvRaw(self->m_packet, xyz0, xyz1, uv0, uv1, color);
             return;
         }
         }
@@ -1462,18 +1462,18 @@ extern "C" int mnuRpkBeginPacket(MnuRpk *self, int ctxIdx)
     renderArg.unk0C = 0;
     renderArg.unk10 = 0;
     renderArg.unk14 = 0;
-    renderNode = func_00223558(self->m_renderCtx[ctxIdx], &renderArg);
+    renderNode = i3dRenderStageReserveRenderNode(self->m_renderCtx[ctxIdx], &renderArg);
     self->m_packetByCtx[ctxIdx] = renderNode;
     if (renderNode == 0) return 1;
-    func_00223228(self->m_renderCtx[ctxIdx], renderNode);
-    self->m_packet = func_00223298(self->m_renderCtx[ctxIdx], 0.0f);
+    i3dRenderStageSetRenderNode(self->m_renderCtx[ctxIdx], renderNode);
+    self->m_packet = i3dRenderStageOpenSortedColorPacket(self->m_renderCtx[ctxIdx], 0.0f);
     return 0;
 }
 
 extern "C" void mnuRpkEndPacket(MnuRpk *self, int ctxIdx)
 {
     I3dRenderStage *stage = (&self->m_renderCtx[0])[ctxIdx];
-    if (stage != 0) func_002232F0(stage, self->m_packet);
+    if (stage != 0) i3dRenderStageCloseColorPacket(stage, self->m_packet);
 }
 
 

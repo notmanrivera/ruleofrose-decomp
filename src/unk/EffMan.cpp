@@ -458,9 +458,9 @@ extern "C" void effManRender(EffMan *self, I3dDraw *theDraw)
         Eff0 **effTable = self->m_ptrs;
         Eff0 **effPtr = effTable;
         param.m_mainStage = effManOpenStage(self, theDraw, 850.0f);
-        func_00223398(param.m_mainStage, func_0021B550(func_0021B550(func_00223378(param.m_mainStage), 8, 0), 0x47, 0x5000D));
+        i3dRenderStageCloseStagePacket(param.m_mainStage, i3dPackGsRegWrite(i3dPackGsRegWrite(i3dRenderStageOpenStagePacket(param.m_mainStage), 8, 0), 0x47, 0x5000D));
         param.m_lightStage = effManOpenStage(self, theDraw, 855.0f);
-        func_00223398(param.m_lightStage, func_0021B550(func_0021B550(func_00223378(param.m_lightStage), 8, 0), 0x47, 0x3000D));
+        i3dRenderStageCloseStagePacket(param.m_lightStage, i3dPackGsRegWrite(i3dPackGsRegWrite(i3dRenderStageOpenStagePacket(param.m_lightStage), 8, 0), 0x47, 0x3000D));
         for (i = 0; i < 0x110; i++, effPtr++) {
             if (*effPtr != 0) {
                 ((Eff0VCall *)*effPtr)->updateZDepth();
@@ -550,15 +550,15 @@ extern "C" I3dRenderStage *effManOpenStage(EffMan *self, I3dDraw *theDraw, float
     I3dRenderStage *stage;
     MagScene *scene;
 
-    stage = func_0021F7E0(theDraw, theDepth);
-    func_00223240(stage, ((const DogLightPool *)((MagScene *)self->m_scene)->m_light_pool)->apply(theDraw, 0, 1.0f, 0));
+    stage = i3dDrawCreateStage(theDraw, theDepth);
+    i3dRenderStageSetLightState(stage, ((const DogLightPool *)((MagScene *)self->m_scene)->m_light_pool)->apply(theDraw, 0, 1.0f, 0));
     scene = (MagScene *)self->m_scene;
     if (scene->m_fogOn != 0) {
-        func_00223250(stage, func_0021A158(theDraw, &scene->m_fogBlock.m_cur));
+        i3dRenderStageSetFogState(stage, i3dBuildFogState(theDraw, &scene->m_fogBlock.m_cur));
     }
     int sceneAddr = (int)self->m_scene;
     int viewPtr = (int)&((MagScene *)sceneAddr)->m_view;
-    func_00223260(stage, func_00226C58(theDraw, (void *)viewPtr, ((MagScene *)sceneAddr)->m_camera.getViewMatrix()));
+    i3dRenderStageSetViewState(stage, i3dDrawBuildPerspectiveView(theDraw, (void *)viewPtr, ((MagScene *)sceneAddr)->m_camera.getViewMatrix()));
     return stage;
 }
 
@@ -789,7 +789,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
             break;
         }
         i++;
-        func_0022B330((tag_I3rRoot_s *)file);
+        i3rRootUnpackRoot((tag_I3rRoot_s *)file);
         *resCursor++ = file;
         info->entry->m_numBin++;
     }
@@ -800,7 +800,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
             break;
         }
         i++;
-        func_0022B518(file);
+        i3mRootUnpackMotion(file);
         *resCursor++ = file;
         info->entry->m_numI3m++;
     }
@@ -821,7 +821,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
     }
 
     for (i = 0; i < info->entry->m_numBin; i++) {
-        func_0021A5B0((tag_I3rRoot_s *)info->entry->m_res[i], texInfo->m_tex_info, texInfo->m_num_tex);
+        i3rRootAssignTextures((tag_I3rRoot_s *)info->entry->m_res[i], texInfo->m_tex_info, texInfo->m_num_tex);
     }
 
     return 1;

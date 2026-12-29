@@ -2,7 +2,7 @@
 """Inventory of functions that plain C/C++ cannot produce under our rules.
 
     tools/.venv/Scripts/python.exe tools/impossible.py            # write config/impossible.tsv + notes/IMPOSSIBLE.md
-    tools/.venv/Scripts/python.exe tools/impossible.py --check mw/i3d func_002369D8   # kind of one function
+    tools/.venv/Scripts/python.exe tools/impossible.py --check mw/i3d i3dScaleVectorFour   # kind of one function
 
 Scans every function still in asm (asm/nonmatchings/<file>/<func>.s) for
 instructions neither ee-gcc 2.96 nor 3.2 emit from C, and which the rules

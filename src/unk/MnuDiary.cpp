@@ -48,7 +48,7 @@ extern "C" int mnuStockResetCursors(MnuStock *);
 extern "C" void mnuStockRefresh(MnuStock *, int);
 extern "C" void mnuStockShowRowName(MnuStock *, int, int);
 extern "C" void diaryTurn(MnuDiary *, int, int);
-extern "C" void *func_0022AED8(void *, int);
+extern "C" void *i3rItemGetRootMaterialAt(void *, int);
 extern "C" void mnuBasePutNoiseBack(MnuBase *);
 
 extern "C" int mnuStockFindSlot(MnuStock *, int);
@@ -669,16 +669,16 @@ extern "C" void diarySetPaperTex(MnuDiary *self, int paperIdx, int pageNo, int i
 {
     int idx1 = diaryFindPaper(self, paperIdx);
     int idx2 = diaryFindPageTex(self, pageNo);
-    UnkHdr_9AB4 **hdrPtr = (UnkHdr_9AB4 **)func_0022AED8(self->m_models[idx1].m_data + 0x10, isRight != 0);
-    (*(UnkItem_9AB4 **)func_0022AAD0(hdrPtr, 0))->m_texIdx = self->m_texSlots[idx2].m_texId;
+    UnkHdr_9AB4 **hdrPtr = (UnkHdr_9AB4 **)i3rItemGetRootMaterialAt(self->m_models[idx1].m_data + 0x10, isRight != 0);
+    (*(UnkItem_9AB4 **)i3rItemGetMaterialTexEntry(hdrPtr, 0))->m_texIdx = self->m_texSlots[idx2].m_texId;
     (*hdrPtr)->unk08++;
 }
 
 extern "C" void diarySetBaseTex(MnuDiary *self, int pageNo, int isRight)
 {
     int idx = diaryFindPageTex(self, pageNo);
-    UnkHdr_9AB4 **hdrPtr = (UnkHdr_9AB4 **)func_0022AED8(self->m_models[5].m_data + 0x10, isRight != 0);
-    (*(UnkItem_9AB4 **)func_0022AAD0(hdrPtr, 0))->m_texIdx = self->m_texSlots[idx].m_texId;
+    UnkHdr_9AB4 **hdrPtr = (UnkHdr_9AB4 **)i3rItemGetRootMaterialAt(self->m_models[5].m_data + 0x10, isRight != 0);
+    (*(UnkItem_9AB4 **)i3rItemGetMaterialTexEntry(hdrPtr, 0))->m_texIdx = self->m_texSlots[idx].m_texId;
     (*hdrPtr)->unk08++;
 }
 
@@ -714,8 +714,8 @@ extern "C" void diaryTurn(MnuDiary *self, int paper, int forward)
     diaryLoadPaper(self, next, next * 2);
 }
 
-extern "C" void func_00237340(float (*)[4]);
-extern "C" void func_002378B0(float (*)[4], float (*)[4], const float *);
+extern "C" void i3dVuIdentityMatrix(float (*)[4]);
+extern "C" void i3dVuRotateZxy(float (*)[4], float (*)[4], const float *);
 extern "C" void mnuBaseBeginDraw(MnuBase *, I3dRenderStage *);
 extern "C" void mnuBaseEndDraw(MnuBase *, I3dRenderStage *);
 extern "C" void mnuBaseSetTexture(MnuBase *, int);
@@ -770,12 +770,12 @@ extern "C" void MnuDiary__vfunc_06(MnuDiary *self, int stage)
             quad.m_uv[3] = (texY + 16.0f) / 128.0f;
             mnuBaseDrawQuad(self, 384.0f, 412.0f, &quad);
         }
-        self->m_pkt = func_0021B550(self->m_pkt, 0x47, 0x503FDULL);
+        self->m_pkt = i3dPackGsRegWrite(self->m_pkt, 0x47, 0x503FDULL);
         mnuBaseEndDraw(self, (I3dRenderStage *)stage);
         UtlVector rot = { -1.0471975f, 3.1415925f, 0.0f, 0.0f };
         float mat[4][4];
-        func_00237340(mat);
-        func_002378B0(mat, mat, &rot.x);
+        i3dVuIdentityMatrix(mat);
+        i3dVuRotateZxy(mat, mat, &rot.x);
         mat[3][0] = 21.0f;
         mat[3][1] = 8.0f;
         mat[3][2] = 220.0f;
@@ -815,9 +815,9 @@ extern "C" void MnuDiary__vfunc_07(MnuDiary *self, I3dRenderStage *stage)
     drawArg.unk0C = 0;
     drawArg.unk10 = 0;
     drawArg.unk14 = 0;
-    renderNode = func_00223558(stage, &drawArg);
+    renderNode = i3dRenderStageReserveRenderNode(stage, &drawArg);
     self->m_renderNode = renderNode;
-    func_00223228(stage, renderNode);
+    i3dRenderStageSetRenderNode(stage, renderNode);
 }
 
 extern "C" int diaryIsTurning(MnuDiary *, int);

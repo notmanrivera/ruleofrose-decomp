@@ -36,7 +36,7 @@ inline DogActor *cActor(int actorIdx) { MagScene *scene = &D_006FBD80; return &s
 inline float *cGetBone(const char *name,float *mat,DogActor *actor) {
     if (!actor->m_i3r_root) ror_assert(D_002F19F0,305,D_002F1A00);
     if (!name) ror_assert(D_002F19F0,305,D_002F1A10);
-    actor->vfunc17((float (*)[4])mat,func_0022B3D8(actor->m_i3r_root,name));
+    actor->vfunc17((float (*)[4])mat,i3rRootGetNodeIndexByName(actor->m_i3r_root,name));
     return mat+12;
 }
 inline void cCopy(float *dst,const float *src) { dst[0]=src[0]; dst[1]=src[1]; dst[2]=src[2]; }
@@ -48,7 +48,7 @@ static inline int actorGetNodeIndexByName(DogActor *actor, const char *nodeName)
     if (!nodeName) {
         ror_assert(D_002F19F0, 305, D_002F1A10);
     }
-    return func_0022B3D8(actor->m_i3r_root, nodeName);
+    return i3rRootGetNodeIndexByName(actor->m_i3r_root, nodeName);
 }
 static inline float wrap_angle(float angle)
 {
@@ -860,7 +860,7 @@ extern "C" void emyOutPutAtTarget(EmyOut *theOut, int *outNode, int *sidePtr)
             ror_assert(D_002F19F0, 305, D_002F1A10);
         }
         rotOffset = 0.0f;
-        *outNode = func_0022B3D8(model->m_i3r_root, name);
+        *outNode = i3rRootGetNodeIndexByName(model->m_i3r_root, name);
     } else {
         DogActor *model = cActor(actorIdx);
         const char *name = D_002F1C18;
@@ -871,7 +871,7 @@ extern "C" void emyOutPutAtTarget(EmyOut *theOut, int *outNode, int *sidePtr)
             ror_assert(D_002F19F0, 305, D_002F1A10);
         }
         rotOffset = 3.14159255f;
-        *outNode = func_0022B3D8(model->m_i3r_root, name);
+        *outNode = i3rRootGetNodeIndexByName(model->m_i3r_root, name);
     }
     int node = *outNode;
     DogActor *actor = D_006FBD80.getActor(actorIdx);
@@ -911,7 +911,7 @@ extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
         if (!name) {
             ror_assert(D_002F19F0, 305, D_002F1A10);
         }
-        int node = func_0022B3D8(model->m_i3r_root, name);
+        int node = i3rRootGetNodeIndexByName(model->m_i3r_root, name);
         gamClearObjFlag(&g_gamMan, heldOid, 0x04000000);
         int childIdx = gamGetChrID(&g_gamMan, heldOid) & 0xFFFF;
         g_magSystem.attachActor(childIdx, -1, 0);

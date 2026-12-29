@@ -2,7 +2,7 @@
 """Does a near miss do what the game does? Run both on random inputs and compare.
 
     tools/.venv/Scripts/python.exe tools/oracle.py                       # every eligible NON_MATCHING attempt
-    tools/.venv/Scripts/python.exe tools/oracle.py mw/i3d func_0021C140  # one
+    tools/.venv/Scripts/python.exe tools/oracle.py mw/i3d i3dPackSpriteFlatRaw  # one
     tools/.venv/Scripts/python.exe tools/oracle.py --trials 200
 
 A near miss differs from the game in a few instructions (order, registers),

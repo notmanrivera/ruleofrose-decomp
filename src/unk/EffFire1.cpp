@@ -52,7 +52,7 @@ struct EffFire1Quad {
 } __attribute__((aligned(16)));   // the game's tables of this type start at multiples of 16
 void effApplyAmbient(float *);          // unk/Eff0.cpp
 float effVecLength3(const float *);     // unk/EffBreath2Prim.cpp
-extern "C" void *func_0021DB18(void *, const EffMat4 *, int, const EffVec4A8 *,
+extern "C" void *i3dBuildTexColorStripPacket(void *, const EffMat4 *, int, const EffVec4A8 *,
                                const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
 
 static inline EffVec4A8 MakeEffVec4A8(float x, float y, float z, float w)
@@ -161,18 +161,18 @@ extern "C" int dust2EmitPrim(EffDust2 *self, int delay)
     EffDust2PrimArg param;
     self->m_spawnStep += 3;
     float frac = effRand() * 0.125f / 255.0f + (self->m_spawnStep & 7) * 0.125f;
-    func_00237340(mat.m);
+    i3dVuIdentityMatrix(mat.m);
     vec.x = effRand() * 6.2831852f / 255.0f - 3.1415926f;
     vec.y = effRand() * 6.2831852f / 255.0f;
     vec.z = vec.w = 0.0f;
-    func_002378B0(mat.m, mat.m, &vec.x);
+    i3dVuRotateZxy(mat.m, mat.m, &vec.x);
     vec.x = vec.y = vec.z = self->m_minScale + (self->m_maxScale - self->m_minScale) * frac * effRand() / 255.0f;
     vec.w = 1.0f;
-    func_00237A40(mat.m, mat.m, &vec.x);
-    func_00237408(&vec.x, &self->m_vel.x, &self->m_pos.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &vec.x);
+    i3dVuSubtractVector(&vec.x, &self->m_vel.x, &self->m_pos.x);
     vec.w = 1.0f;
-    func_00237360(&vec.x, &vec.x, frac);
-    func_002373D8(&vec.x, &self->m_pos.x, &vec.x);
+    i3dVuScaleVector(&vec.x, &vec.x, frac);
+    i3dVuAddVector(&vec.x, &self->m_pos.x, &vec.x);
     param.m_kind = 0x13;
     param.m_delay = delay;
     param.m_pos.x = vec.x + mat.m[2][0];
@@ -181,17 +181,17 @@ extern "C" int dust2EmitPrim(EffDust2 *self, int delay)
     param.m_color = self->m_color;
     param.m_size = self->m_primSize;
     // The matrix is done: its first rows hold the two directions.
-    func_00237408(mat.m[0], &self->m_vel.x, &self->m_pos.x);
+    i3dVuSubtractVector(mat.m[0], &self->m_vel.x, &self->m_pos.x);
     frac = effVecLength3(mat.m[0]);
-    func_002375D8(mat.m[0], mat.m[0]);
+    i3dVuNormalizeVector(mat.m[0], mat.m[0]);
     mat.m[0][3] = 1.0f;
     vec.x = param.m_pos.x;
     vec.y = param.m_pos.y;
     vec.z = param.m_pos.z;
-    func_00237408(mat.m[1], &vec.x, &self->m_pos.x);
-    func_00237360(mat.m[1], mat.m[1], 1.0f / frac);
+    i3dVuSubtractVector(mat.m[1], &vec.x, &self->m_pos.x);
+    i3dVuScaleVector(mat.m[1], mat.m[1], 1.0f / frac);
     mat.m[1][3] = 1.0f;
-    frac = func_00237580(mat.m[0], mat.m[1]);
+    frac = i3dVecDot(mat.m[0], mat.m[1]);
     float alphaScale = 0.0f;
     if (!(1.0f < frac)) {
         alphaScale = 1.0f;
@@ -231,23 +231,23 @@ extern "C" int liveExec__12EffDust2Prim(EffDust2Prim *self)
 
 extern "C" void EffDust2Prim__vfunc_08(EffDust2Prim *self, EffRenderParam *render, I3dRenderNode *node, unsigned long long *packetPtr)
 {
-    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(packetPtr, 0x42, 0x48), render->m_curStage);
-    packet = func_0021B4F8(packet, func_0021B260(node, 0));
+    unsigned long long *packet = i3dPackViewDmaCall(func_0021B550_i32(packetPtr, 0x42, 0x48), render->m_curStage);
+    packet = i3dPackDmaRefGif(packet, i3dRenderNodeGetPacketSlot(node, 0));
     I3dRenderStage *stage = render->m_curStage;
     EffVec4A8 vec = { 0.0f, 0.0f, 1.0f, 1.0f };
-    packet = func_0021E488(func_0021E5A0(packet, stage, 1), &vec.x);
+    packet = i3dWriteVuVectorUnpack(i3dEmitStageStateUnpack(packet, stage, 1), &vec.x);
     EffMat4 mat;
-    func_00237340(mat.m);
-    func_00237848(mat.m, mat.m, self->m_age * 0.06f * 3.1415926f / 180.0f);
+    i3dVuIdentityMatrix(mat.m);
+    i3dVuRotateZ(mat.m, mat.m, self->m_age * 0.06f * 3.1415926f / 180.0f);
     DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
-    func_002377D0(mat.m, mat.m, cam->m_mat);
+    i3dVuMultiplyMatrix(mat.m, mat.m, cam->m_mat);
     {
         register float quadSize PS2_REG("$f1") = self->m_size;
         EffVec4A8 scale = { quadSize, quadSize, 1.0f, 1.0f };
         vec = scale;
     }
-    func_00237A40(mat.m, mat.m, &vec.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &vec.x);
     vec = self->m_color;
     float fade[6] = { 0.0f, 0.8f, 1.0f, 0.8f, 0.0f, 0.0f };
     int fadeIdx = self->m_age / 30;
@@ -255,7 +255,7 @@ extern "C" void EffDust2Prim__vfunc_08(EffDust2Prim *self, EffRenderParam *rende
     if (self->m_age & 4) {
         vec.w *= 0.9f;
     }
-    func_0021E688(func_0021E690(func_0021E428(packet, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&vec));
+    i3dKeepPacketCursor(i3dWriteVuTwoVectors(i3dWriteVuMatrixUnpack(packet, mat.m), (const u_long128 *)&self->m_pos, (const u_long128 *)&vec));
 }
 
 extern "C" void updateZDepth__12EffDust2Prim(EffDust2Prim *self)
@@ -322,25 +322,25 @@ extern "C" unsigned long long *EffFire1__vfunc_08(EffFire1 *self, EffRenderParam
     if ((self->m_flags & 0xC) == 4) {
         return packet;
     }
-    packet = func_0021B5A0(packet, render->m_curStage);
-    packet = func_0021E5A0(packet, render->m_curStage, 1);
+    packet = i3dPackViewDmaCall(packet, render->m_curStage);
+    packet = i3dEmitStageStateUnpack(packet, render->m_curStage, 1);
     struct { float u0, v0, u1, v1; } texUv;
     EffVec4A8 color = { 1.0f, 1.0f, 1.0f, 1.0f };
     if (self->m_flags & 8) {
         color.w = self->m_fade / 5.0f;
     }
     packet = func_0021B550_i32(packet, 0x42, 0x44);
-    packet = func_0021B4F8(packet, func_0021B260(node, 0));
+    packet = i3dPackDmaRefGif(packet, i3dRenderNodeGetPacketSlot(node, 0));
     DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     EffMat4 mat;
     mat = *(EffMat4 *)cam->m_mat;
     EffVec4A8 scale = { 5.0f, 10.0f, 1.0f, 1.0f };
     effMakeUpright(mat.m[0]);
-    func_00237A40(mat.m, mat.m, &scale.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &scale.x);
     *(EffVec4A8 *)mat.m[3] = self->m_pos;
     mat.m[3][1] += -5.0f;
-    packet = func_0021E428(packet, mat.m);
+    packet = i3dWriteVuMatrixUnpack(packet, mat.m);
     unsigned int idx = (self->m_tick / 6) & 7;
     unsigned int row = idx / 4;
     unsigned int col = idx - row * 4;
@@ -348,26 +348,26 @@ extern "C" unsigned long long *EffFire1__vfunc_08(EffFire1 *self, EffRenderParam
     texUv.v0 = (float)(int)row * 0.5f;
     texUv.u1 = texUv.u0 + 0.25f;
     texUv.v1 = texUv.v0 + 0.5f;
-    packet = func_0021E488(packet, &texUv.u0);
-    packet = func_0021E690(packet, (const u_long128 *)mat.m[3], (const u_long128 *)&color);
+    packet = i3dWriteVuVectorUnpack(packet, &texUv.u0);
+    packet = i3dWriteVuTwoVectors(packet, (const u_long128 *)mat.m[3], (const u_long128 *)&color);
     packet = func_0021B550_i32(packet, 0x42, 0x48);
-    packet = func_0021B4F8(packet, func_0021B260(node, 1));
+    packet = i3dPackDmaRefGif(packet, i3dRenderNodeGetPacketSlot(node, 1));
     mat = *(EffMat4 *)cam->m_mat;
     scale.x = scale.y = 100.0f;
     EffVec4A8 eye = *(EffVec4A8 *)mat.m[3];
-    func_00237A40(mat.m, mat.m, &scale.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &scale.x);
     *(EffVec4A8 *)mat.m[3] = self->m_pos;
     mat.m[3][1] += -1.9999999f;
     effMoveToward(mat.m[3], mat.m[3], &eye.x, self->m_scale + 10.0f);
-    packet = func_0021E428(packet, mat.m);
+    packet = i3dWriteVuMatrixUnpack(packet, mat.m);
     texUv.u0 = texUv.v0 = 0.0f;
     texUv.u1 = texUv.v1 = 1.0f;
-    packet = func_0021E488(packet, &texUv.u0);
+    packet = i3dWriteVuVectorUnpack(packet, &texUv.u0);
     color.x = self->m_color.x;
     color.y = self->m_color.y;
     color.z = self->m_color.z;
     color.w *= self->m_color.w * (self->m_intensity * 0.15f + 0.85f);
-    return func_0021E688(func_0021E690(packet, (const u_long128 *)mat.m[3], (const u_long128 *)&color));
+    return i3dKeepPacketCursor(i3dWriteVuTwoVectors(packet, (const u_long128 *)mat.m[3], (const u_long128 *)&color));
 }
 
 extern "C" void updateZDepth__8EffFire1(EffFire1 *self)
@@ -444,14 +444,14 @@ extern "C" int init__8EffFire2P7Eff0Arg(EffFire2 *self, EffFire2Arg *initArg)
     initOk = init__4Eff0P7Eff0Arg(self, initArg);
     if (initOk != 0) {
         EffVec4A8 vec = MakeEffVec4A8(initArg->m_rotX, initArg->m_rotY, initArg->m_rotZ, 0.0f);
-        func_00237340((float (*)[4])mat);
-        func_002378B0((float (*)[4])mat, (float (*)[4])mat, (const float *)&vec);
+        i3dVuIdentityMatrix((float (*)[4])mat);
+        i3dVuRotateZxy((float (*)[4])mat, (float (*)[4])mat, (const float *)&vec);
         float scaleVal = initArg->m_scale;
         vec.w = 1.0f;
         vec.z = 1.0f;
         vec.y = scaleVal;
         vec.x = scaleVal;
-        func_00237A40((float (*)[4])mat, (float (*)[4])mat, &vec.x);
+        i3dVuScaleMatrixAll((float (*)[4])mat, (float (*)[4])mat, &vec.x);
         *(m2c_block12 *)self->m_mat.m[3] = *(m2c_block12 *)&initArg->m_pos;
         initOk = 1;
         self->m_alpha = initArg->m_alpha;
@@ -469,9 +469,9 @@ extern "C" int liveExec__8EffFire2(EffFire2 *self)
 
 extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry_sP17tag_I3dUnion128_t(EffFire2 *self, EffRenderParam *render, I3dRenderNode *node, unsigned long long *packet)
 {
-    unsigned long long *cmd0 = func_0021B5A0(func_0021B550_i32(packet, 0x42, 0x44), render->m_curStage);
-    cmd0 = func_0021B4F8(cmd0, func_0021B260(node, 0));
-    unsigned long long *cmd1 = func_0021E5A0(cmd0, render->m_curStage, 1);
+    unsigned long long *cmd0 = i3dPackViewDmaCall(func_0021B550_i32(packet, 0x42, 0x44), render->m_curStage);
+    cmd0 = i3dPackDmaRefGif(cmd0, i3dRenderNodeGetPacketSlot(node, 0));
+    unsigned long long *cmd1 = i3dEmitStageStateUnpack(cmd0, render->m_curStage, 1);
     unsigned int idx = (self->m_tick >> 2) & 3;
     unsigned int row = idx / 2;
     unsigned int col = idx - row * 2;
@@ -480,7 +480,7 @@ extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
     texUv.u0 = (float)(int)col * 0.5f;
     texUv.v1 = texUv.v0 + 0.5f;
     texUv.u1 = texUv.u0 + 0.5f;
-    unsigned long long *cmd2 = func_0021E488(cmd1, &texUv.u0);
+    unsigned long long *cmd2 = i3dWriteVuVectorUnpack(cmd1, &texUv.u0);
     struct Color4 {
         float x, y, z, w;
         static inline Color4 make(float x, float y, float z, float w) {
@@ -493,7 +493,7 @@ extern "C" void renderMain__8EffFire2PQ24Eff011RENDERPARAMPC20tag_I3dPacketEntry
         }
     } __attribute__((aligned(8)));
     Color4 color = Color4::make(1.0f, 1.0f, 1.0f, self->m_alpha);
-    func_0021E688(func_0021E690(func_0021E428(cmd2, self->m_mat.m), (const u_long128 *)self->m_mat.m[3], (const u_long128 *)&color));
+    i3dKeepPacketCursor(i3dWriteVuTwoVectors(i3dWriteVuMatrixUnpack(cmd2, self->m_mat.m), (const u_long128 *)self->m_mat.m[3], (const u_long128 *)&color));
 }
 
 extern "C" void updateZDepth__8EffFire2(EffFire2 *self)
@@ -539,14 +539,14 @@ extern "C" int liveExec__7EffFog1(EffFog1 *self)
 
 extern "C" void EffFog1__vfunc_08(EffFog1 *self, EffRenderParam *render, I3dRenderNode *node, unsigned long long *packetPtr)
 {
-    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(packetPtr, 0x42, 0x44), render->m_curStage);
-    packet = func_0021B4F8(packet, func_0021B260(node, 0));
+    unsigned long long *packet = i3dPackViewDmaCall(func_0021B550_i32(packetPtr, 0x42, 0x44), render->m_curStage);
+    packet = i3dPackDmaRefGif(packet, i3dRenderNodeGetPacketSlot(node, 0));
     DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
     self->m_pos.x += mat.m[0][0] * self->m_driftSpeed;
     self->m_pos.z += mat.m[0][2] * self->m_driftSpeed;
-    func_00237A40(mat.m, mat.m, &self->m_sizeX);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &self->m_sizeX);
     *(EffVec4A8 *)mat.m[3] = self->m_pos;
     float fade[10] = { 0.0f, 0.0f, 0.5f, 1.0f, 0.6f, 1.0f, 0.6f, 1.0f, 0.5f, 0.0f };
     EffFire1Quad colors = {
@@ -568,7 +568,7 @@ extern "C" void EffFog1__vfunc_08(EffFog1 *self, EffRenderParam *render, I3dRend
         { { 0.0f, 0.0f, 1.0f, 0.0f }, { 1.0f, 0.0f, 1.0f, 0.0f },
           { 0.0f, 1.0f, 1.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 0.0f } }
     };
-    func_0021DB18(packet, &mat, 4, texCoords.m_v, colors.m_v, positions.m_v, 0);
+    i3dBuildTexColorStripPacket(packet, &mat, 4, texCoords.m_v, colors.m_v, positions.m_v, 0);
 }
 
 extern "C" void updateZDepth__7EffFog1(EffFog1 *self)
@@ -603,8 +603,8 @@ extern "C" int EffFog2__vfunc_05(EffFog2 *self)
     if (self->m_tick % 30 == 0) {
         EffMat4 mat;
         float randOfs = (float)((effRand() + self->m_tick) % 255) / 255.0f - 0.5f;
-        func_00237340(mat.m);
-        func_00237830(mat.m, mat.m, self->m_angle);
+        i3dVuIdentityMatrix(mat.m);
+        i3dVuRotateY(mat.m, mat.m, self->m_angle);
         EffFog2PrimArg param;
         param.m_kind = 0x19;
         param.m_delay = 0;
@@ -632,8 +632,8 @@ extern "C" int EffFog2Prim__vfunc_02(EffFog2Prim *obj, EffFog2PrimArg *initArg)
     float dist = self->m_size * 0.2f + 15.0f;
     float height = -self->m_from.y;
     EffMat4 mat;
-    func_00237340(mat.m);
-    func_00237830(mat.m, mat.m, initArg->m_angle);
+    i3dVuIdentityMatrix(mat.m);
+    i3dVuRotateY(mat.m, mat.m, initArg->m_angle);
     float fromX = self->m_from.x;
     dist *= height;
     float dirX = mat.m[2][0];
@@ -688,14 +688,14 @@ extern "C" int EffFog2Prim__vfunc_05(EffFog2Prim *self)
         float cosLerp = 1.0f - cosf(self->m_tick * 90.0f / self->m_moveFrames * 3.1415926f / 180.0f);
         float sinLerp = sinf(self->m_tick * 90.0f / self->m_moveFrames * 3.1415926f / 180.0f);
         EffVec3 deltaVec;
-        func_00237408(&deltaVec.x, &endPos.x, &from.x);
+        i3dVuSubtractVector(&deltaVec.x, &endPos.x, &from.x);
         self->m_pos.x = self->m_from.x + deltaVec.x * cosLerp;
         self->m_pos.y = self->m_from.y + deltaVec.y * sinLerp;
         self->m_pos.z = self->m_from.z + deltaVec.z * cosLerp;
         if (self->m_tick == self->m_moveFrames) {
             deltaVec.y = 0.0f;
-            func_002375D8(&deltaVec.x, &deltaVec.x);
-            func_00237360(&deltaVec.x, &deltaVec.x, self->m_speed);
+            i3dVuNormalizeVector(&deltaVec.x, &deltaVec.x);
+            i3dVuScaleVector(&deltaVec.x, &deltaVec.x, self->m_speed);
             *(long64 *)&self->m_from.x = *(long64 *)&deltaVec.x;
             *(int *)&self->m_from.z = *(int *)&deltaVec.z;
             self->m_nextStep = 10;
@@ -712,8 +712,8 @@ extern "C" int EffFog2Prim__vfunc_05(EffFog2Prim *self)
 
 extern "C" void EffFog2Prim__vfunc_08(EffFog2Prim *self, EffRenderParam *render, I3dRenderNode *node, unsigned long long *packetPtr)
 {
-    unsigned long long *packet = func_0021B5A0(func_0021B550_i32(packetPtr, 0x42, 0x44), render->m_curStage);
-    packet = func_0021B4F8(packet, func_0021B260(node, 0));
+    unsigned long long *packet = i3dPackViewDmaCall(func_0021B550_i32(packetPtr, 0x42, 0x44), render->m_curStage);
+    packet = i3dPackDmaRefGif(packet, i3dRenderNodeGetPacketSlot(node, 0));
     DogEntityEx *cam = &g_effScene->m_camera;
     cam->transform();
     EffMat4 mat = *(EffMat4 *)cam->m_mat;
@@ -724,7 +724,7 @@ extern "C" void EffFog2Prim__vfunc_08(EffFog2Prim *self, EffRenderParam *render,
         scale = scaleVec;
     }
     effMatRotateZ(mat.m, effWrapAngle((self->m_tick + self->m_moveFrames * 3) * 0.005235987f));
-    func_00237A40(mat.m, mat.m, &scale.x);
+    i3dVuScaleMatrixAll(mat.m, mat.m, &scale.x);
     *(EffVec4A8 *)mat.m[3] = *(EffVec4A8 *)&self->m_pos;
     EffFire1Quad colors;
     colors.m_v[0] = self->m_color;
@@ -753,7 +753,7 @@ extern "C" void EffFog2Prim__vfunc_08(EffFog2Prim *self, EffRenderParam *render,
         { { 0.0f, 0.0f, 1.0f, 0.0f }, { 1.0f, 0.0f, 1.0f, 0.0f },
           { 0.0f, 1.0f, 1.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 0.0f } }
     };
-    func_0021DB18(packet, &mat, 4, texCoords.m_v, colors.m_v, positions.m_v, 0);
+    i3dBuildTexColorStripPacket(packet, &mat, 4, texCoords.m_v, colors.m_v, positions.m_v, 0);
 }
 
 extern "C" void updateZDepth__11EffFog2Prim(EffFog2Prim *self)

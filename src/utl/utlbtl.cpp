@@ -34,10 +34,10 @@ void gamSetRadius(GamMan *g, int oid, float theValue);
 int gamFindHit(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
 float gamGetRadius(GamMan *g, unsigned int oid, int *a);   // unk/001D3B44.cpp
 int gamGetValue(GamMan *g, unsigned int oid, int kind, void *value);   // unk/001D1BEC.cpp
-int func_00235608(float *target, float *v, float *origin, float *q);
-int func_00234DC0(float *target, float *origin, float *q);
-int func_00234ED0(float *origin, float *target, float *v);
-int func_00234D40(float *origin, float *target);
+int i3dTestRayCylinderHit(float *target, float *v, float *origin, float *q);
+int i3dTestSphereRayHit(float *target, float *origin, float *q);
+int i3dTestSweptSphereSegmentHit(float *origin, float *target, float *v);
+int i3dTestSphereSphereHit(float *origin, float *target);
 void sceVu0SubVector(float *dst, float *a, float *b);
 float acosf(float x);
 }
@@ -253,17 +253,17 @@ extern "C" int utlHitLine(UtlHitLine *theHitCheck)
     ASSERT(theHitCheck->m_target_pos);
     if (theHitCheck->m_dir) {
         float q[4];
-        func_002375D8(q, theHitCheck->m_dir);
+        i3dVuNormalizeVector(q, theHitCheck->m_dir);
         func_00237390(q, q, theHitCheck->m_angle);
         if (theHitCheck->m_scale == 0.0f) {
-            return func_00234DC0(theHitCheck->m_target_pos, theHitCheck->m_origin_pos, q);
+            return i3dTestSphereRayHit(theHitCheck->m_target_pos, theHitCheck->m_origin_pos, q);
         } else {
             float v[4];
             v[0] = 0.0f;
             v[1] = theHitCheck->m_scale;
             v[2] = 0.0f;
             v[3] = 0.0f;
-            return func_00235608(theHitCheck->m_target_pos, v, theHitCheck->m_origin_pos, q);
+            return i3dTestRayCylinderHit(theHitCheck->m_target_pos, v, theHitCheck->m_origin_pos, q);
         }
     } else {
         if (theHitCheck->m_scale != 0.0f) {
@@ -272,9 +272,9 @@ extern "C" int utlHitLine(UtlHitLine *theHitCheck)
             v[1] = theHitCheck->m_scale;
             v[2] = 0.0f;
             v[3] = 0.0f;
-            return func_00234ED0(theHitCheck->m_origin_pos, theHitCheck->m_target_pos, v);
+            return i3dTestSweptSphereSegmentHit(theHitCheck->m_origin_pos, theHitCheck->m_target_pos, v);
         } else {
-            return func_00234D40(theHitCheck->m_origin_pos, theHitCheck->m_target_pos);
+            return i3dTestSphereSphereHit(theHitCheck->m_origin_pos, theHitCheck->m_target_pos);
         }
     }
 }

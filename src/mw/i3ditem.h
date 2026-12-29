@@ -743,8 +743,8 @@ typedef struct I3dRenderItemContext {
     };
 } I3dRenderItemContext;
 
-/* What the functions that build a batch of parts in memory (func_002221E8,
-   func_00222560) keep of each one until they add its packets. */
+/* What the functions that build a batch of parts in memory (i3rItemEntryDrawBoneBatchUnsorted,
+   i3rItemEntryDrawBoneBatchSorted) keep of each one until they add its packets. */
 typedef struct I3dBatchPart {           /* 0x14 */
     unsigned int m_vertexPacket;        /* +0x00: the packet with its vertices */
     union { unsigned int m_addresses; }; /* +0x04: its table of packet addresses */
@@ -758,7 +758,7 @@ typedef union I3dAddressWord {
     unsigned int m_word;
 } I3dAddressWord;
 
-/* A strip of a group, as func_002210F0 draws it. */
+/* A strip of a group, as i3rItemEntryDrawBlendedStrips draws it. */
 typedef struct I3dStripInfo {
     unsigned int m_packet;              /* +0x00: the address of its packet */
     unsigned char m_count;              /* +0x04: the quadwords of that packet */
@@ -813,8 +813,8 @@ typedef struct tag_I3dRenderStage_s {
     unsigned int m_unk08;
     I3dPacketCommand *m_tail;
     union { unsigned int m_unk10; };
-    struct I3dRenderNode *m_nodes[256]; /* Hash table, by the parameters' hash (func_00223558). */
-    I3dRenderBatchList m_batches[256]; /* Hash table, by the batch's hash (func_00228F50). */
+    struct I3dRenderNode *m_nodes[256]; /* Hash table, by the parameters' hash (i3dRenderStageReserveRenderNode). */
+    I3dRenderBatchList m_batches[256]; /* Hash table, by the batch's hash (i3dRenderStageAcquireBatch). */
     union { I3dDraw *m_draw; }; /* In a union: read after every store before it. */
     I3dPacketState *m_unk818;
     I3dPacketState *m_unk81C;

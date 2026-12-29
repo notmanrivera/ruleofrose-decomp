@@ -181,7 +181,7 @@ target_compile_options(ror_game PRIVATE
 # each time, as ARM's VFP does. -mtune is what makes it safe: for a Pentium Pro
 # GCC copies structs through the plain registers, as without SSE. For a newer
 # processor it takes 16 bytes at once, from a multiple of 16, and the game's
-# are not all at one (func_002372F0). tools/aligned_moves.py checks that there
+# are not all at one (i3dCopyMatrixRowsCopy). tools/aligned_moves.py checks that there
 # are none, so any stack will do for the game's code, too.
 option(ROR_GAME_SSE "x86: the game's floats in SSE, rounded after each operation (changes the pictures a little)" OFF)
 if(ROR_GAME_SSE AND NOT ROR_ARM)

@@ -149,9 +149,9 @@ extern "C" void s2dManDrawFilm(S2dMan *man, I3dDraw *draw, I3dLightState *light,
     if (player->m_playing == 1) {
         stage = s2dManOpenStage(man, draw, 890.0f);
         if (stage != 0) {
-            func_00223240(stage, light);
-            func_00223260(stage, view);
-            func_00223398(stage, func_0021B550(func_00223378(stage), 0x47, 0x5000D));
+            i3dRenderStageSetLightState(stage, light);
+            i3dRenderStageSetViewState(stage, view);
+            i3dRenderStageCloseStagePacket(stage, i3dPackGsRegWrite(i3dRenderStageOpenStagePacket(stage), 0x47, 0x5000D));
             movieDraw(player, (int)stage);
         }
     }
@@ -169,12 +169,12 @@ extern "C" void s2dManDrawSprites(S2dMan *man, I3dDraw *draw, I3dLightState *lig
     stageLo = s2dManOpenStage(man, draw, 900.0f);
     stageHi = s2dManOpenStage(man, draw, 1000.0f);
     if ((stageLo != 0) && (stageHi != 0)) {
-        func_00223240(stageLo, light);
-        func_00223260(stageLo, view);
-        func_00223398(stageLo, func_0021B550(func_00223378(stageLo), 0x47, 0x5000D));
-        func_00223240(stageHi, light);
-        func_00223260(stageHi, view);
-        func_00223398(stageHi, func_0021B550(func_00223378(stageHi), 0x47, 0x5000D));
+        i3dRenderStageSetLightState(stageLo, light);
+        i3dRenderStageSetViewState(stageLo, view);
+        i3dRenderStageCloseStagePacket(stageLo, i3dPackGsRegWrite(i3dRenderStageOpenStagePacket(stageLo), 0x47, 0x5000D));
+        i3dRenderStageSetLightState(stageHi, light);
+        i3dRenderStageSetViewState(stageHi, view);
+        i3dRenderStageCloseStagePacket(stageHi, i3dPackGsRegWrite(i3dRenderStageOpenStagePacket(stageHi), 0x47, 0x5000D));
         rpk = &man->m_rpk;
         rpk->m_renderCtx[0] = stageLo;
         rpk->m_renderCtx[1] = stageHi;
@@ -187,10 +187,10 @@ extern "C" I3dRenderStage *s2dManOpenStage(S2dMan *man, I3dDraw *draw, float fpa
     MagScene *scene;
     I3dRenderStage *stage;
 
-    stage = func_0021F7E0(draw, fparg0);
+    stage = i3dDrawCreateStage(draw, fparg0);
     scene = man->m_scene;
     MagViewParam *projection = &scene->m_view;
-    func_00223260(stage, func_00226C58(draw, projection, scene->getCamera()->getViewMatrix()));
+    i3dRenderStageSetViewState(stage, i3dDrawBuildPerspectiveView(draw, projection, scene->getCamera()->getViewMatrix()));
     return stage;
 }
 

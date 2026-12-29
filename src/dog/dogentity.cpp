@@ -35,8 +35,8 @@ void DogEntity::setRotOffsetY(float theRot)
 int DogEntity::makeMatrix(float (*theMat)[4])
 {
     if (m_dirty) {
-        func_00237340(theMat);
-        func_00237A78(theMat, theMat, &m_scale.m_x);
+        i3dVuIdentityMatrix(theMat);
+        i3dVuScaleMatrixAxes(theMat, theMat, &m_scale.m_x);
         float r = m_rot.m_z + m_rot_offset.m_z;
         while (r >= DOG_PI) {
             r -= DOG_PI2;
@@ -44,7 +44,7 @@ int DogEntity::makeMatrix(float (*theMat)[4])
         while (r < -DOG_PI) {
             r += DOG_PI2;
         }
-        func_00237848(theMat, theMat, r);
+        i3dVuRotateZ(theMat, theMat, r);
         r = m_rot.m_x + m_rot_offset.m_x;
         while (r >= DOG_PI) {
             r -= DOG_PI2;
@@ -52,7 +52,7 @@ int DogEntity::makeMatrix(float (*theMat)[4])
         while (r < -DOG_PI) {
             r += DOG_PI2;
         }
-        func_00237818(theMat, theMat, r);
+        i3dVuRotateX(theMat, theMat, r);
         r = m_rot.m_y + m_rot_offset.m_y;
         while (r >= DOG_PI) {
             r -= DOG_PI2;
@@ -60,9 +60,9 @@ int DogEntity::makeMatrix(float (*theMat)[4])
         while (r < -DOG_PI) {
             r += DOG_PI2;
         }
-        func_00237830(theMat, theMat, r);
-        func_00237640(theMat, theMat, &m_pos.m_x);
-        func_00237640(theMat, theMat, &m_offsetPos.m_x);
+        i3dVuRotateY(theMat, theMat, r);
+        i3dVuTranslateMatrix(theMat, theMat, &m_pos.m_x);
+        i3dVuTranslateMatrix(theMat, theMat, &m_offsetPos.m_x);
         m_dirty = 0;
         return 1;
     }
@@ -149,7 +149,7 @@ void DogEntity::getDirRot(DogVector *theRot)
 void DogEntityEx::reset()
 {
     DogEntity::reset();
-    func_00237340(m_local);
+    i3dVuIdentityMatrix(m_local);
     m_parent = 0;
 }
 
@@ -314,7 +314,7 @@ void DogEntityEx::transform()
     DogEntityEx *p = m_parent;
     if (p) {
         p->transform();
-        return func_002377D0(m_mat, p->m_mat, m_local);
+        return i3dVuMultiplyMatrix(m_mat, p->m_mat, m_local);
     }
-    func_002372F0(m_mat, m_local);
+    i3dCopyMatrixRowsCopy(m_mat, m_local);
 }
