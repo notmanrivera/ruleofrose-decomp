@@ -173,6 +173,8 @@ void main()
         float old = (uBlend.x == 1 ? f : 0.0) - (uBlend.y == 1 ? f : 0.0) + (uBlend.w == 1 ? 1.0 : 0.0);
         rgb = rgb * own;
         oFactor = vec4(clamp(old, 0.0, 1.0));
+        if (uBlend.x == 2 && uBlend.y == 0 && uBlend.w == 1)        // takes_away: whole numbers, as the GS rounds the difference
+            rgb = vec3(-((-c.rgb * (uBlend.z == 0 ? c.a : uMode.y)) >> 7));
     } else if (uMode.x == 2) {
         ivec4 d = ivec4(texelFetch(uPicture, ivec2(gl_FragCoord.xy), 0) * 255.0 + 0.5);
         if (uAlpha.w != 0) d.a = 128;
@@ -453,6 +455,8 @@ void cut_image(int w, int h)
 
 }  // namespace
 
+// `Cd - Cs * F`: the card subtracts that way round, as a PS Vita's chip does.
+static bool takes_away(const GlState &s) { return s.a == 2 && s.b == 0 && s.d == 1; }
 bool GlState::reads_picture() const
 {
     if (date)
@@ -463,6 +467,8 @@ bool GlState::reads_picture() const
         return true;
     // The card adds two products; neither factor may leave 0 to 1.
     const int own = (a == 0) - (b == 0), old = (a == 1) - (b == 1);
+    if (takes_away(*this))
+        return false;
     return (own < 0) || (old > 0 && d == 1) || (old < 0 && d != 1) || (old < 0 && c == 2 && fix > 128)
         || (old > 0 && c == 2 && fix > 128);
 }
@@ -827,7 +833,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
     const int mode = read ? 2 : s.abe ? 1 : 0;
     if (mode == 1) {
         gl.Enable(GL_BLEND);
-        gl.BlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
+        gl.BlendEquationSeparate(takes_away(s) ? GL_FUNC_REVERSE_SUBTRACT : GL_FUNC_ADD, GL_FUNC_ADD);
         gl.BlendFuncSeparate(GL_ONE, GL_SRC1_COLOR, GL_ONE, GL_ZERO);
     } else {
         gl.Disable(GL_BLEND);

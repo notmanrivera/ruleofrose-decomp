@@ -67,7 +67,7 @@ the factor is the alpha that is written, or one.
 |---|---|
 | the picture's factor is 0 or 1 (`Cs * F + Cd`, the usual glow) | one draw; our own factor is in the shader |
 | it is F or 1 - F (`(Cs - Cd) * As + Cd`, the usual glass) | the shader puts F, not the GS's alpha, in alpha. When the frame's alpha is written too, a second draw with only alpha, and depth equal to what is there |
-| `Cd - Cs * F` | the chip can subtract that way round: one draw, where OpenGL reads the picture |
+| `Cd - Cs * F` | the chip can subtract that way round: one draw. OpenGL's side does so too since task 40 |
 | the picture's alpha as F, `date`, `pabe`, F over 1 for the picture | `reads_picture()` |
 
 **The pass for the alpha** is nearly half of the game's passes (road: 1035 for 570 draws), and nearly always for nothing: the film grain writes all of the picture's alpha
@@ -127,7 +127,7 @@ VitaGX: 24 tiny scenes and the screen took 17 to 20 ms. **So the number of scene
 each minute says it: scenes, and why each ended.
 
 Counted in the game on a PC with `--improve card` (2026-12-28, averages of 600 vsyncs): the airship 6.0 a picture, 289 draws and 25,700 vertices; chapter 4
-6.0, 410 to 459 and 33,600 to 40,600; the stairs 8.0, 511 and 45,600. Half of them because the picture is read (OpenGL reads it for `Cd - Cs * F`, the chip does not). No `gl_load` and no
+6.0, 410 to 459 and 33,600 to 40,600; the stairs 8.0, 511 and 45,600. Half of them because the picture is read (OpenGL's side read it for `Cd - Cs * F` then; the chip does not, and since task 40 neither does OpenGL's). No `gl_load` and no
 `gl_store` in any of the three; about one new texture. So few scenes are not the problem: pixels are.
 
 `gl_load` and `gl_store`: the memory is one, so the chip's picture is only copied, after waiting for the chip.
