@@ -975,28 +975,32 @@ void gl_draw(const GlState &given, size_t first, size_t many)
         cut_image(g_images[(size_t)s.target].w * g_scale, g_images[(size_t)s.target].h * g_scale);
     const Image &target = g_images[(size_t)s.target];
     const bool read = s.reads_picture(), own = s.texture == s.target;
+    const Image *const with = s.texture >= 0 ? &g_images[(size_t)s.texture] : nullptr;
+    ChipLook chip;                          // what a Vita's would take
+    if (g_gl_looked_at)
+        chip = chip_look(s, v, (float)(with && with->target ? with->w : 1 << s.tw), (float)(with && with->target ? with->h : 1 << s.th), true, false, less.over);
     g_counts.draws++;
     g_counts.vertices += (unsigned)many;
     if (g_scene.target >= 0 && g_scene.target == s.texture)
         scene_ends(own ? GL_END_COPY : GL_END_TEXTURE);
-    if (read)
+    if (chip.out == 2)
         scene_ends(GL_END_COPY);
     g_counts.copies += read || own;
     if (g_gl_looked_at) {
         const int reason = gl_read_reason(s);
-        if (reason >= 0)
+        if (reason >= 0 && !chip.lifts)
             g_counts.read_by[reason]++;
         if (g_seen.size() >= 4096)          // the chip's side runs out of room for vertices sooner
             settle();
         g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h, gl_bounds(v)), s.texture, s.depth});
         gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
         // What a Vita's chip would take, but for the passes for the alpha alone.
-        const Image *const from = s.texture >= 0 ? &g_images[(size_t)s.texture] : nullptr;
-        const ChipLook chip = chip_look(s, v, (float)(from && from->target ? from->w : 1 << s.tw), (float)(from && from->target ? from->h : 1 << s.th), true, false, less.over);
         const int out = chip.lean ? s.abe && !chip.given : chip.out, reads = chip.lean ? chip_reads(chip, chip_ahead(v)) : 0;
         const bool test = s.atst > 1 || (s.date && !s.dest24);
         if (s.atst != 0)
             chip_count(g_counts, chip, out, s.fge, chip.lean ? chip_kill(s.atst, false) : test, reads, false, area);
+        if (chip.lifts)
+            chip_count(g_counts, chip_flat(), 0, false, 0, 0, false, area);
         if (s.atst != 1 && s.afail && !less.faint)
             chip_count(g_counts, chip, out, s.fge, chip.lean ? chip_kill(s.atst, true) : test, reads, false, area);
     }

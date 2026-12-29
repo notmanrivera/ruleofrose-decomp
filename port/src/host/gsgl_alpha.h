@@ -58,6 +58,13 @@ inline bool gl_chip_reads(const GlState &s)
     return (od > 0 && s.d == 1) || (od < 0 && s.d != 1) || (on < 0 && od < 0);
 }
 
+// `(Cd - Cs) * F + Cd` with a number for F is Cd - Cs * F / (1 + F), and that times 1 + F: two blendings that the chip has,
+// where reading the picture is a copy of it and a scene. The second must find what the first left: so one sprite, no depth written.
+inline bool gl_chip_lifts(const GlState &s, size_t corners)
+{
+    return s.abe && s.a == 1 && s.b == 0 && s.c == 2 && s.d == 1 && s.fix <= 128 && !s.pabe && !s.date && !s.zwrite && s.atst == 1 && corners == 6 && s.texture != s.target;
+}
+
 // What passes the alpha test writes alpha; what fails it.
 inline bool gl_alpha_pass(const GlState &s) { return s.write_a && s.atst != 0; }
 inline bool gl_alpha_fail(const GlState &s) { return s.write_a && s.atst != 1 && s.afail == 1; }

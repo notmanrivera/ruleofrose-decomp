@@ -76,6 +76,7 @@ struct ChipLook {
     bool region = false;            // it keeps to a part of the texture, which the chip does not by itself
     bool fast = false, lean = false;
     bool flat = false;              // lean, of one colour: all is worked out before
+    bool lifts = false;             // gl_chip_lifts, and both are lean
     bool given = false;             // lean, and what it is mixed by is known before: so no part of the program
     unsigned why = 0;
 };
@@ -115,8 +116,10 @@ inline ChipLook chip_look(const GlState &s, const GlVertices &all, float wide, f
             l.tex = 1;
     }
     // 0: blended by one factor; 1: the picture's factor is in alpha; 2: the program reads the picture.
-    const bool reads = gl_chip_reads(s);
-    l.out = reads ? 2 : s.abe && (s.a == 1) != (s.b == 1) ? 1 : 0;
+    const bool mild = std::all_of(all.begin(), all.end(), [](const GlVertex &c) { return c.c[0] <= 128 && c.c[1] <= 128 && c.c[2] <= 128; });
+    l.lifts = !exact && l.tex == 1 && !s.tfx && !s.fba && mild && gl_chip_lifts(s, all.size());
+    const bool reads = gl_chip_reads(s) && !l.lifts;
+    l.out = reads ? 2 : s.abe && !l.lifts && (s.a == 1) != (s.b == 1) ? 1 : 0;
     l.fast = l.tex == 1 && l.out < 2 && !s.fba;
     // The shortest: a test that is only "not less than" or "less than", and nothing out of the ordinary.
     // Without a texture only one colour that covers all, for the GS rounds those between corners down.
@@ -134,8 +137,7 @@ inline ChipLook chip_look(const GlState &s, const GlVertices &all, float wide, f
     // The factor is a number: then it can be in the corners' colours, but for a colour that comes to more than one, which is held
     // there before it is mixed. Or it is our alpha: then the chip multiplies by it as it does for the picture's.
     const bool number = s.abe && s.c == 2 && s.atst == 1 && (!s.fge || (l.out == 0 && s.fix <= 128)), alpha = s.abe && s.c == 0 && s.a == 0 && s.b == 1 && s.d == 1 && !over;
-    l.given = l.flat || (l.lean && l.tex && !exact
-        && (alpha || (number && std::all_of(all.begin(), all.end(), [](const GlVertex &c) { return c.c[0] <= 128 && c.c[1] <= 128 && c.c[2] <= 128; }))));
+    l.given = l.flat || (l.lean && l.tex && !exact && (alpha || (number && mild)));
     return l;
 }
 // The number of a lean program's test (KILL): for the half that passes, or the other.
@@ -167,6 +169,14 @@ inline void chip_count(GlCounts &c, const ChipLook &l, int out, bool fog, int te
     c.programs[k].pixels += area;
     c.programs[k].work += area * steps / 100;
     c.work += area * steps / 100;
+}
+
+// What makes the second blending of chip_look's `lifts`.
+inline ChipLook chip_flat()
+{
+    ChipLook l;
+    l.lean = l.flat = l.given = true;
+    return l;
 }
 
 }  // namespace ror
