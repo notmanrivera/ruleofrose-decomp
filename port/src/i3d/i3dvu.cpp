@@ -2221,20 +2221,14 @@ static void sendPrograms(int id, unsigned long long *packet, unsigned long long 
     sceGsSyncPath(0, 0);
 }
 
-struct ScratchpadChannel {
-    sceDmaChan dma;
-    unsigned int reserved[16];
-    unsigned int sadr;
-};
-
 static void transferScratchpad(int id, I3dVector &data)
 {
-    ScratchpadChannel *channel = (ScratchpadChannel *)sceDmaGetChan(id);
-    channel->dma.qwc = 1;
-    channel->sadr = 0x70000000;
-    channel->dma.madr = data;
-    channel->dma.chcr = tD_CHCR();
-    channel->dma.chcr.STR = 1;
+    sceDmaChan *channel = sceDmaGetChan(id);
+    channel->qwc = 1;
+    channel->sadr = (void *)0x70000000;
+    channel->madr = data;
+    channel->chcr = tD_CHCR();
+    channel->chcr.STR = 1;
     i3dScratchpadTransfer((unsigned int)channel);
 }
 
