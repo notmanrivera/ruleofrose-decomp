@@ -882,7 +882,7 @@ void gl_free(int image)
     drop(g_images[(size_t)image]);
 }
 
-void gl_load(int target, int w, int h, const void *pixels)
+void gl_load(int target, int w, int h, const void *pixels, int x, int y)
 {
     settle();
     const uint32_t *const from = (const uint32_t *)pixels;
@@ -897,7 +897,8 @@ void gl_load(int target, int w, int h, const void *pixels)
         Image &small = g_images[(size_t)kept], &to = g_images[(size_t)target];
         end_scene(GL_END_LOAD);
         if (small.data && begin_scene(to.data, to.stride, to.w * g_scale, to.h * g_scale, -1)) {
-            paste(small, false, {-1, -1, 0, 0}, {(float)w * 2 / (float)to.w - 1, (float)h * 2 / (float)to.h - 1, 1, 1}, nullptr);
+            const float across = 2 / (float)to.w, down = 2 / (float)to.h;
+            paste(small, false, {(float)x * across - 1, (float)y * down - 1, 0, 0}, {(float)(x + w) * across - 1, (float)(y + h) * down - 1, 1, 1}, nullptr);
             to.drawn = g_scene + 1;
             end_scene(GL_END_LOAD);
         }
@@ -907,13 +908,13 @@ void gl_load(int target, int w, int h, const void *pixels)
         return;
     }
     wait_all(GL_END_LOAD);
-    for (int y = 0; y < h * g_scale; y++) {
-        uint32_t *const row = (uint32_t *)t.data + (size_t)y * t.stride;
+    for (int k = 0; k < h * g_scale; k++) {         // depths are always whole
+        uint32_t *const row = (uint32_t *)t.data + (size_t)k * t.stride;
         if (g_scale == 1)
-            memcpy(row, from + (size_t)y * w, (size_t)w * 4);
+            memcpy(row, from + (size_t)k * w, (size_t)w * 4);
         else
-            for (int x = 0; x < w * g_scale; x++)
-                row[x] = from[(size_t)(y / g_scale) * w + x / g_scale];
+            for (int n = 0; n < w * g_scale; n++)
+                row[n] = from[(size_t)(k / g_scale) * w + n / g_scale];
     }
 }
 

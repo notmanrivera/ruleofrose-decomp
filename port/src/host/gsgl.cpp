@@ -672,7 +672,7 @@ void gl_free(int image)
     drop(g_images[(size_t)image]);
 }
 
-void gl_load(int target, int w, int h, const void *pixels)
+void gl_load(int target, int w, int h, const void *pixels, int x, int y)
 {
     const Spend time(SPENT_CARD);
     settle();
@@ -687,7 +687,7 @@ void gl_load(int target, int w, int h, const void *pixels)
     gl.DepthMask(1);
     gl.BindFramebuffer(GL_READ_FRAMEBUFFER, small.frame);
     gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, t.frame);
-    gl.BlitFramebuffer(0, 0, w, h, 0, 0, w * g_scale, h * g_scale, t.depth ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT,
+    gl.BlitFramebuffer(0, 0, w, h, x * g_scale, y * g_scale, (x + w) * g_scale, (y + h) * g_scale, t.depth ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT,
                        t.depth || g_scale == 1 ? GL_NEAREST : GL_LINEAR);
     drop(small);
 }

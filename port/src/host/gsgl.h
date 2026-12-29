@@ -57,7 +57,8 @@ int gl_texture(int w, int h, const uint32_t *pixels, bool restored = false);    
 int gl_texture(int w, int h, const uint8_t *indices, const uint32_t *palette);
 void gl_free(int image);
 // A target from and to the original's size. Depths are floats, z / zmax + 1.
-void gl_load(int target, int w, int h, const void *pixels);
+// Colours can also be loaded in a part of it, from x, y on.
+void gl_load(int target, int w, int h, const void *pixels, int x = 0, int y = 0);
 void gl_store(int target, int w, int h, void *pixels);
 void gl_draw(const GlState &s, const std::vector<GlVertex> &triangles);
 // Shade where things meet, over what `target` has now. A depth of `depth`

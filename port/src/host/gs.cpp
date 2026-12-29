@@ -1402,6 +1402,7 @@ bool g_skip_drawing;
 // the two is newer: what reads its place in memory first brings it back, and
 // what writes there makes the next draw take it from memory again.
 
+struct Part { int x0 = 0, y0 = 0, x1 = 0, y1 = 0; };        // of a picture, in its pixels; none: all 0
 struct Hw {
     bool depth;
     int psm;
@@ -1411,6 +1412,11 @@ struct Hw {
     int image, height;
     bool dirty, stale;      // newer than memory; older than it
     unsigned scene = 0;     // the picture that last had a scene in it, 0: none
+    // With both dirty and stale: where memory is newer. Everywhere else the card is. The
+    // game clears a buffer and then puts a film's picture in it, a column at a time:
+    // what the card has is covered before anybody wants it in memory.
+    Part newer = {};
+    bool kept = false;      // hw_write_picture's
 };
 struct HwTexture {
     uint64_t key;
@@ -1460,27 +1466,51 @@ static void hw_changed(Range r)
     for (uint32_t b = r.lo; b < r.hi && b < 16384; b++)
         g_hw_stamp[b] = g_hw_time;
 }
-// A target's picture back in GS memory.
+// Of a row of a PSMCT32 picture the pixels from x0 to x1, to or from memory: they lie there in pairs.
+template <bool STORE> static void hw_row(uint32_t bp, uint32_t bw, uint32_t y, uint32_t x0, uint32_t x1, uint32_t *pixels)
+{
+    const uint32_t row = (bp + (y >> 5) * bw * 32) * 64;
+    const uint16_t *const at = g_page32[y & 31];
+    for (uint32_t x = x0; x < x1;) {
+        uint32_t *const m = &g_mem[(row + (x >> 6) * 2048 + at[x & 63]) & (kWords - 1)];
+        const uint32_t n = !(x & 1) && x + 2 <= x1 ? 2 : 1;
+        if (STORE)
+            memcpy(m, pixels + x, 4 * n);
+        else
+            memcpy(pixels + x, m, 4 * n);
+        x += n;
+    }
+}
+// A target's picture back in GS memory, but where memory is newer.
 static void hw_store(Hw &t)
 {
     hw_flush();
     const Spend time(SPENT_COPIES);
     t.dirty = false;
+    const Part newer = t.newer;
+    t.newer = Part();
     static std::vector<uint32_t> pixels;
     const int w = (int)t.bw * 64;
+    if (newer.x1 - newer.x0 == w && newer.y1 - newer.y0 == t.rows)
+        return;
     pixels.resize((size_t)w * t.rows);
     gl_store(t.image, w, t.rows, pixels.data());
     const float zmax = hw_zmax(t.psm);
-    for (int y = 0; y < t.rows; y++)
-        for (int x = 0; x < w; x++) {
-            uint32_t v = pixels[(size_t)y * w + x];
-            if (t.depth) {
-                float z;
-                memcpy(&z, &v, 4);
-                v = (uint32_t)std::min((double)z * ((double)zmax + 1), (double)zmax);
-            }
-            poke(t.psm, t.bp, t.bw, (uint32_t)x, (uint32_t)y, v);
+    for (int y = 0; y < t.rows; y++) {
+        uint32_t *const row = pixels.data() + (size_t)y * w;
+        if (!t.depth) {
+            const bool cut = y >= newer.y0 && y < newer.y1;
+            hw_row<true>(t.bp, t.bw, (uint32_t)y, 0, (uint32_t)(cut ? newer.x0 : w), row);
+            if (cut)
+                hw_row<true>(t.bp, t.bw, (uint32_t)y, (uint32_t)newer.x1, (uint32_t)w, row);
+            continue;
         }
+        for (int x = 0; x < w; x++) {
+            float z;
+            memcpy(&z, &row[x], 4);
+            poke(t.psm, t.bp, t.bw, (uint32_t)x, (uint32_t)y, (uint32_t)std::min((double)z * ((double)zmax + 1), (double)zmax));
+        }
+    }
     hw_changed(t.r);
 }
 static void hw_load(Hw &t)
@@ -1490,18 +1520,22 @@ static void hw_load(Hw &t)
     t.stale = false;
     static std::vector<uint32_t> pixels;
     const int w = (int)t.bw * 64;
-    pixels.resize((size_t)w * t.rows);
+    const Part part = t.newer.x1 ? t.newer : Part{0, 0, w, t.rows};
+    t.newer = Part();
+    pixels.resize((size_t)(part.x1 - part.x0) * (part.y1 - part.y0));
     const float zmax = hw_zmax(t.psm);
-    for (int y = 0; y < t.rows; y++)
-        for (int x = 0; x < w; x++) {
-            uint32_t v = peek(t.psm, t.bp, t.bw, (uint32_t)x, (uint32_t)y);
-            if (t.depth) {
-                const float z = (float)v / (zmax + 1);
-                memcpy(&v, &z, 4);
-            }
-            pixels[(size_t)y * w + x] = v;
+    uint32_t *to = pixels.data();
+    for (int y = part.y0; y < part.y1; y++, to += part.x1 - part.x0) {
+        if (!t.depth) {
+            hw_row<false>(t.bp, t.bw, (uint32_t)y, (uint32_t)part.x0, (uint32_t)part.x1, to - part.x0);
+            continue;
         }
-    gl_load(t.image, w, t.rows, pixels.data());
+        for (int x = 0; x < w; x++) {
+            const float z = (float)peek(t.psm, t.bp, t.bw, (uint32_t)x, (uint32_t)y) / (zmax + 1);
+            memcpy(&to[x], &z, 4);
+        }
+    }
+    gl_load(t.image, part.x1 - part.x0, part.y1 - part.y0, pixels.data(), part.x0, part.y0);
 }
 // Before anything else reads, or writes, `r` in memory.
 static void hw_read(Range r)
@@ -1538,6 +1572,41 @@ static void hw_write(Range r)
             g_state_changed = true;
         }
     hw_changed(r);
+}
+
+// Before a whole PSMCT32 picture goes into memory at `bp`, `at` of it. A target
+// that it covers a part of need not be brought back first.
+static bool hw_joined(Part a, Part b, Part &both)      // are the two a rectangle?
+{
+    both = {std::min(a.x0, b.x0), std::min(a.y0, b.y0), std::max(a.x1, b.x1), std::max(a.y1, b.y1)};
+    return !a.x1 || (a.y0 == b.y0 && a.y1 == b.y1 && b.x0 <= a.x1 && a.x0 <= b.x1) || (a.x0 == b.x0 && a.x1 == b.x1 && b.y0 <= a.y1 && a.y0 <= b.y1)
+        || (both.x0 == a.x0 && both.y0 == a.y0 && both.x1 == a.x1 && both.y1 == a.y1);
+}
+static void hw_write_picture(Range r, uint32_t bp, uint32_t bw, Part at)
+{
+    for (Hw &t : g_hw) {
+        if (!t.dirty || (t.stale && !t.newer.x1) || t.depth || t.bw != bw || !bw || !overlap(t.r, r) || bp < t.bp || (bp - t.bp) % (bw * 32) || g_try.on)
+            continue;
+        const int down = (int)((bp - t.bp) / (bw * 32) * 32);
+        const Part here = {at.x0, at.y0 + down, at.x1, at.y1 + down};
+        Part both;
+        if (here.x1 > (int)bw * 64 || here.y1 > t.rows || !hw_joined(t.newer, here, both))
+            continue;
+        if (!t.newer.x1)
+            both = here;
+        hw_flush();
+        t.newer = both;
+        t.stale = true;
+        t.dirty = false;                // for the hw_write below
+        t.kept = true;
+        g_state_changed = true;
+    }
+    hw_write(r);
+    for (Hw &t : g_hw)
+        if (t.kept) {
+            t.kept = false;
+            t.dirty = true;
+        }
 }
 
 void gs_try(bool on)
@@ -1999,8 +2068,13 @@ static bool hw_picture(GsPicture &out, int psm, uint32_t bp, uint32_t bw, uint32
     for (Hw &t : g_hw) {
         if (t.depth || t.bp != bp || t.bw != bw || is16(psm) || x + out.width > t.bw * 64 || y + out.height > (uint32_t)t.height)
             continue;
-        if (t.stale || (int)y + out.height > t.rows)
-            return false;               // a film: memory has it
+        if ((int)y + out.height > t.rows || t.image < 0)
+            return false;
+        if (t.stale) {                  // a film: memory has it
+            if (out.slot < 0 && !t.dirty)
+                return false;
+            hw_load(t);
+        }
         hw_flush();
         if (g_hw_scene.frame == &t)
             hw_scene_done();
@@ -2382,7 +2456,11 @@ void gs_image(const uint64_t *data, uint32_t count)
                                      field(g.trxpos, 32, 11), field(g.trxpos, 48, 11), field(g.trxreg, 0, 12), field(g.trxreg, 32, 12));
         flush_clut(to);
         sync_for_write(to);
-        hw_write(to);
+        const uint32_t x = field(g.trxpos, 32, 11), y = field(g.trxpos, 48, 11), w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
+        if (g_hw_scale && field(g.bitbltbuf, 56, 6) == PSMCT32 && w && h && (uint64_t)count * 2 >= (uint64_t)w * h)
+            hw_write_picture(to, field(g.bitbltbuf, 32, 14), field(g.bitbltbuf, 48, 6), Part{(int)x, (int)y, (int)(x + w), (int)(y + h)});
+        else
+            hw_write(to);
     }
     const Spend time(SPENT_IMAGES);
     const int bits = bits_of(field(g.bitbltbuf, 56, 6));

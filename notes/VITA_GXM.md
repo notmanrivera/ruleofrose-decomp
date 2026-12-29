@@ -156,7 +156,7 @@ With `card` off all is as it is today. It should stay off until a console has sh
 
 ## 8. How close it comes, in Vita3K
 
-`port/tests/card.cpp`: 41 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
+`port/tests/card.cpp`: 42 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
 by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's llvmpipe) for the same lists.
 
 | | Exact filter (`card=2`) | The chip's filter (`card=1`) | OpenGL |

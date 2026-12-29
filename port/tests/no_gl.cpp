@@ -17,7 +17,7 @@ int gl_target(int, int, bool) { return -1; }
 int gl_texture(int, int, const uint8_t *, const uint32_t *) { return -1; }
 int gl_texture(int, int, const uint32_t *, bool) { return -1; }
 void gl_free(int) {}
-void gl_load(int, int, int, const void *) {}
+void gl_load(int, int, int, const void *, int, int) {}
 void gl_store(int, int, int, void *) {}
 void gl_draw(const GlState &, const std::vector<GlVertex> &) {}
 void gl_grain(int, int, int, int, int, float, float, unsigned) {}

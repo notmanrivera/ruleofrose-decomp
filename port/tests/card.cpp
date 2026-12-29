@@ -661,6 +661,54 @@ static void list_film()
     }
 }
 
+// Parts of a picture that come from memory while the card has the rest: whether each is
+// where it belongs, and whether what is around it is still the card's.
+static void list_film_parts()
+{
+    static std::vector<uint32_t> words(W * H);
+    const auto put = [](int x0, int y0, int w, int h, uint32_t tint, uint32_t bp = FRAME, uint32_t bw = 8) {
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                words[(size_t)(y * w + x)] = 0x80000000 | tint | (uint32_t)((x + x0) / 2) | (uint32_t)((y + y0) / 2) << 8;
+        gs_write(0x50, (uint64_t)bp << 32 | (uint64_t)bw << 48 | (uint64_t)CT32 << 56);
+        gs_write(0x51, (uint64_t)x0 << 32 | (uint64_t)y0 << 48);
+        gs_write(0x52, two((uint32_t)w, (uint32_t)h));
+        gs_write(0x53, 0);
+        gs_image((const uint64_t *)words.data(), (uint32_t)(w * h / 2));
+    };
+    Kind thin;
+    thin.blend = 101;
+    thin.most = 60;
+    ground();
+    triangles(Kind(), 91, 20);
+    put(40, 10, 100, 60, 0x400000);             // one, then a draw over it
+    triangles(thin, 92, 6);
+    put(150, 10, 32, 60, 0x600000);             // three that join, across and down, and one inside them
+    put(182, 10, 34, 60, 0x700000);
+    put(150, 70, 66, 20, 0x800000);
+    put(160, 20, 8, 8, 0xFF0000);
+    triangles(thin, 93, 6);
+    put(240, 16, 64, 64, 0x300000);             // two that do not
+    put(320, 100, 64, 64, 0x500000);
+    triangles(thin, 94, 6);
+    put(0, 0, 128, 100, 0x200000, FRAME + 8 * 32 * 6);      // from a later row of pages on: row 192
+    sprites(thin, 95, 4);
+    put(2, 300, 60, 30, 0x900000);              // memory is asked for the whole at once
+    get_image(FRAME, 8, CT32, W, 330, words.data(), W * 330 * 4);
+    put(200, 200, 64, 64, 0xA00000);            // half of a picture of another width, in the same place
+    put(64, 40, 64, 8, 0xB00000, FRAME, 4);
+    triangles(thin, 96, 4);
+    put(400, 300, 50, 50, 0xC00000);            // a transfer from it, and the frame as a texture
+    Kind k = textured(-2, true);
+    k.tex0 = FRAME | (uint64_t)8 << 14 | (uint64_t)CT32 << 20 | (uint64_t)9 << 26 | (uint64_t)9 << 30;
+    k.uv = true;
+    k.frame = SMALL;
+    rectangle(k, 0, 0, W, H, 0x80808080, 0, W, H);
+    put(300, 380, 100, 40, 0xD00000);           // the window asks
+    shown(0);
+    put(420, 380, 60, 40, 0xE00000);            // and the list ends
+}
+
 // The game's film grain: noise, laid on thinly four times. What each rounds the wrong way adds up.
 static void list_grain()
 {
@@ -900,7 +948,7 @@ static const List kLists[] = {
     {"alpha-test", list_alpha_test, Z24, 32, 36}, {"glass", list_glass, Z24, 16, 16}, {"glow", list_glow, Z24, 5, 5},
     {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 160}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
     {"picture-tests", list_tests_of_the_picture, Z24, 5, 5}, {"targets", list_targets, Z24, 90, 200}, {"itself", list_itself, Z24, 20, 20},
-    {"grain", list_grain, Z24, 140, 460}, {"film", list_film, Z16S, 24, 24}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
+    {"grain", list_grain, Z24, 140, 460}, {"film", list_film, Z16S, 24, 24}, {"film-parts", list_film_parts, Z24, 6, 6}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
     {"alpha-factor", list_alpha_factor, Z24, 3, 3}, {"alpha-date", list_alpha_date, Z24, 3, 3}, {"alpha-texture", list_alpha_texture, Z24, 6, 6},
     {"alpha-itself", list_alpha_itself, Z24, 7, 7}, {"alpha-memory", list_alpha_memory, Z24, 3, 3}, {"alpha-part", list_alpha_part, Z24, 3, 3},
     {"alpha-behind", list_alpha_behind, Z24, 3, 3}, {"alpha-tested", list_alpha_tested, Z24, 3, 3}, {"alpha-nobody", list_alpha_nobody, Z16S, 3, 3},
@@ -1009,6 +1057,11 @@ int main(int argc, char **argv)
             const GlCounts after = gl_counts();
             if (!strcmp(l.name, "alpha-nobody") && (after.alphas == before.alphas || after.alphas - before.alphas != after.spared - before.spared + 1)) {
                 tell("alpha-nobody: %u passes for the alpha, %u for nothing; all but the last should be", after.alphas - before.alphas, after.spared - before.spared);
+                wrong++;
+            }
+            // What a film's picture covers is not brought back first: only what is compared here is.
+            if (!strcmp(l.name, "film") && after.stores - before.stores > 2) {
+                tell("film: %u stores", after.stores - before.stores);
                 wrong++;
             }
             if (!g_card_draws) {
