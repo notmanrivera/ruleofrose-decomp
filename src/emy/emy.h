@@ -420,60 +420,6 @@ int emyManIsClrHide(EmyManager *self, int id);
 void emyManDropWeapon(EmyManager *self, int id);
 }
 
-extern "C" void emyManSetFlags30(EmyManager *self, int id, int arg2);
-
-extern "C" void emyManSetActive(EmyManager *self, int id, int arg2);
-
-extern "C" int func_0016373C(EmyManager *self, int id);
-
-extern "C" int emyManCanBeBitten(EmyManager *self, int id);
-
-extern "C" int emyManCanDamage(EmyManager *self, int id);
-
-extern "C" float emyManGetBodyRadius(EmyManager *self, int id);
-
-extern "C" float emyManGetAimRadius(EmyManager *self, int id);
-
-extern "C" float emyManGetAimWeight(EmyManager *self, int id);
-
-extern "C" int emyManIsInDamage(EmyManager *self, int id);
-
-extern "C" void emyManClearFlag400(EmyManager *self, int id);
-
-extern "C" int emyManHasHitPose(EmyManager *self, int id);
-
-extern "C" void emyManSetNoBite(EmyManager *self, int id, int val);
-
-extern "C" int emyManWasHit(EmyManager *self, int id);
-
-extern "C" int emyManSetHfmHold(EmyManager *self, int id, int val);
-
-extern "C" void emyManSetHitSide(EmyManager *self, int id);
-
-extern "C" void emyManClearHitSide(EmyManager *self, int id);
-
-extern "C" int emyManGetMaxHp(EmyManager *self, int id);
-
-extern "C" int emyManGetSectaNo(EmyManager *self, int id);
-
-extern "C" void emyManPause(EmyManager *self, int id, int arg2);
-
-extern "C" void emyManStopMove(EmyManager *self, int id);
-
-extern "C" void emyManStartFlag400(EmyManager *self, int id);
-
-extern "C" void emyManCutHoldTimer(EmyManager *self, int id, int arg2);
-
-extern "C" int emyManGetHfmHold(EmyManager *self, int id);
-
-extern "C" int emyManGetNorGrabSide(EmyManager *self, int id);
-
-extern "C" int emyManGetHfmRideSide(EmyManager *self, int id);
-
-extern "C" int emyManIsClrHide(EmyManager *self, int id);
-
-extern "C" void emyManDropWeapon(EmyManager *self, int id);
-
 // Adds one to group theGroup's m_itemOid and takes one from its m_unk30;
 // returns m_itemOid's old value (emy/emy_main.cpp).
 extern "C" int emyManTakeGroupNo(EmyManager *self, int theGroup);
