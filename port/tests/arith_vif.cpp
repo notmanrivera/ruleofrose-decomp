@@ -1,8 +1,10 @@
 // The arithmetic test's part for VIF1's UNPACK, which SSE does in part on x86.
-// The function is gif.cpp's own, so the file is included.
+// The function is gif.cpp's own, so the file is included. And the GIF's packets of
+// corners, as far as the graphics card's side gets them (gs_corners in gs.cpp).
 #include "../src/host/gif.cpp"
 
 #include "arith.h"
+#include "host/gsgl.h"
 
 #include <stdio.h>
 
@@ -10,6 +12,7 @@ namespace ror {
 volatile long g_vsyncs;
 bool smooth_between(Frame &, Frame &, std::vector<uint32_t> &) { return false; }
 void smooth_restart_threads() {}
+extern void (*g_drawn_by)(const GlState &, const GlVertices &);
 }
 
 using namespace ror;
@@ -54,4 +57,83 @@ void test_unpack()
                 values(g_vif.row, 4);
             }
         }
+}
+
+// ------------------------------------------------------------ packets of corners
+
+static uint32_t g_triangles, g_sum;
+static void drawn(const GlState &s, const GlVertices &v)
+{
+    // Only the triangles, for when they are given does not matter.
+    for (const GlVertex &p : v) {
+        uint32_t words[12];
+        memcpy(words, &p, 44);
+        words[11] = (uint32_t)(s.x1 * 512 + s.y1);
+        for (const uint32_t w : words)
+            g_sum = (g_sum ^ w) * 16777619;
+    }
+    g_triangles += (uint32_t)v.size() / 3;
+}
+
+void test_gif()
+{
+    static const struct { const char *name; uint32_t regs, each; } kinds[] = {
+        {"ST-RGBAQ-XYZ2", 0x512, 3}, {"ST-RGBAQ-XYZF2", 0x412, 3}, {"FOG-ST-RGBAQ-XYZ2", 0x512A, 4}, {"FOG-ST-RGBAQ-XYZF2", 0x412A, 4},
+        {"NOP-ST-RGBAQ-XYZF2", 0x412F, 4}, {"RGBAQ-ST-XYZ2", 0x521, 3}, {"UV-RGBAQ-XYZF2", 0x413, 3}, {"ST-RGBAQ-XYZF3", 0xC12, 3}};
+    g_drawn_by = drawn;
+    g_enhance.card = 1;
+    gfx_reset();
+    Stage::inline_jobs = true;              // no threads, who would be there at the end
+    GsPicture p;
+    p.dispfb = 8 << 9;
+    p.display = (uint64_t)511 << 32 | (uint64_t)447 << 44;
+    gfx_picture(p);                         // the card takes over after a picture
+    for (const auto &kind : kinds) {
+        group("gif", kind.name);
+        for (uint32_t n = 0; n < 160; n++) {
+            Random r(n * 64 + kind.regs);
+            const uint32_t loops = 1 + r.below(40), type = r.below(3) ? 4 + r.below(2) : 1 + r.below(6);
+            static std::vector<uint32_t> words;
+            words.clear();
+            const auto put = [&](uint64_t lo, uint64_t hi) {
+                for (const uint32_t w : {(uint32_t)lo, (uint32_t)(lo >> 32), (uint32_t)hi, (uint32_t)(hi >> 32)})
+                    words.push_back(w);
+            };
+            put(1ull << 60 | 0x8000 | 6, 0xE);
+            put(8ull << 16 | (uint64_t)(r.below(4) ? 0 : r.bits() & 0xFF000000) << 32, 0x4C);       // FRAME_1
+            put(0xE0 | 0ull << 24 | (uint64_t)r.below(2) << 32, 0x4E);                              // ZBUF_1
+            put((uint64_t)r.below(65536) << 32 | r.below(65536), 0x18);                              // XYOFFSET_1
+            put((uint64_t)(300 + r.below(200)) << 16 | (uint64_t)(200 + r.below(200)) << 48, 0x40);  // SCISSOR_1
+            put(1 << 16 | (uint64_t)(1 + r.below(3)) << 17, 0x47);                                   // TEST_1
+            put((uint64_t)r.bits() << 32, 0x0A);                                                     // FOG
+            const bool prim = r.below(8) != 0;      // else a strip may go on
+            put((uint64_t)kind.each << 60 | (prim ? 1ull << 46 : 0) | (uint64_t)(type | r.below(2) << 3 | r.below(2) << 5) << 47 | 0x8000 | loops, kind.regs);
+            for (uint32_t k = 0; k < loops; k++)
+                for (uint32_t c = 0; c < kind.each; c++) {
+                    const uint32_t reg = kind.regs >> 4 * c & 15;
+                    uint32_t w[4] = {r.bits(), r.bits(), r.bits(), r.bits()};
+                    if (reg == 2)
+                        for (uint32_t &v : w)
+                            v = r.usual(110, 20);
+                    if (reg != 2 && r.below(8))
+                        w[3] &= ~0x8000u;
+                    if (reg == 4 && r.below(2))
+                        w[2] &= 0xFFFF;
+                    words.insert(words.end(), w, w + 4);
+                }
+            g_sum = 2166136261u;
+            g_triangles = 0;
+            const uint32_t all = (uint32_t)words.size() / 4, first = r.below(3) ? all : 1 + r.below(all);
+            gif(2, (const uint8_t *)words.data(), first);
+            gif(2, (const uint8_t *)(words.data() + 4 * first), all - first);
+            gfx_picture(p);                 // what waits is drawn
+            row();
+            value(g_triangles);
+            value(g_sum);
+        }
+    }
+    g_drawn_by = nullptr;
+    g_enhance.card = 0;
+    gfx_picture(p);
+    Stage::inline_jobs = false;
 }

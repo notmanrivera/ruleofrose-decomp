@@ -21,6 +21,8 @@ void gs_write(int reg, uint64_t value);                 // a register, as A+D
 // HWREG, count 64-bit words. `whole`: they are all of that picture, which need not be
 // put in memory before somebody wants it there.
 void gs_image(const uint64_t *data, uint32_t count, const PictureRef *whole = nullptr);
+bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first, bool xyzf);
+bool gs_fan();                                          // whether PRIM asks for one
 void gs_set_q(float q);                                 // Q for the next packed RGBAQ
 float gs_q();
 // Local to host transfer: what the registers describe, tightly packed.

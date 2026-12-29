@@ -69,7 +69,7 @@ inline int gl_alpha_twice(const GlState &s)
     return gl_alpha_pass(s) + gl_alpha_fail(s);
 }
 
-inline AlphaDraw gl_alpha_draw(const GlState &s, const std::vector<GlVertex> &v, int w, int h)
+inline AlphaDraw gl_alpha_draw(const GlState &s, const GlVertices &v, int w, int h, const GlBounds &b)
 {
     AlphaDraw d;
     d.target = s.target;
@@ -78,33 +78,26 @@ inline AlphaDraw gl_alpha_draw(const GlState &s, const std::vector<GlVertex> &v,
     const bool alpha_matters = s.write_a || s.pabe || s.atst > 1 || (s.abe && s.c == 0);
     if (s.tcc && s.alpha24 < 0 && alpha_matters && !(g_alpha_without & GL_ALPHA_TEXTURE))
         d.texture = s.texture;
-    float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f;
-    for (const GlVertex &p : v) {
-        x0 = std::min(x0, p.x);
-        x1 = std::max(x1, p.x);
-        y0 = std::min(y0, p.y);
-        y1 = std::max(y1, p.y);
-    }
     const AlphaRect all = {std::max(0, s.x0), std::max(0, s.y0), std::min(w - 1, s.x1), std::min(h - 1, s.y1)};
     const auto within = [&](float a, float b, float c, float e) {
         const auto whole = [](float f) { return (int)std::min(1e6f, std::max(-1e6f, f)); };
         return AlphaRect{std::max(all.x0, whole(a)), std::max(all.y0, whole(b)), std::min(all.x1, whole(c)), std::min(all.y1, whole(e))};
     };
-    d.in = within(floorf(x0), floorf(y0), ceilf(x1), ceilf(y1));
+    d.in = within(floorf(b.low[0]), floorf(b.low[1]), ceilf(b.high[0]), ceilf(b.high[1]));
     // Every pixel, whatever is there: no test, or a depth that nothing is in front of.
     const bool always = !s.date && (s.atst == 1 || (s.atst == 0 && s.afail == 1))
-        && (s.depth < 0 || s.ztst == 1 || (s.ztst == 2 && !s.zwrite && std::all_of(v.begin(), v.end(), [&](const GlVertex &p) { return p.z >= s.zmax; })));
+        && (s.depth < 0 || s.ztst == 1 || (s.ztst == 2 && !s.zwrite && b.low[2] >= s.zmax));
     // Sprites, as gs.cpp gives them: two triangles each. In strips they are one.
     if ((!always && !(g_alpha_without & GL_ALPHA_WHOLE)) || !s.write_a || v.size() % 6 || v.size() > 6 * 64)
         return d;
     for (size_t k = 0; k < v.size(); k += 6) {
-        const GlVertex &a = v[k], &b = v[k + 4];
-        const GlVertex want[6] = {a, v[k + 1], v[k + 2], v[k + 1], b, v[k + 2]};
-        bool sprite = v[k + 1].x == b.x && v[k + 1].y == a.y && v[k + 2].x == a.x && v[k + 2].y == b.y;
+        const GlVertex &a = v[k], &e = v[k + 4];
+        const GlVertex want[6] = {a, v[k + 1], v[k + 2], v[k + 1], e, v[k + 2]};
+        bool sprite = v[k + 1].x == e.x && v[k + 1].y == a.y && v[k + 2].x == a.x && v[k + 2].y == e.y;
         for (int c = 0; c < 6; c++)
             sprite &= v[k + (size_t)c].x == want[c].x && v[k + (size_t)c].y == want[c].y;
         // A pixel is in if its corner is, less 0.03 (gsgl.cpp's kVertex).
-        if (!sprite || !d.whole.join(within(ceilf(std::min(a.x, b.x)), ceilf(std::min(a.y, b.y)), ceilf(std::max(a.x, b.x) - 0.04f) - 1, ceilf(std::max(a.y, b.y) - 0.04f) - 1))) {
+        if (!sprite || !d.whole.join(within(ceilf(std::min(a.x, e.x)), ceilf(std::min(a.y, e.y)), ceilf(std::max(a.x, e.x) - 0.04f) - 1, ceilf(std::max(a.y, e.y) - 0.04f) - 1))) {
             d.whole = {};
             break;
         }

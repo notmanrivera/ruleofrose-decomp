@@ -81,7 +81,7 @@ void gl_store(int target, int w, int h, void *pixels)
     for (int r = 0; r < h; r++)
         memcpy((uint32_t *)pixels + (size_t)r * w, &g_images[(size_t)target].pixels[(size_t)r * g_images[(size_t)target].w], (size_t)w * 4);
 }
-void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
+void gl_draw(const GlState &s, const GlVertices &v)
 {
     uint64_t look = with(with(with(with(5, s.tw), s.th), s.ztst), s.a * 27 + s.b * 9 + s.c * 3 + s.d);
     look = with(with(with(with(look, s.x0), s.y0), s.x1), s.y1);

@@ -159,6 +159,12 @@ called on the GS's. Two do not fit, and SDL gives its context to nobody. So when
 
 With `card` off all is as it is today. It should stay off until a console has shown a picture with it; `--improve card` turns it on.
 
+### From a packet to the card
+
+Most of what VU1 sends is a strip with a texture: ST, RGBAQ and XYZ2 or XYZF2 for each vertex, sometimes FOG or an unused register before them. `gs_corners` (`gs.cpp`)
+takes all of such a packet at once and writes its triangles into the draw's list, four numbers at a time on ARM; everything else goes register by register as before. By
+llvm-mca's Cortex-A9, over 40 vertices as they ran in qemu: 485 cycles for a vertex before, 109 now, both without waiting for memory (G). `arith gif` compares the triangles.
+
 ## 7. What I trust least
 
 1. The depth without whole steps, on the real chip: Vita3K computes it like a PC.

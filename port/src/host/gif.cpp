@@ -98,6 +98,22 @@ static void gif(int path, const uint8_t *base, uint32_t qwords, const PictureRef
             if (g.left && g.flg == 0 && (lo >> 46 & 1))
                 gs_write(0x00, lo >> 47 & 0x7FF);
         } else if (g.flg == 0) {
+            if (!g.reg && g.left >= 3 && (g.nreg == 3 || g.nreg == 4)) {
+                const uint32_t each = (uint32_t)g.nreg, regs = (uint32_t)g.regs & ((1u << 4 * each) - 1), loops = std::min(g.left, (qwords - n) / each);
+                const uint32_t first = each == 4 ? regs & 15 : 15, rest = each == 4 ? regs >> 4 : regs;
+                if ((rest == 0x412 || rest == 0x512) && (first == 0xA || first == 0xF)
+                    && gs_corners((const uint32_t *)p, loops, each, first == 0xA, rest == 0x412)) {
+                    const bool fan = gs_fan();
+                    for (const uint32_t k : {fan ? 0 : loops - 2, loops - 1})
+                        for (uint32_t r = 0; r < each; r++) {
+                            const uint8_t *const q = p + 16 * (k * each + r);
+                            packed((int)(g.regs >> 4 * r & 15), word(q), word(q + 8));
+                        }
+                    n += loops * each;
+                    g.left -= loops;
+                    continue;
+                }
+            }
             packed((int)(g.regs >> 4 * g.reg & 15), lo, hi);
             n++;
             if (++g.reg == g.nreg) {

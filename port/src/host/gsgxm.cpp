@@ -602,7 +602,7 @@ void on_grid(GlVertex &v, const GlVertex *t)
     v.x = x;
     v.y = y;
 }
-void cut(const GlVertex *t, const Box &box, std::vector<GlVertex> &out)
+void cut(const GlVertex *t, const Box &box, GlVertices &out)
 {
     GlVertex a[10], b[10];
     int n = 3;
@@ -635,7 +635,7 @@ void cut(const GlVertex *t, const Box &box, std::vector<GlVertex> &out)
 
 // The GS and OpenGL's side hold each pixel's depth at the largest one; the chip leaves out all that is
 // beyond it. So a triangle is cut there, and what is beyond laid flat.
-void hold_depths(const GlVertex *t, float most, std::vector<GlVertex> &out)
+void hold_depths(const GlVertex *t, float most, GlVertices &out)
 {
     for (int beyond = 0; beyond < 2; beyond++) {
         GlVertex a[4];
@@ -677,7 +677,7 @@ Axis wrapping(int mode, int size, int lo, int hi, bool whole)
 // picture goes over another pixel by pixel? What the chip makes of a whole number may be a little
 // less, and then the texel is the one before. Half a step more settles it, and changes nothing that is
 // right. Elsewhere a whole number is a rare thing and gets a little.
-bool on_steps(const std::vector<GlVertex> &v, int axis, float size)
+bool on_steps(const GlVertices &v, int axis, float size)
 {
     const auto whole = [](float a) { return fabsf(a * 16 - floorf(a * 16 + 0.5f)) < 1.0f / 256; };
     for (size_t k = 0; k + 2 < v.size(); k += 3) {
@@ -984,16 +984,18 @@ void gl_store(int target, int w, int h, void *pixels)
 void gl_grain(int, int, int, int, int, float, float, unsigned) {}       // never asked: ror_fine_grain
 void gl_corners(int, int, int, float, float, float, float) { once("--improve corners is not done here"); }
 
-void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
+void gl_draw(const GlState &s, const GlVertices &given)
 {
-    static std::vector<GlVertex> held;
-    const bool beyond = std::any_of(given.begin(), given.end(), [&](const GlVertex &v) { return v.z > s.zmax; });
+    static GlVertices held;
+    GlBounds bounds = gl_bounds(given);
+    const bool beyond = bounds.high[2] > s.zmax;
     if (beyond) {
         held.clear();
         for (size_t k = 0; k + 2 < given.size(); k += 3)
             hold_depths(&given[k], s.zmax, held);
+        bounds = gl_bounds(held);
     }
-    const std::vector<GlVertex> &all = beyond ? held : given;
+    const GlVertices &all = beyond ? held : given;
     if (all.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
         return;
     const Took time(g_counts.drawing);
@@ -1015,17 +1017,11 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
     const Box box = {(float)s.x0 - shift, (float)s.y0 - shift, (float)(sx1 + 1) - shift, (float)(sy1 + 1) - shift};
     const auto on_tiles = [](int from, int to, int size) { return from % 32 == 0 && ((to + 1) % 32 == 0 || to + 1 >= size); };
     const bool tiles = on_tiles(s.x0 * g_scale, (sx1 + 1) * g_scale - 1, w * g_scale) && on_tiles(s.y0 * g_scale, (sy1 + 1) * g_scale - 1, h * g_scale);
-    float bx0 = 1e9f, by0 = 1e9f, bx1 = -1e9f, by1 = -1e9f;
-    for (const GlVertex &v : all) {
-        bx0 = std::min(bx0, v.x);
-        bx1 = std::max(bx1, v.x);
-        by0 = std::min(by0, v.y);
-        by1 = std::max(by1, v.y);
-    }
+    float bx0 = bounds.low[0], by0 = bounds.low[1], bx1 = bounds.high[0], by1 = bounds.high[1];
     const bool inside = bx0 >= box.x0 && by0 >= box.y0 && bx1 <= box.x1 && by1 <= box.y1;
-    const std::vector<GlVertex> *v = &all;
+    const GlVertices *v = &all;
     if (!inside && !tiles) {
-        static std::vector<GlVertex> some;
+        static GlVertices some;
         some.clear();
         for (size_t k = 0; k + 2 < all.size(); k += 3)
             cut(&all[k], box, some);
@@ -1291,7 +1287,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
     o.steps[0] = step;
     o.steps[1] = s.ztst == 2 && !s.zwrite ? step / 2 : 0;
     set(o.view, 2.0f / (float)target.w, 2.0f / (float)target.h, 2 * shift / (float)target.w - 1, 2 * shift / (float)target.h - 1);
-    o.alpha = gl_alpha_draw(s, all, w, h);
+    o.alpha = gl_alpha_draw(s, all, w, h, bounds);
     if (v->size() > MOST)
         o.alpha.whole = {};
     for (size_t from = 0; from < v->size(); from += MOST) {

@@ -187,6 +187,8 @@ namespace ror {
 Options g_opt;
 void log(const char *fmt, ...)          // the vector units' own check speaks through here
 {
+    if (!strncmp(fmt, "drawing", 7))    // the GS, and nothing is wrong
+        return;
     va_list a;
     va_start(a, fmt);
 #ifdef __vita__
@@ -836,7 +838,7 @@ static void test_ps2_math()
 }
 
 static const struct { const char *name; void (*test)(); } kTests[] = {
-    {"simd", test_simd}, {"vu", test_vu}, {"ee", test_ee}, {"vif", test_unpack}, {"vu1", test_vu1_routines}, {"gs", test_gs}, {"libm", test_libm}, {"ps2math", test_ps2_math}};
+    {"simd", test_simd}, {"vu", test_vu}, {"ee", test_ee}, {"vif", test_unpack}, {"gif", test_gif}, {"vu1", test_vu1_routines}, {"gs", test_gs}, {"libm", test_libm}, {"ps2math", test_ps2_math}};
 
 #ifdef __vita__
 int main()

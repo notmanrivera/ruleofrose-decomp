@@ -288,6 +288,7 @@ uint64_t gs_pixels_drawn()
 }
 void gs_trace(FILE *out) { g_trace = out; }
 void gs_set_q(float q) { g.q = q; }
+bool gs_fan() { return field(g.prim, 0, 3) == 5; }
 float gs_q() { return g.q; }
 
 // ------------------------------------------------------------ palettes
@@ -1462,7 +1463,7 @@ static int g_hw_scale;                      // 0: the processor draws
 static std::vector<Hw> g_hw;
 static std::vector<HwTexture> g_hw_textures;
 static std::unordered_map<uint64_t, size_t> g_hw_where;      // each key's place in it
-static std::vector<GlVertex> g_hw_batch;
+static GlVertices g_hw_batch;
 static GlState g_hw_state;
 static Draw g_hw_draw;
 static bool g_hw_soft;                      // this one the processor draws
@@ -2338,6 +2339,93 @@ static void hw_enqueue(int type, const Vertex *v, int n)
     }
     if (g_hw_state.texture == g_hw_state.target || g_hw_state.reads_picture() || g_hw_batch.size() > 60000)
         hw_flush();
+}
+
+// Strips and fans in a packet as i3d makes them, for the card: all their corners at once.
+// `loops` of `each` quadwords, ST, RGBAQ and XYZ2 or XYZF2 the last three of them, a FOG
+// (or nothing) before. The registers stay as they were: the caller writes them again from
+// the two loops that the next corner would be drawn with. False: nothing done.
+bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first, bool xyzf)
+{
+    const uint64_t prim = field(g.prmodecont, 0, 1) ? g.prim : g.prmode;
+    const int type = field(g.prim, 0, 3);
+    if (!g_hw_scale || g_skip_drawing || g_trace || g.count || (type != 4 && type != 5) || field(prim, 8, 1) || loops < 3)
+        return false;
+    const auto skips = [&](uint32_t k) { return p[(k * each + each - 1) * 4 + 3] >> 15 & 1; };
+    uint32_t begin = 2;
+    while (begin < loops && skips(begin))
+        begin++;
+    if (begin == loops)
+        return false;
+    if (g_state_changed)
+        hw_begin();
+    const Draw &d = g_hw_draw;
+    if (!d.fbw || g_hw_soft || g_hw_state.texture == g_hw_state.target || g_hw_state.reads_picture())
+        return false;
+    g_hw_frame->dirty = true;
+    if (g_hw_depth && d.zwrite)
+        g_hw_depth->dirty = true;
+    const uint64_t offset = g.ctx[field(prim, 9, 1)].xyoffset;
+    const int32_t left = (int32_t)field(offset, 0, 16), top = (int32_t)field(offset, 32, 16);
+    const float fog = (float)field(g.fog, 56, 8);
+    const bool measured = g_hw_solid && d.tme, flat = !d.iip;
+    static GlVertices corners;
+    if (corners.size() < loops)
+        corners.resize(loops);
+    GlVertex *const c = corners.data();
+#ifdef __ARM_NEON
+    const int32x2_t from = {left, top};
+#endif
+    const uint32_t *q = p;
+    for (uint32_t k = 0; k < loops; k++, q += 4 * each) {
+        const uint32_t *const last = q + 4 * (each - 1), *const st = last - 8, *const rgba = last - 4;
+        GlVertex &v = c[k];
+        const uint32_t z = xyzf ? last[2] >> 4 & 0xFFFFFF : last[2];
+        // Every number here is one that a float holds, but a 32-bit depth.
+#ifdef __ARM_NEON
+        const uint32x4_t colour = vandq_u32(vld1q_u32(rgba), vdupq_n_u32(255));
+        const int32x2_t at = vsub_s32(vreinterpret_s32_u32(vand_u32(vld1_u32(last), vdup_n_u32(0xFFFF))), from);
+        vst1_f32(&v.x, vcvt_n_f32_s32(at, 4));
+        vst1q_f32(v.c, vcvtq_f32_u32(colour));
+#else
+        v.x = (float)((int32_t)(last[0] & 0xFFFF) - left) / 16.0f;
+        v.y = (float)((int32_t)(last[1] & 0xFFFF) - top) / 16.0f;
+        for (int n = 0; n < 4; n++)
+            v.c[n] = (float)(rgba[n] & 255);
+#endif
+        v.z = (float)z;
+        memcpy(&v.s, st, 12);
+        v.fog = xyzf ? (float)(last[3] >> 4 & 255) : fog_first ? (float)(q[3] >> 4 & 255) : fog;
+    }
+    const size_t old = g_hw_batch.size();
+    g_hw_batch.resize(old + 3 * (size_t)(loops - 2));
+    GlVertex *to = g_hw_batch.data() + old;
+    uint32_t seen = 0;                      // corners measured, or never to be
+    for (uint32_t k = begin; k < loops; k++) {
+        if (skips(k))
+            continue;
+        const uint32_t three[3] = {type == 5 ? 0 : k - 2, k - 1, k};
+        for (int n = 0; n < 3; n++) {
+            to[n] = c[three[n]];
+            if (flat)
+                memcpy(to[n].c, c[k].c, sizeof c[k].c);
+        }
+        to += 3;
+        if (!measured)
+            continue;
+        g_hw_scene.triangles++;
+        for (const uint32_t n : three) {
+            if (n < seen)
+                continue;
+            seen = n + 1;
+            if (c[n].q > g_hw_scene.q1) { g_hw_scene.q1 = c[n].q; g_hw_scene.z1 = c[n].z; }
+            if (c[n].q > 0 && c[n].q < g_hw_scene.q0) { g_hw_scene.q0 = c[n].q; g_hw_scene.z0 = c[n].z; }
+        }
+    }
+    g_hw_batch.resize((size_t)(to - g_hw_batch.data()));
+    if (g_hw_batch.size() > 60000)
+        hw_flush();
+    return true;
 }
 
 // The picture on the screen, `out.width` by `out.height` of it.

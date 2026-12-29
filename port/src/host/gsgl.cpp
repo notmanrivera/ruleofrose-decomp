@@ -857,7 +857,7 @@ void gl_wait_shown(int slot)
         gl.WaitSync(g_drawn_there[slot], 0, GL_TIMEOUT_IGNORED);
 }
 
-void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
+void gl_draw(const GlState &s, const GlVertices &v)
 {
     if (v.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
         return;
@@ -879,7 +879,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
         g_counts.read_by[reason]++;
     if (g_seen.size() >= 4096)              // nobody looks: the chip's side runs out of room for vertices sooner
         settle();
-    g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h), s.texture, s.depth});
+    g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h, gl_bounds(v)), s.texture, s.depth});
     const unsigned area = gl_area(v, s);
     gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
     if (g_scene.target != s.target)

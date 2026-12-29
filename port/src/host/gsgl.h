@@ -10,7 +10,13 @@
 #include <stdint.h>
 
 #include <algorithm>
+#include <memory>
+#include <utility>
 #include <vector>
+
+#ifdef __ARM_NEON
+#include <arm_neon.h>
+#endif
 
 namespace ror {
 
@@ -20,6 +26,13 @@ struct GlVertex {
     float c[4];
     float fog;
 };
+// Room that is about to be written is not cleared first.
+template <class T> struct GlRoom : std::allocator<T> {
+    template <class U> struct rebind { typedef GlRoom<U> other; };
+    template <class U> void construct(U *) {}
+    template <class U, class... A> void construct(U *p, A &&...a) { ::new ((void *)p) U(std::forward<A>(a)...); }
+};
+typedef std::vector<GlVertex, GlRoom<GlVertex>> GlVertices;
 struct GlState {
     int times = 0;                              // not 0: a restored texture, so many times larger
     int target = -1, depth = -1;                // images; depth may be none
@@ -60,7 +73,7 @@ void gl_free(int image);
 // Colours can also be loaded in a part of it, from x, y on.
 void gl_load(int target, int w, int h, const void *pixels, int x = 0, int y = 0);
 void gl_store(int target, int w, int h, void *pixels);
-void gl_draw(const GlState &s, const std::vector<GlVertex> &triangles);
+void gl_draw(const GlState &s, const GlVertices &triangles);
 // Shade where things meet, over what `target` has now. A depth of `depth`
 // (0 to 65535) is zero + slope / distance; `across`: a pixel's width by its height.
 // Film grain over a part of it: `level` is the game's strength, `number` which grain, `across` how much wider than high a dot shows.
@@ -132,6 +145,29 @@ inline void gl_kind(GlCounts &c, const GlState &s, size_t corners, unsigned area
 }
 // The numbers as they are now, a word at a time: one thread writes them, any may read.
 GlCounts gl_counts();
+// The least and the most x, y and z.
+struct GlBounds { float low[4] = {1e9f, 1e9f, 1e10f, 0}, high[4] = {-1e9f, -1e9f, -1, 0}; };
+inline GlBounds gl_bounds(const GlVertices &v)
+{
+    GlBounds b;
+#ifdef __ARM_NEON
+    float32x4_t low = vld1q_f32(b.low), high = vld1q_f32(b.high);
+    for (const GlVertex &p : v) {
+        const float32x4_t at = vld1q_f32(&p.x);
+        low = vminq_f32(low, at);
+        high = vmaxq_f32(high, at);
+    }
+    vst1q_f32(b.low, low);
+    vst1q_f32(b.high, high);
+#else
+    for (const GlVertex &p : v)
+        for (int k = 0; k < 3; k++) {
+            b.low[k] = std::min(b.low[k], (&p.x)[k]);
+            b.high[k] = std::max(b.high[k], (&p.x)[k]);
+        }
+#endif
+    return b;
+}
 // Of those; -1: it does not read.
 inline int gl_read_reason(const GlState &s)
 {
@@ -139,9 +175,21 @@ inline int gl_read_reason(const GlState &s)
         : s.a * 27 + s.b * 9 + s.c * 3 + s.d;
 }
 // Tens of pixels, about: a triangle the scissor cuts counts whole up to its rectangle there.
-inline unsigned gl_area(const std::vector<GlVertex> &v, const GlState &s)
+inline unsigned gl_area(const GlVertices &v, const GlState &s)
 {
     float sum = 0;
+#ifdef __ARM_NEON
+    const float32x2_t least = {(float)s.x0, (float)s.y0}, most = {(float)s.x1 + 1, (float)s.y1 + 1}, zero = vdup_n_f32(0);
+    float32x2_t all = zero;
+    for (size_t k = 0; k + 2 < v.size(); k += 3) {
+        const float32x2_t a = vld1_f32(&v[k].x), b = vld1_f32(&v[k + 1].x), c = vld1_f32(&v[k + 2].x);
+        const float32x2_t size = vmax_f32(zero, vsub_f32(vmin_f32(most, vmax_f32(a, vmax_f32(b, c))), vmax_f32(least, vmin_f32(a, vmin_f32(b, c)))));
+        const float32x2_t p = vsub_f32(b, a), q = vmul_f32(p, vrev64_f32(vsub_f32(c, a)));
+        all = vadd_f32(all, vmin_f32(vmul_f32(size, vrev64_f32(size)), vmul_n_f32(vabs_f32(vsub_f32(q, vrev64_f32(q))), 0.5f)));
+    }
+    sum = vget_lane_f32(all, 0);
+    return (unsigned)(sum / 10 + 0.5f);
+#endif
     const float x0 = (float)s.x0, y0 = (float)s.y0, x1 = (float)s.x1 + 1, y1 = (float)s.y1 + 1;
     for (size_t k = 0; k + 2 < v.size(); k += 3) {
         const GlVertex &a = v[k], &b = v[k + 1], &c = v[k + 2];
