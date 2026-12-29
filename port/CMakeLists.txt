@@ -23,6 +23,11 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     # -O0: the decompiled code is not yet free of undefined behaviour.
     set(CMAKE_BUILD_TYPE Debug)
 endif()
+# On a PS Vita all but that code is optimised, SDL too, which there draws with the processor.
+# As an option, for it to reach a build directory that is there already.
+if(VITA)
+    add_compile_options(-O2 -fno-strict-aliasing)
+endif()
 
 # x86, or the ARMv7-A of the PS Vita (port/cmake/linux-armhf.cmake).
 set(ROR_ARM FALSE)
@@ -197,7 +202,7 @@ if(ROR_GAME_ZERO)
     list(APPEND ROR_MOVED_DEFINITIONS ROR_GAME_ZERO)
 endif()
 set(ROR_GAME_OPT "" CACHE STRING "Flags after the others for the game's own code, such as -O1")
-target_compile_options(ror_game PRIVATE ${ROR_GAME_OPT})
+target_compile_options(ror_game PRIVATE $<$<BOOL:${VITA}>:-O0> ${ROR_GAME_OPT})
 # The PS2's asinf, acosf, atanf, atan2f and tanf (src/sdk/ps2math.c) for the game's code,
 # in place of the C library's: newlib's source, with its two options for the EE's floats
 # as tools/configure.py has them. In SSE on x86 whatever the game's own code uses, so
