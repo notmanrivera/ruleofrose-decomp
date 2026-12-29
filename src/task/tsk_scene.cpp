@@ -41,17 +41,17 @@ extern "C" int fileGetSize(const char *);
 extern MagScene D_006FBD80;
 void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void sceneRemoveActor(MagScene *, int);
-static inline MagScene *getMagScene(MagSystem *s) { return &s->m_scene; }
-static inline void *getEffMan(MagScene *s) { return s->m_eff_man; }
+static inline MagScene *getMagScene(MagSystem *sys) { return &sys->m_scene; }
+static inline void *getEffMan(MagScene *scene) { return scene->m_eff_man; }
 extern "C" void sceneSingleInit(ScenePlaySingle *, int, ScenePlayCmd *);
-static inline ScenePlaySingle *make_single(int arg1, ScenePlayCmd *arg2)
+static inline ScenePlaySingle *make_single(int actorNo, ScenePlayCmd *cmds)
 {
-    ScenePlaySingle *p = (ScenePlaySingle *)__builtin_new(0xC0);
-    sceneSingleInit(p, arg1, arg2);
-    return p;
+    ScenePlaySingle *single = (ScenePlaySingle *)__builtin_new(0xC0);
+    sceneSingleInit(single, actorNo, cmds);
+    return single;
 }
 extern "C" int sceneSingleRunCmd(ScenePlaySingle *, int);
-static inline GamSndMan *getSnd(GamMan *g) { return (GamSndMan *)g->m_snd; }
+static inline GamSndMan *getSnd(GamMan *gamMan) { return (GamSndMan *)gamMan->m_snd; }
 extern void *_vt$9ScenePlay[];
 // Not sdk/stdio.h: with it ee-gcc 2.96 segfaulted compiling ~PLScenePlay
 // (2026-12-07; it still did with any one of its declarations removed). The
@@ -67,28 +67,28 @@ extern "C" char _vt$11PLScenePlay[];
 extern "C" int sceneSingleStep(ScenePlaySingle *self);
 extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self);
 
-extern "C" void voicePlay(VoiceManager *self, int id, int vol, int pan, int theTimer)
+extern "C" void voicePlay(VoiceManager *self, int streamId, int vol, int pan, int theTimer)
 {
     self->m_timer = theTimer;
     self->m_actorId = 0;
-    self->m_id = id;
+    self->m_id = streamId;
     int left = (pan >= 0) ? ((0x3F - pan) * vol) / 64 : vol;
     int right = (pan > 0) ? vol : ((pan + 0x3F) * vol) / 64;
-    gamSndPlayStream(getSnd(&g_gamMan), id, left, right, 0, 1, 0, 1.0f);
+    gamSndPlayStream(getSnd(&g_gamMan), streamId, left, right, 0, 1, 0, 1.0f);
 }
 
 
-extern "C" void voiceManagerTick(VoiceManager *arg0)
+extern "C" void voiceManagerTick(VoiceManager *mgr)
 {
-    int temp_v0;
-    int temp_v1;
+    int curTimer;
+    int nextTimer;
 
-    temp_v0 = arg0->m_timer;
-    temp_v1 = temp_v0 - 1;
-    if (temp_v0 != 0) {
-        arg0->m_timer = temp_v1;
-        if (temp_v1 == 0) {
-            func_001F7644(arg0);
+    curTimer = mgr->m_timer;
+    nextTimer = curTimer - 1;
+    if (curTimer != 0) {
+        mgr->m_timer = nextTimer;
+        if (nextTimer == 0) {
+            func_001F7644(mgr);
         }
     }
 }
@@ -97,22 +97,22 @@ extern "C" void voiceManagerTick(VoiceManager *arg0)
 extern "C" void func_001F7644(VoiceManager *self) {
 }
 
-extern "C" void sceneSingleInit(ScenePlaySingle *self, int arg1, ScenePlayCmd *arg2)
+extern "C" void sceneSingleInit(ScenePlaySingle *self, int actorNo, ScenePlayCmd *cmds)
 {
     SET_VTABLE(self, 0x9C, &_vt$15ScenePlaySingle);
     self->m_active = 1;
-    self->m_cmds = arg2;
-    self->m_actorNo = arg1;
+    self->m_cmds = cmds;
+    self->m_actorNo = actorNo;
     self->m_frame = -1;
     self->m_cmdIdx = 0;
     self->m_oid = -1;
 }
 
-extern "C" void dtor_15ScenePlaySingle(ScenePlaySingle *arg0, int arg1)
+extern "C" void dtor_15ScenePlaySingle(ScenePlaySingle *single, int delFlag)
 {
-    SET_VTABLE(arg0, 0x9C, &_vt$15ScenePlaySingle);
-    if (arg1 & 1) {
-        return __builtin_delete(arg0);
+    SET_VTABLE(single, 0x9C, &_vt$15ScenePlaySingle);
+    if (delFlag & 1) {
+        return __builtin_delete(single);
     }
 }
 
@@ -163,27 +163,27 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         ScenePos pos = { cmd->m_pos[0], cmd->m_pos[1], cmd->m_pos[2], 0.0f };
         D_006FBD80.getActor(self->m_actorNo)->setPos(&pos.x);
         float rotY = cmd->m_rotY;
-        int no = self->m_actorNo;
+        int actorNo = self->m_actorNo;
         angleNormalize(rotY);
-        DogActor *p = D_006FBD80.getActor(no);
+        DogActor *rotActor = D_006FBD80.getActor(actorNo);
         float rot[4];
-        float *r = rot;
-        r[0] = p->m_rot.m_x;
-        r[2] = p->m_rot.m_z;
-        r[1] = rotY;
-        g_magSystem.setActorRot(no, r);
-        p->setBaseRotY(rotY);
+        float *rotVec = rot;
+        rotVec[0] = rotActor->m_rot.m_x;
+        rotVec[2] = rotActor->m_rot.m_z;
+        rotVec[1] = rotY;
+        g_magSystem.setActorRot(actorNo, rotVec);
+        rotActor->setBaseRotY(rotY);
         break;
     }
     case 3:
         if (theSkip == 0) {
             const char *name = cmd->m_name;
             if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
-                int id = gamSndGetSeId(getSnd(&g_gamMan), name);
-                sePlayAtActor(&self->m_parent->m_seManager, id, self->m_actorNo, cmd->m_timer);
+                int sndId = gamSndGetSeId(getSnd(&g_gamMan), name);
+                sePlayAtActor(&self->m_parent->m_seManager, sndId, self->m_actorNo, cmd->m_timer);
             } else {
-                int id = gamSndGetSeId(getSnd(&g_gamMan), name);
-                sePlay(&self->m_parent->m_seManager, id, cmd->m_vol, cmd->m_pan, cmd->m_timer);
+                int sndId = gamSndGetSeId(getSnd(&g_gamMan), name);
+                sePlay(&self->m_parent->m_seManager, sndId, cmd->m_vol, cmd->m_pan, cmd->m_timer);
             }
         }
         break;
@@ -191,11 +191,11 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         if (theSkip == 0) {
             const char *name = cmd->m_name;
             if (cmd->m_noPos != 0 || cmd->m_vol == 0) {
-                int id = gamSndGetStreamId(getSnd(&g_gamMan), name);
-                voicePlayAtActor(&self->m_parent->m_voiceManager, id, self->m_actorNo, 0);
+                int sndId = gamSndGetStreamId(getSnd(&g_gamMan), name);
+                voicePlayAtActor(&self->m_parent->m_voiceManager, sndId, self->m_actorNo, 0);
             } else {
-                int id = gamSndGetStreamId(getSnd(&g_gamMan), name);
-                voicePlay(&self->m_parent->m_voiceManager, id, cmd->m_vol, cmd->m_pan, 0);
+                int sndId = gamSndGetStreamId(getSnd(&g_gamMan), name);
+                voicePlay(&self->m_parent->m_voiceManager, sndId, cmd->m_vol, cmd->m_pan, 0);
             }
         }
         break;
@@ -248,27 +248,27 @@ extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self)
     DogVector move;
     move.m_y = move.m_z = 0.0f;
     DogVector abs;
-    float t = actor->getMotionFrame120();
-    actor->getAuxMove(t, t + 2.0f * (sceneGetMotionSpeed(&D_006FBD80, self->m_actorNo) * 60.0f), move, &turn, &abs);
-    float ry = actor->m_base_rot.m_y;
+    float mtnFrame = actor->getMotionFrame120();
+    actor->getAuxMove(mtnFrame, mtnFrame + 2.0f * (sceneGetMotionSpeed(&D_006FBD80, self->m_actorNo) * 60.0f), move, &turn, &abs);
+    float baseYaw = actor->m_base_rot.m_y;
     move.m_y = 0.0f;
     move.m_w = 1.0f;
     float rot = abs.m_y;
     sceVu0FMATRIX mat;
     sceVu0UnitMatrix(mat);
-    sceVu0RotMatrixY(mat, mat, ry);
+    sceVu0RotMatrixY(mat, mat, baseYaw);
     sceVu0ApplyMatrix(&move.m_x, mat, &move.m_x);
     actor->moveBy(move, rot, turn);
 }
 
-extern "C" void scenePlayCtor(ScenePlay *self, int arg1)
+extern "C" void scenePlayCtor(ScenePlay *self, int modeArg)
 {
     self->m_vtable = _vt$9ScenePlay;
     __14DisplayMessage(&self->m_displayMessage);
     __9SeManager(&self->m_seManager);
     __12VoiceManager(&self->m_voiceManager);
     self->init();
-    self->m_unk3C = arg1;
+    self->m_unk3C = modeArg;
     self->m_trackNum = 0;
     self->m_camera_eff_id = -1;
     self->m_imd_load_chr_num = 0;
@@ -308,28 +308,28 @@ void ScenePlay::term()
     displayShowMessage(&self->m_displayMessage, -1, 0);
 }
 
-extern "C" void scenePlayAddActor(ScenePlay *self, int arg1, ScenePlayCmd *arg2, int arg3)
+extern "C" void scenePlayAddActor(ScenePlay *self, int actorNo, ScenePlayCmd *cmds, int oid)
 {
-    self->m_tracks[self->m_trackNum] = make_single(arg1, arg2);
+    self->m_tracks[self->m_trackNum] = make_single(actorNo, cmds);
     self->m_tracks[self->m_trackNum]->m_parent = self;
-    self->m_tracks[self->m_trackNum]->m_oid = arg3;
+    self->m_tracks[self->m_trackNum]->m_oid = oid;
     self->m_trackNum++;
 }
 
-extern "C" void scenePlaySetLength(ScenePlay *arg0, int arg1)
+extern "C" void scenePlaySetLength(ScenePlay *play, int frameLen)
 {
-    arg0->m_unk38 = arg1;
-    arg0->m_remFrames = arg1;
+    play->m_unk38 = frameLen;
+    play->m_remFrames = frameLen;
 }
 
-extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
+extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *camFile)
 {
     int stage = g_gamSysWork->m_sceneStage;
     if (self->m_camBuf != 0) {
         heapFree(self->m_camBuf);
         self->m_camBuf = 0;
     }
-    if (arg1 != 0 && strlen(arg1) != 0) {
+    if (camFile != 0 && strlen(camFile) != 0) {
         FileReader reader;
         // "data/" copied as a word and a half: strcpy gives the block copy, which
         // keeps its four instructions together.
@@ -344,7 +344,7 @@ extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
         ((Root *)self->m_camPath)->m_half = half;
         char *path = self->m_camPath;
         snprintf(path, 0x40, "%sevt/%02d/camera/", path, stage);
-        strcpy(path + strlen(path), arg1);
+        strcpy(path + strlen(path), camFile);
         self->m_camBuf = g_bedMemory.alloc(0x20000, D_002FE858, 0x316, 0, 1);
         FileReadReq req;
         req.init();
@@ -366,17 +366,17 @@ extern "C" void scenePlayLoadCamera(ScenePlay *self, const char *arg1)
 
 INCLUDE_RODATA("asm/nonmatchings/task/tsk_scene", D_002FE858);
 
-extern "C" void scenePlayLoadFocus(ScenePlay *self, const char *arg1)
+extern "C" void scenePlayLoadFocus(ScenePlay *self, const char *focusFile)
 {
     int stage = g_gamSysWork->m_sceneStage;
     if (self->m_focusBuf != 0) {
         heapFree(self->m_focusBuf);
         self->m_focusBuf = 0;
     }
-    if (arg1 != 0 && strlen(arg1) != 0) {
+    if (focusFile != 0 && strlen(focusFile) != 0) {
         char *path = self->m_focusPath;
         FileReader reader;
-        snprintf(path, 0x40, "data/evt/%02d/focus/%s", stage, arg1);
+        snprintf(path, 0x40, "data/evt/%02d/focus/%s", stage, focusFile);
         int size = fileGetSize(path);
         self->m_focusBuf = g_bedMemory.alloc(size, D_002FE858, 0x354, 0, 1);
         FileReadReq req;
@@ -430,8 +430,8 @@ extern "C" void gamControlOn(GamMan *, int);
 extern "C" int chunkGetInt(BgIter *);
 extern "C" int chunkNext(BgIter *);
 extern "C" char *chunkGetEntry(BgIter *);
-static inline int getEvtPack(const GamMan *g) { return g->m_evtPack; }
-static inline int *seqEvtTaskID(GamMan *g) { return &g->m_seqEvtTaskID; }
+static inline int getEvtPack(const GamMan *gamMan) { return gamMan->m_evtPack; }
+static inline int *seqEvtTaskID(GamMan *gamMan) { return &gamMan->m_seqEvtTaskID; }
 
 static inline int loadChara(MagSystem *theSys, const char *theName, int theSize, const char *thePack)
 {
@@ -540,17 +540,17 @@ extern "C" int scenePlayStart(const char *theName, int *theOids, int theCamera)
             if (chunkFind(&data, "STR")) {
                 BgIter str;
                 MotKey keys[20];
-                int n = 0;
+                int keyCount = 0;
                 chunkOpen(&str, chunkGetData(&data));
-                while (chunkNext(&str) && n < 19) {
-                    keys[n].m_id = (int)chunkGetData(&str);
-                    keys[n].m_key = *(int *)chunkGetEntry(&str) & 0x7FFFFFFF;
-                    n++;
+                while (chunkNext(&str) && keyCount < 19) {
+                    keys[keyCount].m_id = (int)chunkGetData(&str);
+                    keys[keyCount].m_key = *(int *)chunkGetEntry(&str) & 0x7FFFFFFF;
+                    keyCount++;
                 }
-                keys[n].m_id = 0;
-                keys[n].m_key = 0;
+                keys[keyCount].m_id = 0;
+                keys[keyCount].m_key = 0;
                 strcmp("PC2", name);
-                const char *pc = "PC";
+                const char *pcTag = "PC";
                 if (!isNew) {
                     motConvert(actor, (MotEntry *)cmd, keys);
                 }
@@ -621,10 +621,10 @@ extern "C" void scenePlayStartCamera(const char *theName)
     chunkDtor(&chunk, 2);
 }
 
-extern "C" void __11PLScenePlay(ScenePlay *arg0)
+extern "C" void __11PLScenePlay(ScenePlay *play)
 {
-    arg0->m_tracks[0] = 0;
-    arg0->m_vtable = _vt$11PLScenePlay;
+    play->m_tracks[0] = 0;
+    play->m_vtable = _vt$11PLScenePlay;
 }
 
 // PLScenePlay (_vt$11PLScenePlay): only what its constructor (__11PLScenePlay,
