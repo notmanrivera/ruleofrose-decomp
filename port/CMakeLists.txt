@@ -455,6 +455,9 @@ elseif(VITA)
     # UNSAFE below) is enough for that folder. No MEMSIZE and no ATTRIBUTE2 in
     # param.sfo: the usual 256 MB will do (notes/VITA.md, section 1).
     include($ENV{VITASDK}/share/vita.cmake)
+    # vita-elf-create puts its tables between the code and the data, which start on 64 KB: by
+    # chance the gap was too small once (3,512 bytes, 2026-12-28). This keeps one always.
+    target_link_options(rorpc PRIVATE -Wl,--defsym=__sce_headroom=0x10000)
     set(ROR_VITA_ID "RORP00001" CACHE STRING "The package's title id: four letters and five digits")
     add_custom_command(OUTPUT ${ROR_GEN}/icon0.png
         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/vita_icon.py ${ROR_GEN}/icon0.png
