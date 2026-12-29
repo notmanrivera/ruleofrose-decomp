@@ -1310,12 +1310,13 @@ unsigned I3dWideKernel::verify(const unsigned *args) const
     if (outputs)
         outputs(args, writes);
     Vu saved = g_vu0;
+    OutputCopies *const outer = copies;
     copies = &writes;
     unsigned expected = interpret(address, args, 8, floatIndex).r[2].w[0];
     g_vu0 = saved;
     copies->original = false;
     unsigned actual = compute(args);
-    copies = nullptr;
+    copies = outer;
     uint64_t &count = checked[(address - kStart) / 4];
     // The random cases' data are the program's, not in the PS2's RAM: there the
     // bridge leaves the bits of the uncached view, 0x30000000, in a pointer.

@@ -2645,3 +2645,165 @@ unsigned int func_0021DB60(const I3dVector a, const I3dVector b)
 {
     return clip1DB60.run(0, a, b);
 }
+
+extern const I3dVector D_003026B0, D_003026C0;
+extern unsigned long long i3dPackXyzWord(int, int, int);
+extern unsigned long long i3dPackRgbaqWord(int, int, int, int, float);
+extern unsigned long long i3dPackFloatPairWord(float, float);
+extern unsigned long long *i3dWriteFlatLinePacket(unsigned long long *, unsigned long long, unsigned long long, unsigned long long);
+extern unsigned long long *i3dWriteGouraudLinePacket(unsigned long long *, unsigned long long,
+                                                      unsigned long long, unsigned long long, unsigned long long);
+extern unsigned long long *i3dWriteGouraudStLinePacket(unsigned long long *, unsigned long long,
+                                                       unsigned long long, unsigned long long, unsigned long long,
+                                                       unsigned long long, unsigned long long);
+
+// Clip position and the enabled attributes together. The VU rounds each
+// product before summing it, including the two contributions to w.
+static bool clipStrip(I3dVector first[3], I3dVector second[3], bool textured, bool colored)
+{
+    for (int plane = 5; plane >= 0; --plane) {
+        unsigned int flags = func_0021DB60(first[0], second[0]);
+        bool a = (flags & (64u << plane)) != 0;
+        bool b = (flags & (1u << plane)) != 0;
+        if (a && b)
+            return false;
+        if (!a && !b)
+            continue;
+        int axis = plane / 2;
+        float sign = plane & 1 ? 1.0f : -1.0f;
+        float left = vuAdd(first[0][axis], vuMul(first[0][3], sign));
+        float right = vuAdd(second[0][axis], vuMul(second[0][3], sign));
+        float weight = fabsf(vuRound((double)left / vuAdd(right, -left)));
+        I3dVector *out = a ? first : second;
+        func_00237480(out[0], second[0], first[0], weight);
+        if (textured)
+            func_00237480(out[1], second[1], first[1], weight);
+        if (colored)
+            func_00237480(out[2], second[2], first[2], weight);
+    }
+    return true;
+}
+
+static unsigned long long stripPosition(const I3dMatrix viewport, const I3dVector position)
+{
+    I3dVector screen;
+    transformVector(screen, viewport, position);
+    float inverse = vuReciprocal(screen[3]);
+    int xyz[3];
+    for (int i = 0; i < 3; ++i)
+        xyz[i] = fixedComponent(vuMul(screen[i], inverse), 16.0f);
+    return i3dPackXyzWord(xyz[0], xyz[1], xyz[2]);
+}
+
+static unsigned int emitStrip(const unsigned int *args)
+{
+    unsigned long long *packet = (unsigned long long *)i3dAddress(args[0]);
+    const I3dRenderStage &stage = *(const I3dRenderStage *)i3dAddress(args[1]);
+    const I3dMatrix *local = (const I3dMatrix *)i3dAddress(args[2]);
+    int count = args[3];
+    const I3dVector *st = (const I3dVector *)i3dAddress(args[4]);
+    const I3dVector *colors = (const I3dVector *)i3dAddress(args[5]);
+    const I3dVector *points = (const I3dVector *)i3dAddress(args[6]);
+    const unsigned char *hidden = (const unsigned char *)i3dAddress(args[7]);
+    const I3dViewState &view = *stage.m_unk834;
+    I3dMatrix matrix;
+    if (local) {
+        vuProduct(matrix, view.m_unkE0, *local);
+        vuProduct(matrix, view.m_unk220, matrix);
+    } else {
+        vuProduct(matrix, view.m_unk220, view.m_unkE0);
+    }
+    SkinFloatMode mode;
+    for (int i = 1; i < count; ++i) {
+        if (hidden && hidden[i])
+            continue;
+        I3dVector endpoints[2][3];
+        for (int j = 0; j < 2; ++j) {
+            int index = i - 1 + j;
+            transformVector(endpoints[j][0], matrix, points[index]);
+            if (st)
+                memcpy(endpoints[j][1], st[index], sizeof(I3dVector));
+            if (colors) {
+                const float *scale = st ? D_003026B0 : D_003026C0;
+                for (int lane = 0; lane < 4; ++lane) {
+                    float color = colors[index][lane];
+                    color = color > 0.0f ? color : 0.0f;
+                    endpoints[j][2][lane] = vuMul(color < 1.0f ? color : 1.0f, scale[lane]);
+                }
+            }
+        }
+        if (endpoints[0][0][3] < 0 && endpoints[1][0][3] < 0)
+            continue;
+        if (!clipStrip(endpoints[0], endpoints[1], st != 0, colors != 0))
+            continue;
+        unsigned long long xyz[2], rgba[2], tex[2];
+        for (int j = 0; j < 2; ++j) {
+            xyz[j] = stripPosition(view.m_unk2A0, endpoints[j][0]);
+            int channels[4] = {255, 255, 255, 128};
+            if (colors)
+                toInteger(channels, endpoints[j][2], 0);
+            float q = st ? endpoints[j][1][2] : 1.0f;
+            rgba[j] = i3dPackRgbaqWord(channels[0], channels[1], channels[2], channels[3], q);
+            if (st)
+                tex[j] = i3dPackFloatPairWord(endpoints[j][1][0], endpoints[j][1][1]);
+        }
+        if (st)
+            packet = i3dWriteGouraudStLinePacket(packet, xyz[0], xyz[1], tex[0], tex[1], rgba[0], rgba[1]);
+        else if (colors)
+            packet = i3dWriteGouraudLinePacket(packet, xyz[0], xyz[1], rgba[0], rgba[1]);
+        else
+            packet = i3dWriteFlatLinePacket(packet, xyz[0], xyz[1], rgba[0]);
+    }
+    return args[0] + (packet - (unsigned long long *)i3dAddress(args[0])) * sizeof(*packet);
+}
+
+static void stripOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    int count = args[3];
+    unsigned int words = args[4] ? 12 : args[5] ? 10 : 8;
+    if (count > 1)
+        writes.add(i3dAddress(args[0]), (count - 1) * words * sizeof(unsigned long long));
+}
+
+static void testStrip(unsigned int test);
+static const I3dWideKernel strip1DD10(0x0021DD10, emitStrip, stripOutputs, testStrip,
+                                     -1, I3dWideKernel::Returns);
+
+extern "C" void *func_0021DD10(void *packet, I3dRenderStage *stage, const I3dMatrix *local, int count,
+                              const I3dVector *st, const I3dVector *colors, const I3dVector *points,
+                              const unsigned char *hidden)
+{
+    unsigned int args[8] = {(unsigned int)packet, (unsigned int)stage, (unsigned int)local, (unsigned int)count,
+                            (unsigned int)st, (unsigned int)colors, (unsigned int)points, (unsigned int)hidden};
+    return (void *)strip1DD10.run(args);
+}
+
+static void testStrip(unsigned int test)
+{
+    I3dRenderStage stage = {};
+    I3dViewState view = {};
+    stage.m_unk834 = &view;
+    identity(view.m_unkE0, 0, 0);
+    identity(view.m_unk220, 0, 0);
+    identity(view.m_unk2A0, 0, 0);
+    view.m_unk2A0[3][0] = view.m_unk2A0[3][1] = 2048.0f;
+    I3dVector points[5], colors[5], st[5];
+    unsigned char flags[5] = {};
+    unsigned long long packet[48] = {};
+    for (int i = 0; i < 5; ++i) {
+        collisionInputs(test + i, points[i], st[i], colors[i]);
+        points[i][3] = 1;
+        flags[i] = (test + i) % 7 == 0;
+    }
+    if (test < 4)
+        memset(points[0], 0, sizeof(I3dVector));
+    if (test == 4)
+        points[0][0] = 1.0e30f;
+    if (test == 5) {
+        I3dFloat value;
+        value.bits = 0x7FC00000u;
+        colors[0][0] = value.value;
+    }
+    func_0021DD10(packet, &stage, test & 4 ? &view.m_unkE0 : 0, test % 6,
+                  test & 1 ? st : 0, test & 2 ? colors : 0, points, test & 8 ? flags : 0);
+}
