@@ -1373,7 +1373,11 @@ static void sync()
     wait_workers();
 }
 
-void gs_settle() { sync(); }
+void gs_settle()
+{
+    sync();
+    gl_settle();
+}
 static void hw_lost();
 void gs_restart_threads()
 {

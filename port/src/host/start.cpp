@@ -591,7 +591,7 @@ static void spent_report(long vsyncs)
     std::string processor;
     char part[96];
     for (int t = 0; vsyncs > 0 && t < SPENT_THREADS; t++) {
-        const std::string name = t == SPENT_T_GAME ? "game" : t == SPENT_T_VU ? "VU1" : t == SPENT_T_BETWEEN ? "half way" : t == SPENT_T_GS ? "GS" : t == SPENT_T_FILM ? "films" : "pixels " + std::to_string(t - SPENT_T_PIXELS + 1);
+        const std::string name = t == SPENT_T_GAME ? "game" : t == SPENT_T_VU ? "VU1" : t == SPENT_T_BETWEEN ? "half way" : t == SPENT_T_GS ? "GS" : t == SPENT_T_FILM ? "films" : t == SPENT_T_CARD ? "OpenGL" : "pixels " + std::to_string(t - SPENT_T_PIXELS + 1);
         double ms[SPENT_PARTS], all = 0;
         for (int p = 0; p < SPENT_PARTS; p++)
             ms[p] = each(now.in[t][p], was.in[t][p]);

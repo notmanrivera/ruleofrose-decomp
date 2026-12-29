@@ -1,6 +1,7 @@
 // See gsgl.h. The fragment shader takes the steps of gs.cpp's pixel() with
 // the same whole numbers, so that at the original size the two agree.
-#include "gsgl.h"
+// All that talks to OpenGL runs in a thread of its own (gsgl_queue.cpp).
+#include "gsgl_queue.h"
 #include "gsgl_alpha.h"
 #include "gsgl_chip.h"
 #include "enhance.h"
@@ -48,7 +49,6 @@ struct {
 
 SDL_Window *g_window;
 SDL_GLContext g_context;
-std::atomic<bool> g_prepared{false};
 
 struct Image {
     GLuint texture = 0, frame = 0;      // frame: a target's own framebuffer
@@ -485,15 +485,11 @@ GLuint new_frame(GLuint texture, bool depth)
     gl.ReadBuffer(depth ? GL_NONE : GL_COLOR_ATTACHMENT0);
     return f;
 }
-int keep(const Image &i)
+void keep(int name, const Image &i)
 {
-    for (size_t k = 0; k < g_images.size(); k++)
-        if (!g_images[k].texture) {
-            g_images[k] = i;
-            return (int)k;
-        }
-    g_images.push_back(i);
-    return (int)g_images.size() - 1;
+    if ((size_t)name >= g_images.size())
+        g_images.resize((size_t)name + 1);
+    g_images[(size_t)name] = i;
 }
 GLuint pair_of(GLuint colour, GLuint depth)
 {
@@ -600,23 +596,14 @@ void gl_prepare()
     if (before)
         SDL_GL_MakeCurrent(window, before);
     SDL_GL_ResetAttributes();
-    g_prepared = true;
+    g_gl_prepared = true;
 }
 
-static bool g_started, g_works;
-void gl_lost()
-{
-    g_started = true;
-    g_works = false;
-}
+namespace opengl {
 
-bool gl_start()
+bool gl_start(bool &shares)
 {
-    if (g_started)
-        return g_works;
-    if (!g_prepared)
-        return false;
-    g_started = true;
+    shares = g_shared;
     if (!g_context || !SDL_GL_MakeCurrent(g_window, g_context))
         return false;
     bool all = true;
@@ -633,7 +620,7 @@ bool gl_start()
     gl.PixelStorei(GL_PACK_ALIGNMENT, 1);
     gl.PixelStorei(GL_UNPACK_ALIGNMENT, 1);
     log("drawing with OpenGL: %s%s", (const char *)gl.GetString(GL_RENDERER), g_shared ? ", shared with the window" : "");
-    return g_works = true;
+    return true;
 }
 
 // As the chip's side puts its orders off (gsgxm.cpp), to count what it could leave out.
@@ -663,9 +650,13 @@ void gl_scale(int n)
     g_scene = {};
 }
 
+}  // namespace opengl
+
 GlCounts gl_counts() { return g_counts; }
 
-int gl_target(int w, int h, bool depth)
+namespace opengl {
+
+void gl_target(int name, int w, int h, bool depth)
 {
     Image i;
     i.w = w;
@@ -680,10 +671,10 @@ int gl_target(int w, int h, bool depth)
     gl.DepthMask(1);
     gl.ClearColor(0, 0, 0, 0);
     gl.Clear(depth ? GL_DEPTH_BUFFER_BIT : GL_COLOR_BUFFER_BIT);
-    return keep(i);
+    keep(name, i);
 }
 
-int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
+void gl_texture(int name, int w, int h, const uint32_t *pixels, bool restored)
 {
     const Spend time(SPENT_CARD);
     Image i;
@@ -701,16 +692,7 @@ int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
         gl.GetError();                              // a card without it
         smaller(GL_TEXTURE_2D);
     }
-    return keep(i);
-}
-
-int gl_texture(int w, int h, const uint8_t *indices, const uint32_t *palette)
-{
-    static std::vector<uint32_t> pixels;
-    pixels.resize((size_t)w * h);
-    for (size_t k = 0; k < pixels.size(); k++)
-        pixels[k] = palette[indices[k]];
-    return gl_texture(w, h, pixels.data());
+    keep(name, i);
 }
 
 void gl_free(int image)
@@ -879,10 +861,8 @@ void gl_corners(int target, int depth, int rows, float zero, float slope, float 
     clear_cut();
 }
 
-unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
+void gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
 {
-    if (!g_shared)
-        return 0;
     const Spend time(SPENT_CARD);
     settle();
     g_counts.show();
@@ -893,14 +873,19 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
         gl.DeleteSync(g_drawn_there[slot]);
     g_drawn_there[slot] = gl.FenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
     gl.Flush();
-    return to.texture;
 }
+
+}  // namespace opengl
+
+unsigned gl_shown(int slot, unsigned) { return g_shown[slot].texture; }
 
 void gl_wait_shown(int slot)
 {
     if (g_drawn_there[slot])
         gl.WaitSync(g_drawn_there[slot], 0, GL_TIMEOUT_IGNORED);
 }
+
+namespace opengl {
 
 // Is `now` something else than what `was` holds? It holds `now` from here on.
 template <class T, size_t N> static bool other(T (&was)[N], const T (&now)[N])
@@ -958,18 +943,24 @@ static void use_masks(int colours, bool depth)
         gl.DepthMask(depth);
 }
 
-void gl_draw(const GlState &s, const GlVertices &v)
+static const GlVertices *g_corners_here;
+void gl_vertices(const GlVertices &all)
 {
-    if (v.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
-        return;
-    const Spend time(SPENT_CARD);
+    // A new buffer under the same name: the card keeps the old one until it has drawn it.
+    gl.BindBuffer(GL_ARRAY_BUFFER, g_buffer);
+    gl.BufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(all.size() * sizeof(GlVertex)), all.data(), GL_STREAM_DRAW);
+    g_corners_here = &all;
+}
+
+void gl_draw(const GlState &s, size_t first, size_t many)
+{
     const bool mark = s.cut_out && s.zwrite && s.depth >= 0 && s.atst > 1;
     if (mark)
         cut_image(g_images[(size_t)s.target].w * g_scale, g_images[(size_t)s.target].h * g_scale);
     const Image &target = g_images[(size_t)s.target];
     const bool read = s.reads_picture(), own = s.texture == s.target;
     g_counts.draws++;
-    g_counts.vertices += (unsigned)v.size();
+    g_counts.vertices += (unsigned)many;
     if (g_scene.target >= 0 && g_scene.target == s.texture)
         scene_ends(own ? GL_END_COPY : GL_END_TEXTURE);
     if (read)
@@ -977,6 +968,8 @@ void gl_draw(const GlState &s, const GlVertices &v)
     g_counts.copies += read || own;
     unsigned area = 0;
     if (g_gl_looked_at) {
+        static GlVertices v;
+        v.assign(g_corners_here->begin() + (ptrdiff_t)first, g_corners_here->begin() + (ptrdiff_t)(first + many));
         const int reason = gl_read_reason(s);
         if (reason >= 0)
             g_counts.read_by[reason]++;
@@ -1009,7 +1002,6 @@ void gl_draw(const GlState &s, const GlVertices &v)
     if (!g_set.on) {
         gl.UseProgram(g_program);
         gl.BindVertexArray(g_array);
-        gl.BindBuffer(GL_ARRAY_BUFFER, g_buffer);
         gl.Enable(GL_SCISSOR_TEST);
         gl.ActiveTexture(GL_TEXTURE0);
         g_set.on = true;
@@ -1051,7 +1043,6 @@ void gl_draw(const GlState &s, const GlVertices &v)
         gl.Uniform1i(g_times, s.times);
     if (other(u.view, {(float)target.w, (float)target.h, (float)g_scale, 0.0f}) || !g_uniforms_known)
         gl.Uniform4f(g_view, u.view[0], u.view[1], u.view[2], u.view[3]);
-    gl.BufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(v.size() * sizeof(GlVertex)), v.data(), GL_STREAM_DRAW);
     // What passes the alpha test; then what fails it, with less to write.
     for (int fails = 0; fails < 2; fails++) {
         bool rgb = true, a = s.write_a, z = s.zwrite;
@@ -1066,7 +1057,7 @@ void gl_draw(const GlState &s, const GlVertices &v)
         }
         uniform(g_test, u.test, {s.atst, s.aref, fails, 0});
         use_masks((rgb && s.write_rgb[0]) | (rgb && s.write_rgb[1]) << 1 | (rgb && s.write_rgb[2]) << 2 | a << 3, z);
-        gl.DrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
+        gl.DrawArrays(GL_TRIANGLES, (GLint)first, (GLsizei)many);
         g_counts.passes++;
         g_counts.pixels += area;
     }
@@ -1077,10 +1068,12 @@ void gl_draw(const GlState &s, const GlVertices &v)
         use_masks(15, false);
         uniform(g_test, u.test, {s.atst, s.aref, 0, 0});
         gl.Uniform1i(g_mark, 1);
-        gl.DrawArrays(GL_TRIANGLES, 0, (GLsizei)v.size());
+        gl.DrawArrays(GL_TRIANGLES, (GLint)first, (GLsizei)many);
         gl.Uniform1i(g_mark, 0);
     }
     g_uniforms_known = true;
 }
+
+}  // namespace opengl
 
 }  // namespace ror

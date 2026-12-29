@@ -88,6 +88,19 @@ void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scen
 unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene);
 // In the window's own context: what it draws next waits until that is drawn.
 void gl_wait_shown(int slot);
+#ifdef __vita__
+inline unsigned gl_shown(int, unsigned card) { return card; }
+inline void gl_then(void (*what)(void *), void *arg) { what(arg); }
+inline void gl_settle() {}
+#else
+// OpenGL runs in a thread of its own (gsgl_queue.cpp), and what it was asked for is done
+// later. `what` is called there when all before it is; gl_shown says there what a slot's
+// texture is called, for what gl_show gave. gl_settle waits for all.
+unsigned gl_shown(int slot, unsigned card);
+void gl_then(void (*what)(void *), void *arg);
+void gl_settle();
+inline std::atomic<int64_t> g_gl_time;          // that it took, in the steady clock's own unit
+#endif
 
 // On a PS Vita (gsgxm.cpp) a slot is a whole screen, and this puts it on the display.
 bool gl_present(int slot);

@@ -5,6 +5,7 @@
 // a thread, and the GIF and the GS in another, each in the order of the calls.
 // The game sees every transfer as finished.
 #include "gs.h"
+#include "gsgl.h"
 #include "enhance.h"
 #include "runtime.h"
 
@@ -250,6 +251,9 @@ static void pace()
         t[k] = (double)g_times[k].exchange(0) * 1e3 * Clock::period::num / Clock::period::den / 100;
     log("pace: VU1 %.1f; pairing %.1f, half way %.1f, its picture %.1f, as it is %.1f, pictures %.1f", t[T_VIF], t[T_BETWEEN], t[T_HALF],
         t[T_PICTURE], t[T_WHOLE], t[T_SHOWN]);
+#ifndef __vita__
+    log("pace: OpenGL, beside them, %.1f", (double)g_gl_time.exchange(0) * 1e3 * Clock::period::num / Clock::period::den / 100);
+#endif
     first = now;
     worst = 0;
 }
@@ -506,11 +510,14 @@ void gfx_picture_later(GsPicture &out, bool between)
             } else {
                 gs_picture(p);
             }
-            {
+            gl_then([](void *arg) {
+                GsPicture &q = *(GsPicture *)arg;
                 std::lock_guard<std::mutex> hold(g_picture_lock);
-                p.ready = true;
-            }
-            g_picture_done.notify_all();
+                if (q.card)
+                    q.card = gl_shown(q.slot, q.card);
+                q.ready = true;
+                g_picture_done.notify_all();
+            }, &p);
         };
         g_gs_stage.post(std::move(then));
     };

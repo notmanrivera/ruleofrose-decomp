@@ -246,9 +246,9 @@ set_source_files_properties(${ROR_ROOT}/src/unk/002043DC.cpp PROPERTIES
 
 # ---------------------------------------------------------------- the runtime
 # What draws with the graphics card (host/gsgl.h).
-set(ROR_CARD gsgl.cpp)
+set(ROR_CARD src/host/gsgl.cpp src/host/gsgl_queue.cpp)
 if(VITA)
-    set(ROR_CARD gsgxm.cpp)
+    set(ROR_CARD src/host/gsgxm.cpp)
 endif()
 add_library(ror_runtime OBJECT
     src/host/crash.cpp
@@ -257,7 +257,7 @@ add_library(ror_runtime OBJECT
     src/host/input.cpp
     src/host/gif.cpp
     src/host/gs.cpp
-    src/host/${ROR_CARD}
+    ${ROR_CARD}
     ${CMAKE_CURRENT_SOURCE_DIR}/src/host/smooth.cpp
     src/host/room.cpp
     src/host/stage.cpp
@@ -307,8 +307,8 @@ if(ROR_ARM)
     set(ROR_FLOAT_OPTIONS "-frounding-math;-fno-tree-slp-vectorize")
 endif()
 set_source_files_properties(src/host/ee.cpp src/host/film.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
-    src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp src/host/gsgxm.cpp
-    src/host/newtex.cpp PROPERTIES
+    src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp src/host/gsgl_queue.cpp
+    src/host/gsgxm.cpp src/host/newtex.cpp PROPERTIES
     COMPILE_OPTIONS "${ROR_FLOAT_OPTIONS};-O2;-fno-math-errno;-fno-trapping-math")
 # i3d's portable routines are the game's sources, but do the vector unit's
 # arithmetic: the same floats, and optimised in every build. Their data need not
@@ -528,7 +528,10 @@ endif()
 # `cmake --build DIR --target card && DIR/card`: lists of GS commands drawn by the
 # processor and by the graphics card, and compared (tests/card.cpp). On a Vita
 # the target is rorcard.vpk, a package to install: it needs no disc.
-set(ROR_CARD_SOURCES tests/card.cpp tests/no_gl.cpp src/host/gs.cpp src/host/${ROR_CARD})
+set(ROR_CARD_SOURCES tests/card.cpp tests/no_gl.cpp src/host/gs.cpp ${ROR_CARD})
+if(NOT VITA)
+    list(APPEND ROR_CARD_SOURCES src/host/stage.cpp)
+endif()
 add_executable(card EXCLUDE_FROM_ALL ${ROR_CARD_SOURCES})
 target_compile_features(card PRIVATE cxx_std_17)
 target_include_directories(card PRIVATE ${ROR_ROOT}/include src src/host tests)

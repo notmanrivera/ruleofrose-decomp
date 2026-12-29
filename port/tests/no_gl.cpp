@@ -29,6 +29,11 @@ void gl_grain(int, int, int, int, int, float, float, unsigned) {}
 void gl_corners(int, int, int, float, float, float, float) {}
 void gl_read(int, int, int, int, int, uint32_t *, bool) {}
 unsigned gl_show(int, int, int, int, int, int, bool) { return 0; }
+#ifndef __vita__
+unsigned gl_shown(int, unsigned card) { return card; }
+void gl_then(void (*what)(void *), void *arg) { what(arg); }
+void gl_settle() {}
+#endif
 bool GlState::reads_picture() const { return false; }
 #endif
 uint64_t new_name(const std::vector<uint32_t> &, int, int, int &) { return 0; }

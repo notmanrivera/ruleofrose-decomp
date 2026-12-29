@@ -565,7 +565,8 @@ not seen there.
   (chapter 2's cafeteria, in PCSX2) its return volume is 0. Music, room sounds
   and the menu's effect are within 0.3 dB of PCSX2 there.
 - Drawing is done by the processor (several threads, four pixels at a time),
-  or with `--improve resolution=2` by the graphics card (`gsgl.cpp`; `gsgxm.cpp`
+  or with `--improve resolution=2` by the graphics card (`gsgl.cpp`, in a thread
+  of its own that `gsgl_queue.cpp` gives its orders; `gsgxm.cpp`
   on a PS Vita).
 - `rxfile` reads finish at once.
 - Without `--elf` all game data is zero.

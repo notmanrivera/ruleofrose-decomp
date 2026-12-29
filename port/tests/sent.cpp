@@ -114,6 +114,9 @@ void gl_read(int target, int x, int y, int w, int h, uint32_t *out, bool)
         memcpy(out + (size_t)r * w, &g_images[(size_t)target].pixels[(size_t)(y + r) * g_images[(size_t)target].w + x], (size_t)w * 4);
 }
 unsigned gl_show(int, int, int, int, int, int, bool) { return 0; }
+unsigned gl_shown(int, unsigned card) { return card; }
+void gl_then(void (*what)(void *), void *arg) { what(arg); }
+void gl_settle() {}
 bool GlState::reads_picture() const { return false; }
 }  // namespace ror
 using namespace ror;
