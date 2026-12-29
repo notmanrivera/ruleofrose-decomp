@@ -840,7 +840,7 @@ extern "C" int msgManRunPcInspectMsg(TskFrameFunc *self)
     return 0;
 }
 
-extern "C" int frameFuncResetPcRot()
+int TskFrameFunc::execType10()
 {
     float rotation[4];
     memset(rotation, 0, sizeof(rotation));
