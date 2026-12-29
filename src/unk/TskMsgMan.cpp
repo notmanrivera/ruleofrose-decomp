@@ -761,7 +761,7 @@ int TskFrameFunc::execType9()
     return 1;
 }
 
-extern "C" int msgManClearPauseSysFlag()
+int TskFrameFunc::execType17()
 {
     g_gamMan.unsetSysFlg2(0x100);
     return 1;
