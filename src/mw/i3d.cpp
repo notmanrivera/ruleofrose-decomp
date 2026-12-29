@@ -8881,48 +8881,24 @@ void i3dBuildOrthoRemapMatrix(const I3dVector theSourceMax, const I3dVector theS
     theMatrix[2][2] = scaleZ;
 }
 
-// NON_MATCHING: 46/111 differ, 1 reloc differs, 44 edits
-#ifdef NON_MATCHING
 void i3dBuildPerspRemapMatrix(const I3dVector theSourceMax, const I3dVector theSourceMin,
                    const I3dVector theClippedMax, const I3dVector theClippedMin,
                    const I3dVector theTargetMax, const I3dVector theTargetMin,
                    I3dMatrix theFull, I3dMatrix theClipped)
 {
     if (theFull != 0) {
-        float targetMinX = theClippedMin[0];
-        float sourceMaxX = theSourceMax[0];
-        float sourceMinX = theSourceMin[0];
-        float targetMaxX = theClippedMax[0];
-        float offsetX = sourceMaxX * targetMinX - sourceMinX * targetMaxX;
-        float spanX = sourceMaxX - sourceMinX;
-        float sourceMinY = theSourceMin[1];
-        float sourceMaxZ = theSourceMax[2];
-        float targetMinY = theClippedMin[1];
-        float sourceMaxY = theSourceMax[1];
-        float targetSpanX = targetMaxX - targetMinX;
-        float spanY = sourceMaxY - sourceMinY;
-        float one = 1.0f;
-        float sourceMinZ = theSourceMin[2];
-        float targetMaxY = theClippedMax[1];
-        float targetMaxZ = theClippedMax[2];
-        float invX = one / spanX;
-        float targetMinZ = theClippedMin[2];
-        float offsetY = sourceMaxY * targetMinY - sourceMinY * targetMaxY;
-        float spanZ = sourceMaxZ - sourceMinZ;
-        float invY = one / spanY;
-        float scaleX = sourceMaxZ * targetSpanX * invX;
-        float targetSpanY = targetMaxY - targetMinY;
-        float depthSpan = targetMinZ - targetMaxZ;
-        float offsetZ = targetMaxZ * sourceMaxZ - targetMinZ * sourceMinZ;
-        float scaleY = sourceMaxZ * targetSpanY * invY;
-        float translateZ = sourceMaxZ * sourceMinZ * depthSpan;
-        float invZ = one / spanZ;
-        float translateX = offsetX * invX;
-        float scaleZ = offsetZ * invZ;
-        float translateY = offsetY * invY;
-        float finalTranslateZ = translateZ * invZ;
+        float invX = 1.0f / (theSourceMax[0] - theSourceMin[0]);
+        float invY = 1.0f / (theSourceMax[1] - theSourceMin[1]);
+        float invZ = 1.0f / (theSourceMax[2] - theSourceMin[2]);
+        register float targetMaxZ PS2_REG("$f8") = theClippedMax[2];
+        float scaleX = theSourceMax[2] * (theClippedMax[0] - theClippedMin[0]) * invX;
+        float offsetX = (theSourceMax[0] * theClippedMin[0] - theSourceMin[0] * theClippedMax[0]) * invX;
+        float scaleY = theSourceMax[2] * (theClippedMax[1] - theClippedMin[1]) * invY;
+        float offsetY = (theSourceMax[1] * theClippedMin[1] - theSourceMin[1] * theClippedMax[1]) * invY;
+        float offsetZ = theSourceMax[2] * theSourceMin[2] * (theClippedMin[2] - targetMaxZ) * invZ;
+        float scaleZ = (targetMaxZ * theSourceMax[2] - theClippedMin[2] * theSourceMin[2]) * invZ;
 
-        theFull[2][3] = one;
+        theFull[2][3] = 1.0f;
         theFull[0][1] = 0.0f;
         theFull[0][2] = 0.0f;
         theFull[0][3] = 0.0f;
@@ -8932,12 +8908,12 @@ void i3dBuildPerspRemapMatrix(const I3dVector theSourceMax, const I3dVector theS
         theFull[3][0] = 0.0f;
         theFull[3][1] = 0.0f;
         theFull[3][3] = 0.0f;
-        theFull[2][0] = translateX;
+        theFull[2][0] = offsetX;
         theFull[0][0] = scaleX;
-        theFull[2][1] = translateY;
+        theFull[2][1] = offsetY;
         theFull[1][1] = scaleY;
         theFull[2][2] = scaleZ;
-        theFull[3][2] = finalTranslateZ;
+        theFull[3][2] = offsetZ;
     }
     if (theClipped != 0) {
         I3dVector max ALIGNED(16);
@@ -8952,9 +8928,6 @@ void i3dBuildPerspRemapMatrix(const I3dVector theSourceMax, const I3dVector theS
         i3dBuildOrthoRemapMatrix(theClippedMax, theClippedMin, max, min, theClipped);
     }
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", i3dBuildPerspRemapMatrix);
-#endif
 
 void i3dBuildDualOrthoRemap(const I3dVector theSourceMax, const I3dVector theSourceMin,
                    const I3dVector theClippedMax, const I3dVector theClippedMin,
@@ -14494,7 +14467,23 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230660);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230688);
 
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002307C0);
+
 extern void func_00237480(I3dVector, const I3dVector, const I3dVector, float);
+
+// the shorter way round: the first one's sign is turned when they point apart
+void i3dLerpQuatShortest(I3dVector theOut, const I3dVector theFirst, const I3dVector theSecond,
+                         float theWeight)
+{
+    if (func_00230610(theFirst, theSecond) < 0.0f) {
+        I3dVector negated ALIGNED(16);
+
+        i3dVuScaleVector(negated, theFirst, -1.0f);
+        func_00237480(theOut, negated, theSecond, theWeight);
+    } else {
+        func_00237480(theOut, theFirst, theSecond, theWeight);
+    }
+}
 extern float acosf(float);
 
 void i3dSlerpQuat(I3dVector theOut, const I3dVector theFirst, const I3dVector theSecond,
@@ -14520,9 +14509,39 @@ void i3dSlerpQuat(I3dVector theOut, const I3dVector theFirst, const I3dVector th
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230AE8);
 
+void i3dSquadQuat(I3dVector theOut, const I3dVector theFirst, const I3dVector theSecond,
+                  const I3dVector theControl0, const I3dVector theControl1, float theWeight)
+{
+    I3dVector ends ALIGNED(16);
+    I3dVector controls ALIGNED(16);
+
+    i3dSlerpQuat(ends, theFirst, theSecond, theWeight);
+    if (theControl0 != theControl1 || theControl0[3] != theControl0[3] || theControl0[0] != theControl0[0] ||
+        theControl0[1] != theControl0[1] || theControl0[2] != theControl0[2]) {
+        i3dSlerpQuat(controls, theControl0, theControl1, theWeight);
+        i3dSlerpQuat(theOut, controls, ends, 2.0f * theWeight * (1.0f - theWeight));
+    } else {
+        i3dSlerpQuat(theOut, theControl0, ends, 2.0f * theWeight * (1.0f - theWeight));
+    }
+}
+
+extern u_long128 func_00230AE8(u_long128, u_long128, float);
+
+// i3dSquadQuat with the quaternions in registers
+u_long128 i3dVuSquadQuat(u_long128 theFirst, u_long128 theSecond, u_long128 theControl0,
+                         u_long128 theControl1, float theWeight)
+{
+    u_long128 ends = func_00230AE8(theFirst, theSecond, theWeight);
+    u_long128 controls = func_00230AE8(theControl0, theControl1, theWeight);
+
+    return func_00230AE8(controls, ends, 2.0f * theWeight * (1.0f - theWeight));
+}
+
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230D70);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00230DF8);
+
+INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00231098);
 
 void i3dEulerToQuat(I3dVector theOut, const I3dVector theAngles)
 {
@@ -14866,6 +14885,13 @@ INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_002325D0);
 
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", func_00232BE8);
 
+extern int func_002325D0(const float *, unsigned short *, I3dVector *, I3cQuery *, int, unsigned char, I3dMatrix *);
+
+int func_002331C8(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat)
+{
+    return i3cQueryQueryShape(theQuery, theShape, theMat, i3dTestExpandedBoxBounds, func_002325D0, 1);
+}
+
 extern int func_00232BE8(const float *, unsigned short *, I3dVector *, I3cQuery *, int, unsigned char, I3dMatrix *);
 
 int i3cQueryCollideAltShape(I3cQuery *theQuery, float *theShape, I3dMatrix *theMat)
@@ -14918,16 +14944,16 @@ void i3dComputeBarycentricWeights(I3dVector theWeights, const I3dVector *theVert
     i3dVuScaleVector(theWeights, areas, 1.0f / (areas[0] + areas[1] + areaC));
 }
 
-// NON_MATCHING: 52/157 differ, 55 edits
+// NON_MATCHING: 2 edits: the load of c[0] and the first mula.s are the other way round
 #ifdef NON_MATCHING
 typedef struct I3cAttrPtrs {
     const float *p[3];
 } I3cAttrPtrs;
 
-int i3dInterpolateTriangleAttrs(float *theOut, const I3cQuery *theQuery, const unsigned short *theTriangle,
+long long i3dInterpolateTriangleAttrs(I3cAttrValue *theOut, const I3cQuery *theQuery, const unsigned short *theTriangle,
                   const I3dVector *theVertices, const float *theDefault, const I3dVector thePoint)
 {
-    int ret = 0;
+    long long ret = 0;
     const I3cNodeEntry *entry = (const I3cNodeEntry *)theQuery->m_nodeEntry;
     const I3cTriangleAttr *table = (const I3cTriangleAttr *)entry->m_triAttrs;
     register const float *def PS2_REG("$17") = theDefault;
@@ -14940,9 +14966,9 @@ int i3dInterpolateTriangleAttrs(float *theOut, const I3cQuery *theQuery, const u
         I3cAttrPtrs verts;
         {
             I3cAttrPtrs tmp;
-            tmp.p[0] = (const float *)(base + attr->m_vertexIndices[0] * stride);
-            tmp.p[1] = (const float *)(base + attr->m_vertexIndices[1] * stride);
-            tmp.p[2] = (const float *)(base + attr->m_vertexIndices[2] * stride);
+            tmp.p[0] = (const float *)(base + attr->m_index0 * stride);
+            tmp.p[1] = (const float *)(base + attr->m_index1 * stride);
+            tmp.p[2] = (const float *)(base + attr->m_index2 * stride);
             verts = tmp;
         }
         {
@@ -14950,44 +14976,52 @@ int i3dInterpolateTriangleAttrs(float *theOut, const I3cQuery *theQuery, const u
 
             i3dComputeBarycentricWeights(weights, theVertices, theTriangle, thePoint);
 
-            switch (attr->m_attrMode >> 4) {
+            switch ((long long)attr->m_attrMode >> 4) {
             default:
                 __builtin_memset(theOut, 0, 20);
                 break;
             case 1:
-                theOut[0] = verts.p[0][0] * weights[0] + verts.p[1][0] * weights[1] + verts.p[2][0] * weights[2];
-                theOut[1] = verts.p[0][1] * weights[0] + verts.p[1][1] * weights[1] + verts.p[2][1] * weights[2];
-                theOut[2] = def[0];
-                theOut[3] = def[1];
-                theOut[4] = def[2];
+                theOut[0].f = verts.p[0][0] * weights[0] + verts.p[1][0] * weights[1] + verts.p[2][0] * weights[2];
+                theOut[1].f = verts.p[0][1] * weights[0] + verts.p[1][1] * weights[1] + verts.p[2][1] * weights[2];
+                theOut[2].f = def[0];
+                theOut[3].f = def[1];
+                theOut[4].f = def[2];
                 break;
             case 3:
                 {
-                    register float w0 PS2_REG("$f7") = weights[0];
-                    register float w1 PS2_REG("$f6") = weights[1];
-                    register float w2 PS2_REG("$f5") = weights[2];
-                    float v0 = verts.p[0][0] * w0 + verts.p[1][0] * w1 + verts.p[2][0] * w2;
-                    float v1 = verts.p[0][1] * w0 + verts.p[1][1] * w1 + verts.p[2][1] * w2;
-                    float v2 = verts.p[0][2] * w0 + verts.p[1][2] * w1 + verts.p[2][2] * w2;
-                    float v3 = verts.p[0][3] * w0 + verts.p[1][3] * w1 + verts.p[2][3] * w2;
-                    float v4 = verts.p[0][4] * w0 + verts.p[1][4] * w1 + verts.p[2][4] * w2;
+                    float w0 = weights[0];
+                    float w1 = weights[1];
+                    float w2 = weights[2];
+                    register const float *a PS2_REG("$15") = verts.p[0];
+                    register const float *b PS2_REG("$14") = verts.p[1];
+                    const float *c = verts.p[2];
+                    float v0 = a[0] * w0 + b[0] * w1;
+                    v0 += c[0] * w2;
+                    float v1 = a[1] * w0 + b[1] * w1;
+                    v1 += c[1] * w2;
+                    float v2 = a[2] * w0 + b[2] * w1;
+                    v2 += c[2] * w2;
+                    float v3 = a[3] * w0 + b[3] * w1;
+                    v3 += c[3] * w2;
+                    float v4 = a[4] * w0 + b[4] * w1;
+                    v4 += c[4] * w2;
 
-                    theOut[0] = v0;
-                    theOut[1] = v1;
-                    theOut[2] = v2;
-                    theOut[3] = v3;
-                    theOut[4] = v4;
+                    theOut[0].f = v0;
+                    theOut[1].f = v1;
+                    theOut[2].f = v2;
+                    theOut[3].f = v3;
+                    theOut[4].f = v4;
                 }
                 break;
             case 2:
-                theOut[0] = 0.0f;
-                theOut[1] = 0.0f;
-                theOut[2] = verts.p[0][0] * weights[0] + verts.p[1][0] * weights[1] + verts.p[2][0] * weights[2];
-                theOut[3] = verts.p[0][1] * weights[0] + verts.p[1][1] * weights[1] + verts.p[2][1] * weights[2];
-                theOut[4] = verts.p[0][2] * weights[0] + verts.p[1][2] * weights[1] + verts.p[2][2] * weights[2];
+                theOut[0].f = 0.0f;
+                theOut[1].f = 0.0f;
+                theOut[2].f = verts.p[0][0] * weights[0] + verts.p[1][0] * weights[1] + verts.p[2][0] * weights[2];
+                theOut[3].f = verts.p[0][1] * weights[0] + verts.p[1][1] * weights[1] + verts.p[2][1] * weights[2];
+                theOut[4].f = verts.p[0][2] * weights[0] + verts.p[1][2] * weights[1] + verts.p[2][2] * weights[2];
                 break;
             }
-            ret = attr->m_attrMode >> 4;
+            ret = (long long)attr->m_attrMode >> 4;
         }
     }
     return ret;
@@ -15048,8 +15082,6 @@ float i3dDistanceSqPointRay(const I3dVector thePoint, const I3dVector theOrigin,
     return i3dDotVector(delta, delta);
 }
 
-// NON_MATCHING: 6 relocs differ, 6 edits
-#ifdef NON_MATCHING
 float i3dDistSqPointSegment(const I3dVector thePoint, const I3dVector theOrigin,
                     const I3dVector theDirection, float *theProjection)
 {
@@ -15080,12 +15112,106 @@ float i3dDistSqPointSegment(const I3dVector thePoint, const I3dVector theOrigin,
     }
     return i3dDotVector(delta, delta);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", i3dDistSqPointSegment);
-#endif
 
-// NON_MATCHING: 7 relocs differ, 7 edits
-#ifdef NON_MATCHING
+float i3dDistanceSqLineLine(const I3dVector theOrigin0, const I3dVector theDir0,
+                    const I3dVector theOrigin1, const I3dVector theDir1,
+                    float *theParam0, float *theParam1)
+{
+    I3dVector r ALIGNED(16);
+    float a;
+    float b;
+    float e;
+    float c;
+    float f;
+    float det;
+    float d;
+    float s;
+    float t;
+    float distSq;
+
+    i3dSubtractVector(r, theOrigin1, theOrigin0);
+    a = i3dDotVector(theDir0, theDir0);
+    b = i3dDotVector(theDir0, theDir1);
+    e = i3dDotVector(theDir1, theDir1);
+    c = i3dDotVector(r, theDir0);
+    f = i3dDotVector(r, r);
+    det = __builtin_fabsf(a * e - b * b);
+
+    if (det >= 0.0001f) {
+        float invDet = 1.0f / det;
+
+        d = i3dDotVector(r, theDir1);
+        s = (e * c - b * d) * invDet;
+        t = (b * c - a * d) * invDet;
+        distSq = s * (a * s - b * t - 2.0f * c) + t * (e * t - b * s + 2.0f * d) + f;
+    } else {
+        s = c / a;
+        t = 0.0f;
+        distSq = f - c * s;
+    }
+
+    if (theParam0 != 0) {
+        *theParam0 = s;
+    }
+    if (theParam1 != 0) {
+        *theParam1 = t;
+    }
+    return __builtin_fabsf(distSq);
+}
+
+float i3dDistanceSqLineRay(const I3dVector theOrigin0, const I3dVector theDir0,
+                    const I3dVector theOrigin1, const I3dVector theDir1,
+                    float *theParam0, float *theParam1)
+{
+    I3dVector r ALIGNED(16);
+    float a;
+    float b;
+    float e;
+    float c;
+    float f;
+    float det;
+    float d;
+    float s;
+    float t;
+    float distSq;
+
+    i3dSubtractVector(r, theOrigin1, theOrigin0);
+    a = i3dDotVector(theDir0, theDir0);
+    b = i3dDotVector(theDir0, theDir1);
+    e = i3dDotVector(theDir1, theDir1);
+    c = i3dDotVector(r, theDir0);
+    f = i3dDotVector(r, r);
+    det = __builtin_fabsf(a * e - b * b);
+
+    if (det >= 0.0001f) {
+        d = i3dDotVector(r, theDir1);
+        t = b * c - a * d;
+        if (t >= 0.0f) {
+            float invDet = 1.0f / det;
+
+            s = (e * c - b * d) * invDet;
+            t *= invDet;
+            distSq = s * (a * s - b * t - 2.0f * c) + t * (e * t - b * s + 2.0f * d) + f;
+        } else {
+            s = c / a;
+            t = 0.0f;
+            distSq = f - c * s;
+        }
+    } else {
+        s = c / a;
+        t = 0.0f;
+        distSq = f - c * s;
+    }
+
+    if (theParam0 != 0) {
+        *theParam0 = s;
+    }
+    if (theParam1 != 0) {
+        *theParam1 = t;
+    }
+    return __builtin_fabsf(distSq);
+}
+
 float i3dDistanceSqLineSegment(const I3dVector theOrigin0, const I3dVector theDir0,
                     const I3dVector theOrigin1, const I3dVector theDir1,
                     float *theParam0, float *theParam1)
@@ -15147,9 +15273,103 @@ float i3dDistanceSqLineSegment(const I3dVector theOrigin0, const I3dVector theDi
     }
     return __builtin_fabsf(distSq);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", i3dDistanceSqLineSegment);
-#endif
+
+float i3dDistanceSqRayRay(const I3dVector theOrigin0, const I3dVector theDir0,
+                    const I3dVector theOrigin1, const I3dVector theDir1,
+                    float *theParam0, float *theParam1)
+{
+    I3dVector r ALIGNED(16);
+    float a;
+    float b;
+    float e;
+    float c;
+    float f;
+    float det;
+    float d;
+    float s;
+    float t;
+    float distSq;
+
+    i3dSubtractVector(r, theOrigin1, theOrigin0);
+    a = i3dDotVector(theDir0, theDir0);
+    b = i3dDotVector(theDir0, theDir1);
+    e = i3dDotVector(theDir1, theDir1);
+    c = i3dDotVector(r, theDir0);
+    f = i3dDotVector(r, r);
+    det = __builtin_fabsf(a * e - b * b);
+
+    if (det >= 0.0001f) {
+        d = -i3dDotVector(r, theDir1);
+        s = e * c + b * d;
+        t = b * c + a * d;
+        if (s >= 0.0f) {
+            if (t >= 0.0f) {
+                float invDet = 1.0f / det;
+
+                s *= invDet;
+                t *= invDet;
+                distSq = s * (a * s - b * t - 2.0f * c) + t * (e * t - b * s - 2.0f * d) + f;
+            } else {
+                t = 0.0f;
+                if (c < 0.0f) {
+                    s = 0.0f;
+                    distSq = f;
+                } else {
+                    s = c / a;
+                    distSq = f - c * s;
+                }
+            }
+        } else if (t >= 0.0f) {
+            s = 0.0f;
+            if (d < 0.0f) {
+                t = 0.0f;
+                distSq = f;
+            } else {
+                t = d / e;
+                distSq = f - d * t;
+            }
+        } else if (c > 0.0f) {
+            s = c / a;
+            t = 0.0f;
+            distSq = f - c * s;
+        } else {
+            s = 0.0f;
+            if (d <= 0.0f) {
+                t = 0.0f;
+                distSq = f;
+            } else {
+                t = d / e;
+                distSq = f - d * t;
+            }
+        }
+    } else if (b < 0.0f) {
+        t = 0.0f;
+        if (c <= 0.0f) {
+            s = 0.0f;
+            distSq = f;
+        } else {
+            s = c / a;
+            distSq = f - c * s;
+        }
+    } else if (c <= 0.0f) {
+        d = -i3dDotVector(r, theDir1);
+        s = 0.0f;
+        t = d / e;
+        distSq = f - d * t;
+    } else {
+        s = c / a;
+        t = 0.0f;
+        distSq = f - c * s;
+    }
+
+    if (theParam0 != 0) {
+        *theParam0 = s;
+    }
+    if (theParam1 != 0) {
+        *theParam1 = t;
+    }
+    return __builtin_fabsf(distSq);
+}
 
 float i3dDistSqSegmentSegment(const I3dVector theOrigin0, const I3dVector theDir0,
                     const I3dVector theOrigin1, const I3dVector theDir1,
@@ -15581,55 +15801,35 @@ int i3dTestSegmentCylinderHit(const I3dVector theCapsule, const I3dVector theAxi
     return i3dIntersectSegmentCylinder(theLinePoint, theLineDir, theCapsule, theAxis, 0, 0) != 0;
 }
 
-// NON_MATCHING: 8/55 differ, 7 edits
-#ifdef NON_MATCHING
 void i3dBuildOrthonormalPair(I3dVector thePerpendicular, I3dVector theCross, const I3dVector theDirection)
 {
-    register float *perpendicular PS2_REG("$15") = thePerpendicular;
-    register float x PS2_REG("$f3") = theDirection[0];
-    register float y PS2_REG("$f2") = theDirection[1];
+    float x = theDirection[0];
+    float y = theDirection[1];
 
-    register float absX PS2_REG("$f1") = __builtin_fabsf(x);
-    register float absY PS2_REG("$f0") = __builtin_fabsf(y);
+    if (__builtin_fabsf(x) >= __builtin_fabsf(y)) {
+        float z = theDirection[2];
+        float scale = x * x + z * z;
 
-    if (absX >= absY) {
-        register float z PS2_REG("$f1") = theDirection[2];
-        register float lengthSquared PS2_REG("$f2") = x * x + z * z;
-        float one = 1.0f;
-        float scale;
-        register float negZ PS2_REG("$f1");
-
-        perpendicular[1] = 0.0f;
-        lengthSquared = __builtin_sqrtf(lengthSquared);
-        negZ = -z;
-        scale = one / lengthSquared;
-        perpendicular[0] = negZ * scale;
-        perpendicular[2] = theDirection[0] * scale;
+        scale = 1.0f / __builtin_sqrtf(scale);
+        thePerpendicular[1] = 0.0f;
+        thePerpendicular[0] = -z * scale;
+        thePerpendicular[2] = theDirection[0] * scale;
     } else {
-        register float z PS2_REG("$f1") = theDirection[2];
-        register float lengthSquared PS2_REG("$f1") = y * y + z * z;
-        float one = 1.0f;
-        float scale;
-        register float outY PS2_REG("$f0");
-        register float outZ PS2_REG("$f1");
+        float z = theDirection[2];
+        float scale = 1.0f / __builtin_sqrtf(y * y + z * z);
 
-        perpendicular[0] = 0.0f;
-        lengthSquared = __builtin_sqrtf(lengthSquared);
-        outY = theDirection[2];
-        scale = one / lengthSquared;
-        perpendicular[1] = outY * scale;
-        outZ = -theDirection[1];
-        perpendicular[2] = outZ * scale;
+        thePerpendicular[0] = 0.0f;
+        thePerpendicular[1] = theDirection[2] * scale;
+        thePerpendicular[2] = -theDirection[1] * scale;
     }
-    i3dCrossVector(theCross, theDirection, perpendicular);
+    i3dCrossVector(theCross, theDirection, thePerpendicular);
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", i3dBuildOrthonormalPair);
-#endif
 
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303BB4);
+// Constants of a function the linker dropped: 1e-7f and the "both ends hit" 0x111.
+extern const unsigned int D_00303BB8[2] ALIGNED(8) = { 0x33D6BF95, 0x111 };
 
-// NON_MATCHING: 102/287 differ, 53 edits
+// NON_MATCHING: 23 edits, registers only: theRadius ($f20) and theLength ($f21) are the other way
+// round, and with them b and the zero of the last part
 #ifdef NON_MATCHING
 int i3dIntersectLineCylinder(const I3dVector theLinePoint, const I3dVector theLineDir,
                   const I3dVector theCenter, const I3dVector theAxis,
@@ -15673,8 +15873,8 @@ int i3dIntersectLineCylinder(const I3dVector theLinePoint, const I3dVector theLi
         if (originLocal[0] * originLocal[0] + originLocal[1] * originLocal[1] <= theRadius) {
             float invDz = -invLen / dz;
 
-            t[1] = (pz + theLength) * invDz;
             t[0] = (pz - theLength) * invDz;
+            t[1] = (pz + theLength) * invDz;
         } else {
             return 0;
         }
@@ -15699,29 +15899,27 @@ int i3dIntersectLineCylinder(const I3dVector theLinePoint, const I3dVector theLi
                 float invA = -invLen / a;
 
                 hitCount = 2;
-                t[1] = (b - root) * invA;
                 t[0] = (b + root) * invA;
+                t[1] = (b - root) * invA;
             }
         }
     } else {
         float invDz = 1.0f / dz;
         float tCap0 = (theLength - pz) * invDz;
         float tCap1 = (-theLength - pz) * invDz;
+        float px = originLocal[0];
         float dx = dirLocal[0];
         float dy = dirLocal[1];
-        float px = originLocal[0];
         float py = originLocal[1];
-        float x0 = px + tCap0 * dx;
-        float y0 = py + tCap0 * dy;
-        float x1;
-        float y1;
+        float x = px + tCap0 * dx;
+        float y = py + tCap0 * dy;
 
-        if (x0 * x0 + y0 * y0 <= theRadius) {
+        if (x * x + y * y <= theRadius) {
             t[hitCount++] = tCap0 * invLen;
         }
-        x1 = px + tCap1 * dx;
-        y1 = py + tCap1 * dy;
-        if (x1 * x1 + y1 * y1 <= theRadius) {
+        x = px + tCap1 * dx;
+        y = py + tCap1 * dy;
+        if (x * x + y * y <= theRadius) {
             t[hitCount++] = tCap1 * invLen;
         }
         if (hitCount < 2) {
@@ -15737,9 +15935,12 @@ int i3dIntersectLineCylinder(const I3dVector theLinePoint, const I3dVector theLi
                 return 0;
             }
             {
-                float root = __builtin_sqrtf(disc);
-                float invA = 1.0f / a;
-                float t0 = (-b - root) * invA;
+                float invA;
+                float t0;
+
+                theRadius = __builtin_sqrtf(disc);
+                invA = 1.0f / a;
+                t0 = (-b - theRadius) * invA;
 
                 if (tCap0 <= tCap1) {
                     if (tCap0 <= t0 && t0 <= tCap1) {
@@ -15751,7 +15952,7 @@ int i3dIntersectLineCylinder(const I3dVector theLinePoint, const I3dVector theLi
                     }
                 }
                 if (hitCount < 2) {
-                    float t1 = (root - b) * invA;
+                    float t1 = (theRadius - b) * invA;
 
                     if (tCap0 <= tCap1) {
                         if (tCap0 <= t1 && t1 <= tCap1) {
@@ -15791,10 +15992,10 @@ int i3dIntersectLineCylinder(const I3dVector theLinePoint, const I3dVector theLi
 INCLUDE_ASM("asm/nonmatchings/mw/i3d", i3dIntersectLineCylinder);
 #endif
 
-INCLUDE_RODATA("asm/nonmatchings/mw/i3d", D_00303BC8);
+// The same of another dropped function, with its 0.5. The section is named so that the compiler
+// says it again for the constants of the function below (it has lost count after the asm above).
+extern const unsigned int D_00303BC8[3] __attribute__((section(".rodata"))) ALIGNED(8) = { 0x3F000000, 0x33D6BF95, 0x111 };
 
-// NON_MATCHING: 136/339 differ, 12 relocs differ, 104 edits
-#ifdef NON_MATCHING
 int i3dIntersectLineCapsule(const I3dVector theLinePoint, const I3dVector theLineDir,
                   const I3dVector theCapsule, const I3dVector theAxis,
                   float *theNear, float *theFar)
@@ -15846,11 +16047,9 @@ int i3dIntersectLineCapsule(const I3dVector theLinePoint, const I3dVector theLin
         }
         if (dot > 0.0f && d >= 0.0f) {
             float root = __builtin_sqrtf(d);
-            float t1 = ((root - originLocal[2]) + axisLen) * invLen;
-            float t0 = -(root + originLocal[2]) * invLen;
 
-            t[1] = t1;
-            t[0] = t0;
+            t[0] = -(root + originLocal[2]) * invLen;
+            t[1] = ((root - originLocal[2]) + axisLen) * invLen;
             return 0x111;
         }
         return 0;
@@ -15863,6 +16062,8 @@ int i3dIntersectLineCapsule(const I3dVector theLinePoint, const I3dVector theLin
         float b = px * dx + py * dy;
         float c = (px * px + py * py) - radiusSq;
         float disc = b * b - a * c;
+        float s;
+        float z;
 
         if (disc < 0.0f) {
             return 0;
@@ -15870,18 +16071,16 @@ int i3dIntersectLineCapsule(const I3dVector theLinePoint, const I3dVector theLin
         if (disc > 0.0f) {
             float root = __builtin_sqrtf(disc);
             float invA = one / a;
-            float t0 = (-b - root) * invA;
-            float z0 = originLocal[2] + t0 * dz;
-            float t1;
-            float z1;
 
-            if (z0 >= 0.0f && z0 <= axisLen) {
-                t[hitCount++] = t0 * invLen;
+            s = (-b - root) * invA;
+            z = originLocal[2] + s * dz;
+            if (z >= 0.0f && z <= axisLen) {
+                t[hitCount++] = s * invLen;
             }
-            t1 = (root - b) * invA;
-            z1 = originLocal[2] + t1 * dz;
-            if (z1 >= 0.0f && z1 <= axisLen) {
-                t[hitCount++] = t1 * invLen;
+            s = (root - b) * invA;
+            z = originLocal[2] + s * dz;
+            if (z >= 0.0f && z <= axisLen) {
+                t[hitCount++] = s * invLen;
             }
         } else {
             float t0 = -b / a;
@@ -15907,16 +16106,18 @@ int i3dIntersectLineCapsule(const I3dVector theLinePoint, const I3dVector theLin
 
             if (disc > 0.0f) {
                 float root = __builtin_sqrtf(disc);
-                float t0 = -b - root;
+                float z;
 
-                if (originLocal[2] + t0 * dz <= 0.0f) {
-                    t[hitCount++] = t0 * invLen;
+                s = -b - root;
+                z = originLocal[2] + s * dz;
+                if (z <= 0.0f) {
+                    t[hitCount++] = s * invLen;
                 }
                 if (hitCount < 2) {
-                    float t1 = root - b;
-
-                    if (originLocal[2] + t1 * dz <= 0.0f) {
-                        t[hitCount++] = t1 * invLen;
+                    s = root - b;
+                    z = originLocal[2] + s * dz;
+                    if (z <= 0.0f) {
+                        t[hitCount++] = s * invLen;
                     }
                 }
             } else if (disc == 0.0f) {
@@ -15934,16 +16135,17 @@ int i3dIntersectLineCapsule(const I3dVector theLinePoint, const I3dVector theLin
 
                 if (disc > 0.0f) {
                     float root = __builtin_sqrtf(disc);
-                    float t0 = -b - root;
 
-                    if (originLocal[2] + t0 * dz >= axisLen) {
-                        t[hitCount++] = t0 * invLen;
+                    s = -b - root;
+                    z = originLocal[2] + s * dz;
+                    if (z >= axisLen) {
+                        t[hitCount++] = s * invLen;
                     }
                     if (hitCount < 2) {
-                        float t1 = root - b;
-
-                        if (originLocal[2] + t1 * dz >= axisLen) {
-                            t[hitCount++] = t1 * invLen;
+                        s = root - b;
+                        z = originLocal[2] + s * dz;
+                        if (z >= axisLen) {
+                            t[hitCount++] = s * invLen;
                         }
                     }
                 } else if (disc == 0.0f) {
@@ -15974,9 +16176,6 @@ int i3dIntersectLineCapsule(const I3dVector theLinePoint, const I3dVector theLin
     }
     return 0x111;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/mw/i3d", i3dIntersectLineCapsule);
-#endif
 
 int i3dIntersectCenteredCylinder(const I3dVector theLinePoint, const I3dVector theLineDir,
                   const I3dVector theCapsule, const I3dVector theAxis,

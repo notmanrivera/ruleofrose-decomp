@@ -328,10 +328,17 @@ typedef struct I3cTreeNode {
 } I3cTreeNode;
 
 typedef struct I3cTriangleAttr {
-    unsigned short m_vertexIndices[3];
-    unsigned char m_attrMode;
+    unsigned int m_index0 : 16; // of each corner, in the table after I3cRoot
+    unsigned int m_index1 : 16;
+    unsigned int m_index2 : 16;
+    unsigned char m_attrMode; // its high half says what the attributes are (0-3)
     unsigned char m_pad07;
 } I3cTriangleAttr;
+
+typedef union I3cAttrValue {
+    float f;
+    unsigned int i;
+} I3cAttrValue;
 
 struct I3cQuery {
     void *m_root;
