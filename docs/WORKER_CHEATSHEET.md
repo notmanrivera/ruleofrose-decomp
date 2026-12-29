@@ -105,12 +105,12 @@ not), `align` (the function matches, only the `.rodata` alignment differs),
 Never push. Never commit `asm/`, `build/`, `disc/` or `.s` files.
 
 <!-- techniques:begin (tools/techniques.py --refresh-docs) -->
-### Last 14 days, all files (174 matches; regenerated nightly):
-- inline helper (48): e.g. "the closing setText call written in both arms (cross-jump merges it); indices passed to inlines"
-- loop shape (30): e.g. "a plain for loop with break after the store; return there loses the rotated first load."
-- switch shape (17): e.g. "use switch(theMode) and separate loop pointer locals so end stays in s0 and the final scan pointer uses a0"
-- statement order (16): e.g. "statement-order hill climbing (build/try/climb.py) on an order-only draft"
-- register hint (13): e.g. "without its two PS2_REG pins the draft matches as it was."
+### Last 14 days, all files (154 matches; regenerated nightly):
+- inline helper (40): e.g. "the closing setText call written in both arms (cross-jump merges it); indices passed to inlines"
+- loop shape (27): e.g. "a plain for loop with break after the store; return there loses the rotated first load."
+- statement order (15): e.g. "statement-order hill climbing (build/try/climb.py) on an order-only draft"
+- switch shape (13): e.g. "use switch(theMode) and separate loop pointer locals so end stays in s0 and the final scan pointer uses a0"
+- register hint (12): e.g. "without its two PS2_REG pins the draft matches as it was."
 - early return / shared exit (10): e.g. "hasDamageFlag() twice, and the shared exit written first: if (both || val == 0) step = 3; else ..."
-Still blocking: sched 71, regs 46, size 17, bnel 12.
+Still blocking: sched 63, regs 38, size 16, bnel 12.
 <!-- techniques:end -->
