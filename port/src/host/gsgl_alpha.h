@@ -161,16 +161,11 @@ class DrawAlphas {
     int factor = 128, low = 0, high = 255;
 public:
     // `texture`: null is not known (a target).
-    DrawAlphas(const GlState &s, const GlVertex *v, size_t many, const AlphaSet *texture)
+    DrawAlphas(const GlState &s, const GlBounds &b, const AlphaSet *texture)
     {
+        const auto whole = [](float a) { return (int)std::min(255.0f, std::max(0.0f, a + 0.01f)); };
         const bool textured = s.texture >= 0;
-        int least = 255, most = 0;
-        if (!textured || !s.tcc || s.tfx == 0 || s.tfx == 2)
-            for (size_t k = 0; k < many; k++) {
-                const int a = (int)std::min(255.0f, std::max(0.0f, v[k].c[3] + 0.01f));
-                least = std::min(least, a);
-                most = std::max(most, a);
-            }
+        const int least = whole(b.dark[3]), most = whole(b.light[3]);
         if (!textured || !s.tcc) {
             low = least;
             high = most;
@@ -234,14 +229,14 @@ public:
 // blended with an alpha of 0; its alpha still counts. `over`: it may be blended with an alpha of more than one.
 // `glass`: the texture has alphas well between none and one.
 struct GlLess { bool faint = false, over = true, glass = false; };
-inline bool gl_less(GlState &s, const GlVertex *v, size_t many, const AlphaSet *texture, GlLess &less)
+inline bool gl_less(GlState &s, const GlBounds &b, const AlphaSet *texture, GlLess &less)
 {
     less = {};
     if (g_alpha_without & GL_ALPHA_LESS)
         return true;
     const bool deep = s.depth >= 0;
     s.zwrite = s.zwrite && deep;
-    const DrawAlphas alphas(s, v, many, texture);
+    const DrawAlphas alphas(s, b, texture);
     const auto rgb = [&] { return s.write_rgb[0] || s.write_rgb[1] || s.write_rgb[2]; };
     const auto no_rgb = [&] { s.write_rgb[0] = s.write_rgb[1] = s.write_rgb[2] = false; };
     if (s.atst != 1 && !alphas.passes(s, false)) {          // nothing passes: all is as what fails is

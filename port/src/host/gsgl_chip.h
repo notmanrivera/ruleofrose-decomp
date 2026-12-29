@@ -81,7 +81,7 @@ struct ChipLook {
     unsigned why = 0;
 };
 // `wide` and `high`: the texture's own size, a target's too. `repeats`: the chip can by itself. `exact`: --improve card=2. `over`: GlLess's.
-inline ChipLook chip_look(const GlState &s, const GlVertices &all, float wide, float high, bool repeats, bool exact, bool over)
+inline ChipLook chip_look(const GlState &s, const GlVertices &all, const GlBounds &b, float wide, float high, bool repeats, bool exact, bool over)
 {
     ChipLook l;
     if (s.texture >= 0) {
@@ -116,19 +116,16 @@ inline ChipLook chip_look(const GlState &s, const GlVertices &all, float wide, f
             l.tex = 1;
     }
     // 0: blended by one factor; 1: the picture's factor is in alpha; 2: the program reads the picture.
-    const bool mild = std::all_of(all.begin(), all.end(), [](const GlVertex &c) { return c.c[0] <= 128 && c.c[1] <= 128 && c.c[2] <= 128; });
+    const bool mild = b.light[0] <= 128 && b.light[1] <= 128 && b.light[2] <= 128;
     l.lifts = !exact && l.tex == 1 && !s.tfx && !s.fba && mild && gl_chip_lifts(s, all.size());
     const bool reads = gl_chip_reads(s) && !l.lifts;
     l.out = reads ? 2 : s.abe && !l.lifts && (s.a == 1) != (s.b == 1) ? 1 : 0;
     l.fast = l.tex == 1 && l.out < 2 && !s.fba;
     // The shortest: a test that is only "not less than" or "less than", and nothing out of the ordinary.
     // Without a texture only one colour that covers all, for the GS rounds those between corners down.
-    const auto one_colour = [&] {
-        return std::all_of(all.begin(), all.end(), [&](const GlVertex &c) { return !memcmp(c.c, all[0].c, sizeof c.c); });
-    };
     l.why = (reads ? CHIP_READS : 0) | (s.fba ? CHIP_FBA : 0) | (s.atst == 0 || s.atst == 4 || s.atst == 7 ? CHIP_TEST : 0);
     if (!l.tex)
-        l.why |= s.fge || !one_colour() ? CHIP_COLOURS : 0;
+        l.why |= s.fge || !b.one_colour() ? CHIP_COLOURS : 0;
     else
         l.why |= (s.tfx ? CHIP_FUNCTION : 0) | (l.tex == 2 ? CHIP_NEAREST : 0)
             | (l.tex == 4 && l.both ? CHIP_TWO_FILTERS : 0) | (l.tex == 4 && !l.both ? CHIP_CLEAR : 0) | (l.tex == 3 ? CHIP_WRAPS : 0);

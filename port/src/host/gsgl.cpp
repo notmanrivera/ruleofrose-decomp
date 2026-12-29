@@ -960,7 +960,8 @@ void gl_draw(const GlState &given, size_t first, size_t many)
 {
     GlState s = given;
     GlLess less;
-    const bool any = gl_less(s, g_corners_here->data() + first, many, s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, less);
+    const GlBounds bounds = gl_bounds(g_corners_here->data() + first, many);
+    const bool any = gl_less(s, bounds, s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, less);
     static GlVertices v;
     unsigned area = 0;
     if (g_gl_looked_at) {
@@ -978,7 +979,7 @@ void gl_draw(const GlState &given, size_t first, size_t many)
     const Image *const with = s.texture >= 0 ? &g_images[(size_t)s.texture] : nullptr;
     ChipLook chip;                          // what a Vita's would take
     if (g_gl_looked_at)
-        chip = chip_look(s, v, (float)(with && with->target ? with->w : 1 << s.tw), (float)(with && with->target ? with->h : 1 << s.th), true, false, less.over);
+        chip = chip_look(s, v, bounds, (float)(with && with->target ? with->w : 1 << s.tw), (float)(with && with->target ? with->h : 1 << s.th), true, false, less.over);
     g_counts.draws++;
     g_counts.vertices += (unsigned)many;
     if (g_scene.target >= 0 && g_scene.target == s.texture)
@@ -992,7 +993,7 @@ void gl_draw(const GlState &given, size_t first, size_t many)
             g_counts.read_by[reason]++;
         if (g_seen.size() >= 4096)          // the chip's side runs out of room for vertices sooner
             settle();
-        g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h, gl_bounds(v)), s.texture, s.depth});
+        g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h, bounds), s.texture, s.depth});
         gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
         // What a Vita's chip would take, but for the passes for the alpha alone.
         const int out = chip.lean ? s.abe && !chip.given : chip.out, reads = chip.lean ? chip_reads(chip, chip_ahead(v)) : 0;

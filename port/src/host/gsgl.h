@@ -167,29 +167,44 @@ inline void gl_kind(GlCounts &c, const GlState &s, size_t corners, unsigned area
 GlCounts gl_counts();
 // Will anybody read them? They take a look at every corner that OpenGL draws. Off in a game on a PC without ROR_PULSE.
 inline std::atomic<bool> g_gl_looked_at{true};
-// The least and the most x, y and z.
-struct GlBounds { float low[4] = {1e9f, 1e9f, 1e10f, 0}, high[4] = {-1e9f, -1e9f, -1, 0}; };
-inline GlBounds gl_bounds(const GlVertices &v)
+// The least and the most x, y and z, and of the colours.
+struct GlBounds {
+    float low[4] = {1e9f, 1e9f, 1e10f, 0}, high[4] = {-1e9f, -1e9f, -1, 0};
+    float dark[4] = {1e9f, 1e9f, 1e9f, 1e9f}, light[4] = {-1e9f, -1e9f, -1e9f, -1e9f};
+    bool one_rgb() const { return dark[0] == light[0] && dark[1] == light[1] && dark[2] == light[2]; }
+    bool one_colour() const { return one_rgb() && dark[3] == light[3]; }
+};
+inline GlBounds gl_bounds(const GlVertex *v, size_t many)
 {
     GlBounds b;
 #ifdef __ARM_NEON
-    float32x4_t low = vld1q_f32(b.low), high = vld1q_f32(b.high);
-    for (const GlVertex &p : v) {
-        const float32x4_t at = vld1q_f32(&p.x);
+    float32x4_t low = vld1q_f32(b.low), high = vld1q_f32(b.high), dark = vld1q_f32(b.dark), light = vld1q_f32(b.light);
+    for (const GlVertex *p = v, *const end = v + many; p != end; p++) {
+        const float32x4_t at = vld1q_f32(&p->x), c = vld1q_f32(p->c);
         low = vminq_f32(low, at);
         high = vmaxq_f32(high, at);
+        dark = vminq_f32(dark, c);
+        light = vmaxq_f32(light, c);
     }
     vst1q_f32(b.low, low);
     vst1q_f32(b.high, high);
+    vst1q_f32(b.dark, dark);
+    vst1q_f32(b.light, light);
 #else
-    for (const GlVertex &p : v)
+    for (const GlVertex *p = v, *const end = v + many; p != end; p++) {
         for (int k = 0; k < 3; k++) {
-            b.low[k] = std::min(b.low[k], (&p.x)[k]);
-            b.high[k] = std::max(b.high[k], (&p.x)[k]);
+            b.low[k] = std::min(b.low[k], (&p->x)[k]);
+            b.high[k] = std::max(b.high[k], (&p->x)[k]);
         }
+        for (int k = 0; k < 4; k++) {
+            b.dark[k] = std::min(b.dark[k], p->c[k]);
+            b.light[k] = std::max(b.light[k], p->c[k]);
+        }
+    }
 #endif
     return b;
 }
+inline GlBounds gl_bounds(const GlVertices &v) { return gl_bounds(v.data(), v.size()); }
 // Of those; -1: it does not read.
 inline int gl_read_reason(const GlState &s)
 {

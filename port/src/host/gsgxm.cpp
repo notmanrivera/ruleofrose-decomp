@@ -978,13 +978,13 @@ void gl_draw(const GlState &state, const GlVertices &given)
     const Took time(g_counts.drawing);
     GlState s = state;
     GlLess less;
-    const bool any = gl_less(s, given.data(), given.size(), s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, less);
+    GlBounds bounds = gl_bounds(given);
+    const bool any = gl_less(s, bounds, s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, less);
     const unsigned area = gl_area(given, s);
     gl_count_test(g_counts, state, s, any, less, area);
     if (!any)
         return;
     static GlVertices held;
-    GlBounds bounds = gl_bounds(given);
     const bool beyond = bounds.high[2] > s.zmax;
     if (beyond) {
         held.clear();
@@ -1042,7 +1042,7 @@ void gl_draw(const GlState &state, const GlVertices &given)
         wide = (float)(from->target ? from->w : 1 << s.tw);
         high = (float)(from->target ? from->h : 1 << s.th);
     }
-    const ChipLook chip = chip_look(s, all, wide, high, !from || !from->target || g_repeats, g_enhance.card >= 2, less.over);
+    const ChipLook chip = chip_look(s, all, bounds, wide, high, !from || !from->target || g_repeats, g_enhance.card >= 2, less.over);
     const int tex = chip.tex, out = chip.out;
     const bool read = out == 2, own = s.texture == s.target;
     const int reason = gl_read_reason(s);
@@ -1139,7 +1139,7 @@ void gl_draw(const GlState &state, const GlVertices &given)
                 n.of[U_OWN][3] = by_number;
                 // Two products rounded in place of one; and the GS rounds down: by half a step for a factor
                 // of 15 / 128, a quarter for 64 / 128, nothing for 1. An alpha that varies: as if it were 1.
-                const int factor = s.c == 2 ? s.fix : s.c == 0 && std::all_of(all.begin(), all.end(), [&](const GlVertex &c) { return c.c[3] == all[0].c[3]; }) ? (int)all[0].c[3] : 128;
+                const int factor = s.c == 2 ? s.fix : s.c == 0 && bounds.dark[3] == bounds.light[3] ? (int)all[0].c[3] : 128;
                 part = 0.5f - (float)std::min(128, factor ? factor & -factor : 128) / 256;
                 n.of[U_ADD][2] = 0.5f - part;
             } else {
@@ -1204,7 +1204,7 @@ void gl_draw(const GlState &state, const GlVertices &given)
         // filter, the corners' colours (some of them), the product, the fog; and after the blending.
         // A sprite with 128 for its colour is the texture itself: no product to round.
         // Of one colour and one texel each, the product alone is: just less than half a step, and it is the GS's to the bit.
-        const bool one = std::all_of(all.begin(), all.end(), [&](const GlVertex &c) { return !memcmp(c.c, all[0].c, 3 * sizeof(float)); });
+        const bool one = bounds.one_rgb();
         float lost = (float)chip.linear + (float)s.fge;
         if (s.tfx != 1 && !(one && all[0].c[0] == 128 && all[0].c[1] == 128 && all[0].c[2] == 128))
             lost += one ? lost == 0 ? 0.875f : 1.0f : 1.5f;
