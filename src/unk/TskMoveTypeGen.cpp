@@ -1577,7 +1577,7 @@ extern "C" void mtnPlayForSteps(unsigned int oid, unsigned short chrId, int *out
     }
 }
 
-extern "C" void movePhysicCtor(TskMovePhysic *self, unsigned int oid)
+extern "C" void movePhysicCtor(TskMovePhysic *self, unsigned int oid, void *)
 {
     int kind = (oid >> 28) & 3;
     *(void **)self = (void *)&_vt$13TskMovePhysic;

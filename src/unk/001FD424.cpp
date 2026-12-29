@@ -180,8 +180,7 @@ extern "C" int attackThrow(TskEnemyAct *self)
             motion = temp;
             gamSetRot(&g_gamMan, self->m_itemOid, rot);
             sceneChangeMotion(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
-            CmnITask *task = (CmnITask *)operator new(0x80);
-            movePhysicCtor(task, self->m_itemOid, &motion);
+            CmnITask *task = new TskMovePhysic(self->m_itemOid, &motion);
             taskAdd(&g_gamTaskMan, 1, -1, 1, 0, task, 0, 0, 1);
             self->m_step = 20;
         }

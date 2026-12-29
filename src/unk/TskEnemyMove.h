@@ -107,7 +107,6 @@ SctCell *gamFindSectorAt(GamMan *, float *, int);
 void achrSetValue(ACHRstat *, int, void *);
 
 // Task / motion / attack / damage helpers.
-void movePhysicCtor(void *, unsigned int, void *);
 int objIsNearNode(unsigned int, unsigned int, const char *, float);
 void taskAddFrameFunc(int, int);
 // damageHit (the hit event) is declared in emy/emy.h.
