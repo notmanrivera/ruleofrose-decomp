@@ -3128,3 +3128,157 @@ static void testSphereTriangle(unsigned int test)
 {
     testShapeTriangle(sphere31528, test);
 }
+
+static float edgeDistance(const TriangleShape &tri, int edge, int mode, float &position)
+{
+    const float *direction = tri.shape + 4;
+    const float *side = tri.edge[edge];
+    I3dVector delta;
+    subtractVector(delta, tri.vertex[edge], tri.shape);
+    SegmentDistance line = {dotXYZ(direction, direction), dotXYZ(direction, side), dotXYZ(side, side),
+                            dotXYZ(delta, direction), -dotXYZ(delta, side), dotXYZ(delta, delta), 0, 0};
+    float determinant = fabsf(vuAdd(vuMul(line.a, line.c), -vuMul(line.b, line.b)));
+    float result;
+    if (mode == 2) {
+        result = line.solve();
+    } else if (determinant < 0.0001f) {
+        if (mode == 0 || line.b < 0) {
+            line.t = 0;
+            line.s = mode && line.d <= 0 ? 0 : vuRound((double)line.d / line.a);
+            result = vuAdd(line.f, -vuMul(line.d, line.s));
+        } else {
+            float projection = vuAdd(line.b, line.d);
+            line.t = 1;
+            line.s = projection <= 0 ? 0 : vuRound((double)projection / line.a);
+            result = vuAdd(vuAdd(vuAdd(line.c, -vuMul(projection, line.s)), -vuAdd(line.e, line.e)), line.f);
+        }
+    } else {
+        line.s = vuAdd(vuMul(line.c, line.d), vuMul(line.b, line.e));
+        line.t = vuAdd(vuMul(line.a, line.e), vuMul(line.b, line.d));
+        if (mode && line.s < 0 && (line.t <= 0 ? line.d < 0 : line.t <= determinant || vuAdd(line.b, line.d) <= 0)) {
+            result = line.firstEdge(false);
+        } else if (line.t < 0 || line.t > determinant) {
+            bool end = line.t > determinant;
+            float projection = end ? vuAdd(line.b, line.d) : line.d;
+            line.t = end ? 1 : 0;
+            line.s = mode && projection <= 0 ? 0 : vuRound((double)projection / line.a);
+            float term = vuMul(projection, line.s);
+            result = end ? vuAdd(vuAdd(vuAdd(line.c, -term), -vuAdd(line.e, line.e)), line.f)
+                         : vuAdd(line.f, -term);
+        } else {
+            float inverse = vuReciprocal(determinant);
+            line.s = vuMul(line.s, inverse);
+            line.t = vuMul(line.t, inverse);
+            float u = vuAdd(vuAdd(vuMul(line.a, line.s), -vuMul(line.b, line.t)), -vuAdd(line.d, line.d));
+            float v = vuAdd(vuAdd(vuMul(line.c, line.t), -vuMul(line.b, line.s)), -vuAdd(line.e, line.e));
+            result = vuAdd(vuAdd(vuMul(line.s, u), vuMul(line.t, v)), line.f);
+        }
+    }
+    position = line.t;
+    return fabsf(result);
+}
+
+static void pointAlong(I3dVector point, const float *start, const float *axis, float t)
+{
+    for (int i = 0; i < 4; ++i)
+        point[i] = vuAdd(vuMul(axis[i], t), start[i]);
+}
+
+static bool insideTriangle(const TriangleShape &tri, const I3dVector point, int &outside)
+{
+    for (int i = 0; i < 3; ++i) {
+        I3dVector side, delta;
+        vuCross(side, tri.edge[i], tri.normal);
+        subtractVector(delta, point, tri.vertex[i]);
+        if (dotXYZ(side, delta) >= 0) {
+            outside = i;
+            return false;
+        }
+    }
+    return true;
+}
+
+static unsigned int sweptTriangle(const unsigned int *args)
+{
+    TriangleShape tri;
+    tri.load(args);
+    const float *axis = tri.shape + 4;
+    int mode = args[7];
+    float approach = mode ? 0 : dotXYZ(tri.normal, axis);
+    if (!tri.twoSided && approach < 0)
+        return 0;
+    float plane = dotXYZ(tri.normal, tri.vertex[0]);
+    float start = vuAdd(dotXYZ(tri.normal, tri.shape), -plane);
+    if (!tri.twoSided && start > 0)
+        return 0;
+    if (mode)
+        approach = -start;
+    I3dVector end, point, hit;
+    pointAlong(end, tri.shape, axis, 1.0f);
+    float finish = vuAdd(dotXYZ(tri.normal, end), -plane);
+    float denominator = vuAdd(start, -finish);
+    float t = 0;
+    if (mode == 2 && vuMul(start, finish) >= 0) {
+        float limit = vuMul(tri.shape[3], vuRound(sqrt((double)dotXYZ(tri.normal, tri.normal))));
+        if (limit < fabsf(start) && limit < fabsf(finish))
+            return 0;
+        t = fabsf(start) < fabsf(finish) ? 0 : 1;
+    } else if (denominator != 0) {
+        t = vuRound((double)start / denominator);
+    }
+    pointAlong(point, tri.shape, axis, t);
+    float time = t;
+    int feature;
+    // In line mode the preceding dot-product call has overwritten vf4
+    // with the normal. The first edge test then has a zero cross product.
+    if (mode != 0 && insideTriangle(tri, point, feature)) {
+        I3dVector delta;
+        subtractVector(delta, point, tri.vertex[0]);
+        normalizeVector(tri.normal, tri.normal, 0);
+        float distance = dotXYZ(tri.normal, delta);
+        for (int i = 0; i < 3; ++i)
+            hit[i] = vuAdd(point[i], -vuMul(tri.normal[i], distance));
+        feature = 3;
+    } else {
+        float radiusSq = vuMul(tri.shape[3], tri.shape[3]);
+        for (feature = 0; feature < 3; ++feature) {
+            I3dVector cross;
+            vuCross(cross, tri.edge[feature], axis);
+            if (dotXYZ(cross, cross) < D_002DB630)
+                continue;
+            if (edgeDistance(tri, feature, mode, t) > radiusSq)
+                continue;
+            pointAlong(hit, tri.vertex[feature], tri.edge[feature], t);
+            if (t != 0 && t != 1)
+                feature |= 16;
+            break;
+        }
+        if (feature == 3)
+            return 0;
+    }
+    const I3dMatrix *scale = (const I3dMatrix *)i3dAddress(args[6]);
+    if (scale)
+        for (int i = 0; i < 3; ++i)
+            hit[i] = vuMul(hit[i], (*scale)[1][i]);
+    hit[3] = time;
+    tri.normal[3] = approach;
+    return tri.report(feature, hit);
+}
+
+static void testSweptTriangle(unsigned int test);
+static const I3dWideKernel triangle31948(0x00231948, sweptTriangle, rayOutputs, testSweptTriangle, -1,
+                                        I3dWideKernel::Returns, checkRay);
+
+int func_00231948(const float *shape, unsigned short *triangle, I3dVector *vertices, I3cQuery *query,
+                  int node, unsigned char twoSided, I3dMatrix *scale, int mode)
+{
+    unsigned int args[8] = {(unsigned int)shape, (unsigned int)triangle, (unsigned int)vertices,
+                            (unsigned int)query, (unsigned int)node, twoSided, (unsigned int)scale,
+                            (unsigned int)mode};
+    return triangle31948.run(args);
+}
+
+static void testSweptTriangle(unsigned int test)
+{
+    testShapeTriangle(triangle31948, test);
+}
