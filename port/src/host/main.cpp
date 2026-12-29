@@ -88,6 +88,8 @@ static const char kUsage[] =
     "                      Vita; the game waits sooner)\n"
     "  --touch-buttons W   L2, R2, L3 and R3 on touch panels: front, back, both or off\n"
     "  --draw-threads N    how many threads draw the pixels (default: by the machine)\n"
+    "  --sample            the game's functions that take the most time, every minute (PS\n"
+    "                      Vita; elsewhere in a build with -DROR_CALLS=ON)\n"
     "  --gs-trace N:FILE   list what the GS draws in the frame that ends at vsync N\n"
     "  --wav FILE          write the sound as a WAV file, also with --headless\n"
     "  --fast              do not hold the game to 60 vsyncs a second\n"
@@ -287,6 +289,8 @@ static void parse_args(int argc, char **argv)
             g_opt.touch_buttons = v == "front" ? TOUCH_FRONT : v == "back" ? TOUCH_BACK : v == "both" ? TOUCH_FRONT | TOUCH_BACK : 0;
         } else if (a == "--draw-threads") {
             g_opt.draw_threads = std::min(8, std::max(1, atoi(value("--draw-threads"))));
+        } else if (a == "--sample") {
+            g_opt.sample = true;
         } else if (a == "--gs-trace") {
             g_opt.gs_trace = value("--gs-trace");
         } else if (a == "--wav") {
@@ -437,6 +441,7 @@ static void run_game_there()
 {
     room_thread("game", g_low_stack, kLowStack);
     spent_begin(SPENT_T_GAME, SPENT_GAME);
+    start_sampler();
     run_game();
 }
 static void run_game_on_low_stack()
@@ -459,8 +464,34 @@ static void run_game_on_low_stack()
 #else
     room_thread("game");
     spent_begin(SPENT_T_GAME, SPENT_GAME);
+    start_sampler();
     run_game();
 #endif
+}
+
+// The window, the sound and the game: for SDL the thread that comes here is the main one.
+static void play()
+{
+    std::string err;
+    SDL_SetMainReady();
+    if (!video_init(err))
+        finish(EXIT_SETUP, err.c_str());
+    start_step(STEP_WINDOW);
+    sound_init();
+    start_step(STEP_SOUND);
+    start_pulse();
+    watchdog_start();
+
+    // The PS2 starts the game with the executable's path on the disc.
+    static std::vector<char *> args;
+    static char argv0[] = "cdrom0:\\SLUS_214.48;1";
+    args.push_back(argv0);
+    for (std::string &s : g_opt.game_args)
+        args.push_back(&s[0]);
+    args.push_back(nullptr);
+    g_game_argc = (int)args.size() - 1;
+    g_game_argv = args.data();
+    run_game_on_low_stack();
 }
 
 int main(int argc, char **argv)
@@ -511,23 +542,5 @@ int main(int argc, char **argv)
     if (!language_init(err))
         finish(EXIT_SETUP, err.c_str());
     start_step(STEP_FILES);
-    SDL_SetMainReady();
-    if (!video_init(err))
-        finish(EXIT_SETUP, err.c_str());
-    start_step(STEP_WINDOW);
-    sound_init();
-    start_step(STEP_SOUND);
-    start_pulse();
-    watchdog_start();
-
-    // The PS2 starts the game with the executable's path on the disc.
-    std::vector<char *> args;
-    static char argv0[] = "cdrom0:\\SLUS_214.48;1";
-    args.push_back(argv0);
-    for (std::string &s : g_opt.game_args)
-        args.push_back(&s[0]);
-    args.push_back(nullptr);
-    g_game_argc = (int)args.size() - 1;
-    g_game_argv = args.data();
-    run_game_on_low_stack();
+    run_sampled(play);
 }

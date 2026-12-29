@@ -696,6 +696,7 @@ void start_pulse()
             last = now;
             before = at;
             spent_report(vsyncs);
+            sampler_report(vsyncs);
             room_report();
             card_report();
 #ifndef _WIN32

@@ -106,6 +106,7 @@ Make a text file called **`options.txt`** in `ruleofrose`, with one of these in 
 | `--no-gl` | The steps go by and then the screen stays black. It shows the picture another way, even slower |
 | `--touch-buttons front` | The camera changes by itself |
 | `--draw-threads 1` | It breaks after the first pictures. It uses less of the console at once |
+| `--sample` | Never by itself, only to help: every minute `messages.txt` says which 30 of the game's functions took the most time (`sampler:`) |
 
 Delete `options.txt` afterwards.
 

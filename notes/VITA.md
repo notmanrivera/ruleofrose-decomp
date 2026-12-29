@@ -187,6 +187,34 @@ else than what came, the log says so and the film goes on without the thread, fr
 By llvm-mca's Cortex-A9 a made-up picture of 512 x 448 at 5 Mbit/s costs 8.8 million cycles to decode, 56 before, and 1.6 for the colours, 4.9 before (G: no waiting for memory).
 Vita3K is no measure for it: there the transform with NEON takes four times as long as float by float.
 
+### Where the game's own code spends its time
+
+`--sample` in `options.txt` (off unless asked for; `port/src/host/sampler.cpp`). Every 0.7 to 1.3 ms a thread of its own stops the game's, asks
+for its registers and lets it go on; if the game was at its own code just then, the function counts. Beside the pulse:
+
+```
+sampler: 45000 looks, 24000 of them at the game's own code, 20.0 ms a vsync, in 300 functions; a look took 20 us; 0 failed
+sampler:  12.0%   2.40 ms  someFunction  (90% called by another)
+```
+
+(Made-up numbers.) Up to 30 such lines. The percentages are of the game's own code; the ms are for each vsync. "Called by" is there while a function has not called another: that of
+a small one, `memcpy` say, is right. The names come from `functions.txt` in the package, which the build takes from the program itself
+(`port/tools/function_names.py`); inlined functions count for the one they are in.
+
+**How.** `sceKernelSuspendThreadForVM`, `sceKernelGetThreadContextForVM` and `sceKernelResumeThreadForVM`: vitasdk has the names, no header.
+They work on a thread made with the attribute 0x04000000, so with `--sample` the window, the sound and the game run on such a thread and `main` waits for it.
+Known: they work so in Vita3K, whose authors compare it with a console. Not known (G): whether a console gives them to a "safe" package; another project says that its console
+refused them without a plug-in (CapUnlocker). Then a line says `the system does not let it look at the game's thread: ` with the error, and the game goes on as without `--sample`.
+
+**The other way**, which needs nothing of the system: build with `-DROR_CALLS=ON` and use `--sample` as before. Each function of the game says when it begins and when it ends, and the
+sampler reads which is the last that began. It is slower, small functions that are called often look larger than they are, and what a function takes in the C library or in the
+port counts as its own. It works on a PC, too: `ROR_FUNCTIONS=FILE` names the list, `port/tools/function_names.py nm rorpc FILE` makes it.
+
+**A table from a package built today is one of code without optimisation**: on a Vita the game's own sources are compiled with `-O0` (`ROR_GAME_OPT` adds flags after it),
+because they are not yet free of undefined behaviour. What is long in the table is what is worth trying with `-O1` first, file by file.
+
+**What a chain costs.** `ROR_DMA_CHECK=1` in the environment (a PC; slow) says whether the game writes over what it has sent, and when: whether VIF1 could read a chain where it lies.
+
 ## 4. Order of the work
 
 The tests need no Vita.

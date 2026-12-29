@@ -240,6 +240,11 @@ option(ROR_I3D_FROM_ELF "Run i3d functions without matching C from the ELF, not 
 if(ROR_I3D_FROM_ELF)
     set_source_files_properties(${ROR_ROOT}/src/mw/i3d.cpp PROPERTIES COMPILE_OPTIONS -UNON_MATCHING)
 endif()
+# For --sample where the system does not let one thread look at another (src/host/sampler.cpp).
+option(ROR_CALLS "The game's functions say when they begin and end: slower, for --sample" OFF)
+if(ROR_CALLS)
+    target_compile_options(ror_game PRIVATE -finstrument-functions)
+endif()
 # The game's main, renamed: the port's main (port/src/host/main.cpp) calls it.
 set_source_files_properties(${ROR_ROOT}/src/unk/002043DC.cpp PROPERTIES
     COMPILE_DEFINITIONS main=ror_game_main)
@@ -260,6 +265,7 @@ add_library(ror_runtime OBJECT
     ${ROR_CARD}
     ${CMAKE_CURRENT_SOURCE_DIR}/src/host/smooth.cpp
     src/host/room.cpp
+    src/host/sampler.cpp
     src/host/stage.cpp
     src/host/start.cpp
     src/host/guest_memory.cpp
@@ -324,6 +330,9 @@ else()
 endif()
 set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/src/i3d/i3dvu.cpp PROPERTIES
     COMPILE_OPTIONS "${ROR_I3DVU_OPTIONS}")
+if(ROR_CALLS)
+    target_compile_definitions(ror_runtime PRIVATE ROR_CALLS)
+endif()
 option(ROR_VU_CHECK "Compare every vector unit program with the plain interpreter (slow)" OFF)
 if(ROR_VU_CHECK)
     target_compile_definitions(ror_runtime PRIVATE ROR_VU_CHECK)
@@ -470,9 +479,15 @@ elseif(VITA)
     add_custom_command(OUTPUT ${ROR_GEN}/icon0.png
         COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/vita_icon.py ${ROR_GEN}/icon0.png
         DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/vita_icon.py VERBATIM)
+    # The names for --sample: what the program itself has of them.
+    add_custom_command(OUTPUT ${ROR_GEN}/functions.txt
+        COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/function_names.py ${ROR_NM} $<TARGET_FILE:rorpc> ${ROR_GEN}/functions.txt
+        DEPENDS rorpc ${CMAKE_CURRENT_SOURCE_DIR}/tools/function_names.py VERBATIM)
+    target_link_libraries(rorpc PRIVATE SceKernelThreadMgr_stub SceLibKernel_stub)
     vita_create_self(eboot.bin rorpc)
     vita_create_vpk(rorpc.vpk ${ROR_VITA_ID} eboot.bin VERSION 01.00 NAME "Rule of Rose (port)"
-        FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png)
+        FILE ${ROR_GEN}/icon0.png sce_sys/icon0.png
+        FILE ${ROR_GEN}/functions.txt functions.txt)
 else()
     # -rdynamic: names in the crash report's backtrace.
     target_link_options(rorpc PRIVATE -rdynamic)

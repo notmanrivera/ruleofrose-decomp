@@ -67,6 +67,7 @@ struct Options {
 #else
     long queue_mb = 0;          // 0: as the port has it
 #endif
+    bool sample = false;        // --sample: which of the game's functions take the time (sampler.cpp)
     int draw_threads = 0;       // --draw-threads: of the software GS; 0: by the machine
 #ifdef __vita__
     int touch_buttons = 3;      // --touch-buttons: TOUCH_FRONT | TOUCH_BACK, the panels that give L2, R2, L3 and R3
@@ -386,6 +387,9 @@ void gfx_reset();
 void gfx_queue(size_t bytes);                           // before any drawing: so much may wait between two threads, and half stays ready for more
 void gfx_report();
 void dma_chain(int channel, uint32_t tag, bool tte);    // 1 VIF1, 2 GIF
+void start_sampler();                                   // sampler.cpp, with --sample; the game's thread asks
+void sampler_report(long vsyncs);
+void run_sampled(void (*game)());
 void dma_waited();                                      // the game waits for a channel or for the GS
 unsigned gfx_swaps();                                   // how many
 void gfx_swap(uint64_t dispfb, uint64_t display);       // a new frame, to be shown there
