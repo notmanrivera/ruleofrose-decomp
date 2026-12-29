@@ -2,6 +2,10 @@
 #include "cdvdlocal.h"
 #include "sdk/string.h"
 
+// libcdvd was compiled with a scePrintf that returns nothing, as the RX library
+// was (rx/rxth.h): sceCdLayerSearchFile matches only so.
+#define CD_PRINT ((void (*)(const char *, ...))scePrintf)
+
 // C .data/.bss: all of it is explained; only five functions are still asm.
 
 typedef struct {
@@ -106,7 +110,7 @@ void _sceCd_cbLoop(void) {
             ExitDeleteThread();
         }
         if (g_cdDebug > 0) {
-            scePrintf("sceCdCbfunc= %d sceCdCbfunc_num= %d\n", s_callback, g_cdCallbackLast);
+            CD_PRINT("sceCdCbfunc= %d sceCdCbfunc_num= %d\n", s_callback, g_cdCallbackLast);
         }
         if (s_callback && g_cdCallbackLast) {
             void *gp = g_gp;
@@ -265,7 +269,7 @@ static int PowerOffCB(void) {
     while (1) { \
         if (sceSifBindRpc(client, number, 0) < 0) { \
             if (g_cdDebug > 0) { \
-                scePrintf(message); \
+                CD_PRINT(message); \
             } \
             BIND_DELAY(n) \
             continue; \
@@ -277,8 +281,6 @@ static int PowerOffCB(void) {
         BIND_DELAY(n) \
     }
 
-// NON_MATCHING: registers only: g_cdDebug read again in $v0, not $v1 (4 words).
-#ifdef NON_MATCHING
 int sceCdLayerSearchFile(sceCdlFILE *file, const char *name, int layer) {
     int result;
     int i;
@@ -307,7 +309,7 @@ int sceCdLayerSearchFile(sceCdlFILE *file, const char *name, int layer) {
         s_searchPacket.m_name[0xFF] = 0;
     }
     if (g_cdDebug > 0) {
-        scePrintf("ee call cmd search %s\n", s_searchPacket.m_name);
+        CD_PRINT("ee call cmd search %s\n", s_searchPacket.m_name);
     }
     s_searchPacket.m_layer = layer;
     s_searchPacket.m_self = &s_searchPacket;
@@ -318,21 +320,18 @@ int sceCdLayerSearchFile(sceCdlFILE *file, const char *name, int layer) {
     }
     memcpy(file, UNCACHED(void, &s_searchPacket), sizeof(sceCdlFILE));
     if (g_cdDebug > 0) {
-        scePrintf("search name %s\n", file->name);
+        CD_PRINT("search name %s\n", file->name);
     }
     if (g_cdDebug > 0) {
-        scePrintf("search size %d\n", file->size);
+        CD_PRINT("search size %d\n", file->size);
     }
     if (g_cdDebug > 0) {
-        scePrintf("search loc lbn %d\n", file->lsn);
+        CD_PRINT("search loc lbn %d\n", file->lsn);
     }
     result = *UNCACHED(int, s_searchResult);
     SignalSema(g_cdNcmdSema);
     return result;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/sdk/libcdvd/cdvd000", sceCdLayerSearchFile);
-#endif
 
 int sceCdSearchFile(sceCdlFILE *file, const char *name) {
     return sceCdLayerSearchFile(file, name, 0);
@@ -344,7 +343,7 @@ int _sceCd_ncmd_prechk(int command) {
     cmd_sem_init();
     if (g_cdNcmdSema != PollSema(g_cdNcmdSema)) {
         if (g_cdDebug > 0) {
-            scePrintf("Ncmd fail sema cur_cmd:%d keep_cmd:%d\n", command, g_cdLastNcmd);
+            CD_PRINT("Ncmd fail sema cur_cmd:%d keep_cmd:%d\n", command, g_cdLastNcmd);
         }
         return 0;
     }
@@ -378,7 +377,7 @@ int sceCdNcmdDiskReady(void) {
 int sceCdSync(int mode) {
     if (mode == 0) {
         if (g_cdDebug > 0) {
-            scePrintf("N cmd wait\n");
+            CD_PRINT("N cmd wait\n");
         }
         while (g_cdCallbackBusy || sceSifCheckStatRpc(&g_cdNcmdClient)) {
             DelayThread(4000);
@@ -394,7 +393,7 @@ int sceCdSync(int mode) {
 int sceCdSyncS(int mode) {
     if (mode == 0) {
         if (g_cdDebug > 0) {
-            scePrintf("S cmd wait\n");
+            CD_PRINT("S cmd wait\n");
         }
         while (sceSifCheckStatRpc(&g_cdScmdClient)) {
             DelayThread(4000);
@@ -410,7 +409,7 @@ int _sceCd_scmd_prechk(int command) {
     cmd_sem_init();
     if (g_cdScmdSema != PollSema(g_cdScmdSema)) {
         if (g_cdDebug > 0) {
-            scePrintf("Scmd fail sema cur_cmd:%d keep_cmd:%d\n", command, g_cdLastScmd);
+            CD_PRINT("Scmd fail sema cur_cmd:%d keep_cmd:%d\n", command, g_cdLastScmd);
         }
         return 0;
     }
@@ -466,7 +465,7 @@ int sceCdInit(int init_mode) {
         failed = sceSifBindRpc(&s_initClient, 0x80000592, 0);
         if (failed < 0) {
             if (g_cdDebug > 0) {
-                scePrintf("Libcdvd bind err %d CD_Init %d\n", failed, g_cdInitCount);
+                CD_PRINT("Libcdvd bind err %d CD_Init %d\n", failed, g_cdInitCount);
             }
             BIND_DELAY(n)
             continue;
@@ -498,7 +497,7 @@ int sceCdInit(int init_mode) {
     switch (init_mode) {
     case 5:
         if (g_cdDebug > 0) {
-            scePrintf("Libcdvd Exit\n");
+            CD_PRINT("Libcdvd Exit\n");
         }
         cdvd_exit();
         g_cdNcmdSema = -1;
@@ -526,7 +525,7 @@ int sceCdDiskReady_old(int mode) {
     int n;
 
     if (g_cdDebug > 0) {
-        scePrintf("OLD DiskReady Call\n");
+        CD_PRINT("OLD DiskReady Call\n");
     }
     on = DIntr();
     g_cdReadyOld = 1;
@@ -552,7 +551,7 @@ int sceCdDiskReady_old(int mode) {
         return mode != 8 ? 6 : -1;
     }
     if (g_cdDebug > 0) {
-        scePrintf("DiskReady ended\n");
+        CD_PRINT("DiskReady ended\n");
     }
     result = *UNCACHED(int, g_cdScmdResult);
     SignalSema(g_cdScmdSema);
@@ -566,7 +565,7 @@ int sceCdDiskReady(int mode) {
     int on;
 
     if (g_cdDebug > 0) {
-        scePrintf("NEW DiskReady Call\n");
+        CD_PRINT("NEW DiskReady Call\n");
     }
     cmd_sem_init();
     if (g_cdReadySema != PollSema(g_cdReadySema)) {
@@ -578,7 +577,7 @@ int sceCdDiskReady(int mode) {
         while (1) {
             if (sceSifBindRpc(&s_readyClient, 0x8000059C, 0) < 0) {
                 if (g_cdDebug > 0) {
-                    scePrintf("Libcdvd bind err CdDiskReady\n");
+                    CD_PRINT("Libcdvd bind err CdDiskReady\n");
                 }
                 BIND_DELAY(n)
                 continue;
@@ -607,7 +606,7 @@ int sceCdDiskReady(int mode) {
         return mode != 8 ? 6 : -1;
     }
     if (g_cdDebug > 0) {
-        scePrintf("DiskReady ended\n");
+        CD_PRINT("DiskReady ended\n");
     }
     result = *UNCACHED(int, g_cdReadyResult);
     SignalSema(g_cdReadySema);
