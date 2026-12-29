@@ -60,9 +60,9 @@ extern "C" int cameraTaskInit(TskCamera *self, int mode, void *param)
 #endif
 }
 
-extern "C" void cameraLookInit(TskCamera *self, void *arg1)
+extern "C" void cameraLookInit(TskCamera *self, void *rawParam)
 {
-    TskCameraParam0 *param = (TskCameraParam0 *)arg1;
+    TskCameraParam0 *param = (TskCameraParam0 *)rawParam;
 
     self->m_unk0C = 0;
     self->m_func = D_002FEFB0;
@@ -100,71 +100,71 @@ struct TskCameraParam1 {
 extern "C" void gamSetCameraMode(GamMan *, unsigned int, unsigned short, int);
 extern "C" float atan2f(float, float);
 
-extern "C" void cameraShootTwo(TskCamera *, void *arg1)
+extern "C" void cameraShootTwo(TskCamera *, void *rawParam)
 {
-    sceVu0FVECTOR v0;
-    sceVu0FVECTOR v1;
-    sceVu0FVECTOR v2;
-    sceVu0FVECTOR v3;
-    sceVu0FVECTOR v4;
-    sceVu0FVECTOR v5;
-    sceVu0FVECTOR v6;
-    sceVu0FVECTOR v7;
-    TskCameraParam1 *param = (TskCameraParam1 *)arg1;
+    sceVu0FVECTOR deltaPos;
+    sceVu0FVECTOR workVec;
+    sceVu0FVECTOR lookVec;
+    sceVu0FVECTOR posA;
+    sceVu0FVECTOR posB;
+    sceVu0FVECTOR basePos;
+    sceVu0FVECTOR baseRot;
+    sceVu0FVECTOR camRot;
+    TskCameraParam1 *param = (TskCameraParam1 *)rawParam;
     unsigned int oid0 = param->m_oid0;
     unsigned int oid1 = param->m_oid1;
     int flag = param->m_flag;
 
-    gamGetPos(&g_gamMan, oid0, v3);
-    gamGetPos(&g_gamMan, oid1, v4);
-    sceVu0SubVector(v0, v4, v3);
-    gamGetRot(&g_gamMan, oid0, v7);
-    v7[1] = atan2f(v0[0], v0[2]);
-    gamSetRot(&g_gamMan, oid0, v7);
+    gamGetPos(&g_gamMan, oid0, posA);
+    gamGetPos(&g_gamMan, oid1, posB);
+    sceVu0SubVector(deltaPos, posB, posA);
+    gamGetRot(&g_gamMan, oid0, camRot);
+    camRot[1] = atan2f(deltaPos[0], deltaPos[2]);
+    gamSetRot(&g_gamMan, oid0, camRot);
     if (flag != 0) {
-        gamGetRot(&g_gamMan, oid1, v7);
-        v7[1] = atan2f(v0[0], v0[2]) + 3.1415918f;
-        gamSetRot(&g_gamMan, oid1, v7);
+        gamGetRot(&g_gamMan, oid1, camRot);
+        camRot[1] = atan2f(deltaPos[0], deltaPos[2]) + 3.1415918f;
+        gamSetRot(&g_gamMan, oid1, camRot);
     }
-    memset(v7, 0, sizeof(v7));
-    v7[0] = -0.2f;
+    memset(camRot, 0, sizeof(camRot));
+    camRot[0] = -0.2f;
     gamSetCameraMode(&g_gamMan, 1, 0, 0);
-    gamGetPos(&g_gamMan, oid0, v5);
-    gamGetRot(&g_gamMan, oid0, v6);
+    gamGetPos(&g_gamMan, oid0, basePos);
+    gamGetRot(&g_gamMan, oid0, baseRot);
 
-    sceVu0FVECTOR v8 = { 30.0f, 0.0f, 0.0f, 1.0f };
-    float rotY = v6[1];
-    v3[0] = (cosf(rotY) * v8[0]) + (sinf(rotY) * v8[2]) + v5[0];
-    v3[1] = v8[1] + v5[1];
-    v3[2] = (-sinf(rotY) * v8[0]) + (cosf(rotY) * v8[2]) + v5[2];
+    sceVu0FVECTOR camPos = { 30.0f, 0.0f, 0.0f, 1.0f };
+    float rotY = baseRot[1];
+    posA[0] = (cosf(rotY) * camPos[0]) + (sinf(rotY) * camPos[2]) + basePos[0];
+    posA[1] = camPos[1] + basePos[1];
+    posA[2] = (-sinf(rotY) * camPos[0]) + (cosf(rotY) * camPos[2]) + basePos[2];
 
-    gamGetPos(&g_gamMan, oid1, v4);
-    v3[1] -= 160.0f;
-    v4[1] -= 160.0f;
-    sceVu0SubVector(v0, v3, v4);
-    sceVu0ScaleVector(v1, v0, 0.0f);
-    sceVu0SubVector(v4, v4, v1);
-    sceVu0Normalize(v1, v0);
-    sceVu0ScaleVector(v1, v1, -70.0f);
-    sceVu0SubVector(v8, v3, v1);
-    sceVu0SubVector(v2, v4, v8);
+    gamGetPos(&g_gamMan, oid1, posB);
+    posA[1] -= 160.0f;
+    posB[1] -= 160.0f;
+    sceVu0SubVector(deltaPos, posA, posB);
+    sceVu0ScaleVector(workVec, deltaPos, 0.0f);
+    sceVu0SubVector(posB, posB, workVec);
+    sceVu0Normalize(workVec, deltaPos);
+    sceVu0ScaleVector(workVec, workVec, -70.0f);
+    sceVu0SubVector(camPos, posA, workVec);
+    sceVu0SubVector(lookVec, posB, camPos);
 
     DogModelHit hit;
     hit.m_node = -1;
-    DogVector from(v8);
-    DogVector to(v1);
+    DogVector from(camPos);
+    DogVector toVec(workVec);
     MagSystem *sys = &g_magSystem;
-    float r = sceneCollideSegment(&sys->m_scene, &hit, &from, &to, 0);
-    if (r >= 0.0f && r <= 1.0f) {
-        sceVu0Normalize(v1, v2);
-        sceVu0ScaleVector(v1, v1, 15.0f);
-        sceVu0AddVector(v8, v8, v1);
+    float hitFrac = sceneCollideSegment(&sys->m_scene, &hit, &from, &toVec, 0);
+    if (hitFrac >= 0.0f && hitFrac <= 1.0f) {
+        sceVu0Normalize(workVec, lookVec);
+        sceVu0ScaleVector(workVec, workVec, 15.0f);
+        sceVu0AddVector(camPos, camPos, workVec);
     }
 
     DogEntityEx *sound = (DogEntityEx *)D_006FBD80.getCamera();
-    sound->setPos(v8);
-    v7[1] = atan2f(v2[0], v2[2]);
-    sound->setRot(v7);
+    sound->setPos(camPos);
+    camRot[1] = atan2f(lookVec[0], lookVec[2]);
+    sound->setRot(camRot);
 }
 
 void TskCamera::init()
@@ -188,39 +188,39 @@ int TskCamera::exec(int, int, void *)
 
 extern "C" int cameraLookStep(TskCamera *self)
 {
-    sceVu0FVECTOR v0;
-    sceVu0FVECTOR v1;
+    sceVu0FVECTOR vecA;
+    sceVu0FVECTOR vecB;
     MagSystem *sys = &g_magSystem;
     BedPad *pad = &sys->m_pad[0];
-    float dy = pad->getLeftY() * self->m_lookSpeed;
-    float dx = pad->getLeftX() * self->m_lookSpeed;
-    float x = self->m_lookPitch - dy;
-    float y;
+    float deltaY = pad->getLeftY() * self->m_lookSpeed;
+    float deltaX = pad->getLeftX() * self->m_lookSpeed;
+    float nextPitch = self->m_lookPitch - deltaY;
+    float nextYaw;
 
-    self->m_lookPitch = (x < self->m_vec30.f[0]) ? self->m_vec30.f[0]
-                  : (self->m_vec40.f[0] < x) ? self->m_vec40.f[0] : x;
+    self->m_lookPitch = (nextPitch < self->m_vec30.f[0]) ? self->m_vec30.f[0]
+                  : (self->m_vec40.f[0] < nextPitch) ? self->m_vec40.f[0] : nextPitch;
 
-    y = self->m_lookAngles[0] + dx;
-    self->m_lookAngles[0] = (y < self->m_vec30.f[1]) ? self->m_vec30.f[1]
-                     : (self->m_vec40.f[1] < y) ? self->m_vec40.f[1] : y;
+    nextYaw = self->m_lookAngles[0] + deltaX;
+    self->m_lookAngles[0] = (nextYaw < self->m_vec30.f[1]) ? self->m_vec30.f[1]
+                     : (self->m_vec40.f[1] < nextYaw) ? self->m_vec40.f[1] : nextYaw;
 
     self->m_vec70.f[0] += ((float)rand() / 2147483520.0f - 0.5f) * 0.01f;
     self->m_vec70.f[1] += ((float)rand() / 2147483520.0f - 0.5f) * 0.01f;
 
     sceVu0ScaleVectorXYZ(self->m_vec70.f, self->m_vec70.f, 0.9f);
-    sceVu0ScaleVectorXYZ(v0, self->m_vec80.f, 0.85f);
-    sceVu0ScaleVectorXYZ(v1, self->m_vec70.f, 0.1f);
-    sceVu0AddVector(self->m_vec80.f, v0, v1);
-    sceVu0ScaleVectorXYZ(v0, &self->m_lookAngles[3], 0.9f);
-    sceVu0ScaleVectorXYZ(v1, &self->m_lookPitch, 0.1f);
-    sceVu0AddVector(&self->m_lookAngles[3], v0, v1);
-    sceVu0AddVector(v0, self->m_vec20.f, &self->m_lookAngles[3]);
-    sceVu0AddVector(v0, v0, self->m_vec80.f);
+    sceVu0ScaleVectorXYZ(vecA, self->m_vec80.f, 0.85f);
+    sceVu0ScaleVectorXYZ(vecB, self->m_vec70.f, 0.1f);
+    sceVu0AddVector(self->m_vec80.f, vecA, vecB);
+    sceVu0ScaleVectorXYZ(vecA, &self->m_lookAngles[3], 0.9f);
+    sceVu0ScaleVectorXYZ(vecB, &self->m_lookPitch, 0.1f);
+    sceVu0AddVector(&self->m_lookAngles[3], vecA, vecB);
+    sceVu0AddVector(vecA, self->m_vec20.f, &self->m_lookAngles[3]);
+    sceVu0AddVector(vecA, vecA, self->m_vec80.f);
 
     DogEntityEx *sound = (DogEntityEx *)D_006FBD80.getCamera();
-    sound->m_rot.m_x = v0[0];
-    sound->m_rot.m_y = v0[1];
-    sound->m_rot.m_z = v0[2];
+    sound->m_rot.m_x = vecA[0];
+    sound->m_rot.m_y = vecA[1];
+    sound->m_rot.m_z = vecA[2];
     sound->normalizeRot();
     sound->m_dirty = 1;
     return 0;
