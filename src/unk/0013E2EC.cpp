@@ -323,7 +323,7 @@ void MagScene::sceneClearCustomMenuFadeFlag()
 void MagScene::func_0013F208()
 {
 }
-int MagScene::sceneRunPauseState()
+int MagScene::sceneRunPauseState(int, const int *, int)
 {
     BedSubMode *sub = &m_sub_mode;
     int mode = 5;

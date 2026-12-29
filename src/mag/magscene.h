@@ -615,7 +615,7 @@ public:
     int getMenuFadeInFrames(int theMenuNo) asm("getMenuFadeInFrames");
     void sceneClearCustomMenuFadeFlag() asm("sceneClearCustomMenuFadeFlag");
     void func_0013F208() asm("func_0013F208");
-    int sceneRunPauseState() asm("sceneRunPauseState");
+    int sceneRunPauseState(int, const int *, int) asm("sceneRunPauseState");
     int openSystemMessage(int theType, const int *theParam, int theA) asm("openSystemMessage");
     int isWindowOpen(int theWindowNo);
     void closeSystemMessage(int theNo) asm("closeSystemMessage");
