@@ -69,41 +69,95 @@ static float vuDot(const I3dMatrix matrix, const I3dVector vector, int lane)
     return sum;
 }
 
-static unsigned int vuProduct(void *out, const void *first, const void *second)
+// The host's unit as the PS2's: it truncates, and denormals are zero. An
+// overflow gives the greatest number, so only what comes from memory can be
+// infinite. What runs in it is a function of its own, so that no operation
+// moves out.
+struct VuFloatMode {
+#ifdef __arm__
+    unsigned int old;
+    VuFloatMode() : old(__builtin_arm_get_fpscr()) { __builtin_arm_set_fpscr((old & ~0x02C00000u) | 0x01C00000u); }
+    ~VuFloatMode() { __builtin_arm_set_fpscr(old); }
+#else
+    unsigned int old;
+    VuFloatMode() : old(_mm_getcsr()) { _mm_setcsr(0xFFC0); }
+    ~VuFloatMode() { _mm_setcsr(old); }
+#endif
+};
+
+static inline float vuFinite(float value)
 {
-    const I3dMatrix &a = *(const I3dMatrix *)first;
-    const I3dMatrix &b = *(const I3dMatrix *)second;
-    I3dMatrix result;
+    I3dFloat x;
+    x.value = value;
+    if ((x.bits & 0x7F800000u) == 0x7F800000u)
+        x.bits = (x.bits & 0x80000000u) | 0x7F7FFFFFu;
+    return x.value;
+}
+
+// In VuFloatMode. The sums are in the unit's order.
+static __attribute__((noinline)) void productInMode(I3dMatrix out, const I3dMatrix first, const I3dMatrix second)
+{
+    I3dMatrix a, result;
     for (int row = 0; row < 4; ++row)
         for (int lane = 0; lane < 4; ++lane)
-            result[row][lane] = vuDot(a, b[row], lane);
+            a[row][lane] = vuFinite(first[row][lane]);
+    for (int row = 0; row < 4; ++row) {
+        float x = vuFinite(second[row][0]), y = vuFinite(second[row][1]);
+        float z = vuFinite(second[row][2]), w = vuFinite(second[row][3]);
+        for (int lane = 0; lane < 4; ++lane)
+            result[row][lane] = a[0][lane] * x + a[1][lane] * y + a[2][lane] * z + a[3][lane] * w;
+    }
     memcpy(out, result, sizeof result);
+}
+
+static __attribute__((noinline)) void transformInMode(I3dVector out, const I3dMatrix matrix, const I3dVector vector)
+{
+    float x = vuFinite(vector[0]), y = vuFinite(vector[1]), z = vuFinite(vector[2]), w = vuFinite(vector[3]);
+    I3dVector result;
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = vuFinite(matrix[0][lane]) * x + vuFinite(matrix[1][lane]) * y
+                     + vuFinite(matrix[2][lane]) * z + vuFinite(matrix[3][lane]) * w;
+    memcpy(out, result, sizeof result);
+}
+
+// One lane of a box's eight corners, from a product (so nothing infinite): the
+// centre and then the third, second and first axis, added where the corner's
+// bit is set.
+static inline void boxCorners(float out[8], const I3dMatrix box, int lane)
+{
+    float x = box[0][lane], y = box[1][lane], z = box[2][lane], center = box[3][lane];
+    float back = center - z, front = center + z;
+    float sums[4] = {back - y, back + y, front - y, front + y};
+    for (int i = 0; i < 4; ++i) {
+        out[2 * i] = sums[i] - x;
+        out[2 * i + 1] = sums[i] + x;
+    }
+}
+
+static unsigned int vuProduct(void *out, const void *first, const void *second)
+{
+    VuFloatMode mode;
+    productInMode(*(I3dMatrix *)out, *(const I3dMatrix *)first, *(const I3dMatrix *)second);
     return 0;
 }
 
 // The two VU programs transform the box, then test opposite corners
 // against the six homogeneous clip planes. Keep their FMAC order.
-static unsigned int clipBox(const I3dMatrix projection, const I3dMatrix box, bool all)
+static __attribute__((noinline)) unsigned int clipInMode(const I3dMatrix projection, const I3dMatrix box, bool all)
 {
     I3dMatrix transformed;
-    vuProduct(transformed, projection, box);
+    float corners[4][8];
+    productInMode(transformed, projection, box);
+    for (int lane = 0; lane < 4; ++lane)
+        boxCorners(corners[lane], transformed, lane);
     unsigned int planes = all ? 0x3F : 0;
     for (int corner = 0; corner < 8; ++corner) {
-        I3dVector point;
-        for (int lane = 0; lane < 4; ++lane) {
-            float value = transformed[3][lane];
-            for (int axis = 2; axis >= 0; --axis) {
-                float offset = transformed[axis][lane];
-                value = vuAdd(value, corner & (1 << axis) ? offset : -offset);
-            }
-            point[lane] = value;
-        }
         unsigned int flags = 0;
-        float limit = fabsf(point[3]);
+        float limit = fabsf(corners[3][corner]);
         for (int axis = 0; axis < 3; ++axis) {
-            if (point[axis] > limit)
+            if (corners[axis][corner] > limit)
                 flags |= 1u << (axis * 2);
-            if (point[axis] < -limit)
+            if (corners[axis][corner] < -limit)
                 flags |= 2u << (axis * 2);
         }
         if (all)
@@ -112,6 +166,12 @@ static unsigned int clipBox(const I3dMatrix projection, const I3dMatrix box, boo
             planes |= flags;
     }
     return planes;
+}
+
+static unsigned int clipBox(const I3dMatrix projection, const I3dMatrix box, bool all)
+{
+    VuFloatMode mode;
+    return clipInMode(projection, box, all);
 }
 
 static unsigned int classifyBox(void *, const void *first, const void *second)
@@ -222,6 +282,27 @@ struct BoundsIndices {
     const unsigned short *indices;
 };
 
+static __attribute__((noinline)) void growBoundsInMode(I3dVector minimum, I3dVector maximum, const I3dMatrix bone,
+                                                       const I3dMatrix local, bool start)
+{
+    I3dMatrix box;
+    productInMode(box, bone, local);
+    if (start) {
+        memcpy(minimum, box[3], sizeof(I3dVector));
+        memcpy(maximum, box[3], sizeof(I3dVector));
+    }
+    for (int lane = 0; lane < 3; ++lane) {
+        float corners[8];
+        boxCorners(corners, box, lane);
+        for (int corner = 0; corner < 8; ++corner) {
+            if (corners[corner] < minimum[lane])
+                minimum[lane] = corners[corner];
+            if (corners[corner] > maximum[lane])
+                maximum[lane] = corners[corner];
+        }
+    }
+}
+
 static unsigned int indexedBounds(const unsigned int *args)
 {
     const I3dViewState &view = *(const I3dViewState *)i3dAddress(args[0]);
@@ -230,24 +311,10 @@ static unsigned int indexedBounds(const unsigned int *args)
     const I3dMatrix &world = *(const I3dMatrix *)i3dAddress(args[3]);
     const I3dMatrix *bones = (const I3dMatrix *)i3dAddress(args[4]);
     I3dVector minimum, maximum;
-    for (int item = 0; item < group.count; ++item) {
-        I3dMatrix box;
-        vuProduct(box, bones[map.indices[item]], group.boxes[item]);
-        if (!item) {
-            memcpy(minimum, box[3], sizeof minimum);
-            memcpy(maximum, box[3], sizeof maximum);
-        }
-        for (int corner = 0; corner < 8; ++corner) {
-            for (int lane = 0; lane < 3; ++lane) {
-                float value = box[3][lane];
-                for (int axis = 2; axis >= 0; --axis)
-                    value = vuAdd(value, corner & (1 << axis) ? box[axis][lane] : -box[axis][lane]);
-                if (value < minimum[lane])
-                    minimum[lane] = value;
-                if (value > maximum[lane])
-                    maximum[lane] = value;
-            }
-        }
+    {
+        VuFloatMode mode;
+        for (int item = 0; item < group.count; ++item)
+            growBoundsInMode(minimum, maximum, bones[map.indices[item]], group.boxes[item], item == 0);
     }
     I3dMatrix result;
     I3dVector center;
@@ -707,10 +774,8 @@ static unsigned int transformVector(void *out, const void *first, const void *se
 {
     const I3dMatrix &matrix = *(const I3dMatrix *)first;
     const I3dVector &vector = *(const I3dVector *)second;
-    I3dVector result;
-    for (int i = 0; i < 4; ++i)
-        result[i] = vuDot(matrix, vector, i);
-    memcpy(out, result, sizeof result);
+    VuFloatMode mode;
+    transformInMode(*(I3dVector *)out, matrix, vector);
     return 0;
 }
 
@@ -961,31 +1026,6 @@ struct SkinPart {
     unsigned char count;            // with two more at the end that only fill the registers
 };
 
-// The host's unit as the PS2's: it truncates, and denormals are zero. An
-// overflow gives the greatest number, so only what comes from memory can be
-// infinite. What runs in it is a function of its own, so that no operation
-// moves out.
-struct SkinFloatMode {
-#ifdef __arm__
-    unsigned int old;
-    SkinFloatMode() : old(__builtin_arm_get_fpscr()) { __builtin_arm_set_fpscr((old & ~0x02C00000u) | 0x01C00000u); }
-    ~SkinFloatMode() { __builtin_arm_set_fpscr(old); }
-#else
-    unsigned int old;
-    SkinFloatMode() : old(_mm_getcsr()) { _mm_setcsr(0xFFC0); }
-    ~SkinFloatMode() { _mm_setcsr(old); }
-#endif
-};
-
-static inline float skinInput(float value)
-{
-    I3dFloat x;
-    x.value = value;
-    if ((x.bits & 0x7F800000u) == 0x7F800000u)
-        x.bits = (x.bits & 0x80000000u) | 0x7F7FFFFFu;
-    return x.value;
-}
-
 static __attribute__((noinline)) void skinPart(SkinPad *pad, const SkinPart &part, const I3dMatrix position,
                                                const I3dMatrix normal)
 {
@@ -999,17 +1039,17 @@ static __attribute__((noinline)) void skinPart(SkinPad *pad, const SkinPart &par
 
     for (int row = 0; row < 4; ++row)
         for (int lane = 0; lane < 4; ++lane) {
-            p[row][lane] = skinInput(position[row][lane]);
-            n[row][lane] = skinInput(normal[row][lane]);
+            p[row][lane] = vuFinite(position[row][lane]);
+            n[row][lane] = vuFinite(normal[row][lane]);
         }
     for (int i = 0; i < count; ++i, ++influence) {
         unsigned int vertex = influence->offset / sizeof(I3dVector);
-        float weight = skinInput(influence->weight);
+        float weight = vuFinite(influence->weight);
         const float *in = pad->positions[vertex];
-        float x = skinInput(in[0]) * weight, y = skinInput(in[1]) * weight;
-        float z = skinInput(in[2]) * weight, w = skinInput(in[3]) * weight;
+        float x = vuFinite(in[0]) * weight, y = vuFinite(in[1]) * weight;
+        float z = vuFinite(in[2]) * weight, w = vuFinite(in[3]) * weight;
         in = pad->normals[vertex];
-        float nx = skinInput(in[0]) * weight, ny = skinInput(in[1]) * weight, nz = skinInput(in[2]) * weight;
+        float nx = vuFinite(in[0]) * weight, ny = vuFinite(in[1]) * weight, nz = vuFinite(in[2]) * weight;
         float *toPosition = pad->skinnedPositions[vertex], *toNormal = pad->skinnedNormals[vertex];
         I3dVector newPosition, newNormal;
 
@@ -1102,7 +1142,7 @@ static unsigned int skinWithMatrices(const unsigned int *args)
     const I3dMatrix *normals = (const I3dMatrix *)i3dAddress(args[6]);
     SkinPad *pad = skinBegin(args);
     {
-        SkinFloatMode mode;
+        VuFloatMode mode;
         for (unsigned int i = 0; i < count; ++i) {
             const SkinPart &part = *(const SkinPart *)i3dAddress(entry[i].m_unk0);
             skinPart(pad, part, positions[part.matrix], normals[part.matrix]);
@@ -1189,9 +1229,9 @@ static __attribute__((noinline)) void skinBone(SkinPad *pad, const SkinPart &par
 
     for (int row = 0; row < 4; ++row)
         for (int lane = 0; lane < 4; ++lane) {
-            float sum = skinInput(bone[0][lane]) * skinInput(bind[row][0]);
+            float sum = vuFinite(bone[0][lane]) * vuFinite(bind[row][0]);
             for (int axis = 1; axis < 4; ++axis)
-                sum += skinInput(bone[axis][lane]) * skinInput(bind[row][axis]);
+                sum += vuFinite(bone[axis][lane]) * vuFinite(bind[row][axis]);
             position[row][lane] = sum;
         }
     for (int row = 0; row < 3; ++row) {
@@ -1215,7 +1255,7 @@ static unsigned int skinWithBones(const unsigned int *args)
     const unsigned short *indices = (const unsigned short *)i3dAddress(args[7]);
     SkinPad *pad = skinBegin(args);
     {
-        SkinFloatMode mode;
+        VuFloatMode mode;
         for (unsigned int i = 0; i < count; ++i) {
             const SkinPart &part = *(const SkinPart *)i3dAddress(entry[i].m_unk0);
             skinBone(pad, part, bones[indices[part.matrix]], binds[part.matrix]);
@@ -1753,7 +1793,7 @@ static unsigned int interpolatePose(const unsigned int *args)
         decode[1] = (unsigned int)(key + (unitScale ? 2 : 3));
         singleKey(decode);
     }
-    SkinFloatMode mode;
+    VuFloatMode mode;
     blendKeys(out, frames, flags, unitScale, weight.value);
     return 0;
 }
@@ -2080,7 +2120,7 @@ static unsigned int blendPosture(const unsigned int *args)
     I3dFloat weight;
     weight.bits = args[3];
     I3dVector result[3];
-    SkinFloatMode mode;
+    VuFloatMode mode;
     interpolateRotation(result[1], a[1], b[1], weight.value, true);
     interpolateLinear(result[0], a[0], b[0], weight.value);
     interpolateLinear(result[2], a[2], b[2], weight.value);
@@ -2707,7 +2747,7 @@ static unsigned int emitStrip(const unsigned int *args)
     } else {
         vuProduct(matrix, view.m_projMatrix, view.m_viewMatrix);
     }
-    SkinFloatMode mode;
+    VuFloatMode mode;
     for (int i = 1; i < count; ++i) {
         if (hidden && hidden[i])
             continue;
