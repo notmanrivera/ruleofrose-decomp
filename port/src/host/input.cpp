@@ -274,6 +274,8 @@ struct Finger {
     SDL_TouchID panel;
     SDL_FingerID id;
     uint16_t bit;
+    bool front;
+    Uint64 since;
 };
 static std::vector<Finger> g_fingers_down;
 
@@ -294,7 +296,7 @@ static bool touch_press(const SDL_TouchFingerEvent &f)
     const auto at = std::find_if(g_fingers_down.begin(), g_fingers_down.end(), [&f](const Finger &d) { return d.panel == f.touchID && d.id == f.fingerID; });
     if (f.type == SDL_EVENT_FINGER_DOWN && at == g_fingers_down.end()) {
         const uint16_t bit = touch_button(f.x, f.y, front);
-        g_fingers_down.push_back({f.touchID, f.fingerID, bit});
+        g_fingers_down.push_back({f.touchID, f.fingerID, bit, front, f.timestamp});
         static uint16_t told[2];
         if (bit && !(told[front] & bit)) {
             told[front] |= bit;
@@ -312,6 +314,22 @@ uint16_t touch_buttons()
     for (const Finger &f : g_fingers_down)
         bits |= f.bit;
     return bits;
+}
+
+// The options, by touch: both lower corners in front, pressed together. Not behind, where the hands
+// that hold a PS Vita rest, nor a thumb that comes beside one that has been there for a while.
+bool touch_menu()
+{
+    const Finger *left = nullptr, *right = nullptr;
+    for (const Finger &f : g_fingers_down) {
+        if (f.front && f.bit == 0x0002)
+            left = &f;
+        if (f.front && f.bit == 0x0004)
+            right = &f;
+    }
+    if (!left || !right)
+        return false;
+    return (left->since > right->since ? left->since - right->since : right->since - left->since) < SDL_MS_TO_NS(300);
 }
 
 // Slides go step by step, as the pad's directions do; taps confirm (on the

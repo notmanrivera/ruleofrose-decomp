@@ -633,8 +633,8 @@ void video_frame(const char *who)
                     input_tap(bits);
                 else if (g_renderer)
                     run_options();
-            } else if (g_renderer && e.type == SDL_EVENT_FINGER_DOWN && (touch_buttons() & 0x0006) == 0x0006) {
-                run_options();          // L3 and R3, as on a pad
+            } else if (g_renderer && e.type == SDL_EVENT_FINGER_DOWN && touch_menu()) {
+                run_options();
             }
             break;
         default:

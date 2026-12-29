@@ -68,6 +68,7 @@ As on the PS2. The Vita lacks four of them, and they are places to touch:
 
 Hold the finger there as you would hold the button. If the camera changes by itself, a finger is resting on the panel behind:
 put `--touch-buttons front` in `options.txt` (see below), and only the screen has them.
+Both lower corners of the screen, touched at the same moment, open the menu of the improvements.
 
 ## If something else happens
 

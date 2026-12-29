@@ -269,6 +269,7 @@ uint32_t input_finger(const SDL_Event &e);   // of a touch screen: the buttons i
 const uint32_t FINGER_MENU = 1u << 31;
 enum { TOUCH_FRONT = 1, TOUCH_BACK = 2 };
 uint16_t touch_buttons();                    // held now on the touch panels (--touch-buttons)
+bool touch_menu();                          // both lower corners in front, pressed together: the options
 void input_tap(uint32_t bits);   // presses them for a moment, after those before
 bool input_photo();              // the photo mode is on
 std::string input_photo_help();  // its keys, or empty
