@@ -243,8 +243,8 @@ ClrMain::~ClrMain()
 
 extern "C" void think__7ClrMain(ClrMain *self)
 {
-    int temp_v0;
-    int temp_v1;
+    int isAhead;
+    int ahead;
 
     if ((self->m_thinkEnable != 0) && (self->m_actionDone != 0) && (self->m_nextState == -1)) {
         if ((self->m_condFlags[13] != 0) && (func_0014E364() != 0)) {
@@ -262,10 +262,10 @@ extern "C" void think__7ClrMain(ClrMain *self)
         if ((self->m_condFlags[9] != 0) && (func_0014E384(self) != 0)) {
             self->m_nextState = 9;
         }
-        temp_v1 = clrCheckAhead(self);
+        ahead = clrCheckAhead(self);
         if (self->m_isAhead != 0) {
-            temp_v0 = (unsigned char)(self->m_isAhead = temp_v1);
-            if (temp_v0 == 0) {
+            isAhead = (unsigned char)(self->m_isAhead = ahead);
+            if (isAhead == 0) {
                 if (self->m_condFlags[2] != 0) {
                     self->m_nextState = 2;
                 }
@@ -292,8 +292,8 @@ extern "C" void think__7ClrMain(ClrMain *self)
                 }
             }
         } else {
-            temp_v0 = (unsigned char)(self->m_isAhead = temp_v1);
-            if (temp_v0 != 0) {
+            isAhead = (unsigned char)(self->m_isAhead = ahead);
+            if (isAhead != 0) {
                 if (self->m_condFlags[0] != 0) {
                     self->m_nextState = 0;
                 }
@@ -356,32 +356,32 @@ void ClrMain::execState()
 int ClrMain::enterState()
 {
     ClrMain *self = this;
-    int v;
+    int curState;
     EmyOut *obj;
-    EmyVtblEntry *vt;
-    register const _tagEnemyTransition *e8 PS2_REG("$3");
+    EmyVtblEntry *vtbl;
+    register const _tagEnemyTransition *transTable PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
-    register int v2 PS2_REG("$2");
+    register int stateIdx PS2_REG("$2");
     int i;
 
-    v = self->m_curState;
-    if (v != 0) {
-        if (v >= 0) {
-            if (v < 6) {
-                char *slot = (char *)((v * 4) + (int)self);
+    curState = self->m_curState;
+    if (curState != 0) {
+        if (curState >= 0) {
+            if (curState < 6) {
+                char *slot = (char *)((curState * 4) + (int)self);
                 obj = ((ClrMain *)slot)->m_outs[0];
                 self->m_curOut = obj;
-                vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(char *))vt->m_pfn)((char *)obj + vt->m_delta);
+                vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(char *))vtbl->m_pfn)((char *)obj + vtbl->m_delta);
             }
         }
     }
     i = 0;
-    e8 = self->m_stateTable;
-    count = e8->m_count;
-    v2 = self->m_curState;
-    base = e8->m_table + (v2 * count);
+    transTable = self->m_stateTable;
+    count = transTable->m_count;
+    stateIdx = self->m_curState;
+    base = transTable->m_table + (stateIdx * count);
     for (; i < count; i++) {
         if (base[i] != 0) {
             self->m_condFlags[i] = 1;
@@ -453,18 +453,18 @@ extern "C" int func_0014E384(ClrMain *self)
 
 extern "C" int clrCheckAhead(ClrMain *self)
 {
-    int var_a1;
+    int pcOid;
 
-    var_a1 = 0;
+    pcOid = 0;
     if (D_007A3350 != 0) {
-        var_a1 = D_007A3350->m_oid;
+        pcOid = D_007A3350->m_oid;
     }
-    return emyIsNearAhead(0.0f, 2.356194317340851f, 1, var_a1, (ACHRstat *)self->m_objStat);
+    return emyIsNearAhead(0.0f, 2.356194317340851f, 1, pcOid, (ACHRstat *)self->m_objStat);
 }
 
 extern "C" int clrAddDmg(ClrMain *self, float *pos, int delay, int duration, int kind, float radius)
 {
-    int ret = -1;
+    int slotIdx = -1;
     int pass;
 
     for (pass = 0; pass < 2; pass++) {
@@ -490,20 +490,20 @@ extern "C" int clrAddDmg(ClrMain *self, float *pos, int delay, int duration, int
                 if (i + 1 >= 0x40) {
                     self->m_dmgCursor = 0;
                 }
-                ret = i;
+                slotIdx = i;
                 break;
             }
         }
-        if (ret >= 0) {
+        if (slotIdx >= 0) {
             break;
         }
     }
-    return ret;
+    return slotIdx;
 }
 
 extern "C" int clrStepDmgList(ClrMain *self)
 {
-    int ret = 0;
+    int hitMask = 0;
     unsigned int pcOid = g_gamMan.getPCPtr() ? g_gamMan.getPCPtr()->getOID() : 0;
     unsigned int dogOid = g_gamMan.getDogPtr() ? g_gamMan.getDogPtr()->getOID() : 0;
 
@@ -527,24 +527,24 @@ extern "C" int clrStepDmgList(ClrMain *self)
                     self->m_dmgList[i].m_duration--;
                 }
                 if (emyPointsHit(&self->m_dmgList[i].m_pos, 1, pcOid, self->m_dmgList[i].m_radius) == 1) {
-                    ret = 1;
+                    hitMask = 1;
                     self->m_dmgList[i].m_active = 0;
                 }
                 if (emyPointsHit(&self->m_dmgList[i].m_pos, 1, dogOid, self->m_dmgList[i].m_radius) == 1) {
-                    ret = 2;
+                    hitMask = 2;
                     self->m_dmgList[i].m_active = 0;
                 }
             }
         }
     }
 
-    if (ret & 1) {
+    if (hitMask & 1) {
         damageHit(0xB, self->m_id, 0, 0, 0x32, pcOid, 0);
     }
-    if (ret & 2) {
+    if (hitMask & 2) {
         damageHit(0xB, self->m_id, 0, 0, 0x32, dogOid, 0);
     }
-    return ret;
+    return hitMask;
 }
 
 void ClrOutUp::enter()
@@ -556,7 +556,7 @@ void ClrOutUp::enter()
 int ClrOutUp::exec()
 {
     ClrOutUp *self = this;
-    int ret = -1;
+    int nextState = -1;
     ClrMain *owner = (ClrMain *)self->m_owner;
 
     switch (owner->m_phase) {
@@ -570,15 +570,15 @@ int ClrOutUp::exec()
         break;
     case 7:
         if (clrUpStep(self, 0) == 1) {
-            ClrMain *o;
+            ClrMain *clrOwner;
             ((ClrMain *)self->m_owner)->m_phase = 0;
-            ret = 0xD;
-            o = (ClrMain *)self->m_owner;
-            o->m_unk26C = utlRandRange(0x1E, 0x96);
+            nextState = 0xD;
+            clrOwner = (ClrMain *)self->m_owner;
+            clrOwner->m_unk26C = utlRandRange(0x1E, 0x96);
         }
         break;
     }
-    return ret;
+    return nextState;
 }
 
 void ClrOutUp::exit()
@@ -588,16 +588,16 @@ void ClrOutUp::exit()
 
 static inline int ClrAnimDone(GamMan *world, EmyOut *obj)
 {
-    int r = gamIsMotionDone(world, obj->m_id);
-    if (r) {
+    int done = gamIsMotionDone(world, obj->m_id);
+    if (done) {
         obj->m_owner->m_actionDone = 1;
     }
-    return r;
+    return done;
 }
 
 extern "C" int clrUpStep(ClrOutUp *self, int reset)
 {
-    int ret = 0;
+    int done = 0;
 
     self->m_owner->setThinkEnable(0);
     gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
@@ -631,7 +631,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
             emyPlayMotion(self, 1, 0x100);
             self->m_step = 2;
             self->m_timer = 0.0f;
-            ret = 1;
+            done = 1;
         }
         objSetPos((ObjStat *)self->m_objStat, self->m_pos);
         break;
@@ -648,7 +648,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
         self->m_step = 9999;
         break;
     case 9999:
-        ret = 1;
+        done = 1;
         break;
     }
     if (self->m_hitLocked == 1) {
@@ -660,7 +660,7 @@ extern "C" int clrUpStep(ClrOutUp *self, int reset)
             self->m_hitLocked = 1;
         }
     }
-    return ret;
+    return done;
 }
 
 void ClrOutDeathUp::enter()
@@ -708,10 +708,10 @@ int ClrOutDeathUp::exec()
         gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);
         gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         if (clrDeathUpStep(self, 0) == 1) {
-            ClrMain *o;
+            ClrMain *owner;
             ((ClrMain *)self->m_owner)->m_phase = 0;
-            o = (ClrMain *)self->m_owner;
-            o->m_unk26C = utlRandRange(0x1E, 0x96);
+            owner = (ClrMain *)self->m_owner;
+            owner->m_unk26C = utlRandRange(0x1E, 0x96);
         }
         break;
     }
@@ -725,7 +725,7 @@ void ClrOutDeathUp::exit()
 
 extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset)
 {
-    int ret = 0;
+    int done = 0;
 
     self->m_owner->setThinkEnable(0);
     gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
@@ -744,17 +744,17 @@ extern "C" int clrDeathUpStep(ClrOutDeathUp *self, int reset)
             self->m_pos[1] = -347.345977783203125f;
             emyPlayMotion(self, 1, 0x100);
             self->m_step = 2;
-            ret = 1;
+            done = 1;
         }
         objSetPos((ObjStat *)self->m_objStat, self->m_pos);
         break;
     case 2:
         self->m_step = 9999;
     case 9999:
-        ret = 1;
+        done = 1;
         break;
     }
-    return ret;
+    return done;
 }
 
 void ClrOutMove::enter()
@@ -775,7 +775,7 @@ extern "C" void clrFallSplash(ClrOutMove *);
 int ClrOutMove::exec()
 {
     ClrOutMove *self = this;
-    int ret = -1;
+    int nextState = -1;
 
     switch (((ClrMain *)self->m_owner)->m_phase) {
     case 0: {
@@ -845,19 +845,19 @@ int ClrOutMove::exec()
         break;
     case 5:
         sndSeStop(&g_sndMan, self->m_seHandle);
-        ret = 0xD;
+        nextState = 0xD;
         break;
     case 6:
     case 7:
         break;
     case 8:
         ((ClrMain *)self->m_owner)->m_phase = 5;
-        ret = 0xD;
+        nextState = 0xD;
         break;
     default:
         break;
     }
-    return ret;
+    return nextState;
 }
 
 void ClrOutMove::exit()
@@ -891,7 +891,7 @@ extern "C" int clrMoveTurnToPc(ClrOutMove *self, int)
 extern "C" int objIsNear(unsigned int, unsigned int, float);
 extern "C" int clrFallStep(ClrOutMove *self, int reset)
 {
-    int ret = 0;
+    int done = 0;
 
     if (reset == 1) {
         self->m_step = 0;
@@ -922,9 +922,9 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
     }
     case 1: {
         objGetPos((ObjStat *)self->m_objStat, self->m_pos);
-        float t = self->m_timer;
-        float a = t * 0.8f;
-        self->m_pos[1] = self->m_basePos[1] + a * a + t + 1.0f;
+        float elapsed = self->m_timer;
+        float accel = elapsed * 0.8f;
+        self->m_pos[1] = self->m_basePos[1] + accel * accel + elapsed + 1.0f;
         self->m_timer += 1.0f;
         if ((int)self->m_timer % 3 == 0) {
             objPlayMotionPlain(self->m_effId, 2, -1, 0, 0.016666666f, 32769.0f, 0);
@@ -961,15 +961,15 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
         if (ClrAnimDone(&g_gamMan, self)) {
             self->m_hit0 = 0;
             self->m_step = 9999;
-            ret = 1;
+            done = 1;
             emyPlayMotion(self, 1, 0x100);
         }
         break;
     case 9999:
-        ret = 1;
+        done = 1;
         break;
     }
-    return ret;
+    return done;
 }
 
 extern "C" void clrFallSplash(ClrOutMove *self)
@@ -1040,7 +1040,7 @@ static inline float ClrInFrame(int cur, int start, int end)
 int ClrOutAtk::exec()
 {
     ClrOutAtk *self = this;
-    int ret = -1;
+    int nextState = -1;
 
     switch (self->m_step) {
     case 1:
@@ -1051,7 +1051,7 @@ int ClrOutAtk::exec()
         if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
-            ret = clrAtkPick(self, 0);
+            nextState = clrAtkPick(self, 0);
         }
         break;
     case 2:
@@ -1066,12 +1066,12 @@ int ClrOutAtk::exec()
         if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
-            ret = clrAtkPick(self, 0);
+            nextState = clrAtkPick(self, 0);
         }
         if (self->m_owner->m_flags30 & 1) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
-            ret = clrAtkPick(self, 0);
+            nextState = clrAtkPick(self, 0);
             self->m_lastAtk = self->m_curAtk;
         }
         break;
@@ -1087,7 +1087,7 @@ int ClrOutAtk::exec()
         if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
             self->m_owner->setThinkEnable(0);
             gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
-            ret = clrAtkPick(self, 0);
+            nextState = clrAtkPick(self, 0);
         } else {
             self->m_chargeTimer++;
             clrAtkTrail(self);
@@ -1099,9 +1099,9 @@ int ClrOutAtk::exec()
             gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
         }
         if (taskIsAlive(&g_gamTaskMan, ((ACHRstat *)self->m_objStat)->m_actionTaskID) == 0) {
-            ret = clrAtkPick(self, 0);
+            nextState = clrAtkPick(self, 0);
         } else if (ClrAnimDone(&g_gamMan, self)) {
-            ret = clrAtkPick(self, 0);
+            nextState = clrAtkPick(self, 0);
         }
         break;
     case 5: {
@@ -1143,7 +1143,7 @@ int ClrOutAtk::exec()
             gamSetObjFlag(&g_gamMan, self->m_id, 0x40);
             gamClearObjFlag(&g_gamMan, self->m_id, 0x10000000);
             gamClearObjFlag(&g_gamMan, self->m_id, 0x400);
-            ret = clrAtkPick(self, 0);
+            nextState = clrAtkPick(self, 0);
         }
         break;
     }
@@ -1151,7 +1151,7 @@ int ClrOutAtk::exec()
         break;
     }
     func_00150A1C(self, 1);
-    return ret;
+    return nextState;
 }
 
 #include "unk/TskAttack.h"
@@ -1182,11 +1182,11 @@ extern "C" int clrAtkPick(ClrOutAtk *self, int flag)
     }
 
 select_atk:
-    int r = utlRandRange(0, 99);
+    int roll = utlRandRange(0, 99);
     int atk;
-    if (r < 40) {
+    if (roll < 40) {
         atk = 20;
-    } else if (r < 80) {
+    } else if (roll < 80) {
         atk = 18;
     } else {
         atk = 19;
@@ -1333,22 +1333,22 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
     if (g_clrTrailIdx == 1 || g_clrTrailIdx == 4 || g_clrTrailIdx == 7) {
         int node2 = (&D_006FBD80)->getActor(actorId)->getNodeIndexByName("p_gero3");
         if (node2 >= 0) {
-            float y = -3.0f;
-            float g = 1.0f;
-            float b = 1.0f;
-            float r = 1.0f;
+            float posY = -3.0f;
+            float green = 1.0f;
+            float blue = 1.0f;
+            float red = 1.0f;
             actor->vfunc17(mat1, node2);
             if (mat1[3][0] > -380.0f && mat1[3][0] < -190.0f && mat1[3][2] > -15.0f && mat1[3][2] < 15.0f) {
-                y = -65.0f;
+                posY = -65.0f;
             }
             param1.m_kind = 0xC;
             param1.m_delay = 0xA;
             param1.m_pos[0] = mat1[3][0];
-            param1.m_pos[1] = y;
+            param1.m_pos[1] = posY;
             param1.m_pos[2] = mat1[3][2];
-            param1.m_col[0] = r;
-            param1.m_col[1] = g;
-            param1.m_col[2] = b;
+            param1.m_col[0] = red;
+            param1.m_col[1] = green;
+            param1.m_col[2] = blue;
             param1.m_col[3] = 0.5f;
             param1.m_scale = 100.0f;
             param1.m_dur = 0xC8;
@@ -1364,7 +1364,7 @@ extern "C" int clrAtkGetPcSide(ClrOutAtk *self)
     float targetPos[4];
     char *actor;
     float yaw;
-    register int ret PS2_REG("$2");
+    register int side PS2_REG("$2");
 
     actor = (char *)&D_006FE6A0[gamGetChrID(&g_gamMan, self->m_id)];
     emyOutGetPos(self, selfPos);
@@ -1378,13 +1378,13 @@ extern "C" int clrAtkGetPcSide(ClrOutAtk *self)
         yaw = (float)((double)yaw - 6.28318530717958647692);
     }
     if ((double)yaw < (3.14159265358979323846 / 3.0) && (double)yaw > (-3.14159265358979323846 / 3.0)) {
-        ret = 0;
+        side = 0;
     } else if (yaw > 0.0f) {
-        ret = 2;
+        side = 2;
     } else {
-        ret = 1;
+        side = 1;
     }
-    return ret;
+    return side;
 }
 
 static inline void ClrGetBonePos(unsigned int id, const char *name, float *out)
