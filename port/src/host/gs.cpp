@@ -1629,6 +1629,7 @@ static void settle(Range r, bool stays = false)
                 try_save(r);
             saved = true;
             later_write(b, g_later[who]);
+            sent(SENT_PUT, 1);
             if (!stays)
                 own(b, 0);
         }
@@ -1799,6 +1800,7 @@ static bool move_blocks()
     }
     try_save(b);
     g_hw_time++;
+    sent(SENT_MOVED, w / 8 * (h / 8));
     uint16_t last = 0, there = 0;           // whose the block before was, and what it is called where it goes
     for (uint32_t y = 0; y < h; y += 8)
         for (uint32_t x = 0; x < w; x += 8) {

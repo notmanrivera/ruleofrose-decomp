@@ -69,14 +69,11 @@ inline PictureSum picture_sum(const void *data, uint32_t qwords)
 // Of the thread that sends alone.
 class Pictures {
 public:
-    struct Counts { uint64_t asked = 0, bytes = 0, copied = 0, copied_bytes = 0; } counts;
     // The copy of these words; `made`: there was none.
     PictureRef of(const uint32_t *p, uint32_t qwords, size_t most, bool &made)
     {
         const PictureSum sum = picture_sum(p, qwords);
         const size_t bytes = (size_t)qwords * 16;
-        counts.asked++;
-        counts.bytes += bytes;
         Kept &k = m_kept[(uint64_t)sum.v[1] << 32 | sum.v[0]];
         k.used = ++m_turn;
         made = !k.picture || !(k.picture->sum == sum) || k.picture->words.size() != bytes / 4;
@@ -89,8 +86,6 @@ public:
         fresh->words.assign(p, p + bytes / 4);
         const PictureRef now = k.picture = std::move(fresh);
         m_bytes += bytes;
-        counts.copied++;
-        counts.copied_bytes += bytes;
         if (m_bytes > most)
             drop(most / 4 * 3);
         return now;

@@ -519,7 +519,7 @@ static void spent_report(long vsyncs)
 {
     struct Now {
         uint64_t in[SPENT_THREADS][SPENT_PARTS], processor[SPENT_THREADS], looks;
-        uint32_t i3d;
+        uint32_t i3d, sent[SENT_PARTS];
     };
     static Now was;
     Now now = {};
@@ -531,6 +531,8 @@ static void spent_report(long vsyncs)
         now.looks += s.looks;
     }
     now.i3d = g_spent_i3d;
+    for (int p = 0; p < SENT_PARTS; p++)
+        now.sent[p] = g_sent[p];
     const auto each = [&](uint64_t a, uint64_t b) { return a > b ? (double)(a - b) / 1000 / (double)vsyncs : 0.0; };
     static const char *const kPart[SPENT_PARTS] = {"nothing to do", "waiting for another thread", "waiting for the chip", "the game's own code", "i3d and its interpreter",
         "decoding films", "their colours", "sound", "disc", "copying what goes to the GS", "the window's events and pads", "showing the picture", "waiting for a vsync", "paused", "VIF1 and VU1", "GIF and GS",
@@ -578,6 +580,13 @@ static void spent_report(long vsyncs)
         const double looks = (double)(now.looks - was.looks) / (double)vsyncs;
         log("time: a processor's ms each vsync: %s; %.0f calls of i3d; %.0f looks at the clock, %.2f ms", processor.empty() ? "not known here" : processor.c_str(),
             (double)(now.i3d - was.i3d) / (double)vsyncs, looks, looks * look / 1000);
+    }
+    if (vsyncs > 0 && now.sent[SENT_COPIED] != was.sent[SENT_COPIED]) {
+        double n[SENT_PARTS];
+        for (int p = 0; p < SENT_PARTS; p++)
+            n[p] = (double)(uint32_t)(now.sent[p] - was.sent[p]) / (double)vsyncs;
+        log("time: sent each vsync: %.0f KB copied; %.1f pictures of %.0f KB by reference, %.2f of %.1f KB new; put into the GS's memory %.0f KB, moved in it %.0f",
+            n[SENT_COPIED] / 64, n[SENT_PICTURES], n[SENT_TEXELS] / 64, n[SENT_NEW], n[SENT_NEW_TEXELS] / 64, n[SENT_PUT] / 4, n[SENT_MOVED] / 4);
     }
     was = now;
 }

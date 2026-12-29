@@ -102,6 +102,21 @@ inline std::atomic<uint32_t> g_spent_i3d;   // calls of it
 enum { SPENT_I3D_OF = 7 };
 inline bool g_spent_i3d_now;
 
+// How much was there to do, since the start. Sizes in quadwords (16 bytes).
+enum SentPart {
+    SENT_COPIED,            // of the DMA's chains
+    SENT_PICTURES, SENT_TEXELS,         // by reference (picture.h), and how much
+    SENT_NEW, SENT_NEW_TEXELS,          // of those, not seen before
+    SENT_PUT,               // blocks of 256 bytes of them that did go into the GS's memory
+    SENT_MOVED,             // blocks moved inside it
+    SENT_PARTS
+};
+inline std::atomic<uint32_t> g_sent[SENT_PARTS];
+inline void sent(SentPart what, uint32_t n)         // each by one thread alone
+{
+    g_sent[what].store(g_sent[what].load(std::memory_order_relaxed) + n, std::memory_order_relaxed);
+}
+
 // First thing in a thread that is counted.
 inline void spent_begin(int thread, int part)
 {

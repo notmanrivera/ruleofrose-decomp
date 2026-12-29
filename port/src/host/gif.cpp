@@ -865,6 +865,10 @@ void dma_chain(int channel, uint32_t tag, bool tte)
                 job.packets.push_back(Packet{0, (uint32_t)data.size(), qwc, from, (int32_t)job.pictures.size()});
                 job.pictures.push_back(g_pictures.of(p, qwc, 4 * Stage::limit, made));
                 job.more += made ? 16 * qwc : 0;
+                sent(SENT_PICTURES, 1);
+                sent(SENT_TEXELS, qwc);
+                sent(SENT_NEW, made);
+                sent(SENT_NEW_TEXELS, made ? qwc : 0);
                 if (last)
                     break;
                 tag = next;
@@ -879,6 +883,7 @@ void dma_chain(int channel, uint32_t tag, bool tte)
         tag = next;
     }
     usual[channel] = data.size();
+    sent(SENT_COPIED, (uint32_t)data.size() / 4);
     if (channel == 1) {
         job.run = [](Job &j) {
             g_smooth.whole = g_smooth.on;
