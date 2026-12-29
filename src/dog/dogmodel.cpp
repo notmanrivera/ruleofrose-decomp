@@ -285,9 +285,9 @@ float DogModel::collide(DogModelHit *theHit, const float *theFrom, const float *
     theHit->m_pos.m_w = -1.0f;
     query.m_nodeFunc = 0;
     query.m_user = theHit;
-
-
-
+#ifndef TARGET_PS2
+    query.m_group = -1;        // never set: a negative one loses the hit
+#endif
 
 
 
@@ -374,9 +374,9 @@ float DogModel::collideSphere(DogModelHit *theHit, const float *thePos, float th
     theHit->m_pos.m_w = -1.0f;
     query.m_nodeFunc = 0;
     query.m_user = theHit;
-
-
-
+#ifndef TARGET_PS2
+    query.m_group = -1;        // never set: a negative one loses the hit
+#endif
 
     ASSERT(nNode <= 64);
     for (int i = 0; i < nNode; i++) {
@@ -462,9 +462,9 @@ float DogModel::getGroundY(const float *theFrom, const float *theTo)
     ASSERT(ng >= 0);
     hit.m_node = -1;
     hit.m_pos.m_w = -1.0f;
-
-
-
+#ifndef TARGET_PS2
+    query.m_unk20 = 0;         // never set: only the group asked for
+#endif
     ASSERT(nNode <= 64);
     for (int i = 0; i < nNode; i++) {
         i3dVuIdentityMatrix(mat[i]);
