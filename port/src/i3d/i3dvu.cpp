@@ -1668,6 +1668,13 @@ static void interpolateRotation(I3dVector out, const I3dVector first, const I3dV
         out[i] = vuMul(out[i], scale);
 }
 
+static void func_0022FC38(I3dVector out, const I3dVector a, const I3dVector b, float weight)
+{
+    interpolateRotation(out, a, b, weight, true);
+}
+
+static const I3dRotationKernel rotation2FC38(0x0022FC38, func_0022FC38);
+
 extern const I3dMatrix D_00303A80;
 
 static void interpolateVector(I3dVector out, const I3dVector a, const I3dVector b,
@@ -1703,8 +1710,10 @@ static __attribute__((noinline)) void blendKeys(I3dVector *out, const I3dVector 
                       weight, flags & 15);
     int rotation = (flags >> 4) & 15;
     if (rotation == 1 || rotation == 2) {
-        interpolateRotation(out[1], frames[0][1], frames[1][1], weight, rotation == 1);
-        if (rotation == 2) {
+        if (rotation == 1) {
+            rotation2FC38.run(out[1], frames[0][1], frames[1][1], weight);
+        } else {
+            interpolateRotation(out[1], frames[0][1], frames[1][1], weight, false);
             I3dVector tangent;
             interpolateRotation(tangent, frames[2][1], frames[3][1], weight, false);
             float blend = vuMul(vuAdd(weight, weight), vuAdd(1.0f, -weight));

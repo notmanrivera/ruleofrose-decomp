@@ -75,4 +75,13 @@ struct I3dWideKernel {
 
 void *i3dAddress(unsigned int address);
 
+// The interpolation helper takes its inputs in VU registers. Its caller
+// supplies the same weight in f12 and vf3.x, and reads the result in vf1.
+struct I3dRotationKernel {
+    unsigned int address;
+    void (*compute)(float *, const float *, const float *, float);
+    I3D_METHOD I3dRotationKernel(unsigned int, void (*)(float *, const float *, const float *, float));
+    I3D_METHOD void run(float *, const float *, const float *, float) const;
+};
+
 #endif

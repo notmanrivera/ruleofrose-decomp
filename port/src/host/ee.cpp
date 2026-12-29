@@ -59,6 +59,7 @@ static bool g_ready;
 static Vu g_vu0;
 static const I3dKernel *native[(kEnd - kStart) / 4];
 static const I3dWideKernel *wide[(kEnd - kStart) / 4];
+static const I3dRotationKernel *rotation;
 static bool useNative;
 static uint64_t checked[(kEnd - kStart) / 4];
 static void checkRandomInputs();
@@ -70,6 +71,9 @@ static Counts *profile;
 
 void ee_profile_report()
 {
+    if (i3dChecking && rotation)
+        log("EE verified %08X: %llu game calls exact", rotation->address,
+            (unsigned long long)checked[(rotation->address - kStart) / 4]);
     if (i3dChecking)
         for (const I3dKernel *kernel : native)
             if (kernel)
@@ -870,6 +874,12 @@ static void run(Cpu &c, bool original = false)
             continue;
         }
         const I3dKernel *kernel = native[(pc - kStart) / 4];
+        if (rotation && pc == rotation->address && useNative && !original) {
+            rotation->run(g_vu0.vf[1].f, g_vu0.vf[1].f, g_vu0.vf[2].f, c.f[12]);
+            c.pc = c.r[31].w[0];
+            entry = false;
+            continue;
+        }
         const I3dWideKernel *extended = wide[(pc - kStart) / 4];
         if (extended && useNative && !original) {
             unsigned args[8];
@@ -1028,6 +1038,26 @@ static void checkRandomInputs()
         randomCheck = false;
         log("EE %08X: 1024 random cases exact", kernel->address);
     }
+    if (rotation) {
+        randomCheck = true;
+        FloatMode mode;
+        for (unsigned test = 0; test < 1024; ++test) {
+            VuReg operands[2], result;
+            for (VuReg &q : operands) {
+                float length = 0;
+                for (float &v : q.f) {
+                    seed = 1664525u * seed + 1013904223u;
+                    v = (int)(seed >> 16) / 32768.0f - 1.0f;
+                    length += v * v;
+                }
+                for (float &v : q.f)
+                    v /= sqrtf(length);
+            }
+            rotation->run(result.f, operands[0].f, operands[1].f, (test % 257) / 256.0f);
+        }
+        randomCheck = false;
+        log("EE %08X: 1024 random cases exact", rotation->address);
+    }
 }
 
 }  // namespace ror
@@ -1059,6 +1089,41 @@ static Cpu interpret(unsigned address, const unsigned *args, int count, int floa
 unsigned int i3dOriginal(unsigned int address, const unsigned int *args)
 {
     return interpret(address, args, 8, -1, false).r[2].w[0];
+}
+
+I3dRotationKernel::I3dRotationKernel(unsigned address, void (*compute)(float *, const float *, const float *, float))
+    : address(address), compute(compute)
+{
+    rotation = this;
+}
+
+void I3dRotationKernel::run(float *out, const float *first, const float *second, float weight) const
+{
+    if (!i3dChecking) {
+        compute(out, first, second, weight);
+        return;
+    }
+    Vu saved = g_vu0;
+    memcpy(g_vu0.vf[1].f, first, sizeof(VuReg));
+    memcpy(g_vu0.vf[2].f, second, sizeof(VuReg));
+    g_vu0.vf[3].f[0] = weight;
+    unsigned bits;
+    memcpy(&bits, &weight, sizeof bits);
+    interpret(address, &bits, 1, 0);
+    VuReg expected = g_vu0.vf[1], actual;
+    g_vu0 = saved;
+    compute(actual.f, first, second, weight);
+    if (memcmp(&expected, &actual, sizeof actual)) {
+        log("EE %08X mismatch on %s case, weight %.9g", address, randomCheck ? "random" : "game", weight);
+        dumpWords("vf1", first, sizeof actual);
+        dumpWords("vf2", second, sizeof actual);
+        dumpWords("EE", expected.u, sizeof actual);
+        dumpWords("C++", actual.u, sizeof actual);
+        finish(EXIT_CRASH, "portable i3d mismatch");
+    }
+    if (!randomCheck)
+        checked[(address - kStart) / 4]++;
+    memcpy(out, actual.f, sizeof actual);
 }
 
 unsigned int i3dInterpret(const I3dKernel &kernel, void *out, const void *first, const void *second)
