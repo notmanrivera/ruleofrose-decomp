@@ -36,6 +36,7 @@ struct Stream {
 };
 Stream g_adpcm[kStreams], g_pcm[kStreams];
 int g_master[2] = {0x80, 0x80};
+bool g_stereo = true;
 double g_owed;              // samples to mix, the fraction kept between vsyncs
 SDL_AudioStream *g_out;
 FILE *g_wav;
@@ -251,6 +252,13 @@ void ror::sound_work()
         record_work(mix, n);
     if (!still)
         effects_mix(mix, n);
+    // Fold the full mix before clipping, for both SDL and --wav.
+    if (!g_stereo) {
+        for (int i = 0; i < n * 2; i += 2) {
+            const float mono = (mix[i] + mix[i + 1]) * 0.5f;
+            mix[i] = mix[i + 1] = mono;
+        }
+    }
     for (int i = 0; i < n * 2; i++)
         out[i] = (int16_t)(mix[i] < -32768 ? -32768 : mix[i] > 32767 ? 32767 : mix[i]);
     // A game that ran ahead of the sound card drops samples, not latency. One
@@ -278,6 +286,12 @@ void ror::sound_work()
 }
 
 extern "C" {
+
+void rxSndSetOutputMode(int theStereo)
+{
+    ROR_SDK("rx");
+    g_stereo = theStereo != 0;
+}
 
 // The buffer sizes are in KB per channel.
 int rxSndAdpcmOpen(int theMode, int theRate, int, int theKb, int, int)
