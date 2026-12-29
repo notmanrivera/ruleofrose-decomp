@@ -5,7 +5,7 @@
 #include "game/gamstat.h"
 
 extern "C" int mnuSelectClose(MnuSub104 *self);
-extern "C" int mnuSelectRun(MnuSub104 *self, int arg1);
+extern "C" int mnuSelectRun(MnuSub104 *self, int padArg);
 extern "C" int mnuSelectClear(MnuSub104 *self);
 extern "C" void mnuSelectAllocLines(MnuSub104 *self);
 extern "C" void mnuSelectFreeLines(MnuSub104 *self);
@@ -17,18 +17,18 @@ extern "C" int mnuSelectCtor(MnuSub104 *self)
 }
 
 
-extern "C" void mnuSelectDtor(MnuSub104 *arg0, int arg1)
+extern "C" void mnuSelectDtor(MnuSub104 *self, int flags)
 {
-    mnuSelectClose(arg0);
-    if (arg1 & 1) {
-        return __builtin_delete((void *)arg0);
+    mnuSelectClose(self);
+    if (flags & 1) {
+        return __builtin_delete((void *)self);
     }
 }
 
 
-extern "C" int mnuSelectStep(MnuSub104 *self, int arg1)
+extern "C" int mnuSelectStep(MnuSub104 *self, int padArg)
 {
-    return mnuSelectRun(self, arg1);
+    return mnuSelectRun(self, padArg);
 }
 
 
@@ -71,9 +71,9 @@ extern "C" int mnuSelectClose(MnuSub104 *self)
 }
 
 
-extern "C" int mnuSelectRun(MnuSub104 *self, int arg1)
+extern "C" int mnuSelectRun(MnuSub104 *self, int padArg)
 {
-    int r = 0;
+    int stepResult = 0;
     if (self->m_open == 0) {
         return -1;
     }
@@ -86,7 +86,7 @@ extern "C" int mnuSelectRun(MnuSub104 *self, int arg1)
         break;
     case 2:
         if (self->m_mode == 0) {
-            switch (mnuSelectRunChoice(self, (const BedPad *)arg1)) {
+            switch (mnuSelectRunChoice(self, (const BedPad *)padArg)) {
             case 0:
                 break;
             case 1:
@@ -94,17 +94,17 @@ extern "C" int mnuSelectRun(MnuSub104 *self, int arg1)
                 break;
             }
         }
-        func_001A0BDC(self, arg1);
+        func_001A0BDC(self, padArg);
         break;
     case 4:
         self->m_step = 5;
     case 3:
     case 5:
     default:
-        r = 1;
+        stepResult = 1;
         break;
     }
-    return r;
+    return stepResult;
 }
 
 
