@@ -502,6 +502,30 @@ static void card_report()
     if (now.alphas != was.alphas)
         log("card: %.0f passes in each %s the alpha alone, %.0f of them for nothing%s", each(&GlCounts::alphas), now.memory_most ? "are for" : "would, on a PS Vita, be for",
             each(&GlCounts::spared), now.memory_most ? ": left out" : "");
+    // What the pixels are: the kinds of draws with the most of them. Those behind something count too.
+    struct { unsigned look, draws, pixels; } kinds[GlCounts::KINDS];
+    for (int k = 0; k < GlCounts::KINDS; k++)
+        kinds[k] = {now.kinds[k].look, now.kinds[k].draws - was.kinds[k].draws, now.kinds[k].pixels - was.kinds[k].pixels};
+    std::sort(kinds, kinds + GlCounts::KINDS, [](const auto &a, const auto &b) { return a.pixels > b.pixels; });
+    std::string most;
+    for (int k = 0; k < 8 && kinds[k].pixels; k++) {
+        const unsigned l = kinds[k].look, blend = l / GL_KIND_BLEND;
+        char how[16] = "";
+        if (blend)
+            snprintf(how, sizeof how, "%u%u%u%u", (blend - 1) / 27, (blend - 1) / 9 % 3, (blend - 1) / 3 % 3, (blend - 1) % 3);
+        snprintf(part, sizeof part, "; %.0f in %.1f draws:", (double)kinds[k].pixels / pictures / 100, (double)kinds[k].draws / pictures);
+        most += part;
+        most += !l ? " others" : l & GL_KIND_SCREEN ? " the whole screen" : " shapes";
+        most += l & GL_KIND_SMALL ? " in a small target" : "";
+        most += l & GL_KIND_TARGET ? ", of a picture drawn" : l & GL_KIND_TEXTURE ? ", textured" : "";
+        most += l & GL_KIND_FOG ? ", fog" : "";
+        most += l & GL_KIND_TEST ? ", alpha test" : "";
+        most += blend ? std::string(", blended ") + how : "";
+        most += l & GL_KIND_BEHIND ? "" : ", no depth test";
+        most += l & GL_KIND_DEPTH ? "" : ", no depth written";
+    }
+    if (!most.empty())
+        log("card: thousands of pixels in each%s", most.c_str());
     if (now.memory_most) {
         const unsigned lates = now.lates - was.lates;
         const auto ms = [&](unsigned GlCounts::*what) { return each(what) / 1000; };

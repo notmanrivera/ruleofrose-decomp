@@ -108,7 +108,28 @@ struct GlCounts {
         at_show = draws + loads;
     }
     unsigned at_show = 0;
+    // The same pixels by what draws them (gl_kind); the last takes those that find no room.
+    enum { KINDS = 48 };
+    struct Kind { unsigned look = 0, draws = 0, pixels = 0; } kinds[KINDS];     // look: 0 is nobody; pixels in tens
 };
+// What a draw is like, for that table: bits of the first enum, and the blending from the bit after them.
+enum { GL_KIND_ANY = 1, GL_KIND_SCREEN = 2, GL_KIND_TEXTURE = 4, GL_KIND_TARGET = 8, GL_KIND_FOG = 16, GL_KIND_TEST = 32, GL_KIND_BEHIND = 64,
+       GL_KIND_DEPTH = 128, GL_KIND_SMALL = 256, GL_KIND_BLEND = 512 };
+inline void gl_kind(GlCounts &c, const GlState &s, size_t corners, unsigned area, bool from_target, int target_width)
+{
+    const bool screen = corners <= 6 && area >= 10000;          // a sprite or two over 100000 pixels
+    const unsigned look = GL_KIND_ANY | (screen ? GL_KIND_SCREEN : 0) | (s.texture >= 0 ? from_target ? GL_KIND_TARGET : GL_KIND_TEXTURE : 0)
+        | (s.fge ? GL_KIND_FOG : 0) | (s.atst > 1 ? GL_KIND_TEST : 0) | (s.depth >= 0 && s.ztst > 1 ? GL_KIND_BEHIND : 0)
+        | (s.depth >= 0 && s.zwrite ? GL_KIND_DEPTH : 0) | (target_width < 512 ? GL_KIND_SMALL : 0)
+        | (s.abe ? 1 + (unsigned)(s.a * 27 + s.b * 9 + s.c * 3 + s.d) : 0) * GL_KIND_BLEND;
+    int k = 0;
+    while (k < GlCounts::KINDS - 1 && c.kinds[k].look && c.kinds[k].look != look)
+        k++;
+    c.kinds[k].draws++;
+    c.kinds[k].pixels += area;
+    if (k < GlCounts::KINDS - 1)
+        c.kinds[k].look = look;
+}
 // The numbers as they are now, a word at a time: one thread writes them, any may read.
 GlCounts gl_counts();
 // Of those; -1: it does not read.

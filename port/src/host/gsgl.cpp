@@ -881,6 +881,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
         settle();
     g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h), s.texture, s.depth});
     const unsigned area = gl_area(v, s);
+    gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
     if (g_scene.target != s.target)
         scene_ends(GL_END_TARGET);
     else if (s.depth >= 0 && g_scene.depth != s.depth)

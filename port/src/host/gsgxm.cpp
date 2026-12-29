@@ -1026,6 +1026,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
     if (reason >= 0)
         g_counts.read_by[reason]++;
     const unsigned area = gl_area(all, s);
+    gl_kind(g_counts, s, all.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
     static Order o;
     o.look = {};
     Numbers &n = o.n;
