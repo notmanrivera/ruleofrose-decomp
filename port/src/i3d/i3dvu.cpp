@@ -2347,3 +2347,20 @@ void func_00237610(int out[4], const I3dVector in)
 {
     fixed37610.run(out, in, 0);
 }
+
+static unsigned int quaternionDot(void *, const void *first, const void *second)
+{
+    I3dFloat result;
+    result.value = rotationDot((const float *)first, (const float *)second);
+    return result.bits;
+}
+
+static const I3dKernel dot30610(0x00230610, I3dKernel::Float, 0,
+                               sizeof(I3dVector), sizeof(I3dVector), quaternionDot);
+
+float func_00230610(const I3dVector a, const I3dVector b)
+{
+    I3dFloat result;
+    result.bits = dot30610.run(0, a, b);
+    return result.value;
+}
