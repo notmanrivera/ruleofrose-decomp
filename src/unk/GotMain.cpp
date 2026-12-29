@@ -231,12 +231,12 @@ extern "C" void think__7GotMain(GotMain *self)
         if (self->m_condFlags[13] != 0 && gotCheckPcHeld(self) != 0) {
             self->m_nextState = 13;
         }
-        int result = gotCheckNear(self);
+        int nearResult = gotCheckNear(self);
         int next;
         if (self->m_isNear != 0) {
-            next = result;
+            next = nearResult;
             self->m_isNear = next;
-            if ((result & 0xFF) == 0) {
+            if ((nearResult & 0xFF) == 0) {
                 if (self->m_condFlags[6] != 0) {
                     int next = brainPeek(self->m_brain, 6);
                     int blocked;
@@ -274,8 +274,8 @@ extern "C" void think__7GotMain(GotMain *self)
                 }
             }
         } else {
-            self->m_isNear = result;
-            if ((result & 0xFF) != 0 && self->m_condFlags[5] != 0) {
+            self->m_isNear = nearResult;
+            if ((nearResult & 0xFF) != 0 && self->m_condFlags[5] != 0) {
                 next = brainPeek(self->m_brain, 5);
                 int blocked;
                 if (next == 0xB && self->m_hasWeapon == 0) {
@@ -343,7 +343,7 @@ void GotMain::updateState()
     GotMain *self = this;
     int flags;
     int next;
-    int res;
+    int takenState;
 
     self->m_stateChanged = 0;
     flags = self->m_flags30;
@@ -356,11 +356,11 @@ void GotMain::updateState()
         next = self->m_nextState;
         if (next != -1) {
             self->m_flags30 = 0;
-            res = brainTake(self->m_brain, next);
+            takenState = brainTake(self->m_brain, next);
             self->m_unk264 = 0;
             self->m_isNear = 0;
-            if (res != 0) {
-                self->m_curState = res;
+            if (takenState != 0) {
+                self->m_curState = takenState;
                 self->m_stateChanged = 1;
             } else {
                 self->m_brain->m_state = self->m_curState;
@@ -377,48 +377,48 @@ void GotMain::execState()
 {
     GotMain *self = this;
     EmyOut *curOut;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtbl;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
-        vt = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
+        vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vtbl->m_pfn)((char *)curOut + vtbl->m_delta);
+        vtbl = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vtbl->m_pfn)((char *)self + vtbl->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+    vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vtbl->m_pfn)((char *)curOut + vtbl->m_delta);
 }
 
 int GotMain::enterState()
 {
     GotMain *self = this;
-    int v;
+    int curState;
     EmyOut *obj;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtbl;
     register const _tagEnemyTransition *tbl PS2_REG("$3");
     int count;
     register signed char *base PS2_REG("$7");
-    register int v2 PS2_REG("$2");
+    register int stateIdx PS2_REG("$2");
     int i;
 
-    v = self->m_curState;
-    if (v != 0) {
-        if (v >= 0) {
-            if (v < 0x10) {
-                obj = self->m_outs[v];
+    curState = self->m_curState;
+    if (curState != 0) {
+        if (curState >= 0) {
+            if (curState < 0x10) {
+                obj = self->m_outs[curState];
                 self->m_curOut = obj;
-                vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-                ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
+                vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+                ((void (*)(void *))vtbl->m_pfn)((char *)obj + vtbl->m_delta);
             }
         }
     }
     i = 0;
     tbl = self->m_stateTable;
     count = tbl->m_count;
-    v2 = self->m_curState;
-    base = tbl->m_table + (v2 * count);
+    stateIdx = self->m_curState;
+    base = tbl->m_table + (stateIdx * count);
     for (; i < count; i++) {
         if (base[i] != 0) {
             self->m_condFlags[i] = 1;
@@ -452,8 +452,8 @@ extern "C" int gotCheckNear(GotMain *self)
     float dist;
     int mode;
     int oid;
-    int r1;
-    int r2;
+    int nearPc;
+    int nearDog;
     if (!((ACHRstat *)self->m_objStat)->hasDamageFlag(1) && self->m_curState != 1) {
         achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
         mode = 1;
@@ -480,14 +480,14 @@ extern "C" int gotCheckNear(GotMain *self)
     } else {
         oid = 0;
     }
-    r1 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    nearPc = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
     if (g_gamMan.m_dog != 0) {
         oid = g_gamMan.m_dog->m_oid;
     } else {
         oid = 0;
     }
-    r2 = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
-    return (r1 != 0) | (r2 != 0);
+    nearDog = emyIsNearAhead(dist, 3.1415926218032837f, mode, oid, (ACHRstat *)self->m_objStat);
+    return (nearPc != 0) | (nearDog != 0);
 }
 
 extern "C" int gotCheckPcState1(GotMain *self)
@@ -567,9 +567,9 @@ extern "C" int gotCheckNoLegs(GotMain *self)
     if (GotCheckBlocked(self, 0x10) != 0) {
         return 0;
     }
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    if (f & 8) {
-        if (f & 0x10) {
+    int dmgFlg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+    if (dmgFlg & 8) {
+        if (dmgFlg & 0x10) {
             return 1;
         }
     }
@@ -581,9 +581,9 @@ extern "C" int gotCheckNoArms(GotMain *self)
     if (GotCheckBlocked(self, 0x11) != 0) {
         return 0;
     }
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    if (f & 2) {
-        if (f & 4) {
+    int dmgFlg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+    if (dmgFlg & 2) {
+        if (dmgFlg & 4) {
             return 1;
         }
     }
@@ -603,9 +603,9 @@ extern "C" int gotCheckArmLost(GotMain *self)
     if (GotCheckBlocked(self, 0x13) != 0) {
         return 0;
     }
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    if (!(f & 2)) {
-        if (!(f & 4)) {
+    int dmgFlg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+    if (!(dmgFlg & 2)) {
+        if (!(dmgFlg & 4)) {
             return 0;
         }
     }
@@ -617,9 +617,9 @@ extern "C" int gotCheckLegLost(GotMain *self)
     if (GotCheckBlocked(self, 0x14) != 0) {
         return 0;
     }
-    int f = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
-    if (!(f & 8)) {
-        if (!(f & 0x10)) {
+    int dmgFlg = ((ACHRstat *)self->m_objStat)->m_damageFlg[0];
+    if (!(dmgFlg & 8)) {
+        if (!(dmgFlg & 0x10)) {
             return 0;
         }
     }
@@ -634,18 +634,18 @@ extern "C" int gotCheckPcState4(GotMain *self)
     return 0;
 }
 
-extern "C" int gotFindWeapon(ACHRstat *arg0)
+extern "C" int gotFindWeapon(ACHRstat *stat)
 {
     float selfPos[4];
     float bestDelta[4];
     float pos[4];
     GamDynPool<ObjStat *> list(0x40);
-    int result = 0;
+    int bestOid = 0;
     float range = 700.0f;
     GamDynPool<ObjStat *>::iterator it;
     GamDynPool<ObjStat *>::iterator end;
 
-    objGetPos(reinterpret_cast<ObjStat *>(arg0), selfPos);
+    objGetPos(reinterpret_cast<ObjStat *>(stat), selfPos);
     {
         register GamMan *game PS2_REG("$4") = &g_gamMan;
         register float queryRange PS2_REG("$f12") = range;
@@ -665,9 +665,9 @@ extern "C" int gotFindWeapon(ACHRstat *arg0)
             continue;
         }
         if (gamGetUid(&g_gamMan, oid) == 0xA2E) {
-            int f = arg0->m_damageFlg[0];
-            if (!(f & 2)) {
-                if (!(f & 4)) {
+            int dmgFlg = stat->m_damageFlg[0];
+            if (!(dmgFlg & 2)) {
+                if (!(dmgFlg & 4)) {
                     continue;
                 }
             }
@@ -675,20 +675,20 @@ extern "C" int gotFindWeapon(ACHRstat *arg0)
         fchrGetPos(*it, pos);
         pos[0] -= selfPos[0];
         pos[2] -= selfPos[2];
-        float bx = bestDelta[0] < 0.0f ? -bestDelta[0] : bestDelta[0];
-        float dx = pos[0] < 0.0f ? -pos[0] : pos[0];
-        float dz = pos[2];
-        float d = (dz < 0.0f) ? (dx - dz) : (dx + dz);
-        float bz = bestDelta[2];
-        if (d < ((bz < 0.0f) ? (bx - bz) : (bx + bz))) {
+        float bestAbsX = bestDelta[0] < 0.0f ? -bestDelta[0] : bestDelta[0];
+        float absX = pos[0] < 0.0f ? -pos[0] : pos[0];
+        float candZ = pos[2];
+        float candDist = (candZ < 0.0f) ? (absX - candZ) : (absX + candZ);
+        float bestZ = bestDelta[2];
+        if (candDist < ((bestZ < 0.0f) ? (bestAbsX - bestZ) : (bestAbsX + bestZ))) {
             if (emyHasPath(selfPos, pos) != 0) {
-                result = oid;
+                bestOid = oid;
                 bestDelta[0] = pos[0];
                 bestDelta[2] = pos[2];
             }
         }
     }
-    return result;
+    return bestOid;
 }
 
 extern "C" int gotFindLimb(ACHRstat *stat)
@@ -716,7 +716,7 @@ extern "C" int gotFindLimb(ACHRstat *stat)
     }
     float bestZ = 490000.0f;
     objGetPos(stat, &origin.x);
-    int result = 0;
+    int bestOid = 0;
     gamListFchrNear(&g_gamMan, &origin, &list, 5, 0, 0, 700.0f);
     float bestX = bestZ;
 
@@ -754,19 +754,19 @@ extern "C" int gotFindLimb(ACHRstat *stat)
         if (lookup.firstUid == uid || lookup.secondUid == uid) {
             fchrGetPos(*it, &position.x);
             if (emyHasPath(&origin.x, &position.x) != 0) {
-                float dx = position.x - origin.x;
-                float dz = position.z - origin.z;
-                dx *= dx;
-                dz *= dz;
-                if (dx + dz < bestX + bestZ) {
-                    result = lookup.oid;
-                    bestX = dx;
-                    bestZ = dz;
+                float deltaX = position.x - origin.x;
+                float deltaZ = position.z - origin.z;
+                deltaX *= deltaX;
+                deltaZ *= deltaZ;
+                if (deltaX + deltaZ < bestX + bestZ) {
+                    bestOid = lookup.oid;
+                    bestX = deltaX;
+                    bestZ = deltaZ;
                 }
             }
         }
     }
-    return result;
+    return bestOid;
 }
 
 void GotOutParts::enter()
@@ -782,9 +782,9 @@ void GotOutParts::enter()
     } else if ((((ACHRstat *)self->m_objStat)->m_damageFlg[0] & 8) != 0 || (stat->m_damageFlg[0] & 0x10) != 0) {
         anim = 1;
     } else {
-        int val;
-        achrGetValue((ACHRstat *)stat, 0x67, &val);
-        if (gamGetUid(&g_gamMan, val) == 0xA2E)
+        int itemOid;
+        achrGetValue((ACHRstat *)stat, 0x67, &itemOid);
+        if (gamGetUid(&g_gamMan, itemOid) == 0xA2E)
         {
             anim = 0x4F;
         }
@@ -815,11 +815,11 @@ void GotOutTest::enter()
 
 static inline int GotAnimDone(EmyOut *self)
 {
-    int ret = gamIsMotionDone(&g_gamMan, self->m_id);
-    if (ret != 0) {
+    int done = gamIsMotionDone(&g_gamMan, self->m_id);
+    if (done != 0) {
         self->m_owner->m_actionDone = 1;
     }
-    return ret;
+    return done;
 }
 
 int GotOutTest::exec()
