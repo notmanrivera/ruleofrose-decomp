@@ -10,7 +10,7 @@
 #define MAGLIFE_EXTERNAL_RTTI
 #include "mag/magscene.h"
 #ifdef TARGET_PS2
-inline void *operator new(unsigned int, void *p) { return p; }
+inline void *operator new(unsigned int, void *place) { return place; }
 #else
 #include <new>
 #endif
@@ -113,11 +113,11 @@ extern "C" void render__18MagLifeMenuSelLangP20tag_I3dRenderStage_s(MagLifeMenuS
 }
 
 
-extern "C" void init__15MagLifeMenuItemP10DogTexInfo(MagLifeMenuItem *self, int arg1)
+extern "C" void init__15MagLifeMenuItemP10DogTexInfo(MagLifeMenuItem *self, int texInfo)
 {
     MnuItem *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    mnuItemInit(menu, arg1);
+    mnuItemInit(menu, texInfo);
 }
 
 
@@ -127,17 +127,17 @@ extern "C" int processPad__15MagLifeMenuItemRC6BedPad(MagLifeMenuItem *self, Bed
 }
 
 
-extern "C" void render__15MagLifeMenuItemP20tag_I3dRenderStage_s(MagLifeMenuItem *self, int arg1)
+extern "C" void render__15MagLifeMenuItemP20tag_I3dRenderStage_s(MagLifeMenuItem *self, int stage)
 {
-    mnuItemDraw(self->getMenu(), arg1);
+    mnuItemDraw(self->getMenu(), stage);
 }
 
 
-extern "C" void init__14MagLifeMenuMapP10DogTexInfo(MagLifeMenuMap *self, int arg1)
+extern "C" void init__14MagLifeMenuMapP10DogTexInfo(MagLifeMenuMap *self, int texInfo)
 {
     MnuMap *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    init__6MnuMapi(menu, arg1);
+    init__6MnuMapi(menu, texInfo);
 }
 
 
@@ -153,11 +153,11 @@ extern "C" void render__14MagLifeMenuMapP20tag_I3dRenderStage_s(MagLifeMenuMap *
 }
 
 
-extern "C" void init__16MagLifeMenuStockP10DogTexInfo(MagLifeMenuStock *self, int arg1)
+extern "C" void init__16MagLifeMenuStockP10DogTexInfo(MagLifeMenuStock *self, int texInfo)
 {
     MnuStock *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    mnuStockInit(menu, arg1);
+    mnuStockInit(menu, texInfo);
 }
 
 
@@ -167,17 +167,17 @@ extern "C" int processPad__16MagLifeMenuStockRC6BedPad(MagLifeMenuStock *self, B
 }
 
 
-extern "C" void render__16MagLifeMenuStockP20tag_I3dRenderStage_s(MagLifeMenuStock *self, int arg1)
+extern "C" void render__16MagLifeMenuStockP20tag_I3dRenderStage_s(MagLifeMenuStock *self, int stage)
 {
-    mnuStockDraw(self->getMenu(), arg1);
+    mnuStockDraw(self->getMenu(), stage);
 }
 
 
-extern "C" void init__15MagLifeMenuSaveP10DogTexInfo(MagLifeMenuSave *self, int arg1)
+extern "C" void init__15MagLifeMenuSaveP10DogTexInfo(MagLifeMenuSave *self, int texInfo)
 {
     MnuSvld *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    mnuSvldInit(menu, arg1);
+    mnuSvldInit(menu, texInfo);
 }
 
 
@@ -187,17 +187,17 @@ extern "C" void processPad__15MagLifeMenuSaveRC6BedPad(MagLifeMenuSave *self, Be
 }
 
 
-extern "C" void render__15MagLifeMenuSaveP20tag_I3dRenderStage_s(MagLifeMenuSave *self, int arg1)
+extern "C" void render__15MagLifeMenuSaveP20tag_I3dRenderStage_s(MagLifeMenuSave *self, int stage)
 {
-    mnuSvldDraw(self->getMenu(), arg1);
+    mnuSvldDraw(self->getMenu(), stage);
 }
 
 
-extern "C" void init__15MagLifeMenuLoadP10DogTexInfo(MagLifeMenuLoad *self, int arg1)
+extern "C" void init__15MagLifeMenuLoadP10DogTexInfo(MagLifeMenuLoad *self, int texInfo)
 {
     MnuSvld *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    mnuSvldInit(menu, arg1);
+    mnuSvldInit(menu, texInfo);
 }
 
 
@@ -207,17 +207,17 @@ extern "C" void processPad__15MagLifeMenuLoadRC6BedPad(MagLifeMenuLoad *self, Be
 }
 
 
-extern "C" void render__15MagLifeMenuLoadP20tag_I3dRenderStage_s(MagLifeMenuLoad *self, int arg1)
+extern "C" void render__15MagLifeMenuLoadP20tag_I3dRenderStage_s(MagLifeMenuLoad *self, int stage)
 {
-    mnuSvldDraw(self->getMenu(), arg1);
+    mnuSvldDraw(self->getMenu(), stage);
 }
 
 
-extern "C" void init__14MagLifeMenuOptP10DogTexInfo(MagLifeMenuOpt *self, int arg1)
+extern "C" void init__14MagLifeMenuOptP10DogTexInfo(MagLifeMenuOpt *self, int texInfo)
 {
     MnuOpt *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    mnuOptInit(menu, arg1);
+    mnuOptInit(menu, texInfo);
 }
 
 
@@ -227,9 +227,9 @@ extern "C" int processPad__14MagLifeMenuOptRC6BedPad(MagLifeMenuOpt *self, BedPa
 }
 
 
-extern "C" void render__14MagLifeMenuOptP20tag_I3dRenderStage_s(MagLifeMenuOpt *self, int arg1)
+extern "C" void render__14MagLifeMenuOptP20tag_I3dRenderStage_s(MagLifeMenuOpt *self, int stage)
 {
-    mnuOptDraw(self->getMenu(), arg1);
+    mnuOptDraw(self->getMenu(), stage);
 }
 
 
@@ -247,17 +247,17 @@ extern "C" int processPad__16MagLifeMenuMovieRC6BedPad(MagLifeMenuMovie *self, B
 }
 
 
-extern "C" void render__16MagLifeMenuMovieP20tag_I3dRenderStage_s(MagLifeMenuMovie *self, int arg1)
+extern "C" void render__16MagLifeMenuMovieP20tag_I3dRenderStage_s(MagLifeMenuMovie *self, int stage)
 {
-    mnuMovieDraw(self->getMenu(), arg1);
+    mnuMovieDraw(self->getMenu(), stage);
 }
 
 
-extern "C" void init__16MagLifeMenuTitleP10DogTexInfo(MagLifeMenuTitle *self, int arg1)
+extern "C" void init__16MagLifeMenuTitleP10DogTexInfo(MagLifeMenuTitle *self, int texInfo)
 {
     MnuTitle *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    mnuTitleInit(menu, arg1);
+    mnuTitleInit(menu, texInfo);
 }
 
 
@@ -273,9 +273,9 @@ extern "C" int processPad__16MagLifeMenuTitleRC6BedPad(MagLifeMenuTitle *self, B
 }
 
 
-extern "C" void render__16MagLifeMenuTitleP20tag_I3dRenderStage_s(MagLifeMenuTitle *self, int arg1)
+extern "C" void render__16MagLifeMenuTitleP20tag_I3dRenderStage_s(MagLifeMenuTitle *self, int stage)
 {
-    mnuTitleDraw(self->getMenu(), arg1);
+    mnuTitleDraw(self->getMenu(), stage);
 }
 
 
@@ -317,7 +317,7 @@ extern "C" void __16MagLifeMenuPBook(MagLifeMenuPBook *self)
     self->m_menu = 0;
 }
 
-extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, int arg1)
+extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, int texInfo)
 {
     MnuBase *pbook = (MnuBase *)self->m_pbook;
     MnuBase *diary = (MnuBase *)self->m_diary;
@@ -330,7 +330,7 @@ extern "C" void init__16MagLifeMenuPBookP10DogTexInfo(MagLifeMenuPBook *self, in
         ror_assert(D_002ECE90, 0x298, "0");
     }
     self->m_menu->m_scene = (int)self->m_scene;
-    self->m_menu->init((DogTexInfo *)arg1);
+    self->m_menu->init((DogTexInfo *)texInfo);
 }
 
 extern "C" void processPad__16MagLifeMenuPBookRC6BedPad(MagLifeMenuPBook *self, const BedPad &thePad)
@@ -343,11 +343,11 @@ extern "C" void render__16MagLifeMenuPBookP20tag_I3dRenderStage_s(MagLifeMenuPBo
     self->m_menu->draw(theStage);
 }
 
-extern "C" void init__14MagLifeMenuNowP10DogTexInfo(MagLifeMenuNow *self, int arg1)
+extern "C" void init__14MagLifeMenuNowP10DogTexInfo(MagLifeMenuNow *self, int texInfo)
 {
     MnuNow *menu = self->getMenu();
     menu->m_scene = (int)self->m_menuScene;
-    mnuNowInit(menu, arg1);
+    mnuNowInit(menu, texInfo);
 }
 
 
@@ -357,9 +357,9 @@ extern "C" int processPad__14MagLifeMenuNowRC6BedPad(MagLifeMenuNow *self, BedPa
 }
 
 
-extern "C" void render__14MagLifeMenuNowP20tag_I3dRenderStage_s(MagLifeMenuNow *self, int arg1)
+extern "C" void render__14MagLifeMenuNowP20tag_I3dRenderStage_s(MagLifeMenuNow *self, int stage)
 {
-    mnuNowDraw(self->getMenu(), arg1);
+    mnuNowDraw(self->getMenu(), stage);
 }
 
 
@@ -377,25 +377,25 @@ extern "C" void __18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
     self->m_scene20 = 0;
     self->m_vtable = _vt$18MagLifeMenuBoard3D;
     self->m_scene = 0;
-    int *p = &self->m_boardStep;
+    int *boardStep = &self->m_boardStep;
 #ifdef TARGET_PS2
-    *(u_long128 *)p = 0;
+    *(u_long128 *)boardStep = 0;
 #else
-    p[0] = p[1] = p[2] = p[3] = 0;
+    boardStep[0] = boardStep[1] = boardStep[2] = boardStep[3] = 0;
 #endif
     self->m_actorId = -1;
     self->m_scene = 0;
     self->m_type = -1;
-    p[1] = -1;
-    p[0] = 0;
+    boardStep[1] = -1;
+    boardStep[0] = 0;
 }
 
-extern "C" void dtor_18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self, int arg1)
+extern "C" void dtor_18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self, int delFlag)
 {
     self->m_vtable = _vt$18MagLifeMenuBoard3D;
     term__18MagLifeMenuBoard3D(self);
     self->m_vtable = (void *)_vt$8MagLife0;
-    if (arg1 & 1) {
+    if (delFlag & 1) {
         return __builtin_delete(self);
     }
 }
@@ -407,9 +407,9 @@ extern "C" void init__18MagLifeMenuBoard3DP10DogTexInfo(MagLifeMenuBoard3D *self
     }
     self->m_actorId = addCharaByID__8MagSceneP7I3dDrawiPCc(self->m_scene, 0, menuBoardGetMotionId(self), 0);
     sceneSaveCamera((MagScene *)self->m_scene);
-    int *p = &self->m_boardStep;
-    p[0] = 0;
-    p[1] = -1;
+    int *boardStep = &self->m_boardStep;
+    boardStep[0] = 0;
+    boardStep[1] = -1;
 }
 
 extern "C" void term__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
@@ -433,15 +433,15 @@ extern "C" int isInit__18MagLifeMenuBoard3D(MagLifeMenuBoard3D *self)
 
 extern "C" int processPad__18MagLifeMenuBoard3DRC6BedPad(MagLifeMenuBoard3D *self, BedPad *pad)
 {
-    int *p = &self->m_boardStep;
-    if (p[0] == 4) {
+    int *boardStep = &self->m_boardStep;
+    if (boardStep[0] == 4) {
         return 1;
     }
-    if (p[0] == 2) {
+    if (boardStep[0] == 2) {
         unsigned int repeat = pad->m_repeat;
         if ((repeat >> BEDPAD_BIT_CIRCLE) & 1) {
-            p[1] = -1;
-            p[0] = 3;
+            boardStep[1] = -1;
+            boardStep[0] = 3;
         }
     }
     return 0;
@@ -459,8 +459,8 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
         if (actor == 0) {
             ror_assert(D_002ECE90, 0x334, "actor");
         }
-        int *p = &self->m_boardStep;
-        switch (p[0]) {
+        int *boardStep = &self->m_boardStep;
+        switch (boardStep[0]) {
         case 2:
         case 4:
             break;
@@ -478,8 +478,8 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             actor->m_dirty = 1;
             actor->setRot(zero, zero, zero);
             actor->transform();
-            p[1] = -1;
-            p[0] = 1;
+            boardStep[1] = -1;
+            boardStep[0] = 1;
             requestFadeIn((MagScene *)self->m_scene, 0x1E, 7, 0);
             break;
         }
@@ -487,8 +487,8 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             if (getFadeState((MagScene *)self->m_scene) >= 5) {
                 register int mode PS2_REG("$2") = 2;
                 register int step PS2_REG("$3") = -1;
-                p[1] = step;
-                p[0] = mode;
+                boardStep[1] = step;
+                boardStep[0] = mode;
             }
             break;
         case 3:
@@ -499,8 +499,8 @@ extern "C" void render__18MagLifeMenuBoard3DP20tag_I3dRenderStage_s(MagLifeMenuB
             if (getFadeState((MagScene *)self->m_scene) >= 5) {
                 register int mode PS2_REG("$2") = 4;
                 register int step PS2_REG("$3") = -1;
-                p[1] = step;
-                p[0] = mode;
+                boardStep[1] = step;
+                boardStep[0] = mode;
                 requestFadeIn((MagScene *)self->m_scene, 0x1E, 7, 0);
             }
             break;
