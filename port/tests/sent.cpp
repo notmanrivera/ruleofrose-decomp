@@ -81,7 +81,7 @@ void gl_store(int target, int w, int h, void *pixels)
     for (int r = 0; r < h; r++)
         memcpy((uint32_t *)pixels + (size_t)r * w, &g_images[(size_t)target].pixels[(size_t)r * g_images[(size_t)target].w], (size_t)w * 4);
 }
-void gl_draw(const GlState &s, const GlVertices &v)
+void gl_draw(const GlState &s, const GlTriangles &v)
 {
     uint64_t look = with(with(with(with(5, s.tw), s.th), s.ztst), s.a * 27 + s.b * 9 + s.c * 3 + s.d);
     look = with(with(with(with(look, s.x0), s.y0), s.x1), s.y1);
@@ -98,7 +98,8 @@ void gl_draw(const GlState &s, const GlVertices &v)
     }
     Image &to = g_images[(size_t)s.target];
     for (size_t k = 0; k + 2 < v.size(); k += 3) {
-        const uint64_t one = sum_of(look, &v[k], 3 * sizeof v[k]);
+        const GlVertex three[3] = {v[k], v[k + 1], v[k + 2]};
+        const uint64_t one = sum_of(look, three, sizeof three);
         g_drawn_list.push_back(one);
         // Something of it in the target: a small square, at its first corner.
         const int x = std::max(0, std::min(to.w - 8, (int)v[k].x)), y = std::max(0, std::min(to.h - 8, (int)v[k].y));

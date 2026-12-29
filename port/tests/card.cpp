@@ -232,6 +232,33 @@ static void shape(const Kind &k, int prim, const Corner *c, int n)
     for (int i = 0; i < n; i++)
         corner(k, c[i]);
 }
+// Strips and fans as they come in the GIF's packets, all their corners at once (gs_corners). `skips`: a bit for each corner
+// that ends no triangle.
+static void packed(const Kind &k, int prim, const Corner *c, uint32_t n, uint32_t skips)
+{
+    use(k, prim);
+    std::vector<uint32_t> p;
+    for (uint32_t i = 0; i < n; i++) {
+        const float st[3] = {c[i].u / (float)g_su * c[i].q, c[i].v / (float)g_sv * c[i].q, c[i].q};
+        uint32_t w[16] = {0, 0, 0, (uint32_t)c[i].fog << 4};
+        memcpy(w + 4, st, 12);
+        for (int b = 0; b < 4; b++)
+            w[8 + b] = c[i].rgba >> 8 * b & 255;
+        w[12] = (uint32_t)(1024 * 16 + (int)floorf(c[i].x * 16));
+        w[13] = (uint32_t)(1024 * 16 + (int)floorf(c[i].y * 16));
+        w[14] = c[i].z;
+        w[15] = (skips >> i & 1) << 15;
+        p.insert(p.end(), w, w + 16);
+    }
+    if (gs_corners(p.data(), n, 4, true, false))
+        return;
+    for (uint32_t i = 0; i < n; i++) {
+        gs_write(0x02, two(p[16 * i + 4], p[16 * i + 5]));
+        gs_write(0x01, two(c[i].rgba, p[16 * i + 6]));
+        gs_write(0x0A, (uint64_t)c[i].fog << 56);
+        gs_write(skips >> i & 1 ? 0x0D : 0x05, two(p[16 * i + 12] | p[16 * i + 13] << 16, c[i].z));
+    }
+}
 static void rectangle(const Kind &k, float x0, float y0, float x1, float y1, uint32_t rgba, uint32_t z = 0, float u1 = 0, float v1 = 0)
 {
     const Corner c[2] = {{x0, y0, z, 0, 0, 1, rgba, 255}, {x1, y1, z, u1, v1, 1, rgba, 255}};
@@ -428,6 +455,51 @@ static void list_fog()
     k.fog = true;
     k.fogcol = 0x90A0B0;
     triangles(k, 271, 20);
+}
+static void strips(const Kind &k, uint32_t seed, int count)
+{
+    Random r(seed);
+    for (int n = 0; n < count; n++) {
+        Corner c[24];
+        const uint32_t many = 3 + r.below(22), skips = 3 | (n % 3 ? r.bits() & r.bits() : 0);
+        float x = (float)r.below(W), y = (float)r.below(H);
+        for (Corner &p : c) {
+            p = any(r, 110, x, y, k);
+            x += (float)r.below(40) - 12;
+            y += (float)r.below(30) - 14;
+        }
+        packed(k, n % 5 == 4 ? 5 : 4, c, many, skips);
+    }
+}
+static void list_strips()
+{
+    ground();
+    Kind k;
+    k.ztst = 2;
+    k.zwrite = true;
+    strips(k, 280, 12);
+    k.gouraud = false;
+    strips(k, 281, 12);
+    k = textured(0, true);
+    k.fog = true;
+    strips(k, 282, 12);
+    k.x0 = 37; k.y0 = 51; k.x1 = 401; k.y1 = 333;               // cut by the scissor
+    strips(k, 283, 12);
+    k = textured(1, true);
+    k.blend = 101;
+    k.most = 128;
+    strips(k, 284, 12);
+    Random r(285);
+    k = textured(0, false);
+    for (int n = 0; n < 40; n++)                                // and among others in one draw
+        if (n % 3) {
+            Corner c[3];
+            for (Corner &p : c)
+                p = any(r, 90, 200, 200, k);
+            shape(k, 3, c, 3);
+        } else {
+            strips(k, 286 + (uint32_t)n, 1);
+        }
 }
 static void list_alpha_test()
 {
@@ -1093,7 +1165,7 @@ static const List kLists[] = {
     {"depth", list_depth, Z24, 11, 11}, {"depth16", list_depth16, Z16S, 11, 11}, {"same-plane", list_same_plane, Z16S, 3, 3},
     {"laid-on", list_laid_on, Z16S, 3, 3},
     {"nearest", list_nearest, Z24, 42, 42}, {"filter", list_filter, Z24, 180, 240}, {"functions", list_functions, Z24, 20, 20},
-    {"wrap", list_wrap, Z24, 20, 20}, {"wrap-filter", list_wrap_filter, Z24, 20, 24}, {"fog", list_fog, Z24, 24, 24},
+    {"wrap", list_wrap, Z24, 20, 20}, {"wrap-filter", list_wrap_filter, Z24, 20, 24}, {"fog", list_fog, Z24, 24, 24}, {"strips", list_strips, Z24, 10, 45},
     {"alpha-test", list_alpha_test, Z24, 32, 36}, {"tests", list_tests, Z24, 20, 33}, {"glass", list_glass, Z24, 16, 16}, {"glow", list_glow, Z24, 5, 5},
     {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 160}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
     {"picture-tests", list_tests_of_the_picture, Z24, 5, 5}, {"targets", list_targets, Z24, 90, 200}, {"itself", list_itself, Z24, 20, 20},

@@ -5,6 +5,7 @@
 #define ROR_STAGE_H
 
 #include "picture.h"
+#include "raw.h"
 
 #include <stdint.h>
 #include <stdlib.h>
@@ -17,75 +18,12 @@
 #include <deque>
 #include <mutex>
 #include <memory>
-#include <new>
 #include <utility>
 #include <vector>
 
 namespace ror {
 
-// Words, as much as a std::vector as is needed here, that are not cleared before they are written. A vector with an
-// allocator of ours for that copies them one at a time: it asks the allocator for each.
-class Words {
-public:
-    Words() {}
-    Words(Words &&o) noexcept { swap(o); }
-    Words &operator=(Words &&o) noexcept
-    {
-        Words(std::move(o)).swap(*this);
-        return *this;
-    }
-    ~Words() { free(m_data); }
-    void swap(Words &o)
-    {
-        std::swap(m_data, o.m_data);
-        std::swap(m_size, o.m_size);
-        std::swap(m_room, o.m_room);
-    }
-    uint32_t *data() { return m_data; }
-    const uint32_t *data() const { return m_data; }
-    uint32_t &operator[](size_t k) { return m_data[k]; }
-    const uint32_t &operator[](size_t k) const { return m_data[k]; }
-    size_t size() const { return m_size; }
-    size_t capacity() const { return m_room; }
-    void clear() { m_size = 0; }
-    void resize(size_t n)
-    {
-        if (n > m_room)
-            grow(n);
-        m_size = n;
-    }
-    // Not of its own words.
-    void append(const void *from, size_t words)
-    {
-        const size_t at = m_size;
-        resize(at + words);
-        if (words)
-            memcpy(m_data + at, from, 4 * words);
-    }
-    void assign(const void *from, size_t words)
-    {
-        clear();
-        append(from, words);
-    }
-
-private:
-    void grow(size_t n)
-    {
-        n = std::max(n, 2 * m_room);
-        if (!m_size) {                      // nothing to take along
-            free(m_data);
-            m_data = nullptr;
-            m_room = 0;
-        }
-        void *const more = realloc(m_data, 4 * n);
-        if (!more)
-            throw std::bad_alloc();
-        m_data = (uint32_t *)more;
-        m_room = n;
-    }
-    uint32_t *m_data = nullptr;
-    size_t m_size = 0, m_room = 0;
-};
+typedef Raw<uint32_t> Words;
 
 struct Packet {             // GIF data inside a job's
     int path;

@@ -31,7 +31,7 @@ struct Lot {
     std::vector<Order> orders;
     std::vector<Look> looks;
     GlVertices corners;
-    std::vector<uint32_t, GlRoom<uint32_t>> pixels;
+    Raw<uint32_t> pixels;
 };
 
 enum { kCorners = 6000, kPixels = 1 << 20, kOrders = 4096, kPictures = 2 };
@@ -240,7 +240,7 @@ void gl_store(int target, int w, int h, void *pixels)
     gl_settle();
 }
 
-void gl_draw(const GlState &s, const GlVertices &v)
+void gl_draw(const GlState &s, const GlTriangles &v)
 {
     if (v.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
         return;
@@ -248,7 +248,11 @@ void gl_draw(const GlState &s, const GlVertices &v)
     Lot &l = *g_lot;
     o.at = l.looks.size();
     l.looks.push_back(Look{s, l.corners.size(), v.size()});
-    l.corners.insert(l.corners.end(), v.begin(), v.end());
+    const size_t old = l.corners.size();
+    l.corners.resize(old + v.size());
+    GlVertex *to = l.corners.data() + old;
+    for (const uint16_t k : v.index)    // OpenGL gets them one after the other
+        *to++ = v.corners[k];
     if (l.corners.size() >= kCorners)
         hand_over();
 }

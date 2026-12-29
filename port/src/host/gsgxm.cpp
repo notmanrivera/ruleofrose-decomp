@@ -319,7 +319,7 @@ void wait_all(int why)
     wait_for(g_scene);
 }
 
-// Room for vertices of the open scene, or none if it has to end first.
+// Room for vertices of the open scene, or for their indices, or none if it has to end first.
 void *vertices(unsigned bytes)
 {
     bytes = (bytes + 15) & ~15u;
@@ -706,7 +706,8 @@ struct Order {
     int half[4], count;
     unsigned area;
     const void *vertices;
-    unsigned some;
+    const uint16_t *index;                  // three for each triangle
+    unsigned some;                          // of them
     AlphaDraw alpha;
 };
 std::vector<Order> g_orders;
@@ -971,7 +972,11 @@ void gl_store(int target, int w, int h, void *pixels)
 void gl_grain(int, int, int, int, int, float, float, unsigned) {}       // never asked: ror_fine_grain
 void gl_corners(int, int, int, float, float, float, float) { once("--improve corners is not done here"); }
 
-void gl_draw(const GlState &state, const GlVertices &given)
+static const uint16_t *indices(const GlTriangles &v) { return v.index.data(); }
+static const uint16_t *indices(const GlVertices &) { return nullptr; }          // one after the other
+template <class V> static void draw(const GlState &s, const V &all, const GlBounds &bounds, unsigned area, const GlLess &less);
+
+void gl_draw(const GlState &state, const GlTriangles &given)
 {
     if (given.empty() || !state.ztst || state.x0 > state.x1 || state.y0 > state.y1)
         return;
@@ -984,17 +989,21 @@ void gl_draw(const GlState &state, const GlVertices &given)
     gl_count_test(g_counts, state, s, any, less, area);
     if (!any)
         return;
+    if (bounds.high[2] <= s.zmax)
+        return draw(s, given, bounds, area, less);
     static GlVertices held;
-    const bool beyond = bounds.high[2] > s.zmax;
-    if (beyond) {
-        held.clear();
-        for (size_t k = 0; k + 2 < given.size(); k += 3)
-            hold_depths(&given[k], s.zmax, held);
-        bounds = gl_bounds(held);
+    held.clear();
+    for (size_t k = 0; k + 2 < given.size(); k += 3) {
+        const GlVertex three[3] = {given[k], given[k + 1], given[k + 2]};
+        hold_depths(three, s.zmax, held);
     }
-    const GlVertices &all = beyond ? held : given;
+    draw(s, held, gl_bounds(held), area, less);
+}
+
+template <class V> static void draw(const GlState &s, const V &all, const GlBounds &bounds, unsigned area, const GlLess &less)
+{
     g_counts.draws++;
-    g_counts.vertices += (unsigned)all.size();
+    g_counts.vertices += (unsigned)gl_each(all).size();
     const Image &target = g_images[(size_t)s.target];
     const Image *const depth = s.depth >= 0 ? &g_images[(size_t)s.depth] : nullptr;
     if (!target.data || (depth && !depth->data) || (s.texture >= 0 && !g_images[(size_t)s.texture].data))
@@ -1013,19 +1022,20 @@ void gl_draw(const GlState &state, const GlVertices &given)
     const bool tiles = on_tiles(s.x0 * g_scale, (sx1 + 1) * g_scale - 1, w * g_scale) && on_tiles(s.y0 * g_scale, (sy1 + 1) * g_scale - 1, h * g_scale);
     float bx0 = bounds.low[0], by0 = bounds.low[1], bx1 = bounds.high[0], by1 = bounds.high[1];
     const bool inside = bx0 >= box.x0 && by0 >= box.y0 && bx1 <= box.x1 && by1 <= box.y1;
-    const GlVertices *v = &all;
-    if (!inside && !tiles) {
-        static GlVertices some;
+    const bool cuts = !inside && !tiles;
+    static GlVertices some;                 // what is left of them then
+    if (cuts) {
         some.clear();
-        for (size_t k = 0; k + 2 < all.size(); k += 3)
-            cut(&all[k], box, some);
-        v = &some;
+        for (size_t k = 0; k + 2 < all.size(); k += 3) {
+            const GlVertex three[3] = {all[k], all[k + 1], all[k + 2]};
+            cut(three, box, some);
+        }
     }
     bx0 = std::max(bx0, box.x0);
     by0 = std::max(by0, box.y0);
     bx1 = std::min(bx1, box.x1);
     by1 = std::min(by1, box.y1);
-    if (v->empty() || bx0 > bx1 || by0 > by1)
+    if ((cuts && some.empty()) || bx0 > bx1 || by0 > by1)
         return;
 
     // ---- what the texture is
@@ -1075,7 +1085,7 @@ void gl_draw(const GlState &state, const GlVertices &given)
         }
         for (int axis = 0; axis < 2; axis++)
             if (tex > 1 || !linear)
-                n.of[U_SIZE][axis] = chip_on_steps(all.data(), all.size(), axis, s.fst ? 1.0f : (float)(axis ? th : tw)) ? 1.0f / 32 : 1.0f / 512;
+                n.of[U_SIZE][axis] = chip_on_steps(all, axis, s.fst ? 1.0f : (float)(axis ? th : tw)) ? 1.0f / 32 : 1.0f / 512;
         if (tex == 1 && !linear) {              // the chip takes the texel: the same bit more
             more[0] = n.of[U_SIZE][0];
             more[1] = n.of[U_SIZE][1];
@@ -1219,7 +1229,7 @@ void gl_draw(const GlState &state, const GlVertices &given)
     if (chip.flat) {
         place[2] = more[2] = o.only[0] = 0;
     } else if (lean) {
-        o.ahead = chip_ahead(*v);
+        o.ahead = cuts ? chip_ahead(some) : chip_ahead(all);
         place[2] = 1.0f / 128;
         more[2] = !s.tcc ? 1.0f / 255 : s.alpha24 >= 0 ? (float)s.alpha24 / (128 * 255) : 1.0f / 128;
         o.only[0] = more[2];
@@ -1330,22 +1340,30 @@ void gl_draw(const GlState &state, const GlVertices &given)
     o.steps[1] = s.ztst == 2 && !s.zwrite ? step / 2 : 0;
     set(o.view, 2.0f / (float)target.w, 2.0f / (float)target.h, 2 * shift / (float)target.w - 1, 2 * shift / (float)target.h - 1);
     o.alpha = gl_alpha_draw(s, all, w, h, bounds);
-    if (v->size() > MOST)
+    const GlVertices &corners = cuts ? some : gl_each(all);
+    const uint16_t *const index = cuts ? nullptr : indices(all);
+    const size_t many = cuts ? some.size() : all.size();
+    if (many > MOST)
         o.alpha.whole = {};
-    for (size_t from = 0; from < v->size(); from += MOST) {
-        o.some = (unsigned)std::min(v->size() - from, (size_t)MOST);
+    for (size_t from = 0; from < many; from += MOST) {
+        o.some = (unsigned)std::min(many - from, (size_t)MOST);
         o.area = from ? 0 : area;
-        const unsigned bytes = o.some * (unsigned)sizeof(GlVertex);
-        if (g_waiting + bytes > RING / 2 || g_orders.size() >= 4096)        // the copies want some of the ring too
+        if (index && from) {                    // the corners are there
+            o.index += MOST;
+            g_orders.push_back(o);
+            continue;
+        }
+        const unsigned bytes = (index ? (unsigned)corners.size() : o.some) * (unsigned)sizeof(GlVertex), more = index ? (unsigned)many * 2 : 0;
+        if (g_waiting + bytes + more > RING / 2 || g_orders.size() >= 4096)     // the copies want some of the ring too
             settle();
         if (g_orders.empty())
             g_kept_from = g_ring_in;
-        void *mine = vertices(bytes);
+        char *mine = (char *)vertices(bytes + more);
         if (!mine) {
             settle();
             end_scene(GL_END_ROOM);
             g_kept_from = g_ring_in;
-            mine = vertices(bytes);
+            mine = (char *)vertices(bytes + more);
         }
         if (!mine) {
             once("no room for vertices");
@@ -1353,9 +1371,12 @@ void gl_draw(const GlState &state, const GlVertices &given)
                 g_kept_from = ~0ull;
             return;
         }
-        memcpy(mine, v->data() + from, bytes);
+        memcpy(mine, corners.data() + (index ? 0 : from), bytes);
         o.vertices = mine;
-        g_waiting += bytes;
+        o.index = g_indices;
+        if (index)
+            o.index = (const uint16_t *)memcpy(mine + bytes, index, more);
+        g_waiting += bytes + more;
         g_orders.push_back(o);
     }
 }
@@ -1464,7 +1485,7 @@ void issue(const Order &o)
                 if (shader.at[u])
                     sceGxmSetUniformDataF(fu, shader.at[u], 0, 4, used.of[u]);
         }
-        failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, g_indices, o.some));
+        failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, o.index, o.some));
         g_counts.passes++;
         g_counts.pixels += o.area;
         chip_count(g_counts, lifts ? chip_flat() : o.chip, o.lean ? mixes : p.out, fog, p.kill, reads, alone, o.area);

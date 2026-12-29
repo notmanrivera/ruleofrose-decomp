@@ -12,7 +12,7 @@ namespace ror {
 volatile long g_vsyncs;
 bool smooth_between(Frame &, Frame &, Words &) { return false; }
 void smooth_restart_threads() {}
-extern void (*g_drawn_by)(const GlState &, const GlVertices &);
+extern void (*g_drawn_by)(const GlState &, const GlTriangles &);
 }
 
 using namespace ror;
@@ -62,10 +62,11 @@ void test_unpack()
 // ------------------------------------------------------------ packets of corners
 
 static uint32_t g_triangles, g_sum;
-static void drawn(const GlState &s, const GlVertices &v)
+static void drawn(const GlState &s, const GlTriangles &v)
 {
     // Only the triangles, for when they are given does not matter.
-    for (const GlVertex &p : v) {
+    for (size_t k = 0; k < v.size(); k++) {
+        const GlVertex &p = v[k];
         uint32_t words[12];
         memcpy(words, &p, 44);
         words[11] = (uint32_t)(s.x1 * 512 + s.y1);

@@ -10,7 +10,7 @@ namespace ror {
 void room_thread(const char *, void *, size_t) {}
 int drawing_threads() { return 2; }
 #ifndef ROR_TEST_CARD
-void (*g_drawn_by)(const GlState &, const GlVertices &);        // a test's: then there is a card
+void (*g_drawn_by)(const GlState &, const GlTriangles &);        // a test's: then there is a card
 bool gl_start() { return g_drawn_by != nullptr; }
 void gl_lost() {}
 void gl_scale(int) {}
@@ -20,7 +20,7 @@ int gl_texture(int, int, const uint32_t *, bool) { return -1; }
 void gl_free(int) {}
 void gl_load(int, int, int, const void *, int, int) {}
 void gl_store(int, int, int, void *) {}
-void gl_draw(const GlState &s, const GlVertices &v)
+void gl_draw(const GlState &s, const GlTriangles &v)
 {
     if (g_drawn_by)
         g_drawn_by(s, v);

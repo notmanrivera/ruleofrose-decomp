@@ -965,7 +965,7 @@ void gl_draw(const GlState &given, size_t first, size_t many)
     static GlVertices v;
     unsigned area = 0;
     if (g_gl_looked_at) {
-        v.assign(g_corners_here->begin() + (ptrdiff_t)first, g_corners_here->begin() + (ptrdiff_t)(first + many));
+        v.assign(g_corners_here->data() + first, many);
         area = gl_area(v, s);
         gl_count_test(g_counts, given, s, any, less, area);
     }
@@ -1058,7 +1058,7 @@ void gl_draw(const GlState &given, size_t first, size_t many)
     // right. Elsewhere hardly anything falls on a whole number, and more than this would show.
     float nudge[2] = {1.0f / 16384, 1.0f / 16384};
     for (int k = 0; k < 2 && s.texture >= 0; k++)
-        if (chip_on_steps(g_corners_here->data() + first, many, k, s.fst ? 1.0f : (float)(1 << (k ? s.th : s.tw))))
+        if (chip_on_steps(GlPart{g_corners_here->data() + first, many}, k, s.fst ? 1.0f : (float)(1 << (k ? s.th : s.tw))))
             nudge[k] = 1.0f / (float)(32 * g_scale);
     if (other(u.nudge, nudge) || !g_uniforms_known)
         gl.Uniform2f(g_nudge, nudge[0], nudge[1]);

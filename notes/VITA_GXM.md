@@ -171,6 +171,12 @@ Most of what VU1 sends is a strip with a texture: ST, RGBAQ and XYZ2 or XYZF2 fo
 takes all of such a packet at once and writes its triangles into the draw's list, four numbers at a time on ARM; everything else goes register by register as before. By
 llvm-mca's Cortex-A9, over 40 vertices as they ran in qemu: 485 cycles for a vertex before, 109 now (174 in a strip of 8), both without waiting for memory (G). `arith gif` compares the triangles.
 
+**A corner goes to the chip once** (since task 44): a strip's triangles share two corners each, and `GlTriangles` (`gsgl.h`) has every
+corner once and three indices of 16 bits for each triangle. Corners that no triangle has (the backs of a strip) are not made at all. Of a strip
+of 9 that is 9 x 44 + 7 x 6 = 438 bytes, where it was 7 x 3 x 44 = 924, and that much was written, looked through twice and copied to the
+ring. Triangles of one colour (IIP off) and those that the scissor or a depth beyond the largest cuts have corners of their own as before. OpenGL's side
+still gets them one after the other. `card`'s list `strips` compares.
+
 A register that is written with the value it has does not end the draw any more (`gs_same`), so what the game draws in pieces with the same state is one draw for the chip. It
 does end it when the draw reads what is being drawn, and when another palette was loaded in between. `card again` is the test.
 

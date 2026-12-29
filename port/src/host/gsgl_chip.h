@@ -38,10 +38,10 @@ enum { CHIP_READS = 1, CHIP_FBA = 2, CHIP_FUNCTION = 4, CHIP_TEST = 8, CHIP_COLO
 // rule, and `beside` more), as where a picture goes over another pixel by pixel? What a chip or a card makes of a whole number may be a little
 // less, and then the texel is the one before. Half a step more settles it, and changes nothing that is
 // right. Elsewhere a whole number is a rare thing and gets a little.
-inline bool chip_on_steps(const GlVertex *v, size_t many, int axis, float size, float parts = 16, float beside = 0)
+template <class V> inline bool chip_on_steps(const V &v, int axis, float size, float parts = 16, float beside = 0)
 {
     const auto whole = [&](float a) { return fabsf(a * parts - floorf(a * parts + 0.5f)) < parts / 4096; };
-    for (size_t k = 0; k + 2 < many; k += 3) {
+    for (size_t k = 0; k + 2 < v.size(); k += 3) {
         const GlVertex &a = v[k], &b = v[k + 1], &c = v[k + 2];
         if (a.q != b.q || a.q != c.q || !(a.q > 0))
             return false;
@@ -58,10 +58,10 @@ inline bool chip_on_steps(const GlVertex *v, size_t many, int axis, float size, 
 
 // Do all pixels keep to the texels from `lo` to `hi` along one axis, with those next to them that a filter
 // takes? Then nothing has to hold them there. `size`: of the texture, for s and t are parts of it.
-inline bool chip_keeps_in(const GlVertices &all, int axis, float size, float lo, float hi, bool linear)
+template <class V> inline bool chip_keeps_in(const V &all, int axis, float size, float lo, float hi, bool linear)
 {
     const float in = linear ? 0.5f : 0.0f;
-    for (const GlVertex &c : all) {
+    for (const GlVertex &c : gl_each(all)) {
         const float at = (axis ? c.t : c.s) * size;
         if (!(c.q > 0) || at < (lo + in) * c.q || at > (hi + 1 - in) * c.q)
             return false;
@@ -81,7 +81,7 @@ struct ChipLook {
     unsigned why = 0;
 };
 // `wide` and `high`: the texture's own size, a target's too. `repeats`: the chip can by itself. `exact`: --improve card=2. `over`: GlLess's.
-inline ChipLook chip_look(const GlState &s, const GlVertices &all, const GlBounds &b, float wide, float high, bool repeats, bool exact, bool over)
+template <class V> inline ChipLook chip_look(const GlState &s, const V &all, const GlBounds &b, float wide, float high, bool repeats, bool exact, bool over)
 {
     ChipLook l;
     if (s.texture >= 0) {
@@ -97,8 +97,8 @@ inline ChipLook chip_look(const GlState &s, const GlVertices &all, const GlBound
         }
         l.clear = s.alpha24 >= 0 && s.aem && (s.write_a || s.pabe || s.atst > 1 || (s.abe && s.c == 0));
         // Each pixel in the middle of a texel: a filter would mix nothing in.
-        if (!exact && l.linear && !l.both && !l.clear && chip_on_steps(all.data(), all.size(), 0, s.fst ? 1.0f : (float)tw, 1, 0.5f)
-            && chip_on_steps(all.data(), all.size(), 1, s.fst ? 1.0f : (float)th, 1, 0.5f))
+        if (!exact && l.linear && !l.both && !l.clear && chip_on_steps(all, 0, s.fst ? 1.0f : (float)tw, 1, 0.5f)
+            && chip_on_steps(all, 1, s.fst ? 1.0f : (float)th, 1, 0.5f))
             l.linear = false;
         for (int axis = 0; axis < 2 && !exact; axis++) {
             ChipAxis &a = axis ? l.v : l.u;
@@ -143,7 +143,7 @@ inline int chip_kill(int atst, bool fails) { return atst == 1 ? 0 : (atst >= 5) 
 inline int chip_reads(const ChipLook &l, bool ahead) { return !l.tex ? 0 : (l.region ? 3 : 1) + ahead; }
 
 // Has each triangle one q? Then s and t can be divided before the chip has them.
-inline bool chip_ahead(const GlVertices &v)
+template <class V> inline bool chip_ahead(const V &v)
 {
     for (size_t k = 0; k + 2 < v.size(); k += 3)
         if (!(v[k].q == v[k + 1].q && v[k].q == v[k + 2].q && v[k].q > 0))

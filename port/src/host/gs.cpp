@@ -1501,7 +1501,7 @@ static int g_hw_scale;                      // 0: the processor draws
 static std::vector<Hw> g_hw;
 static std::vector<HwTexture> g_hw_textures;
 static std::unordered_map<uint64_t, size_t> g_hw_where;      // each key's place in it
-static GlVertices g_hw_batch;
+static GlTriangles g_hw_batch;
 static GlState g_hw_state;
 static Draw g_hw_draw;
 static bool g_hw_soft;                      // this one the processor draws
@@ -2400,6 +2400,8 @@ static void hw_enqueue(int type, const Vertex *v, int n)
         const float dx = n > 1 ? v[1].x - v[0].x : 0, dy = n > 1 ? v[1].y - v[0].y : 0;
         const int steps = n > 1 ? std::max(1, std::min(4096, (int)ceilf(std::max(fabsf(dx), fabsf(dy))))) : 1;
         const Vertex &a = v[0], &b = v[n > 1 ? 1 : 0];
+        if (g_hw_batch.corners.size() + 6 * (size_t)steps > GlTriangles::MOST)
+            hw_flush();
         for (int i = 0; i < steps; i++) {
             const float f = (float)i / (float)steps;
             Vertex p = b;
@@ -2473,17 +2475,21 @@ bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first
     const int32_t left = (int32_t)field(offset, 0, 16), top = (int32_t)field(offset, 32, 16);
     const float fog = (float)field(g.fog, 56, 8);
     const bool measured = g_hw_solid && d.tme, flat = !d.iip;
-    static GlVertices corners;
-    if (corners.size() < loops)
-        corners.resize(loops);
-    GlVertex *const c = corners.data();
+    if (g_hw_batch.corners.size() + 3 * (size_t)loops > GlTriangles::MOST)
+        hw_flush();
+    // Each corner is made when the first of its triangles is: in a strip that turns its back to the eye, most never are.
+    const size_t old = g_hw_batch.corners.size(), old_index = g_hw_batch.index.size();
+    g_hw_batch.corners.resize(old + (flat ? 3 : 1) * (size_t)loops);
+    g_hw_batch.index.resize(old_index + 3 * (size_t)(loops - 2));
+    GlVertex *const c = g_hw_batch.corners.data();
+    uint16_t *to = g_hw_batch.index.data() + old_index;
+    uint32_t made = (uint32_t)old;
 #ifdef __ARM_NEON
     const int32x2_t from = {left, top};
 #endif
-    const uint32_t *q = p;
-    for (uint32_t k = 0; k < loops; k++, q += 4 * each) {
-        const uint32_t *const last = q + 4 * (each - 1), *const st = last - 8, *const rgba = last - 4;
-        GlVertex &v = c[k];
+    const auto corner = [&](uint32_t k) {
+        const uint32_t *const q = p + 4 * each * k, *const last = q + 4 * (each - 1), *const st = last - 8, *const rgba = last - 4;
+        GlVertex &v = c[made];
         const uint32_t z = xyzf ? last[2] >> 4 & 0xFFFFFF : last[2];
         // Every number here is one that a float holds, but a 32-bit depth.
 #ifdef __ARM_NEON
@@ -2500,33 +2506,46 @@ bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first
         v.z = (float)z;
         memcpy(&v.s, st, 12);
         v.fog = xyzf ? (float)(last[3] >> 4 & 255) : fog_first ? (float)(q[3] >> 4 & 255) : fog;
-    }
-    const size_t old = g_hw_batch.size();
-    g_hw_batch.resize(old + 3 * (size_t)(loops - 2));
-    GlVertex *to = g_hw_batch.data() + old;
-    uint32_t seen = 0;                      // corners measured, or never to be
+        if (measured) {
+            if (v.q > g_hw_scene.q1) { g_hw_scene.q1 = v.q; g_hw_scene.z1 = v.z; }
+            if (v.q > 0 && v.q < g_hw_scene.q0) { g_hw_scene.q0 = v.q; g_hw_scene.z0 = v.z; }
+        }
+        return made++;
+    };
+    // The first corner that is not made yet, and where the two before it are.
+    uint32_t next = 0, before = 0, last = 0;
     for (uint32_t k = begin; k < loops; k++) {
         if (skips(k))
             continue;
-        const uint32_t three[3] = {type == 5 ? 0 : k - 2, k - 1, k};
-        for (int n = 0; n < 3; n++) {
-            to[n] = c[three[n]];
-            if (flat)
-                memcpy(to[n].c, c[k].c, sizeof c[k].c);
-        }
-        to += 3;
-        if (!measured)
+        g_hw_scene.triangles += measured;
+        if (flat) {                             // all of its last one's colour: nobody else's corners
+            for (const uint32_t n : {type == 5 ? 0 : k - 2, k - 1, k}) {
+                *to++ = (uint16_t)corner(n);
+                for (int i = 0; i < 4; i++)
+                    c[made - 1].c[i] = (float)(p[(k * each + each - 2) * 4 + (uint32_t)i] & 255);
+            }
             continue;
-        g_hw_scene.triangles++;
-        for (const uint32_t n : three) {
-            if (n < seen)
-                continue;
-            seen = n + 1;
-            if (c[n].q > g_hw_scene.q1) { g_hw_scene.q1 = c[n].q; g_hw_scene.z1 = c[n].z; }
-            if (c[n].q > 0 && c[n].q < g_hw_scene.q0) { g_hw_scene.q0 = c[n].q; g_hw_scene.z0 = c[n].z; }
         }
+        if (type == 5) {
+            if (!next)
+                before = corner(0);
+            if (k != next)
+                last = corner(k - 1);
+        } else if (k != next) {
+            before = k == next + 1 ? last : corner(k - 2);
+            last = corner(k - 1);
+        }
+        to[0] = (uint16_t)before;
+        to[1] = (uint16_t)last;
+        to[2] = (uint16_t)corner(k);
+        if (type != 5)
+            before = last;
+        last = to[2];
+        to += 3;
+        next = k + 1;
     }
-    g_hw_batch.resize((size_t)(to - g_hw_batch.data()));
+    g_hw_batch.corners.resize(made);
+    g_hw_batch.index.resize((size_t)(to - g_hw_batch.index.data()));
     if (g_hw_batch.size() > 60000)
         hw_flush();
     return true;

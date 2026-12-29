@@ -6,6 +6,8 @@
 #ifndef ROR_GSGL_H
 #define ROR_GSGL_H
 
+#include "raw.h"
+
 #include <math.h>
 #include <stdint.h>
 
@@ -27,13 +29,36 @@ struct GlVertex {
     float c[4];
     float fog;
 };
-// Room that is about to be written is not cleared first.
-template <class T> struct GlRoom : std::allocator<T> {
-    template <class U> struct rebind { typedef GlRoom<U> other; };
-    template <class U> void construct(U *) {}
-    template <class U, class... A> void construct(U *p, A &&...a) { ::new ((void *)p) U(std::forward<A>(a)...); }
+typedef Raw<GlVertex> GlVertices;
+// Triangles, each three of `index`. In a strip two of a triangle's corners are the next one's too: here
+// they are once, so there is a third as much to write, to look at and to send. Every corner is some triangle's.
+struct GlTriangles {
+    GlVertices corners;
+    Raw<uint16_t> index;
+    enum { MOST = 65536 };                      // corners that an index can tell apart
+    bool empty() const { return index.empty(); }
+    size_t size() const { return index.size(); }
+    const GlVertex &operator[](size_t k) const { return corners[index[k]]; }
+    void clear()
+    {
+        corners.clear();
+        index.clear();
+    }
+    void push_back(const GlVertex &v)
+    {
+        index.push_back((uint16_t)corners.size());
+        corners.push_back(v);
+    }
 };
-typedef std::vector<GlVertex, GlRoom<GlVertex>> GlVertices;
+struct GlPart {                                 // so many triangles of a longer list
+    const GlVertex *from;
+    size_t many;
+    size_t size() const { return many; }
+    const GlVertex &operator[](size_t k) const { return from[k]; }
+};
+// What follows takes either of the two: GlVertices are triangles one after the other. Each corner, in any order:
+inline const GlVertices &gl_each(const GlVertices &v) { return v; }
+inline const GlVertices &gl_each(const GlTriangles &v) { return v.corners; }
 struct GlState {
     int times = 0;                              // not 0: a restored texture, so many times larger
     int target = -1, depth = -1;                // images; depth may be none
@@ -74,7 +99,7 @@ void gl_free(int image);
 // Colours can also be loaded in a part of it, from x, y on.
 void gl_load(int target, int w, int h, const void *pixels, int x = 0, int y = 0);
 void gl_store(int target, int w, int h, void *pixels);
-void gl_draw(const GlState &s, const GlVertices &triangles);
+void gl_draw(const GlState &s, const GlTriangles &triangles);
 // Shade where things meet, over what `target` has now. A depth of `depth`
 // (0 to 65535) is zero + slope / distance; `across`: a pixel's width by its height.
 // Film grain over a part of it: `level` is the game's strength, `number` which grain, `across` how much wider than high a dot shows.
@@ -204,7 +229,7 @@ inline GlBounds gl_bounds(const GlVertex *v, size_t many)
 #endif
     return b;
 }
-inline GlBounds gl_bounds(const GlVertices &v) { return gl_bounds(v.data(), v.size()); }
+template <class V> inline GlBounds gl_bounds(const V &v) { return gl_bounds(gl_each(v).data(), gl_each(v).size()); }
 // Of those; -1: it does not read.
 inline int gl_read_reason(const GlState &s)
 {
@@ -212,7 +237,7 @@ inline int gl_read_reason(const GlState &s)
         : s.a * 27 + s.b * 9 + s.c * 3 + s.d;
 }
 // Tens of pixels, about: a triangle the scissor cuts counts whole up to its rectangle there.
-inline unsigned gl_area(const GlVertices &v, const GlState &s)
+template <class V> inline unsigned gl_area(const V &v, const GlState &s)
 {
     float sum = 0;
 #ifdef __ARM_NEON

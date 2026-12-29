@@ -77,7 +77,7 @@ inline int gl_alpha_twice(const GlState &s)
     return gl_alpha_pass(s) + gl_alpha_fail(s);
 }
 
-inline AlphaDraw gl_alpha_draw(const GlState &s, const GlVertices &v, int w, int h, const GlBounds &b)
+template <class V> inline AlphaDraw gl_alpha_draw(const GlState &s, const V &v, int w, int h, const GlBounds &b)
 {
     AlphaDraw d;
     d.target = s.target;
