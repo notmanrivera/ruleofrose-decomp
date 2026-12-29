@@ -8401,7 +8401,8 @@ void i3rItemAddWeightedCurveArray(const I3rItem *theItem, I3dVector *theOut, flo
     } while (entry != end);
 }
 
-// NON_MATCHING: 1/25 differ, 1 edits (the loop goes back to its first test)
+// NON_MATCHING: 1/25 differ: the loop goes back to its first test, the game's to its body. The two empty
+// delay slots need the label before that test; every loop that goes back to the body fills the first one
 #ifdef NON_MATCHING
 void func_00225378(u_long128 *theOut, unsigned int theCount)
 {
@@ -8412,19 +8413,13 @@ void func_00225378(u_long128 *theOut, unsigned int theCount)
 #endif
 
     do {
-#ifdef TARGET_PS2
-        volatile u_long128 *group = theOut;
-#else
-        u_long128 *group = theOut;
-#endif
-
         if (theOut == groupsEnd) {
             break;
         }
-        group[0] = i3dZeroQuadword;
-        group[1] = i3dZeroQuadword;
-        group[2] = i3dZeroQuadword;
-        group[3] = i3dZeroQuadword;
+        theOut[0] = i3dZeroQuadword;
+        theOut[1] = i3dZeroQuadword;
+        theOut[2] = i3dZeroQuadword;
+        theOut[3] = i3dZeroQuadword;
         theOut += 4;
     } while (theOut != groupsEnd);
 
@@ -9126,20 +9121,10 @@ I3dViewState *i3dDrawBuildPerspectiveView(I3dDraw *theDraw, const I3dViewParams 
         i3dMultiplyMatrix(view->m_depthPlaneMatrix, zMat, (I3dVector *)*theMatrix);
     }
 
-    {
-        register long long x1 PS2_REG("$13") = (int)origScreen.m_maxX;
-        unsigned long long y1 = (unsigned long long)(int)origScreen.m_maxY << 48;
-        unsigned long long x0 = (int)origScreen.m_minX;
-        unsigned long long y0 = (unsigned long long)(int)origScreen.m_minY << 32;
-        unsigned long long x0y1;
-        unsigned long long y0x1;
-
-        x1 <<= 16;
-        x0y1 = x0 | y1;
-        y0x1 = y0 | (unsigned long long)x1;
-        view->m_scissorReg = x0y1 | y0x1;
-    }
-
+    view->m_scissorReg = (unsigned long long)(int)origScreen.m_minX
+                       | (unsigned long long)(int)origScreen.m_maxX << 16
+                       | (unsigned long long)(int)origScreen.m_minY << 32
+                       | (unsigned long long)(int)origScreen.m_maxY << 48;
     i3dInvertAffineMatrix(view->m_invViewMatrix, *theMatrix);
     i3dNormalizeVector((float *)&view->m_viewDir, view->m_invViewMatrix[2]);
     i3dNegateVector((float *)&view->m_viewDir, (const float *)&view->m_viewDir);
@@ -9309,20 +9294,10 @@ I3dViewState *i3dDrawBuildOrthoView(I3dDraw *theDraw, const I3dViewParams *thePa
         i3dMultiplyMatrix(view->m_depthPlaneMatrix, work1, (I3dVector *)*theMatrix);
     }
 
-    {
-        register long long x1 PS2_REG("$13") = (int)origScreen.m_maxX;
-        unsigned long long y1 = (unsigned long long)(int)origScreen.m_maxY << 48;
-        unsigned long long x0 = (int)origScreen.m_minX;
-        unsigned long long y0 = (unsigned long long)(int)origScreen.m_minY << 32;
-        unsigned long long x0y1;
-        unsigned long long y0x1;
-
-        x1 <<= 16;
-        x0y1 = x0 | y1;
-        y0x1 = y0 | (unsigned long long)x1;
-        view->m_scissorReg = x0y1 | y0x1;
-    }
-
+    view->m_scissorReg = (unsigned long long)(int)origScreen.m_minX
+                       | (unsigned long long)(int)origScreen.m_maxX << 16
+                       | (unsigned long long)(int)origScreen.m_minY << 32
+                       | (unsigned long long)(int)origScreen.m_maxY << 48;
     i3dInvertAffineMatrix(view->m_invViewMatrix, *theMatrix);
     i3dNormalizeVector((float *)&view->m_viewDir, view->m_invViewMatrix[2]);
     i3dNegateVector((float *)&view->m_viewDir, (const float *)&view->m_viewDir);
