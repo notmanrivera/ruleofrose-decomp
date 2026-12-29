@@ -43,13 +43,13 @@ const char *MagSceneIFMap::getMapListName(int theIndex)
 
 
 
-void MagSceneIFMap::findMapByName(const char *theName)
+int MagSceneIFMap::findMapByName(const char *theName)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
-    findName(&m_scene_ptr->m_map_loader.m_list, theName);
+    register int index PS2_REG("$2") = findName(&m_scene_ptr->m_map_loader.m_list, theName);
+    return index;
 }
-
 
 
 

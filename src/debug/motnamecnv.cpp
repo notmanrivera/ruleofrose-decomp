@@ -15,7 +15,7 @@ extern "C" char *utlStrCopyUpper__FPciPCc(char *theDest, int theSize, const char
 extern "C" int ifGetCharaCategory(void *theSelf, int theArg);
 extern "C" void getMapListMax(void *theSelf);
 // Declared by the scene interface.
-extern "C" void findMapByName(void *theSelf);
+// Declared by the scene interface.
 extern "C" void getCharaListMax(void *theSelf);
 extern "C" const char *getCharaListName(void *theSelf, int theNo);
 
@@ -47,10 +47,10 @@ const char * motFunc2(int, int index)
 }
 
 // 0x0021635C
-void motFunc3()
+int motFunc3(int, const char *name)
 {
     int off = offsetof(MagScene, m_if_map);
-    return findMapByName((char *)&D_006FBD80 + off);
+    return ((MagSceneIFMap *)((char *)&D_006FBD80 + off))->findMapByName(name);
 }
 
 // 0x00216384

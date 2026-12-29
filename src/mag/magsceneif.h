@@ -25,7 +25,7 @@ public:
 
     int getMax() asm("getMapListMax");
     const char *getMapListName(int theIndex) asm("getMapListName");
-    void findMapByName(const char *theName) asm("findMapByName");
+    int findMapByName(const char *theName) asm("findMapByName");
 };
 
 class MagSceneIFChara : public MagSceneIF {
