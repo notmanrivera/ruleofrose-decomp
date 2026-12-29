@@ -34,7 +34,7 @@ struct Lot {
     std::vector<uint32_t, GlRoom<uint32_t>> pixels;
 };
 
-enum { kCorners = 6000, kPixels = 1 << 20, kPictures = 2 };
+enum { kCorners = 6000, kPixels = 1 << 20, kOrders = 4096, kPictures = 2 };
 Stage &g_stage = *new Stage(SPENT_T_CARD, SPENT_CARD);     // never destroyed: its thread sleeps in it at the exit
 Lot *g_lot;                             // being written
 std::mutex g_lock;
@@ -80,7 +80,7 @@ void hand_over()
         return;
     Job job = g_stage.take();
     job.arg = g_lot;
-    job.more = g_lot->corners.size() * sizeof(GlVertex) + g_lot->pixels.size() * 4;
+    job.more = g_lot->corners.size() * sizeof(GlVertex) + g_lot->pixels.size() * 4 + g_lot->orders.size() * sizeof(Order) + g_lot->looks.size() * sizeof(Look);
     job.run = [](Job &j) {
         const auto from = std::chrono::steady_clock::now();
         Lot *const l = (Lot *)j.arg;
@@ -115,6 +115,9 @@ Lot &lot()
 
 Order &order(What what, std::initializer_list<int> n = {}, std::initializer_list<float> f = {})
 {
+    // Without a window nobody shows a picture, and orders with neither corners nor pixels would pile up for ever.
+    if (g_lot && g_lot->orders.size() >= kOrders)
+        hand_over();
     Order o = {};
     o.what = what;
     std::copy(n.begin(), n.end(), o.n);
@@ -241,8 +244,9 @@ void gl_draw(const GlState &s, const GlVertices &v)
 {
     if (v.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
         return;
-    Lot &l = lot();
-    order(DRAW).at = l.looks.size();
+    Order &o = order(DRAW);             // it may begin a new lot
+    Lot &l = *g_lot;
+    o.at = l.looks.size();
     l.looks.push_back(Look{s, l.corners.size(), v.size()});
     l.corners.insert(l.corners.end(), v.begin(), v.end());
     if (l.corners.size() >= kCorners)
