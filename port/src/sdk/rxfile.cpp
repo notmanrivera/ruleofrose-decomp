@@ -53,7 +53,7 @@ extern "C" {
 
 // rxFileOpen, 0x00243788. The low bits of theFlags are sceOpen's; 0x8000
 // asks for a call that does not wait.
-int func_00243788(const char *theName, int theFlags)
+int rxFileOpen(const char *theName, int theFlags)
 {
     ROR_SDK("rx");
     int fd = vfs_open(theName ? theName : "", theFlags & 0x7FFF);
@@ -155,7 +155,7 @@ void *rxFileGetStrPtr(int theFd)
 }
 
 // 0x00244028: the reader is done with theSize bytes.
-void func_00244028(int theFd, int theSize)
+void rxFileIncStrPtr(int theFd, int theSize)
 {
     ROR_SDK("rx");
     Stream *s = stream(theFd);
@@ -170,7 +170,7 @@ void func_00244028(int theFd, int theSize)
 
 // 0x00243DA8: the parts of the file to play, in a list. The game passes one,
 // the whole file, to loop it.
-int func_00243DA8(int theFd, const void *, int, int)
+int rxFileSetBranch(int theFd, const void *, int, int)
 {
     ROR_SDK("rx");
     Stream *s = stream(theFd);

@@ -12,6 +12,9 @@
 #include "system/sysnowloading.h"
 #include "unk/0020ED9C.h"
 #include "bed/bedmemory.h"
+#include "rx/rxfile.h"
+#include "rx/rxgs.h"
+#include "rx/rxsys.h"
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
@@ -25,15 +28,12 @@ extern RegDumpEntry s_crashRegDumpTable[];
 extern int s_sysExceptionDumped;
 extern "C" int printf(const char *, ...);
 extern "C" void func_002155A0(void);
-extern "C" int func_002431C0(void);
-extern "C" int func_00241C00(void);
 extern "C" int sceDmaReset(int);
 extern "C" int sceDevVif0Reset(void);
 extern "C" int sceDevVu0Reset(void);
 extern "C" int sceDevVif1Reset(void);
 extern "C" int sceDevVu1Reset(void);
 extern "C" int atoi(const char *);
-extern "C" int rxGsVSync(int);
 extern "C" int sceGsPutDrawEnv(sceGifTag *);
 extern "C" void taskClockStart(GamTaskBase *);
 extern "C" void taskClockStep(GamTaskBase *);
@@ -126,16 +126,7 @@ void *heapAlloc(int);
 void *heapRealloc(void *, int);
 static inline char *getSndName(SndMan *sndMan) { return (char *)sndMan->m_unk04; }
 extern "C" int snprintf(char *, size_t, const char *, ...);
-extern "C" void func_00241B20(const char *);
-extern "C" void rxSysSetBootFileName(const char *);
-extern "C" int func_0025D7D0();
-extern "C" void rxSysInit();
-extern "C" void func_0023FF80(void *(*)(int));
-extern "C" void func_0023FFB0(void *(*)(int));
-extern "C" void func_0023FFE0(void *(*)(void *, int));
-extern "C" void func_00240010(void (*)(void *));
-extern "C" void rxSysAddExceptionHandler();
-extern "C" void func_00243608(int);
+extern "C" int GetThreadId();
 extern "C" void sysStartGame(int);
 extern "C" void gameLoop();
 void sysTerm();
@@ -150,20 +141,20 @@ int main(int argc, char **argv)
     if (0) {
         snprintf(g_buildVersionBanner, 0x40, "0.1.%s.%s.%s", g_gameBuildRevStr, "Jul 27 2006", "22:25:45");
     }
-    func_00241B20("IOPRP300.IMG");
+    rxSysSetIopImageName("IOPRP300.IMG");
     rxSysSetBootFileName("cdrom0:");
-    handle = func_0025D7D0();
+    handle = GetThreadId();
     D_002D8FF8 = handle;
     ChangeThreadPriority(handle, 5);
     rxSysInit();
     heapInit();
-    func_0023FF80(heapAlloc);
-    func_0023FFB0(heapAlloc);
-    func_0023FFE0(heapRealloc);
-    func_00240010(heapFree);
+    rxSysSetMallocFunc(heapAlloc);
+    rxSysSetMallocRFunc(heapAlloc);
+    rxSysSetReallocFunc(heapRealloc);
+    rxSysSetFreeFunc(heapFree);
     strcpy(getSndName(&g_sndMan), argv[0]);
     rxSysAddExceptionHandler();
-    func_00243608(1);
+    rxFileSetDevice(1);
     sysStartGame(mode);
     gameLoop();
     sysTerm();
@@ -289,7 +280,7 @@ extern "C" void sysPrintException(unsigned int status, unsigned int cause, unsig
         sceDevVu1Reset();
         sceGsResetPath();
         sceDmaReset(1);
-        func_002431C0();
+        rxSysMonOpen();
         printf("epc     = %08x  status  = %08x  cause   = %08x\n", epc, status, cause);
         printf("badvadr = %08x  badpadr = %08x\n", badvaddr, badpaddr);
         int i = 0;
@@ -309,7 +300,7 @@ extern "C" void sysPrintException(unsigned int status, unsigned int cause, unsig
             int addr = frame[0x74];
             int remain = 0xD;
             do {
-                if (addr > 0xFFFFF && (func_00241C00() - 0x11) >= addr) {
+                if (addr > 0xFFFFF && (rxSysGetMemorySize() - 0x11) >= addr) {
                     int *words = (int *)addr;
                     printf("%08x: %08x %08x %08x %08x\n", addr, words[0], words[1], words[2], words[3]);
                 }

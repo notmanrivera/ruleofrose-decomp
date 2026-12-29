@@ -14,6 +14,7 @@
 #define UNK_002039A4_H
 
 #include "ror.h"
+#include "sdk/eekernel.h"
 #include "sdk/math.h"
 #include "sdk/sifdev.h"
 #include "bed/bedmemory.h"
@@ -53,7 +54,6 @@ int utlRandRange(int, int);
 void gamDropAndInit(GamMan *);
 void gamInit(GamMan *);
 void rxGsVSync(int);
-int LoadExecPS2(const char *, int, char **);
 
 void enemyTurnTickVoice(TskEnemyTurn *, const float *);
 void enemyTurnAimAhead(TskEnemyTurn *, int, float *);

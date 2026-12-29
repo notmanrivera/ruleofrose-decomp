@@ -342,7 +342,7 @@ void rxSndAdpcmWriteTerm(int h)
 }
 
 // 0x0023E158, the state: 4 it played everything, 8 it is paused.
-int func_0023E158(int h)
+int rxSndAdpcmGetStatus(int h)
 {
     ROR_SDK("rx");
     Stream *s = get(g_adpcm, h);
@@ -350,7 +350,7 @@ int func_0023E158(int h)
 }
 
 // 0x0023E240: the room left, in bytes for all channels.
-int func_0023E240(int h)
+int rxSndAdpcmGetFreeSize(int h)
 {
     ROR_SDK("rx");
     Stream *s = get(g_adpcm, h);
@@ -361,7 +361,7 @@ int func_0023E240(int h)
 }
 
 // 0x0023EB10: writes theSize bytes, half of them per channel in stereo.
-void func_0023EB10(int h, const uint8_t *theLeft, const uint8_t *theRight, int theSize)
+void rxSndAdpcmWrite(int h, const uint8_t *theLeft, const uint8_t *theRight, int theSize)
 {
     ROR_SDK("rx");
     Stream *s = get(g_adpcm, h);

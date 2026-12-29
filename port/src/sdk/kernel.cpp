@@ -121,16 +121,14 @@ int LoadExecPS2(const char *path, int, char **)
     finish(EXIT_GAME_RETURNED, "LoadExecPS2");
 }
 
-// func_0025D770 is ChangeThreadPriority and func_0025D7D0 GetThreadId
-// (the syscall wrappers' order in the SDK; see config/symbol_addrs_manual.txt).
 // main() gets its thread id and raises its priority.
-int func_0025D7D0()
+int GetThreadId()
 {
     ROR_SDK("kernel");
     return 1;
 }
 
-int func_0025D770(int, int)
+int ChangeThreadPriority(int, int)
 {
     ROR_SDK("kernel");
     return 0;

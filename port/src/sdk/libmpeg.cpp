@@ -236,7 +236,7 @@ int func_00249DE0()             // how many are running
     return g_background != nullptr;
 }
 
-void func_0024A508()            // lets the others run: ours sees its stop flag and ends
+void rxThSleep()            // lets the others run: ours sees its stop flag and ends
 {
     ROR_SDK("rx");
     g_background = nullptr;

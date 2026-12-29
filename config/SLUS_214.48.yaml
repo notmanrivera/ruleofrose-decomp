@@ -197,31 +197,31 @@ segments:
       - [0x116728, cpp, debug/naga_debug] # .text (certain)
       - [0x116828, cpp, unk/EventTestTask] # .text (manual)
       - [0x1184C0, cpp, mw/i3d] # .text (manual)
-      - [0x137D00, asm, rx/rxsnd] # .text (manual)
-      - [0x137DD0, asm, rx/sndsys] # .text (manual)
-      - [0x138538, asm, rx/sndiop] # .text (manual)
-      - [0x138DC8, asm, rx/sndspu] # .text (manual)
-      - [0x139E58, asm, rx/sndreverb] # .text (manual)
-      - [0x13A180, asm, rx/sndformat] # .text (manual)
-      - [0x13B238, asm, rx/sndbgm] # .text (manual)
-      - [0x13BD70, asm, rx/sndse] # .text (manual)
-      - [0x13CB08, asm, rx/sndpcm] # .text (manual)
-      - [0x13DBD0, asm, rx/sndadpcm] # .text (manual)
-      - [0x13F960, asm, rx/rpcclient] # .text (manual)
-      - [0x13FF58, asm, rx/rxsys] # .text (manual)
-      - [0x142AA8, asm, rx/rxdebug] # .text (manual)
-      - [0x1433E8, asm, rx/rxfile] # .text (manual)
-      - [0x145948, asm, rx/rxfileut] # .text (manual)
-      - [0x145CB0, asm, rx/rxfilesif] # .text (manual)
-      - [0x146278, asm, rx/filedev] # .text (manual)
-      - [0x146318, asm, rx/filehost] # .text (manual)
-      - [0x146840, asm, rx/filecdrom] # .text (manual)
-      - [0x148018, asm, rx/filehdd] # .text (manual)
-      - [0x148660, asm, rx/fileloc] # .text (manual)
-      - [0x148FD8, asm, rx/filereq] # .text (manual)
-      - [0x149B88, asm, rx/rxthsys] # .text (manual)
-      - [0x14AFE8, asm, rx/rxthsync] # .text (manual)
-      - [0x14B1F8, asm, rx/rxgsvs] # .text (manual)
+      - [0x137D00, cpp, rx/rxsnd] # .text (manual)
+      - [0x137DD0, cpp, rx/sndsys] # .text (manual)
+      - [0x138538, cpp, rx/sndiop] # .text (manual)
+      - [0x138DC8, cpp, rx/sndspu] # .text (manual)
+      - [0x139E58, cpp, rx/sndreverb] # .text (manual)
+      - [0x13A180, cpp, rx/sndformat] # .text (manual)
+      - [0x13B238, cpp, rx/sndbgm] # .text (manual)
+      - [0x13BD70, cpp, rx/sndse] # .text (manual)
+      - [0x13CB08, cpp, rx/sndpcm] # .text (manual)
+      - [0x13DBD0, cpp, rx/sndadpcm] # .text (manual)
+      - [0x13F960, cpp, rx/rpcclient] # .text (manual)
+      - [0x13FF58, cpp, rx/rxsys] # .text (manual)
+      - [0x142AA8, cpp, rx/rxdebug] # .text (manual)
+      - [0x1433E8, cpp, rx/rxfile] # .text (manual)
+      - [0x145948, cpp, rx/rxfileut] # .text (manual)
+      - [0x145CB0, cpp, rx/rxfilesif] # .text (manual)
+      - [0x146278, cpp, rx/filedev] # .text (manual)
+      - [0x146318, cpp, rx/filehost] # .text (manual)
+      - [0x146840, cpp, rx/filecdrom] # .text (manual)
+      - [0x148018, cpp, rx/filehdd] # .text (manual)
+      - [0x148660, cpp, rx/fileloc] # .text (manual)
+      - [0x148FD8, cpp, rx/filereq] # .text (manual)
+      - [0x149B88, cpp, rx/rxthsys] # .text (manual)
+      - [0x14AFE8, cpp, rx/rxthsync] # .text (manual)
+      - [0x14B1F8, cpp, rx/rxgsvs] # .text (manual)
       - [0x14B490, asm, sdk/libcdvd/cdvd000] # .text (manual)
       - [0x14C9E0, asm, sdk/libcdvd/cdvd005] # .text (manual)
       - [0x14CBC0, asm, sdk/libcdvd/cdvd014] # .text (manual)
@@ -1916,20 +1916,22 @@ segments:
       - [0x1D9E08, data, unk/002155F4] # .data (anchor)
       - [0x1DB2A0, data, unk/EventTestTask] # .data (manual)
       - [0x1DB330, data, mw/i3d] # .data (manual)
-      - [0x1DB638, data, rx/sndsys] # .data (manual)
-      - [0x1DB95C, data, rx/sndiop] # .data (manual)
-      - [0x1DB968, data, rx/sndspu] # .data (manual)
-      - [0x1DB980, data, rx/sndadpcm] # .data (manual)
-      - [0x1DB9C0, data, rx/rpcclient] # .data (manual)
-      - [0x1DB9D0, data, rx/rxsys] # .data (manual)
-      - [0x1DBE98, data, rx/rxdebug] # .data (manual)
-      - [0x1DBEB0, data, rx/filehost] # .data (manual)
-      - [0x1DC1C0, data, rx/filecdrom] # .data (manual)
-      - [0x1DC220, data, rx/filehdd] # .data (manual)
-      - [0x1DC228, data, rx/filereq] # .data (manual)
-      - [0x1DC260, data, rx/rxthsys] # .data (manual)
-      - [0x1DC278, data, rx/rxgsvs] # .data (manual)
-      - [0x1DC2D0, data, sdk/libcdvd/cdvd000] # .data (manual)
+      - [0x1DB638, .data, rx/sndsys] # .data (manual)
+      - [0x1DB95C, .data, rx/sndiop] # .data (manual)
+      - [0x1DB968, .data, rx/sndspu] # .data (manual)
+      - [0x1DB980, .data, rx/sndadpcm] # .data (manual)
+      - [0x1DB9C0, .data, rx/rpcclient] # .data (manual)
+      - [0x1DB9D0, .data, rx/rxsys] # .data (manual)
+      - [0x1DBEA0, data, rx/rxdebug] # .data (manual)
+      - [0x1DC1B0, .data, rx/rxfile] # .data (manual)
+      - [0x1DC1B4, .data, rx/filehost] # .data (manual)
+      - [0x1DC1C0, .data, rx/filecdrom] # .data (manual)
+      - [0x1DC220, .data, rx/filehdd] # .data (manual)
+      - [0x1DC228, .data, rx/filereq] # .data (manual)
+      - [0x1DC260, .data, rx/rxthsys] # .data (manual)
+      - [0x1DC274, .data, rx/rxthsync] # .data (manual)
+      - [0x1DC284, .data, rx/rxgsvs] # .data (manual)
+      - [0x1DC298, data, sdk/libcdvd/cdvd000] # .data (manual)
       - [0x1DC3C0, data, sdk/libcdvd/cdvd005] # .data (manual)
       - [0x1DD490, data, sdk/libcdvd/cdvd036] # .data (manual)
       - [0x1DDE88, data, sdk/libmc/libmc] # .data (manual)
@@ -2392,27 +2394,27 @@ segments:
       - [0x201AC0, .rodata, debug/naga_debug] # .rodata (certain)
       - [0x201B00, .rodata, unk/EventTestTask] # .rodata (manual)
       - [0x201E78, .rodata, mw/i3d] # .rodata (manual)
-      - [0x203CB0, rodata, rx/rxsnd] # .rodata (manual)
-      - [0x203CE8, rodata, rx/sndiop] # .rodata (manual)
-      - [0x203D10, rodata, rx/sndspu] # .rodata (manual)
-      - [0x203F38, rodata, rx/sndformat] # .rodata (manual)
-      - [0x2041A8, rodata, rx/sndbgm] # .rodata (manual)
-      - [0x2041F0, rodata, rx/sndse] # .rodata (manual)
-      - [0x204238, rodata, rx/sndpcm] # .rodata (manual)
-      - [0x2042C8, rodata, rx/sndadpcm] # .rodata (manual)
-      - [0x204398, rodata, rx/rpcclient] # .rodata (manual)
-      - [0x204400, rodata, rx/rxsys] # .rodata (manual)
-      - [0x204A48, rodata, rx/rxdebug] # .rodata (manual)
-      - [0x204AD8, rodata, rx/rxfile] # .rodata (manual)
-      - [0x204B38, rodata, rx/rxfileut] # .rodata (manual)
-      - [0x204B90, rodata, rx/rxfilesif] # .rodata (manual)
-      - [0x204D40, rodata, rx/filehost] # .rodata (manual)
-      - [0x204D68, rodata, rx/filecdrom] # .rodata (manual)
-      - [0x204E10, rodata, rx/filehdd] # .rodata (manual)
-      - [0x204E70, rodata, rx/fileloc] # .rodata (manual)
-      - [0x204F30, rodata, rx/filereq] # .rodata (manual)
-      - [0x204FC8, rodata, rx/rxthsys] # .rodata (manual)
-      - [0x205008, rodata, rx/rxthsync] # .rodata (manual)
+      - [0x203CB0, .rodata, rx/rxsnd] # .rodata (manual)
+      - [0x203CE8, .rodata, rx/sndiop] # .rodata (manual)
+      - [0x203D10, .rodata, rx/sndspu] # .rodata (manual)
+      - [0x203F38, .rodata, rx/sndformat] # .rodata (manual)
+      - [0x2041A8, .rodata, rx/sndbgm] # .rodata (manual)
+      - [0x2041F0, .rodata, rx/sndse] # .rodata (manual)
+      - [0x204238, .rodata, rx/sndpcm] # .rodata (manual)
+      - [0x2042C8, .rodata, rx/sndadpcm] # .rodata (manual)
+      - [0x204398, .rodata, rx/rpcclient] # .rodata (manual)
+      - [0x2043E8, .rodata, rx/rxsys] # .rodata (manual)
+      - [0x204A48, .rodata, rx/rxdebug] # .rodata (manual)
+      - [0x204AD8, .rodata, rx/rxfile] # .rodata (manual)
+      - [0x204B38, .rodata, rx/rxfileut] # .rodata (manual)
+      - [0x204B90, .rodata, rx/rxfilesif] # .rodata (manual)
+      - [0x204D38, .rodata, rx/filehost] # .rodata (manual)
+      - [0x204D68, .rodata, rx/filecdrom] # .rodata (manual)
+      - [0x204E08, .rodata, rx/filehdd] # .rodata (manual)
+      - [0x204E70, .rodata, rx/fileloc] # .rodata (manual)
+      - [0x204F30, .rodata, rx/filereq] # .rodata (manual)
+      - [0x204FC8, .rodata, rx/rxthsys] # .rodata (manual)
+      - [0x205008, .rodata, rx/rxthsync] # .rodata (manual)
       - [0x205048, rodata, sdk/libcdvd/cdvd000] # .rodata (manual)
       - [0x205278, rodata, sdk/libcdvd/cdvd005] # .rodata (manual)
       - [0x2052A0, rodata, sdk/libcdvd/cdvd017] # .rodata (manual)
@@ -2506,27 +2508,27 @@ segments:
       - { type: bss, vram: 0x007A3350, name: system/sysnowloading } # .bss
       - { type: bss, vram: 0x007B2060, name: unk/0020ED9C } # .bss
       - { type: bss, vram: 0x007B4E08, name: unk/EventTestTask } # .bss
-      - { type: bss, vram: 0x007B5AC0, name: rx/sndsys } # .bss
-      - { type: bss, vram: 0x007B6B00, name: rx/sndiop } # .bss
-      - { type: bss, vram: 0x007B6B80, name: rx/sndspu } # .bss
-      - { type: bss, vram: 0x007B97C0, name: rx/sndformat } # .bss
-      - { type: bss, vram: 0x007BBBC0, name: rx/sndbgm } # .bss
-      - { type: bss, vram: 0x007BBED0, name: rx/sndse } # .bss
-      - { type: bss, vram: 0x007BC400, name: rx/sndpcm } # .bss
-      - { type: bss, vram: 0x007BEFC0, name: rx/sndadpcm } # .bss
-      - { type: bss, vram: 0x007C9300, name: rx/rpcclient } # .bss
-      - { type: bss, vram: 0x007CC340, name: rx/rxsys } # .bss
+      - { type: .bss, vram: 0x007B5AC0, name: rx/sndsys } # .bss
+      - { type: .bss, vram: 0x007B6B00, name: rx/sndiop } # .bss
+      - { type: .bss, vram: 0x007B6B80, name: rx/sndspu } # .bss
+      - { type: .bss, vram: 0x007B97C0, name: rx/sndformat } # .bss
+      - { type: .bss, vram: 0x007BBBC0, name: rx/sndbgm } # .bss
+      - { type: .bss, vram: 0x007BBED0, name: rx/sndse } # .bss
+      - { type: .bss, vram: 0x007BC400, name: rx/sndpcm } # .bss
+      - { type: .bss, vram: 0x007BEFC0, name: rx/sndadpcm } # .bss
+      - { type: .bss, vram: 0x007C9300, name: rx/rpcclient } # .bss
+      - { type: .bss, vram: 0x007CC340, name: rx/rxsys } # .bss
       - { type: bss, vram: 0x007CE800, name: rx/rxdebug } # .bss
-      - { type: bss, vram: 0x007DABB0, name: rx/rxfile } # .bss
-      - { type: bss, vram: 0x007DF9C0, name: rx/filedev } # .bss
-      - { type: bss, vram: 0x007DFA50, name: rx/filehost } # .bss
-      - { type: bss, vram: 0x007DFB80, name: rx/filecdrom } # .bss
-      - { type: bss, vram: 0x007F0C18, name: rx/filehdd } # .bss
-      - { type: bss, vram: 0x007F1EC0, name: rx/fileloc } # .bss
-      - { type: bss, vram: 0x007F6910, name: rx/filereq } # .bss
-      - { type: bss, vram: 0x00807F40, name: rx/rxthsys } # .bss
-      - { type: bss, vram: 0x00818640, name: rx/rxgsvs } # .bss
-      - { type: bss, vram: 0x00818680, name: sdk/libcdvd/cdvd000 } # .bss
+      - { type: .bss, vram: 0x007DABB0, name: rx/rxfile } # .bss
+      - { type: .bss, vram: 0x007DF9C0, name: rx/filedev } # .bss
+      - { type: .bss, vram: 0x007DFA50, name: rx/filehost } # .bss
+      - { type: .bss, vram: 0x007DFB50, name: rx/filecdrom } # .bss
+      - { type: .bss, vram: 0x007F1DC0, name: rx/filehdd } # .bss
+      - { type: .bss, vram: 0x007F1EC0, name: rx/fileloc } # .bss
+      - { type: .bss, vram: 0x007F6910, name: rx/filereq } # .bss
+      - { type: .bss, vram: 0x00807F40, name: rx/rxthsys } # .bss
+      - { type: .bss, vram: 0x00818640, name: rx/rxgsvs } # .bss
+      - { type: bss, vram: 0x00818648, name: sdk/libcdvd/cdvd000 } # .bss
       - { type: bss, vram: 0x00818940, name: sdk/libmc/libmc } # .bss
       - { type: bss, vram: 0x00819F40, name: sdk/libmpeg/mpc } # .bss
       - { type: bss, vram: 0x0081A140, name: sdk/libdma/libdma } # .bss

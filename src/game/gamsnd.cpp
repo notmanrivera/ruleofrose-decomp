@@ -38,7 +38,7 @@ int sndResumeStream(SndMan *, int);
 int sndOpenBank(SndMan *, int, void *, int);
 int sndSeGetState(SndMan *, int);
 void tskSndCtor(TskSnd *, unsigned int, GamSndMessage *);
-void func_0023A080(int);
+void rxSndReverbSetType(int);
 void rxSndReverbSetDepth(int, int);
 }
 
@@ -1196,7 +1196,7 @@ extern "C" void gamSndSetReverb(GamSndMan *self, int type, int left, int right)
     self->m_reverbLeft = left;
     self->m_reverbRight = right;
     self->m_reverbType = type;
-    func_0023A080(type);
+    rxSndReverbSetType(type);
     rxSndReverbSetDepth(self->m_reverbLeft, self->m_reverbRight);
 }
 

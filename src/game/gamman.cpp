@@ -296,9 +296,6 @@ extern MagScene D_006FBD80;
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 #endif
 extern "C" void FlushCache(int);
-extern "C" int sceGsSetDefLoadImage(void *, short, short, short, short, short, short, short);
-extern "C" int sceGsExecLoadImage(void *, void *);
-extern "C" int sceGsSyncPath(int, unsigned short);
 // ee-gcc 2.96 ICEs on a plain prototype of __builtin_new in this file, so the
 // allocator entry point keeps its asm alias.
 extern "C" void objUpdateSector(ObjStat *);
@@ -581,15 +578,16 @@ extern "C" void func_001C1A88(GamMan *) {
 
 extern "C" void gamClearFrameBuffer(int arg0, int buf)
 {
-    struct { char pad0[96]; } stack;
+    sceGsLoadImage image;
+
     memset((void *)buf, 0, 0x100000);
-    sceGsSetDefLoadImage((void *)&stack, 0, 8, 0, 0, -4, 0x200, 0xE4);
+    sceGsSetDefLoadImage(&image, 0, 8, 0, 0, -4, 0x200, 0xE4);
     FlushCache(0);
-    sceGsExecLoadImage((void *)&stack, (void *)buf);
+    sceGsExecLoadImage(&image, (void *)buf);
     sceGsSyncPath(0, 0);
-    sceGsSetDefLoadImage((void *)&stack, 0, 8, 0, 0, 0xDC, 0x200, 0xE4);
+    sceGsSetDefLoadImage(&image, 0, 8, 0, 0, 0xDC, 0x200, 0xE4);
     FlushCache(0);
-    sceGsExecLoadImage((void *)&stack, (void *)buf);
+    sceGsExecLoadImage(&image, (void *)buf);
     sceGsSyncPath(0, 0);
 }
 
@@ -1407,7 +1405,7 @@ extern "C" void gamDropAllObjects(GamMan *self)
     gamDropObjects(self);
 }
 
-// Through a parameter the address of g_gamMan is not folded into the member's.
+// Through a parameter the address of D_007812C0 is not folded into the member's.
 static inline GamMan *gamMan(GamMan *self) { return self; }
 extern "C" void func_001C4FC0()
 {

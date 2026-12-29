@@ -138,6 +138,9 @@ file(GLOB_RECURSE ROR_GAME_SOURCES CONFIGURE_DEPENDS ${ROR_ROOT}/src/*.cpp)
 # src/sdk (Sony's libraries, newlib among them) is PS2 only: the host's C
 # library and port/src/sdk stand in for it. host_check.py skips it too.
 list(FILTER ROR_GAME_SOURCES EXCLUDE REGEX "/src/sdk/")
+# So is src/rx (the RX library: sound, files, threads, notes/RX.md): it drives
+# the IOP, and port/src/sdk/rx*.cpp have the host's versions.
+list(FILTER ROR_GAME_SOURCES EXCLUDE REGEX "/src/rx/")
 # What the PS2 compiler generated and src/ leaves to the ELF.
 list(APPEND ROR_GAME_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/game/linkonce.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/i3d/i3dvu.cpp

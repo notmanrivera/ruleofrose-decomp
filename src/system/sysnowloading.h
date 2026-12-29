@@ -17,11 +17,6 @@
 #include "sdk/libgraph.h"
 #include "sdk/sifdev.h"
 
-// The packet sceGsSetDefLoadImage builds (0x60 bytes, 16-byte aligned).
-typedef struct {
-    unsigned char m_unk[0x60];
-} sceGsLoadImage __attribute__((aligned(16)));
-
 // EE timer 0 mode register (T0_MODE).
 #define T0_MODE ((volatile unsigned int *)EE_REGISTER(0x10000010))
 
@@ -63,9 +58,6 @@ extern "C" {
 
 void *SetDebugHandler(int cause, void *handler);
 int sceRead(int fd, void *buf, int nbyte);
-int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm,
-                         short x, short y, short w, short h);
-int sceGsExecLoadImage(sceGsLoadImage *lp, void *srcaddr);
 int sceGsSyncV(int mode);
 
 }

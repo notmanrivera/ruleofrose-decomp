@@ -22,26 +22,26 @@ template <class F> static F set_hook(unsigned int thePtr, F theFn, F theDefault)
 
 extern "C" {
 
-MallocFn func_0023FF80(MallocFn theFn)
+MallocFn rxSysSetMallocFunc(MallocFn theFn)
 {
     ROR_SDK("rx");
     return set_hook<MallocFn>(0x002DBE8C, theFn, fail_malloc);
 }
 
 // The second one is the library's own (src/ never calls it).
-MallocFn func_0023FFB0(MallocFn theFn)
+MallocFn rxSysSetMallocRFunc(MallocFn theFn)
 {
     ROR_SDK("rx");
     return set_hook<MallocFn>(0x002DBE90, theFn, fail_malloc);
 }
 
-ReallocFn func_0023FFE0(ReallocFn theFn)
+ReallocFn rxSysSetReallocFunc(ReallocFn theFn)
 {
     ROR_SDK("rx");
     return set_hook<ReallocFn>(0x002DBE94, theFn, fail_realloc);
 }
 
-FreeFn func_00240010(FreeFn theFn)
+FreeFn rxSysSetFreeFunc(FreeFn theFn)
 {
     ROR_SDK("rx");
     return set_hook<FreeFn>(0x002DBE98, theFn, no_free);

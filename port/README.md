@@ -1,6 +1,6 @@
 # port/: the PC build
 
-A CMake project that compiles the game's C/C++ (`src/` without `src/sdk`, the files that
+A CMake project that compiles the game's C/C++ (`src/` without `src/sdk` and `src/rx`, the files that
 `tools/host_check.py` checks) for **32-bit x86**, links it with stubs for
 everything that is still assembly, and runs the game's `main` in a SDL3
 window. The pictures come from a software version of the PS2's graphics chip.

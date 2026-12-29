@@ -178,7 +178,7 @@ int sceGsSyncV(int)
 
 // A transfer: a tag, BITBLTBUF, TRXPOS, TRXREG and TRXDIR, and for a load a
 // second tag that announces the image itself.
-int sceGsSetDefLoadImage(void *lp, short dbp, short dbw, short dpsm, short x, short y, short w, short h)
+int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm, short x, short y, short w, short h)
 {
     ROR_SDK("libgraph");
     int bits_per_pixel;
@@ -204,7 +204,7 @@ int sceGsSetDefLoadImage(void *lp, short dbp, short dbw, short dpsm, short x, sh
     return 6;
 }
 
-int sceGsExecLoadImage(void *lp, void *data)
+int sceGsExecLoadImage(sceGsLoadImage *lp, const void *data)
 {
     ROR_SDK("libgraph");
     gif_send(lp, 6);

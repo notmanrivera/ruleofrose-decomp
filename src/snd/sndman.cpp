@@ -4,6 +4,9 @@
 #include "game/gamman.h"
 #include "game/gamsnd.h"
 #include "snd/sndman.h"
+#include "rx/rxfile.h"
+#include "rx/rxsnd.h"
+#include "rx/rxsys.h"
 
 int sndConvertId(int);
 void utlStrJoin(char *, int, const char *, const char *);
@@ -12,32 +15,6 @@ struct TskSnd;
 extern "C" {
 int atoi(const char *);
 void assertFailed(const char *, int, const char *);
-void rxSndSetMasterVolume(int, int);
-void rxSndSeStop(int, int);
-void rxSndProc(void);
-void rxSysTerm(void);
-int rxFileGetSize(const char *);
-int rxFileOpenStr(const char *, void *, int, int);
-int rxFileClose(int);
-int rxFilePauseStr(int, int);
-int rxFileGetStrLeft(int);
-int rxFileGetStrBufferSize(int);
-int rxFileGetStrPtrOffset(int);
-void *rxFileGetStrPtr(int);
-int func_00243DA8(int, void *, int, int);
-void func_00244028(int, int);
-int rxSndAdpcmOpen(int, int, int, int, int, int);
-int rxSndAdpcmClose(int);
-void rxSndAdpcmSetVolume(int, int, int);
-void rxSndAdpcmSetPitch(int, float);
-void rxSndAdpcmSetReverb(int, int);
-void rxSndAdpcmPause(int, int);
-void rxSndAdpcmWriteTerm(int);
-int func_0023E158(int);
-int func_0023E240(int);
-void func_0023EB10(int, void *, int, int);
-void func_00237D80(void);
-void func_00237DB0(void);
 
 int sndOpenBank(SndMan *, int, void *, int);
 int sndOpenBankSync(SndMan *, int);
@@ -86,13 +63,13 @@ extern "C" void sndInit(SndMan *self)
 {
     self->m_started = 1;
     self->m_fadeState = 0;
-    func_00237D80();
+    rxSndInit();
 }
 
 extern "C" void sndTerm(SndMan *self)
 {
     if (self->m_started == 1) {
-        func_00237DB0();
+        rxSndTerm();
         rxSysTerm();
         for (int i = 0; i < 0x41; i++) {
             self->m_vabHandles[i] = -1;
@@ -707,18 +684,10 @@ extern "C" int sndStopStream(SndMan *self, int slotId)
 #define SND_ASSERT(cond, line, expr) ((cond) ? (void)0 : assertFailed("snd/sndman.cpp", (line), (expr)))
 #define SND_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define SND_MAX(a, b) ((a) > (b) ? (a) : (b))
-struct SndLoopParam {
-    int size;
-    char loop;
-    char pad[3];
-    int unk08;
-    int unk0C;
-    int unk10;
-};
 extern "C" int sndStepStream(SndMan *self, SndSlot *slot)
 {
     char path[0x60];
-    SndLoopParam loopParam;
+    RXFileBranch loop;
     int stepStatus = 0;
     int i;
 
@@ -750,15 +719,15 @@ state_ok:
         case 0:
             break;
         case 1:
-            loopParam.size = slot->m_adpcm.m_fileSize;
-            loopParam.loop = 1;
-            loopParam.pad[0] = 0;
-            loopParam.pad[1] = 0;
-            loopParam.pad[2] = 0;
-            loopParam.unk08 = 0;
-            loopParam.unk0C = 0;
-            loopParam.unk10 = 0;
-            func_00243DA8(slot->m_adpcm.m_fileHandle, &loopParam, 1, 0);
+            loop.m_position = slot->m_adpcm.m_fileSize;
+            loop.m_on = 1;
+            loop.m_id = 0;
+            loop.m_count = 0;
+            loop.m_times = 0;
+            loop.m_target = 0;
+            loop.m_func = 0;
+            loop.m_data = 0;
+            rxFileSetBranch(slot->m_adpcm.m_fileHandle, &loop, 1, 0);
             break;
         }
         rxFilePauseStr(slot->m_adpcm.m_fileHandle, 0);
@@ -785,7 +754,7 @@ state_ok:
     case 4:
         SND_ASSERT(0 <= slot->m_adpcm.m_adpcmHandle, 0x54E, "(0<=strSndInfo->uniPtr.sndFStream.fStream)");
         slot->m_state = 5;
-        if (!(func_0023E158(slot->m_adpcm.m_adpcmHandle) & 8)) {
+        if (!(rxSndAdpcmGetStatus(slot->m_adpcm.m_adpcmHandle) & 8)) {
             rxSndAdpcmPause(slot->m_adpcm.m_adpcmHandle, 1);
         }
         break;
@@ -794,7 +763,7 @@ state_ok:
     case 6:
         SND_ASSERT(0 <= slot->m_adpcm.m_adpcmHandle, 0x563, "(0<=strSndInfo->uniPtr.sndFStream.fStream)");
         slot->m_state = 2;
-        if (func_0023E158(slot->m_adpcm.m_adpcmHandle) & 8) {
+        if (rxSndAdpcmGetStatus(slot->m_adpcm.m_adpcmHandle) & 8) {
             rxSndAdpcmPause(slot->m_adpcm.m_adpcmHandle, 0);
         }
         break;
@@ -823,7 +792,7 @@ state_ok:
     switch (slot->m_loop) {
     case 1:
         if (slot->m_state == 2) {
-            if (func_0023E158(slot->m_adpcm.m_adpcmHandle) & 4) {
+            if (rxSndAdpcmGetStatus(slot->m_adpcm.m_adpcmHandle) & 4) {
                 return 0;
             }
             for (i = 0; i < 2; i++) {
@@ -832,17 +801,17 @@ state_ok:
                 int left = rxFileGetStrLeft(slot->m_adpcm.m_fileHandle);
                 left = SND_MAX(0, SND_MIN(left, rxFileGetStrBufferSize(slot->m_adpcm.m_fileHandle) - rxFileGetStrPtrOffset(slot->m_adpcm.m_fileHandle)));
                 int size = left;
-                size = SND_MAX(0, SND_MIN(size, func_0023E240(slot->m_adpcm.m_adpcmHandle)));
+                size = SND_MAX(0, SND_MIN(size, rxSndAdpcmGetFreeSize(slot->m_adpcm.m_adpcmHandle)));
                 if (size > 0) {
-                    func_0023EB10(slot->m_adpcm.m_adpcmHandle, rxFileGetStrPtr(slot->m_adpcm.m_fileHandle), 0, size);
-                    func_00244028(slot->m_adpcm.m_fileHandle, size);
+                    rxSndAdpcmWrite(slot->m_adpcm.m_adpcmHandle, rxFileGetStrPtr(slot->m_adpcm.m_fileHandle), 0, size);
+                    rxFileIncStrPtr(slot->m_adpcm.m_fileHandle, size);
                 }
             }
         }
         break;
     case 0:
         if (slot->m_state == 2) {
-            if (func_0023E158(slot->m_adpcm.m_adpcmHandle) & 4) {
+            if (rxSndAdpcmGetStatus(slot->m_adpcm.m_adpcmHandle) & 4) {
                 SND_ASSERT(0 <= slot->m_adpcm.m_adpcmHandle, 0x5DD, "(0<=strSndInfo->uniPtr.sndFStream.fStream)");
                 SND_ASSERT(0 <= slot->m_adpcm.m_fileHandle, 0x5DE, "(0<=strSndInfo->uniPtr.sndFStream.fd)");
                 rxFileClose(slot->m_adpcm.m_fileHandle);
@@ -865,10 +834,10 @@ state_ok:
                 int left = rxFileGetStrLeft(slot->m_adpcm.m_fileHandle);
                 left = SND_MAX(0, SND_MIN(left, rxFileGetStrBufferSize(slot->m_adpcm.m_fileHandle) - rxFileGetStrPtrOffset(slot->m_adpcm.m_fileHandle)));
                 int size = left;
-                size = SND_MAX(0, SND_MIN(size, func_0023E240(slot->m_adpcm.m_adpcmHandle)));
+                size = SND_MAX(0, SND_MIN(size, rxSndAdpcmGetFreeSize(slot->m_adpcm.m_adpcmHandle)));
                 if (size > 0) {
-                    func_0023EB10(slot->m_adpcm.m_adpcmHandle, rxFileGetStrPtr(slot->m_adpcm.m_fileHandle), 0, size);
-                    func_00244028(slot->m_adpcm.m_fileHandle, size);
+                    rxSndAdpcmWrite(slot->m_adpcm.m_adpcmHandle, rxFileGetStrPtr(slot->m_adpcm.m_fileHandle), 0, size);
+                    rxFileIncStrPtr(slot->m_adpcm.m_fileHandle, size);
                     slot->m_adpcm.m_bytesRead += size;
                     if (slot->m_adpcm.m_bytesRead >= slot->m_adpcm.m_fileSize) {
                         rxSndAdpcmWriteTerm(slot->m_adpcm.m_adpcmHandle);

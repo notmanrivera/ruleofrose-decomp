@@ -16,6 +16,8 @@
 #include "unk/WrdSrv.h"
 #include "snd/sndman.h"
 #include "vtable.h"
+#include "rx/rxfile.h"
+#include "rx/rxgs.h"
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
@@ -37,7 +39,6 @@ extern "C" void gamSetSysFlg40000(GamMan *);
 extern "C" void gamEquipItem(GamMan *, unsigned short);
 extern "C" void gamSetFindTarget(GamMan *, unsigned short);
 extern "C" GamUnq200 *unqGetRecord(GamUnqMan *, unsigned short);
-extern "C" void rxGsVSync(int);
 extern "C" int selectLanguageClose(MnuSelectLanguage *);
 extern "C" void selectLanguageTerm(MnuSelectLanguage *);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);
@@ -66,7 +67,6 @@ extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void gamDropMap(GamMan *, int);
 extern "C" void gamDropArea(GamMan *, int, int);
-extern "C" int rxFileSeek(int, int, int);
 void operator delete(void *);
 extern "C" float vecToYaw(float, float);
 extern const char D_002FB330[];
@@ -74,12 +74,6 @@ extern const char D_002FB350[];
 extern int D_006FE04C;
 extern int D_00727BD0;
 extern "C" int fntGetWidthWithStep(FntCanvas *, const unsigned char *);
-extern "C" int func_00243788(const char *, int);
-extern "C" int rxFileClose(int);
-extern "C" int rxFileRead(int, void *, int);
-extern "C" int rxFileSync(int, int);
-extern "C" int func_00247EB8();
-extern "C" int func_00247F00();
 extern "C" int func_00247F10();
 extern int D_002B8F50;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
@@ -100,7 +94,7 @@ FileReader::~FileReader()
 
 int FileReader::open(const char *fileName)
 {
-    m_fd = func_00243788(fileName, 0x8001);
+    m_fd = rxFileOpen(fileName, 0x8001);
     return 0;
 }
 
@@ -280,7 +274,7 @@ void FileReadReq::init()
 
 extern "C" int fileGetSize(const char *theName)
 {
-    int fileDesc = func_00243788(theName, 0x8001);
+    int fileDesc = rxFileOpen(theName, 0x8001);
     if (fileDesc < 0) {
         return fileDesc;
     }
@@ -309,7 +303,7 @@ extern "C" int fileGetSize(const char *theName)
 
 int fileExists(const char *theName)
 {
-    int fileDesc = func_00243788(theName, 1);
+    int fileDesc = rxFileOpen(theName, 1);
 
     if (fileDesc < 0) {
         return 0;
@@ -318,9 +312,9 @@ int fileExists(const char *theName)
     return 1;
 }
 
-extern "C" int func_001BE880()
+extern "C" int func_001BE880(int theOn)
 {
-    return func_00247EB8();
+    return func_00247EB8(theOn);
 }
 
 extern "C" int func_001BE894()

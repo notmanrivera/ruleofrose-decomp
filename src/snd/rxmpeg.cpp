@@ -7,6 +7,10 @@
 #include "sdk/string.h"
 #include "snd/sndman.h"
 #include "bed/bedmemory.h"
+#include "rx/rxfile.h"
+#include "rx/rxsnd.h"
+#include "rx/rxsys.h"
+#include "rx/rxth.h"
 
 struct SceMpeg {
     int m_width;
@@ -30,9 +34,6 @@ extern "C" void assertFailed(const char *theFile, int theLine, const char *theEx
 extern "C" int fileGetSize(const char *theName);
 extern "C" int movieGetHeight();
 extern "C" int movieGetPicture();
-extern "C" int rxSndXVabOpen(int, void *, int, int);
-extern "C" int rxSndXVabOpenSync(int, int);
-extern "C" int rxFileOpenStr(const char *, void *, int, int);
 extern "C" void FlushCache(int);
 void utlStrJoin(char *, int, const char *, const char *);
 typedef int (*SceMpegStrCallback)(void *, const RxMpegPacket *, MsgQueue *);
@@ -52,29 +53,6 @@ extern "C" int msgQueueGetUsed(MsgQueue *);
 extern "C" int msgQueueGetFree(MsgQueue *);
 extern "C" void msgQueuePut(MsgQueue *, const char *, int);
 extern "C" int gamApplySetting(GamMan *, unsigned int, int);
-extern "C" int func_00249DE0();
-extern "C" void func_00244028(int, int);
-extern "C" void func_0024A508();
-extern "C" void func_0024A8C8();
-extern "C" void func_0024A958();
-extern "C" void func_0024AE60(int (*)(), int, int, int);
-extern "C" int rxFileClose(int);
-extern "C" int rxFilePauseStr(int, int);
-extern "C" int rxFileGetStrBufferSize(int);
-extern "C" int rxFileGetStrLeft(int);
-extern "C" void *rxFileGetStrPtr(int);
-extern "C" int rxFileGetStrPtrOffset(int);
-extern "C" int rxSndAdpcmOpen(int, int, void *, int, int, int);
-extern "C" int rxSndPcmOpen(int, void *, int);
-extern "C" int rxSndSeGetStatus(int);
-extern "C" void rxSndSePause(int, int, int);
-extern "C" int rxSndSePlay(int, int, int, int, int, int);
-extern "C" void rxSndSeSetPitch(int, float);
-extern "C" void rxSndSeSetReverb(int, int);
-extern "C" void rxSndSeSetVolume(int, int, int);
-extern "C" void rxSndSeStop(int, int);
-extern "C" void rxSndXVabClose(int, int);
-extern "C" int rxThAddBgFunc(void (*)(), int, int, int);
 extern "C" void sceIpuRestartDMA(IpuDmaEnv *);
 extern "C" void sceIpuStopDMA(IpuDmaEnv *);
 extern "C" int sceMpegDelete(SceMpeg *);
@@ -93,7 +71,7 @@ extern "C" void movieAudioFree(int streamIdx);
 extern "C" void movieAudioStep(int streamIdx);
 extern "C" void movieBufFree();
 extern "C" void func_0018210C(int modeFlag);
-extern "C" void movieDecodeThread();
+extern "C" void movieDecodeThread(int *theArgs);
 extern "C" void movieStopThread();
 extern "C" void movieReset();
 extern "C" void movieMakeDecoder();
@@ -118,7 +96,7 @@ extern "C" int movieIsAtEnd();
 typedef void (*DestructorFn)(int);
 typedef int (*RxMpegAudioFree)(int);
 extern RxMpegAudioFree s_rxAudioFreeFuncs[];            // room left in the stream, by kind
-typedef void (*RxMpegAudioWrite)(int, void *, int, int);
+typedef int (*RxMpegAudioWrite)(int, const void *, const void *, int);
 extern RxMpegAudioWrite s_rxAudioWriteFuncs[];
 typedef void (*RxMpegAudioPause)(int, int);
 extern RxMpegAudioPause s_rxAudioPauseFuncs[];
@@ -126,7 +104,7 @@ typedef void (*RxMpegAudioVolume)(int, int, int);
 extern RxMpegAudioVolume s_rxAudioVolumeFuncs[];
 typedef int (*RxMpegAudioOpen)(int, int, void *, int, int, int);
 extern RxMpegAudioOpen s_rxAudioOpenFuncs[];
-typedef int (*RxMpegAudioClose)(int);
+typedef void (*RxMpegAudioClose)(int);
 extern RxMpegAudioClose s_rxAudioCloseFuncs[];
 
 extern int g_movieStrBuf;
@@ -161,8 +139,6 @@ extern int g_movieDemuxed;
 extern int s_rxDecodeThreadResult;
 extern int s_rxDecodeOnceResult;
 extern int D_00298FE0;
-extern DestructorFn g_rxMemFree;                 // free (rx/ memory hooks)
-extern int (*g_rxMemAlloc)(int);                 // malloc
 extern BedMemory g_bedMemory;       // the game heap (unk/001056E8.cpp)
 static int D_006E9180[32];                    // no code refers to it
 static SceMpeg s_movieMpeg;
@@ -211,7 +187,7 @@ extern "C" int sndOpenBankSync(SndMan *self, int bankNo)
     if (rxSndXVabOpenSync(self->m_vabHandles[bankNo], 0) == 1) {
         return 0;
     }
-    g_rxMemFree(self->m_bankBufs[bankNo]);
+    g_rxMemFree((void *)self->m_bankBufs[bankNo]);
     self->m_bankBufs[bankNo] = 0;
     return 1;
 }
@@ -733,12 +709,12 @@ extern "C" int movieIsEnding(RxMpegPlayer *self)
 
 extern "C" int movieAudioOpenPcm(int chan, int arg1, void *pcmBuf, int bufSize, int, int)
 {
-    return rxSndPcmOpen(chan, pcmBuf, bufSize);
+    return rxSndPcmOpen(chan, (int)pcmBuf, bufSize);
 }
 
 extern "C" int movieAudioOpenAdpcm(int chan, int rate, void *adpcmBuf, int bufSize, int loopFlag, int vol)
 {
-    return rxSndAdpcmOpen(chan, rate, adpcmBuf, bufSize, loopFlag, vol);
+    return rxSndAdpcmOpen(chan, rate, (int)adpcmBuf, bufSize, loopFlag, vol);
 }
 
 
@@ -847,7 +823,7 @@ extern "C" void movieAudioStep(int streamIdx)
             right = 0;
         }
         register RxMpegAudioWrite writeFn PS2_REG("$2") = s_rxAudioWriteFuncs[kind];
-        writeFn(handle, left, (int)right, size);
+        writeFn(handle, left, right, size);
         msgQueueSkip(queue, size);
     }
     s_rxAudioPauseFuncs[kind](handle, g_moviePaused);
@@ -1039,7 +1015,7 @@ extern "C" void movieSetDemuxed(int demuxed)
 }
 
 
-extern "C" void movieDecodeThread()
+extern "C" void movieDecodeThread(int *theArgs)
 {
     while (*(volatile int *)&g_movieStopThreadReq == 0) {
         if (g_moviePlaying == 1) {
@@ -1088,7 +1064,7 @@ extern "C" void movieDecodeOnce()
     }
 }
 
-extern "C" int movieIdle()
+extern "C" int movieIdle(RXThWakeupArgs *theArgs)
 {
     return 1;
 }
@@ -1098,8 +1074,8 @@ extern "C" void movieStopThread()
 {
     *(volatile int *)&g_movieStopThreadReq = 1;
     while (func_00249DE0() > 0) {
-        func_0024AE60(movieIdle, 0, 0, 0);
-        func_0024A508();
+        rxThSetWakeupFunc(movieIdle, 0, 0, 0);
+        rxThSleep();
     }
     *(volatile int *)&g_movieStopThreadReq = 0;
 }
@@ -1165,11 +1141,11 @@ extern "C" void movieMakeDecoder()
     g_movieFileRead = 0;
 #line 1149
     int *strBufPtr = &g_movieStrBuf;
-    *strBufPtr = g_rxMemAlloc(0x60040);
+    *strBufPtr = (int)g_rxMemAlloc(0x60040);
     RXMPEG_CHECK(*strBufPtr, "gBuffer");
 #line 1155
     int *mpegWorkPtr = &D_00298F20;
-    *mpegWorkPtr = g_rxMemAlloc(g_movieWidth * g_movieHeight * 9 / 2 + 0x2840);
+    *mpegWorkPtr = (int)g_rxMemAlloc(g_movieWidth * g_movieHeight * 9 / 2 + 0x2840);
     RXMPEG_CHECK(*mpegWorkPtr, "gMpegWork");
     movieBufMake();
     movieAudioMake(0);
@@ -1200,10 +1176,10 @@ extern "C" void movieFreeDecoder()
         movieAudioFree(0);
         movieBufFree();
         int *mpegWorkPtr = (int *)&D_00298F20;
-        g_rxMemFree(*mpegWorkPtr);
+        g_rxMemFree((void *)*mpegWorkPtr);
         *mpegWorkPtr = 0;
         int *strBufPtr = (int *)&g_movieStrBuf;
-        g_rxMemFree(*strBufPtr);
+        g_rxMemFree((void *)*strBufPtr);
         *strBufPtr = 0;
     }
 }
@@ -1347,7 +1323,7 @@ loop:
             ? size
             : rxFileGetStrBufferSize(g_movieFd) - rxFileGetStrPtrOffset(g_movieFd);
         size = sceMpegDemuxPss(&s_movieMpeg, rxFileGetStrPtr(g_movieFd), size);
-        func_00244028(g_movieFd, size);
+        rxFileIncStrPtr(g_movieFd, size);
         if (size > 0) {
             movieSetDemuxed(1);
         }
@@ -1616,24 +1592,11 @@ int g_movieHeight = 0x180;
 int g_movieDecodedCount = 0;
 int g_movieDecoding = 0;
 
-extern "C" {
-int rxSndPcmClose(int);
-int rxSndAdpcmClose(int);
-int rxSndPcmGetFreeSize(int);
-int func_0023E240(int);
-void rxSndPcmWrite(int, void *, int, int);
-void func_0023EB10(int, void *, int, int);
-void rxSndPcmPause(int, int);
-void rxSndAdpcmPause(int, int);
-void rxSndPcmSetVolume(int, int, int);
-void rxSndAdpcmSetVolume(int, int, int);
-}
-
 // The audio stream's functions by kind: 0 PCM, 1 ADPCM.
 RxMpegAudioOpen s_rxAudioOpenFuncs[2] = { movieAudioOpenPcm, movieAudioOpenAdpcm };
 RxMpegAudioClose s_rxAudioCloseFuncs[2] = { rxSndPcmClose, rxSndAdpcmClose };
-RxMpegAudioFree s_rxAudioFreeFuncs[2] = { rxSndPcmGetFreeSize, func_0023E240 };
-RxMpegAudioWrite s_rxAudioWriteFuncs[2] = { rxSndPcmWrite, func_0023EB10 };
+RxMpegAudioFree s_rxAudioFreeFuncs[2] = { rxSndPcmGetFreeSize, rxSndAdpcmGetFreeSize };
+RxMpegAudioWrite s_rxAudioWriteFuncs[2] = { rxSndPcmWrite, rxSndAdpcmWrite };
 RxMpegAudioPause s_rxAudioPauseFuncs[2] = { rxSndPcmPause, rxSndAdpcmPause };
 RxMpegAudioVolume s_rxAudioVolumeFuncs[2] = { rxSndPcmSetVolume, rxSndAdpcmSetVolume };
 

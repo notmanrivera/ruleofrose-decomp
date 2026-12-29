@@ -18,15 +18,16 @@ expect them to be hard.
 
 | kind | functions | instructions | files started / all |
 |---|---:|---:|---:|
-| vu0 | 157 | 7,318 | 2 / 7 |
-| system | 161 | 5,728 | 1 / 33 |
-| mmi | 48 | 3,942 | 1 / 22 |
-| fpacc | 13 | 1,910 | 1 / 1 |
+| vu0 | 162 | 7,320 | 3 / 8 |
+| system | 161 | 5,752 | 10 / 33 |
+| mmi | 39 | 3,012 | 1 / 16 |
+| fpacc | 7 | 1,471 | 1 / 1 |
 
 ## vu0
 
 - `game/gamman`, 1: func_001CFCA8
-- `mw/i3d`, 99: func_0021A158, func_0021A760, func_0021DB60, func_0021DD10, func_00220290, func_00225148, func_00225670, func_00225AF0, func_00225EC8, func_00225FD8, func_002268B0, func_00226920, func_00226AD8, func_00226C18, func_00229380, func_00229B70, func_0022F610, func_0022F7A0, func_0022F870, func_0022F8D0, func_0022F9D8, func_0022FC38, func_0022FD58, func_00230258, func_002304E8, func_00230570, func_00230610, func_00230638, func_00230660, func_00230688, func_00230AE8, func_00230D70, func_00230DF8, func_002312A0, func_002312E0, func_00231528, func_002325D0, func_00233628, func_00234390, func_00234A50, func_00234AE8, func_00234B38, func_00234C30, func_00234CE8, func_002369B8, func_002369D8, func_002369F0, func_00236A08, func_00236A38, func_00236A50, func_00236A68, func_00236A80, func_00236A98, func_00236AC8, func_00236AF0, func_00236B10, func_00236B38, func_00236B60, func_00236B70, func_00236B80, func_00236B90, func_00236BA0, func_00236BD8, func_00236C78, func_00236D30, func_00236F60, func_00236F98, func_00237190, func_00237340, func_00237360, func_00237378, func_00237390, func_002373A8, func_002373D8, func_002373F0, func_00237408, func_00237420, func_00237438, func_00237450, func_00237468, func_00237480, func_002374B0, func_002374E0, func_00237508, func_00237530, func_00237560, func_00237580, func_002375A8, func_002375D8, func_00237600, func_00237610, func_00237620, func_00237630, func_00237640, func_00237678, func_00237718, func_002377D0, func_00237A40, func_00237A78
+- `mw/i3d`, 102: func_0021A158, func_0021A760, func_0021DB60, func_0021DD10, func_00220290, func_00225148, func_00225670, func_00225AF0, func_00225EC8, func_00225FD8, func_002268B0, func_00226920, func_00226AD8, func_00226C18, func_00229380, func_00229B70, func_0022F610, func_0022F7A0, func_0022F870, func_0022F8D0, func_0022F9D8, func_0022FC38, func_0022FD58, func_00230258, func_002304E8, func_00230570, func_00230610, func_00230638, func_00230660, func_00230688, func_00230AE8, func_00230D70, func_00230DF8, func_002312A0, func_002312E0, func_00231528, func_00231948, func_002325D0, func_00232BE8, func_00233628, func_00234390, func_002348F8, func_00234A50, func_00234AE8, func_00234B38, func_00234C30, func_00234CE8, func_002369B8, func_002369D8, func_002369F0, func_00236A08, func_00236A38, func_00236A50, func_00236A68, func_00236A80, func_00236A98, func_00236AC8, func_00236AF0, func_00236B10, func_00236B38, func_00236B60, func_00236B70, func_00236B80, func_00236B90, func_00236BA0, func_00236BD8, func_00236C78, func_00236D30, func_00236F60, func_00236F98, func_00237190, func_00237340, func_00237360, func_00237378, func_00237390, func_002373A8, func_002373D8, func_002373F0, func_00237408, func_00237420, func_00237438, func_00237450, func_00237468, func_00237480, func_002374B0, func_002374E0, func_00237508, func_00237530, func_00237560, func_00237580, func_002375A8, func_002375D8, func_00237600, func_00237610, func_00237620, func_00237630, func_00237640, func_00237678, func_00237718, func_002377D0, func_00237A40, func_00237A78
+- `unk/001056E8`, 2: vu0FTOI15Vector__FPiPCf, vu0FTOI15__Ff
 - `sdk/libdev/devvu0` (file not started), 12: sceDevVu0CheckBusy, sceDevVu0Exec, sceDevVu0GetCnd, sceDevVu0GetDBit, sceDevVu0GetTBit, sceDevVu0GetTpc, sceDevVu0Pause, sceDevVu0PutCnd, sceDevVu0PutDBit, sceDevVu0PutTBit, sceDevVu0Reset, sceDevVu0Sync
 - `sdk/libdev/devvu1` (file not started), 11: sceDevVu1Exec, sceDevVu1GetDBit, sceDevVu1GetTBit, sceDevVu1Pause, sceDevVu1PutDBit, sceDevVu1PutTBit, sceDevVu1Reset, sceDevVu1Sync, sceVu0MemReadQ, sceVu0MemWriteQ, sceVuCheckBusy
 - `sdk/libgraph/graph002` (file not started), 1: sceGsResetPath
@@ -36,15 +37,15 @@ expect them to be hard.
 ## system
 
 - `mw/i3d`, 1: func_0021EB28
-- `rx/filecdrom` (file not started), 4: CdromSleep, func_002469A8, func_00246CB8, func_00247F10
-- `rx/filereq` (file not started), 5: _FileRequestTerm, func_002490E0, func_002492B0, func_00249618, func_00249868
-- `rx/rpcclient` (file not started), 1: func_0023FAC8
-- `rx/rxfile` (file not started), 13: SlotFree, func_00244028, func_00244410, func_00244F20, func_00245078, func_00245280, func_00245348, func_00245468, func_00245520, func_00245600, rxFileRead, rxFileSync, rxFileWrite
-- `rx/rxgsvs` (file not started), 1: SyncVCallback
-- `rx/rxsys` (file not started), 1: RpcCallFinishedCallback
-- `rx/rxthsys` (file not started), 13: func_00249D48, func_0024A058, func_0024A320, func_0024A3C8, func_0024A470, func_0024A508, func_0024A678, func_0024A8C8, func_0024A958, func_0024ACE8, func_0024AE60, rxThBgMain, rxThDummyMain
-- `rx/sndformat` (file not started), 2: rxSndXSeqOpen, rxSndXVabOpen
-- `rx/sndspu` (file not started), 3: func_002394E0, func_002398F8, func_00239AF8
+- `rx/filecdrom`, 4: CdromSetStatus, CdromSleep, _FileDeviceCdromCheck, func_00247F10
+- `rx/filereq`, 5: QueueInsertHead, QueueRemoveHasData, RequestThreadProc, _FileRequestRemove, _FileRequestTerm
+- `rx/rpcclient`, 1: func_0023FAC8
+- `rx/rxfile`, 13: AddSectionInfo, GetSectionInfoPosition, InsertRequestBottom, RemoveAllSectionInfo, RemoveSectionInfo, SetBranch, SetMark, SlotAllocDirect, SlotFree, rxFileIncStrPtr, rxFileRead, rxFileSync, rxFileWrite
+- `rx/rxgsvs`, 1: SyncVCallback
+- `rx/rxsys`, 1: RpcCallFinishedCallback
+- `rx/rxthsys`, 13: MainSyncHCallback, func_00249D48, func_0024A320, func_0024A3C8, func_0024A470, func_0024A8C8, func_0024A958, rxThBgMain, rxThCreateThread, rxThDummyMain, rxThSetWakeupFunc, rxThSleep, rxThSysTerm
+- `rx/sndformat`, 2: rxSndXSeqOpen, rxSndXVabOpen
+- `rx/sndspu`, 3: HeapFree, HeapFreeBlock, HeapMalloc
 - `sdk/crt0` (file not started), 2: _start, func_00100250
 - `sdk/libgraph/graph003` (file not started), 1: _GetGsDxDyOffset
 - `sdk/libgraph/graph006` (file not started), 1: sceGsSetDefDrawEnv
@@ -58,8 +59,8 @@ expect them to be hard.
 - `sdk/libkernl/filestub` (file not started), 1: _sceFs_Poff_Intr
 - `sdk/libkernl/glue` (file not started), 3: VSync, VSync2, sbrk
 - `sdk/libkernl/initsys` (file not started), 3: FindAddress, func_002675B8, func_00267788
-- `sdk/libkernl/intr` (file not started), 5: func_0025E130, func_0025E140, func_0025E1A8, func_0025E210, func_0025E278
-- `sdk/libkernl/klib` (file not started), 57: ChangeThreadPriority, CreateSema, Deci2Call, DeleteSema, DeleteThread, EndOfHeap, FlushCache, PollSema, ReferSemaStatus, ReferThreadStatus, ReleaseAlarm, RotateThreadReadyQueue, SetGsCrt, SuspendThread, TerminateThread, WaitSema, _Exit, _LoadExecPS2, _iWakeupThread, func_0025D4C0, func_0025D4D0, func_0025D5C0, func_0025D5D0, func_0025D5E0, func_0025D5F0, func_0025D600, func_0025D610, func_0025D620, func_0025D630, func_0025D640, func_0025D650, func_0025D660, func_0025D6E0, func_0025D7D0, func_0025D800, func_0025D810, func_0025D900, func_0025D940, func_0025DB70, func_0025DB80, func_0025DB90, func_0025DBA0, func_0025DC00, func_0025DC10, func_0025DC20, func_0025DCA0, func_0025DCB0, func_0025DCC0, func_0025DCD0, func_0025DCE0, func_0025DD40, func_0025DD50, iGsPutIMR, iSignalSema, sceSifDmaStat, sceSifGetReg, sceSifStopDma
+- `sdk/libkernl/intr` (file not started), 5: DisableIntc, EnableIntc, func_0025E130, func_0025E210, func_0025E278
+- `sdk/libkernl/klib` (file not started), 57: AddIntcHandler, ChangeThreadPriority, CreateSema, CreateThread, Deci2Call, DeleteSema, DeleteThread, EndOfHeap, FlushCache, GetMemorySize, GetThreadId, PollSema, ReferSemaStatus, ReferThreadStatus, ReleaseAlarm, RemoveIntcHandler, RotateThreadReadyQueue, SetAlarm, SetGsCrt, SignalSema, SuspendThread, TerminateThread, WaitSema, _Exit, _LoadExecPS2, _iWakeupThread, func_0025D4C0, func_0025D4D0, func_0025D5D0, func_0025D5F0, func_0025D600, func_0025D610, func_0025D620, func_0025D630, func_0025D640, func_0025D650, func_0025D800, func_0025D810, func_0025DB70, func_0025DB80, func_0025DB90, func_0025DBA0, func_0025DC00, func_0025DC10, func_0025DC20, func_0025DCB0, func_0025DCC0, func_0025DCD0, func_0025DCE0, func_0025DD50, iGsPutIMR, iPollSema, iSignalSema, sceSifDmaStat, sceSifGetReg, sceSifSetDma, sceSifStopDma
 - `sdk/libkernl/libosd` (file not started), 3: func_002677F0, func_00267800, func_00267848
 - `sdk/libkernl/sifcmd` (file not started), 2: _sceSifCmdIntrHdlr, sceSifWriteBackDCache
 - `sdk/libkernl/thread` (file not started), 4: DelayThread, _DelayThreadHandler, iSuspendThread, iWakeupThread
@@ -71,16 +72,10 @@ expect them to be hard.
 
 ## mmi
 
-- `mw/i3d`, 8: func_00218D40, func_002190C8, func_0021C960, func_0021F6A0, func_002291C8, func_00236CE8, func_00237240, func_00237788
-- `rx/filereq` (file not started), 1: _FileRequestInsert
-- `rx/sndadpcm` (file not started), 2: AdpcmOpen, rxSndAdpcmSetVolume
-- `rx/sndbgm` (file not started), 1: rxSndBgmSetVolume
-- `rx/sndpcm` (file not started), 1: rxSndPcmSetVolume
-- `rx/sndse` (file not started), 1: rxSndSeSetVolume
+- `mw/i3d`, 6: func_00218D40, func_0021C960, func_002291C8, func_00236CE8, func_00237240, func_00237788
 - `sdk/libc/memchr` (file not started), 1: memchr
 - `sdk/libc/memcmp` (file not started), 1: memcmp
 - `sdk/libc/memset` (file not started), 1: memset
-- `sdk/libc/mprec` (file not started), 1: _multiply
 - `sdk/libc/strchr` (file not started), 1: strchr
 - `sdk/libc/strcmp` (file not started), 1: strcmp
 - `sdk/libc/strcpy` (file not started), 1: strcpy
@@ -96,4 +91,4 @@ expect them to be hard.
 
 ## fpacc
 
-- `mw/i3d`, 13: func_002263C0, func_00226538, func_00226628, func_00230470, func_00231198, func_002333B0, func_002337E0, func_00233C10, func_00234050, func_00235128, func_00235688, func_00235768, func_00235BE8
+- `mw/i3d`, 7: func_00226628, func_002333B0, func_002337E0, func_00233C10, func_00235688, func_00235768, func_00235BE8
