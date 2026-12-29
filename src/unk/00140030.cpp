@@ -9,29 +9,29 @@
 
 extern "C" int strncasecmp(const char *, const char *, unsigned int);
 extern BedMemory g_bedMemory;        // the global heap
-extern "C" void tenkyuInitMotion(MagScene *arg0, MagTenkyu *arg1, void *arg2);
+extern "C" void tenkyuInitMotion(MagScene *scene, MagTenkyu *tenkyu, void *animData);
 
 // Loads "tenkyu.rpk" of thePack into map slot theNo: its model and, when the
 // pack starts with a motion, the node animation.
 extern "C" void sceneLoadTenkyu(MagScene *self, int theNo, BedPfh *thePack, I3dDraw *theDraw)
 {
-    int i = thePack->getIndex("tenkyu.rpk");
-    if (i == -1) {
+    int packIdx = thePack->getIndex("tenkyu.rpk");
+    if (packIdx == -1) {
         return;
     }
-    BedPfh pfh(thePack->getFileTop(i));
+    BedPfh pfh(thePack->getFileTop(packIdx));
     MagTenkyu *info = &self->m_map[theNo].m_tenkyu;
-    i = 0;
+    packIdx = 0;
     void *anim = 0;
     if (strncasecmp((const char *)pfh.getFileTop(0), "I3D_I3M", 7) == 0) {
         anim = pfh.getFileTop(0);
-        i = 1;
+        packIdx = 1;
         func_0022B518(anim);
     }
-    int size = pfh.getFileSize(i);
-    void *p = g_bedMemory.alloc(size, -1);
-    info->m_root = (tag_I3rRoot_s *)p;
-    memcpy(p, pfh.getFileTop(i), size);
+    int size = pfh.getFileSize(packIdx);
+    void *rootBuf = g_bedMemory.alloc(size, -1);
+    info->m_root = (tag_I3rRoot_s *)rootBuf;
+    memcpy(rootBuf, pfh.getFileTop(packIdx), size);
     func_0022B330(info->m_root);
     MagSceneTexInfo *tex = &self->m_tex_info;
     tex->loadPack(&pfh, info->m_root, 1, self->m_sepiaOn);
