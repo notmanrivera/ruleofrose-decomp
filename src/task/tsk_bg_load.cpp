@@ -14,24 +14,24 @@ public:
     char m_fileName[0x100];
     int m_step;
     void **m_outBuf;                    // where the caller wants the area's file
-    TskBGLoadArea(const char *theName, int arg2, int arg3);
+    TskBGLoadArea(const char *theName, int outBuf, int unusedFlag);
     virtual int get_task_type() { return 0x11; }
     virtual void init() {}
     virtual int exec(int, int, void *) asm("TskBGLoadArea__vfunc_04");
     virtual void term() {}
-    virtual void vfunc_07(const char *theName, int arg2, int arg3) asm("TskBGLoadArea__vfunc_07");
+    virtual void vfunc_07(const char *theName, int outBuf, int unusedFlag) asm("TskBGLoadArea__vfunc_07");
 };
 class TskBGLoadMap : public TskBGLoad {
 public:
     int m_step;
     int m_unk884;
     void **m_outBuf;
-    TskBGLoadMap(int arg1, void **arg2);
+    TskBGLoadMap(int unusedIdx, void **outBuf);
     virtual int get_task_type() { return 0x11; }
     virtual void init() {}
     virtual int exec(int, int, void *) asm("TskBGLoadMap__vfunc_04");
     virtual void term() {}
-    virtual void vfunc_07(int arg1, void **arg2) asm("TskBGLoadMap__vfunc_07");
+    virtual void vfunc_07(int unusedIdx, void **outBuf) asm("TskBGLoadMap__vfunc_07");
 };
 extern "C" char *strncpy(char *, const char *, unsigned int);
 extern "C" int chunkFindId(BgIter *self, const int *theName);
@@ -42,8 +42,8 @@ extern "C" int chunkNext(BgIter *self)
         return 0;
     }
     self->m_no++;
-    NagaChunkEntry *e = (NagaChunkEntry *)self->m_buf + self->m_no;
-    if (e->m_id[0] != 0) {
+    NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
+    if (entry->m_id[0] != 0) {
         return 1;
     }
     self->m_end = 1;
@@ -57,12 +57,12 @@ extern "C" int chunkFindId(BgIter *self, const int *theName)
         return 0;
     }
     self->m_no++;
-    NagaChunkEntry *p = (NagaChunkEntry *)self->m_buf + self->m_no;
-    while (p->m_id[0]) {
-        if (p->m_id[0] == theName[0] && p->m_id[1] == theName[1]) {
+    NagaChunkEntry *entry = (NagaChunkEntry *)self->m_buf + self->m_no;
+    while (entry->m_id[0]) {
+        if (entry->m_id[0] == theName[0] && entry->m_id[1] == theName[1]) {
             return 1;
         }
-        p++;
+        entry++;
         self->m_no++;
     }
     self->m_end = 1;
@@ -139,39 +139,39 @@ int TskBGLoad::exec(int, int, void *)
 }
 
 
-extern "C" int bgLoadCtor(TskBGLoad *arg0, const char *arg1, void *arg2, int arg3, int arg4, int arg5)
+extern "C" int bgLoadCtor(TskBGLoad *loader, const char *fileName, void *dstBuf, int readSize, int offset, int hasName)
 {
-    FileReadReq *temp_s0;
+    FileReadReq *readReq;
 
-    temp_s0 = (FileReadReq *)&arg0->m_req;
-    arg0->m_unk30 = 0;
-    temp_s0->init();
-    if (arg5 != 0) {
-        arg0->m_req.m_name = arg1;
-        arg0->m_req.m_unk08 = 1;
+    readReq = (FileReadReq *)&loader->m_req;
+    loader->m_unk30 = 0;
+    readReq->init();
+    if (hasName != 0) {
+        loader->m_req.m_name = fileName;
+        loader->m_req.m_unk08 = 1;
     } else {
-        arg0->m_req.m_unk08 = 0;
+        loader->m_req.m_unk08 = 0;
     }
-    arg0->m_req.m_offset = arg4;
-    arg0->m_req.m_size = arg3;
-    arg0->m_req.m_buf = arg2;
-    arg0->m_req.m_closeOnEnd = 1;
-    arg0->m_req.m_seekMode = 0;
-    arg0->m_reader.beginRead(temp_s0, 1);
+    loader->m_req.m_offset = offset;
+    loader->m_req.m_size = readSize;
+    loader->m_req.m_buf = dstBuf;
+    loader->m_req.m_closeOnEnd = 1;
+    loader->m_req.m_seekMode = 0;
+    loader->m_reader.beginRead(readReq, 1);
     return 0;
 }
 
-TskBGLoadArea::TskBGLoadArea(const char *theName, int arg2, int arg3)
+TskBGLoadArea::TskBGLoadArea(const char *theName, int outBuf, int unusedFlag)
 {
-    vfunc_07(theName, arg2, arg3);
+    vfunc_07(theName, outBuf, unusedFlag);
 }
 
 extern "C" void strCopyMax(char *, const char *, int);
-void TskBGLoadArea::vfunc_07(const char *theName, int arg2, int arg3)
+void TskBGLoadArea::vfunc_07(const char *theName, int outBuf, int unusedFlag)
 {
     strCopyMax(m_fileName, theName, 0x100);
     m_step = 0;
-    m_outBuf = (void **)arg2;
+    m_outBuf = (void **)outBuf;
     bgLoadCtor(this, m_fileName, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
 }
@@ -229,14 +229,14 @@ int TskBGLoadArea::exec(int, int, void *)
 
 const char *g_bgLoadMapUnitPath = "data/bg/mapunit.bin";     // the map file
 
-TskBGLoadMap::TskBGLoadMap(int arg1, void **arg2)
+TskBGLoadMap::TskBGLoadMap(int unusedIdx, void **outBuf)
 {
-    vfunc_07(arg1, arg2);
+    vfunc_07(unusedIdx, outBuf);
 }
 
-void TskBGLoadMap::vfunc_07(int arg1, void **arg2)
+void TskBGLoadMap::vfunc_07(int unusedIdx, void **outBuf)
 {
-    m_outBuf = arg2;
+    m_outBuf = outBuf;
     m_step = 0;
     bgLoadCtor(this, g_bgLoadMapUnitPath, &m_buf[0x40 - ((ADDRESS_INT)m_buf % 0x40)], 0x800, 0, 1);
     m_step = 1;
