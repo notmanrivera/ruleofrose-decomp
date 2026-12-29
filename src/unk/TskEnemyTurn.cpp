@@ -23,18 +23,18 @@ extern MagScene D_006FBD80;
 void TskEnemyTurn::term()
 {
     TskEnemyTurn *self = this;
-    int h = self->m_sndHandle;
-    if (h >= 0) {
-        sndSeStop(&g_sndMan, h);
+    int sndHandle = self->m_sndHandle;
+    if (sndHandle >= 0) {
+        sndSeStop(&g_sndMan, sndHandle);
     }
 }
 
 void TskEnemyTurn::init()
 {
     TskEnemyTurn *self = this;
-    int h = self->m_sndHandle;
-    if (h >= 0) {
-        sndSeStop(&g_sndMan, h);
+    int sndHandle = self->m_sndHandle;
+    if (sndHandle >= 0) {
+        sndSeStop(&g_sndMan, sndHandle);
     }
 }
 
@@ -48,25 +48,25 @@ TskEnemyTurn::~TskEnemyTurn()
 {
 }
 
-extern "C" void enemyTurnInit(TskEnemyTurn *self, TskEnemyTurnParam *arg1)
+extern "C" void enemyTurnInit(TskEnemyTurn *self, TskEnemyTurnParam *turnParam)
 {
     self->m_active = 1;
-    int oid = arg1->m_oid;
+    int oid = turnParam->m_oid;
     self->m_oid = oid;
     int chrId = g_gamMan.getACHRstat(oid)->m_chrID;
     self->m_chrID = chrId;
     self->m_actor = &D_006FE6A0[chrId];
-    int *done = arg1->m_donePtr;
+    int *done = turnParam->m_donePtr;
     self->m_donePtr = done;
     *done = 0;
-    self->m_targetOid = arg1->m_targetOid;
-    self->m_mtnSpeed = arg1->m_speed * 0.016666694078594446f;
+    self->m_targetOid = turnParam->m_targetOid;
+    self->m_mtnSpeed = turnParam->m_speed * 0.016666694078594446f;
     self->m_turnDir = 1;
     self->m_curMtn = 0;
-    self->m_stopAngle = arg1->m_stopAngle;
+    self->m_stopAngle = turnParam->m_stopAngle;
     self->m_sndTimer = utlRandRange(0xF, 0x1E);
     self->m_sndHandle = -1;
-    self->m_sndType = arg1->m_sndType;
+    self->m_sndType = turnParam->m_sndType;
 }
 
 int TskEnemyTurn::exec(int, int, void *)
@@ -94,25 +94,25 @@ int TskEnemyTurn::exec(int, int, void *)
 }
 
 
-static inline float absF(float v)
+static inline float absF(float input)
 {
-    return (v < 0.0f) ? -v : v;
+    return (input < 0.0f) ? -input : input;
 }
 
-static inline float angleSub(const float &a, const float &b)
+static inline float angleSub(const float &lhs, const float &rhs)
 {
-    return a - b;
+    return lhs - rhs;
 }
 
 extern "C" void enemyTurnStep(TskEnemyTurn *self, float *pos)
 {
     volatile float yaw0;
     volatile float yaw1;
-    volatile float *p1 = &yaw1;
+    volatile float *yaw1Ptr = &yaw1;
     float diff;
 
     yaw0 = atan2f(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
-    *p1 = getCurRotY__8DogActor(self->m_actor);
+    *yaw1Ptr = getCurRotY__8DogActor(self->m_actor);
     diff = yaw0 - yaw1;
     if (diff < -3.14159265358979323846) {
         diff = diff + 6.28318530717958647692;
@@ -141,11 +141,11 @@ extern "C" void enemyTurnPickMotion(TskEnemyTurn *self, float *pos)
 {
     volatile float yaw1;
     volatile float yaw0;
-    volatile float *p0 = &yaw0;
+    volatile float *yaw0Ptr = &yaw0;
     float diff;
     int mtn;
 
-    *p0 = atan2f(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
+    *yaw0Ptr = atan2f(self->m_targetPos[0] - pos[0], self->m_targetPos[2] - pos[2]);
     yaw1 = getCurRotY__8DogActor(self->m_actor);
     diff = yaw0 - yaw1;
     if (diff < -3.14159265358979323846) {
@@ -167,12 +167,12 @@ extern "C" void enemyTurnPickMotion(TskEnemyTurn *self, float *pos)
     }
 }
 
-void TskEnemyTurn::pause(bool arg1)
+void TskEnemyTurn::pause(bool paused)
 {
     TskEnemyTurn *self = this;
     if (self->m_active != 0) {
         DogActor *actor = self->m_actor;
-        if (arg1 != 0) {
+        if (paused != 0) {
             if (actor != 0) {
                 actor->m_motion_now.setMainSpeed(9.999999583953922e-08f);
             }
