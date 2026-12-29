@@ -18,15 +18,15 @@ expect them to be hard.
 
 | kind | functions | instructions | files started / all |
 |---|---:|---:|---:|
-| vu0 | 162 | 7,320 | 3 / 8 |
-| system | 158 | 5,701 | 7 / 30 |
-| mmi | 39 | 3,012 | 1 / 16 |
-| fpacc | 7 | 1,471 | 1 / 1 |
+| vu0 | 163 | 7,020 | 3 / 8 |
+| system | 156 | 5,570 | 8 / 29 |
+| mmi | 38 | 2,862 | 2 / 15 |
+| fpacc | 2 | 436 | 1 / 1 |
 
 ## vu0
 
 - `game/gamman`, 1: gamSetActorWorldPos
-- `mw/i3d`, 102: func_0021DB60, func_0021DD10, func_00225148, func_00226AD8, func_0022F610, func_0022F7A0, func_0022F870, func_0022FC38, func_0022FD58, func_00230258, func_002304E8, func_00230570, func_00230610, func_00230638, func_00230660, func_00230688, func_00230AE8, func_00230D70, func_00230DF8, func_002312E0, func_00231528, func_00231948, func_002325D0, func_00232BE8, func_00233628, func_00234390, func_002348F8, func_00234A50, func_00234C30, func_00234CE8, func_00236B60, func_00236B70, func_00236B80, func_00236B90, func_00236C78, func_00236F60, func_00236F98, func_00237190, func_00237378, func_00237390, func_002373F0, func_00237420, func_00237438, func_00237450, func_00237480, func_002374B0, func_002374E0, func_00237508, func_00237530, func_002375A8, func_00237600, func_00237610, func_00237620, func_00237630, func_00237718, i3dAddVector, i3dBuildFogState, i3dBuildIndexedSkinMatrices, i3dClampVector, i3dComputeVertexCenter, i3dCrossVector, i3dDecodeKeyframePair, i3dDecodeSingleKeyframe, i3dDotVector, i3dInvertAffineMatrix, i3dLerpVector, i3dMultiplyMatrix, i3dMultiplyVectorLanes, i3dNegateVector, i3dNormalizeVector, i3dRenderStageDrawItemImmediate, i3dScaleVectorFour, i3dScaleVectorThree, i3dSetIdentityMatrix, i3dSkinWithBones, i3dSkinWithMatrices, i3dSubtractVector, i3dTestBoxDirectionAxes, i3dTestBoxEdgeCrossAxes, i3dTransformRay, i3dTransformVector, i3dTranslateMatrixCopy, i3dVecDot, i3dViewStateClassifyBox, i3dViewStateClassifyIndexedBounds, i3dViewStateComputeDepth, i3dVuAddVector, i3dVuCrossVector, i3dVuIdentityMatrix, i3dVuInvertAffineMatrix, i3dVuMultiplyMatrix, i3dVuNegateVector, i3dVuNormalizeVector, i3dVuScaleMatrixAll, i3dVuScaleMatrixAxes, i3dVuScaleVector, i3dVuSubtractVector, i3dVuTransformVector, i3dVuTranslateMatrix, i3dWriteMaterialPacket, i3dWriteTextureMapsPacket, i3rRootComposeModelMatrices
+- `mw/i3d`, 103: func_0021DB60, func_0021DD10, func_00225148, func_00226AD8, func_0022F610, func_0022F7A0, func_0022F870, func_0022FC38, func_0022FD58, func_00230258, func_002304E8, func_00230570, func_00230610, func_00230638, func_00230660, func_00230688, func_002307C0, func_00230AE8, func_00230D70, func_00231098, func_002312E0, func_00231528, func_00231948, func_002325D0, func_00232BE8, func_00233628, func_00234390, func_002348F8, func_00234A50, func_00234C30, func_00234CE8, func_00236B60, func_00236B70, func_00236B80, func_00236B90, func_00236C78, func_00236F60, func_00236F98, func_00237190, func_00237378, func_00237390, func_002373F0, func_00237420, func_00237438, func_00237450, func_00237480, func_002374B0, func_002374E0, func_00237508, func_00237530, func_002375A8, func_00237600, func_00237610, func_00237620, func_00237630, func_00237718, i3dAddVector, i3dBuildFogState, i3dBuildIndexedSkinMatrices, i3dClampVector, i3dComputeVertexCenter, i3dCrossVector, i3dDecodeKeyframePair, i3dDecodeSingleKeyframe, i3dDotVector, i3dInvertAffineMatrix, i3dLerpVector, i3dMultiplyMatrix, i3dMultiplyVectorLanes, i3dNegateVector, i3dNormalizeVector, i3dRenderStageDrawItemImmediate, i3dScaleVectorFour, i3dScaleVectorThree, i3dSetIdentityMatrix, i3dSkinWithBones, i3dSkinWithMatrices, i3dSubtractVector, i3dTestBoxDirectionAxes, i3dTestBoxEdgeCrossAxes, i3dTransformRay, i3dTransformVector, i3dTranslateMatrixCopy, i3dVecDot, i3dViewStateClassifyBox, i3dViewStateClassifyIndexedBounds, i3dViewStateComputeDepth, i3dVuAddVector, i3dVuCrossVector, i3dVuIdentityMatrix, i3dVuInvertAffineMatrix, i3dVuMultiplyMatrix, i3dVuNegateVector, i3dVuNormalizeVector, i3dVuScaleMatrixAll, i3dVuScaleMatrixAxes, i3dVuScaleVector, i3dVuSubtractVector, i3dVuTransformVector, i3dVuTranslateMatrix, i3dWriteMaterialPacket, i3dWriteTextureMapsPacket, i3rRootComposeModelMatrices
 - `unk/001056E8`, 2: vu0FTOI15Vector__FPiPCf, vu0FTOI15__Ff
 - `sdk/libdev/devvu0` (file not started), 12: sceDevVu0CheckBusy, sceDevVu0Exec, sceDevVu0GetCnd, sceDevVu0GetDBit, sceDevVu0GetTBit, sceDevVu0GetTpc, sceDevVu0Pause, sceDevVu0PutCnd, sceDevVu0PutDBit, sceDevVu0PutTBit, sceDevVu0Reset, sceDevVu0Sync
 - `sdk/libdev/devvu1` (file not started), 11: sceDevVu1Exec, sceDevVu1GetDBit, sceDevVu1GetTBit, sceDevVu1Pause, sceDevVu1PutDBit, sceDevVu1PutTBit, sceDevVu1Reset, sceDevVu1Sync, sceVu0MemReadQ, sceVu0MemWriteQ, sceVuCheckBusy
@@ -43,33 +43,33 @@ expect them to be hard.
 - `rx/rxthsys`, 13: MainSyncHCallback, func_00249D48, func_0024A320, func_0024A3C8, func_0024A470, func_0024A8C8, func_0024A958, rxThBgMain, rxThCreateThread, rxThDummyMain, rxThSetWakeupFunc, rxThSleep, rxThSysTerm
 - `rx/sndformat`, 2: rxSndXSeqOpen, rxSndXVabOpen
 - `rx/sndspu`, 3: HeapFree, HeapFreeBlock, HeapMalloc
+- `sdk/libgraph/graph003`, 1: _GetGsDxDyOffset
 - `sdk/crt0` (file not started), 2: _start, func_00100250
-- `sdk/libgraph/graph003` (file not started), 1: _GetGsDxDyOffset
 - `sdk/libgraph/graph006` (file not started), 1: sceGsSetDefDrawEnv
 - `sdk/libgraph/graph007` (file not started), 1: sceGsSetDefClear
 - `sdk/libgraph/graph016` (file not started), 1: sceGsSetDefStoreImage
 - `sdk/libgraph/unk_00259DF8` (file not started), 1: sceGsSetDefLoadImage
 - `sdk/libkernl/alarm` (file not started), 3: func_00267C10, func_00267C20, func_00267C68
-- `sdk/libkernl/cache` (file not started), 4: _sceIDC, _sceSDC, func_00280C30, func_00280D70
+- `sdk/libkernl/cache` (file not started), 4: SyncDCache, _sceIDC, _sceSDC, func_00280D70
 - `sdk/libkernl/diei` (file not started), 2: DIntr, EIntr
 - `sdk/libkernl/exit` (file not started), 2: func_00267970, func_002679B0
 - `sdk/libkernl/filestub` (file not started), 1: _sceFs_Poff_Intr
 - `sdk/libkernl/glue` (file not started), 3: VSync, VSync2, sbrk
 - `sdk/libkernl/initsys` (file not started), 3: FindAddress, func_002675B8, func_00267788
-- `sdk/libkernl/intr` (file not started), 5: DisableIntc, EnableIntc, func_0025E130, func_0025E210, func_0025E278
-- `sdk/libkernl/klib` (file not started), 57: AddIntcHandler, ChangeThreadPriority, CreateSema, CreateThread, Deci2Call, DeleteSema, DeleteThread, EndOfHeap, FlushCache, GetMemorySize, GetThreadId, PollSema, ReferSemaStatus, ReferThreadStatus, ReleaseAlarm, RemoveIntcHandler, RotateThreadReadyQueue, SetAlarm, SetGsCrt, SignalSema, SuspendThread, TerminateThread, WaitSema, _Exit, _LoadExecPS2, _iWakeupThread, func_0025D4C0, func_0025D4D0, func_0025D5D0, func_0025D5F0, func_0025D600, func_0025D610, func_0025D620, func_0025D630, func_0025D640, func_0025D650, func_0025D800, func_0025D810, func_0025DB70, func_0025DB80, func_0025DB90, func_0025DBA0, func_0025DC00, func_0025DC10, func_0025DC20, func_0025DCB0, func_0025DCC0, func_0025DCD0, func_0025DCE0, func_0025DD50, iGsPutIMR, iPollSema, iSignalSema, sceSifDmaStat, sceSifGetReg, sceSifSetDma, sceSifStopDma
+- `sdk/libkernl/intr` (file not started), 5: DisableDmac, DisableIntc, EnableDmac, EnableIntc, func_0025E130
+- `sdk/libkernl/klib` (file not started), 57: AddDmacHandler2, AddIntcHandler, ChangeThreadPriority, CreateSema, CreateThread, Deci2Call, DeleteSema, DeleteThread, EndOfHeap, FlushCache, GetMemorySize, GetThreadId, GsGetIMR, GsPutIMR, PollSema, ReferSemaStatus, ReferThreadStatus, ReleaseAlarm, RemoveDmacHandler, RemoveIntcHandler, RotateThreadReadyQueue, SetAlarm, SetGsCrt, SignalSema, SuspendThread, TerminateThread, WaitSema, _Exit, _LoadExecPS2, _iWakeupThread, func_0025D4C0, func_0025D4D0, func_0025D5D0, func_0025D5F0, func_0025D620, func_0025D630, func_0025D640, func_0025D650, func_0025D800, func_0025D810, func_0025DB70, func_0025DB80, func_0025DB90, func_0025DBA0, func_0025DC10, func_0025DCB0, func_0025DCC0, func_0025DCD0, func_0025DCE0, func_0025DD50, iGsPutIMR, iPollSema, iSignalSema, sceSifDmaStat, sceSifGetReg, sceSifSetDma, sceSifStopDma
 - `sdk/libkernl/libosd` (file not started), 3: func_002677F0, func_00267800, func_00267848
 - `sdk/libkernl/sifcmd` (file not started), 2: _sceSifCmdIntrHdlr, sceSifWriteBackDCache
 - `sdk/libkernl/thread` (file not started), 4: DelayThread, _DelayThreadHandler, iSuspendThread, iWakeupThread
 - `sdk/libkernl/timer` (file not started), 2: SetT2, cbTimerHandler
 - `sdk/libkernl/tlbfunc` (file not started), 13: ExpandScratchPad, GetTLBEntry, InitTLB32MB, ProbeTLBEntry, PutTLBEntry, _SetTLBEntry, func_00266D50, func_00266D98, func_00266DA8, iGetTLBEntry, iProbeTLBEntry, iPutTLBEntry, iSetTLBEntry
 - `sdk/libkernl/tlbtrap` (file not started), 3: _kExitTLBHandler, kDebugException, kTLBException
-- `sdk/libmpeg/csc` (file not started), 2: _ch3dmaCSC, _ch4dma
 - `sdk/libmpeg/mpeg` (file not started), 1: _sendDataToIPU
 
 ## mmi
 
 - `mw/i3d`, 6: func_0021C960, i3dCalcLogSize, i3dEqualMatrixQuadwords, i3dTransposeMatrix, i3dVuTransposeMatrix, i3dWriteViewFogVuPacket
+- `sdk/libgraph/graph003`, 1: sceGsSetDefDispEnv
 - `sdk/libc/memchr` (file not started), 1: memchr
 - `sdk/libc/memcmp` (file not started), 1: memcmp
 - `sdk/libc/memset` (file not started), 1: memset
@@ -80,12 +80,10 @@ expect them to be hard.
 - `sdk/libc/strncmp` (file not started), 1: strncmp
 - `sdk/libc/strncpy` (file not started), 1: strncpy
 - `sdk/libgcc/_muldi3` (file not started), 1: __muldi3
-- `sdk/libgraph/graph003` (file not started), 1: sceGsSetDefDispEnv
 - `sdk/libkernl/timer` (file not started), 1: TimerUSec2BusClock
 - `sdk/libmpeg/mpc` (file not started), 19: _copyAddRefImage, _doMC, _getRef0, _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100, _ri0_101, _ri0_110, _ri0_111, _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101, _rix_110, _rix_111
-- `sdk/libmpeg/output` (file not started), 1: _cpr8
 - `sdk/libvu0/libvu0` (file not started), 1: sceVu0TransposeMatrix
 
 ## fpacc
 
-- `mw/i3d`, 7: i3dBuildOrthonormalPair, i3dBuildPerspRemapMatrix, i3dDistSqPointSegment, i3dDistanceSqLineSegment, i3dInterpolateTriangleAttrs, i3dIntersectLineCapsule, i3dIntersectLineCylinder
+- `mw/i3d`, 2: i3dInterpolateTriangleAttrs, i3dIntersectLineCylinder
