@@ -27,26 +27,26 @@ void *operator new(unsigned int size);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" int func_0022B3D8(void *, const char *);
 
-extern "C" void norMainInit(NorMain *self, const NorInitParam *arg1)
+extern "C" void norMainInit(NorMain *self, const NorInitParam *initParam)
 {
-    register int c7 PS2_REG("$3") = 7;
-    register int c17 PS2_REG("$8") = 0x17;
+    register int mode7 PS2_REG("$3") = 7;
+    register int mode17 PS2_REG("$8") = 0x17;
     register int one PS2_REG("$2") = 1;
     register int c1C PS2_REG("$6") = 0x1C;
-    register int c8 PS2_REG("$7") = 8;
-    register int c3 PS2_REG("$18") = 3;
-    register int c9 PS2_REG("$19") = 9;
-    register const NorInitParam *p PS2_REG("$20") = arg1;
+    register int mode8 PS2_REG("$7") = 8;
+    register int mode3 PS2_REG("$18") = 3;
+    register int mode9 PS2_REG("$19") = 9;
+    register const NorInitParam *paramPtr PS2_REG("$20") = initParam;
     EmyOut *out;
     tagColParam param;
 
-    self->m_stateModes[3] = c7;
-    self->m_stateModes[9] = c17;
-    self->m_stateModes[10] = c17;
+    self->m_stateModes[3] = mode7;
+    self->m_stateModes[9] = mode17;
+    self->m_stateModes[10] = mode17;
     self->m_stateModes[7] = c1C;
-    self->m_stateModes[11] = c8;
-    self->m_stateModes[2] = c3;
-    self->m_stateModes[12] = c9;
+    self->m_stateModes[11] = mode8;
+    self->m_stateModes[2] = mode3;
+    self->m_stateModes[12] = mode9;
     self->m_sawTarget = 0;
     self->m_stateModes[0] = one;
     self->m_stateModes[1] = one;
@@ -105,7 +105,7 @@ extern "C" void norMainInit(NorMain *self, const NorInitParam *arg1)
     self->m_outs[8] = out;
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x18, &param);
-    param.m_unk04 = c3;
+    param.m_unk04 = mode3;
     achrSetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_isAngry = 0;
     self->m_flinchCount = 0;
@@ -113,8 +113,8 @@ extern "C" void norMainInit(NorMain *self, const NorInitParam *arg1)
     gamGetPcStat(&g_gamMan, 0x1C, &self->m_pcMaxHp);
     self->m_funcCount = 0;
     self->m_callback = s_norFuncCountCallback;
-    self->m_initHp = p->m_initHp;
-    self->m_comboStep = c9;
+    self->m_initHp = paramPtr->m_initHp;
+    self->m_comboStep = mode9;
     self->m_comboPhase = 0;
     ((GamSysWork *)g_scrMan.m_varBufA)->m_unk650 = 0;
     ((GamSysWork *)g_scrMan.m_varBufA)->m_unk64C = 0;
@@ -189,10 +189,10 @@ void NorMain::updateState()
     } else {
         int next = self->m_nextState;
         if (next != -1) {
-            int st = brainTake(self->m_brain, next);
+            int takenState = brainTake(self->m_brain, next);
             self->m_sawTarget = 0;
-            if (st != 0) {
-                self->m_curState = st;
+            if (takenState != 0) {
+                self->m_curState = takenState;
                 self->m_stateChanged = 1;
             } else {
                 self->m_brain->m_state = self->m_curState;
@@ -256,27 +256,27 @@ extern "C" int norCheckHpQuarter(NorMain *self)
 
 extern "C" int norCheckAnger(NorMain *self)
 {
-    unsigned short sp0;
-    int ret = 0;
+    unsigned short pcHp;
+    int becameAngry = 0;
 
-    gamGetPcStat(&g_gamMan, 0x1B, &sp0);
+    gamGetPcStat(&g_gamMan, 0x1B, &pcHp);
     if (self->m_isAngry != 0) {
         return 0;
     }
     register int max PS2_REG("$2") = self->m_pcMaxHp;
     int half = max >> 1;
-    if ((int)sp0 < half || self->m_funcCount >= 0xE11 || self->m_hitCount >= 4) {
+    if ((int)pcHp < half || self->m_funcCount >= 0xE11 || self->m_hitCount >= 4) {
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
         self->m_flag400Timer = 6;
         self->m_isAngry = 1;
-        ret = 1;
+        becameAngry = 1;
     }
     if (self->m_isAngry == 0) {
         gamSetObjFlag(&g_gamMan, self->m_id, 0x800);
     } else {
         gamClearObjFlag(&g_gamMan, self->m_id, 0x800);
     }
-    return ret;
+    return becameAngry;
 }
 
 extern "C" int func_0015130C(NorMain *)
@@ -293,8 +293,8 @@ extern "C" int norCheckNear(NorMain *self)
 {
     float dist;
     int oid;
-    int r1;
-    int r2;
+    int nearPc;
+    int nearDog;
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
     if (g_gamMan.m_pc != 0) {
@@ -302,64 +302,64 @@ extern "C" int norCheckNear(NorMain *self)
     } else {
         oid = 0;
     }
-    r1 = emyIsNearAhead(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
+    nearPc = emyIsNearAhead(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
     if (g_gamMan.m_dog != 0) {
         oid = g_gamMan.m_dog->m_oid;
     } else {
         oid = 0;
     }
-    r2 = emyIsNearAhead(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
-    return (r1 != 0) | (r2 != 0);
+    nearDog = emyIsNearAhead(dist, 3.1415926f, 1, oid, (ACHRstat *)self->m_objStat);
+    return (nearPc != 0) | (nearDog != 0);
 }
 
 extern "C" int norCheckCoax(NorMain *self)
 {
-    int t = self->m_funcCount - 1000;
-    if (t < 0) {
+    int elapsed = self->m_funcCount - 1000;
+    if (elapsed < 0) {
         return 0;
     }
-    if (t == 0) {
+    if (elapsed == 0) {
         return 1;
     }
-    return (t % 700) < 200;
+    return (elapsed % 700) < 200;
 }
 
 extern "C" int norTickWait(NorMain *self)
 {
-    int v = self->m_waitCount + 1;
-    self->m_waitCount = v;
-    return self->m_waitLen < v;
+    int nextCount = self->m_waitCount + 1;
+    self->m_waitCount = nextCount;
+    return self->m_waitLen < nextCount;
 }
 
-extern "C" void norSetWait(NorMain *self, int val)
+extern "C" void norSetWait(NorMain *self, int waitLen)
 {
-    self->m_waitLen = val;
+    self->m_waitLen = waitLen;
     self->m_waitCount = 0;
 }
 
 extern "C" int norTickHoldTimer(NorMain *self)
 {
-    int v = self->m_holdTimer - 1;
-    self->m_holdTimer = v;
-    return (unsigned int)~v >> 0x1F;
+    int nextTimer = self->m_holdTimer - 1;
+    self->m_holdTimer = nextTimer;
+    return (unsigned int)~nextTimer >> 0x1F;
 }
 
 extern "C" int NorMain__vfunc_07(NorMain *self)
 {
     int flag;
-    unsigned short sp0;
+    unsigned short hpVal;
 
-    gamGetPcStat(&g_gamMan, 0x1B, &sp0);
+    gamGetPcStat(&g_gamMan, 0x1B, &hpVal);
     flag = false;
-    if ((int)sp0 < ((self->m_pcMaxHp * 3) >> 2))
+    if ((int)hpVal < ((self->m_pcMaxHp * 3) >> 2))
     {
         flag = true;
     }
     if (self->m_funcCount >= 0xE11) {
         flag = 1;
     }
-    achrGetValue((ACHRstat *)self->m_objStat, 0x1B, &sp0);
-    if (sp0 < ((unsigned int)self->m_initHp >> 1)) {
+    achrGetValue((ACHRstat *)self->m_objStat, 0x1B, &hpVal);
+    if (hpVal < ((unsigned int)self->m_initHp >> 1)) {
         flag = 1;
     }
     if (self->m_isAngry != 0 || flag == 0) {
