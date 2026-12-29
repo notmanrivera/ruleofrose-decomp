@@ -76,7 +76,7 @@ struct EmyOut;
 extern "C" void emyOutReset(EmyOut *theOut);
 
 // EmyOut's motion change, and its reset.
-extern "C" void emyPlayMotion(EmyOut *theOut, int theMotion, int theFlag);
+extern "C" int emyPlayMotion(EmyOut *theOut, int theMotion, int theFlag);
 extern "C" void emyPlayStandMotion(EmyOut *theOut);
 
 #endif // UNK_00166AD0_H

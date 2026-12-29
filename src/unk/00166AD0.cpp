@@ -457,7 +457,7 @@ extern "C" float emyOutGetTargetAngle(EmyOut *rawArg0)
     return ABS_F(wrap_angle(yaw - rot[1]));
 }
 
-extern "C" void emyPlayMotion(EmyOut *theOut, int mtnNo, int flags)
+extern "C" int emyPlayMotion(EmyOut *theOut, int mtnNo, int flags)
 {
     EmyOutView *self = (EmyOutView *)theOut;
     if (flags == 0) {
@@ -472,10 +472,10 @@ extern "C" void emyPlayMotion(EmyOut *theOut, int mtnNo, int flags)
     }
     if (taskIsAlive(&g_gamTaskMan, self->m_achr->m_mtnTaskID) == 0) {
         float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, self->m_oid)]);
-        objPlayMotionRate(self->m_oid, mtnNo, -1, flags, rate, angle, 1);
-        return;
+        return (int)objPlayMotionRate(self->m_oid, mtnNo, -1, flags, rate, angle, 1);
     }
-    objPlayMotionRate(self->m_oid, mtnNo, -1, flags, rate, 32769.0f, 1);
+    register int result PS2_REG("$2") = (int)objPlayMotionRate(self->m_oid, mtnNo, -1, flags, rate, 32769.0f, 1);
+    return result;
 }
 
 extern "C" void emyOutPlayMotionRate(EmyOut *theOut, int mtnNo, int flags, float fparg0)
