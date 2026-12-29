@@ -1621,3 +1621,160 @@ int func_00220290(I3dRenderStage *theStage, const I3rItem *theItem, int theMode,
                             (unsigned int)theContext, 0, 0, 0, 0};
     return item20290.run(args);
 }
+
+// The blend uses the weight of the first key. The VU does the two
+// products and both additions separately, including in the linear case.
+static void interpolateLinear(I3dVector out, const I3dVector a, const I3dVector b, float weight)
+{
+    for (int lane = 0; lane < 4; ++lane) {
+        float sum = vuAdd(vuMul(a[lane], weight), b[lane]);
+        out[lane] = vuAdd(sum, -vuMul(b[lane], weight));
+    }
+}
+
+static float rotationDot(const I3dVector a, const I3dVector b)
+{
+    float sum = vuMul(a[0], b[0]);
+    for (int i = 1; i < 4; ++i)
+        sum = vuAdd(sum, vuMul(a[i], b[i]));
+    return sum;
+}
+
+static void interpolateRotation(I3dVector out, const I3dVector first, const I3dVector second,
+                                float weight, bool shortest)
+{
+    I3dVector a;
+    memcpy(a, first, sizeof a);
+    float dot = rotationDot(a, second);
+    if (shortest && dot < 0.0f) {
+        dot = -dot;
+        for (int i = 0; i < 4; ++i)
+            a[i] = -a[i];
+    }
+    if (shortest ? dot < 0.9f : fabsf(dot) <= 0.9f) {
+        float angle = acosf(dot);
+        float inverse = vuReciprocal(sinf(angle));
+        float left = sinf(vuMul(angle, weight));
+        float right = sinf(vuMul(angle, vuAdd(1.0f, -weight)));
+        for (int i = 0; i < 4; ++i)
+            out[i] = vuMul(vuAdd(vuMul(a[i], left), vuMul(second[i], right)), inverse);
+        if (shortest)
+            return;
+    } else {
+        interpolateLinear(out, a, second, weight);
+    }
+    float scale = vuReciprocal(vuRound(sqrt((double)rotationDot(out, out))));
+    for (int i = 0; i < 4; ++i)
+        out[i] = vuMul(out[i], scale);
+}
+
+extern const I3dMatrix D_00303A80;
+
+static void interpolateVector(I3dVector out, const I3dVector a, const I3dVector b,
+                              const I3dVector ta, const I3dVector tb, float weight, int mode)
+{
+    if (mode == 1) {
+        interpolateLinear(out, a, b, weight);
+    } else if (mode == 2) {
+        float square = vuMul(weight, weight);
+        I3dVector powers = {vuMul(square, weight), square, weight, 1.0f};
+        I3dVector coeff;
+        for (int i = 0; i < 4; ++i)
+            coeff[i] = vuDot(D_00303A80, powers, i);
+        for (int i = 0; i < 4; ++i) {
+            float sum = vuAdd(vuMul(b[i], coeff[0]), vuMul(a[i], coeff[1]));
+            sum = vuAdd(sum, vuMul(tb[i], coeff[2]));
+            out[i] = vuAdd(sum, vuMul(ta[i], coeff[3]));
+        }
+    } else {
+        memcpy(out, !mode && weight <= 0.5f ? b : a, sizeof(I3dVector));
+    }
+}
+
+static void poseOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    writes.add(i3dAddress(args[2]), 3 * sizeof(I3dVector));
+}
+
+static __attribute__((noinline)) void blendKeys(I3dVector *out, const I3dVector (*frames)[3],
+                                                 unsigned int flags, bool unitScale, float weight)
+{
+    interpolateVector(out[0], frames[0][0], frames[1][0], frames[2][0], frames[3][0],
+                      weight, flags & 15);
+    int rotation = (flags >> 4) & 15;
+    if (rotation == 1 || rotation == 2) {
+        interpolateRotation(out[1], frames[0][1], frames[1][1], weight, rotation == 1);
+        if (rotation == 2) {
+            I3dVector tangent;
+            interpolateRotation(tangent, frames[2][1], frames[3][1], weight, false);
+            float blend = vuMul(vuAdd(weight, weight), vuAdd(1.0f, -weight));
+            interpolateRotation(out[1], tangent, out[1], blend, false);
+        }
+    } else {
+        memcpy(out[1], !rotation && weight <= 0.5f ? frames[1][1] : frames[0][1], sizeof(I3dVector));
+    }
+    if (unitScale)
+        memcpy(out[2], frames[0][2], sizeof(I3dVector));
+    else
+        interpolateVector(out[2], frames[0][2], frames[1][2], frames[2][2], frames[3][2],
+                          weight, (flags >> 8) & 15);
+}
+
+static unsigned int interpolatePose(const unsigned int *args)
+{
+    const unsigned short *key = (const unsigned short *)i3dAddress(args[0]);
+    const I3mRoot &root = *(const I3mRoot *)i3dAddress(args[1]);
+    I3dVector *out = (I3dVector *)i3dAddress(args[2]);
+    unsigned int flags = args[3];
+    I3dFloat weight;
+    weight.bits = args[4];
+    I3dVector frames[4][3];
+    unsigned int decode[8] = {(unsigned int)frames, args[0], args[1], 0, 0, 0, 0, 0};
+    decodePair(decode);
+    bool unitScale = (root.m_unk10 & 2) != 0;
+    if (flags & 0x222) {
+        // The tangent indices are interleaved with the values of the two keys.
+        decode[0] = (unsigned int)frames[2];
+        decode[1] = (unsigned int)(key + (unitScale ? 4 : 6));
+        singleKey(decode);
+        decode[0] = (unsigned int)frames[3];
+        decode[1] = (unsigned int)(key + (unitScale ? 2 : 3));
+        singleKey(decode);
+    }
+    SkinFloatMode mode;
+    blendKeys(out, frames, flags, unitScale, weight.value);
+    return 0;
+}
+
+static void testPose(unsigned int test);
+static const I3dWideKernel pose2FD58(0x0022FD58, interpolatePose, poseOutputs, testPose, 4);
+
+void func_0022FD58(const unsigned short *key, const I3mRoot *root, I3dVector (*out)[3], int flags, float weight)
+{
+    I3dFloat value;
+    value.value = weight;
+    unsigned int args[8] = {(unsigned int)key, (unsigned int)root, (unsigned int)out,
+                            (unsigned int)flags, value.bits, 0, 0, 0};
+    pose2FD58.run(args);
+}
+
+static void testPose(unsigned int test)
+{
+    QuantizedRoot root = {};
+    I3dVector table[8], out[3] = {};
+    unsigned short keys[16] = {0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4};
+    root.root.m_unk20 = (unsigned int)table;
+    root.root.m_unk12 = 5;
+    unsigned int seed = test + 1;
+    for (int i = 0; i < 8; ++i) {
+        for (int lane = 0; lane < 4; ++lane) {
+            seed = seed * 1664525u + 1013904223u;
+            table[i][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+        }
+        float scale = vuReciprocal(vuRound(sqrt((double)rotationDot(table[i], table[i]))));
+        for (int lane = 0; lane < 4; ++lane)
+            table[i][lane] = vuMul(table[i][lane], scale);
+    }
+    int flags = test % 3 | ((test / 3) % 3 << 4) | ((test / 9) % 3 << 8);
+    func_0022FD58(keys, &root.root, &out, flags, (test % 257) / 256.0f);
+}
