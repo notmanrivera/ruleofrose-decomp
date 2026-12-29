@@ -89,6 +89,7 @@ void test_gif()
     p.dispfb = 8 << 9;
     p.display = (uint64_t)511 << 32 | (uint64_t)447 << 44;
     gfx_picture(p);                         // the card takes over after a picture
+    std::vector<std::vector<uint32_t>> later;
     for (const auto &kind : kinds) {
         group("gif", kind.name);
         for (uint32_t n = 0; n < 160; n++) {
@@ -131,7 +132,38 @@ void test_gif()
             row();
             value(g_triangles);
             value(g_sum);
+            if (prim && n % 3 == 0)
+                later.push_back(words);
         }
+    }
+    // Each again from VU1's memory, and then a strip that goes on from its last corners: nothing is written here unless
+    // it differs from what the GIF makes of the packet as it is.
+    Random r(61);
+    for (const std::vector<uint32_t> &all : later) {
+        enum { TAG = 7 };                       // before it the registers
+        const uint32_t *const from = all.data() + 4 * TAG, many = (uint32_t)all.size() - 4 * TAG;
+        uint32_t sums[2];
+        for (int way = 0; way < 2; way++) {
+            g_sum = 2166136261u;
+            gif(2, (const uint8_t *)all.data(), TAG);
+            if (way) {
+                const uint32_t at = r.below(1024);
+                for (uint32_t w = 0; w < many; w++)
+                    memcpy(g_vu1_mem + (16 * at + 4 * w) % kVuMem, from + w, 4);
+                kick(g_vu1, at);
+                send_batch();
+            } else {
+                gif(2, (const uint8_t *)from, many / 4);
+            }
+            uint32_t more[4 + 4 * 6] = {0x8002, 3u << 28, 0x512, 0};
+            for (uint32_t w = 0; w < 24; w++)
+                more[4 + w] = w % 4 == 3 ? 0 : 1000 * w;
+            gif(2, (const uint8_t *)more, 7);
+            gfx_picture(p);
+            sums[way] = g_sum;
+        }
+        if (sums[0] != sums[1])
+            value(sums[1]);
     }
     g_drawn_by = nullptr;
     g_enhance.card = 0;

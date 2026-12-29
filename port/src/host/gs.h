@@ -21,8 +21,18 @@ void gs_write(int reg, uint64_t value);                 // a register, as A+D
 // HWREG, count 64-bit words. `whole`: they are all of that picture, which need not be
 // put in memory before somebody wants it there.
 void gs_image(const uint64_t *data, uint32_t count, const PictureRef *whole = nullptr);
+// All corners of a strip or a fan at once, for the graphics card: `loops` of `each` quadwords, ST, RGBAQ and XYZ2 or
+// XYZF2 the last three of them, a FOG (or nothing) before. False: not with these, nothing is done.
 bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first, bool xyzf);
-bool gs_fan();                                          // whether PRIM asks for one
+// The same from half the room: what a corner of such a packet says, without the bits that nobody reads.
+struct SentCorner {
+    float stq[3];
+    uint32_t z;                                         // Z, or Z and F: the packet's third word
+    uint16_t x, y, none, flags;                         // the lower halves of the packet's words
+    uint32_t rgba, fog;                                 // the FOG before it, its last word
+};
+static_assert(sizeof(SentCorner) == 32, "two of NEON's registers");
+bool gs_corners(const SentCorner *p, uint32_t loops, bool fog_first, bool xyzf);
 void gs_set_q(float q);                                 // Q for the next packed RGBAQ
 float gs_q();
 // Local to host transfer: what the registers describe, tightly packed.

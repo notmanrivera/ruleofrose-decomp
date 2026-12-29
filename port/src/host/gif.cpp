@@ -77,6 +77,13 @@ static void packed(int reg, uint64_t lo, uint64_t hi)
     }
 }
 
+// ST, RGBAQ and XYZ2 or XYZF2 for each corner, and FOG or nothing before them: what gs_corners takes.
+static bool of_corners(uint32_t regs, uint32_t each)
+{
+    const uint32_t first = each == 4 ? regs & 15 : 15, rest = each == 4 ? regs >> 4 : regs;
+    return (rest == 0x412 || rest == 0x512) && (first == 0xA || first == 0xF);
+}
+
 static void gif(int path, const uint8_t *base, uint32_t qwords, const PictureRef *picture = nullptr)
 {
     GifPath &g = g_path[path];
@@ -101,15 +108,7 @@ static void gif(int path, const uint8_t *base, uint32_t qwords, const PictureRef
         } else if (g.flg == 0) {
             if (!g.reg && g.left >= 3 && (g.nreg == 3 || g.nreg == 4)) {
                 const uint32_t each = (uint32_t)g.nreg, regs = (uint32_t)g.regs & ((1u << 4 * each) - 1), loops = std::min(g.left, (qwords - n) / each);
-                const uint32_t first = each == 4 ? regs & 15 : 15, rest = each == 4 ? regs >> 4 : regs;
-                if ((rest == 0x412 || rest == 0x512) && (first == 0xA || first == 0xF)
-                    && gs_corners((const uint32_t *)p, loops, each, first == 0xA, rest == 0x412)) {
-                    const bool fan = gs_fan();
-                    for (const uint32_t k : {fan ? 0 : loops - 2, loops - 1})
-                        for (uint32_t r = 0; r < each; r++) {
-                            const uint8_t *const q = p + 16 * (k * each + r);
-                            packed((int)(g.regs >> 4 * r & 15), word(q), word(q + 8));
-                        }
+                if (of_corners(regs, each) && gs_corners((const uint32_t *)p, loops, each, (regs & 15) == 0xA, regs >> (4 * each - 4) == 4)) {
                     n += loops * each;
                     g.left -= loops;
                     continue;
@@ -142,6 +141,44 @@ static void gif(int path, const uint8_t *base, uint32_t qwords, const PictureRef
     }
 }
 
+// A packet of VU1's that is one strip and no more goes to the GS's thread as its tag and a SentCorner for each corner, half
+// the room: that thread reads each line of it from far away, and VU1's writes it there.
+static void gif_corners(int path, const uint32_t *data, uint32_t loops)
+{
+    uint32_t tag[4];
+    memcpy(tag, data, 16);
+    const SentCorner *const c = (const SentCorner *)(data + 4);
+    const uint32_t each = tag[1] >> 28, regs = tag[2] & ((1u << 4 * each) - 1);
+    if (tag[1] >> 14 & 1)
+        gs_write(0x00, tag[1] >> 15 & 0x7FF);
+    if (gs_corners(c, loops, (regs & 15) == 0xA, regs >> (4 * each - 4) == 4)) {
+        g_gif_tags[path]++;
+        return;
+    }
+    static Words whole;                 // as it was, but for the bits that nobody reads
+    whole.resize(4 + 4 * (size_t)loops * each);
+    memcpy(whole.data(), tag, 16);
+    uint32_t *to = whole.data() + 4;
+    for (uint32_t k = 0; k < loops; k++) {
+        const SentCorner &s = c[k];
+        if (each == 4) {
+            to[0] = to[1] = to[2] = 0;
+            to[3] = s.fog;
+            to += 4;
+        }
+        memcpy(to, s.stq, 12);
+        to[3] = 0;
+        for (int b = 0; b < 4; b++)
+            to[4 + b] = s.rgba >> 8 * b & 255;
+        to[8] = s.x;
+        to[9] = s.y;
+        to[10] = s.z;
+        to[11] = s.flags;
+        to += 12;
+    }
+    gif(path, (const uint8_t *)whole.data(), 1 + loops * each);
+}
+
 static Stage g_vif_stage(SPENT_T_VU, SPENT_VU), g_pair_stage(SPENT_T_BETWEEN, SPENT_GS), g_gs_stage(SPENT_T_GS, SPENT_GS);
 static Job g_batch;                 // packets for the GS stage, of the VIF stage
 
@@ -155,7 +192,10 @@ static void run_packets(const std::vector<Packet> &packets, const Words &data, c
             gif(p.path, (const uint8_t *)from->words.data(), p.qwords, &from);
             continue;
         }
-        gif(p.path, (const uint8_t *)(data.data() + p.at), p.qwords);
+        if (p.corners)
+            gif_corners(p.path, data.data() + p.at, p.corners);
+        else
+            gif(p.path, (const uint8_t *)(data.data() + p.at), p.qwords);
     }
 }
 static void send_batch()
@@ -390,11 +430,16 @@ void gfx_skip_drawing(bool skip)
     g_vif_stage.post(std::move(job));
 }
 
-// A packet into the batch, in two parts where VU1's memory starts over.
-static void packet(int path, const void *data, uint32_t qwords, const void *rest = nullptr, uint32_t more = 0)
+// A batch that is large enough goes on its way; without threads each packet does.
+static void make_room()
 {
     if (!g_smooth.whole && (g_batch.data.size() > 0x10000 || (Stage::inline_jobs && !g_batch.packets.empty())))
         send_batch();
+}
+// A packet into the batch, in two parts where VU1's memory starts over.
+static void packet(int path, const void *data, uint32_t qwords, const void *rest = nullptr, uint32_t more = 0)
+{
+    make_room();
     Words &to = g_smooth.whole ? g_smooth.now.data : g_batch.data;
     (g_smooth.whole ? g_smooth.now.packets : g_batch.packets)
         .push_back(Packet{path, (uint32_t)to.size(), qwords + more, g_smooth.whole ? g_smooth.from : 0});
@@ -555,6 +600,49 @@ static struct {
 static uint64_t g_programs, g_kicks;
 static bool g_vu1_stopped;
 
+// See gif_corners. False: it is not one strip, or somebody wants it as it is.
+static bool send_corners(const uint8_t *p, uint32_t qwords)
+{
+    uint32_t tag[4];
+    memcpy(tag, p, 16);
+    const uint32_t loops = tag[0] & 0x7FFF, each = tag[1] >> 28, regs = tag[2] & 0xFFFF;
+    if (loops < 3 || !(tag[0] >> 15 & 1) || (tag[1] >> 26 & 3) || (each != 3 && each != 4) || qwords != 1 + loops * each
+        || !of_corners(each == 4 ? regs : regs & 0xFFF, each) || g_smooth.whole || !g_card_draws.load(std::memory_order_relaxed))
+        return false;
+    make_room();
+    Words &to = g_batch.data;
+    const size_t at = to.size();
+    Packet sent = {1, (uint32_t)at, (uint32_t)(1 + 2 * loops)};
+    sent.corners = loops;
+    g_batch.packets.push_back(sent);
+    to.resize(at + 4 + 8 * (size_t)loops);
+    memcpy(to.data() + at, tag, 16);
+    uint32_t *out = to.data() + at + 4;
+    const uint32_t *in = (const uint32_t *)p + 4;
+    for (uint32_t k = 0; k < loops; k++, in += 4 * each, out += 8) {
+        const uint32_t *const st = in + 4 * (each - 3);
+#ifdef __ARM_NEON
+        const uint32x4_t s = vld1q_u32(st), c = vld1q_u32(st + 4), at = vld1q_u32(st + 8);
+        const uint16x4_t rgba = vmovn_u32(c), place = vmovn_u32(at);
+        const uint32x2_t bytes = vreinterpret_u32_u8(vmovn_u16(vcombine_u16(rgba, rgba)));
+        vst1q_u32(out, vcombine_u32(vget_low_u32(s), vzip_u32(vget_high_u32(s), vget_high_u32(at)).val[0]));
+        vst1q_u32(out + 4, vcombine_u32(vreinterpret_u32_u16(place), vset_lane_u32(in[3], bytes, 1)));
+#else
+        SentCorner v;
+        memcpy(v.stq, st, 12);
+        v.z = st[10];
+        v.x = (uint16_t)st[8];
+        v.y = (uint16_t)st[9];
+        v.none = 0;
+        v.flags = (uint16_t)st[11];
+        v.rgba = (st[4] & 255) | (st[5] & 255) << 8 | (st[6] & 255) << 16 | st[7] << 24;
+        v.fog = in[3];
+        memcpy(out, &v, 32);
+#endif
+    }
+    return true;
+}
+
 // The packet at a quadword of VU1's memory, up to its last tag's data.
 static void kick(Vu &, uint32_t quadword)
 {
@@ -570,6 +658,8 @@ static void kick(Vu &, uint32_t quadword)
     }
     n = std::min(n, all);
     const uint32_t from = quadword % all, part = std::min(n, all - from);
+    if (part == n && send_corners(g_vu1_mem + 16 * from, n))
+        return;
     packet(1, g_vu1_mem + 16 * from, part, g_vu1_mem, n - part);
 }
 

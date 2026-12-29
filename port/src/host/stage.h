@@ -30,6 +30,7 @@ struct Packet {             // GIF data inside a job's
     uint32_t at, qwords;
     uint32_t from = 0;      // the model data it comes from (smooth.cpp)
     int32_t picture = -1;   // not in the job's data: which of its pictures it is
+    uint32_t corners = 0;   // not a packet as it was, but so many SentCorners (gs.h) after its tag
 };
 struct Job {
     void (*run)(Job &) = nullptr;

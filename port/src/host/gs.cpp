@@ -289,7 +289,6 @@ uint64_t gs_pixels_drawn()
 }
 void gs_trace(FILE *out) { g_trace = out; }
 void gs_set_q(float q) { g.q = q; }
-bool gs_fan() { return field(g.prim, 0, 3) == 5; }
 float gs_q() { return g.q; }
 
 // ------------------------------------------------------------ palettes
@@ -2355,6 +2354,7 @@ static void hw_begin()
     g_hw_goes_on = !s.reads_picture() && !drawn(texture) && !drawn(palette);
 }
 
+static void vertex(uint32_t xy, uint32_t z, uint32_t fog, bool kick);
 static void hw_enqueue(int type, const Vertex *v, int n)
 {
     if (g_state_changed)
@@ -2447,19 +2447,57 @@ static void hw_enqueue(int type, const Vertex *v, int n)
         hw_flush();
 }
 
-// Strips and fans in a packet as i3d makes them, for the card: all their corners at once.
-// `loops` of `each` quadwords, ST, RGBAQ and XYZ2 or XYZF2 the last three of them, a FOG
-// (or nothing) before. The registers stay as they were: the caller writes them again from
-// the two loops that the next corner would be drawn with. False: nothing done.
-bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first, bool xyzf)
+// Strips and fans in a packet as i3d makes them, for the card: all their corners at once. Here is how a corner is
+// read, from the packet itself or from what gif.cpp made of it. Every number is one that a float holds, but a 32-bit depth.
+struct PackedCorners {                      // `each` quadwords: ST, RGBAQ and XYZ2 or XYZF2 are the last three
+    const uint32_t *p;
+    uint32_t each;
+    bool fog_first, xyzf;
+    const uint32_t *last(uint32_t k) const { return p + (k * each + each - 1) * 4; }
+    bool skips(uint32_t k) const { return last(k)[3] >> 15 & 1; }
+    void ahead(uint32_t k) const { __builtin_prefetch(last(k + 5)); __builtin_prefetch(last(k + 5) - 8); }
+    void at(uint32_t k, uint32_t (&xyz)[3]) const { memcpy(xyz, last(k), 12); }
+    uint32_t first_fog(uint32_t k) const { return p[k * each * 4 + 3] >> 4 & 255; }
+    uint32_t fog(uint32_t k) const { return xyzf ? last(k)[3] >> 4 & 255 : first_fog(k); }
+    void texture(uint32_t k, float *stq) const { memcpy(stq, last(k) - 8, 12); }
+    uint32_t colour(uint32_t k) const
+    {
+        const uint32_t *const c = last(k) - 4;
+        return (c[0] & 255) | (c[1] & 255) << 8 | (c[2] & 255) << 16 | c[3] << 24;
+    }
+#ifdef __ARM_NEON
+    int32x2_t place(uint32_t k) const { return vreinterpret_s32_u32(vand_u32(vld1_u32(last(k)), vdup_n_u32(0xFFFF))); }
+    uint32x4_t colours(uint32_t k) const { return vandq_u32(vld1q_u32(last(k) - 4), vdupq_n_u32(255)); }
+#endif
+};
+struct SentCorners {
+    const SentCorner *p;
+    bool fog_first, xyzf;
+    bool skips(uint32_t k) const { return p[k].flags >> 15; }
+    void ahead(uint32_t k) const { __builtin_prefetch(p + k + 8); }
+    void at(uint32_t k, uint32_t (&xyz)[3]) const { xyz[0] = p[k].x, xyz[1] = p[k].y, xyz[2] = p[k].z; }
+    uint32_t first_fog(uint32_t k) const { return p[k].fog >> 4 & 255; }
+    uint32_t fog(uint32_t k) const { return xyzf ? p[k].flags >> 4 & 255 : first_fog(k); }
+    void texture(uint32_t k, float *stq) const { memcpy(stq, p[k].stq, 12); }
+    uint32_t colour(uint32_t k) const { return p[k].rgba; }
+#ifdef __ARM_NEON
+    int32x2_t place(uint32_t k) const { return vreinterpret_s32_u32(vget_low_u32(vmovl_u16(vld1_u16(&p[k].x)))); }
+    uint32x4_t colours(uint32_t k) const
+    {
+        return vmovl_u16(vget_low_u16(vmovl_u8(vreinterpret_u8_u32(vld1_dup_u32(&p[k].rgba)))));
+    }
+#endif
+};
+
+// The registers are after it as after all of the packet. False: nothing done.
+template <class From> static bool hw_corners(const From &from, uint32_t loops)
 {
     const uint64_t prim = field(g.prmodecont, 0, 1) ? g.prim : g.prmode;
     const int type = field(g.prim, 0, 3);
     if (!g_hw_scale || g_skip_drawing || g_trace || g.count || (type != 4 && type != 5) || field(prim, 8, 1) || loops < 3)
         return false;
-    const auto skips = [&](uint32_t k) { return p[(k * each + each - 1) * 4 + 3] >> 15 & 1; };
     uint32_t begin = 2;
-    while (begin < loops && skips(begin))
+    while (begin < loops && from.skips(begin))
         begin++;
     if (begin == loops)
         return false;
@@ -2474,7 +2512,7 @@ bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first
     const uint64_t offset = g.ctx[field(prim, 9, 1)].xyoffset;
     const int32_t left = (int32_t)field(offset, 0, 16), top = (int32_t)field(offset, 32, 16);
     const float fog = (float)field(g.fog, 56, 8);
-    const bool measured = g_hw_solid && d.tme, flat = !d.iip;
+    const bool measured = g_hw_solid && d.tme, flat = !d.iip, fogs = from.xyzf || from.fog_first;
     if (g_hw_batch.corners.size() + 3 * (size_t)loops > GlTriangles::MOST)
         hw_flush();
     // Each corner is made when the first of its triangles is: in a strip that turns its back to the eye, most never are.
@@ -2485,62 +2523,64 @@ bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first
     uint16_t *to = g_hw_batch.index.data() + old_index;
     uint32_t made = (uint32_t)old;
 #ifdef __ARM_NEON
-    const int32x2_t from = {left, top};
+    const int32x2_t start = {left, top};
 #endif
-    const auto corner = [&](uint32_t k) {
-        const uint32_t *const q = p + 4 * each * k, *const last = q + 4 * (each - 1), *const st = last - 8, *const rgba = last - 4;
+    const auto make = [&](uint32_t k) __attribute__((always_inline)) {
         GlVertex &v = c[made];
-        const uint32_t z = xyzf ? last[2] >> 4 & 0xFFFFFF : last[2];
-        // Every number here is one that a float holds, but a 32-bit depth.
+        uint32_t xyz[3];
+        from.at(k, xyz);
 #ifdef __ARM_NEON
-        const uint32x4_t colour = vandq_u32(vld1q_u32(rgba), vdupq_n_u32(255));
-        const int32x2_t at = vsub_s32(vreinterpret_s32_u32(vand_u32(vld1_u32(last), vdup_n_u32(0xFFFF))), from);
-        vst1_f32(&v.x, vcvt_n_f32_s32(at, 4));
-        vst1q_f32(v.c, vcvtq_f32_u32(colour));
+        vst1_f32(&v.x, vcvt_n_f32_s32(vsub_s32(from.place(k), start), 4));
+        vst1q_f32(v.c, vcvtq_f32_u32(from.colours(k)));
 #else
-        v.x = (float)((int32_t)(last[0] & 0xFFFF) - left) / 16.0f;
-        v.y = (float)((int32_t)(last[1] & 0xFFFF) - top) / 16.0f;
+        v.x = (float)((int32_t)(xyz[0] & 0xFFFF) - left) / 16.0f;
+        v.y = (float)((int32_t)(xyz[1] & 0xFFFF) - top) / 16.0f;
+        const uint32_t rgba = from.colour(k);
         for (int n = 0; n < 4; n++)
-            v.c[n] = (float)(rgba[n] & 255);
+            v.c[n] = (float)(rgba >> 8 * n & 255);
 #endif
-        v.z = (float)z;
-        memcpy(&v.s, st, 12);
-        v.fog = xyzf ? (float)(last[3] >> 4 & 255) : fog_first ? (float)(q[3] >> 4 & 255) : fog;
+        v.z = (float)(from.xyzf ? xyz[2] >> 4 & 0xFFFFFF : xyz[2]);
+        from.texture(k, &v.s);
+        v.fog = fogs ? (float)from.fog(k) : fog;
         if (measured) {
             if (v.q > g_hw_scene.q1) { g_hw_scene.q1 = v.q; g_hw_scene.z1 = v.z; }
             if (v.q > 0 && v.q < g_hw_scene.q0) { g_hw_scene.q0 = v.q; g_hw_scene.z0 = v.z; }
         }
         return made++;
     };
+    const auto corner = [&](uint32_t k) __attribute__((noinline)) { return make(k); };
     // The first corner that is not made yet, and where the two before it are.
     uint32_t next = 0, before = 0, last = 0;
     for (uint32_t k = begin; k < loops; k++) {
-        if (skips(k))
+        from.ahead(k);
+        if (from.skips(k))
             continue;
         g_hw_scene.triangles += measured;
         if (flat) {                             // all of its last one's colour: nobody else's corners
+            const uint32_t rgba = from.colour(k);
             for (const uint32_t n : {type == 5 ? 0 : k - 2, k - 1, k}) {
                 *to++ = (uint16_t)corner(n);
                 for (int i = 0; i < 4; i++)
-                    c[made - 1].c[i] = (float)(p[(k * each + each - 2) * 4 + (uint32_t)i] & 255);
+                    c[made - 1].c[i] = (float)(rgba >> 8 * i & 255);
             }
             continue;
         }
-        if (type == 5) {
-            if (!next)
-                before = corner(0);
-            if (k != next)
-                last = corner(k - 1);
-        } else if (k != next) {
-            before = k == next + 1 ? last : corner(k - 2);
+        if (k != next) {
+            if (type == 5) {
+                if (!next)
+                    before = corner(0);
+            } else {
+                before = k == next + 1 ? last : corner(k - 2);
+            }
             last = corner(k - 1);
         }
+        const uint32_t now = make(k);
         to[0] = (uint16_t)before;
         to[1] = (uint16_t)last;
-        to[2] = (uint16_t)corner(k);
+        to[2] = (uint16_t)now;
         if (type != 5)
             before = last;
-        last = to[2];
+        last = now;
         to += 3;
         next = k + 1;
     }
@@ -2548,7 +2588,29 @@ bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first
     g_hw_batch.index.resize((size_t)(to - g_hw_batch.index.data()));
     if (g_hw_batch.size() > 60000)
         hw_flush();
+    // A strip goes on from its last two corners, a fan from its first and its last.
+    for (const uint32_t k : {type == 5 ? 0 : loops - 2, loops - 1}) {
+        uint32_t xyz[3], stq[3];
+        from.at(k, xyz);
+        float f[3];
+        from.texture(k, f);
+        memcpy(stq, f, 12);
+        g.st = stq[0] | (uint64_t)stq[1] << 32;
+        g.rgbaq = from.colour(k) | (uint64_t)stq[2] << 32;
+        g.q = f[2];
+        if (from.fog_first)
+            g.fog = (uint64_t)from.first_fog(k) << 56;
+        vertex((xyz[0] & 0xFFFF) | xyz[1] << 16, from.xyzf ? xyz[2] >> 4 & 0xFFFFFF : xyz[2], from.xyzf ? from.fog(k) : field(g.fog, 56, 8), false);
+    }
     return true;
+}
+bool gs_corners(const uint32_t *p, uint32_t loops, uint32_t each, bool fog_first, bool xyzf)
+{
+    return hw_corners(PackedCorners{p, each, fog_first, xyzf}, loops);
+}
+bool gs_corners(const SentCorner *p, uint32_t loops, bool fog_first, bool xyzf)
+{
+    return hw_corners(SentCorners{p, fog_first, xyzf}, loops);
 }
 
 // The picture on the screen, `out.width` by `out.height` of it.
