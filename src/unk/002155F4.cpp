@@ -101,19 +101,19 @@ extern "C" void dbgCardMenu()
 
     repeat = pad->m_repeat;
     if ((repeat >> BEDPAD_BIT_UP) & 1) {
-        int *value;
+        int *targetField;
         switch (g_dbgCardCursor) {
         case 0:
-            value = &D_002DB280;
+            targetField = &D_002DB280;
             goto decrement;
         case 1:
-            value = &D_002DB284;
+            targetField = &D_002DB284;
             goto decrement;
         case 2:
-            value = &D_002DB288;
+            targetField = &D_002DB288;
         decrement:
-            if (*value > 0) {
-                --*value;
+            if (*targetField > 0) {
+                --*targetField;
             }
             break;
         default:
@@ -123,19 +123,19 @@ extern "C" void dbgCardMenu()
     }
     repeat = pad->m_repeat;
     if ((repeat >> BEDPAD_BIT_DOWN) & 1) {
-        int *value;
+        int *targetField;
         switch (g_dbgCardCursor) {
         case 0:
             ++D_002DB280;
             break;
         case 1:
-            value = &D_002DB284;
+            targetField = &D_002DB284;
             goto increment;
         case 2:
-            value = &D_002DB288;
+            targetField = &D_002DB288;
         increment:
-            if (*value < 6) {
-                ++*value;
+            if (*targetField < 6) {
+                ++*targetField;
             }
             break;
         default:
@@ -179,13 +179,13 @@ done:
     return;
 }
 
-extern "C" void func_00215998(int arg0, int arg1)
+extern "C" void func_00215998(int action, int targetId)
 {
-    if (arg1 == 0xFFFF) {
-        if (arg0 == 1) {
+    if (targetId == 0xFFFF) {
+        if (action == 1) {
             mnuMcdCtor(&g_dbgCardMnuMcd);
         }
-        if (arg0 == 0) {
+        if (action == 0) {
             mnuMcdDtor(&g_dbgCardMnuMcd, 2);
         }
     }
