@@ -61,12 +61,12 @@ extern "C" float atan2f(float, float);
 
 extern "C" void bdlMainInit(BdlMain *self)
 {
-    register int c20 PS2_REG("$3") = 0x20;
+    register int mode20 PS2_REG("$3") = 0x20;
     register int one PS2_REG("$2") = 1;
     register int three PS2_REG("$5") = 3;
     EmyOut *out;
 
-    self->m_stateModes[7] = c20;
+    self->m_stateModes[7] = mode20;
     self->m_stateModes[2] = three;
     self->m_stateModes[3] = three;
     self->m_stateModes[4] = three;
@@ -138,16 +138,16 @@ extern "C" void think__7BdlMain(BdlMain *self)
         } else if (self->m_condFlags[2] && (self->m_flags30 & 1)) {
             self->m_nextState = 2;
         } else {
-            int result = bdlCheckNear(self);
+            int nearResult = bdlCheckNear(self);
             if (self->m_isNear) {
-                if (!result) {
+                if (!nearResult) {
                     self->m_isNear = 0;
                     if (self->m_condFlags[4]) {
                         self->m_nextState = 4;
                         return;
                     }
                 }
-            } else if (result) {
+            } else if (nearResult) {
                 self->m_isNear = 1;
                 if (self->m_condFlags[3]) {
                     self->m_nextState = 3;
@@ -197,18 +197,18 @@ void BdlMain::execState()
 {
     BdlMain *self = this;
     EmyOut *curOut;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtbl;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
-        vt = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
+        vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vtbl->m_pfn)((char *)curOut + vtbl->m_delta);
+        vtbl = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vtbl->m_pfn)((char *)self + vtbl->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+    vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vtbl->m_pfn)((char *)curOut + vtbl->m_delta);
 }
 
 static inline bool BdlStateBelowLimit(int state) { return state < 7; }
@@ -218,7 +218,7 @@ int BdlMain::enterState()
     BdlMain *self = this;
     int cur;
     EmyOut *obj;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtbl;
     const _tagEnemyTransition *tbl;
     unsigned char count;
     register signed char *base PS2_REG("$7");
@@ -227,8 +227,8 @@ int BdlMain::enterState()
     if (BdlStateBelowLimit(cur) && (cur > 0)) {
         obj = self->m_outs[cur];
         self->m_curOut = obj;
-        vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-        ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
+        vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+        ((void (*)(void *))vtbl->m_pfn)((char *)obj + vtbl->m_delta);
     }
     tbl = self->m_stateTable;
     count = tbl->m_count;
@@ -278,11 +278,11 @@ void BdlOutWalk::enter()
 
 static inline int checkHit(BdlOutWalk *self)
 {
-    int r = gamIsMotionDone(&g_gamMan, self->m_id);
-    if (r) {
+    int done = gamIsMotionDone(&g_gamMan, self->m_id);
+    if (done) {
         self->m_owner->m_actionDone = 1;
     }
-    return r;
+    return done;
 }
 
 int BdlOutWalk::exec()
@@ -294,8 +294,8 @@ int BdlOutWalk::exec()
 
     switch (step) {
     case 0: {
-        int r = utlRandRange(1, 0x64);
-        if (r < 0x51) {
+        int roll = utlRandRange(1, 0x64);
+        if (roll < 0x51) {
             bdlWalkPickPlace(self, vec);
             if (emyVecLength3(vec) >= 100.0f) {
                 emyOutMoveToPos(self, vec, 0.0f);
@@ -303,7 +303,7 @@ int BdlOutWalk::exec()
                 break;
             }
         }
-        bdlWalkPickStand(self, r);
+        bdlWalkPickStand(self, roll);
         break;
     }
     case 1:
@@ -329,7 +329,7 @@ int BdlOutWalk::exec()
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF618);
 
 extern "C" float utlRandFloat(float, float);
-static inline void BdlCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
+static inline void BdlCopyVec4(float *dst, const float *src) { int count = 3; do { *dst++ = *src++; } while (count-- != 0); }
 extern "C" void bdlWalkPickPlace(BdlOutWalk *self, float *out)
 {
     float scales[5] = { 1.0f, 0.7f, 0.39999998f, 0.0999999940395355224609375f, 0.0f };
@@ -337,8 +337,8 @@ extern "C" void bdlWalkPickPlace(BdlOutWalk *self, float *out)
     float selfPos[4];
     register float *pSelfPos PS2_REG("$19") = selfPos;
     float cand[4];
-    float rx[4];
-    float rz[4];
+    float randX[4];
+    float randZ[4];
     register float *pScales PS2_REG("$18");
     register float minR PS2_REG("$f20");
     register float maxR PS2_REG("$f21");
@@ -347,36 +347,36 @@ extern "C" void bdlWalkPickPlace(BdlOutWalk *self, float *out)
     minR = -500.0f;
     maxR = 500.0f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
-    rx[0] = utlRandFloat(minR, maxR);
-    rz[0] = utlRandFloat(minR, maxR);
+    randX[0] = utlRandFloat(minR, maxR);
+    randZ[0] = utlRandFloat(minR, maxR);
     if (scales[0] > 0.0f) {
         pScales = scales;
         do {
             float *dst = cand;
-            int n = 3;
-            rx[1] = rx[0] * *pScales;
+            int count = 3;
+            randX[1] = randX[0] * *pScales;
             const float *src = pos;
-            rz[1] = rz[0] * *pScales;
+            randZ[1] = randZ[0] * *pScales;
             do {
                 *dst++ = *src++;
-            } while (n-- != 0);
-            cand[0] += rx[1];
-            cand[2] += rz[1];
+            } while (count-- != 0);
+            cand[0] += randX[1];
+            cand[2] += randZ[1];
             if (emyHasPath(pSelfPos, cand) != 0) {
                 BdlCopyVec4(out, cand);
                 return;
             }
-            cand[0] = pos[0] - rx[1];
+            cand[0] = pos[0] - randX[1];
             if (emyHasPath(pSelfPos, cand) != 0) {
                 BdlCopyVec4(out, cand);
                 return;
             }
-            cand[2] = pos[2] - rz[1];
+            cand[2] = pos[2] - randZ[1];
             if (emyHasPath(pSelfPos, cand) != 0) {
                 BdlCopyVec4(out, cand);
                 return;
             }
-            cand[0] = pos[0] + rx[1];
+            cand[0] = pos[0] + randX[1];
             if (emyHasPath(pSelfPos, cand) != 0) {
                 BdlCopyVec4(out, cand);
                 return;
@@ -385,20 +385,20 @@ extern "C" void bdlWalkPickPlace(BdlOutWalk *self, float *out)
         } while (*pScales > 0.0f);
     }
     float *dst = out;
-    int n = 3;
+    int count = 3;
     const float *src = pos;
     do {
         *dst++ = *src++;
-    } while (n-- != 0);
+    } while (count-- != 0);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/BdlMain", D_002EF640);
 
-extern "C" void bdlWalkPickStand(BdlOutWalk *self, int arg1)
+extern "C" void bdlWalkPickStand(BdlOutWalk *self, int roll)
 {
-    if (arg1 < 0x56) {
-        int r = utlRandRange(1, 0x64);
-        bdlWalkPlayMotion(self, (r < 0x1F) ? 1 : ((r < 0x3D) ? 0x1C : 0x1D));
+    if (roll < 0x56) {
+        int subRoll = utlRandRange(1, 0x64);
+        bdlWalkPlayMotion(self, (subRoll < 0x1F) ? 1 : ((subRoll < 0x3D) ? 0x1C : 0x1D));
         return bdlWalkSetStep(self, 2);
     }
     emyPlayMotion(self, 0x14, 0);
@@ -407,15 +407,15 @@ extern "C" void bdlWalkPickStand(BdlOutWalk *self, int arg1)
 
 extern "C" void bdlWalkPlayMotion(BdlOutWalk *self, int anim)
 {
-    float v;
+    float motSpeed;
 
-    v = self->m_owner->m_motSpeed;
-    if (v != 0.0f) {
-        v = v * 0.016666666f;
+    motSpeed = self->m_owner->m_motSpeed;
+    if (motSpeed != 0.0f) {
+        motSpeed = motSpeed * 0.016666666f;
     } else {
-        v = 0.016666666f;
+        motSpeed = 0.016666666f;
     }
-    objPlayMotionRate(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
+    objPlayMotionRate(self->m_id, anim, -1, 0x100, motSpeed, 32769.0f, 1);
 }
 
 void BdlOutWalk::exit()
@@ -434,11 +434,11 @@ extern "C" void bdlWalkSetStep(BdlOutWalk *self, int state)
 void BdlOutStared::enter()
 {
     BdlOutStared *self = this;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtbl;
 
     self->m_step = 0;
-    vt = (EmyVtblEntry *)&((EmyOutVtbl *)self->m_vtbl)->m_exec;
-    ((int (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
+    vtbl = (EmyVtblEntry *)&((EmyOutVtbl *)self->m_vtbl)->m_exec;
+    ((int (*)(void *))vtbl->m_pfn)((char *)self + vtbl->m_delta);
 }
 
 int BdlOutStared::exec()
@@ -515,11 +515,11 @@ extern "C" int bdlIsDogAhead(BdlOutStared *self, float *outAngle, float limit)
     }
     half = limit * 0.5f;
     {
-        int ret = 0;
+        int isAhead = 0;
         if (-half <= ang && ang <= half) {
-            ret = 1;
+            isAhead = 1;
         }
-        return ret;
+        return isAhead;
     }
 }
 
@@ -534,8 +534,8 @@ int BdlOutSearch::exec()
 {
     BdlOutSearch *self = this;
     int next;
-    int result = emyOutCheckReach(self, self->m_targetOid, 0, 300.0f, 3.141592562198639f);
-    switch (result) {
+    int reach = emyOutCheckReach(self, self->m_targetOid, 0, 300.0f, 3.141592562198639f);
+    switch (reach) {
         case 0:
             next = -1;
             break;
