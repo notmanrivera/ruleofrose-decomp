@@ -69,7 +69,7 @@ Kept local to their `.cpp` until someone checks them against every caller:
 
 `config/inline_asm.tsv` lists the files whose compiled code still has asm
 statements; merges refuse more. Allowed, as the original source had them:
-`mag/magsystem` (the SDK's `ExitHandler()`, `sync.l; ei`), the assert
+the assert
 handlers' `nop` loops in `debug/naga_debug` and `unk/0020ED9C`. Not allowed,
 to fix: `dog/dogactor` `DogActor::func_0010DF54` matches only through
 `asm volatile("daddu $5, %0, $0")` setting `$a1` by hand. Turning it into

@@ -413,6 +413,25 @@ def inline_asm_lets_only_the_emergency_stop_through():
         assert ia.copy_spelled(P(d)) == ["src/a/x.cpp"]
 
 
+@case
+def inline_asm_lets_only_the_sdk_exit_handler_through():
+    # Owner's exception of 2026-12-28: `sync.l; ei`, from include/sdk/eekernel.h
+    import tempfile
+    from pathlib import Path as P
+    import inline_asm_check as ia
+    fn = "@@@ a/x\n\t.ent\tg\ng:\n #APP\n%s #NO_APP\n\t.end\tg\n"
+    n = lambda body: ia.parse(fn % body, ["a/x"])[0]["a/x"]
+    assert n("\tsync.l; ei\n") == 0 and n("\tsync.l\n\tei\n") == 0
+    assert n("\tei\n") == 1 and n("\tsync.l\n") == 1 and n("\tsync.l; ei; nop\n") == 1
+    assert n("\tsync.l; di\n") == 1 and n("\tsync.p; ei\n") == 1
+    with tempfile.TemporaryDirectory() as d:
+        for f, t in (("src/a/x.cpp", '__asm__ volatile("sync.l; ei");'), ("src/a/y.cpp", 'asm("ei");'),
+                     ("src/a/z.cpp", "ExitHandler();"), ("include/sdk/eekernel.h", '__asm__ volatile("sync.l; ei")')):
+            p = P(d, f)
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(t + "\n")
+        assert ia.copy_spelled(P(d)) == ["src/a/x.cpp", "src/a/y.cpp"]
+
 
 @case
 def port_sources_stay_out_of_the_ps2_build():

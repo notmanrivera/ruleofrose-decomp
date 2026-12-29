@@ -38,7 +38,9 @@ struct ThreadParam {
 #define INTC_VBLANK_S 2
 
 // Ends an interrupt handler (the SDK's macro). The PC port calls handlers
-// as plain functions, so there it does nothing.
+// as plain functions, so there it does nothing. Accepted inline asm (owner's
+// decision, 2026-12-28; CLAUDE.md), under this name and from this header only:
+// tools/inline_asm_check.py.
 #ifdef TARGET_PS2
 #define ExitHandler() __asm__ volatile("sync.l; ei")
 #else

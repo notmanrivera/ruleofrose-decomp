@@ -15,8 +15,6 @@ static int gpuHCount;
 
 int SyncVCallback(int theCause);
 
-// NON_MATCHING: the bytes are the same, but ExitHandler() is inline assembly (CLAUDE.md).
-#ifdef NON_MATCHING
 int SyncVCallback(int theCause)
 {
     gpuVCount++;
@@ -24,9 +22,6 @@ int SyncVCallback(int theCause)
     ExitHandler();
     return 0;
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/rx/rxgsvs", SyncVCallback);
-#endif
 
 void rxGsVSyncInit(void)
 {

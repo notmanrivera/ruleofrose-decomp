@@ -76,16 +76,11 @@ void RpcClose(sceSifClientData *theClient)
     DeleteSema(gSema);
 }
 
-// NON_MATCHING: the bytes are the same, but ExitHandler() is inline assembly (CLAUDE.md).
-#ifdef NON_MATCHING
 void func_0023FAC8(void *theParam)
 {
     iSignalSema(gSema);
     ExitHandler();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/rx/rpcclient", func_0023FAC8);
-#endif
 
 void RpcCall(sceSifClientData *theClient, int theCommand, void *theSend, int theSendSize, void *theReceive,
              int theReceiveSize)

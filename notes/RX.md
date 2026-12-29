@@ -36,11 +36,10 @@ code. Without it the reads after a store through another type go away.
 
 Every function of the 25 files is C with the game's bytes, except those of
 `config/impossible.tsv` (they use COP0 instructions, so they stay
-`INCLUDE_ASM`) and two attempts under `NON_MATCHING`, below. Three of the
-impossible ones are interrupt handlers that have the game's bytes when written
-with the SDK's `ExitHandler()` (`func_0023FAC8`, `SyncVCallback`,
-`RpcCallFinishedCallback`): that is inline assembly, so their C is kept next to
-the asm and does not count.
+`INCLUDE_ASM`) and two attempts under `NON_MATCHING`, below. Three interrupt
+handlers (`func_0023FAC8`, `SyncVCallback`, `RpcCallFinishedCallback`) end
+with the SDK's `ExitHandler()`, inline assembly that the owner accepts under
+that name (CLAUDE.md, 2026-12-28).
 
 | Function | File | Differs |
 | --- | --- | --- |

@@ -1164,16 +1164,11 @@ void rxSysRpcCall(RXSysRpc *theRpc, int theCommand, void *theSend, int theSendSi
     FlushCache(0);
 }
 
-// NON_MATCHING: the bytes are the same, but ExitHandler() is inline assembly (CLAUDE.md).
-#ifdef NON_MATCHING
 void RpcCallFinishedCallback(void *theRpc)
 {
     iSignalSema(((RXSysRpc *)theRpc)->m_sema);
     ExitHandler();
 }
-#else
-INCLUDE_ASM("asm/nonmatchings/rx/rxsys", RpcCallFinishedCallback);
-#endif
 
 static int gSifSemaP = -1;
 static int gSifSema = -1;
