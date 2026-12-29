@@ -2979,3 +2979,152 @@ static void testSegmentDistance(unsigned int test)
     float s = 0, t = 0;
     func_00234390(p, u, q, v, test % 5 ? &s : 0, test % 7 ? &t : 0);
 }
+
+struct TriangleShape {
+    I3dVector vertex[3], edge[3], normal;
+    const float *shape;
+    unsigned short *triangle;
+    I3dVector *vertices;
+    I3cQuery *query;
+    unsigned int node;
+    bool twoSided;
+
+    void load(const unsigned int *args)
+    {
+        shape = (const float *)i3dAddress(args[0]);
+        triangle = (unsigned short *)i3dAddress(args[1]);
+        vertices = (I3dVector *)i3dAddress(args[2]);
+        query = (I3cQuery *)i3dAddress(args[3]);
+        node = args[4] << 16;
+        twoSided = (args[5] & 255) != 0;
+        const float *scale = (const float *)i3dAddress(args[6]);
+        for (int i = 0; i < 3; ++i) {
+            memcpy(vertex[i], vertices[triangle[i]], sizeof(I3dVector));
+            if (scale)
+                for (int lane = 0; lane < 3; ++lane)
+                    vertex[i][lane] = vuMul(vertex[i][lane], scale[lane]);
+        }
+        for (int i = 0; i < 3; ++i)
+            subtractVector(edge[i], vertex[(i+1)%3], vertex[i]);
+        vuCross(normal, edge[0], edge[1]);
+        normal[3] = 0;
+    }
+
+    unsigned int report(int feature, I3dVector hit)
+    {
+        if (!query->m_func)
+            return 1;
+        return query->m_func(query, (void *)(node | feature), triangle, vertices, normal, hit)
+            ? 1 : (unsigned int)-1;
+    }
+};
+
+static unsigned int sphereTriangle(const unsigned int *args)
+{
+    TriangleShape tri;
+    tri.load(args);
+    I3dVector &normal = tri.normal;
+    float scale = vuReciprocal(vuRound(sqrt((double)dotXYZ(normal, normal))));
+    for (int lane = 0; lane < 3; ++lane)
+        normal[lane] = vuMul(normal[lane], scale);
+    float distance = vuAdd(dotXYZ(normal, tri.shape), -dotXYZ(normal, tri.vertex[0]));
+    float radius = vuInput(tri.shape[3]);
+    if (distance < -radius || distance > (tri.twoSided ? radius : 0.0f))
+        return 0;
+    normal[3] = -distance;
+    I3dVector relative[3], hit;
+    bool inside = true;
+    for (int i = 0; i < 3; ++i) {
+        subtractVector(relative[i], tri.shape, tri.vertex[i]);
+        I3dVector side;
+        vuCross(side, tri.edge[i], normal);
+        if (dotXYZ(side, relative[i]) >= 0.0f)
+            inside = false;
+    }
+    if (inside) {
+        for (int lane = 0; lane < 3; ++lane)
+            hit[lane] = vuAdd(tri.shape[lane], -vuMul(normal[lane], distance));
+        hit[3] = radius == 0 ? 0 : vuRound((double)fabsf(distance) / radius);
+        return tri.report(3, hit);
+    }
+    float radiusSq = vuMul(radius, radius);
+    float best = radiusSq;
+    int feature = -1;
+    for (int i = 0; i < 3; ++i) {
+        float projection = dotXYZ(relative[i], tri.edge[i]);
+        I3dVector point;
+        int kind = i;
+        if (projection <= 0)
+            memcpy(point, tri.vertex[i], sizeof point);
+        else {
+            float length = dotXYZ(tri.edge[i], tri.edge[i]);
+            if (length == 0)
+                continue;
+            if (projection >= length)
+                memcpy(point, tri.vertex[(i+1)%2], sizeof point);
+            else {
+                float t = vuRound((double)projection / length);
+                for (int lane = 0; lane < 4; ++lane)
+                    point[lane] = vuAdd(vuMul(tri.edge[i][lane], t), tri.vertex[i][lane]);
+                kind += 16;
+            }
+        }
+        I3dFloat value;
+        value.bits = distanceSquared(0, tri.shape, point);
+        if (value.value <= best) {
+            best = value.value;
+            feature = kind;
+            memcpy(hit, point, sizeof hit);
+        }
+    }
+    if (feature < 0)
+        return 0;
+    hit[3] = radiusSq == 0 ? vuReciprocal(0) : vuRound((double)best / radiusSq);
+    return tri.report(feature, hit);
+}
+
+static void testSphereTriangle(unsigned int test);
+static const I3dWideKernel sphere31528(0x00231528, sphereTriangle, rayOutputs, testSphereTriangle, -1,
+                                      I3dWideKernel::Returns, checkRay);
+
+int func_00231528(const float *shape, unsigned short *triangle, I3dVector *vertices, I3cQuery *query,
+                  int node, unsigned char twoSided, I3dMatrix *scale)
+{
+    unsigned int args[8] = {(unsigned int)shape, (unsigned int)triangle, (unsigned int)vertices,
+                            (unsigned int)query, (unsigned int)node, twoSided, (unsigned int)scale};
+    return sphere31528.run(args);
+}
+
+static void testShapeTriangle(const I3dWideKernel &kernel, unsigned int test)
+{
+    I3dVector vertices[3] = {{0, 0, 0, 1}, {1, 0, 0, 1}, {0, 1, 0, 1}};
+    I3dVector shape[2], extent;
+    I3dMatrix scale = {};
+    identity(scale, 0, 0);
+    unsigned short indices[3] = {0, 1, 2};
+    I3cQuery query = {};
+    RayHit hit = {};
+    query.m_user = &hit;
+    query.m_func = captureRay;
+    sweptInputs(test, shape[0], shape[1], extent);
+    if (test >= 8)
+        shape[0][3] = fabsf(shape[0][3]);
+    if (test % 16 == 11)
+        memcpy(vertices[2], vertices[1], sizeof(I3dVector));
+    if (test % 16 == 12) {
+        shape[0][0] = shape[0][1] = 0.25f;
+        shape[0][2] = 0;
+    }
+    if (test % 16 == 13)
+        shape[0][3] = 0;
+    if (test & 4)
+        scale[0][0] = 1.5f;
+    unsigned int args[8] = {(unsigned int)shape, (unsigned int)indices, (unsigned int)vertices,
+                            (unsigned int)&query, test, test & 1, test & 4 ? (unsigned int)&scale : 0, test % 3};
+    kernel.run(args);
+}
+
+static void testSphereTriangle(unsigned int test)
+{
+    testShapeTriangle(sphere31528, test);
+}
