@@ -116,7 +116,7 @@ void sceGsSetDefDBuff(sceGsDBuff *dp, short psm, short w, short h, short ztest, 
     }
 }
 
-int sceGsPutDrawEnv(void *tag)
+int sceGsPutDrawEnv(sceGifTag *tag)
 {
     ROR_SDK("libgraph");
     gif_send(tag, (*(unsigned int *)tag & 0x7FFF) + 1);
@@ -160,13 +160,12 @@ int sceGsSetHalfOffset(sceGsDrawEnv1 *draw, short centerx, short centery, short 
 
 static int (*g_vsync_callback)(int);
 
-int sceGsSyncVCallback(int (*func)(int))
+int (*sceGsSyncVCallback(int (*func)(int)))(int)
 {
     ROR_SDK("libgraph");
     int (*old)(int) = g_vsync_callback;
     g_vsync_callback = func;
-    // Old handler as the PS2 returns it: a host pointer, or 0.
-    return (int)(uintptr_t)old;
+    return old;
 }
 
 // Waits for the next vsync; returns the field (0 even, 1 odd).
