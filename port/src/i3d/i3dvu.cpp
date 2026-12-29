@@ -1854,3 +1854,38 @@ static void testPosture(unsigned int test)
         }
     func_0022F7A0(poses, local, assign);
 }
+
+static unsigned int scaleXYZ(const unsigned int *args)
+{
+    const I3dVector &in = *(const I3dVector *)i3dAddress(args[1]);
+    I3dFloat factor;
+    factor.bits = args[2];
+    I3dVector result;
+    for (int i = 0; i < 3; ++i)
+        result[i] = vuMul(in[i], factor.value);
+    result[3] = in[3];
+    memcpy(i3dAddress(args[0]), result, sizeof result);
+    return 0;
+}
+
+static void testScaleXYZ(unsigned int test);
+static const I3dWideKernel scale37390(0x00237390, scaleXYZ, scaleOutputs, testScaleXYZ, 2);
+
+void func_00237390(I3dVector out, const I3dVector in, float factor)
+{
+    I3dFloat value;
+    value.value = factor;
+    unsigned int args[8] = {(unsigned int)out, (unsigned int)in, value.bits, 0, 0, 0, 0, 0};
+    scale37390.run(args);
+}
+
+static void testScaleXYZ(unsigned int test)
+{
+    I3dVector in, out = {};
+    unsigned int seed = test + 1;
+    for (int lane = 0; lane < 4; ++lane) {
+        seed = 1664525u * seed + 1013904223u;
+        in[lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+    }
+    func_00237390(test & 1 ? in : out, in, (int)(test % 65) - 32.0f);
+}
