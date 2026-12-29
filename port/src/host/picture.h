@@ -46,7 +46,8 @@ inline PictureSum picture_sum(const void *data, uint32_t qwords)
             memcpy(w, p, 64);
         else
             memcpy(w, p, 16 * n);
-        __builtin_prefetch(p + 256);
+        __builtin_prefetch(p + 256);        // both halves: a Cortex-A9's lines have 32 bytes
+        __builtin_prefetch(p + 288);
         const U4 a2 = mix(a, w[0]) + d, b2 = mix(b, w[1]) + a, c2 = mix(c, w[2]) + b, d2 = mix(d, w[3]) + c;
         a = a2;
         b = b2;
