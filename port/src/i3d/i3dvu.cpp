@@ -2114,3 +2114,38 @@ static void testBlend(unsigned int test)
     }
     func_0022F610(test & 1 ? &frames[0] : &out, &frames[0], &frames[1], (test % 257) / 256.0f);
 }
+
+static unsigned int segmentBounds(const unsigned int *args)
+{
+    const I3dVector &start = *(const I3dVector *)i3dAddress(args[0]);
+    const I3dVector &axis = *(const I3dVector *)i3dAddress(args[1]);
+    const I3dVector &extent = *(const I3dVector *)i3dAddress(args[2]);
+    I3dVector center, half;
+    for (int lane = 0; lane < 3; ++lane) {
+        half[lane] = vuMul(axis[lane], 0.5f);
+        center[lane] = vuAdd(start[lane], half[lane]);
+        float bound = vuAdd(extent[lane], fabsf(half[lane]));
+        I3dFloat difference;
+        difference.value = vuAdd(bound, -fabsf(center[lane]));
+        if (difference.bits & 0x80000000u)
+            return 0;
+    }
+    unsigned int crossArgs[8] = {(unsigned int)center, (unsigned int)half, args[2], 0, 0, 0, 0, 0};
+    return crossTest(crossArgs);
+}
+
+static void testSegment(unsigned int test);
+static const I3dWideKernel segment34A50(0x00234A50, segmentBounds, 0, testSegment);
+
+int func_00234A50(const float *start, const float *axis, const float *extent)
+{
+    unsigned int args[8] = {(unsigned int)start, (unsigned int)axis, (unsigned int)extent, 0, 0, 0, 0, 0};
+    return segment34A50.run(args);
+}
+
+static void testSegment(unsigned int test)
+{
+    I3dVector start, axis, extent;
+    collisionInputs(test, start, axis, extent);
+    func_00234A50(start, axis, extent);
+}
