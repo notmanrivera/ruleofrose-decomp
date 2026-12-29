@@ -34,7 +34,7 @@ public:
 
     int getMax() asm("getCharaListMax");
     const char *getCharaListName(int theIndex) asm("getCharaListName");
-    void findCharaByName(const char *theName) asm("findCharaByName");
+    int findCharaByName(const char *theName) asm("findCharaByName");
     int ifGetCharaCategory(int theArg) asm("ifGetCharaCategory");
     int ifGetNumMotion(int theCharaID) asm("ifGetNumMotion");
     int ifGetMotionIDByName(int theCharaID, const char *theName) asm("ifGetMotionIDByName");

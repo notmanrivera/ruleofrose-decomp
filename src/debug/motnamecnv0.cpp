@@ -10,7 +10,7 @@
 #include "sdk/stddef.h"
 #line 10
 extern "C" int ifGetMotionIDByName(void *theSelf, int theArg1, int theArg2);
-extern "C" int findCharaByName(void *theSelf, const char *theStr);
+
 
 #include "debug/motnamecnv.h"
 
@@ -208,5 +208,5 @@ int motSetName(const char *str)
 
     ASSERT(str);
     int off = offsetof(MagScene, m_if_chara);
-    return findCharaByName((char *)&D_006FBD80 + off, str);
+    return ((MagSceneIFChara *)((char *)&D_006FBD80 + off))->findCharaByName(str);
 }

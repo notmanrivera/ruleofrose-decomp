@@ -81,13 +81,13 @@ const char *MagSceneIFChara::getCharaListName(int theIndex)
 
 
 
-void MagSceneIFChara::findCharaByName(const char *theName)
+int MagSceneIFChara::findCharaByName(const char *theName)
 {
     ASSERT(m_scene_ptr);
     ASSERT(theName);
-    findName(&m_scene_ptr->m_chara_loader.m_list, theName);
+    register int index PS2_REG("$2") = findName(&m_scene_ptr->m_chara_loader.m_list, theName);
+    return index;
 }
-
 
 
 

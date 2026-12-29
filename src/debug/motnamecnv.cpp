@@ -18,7 +18,7 @@ extern "C" void getMapListName(void *theSelf);
 extern "C" void findMapByName(void *theSelf);
 extern "C" void getCharaListMax(void *theSelf);
 extern "C" const char *getCharaListName(void *theSelf, int theNo);
-extern "C" int findCharaByName(void *theSelf, const char *theStr);
+
 extern "C" void ifGetNumMotion(void *theSelf);
 extern "C" const char *ifGetMotionName(void *theSelf, int theChara, int theMotion);
 extern "C" void ifGetShortMotionName(void *theSelf, char *theBuf, int theSize, int theChara, int theMotion, int theFlag);
@@ -217,7 +217,7 @@ int motFindName(int theUnused, const char *str)
 
     ASSERT(str);
     int off = offsetof(MagScene, m_if_chara);
-    int no = findCharaByName((char *)&D_006FBD80 + off, str);
+    int no = ((MagSceneIFChara *)((char *)&D_006FBD80 + off))->findCharaByName(str);
     if (no >= 0) {
         return no;
     }
