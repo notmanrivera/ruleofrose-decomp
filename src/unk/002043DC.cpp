@@ -40,7 +40,7 @@ extern "C" void taskClockStep(GamTaskBase *);
 extern "C" void scrStep(void *);
 extern "C" int taskStep(GamTaskMan *);
 extern "C" void update__9MagSystem(void *);
-static inline GamTaskBase *getTaskBase(GamTaskMan *t) { return &t->m_base; }
+static inline GamTaskBase *getTaskBase(GamTaskMan *taskMan) { return &taskMan->m_base; }
 struct SysNowLoadingCtor : public SysNowLoading {
     SysNowLoadingCtor() {
         m_texBuf = 0;
@@ -49,7 +49,7 @@ struct SysNowLoadingCtor : public SysNowLoading {
         m_frame = 0;
     }
 };
-static inline void setVRate(int r) { MagSystem::m_v_rate = r; }
+static inline void setVRate(int vrate) { MagSystem::m_v_rate = vrate; }
 extern SysNowLoadingCtor *g_sysNowLoadingTask;
 void sysInitDevices();
 extern "C" void sysInitGraph();
@@ -67,20 +67,20 @@ extern int g_emyManagerTaskId;
 
 extern "C" int sysParseArgs(int argc, char **argv)
 {
-    int ret = 0x63;
+    int mapNo = 0x63;
     int mode = 0;
 
     for (int i = 1; i < argc; i++) {
-        char *s = argv[i];
+        char *argStr = argv[i];
         switch (mode) {
         case 0:
-            if (s[0] == '-') {
-                switch (s[1]) {
+            if (argStr[0] == '-') {
+                switch (argStr[1]) {
                 case 'a':
                     break;
                 case 'm':
-                    if (s[2] != '\0') {
-                        ret = atoi(s + 2);
+                    if (argStr[2] != '\0') {
+                        mapNo = atoi(argStr + 2);
                     } else {
                         mode = 'm';
                     }
@@ -90,32 +90,32 @@ extern "C" int sysParseArgs(int argc, char **argv)
                     break;
                 }
             } else {
-                if ((unsigned char)(s[0] - '0') < 10) {
-                    atoi(s);
+                if ((unsigned char)(argStr[0] - '0') < 10) {
+                    atoi(argStr);
                 }
             }
             break;
         case 'm':
-            if ((unsigned int)(*(unsigned char *)s - '0') < 10) {
-                ret = atoi(s);
+            if ((unsigned int)(*(unsigned char *)argStr - '0') < 10) {
+                mapNo = atoi(argStr);
                 mode = 0;
             }
             break;
         case 'l':
-            if (strcmp(s, "fre") == 0) {
+            if (strcmp(argStr, "fre") == 0) {
                 g_magSystem.startSequence(1);
-            } else if (strcmp(s, "ger") == 0) {
+            } else if (strcmp(argStr, "ger") == 0) {
                 g_magSystem.startSequence(2);
-            } else if (strcmp(s, "spa") == 0) {
+            } else if (strcmp(argStr, "spa") == 0) {
                 g_magSystem.startSequence(3);
-            } else if (strcmp(s, "ita") == 0) {
+            } else if (strcmp(argStr, "ita") == 0) {
                 g_magSystem.startSequence(4);
             }
             mode = 0;
             break;
         }
     }
-    return ret;
+    return mapNo;
 }
 
 extern char g_buildVersionBanner[];
@@ -124,7 +124,7 @@ extern int D_002D8FF8;
 void heapInit();
 void *heapAlloc(int);
 void *heapRealloc(void *, int);
-static inline char *getSndName(SndMan *s) { return (char *)s->m_unk04; }
+static inline char *getSndName(SndMan *sndMan) { return (char *)sndMan->m_unk04; }
 extern "C" int snprintf(char *, size_t, const char *, ...);
 extern "C" void func_00241B20(const char *);
 extern "C" void rxSysSetBootFileName(const char *);
@@ -170,7 +170,7 @@ int main(int argc, char **argv)
     return 0;
 }
 
-extern "C" void sysStartGame(int arg0)
+extern "C" void sysStartGame(int chapterNo)
 {
     sysInitDevices();
     sysInitGraph();
@@ -184,14 +184,14 @@ extern "C" void sysStartGame(int arg0)
         g_magSystem.start();
         seqInitDir(g_magSystem.m_seqNo, 1);
         gamLoadCommon(&g_gamMan);
-        if (arg0 != -1) {
-            gamLoadChapter(&g_gamMan, arg0);
+        if (chapterNo != -1) {
+            gamLoadChapter(&g_gamMan, chapterNo);
         }
         nowLoadingEnd(g_sysNowLoadingTask);
-        SysNowLoadingCtor *p = g_sysNowLoadingTask;
-        if (p != 0) {
-            nowLoadingEnd(p);
-            delete p;
+        SysNowLoadingCtor *loadingTask = g_sysNowLoadingTask;
+        if (loadingTask != 0) {
+            nowLoadingEnd(loadingTask);
+            delete loadingTask;
         }
         g_gamMan.m_cursolInitFlgItem = 1;
         g_gamMan.m_cursolInitFlgStock = 1;
@@ -233,15 +233,15 @@ extern "C" void gameLoop()
 
 extern "C" void sysInitGraph()
 {
-    sceGsDBuff db;
+    sceGsDBuff drawBuf;
 
     sceGsResetGraph(0, 1, 2, 1);
-    sceGsSetDefDBuff(&db, 0, 0x280, 0xE0, 2, 0x31, 1);
+    sceGsSetDefDBuff(&drawBuf, 0, 0x280, 0xE0, 2, 0x31, 1);
     FlushCache(0);
     rxGsVSync(0);
-    sceGsPutDrawEnv(&db.giftag0);
+    sceGsPutDrawEnv(&drawBuf.giftag0);
     sceGsSyncPath(0, 0);
-    sceGsPutDrawEnv(&db.giftag1);
+    sceGsPutDrawEnv(&drawBuf.giftag1);
     sceGsSyncPath(0, 0);
 }
 
@@ -307,15 +307,15 @@ extern "C" void sysPrintException(unsigned int status, unsigned int cause, unsig
         printf("\n\n");
         {
             int addr = frame[0x74];
-            int n = 0xD;
+            int remain = 0xD;
             do {
                 if (addr > 0xFFFFF && (func_00241C00() - 0x11) >= addr) {
-                    int *p = (int *)addr;
-                    printf("%08x: %08x %08x %08x %08x\n", addr, p[0], p[1], p[2], p[3]);
+                    int *words = (int *)addr;
+                    printf("%08x: %08x %08x %08x %08x\n", addr, words[0], words[1], words[2], words[3]);
                 }
-                n--;
+                remain--;
                 addr += 0x10;
-            } while (n >= 0);
+            } while (remain >= 0);
         }
         for (;;) {
         }
