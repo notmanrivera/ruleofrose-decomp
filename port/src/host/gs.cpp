@@ -1546,6 +1546,59 @@ template <bool STORE> static void hw_row(uint32_t bp, uint32_t bw, uint32_t y, u
         x += n;
     }
 }
+// A rectangle of a PSMCT32 picture, of whole blocks of 8 x 8 pixels, to or from memory, a block at a time. Pixel by
+// pixel a row goes through all blocks beside each other, and a film's columns through all below each other; a block
+// has 256 bytes in one place, and in it two rows lie side by side: two pixels of one, two of the other.
+static bool whole_blocks(uint32_t bw, uint32_t x, uint32_t y, uint32_t w, uint32_t h)
+{
+    return !((x | y | w | h) & 7) && w && h && x + w <= bw * 64 && y + h <= 2048;
+}
+template <bool STORE> static void block_rect(uint32_t bp, uint32_t bw, uint32_t x0, uint32_t y0, uint32_t w, uint32_t h, uint32_t *pixels, size_t stride)
+{
+    enum { AHEAD = 2 };                     // blocks: a Cortex-A9 fetches nothing by itself
+    const uint32_t all = w / 8 * (h / 8);
+    uint32_t bx = 0, by = 0;                // in pixels
+    const auto place = [&](uint32_t *&m, uint32_t *&p) {
+        m = &g_mem[((bp + block_of(32, bw, x0 + bx, y0 + by)) * 64) & (kWords - 1)];
+        p = pixels + by * stride + bx;
+        if ((bx += 8) == w) {
+            bx = 0;
+            by += 8;
+        }
+    };
+    uint32_t *m[AHEAD + 1], *p[AHEAD + 1];
+    for (uint32_t n = 0; n < AHEAD && n < all; n++)
+        place(m[n], p[n]);
+    for (uint32_t n = 0; n < all; n++) {
+        if (n + AHEAD < all) {
+            uint32_t *&to = m[(n + AHEAD) % (AHEAD + 1)], *&from = p[(n + AHEAD) % (AHEAD + 1)];
+            place(to, from);
+            for (uint32_t k = 0; k < 8; k++) {
+                __builtin_prefetch(from + k * stride);
+                __builtin_prefetch(to + 8 * k);
+            }
+        }
+        __m128i *in = (__m128i *)m[n % (AHEAD + 1)];
+        uint32_t *row = p[n % (AHEAD + 1)];
+        for (uint32_t k = 0; k < 4; k++, in += 4, row += 2 * stride) {
+            __m128i *const a = (__m128i *)row, *const b = (__m128i *)(row + stride);
+            if (STORE) {
+                const __m128i a0 = _mm_loadu_si128(a), a1 = _mm_loadu_si128(a + 1), b0 = _mm_loadu_si128(b), b1 = _mm_loadu_si128(b + 1);
+                _mm_store_si128(in, _mm_unpacklo_epi64(a0, b0));
+                _mm_store_si128(in + 1, _mm_unpackhi_epi64(a0, b0));
+                _mm_store_si128(in + 2, _mm_unpacklo_epi64(a1, b1));
+                _mm_store_si128(in + 3, _mm_unpackhi_epi64(a1, b1));
+            } else {
+                const __m128i c = _mm_load_si128(in), d = _mm_load_si128(in + 1), e = _mm_load_si128(in + 2), f = _mm_load_si128(in + 3);
+                _mm_storeu_si128(a, _mm_unpacklo_epi64(c, d));
+                _mm_storeu_si128(a + 1, _mm_unpacklo_epi64(e, f));
+                _mm_storeu_si128(b, _mm_unpackhi_epi64(c, d));
+                _mm_storeu_si128(b + 1, _mm_unpackhi_epi64(e, f));
+            }
+        }
+    }
+}
+
 // ---- pictures that wait
 // The game sends a texture again each time that it needs its place for another, some
 // hundreds in a picture; the card has most of them already, and then nobody reads memory.
@@ -1719,7 +1772,14 @@ static void hw_load(Hw &t)
     pixels.resize((size_t)(part.x1 - part.x0) * (part.y1 - part.y0));
     const float zmax = hw_zmax(t.psm);
     uint32_t *to = pixels.data();
-    for (int y = part.y0; y < part.y1; y++, to += part.x1 - part.x0) {
+    int top = part.y0;
+    if (const uint32_t across = (uint32_t)(part.x1 - part.x0), down = (uint32_t)(part.y1 - part.y0) & ~7u;
+        !t.depth && whole_blocks(t.bw, (uint32_t)part.x0, (uint32_t)part.y0, across, down)) {
+        block_rect<false>(t.bp, t.bw, (uint32_t)part.x0, (uint32_t)part.y0, across, down, to, across);
+        to += (size_t)across * down;
+        top += (int)down;
+    }
+    for (int y = top; y < part.y1; y++, to += part.x1 - part.x0) {
         if (!t.depth) {
             hw_row<false>(t.bp, t.bw, (uint32_t)y, (uint32_t)part.x0, (uint32_t)part.x1, to - part.x0);
             continue;
@@ -2898,7 +2958,16 @@ void gs_image(const uint64_t *data, uint32_t count, const PictureRef *whole)
         return;
     }
     switch (field(g.bitbltbuf, 56, 6)) {
-    case PSMCT32: put_rows<PSMCT32>((const uint8_t *)data, count * 2); return;
+    case PSMCT32: {
+        const uint32_t bw = field(g.bitbltbuf, 48, 6), x = field(g.trxpos, 32, 11), y = field(g.trxpos, 48, 11), w = field(g.trxreg, 0, 12), h = field(g.trxreg, 32, 12);
+        if (!g.tx && !g.ty && whole_blocks(bw, x, y, w, h) && (uint64_t)count * 2 >= (uint64_t)w * h) {
+            block_rect<true>(field(g.bitbltbuf, 32, 14), bw, x, y, w, h, (uint32_t *)data, w);
+            g.ty = h;
+            return;
+        }
+        put_rows<PSMCT32>((const uint8_t *)data, count * 2);
+        return;
+    }
     case PSMT8: put_rows<PSMT8>((const uint8_t *)data, count * 8); return;
     case PSMT4: put_rows<PSMT4>((const uint8_t *)data, count * 16); return;
     }

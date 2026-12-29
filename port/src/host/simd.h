@@ -247,7 +247,13 @@ ROR_SIMD __m128i _mm_unpackhi_epi32(__m128i a, __m128i b)
 {
     return (__m128i)__builtin_shuffle(ROR_AS(U4, a), ROR_AS(U4, b), (ror_simd::U4){2, 6, 3, 7});
 }
+#ifdef __ARM_NEON                       // of two of these side by side the compiler makes table look-ups
+ROR_SIMD __m128i _mm_unpacklo_epi64(__m128i a, __m128i b) { return (__m128i)vcombine_s64(vget_low_s64((int64x2_t)a), vget_low_s64((int64x2_t)b)); }
+ROR_SIMD __m128i _mm_unpackhi_epi64(__m128i a, __m128i b) { return (__m128i)vcombine_s64(vget_high_s64((int64x2_t)a), vget_high_s64((int64x2_t)b)); }
+#else
 ROR_SIMD __m128i _mm_unpacklo_epi64(__m128i a, __m128i b) { return (__m128i){a[0], b[0]}; }
+ROR_SIMD __m128i _mm_unpackhi_epi64(__m128i a, __m128i b) { return (__m128i){a[1], b[1]}; }
+#endif
 ROR_SIMD __m128i _mm_cvtepu8_epi32(__m128i v)
 {
     const ror_simd::B16 b = ROR_AS(B16, v);

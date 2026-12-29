@@ -440,6 +440,45 @@ static void walks(uint32_t seed, int chains)
     g_wrong += wrong != 0;
 }
 
+// A PSMCT32 picture that comes whole against the same a quadword at a time.
+static void rectangles(uint32_t seed, int times)
+{
+    Random r(seed);
+    std::vector<uint64_t> pixels(512 * 512 / 2), none(1 << 19), memory[2];
+    for (uint64_t &v : pixels)
+        v = r.bits() | (uint64_t)r.bits() << 32;
+    for (uint64_t &v : none)
+        v = r.bits();
+    const auto transfer = [](uint64_t buffer, uint64_t at, uint64_t size) {
+        gs_write(0x50, buffer);
+        gs_write(0x51, at);
+        gs_write(0x52, size);
+        gs_write(0x53, 0);
+    };
+    gfx_reset();
+    int wrong = 0;
+    for (int n = 0; n < times; n++) {
+        const uint32_t step = r.below(4) ? 8 : 2, bp = r.below(3) ? 32 * r.below(400) : r.below(16384), bw = 1 + r.below(10);
+        const uint32_t w = r.below(3) ? 16 : step * (1 + r.below(512 / step)), h = step * (1 + r.below(512 / step)), x = step * r.below(64), y = step * r.below(64);
+        for (const bool whole : {true, false}) {
+            transfer(16ull << 48, 0, 1024 | 1024ull << 32);
+            gs_image(none.data(), 1 << 19);
+            transfer((uint64_t)bp << 32 | (uint64_t)bw << 48, (uint64_t)x << 32 | (uint64_t)y << 48, w | (uint64_t)h << 32);
+            for (uint32_t k = 0; k < w * h / 2; k += whole ? w * h / 2 : 2)
+                gs_image(pixels.data() + k, whole ? w * h / 2 : std::min(2u, w * h / 2 - k));
+            memory[whole].resize(1 << 19);
+            transfer(0, 0, 0);
+            gs_write(0x50, 16ull << 16);
+            gs_write(0x52, 1024 | 1024ull << 32);
+            gs_write(0x53, 1);
+            gs_read_image(memory[whole].data(), 4 << 20);
+        }
+        wrong += memory[0] != memory[1];
+    }
+    printf("%s  rectangles: %d of %d other\n", wrong ? "WRONG" : "ok   ", wrong, times);
+    g_wrong += wrong != 0;
+}
+
 int main(int argc, char **argv)
 {
     setvbuf(stdout, nullptr, _IONBF, 0);
@@ -450,6 +489,7 @@ int main(int argc, char **argv)
         return 2;
     sums();
     walks(seed, 1000);
+    rectangles(seed, 100);
     for (const bool smooth : {false, true})
         for (uint32_t s = seed; s < seed + 4; s++) {
             const Seen a = play(false, frames, s * 100, smooth), b = play(true, frames, s * 100, smooth);
