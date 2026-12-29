@@ -3184,13 +3184,14 @@ static void pointAlong(I3dVector point, const float *start, const float *axis, f
         point[i] = vuAdd(vuMul(axis[i], t), start[i]);
 }
 
-static bool insideTriangle(const TriangleShape &tri, const I3dVector point, int &outside)
+static bool insideTriangle(const TriangleShape &tri, const I3dVector point, int &outside, bool includeBoundary)
 {
     for (int i = 0; i < 3; ++i) {
         I3dVector side, delta;
         vuCross(side, tri.edge[i], tri.normal);
         subtractVector(delta, point, tri.vertex[i]);
-        if (dotXYZ(side, delta) >= 0) {
+        float distance = dotXYZ(side, delta);
+        if (distance > 0 || (!includeBoundary && distance == 0)) {
             outside = i;
             return false;
         }
@@ -3231,7 +3232,7 @@ static unsigned int sweptTriangle(const unsigned int *args)
     int feature;
     // In line mode the preceding dot-product call has overwritten vf4
     // with the normal. The first edge test then has a zero cross product.
-    if (mode != 0 && insideTriangle(tri, point, feature)) {
+    if (mode != 0 && insideTriangle(tri, point, feature, false)) {
         I3dVector delta;
         subtractVector(delta, point, tri.vertex[0]);
         normalizeVector(tri.normal, tri.normal, 0);
@@ -3281,4 +3282,159 @@ int func_00231948(const float *shape, unsigned short *triangle, I3dVector *verti
 static void testSweptTriangle(unsigned int test)
 {
     testShapeTriangle(triangle31948, test);
+}
+
+static float rayCapsuleTime(const I3dVector start, const I3dVector direction,
+                           const I3dVector capsule, const I3dVector axis)
+{
+    I3dVector u, v, w, delta, ray, local;
+    normalizeVector(w, axis, 0);
+    int k = fabsf(w[0]) >= fabsf(w[1]) ? 0 : 1;
+    float scale = vuReciprocal(vuRound(sqrt((double)vuAdd(vuMul(w[k], w[k]), vuMul(w[2], w[2])))));
+    u[1-k] = 0;
+    u[k] = vuMul(k == 0 ? -w[2] : w[2], scale);
+    u[2] = vuMul(k == 0 ? w[0] : -w[1], scale);
+    vuCross(v, w, u);
+    ray[0] = dotXYZ(u, direction);
+    ray[1] = dotXYZ(v, direction);
+    ray[2] = dotXYZ(w, direction);
+    float length = vuRound(sqrt((double)dotXYZ(ray, ray)));
+    float inverse = vuReciprocal(length);
+    for (int i = 0; i < 3; ++i)
+        ray[i] = vuMul(ray[i], inverse);
+    subtractVector(delta, start, capsule);
+    local[0] = dotXYZ(u, delta);
+    local[1] = dotXYZ(v, delta);
+    local[2] = dotXYZ(w, delta);
+    float radiusSq = vuMul(capsule[3], capsule[3]);
+    float axisLength = vuRound(sqrt((double)dotXYZ(axis, axis)));
+    float z = local[2], dz = ray[2];
+    float xy = vuAdd(vuMul(local[0], local[0]), vuMul(local[1], local[1]));
+    if (fabsf(dz) >= 0.9999998808f || length < 1e-7f) {
+        float dot = dotXYZ(direction, axis);
+        float disc = vuAdd(vuAdd(radiusSq, -vuMul(local[0], local[0])), -vuMul(local[1], local[1]));
+        if (disc < 0 || dot == 0)
+            return 0;
+        float root = vuRound(sqrt((double)disc));
+        float near = dot < 0 ? vuAdd(vuAdd(z, -root), -axisLength) : -vuAdd(root, z);
+        return near < 0 ? 0 : vuMul(near, inverse);
+    }
+    float a = vuAdd(vuMul(ray[0], ray[0]), vuMul(ray[1], ray[1]));
+    float b = vuAdd(vuMul(local[0], ray[0]), vuMul(local[1], ray[1]));
+    float c = vuAdd(xy, -radiusSq);
+    float nearest = 0;
+    bool found = false;
+    for (int part = 0; part < 3; ++part) {
+        if (part == 1) {
+            a = 1;
+            b = vuAdd(b, vuMul(z, dz));
+            c = vuAdd(c, vuMul(z, z));
+        } else if (part == 2) {
+            b = vuAdd(b, -vuMul(dz, axisLength));
+            c = vuAdd(c, vuMul(axisLength, vuAdd(axisLength, -vuAdd(z, z))));
+        }
+        float disc = vuAdd(vuMul(b, b), -vuMul(a, c));
+        if (disc < 0) {
+            if (part == 0)
+                return 0;
+            continue;
+        }
+        float root = vuRound(sqrt((double)disc));
+        for (int sign = -1; sign <= 1; sign += 2) {
+            float numerator = vuAdd(-b, sign < 0 ? -root : root);
+            float t = disc == 0 ? vuRound((double)numerator / a) : vuMul(numerator, vuReciprocal(a));
+            float height = vuAdd(z, vuMul(t, dz));
+            bool valid = part == 0 ? height >= 0 && height <= axisLength
+                       : part == 1 ? height <= 0 : height >= axisLength;
+            if (valid && (!found || t < nearest)) {
+                found = true;
+                nearest = t;
+            }
+        }
+    }
+    return found && nearest >= 0 ? vuMul(nearest, inverse) : 0;
+}
+
+static unsigned int alternateTriangle(const unsigned int *args)
+{
+    TriangleShape tri;
+    tri.load(args);
+    const float *axis = tri.shape + 4;
+    const I3dMatrix *scale = (const I3dMatrix *)i3dAddress(args[6]);
+    if (scale)
+        for (int i = 0; i < 3; ++i)
+            tri.vertex[i][3] = vuMul(tri.vertex[i][3], (*scale)[0][3]);
+    if (dotXYZ(tri.normal, axis) < 0)
+        return 0;
+    normalizeVector(tri.normal, tri.normal, 0);
+    I3dVector delta, end, plane, center, hit;
+    subtractVector(delta, tri.shape, tri.vertex[0]);
+    if (dotXYZ(tri.normal, delta) > 0)
+        return 0;
+    float radius = vuInput(tri.shape[3]);
+    pointAlong(plane, tri.vertex[0], tri.normal, -radius);
+    pointAlong(end, tri.shape, axis, 1.0f);
+    float offset = dotXYZ(tri.normal, plane);
+    float start = vuAdd(dotXYZ(tri.normal, tri.shape), -offset);
+    float finish = vuAdd(dotXYZ(tri.normal, end), -offset);
+    float denominator = vuAdd(start, -finish);
+    float time = denominator == 0 ? vuReciprocal(copysignf(start, denominator) * copysignf(1.0f, start))
+                                  : vuRound((double)start / denominator);
+    if (time < 0)
+        time = 0;
+    pointAlong(center, tri.shape, axis, time);
+    int feature;
+    if (insideTriangle(tri, center, feature, true)) {
+        subtractVector(delta, center, tri.vertex[0]);
+        float distance = dotXYZ(tri.normal, delta);
+        pointAlong(hit, center, tri.normal, -distance);
+        feature = 3;
+    } else {
+        float radiusSq = vuMul(radius, radius);
+        for (; feature < 3; ++feature) {
+            float position;
+            if (edgeDistance(tri, feature, 1, position) >= radiusSq)
+                continue;
+            int side = feature;
+            I3dVector capsule;
+            memcpy(capsule, tri.vertex[feature], sizeof capsule);
+            capsule[3] = radius;
+            if (position <= 0)
+                memcpy(hit, tri.vertex[feature], sizeof hit);
+            else if (position >= 1) {
+                memcpy(hit, tri.vertex[(feature+1)%3], sizeof hit);
+                feature = (feature+1)%3;
+            } else {
+                pointAlong(hit, tri.vertex[feature], tri.edge[feature], position);
+                feature |= 16;
+            }
+            time = rayCapsuleTime(tri.shape, axis, capsule, tri.edge[side]);
+            break;
+        }
+        if (feature == 3)
+            return 0;
+    }
+    if (scale)
+        for (int i = 0; i < 3; ++i)
+            hit[i] = vuMul(hit[i], (*scale)[1][i]);
+    hit[3] = time;
+    tri.normal[3] = 1;
+    return tri.report(feature, hit);
+}
+
+static void testAlternateTriangle(unsigned int test);
+static const I3dWideKernel triangle32BE8(0x00232BE8, alternateTriangle, rayOutputs, testAlternateTriangle, -1,
+                                        I3dWideKernel::Returns, checkRay);
+
+int func_00232BE8(const float *shape, unsigned short *triangle, I3dVector *vertices, I3cQuery *query,
+                  int node, unsigned char twoSided, I3dMatrix *scale)
+{
+    unsigned int args[8] = {(unsigned int)shape, (unsigned int)triangle, (unsigned int)vertices,
+                            (unsigned int)query, (unsigned int)node, twoSided, (unsigned int)scale};
+    return triangle32BE8.run(args);
+}
+
+static void testAlternateTriangle(unsigned int test)
+{
+    testShapeTriangle(triangle32BE8, test);
 }
