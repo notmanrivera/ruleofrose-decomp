@@ -17,12 +17,12 @@ static inline void subVec3(DogVector *dst, const DogVector *src)
 }
 extern const char D_002EE768[];
 extern const char D_002EE778[];
-static inline bool isAliveModel(const DogModel *m)
+static inline bool isAliveModel(const DogModel *model)
 {
-    if (m->m_i3r_root) {
-        ((I3D_OK == I3rRoot__CheckIdString(m->m_i3r_root)) ? (void)0 : ror_assert(D_002EE768, 248, D_002EE778));
+    if (model->m_i3r_root) {
+        ((I3D_OK == I3rRoot__CheckIdString(model->m_i3r_root)) ? (void)0 : ror_assert(D_002EE768, 248, D_002EE778));
     }
-    return m->m_i3r_root != __null;
+    return model->m_i3r_root != __null;
 }
 extern const char D_002EE5D0[];
 extern const char D_002EE5E8[];
@@ -38,53 +38,53 @@ extern "C" void camPathGetWork(MagScene *self, MagCamWork &theWork, MagCamPathDa
         ror_assert(D_002EE5D0, 0x42, D_002EE5E8);
     }
     if (numpos >= 2) {
-        int pa = ppath->m_segIdx;
-        if (pa < 0 || pa > numpos - 1) {
+        int segIdx = ppath->m_segIdx;
+        if (segIdx < 0 || segIdx > numpos - 1) {
             ror_assert(D_002EE5D0, 0x47, "pa >= 0 && pa <= numpos-1");
         }
-        float pb = ppath->m_segFrac;
-        if (!(pb >= 0.0f && pb < 1.0f)) {
+        float segFrac = ppath->m_segFrac;
+        if (!(segFrac >= 0.0f && segFrac < 1.0f)) {
             ror_assert(D_002EE5D0, 0x4A, "pb >= 0.0f && pb < 1.0f");
         }
         DogVector *ppos = ppath->getPos();
-        int pa2;
-        int pa1 = pa;
+        int nextIdx;
+        int curIdx = segIdx;
         if (ppath->m_isLoop == 0) {
-            if (pa == numpos - 1) {
-                if (pb != 0.0f) {
+            if (segIdx == numpos - 1) {
+                if (segFrac != 0.0f) {
                     ror_assert(D_002EE5D0, 0x55, "pb == 0.0f");
                 }
-                pa1 = numpos - 2;
+                curIdx = numpos - 2;
             }
-            pa2 = pa1 + 1;
+            nextIdx = curIdx + 1;
         } else {
-            pa2 = (pa + 1) % numpos;
+            nextIdx = (segIdx + 1) % numpos;
         }
-        DogVector *v1 = &ppos[pa1];
-        DogVector *v2 = &ppos[pa2];
-        DogVector p1(&v1->m_x);
-        p1.m_w = 0.0f;
-        DogVector p2(&v2->m_x);
-        p2.m_w = 0.0f;
-        theWork.m_distance = v2->m_w;
+        DogVector *pt1Vec = &ppos[curIdx];
+        DogVector *pt2Vec = &ppos[nextIdx];
+        DogVector pt1(&pt1Vec->m_x);
+        pt1.m_w = 0.0f;
+        DogVector pt2(&pt2Vec->m_x);
+        pt2.m_w = 0.0f;
+        theWork.m_distance = pt2Vec->m_w;
         if (!(theWork.m_distance > 0.0f)) {
             ror_assert(D_002EE5D0, 0x6B, "theWork.m_distance > 0.0f");
         }
-        if (pb == 0.0f) {
-            DogVector *v = &ppos[pa];
-            theWork.m_pos.m_x = v->m_x;
-            theWork.m_pos.m_y = v->m_y;
-            theWork.m_pos.m_z = v->m_z;
+        if (segFrac == 0.0f) {
+            DogVector *curVec = &ppos[segIdx];
+            theWork.m_pos.m_x = curVec->m_x;
+            theWork.m_pos.m_y = curVec->m_y;
+            theWork.m_pos.m_z = curVec->m_z;
             theWork.m_pos.m_w = 1.0f;
         } else {
-            if (pa != pa1) {
+            if (segIdx != curIdx) {
                 ror_assert(D_002EE5D0, 0x77, "pa == pa1");
             }
-            vecLerp(&theWork.m_pos.m_x, &p1.m_x, &p2.m_x, pb);
+            vecLerp(&theWork.m_pos.m_x, &pt1.m_x, &pt2.m_x, segFrac);
         }
         DogVector *pdir = &theWork.m_dir;
-        *pdir = p2;
-        pdir->set(pdir->m_x - p1.m_x, pdir->m_y - p1.m_y, pdir->m_z - p1.m_z);
+        *pdir = pt2;
+        pdir->set(pdir->m_x - pt1.m_x, pdir->m_y - pt1.m_y, pdir->m_z - pt1.m_z);
         pdir->m_x /= theWork.m_distance;
         theWork.m_dir.m_w = 0.0f;
         theWork.m_dir.m_y /= theWork.m_distance;
@@ -95,44 +95,44 @@ extern "C" void camPathGetWork(MagScene *self, MagCamWork &theWork, MagCamPathDa
 extern "C" void func_0013C928(MagScene *) {
 }
 
-extern "C" void sceneSaveCamera(MagScene *arg0)
+extern "C" void sceneSaveCamera(MagScene *scene)
 {
-    arg0->getCamera()->save();
-    arg0->m_cam_save_mode = arg0->m_cam_mode;
-    arg0->m_cam_save_act = arg0->m_cam_actor;
-    arg0->m_cam_save_max = arg0->m_cam_max_dist;
-    arg0->m_cam_save_min = arg0->m_cam_min_dist;
-    arg0->m_cam_save_path = arg0->m_cam_path_no;
-    arg0->m_cam_save_map = arg0->m_cam_map_no;
-    arg0->m_cam_save_cnt++;
+    scene->getCamera()->save();
+    scene->m_cam_save_mode = scene->m_cam_mode;
+    scene->m_cam_save_act = scene->m_cam_actor;
+    scene->m_cam_save_max = scene->m_cam_max_dist;
+    scene->m_cam_save_min = scene->m_cam_min_dist;
+    scene->m_cam_save_path = scene->m_cam_path_no;
+    scene->m_cam_save_map = scene->m_cam_map_no;
+    scene->m_cam_save_cnt++;
 }
 
-extern "C" void sceneRestoreCamera(MagScene *arg0)
+extern "C" void sceneRestoreCamera(MagScene *scene)
 {
-    arg0->getCamera()->restore();
-    arg0->m_cam_mode = arg0->m_cam_save_mode;
-    arg0->m_cam_actor = arg0->m_cam_save_act;
-    arg0->m_cam_max_dist = arg0->m_cam_save_max;
-    arg0->m_cam_min_dist = arg0->m_cam_save_min;
-    arg0->m_cam_path_no = arg0->m_cam_save_path;
-    arg0->m_cam_map_no = arg0->m_cam_save_map;
-    arg0->m_cam_save_cnt--;
+    scene->getCamera()->restore();
+    scene->m_cam_mode = scene->m_cam_save_mode;
+    scene->m_cam_actor = scene->m_cam_save_act;
+    scene->m_cam_max_dist = scene->m_cam_save_max;
+    scene->m_cam_min_dist = scene->m_cam_save_min;
+    scene->m_cam_path_no = scene->m_cam_save_path;
+    scene->m_cam_map_no = scene->m_cam_save_map;
+    scene->m_cam_save_cnt--;
 }
 
-static inline int getCameraMaxPath(MagScene *self, int no)
+static inline int getCameraMaxPath(MagScene *self, int mapIdx)
 {
-    if (!(no >= 0 && no < 4)) {
+    if (!(mapIdx >= 0 && mapIdx < 4)) {
         ror_assert("mag/magscene.h", 0x330, "no >= 0 && no < MAX_MAP_MODEL");
     }
-    return self->m_map[no].m_path_num;
+    return self->m_map[mapIdx].m_path_num;
 }
 
-static inline void setPos(DogEntity *e, float x, float y, float z)
+static inline void setPos(DogEntity *entity, float x, float y, float z)
 {
-    e->m_pos.m_x = x;
-    e->m_pos.m_y = y;
-    e->m_pos.m_z = z;
-    e->m_dirty = 1;
+    entity->m_pos.m_x = x;
+    entity->m_pos.m_y = y;
+    entity->m_pos.m_z = z;
+    entity->m_dirty = 1;
 }
 
 static inline void setCameraFallback(MagScene *self, int *theOpt)
@@ -299,27 +299,27 @@ extern "C" void camPathSettle(MagScene *self, float fparg0)
     }
 }
 
-extern "C" float sceneGetCameraPathPos(MagScene *arg0)
+extern "C" float sceneGetCameraPathPos(MagScene *scene)
 {
-    MagCamPathData *p = arg0->m_map[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
-    return (float)p->m_segIdx + p->m_segFrac;
+    MagCamPathData *path = scene->m_map[scene->m_cam_map_no].m_path[scene->m_cam_path_no];
+    return (float)path->m_segIdx + path->m_segFrac;
 }
 
-extern "C" void sceneSetCameraPathPos(MagScene *arg0, float fparg0)
+extern "C" void sceneSetCameraPathPos(MagScene *scene, float fparg0)
 {
     float ipart;
-    MagCamPathData *p = arg0->m_map[arg0->m_cam_map_no].m_path[arg0->m_cam_path_no];
-    p->m_segFrac = modff(fparg0, &ipart);
-    p->m_segIdx = (int)ipart;
+    MagCamPathData *path = scene->m_map[scene->m_cam_map_no].m_path[scene->m_cam_path_no];
+    path->m_segFrac = modff(fparg0, &ipart);
+    path->m_segIdx = (int)ipart;
 }
 
-extern "C" int getCameraMode__8MagScenePi(MagScene *arg0, int *arg1)
+extern "C" int getCameraMode__8MagScenePi(MagScene *scene, int *outMode)
 {
-    if (arg1 != 0) {
-        arg1[0] = arg0->m_cam_mode;
-        arg1[1] = arg0->m_cam_actor;
+    if (outMode != 0) {
+        outMode[0] = scene->m_cam_mode;
+        outMode[1] = scene->m_cam_actor;
     }
-    return arg0->m_cam_mode;
+    return scene->m_cam_mode;
 }
 
 
@@ -355,27 +355,27 @@ extern "C" void camPathSwitch(MagScene *self)
                 delta.m_y -= work.m_pos.m_y;
                 delta.m_z -= work.m_pos.m_z;
                 float dist = pwork->m_distance;
-                float d = vecDot(&pdelta->m_x, &pwork->m_dir.m_x) / dist;
-                float pb = ppath->m_segFrac;
-                int pa = ppath->m_segIdx;
-                float t = (float)pa + pb;
-                t += d * 2.0f;
-                int new_pa;
-                float new_pb;
-                if (t < 0.0f) {
-                    new_pb = 0.0f;
-                    new_pa = 0;
-                } else if (t > (float)(numpos - 1)) {
-                    new_pa = numpos - 1;
-                    new_pb = 0.0f;
+                float projFrac = vecDot(&pdelta->m_x, &pwork->m_dir.m_x) / dist;
+                float segFrac = ppath->m_segFrac;
+                int segIdx = ppath->m_segIdx;
+                float segPos = (float)segIdx + segFrac;
+                segPos += projFrac * 2.0f;
+                int newSegIdx;
+                float newSegFrac;
+                if (segPos < 0.0f) {
+                    newSegFrac = 0.0f;
+                    newSegIdx = 0;
+                } else if (segPos > (float)(numpos - 1)) {
+                    newSegIdx = numpos - 1;
+                    newSegFrac = 0.0f;
                 } else {
                     float ipart;
-                    new_pb = modff(t, &ipart);
-                    new_pa = (int)ipart;
+                    newSegFrac = modff(segPos, &ipart);
+                    newSegIdx = (int)ipart;
                 }
-                if (new_pa != pa || new_pb != pb) {
-                    ppath->m_slideSegIdx = new_pa;
-                    ppath->m_slideSegFrac = new_pb;
+                if (newSegIdx != segIdx || newSegFrac != segFrac) {
+                    ppath->m_slideSegIdx = newSegIdx;
+                    ppath->m_slideSegFrac = newSegFrac;
                     self->m_cam_slide_count = 0;
                     self->m_cam_mode |= 0x10;
                 }
@@ -391,9 +391,9 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
     }
     int mode = -1;
     {
-        int c = thePath->m_speedCode - 'a';
-        if (c >= 0 && c < 8) {
-            mode = (c >> 2) & 1;
+        int codeIdx = thePath->m_speedCode - 'a';
+        if (codeIdx >= 0 && codeIdx < 8) {
+            mode = (codeIdx >> 2) & 1;
         }
     }
     float maxDist;
@@ -401,18 +401,18 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
     minDist = self->m_cam_min_dist;
     maxDist = self->m_cam_max_dist;
     {
-        int c = thePath->m_distCode - 'a';
-        if (c >= 0 && c < 26) {
-            maxDist = (float)(c * 20 + 100);
+        int codeIdx = thePath->m_distCode - 'a';
+        if (codeIdx >= 0 && codeIdx < 26) {
+            maxDist = (float)(codeIdx * 20 + 100);
             minDist = maxDist;
         }
     }
     {
-        int c = thePath->m_bandCode - 'a';
-        if (c >= 0 && c < 26) {
-            float d = (float)(c * 10);
-            minDist -= d;
-            maxDist += d;
+        int codeIdx = thePath->m_bandCode - 'a';
+        if (codeIdx >= 0 && codeIdx < 26) {
+            float bandDelta = (float)(codeIdx * 10);
+            minDist -= bandDelta;
+            maxDist += bandDelta;
         }
     }
     int numpos = thePath->m_pos_num;
@@ -445,47 +445,47 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
             if (mode != 0) {
                 step *= 0.099999996f;
             }
-            float t = (float)thePath->m_segIdx + thePath->m_segFrac;
-            t += step;
-            int na;
-            float nb;
+            float segPos = (float)thePath->m_segIdx + thePath->m_segFrac;
+            segPos += step;
+            int segIdx;
+            float newSegFrac;
             if (isLoop == 0) {
-                if (t < 0.0f) {
-                    nb = 0.0f;
-                    na = 0;
-                } else if (t > (float)(numpos - 1)) {
-                    na = numpos - 1;
-                    nb = 0.0f;
+                if (segPos < 0.0f) {
+                    newSegFrac = 0.0f;
+                    segIdx = 0;
+                } else if (segPos > (float)(numpos - 1)) {
+                    segIdx = numpos - 1;
+                    newSegFrac = 0.0f;
                 } else {
                     float ipart;
-                    nb = modff(t, &ipart);
-                    na = (int)ipart;
+                    newSegFrac = modff(segPos, &ipart);
+                    segIdx = (int)ipart;
                 }
             } else {
-                float fn = (float)numpos;
-                if (t < 0.0f) {
-                    t += fn;
-                } else if (t >= fn) {
-                    t -= fn;
+                float numPosFloat = (float)numpos;
+                if (segPos < 0.0f) {
+                    segPos += numPosFloat;
+                } else if (segPos >= numPosFloat) {
+                    segPos -= numPosFloat;
                 }
                 float ipart;
-                nb = modff(t, &ipart);
-                na = (int)ipart;
+                newSegFrac = modff(segPos, &ipart);
+                segIdx = (int)ipart;
             }
-            if (!(na >= 0 && na < 256)) {
+            if (!(segIdx >= 0 && segIdx < 256)) {
                 ror_assert(D_002EE5D0, 0x2D1, "na >= 0 && na < 256");
             }
-            if (!(na >= 0 && na < numpos)) {
+            if (!(segIdx >= 0 && segIdx < numpos)) {
                 ror_assert(D_002EE5D0, 0x2D2, "na >= 0 && na < numpos");
             }
-            DogVector p1, p2;
-            int next = (na + 1) % numpos;
-            setVec3(&p1, &ppos[na]);
-            setVec3(&p2, &ppos[next]);
-            DogVector np;
-            vecLerp(&np.m_x, &p1.m_x, &p2.m_x, nb);
+            DogVector pt1, pt2;
+            int next = (segIdx + 1) % numpos;
+            setVec3(&pt1, &ppos[segIdx]);
+            setVec3(&pt2, &ppos[next]);
+            DogVector lerpPos;
+            vecLerp(&lerpPos.m_x, &pt1.m_x, &pt2.m_x, newSegFrac);
             delta = *thePos;
-            subVec3(&delta, &np);
+            subVec3(&delta, &lerpPos);
             float newLen = vecLength(&delta.m_x);
             int accept = 0;
             if (len > maxDist) {
@@ -498,8 +498,8 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
                 }
             }
             if (accept) {
-                thePath->m_segIdx = na;
-                thePath->m_segFrac = nb;
+                thePath->m_segIdx = segIdx;
+                thePath->m_segFrac = newSegFrac;
                 distSq = newLen * newLen;
             } else {
                 distSq = len * len;
@@ -511,10 +511,10 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
         } else {
             ppos = thePath[thePath->m_pathIdx & 1].getPos();
         }
-        float dx = ppos->m_x - thePos->m_x;
-        float dy = ppos->m_y - thePos->m_y;
-        float dz = ppos->m_z - thePos->m_z;
-        distSq = dx * dx + dy * dy + dz * dz;
+        float deltaX = ppos->m_x - thePos->m_x;
+        float deltaY = ppos->m_y - thePos->m_y;
+        float deltaZ = ppos->m_z - thePos->m_z;
+        distSq = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
     }
     float minDistSq = minDist * minDist;
     float maxDistSq = maxDist * maxDist;
@@ -525,20 +525,20 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
         score -= minDistSq - distSq;
     }
     if (theFlag & 1) {
-        float pb = thePath->m_segFrac;
-        DogVector p1, p2, camPos;
-        DogVector *v1 = &ppos[thePath->m_segIdx];
-        if (pb != 0.0f) {
-            setVec3(&p1, v1);
-            setVec3(&p2, v1 + 1);
-            vecLerp(&camPos.m_x, &p1.m_x, &p2.m_x, pb);
+        float segFrac = thePath->m_segFrac;
+        DogVector pt1, pt2, camPos;
+        DogVector *segPt = &ppos[thePath->m_segIdx];
+        if (segFrac != 0.0f) {
+            setVec3(&pt1, segPt);
+            setVec3(&pt2, segPt + 1);
+            vecLerp(&camPos.m_x, &pt1.m_x, &pt2.m_x, segFrac);
         } else {
-            setVec3(&camPos, v1);
+            setVec3(&camPos, segPt);
         }
         DogModelHit hit;
         hit.m_node = -1;
-        float r = sceneCollideSegment(self, &hit, &camPos, (DogVector *)thePos, -1);
-        if (r >= 0.0f && r <= 1.0f) {
+        float hitDist = sceneCollideSegment(self, &hit, &camPos, (DogVector *)thePos, -1);
+        if (hitDist >= 0.0f && hitDist <= 1.0f) {
             score -= -1000000.0f;
         }
     }
@@ -547,50 +547,50 @@ extern "C" float sceneUpdateCameraPath(MagScene *self, MagCamPathData *thePath, 
 
 // The smaller of the two. Writing the result back to a is what makes the
 // compiler start from a and overwrite it (daddu, movn).
-static inline int minI(int a, int b)
+static inline int minI(int lhs, int rhs)
 {
-    int r;
-    if (a <= b) {
-        r = a;
+    int minNum;
+    if (lhs <= rhs) {
+        minNum = lhs;
     } else {
-        r = b;
+        minNum = rhs;
     }
-    a = r;
-    return a;
+    lhs = minNum;
+    return lhs;
 }
-static inline void subV(DogVector *a, const DogVector *b)
+static inline void subV(DogVector *lhs, const DogVector *rhs)
 {
-    a->m_x -= b->m_x;
-    a->m_y -= b->m_y;
-    a->m_z -= b->m_z;
+    lhs->m_x -= rhs->m_x;
+    lhs->m_y -= rhs->m_y;
+    lhs->m_z -= rhs->m_z;
 }
-extern "C" int sceneFindCameraPathPoint(MagScene *arg0, MagCamPathData *arg1, const DogVector *arg2, float fparg0)
+extern "C" int sceneFindCameraPathPoint(MagScene *scene, MagCamPathData *path, const DogVector *targetPos, float fparg0)
 {
-    int n = arg1->m_pos_num;
-    if (n < 2) {
+    int posCount = path->m_pos_num;
+    if (posCount < 2) {
         return 0;
     }
-    DogVector *pos = arg1->getPos();
+    DogVector *pos = path->getPos();
     if (fparg0 >= 0.0f && fparg0 <= 100.0f) {
-        return (int)(fparg0 * ((float)n - 1.0f) / 100.0f);
+        return (int)(fparg0 * ((float)posCount - 1.0f) / 100.0f);
     }
-    int max = n - 1;
+    int max = posCount - 1;
     int i = minI(0, max);
     float bestDist = 1e8f;
     int best = 0;
     for (; i < max; i++) {
-        DogVector v1;
-        v1.m_x = pos[i].m_x;
-        v1.m_y = pos[i].m_y;
-        v1.m_z = pos[i].m_z;
-        v1.m_w = 0.0f;
-        DogVector v2;
-        v2 = *arg2;
-        subV(&v2, &v1);
-        v2.m_w = 0.0f;
-        float d = vecLength(&v2.m_x);
-        if (d < bestDist && d > 500.0f) {
-            bestDist = d;
+        DogVector ptVec;
+        ptVec.m_x = pos[i].m_x;
+        ptVec.m_y = pos[i].m_y;
+        ptVec.m_z = pos[i].m_z;
+        ptVec.m_w = 0.0f;
+        DogVector deltaVec;
+        deltaVec = *targetPos;
+        subV(&deltaVec, &ptVec);
+        deltaVec.m_w = 0.0f;
+        float dist = vecLength(&deltaVec.m_x);
+        if (dist < bestDist && dist > 500.0f) {
+            bestDist = dist;
             best = i;
         }
     }
@@ -608,15 +608,15 @@ extern "C" void sceneInterpolateCameraPath(MagScene *self, const DogVector *theP
     if (!(theF >= 0.0f && theF <= 1.0f)) {
         ror_assert(D_002EE5D0, 0x39A, "theF >= 0.0f && theF <= 1.0f");
     }
-    const DogVector *p1 = thePos + theI;
-    float z = p1->m_z;
-    float y = p1->m_y;
-    float x = p1->m_x;
-    const DogVector *p2 = thePos + (theI + 1) % theMax;
+    const DogVector *pt1 = thePos + theI;
+    float z = pt1->m_z;
+    float y = pt1->m_y;
+    float x = pt1->m_x;
+    const DogVector *pt2 = thePos + (theI + 1) % theMax;
     if (theF > 0.0f) {
-        x += (p2->m_x - x) * theF;
-        y += (p2->m_y - y) * theF;
-        z += (p2->m_z - z) * theF;
+        x += (pt2->m_x - x) * theF;
+        y += (pt2->m_y - y) * theF;
+        z += (pt2->m_z - z) * theF;
     }
     DogCamera *cam = self->getCamera();
     cam->m_pos.m_x = x;
