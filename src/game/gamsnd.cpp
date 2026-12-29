@@ -300,7 +300,6 @@ extern "C" void gamSndSetKept(GamSndMan *self, const GamSndBgm *bgm)
 }
 
 // Existing address-preparation debt: retain until the original inline is identified.
-static inline int *relative1620(char *base, int offset) { return (int *)(base + offset); }
 extern "C" void gamSndForgetKept(GamSndMan *self, int mode, int seId, int strId) {
     if (self->m_currentBgm < 0) {
         return;
@@ -323,24 +322,22 @@ extern "C" void gamSndForgetKept(GamSndMan *self, int mode, int seId, int strId)
 after_if1:
 
     if (mode != 2) {
-        char *base20 = (char *)self + 0x20;
         register int index PS2_REG("$3") = self->m_currentBgm;
-        char *base14 = (char *)self + 0x14;
         if (seId != 0) {
-            if (seId == *relative1620(base20, index * 0x24 + 0x1580)) {
-                *relative1620(base20, self->m_currentBgm * 0x24 + 0x1580) = 0;
+            if (seId == self->m_bgmSlots[index].m_bgmSeId) {
+                self->m_bgmSlots[self->m_currentBgm].m_bgmSeId = 0;
                 self->m_bgmSlots[self->m_currentBgm].m_bgmSeLeft = 0;
                 self->m_bgmSlots[self->m_currentBgm].m_bgmSeRight = 0;
             }
-            if (seId == *relative1620(base14, self->m_currentBgm * 0xC + 0x1640)) {
-                *relative1620(base14, self->m_currentBgm * 0xC + 0x1640) = 0;
+            if (seId == self->m_stream[self->m_currentBgm].m_seId) {
+                self->m_stream[self->m_currentBgm].m_seId = 0;
                 goto clear_1658;
             }
         } else {
-            *relative1620(base20, index * 0x24 + 0x1580) = 0;
+            self->m_bgmSlots[index].m_bgmSeId = 0;
             self->m_bgmSlots[self->m_currentBgm].m_bgmSeLeft = 0;
             self->m_bgmSlots[self->m_currentBgm].m_bgmSeRight = 0;
-            *relative1620(base14, self->m_currentBgm * 0xC + 0x1640) = 0;
+            self->m_stream[self->m_currentBgm].m_seId = 0;
         clear_1658:
             self->m_stream[self->m_currentBgm].m_left = 0;
             self->m_stream[self->m_currentBgm].m_right = 0;

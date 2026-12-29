@@ -6,7 +6,6 @@
 #include "vtable.h"
 extern "C" int __13MagLifeWindow(int);
 extern int _vt$18MagLifeWindowDebug;
-#define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int bwnCtrlIsBarking(MagLifePC *self);
 extern "C" void mimuPrintVec(float *theVec);

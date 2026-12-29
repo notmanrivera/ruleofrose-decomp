@@ -279,9 +279,6 @@ extern "C" void mnuMapStart(MnuMap *self) throw()
 extern "C" void mnuBaseStepLoading(MnuBase *);
 extern "C" void mnuBaseCancelAll(MnuBase *);
 extern "C" void mnuMapStart(MnuMap *) throw();
-// mnuBaseHasTexture again by an asm label: called by its own name (defined above),
-// the first test below compiles to beq where the game has beql.
-extern "C" int Map05_Xiii_mnuBaseHasTexture(MnuMap *, int) asm("mnuBaseHasTexture");
 extern "C" int mnuMapStepTiles(MnuMap *);
 extern "C" int mnuMapIsHereShown(MnuMap *);
 extern "C" void mnuBaseFreeTexture(MnuBase *, int);
@@ -347,8 +344,8 @@ extern "C" int exec__6MnuMapP6BedPad(MnuMap *self, BedPad *pad)
         }
         break;
     case 1:
-        if (Map05_Xiii_mnuBaseHasTexture(self, 1) != 0) {
-            if (Map05_Xiii_mnuBaseHasTexture(self, 0) != 0) {
+        if (mnuBaseHasTexture(self, 1) != 0) {
+            if (mnuBaseHasTexture(self, 0) != 0) {
                 mnuMapStart(self);
                 requestFadeIn((MagScene *)self->m_scene, 0xF, 7, 0);
                 self->m_barFrame = 0;
