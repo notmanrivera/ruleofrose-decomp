@@ -463,7 +463,7 @@ float DogModel::getGroundY(const float *theFrom, const float *theTo)
     hit.m_node = -1;
     hit.m_pos.m_w = -1.0f;
 #ifndef TARGET_PS2
-    query.m_unk20 = 0;         // never set: only the group asked for
+    query.m_allGroups = 0;     // never set: only the group asked for
 #endif
     ASSERT(nNode <= 64);
     for (int i = 0; i < nNode; i++) {
