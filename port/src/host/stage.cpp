@@ -57,7 +57,7 @@ void Stage::post(Job &&job)
     }
     if (m_bytes > limit) {
         const Spend time(SPENT_WAIT);
-        m_done.wait(hold, [&] { return m_bytes <= limit; });
+        wait_until(m_done, hold, [&] { return m_bytes <= limit; });
     }
     m_bytes += bytes_of(job);
     m_pending++;
@@ -71,7 +71,7 @@ void Stage::wait()
     std::unique_lock<std::mutex> hold(m_lock);
     if (m_pending) {
         const Spend time(SPENT_WAIT);
-        m_done.wait(hold, [&] { return !m_pending; });
+        wait_until(m_done, hold, [&] { return !m_pending; });
     }
 }
 
@@ -83,7 +83,7 @@ void Stage::loop()
     std::unique_lock<std::mutex> hold(m_lock);
     for (;;) {
         m_sleeps = true;
-        m_work.wait(hold, [&] { return !m_queue.empty(); });
+        wait_until(m_work, hold, [&] { return !m_queue.empty(); });
         m_sleeps = false;
         Job job = std::move(m_queue.front());
         m_queue.pop_front();

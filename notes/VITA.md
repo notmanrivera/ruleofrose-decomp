@@ -194,13 +194,23 @@ thread that has work count. Their functions are long and full of others, so ther
 `port/tools/sampled_lines.py arm-vita-eabi-addr2line build/port-vita/rorpc messages.txt` turns them into functions, the inlined ones for themselves, and lines of the source. It needs the
 `rorpc` of the same build.
 
+**Who waits is not stopped.** On the owner's console `--sample=vu1,gs` stood still after six vsyncs, before the first picture (2026-12-29): the pixels' threads had drawn, and the
+GS's never came back from its wait for them. Why is not known. A stage's thread was stopped wherever it was, and it waits most of the time; its waits had no time limit (`pthread_cond_wait` asks the system for
+the semaphore without one), so a word that got lost would have been lost for good. So now the sampler asks first what a thread is doing: not at work, or `SCE_THREAD_WAITING`, and it is left alone (at work and
+waiting counts as `(waits, for the system or a lock)`). With `--sample` the stages' waits also look by themselves after 20 ms at most (`wait_until`, `stage.h`), and `N waits ended by themselves`
+counts those that found what they waited for without being told. Some do by chance, 14 to 19 in ten seconds in Vita3K with nobody stopped. And if there is no vsync for six seconds
+the sampler lets go whoever is stopped, looks at nobody until the next one, and writes what each thread is at, twice, a second apart (`sampler: then: thread 3 ...`): its `SpentPart`, the system's status and what it
+waits for, how often it was stopped, and the jobs that its stage has to do.
+
+A thread made with `sceKernelCreateThread` itself, as these have to be, lacks what `pthread_create` gives: a wait with a time limit then reads at address 8. `like_a_pthread` gives it.
+
 ### The game's thread
 
 `--sample` in `options.txt` (off unless asked for; `port/src/host/sampler.cpp`). Every 0.7 to 1.3 ms a thread of its own stops the game's, asks
 for its registers and lets it go on; if the game was at its own code just then, the function counts. Beside the pulse:
 
 ```
-sampler: game: 45000 looks, 24000 of them at the game's own code, 20.0 ms a vsync, in 300 functions; a look took 20 us; 0 failed
+sampler: game: 45000 looks, 24000 of them at the game's own code, 20.0 ms a vsync, in 300 functions; stopped 23000 times, for 20 us; 0 failed
 sampler: game:  12.0%   2.40 ms  someFunction  (90% called by another)
 ```
 

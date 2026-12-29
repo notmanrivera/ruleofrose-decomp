@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <deque>
 #include <mutex>
@@ -104,6 +105,21 @@ struct Job {
 // Starts the thread of a stage that is sampled (sampler.cpp); false: as usual.
 inline bool (*g_stage_thread)(int thread, void (*run)(void *), void *arg);
 
+// Waits for `there`, which somebody makes true and then notifies `at`. While the sampler looks at threads (sampler.cpp) it
+// also looks by itself now and then: a console may lose the word for a thread that was stopped just then. Such a wait
+// ends late and is counted, in place of never.
+inline std::atomic<int> g_look_again{0};                    // milliseconds; 0: only when told
+inline std::atomic<uint32_t> g_not_told{0};
+template <class There> void wait_until(std::condition_variable &at, std::unique_lock<std::mutex> &hold, There there)
+{
+    const int often = g_look_again.load(std::memory_order_relaxed);
+    if (!often)
+        return at.wait(hold, there);
+    while (!there())
+        if (at.wait_for(hold, std::chrono::milliseconds(often)) == std::cv_status::timeout && there())
+            g_not_told++;
+}
+
 class Stage {
 public:
     // Which of SpentThread it is, and what its jobs are (spent.h); -1: not counted.
@@ -116,6 +132,9 @@ public:
     // Until everything posted is done.
     void wait();
     bool idle() const { return !m_pending; }
+    // For the log, when nothing goes on: read without the lock, which may be what it hangs on.
+    struct State { int thread, pending; bool sleeps; };
+    State state() const { return State{m_thread, m_pending, *(const volatile bool *)&m_sleeps}; }
     // In the copy after a fork, where its thread is gone (idle before it).
     // The spare jobs stay: dropping them lost some 38 MB at every keep.
     void restart()
@@ -142,6 +161,8 @@ private:
     std::atomic<int> m_pending{0};
     bool m_started = false, m_sleeps = false;
 };
+
+void gfx_states(Stage::State (&of)[2]);     // gif.cpp: VU1's and the GS's
 
 }  // namespace ror
 

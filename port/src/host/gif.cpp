@@ -420,6 +420,13 @@ static void wait_all()
     g_gs_stage.wait();
 }
 
+// What VU1's stage and the GS's are at.
+void gfx_states(Stage::State (&of)[2])
+{
+    of[0] = g_vif_stage.state();
+    of[1] = g_gs_stage.state();
+}
+
 void gfx_settle()
 {
     wait_all();
@@ -531,7 +538,7 @@ bool gfx_picture_ready(GsPicture &p)
 void gfx_picture_wait(GsPicture &p)
 {
     std::unique_lock<std::mutex> hold(g_picture_lock);
-    g_picture_done.wait(hold, [&] { return p.ready; });
+    wait_until(g_picture_done, hold, [&] { return p.ready; });
 }
 
 // ------------------------------------------------------------ VIF1 and VU1

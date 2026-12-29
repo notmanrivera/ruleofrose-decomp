@@ -32,6 +32,7 @@
 
 #ifdef __vita__
 #include <psp2/kernel/threadmgr.h>
+#include <vitasdk/utils.h>
 extern "C" {
 int sceKernelSuspendThreadForVM(SceUID thread);
 int sceKernelResumeThreadForVM(SceUID thread);
@@ -52,7 +53,9 @@ struct Look { uint32_t function, caller; };
 struct Table {
     std::unordered_map<uint64_t, uint32_t> found;           // function << 32 | caller: how often
     std::unordered_map<uint32_t, uint32_t> places;          // address / 32
-    uint32_t looks, own, stopped, refused;                  // all; at its own code; microseconds that the looks took; and that failed
+    uint32_t looks, own, refused;                           // all; at its own code; and that failed
+    uint32_t stops, stopped, moved_on;                      // it was stopped, for so many microseconds; and had begun to wait just before
+    uint32_t left, again;                                   // the system did not let it go on at once; it was found stopped
 };
 const struct { int thread; const char *asked, *name, *at; } kThreads[] = {
     {SPENT_T_GAME, "game", "game", "the game's own code"}, {SPENT_T_VU, "vu1", "VU1", "work"}, {SPENT_T_GS, "gs", "GS", "work"}, {SPENT_T_FILM, "films", "films", "work"}};
@@ -107,7 +110,7 @@ uintptr_t g_stack_low, g_stack_high;        // the game's thread: others call it
     return anchor != 0;
 }
 
-enum : uint32_t { OUTSIDE = 0xFFFFFFFF };
+enum : uint32_t { OUTSIDE = 0xFFFFFFFF, WAITS = 0xFFFFFFFE };
 // Its number, or OUTSIDE; without names 256 bytes count as one.
 [[maybe_unused]] uint32_t function_of(uint32_t at)
 {
@@ -122,6 +125,8 @@ std::string name_of(uint32_t function)
 {
     if (function == OUTSIDE)
         return "(the system's)";
+    if (function == WAITS)
+        return "(waits, for the system or a lock)";
     if (!g_functions.empty())
         return g_functions[function].name;
     char at[16];
@@ -141,11 +146,49 @@ std::string name_of(uint32_t function)
 // The first word says how large it is; the system refuses another size.
 struct Registers { uint32_t size, cpsr, r[16], other[4]; };
 
+// What the system says of a thread; `status` 0 if it says nothing.
+SceKernelThreadInfo state_of(SceUID id)
+{
+    SceKernelThreadInfo info = {};
+    info.size = sizeof info;
+    if (sceKernelGetThreadInfo(id, &info) < 0)
+        info.status = 0;
+    return info;
+}
+bool let_go(Table &t, SceUID id)
+{
+    if (sceKernelResumeThreadForVM(id) >= 0)
+        return true;
+    t.left++;
+    for (int k = 0; k < 100; k++) {
+        if (sceKernelResumeThreadForVM(id) >= 0 || !(state_of(id).status & SCE_THREAD_SUSPENDED))
+            return true;
+        sceKernelDelayThread(100);
+    }
+    return false;
+}
+
+uint32_t g_stops[SPENT_THREADS];            // since the start
 int look(Table &t, int thread)
 {
     if (!g_spent[thread].known)
         return 0;
     const SceUID id = g_spent[thread].id;
+    const uint32_t before = state_of(id).status;
+    if (before & SCE_THREAD_SUSPENDED) {        // by us, and it should not be
+        t.again++;
+        let_go(t, id);
+        return 0;
+    }
+    // A thread that waits is never stopped. On a console the GS's stayed in its first wait for ever (2026-12-29), and the stages
+    // wait most of the time: nearly every look fell there, and told nothing.
+    if (!at_own_code(thread))
+        return 0;
+    if (before & SCE_THREAD_WAITING) {          // at its work, for the system or for a lock
+        t.own++;
+        t.found[(uint64_t)WAITS << 32 | OUTSIDE]++;
+        return 0;
+    }
     Registers now = {};
     now.size = sizeof now;
     const uint32_t from = spent_now();
@@ -155,10 +198,15 @@ int look(Table &t, int thread)
         return stopped;
     const int got = sceKernelGetThreadContextForVM(id, &now, nullptr);
     const bool own = at_own_code(thread);
-    sceKernelResumeThreadForVM(id);
+    const bool goes_on = let_go(t, id);
+    t.stops++;
+    g_stops[thread]++;
     t.stopped += spent_now() - from;
+    if (!goes_on)
+        log("sampler: the system does not let a thread go on that it had stopped");
     if (got < 0)
         return got;
+    t.moved_on += !own;
     if (own) {
         const uint32_t function = function_of(now.r[15]), caller = function_of(now.r[14] - 4);
         t.own++;
@@ -186,6 +234,65 @@ int look_calls(Table &t)
 }
 #endif
 
+#ifdef __vita__
+// When the game's vsyncs stand still: what each thread is at, for the log. Twice, a second apart: with the sampler still
+// looking, and without it.
+void tell_states(const char *when)
+{
+    Stage::State stages[2];
+    gfx_states(stages);
+    for (int t = 0; t < SPENT_THREADS; t++) {
+        const Spent &s = g_spent[t];
+        if (!s.known)
+            continue;
+        const SceKernelThreadInfo info = state_of(s.id);
+        char more[80] = "";
+        for (const Stage::State &one : stages)
+            if (one.thread == t)
+                snprintf(more, sizeof more, "; %d jobs to do, %s", one.pending, one.sleeps ? "it waits for one" : "in one of them");
+        log("sampler: %s: thread %d (0 game, 1 VU1, 3 GS, 4 films, 6 on pixels): at part %d, status %X, waits for %X %08X, on processor %d, %u us of it; stopped %u times%s", when, t,
+            *(const volatile int *)&s.part, (unsigned)info.status, (unsigned)info.waitType, (unsigned)info.waitId, (int)info.currentCpuId, (unsigned)info.runClocks, (unsigned)g_stops[t], more);
+    }
+}
+
+// False: the game stands still, do not look at anybody. It goes on when the game does.
+bool goes_on()
+{
+    enum { LONG = 6000000 };
+    static long last;
+    static uint32_t since;
+    static int told;                        // of this standstill
+    static int standstills;
+    const long now = g_vsyncs;
+    const uint32_t at = spent_now();
+    if (now != last || !now || g_paused) {
+        if (told && now != last)
+            log("sampler: the game goes on");
+        last = now;
+        since = at;
+        told = 0;
+        return true;
+    }
+    if (at - since < LONG)
+        return true;
+    if (!told) {
+        told = 1;
+        if (++standstills <= 5) {
+            log("sampler: no vsync for %d s, at vsync %ld; it looks at nobody until there is one; %u waits ended by themselves in this minute", LONG / 1000000, now, (unsigned)g_not_told);
+            tell_states("then");
+        }
+        for (const auto &one : kThreads)        // it looks at none now: nobody should be stopped
+            if (g_spent[one.thread].known && (state_of(g_spent[one.thread].id).status & SCE_THREAD_SUSPENDED))
+                log("sampler: %s was stopped; let go: %08X", one.name, (unsigned)sceKernelResumeThreadForVM(g_spent[one.thread].id));
+    } else if (told == 1 && at - since > LONG + 1000000) {
+        told = 2;
+        if (standstills <= 5)
+            tell_states("a second later");
+    }
+    return false;
+}
+#endif
+
 #if defined(__vita__) || defined(ROR_CALLS)
 void sample()
 {
@@ -201,6 +308,10 @@ void sample()
         sceKernelDelayThread(wait);
 #else
         std::this_thread::sleep_for(std::chrono::microseconds(wait));
+#endif
+#ifdef __vita__
+        if (!goes_on())
+            continue;
 #endif
         static int turn;
         do
@@ -297,8 +408,10 @@ static void report_thread(int which, const Table &t, double ms)
     for (const auto &one : by)
         lines.push_back(one.second);
     std::sort(lines.begin(), lines.end(), [](const Line &a, const Line &b) { return a.n != b.n ? a.n > b.n : a.function < b.function; });
-    log("sampler: %s: %u looks, %u of them at %s, %.1f ms a vsync, in %zu functions; a look took %.0f us; %u failed", name, t.looks, t.own, kThreads[which].at,
-        ms * t.own / t.looks, lines.size(), (double)t.stopped / t.looks, t.refused);
+    log("sampler: %s: %u looks, %u of them at %s, %.1f ms a vsync, in %zu functions; stopped %u times, for %.0f us; %u failed", name, t.looks, t.own, kThreads[which].at,
+        ms * t.own / t.looks, lines.size(), t.stops, t.stops ? (double)t.stopped / t.stops : 0, t.refused);
+    if (t.moved_on || t.left || t.again)
+        log("sampler: %s: %u times it had just begun to wait; %u times the system did not let it go on at once, %u times it was found stopped", name, t.moved_on, t.left, t.again);
     for (size_t k = 0; k < lines.size() && k < 30; k++) {
         const Line &l = lines[k];
         char from[200] = "";
@@ -310,6 +423,8 @@ static void report_thread(int which, const Table &t, double ms)
     std::vector<std::pair<uint32_t, uint32_t>> places;
     for (const auto &one : t.places)
         places.push_back({one.second, one.first * 32 - g_moved});
+    if (places.empty())
+        return;
     std::sort(places.begin(), places.end(), [](const auto &a, const auto &b) { return a.first != b.first ? a.first > b.first : a.second < b.second; });
     std::string line;
     for (size_t k = 0; k < places.size() && k < 160; k++) {
@@ -337,10 +452,21 @@ void sampler_report(long vsyncs)
         report_thread(k, g_tables[full][k], ms);
         g_tables[full][k] = Table();
     }
+    if (const uint32_t late = g_not_told.exchange(0))
+        log("sampler: %u waits ended by themselves: what they waited for was there, and nobody had told them", (unsigned)late);
 }
 
 #ifdef __vita__
 enum { MAY_BE_STOPPED = 0x04000000 };       // what the calls ask of a thread
+// What the C library's threads have and one of the system's own has not. A wait with a time limit reads it without
+// asking, at address 8 when there is none; pthread_create makes the same three words for the threads it starts.
+static void like_a_pthread()
+{
+    struct Data { void *function, *arg; SceUID cancelled; };
+    void **const at = (void **)vitasdk_get_pthread_data(0);
+    if (!*at)
+        *at = new Data{nullptr, nullptr, sceKernelCreateEventFlag("", 0, 0, nullptr)};
+}
 // A stage's thread (stage.cpp), as std::thread makes them but for that. False: not one to look at.
 static bool sampled_stage(int thread, void (*run)(void *), void *arg)
 {
@@ -353,7 +479,7 @@ static bool sampled_stage(int thread, void (*run)(void *), void *arg)
     usual.size = sizeof usual;
     std::thread([&] { sceKernelGetThreadInfo(sceKernelGetThreadId(), &usual); }).join();
     struct Start { void (*run)(void *); void *arg; } start = {run, arg};
-    const SceUID id = sceKernelCreateThread("stage", [](SceSize, void *p) { const Start s = *(const Start *)p; s.run(s.arg); return 0; }, usual.initPriority, (SceSize)usual.stackSize,
+    const SceUID id = sceKernelCreateThread("stage", [](SceSize, void *p) { const Start s = *(const Start *)p; like_a_pthread(); s.run(s.arg); return 0; }, usual.initPriority, (SceSize)usual.stackSize,
         MAY_BE_STOPPED, usual.initCpuAffinityMask, nullptr);
     if (id >= 0 && sceKernelStartThread(id, sizeof start, &start) >= 0)
         return true;
@@ -368,6 +494,7 @@ void run_sampled(void (*game)())
 #ifdef __vita__
     if (asked()) {
         g_stage_thread = sampled_stage;
+        g_look_again = 20;
 #ifndef ROR_CALLS
         if (g_wanted[0]) {
             static void (*run)();
@@ -375,7 +502,7 @@ void run_sampled(void (*game)())
             SceKernelThreadInfo me = {};
             me.size = sizeof me;
             sceKernelGetThreadInfo(sceKernelGetThreadId(), &me);
-            const SceUID thread = sceKernelCreateThread("game", [](SceSize, void *) { run(); return 0; }, me.currentPriority, 1 << 20, MAY_BE_STOPPED,
+            const SceUID thread = sceKernelCreateThread("game", [](SceSize, void *) { like_a_pthread(); run(); return 0; }, me.currentPriority, 1 << 20, MAY_BE_STOPPED,
                 me.currentCpuAffinityMask, nullptr);
             if (thread >= 0 && sceKernelStartThread(thread, 0, nullptr) >= 0) {
                 sceKernelWaitThreadEnd(thread, nullptr, nullptr);

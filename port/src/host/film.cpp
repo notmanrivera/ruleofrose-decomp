@@ -177,7 +177,7 @@ Film::Answer Film::next(uint32_t *out, int most)
         std::unique_lock<std::mutex> hold(m_lock);
         if (m_ready.empty() && m_seen < m_fed) {
             const Spend time(SPENT_WAIT);
-            m_news.wait(hold, [&] { return !m_ready.empty() || m_seen >= m_fed; });
+            wait_until(m_news, hold, [&] { return !m_ready.empty() || m_seen >= m_fed; });
         }
         if (m_ready.empty() || m_ready.front().need > m_fed)
             return NOTHING;

@@ -11,6 +11,7 @@
 #include "runtime.h"
 #include "spent.h"
 #include "simd.h"
+#include "stage.h"
 
 #include <math.h>
 #include <stdlib.h>
@@ -1357,7 +1358,7 @@ static void wait_workers()
     std::unique_lock<std::mutex> hold(w.lock);
     if (w.running) {
         const Spend time(SPENT_WAIT);
-        w.done.wait(hold, [&] { return w.running == 0; });
+        wait_until(w.done, hold, [&] { return w.running == 0; });
     }
     if (w.work) {
         w.work->clear();
