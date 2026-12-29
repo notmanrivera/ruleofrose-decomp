@@ -387,6 +387,17 @@ def transplant(play, film, tone):
     together(parts, np.concatenate([soup[m][..., :3].reshape(-1, 3) for m in parts]))
     play.wear(soft, parts)
     play.name_textures({m: film.texture_of(m)[1] for m in range(len(film.materials()))})
+    no_eyes(play)
+
+
+def no_eyes(model):
+    """The game blinks by moving the picture of the first material named "...eye..."
+    (DogActor::setEyeFrame). The films' mesh has lids instead, and wears another thing
+    with that material: her shoes, which changed at each blink. No material has that name."""
+    for k in model.kids(model.kids(B)[0]):
+        at = model.node(k)[4]
+        name = model.text(at).encode()
+        model.d[at:at + len(name)] = name.replace(b"eye", b"eyd")       # as long, and in the same order
 
 
 def together(parts, where):
