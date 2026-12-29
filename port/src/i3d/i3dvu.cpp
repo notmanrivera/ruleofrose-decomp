@@ -2526,3 +2526,63 @@ static void testVectorCurve(unsigned int test)
         time.bits = 0x7F7FFFFFu;
     func_00225148(&curve, out, time.value);
 }
+
+static unsigned int sweptBounds(const unsigned int *args)
+{
+    const I3dVector &sphere = *(const I3dVector *)i3dAddress(args[0]);
+    const I3dVector &axis = *(const I3dVector *)i3dAddress(args[1]);
+    const I3dVector &extent = *(const I3dVector *)i3dAddress(args[2]);
+    I3dVector expanded, negativeAxis, cross;
+    vuCross(cross, axis, sphere);
+    for (int lane = 0; lane < 3; ++lane) {
+        expanded[lane] = vuAdd(extent[lane], sphere[3]);
+        negativeAxis[lane] = vuAdd(0.0f, -fabsf(axis[lane]));
+    }
+    for (int lane = 0; lane < 3; ++lane) {
+        int y = (lane + 1) % 3;
+        int z = (lane + 2) % 3;
+        float bound = vuAdd(vuMul(expanded[y], fabsf(axis[z])), -vuMul(negativeAxis[y], expanded[z]));
+        I3dFloat difference;
+        difference.value = vuAdd(bound, -fabsf(cross[lane]));
+        if (difference.bits & 0x80000000u)
+            return 0;
+    }
+    return (unsigned int)-2;
+}
+
+static void testSwept(unsigned int test);
+static const I3dWideKernel swept34CE8(0x00234CE8, sweptBounds, 0, testSwept);
+
+int func_00234CE8(const float *sphere, const float *axis, const float *extent)
+{
+    unsigned int args[8] = {(unsigned int)sphere, (unsigned int)axis, (unsigned int)extent};
+    return swept34CE8.run(args);
+}
+
+static void sweptInputs(unsigned int test, I3dVector sphere, I3dVector axis, I3dVector extent)
+{
+    collisionInputs(test, sphere, axis, extent);
+    if (test < 8) {
+        const unsigned int bits[] = {0, 0x80000000u, 0x7FC00000u, 0x7F7FFFFFu,
+                                     0xFF7FFFFFu, 0x3F800000u, 0x40000000u, 0xBF800000u};
+        I3dFloat value;
+        value.bits = bits[test];
+        sphere[0] = value.value;
+        sphere[3] = value.value;
+        axis[0] = value.value;
+        axis[1] = axis[2] = 0;
+    }
+    if (test % 16 == 8)
+        memset(axis, 0, sizeof(I3dVector));
+    if (test % 16 == 9)
+        memcpy(axis, sphere, sizeof(I3dVector));
+    if (test % 16 == 10)
+        memset(sphere, 0, sizeof(I3dVector));
+}
+
+static void testSwept(unsigned int test)
+{
+    I3dVector sphere, axis, extent;
+    sweptInputs(test, sphere, axis, extent);
+    func_00234CE8(sphere, axis, extent);
+}
