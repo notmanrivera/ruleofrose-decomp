@@ -1105,6 +1105,13 @@ void *i3dStackFrame(unsigned size)
     return sp - size;
 }
 
+unsigned long long i3dVu0Tag()
+{
+    const uint32_t start = (uintptr_t)guest_at(kVu0Code);
+    const uint32_t count = (kVu0CodeEnd - kVu0Code + 15) / 16;
+    return (uint64_t)start << 32 | 0x30000000u | count;
+}
+
 void i3dSendPacket(void *channel, void *packet)
 {
     send_packet(channel, packet);

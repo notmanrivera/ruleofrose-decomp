@@ -2175,6 +2175,24 @@ static void vif1Outputs(const unsigned int *args, I3dWrites &writes)
 
 static const I3dWideKernel vif1Packet(0x0021F0D8, buildVif1, vif1Outputs, 0, -1, I3dWideKernel::Returns);
 
+// The PC's type_info stub is not the end of the VU0 code in guest memory.
+extern unsigned long long i3dVu0Tag();
+
+static unsigned int buildVif0(const unsigned int *args)
+{
+    unsigned long long *packet = (unsigned long long *)i3dAddress(args[0]);
+    packet[0] = i3dVu0Tag();
+    packet[1] = 0;
+    return args[0] + sizeof(I3dPacketCommand);
+}
+
+static void vif0Outputs(const unsigned int *args, I3dWrites &writes)
+{
+    writes.add(i3dAddress(args[0]), sizeof(I3dPacketCommand));
+}
+
+static const I3dWideKernel vif0Packet(0x0021F098, buildVif0, vif0Outputs, 0, -1, I3dWideKernel::Returns);
+
 struct StartupFrame {
     unsigned long long vif1[32], vif0[32];
     I3dVector scratch;
@@ -2222,9 +2240,8 @@ static unsigned int startVu(const unsigned int *)
     control |= 2;
     unsigned int args[8] = {(unsigned int)frame.vif1};
     sendPrograms(SCE_DMA_VIF1, frame.vif1, (unsigned long long *)vif1Packet.run(args));
-    // The PC's type_info stub is not the end of the VU0 code in guest memory.
     args[0] = (unsigned int)frame.vif0;
-    sendPrograms(0, frame.vif0, (unsigned long long *)i3dOriginal(0x0021F098, args));
+    sendPrograms(0, frame.vif0, (unsigned long long *)vif0Packet.run(args));
     priority |= 0x300;
     status = 0x300;
     transferScratchpad(8, frame.scratch);
