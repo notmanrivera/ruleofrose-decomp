@@ -330,10 +330,16 @@ static Range block_range(int psm, uint32_t bp, uint32_t bw, uint32_t x0, uint32_
 static uint32_t blocks_to_end(int bits, uint32_t bw, uint32_t w, uint32_t h)     // of PSMCT32, PSMT8 or PSMT4
 {
     const uint32_t bx = bits == 32 ? 8 : bits == 8 ? 16 : 32, by = bits == 32 ? 8 : 16;
+    // The same few sizes come for each draw.
+    static struct { uint32_t bits, bw, w, h, blocks; } known[64];
+    auto &k = known[(w / 8 * 5 + h / 8 * 3 + bw * 7 + (uint32_t)bits) & 63];
+    if (k.bits == (uint32_t)bits && k.bw == bw && k.w == w && k.h == h)
+        return k.blocks;
     uint32_t hi = 0;
     for (uint32_t y = 0; y < h; y += by)
         for (uint32_t x = 0; x < w; x += bx)
             hi = std::max(hi, block_of(bits, bw, x, y) + 1);
+    k = {(uint32_t)bits, bw, w, h, hi};
     return hi;
 }
 static Range exact_range(int psm, uint32_t bp, uint32_t bw, uint32_t w, uint32_t h)
@@ -385,6 +391,25 @@ static void flush_clut()
     sync_for_read(g_clut_load.from);
     hw_read(g_clut_load.from);
     g_clut_changed = true;
+    if (!field(tex0, 55, 1) && cpsm < 2) {  // nearly all: 32 bits, in the first of its page's pixels
+        static uint8_t place[2][256];
+        static const bool made = [] {
+            for (uint32_t i = 0; i < 256; i++) {
+                place[0][i] = (uint8_t)at32(0, 1, i & 7, i >> 3 & 1);
+                place[1][i] = (uint8_t)at32(0, 1, (i & 7) | (i >> 1 & 8), (i >> 3 & 1) | (i >> 4 & 14));
+            }
+            return true;
+        }();
+        (void)made;
+        const uint8_t *const at = place[n == 256];
+        const uint32_t mask = cpsm ? 0xFFFFFF : 0xFFFFFFFF;
+        for (uint32_t i = 0; i < (uint32_t)n; i++) {
+            const uint32_t c = g_mem[(cbp * 64 + at[i]) & (kWords - 1)] & mask, to = (csa + i) & 255;
+            g_clut[to] = (uint16_t)c;
+            g_clut[256 + to] = (uint16_t)(c >> 16);
+        }
+        return;
+    }
     for (int i = 0; i < n; i++) {
         uint32_t c;
         if (field(tex0, 55, 1)) {           // CSM2: a row anywhere
@@ -443,6 +468,14 @@ static uint32_t texel(const Texture &t, int level, int u, int v)
 // The palette `t` uses, from the palette memory as it is now.
 static void expand_palette(const Texture &t, uint32_t *out)
 {
+    if (!t.cpsm) {
+        const uint32_t first = t.csa & 255;
+        for (uint32_t c = 0; c < 256 - first; c++)
+            out[c] = g_clut[first + c] | (uint32_t)g_clut[256 + first + c] << 16;
+        for (uint32_t c = 256 - first; c < 256; c++)
+            out[c] = g_clut[first + c - 256] | (uint32_t)g_clut[first + c] << 16;
+        return;
+    }
     for (uint32_t c = 0; c < 256; c++) {
         if (t.cpsm < 2) {
             const uint32_t i = (t.csa + c) & 255;
