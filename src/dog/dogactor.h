@@ -30,7 +30,7 @@ public:
     void *m_pack_top;                 // +0x1A4
     int m_flag_motion_data;         // +0x1A8: FLAG_MOTION_*, -1 = none
     void *m_pack_motion[DOG_MAX_PACK_MOTION]; // +0x1AC: the motion packs
-    int m_unk1BC;                   // +0x1BC
+    int m_packIdx;                  // +0x1BC
     int m_max_motion;               // +0x1C0
     DogMotionData *m_motion_data;   // +0x1C4
     int m_node_num;                   // +0x1C8: nodes of the main motion

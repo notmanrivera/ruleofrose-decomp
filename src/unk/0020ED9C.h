@@ -286,7 +286,7 @@ struct ScrBinHdr {
     int m_vaddrBase;                        // +0x10
     int m_sectOff;                        // +0x14
     int m_sectSize;                        // +0x18
-    int m_unk1C;                        // +0x1C
+    int m_symOff;                       // +0x1C
     int m_unk20;                        // +0x20
     int m_unk24;                        // +0x24
     int m_unk28[2];                     // +0x28..+0x2F
@@ -303,8 +303,8 @@ struct ScrVmRegs {
 struct ScrSlotTable {
     int m_codeBase;                        // +0x00
     int m_vaddrBase;                        // +0x04
-    int m_unk08;                        // +0x08
-    int m_unk0C;                        // +0x0C
+    int m_sectAddr;                     // +0x08
+    int m_symTable;                     // +0x0C
     int m_unk10;                        // +0x10
     int m_unk14;                        // +0x14
     int m_segBase;                        // +0x18

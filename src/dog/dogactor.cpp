@@ -595,7 +595,7 @@ void DogActor::init()
     getSubMode()->m_mode = -1;
     m_id = -1;
     m_pack_top = 0;
-    m_unk1BC = 0;
+    m_packIdx = 0;
     m_max_motion = 0;
     m_motion_data = 0;
     m_flag_motion_data = -1;
@@ -935,9 +935,9 @@ void DogActor::unloadMotions(int theId)
 // 0x00109DEC: unloads the current motion group.
 void DogActor::unloadLastMotions()
 {
-    if (m_unk1BC > 0) {
-        unloadMotions(m_unk1BC);
-        m_unk1BC = -1;
+    if (m_packIdx > 0) {
+        unloadMotions(m_packIdx);
+        m_packIdx = -1;
     }
 }
 

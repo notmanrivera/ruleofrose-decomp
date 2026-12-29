@@ -289,7 +289,7 @@ void GrgMain::execState()
     EmyVtblEntry *vt;
 
     achrGetValue((ACHRstat *)self->m_objStat, 8, &val);
-    ((GamSysWork *)g_scrMan.m_varBufA)->m_unk150 = val;
+    ((GamSysWork *)g_scrMan.m_varBufA)->m_grgArea = val;
     objGetPos((ObjStat *)self->m_objStat, (float *)pos);
     neg1 = -1;
     ((GamSysWork *)g_scrMan.m_varBufA)->m_unk154 = neg1;

@@ -487,7 +487,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
-    emyOutPlayByKind(self, (self->m_owner->m_unk18 != 0) ? 0x12 : 0x13, 0x100);
+    emyOutPlayByKind(self, (self->m_owner->m_hitSide != 0) ? 0x12 : 0x13, 0x100);
     achrGetValue((ACHRstat *)self->m_objStat, 0x5E, &sp0);
 #ifdef ROR_ENHANCE
     if (ror_enhance_stay_down()) sp0 = 0;
@@ -547,7 +547,7 @@ extern "C" int DwfOutDead__vfunc_03(DwfOutDead *self)
             ((ACHRstat *)self->m_objStat)->m_flg &= ~0x2000;
             int val = self->m_owner->m_maxHp;
             achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &val);
-            if (self->m_owner->m_unk18 != 0) {
+            if (self->m_owner->m_hitSide != 0) {
                 self->m_step = 1;
                 motion = 0x34;
             } else if (((ACHRstat *)self->m_objStat)->hasDamageFlag(8) && ((ACHRstat *)self->m_objStat)->hasDamageFlag(0x10)) {

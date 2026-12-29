@@ -109,7 +109,7 @@ struct EmyMain {
     int m_canDamage;                        // PS2: +0x0C
     int m_noBite;                        // PS2: +0x10
     int m_wasHit;                       // PS2: +0x14
-    int m_unk18;                        // PS2: +0x18
+    int m_hitSide;                      // PS2: +0x18
     EmyBrain *m_brain;                  // PS2: +0x1C
     void *m_objStat;                    // PS2: +0x20: the enemy's ACHRstat
     int m_nextState;                    // PS2: +0x24 (-1 = none)

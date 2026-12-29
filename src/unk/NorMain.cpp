@@ -105,7 +105,7 @@ extern "C" void norMainInit(NorMain *self, const NorInitParam *initParam)
     self->m_outs[8] = out;
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x18, &param);
-    param.m_unk04 = mode3;
+    param.m_colCount = mode3;
     achrSetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_isAngry = 0;
     self->m_flinchCount = 0;
@@ -116,8 +116,8 @@ extern "C" void norMainInit(NorMain *self, const NorInitParam *initParam)
     self->m_initHp = paramPtr->m_initHp;
     self->m_comboStep = mode9;
     self->m_comboPhase = 0;
-    ((GamSysWork *)g_scrMan.m_varBufA)->m_unk650 = 0;
-    ((GamSysWork *)g_scrMan.m_varBufA)->m_unk64C = 0;
+    ((GamSysWork *)g_scrMan.m_varBufA)->m_norThrownOff = 0;
+    ((GamSysWork *)g_scrMan.m_varBufA)->m_norEventBusy = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/NorMain", D_002EF9E0);

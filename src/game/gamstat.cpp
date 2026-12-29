@@ -256,11 +256,11 @@ extern "C" int gamMakeSave(GamMan *self, void *theBuf)
     }
     {
         int workVal = self->m_mapNo;
-        ((GamSysWork *)g_scrMan.m_varBufA)->m_unkC4 = workVal;
+        ((GamSysWork *)g_scrMan.m_varBufA)->m_saveMapNo = workVal;
     }
     {
         int workVal = self->m_stageNo;
-        ((GamSysWork *)g_scrMan.m_varBufA)->m_unkC8 = workVal;
+        ((GamSysWork *)g_scrMan.m_varBufA)->m_saveStageNo = workVal;
     }
 
     cursor += scrSaveVarsA(&g_scrMan, cursor);

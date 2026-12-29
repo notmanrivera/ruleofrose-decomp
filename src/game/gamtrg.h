@@ -32,8 +32,8 @@ struct tagColParam {
         int m_unk28[2];
     } __attribute__((aligned(8)));
 
-    int m_unk00;
-    int m_unk04;
+    int m_colType;
+    int m_colCount;
     long64 m_unk08[5];
 };
 STATIC_ASSERT(sizeof(tagColParam) == 0x30, tagColParam_size);
@@ -289,7 +289,7 @@ public:
     unsigned short m_unk434;            // +0x434
     unsigned char m_unk436[0x06];
     int m_weaponOid;                       // +0x43C
-    unsigned short m_unk440;            // +0x440
+    unsigned short m_voiceKind;         // +0x440
     unsigned short m_unk442;            // +0x442
     float m_unk444;                     // +0x444
     float m_unk448;                     // +0x448

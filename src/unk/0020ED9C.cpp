@@ -1864,13 +1864,13 @@ extern "C" void scrInitImage(ScrMan *self, void *imgBuf, int slot)
     D_007B4830 = hdr->m_unk24;
     g_scrVaddrBase = (int)(long)raw + hdr->m_sectOff + hdr->m_sectSize;
     g_scrSectAddr = (int)(long)raw + hdr->m_sectOff;
-    g_scrSymTable = g_scrSectAddr - hdr->m_unk1C + 8;
+    g_scrSymTable = g_scrSectAddr - hdr->m_symOff + 8;
     *(char **)(long)(g_scrVaddrBase - 0x20) = self->m_varBufA;
     *(char **)(long)(g_scrVaddrBase - 0x10) = self->m_varBufB;
     g_scrCodeBase = (int)(long)(hdr + 1);
     g_scrVaddrBase = hdr->m_vaddrBase;
     g_scrSectAddr = (int)(long)raw + hdr->m_sectOff;
-    g_scrSymTable = g_scrSectAddr + hdr->m_unk1C + 8;
+    g_scrSymTable = g_scrSectAddr + hdr->m_symOff + 8;
     D_007B4820 = hdr->m_unk20;
     D_007B4830 = hdr->m_unk24;
     char *tail = raw + hdr->m_tailSize + (hdr->m_sectSize + hdr->m_sectOff);
@@ -1883,8 +1883,8 @@ extern "C" void scrInitImage(ScrMan *self, void *imgBuf, int slot)
     g_scrSegBase = result;
     g_scrSlotTables[slot].m_codeBase = g_scrCodeBase;
     g_scrSlotTables[slot].m_vaddrBase = g_scrVaddrBase;
-    g_scrSlotTables[slot].m_unk08 = g_scrSectAddr;
-    g_scrSlotTables[slot].m_unk0C = g_scrSymTable;
+    g_scrSlotTables[slot].m_sectAddr = g_scrSectAddr;
+    g_scrSlotTables[slot].m_symTable = g_scrSymTable;
     g_scrSlotTables[slot].m_unk10 = D_007B4820;
     g_scrSlotTables[slot].m_unk14 = D_007B4830;
     g_scrSlotTables[slot].m_stackBuf = (int)(long)g_scrVmRegs.m_stackBuf;
@@ -1912,8 +1912,8 @@ extern "C" void scrSelectImage(unsigned int slot)
 {
     g_scrCodeBase = g_scrSlotTables[slot].m_codeBase;
     g_scrVaddrBase = g_scrSlotTables[slot].m_vaddrBase;
-    g_scrSectAddr = g_scrSlotTables[slot].m_unk08;
-    g_scrSymTable = g_scrSlotTables[slot].m_unk0C;
+    g_scrSectAddr = g_scrSlotTables[slot].m_sectAddr;
+    g_scrSymTable = g_scrSlotTables[slot].m_symTable;
     D_007B4820 = g_scrSlotTables[slot].m_unk10;
     D_007B4830 = g_scrSlotTables[slot].m_unk14;
     g_scrVmRegs.m_stackBuf = (ScrBlock780 *)g_scrSlotTables[slot].m_stackBuf;

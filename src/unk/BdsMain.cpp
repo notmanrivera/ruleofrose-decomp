@@ -775,7 +775,7 @@ void BdsOutDead::enter()
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
-    emyOutPlayByKind(self, (self->m_owner->m_unk18 != 0) ? 0xA : 0xB, 0x100);
+    emyOutPlayByKind(self, (self->m_owner->m_hitSide != 0) ? 0xA : 0xB, 0x100);
 }
 
 int BdsOutDead::exec()

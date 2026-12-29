@@ -584,8 +584,8 @@ extern "C" int objLoad(ObjStat *self, const ObjStatSave *save)
 extern "C" void achrInitByUid(ACHRstat *self, int uid)
 {
     unsigned short id = uid;
-    self->m_colPrm.m_unk00 = 2;
-    self->m_colPrm.m_unk04 = 2;
+    self->m_colPrm.m_colType = 2;
+    self->m_colPrm.m_colCount = 2;
     self->m_colPrmKeep = self->m_colPrm;
     self->m_secta = 0;
     self->m_unk110 = 0;
@@ -910,7 +910,7 @@ extern "C" void achrGetValue(ACHRstat *self, int key, void *out)
             memcpy(out, &self->m_basePos, 0x10);
             break;
         case 0x5A:
-            *(unsigned short *)out = self->m_unk440;
+            *(unsigned short *)out = self->m_voiceKind;
             break;
         case 0x5B:
             *(float *)out = self->m_unk444;
@@ -1097,7 +1097,7 @@ extern "C" void achrSetValue(ACHRstat *self, int key, void *src)
         self->m_unk390[15] = *(int *)src;
         break;
     case 0x5A:
-        self->m_unk440 = *(unsigned short *)src;
+        self->m_voiceKind = *(unsigned short *)src;
         break;
     case 0x59:
         memcpy(&self->m_basePos, src, 0x10);
@@ -1353,7 +1353,7 @@ extern "C" void achrAddValue(ACHRstat *self, int key, int src)
         ((GamUnqC0_90 *)self->m_unqRecord)->m_emyAttrs[9] += *(unsigned short *)src;
         break;
     case 0x5A:
-        self->m_unk440 += *(unsigned short *)src;
+        self->m_voiceKind += *(unsigned short *)src;
         break;
     case 0x5B:
         self->m_unk444 += *(float *)src;
@@ -1433,8 +1433,8 @@ extern "C" void achrSetMotionSpeed(ACHRstat *self, float fparg0)
 extern "C" void fchrInitByUid(FCHRstat *self, int uid)
 {
     unsigned short id = uid;
-    self->m_colPrm.m_unk00 = 2;
-    self->m_colPrm.m_unk04 = 2;
+    self->m_colPrm.m_colType = 2;
+    self->m_colPrm.m_colCount = 2;
     self->m_colPrmKeep = self->m_colPrm;
     self->m_secta = 0;
     self->m_unk110 = 0;

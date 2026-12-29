@@ -144,7 +144,7 @@ void NorOutAttack::exit()
 {
     NorOutAttack *self = this;
     emyOutReset(this);
-    g_gamSysWork->m_unk650 = 0;
+    g_gamSysWork->m_norThrownOff = 0;
     gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x04000000);
     gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
     gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);
@@ -356,7 +356,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
             emyOutGetPos(self, pos);
             gamSndPlayStreamAt((GamSndMan *)((int)&g_gamMan + off), 0x3B8, 1, (EffVec4 *)pos, 0, 0);
             emyPlayMotion(self, 0x12, 0);
-            g_gamSysWork->m_unk650 = 1;
+            g_gamSysWork->m_norThrownOff = 1;
             self->m_step = 1;
         }
         break;
@@ -374,7 +374,7 @@ extern "C" int norThrownOff(NorOutAttack *self)
             self->m_owner->setThinkEnable(1);
             ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
             self->m_owner->m_flag400Timer = 6;
-            g_gamSysWork->m_unk650 = 0;
+            g_gamSysWork->m_norThrownOff = 0;
             norAtkPick(self);
         }
         break;
@@ -1022,14 +1022,14 @@ void NorOutBrownEv::enter()
     NorOutBrownEv *self = this;
     emyPlayMotion(self, 1, 0);
     self->m_step = 0;
-    g_gamSysWork->m_unk64C = 1;
+    g_gamSysWork->m_norEventBusy = 1;
 }
 
 int NorOutBrownEv::exec()
 {
     NorOutBrownEv *self = this;
     if (NorAnimDone(&g_gamMan, self)) {
-        g_gamSysWork->m_unk64C = 0;
+        g_gamSysWork->m_norEventBusy = 0;
         return 8;
     }
     return -1;

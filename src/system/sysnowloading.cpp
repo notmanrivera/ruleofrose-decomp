@@ -1850,7 +1850,7 @@ extern "C" int vmLoad(unsigned int cmd, unsigned int loadId, unsigned int loadAr
     case 200: {
         GamMan *man = &g_gamMan;
         unsigned int oid = gamLoadCharaByName(man, loadId, (const char *)loadArg1, loadId >> 10, 0, 0xFFFF, loadArg2, -1);
-        g_gamSysWork->m_unk188 = oid;
+        g_gamSysWork->m_loadedOid = oid;
         if (loadArg3 != 0) {
             gamSetRotY(man, oid, *(float *)loadArg3);
         }

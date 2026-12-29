@@ -541,7 +541,7 @@ extern "C" void gamRelocatePackedTable(GamMan *self, int *hdr)
     cur = hdr + 8;
     base = *cur;
     table = cur;
-    self->m_unk22200 = table;
+    self->m_packedTable = table;
     cur = hdr + 9;
     *table = 0;
     count = 0;
@@ -568,7 +568,7 @@ extern "C" void gamRelocatePackedTable(GamMan *self, int *hdr)
 
 extern "C" int gamGetPackedTableEntry(GamMan *self, int theIdx)
 {
-    int *table = self->m_unk22200;
+    int *table = self->m_packedTable;
 
     return table[theIdx];
 }

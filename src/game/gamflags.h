@@ -38,18 +38,18 @@ struct GamSysWork {
             int m_evtArg;                   // +0xA4
             int m_evtOid;                   // +0xA8: the object the event is about
             unsigned char m_unkAC[0x08];
-            int m_unkB4;                    // +0xB4
+            int m_selectResult;             // +0xB4
             unsigned int m_unkB8;           // +0xB8
             int m_newChapter;               // +0xBC: the chapter a change enters
             int m_oldChapter;               // +0xC0: and the one it leaves
-            int m_unkC4;                    // +0xC4
-            int m_unkC8;                    // +0xC8
+            int m_saveMapNo;                // +0xC4
+            int m_saveStageNo;              // +0xC8
             int m_killCounts[0x1E];         // +0xCC: variable GAMVAR_KILLCOUNT plus
                                             // the enemy kind (EmyMain::m_unk04)
             int m_pcCostume;                // +0x144: GamMan::m_pcCostume
             int m_pcCostume2;               // +0x148: GamMan::m_pcCostume2
             int m_unk14C;                   // +0x14C: GrgMain sets it
-            int m_unk150;                   // +0x150
+            int m_grgArea;                  // +0x150
             int m_unk154;                   // +0x154
             unsigned char m_unk158[0x0C];
             int m_fadeInOpt;                   // +0x164
@@ -58,7 +58,7 @@ struct GamSysWork {
             int m_fadeOutLen;                   // +0x170
             unsigned int m_unk174;          // +0x174
             unsigned char m_unk178[0x10];
-            unsigned int m_unk188;          // +0x188
+            unsigned int m_loadedOid;       // +0x188
             int m_unk18C;                   // +0x18C
             int m_ehonItem;                   // +0x190: gamHasEhonCallback compares these two
             int m_ehonPage;                   // +0x194
@@ -66,8 +66,8 @@ struct GamSysWork {
             int m_dwfHold;                   // +0x5CC: DwfOutAtkFar reads these two
             int m_dwfAbort;                   // +0x5D0
             unsigned char m_unk5D4[0x78];   // +0x5D4..+0x64B
-            int m_unk64C;                   // +0x64C: NorOutAttack and NorMain set these two
-            int m_unk650;                   // +0x650
+            int m_norEventBusy;             // +0x64C: NorOutAttack and NorMain set these two
+            int m_norThrownOff;             // +0x650
             unsigned char m_unk654[0x134];  // +0x654..+0x787
             int m_effId;                    // +0x788: ClrMain takes its effect id from here
         };

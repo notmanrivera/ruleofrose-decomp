@@ -66,7 +66,7 @@ static bool load(int which)
     }
     s_calm = 0;
     s_chapter = work()->m_chapter;
-    s_map = work()->m_unkC4;
+    s_map = work()->m_saveMapNo;
     s_step = work()->m_storyStep;
     s_ours = true;
     gamRequestJump(&g_gamMan, 1, -1, -1, work()->m_chapter, (int)0xCCCCCCCC);

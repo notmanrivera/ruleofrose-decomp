@@ -588,7 +588,7 @@ extern "C" void hfmMainInit(HfmMain *self) {
     self->m_outs[9] = out;
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x18, &param);
-    param.m_unk04 = 2;
+    param.m_colCount = 2;
     achrSetValue((ACHRstat *)self->m_objStat, 0x18, &param);
     self->m_waitCnt = 0;
     self->m_waitLen = 0;

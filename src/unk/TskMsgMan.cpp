@@ -749,7 +749,7 @@ extern "C" int frameFuncSelect(TskFrameFunc *self)
 {
     if (mnuSelectStep(self->m_mnuSub,
                           (int)MagSystem::m_current_system->m_pad) != 0) {
-        g_gamSysWork->m_unkB4 = mnuSelectGetResult(self->m_mnuSub);
+        g_gamSysWork->m_selectResult = mnuSelectGetResult(self->m_mnuSub);
         return 1;
     }
     return 0;

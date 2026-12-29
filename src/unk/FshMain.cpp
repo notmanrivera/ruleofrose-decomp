@@ -1410,7 +1410,7 @@ void FshOutDead::enter()
     emyStopSounds(self->m_owner);
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
     ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
-    emyPlayMotion(self, (self->m_owner->m_unk18 != 0) ? 0xB : 0xA, 0x100);
+    emyPlayMotion(self, (self->m_owner->m_hitSide != 0) ? 0xB : 0xA, 0x100);
     achrGetValue((ACHRstat *)self->m_objStat, 0x5E, &reviveCount);
     if (reviveCount != 0 && self->m_owner->m_groupNo == 0) {
         self->m_step = 0;

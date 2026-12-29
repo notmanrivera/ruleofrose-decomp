@@ -908,7 +908,7 @@ extern "C" void func_00163C24(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy != 0) {
-        enemy->m_unk18 = 1;
+        enemy->m_hitSide = 1;
     }
 }
 
@@ -916,7 +916,7 @@ extern "C" void func_00163C50(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy != 0) {
-        enemy->m_unk18 = 0;
+        enemy->m_hitSide = 0;
     }
 }
 
