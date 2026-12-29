@@ -168,13 +168,15 @@ void main()
     oFactor = vec4(0.0);
     vec3 rgb = vec3(c.rgb);
     if (uMode.x == 1) {         // out = colour * own + picture * oFactor
-        float f = float(uBlend.z == 0 ? c.a : uMode.y) / 128.0;
-        float own = (uBlend.x == 0 ? f : 0.0) - (uBlend.y == 0 ? f : 0.0) + (uBlend.w == 0 ? 1.0 : 0.0);
-        float old = (uBlend.x == 1 ? f : 0.0) - (uBlend.y == 1 ? f : 0.0) + (uBlend.w == 1 ? 1.0 : 0.0);
-        rgb = rgb * own;
-        oFactor = vec4(clamp(old, 0.0, 1.0));
-        if (uBlend.x == 2 && uBlend.y == 0 && uBlend.w == 1)        // takes_away: whole numbers, as the GS rounds the difference
-            rgb = vec3(-((-c.rgb * (uBlend.z == 0 ? c.a : uMode.y)) >> 7));
+        int f = uBlend.z == 0 ? c.a : uMode.y, own = int(uBlend.x == 0) - int(uBlend.y == 0), old = int(uBlend.x == 1) - int(uBlend.y == 1);
+        oFactor = vec4(clamp(float(old * f) / 128.0 + float(uBlend.w == 1), 0.0, 1.0));
+        if (old == 0) {         // the picture as it is or not at all: ours can be a whole number
+            c.rgb = ((own * c.rgb * f) >> 7) + (uBlend.w == 0 ? c.rgb : ivec3(0));
+            rgb = vec3(own < 0 && uBlend.w == 1 ? -c.rgb : c.rgb);          // takes_away
+        } else {                // the card rounds the sum to the nearest, the GS down: the sum goes by steps of f's last bit
+            int last = f == 0 ? 128 : min(f & -f, 128);
+            rgb = rgb * (float(own * f) / 128.0 + float(uBlend.w == 0)) - float(128 - last) / 256.0;
+        }
     } else if (uMode.x == 2) {
         ivec4 d = ivec4(texelFetch(uPicture, ivec2(gl_FragCoord.xy), 0) * 255.0 + 0.5);
         if (uAlpha.w != 0) d.a = 128;

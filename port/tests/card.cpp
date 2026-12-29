@@ -900,10 +900,10 @@ static const List kLists[] = {
     {"alpha-test", list_alpha_test, Z24, 32, 36}, {"glass", list_glass, Z24, 16, 16}, {"glow", list_glow, Z24, 5, 5},
     {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 160}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
     {"picture-tests", list_tests_of_the_picture, Z24, 5, 5}, {"targets", list_targets, Z24, 90, 200}, {"itself", list_itself, Z24, 20, 20},
-    {"grain", list_grain, Z24, 280, 460}, {"film", list_film, Z16S, 24, 24}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
+    {"grain", list_grain, Z24, 140, 460}, {"film", list_film, Z16S, 24, 24}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
     {"alpha-factor", list_alpha_factor, Z24, 3, 3}, {"alpha-date", list_alpha_date, Z24, 3, 3}, {"alpha-texture", list_alpha_texture, Z24, 6, 6},
     {"alpha-itself", list_alpha_itself, Z24, 7, 7}, {"alpha-memory", list_alpha_memory, Z24, 3, 3}, {"alpha-part", list_alpha_part, Z24, 3, 3},
-    {"alpha-behind", list_alpha_behind, Z24, 3, 3}, {"alpha-tested", list_alpha_tested, Z24, 3, 3}, {"alpha-nobody", list_alpha_nobody, Z16S, 24, 3},
+    {"alpha-behind", list_alpha_behind, Z24, 3, 3}, {"alpha-tested", list_alpha_tested, Z24, 3, 3}, {"alpha-nobody", list_alpha_nobody, Z16S, 3, 3},
     {"by-hand", list_by_hand, Z24, 24, 35}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80}};
 
 // ------------------------------------------------------------ comparing

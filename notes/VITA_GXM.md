@@ -165,13 +165,13 @@ by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's
 | One texel, functions, wrapping | 3270 to 7383 | the same | 3269 to 7383 |
 | Filter over noise | 32022 | 41343 | 32025 |
 | Fog, alpha test | 4107, 5419 | 4312, 6246 | 4109, 5418 |
-| Blending: glass, glow, dark | 1262, 670, 2284 | 1741, 681, 2959 | 2631, 788, 2309 |
-| Factors over 128 | 8358 | 24015 | 8884 |
+| Blending: glass, glow, dark | 1262, 670, 2284 | 1741, 681, 2959 | 1216, 671, 2309 |
+| Factors over 128 | 8358 | 24015 | 8346 |
 | The picture's alpha, its tests | 502, 121 | 670, 121 | 504, 121 |
-| Small targets and back | 9310 | 26088 | 15775 |
-| A room, with everything | 7949 | 12357 | 8342 |
-| The film grain, four times | 8216 | 12885 | 42513 |
-| A film with its fade; depths beyond the largest | 512, 19672 | 512, 26814 | 3511, 19671 |
+| Small targets and back | 9310 | 26088 | 9521 |
+| A room, with everything | 7949 | 12357 | 7418 |
+| The film grain, four times | 8216 | 12885 | 8216 |
+| A film with its fade; depths beyond the largest | 512, 19672 | 512, 26814 | 512, 19671 |
 | **The same wall twice, cut otherwise** | **6137** | 6137 | 109 |
 
 Nearly all of it is one texel beside the other where a texture is small, and edges. **The last line is the one real difference**: the GS
@@ -199,7 +199,9 @@ Vita the words go in `ux0:data/ruleofrose/card-options.txt`. In Vita3K:
 
 **What each blending rounds.** The film grain is laid over the picture four times with a factor of 15 / 128, so half a step each time shows: the game's picture was
 1.5 of 255 too dark with the chip's filter. What the GS loses before the blending is now multiplied by the factor too, and what the blending itself loses goes by the factor: half a
-step for 15 / 128, a quarter for 64 / 128, nothing for 1. OpenGL's side is 1 too bright there.
+step for 15 / 128, a quarter for 64 / 128, nothing for 1. OpenGL's side does it for each pixel
+since task 40 (it was 1 too bright): the GS cuts `(Cs - Cd) * F / 128 + Cd` to a whole number, the card takes the nearest, and that sum goes by steps of F's last bit; so half a step less that bit's half is
+taken off first. Worked out for every Cs, Cd and F to 128: 50.8 % right before, 99.6 % after. What remains is what would go below black.
 
 This says that the arithmetic is right **if the chip does what Vita3K does**. It says nothing about speed, about waiting, or about chapter 7.
 
