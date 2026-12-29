@@ -345,7 +345,7 @@ void gfx_swap(uint64_t dispfb, uint64_t display)
     Job job = g_vif_stage.take();
     job.arg = twice ? &twice : nullptr;
     const uint64_t shown[3] = {dispfb, display, *(const volatile uint64_t *)hardware_at(PS2_GS_REGISTERS + 0x20)};
-    job.data.assign((const uint32_t *)shown, (const uint32_t *)shown + 6);
+    job.data.assign(shown, 6);
     job.run = [](Job &j) {
         g_smooth.on = j.arg && g_enhance.smooth != 0.0f && g_card_draws && !g_skip_programs && !Stage::inline_jobs;
         memcpy(g_smooth.shown, j.data.data(), sizeof g_smooth.shown);
@@ -398,10 +398,8 @@ static void packet(int path, const void *data, uint32_t qwords, const void *rest
     Words &to = g_smooth.whole ? g_smooth.now.data : g_batch.data;
     (g_smooth.whole ? g_smooth.now.packets : g_batch.packets)
         .push_back(Packet{path, (uint32_t)to.size(), qwords + more, g_smooth.whole ? g_smooth.from : 0});
-    const uint32_t *const p = (const uint32_t *)data, *const q = (const uint32_t *)rest;
-    to.insert(to.end(), p, p + 4 * qwords);
-    if (more)
-        to.insert(to.end(), q, q + 4 * more);
+    to.append(data, 4 * (size_t)qwords);
+    to.append(rest, 4 * (size_t)more);
 }
 
 // The same for a picture's: it stays where it is.
@@ -446,7 +444,7 @@ static void gif_send(Job &&job)
         if (g_smooth.on) {          // the frame's too: the clearing of its buffer
             Frame &f = g_smooth.now;
             f.packets.push_back(Packet{3, (uint32_t)f.data.size(), n});
-            f.data.insert(f.data.end(), j.data.begin(), j.data.end());
+            f.data.append(j.data.data(), j.data.size());
         }
         send_batch();
         // As it is: a film's picture is a megabyte.
@@ -461,7 +459,7 @@ static void gif_send(Job &&job)
 void gif_send(const void *data, uint32_t qwords)
 {
     Job job = g_vif_stage.take();
-    job.data.assign((const uint32_t *)data, (const uint32_t *)data + 4 * qwords);
+    job.data.assign(data, 4 * (size_t)qwords);
     gif_send(std::move(job));
 }
 

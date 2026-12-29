@@ -763,7 +763,7 @@ bool smooth_between(Frame &was, Frame &now, Words &mid)
             found ? far * 100 / found : 0);
     if (found * 2 < all || far * 4 > found)
         return false;
-    mid = now.data;
+    mid.assign(now.data.data(), now.data.size());
     share(n, [&](uint32_t k) {
         if (ok[k]) {
             const Part &p = b.part[k];
@@ -880,10 +880,10 @@ bool smooth_between(Frame &was, Frame &now, Words &mid)
                 size_t v = 0;
                 walk(now.data.data() + p.at, p.qwords, [&](int reg, uint32_t at) {
                     if ((reg == 4 || reg == 5) && g_in_b[v++])
-                        places.weld(reg, &now.data[p.at + at], &mid[p.at + at], ok[k]);
+                        places.weld(reg, now.data.data() + p.at + at, mid.data() + p.at + at, ok[k]);
                 });
             }
-    return mid != now.data;             // nothing moved, as in a film: once is enough
+    return mid.size() && memcmp(mid.data(), now.data.data(), 4 * mid.size());             // nothing moved, as in a film: once is enough
 }
 
 }  // namespace ror

@@ -427,7 +427,7 @@ static void walks(uint32_t seed, int chains)
         read_chain(job, r.below(2) ? 1 : 2, address(place[0]), tte);
         words += want.size();
         refs += want_refs.size();
-        bool same = job.data.size() == want.size() && std::equal(want.begin(), want.end(), job.data.begin()) && job.packets.size() == want_refs.size() && job.pictures.empty();
+        bool same = job.data.size() == want.size() && std::equal(want.begin(), want.end(), job.data.data()) && job.packets.size() == want_refs.size() && job.pictures.empty();
         for (size_t k = 0; same && k < want_refs.size(); k++) {
             const Packet &p = job.packets[k];
             same = p.at == want_refs[k].at && p.qwords == want_refs[k].qwords && p.from == want_refs[k].from && p.picture < 0;
