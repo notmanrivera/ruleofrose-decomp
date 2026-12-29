@@ -10,9 +10,9 @@
 #include "unk/00166AD0.h"
 #include "game/gamsnd.h"
 extern "C" int emyManHasGrabber(EmyManager *, int);
-static inline bool isEmyMotionId(const int &id)
+static inline bool isEmyMotionId(const int &motId)
 {
-    return id < 0xF;
+    return motId < 0xF;
 }
 extern int s_emySoundMotionTwelveTypeOne[];
 extern int s_emySoundMotionTwelveTypeTwo[];
@@ -38,18 +38,18 @@ extern "C" void gamSetHidden(GamMan *, unsigned int, int);   // unk/001D1BEC.h
 extern "C" void func_00162B50(EmyManager *, int);
 extern "C" int objPutLimbBack(int, unsigned int);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);   // game/gamman.cpp
-static inline void *getGamSnd(GamMan *g) { return g->m_snd; }
+static inline void *getGamSnd(GamMan *gamMan) { return gamMan->m_snd; }
 extern "C" void achrPauseTasks(ACHRstat *, int, int);   // game/gamtrg.cpp
 extern "C" int utlRandHigh(int, int, int);
-static inline float wrap_angle(float a)
+static inline float wrap_angle(float angle)
 {
-    if (a < -3.14159265358979323846) {
-        a += 2.0 * 3.14159265358979323846;
+    if (angle < -3.14159265358979323846) {
+        angle += 2.0 * 3.14159265358979323846;
     }
-    if (a > 3.14159265358979323846) {
-        a -= 2.0 * 3.14159265358979323846;
+    if (angle > 3.14159265358979323846) {
+        angle -= 2.0 * 3.14159265358979323846;
     }
-    return a;
+    return angle;
 }
 #define ABS_F(x) ((x) < 0.0f ? -(x) : (x))
 
@@ -94,7 +94,7 @@ extern "C" void func_00165060(EmyMain *self)
 
 extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, float angle)
 {
-    int ret = 0;
+    int ready = 0;
     float rot[4];
     float pos[4];
     int i;
@@ -108,7 +108,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         }
         break;
     case 2:
-        ret = 1;
+        ready = 1;
         achrSetValue((ACHRstat *)self->m_objStat, 5, (void *)thePos);
         rot[0] = rot[2] = rot[3] = 0.0f;
         rot[1] = angle;
@@ -146,7 +146,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
     case 5:
         break;
     }
-    return ret;
+    return ready;
 }
 
 extern DogActor D_006FE6A0[];
@@ -164,48 +164,48 @@ static inline void copyVec_5280(float *dst, const float *src)
     dst[2] = src[2];
 }
 
-extern "C" void emyGetPos(EmyMain *arg0, float *arg1)
+extern "C" void emyGetPos(EmyMain *self, float *outPos)
 {
-    float sp[4];
+    float statPos[4];
     float mat[4][4];
-    float *temp_s3 = (float *)g_gamMan.getACHRstat(arg0->m_id);
-    copyVec_5280(arg1, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[gamGetChrID(&g_gamMan, arg0->m_id)]));
-    objGetPos((ObjStat *)temp_s3, sp);
-    arg1[1] = sp[1];
+    float *objStat = (float *)g_gamMan.getACHRstat(self->m_id);
+    copyVec_5280(outPos, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[gamGetChrID(&g_gamMan, self->m_id)]));
+    objGetPos((ObjStat *)objStat, statPos);
+    outPos[1] = statPos[1];
 }
 
-extern "C" void emySetSound(EmyMain *self, int arg1, int arg2, int arg3)
+extern "C" void emySetSound(EmyMain *self, int sndId, int sndKind, int maxDelay)
 {
     emyStopSounds(self);
-    self->m_sndSlots[0].m_sndId = arg1;
-    self->m_sndSlots[0].m_sndKind = arg2;
+    self->m_sndSlots[0].m_sndId = sndId;
+    self->m_sndSlots[0].m_sndKind = sndKind;
     self->m_sndSlots[0].m_unk10 = 0;
     self->m_sndSlots[0].m_unk14 = 0;
-    self->m_sndSlots[0].m_unk18 = utlRandHigh(1, arg3, 4);
+    self->m_sndSlots[0].m_unk18 = utlRandHigh(1, maxDelay, 4);
 }
 
-extern "C" void emyAddSound(EmyMain *self, int arg1, int arg2, int arg3)
+extern "C" void emyAddSound(EmyMain *self, int sndId, int sndKind, int maxDelay)
 {
     for (int i = 0; i < 4; i++) {
         if (self->m_sndSlots[i].m_sndId == 0) {
-            self->m_sndSlots[i].m_sndId = arg1;
+            self->m_sndSlots[i].m_sndId = sndId;
             self->m_sndSlots[i].m_unk10 = 0;
-            self->m_sndSlots[i].m_sndKind = arg2;
+            self->m_sndSlots[i].m_sndKind = sndKind;
             self->m_sndSlots[i].m_unk14 = 0;
-            self->m_sndSlots[i].m_unk18 = utlRandHigh(1, arg3, 4);
+            self->m_sndSlots[i].m_unk18 = utlRandHigh(1, maxDelay, 4);
             return;
         }
     }
 }
 
-extern "C" void emyStopSound(EmyMain *self, int arg1)
+extern "C" void emyStopSound(EmyMain *self, int sndId)
 {
     for (int i = 0; i < 4; i++) {
-        if (self->m_sndSlots[i].m_sndId == arg1) {
+        if (self->m_sndSlots[i].m_sndId == sndId) {
             if (self->m_sndSlots[i].m_sndKind < 3) {
-                gamSndSeMessage((GamSndMan *)(getGamSnd(&g_gamMan)), arg1, 8, 0);
+                gamSndSeMessage((GamSndMan *)(getGamSnd(&g_gamMan)), sndId, 8, 0);
             } else {
-                gamSndStreamMessage((GamSndMan *)(getGamSnd(&g_gamMan)), arg1, 8, 0);
+                gamSndStreamMessage((GamSndMan *)(getGamSnd(&g_gamMan)), sndId, 8, 0);
             }
             memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
@@ -215,22 +215,22 @@ extern "C" void emyStopSound(EmyMain *self, int arg1)
 extern "C" void emyStopSounds(EmyMain *self)
 {
     for (int i = 0; i < 4; i++) {
-        int id = self->m_sndSlots[i].m_sndId;
-        if (id != 0) {
+        int sndId = self->m_sndSlots[i].m_sndId;
+        if (sndId != 0) {
             if (self->m_sndSlots[i].m_sndKind < 3) {
-                gamSndSeMessage((GamSndMan *)(getGamSnd(&g_gamMan)), id, 8, 0);
+                gamSndSeMessage((GamSndMan *)(getGamSnd(&g_gamMan)), sndId, 8, 0);
             } else {
-                gamSndStreamMessage((GamSndMan *)(getGamSnd(&g_gamMan)), id, 8, 0);
+                gamSndStreamMessage((GamSndMan *)(getGamSnd(&g_gamMan)), sndId, 8, 0);
             }
             memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
     }
 }
 
-extern "C" void emyForgetSounds(EmyMain *self, int arg1)
+extern "C" void emyForgetSounds(EmyMain *self, int sndKind)
 {
     for (int i = 0; i < 4; i++) {
-        if (self->m_sndSlots[i].m_sndKind == arg1) {
+        if (self->m_sndSlots[i].m_sndKind == sndKind) {
             memset(&self->m_sndSlots[i], 0, sizeof(EmySndSlot));
         }
     }
@@ -238,9 +238,9 @@ extern "C" void emyForgetSounds(EmyMain *self, int arg1)
 
 extern "C" int func_001656B4(EmyMain *self)
 {
-    int r = ((EmyMainVCall *)self)->getType();
+    int emyType = ((EmyMainVCall *)self)->getType();
 
-    if (r == 3 && self->m_curState == r) {
+    if (emyType == 3 && self->m_curState == emyType) {
         return 0;
     }
     return self->m_noBite == 0;
@@ -256,15 +256,15 @@ extern "C" int emyCanBeBitten(EmyMain *self)
 
 extern "C" int emyIsInPcArea(EmyMain *self)
 {
-    int a;
-    int b;
+    int pcArea;
+    int emyArea;
 
     if (D_007A3350 == 0) {
         return 0;
     }
-    achrGetValue(D_007A3350, 8, &a);
-    achrGetValue((ACHRstat *)self->m_objStat, 8, &b);
-    return a == b;
+    achrGetValue(D_007A3350, 8, &pcArea);
+    achrGetValue((ACHRstat *)self->m_objStat, 8, &emyArea);
+    return pcArea == emyArea;
 }
 
 extern "C" int emyCheckStare(EmyMain *self)
@@ -370,15 +370,15 @@ extern "C" int emyIsNearPc(EmyMain *self)
 int EmyMain::isPlayerOrDogNear()
 {
     int pcOid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
-    int r1 = emyIsNearAhead(60.0f, 6.2831853f, 0, pcOid, (ACHRstat *)m_objStat);
-    int r2 = emyIsNearAhead(60.0f, 6.2831853f, 0, g_gamMan.m_dog->m_oid, (ACHRstat *)m_objStat);
-    return (r1 != 0) | (r2 != 0);
+    int nearPc = emyIsNearAhead(60.0f, 6.2831853f, 0, pcOid, (ACHRstat *)m_objStat);
+    int nearDog = emyIsNearAhead(60.0f, 6.2831853f, 0, g_gamMan.m_dog->m_oid, (ACHRstat *)m_objStat);
+    return (nearPc != 0) | (nearDog != 0);
 }
 
 int EmyMain::isHpBelowQuarter()
 {
-    float v[4];
-    (void)v;
+    float unusedPad[4];
+    (void)unusedPad;
 
     return ((ACHRstat *)m_objStat)->m_lp < (unsigned int)((unsigned short)m_maxHp >> 2);
 }
@@ -393,8 +393,8 @@ extern "C" int emyIsPcHeld(EmyMain *self)
 
 int EmyMain::isHpBelowHalf()
 {
-    float v[4];
-    (void)v;
+    float unusedPad[4];
+    (void)unusedPad;
 
     return ((ACHRstat *)m_objStat)->m_lp < (unsigned int)((unsigned short)m_maxHp >> 1);
 }
@@ -422,33 +422,33 @@ set_flag:
 
 extern "C" void emyMakeWeapon(EmyMain *self)
 {
-    unsigned short sp0;
-    unsigned short sp2;
-    int sp4;
+    unsigned short weaponUid;
+    unsigned short chrKind;
+    int weaponOid;
 
-    achrGetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
-    if (sp0 == 0xA00) {
-        sp0 = 0;
-        sp4 = 0;
-        achrSetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
-        achrSetValue((ACHRstat *)self->m_objStat, 0x67, &sp4);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x66, &weaponUid);
+    if (weaponUid == 0xA00) {
+        weaponUid = 0;
+        weaponOid = 0;
+        achrSetValue((ACHRstat *)self->m_objStat, 0x66, &weaponUid);
+        achrSetValue((ACHRstat *)self->m_objStat, 0x67, &weaponOid);
         return;
     }
-    sp4 = gamMakeOid(&g_gamMan, 2, 5U, -1);
-    achrSetValue((ACHRstat *)self->m_objStat, 0x67, &sp4);
-    if (sp4 == 0) {
-        sp0 = 0;
-        achrSetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
+    weaponOid = gamMakeOid(&g_gamMan, 2, 5U, -1);
+    achrSetValue((ACHRstat *)self->m_objStat, 0x67, &weaponOid);
+    if (weaponOid == 0) {
+        weaponUid = 0;
+        achrSetValue((ACHRstat *)self->m_objStat, 0x66, &weaponUid);
         return;
     }
-    achrGetValue((ACHRstat *)self->m_objStat, 0x66, &sp0);
-    unqGetValue(g_gamMan.getUnqMan(), sp0, 0xF, &sp2);
-    if (sp2 != 0xFFFF) {
-        gamLoadChara(&g_gamMan, sp2, sp4, sp0, 0, -1, 1);
+    achrGetValue((ACHRstat *)self->m_objStat, 0x66, &weaponUid);
+    unqGetValue(g_gamMan.getUnqMan(), weaponUid, 0xF, &chrKind);
+    if (chrKind != 0xFFFF) {
+        gamLoadChara(&g_gamMan, chrKind, weaponOid, weaponUid, 0, -1, 1);
     } else {
-        gamMakeObject(&g_gamMan, -1, (unsigned int)sp4, sp0, 0, 0);
+        gamMakeObject(&g_gamMan, -1, (unsigned int)weaponOid, weaponUid, 0, 0);
     }
-    emyHoldItem(self->m_id, (unsigned int)sp4);
+    emyHoldItem(self->m_id, (unsigned int)weaponOid);
 }
 
 void EmyMain::setGroup(int theGroup)
@@ -459,11 +459,11 @@ void EmyMain::setGroup(int theGroup)
     m_entryStat = 0;
 }
 
-extern "C" void emySetActive(EmyMain *self, int arg1)
+extern "C" void emySetActive(EmyMain *self, int active)
 {
-    self->m_active = arg1;
-    if (arg1 == 0) {
-        achrPauseTasks((ACHRstat *)self->m_objStat, arg1, 1);
+    self->m_active = active;
+    if (active == 0) {
+        achrPauseTasks((ACHRstat *)self->m_objStat, active, 1);
         self->pause(1);
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x400;
         ((ACHRstat *)self->m_objStat)->m_flg |= 0x2000;
@@ -476,10 +476,10 @@ extern "C" void emySetActive(EmyMain *self, int arg1)
 
 extern "C" int func_0016640C(EmyMain *self)
 {
-    int r;
+    int hpOut;
 
-    achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &r);
-    return r;
+    achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &hpOut);
+    return hpOut;
 }
 
 extern "C" void emyRunCallback(EmyMain *self)
@@ -490,18 +490,18 @@ extern "C" void emyRunCallback(EmyMain *self)
 #else
     short idx = self->m_callback.m_index;
     long ent;
-    int fp;
+    int funcAddr;
     if (idx >= 0) {
-        int p = *(int *)((char *)self + (short)self->m_callback.m_pfn);
-        p += idx * 8;
-        ent = *((long *)p - 1);
-        fp = (int)(ent >> 32);
+        int vtblPtr = *(int *)((char *)self + (short)self->m_callback.m_pfn);
+        vtblPtr += idx * 8;
+        ent = *((long *)vtblPtr - 1);
+        funcAddr = (int)(ent >> 32);
     } else {
-        fp = self->m_callback.m_pfn;
+        funcAddr = self->m_callback.m_pfn;
     }
     short base = self->m_callback.m_delta;
     int off = (idx >= 0) ? (short)ent + base : base;
-    ((void (*)(char *))fp)((char *)self + off);
+    ((void (*)(char *))funcAddr)((char *)self + off);
 #endif
 }
 
@@ -528,9 +528,9 @@ extern "C" void emyDropWeapon(EmyMain *self)
 
 extern "C" void emyTickFlag400(EmyMain *self)
 {
-    int v = self->m_flag400Timer - 1;
-    self->m_flag400Timer = v;
-    if (v <= 0) {
+    int remFrames = self->m_flag400Timer - 1;
+    self->m_flag400Timer = remFrames;
+    if (remFrames <= 0) {
         self->m_flag400Timer = 0;
         ((ACHRstat *)self->m_objStat)->m_flg &= ~0x400;
     }
@@ -541,167 +541,167 @@ int EmyMain::selectByVariant(int *tbl)
     unsigned char idx = m_variant;
 
     if (idx == 2) {
-        int t = utlRandRange(0, 0x63) < 0x32;
-        idx = !t;
+        int pickFirst = utlRandRange(0, 0x63) < 0x32;
+        idx = !pickFirst;
     }
     return tbl[idx];
 }
 
-extern "C" int emyGetSoundNo(EmyMain *self, int arg1)
+extern "C" int emyGetSoundNo(EmyMain *self, int sndIdx)
 {
-    int over = !isEmyMotionId(arg1);
+    int over = !isEmyMotionId(sndIdx);
     if (over) {
-        return s_emyNonMotionSounds[arg1];
+        return s_emyNonMotionSounds[sndIdx];
     }
 
-    int ret = 0;
+    int seId = 0;
     int type = ((EmyMainVCall *)self)->getType();
 
-    switch (arg1) {
+    switch (sndIdx) {
     case 0:
-        ret = 0x0C000368;
+        seId = 0x0C000368;
         break;
     case 1:
-        ret = 0x0C000369;
+        seId = 0x0C000369;
         break;
     case 2:
-        ret = 0x0C000376;
+        seId = 0x0C000376;
         break;
     case 5:
-        ret = 0x0C00037C;
+        seId = 0x0C00037C;
         break;
     case 12:
         switch (type) {
         case 0:
-            ret = 0x0C00037B;
+            seId = 0x0C00037B;
             break;
         case 1:
-            ret = s_emySoundMotionTwelveTypeOne[self->m_variant];
+            seId = s_emySoundMotionTwelveTypeOne[self->m_variant];
             break;
         case 2:
-            ret = self->selectByVariant(s_emySoundMotionTwelveTypeTwo);
+            seId = self->selectByVariant(s_emySoundMotionTwelveTypeTwo);
             break;
         case 3:
-            ret = s_emySoundMotionTwelveTypeThree[self->m_variant];
+            seId = s_emySoundMotionTwelveTypeThree[self->m_variant];
             break;
         case 4:
-            ret = s_emySoundMotionTwelveTypeFour[self->m_variant];
+            seId = s_emySoundMotionTwelveTypeFour[self->m_variant];
             break;
         case 5:
-            ret = 0x0C0204BF;
+            seId = 0x0C0204BF;
             break;
         }
         break;
     case 6:
-        ret = self->selectByVariant(s_emySoundMotionSix);
+        seId = self->selectByVariant(s_emySoundMotionSix);
         break;
     case 7:
-        ret = self->selectByVariant(s_emySoundMotionSeven);
+        seId = self->selectByVariant(s_emySoundMotionSeven);
         break;
     case 9:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(s_emySoundMotionNineTypeZero);
+            seId = self->selectByVariant(s_emySoundMotionNineTypeZero);
             break;
         case 1:
-            ret = 0x0C000394;
+            seId = 0x0C000394;
             break;
         case 2:
-            ret = self->selectByVariant(s_emySoundMotionNineTypeTwo);
+            seId = self->selectByVariant(s_emySoundMotionNineTypeTwo);
             break;
         case 4:
-            ret = 0x0C010467;
+            seId = 0x0C010467;
             break;
         case 5:
-            ret = 0x0C01046E;
+            seId = 0x0C01046E;
             break;
         case 3:
-            ret = 0x0C0204C4;
+            seId = 0x0C0204C4;
             break;
         }
         break;
     case 10:
-        ret = self->selectByVariant(s_emySoundMotionTen);
+        seId = self->selectByVariant(s_emySoundMotionTen);
         break;
     case 11:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(s_emySoundMotionElevenTypeZero);
+            seId = self->selectByVariant(s_emySoundMotionElevenTypeZero);
             break;
         case 1:
-            ret = 0x0C000398;
+            seId = 0x0C000398;
             break;
         case 2:
-            ret = self->selectByVariant(s_emySoundMotionElevenTypeTwo);
+            seId = self->selectByVariant(s_emySoundMotionElevenTypeTwo);
             break;
         case 4:
-            ret = 0x0C01046A;
+            seId = 0x0C01046A;
             break;
         case 5:
-            ret = 0x0C010471;
+            seId = 0x0C010471;
             break;
         case 3:
-            ret = 0x0C0204C8;
+            seId = 0x0C0204C8;
             break;
         }
         break;
     case 13:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(s_emySoundMotionThirteenTypeZero);
+            seId = self->selectByVariant(s_emySoundMotionThirteenTypeZero);
             break;
         case 1:
-            ret = 0x0C000395;
+            seId = 0x0C000395;
             break;
         case 2:
-            ret = self->selectByVariant(s_emySoundMotionThirteenTypeTwo);
+            seId = self->selectByVariant(s_emySoundMotionThirteenTypeTwo);
             break;
         case 4:
-            ret = 0x0C010468;
+            seId = 0x0C010468;
             break;
         case 5:
-            ret = 0x0C01046F;
+            seId = 0x0C01046F;
             break;
         case 3:
-            ret = 0x0C0204C5;
+            seId = 0x0C0204C5;
             break;
         }
         break;
     case 8:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(s_emySoundMotionEightTypeZero);
+            seId = self->selectByVariant(s_emySoundMotionEightTypeZero);
             break;
         case 1:
-            ret = 0x0C000393;
+            seId = 0x0C000393;
             break;
         case 2:
-            ret = self->selectByVariant(s_emySoundMotionEightTypeTwo);
+            seId = self->selectByVariant(s_emySoundMotionEightTypeTwo);
             break;
         case 3:
-            ret = 0x0C0204C2;
+            seId = 0x0C0204C2;
             break;
         }
         break;
     case 14:
         switch (type) {
         case 0:
-            ret = self->selectByVariant(s_emySoundMotionFourteenTypeZero);
+            seId = self->selectByVariant(s_emySoundMotionFourteenTypeZero);
             break;
         case 1:
-            ret = 0x0C000396;
+            seId = 0x0C000396;
             break;
         case 2:
-            ret = self->selectByVariant(s_emySoundMotionFourteenTypeTwo);
+            seId = self->selectByVariant(s_emySoundMotionFourteenTypeTwo);
             break;
         case 3:
-            ret = 0x0C0204C6;
+            seId = 0x0C0204C6;
             break;
         }
         break;
     }
 
-    return ret;
+    return seId;
 }
 
 extern "C" void *emyGetMoveParam(EmyMain *self)
