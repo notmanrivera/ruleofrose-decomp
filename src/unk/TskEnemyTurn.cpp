@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "mag/magsystem.h"
 #include "unk/TskEnemyTurn.h"
 #include "task/cmnitask.h"
 #include "game/gamman.h"
@@ -17,8 +18,6 @@ extern "C" void enemyTurnPickMotion(TskEnemyTurn *, float *);
 extern "C" void enemyTurnTickVoice(TskEnemyTurn *, const float *);
 extern "C" void enemyTurnAimAhead(TskEnemyTurn *, int, float *);
 extern "C" float atan2f(float, float);
-extern DogActor D_006FE6A0[];
-extern MagScene D_006FBD80;
 
 void TskEnemyTurn::term()
 {
@@ -55,7 +54,7 @@ extern "C" void enemyTurnInit(TskEnemyTurn *self, TskEnemyTurnParam *turnParam)
     self->m_oid = oid;
     int chrId = g_gamMan.getACHRstat(oid)->m_chrID;
     self->m_chrID = chrId;
-    self->m_actor = &D_006FE6A0[chrId];
+    self->m_actor = &g_magSystem.m_scene.m_actor[chrId];
     int *done = turnParam->m_donePtr;
     self->m_donePtr = done;
     *done = 0;
@@ -129,7 +128,7 @@ extern "C" void enemyTurnStep(TskEnemyTurn *self, float *pos)
             enemyTurnPickMotion(self, pos);
         }
     }
-    if (isMotionRunning__8DogActor(D_006FBD80.getActor(self->m_chrID)) == 0) {
+    if (isMotionRunning__8DogActor(g_magSystem.m_scene.getActor(self->m_chrID)) == 0) {
         enemyTurnPickMotion(self, pos);
     }
     if (absF(diff) < self->m_stopAngle) {

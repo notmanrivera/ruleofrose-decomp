@@ -86,7 +86,7 @@ extern "C" void gamSetScale(GamMan *self, unsigned int oid, float fparg0)
     case 1:
     case 2:
         {
-            DogActor *actor = &D_006FE6A0[gamGetChrID(self, oid)];
+            DogActor *actor = &g_magSystem.m_scene.m_actor[gamGetChrID(self, oid)];
             actor->m_scale.m_z = fparg0;
             actor->m_scale.m_y = fparg0;
             actor->m_scale.m_x = fparg0;
@@ -243,7 +243,7 @@ extern "C" void gamSetActorBits(GamMan *self, unsigned int oid, int bits)
     switch ((oid >> 0x1C) & 3) {
     case 1:
     case 2:
-        bitsPtr = &D_00724EA0[gamGetChrID(self, oid)];
+        bitsPtr = &g_magSystem.m_scene.m_actorFlags[gamGetChrID(self, oid)];
         *bitsPtr = (*bitsPtr & ~0x60) | ((bits & 3) << 5);
         break;
     }
@@ -695,7 +695,7 @@ extern "C" void gamSetNoise(GamMan *self, int level)
 {
     if (!(self->m_sysFlg & 0x40)) {
         int noiseScale = self->m_noiseScale;
-        MagLifeNoise *noiseObj = getSceneNoiseObj(&D_006FBD80);
+        MagLifeNoise *noiseObj = getSceneNoiseObj(&g_magSystem.m_scene);
         self->m_noiseLevel = level;
         noiseSetLevel(noiseObj, (int)(((float)(level * noiseScale) / 255.0f) * 2.0f));
     }

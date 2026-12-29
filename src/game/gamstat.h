@@ -5,7 +5,7 @@
 // - Every function in game/gamstat.cpp except valueTableAlloc operates on
 //   GamMan (g_gamMan, game/gamman.h), ACHRstat/ObjStat (game/gamtrg.h),
 //   SctMap/SctLayer/SctCell/SctCellPath (unk/WrdSrv.h inside MagScene
-//   D_006FBD80), GamTaskMan (g_gamTaskMan, game/gamsnd.h), and TskAvoidMove
+//   g_magSystem.m_scene), GamTaskMan (g_gamTaskMan, game/gamsnd.h), and TskAvoidMove
 //   (unk/TskMsgMan.h).
 // - valueTableAlloc initializes GamTrg0 (game/gamtrg.h) via BedMemory::alloc
 //   with source path "game/gamstat.cpp" lines 0x1F and 0x21.
@@ -74,7 +74,6 @@ extern BedMemory g_bedMemory;
 extern MagScene D_006FBD80;
 extern GamTaskMan g_gamTaskMan;
 extern SctMap g_gamSctMap;
-extern SctLayer D_007811B4[4];
 extern int g_gamCheckSolidsCount;
 extern const char *g_gameBuildRevStr;
 extern const GamCb225D0 g_gamStatDefaultCb;

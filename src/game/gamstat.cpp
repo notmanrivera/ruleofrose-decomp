@@ -635,7 +635,7 @@ extern "C" int gamGetSectorIdIn(GamMan *self, unsigned int oid, int layerIdx)
         break;
     }
 
-    sctMapFindCells(D_006FBD80.getSctMap(), pos, out, 0, 40.0f, 0.0f);
+    sctMapFindCells(g_magSystem.m_scene.getSctMap(), pos, out, 0, 40.0f, 0.0f);
     SctCell **cellPtr = &out[layerIdx];
     if (*cellPtr == 0) {
         return -1;
@@ -676,7 +676,7 @@ extern "C" int gamCheckSolids(GamMan *self, void *arg1, unsigned int casterOid, 
 extern "C" float gamGetGroundYAt(GamMan *self, float *pos)
 {
     SctCell *cells[4];
-    sctMapFindCells(D_006FBD80.getSctMap(), pos, cells, 0, 40.0f, 0.0f);
+    sctMapFindCells(g_magSystem.m_scene.getSctMap(), pos, cells, 0, 40.0f, 0.0f);
     int i = self->m_sectorLayer;
     SctCell *cell = cells[i];
     if (cell == 0) {
@@ -701,21 +701,21 @@ extern "C" void gamUseSectorLayer(GamMan *self, int layer)
 extern "C" SctCell *gamGetSector(GamMan *self, int cellIdx, int layer)
 {
     gamSetSectorLayer(self, layer);
-    return D_007811B4[layer].getCell(cellIdx);
+    return g_magSystem.m_scene.m_sctMap.m_layers[layer].getCell(cellIdx);
 }
 
 extern "C" SctCell *gamFindSectorAt(GamMan *self, float *pos, int layer)
 {
     SctCell *cells[4];
     gamSetSectorLayer(self, layer);
-    sctMapFindCells(D_006FBD80.getSctMap(), pos, cells, 0, 40.0f, 0.0f);
+    sctMapFindCells(g_magSystem.m_scene.getSctMap(), pos, cells, 0, 40.0f, 0.0f);
     return cells[layer];
 }
 
 extern "C" SctCell *gamFindNextSector(GamMan *self, float *pos, int *cellIdxPtr, int layer)
 {
     gamSetSectorLayer(self, layer);
-    SctLayer *entry = &D_007811B4[layer];
+    SctLayer *entry = &g_magSystem.m_scene.m_sctMap.m_layers[layer];
     int idx = sctLayerFindNeighbor(entry, *cellIdxPtr, pos, 40.0f);
     if (idx == -1) {
         return 0;
@@ -729,7 +729,7 @@ extern "C" SctCell *gamFindSector(GamMan *self, float *pos, SctCell *hintCell, i
     gamSetSectorLayer(self, layer);
     memset(cells, 0, sizeof(cells));
     cells[layer] = hintCell;
-    sctMapFindCells(D_006FBD80.getSctMap(), pos, cells, hintCell != 0, 200.0f, 0.0f);
+    sctMapFindCells(g_magSystem.m_scene.getSctMap(), pos, cells, hintCell != 0, 200.0f, 0.0f);
     if (cells[layer] != 0 && (cells[layer]->m_flags & 4) != 0) {
         return 0;
     }
@@ -743,7 +743,7 @@ extern "C" void func_001D8114(void)
 extern "C" SctCell *gamGetSectorCenter(GamMan *arg0, int cellIdx, float *outCenter, int layer)
 {
     (void)arg0;
-    SctLayer *entry = &D_007811B4[layer];
+    SctLayer *entry = &g_magSystem.m_scene.m_sctMap.m_layers[layer];
     register SctCell *cell PS2_REG("$4") = entry->getCell(cellIdx);
     outCenter[0] = cell->m_center[0];
     outCenter[1] = cell->m_center[1];
@@ -756,7 +756,7 @@ extern "C" float gamGetGroundY(GamMan *arg0, SctCell *cell, float *pos, int laye
     (void)arg0;
     float groundY = 100000.0f;
     if (cell != 0) {
-        groundY = sctLayerGetHeight(0.0f, &D_007811B4[layer], cell->m_id, pos);
+        groundY = sctLayerGetHeight(0.0f, &g_magSystem.m_scene.m_sctMap.m_layers[layer], cell->m_id, pos);
     }
     return groundY;
 }
@@ -862,7 +862,7 @@ extern "C" int func_001D8364()
 
 extern "C" int gamGetSectorFlags(GamMan *self, int cellIdx)
 {
-    SctCell *cell = D_007811B4[self->m_sectorLayer].getCell(cellIdx);
+    SctCell *cell = g_magSystem.m_scene.m_sctMap.m_layers[self->m_sectorLayer].getCell(cellIdx);
     return cell->m_flags;
 }
 

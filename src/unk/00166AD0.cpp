@@ -32,7 +32,7 @@ extern "C" void objSetRot(ObjStat *, float *);
 #include "game/gamoid.h"
 extern "C" float atan2f(float,float);
 extern "C" float getCurRotY__8DogActor(void *);
-inline DogActor *cActor(int actorIdx) { MagScene *scene = &D_006FBD80; return &scene->m_actor[actorIdx]; }
+inline DogActor *cActor(int actorIdx) { MagScene *scene = &g_magSystem.m_scene; return &scene->m_actor[actorIdx]; }
 inline float *cGetBone(const char *name,float *mat,DogActor *actor) {
     if (!actor->m_i3r_root) ror_assert(D_002F19F0,305,D_002F1A00);
     if (!name) ror_assert(D_002F19F0,305,D_002F1A10);
@@ -91,7 +91,7 @@ extern "C" void emyOutGetPos(EmyOut *theOut, float *outPos)
     float posBuf[4];
     float mat[16];
     float *achr = (float *)g_gamMan.getACHRstat(self->m_oid);
-    cCopy(outPos, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&g_gamMan, self->m_oid)]));
+    cCopy(outPos, cGetBone(D_002F19E0, mat, &g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_oid)]));
     objGetPos((ObjStat *)achr, posBuf);
     outPos[1] = posBuf[1];
 }
@@ -102,7 +102,7 @@ extern "C" void emyOutGetTargetPos(EmyOut *theOut, float *outPos)
     float posBuf[4];
     float mat[16];
     float *achr = (float *)g_gamMan.getACHRstat(self->m_targetOid);
-    cCopy(outPos, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&g_gamMan, self->m_targetOid)]));
+    cCopy(outPos, cGetBone(D_002F19E0, mat, &g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_targetOid)]));
     objGetPos((ObjStat *)achr, posBuf);
     outPos[1] = posBuf[1];
 }
@@ -258,7 +258,7 @@ extern "C" int emyOutIsFacing(EmyOut *theOut, float fparg0, unsigned int targetO
     float mat[4][4];
     int facing = 0;
     int idx = gamGetChrID(&g_gamMan, targetOid);
-    DogActor *actor = D_006FBD80.getActor(idx);
+    DogActor *actor = g_magSystem.m_scene.getActor(idx);
     int node = actorGetNodeIndexByName(actor, bone);
     actor->vfunc17(mat, node);
     register GamMan *game PS2_REG("$4") = &g_gamMan;
@@ -270,14 +270,14 @@ extern "C" int emyOutIsFacing(EmyOut *theOut, float fparg0, unsigned int targetO
     pos1[2] = posZ;
     pos1[1] = component;
     idx = gamGetChrID(game, oid);
-    actor = D_006FBD80.getActor(idx);
+    actor = g_magSystem.m_scene.getActor(idx);
     node = actorGetNodeIndexByName(actor, bone);
     actor->vfunc17(mat, node);
     pos2[0] = mat[3][0];
     pos2[1] = mat[3][1];
     pos2[2] = mat[3][2];
     float yaw = atan2f(pos1[0] - pos2[0], pos1[2] - pos2[2]);
-    float rot = getCurRotY__8DogActor(D_006FBD80.getActor(gamGetChrID(&g_gamMan, self->m_oid)));
+    float rot = getCurRotY__8DogActor(g_magSystem.m_scene.getActor(gamGetChrID(&g_gamMan, self->m_oid)));
     float angle = ABS_F(wrap_angle(yaw - rot));
     if (angle < fparg0) {
         facing = 1;
@@ -293,7 +293,7 @@ extern "C" int func_0016768C(EmyOut *theOut, unsigned int targetOid)
     float mat[16];
 
     emyOutGetPos(theOut, pos1);
-    cCopy(pos2, cGetBone(D_002F19E0, mat, &D_006FE6A0[gamGetChrID(&g_gamMan, targetOid)]));
+    cCopy(pos2, cGetBone(D_002F19E0, mat, &g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, targetOid)]));
     SctCell *cellA = gamFindSectorAt(&g_gamMan, pos1, 0);
     SctCell *cellB = gamFindSectorAt(&g_gamMan, pos2, 0);
     if (cellA != 0) {
@@ -427,7 +427,7 @@ extern "C" void emyOutGetPosAhead(EmyOut *theOut, float *outPos, float fparg0)
 {
     EmyOutView *self = (EmyOutView *)theOut;
     float rot[4];
-    rot[1] = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, self->m_oid)]);
+    rot[1] = getCurRotY__8DogActor(&g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_oid)]);
     emyOutGetPos(theOut, outPos);
     float posX = outPos[0] + sinf(rot[1]) * fparg0;
     outPos[1] += 0.0f;
@@ -453,7 +453,7 @@ extern "C" float emyOutGetTargetAngle(EmyOut *rawArg0)
     }
     emyOutGetPos(rawArg0, selfPos);
     float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
-    rot[1] = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, self->m_targetOid) & 0xFFFF]);
+    rot[1] = getCurRotY__8DogActor(&g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_targetOid) & 0xFFFF]);
     return ABS_F(wrap_angle(yaw - rot[1]));
 }
 
@@ -471,7 +471,7 @@ extern "C" int emyPlayMotion(EmyOut *theOut, int mtnNo, int flags)
         rate = 0.016666666f;
     }
     if (taskIsAlive(&g_gamTaskMan, self->m_achr->m_mtnTaskID) == 0) {
-        float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, self->m_oid)]);
+        float angle = getCurRotY__8DogActor(&g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_oid)]);
         return (int)objPlayMotionRate(self->m_oid, mtnNo, -1, flags, rate, angle, 1);
     }
     register int result PS2_REG("$2") = (int)objPlayMotionRate(self->m_oid, mtnNo, -1, flags, rate, 32769.0f, 1);
@@ -486,7 +486,7 @@ extern "C" void emyOutPlayMotionRate(EmyOut *theOut, int mtnNo, int flags, float
         self->m_owner->m_actionDone = 0;
     }
     if (taskIsAlive(&g_gamTaskMan, self->m_achr->m_mtnTaskID) == 0) {
-        float angle = getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan, self->m_oid)]);
+        float angle = getCurRotY__8DogActor(&g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_oid)]);
         int handle = self->m_oid;
         yaw[1] = angle;
         objPlayMotionRate(handle, mtnNo, -1, flags, fparg0, angle, 1);
@@ -671,7 +671,7 @@ extern "C" void emyPlayMotionWithItem(EmyOut *theOut, int mtnArg, int flagArg)
     if (motSpeed != 0.0f) rate=motSpeed*0.016666666f;
     else rate=0.016666666f;
     if (taskIsAlive(&g_gamTaskMan,self->m_achr->m_mtnTaskID) == 0) {
-        float angle=getCurRotY__8DogActor(&D_006FE6A0[gamGetChrID(&g_gamMan,self->m_oid)]);
+        float angle=getCurRotY__8DogActor(&g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan,self->m_oid)]);
         int handle=self->m_oid;
         bSetYaw(yaw,angle);
         objPlayMotionRate(handle,motion,-1,flags,rate,angle,1);
@@ -803,13 +803,13 @@ extern "C" int emyOutSlideToTarget(EmyOut *theOut, int *outNode, int *sidePtr, i
 
     int actorIdx = gamGetChrID(&g_gamMan, self->m_targetOid);
     if (*sidePtr == 0) {
-        *outNode = actorGetNodeIndexByName(D_006FBD80.getActor(actorIdx), D_002F1C10);
+        *outNode = actorGetNodeIndexByName(g_magSystem.m_scene.getActor(actorIdx), D_002F1C10);
         rotOffset = -3.14159255f;
     } else {
-        *outNode = actorGetNodeIndexByName(D_006FBD80.getActor(actorIdx), D_002F1C18);
+        *outNode = actorGetNodeIndexByName(g_magSystem.m_scene.getActor(actorIdx), D_002F1C18);
         rotOffset = 0.0f;
     }
-    D_006FBD80.getActor(actorIdx)->vfunc17(mat, *outNode);
+    g_magSystem.m_scene.getActor(actorIdx)->vfunc17(mat, *outNode);
     (*stepCountPtr)++;
     if (*stepCountPtr == totalSteps) {
         float zero = 0.0f;
@@ -826,13 +826,13 @@ extern "C" int emyOutSlideToTarget(EmyOut *theOut, int *outNode, int *sidePtr, i
         pos[0] += delta[0] * lerp;
         pos[1] += delta[1] * lerp;
         pos[2] += delta[2] * lerp;
-        targetRot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(actorIdx));
+        targetRot[1] = getCurRotY__8DogActor(g_magSystem.m_scene.getActor(actorIdx));
         targetRot[1] = wrap_angle(targetRot[1] + rotOffset);
         int myIdx = gamGetChrID(&g_gamMan, self->m_oid);
         float zero = 0.0f;
         rot[2] = zero;
         rot[0] = zero;
-        rot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(myIdx));
+        rot[1] = getCurRotY__8DogActor(g_magSystem.m_scene.getActor(myIdx));
         float diff = wrap_angle(targetRot[1] - rot[1]);
         rot[1] = wrap_angle(rot[1] + diff * lerp);
     }
@@ -874,7 +874,7 @@ extern "C" void emyOutPutAtTarget(EmyOut *theOut, int *outNode, int *sidePtr)
         *outNode = i3rRootGetNodeIndexByName(model->m_i3r_root, name);
     }
     int node = *outNode;
-    DogActor *actor = D_006FBD80.getActor(actorIdx);
+    DogActor *actor = g_magSystem.m_scene.getActor(actorIdx);
     actor->vfunc17((float (*)[4])mat, node);
     pos[0] = mat[12];
     pos[1] = mat[13];
@@ -915,7 +915,7 @@ extern "C" void emyOutDropWeapon(EmyOut *rawArg0)
         gamClearObjFlag(&g_gamMan, heldOid, 0x04000000);
         int childIdx = gamGetChrID(&g_gamMan, heldOid) & 0xFFFF;
         g_magSystem.attachActor(childIdx, -1, 0);
-        scenePlayMotion(&D_006FBD80, childIdx, 1, 0, 0x100, heldOid, 0.016666694f);
+        scenePlayMotion(&g_magSystem.m_scene, childIdx, 1, 0, 0x100, heldOid, 0.016666694f);
         offset[0] = 0.0f;
         offset[1] = 0.0f;
         offset[2] = 0.0f;

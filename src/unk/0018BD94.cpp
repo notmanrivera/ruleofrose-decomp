@@ -17,7 +17,6 @@
 
 // asm .data/.bss: no code refers to the 0x30 bytes of .bss after g_loadedFontHdr, so nothing says which file owns them.
 extern FntDataHdr *g_loadedFontHdr;      // the loaded font of the last texture pack
-extern int D_007A34D4;
 extern "C" {
 void gamHoldNoise(GamMan *, int);
 int fntFillRect(FntCanvas *, int, int, int, int);
@@ -1493,7 +1492,7 @@ extern "C" void mnuSaveNoise(MnuRpk *)
 
 extern "C" void mnuKeepNoiseState(MnuRpk *self)
 {
-    self->m_noiseState = ~D_007A34D4 == 0;
+    self->m_noiseState = ~g_gamMan.m_noiseSaved == 0;
 }
 
 

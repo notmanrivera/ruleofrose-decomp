@@ -57,16 +57,10 @@ struct MrtOutWin : public EmyOut {
 };
 STATIC_ASSERT(sizeof(MrtOutWin) == 0x3C, MrtOutWin_size);
 
-struct MrtPadBits {
-    unsigned short m_pad : 12;
-    unsigned short m_b12 : 1;
-};
-
 extern int _vt$7MrtMain;
 extern int _vt$11MrtOutSerch;
 extern int _vt$9MrtOutAtk;
 extern int _vt$9MrtOutWin;
-extern MrtPadBits D_006E98FA;
 extern GamTaskMan g_gamTaskMan;
 
 extern "C" {

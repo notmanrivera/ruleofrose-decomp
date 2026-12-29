@@ -21,7 +21,6 @@ extern int _vt$13NorOutBrownEv;
 extern int _vt$10NorOutCoax;
 extern int _vt$10NorOutTest;
 extern EmyMemFn s_norFuncCountCallback;
-extern DogActor D_006FE6A0[];
 
 void *operator new(unsigned int size);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
@@ -376,7 +375,7 @@ extern "C" void func_00151508(NorMain *self)
     float mat[4][4];
     int actorId = ((ACHRstat *)self->m_objStat)->m_chrID;
     if (actorId >= 0) {
-        DogActor *actor = &D_006FE6A0[actorId];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[actorId];
         int idx = actor->getNodeIndexByName("p_hit");
         if (idx >= 0) {
             actor->vfunc17(mat, idx);

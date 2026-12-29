@@ -870,8 +870,8 @@ extern "C" void fshAtkHitBoth(FshOutAtk *self)
 
     if ((g_magSystem.getPcState() != 9) && (self->m_pcHitCount < 2)) {
         target = 0;
-        if (D_007A3350 != 0) {
-            target = (void *)D_007A3350->m_oid;
+        if (g_gamMan.m_pc != 0) {
+            target = (void *)g_gamMan.m_pc->m_oid;
         }
         target2 = target;
         if (fshAtkReaches(self, 0, target2) != 0) {
@@ -882,8 +882,8 @@ extern "C" void fshAtkHitBoth(FshOutAtk *self)
     }
     if ((bwnIsInDamage() == 0) && (self->m_dogHitCount < 2)) {
         target2 = 0;
-        if (D_007A3354 != 0) {
-            target2 = (void *)D_007A3354->m_oid;
+        if (g_gamMan.m_dog != 0) {
+            target2 = (void *)g_gamMan.m_dog->m_oid;
         }
         if (fshAtkReaches(self, 1, target2) != 0) {
             self->m_dogHitCount = self->m_dogHitCount + 1;
@@ -916,7 +916,7 @@ extern "C" int fshAtkReaches(FshOutAtk *self, int theUseMat, void *theTarget)
     const char *nodeName = "Bip01 Spine1";
     GamMan *game = &g_gamMan;
     int chrNo = gamGetChrID(game, (unsigned int)theTarget);
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     DogActor *actor = &scene->m_actor[chrNo];
     int node = actor->getNodeIndexByName(nodeName);
     int hit1 = 0;
@@ -1401,7 +1401,7 @@ void FshOutDead::enter()
         param.m_kind = 3;
         param.m_delay = 0;
     }
-    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
+    effSpawn(g_magSystem.m_scene.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&g_gamMan, self->m_id, 0x40);
     gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);

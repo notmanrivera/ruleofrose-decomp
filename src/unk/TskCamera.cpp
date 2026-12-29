@@ -4,7 +4,6 @@
 #include "sdk/libvu0.h"
 #include "bed/bedmemory.h"
 #include "game/gamstat.h"
-extern MagScene D_006FBD80;
 extern "C" int rand(void);
 
 struct TskCameraParam0 {
@@ -161,7 +160,7 @@ extern "C" void cameraShootTwo(TskCamera *, void *rawParam)
         sceVu0AddVector(camPos, camPos, workVec);
     }
 
-    DogEntityEx *sound = (DogEntityEx *)D_006FBD80.getCamera();
+    DogEntityEx *sound = (DogEntityEx *)g_magSystem.m_scene.getCamera();
     sound->setPos(camPos);
     camRot[1] = atan2f(lookVec[0], lookVec[2]);
     sound->setRot(camRot);
@@ -217,7 +216,7 @@ extern "C" int cameraLookStep(TskCamera *self)
     sceVu0AddVector(vecA, self->m_vec20.f, &self->m_lookAngles[3]);
     sceVu0AddVector(vecA, vecA, self->m_vec80.f);
 
-    DogEntityEx *sound = (DogEntityEx *)D_006FBD80.getCamera();
+    DogEntityEx *sound = (DogEntityEx *)g_magSystem.m_scene.getCamera();
     sound->m_rot.m_x = vecA[0];
     sound->m_rot.m_y = vecA[1];
     sound->m_rot.m_z = vecA[2];

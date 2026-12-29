@@ -113,7 +113,7 @@ extern "C" void mtnMoveInit(TskMtnMove *self, int chrNo, int mtnNo, int blendFla
             rot[2] = sceneActor->m_rot.m_z;
             self->m_yaw = rot[1];
         }
-        DogActor *globalActor = &D_006FE6A0[self->m_chrID];
+        DogActor *globalActor = &g_magSystem.m_scene.m_actor[self->m_chrID];
         rot[0] = globalActor->m_rot.m_x;
         rot[1] = globalActor->m_rot.m_y;
         rot[2] = globalActor->m_rot.m_z;
@@ -153,8 +153,8 @@ void TskMtnMove::pause(bool paused)
     float motSpeed;
     int oid = 0;
 
-    if (D_007A3350 != 0) {
-        oid = D_007A3350->m_oid;
+    if (g_gamMan.m_pc != 0) {
+        oid = g_gamMan.m_pc->m_oid;
     }
     if (m_oid == oid) {
         return;
@@ -234,7 +234,7 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
 {
     float turnDelta;
     TskVec4 zeroMove;
-    register MagScene *scene PS2_REG("$16") = &D_006FBD80;
+    register MagScene *scene PS2_REG("$16") = &g_magSystem.m_scene;
 
     memset(&zeroMove, 0, sizeof(zeroMove));
     float time = scene->m_actor[self->m_chrID].getMotionFrame120();
@@ -284,7 +284,7 @@ extern "C" int mtnMoveTravelHit(TskMtnMove *self)
 
 int TskMtnMove::isMotionDone()
 {
-    return D_006FE6A0[m_chrID].isMotionRunning() == 0;
+    return g_magSystem.m_scene.m_actor[m_chrID].isMotionRunning() == 0;
 }
 
 extern "C" int func_001E8FBC()
@@ -353,8 +353,8 @@ void TskMtnMove2::pause(bool paused)
     float motSpeed;
     int oid = 0;
 
-    if (D_007A3350 != 0) {
-        oid = D_007A3350->m_oid;
+    if (g_gamMan.m_pc != 0) {
+        oid = g_gamMan.m_pc->m_oid;
     }
     if (m_oid == oid) {
         return;

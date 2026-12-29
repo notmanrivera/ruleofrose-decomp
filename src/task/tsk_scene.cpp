@@ -38,7 +38,6 @@ extern "C" int fileGetSize(const char *);
 #ifdef ROR_ENHANCE
 #include "enhance.h"
 #endif
-extern MagScene D_006FBD80;
 void printFreeMem();                    // unk/TskCamera.cpp
 extern "C" void sceneRemoveActor(MagScene *, int);
 static inline MagScene *getMagScene(MagSystem *sys) { return &sys->m_scene; }
@@ -152,7 +151,7 @@ struct ScenePos {
 extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
 {
     ScenePlayCmd *cmd = &self->m_cmds[self->m_cmdIdx];
-    DogActor *actor = D_006FBD80.getActor(self->m_actorNo);
+    DogActor *actor = g_magSystem.m_scene.getActor(self->m_actorNo);
     switch (cmd->m_cmd) {
     case 2:
         actor->setInterpolation(cmd->m_interp);
@@ -161,11 +160,11 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         break;
     case 1: {
         ScenePos pos = { cmd->m_pos[0], cmd->m_pos[1], cmd->m_pos[2], 0.0f };
-        D_006FBD80.getActor(self->m_actorNo)->setPos(&pos.x);
+        g_magSystem.m_scene.getActor(self->m_actorNo)->setPos(&pos.x);
         float rotY = cmd->m_rotY;
         int actorNo = self->m_actorNo;
         angleNormalize(rotY);
-        DogActor *rotActor = D_006FBD80.getActor(actorNo);
+        DogActor *rotActor = g_magSystem.m_scene.getActor(actorNo);
         float rot[4];
         float *rotVec = rot;
         rotVec[0] = rotActor->m_rot.m_x;
@@ -219,13 +218,13 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
         if (self->m_oid != -1) {
             gamShowHeld(&g_gamMan, self->m_oid);
         }
-        setMagSceneActorHide(D_006FBD80, self->m_actorNo, false);
+        setMagSceneActorHide(g_magSystem.m_scene, self->m_actorNo, false);
         break;
     case 9:
         if (self->m_oid != -1 && ((self->m_oid >> 23) & 0x1F) == 0) {
             gamFindGrabbers(&g_gamMan);
         }
-        setMagSceneActorHide(D_006FBD80, self->m_actorNo, true);
+        setMagSceneActorHide(g_magSystem.m_scene, self->m_actorNo, true);
         break;
     case 5:
         if (theSkip == 0) {
@@ -243,13 +242,13 @@ extern "C" int sceneSingleRunCmd(ScenePlaySingle *self, int theSkip)
 
 extern "C" void sceneSingleMoveByMotion(ScenePlaySingle *self)
 {
-    DogActor *actor = D_006FBD80.getActor(self->m_actorNo);
+    DogActor *actor = g_magSystem.m_scene.getActor(self->m_actorNo);
     float turn = 0.0f;
     DogVector move;
     move.m_y = move.m_z = 0.0f;
     DogVector abs;
     float mtnFrame = actor->getMotionFrame120();
-    actor->getAuxMove(mtnFrame, mtnFrame + 2.0f * (sceneGetMotionSpeed(&D_006FBD80, self->m_actorNo) * 60.0f), move, &turn, &abs);
+    actor->getAuxMove(mtnFrame, mtnFrame + 2.0f * (sceneGetMotionSpeed(&g_magSystem.m_scene, self->m_actorNo) * 60.0f), move, &turn, &abs);
     float baseYaw = actor->m_base_rot.m_y;
     move.m_y = 0.0f;
     move.m_w = 1.0f;
@@ -302,7 +301,7 @@ void ScenePlay::term()
     }
     self->m_trackNum = 0;
     if (self->m_camera_eff_id != -1) {
-        effManRemove((EffMan *)(getEffMan(&D_006FBD80)), self->m_camera_eff_id);
+        effManRemove((EffMan *)(getEffMan(&g_magSystem.m_scene)), self->m_camera_eff_id);
         self->m_camera_eff_id = -1;
     }
     displayShowMessage(&self->m_displayMessage, -1, 0);
@@ -530,7 +529,7 @@ extern "C" int scenePlayStart(const char *theName, int *theOids, int theCamera)
             } else {
                 actor = gamGetChrID(&g_gamMan, *theOids);
             }
-            setMagSceneActorHide(D_006FBD80, actor, false);
+            setMagSceneActorHide(g_magSystem.m_scene, actor, false);
             chunkRewind(&data);
             if (chunkFind(&data, "data")) {
                 cmd = (ScenePlayCmd *)chunkGetData(&data);
@@ -583,7 +582,7 @@ extern "C" int scenePlayStart(const char *theName, int *theOids, int theCamera)
         param.m_delay = 0;
         param.m_kind = 0xD;
         param.m_animPtr = pack.getFileTop(1);
-        play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
+        play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&g_magSystem.m_scene), (Eff0Arg *)&param);
         if (pack.getNumFile() >= 3) {
             void *focus = pack.getFileTop(2);
             int size = pack.getFileSize(2);
@@ -615,7 +614,7 @@ extern "C" void scenePlayStartCamera(const char *theName)
     param.m_kind = 0xD;
     param.m_delay = 0;
     param.m_animPtr = pack.getFileTop(1);
-    play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&D_006FBD80), (Eff0Arg *)&param);
+    play->m_camera_eff_id = effSpawn((EffMan *)getEffMan(&g_magSystem.m_scene), (Eff0Arg *)&param);
     scenePlaySetName(play, theName);
     taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)play, 0, seqEvtTaskID(&g_gamMan), 0x11);
     chunkDtor(&chunk, 2);

@@ -1,11 +1,11 @@
 // unk/00216690.cpp: node queries for the debug tools, and one more copy of
 // the assert handler.
 #include "ror.h"
+#include "mag/magsystem.h"
 #include "mag/magscene.h"
 
 extern "C" int scePrintf(const char *, ...);
-extern MagScene D_006FBD80;
-static inline MagScene *getScene() { return &D_006FBD80; }
+static inline MagScene *getScene() { return &g_magSystem.m_scene; }
 
 extern "C" int dbgGetNumNode(int, int theCharaID)
 {

@@ -27,13 +27,11 @@ extern char D_007B4E48[];
 extern EventEntry64 g_dbgEventEntries[0x28];
 extern int g_dbgEntryTimers[0x28];
 extern int g_dbgEntryAlpha[0x28];
-extern int D_007A3208;
 extern BedMemory g_bedMemory;
-extern MagScene D_006FBD80;
-extern DogActor D_006FE6A0[];
 extern int g_dbgFullBrightOn;
 extern "C" void sceneSetFarClip(MagScene *scene, float fparg0);
 extern "C" void dbgStep(EventTestTask *self);
+extern int D_006FE038;
 extern "C" void dbgMenu(EventTestTask *self);
 extern "C" int gamGetMapNo(GamMan *);
 extern "C" int bwnIsAuto();
@@ -221,7 +219,7 @@ extern "C" void dbgStep(EventTestTask *self)
                     (double)(pcRot[1] * 180.0f) / 3.14159265358979323846);
 
                 if (g_gamMan.getDogChrNo() >= 0) {
-                    DogActor *dog = &D_006FE6A0[g_gamMan.getDogChrNo()];
+                    DogActor *dog = &g_magSystem.m_scene.m_actor[g_gamMan.getDogChrNo()];
                     float dogPos[4] __attribute__((aligned(16)));
                     float dogRot[4] __attribute__((aligned(16)));
                     copyEntityPos(dogPos, dog);
@@ -275,7 +273,7 @@ extern "C" void dbgStep(EventTestTask *self)
             }
             {
                 float camRot[4] __attribute__((aligned(16)));
-                DogEntityEx *cam = scGetSoundTransform(&D_006FBD80);
+                DogEntityEx *cam = scGetSoundTransform(&g_magSystem.m_scene);
                 copyEntityRot(camRot, cam);
                 float camYaw = camRot[1];
                 sinf(camYaw);
@@ -285,7 +283,7 @@ extern "C" void dbgStep(EventTestTask *self)
     }
 
     if (g_eventTestPageMode > 0) {
-        bool stopped = D_007A3208 < 0;
+        bool stopped = (int)g_gamMan.m_sysFlg < 0;
         if (!stopped) {
             sprintf(buf, "%5d", g_gamSysWork->m_storyStep);
             sprintf(buf, "%s", D_007B4E48);
@@ -304,10 +302,8 @@ extern "C" void gamTakeItem(GamMan *, unsigned short, int);
 extern "C" void dbgDrawCursor(EventTestTask *self, int cursorY);
 extern "C" void func_00217CAC(EventTestTask *self, int scrollTop, int pageSize, int totalCount);
 extern "C" int dbgMoveCursor(EventTestTask *self, int itemCount, int pageSize);
-extern int D_007A3210;
 extern int g_dbgSepiaOff;
 extern int s_dbgJumpChapters[];
-extern int D_006FE038;
 // The release build keeps the debug text but not the drawing of it.
 static inline void dbgPrint(const char *) {}
 
@@ -333,7 +329,7 @@ extern "C" void dbgMenu(EventTestTask *self)
             char buf[0x40];
             switch (self->m_cursor) {
             case 0: {
-                sprintf(buf, "data/seq/w%03d/DBGFLAG.BIN", D_007A3210);
+                sprintf(buf, "data/seq/w%03d/DBGFLAG.BIN", g_gamMan.m_chapter);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
                 self->m_binHdr = hdr;
                 self->m_entries = (DbgBinEntry *)(hdr + 1);
@@ -344,7 +340,7 @@ extern "C" void dbgMenu(EventTestTask *self)
                 break;
             }
             case 1: {
-                sprintf(buf, "data/seq/w%03d/DBGSTEP.BIN", D_007A3210);
+                sprintf(buf, "data/seq/w%03d/DBGSTEP.BIN", g_gamMan.m_chapter);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
                 self->m_binHdr = hdr;
                 self->m_entries = (DbgBinEntry *)(hdr + 1);
@@ -374,7 +370,7 @@ extern "C" void dbgMenu(EventTestTask *self)
                 self->m_menuMode = 4;
                 break;
             case 5: {
-                sprintf(buf, "data/seq/w%03d/DBGAREA.BIN", D_007A3210);
+                sprintf(buf, "data/seq/w%03d/DBGAREA.BIN", g_gamMan.m_chapter);
                 DbgBinHeader *hdr = (DbgBinHeader *)nagaLoadFile(buf);
                 self->m_binHdr = hdr;
                 self->m_entries = (DbgBinEntry *)(hdr + 1);

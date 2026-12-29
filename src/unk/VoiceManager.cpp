@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "mag/magsystem.h"
 #include "game/gamman.h"
 #include "game/gamsnd.h"
 #include "unk/SeManager.h"
@@ -9,7 +10,6 @@ extern int _vt$12VoiceManager;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 
 #include "dog/dogactor.h"
-extern DogActor D_006FE6A0[];
 extern float g_seActorFallbackPos[];
 extern const char D_002FE7D8[];
 extern const char D_002FE7E0[];
@@ -28,7 +28,7 @@ extern "C" void sePlayAtActor(SeManager *self, int seId, int actorNo, int timer)
     register int one PS2_REG("$9") = 1;
     float mat[4][4];
     float *pos;
-    DogActor *actor = &D_006FE6A0[actorNo];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[actorNo];
 
     self->m_entries[self->m_count].m_id = seId;
     self->m_entries[self->m_count].m_actorNo = actorNo;
@@ -118,7 +118,6 @@ extern "C" void dtor_12VoiceManager(VoiceManager *self, int theFlags)
 }
 
 #include "dog/dogactor.h"
-extern DogActor D_006FE6A0[];
 extern float g_seActorFallbackPos[];
 extern const char D_002FE7D8[];
 extern const char D_002FE7E0[];
@@ -138,7 +137,7 @@ extern "C" void voicePlayAtActor(VoiceManager *self, int streamId, int actorNo, 
     float mat[4][4];
     float *pos;
 
-    DogActor *actor = &D_006FE6A0[actorNo];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[actorNo];
     self->m_timer = timer;
     self->m_id = streamId;
     *(int *)g_gamMan.m_snd = one;

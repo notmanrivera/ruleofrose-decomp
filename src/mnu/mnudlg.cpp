@@ -164,7 +164,6 @@ extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
 extern "C" int s2dMesResetColor(S2dMes *, int);
 extern "C" int s2dMesClearFlag2(S2dMes *, int);
 extern "C" void sceneGetWindowCharH(MagScene *, int, int *);
-extern MagScene D_006FBD80;
 
 extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad)
 {
@@ -188,7 +187,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad)
             int *pitch = &self->m_pitch;
             sceneGetWindowCharH(scene, self->m_winId, pitch);
             *pitch = 0x12;
-            S2dMes *mes = D_006FBD80.getS2dMes();
+            S2dMes *mes = g_magSystem.m_scene.getS2dMes();
             s2dMesSetOffset(mes, 1, self->m_winX << 4, self->m_winY << 4);
             s2dMesSetPos(mes, 1, 0, 0);
             s2dMesClearFlag2(mes, 1);
@@ -202,13 +201,13 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad)
         break;
     case 3:
         system->setWindowRect(self->m_winId, self->m_winX, self->m_winY, self->m_winZ, 0x200, 0x100);
-        s2dMesSetOffset(D_006FBD80.getS2dMes(), 1, self->m_winX << 4, self->m_winY << 4);
+        s2dMesSetOffset(g_magSystem.m_scene.getS2dMes(), 1, self->m_winX << 4, self->m_winY << 4);
         break;
     case 4: {
         MagScene *scene = &system->m_scene;
         sceneHideWindow(scene, self->m_winId, 1);
         sceneCloseWindow(scene, self->m_winId);
-        S2dMes *mes = D_006FBD80.getS2dMes();
+        S2dMes *mes = g_magSystem.m_scene.getS2dMes();
         s2dMesSetShown(mes, 1, 0);
         s2dMesSetAnimated(mes, 1, 0);
         self->m_subStep = 1;
@@ -304,7 +303,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad)
                         if (optIdx == lines.m_cursor[menu]) {
                             show = g_dlgCursorLit != 0;
                             color = 0;
-                            s2dMesSetPos(D_006FBD80.getS2dMes(), 1, 0, (self->m_pitch * optIdx) << 4);
+                            s2dMesSetPos(g_magSystem.m_scene.getS2dMes(), 1, 0, (self->m_pitch * optIdx) << 4);
                         }
                         if (show == 1) {
                             system->drawWindowText(self->m_winId, 0x20, self->m_pitch * optIdx, (int)lines.getLine(i), color);
@@ -324,7 +323,7 @@ extern "C" int mnuSelectRunChoice(MnuSub104 *self, const BedPad *thePad)
                         if (i == lines.m_cursor[menu]) {
                             show = g_dlgCursorLit != 0;
                             color = 0;
-                            s2dMesSetPos(D_006FBD80.getS2dMes(), 1, x << 4, 0);
+                            s2dMesSetPos(g_magSystem.m_scene.getS2dMes(), 1, x << 4, 0);
                         }
                         if (show == 1) {
                             system->drawWindowText(self->m_winId, x + 0x20, 0, (int)lines.getLine(i), color);

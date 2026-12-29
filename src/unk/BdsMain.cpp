@@ -28,7 +28,6 @@ struct BdsOutDead : EmyOut {
     int exec();
     void exit();
 };
-extern MagScene D_006FBD80;
 extern int _vt$10BdsOutWalk;
 extern int _vt$12BdsOutSearch;
 extern int _vt$9BdsOutAtk;
@@ -324,7 +323,7 @@ extern "C" int bdsCheckNear(BdsMain *self)
     void *obj;
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
-    obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
+    obj = (g_gamMan.m_pc != 0) ? (void *)g_gamMan.m_pc->m_oid : 0;
     return emyIsNearAhead(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
 }
 
@@ -647,7 +646,7 @@ int BdsOutAtk::exec()
         self->m_atkFrame++;
         if ((float)BdsInRange(self->m_atkFrame, 0xC, 0x10) != 0.0f) {
             if (self->m_hitPc == 0 && g_magSystem.getPcState() != 9) {
-                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                register unsigned int pcOid PS2_REG("$6") = (g_gamMan.m_pc != 0) ? g_gamMan.m_pc->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_hitPc = 1;
@@ -656,7 +655,7 @@ int BdsOutAtk::exec()
                 }
             }
             if (self->m_hitDog == 0 && g_magSystem.getBwnState() != 0xA && g_magSystem.getBwnState() != 0xD) {
-                register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                register unsigned int dogOid PS2_REG("$6") = (g_gamMan.m_dog != 0) ? g_gamMan.m_dog->m_oid : 0;
                 unsigned int target = dogOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, dogOid, 20.0f) != 0) {
                     self->m_hitDog = 1;
@@ -675,7 +674,7 @@ int BdsOutAtk::exec()
             (float)BdsInRange(self->m_atkFrame, 0x20, 0x23) != 0.0f ||
             (float)BdsInRange(self->m_atkFrame, 0x35, 0x38) != 0.0f) {
             if (self->m_hitPc == 0 && g_magSystem.getPcState() != 9) {
-                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                register unsigned int pcOid PS2_REG("$6") = (g_gamMan.m_pc != 0) ? g_gamMan.m_pc->m_oid : 0;
                 unsigned int target = pcOid;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, pcOid, 20.0f) != 0) {
                     self->m_hitPc = 1;
@@ -684,7 +683,7 @@ int BdsOutAtk::exec()
                 }
             }
             if (self->m_hitDog == 0 && g_magSystem.getBwnState() != 0xA && g_magSystem.getBwnState() != 0xD) {
-                unsigned int target = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                unsigned int target = (g_gamMan.m_dog != 0) ? g_gamMan.m_dog->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, target, 20.0f) != 0) {
                     self->m_hitDog = 1;
                     damageHit(0xBU, self->m_id, 0, 0, 0x1E, target, 0);
@@ -767,7 +766,7 @@ void BdsOutDead::enter()
     param.m_pos.w = 0;
     param.m_rot[1] = 0.0f;
     param.m_delay = 0;
-    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
+    effSpawn(g_magSystem.m_scene.getEffMan(), (Eff0Arg *)&param);
     self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x40);
     gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x10000000);

@@ -14,13 +14,10 @@ extern int g_scrNextStackSlot;
 extern int (*g_scrOpcodeTable[64])(unsigned, unsigned, unsigned, unsigned);
 extern int (*g_scrSpecialOpTable[64])(unsigned, unsigned, unsigned, unsigned);
 extern ScrBlock780 *g_scrSlotStacks[];
-extern int D_007A3210;
 extern ScrCtxNode *g_scrCurCtxNode;
 extern ScrCtxNode *g_scrEndCtxNode;
 extern int g_scrVmFpr;
 extern ScrVmRegs g_scrVmRegs;
-extern int D_007B4770;
-extern int D_007B477C;
 extern int g_scrVmPc;
 extern int g_scrVmHi;
 extern int g_scrVmLo;
@@ -700,7 +697,7 @@ extern "C" void vmOpJal(int rs, int rt, unsigned int targetIdx)
 {
     int target = ((targetIdx * 4) & 0x03FFFFFF) | JUMP_TOP((*(int *)&g_scrVmPc) & 0xF0000000) | 0x80000000;
 
-    (*(int *)&D_007B477C) = ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8168;
+    g_scrVmRegs.m_rest[2] = ((*(int *)&g_scrVmPc) - (*(int *)&g_scrCodeBase)) + 0x8168;
     (*(int *)&g_scrDelayBranchTarget) = target;
 }
 
@@ -1934,7 +1931,7 @@ extern "C" void scrRestoreSaved(ScrMan *self)
             *(ScrBlock80 *)&g_scrVmRegs = inner->m_savedRegs;
         }
         if (self->m_savedCtx->m_savedStack != 0) {
-            **(ScrBlock780 **)&D_007B4770 = *self->m_savedCtx->m_savedStack;
+            *g_scrVmRegs.m_stackBuf = *self->m_savedCtx->m_savedStack;
         }
     }
     self->m_savedCtx = 0;
@@ -1947,7 +1944,7 @@ extern "C" void scrRestoreThread(ScrMan *)
         *(ScrBlock80 *)&g_scrVmRegs = obj->m_ctx.m_savedRegs;
     }
     if ((*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_savedStack != 0) {
-        **(ScrBlock780 **)&D_007B4770 = *(*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_savedStack;
+        *g_scrVmRegs.m_stackBuf = *(*(ScrCtxNode **)&g_scrCurCtxNode)->m_ctx.m_savedStack;
     }
 }
 
@@ -2087,7 +2084,7 @@ extern "C" int vmRun(int pcInt)
 extern "C" int scrSaveVarsA(ScrMan *self, ScrBlock544 *outSave)
 {
     ScrVarBufAW *source = (ScrVarBufAW *)self->m_varBufA;
-    int lang = D_007A3210;
+    int lang = g_gamMan.m_chapter;
     if ((unsigned)(lang - 1) >= 13) lang = 9;
     ScrVarSaveAW block = *(ScrVarSaveAW *)source;
     block.m_part = source->m_lang[lang - 1];
@@ -2098,7 +2095,7 @@ extern "C" int scrSaveVarsA(ScrMan *self, ScrBlock544 *outSave)
 extern "C" int scrSaveVarsB(ScrMan *self, ScrVarSaveB *outSave)
 {
     ScrVarBufB *source = (ScrVarBufB *)self->m_varBufB;
-    int lang = D_007A3210;
+    int lang = g_gamMan.m_chapter;
     if ((unsigned)(lang - 1) >= 13) lang = 9;
     ScrVarSaveB block = *(ScrVarSaveB *)source;
     *(ScrBlock40W *)&block.m_part = *(ScrBlock40W *)(((lang * 0x200 + 0x1900) >> 3) + (long)source->m_bytes);
@@ -2108,7 +2105,7 @@ extern "C" int scrSaveVarsB(ScrMan *self, ScrVarSaveB *outSave)
 
 extern "C" int scrLoadVarsA(ScrMan *self, ScrVarSaveA *save)
 {
-    int lang = D_007A3210;
+    int lang = g_gamMan.m_chapter;
     if (lang < 1 || lang > 13) {
         lang = 9;
     }
@@ -2119,7 +2116,7 @@ extern "C" int scrLoadVarsA(ScrMan *self, ScrVarSaveA *save)
 
 extern "C" int scrLoadVarsB(ScrMan *self, ScrVarSaveB *save)
 {
-    int lang = D_007A3210;
+    int lang = g_gamMan.m_chapter;
     if (lang < 1 || lang > 13) {
         lang = 9;
     }

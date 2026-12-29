@@ -17,7 +17,7 @@ extern const unsigned int kPartsUid[3][5];
 
 extern "C" int attackBody(TskEnemyAct *self)
 {
-    DogActor *actor = &D_006FE6A0[self->m_chrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[self->m_chrID];
     switch (self->m_step) {
     case 0:
         emyPlaySound(self->m_oid, 0xB);
@@ -72,7 +72,7 @@ extern "C" int attackBody(TskEnemyAct *self)
 
 extern "C" int attackWeapon(TskEnemyAct *self)
 {
-    DogActor *actor = &D_006FE6A0[self->m_chrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[self->m_chrID];
     switch (self->m_step) {
     case 0:
         emyPlaySound(self->m_oid, 0xB);
@@ -145,7 +145,7 @@ extern "C" int attackThrow(TskEnemyAct *self)
     float offset[4];
     TskEnemyThrowParam motion;
     TskEnemyThrowParam temp;
-    DogActor *actor = D_006FBD80.getActor(self->m_chrID);
+    DogActor *actor = g_magSystem.m_scene.getActor(self->m_chrID);
     switch (self->m_step) {
     case 0:
         emyPlaySound(self->m_oid, 0xB);
@@ -158,11 +158,11 @@ extern "C" int attackThrow(TskEnemyAct *self)
             int index = gamGetChrID(&g_gamMan, self->m_itemOid);
             g_magSystem.attachActor(index, -1, 0);
             gamGetRot(&g_gamMan, self->m_oid, rot);
-            int bone = D_006FBD80.getActor(self->m_chrID)->getNodeIndexByName("p_hn_r");
+            int bone = g_magSystem.m_scene.getActor(self->m_chrID)->getNodeIndexByName("p_hn_r");
             offset[0] = 0.0f;
             offset[1] = 0.0f;
             offset[2] = 0.0f;
-            D_006FBD80.getActor(self->m_chrID)->vfunc17(mtx, bone);
+            g_magSystem.m_scene.getActor(self->m_chrID)->vfunc17(mtx, bone);
             pos[0] = mtx[3][0] + offset[0];
             pos[1] = mtx[3][1] + offset[1];
             pos[2] = mtx[3][2] + offset[2];
@@ -179,7 +179,7 @@ extern "C" int attackThrow(TskEnemyAct *self)
             temp.m_v[1] = velY;
             motion = temp;
             gamSetRot(&g_gamMan, self->m_itemOid, rot);
-            sceneChangeMotion(&D_006FBD80, index, 1, 0, 0, 0, 0.016666695f);
+            sceneChangeMotion(&g_magSystem.m_scene, index, 1, 0, 0, 0, 0.016666695f);
             CmnITask *task = new TskMovePhysic(self->m_itemOid, &motion);
             taskAdd(&g_gamTaskMan, 1, -1, 1, 0, task, 0, 0, 1);
             self->m_step = 20;
@@ -206,7 +206,7 @@ extern "C" int damagePickFallBack(TskEnemyAct *self)
 {
     float pos0[4];
     float pos1[4];
-    float baseYaw = D_006FE6A0[self->m_chrID].getCurRotY();
+    float baseYaw = g_magSystem.m_scene.m_actor[self->m_chrID].getCurRotY();
     objGetPos(self->m_obj, pos0);
     for (int i = 0; i < 3; i++) {
         float yaw = baseYaw - kBackYaw[i];
@@ -233,7 +233,7 @@ extern "C" int damagePickFallForward(TskEnemyAct *self)
 {
     float pos0[4];
     float pos1[4];
-    float baseYaw = D_006FE6A0[self->m_chrID].getCurRotY();
+    float baseYaw = g_magSystem.m_scene.m_actor[self->m_chrID].getCurRotY();
     objGetPos(self->m_obj, pos0);
     for (int i = 0; i < 3; i++) {
         float yaw = baseYaw - kFrontYaw[i];
@@ -471,7 +471,7 @@ extern "C" void enemyDropWeapon(ACHRstat *obj, unsigned int ownerOid, int chrId,
             }
         }
         if (partUid == 0xBC3 || drop != 0) {
-            DogActor *actor = &D_006FE6A0[chrId];
+            DogActor *actor = &g_magSystem.m_scene.m_actor[chrId];
             int bone = actor->getNodeIndexByName("p_hn_r");
             offset[0] = 0.0f;
             offset[1] = 0.0f;
@@ -532,23 +532,23 @@ extern "C" void enemyLoseLimb(TskEnemyAct *self, ACHRstat *obj, int limbMask)
 
     switch (limbMask) {
     case 1:
-        bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 Neck");
+        bone = g_magSystem.m_scene.getActor(chrID)->getNodeIndexByName("Bip01 Neck");
         uid = kPartsUid[enemyType][0];
         break;
     case 2:
-        bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 R UpperArm");
+        bone = g_magSystem.m_scene.getActor(chrID)->getNodeIndexByName("Bip01 R UpperArm");
         uid = kPartsUid[enemyType][1];
         break;
     case 4:
-        bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 L UpperArm");
+        bone = g_magSystem.m_scene.getActor(chrID)->getNodeIndexByName("Bip01 L UpperArm");
         uid = kPartsUid[enemyType][2];
         break;
     case 8:
-        bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 R Thigh");
+        bone = g_magSystem.m_scene.getActor(chrID)->getNodeIndexByName("Bip01 R Thigh");
         uid = kPartsUid[enemyType][3];
         break;
     case 16:
-        bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 L Thigh");
+        bone = g_magSystem.m_scene.getActor(chrID)->getNodeIndexByName("Bip01 L Thigh");
         uid = kPartsUid[enemyType][4];
         break;
     }
@@ -557,17 +557,17 @@ extern "C" void enemyLoseLimb(TskEnemyAct *self, ACHRstat *obj, int limbMask)
     objGetRot(obj, rot);
     enemyDropWeapon(obj, self->m_oid, chrID, uid, self->m_flags);
 
-    self->m_actor = D_006FBD80.getActor(chrID);
+    self->m_actor = g_magSystem.m_scene.getActor(chrID);
     switch (limbMask) {
     case 1:
     case 2:
     case 4:
         break;
     case 8:
-        bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 R Thigh");
+        bone = g_magSystem.m_scene.getActor(chrID)->getNodeIndexByName("Bip01 R Thigh");
         break;
     case 16:
-        bone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01 L Thigh");
+        bone = g_magSystem.m_scene.getActor(chrID)->getNodeIndexByName("Bip01 L Thigh");
         break;
     }
     self->m_boneIdx = bone;
@@ -579,7 +579,7 @@ extern "C" void enemyLoseLimb(TskEnemyAct *self, ACHRstat *obj, int limbMask)
     efx.m_dir = self->m_sprayDir;
     efx.m_scale = 1.0f;
     efx.m_duration = 0x2D;
-    effSpawn(D_006FBD80.getEffMan(), &efx);
+    effSpawn(g_magSystem.m_scene.getEffMan(), &efx);
 
     if (obj->hasDamageFlag(8)) {
         if (obj->hasDamageFlag(0x10)) {
@@ -589,8 +589,8 @@ extern "C" void enemyLoseLimb(TskEnemyAct *self, ACHRstat *obj, int limbMask)
                 efx2.m_unk04 = 4;
                 efx2.m_kind = 4;
                 efx2.m_delay = 0;
-                int rootBone = D_006FBD80.getActor(chrID)->getNodeIndexByName("Bip01");
-                D_006FBD80.getActor(chrID)->vfunc17(mtx2, rootBone);
+                int rootBone = g_magSystem.m_scene.getActor(chrID)->getNodeIndexByName("Bip01");
+                g_magSystem.m_scene.getActor(chrID)->vfunc17(mtx2, rootBone);
                 efx2.m_10 = mtx2[3];
                 efx2.m_14 = kDownDir;
                 efx2.m_18 = utlRandFloat(5.0f, 15.0f);
@@ -602,7 +602,7 @@ extern "C" void enemyLoseLimb(TskEnemyAct *self, ACHRstat *obj, int limbMask)
     {
         float offset[4];
         float mtx[4][4];
-        DogActor *actor = D_006FBD80.getActor(chrID);
+        DogActor *actor = g_magSystem.m_scene.getActor(chrID);
         actor->setNodeScale(bone, 0.0f);
         offset[0] = 0.0f;
         offset[1] = 0.0f;
@@ -705,7 +705,7 @@ extern "C" int attackClaw(TskEnemyAct *self)
         float rot[3];
         unsigned int oid = self->m_oid;
         int mtnNo = self->m_mtnNo;
-        getActorRot(&D_006FE6A0[self->m_chrID], rot);
+        getActorRot(&g_magSystem.m_scene.m_actor[self->m_chrID], rot);
         objPlayMotion(oid, mtnNo, -1, 0, 0, 1.0f / 60.0f, rot[1]);
         self->m_timer = 0;
         self->m_step = 1;
@@ -756,7 +756,7 @@ extern "C" int attackVomit(TskEnemyAct *self)
         float rot[3];
         unsigned int oid = self->m_oid;
         int mtnNo = self->m_mtnNo;
-        getActorRot(&D_006FE6A0[self->m_chrID], rot);
+        getActorRot(&g_magSystem.m_scene.m_actor[self->m_chrID], rot);
         objPlayMotion(oid, mtnNo, -1, 0, 0, 1.0f / 60.0f, rot[1]);
         self->m_timer = 0;
         self->m_step = 1;
@@ -803,7 +803,7 @@ extern "C" int attackVomit2(TskEnemyAct *self)
         float rot[3];
         unsigned int oid = self->m_oid;
         int mtnNo = self->m_mtnNo;
-        getActorRot(&D_006FE6A0[self->m_chrID], rot);
+        getActorRot(&g_magSystem.m_scene.m_actor[self->m_chrID], rot);
         objPlayMotion(oid, mtnNo, -1, 0, 0, 1.0f / 60.0f, rot[1]);
         self->m_timer = 0;
         self->m_step = 1;
@@ -928,7 +928,7 @@ block_6:
 
 extern "C" int attackWeapon2(TskEnemyAct *self)
 {
-    DogActor *actor = &D_006FE6A0[self->m_chrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[self->m_chrID];
     switch (self->m_step) {
     case 0:
         emyPlaySound(self->m_oid, 0x13);

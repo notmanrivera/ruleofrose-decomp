@@ -240,7 +240,6 @@ extern char *s_msgWideDigitGlyphs[];
 
 
 extern const char D_002F7200[];
-extern MagScene D_006FBD80;
 // A message reads script variable v as *(g_gamSysWork->m_var + v).
 
 extern MsgNameEnt s_msgCommandTable[];
@@ -1808,7 +1807,7 @@ extern "C" void msgShowKeyIcon(MsgWin *self, int show)
 {
     if (show == 1) {
         self->m_showKeyIcon = show;
-        S2dMes *s2d = messageSprites(&D_006FBD80);
+        S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
         S2dMes *mes = s2d;
         int track = self->m_keyIconTrack;
         s2dMesClearFlag2(mes, 0);
@@ -1818,7 +1817,7 @@ extern "C" void msgShowKeyIcon(MsgWin *self, int show)
         s2dMesSetTrackNo(mes, 0, (track <= 0) ? 0 : (track - 1));
     } else {
         self->m_showKeyIcon = 0;
-        S2dMes *s2d = messageSprites(&D_006FBD80);
+        S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
         S2dMes *mes = s2d;
         s2dMesSetShown(mes, 0, 0);
         s2dMesSetAnimated(mes, 0, 0);
@@ -1828,7 +1827,7 @@ extern "C" void msgShowKeyIcon(MsgWin *self, int show)
 extern "C" void msgPlaceKeyIcon(MsgWin *self)
 {
     if (self->m_showKeyIcon == 1) {
-        S2dMes *s2d = messageSprites(&D_006FBD80);
+        S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
         S2dMes *sub = s2d;
         s2dMesSetOffset(sub, 0, self->m_x * 0x10, self->m_y * 0x10);
         s2dMesSetPos(sub, 0, self->m_curX * 0x10, self->m_curY * 0x10);
@@ -1840,7 +1839,7 @@ extern "C" void msgShowNextIcon(MsgWin *win, int show)
     MsgWin *self = win;
     if (show == 1) {
         self->m_showNextIcon = show;
-        S2dMes *s2d = messageSprites(&D_006FBD80);
+        S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
         S2dMes *mes = s2d;
         int track = self->m_nextIconTrack;
         s2dMesClearFlag2(mes, 2);
@@ -1850,7 +1849,7 @@ extern "C" void msgShowNextIcon(MsgWin *win, int show)
         s2dMesSetTrackNo(mes, 2, (track <= 0) ? 0 : (track - 1));
     } else {
         self->m_showNextIcon = 0;
-        S2dMes *s2d = messageSprites(&D_006FBD80);
+        S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
         S2dMes *mes = s2d;
         s2dMesSetShown(mes, 2, 0);
         s2dMesSetAnimated(mes, 2, 0);
@@ -1861,13 +1860,13 @@ extern "C" void msgPlaceNextIcon(MsgWin *self)
 {
     if (self->m_showNextIcon == 1) {
         if (self->m_keyIconMode == 2) {
-            S2dMes *s2d = messageSprites(&D_006FBD80);
+            S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
             S2dMes *sub = s2d;
             s2dMesSetOffset(sub, 2, self->m_baseX * 0x10, self->m_top * 0x10);
             int iconX = (self->m_w >> 1) - 0xC;
             s2dMesSetPos(sub, 2, iconX * 0x10, 0xBA0);
         } else {
-            S2dMes *s2d = messageSprites(&D_006FBD80);
+            S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
             S2dMes *sub = s2d;
             s2dMesSetOffset(sub, 2, self->m_x * 0x10, self->m_y * 0x10);
             s2dMesSetPos(sub, 2, self->m_curX * 0x10, self->m_curY * 0x10);
@@ -1882,7 +1881,7 @@ extern "C" void msgShowInlineIcon(MsgWin *self, int show)
         // note keeps the 1 compared above apart from the channel number below.
         do {
         } while (0);
-        S2dMes *mes = messageSprites(&D_006FBD80);
+        S2dMes *mes = messageSprites(&g_magSystem.m_scene);
         self->m_showInlineIcon = 1;
         int track = self->m_inlineIconTrack;
         s2dMesClearFlag2(mes, 1);
@@ -1891,7 +1890,7 @@ extern "C" void msgShowInlineIcon(MsgWin *self, int show)
         s2dMesSetAnimated(mes, 1, 1);
         s2dMesSetTrackNo(mes, 1, (track <= 0) ? 0 : (track - 1));
     } else {
-        S2dMes *mes = messageSprites(&D_006FBD80);
+        S2dMes *mes = messageSprites(&g_magSystem.m_scene);
         self->m_showInlineIcon = 0;
         s2dMesSetShown(mes, 1, 0);
         s2dMesSetAnimated(mes, 1, 0);
@@ -1901,7 +1900,7 @@ extern "C" void msgShowInlineIcon(MsgWin *self, int show)
 extern "C" void msgPlaceInlineIcon(MsgWin *self)
 {
     if (self->m_showInlineIcon == 1) {
-        S2dMes *s2d = messageSprites(&D_006FBD80);
+        S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
         S2dMes *sub = s2d;
         s2dMesSetOffset(sub, 1, self->m_x * 0x10, self->m_y * 0x10);
         s2dMesSetPos(sub, 1, self->m_inlineX * 0x10, self->m_inlineY * 0x10);
@@ -2485,7 +2484,7 @@ extern "C" int msgCmdFadeIn(MsgWin *self)
         return 0;
     }
     sceneFadeInWindow(&self->m_system->m_scene, self->m_no, fadeFrames, 0, 0x80);
-    S2dMes *s2d = messageSprites(&D_006FBD80);
+    S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
     S2dMes *sub = s2d;
     msg6624_set(sub, 0, fadeFrames);
     msg6624_set(sub, 2, fadeFrames);
@@ -2510,7 +2509,7 @@ extern "C" int msgCmdFadeOut(MsgWin *self)
         return 0;
     }
     sceneFadeOutWindow(&self->m_system->m_scene, self->m_no, fadeFrames, 0, 0x80);
-    S2dMes *s2d = messageSprites(&D_006FBD80);
+    S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
     S2dMes *sub = s2d;
     s2dMesFadeOut(sub, 0, fadeFrames);
     s2dMesFadeOut(sub, 2, fadeFrames);
@@ -2551,7 +2550,7 @@ extern "C" int msgCmdFadeBar(MsgWin *self)
     if (digitsLen <= 0) {
         return 0;
     }
-    S2dMes *s2d = messageSprites(&D_006FBD80);
+    S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
     s2dMesFadeOut(s2d, 3, fadeFrames);
     return 0;
 }
@@ -2730,7 +2729,7 @@ extern "C" int msgShowIconAtLine(MsgWin *self, const char *str, int *outLen, int
     self->m_keyIconMode = 0;
     msgShowKeyIcon(self, 0);
     self->m_showNextIcon = 0;
-    S2dMes *s2d = messageSprites(&D_006FBD80);
+    S2dMes *s2d = messageSprites(&g_magSystem.m_scene);
     s2dMesSetOffset(s2d, 2, 0, 0);
     s2dMesSetPos(s2d, 2, 0xEC * 0x10, posY * 0x10);
     int track = iconTrack;

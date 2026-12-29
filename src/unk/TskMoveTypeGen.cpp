@@ -55,7 +55,6 @@ extern "C" float vecToYaw(float, float);
 extern "C" void objStopMotion(unsigned int);
 extern "C" const char D_002FDBF0[];
 extern "C" float vecToYawLength(float *outLen, float x, float y);
-extern DogActor D_006FE6A0[];
 extern int s_movePhysicStepFunc;
 static inline DogActor *getDogActor(MagScene *scene, int idx)
 {
@@ -81,7 +80,6 @@ extern int _vt$9TskChrRot;
 // u_long128: include/target.h
 struct m2c_block8 { int w[2]; };
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern MagScene D_006FBD80;
 extern GamTaskMan g_gamTaskMan;
 
 // declarations from the code that moved to unk/TskMtnMove:
@@ -115,11 +113,11 @@ TskMoveTypeGen::TskMoveTypeGen(unsigned int theOid, int theType, int theTarget, 
     if (m_obj->checkFlg(0x400000)) m_flg |= 1;
     float *rot = m_rot.f;
     float *pos = m_pos.f;
-    { DogActor *dogActor = D_006FBD80.getActor(m_chrID);
+    { DogActor *dogActor = g_magSystem.m_scene.getActor(m_chrID);
     rot[0] = dogActor->m_rot.m_x; rot[1] = dogActor->m_rot.m_y; rot[2] = dogActor->m_rot.m_z; }
-    { DogActor *dogActor = D_006FBD80.getActor(m_chrID);
+    { DogActor *dogActor = g_magSystem.m_scene.getActor(m_chrID);
     pos[0] = dogActor->m_pos.m_x; pos[1] = dogActor->m_pos.m_y; pos[2] = dogActor->m_pos.m_z; }
-    DogActor *dogActor = D_006FBD80.getActor(m_chrID);
+    DogActor *dogActor = g_magSystem.m_scene.getActor(m_chrID);
     m_rot.f[0] = 0.0f;
     m_rot.f[1] = dogActor->getCurRotY();
     m_rot.f[2] = 0.0f;
@@ -313,13 +311,13 @@ extern "C" float moveGenAim(TskMoveTypeGen *self)
     float dist;
     float angle = 0.0f;
     float *pos = self->m_pos.f;
-    DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+    DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
     pos[0] = actor->m_pos.m_x;
     pos[1] = actor->m_pos.m_y;
     pos[2] = actor->m_pos.m_z;
     int task = static_cast<ACHRstat *>(self->m_obj)->m_mtnTaskID;
     if (!taskIsAlive(&g_gamTaskMan, task)) {
-        actor = getDogActor(&D_006FBD80, self->m_chrID);
+        actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
         float *rot = self->m_rot.f;
         rot[0] = actor->m_rot.m_x;
         rot[1] = actor->m_rot.m_y;
@@ -375,20 +373,20 @@ extern "C" int moveGenStart(TskMoveTypeGen *self)
     }
     self->m_mtnTask = 0;
     {
-        DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+        DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
         float *pos = self->m_pos.f;
         pos[0] = actor->m_pos.m_x;
         pos[1] = actor->m_pos.m_y;
         pos[2] = actor->m_pos.m_z;
     }
     {
-        DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+        DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
         float *rot = self->m_rot.f;
         rot[0] = actor->m_rot.m_x;
         rot[1] = actor->m_rot.m_y;
         rot[2] = actor->m_rot.m_z;
     }
-    self->m_rot.f[1] = (getDogActor(&D_006FBD80, self->m_chrID))->getCurRotY();
+    self->m_rot.f[1] = (getDogActor(&g_magSystem.m_scene, self->m_chrID))->getCurRotY();
     float angle = moveGenInit((TskMoveTypeGen *)self);
     if (self->m_type < 8) {
         objTurnTo(self->m_oid, angle, self->m_rotSpeed);
@@ -460,7 +458,7 @@ extern "C" int moveGenStepByMotion(TskMoveTypeGen *self)
     }
     if (self->m_cnt < self->m_halfCnt) {
         {
-            DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+            DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
             float *pos = self->m_pos.f;
             pos[0] = actor->m_pos.m_x;
             pos[1] = actor->m_pos.m_y;
@@ -476,7 +474,7 @@ extern "C" int moveGenStepByMotion(TskMoveTypeGen *self)
             self->m_mtn,
             self->m_mtnSpeed);
         {
-            DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+            DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
             float *rot = self->m_rot.f;
             rot[0] = actor->m_rot.m_x;
             rot[1] = actor->m_rot.m_y;
@@ -547,7 +545,7 @@ fail:
 // The actor theNo's position or rotation, copied through pointers.
 #define GET_ACTOR_VEC(theVec, theNo, theField) \
     { \
-        DogActor *vecActor = D_006FBD80.getActor(theNo); \
+        DogActor *vecActor = g_magSystem.m_scene.getActor(theNo); \
         float *vecDst = (theVec).f; \
         vecDst[0] = vecActor->theField.m_x; \
         vecDst[1] = vecActor->theField.m_y; \
@@ -702,7 +700,7 @@ extern "C" void moveRoundStep(TskMoveTypeRound *self) {
     if (self->m_mode == 3) {
         float *pos = self->m_pos.f;
         self->m_mtnTask->m_yaw = angle;
-        DogActor *actor = &D_006FE6A0[self->m_chrID];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[self->m_chrID];
         pos[0] = actor->m_pos.m_x;
         pos[1] = actor->m_pos.m_y;
         pos[2] = actor->m_pos.m_z;
@@ -716,12 +714,11 @@ extern "C" void moveRoundStep(TskMoveTypeRound *self) {
     self->m_pos.f[2] += z;
 }
 
-extern unsigned int D_007A3220;
 extern "C" void moveRoundAim(TskMoveTypeRound *self) {
     volatile float predicted[4];
     float dist;
     float *pos = &self->m_targetPos.f[0];
-    DogActor *target = getDogActor(&D_006FBD80, self->m_targetChrID);
+    DogActor *target = getDogActor(&g_magSystem.m_scene, self->m_targetChrID);
     pos[0] = target->m_pos.m_x;
     pos[1] = target->m_pos.m_y;
     pos[2] = target->m_pos.m_z;
@@ -742,7 +739,7 @@ extern "C" void moveRoundAim(TskMoveTypeRound *self) {
     } else {
         angle -= 1.57079632679489661923;
     }
-    DogActor *other = getDogActor(&D_006FBD80, self->m_chrID);
+    DogActor *other = getDogActor(&g_magSystem.m_scene, self->m_chrID);
     float nextZ = other->m_pos.m_z + z;
     float nextX = other->m_pos.m_x + x;
     predicted[1] = other->m_pos.m_y;
@@ -754,12 +751,12 @@ extern "C" void moveRoundAim(TskMoveTypeRound *self) {
         angle = vecToYaw(self->m_targetPos.f[0] - nextX, self->m_targetPos.f[2] - nextZ);
         self->m_flg |= 4;
     } else {
-        if ((D_007A3220 % 180) == 0) self->m_flg &= ~4;
+        if ((g_gamMan.m_vcount % 180) == 0) self->m_flg &= ~4;
     }
     self->m_rot.f[1] = angle;
     self->m_mtnTask->m_yaw = angle;
     float *out = &self->m_pos.f[0];
-    other = getDogActor(&D_006FBD80, self->m_chrID);
+    other = getDogActor(&g_magSystem.m_scene, self->m_chrID);
     out[0] = other->m_pos.m_x;
     out[1] = other->m_pos.m_y;
     out[2] = other->m_pos.m_z;
@@ -768,7 +765,7 @@ extern "C" void moveRoundAim(TskMoveTypeRound *self) {
 extern "C" void moveRoundStepActor(TskMoveTypeRound *self) {
     float dist;
     float *pos = self->m_targetPos.f;
-    DogActor *actor = &D_006FE6A0[self->m_targetChrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[self->m_targetChrID];
     pos[0] = actor->m_pos.m_x;
     pos[1] = actor->m_pos.m_y;
     pos[2] = actor->m_pos.m_z;
@@ -819,11 +816,11 @@ TskMovePointPath::TskMovePointPath(int theOid, unsigned int theType, int theNum,
     m_mtnSpeed = theMtnSpeed;
     m_pointIdx = 0;
     m_mtnTask = 0;
-    DogActor *actor = D_006FBD80.getActor(m_chrID);
+    DogActor *actor = g_magSystem.m_scene.getActor(m_chrID);
     pos[0] = actor->m_pos.m_x;
     pos[1] = actor->m_pos.m_y;
     pos[2] = actor->m_pos.m_z;
-    actor = D_006FBD80.getActor(m_chrID);
+    actor = g_magSystem.m_scene.getActor(m_chrID);
     rot[0] = actor->m_rot.m_x;
     rot[1] = actor->m_rot.m_y;
     rot[2] = actor->m_rot.m_z;
@@ -1031,11 +1028,11 @@ extern "C" int moveSectaStart(TskMoveSectaFindPath *self)
         self->m_cnt = 2;
     } else {
         self->m_mtnTask = 0;
-        DogActor *dogActor = getDogActor(&D_006FBD80, self->m_chrID);
+        DogActor *dogActor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
         float *pos = self->m_pos.f;
         pos[0] = dogActor->m_pos.m_x; pos[1] = dogActor->m_pos.m_y; pos[2] = dogActor->m_pos.m_z;
         self->m_rot.f[0] = 0.0f;
-        self->m_rot.f[1] = (getDogActor(&D_006FBD80, self->m_chrID))->getCurRotY();
+        self->m_rot.f[1] = (getDogActor(&g_magSystem.m_scene, self->m_chrID))->getCurRotY();
         self->m_rot.f[2] = 0.0f;
         TskPathWaypoint **list = self->m_waypoints;
         TskPathWaypoint *target = list[self->m_waypointIdx];
@@ -1125,7 +1122,7 @@ extern "C" int moveSectaStepByMotion(TskMoveSectaFindPath *self)
     }
     if (self->m_cnt < self->m_halfCnt) {
         {
-            DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+            DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
             float *vec = self->m_pos.f;
             vec[0] = actor->m_pos.m_x;
             vec[1] = actor->m_pos.m_y;
@@ -1141,7 +1138,7 @@ extern "C" int moveSectaStepByMotion(TskMoveSectaFindPath *self)
             self->m_mtn,
             self->m_mtnSpeed);
         {
-            DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+            DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
             float *vec = self->m_rot.f;
             vec[0] = actor->m_rot.m_x;
             vec[1] = actor->m_rot.m_y;
@@ -1187,7 +1184,7 @@ extern "C" void moveSectaAim(TskMoveSectaFindPath *self)
     float dist, angle;
     GET_ACTOR_VEC(self->m_pos, self->m_chrID, m_pos);
     self->m_rot.f[0] = 0.0f;
-    self->m_rot.f[1] = D_006FBD80.getActor(self->m_chrID)->getCurRotY();
+    self->m_rot.f[1] = g_magSystem.m_scene.getActor(self->m_chrID)->getCurRotY();
     self->m_rot.f[2] = 0.0f;
     TskPathWaypoint **list = self->m_waypoints;
     TskPathWaypoint *target = list[self->m_waypointIdx];
@@ -1423,13 +1420,13 @@ int TskMoveAdj::exec(int, int, void *)
     int steps = self->m_cnt;
     if (steps >= 0) {
         vec[0] = 0.0f;
-        int interp = getDogActor(&D_006FBD80, self->m_chrID)->m_interpolation;
+        int interp = getDogActor(&g_magSystem.m_scene, self->m_chrID)->m_interpolation;
         self->m_interpolation = interp;
         float height = self->m_offsetVec[2];
         vec[2] = 0.0f;
         vec[1] = height * ((float)steps / (float)interp) - 7.5f;
         sceVu0AddVector((float *)vec, (float *)vec, (const float *)basePos);
-        DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+        DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
         actor->m_pos.m_x = vec[0];
         actor->m_pos.m_y = vec[1];
         actor->m_pos.m_z = vec[2];
@@ -1439,7 +1436,7 @@ int TskMoveAdj::exec(int, int, void *)
     }
     sceVu0AddVector((float *)vec, (float *)vec, (const float *)basePos);
     int idx = self->m_chrID;
-    DogActor *actor = getDogActor(&D_006FBD80, idx);
+    DogActor *actor = getDogActor(&g_magSystem.m_scene, idx);
     actor->m_pos.m_x = basePos[0];
     actor->m_pos.m_y = basePos[1];
     actor->m_pos.m_z = basePos[2];
@@ -1473,7 +1470,7 @@ extern "C" void rotAdjCtor(TskRotAdj *self, int chrId, int frames, float fparg0)
     }
     self->m_turn = turn;
     rot = self->m_rot.f;
-    DogActor *actor = &D_006FE6A0[chrId];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[chrId];
     rot[0] = actor->m_rot.m_x;
     rot[1] = actor->m_rot.m_y;
     rot[2] = actor->m_rot.m_z;
@@ -1593,14 +1590,14 @@ extern "C" void movePhysicCtor(TskMovePhysic *self, unsigned int oid, void *)
         break;
     }
     {
-        DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+        DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
         float *pos = self->m_pos.f;
         pos[0] = actor->m_pos.m_x;
         pos[1] = actor->m_pos.m_y;
         pos[2] = actor->m_pos.m_z;
     }
     {
-        DogActor *actor = getDogActor(&D_006FBD80, self->m_chrID);
+        DogActor *actor = getDogActor(&g_magSystem.m_scene, self->m_chrID);
         float *vel = self->m_vel.f;
         vel[0] = actor->m_rot.m_x;
         vel[1] = actor->m_rot.m_y;
@@ -2079,7 +2076,7 @@ extern "C" void chrRotCtor(void *theTask, unsigned int oid, int frames, int mtnN
     self->m_stopIdle = stopIdle;
     ACHRstat *obj = g_gamMan.getACHRstat(self->m_oid);
     self->m_achr = obj;
-    self->m_actor = D_006FBD80.getActor(self->m_chrID);
+    self->m_actor = g_magSystem.m_scene.getActor(self->m_chrID);
     self->m_mtn = mtnNo;
     self->m_mtnTask = 0;
     bool special = obj->checkFlg(0x80000);

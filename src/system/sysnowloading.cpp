@@ -99,19 +99,11 @@ extern "C" void scrCallHook(ScrMan *, unsigned int, int, int);
 extern "C" void scrKill(ScrMan *, int, int);
 extern "C" void scrKillByName(ScrMan *, const char *);
 
-extern int D_007A3574;
-extern int D_007A3208;
-extern unsigned int D_007A320C;
-extern int D_007A3210;
-extern MagScene D_006FBD80;
 extern float g_sysSpawnObjPos[3];
-extern int D_007A3580;
-extern int D_007A3898;
 extern GamTaskMan g_gamTaskMan;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern const float s_defaultAmbLightColor[4];
 extern const float s_defaultDirLightColor[4];
-extern int D_007A3294;
 extern "C" int rand(void);
 extern "C" void sysPrintException(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, int *);
 extern const char D_002FF8D0[];
@@ -357,7 +349,7 @@ struct SysNowLoadVec4 {
 
 extern "C" int vmResetLights()
 {
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     float ambColor[4];
     float dirColor[4];
 
@@ -391,13 +383,6 @@ extern "C" int gamClearMapFlags(GamMan *);
 extern "C" int gamIsMessageOpen(GamMan *);
 extern "C" int scrIsRunning(ScrMan *, unsigned int, int);
 extern "C" int scrIsNameRunning(ScrMan *, const char *);
-extern DogActor D_006FE6A0[];
-extern BedPad *D_00781280;
-extern int D_007A353C;
-extern int D_007A3564;
-extern int D_007A356C;
-extern int D_007A3578;
-extern int D_007A357C;
 extern "C" int vmWait(unsigned int cmd, unsigned int target, int expect)
 {
     int taskID;
@@ -437,9 +422,9 @@ extern "C" int vmWait(unsigned int cmd, unsigned int target, int expect)
     case 7:
         return (gamIsMessageOpen(&g_gamMan) == 0) ? 0 : 0xCCCCCCCC;
     case 8:
-        return (taskIsAlive(&g_gamTaskMan, D_007A356C) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&g_gamTaskMan, g_gamMan.m_seqEvtTaskID) == 0) ? 0 : 0xCCCCCCCC;
     case 9: {
-        BedPad *pad = D_00781280;
+        BedPad *pad = g_magSystem.m_pad_ref[0].m_pad;
         int bit = 1;
         if (target < 0x11U) {
             int mask = bit << target;
@@ -449,9 +434,9 @@ extern "C" int vmWait(unsigned int cmd, unsigned int target, int expect)
         return ((pad->m_trigger & mask) == mask) ? 0 : 0xCCCCCCCC;
     }
     case 10:
-        return (taskIsAlive(&g_gamTaskMan, D_007A3564) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&g_gamTaskMan, g_gamMan.m_selectTaskID) == 0) ? 0 : 0xCCCCCCCC;
     case 11:
-        return (taskIsAlive(&g_gamTaskMan, D_007A3574) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&g_gamTaskMan, g_gamMan.m_movieTaskID) == 0) ? 0 : 0xCCCCCCCC;
     case 12:
         if (gamExists(&g_gamMan, target) != 0) {
             if (g_gamMan.getACHRstat(target)->m_rotTaskID == -1) {
@@ -461,16 +446,16 @@ extern "C" int vmWait(unsigned int cmd, unsigned int target, int expect)
         }
         return 0;
     case 13:
-        return (taskIsAlive(&g_gamTaskMan, D_007A3578) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&g_gamTaskMan, g_gamMan.m_camTaskID) == 0) ? 0 : 0xCCCCCCCC;
     case 14:
-        return (taskIsAlive(&g_gamTaskMan, D_007A357C) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&g_gamTaskMan, g_gamMan.m_bgLoadTaskID) == 0) ? 0 : 0xCCCCCCCC;
     case 15:
-        return (g_magSystem.getScene()->isWindowOpen(D_007A353C) == 0) ? 0 : 0xCCCCCCCC;
+        return (g_magSystem.getScene()->isWindowOpen(g_gamMan.m_sysMsgHND) == 0) ? 0 : 0xCCCCCCCC;
     case 16:
         return (scrIsNameRunning(&g_scrMan, (const char *)target) == 0) ? 0 : 0xCCCCCCCC;
     case 17:
         if (gamExists(&g_gamMan, target) != 0) {
-            return (D_006FE6A0[gamGetChrID(&g_gamMan, target)].isMotionRunning() == 0) ? 0 : 0xCCCCCCCC;
+            return (g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, target)].isMotionRunning() == 0) ? 0 : 0xCCCCCCCC;
         }
         return 0;
     case 18:
@@ -511,7 +496,7 @@ extern "C" int vmMessage(int cmd, int msgArg, int optArg)
         gamOpenSystemMessage(&g_gamMan, msgArg, -1, -1, -1, -1);
         break;
     case 4:
-        (*(int *)&D_007A3898) = msgArg;
+        g_gamMan.m_msgMode = msgArg;
         break;
     case 5:
         gamShowMessage(&g_gamMan, (const char *)msgArg, 0, optArg);
@@ -530,7 +515,7 @@ extern "C" int vmMessage(int cmd, int msgArg, int optArg)
         taskAdd(&g_gamTaskMan, 1, -1, 1, 0, (CmnITask *)tsk, 0, &base->m_itemUseTaskID, 0x11);
         break;
     case 21:
-        return (taskIsAlive(&g_gamTaskMan, (*(int *)&D_007A3580)) == 0) ? 0 : 0xCCCCCCCC;
+        return (taskIsAlive(&g_gamTaskMan, g_gamMan.m_itemUseTaskID) == 0) ? 0 : 0xCCCCCCCC;
     }
     return 0;
 }
@@ -581,6 +566,7 @@ extern "C" void tskAttachCtor(TskAttach *, unsigned int, int, const char *);
 static inline MagFogParam *curFog(MagScene *theScene) { return &theScene->m_fogBlock.m_cur; }
 
 // Script command: the scene's lights and fog (theCmd picks which).
+extern MagScene D_006FBD80;
 extern "C" int vmLightFog(unsigned int theCmd, float *theVal, int theVal2, const char *theName, int, int theNo)
 {
     switch (theCmd) {
@@ -843,7 +829,7 @@ extern "C" int vmShowLight(int cmd, int show)
     case 0:
         break;
     case 1:
-        D_00725410[0].hide = (show == 0);
+        D_006FBD80.m_map[0].m_model0.m_hide = (show == 0);
         break;
     }
     return 0;
@@ -870,7 +856,7 @@ extern "C" int vmCamera(unsigned int cmd, int targetArg, int modeArg)
 
     switch (cmd) {
     case 0x1:
-        camPtr = (int)&D_006FBD80;
+        camPtr = (int)&g_magSystem.m_scene;
         camPtr += offsetof(MagScene, m_camera);
         ((DogEntityEx *)camPtr)->m_pos.m_x = (float) ((SnVec3 *)targetArg)->m_x;
         ((DogEntityEx *)camPtr)->m_pos.m_y = (float) ((SnVec3 *)targetArg)->m_y;
@@ -878,7 +864,7 @@ extern "C" int vmCamera(unsigned int cmd, int targetArg, int modeArg)
         ((DogEntityEx *)camPtr)->m_dirty = 1;
         break;
     case 0x2:
-        camOrMan = (int)&D_006FBD80;
+        camOrMan = (int)&g_magSystem.m_scene;
         camOrMan += offsetof(MagScene, m_camera);
         ((DogEntityEx *)camOrMan)->m_rot.m_x = (float) ((SnVec3 *)targetArg)->m_x;
         ((DogEntityEx *)camOrMan)->m_rot.m_y = (float) ((SnVec3 *)targetArg)->m_y;
@@ -887,29 +873,29 @@ extern "C" int vmCamera(unsigned int cmd, int targetArg, int modeArg)
         ((DogEntityEx *)camOrMan)->m_dirty = 1;
         break;
     case 0x3:
-        camPosPtr = (int)&D_006FBD80;
+        camPosPtr = (int)&g_magSystem.m_scene;
         camPosPtr += offsetof(MagScene, m_camera);
         ((SnVec3 *)targetArg)->m_x = (float) ((DogEntityEx *)camPosPtr)->m_pos.m_x;
         ((SnVec3 *)targetArg)->m_y = (float) ((DogEntityEx *)camPosPtr)->m_pos.m_y;
         ((SnVec3 *)targetArg)->m_z = (float) ((DogEntityEx *)camPosPtr)->m_pos.m_z;
         break;
     case 0x4:
-        camRotPtr = (int)&D_006FBD80;
+        camRotPtr = (int)&g_magSystem.m_scene;
         camRotPtr += offsetof(MagScene, m_camera);
         ((SnVec3 *)targetArg)->m_x = (float) ((DogEntityEx *)camRotPtr)->m_rot.m_x;
         ((SnVec3 *)targetArg)->m_y = (float) ((DogEntityEx *)camRotPtr)->m_rot.m_y;
         ((SnVec3 *)targetArg)->m_z = (float) ((DogEntityEx *)camRotPtr)->m_rot.m_z;
         break;
     case 0x5:
-        base4 = (int)&D_006FBD80;
+        base4 = (int)&g_magSystem.m_scene;
         ((MagScene *)base4)->getCamera()->setFovScale(((SnVec3 *)targetArg)->m_x);
         break;
     case 0x6:
-        base4 = (int)&D_006FBD80;
+        base4 = (int)&g_magSystem.m_scene;
         ((SnVec3 *)targetArg)->m_x = ((MagScene *)base4)->getCamera()->getFovScale();
         break;
     case 0x7:
-        if (!((*(int *)&D_007A3208) & 0x20000)) {
+        if (!(g_gamMan.m_sysFlg & 0x20000)) {
             settleTime = (float)(unsigned int)targetArg;
             base4 = (int)&g_magSystem;
             camPathSettle(((MagSystem *)base4)->getScene(), settleTime);
@@ -984,8 +970,6 @@ extern "C" void gamPlaceDogByPc(GamMan *);
 extern "C" void sceneOpenKeyHole(MagScene *, const char *);
 extern "C" void sceneSetKeyHoleZoom(MagScene *, float, int);
 extern "C" void sceneCloseKeyHole(MagScene *);
-extern int D_00727BD0;
-extern int D_007A3624;
 extern int D_007B2048[];
 
 // Accessors: the game works these addresses out from the GamMan each time.
@@ -1072,7 +1056,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         return g_gamMan.gamIsMenuOpen() != 0;
     case 15:
         if (g_gamSysWork->m_bootMode != 0) return g_gamSysWork->m_bootMode;
-        return D_00727BD0;
+        return g_magSystem.m_scene.m_menu_no;
     case 16: {
         unsigned short uid = theArg1;
         gamAddItem(&g_gamMan, uid, 0);
@@ -1099,7 +1083,7 @@ extern "C" int vmSystem(unsigned int theCmd, int theArg1, int theArg2, int theAr
         gamSetScriptBlock(&g_gamMan, theArg1, (GamScriptBlock *)theArg2);
         break;
     case 21:
-        D_007A3624 = theArg1;
+        g_gamMan.m_emyParam = theArg1;
         break;
     case 8:
     case 22:
@@ -1566,10 +1550,10 @@ extern "C" int vmFlags(unsigned int cmd, unsigned int flagVal, int costume2)
         gamSet(&g_gamMan, 0x1B, &stack);
         break;
     case 10:
-        sysFlags = (*(int *)&D_007A3208);
+        sysFlags = g_gamMan.m_sysFlg;
         return (sysFlags & stack.sp0) != 0;
     case 11:
-        return (*(int *)&D_007A3210);
+        return g_gamMan.m_chapter;
     case 12:
         base2 = &g_gamMan;
         mask4 = stack.sp0;
@@ -1580,7 +1564,7 @@ extern "C" int vmFlags(unsigned int cmd, unsigned int flagVal, int costume2)
         base4->m_sysFlg2 = (int) (base4->m_sysFlg2 & ~stack.sp0);
         break;
     case 14:
-        sysFlags = (int)D_007A320C;
+        sysFlags = (int)g_gamMan.m_sysFlg2;
         return (sysFlags & stack.sp0) != 0;
     case 20:
         gamSetPcType(&g_gamMan, stack.sp0);
@@ -1593,11 +1577,11 @@ extern "C" int vmFlags(unsigned int cmd, unsigned int flagVal, int costume2)
         break;
     case 30:
         foundOid = 0;
-        statObj = D_007A3350;
+        statObj = g_gamMan.m_pc;
         goto block_21;
     case 31:
         foundOid = 0;
-        statObj = D_007A3354;
+        statObj = g_gamMan.m_dog;
 block_21:
         if (statObj != 0) {
             foundOid = statObj->m_oid;
@@ -2023,11 +2007,11 @@ extern "C" int vmFade(unsigned int cmd, int fadeArg)
         gamSetNoise(&g_gamMan, (int)((float)(unsigned int)fadeArg * 0.5f));
         break;
     case 6:
-        base4 = (int)&D_006FBD80;
+        base4 = (int)&g_magSystem.m_scene;
         cineScoShow(&((MagScene *)base4)->m_cineSco, fadeArg);
         break;
     case 7:
-        base4 = (int)&D_006FBD80;
+        base4 = (int)&g_magSystem.m_scene;
         cineScoHide(&((MagScene *)base4)->m_cineSco, fadeArg);
         break;
     case 10:
@@ -2159,7 +2143,7 @@ extern "C" int vmBrown(int cmdId, int cmdArg1, int cmdArg2, int cmdArg3, int cmd
         gamSetDogMode(&g_gamMan, cmdArg1);
         return 0;
     case 101:
-        return D_007A3294;
+        return g_gamMan.m_inuMode;
     default: {
         HfmCmdArg cmd;
         cmd.m_cmd = cmdId;
@@ -2582,7 +2566,7 @@ extern "C" int vmMotion(unsigned int cmd, unsigned int oid, int motionArg, int b
             int motionId = 0;
             lookupChr = gamGetChrID(&g_gamMan, oid);
             if (lookupChr != -1) {
-                motionId = D_006FE6A0[lookupChr].getMotionIDByName((const char *)motionArg);
+                motionId = g_magSystem.m_scene.m_actor[lookupChr].getMotionIDByName((const char *)motionArg);
             }
             return motionId;
         }
@@ -2607,7 +2591,7 @@ block_16:
         case 30:
             return sceneGetMotionNo(g_magSystem.getScene(), chrId);
         case 31:
-            *(float *)motionArg = D_006FE6A0[chrId].getMotionTime();
+            *(float *)motionArg = g_magSystem.m_scene.m_actor[chrId].getMotionTime();
             break;
         case 32:
             *(float *)motionArg = sceneGetMotionLength(g_magSystem.getScene(), chrId, -1);
@@ -3125,7 +3109,7 @@ extern "C" int vmActorPosition(unsigned int theCmd, int theArg, int theArg2, int
         gamSetActorBits(&g_gamMan, theOid, theArg);
         break;
     case 42:
-        D_006FE6A0[gamGetChrID(&g_gamMan, theOid)].setBillboard(theArg);
+        g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, theOid)].setBillboard(theArg);
         break;
     case 50: {
         tagColParam::Quad col;
@@ -3224,7 +3208,7 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
         break;
     case 1: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[chrId];
+        DogActor *act = &g_magSystem.m_scene.m_actor[chrId];
         out[0] = act->m_pos.m_x;
         out[1] = act->m_pos.m_y;
         out[2] = act->m_pos.m_z;
@@ -3232,7 +3216,7 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
     }
     case 2: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[chrId];
+        DogActor *act = &g_magSystem.m_scene.m_actor[chrId];
         out[0] = act->m_rot.m_x;
         out[1] = act->m_rot.m_y;
         out[2] = act->m_rot.m_z;
@@ -3240,7 +3224,7 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
     }
     case 3: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[theOid];
+        DogActor *act = &g_magSystem.m_scene.m_actor[theOid];
         out[0] = act->m_scale.m_x;
         out[1] = act->m_scale.m_y;
         out[2] = act->m_scale.m_z;
@@ -3267,7 +3251,7 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
         return gamGetWork(&g_gamMan, theOid, theArg);
     case 40: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[chrId];
+        DogActor *act = &g_magSystem.m_scene.m_actor[chrId];
         float pos[4];
         float rot[4];
         float *posPtr = pos;
@@ -3287,7 +3271,7 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
     }
     case 41: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[chrId];
+        DogActor *act = &g_magSystem.m_scene.m_actor[chrId];
         float pos[4];
         float rot[4];
         float *posPtr = pos;
@@ -3306,7 +3290,7 @@ extern "C" int vmGetObject(unsigned int theCmd, int theArg, int theArg2, int the
     }
     case 42: {
         float *out = (float *)theArg;
-        DogActor *act = &D_006FE6A0[chrId];
+        DogActor *act = &g_magSystem.m_scene.m_actor[chrId];
         float pos[4];
         float *posPtr = pos;
         posPtr[0] = act->m_pos.m_x;
@@ -4110,7 +4094,7 @@ extern "C" int vmEnemy(unsigned int cmd, int enemyId, int cmdArg)
         emyManStartGrg(&g_emyManager, enemyId);
         break;
     case 24:
-        D_007B2294[enemyId].m_anim = cmdArg;
+        g_emyManager.m_groups[enemyId].m_unk0C = cmdArg;
         break;
     case 30:
         emyManSetGroupState(&g_emyManager, enemyId, cmdArg != 0);
@@ -4737,10 +4721,10 @@ extern "C" int vmMovie(unsigned int cmd, int movieArg)
       return 0xCCCCCCCC;
 
     case 3:
-      return taskIsAlive(&g_gamTaskMan, *((int *) (&D_007A3574)));
+      return taskIsAlive(&g_gamTaskMan, *((int *) (&g_gamMan.m_movieTaskID)));
 
     case 4:
-      taskId = *((int *) (&D_007A3574));
+      taskId = *((int *) (&g_gamMan.m_movieTaskID));
       if (taskIsAlive(&g_gamTaskMan, taskId) == 0)
     {
       return ((*((int *) (((char *) taskFind(&g_gamTaskMan, taskId)) + 8))) >= 0x65) ? (0) : (0xCCCCCCCC);

@@ -17,7 +17,6 @@
 extern const int s_norComboLengths[];
 extern int *s_norComboMotionIds[];
 
-extern MagScene D_006FBD80;
 
 extern "C" int utlRandRange(int, int);
 extern "C" int utlRandHigh(int, int, int);
@@ -269,16 +268,16 @@ extern "C" int norSlashStep(NorOutAttack *self)
             if (inRange2 != 0.0f) {
                 if ((self->m_hitPc == 0) && (getPcState__9MagSystem(&g_magSystem) != 9)) {
                     targetPc = 0;
-                    if (D_007A3350 != 0) {
-                        targetPc = D_007A3350->m_oid;
+                    if (g_gamMan.m_pc != 0) {
+                        targetPc = g_gamMan.m_pc->m_oid;
                     }
                     NorHitSlash(self, targetPc);
                 }
                 if (self->m_hitDog == 0) {
                     if ((getBwnState__9MagSystem(&g_magSystem) != 0xA) && (getBwnState__9MagSystem(&g_magSystem) != 0xD)) {
                         targetDog = 0;
-                        if (D_007A3354 != 0) {
-                            targetDog = D_007A3354->m_oid;
+                        if (g_gamMan.m_dog != 0) {
+                            targetDog = g_gamMan.m_dog->m_oid;
                         }
                         if (emyWeaponHitsXZ((unsigned int)self->m_id, 4, targetDog, 55.0f) != 0) {
                             self->m_hitDog = 1;
@@ -324,7 +323,7 @@ extern "C" int norAtkReaches(NorOutAttack *self, unsigned int target)
 
     const char *name1 = "Bip01 Spine1";
     int idx1 = gamGetChrID(&g_gamMan, target);
-    DogActor *targetActor = D_006FBD80.getActor(idx1);
+    DogActor *targetActor = g_magSystem.m_scene.getActor(idx1);
     targetActor->vfunc17(mat, targetActor->getNodeIndexByName(name1));
     float *p2 = pos2;
     pos1[0] = mat[3][0];
@@ -333,7 +332,7 @@ extern "C" int norAtkReaches(NorOutAttack *self, unsigned int target)
 
     const char *name2 = "p_hit";
     int idx2 = gamGetChrID(&g_gamMan, (unsigned int)self->m_id);
-    DogActor *selfActor = D_006FBD80.getActor(idx2);
+    DogActor *selfActor = g_magSystem.m_scene.getActor(idx2);
     selfActor->vfunc17(mat, selfActor->getNodeIndexByName(name2));
     p2[0] = mat[3][0];
     p2[1] = mat[3][1];
@@ -427,16 +426,16 @@ extern "C" int norWalkToBite(NorOutAttack *self)
             if (inRange != 0.0f) {
                 if ((self->m_hitPc == 0) && (getPcState__9MagSystem(&g_magSystem) != 9)) {
                     targetPc = 0;
-                    if (D_007A3350 != 0) {
-                        targetPc = D_007A3350->m_oid;
+                    if (g_gamMan.m_pc != 0) {
+                        targetPc = g_gamMan.m_pc->m_oid;
                     }
                     NorHitBite(self, targetPc);
                 }
                 norOwner = (NorMain *)self->m_owner;
                 if (((norOwner->m_canAnger == 0) || (norOwner->m_isAngry != 0)) && (self->m_hitDog == 0) && (getBwnState__9MagSystem(&g_magSystem) != 0xA) && (getBwnState__9MagSystem(&g_magSystem) != 0xD)) {
                     targetDog = 0;
-                    if (D_007A3354 != 0) {
-                        targetDog = D_007A3354->m_oid;
+                    if (g_gamMan.m_dog != 0) {
+                        targetDog = g_gamMan.m_dog->m_oid;
                     }
                     if (emyWeaponHitsXZ((unsigned int)self->m_id, 2, targetDog, 20.0f) != 0) {
                         emyOutPlaySound(self, 0x50);
@@ -522,7 +521,7 @@ extern "C" int norHold(NorOutAttack *self)
                 unsigned int arrived_2 = (unsigned int)self->m_moveResult;
                 if (arrived_2 == 1) {
                     emyOutGetPosAhead(self, (float *)&stack, 63.0f);
-                    char * tmp = (char *)&D_006FBD80;
+                    char * tmp = (char *)&g_magSystem.m_scene;
                     sctMapFindCells((SctMap *)(tmp + 0x8542C), (float *)&stack, (SctCell **)&stack.sp10, 0, 40.0f, 0.0f);
                     if (!stack.sp14) {
                         norAtkPickSlash(self);
@@ -808,7 +807,7 @@ int NorOutBitten::exec()
             }
             inRange = (float)NorInRange(self->m_frame, 0x1D, 0x2B);
             if ((inRange != 0.0f) && (self->m_hitPc == 0) && (getPcState__9MagSystem(&g_magSystem) != 9)) {
-                targetPc = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                targetPc = (g_gamMan.m_pc != 0) ? g_gamMan.m_pc->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 3, targetPc, 40.0f) != 0) {
                     self->m_hitPc = 1;
                     emyOutPlaySound(self, 0x51);
@@ -816,7 +815,7 @@ int NorOutBitten::exec()
                 }
             }
             if (++self->m_unbiteFrame == 0x17) {
-                damageHit(0xBU, self->m_id, 0, 0, 0x25, D_007A3354->m_oid, 0);
+                damageHit(0xBU, self->m_id, 0, 0, 0x25, g_gamMan.m_dog->m_oid, 0);
                 bwnUnbite(0);
             }
             if (NorAnimDone(&g_gamMan, self)) {
@@ -1073,7 +1072,7 @@ extern "C" int NorOutCounter__vfunc_03(NorOutCounter *self)
                 }
                 NorMain *norOwner = (NorMain *)self->m_owner;
                 if (((norOwner->m_canAnger == 0) || (norOwner->m_isAngry != 0)) && (self->m_hitDog == 0) && (getBwnState__9MagSystem(&g_magSystem) != 0xA) && (getBwnState__9MagSystem(&g_magSystem) != 0xD)) {
-                    targetDog = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                    targetDog = (g_gamMan.m_dog != 0) ? g_gamMan.m_dog->m_oid : 0;
                     if (emyWeaponHits((unsigned int)self->m_id, 4, targetDog, 65.0f) != 0) {
                         emyOutPlaySound(self, 0x50);
                         self->m_hitDog = 1;

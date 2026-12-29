@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "mag/magsystem.h"
 #include "emy/emy.h"
 #include "unk/ClrMain.h"
 #include "unk/TskEnemyMoveClass.h"
@@ -142,9 +143,6 @@ extern int _vt$13ClrOutDeathUp;
 extern int _vt$10ClrOutMove;
 extern int _vt$9ClrOutAtk;
 
-extern MagScene D_006FBD80;
-extern DogActor D_006FE6A0[];
-extern int D_00724EA0[];
 extern GamTaskMan g_gamTaskMan;
 
 extern "C" int utlRandRange(int, int);
@@ -344,7 +342,7 @@ void ClrMain::execState()
 {
     ClrMain *self = this;
     int idx = gamGetChrID(&g_gamMan, self->m_id) & 0xFFFF;
-    D_00724EA0[idx] &= ~0x60;
+    g_magSystem.m_scene.m_actorFlags[idx] &= ~0x60;
     clrStepDmgList(self);
     if (self->m_stateChanged != 0) {
         ((EmyOutVCall *)self->m_curOut)->exit();
@@ -456,8 +454,8 @@ extern "C" int clrCheckAhead(ClrMain *self)
     int pcOid;
 
     pcOid = 0;
-    if (D_007A3350 != 0) {
-        pcOid = D_007A3350->m_oid;
+    if (g_gamMan.m_pc != 0) {
+        pcOid = g_gamMan.m_pc->m_oid;
     }
     return emyIsNearAhead(0.0f, 2.356194317340851f, 1, pcOid, (ACHRstat *)self->m_objStat);
 }
@@ -872,7 +870,7 @@ extern "C" int clrMoveTurnToPc(ClrOutMove *self, int)
     float rot[4];
     float yaw;
 
-    objGetPos(D_007A3350, targetPos);
+    objGetPos(g_gamMan.m_pc, targetPos);
     objGetPos((ObjStat *)self->m_objStat, selfPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
     objGetRot((ObjStat *)self->m_objStat, rot);
@@ -949,7 +947,7 @@ extern "C" int clrFallStep(ClrOutMove *self, int reset)
             }
         }
         if (self->m_hit1 == 0) {
-            unsigned int dogOid = D_007A3354 ? D_007A3354->getOID() : 0;
+            unsigned int dogOid = g_gamMan.m_dog ? g_gamMan.m_dog->getOID() : 0;
             if (objIsNear(self->m_id, dogOid, 60.0f) != 0) {
                 damageHit(0xB, self->m_id, 0, 0, 0x31, dogOid, 0);
                 self->m_hit1 = 1;
@@ -998,7 +996,7 @@ extern "C" void clrFallSplash(ClrOutMove *self)
     param0.m_f2C = 1.0f;
     param0.m_f30 = 1.0f;
     param0.m_i34 = 8;
-    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param0);
+    effSpawn(g_magSystem.m_scene.getEffMan(), (Eff0Arg *)&param0);
 
     param1.m_kind = 0xC;
     param1.m_delay = 0x14;
@@ -1011,7 +1009,7 @@ extern "C" void clrFallSplash(ClrOutMove *self)
     param1.m_col[2] = 1.0f;
     param1.m_col[3] = 0.5f;
     param1.m_dur = 0x64;
-    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param1);
+    effSpawn(g_magSystem.m_scene.getEffMan(), (Eff0Arg *)&param1);
 
     clrAddDmg((ClrMain *)self->m_owner, param1.m_pos, param1.m_delay, param1.m_dur, 1, 25.0f);
 }
@@ -1106,7 +1104,7 @@ int ClrOutAtk::exec()
         break;
     case 5: {
         float rot[4];
-        DogActor *actor = &D_006FE6A0[gamGetChrID(&g_gamMan, self->m_id)];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_id)];
         rot[0] = rot[2] = 0.0f;
         rot[1] = getCurRotY__8DogActor(actor);
         float yaw = rot[1] + self->m_yawSpeed;
@@ -1299,7 +1297,7 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
         g_clrTrailIdx = 0;
     }
 
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     DogActor *actor = scene->getActor(actorId);
     int node = actor->getNodeIndexByName("p_eff");
     if (node >= 0) {
@@ -1331,7 +1329,7 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
     }
 
     if (g_clrTrailIdx == 1 || g_clrTrailIdx == 4 || g_clrTrailIdx == 7) {
-        int node2 = (&D_006FBD80)->getActor(actorId)->getNodeIndexByName("p_gero3");
+        int node2 = (&g_magSystem.m_scene)->getActor(actorId)->getNodeIndexByName("p_gero3");
         if (node2 >= 0) {
             float posY = -3.0f;
             float green = 1.0f;
@@ -1352,7 +1350,7 @@ extern "C" void clrAtkTrail(ClrOutAtk *self)
             param1.m_col[3] = 0.5f;
             param1.m_scale = 100.0f;
             param1.m_dur = 0xC8;
-            effSpawn((&D_006FBD80)->getEffMan(), (Eff0Arg *)&param1);
+            effSpawn((&g_magSystem.m_scene)->getEffMan(), (Eff0Arg *)&param1);
             clrAddDmg((ClrMain *)self->m_owner, param1.m_pos, param1.m_delay, param1.m_dur, 0, 80.0f);
         }
     }
@@ -1366,7 +1364,7 @@ extern "C" int clrAtkGetPcSide(ClrOutAtk *self)
     float yaw;
     register int side PS2_REG("$2");
 
-    actor = (char *)&D_006FE6A0[gamGetChrID(&g_gamMan, self->m_id)];
+    actor = (char *)&g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_id)];
     emyOutGetPos(self, selfPos);
     gamGetPcBodyPos(targetPos);
     yaw = atan2f(targetPos[0] - selfPos[0], targetPos[2] - selfPos[2]);
@@ -1391,7 +1389,7 @@ static inline void ClrGetBonePos(unsigned int id, const char *name, float *out)
 {
     float mat[4][4];
     int idx = gamGetChrID(&g_gamMan, id);
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     DogActor *actor = scene->getActor(idx);
     actor->vfunc17(mat, actor->getNodeIndexByName(name));
     out[0] = mat[3][0];

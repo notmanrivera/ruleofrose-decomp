@@ -135,7 +135,6 @@ static inline void resume_v2(unsigned int winId, MagSystem *sys)
     s2dMesClearFlag2(mes, 0xC);
     s2dMesClearFlag2(mes, 0xD);
 }
-extern DogActor D_006FE6A0[];
 #ifdef TARGET_PC
 extern int _vt$9TskMsgMan;
 extern int _vt$8TskMovie;
@@ -151,7 +150,6 @@ extern int s_genFrameFuncPlaySePtr;
 extern int D_002FE5E0;
 extern int s_seqEventGrowColFunc;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern MagScene D_006FBD80;
 extern int D_0073E91C;
 extern GamTaskMan g_gamTaskMan;
 
@@ -213,7 +211,7 @@ extern "C" void frameFuncCtor(TskFrameFunc *self, int theType, void *theParam, i
         TskVec4 pos;
         TskVec4 eye;
         TskVec4 rot;
-        DogActor *actor = &D_006FE6A0[g_gamMan.getPcChrNo()];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[g_gamMan.getPcChrNo()];
         int mtnR, mtnO, mtnL, mtnT;
         if (isPcJnfc(&g_gamMan)) {
             mtnR = actor->getMotionNoByFullName("jnfc_doorr_open__x");
@@ -244,7 +242,7 @@ extern "C" void frameFuncCtor(TskFrameFunc *self, int theType, void *theParam, i
         eye.f[2] = pos.f[2] + cosf(yaw) * dist;
         eye.f[1] = pos.f[1] + height;
         eye.f[3] = 0.0f;
-        DogCamera *cam = sceneCamera(&D_006FBD80);
+        DogCamera *cam = sceneCamera(&g_magSystem.m_scene);
         cam->setPos(eye.f);
         rot.f[0] = pitch;
         rot.f[1] = back;
@@ -339,7 +337,7 @@ extern "C" void frameFuncCtor(TskFrameFunc *self, int theType, void *theParam, i
         self->m_func = &TskFrameFunc::execType11;
         break;
     case 12:
-        self->m_param.fog[0] = *sceneFog(&D_006FBD80);
+        self->m_param.fog[0] = *sceneFog(&g_magSystem.m_scene);
         memcpy(&self->m_param.fog[1], theParam, sizeof(MagFogParam));
         self->m_param.i[16] = theArg;
         self->m_cnt = 0;
@@ -660,7 +658,7 @@ extern "C" int frameFuncDeath(TskFrameFunc *self)
     case 102:
         if (self->m_cnt-- <= 0) {
             taskPauseAll(&g_gamTaskMan, 1);
-            effManRemoveAll(D_006FBD80.getEffMan());
+            effManRemoveAll(g_magSystem.m_scene.getEffMan());
             gamEndWorld(&g_gamMan);
             self->m_cnt = 0;
             self->m_step = 103;
@@ -702,18 +700,18 @@ extern "C" int frameFuncPicture(TskFrameFunc *self)
 {
     switch (self->m_step) {
     case 100:
-        if (s2dBgStart(getS2dBg(&D_006FBD80)) == 1) {
+        if (s2dBgStart(getS2dBg(&g_magSystem.m_scene)) == 1) {
             self->m_step = 101;
         }
         break;
     case 101:
-        if (s2dBgIsState(getS2dBg(&D_006FBD80), 2)) {
-            s2dBgSetPictureName(getS2dBg(&D_006FBD80), 0, (const char *)self->m_param.i);
+        if (s2dBgIsState(getS2dBg(&g_magSystem.m_scene), 2)) {
+            s2dBgSetPictureName(getS2dBg(&g_magSystem.m_scene), 0, (const char *)self->m_param.i);
             self->m_step = 102;
         }
         break;
     case 102:
-        if (s2dBgNext(getS2dBg(&D_006FBD80)) == 1) {
+        if (s2dBgNext(getS2dBg(&g_magSystem.m_scene)) == 1) {
             self->m_step = 103;
         }
         break;
@@ -723,19 +721,19 @@ extern "C" int frameFuncPicture(TskFrameFunc *self)
         }
         break;
     case 104:
-        s2dBgFinish(getS2dBg(&D_006FBD80));
-        s2dBgFadeIn(getS2dBg(&D_006FBD80), 0, self->m_param.i[9]);
+        s2dBgFinish(getS2dBg(&g_magSystem.m_scene));
+        s2dBgFadeIn(getS2dBg(&g_magSystem.m_scene), 0, self->m_param.i[9]);
         return 1;
     case 105:
         break;
     case 200:
-        s2dBgFadeOut(getS2dBg(&D_006FBD80), 0, self->m_param.i[9]);
+        s2dBgFadeOut(getS2dBg(&g_magSystem.m_scene), 0, self->m_param.i[9]);
         self->m_cnt = self->m_param.i[9];
         self->m_step = 201;
         break;
     case 201:
         if (self->m_cnt-- <= 0) {
-            s2dBgFinishWait(getS2dBg(&D_006FBD80));
+            s2dBgFinishWait(getS2dBg(&g_magSystem.m_scene));
             return 1;
         }
         break;
@@ -820,7 +818,7 @@ extern "C" int msgManRunPcInspectMsg(TskFrameFunc *self)
         break;
     case 3:
         if (self->m_cnt-- > 0) {
-            S2dMes *mes = s2dMesOf(&D_006FBD80);
+            S2dMes *mes = s2dMesOf(&g_magSystem.m_scene);
             s2dMesClearFlag2(mes, 2);
             s2dMesResetColor(mes, 2);
             s2dMesSetShown(mes, 2, 1);
@@ -1023,7 +1021,7 @@ void TskSysFunc::term()
     int type = self->m_type;
 
     if (type == 1) {
-        MagScene *base = &D_006FBD80;
+        MagScene *base = &g_magSystem.m_scene;
         S2dMes *mes = &base->m_s2dMes;
 
         if (mes->m_showReq == type) {
@@ -1044,7 +1042,7 @@ extern "C" int sysFuncMessageLight(TskSysFunc *self)
     int level;
     switch (self->m_step) {
     case 0x64: {
-        volatile S2dMes *mes = D_006FBD80.getS2dMes();
+        volatile S2dMes *mes = g_magSystem.m_scene.getS2dMes();
         mes->m_roomNo = self->m_mesParam;
         level = self->m_startLevel;
         if (mes->m_showReq == 0) {
@@ -1058,7 +1056,7 @@ extern "C" int sysFuncMessageLight(TskSysFunc *self)
     case 0x65:
         if (self->m_cnt-- <= 0) {
             unsigned int fadeFrames = self->m_endLevel;
-            volatile S2dMes *mes = D_006FBD80.getS2dMes();
+            volatile S2dMes *mes = g_magSystem.m_scene.getS2dMes();
             if (mes->m_showReq == 1) {
                 mes->m_fadeFrames = fadeFrames;
                 mes->m_showReq = 0;
@@ -1081,7 +1079,7 @@ extern "C" void taskMovieCtor(TskMovie *self, const char *fileName)
     self->m_unk04 = 0;
     char *dstName = self->m_fileName;
     strncpy(dstName, fileName, 0x40);
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     s2dMesFadeOut(&scene->m_s2dMes, 3, 0x1E);
     self->m_step = 0x64;
     int *flagsPtr = &g_magGameBits->m_flags;
@@ -1101,7 +1099,7 @@ void TskMovie::term()
 
     *flagsPtr &= 0xF7FFFFFF;
     gamCloseMessage(&g_gamMan);
-    D_006FBD80.getS2dMan()->closeMovie();
+    g_magSystem.m_scene.getS2dMan()->closeMovie();
     int vRate = 2;
     MagSystem::m_v_rate = vRate;
 }
@@ -1119,10 +1117,10 @@ extern "C" int TskMovie__vfunc_04(TskMovie *self) {
     int padOff = offsetof(MagSystem, m_pad_ref);
     switch(self->m_step) {
     case 100:
-        if(s2dIsMovieReady((S2dMan *)((int)&D_006FBD80 + movieOff)) == 1) self->m_step = 101;
+        if(s2dIsMovieReady((S2dMan *)((int)&g_magSystem.m_scene + movieOff)) == 1) self->m_step = 101;
         break;
     case 101:
-        if(((S2dMan *)((int)&D_006FBD80 + movieOff))->startMovie() >= 0) {
+        if(((S2dMan *)((int)&g_magSystem.m_scene + movieOff))->startMovie() >= 0) {
             self->m_cnt = 2;
             self->m_step = 102;
         }
@@ -1159,7 +1157,7 @@ extern "C" int TskMovie__vfunc_04(TskMovie *self) {
             // __builtin_expect: the game branches with bltz here, not bltzl.
             if(__builtin_expect(*flags >= 0, 0)) requestFadeIn((MagScene *)((int)&g_magSystem + sceneOff), 30, 7, 0);
             else *flags &= 0x7FFFFFFF;
-            ((S2dMan *)((int)&D_006FBD80 + movieOff))->closeMovie();
+            ((S2dMan *)((int)&g_magSystem.m_scene + movieOff))->closeMovie();
             int rate = 2;
             MagSystem::m_v_rate = rate;
             self->m_step = 106;
@@ -1464,7 +1462,7 @@ extern "C" int objIsNearNode(unsigned int objOid, unsigned int targetOid, int no
     TskVec4 pos0;
     TskVec4 pos1;
     UtlHitLine hit;
-    DogActor *actor = &D_006FE6A0[gamGetChrID(&g_gamMan, objOid)];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, objOid)];
 
     int idx = actor->getNodeIndexByName((const char *)nodeName);
     pos0.f[0] = pos0.f[1] = pos0.f[2] = 0.0f;
@@ -1512,30 +1510,30 @@ extern "C" int objPutLimbBack(int oid, unsigned int limbIdx) {
     switch (limbIdx) {
     case 0:
         if (!obj->hasDamageFlag(1)) return 0;
-        node = D_006FBD80.getActor(chrId)->getNodeIndexByName("Bip01 Neck");
+        node = g_magSystem.m_scene.getActor(chrId)->getNodeIndexByName("Bip01 Neck");
         obj->m_damageFlg[0] &= ~1;
         break;
     case 1:
         if (!obj->hasDamageFlag(2)) return 0;
-        node = D_006FBD80.getActor(chrId)->getNodeIndexByName("Bip01 R UpperArm");
+        node = g_magSystem.m_scene.getActor(chrId)->getNodeIndexByName("Bip01 R UpperArm");
         obj->m_damageFlg[0] &= ~2;
         break;
     case 2:
         if (!obj->hasDamageFlag(4)) return 0;
-        node = D_006FBD80.getActor(chrId)->getNodeIndexByName("Bip01 L UpperArm");
+        node = g_magSystem.m_scene.getActor(chrId)->getNodeIndexByName("Bip01 L UpperArm");
         obj->m_damageFlg[0] &= ~4;
         break;
     case 3:
         if (!obj->hasDamageFlag(8)) return 0;
-        node = D_006FBD80.getActor(chrId)->getNodeIndexByName("Bip01 R Thigh");
+        node = g_magSystem.m_scene.getActor(chrId)->getNodeIndexByName("Bip01 R Thigh");
         obj->m_damageFlg[0] &= ~8;
         break;
     case 4:
         if (!obj->hasDamageFlag(16)) return 0;
-        node = D_006FBD80.getActor(chrId)->getNodeIndexByName("Bip01 L Thigh");
+        node = g_magSystem.m_scene.getActor(chrId)->getNodeIndexByName("Bip01 L Thigh");
         obj->m_damageFlg[0] &= ~16;
         break;
     }
-    D_006FBD80.getActor(chrId)->setNodeScale(node, 1.0f);
+    g_magSystem.m_scene.getActor(chrId)->setNodeScale(node, 1.0f);
     return 1;
 }

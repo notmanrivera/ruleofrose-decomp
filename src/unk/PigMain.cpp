@@ -9,7 +9,6 @@
 #include "unk/001D1BEC.h"
 #include "unk/00166AD0.h"
 
-extern int D_007A3208;
 extern "C" int emyManIsItemTaken(EmyManager *, int);
 extern "C" int utlRandRange(int, int);
 
@@ -228,7 +227,7 @@ PigMain::~PigMain()
 
 extern "C" void think__7PigMain(PigMain *self)
 {
-    if (D_007A3208 & 0x40000) {
+    if (g_gamMan.m_sysFlg & 0x40000) {
         self->m_hasWeapon = pigFindWeapon(static_cast<ObjStat *>(self->m_objStat));
         self->m_hasLimb = pigFindLimb((ACHRstat *)self->m_objStat);
     }
@@ -910,7 +909,7 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
         } else {
             if (!self->m_hitPc) {
                 if (g_magSystem.getPcState() != 9) {
-                    unsigned int pc = D_007A3350 ? D_007A3350->m_oid : 0;
+                    unsigned int pc = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
                     target = pc;
                     if (emyWeaponHits(self->m_id, 1, target, 50.0f)) {
                         self->m_hitPc = 1;
@@ -922,8 +921,8 @@ extern "C" int PigOutTackle__vfunc_03(PigOutTackle *self)
             if (!self->m_hitDog) {
                 if (g_magSystem.getBwnState() != 0xA && g_magSystem.getBwnState() != 0xD) {
                     target = 0;
-                    if (D_007A3354 != 0) {
-                        target = D_007A3354->m_oid;
+                    if (g_gamMan.m_dog != 0) {
+                        target = g_gamMan.m_dog->m_oid;
                     }
                     if (emyWeaponHits(self->m_id, 1, target, 50.0f)) {
                         self->m_hitDog = 1;

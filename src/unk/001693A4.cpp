@@ -24,8 +24,6 @@ extern char D_002F1E10[];
 extern char D_002F1E20[];
 extern char D_002F1E30[];
 extern char D_002F1E38[];
-extern DogActor D_006FE6A0[];
-extern MagScene D_006FBD80;
 
 static inline DogActor *getSceneActor(MagScene *theScene, int theIdx)
 {
@@ -213,11 +211,11 @@ extern "C" int emyHoldItem(unsigned int holderOid, unsigned int itemOid)
             fchrSetValue(obj, 6, vec);
             int idx0 = gamGetChrID(&g_gamMan, holderOid);
             const char *bone = "p_hn_r";
-            DogActor *actor0 = getSceneActor(&D_006FBD80, idx0);
+            DogActor *actor0 = getSceneActor(&g_magSystem.m_scene, idx0);
             int node = getActorNodeIndex(actor0, bone);
             attachActor__9MagSystemiii(&g_magSystem, idx1, idx0, node);
             gamSetObjFlag(&g_gamMan, itemOid, 0x04000000);
-            scenePlayMotion(&D_006FBD80, idx1, 2, 0, 0, itemOid, 0.016666694f);
+            scenePlayMotion(&g_magSystem.m_scene, idx1, 2, 0, 0, itemOid, 0.016666694f);
             EmyMain *emy = emyManFind(&g_emyManager, holderOid);
             if (gamGetUid(&g_gamMan, itemOid) == 0xA2E) {
                 emy->m_stateModes[0] = 0xA;
@@ -320,7 +318,7 @@ extern "C" int emyIsNearAhead(float farg0, float farg1, int checkAngle, unsigned
     float mat[4][4];
     int isNear = 0;
     int idx = gamGetChrID(&g_gamMan, targetOid);
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     DogActor *actor = getSceneActor(scene, idx);
     int node = getActorNodeIndex(actor, bone);
     float yaw;
@@ -377,7 +375,7 @@ extern "C" int emyWeaponHits(unsigned int attackerOid, int nodeCount, unsigned i
     }
     const char *bone = D_002F1E38;
     int idx = gamGetChrID(&g_gamMan, targetOid);
-    DogActor *actor = D_006FBD80.getActor(idx);
+    DogActor *actor = g_magSystem.m_scene.getActor(idx);
     int node = getActorNodeIndex(actor, bone);
     actor->vfunc17(mat, node);
     pos2[0] = mat[3][0];
@@ -387,7 +385,7 @@ extern "C" int emyWeaponHits(unsigned int attackerOid, int nodeCount, unsigned i
     for (int i = 0; i < nodeCount; i++) {
         const char *name = s_emyWeaponHitNodes[i];
         float *pPos = pos1;
-        DogActor *actor0 = D_006FBD80.getActor(gamGetChrID(&g_gamMan, attackerOid));
+        DogActor *actor0 = g_magSystem.m_scene.getActor(gamGetChrID(&g_gamMan, attackerOid));
         int node0 = getActorNodeIndex(actor0, name);
         actor0->vfunc17(mat, node0);
         pPos[0] = mat[3][0];
@@ -410,7 +408,7 @@ extern "C" int emyWeaponHitsXZ(unsigned int attackerOid, int nodeCount, unsigned
     }
     const char *bone = D_002F1E38;
     int idx = gamGetChrID(&g_gamMan, targetOid);
-    DogActor *actor = D_006FBD80.getActor(idx);
+    DogActor *actor = g_magSystem.m_scene.getActor(idx);
     int node = getActorNodeIndex(actor, bone);
     actor->vfunc17(mat, node);
     pos2[0] = mat[3][0];
@@ -420,7 +418,7 @@ extern "C" int emyWeaponHitsXZ(unsigned int attackerOid, int nodeCount, unsigned
     for (int i = 0; i < nodeCount; i++) {
         const char *name = s_emyWeaponHitNodes[i];
         float *pPos = pos1;
-        DogActor *actor0 = D_006FBD80.getActor(gamGetChrID(&g_gamMan, attackerOid));
+        DogActor *actor0 = g_magSystem.m_scene.getActor(gamGetChrID(&g_gamMan, attackerOid));
         int node0 = getActorNodeIndex(actor0, name);
         actor0->vfunc17(mat, node0);
         pPos[0] = mat[3][0];
@@ -440,7 +438,7 @@ extern "C" int emyPointsHit(float (*points)[3], int pointCount, unsigned int tar
     }
     const char *bone = D_002F1E38;
     int idx = gamGetChrID(&g_gamMan, targetOid);
-    DogActor *actor = &D_006FE6A0[idx];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[idx];
     int node = getActorNodeIndex(actor, bone);
     float pos[4];
     float mat[4][4];
@@ -464,7 +462,7 @@ extern "C" void gamGetBodyPos(unsigned int oid, float *outPos)
     if (type == 1) {
         const char *bone = D_002F1E38;
         int idx = gamGetChrID(&g_gamMan, oid);
-        DogActor *actor = &D_006FE6A0[idx];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[idx];
         int node = getActorNodeIndex(actor, bone);
         float pos[4];
         float mat[4][4];
@@ -482,7 +480,7 @@ extern "C" void gamGetPcBodyPos(float *outPos)
     int oid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
     const char *bone = D_002F1E38;
     int idx = gamGetChrID(&g_gamMan, oid);
-    DogActor *actor = &D_006FE6A0[idx];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[idx];
     int node = getActorNodeIndex(actor, bone);
     float mat[4][4];
     actor->vfunc17(mat, node);
@@ -497,7 +495,7 @@ extern "C" void gamGetDogBodyPos(float *outPos)
     int oid = dog ? dog->getOID() : 0;
     const char *bone = D_002F1E38;
     int idx = gamGetChrID(&g_gamMan, oid);
-    DogActor *actor = &D_006FE6A0[idx];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[idx];
     int node = getActorNodeIndex(actor, bone);
     float mat[4][4];
     actor->vfunc17(mat, node);

@@ -352,12 +352,6 @@ public:
     virtual ~ACHRstat();
 };
 
-// GamMan::m_pc and GamMan::m_dog (g_gamMan + 0x22090 and + 0x22094),
-// which decompiled code reaches by their own addresses. Declared here, not
-// in game/gamman.h: two more names there change ee-gcc 2.96's code for
-// mnu/mnuSelectLanguage selectLanguageShowText, which uses neither.
-extern ACHRstat *D_007A3350;
-extern ACHRstat *D_007A3354;
 STATIC_ASSERT(sizeof(ACHRstat) == 0x480, ACHRstat_size);
 
 extern "C" void achrInitByUid(ACHRstat *, int);

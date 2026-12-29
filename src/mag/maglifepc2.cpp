@@ -35,8 +35,6 @@ extern const char D_002EA208[];
 // where `g_gamMan.m_unq` folds into the symbol's address.
 static inline void *gamSub22220() { GamMan *g = &g_gamMan; return g->m_unq; }
 extern "C" int pcGetAttackType(MagLifePC *self, int theA);
-extern int D_007A34CC;
-extern int D_007A32CC;
 extern "C" int gamGetBullets(GamMan *);
 extern "C" void gamUseBullet(GamMan *);
 extern "C" int gamFindPcHit(GamMan *, const u_long128 *, GamStatOut *);   // game/gamstat.h
@@ -73,7 +71,7 @@ extern "C" int pcGetSecta(MagLifePC *self)
 
 extern "C" int pcGetWeaponUid(MagLifePC *self)
 {
-    return *(unsigned short *)&D_007A34CC;
+    return g_gamMan.m_pcEquipItem;
 }
 
 
@@ -275,7 +273,7 @@ extern "C" void pcHitObject(MagLifePC *self, int theA, int theB, int theC)
         type = pcGetAttackType(self, weapon);
     }
     int b = damageCalcByPlayer(theA, type);
-    damageHit(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, type, theA, theB);
+    damageHit(0xB, g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0, b, &pos, type, theA, theB);
 }
 
 extern "C" void pcKickObject(MagLifePC *self, int theA)
@@ -286,7 +284,7 @@ extern "C" void pcKickObject(MagLifePC *self, int theA)
     pos.m_y = actor->m_pos.m_y;
     pos.m_z = actor->m_pos.m_z;
     int b = damageCalcByPlayer(theA, 2);
-    damageHit(0xB, D_007A3350 ? D_007A3350->m_oid : 0, b, &pos, 2, theA, 0);
+    damageHit(0xB, g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0, b, &pos, 2, theA, 0);
 }
 
 extern "C" int pcGetAttackType(MagLifePC *self, int theId)
@@ -409,7 +407,7 @@ extern "C" void pcSlideAlongObject(MagLifePC *self, DogVector *theOut, DogVector
 
 extern "C" int pcGetWeaponChrNo(MagLifePC *self)
 {
-    return *(short *)&D_007A32CC;
+    return (short)g_gamMan.m_pcEquipItemChrID;
 }
 
 

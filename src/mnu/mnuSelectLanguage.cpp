@@ -30,8 +30,6 @@ extern MnuRpkInitEnt s_selLangInitEnts[];
 extern const char *s_selLangPrompts[];
 extern const char D_002FB330[];
 extern const char D_002FB350[];
-extern MagScene D_006FBD80;
-extern int D_006FE04C;
 
 static inline unsigned int padTriggerU(const BedPad *p) { return p->m_trigger; }
 static inline int isSceneFadeEnd(MagScene *scene) { return getFadeState(scene) >= 5; }
@@ -74,7 +72,7 @@ extern "C" void selectLanguageDtor(MnuSelectLanguage *self, int flags)
 
 extern "C" void selectLanguageInit(MnuSelectLanguage *self, DogTexInfo *theTexInfo)
 {
-    D_006FE04C = 0;
+    g_magSystem.m_scene.m_sepiaOn = 0;
     mnuRpkInit(&self->m_rpk, 2);
     self->m_rpk.m_loader.m_texInfo = theTexInfo;
     selectLanguageOpen(self);
@@ -301,7 +299,7 @@ extern "C" int selectLanguageRun(MnuSelectLanguage *self, BedPad *thePad)
         self->m_mode = 3;
         break;
     case 3:
-        if (isSceneFadeEnd(&D_006FBD80) == 1) {
+        if (isSceneFadeEnd(&g_magSystem.m_scene) == 1) {
             self->m_rpk.setSprVis10(1, 0);
             self->m_mode = 0;
             ret = 1;

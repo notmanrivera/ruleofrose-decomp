@@ -42,7 +42,7 @@ extern "C" void enemyMoveInit(TskEnemyMove *self, TskEnemyMoveParam *moveParam)
     chrId = g_gamMan.getACHRstat(oid)->m_chrID;
     self->m_work.m_moveState = 0;
     self->m_chrID = chrId;
-    self->m_actor = &D_006FE6A0[chrId];
+    self->m_actor = &g_magSystem.m_scene.m_actor[chrId];
     donePtr = moveParam->m_donePtr;
     self->m_work.m_donePtr = donePtr;
     *donePtr = 0;
@@ -124,7 +124,7 @@ extern "C" int enemyMoveStart(TskEnemyMove *self, float *bodyPos)
     case 2: {
         float *cur = g_enemyMoveStartPos;
         req.m_index = 1;
-        sctMapFindCells(D_006FBD80.getSctMap(), cur, startCells, 0, 40.0f, 30.0f);
+        sctMapFindCells(g_magSystem.m_scene.getSctMap(), cur, startCells, 0, 40.0f, 30.0f);
         req.m_startCells = startCells;
         if (self->m_work.m_targetOid != 0) {
             if (gamExists(&g_gamMan, self->m_work.m_targetOid) == 0) {
@@ -138,7 +138,7 @@ extern "C" int enemyMoveStart(TskEnemyMove *self, float *bodyPos)
             self->m_work.m_targetPos[1] = self->m_work.m_destY;
             self->m_work.m_targetPos[2] = self->m_work.m_destZ;
         }
-        sctMap = D_006FBD80.getSctMap();
+        sctMap = g_magSystem.m_scene.getSctMap();
         sctMapFindCells(sctMap, self->m_work.m_targetPos, endCells, 0, 40.0f, 80.0f);
         req.m_endCells = endCells;
         req.m_outPath = &self->m_work.m_cellPath;
@@ -228,7 +228,7 @@ extern "C" void enemyMoveStep(TskEnemyMove *self, float *bodyPos)
         }
         break;
     case 1:
-        if (D_006FE6A0[self->m_chrID].isMotionRunning() == 0) {
+        if (g_magSystem.m_scene.m_actor[self->m_chrID].isMotionRunning() == 0) {
             if (enemyMovePlayBump(self, bodyPos) == 0) {
                 self->m_work.m_moveState = enemyMovePickWalk(self, bodyPos);
             }
@@ -252,7 +252,7 @@ extern "C" void enemyMoveStep(TskEnemyMove *self, float *bodyPos)
                 break;
             }
         }
-        if (D_006FE6A0[self->m_chrID].isMotionRunning() == 0) {
+        if (g_magSystem.m_scene.m_actor[self->m_chrID].isMotionRunning() == 0) {
             enemyMoveTurn(self, angle);
         }
         float mag = angle;
@@ -311,7 +311,7 @@ extern "C" void enemyMoveStep(TskEnemyMove *self, float *bodyPos)
         }
         break;
     case 4:
-        if (D_006FE6A0[self->m_chrID].isMotionRunning() == 0) {
+        if (g_magSystem.m_scene.m_actor[self->m_chrID].isMotionRunning() == 0) {
             int mot = (self->m_work.m_pathCount != 0) ? 7 : self->m_work.m_walkMtn;
             self->m_actor->changeMotion(mot, 0x41, self->m_work.m_mtnSpeed, -1, -1);
             self->m_work.m_curMtn = mot;
@@ -444,7 +444,7 @@ extern "C" void enemyMoveMakePath(TskEnemyMove *self)
         if (i == 0) {
             count = 0;
         } else {
-            sctMapFindCells(D_006FBD80.getSctMap(), self->m_work.m_targetPos, hits, 0, 40.0f, 0.0f);
+            sctMapFindCells(g_magSystem.m_scene.getSctMap(), self->m_work.m_targetPos, hits, 0, 40.0f, 0.0f);
             if (hits[1] != 0) {
                 if (ABS_F(wrap_angle(yaw - angle)) < 3.14159265358979323846 / 4.0) {
                     count--;
@@ -627,7 +627,7 @@ extern "C" int enemyMoveTravel(TskEnemyMove *self, float angle)
         delta.m_w = 1.0f;
         vecTurnY(&delta.m_x, self->m_actor->m_base_rot.m_y);
         DogActor *actor = self->m_actor;
-        SctMap *world = D_006FBD80.getSctMap();
+        SctMap *world = g_magSystem.m_scene.getSctMap();
         posPtr->m_x = actor->m_pos.m_x + delta.m_x;
         pos.m_y = actor->m_pos.m_y + delta.m_y;
         pos.m_z = actor->m_pos.m_z + delta.m_z;
@@ -677,7 +677,7 @@ extern "C" int enemyMoveTravelAround(TskEnemyMove *self)
         delta.m_w = 1.0f;
         vecTurnY(&delta.m_x, self->m_actor->m_base_rot.m_y);
         DogActor *actor = self->m_actor;
-        SctMap *world = D_006FBD80.getSctMap();
+        SctMap *world = g_magSystem.m_scene.getSctMap();
         posPtr->m_x = actor->m_pos.m_x + delta.m_x;
         pos.m_y = actor->m_pos.m_y + delta.m_y;
         pos.m_z = actor->m_pos.m_z + delta.m_z;
@@ -779,7 +779,7 @@ play:
 
 extern "C" int enemyMoveIsBlocked(TskEnemyMove *self, float *bodyPos, float *probePos, int ignoreOid)
 {
-    sctMapFindCells(D_006FBD80.getSctMap(), probePos, self->m_hitTbl, 0, 40.0f, 0.0f);
+    sctMapFindCells(g_magSystem.m_scene.getSctMap(), probePos, self->m_hitTbl, 0, 40.0f, 0.0f);
     if (self->m_hitTbl[self->m_sectaId] == 0) {
         return 1;
     }
@@ -889,7 +889,7 @@ extern "C" void enemyMoveGetTargetPos(TskEnemyMove *self, unsigned int targetOid
     {
         float mtx[4][4];
         const char *nodeName = "Bip01 Spine1";
-        DogActor *actor = &D_006FE6A0[gamGetChrID(&g_gamMan, targetOid)];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, targetOid)];
         actor->vfunc17(mtx, actor->getNodeIndexByName(nodeName));
         pos[0] = mtx[3][0];
         pos[1] = mtx[3][1];
@@ -933,7 +933,7 @@ extern "C" void enemyMoveGetTargetPos(TskEnemyMove *self, unsigned int targetOid
         target[0] = outPos[0] + sinf(yaw) * lead;
         target[1] = outPos[1];
         target[2] = outPos[2] + cosf(yaw) * lead;
-        sctMapFindCells(D_006FBD80.getSctMap(), target, hits, 0, 40.0f, 0.0f);
+        sctMapFindCells(g_magSystem.m_scene.getSctMap(), target, hits, 0, 40.0f, 0.0f);
         if (hits[self->m_sectaId] != 0) {
             outPos[0] = target[0];
             outPos[1] = target[1];

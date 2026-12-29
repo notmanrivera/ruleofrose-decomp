@@ -205,8 +205,6 @@ struct ObjAD72C {
     int m_10B4;
     ~ObjAD72C() asm("mnuBoardDtor");
 };
-extern int D_007A3210;
-extern int D_007A3294;
 extern int *g_itemSelColorPtr;
 // declarations from the code that moved to mnu/mnusvld (0x1A6830-0x1A90EC):
 static inline int *sysFlags_F130()
@@ -221,7 +219,6 @@ extern int s_boardCells;
 extern int s_boardInitEnts;
 extern int s_mnuNowCells;
 extern int s_mnuNowInitEnts;
-extern int D_006FE04C;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int mnuItemOpen(MnuItem *);
 extern const char D_002F9248[];
@@ -234,9 +231,6 @@ extern char s_boardTexPath[0x80];
 extern int s_mnuNowRpkEntries;
 extern MnuSpriteTrack s_mnuItemEmptyTracks[];
 extern MnuSpriteTrack s_mnuItemDefaultTracks[];
-extern int D_007812AC;
-extern int D_007A34CC;
-extern int D_007A34CE;
 extern "C" void mnuTitleClear(MnuTitle *self)
 {
     MnuSvld *svld = &self->m_svld;
@@ -271,7 +265,7 @@ extern "C" void mnuTitleDtor(MnuTitle *self, int flags)
 
 extern "C" void mnuTitleInit(MnuTitle *self, int texInfo)
 {
-    (*(int *)&D_006FE04C) = 0;
+    g_magSystem.m_scene.m_sepiaOn = 0;
     mnuRpkInit((MnuRpk *)&self->m_rpk, 0xF);
     self->m_rpk.m_loader.m_texInfo = (DogTexInfo *)texInfo;
     self->m_param = texInfo;
@@ -3806,7 +3800,7 @@ extern "C" int mnuItemIsActive(MnuItem *self)
 
 extern "C" void mnuItemLoad(MnuItem *self)
 {
-    int lang = D_007812AC;
+    int lang = g_magSystem.m_seqNo;
     int i;
     void *loader;
 
@@ -3945,7 +3939,7 @@ extern "C" void mnuItemReadAllowed(MnuItem *self)
         self->m_canDog2 = 0;
         self->m_canDog = 0;
     }
-    if (D_007A3210 == 7) {
+    if (g_gamMan.m_chapter == 7) {
         self->m_canDog = 0;
     }
     optBits = sysFlags_F130()[1] & 2;
@@ -4581,7 +4575,7 @@ extern "C" int mnuItemIsEquipped(MnuItem *self, int slot)
     if (id == 0xA00) {
         return 0;
     }
-    return id == *(unsigned short *)&D_007A34CC;
+    return id == g_gamMan.m_pcEquipItem;
 }
 
 extern "C" int mnuItemIsTarget(MnuItem *self, int slot)
@@ -4589,13 +4583,13 @@ extern "C" int mnuItemIsTarget(MnuItem *self, int slot)
     unsigned short uid;
 
     if (slot == 0xD) {
-        return self->m_weaponId == (*(unsigned short *)&D_007A34CE);
+        return self->m_weaponId == (g_gamMan.m_findTargetItem);
     }
     uid = self->m_slots[slot]->m_uid;
     if (uid == 0xA00) {
         return 0;
     }
-    return uid == (*(unsigned short *)&D_007A34CE);
+    return uid == (g_gamMan.m_findTargetItem);
 }
 
 extern int s_findPtCells[];
@@ -5916,7 +5910,7 @@ static inline int itemDogReady(const MnuItem *it, int slot)
 {
     int ok = 1;
     if (((GamUnqC0_B0 *)it->m_slots[slot]->m_unq)->m_itemAttrs[2] == 3) {
-        ok = D_007A3294 == 1;
+        ok = g_gamMan.m_inuMode == 1;
     }
     return ok;
 }
@@ -5972,13 +5966,13 @@ extern "C" int mnuItemRunAction(MnuItem *self, const BedPad *pad)
                         g_itemSelColorPtr = g_sprOpaqueWhiteRgba;
                     }
                     if (((GamUnqC0_B0 *)self->m_slots[self->m_cursor[item]]->m_unq)->m_itemAttrs[2] == 3) {
-                        if (D_007A3294 != 1) {
+                        if (g_gamMan.m_inuMode != 1) {
                             g_itemSelColorPtr = g_sprDimWhiteRgba;
                         }
                     }
                 }
                 sprFadeInWithTrack(&self->m_rpk[0], 0x1E, 1, 0xA, 0, -1, g_sprClearWhiteRgba, g_itemSelColorPtr);
-                if (mnuItemCheckFlag((MnuItemView *)self, self->m_cursor[item], 0x10000) == 1 && D_007A3210 != 7) {
+                if (mnuItemCheckFlag((MnuItemView *)self, self->m_cursor[item], 0x10000) == 1 && g_gamMan.m_chapter != 7) {
                     g_itemSelColorPtr = g_sprDimWhiteRgba;
                     if (self->m_equipIdx != self->m_cursor[item]) {
                         if (self->m_dropMode == 0 && self->m_canDog == 1) {
@@ -6029,7 +6023,7 @@ extern "C" int mnuItemRunAction(MnuItem *self, const BedPad *pad)
                     // the first action that can be chosen, by the tests above
                     int slot = self->m_cursor[item];
                     int idle = self->m_dropMode == 0;
-                    if (idle && self->m_canDog == 1 && D_007A3210 != 7 && self->m_equipIdx != slot
+                    if (idle && self->m_canDog == 1 && g_gamMan.m_chapter != 7 && self->m_equipIdx != slot
                         && mnuItemCheckFlag((MnuItemView *)self, slot, 0x10000) == 1) {
                         self->m_cursor[menu] = 2;
                     } else if (idle && self->m_equipIdx != slot && mnuItemCheckFlag((MnuItemView *)self, slot, 0x4000) == 1

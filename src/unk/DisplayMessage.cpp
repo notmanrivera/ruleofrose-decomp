@@ -26,11 +26,11 @@ extern "C" void *objPlayMotionTurned(int oid, int mtnNo, int loopCnt, int blendF
         int *taskSlot = &obj->m_mtnTaskID;
         int idx = obj->m_chrID;
         if (mtnName != 0) {
-            mtnNo = D_006FE6A0[idx].getMotionNoByFullName(mtnName);
+            mtnNo = g_magSystem.m_scene.m_actor[idx].getMotionNoByFullName(mtnName);
         }
         if (taskIsAlive(&g_gamTaskMan, *taskSlot) != 0) {
             if (fparg1 >= 32769.0f) {
-                fparg1 = D_006FE6A0[idx].getCurRotY();
+                fparg1 = g_magSystem.m_scene.m_actor[idx].getCurRotY();
                 float rot[4];
                 rot[0] = 0.0f;
                 rot[1] = fparg1;
@@ -66,7 +66,7 @@ extern "C" void *objPlayMotion(int oid, int mtnNo, int loopCnt, int blendFrames,
         int *taskSlot = &obj->m_mtnTaskID;
         int idx = obj->m_chrID;
         if (mtnName != 0) {
-            mtnNo = D_006FE6A0[idx].getMotionNoByFullName(mtnName);
+            mtnNo = g_magSystem.m_scene.m_actor[idx].getMotionNoByFullName(mtnName);
         }
         if (taskIsAlive(&g_gamTaskMan, *taskSlot) != 0) {
             taskKill(&g_gamTaskMan, *taskSlot);
@@ -90,7 +90,7 @@ extern "C" int objPlayMotionByName(int oid, const char *mtnName, int loopCnt, in
 
     chrId = gamGetChrID(&g_gamMan, (unsigned int)oid);
     if (chrId != -1) {
-        mtnNo = D_006FE6A0[chrId].getMotionIDByName(mtnName);
+        mtnNo = g_magSystem.m_scene.m_actor[chrId].getMotionIDByName(mtnName);
         objPlayMotionMove(oid, (mtnNo >= 0) ? mtnNo : 0, loopCnt, blendFrames, fparg0, fparg1);
     }
     return 0;
@@ -104,7 +104,7 @@ extern "C" void *objPlayMotionMove(int oid, int mtnNo, int loopCnt, int blendFra
         int *taskSlot = &obj->m_mtnTaskID;
         if (taskIsAlive(&g_gamTaskMan, *taskSlot) != 0) {
             if (fparg1 >= 32769.0f) {
-                fparg1 = D_006FE6A0[chrId].getCurRotY();
+                fparg1 = g_magSystem.m_scene.m_actor[chrId].getCurRotY();
                 float rot[4];
                 memset(rot, 0, sizeof(rot));
                 rot[1] = fparg1;

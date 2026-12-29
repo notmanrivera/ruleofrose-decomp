@@ -49,7 +49,6 @@ extern "C" int gotCheckPcState4(GotMain *);
 extern "C" int gotFindWeapon(ACHRstat *);
 extern "C" int gotFindLimb(ACHRstat *);
 
-extern int D_007A3208;
 
 inline GotOutTest::GotOutTest(GotMain *owner)
 {
@@ -199,7 +198,7 @@ GotMain::~GotMain()
 
 extern "C" void think__7GotMain(GotMain *self)
 {
-    if (D_007A3208 & 0x40000) {
+    if (g_gamMan.m_sysFlg & 0x40000) {
         self->m_hasWeapon = gotFindWeapon(static_cast<ACHRstat *>(self->m_objStat));
         self->m_hasLimb = gotFindLimb(static_cast<ACHRstat *>(self->m_objStat));
     }

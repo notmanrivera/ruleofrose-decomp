@@ -39,7 +39,6 @@ struct HitOut50A8 {
     int m_unk1C;
 };
 extern const Tbl2_4370 s_resumeTaskTypes;
-extern MagScene D_006FBD80;
 extern GamTaskMan g_gamTaskMan;
 extern "C" void gamSndPlayKept(GamSndMan *, int, int, int);
 extern "C" void taskPauseTypes(GamTaskMan *, int *, int);
@@ -288,7 +287,7 @@ extern "C" void gamResumeAfterMenu(GamMan *self, int playKept)
     }
     if (self->m_sysFlg2 & 0x40000000) {
         self->m_pcActor->m_motion_now.setMainSpeed(self->m_pcMotionSpeed);
-        DogActor *actor = D_006FBD80.getActor(self->m_dogChrNo);
+        DogActor *actor = g_magSystem.m_scene.getActor(self->m_dogChrNo);
         if (actor != 0) {
             actor->m_motion_now.setMainSpeed(self->m_dogMotionSpeed);
         }

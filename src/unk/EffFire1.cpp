@@ -14,7 +14,6 @@
 #include "mw/i3dbuild.h"
 
 extern "C" int dust2EmitPrim(EffDust2 *, int);
-extern int D_007A3210;
 
 struct Fog3Entry {
     int id;
@@ -68,7 +67,6 @@ static inline EffVec4A8 MakeEffVec4A8(float x, float y, float z, float w)
 struct m2c_block32 { int w[8]; };
 int effRand();                        // unk/Eff0.cpp
 float effWrapAngle(float);             // unk/EffBreath2Prim.cpp
-extern MagScene D_006FBD80;
 // Moves the scene fog to this EffFog3's entry (theOn) or back, over theFrames.
 extern "C" void fog3Apply(int theOn, int theFrames);
 extern "C" void effCheckFootNode(EffFoot1CheckArg *theArg, int theNo, const char *theNode);
@@ -766,7 +764,7 @@ extern "C" void effStartFog3()
     EffSpawnParam param;
     param.m_kind = 0x1A;
     param.m_delay = 0;
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     effSpawn(scene->getEffMan(), (Eff0Arg *)&param);
 }
 
@@ -856,12 +854,11 @@ extern "C" int emyAreAllDead()
     return 1;
 }
 
-extern MagScene D_006FBD80;
 static inline const MagFogParam &fogBase(MagScene *scene) { return scene->m_fogBlock.m_base; }
 
 extern "C" void fog3Apply(int fadeIn, int frames)
 {
-    MagFogParam src = fogBase(&D_006FBD80);
+    MagFogParam src = fogBase(&g_magSystem.m_scene);
     Fog3Entry *entry = g_fogCurEntry;
     MagFogParam dst;
     dst.m_near = src.m_near * entry->m_distScale;
@@ -908,7 +905,7 @@ extern "C" int init__7EffFog3P7Eff0Arg(EffFog3 *self, Eff0Arg *initArg)
         return 0;
     }
     BedPfh pfh;
-    int target = D_007A3210;
+    int target = g_gamMan.m_chapter;
     pfh.setTop(((EffFog3Res *)self->m_parent)->m_pfhTop);
     EffFog3Res *fogRes = (EffFog3Res *)self->m_parent;
     g_fogCurEntry = (Fog3Entry *)pfh.getFileTop(fogRes->m_cnt0 + fogRes->m_cnt1 + fogRes->m_cnt2);

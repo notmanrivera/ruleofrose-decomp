@@ -99,7 +99,7 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     int part;
     float from[4];
     float pos[4];
-    rot[1] = getCurRotY__8DogActor(D_006FBD80.getActor(self->m_chrID));
+    rot[1] = getCurRotY__8DogActor(g_magSystem.m_scene.getActor(self->m_chrID));
     part = 0;
     gamGetPos(&g_gamMan, (unsigned int)theArg1, from);
     objGetPos(self->m_obj, pos);
@@ -285,7 +285,7 @@ extern "C" void damageStart(int targetOid, void *attackerOid, int *damageArgs, i
         param.m_dirX = 0;
         param.m_dirZ = 0;
         param.m_scale = (hitTier == 2) ? 1.75f : 1.0f;
-        effSpawn((EffMan *)(getEffMan(&D_006FBD80)), (Eff0Arg *)&param);
+        effSpawn((EffMan *)(getEffMan(&g_magSystem.m_scene)), (Eff0Arg *)&param);
     }
 }
 

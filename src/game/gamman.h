@@ -184,7 +184,7 @@ public:
     GamItem *m_equipItemP;                          // +0x1D204: an item of m_itemHave picked by uid (gamFindGunItem), or 0
     unsigned char m_pad1D208[0x38];
     GamPool<GamElem1D240, 4> m_maps;            // +0x1D240: ctor; gamLoadMapPack, gamDropMap, gamClearMapFlags
-    unsigned int m_mapModelNo;                      // +0x1D300: index into D_007257B8 (MagScene map models), asserted < MAX_MAP_MODEL
+    unsigned int m_mapModelNo;                      // +0x1D300: index into MagScene::m_map, asserted < MAX_MAP_MODEL
     unsigned char m_pad1D304[0x3C];
     GamPool<ACHRstat *, 0x80> m_achrList;           // +0x1D340: getAchrListPtr
     GamPool<FCHRstat *, 0x40> m_fchrList;           // +0x1D980: getFchrListPtr
@@ -507,17 +507,6 @@ extern "C" void gamStartCollisionGrow(GamMan *self, ACHRstat *theActor, float th
 extern "C" int func_001D84A8(GamMan *self);
 
 extern "C" int func_001D84B0(GamMan *self);
-
-// Per map model, 0x520 bytes apart: hide is set from the map script's
-// show/hide flags (game/gamman.cpp) and by the loading screen
-// (system/sysnowloading.cpp, model 0). D_00725410 is D_006FBD80 (MagScene)
-// + 0x29690, so hide is +0x150 in the scene's 0x520-byte per-map entries
-// that start at +0x29540 (as mag/magscene2.cpp indexes them).
-struct MapModelHide {
-    int hide;
-    unsigned char m_pad04[0x51C];   // +0x04..+0x51F
-};
-extern MapModelHide D_00725410[];
 
 // Shows theText in a TskMsgMan task (replacing the one in m_msgTaskID) in
 // the window m_msgRect for theTime frames (most callers pass 0xB4).

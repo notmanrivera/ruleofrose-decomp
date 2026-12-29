@@ -102,7 +102,6 @@ extern const int s_dwfPickupNextState[];
 extern const int s_dwfAtkEscapeNextStates[];
 struct EmyOutView;
 extern GamTaskMan g_gamTaskMan;
-extern int D_007A3208;
 
 extern "C" int utlRandRange(int, int);
 extern "C" int utlRandHigh(int, int, int);
@@ -323,7 +322,7 @@ extern "C" void think__7DwfMain(DwfMain *self)
     int blocked2;
     int nearMask;
 
-    if (D_007A3208 & 0x40000) {
+    if (g_gamMan.m_sysFlg & 0x40000) {
         self->m_hasWeapon = dwfFindWeapon((ObjStat *)self->m_objStat);
         self->m_hasLimb = dwfFindLimb((ACHRstat *)self->m_objStat);
     }
@@ -1318,7 +1317,7 @@ int DwfOutAppear::exec()
         gamClearObjFlag(&g_gamMan, self->m_id, 0x40);
         gamSetObjFlag(&g_gamMan, self->m_id, 0x10000000);
         gamSetObjFlag(&g_gamMan, self->m_id, 0x400);
-        emyOutPlayByKind(self, D_007B2294[self->m_owner->m_groupNo].m_anim, 0);
+        emyOutPlayByKind(self, g_emyManager.m_groups[self->m_owner->m_groupNo].m_unk0C, 0);
         self->m_step = 1;
         break;
     case 1:
@@ -2061,7 +2060,7 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
         self->m_bodyFrame++;
         if ((float)DwfInRange(self->m_bodyFrame, 5, 15) != 0.0f) {
             if (self->m_hitPc == 0 && g_magSystem.getPcState() != 9) {
-                register unsigned int pcOid PS2_REG("$6") = (D_007A3350 != 0) ? D_007A3350->m_oid : 0;
+                register unsigned int pcOid PS2_REG("$6") = (g_gamMan.m_pc != 0) ? g_gamMan.m_pc->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, pcOid, 12.0f) != 0) {
                     emyOutPlaySound(self, 5);
                     self->m_hitPc = 1;
@@ -2078,7 +2077,7 @@ extern "C" int dwfAtkWithBody(DwfOutAtkNear *self)
             if (self->m_hitDog == 0 &&
                 g_magSystem.getBwnState() != 0xA &&
                 g_magSystem.getBwnState() != 0xD) {
-                register unsigned int dogOid PS2_REG("$6") = (D_007A3354 != 0) ? D_007A3354->m_oid : 0;
+                register unsigned int dogOid PS2_REG("$6") = (g_gamMan.m_dog != 0) ? g_gamMan.m_dog->m_oid : 0;
                 if (emyWeaponHits((unsigned int)self->m_id, 1, dogOid, 12.0f) != 0) {
                     emyOutPlaySound(self, 5);
                     self->m_hitDog = 1;

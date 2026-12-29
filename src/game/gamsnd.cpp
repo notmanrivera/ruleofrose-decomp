@@ -1,4 +1,5 @@
 #include "game/gamman.h"
+#include "mag/magsystem.h"
 #include "sdk/vu0copy.h"
 #include "game/gamtrg.h"
 #include "mag/magscene.h"
@@ -21,9 +22,7 @@
 void *operator new(unsigned int);
 void operator delete(void *);
 extern GamTaskMan g_gamTaskMan;
-extern unsigned int D_007A320C;
 extern BedMemory g_bedMemory;
-extern MagScene D_006FBD80;
 extern const char D_002FD770[];
 extern int _vt$9GamSndMan;
 extern "C" {
@@ -185,7 +184,7 @@ extern "C" void gamSndStep3D(GamSndMan *self, EffVec3 *listenerPos)
 
     if (self->m_queue.m_used.m_num != 0) {
         if (self->m_mode == 1) {
-            src = soundCamera(&D_006FBD80);
+            src = soundCamera(&g_magSystem.m_scene);
             camPos.x = src->m_pos.m_x;
             camPos.y = src->m_pos.m_y;
             camPos.z = src->m_pos.m_z;
@@ -1243,7 +1242,7 @@ extern "C" int gamSndPlaySeAt(GamSndMan *self, unsigned int id, int pan, EffVec4
 {
     struct { int left, right; SND_PARAM *param; TskVec4 vec; } stack;
     int handle;
-    if (soundDisabled(&D_007A320C, 1)) return -1;
+    if (soundDisabled(&g_gamMan.m_sysFlg2, 1)) return -1;
     if (!gamSndFindSe(self, id, &stack.param, 1)) return -1;
     if (position) {
         stack.vec.f[0] = position->x; stack.vec.f[1] = position->y;
@@ -1287,7 +1286,7 @@ extern "C" int gamSndPlaySe(GamSndMan *self, int id, int volL, int volR, float f
         taskAdd(&g_gamTaskMan, 1, prio, 1, 0, (CmnITask *)node, 0, 0, 1);
         return -1;
     }
-    if (soundDisabled(&D_007A320C, 1)) {
+    if (soundDisabled(&g_gamMan.m_sysFlg2, 1)) {
         return -1;
     }
     int idx = sndPlaySe(&g_sndMan, id);
@@ -2011,7 +2010,7 @@ extern "C" void gamSndCalcVolumes(int mode, void *src, SND_PARAM *info, int *lef
     float farDist = info->m_farDist;
     if (mode != 0) {
         if (mode != 1) { *right = 64; *left = 64; return; }
-        const DogEntityEx *camera = soundCamera(&D_006FBD80);
+        const DogEntityEx *camera = soundCamera(&g_magSystem.m_scene);
         float px = camera->m_pos.m_x, py = camera->m_pos.m_y, pz = camera->m_pos.m_z;
         float dx = camera->m_rot.m_x, dy = camera->m_rot.m_y, dz = camera->m_rot.m_z;
         pos.f[0] = px; pos.f[1] = py; pos.f[2] = pz;

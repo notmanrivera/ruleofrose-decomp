@@ -29,8 +29,6 @@ struct GamTrgVec2 {
 
 
 
-extern MagScene D_006FBD80;
-extern DogActor D_006FE6A0[];
 
 // The position and rotation that DogActor keeps (DogEntity::m_pos, m_rot),
 // three floats each.
@@ -71,7 +69,6 @@ extern "C" void *objPlayMotion(int, int, int, int, const char *, float, float);
 extern "C" void sceneRemoveActor(MagScene *, int);
 extern "C" void gamStopGlint(GamMan *, int);
 
-extern unsigned int D_007A3DD8;
 extern int D_002D8F60;
 extern GamTaskMan g_gamTaskMan;
 extern BedMemory g_bedMemory;
@@ -212,7 +209,7 @@ extern "C" void objGetPos(ObjStat *self, float *outPos)
         outPos[2] = self->m_posParam[2];
         return;
     }
-    DogActor *actor = &D_006FE6A0[chrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[chrID];
     outPos[0] = actor->m_pos.m_x;
     outPos[1] = actor->m_pos.m_y;
     outPos[2] = actor->m_pos.m_z;
@@ -227,7 +224,7 @@ extern "C" void objGetRot(ObjStat *self, float *outRot)
         outRot[2] = self->m_rotParam[2];
         return;
     }
-    DogActor *actor = &D_006FE6A0[chrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[chrID];
     outRot[0] = actor->m_rot.m_x;
     outRot[1] = actor->m_rot.m_y;
     outRot[2] = actor->m_rot.m_z;
@@ -246,7 +243,7 @@ extern "C" void objSetPos(ObjStat *self, float *inPos)
     float *pos = self->m_posParam;
     int chrID = self->m_chrID;
     if (chrID != -1) {
-        DogActor *actor = &D_006FE6A0[chrID];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[chrID];
         actor->m_pos.m_x = pos[0];
         actor->m_pos.m_y = pos[1];
         actor->m_pos.m_z = pos[2];
@@ -350,7 +347,7 @@ extern "C" void objUpdateSector(ObjStat *self)
     SctCell *secta;
     SctCell *newSecta;
 
-    if ((chrID != -1) && ((actor = &D_006FE6A0[chrID], x = actor->m_pos.m_x, self->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = self->m_secta, (secta == 0)) || !(secta->m_rect[0] <= x) || !(x <= secta->m_rect[2]) || (z = self->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3]))) {
+    if ((chrID != -1) && ((actor = &g_magSystem.m_scene.m_actor[chrID], x = actor->m_pos.m_x, self->m_posParam[0] = x, pos[1] = actor->m_pos.m_y, pos[2] = actor->m_pos.m_z, secta = self->m_secta, (secta == 0)) || !(secta->m_rect[0] <= x) || !(x <= secta->m_rect[2]) || (z = self->m_posParam[2], !(secta->m_rect[1] <= z)) || !(z <= secta->m_rect[3]))) {
         newSecta = gamFindSector(&g_gamMan, pos, secta, (((unsigned int)self->m_oid >> 0x17) & 0x1F) == 2);
         if (newSecta != 0) {
             objSetSector(self, newSecta);
@@ -369,7 +366,7 @@ extern "C" void objFindSector(ObjStat *self)
 
 extern "C" void objUpdatePos(ObjStat *self, float *outPos)
 {
-    DogActor *actor = &D_006FE6A0[self->m_chrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[self->m_chrID];
     float *pos = self->m_posParam;
         pos[0] = actor->m_pos.m_x;
         pos[1] = actor->m_pos.m_y;
@@ -541,7 +538,7 @@ extern "C" void objSetHide(ObjStat *self, int hide)
     }
     idx = self->m_chrID;
     if (idx != -1) {
-        setMagSceneActorHide(D_006FBD80, idx, hide != 0);
+        setMagSceneActorHide(g_magSystem.m_scene, idx, hide != 0);
     }
 }
 
@@ -565,8 +562,8 @@ extern "C" void objLeaveSector(ObjStat *self)
 extern "C" int objSave(ObjStat *self, ObjStatSave *outSave)
 {
     if (self->m_chrID != -1) {
-        getActorPos(D_006FBD80.getActor(self->m_chrID), self->m_posParam);
-        getActorRot(D_006FBD80.getActor(self->m_chrID), self->m_rotParam);
+        getActorPos(g_magSystem.m_scene.getActor(self->m_chrID), self->m_posParam);
+        getActorRot(g_magSystem.m_scene.getActor(self->m_chrID), self->m_rotParam);
     }
     *outSave = *(ObjStatSave *)&self->m_oid;
     return 0xB0;
@@ -728,14 +725,14 @@ extern "C" int achrIsMoveDone(ACHRstat *self)
 extern "C" float sceneGetMotionSpeed(MagScene *, int);
 extern "C" int achrIsMotionDone(ACHRstat *self)
 {
-    int stopped = D_006FBD80.getActor(self->m_chrID)->isMotionRunning() == 0;
+    int stopped = g_magSystem.m_scene.getActor(self->m_chrID)->isMotionRunning() == 0;
     if (self->m_flg & 0x100) {
-        if (sceneGetMotionSpeed(&D_006FBD80, self->m_chrID) < 0.0f) {
-            if (sceneGetMotionSpeed(&D_006FBD80, self->m_chrID) >= -0.0000001f) {
+        if (sceneGetMotionSpeed(&g_magSystem.m_scene, self->m_chrID) < 0.0f) {
+            if (sceneGetMotionSpeed(&g_magSystem.m_scene, self->m_chrID) >= -0.0000001f) {
                 goto ret0;
             }
         } else {
-            if (sceneGetMotionSpeed(&D_006FBD80, self->m_chrID) <= 0.0000001f) {
+            if (sceneGetMotionSpeed(&g_magSystem.m_scene, self->m_chrID) <= 0.0000001f) {
             ret0:
                 return 0;
             }
@@ -1622,7 +1619,7 @@ extern "C" void fchrGetPos(ObjStat *self, float *outPos)
         outPos[2] = self->m_posParam[2];
         return;
     }
-    DogActor *actor = &D_006FE6A0[chrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[chrID];
     outPos[0] = actor->m_pos.m_x;
     outPos[1] = actor->m_pos.m_y;
     outPos[2] = actor->m_pos.m_z;
@@ -1637,7 +1634,7 @@ extern "C" void fchrGetRot(ObjStat *self, float *outRot)
         outRot[2] = self->m_rotParam[2];
         return;
     }
-    DogActor *actor = &D_006FE6A0[chrID];
+    DogActor *actor = &g_magSystem.m_scene.m_actor[chrID];
     outRot[0] = actor->m_rot.m_x;
     outRot[1] = actor->m_rot.m_y;
     outRot[2] = actor->m_rot.m_z;
@@ -1651,7 +1648,7 @@ extern "C" void fchrSetPos(ObjStat *self, float *inPos)
     float *pos = self->m_posParam;
     int chrID = self->m_chrID;
     if (chrID != -1) {
-        DogActor *actor = &D_006FE6A0[chrID];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[chrID];
         actor->m_pos.m_x = pos[0];
         actor->m_pos.m_y = pos[1];
         actor->m_pos.m_z = pos[2];
@@ -3239,7 +3236,7 @@ static inline void stepPrevTrg(int &nodeRef)
 extern "C" void trgActivate(GamTrgMan *self, GamTrgElem elem)
 {
     if (elem.m_flg & 4) {
-        elem.m_nextTime = D_007A3DD8 + elem.m_interval;
+        elem.m_nextTime = (unsigned int)g_gamTaskMan.m_base.m_stepCount + elem.m_interval;
     }
     if (elem.m_flg & 0x82C00) {
         if (gamExists(&g_gamMan, elem.m_actorOid) == 0) {
@@ -3611,7 +3608,7 @@ extern "C" void trgStep(GamTrgMan *self, float *pcPos, float *pcRot)
                         continue;
                     }
                 }
-                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
+                getActorPos(g_magSystem.m_scene.getActor((*it).m_chr1), pos1);
                 float range = (*it).m_range;
                 dx = (pcPos[0] < pos1[0]) ? pos1[0] - pcPos[0] : pcPos[0] - pos1[0];
                 dy = pos1[1] - pcPos[1];
@@ -3652,8 +3649,8 @@ extern "C" void trgStep(GamTrgMan *self, float *pcPos, float *pcRot)
                         continue;
                     }
                 }
-                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
-                getActorPos(D_006FBD80.getActor((*it).m_chr2), pos2);
+                getActorPos(g_magSystem.m_scene.getActor((*it).m_chr1), pos1);
+                getActorPos(g_magSystem.m_scene.getActor((*it).m_chr2), pos2);
                 float range = (*it).m_range;
                 dx = (pos2[0] < pos1[0]) ? pos1[0] - pos2[0] : pos2[0] - pos1[0];
                 dy = pos2[1] - pos1[1];
@@ -3692,8 +3689,8 @@ extern "C" void trgStep(GamTrgMan *self, float *pcPos, float *pcRot)
                     }
                 }
                 int near = 0;
-                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
-                getActorPos(D_006FBD80.getActor((*it).m_chr2), pos2);
+                getActorPos(g_magSystem.m_scene.getActor((*it).m_chr1), pos1);
+                getActorPos(g_magSystem.m_scene.getActor((*it).m_chr2), pos2);
                 float range = (*it).m_range;
                 dx = (pos2[0] < pos1[0]) ? pos1[0] - pos2[0] : pos2[0] - pos1[0];
                 if (dx <= range) {
@@ -3751,8 +3748,8 @@ extern "C" void trgStep(GamTrgMan *self, float *pcPos, float *pcRot)
                         continue;
                     }
                 }
-                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
-                getActorPos(D_006FBD80.getActor((*it).m_chr2), pos2);
+                getActorPos(g_magSystem.m_scene.getActor((*it).m_chr1), pos1);
+                getActorPos(g_magSystem.m_scene.getActor((*it).m_chr2), pos2);
                 float ang = vecToYaw(pos2[0] - pos1[0], pos2[2] - pos1[2]);
                 float range = (*it).m_rotRange;
                 if (!(normAngle(ang - pcRot[1]) < 0.0f ? -normAngle(ang - pcRot[1]) < range : normAngle(ang - pcRot[1]) < range)) {
@@ -3774,7 +3771,7 @@ extern "C" void trgStep(GamTrgMan *self, float *pcPos, float *pcRot)
                         continue;
                     }
                 }
-                getActorPos(D_006FBD80.getActor((*it).m_chr1), pos1);
+                getActorPos(g_magSystem.m_scene.getActor((*it).m_chr1), pos1);
                 float ang = vecToYaw(pos1[0] - pcPos[0], pos1[2] - pcPos[2]);
                 float range = (*it).m_rotRange;
                 if (!(normAngle(ang - pcRot[1]) < 0.0f ? -normAngle(ang - pcRot[1]) < range : normAngle(ang - pcRot[1]) < range)) {
@@ -3787,10 +3784,10 @@ extern "C" void trgStep(GamTrgMan *self, float *pcPos, float *pcRot)
                 trgCheckButton(self, it, &result);
             }
             if (flg & 4) {
-                if (D_007A3DD8 < (*it).m_nextTime) {
+                if ((unsigned int)g_gamTaskMan.m_base.m_stepCount < (*it).m_nextTime) {
                     continue;
                 }
-                (*it).m_nextTime = (*it).m_interval + D_007A3DD8;
+                (*it).m_nextTime = (*it).m_interval + (unsigned int)g_gamTaskMan.m_base.m_stepCount;
                 result |= 4;
             }
             if (flg & 0x20) {

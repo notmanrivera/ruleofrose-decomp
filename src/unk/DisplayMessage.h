@@ -26,7 +26,6 @@ struct DisplayMessage {
 typedef char DisplayMessage_size_check[sizeof(DisplayMessage) == 0x90 ? 1 : -1];
 
 extern MagScene D_006FBD80;
-extern DogActor D_006FE6A0[];
 extern GamTaskMan g_gamTaskMan;
 extern int g_pushedOidCount;
 extern int g_pushedOids[32];

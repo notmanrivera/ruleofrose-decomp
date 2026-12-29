@@ -1,6 +1,6 @@
 // unk/MagLifeWindowDebug.h: the debug window's hooks into the scene's BWN
 // controller (unk/MagLifeWindowDebug.cpp); each forwards to a MagLifeBwnCtrl
-// call on D_006FBD80.m_bwn_ctrl.
+// call on g_magSystem.m_scene.m_bwn_ctrl.
 #ifndef UNK_MAGLIFEWINDOWDEBUG_H
 #define UNK_MAGLIFEWINDOWDEBUG_H
 

@@ -3,6 +3,7 @@
 #include "mag/magscene.h"
 #include "unk/0020ED9C.h"
 #include "sdk/stdio.h"
+#include "mag/magsystem.h"
 extern MagScene D_006FBD80;
 extern "C" void sctMapSetFlags(SctMap *self, int flagName, int flags, int layerIdx);
 extern "C" void sctMapClearFlags(SctMap *self, int flagName, int flags, int layerIdx);
@@ -529,10 +530,10 @@ extern "C" int vmSetSectorFlag(int flagOp, int flagName, int flags, int, int, in
 {
     switch (flagOp - 0xC8) {
     case 0:
-        sctMapSetFlags(D_006FBD80.getSctMap(), flagName, flags, -1);
+        sctMapSetFlags(g_magSystem.m_scene.getSctMap(), flagName, flags, -1);
         break;
     case 1:
-        sctMapClearFlags(D_006FBD80.getSctMap(), flagName, flags, -1);
+        sctMapClearFlags(g_magSystem.m_scene.getSctMap(), flagName, flags, -1);
         break;
     }
     return 0;
@@ -563,7 +564,6 @@ extern "C" int vmGetEffectKind(int kindIdx, int *outKind, int *outObjFlag)
     return *outKind;
 }
 
-#include "mag/magsystem.h"
 #include "mag/magscenefocus.h"
 #include "game/gamman.h"
 #include "unk/EffMan.h"
@@ -666,12 +666,12 @@ extern "C" int vmEffect(unsigned int effOp, int targetOid, void *argBuf, int ext
         param.m_delay = 0;
         param.u.m_26.m_actor = gamGetActor(&g_gamMan, ((int *)argBuf)[0]);
         param.u.m_26.m_sub = *(SeqEffPayload30 *)((int *)argBuf + 1);
-        gamAddObjectEffect(&g_gamMan, (void *)targetOid, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
+        gamAddObjectEffect(&g_gamMan, (void *)targetOid, effSpawn(g_magSystem.m_scene.getEffMan(), (Eff0Arg *)&param));
         break;
     case 0x62:
     {
         int idx = gamGetObjectEffect(&g_gamMan, targetOid);
-        ((Eff0VCall *)D_006FBD80.getEffMan()->m_ptrs[idx])->setVisible(((int *)argBuf)[0] != 0);
+        ((Eff0VCall *)g_magSystem.m_scene.getEffMan()->m_ptrs[idx])->setVisible(((int *)argBuf)[0] != 0);
         break;
     }
     case 0x63:
@@ -688,7 +688,7 @@ extern "C" int vmEffect(unsigned int effOp, int targetOid, void *argBuf, int ext
         if (vmGetEffectKind(effOp, &param.m_kind, &flag) >= 0) {
             param.m_delay = 0;
             *(SeqEffPayload70 *)param.u.m_raw = *(SeqEffPayload70 *)argBuf;
-            int effId = effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
+            int effId = effSpawn(g_magSystem.m_scene.getEffMan(), (Eff0Arg *)&param);
             if (flag != 0) {
                 gamAddObjectEffect(&g_gamMan, (void *)targetOid, effId);
             }

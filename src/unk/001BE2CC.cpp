@@ -71,8 +71,6 @@ void operator delete(void *);
 extern "C" float vecToYaw(float, float);
 extern const char D_002FB330[];
 extern const char D_002FB350[];
-extern int D_006FE04C;
-extern int D_00727BD0;
 extern "C" int fntGetWidthWithStep(FntCanvas *, const unsigned char *);
 extern "C" int func_00247F10();
 extern int D_002B8F50;

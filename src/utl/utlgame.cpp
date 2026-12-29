@@ -1,11 +1,10 @@
 #include "ror.h"
+#include "mag/magsystem.h"
 #include "include_asm.h"
 #include "emy/emy.h"
 #include "game/gamsnd.h"
 extern const char D_002E5728[];
 extern const char D_002E5878[];
-extern int D_007A329C;
-extern int D_007A32CC;
 extern const char D_002E5738[];
 extern const char D_002E57A8[];
 #undef ASSERT_FILE
@@ -32,7 +31,6 @@ static inline void wrapAngle_2DC0(float *theAng)
     }
 }
 #include "dog/dogactor.h"
-extern DogActor D_006FE6A0[];    // unk/001D1BEC.h (whose mag/ chain moves utlGetBodyPos)
 extern "C" int i3rRootGetNodeIndexByName(void *theRoot, const char *theName);
 extern const char D_002E57C8[];
 extern const char D_002E57D8[];
@@ -510,7 +508,7 @@ extern "C" float utlGetBodyPos(void *theOut, int theId, int theFlag)
     int id = (short)gamGetChrID(&g_gamMan, theId);
     float radius = 0.0f;
     if ((unsigned int)id < 0x80U) {
-        DogActor *actor = &D_006FE6A0[id];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[id];
         int nodeIdx = getNodeIndexByName_3510(actor, D_002E57C8);
 #line 931
         ASSERT_S(nodeIdx >= 0, D_002E5800);
@@ -564,7 +562,6 @@ extern "C" int utlPickNearestEnemy(UtlEnemyInfoBuf &theInfo, float theR)
 // Included here and not at the top: the mag/ chain it pulls in moves
 // utlGetBodyPos's register allocation.
 #include "mag/magscene.h"
-extern MagScene D_006FBD80;
 
 extern "C" float vecDistYaw__FPCfPfT0(const float *, float *, const float *);
 static inline int nodeIndexByName_376C(DogActor *self, const char *nodeName)
@@ -602,7 +599,7 @@ extern "C" int utlListEnemiesNear(UtlEnemyInfoBuf *theOut, const DogVector *theP
                 int chrID = (*it)->getChrID();
                 theOut->m_info[count].m_chrID = chrID;
                 if ((unsigned int)chrID < 0x80U) {
-                    DogActor *actor = D_006FBD80.getActor(chrID);
+                    DogActor *actor = g_magSystem.m_scene.getActor(chrID);
                     theOut->m_info[count].m_model_pos = actor->m_pos;
                     int node = nodeIndexByName_376C(actor, D_002E57C8);
                     if (node >= 0) {
@@ -661,7 +658,7 @@ extern "C" int utlListEnemies(UtlEnemyInfoBuf *theOut, int theFlg)
                 int chrID = (*it)->getChrID();
                 theOut->m_info[count].m_chrID = chrID;
                 if ((unsigned int)chrID < 0x80U) {
-                    DogActor *actor = D_006FBD80.getActor(chrID);
+                    DogActor *actor = g_magSystem.m_scene.getActor(chrID);
                     theOut->m_info[count].m_model_pos = actor->m_pos;
                     int node = nodeIndexByName_376C(actor, D_002E57C8);
                     if (node >= 0) {
@@ -727,7 +724,7 @@ extern "C" int utlGetPcEquipChrID()
 {
     int chrId;
 
-    chrId = D_007A32CC;
+    chrId = g_gamMan.m_pcEquipItemChrID;
     if (chrId >= 0x80) {
         ror_assert(D_002E5728, 0x4D9, D_002E5878);
     }
@@ -739,7 +736,7 @@ extern "C" int utlGetPcChrID()
 {
     int chrId;
 
-    chrId = D_007A329C;
+    chrId = g_gamMan.m_pcChrNo;
     if (chrId >= 0x80) {
         ror_assert(D_002E5728, 0x4E3, D_002E5878);
     }

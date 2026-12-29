@@ -149,7 +149,6 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
     return ready;
 }
 
-extern DogActor D_006FE6A0[];
 
 static inline float *getBone_5280(const char *name, float (*mat)[4], DogActor *actor)
 {
@@ -169,7 +168,7 @@ extern "C" void emyGetPos(EmyMain *self, float *outPos)
     float statPos[4];
     float mat[4][4];
     float *objStat = (float *)g_gamMan.getACHRstat(self->m_id);
-    copyVec_5280(outPos, getBone_5280("Bip01 Spine1", mat, &D_006FE6A0[gamGetChrID(&g_gamMan, self->m_id)]));
+    copyVec_5280(outPos, getBone_5280("Bip01 Spine1", mat, &g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, self->m_id)]));
     objGetPos((ObjStat *)objStat, statPos);
     outPos[1] = statPos[1];
 }
@@ -259,10 +258,10 @@ extern "C" int emyIsInPcArea(EmyMain *self)
     int pcArea;
     int emyArea;
 
-    if (D_007A3350 == 0) {
+    if (g_gamMan.m_pc == 0) {
         return 0;
     }
-    achrGetValue(D_007A3350, 8, &pcArea);
+    achrGetValue(g_gamMan.m_pc, 8, &pcArea);
     achrGetValue((ACHRstat *)self->m_objStat, 8, &emyArea);
     return pcArea == emyArea;
 }
@@ -283,7 +282,7 @@ extern "C" int emyCheckStare(EmyMain *self)
         self->m_stareDelay--;
         if (self->m_stareDelay < 0 && isNearXZ(selfPos, targetPos, 300.0f) != 0) {
             float yaw = atan2f(selfPos[0] - targetPos[0], selfPos[2] - targetPos[2]);
-            targetRot[1] = D_006FE6A0[D_007A3354->m_chrID].getCurRotY();
+            targetRot[1] = g_magSystem.m_scene.m_actor[g_gamMan.m_dog->m_chrID].getCurRotY();
             float diff = yaw - targetRot[1];
             if (ABS_F(wrap_angle(diff)) < 3.14159265358979323846 / 4.0) {
                 self->m_stareDelay = utlRandRange(0, 0x14);

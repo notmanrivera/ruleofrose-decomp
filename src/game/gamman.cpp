@@ -25,6 +25,7 @@
 #include "sdk/stddef.h"
 #include "sdk/stdio.h"
 #include "mag/magsystem.h"
+#include "unk/S2dMan.h"
 #include "snd/sndman.h"
 #include "unk/EffMan.h"
 #include "unk/001D1BEC.h"
@@ -289,8 +290,6 @@ extern "C" int s2dMesSetPos(S2dMes *, int, int, int);
 extern "C" void setActorLight__9MagSystemii(void *, int, int);
 extern "C" void ror_assert(const char *, int, const char *);
 extern "C" void gamDropMap(GamMan *, int);
-extern DogActor D_006FE6A0[128];
-extern MagScene D_006FBD80;
 #ifdef NON_MATCHING
 // m2c's field access, for the drafts below only.
 #define M2C_FIELD(expr, type, offset) (*(type)((char *)(expr) + (offset)))
@@ -304,8 +303,6 @@ extern "C" int achrIsMoveDone(ACHRstat *);
 extern "C" float vecToYaw(float, float);
 extern const char D_002FB330[];
 extern const char D_002FB350[];
-extern int D_006FE04C;
-extern int D_00727BD0;
 extern "C" void gamInit(GamMan *);
 extern "C" void gamLoadChapterSe(GamMan *, int, int);
 extern "C" int gamIsItemTakeable(GamMan *, unsigned int);
@@ -787,7 +784,7 @@ extern "C" void gamLoadChapter(GamMan *self, int chapter)
     memset(rotation, 0, sizeof(rotation));
     rotation[0] = -1.5707963f;
     gamSetCameraMode(self, 1, 0, 0);
-    DogCamera *camera = D_006FBD80.getCamera();
+    DogCamera *camera = g_magSystem.m_scene.getCamera();
     camera->setPos(position);
     camera->setRot(rotation);
     gamClearObjFlag(self, self->m_pc ? self->m_pc->getOID() : 0, 1);
@@ -1427,7 +1424,7 @@ extern "C" void func_001C4FC0()
 extern "C" void gamShowIcon(GamMan *self, int iconId, int show, int trackNo)
 {
     if (show != 0) {
-        S2dMes *s2dMes = D_006FBD80.getS2dMes();
+        S2dMes *s2dMes = g_magSystem.m_scene.getS2dMes();
         s2dMesClearFlag2(s2dMes, iconId);
         s2dMesResetColor(s2dMes, iconId);
         s2dMesSetShown(s2dMes, iconId, 1);
@@ -1436,21 +1433,21 @@ extern "C" void gamShowIcon(GamMan *self, int iconId, int show, int trackNo)
         return;
     }
 
-    S2dMes *s2dMes = D_006FBD80.getS2dMes();
+    S2dMes *s2dMes = g_magSystem.m_scene.getS2dMes();
     s2dMesSetShown(s2dMes, iconId, show);
     s2dMesSetAnimated(s2dMes, iconId, 0);
 }
 
 extern "C" void gamSetIconPos(GamMan *unused, int iconId, int posX, int posY)
 {
-    S2dMes *s2dMes = D_006FBD80.getS2dMes();
+    S2dMes *s2dMes = g_magSystem.m_scene.getS2dMes();
     s2dMesSetOffset(s2dMes, iconId, 0, 0);
     s2dMesSetPos(s2dMes, iconId, posX << 4, posY << 4);
 }
 
 extern "C" void gamFadeInIcon(GamMan *self, int iconId, int frames)
 {
-    S2dMes *s2dMes = D_006FBD80.getS2dMes();
+    S2dMes *s2dMes = g_magSystem.m_scene.getS2dMes();
 
     s2dMesClearFlag2(s2dMes, iconId);
     s2dMesFadeIn(s2dMes, iconId, frames);
@@ -1458,7 +1455,7 @@ extern "C" void gamFadeInIcon(GamMan *self, int iconId, int frames)
 
 extern "C" void gamFadeOutIcon(GamMan *, int theFirst, int theSecond)
 {
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     s2dMesFadeOut(&scene->m_s2dMes, theFirst, theSecond);
 }
 
@@ -1659,11 +1656,11 @@ extern "C" void gamHideEnemies(GamMan *self, int hide)
                     if (weaponOid != 0) {
                         gamClearObjFlag((GamMan *)self, weaponOid, 1);
                     }
-                    setMagSceneActorHide(D_006FBD80, chrID, false);
+                    setMagSceneActorHide(g_magSystem.m_scene, chrID, false);
                     flg3F4_C5A5C(*it) &= ~1;
                 }
             } else {
-                setMagSceneActorHide(D_006FBD80, chrID, true);
+                setMagSceneActorHide(g_magSystem.m_scene, chrID, true);
                 flg3F4_C5A5C(*it) |= 1;
             }
         }
@@ -1749,7 +1746,7 @@ extern "C" void gamPause(GamMan *self, int reason)
 extern "C" void gamResume(GamMan *self, int)
 {
     if ((int)self->m_sysFlg2 & 0x20) {
-        S2dMes *s2dMes = D_006FBD80.getS2dMes();
+        S2dMes *s2dMes = g_magSystem.m_scene.getS2dMes();
         s2dMesSetShown(s2dMes, 2, 0);
         s2dMesSetAnimated(s2dMes, 2, 0);
     }
@@ -1818,7 +1815,7 @@ extern "C" void gamPopCamera(GamMan *self)
         break;
     }
 
-    DogCamera *cam = D_006FBD80.getCamera();
+    DogCamera *cam = g_magSystem.m_scene.getCamera();
     float *pos = self->m_camStack[self->m_camDepth].m_pos;
     cam->m_pos.m_x = pos[0];
     cam->m_pos.m_y = pos[1];
@@ -1853,7 +1850,7 @@ extern "C" void gamPushFog(GamMan *self)
 
     if (i < 3) {
         register char *dest PS2_REG("$3") = (char *)((i << 5) + (int)self);     // &arg0->m_savedFog[i]
-        char *fogPtr = (char *)&D_006FBD80;
+        char *fogPtr = (char *)&g_magSystem.m_scene;
         unsigned int off = offsetof(MagScene, m_fogBlock.m_cur);
         fogPtr += off;
         unsigned int dest_off = offsetof(GamMan, m_savedFog);
@@ -1912,7 +1909,7 @@ extern "C" void gamControlOn(GamMan *self, int flags)
             }
         }
         if (self->m_pcEquipItemChrID != -1) {
-            setMagSceneActorHide(D_006FBD80, self->m_pcEquipItemChrID, false);
+            setMagSceneActorHide(g_magSystem.m_scene, self->m_pcEquipItemChrID, false);
         }
         gamFindGrabbers(self);
         gamShowHeld(self, self->m_pcOid);
@@ -1940,14 +1937,14 @@ extern "C" void gamShowHeld(GamMan *self, unsigned int theOID)
     if (gamExists(self, theOID) != 0 && ((theOID >> 28) & 3) == 1) {
         int attach = ((ObjStat *)self->getACHRstat(theOID))->get_attach_id();
         if (attach != -1) {
-            setMagSceneActorHide(D_006FBD80, gamGetChrID(self, attach), 0);
+            setMagSceneActorHide(g_magSystem.m_scene, gamGetChrID(self, attach), 0);
         }
         if (((theOID >> 23) & 0x1F) == 0) {
             if (self->m_emyOid1 != 0 && gamExists(self, self->m_emyOid1) != 0) {
-                setMagSceneActorHide(D_006FBD80, gamGetChrID(self, self->m_emyOid1), 0);
+                setMagSceneActorHide(g_magSystem.m_scene, gamGetChrID(self, self->m_emyOid1), 0);
             }
             if (self->m_emyOid2 != 0 && gamExists(self, self->m_emyOid2) != 0) {
-                setMagSceneActorHide(D_006FBD80, gamGetChrID(self, self->m_emyOid2), 0);
+                setMagSceneActorHide(g_magSystem.m_scene, gamGetChrID(self, self->m_emyOid2), 0);
             }
         }
     }
@@ -1975,7 +1972,7 @@ extern "C" void gamControlOff(GamMan *self, unsigned int flags)
     if (flags & 0x100104) {
         bwnSetAuto(0);
         if (self->m_dog != 0) {
-            if (D_006FE6A0[self->m_dogChrNo].isMotionRunning() == 0) {
+            if (g_magSystem.m_scene.m_actor[self->m_dogChrNo].isMotionRunning() == 0) {
                 objPlayMotionMove(self->m_dogOid, 1, -1, 0x100, 0.016666666f, 32769.0f);
             }
             gamSetDog((GamMan *)self, -1);
@@ -2283,7 +2280,7 @@ extern "C" int gamGetCameraPathNum(GamMan *self)
     if (no >= 4) {
         ror_assert((const char *)("mag/magscene.h"), 0x330, (const char *)("no >= 0 && no < MAX_MAP_MODEL"));
     }
-    return D_006FBD80.m_map[no].m_path_num;
+    return g_magSystem.m_scene.m_map[no].m_path_num;
 }
 
 extern "C" void gamLoadEventSeAll(GamMan *self, int bankName)
@@ -2467,7 +2464,7 @@ extern "C" void gamEquipItem(GamMan *self, unsigned short uid)
         self->m_pcEquipItemOID = gamMakeByUid(uid, pos, pos);
         int chrID = gamGetChrID(&g_gamMan, self->m_pcEquipItemOID);
         int pcChrNo = self->m_pcChrNo;
-        MagScene *scene = &D_006FBD80;
+        MagScene *scene = &g_magSystem.m_scene;
         DogActor *actor = &scene->m_actor[pcChrNo];
         self->m_pcEquipItemChrID = chrID;
         const char *nodeName = "p_hn_r";
@@ -3435,8 +3432,6 @@ extern "C" int gamQueryDoor(GamMan *self, int oid, int query, void *argPtr, void
     return -1;
 }
 
-extern int D_00780D04;
-extern int D_006E9848;
 extern "C" void rxSndSetOutputMode(int);
 extern "C" void gamSetNoise(GamMan *, int);
 static inline int clampLevel(int level)
@@ -3454,7 +3449,7 @@ extern "C" int gamApplySetting(GamMan *self, unsigned int mode, int value)
         int level = value < 0 ? 0 : value;
         level = level < 9 ? level : 8;
         level = (int)((float)level * 0.125f * 192.0f) + 32;
-        D_00780D04 = level;
+        g_magSystem.m_scene.getS2dMan()->m_rpk.m_fadeLuma = level;
         break;
     }
     case 1: {
@@ -3496,7 +3491,7 @@ extern "C" int gamApplySetting(GamMan *self, unsigned int mode, int value)
     case 7:
         int enabled = value != 0;
         self->m_optVib = enabled;
-        D_006E9848 = enabled;
+        g_magSystem.m_vibrate = enabled;
         break;
     }
     return -1;
@@ -3513,22 +3508,22 @@ extern "C" void gamShowMapOf(GamMan *self, int theStat)
     while (it != last) {
         switch (theStat) {
         case 1:
-            D_00725410[(*it).m_unk04[1]].hide = 0;
+            g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 0;
             break;
         case 3:
             if (((unsigned int)(*it).m_flg >> 30) == 2) {
-                D_00725410[(*it).m_unk04[1]].hide = 1;
+                g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 1;
             } else if (((unsigned int)(*it).m_flg >> 30) == 3) {
-                D_00725410[(*it).m_unk04[1]].hide = 0;
+                g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 0;
                 self->m_mapModelNo = (*it).m_unk04[1];
             }
             break;
         case 2:
             if (((unsigned int)(*it).m_flg >> 30) == 2) {
-                D_00725410[(*it).m_unk04[1]].hide = 0;
+                g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 0;
                 self->m_mapModelNo = (*it).m_unk04[1];
             } else if (((unsigned int)(*it).m_flg >> 30) == 3) {
-                D_00725410[(*it).m_unk04[1]].hide = 1;
+                g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 1;
             }
             break;
         }
@@ -3548,18 +3543,18 @@ extern "C" void gamShowCurMap(GamMan *self)
         if (self->m_curStat != 2) {
             if (self->m_curStat == 3) {
                 if (((unsigned int)(*it).m_flg >> 30) == 2) {
-                    D_00725410[(*it).m_unk04[1]].hide = 1;
+                    g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 1;
                 } else if (((unsigned int)(*it).m_flg >> 30) == 3) {
-                    D_00725410[(*it).m_unk04[1]].hide = 0;
+                    g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 0;
                     self->m_mapModelNo = (*it).m_unk04[1];
                 }
             }
         } else {
             if (((unsigned int)(*it).m_flg >> 30) == 2) {
-                D_00725410[(*it).m_unk04[1]].hide = 0;
+                g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 0;
                 self->m_mapModelNo = (*it).m_unk04[1];
             } else if (((unsigned int)(*it).m_flg >> 30) == 3) {
-                D_00725410[(*it).m_unk04[1]].hide = 1;
+                g_magSystem.m_scene.m_map[(*it).m_unk04[1]].m_model0.m_hide = 1;
             }
         }
         ++it;
@@ -3956,7 +3951,7 @@ extern "C" void gamSetPc(GamMan *self, int oid)
         pc->m_flg |= 0x10000;
         chrId = self->m_pc->m_chrID;
         self->m_pcChrNo = chrId;
-        self->m_pcActor = reinterpret_cast<DogActor *>((int)&D_006FE6A0 + chrId * sizeof(DogActor));
+        self->m_pcActor = &g_magSystem.m_scene.m_actor[chrId];
         setPlayer__9MagSystemii(&g_magSystem, -1, 0);
         self->m_cameraTarget = self->m_pcChrNo;
         self->m_camPathSet = -1;
@@ -4156,7 +4151,7 @@ extern "C" void gamStartGlintAt(GamMan *self, void *key, int kind, float *posPtr
         param.m_kind = kind;
         param.m_pos = pos;
         param.m_delay = 0;
-        gamAddObjectEffect(self, key, effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param));
+        gamAddObjectEffect(self, key, effSpawn(g_magSystem.m_scene.getEffMan(), (Eff0Arg *)&param));
     }
 }
 
@@ -4202,7 +4197,7 @@ extern "C" void gamStopGlint(GamMan *self, int theKey)
     while (it != last) {
         if ((*it).m_key == theKey) {
             if ((*it).m_val != -1) {
-                char *effMan = (char *)&D_006FBD80;
+                char *effMan = (char *)&g_magSystem.m_scene;
                 unsigned int off = 0x837E0;
                 effMan += off;
                 effManRemove((EffMan *)effMan, (*it).m_val);
@@ -4216,7 +4211,7 @@ extern "C" void gamStopGlint(GamMan *self, int theKey)
 
 extern "C" void gamDropEffects(GamMan *self, int mode)
 {
-    char *effMan = (char *)&D_006FBD80;
+    char *effMan = (char *)&g_magSystem.m_scene;
     unsigned int off = 0x837E0;
     effMan += off;
     effManRemoveAll((EffMan *)effMan);
@@ -4248,7 +4243,7 @@ extern "C" int gamGetActor(GamMan *theA, int theB)
     if (chrId == -1) {
         return 0;
     }
-    return (int)&D_006FE6A0[chrId];
+    return (int)&g_magSystem.m_scene.m_actor[chrId];
 }
 
 extern "C" void gamSetScriptBlock(GamMan *gamman, int slot, GamScriptBlock *block)
@@ -5352,7 +5347,7 @@ inline void S2dMes::setMessageSpriteFadeOut(int sprNo, int frames)
 
 static inline S2dMes *getS2dMes()
 {
-    return D_006FBD80.getS2dMes();
+    return g_magSystem.m_scene.getS2dMes();
 }
 
 extern "C" void gamShowMessageBack(GamMan *self, int show, int *params)
@@ -5752,7 +5747,7 @@ extern "C" int gamGetCurRotY(GamMan *self, unsigned int oid, float *outRotY)
             actor = (void *)self->getObjStat(oid);
             break;
         }
-        *outRotY = D_006FE6A0[static_cast<ObjStat *>(actor)->m_chrID].getCurRotY();
+        *outRotY = g_magSystem.m_scene.m_actor[static_cast<ObjStat *>(actor)->m_chrID].getCurRotY();
         return 1;
     }
     return 0;
@@ -6027,12 +6022,12 @@ extern "C" int gamSetObjFlag(GamMan *self, unsigned int oid, int flags)
             if (oid == (unsigned int)self->m_pcOid) {
                 int equipChrID = self->m_pcEquipItemChrID;
                 if (equipChrID != -1) {
-                    setMagSceneActorHide(D_006FBD80, equipChrID, true);
+                    setMagSceneActorHide(g_magSystem.m_scene, equipChrID, true);
                 }
             }
             int attachID = actor->get_attach_id();
             if (attachID != -1 && gamExists(self, attachID) != 0) {
-                setMagSceneActorHide(D_006FBD80, gamGetChrID(self, attachID), true);
+                setMagSceneActorHide(g_magSystem.m_scene, gamGetChrID(self, attachID), true);
             }
             objSetHide(actor, 1);
             if (((oid >> 23) & 0x1F) == 2) {
@@ -6106,12 +6101,12 @@ extern "C" int gamClearObjFlag(GamMan *self, unsigned int oid, int flags)
             if (oid == (unsigned int)self->m_pcOid) {
                 int equipChrID = self->m_pcEquipItemChrID;
                 if (equipChrID != -1 && !self->chkSysFlg2(0x04000000)) {
-                    setMagSceneActorHide(D_006FBD80, equipChrID, false);
+                    setMagSceneActorHide(g_magSystem.m_scene, equipChrID, false);
                 }
             }
             int attachID = actor->get_attach_id();
             if (attachID != -1 && gamExists(self, attachID) != 0) {
-                setMagSceneActorHide(D_006FBD80, gamGetChrID(self, attachID), false);
+                setMagSceneActorHide(g_magSystem.m_scene, gamGetChrID(self, attachID), false);
             }
         }
         if (flags & 0x10) {
@@ -6286,7 +6281,7 @@ extern "C" int gamIsTurnDone(GamMan *self, unsigned int oid)
 
 int GamMan::gamIsMenuOpen()
 {
-    return ~(*(int *)((int)&D_00727BD0)) != 0;
+    return ~g_magSystem.m_scene.m_menu_no != 0;
 }
 
 
@@ -6323,7 +6318,7 @@ extern "C" void gamAttach(GamMan *self, unsigned int oid1, unsigned int oid2, co
         int chr1 = gamGetChrID(&g_gamMan, oid1);
         int chr2 = gamGetChrID(&g_gamMan, oid2);
         gamSetPos(self, oid1, (float *)buf);
-        int node = getActorNodeIndex(&D_006FE6A0[chr2], nodeName);
+        int node = getActorNodeIndex(&g_magSystem.m_scene.m_actor[chr2], nodeName);
         if (chr1 == -1 || chr2 == -1 || node == -1) {
             scePrintf("chr_id : %d , %d node %s invalid attach param. \n", chr1, chr2, nodeName);
         } else {

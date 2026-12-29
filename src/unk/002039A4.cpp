@@ -80,7 +80,7 @@ extern "C" void enemyTurnAimAhead(TskEnemyTurn *self, int oid, float *outPos)
     {
         float mtx[4][4];
         const char *nodeName = "Bip01 Spine1";
-        DogActor *actor = &D_006FE6A0[gamGetChrID(&g_gamMan, oid)];
+        DogActor *actor = &g_magSystem.m_scene.m_actor[gamGetChrID(&g_gamMan, oid)];
         actor->vfunc17(mtx, actor->getNodeIndexByName(nodeName));
         pos[0] = mtx[3][0];
         pos[1] = mtx[3][1];

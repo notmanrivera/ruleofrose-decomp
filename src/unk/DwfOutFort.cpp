@@ -24,7 +24,6 @@ extern const int s_dwfFortGrabMotions[];
 extern const int s_dwfFortGrabDurations[];
 extern const int s_dwfFortNextState[];
 extern const int s_dwfFortExitStates[];
-extern int D_007A34CC;
 
 extern "C" float emyOutGetTargetAngle(EmyOut *);
 extern "C" void emyOutDropWeapon(EmyOut *);
@@ -44,7 +43,7 @@ extern "C" void DwfOutFort__vfunc_02(DwfOutFort *self)
     }
     self->m_grabTimer = 0;
     self->m_targetKind = 0;
-    self->m_targetOid = D_007A3350 ? D_007A3350->m_oid : 0;
+    self->m_targetOid = g_gamMan.m_pc ? g_gamMan.m_pc->m_oid : 0;
     self->m_grabSide = ((double)emyOutGetTargetAngle(self) < 1.5707963267948966) ? 0 : 1;
     emyOutTurnTo(self, 0, 0.39269906282424927f);
     self->m_step = 0;
@@ -329,7 +328,7 @@ void DwfOutIrritate::exit()
 extern "C" float dwfIrritateGetRange(DwfOutIrritate *self)
 {
     float base;
-    switch (*(unsigned short *)&D_007A34CC) {
+    switch (g_gamMan.m_pcEquipItem) {
     case 0xA00:
         base = 50.0f;
         break;
@@ -363,7 +362,7 @@ extern "C" void emyAddLocalOffset(EmyOut *self, float *pos, float f1, float f2)
 {
     int actorIdx = gamGetChrID(&g_gamMan, self->m_id);
     float rot[8];
-    rot[1] = D_006FE6A0[actorIdx].getCurRotY();
+    rot[1] = g_magSystem.m_scene.m_actor[actorIdx].getCurRotY();
     float s = sinf(rot[1]);
     float c = cosf(rot[1]);
     pos[0] += f1 * s + f2 * c;
@@ -477,7 +476,7 @@ extern "C" void DwfOutDead__vfunc_02(DwfOutDead *self)
     param.m_rot[1] = 0.0f;
     param.m_kind = 3;
     param.m_delay = 0;
-    effSpawn(D_006FBD80.getEffMan(), (Eff0Arg *)&param);
+    effSpawn(g_magSystem.m_scene.getEffMan(), (Eff0Arg *)&param);
     emyOutDropWeapon(self);
     self->m_owner->m_canDamage = 0;
     gamClearObjFlag(&g_gamMan, self->m_id, 0x40);

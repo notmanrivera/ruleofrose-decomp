@@ -9,17 +9,13 @@ extern int _vt$18MagLifeWindowDebug;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int bwnCtrlIsBarking(MagLifePC *self);
 extern "C" void mimuPrintVec(float *theVec);
-extern MagScene D_006FBD80;
 
 // The scene's BWN controller, which every debug hook below forwards to.
 static inline MagLifeBwnCtrl *getBwnCtrl()
 {
-    MagScene *scene = &D_006FBD80;
+    MagScene *scene = &g_magSystem.m_scene;
     return (MagLifeBwnCtrl *)&scene->m_bwn_ctrl;
 }
-extern int D_00727AE4;
-extern int D_00727B0C;
-extern int D_00727B1C;
 
 extern "C" void sceneFadeFogDist(int scenePtr, const MagFogParam *baseParam, int frames, float nearDist, float minDist, float farDist, float maxDist)
 {
@@ -138,7 +134,7 @@ extern "C" void bwnSetAuto(int enableAuto)
 
 extern "C" int bwnIsAuto()
 {
-    return D_00727B0C == 0;
+    return g_magSystem.m_scene.getBwnCtrl()->m_level == 0;
 }
 
 

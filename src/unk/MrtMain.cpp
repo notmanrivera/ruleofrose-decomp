@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "mag/magsystem.h"
 #include "unk/MrtMain.h"
 #include "unk/00166AD0.h"
 #include "unk/TskMsgMan.h"
@@ -193,7 +194,7 @@ int MrtMain::enterState()
 
 extern "C" bool mrtCheckPadTriangle(MrtMain *)
 {
-    bool cond = D_006E98FA.m_b12 != 0;
+    bool cond = (g_magSystem.m_pad[0].m_trigger & (1 << BEDPAD_BIT_TRIANGLE)) != 0;
     if (cond)
     {
         return true;
@@ -244,8 +245,8 @@ extern "C" int func_0014D37C()
 extern "C" int mrtCheckNear(MrtMain *self)
 {
     int target = 0;
-    if (D_007A3350 != 0) {
-        target = D_007A3350->m_oid;
+    if (g_gamMan.m_pc != 0) {
+        target = g_gamMan.m_pc->m_oid;
     }
     return emyIsNearAhead(10.0f, 6.283185124397278f, 1, target, (ACHRstat *)self->m_objStat);
 }

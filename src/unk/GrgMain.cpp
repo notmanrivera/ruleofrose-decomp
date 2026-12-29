@@ -105,7 +105,6 @@ extern "C" short grgWalkAreaIndex(GrgOutWalk *);
 extern "C" void achrSetValue(ACHRstat *, int, void *);
 extern "C" float atan2f(float, float);
 
-extern MagScene D_006FBD80;
 extern GamTaskMan g_gamTaskMan;
 
 static inline int GrgAnimDone(GamMan *world, EmyOut *obj)
@@ -746,7 +745,7 @@ int GrgOutWalk::exec()
             fchrGetPos(g_gamMan.getObjStat(self->m_doorOid), target);
             objGetPos((ObjStat *)self->m_objStat, pos);
             float yaw = atan2f(target[0] - pos[0], target[2] - pos[2]);
-            rot[1] = D_006FBD80.getActor(gamGetChrID(&g_gamMan, self->m_id))->getCurRotY();
+            rot[1] = g_magSystem.m_scene.getActor(gamGetChrID(&g_gamMan, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(yaw - rot[1]);
             int dir = (diff < 0.0f) ? 3 : 4;
             objTurnByMotion(self->m_id, dir, 0, 1, (diff < 0.0f) ? -diff : diff, 1.0f, 32769.0f);
@@ -755,8 +754,8 @@ int GrgOutWalk::exec()
         break;
     case 2:
         if (GrgMoveDone(self) != 0) {
-            targetRot[1] = D_006FBD80.getActor(gamGetChrID(&g_gamMan, self->m_doorOid))->getCurRotY();
-            rot[1] = D_006FBD80.getActor(gamGetChrID(&g_gamMan, self->m_id))->getCurRotY();
+            targetRot[1] = g_magSystem.m_scene.getActor(gamGetChrID(&g_gamMan, self->m_doorOid))->getCurRotY();
+            rot[1] = g_magSystem.m_scene.getActor(gamGetChrID(&g_gamMan, self->m_id))->getCurRotY();
             float diff = GrgWrapAngle(targetRot[1] - rot[1]);
             int anim;
             if (diff > -1.5707963267948966 && diff < 1.5707963267948966) {

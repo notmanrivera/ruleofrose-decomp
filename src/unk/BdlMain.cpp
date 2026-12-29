@@ -265,7 +265,7 @@ extern "C" int bdlCheckNear(BdlMain *self)
     void *obj;
 
     achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &dist);
-    obj = (D_007A3350 != 0) ? (void *)D_007A3350->m_oid : 0;
+    obj = (g_gamMan.m_pc != 0) ? (void *)g_gamMan.m_pc->m_oid : 0;
     return emyIsNearAhead(dist, 3.1415926218032837f, 1, (unsigned int)obj, (ACHRstat *)self->m_objStat);
 }
 

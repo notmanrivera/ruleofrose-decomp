@@ -35,7 +35,7 @@ void motNop()
 static int lookupName(int theArg1, int theArg2)
 {
     int off = offsetof(MagScene, m_if_chara);
-    return ifGetMotionIDByName((char *)&D_006FBD80 + off, theArg1, theArg2);
+    return ifGetMotionIDByName((char *)&g_magSystem.m_scene + off, theArg1, theArg2);
 }
 
 // 0x00216184
@@ -208,5 +208,5 @@ int motSetName(const char *str)
 
     ASSERT(str);
     int off = offsetof(MagScene, m_if_chara);
-    return ((MagSceneIFChara *)((char *)&D_006FBD80 + off))->findCharaByName(str);
+    return ((MagSceneIFChara *)((char *)&g_magSystem.m_scene + off))->findCharaByName(str);
 }

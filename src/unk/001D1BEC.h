@@ -17,10 +17,6 @@ struct GamVec3 {
     float z;
 };
 
-extern MagScene D_006FBD80;
-extern DogActor D_006FE6A0[];
-extern int D_00724EA0[];
-
 extern "C" {
 void detachActor__6GamManUiUi(GamMan *arg0, unsigned int arg1, unsigned int arg2);
 int gamGetValue(GamMan *arg0, unsigned int arg1, int arg2, void *arg3);
