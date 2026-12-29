@@ -468,8 +468,9 @@ def align_manual():
         sym, power = line.split("\t")[:2]
         for f in (ROOT / "asm/nonmatchings").glob(f"**/{sym}.s"):
             text = f.read_text(errors="replace")
-            new = re.sub(rf"^(?:\.align \d+\n)?(nonmatching {re.escape(sym)}\n)", rf".align {power}\n\1",
-                         text, count=1, flags=re.M)
+            # A function's line has its size, and may follow a comment of splat's.
+            new = re.sub(rf"^(?:\.align \d+\n)?((?:/\*.*\*/\n)?nonmatching {re.escape(sym)}(?:, 0x[0-9A-F]+)?\n)",
+                         rf".align {power}\n\1", text, count=1, flags=re.M)
             if new != text:
                 f.write_text(new)
                 n += 1
@@ -481,10 +482,21 @@ def jlabel_starts():
     splat's `jlabel` (a plain label) yet ends with `endlabel` (`.end`), which
     the assembler inside ee-gcc 2.96 rejects without a matching `.ent`. Two
     such pieces exist, both in mw/i3d (func_00218E08 and one more, 2026-11-30);
-    give them `glabel` like any other function start."""
-    n = 0
+    give them `glabel` like any other function start.
+
+    The other way round, a function that holds a constant among its
+    instructions (_copyRefImage of libmpeg) starts with `glabel` and ends with
+    `enddlabel`: it gets `endlabel`, the `.end` that its `.ent` needs, and
+    the size that splat writes after a function's name."""
+    n = ends = 0
     for f in (ROOT / "asm/nonmatchings").glob("**/*.s"):
         text = f.read_text(errors="replace")
+        if f"\nglabel {f.stem}\n" in text and f"\nenddlabel {f.stem}\n" in text:
+            size = 4 * len(re.findall(r"^\s*/\* [0-9A-F]+ [0-9A-F]{8} [0-9A-F]{8} \*/", text, re.M))
+            text = text.replace(f"\nenddlabel {f.stem}\n", f"\nendlabel {f.stem}\n")
+            text = text.replace(f"nonmatching {f.stem}\n", f"nonmatching {f.stem}, 0x{size:X}\n", 1)
+            f.write_text(text)
+            ends += 1
         m = re.search(r"^nonmatching (\S+?),", text, re.M)
         if not m or f"\njlabel {m.group(1)}\n" not in text:
             continue
@@ -492,7 +504,7 @@ def jlabel_starts():
         if first and first.group(0) == f"jlabel {m.group(1)}":
             f.write_text(text.replace(f"\njlabel {m.group(1)}\n", f"\nglabel {m.group(1)}\n", 1))
             n += 1
-    print(f"jlabel -> glabel at {n} function starts")
+    print(f"jlabel -> glabel at {n} function starts, enddlabel -> endlabel at {ends} ends")
 
 
 def align_auto():

@@ -2767,6 +2767,30 @@ def match_accepts_the_linkers_fill():
 
 
 @case
+def configure_aligns_asm_pieces():
+    # 2026-12-29: _ri0_000 (libmpeg/mpc), a function with a size and a comment
+    # of splat's before it, kept its .align 3 and the object landed 8 bytes early
+    import configure
+    root = configure.ROOT
+    with tempfile.TemporaryDirectory() as d:
+        configure.ROOT = Path(d)
+        try:
+            asm = configure.ROOT / "asm/nonmatchings/x"
+            asm.mkdir(parents=True)
+            (configure.ROOT / "config").mkdir()
+            (configure.ROOT / "config/rodata_align_manual.tsv").write_text("# symbol\nD_1\t4\twhy\nfn\t4\twhy\n")
+            (asm / "D_1.s").write_text("nonmatching D_1\n")
+            (asm / "fn.s").write_text(".align 3\n/* Handwritten function */\nnonmatching fn, 0x94\n\nglabel fn\n")
+            configure.align_manual()
+            configure.align_manual()                # a second run changes nothing
+            assert (asm / "D_1.s").read_text() == ".align 4\nnonmatching D_1\n"
+            assert (asm / "fn.s").read_text() == \
+                ".align 4\n/* Handwritten function */\nnonmatching fn, 0x94\n\nglabel fn\n"
+        finally:
+            configure.ROOT = root
+
+
+@case
 def virtual_check_views():
     # the views' slots and argument kinds come from the `virtual` lines of src/
     _gen_link()

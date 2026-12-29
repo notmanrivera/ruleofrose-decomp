@@ -570,13 +570,13 @@ sceCdInitEeCB = 0x0024B668; // type:func size:0x9C
 // sceCdSearchFile: sceCdLayerSearchFile(fp, name, 0).
 sceCdSearchFile = 0x0024BD98; // type:func size:0x1C
 // sceMpegSetDecodeMode: stores a1..a3 in priv+0xA8/0xAC/0xB0, read back by sceMpegGetDecodeMode (0x24F920).
-sceMpegSetDecodeMode = 0x0024F908; // type:func size:0x18
+sceMpegSetDecodeMode = 0x0024F908; // type:func size:0x14
 // sceMpegSetDefaultPtsGap / ResetDefaultPtsGap: priv+0x8C flag and the 64-bit gap at +0x90 (zeroed by sceMpegCreate).
 sceMpegSetDefaultPtsGap = 0x0024FBA0; // type:func size:0x18
-sceMpegResetDefaultPtsGap = 0x0024FBB8; // type:func size:0x18
+sceMpegResetDefaultPtsGap = 0x0024FBB8; // type:func size:0x14
 // sceMpegDispWidth / DispHeight: priv+0xE0 / +0xE4, set from the sequence header horizontal/vertical size.
-sceMpegDispWidth = 0x0024FBE0; // type:func size:0x10
-sceMpegDispHeight = 0x0024FBF0; // type:func size:0x10
+sceMpegDispWidth = 0x0024FBE0; // type:func size:0xC
+sceMpegDispHeight = 0x0024FBF0; // type:func size:0xC
 // sceMpegDemuxPss: sceMpegDemuxPssRing(mp, buf, size, 0, -1); called by rxmpeg with the PSS stream buffer.
 sceMpegDemuxPss = 0x00253DA0; // type:func size:0x20
 // scePrintf: DIntr, _sceSnprintf(tty putc func_0025FF80, buf, -1, fmt, va), EIntr; follows sceVprintf.
@@ -6573,3 +6573,9 @@ RemoveDmacHandler = 0x0025D610; // type:func
 DisableDmac = 0x0025E210; // type:func
 EnableDmac = 0x0025E278; // type:func
 flushBuf = 0x00258BA0; // type:func
+_flushBuf = 0x00256A70; // type:func
+// By hand, after _copyAddRefImage and with the constant that both use at its end.
+_copyRefImage = 0x00256C28; // type:func size:0xC0
+_sceMpegLumaFunctions = 0x002DDF88; // size:0x20
+_sceMpegChromaFunctions = 0x002DDFA8; // size:0x20
+_sceMpegStreamTypes = 0x002DDEE8; // size:0xA0

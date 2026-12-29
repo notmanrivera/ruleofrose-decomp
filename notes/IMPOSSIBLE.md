@@ -19,8 +19,8 @@ expect them to be hard.
 | kind | functions | instructions | files started / all |
 |---|---:|---:|---:|
 | vu0 | 163 | 7,020 | 3 / 8 |
-| system | 156 | 5,570 | 8 / 29 |
-| mmi | 38 | 2,862 | 2 / 15 |
+| system | 156 | 5,570 | 9 / 29 |
+| mmi | 37 | 2,740 | 3 / 15 |
 | fpacc | 2 | 436 | 1 / 1 |
 
 ## vu0
@@ -44,6 +44,7 @@ expect them to be hard.
 - `rx/sndformat`, 2: rxSndXSeqOpen, rxSndXVabOpen
 - `rx/sndspu`, 3: HeapFree, HeapFreeBlock, HeapMalloc
 - `sdk/libgraph/graph003`, 1: _GetGsDxDyOffset
+- `sdk/libmpeg/mpeg`, 1: _sendDataToIPU
 - `sdk/crt0` (file not started), 2: _start, func_00100250
 - `sdk/libgraph/graph006` (file not started), 1: sceGsSetDefDrawEnv
 - `sdk/libgraph/graph007` (file not started), 1: sceGsSetDefClear
@@ -64,12 +65,12 @@ expect them to be hard.
 - `sdk/libkernl/timer` (file not started), 2: SetT2, cbTimerHandler
 - `sdk/libkernl/tlbfunc` (file not started), 13: ExpandScratchPad, GetTLBEntry, InitTLB32MB, ProbeTLBEntry, PutTLBEntry, _SetTLBEntry, func_00266D50, func_00266D98, func_00266DA8, iGetTLBEntry, iProbeTLBEntry, iPutTLBEntry, iSetTLBEntry
 - `sdk/libkernl/tlbtrap` (file not started), 3: _kExitTLBHandler, kDebugException, kTLBException
-- `sdk/libmpeg/mpeg` (file not started), 1: _sendDataToIPU
 
 ## mmi
 
 - `mw/i3d`, 6: func_0021C960, i3dCalcLogSize, i3dEqualMatrixQuadwords, i3dTransposeMatrix, i3dVuTransposeMatrix, i3dWriteViewFogVuPacket
 - `sdk/libgraph/graph003`, 1: sceGsSetDefDispEnv
+- `sdk/libmpeg/mpc`, 18: _copyAddRefImage, _getRef0, _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100, _ri0_101, _ri0_110, _ri0_111, _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101, _rix_110, _rix_111
 - `sdk/libc/memchr` (file not started), 1: memchr
 - `sdk/libc/memcmp` (file not started), 1: memcmp
 - `sdk/libc/memset` (file not started), 1: memset
@@ -81,7 +82,6 @@ expect them to be hard.
 - `sdk/libc/strncpy` (file not started), 1: strncpy
 - `sdk/libgcc/_muldi3` (file not started), 1: __muldi3
 - `sdk/libkernl/timer` (file not started), 1: TimerUSec2BusClock
-- `sdk/libmpeg/mpc` (file not started), 19: _copyAddRefImage, _doMC, _getRef0, _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100, _ri0_101, _ri0_110, _ri0_111, _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101, _rix_110, _rix_111
 - `sdk/libvu0/libvu0` (file not started), 1: sceVu0TransposeMatrix
 
 ## fpacc

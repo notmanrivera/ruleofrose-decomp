@@ -12,3 +12,4 @@ D_002F7398	3	msg/msgman: 8-byte data after msgCountLines's literals; it lands ea
 D_002FAD20	4	16-byte name table after mnuNowWaitPad's jump table; the game has 8 zero bytes before it
 D_002FA280	4	string after the jump table of mnuTitleRunMovies (0x2FA200): the game leaves 12 zero bytes before it
 D_002FA3C0	4	string after the jump tables of mnuOptRunMain (the last at 0x2FA3A0): the game leaves 8 zero bytes before it
+_ri0_000	4	sdk/libmpeg/mpc: code, not data. _copyAddRefImage and _copyRefImage read a 16-byte constant in .text (0x256CD0) with lq, so the object is aligned to 16 (0x2541A8 + 8 zero bytes); this piece is at 0x256EE0, a multiple of 16, and gives the section that alignment.
