@@ -100,12 +100,9 @@ extern "C" int bwnIsBarking()
     return bwnCtrlIsBarking((MagLifePC *)getBwnCtrl());
 }
 
-// bwnCtrlDamage takes two arguments, but this hook passes its own second one
-// on as a third ($a2), which the game's code does; hence the alias.
-extern "C" void bwnCtrlDamage_3(MagLifeBwnCtrl *, int, int) asm("bwnCtrlDamage");
 extern "C" void bwnDamage(int dmgKind, int dmgAmount)
 {
-    bwnCtrlDamage_3(getBwnCtrl(), dmgKind, dmgAmount);
+    bwnCtrlDamage(getBwnCtrl(), dmgKind, dmgAmount);
 }
 
 extern "C" int bwnIsInDamage()

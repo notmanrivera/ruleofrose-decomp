@@ -224,7 +224,7 @@ extern "C" void bwnCtrlGetBwnPos(MagLifeBwnCtrl *self, DogVector *theOut);
 
 // MagLifeBwnCtrl's calls (mag/maglifebwnctrl.cpp) that MagLifeWindowDebug and
 // HfmMain forward to.
-extern "C" void bwnCtrlDamage(MagLifeBwnCtrl *self, int theArg);
+extern "C" void bwnCtrlDamage(MagLifeBwnCtrl *self, int theArg, int theAmount);
 extern "C" int bwnCtrlIsInDamage(MagLifeBwnCtrl *self);
 extern "C" int bwnCtrlIsBiting(MagLifeBwnCtrl *self, int theArg);
 extern "C" void bwnCtrlUnbite(MagLifeBwnCtrl *self, int theArg);
