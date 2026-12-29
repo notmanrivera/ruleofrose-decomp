@@ -24,6 +24,14 @@ must give the same everywhere. To compare these loops with the program itself, o
 game: `-DCMAKE_CXX_FLAGS="-m32 -DROR_PLAIN_SIMD" -DROR_VU_CHECK=ON`. The log names the routines that
 the interpreter still does.
 
+At a kick, memory may differ from the program's in one way. A strip that needs cutting (3DC and 3DE
+with 1011.y's flag) is made in two steps by these loops, all of its floats first. The fans of its cut
+triangles go out in between, so they find the strip's own packet half made where the program has made
+it up to that corner and no further. Nobody sees that: `xgkick` copies the packet that it is given and
+nothing else, and the strip is sent when it is whole. So the check compares each packet when it is
+sent and all the memory at the end, and asks of every word that differs at a kick that it is part of a
+packet sent later in the same program. It counts those kicks apart.
+
 | Cortex-A9 cycles for a vertex, on paper (`llvm-mca`, a trace under qemu, everything in the cache) | before | now |
 |---|---|---|
 | VIF1's UNPACK, a quadword: words / four bytes / two halves / words with a mask | 94 / 102 / 104 / 115 | 13 / 25 / 23 / 36 |

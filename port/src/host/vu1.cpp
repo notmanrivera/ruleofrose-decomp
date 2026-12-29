@@ -1046,54 +1046,106 @@ bool vu1_routines(Vu &v, uint32_t pc) { return run_routines(v, pc); }       // t
 #if !defined(ROR_VU_CHECK) && !defined(ROR_VU1_CHECK)
 bool vu1_run(Vu &v, uint32_t pc) { return run_list(v, pc); }
 #else
-// Both, and what each leaves in memory and sends.
-static std::vector<uint32_t> g_kicked;
-static void sent(Vu &v, uint32_t quadword)
+// Both the C++ and the program itself, and compared: each packet when it is sent, and at the end all of
+// the memory and next_pc.
+//
+// At a kick the rest of the memory may differ, in one way: strip_cut_one_by_one() has all of a strip's
+// corners half made while it sends the triangles it cuts; the program makes one corner after another. The
+// GS gets nothing of that yet, for xgkick copies the packet it is given and no more, and the strip goes out
+// when it is done. So a word that differs at a kick has to be in a packet that is sent later in the same
+// program (and compared then). Anywhere else it counts as different.
+struct Kick {
+    uint32_t at, size;              // in quadwords
+    std::vector<uint32_t> mem;
+    std::vector<uint32_t> odd;      // the words outside the packet that differ
+};
+static std::vector<Kick> g_kicks;
+static std::vector<Kick> *g_first;  // the C++'s, while the program runs
+static bool g_wrong;
+
+static uint32_t packet_size(const uint32_t *mem, uint32_t at)       // up to the tag that says it is the last
 {
-    uint32_t sum = 2166136261u;
-    for (uint32_t k = 0; k < 4 * (v.mem_mask + 1); k++)
-        sum = (sum ^ ((uint32_t *)v.mem)[k]) * 16777619u;
-    g_kicked.push_back(quadword & v.mem_mask);
-    g_kicked.push_back(sum);
+    uint32_t n = 0;
+    for (bool last = false; !last && n < 1024;) {
+        const uint32_t *const tag = mem + 4 * ((at + n) & 1023);
+        const uint32_t loops = tag[0] & 0x7FFF, form = tag[1] >> 26 & 3, regs = tag[1] >> 28 ? tag[1] >> 28 : 16;
+        last = tag[0] & 0x8000;
+        n += 1 + (form == 0 ? loops * regs : form == 1 ? (loops * regs + 1) / 2 : loops);
+    }
+    return std::min(n, 1024u);
+}
+static void kicked(Vu &v, uint32_t quadword)
+{
+    const uint32_t *const mem = (const uint32_t *)v.mem;
+    Kick k = {quadword & 1023, packet_size(mem, quadword), {mem, mem + 4096}, {}};
+    if (g_first) {
+        if (g_kicks.size() >= g_first->size()) {
+            g_wrong = true;
+            return;
+        }
+        const Kick &other = (*g_first)[g_kicks.size()];
+        g_wrong |= other.at != k.at || other.size != k.size;
+        for (uint32_t w = 0; w < 4096; w++)
+            if (other.mem[w] != k.mem[w]) {
+                if (((w / 4 - k.at) & 1023) < k.size)
+                    g_wrong = true;
+                else
+                    k.odd.push_back(w);
+            }
+    }
+    g_kicks.push_back(std::move(k));
+}
+// Every word that differed at a kick was sent later. `begun`: how many kicks had one.
+static bool all_sent_later(unsigned long &begun)
+{
+    bool all = true;
+    for (size_t n = 0; n < g_kicks.size(); n++) {
+        begun += !g_kicks[n].odd.empty();
+        for (const uint32_t w : g_kicks[n].odd)
+            all &= std::any_of(g_kicks.begin() + (long)n + 1, g_kicks.end(), [&](const Kick &k) { return ((w / 4 - k.at) & 1023) < k.size; });
+    }
+    return all;
 }
 bool vu1_run(Vu &v, uint32_t pc)
 {
-    alignas(16) static uint8_t mem[0x4000];
+    alignas(16) static uint8_t mem[0x4000], before[0x4000];
     static Vu mine;
     static int told;
-    static unsigned long programs, different;
+    static unsigned long programs, different, begun;
+    static std::vector<Kick> first;
+    static decltype(v.xgkick) then;
     mine = v;
     mine.mem = mem;
-    mine.xgkick = sent;
+    mine.xgkick = kicked;
     memcpy(mem, v.mem, sizeof mem);
-    g_kicked.clear();
-    run_list(mine, pc);
-    static std::vector<uint32_t> first;
-    first = g_kicked;
-    g_kicked.clear();
-    const auto real = v.xgkick;
-    static decltype(v.xgkick) then;
-    then = real;
-    v.xgkick = [](Vu &u, uint32_t q) { sent(u, q); then(u, q); };
-    alignas(16) static uint8_t before[0x4000];
     memcpy(before, v.mem, sizeof before);
+    g_first = nullptr;
+    g_kicks.clear();
+    run_list(mine, pc);
+    first.swap(g_kicks);
+    g_kicks.clear();
+    g_first = &first;
+    g_wrong = false;
+    then = v.xgkick;
+    v.xgkick = [](Vu &u, uint32_t q) { kicked(u, q); then(u, q); };
     const bool ok = v.run(pc);
-    v.xgkick = real;
+    v.xgkick = then;
     programs++;
-    if (memcmp(mem, v.mem, sizeof mem) || first != g_kicked || mine.next_pc != v.next_pc) {
+    const bool later = all_sent_later(begun);
+    if (memcmp(mem, v.mem, sizeof mem) || g_wrong || !later || first.size() != g_kicks.size() || mine.next_pc != v.next_pc) {
         different++;
         if (told++ < 12) {
             uint32_t at = 0;
             while (at < 0x1000 && ((uint32_t *)mem)[at] == ((uint32_t *)v.mem)[at])
                 at++;
             const uint32_t *list = (uint32_t *)before + 4 * v.top;
-            log("VU1 check: %03X, list %X %X %X..., %u and %u sent, first difference at %u.%u: %08X, should be %08X", pc, list[0], list[1], list[2],
-                (unsigned)first.size() / 2, (unsigned)g_kicked.size() / 2, at / 4, at % 4, at < 0x1000 ? ((uint32_t *)mem)[at] : 0,
-                at < 0x1000 ? ((uint32_t *)v.mem)[at] : 0);
+            log("VU1 check: %03X, list %X %X %X..., %u and %u sent%s%s, first difference at the end at %u.%u: %08X, should be %08X", pc, list[0], list[1], list[2],
+                (unsigned)first.size(), (unsigned)g_kicks.size(), g_wrong ? ", not the same" : "", later ? "" : ", at a kick what is never sent differs",
+                at / 4, at % 4, at < 0x1000 ? ((uint32_t *)mem)[at] : 0, at < 0x1000 ? ((uint32_t *)v.mem)[at] : 0);
         }
     }
     if (programs % 100000 == 0)
-        log("VU1 check: %lu programs, %lu different", programs, different);
+        log("VU1 check: %lu programs, %lu different; %lu kicks while a strip sent later was half made", programs, different, begun);
     return ok;
 }
 #endif
