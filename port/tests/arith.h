@@ -50,5 +50,6 @@ struct Random {
 
 void test_ee();
 void test_unpack();
+void test_vu1_routines();
 
 #endif

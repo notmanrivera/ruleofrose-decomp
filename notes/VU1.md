@@ -16,6 +16,24 @@ for every program and compares all of VU1's memory and each packet: 1.1 million 
 saved games, none different. VIF1's thread takes half the time (1.55 to 0.80 s for 330,000 programs
 on a PC).
 
+**On a processor that does floats one by one** (ARM, see `host/simd.h`) most of them have a loop of
+their own in the same file, for batches whose numbers are all finite and whose packet lies apart
+from what it is made of; other batches take the loops above. First all the floats, then the whole
+numbers four at a time. The test `arith` runs every routine on made-up models (`arith_vu1.cpp`) and
+must give the same everywhere. To compare these loops with the program itself, on a PC and with the
+game: `-DCMAKE_CXX_FLAGS="-m32 -DROR_PLAIN_SIMD" -DROR_VU_CHECK=ON`. The log names the routines that
+the interpreter still does.
+
+| Cortex-A9 cycles for a vertex, on paper (`llvm-mca`, a trace under qemu, everything in the cache) | before | now |
+|---|---|---|
+| VIF1's UNPACK, a quadword: words / four bytes / two halves / words with a mask | 94 / 102 / 104 / 115 | 13 / 25 / 23 / 36 |
+| 015 positions | 87 | 60 |
+| 039 four directional, 066 shine | 189, 213 | 132, 168 |
+| 0C8 point, 19A spot | 192, 205 | 133, 185 |
+| 389 texture by a matrix, 168 back sides | 82, 72 | 61, 53 |
+| 3DC, 3DE strip | 424, 415 | 128, 121 |
+| 3DC in a strip with 1 corner in 12 outside | 2093 | 773 |
+
 ## Its memory (addresses in quadwords)
 
 | Place | What |

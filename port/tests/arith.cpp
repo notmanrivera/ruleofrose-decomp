@@ -836,7 +836,7 @@ static void test_ps2_math()
 }
 
 static const struct { const char *name; void (*test)(); } kTests[] = {
-    {"simd", test_simd}, {"vu", test_vu}, {"ee", test_ee}, {"vif", test_unpack}, {"gs", test_gs}, {"libm", test_libm}, {"ps2math", test_ps2_math}};
+    {"simd", test_simd}, {"vu", test_vu}, {"ee", test_ee}, {"vif", test_unpack}, {"vu1", test_vu1_routines}, {"gs", test_gs}, {"libm", test_libm}, {"ps2math", test_ps2_math}};
 
 #ifdef __vita__
 int main()

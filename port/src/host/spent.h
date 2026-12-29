@@ -109,6 +109,12 @@ enum SentPart {
     SENT_NEW, SENT_NEW_TEXELS,          // of those, not seen before
     SENT_PUT,               // blocks of 256 bytes of them that did go into the GS's memory
     SENT_MOVED,             // blocks moved inside it
+    SENT_UNPACKED, SENT_PROGRAMS,       // quadwords that VIF1 unpacks, and what it starts in VU1
+    SENT_INTERPRETED,       // routines that vu1.cpp has not
+    SENT_PLACED, SENT_LIT,  // vertices, and once more for each light
+    SENT_CORNERS, SENT_CORNERS_NEAR,    // of strips; of those, in strips that may need cutting
+    SENT_CORNERS_SLOW,      // and those that the quicker loops did not take
+    SENT_CUT,               // triangles that were cut
     SENT_PARTS
 };
 inline std::atomic<uint32_t> g_sent[SENT_PARTS];

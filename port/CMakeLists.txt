@@ -301,7 +301,9 @@ endif()
 # NEON's, which always round to the nearest (host/simd.h).
 set(ROR_FLOAT_OPTIONS "-msse4.1;-mfpmath=sse")
 if(ROR_ARM)
-    set(ROR_FLOAT_OPTIONS "-frounding-math")
+    # Without the vectors GCC makes of floats side by side: it packs them on the
+    # stack, one at a time, and a Cortex-A9 waits when it reads them back as one.
+    set(ROR_FLOAT_OPTIONS "-frounding-math;-fno-tree-slp-vectorize")
 endif()
 set_source_files_properties(src/host/ee.cpp src/host/gif.cpp src/host/gs.cpp src/host/mpeg2.cpp
     src/host/vu.cpp src/host/vu1.cpp src/host/chalk.cpp src/host/smooth.cpp src/host/stage.cpp src/host/gsgl.cpp src/host/gsgxm.cpp
@@ -496,7 +498,7 @@ if(NOT WIN32 AND NOT VITA)      # <windows.h> brings the compiler's SSE header a
     list(APPEND ROR_TESTS arith-plain)
 endif()
 foreach(ROR_TEST ${ROR_TESTS})
-    add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp tests/no_gl.cpp
+    add_executable(${ROR_TEST} EXCLUDE_FROM_ALL tests/arith.cpp tests/arith_ee.cpp tests/arith_vif.cpp tests/arith_vu1.cpp tests/no_gl.cpp
         src/host/vu.cpp src/host/vu1.cpp src/host/gs.cpp src/host/stage.cpp $<TARGET_OBJECTS:ror_ps2_math>)
     target_compile_features(${ROR_TEST} PRIVATE cxx_std_17)
     target_include_directories(${ROR_TEST} PRIVATE ${ROR_ROOT}/include src src/host)

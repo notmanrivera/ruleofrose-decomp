@@ -587,6 +587,10 @@ static void spent_report(long vsyncs)
             n[p] = (double)(uint32_t)(now.sent[p] - was.sent[p]) / (double)vsyncs;
         log("time: sent each vsync: %.0f KB copied; %.1f pictures of %.0f KB by reference, %.2f of %.1f KB new; put into the GS's memory %.0f KB, moved in it %.0f",
             n[SENT_COPIED] / 64, n[SENT_PICTURES], n[SENT_TEXELS] / 64, n[SENT_NEW], n[SENT_NEW_TEXELS] / 64, n[SENT_PUT] / 4, n[SENT_MOVED] / 4);
+        log("time: VU1 each vsync: %.0f programs, %.0f quadwords unpacked, %.0f vertices, %.0f lit; %.0f corners of strips, %.0f of them near the view's edge, %.0f triangles cut; "
+            "%.0f corners the slower way, %.1f routines interpreted",
+            n[SENT_PROGRAMS], n[SENT_UNPACKED], n[SENT_PLACED], n[SENT_LIT], n[SENT_CORNERS], n[SENT_CORNERS_NEAR], n[SENT_CUT], n[SENT_CORNERS_SLOW],
+            n[SENT_INTERPRETED]);
     }
     was = now;
 }

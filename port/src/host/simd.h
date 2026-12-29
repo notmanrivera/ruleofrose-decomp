@@ -1,6 +1,6 @@
 // Four values at a time. On x86 this is the compiler's own SSE4.1 header; on
 // any other processor, the same operations under the same names, only those
-// that vu.cpp and gs.cpp use, written with GCC's vector types and giving the
+// that vu.cpp, vu1.cpp, gif.cpp and gs.cpp use, written with GCC's vector types and giving the
 // same bits (tests/arith.cpp, which can have them on x86 too: ROR_PLAIN_SIMD).
 //
 // On ARM the compiler does the whole numbers with NEON and the floats one by
@@ -14,9 +14,13 @@
 #if (defined(__i386__) || defined(__x86_64__)) && !defined(ROR_PLAIN_SIMD)
 #include <smmintrin.h>
 #else
+#define ROR_ONE_BY_ONE              // floats: vu1.cpp has loops for that
 
 #include <stdint.h>
 #include <string.h>
+#ifdef __ARM_NEON
+#include <arm_neon.h>
+#endif
 
 typedef float __m128 __attribute__((vector_size(16), may_alias));
 typedef double __m128d __attribute__((vector_size(16), may_alias));
@@ -150,6 +154,30 @@ ROR_SIMD int _mm_movemask_ps(__m128 v)
     return (int)(u[0] | u[1] << 1 | u[2] << 2 | u[3] << 3);
 }
 
+// To whole numbers with `bits` more below the point, cut and not rounded, each
+// first kept from `low` to `high`; what does not fit is the last that does. No
+// NaNs. NEON's own conversion always cuts, so here it can do all four at once.
+ROR_SIMD __m128i ror_whole_within(__m128 v, __m128 low, __m128 high, const int bits)
+{
+#ifdef __ARM_NEON
+    const float32x4_t x = vminq_f32(vmaxq_f32((float32x4_t)v, (float32x4_t)low), (float32x4_t)high);
+    return (__m128i)(bits ? vcvtq_n_s32_f32(x, bits ? bits : 1) : vcvtq_s32_f32(x));
+#else
+    ror_simd::I4 r;
+    for (int k = 0; k < 4; k++) {
+        const float x = v[k] > low[k] ? v[k] : low[k], y = (x < high[k] ? x : high[k]) * (float)(1 << bits);
+        r[k] = y >= 2147483648.0f ? INT32_MAX : ror_simd::whole(y);
+    }
+    return (__m128i)r;
+#endif
+}
+
+// The bits of floats, but 0 for a denormal and for -0.
+ROR_SIMD __m128i ror_no_denormals(__m128i v)
+{
+    return v & (__m128i)((ROR_AS(U4, v) << 1) > (ror_simd::U4){0x00FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x00FFFFFF});
+}
+
 // ---- whole numbers
 ROR_SIMD __m128i _mm_add_epi32(__m128i a, __m128i b) { return (__m128i)(ROR_AS(U4, a) + ROR_AS(U4, b)); }
 ROR_SIMD __m128i _mm_add_epi16(__m128i a, __m128i b) { return (__m128i)(ROR_AS(U8, a) + ROR_AS(U8, b)); }
@@ -167,18 +195,32 @@ ROR_SIMD __m128i _mm_mulhi_epi16(__m128i a, __m128i b)
     const ror_simd::T x = ROR_AS(T, a), y = ROR_AS(T, b); \
     const __m128i m = (__m128i)(x op y); \
     return (m & a) | (~m & b)
+#ifdef __ARM_NEON                       // which the compiler makes three operations of
+ROR_SIMD __m128i _mm_min_epi32(__m128i a, __m128i b) { return (__m128i)vminq_s32((int32x4_t)a, (int32x4_t)b); }
+ROR_SIMD __m128i _mm_max_epi32(__m128i a, __m128i b) { return (__m128i)vmaxq_s32((int32x4_t)a, (int32x4_t)b); }
+ROR_SIMD __m128i _mm_min_epi16(__m128i a, __m128i b) { return (__m128i)vminq_s16((int16x8_t)a, (int16x8_t)b); }
+ROR_SIMD __m128i _mm_max_epi16(__m128i a, __m128i b) { return (__m128i)vmaxq_s16((int16x8_t)a, (int16x8_t)b); }
+ROR_SIMD __m128i _mm_min_epu16(__m128i a, __m128i b) { return (__m128i)vminq_u16((uint16x8_t)a, (uint16x8_t)b); }
+#else
 ROR_SIMD __m128i _mm_min_epi32(__m128i a, __m128i b) { ROR_CHOOSE(I4, <); }
 ROR_SIMD __m128i _mm_max_epi32(__m128i a, __m128i b) { ROR_CHOOSE(I4, >); }
 ROR_SIMD __m128i _mm_min_epi16(__m128i a, __m128i b) { ROR_CHOOSE(I8, <); }
 ROR_SIMD __m128i _mm_max_epi16(__m128i a, __m128i b) { ROR_CHOOSE(I8, >); }
 ROR_SIMD __m128i _mm_min_epu16(__m128i a, __m128i b) { ROR_CHOOSE(U8, <); }
+#endif
 #undef ROR_CHOOSE
 ROR_SIMD __m128i _mm_cmpgt_epi32(__m128i a, __m128i b) { return (__m128i)(ROR_AS(I4, a) > ROR_AS(I4, b)); }
+ROR_SIMD __m128i _mm_cmpgt_epi8(__m128i a, __m128i b)
+{
+    typedef int8_t C16 __attribute__((vector_size(16), may_alias));
+    return (__m128i)((C16)a > (C16)b);
+}
 ROR_SIMD __m128i _mm_cmpeq_epi32(__m128i a, __m128i b) { return (__m128i)(ROR_AS(I4, a) == ROR_AS(I4, b)); }
 // By a constant smaller than the element, always.
 ROR_SIMD __m128i _mm_slli_epi32(__m128i v, int n) { return (__m128i)(ROR_AS(U4, v) << n); }
 ROR_SIMD __m128i _mm_srai_epi32(__m128i v, int n) { return (__m128i)(ROR_AS(I4, v) >> n); }
 ROR_SIMD __m128i _mm_slli_epi16(__m128i v, int n) { return (__m128i)(ROR_AS(U8, v) << n); }
+ROR_SIMD __m128i _mm_srai_epi16(__m128i v, int n) { return (__m128i)(ROR_AS(I8, v) >> n); }
 ROR_SIMD __m128i _mm_srli_epi16(__m128i v, int n) { return (__m128i)(ROR_AS(U8, v) >> n); }
 ROR_SIMD __m128i _mm_srli_epi64(__m128i v, int n) { return (__m128i)(ROR_AS(U2, v) >> n); }
 
@@ -192,6 +234,10 @@ ROR_SIMD __m128i _mm_unpackhi_epi8(__m128i a, __m128i b)
 {
     return (__m128i)__builtin_shuffle(ROR_AS(B16, a), ROR_AS(B16, b),
                                       (ror_simd::B16){8, 24, 9, 25, 10, 26, 11, 27, 12, 28, 13, 29, 14, 30, 15, 31});
+}
+ROR_SIMD __m128i _mm_unpacklo_epi16(__m128i a, __m128i b)
+{
+    return (__m128i)__builtin_shuffle(ROR_AS(U8, a), ROR_AS(U8, b), (ror_simd::U8){0, 8, 1, 9, 2, 10, 3, 11});
 }
 ROR_SIMD __m128i _mm_unpacklo_epi32(__m128i a, __m128i b)
 {
