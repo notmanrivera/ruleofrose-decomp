@@ -900,7 +900,10 @@ static void run(Cpu &c, bool original = false)
             void *out = kernel->outputSize ? mem(c.r[4 + arg++].w[0]) : nullptr;
             const void *first = kernel->firstSize ? mem(c.r[4 + arg++].w[0]) : nullptr;
             const void *second = kernel->secondSize ? mem(c.r[4 + arg].w[0]) : nullptr;
+            const uint32_t sp = g_sp;
+            g_sp = c.r[29].w[0];
             uint32_t result = kernel->run(out, first, second);
+            g_sp = sp;
             if (kernel->result == I3dKernel::Float)
                 c.fw[0] = result;
             if (kernel->result == I3dKernel::Integer)
@@ -1266,6 +1269,7 @@ unsigned int i3dVerify(const I3dKernel &kernel, void *out, const void *first, co
     Cpu c = {};
     c.pc = kernel.address;
     c.r[31].w[0] = kReturn;
+    c.r[29].w[0] = g_sp ? g_sp : (uintptr_t)(g_stack + sizeof g_stack);
     int arg = 4;
     if (kernel.outputSize)
         c.r[arg++].w[0] = (uintptr_t)expected;

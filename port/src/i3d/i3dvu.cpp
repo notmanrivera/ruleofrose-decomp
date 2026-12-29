@@ -1889,3 +1889,14 @@ static void testScaleXYZ(unsigned int test)
     }
     func_00237390(test & 1 ? in : out, in, (int)(test % 65) - 32.0f);
 }
+
+// The game already defines this routine. Calls inside an interpreted
+// routine enter by address and otherwise run its ELF body again.
+extern int I3rRoot__CheckIdString(I3rRoot *);
+
+static unsigned int checkRoot(void *, const void *first, const void *)
+{
+    return I3rRoot__CheckIdString((I3rRoot *)first);
+}
+
+static const I3dKernel root2B228(0x0022B228, I3dKernel::Integer, 0, sizeof(I3rRoot), 0, checkRoot);
