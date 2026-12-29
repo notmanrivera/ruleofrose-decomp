@@ -2417,3 +2417,44 @@ float func_00233628(const I3dVector a, const I3dVector b)
     result.bits = distance33628.run(0, a, b);
     return result.value;
 }
+
+static unsigned int weightedVector(const unsigned int *args)
+{
+    const I3dVector &a = *(const I3dVector *)i3dAddress(args[1]);
+    const I3dVector &b = *(const I3dVector *)i3dAddress(args[2]);
+    I3dFloat weight;
+    weight.bits = args[3];
+    float other = vuAdd(1.0f, -weight.value);
+    I3dVector result;
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = vuAdd(vuMul(a[lane], weight.value), vuMul(b[lane], other));
+    memcpy(i3dAddress(args[0]), result, sizeof result);
+    return 0;
+}
+
+static void testWeightedVector(unsigned int test);
+static const I3dWideKernel weight37480(0x00237480, weightedVector, scaleOutputs, testWeightedVector, 3);
+
+void func_00237480(I3dVector out, const I3dVector a, const I3dVector b, float weight)
+{
+    I3dFloat factor;
+    factor.value = weight;
+    unsigned int args[8] = {(unsigned int)out, (unsigned int)a, (unsigned int)b, factor.bits};
+    weight37480.run(args);
+}
+
+static void testWeightedVector(unsigned int test)
+{
+    I3dVector a, b, out;
+    collisionInputs(test, a, b, out);
+    float weight = (int)(test % 257) / 256.0f;
+    if (test < 4) {
+        const unsigned int bits[] = {0, 0x7FC00000u, 0x7F7FFFFFu, 0xFF7FFFFFu};
+        I3dFloat value;
+        value.bits = bits[test];
+        weight = value.value;
+        a[0] = weight;
+        b[1] = -weight;
+    }
+    func_00237480(test & 1 ? a : out, a, b, weight);
+}
