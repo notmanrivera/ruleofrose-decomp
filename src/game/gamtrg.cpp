@@ -173,7 +173,7 @@ extern "C" int valueTableGet(GamTrg0 *self, int key)
     return (i == self->m_count) ? 0 : ret;
 }
 
-extern "C" void objStatInit(ObjStat *self, int curStat, int oid, int chrId, unsigned short uid)
+extern "C" void objStatInit(ObjStat *self, int curStat, int oid, int chrId, unsigned short uid, int)
 {
     SET_VTABLE(self, 0x258, &_vt$7ObjStat);
     self->m_pool.init();
