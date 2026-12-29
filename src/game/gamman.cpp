@@ -6284,7 +6284,7 @@ extern "C" int gamIsTurnDone(GamMan *self, unsigned int oid)
     }
 }
 
-extern "C" int gamIsMenuOpen()
+int GamMan::gamIsMenuOpen()
 {
     return ~(*(int *)((int)&D_00727BD0)) != 0;
 }
