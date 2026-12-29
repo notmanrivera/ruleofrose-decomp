@@ -2705,13 +2705,13 @@ static unsigned int emitStrip(const unsigned int *args)
     const I3dVector *colors = (const I3dVector *)i3dAddress(args[5]);
     const I3dVector *points = (const I3dVector *)i3dAddress(args[6]);
     const unsigned char *hidden = (const unsigned char *)i3dAddress(args[7]);
-    const I3dViewState &view = *stage.m_unk834;
+    const I3dViewState &view = *stage.m_viewState;
     I3dMatrix matrix;
     if (local) {
-        vuProduct(matrix, view.m_unkE0, *local);
-        vuProduct(matrix, view.m_unk220, matrix);
+        vuProduct(matrix, view.m_viewMatrix, *local);
+        vuProduct(matrix, view.m_projMatrix, matrix);
     } else {
-        vuProduct(matrix, view.m_unk220, view.m_unkE0);
+        vuProduct(matrix, view.m_projMatrix, view.m_viewMatrix);
     }
     SkinFloatMode mode;
     for (int i = 1; i < count; ++i) {
@@ -2738,7 +2738,7 @@ static unsigned int emitStrip(const unsigned int *args)
             continue;
         unsigned long long xyz[2], rgba[2], tex[2];
         for (int j = 0; j < 2; ++j) {
-            xyz[j] = stripPosition(view.m_unk2A0, endpoints[j][0]);
+            xyz[j] = stripPosition(view.m_viewportMatrix, endpoints[j][0]);
             int channels[4] = {255, 255, 255, 128};
             if (colors)
                 toInteger(channels, endpoints[j][2], 0);
@@ -2782,11 +2782,11 @@ static void testStrip(unsigned int test)
 {
     I3dRenderStage stage = {};
     I3dViewState view = {};
-    stage.m_unk834 = &view;
-    identity(view.m_unkE0, 0, 0);
-    identity(view.m_unk220, 0, 0);
-    identity(view.m_unk2A0, 0, 0);
-    view.m_unk2A0[3][0] = view.m_unk2A0[3][1] = 2048.0f;
+    stage.m_viewState = &view;
+    identity(view.m_viewMatrix, 0, 0);
+    identity(view.m_projMatrix, 0, 0);
+    identity(view.m_viewportMatrix, 0, 0);
+    view.m_viewportMatrix[3][0] = view.m_viewportMatrix[3][1] = 2048.0f;
     I3dVector points[5], colors[5], st[5];
     unsigned char flags[5] = {};
     unsigned long long packet[48] = {};
@@ -2804,7 +2804,7 @@ static void testStrip(unsigned int test)
         value.bits = 0x7FC00000u;
         colors[0][0] = value.value;
     }
-    func_0021DD10(packet, &stage, test & 4 ? &view.m_unkE0 : 0, test % 6,
+    func_0021DD10(packet, &stage, test & 4 ? &view.m_viewMatrix : 0, test % 6,
                   test & 1 ? st : 0, test & 2 ? colors : 0, points, test & 8 ? flags : 0);
 }
 
