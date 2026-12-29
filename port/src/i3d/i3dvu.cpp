@@ -1901,16 +1901,22 @@ static unsigned int checkRoot(void *, const void *first, const void *)
 
 static const I3dKernel root2B228(0x0022B228, I3dKernel::Integer, 0, sizeof(I3rRoot), 0, checkRoot);
 
+static const I3dKernel subtract36A50(0x00236A50, I3dKernel::Memory, sizeof(I3dVector),
+                                     sizeof(I3dVector), sizeof(I3dVector), subtractVector);
+
 static unsigned int sphereBounds(const unsigned int *args)
 {
     const I3dVector &sphere = *(const I3dVector *)i3dAddress(args[0]);
     const I3dVector &extent = *(const I3dVector *)i3dAddress(args[2]);
+    I3dVector center, delta;
+    for (int i = 0; i < 4; ++i)
+        center[i] = fabsf(sphere[i]);
+    subtract36A50.run(delta, center, extent);
     // Only the axes on which the center is outside the box contribute.
     float sum = 0.0f;
     for (int i = 0; i < 3; ++i) {
-        float delta = vuAdd(fabsf(sphere[i]), -extent[i]);
-        if (delta > 0.0f)
-            sum = vuAdd(sum, vuMul(delta, delta));
+        if (delta[i] > 0.0f)
+            sum = vuAdd(sum, vuMul(delta[i], delta[i]));
     }
     return sum <= vuMul(sphere[3], sphere[3]);
 }
