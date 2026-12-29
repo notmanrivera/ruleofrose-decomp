@@ -2739,7 +2739,7 @@ def gen_link_bridge():
     decl = dict(kind="func", ret=("float", 4, "float"), params=[4, 8, 4], kinds="ilf", member=False, varargs=False)
     stub = dict(file="mw/i3d", decl=decl, addr=0x218D40, raw="f")
     c = "\n".join(g.bridge_c(7, stub))
-    assert 'ror_ee_call(7, 0x00218D40u, "filf", w)' in c and "__builtin_memcpy(w + 3, &a2, 4);" in c, c
+    assert 'ror_i3d_call(7, 0x00218D40u, "filf", w)' in c and "__builtin_memcpy(w + 3, &a2, 4);" in c, c
     assert g.bridge_c(7, dict(stub, file="game/main")) is None
     assert g.bridge_c(7, dict(stub, decl=dict(decl, varargs=True))) is None
 
