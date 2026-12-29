@@ -17,6 +17,7 @@
 namespace ror {
 
 enum { kFar = 128 * 16 };           // in the GS's sixteenths of a pixel, for half of the game's 1/30 s twice
+enum { kOff = 4 * 16 };             // so much unlike what is around it is odd
 enum { kAhead = 24 };               // packets of the same shape to look through
 
 // `each(k)` for every k below n, by this thread and some helpers at once.
@@ -189,6 +190,118 @@ static bool near(const uint32_t *a, const uint32_t *b, uint32_t qwords, bool sur
             return false;
     return true;
 }
+
+// Where a packet is and how far it went, from what near() has left in g_in_a and g_in_b.
+struct Way {
+    int x, y, dx, dy;                           // of its middle
+    bool any, same;                             // something is drawn; the same triangles in both
+};
+static Way went(const uint32_t *a, const uint32_t *b, uint32_t qwords)
+{
+    size_t v = 0;
+    int64_t sum[4] = {}, count = 0;
+    walk(b, qwords, [&](int reg, uint32_t at) {
+        if ((reg != 4 && reg != 5) || !g_in_b[v++])
+            return;
+        sum[0] += b[at] & 0xFFFF;
+        sum[1] += b[at + 1] & 0xFFFF;
+        sum[2] += delta(a[at], b[at]);
+        sum[3] += delta(a[at + 1], b[at + 1]);
+        count++;
+    });
+    if (!count)
+        return Way{0, 0, 0, 0, false, true};
+    return Way{(int)(sum[0] / count), (int)(sum[1] / count), (int)(sum[2] / count), (int)(sum[3] / count), true, g_in_a == g_in_b};
+}
+// How the things of each part of the picture went: from the least to the most.
+class Around {
+public:
+    void clear()
+    {
+        for (Cell &c : m_cells)
+            c = Cell{1 << 20, -(1 << 20), 1 << 20, -(1 << 20)};
+    }
+    void add(const Way &w)
+    {
+        if (!w.any || w.x < 0x700 * 16 || w.x >= 0x900 * 16 || w.y < 0x720 * 16 || w.y >= 0x8E0 * 16)
+            return;
+        Cell &c = m_cells[(w.y / 16 - 0x720) / kSize * kWide + (w.x / 16 - 0x700) / kSize];
+        c = Cell{std::min(c.x0, w.dx), std::max(c.x1, w.dx), std::min(c.y0, w.dy), std::max(c.y1, w.dy)};
+    }
+    bool agrees(const Way &w) const
+    {
+        if (!w.any)
+            return true;
+        const int x = std::min(std::max((w.x / 16 - 0x700) / kSize, 0), kWide - 1), y = std::min(std::max((w.y / 16 - 0x720) / kSize, 0), kHigh - 1);
+        Cell c = {1 << 20, -(1 << 20), 1 << 20, -(1 << 20)};
+        for (int j = std::max(y - 1, 0); j <= std::min(y + 1, kHigh - 1); j++)
+            for (int i = std::max(x - 1, 0); i <= std::min(x + 1, kWide - 1); i++) {
+                const Cell &o = m_cells[j * kWide + i];
+                c = Cell{std::min(c.x0, o.x0), std::max(c.x1, o.x1), std::min(c.y0, o.y0), std::max(c.y1, o.y1)};
+            }
+        if (c.x1 < c.x0)
+            return true;                        // nothing to compare with
+        return w.dx >= c.x0 - kMore && w.dx <= c.x1 + kMore && w.dy >= c.y0 - kMore && w.dy <= c.y1 + kMore;
+    }
+
+private:
+    enum { kSize = 32, kWide = 512 / kSize, kHigh = 448 / kSize, kMore = 2 * 16 };
+    struct Cell { int x0, x1, y0, y1; };
+    Cell m_cells[kWide * kHigh];
+};
+
+// How most of the things of each part of the picture went.
+class Most {
+public:
+    void clear()
+    {
+        for (auto &c : m_cells)
+            c.clear();
+        for (Known &k : m_known)
+            k.asked = false;
+    }
+    void add(const Way &w)
+    {
+        if (w.any)
+            m_cells[cell(w)].push_back({w.dx, w.dy});
+    }
+    // How far from that it went; -1 when there is too little to tell.
+    int off(const Way &w)
+    {
+        const int at = cell(w);
+        Known &k = m_known[at];
+        if (!k.asked) {
+            k = Known{true, false, 0, 0};
+            std::vector<int> x, y;
+            for (int j = std::max(at / kWide - 1, 0); j <= std::min(at / kWide + 1, kHigh - 1); j++)
+                for (int i = std::max(at % kWide - 1, 0); i <= std::min(at % kWide + 1, kWide - 1); i++)
+                    for (const auto &d : m_cells[j * kWide + i]) {
+                        x.push_back(d.first);
+                        y.push_back(d.second);
+                    }
+            if (x.size() >= 8) {
+                std::nth_element(x.begin(), x.begin() + x.size() / 2, x.end());
+                std::nth_element(y.begin(), y.begin() + y.size() / 2, y.end());
+                k = Known{true, true, x[x.size() / 2], y[y.size() / 2]};
+            }
+        }
+        if (!k.enough || !w.any)
+            return -1;
+        const int d = std::max(abs(w.dx - k.x), abs(w.dy - k.y)), most = std::max(abs(k.x), abs(k.y));
+        return std::max(d - most / 2, 0);       // what is nearer goes faster
+    }
+
+private:
+    enum { kSize = 32, kWide = 512 / kSize, kHigh = 448 / kSize };
+    struct Known { bool asked, enough; int x, y; };
+    static int cell(const Way &w)
+    {
+        return std::min(std::max((w.y / 16 - 0x720) / kSize, 0), kHigh - 1) * kWide +
+               std::min(std::max((w.x / 16 - 0x700) / kSize, 0), kWide - 1);
+    }
+    std::vector<std::pair<int, int>> m_cells[kWide * kHigh];
+    Known m_known[kWide * kHigh];
+};
 
 static void half(const uint32_t *a, const uint32_t *b, uint32_t *to, uint32_t qwords, bool texture)
 {
@@ -439,10 +552,97 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
         if (!left)
             break;
     }
+    static std::vector<Way> way;
+    way.resize(n);
     share(n, [&](uint32_t k) {
         const Part &p = b.part[k];
-        ok[k] = pair[k] >= 0 && near(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, p.qwords, exact[k]);
+        const uint32_t *old = pair[k] >= 0 ? was.data.data() + a.part[pair[k]].at : nullptr;
+        ok[k] = old && near(old, now.data.data() + p.at, p.qwords, exact[k]);
+        if (ok[k])
+            way[k] = went(old, now.data.data() + p.at, p.qwords);
     });
+    // Plants of one kind look the same: when one comes into view or leaves it, all
+    // that follow can be paired with the one beside. Those that did not go as most
+    // around them look again among their twins; one that has twins and none that
+    // fits stays where it is, unless what is drawn with it and has none went so too.
+    static Most most;
+    most.clear();
+    for (uint32_t k = 0; k < n; k++)
+        if (ok[k] && exact[k] && way[k].same)
+            most.add(way[k]);
+    static std::vector<uint32_t> odd;
+    odd.clear();
+    known.clear();
+    for (uint32_t k = 0; k < n; k++)
+        if (exact[k] && (!ok[k] || most.off(way[k]) > kOff)) {
+            odd.push_back(k);
+            known[b.any[k]];
+        }
+    if (!odd.empty())
+        for (uint32_t i = 0; i < was.packets.size(); i++) {
+            const auto it = known.find(a.any[i]);
+            if (it != known.end())
+                it->second.old.push_back(i);
+        }
+    const auto looks = [&](uint32_t i, uint32_t k) {
+        return same_texture(was.data.data() + a.part[i].at, now.data.data() + b.part[k].at, b.part[k].qwords);
+    };
+    static std::vector<uint8_t> twins;
+    twins.assign(n, 0);
+    for (uint32_t k : odd) {
+        for (uint32_t i : known[b.any[k]].old)
+            if ((int)i != pair[k] && looks(i, k)) {
+                twins[k] = 1;
+                used[pair[k]] = 0;
+                break;
+            }
+    }
+    for (uint32_t k : odd) {
+        if (!twins[k])
+            continue;
+        const Part &p = b.part[k];
+        int best = -1, least = kOff + 1;
+        Way its = {};
+        for (uint32_t i : known[b.any[k]].old) {
+            const uint32_t *old = was.data.data() + a.part[i].at, *to = now.data.data() + p.at;
+            if (used[i] || !looks(i, k) || !near(old, to, p.qwords, true))
+                continue;
+            const Way w = went(old, to, p.qwords);
+            const int d = most.off(w);
+            if (d >= 0 && d < least) {
+                best = (int)i;
+                least = d;
+                its = w;
+            }
+        }
+        if (best >= 0) {
+            pair[k] = best;
+            used[best] = 1;
+            way[k] = its;
+            ok[k] = 1;
+            twins[k] = 0;
+        }
+    }
+    for (uint32_t k : odd) {
+        if (!twins[k] || !ok[k])
+            continue;
+        bool with = false;
+        for (uint32_t j = k < 4 ? 0 : k - 4; j < n && j <= k + 4; j++)
+            with = with || (ok[j] && exact[j] && !twins[j] && way[j].any && abs(way[j].dx - way[k].dx) <= kOff &&
+                            abs(way[j].dy - way[k].dy) <= kOff);
+        ok[k] = with;
+    }
+    // One that was only paired by its order, or that has not the same triangles
+    // drawn, can be another that looks the same, as the leaves of a bush: it must go
+    // as what is around it goes.
+    static Around around;
+    around.clear();
+    for (uint32_t k = 0; k < n; k++)
+        if (ok[k] && exact[k] && way[k].same)
+            around.add(way[k]);
+    for (uint32_t k = 0; k < n; k++)
+        if (ok[k] && !(exact[k] && way[k].same) && !around.agrees(way[k]))
+            ok[k] = 0;
     for (uint32_t k = 0; k < n; k++) {
         const Part &p = b.part[k];
         all += (int)p.qwords;
@@ -509,6 +709,22 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
             }
         });
         if (known < 2 || known * 5 < (int)all.size() * 2)
+            return;
+        // Only what the edge can have cut: in the middle there are more that look
+        // alike, as the leaves of a bush.
+        bool edge = false;
+        for (const auto &v : all) {
+            const bool out = v.first.x <= 0x700 * 16 || v.first.x >= 0x900 * 16 || v.first.y <= 0x720 * 16 || v.first.y >= 0x8E0 * 16;
+            edge = edge || out;
+        }
+        if (!edge)
+            return;
+        Way its = {0, 0, -dx / known, -dy / known, true, false};
+        for (const auto &v : all) {
+            its.x += v.first.x / (int)all.size();
+            its.y += v.first.y / (int)all.size();
+        }
+        if (!around.agrees(its))
             return;
         // As one thing, or they are corners of others that look the same: the next
         // plank of a fence.
