@@ -2199,11 +2199,19 @@ struct StartupFrame {
     unsigned long long saved[4];
 };
 
+static unsigned int flushCache(const unsigned int *)
+{
+    return func_00237CC8();
+}
+
+static const I3dWideKernel flush37CC8(0x00237CC8, flushCache, 0, 0);
+
 static void sendPrograms(int id, unsigned long long *packet, unsigned long long *end)
 {
     end[0] = 0x70000000;
     end[1] = 0;
-    func_00237CC8();
+    unsigned int args[8] = {};
+    flush37CC8.run(args);
     sceGsSyncPath(0, 0);
     sceDmaChan *channel = sceDmaGetChan(id);
     channel->chcr.TTE = 1;
