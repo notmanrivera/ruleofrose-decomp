@@ -1,6 +1,7 @@
 // See gsgl.h. The fragment shader takes the steps of gs.cpp's pixel() with
 // the same whole numbers, so that at the original size the two agree.
 #include "gsgl.h"
+#include "gsgl_alpha.h"
 #include "enhance.h"
 #include "runtime.h"
 
@@ -532,8 +533,22 @@ bool gl_start()
     return g_works = true;
 }
 
+// As the chip's side puts its orders off (gsgxm.cpp), to count what it could leave out.
+struct Seen { AlphaDraw alpha; int texture, depth; };
+static std::vector<Seen> g_seen;
+static void settle()
+{
+    gl_alpha_plan(g_seen, [](Seen &d) -> AlphaDraw & { return d.alpha; });
+    for (const Seen &d : g_seen) {
+        g_counts.alphas += (unsigned)d.alpha.twice;
+        g_counts.spared += d.alpha.spare ? (unsigned)d.alpha.twice : 0;
+    }
+    g_seen.clear();
+}
+
 void gl_scale(int n)
 {
+    settle();
     for (Image &i : g_images)
         drop(i);
     g_images.clear();
@@ -594,10 +609,16 @@ int gl_texture(int w, int h, const uint8_t *indices, const uint32_t *palette)
     return gl_texture(w, h, pixels.data());
 }
 
-void gl_free(int image) { drop(g_images[(size_t)image]); }
+void gl_free(int image)
+{
+    if (std::any_of(g_seen.begin(), g_seen.end(), [&](const Seen &d) { return d.texture == image || d.alpha.target == image || d.depth == image; }))
+        settle();
+    drop(g_images[(size_t)image]);
+}
 
 void gl_load(int target, int w, int h, const void *pixels)
 {
+    settle();
     g_counts.loads++;
     scene_ends(GL_END_LOAD);
     const Image &t = g_images[(size_t)target];
@@ -616,6 +637,7 @@ void gl_load(int target, int w, int h, const void *pixels)
 
 void gl_store(int target, int w, int h, void *pixels)
 {
+    settle();
     g_counts.stores++;
     scene_ends(GL_END_STORE);
     const Image &t = g_images[(size_t)target];
@@ -674,6 +696,7 @@ static void show(int target, int x, int y, int w, int h, Image &to, float bright
 void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene)
 {
     static Image seen;
+    settle();
     g_counts.reads++;
     scene_ends(GL_END_READ);
     if (scene)
@@ -718,6 +741,7 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
 {
     if (!g_shared)
         return 0;
+    settle();
     g_counts.show();
     scene_ends(GL_END_SHOW);
     Image &to = g_shown[slot];
@@ -754,6 +778,9 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
     const int reason = gl_read_reason(s);
     if (reason >= 0)
         g_counts.read_by[reason]++;
+    if (g_seen.size() >= 4096)              // nobody looks: the chip's side runs out of room for vertices sooner
+        settle();
+    g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h), s.texture, s.depth});
     const unsigned area = gl_area(v, s);
     if (g_scene.target != s.target)
         scene_ends(GL_END_TARGET);

@@ -6,6 +6,7 @@
 // while the draws go to the same one. Memory is one for the two processors, so
 // nothing is sent; what costs is waiting, and each scene more.
 #include "gsgl.h"
+#include "gsgl_alpha.h"
 #include "enhance.h"
 #include "runtime.h"
 
@@ -250,6 +251,7 @@ char *g_ring;
 uint64_t g_ring_in, g_ring_out;             // bytes ever put in, and free again
 struct Mark { unsigned scene; uint64_t to; };
 std::deque<Mark> g_marks;
+uint64_t g_kept_from = ~0ull;               // where the vertices of the orders that wait begin; ~0: none wait
 
 struct {
     bool open = false;
@@ -299,7 +301,7 @@ void end_scene(int why)
     g_now.open = false;
     const SceGxmNotification told = {g_done, ++g_scene};
     failed("ending a scene", sceGxmEndScene(g_context, nullptr, &told));
-    g_marks.push_back(Mark{g_scene, g_ring_in});
+    g_marks.push_back(Mark{g_scene, std::min(g_kept_from, g_ring_in)});
     g_counts.scenes++;
     g_counts.ended[why]++;
 }
@@ -664,22 +666,51 @@ struct Pass {                               // of a draw's one to four
     bool z;
 };
 
+// A draw with all worked out, its vertices in the ring. Orders wait until something looks at a
+// picture: by then it is known whose alpha was for nothing (gsgl_alpha.h).
+struct Order {
+    int target, depth, texture;
+    bool read, own;                         // of the picture, and of itself as a texture: from a copy
+    float x0, y0, x1, y1;                   // what it draws on
+    bool inside;                            // the scissor cuts nothing; else it is `clip`
+    unsigned clip[4];
+    int out, tex;
+    bool fast, fge;
+    bool repeat_u, repeat_v;
+    int tested;                             // GlState::atst
+    float lo, hi;
+    bool in;
+    Numbers n;
+    float place[3], steps[2], view[4];
+    SceGxmTexture look;
+    Pass passes[4];
+    int half[4], count;
+    unsigned area;
+    const void *vertices;
+    unsigned some;
+    AlphaDraw alpha;
+};
+std::vector<Order> g_orders;
+unsigned g_waiting;                         // bytes of vertices they have
+
+void issue(const Order &o);
+// What waits goes to the chip. Whoever reads, replaces or frees an image does this first.
+void settle()
+{
+    if (g_orders.empty())
+        return;
+    gl_alpha_plan(g_orders, [](Order &o) -> AlphaDraw & { return o.alpha; });
+    const Took time(g_counts.drawing);
+    for (const Order &o : g_orders)
+        issue(o);
+    g_orders.clear();
+    g_waiting = 0;
+    g_kept_from = ~0ull;
+}
+
 }  // namespace
 
-bool GlState::reads_picture() const
-{
-    if (date)
-        return true;
-    if (!abe)
-        return false;
-    if (pabe || (c == 1 && !dest24))
-        return true;
-    const int on = (a == 0) - (b == 0), od = (a == 1) - (b == 1);
-    if (c == 2 && fix > 128 && (od || on < 0))
-        return true;
-    // The chip adds two products, or takes ours from the picture's.
-    return (od > 0 && d == 1) || (od < 0 && d != 1) || (on < 0 && od < 0);
-}
+bool GlState::reads_picture() const { return gl_chip_reads(*this); }
 
 static unsigned g_shown_waits;              // the window's thread writes this one
 // A picture of nine colours drawn and read back: a chip that starts and does not draw is not used.
@@ -758,6 +789,7 @@ static void forget_copy()
 
 void gl_scale(int n)
 {
+    settle();
     end_scene(GL_END_TARGET);
     for (Image &i : g_images)
         if (i.data)
@@ -841,10 +873,16 @@ int gl_texture(int w, int h, const uint32_t *pixels, bool)
     return new_texture(w, h, pixels);
 }
 
-void gl_free(int image) { drop(g_images[(size_t)image]); }
+void gl_free(int image)
+{
+    if (std::any_of(g_orders.begin(), g_orders.end(), [&](const Order &o) { return o.texture == image || o.target == image || o.depth == image; }))
+        settle();
+    drop(g_images[(size_t)image]);
+}
 
 void gl_load(int target, int w, int h, const void *pixels)
 {
+    settle();
     const uint32_t *const from = (const uint32_t *)pixels;
     Image &t = g_images[(size_t)target];
     const Took time(g_counts.loading);
@@ -879,6 +917,7 @@ void gl_load(int target, int w, int h, const void *pixels)
 
 void gl_store(int target, int w, int h, void *pixels)
 {
+    settle();
     const Image &t = g_images[(size_t)target];
     uint32_t *const to = (uint32_t *)pixels;
     const Took time(g_counts.storing);
@@ -913,7 +952,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
     const Took time(g_counts.drawing);
     g_counts.draws++;
     g_counts.vertices += (unsigned)all.size();
-    Image &target = g_images[(size_t)s.target];
+    const Image &target = g_images[(size_t)s.target];
     const Image *const depth = s.depth >= 0 ? &g_images[(size_t)s.depth] : nullptr;
     if (!target.data || (depth && !depth->data) || (s.texture >= 0 && !g_images[(size_t)s.texture].data))
         return;
@@ -956,22 +995,17 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
     if (reason >= 0)
         g_counts.read_by[reason]++;
     const unsigned area = gl_area(all, s);
-    Numbers n;
+    static Order o;
+    o.look = {};
+    Numbers &n = o.n;
     memset(&n, 0, sizeof n);
     int tex = 0;
-    float place[3] = {0, 0, 1}, wide = 1, high = 1;
+    float (&place)[3] = o.place, wide = 1, high = 1;
+    place[0] = place[1] = 0;
+    place[2] = 1;
     bool repeat_u = false, repeat_v = false;
-    SceGxmTexture texture = {}, picture = {};
-    if (own)                                // it reads anywhere
-        copy_target(s.target, 0, 0, (float)target.w, (float)target.h);
-    else if (read)
-        copy_target(s.target, bx0, by0, bx1 + 1, by1 + 1);
-    if ((read || own) && !g_copy.image.data)
-        return;
     if (s.texture >= 0) {
-        const Image &t = own ? g_copy.image : g_images[(size_t)s.texture];
-        if (!t.data)
-            return;
+        const Image &t = g_images[(size_t)s.texture];       // its own copy is as large
         const int tw = 1 << s.tw, th = 1 << s.th;
         wide = (float)(t.target ? t.w : tw);
         high = (float)(t.target ? t.h : th);
@@ -1012,10 +1046,8 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
             set(n.of[U_ALPHA], 0, 0, 1, 0);
         else
             set(n.of[U_ALPHA], s.tfx == 0, s.tfx == 0 ? 0 : 128, s.tfx == 2, 0);
-        texture_of(t, texture, tex == 1, repeat_u, repeat_v);
-        // Drawn in this very scene: the chip has it in no memory yet.
-        if (!own && t.drawn == g_scene + 1)
-            end_scene(GL_END_TEXTURE);
+        if (!own)
+            texture_of(t, o.look, tex == 1, repeat_u, repeat_v);
     }
     n.of[U_ALPHA][3] = s.fba ? 128 : 0;
     for (int k = 0; k < 3; k++)
@@ -1046,7 +1078,6 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
             set(n.of[U_BLENDS], 0, 1, 0, 0);
         }
         set(n.of[U_DEST], s.dest24 ? 0 : 1, s.dest24 ? 128 : 0, s.date && !s.dest24 ? (s.datm ? 1.0f : -1.0f) : 0, 0);
-        texture_of(g_copy.image, picture, false, false, false);
     } else if (s.abe) {
         const float fixed = s.c == 1 ? 1.0f : (float)s.fix / 128, by_alpha = s.c == 0 ? 1.0f / 128 : 0, by_number = s.c == 0 ? 0 : fixed;
         float x = (float)on * by_alpha, y = (float)on * by_number + (s.d == 0);
@@ -1120,8 +1151,9 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
     // and each again for its alpha, when the first put a factor there
     const int rgb_mask = (s.write_rgb[0] ? SCE_GXM_COLOR_MASK_R : 0) | (s.write_rgb[1] ? SCE_GXM_COLOR_MASK_G : 0) | (s.write_rgb[2] ? SCE_GXM_COLOR_MASK_B : 0);
     const SceGxmDepthFunc test = !depth || s.ztst == 1 ? SCE_GXM_DEPTH_FUNC_ALWAYS : s.ztst == 2 ? SCE_GXM_DEPTH_FUNC_GREATER_EQUAL : SCE_GXM_DEPTH_FUNC_GREATER;
-    Pass passes[4];
-    int count = 0, half[4];
+    Pass (&passes)[4] = o.passes;
+    int (&half)[4] = o.half, &count = o.count;
+    count = 0;
     for (int other = 0; other < 2; other++) {
         int mask = rgb_mask;
         bool a = s.write_a, z = s.zwrite && depth;
@@ -1151,105 +1183,171 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &given)
         }
     }
 
-    // ---- to the chip
-    const float view[4] = {2.0f / (float)target.w, 2.0f / (float)target.h, 2 * shift / (float)target.w - 1, 2 * shift / (float)target.h - 1};
+    // ---- the order
+    o.target = s.target;
+    o.depth = s.depth;
+    o.texture = s.texture;
+    o.read = read;
+    o.own = own;
+    o.x0 = bx0;
+    o.y0 = by0;
+    o.x1 = bx1;
+    o.y1 = by1;
+    o.inside = inside;
+    const unsigned clip[4] = {(unsigned)(s.x0 * g_scale), (unsigned)(s.y0 * g_scale), (unsigned)((sx1 + 1) * g_scale - 1), (unsigned)((sy1 + 1) * g_scale - 1)};
+    std::copy(clip, clip + 4, o.clip);
+    o.out = out;
+    o.tex = tex;
+    o.fast = fast;
+    o.fge = s.fge;
+    o.repeat_u = repeat_u;
+    o.repeat_v = repeat_v;
+    o.tested = s.atst;
+    o.lo = lo;
+    o.hi = hi;
+    o.in = in;
     // The GS compares whole steps, the chip what lies between them too. What is laid on
     // something and writes no depth (a shadow, a light) must not lose to a part of a step.
-    const float step = 1.0f / (s.zmax + 1), steps[2] = {step, s.ztst == 2 && !s.zwrite ? step / 2 : 0};
+    const float step = 1.0f / (s.zmax + 1);
+    o.steps[0] = step;
+    o.steps[1] = s.ztst == 2 && !s.zwrite ? step / 2 : 0;
+    set(o.view, 2.0f / (float)target.w, 2.0f / (float)target.h, 2 * shift / (float)target.w - 1, 2 * shift / (float)target.h - 1);
+    o.alpha = gl_alpha_draw(s, all, w, h);
+    if (v->size() > MOST)
+        o.alpha.whole = {};
     for (size_t from = 0; from < v->size(); from += MOST) {
-        const unsigned some = (unsigned)std::min(v->size() - from, (size_t)MOST), bytes = some * (unsigned)sizeof(GlVertex);
-        void *mine = nullptr;
-        for (int go = 0; go < 2 && !mine; go++) {
-            if (g_now.open && (g_now.colour != target.data || (depth && g_now.depth != s.depth)))
-                end_scene(g_now.colour == target.data ? GL_END_DEPTH : GL_END_TARGET);
-            if (!g_now.open) {
-                // The depth it had last, though this draw needs none: the next may.
-                int z = s.depth;
-                if (z < 0 && target.with >= 0 && (size_t)target.with < g_images.size()) {
-                    const Image &d = g_images[(size_t)target.with];
-                    if (d.data && d.depth && d.w >= target.w && d.h >= target.h)
-                        z = target.with;
-                }
-                const int zw = z >= 0 ? std::min(target.w, g_images[(size_t)z].w) : target.w, zh = z >= 0 ? std::min(target.h, g_images[(size_t)z].h) : target.h;
-                if (!begin_scene(target.data, target.stride, zw * g_scale, zh * g_scale, z))
-                    return;
-                target.with = z;
-            }
+        o.some = (unsigned)std::min(v->size() - from, (size_t)MOST);
+        o.area = from ? 0 : area;
+        const unsigned bytes = o.some * (unsigned)sizeof(GlVertex);
+        if (g_waiting + bytes > RING / 2 || g_orders.size() >= 4096)        // the copies want some of the ring too
+            settle();
+        if (g_orders.empty())
+            g_kept_from = g_ring_in;
+        void *mine = vertices(bytes);
+        if (!mine) {
+            settle();
+            end_scene(GL_END_ROOM);
+            g_kept_from = g_ring_in;
             mine = vertices(bytes);
-            if (!mine)
-                end_scene(GL_END_ROOM);
         }
         if (!mine) {
             once("no room for vertices");
+            if (g_orders.empty())
+                g_kept_from = ~0ull;
             return;
         }
         memcpy(mine, v->data() + from, bytes);
-        target.drawn = g_scene + 1;
-        sceGxmSetVertexProgram(g_context, g_vertex.program);
-        sceGxmSetVertexStream(g_context, 0, mine);
-        sceGxmSetCullMode(g_context, SCE_GXM_CULL_NONE);
-        const float vw = (float)(target.w * g_scale) / 2, vh = (float)(target.h * g_scale) / 2;
-        sceGxmSetViewport(g_context, vw, vw, vh, vh, 0, 1);
-        if (inside)
-            sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_NONE, 0, 0, 0, 0);
-        else
-            sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_OUTSIDE, (unsigned)(s.x0 * g_scale), (unsigned)(s.y0 * g_scale),
-                                (unsigned)((sx1 + 1) * g_scale - 1), (unsigned)((sy1 + 1) * g_scale - 1));
-        for (int k = 0; k < count; k++) {
-            const Pass &p = passes[k];
-            Pixel &shader = fast ? g_fast[p.out][s.fge][p.kill] : g_pixels[p.out][s.fge][p.kill][tex];
-            if (!shader.code && !ready(shader, fast ? kFast[p.out][s.fge][p.kill] : kPixel[p.out][s.fge][p.kill][tex]))
-                return;
-            SceGxmFragmentProgram *const program = blended(shader, p.blend, k_gs_v);
-            if (!program)
-                return;
-            // Inside the range passes; or outside; or, for the test's other half, the other way round.
-            if (fast)                       // a little below each number, for these are not whole
-                set(n.of[U_TEST], ((lo + hi + 1) / 2 - 0.06f) / 255, (hi + 1 - lo) / 2 / 255, in == !half[k] ? 1.0f : -1.0f, 0);
-            else if (s.atst > 1)
-                set(n.of[U_TEST], lo, hi, in == !half[k] ? 1.0f : -1.0f, in == !half[k] ? -0.5f : 0.5f);
-            else
-                set(n.of[U_TEST], -1, 256, 1, -0.5f);
-            Numbers used = n;
-            if (p.out == 0 && out == 1) {   // the alpha alone
-                set(used.of[U_OWN], 0, 1, 0, 1);
-                set(used.of[U_ADD], 0, 0, 0, 0);
-            }
-            sceGxmSetFragmentProgram(g_context, program);
-            if (shader.texture >= 0)
-                sceGxmSetFragmentTexture(g_context, (unsigned)shader.texture, &texture);
-            if (shader.picture >= 0)
-                sceGxmSetFragmentTexture(g_context, (unsigned)shader.picture, &picture);
-            sceGxmSetFrontDepthFunc(g_context, p.func);
-            sceGxmSetFrontDepthWriteEnable(g_context, p.z ? SCE_GXM_DEPTH_WRITE_ENABLED : SCE_GXM_DEPTH_WRITE_DISABLED);
-            void *vu = nullptr, *fu = nullptr;
-            if (failed("room for a shader's numbers", sceGxmReserveVertexDefaultUniformBuffer(g_context, &vu)))
-                return;
-            sceGxmSetUniformDataF(vu, g_vertex.view, 0, 4, view);
-            sceGxmSetUniformDataF(vu, g_vertex.depth, 0, 2, steps);
-            sceGxmSetUniformDataF(vu, g_vertex.place, 0, 3, place);
-            if (sceGxmProgramGetDefaultUniformBufferSize(shader.code)) {
-                if (failed("room for a shader's numbers", sceGxmReserveFragmentDefaultUniformBuffer(g_context, &fu)))
-                    return;
-                for (int u = 0; u < UNIFORMS; u++)
-                    if (shader.at[u])
-                        sceGxmSetUniformDataF(fu, shader.at[u], 0, 4, used.of[u]);
-            }
-            failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, g_indices, some));
-            g_counts.passes++;
-            if (!from) {
-                g_counts.pixels += area;
-                g_counts.work += area * (fast ? kFastSteps[p.out][s.fge][p.kill] : kPixelSteps[p.out][s.fge][p.kill][tex]) / 100;
-            }
-        }
-    }
-    if (g_copy.of == s.target) {
-        g_copy.x0 = std::min(g_copy.x0, bx0);
-        g_copy.y0 = std::min(g_copy.y0, by0);
-        g_copy.x1 = std::max(g_copy.x1, bx1 + 1);
-        g_copy.y1 = std::max(g_copy.y1, by1 + 1);
+        o.vertices = mine;
+        g_waiting += bytes;
+        g_orders.push_back(o);
     }
 }
+
+namespace {
+void issue(const Order &o)
+{
+    Image &target = g_images[(size_t)o.target];
+    SceGxmTexture texture = o.look, picture = {};
+    if (o.own)                              // it reads anywhere
+        copy_target(o.target, 0, 0, (float)target.w, (float)target.h);
+    else if (o.read)
+        copy_target(o.target, o.x0, o.y0, o.x1 + 1, o.y1 + 1);
+    if ((o.read || o.own) && !g_copy.image.data)
+        return;
+    if (o.own)
+        texture_of(g_copy.image, texture, o.tex == 1, o.repeat_u, o.repeat_v);
+    // Drawn in this very scene: the chip has it in no memory yet.
+    else if (o.texture >= 0 && g_images[(size_t)o.texture].drawn == g_scene + 1)
+        end_scene(GL_END_TEXTURE);
+    if (o.read)
+        texture_of(g_copy.image, picture, false, false, false);
+    if (g_now.open && (g_now.colour != target.data || (o.depth >= 0 && g_now.depth != o.depth)))
+        end_scene(g_now.colour == target.data ? GL_END_DEPTH : GL_END_TARGET);
+    if (!g_now.open) {
+        // The depth it had last, though this draw needs none: the next may.
+        int z = o.depth;
+        if (z < 0 && target.with >= 0 && (size_t)target.with < g_images.size()) {
+            const Image &d = g_images[(size_t)target.with];
+            if (d.data && d.depth && d.w >= target.w && d.h >= target.h)
+                z = target.with;
+        }
+        const int zw = z >= 0 ? std::min(target.w, g_images[(size_t)z].w) : target.w, zh = z >= 0 ? std::min(target.h, g_images[(size_t)z].h) : target.h;
+        if (!begin_scene(target.data, target.stride, zw * g_scale, zh * g_scale, z))
+            return;
+        target.with = z;
+    }
+    target.drawn = g_scene + 1;
+    sceGxmSetVertexProgram(g_context, g_vertex.program);
+    sceGxmSetVertexStream(g_context, 0, o.vertices);
+    sceGxmSetCullMode(g_context, SCE_GXM_CULL_NONE);
+    const float vw = (float)(target.w * g_scale) / 2, vh = (float)(target.h * g_scale) / 2;
+    sceGxmSetViewport(g_context, vw, vw, vh, vh, 0, 1);
+    if (o.inside)
+        sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_NONE, 0, 0, 0, 0);
+    else
+        sceGxmSetRegionClip(g_context, SCE_GXM_REGION_CLIP_OUTSIDE, o.clip[0], o.clip[1], o.clip[2], o.clip[3]);
+    for (int k = 0; k < o.count; k++) {
+        const Pass &p = o.passes[k];
+        const bool alone = p.out == 0 && o.out == 1;        // for the alpha
+        if (alone && o.alpha.twice) {
+            g_counts.alphas++;
+            if (o.alpha.spare) {
+                g_counts.spared++;
+                continue;
+            }
+        }
+        const bool in = o.in == !o.half[k];
+        Pixel &shader = o.fast ? g_fast[p.out][o.fge][p.kill] : g_pixels[p.out][o.fge][p.kill][o.tex];
+        if (!shader.code && !ready(shader, o.fast ? kFast[p.out][o.fge][p.kill] : kPixel[p.out][o.fge][p.kill][o.tex]))
+            return;
+        SceGxmFragmentProgram *const program = blended(shader, p.blend, k_gs_v);
+        if (!program)
+            return;
+        Numbers used = o.n;
+        // Inside the range passes; or outside; or, for the test's other half, the other way round.
+        if (o.fast)                         // a little below each number, for these are not whole
+            set(used.of[U_TEST], ((o.lo + o.hi + 1) / 2 - 0.06f) / 255, (o.hi + 1 - o.lo) / 2 / 255, in ? 1.0f : -1.0f, 0);
+        else if (o.tested > 1)
+            set(used.of[U_TEST], o.lo, o.hi, in ? 1.0f : -1.0f, in ? -0.5f : 0.5f);
+        else
+            set(used.of[U_TEST], -1, 256, 1, -0.5f);
+        if (alone) {
+            set(used.of[U_OWN], 0, 1, 0, 1);
+            set(used.of[U_ADD], 0, 0, 0, 0);
+        }
+        sceGxmSetFragmentProgram(g_context, program);
+        if (shader.texture >= 0)
+            sceGxmSetFragmentTexture(g_context, (unsigned)shader.texture, &texture);
+        if (shader.picture >= 0)
+            sceGxmSetFragmentTexture(g_context, (unsigned)shader.picture, &picture);
+        sceGxmSetFrontDepthFunc(g_context, p.func);
+        sceGxmSetFrontDepthWriteEnable(g_context, p.z ? SCE_GXM_DEPTH_WRITE_ENABLED : SCE_GXM_DEPTH_WRITE_DISABLED);
+        void *vu = nullptr, *fu = nullptr;
+        if (failed("room for a shader's numbers", sceGxmReserveVertexDefaultUniformBuffer(g_context, &vu)))
+            return;
+        sceGxmSetUniformDataF(vu, g_vertex.view, 0, 4, o.view);
+        sceGxmSetUniformDataF(vu, g_vertex.depth, 0, 2, o.steps);
+        sceGxmSetUniformDataF(vu, g_vertex.place, 0, 3, o.place);
+        if (sceGxmProgramGetDefaultUniformBufferSize(shader.code)) {
+            if (failed("room for a shader's numbers", sceGxmReserveFragmentDefaultUniformBuffer(g_context, &fu)))
+                return;
+            for (int u = 0; u < UNIFORMS; u++)
+                if (shader.at[u])
+                    sceGxmSetUniformDataF(fu, shader.at[u], 0, 4, used.of[u]);
+        }
+        failed("drawing", sceGxmDraw(g_context, SCE_GXM_PRIMITIVE_TRIANGLES, SCE_GXM_INDEX_FORMAT_U16, g_indices, o.some));
+        g_counts.passes++;
+        g_counts.pixels += o.area;
+        g_counts.work += o.area * (o.fast ? kFastSteps[p.out][o.fge][p.kill] : kPixelSteps[p.out][o.fge][p.kill][o.tex]) / 100;
+    }
+    if (g_copy.of == o.target) {
+        g_copy.x0 = std::min(g_copy.x0, o.x0);
+        g_copy.y0 = std::min(g_copy.y0, o.y0);
+        g_copy.x1 = std::max(g_copy.x1, o.x1 + 1);
+        g_copy.y1 = std::max(g_copy.y1, o.y1 + 1);
+    }
+}
+}  // namespace
 
 // ------------------------------------------------------------ the finished picture
 
@@ -1264,6 +1362,7 @@ static Numbers look(bool scene, float bright)
 
 void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene)
 {
+    settle();
     Image t = g_images[(size_t)target];
     const Took time(g_counts.storing);
     g_counts.reads++;
@@ -1294,6 +1393,7 @@ static std::atomic<int> g_left_at{0};
 
 unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
 {
+    settle();
     const Image t = g_images[(size_t)target];
     auto &to = g_slots[slot];
     end_scene(GL_END_SHOW);

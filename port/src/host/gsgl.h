@@ -89,6 +89,7 @@ struct GlCounts {
     unsigned scenes = 0, ended[GL_ENDS] = {};   // and why each ended
     unsigned pixels = 0;                        // in tens: the triangles' areas, once for each pass
     unsigned read_by[GL_READS] = {};            // draws that read the picture, by why
+    unsigned alphas = 0, spared = 0;            // passes a PS Vita's chip needs for nothing but alpha, and those of them that nobody would read
     // The rest on a Vita only, times in microseconds.
     unsigned drawing = 0, loading = 0, storing = 0;     // the processor's own, in gl_draw; gl_texture and gl_load; gl_store and gl_read
     unsigned work = 0;                          // instructions for all those pixels, in thousands

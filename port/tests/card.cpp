@@ -3,16 +3,18 @@
 // chip on a PS Vita), and compared. The lists are made up here from fixed seeds;
 // nothing is the game's.
 //   card [NAME ...] [--pictures DIR]     a line per list, and "all: right" or how many are not
+//   card ... --without N                 without these rules of host/gsgl_alpha.h: the lists alpha-* must fail on a Vita
 // A line has: the pixels of the frame that differ at all, by more than 2 and by
 // more than 8 of 255, the largest difference, and the depths that are off by more
 // than a thousandth of all there are: these triangles are steep.
 // On a Vita it is a package of its own (rorcard.vpk): it writes ux0:data/ruleofrose/card.txt,
-// shows each list on the screen, and needs no disc.
+// shows each list on the screen, and needs no disc. ux0:data/ruleofrose/card-options.txt may have the words above.
 #include "arith.h"
 
 #include "enhance.h"
 #include "host/gs.h"
 #include "host/gsgl.h"
+#include "host/gsgl_alpha.h"
 #include "host/runtime.h"
 
 #include <math.h>
@@ -723,6 +725,157 @@ static void list_seen_again()
     }
 }
 
+// On a Vita a glass takes a pass of its own for the alpha it leaves, and that goes when nobody
+// reads it before it is written again (host/gsgl_alpha.h). Here somebody does, in each way
+// there is, and then all of it is written again: only the colours tell.
+static void glass(uint32_t frame, uint32_t seed, int depth_psm = Z24, uint32_t most = 128)
+{
+    Kind k;
+    k.depth_psm = depth_psm;
+    k.frame = frame;
+    k.gouraud = false;
+    rectangle(k, 0, 0, W, H, 0x20304050);
+    k.fix = 80;
+    k.gouraud = true;
+    Random r(seed);
+    for (int n = 0; n < 24; n++) {
+        const float x = (float)r.below(W), y = (float)r.below(H);
+        Corner c[3];
+        for (Corner &p : c) {
+            p = any(r, 300, x, y, k);
+            p.rgba = (p.rgba & 0xFFFFFF) | r.below(1 + (n & 1 ? most : 128)) << 24;
+        }
+        k.blend = n & 1 ? 121 : 101;
+        shape(k, 3, c, 3);
+    }
+}
+static void new_alpha(uint32_t frame, float x1 = W, float y1 = H)
+{
+    Kind k;
+    k.frame = frame;
+    k.gouraud = false;
+    k.mask = 0x00FFFFFF;
+    rectangle(k, 0, 0, x1, y1, 0x50000000);
+}
+static uint64_t picture_at(uint32_t bp) { return bp | (uint64_t)8 << 14 | (uint64_t)CT32 << 20 | (uint64_t)9 << 26 | (uint64_t)9 << 30; }
+static void list_alpha_factor()
+{
+    glass(FRAME, 470);
+    Kind k;
+    k.blend = 111;
+    rectangle(k, 0, 0, W, H, 0x80F02060);
+    new_alpha(FRAME);
+}
+static void list_alpha_date()
+{
+    glass(FRAME, 471, Z24, 255);
+    Kind k;
+    k.date = k.datm = true;
+    k.mask = 0xFF000000;
+    rectangle(k, 0, 0, W, H, 0x80F02060);
+    new_alpha(FRAME);
+}
+static void list_alpha_texture()        // of another target, and by the alpha test
+{
+    ground();
+    for (int n = 0; n < 2; n++) {
+        glass(SMALL, 472 + (uint32_t)n);
+        Kind k;
+        k.picture = -2;
+        k.tex0 = picture_at(SMALL);
+        k.uv = true;
+        k.gouraud = false;
+        k.mask = 0xFF000000;
+        if (n) {
+            k.atst = 5;
+            k.aref = 64;
+        } else {
+            k.blend = 101;
+        }
+        rectangle(k, n ? 260.0f : 0.0f, 0, n ? 510.0f : 250.0f, H, 0x80808080, 0, 250, H);
+        new_alpha(SMALL);
+    }
+}
+static void list_alpha_itself()
+{
+    glass(FRAME, 474);
+    Kind k;
+    k.picture = -2;
+    k.tex0 = picture_at(FRAME);
+    k.uv = true;
+    k.gouraud = false;
+    k.blend = 101;
+    rectangle(k, 0, 0, W, H, 0x80208040, 0, W, H);
+    new_alpha(FRAME);
+}
+static void list_alpha_memory()         // the processor takes it, and shows it elsewhere
+{
+    static std::vector<uint32_t> taken(W * H);
+    ground();
+    glass(SMALL, 475);
+    get_image(SMALL, 8, CT32, W, 200, taken.data(), W * 200 * 4);
+    new_alpha(SMALL);
+    for (size_t k = 0; k < W * 200; k++)
+        taken[k] = 0x80000000 | (taken[k] >> 24) * 0x010101;
+    put_image(FRAME, 8, CT32, W, 200, taken.data(), W * 200 * 4);
+}
+// Written again, but not all of it: what is left has the glass's. Nor by what stays behind something.
+static void list_alpha_part() { glass(FRAME, 476); new_alpha(FRAME, 300); }
+static void list_alpha_behind()
+{
+    ground();                           // the depth has to be with the card before
+    glass(FRAME, 477);
+    Kind k;
+    k.zwrite = true;
+    k.mask = 0xFFFFFFFF;
+    rectangle(k, 0, 0, W, H, 0, 100);
+    rectangle(k, 100, 100, 400, 300, 0, 5000);
+    k.zwrite = false;
+    k.mask = 0x00FFFFFF;
+    k.ztst = 2;
+    rectangle(k, 0, 0, W, H, 0x50000000, 1000);
+}
+static void list_alpha_tested()         // nor by leaves
+{
+    glass(FRAME, 478);
+    Kind k;
+    k.picture = 1;
+    k.atst = 6;
+    k.mask = 0x00FFFFFF;
+    k.uv = true;
+    k.gouraud = false;
+    rectangle(k, 0, 0, W, H, 0x50808080, 0, W, H);
+}
+// And here nobody does: as a picture of the game's ends, with the grain, in strips and at a
+// depth beyond the largest. Every pass before those can go.
+static void list_alpha_nobody()
+{
+    ground(Z16S);                       // it brings the depth to the card, which is one of the things that settle it
+    glass(FRAME, 479, Z16S);
+    Kind k;
+    k.depth_psm = Z16S;
+    k.picture = -2;
+    k.tex0 = picture_at(FRAME);
+    k.tcc = 0;                          // its colours only
+    k.uv = true;
+    k.gouraud = false;
+    k.mask = 0xFF000000;
+    rectangle(k, 100, 100, 300, 300, 0x80606060, 0, 200, 200);
+    k = Kind();
+    k.gouraud = false;
+    k.ztst = 2;
+    k.depth_psm = Z16S;
+    k.blend = 121;
+    k.fix = 15;
+    k.atst = 0;
+    k.afail = 1;
+    use(k, 6);
+    for (int x = 0; x < W; x += 64) {
+        corner(k, {(float)x, 0, 524288, 0, 0, 1, 0x3F202020, 255});
+        corner(k, {(float)x + 64, H, 524288, 0, 0, 1, 0x3F202020, 255});
+    }
+}
+
 struct List {
     const char *name;
     void (*draw)();
@@ -748,6 +901,9 @@ static const List kLists[] = {
     {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 160}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
     {"picture-tests", list_tests_of_the_picture, Z24, 5, 5}, {"targets", list_targets, Z24, 90, 200}, {"itself", list_itself, Z24, 20, 20},
     {"grain", list_grain, Z24, 280, 460}, {"film", list_film, Z16S, 24, 24}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},
+    {"alpha-factor", list_alpha_factor, Z24, 3, 3}, {"alpha-date", list_alpha_date, Z24, 3, 3}, {"alpha-texture", list_alpha_texture, Z24, 6, 6},
+    {"alpha-itself", list_alpha_itself, Z24, 7, 7}, {"alpha-memory", list_alpha_memory, Z24, 3, 3}, {"alpha-part", list_alpha_part, Z24, 3, 3},
+    {"alpha-behind", list_alpha_behind, Z24, 3, 3}, {"alpha-tested", list_alpha_tested, Z24, 3, 3}, {"alpha-nobody", list_alpha_nobody, Z16S, 24, 3},
     {"by-hand", list_by_hand, Z24, 24, 35}, {"left-over", list_sixteen, Z24, 26, 40}, {"room", list_room, Z16S, 48, 80}};
 
 // ------------------------------------------------------------ comparing
@@ -799,13 +955,24 @@ static void write_bmp(const std::string &path, const std::vector<uint32_t> &p, b
 
 int main(int argc, char **argv)
 {
-    std::vector<std::string> only;
+    std::vector<std::string> only, words(argv + std::min(argc, 1), argv + argc);
     std::string pictures;
-    for (int k = 1; k < argc; k++) {
-        if (!strcmp(argv[k], "--pictures") && k + 1 < argc)
-            pictures = argv[++k];
+#ifdef __vita__
+    words.clear();
+    if (FILE *f = fopen("ux0:data/ruleofrose/card-options.txt", "r")) {
+        char word[80];
+        while (fscanf(f, "%79s", word) == 1)
+            words.push_back(word);
+        fclose(f);
+    }
+#endif
+    for (size_t k = 0; k < words.size(); k++) {
+        if (words[k] == "--pictures" && k + 1 < words.size())
+            pictures = words[++k];
+        else if (words[k] == "--without" && k + 1 < words.size())
+            g_alpha_without = (unsigned)atoi(words[++k].c_str());
         else
-            only.push_back(argv[k]);
+            only.push_back(words[k]);
     }
 #ifdef __vita__
     scePowerSetArmClockFrequency(444);
@@ -837,7 +1004,13 @@ int main(int argc, char **argv)
             g_enhance.card = 0;
             run(l, soft);
             g_enhance.card = exact ? 2.0f : 1.0f;
+            const GlCounts before = gl_counts();
             run(l, hard);
+            const GlCounts after = gl_counts();
+            if (!strcmp(l.name, "alpha-nobody") && (after.alphas == before.alphas || after.alphas - before.alphas != after.spared - before.spared + 1)) {
+                tell("alpha-nobody: %u passes for the alpha, %u for nothing; all but the last should be", after.alphas - before.alphas, after.spared - before.spared);
+                wrong++;
+            }
             if (!g_card_draws) {
                 tell("the card does not draw");
                 return 1;
@@ -877,6 +1050,7 @@ int main(int argc, char **argv)
     const GlCounts n = gl_counts();
     tell("%u draws, %u passes, %u scenes, %u copies, %u textures, %u loads, %u stores, %u reads, %u thousand pixels", n.draws, n.passes, n.scenes, n.copies,
          n.textures, n.loads, n.stores, n.reads, n.pixels / 100);
+    tell("%u passes%s for the alpha alone, %u of them for nothing%s", n.alphas, n.memory_most ? "" : " on a PS Vita", n.spared, n.memory_most ? ": left out" : "");
     if (n.memory_most)
         tell("ms: orders %u, textures and loads %u, stores and reads %u, of these %u waiting; memory %u of %u MB", n.drawing / 1000, n.loading / 1000, n.storing / 1000,
              n.waited / 1000, n.memory >> 10, n.memory_most >> 10);

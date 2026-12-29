@@ -498,6 +498,9 @@ static void card_report()
             reads += part;
         }
     log("card: %.2f scenes%s%s%s", each(&GlCounts::scenes), why.c_str(), reads.empty() ? "" : "; draws that read the picture (A B C D)", reads.c_str());
+    if (now.alphas != was.alphas)
+        log("card: %.0f passes in each %s the alpha alone, %.0f of them for nothing%s", each(&GlCounts::alphas), now.memory_most ? "are for" : "would, on a PS Vita, be for",
+            each(&GlCounts::spared), now.memory_most ? ": left out" : "");
     if (now.memory_most) {
         const unsigned lates = now.lates - was.lates;
         const auto ms = [&](unsigned GlCounts::*what) { return each(what) / 1000; };

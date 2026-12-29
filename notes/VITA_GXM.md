@@ -70,6 +70,13 @@ the factor is the alpha that is written, or one.
 | `Cd - Cs * F` | the chip can subtract that way round: one draw, where OpenGL reads the picture |
 | the picture's alpha as F, `date`, `pabe`, F over 1 for the picture | `reads_picture()` |
 
+**The pass for the alpha** is nearly half of the game's passes (road: 1035 for 570 draws), and nearly always for nothing: the film grain writes all of the picture's alpha
+again before anybody reads it (G: seen from the grain that the test has as the game does it; the count in the game is to come). So `gsgxm.cpp` keeps its draws, worked out and with their vertices in the ring, until something looks
+at a picture: `gl_show`, `gl_read`, `gl_store`, `gl_load`, `gl_free` of an image they use, or half of the ring full. Then it goes through them from the last to the first (`gsgl_alpha.h`) and leaves out the pass
+where all of its alpha is written again before a draw has it as a factor, tests it (`date`) or reads the target as a texture with alpha. What is written again has to be one rectangle
+and certain: sprites, no test, no depth that could be in front. **What the end of a picture leaves is never left out**, for the next picture is not known.
+The chip gets its orders later for it, at the end of a picture instead of at each change of target.
+
 **Reading the picture.** The chip can hand a shader the colour that is under it, in the tile: that would do every GS mode at once,
 exactly, for almost nothing. vcg cannot write that yet, none of the open shaders we may look at does it, and VitaGX's runs show that a wrong header
 stops the console. So not now: a scene ends, the target is copied, and the copy is a texture. It is the first thing to try when a console is at hand.
@@ -149,7 +156,7 @@ With `card` off all is as it is today. It should stay off until a console has sh
 
 ## 8. How close it comes, in Vita3K
 
-`port/tests/card.cpp`: 32 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
+`port/tests/card.cpp`: 41 lists of made-up GS commands, drawn by `gs.cpp`'s software and by the chip's path, 512 x 448. Pixels that differ
 by more than 2 of 255, of 229,376; beside them what OpenGL gives on a PC (Mesa's llvmpipe) for the same lists.
 
 | | Exact filter (`card=2`) | The chip's filter (`card=1`) | OpenGL |
@@ -176,6 +183,20 @@ cut to whole steps too (G).
 a buffer of 16 bits. The GS holds each pixel at 65535, and so does OpenGL's side; the chip leaves out what is beyond its range. The first run of the
 game in Vita3K showed it: none of those was there. `hold_depths` cuts such triangles at the largest depth and lays the rest flat (list `beyond`).
 
+**Alpha that somebody reads** (lists `alpha-*`): one for each way, and the colours tell. `card ... --without N` leaves out one of the rules of `gsgl_alpha.h`; on a
+Vita the words go in `ux0:data/ruleofrose/card-options.txt`. In Vita3K:
+
+| Without | Lists that fail |
+|---|---|
+| 1, the picture's alpha as a factor | `alpha-factor` |
+| 2, `date` | `alpha-date` |
+| 4, a target as a texture | `alpha-texture`, `alpha-itself` |
+| 8, all of it written again | `alpha-part`, `glass` |
+| 16, for certain | `alpha-behind`, `alpha-tested` |
+| 32, what is left at the end or for the processor | `alpha-memory`, `glass` and most others |
+
+`alpha-nobody` ends as the game does, and must lose every such pass but the last.
+
 **What each blending rounds.** The film grain is laid over the picture four times with a factor of 15 / 128, so half a step each time shows: the game's picture was
 1.5 of 255 too dark with the chip's filter. What the GS loses before the blending is now multiplied by the factor too, and what the blending itself loses goes by the factor: half a
 step for 15 / 128, a quarter for 64 / 128, nothing for 1. OpenGL's side is 1 too bright there.
@@ -184,17 +205,18 @@ This says that the arithmetic is right **if the chip does what Vita3K does**. It
 
 ## 9. What `messages.txt` says
 
-With `--folder`, as on a Vita, each minute has these beside `pulse:` (`card_report` in `start.cpp`; on a PC too, without the third and the fourth):
+With `--folder`, as on a Vita, each minute has these beside `pulse:` (`card_report` in `start.cpp`; on a PC too, without the last two; the third says there what a Vita would do):
 
 ```
 card: 1800 pictures drawn, shown 3600 times; in each drawn one 300 draws in 320 passes, 40000 vertices, 480 thousand pixels; 0.50 new textures of 2 thousand texels in all; 0.00 loads, 0.00 stores, 0.00 reads
 card: 6.00 scenes, 3.00 another target, 2.00 reading the picture, 1.00 the end; draws that read the picture (A B C D), 2.00 with 1001
+card: 250 passes in each are for the alpha alone, 240 of them for nothing: left out
 card: 12.0 million instructions for the pixels in each
 card: ms in each: orders 4.0, textures and loads 0.1, stores and reads 0.0, of these 0.0 waiting; the window waited 0.0; the chip ended 9.0 after its last order; memory 39 of 92 MB
 ```
 
 (Made-up numbers.) **How to read them.** All the numbers are for a picture that was drawn; the game shows most of them for two vsyncs. "The chip ended 9.0 after its last order" is measured every 64th picture. Near 0: the processor is what is slow. Several ms: the chip is, and dividing
-the third line's number by that time says how many instructions a second it does. "Orders" is what our own code takes on the thread that draws. The pixels are the triangles' areas, once
+the fourth line's number by that time says how many instructions a second it does. "Orders" is what our own code takes on the thread that draws. The pixels are the triangles' areas, once
 for each pass: those hidden behind others count, though the chip may skip them.
 
 If GXM does not start, or a first small picture does not come out of it as it went in, `messages.txt` says so (`graphics chip: ...; the processor goes on drawing`) and the software GS
