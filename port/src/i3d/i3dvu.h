@@ -68,9 +68,13 @@ struct I3dWideKernel {
     void (*randomCase)(unsigned int);
     int floatIndex;
     unsigned int flags;
+    typedef unsigned int (*Check)(const I3dWideKernel &, const unsigned int *);
+    Check check;
     I3D_METHOD I3dWideKernel(unsigned int, unsigned int (*)(const unsigned int *),
-                  void (*)(const unsigned int *, I3dWrites &), void (*)(unsigned int), int = -1, unsigned int = 0);
+                  void (*)(const unsigned int *, I3dWrites &), void (*)(unsigned int), int = -1, unsigned int = 0,
+                  Check = 0);
     I3D_METHOD unsigned int run(const unsigned int *) const;
+    I3D_METHOD unsigned int verify(const unsigned int *) const;
 };
 
 void *i3dAddress(unsigned int address);

@@ -1145,9 +1145,9 @@ unsigned int i3dInterpret(const I3dKernel &kernel, void *out, const void *first,
 
 I3dWideKernel::I3dWideKernel(unsigned address, unsigned (*compute)(const unsigned *),
                              void (*outputs)(const unsigned *, I3dWrites &), void (*randomCase)(unsigned),
-                             int floatIndex, unsigned flags)
+                             int floatIndex, unsigned flags, Check check)
     : address(address), compute(compute), outputs(outputs), randomCase(randomCase), floatIndex(floatIndex),
-      flags(flags)
+      flags(flags), check(check)
 {
     wide[(address - kStart) / 4] = this;
 }
@@ -1212,6 +1212,11 @@ unsigned I3dWideKernel::run(const unsigned *args) const
         return interpret(address, args, 8, floatIndex).r[2].w[0];
     if (!i3dChecking)
         return compute(args);
+    return check ? check(*this, args) : verify(args);
+}
+
+unsigned I3dWideKernel::verify(const unsigned *args) const
+{
     if (flags & AnyMemory)
         return check_memory(*this, args);
 

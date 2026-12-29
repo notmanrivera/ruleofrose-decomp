@@ -1932,3 +1932,135 @@ static void testSphere(unsigned int test)
         sphere[3] = 0.0f;
     func_002348F8(sphere, axis, extent);
 }
+
+// The callback may write through m_user. In check mode capture its
+// arguments on both sides, then deliver the verified hit just once.
+struct RayHit {
+    void *node;
+    unsigned short *triangle;
+    I3dVector *vertices;
+    I3dVector normal, hit;
+};
+
+static int captureRay(I3cQuery *query, void *node, unsigned short *triangle, I3dVector *vertices,
+                      float *normal, float *hit)
+{
+    RayHit &data = *(RayHit *)i3dAddress((unsigned int)query->m_user);
+    data.node = node;
+    data.triangle = triangle;
+    data.vertices = vertices;
+    memcpy(data.normal, normal, sizeof data.normal);
+    memcpy(data.hit, hit, sizeof data.hit);
+    return 1;
+}
+
+static void rayOutputs(const unsigned int *args, I3dWrites &writes)
+{
+    const I3cQuery *query = (const I3cQuery *)i3dAddress(args[3]);
+    if (query && query->m_func == captureRay)
+        writes.add(query->m_user, sizeof(RayHit));
+}
+
+extern float D_002DB630;
+
+static float dotXYZ(const I3dVector a, const I3dVector b)
+{
+    return vuAdd(vuAdd(vuMul(a[0], b[0]), vuMul(a[1], b[1])), vuMul(a[2], b[2]));
+}
+
+static unsigned int intersectRay(const unsigned int *args)
+{
+    const I3dVector *ray = (const I3dVector *)i3dAddress(args[0]);
+    unsigned short *tri = (unsigned short *)i3dAddress(args[1]);
+    I3dVector *vertices = (I3dVector *)i3dAddress(args[2]);
+    I3cQuery *query = (I3cQuery *)i3dAddress(args[3]);
+    I3dVector edge[2], normal, offset, hit;
+    for (int lane = 0; lane < 3; ++lane) {
+        edge[0][lane] = vuAdd(vertices[tri[1]][lane], -vertices[tri[0]][lane]);
+        edge[1][lane] = vuAdd(vertices[tri[2]][lane], -vertices[tri[1]][lane]);
+        offset[lane] = vuAdd(vertices[tri[0]][lane], -ray[0][lane]);
+    }
+    vuCross(normal, edge[0], edge[1]);
+    normal[3] = dotXYZ(normal, ray[1]);
+    if (normal[3] == 0.0f || (!(args[5] & 255) && normal[3] < 0.0f))
+        return 0;
+    hit[3] = vuMul(dotXYZ(normal, offset), vuReciprocal(normal[3]));
+    if ((args[6] & 1) && hit[3] < 0.0f)
+        return 0;
+    if ((args[6] & 2) && hit[3] > 1.0f)
+        return 0;
+    for (int lane = 0; lane < 3; ++lane)
+        hit[lane] = vuAdd(vuMul(ray[1][lane], hit[3]), ray[0][lane]);
+    I3dVector relative[3], cross[3];
+    for (int i = 0; i < 3; ++i)
+        for (int lane = 0; lane < 3; ++lane)
+            relative[i][lane] = vuAdd(vertices[tri[i]][lane], -hit[lane]);
+    for (int i = 0; i < 3; ++i)
+        vuCross(cross[i], relative[i], relative[(i+1)%3]);
+    for (int i = 0; i < 3; ++i) {
+        int a = i;
+        int b = i == 0 ? 1 : 0;
+        int c = i == 2 ? 1 : 2;
+        const I3dVector &left = cross[i];
+        const I3dVector &right = cross[(i+1)%3];
+        float sum = vuAdd(vuMul(left[a], right[a]), vuMul(left[b], right[b]));
+        sum = vuAdd(sum, vuMul(left[c], right[c]));
+        I3dFloat sign;
+        sign.value = vuAdd(sum, D_002DB630);
+        if (sign.bits & 0x80000000u)
+            return 0;
+    }
+    if (!query || !query->m_func)
+        return 1;
+    void *node = (void *)((args[4] << 16) | 3);
+    return query->m_func(query, node, tri, vertices, normal, hit) ? 1 : (unsigned int)-1;
+}
+
+// Compare the callback arguments before delivering the hit to the game once.
+static unsigned int checkRay(const I3dWideKernel &kernel, const unsigned int *args)
+{
+    I3cQuery *query = (I3cQuery *)i3dAddress(args[3]);
+    if (!query || !query->m_func)
+        return kernel.verify(args);
+    I3cQuery probe = *query;
+    RayHit data = {};
+    probe.m_user = &data;
+    probe.m_func = captureRay;
+    unsigned int shadow[8];
+    memcpy(shadow, args, sizeof shadow);
+    shadow[3] = (unsigned int)&probe;
+    int result = kernel.verify(shadow);
+    if (result && !query->m_func(query, data.node, data.triangle, data.vertices, data.normal, data.hit))
+        return -1;
+    return result;
+}
+
+static void testTriangle(unsigned int test);
+static const I3dWideKernel triangle312E0(0x002312E0, intersectRay, rayOutputs, testTriangle, -1,
+                                          I3dWideKernel::Returns, checkRay);
+
+int func_002312E0(const float *ray, unsigned short *triangle, I3dVector *vertices, I3cQuery *query,
+                  int node, unsigned char twoSided, int flags)
+{
+    unsigned int args[8] = {(unsigned int)ray, (unsigned int)triangle, (unsigned int)vertices,
+                            (unsigned int)query, (unsigned int)node, twoSided, (unsigned int)flags, 0};
+    return triangle312E0.run(args);
+}
+
+static void testTriangle(unsigned int test)
+{
+    I3dVector vertices[3] = {{0, 0, 0, 1}, {1, 0, 0, 1}, {0, 1, 0, 1}};
+    I3dVector ray[2] = {};
+    unsigned short indices[3] = {0, 1, 2};
+    I3cQuery query = {};
+    RayHit hit = {};
+    query.m_user = &hit;
+    query.m_func = captureRay;
+    unsigned int seed = test + 1;
+    for (int i = 0; i < 2; ++i)
+        for (int j = 0; j < 3; ++j) {
+            seed = seed * 1664525u + 1013904223u;
+            ray[i][j] = (int)(seed >> 16) / 32768.0f - 1.0f;
+        }
+    func_002312E0(ray[0], indices, vertices, &query, test, test & 1, test % 4);
+}
