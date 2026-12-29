@@ -2301,3 +2301,31 @@ void func_00237450(I3dVector out, const I3dVector a, const I3dVector b)
 {
     multiply37450.run(out, a, b);
 }
+
+static int fixedComponent(float value, float scale)
+{
+    float scaled = vuInput(value) * scale;
+    if (scaled >= 2147483648.0f)
+        return 0x7FFFFFFF;
+    if (scaled <= -2147483648.0f)
+        return -2147483647 - 1;
+    return (int)scaled;
+}
+
+static unsigned int toInteger(void *out, const void *first, const void *)
+{
+    const I3dVector &in = *(const I3dVector *)first;
+    int result[4];
+    for (int lane = 0; lane < 4; ++lane)
+        result[lane] = fixedComponent(in[lane], 1.0f);
+    memcpy(out, result, sizeof result);
+    return 0;
+}
+
+static const I3dKernel integer37600(0x00237600, I3dKernel::Memory, sizeof(I3dVector),
+                                    sizeof(I3dVector), 0, toInteger);
+
+void func_00237600(int out[4], const I3dVector in)
+{
+    integer37600.run(out, in, 0);
+}
