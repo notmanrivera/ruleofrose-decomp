@@ -39,13 +39,6 @@ struct RxMpegAudioStream {
 };
 STATIC_ASSERT(sizeof(RxMpegAudioStream) == 0x40, RxMpegAudioStream_size);
 
-struct RxMpegPacket {
-    int m_unk00;
-    int m_unk04;
-    const char *m_data;
-    int m_size;
-};
-
 struct SndMpegCue {
     int m_bankNo;
     int m_progNo;

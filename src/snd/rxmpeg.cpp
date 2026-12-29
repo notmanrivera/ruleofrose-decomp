@@ -4,6 +4,8 @@
 #include "include_asm.h"
 #include "mag/magsystem.h"
 #include "msg/msgman.h"
+#include "sdk/libipu.h"
+#include "sdk/libmpeg.h"
 #include "sdk/string.h"
 #include "snd/sndman.h"
 #include "bed/bedmemory.h"
@@ -11,18 +13,6 @@
 #include "rx/rxsnd.h"
 #include "rx/rxsys.h"
 #include "rx/rxth.h"
-
-struct SceMpeg {
-    int m_width;
-    int m_height;
-    int m_frameCount;
-    int m_unk0C[15];
-};
-STATIC_ASSERT(sizeof(SceMpeg) == 0x48, SceMpeg_size);
-// libipu's saved DMA state (sceIpuStopDMA/sceIpuRestartDMA).
-struct IpuDmaEnv {
-    unsigned int m_unk00[9];
-};
 
 #include "mw/i3dbuild.h"
 
@@ -36,12 +26,6 @@ extern "C" int movieGetHeight();
 extern "C" int movieGetPicture();
 extern "C" void FlushCache(int);
 void utlStrJoin(char *, int, const char *, const char *);
-typedef int (*SceMpegStrCallback)(void *, const RxMpegPacket *, MsgQueue *);
-typedef int (*SceMpegCallback)();
-extern "C" int sceMpegCreate(SceMpeg *, void *, int);
-extern "C" int sceMpegSetBuffType(SceMpeg *, int);
-extern "C" int sceMpegAddStrCallback(SceMpeg *, int, int, SceMpegStrCallback, MsgQueue *);
-extern "C" int sceMpegAddCallback(SceMpeg *, int, SceMpegCallback, int);
 // Warns with the file, line and expression when e is 0, and goes on.
 #define RXMPEG_CHECK(e, str) ((e) ? (void)0 : assertFailed(__FILE__, __LINE__, str))
 extern "C" int DIntr();
@@ -53,13 +37,6 @@ extern "C" int msgQueueGetUsed(MsgQueue *);
 extern "C" int msgQueueGetFree(MsgQueue *);
 extern "C" void msgQueuePut(MsgQueue *, const char *, int);
 extern "C" int gamApplySetting(GamMan *, unsigned int, int);
-extern "C" void sceIpuRestartDMA(IpuDmaEnv *);
-extern "C" void sceIpuStopDMA(IpuDmaEnv *);
-extern "C" int sceMpegDelete(SceMpeg *);
-extern "C" int sceMpegDemuxPss(SceMpeg *, void *, int);
-extern "C" int sceMpegGetPicture(SceMpeg *, void *, int);
-extern "C" int sceMpegInit();
-extern "C" int sceMpegReset(SceMpeg *);
 
 extern "C" int movieStartFile(RxMpegPlayer *, const char *);
 extern "C" int movieOpenFile(RxMpegPlayer *, int);
@@ -141,8 +118,8 @@ extern int s_rxDecodeOnceResult;
 extern int D_00298FE0;
 extern BedMemory g_bedMemory;       // the game heap (unk/001056E8.cpp)
 static int D_006E9180[32];                    // no code refers to it
-static SceMpeg s_movieMpeg;
-static IpuDmaEnv s_movieIpuDmaEnv;
+static sceMpeg s_movieMpeg;
+static sceIpuDmaEnv s_movieIpuDmaEnv;
 static int s_movieTopFieldFirst;
 static int s_movieFieldToggle;
 static int s_movieNewPicReady;
@@ -863,15 +840,16 @@ extern "C" int movieBufGetWrite()
 }
 
 
-extern "C" int movieOnVideo(void *arg0, const RxMpegPacket *pkt, MsgQueue *queue)
+extern "C" int movieOnVideo(sceMpeg *mp, sceMpegCbDataStr *pkt, void *arg)
 {
+    MsgQueue *queue = (MsgQueue *)arg;
     int pktSize;
     const char *pktData;
     int enqueued;
 
     enqueued = 1;
-    pktSize = pkt->m_size;
-    pktData = pkt->m_data;
+    pktSize = pkt->size;
+    pktData = (const char *)pkt->data;
     func_0024A8C8();
     if (msgQueueGetFree(queue) < pktSize) {
         enqueued = 0;
@@ -883,19 +861,20 @@ extern "C" int movieOnVideo(void *arg0, const RxMpegPacket *pkt, MsgQueue *queue
 }
 
 
-extern "C" int movieOnAudio(void *arg0, const RxMpegPacket *pkt, int streamIdx)
+extern "C" int movieOnAudio(sceMpeg *mp, sceMpegCbDataStr *pkt, void *arg)
 {
+    int streamIdx = (int)arg;
     RxMpegAudioStream *elem = &s_movieAudioStreams[streamIdx];
     int enqueued = 1;
-    int size = pkt->m_size - 4;
+    int size = pkt->size - 4;
     MsgQueue *queue = elem->m_queue;
-    const char *data = pkt->m_data + 4;
+    const char *data = (const char *)pkt->data + 4;
     if (queue->m_hasHeader == 0) {
         memcpy(elem->m_header, data, 0x20);
         memcpy(elem->m_unk38, data + 0x20, 8);
         elem->m_kind = elem->m_header[2] >= 0x10;
-        size = pkt->m_size - 0x2C;
-        data = pkt->m_data + 0x2C;
+        size = pkt->size - 0x2C;
+        data = (const char *)pkt->data + 0x2C;
         queue->m_hasHeader = 1;
     }
     func_0024A8C8();
@@ -908,7 +887,7 @@ extern "C" int movieOnAudio(void *arg0, const RxMpegPacket *pkt, int streamIdx)
     return enqueued;
 }
 
-extern "C" int movieOnError()
+extern "C" int movieOnError(sceMpeg *mp, sceMpegCbData *data, void *arg)
 {
     return 1;
 }
@@ -927,7 +906,7 @@ extern "C" void movieSetIpuDma(int dmaChcr)
     EIntr();
 }
 
-extern "C" int movieOnNoData()
+extern "C" int movieOnNoData(sceMpeg *mp, sceMpegCbData *data, void *arg)
 {
     func_0024A8C8();
     if (g_movieIpuDmaEnabled == 0) {
@@ -959,7 +938,7 @@ extern "C" int movieOnNoData()
     return 1;
 }
 
-extern "C" int movieOnStopDma()
+extern "C" int movieOnStopDma(sceMpeg *mp, sceMpegCbData *data, void *arg)
 {
     func_0024A8C8();
     g_movieIpuDmaEnabled = 0;
@@ -969,7 +948,7 @@ extern "C" int movieOnStopDma()
 }
 
 
-extern "C" int movieOnRestartDma()
+extern "C" int movieOnRestartDma(sceMpeg *mp, sceMpegCbData *data, void *arg)
 {
     func_0024A8C8();
     sceIpuRestartDMA(&s_movieIpuDmaEnv);
@@ -1150,15 +1129,15 @@ extern "C" void movieMakeDecoder()
     movieBufMake();
     movieAudioMake(0);
     g_movieVideoQueue = msgQueueMake(0x80000);
-    sceMpegCreate(&s_movieMpeg, (void *)((D_00298F20 + 0x3F) & ~0x3F), g_movieWidth * g_movieHeight * 9 / 2 + 0x2800);
+    sceMpegCreate(&s_movieMpeg, (unsigned char *)((D_00298F20 + 0x3F) & ~0x3F), g_movieWidth * g_movieHeight * 9 / 2 + 0x2800);
     sceMpegSetBuffType(&s_movieMpeg, 1);
     sceMpegAddStrCallback(&s_movieMpeg, 0, 0, movieOnVideo, g_movieVideoQueue);
-    sceMpegAddStrCallback(&s_movieMpeg, 2, 0, (SceMpegStrCallback)movieOnAudio, 0);
-    sceMpegAddStrCallback(&s_movieMpeg, 3, 0, (SceMpegStrCallback)movieOnAudio, 0);
-    sceMpegAddCallback(&s_movieMpeg, 0, movieOnError, 0);
-    sceMpegAddCallback(&s_movieMpeg, 1, movieOnNoData, 0);
-    sceMpegAddCallback(&s_movieMpeg, 2, movieOnStopDma, 0);
-    sceMpegAddCallback(&s_movieMpeg, 3, movieOnRestartDma, 0);
+    sceMpegAddStrCallback(&s_movieMpeg, 2, 0, movieOnAudio, 0);
+    sceMpegAddStrCallback(&s_movieMpeg, 3, 0, movieOnAudio, 0);
+    sceMpegAddCallback(&s_movieMpeg, sceMpegCbError, movieOnError, 0);
+    sceMpegAddCallback(&s_movieMpeg, sceMpegCbNodata, movieOnNoData, 0);
+    sceMpegAddCallback(&s_movieMpeg, sceMpegCbStopDMA, movieOnStopDma, 0);
+    sceMpegAddCallback(&s_movieMpeg, sceMpegCbRestartDMA, movieOnRestartDma, 0);
     g_movieFd = -1;
 }
 
@@ -1167,7 +1146,7 @@ extern "C" void movieFreeDecoder()
     int *openPtr = (int *)&g_movieDecoderOpen;
     if (*openPtr != 0) {
         *openPtr = 0;
-        SceMpeg *p_6e9200 = &s_movieMpeg;
+        sceMpeg *p_6e9200 = &s_movieMpeg;
         sceMpegReset(p_6e9200);
         sceMpegDelete(p_6e9200);
         MsgQueue **p2c = &g_movieVideoQueue;
@@ -1287,7 +1266,7 @@ extern "C" void movieCloseStream()
 
 extern "C" int movieGetFrameNo()
 {
-    return s_movieMpeg.m_frameCount < 0 ? 0 : s_movieMpeg.m_frameCount;
+    return s_movieMpeg.frameCount < 0 ? 0 : s_movieMpeg.frameCount;
 }
 
 extern "C" int movieHasBuffered()
@@ -1400,13 +1379,13 @@ extern "C" void movieSetFieldOrder(int order)
 
 extern "C" int movieGetWidth()
 {
-    return s_movieMpeg.m_width;
+    return s_movieMpeg.width;
 }
 
 
 extern "C" int movieGetHeight()
 {
-    return s_movieMpeg.m_height;
+    return s_movieMpeg.height;
 }
 
 extern "C" int movieGetPicture()
