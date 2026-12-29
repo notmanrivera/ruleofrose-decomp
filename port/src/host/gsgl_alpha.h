@@ -5,6 +5,7 @@
 // until something looks at the picture, and gone through from the last to the first.
 // Whatever is not certain keeps its pass. (gsgxm.cpp leaves the passes out; gsgl.cpp,
 // which needs none, only counts.)
+// And what each draw can do without, whatever comes later (gl_less): for both.
 #ifndef ROR_GSGL_ALPHA_H
 #define ROR_GSGL_ALPHA_H
 
@@ -13,7 +14,7 @@
 namespace ror {
 
 // The rules, to try the test without one (tests/card.cpp, --without).
-enum { GL_ALPHA_FACTOR = 1, GL_ALPHA_DATE = 2, GL_ALPHA_TEXTURE = 4, GL_ALPHA_OUTSIDE = 8, GL_ALPHA_WHOLE = 16, GL_ALPHA_LEFT = 32 };
+enum { GL_ALPHA_FACTOR = 1, GL_ALPHA_DATE = 2, GL_ALPHA_TEXTURE = 4, GL_ALPHA_OUTSIDE = 8, GL_ALPHA_WHOLE = 16, GL_ALPHA_LEFT = 32, GL_ALPHA_LESS = 64 };
 inline unsigned g_alpha_without = 0;
 
 struct AlphaRect {                      // pixels, the ends included
@@ -103,6 +104,180 @@ inline AlphaDraw gl_alpha_draw(const GlState &s, const GlVertices &v, int w, int
         }
     }
     return d;
+}
+
+// Which alphas a texture has: a bit for each.
+struct AlphaSet {
+    uint32_t has[8] = {};
+    uint8_t low = 255, high = 0;
+    void add(unsigned a)
+    {
+        has[a >> 5] |= 1u << (a & 31);
+        low = std::min(low, (uint8_t)a);
+        high = std::max(high, (uint8_t)a);
+    }
+    bool any(int from, int to) const            // is there one from `from` to `to`?
+    {
+        for (int k = std::max(from, (int)low); k <= std::min(to, (int)high); k++)
+            if (has[k >> 5] >> (k & 31) & 1)
+                return true;
+        return false;
+    }
+};
+inline AlphaSet alphas_of(const uint32_t *pixels, size_t count)
+{
+    bool there[256] = {};
+    for (size_t k = 0; k < count; k++)
+        there[pixels[k] >> 24] = true;
+    AlphaSet s;
+    for (unsigned a = 0; a < 256; a++)
+        if (there[a])
+            s.add(a);
+    return s;
+}
+inline AlphaSet alphas_of(const uint8_t *indices, const uint32_t *palette, size_t count)
+{
+    bool there[256] = {};
+    for (size_t k = 0; k < count; k++)
+        there[indices[k]] = true;
+    AlphaSet s;
+    for (unsigned k = 0; k < 256; k++)
+        if (there[k])
+            s.add(palette[k] >> 24);
+    return s;
+}
+
+// The alphas that a draw's pixels can have, as its tests and its blending see them. Never too few:
+// between the corners, and where a filter mixes texels, all from the least to the most.
+class DrawAlphas {
+    const AlphaSet *set = nullptr;              // one alpha for all corners, one texel for each pixel: these alone
+    int factor = 128, low = 0, high = 255;
+public:
+    // `texture`: null is not known (a target).
+    DrawAlphas(const GlState &s, const GlVertex *v, size_t many, const AlphaSet *texture)
+    {
+        const bool textured = s.texture >= 0;
+        int least = 255, most = 0;
+        if (!textured || !s.tcc || s.tfx == 0 || s.tfx == 2)
+            for (size_t k = 0; k < many; k++) {
+                const int a = (int)std::min(255.0f, std::max(0.0f, v[k].c[3] + 0.01f));
+                least = std::min(least, a);
+                most = std::max(most, a);
+            }
+        if (!textured || !s.tcc) {
+            low = least;
+            high = most;
+            return;
+        }
+        static const AlphaSet every = [] { AlphaSet a; for (unsigned k = 0; k < 256; k++) a.add(k); return a; }();
+        const bool filtered = s.mag_linear || s.min_linear || s.times;
+        int t0 = s.alpha24, t1 = s.alpha24;
+        if (s.alpha24 < 0) {
+            if (!texture)
+                texture = &every;
+            t0 = texture->low;
+            t1 = texture->high;
+        } else if (s.aem) {
+            t0 = 0;
+        }
+        if (s.tfx == 0) {
+            low = std::min(255, t0 * least >> 7);
+            high = std::min(255, t1 * most >> 7);
+        } else if (s.tfx == 2) {
+            low = std::min(255, t0 + least);
+            high = std::min(255, t1 + most);
+        } else {
+            low = t0;
+            high = t1;
+        }
+        if (s.alpha24 < 0 && !filtered && s.tfx != 2 && (s.tfx != 0 || least == most)) {
+            set = texture;
+            factor = s.tfx == 0 ? least : 128;
+        }
+    }
+    bool any(int from, int to) const
+    {
+        from = std::max(from, low);
+        to = std::min(to, high);
+        if (from > to || !set || !factor)       // times 0 all are 0: `low` and `high` say so
+            return from <= to;
+        return set->any((from * 128 + factor - 1) / factor, to == 255 ? 255 : std::min(255, ((to + 1) * 128 - 1) / factor));
+    }
+    // Is there one that passes the test, or that does not, among those from `least` on?
+    bool passes(const GlState &s, bool fails, int least = 0) const
+    {
+        const auto within = [&](int from, int to) { return any(std::max(from, least), to); };
+        const int r = s.aref;
+        switch (s.atst) {
+        case 0: return fails && within(0, 255);
+        case 1: return !fails && within(0, 255);
+        case 2: return fails ? within(r, 255) : within(0, r - 1);
+        case 3: return fails ? within(r + 1, 255) : within(0, r);
+        case 4: return fails ? within(0, r - 1) || within(r + 1, 255) : within(r, r);
+        case 5: return fails ? within(0, r - 1) : within(r, 255);
+        case 6: return fails ? within(0, r) : within(r + 1, 255);
+        }
+        return fails ? within(r, r) : within(0, r - 1) || within(r + 1, 255);
+    }
+};
+
+// Takes out of a draw what can make no difference in it, so that it is the same picture with less to do:
+// an alpha test that all of it passes, or nothing; a second half that writes the same, or that nobody sees;
+// blending that only covers. False: it draws nothing. `faint`: what fails the test changes no colour, for it is
+// blended with an alpha of 0; its alpha still counts.
+inline bool gl_less(GlState &s, const GlVertex *v, size_t many, const AlphaSet *texture, bool &faint)
+{
+    faint = false;
+    if (g_alpha_without & GL_ALPHA_LESS)
+        return true;
+    const bool deep = s.depth >= 0;
+    s.zwrite = s.zwrite && deep;
+    const DrawAlphas alphas(s, v, many, texture);
+    const auto rgb = [&] { return s.write_rgb[0] || s.write_rgb[1] || s.write_rgb[2]; };
+    const auto no_rgb = [&] { s.write_rgb[0] = s.write_rgb[1] = s.write_rgb[2] = false; };
+    if (s.atst != 1 && !alphas.passes(s, false)) {          // nothing passes: all is as what fails is
+        switch (s.afail) {
+        case 0: return false;
+        case 1: s.zwrite = false; break;
+        case 2: no_rgb(); s.write_a = false; break;
+        case 3: s.write_a = s.zwrite = false; break;
+        }
+        s.atst = 1;
+    } else if (s.atst != 1 && !alphas.passes(s, true)) {
+        s.atst = 1;
+    }
+    // Of one kind of blending only: it leaves what is there, `+ Cd`, times nothing.
+    const bool keeps = s.abe && s.d == 1 && !s.pabe && !s.date;
+    if (keeps && ((s.c == 0 && !alphas.any(1, 255)) || (s.c == 2 && s.fix == 0)))
+        no_rgb();
+    if (s.atst != 1 && s.afail) {
+        if ((s.afail == 1 && !s.zwrite) || (s.afail == 2 && !rgb() && !s.write_a) || (s.afail == 3 && !s.write_a && !s.zwrite))
+            s.atst = 1;
+        else if (s.afail != 2 && keeps && s.c == 0 && !alphas.passes(s, true, 1)) {
+            if (s.write_a && s.afail == 1)
+                faint = true;
+            else
+                s.afail = 0;
+        }
+    }
+    if (s.atst == 1)
+        s.afail = 0;
+    // (Cs - Cd) * 1 + Cd.
+    if (s.abe && !s.pabe && s.a == 0 && s.b == 1 && s.d == 1 && (s.c == 0 ? !alphas.any(0, 127) && !alphas.any(129, 255) : s.c == 2 && s.fix == 128))
+        s.abe = false;
+    if (!rgb())
+        s.fge = s.abe = s.pabe = false;
+    return rgb() || s.write_a || s.zwrite;
+}
+
+// What gl_less made of a test: `was` before it, `s` after, `any` its answer.
+inline void gl_count_test(GlCounts &c, const GlState &was, const GlState &s, bool any, bool faint, unsigned area)
+{
+    if (was.atst == 1)
+        return;
+    const int what = !any ? GlCounts::TEST_DRAWS_NOTHING : s.atst == 1 ? GlCounts::TEST_GONE : was.afail && (faint || !s.afail) ? GlCounts::TEST_NOBODY_SEES : GlCounts::TEST_STAYS;
+    c.tests[was.afail & 3][what].draws++;
+    c.tests[was.afail & 3][what].pixels += area;
 }
 
 // `draws` in their order, and then something that may read any picture. `each` gives a

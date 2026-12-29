@@ -127,6 +127,9 @@ struct GlCounts {
     unsigned shown = 0;                         // by the window, for a picture to be finished
     unsigned late = 0, lates = 0;               // from the last order of a picture to its end, now and then
     unsigned memory = 0, memory_most = 0;       // KB taken, and all there is
+    // Draws with an alpha test, and their pixels in tens: by what it keeps when it fails (AFAIL), and what was left of it (gl_less).
+    enum { TEST_DRAWS_NOTHING, TEST_GONE, TEST_NOBODY_SEES, TEST_STAYS, TESTS };
+    struct Test { unsigned draws = 0, pixels = 0; } tests[4][TESTS];
     // The passes by the program of the chip's that draws them (gsgl_chip.h), and what a Vita would take in OpenGL.
     enum { PROGRAMS = 64 };
     struct Program { unsigned look = 0, passes = 0, pixels = 0, work = 0; } programs[PROGRAMS];    // as kinds; work in thousands of instructions

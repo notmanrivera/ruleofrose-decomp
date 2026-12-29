@@ -503,6 +503,22 @@ static void card_report()
     if (now.alphas != was.alphas)
         log("card: %.0f passes in each %s the alpha alone, %.0f of them for nothing%s", each(&GlCounts::alphas), now.memory_most ? "are for" : "would, on a PS Vita, be for",
             each(&GlCounts::spared), now.memory_most ? ": left out" : "");
+    // The alpha tests, by what they keep when they fail, and what was left of them (gl_less). Before that: each a draw or two of a Vita's chip.
+    std::string tests;
+    for (int k = 0; k < 4; k++) {
+        static const char *const kKeeps[] = {"nothing", "colour and alpha", "depth", "colour"};
+        static const char *const kLeft[] = {"draw nothing", "need no test", "what fails is not seen", "stay"};
+        std::string how;
+        for (int t = 0; t < GlCounts::TESTS; t++)
+            if (const unsigned n = now.tests[k][t].draws - was.tests[k][t].draws) {
+                snprintf(part, sizeof part, "%s %s %.0f in %.1f", how.empty() ? "" : ",", kLeft[t], (double)(now.tests[k][t].pixels - was.tests[k][t].pixels) / pictures / 100, (double)n / pictures);
+                how += part;
+            }
+        if (!how.empty())
+            tests += std::string("; failing keeps ") + kKeeps[k] + ":" + how;
+    }
+    if (!tests.empty())
+        log("card: alpha tests, thousands of pixels in each and in how many draws%s", tests.c_str());
     // What the pixels are: the kinds of draws with the most of them. Those behind something count too.
     struct { unsigned look, draws, pixels; } kinds[GlCounts::KINDS];
     for (int k = 0; k < GlCounts::KINDS; k++)

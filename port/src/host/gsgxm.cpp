@@ -194,6 +194,7 @@ struct Image {
     bool depth = false, target = false, swizzled = false;
     unsigned drawn = 0;                     // the last scene that drew in it
     int with = -1;                          // the depth last used with this colour
+    AlphaSet alphas;                        // of a texture; a target may have any
 };
 std::vector<Image> g_images;
 int g_scale = 1;
@@ -843,12 +844,13 @@ template<class T> void swizzle(T *to, const T *from, int w, int h)
 }
 
 // Of colours, or of indices with a palette.
-template<class T> int new_texture(int w, int h, const T *pixels, const uint32_t *palette = nullptr)
+template<class T> int new_texture(int w, int h, const T *pixels, const uint32_t *palette = nullptr, const AlphaSet &alphas = {})
 {
     enum { PALETTE = 1024 };
     Image i;
     i.w = w;
     i.h = h;
+    i.alphas = alphas;
     i.swizzled = w >= 8 && h >= 8 && w <= 1024 && h <= 1024 && !(w & (w - 1)) && !(h & (h - 1));
     i.stride = i.swizzled ? w : (w + 7) & ~7;
     i.at = palette ? PALETTE : 0;
@@ -870,14 +872,14 @@ int gl_texture(int w, int h, const uint8_t *indices, const uint32_t *palette)
     const Took time(g_counts.loading);
     g_counts.textures++;
     g_counts.texels += (unsigned)(w * h);
-    return new_texture(w, h, indices, palette);
+    return new_texture(w, h, indices, palette, alphas_of(indices, palette, (size_t)w * h));
 }
 int gl_texture(int w, int h, const uint32_t *pixels, bool)
 {
     const Took time(g_counts.loading);
     g_counts.textures++;
     g_counts.texels += (unsigned)(w * h);
-    return new_texture(w, h, pixels);
+    return new_texture(w, h, pixels, nullptr, alphas_of(pixels, (size_t)w * h));
 }
 
 void gl_free(int image)
@@ -946,8 +948,18 @@ void gl_store(int target, int w, int h, void *pixels)
 void gl_grain(int, int, int, int, int, float, float, unsigned) {}       // never asked: ror_fine_grain
 void gl_corners(int, int, int, float, float, float, float) { once("--improve corners is not done here"); }
 
-void gl_draw(const GlState &s, const GlVertices &given)
+void gl_draw(const GlState &state, const GlVertices &given)
 {
+    if (given.empty() || !state.ztst || state.x0 > state.x1 || state.y0 > state.y1)
+        return;
+    const Took time(g_counts.drawing);
+    GlState s = state;
+    bool faint;
+    const bool any = gl_less(s, given.data(), given.size(), s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, faint);
+    const unsigned area = gl_area(given, s);
+    gl_count_test(g_counts, state, s, any, faint, area);
+    if (!any)
+        return;
     static GlVertices held;
     GlBounds bounds = gl_bounds(given);
     const bool beyond = bounds.high[2] > s.zmax;
@@ -958,9 +970,6 @@ void gl_draw(const GlState &s, const GlVertices &given)
         bounds = gl_bounds(held);
     }
     const GlVertices &all = beyond ? held : given;
-    if (all.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
-        return;
-    const Took time(g_counts.drawing);
     g_counts.draws++;
     g_counts.vertices += (unsigned)all.size();
     const Image &target = g_images[(size_t)s.target];
@@ -1001,7 +1010,6 @@ void gl_draw(const GlState &s, const GlVertices &given)
     const int reason = gl_read_reason(s);
     if (reason >= 0)
         g_counts.read_by[reason]++;
-    const unsigned area = gl_area(all, s);
     gl_kind(g_counts, s, all.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
     static Order o;
     o.look = {};
@@ -1191,7 +1199,7 @@ void gl_draw(const GlState &s, const GlVertices &given)
         const bool twice = out == 1 && a && mask;
         if (!mask && !a && !z)
             continue;
-        if (out == 1 && !mask) {            // only its alpha, or its depth
+        if ((out == 1 && !mask) || (other && faint)) {      // only its alpha, or its depth
             passes[count] = {0, kill, blend(a ? SCE_GXM_COLOR_MASK_A : SCE_GXM_COLOR_MASK_NONE, SCE_GXM_BLEND_FUNC_NONE, 0, 0), test, z};
             half[count++] = other;
             continue;

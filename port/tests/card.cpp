@@ -443,6 +443,51 @@ static void list_alpha_test()
     }
 }
 
+// Every kind of alpha test, and what fails it, over textures that are all of one alpha, of two, or of many, with
+// corners of one alpha or several, and blended or not: what gl_less takes out must not show.
+static void list_tests()
+{
+    ground();
+    Random r(610);
+    for (int n = 0; n < 240; n++) {
+        static const int pictures[] = {0, 1, 1, 4, 2, -1}, alphas[] = {128, 128, 128, 64, 0, 200, 255}, refs[] = {0, 1, 64, 127, 128, 129, 200, 255};
+        static const int blends[] = {-1, 101, 101, 101, 121, 201, 2001}, fixes[] = {128, 0, 40};
+        Kind k = textured(pictures[r.below(6)], r.below(3) == 0);
+        k.uv = true;
+        k.gouraud = r.below(3) == 0;
+        k.atst = (int)r.below(8);
+        k.afail = (int)r.below(4);
+        k.aref = refs[r.below(8)];
+        k.blend = blends[r.below(7)];
+        k.fix = fixes[r.below(3)];
+        k.tfx = r.below(4) ? 0 : (int)r.below(4);
+        if (k.tfx == 2 && k.blend >= 0 && k.blend != 121)        // it adds two: over 128
+            k.tfx = 3;
+        k.tcc = r.below(4) != 0;
+        k.ztst = r.below(4) ? 2 : 1;
+        k.zwrite = r.below(3) != 0;
+        k.mask = r.below(4) ? 0 : r.below(2) ? 0xFF000000 : 0x00FFFFFF;
+        const float x = (float)r.below(W - 100), y = (float)r.below(H - 100), w = (float)(20 + r.below(120)), h = (float)(20 + r.below(120));
+        const uint32_t z = r.below(1 << 24), alpha = (uint32_t)alphas[k.blend < 0 || k.blend == 121 ? r.below(7) : r.below(5)];
+        Corner c[4];
+        for (int m = 0; m < 4; m++) {
+            c[m] = any(r, 0, x, y, k);
+            c[m].x = x + (m & 1 ? w : 0);
+            c[m].y = y + (m & 2 ? h : 0);
+            const float in = k.filter ? 0.71875f : 0.5f;                     // no whole numbers: which texel it is, is not what is tried here
+            c[m].u = in + (m & 1 ? w : 0);
+            c[m].v = in + (m & 2 ? h : 0);
+            c[m].z = z;
+            c[m].q = 1;
+            if (k.blend == 101 || k.blend == 201 || k.blend == 2001)      // over 128: list_over_one
+                c[m].rgba = (c[m].rgba & 0xFFFFFF) | (c[m].rgba >> 25) << 24;
+            if (!k.gouraud || r.below(2))
+                c[m].rgba = (c[m].rgba & 0xFFFFFF) | alpha << 24;
+        }
+        shape(k, 4, c, 4);
+    }
+}
+
 static void blends(const int *modes, int count, uint32_t seed, uint32_t most = 128)
 {
     ground();
@@ -990,7 +1035,7 @@ static const List kLists[] = {
     {"laid-on", list_laid_on, Z16S, 3, 3},
     {"nearest", list_nearest, Z24, 42, 42}, {"filter", list_filter, Z24, 180, 240}, {"functions", list_functions, Z24, 20, 20},
     {"wrap", list_wrap, Z24, 20, 20}, {"wrap-filter", list_wrap_filter, Z24, 20, 24}, {"fog", list_fog, Z24, 24, 24},
-    {"alpha-test", list_alpha_test, Z24, 32, 36}, {"glass", list_glass, Z24, 16, 16}, {"glow", list_glow, Z24, 5, 5},
+    {"alpha-test", list_alpha_test, Z24, 32, 36}, {"tests", list_tests, Z24, 20, 20}, {"glass", list_glass, Z24, 16, 16}, {"glow", list_glow, Z24, 5, 5},
     {"dark", list_dark, Z24, 24, 54}, {"over-one", list_over_one, Z24, 60, 160}, {"picture-alpha", list_picture_alpha, Z24, 6, 6},
     {"picture-tests", list_tests_of_the_picture, Z24, 5, 5}, {"targets", list_targets, Z24, 90, 200}, {"itself", list_itself, Z24, 20, 20},
     {"grain", list_grain, Z24, 140, 460}, {"film", list_film, Z16S, 24, 24}, {"film-parts", list_film_parts, Z24, 6, 6}, {"beyond", list_beyond, Z16S, 130, 175}, {"seen-again", list_seen_again, Z24, 5, 5},

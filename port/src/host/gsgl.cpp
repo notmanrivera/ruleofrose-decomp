@@ -55,6 +55,7 @@ struct Image {
     int w = 0, h = 0;                   // in GS pixels for a target
     bool depth = false, target = false;
     int wms = -1, wmt = -1;             // what a restored one was last told
+    AlphaSet alphas;                    // of a texture; a target may have any
 };
 std::vector<Image> g_images;
 int g_scale = 1;
@@ -683,6 +684,7 @@ void gl_texture(int name, int w, int h, const uint32_t *pixels, bool restored)
     i.w = w;
     i.h = h;
     i.texture = new_texture(w, h, false, pixels);
+    i.alphas = alphas_of(pixels, (size_t)w * h);
     g_counts.textures++;
     g_counts.texels += (unsigned)(w * h);
     if (restored) {
@@ -954,9 +956,21 @@ void gl_vertices(const GlVertices &all)
     g_corners_here = &all;
 }
 
-void gl_draw(const GlState &s, size_t first, size_t many)
+void gl_draw(const GlState &given, size_t first, size_t many)
 {
-    const bool mark = s.cut_out && s.zwrite && s.depth >= 0 && s.atst > 1;
+    GlState s = given;
+    bool faint;
+    const bool any = gl_less(s, g_corners_here->data() + first, many, s.texture >= 0 && !g_images[(size_t)s.texture].target ? &g_images[(size_t)s.texture].alphas : nullptr, faint);
+    static GlVertices v;
+    unsigned area = 0;
+    if (g_gl_looked_at) {
+        v.assign(g_corners_here->begin() + (ptrdiff_t)first, g_corners_here->begin() + (ptrdiff_t)(first + many));
+        area = gl_area(v, s);
+        gl_count_test(g_counts, given, s, any, faint, area);
+    }
+    if (!any)
+        return;
+    const bool mark = given.cut_out && given.zwrite && s.depth >= 0 && given.atst > 1;
     if (mark)
         cut_image(g_images[(size_t)s.target].w * g_scale, g_images[(size_t)s.target].h * g_scale);
     const Image &target = g_images[(size_t)s.target];
@@ -968,17 +982,13 @@ void gl_draw(const GlState &s, size_t first, size_t many)
     if (read)
         scene_ends(GL_END_COPY);
     g_counts.copies += read || own;
-    unsigned area = 0;
     if (g_gl_looked_at) {
-        static GlVertices v;
-        v.assign(g_corners_here->begin() + (ptrdiff_t)first, g_corners_here->begin() + (ptrdiff_t)(first + many));
         const int reason = gl_read_reason(s);
         if (reason >= 0)
             g_counts.read_by[reason]++;
         if (g_seen.size() >= 4096)          // the chip's side runs out of room for vertices sooner
             settle();
         g_seen.push_back(Seen{gl_alpha_draw(s, v, target.w, target.h, gl_bounds(v)), s.texture, s.depth});
-        area = gl_area(v, s);
         gl_kind(g_counts, s, v.size(), area, s.texture >= 0 && g_images[(size_t)s.texture].target, target.w);
         // What a Vita's chip would take, but for the passes for the alpha alone.
         const Image *const from = s.texture >= 0 ? &g_images[(size_t)s.texture] : nullptr;
@@ -987,7 +997,7 @@ void gl_draw(const GlState &s, size_t first, size_t many)
         const bool test = s.atst > 1 || (s.date && !s.dest24);
         if (s.atst != 0)
             chip_count(g_counts, chip, out, s.fge, test, reads, false, area);
-        if (s.atst != 1 && s.afail)
+        if (s.atst != 1 && s.afail && !faint)
             chip_count(g_counts, chip, out, s.fge, test, reads, false, area);
     }
     if (g_scene.target != s.target)
@@ -1076,7 +1086,7 @@ void gl_draw(const GlState &s, size_t first, size_t many)
         use_blend(0);
         use_depth(GL_EQUAL);
         use_masks(15, false);
-        uniform(g_test, u.test, {s.atst, s.aref, 0, 0});
+        uniform(g_test, u.test, {given.atst, given.aref, 0, 0});
         gl.Uniform1i(g_mark, 1);
         gl.DrawArrays(GL_TRIANGLES, (GLint)first, (GLsizei)many);
         gl.Uniform1i(g_mark, 0);
