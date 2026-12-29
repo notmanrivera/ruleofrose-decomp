@@ -2064,3 +2064,47 @@ static void testTriangle(unsigned int test)
         }
     func_002312E0(ray[0], indices, vertices, &query, test, test & 1, test % 4);
 }
+
+static unsigned int blendPosture(const unsigned int *args)
+{
+    const I3dVector *a = (const I3dVector *)i3dAddress(args[1]);
+    const I3dVector *b = (const I3dVector *)i3dAddress(args[2]);
+    I3dFloat weight;
+    weight.bits = args[3];
+    I3dVector result[3];
+    SkinFloatMode mode;
+    interpolateRotation(result[1], a[1], b[1], weight.value, true);
+    interpolateLinear(result[0], a[0], b[0], weight.value);
+    interpolateLinear(result[2], a[2], b[2], weight.value);
+    memcpy(i3dAddress(args[0]), result, sizeof result);
+    return 0;
+}
+
+static void testBlend(unsigned int test);
+static const I3dWideKernel blend2F610(0x0022F610, blendPosture, singleKeyOutputs, testBlend, 3);
+
+void func_0022F610(I3dVector (*out)[3], I3dVector (*a)[3], I3dVector (*b)[3], float weight)
+{
+    I3dFloat value;
+    value.value = weight;
+    unsigned int args[8] = {(unsigned int)out, (unsigned int)a, (unsigned int)b, value.bits, 0, 0, 0, 0};
+    blend2F610.run(args);
+}
+
+static void testBlend(unsigned int test)
+{
+    I3dVector frames[2][3], out[3] = {};
+    unsigned int seed = test + 1;
+    for (int i = 0; i < 2; ++i) {
+        for (int row = 0; row < 3; ++row)
+            for (int lane = 0; lane < 4; ++lane) {
+                seed = 1664525u * seed + 1013904223u;
+                frames[i][row][lane] = (int)(seed >> 16) / 32768.0f - 1.0f;
+            }
+        I3dVector &q = frames[i][1];
+        float scale = vuReciprocal(vuRound(sqrt((double)rotationDot(q, q))));
+        for (int lane = 0; lane < 4; ++lane)
+            q[lane] = vuMul(q[lane], scale);
+    }
+    func_0022F610(test & 1 ? &frames[0] : &out, &frames[0], &frames[1], (test % 257) / 256.0f);
+}
