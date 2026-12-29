@@ -2400,3 +2400,20 @@ float func_002375A8(const I3dVector in)
     result.bits = length375A8.run(0, in, 0);
     return result.value;
 }
+
+static unsigned int distanceSquared(void *, const void *first, const void *second)
+{
+    I3dVector delta;
+    subtractVector(delta, first, second);
+    return dot3(0, delta, delta);
+}
+
+static const I3dKernel distance33628(0x00233628, I3dKernel::Float, 0,
+                                    sizeof(I3dVector), sizeof(I3dVector), distanceSquared);
+
+float func_00233628(const I3dVector a, const I3dVector b)
+{
+    I3dFloat result;
+    result.bits = distance33628.run(0, a, b);
+    return result.value;
+}
