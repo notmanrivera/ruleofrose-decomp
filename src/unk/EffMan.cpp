@@ -31,7 +31,7 @@ struct EffLoadInfo {
 extern "C" void *memmove(void *, const void *, unsigned int);
 extern "C" int memcmp(const void *, const void *, unsigned int);
 
-inline void *operator new(unsigned int, void *p) { return p; }   // as mag/magloader.cpp
+inline void *operator new(unsigned int, void *place) { return place; }   // as mag/magloader.cpp
 
 extern "C" void effInitRandom();   // unk/Eff0.cpp
 extern "C" void effClearRenderNodes();
@@ -361,7 +361,7 @@ extern "C" int effSpawn(EffMan *self, Eff0Arg *theArg)
     return idx;
 }
 
-extern "C" int effManAdd(EffMan *self, Eff0 *arg1)
+extern "C" int effManAdd(EffMan *self, Eff0 *eff)
 {
     int idx = effManFindFree(self);
     if (idx == -1) {
@@ -371,27 +371,27 @@ extern "C" int effManAdd(EffMan *self, Eff0 *arg1)
         }
         effManMoveToDying(self, idx);
     }
-    self->m_ptrs[idx] = arg1;
+    self->m_ptrs[idx] = eff;
     self->m_activeCount++;
     return idx;
 }
 
-extern "C" void effManRemove(EffMan *self, int arg1)
+extern "C" void effManRemove(EffMan *self, int slotIdx)
 {
-    if (self->m_ptrs[arg1] != 0) {
-        if (arg1 == self->m_fogSlot) {
+    if (self->m_ptrs[slotIdx] != 0) {
+        if (slotIdx == self->m_fogSlot) {
             self->m_fogSlot = -1;
-        } else if (arg1 == self->m_footSlot) {
+        } else if (slotIdx == self->m_footSlot) {
             self->m_footSlot = -1;
         }
-        unsigned int flags = self->m_ptrs[arg1]->m_flags;
+        unsigned int flags = self->m_ptrs[slotIdx]->m_flags;
         if ((flags >> 4) & 1) {
-            self->removeQueue(arg1);
+            self->removeQueue(slotIdx);
         }
-        if (self->m_ptrs[arg1] != 0) {
-            ((Eff0VCall *)self->m_ptrs[arg1])->destroy(3);
+        if (self->m_ptrs[slotIdx] != 0) {
+            ((Eff0VCall *)self->m_ptrs[slotIdx])->destroy(3);
         }
-        self->m_ptrs[arg1] = 0;
+        self->m_ptrs[slotIdx] = 0;
         self->m_activeCount--;
     }
 }
@@ -427,10 +427,10 @@ extern "C" int effManFindFree(EffMan *self)
 extern "C" void effManExec(EffMan *self)
 {
     int i;
-    Eff0 **p = &self->m_ptrs[0x100];
-    for (i = 0x100; i < 0x110; i++, p++) {
-        if (*p != 0) {
-            if (((Eff0VCall *)*p)->exec() == 0) {
+    Eff0 **effPtr = &self->m_ptrs[0x100];
+    for (i = 0x100; i < 0x110; i++, effPtr++) {
+        if (*effPtr != 0) {
+            if (((Eff0VCall *)*effPtr)->exec() == 0) {
                 if (self->m_ptrs[i] != 0) {
                     ((Eff0VCall *)self->m_ptrs[i])->destroy(3);
                 }
@@ -439,10 +439,10 @@ extern "C" void effManExec(EffMan *self)
         }
     }
     if (self->m_activeCount != 0) {
-        p = self->m_ptrs;
-        for (i = 0; i < 0x100; i++, p++) {
-            if (*p != 0) {
-                if (((Eff0VCall *)*p)->exec() == 0) {
+        effPtr = self->m_ptrs;
+        for (i = 0; i < 0x100; i++, effPtr++) {
+            if (*effPtr != 0) {
+                if (((Eff0VCall *)*effPtr)->exec() == 0) {
                     effManRemove(self, i);
                 }
             }
@@ -450,25 +450,25 @@ extern "C" void effManExec(EffMan *self)
     }
 }
 
-extern "C" void effManRender(EffMan *self, I3dDraw *arg1)
+extern "C" void effManRender(EffMan *self, I3dDraw *theDraw)
 {
     EffRenderParam param;
     if (self->m_activeCount != 0) {
         int i;
-        Eff0 **ptrs = self->m_ptrs;
-        Eff0 **p = ptrs;
-        param.m_mainStage = effManOpenStage(self, arg1, 850.0f);
+        Eff0 **effTable = self->m_ptrs;
+        Eff0 **effPtr = effTable;
+        param.m_mainStage = effManOpenStage(self, theDraw, 850.0f);
         func_00223398(param.m_mainStage, func_0021B550(func_0021B550(func_00223378(param.m_mainStage), 8, 0), 0x47, 0x5000D));
-        param.m_lightStage = effManOpenStage(self, arg1, 855.0f);
+        param.m_lightStage = effManOpenStage(self, theDraw, 855.0f);
         func_00223398(param.m_lightStage, func_0021B550(func_0021B550(func_00223378(param.m_lightStage), 8, 0), 0x47, 0x3000D));
-        for (i = 0; i < 0x110; i++, p++) {
-            if (*p != 0) {
-                ((Eff0VCall *)*p)->updateZDepth();
+        for (i = 0; i < 0x110; i++, effPtr++) {
+            if (*effPtr != 0) {
+                ((Eff0VCall *)*effPtr)->updateZDepth();
             }
         }
-        int n = effManSort(self);
+        int drawCount = effManSort(self);
         effClearRenderNodes();
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < drawCount; i++) {
             ((Eff0VCall *)self->m_ptrs[self->m_sortList[i]])->render(&param);
         }
     }
@@ -476,9 +476,9 @@ extern "C" void effManRender(EffMan *self, I3dDraw *arg1)
 
 extern "C" int effManSort(EffMan *self)
 {
-    int n = effManPackSortList(self);
+    int activeCount = effManPackSortList(self);
     Eff0 *prev = self->m_ptrs[self->m_sortList[0]];
-    for (int i = 1; i < n; i++) {
+    for (int i = 1; i < activeCount; i++) {
         Eff0 *cur = self->m_ptrs[self->m_sortList[i]];
         if (prev->m_zDepth < cur->m_zDepth) {
             effManSortInsert(self, i);
@@ -487,12 +487,12 @@ extern "C" int effManSort(EffMan *self)
             prev = cur;
         }
     }
-    return n;
+    return activeCount;
 }
 
 extern "C" int effManPackSortList(EffMan *self)
 {
-    int tmp[0x110];
+    int freeSlots[0x110];
     int i;
     for (i = 0; i < 0x110; i++) {
         if (self->m_ptrs[self->m_sortList[i]] == 0) {
@@ -507,59 +507,59 @@ extern "C" int effManPackSortList(EffMan *self)
             }
             int count = j - i;
             if (count == 1) {
-                tmp[0] = self->m_sortList[i];
+                freeSlots[0] = self->m_sortList[i];
                 memmove(&self->m_sortList[i], &self->m_sortList[j], (0x110 - j) * 4);
-                self->m_sortList[0x110 - 1] = tmp[0];
+                self->m_sortList[0x110 - 1] = freeSlots[0];
             } else {
-                memcpy(tmp, &self->m_sortList[i], count * 4);
+                memcpy(freeSlots, &self->m_sortList[i], count * 4);
                 memmove(&self->m_sortList[i], &self->m_sortList[j], (0x110 - j) * 4);
-                memcpy(&self->m_sortList[0x110 - count], tmp, count * 4);
+                memcpy(&self->m_sortList[0x110 - count], freeSlots, count * 4);
             }
         }
     }
     return i;
 }
 
-extern "C" void effManSortInsert(EffMan *self, int arg1)
+extern "C" void effManSortInsert(EffMan *self, int sortPos)
 {
-    int lo = 0;
-    int hi = arg1 - 1;
+    int lowIdx = 0;
+    int highIdx = sortPos - 1;
     int idx;
-    Eff0 *target = self->m_ptrs[self->m_sortList[arg1]];
-    while (hi - lo > 0) {
-        idx = lo + (hi - lo + 1) / 2;
+    Eff0 *target = self->m_ptrs[self->m_sortList[sortPos]];
+    while (highIdx - lowIdx > 0) {
+        idx = lowIdx + (highIdx - lowIdx + 1) / 2;
         Eff0 *obj = self->m_ptrs[self->m_sortList[idx]];
         if (target->m_zDepth < obj->m_zDepth) {
-            lo = idx + 1;
+            lowIdx = idx + 1;
         } else if (obj->m_zDepth < target->m_zDepth) {
-            hi = idx - 1;
+            highIdx = idx - 1;
         } else {
             break;
         }
     }
-    if (target->m_zDepth < self->m_ptrs[self->m_sortList[lo]]->m_zDepth) {
-        lo++;
+    if (target->m_zDepth < self->m_ptrs[self->m_sortList[lowIdx]]->m_zDepth) {
+        lowIdx++;
     }
-    idx = self->m_sortList[arg1];
-    memmove(&self->m_sortList[lo + 1], &self->m_sortList[lo], (arg1 - lo) * 4);
-    self->m_sortList[lo] = idx;
+    idx = self->m_sortList[sortPos];
+    memmove(&self->m_sortList[lowIdx + 1], &self->m_sortList[lowIdx], (sortPos - lowIdx) * 4);
+    self->m_sortList[lowIdx] = idx;
 }
 
-extern "C" I3dRenderStage *effManOpenStage(EffMan *self, I3dDraw *arg1, float theDepth)
+extern "C" I3dRenderStage *effManOpenStage(EffMan *self, I3dDraw *theDraw, float theDepth)
 {
-    I3dRenderStage *temp_s2;
+    I3dRenderStage *stage;
     MagScene *scene;
 
-    temp_s2 = func_0021F7E0(arg1, theDepth);
-    func_00223240(temp_s2, ((const DogLightPool *)((MagScene *)self->m_scene)->m_light_pool)->apply(arg1, 0, 1.0f, 0));
+    stage = func_0021F7E0(theDraw, theDepth);
+    func_00223240(stage, ((const DogLightPool *)((MagScene *)self->m_scene)->m_light_pool)->apply(theDraw, 0, 1.0f, 0));
     scene = (MagScene *)self->m_scene;
     if (scene->m_fogOn != 0) {
-        func_00223250(temp_s2, func_0021A158(arg1, &scene->m_fogBlock.m_cur));
+        func_00223250(stage, func_0021A158(theDraw, &scene->m_fogBlock.m_cur));
     }
-    int temp_a0 = (int)self->m_scene;
-    int p = (int)&((MagScene *)temp_a0)->m_view;
-    func_00223260(temp_s2, func_00226C58(arg1, (void *)p, ((MagScene *)temp_a0)->m_camera.getViewMatrix()));
-    return temp_s2;
+    int sceneAddr = (int)self->m_scene;
+    int viewPtr = (int)&((MagScene *)sceneAddr)->m_view;
+    func_00223260(stage, func_00226C58(theDraw, (void *)viewPtr, ((MagScene *)sceneAddr)->m_camera.getViewMatrix()));
+    return stage;
 }
 
 void EffMan::pushQueue(int theIdx)
@@ -589,12 +589,12 @@ int EffMan::popQueue()
     return first;
 }
 
-extern "C" void effManMoveToDying(EffMan *self, int arg1)
+extern "C" void effManMoveToDying(EffMan *self, int slotIdx)
 {
     for (int i = 0x100; i < 0x110; i++) {
         if (self->m_ptrs[i] == 0) {
-            self->m_ptrs[i] = self->m_ptrs[arg1];
-            self->m_ptrs[arg1] = 0;
+            self->m_ptrs[i] = self->m_ptrs[slotIdx];
+            self->m_ptrs[slotIdx] = 0;
             self->m_ptrs[i]->m_timer = 0;
             self->m_activeCount--;
             return;
@@ -602,18 +602,18 @@ extern "C" void effManMoveToDying(EffMan *self, int arg1)
     }
 }
 
-extern "C" void effMakeResName(int arg0, char *arg1, const char *arg2)
+extern "C" void effMakeResName(int resKind, char *outBuf, const char *suffix)
 {
     EffNameTable table = s_effResPrefixTable;
-    const char *s = table.names[arg0];
-    int len = strlen(s);
-    memcpy(arg1, s, len);
-    if (arg2 != 0) {
-        int len2 = strlen(arg2);
-        memcpy(arg1 + len, arg2, len2);
+    const char *prefix = table.names[resKind];
+    int len = strlen(prefix);
+    memcpy(outBuf, prefix, len);
+    if (suffix != 0) {
+        int len2 = strlen(suffix);
+        memcpy(outBuf + len, suffix, len2);
         len += len2;
     }
-    arg1[len] = 0;
+    outBuf[len] = 0;
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/EffMan", D_002F2B90);
@@ -698,10 +698,10 @@ extern "C" void effManReadHeader(EffMan *self)
 
 int EffMan::findEntryByName(int theUnused, const char *theName)
 {
-    EffManEntry *p = m_entries;
-    for (int i = 0; i < 16; i++, p++) {
-        if (p->m_active != 0 &&
-            memcmp(p->m_name, theName, strlen(p->m_name)) == 0) {
+    EffManEntry *entry = m_entries;
+    for (int i = 0; i < 16; i++, entry++) {
+        if (entry->m_active != 0 &&
+            memcmp(entry->m_name, theName, strlen(entry->m_name)) == 0) {
             return i;
         }
     }
@@ -718,20 +718,20 @@ int EffMan::findFreeEntry()
     return -1;
 }
 
-extern "C" int effManLoadRes(EffMan *self, int arg1, const char *arg2, void *arg3)
+extern "C" int effManLoadRes(EffMan *self, int resKind, const char *suffix, void *keepMask)
 {
     EffLoadInfo info;
-    effMakeResName(arg1, info.name, arg2);
+    effMakeResName(resKind, info.name, suffix);
     if (info.name[0] == 0) {
         return -1;
     }
-    int idx = self->findEntryByName(arg1, info.name);
+    int idx = self->findEntryByName(resKind, info.name);
     if (idx != -1) {
         return idx;
     }
     idx = self->findFreeEntry();
-    info.arg1 = arg1;
-    info.arg3 = arg3;
+    info.arg1 = resKind;
+    info.arg3 = keepMask;
     info.entry = &self->m_entries[idx];
     if (effManReadRes(self, &info) == 0) {
         idx = -1;
@@ -750,7 +750,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
     int idx;
     int size;
     DogTexInfo *texInfo;
-    register void **res PS2_REG("$18");
+    register void **resCursor PS2_REG("$18");
     int numFile;
     int i;
 
@@ -774,7 +774,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
 
     texInfo = &((MagScene *)self->m_scene)->m_tex_info;
     register EffManEntry *loadedEntry PS2_REG("$2") = info->entry;
-    res = loadedEntry->m_res;
+    resCursor = loadedEntry->m_res;
     pfh.setTop(loadedEntry->m_buf);
     numFile = pfh.getNumFile();
     i = 0;
@@ -790,7 +790,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
         }
         i++;
         func_0022B330((tag_I3rRoot_s *)file);
-        *res++ = file;
+        *resCursor++ = file;
         info->entry->m_numBin++;
     }
 
@@ -801,7 +801,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
         }
         i++;
         func_0022B518(file);
-        *res++ = file;
+        *resCursor++ = file;
         info->entry->m_numI3m++;
     }
 
@@ -812,7 +812,7 @@ extern "C" int effManReadRes(EffMan *selfArg, EffLoadInfo *infoArg)
         const char *name = pfh.getName(i);
         void *file = pfh.getFileTop(i);
         i++;
-        *res++ = (void *)texInfo->loadTM2(name, file, 0, -1);
+        *resCursor++ = (void *)texInfo->loadTM2(name, file, 0, -1);
         info->entry->m_numTm2++;
     }
 
