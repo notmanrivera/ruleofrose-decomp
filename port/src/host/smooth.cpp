@@ -159,12 +159,14 @@ static void drawn(const uint32_t *p, uint32_t qwords, std::vector<uint8_t> &out)
 static thread_local std::vector<uint8_t> g_in_a, g_in_b;    // of the packet's two versions
 
 // Whether the packet went from `a` to `b` as one thing: not far, and its
-// vertices much alike. What does not is another part of the same model.
-static bool near(const uint32_t *a, const uint32_t *b, uint32_t qwords)
+// vertices much alike. What does not is another part of the same model. `sure`: it
+// is the same one by its texture, and a triangle more or less that is drawn, as
+// the game hides those that turn away, does not matter.
+static bool near(const uint32_t *a, const uint32_t *b, uint32_t qwords, bool sure)
 {
     drawn(a, qwords, g_in_a);
     drawn(b, qwords, g_in_b);
-    if (g_in_a != g_in_b)
+    if (!sure && g_in_a != g_in_b)
         return false;                           // some of it went behind the camera
     size_t v = 0;
     int low[4] = {1 << 20, 1 << 20, 1 << 20, 1 << 20}, high[4] = {-(1 << 20), -(1 << 20), -(1 << 20), -(1 << 20)};
@@ -220,6 +222,94 @@ static void half(const uint32_t *a, const uint32_t *b, uint32_t *to, uint32_t qw
         }
     });
 }
+
+// What is left, vertex by vertex. A triangle that the edge of the picture cuts is
+// another polygon in each picture, so its packet has no pair, but its own corners
+// are still there: the same point of the texture, not far away. The points that the
+// cut made, outside the picture, go as the others did.
+struct Corner {
+    float s, t;
+    int x, y;
+    uint32_t z;                                 // as whole numbers of its register
+    uint32_t at, st;                            // where it is in the data, and its texture's point
+    int reg;
+    bool drawn;
+};
+template <class Each> static void corners(const uint32_t *p, uint32_t qwords, Each each)
+{
+    uint32_t st = 0;
+    bool have = false;
+    walk(p, qwords, [&](int reg, uint32_t at) {
+        if (reg == 2) {
+            st = at;
+            have = true;
+        } else if (reg == 4 || reg == 5) {
+            const float q = have ? as_float(p[st + 2]) : 0;
+            Corner c = {0, 0, (int)(p[at] & 0xFFFF), (int)(p[at + 1] & 0xFFFF), reg == 4 ? p[at + 2] >> 4 & 0xFFFFFF : p[at + 2],
+                        at, st, reg, q > 0};
+            if (q > 0) {
+                c.s = as_float(p[st]) / q;
+                c.t = as_float(p[st + 1]) / q;
+                c.drawn = fabsf(c.s) < 4096 && fabsf(c.t) < 4096;
+            }
+            each(c);
+        }
+    });
+}
+class Points {
+public:
+    void clear() { m_wanted.assign(1 << 16, 0); m_old.clear(); }
+    void want(const Corner &c)
+    {
+        // Its cell and those that it is almost in.
+        for (int k = 0; k < 4; k++)
+            m_wanted[slot(cell(c.s + (k & 1 ? kSame : -kSame)), cell(c.t + (k & 2 ? kSame : -kSame)))] = 1;
+    }
+    void had(const Corner &c)
+    {
+        const uint32_t k = slot(cell(c.s), cell(c.t));
+        if (m_wanted[k])
+            m_old[k].push_back(c);
+    }
+    // The one it was, if there is no doubt.
+    const Corner *was(const Corner &c) const
+    {
+        const Corner *best = nullptr;
+        int first = kReach, second = 1 << 20;
+        uint32_t seen[4];
+        for (int k = 0; k < 4; k++) {
+            seen[k] = slot(cell(c.s + (k & 1 ? kSame : -kSame)), cell(c.t + (k & 2 ? kSame : -kSame)));
+            if (std::find(seen, seen + k, seen[k]) != seen + k)
+                continue;
+            const auto it = m_old.find(seen[k]);
+            if (it == m_old.end())
+                continue;
+            for (const Corner &o : it->second) {
+                if (fabsf(o.s - c.s) > kSame || fabsf(o.t - c.t) > kSame || o.reg != c.reg)
+                    continue;
+                const int d = std::max(abs(o.x - c.x), abs(o.y - c.y));
+                if (best && o.x == best->x && o.y == best->y)
+                    continue;                   // the same place: another triangle's, or another pass
+                if (d < first) {
+                    second = best ? first : second;
+                    first = d;
+                    best = &o;
+                } else {
+                    second = std::min(second, d);
+                }
+            }
+        }
+        return best && first * 2 <= second ? best : nullptr;
+    }
+
+private:
+    static constexpr float kSame = 0.0005f;
+    enum { kReach = 64 * 16 };
+    static int cell(float v) { return (int)floorf(v * 256); }
+    static uint32_t slot(int s, int t) { return ((uint32_t)s * 0x9E3779B1u ^ (uint32_t)t * 0x85EBCA77u) >> 16; }
+    std::vector<uint8_t> m_wanted;
+    std::unordered_map<uint32_t, std::vector<Corner>> m_old;
+};
 
 // Where each place of the new picture went. The game draws many things in
 // several passes, one exactly over the other, and the depths must go on being
@@ -350,7 +440,7 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
     }
     share(n, [&](uint32_t k) {
         const Part &p = b.part[k];
-        ok[k] = pair[k] >= 0 && near(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, p.qwords);
+        ok[k] = pair[k] >= 0 && near(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, p.qwords, exact[k]);
     });
     for (uint32_t k = 0; k < n; k++) {
         const Part &p = b.part[k];
@@ -373,6 +463,65 @@ bool smooth_between(Frame &was, Frame &now, std::vector<uint32_t> &mid)
             half(was.data.data() + a.part[pair[k]].at, now.data.data() + p.at, mid.data() + p.at, p.qwords, exact[k]);
         }
     });
+    static Points points;
+    points.clear();
+    bool cut = false;
+    for (uint32_t k = 0; k < n; k++)
+        if (!ok[k])
+            corners(now.data.data() + b.part[k].at, b.part[k].qwords, [&](const Corner &c) {
+                if (c.drawn) {
+                    points.want(c);
+                    cut = true;
+                }
+            });
+    if (cut)
+        for (const Part &p : a.part)
+            corners(was.data.data() + p.at, p.qwords, [&](const Corner &c) {
+                if (c.drawn)
+                    points.had(c);
+            });
+    int followed = 0;
+    share(cut ? n : 0, [&](uint32_t k) {
+        if (ok[k])
+            return;
+        const Part &p = b.part[k];
+        static thread_local std::vector<std::pair<Corner, const Corner *>> all;
+        all.clear();
+        int known = 0, dx = 0, dy = 0;
+        int64_t dz = 0;
+        corners(now.data.data() + p.at, p.qwords, [&](const Corner &c) {
+            const Corner *o = c.drawn ? points.was(c) : nullptr;
+            all.push_back({c, o});
+            if (o) {
+                known++;
+                dx += o->x - c.x;
+                dy += o->y - c.y;
+                dz += (int64_t)o->z - c.z;
+            }
+        });
+        if (known < 2 || known * 5 < (int)all.size() * 2)
+            return;
+        for (const auto &v : all) {
+            const Corner &c = v.first;
+            const Corner *o = v.second;
+            uint32_t *to = mid.data() + p.at + c.at;
+            const int x = c.x + (o ? o->x - c.x : dx / known) / 2, y = c.y + (o ? o->y - c.y : dy / known) / 2;
+            const int64_t z = (int64_t)c.z + (o ? (int64_t)o->z - c.z : dz / known) / 2, most = c.reg == 4 ? 0xFFFFFF : 0xFFFFFFFFll;
+            to[0] = (to[0] & 0xFFFF0000) | (uint32_t)std::min(std::max(x, 0), 0xFFFF);
+            to[1] = (to[1] & 0xFFFF0000) | (uint32_t)std::min(std::max(y, 0), 0xFFFF);
+            const uint32_t depth = (uint32_t)std::min(std::max(z, (int64_t)0), most);
+            to[2] = c.reg == 4 ? depth << 4 : depth;
+        }
+        ok[k] = 2;
+    });
+    if (tell) {
+        int left = 0;
+        for (uint32_t k = 0; k < n; k++) {
+            followed += ok[k] == 2 ? (int)b.part[k].qwords : 0;
+            left += ok[k] ? 0 : (int)b.part[k].qwords;
+        }
+        log("smooth: %d quadwords followed by their corners, %d not at all", followed, left);
+    }
     static Places places;
     places.clear(now.data.size() / 12);
     for (int sure = 1; sure >= 0; sure--)
