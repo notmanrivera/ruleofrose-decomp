@@ -908,7 +908,7 @@ extern "C" int frameFuncFadeFog(TskFrameFunc *self)
     return 1;
 }
 
-extern "C" int func_001F3D90()
+int TskFrameFunc::execType18()
 {
     return 1;
 }
