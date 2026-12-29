@@ -767,7 +767,7 @@ int TskFrameFunc::execType17()
     return 1;
 }
 
-extern "C" int msgManClearMenuHoldFlags()
+int TskFrameFunc::execType22()
 {
     if (g_gamMan.chkSysFlg(4)) {
         g_gamMan.unsetSysFlg2(0x800);
