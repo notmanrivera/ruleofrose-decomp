@@ -1915,3 +1915,5 @@ date	tool	version	file	function	start	end	compiles	seconds	exact	landed	false_po
 2026-12-29 16:45	Triborg	d34882f861	sdk/libgraph/graph018	sceGsExecStoreImage	47	26	1501	4338	0	0	0	600.0 min, stale 0
 2026-12-29 16:46	Triborg	d34882f861	mw/i3d	i3dEqualMatrixQuadwords	9	9	4	5	0	0	0	600.0 min, stale 0
 2026-12-29 16:49	Triborg	d34882f861	sdk/libmpeg/mpc	_getRef0	3	3	1501	196	0	0	0	600.0 min, stale 0
+2026-12-29 17:03	Triborg	d34882f861	sdk/libgraph/graph003	sceGsSetDefDispEnv	70	68	1501	782	0	0	0	600.0 min, stale 0
+2026-12-29 17:11	Triborg	d34882f861	sdk/libcdvd/cdvd000	sceCdLayerSearchFile	4	0	97	165	1	0	1	600.0 min, stale 0
