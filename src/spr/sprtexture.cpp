@@ -29,15 +29,15 @@ extern BedMemory g_bedMemory;
 // Sprite tables of the menu file: picture cells, key frames, tracks and the
 // sprites they make up (mnu/mnucommon.h).
 int g_sprClearBlackRgba[4] = { 0, 0, 0, 0 };
-int D_00299960[4] = { 0, 0, 0, 40 };
+int g_sprFaintBlackRgba[4] = { 0, 0, 0, 40 };
 int g_sprDimBlackRgba[4] = { 0, 0, 0, 112 };
-int D_00299980[4] = { 0, 0, 0, 128 };
+int g_sprOpaqueBlackRgba[4] = { 0, 0, 0, 128 };
 int g_sprOpaqueWhiteRgba[4] = { 128, 128, 128, 128 };
 int g_menuOpaqueWhiteRgba[4] = { 128, 128, 128, 128 };
 int g_sprClearWhiteRgba[4] = { 128, 128, 128, 0 };
 int g_sprDimWhiteRgba[4] = { 128, 128, 128, 40 };
 int *g_itemSelColorPtr = 0;
-MnuSprCell D_002999D8[] = {
+MnuSprCell s_sprTexCells[] = {
     { -98, 0x0, 0x0, 0x100, 0x100 },
     { -98, 0x0, 0x0, 0x2000, 0x400 },
     { -98, 0x0, 0x0, 0x2000, 0x300 },
@@ -78,7 +78,7 @@ MnuSpriteTrack D_00299B58[] = {
 
 int s_texBlackClearRgba[4] = { 0, 0, 0, 0 };
 int s_texBlackOpaqueRgba[4] = { 0, 0, 0, 128 };
-MnuRpkInitEnt D_00299B90[] = {
+MnuRpkInitEnt s_sprTexInitEnts[] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 480000 }, s_sprTexPrimaryTracks },
     { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 480000 }, D_00299B40 },
     { 2, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 6400, 480000 }, D_00299B58 },
@@ -676,8 +676,8 @@ extern "C" void cineScoSetup(S2dCineSco *cine)
 
     rpk = &cine->m_rpk;
     cine->m_system = MagSystem::m_current_system;
-    rpk->m_tbl = D_002999D8;
-    mnuRpkInitSprites(rpk, D_00299B90);
+    rpk->m_tbl = s_sprTexCells;
+    mnuRpkInitSprites(rpk, s_sprTexInitEnts);
     rpk->m_active = 1;
 }
 

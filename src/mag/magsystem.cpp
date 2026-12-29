@@ -595,7 +595,7 @@ void MagSystem::start()
 }
 
 // 0x00117EC0
-void MagSystem::func_00117EC0()
+void MagSystem::clearSepia()
 {
     m_scene.m_sepiaOn = 0;
 }
@@ -1642,7 +1642,7 @@ int MagSystem::getPcState()
     case 2:
     case 3:
     case 4:
-        r = pc->func_0011E080();
+        r = pc->getMoveState();
         break;
     case 14:
         r = 9;

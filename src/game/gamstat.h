@@ -73,7 +73,7 @@ struct GamSaveVFchr2 {
 extern BedMemory g_bedMemory;
 extern MagScene D_006FBD80;
 extern GamTaskMan g_gamTaskMan;
-extern SctMap D_007811AC;
+extern SctMap g_gamSctMap;
 extern SctLayer D_007811B4[4];
 extern int g_gamCheckSolidsCount;
 extern const char *g_gameBuildRevStr;

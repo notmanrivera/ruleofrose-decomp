@@ -83,7 +83,7 @@ public:
     void initSceneState();
     void func_00117DFC();
     void start();
-    void func_00117EC0();
+    void clearSepia();
     void term();
     void setLightSet(int theA, int theB, int theC, int theD, int theE, int theF, int theG);
     void addLight(unsigned int theType, int theA, float *theColor0, float *theColor1);

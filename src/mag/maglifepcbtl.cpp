@@ -31,7 +31,7 @@ extern "C" void ror_assert(const char *, int, const char *);
 float vecDistXZ(const float *, const float *);
 void vecDirToRot(float *theDir, float *theRot);
 
-extern const char *D_00298228[4][5][3];
+extern const char *s_pcAttackComboMotions[4][5][3];
 extern const char D_002EC8B0[];
 extern const PairF s_pcAttackFramesDefault;
 extern const PairF s_pcAttackFramesStomp;
@@ -320,7 +320,7 @@ extern "C" const char *pcGetAttackMotion(MagLifePC *pc, unsigned int theWeapon, 
     if (theWeapon == 1 && pcGetBullets(pc) <= 0) {
         return D_002ECB18;
     }
-    return D_00298228[theWeapon][theHeight][theCombo];
+    return s_pcAttackComboMotions[theWeapon][theHeight][theCombo];
 }
 
 INCLUDE_RODATA("asm/nonmatchings/mag/maglifepcbtl", D_002ECAD8);

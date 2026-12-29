@@ -904,7 +904,7 @@ extern "C" int emyManGetKind(EmyManager *self, unsigned int oid)
     return ((int (*)(char *))entry->m_pfn)((char *)enemy + entry->m_delta);
 }
 
-extern "C" void func_00163C24(EmyManager *self, int oid)
+extern "C" void emyManSetHitSide(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy != 0) {
@@ -912,7 +912,7 @@ extern "C" void func_00163C24(EmyManager *self, int oid)
     }
 }
 
-extern "C" void func_00163C50(EmyManager *self, int oid)
+extern "C" void emyManClearHitSide(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy != 0) {
@@ -1058,7 +1058,7 @@ extern "C" int emyManGetHfmRideSide(EmyManager *self, int oid)
     return ((HfmMain *)enemy)->m_rideSide;
 }
 
-extern "C" int func_00163FF4(EmyManager *self, int oid)
+extern "C" int emyManIsClrHide(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy == 0) {

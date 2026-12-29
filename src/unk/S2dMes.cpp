@@ -58,13 +58,13 @@ extern "C" void s2dMesSetup(S2dMes *);
 
 // Sprite tables of the menu file: picture cells, key frames, tracks and the
 // sprites they make up (mnu/mnucommon.h).
-MnuRpkEntry D_0029A340[] = {
+MnuRpkEntry s_mesRpkEntries[] = {
     { 1, "wait.tm2", "smic01_tcc", 0, 1, 0 },
     { 2, "wait2.tm2", "smic02_tcc", 0, 1, 0 },
     { -1, "", "", 0, 0, 0 },
 };
 
-MnuSprCell D_0029A388[] = {
+MnuSprCell s_mesCells[] = {
     { -1, 0x0, 0x0, 0x100, 0x100 },
     { 1, 0x0, 0x0, 0x200, 0x200 },
     { 1, 0x200, 0x0, 0x200, 0x200 },
@@ -399,9 +399,9 @@ MnuSpriteTrack D_0029B7C0[] = {
     { -1, -1, 0 },
 };
 
-int D_0029B7D8[4] = { 255, 0, 0, 0 };
-int D_0029B7E8[4] = { 255, 0, 0, 128 };
-MnuRpkInitEnt D_0029B7F8[] = {
+int s_mesClearRedRgba[4] = { 255, 0, 0, 0 };
+int s_mesOpaqueRedRgba[4] = { 255, 0, 0, 128 };
+MnuRpkInitEnt s_mesInitEnts[] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 524288 }, s_mesIconPrimaryTracks },
     { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B690 },
     { 2, 0, 0, 0, 0, 1, 0, 0, 0, { 0, 0, 524288 }, D_0029B6D0 },
@@ -474,7 +474,7 @@ extern "C" void s2dMesLoad(S2dMes *mes)
     SprTexture *sprTex;
 
     sprTex = (SprTexture *)&mes->m_rpk.m_loader;
-    sprTexStartLoad(sprTex, D_0029A340, "data/mnurpk/s2dman.rpk");
+    sprTexStartLoad(sprTex, s_mesRpkEntries, "data/mnurpk/s2dman.rpk");
     do {
 
     } while (sprTexStep(sprTex) == 0);
@@ -590,8 +590,8 @@ extern "C" void s2dMesSetup(S2dMes *mes)
 
     rpk = &mes->m_rpk;
     mes->m_system = MagSystem::m_current_system;
-    rpk->m_tbl = D_0029A388;
-    mnuRpkInitSprites(rpk, D_0029B7F8);
+    rpk->m_tbl = s_mesCells;
+    mnuRpkInitSprites(rpk, s_mesInitEnts);
     rpk->m_active = 1;
     mes->m_fadeFrames = 0x1E;
 }

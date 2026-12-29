@@ -687,7 +687,7 @@ extern "C" void gamLoadChapterAudio(GamMan *, int);
 extern "C" void gamLoadChapter(GamMan *self, int chapter)
 {
     MagSystem *system = reinterpret_cast<MagSystem *>(&g_magSystem);
-    system->func_00117EC0();
+    system->clearSepia();
     GamSndMan *sound = self->getGamSnd();
     gamSndCloseBank(sound, 0xC);
     gamSndCloseBank(sound, 0x1F);

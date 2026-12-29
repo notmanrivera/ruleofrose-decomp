@@ -38,12 +38,12 @@ extern "C" int movieIsOver(RxMpegPlayer *);
 
 // Sprite tables of the menu file: picture cells, key frames, tracks and the
 // sprites they make up (mnu/mnucommon.h).
-MnuRpkEntry D_0029BCF8[] = {
+MnuRpkEntry s_loadingManRpkEntries[] = {
     { 0, "loading.tm2", "sm00_tcc", 0, 1, 0 },
     { -1, "", "", 0, 0, 0 },
 };
 
-MnuSprCell D_0029BD28[] = {
+MnuSprCell s_loadingManCells[] = {
     { -1, 0x0, 0x0, 0x100, 0x100 },
     { 0, 0x0, 0x0, 0x1000, 0x400 },
     { 0, 0x0, 0x400, 0x1000, 0x400 },
@@ -78,9 +78,9 @@ MnuSpriteTrack D_0029BED8[] = {
     { -1, -1, 0 },
 };
 
-int D_0029BEF0[4] = { 255, 0, 0, 0 };
-int D_0029BF00[4] = { 255, 0, 0, 128 };
-MnuRpkInitEnt D_0029BF10[] = {
+int s_loadingManClearRedRgba[4] = { 255, 0, 0, 0 };
+int s_loadingManOpaqueRedRgba[4] = { 255, 0, 0, 128 };
+MnuRpkInitEnt s_loadingManInitEnts[] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 32752 }, s_loadingManIdleTracks },
     { 1, 0, 0, 0, 0, 1, 0, 0, 0, { 512, 5920, 524288 }, D_0029BED8 },
     { -1, 0, 0, 0, 0, 1, 0, 1, 0, { 0, 0, 0 }, s_loadingManIdleTracks },
@@ -130,7 +130,7 @@ int S2dMan::isOpen()
 void S2dMan::loadRpk()
 {
     SprTexture *loader = &m_rpk.m_loader;
-    sprTexStartLoad(loader, D_0029BCF8, "data/mnurpk/s2dman.rpk");
+    sprTexStartLoad(loader, s_loadingManRpkEntries, "data/mnurpk/s2dman.rpk");
     do {
 
     } while (sprTexStep(loader) == 0);
@@ -270,8 +270,8 @@ extern "C" void s2dManSetup(S2dMan *man)
 {
     MnuRpk *rpk = &man->m_rpk;
     man->m_system = MagSystem::m_current_system;
-    rpk->m_tbl = D_0029BD28;
-    mnuRpkInitSprites(rpk, D_0029BF10);
+    rpk->m_tbl = s_loadingManCells;
+    mnuRpkInitSprites(rpk, s_loadingManInitEnts);
     rpk->m_active = 1;
 }
 

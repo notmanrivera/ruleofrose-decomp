@@ -799,13 +799,13 @@ extern "C" int gamFindPath(GamMan *self, int theLayer, int theStart, int theEnd,
     memset(start, 0, sizeof(start));
     memset(end, 0, sizeof(end));
 
-    start[theLayer] = mapCell(&D_007811AC, theLayer, theStart);
-    end[theLayer] = mapCell(&D_007811AC, theLayer, theEnd);
+    start[theLayer] = mapCell(&g_gamSctMap, theLayer, theStart);
+    end[theLayer] = mapCell(&g_gamSctMap, theLayer, theEnd);
     req.m_startCells = start;
     req.m_endCells = end;
     req.m_index = theLayer;
     req.m_outPath = thePath;
-    pathLen = sctSearchPath(&D_007811AC, &req);
+    pathLen = sctSearchPath(&g_gamSctMap, &req);
     if (pathLen != 0) {
         pathLen = thePath->m_num;
     }

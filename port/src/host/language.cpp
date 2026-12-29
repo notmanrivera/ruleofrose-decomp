@@ -302,7 +302,7 @@ void pair_script(const Bytes &a, const Bytes &b)
 void pair_numbers(const Bytes &elf, const Language &to)
 {
     enum { TEXTS = 468 };
-    static const uint32_t kTable = 0x298FE8;                // D_00298FE8
+    static const uint32_t kTable = 0x298FE8;                // g_msgSystemTextTable
     const uint32_t head = word(elf, 28), offset = word(elf, head + 4), base = word(elf, head + 8);
     const std::string mark = std::string("-- ") + to.table + " --";
     const auto found = std::search(elf.begin(), elf.end(), mark.begin(), mark.end());

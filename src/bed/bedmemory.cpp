@@ -22,8 +22,8 @@ extern const char D_002E5500[];     // "(((int)thePtr)%4) == 0"
 
 // .bss, still in asm: the last block check and getInfo visited (for the
 // debugger).
-extern BEDMEMHEADER *D_00308244;
-extern BEDMEMHEADER *D_00308248;
+extern BEDMEMHEADER *g_bedMemLastScanned;
+extern BEDMEMHEADER *g_bedMemLastAlloc;
 
 INCLUDE_RODATA("asm/nonmatchings/bed/bedmemory", D_002E5340);
 
@@ -930,7 +930,7 @@ void BedMemory::free(void *thePtr)
 void BedMemory::check(int theMode)
 {
     int errcnt = 0;
-    for (BEDMEMHEADER *p = m_buffer; p != 0; D_00308244 = p, p = p->m_next) {
+    for (BEDMEMHEADER *p = m_buffer; p != 0; g_bedMemLastScanned = p, p = p->m_next) {
         if (theMode == 1 && p->m_flag != 0) {
             continue;
         }
@@ -1079,7 +1079,7 @@ void BedMemory::getInfo(BedMemoryInfo *theInfo, int)
 
 
         ASSERT(p != p->m_next);
-        D_00308248 = p;
+        g_bedMemLastAlloc = p;
     }
     if (theInfo != 0) {
         theInfo->m_size = m_size;

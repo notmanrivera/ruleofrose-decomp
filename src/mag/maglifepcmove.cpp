@@ -3,10 +3,10 @@
 #include "mag/magscene.h"
 #include "sdk/math.h"
 extern float g_pcMoveTargetYaw;
-extern const char *D_00297388[8];
+extern const char *s_pcWalkOctantMotions[8];
 extern const float s_pcWalkOctantAngles[8];
 extern float g_pcStrafeTargetYaw;
-extern const char *D_002973B0[8];
+extern const char *s_pcStrafeOctantMotions[8];
 extern const float s_pcStrafeOctantAngles[8];
 extern float D_006646B0;
 extern float g_pcStrafeYaw;
@@ -19,7 +19,7 @@ float vecLength(float *);
 extern DogModelHit g_pcWallSlideHit;
 extern int s_pcWallCollideHitInit;
 extern int s_pcWallCollideDbgAdded;
-extern DogVector D_00297350[3];
+extern DogVector s_pcWallSlideStripColors[3];
 extern const char D_002EA9E8[];
 extern "C" float pcGetMotionSpeed(MagLifePC *);
 extern const char D_002EA9F8[];
@@ -43,7 +43,7 @@ extern "C" int sceneAddStrip(MagScene *, int, int, int, int, int);
 void vecCross(float *, float *, float *);
 extern DogModelHit g_pcMoveSegHit;
 extern DogVector g_pcMoveDebugPts[4];
-extern DogVector D_00297310[3];
+extern DogVector s_pcSegHitStripColors[3];
 extern int s_pcWallSlideHitInit;
 extern int s_pcWallSlideDbgPtsInit;
 extern int s_pcWallSlideDbgAdded;
@@ -55,7 +55,7 @@ float vecDot(float *, float *);
 void vecDirToRot(float *, float *);
 extern const char D_002EAB88[];
 extern const char D_002EABC0[];
-extern const char *D_002973D0[];
+extern const char *s_pcTurnQuadMotions[];
 void vecTurnY(float *, float);
 extern "C" int pcPlayMotion(MagLifePC *, const char *, int, const char *, int, float);
 extern "C" void pcMoveBy(MagLifePC *, DogVector *, float, float);
@@ -65,12 +65,12 @@ extern const char D_002EAA58[];
 
 extern const char *g_pcUpperBodyBoneNames[];
 extern const char *g_pcBothArmBones[];
-extern int D_00297220[];
+extern int s_pcAttackMotionIds[];
 extern const char *s_pcRightHandBones[];
 
 extern "C" void pcPlayArmMotion(MagLifePC *pc)
 {
-    int motionId = D_00297220[pc->m_attack_stat];
+    int motionId = s_pcAttackMotionIds[pc->m_attack_stat];
     const char **tbl;
     if (pc->m_attack_stat == 4) {
         tbl = g_pcBothArmBones;
@@ -100,7 +100,7 @@ extern "C" void pcPlayHandMotion(MagLifePC *pc, int clearHand)
     pc->m_actor->playSubMotionByID(0, -1, s_pcRightHandBones);
 }
 
-int MagLifePC::func_0011E080()
+int MagLifePC::getMoveState()
 {
     switch (m_prev_move_input) {
     case 1:
@@ -202,7 +202,7 @@ extern "C" float pcSlideAlongWall(MagLifePC *self, DogVector *out, const DogVect
         if (initialized == 0) {
             s_pcWallSlideDbgAdded = 1;
             sceneAddLineStrip(self->m_scene, 2, (int)g_pcMoveDebugPts, 0x80FF8030U, 0);
-            sceneAddStrip(self->m_scene, 3, (int)g_pcMoveSegHit.m_tri, (int)D_00297310, 0, -1);
+            sceneAddStrip(self->m_scene, 3, (int)g_pcMoveSegHit.m_tri, (int)s_pcSegHitStripColors, 0, -1);
         }
     }
     return distance;
@@ -436,7 +436,7 @@ extern "C" float pcCheckMove(MagLifePC *self, DogVector *origin, DogVector *move
     }
     if (self->m_debug_draw != 0.0f && s_pcWallCollideDbgAdded == 0) {
         s_pcWallCollideDbgAdded = 1;
-        sceneAddStrip(self->m_scene, 3, (int)g_pcWallSlideHit.m_tri, (int)D_00297350, 0, -1);
+        sceneAddStrip(self->m_scene, 3, (int)g_pcWallSlideHit.m_tri, (int)s_pcWallSlideStripColors, 0, -1);
     }
     return collideDist;
 }
@@ -813,7 +813,7 @@ extern "C" int pcQuickTurn(MagLifePC *self, BedPad *pad)
         }
         actorOctant = ((actorOctant + 1) / 2) & 7;
         int index = (targetOctant - actorOctant) & 7;
-        const char *motion = D_00297388[index];
+        const char *motion = s_pcWalkOctantMotions[index];
         float ppp = g_pcMoveTargetYaw - s_pcWalkOctantAngles[index];
         if (ppp < -DOG_PI) {
             ppp += DOG_PI2;
@@ -914,7 +914,7 @@ extern "C" int pcAimMove(MagLifePC *self, const BedPad *pad)
         }
         actorOctant = ((actorOctant + 1) / 2) & 7;
         int index = (targetOctant - actorOctant) & 7;
-        const char *motion = D_002973B0[index];
+        const char *motion = s_pcStrafeOctantMotions[index];
         g_pcStrafeYaw = g_pcStrafeTargetYaw - s_pcStrafeOctantAngles[index];
         if (g_pcStrafeYaw < -DOG_PI) {
             g_pcStrafeYaw += DOG_PI2;
@@ -964,7 +964,7 @@ extern "C" int pcHeldMove(MagLifePC *self, BedPad *pad)
     if (!(actorOctant >= 0 && actorOctant < 8 * 2)) {
         ror_assert(D_002EA9C0, 0x761, D_002EABC0);
     }
-    pcPlayMotion(self, D_002973D0[(targetQuad - (actorOctant + 1) / 2) & 3], 5, 0, -1, 0.01666669361293316f);
+    pcPlayMotion(self, s_pcTurnQuadMotions[(targetQuad - (actorOctant + 1) / 2) & 3], 5, 0, -1, 0.01666669361293316f);
     return 1;
 }
 

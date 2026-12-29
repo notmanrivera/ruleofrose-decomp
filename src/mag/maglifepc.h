@@ -350,7 +350,7 @@ struct MagLifePC : public MagLifeControlChara {
     // Slot 16, MagLifePC's own.
     virtual void vfunc16(BedPad *thePad) asm("MagLifePC__vfunc_16");
 
-    int func_0011E080();
+    int getMoveState();
     void pcSetParam(int theID, float theValue) asm("pcSetParam");
     void func_0012CDB0();           // mag/maglifepceff.cpp: ASSERT(0) stubs
     void func_0012CDDC();

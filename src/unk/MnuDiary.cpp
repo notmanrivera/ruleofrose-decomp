@@ -56,8 +56,8 @@ extern "C" int mnuStockCheckFlag(MnuStock *, int, int);
 extern "C" void mnuStockShowItemText(MnuStock *, GamItem *);
 extern int g_sprClearWhiteRgba[], g_menuOpaqueWhiteRgba[];
 extern "C" char D_002F8228[];
-extern int D_002A42C0;
-extern char *D_002A42E0;
+extern int s_stockRowNameColor;
+extern char *s_stockHiddenSmellStr;
 extern char s_stockDescColor[];
 inline void *operator new(unsigned int, void *mem) { return mem; }
 
@@ -1140,7 +1140,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83D0);
 INCLUDE_RODATA("asm/nonmatchings/unk/MnuDiary", D_002F83E0);
 
 extern int g_sprClearWhiteRgba[], g_menuOpaqueWhiteRgba[];
-extern MnuRpkEntry D_0029C430[];
+extern MnuRpkEntry s_stockRpkEntries[];
 extern "C" void sprTexStartLoad(SprTexture *, MnuRpkEntry *, const char *);
 extern "C" int sprTexStep(SprTexture *);
 extern "C" void mnuStockInitSprites(MnuStock *);
@@ -1187,7 +1187,7 @@ extern "C" int mnuStockRun(MnuStock *self, BedPad *pad)
         break;
     }
     case 1:
-        sprTexStartLoad(&self->m_rpk.m_loader, D_0029C430, "data/mnurpk/mnustock.rpk");
+        sprTexStartLoad(&self->m_rpk.m_loader, s_stockRpkEntries, "data/mnurpk/mnustock.rpk");
         self->m_state = 2;
         break;
     case 2: {
@@ -1400,8 +1400,8 @@ extern "C" int mnuStockCanScroll(MnuStock *self, int dir)
     return 0;
 }
 
-extern GamUnq200 D_002A4300 __attribute__((aligned(8)));
-extern GamItem D_002A42F0;
+extern GamUnq200 s_stockItemChangeUnq __attribute__((aligned(8)));
+extern GamItem s_stockItemChangeSlot;
 extern char D_002F8470[];
 extern int g_sprClearWhiteRgba[], g_menuOpaqueWhiteRgba[];
 extern "C" int mnuStockGetScrollBarY(int, int, int);
@@ -1425,9 +1425,9 @@ extern "C" void mnuStockReadStore(MnuStock *self, int category)
     int menu = 1;
     int scroll = 3;
 
-    GamItem *item = &D_002A42F0;
+    GamItem *item = &s_stockItemChangeSlot;
     typedef GamUnq200 GamUnq200A8 __attribute__((aligned(8)));
-    GamUnq200A8 *unq = (GamUnq200A8 *)&D_002A4300;
+    GamUnq200A8 *unq = (GamUnq200A8 *)&s_stockItemChangeUnq;
     strcpy(unq->m_common.m_nameEng, "Item Change");
     strcpy(unq->m_common.m_nameJpn, "----------------");
     strcpy(unq->m_text, "\x83\x41\x83\x43\x83\x65\x83\x80\x97\x93\x82\xA9\x82\xE7\xBD\xC4\xAF\xB8\x82\xD6\x88\xDA\x93\xAE\x82\xB7\x82\xE9");
@@ -1809,15 +1809,15 @@ extern "C" void mnuStockRefresh(MnuStock *self, int skipRefresh)
     return mnuStockReadStore(self, 0);
 }
 
-extern char D_0029C508[];
-extern MnuRpkInitEnt D_002A3298[];
+extern char s_stockCells[];
+extern MnuRpkInitEnt s_stockInitEnts[];
 extern MnuMotionTrack s_stockRowMotionTracks[];
 extern "C" void mnuStockInitIcons(MnuStock *);
 extern "C" void mnuStockInitSprites(MnuStock *self)
 {
     MnuRpk *rpk = &self->m_rpk;
-    rpk->m_tbl = D_0029C508;
-    mnuRpkInitSprites(rpk, D_002A3298);
+    rpk->m_tbl = s_stockCells;
+    mnuRpkInitSprites(rpk, s_stockInitEnts);
     rpk->m_spareMin = 0x69;
     rpk->m_spareMax = 0x89;
     rpk->m_spareCur = 0x69;
@@ -2073,7 +2073,7 @@ static inline void stockSprPos(MnuRpk *rpk, int sprNo, const MnuFixedVec3 *pos)
     rpk->m_sprTbl[sprNo].m_basePos[2] = pos->z;
 }
 extern int g_sprDimWhiteRgba[];
-extern int D_002A2E18[], s_stockDimWhiteRgba[], s_stockOpaqueWhiteRgba[];
+extern int s_stockFadeClearWhiteRgba[], s_stockDimWhiteRgba[], s_stockOpaqueWhiteRgba[];
 extern float s_stockSwapOutVel[], s_stockSwapOutAccel[], D_002A31E8[], D_002A31F8[];
 extern char D_002F84C0[];               // "spr/sprman.h"
 extern char D_002F84D0[];               // "m_objWorkIndexNo"
@@ -2252,7 +2252,7 @@ extern "C" void mnuStockShowRowName(MnuStock *self, int sprNo, int rowIdx)
 {
     char *str = 0;
     MnuRpk *rpk = &self->m_rpk;
-    rpk->m_sprTbl[sprNo].m_color = &D_002A42C0;
+    rpk->m_sprTbl[sprNo].m_color = &s_stockRowNameColor;
     if (rowIdx < self->m_listCount) {
         if (rowIdx == 0) {
             str = (char *)self->m_stockItems[0]->m_unq;
@@ -2328,7 +2328,7 @@ extern "C" char *mnuStockGetSmellName(MnuStock *arg0, int uid)
     if (unqCheckFlag(base, smellUid, 4) != 0) {
         unqGetValue(base, smellUid, 0xC, &name);
     } else {
-        name = D_002A42E0;
+        name = s_stockHiddenSmellStr;
     }
     if (name == 0) {
         name = " ";
@@ -2633,7 +2633,7 @@ extern "C" int mnuStockRunList(MnuStock *self, BedPad *pad)
                 stockSprCopy(rpk, self->m_swapSpr, 0x22);
                 sprSetAccelMove(rpk, self->m_swapSpr, 5, s_stockSwapOutVel, s_stockSwapOutAccel);
                 stockSprFadeOut(rpk, self->m_swapSpr, 5);
-                sprSetColorFade(rpk, self->m_swapSpr, 2, 5, s_stockOpaqueWhiteRgba, D_002A2E18);
+                sprSetColorFade(rpk, self->m_swapSpr, 2, 5, s_stockOpaqueWhiteRgba, s_stockFadeClearWhiteRgba);
                 stockSprType(rpk, self->m_nameSprs[stockAt(cursor, row)], 0);
                 stockSprRgba(rpk, self->m_nameSprs[stockAt(cursor, row)], 0x80, 0x80, 0x80, 0x28);
                 stockSprType(rpk, self->m_countSprs[stockAt(cursor, row)], 0);

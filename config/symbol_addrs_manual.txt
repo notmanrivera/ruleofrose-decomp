@@ -366,7 +366,7 @@ setUser__8DogModelPCf = 0x0011618C; // type:func size:0x58
 // dog/dogtexinfo.cpp (DogTexInfo follows the file name; method names are
 // ours)
 getTexInfo__10DogTexInfoi = 0x001161E4; // type:func size:0x88
-func_0011626C__10DogTexInfoiii = 0x0011626C; // type:func size:0x10
+setTint__10DogTexInfoiii = 0x0011626C; // type:func size:0x10
 clear__10DogTexInfo = 0x0011627C; // type:func size:0x30
 create__10DogTexInfoi = 0x001162AC; // type:func size:0x130
 find__10DogTexInfoPCc = 0x001163DC; // type:func size:0x90
@@ -449,7 +449,7 @@ addLight__8MagSceneii = 0x0013FE64; // type:func
 // mag/maglifepcmove.cpp: a MagLifePC method (MagSystem calls it on the
 // scene's player, +0x2ADC0 of MagScene, whose termWorld__9MagLifePC
 // mag/magscene2 calls on the same address).
-func_0011E080__9MagLifePC = 0x0011E080; // type:func
+getMoveState__9MagLifePC = 0x0011E080; // type:func
 // mag/maglifeman.cpp: MagLifeManager, the pool of the scene's life objects
 // (MagScene owns one at +0x2330). The class name is original
 // (MagLife0::attached takes a MagLifeManager); MagLifePod, m_life_buf and
@@ -489,7 +489,7 @@ setDisplay384__9MagSystem = 0x00117D14; // type:func size:0xB4
 initSceneState__9MagSystem = 0x00117DC8; // type:func size:0x34
 func_00117DFC__9MagSystem = 0x00117DFC; // type:func size:0x1C
 start__9MagSystem = 0x00117E18; // type:func size:0xA8
-func_00117EC0__9MagSystem = 0x00117EC0; // type:func size:0x10
+clearSepia__9MagSystem = 0x00117EC0; // type:func size:0x10
 term__9MagSystem = 0x00117ED0; // type:func size:0xB0
 setLightSet__9MagSystemiiiiiii = 0x00117F80; // type:func size:0x44
 addLight__9MagSystemUiiPfT3 = 0x00117FC4; // type:func size:0x128
@@ -6579,3 +6579,106 @@ _copyRefImage = 0x00256C28; // type:func size:0xC0
 _sceMpegLumaFunctions = 0x002DDF88; // size:0x20
 _sceMpegChromaFunctions = 0x002DDFA8; // size:0x20
 _sceMpegStreamTypes = 0x002DDEE8; // size:0xA0
+
+
+// Functions named for what they do (Hydrogen, read by the coordinator).
+emyManSetHitSide = 0x00163C24; // type:func
+emyManClearHitSide = 0x00163C50; // type:func
+emyManIsClrHide = 0x00163FF4; // type:func
+utlIsClrHide = 0x00103F68; // type:func
+
+// More globals named for what the code does with them (Hydrogen, read by the coordinator).
+s_pcMotionStates = 0x002961E0;
+s_pcAttackHeightNames = 0x00297148;
+s_pcAttackMotionIds = 0x00297220;
+s_pcSegHitStripColors = 0x00297310;
+s_pcWallSlideStripColors = 0x00297350;
+s_pcWalkOctantMotions = 0x00297388;
+s_pcStrafeOctantMotions = 0x002973B0;
+s_pcTurnQuadMotions = 0x002973D0;
+s_bwnSitMotionStates = 0x00297418;
+s_pcWeaponTable = 0x00298178;
+s_pcAttackComboMotions = 0x00298228;
+s_sceneFontFileNames = 0x00298B80;
+s_scenePortraitFrustum = 0x00298C40;
+s_sceneMapTexFrustum = 0x00298C78;
+s_sceneShadowFrustum = 0x00298CB0;
+s_sceneShadowCamUp = 0x00298CF0;
+s_blobShadowUvQuad = 0x00298D40;
+s_norComboMotionIds = 0x00298DD8;
+s_movieMpegWork = 0x00298F20;
+g_msgSystemTextTable = 0x00298FE8;
+s_mcdIconPaths = 0x002998C0;
+s_mcdIconFileSizes = 0x002998E0;
+s_mcdSlotFilePatterns = 0x002998F0;
+s_mcdDummyIconPaths = 0x00299928;
+s_mcdDummySavePath = 0x00299938;
+s_mcdIconSysAmbient = 0x00299940;
+g_sprFaintBlackRgba = 0x00299960;
+g_sprOpaqueBlackRgba = 0x00299980;
+s_sprTexCells = 0x002999D8;
+s_sprTexInitEnts = 0x00299B90;
+s_bgOverlayCells = 0x00299D20;
+s_bgOverlayInitEnts = 0x00299FE0;
+s_mesRpkEntries = 0x0029A340;
+s_mesCells = 0x0029A388;
+s_mesClearRedRgba = 0x0029B7D8;
+s_mesOpaqueRedRgba = 0x0029B7E8;
+s_mesInitEnts = 0x0029B7F8;
+s_loadingManRpkEntries = 0x0029BCF8;
+s_loadingManCells = 0x0029BD28;
+s_loadingManClearRedRgba = 0x0029BEF0;
+s_loadingManOpaqueRedRgba = 0x0029BF00;
+s_loadingManInitEnts = 0x0029BF10;
+s_pbookEntries = 0x0029C0F8;
+s_stockRpkEntries = 0x0029C430;
+s_stockCells = 0x0029C508;
+s_stockFadeClearWhiteRgba = 0x002A2E18;
+s_stockInitEnts = 0x002A3298;
+s_stockRowNameColor = 0x002A42C0;
+s_stockHiddenSmellStr = 0x002A42E0;
+s_stockItemChangeSlot = 0x002A42F0;
+s_stockItemChangeUnq = 0x002A4300;
+s_svldRpkEntries = 0x002A4530;
+s_svldCells = 0x002A45C0;
+s_svldInitEnts = 0x002A64E0;
+s_svldSlotPalRect = 0x002A7460;
+s_titleRpkEntries = 0x002A7798;
+s_titleCells = 0x002A7858;
+s_titleInitEnts = 0x002A80C0;
+s_titleLogoDurations = 0x002A8418;
+s_optMenuRpkEntries = 0x002A87E8;
+s_optMenuCells = 0x002A8848;
+s_optMenuInitEnts = 0x002AAD70;
+s_boardRpkEntries = 0x002ABAD8;
+s_boardCells = 0x002ABB08;
+s_boardInitEnts = 0x002ABCE8;
+s_boardTexPath = 0x002AC4E0;
+s_mnuNowRpkEntries = 0x002AC788;
+s_mnuNowCells = 0x002AC7B8;
+s_mnuNowInitEnts = 0x002AC980;
+s_mnuItemCells = 0x002ACB10;
+s_findPtRpkEntries = 0x002B8430;
+s_findPtCells = 0x002B8460;
+s_findPtInitEnts = 0x002B8530;
+s_itemLookRpkEntries = 0x002B8598;
+s_itemLookInitEnts = 0x002B8740;
+s_itemLookCells = 0x002B8810;
+s_selLangRpkEntries = 0x002B89E0;
+s_selLangCells = 0x002B8A10;
+s_selLangInitEnts = 0x002B8BF0;
+s_selLangPrompts = 0x002B8C90;
+g_mainThreadId = 0x002D8FF8;
+g_scrSyscallTable = 0x002D90F8;
+g_scrOpcodeTable = 0x002D9958;
+g_scrSpecialOpTable = 0x002D9A58;
+g_scrCopOneOpTable = 0x002D9B08;
+s_dbgJumpChapters = 0x002DB2F8;
+g_bedMemLastScanned = 0x00308244;
+g_bedMemLastAlloc = 0x00308248;
+g_bedPadDmaBuf = 0x00308280;
+s_utlBtlRandSeed = 0x00308484;
+g_gamSctMap = 0x007811AC;
+g_scrVarBufAPtr = 0x007B4910;
+g_scrStackBasePtr = 0x007B4914;
+g_dbgEventEntries = 0x007B4EC8;

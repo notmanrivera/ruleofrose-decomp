@@ -124,7 +124,7 @@ extern "C" int mnuItemCheckFlag(MnuItemView *, int, int);
 extern "C" void mnuItemDimOthers(MnuItem *, int);
 extern "C" void sprSetTrackAndMotion(MnuRpk *, int, int, int);
 extern "C" void sprHide(MnuRpk *, int);
-extern int D_002ACB10;
+extern int s_mnuItemCells;
 extern MnuRpkInitEnt g_itemInitEntries[];
 extern "C" void mnuNowInitSprites(MnuNow *);
 extern "C" int mnuNowStepSprites(MnuNow *, int);
@@ -213,25 +213,25 @@ static inline int *sysFlags_F130()
 {
     return (int *)g_scrMan.m_varBufB;
 }
-extern int D_002A8848;
-extern int D_002AAD70;
-extern int D_002A7858;
-extern int D_002A80C0;
-extern int D_002ABB08;
-extern int D_002ABCE8;
-extern int D_002AC7B8;
-extern int D_002AC980;
+extern int s_optMenuCells;
+extern int s_optMenuInitEnts;
+extern int s_titleCells;
+extern int s_titleInitEnts;
+extern int s_boardCells;
+extern int s_boardInitEnts;
+extern int s_mnuNowCells;
+extern int s_mnuNowInitEnts;
 extern int D_006FE04C;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 extern "C" int mnuItemOpen(MnuItem *);
 extern const char D_002F9248[];
 extern const char D_002F9268[];
 extern const char D_002F9278[];
-extern int D_002A7798;
-extern MnuRpkEntry D_002A87E8[];
-extern MnuRpkEntry D_002ABAD8[];
-extern char D_002AC4E0[0x80];
-extern int D_002AC788;
+extern int s_titleRpkEntries;
+extern MnuRpkEntry s_optMenuRpkEntries[];
+extern MnuRpkEntry s_boardRpkEntries[];
+extern char s_boardTexPath[0x80];
+extern int s_mnuNowRpkEntries;
 extern MnuSpriteTrack s_mnuItemEmptyTracks[];
 extern MnuSpriteTrack s_mnuItemDefaultTracks[];
 extern int D_007812AC;
@@ -594,7 +594,7 @@ extern "C" void mnuTitleLoad(MnuTitle *self)
 {
     unsigned char *loader = (unsigned char *)&self->m_rpk.m_loader;
 
-    sprTexStartLoad((SprTexture *)loader, (MnuRpkEntry *)&D_002A7798, (const char *)((int) "data/mnurpk/mnutitle.rpk"));
+    sprTexStartLoad((SprTexture *)loader, (MnuRpkEntry *)&s_titleRpkEntries, (const char *)((int) "data/mnurpk/mnutitle.rpk"));
     do {
 
     } while (sprTexStep((SprTexture *)loader) == 0);
@@ -643,8 +643,8 @@ extern "C" void mnuTitleInitSprites(MnuTitle *self)
     MnuRpk *rpk = &self->m_rpk;
 
     self->m_sys = (int)MagSystem::m_current_system;
-    rpk->m_tbl = &D_002A7858;
-    mnuRpkInitSprites((MnuRpk *)rpk, (MnuRpkInitEnt *)&D_002A80C0);
+    rpk->m_tbl = &s_titleCells;
+    mnuRpkInitSprites((MnuRpk *)rpk, (MnuRpkInitEnt *)&s_titleInitEnts);
     rpk->m_active = 1;
 }
 
@@ -713,7 +713,7 @@ static inline void titleMovieFlag(int on)
 extern "C" void sndStartFadeIn(SndMan *, int);
 extern "C" void sndStartFadeOut(SndMan *, int);
 extern int s_titleLogoSprIds[];
-extern int D_002A8418[];
+extern int s_titleLogoDurations[];
 extern "C" int movieStart(RxMpegPlayer *);
 static inline void titleRate(int rate) { MagSystem::m_v_rate = rate; }
 
@@ -781,7 +781,7 @@ extern "C" int titleRunLogos(MnuTitle *self, const BedPad *pad)
         break;
     case 5:
         self->m_timer++;
-        if (self->m_timer >= D_002A8418[self->m_logoIdx]) {
+        if (self->m_timer >= s_titleLogoDurations[self->m_logoIdx]) {
             requestFadeOut(&((MagSystem *)self->m_sys)->m_scene, 7, 7, 0);
             self->m_timer = 0;
             self->m_subStep = 6;
@@ -1787,7 +1787,7 @@ extern "C" int mnuOptRun(MnuOpt *self, const BedPad *pad)
         // fall through
     }
     case 1:
-        sprTexStartLoad(&self->m_rpk.m_loader, D_002A87E8, "data/mnurpk/mnuopt.rpk");
+        sprTexStartLoad(&self->m_rpk.m_loader, s_optMenuRpkEntries, "data/mnurpk/mnuopt.rpk");
         self->m_step0 = 2;
         break;
     case 2:
@@ -1871,8 +1871,8 @@ extern "C" void mnuOptInitSprites(MnuOpt *self)
     int five = 5;
     MnuRpk *rpk = &self->m_rpk;
     self->m_sys = (int)MagSystem::m_current_system;
-    rpk->m_tbl = &D_002A8848;
-    mnuRpkInitSprites((MnuRpk *)rpk, (MnuRpkInitEnt *)&D_002AAD70);
+    rpk->m_tbl = &s_optMenuCells;
+    mnuRpkInitSprites((MnuRpk *)rpk, (MnuRpkInitEnt *)&s_optMenuInitEnts);
     self->m_cursor[0] = 0;
     self->m_cursor[2] = five;
     self->m_cursor[3] = five;
@@ -3017,12 +3017,12 @@ extern "C" int mnuBoardRun(MnuBoard *board, const BedPad *input)
         // fall through
     case 1: {
         register const char *suffix PS2_REG("$16") = ".tm2";
-        register char *filename PS2_REG("$17") = D_002AC4E0;
+        register char *filename PS2_REG("$17") = s_boardTexPath;
         self->m_skipClose = 0;
         self->m_step0 = 2;
         strcpy(filename, mnuBoardGetFile(self->m_boardId));
         strcpy(strlen(filename) + filename, suffix);
-        sprTexStartLoadMode(&self->m_rpk.m_loader, D_002ABAD8, "data/mnurpk/mnuboard.rpk", 1);
+        sprTexStartLoadMode(&self->m_rpk.m_loader, s_boardRpkEntries, "data/mnurpk/mnuboard.rpk", 1);
         break;
     }
     case 2:
@@ -3112,8 +3112,8 @@ extern "C" void mnuBoardInitSprites(MnuBoard *self)
     MnuRpk *rpk = &self->m_rpk;
 
     self->m_sys = (int)MagSystem::m_current_system;
-    rpk->m_tbl = &D_002ABB08;
-    mnuRpkInitSprites((MnuRpk *)rpk, (MnuRpkInitEnt *)&D_002ABCE8);
+    rpk->m_tbl = &s_boardCells;
+    mnuRpkInitSprites((MnuRpk *)rpk, (MnuRpkInitEnt *)&s_boardInitEnts);
     self->m_cursor[0] = 0;
     rpk->m_active = 1;
 }
@@ -3509,7 +3509,7 @@ extern "C" void mnuNowLoad(MnuNow *self)
 {
     unsigned char *loader = (unsigned char *)&self->m_rpk.m_loader;
 
-    sprTexStartLoad((SprTexture *)loader, (MnuRpkEntry *)&D_002AC788, (const char *)((int) "data/mnurpk/mnunow.rpk"));
+    sprTexStartLoad((SprTexture *)loader, (MnuRpkEntry *)&s_mnuNowRpkEntries, (const char *)((int) "data/mnurpk/mnunow.rpk"));
     do {
 
     } while (sprTexStep((SprTexture *)loader) == 0);
@@ -3624,8 +3624,8 @@ extern "C" void mnuNowInitSprites(MnuNow *self)
     MnuRpk *rpk = &self->m_rpk;
 
     self->m_sys = (int)MagSystem::m_current_system;
-    rpk->m_tbl = &D_002AC7B8;
-    mnuRpkInitSprites((MnuRpk *)rpk, (MnuRpkInitEnt *)&D_002AC980);
+    rpk->m_tbl = &s_mnuNowCells;
+    mnuRpkInitSprites((MnuRpk *)rpk, (MnuRpkInitEnt *)&s_mnuNowInitEnts);
     rpk->m_active = 1;
 }
 
@@ -4542,7 +4542,7 @@ INCLUDE_RODATA("asm/nonmatchings/unk/001A6830", D_002FAEB0);
 extern "C" void mnuItemInitSprites(MnuItem *self)
 {
     MnuRpk *rpk = &self->m_rpk[0];
-    rpk->m_tbl = &D_002ACB10;
+    rpk->m_tbl = &s_mnuItemCells;
     int chapter = 1;
     gamQuery(&g_gamMan, 4, &chapter);
     for (int i = 0; g_itemInitEntries[i].m_id >= 0; i++) {
@@ -4598,9 +4598,9 @@ extern "C" int mnuItemIsTarget(MnuItem *self, int slot)
     return uid == (*(unsigned short *)&D_007A34CE);
 }
 
-extern int D_002B8460[];
-extern MnuRpkInitEnt D_002B8530[];
-extern MnuRpkEntry D_002B8430[];
+extern int s_findPtCells[];
+extern MnuRpkInitEnt s_findPtInitEnts[];
+extern MnuRpkEntry s_findPtRpkEntries[];
 
 static inline unsigned int *itemFlagWords() { return ((MagGameFlags *)g_scrMan.m_varBufB)->m_words; }
 static inline int itemFlagOn(unsigned int no)
@@ -4660,7 +4660,7 @@ extern "C" int mnuItemRun(MnuItem *self, BedPad *pad)
         loader->m_texInfo = (DogTexInfo *)self->m_param;
         mnuItemRefresh(self, 0);
         if (gameFlagOn(40)) {
-            sprTexStartLoadMode(loader, D_002B8430, "data/mnurpk/findpt.rpk", 1);
+            sprTexStartLoadMode(loader, s_findPtRpkEntries, "data/mnurpk/findpt.rpk", 1);
             self->m_phase = 2;
         } else {
             self->m_phase = 3;
@@ -4672,8 +4672,8 @@ extern "C" int mnuItemRun(MnuItem *self, BedPad *pad)
         MnuRpk *rpk = &self->m_rpk[1];
         if (sprTexStep(&self->m_rpk[1].m_loader) != 0) {
             self->m_phase = 4;
-            rpk->m_tbl = D_002B8460;
-            mnuRpkInitSprites(rpk, D_002B8530);
+            rpk->m_tbl = s_findPtCells;
+            mnuRpkInitSprites(rpk, s_findPtInitEnts);
             rpk->m_active = 1;
             self->m_phase = 3;
         }

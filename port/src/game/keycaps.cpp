@@ -24,7 +24,7 @@ static unsigned char s_sheet[ROR_SCREENS][SIDE * SIDE];     // with each screen'
 static bool s_made[ROR_SCREENS];
 
 struct Cell { short x, y, w, h; unsigned short button; };
-static const Cell kCells[] = {      // D_0029A388[69..78], unk/S2dMes.cpp
+static const Cell kCells[] = {      // s_mesCells[69..78], unk/S2dMes.cpp
     {24, 0, 24, 24, 0x2000}, {72, 0, 24, 24, 0x4000}, {48, 0, 24, 24, 0x1000}, {0, 0, 24, 24, 0x8000},
     {42, 24, 32, 24, 0x0008}, {0, 24, 32, 24, 0x0001},
     {0, 49, 29, 24, 0x0800}, {59, 49, 27, 24, 0x0200}, {29, 49, 30, 24, 0x0400}, {86, 49, 30, 24, 0x0100},

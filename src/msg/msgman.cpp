@@ -246,7 +246,7 @@ extern MagScene D_006FBD80;
 extern MsgNameEnt s_msgCommandTable[];
 extern int g_msgLangMode;
 extern char D_002F71F0[];
-extern const char *D_00298FE8[];
+extern const char *g_msgSystemTextTable[];
 
 
 
@@ -305,7 +305,7 @@ extern "C" const char *msgGetText(unsigned int theN)
 {
     const char *text = 0;
     if (theN < 468) {
-        text = D_00298FE8[theN];
+        text = g_msgSystemTextTable[theN];
     }
 #ifdef ROR_ENHANCE
     text = ror_text(text);

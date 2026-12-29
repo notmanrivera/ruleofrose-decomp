@@ -7,10 +7,10 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 
-extern const char *D_002998C0[];
+extern const char *s_mcdIconPaths[];
 extern const char *s_mcdIconFileNames[];
-extern int D_002998E0[];
-extern const char *D_002998F0[];
+extern int s_mcdIconFileSizes[];
+extern const char *s_mcdSlotFilePatterns[];
 extern BedMemory g_bedMemory;
 extern const char *s_mcdIconPackPath;
 extern const char D_002F7728[];
@@ -1834,7 +1834,7 @@ extern "C" int mcdWrite(McdMan *self)
 
 extern const char D_002F7450[] ALIGNED(8);
 extern const char D_002F7868[] ALIGNED(8);
-extern float D_00299940[4] ALIGNED(8);
+extern float s_mcdIconSysAmbient[4] ALIGNED(8);
 
 extern "C" void mcdMakeIconSys(McdMan *self)
 {
@@ -1863,7 +1863,7 @@ extern "C" void mcdMakeIconSys(McdMan *self)
     memcpy(self->m_iconSys.BgColor, colors, sizeof(colors));
     memcpy(self->m_iconSys.LightDir, lightDir, sizeof(lightDir));
     memcpy(self->m_iconSys.LightColor, lightCol, sizeof(lightCol));
-    memcpy(self->m_iconSys.Ambient, D_00299940, sizeof(self->m_iconSys.Ambient));
+    memcpy(self->m_iconSys.Ambient, s_mcdIconSysAmbient, sizeof(self->m_iconSys.Ambient));
     memcpy(self->m_iconSys.FnameView, D_002F7450, 11);
     memcpy(self->m_iconSys.FnameCopy, D_002F7450, 11);
     memcpy(self->m_iconSys.FnameDel, D_002F7450, 11);
@@ -1954,8 +1954,8 @@ extern "C" int mcdMakeSaveDir(McdMan *self)
         self->m_status = 1;
         self->m_subStep = 10;
         self->m_step = 0;
-        mcd_setPath(self, D_002998C0[self->m_loopIdx]);
-        switch (mcdCheckFile(self, s_mcdIconFileNames[self->m_loopIdx], D_002998E0[self->m_loopIdx])) {
+        mcd_setPath(self, s_mcdIconPaths[self->m_loopIdx]);
+        switch (mcdCheckFile(self, s_mcdIconFileNames[self->m_loopIdx], s_mcdIconFileSizes[self->m_loopIdx])) {
         case 0:
             self->m_openMode = 0x203;
             break;
@@ -2168,7 +2168,7 @@ extern "C" int mcdMakeSaveDir(McdMan *self)
         self->m_status = 1;
         self->m_subStep = 220;
         mcdMakeSlotPath(self, self->m_loopIdx, self->m_path);
-        switch (mcdCheckFile(self, D_002998F0[self->m_loopIdx], 0x3000)) {
+        switch (mcdCheckFile(self, s_mcdSlotFilePatterns[self->m_loopIdx], 0x3000)) {
         case 0:
             self->m_openMode = 0x203;
             break;
@@ -2489,8 +2489,8 @@ INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F78D8);
 
 INCLUDE_RODATA("asm/nonmatchings/mcd/mcdman", D_002F78F8);
 
-extern const char *D_00299928[];
-extern const char *D_00299938;
+extern const char *s_mcdDummyIconPaths[];
+extern const char *s_mcdDummySavePath;
 
 extern "C" int mcdFillCard(McdMan *self)
 {
@@ -2529,7 +2529,7 @@ extern "C" int mcdFillCard(McdMan *self)
         self->m_status = 1;
         self->m_subStep = 10;
         self->m_step = 0;
-        mcd_setPath(self, D_00299928[self->m_loopIdx]);
+        mcd_setPath(self, s_mcdDummyIconPaths[self->m_loopIdx]);
         self->m_openMode = 0x203;
         break;
     case 10:
@@ -2663,7 +2663,7 @@ extern "C" int mcdFillCard(McdMan *self)
         if (self->m_free < 2) {
             self->m_subStep = 161;
         }
-        mcd_setPath(self, D_00299938);
+        mcd_setPath(self, s_mcdDummySavePath);
         self->m_openMode = 0x203;
         self->m_subStep = 140;
         break;

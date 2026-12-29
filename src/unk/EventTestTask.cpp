@@ -24,7 +24,7 @@ extern const unsigned char s_dbgEmptyByte[];
 extern unsigned char D_007B4E08[];
 extern unsigned char D_007B4E28[];
 extern char D_007B4E48[];
-extern EventEntry64 D_007B4EC8[0x28];
+extern EventEntry64 g_dbgEventEntries[0x28];
 extern int g_dbgEntryTimers[0x28];
 extern int g_dbgEntryAlpha[0x28];
 extern int D_007A3208;
@@ -48,7 +48,7 @@ extern "C" void __13EventTestTask(EventTestTask *self)
     D_007B4E08[0] = s_dbgEmptyByte[0];
     D_007B4E28[0] = s_dbgEmptyByte[0];
     for (i = 0; i < 0x28; i++) {
-        D_007B4EC8[i].unk00[0] = s_dbgEmptyByte[0];
+        g_dbgEventEntries[i].unk00[0] = s_dbgEmptyByte[0];
         g_dbgEntryTimers[i] = 0;
     }
     self->m_rightHoldFrames = 0;
@@ -306,7 +306,7 @@ extern "C" void func_00217CAC(EventTestTask *self, int scrollTop, int pageSize, 
 extern "C" int dbgMoveCursor(EventTestTask *self, int itemCount, int pageSize);
 extern int D_007A3210;
 extern int g_dbgSepiaOff;
-extern int D_002DB2F8[];
+extern int s_dbgJumpChapters[];
 extern int D_006FE038;
 // The release build keeps the debug text but not the drawing of it.
 static inline void dbgPrint(const char *) {}
@@ -505,7 +505,7 @@ extern "C" void dbgMenu(EventTestTask *self)
         dbgPrint("Chapter 12");
         dbgDrawCursor(self, 0x3C);
         if ((padRepeatU(pad1) >> BEDPAD_BIT_CROSS) & 1) {
-            gamRequestJump(&g_gamMan, 1, -1, -1, D_002DB2F8[self->m_cursor], (int)0xCCCCCCCC);
+            gamRequestJump(&g_gamMan, 1, -1, -1, s_dbgJumpChapters[self->m_cursor], (int)0xCCCCCCCC);
             g_eventTestPageMode = 0;
         } else if ((padRepeatU(pad1) >> BEDPAD_BIT_CIRCLE) & 1) {
             self->m_menuMode = 0;

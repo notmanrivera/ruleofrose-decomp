@@ -16,8 +16,8 @@
 extern const char D_002E56C8[];
 
 // scePad2 DMA buffers, one per port; 64-byte aligned (see the assert).
-extern unsigned char D_00308280[2][0x100];
-#define zDmaBuf D_00308280
+extern unsigned char g_bedPadDmaBuf[2][0x100];
+#define zDmaBuf g_bedPadDmaBuf
 
 // 0x00101AEC
 BedPad::~BedPad()

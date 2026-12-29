@@ -405,8 +405,8 @@ int emyManHasHitPose(EmyManager *self, int id);
 void emyManSetNoBite(EmyManager *self, int id, int val);
 int emyManWasHit(EmyManager *self, int id);
 int emyManSetHfmHold(EmyManager *self, int id, int val);
-void func_00163C24(EmyManager *self, int id);
-void func_00163C50(EmyManager *self, int id);
+void emyManSetHitSide(EmyManager *self, int id);
+void emyManClearHitSide(EmyManager *self, int id);
 int emyManGetMaxHp(EmyManager *self, int id);
 int emyManGetSectaNo(EmyManager *self, int id);
 void emyManPause(EmyManager *self, int id, int arg2);
@@ -416,7 +416,7 @@ void emyManCutHoldTimer(EmyManager *self, int id, int arg2);
 int emyManGetHfmHold(EmyManager *self, int id);
 int emyManGetNorGrabSide(EmyManager *self, int id);
 int emyManGetHfmRideSide(EmyManager *self, int id);
-int func_00163FF4(EmyManager *self, int id);
+int emyManIsClrHide(EmyManager *self, int id);
 void emyManDropWeapon(EmyManager *self, int id);
 }
 
@@ -448,9 +448,9 @@ extern "C" int emyManWasHit(EmyManager *self, int id);
 
 extern "C" int emyManSetHfmHold(EmyManager *self, int id, int val);
 
-extern "C" void func_00163C24(EmyManager *self, int id);
+extern "C" void emyManSetHitSide(EmyManager *self, int id);
 
-extern "C" void func_00163C50(EmyManager *self, int id);
+extern "C" void emyManClearHitSide(EmyManager *self, int id);
 
 extern "C" int emyManGetMaxHp(EmyManager *self, int id);
 
@@ -470,7 +470,7 @@ extern "C" int emyManGetNorGrabSide(EmyManager *self, int id);
 
 extern "C" int emyManGetHfmRideSide(EmyManager *self, int id);
 
-extern "C" int func_00163FF4(EmyManager *self, int id);
+extern "C" int emyManIsClrHide(EmyManager *self, int id);
 
 extern "C" void emyManDropWeapon(EmyManager *self, int id);
 

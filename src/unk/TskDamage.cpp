@@ -106,9 +106,9 @@ extern "C" void damageCtor(TskDamage *self, int theOid, void *theArg1, int *theA
     float ang = atan2f(pos[0] - from[0], pos[2] - from[2]);
     if (ABS(wrapPi(rot[1] - ang)) < 3.14159265358979323846 / 2) {
         part = 1;
-        func_00163C50(&g_emyManager, self->m_oid);
+        emyManClearHitSide(&g_emyManager, self->m_oid);
     } else {
-        func_00163C24(&g_emyManager, self->m_oid);
+        emyManSetHitSide(&g_emyManager, self->m_oid);
     }
     self->m_damage = damagePickByMotion(self, theArg2[2], &part);
     if (self->m_damage == 0) {
@@ -341,7 +341,7 @@ checkHit:
             manager = &g_emyManager;
             power = 0x46;
 clear:
-            func_00163C50(manager, self->m_oid);
+            emyManClearHitSide(manager, self->m_oid);
             return power;
         }
         if (hit == 33 || hit == 42 || hit == 43 || hit == 44 ||
@@ -351,7 +351,7 @@ clear:
             manager = &g_emyManager;
             power = 0x3C;
 mark:
-            func_00163C24(manager, self->m_oid);
+            emyManSetHitSide(manager, self->m_oid);
             return power;
         }
         power = 0;

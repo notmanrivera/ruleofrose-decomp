@@ -49,9 +49,9 @@ extern "C" int gamMakeSave(GamMan *, void *);
 extern "C" int gamReadSave(GamMan *, void *);
 extern "C" void assertFailed(const char *, int, const char *);
 extern "C" int mnuMcdGetFileNum(MnuMcd *);
-extern int D_002A4530;
-extern int D_002A45C0;
-extern MnuRpkInitEnt D_002A64E0[];
+extern int s_svldRpkEntries;
+extern int s_svldCells;
+extern MnuRpkInitEnt s_svldInitEnts[];
 extern int _9MagSystem$m_current_system;
 extern const char D_002F9118[];
 extern const char D_002F9120[];
@@ -426,7 +426,7 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F91F8);
 
 extern "C" void mnuSvldLoadPack(MnuSvld *self)
 {
-    sprTexStartLoad(&self->m_rpk.m_loader, (MnuRpkEntry *)&D_002A4530, "data/mnurpk/mnusvld.rpk");
+    sprTexStartLoad(&self->m_rpk.m_loader, (MnuRpkEntry *)&s_svldRpkEntries, "data/mnurpk/mnusvld.rpk");
     do {
     } while (sprTexStep(&self->m_rpk.m_loader) == 0);
 }
@@ -762,8 +762,8 @@ extern "C" void mnuSvldInitSprites(MnuSvld *self)
 {
     MnuRpk *rpk = &self->m_rpk;
     self->m_sys = _9MagSystem$m_current_system;
-    rpk->setTbl(&D_002A45C0);
-    mnuRpkInitSprites(rpk, D_002A64E0);
+    rpk->setTbl(&s_svldCells);
+    mnuRpkInitSprites(rpk, s_svldInitEnts);
     int isLoad = self->m_isLoad;
     if (isLoad != 0) {
         if (isLoad == 1) {
@@ -976,7 +976,7 @@ INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F93E0);
 
 INCLUDE_RODATA("asm/nonmatchings/mnu/mnusvld", D_002F93F0);
 
-extern int D_002A7460;
+extern int s_svldSlotPalRect;
 struct SvldTimeText {
     char m_text[6];
 };
@@ -993,7 +993,7 @@ static inline void svldSprText(MnuRpk *rpk, int sprIdx, char *text)
 extern "C" void mnuSvldShowRow(MnuSvld *self, int row, int slot)
 {
     MnuRpk *rpk = &self->m_rpk;
-    svldSprPalette(rpk, row + 0x29, (unsigned int *)&D_002A7460);
+    svldSprPalette(rpk, row + 0x29, (unsigned int *)&s_svldSlotPalRect);
     if (slot < 0xC) {
         unsigned int chapter = self->m_slots[slot].m_chapter;
         if (chapter >= 0xD) {

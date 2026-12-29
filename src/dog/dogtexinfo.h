@@ -36,7 +36,7 @@ public:
     int m_tint_b;                    // +0x1C: each TM2 (loadPack)
 
     tag_I3dTexInfo_s *getTexInfo(int theN);
-    void func_0011626C(int theA, int theB, int theC);
+    void setTint(int theA, int theB, int theC);
     void clear();
     void create(int theMax);
     int find(const char *theName);

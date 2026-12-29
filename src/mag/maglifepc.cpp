@@ -70,7 +70,7 @@ struct MagPCSubMode {
     long long m_words[2];
 };
 
-extern MagLifeMotionState D_002961E0[];
+extern MagLifeMotionState s_pcMotionStates[];
 extern int D_00297140;
 extern int s_pcFootstepSounds;
 extern const char D_002E9F28[];
@@ -980,7 +980,7 @@ MagLifePC::MagLifePC()
       m_debug_draw(0.0f),
       m_weapon(0)
 {
-    setMotionStateTable(D_002961E0);
+    setMotionStateTable(s_pcMotionStates);
     m_frame = -1;
     m_no = -1;
     m_forward_cos = cosf(5.0f * DOG_PI / 180.0f);

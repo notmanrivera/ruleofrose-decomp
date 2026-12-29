@@ -171,7 +171,7 @@ struct FontTextureNames {
 extern const CommonTextureNames s_sceneCommonTexNames;
 extern const FontTextureNames s_sceneFontTexNames;
 int fileExists(const char *theName);
-extern const char *D_00298B80[];
+extern const char *s_sceneFontFileNames[];
 extern const char D_002EDC98[];
 extern const char D_002EDCC0[];
 extern const char D_002EDCF8[];
@@ -208,7 +208,7 @@ extern "C" int sceneLoadCommon(MagScene *self)
 
     BedPfh pfh_head(req.m_buf);
     (pfh_head.getFileOffset(0) == 2048 ? (void)0 : ror_assert(ASSERT_FILE, 0x11B, D_002EDC70));
-    i = pfh_head.getIndex(D_00298B80[0]);
+    i = pfh_head.getIndex(s_sceneFontFileNames[0]);
     (i != -1 ? (void)0 : ror_assert(ASSERT_FILE, 0x12E, D_002EDC98));
 
     int filelen = pfh_head.getFileSize(i);

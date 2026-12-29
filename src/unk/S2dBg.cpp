@@ -48,7 +48,7 @@ MnuRpkEntry g_bgRpkEntries[] = {
     { -1, "", "", 0, 0, 0 },
 };
 
-MnuSprCell D_00299D20[] = {
+MnuSprCell s_bgOverlayCells[] = {
     { 0, 0x0, 0x0, 0x2000, 0x1C00 },
     { 1, 0x0, 0x0, 0x2000, 0x1C00 },
     { 2, 0x0, 0x0, 0x2000, 0x1C00 },
@@ -121,7 +121,7 @@ MnuSpriteTrack D_00299FC8[] = {
     { -1, -1, 0 },
 };
 
-MnuRpkInitEnt D_00299FE0[] = {
+MnuRpkInitEnt s_bgOverlayInitEnts[] = {
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 32000 }, D_00299F38 },
     { 1, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 32000 }, D_00299F50 },
     { 2, 0, 0, 0, 0, 0, 0, 0, 0, { 0, 0, 32000 }, D_00299F68 },
@@ -314,8 +314,8 @@ extern "C" int s2dBgStepLoad(S2dBg *bg)
     case 4:
         rpk = &bg->m_rpk;
         if (sprTexStep((SprTexture *)&bg->m_rpk.m_loader) != 0) {
-            rpk->m_tbl = D_00299D20;
-            mnuRpkInitSprites(rpk, D_00299FE0);
+            rpk->m_tbl = s_bgOverlayCells;
+            mnuRpkInitSprites(rpk, s_bgOverlayInitEnts);
             rpk->m_active = 1;
             bg->m_loadState = 5U;
         }

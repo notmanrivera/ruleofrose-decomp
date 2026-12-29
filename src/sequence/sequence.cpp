@@ -761,8 +761,8 @@ extern "C" void scrRestart(ScrMan *scrMan)
 #include "game/gamflags.h"
 #include "game/gamstat.h"
 #include "sdk/string.h"
-extern char *D_007B4910;
-extern char *D_007B4914;
+extern char *g_scrVarBufAPtr;
+extern char *g_scrStackBasePtr;
 extern ScrVmRegs g_scrSavedArgs[];
 extern int g_scrStackPool;
 extern int g_scrStackUsed;
@@ -814,8 +814,8 @@ extern "C" void scrSetup(ScrMan *self)
     self->m_slotBase[1] = 0;
     self->m_slotBase[2] = 0;
     self->m_padDC14[0] = 0;
-    D_007B4910 = self->m_varBufA;
-    D_007B4914 = (char *)((ScrStack *)g_scrStackPool + 8);
+    g_scrVarBufAPtr = self->m_varBufA;
+    g_scrStackBasePtr = (char *)((ScrStack *)g_scrStackPool + 8);
     memset(self->m_varBufB, 0, 0x800);
     scrClearVars(self);
     float var9Float = 100.0f;

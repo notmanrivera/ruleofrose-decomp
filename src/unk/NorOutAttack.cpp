@@ -15,7 +15,7 @@
 #include "unk/WrdSrv.h"
 #include "unk/MagLifeWindowDebug.h"
 extern const int s_norComboLengths[];
-extern int *D_00298DD8[];
+extern int *s_norComboMotionIds[];
 
 extern MagScene D_006FBD80;
 
@@ -101,7 +101,7 @@ extern "C" int norNextBlow(NorMain *self)
         }
         self->m_comboStep = 0;
     }
-    return D_00298DD8[self->m_comboPhase][self->m_comboStep];
+    return s_norComboMotionIds[self->m_comboPhase][self->m_comboStep];
 }
 
 void NorOutAttack::enter()

@@ -9,10 +9,10 @@ extern const char D_00301710[];
 extern ScrBlock80 g_scrSlotSavedRegs[];
 extern ScrSlotTable g_scrSlotTables[];
 extern ScrVmRegs g_scrSavedArgs[];
-extern int (*D_002D90F8[])(int, int, int, int, int, int);
+extern int (*g_scrSyscallTable[])(int, int, int, int, int, int);
 extern int g_scrNextStackSlot;
-extern int (*D_002D9958[64])(unsigned, unsigned, unsigned, unsigned);
-extern int (*D_002D9A58[64])(unsigned, unsigned, unsigned, unsigned);
+extern int (*g_scrOpcodeTable[64])(unsigned, unsigned, unsigned, unsigned);
+extern int (*g_scrSpecialOpTable[64])(unsigned, unsigned, unsigned, unsigned);
 extern ScrBlock780 *g_scrSlotStacks[];
 extern int D_007A3210;
 extern ScrCtxNode *g_scrCurCtxNode;
@@ -859,7 +859,7 @@ extern "C" void func_00210D34(void) {
 }
 
 typedef void (*Cop1Func210D3C)(unsigned int, unsigned int, unsigned int, unsigned int);
-extern Cop1Func210D3C D_002D9B08[];
+extern Cop1Func210D3C g_scrCopOneOpTable[];
 extern "C" void vmOpCop1(int rs, int rt, int offset, unsigned int insn)
 {
     if ((insn & 0xFE000000U) == 0x46000000U) {
@@ -867,7 +867,7 @@ extern "C" void vmOpCop1(int rs, int rt, int offset, unsigned int insn)
         unsigned int ft = (insn >> 16) & 0x1F;
         unsigned int fs = (insn >> 11) & 0x1F;
         unsigned int fd = (insn >> 6) & 0x1F;
-        D_002D9B08[insn & 0x3F](fs, ft, fd, fmt);
+        g_scrCopOneOpTable[insn & 0x3F](fs, ft, fd, fmt);
         return;
     }
     switch (insn & 0xFFE00000U) {
@@ -2039,13 +2039,13 @@ extern "C" int vmRun(int pcInt)
                 unsigned rt = (insn >> 16) & 31;
                 unsigned rd = (insn >> 11) & 31;
                 unsigned sh = (insn >> 6) & 31;
-                D_002D9A58[insn & 63](rs, rt, rd, sh);
+                g_scrSpecialOpTable[insn & 63](rs, rt, rd, sh);
             }
-        } else D_002D9958[op]((insn >> 21) & 31, (insn >> 16) & 31, insn & 65535, insn);
+        } else g_scrOpcodeTable[op]((insn >> 21) & 31, (insn >> 16) & 31, insn & 65535, insn);
         if (g_scrPendingTarget) {
             if ((unsigned)g_scrPendingTarget <= 0x815F) {
                 int *regs = (int *)&g_scrVmRegs;
-                regs[2] = D_002D90F8[((unsigned)(g_scrPendingTarget - 0x144) >> 6) & 65535](regs[4], regs[5], regs[6], regs[7], regs[8], regs[9]);
+                regs[2] = g_scrSyscallTable[((unsigned)(g_scrPendingTarget - 0x144) >> 6) & 65535](regs[4], regs[5], regs[6], regs[7], regs[8], regs[9]);
                 g_scrDelayBranchTarget = 0;
                 g_scrCurCtxNode->m_ctx.m_state = 1;
                 if (regs[2] != 0) {

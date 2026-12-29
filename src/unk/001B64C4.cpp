@@ -571,9 +571,9 @@ extern "C" void gamFadeOutIcon(GamMan *, int, int);
 extern "C" void gamSetMessageRect(GamMan *, const GamMsgRect *);
 extern "C" void gamShowMessage(GamMan *, const char *, int, int);
 extern "C" void gamCloseMessage(GamMan *);
-extern MnuRpkEntry D_002B8598[];
-extern MnuRpkInitEnt D_002B8740[];
-extern int D_002B8810[];
+extern MnuRpkEntry s_itemLookRpkEntries[];
+extern MnuRpkInitEnt s_itemLookInitEnts[];
+extern int s_itemLookCells[];
 extern char s_mnuBoardTexPathBuf[];
 static inline MagScene *sysScene(MagSystem *sys) { return &sys->m_scene; }
 static inline unsigned short padButton(const BedPad *pad, int bit) { return (pad->m_trigger >> bit) & 1; }
@@ -613,7 +613,7 @@ extern "C" int mnuItemRunLook(MnuItemView *self, const BedPad *pad)
         strcpy(s_mnuBoardTexPathBuf, mnuBoardGetFile(picture));
         addText(s_mnuBoardTexPathBuf, ".tm2");
         int next = 1;
-        sprTexStartLoadMode(loader, D_002B8598, "data/mnurpk/mnuboard.rpk", next);
+        sprTexStartLoadMode(loader, s_itemLookRpkEntries, "data/mnurpk/mnuboard.rpk", next);
         self->m_subState = next;
         gamCloseMessage(&g_gamMan);
         requestFadeOut(sysScene(&g_magSystem), 0xA, 7, 0);
@@ -630,8 +630,8 @@ extern "C" int mnuItemRunLook(MnuItemView *self, const BedPad *pad)
             gamSetIconPos(&g_gamMan, 2, 0x100, 0x180);
             gamFadeInIcon(&g_gamMan, 2, 0xA);
             self->m_subState = 2;
-            rpk->m_tbl = D_002B8810;
-            mnuRpkInitSprites(rpk, D_002B8740);
+            rpk->m_tbl = s_itemLookCells;
+            mnuRpkInitSprites(rpk, s_itemLookInitEnts);
             rpk->m_active = 1;
             rpk->m_sprTbl[0].m_vis10 = 2;
         }

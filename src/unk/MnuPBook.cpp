@@ -87,7 +87,7 @@ extern "C" void mnuBaseFree(int, int);
 // Translated mechanically from m2c drafts: only what matches byte for byte.
 struct PBookHeap;
 extern PBookHeap *g_pbookHeap;
-extern int D_0029C0F8;
+extern int s_pbookEntries;
 
 
 extern "C" void __6MnuMap(MnuMap *obj)
@@ -1105,7 +1105,7 @@ extern "C" void term__8MnuPBook(MnuPBook *self)
 
 extern "C" int pbookFind(MnuPBook *self, int itemId)
 {
-    for (self->m_info = (MnuPBookInfo *)&D_0029C0F8; self->m_info->m_itemId != -1; self->m_info++) {
+    for (self->m_info = (MnuPBookInfo *)&s_pbookEntries; self->m_info->m_itemId != -1; self->m_info++) {
         if (self->m_info->m_itemId == itemId) {
             break;
         }

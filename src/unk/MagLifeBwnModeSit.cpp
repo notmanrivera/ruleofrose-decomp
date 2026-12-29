@@ -16,7 +16,7 @@ extern "C" char _vt$18MagLifeBwnModePath[];
 extern "C" char _vt$18MagLifeBwnModeTurn[];
 extern "C" char _vt$18MagLifeBwnModeWall[];
 extern "C" char _vt$20MagLifeBwnModeRotate[];
-extern char D_00297418[];
+extern char s_bwnSitMotionStates[];
 
 
 void MagLifeBwn::setSitMode(int sitMode)
@@ -81,7 +81,7 @@ extern "C" void __10MagLifeBwn(MagLifeBwn *bwn)
     bwn->m_isDirty = 0;
     bwn->m_paused = 0;
     bwn->m_mode = 0;
-    return bwn->setMotionStateTable((MagLifeMotionState *)D_00297418);
+    return bwn->setMotionStateTable((MagLifeMotionState *)s_bwnSitMotionStates);
 }
 
 extern "C" int live__14MagLifeBwnModeR10MagLifeBwn(MagLifeBwnMode *modeObj, MagLifeBwn *bwn)

@@ -21,10 +21,10 @@ extern "C" int func_0011D790(MagLifePC *, int, int, int, int, float);
 extern "C" int pcPlayMotion(MagLifePC *, const char *, int, const char *, int, float);
 extern "C" void pcLoadWeaponMotions(MagLifePC *, int, int);
 
-extern PcWeaponInfo D_00298178[];
+extern PcWeaponInfo s_pcWeaponTable[];
 
 // Names of the attack heights, for a debug print; nothing reads them.
-const char *D_00297148[] = {
+const char *s_pcAttackHeightNames[] = {
     "ATK_HEIGHT_NORMAL",
     "ATK_HEIGHT_HI",
     "ATK_HEIGHT_LO",
@@ -227,7 +227,7 @@ extern "C" void pcUpdateWeapon(MagLifePC *pc)
     if (pc->m_actor != 0) {
         int wep = pcGetWeaponKind(pc, pcGetWeaponUid(pc));
         pc->m_weapon = wep;
-        if (pc->m_actor->getMotionNoByName(D_00298178[wep].m_motion) < 0) {
+        if (pc->m_actor->getMotionNoByName(s_pcWeaponTable[wep].m_motion) < 0) {
             pcLoadWeaponMotions(pc, s_weaponPack[pc->m_weapon], -1);
             pcPlayArmMotion(pc);
             if (pc->m_actor->m_motion_now.getMainMotionNo() <= 0) {

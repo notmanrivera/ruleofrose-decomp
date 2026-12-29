@@ -36,8 +36,8 @@ struct MagSceneQuad298C78 {
     float m_x1;
     float m_y1;
 };
-extern MagSceneQuad298C78 D_00298C40;
-extern MagSceneQuad298C78 D_00298C78;
+extern MagSceneQuad298C78 s_scenePortraitFrustum;
+extern MagSceneQuad298C78 s_sceneMapTexFrustum;
 struct MagSceneSortItem {
     DogActor *m_actor;
     int m_key;
@@ -131,7 +131,7 @@ extern "C" void sceneRenderActorToTex(MagScene *scene, I3dDraw *theDraw, DogActo
 
     float sinHalfFov = radius / dist;
     float tanHalfFov = sinHalfFov / sqrtf(1.0f - sinHalfFov * sinHalfFov);
-    MagSceneQuad298C78 *quadView = &D_00298C40;
+    MagSceneQuad298C78 *quadView = &s_scenePortraitFrustum;
     float quadDist = quadView->m_w;
     float halfExtent = tanHalfFov * quadDist;
     float negExtent = -tanHalfFov * quadDist;
@@ -167,7 +167,7 @@ extern "C" void sceneRenderMapToTex(MagScene *scene, I3dDraw *theDraw, I3dLightS
     i3dVuRotateY(mat, mat, eyeRot[1]);
     i3dVuTranslateMatrix(mat, mat, eyePos);
     i3dVuInvertAffineMatrix(mat, mat);
-    MagSceneQuad298C78 *quadView = &D_00298C78;
+    MagSceneQuad298C78 *quadView = &s_sceneMapTexFrustum;
     float quadSpan = quadView->m_w;
     float half = 0.5f;
     float halfSpan = quadSpan * half;
@@ -200,8 +200,8 @@ extern "C" unsigned long long *i3dWriteFlatLinePacket(unsigned long long *thePac
                                              unsigned long long theVertex1, unsigned long long theColor);
 extern "C" void *memset(void *, int, unsigned int);
 extern const float s_sceneShadowAmbient[4];
-extern MagSceneQuad298C78 D_00298CB0;
-extern const float D_00298CF0[4];
+extern MagSceneQuad298C78 s_sceneShadowFrustum;
+extern const float s_sceneShadowCamUp[4];
 struct ShadowVec {
     float m_x, m_y, m_z, m_w;
 } __attribute__((aligned(8)));
@@ -322,10 +322,10 @@ extern "C" void sceneRenderShadowTex(MagScene *scene, int theCount, I3dDraw *the
                 dist = radius * 3.0f;
             }
         }
-        i3dVuBuildCameraMatrix(mat, eye, dir, D_00298CF0);
+        i3dVuBuildCameraMatrix(mat, eye, dir, s_sceneShadowCamUp);
         float sinHalfFov = radius / dist;
         float tanHalfFov = sinHalfFov / sqrtf(1.0f - sinHalfFov * sinHalfFov);
-        MagSceneQuad298C78 *quadView = &D_00298CB0;
+        MagSceneQuad298C78 *quadView = &s_sceneShadowFrustum;
         float quadDist = quadView->m_w;
         ShadowMat proj;
         {
@@ -374,7 +374,7 @@ extern "C" float sceneCollideSegment(MagScene *, DogModelHit *, DogVector *, Dog
 extern "C" void *i3dBuildTexColorStripPacket(void *, const EffMat4 *, int, const EffVec4A8 *,
                                const EffVec4A8 *, const EffVec4A8 *, const unsigned char *);
 extern I3dVector g_blobShadowQuad[4];
-extern I3dVector D_00298D40[4];
+extern I3dVector s_blobShadowUvQuad[4];
 
 static inline int nodeIndexForShadow(const DogModel *model, const char *nodeName)
 {
@@ -429,7 +429,7 @@ extern "C" void sceneDrawBlobShadows(MagScene *scene, I3dRenderStage *stage)
                 I3dMatrix mat;
                 i3dVuIdentityMatrix(mat);
                 i3dVuTranslateMatrix(mat, mat, &pos.m_x);
-                pkt = (unsigned long long *)i3dBuildTexColorStripPacket(pkt, (const EffMat4 *)&mat, 4, (const EffVec4A8 *)D_00298D40,
+                pkt = (unsigned long long *)i3dBuildTexColorStripPacket(pkt, (const EffMat4 *)&mat, 4, (const EffVec4A8 *)s_blobShadowUvQuad,
                                                      0, (const EffVec4A8 *)g_blobShadowQuad, 0);
             }
         }

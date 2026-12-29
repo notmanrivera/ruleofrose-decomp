@@ -120,7 +120,7 @@ extern "C" int sysParseArgs(int argc, char **argv)
 
 extern char g_buildVersionBanner[];
 extern const char *g_gameBuildRevStr;
-extern int D_002D8FF8;
+extern int g_mainThreadId;
 void heapInit();
 void *heapAlloc(int);
 void *heapRealloc(void *, int);
@@ -144,7 +144,7 @@ int main(int argc, char **argv)
     rxSysSetIopImageName("IOPRP300.IMG");
     rxSysSetBootFileName("cdrom0:");
     handle = GetThreadId();
-    D_002D8FF8 = handle;
+    g_mainThreadId = handle;
     ChangeThreadPriority(handle, 5);
     rxSysInit();
     heapInit();

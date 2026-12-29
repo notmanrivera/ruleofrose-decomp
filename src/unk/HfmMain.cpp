@@ -462,7 +462,7 @@ extern "C" int cmdExec(HfmCmdArg *cmdArg)
         if (colB >= 0x100) {
             colB = 0xFF;
         }
-        scene->m_tex_info.func_0011626C(colR, colG, colB);
+        scene->m_tex_info.setTint(colR, colG, colB);
         break;
     }
     case 0x616D7362: {

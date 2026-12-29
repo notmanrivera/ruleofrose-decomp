@@ -24,10 +24,10 @@ int gamApplySetting(GamMan *theGam, unsigned int theA, int theB);
 void gamSndResetVolumes(GamSndMan *theSnd);
 }
 
-extern MnuRpkEntry D_002B89E0[];
-extern int D_002B8A10[];
-extern MnuRpkInitEnt D_002B8BF0[];
-extern const char *D_002B8C90[];
+extern MnuRpkEntry s_selLangRpkEntries[];
+extern int s_selLangCells[];
+extern MnuRpkInitEnt s_selLangInitEnts[];
+extern const char *s_selLangPrompts[];
 extern const char D_002FB330[];
 extern const char D_002FB350[];
 extern MagScene D_006FBD80;
@@ -138,7 +138,7 @@ extern "C" void selectLanguageShowText(MnuSelectLanguage *self)
         msgWinCloseAll(msgWin);
     }
     msgWinOpenAll(msgWin);
-    msgWinShowText(msgWin, self->m_winId, D_002B8C90[self->m_langIdx], 0);
+    msgWinShowText(msgWin, self->m_winId, s_selLangPrompts[self->m_langIdx], 0);
     msgWinStepAll(msgWin);
 }
 
@@ -223,7 +223,7 @@ extern "C" void selectLanguageDraw(MnuSelectLanguage *self, I3dRenderStage *theR
 extern "C" void selectLanguageLoad(MnuSelectLanguage *self)
 {
     SprTexture *loader = &self->m_rpk.m_loader;
-    sprTexStartLoad(loader, D_002B89E0, "data/mnurpk/mnusllg.rpk");
+    sprTexStartLoad(loader, s_selLangRpkEntries, "data/mnurpk/mnusllg.rpk");
     do {
 
     } while (sprTexStep(loader) == 0);
@@ -260,8 +260,8 @@ extern "C" int selectLanguageResetCursor(MnuSelectLanguage *self)
 extern "C" void selectLanguageInitSprites(MnuSelectLanguage *self)
 {
     MnuRpk *rpk = &self->m_rpk;
-    rpk->setTbl(D_002B8A10);
-    mnuRpkInitSprites(rpk, D_002B8BF0);
+    rpk->setTbl(s_selLangCells);
+    mnuRpkInitSprites(rpk, s_selLangInitEnts);
     rpk->setUnk04(1);
 }
 

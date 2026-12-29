@@ -21,7 +21,7 @@ extern "C" void pcSetMode(MagLifePC *self, int theMode, int theA, int theForce);
 extern "C" float pcGetMotionSpeed(MagLifePC *self);
 extern "C" void pcMoveBy(MagLifePC *self, DogVector *move, float rot, float turn);
 extern "C" void pcStrafe(MagLifePC *self, const char *theMotion, float theRotY, float theDt);
-extern const char *D_002973B0[8];       // the steps with a weapon ready, by direction
+extern const char *s_pcStrafeOctantMotions[8];       // the steps with a weapon ready, by direction
 extern const float s_pcStrafeOctantAngles[8];       // and the way each one goes
 extern "C" int gamIsMessageOpen(GamMan *self);
 extern "C" void gamRequestJump(GamMan *self, int stat, int map, int theC, int chapter, int placement);
@@ -480,8 +480,8 @@ int ror_enhance_dodge(MagLifePC *pc, BedPad *pad)
             pcTickStamina(pc);
     }
     const int way = (int)((turnOf(s_dodgeYaw - pc->m_actor->m_rot.m_y) + DOG_PI2) * 4.0f / DOG_PI + 0.5f) & 7;
-    // D_002973B0 is indexed as pcAimMove does: eighths of a turn from her front
-    pcStrafe(pc, D_002973B0[way], turnOf(s_dodgeYaw - s_pcStrafeOctantAngles[way]), pcGetMotionSpeed(pc));
+    // s_pcStrafeOctantMotions is indexed as pcAimMove does: eighths of a turn from her front
+    pcStrafe(pc, s_pcStrafeOctantMotions[way], turnOf(s_dodgeYaw - s_pcStrafeOctantAngles[way]), pcGetMotionSpeed(pc));
     // the steps alone are about 20 long; this adds 85, most of it at the start
     const float push = DODGE_PUSH * s_dodge / DODGE_LENGTH;
     DogVector move(sinf(s_dodgeYaw) * push, 0.0f, cosf(s_dodgeYaw) * push, 1.0f);

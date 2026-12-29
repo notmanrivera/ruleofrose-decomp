@@ -50,7 +50,7 @@ tag_I3dTexInfo_s *DogTexInfo::getTexInfo(int theN)
 }
 
 // 0x0011626C
-void DogTexInfo::func_0011626C(int theA, int theB, int theC)
+void DogTexInfo::setTint(int theA, int theB, int theC)
 {
     m_tint_r = theA;
     m_tint_g = theB;

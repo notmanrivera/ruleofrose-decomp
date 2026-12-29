@@ -42,8 +42,8 @@ void sceVu0SubVector(float *dst, float *a, float *b);
 float acosf(float x);
 }
 
-extern unsigned int D_00308484;     // the random number state
-#define sSeed D_00308484
+extern unsigned int s_utlBtlRandSeed;     // the random number state
+#define sSeed s_utlBtlRandSeed
 
 // 0x00103EDC
 extern "C" void utlSetDogHp(int theValue)
@@ -69,9 +69,9 @@ extern "C" int utlGetDogMaxHp()
 }
 
 // 0x00103F68
-extern "C" int func_00103F68(int a)
+extern "C" int utlIsClrHide(int a)
 {
-    return func_00163FF4(&g_emyManager, a);
+    return emyManIsClrHide(&g_emyManager, a);
 }
 
 // 0x00103F88
