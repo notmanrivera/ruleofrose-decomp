@@ -4,6 +4,7 @@
 #include "gsgl_alpha.h"
 #include "enhance.h"
 #include "runtime.h"
+#include "spent.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
@@ -636,6 +637,7 @@ int gl_target(int w, int h, bool depth)
 
 int gl_texture(int w, int h, const uint32_t *pixels, bool restored)
 {
+    const Spend time(SPENT_CARD);
     Image i;
     i.w = w;
     i.h = h;
@@ -672,6 +674,7 @@ void gl_free(int image)
 
 void gl_load(int target, int w, int h, const void *pixels)
 {
+    const Spend time(SPENT_CARD);
     settle();
     g_counts.loads++;
     scene_ends(GL_END_LOAD);
@@ -691,6 +694,7 @@ void gl_load(int target, int w, int h, const void *pixels)
 
 void gl_store(int target, int w, int h, void *pixels)
 {
+    const Spend time(SPENT_CARD);
     settle();
     g_counts.stores++;
     scene_ends(GL_END_STORE);
@@ -750,6 +754,7 @@ static void show(int target, int x, int y, int w, int h, Image &to, float bright
 void gl_read(int target, int x, int y, int w, int h, uint32_t *pixels, bool scene)
 {
     static Image seen;
+    const Spend time(SPENT_CARD);
     settle();
     g_counts.reads++;
     scene_ends(GL_END_READ);
@@ -833,6 +838,7 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
 {
     if (!g_shared)
         return 0;
+    const Spend time(SPENT_CARD);
     settle();
     g_counts.show();
     scene_ends(GL_END_SHOW);
@@ -855,6 +861,7 @@ void gl_draw(const GlState &s, const std::vector<GlVertex> &v)
 {
     if (v.empty() || !s.ztst || s.x0 > s.x1 || s.y0 > s.y1)
         return;
+    const Spend time(SPENT_CARD);
     const bool mark = s.cut_out && s.zwrite && s.depth >= 0 && s.atst > 1;
     if (mark)
         cut_image(g_images[(size_t)s.target].w * g_scale, g_images[(size_t)s.target].h * g_scale);

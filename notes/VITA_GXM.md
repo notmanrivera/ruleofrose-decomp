@@ -217,6 +217,19 @@ card: 12.0 million instructions for the pixels in each
 card: ms in each: orders 4.0, textures and loads 0.1, stores and reads 0.0, of these 0.0 waiting; the window waited 0.0; the chip ended 9.0 after its last order; memory 39 of 92 MB
 ```
 
+Above them are the lines `time:` (`spent_report`, `host/spent.h`), on every machine and with or without `card`:
+
+```
+time: game, 58.8 ms each vsync: showing the picture 41.8, the game's own code 10.8, decoding films 4.0, waiting for another thread 1.2, ...
+time: VU1, 58.8 ms each vsync: nothing to do 57.0, VIF1 and VU1 1.0
+time: GS, 58.8 ms each vsync: nothing to do 29.3, GS memory to and from the card's 14.8, waiting for the chip 9.6, ...
+time: a processor's ms each vsync: game 57.1, VU1 1.0, GS 19.9; 300 calls of i3d; 200 looks at the clock, 0.03 ms
+```
+
+One for each thread that works, all for each **vsync** (not for each picture, as below); the threads run side by side, so each line adds up to the vsync's whole time and the slowest thread is the one without "waiting" and "nothing to do".
+The last line is what the system says that each thread got of a processor: where a thread's work is much more than that, the threads were in each other's way. "The game's own code" is what has no other name. The time in `mw/i3d` is looked at
+in one vsync of seven and counted for all (there may be thousands of calls), so it can be some tenths off.
+
 (Made-up numbers.) **How to read them.** All the numbers are for a picture that was drawn; the game shows most of them for two vsyncs. "The chip ended 9.0 after its last order" is measured every 64th picture. Near 0: the processor is what is slow. Several ms: the chip is, and dividing
 the fourth line's number by that time says how many instructions a second it does. "Orders" is what our own code takes on the thread that draws. The pixels are the triangles' areas, once
 for each pass: those hidden behind others count, though the chip may skip them.

@@ -2,6 +2,7 @@
 // transfer at once, inside sceDmaSend. sceDmaGetChan returns the channel's registers where the port has them,
 // so code that reads or writes them directly keeps working.
 #include "../host/runtime.h"
+#include "../host/spent.h"
 #include "../host/stub_runtime.h"
 
 using namespace ror;
@@ -29,6 +30,7 @@ int sceDmaReset(int)
 void sceDmaSend(void *channel, void *tag)
 {
     ROR_SDK("libdma");
+    const Spend time(SPENT_SEND);
     const unsigned int regs = ee_register((unsigned int)(uintptr_t)channel);
     const bool tte = *(const volatile unsigned int *)channel >> 6 & 1;
     if (regs == 0x10009000 || regs == 0x1000A000)

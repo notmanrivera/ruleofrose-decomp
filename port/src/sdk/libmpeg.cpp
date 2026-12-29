@@ -8,6 +8,7 @@
 #include "../host/mpeg2.h"
 #include "../enhance.h"
 #include "../host/runtime.h"
+#include "../host/spent.h"
 #include "../host/stub_runtime.h"
 
 #include <string.h>
@@ -82,6 +83,7 @@ int demux_one(void *mp)
 // The picture as the IPU leaves it: 32-bit pixels, in columns of 16x16 blocks.
 void write_rgb(const Mpeg2::Frame &f, uint32_t *out)
 {
+    const Spend time(SPENT_RGB);
     const int w = (g_decoder.width() + 15) & ~15, h = (g_decoder.height() + 15) & ~15, stride = g_decoder.strideY();
     for (int left = 0; left < w; left += 16)
         for (int y = 0; y < h; y++) {
@@ -166,6 +168,7 @@ int sceMpegAddCallback(SceMpeg *, int theType, Callback theFn, void *theArg)
 int sceMpegDemuxPss(SceMpeg *mp, const uint8_t *theData, int theSize)
 {
     ROR_SDK("libmpeg");
+    const Spend time(SPENT_FILM);
     bool taken = false;
     for (;;) {
         const int n = demux_one(mp);

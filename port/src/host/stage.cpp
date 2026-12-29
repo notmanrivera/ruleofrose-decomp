@@ -1,4 +1,5 @@
 #include "runtime.h"
+#include "spent.h"
 #include "stage.h"
 
 #include <thread>
@@ -39,6 +40,7 @@ void Stage::done(Job &&job)
 void Stage::post(Job &&job)
 {
     if (inline_jobs) {
+        const Spend time(m_part, m_thread < 0 ? nullptr : g_spent_here);
         job.run(job);
         std::lock_guard<std::mutex> hold(m_lock);
         done(std::move(job));
@@ -49,7 +51,10 @@ void Stage::post(Job &&job)
         m_started = true;
         std::thread([this] { loop(); }).detach();   // until the process ends
     }
-    m_done.wait(hold, [&] { return m_bytes <= limit; });
+    if (m_bytes > limit) {
+        const Spend time(SPENT_WAIT);
+        m_done.wait(hold, [&] { return m_bytes <= limit; });
+    }
     m_bytes += bytes_of(job);
     m_pending++;
     m_queue.push_back(std::move(job));
@@ -60,12 +65,16 @@ void Stage::post(Job &&job)
 void Stage::wait()
 {
     std::unique_lock<std::mutex> hold(m_lock);
-    m_done.wait(hold, [&] { return !m_pending; });
+    if (m_pending) {
+        const Spend time(SPENT_WAIT);
+        m_done.wait(hold, [&] { return !m_pending; });
+    }
 }
 
 void Stage::loop()
 {
     room_thread("stage");
+    spent_begin(m_thread, SPENT_IDLE);
     std::unique_lock<std::mutex> hold(m_lock);
     for (;;) {
         m_sleeps = true;
@@ -75,7 +84,10 @@ void Stage::loop()
         m_queue.pop_front();
         const size_t bytes = bytes_of(job);
         hold.unlock();
-        job.run(job);
+        {
+            const Spend time(m_part);
+            job.run(job);
+        }
         hold.lock();
         done(std::move(job));
         m_bytes -= bytes;

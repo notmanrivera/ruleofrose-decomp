@@ -5,6 +5,7 @@
 // in assembly is a stub that logs its first call.
 #include "enhance.h"
 #include "runtime.h"
+#include "spent.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -435,6 +436,7 @@ static const size_t kLowStack = 8 << 20;
 static void run_game_there()
 {
     room_thread("game", g_low_stack, kLowStack);
+    spent_begin(SPENT_T_GAME, SPENT_GAME);
     run_game();
 }
 static void run_game_on_low_stack()
@@ -456,6 +458,7 @@ static void run_game_on_low_stack()
     setcontext(&game);
 #else
     room_thread("game");
+    spent_begin(SPENT_T_GAME, SPENT_GAME);
     run_game();
 #endif
 }

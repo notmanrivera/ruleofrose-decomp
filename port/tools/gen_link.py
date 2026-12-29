@@ -608,7 +608,7 @@ def bridge_c(i, s):
     for j, n in enumerate(d["params"]):
         body.append(f"__builtin_memcpy(w + {at}, &a{j}, {n});")
         at += n // 4
-    call = f'ror_ee_call({i}, 0x{s["addr"]:08X}u, "{code}{d["kinds"]}", w)'
+    call = f'ror_i3d_call({i}, 0x{s["addr"]:08X}u, "{code}{d["kinds"]}", w)'
     if kind == "void":
         body.append(call + ";")
     elif kind == "float":

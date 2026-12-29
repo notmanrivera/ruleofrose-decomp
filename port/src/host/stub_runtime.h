@@ -24,6 +24,8 @@ void ror_stub_hit(int index);
 // The stub of a function the bridge (ee.cpp) runs from the user's ELF: `sig`
 // has a letter for the result and one per argument (v, i, l, f, q).
 unsigned long long ror_ee_call(int index, unsigned int addr, const char *sig, const unsigned int *args);
+// The same, with the time it takes counted (spent.h).
+unsigned long long ror_i3d_call(int index, unsigned int addr, const char *sig, const unsigned int *args);
 // A virtual call through a vtable of a class whose key method is still asm.
 void ror_missing_virtual(const char *cls, int slot);
 

@@ -7,6 +7,7 @@
 #include "enhance.h"
 #include "disc_file.h"
 #include "runtime.h"
+#include "spent.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -402,6 +403,7 @@ int vfs_open(const char *ps2_path, int flags)
 
 int vfs_read(int fd, void *buf, int size)
 {
+    const Spend time(SPENT_DISC);
     auto it = g_handles.find(fd);
     if (it == g_handles.end() || size < 0)
         return -1;

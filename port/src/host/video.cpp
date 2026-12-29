@@ -4,6 +4,7 @@
 #include "enhance.h"
 #include "gsgl.h"
 #include "runtime.h"
+#include "spent.h"
 
 #include <SDL3/SDL.h>
 
@@ -251,6 +252,7 @@ static void present(const GsPicture &p, bool options = false)
 {
     if (!g_renderer)
         return;
+    const Spend time(options ? SPENT_PAUSED : SPENT_SHOW);
     const int w = p.width, h = p.height;
 #ifdef __vita__
     const bool chip = p.card && g_plain;        // the picture is not drawn here
@@ -476,6 +478,7 @@ static void wait_for_more()
         if (p.bit & (PRESS_MORE | PRESS_KEEP) && p.from >= g_vsyncs)
             g_paused = p.from == g_vsyncs;
     while (g_paused) {
+        const Spend time(SPENT_PAUSED);
         SDL_Delay(100);
         if (read_press_file())
             g_paused = item_now(PRESS_BACK) && !keep_back();
@@ -545,6 +548,7 @@ static bool opens_options(const SDL_Event &e)
 // The game stands still meanwhile, inside this vsync.
 static void run_options()
 {
+    const Spend time(SPENT_PAUSED);
     SDL_Event e;
     e.type = SDL_EVENT_WINDOW_FOCUS_LOST;       // lets go of every key: the game will not see it happen
     input_event(e);
@@ -569,6 +573,7 @@ static void run_options()
 // Nothing runs, is drawn or heard until the window is back.
 static void rest()
 {
+    const Spend time(SPENT_PAUSED);
     SDL_Event e;
     e.type = SDL_EVENT_WINDOW_FOCUS_LOST;
     input_event(e);
@@ -705,6 +710,7 @@ void video_frame(const char *who)
             const int oldest = (g_showing + 1) % kPictures;
             if (g_waiting < kPictures - 1 && !gfx_picture_ready(g_pictures[oldest]))
                 break;
+            const Spend time(SPENT_WAIT);
             gfx_picture_wait(g_pictures[oldest]);
             g_showing = oldest;
             g_waiting--;
@@ -722,9 +728,10 @@ void video_frame(const char *who)
     Uint64 now = SDL_GetTicksNS();
     if (g_opt.fast || g_hurry)
         g_next_frame_ns = now;
-    else if (g_next_frame_ns > now)
+    else if (g_next_frame_ns > now) {
+        const Spend time(SPENT_SCREEN);
         SDL_DelayNS(g_next_frame_ns - now);
-    else if (now - g_next_frame_ns > 4 * frame_ns)
+    } else if (now - g_next_frame_ns > 4 * frame_ns)
         g_next_frame_ns = now;   // far behind (a breakpoint, a slow stub): do not run fast
     if (g_opt.frames >= 0 && g_vsyncs >= g_opt.frames)
         finish(EXIT_FRAMES, "--frames reached");

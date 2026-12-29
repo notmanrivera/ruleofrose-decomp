@@ -29,6 +29,8 @@ struct Job {
 
 class Stage {
 public:
+    // Which of SpentThread it is, and what its jobs are (spent.h); -1: not counted.
+    explicit Stage(int thread = -1, int part = 0) : m_thread(thread), m_part(part) {}
     // An empty job, with the memory of one already done.
     Job take();
     // Waits while more than `limit` bytes wait in the queue. Without threads
@@ -43,7 +45,7 @@ public:
     {
         std::vector<Job> free = std::move(m_free);
         const size_t held = m_held;
-        new (this) Stage;
+        new (this) Stage(m_thread, m_part);
         m_free = std::move(free);
         m_held = held;
     }
@@ -54,6 +56,7 @@ public:
 private:
     void loop();
     void done(Job &&job);
+    int m_thread, m_part;
     std::mutex m_lock;
     std::condition_variable m_work, m_done;
     std::deque<Job> m_queue;

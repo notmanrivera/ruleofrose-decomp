@@ -3,6 +3,7 @@
 // gif.cpp takes them at once. sceGsSyncV is a frame boundary.
 #include "../host/gs.h"
 #include "../host/runtime.h"
+#include "../host/spent.h"
 #include "../host/stub_runtime.h"
 
 #include <string.h>
@@ -207,6 +208,7 @@ int sceGsSetDefLoadImage(sceGsLoadImage *lp, short dbp, short dbw, short dpsm, s
 int sceGsExecLoadImage(sceGsLoadImage *lp, const void *data)
 {
     ROR_SDK("libgraph");
+    const Spend time(SPENT_SEND);
     gif_send(lp, 6);
     gif_send(data, ((unsigned int *)lp)[20] & 0x7FFF);
     return 0;
@@ -260,12 +262,20 @@ void ror::vsync(const char *who)
         log("ROR_GAME_ZERO: the wrong rounding at vsync %ld: %04X here, %04X in the game", (long)g_vsyncs, here, ror_away_top[-1].mode);
     }
 #endif
-    video_frame(who);
+    g_spent_i3d_now = g_vsyncs % SPENT_I3D_OF == 0;
+    {
+        const Spend time(SPENT_WINDOW);
+        video_frame(who);
+    }
     if (g_vsync_callback) {
         GameFloat game;
         g_vsync_callback(0);
     }
     guest_check_scratchpad();
-    background_work();
+    {
+        const Spend time(SPENT_FILM);
+        background_work();
+    }
+    const Spend time(SPENT_SOUND);
     sound_work();
 }

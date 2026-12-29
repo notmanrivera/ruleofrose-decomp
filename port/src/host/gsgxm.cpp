@@ -9,6 +9,7 @@
 #include "gsgl_alpha.h"
 #include "enhance.h"
 #include "runtime.h"
+#include "spent.h"
 
 #include <psp2/display.h>
 #include <psp2/gxm.h>
@@ -264,7 +265,8 @@ unsigned microseconds() { return (unsigned)sceKernelGetSystemTimeWide(); }
 struct Took {                               // the time until the end of a block, added to one of them
     unsigned &to;
     unsigned from = microseconds();
-    explicit Took(unsigned &t) : to(t) {}
+    const Spend time;
+    explicit Took(unsigned &t, int part = SPENT_CARD) : to(t), time(part) {}
     ~Took() { to += microseconds() - from; }
 };
 
@@ -308,7 +310,7 @@ void end_scene(int why)
 void wait_all(int why)
 {
     end_scene(why);
-    const Took time(g_counts.waited);
+    const Took time(g_counts.waited, SPENT_CHIP);
     wait_for(g_scene);
 }
 
@@ -322,7 +324,7 @@ void *vertices(unsigned bytes)
     while (at + bytes > g_ring_out + RING) {
         if (g_marks.empty())
             return nullptr;
-        const Took time(g_counts.waited);
+        const Took time(g_counts.waited, SPENT_CHIP);
         wait_for(g_marks.front().scene);
         g_ring_out = g_marks.front().to;
         g_marks.pop_front();
@@ -1394,6 +1396,7 @@ static std::atomic<int> g_left_at{0};
 
 unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
 {
+    const Spend time(SPENT_CARD);
     settle();
     const Image t = g_images[(size_t)target];
     auto &to = g_slots[slot];
@@ -1402,8 +1405,10 @@ unsigned gl_show(int target, int x, int y, int w, int h, int slot, bool scene)
         memset(to.data, 0, SCREEN_W * SCREEN_H * 4);
     if (!to.data || !t.data)
         return 0;
-    if (g_left == slot && g_left_at == (int)sceDisplayGetVcount())
+    if (g_left == slot && g_left_at == (int)sceDisplayGetVcount()) {
+        const Spend still(SPENT_SCREEN);
         sceDisplayWaitVblankStart();        // still seen until then
+    }
     if (!begin_scene(to.data, SCREEN_W, SCREEN_W, SCREEN_H, -1))
         return 0;
     static uint32_t nothing[8 * 8];
@@ -1438,7 +1443,7 @@ void gl_wait_shown(int slot)
 {
     if (!g_slots[slot].data)
         return;
-    const Took time(g_shown_waits);
+    const Took time(g_shown_waits, SPENT_CHIP);
     wait_for(g_slots[slot].scene);
 }
 

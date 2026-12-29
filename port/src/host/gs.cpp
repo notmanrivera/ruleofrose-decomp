@@ -8,6 +8,7 @@
 #include "newtex.h"
 #include "sharptext.h"
 #include "runtime.h"
+#include "spent.h"
 #include "simd.h"
 
 #include <math.h>
@@ -1268,6 +1269,7 @@ static uint64_t draw_rows(const Queue &q, Rows rows)
 static void worker(int index, int count)
 {
     room_thread("pixels");
+    spent_begin(SPENT_T_PIXELS + index, SPENT_IDLE);
     Workers &w = workers();
     unsigned seen = 0;
     std::unique_lock<std::mutex> hold(w.lock);
@@ -1276,7 +1278,11 @@ static void worker(int index, int count)
         seen = w.round;
         const Queue &q = *w.work;
         hold.unlock();
-        const uint64_t drawn = draw_rows(q, Rows{index, count});
+        uint64_t drawn;
+        {
+            const Spend time(SPENT_PIXELS);
+            drawn = draw_rows(q, Rows{index, count});
+        }
         hold.lock();
         g_drawn += drawn;
         if (--w.running == 0)
@@ -1288,7 +1294,10 @@ static void wait_workers()
 {
     Workers &w = workers();
     std::unique_lock<std::mutex> hold(w.lock);
-    w.done.wait(hold, [&] { return w.running == 0; });
+    if (w.running) {
+        const Spend time(SPENT_WAIT);
+        w.done.wait(hold, [&] { return w.running == 0; });
+    }
     if (w.work) {
         w.work->clear();
         w.work = nullptr;
@@ -1455,6 +1464,7 @@ static void hw_changed(Range r)
 static void hw_store(Hw &t)
 {
     hw_flush();
+    const Spend time(SPENT_COPIES);
     t.dirty = false;
     static std::vector<uint32_t> pixels;
     const int w = (int)t.bw * 64;
@@ -1476,6 +1486,7 @@ static void hw_store(Hw &t)
 static void hw_load(Hw &t)
 {
     hw_flush();
+    const Spend time(SPENT_COPIES);
     t.stale = false;
     static std::vector<uint32_t> pixels;
     const int w = (int)t.bw * 64;
@@ -2373,6 +2384,7 @@ void gs_image(const uint64_t *data, uint32_t count)
         sync_for_write(to);
         hw_write(to);
     }
+    const Spend time(SPENT_IMAGES);
     const int bits = bits_of(field(g.bitbltbuf, 56, 6));
     if (bits == 24) {       // the only one that crosses words
         for (uint32_t i = 0; i < count; i++) {

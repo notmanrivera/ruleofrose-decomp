@@ -12,6 +12,7 @@
 #include <smmintrin.h>
 #endif
 #include "smooth.h"
+#include "spent.h"
 #include "stage.h"
 #include "vu.h"
 
@@ -126,7 +127,7 @@ static void gif(int path, const uint8_t *base, uint32_t qwords)
     }
 }
 
-static Stage g_vif_stage, g_pair_stage, g_gs_stage;
+static Stage g_vif_stage(SPENT_T_VU, SPENT_VU), g_pair_stage(SPENT_T_BETWEEN, SPENT_GS), g_gs_stage(SPENT_T_GS, SPENT_GS);
 static Job g_batch;                 // packets for the GS stage, of the VIF stage
 
 static void run_packets(const std::vector<Packet> &packets, const std::vector<uint32_t> &data)

@@ -2,6 +2,7 @@
 // the summary at exit lists them in the order the game first reached them,
 // which is the order to implement them in.
 #include "runtime.h"
+#include "spent.h"
 #include "stub_runtime.h"
 
 #include <SDL3/SDL.h>
@@ -177,6 +178,13 @@ extern "C" void ror_stub_hit(int i)
     }
     if (g_opt.stop_at_stub)
         finish(EXIT_STUB, "--stop-at-first-stub");
+}
+
+extern "C" unsigned long long ror_i3d_call(int i, unsigned int addr, const char *sig, const unsigned int *args)
+{
+    g_spent_i3d.store(g_spent_i3d.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed);
+    const Spend time(SPENT_I3D, g_spent_i3d_now ? &g_spent[SPENT_T_GAME] : nullptr);
+    return ror_ee_call(i, addr, sig, args);
 }
 
 extern "C" void ror_sdk_hit(ror_sdk_record *r)

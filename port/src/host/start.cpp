@@ -9,6 +9,7 @@
 // system's own calls for the display and the pad.
 #include "gsgl.h"
 #include "runtime.h"
+#include "spent.h"
 
 #include <SDL3/SDL.h>
 
@@ -512,6 +513,75 @@ static void card_report()
     was = now;
 }
 
+// Where the time went since the last time, in ms for each vsync. The threads work side
+// by side: each has a line, whose numbers add up to the vsync's own time.
+static void spent_report(long vsyncs)
+{
+    struct Now {
+        uint64_t in[SPENT_THREADS][SPENT_PARTS], processor[SPENT_THREADS], looks;
+        uint32_t i3d;
+    };
+    static Now was;
+    Now now = {};
+    for (int t = 0; t < SPENT_THREADS; t++) {
+        const Spent &s = g_spent[t];
+        for (int p = 0; p < SPENT_PARTS; p++)
+            now.in[t][p] = s.in[p];
+        now.processor[t] = s.processor();
+        now.looks += s.looks;
+    }
+    now.i3d = g_spent_i3d;
+    const auto each = [&](uint64_t a, uint64_t b) { return a > b ? (double)(a - b) / 1000 / (double)vsyncs : 0.0; };
+    static const char *const kPart[SPENT_PARTS] = {"nothing to do", "waiting for another thread", "waiting for the chip", "the game's own code", "i3d and its interpreter",
+        "decoding films", "their colours", "sound", "disc", "copying what goes to the GS", "the window's events and pads", "showing the picture", "waiting for a vsync", "paused", "VIF1 and VU1", "GIF and GS",
+        "the game's pictures into GS memory", "GS memory to and from the card's", "orders to the card", "drawing pixels"};
+    std::string processor;
+    char part[96];
+    for (int t = 0; vsyncs > 0 && t < SPENT_THREADS; t++) {
+        const std::string name = t == SPENT_T_GAME ? "game" : t == SPENT_T_VU ? "VU1" : t == SPENT_T_BETWEEN ? "half way" : t == SPENT_T_GS ? "GS" : "pixels " + std::to_string(t - SPENT_T_PIXELS + 1);
+        double ms[SPENT_PARTS], all = 0;
+        for (int p = 0; p < SPENT_PARTS; p++)
+            ms[p] = each(now.in[t][p], was.in[t][p]);
+        // Its time was looked at in one vsync of so many, and was the game's in the others.
+        const double hidden = std::min(ms[SPENT_GAME], ms[SPENT_I3D] * (SPENT_I3D_OF - 1));
+        ms[SPENT_GAME] -= hidden;
+        ms[SPENT_I3D] += hidden;
+        for (int p = 0; p < SPENT_PARTS; p++)
+            all += ms[p];
+        if (all - ms[SPENT_IDLE] < 0.05)
+            continue;
+        std::string line;
+        for (int n = 0; n < SPENT_PARTS; n++) {         // the longest first
+            const int p = (int)(std::max_element(ms, ms + SPENT_PARTS) - ms);
+            if (ms[p] < 0.05)
+                break;
+            snprintf(part, sizeof part, "%s%s %.1f", line.empty() ? "" : ", ", kPart[p], ms[p]);
+            line += part;
+            ms[p] = 0;
+        }
+        log("time: %s, %.1f ms each vsync: %s", name.c_str(), all, line.c_str());
+        if (const double given = each(now.processor[t], was.processor[t])) {
+            snprintf(part, sizeof part, "%s%s %.1f", processor.empty() ? "" : ", ", name.c_str(), given);
+            processor += part;
+        }
+    }
+    if (vsyncs > 0 && now.looks != was.looks) {
+        static double look;             // what one costs, in microseconds
+        if (look == 0) {
+            const uint32_t from = spent_now();
+            volatile uint32_t seen = 0;
+            for (int k = 0; k < 1998; k++)
+                seen = spent_now();
+            (void)seen;
+            look = (spent_now() - from) / 2000.0 + 0.001;
+        }
+        const double looks = (double)(now.looks - was.looks) / (double)vsyncs;
+        log("time: a processor's ms each vsync: %s; %.0f calls of i3d; %.0f looks at the clock, %.2f ms", processor.empty() ? "not known here" : processor.c_str(),
+            (double)(now.i3d - was.i3d) / (double)vsyncs, looks, looks * look / 1000);
+    }
+    was = now;
+}
+
 // Every so often a line that says that the game goes on, how fast, and with how much
 // memory: a slow console and one that hangs look the same on the screen.
 void start_pulse()
@@ -539,8 +609,10 @@ void start_pulse()
                 log("pulse: %d s, still at vsync %ld, after step %d; last stubs called: %s", at, now, (int)g_step, stubs[0] ? stubs : "(none)");
                 ee_report();
             }
+            const long vsyncs = now - last;
             last = now;
             before = at;
+            spent_report(vsyncs);
             room_report();
             card_report();
 #ifndef _WIN32
