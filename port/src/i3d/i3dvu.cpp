@@ -1900,3 +1900,35 @@ static unsigned int checkRoot(void *, const void *first, const void *)
 }
 
 static const I3dKernel root2B228(0x0022B228, I3dKernel::Integer, 0, sizeof(I3rRoot), 0, checkRoot);
+
+static unsigned int sphereBounds(const unsigned int *args)
+{
+    const I3dVector &sphere = *(const I3dVector *)i3dAddress(args[0]);
+    const I3dVector &extent = *(const I3dVector *)i3dAddress(args[2]);
+    // Only the axes on which the center is outside the box contribute.
+    float sum = 0.0f;
+    for (int i = 0; i < 3; ++i) {
+        float delta = vuAdd(fabsf(sphere[i]), -extent[i]);
+        if (delta > 0.0f)
+            sum = vuAdd(sum, vuMul(delta, delta));
+    }
+    return sum <= vuMul(sphere[3], sphere[3]);
+}
+
+static void testSphere(unsigned int test);
+static const I3dWideKernel sphere348F8(0x002348F8, sphereBounds, 0, testSphere);
+
+int func_002348F8(const float *sphere, const float *axis, const float *extent)
+{
+    unsigned int args[8] = {(unsigned int)sphere, (unsigned int)axis, (unsigned int)extent, 0, 0, 0, 0, 0};
+    return sphere348F8.run(args);
+}
+
+static void testSphere(unsigned int test)
+{
+    I3dVector sphere, axis, extent;
+    collisionInputs(test, sphere, axis, extent);
+    if (test % 8 == 0)
+        sphere[3] = 0.0f;
+    func_002348F8(sphere, axis, extent);
+}
