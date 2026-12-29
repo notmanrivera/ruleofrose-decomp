@@ -79,6 +79,11 @@ SCE_SDK_DIRS = ("sdk/libvib", "sdk/libscf/", "sdk/libpad2", "sdk/libdma/", "sdk/
 SCE_SDK_FLAGS = "-O2 -G0 -x c -I. -I../include -Wa,-I.."
 
 
+# The RX library (sound, files, threads): C at -O2, by the game's own compiler
+# (notes/RX.md, 2026-12-28).
+RX_FLAGS = "-O2 -G0 -fno-strict-aliasing -x c -I. -I../include -Wa,-I.."
+
+
 # Data: D_ and its address, or a name given to it (g_ and s_) in the hand-made list.
 DATA_NAME = r"(?:D_[0-9A-F]{8}|[gs]_[A-Za-z]\w*)"
 _named_data = {}
@@ -100,6 +105,8 @@ def toolchain(name):
         return COMPILER, NEWLIB_FLAGS
     if name.startswith(SCE_SDK_DIRS):
         return SCE_SDK_COMPILER, SCE_SDK_FLAGS
+    if name.startswith("rx/"):
+        return COMPILER, RX_FLAGS
     return FILE_TOOLCHAIN.get(name, (COMPILER, CFLAGS))
 
 
@@ -232,8 +239,12 @@ def subsegment_name(section):
 def is_partial(src):
     """A .cpp whose .data/.bss stay in asm: it still includes asm, or it has a
     line "// asm .data/.bss: <reason>" (every function is C++, but part of
-    those sections is not explained yet)."""
-    return re.search(r"^\s*INCLUDE_(ASM|RODATA)\(|^// asm \.data/\.bss: \S", src.read_text(), re.M) is not None
+    those sections is not explained yet). A line "// C .data/.bss: <reason>"
+    says that they are all in C although some functions are still asm."""
+    text = src.read_text()
+    if re.search(r"^// C \.data/\.bss: \S", text, re.M):
+        return False
+    return re.search(r"^\s*INCLUDE_(ASM|RODATA)\(|^// asm \.data/\.bss: \S", text, re.M) is not None
 
 
 def write_config(info, new=()):

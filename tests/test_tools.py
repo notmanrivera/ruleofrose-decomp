@@ -1170,7 +1170,10 @@ def a_file_keeps_its_bss_in_asm_with_the_marker():
         for text, want in (("int f() { return 1; }\n", False),
                            ("// asm .data/.bss: 0x30 bytes nobody reads\nint f();\n", True),
                            ("// asm .data/.bss:\nint f();\n", False),
-                           ('  INCLUDE_RODATA("asm/nonmatchings/x", D_1);\n', True)):
+                           ('  INCLUDE_RODATA("asm/nonmatchings/x", D_1);\n', True),
+                           # rx/filereq: its asm functions use C statics by name
+                           ('// C .data/.bss: all here\nINCLUDE_ASM("asm/nonmatchings/x", f);\n', False),
+                           ('// C .data/.bss:\nINCLUDE_ASM("asm/nonmatchings/x", f);\n', True)):
             f.write_text(text)
             assert configure.is_partial(f) == want, text
 
