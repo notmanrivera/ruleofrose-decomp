@@ -1419,7 +1419,7 @@ block_35:
     return done;
 }
 
-extern "C" int func_001BC760()
+extern "C" int mnuGetUsedItemUid()
 {
     int useUid = -1;
 

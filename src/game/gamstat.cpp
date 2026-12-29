@@ -65,7 +65,7 @@ extern "C" int gamFindPcHit(GamMan *self, const u_long128 *probeVec, GamStatOut 
     return found;
 }
 
-extern "C" int func_001D58D8(GamMan *self, float *probeVec, float fparg0)
+extern "C" int gamSetupDogProbe(GamMan *self, float *probeVec, float fparg0)
 {
     register float *probePos PS2_REG("$16") = probeVec;
     register GamMan *gam PS2_REG("$17") = self;

@@ -140,7 +140,7 @@ extern "C" void bwnSetAuto(int enableAuto)
     bwnCtrlSetLevel(getBwnCtrl(), 2);
 }
 
-extern "C" int func_00144388()
+extern "C" int bwnIsAuto()
 {
     return D_00727B0C == 0;
 }

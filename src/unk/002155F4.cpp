@@ -11,8 +11,8 @@ extern int D_002DB290;
 extern int D_002DB294;
 extern int g_dbgCardMenuState;
 // Translated mechanically from m2c drafts: only what matches byte for byte.
-extern "C" void func_00215998(int, int);
-// The memory card menu object that func_00215998 builds and tears down.
+extern "C" void mnuMcdInitTerm(int, int);
+// The memory card menu object that mnuMcdInitTerm builds and tears down.
 extern MnuMcd g_dbgCardMnuMcd;
 
 INCLUDE_RODATA("asm/nonmatchings/unk/002155F4", D_00301720);
@@ -179,7 +179,7 @@ done:
     return;
 }
 
-extern "C" void func_00215998(int action, int targetId)
+extern "C" void mnuMcdInitTerm(int action, int targetId)
 {
     if (targetId == 0xFFFF) {
         if (action == 1) {
@@ -192,14 +192,14 @@ extern "C" void func_00215998(int action, int targetId)
 }
 
 
-extern "C" void func_002159F0()
+extern "C" void mnuMcdStaticCtor()
 {
-    func_00215998(1, 0xFFFF);
+    mnuMcdInitTerm(1, 0xFFFF);
 }
 
 
-extern "C" void func_00215A10()
+extern "C" void mnuMcdStaticDtor()
 {
-    func_00215998(0, 0xFFFF);
+    mnuMcdInitTerm(0, 0xFFFF);
 }
 

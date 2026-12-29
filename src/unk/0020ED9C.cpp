@@ -66,7 +66,7 @@ extern "C" int scrSaveArgs(void);
 extern "C" void scrTakeArgs(int);
 extern "C" int vmRun(int);
 extern "C" void scrSaveThread(ScrMan *);
-extern "C" void func_002155A8(int, int);
+extern "C" void scrResetThreadNodes(int, int);
 
 // gas 2.10-ee's macro expansion for `li`, `dsll $r,$r,32` and `la $r,K($r)`
 // leaves its $at bookkeeping dirty: a later `lw $r, sym($reg)` or
@@ -930,32 +930,32 @@ extern "C" void vmOpDivS(int fs, int ft, int fd)
     ((float *)&g_scrVmFpr)[fd] = ((float *)&g_scrVmFpr)[fs] / ((float *)&g_scrVmFpr)[ft];
 }
 
-// unk/0020ED9C, func_00210FA4: m2c's draft
+// unk/0020ED9C, vmOpCmpLtS: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00210FA4(int fs, int ft)
+extern "C" void vmOpCmpLtS(int fs, int ft)
 {
     g_scrCopCond = ((float *)&g_scrVmFpr)[fs] < ((float *)&g_scrVmFpr)[ft];
 };
 
-// unk/0020ED9C, func_00210FE4: m2c's draft
+// unk/0020ED9C, vmOpCmpEqS: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00210FE4(int fs, int ft)
+extern "C" void vmOpCmpEqS(int fs, int ft)
 {
     g_scrCopCond = ((float *)&g_scrVmFpr)[fs] == ((float *)&g_scrVmFpr)[ft];
 };
 
-// unk/0020ED9C, func_00211024: m2c's draft
+// unk/0020ED9C, vmOpCmpLeS: m2c's draft
 
 // ---- declarations
 
 // ---- function
-extern "C" void func_00211024(int fs, int ft)
+extern "C" void vmOpCmpLeS(int fs, int ft)
 {
     g_scrCopCond = ((float *)&g_scrVmFpr)[fs] <= ((float *)&g_scrVmFpr)[ft];
 };
@@ -2131,7 +2131,7 @@ extern "C" int scrLoadVarsB(ScrMan *self, ScrVarSaveB *save)
 extern "C" void func_002155A0(void) {
 }
 
-extern "C" void func_002155A8(int arg0, int arg1)
+extern "C" void scrResetThreadNodes(int arg0, int arg1)
 {
     if (arg1 == 0xFFFF && arg0 == 1) {
         g_scrCurCtxNode = 0;
@@ -2141,8 +2141,8 @@ extern "C" void func_002155A8(int arg0, int arg1)
     }
 }
 
-extern "C" void func_002155D4()
+extern "C" void scrStaticInit()
 {
-    func_002155A8(1, 0xFFFF);
+    scrResetThreadNodes(1, 0xFFFF);
 }
 

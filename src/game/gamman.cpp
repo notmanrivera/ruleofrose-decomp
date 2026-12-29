@@ -533,7 +533,7 @@ extern "C" void gamResetWorld(GamMan *self)
     func_001D84A8(self);
 }
 
-extern "C" void func_001C19C4(GamMan *self, int *hdr)
+extern "C" void gamRelocatePackedTable(GamMan *self, int *hdr)
 {
     int *cur;
     register int *table PS2_REG("$8");
@@ -569,7 +569,7 @@ extern "C" void func_001C19C4(GamMan *self, int *hdr)
     self->m_unk22204 = (int *)base;
 }
 
-extern "C" int func_001C1A6C(GamMan *self, int theIdx)
+extern "C" int gamGetPackedTableEntry(GamMan *self, int theIdx)
 {
     int *table = self->m_unk22200;
 
@@ -5474,11 +5474,11 @@ extern "C" int gamSetPos(GamMan *self, unsigned int oid, float *pos)
 }
 
 #ifdef TARGET_PS2
-INCLUDE_ASM("asm/nonmatchings/game/gamman", func_001CFCA8);
+INCLUDE_ASM("asm/nonmatchings/game/gamman", gamSetActorWorldPos);
 #else
 // Convert the position to room coordinates before applying the optional delta.
 // The original updates all four lanes even if the ID has no setter.
-extern "C" void func_001CFCA8(GamMan *self, unsigned int id, float *pos, float *delta)
+extern "C" void gamSetActorWorldPos(GamMan *self, unsigned int id, float *pos, float *delta)
 {
     GamMapObj *map = static_cast<GamMapObj *>(self->getMapObjPtr());
     float origin[4] __attribute__((aligned(16)));

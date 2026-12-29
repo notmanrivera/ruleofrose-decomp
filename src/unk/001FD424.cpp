@@ -323,7 +323,7 @@ block_6:
             if (chkFlag3EC(self->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
                 emyManDropWeapon(&g_emyManager, self->m_oid);
             }
-            func_00163ACC(&g_emyManager, self->m_oid, 1);
+            emyManSetNoBite(&g_emyManager, self->m_oid, 1);
             self->m_obj->m_flg &= ~0x400;
             self->m_mtnNo = 0x2B;
             break;
@@ -331,7 +331,7 @@ block_6:
             self->m_mtnNo = utlRandRange(0, 2) + 0x2B;
             break;
         case 23:
-            func_00163ACC(&g_emyManager, self->m_oid, 0);
+            emyManSetNoBite(&g_emyManager, self->m_oid, 0);
             self->m_obj->m_flg |= 0x400;
             self->m_mtnNo = 0x2A;
             self->m_flags |= 8;
@@ -344,7 +344,7 @@ block_6:
             if (chkFlag3EC(self->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
                 emyManDropWeapon(&g_emyManager, self->m_oid);
             }
-            func_00163ACC(&g_emyManager, self->m_oid, 1);
+            emyManSetNoBite(&g_emyManager, self->m_oid, 1);
             self->m_obj->m_flg &= ~0x400;
             self->m_mtnNo = 0x31;
             break;
@@ -352,7 +352,7 @@ block_6:
             self->m_mtnNo = utlRandRange(0, 2) + 0x31;
             break;
         case 33:
-            func_00163ACC(&g_emyManager, self->m_oid, 0);
+            emyManSetNoBite(&g_emyManager, self->m_oid, 0);
             self->m_obj->m_flg |= 0x400;
             self->m_mtnNo = 0x30;
             self->m_flags |= 8;
@@ -361,12 +361,12 @@ block_6:
             if (chkFlag3EC(self->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
                 emyManDropWeapon(&g_emyManager, self->m_oid);
             }
-            func_00163ACC(&g_emyManager, self->m_oid, 1);
+            emyManSetNoBite(&g_emyManager, self->m_oid, 1);
             self->m_mtnNo = 0x2E;
             taskAddFrameFunc(emyManGetPainSound(&g_emyManager, self->m_oid, 4), 0);
             break;
         case 61:
-            func_00163ACC(&g_emyManager, self->m_oid, 0);
+            emyManSetNoBite(&g_emyManager, self->m_oid, 0);
             self->m_mtnNo = 0x30;
             self->m_flags |= 8;
             break;
@@ -374,12 +374,12 @@ block_6:
             if (chkFlag3EC(self->m_obj, 0x400000) && utlRandRange(0, 99) < 50) {
                 emyManDropWeapon(&g_emyManager, self->m_oid);
             }
-            func_00163ACC(&g_emyManager, self->m_oid, 1);
+            emyManSetNoBite(&g_emyManager, self->m_oid, 1);
             self->m_mtnNo = 0x28;
             taskAddFrameFunc(emyManGetPainSound(&g_emyManager, self->m_oid, 4), 0);
             break;
         case 71:
-            func_00163ACC(&g_emyManager, self->m_oid, 0);
+            emyManSetNoBite(&g_emyManager, self->m_oid, 0);
             self->m_mtnNo = 0x2A;
             self->m_flags |= 8;
             break;

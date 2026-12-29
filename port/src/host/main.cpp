@@ -34,10 +34,10 @@ int ror_game_main(int argc, char **argv);
 // 0x00272938) calls last to first before main. They construct the global
 // objects: BedMemory, MagSystem, GamMan, GamTaskMan, EmyManager...
 extern "C" {
-void func_0017F090();       // snd/sndman
-void func_0020439C();       // unk/002039A4
-void func_002155D4();
-void func_002159F0();
+void wrdSrvStaticCtor();       // snd/sndman
+void gameGlobalsStaticCtor();       // unk/002039A4
+void scrStaticInit();
+void mnuMcdStaticCtor();
 }
 
 namespace ror {
@@ -408,10 +408,10 @@ static void run_game()
     start_step(STEP_CONSTRUCTORS);
     {
         GameFloat game;
-        func_002159F0();
-        func_002155D4();
-        func_0020439C();
-        func_0017F090();
+        mnuMcdStaticCtor();
+        scrStaticInit();
+        gameGlobalsStaticCtor();
+        wrdSrvStaticCtor();
     }
     log("calling the game's main");
     start_step(STEP_MAIN);

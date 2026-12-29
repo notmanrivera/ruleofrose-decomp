@@ -52,7 +52,7 @@ BSS = (0x00308100, 0x00828E94)
 # 0x6E9180, 0x80 before rxmpeg's first symbol.
 MANUAL_BSS = {0x0017F0D0: 0x00668980, 0x001809D8: 0x006E9180}
 # The same for .data. The 0x20 bytes at 0x298EE0 are the WrdSrv object that
-# unk/WrdSrv constructs (func_0017F038), so rxmpeg's .data starts after them.
+# unk/WrdSrv constructs (wrdSrvInitTerm), so rxmpeg's .data starts after them.
 MANUAL_DATA = {0x001809D8: 0x00298F00}
 
 

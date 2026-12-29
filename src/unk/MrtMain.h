@@ -74,7 +74,7 @@ extern "C" {
 float utlRandFloat(float, float);
 int sceneGetMotionNo(MagScene *, int);
 
-bool func_0014D308(MrtMain *);
+bool mrtCheckPadTriangle(MrtMain *);
 int func_0014D320(MrtMain *);
 int mrtCheckPcState1(MrtMain *);
 int mrtCheckPcAiming(MrtMain *);

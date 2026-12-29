@@ -613,9 +613,9 @@ public:
     void func_0013F130() asm("func_0013F130");
     int getMenuFadeOutFrames(int theMenuNo) asm("getMenuFadeOutFrames");
     int getMenuFadeInFrames(int theMenuNo) asm("getMenuFadeInFrames");
-    void func_0013F1E4() asm("func_0013F1E4");
+    void sceneClearCustomMenuFadeFlag() asm("sceneClearCustomMenuFadeFlag");
     void func_0013F208() asm("func_0013F208");
-    int func_0013F210() asm("func_0013F210");
+    int sceneRunPauseState() asm("sceneRunPauseState");
     int openSystemMessage(int theType, const int *theParam, int theA) asm("openSystemMessage");
     int isWindowOpen(int theWindowNo);
     void closeSystemMessage(int theNo) asm("closeSystemMessage");

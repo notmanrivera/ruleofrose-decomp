@@ -196,7 +196,7 @@ extern "C" void emyManStep(EmyManager *self)
         }
         if (enemy->m_active != 0) {
             if (((ACHRstat *)enemy->m_objStat)->m_flg & 0x200) {
-                func_00165060(enemy);
+                emyClearPoseQueued(enemy);
             } else {
                 if (enemy->m_flag400Timer > 0) {
                     emyTickFlag400(enemy);
@@ -226,7 +226,7 @@ extern "C" int emyManTakeGroupNo(EmyManager *self, int idx)
     return old;
 }
 
-extern "C" void func_00162B50(EmyManager *self, int idx)
+extern "C" void emyManClearGroupEntering(EmyManager *self, int idx)
 {
     self->m_groups[idx].m_entering = 0;
 }
@@ -677,7 +677,7 @@ extern "C" int emyManCanBeBitten(EmyManager *self, int oid)
     return emyCanBeBitten(enemy);
 }
 
-extern "C" int func_001637A4(EmyManager *self, int oid)
+extern "C" int emyManCanDamage(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy != 0) {
@@ -822,7 +822,7 @@ extern "C" int emyManHasAnyGrabber(EmyManager *self)
     return (self->m_flag134 | self->m_flag135) != 0;
 }
 
-extern "C" int func_00163A8C(EmyManager *self, int oid)
+extern "C" int emyManHasHitPose(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy == 0) {
@@ -837,7 +837,7 @@ extern "C" void emyManGetGrabbers(EmyManager *self, int *outOid1, int *outOid2)
     *outOid2 = self->m_emyOid2;
 }
 
-extern "C" void func_00163ACC(EmyManager *self, int oid, int noBite)
+extern "C" void emyManSetNoBite(EmyManager *self, int oid, int noBite)
 {
     (void)self;
     (void)oid;
@@ -1030,7 +1030,7 @@ extern "C" int emyManGetHfmHold(EmyManager *self, int oid)
     return 0;
 }
 
-extern "C" int func_00163F44(EmyManager *self, int oid)
+extern "C" int emyManGetNorGrabSide(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy == 0) {
@@ -1044,7 +1044,7 @@ extern "C" int func_00163F44(EmyManager *self, int oid)
     return ((NorMain *)enemy)->m_grabSide;
 }
 
-extern "C" int func_00163F9C(EmyManager *self, int oid)
+extern "C" int emyManGetHfmRideSide(EmyManager *self, int oid)
 {
     EmyMain *enemy = emyManFind(self, oid);
     if (enemy == 0) {

@@ -1,5 +1,5 @@
 # file	function	kind	instructions	mnemonics  (tools/impossible.py; regenerate, do not edit)
-game/gamman	func_001CFCA8	vu0	63	lqc2,sqc2,vsub.xyzw
+game/gamman	gamSetActorWorldPos	vu0	63	lqc2,sqc2,vsub.xyzw
 mw/i3d	func_00218D40	mmi	6	plzcw
 mw/i3d	func_002190C8	mmi	202	mfhi1,mthi1
 mw/i3d	func_0021A158	vu0	70	lqc2,ppacb,ppach,qmfc2.ni,qmtc2.ni,vftoi0.xyzw,vmaxx.xyzw,vminiw.xyzw,vmulx.xyzw

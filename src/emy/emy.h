@@ -319,7 +319,7 @@ extern "C" int emyIsNearPc(EmyMain *theMain);
 extern "C" int emyWaitEntry(EmyMain *theMain, int theUnused, const float *thePos, float theAngle);
 extern "C" void emyHoldPose(EmyMain *theMain);
 extern "C" void emyLeavePose(EmyMain *theMain);
-extern "C" void func_00165060(EmyMain *theMain);
+extern "C" void emyClearPoseQueued(EmyMain *theMain);
 extern "C" void emyGetPos(EmyMain *theMain, float *thePos);
 extern "C" void emySetSound(EmyMain *theMain, int, int, int);
 extern "C" void emyAddSound(EmyMain *theMain, int, int, int);
@@ -395,14 +395,14 @@ void emyManSetFlags30(EmyManager *self, int id, int arg2);
 void emyManSetActive(EmyManager *self, int id, int arg2);
 int func_0016373C(EmyManager *self, int id);
 int emyManCanBeBitten(EmyManager *self, int id);
-int func_001637A4(EmyManager *self, int id);
+int emyManCanDamage(EmyManager *self, int id);
 float emyManGetBodyRadius(EmyManager *self, int id);
 float emyManGetAimRadius(EmyManager *self, int id);
 float emyManGetAimWeight(EmyManager *self, int id);
 int emyManIsInDamage(EmyManager *self, int id);
 void emyManClearFlag400(EmyManager *self, int id);
-int func_00163A8C(EmyManager *self, int id);
-void func_00163ACC(EmyManager *self, int id, int val);
+int emyManHasHitPose(EmyManager *self, int id);
+void emyManSetNoBite(EmyManager *self, int id, int val);
 int emyManWasHit(EmyManager *self, int id);
 int emyManSetHfmHold(EmyManager *self, int id, int val);
 void func_00163C24(EmyManager *self, int id);
@@ -414,8 +414,8 @@ void emyManStopMove(EmyManager *self, int id);
 void emyManStartFlag400(EmyManager *self, int id);
 void emyManCutHoldTimer(EmyManager *self, int id, int arg2);
 int emyManGetHfmHold(EmyManager *self, int id);
-int func_00163F44(EmyManager *self, int id);
-int func_00163F9C(EmyManager *self, int id);
+int emyManGetNorGrabSide(EmyManager *self, int id);
+int emyManGetHfmRideSide(EmyManager *self, int id);
 int func_00163FF4(EmyManager *self, int id);
 void emyManDropWeapon(EmyManager *self, int id);
 }
@@ -428,7 +428,7 @@ extern "C" int func_0016373C(EmyManager *self, int id);
 
 extern "C" int emyManCanBeBitten(EmyManager *self, int id);
 
-extern "C" int func_001637A4(EmyManager *self, int id);
+extern "C" int emyManCanDamage(EmyManager *self, int id);
 
 extern "C" float emyManGetBodyRadius(EmyManager *self, int id);
 
@@ -440,9 +440,9 @@ extern "C" int emyManIsInDamage(EmyManager *self, int id);
 
 extern "C" void emyManClearFlag400(EmyManager *self, int id);
 
-extern "C" int func_00163A8C(EmyManager *self, int id);
+extern "C" int emyManHasHitPose(EmyManager *self, int id);
 
-extern "C" void func_00163ACC(EmyManager *self, int id, int val);
+extern "C" void emyManSetNoBite(EmyManager *self, int id, int val);
 
 extern "C" int emyManWasHit(EmyManager *self, int id);
 
@@ -466,9 +466,9 @@ extern "C" void emyManCutHoldTimer(EmyManager *self, int id, int arg2);
 
 extern "C" int emyManGetHfmHold(EmyManager *self, int id);
 
-extern "C" int func_00163F44(EmyManager *self, int id);
+extern "C" int emyManGetNorGrabSide(EmyManager *self, int id);
 
-extern "C" int func_00163F9C(EmyManager *self, int id);
+extern "C" int emyManGetHfmRideSide(EmyManager *self, int id);
 
 extern "C" int func_00163FF4(EmyManager *self, int id);
 

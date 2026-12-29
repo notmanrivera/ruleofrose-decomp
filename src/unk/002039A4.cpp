@@ -199,7 +199,7 @@ extern "C" void taskSetNo(GamTaskBase *clock, unsigned int stepTime)
     }
 }
 
-extern "C" void func_00204090(GamTaskBase *clock)
+extern "C" void gamTaskSyncStepTime(GamTaskBase *clock)
 {
     if (clock->m_running != 0) {
         clock->m_stepTime = clock->m_elapsedMs;
@@ -245,7 +245,7 @@ extern "C" void gameReloadElf()
 
 extern "C" void _$_9MagSystem(MagSystem *, int);
 
-extern "C" void func_002041F8(int initMode, int targetId)
+extern "C" void gameGlobalsInitTerm(int initMode, int targetId)
 {
     if (targetId == 0xFFFF && initMode == 1) __9BedMemory(&g_bedMemory);
     if (targetId == 0xFFFF && initMode == 1) __9MagSystem(&g_magSystem);
@@ -266,12 +266,12 @@ extern "C" void func_002041F8(int initMode, int targetId)
     if (targetId == 0xFFFF && initMode == 0) destroy__9BedMemory(&g_bedMemory);
 }
 
-extern "C" void func_0020439C()
+extern "C" void gameGlobalsStaticCtor()
 {
-    func_002041F8(1, 0xFFFF);
+    gameGlobalsInitTerm(1, 0xFFFF);
 }
 
-extern "C" void func_002043BC()
+extern "C" void gameGlobalsStaticDtor()
 {
-    func_002041F8(0, 0xFFFF);
+    gameGlobalsInitTerm(0, 0xFFFF);
 }

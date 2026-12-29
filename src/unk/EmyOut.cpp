@@ -35,7 +35,7 @@ extern int s_emySoundMotionFourteenTypeTwo[];
 extern "C" int bwnIsBarking();
 extern "C" void achrSetValue(ACHRstat *, int, void *);   // game/gamtrg.cpp
 extern "C" void gamSetHidden(GamMan *, unsigned int, int);   // unk/001D1BEC.h
-extern "C" void func_00162B50(EmyManager *, int);
+extern "C" void emyManClearGroupEntering(EmyManager *, int);
 extern "C" int objPutLimbBack(int, unsigned int);
 extern "C" void gamMakeObject(GamMan *, int, int, int, int, int);   // game/gamman.cpp
 static inline void *getGamSnd(GamMan *gamMan) { return gamMan->m_snd; }
@@ -84,7 +84,7 @@ extern "C" void emyLeavePose(EmyMain *self)
     }
 }
 
-extern "C" void func_00165060(EmyMain *self)
+extern "C" void emyClearPoseQueued(EmyMain *self)
 {
     EmyOut *out = self->m_curOut;
     if (out != 0) {
@@ -119,7 +119,7 @@ extern "C" int emyWaitEntry(EmyMain *self, int theUnused, const float *thePos, f
         achrSetValue((ACHRstat *)self->m_objStat, 0x1B, &self->m_maxHp);
         self->m_entryStat = 3;
         self->m_nextState = 0;
-        func_00162B50(&g_emyManager, self->m_groupNo);
+        emyManClearGroupEntering(&g_emyManager, self->m_groupNo);
         self->m_moveTask->resume();
         self->m_turnTask->resume();
         break;

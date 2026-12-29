@@ -483,7 +483,7 @@ extern "C" int func_0010346C()
     return 0;
 }
 
-extern "C" int func_00103484()
+extern "C" int utlIsVibrationEnabled()
 {
     int state = 0;
 
@@ -722,7 +722,7 @@ extern "C" int utlBeginMenu()
     return 1;
 }
 
-extern "C" int func_00103E4C()
+extern "C" int utlGetPcEquipChrID()
 {
     int chrId;
 
@@ -734,7 +734,7 @@ extern "C" int func_00103E4C()
 }
 
 
-extern "C" int func_00103E94()
+extern "C" int utlGetPcChrID()
 {
     int chrId;
 

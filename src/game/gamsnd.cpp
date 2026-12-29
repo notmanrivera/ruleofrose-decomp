@@ -2308,14 +2308,14 @@ extern "C" CmnITask *taskFind(GamTaskMan *self, int id)
     return 0;
 }
 
-extern "C" void func_00204090(GamTaskBase *);
+extern "C" void gamTaskSyncStepTime(GamTaskBase *);
 extern "C" void gamStepPause(GamMan *);
 extern "C" int taskStep(GamTaskMan *self)
 {
     GamTaskBase *base = &self->m_base;
     GamTaskNode *retired = 0;
     GamTaskNode *current = 0;
-    func_00204090(base);
+    gamTaskSyncStepTime(base);
     self->end = self->arr;
     GamTaskNode *readyNode = self->head0;
     current = readyNode;

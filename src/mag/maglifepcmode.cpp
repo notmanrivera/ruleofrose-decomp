@@ -31,7 +31,7 @@ extern const int s_pcAtkWaitStates[];
 extern "C" int pcListItemsAhead(MagLifePC *, MagPCItemData *, int, float);
 extern "C" int pcCanTakeItem(MagLifePC *, int);
 extern "C" int pcTakeItem(MagLifePC *, int);
-extern "C" int func_0013F210(MagScene *, int, const int *, int);
+extern "C" int sceneRunPauseState(MagScene *, int, const int *, int);
 extern "C" int utlRandRange(int theMin, int theMax);
 extern "C" int utlGetMapNo();
 extern "C" float pcGetMotionSpeed(MagLifePC *);
@@ -832,7 +832,7 @@ extern "C" void live__17MagLifePCModeItemR9MagLifePC(MagLifePCModeItem *self, Ma
                     int param[16];
                     param[0] = itemdata[0].m_unk14[0];
                     if (param[0] == 0xA64) {
-                        func_0013F210(scene, 0x11, param, 1);
+                        sceneRunPauseState(scene, 0x11, param, 1);
                         return;
                     }
                     scene->openSystemMessage(0x11, param, 1);

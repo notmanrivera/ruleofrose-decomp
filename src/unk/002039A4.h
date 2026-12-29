@@ -63,7 +63,7 @@ void taskClockStop(GamTaskBase *);
 void taskClockRead(GamTaskBase *);
 void taskClockStep(GamTaskBase *);
 void taskSetNo(GamTaskBase *, unsigned int);
-void func_00204090(GamTaskBase *);
+void gamTaskSyncStepTime(GamTaskBase *);
 }
 
 int emyPlaySound(unsigned int theOid, int theSound);   // unk/Eff0.cpp

@@ -391,7 +391,7 @@ public:
     int execType3() asm("frameFuncKeyHole1Out");
     int execType4() asm("frameFuncKeyHole2In");
     int execType5() asm("frameFuncKeyHole2Out");
-    int execType6() asm("func_001F2D38");
+    int execType6() asm("msgManRunFadeSystemMsg");
     int execType7() asm("frameFuncOpenDoor");
     int execType8() asm("frameFuncSelect");
     int execType9() asm("frameFuncEndItemUse");
@@ -400,11 +400,11 @@ public:
     int execType12() asm("frameFuncFadeFog");
     int execType14() asm("frameFuncDeath");
     int execType15() asm("frameFuncPicture");
-    int execType17() asm("func_001F3788");
+    int execType17() asm("msgManClearPauseSysFlag");
     int execType18() asm("func_001F3D90");
     int execType19() asm("frameFuncGetItem");
-    int execType21() asm("func_001F3824");
-    int execType22() asm("func_001F37B8");
+    int execType21() asm("msgManRunPcInspectMsg");
+    int execType22() asm("msgManClearMenuHoldFlags");
 
     virtual int get_task_type() { return 7; }
     virtual void init() {}

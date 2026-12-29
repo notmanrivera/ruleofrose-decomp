@@ -74,11 +74,11 @@ extern "C" void think__7MrtMain(MrtMain *self)
         }
     }
     if (self->m_stateActive[3] != 0) {
-        if (func_0014D308(self) != 0) {
+        if (mrtCheckPadTriangle(self) != 0) {
             self->m_nextState = 3;
         }
     }
-    if (func_0014D308(self) == 1) {
+    if (mrtCheckPadTriangle(self) == 1) {
         self->m_nextState = 3;
         return;
     }
@@ -112,7 +112,7 @@ extern "C" void think__7MrtMain(MrtMain *self)
             }
         }
         if (self->m_stateActive[3] != 0) {
-            if (func_0014D308(self) != 0) {
+            if (mrtCheckPadTriangle(self) != 0) {
                 self->m_nextState = 3;
             }
         }
@@ -191,7 +191,7 @@ int MrtMain::enterState()
     return 0;
 }
 
-extern "C" bool func_0014D308(MrtMain *)
+extern "C" bool mrtCheckPadTriangle(MrtMain *)
 {
     bool cond = D_006E98FA.m_b12 != 0;
     if (cond)

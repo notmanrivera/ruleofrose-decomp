@@ -582,7 +582,7 @@ D_002ED7B0 = 0x002ED7B0; // type:u8 size:0x50
 // __static_initialization_and_destruction_0 (Suikoden Tactics donor) is the name
 // GCC gives every file's own static-init function: not a unique name.
 // unk/WrdSrv.cpp defines this one by hand under its address name.
-func_0017F038 = 0x0017F038; // type:func size:0x58
+wrdSrvInitTerm = 0x0017F038; // type:func size:0x58
 
 // R29 (notes/research/R29-recomp.md): rx/ sound library names from the
 // RXSNDDRV protocol of rule-of-rose-recomp (MIT) and the order and sizes of
@@ -5527,3 +5527,49 @@ s_effRenderNodes = 0x008282A0;
 s_effRandTable = 0x00828378;
 g_dogFootprintState = 0x00828618;
 g_pcFootprintState = 0x00828648;
+
+// Functions named for what they do (Hydrogen, read by the coordinator).
+utlIsVibrationEnabled = 0x00103484; // type:func
+utlGetPcEquipChrID = 0x00103E4C; // type:func
+utlGetPcChrID = 0x00103E94; // type:func
+sceneClearCustomMenuFadeFlag = 0x0013F1E4; // type:func
+sceneRunPauseState = 0x0013F210; // type:func
+bwnIsAuto = 0x00144388; // type:func
+bwnGetFindResult = 0x00144A34; // type:func
+bwnGetFindItem = 0x00144A6C; // type:func
+mrtCheckPadTriangle = 0x0014D308; // type:func
+emyManClearGroupEntering = 0x00162B50; // type:func
+emyManCanDamage = 0x001637A4; // type:func
+emyManHasHitPose = 0x00163A8C; // type:func
+emyManSetNoBite = 0x00163ACC; // type:func
+emyManGetNorGrabSide = 0x00163F44; // type:func
+emyManGetHfmRideSide = 0x00163F9C; // type:func
+emyClearPoseQueued = 0x00165060; // type:func
+wrdSrvStaticCtor = 0x0017F090; // type:func
+wrdSrvStaticDtor = 0x0017F0B0; // type:func
+msgLenNewLine = 0x00185848; // type:func
+msgLenNewPage = 0x00185954; // type:func
+msgLenHold = 0x00186D0C; // type:func
+msgLenProportional = 0x0018728C; // type:func
+msgLenFixed = 0x001872CC; // type:func
+mnuGetUsedItemUid = 0x001BC760; // type:func
+gamRelocatePackedTable = 0x001C19C4; // type:func
+gamGetPackedTableEntry = 0x001C1A6C; // type:func
+gamSetActorWorldPos = 0x001CFCA8; // type:func
+gamSetupDogProbe = 0x001D58D8; // type:func
+msgManRunFadeSystemMsg = 0x001F2D38; // type:func
+msgManClearPauseSysFlag = 0x001F3788; // type:func
+msgManClearMenuHoldFlags = 0x001F37B8; // type:func
+msgManRunPcInspectMsg = 0x001F3824; // type:func
+gamTaskSyncStepTime = 0x00204090; // type:func
+gameGlobalsInitTerm = 0x002041F8; // type:func
+gameGlobalsStaticCtor = 0x0020439C; // type:func
+gameGlobalsStaticDtor = 0x002043BC; // type:func
+vmOpCmpLtS = 0x00210FA4; // type:func
+vmOpCmpEqS = 0x00210FE4; // type:func
+vmOpCmpLeS = 0x00211024; // type:func
+scrResetThreadNodes = 0x002155A8; // type:func
+scrStaticInit = 0x002155D4; // type:func
+mnuMcdInitTerm = 0x00215998; // type:func
+mnuMcdStaticCtor = 0x002159F0; // type:func
+mnuMcdStaticDtor = 0x00215A10; // type:func

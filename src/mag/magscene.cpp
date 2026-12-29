@@ -367,15 +367,15 @@ void MagScene::initCommonResources()
     sceneLoadCommon(this);
     tag_I3dTexInfo_s *texInfo = m_tex_info.m_tex_info;
     for (int i = 0; i < 4; i++) {
-        void *pixels = ((I3dPicture *)texInfo[m_font_tex[i]].pPicture)->m_pixels;
+        void *p = ((I3dPicture *)texInfo[m_font_tex[i]].pPicture)->m_pixels;
 #line 554
-        ASSERT(pixels);
+        ASSERT(p);
         DogTexData *texData = &m_tex_info.m_tex_data[m_font_tex[i]];
         Tm2Picture *pic = tm2GetPicture((Tm2Header *)texData->m_data, 0);
         if (pic->ImageType == 5) {
-            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)pixels, 0x200, 0x100, 8);
+            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 8);
         } else {
-            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)pixels, 0x200, 0x100, 4);
+            fntSetBuffer(&m_fnt_man[i].m_canvas, (unsigned char *)p, 0x200, 0x100, 4);
         }
     }
     m_if_map.m_scene_ptr = this;
@@ -730,13 +730,13 @@ void MagScene::update(BedPad *thePad0, BedPad *thePad1)
         unsigned int repeat = thePad0->m_repeat;
         if ((repeat >> BEDPAD_BIT_START) & 1) {
             if (canOpenStartMenu()) {
-                func_0013F1E4();
+                sceneClearCustomMenuFadeFlag();
                 sceneRequestMenu(this, 0x10000, 0);
                 return;
             }
         } else if ((repeat >> BEDPAD_BIT_SELECT) & 1) {
             if (canOpenMap()) {
-                func_0013F1E4();
+                sceneClearCustomMenuFadeFlag();
                 sceneRequestMenu(this, 0x10001, 0);
             }
         }
@@ -1801,7 +1801,7 @@ extern "C" void sceneCloseMenu(MagScene *self)
         sub->m_step = -1;
         sub->m_mode = 4;
         if (kind == 0x10010) {
-            self->func_0013F1E4();
+            self->sceneClearCustomMenuFadeFlag();
             sceneRequestMenu(self, 0x10005, 0);
         }
     }

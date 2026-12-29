@@ -559,7 +559,7 @@ extern "C" int frameFuncKeyHole2Out(TskFrameFunc *self)
 }
 
 extern "C" int gamIsMessageOpen(GamMan *);
-extern "C" int func_001F2D38(TskFrameFunc *self)
+extern "C" int msgManRunFadeSystemMsg(TskFrameFunc *self)
 {
     switch (self->m_step) {
     case 100:
@@ -761,13 +761,13 @@ extern "C" int frameFuncEndItemUse()
     return 1;
 }
 
-extern "C" int func_001F3788()
+extern "C" int msgManClearPauseSysFlag()
 {
     g_gamMan.unsetSysFlg2(0x100);
     return 1;
 }
 
-extern "C" int func_001F37B8()
+extern "C" int msgManClearMenuHoldFlags()
 {
     if (g_gamMan.chkSysFlg(4)) {
         g_gamMan.unsetSysFlg2(0x800);
@@ -782,7 +782,7 @@ extern "C" int s2dMesSetAnimated(S2dMes *, int, int);
 extern "C" int s2dMesSetTrackNo(S2dMes *, int, int);
 extern "C" int s2dMesResetColor(S2dMes *, int);
 static inline S2dMes *s2dMesOf(MagScene *scene) { return &scene->m_s2dMes; }
-extern "C" int func_001F3824(TskFrameFunc *self)
+extern "C" int msgManRunPcInspectMsg(TskFrameFunc *self)
 {
     switch (self->m_step) {
     case 0:

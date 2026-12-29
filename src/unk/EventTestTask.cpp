@@ -36,7 +36,7 @@ extern "C" void sceneSetFarClip(MagScene *scene, float fparg0);
 extern "C" void dbgStep(EventTestTask *self);
 extern "C" void dbgMenu(EventTestTask *self);
 extern "C" int gamGetMapNo(GamMan *);
-extern "C" int func_00144388();
+extern "C" int bwnIsAuto();
 static inline unsigned int padRepeatU(const BedPad *pad) { return pad->m_repeat; }
 
 extern "C" void __13EventTestTask(EventTestTask *self)
@@ -262,7 +262,7 @@ extern "C" void dbgStep(EventTestTask *self)
                     map == 1 ? "MAP_ORPH" :
                     map == 1 ? "MAP_GREG" : "-1");
             }
-            func_00144388();
+            bwnIsAuto();
             {
                 unsigned short maxVal;
                 unsigned short curVal;

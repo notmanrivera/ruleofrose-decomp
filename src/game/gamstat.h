@@ -108,7 +108,7 @@ void strCopyMax(char *, const char *, int);
 // Functions defined in game/gamstat.cpp.
 int gamIsTouching(GamMan *, unsigned int);
 int gamFindPcHit(GamMan *, const u_long128 *, GamStatOut *);
-int func_001D58D8(GamMan *, float *, float);
+int gamSetupDogProbe(GamMan *, float *, float);
 int gamFindHit(GamMan *, const u_long128 *, unsigned int, unsigned int, int, GamStatOut *);
 void gamAddSolid(GamMan *, int, unsigned int);
 void gamRemoveSolid(GamMan *, unsigned int);

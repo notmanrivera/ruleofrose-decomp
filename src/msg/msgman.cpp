@@ -62,9 +62,9 @@ extern "C" int msgGetTopY(MsgWin *self, int lineH, int lineCount, unsigned int w
 extern "C" int func_001857FC();
 extern "C" int func_00185804();
 extern "C" int msgCmdNewLine(MsgWin *self);
-extern "C" int func_00185848();
+extern "C" int msgLenNewLine();
 extern "C" int msgCmdNewPage(MsgWin *self);
-extern "C" int func_00185954();
+extern "C" int msgLenNewPage();
 extern "C" int msgCmdPace(MsgWin *self);
 extern "C" int msgLenPace(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdPaceSkip(MsgWin *self);
@@ -115,7 +115,7 @@ extern "C" int msgLenLineHeight(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdHasNumber(MsgWin *self);
 extern "C" int msgLenHasNumber(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdHold(MsgWin *self);
-extern "C" int func_00186D0C();
+extern "C" int msgLenHold();
 extern "C" int msgCmdWaitKey(MsgWin *self);
 extern "C" int msgLenWaitKey(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdNextIcon(MsgWin *self);
@@ -126,9 +126,9 @@ extern "C" int msgCmdInlineIcon(MsgWin *self);
 extern "C" int msgLenInlineIcon(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgLenScroll(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int msgCmdProportional(MsgWin *self);
-extern "C" int func_0018728C();
+extern "C" int msgLenProportional();
 extern "C" int msgCmdFixed(MsgWin *self);
-extern "C" int func_001872CC();
+extern "C" int msgLenFixed();
 extern "C" int msgCmdVariable(MsgWin *self);
 extern "C" int msgLenVariable(MsgWin *self, const char *theStr, int *theLen);
 extern "C" int func_001873FC();
@@ -1970,7 +1970,7 @@ extern "C" int msgCmdNewLine(MsgWin *self)
 }
 
 
-extern "C" int func_00185848()
+extern "C" int msgLenNewLine()
 {
     return 0;
 }
@@ -2004,7 +2004,7 @@ extern "C" int msgCmdNewPage(MsgWin *self)
     return 1;
 }
 
-extern "C" int func_00185954()
+extern "C" int msgLenNewPage()
 {
     return 0;
 }
@@ -2686,7 +2686,7 @@ extern "C" int msgCmdHold(MsgWin *self)
 }
 
 
-extern "C" int func_00186D0C()
+extern "C" int msgLenHold()
 {
     return 1;
 }
@@ -2874,7 +2874,7 @@ extern "C" int msgCmdProportional(MsgWin *self)
 }
 
 
-extern "C" int func_0018728C()
+extern "C" int msgLenProportional()
 {
     return 0;
 }
@@ -2888,7 +2888,7 @@ extern "C" int msgCmdFixed(MsgWin *self)
 }
 
 
-extern "C" int func_001872CC()
+extern "C" int msgLenFixed()
 {
     return 0;
 }

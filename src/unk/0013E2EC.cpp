@@ -315,7 +315,7 @@ int MagScene::getMenuFadeInFrames(int theMenuNo)
     }
     return 0xF;
 }
-void MagScene::func_0013F1E4()
+void MagScene::sceneClearCustomMenuFadeFlag()
 {
     int *p = &g_magGameBits->m_flags;
     *p &= 0xFDFFFFFF;
@@ -323,7 +323,7 @@ void MagScene::func_0013F1E4()
 void MagScene::func_0013F208()
 {
 }
-int MagScene::func_0013F210()
+int MagScene::sceneRunPauseState()
 {
     BedSubMode *sub = &m_sub_mode;
     int mode = 5;

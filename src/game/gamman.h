@@ -263,8 +263,8 @@ public:
     unsigned char m_pad2209C[4];
     int m_pcSave[0xB0 / 4];                         // +0x220A0: ObjStatSave for m_pc
     int m_dogSave[0xB0 / 4];                        // +0x22150: ObjStatSave for m_dog
-    int *m_unk22200;                                // +0x22200: an array: func_001C1A6C reads [theIdx]
-    int *m_unk22204;                                // +0x22204: relocated data in func_001C19C4
+    int *m_unk22200;                                // +0x22200: an array: gamGetPackedTableEntry reads [theIdx]
+    int *m_unk22204;                                // +0x22204: relocated data in gamRelocatePackedTable
     int m_pcEquipItemOID;                           // +0x22208: getPcEquipItemOID
     unsigned short m_pcEquipItem;                   // +0x2220C: getPcEquipItem
     unsigned short m_findTargetItem;                // +0x2220E: getFindTargetItem

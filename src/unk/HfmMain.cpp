@@ -270,23 +270,23 @@ extern "C" int cmdOpenMenu(HfmCmdArg *cmdArg)
     return 0;
 }
 
-extern "C" int func_00103E4C();
-extern "C" int func_00103E94();
+extern "C" int utlGetPcEquipChrID();
+extern "C" int utlGetPcChrID();
 extern "C" int cmdSetPropShown(HfmCmdArg *cmdArg)
 {
     int actorNo;
     int cmd = cmdArg->m_arg1;
     if (cmd == 'disp' || cmd == 'DISP' || cmd == 1) {
-        actorNo = func_00103E4C();
+        actorNo = utlGetPcEquipChrID();
         if (actorNo >= 0) {
             setMagSceneActorHide(D_006FBD80, actorNo, false);
         }
     } else {
-        actorNo = func_00103E4C();
+        actorNo = utlGetPcEquipChrID();
         if (actorNo >= 0) {
             setMagSceneActorHide(D_006FBD80, actorNo, true);
         }
-        actorNo = func_00103E94();
+        actorNo = utlGetPcChrID();
         if (actorNo >= 0) {
             D_006FBD80.getActor(actorNo)->playSubMotionByName(0, 0, 0);
         }
@@ -331,7 +331,7 @@ extern "C" int cmdAddLight(HfmCmdArg *cmdArg)
     return 0;
 }
 
-extern "C" int func_00144A34(void)
+extern "C" int bwnGetFindResult(void)
 {
     return D_00727B1C;
 }
@@ -348,7 +348,7 @@ extern "C" int cmdGetBwnFound(HfmCmdArg *)
     return foundUid;
 }
 
-extern "C" int func_00144A6C(void)
+extern "C" int bwnGetFindItem(void)
 {
     return D_00727AE4;
 }
@@ -497,11 +497,11 @@ extern "C" int cmdExec(HfmCmdArg *cmdArg)
     case 0x61646C74:
         return cmdAddLight(cmdArg);
     case 0x67667273:
-        return func_00144A34();
+        return bwnGetFindResult();
     case 0x69667363:
         return cmdGetBwnFound(cmdArg);
     case 0x67666974:
-        return func_00144A6C();
+        return bwnGetFindItem();
     case 0x72637374:
         return cmdPcMessage14();
     case 0x636C6664:

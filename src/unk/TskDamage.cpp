@@ -656,14 +656,14 @@ extern "C" void damageHitPlayer(unsigned int theAttacker, int theHit)
             }
             break;
         case 9:
-            if (func_00163F44(&g_emyManager, theAttacker)) {
+            if (emyManGetNorGrabSide(&g_emyManager, theAttacker)) {
                 scenePcDamage(g_magSystem.getScene(), 11, react);
             } else {
                 scenePcDamage(g_magSystem.getScene(), 9, react);
             }
             break;
         case 10:
-            if (func_00163F9C(&g_emyManager, theAttacker)) {
+            if (emyManGetHfmRideSide(&g_emyManager, theAttacker)) {
                 scenePcDamage(g_magSystem.getScene(), 12, react);
             } else {
                 scenePcDamage(g_magSystem.getScene(), 10, react);

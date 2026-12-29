@@ -2,7 +2,7 @@
 """Run a static initializer (or any straight-line function) on paper and
 print the table it fills.
 
-    tools/.venv/Scripts/python.exe tools/sinit.py <function>          # e.g. __static_initialization_and_destruction_0, func_0017F038
+    tools/.venv/Scripts/python.exe tools/sinit.py <function>          # e.g. __static_initialization_and_destruction_0, wrdSrvInitTerm
     tools/.venv/Scripts/python.exe tools/sinit.py <function> --all    # also stores through $sp / unknown bases
     tools/.venv/Scripts/python.exe tools/sinit.py --list [--file f]   # the game's static initializers
 

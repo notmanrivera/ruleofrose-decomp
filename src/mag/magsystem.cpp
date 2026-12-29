@@ -29,7 +29,7 @@ extern BedMemory g_bedMemory;     // the global heap
 // unk/001056E8, utl/utlbtl, utl/utlgame (names ours but countFrame).
 void countFrame();
 extern "C" void utlRandReset();
-extern "C" int func_00103484();             // the vibration option
+extern "C" int utlIsVibrationEnabled();             // the vibration option
 
 // Other modules (names ours): the movie player and the sound manager (their
 // global objects), the sequencer and a debug print.
@@ -775,7 +775,7 @@ void MagSystem::setPlayer(int theNo, int theType)
         break;
     }
     m_scene.setPcActor(theNo, type);
-    m_vibrate = func_00103484();
+    m_vibrate = utlIsVibrationEnabled();
 }
 
 // 0x0011825C

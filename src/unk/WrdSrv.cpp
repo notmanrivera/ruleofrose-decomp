@@ -40,7 +40,7 @@ extern "C" SctArea *sctLayerFindArea(SctLayer *self, const char *name);
 extern "C" void __6WrdSrv(WrdSrv *self);
 extern "C" int wrdSetData(WrdSrv *self, WrdHeader *hdr, int copy);
 extern "C" void wrdFree(WrdSrv *self);
-extern "C" void func_0017F038(int init, int prio);
+extern "C" void wrdSrvInitTerm(int init, int prio);
 
 extern "C" int sctLayerSetData(SctLayer *self, SctLayerHeader *hdr, int copy)
 {
@@ -1177,7 +1177,7 @@ extern "C" void wrdClearMarks(WrdSrv *self)
     }
 }
 
-extern "C" void func_0017F038(int init, int prio)
+extern "C" void wrdSrvInitTerm(int init, int prio)
 {
     if (prio == 0xFFFF) {
         if (init == 1) {
@@ -1189,14 +1189,14 @@ extern "C" void func_0017F038(int init, int prio)
     }
 }
 
-extern "C" void func_0017F090()
+extern "C" void wrdSrvStaticCtor()
 {
-    func_0017F038(1, 0xFFFF);
+    wrdSrvInitTerm(1, 0xFFFF);
 }
 
-extern "C" void func_0017F0B0()
+extern "C" void wrdSrvStaticDtor()
 {
-    func_0017F038(0, 0xFFFF);
+    wrdSrvInitTerm(0, 0xFFFF);
 }
 
 INCLUDE_RODATA("asm/nonmatchings/unk/WrdSrv", D_002F3148);
