@@ -257,6 +257,33 @@ static void format(const Cpu &c, int first, const char *fmt, char *out, size_t s
 static void keep_writes(void *at, uint32_t size);     // for a check with AnyMemory
 static bool keeping_writes();
 
+// Startup sends two VIF chains from its EE stack. Compare the chains and
+// channel controls before passing the verified transfers to the SDK once.
+struct StartupTransfer {
+    void *channel;
+    void *packet;
+    uint32_t control;
+    uint8_t data[256];
+};
+struct StartupCheck {
+    std::vector<StartupTransfer> original, portable;
+};
+static thread_local StartupCheck *startup;
+
+static void send_packet(void *channel, void *packet)
+{
+    if (!startup) {
+        sceDmaSend(channel, packet);
+        return;
+    }
+    StartupTransfer transfer = {};
+    transfer.channel = channel;
+    transfer.packet = packet;
+    memcpy(&transfer.control, channel, sizeof transfer.control);
+    memcpy(transfer.data, packet, sizeof transfer.data);
+    (keeping_writes() ? startup->original : startup->portable).push_back(transfer);
+}
+
 static bool call_library(Cpu &c, uint32_t target)
 {
     char text[1024];
@@ -273,7 +300,7 @@ static bool call_library(Cpu &c, uint32_t target)
     case 0x00278458:                                    // fflush
     case 0x0025DB60: ret_i(c, 0); return true;          // FlushCache
     case 0x0025AF68: ret_i(c, (int32_t)(uintptr_t)sceDmaGetChan(c.r[4].sw[0])); return true;
-    case 0x0025B298: sceDmaSend(arg_p<void *>(c, 0), arg_p<void *>(c, 1)); return true;
+    case 0x0025B298: send_packet(arg_p<void *>(c, 0), arg_p<void *>(c, 1)); return true;
     case 0x0025B538: ret_i(c, sceDmaSync(arg_p<void *>(c, 0), c.r[5].sw[0], c.r[6].sw[0])); return true;
     case 0x00259AE0: ret_i(c, sceGsSyncPath(c.r[4].sw[0], c.r[5].h[0])); return true;
     case 0x00241F58:                                    // printf
@@ -1070,6 +1097,45 @@ using namespace ror;
 void *i3dAddress(unsigned address)
 {
     return mem(address);
+}
+
+void *i3dStackFrame(unsigned size)
+{
+    uint8_t *sp = g_sp ? (uint8_t *)(uintptr_t)g_sp : g_stack + sizeof g_stack;
+    return sp - size;
+}
+
+void i3dSendPacket(void *channel, void *packet)
+{
+    send_packet(channel, packet);
+}
+
+void i3dScratchpadTransfer(unsigned channel)
+{
+    scratchpad_dma(ee_register(channel));
+}
+
+unsigned i3dCheckStartup(const I3dWideKernel &kernel, const unsigned *args)
+{
+    StartupCheck transfers;
+    startup = &transfers;
+    unsigned result = kernel.verify(args);
+    startup = nullptr;
+    if (transfers.original.size() != transfers.portable.size())
+        finish(EXIT_CRASH, "portable i3d startup: different number of DMA transfers");
+    for (size_t i = 0; i < transfers.original.size(); ++i) {
+        const StartupTransfer &a = transfers.original[i], &b = transfers.portable[i];
+        if (a.channel != b.channel || a.packet != b.packet || a.control != b.control ||
+            memcmp(a.data, b.data, sizeof a.data)) {
+            log("EE %08X mismatch on startup transfer %u", kernel.address, (unsigned)i);
+            dumpWords("EE packet", a.data, 32);
+            dumpWords("C++ packet", b.data, 32);
+            finish(EXIT_CRASH, "portable i3d startup DMA mismatch");
+        }
+    }
+    for (const StartupTransfer &transfer : transfers.portable)
+        sceDmaSend(transfer.channel, transfer.packet);
+    return result;
 }
 
 static Cpu interpret(unsigned address, const unsigned *args, int count, int floatIndex = -1, bool original = true)

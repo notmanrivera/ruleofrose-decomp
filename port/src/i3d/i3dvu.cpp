@@ -1,6 +1,8 @@
 #include "i3dvu.h"
 #include "mw/i3ditem.h"
 #include "dog/dogmotionblend.h"
+#include "sdk/libdma.h"
+#include "sdk/libgraph.h"
 #include <math.h>
 #ifndef __arm__
 #include <xmmintrin.h>     // the unit's rounding mode only
@@ -2148,4 +2150,77 @@ static void testSegment(unsigned int test)
     I3dVector start, axis, extent;
     collisionInputs(test, start, axis, extent);
     func_00234A50(start, axis, extent);
+}
+
+extern void *i3dStackFrame(unsigned int size);
+extern void i3dSendPacket(void *channel, void *packet);
+extern void i3dScratchpadTransfer(unsigned int channel);
+extern unsigned int i3dCheckStartup(const I3dWideKernel &, const unsigned int *);
+extern void func_00237178();
+extern int func_00237CC8();
+extern unsigned long long *func_0021F0D8(unsigned long long *);
+
+struct StartupFrame {
+    unsigned long long vif1[32], vif0[32];
+    I3dVector scratch;
+    unsigned long long saved[4];
+};
+
+static void sendPrograms(int id, unsigned long long *packet, unsigned long long *end)
+{
+    end[0] = 0x70000000;
+    end[1] = 0;
+    func_00237CC8();
+    sceGsSyncPath(0, 0);
+    sceDmaChan *channel = sceDmaGetChan(id);
+    channel->chcr.TTE = 1;
+    sceDmaSync(channel, 0, 0);
+    i3dSendPacket(channel, packet);
+    sceDmaSync(channel, 0, 0);
+    sceGsSyncPath(0, 0);
+}
+
+struct ScratchpadChannel {
+    sceDmaChan dma;
+    unsigned int reserved[16];
+    unsigned int sadr;
+};
+
+static void transferScratchpad(int id, I3dVector &data)
+{
+    ScratchpadChannel *channel = (ScratchpadChannel *)sceDmaGetChan(id);
+    channel->dma.qwc = 1;
+    channel->sadr = 0x70000000;
+    channel->dma.madr = data;
+    channel->dma.chcr = tD_CHCR();
+    channel->dma.chcr.STR = 1;
+    i3dScratchpadTransfer((unsigned int)channel);
+}
+
+static unsigned int startVu(const unsigned int *)
+{
+    StartupFrame &frame = *(StartupFrame *)i3dStackFrame(sizeof(StartupFrame));
+    func_00237178();
+    unsigned int &control = *(unsigned int *)i3dAddress(0x1000E000);
+    unsigned int &status = *(unsigned int *)i3dAddress(0x1000E010);
+    unsigned int &priority = *(unsigned int *)i3dAddress(0x1000E020);
+    control |= 2;
+    sendPrograms(SCE_DMA_VIF1, frame.vif1, func_0021F0D8(frame.vif1));
+    // The PC's type_info stub is not the end of the VU0 code in guest memory.
+    unsigned int args[8] = {(unsigned int)frame.vif0};
+    sendPrograms(0, frame.vif0, (unsigned long long *)i3dOriginal(0x0021F098, args));
+    priority |= 0x300;
+    status = 0x300;
+    transferScratchpad(8, frame.scratch);
+    transferScratchpad(9, frame.scratch);
+    return 0;
+}
+
+static const I3dWideKernel startup21EB28(0x0021EB28, startVu, 0, 0, -1,
+                                       I3dWideKernel::AnyMemory, i3dCheckStartup);
+
+int func_0021EB28()
+{
+    unsigned int args[8] = {};
+    return startup21EB28.run(args);
 }
