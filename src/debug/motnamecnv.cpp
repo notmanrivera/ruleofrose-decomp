@@ -19,7 +19,7 @@ extern "C" void getMapListMax(void *theSelf);
 extern "C" void getCharaListMax(void *theSelf);
 extern "C" const char *getCharaListName(void *theSelf, int theNo);
 
-extern "C" void ifGetNumMotion(void *theSelf);
+// Declared by the scene interface.
 extern "C" const char *ifGetMotionName(void *theSelf, int theChara, int theMotion);
 extern "C" void ifGetShortMotionName(void *theSelf, char *theBuf, int theSize, int theChara, int theMotion, int theFlag);
 
@@ -271,10 +271,10 @@ char *motGetName2(int theUnused, char *theBuf, int theSize, int chara_num, int m
 }
 
 // 0x00216598
-void motFunc5()
+int motFunc5(int, int index)
 {
     int off = offsetof(MagScene, m_if_chara);
-    return ifGetNumMotion((char *)&D_006FBD80 + off);
+    return ((MagSceneIFChara *)((char *)&D_006FBD80 + off))->ifGetNumMotion(index);
 }
 
 // 0x002165C0
