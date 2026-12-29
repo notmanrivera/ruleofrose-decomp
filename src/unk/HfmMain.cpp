@@ -15,10 +15,10 @@
 #include "snd/rxmpeg.h"
 extern "C" int getPcState__9MagSystem(void *sys);
 extern "C" int getBwnState__9MagSystem(void *sys);
-static inline unsigned int HfmInRange(int n, int lo, int hi)
+static inline unsigned int HfmInRange(int num, int minRange, int maxRange)
 {
-    if (n < lo) return 0;
-    if (n > hi) return 0;
+    if (num < minRange) return 0;
+    if (num > maxRange) return 0;
     return 1;
 }
 void *operator new(unsigned int size);
@@ -35,7 +35,7 @@ extern int _vt$10HfmOutTest;
 struct HfmOutBitten;
 extern "C" int hfmTickHoldTimer(HfmMain *self);
 struct HfmOutRide;
-extern "C" int bwnIsBiting(int id);
+extern "C" int bwnIsBiting(int chrId);
 // This file's matched code needs an int-returning emyPlayMotion (a void one
 // drops a nop in HfmOutCounter::enter); unk/00166AD0.h declares it void.
 extern "C" int emyPlayMotion_v0(EmyOut *out, int mtn, int flg) asm("emyPlayMotion");
@@ -209,11 +209,11 @@ extern "C" void *objPlayMotionRate(int, int, int, int, float, float, int);   // 
 
 static inline int HfmAnimDone(EmyOut *self, GamMan *world)
 {
-    int ret = gamIsMotionDone(world, self->m_id);
-    if (ret != 0) {
+    int done = gamIsMotionDone(world, self->m_id);
+    if (done != 0) {
         self->m_owner->m_actionDone = 1;
     }
-    return ret;
+    return done;
 }
 
 extern "C" int cmdGetBwnState(void)
@@ -236,7 +236,7 @@ extern "C" int cmdGetBwnState(void)
     }
 }
 
-extern "C" int cmdOpenMenu(HfmCmdArg *arg0)
+extern "C" int cmdOpenMenu(HfmCmdArg *cmdArg)
 {
     const int tbl[26] = {
         0x4B4C434B, 0x0001000B,
@@ -259,75 +259,75 @@ extern "C" int cmdOpenMenu(HfmCmdArg *arg0)
         return 0;
     }
     for (i = 0; i < 26; i += 2) {
-        if (tbl[i] == arg0->m_arg1) {
-            sceneRequestMenu(g_magSystem.getScene(), tbl[i + 1], arg0->m_arg2);
+        if (tbl[i] == cmdArg->m_arg1) {
+            sceneRequestMenu(g_magSystem.getScene(), tbl[i + 1], cmdArg->m_arg2);
             return 0;
         }
     }
     {
-        sceneRequestMenu(g_magSystem.getScene(), 0x1000B, arg0->m_arg2);
+        sceneRequestMenu(g_magSystem.getScene(), 0x1000B, cmdArg->m_arg2);
     }
     return 0;
 }
 
 extern "C" int func_00103E4C();
 extern "C" int func_00103E94();
-extern "C" int cmdSetPropShown(HfmCmdArg *arg0)
+extern "C" int cmdSetPropShown(HfmCmdArg *cmdArg)
 {
-    int no;
-    int cmd = arg0->m_arg1;
+    int actorNo;
+    int cmd = cmdArg->m_arg1;
     if (cmd == 'disp' || cmd == 'DISP' || cmd == 1) {
-        no = func_00103E4C();
-        if (no >= 0) {
-            setMagSceneActorHide(D_006FBD80, no, false);
+        actorNo = func_00103E4C();
+        if (actorNo >= 0) {
+            setMagSceneActorHide(D_006FBD80, actorNo, false);
         }
     } else {
-        no = func_00103E4C();
-        if (no >= 0) {
-            setMagSceneActorHide(D_006FBD80, no, true);
+        actorNo = func_00103E4C();
+        if (actorNo >= 0) {
+            setMagSceneActorHide(D_006FBD80, actorNo, true);
         }
-        no = func_00103E94();
-        if (no >= 0) {
-            D_006FBD80.getActor(no)->playSubMotionByName(0, 0, 0);
+        actorNo = func_00103E94();
+        if (actorNo >= 0) {
+            D_006FBD80.getActor(actorNo)->playSubMotionByName(0, 0, 0);
         }
     }
     return 0;
 }
 
-extern "C" int cmdFadeIn(HfmCmdArg *arg0)
+extern "C" int cmdFadeIn(HfmCmdArg *cmdArg)
 {
 
-    requestFadeIn(g_magSystem.getScene(), arg0->m_arg1, 7, 1);
+    requestFadeIn(g_magSystem.getScene(), cmdArg->m_arg1, 7, 1);
     return 0;
 }
 
-extern "C" int cmdFadeOut(HfmCmdArg *arg0)
+extern "C" int cmdFadeOut(HfmCmdArg *cmdArg)
 {
 
-    requestFadeOut(g_magSystem.getScene(), arg0->m_arg1, 7, 1);
+    requestFadeOut(g_magSystem.getScene(), cmdArg->m_arg1, 7, 1);
     return 0;
 }
 
-extern "C" int cmdSetLightSet(HfmCmdArg *arg0)
+extern "C" int cmdSetLightSet(HfmCmdArg *cmdArg)
 {
     int arr[8];
-    register int a PS2_REG("$7") = arg0->m_arg2;
-    register int b PS2_REG("$3") = arg0->m_arg3;
-    int c = arg0->m_arg4;
+    register int lightA PS2_REG("$7") = cmdArg->m_arg2;
+    register int lightB PS2_REG("$3") = cmdArg->m_arg3;
+    int lightC = cmdArg->m_arg4;
 
-    arr[0] = a;
-    arr[2] = c;
-    arr[1] = b;
+    arr[0] = lightA;
+    arr[2] = lightC;
+    arr[1] = lightB;
     arr[3] = 0;
     arr[4] = 0;
     arr[5] = 0;
-    setLightSet__8MagScenePii(g_magSystem.getScene(), arr, arg0->m_arg1);
+    setLightSet__8MagScenePii(g_magSystem.getScene(), arr, cmdArg->m_arg1);
     return 0;
 }
 
-extern "C" int cmdAddLight(HfmCmdArg *arg0)
+extern "C" int cmdAddLight(HfmCmdArg *cmdArg)
 {
-    addLight__9MagSystemUiiPfT3(&g_magSystem, (unsigned int)arg0->m_arg1, arg0->m_arg2, arg0->m_arg3, arg0->m_arg4);
+    addLight__9MagSystemUiiPfT3(&g_magSystem, (unsigned int)cmdArg->m_arg1, cmdArg->m_arg2, cmdArg->m_arg3, cmdArg->m_arg4);
     return 0;
 }
 
@@ -338,14 +338,14 @@ extern "C" int func_00144A34(void)
 
 extern "C" int cmdGetBwnFound(HfmCmdArg *)
 {
-    MagLifeBwnCtrl *p = D_006FBD80.getBwnCtrl();
-    int v;
+    MagLifeBwnCtrl *bwnCtrl = D_006FBD80.getBwnCtrl();
+    int foundUid;
 
-    v = 0;
-    if (p->m_findResult != 0) {
-        v = p->m_foundUid;
+    foundUid = 0;
+    if (bwnCtrl->m_findResult != 0) {
+        foundUid = bwnCtrl->m_foundUid;
     }
-    return v;
+    return foundUid;
 }
 
 extern "C" int func_00144A6C(void)
@@ -373,13 +373,13 @@ extern "C" void bwnCtrlStopAtRot(MagLifeBwnCtrl *, float);
 extern "C" void bwnCtrlTurnTo(MagLifeBwnCtrl *, float);
 extern "C" int bwnCtrlIsDone(MagLifeBwnCtrl *);
 extern "C" void mimuPrintVec(float *);
-static inline int menuRet(MagScene *s) { return s->m_menu_ret; }
-extern "C" int cmdExec(HfmCmdArg *arg0)
+static inline int menuRet(MagScene *scene) { return scene->m_menu_ret; }
+extern "C" int cmdExec(HfmCmdArg *cmdArg)
 {
     MagScene *scene = &D_006FBD80;
     MagLifeBwnCtrl *ctrl = scene->getBwnCtrl();
 
-    switch ((unsigned int)arg0->m_cmd) {
+    switch ((unsigned int)cmdArg->m_cmd) {
     case 0:
     case 1:
     case 2:
@@ -392,27 +392,27 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
     case 11:
         break;
     case 0x14: {
-        MagBwnVec4 v;
-        float *p;
-        mimuPrintVec((float *)arg0->m_arg1);
-        p = (float *)arg0->m_arg1;
-        v.x = p[0];
-        v.y = p[1];
-        v.z = p[2];
-        v.w = p[3];
-        bwnCtrlSetRot(ctrl, &v);
+        MagBwnVec4 vec;
+        float *vecPtr;
+        mimuPrintVec((float *)cmdArg->m_arg1);
+        vecPtr = (float *)cmdArg->m_arg1;
+        vec.x = vecPtr[0];
+        vec.y = vecPtr[1];
+        vec.z = vecPtr[2];
+        vec.w = vecPtr[3];
+        bwnCtrlSetRot(ctrl, &vec);
         break;
     }
     case 0x15: {
-        MagBwnVec4 v;
-        float *p;
-        mimuPrintVec((float *)arg0->m_arg1);
-        p = (float *)arg0->m_arg1;
-        v.x = p[0];
-        v.y = p[1];
-        v.z = p[2];
-        v.w = p[3];
-        bwnCtrlSetPos(ctrl, &v);
+        MagBwnVec4 vec;
+        float *vecPtr;
+        mimuPrintVec((float *)cmdArg->m_arg1);
+        vecPtr = (float *)cmdArg->m_arg1;
+        vec.x = vecPtr[0];
+        vec.y = vecPtr[1];
+        vec.z = vecPtr[2];
+        vec.w = vecPtr[3];
+        bwnCtrlSetPos(ctrl, &vec);
         break;
     }
     case 22:
@@ -420,14 +420,14 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
     case 0x1E:
         break;
     case 0x1F:
-        mimuPrintVec((float *)arg0->m_arg1);
-        bwnCtrlMoveTo(ctrl, (const float *)arg0->m_arg1);
+        mimuPrintVec((float *)cmdArg->m_arg1);
+        bwnCtrlMoveTo(ctrl, (const float *)cmdArg->m_arg1);
         break;
     case 0x21:
-        bwnCtrlStopAtRot(ctrl, *(float *)arg0->m_arg1);
+        bwnCtrlStopAtRot(ctrl, *(float *)cmdArg->m_arg1);
         break;
     case 0x22:
-        bwnCtrlTurnTo(ctrl, *(float *)arg0->m_arg1);
+        bwnCtrlTurnTo(ctrl, *(float *)cmdArg->m_arg1);
         break;
     case 0x20:
     case 0x23:
@@ -436,70 +436,70 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
         return 1;
     case 0x73746664: {
         int mode = 0;
-        if (arg0->m_arg2 == 'AGIN' || arg0->m_arg2 == 'agin' || arg0->m_arg2 == 1) {
+        if (cmdArg->m_arg2 == 'AGIN' || cmdArg->m_arg2 == 'agin' || cmdArg->m_arg2 == 1) {
             mode = 1;
-        } else if (arg0->m_arg2 == 'OTHR' || arg0->m_arg2 == 'othr' || arg0->m_arg2 == 0) {
+        } else if (cmdArg->m_arg2 == 'OTHR' || cmdArg->m_arg2 == 'othr' || cmdArg->m_arg2 == 0) {
             mode = 0;
         }
-        bwnCtrlSetFind(D_006FBD80.getBwnCtrl(), arg0->m_arg1, 1, mode);
+        bwnCtrlSetFind(D_006FBD80.getBwnCtrl(), cmdArg->m_arg1, 1, mode);
         break;
     }
     case 0x7365706F: {
-        int on = 0;
-        if (arg0->m_arg1 == 0x4F4E || arg0->m_arg1 == 0x6F6E || arg0->m_arg1 == 1) {
-            on = 1;
+        int sepiaFlag = 0;
+        if (cmdArg->m_arg1 == 0x4F4E || cmdArg->m_arg1 == 0x6F6E || cmdArg->m_arg1 == 1) {
+            sepiaFlag = 1;
         }
-        D_006FBD80.m_sepiaOn = on;
+        D_006FBD80.m_sepiaOn = sepiaFlag;
         break;
     }
     case 0x73657063: {
-        int a = arg0->m_arg1;
-        int b = arg0->m_arg2;
-        int c = arg0->m_arg3;
-        if (a >= 0x100) {
-            a = 0xFF;
+        int colR = cmdArg->m_arg1;
+        int colG = cmdArg->m_arg2;
+        int colB = cmdArg->m_arg3;
+        if (colR >= 0x100) {
+            colR = 0xFF;
         }
-        if (b >= 0x100) {
-            b = 0xFF;
+        if (colG >= 0x100) {
+            colG = 0xFF;
         }
-        if (c >= 0x100) {
-            c = 0xFF;
+        if (colB >= 0x100) {
+            colB = 0xFF;
         }
-        scene->m_tex_info.func_0011626C(a, b, c);
+        scene->m_tex_info.func_0011626C(colR, colG, colB);
         break;
     }
     case 0x616D7362: {
-        int idx = utlGetChrID(arg0->m_arg1);
+        int idx = utlGetChrID(cmdArg->m_arg1);
         if (idx < 0) {
             idx = 0;
         }
-        scene->m_actor[idx].playSubMotionByName(arg0->m_arg2, (const char *)arg0->m_arg3, (const char **)arg0->m_arg4);
+        scene->m_actor[idx].playSubMotionByName(cmdArg->m_arg2, (const char *)cmdArg->m_arg3, (const char **)cmdArg->m_arg4);
         break;
     }
     case 0x73706D6E:
-        return cmdOpenMenu(arg0);
+        return cmdOpenMenu(cmdArg);
     case 0x65716473:
-        return cmdSetPropShown(arg0);
+        return cmdSetPropShown(cmdArg);
     case 0x696C7473:
-        return cmdSetLightSet(arg0);
+        return cmdSetLightSet(cmdArg);
     // The one-pass loops (a macro, probably) matter: see the loop notes in
     // docs/EE_GCC_TECHNIQUES.md.
     case 0x77687469:
         do {
-            return cmdFadeIn(arg0);
+            return cmdFadeIn(cmdArg);
         } while (0);
     case 0x7768746F:
         do {
-            return cmdFadeOut(arg0);
+            return cmdFadeOut(cmdArg);
         } while (0);
     case 0x676D6E72:
         return menuRet(&D_006FBD80);
     case 0x61646C74:
-        return cmdAddLight(arg0);
+        return cmdAddLight(cmdArg);
     case 0x67667273:
         return func_00144A34();
     case 0x69667363:
-        return cmdGetBwnFound(arg0);
+        return cmdGetBwnFound(cmdArg);
     case 0x67666974:
         return func_00144A6C();
     case 0x72637374:
@@ -513,21 +513,21 @@ extern "C" int cmdExec(HfmCmdArg *arg0)
 }
 
 extern "C" void hfmMainInit(HfmMain *self) {
-    register int c7 PS2_REG("$3") = 7;
-    register int c32 PS2_REG("$8") = 0x32;
+    register int const7 PS2_REG("$3") = 7;
+    register int const50 PS2_REG("$8") = 0x32;
     register int one PS2_REG("$2") = 1;
     register int three PS2_REG("$5") = 3;
-    register int c14 PS2_REG("$6") = 0x14;
+    register int const20 PS2_REG("$6") = 0x14;
     register int cD PS2_REG("$7") = 0xD;
     EmyOut *out;
     tagColParam param;
 
-    self->m_stateModes[3] = c7;
-    self->m_stateModes[10] = c32;
+    self->m_stateModes[3] = const7;
+    self->m_stateModes[10] = const50;
     self->m_stateModes[2] = three;
     self->m_stateModes[4] = three;
     self->m_stateModes[5] = three;
-    self->m_stateModes[7] = c14;
+    self->m_stateModes[7] = const20;
     self->m_stateModes[9] = cD;
     self->m_isNear = 0;
     self->m_pad229 = 0;
@@ -677,7 +677,7 @@ void HfmMain::updateState()
     HfmMain *self = this;
     int flags;
     int next;
-    int res;
+    int nextState;
 
     self->m_stateChanged = 0;
     flags = self->m_flags30;
@@ -688,10 +688,10 @@ void HfmMain::updateState()
     } else {
         next = self->m_nextState;
         if (next != -1) {
-            res = brainTake(self->m_brain, next);
+            nextState = brainTake(self->m_brain, next);
             self->m_isNear = 0;
-            if (res != 0) {
-                self->m_curState = res;
+            if (nextState != 0) {
+                self->m_curState = nextState;
                 self->m_stateChanged = 1;
             } else {
                 self->m_brain->m_state = self->m_curState;
@@ -708,18 +708,18 @@ void HfmMain::execState()
 {
     HfmMain *self = this;
     EmyOut *curOut;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtblEntry;
 
     if (self->m_stateChanged != 0) {
         curOut = self->m_curOut;
-        vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
-        ((void (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
-        vt = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
-        ((void (*)(void *))vt->m_pfn)((char *)self + vt->m_delta);
+        vtblEntry = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exit;
+        ((void (*)(void *))vtblEntry->m_pfn)((char *)curOut + vtblEntry->m_delta);
+        vtblEntry = (EmyVtblEntry *)&((EmyMainVtbl *)self->m_vtbl)->m_vfunc2;
+        ((void (*)(void *))vtblEntry->m_pfn)((char *)self + vtblEntry->m_delta);
     }
     curOut = self->m_curOut;
-    vt = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
-    self->m_nextState = ((int (*)(void *))vt->m_pfn)((char *)curOut + vt->m_delta);
+    vtblEntry = (EmyVtblEntry *)&((EmyOutVtbl *)curOut->m_vtbl)->m_exec;
+    self->m_nextState = ((int (*)(void *))vtblEntry->m_pfn)((char *)curOut + vtblEntry->m_delta);
 }
 
 static inline bool HfmStateBelowLimit(int state) { return state < 0xA; }
@@ -729,7 +729,7 @@ int HfmMain::enterState()
     HfmMain *self = this;
     int cur;
     EmyOut *obj;
-    EmyVtblEntry *vt;
+    EmyVtblEntry *vtblEntry;
     const _tagEnemyTransition *tbl;
     unsigned char count;
     register signed char *base PS2_REG("$7");
@@ -738,8 +738,8 @@ int HfmMain::enterState()
     if (HfmStateBelowLimit(cur) && (cur > 0)) {
         obj = self->m_outs[cur];
         self->m_curOut = obj;
-        vt = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
-        ((void (*)(void *))vt->m_pfn)((char *)obj + vt->m_delta);
+        vtblEntry = (EmyVtblEntry *)&((EmyOutVtbl *)obj->m_vtbl)->m_enter;
+        ((void (*)(void *))vtblEntry->m_pfn)((char *)obj + vtblEntry->m_delta);
     }
     tbl = self->m_stateTable;
     count = tbl->m_count;
@@ -772,15 +772,15 @@ extern "C" int hfmCheckPcState4(HfmMain *)
 
 extern "C" int hfmCheckNear(HfmMain *self)
 {
-    float f;
-    int v;
+    float nearDist;
+    int pcOid;
 
-    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &f);
-    v = 0;
+    achrGetValue((ACHRstat *)self->m_objStat, 0x5F, &nearDist);
+    pcOid = 0;
     if (D_007A3350 != 0) {
-        v = D_007A3350->m_oid;
+        pcOid = D_007A3350->m_oid;
     }
-    return emyIsNearAhead(f, 3.14159265f, 1, v, (ACHRstat *)self->m_objStat);
+    return emyIsNearAhead(nearDist, 3.14159265f, 1, pcOid, (ACHRstat *)self->m_objStat);
 }
 
 extern "C" int HfmMain__vfunc_07(void)
@@ -790,9 +790,9 @@ extern "C" int HfmMain__vfunc_07(void)
 
 int HfmMain::tickWait()
 {
-    int v = m_waitCnt + 1;
-    m_waitCnt = v;
-    return m_waitLen < v;
+    int nextWait = m_waitCnt + 1;
+    m_waitCnt = nextWait;
+    return m_waitLen < nextWait;
 }
 
 void HfmMain::setWait(int theN)
@@ -803,15 +803,15 @@ void HfmMain::setWait(int theN)
 
 extern "C" int hfmTickHoldTimer(HfmMain *self)
 {
-    int v = self->m_holdTimer - 1;
-    self->m_holdTimer = v;
-    return (unsigned int)~v >> 0x1F;
+    int nextHold = self->m_holdTimer - 1;
+    self->m_holdTimer = nextHold;
+    return (unsigned int)~nextHold >> 0x1F;
 }
 
 extern "C" void hfmCutHoldTimer(HfmMain *self, int delta)
 {
-    int v = self->m_holdTimer - delta;
-    self->m_holdTimer = (v < 0) ? 0 : v;
+    int remHold = self->m_holdTimer - delta;
+    self->m_holdTimer = (remHold < 0) ? 0 : remHold;
 }
 
 void HfmOutWalk::enter()
@@ -827,31 +827,31 @@ void HfmOutWalk::enter()
 int HfmOutWalk::exec()
 {
     HfmOutWalk *self = this;
-    float sp[4];
+    float destPos[4];
     int step;
     int state;
-    int r;
-    int v;
+    int roll;
+    int pcOid;
 
     state = self->m_step;
     step = self->m_stepTimer + 1;
     self->m_stepTimer = step;
     switch (state) {
         case 0:
-            r = utlRandRange(1, 0x5F);
-            if (r < 0x51) {
-                hfmWalkPickPlace(self, sp);
-                v = 0;
+            roll = utlRandRange(1, 0x5F);
+            if (roll < 0x51) {
+                hfmWalkPickPlace(self, destPos);
+                pcOid = 0;
                 if (D_007A3350 != 0) {
-                    v = D_007A3350->m_oid;
+                    pcOid = D_007A3350->m_oid;
                 }
-                if (emyIsNearAhead(114.9999924f, 6.283185124397278f, 0, v, (ACHRstat *)self->m_objStat) == 0) {
-                    emyOutMoveToPos(self, sp, 0.0f);
+                if (emyIsNearAhead(114.9999924f, 6.283185124397278f, 0, pcOid, (ACHRstat *)self->m_objStat) == 0) {
+                    emyOutMoveToPos(self, destPos, 0.0f);
                     self->setStep(1);
                     break;
                 }
             }
-            hfmWalkPickStand(self, r);
+            hfmWalkPickStand(self, roll);
             break;
         case 1:
             if (self->m_moveResult != 0) {
@@ -876,7 +876,7 @@ int HfmOutWalk::exec()
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF318);
 
 extern "C" float utlRandFloat(float minVal, float maxVal);
-static inline void HfmCopyVec4(float *dst, const float *src) { int n = 3; do { *dst++ = *src++; } while (n-- != 0); }
+static inline void HfmCopyVec4(float *dst, const float *src) { int count = 3; do { *dst++ = *src++; } while (count-- != 0); }
 extern "C" void hfmWalkPickPlace(HfmOutWalk *self, float *out)
 {
     float scales[4] = { 1.0f, 0.7f, 0.39999998f, 0.0999999940395355224609375f };
@@ -884,8 +884,8 @@ extern "C" void hfmWalkPickPlace(HfmOutWalk *self, float *out)
     float selfPos[4];
     float *pSelfPos = selfPos;
     float cand[4];
-    float rx[4];
-    float rz[4];
+    float randX[4];
+    float randZ[4];
     int i;
     float *pScales;
     float minR;
@@ -895,35 +895,35 @@ extern "C" void hfmWalkPickPlace(HfmOutWalk *self, float *out)
     minR = -574.99994f;
     maxR = 574.99994f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
-    rx[0] = utlRandFloat(minR, maxR);
-    rz[0] = utlRandFloat(minR, maxR);
+    randX[0] = utlRandFloat(minR, maxR);
+    randZ[0] = utlRandFloat(minR, maxR);
     pScales = scales;
     for (i = 0; i < 4; i++) {
-        rx[1] = rx[0] * *pScales;
-        rz[1] = rz[0] * *pScales;
+        randX[1] = randX[0] * *pScales;
+        randZ[1] = randZ[0] * *pScales;
         float *dst = cand;
-        int n = 3;
+        int coordCnt = 3;
         const float *src = pos;
         do {
             *dst++ = *src++;
-        } while (n-- != 0);
-        cand[0] += rx[1];
-        cand[2] += rz[1];
+        } while (coordCnt-- != 0);
+        cand[0] += randX[1];
+        cand[2] += randZ[1];
         if (emyHasPath(pSelfPos, cand) != 0) {
             HfmCopyVec4(out, cand);
             return;
         }
-        cand[0] = pos[0] - rx[1];
+        cand[0] = pos[0] - randX[1];
         if (emyHasPath(pSelfPos, cand) != 0) {
             HfmCopyVec4(out, cand);
             return;
         }
-        cand[2] = pos[2] - rz[1];
+        cand[2] = pos[2] - randZ[1];
         if (emyHasPath(pSelfPos, cand) != 0) {
             HfmCopyVec4(out, cand);
             return;
         }
-        cand[0] = pos[0] + rx[1];
+        cand[0] = pos[0] + randX[1];
         if (emyHasPath(pSelfPos, cand) != 0) {
             HfmCopyVec4(out, cand);
             return;
@@ -933,9 +933,9 @@ extern "C" void hfmWalkPickPlace(HfmOutWalk *self, float *out)
     HfmCopyVec4(out, pos);
 }
 
-extern "C" void hfmWalkPickStand(HfmOutWalk *self, int arg1)
+extern "C" void hfmWalkPickStand(HfmOutWalk *self, int roll)
 {
-    if (arg1 < 0x5B) {
+    if (roll < 0x5B) {
         emyPlayStandMotion(self);
         return self->setStep(2);
     }
@@ -973,7 +973,7 @@ void HfmOutSlap::enter()
 int HfmOutSlap::exec()
 {
     HfmOutSlap *self = this;
-    int ret = -1;
+    int nextState = -1;
 
     switch (self->m_step) {
     case 0:
@@ -1101,7 +1101,7 @@ int HfmOutSlap::exec()
         if (HfmAnimDone(self, &g_gamMan) != 0) {
         next_slap:
             if (utlRandRange(0, 0x63) < 0x32) {
-                ret = 7;
+                nextState = 7;
             } else {
                 emyOutMoveTo(self, self->m_targetOid, 10.0f);
                 self->m_step = 0;
@@ -1109,7 +1109,7 @@ int HfmOutSlap::exec()
         }
         break;
     }
-    return ret;
+    return nextState;
 }
 
 void HfmOutSlap::exit()
@@ -1165,26 +1165,26 @@ void HfmOutWalk2::enter()
 int HfmOutWalk2::exec()
 {
     HfmOutWalk2 *self = this;
-    float sp[4];
+    float destPos[4];
     int step;
     int state;
-    int r;
+    int roll;
 
     state = self->m_step;
     step = self->m_stepTimer + 1;
     self->m_stepTimer = step;
     switch (state) {
         case 0:
-            r = utlRandRange(1, 0x5F);
-            if (r < 0x51) {
-                hfmWalk2PickPlace(self, sp);
-                if (emyVecLength3(sp) >= 114.9999924f) {
-                    emyOutMoveToPos(self, sp, 0.0f);
+            roll = utlRandRange(1, 0x5F);
+            if (roll < 0x51) {
+                hfmWalk2PickPlace(self, destPos);
+                if (emyVecLength3(destPos) >= 114.9999924f) {
+                    emyOutMoveToPos(self, destPos, 0.0f);
                     self->setStep(1);
                     break;
                 }
             }
-            hfmWalk2PickStand(self, r);
+            hfmWalk2PickStand(self, roll);
             break;
         case 1:
             if (self->m_moveResult != 0) {
@@ -1212,12 +1212,12 @@ INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF348);
 
 INCLUDE_RODATA("asm/nonmatchings/unk/HfmMain", D_002EF358);
 
-extern "C" float utlRandFloat(float a, float b);
+extern "C" float utlRandFloat(float minRange, float maxRange);
 
 static inline void HfmWalk2CopyVec4(float *dst, const float *src)
 {
-    int n = 4;
-    while (n--) {
+    int vecLen = 4;
+    while (vecLen--) {
         *dst++ = *src++;
     }
 }
@@ -1229,8 +1229,8 @@ extern "C" void hfmWalk2PickPlace(HfmOutWalk2 *self, float *out)
     float selfPos[4];
     register float *pSelfPos PS2_REG("$19") = selfPos;
     float cand[4];
-    float rx[4];
-    float rz[4];
+    float randX[4];
+    float randZ[4];
     int i;
     register float *pScales PS2_REG("$18");
     register float minR PS2_REG("$f20");
@@ -1240,35 +1240,35 @@ extern "C" void hfmWalk2PickPlace(HfmOutWalk2 *self, float *out)
     minR = -574.99994f;
     maxR = 574.99994f;
     achrGetValue((ACHRstat *)self->m_objStat, 0x59, pos);
-    rx[0] = utlRandFloat(minR, maxR);
-    rz[0] = utlRandFloat(minR, maxR);
+    randX[0] = utlRandFloat(minR, maxR);
+    randZ[0] = utlRandFloat(minR, maxR);
     pScales = scales;
     for (i = 0; i < 4; i++) {
         float *dst = cand;
-        int n = 3;
-        rx[1] = rx[0] * *pScales;
+        int coordCnt = 3;
+        randX[1] = randX[0] * *pScales;
         const float *src = pos;
-        rz[1] = rz[0] * *pScales;
+        randZ[1] = randZ[0] * *pScales;
         do {
             *dst++ = *src++;
-        } while (n-- != 0);
-        cand[0] += rx[1];
-        cand[2] += rz[1];
+        } while (coordCnt-- != 0);
+        cand[0] += randX[1];
+        cand[2] += randZ[1];
         if (emyHasPath(pSelfPos, cand) != 0) {
             HfmWalk2CopyVec4(out, cand);
             return;
         }
-        cand[0] = pos[0] - rx[1];
+        cand[0] = pos[0] - randX[1];
         if (emyHasPath(pSelfPos, cand) != 0) {
             HfmWalk2CopyVec4(out, cand);
             return;
         }
-        cand[2] = pos[2] - rz[1];
+        cand[2] = pos[2] - randZ[1];
         if (emyHasPath(pSelfPos, cand) != 0) {
             HfmWalk2CopyVec4(out, cand);
             return;
         }
-        cand[0] = pos[0] + rx[1];
+        cand[0] = pos[0] + randX[1];
         if (emyHasPath(pSelfPos, cand) != 0) {
             HfmWalk2CopyVec4(out, cand);
             return;
@@ -1278,9 +1278,9 @@ extern "C" void hfmWalk2PickPlace(HfmOutWalk2 *self, float *out)
     HfmWalk2CopyVec4(out, pos);
 }
 
-extern "C" void hfmWalk2PickStand(HfmOutWalk2 *self, int arg1)
+extern "C" void hfmWalk2PickStand(HfmOutWalk2 *self, int roll)
 {
-    if (arg1 < 0x5B) {
+    if (roll < 0x5B) {
         hfmWalkPlayMotion(self, 1);
         return self->setStep(2);
     }
@@ -1290,15 +1290,15 @@ extern "C" void hfmWalk2PickStand(HfmOutWalk2 *self, int arg1)
 
 extern "C" void hfmWalkPlayMotion(HfmOutWalk2 *self, int anim)
 {
-    float v;
+    float motSpeed;
 
-    v = self->m_owner->m_motSpeed;
-    if (v != 0.0f) {
-        v = v * 0.016666666f;
+    motSpeed = self->m_owner->m_motSpeed;
+    if (motSpeed != 0.0f) {
+        motSpeed = motSpeed * 0.016666666f;
     } else {
-        v = 0.016666666f;
+        motSpeed = 0.016666666f;
     }
-    objPlayMotionRate(self->m_id, anim, -1, 0x100, v, 32769.0f, 1);
+    objPlayMotionRate(self->m_id, anim, -1, 0x100, motSpeed, 32769.0f, 1);
 }
 
 void HfmOutWalk2::exit()
@@ -1326,28 +1326,28 @@ int HfmOutRide::exec()
 {
     HfmOutRide *self = this;
     int mode;
-    int ret;
-    int res;
+    int nextState;
+    int stepResult;
 
     mode = self->m_subMode;
-    ret = -1;
+    nextState = -1;
     switch (mode) {
         case 0:
-            res = hfmRideSlap(self);
+            stepResult = hfmRideSlap(self);
 block_11:
-            ret = res;
+            nextState = stepResult;
             break;
         case 1:
-            res = hfmRideJump(self);
+            stepResult = hfmRideJump(self);
             goto block_11;
         case 2:
-            res = hfmRideHold(self);
+            stepResult = hfmRideHold(self);
             goto block_11;
         case 3:
-            res = hfmRideHang(self);
+            stepResult = hfmRideHang(self);
             goto block_11;
     }
-    return ret;
+    return nextState;
 }
 
 void HfmOutRide::exit()
@@ -1359,34 +1359,34 @@ void HfmOutRide::exit()
 
 extern "C" void hfmRidePick(HfmOutRide *self)
 {
-    int r;
-    int t0;
-    int t1;
+    int roll;
+    int slapRate;
+    int jumpRate;
     int timer;
 
     self->m_chaseTimer = 0;
     self->m_atkFrame = 0;
     self->m_unk58 = 0;
     self->m_unk5C = utlRandRange(0x3C, 0x5A);
-    r = utlRandRange(0, 0x63);
+    roll = utlRandRange(0, 0x63);
     if (scenePcMessage(g_magSystem.getScene(), 0x16, 0) != 0) {
-        t0 = 0xA;
-        t1 = 0x4B;
+        slapRate = 0xA;
+        jumpRate = 0x4B;
     } else {
-        t0 = 0x14;
-        t1 = 0x23;
+        slapRate = 0x14;
+        jumpRate = 0x23;
     }
-    if (r < t0) {
+    if (roll < slapRate) {
         self->m_subMode = 0;
         timer = utlRandHigh(0xA, 0x96, 3);
         self->m_step = 0;
         self->m_chaseLimit = timer;
-    } else if (r < t1) {
+    } else if (roll < jumpRate) {
         self->m_subMode = 1;
         timer = utlRandHigh(0xA, 0x50, 3);
         self->m_step = 0;
         self->m_chaseLimit = timer;
-    } else if (r < 0x55) {
+    } else if (roll < 0x55) {
         self->m_step = 0;
         self->m_subMode = 2;
     } else {
@@ -2014,7 +2014,7 @@ extern "C" void hfmRideSqueeze(HfmOutRide *self)
 
 extern "C" int hfmRidePickHold(HfmOutRide *self)
 {
-    int r;
+    int roll;
 
     if (utlRandRange(0, 0x63) < 0x1E) {
         self->m_step = 0xA;
@@ -2022,10 +2022,10 @@ extern "C" int hfmRidePickHold(HfmOutRide *self)
         return emyPlayMotion_v0(self, 0x23, 0x100);
     }
     self->m_step = 4;
-    r = utlRandRange(0, 0x63);
-    if (r < 0x27) {
+    roll = utlRandRange(0, 0x63);
+    if (roll < 0x27) {
         self->m_holdTimer = 0x14;
-    } else if (r < 0x4F) {
+    } else if (roll < 0x4F) {
         self->m_holdTimer = 0x2D;
     } else {
         self->m_holdTimer = 0x4B;
@@ -2255,17 +2255,17 @@ void HfmOutDead::enter()
 
     achrGetValue((ACHRstat *)self->m_objStat, 5, &vec);
     {
-        float f1 = -1.0f;
+        float rotPitch = -1.0f;
         register int z PS2_REG("$6") = vec.z;
         register long long xy PS2_REG("$7") = vec.xy;
-        float f0 = 100.0f;
+        float rotRoll = 100.0f;
         int kind = 3;
 
         param.m_pos.z = z;
         param.m_kind = kind;
         param.m_pos.xy = xy;
-        param.m_rot[0] = f1;
-        param.m_rot[2] = f0;
+        param.m_rot[0] = rotPitch;
+        param.m_rot[2] = rotRoll;
     }
     register int num PS2_REG("$2") = 0x5A;
     param.m_num = num;
@@ -2330,7 +2330,7 @@ void HfmOutBitten::enter()
 int HfmOutBitten::exec()
 {
     HfmOutBitten *self = this;
-    int ret = -1;
+    int nextState = -1;
     if (bwnIsBiting(self->m_id) == -1 && self->m_step == 0) {
         bwnUnbite(1);
         return 7;
@@ -2361,13 +2361,13 @@ int HfmOutBitten::exec()
         self->m_owner->setThinkEnable(0);
         gamSetObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         if (HfmAnimDone(self, &g_gamMan) != 0) {
-            ret = 7;
+            nextState = 7;
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
         break;
     }
-    return ret;
+    return nextState;
 }
 
 void HfmOutBitten::exit()
@@ -2392,7 +2392,7 @@ void HfmOutCounter::enter()
 int HfmOutCounter::exec()
 {
     HfmOutCounter *self = this;
-    int ret = -1;
+    int nextState = -1;
 
     switch (self->m_step) {
     case 0:
@@ -2432,14 +2432,14 @@ int HfmOutCounter::exec()
             gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
         }
         if (HfmAnimDone(self, &g_gamMan) != 0) {
-            ret = 7;
+            nextState = 7;
             self->m_owner->setThinkEnable(1);
             gamClearObjFlag(&g_gamMan, (unsigned int)self->m_id, 0x400);
             self->m_owner->setThinkEnable(1);
         }
         break;
     }
-    return ret;
+    return nextState;
 }
 
 void HfmOutCounter::exit()
